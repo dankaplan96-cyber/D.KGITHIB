@@ -75,7 +75,7 @@ const where = await ev(() => {
 check('Citadel: the original\'s spots and ours by the houses, market, corners and harbour hold a container (bins, barrels, crates, suitcases, a trolley), none skipped', where.citadel.placed.length >= 18 && !where.citadel.skipped.length && ['bin', 'barrel', 'crate', 'cases', 'suitcases'].every((k) => where.kinds.includes(k)), where);
 check('Citadel: each stands within 3 m of its spot', where.citadel.placed.every((p) => p.moved <= 3), where.citadel.placed);
 const isles = Object.entries(where.regions).filter(([k]) => k.startsWith('isle_')).reduce((s, [, n]) => s + n, 0);
-check('Zeelich (6+) and its islands (16+) have containers, none skipped', where.regions.zeelich >= 6 && isles >= 16 && !where.skipped.length, { ...where, isles });
+check('Zeelich (6+) and its islands (16+) have containers, none skipped', where.regions.zeelich >= 6 && isles >= 16 && !where.skipped.length, { skipped: where.skipped, regions: where.regions, isles });
 check('Desert Island has containers by Kesh\'s houses, the camp, the way to the dig and its rim (8+)', where.regions.desert >= 8, where.regions);
 // every outdoor container has a level place beside it where the action searches it (and nothing else answers the key)
 const reach = await ev(() => {
