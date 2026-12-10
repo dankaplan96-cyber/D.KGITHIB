@@ -156,7 +156,10 @@ const sneak = await ev(() => {
   return { cap, capLater, asleep, prompt, tip, still, line, dino: !!game.flags.pr_dino, step: TT.step(), text: TT.tip(), woke: D.state.woke, said: TT.said() };
 });
 check('A13c Discreet by its key: the caption (the name, Hold [the action key] to hide) for a moment, gone after ~2 s', sneak.cap?.b === 'discreet' && /Discreet/.test(sneak.cap.text) && sneak.cap.text.includes(await ev(() => TT.labels('action'))) && /hide/.test(sneak.cap.text) && !sneak.capLater, sneak);
-check(OLD613B ? 'A13c (old) he dozes off again; crept up to in Discreet he sleeps on: "Pet" (the prompt and the panel\'s key); petted: his line, the step done, then the barrels (Zoé\'s dare)' : 'A13c he dozes off again; crept up to in Discreet he sleeps on: "Pet" in the prompt, the panel its goal and no key (UI-613 part 2); petted: his line, the step done, then the barrels (Zoé\'s dare)', sneak.asleep && sneak.still && /Pet/.test(sneak.prompt) && (OLD613B ? /Pet him/.test(sneak.tip) : !/Pet him/.test(sneak.tip) && /Sneak up to the sleeping Dino-Fly/.test(sneak.tip)) && /strokes his snout/.test(sneak.line) && sneak.dino && sneak.step === 'barrels' && sneak.said.includes('t2_ask_barrels') && sneak.text.includes(await ev(() => TT.labels('ball'))), sneak);
+// (KNOWN-613: DUBALL-271 (`cd7b121a`, 1.12) made the stage direction "(He sleeps on, rumbling softly, as Twinsen strokes
+//  his snout.)" the Dino-Fly's own sleep-talk, df_pet "Mmm... warm stones... a bit more on the snout...": the petting's line)
+const PET_LINE = /a bit more on the snout/;
+check(OLD613B ? 'A13c (old) he dozes off again; crept up to in Discreet he sleeps on: "Pet" (the prompt and the panel\'s key); petted: his line, the step done, then the barrels (Zoé\'s dare)' : 'A13c he dozes off again; crept up to in Discreet he sleeps on: "Pet" in the prompt, the panel its goal and no key (UI-613 part 2); petted: his line, the step done, then the barrels (Zoé\'s dare)', sneak.asleep && sneak.still && /Pet/.test(sneak.prompt) && (OLD613B ? /Pet him/.test(sneak.tip) : !/Pet him/.test(sneak.tip) && /Sneak up to the sleeping Dino-Fly/.test(sneak.tip)) && PET_LINE.test(sneak.line) && sneak.dino && sneak.step === 'barrels' && sneak.said.includes('t2_ask_barrels') && sneak.text.includes(await ev(() => TT.labels('ball'))), sneak);
 await ev(() => { P.tap(TT.code('b1'), 0.1); game.step(0.3); });
 await ev(() => { P.go(-45.3, 73.0, { tol: 0.4 }); P.settle(); P.go(-45.3, 73.0, { tol: 0.4 }); game.step(0.6); });
 await shot('07-yard-barrels-step');
@@ -289,10 +292,15 @@ const kids = await ev(() => {
   P.talk('tim', { run: true }); P.settle(); game.step(1.2);
   const t1 = TT.tip(); P.tap('F4', 0.2); game.step(0.4);
   const k = P.npc('tim'), h = game.hero;
+  // (KNOWN-613: SNEAK-613 (`2220abe8`, `?sneak613=old`): the kids overhear only a Twinsen who came within reach already in
+  //  Discreet; switched beside them (as here, after talking to Tim) he steps back out of reach first, as its own suite
+  //  tests/sneak613.mjs does, then creeps up)
+  for (let i = 0; i < 60 && h.distTo(k) < 4.6; i++) { P.face(2 * h.pos.x - k.pos.x, 2 * h.pos.z - k.pos.z, 0.2); game.input.keys.add('ArrowUp'); game.step(0.1); game.input.keys.delete('ArrowUp'); }
+  const outAt = +h.distTo(k).toFixed(2);
   for (let i = 0; i < 120 && !game.flags.overheard; i++) { P.face(k.pos.x, k.pos.z, 0.2); game.input.keys.add('ArrowUp'); game.step(0.1); game.input.keys.delete('ArrowUp'); if (h.distTo(k) < 1.6) break; }
   P.settle(); game.step(1.2);
   const t2 = TT.tip(); P.tap('F1', 0.2); game.step(0.4);
-  return { t1, t2, overheard: !!game.flags.overheard, done: ['discreet', 'normal'].filter((x) => game.tutorial.done.has(x)) };
+  return { t1, t2, outAt, overheard: !!game.flags.overheard, done: ['discreet', 'normal'].filter((x) => game.tutorial.done.has(x)) };
 });
 check('B10 the kids brush him off: Switch to Discreet; overheard, then Back to Normal; both learned', /Discreet/.test(kids.t1 || '') && kids.overheard && /Normal/.test(kids.t2 || '') && kids.done.length === 2, kids);
 const kick = await ev(() => { const f = game.flags, W = game.world.well; f.key = true; f.pr_lidStuck = true; game.hero.hasKey = true; game.story.cur.setLid('stuck'); P.go(W.x + 2.4, W.z + 0.4, { tol: 0.5 }); P.face(W.x, W.z); game.step(1.2); const t1 = TT.tip(); P.tap('F3', 0.2); game.step(1.0); const t2 = TT.tip(); return { t1, t2 }; });   // (facing the well: Gilbert by it may have the prompt otherwise; his place depends on the time)
