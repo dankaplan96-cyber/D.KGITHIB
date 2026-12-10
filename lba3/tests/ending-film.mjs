@@ -45,7 +45,7 @@ const helpers = () => ev(() => {
 });
 
 // ---------------------------------------------------------------- 1–2: played out
-await open(page, '');   // (no ?nocine: the films play)
+await open(page, '?ch1718=old');   // (no ?nocine: the films play; CH17-ENTRY's scene after the film is tests/ch17entry.mjs's)
 await menu(page, 'new');
 await page.waitForFunction(() => game.cine && game.cine.state === 'run', null, { timeout: 300000 });
 await ev(() => game.cine.skip());   // (the opening)
@@ -140,14 +140,14 @@ is('Keep Exploring: free play, Zoé and Arthur back at their epilogue places, th
 
 // ---------------------------------------------------------------- 6: save, relaunch, Continue
 await ev(() => game.save(false));
-await open(page, '');
+await open(page, '?ch1718=old');
 await page.click('#btn-continue', { timeout: 180000 });
 await helpers();
 const back = await ev(() => { const G = game; let film = false; for (let i = 0; i < 60; i++) { G.step(0.1); if (G.cine) film = true; if (G.state === 'dialog') T.talkAll(); } return { state: G.state, ck: G.flags.chapterKey, free: G.flags.ep_free, film }; });
 is('save after the handoff, relaunch, Continue: free play in the epilogue, the film does not come back', back, (v) => v.state === 'play' && v.ck === 'home' && v.free === true && !v.film);
 
 // ---------------------------------------------------------------- 5: ?nocine
-await open(page, '?nocine');
+await open(page, '?nocine&ch1718=old');
 await menu(page, 'new');
 await helpers();
 const nocine = await ev(() => { const G = game; T.talkAll(); Object.assign(G.flags, T.flags); G.hero.hasBall = true; G.story.nextChapter(); let film = false;

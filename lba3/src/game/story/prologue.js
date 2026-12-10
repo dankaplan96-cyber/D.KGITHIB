@@ -15,6 +15,7 @@ import { ACT } from '../../engine/rig.js';   // (FACE-ACT: the brief's directed 
 import * as THREE from 'three';
 import { crystalGem, linkedCore, asShell } from '../crystallook.js';
 import { POI } from '../world.js';
+import { hintWindow } from '../ch1718.js';   // (CH17-ENTRY: the council-of-both-worlds talk, chapters 9–16)
 import { pierOff, pierAng } from '../island.js';
 import { t, STR } from '../i18n.js';
 import { STUCK287_OLD } from '../../engine/physics.js';
@@ -738,6 +739,11 @@ export class Prologue extends ChapterBase {
     const h = this.game.hero;
     if (id === 'bersimon' && h.mp < h.mpMax) { h.mp = h.mpMax; this.game.audio.play('heal'); this.game.hud.toast('wz_toast_magic'); }
     if (id === 'keraooc' && h.hp < h.maxHp) { h.hp = h.maxHp; this.game.audio.play('heal'); this.game.hud.toast('wz_toast_heal'); }
+    // (CH17-ENTRY: in chapters 9–16, Joe and Xil each pass on the talk of a council of both worlds, once; ?ch1718=old none)
+    if (hintWindow(this.story) && (id === 'joe' || id === 'xil') && !this.f['c17_h_' + id]) {
+      this.f['c17_h_' + id] = true;
+      return id === 'joe' ? this.chain([['joe', 'c17_h_joe']]) : this.chain([['xil', 'c17_h_xil']]);
+    }
     let key = 'idle_' + id + '_' + this.story.cur.key; const own = 'idle_' + id;
     if (!MAGIC613C && HOME613.has(key)) key = 'idle_generic';   // (MAGIC-3's lines off: the generic hello)
     if (t(key) === key && Array.isArray(t(own))) { const all = t(own); return this.game.say('n_' + id, [all[Math.floor(Math.random() * all.length)]]); }

@@ -21,6 +21,7 @@ import { t } from '../i18n.js';
 import { ChapterBase } from './base.js';
 import '../text/zeelife.js';
 import { ZHOMES, ZH, zhomeDoors, zhomeExit } from '../zhomes.js';
+import { hintWindow } from '../ch1718.js';   // (CH17-ENTRY: the council-of-both-worlds talk, chapters 9–16)
 // BZGROUND-613 (KNOWN-613 #10, tests/zeelich-life.mjs): Bzizz put back on his place by the story while up on the roof
 // stays there (stepBzizz); ?bzground613=old: as before (he could fly 'down' from the street into the ground under it)
 const BZGROUND613 = typeof location === 'undefined' || !/[?&]bzground613=old\b/.test(location.search);
@@ -362,6 +363,13 @@ export class ZeelichLife extends ChapterBase {
         return c([['zbee1', 'zl_bz_i_' + (ph === 'post' ? 'pre' : ph)], ['zbee1', 'zl_bz_wait']]);
       case 'ztri1': return one('ztri1', pk('zl_pel'));     // Mr Pelleck
       case 'zr_fennick': case 'zr_rezz': case 'zr_oma': {   // (a resident on a round: it stops and turns while it talks)
+        // (CH17-ENTRY: in chapters 9–16 Oma, who keeps the council's notices, passes on the talk of a council of both
+        //  worlds, once; ?ch1718=old none)
+        if (id === 'zr_oma' && hintWindow(this.story) && !f.c17_h_oma) {
+          if (this.ownFirst(npc)) return true;   // (TALK-ORDER: behind the chapter's own talk, base.js)
+          npc.engage?.(); f.c17_h_oma = true;
+          return c([['zr_oma', 'c17_h_oma']], () => npc.release?.());
+        }
         const k = { zr_fennick: 'zr_fen_', zr_rezz: 'zr_rez_', zr_oma: 'zr_oma_' }[id] + (ph === 'post' ? 'pre' : id === 'zr_rezz' && ph !== 'council' ? 'pre' : ph);
         npc.engage?.();
         g.say('n_' + id, [pick(k)], () => npc.release?.(), npc);

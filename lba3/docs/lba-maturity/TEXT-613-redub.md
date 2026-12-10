@@ -141,3 +141,37 @@ speaker and exact English, as every other line. Under `?magic613a=old` / `?magic
 Residents outside the three street rosters the shared rules read (`walkrounds.js`: Citadel, Zeelich, Desert/Kesh), for
 example Lhar's people and the rooms' people, get no file for a reaction line: the words show, silent in the English
 voice style and babbled in the Twinsunian one.
+
+## CH17-ENTRY (the way into chapter 17, 10.12)
+
+New lines of `CH17-ENTRY.md`, all in the new file `src/game/text/ch17entry.js` (Hebrew in `text/he/ch17entry.js`). The
+static dub scan does not read that file, so every spoken line below is listed in `tools/voices/dub-lines.json` (`lines`,
+under `home` for the ending-dinner and morning lines, under `council` for the four hints). Not recorded. Under
+`?ch1718=old` none of them is said.
+
+| Manifest name | Text file | Speaker | New English |
+|---|---|---|---|
+| `c17_zoe_see` (new) | ch17entry.js | zoe | Did you see that? |
+| `c17_ar_look` (new) | ch17entry.js | arthur | Look! Out the window! |
+| `c17_tw_flare` (new) | ch17entry.js | hero | A distress flare. Out over the sea, toward Principal Island. |
+| `c17_zoe_morning` (new) | ch17entry.js | zoe | The ferry won't cross in the dark. First thing tomorrow, we find out who fired it. |
+| `c17_tw_morning` (new) | ch17entry.js | hero | Nothing crosses in the dark. I'll find out in the morning. |
+| `c17_env_1` (new) | ch17entry.js | c17_envoy | Forgive the puddle. The ferry's deck was more sea than deck this morning. |
+| `c17_zoe_1` (new) | ch17entry.js | zoe | Come in out of the wet. You came over from Principal Island? |
+| `c17_env_2` (new) | ch17entry.js | c17_envoy | From the embassy there. I carry a letter for Twinsen, under two seals: Citadel's and Zeelich's. |
+| `c17_tw_1` (new) | ch17entry.js | hero | Yesterday's flare. That was the island? |
+| `c17_env_3` (new) | ch17entry.js | c17_envoy | When the shield draws hard, every light on its line dips. Ours went out: the pipe to the island was never joined. |
+| `c17_zoe_2` (new) | ch17entry.js | zoe | Then go. And this time, be back for dinner. |
+| `c17_ar_1` (new) | ch17entry.js | arthur | Can I come? |
+| `c17_env_4` / `c17_env_4_off` (new) | ch17entry.js | c17_envoy | The ferry waits at Citadel harbour. I'll be aboard, dripping. · (island off) I'll wait at Citadel harbour. The ferry went back for repairs, and it isn't running yet. |
+| `c17_env_wait` / `c17_env_wait_off` (new) | ch17entry.js | c17_envoy | Whenever you're ready. The ferry's at the quay, and I'm nearly dry. · (island off) The ferry isn't running yet. I'll be here when it is. |
+| `c17_env_island` (new) | ch17entry.js | c17_envoy | Welcome to Principal Island. Keep your coat on; the council will send for you. |
+| `c17_h_joe` (new) | ch17entry.js | joe | People say both worlds will sit at one council someday. I hope they have chairs for elves. |
+| `c17_h_xil` (new) | ch17entry.js | xil | My cousin's crew is building on Principal Island: an embassy, for a council of both worlds, they say. You can see the scaffolding from the pier. |
+| `c17_h_oma` (new) | ch17entry.js | zr_oma | There's talk of a council of both worlds. Two sets of forms! I've ordered more ink. |
+| `c17_amaru_sit` (new) | ch17entry.js | chair | Someday both worlds will sit at one table, and neither will vote against the other. |
+
+21 spoken lines (the envoy's 8, Zoé's 4, Arthur's 2, Twinsen's 3, the four hints). The envoy (`c17_envoy`, body
+`p68Envoy`) has no cast voice yet: until one is chosen, its lines show silent in the English voice style and babbled in
+the Twinsunian one (`VOICES.c17_envoy`, a bee voice). Not dubbed: the caption `c17_cap_later`, the toasts, the objective
+steps and the journal. The letter (`c17_letter`) is read, not said.

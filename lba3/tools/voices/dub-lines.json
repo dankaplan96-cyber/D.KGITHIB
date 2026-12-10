@@ -3840,6 +3840,111 @@
    "ch": "network",
    "id": "p68_guard",
    "key": "p68_hq_gd_after2"
+  },
+  {
+   "ch": "home",
+   "id": "c17_envoy",
+   "key": "c17_env_1"
+  },
+  {
+   "ch": "home",
+   "id": "c17_envoy",
+   "key": "c17_env_2"
+  },
+  {
+   "ch": "home",
+   "id": "c17_envoy",
+   "key": "c17_env_3"
+  },
+  {
+   "ch": "home",
+   "id": "c17_envoy",
+   "key": "c17_env_4"
+  },
+  {
+   "ch": "home",
+   "id": "c17_envoy",
+   "key": "c17_env_4_off"
+  },
+  {
+   "ch": "home",
+   "id": "c17_envoy",
+   "key": "c17_env_wait"
+  },
+  {
+   "ch": "home",
+   "id": "c17_envoy",
+   "key": "c17_env_wait_off"
+  },
+  {
+   "ch": "home",
+   "id": "c17_envoy",
+   "key": "c17_env_island"
+  },
+  {
+   "ch": "home",
+   "id": "zoe",
+   "key": "c17_zoe_see"
+  },
+  {
+   "ch": "home",
+   "id": "zoe",
+   "key": "c17_zoe_morning"
+  },
+  {
+   "ch": "home",
+   "id": "zoe",
+   "key": "c17_zoe_1"
+  },
+  {
+   "ch": "home",
+   "id": "zoe",
+   "key": "c17_zoe_2"
+  },
+  {
+   "ch": "home",
+   "id": "arthur",
+   "key": "c17_ar_look"
+  },
+  {
+   "ch": "home",
+   "id": "arthur",
+   "key": "c17_ar_1"
+  },
+  {
+   "ch": "home",
+   "id": "hero",
+   "key": "c17_tw_flare"
+  },
+  {
+   "ch": "home",
+   "id": "hero",
+   "key": "c17_tw_morning"
+  },
+  {
+   "ch": "home",
+   "id": "hero",
+   "key": "c17_tw_1"
+  },
+  {
+   "ch": "council",
+   "id": "joe",
+   "key": "c17_h_joe"
+  },
+  {
+   "ch": "council",
+   "id": "xil",
+   "key": "c17_h_xil"
+  },
+  {
+   "ch": "council",
+   "id": "zr_oma",
+   "key": "c17_h_oma"
+  },
+  {
+   "ch": "council",
+   "id": "chair",
+   "key": "c17_amaru_sit"
   }
  ],
  "speaker": {},

@@ -28,6 +28,7 @@ import { revealBeat } from './revealcam.js';
 import { handTo } from './reach.js';
 import '../text/cnline.js';
 import { PX612 } from '../px612.js';   // (PX-612 #4: radio or not by whether Baldino is really there)
+import { CH1718 } from '../ch1718.js';   // (CH17-ENTRY: Amaru's line after the vote)
 
 export class CouncilThread {
   constructor(ch) { this.ch = ch; this.game = ch.game; this.story = ch.story; this.busy = false; this.later = []; }
@@ -239,7 +240,7 @@ export class CouncilThread {
   verdictLines() {
     const f = this.f;
     const proof = f.cn_log === true ? [['hero', 'c9_tw_plans'], ['hero', f.dt_strip ? 'cn_tw_log' : 'cn_tw_log_b'], ['councilB', 'c9_councilB_2'], ['councilC', 'cn_councilC_log']] : [['hero', 'c9_tw_plans'], ['councilB', 'c9_councilB_2'], ['councilC', 'c9_councilC_2']];
-    const end = [['councilC', 'c9_councilC_3'], ['chair', 'cn_chair_stop'], ['councilC', 'cn_councilC_stop'], ['chair', 'cn_chair_stop2'], ['baldino', 'cn_bal_stop']];
+    const end = [['councilC', 'c9_councilC_3'], ['chair', 'cn_chair_stop'], ...(CH1718 ? [['chair', 'c17_amaru_sit']] : []), ['councilC', 'cn_councilC_stop'], ['chair', 'cn_chair_stop2'], ['baldino', 'cn_bal_stop']];
     return { proof, end };
   }
   voted() {
