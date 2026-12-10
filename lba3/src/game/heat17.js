@@ -125,6 +125,7 @@ export function dressHeat17({ group, col, gy, physics, ox, oz, joint, rows = [] 
     rp.push(part(new THREE.CylinderGeometry(0.12, 0.12, 0.04, 12), BRASS, M4(RUN.wall + 0.03, y, z, 0, 0, Math.PI / 2))); }
   // its brackets: a little iron post under it every metre and a half
   for (let z = RUN.z0 + 0.9; z < RUN.z1 - 0.3; z += 1.5) if (z < RUN.gap0 - 0.2 || z > RUN.gap1 + 0.2) { const y = ry0(z); rp.push(part(new THREE.BoxGeometry(0.06, y - gy(RUN.x, z), 0.06), IRON, M4(RUN.x, (y + gy(RUN.x, z)) / 2 - 0.07, z))); }
+  mesh(merge(rp), vc, 'heat17run');
   // (the colliders: the run to the fence in short boxes, each to its own ground, so no pocket is left between them)
   for (let z = RUN.z0 - 0.2; z < RUN.z1; z += 1.7) { const z1 = Math.min(RUN.z1 + 0.15, z + 1.7), zc = (z + z1) / 2, g = Math.max(gy(RUN.x, z), gy(RUN.x, z1));
     col({ type: 'box', x: (RUN.fence + RUN.x + 0.12) / 2, z: zc, hw: (RUN.x + 0.12 - RUN.fence) / 2, hd: (z1 - z) / 2, top: g + 0.48, noStand: true }); }

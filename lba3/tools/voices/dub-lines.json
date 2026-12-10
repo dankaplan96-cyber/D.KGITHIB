@@ -1,5 +1,5 @@
 {
- "about": "P170 dub.mjs: lines the static scan cannot see (keys built at run time), speaker overrides and skips. chapter1.js talk: case 'tim' / 'lulu' say 'c1_' + id (+ '_heat' once the water is back). prologue.js baseTalk: Pippa says pippaKey() (pr_pippa, pr_pippa_again in chapter 1; pr_pippa_shop later). Skipped: Doran's snore (not words; the Expressive voice keeps it). The rest of lines[]: heard in the running game by tools/voices/dub-sweep.mjs (every person present at the start of each chapter, talked to through the story). Then, so that a later visit in these chapters is dubbed too: the four prologue lines said with a speaker variable ([id, id === 'gilbert' ? ... ]), and the chapter-1-2 lines of the residents met (rs_<id>_dry/0/1/2/work/hot/g0/g1; Bram, Odile and Nell's side stories; Sefa's shop; the ticket counter's well/project lines). Second pass (28.11 night, DUB-170.md): Zoé's yard calls (openingsteps.js speak, tutorial.js t2_hint_*: bubbles, now voiced); the chapter 1-2 lines of PUZZLES-182 and STUCK-190 said in hero(...) lists; VESK-176's office-picture line (chapter 3); the chapter 1-2 lines of NPCS-179's new people (rs_<id>_dry/0/1/2/work/hot/g0/g1, Miss Bloop's case, Tibbo's bulb, Old Tim's namesake, Gleb's notes); Pico and Dot (premade voices now). Third pass (29.11, DUB-170.md 'Third pass'): each later chapter's lines said with a key built at run time or a speaker held in a variable, read from the source: chapter 3's lighthouse dials (zoe 'c2_dial_' + dial), the Mill Lane bench dial (hero 'zt_dial_' + dial), Brel's 'up a touch' calls (zeelift.js k), Mother Snuff's and Bzizz's chapter-3 street word ('zl_snuff_i_' + ph, 'zl_bz_i_' + ph: pre and post). Chapter 6's lamps on the lift (['hero', key]); chapter 7's Sefa on his fourth setting (keeperLine()). Chapter 8's three farmers ([id, 'c8_' + farm + '_1']). Chapter 12's three basin calls ([WHO[i], 'bh_rw_' + i + hi/lo]: Wenna, Corvin, Mags); chapter 13's lower row waiting ([id, 'wk_row_wait'], ROW). Chapter 14's lines swapped in by netline.js line(key): Ilka's second, Yorna's send-off, Sefa's first, Baldino's send, Zoé's lighthouse call. The ending film's lines (ending.js say(B(n) + t, ...): beats the film regex does not read) are listed under home. Chapters 15-16 and the epilogue: lines named in tables (relays.js HALLS and FEEDS, answer.js's knocks and wrong-count radio calls, epilogue.js LINES, each person's idle_<id>_home), and the ending film's lines on beats. Fourth pass (29.11, DUB-170.md 'Fourth pass'): the lines tools/voices/dub-sweep.mjs heard without a file in its first run over every chapter (ALL=1: each chapter from its start, each person talked to three times), each listed under the first chapter it was heard in; Zeelich street's phase lines (zeelife.js: Snuff, Bzizz, Pelleck, Grumm, Tavo, Nara, Oku, Lissa, Vanna, and the east street's Garn, Rezz, Oma, Yarra, Tuppa and Brask; pre/braked under zeelich, mid under dig, council, network, late under home); NPCS-179's LBA2 cast by the story's state (npcs179.js: Anatole and Carlo, Leone, Johnny Rocket, Kroptman, the wise man) and Gleb's later notes (glebNotes). Children are not listed: they keep the Expressive voice. HQ-613 (8.12, docs/lba-maturity/HQ-613.md): the 21 spoken lines of Principal Island's old gate (Brannoc p68_lock, Corporal Tull p68_guard, Twinsen), chapter 14 on; listed here, not rendered. CH17-COUNCIL (10.12, docs/lba-maturity/CH17-COUNCIL.md): chapter 17's opening on Principal Island, the council in session (12 turns: Mayor Bertol c17_mayor, Councillor Sela councilB, Delegate Vatta c17_esmer, Councillor Amaru chair, Mira, Envoy Zuri c17_envoy, Twinsen) and each member's line when talked to again (6); listed under home, not rendered. c17_env_island's text changed (the envoy now points to the embassy's hall).",
+ "about": "P170 dub.mjs: lines the static scan cannot see (keys built at run time), speaker overrides and skips. chapter1.js talk: case 'tim' / 'lulu' say 'c1_' + id (+ '_heat' once the water is back). prologue.js baseTalk: Pippa says pippaKey() (pr_pippa, pr_pippa_again in chapter 1; pr_pippa_shop later). Skipped: Doran's snore (not words; the Expressive voice keeps it). The rest of lines[]: heard in the running game by tools/voices/dub-sweep.mjs (every person present at the start of each chapter, talked to through the story). Then, so that a later visit in these chapters is dubbed too: the four prologue lines said with a speaker variable ([id, id === 'gilbert' ? ... ]), and the chapter-1-2 lines of the residents met (rs_<id>_dry/0/1/2/work/hot/g0/g1; Bram, Odile and Nell's side stories; Sefa's shop; the ticket counter's well/project lines). Second pass (28.11 night, DUB-170.md): Zoé's yard calls (openingsteps.js speak, tutorial.js t2_hint_*: bubbles, now voiced); the chapter 1-2 lines of PUZZLES-182 and STUCK-190 said in hero(...) lists; VESK-176's office-picture line (chapter 3); the chapter 1-2 lines of NPCS-179's new people (rs_<id>_dry/0/1/2/work/hot/g0/g1, Miss Bloop's case, Tibbo's bulb, Old Tim's namesake, Gleb's notes); Pico and Dot (premade voices now). Third pass (29.11, DUB-170.md 'Third pass'): each later chapter's lines said with a key built at run time or a speaker held in a variable, read from the source: chapter 3's lighthouse dials (zoe 'c2_dial_' + dial), the Mill Lane bench dial (hero 'zt_dial_' + dial), Brel's 'up a touch' calls (zeelift.js k), Mother Snuff's and Bzizz's chapter-3 street word ('zl_snuff_i_' + ph, 'zl_bz_i_' + ph: pre and post). Chapter 6's lamps on the lift (['hero', key]); chapter 7's Sefa on his fourth setting (keeperLine()). Chapter 8's three farmers ([id, 'c8_' + farm + '_1']). Chapter 12's three basin calls ([WHO[i], 'bh_rw_' + i + hi/lo]: Wenna, Corvin, Mags); chapter 13's lower row waiting ([id, 'wk_row_wait'], ROW). Chapter 14's lines swapped in by netline.js line(key): Ilka's second, Yorna's send-off, Sefa's first, Baldino's send, Zoé's lighthouse call. The ending film's lines (ending.js say(B(n) + t, ...): beats the film regex does not read) are listed under home. Chapters 15-16 and the epilogue: lines named in tables (relays.js HALLS and FEEDS, answer.js's knocks and wrong-count radio calls, epilogue.js LINES, each person's idle_<id>_home), and the ending film's lines on beats. Fourth pass (29.11, DUB-170.md 'Fourth pass'): the lines tools/voices/dub-sweep.mjs heard without a file in its first run over every chapter (ALL=1: each chapter from its start, each person talked to three times), each listed under the first chapter it was heard in; Zeelich street's phase lines (zeelife.js: Snuff, Bzizz, Pelleck, Grumm, Tavo, Nara, Oku, Lissa, Vanna, and the east street's Garn, Rezz, Oma, Yarra, Tuppa and Brask; pre/braked under zeelich, mid under dig, council, network, late under home); NPCS-179's LBA2 cast by the story's state (npcs179.js: Anatole and Carlo, Leone, Johnny Rocket, Kroptman, the wise man) and Gleb's later notes (glebNotes). Children are not listed: they keep the Expressive voice. HQ-613 (8.12, docs/lba-maturity/HQ-613.md): the 21 spoken lines of Principal Island's old gate (Brannoc p68_lock, Corporal Tull p68_guard, Twinsen), chapter 14 on; listed here, not rendered. CH17-COUNCIL (10.12, docs/lba-maturity/CH17-COUNCIL.md): chapter 17's opening on Principal Island, the council in session (12 turns: Mayor Bertol c17_mayor, Councillor Sela councilB, Delegate Vatta c17_esmer, Councillor Amaru chair, Mira, Envoy Zuri c17_envoy, Twinsen) and each member's line when talked to again (6); listed under home, not rendered. c17_env_island's text changed (the envoy now points to the embassy's hall). CH17-HEAT (10.12, docs/lba-maturity/CH17-HEAT.md): the heat to the harbour row, the copper line's three breaks on Principal Island (Twinsen at the breaks 7 and when the row is warm 1, Berta p68_wash and Dessa p68_fish when it is, Mira at the council's table and when talked to again 3); 13 spoken lines, listed under home, not rendered.",
  "lines": [
   {
    "ch": "project",
@@ -4035,6 +4035,71 @@
    "ch": "home",
    "id": "c17_envoy",
    "key": "c17_rt_envoy"
+  },
+  {
+   "ch": "home",
+   "id": "hero",
+   "key": "c17_ht_1"
+  },
+  {
+   "ch": "home",
+   "id": "hero",
+   "key": "c17_ht_cold"
+  },
+  {
+   "ch": "home",
+   "id": "hero",
+   "key": "c17_ht_vent"
+  },
+  {
+   "ch": "home",
+   "id": "hero",
+   "key": "c17_ht_dam"
+  },
+  {
+   "ch": "home",
+   "id": "hero",
+   "key": "c17_ht_2"
+  },
+  {
+   "ch": "home",
+   "id": "hero",
+   "key": "c17_ht_gap"
+  },
+  {
+   "ch": "home",
+   "id": "hero",
+   "key": "c17_ht_take"
+  },
+  {
+   "ch": "home",
+   "id": "p68_wash",
+   "key": "c17_ht_wash"
+  },
+  {
+   "ch": "home",
+   "id": "p68_fish",
+   "key": "c17_ht_fish"
+  },
+  {
+   "ch": "home",
+   "id": "hero",
+   "key": "c17_ht_done"
+  },
+  {
+   "ch": "home",
+   "id": "mira",
+   "key": "c17_ht_mira"
+  },
+  {
+   "ch": "home",
+   "id": "mira",
+   "key": "c17_rt_mira2"
+  },
+  {
+   "ch": "home",
+   "id": "mira",
+   "key": "c17_rt_mira3"
   }
  ],
  "speaker": {},
