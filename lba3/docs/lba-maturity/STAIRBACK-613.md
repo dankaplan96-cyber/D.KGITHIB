@@ -145,15 +145,15 @@ reachable. The physics rule holds in every chapter.
 
 ## Regression runs
 
-See the registry row for the counts.
+Automated runtime only (SwiftShader).
 
-- `tests/second-shift.mjs`
-- `tests/mosq812.mjs`
-- `tests/cave-stair.mjs`
-- `tests/sewer-steps.mjs`
-- `tests/walkers.mjs`
-- `tests/stuck-sweep.mjs` on the areas that have flights
-- `tests/feedback-guard.mjs` with `CHAPTERS=1,4,8`
+- **PASS:** `tests/mosq812.mjs`, `tests/sewer-steps.mjs`, `tests/walkers.mjs` and `tests/zeelich-doors.mjs`.
+- **`tests/stuck-sweep.mjs`:** PASS on the 13 areas that have flights (0 trapped, 0 new notches).
+- **`tests/feedback-guard.mjs` with `CHAPTERS=1,4,8`:** PASS, 32 of 32.
+- **Already failing.** These fail the same way with `?stairback613=old`, so the change did not cause them:
+  - `tests/second-shift.mjs` J3/J4: Wenna is not seated in the Ballastra cradle chair.
+  - `tests/cave-stair.mjs`: one kerb check.
+  - `tests/arrival-steps.mjs`: the desert draw batches.
 
 ## Left and uncertain
 
