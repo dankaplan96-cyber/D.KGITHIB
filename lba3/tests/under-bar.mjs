@@ -139,6 +139,7 @@ const e = await ev(([D]) => {
   // (KNOWN-613: since U-5 The Quiet Channel, d12dd47c, his first talk at home is Matto on shift with him, qc_t_home_2, once
   //  the channel was opened; Vesk's note is his next)
   if (out.tolli && G.flags.dx_qc_tolHome) P.talk('dp_tolli');
+  out.tFlags = [!!G.flags.dx_qc_tolHome, !!G.flags.c3_veskHelped, !!G.flags.ep_vcell, !!G.flags.dx_qc_open];
   out.lamp = G.room.hoist?.open; out.hoist = lookAt('hoist').r; out.cons = lookAt('console').r; out.diag = lookAt('diagram').r;
   out.enemies = G.enemies.filter((x) => x.present && x.alive && Math.hypot(x.pos.x - G.room.center.x, x.pos.z - G.room.center.z) < 20).length;
   out.gallery = P.exitTo('c3-gallery').to;
@@ -153,7 +154,7 @@ const e = await ev(([D]) => {
 }, [DONE]);
 const l5 = await said();
 check('the epilogue: after dinner the collar leads down by input; Guard Harl keeps the lift and talks', e.down === 'used' && e.room === 'c3shaft' && e.guard && e.gTalk === 'talked' && l5.some((l) => /in chains/.test(l)), { e, l5: l5.slice(0, 3) });
-check('the epilogue, the deep installation: Tolli of the shield crew on a round (moves with Twinsen in the room), talks of Vesk\'s note (he was pulled clear); no enemies', e.deep === 'c3deep' && e.tolli && e.moved > 1.5 && e.tTalk === 'talked' && e.enemies === 0 && l5.some((l) => /note from his cell/.test(l)), e);
+check('the epilogue, the deep installation: Tolli of the shield crew on a round (moves with Twinsen in the room), talks of Vesk\'s note (he was pulled clear); no enemies', e.deep === 'c3deep' && e.tolli && e.moved > 1.5 && e.tTalk === 'talked' && e.enemies === 0 && l5.some((l) => /note from his cell/.test(l)), { ...e, l5: l5.filter((l) => /Matto|Vesk|loop|kettle/.test(l)).slice(0, 6) });
 check('the epilogue: the hoist\'s lamp is green and it reads; the console reads SHIELD; the diagram has its chalked line', e.lamp === true && e.hoist === 'used' && e.cons === 'used' && e.diag === 'used' && l5.some((l) => /green again/.test(l)) && l5.some((l) => /MODE: SHIELD/.test(l)) && l5.some((l) => /SHIELD LOOP/.test(l)), { e, l5 });
 check('the epilogue: the galleries\' stones stay raised (ISO across them), on to Sendell\'s chamber (her pool reads asleep), on to the core: no boss music, the bore a shield; Sala reads the field below Vesk\'s burnt console and talks', e.gallery === 'c3gallery' && e.stonesUp && e.sendell === 'c3sendell' && e.pool === 'used' && e.core === 'c3core' && e.music !== 'boss' && e.shield === 'shield' && e.sala && e.sTalk === 'talked' && e.vcons === 'used' && l5.some((l) => /breathing/.test(l)) && l5.some((l) => /Zeelich's half/.test(l)) && l5.some((l) => /burnt black/.test(l)), { e, l5: l5.slice(-6) });
 
