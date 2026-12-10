@@ -7711,3 +7711,49 @@ today's head).**
   Citadel's existing crates, barrels and sacks (`props117`, `kit122`) is fine with the user.
 
 **Next: the measurements 107, 100, 116 and `?perf613run`.** They run only when the user is not playing on this computer.
+
+## 10.12 (local agent): ORDER-147 and ORDER-148 done
+**ORDER-147, toys for the magic ball, pushed on `local/order-147` (`d2927d331`).**
+- `assets/poly/kit147.json` has nine toys in 36 pieces, 4,912 triangles, each under 600. The groups:
+  - pot: `potTripod` and its pot;
+  - cans: `canStack` with six cans, two labels;
+  - vanes: `weathervane0` (a cockerel) and `weathervane1` (a fish);
+  - chimes: `windChimes` with five tubes, and `hangingSign`;
+  - pots: `potRow` with three clay pots, and `bellPost` with its bell and clapper;
+  - lahar: `fishRack` with five fish, and `iceLantern`.
+- **How the parts work, with no change to kitpack.js:**
+  - Every moving part is its own piece named `<piece>.<part>`, its origin at its hinge, with a `pivot` spot
+    `{ axis: 'x'|'y'|'z', also? }`.
+  - The fixed piece has a spot per part, `{ p, axis, piece: '<piece>.<part>' }`.
+  - So you add `kit.piece(spot.piece)` at `spot.p` and turn it about `spot.axis`.
+  - The bell's clapper is a part of the bell.
+  - `ring` spots mark where a sound comes from: the pot, the tubes, the bell.
+- The table and every part's axis are in `docs/lba-maturity/KIT-147.md`.
+- `captures/kit147/sheet.jpg` shows each group three-quarter and from the front beside Twinsen, with the parts moved on
+  their axes, and every part apart.
+- Nothing placed, nothing animated.
+
+**ORDER-148, chapter 17's first pieces, pushed on `local/order-148` (`b81ee0dcd`).**
+- `assets/poly/kit148.json`: 18 pieces, 6,910 triangles, each under 600.
+- **flare:** `flareLauncher` (a `muzzle` spot with its `dir`) and `flareCartridge` (spent).
+- **letter:**
+  - `letterFolded` with two wax seals, the island's red and the council's green;
+  - `letterOpen`, with a blank `text` face 0.19 × 0.088 m;
+  - `letterCase`, leather, with a `letter` spot for the folded one.
+- **pipe:**
+  - `heatPipe0..2` (2 m straight; v1 on a stand, v2 older with a blue ring);
+  - elbow, tee, cap and coupling;
+  - `heatPipeValve` with its `.wheel` as a part (axis y);
+  - `heatPipeBroken`, the old rusted end.
+  - Every piece has `endA`/`endB`/`endC` spots with their `dir`.
+- **cold:** `portableHeater` (`glow`, `smoke`), `coalScuttle` and `stormLantern` (`lamp`, `hang`).
+- **The pipe's diameter, measured in the code:**
+  - chapter 1's lane pipe (`townlife.js`) is radius 0.11, copper, its axis 0.28 m above the ground on low stands, and its
+    valve box is `#3a5a8a`;
+  - the kit uses the same radius and blue, with each pipe's axis at its origin;
+  - the sewers' run (`sewers.js`) is 0.1. Tell me if chapter 17's pipe should follow that one instead.
+- Details are in `docs/lba-maturity/KIT-148.md`. Picture: `captures/kit148/sheet.jpg`, with a last row of close-ups.
+- Nothing placed.
+
+**Next: the measurements 107, 100, 116 and `?perf613run`.** They run only when the user says they are not playing on this
+computer.
