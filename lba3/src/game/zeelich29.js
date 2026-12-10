@@ -33,6 +33,8 @@ import { roomOcc } from './roomocc.js';
 import { bbox, cyl, compose, cached, ctex, slabGeo, Batch as KitBatch } from './kit.js';
 import { zlClear } from './zeelife.js';
 import { liftClear } from './zlift.js';
+import { LF } from './skyferry.js';   // (KIOSK-613: the sky-ferry's hut at the gate, kept clear of the board by it)
+const KIOSK613 = typeof location === 'undefined' || !/[?&]kiosk613=old\b/.test(location.search);
 import { POLE512_OLD } from './signface512.js';   // (POLE-512: the awnings' struts end under the cloth)
 import { cut203 } from './clutter203.js';   // (CLUTTER-203's second pass, the user 30.11: the plaza's two bench bins)
 import { geo613, piece613, mat613 } from './props613.js';   // (PROPS-613: ORDER-135's blade sign; ?props135=old: the square board)
@@ -172,6 +174,7 @@ export function buildZeelich29(ctx) {
     return null;
   };
   const why = (x, z, rad, { lane = 4.2, stop = 1.4, door = 2.0 } = {}) => {
+    if (KIOSK613 && x > LF.hut.x0 - rad && x < LF.hut.x1 + rad && z > LF.hut.z0 - rad && z < LF.hut.z1 + rad) return 'hut';   // (KIOSK-613: the user's photo 10.12: the gate's notice board stood into the ferry hut; ?kiosk613=old)
     if (x > -50 && x < 37 && Math.abs(z) < lane + rad) return 'street';
     if (x > DEPOT[0] - rad && x < DEPOT[2] + rad && z > DEPOT[1] - rad && z < DEPOT[3] + rad) return 'depot';
     if (zlClear(x, z, rad) || liftClear(x, z, rad)) return 'life';
