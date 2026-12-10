@@ -48,7 +48,12 @@ const NUDGE_C = { quiet: ['c5_gauges', 'c5_route', 'c5_hatch1', 'c5_hatch2', 'c7
 // drain. Kept as they were: the core fight's pylons / bleed / coil and the allies' feeds at the deck ring (fd0..; P258:
 // said in the fight, no time for the journal), the well's lid kick and the ball's key tips (keys, not answers)
 const NUDGE_D = { quiet: ['og_bleed', 'latch', 'bypass', 'pawl', 'bh_turn', 'bh_bands', 'wk_card', 'wk_bell', 'c10_valves2', 'c10_valves3', 'sh_knock', 'sh_mirror', 'c3drain', 'rl_red'], offer: [] };
+// (the owner, 10.12, of the timed tips left: "take them off, except the fight": the well's lid kick, the harbour bell's
+//  ball tip and well 71's ball tip no longer toast; each stays the Hint's solution while it holds. ?flow613e=old)
+export const FLOW613E = FLOW613 && (typeof location === 'undefined' || !/[?&]flow613e=old\b/.test(location.search));
+const NUDGE_E = ['lid', 'bell', 'w71ball'];
 export function nudgePolicy(id) {
+  if (FLOW613E && NUDGE_E.includes(id)) return 'quiet';
   if (FLOW613C) { if (NUDGE_C.offer.includes(id)) return 'offer'; if (NUDGE_C.quiet.includes(id)) return 'quiet'; }
   if (FLOW613D) { if (NUDGE_D.offer.includes(id)) return 'offer'; if (NUDGE_D.quiet.includes(id)) return 'quiet'; }
   return null;
