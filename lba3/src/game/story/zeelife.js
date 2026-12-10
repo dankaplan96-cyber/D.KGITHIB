@@ -21,6 +21,9 @@ import { t } from '../i18n.js';
 import { ChapterBase } from './base.js';
 import '../text/zeelife.js';
 import { ZHOMES, ZH, zhomeDoors, zhomeExit } from '../zhomes.js';
+// BZGROUND-613 (KNOWN-613 #10, tests/zeelich-life.mjs): Bzizz put back on his place by the story while up on the roof
+// stays there (stepBzizz); ?bzground613=old: as before (he could fly 'down' from the street into the ground under it)
+const BZGROUND613 = typeof location === 'undefined' || !/[?&]bzground613=old\b/.test(location.search);
 
 // DOOR-CLEAR: a resident's stop never stands before a house door: 2.2 m out from it and 0.7 m either side of its middle
 // (as the isles' dressing keeps it, zislands.js). A stop inside is moved sideways out of it, keeping where it faces
@@ -402,6 +405,12 @@ export class ZeelichLife extends ChapterBase {
     const B = (this.bz ||= { st: 'ground', t: 9 + Math.random() * 6 }), h = g.hero;
     const near = Math.hypot(h.pos.x - n.pos.x, h.pos.z - n.pos.z) < 4.5;
     if (n.talking || n.listenTo) { if (B.st !== 'ground' && B.st !== 'roof') this.bzHold(n, B); return; }
+    // (BZGROUND-613: the story's cast put him back on his place in the street — Story.refreshCast, when a region near is
+    //  built, unpins him — while his flight still read the roof. Every flight frame pins him, so unpinned off the ground
+    //  means he stands at his place: his flight is over. He went on 'down' from the street, to the ground under a top a
+    //  metre below his feet: the island's underside, 12 m under the street, where no one could talk to him (TALK_ABOVE)
+    //  until he flew again; tests/zeelich-life.mjs "that was a flue?" missed him that way)
+    if (BZGROUND613 && B.st !== 'ground' && n.pinY == null) { n.rig.fly = 0; B.st = 'ground'; B.t = 22 + Math.random() * 12; return; }
     const home = W.bzizz, c = W.crateAt?.() || W.flue;
     // where he sets down: on the roof, a metre and a half from the flue on the side away from the crate
     const roof = () => { const ux = W.use.x - W.flue.x, uz = W.use.z - W.flue.z, l = Math.hypot(ux, uz) || 1; return { x: W.flue.x + (ux / l) * 1.5, y: W.roofY, z: W.flue.z + (uz / l) * 1.5, a: Math.atan2(c.x - W.flue.x - (ux / l) * 1.5, c.z - W.flue.z - (uz / l) * 1.5) }; };
@@ -412,7 +421,7 @@ export class ZeelichLife extends ChapterBase {
       B.from = { x: n.pos.x, y: y0, z: n.pos.z }; B.to = roof(); B.st = 'up'; B.k = 0; B.dur = 2.6;
     } else if (B.st === 'roof') {
       if (B.t > 0) return;
-      B.from = { x: n.pos.x, y: n.pos.y, z: n.pos.z }; B.to = { x: home.x, y: g.physics.groundAt(home.x, home.z, B.from.y - 1), z: home.z, a: home.a }; B.st = 'down'; B.k = 0; B.dur = 2.4;
+      B.from = { x: n.pos.x, y: n.pos.y, z: n.pos.z }; B.to = { x: home.x, y: g.physics.groundAt(home.x, home.z, (BZGROUND613 ? Math.max(B.from.y, W.roofY) : B.from.y) - 1), z: home.z, a: home.a }; B.st = 'down'; B.k = 0; B.dur = 2.4;
     }
     if (B.st === 'up' || B.st === 'down') {
       B.k = Math.min(1, B.k + dt / B.dur);
