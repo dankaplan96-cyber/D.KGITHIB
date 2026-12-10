@@ -33,7 +33,8 @@ const ROOMS = [
   { room: 'bl_arches', build: ['ballastra', 'bl_arches'], want: { bl_row: 6, bl_terrace: 1, bl_plaza: 1 }, canal: 1 },
   { room: 'ballastra', build: ['ballastra'], want: { bl_hut: 1 } },
   { room: 'bl_gardens', build: ['bl_gardens'], want: { bl_splitter: 1 } },
-  { room: 'esmerbase', build: ['esmerbase'], want: { e202_bulkhead: 1 } },
+  // (esmerbase's welded bulkhead, e202_bulkhead, is left out: ESMER-613 (b5526b561, registry row 249) made it a bolted
+  //  way out by default, and DOORS-613's line stays only on the welded one, under ?esmer613=old)
   { room: 'tralucave', build: ['tralucave'], want: { tralu_gate: 1 } },
   { room: 'asylum', build: ['asylum'], want: { asylum_breach: 1 } },
   { room: 'otrbar', build: ['otrbar'], want: { otrbar_back: 1 } },
