@@ -12,6 +12,7 @@ import * as THREE from 'three';
 import { Kit, MAT, M, rbox, cyl, sphere, torus, lathe, canvasTex } from './props.js';
 import { crystalShell, crystalCore, growCrystal } from './crystallook.js';
 import { SWEEP318 } from '../engine/sweep318.js';
+import { NOTCH613 } from './notch613.js';   // (NOTCH-613: the ledge from wall to wall)
 // (SWEEP-318: pieces that shared a face with a neighbour are set back 1 cm (S1) or stand 1 cm proud of it; ?sweep318=old)
 const S1 = SWEEP318 ? 0.01 : 0;
 
@@ -89,9 +90,12 @@ export function buildWellWorks(B, R, { slate1, iron, rockTip }) {
   const col = (x0, x1, z0, z1, top, extra = {}) => B.col((x0 + x1) / 2, (z0 + z1) / 2, (x1 - x0) / 2, (z1 - z0) / 2, top, extra);
 
   // ---------------------------------------------------------------- A: the ladder's foot
-  const L = WL.ledge;
+  // (NOTCH-613: the ledge stopped 0.4 m short of the north wall and 0.1 m short of the south one: a crack at the floor's
+  //  height he came down into off the ledge's end and was held in (1078.3, -6.75; 1078.8, 6.9). It runs from wall to wall
+  //  now. ?notch613=old)
+  const L = NOTCH613 ? { ...WL.ledge, z0: -7, z1: 7 } : WL.ledge;
   k.add(rbox(L.x1 - L.x0, L.top, L.z1 - L.z0, 0.05), slate1, (L.x0 + L.x1) / 2, L.top / 2, (L.z0 + L.z1) / 2, 0, { jit: true });
-  for (let z = L.z0 + 0.6; z < L.z1; z += 1.25) k.add(rbox(0.34, 0.06, 1.1, 0.02), MAT.rubble('slate'), L.x1 - 0.2, L.top + 0.02, z);
+  for (let z = WL.ledge.z0 + 0.6; z < WL.ledge.z1; z += 1.25) k.add(rbox(0.34, 0.06, 1.1, 0.02), MAT.rubble('slate'), L.x1 - 0.2, L.top + 0.02, z);
   col(L.x0, L.x1, L.z0, L.z1, L.top);
   // the wet line: where the water stands when the pump rests (a dark band on the stone it covers)
   const WETH = 0.42, Bs = WL.basin;

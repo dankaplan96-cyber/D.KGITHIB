@@ -10,6 +10,7 @@ import * as P from './props.js';
 import { dressHomeLife } from './homelife.js';
 import { mergeStatic } from '../engine/merge.js';
 import { STUCK320_OLD } from '../engine/physics.js';
+import { NOTCH613 } from './notch613.js';
 import { LS, lightPools } from '../engine/lightspec.js';
 import { crystalShell, crystalCore, growCrystal, crystalCluster } from './crystallook.js';
 import { WL, buildWellWorks, CH1291_OLD } from './wellworks.js';
@@ -1051,7 +1052,10 @@ function buildWell(scene, physics) {
     B.col(x, z, w / 2, d / 2, y + h, { rot: ry });
   };
   [[-19.4, -6.5, 1.4, 1.0, 1.0], [-13.4, -6.5, 1.6, 1.0, 1.9], [-11.9, -6.55, 1.2, 0.9, 1.0], [0.0, -6.5, 1.4, 1.0, 0.85]].forEach(([x, z, w, d, h]) => block(x, z, w, d, h));
-  [[-21.9, -5.6, 1.1, 1.5, 1.4], [-21.95, 5.4, 1.0, 1.3, 0.9]].forEach(([x, z, w, d, h]) => block(x, z, w, d, h, 0, WL.ledge.top));
+  // (NOTCH-613: the ledge's two blocks stood 0.65 m off the north wall and 0.64 m off the stalagmites by the ledge's
+  //  south end: slots narrower than him that held him (1078.3, -6.75; 1078.05, 4.45, also dropped into off the block's
+  //  top). Each stands in its corner of the ledge now, against the west wall and the north or south one. ?notch613=old)
+  [[-21.9, NOTCH613 ? -6.25 : -5.6, 1.1, 1.5, 1.4], [-21.95, NOTCH613 ? 6.35 : 5.4, 1.0, 1.3, 0.9]].forEach(([x, z, w, d, h]) => block(x, z, w, d, h, 0, WL.ledge.top));
   // (STUCK-320: the far wall's rocks (z > 0, open in chapter 1's save: the bridge and the arch) each leave a wall or the
   //  rock beside it either no gap or room for Twinsen. The rock by the cleft stood 0.03 m off its east edge: he was pushed
   //  into the rock there, every push out over the cleft refused (1098.7, 6.0); it stands 0.9 m clear of the edge now,

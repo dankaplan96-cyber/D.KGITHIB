@@ -29,6 +29,7 @@ import { RoomBuilder } from './interiors.js';
 import { MAT, M, TEX, rbox, plane, cyl, sphere, lathe, canvasTex, table, chair, bed, bookcase, desk, deskLamp, officeChair, ledger, papers,
   filingCabinet, kettle, pot, jar, crate, barrel, pottedPlant, rug, hangingLamp, wallShelf, frame, counter, chest, bookStack, plate } from './props.js';
 import { sack, sackPile, basket, hanging, shelfGoods, goodsShelf, boxStack } from './roomdress.js';
+import { NOTCH613 } from './notch613.js';   // (NOTCH-613: the pilasters solid)
 
 export const ZHOMES = ['zh_pelleck', 'zh_nara', 'zh_oku', 'zh_bakery'];
 export const ZHOME_AT = { zh_pelleck: { x: 9800, z: -600 }, zh_nara: { x: 9900, z: -600 }, zh_oku: { x: 10000, z: -600 }, zh_bakery: { x: 10100, z: -600 } };
@@ -77,6 +78,9 @@ export function esmerRoom(id, { W, D, H = 3.3, wall = '#eadcd2', dado = '#2f7a84
     k.add(plane(D - 0.6, 0.42), band, LX + 0.02, H - 0.5, 0, Math.PI / 2);
     // rounded pilasters in the far corner and along the back
     for (const x of PILASTERS(W)) k.add(cyl(0.16, 0.2, H - 0.2, 12), MAT.plaster(wall), x, (H - 0.2) / 2, BZ + 0.12);
+    // (NOTCH-613: they had no solid: he walked into them, and the one by the far corner hid a slot 0.8 m wide between a
+    //  piece's end and the side wall that held him (an Otringal home, 0°). Solid now, as drawn. ?notch613=old)
+    if (NOTCH613) for (const x of PILASTERS(W)) B.ccol(x, BZ + 0.12, 0.2, H - 0.2, { noStand: true });
   }
   B.light(light, 4.2, 12, 0, H - 0.6, 0.3);
   reg[id] = { looks: [], npcSpots: {} };

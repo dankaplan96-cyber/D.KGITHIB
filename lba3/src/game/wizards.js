@@ -23,6 +23,7 @@ import { RoomBuilder, glowSprite } from './interiors.js';
 import { MAT, rbox, plane, cyl, sphere, lathe, canvasTex, table, bench, jar, plate, candle, rug, railing, barrel, M, TEX, Kit } from './props.js';
 import { DESERT } from './desert.js';
 import { SCHOOL_SITE, SCHOOL_DOOR } from './desertold.js';
+import { NOTCH613 } from './notch613.js';   // (NOTCH-613: the star chest against the back wall)
 import { WEDGE613 } from './wedge613.js';   // (WEDGE-613: the hearth's back stone is solid)
 import { SCHOOLPIT613 } from './softlock613.js';   // (SOFTLOCK-VK613: the School's pit closed off, and a way out of it)
 
@@ -356,7 +357,9 @@ function buildSchoolRoom(scene, physics) {
   block(47, 3, 63, 11, DS, stone, flags);
   block(50, 11, 60, 16, L, cap, flags); block(51, 11, 59, 15, 2 * L, cap, flags); block(52, 11, 58, 14, DS, cap, flags);
   rocks(47, 3, 50, 10, DS, WK + 1.4, 13);
-  B.put(X(55.5), Z(4.6), 0, (kk) => starChest(kk), { y: DS });
+  // (NOTCH-613: the star chest stood 0.69 m off the back wall: a slot narrower than him behind it, held at both its ends
+  //  (5607.5, -11.9; 5608.9, -11.9). Against the wall now. ?notch613=old)
+  B.put(X(55.5), Z(4.6) - (NOTCH613 ? 0.68 : 0), 0, (kk) => starChest(kk), { y: DS });
   for (const [lx, lz] of [[52, 5], [59.5, 5], [53, 10], [58, 10]]) B.put(X(lx), Z(lz), 0, (kk) => candleStand(kk, iron), { y: DS });
   B.put(X(45.5), Z(8.7), 0, (kk) => candleStand(kk, iron), { y: WK });   // (in the walkway's back corner, off the way to the stair)
 
