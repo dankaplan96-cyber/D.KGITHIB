@@ -1,0 +1,29 @@
+PASS chapter 8 (evacuation) starts on Citadel, in play, an objective set ["evacuation","out","play","Go home to Zoé"]
+PASS the arrival: the lane's water gate is shut over a full culvert, and the list cart was seen to turn away from it (the cut-away skipped with E) [1,true,false,true,false,false]
+PASS home: Zoé gives the plan at the door, the objectives set; then into the house ["house",true,"Open the shelters: start by asking Gilbert about the tunnels◆ Ask Mira for water◆ Ask Pippa for supplies"]
+PASS back outside "out"
+PASS Gilbert: the shelters [true,"Get the town to safety: shelters, water, supplies◆ Ask Gilbert about the tunnels◆ Open the fortress shelter◆ Open the depot bunker◆ Ask Mira for water◆ Ask Pippa for supplies"]
+PASS the fortress shelter's lever, dry: it springs back [false,true,1]
+PASS the hand pump, three strokes: the cistern full [3,[1,1,1]]
+PASS the fortress shelter's lever [true,1]
+PASS the depot bunker's wheel hit by the ball: the door sticks on its bar; Lulu, asked on the quay, slips in and lifts it (MIDDLE-VARIETY) ["thrown",true,true,true,true]
+PASS Mira in the Water Office: water ["office",true,"out"]
+PASS Pippa: supplies, an objective set [true,"Tell Zoé the shelters are open"]
+PASS Zoé's run starts: playing Zoé outside [true,"zoe","out","Zoé: bring the hill families to the lighthouse (0/3)"]
+PASS the three hill farms told [3,"Zoé: go to the lighthouse"]
+PASS the lighthouse relay; Zoé stays on: the cart's schedule on the board is next [true,"zoe","Zoé: compare the list cart's schedule with its route◆ The schedule◆ The driver's route",false]
+PASS the board: the schedule, then the route; the lane is on one and crossed off the other; Pippa goes to the landing ["ev_sched","ev_route",true,true,true,0.6,"Zoé: bring the lane's people to the landing (0/2)"]
+PASS Zoé tells Bram, then Hedda and Tobin; they walk to the landing [true,true,1.2,0.5,1,true,"Zoé: go to the landing by the pump house"]
+PASS Zoé at the landing: back to Twinsen; Bram knows the float gate; the pump room is next [true,"twinsen",true,"Open the lane's water gate (the pump room)◆ Find the culvert's pipe◆ Open its cock",false]
+PASS the pump room: the culvert's pipe looked at; its cock turned in a kick is kicked back (the gate stays shut) ["pumproom","ev_culvert",true,"ev_cock",1,false,false,false,true]
+PASS ...in the rest it turns: the culvert drains down the copper pipe, the float drops, the gate opens [true,true,true,false,"Up to the landing"]
+PASS up in the lane: the cart comes in through the open gate; Bram, Hedda, Tobin and Pippa board; then they stand on the bridge [true,true,true,5.1,6,7,true,true,false,"Go to the station's control room"]
+PASS the control room: Vesk, an objective set ["control",true,"Board a Project ship at the spaceport"]
+PASS chapter 8 ends on a project ship: the next chapter (council) on Zeelich, at its spaceport ["c8ship",true,"council","zeelich",0.3]
+--- verdict (tests/README.md "Reading a verdict") ---
+functional: 22 passed, 0 failed
+errors:     none
+resources:  no required file missing, 0 optional
+visual:     6 capture(s) written for review, not judged here
+VERDICT: PASS
+ALL PASSED

@@ -56,15 +56,24 @@ is('chapter 8 (evacuation) starts on Citadel, in play, an objective set', await 
   G.hero.hasBall = true; G.story.nextChapter(); G.step(0.5); T.talkAll(); T.talkAll(); return [G.flags.chapterKey, G.room?.id ?? 'out', G.state, T.obj()]; }), (v) => v[0] === 'evacuation' && v[2] === 'play' && v[3].length > 0);
 is("the arrival: the lane's water gate is shut over a full culvert, and the list cart was seen to turn away from it (the cut-away skipped with E)", await ev(() => { const L = game.world.laneGate, f = game.flags; return [f.ev_v, !!f.ev_cart, L.gate.open, L.culvert.full, L.cart.group.visible, !!game.story._ev.scene]; }), (v) => v[0] === 1 && v[1] && v[2] === false && v[3] === true && !v[4] && !v[5]);
 await shot('C8-00-landing.png');
-is('home: Zoé gives the plan, the objectives set', await ev(() => { const r = T.door(game.world.houses[0].door); T.talk('zoe'); return [r, game.flags.c8_home, T.obj()]; }), (v) => v[0] === 'house' && v[1] === true && v[2].length > 0);
+// (KNOWN-613: PX612-FIX #1 (`03ee5194`, `?px612=old`) has Zoé and Arthur wait just outside the front door until he is
+//  home, then walk in: the plan is talked at the door, then he goes in. The suite went in first and talked to a Zoé
+//  still outside, from the house's room: no homecoming.)
+is('home: Zoé gives the plan at the door, the objectives set; then into the house', await ev(() => { T.talk('zoe'); T.talkAll(); const home = game.flags.c8_home, o = T.obj(); const r = T.door(game.world.houses[0].door); return [r, home, o]; }), (v) => v[0] === 'house' && v[1] === true && v[2].length > 0);
 is('back outside', await ev(() => T.out()), (v) => v === 'out');
 await shot('C8-01-square.png');
 is('Gilbert: the shelters', await ev(() => { T.talk('gilbert'); return [game.flags.c8_gilbert, T.obj()]; }), (v) => v[0] === true && v[1].length > 0);
 // (PUZZLES phase 2, 21.11: changed on purpose. The cistern is dry: the lever springs back; three strokes of the hand pump
 //  beside it fill it; then the lever opens the door)
-is("the fortress shelter's lever, dry: it springs back", await ev(() => { T.useAt(-33, -70); game.step(1); T.talkAll(); return [!!game.flags.c8_fort, !!game.flags.c8_dry]; }), (v) => v[0] === false && v[1] === true);
-is('the hand pump, three strokes: the cistern full', await ev(() => { const C = game.story.cur; for (let i = 0; i < 3; i++) { T.useAt(C.pumpAt.x, C.pumpAt.z); game.step(0.5); T.talkAll(); } return game.flags.c8_pump; }), (v) => v === 3);
-is("the fortress shelter's lever", await ev(() => { T.useAt(-33, -70); game.step(1); T.talkAll(); return [game.flags.c8_fort]; }), (v) => v[0] === true);
+// (KNOWN-613: the yard is guarded by design (enemyDefs: the ccyard squad, gone once the shelter is open). A heavy blow
+//  while his hand is on the lever or the pump knocks him down and the pull is lost (FIX-195: a knockdown's act replaces
+//  the use, its callback never fires), as a player gets it: he gets up and pulls again. The suite pulled once and failed
+//  whenever the squad's swing landed in that 0.4 s (2 of 3 runs on a loaded machine): each use is repeated until it took,
+//  at most 4 times, life refilled as hit() does; the tries are printed with the result)
+await ev(() => { window.T.useTill = (x, z, took, max = 4) => { let n = 0; while (n < max && !took()) { n++; game.hero.hp = game.hero.maxHp ?? 10; T.useAt(x, z); game.step(1); T.talkAll(); } return n; }; });
+is("the fortress shelter's lever, dry: it springs back", await ev(() => { const n = T.useTill(-33, -70, () => game.flags.c8_dry || game.flags.c8_fort); return [!!game.flags.c8_fort, !!game.flags.c8_dry, n]; }), (v) => v[0] === false && v[1] === true);
+is('the hand pump, three strokes: the cistern full', await ev(() => { const C = game.story.cur, n = []; for (let i = 0; i < 3; i++) { const k = game.flags.c8_pump || 0; n.push(T.useTill(C.pumpAt.x, C.pumpAt.z, () => (game.flags.c8_pump || 0) > k)); } return [game.flags.c8_pump, n]; }), (v) => v[0] === 3);
+is("the fortress shelter's lever", await ev(() => { const n = T.useTill(-33, -70, () => game.flags.c8_fort); return [game.flags.c8_fort, n]; }), (v) => v[0] === true);
 is("the depot bunker's wheel hit by the ball: the door sticks on its bar; Lulu, asked on the quay, slips in and lifts it (MIDDLE-VARIETY)", await ev(() => { const G = game, h = G.hero, w = G.story.cur.wheelSpot; for (let i = 0; i < 8 && !G.flags.c8_gap; i++) { const a = i * 0.8; T.tp(w.x - Math.sin(a) * 4, w.z - Math.cos(a) * 4); h.angle = Math.atan2(w.x - h.pos.x, w.z - h.pos.z); G.ball.state = 'idle'; T.tap('Digit1'); T.tap('KeyF'); G.step(1.4); T.talkAll(); } const thrown = !!G.flags.c8_gap; if (!thrown) { G.story.ballHit({ x: w.x, y: w.y, z: w.z }); T.talkAll(); } const shut = !G.flags.c8_depot; T.talk('lulu'); G.step(2); T.talkAll(); /* (the children run from the quay; Lulu goes in only with him at the door to see it: he waits by it) */ const D = G.story.cur, q = D.depotDoor.at(4, 0), at = D.depotDoor.at(1.5, 0); T.tp(q.x, q.z); for (let i = 0; i < 300 && Math.hypot(T.npc('lulu').pos.x - at.x, T.npc('lulu').pos.z - at.z) > 6; i++) G.step(0.2); T.talk('lulu'); for (let i = 0; i < 100 && !G.flags.c8_depot; i++) G.step(0.1); T.talkAll(); return [thrown ? 'thrown' : 'forced', G.flags.c8_gap, shut, !!G.flags.c8_kids, G.flags.c8_depot]; }), (v) => (v[0] === 'thrown' || v[0] === 'forced') && v[1] === true && v[2] && v[3] && v[4] === true);
 await shot('C8-02-bunker.png');
 is('Mira in the Water Office: water', await ev(() => { const o = game.world.houses.find((h) => h.id === 'water').door; const r = T.door(o); T.talk('mira'); const back = T.out(); return [r, game.flags.c8_mira, back]; }), (v) => v[0] === 'office' && v[1] === true && v[2] === 'out');

@@ -1,0 +1,43 @@
+PASS chapter 8 (evacuation) starts on Citadel, in play, an objective set ["evacuation","out","play","Go home to Zoé"]
+PASS the arrival: the lane's water gate is shut over a full culvert, and the list cart was seen to turn away from it (the cut-away skipped with E) [1,true,false,true,false,false]
+FAIL home: Zoé gives the plan, the objectives set ["house",null,"Go home to Zoé"]
+PASS back outside "out"
+FAIL Gilbert: the shelters [null,"Go home to Zoé"]
+FAIL the fortress shelter's lever, dry: it springs back [false,false]
+FAIL the hand pump, three strokes: the cistern full 
+FAIL the fortress shelter's lever [null]
+FAIL the depot bunker's wheel hit by the ball: the door sticks on its bar; Lulu, asked on the quay, slips in and lifts it (MIDDLE-VARIETY) ["forced",null,true,false,null]
+FAIL Mira in the Water Office: water ["office",null,"out"]
+FAIL Pippa: supplies, an objective set [null,"Go home to Zoé"]
+FAIL Zoé's run starts: playing Zoé outside [null,null,"out","Go home to Zoé"]
+FAIL the three hill farms told [0,"Go home to Zoé"]
+FAIL the lighthouse relay; Zoé stays on: the cart's schedule on the board is next [null,null,"Go home to Zoé",false]
+FAIL the board: the schedule, then the route; the lane is on one and crossed off the other; Pippa goes to the landing ["shop@-90.02,96.00","shop@-89.18,96.00",false,false,false,62.6,"Go home to Zoé"]
+FAIL Zoé tells Bram, then Hedda and Tobin; they walk to the landing [false,false,6.6,24,23.4,false,"Go home to Zoé"]
+FAIL Zoé at the landing: back to Twinsen; Bram knows the float gate; the pump room is next [false,null,false,"Go home to Zoé",false]
+FAIL the pump room: the culvert's pipe looked at; its cock turned in a kick is kicked back (the gate stays shut) ["out"]
+VERDICT: FAIL (no verdict printed; 15 FAIL captured)
+  FAIL check: home: Zoé gives the plan, the objectives set
+  FAIL check: Gilbert: the shelters
+  FAIL check: the fortress shelter's lever, dry: it springs back
+  FAIL check: the hand pump, three strokes: the cistern full
+  FAIL check: the fortress shelter's lever
+  FAIL check: the depot bunker's wheel hit by the ball: the door sticks on its bar; Lulu, asked on the quay, slips in and lifts it (MIDDLE-VARIETY)
+  FAIL check: Mira in the Water Office: water
+  FAIL check: Pippa: supplies, an objective set
+  FAIL check: Zoé's run starts: playing Zoé outside
+  FAIL check: the three hill farms told
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+page.evaluate: TypeError: Cannot read properties of null (reading 'pump')
+    at eval (eval at evaluate (:311:30), <anonymous>:1:49)
+    at UtilityScript.evaluate (<anonymous>:313:16)
+    at UtilityScript.<anonymous> (<anonymous>:1:44)
+    at ev (/home/user/D.KGITHIB/.claude/worktrees/agent-a2b38904d6bc41d66/lba3/tests/chapter8.mjs:11:27)
+    at /home/user/D.KGITHIB/.claude/worktrees/agent-a2b38904d6bc41d66/lba3/tests/chapter8.mjs:92:111 {
+  log: []
+}
+
+Node.js v22.23.5
