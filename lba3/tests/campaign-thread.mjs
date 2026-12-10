@@ -219,13 +219,14 @@ if (!ONLY || ONLY === 'B') {
   is("B8 Irsa's bench: a wrong setting cranked answers too (no proof); set to the strip, the needle kicks the other way: the proof", await ev(() => {
     const LT = game.story.cur.lift, L = LT.L, f = game.flags, h = game.hero;
     const idle = () => { for (let i = 0; i < 60 && (h.steer || h.actT > 0); i++) game.step(0.25); P.settle(); };
-    P.talk('zl_irsa', { run: true }); const asked = !!f.zt_irsa2;
+    const ask0 = [String(game.story.cur.objective()).includes('Give Irsa the strip'), game.story.cur.markers().length];   // (BENCHASK-613: the talk is named, a star on her)
+    P.talk('zl_irsa', { run: true }); const asked = !!f.zt_irsa2; ask0.push(game.story.cur.markers().length);
     P.use(L.crank.x, L.crank.z, { near: 0.9, kind: 'zt_crank' }); idle(); game.step(3.4); P.settle(); const wrong = !f.zt_bench;
     for (let k = 0; k < 2; k++) { P.use(L.dial.x, L.dial.z, { near: 0.9, kind: 'zt_dial' }); idle(); }
     const dial = LT.dial;
     P.use(L.crank.x, L.crank.z, { near: 0.9, kind: 'zt_crank' }); idle(); for (let i = 0; i < 60 && !f.zt_bench; i++) { game.step(0.25); P.settle(); }
-    return [asked, wrong, dial, !!f.zt_bench, game.story.items().some((i) => i.id === 'pstrip')];
-  }), (v) => v[0] && v[1] && v[2] === 2 && v[3] && v[4] === false);
+    return [asked, wrong, dial, !!f.zt_bench, game.story.items().some((i) => i.id === 'pstrip'), ...ask0];
+  }), (v) => v[0] && v[1] && v[2] === 2 && v[3] && v[4] === false && v[5] === true && v[6] === 1 && v[7] === 0);
   await shot('B8-bench');
   is('B9 Baldino, who would not start without the proof, starts', await ev(() => { const r = P.talk('baldino', { run: true }); return [r.r, !!game.flags.c2_plan, game.story.cur.markers().length]; }), (v) => v[1] === true && v[2] > 0);
   // returning after completion
