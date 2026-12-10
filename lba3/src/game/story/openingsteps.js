@@ -47,7 +47,7 @@
 import * as THREE from 'three';
 import { t } from '../i18n.js';
 import '../text/opening.js';
-import { FLOW613 } from '../hint613.js';
+import { FLOW613, FLOW613A } from '../hint613.js';
 
 export const STEPS = ['ball', 'out', 'zoe', 'inv', 'tap', 'dino', 'barrels', 'pipe'];
 export const YARD_STEPS = ['zoe', 'inv', 'tap', 'dino', 'barrels', 'pipe'];
@@ -63,7 +63,11 @@ const YARD_CALLS = ['t2_zoe_call', 't2_ask_inv', 't2_ask_tap', 't2_ask_barrels',
 // among the yard's fittings, a barrel among barrels) are found by the world, not by a marker: the bucket under the tap,
 // the barrel that rocks when the tap is tried. Their gold marker and map star show only when asked for: Zoé asked twice,
 // or the journal's Hint asked for the place. Nothing grows with time. ?flow613=old: the marker all along
-const LIT = new Set(['tap', 'barrels']);
+// (FLOW-613 wave 1b, the owner's yes: every step with a thing in the world, the cupboard, the door, the Dino-Fly and
+//  the pipe too; ?flow613a=old: only the tap and the barrels)
+const LIT = new Set(FLOW613A ? ['ball', 'out', 'tap', 'dino', 'barrels', 'pipe'] : ['tap', 'barrels']);
+// (their panel's where-line while unmarked: the lines that say "under the gold marker" wait for the marker)
+const WHERE_UNLIT = { ball: 'h613_where_ball', out: 'h613_where_out', dino: 'h613_where_dino' };
 const WOKE_AGAIN = 14;     // s at least between two of Zoé's "he heard you" 
 
 export class OpeningSteps {
@@ -159,8 +163,14 @@ export class OpeningSteps {
     const K = (a) => g.hud?.key?.(a) ?? a, T = this.target(), mark = T ? { x: T.x, z: T.z } : null;
     if (id === 'tap') return { id: 'yard:tap', dir: 'h613_tap_dir', place: 't2_where_tap', sol: ['h613_tap_sol', { k: K('interact') }], mark, lit: true };
     if (id === 'barrels') return { id: 'yard:barrels', dir: 'h613_bar_dir', place: 't2_where_barrels', sol: ['h613_bar_sol', { k: K('ball') }], mark, lit: true };
+    if (FLOW613A && id === 'ball') return { id: 'yard:ball', dir: 'h613_ball_dir', place: 'h613_where_ball', sol: ['h613_ball_sol', { k: K('interact') }], mark, lit: true };
+    if (FLOW613A && id === 'out') return { id: 'yard:out', dir: 'h613_out_dir', place: 'h613_where_out', sol: 'h613_out_sol', mark, lit: true };
+    if (FLOW613A && id === 'dino') return { id: 'yard:dino', dir: 'h613_dino_dir', place: 'h613_where_dino', sol: ['h613_dino_sol', { k: K('interact') }], mark, lit: true };
+    if (FLOW613A && id === 'pipe') return { id: 'yard:pipe', dir: 'h613_pipe_dir', place: 't2_where_pipe', sol: 'h613_pipe_sol', mark, lit: true };
     return { id: 'yard:' + id, dir: 't2_where_' + id, place: null, sol: null, mark: null };
   }
+  // the panel's where-line for a step (tutorial.js): one that names the gold marker only once it is there
+  whereKey(id) { return FLOW613A && WHERE_UNLIT[id] && !this.lit(id) ? WHERE_UNLIT[id] : 't2_where_' + id; }
   // the yard's progress for the panel's dots: [done, of]
   progress() { return [YARD_STEPS.filter((id) => this.isDone(id)).length, YARD_STEPS.length]; }
 

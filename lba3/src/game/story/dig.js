@@ -29,7 +29,8 @@ import { P205 } from '../puzzles205.js';   // (PUZZLES-205, ?puzzles205=1: Doran
 import '../text/puzzles205.js';
 import * as THREE from 'three';
 import { revealBeat, solidAt } from './revealcam.js';
-import { LISTEN613C } from '../px613c.js';   // (PX-613C #10: the Listen's camera beat on the gears, and its repeat lines)
+import { LISTEN613C } from '../px613c.js';
+import { FLOW613B } from '../hint613.js';   // (FLOW-613 wave 2)   // (PX-613C #10: the Listen's camera beat on the gears, and its repeat lines)
 
 const STORM_PERIOD = 50, STORM_LEN = 28; // (CH4-STORM: the calm between storms 45 → 22 s) // seconds (game time) between storms, and how long one blows
 const CODES = ['c4_code_147', 'c4_code_417', 'c4_code_741'];   // the keypad: three orders of its worn keys (the notebook: 4-1-7)
@@ -580,8 +581,18 @@ export class Dig extends ChapterBase {
     if (f.c4_ilka) return this.stars(this.game.room?.id === OFFICE && this.deskSpot() ? this.deskSpot().at : D.post.desk);   // (the office's door; inside, the desk)
     if (f.c4_trust) return f.c4_heskAsk && !f.c4_rope ? this.stars(D.rope) : this.stars(this.starNpc('hesk'));
     if (f.c4_pump) return this.stars(this.starNpc('tarra'));
+    // (FLOW-613 wave 2: the star on the pump, the place; the spraying joint is seen, and keeps a quiet star for E's pick)
+    if (f.c4_pumpTask && FLOW613B) return D.pump.state === 'leak' ? [...this.stars(D.pump), { ...this.star(D.pump.joint), quiet: true }] : this.stars(D.pump);
     if (f.c4_pumpTask) return this.stars(D.pump.state === 'leak' ? D.pump.joint : D.pump);
     return this.stars(this.starNpc('tarra'));
+  }
+  // FLOW-613 (wave 2): the wind-pump's Hint (the gear by watching it, then the joint); the rest: the generic one
+  hint() {
+    const f = this.f, g = this.game, D = this.game.regions?.built('desert');
+    if (!FLOW613B || !D || !f.c4_started || f.c4_pump) return null;
+    const K = (a) => g.hud?.key?.(a) ?? a;
+    if (!f.c4_gear1) { const J = D.pump.gears?.[D.pump.jam]; return f.c4_pumpTask || f.c4_listened || f.c4_sani ? { id: 'c4:grind', dir: 'h613_c4_grind_dir', place: 'h613_c4_grind_pl', sol: ['h613_c4_grind_sol', { ball: K('ball') }], mark: J ? { x: J.x, z: J.z } : null } : null; }
+    return { id: 'c4:leak', dir: 'h613_c4_leak_dir', place: 'h613_c4_leak_pl', sol: ['h613_c4_leak_sol', { k: K('interact') }], mark: { x: D.pump.joint.x, z: D.pump.joint.z } };
   }
   objective() {
     const f = this.f;

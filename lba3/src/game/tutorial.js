@@ -357,7 +357,7 @@ export class Tutorial {
     const keys = this.tips ? this.stepKeys(id) : '';
     // (FLOW-613: the where line once help was asked for — Zoé, or the journal's Hint — never by time alone)
     const asked = FLOW613 ? !!S?.helped?.(id) : this.stepFor === id && this.stepT > HINT_WHERE;
-    const where = asked ? `<div class="twhere">${esc(t('t2_where_' + id))}</div>` : '';
+    const where = asked ? `<div class="twhere">${esc(t(S?.whereKey?.(id) || 't2_where_' + id))}</div>` : '';
     return `<div class="tgoal">${esc(t('t2_goal_' + id))}${dots}</div>${where}${keys ? `<div class="tkeys">${keys}</div>` : ''}`;
   }
   stepKeys(id) {

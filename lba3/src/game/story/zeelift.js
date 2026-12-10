@@ -36,6 +36,7 @@ import { revealBeat } from './revealcam.js';
 import { handTo } from './reach.js';
 import { ZH } from '../zhomes.js';
 import '../text/thread.js';
+import { FLOW613B } from '../hint613.js';
 
 const DIALS = ['steady', 'double', 'triple'];
 const LIFTGUIDE613 = typeof location === 'undefined' || !/[?&]liftguide=old\b/.test(location.search);
@@ -146,7 +147,7 @@ export class LiftThread {
     if (!this.open) return null;
     // (BENCHASK-613: an itch player stood at the bench headline with nothing to do: the talk with Irsa that opens the dial
     //  and the crank was not said. The step is named, and a star sits on her, until she has the strip. ?benchask=old)
-    if (f.zt_water) return f.zt_irsa2 ? ch.goal('zt_obj_bench') + ch.sub(this.dial === 2, LIFTGUIDE613 ? 'zt_sub_dial_b' : 'zt_sub_dial') + ch.sub(false, LIFTGUIDE613 ? 'zt_sub_crank_b' : 'zt_sub_crank') : ch.goal('zt_obj_bench') + (BENCHASK613 ? ch.sub(false, 'zt_sub_irsa') : '');
+    if (f.zt_water) return f.zt_irsa2 ? ch.goal('zt_obj_bench') + ch.sub(this.dial === 2 && !FLOW613B, LIFTGUIDE613 ? 'zt_sub_dial_b' : 'zt_sub_dial') + ch.sub(false, LIFTGUIDE613 ? 'zt_sub_crank_b' : 'zt_sub_crank') : ch.goal('zt_obj_bench') + (BENCHASK613 ? ch.sub(false, 'zt_sub_irsa') : '');
     // (OBJ-HEAD-613 O3: the stuck cart was a statement; the headline is the hook's step until it is on, then the cart's goal
     //  (the ride takes the hook off again, zt_hook false: the bell and the ride say it was on).
     //  O2: Brel by name until he has given the way, then the way he gave: zt_brel_1)
@@ -166,11 +167,38 @@ export class LiftThread {
     const f = this.f, L = this.L, ch = this.ch, h = this.game.hero;
     if (!LIFTGUIDE613 || !L || !this.open || f.zt_water || this.busy) return null;
     if (!f.zt_kell && !f.zt_hook) return f.zt_irsa ? ch.starNpc('zl_kell') : null;
+    // (FLOW-613 wave 2: a star is a place to go, not each lever on it. Away from the lift: one star on its deck. At the
+    //  lift: the step's own thing keeps a quiet star (E's pick; never drawn); the Hint's place marks it when asked.
+    //  ?flow613b=old: the star on each thing and on the stair, LIFTGUIDE-613's)
+    if (FLOW613B) {
+      const near = this.game.room?.id === 'zeelich' && Math.hypot(h.pos.x - L.deck.x, h.pos.z - L.deck.z) < 22;
+      const st = ch.star(near ? this.liftSpot() : L.deck);
+      return st && near ? { ...st, quiet: true } : st;
+    }
     const up = Math.abs(h.pos.y - L.top) < 0.6, foot = L.spots?.stairFoot, head = L.spots?.stairTop;
     if (!f.zt_bell) return up ? ch.star(f.zt_hook ? L.bell : L.hook) : ch.star(foot);
     if (!f.zt_feed) return up ? ch.star(head) : ch.star(L.feed);
     if (!f.zt_ride) return up ? ch.star(head) : ch.star(L.deck);
     return ch.star(f.zt_shove ? L.cock : L.cart);
+  }
+  // the thing of the lift's step now (FLOW-613: its quiet star, and the Hint's mark)
+  liftSpot() {
+    const f = this.f, L = this.L;
+    if (!f.zt_bell) return f.zt_hook ? L.bell : L.hook;
+    if (!f.zt_feed) return L.feed;
+    if (!f.zt_ride) return L.deck;
+    return f.zt_shove ? L.cock : L.cart;
+  }
+  // FLOW-613 (wave 2): the notebook's Hint for the lift's steps and the bench: a reason, then where, then the action.
+  // Before Kell, and once the bench is done: none here (the generic one: the step and its star)
+  hint() {
+    const f = this.f, L = this.L, g = this.game;
+    if (!FLOW613B || !L || !this.open) return null;
+    const k = { k: g.hud?.key?.('interact') ?? 'E' }, at = (p) => (p ? { x: p.x, z: p.z } : null);
+    if (f.zt_water) return f.zt_irsa2 && !f.zt_bench ? { id: 'zt:bench', dir: 'h613_zt_bench_dir', place: 'h613_zt_bench_pl', sol: ['h613_zt_bench_sol', k], mark: at(L.dial) } : null;
+    if (!f.zt_kell && !f.zt_hook) return null;
+    const s = !f.zt_bell ? (f.zt_hook ? 'bell' : 'hook') : !f.zt_feed ? 'feed' : !f.zt_ride ? 'ride' : f.zt_shove ? 'cock' : 'shove';
+    return { id: 'zt:' + s, dir: 'h613_zt_' + s + '_dir', place: 'h613_zt_' + s + '_pl', sol: ['h613_zt_' + s + '_sol', k], mark: at(this.liftSpot()) };
   }
   irsaStar() { const f = this.f; return BENCHASK613 && this.open && f.zt_water && !f.zt_irsa2 ? this.ch.starNpc('zl_irsa') : null; }
   brelStar() { const f = this.f; return this.open && !f.zt_brel && !f.zt_kell && !f.zt_hook && !f.zt_irsa && !f.zt_water ? this.ch.starNpc('zl_brel') : null; }

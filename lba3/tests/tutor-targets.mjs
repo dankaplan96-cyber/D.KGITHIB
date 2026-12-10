@@ -23,6 +23,9 @@ const { check, done } = checker({ info: 'always' });
 // FLOW-613 (QUEST-GUIDANCE.he.md example 1): the tap's and the barrels' marker and star only once asked for (Zoé asked
 // twice, or the journal's Hint for the place); nothing grows with time alone. QUERY=flow613=old: the checks as before
 const OLD613 = /flow613=old/.test(process.env.QUERY || '');
+// (FLOW-613 wave 1b, the owner's yes: the cupboard, the door, the Dino-Fly and the pipe unmarked until asked too;
+//  QUERY=flow613a=old: marked from the start, as before)
+const A613 = !OLD613 && !/flow613a=old/.test(process.env.QUERY || '');
 const { browser, page } = await launch({ width: 1280, height: 720 });
 const ev = (f, a) => page.evaluate(f, a);
 const shot = async (n) => { await ev(() => { game.renderer.render(); }); await page.screenshot({ path: CAP + n + '.jpg', type: 'jpeg', quality: 82, timeout: 180000 }); };
@@ -79,11 +82,20 @@ await ev(async () => { const { STR } = await import('./src/game/i18n.js'); windo
 await newGame(); await helpers();
 let s = await M();
 const cup = await ev(() => { const c = game.room.cupboard; return [+c.x.toFixed(1), +c.z.toFixed(1)]; });
-check('R1.1 the house: the marker over the cupboard itself, named Cupboard; no star outdoors for it', s.step === 'ball' && s.vis && s.name === 't2_n_ball' && near(s.at, cup, 0.1) && s.stars.length === 0, s);
+if (A613) {
+  check('R1.1 (FLOW-613 1b) the house: the cupboard step with no marker; no star', s.step === 'ball' && !s.vis && s.stars.length === 0, s);
+  // (in the house, with nobody to ask: the journal's Hint, the place marked on its second press)
+  const jb = await ev(() => { const txt = () => document.querySelector('#inventory .h613')?.textContent || ''; P.tap('KeyI', 0.2); if (game.inventory.tab !== 'journal') P.tap('Tab', 0.2); const o = { st: game.state, tab: game.inventory.tab }; P.tap('Space', 0.2); P.tap('Space', 0.2); o.t = txt(); P.tap('KeyI', 0.2); P.settle(); game.step(0.4); o.invLesson = game.tutorial.done.has('inventory'); game.tutorial.done.delete('inventory'); return o; });
+  // (the journal opened in the house counts as the inventory's lesson too (o.invLesson): this run goes on as a player
+  //  who had not opened it, so the yard's inventory step is still checked)
+  s = await M();
+  check('R1.1b (FLOW-613 1b) the journal opens in the house; its Hint gives the kitchen, then the tall cupboard, and marks it', jb.tab === 'journal' && /in the kitchen/.test(jb.t) && /tall wooden cupboard/.test(jb.t) && s.vis && s.name === 't2_n_ball' && near(s.at, cup, 0.1), { jb, s });
+} else check('R1.1 the house: the marker over the cupboard itself, named Cupboard; no star outdoors for it', s.step === 'ball' && s.vis && s.name === 't2_n_ball' && near(s.at, cup, 0.1) && s.stars.length === 0, s);
 await ev(() => TM.ballOut());
 s = await M();
 const door = await ev(() => { const e = game.room.exits.find((x) => x.to === 'outdoor'); return [+e.x.toFixed(1), +e.z.toFixed(1)]; });
-check('R1.2 the ball found: the marker on the front door; no star (the door is in the house)', s.step === 'out' && s.vis && s.name === 't2_n_out' && near(s.at, door, 0.1) && s.stars.length === 0, s);
+if (A613) check('R1.2 (FLOW-613 1b) the ball found: the door step, no marker until asked; no star', s.step === 'out' && !s.vis && s.stars.length === 0, s);
+else check('R1.2 the ball found: the marker on the front door; no star (the door is in the house)', s.step === 'out' && s.vis && s.name === 't2_n_out' && near(s.at, door, 0.1) && s.stars.length === 0, s);
 await ev(() => { TM.out(); TM.listen(); });
 s = await M();
 const zp = await ev(() => { const z = P.npc('zoe'); return [+z.pos.x.toFixed(1), +z.pos.z.toFixed(1)]; });
@@ -134,7 +146,8 @@ check('R1.9 the garden tap tried: dry; the knock answers from behind the barrels
 await ev(() => { P.settle(); game.step(2.0); });
 s = await M();
 const dp = await ev(() => { const D = TM.dino(); return [+D.x.toFixed(1), +D.z.toFixed(1)]; });
-check('R1.9b (BEHAVIOUR-MODES) the Dino-Fly step: the goal (sneak up in Discreet); the marker and the star on him, named Dino-Fly; Zoé asks', s.step === 'dino' && /Sneak up to the sleeping Dino-Fly/.test(s.tip) && s.vis && s.name === 't2_n_dino' && near(s.at, dp, 0.1) && agree(s) && (await ev(() => game.story.cur.steps.saidLog.includes('t2_ask_dino'))), s);
+if (A613) check('R1.9b (FLOW-613 1b) the Dino-Fly step: the goal (sneak up in Discreet); Zoé asks; no marker, his star quiet (E\'s pick) until asked', s.step === 'dino' && /Sneak up to the sleeping Dino-Fly/.test(s.tip) && !s.vis && s.stars.length === 0 && s.quiet.length === 1 && (await ev(() => game.story.cur.steps.saidLog.includes('t2_ask_dino'))), s);
+else check('R1.9b (BEHAVIOUR-MODES) the Dino-Fly step: the goal (sneak up in Discreet); the marker and the star on him, named Dino-Fly; Zoé asks', s.step === 'dino' && /Sneak up to the sleeping Dino-Fly/.test(s.tip) && s.vis && s.name === 't2_n_dino' && near(s.at, dp, 0.1) && agree(s) && (await ev(() => game.story.cur.steps.saidLog.includes('t2_ask_dino'))), s);
 await shot('02b-dino-step');
 const petted = await ev(() => TM.dinoPet());
 s = await M();
@@ -176,7 +189,8 @@ await ev(() => { P.settle(); game.step(1.0); });
 const knock = await ev(() => ({ b: TM.barrel(), said: TM.said(), f: !!game.flags.pr_barrel, step: game.story.cur.steps.current() }));
 check('R1.14 the ball hits: the barrel is knocked a metre aside (its collider with it); his lines: the joint from yesterday held, warm, furred like the kettle; Zoé concedes; the trail leads to the square', knock.f && knock.b.aside && knock.b.at[1] < knock.b.z0 - 0.8 && Math.abs(knock.b.col[1] - knock.b.at[1]) < 0.01 && knock.said.some((x) => /joint from yesterday/.test(x)) && knock.said.some((x) => /fix worked/.test(x)) && knock.said.some((x) => /starts at the well/.test(x)), knock);
 s = await M();
-check('R1.15 the pipe step: the marker on the copper pipe level with him and the star on the pipe', s.step === 'pipe' && s.vis && s.name === 't2_n_pipe' && Math.abs(s.at[0] + 43.5) < 0.1 && s.stars.length === 1 && Math.abs(s.stars[0][0] + 43.5) < 0.1, s);
+if (A613) check('R1.15 (FLOW-613 1b) the pipe step: no marker; its star quiet until asked', s.step === 'pipe' && !s.vis && s.stars.length === 0 && s.quiet.length === 1, s);
+else check('R1.15 the pipe step: the marker on the copper pipe level with him and the star on the pipe', s.step === 'pipe' && s.vis && s.name === 't2_n_pipe' && Math.abs(s.at[0] + 43.5) < 0.1 && s.stars.length === 1 && Math.abs(s.stars[0][0] + 43.5) < 0.1, s);
 await shot('05-pipe-step');
 await ev(() => { P.tap('F2', 0.1); P.go(-46.4, 70.6, { tol: 0.3, run: true }); P.settle(); P.face(-40, 70.6); game.input.keys.add('ArrowUp'); game.step(0.45); P.tap('Space', 0.02); game.step(1.0); game.input.keys.delete('ArrowUp'); game.step(2.0); });
 const r1 = await ev(() => { const r = TM.toWell(); return { pipe: game.flags.pr_pipe, ok: !!game.flags.pr_yardOk, saidLog: game.story.cur.steps.saidLog, r: r.r, d: TM.fromDoor(), cut: window.__cut, obj: document.querySelector('#pause-objective')?.textContent }; });
@@ -217,7 +231,7 @@ await ev(() => { TM.ballOut(); TM.out(); P.talk('zoe'); TM.found(); game.step(1.
 await cont(); await helpers();
 s = await M();
 const r3a = await ev(() => ({ b: TM.barrel(), room: game.room?.id ?? 'out' }));
-check('R3.1 saved mid-yard and loaded: the Dino-Fly step again (BEHAVIOUR-MODES), its marker and star on him', s.step === 'dino' && s.vis && s.name === 't2_n_dino' && agree(s) && r3a.room === 'out', { s, r3a });
+check(A613 ? 'R3.1 saved mid-yard and loaded: the Dino-Fly step again, unmarked until asked (FLOW-613 1b)' : 'R3.1 saved mid-yard and loaded: the Dino-Fly step again (BEHAVIOUR-MODES), its marker and star on him', A613 ? s.step === 'dino' && !s.vis && r3a.room === 'out' : s.step === 'dino' && s.vis && s.name === 't2_n_dino' && agree(s) && r3a.room === 'out', { s, r3a });
 await ev(() => TM.dinoPet());
 s = await M();
 if (OLD613) check('R3.1 petted: the barrels step, its marker and star on the near barrel, the barrel in its place', s.step === 'barrels' && s.vis && s.name === 't2_n_barrels' && agree(s) && !r3a.b.aside, { s, r3a });
