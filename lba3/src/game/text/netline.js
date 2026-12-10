@@ -35,8 +35,10 @@ Object.assign(STR.en, {
   nw_mira_1b: "Baldino says the knocking has changed. Nobody touches a wheel until we've counted it. Watch the fortress needle with me.",
   nw_gauge: 'The FORTRESS needle kicks: one, two, three... and a beat late, a small fourth. Then it rests.',
   nw_mira_2: "Four. The boy's right. Now set my wheels: two marks on every gauge.",
+  // (TEXT-613: Mira not told of Arthur's count (nw_mira_1b): the change is Baldino's news, not "the boy's")
+  nw_mira_2b: "Four. Baldino's right. Now set my wheels: two marks on every gauge.",
   nw_mira_hold: "It kicks like a mule. Let go, I've got it. Nobody turns my valves but me.",
-  nw_mira_after: 'The needle still kicks four. Your boy counts well.', nw_mira_after_o613: "Four, and a rest. I'm counting along with your boy.",
+  nw_mira_after: "Still four on the needle. I'm not taking my eyes off it.", nw_mira_after_o613: "Four, and a rest. I'm counting along with your boy.",
 
   // ---- the lighthouse: Zoé alone, Arthur home
   nw_zoe_1: "There you are. The transmitter's warm. Arthur wanted to come; I gave him the kitchen pipe instead. He's home on the radio.",
