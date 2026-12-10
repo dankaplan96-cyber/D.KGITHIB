@@ -14,7 +14,7 @@ a remark (`walkers.js` `Remarks.show`).
 | Verb | Trigger | Motion | Lines |
 |---|---|---|---|
 | The ball | One of the magic ball's bounces lands within 1.5 m (level) of the resident. Hook: `actors.js` `MagicBall.bounce`. | The rig's own hit recoil (`'hurt'`), held 0.55 s. Then it turns to him and talks. | `mg_ball_<kind>_0..2` |
-| A strike | A punch or kick starts in Aggressive mode, with the resident in front of him within 2.4 m. Hook: `combat.js` `HeroCombat.startMove`. | The same recoil. | `mg_strike_<kind>_0..1/2` |
+| A strike | A punch or kick starts in Aggressive mode, with the resident in front of him within 2.4 m. It needs the fists, sword or glove equipped: with the ball equipped, Space throws it, and the ball rule applies instead. Hook: `combat.js` `HeroCombat.startMove`. | The same recoil. | `mg_strike_<kind>_0..1/2` |
 | A creep | He walks in Discreet mode to within 1.15 m behind the resident. Hook: `main.js`, each frame. | The rig's `'start'` gesture, then it turns to him. | `mg_sneak_0..2` ("Hm?") |
 
 - **Who reacts.**
@@ -31,8 +31,9 @@ a remark (`walkers.js` `Remarks.show`).
 - **Seated people.** Someone seated only starts (the gesture), then talks.
 - **Where.** Every hub with minor residents: Citadel's town, Zeelich's street (an outdoor room), Kesh and Lhar. The
   rule is game-wide, not per hub. The probe ran on Citadel only; the other three hubs rest on the source.
-- **Kinds.** A child, the old folk and the others, read from `townbusy.js` `KIDS` and `OLD` and the look's `kid`. These
-  are the groups the dub's shared rules use. Race-specific lines were not made, because the voice tool can only group
+- **Kinds.** A child, the old folk and the others, read from `townbusy.js` `KIDS` and `OLD` only. These are exactly
+  the groups the dub's shared rules use, so a line a resident says is a line its voice gets a file for. A resident with
+  a child's look who is not in `KIDS` (Safi, for example) says the others' lines, as with the bump barks. Race-specific lines were not made, because the voice tool can only group
   speakers by these kinds.
 - **Lines.** 19 English lines in `src/game/text/magic613.js`, each 95 characters or fewer, with their Hebrew in
   `text/he/magic613.js`.
@@ -68,9 +69,10 @@ Sources for each chapter's lines:
   and nothing later moves them, so they are not at home. Both lines are written to work there: the radio and the signal.
   An earlier draft of Arthur's chapter-16 line ("in charge of the house") was replaced for this reason.
   **Open:** the probe could not meet them there.
-  - In two of three test boots from `base-14` and `base-15`, both were hidden (`present` false) at their old house
-    spots. This happened both on loading and after entering the lamp room directly.
-  - In one scratch boot they stood in the lamp room.
+  - In every probe boot at 1280x720 from `base-14` and `base-15` (four runs), both were hidden (`present` false) at
+    their old house spots. This happened on loading and after entering the lamp room directly.
+  - In the one scratch boot at 640x360, they stood in the lamp room (both saves). The viewport is the only difference
+    seen, which suggests something deterministic, not chance.
   - A likely cause is the LAZY-REGIONS wait: `network.js` `place()` reads Zeelich's area before its switch, and
     `refreshCast` hides a person whose place reads an area not yet built. This is not confirmed and was not changed.
   - So for 15 and 16, only the line the story's talk picks is proven, not that the player meets them. This is a lead

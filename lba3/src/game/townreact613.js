@@ -11,10 +11,9 @@
 // after ANY_S (one throw bounces four times). Nothing is damaged, no flag is set, nothing is saved.
 // The flinch is the rig's own hit recoil ('hurt', rig.js) held for FLINCH_S by the resident's talk pose
 // (walkers.js engagedTick, actors.js NPC.update read `flinchUntil613`); a seated one only starts (rig gesture 'start').
-// Lines: text/magic613.js, by kind (a child, the old folk, the others: townbusy.js KIDS, OLD, the sets the dub's
+// Lines: text/magic613.js, by kind (a child, the old folk, the others: townbusy.js KIDS, OLD only, the sets the dub's
 // shared rules read), rotated so a repeat is a different line. `?magic613a=old`: none of it.
 import { t } from './i18n.js';
-import { LOOKS } from './characters.js';
 import { KIDS, OLD } from './townbusy.js';
 import './text/magic613.js';
 
@@ -36,7 +35,7 @@ export class TownReact613 {
   }
   kind(n) {
     const id = n.def.id;
-    return KIDS.has(id) || LOOKS[n.def.char]?.kid ? 'kid' : OLD.has(id) ? 'old' : 'adult';
+    return KIDS.has(id) ? 'kid' : OLD.has(id) ? 'old' : 'adult';   // (the bump barks' sets, which the dub's shared rules read: a line said is a line with a file)
   }
   // one rule for who may answer now
   ok(n) {
