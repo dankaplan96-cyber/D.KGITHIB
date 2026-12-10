@@ -28,6 +28,8 @@ Object.assign(STR.en, {
   nw_tw_ar: "Four? It was always three. In the kitchen, at the dig, in the pump room.",
   nw_bal_ar: "Then something down there has started answering. Three is the shell; that little fourth isn't. I'll time the code to the rest after four, if the boy counted right.",
   nw_tw_ar2: "Mira's gauges sit on the old mains. They'll know.",
+  // (TEXT-613: the valve room came first: Mira's needle has already counted four, so he answers Baldino's "if the boy counted right")
+  nw_tw_ar2b: "Mira's needle counted four as well. He counted right.",
   nw_ar_home: "Shh. I'm counting. ...Four, and a rest. Still four. Mum gave me the pipe and I'm keeping it.",
 
   // ---- the valve room: Mira reads her gauge before anyone acts on it

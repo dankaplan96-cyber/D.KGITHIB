@@ -9,6 +9,7 @@
 //   5. chapter 10's workshop: Baldino's plan names the five stations once, then the pulse tool, and Twinsen's question
 //      "How do I reach all five?" right before "The way is already here. Listen."
 //   6. (wave 2) the journal: a chapter's "What we know" line under its one label, drawn by the journal
+//   7. (wave 2) Arthur's count on the radio after the valve room: Twinsen says the needle agreed, not "they'll know"
 // QUERY=text613=old: the same scenes with the old lines and the old order.
 // Automated runtime only (SwiftShader, headless Chromium). Run: SERVE=1 GAME_URL=http://localhost:8199/ node tests/text613.mjs
 import { launch, checker } from './lib/boot.mjs';
@@ -96,6 +97,14 @@ await ev(() => { const G = game; T.talkAll(); window.__said = []; Object.assign(
   const friends = p.filter((l) => /friend/i.test(l) && /n_baldino/.test(l)).length;
   check(OLD ? '5. the plan (old): five stations, Twinsen\'s summary, then the pulse tool' : '5. the plan: the five stations named once, the pulse tool, then Twinsen\'s question right before "The way is already here"',
     i1 >= 0 && iq > i1 && ip > i1 && iw > 0 && (OLD ? iq < ip : iq === iw - 1 && /How do I reach all five\?/.test(p[iq]) && friends === 1 && /the mains under Citadel/.test(p[i1])), { i1, iq, ip, iw, friends, p });
+}
+// ---------------------------------------------------------------- chapter 10, Arthur's count on the radio (wave 2)
+{
+  const r = await ev(() => { const G = game, N = G.story._nw, f = G.flags; const run = (gauge) => { T.talkAll(); window.__said = []; delete f.nw_arthur; f.nw_gauge = gauge; N.heardArthur(); T.talkAll(); return T.said().filter((l) => /n_hero/.test(l)).pop() || ''; };
+    const a = run(true), b = run(false); return { a, b, nw: !!N }; });
+  check(OLD ? '7. Arthur\'s count after the valve room (old): "They\'ll know" as before' : '7. Arthur\'s count after Mira already read four: Twinsen answers Baldino ("He counted right"), not "They\'ll know"',
+    OLD ? /They'll know\./.test(r.a) : /He counted right\./.test(r.a), r);
+  check('7. Arthur\'s count before the valve room: "Mira\'s gauges ... They\'ll know" unchanged', /Mira's gauges sit on the old mains\. They'll know\./.test(r.b), r);
 }
 check('no page errors', errs.length === 0, errs.slice(0, 5));
 await browser.close();

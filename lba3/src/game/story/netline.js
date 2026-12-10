@@ -304,7 +304,7 @@ export class NetThread {
     const g = this.game, f = this.f;
     this.busy = true;
     g.audio.play('radio');
-    this.ch.chain([['arthurradio', 'nw_ar_1'], ['arthurradio', 'nw_ar_2'], ['hero', 'nw_tw_ar'], ['balradio', 'nw_bal_ar'], ['hero', 'nw_tw_ar2']], () => {
+    this.ch.chain([['arthurradio', 'nw_ar_1'], ['arthurradio', 'nw_ar_2'], ['hero', 'nw_tw_ar'], ['balradio', 'nw_bal_ar'], ['hero', f.nw_gauge === true && TEXT613 ? 'nw_tw_ar2b' : 'nw_tw_ar2']], () => {
       f.nw_arthur = true; this.busy = false; g.updateObjective(); g.save(false);
     });
   }

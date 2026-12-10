@@ -50,3 +50,6 @@ Tests changed: `tests/puzzles-182.mjs` (the line's card: its new opening; the ol
 | Hebrew by ear | `c5_trader_2` (HE only: the audit's wording), `df_bal_2` (HE only: "overdue" is the Dino-Fly long overdue a flight, not "it's time"), `w8t_weaver` (HE: a storm, not "a blow" as in breath) | The English was right; the Hebrew lost the joke or the meaning. |
 | A description that interprets | `ih_knartas_22_15` | The narrator's conclusion ("the foreman sleeps near his work") is dropped; the bed and the map, and where they are, stay (the line is also what a player who can't see the room reads). |
 | Settings that explain themselves | `su_set_h`, `m296_su_set_h` | The Quick Setup button's hint described the screen ("…in one place, with what each choice does"); it now says what the button does. |
+| Continuity: Arthur's count after the valve room | new `nw_tw_ar2b` (`story/netline.js` `heardArthur`) | When the valve room came first, Mira has already read four on the needle; Twinsen's "Mira's gauges … They'll know" sent the player to something done. He now answers Baldino's "if the boy counted right": "Mira's needle counted four as well. He counted right." The other path keeps the old line. |
+
+Tests: `tests/text613.mjs` scene 6 (the journal's label) and scene 7 (Arthur's count on both paths). Lines to record: `TEXT-613-redub.md`, wave 2 (12).
