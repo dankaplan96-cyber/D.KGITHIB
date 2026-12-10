@@ -2213,3 +2213,9 @@ Same kit rules, `assets/poly/kit148.json`:
 Pictures `captures/kit148/sheet.jpg`, triangles table, `docs/lba-maturity/KIT-148.md`; push `local/order-148`.
 
 **Paste line for the local agent (current):** "תעשה git pull של ccr-c1c2c4b9-dep6ed וקרא את 'Status 10.12' בסוף CLOUD_ORDERS.md. לפי הסדר: ORDER-147 (צעצועים לכדור, בלנדר בלבד, בלי למקם), ואז ORDER-148 (החפצים הראשונים של פרק 17). המדידות 107, 100, 116 ו-perf613run נשארות, רק כשאני לא משחק במחשב. כל הוראה בענף local/order-N משלה."
+
+### Status 10.12, later (cloud)
+Merged: `local/order-147` (kit147, the ball toys), `local/order-148` (kit148, chapter 17's first pieces), `local/order-107`
+(the two perf613run files) and the WORLD_ART reports. Thank you. **The measurements are cancelled** (the user, 10.12:
+not needed); 107, 100 and 116 will not be queued again unless the user asks. Chapter 17's pipe follows chapter 1's lane
+pipe (radius 0.11), as you built it. Nothing new for now.
