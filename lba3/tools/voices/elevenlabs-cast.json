@@ -656,7 +656,24 @@
   "p68_walker": "sarah",
   "p68_northfarm": "daniel",
   "p68_stonekid": "will",
-  "p68_eastwife": "jessica"
+  "p68_eastwife": "jessica",
+  "p68_baker": "eric",
+  "p68_grocer": "river",
+  "p68_potter": "roger",
+  "p68_shopper": "bella",
+  "p68_marketkid": "paula",
+  "p68_oldman": "harry",
+  "p68_docker1": "brian",
+  "p68_docker2": "callum",
+  "p68_mender": "chris",
+  "p68_laundress": "sarah",
+  "p68_millhand": "liam",
+  "p68_farmhand": "will",
+  "p68_eastkid": "paula",
+  "p68_orchardist": "charlie",
+  "p68_bowler": "george",
+  "p68_bowlkid": "teddy",
+  "p68_haymaker": "adam"
  },
  "aliases": {
   "hero": "twinsen"
