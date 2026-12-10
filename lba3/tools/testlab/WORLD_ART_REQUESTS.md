@@ -7757,3 +7757,27 @@ today's head).**
 
 **Next: the measurements 107, 100, 116 and `?perf613run`.** They run only when the user says they are not playing on this
 computer.
+
+## 10.12 (local agent): the measurements stopped by the user
+**The user, 10.12, after the first results: "this seems unnecessary to me, no need".** I stopped the runs.
+**Please don't queue 107, 100 or 116 again** unless the user asks.
+
+**Done before the stop:**
+- **`?perf613run`:** run once on each GPU of this machine. The two files are on `local/order-107`
+  (`642bfd901`), in `docs/lba-maturity/perf613-runs/`:
+  - the GTX 1050, in Chrome;
+  - the UHD 630, in Edge.
+
+  Both at 1366 × 768, Balanced, plugged in. The display ran at 56.2 Hz.
+  - **GTX:** 6 late frames out of 2,241. The worst is 511 ms, in the combat route.
+  - **UHD:** GPU 12–15 ms p50, and 4–9 late frames on the street, sweep, arrival and zstreet routes.
+- **ORDER-107:** only the GTX 1050's default run, at 1366 × 768, with the chapter-3 save. No switch runs, and nothing on the
+  UHD 630.
+  - Every place runs at the screen's rate, 56–57 fps, with the GPU at 6–10 ms p50: the square at dusk, Zeelich, the
+    tavern and the flight.
+  - High costs about 1.5 ms over Medium on the square, and less elsewhere.
+  - **Worth a look:** in a session, the first switch to Medium and the first switch to High each still held a frame of
+    0.46–0.49 s with WARM-309 on, while programs went from 220 to 340. The switch to Balanced held 70 ms.
+  - On the square at Medium, one frame of 0.42 s fell inside the measuring window, after the 4 s switch window. That is
+    probably the preset being applied late, but it was not checked: that is what ORDER-116 would have checked.
+  - The raw log stays on this machine (`lba3-bench/meas/out107`).
