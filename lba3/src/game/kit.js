@@ -188,15 +188,22 @@ export function instances(parent, geo, mat, list, { cast = true, receive = true 
 // as Citadel's trees do (and cast with it, LodBatch below); off, it is never drawn (LodBatch.lod false). benchgpu.js
 // prices it ('island trees coarse beyond …').
 export const CULL_INST = { on: true, lo: false, far: false, list: [], batches: [] };
+// (NATURE-142 part 2: an item's own `geo` — a variant of the piece — goes in the same batch, one draw; without the batch,
+//  one InstancedMesh a geometry)
 export function cullInstances(parent, geo, mat, list, opts = {}) {
-  if (!CULL_INST.on || !BATCH.on || list.length < 2 || opts.cast === false) return instances(parent, geo, mat, list, opts);
+  if (!CULL_INST.on || !BATCH.on || list.length < 2 || opts.cast === false) {
+    if (!list.some((it) => it.geo)) return instances(parent, geo, mat, list, opts);
+    const by = new Map(); for (const it of list) { const g = it.geo || geo; if (!by.has(g)) by.set(g, []); by.get(g).push(it); }
+    const ims = [...by].map(([g, l]) => instances(parent, g, mat, l, opts));
+    ims[0].userData.also = ims.slice(1); return ims[0];
+  }
   const B = new LodBatch(parent, mat, opts), o = new THREE.Object3D(), c = new THREE.Color(), lo = CULL_INST.lo && opts.lo ? opts.lo() : null;
   B.lod = lo ? CULL_INST.far : false;
   for (const it of list) {
     o.position.set(it.x, it.y, it.z); o.rotation.set(it.rx || 0, it.ry || 0, it.rz || 0, 'YXZ');
     if (it.s != null) o.scale.setScalar(it.s); else o.scale.set(it.sx ?? 1, it.sy ?? 1, it.sz ?? 1);
     o.updateMatrix();
-    B.add(geo, lo, o.matrix, it.color ? c.set(it.color) : null);
+    B.add(it.geo || geo, it.geo ? null : lo, o.matrix, it.color ? c.set(it.color) : null);
   }
   const bm = B.build(); bm.userData.cullSrc = geo;   // (the probes rebuild it as an InstancedMesh for a same-frame A/B)
   CULL_INST.list.push(bm); CULL_INST.batches.push(B);

@@ -7,6 +7,10 @@
 import { makeKit } from './kitpack.js';
 
 export const N142 = typeof location === 'undefined' || !/[?&](nature142|props613)=old\b/.test(location.search);
+// Part 2 (the swaps: the desert's shrubs and palms, Ballastra's reed and flower beds, Zed's mushroom rings in place of their
+// old makers, same places, sizes, facing and colliders): on with the kit; `?nature142b=old` (or either switch above) keeps
+// the old makers (the game exactly as after the first slice).
+export const N142B = N142 && (typeof location === 'undefined' || !/[?&]nature142b=old\b/.test(location.search));
 export const NATURE142_URL = 'assets/poly/nature142.json';
 export const NATURE142_KIT = makeKit(NATURE142_URL, 'nature142');
 export const KEY142 = '142';   // (the kit's name in props613.js)

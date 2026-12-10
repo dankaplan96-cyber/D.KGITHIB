@@ -73,6 +73,7 @@ import { SWEEP318, alt, LILY, grown, FACE } from '../../engine/sweep318.js';
 import { quiet613 } from '../doors613.js';   // (DOORS-613: the drawn doors that said nothing get a prompt and a line)
 import { PLACE325_OLD } from '../place325.js';   // (PLACE-325: the seed sacks with the crates)
 import { DENSE512 } from '../dense512.js';   // (DENSE-512: the west plaza's planted bed, benches and pots)
+import { geo142b } from '../props613.js';   // (NATURE-142 part 2: the reed and flower beds; ?nature142b=old)
 
 export { BALLASTRA };
 export const GARDENS_AT = BALLASTRA_AT.bl_gardens;
@@ -516,7 +517,9 @@ export function* buildGardensSteps(scene, physics) {
       fB.add(cached('blw3raftrim', () => compose([[bbox(RAFT.w, 0.12, 0.08, 0.01, 1), 0, 0, -RAFT.d / 2 + 0.04], [bbox(RAFT.w, 0.12, 0.08, 0.01, 1), 0, 0, RAFT.d / 2 - 0.04], [bbox(0.08, 0.12, RAFT.d, 0.01, 1), -RAFT.w / 2 + 0.04, 0, 0], [bbox(0.08, 0.12, RAFT.d, 0.01, 1), RAFT.w / 2 - 0.04, 0, 0]])), BM.post(), x, 0.22, z);
       fB.add(cached('blw3raftsoil', () => bbox(RAFT.w - 0.2, 0.06, RAFT.d - 0.2, 0.01, 1.2)), AM.mud(), x, 0.2, z);
       for (const sx of [-1, 1]) fB.add(cached('blfloatpot', () => lathe([[0, -0.32], [0.3, -0.26], [0.4, 0], [0.34, 0.24], [0.16, 0.32], [0, 0.32]], 10)), (ci + ri) % 3 === 1 ? BM.terracotta() : BM.celadon(), x + sx * (RAFT.w / 2 - 0.5), -0.24, z, 0, 0, 0, 0.8);
-      for (let st = 0; st < 3; st++) pB[st].add(kind === 0 ? beanGeo(st) : kind === 1 ? reedGeo(st) : flowerGeo(st), BM.vc(), x, 0.22, z, 0, ((ci * 7 + ri * 3) % 4) * 0.4);
+      // (NATURE-142 part 2: the reed and flower beds are ORDER-142's, a piece a stage on the same 2.4 x 1.8 bed, the same
+      //  material (merged into the stage's batch: no draw more); ?nature142b=old: the code-built ones)
+      for (let st = 0; st < 3; st++) pB[st].add(kind === 0 ? beanGeo(st) : kind === 1 ? (geo142b('reeds' + st) || reedGeo(st)) : (geo142b('flowers' + st) || flowerGeo(st)), BM.vc(), x, 0.22, z, 0, ((ci * 7 + ri * 3) % 4) * 0.4);
       raftCols.push({ bi, top: 0.6, c: physics.add({ type: 'box', x: x + ox, z: z + oz, hw: RAFT.w / 2, hd: RAFT.d / 2, top: 0, block: true, noStand: true }) });
     }));
     // the walkways: the long one from gangway to gangway and the cross one, planks on pontoons with posts and a rope
