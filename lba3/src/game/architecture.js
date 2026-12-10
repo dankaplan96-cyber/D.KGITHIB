@@ -7,6 +7,7 @@
 import * as THREE from 'three';
 import { textures, keyJSON, withWallNormal } from '../engine/textures.js';
 import { rng } from '../engine/math.js';
+import { geo613, mat613, K138 } from './props613.js';   // (PROPS-138B: ORDER-138's window box; ?props138b=old: the code-built one)
 
 const cache = new Map();
 function texMat(name, opts = {}) {
@@ -96,6 +97,11 @@ function surround(o, depth, ring = 0.14) {
 }
 
 function flowerBox(parent, x, y, z, w, r) {
+  // (PROPS-138B: ORDER-138's planked box on two brackets, its leaves and flowers, 1 m long: stretched to the window (`wall`
+  //  spot, its back, against the wall as the old box's). Every house that has one, whatever its region (Citadel's kit is
+  //  there from the game's start). The random draws taken as before)
+  const kb = geo613(K138.citadel, 'windowBox');
+  if (kb) { mesh(kb, mat613(), parent, x, y, z).scale.x = w; for (let i = 0; i < 7; i++) { r(); r(); r(); } return; }
   mesh(new THREE.BoxGeometry(w, 0.16, 0.22), texMat('wood', { rx: 1, ry: 0.3 }), parent, x, y, z);
   const cols = ['#ff5a7a', '#ffd84a', '#ff8a3d', '#d06aff', '#ffffff'];
   for (let i = 0; i < 7; i++) {

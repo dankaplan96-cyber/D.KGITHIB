@@ -61,7 +61,8 @@
 import * as THREE from 'three';
 import { Batch, cached, bbox, cyl, lathe, tube, compose, tint, tm, pm, ctex, boxUV } from '../kit.js';
 import { Place } from '../props-esmer.js';
-import { BM, M4, deckSlab, railRun, stepsGeo, lantern, crateStack, sack, herbPot, ballastPot, barrow, buoyGeo, bobbed, bobGeo, BOB, capLift } from './look.js';
+import { BM, M4, deckSlab, railRun, stepsGeo, lantern, crateStack, sack, herbPot, ballastPot, barrow, buoyGeo, bobbed, bobGeo, BOB, capLift, k138 } from './look.js';
+import { tint613, mat613 } from '../props613.js';   // (PROPS-138B: ORDER-138's basket)
 import { AM, tallHouse, tideMarks, weedGeo } from './archhouses.js';
 import { seaSetup, setBedShape } from './sea.js';
 import { buildGardenRooms, GROOMS } from './gardenrooms.js';
@@ -710,7 +711,9 @@ export function* buildGardensSteps(scene, physics) {
   lan(-9.2, -13.4, UP, 0); lan(19.6, -13.4, MID, 0); lan(46.6, -13.4, LOW, 0); lan(-9.2, 21.4, UP, Math.PI); lan(19.6, 21.4, MID, Math.PI); lan(46.6, 21.4, LOW, Math.PI);
   lan(48.4, -4.0, LOW, Math.PI / 2); lan(-3.8, 36.2, MID, Math.PI);
   // the growers' things by the gangways and the splitter: baskets, a barrow of seed sacks, bean poles in a bundle, herbs
-  const basket = (x, y, z, c = '#c8a878') => B.add(cached('blw3basket' + c, () => compose([[tint(lathe([[0.001, 0], [0.24, 0], [0.3, 0.32], [0.32, 0.34], [0.001, 0.34]], 10), c)], [tint(new THREE.TorusGeometry(0.2, 0.02, 4, 10, Math.PI), '#8a6a4a'), 0, 0.34, 0]], true)), BM.vc(), x, y, z);
+  // (PROPS-138B: ORDER-138's woven basket, its handle, greens and roots in it; the second one's weave a shade darker)
+  const kbk = k138('blBasket', { count: false, slots: ['cloth'] });
+  const basket = (x, y, z, c = '#c8a878') => kbk ? (B.add(tint613(k138('blBasket', { slots: ['cloth'] }), c, '#c8a878'), mat613(), x, y, z, 0, x + z, 0), B.add(k138('blBasket', { count: false, slots: ['wood', 'stone'] }), mat613(), x, y, z, 0, x + z, 0)) : B.add(cached('blw3basket' + c, () => compose([[tint(lathe([[0.001, 0], [0.24, 0], [0.3, 0.32], [0.32, 0.34], [0.001, 0.34]], 10), c)], [tint(new THREE.TorusGeometry(0.2, 0.02, 4, 10, Math.PI), '#8a6a4a'), 0, 0.34, 0]], true)), BM.vc(), x, y, z);
   basket(BAS[0].cx + 1.9, UP, BZ0 - 0.9); basket(BAS[0].cx + 2.4, UP, BZ0 - 1.4, '#b89868'); col({ type: 'box', x: BAS[0].cx + 2.15, z: BZ0 - 1.15, hw: 0.55, hd: 0.55, top: UP + 0.4, block: true });
   basket(BAS[2].cx - 2.0, LOW, BZ1 + 0.9); col({ type: 'cyl', x: BAS[2].cx - 2.0, z: BZ1 + 0.9, r: 0.35, top: LOW + 0.4, block: true });
   props(barrow(P(-50.8, UP, -15.6, 0.3)));

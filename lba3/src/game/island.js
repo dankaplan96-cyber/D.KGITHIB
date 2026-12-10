@@ -35,6 +35,7 @@ import { f58, COVER58 } from './fight58.js';
 import { STUCK282_OLD, STUCK285_OLD, STUCK288_OLD, STUCK111_OLD, STUCK320_OLD, WATER_FLOOR } from '../engine/physics.js';
 import { TOWN_FLAT, PROM, PROM_H, PROM_WALLS, PROM_STAIR, PLAZA, LAWN, PIPE_METER, PROM_EDGE } from './citadel-layout.js';
 import { SWEEP318 } from '../engine/sweep318.js';
+import { geo613, mat613, K138 } from './props613.js';   // (PROPS-138B: ORDER-138's depot fence posts and the pier's bitt; ?props138b=old: the code-built ones)
 import { DENSE512 } from './dense512.js';   // (DENSE-512: the harbour pictogram post's job went to the lane's HARBOUR board)
 
 // ================================================================== layout
@@ -1221,8 +1222,16 @@ function cargoLift(W, parent, r) {
 // Doran's boat is moored to the pier by a bow line that sags and pulls tight as the boat moves
 function mooringLine(W, parent, bx = -77.7, bz = -2.5) {
   const boat = W.fishingBoat, deck = HARBOUR0.deck;
-  const bitt = new THREE.Vector3(bx, deck + 0.28, bz);
-  mesh(parent, cyl(0.07, 0.09, 0.3, 8), pm('#2e3238', 0.45, { metalness: 0.6 }), bitt.x, deck + 0.15, bitt.z);
+  // (PROPS-138B: ORDER-138's double bitt, two posts on a base plate, the line made fast at its `rope` spot (0.18 m along
+  //  it, 0.22 up): there, where the old single post stood; a low solid over its plate)
+  const kb = geo613(K138.citadel, 'bitt');
+  const bitt = new THREE.Vector3(bx, deck + (kb ? 0.22 : 0.28), bz);
+  if (kb) {
+    mesh(parent, kb, mat613(), bx - 0.18, deck, bz);
+    parent.updateMatrixWorld(true);
+    const w = parent.localToWorld(new THREE.Vector3(bx - 0.18, deck, bz)), w1 = parent.localToWorld(new THREE.Vector3(bx + 0.82, deck, bz));
+    W.physics.add({ type: 'box', x: w.x, z: w.z, hw: 0.31, hd: 0.15, rot: Math.atan2(-(w1.z - w.z), w1.x - w.x), top: w.y + 0.34, noStand: true, seeThrough: true, p138: true });
+  } else mesh(parent, cyl(0.07, 0.09, 0.3, 8), pm('#2e3238', 0.45, { metalness: 0.6 }), bitt.x, deck + 0.15, bitt.z);
   const ropeMat = pm('#d8c8a0', 0.9);
   let rope = null;
   const bowLocal = new THREE.Vector3(2.45, 0.86, -0.2), bow = new THREE.Vector3();
@@ -2516,9 +2525,13 @@ function meshFence(W, root, B, a, b, h = 2.2) {
   const n = Math.max(1, Math.round(len / 2.6));
   const ry = Math.atan2(b[0] - a[0], b[1] - a[1]) - Math.PI / 2;
   const post = cached('fpost' + h, () => compose([[cyl(0.06, 0.06, h + 0.1, 8, 1), 0, (h + 0.1) / 2, 0], [cyl(0.09, 0.09, 0.08, 8), 0, h + 0.12, 0], [cyl(0.16, 0.2, 0.25, 8), 0, 0.05, 0]]));
+  // (PROPS-138B: ORDER-138's post: a cast foot, a ringed tube and a capped top, its teal in its vertices; its foot 3 cm in the
+  //  ground (the old cone's was 7.5), its cap at the top rail (h: 2.2 m, the piece's own)
+  const kp = geo613(K138.citadel, 'fencePost', { count: false });
   for (let i = 0; i <= n; i++) {
     const x = a[0] + (b[0] - a[0]) * (i / n), z = a[1] + (b[1] - a[1]) * (i / n);
-    B.add(post, tealM(), x, W.H(x, z) - 0.08, z);
+    if (kp) B.add(geo613(K138.citadel, 'fencePost'), mat613(), x, W.H(x, z) - 0.03, z, 0, ry, 0, 1, h / 2.2, 1);
+    else B.add(post, tealM(), x, W.H(x, z) - 0.08, z);
   }
   for (let i = 0; i < n; i++) {
     const x0 = a[0] + (b[0] - a[0]) * (i / n), z0 = a[1] + (b[1] - a[1]) * (i / n);

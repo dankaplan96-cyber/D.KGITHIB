@@ -41,6 +41,7 @@ import { mergeStatic } from '../engine/merge.js';
 import { LANE } from './lanegate.js';
 import { signCol } from './signcol.js';   // (WORLD-SENSE P229: the stops' plates)
 import { SIGNS613 } from './signs613.js';   // (SIGNS-613: the harbour stop's plate is an arm of the quay's finger post)
+import { geo613, mat613, K138 } from './props613.js';   // (PROPS-138B: ORDER-138's cart-stop bench and post; ?props138b=old: the code-built ones)
 
 const Q = (() => { try { return new URLSearchParams(globalThis.location?.search || '').get('cart191') || ''; } catch { return ''; } })();
 export const CART191 = Q !== 'old';
@@ -101,8 +102,14 @@ export function buildCartStops(game) {
       // a stone seat on two iron legs, as the lane landing's (its long side along the bench's local z)
       const { x, z, ry } = s.bench, c = Math.cos(ry), sn = Math.sin(ry);
       const y = Math.max(gy(x, z), gy(x + sn * 0.9, z + c * 0.9), gy(x - sn * 0.9, z - c * 0.9));
+      // (PROPS-138B: ORDER-138's stone seat with a bevelled edge on two scrolled iron legs; its length along its own x: a
+      //  quarter turn puts it along the old seat's)
+      const kb = geo613(K138.citadel, 'cartBench');
+      if (kb) put(kb, mat613(), x, y, z, ry + PI / 2);
+      else {
       put(rbox(0.38, 0.06, 1.9, 0.02), stone, x, y + 0.45, z, ry);
       for (const d of [-0.75, 0.75]) put(new THREE.BoxGeometry(0.3, 0.45, 0.06), iron, x + sn * d, y + 0.22, z + c * d, ry);
+      }
       PHY.add({ type: 'box', x, z, hw: 0.2, hd: 0.95, rot: ry, top: y + 0.5, noStand: true, block: true });   // (block, as the town's benches)
     }
     // (SIGNS-613: the harbour's plate post stood 4.9 m from the quay's PIER · SQUARE · SPACEPORT finger post: that post
@@ -110,8 +117,21 @@ export function buildCartStops(game) {
     if (s.post && s.sign && !(SIGNS613 && s.id === 'harbour')) {
       // an iron post with the plate on both faces
       const { x, z, ry } = s.post, y = gy(x, z), i = SIGNS.indexOf(s.sign);
-      put(new THREE.CylinderGeometry(0.04, 0.05, 2.2, 6), iron, x, y + 1.0, z);
       const fx = Math.sin(ry), fz = Math.cos(ry);
+      // (PROPS-138B: ORDER-138's post on a foot, a frame for the plate and a finial; the painted plates are the game's, at the
+      //  piece's `board` spot (1.92 m), one on each face of the frame's back board. Its solid to the finial, the plate's
+      //  thin collider round the frame)
+      const kp = geo613(K138.citadel, 'cartPost');
+      if (kp) {
+        put(kp, mat613(), x, y, z, ry);
+        put(plate(i, 0.96, 0.24), signM, x + fx * 0.04, y + 1.92, z + fz * 0.04, ry);
+        put(plate(i, 0.96, 0.24), signM, x - fx * 0.04, y + 1.92, z - fz * 0.04, ry + PI);
+        PHY.add({ type: 'cyl', x, z, r: 0.08, top: y + 2.44, noStand: true, seeThrough: true, p138: true });
+        signCol((c) => PHY.add(c), x, z, 0.52, 0.06, ry, y + 2.06, { bottom: y + 1.78 });
+        si++;
+        continue;
+      }
+      put(new THREE.CylinderGeometry(0.04, 0.05, 2.2, 6), iron, x, y + 1.0, z);
       put(plate(i, 0.96, 0.24), signM, x + fx * 0.05, y + 1.84, z + fz * 0.05, ry);
       put(plate(i, 0.96, 0.24), signM, x - fx * 0.05, y + 1.84, z - fz * 0.05, ry + PI);
       put(new THREE.BoxGeometry(1.0, 0.04, 0.06), iron, x, y + 1.98, z, ry);   // (the plate's iron cap)

@@ -24,8 +24,10 @@ import { tm, pm, cached, bbox, cyl, lathe, tube, compose, tint, ctex, VC, mergeG
 import { rng } from '../../engine/math.js';
 import { SWEEP318, FACE } from '../../engine/sweep318.js';
 import { TEX } from '../props.js';
-import { geo613, mat613, tint613, geo142b } from '../props613.js';   // (PROPS-613: ORDER-133's Ballastra pieces; ?props133=old: the code-built ones)
+import { geo613, mat613, tint613, geo142b, part613, K138 } from '../props613.js';   // (PROPS-613: ORDER-133's Ballastra pieces; ?props133=old: the code-built ones. PROPS-138B: ORDER-138's bollard, timber rail, ballast pot and basket; ?props138b=old)
 import { KEY141 } from '../vehicles141.js';   // (VEHICLES-141: the hand barrow; ?vehicles141=old: the code-built one)
+// (PROPS-138B: a piece of Ballastra's ORDER-138 kit, or null: the code-built one)
+export const k138 = (name, o) => geo613(K138.ballastra, name, o);
 
 // ------------------------------------------------------------------ materials
 export const BM = {
@@ -200,6 +202,20 @@ export function railRun(B, cols, ax, az, bx, bz, y, { kind = 'timber', h = 1.0, 
   const L = Math.hypot(bx - ax, bz - az); if (L < 0.2) return;
   const ry = Math.atan2(bx - ax, bz - az), n = Math.max(1, Math.round(L / every));
   const postM = kind === 'iron' ? BM.iron() : BM.post(), postG = kind === 'iron' ? cached('blrpi' + h, () => cyl(0.03, 0.035, h, 6)) : cached('blrpt' + h, () => bbox(0.1, h, 0.1, 0.02, 1));
+  // (PROPS-138B: the timber kind from ORDER-138's bay: a post with a chamfered cap at every post of the run, two rails
+  //  (lap-jointed at the post, to one side of it) stretched to each bay; its height to h. The solid as before)
+  const kp = kind === 'timber' && k138('blRailBay', { count: false });
+  if (kp) {
+    const post = part613(K138.ballastra, 'blRailBay', 'post', (x) => x < 0.09), rails = part613(K138.ballastra, 'blRailBay', 'post', (x) => x < 0.09, true);
+    const rr = Math.atan2(-(bz - az), bx - ax), seg = L / n;
+    for (let i = 0; i <= n; i++) {
+      const t = i / n, x = ax + (bx - ax) * t, z = az + (bz - az) * t;
+      if (i < n) { B.add(rails, mat613(), x, y, z, 0, rr, 0, seg / 1.6, h, 1); k138('blRailBay'); }
+      if (ends || (i > 0 && i < n)) B.add(post, mat613(), x, y, z, 0, rr, 0, 1, h, 1);
+    }
+    if (collide) cols.push({ type: 'box', x: (ax + bx) / 2, z: (az + bz) / 2, hw: 0.09, hd: L / 2 + 0.05, rot: ry, top: y + 1.3, seeThrough: true, noStand: true });
+    return;
+  }
   for (let i = ends ? 0 : 1; i <= (ends ? n : n - 1); i++) {
     const t = i / n, x = ax + (bx - ax) * t, z = az + (bz - az) * t;
     B.add(postG, postM, x, y + h / 2, z, 0, ry);
@@ -253,6 +269,9 @@ export function lantern(P, { h = 2.7, arm = true } = {}) {
 }
 // a stone mooring bollard with a coil of rope
 export function bollard(P) {
+  // (PROPS-138B: ORDER-138's stone bollard, a worn cap and a rope coil)
+  const kb = k138('blBollard');
+  if (kb) { P.add(kb, mat613()); P.cyl(0, 0, 0.26, 0.75, { block: true }); P.r = 0.45; return P; }
   P.add(cached('blboll', () => lathe([[0, 0], [0.2, 0], [0.18, 0.42], [0.25, 0.5], [0.25, 0.58], [0.15, 0.66], [0, 0.68]], 10)), BM.cap());
   P.add(cached('blbollrope', () => new THREE.TorusGeometry(0.22, 0.045, 5, 14).rotateX(Math.PI / 2)), BM.rope(), 0, 0.3, 0);
   P.cyl(0, 0, 0.26, 0.75, { block: true }); P.r = 0.45;
@@ -369,6 +388,16 @@ export function herbPot(P, { lx = 0, lz = 0, kind = 0, s = 1, ly = 0 } = {}) {
 }
 // a big glazed ballast pot (Ballastra ware: the harbour's weights and floats), bronze-banded, with a lug for a chain
 export function ballastPot(P, { lx = 0, lz = 0, s = 1, mat = BM.celadon() } = {}) {
+  // (PROPS-138B: ORDER-138's pot: celadon glaze over a crackle, a bronze band and lug; a terracotta or cobalt one is the
+  //  same piece, its glaze (not its bronze) in that colour)
+  const glaze = mat === BM.celadon() ? null : mat === BM.terracotta() ? '#c8764e' : mat === BM.cobalt() ? '#3f6c9c' : '-';
+  const kb = glaze !== '-' && k138('ballastPot', { slots: ['stone'] });
+  if (kb) {
+    P.add(tint613(kb, glaze, '#9cc8b4'), mat613(), lx, 0, lz, 0, lx * 3 + lz, 0, s);
+    P.add(k138('ballastPot', { slots: ['metal'], count: false }), mat613(), lx, 0, lz, 0, lx * 3 + lz, 0, s);
+    P.cyl(lx, lz, 0.46 * s, 0.85 * s, { seeThrough: false }); P.r = Math.max(P.r, 0.6 * s);
+    return P;
+  }
   P.add(cached('blbpot', () => lathe([[0, 0], [0.32, 0], [0.42, 0.12], [0.46, 0.38], [0.4, 0.62], [0.24, 0.74], [0.26, 0.82], [0, 0.82]], 12)), mat, lx, 0, lz, 0, 0, 0, s);
   P.add(cached('blbpotband', () => new THREE.TorusGeometry(0.455, 0.025, 4, 16).rotateX(Math.PI / 2)), BM.bronze(), lx, 0.4 * s, lz, 0, 0, 0, s);
   P.add(cached('blbpotlug', () => new THREE.TorusGeometry(0.08, 0.022, 4, 10)), BM.bronze(), lx, 0.88 * s, lz, 0, 0, 0, s);

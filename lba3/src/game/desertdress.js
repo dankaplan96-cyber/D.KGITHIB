@@ -21,7 +21,7 @@ import { ctex, cached, bbox, cyl, lathe, Batch, rod, frame, tint } from './kit.j
 import { AWNING317, KNOB_IN, knobGeo, capGeo, capH, site } from './fittings.js';   // (AWNING-317: the poles' and posts' fittings)
 import { SWEEP318 } from '../engine/sweep318.js';
 import { WEDGE613 } from './wedge613.js';   // (WEDGE-613: the break corner's barrels against the fence)
-import { geo613, lamp613 } from './props613.js';   // (PROPS-613: ORDER-130's lantern and cable spool; ?props130=old: the code-built ones)
+import { geo613, lamp613, K138 } from './props613.js';   // (PROPS-613: ORDER-130's lantern and cable spool; ?props130=old: the code-built ones. PROPS-138B: ORDER-138's tents, crates, stools, drums, awnings, lantern posts, the tarp heap, tray and tools; ?props138b=old)
 
 // ---------------------------------------------------------------- shared vertex-coloured materials
 export const PAINT = () => cached('dpPaint', () => new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.8, vertexColors: true }));
@@ -155,6 +155,18 @@ const heapGeo = (w, d, h, hr) => cached(`heap${w},${d},${h},${hr}`, () => {   //
   return g;
 });
 
+// (PROPS-138B: a piece of the Desert's ORDER-138 kit, or null: the code-built one)
+const k138 = (name, o) => geo613(K138.desert, name, o);
+// a tool lying in the kit along its x (`up`: 1 its +x end goes up, -1 its -x end; `foot`: the kit's point that stands on
+// the ground), stood leaning from (ax, y, az) toward (bx, y + h, bz), its flat (its z) across the frame's x
+const _m = new THREE.Matrix4(), _X = new THREE.Vector3(), _Y = new THREE.Vector3(), _Z = new THREE.Vector3(), _p = new THREE.Vector3();
+function leanM(ax, y, az, bx, h, bz, ry, up, foot) {
+  _X.set(bx - ax, h, bz - az).normalize().multiplyScalar(up); _Z.set(Math.cos(ry), 0, -Math.sin(ry)); _Y.crossVectors(_Z, _X).normalize(); _Z.crossVectors(_X, _Y);
+  _m.makeBasis(_X, _Y, _Z);
+  _p.set(foot[0], foot[1], foot[2]).applyMatrix4(_m);
+  return _m.clone().setPosition(ax - _p.x, y - _p.y, az - _p.z);
+}
+
 // ---------------------------------------------------------------- the dressing kit for one area
 function kit({ group, H, col, ox, oz, updaters, y0 }) {
   const K = tintedBatch(group);
@@ -167,6 +179,20 @@ function kit({ group, H, col, ox, oz, updaters, y0 }) {
     // a ridge tent whose door faces local +z, turned by ry
     tent(x, z, ry, L, Wd2, Hw, Hr, color, lining = '#4a3a2c') {
       const y = gy(x, z), f = frame(x, z, ry), geo = tentGeo(L, Wd2, Hw, Hr);
+      // (PROPS-138B: ORDER-138's ridge tent: canvas with seams and a hem, its poles, the door's flaps tied back, guy ropes
+      //  and pegs, a groundsheet; sand for the camp's (cream), sage for the post's. Its length along its x, the door at +x:
+      //  a quarter turn puts the door to the old +z; stretched to the old tent's length, width and ridge. The inside is the
+      //  game's, as before)
+      const kt = k138(color === '#cfe3dc' ? 'tentSage' : 'tentSand');
+      if (kt) {
+        K.add(kt, PAINT(), x, y, z, 0, ry - Math.PI / 2, 0, L / 3.4, Hr / 2.42, Wd2 / 2.8);
+        const [bx, bz] = f(-0.65, -0.2), [px2, pz2] = f(-0.65, -L / 2 + 0.45), [cx2, cz2] = f(0.7, -0.9);
+        K.add(cyl(0.2, 0.2, 1.7, 10, 0), Cl('#b9573a'), bx, y + 0.2, bz, Math.PI / 2, ry, 0);
+        K.add(bbox(0.45, 0.14, 0.32, 0.05, 1), Cl('#efe0bc'), px2, y + 0.16, pz2, 0, ry, 0);
+        K.add(bbox(0.4, 0.3, 0.4, 0.03, 1), wood, cx2, y + 0.2, cz2, 0, ry, 0);
+        K.add(bbox(0.16, 0.2, 0.16, 0.03, 1), lampM, cx2, y + 0.45, cz2, 0, ry, 0);
+        return { y, f, kit: true };
+      }
       K.add(geo, Cl(color), x, y, z, 0, ry, 0);
       K.add(geo, Cl(lining), x, y, z, 0, ry, 0, 0.955, 0.965, 0.97);   // the lining: seen from inside the door only
       K.add(bbox(Wd2 - 0.15, 0.05, L - 0.15, 0.01, 1), '#6a5a44', x, y + 0.03, z, 0, ry, 0);   // the groundsheet
@@ -206,14 +232,20 @@ function kit({ group, H, col, ox, oz, updaters, y0 }) {
     crates(x, z, n, ry = 0) {
       const y = gy(x, z), f = frame(x, z, ry);
       for (let k = 0; k < n; k++) {
-        const [qx, qz] = f((k % 2) * 0.66 - 0.33, 0), h = Math.floor(k / 2);
-        K.add(bbox(0.62, 0.46, 0.48, 0.03, 1), wood, qx, y + 0.24 + h * 0.47, qz, 0, ry + (k * 0.13 % 0.2), 0);
+        const [qx, qz] = f((k % 2) * 0.66 - 0.33, 0), h = Math.floor(k / 2), kc = k138('campCrate');   // (PROPS-138B: ORDER-138's battened crate, its rope handles)
+        if (kc) K.add(kc, PAINT(), qx, y + h * 0.47, qz, 0, ry + (k * 0.13 % 0.2), 0);
+        else K.add(bbox(0.62, 0.46, 0.48, 0.03, 1), wood, qx, y + 0.24 + h * 0.47, qz, 0, ry + (k * 0.13 % 0.2), 0);
       }
       col({ type: 'box', x, z, hw: 0.7, hd: 0.3, rot: ry, top: y + 0.48 * Math.ceil(n / 2) });
     },
     pole(x, z, h, mat = darkWood) { const y = gy(x, z); rod(K, [x, y, z], [x, y + h, z], 0.035, mat, 6); return y; },
     // a lantern on a pole (emissive: no light) or hanging from (x, y, z)
     lanternPost(x, z, h = 2.0) {
+      // (PROPS-138B: ORDER-138's post on a stone foot, a bracket and its lantern, the arm along its z: a quarter turn puts
+      //  it along the old +x; its height to h. The glass drawn with this place's glowing lamp material, as the old lantern's;
+      //  a thin solid round the post)
+      const L = lamp613(K138.desert, 'lanternPost');
+      if (L) { const y = gy(x, z), s = h / 2.0; if (L.body) K.add(L.body, PAINT(), x, y, z, 0, Math.PI / 2, 0, 1, s, 1); if (L.glass) K.add(L.glass, lampM, x, y, z, 0, Math.PI / 2, 0, 1, s, 1); col({ type: 'cyl', x, z, r: 0.08, top: y + h, noStand: true, seeThrough: true, p138: true }); return; }
       const y = this.pole(x, z, h);
       rod(K, [x, y + h - 0.08, z], [x + 0.22, y + h - 0.08, z], 0.02, iron, 5);
       this.lantern(x + 0.22, y + h - 0.12, z);
@@ -229,7 +261,8 @@ function kit({ group, H, col, ox, oz, updaters, y0 }) {
       rod(K, [x, y, z], [x, y + 0.12, z], 0.008, iron, 4);
     },
     stool(x, z, ry = 0) {
-      const y = gy(x, z);
+      const y = gy(x, z), ks = k138('stool');   // (PROPS-138B: ORDER-138's stool, a dished seat on three splayed legs and a ring)
+      if (ks) { K.add(ks, PAINT(), x, y, z, 0, ry, 0); return; }
       K.add(cyl(0.2, 0.2, 0.05, 10, 0), wood, x, y + 0.42, z);
       for (let k = 0; k < 3; k++) { const a = k * 2.094 + ry; rod(K, [x + Math.cos(a) * 0.15, y + 0.4, z + Math.sin(a) * 0.15], [x + Math.cos(a) * 0.26, y, z + Math.sin(a) * 0.26], 0.022, darkWood, 5); }
     },
@@ -294,23 +327,35 @@ function kit({ group, H, col, ox, oz, updaters, y0 }) {
       col({ type: 'cyl', x, z, r: 0.64, top: y + 0.31, noStand: true });
     },
     drum(x, z, color) {   // a fuel or water drum with rolled rims
-      const y = gy(x, z);
+      const y = gy(x, z), kd = k138(color === '#c84a3a' ? 'drumRed' : color === '#2f6a9a' ? 'drumBlue' : '-');   // (PROPS-138B: ORDER-138's drum: rolled hoops, a bung, dents and wear)
+      if (kd) { K.add(kd, PAINT(), x, y, z, 0, x * 1.7 + z, 0); col({ type: 'cyl', x, z, r: 0.33, top: y + 0.9 }); return; }
       K.add(cyl(0.3, 0.3, 0.88, 14, 0), color, x, y + 0.44, z);
       for (const h of [0.18, 0.44, 0.7]) K.add(cyl(0.315, 0.315, 0.035, 14, 0), color, x, y + h, z);
       col({ type: 'cyl', x, z, r: 0.33, top: y + 0.9 });
     },
     pickaxe(x, z, y, ry, lean = 0.28) {
       const f = frame(x, z, ry), [ax, az] = f(0, 0), [bx, bz] = f(0, -lean * 1.1);
+      // (PROPS-138B: ORDER-138's pickaxe, lying along its x, its head at +x: stood on its butt as the old one leaned, the
+      //  head across the frame's x)
+      const kp = k138('pickaxe');
+      if (kp) { K.addM(kp, PAINT(), leanM(ax, y, az, bx, 1.05, bz, ry, 1, [-0.42, 0.025, 0])); return; }
       rod(K, [ax, y, az], [bx, y + 1.05, bz], 0.025, darkWood, 5);
       K.add(bbox(0.55, 0.05, 0.05, 0.01, 1), iron, bx, y + 1.06, bz, 0, ry, 0.0);
     },
     shovel(x, z, y, ry, lean = 0.3) {
       const f = frame(x, z, ry), [ax, az] = f(0, 0), [bx, bz] = f(0, -lean * 1.1);
+      // (PROPS-138B: ORDER-138's shovel with a D grip, its blade at +x: stood on the blade's tip, the grip up)
+      const ks = k138('shovel');
+      if (ks) { K.addM(ks, PAINT(), leanM(ax, y, az, bx, 1.1, bz, ry, -1, [0.77, 0.02, 0])); return; }
       rod(K, [ax, y + 0.28, az], [bx, y + 1.1, bz], 0.022, darkWood, 5);
       K.add(bbox(0.2, 0.3, 0.02, 0.01, 1), iron, ax, y + 0.16, az, 0.12, ry, 0);
     },
     sampleTray(x, y, z, ry = 0) {
-      K.add(bbox(0.5, 0.04, 0.3, 0.01, 1), wood, x, y + 0.02, z, 0, ry, 0);
+      // (PROPS-138B: ORDER-138's divided tray with its cloth and labels; the crystals on it stay the game's (one look for
+      //  every crystal), not the piece's own stones)
+      const kt = k138('sampleTray', { slots: ['wood', 'cloth'] });
+      if (kt) K.add(kt, PAINT(), x, y, z, 0, ry, 0);
+      else K.add(bbox(0.5, 0.04, 0.3, 0.01, 1), wood, x, y + 0.02, z, 0, ry, 0);
       const cm = crystalMats('cyan');
       const f = frame(x, z, ry);
       // (CRYSTALS-ONE-LOOK: the well's faceted crystals, shell + core: crystallook.js)
@@ -329,10 +374,11 @@ export function dressCamp(ctx, CAMP) {
   const Hc = (x, z) => H(x, z);
   // the ridge tent: cream canvas, the door to the south (toward the way in), a terracotta hem band over the door
   const tx = cx - 0.3, tz = cz - 1.6;
-  D.tent(tx, tz, 0, 3.6, 3.0, 1.45, 2.45, '#ecdcb4');
+  const T138 = D.tent(tx, tz, 0, 3.6, 3.0, 1.45, 2.45, '#ecdcb4').kit;
   const ty = Hc(tx, tz);
-  K.add(bbox(3.06, 0.14, 0.04, 0.01, 1), Cl('#c0553a'), tx, ty + 1.42, tz + 1.86, 0, 0, 0);
-  K.add(bbox(0.1, 0.1, 3.7, 0.02, 1), D.darkWood, tx, ty + 2.43, tz);                                // the ridge pole's ends
+  // (PROPS-138B: the kit's tent has its own hem and ridge pole)
+  if (!T138) K.add(bbox(3.06, 0.14, 0.04, 0.01, 1), Cl('#c0553a'), tx, ty + 1.42, tz + 1.86, 0, 0, 0);
+  if (!T138) K.add(bbox(0.1, 0.1, 3.7, 0.02, 1), D.darkWood, tx, ty + 2.43, tz);                                // the ridge pole's ends
   D.lantern(tx, ty + 1.75, tz + 2.05);
   col({ type: 'box', x: tx, z: tz, hw: 1.6, hd: 1.85, top: ty + 2.3, noStand: true });
   // the round tent, west: teal
@@ -385,15 +431,24 @@ export function dressPost(ctx, POST) {
   const { group, col } = ctx;
   const y = POST.y, D = kit({ ...ctx, y0: y }), { K } = D;
   // awnings over the three cabin doors (striped, on two posts), so the doors read from the camera
+  const red = striped('#c84a3a', '#f0eadc'), blue = striped('#2f7a9a', '#f0eadc');
   const awn = (x, z, ry, mat) => {
     const f = frame(x, z, ry);
+    // (PROPS-138B: ORDER-138's awning, the striped canvas with its valance on a frame and two posts; its back edge (`wall`
+    //  spot) 0.72 m behind its origin, on the wall as the old sheet's. Two thin solids, its posts)
+    const ka = k138(mat === blue ? 'awningBlue' : 'awning');
+    if (ka) {
+      const [ax, az] = f(0, 0.72);
+      K.add(ka, PAINT(), ax, y, az, 0, ry, 0);
+      for (const s of [-1, 1]) { const [px, pz] = f(s * 1.2, 1.445); col({ type: 'cyl', x: px, z: pz, r: 0.07, top: y + 2.1, noStand: true, seeThrough: true, p138: true }); }
+    } else
     K.add(awningGeo(2.5, 1.45, 2.55, 2.1), mat, x, y, z, 0, ry, 0);
     // (CAM-ROOFEDGE: and its shape for the play camera — out of the office's door the camera over the cabin looked down
     //  through the awning at his legs; passed through while he stands under it, as a porch)
     if (ctx.occ) { const [cx, cz] = f(0, 0.75); ctx.occ().add({ kind: 'box', x: ctx.ox + cx, z: ctx.oz + cz, hw: 1.3, hd: 0.78, rot: ry, y0: y + 1.95, y1: y + 2.6, walkUnder: true, name: 'post awning' }); }
     // (AWNING-317: the canvas is 2.131 m over the posts (2.55 at the wall, 2.1 at 1.45 m out): they stopped 3 cm under
     //  it. Each now ends in a capital set to the canvas's slope, its top 8 mm under the cloth)
-    if (AWNING317) for (const s of [-1, 1]) {
+    if (ka) { /* (PROPS-138B: the piece's own posts) */ } else if (AWNING317) for (const s of [-1, 1]) {
       const a = Math.atan2(0.45, 1.45), yt = 2.55 - 0.45 * 1.35 / 1.45 - 0.008, ch = capH(0.04);
       const [px, pz] = f(s * 1.15, 1.35), [cx, cz] = f(s * 1.15, 1.35 - ch * Math.sin(a));
       rod(K, [px, y, pz], [px, y + yt - 0.03, pz], 0.04, D.iron, 6);
@@ -402,7 +457,6 @@ export function dressPost(ctx, POST) {
     }
     else for (const s of [-1, 1]) { const [px, pz] = f(s * 1.15, 1.35); rod(K, [px, y, pz], [px, y + 2.1, pz], 0.04, D.iron, 6); }
   };
-  const red = striped('#c84a3a', '#f0eadc'), blue = striped('#2f7a9a', '#f0eadc');
   awn(36.6, -28.3, 0, red); awn(52.1, -28.4, 0, blue); awn(50.4, -14.6, Math.PI, red);
   // the break corner, north of the generator: a field tent with a rug, a fire pit, stools, a lantern and barrels
   D.tent(41.5, -31.3, 0, 3.2, 2.6, 1.35, 2.2, '#cfe3dc');
@@ -430,9 +484,15 @@ export function dressPost(ctx, POST) {
   for (let k = 0; k < 6; k++) { const row = k < 3 ? 0 : 1, i = k % 3 - (row ? 0.5 : 0); K.add(cyl(0.11, 0.11, 3.0, 10, 0), k % 2 ? '#8a9096' : '#7a8086', px + i * 0.24, y + 0.62 + row * 0.2, pz, Math.PI / 2, 0, 0); }
   col({ type: 'box', x: px, z: pz, hw: 0.45, hd: 1.6, top: y + 0.95, noStand: true, seeThrough: true });
   // an equipment pile under a tarp, and drums (fuel and water) by it
+  // (PROPS-138B: ORDER-138's equipment heap: a tarp over boxes and a drum, roped to pegs, a crate's corner showing; its
+  //  solid to its own size)
+  const kh = k138('tarpHeap');
+  if (kh) { K.add(kh, PAINT(), 28.4, y, -32.4); col({ type: 'box', x: 28.4, z: -32.4, hw: 0.88, hd: 0.66, top: y + 0.8, noStand: true, p138: true }); }
+  else {
   K.add(heapGeo(1.9, 1.3, 1.1, 0.6), Cl('#4a7a8a'), 28.4, y, -32.4);
   for (const [dx, dz] of [[-0.9, 0.5], [0.8, 0.4]]) K.add(bbox(0.1, 0.1, 0.1, 0.01, 1), D.ropeM, 28.4 + dx, y + 0.1, -32.4 + dz);
   col({ type: 'box', x: 28.4, z: -32.4, hw: 0.95, hd: 0.65, top: y + 1.1, noStand: true });
+  }
   D.drum(30.2, -33.0, '#c84a3a'); D.drum(30.9, -32.6, '#c84a3a'); D.drum(31.0, -33.4, '#2f6a9a');
   // a cable spool in the south-west corner, and lamp posts by the gate
   D.spool(28.0, -10.4);
