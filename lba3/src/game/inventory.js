@@ -4,6 +4,7 @@
 // lists what happened so far, chapter by chapter. One panel, two tabs (INVENTORY-CALM, below), the game paused behind it.
 import { keyHtml } from './padglyph.js';   // (ORDER-90)
 import { t, keyHints, hintLine } from './i18n.js';
+import { TEXT613 } from './text613.js';
 import { keyFor, keyLabel } from '../engine/input.js';
 import { Glyphs, padGlyph } from './padglyph.js';
 import { stage, lookOf, TURN } from './itemlook.js';
@@ -139,6 +140,8 @@ export function paintIcon(kind, x) { (DRAW[kind] || DRAW.part)(x); }
 const cache = {};
 // (WEAPON-SWITCH: the weapons too, as LBA2 chose its weapon in the inventory: E takes it in hand)
 const USE = new Set(['penguin', 'protect', 'conch', 'lantern', 'jetpack', 'pocketset', 'lance', 'fork', 'line', 'heatflask', 'ball', 'glove', 'blowgun', 'blowtron', 'laser', 'lightning', 'wind']);
+// (TEXT-613: the weapons whose cards end with the shared how-to, inv_how_wheel)
+const WHEEL613 = new Set(['blowgun', 'blowtron', 'laser', 'glove', 'lightning', 'wind', 'lance', 'fork', 'line', 'heatflask']);
 export function itemIcon(kind) {
   if (cache[kind]) return cache[kind];
   const [c, x] = ctx();
@@ -318,7 +321,11 @@ export class Inventory {
     if (sel) {
       const KG = (a) => (g.input?.lastDevice === 'pad' ? keyHtml(g.input, a) : K(a));   // (ORDER-90: on a pad, the button's glyph, not its letter)
       const full = t('itd_' + sel.id, { k: KG('ball'), e: KG('interact') }) + (sel.id === 'ball' && g.story.magic ? ' ' + g.story.magic.ballNote() : '');
-      const [lead, rest] = splitLead(full);
+      const [lead, rest0] = splitLead(full);
+      // (TEXT-613: a weapon on the wheel says how to take it in hand once, here, in the keys in use; its own text opens
+      //  with what it does. ?text613=old: the cards' old texts, each with its own "Use it here (or pick it on the weapon wheel)")
+      const how = TEXT613 && WHEEL613.has(sel.id) ? t('inv_how_wheel', { w: KG('weapons'), a: KG('attack') }) : '';
+      const rest = [rest0, how].filter(Boolean).join(' ');
       const amount = sel.n == null ? '' : ` <span>${sel.id === 'ball' ? t('it_level', { n: sel.n }) : typeof sel.n === 'number' ? '× ' + sel.n : esc(sel.n)}</span>`;
       const acts = `<button type="button" class="inv-more" aria-expanded="${this.more}">${keyHints(t(this.more ? 'inv_less' : 'inv_more') + kb(this.keyOf('more')))}</button>`
         + (this.zone === 'grid' && USE.has(sel.id) && !(this.from === 'pause' && g.cine) ? `<button type="button" class="inv-use">${keyHints(t('inv_use_btn') + kb(this.keyOf('use')))}</button>` : '');

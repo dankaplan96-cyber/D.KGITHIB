@@ -106,6 +106,8 @@ Object.assign(STR.en, {
   inv_hint_keys: '{move}: select · {close}: close', inv_use: '{k}: use', inv_hint_touch: 'Tap an item to look at it.',
   // INVENTORY-CALM: the window's two tabs, an item's whole text on demand, the journal led by the current goal
   inv_more: 'More', inv_less: 'Less', inv_use_btn: 'Use', inv_prev: 'Previous page', inv_next: 'Next page',
+  // TEXT-613: the one how-to of the weapons on the wheel, at the end of their card's text ({w} the wheel's key, {a} attack's)
+  inv_how_wheel: 'Take it in hand with Use or the weapon wheel ({w}), then attack ({a}).',
   inv_hint_touch_j: 'Tap a section to read it.', jr_now: 'Now', jr_empty: 'Nothing written yet.',
   it_medallion: 'Medallion', itd_medallion: "Sendell's medallion. It has felt warm ever since the well.",
   it_ball: 'Magic Ball', itd_ball: 'Throw it with {k}; hold to aim, release to throw. Each throw costs a magic point: with magic it bounces four times, without it comes straight back. It brings back bonuses it touches and activates mechanisms. Your behaviour changes how it flies.',

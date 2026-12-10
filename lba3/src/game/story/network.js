@@ -23,6 +23,7 @@ import '../text/ch10.js';
 import '../text/stuck190.js';
 import { PX612 } from '../px612.js';   // (PX-612 #2: the lighthouse's one order)
 import { t } from '../i18n.js';   // (OBJ-HEAD-613 O6: the nearest station's name in the headline)
+import { TEXT613 } from '../text613.js';   // (TEXT-613: the plan's question moved; ?text613=old as before)
 
 const STATIONS = ['mill', 'valves', 'light', 'bore', 'dome'];
 // (the lighthouse dials: 0 sun · 1 wave · 2 star) PX-612 #2: sun, wave, star, chapter 3's order, from its lamp room's own
@@ -214,7 +215,10 @@ export class Network extends ChapterBase {
   // (the chapter saves as it opens: STUCK-218), talking to Baldino plays it again, so the relays are never out of reach
   plan(first) {
     const g = this.game, f = this.f;
-    this.chain([...(first ? [['narrator', this.story.inCampaign('throttle') ? 'c10_narr_exp' : 'c10_narr']] : []), ['baldino', 'c10_bal_1'], ['baldino', 'c10_bal_2'], ['baldino', 'c10_bal_3'], ...(f.w_pair ? [['baldino', 'c10_bal_pair']] : []), ['hero', 'c10_tw_b1'], ['baldino', 'c10_bal_pulse1'], ['baldino', 'c10_bal_pulse2'], ...(this.thread.on ? [['baldino', 'nw_bal_iso'], ['baldino', 'nw_bal_iso2']] : []), ...(this.b8.has() ? [['baldino', 'nwb_bal']] : []), ...(this.story.df?.openLines() || []), ['baldino', 'c10_bal_4'], ['heskradio', 'c10_hesk_1']], () => {
+    // (TEXT-613: Twinsen's question, "How do I reach all five?", just before its answer, "The way is already here. Listen.":
+    //  the pulse tool and the side errands first. ?text613=old: his summary right after the plan, as before)
+    const ask = [['hero', 'c10_tw_b1']];
+    this.chain([...(first ? [['narrator', this.story.inCampaign('throttle') ? 'c10_narr_exp' : 'c10_narr']] : []), ['baldino', 'c10_bal_1'], ['baldino', 'c10_bal_2'], ['baldino', 'c10_bal_3'], ...(f.w_pair ? [['baldino', 'c10_bal_pair']] : []), ...(TEXT613 ? [] : ask), ['baldino', 'c10_bal_pulse1'], ['baldino', 'c10_bal_pulse2'], ...(this.thread.on ? [['baldino', 'nw_bal_iso'], ['baldino', 'nw_bal_iso2']] : []), ...(this.b8.has() ? [['baldino', 'nwb_bal']] : []), ...(this.story.df?.openLines() || []), ...(TEXT613 ? ask : []), ['baldino', 'c10_bal_4'], ['heskradio', 'c10_hesk_1']], () => {
       if (f.c10_started) return;
       f.c10_started = true; f.c10_pulse = true;
       g.hero.hasPulse = true;

@@ -1,11 +1,12 @@
 // SPELLS-613: Twinsen's spells on the main path (story/spells613.js) and the wind gust (../spells613.js). English only.
 import { STR } from '../i18n.js';
 import '../he-text.js';   // (HE-TEXT: the Hebrew of these lines; a key missing there shows the English)
+import { old613 } from '../text613.js';   // (TEXT-613: ?text613=old puts the old lines back)
 
 Object.assign(STR.en, {
   // ---- the wind gust: its name, the inventory's line, how to use it
   wp_wind: 'Wind Gust',
-  it_wind: 'Wind Gust', itd_wind: 'Use it here (or pick it on the weapon wheel) to take it in hand, then attack to cast it. Bersimon\'s weather, in your palm. Blows out small fires, turns fans and mills, shoves back what is light enough. 2 magic.',
+  it_wind: 'Wind Gust', itd_wind: "Blows out small fires, turns fans and mills, and shoves back whatever is light enough. Bersimon's weather, in your palm. 2 magic.", itd_wind_o613: 'Use it here (or pick it on the weapon wheel) to take it in hand, then attack to cast it. Bersimon\'s weather, in your palm. Blows out small fires, turns fans and mills, shoves back what is light enough. 2 magic.',
   sp_how_wind: 'Wind Gust: {r} until it is in your hand (or hold {w}: the wheel). {k}: blow at whatever is in front of you',
   sp_toast_catch: 'Learned along the way: {what}.',
 
@@ -75,3 +76,4 @@ Object.assign(STR.en, {
   sp_j_l_wheel: 'The monks\' wind wheel on the Hamalayi\'s glider field turned again for a gust',
   sp_l_toast_ridge: 'A narrow ridge, and mites on it. Wind Gust ({r}, then {k}) pushes them back.',
 });
+old613();

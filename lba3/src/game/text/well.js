@@ -3,6 +3,7 @@
 // English only. (The chapter's older lines are in src/game/i18n.js and text/opening.js.)
 import { STR } from '../i18n.js';
 import '../he-text.js';   // (HE-TEXT: the Hebrew of these lines; a key missing there shows the English)
+import { old613 } from '../text613.js';   // (TEXT-613: ?text613=old puts the old lines back)
 
 Object.assign(STR.en, {
   // ---- Zoé, at the neighbours' door: their kettle
@@ -11,16 +12,16 @@ Object.assign(STR.en, {
   pr_zoe_kettle2: "Mira's got the well padlocked, and she's telling everyone it's Gilbert's old pipes. Show her these, and she'll have to open it.",
   pr_zoe_kettle2b: "Then show her these. Pipes don't grow crystals.",
   pr_tw_miraNo: "Mira won't open the well. She says it's the pipes.",
-  pr_zoe_kettle_wait: "Show Mira the crystals. Pipes don't grow those.",
+  pr_zoe_kettle_wait: "Mira's by the well. Show her the crystals.", pr_zoe_kettle_wait_o613: "Show Mira the crystals. Pipes don't grow those.",
   pr_toast_kettle: 'Kettle Crystals',
-  it_kettle: 'Kettle Crystals', itd_kettle: "From next door's kettle, furred since breakfast. Still warm.",
+  it_kettle: 'Kettle Crystals', itd_kettle: "Warm crystals from next door's kettle. Mira blames Gilbert's pipes; she should see these.", itd_kettle_o613: "From next door's kettle, furred since breakfast. Still warm.",
 
   // ---- Mira and Gilbert: the key only for a fault at the spring
   pr_mira_no: "Wells go low in a dry month, Twinsen, and his street's pipes leak. I don't unlock the town well on a rumour.",
   pr_gil_no: 'My pipes are fine! I kick them every morning.',
-  pr_tw_kettle2: "Next door's kettle furred up with these since breakfast. Pipes don't do that.",
+  pr_tw_kettle2: "Next door's kettle. Furred up with these since breakfast.", pr_tw_kettle2_o613: "Next door's kettle furred up with these since breakfast. Pipes don't do that.",
   pr_mira_kettle: "Crystals? No, pipes don't grow those. That comes up from the spring.",
-  pr_mira_2b: "All right, it's the well. Here's the key to the lid. Find the fault and I'll waive his bill this month.",
+  pr_mira_2b: "Here's the key to the lid. Find the fault and I'll waive his bill this month.", pr_mira_2b_o613: "All right, it's the well. Here's the key to the lid. Find the fault and I'll waive his bill this month.",
   pr_mira_wait0: "Show me it's the spring and not his pipes, and the lid is yours.",
 
   // ---- the lid: rusted to the rim (a kick, Aggressive)
@@ -66,10 +67,11 @@ Object.assign(STR.en, {
   pr_obj_stones: 'Optional: the warm stones on the bay rocks',
   pr_j_lock: 'The lid is padlocked. Mira from the water office has the key.',
   pr_j_mira: "Mira won't unlock the well for what she calls a pipe fault.",
-  pr_j_kettle: "Next door's kettle was furred with warm crystals. Zoé gave me some.",
+  pr_j_kettle: "Next door's kettle grew warm crystals. Zoé gave me some to show Mira.", pr_j_kettle_o613: "Next door's kettle was furred with warm crystals. Zoé gave me some.",
   pr_j_lid: 'The lid is rusted to the rim. Gilbert swears by a kick.',
   pr_j_deep: 'The well is too deep to jump. The harbour might have a rope.',
   pr_j_doran: "Xil needs Doran's stamp. Doran sleeps through anything but the harbour bell.",
   pr_j_tim: 'Tim threw a warm, buzzing stone into the well. He found it on the bay rocks.',
   pr_j_stones: 'The bay stones are warm and hum like a bee in a jar.',
 });
+old613();
