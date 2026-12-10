@@ -38,7 +38,8 @@ import { keyFor, keyLabel } from '../engine/input.js';
 import { keyHtml } from './padglyph.js';
 import { UI613B } from './ui613.js';   // (UI-613 part 2: the key named once, in the prompt)
 import './text/opening.js';
-import './text/wswitch.js';   // (WEAPON-SWITCH / POCKET-SET: the two tips anywhere in the game)
+import './text/wswitch.js';
+import { FLOW613 } from './hint613.js';   // (FLOW-613: no hint grows with time alone; the marker by request on the yard's look-for steps)   // (WEAPON-SWITCH / POCKET-SET: the two tips anywhere in the game)
 
 const SHOW_DELAY = 0.6;     // s eligible before the tip shows (a lesson met in passing, or done at once, never flashes up)
 const MIN_SHOW = 1.2;       // s a shown tip stays up through a flicker of its eligibility (not past its completion)
@@ -240,14 +241,14 @@ export class Tutorial {
     }
     // OPENING-TUT-2: the opening's steps have the panel while they run (a tick for a moment as one is done)
     const S = g.story?.cur?.steps, sid = S?.panelStep?.() ?? null;
-    this.mark(sid ? S.target?.() : null, dt);
+    this.mark(sid && S.lit?.(sid) !== false ? S.target?.() : null, dt);   // (FLOW-613: openingsteps.js lit)
     if (sid !== this.stepFor) { this.stepFor = sid; this.stepT = 0; this.hintN = 0; }
     if (sid) {
       this.stepT += dt;
       // (Zoé's reminder: only in the yard, where she stands; the zoe step's own is her call)
       // (twice at most — at HINT_SAY and at HINT_SAY2 — never the same line on a loop: the panel's where line and the
       //  marker stay all along; P67's brief: "do not repeat the same hint continuously")
-      if (YARD.includes(sid) && this.hintN < 2 && this.stepT > (this.hintN ? HINT_SAY2 : HINT_SAY)) { this.hintN++; S.speak?.(sid === 'zoe' ? 't2_zoe_call' : this.hintN === 1 ? 't2_hint_' + sid : 't2_ask_' + sid); }
+      if (!FLOW613 && YARD.includes(sid) && this.hintN < 2 && this.stepT > (this.hintN ? HINT_SAY2 : HINT_SAY)) { this.hintN++; S.speak?.(sid === 'zoe' ? 't2_zoe_call' : this.hintN === 1 ? 't2_hint_' + sid : 't2_ask_' + sid); }
     }
     if (this.okT > 0) { this.okT -= dt; this.cur = null; this.stepId = 'ok'; this.show(this.okHtml); return; }
     if (sid) { this.cur = null; this.stepId = sid; this.show(this.stepHtml(sid)); return; }
@@ -354,7 +355,9 @@ export class Tutorial {
     const S = this.g.story?.cur?.steps, [n, of] = S?.progress?.() || [0, 0];
     const dots = YARD.includes(id) ? `<span class="tdots">${'●'.repeat(n)}${'○'.repeat(of - n)}</span>` : '';
     const keys = this.tips ? this.stepKeys(id) : '';
-    const where = this.stepFor === id && this.stepT > HINT_WHERE ? `<div class="twhere">${esc(t('t2_where_' + id))}</div>` : '';
+    // (FLOW-613: the where line once help was asked for — Zoé, or the journal's Hint — never by time alone)
+    const asked = FLOW613 ? !!S?.helped?.(id) : this.stepFor === id && this.stepT > HINT_WHERE;
+    const where = asked ? `<div class="twhere">${esc(t('t2_where_' + id))}</div>` : '';
     return `<div class="tgoal">${esc(t('t2_goal_' + id))}${dots}</div>${where}${keys ? `<div class="tkeys">${keys}</div>` : ''}`;
   }
   stepKeys(id) {
@@ -399,7 +402,7 @@ export class Tutorial {
     if (!m) return;
     if (!T) { if (m.group.visible) m.group.visible = false; this.arrow(null); return; }
     const k = (this._mkT = (this._mkT || 0) + dt);
-    const big = this.stepT > HINT_WHERE ? 1.3 : 1;   // (a step left long: a larger marker)
+    const big = !FLOW613 && this.stepT > HINT_WHERE ? 1.3 : 1;   // (a step left long: a larger marker; FLOW-613: not by time)
     m.group.visible = true;
     m.cone.position.set(T.x, T.y + Math.sin(k * 3.2) * 0.12, T.z);
     m.cone.rotation.y = k * 1.6;

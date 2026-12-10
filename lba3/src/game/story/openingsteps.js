@@ -47,6 +47,7 @@
 import * as THREE from 'three';
 import { t } from '../i18n.js';
 import '../text/opening.js';
+import { FLOW613 } from '../hint613.js';
 
 export const STEPS = ['ball', 'out', 'zoe', 'inv', 'tap', 'dino', 'barrels', 'pipe'];
 export const YARD_STEPS = ['zoe', 'inv', 'tap', 'dino', 'barrels', 'pipe'];
@@ -58,6 +59,11 @@ const TRIES = 3;           // jumps at the pipe before Zoé lets it go
 const DINO_NEAR = 6;       // m round the Dino-Fly that count as the yard while his step is open (he naps near its edge)
 // (her calls over her head: the lines the yard can say, fetched and decoded when she first calls)
 const YARD_CALLS = ['t2_zoe_call', 't2_ask_inv', 't2_ask_tap', 't2_ask_barrels', 't2_ask_dino', 't2_ask_pipe', 't2_hint_inv', 't2_hint_tap', 't2_hint_barrels', 't2_hint_dino', 't2_hint_pipe', 't2_dino_woke', 't2_zoe_done', 't2_zoe_close', 't2_call_kettle', 't2_call_go'];
+// FLOW-613 (the owner's design, QUEST-GUIDANCE.he.md example 1): the steps whose thing is one of several alike (a tap
+// among the yard's fittings, a barrel among barrels) are found by the world, not by a marker: the bucket under the tap,
+// the barrel that rocks when the tap is tried. Their gold marker and map star show only when asked for: Zoé asked twice,
+// or the journal's Hint asked for the place. Nothing grows with time. ?flow613=old: the marker all along
+const LIT = new Set(['tap', 'barrels']);
 const WOKE_AGAIN = 14;     // s at least between two of Zoé's "he heard you" 
 
 export class OpeningSteps {
@@ -66,6 +72,7 @@ export class OpeningSteps {
     this.last = undefined; this.asked = new Set(); this.say = null; this.left = null;
     this.air = false; this.takeoff = 0; this.tries = 0; this.prevD = null;
     this.woke = null; this.wokeSaid = -99;
+    this.askN = {};   // (FLOW-613: Zoé asked again, per step; in memory)
     this.hideBubble(); this.hush();
   }
   get f() { return this.game.flags; }
@@ -136,6 +143,24 @@ export class OpeningSteps {
     }
     return null;
   }
+  // FLOW-613: the step's thing is marked (the gold marker, the map's star): always, except the steps whose thing is found
+  // by looking (LIT), there only once asked for
+  lit(id = this.current()) {
+    if (!FLOW613 || !LIT.has(id)) return true;
+    return (this.askN[id] || 0) >= 2 || !!this.story().h613?.lit('yard:' + id);
+  }
+  // FLOW-613: help asked for on this step (Zoé asked once, or the journal's Hint for the place): the panel's where line
+  helped(id) { return (this.askN[id] || 0) >= 1 || (this.story().h613?.level('yard:' + id) || 0) >= 2; }
+  story() { return this.ch.story; }
+  // FLOW-613: the journal's Hint while a step runs (hint613.js)
+  hint() {
+    const id = this.current(), g = this.game;
+    if (!id) return null;
+    const K = (a) => g.hud?.key?.(a) ?? a, T = this.target(), mark = T ? { x: T.x, z: T.z } : null;
+    if (id === 'tap') return { id: 'yard:tap', dir: 'h613_tap_dir', place: 't2_where_tap', sol: ['h613_tap_sol', { k: K('interact') }], mark, lit: true };
+    if (id === 'barrels') return { id: 'yard:barrels', dir: 'h613_bar_dir', place: 't2_where_barrels', sol: ['h613_bar_sol', { k: K('ball') }], mark, lit: true };
+    return { id: 'yard:' + id, dir: 't2_where_' + id, place: null, sol: null, mark: null };
+  }
   // the yard's progress for the panel's dots: [done, of]
   progress() { return [YARD_STEPS.filter((id) => this.isDone(id)).length, YARD_STEPS.length]; }
 
@@ -145,7 +170,10 @@ export class OpeningSteps {
   // the minimap's and holomap's star: the step's place, not the well yet
   markers() {
     const id = this.current(), g = this.game, Y = this.ch.home.parts.yard, B = this.ch.home.parts.barrel, T = B ? { x: B.x0, z: B.z0 } : this.ch.barrels?.();
-    const star = (x, z, label) => ({ x, z, kind: 'star', color: '#ffcf4a', r: 4, edge: true, ...(label ? { label } : {}) });
+    // (FLOW-613: a star the player has not asked for is quiet: still the step's place for E's pick (main.js goalPick), not
+    //  drawn on the maps or by the arrow: hud.js)
+    const q = !this.lit(id);
+    const star = (x, z, label) => ({ x, z, kind: 'star', color: '#ffcf4a', r: 4, edge: true, ...(label ? { label } : {}), ...(q ? { quiet: true } : {}) });
     const z = this.ch.npc('zoe');
     switch (id) {
       // (TUT-MYSTERY: the star where the panel's action is: on Zoé while she is the step; none for the door (its marker
@@ -162,7 +190,13 @@ export class OpeningSteps {
   talk() {
     const id = this.current();
     if (!id || !YARD_STEPS.includes(id) || id === 'zoe' || this.game.room) return false;
-    this.ch.chain([['zoe', 't2_ask_' + id]]);
+    // (FLOW-613: her first word on the step was the why (over her head as it began); asked, she says which one; asked
+    //  again, the same, and the thing is marked until he uses it. ?flow613=old: her first word again)
+    if (FLOW613 && LIT.has(id)) {
+      const n = (this.askN[id] = (this.askN[id] || 0) + 1);
+      if (n >= 2) this.story().h613?.ask('yard:' + id, 2);
+      this.ch.chain([['zoe', 't2_hint_' + id]], () => this.game.updateObjective());
+    } else { this.askN[id] = (this.askN[id] || 0) + 1; this.ch.chain([['zoe', 't2_ask_' + id]]); }
     this.asked.add(id);
     return true;
   }

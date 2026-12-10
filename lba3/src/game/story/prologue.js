@@ -36,6 +36,7 @@ import { P206 } from '../puzzles206.js';   // (PUZZLES-206, ?puzzles206=1: the l
 import '../text/puzzles206.js';
 import { angleDiff } from '../../engine/math.js';
 import { OBJHEAD613 } from '../objhead613.js';   // (OBJ-HEAD-613 O10: the well's headline)
+import { FLOW613 } from '../hint613.js';   // (FLOW-613: the rope named at the harbour once it is needed; the journal's Hint)
 import '../text/objhead613.js';
 import { DOORS613, offer613 } from '../doors613.js';   // (DOORS-613: the doors that said nothing; ?doors613=old)
 import { P117, geo117 } from '../props117.js';   // (ORDER-117: the bell's post and the bell rebuilt in Blender; ?props117=old: before)
@@ -434,7 +435,7 @@ export class Prologue extends ChapterBase {
       { key: 'pr_j_kettle', done: !!f.key, show: f.pr_kettle },
       { key: 'pr_j_key', done: true, show: f.key },
       { key: P206 ? 'p206_j_lid' : 'pr_j_lid', done: !!f.pr_lidOpen, show: f.pr_lidStuck && !f.pr_lidOpen && !f.inWell },   // (an open line: gone once the lid is open)
-      { key: 'pr_j_deep', done: !!f.rope, show: (f.pr_deep || f.metXil) && !f.rope },
+      { key: 'pr_j_deep', done: !!f.rope, show: (FLOW613 ? f.pr_deep || f.pr_xilRope : f.pr_deep || f.metXil) && !f.rope },   // (FLOW-613: "too deep" once he has looked, or asked Xil)
       { key: 'pr_j_doran', done: !!f.stamp, show: f.metXil && !f.stamp && !f.rope },   // (gone once Doran has stamped)
       { key: 'pr_j_rope', done: true, show: f.rope },
       { key: 'pr_j_tim', done: !!f.pr_stones, show: f.timConfessed },
@@ -458,12 +459,50 @@ export class Prologue extends ChapterBase {
     const rope = f.metXil && !f.stamp ? 'pr_obj_doran' : 'pr_obj_rope';
     // (OBJ-HEAD-613 O10: the headline is the thing to fetch, or the kick while the lid is stuck (the kick's own step is
     //  then the headline); with nothing left to fetch, the way down as before)
+    // FLOW-613 (the owner's design, QUEST-GUIDANCE.he.md example 2): while the lid is locked the one person is Mira by the
+    // well; the rope comes up only once he has looked down the open shaft (or asked Xil, or has it), and it is "the
+    // harbour" until he has met Xil. ?flow613=old: the rope from the first look at the well, by Xil's name
+    if (FLOW613 && OBJHEAD613) {
+      const kick = f.key && f.pr_lidStuck && !f.pr_lidOpen, known = this.ropeKnown();
+      const rope2 = !known ? null : f.metXil ? 'oh_pr_rope' : 'h613_pr_rope';
+      const head = kick ? t(P206 ? 'oh_pr_kick206' : 'oh_pr_kick', { b: this.game.hud.kref('b3'), k: this.game.hud.kref('interact') })
+        : t(!f.key && !f.rope && known ? (f.metXil ? 'oh_pr_both' : 'h613_pr_both') : !f.key ? 'oh_pr_key' : !f.rope && rope2 ? rope2 : 'pr_obj_descend');
+      return `<b>${head}</b>` + (kick ? '' : s(!!f.pr_lidOpen, lid)) + (known ? s(f.rope, rope) : '') + s(f.timConfessed, 'pr_obj_tim') + (f.timConfessed ? s(!!f.pr_stones, 'pr_obj_stones') : '');
+    }
     if (OBJHEAD613) {
       const kick = f.key && f.pr_lidStuck && !f.pr_lidOpen;
       const head = kick ? t(P206 ? 'oh_pr_kick206' : 'oh_pr_kick', { b: this.game.hud.kref('b3'), k: this.game.hud.kref('interact') }) : t(!f.key && !f.rope ? 'oh_pr_both' : !f.key ? 'oh_pr_key' : !f.rope ? 'oh_pr_rope' : 'pr_obj_descend');
       return `<b>${head}</b>` + (kick ? '' : s(!!f.pr_lidOpen, lid)) + s(f.rope, rope) + s(f.timConfessed, 'pr_obj_tim') + (f.timConfessed ? s(!!f.pr_stones, 'pr_obj_stones') : '');
     }
     return `<b>${t('pr_obj_descend')}</b>` + s(!!f.pr_lidOpen, lid) + s(f.rope, rope) + s(f.timConfessed, 'pr_obj_tim') + (f.timConfessed ? s(!!f.pr_stones, 'pr_obj_stones') : '');
+  }
+
+  // FLOW-613: the rope is a need he knows of: he has looked down the open well, asked Xil for one, or has the stamp or the
+  // rope already
+  ropeKnown(f = this.f) { return !!(f.pr_deep || f.pr_xilRope || f.stamp || f.rope); }
+  // FLOW-613: the journal's Hint for the well's steps (hint613.js): a direction, then the place, then the action
+  hint() {
+    if (!FLOW613) return null;
+    const f = this.f, g = this.game, W = g.world, h = g.hero;
+    if (this.steps.on) return this.steps.hint();
+    if (f.prologueDone || f.inWell || !h.hasBall || g.room) return null;
+    const K = (a) => g.hud?.key?.(a) ?? a, at = (n, label) => (n?.present ? { x: n.pos.x, z: n.pos.z, label } : null);
+    const well = { x: W.well.x, z: W.well.z, label: 'pr_map_well' };
+    if (!f.wellSeen) return { id: 'pr:well', dir: 'h613_pr_well_dir', place: 'h613_pr_well_pl', sol: null, mark: well };
+    if (!f.key) {
+      if (f.pr_miraNo && !f.pr_kettle) return { id: 'pr:proof', dir: 'pr_j_mira', place: 'h613_pr_proof_pl', sol: 'h613_pr_proof_sol', mark: at(this.npc('zoe'), 'n_zoe') };
+      return { id: f.pr_kettle ? 'pr:show' : 'pr:lock', dir: f.pr_kettle ? 'pr_j_kettle' : 'pr_j_lock', place: 'h613_pr_mira_pl', sol: 'h613_pr_mira_sol', mark: at(this.npc('mira'), 'n_mira') };
+    }
+    if (!f.pr_lidOpen) {
+      if (!f.pr_lidStuck) return { id: 'pr:lid', dir: 'pr_j_key', place: 'h613_pr_lid_pl', sol: null, mark: well };
+      return { id: 'pr:kick', dir: P206 ? 'p206_j_lid' : 'pr_j_lid', place: 'h613_pr_lid_pl', sol: [P206 ? 'p206_nudge_kick' : 'pr_nudge_kick', { b: K('b3'), k: K('interact') }], mark: well };
+    }
+    if (f.rope) return { id: 'pr:back', dir: 'h613_pr_back_dir', place: 'h613_pr_well_pl', sol: ['h613_pr_down_sol', { k: K('interact') }], mark: well };
+    if (!this.ropeKnown()) return { id: 'pr:down', dir: 'h613_pr_down_dir', place: 'h613_pr_well_pl', sol: ['h613_pr_down_sol', { k: K('interact') }], mark: well };
+    // (the doc's order: "the harbour" first, Xil's name only in the solution; Doran's bell once Xil has asked for his stamp)
+    if (f.metXil && !f.stamp && !f.pr_bell) return { id: 'pr:bell', dir: 'pr_j_doran', place: 'h613_pr_doran_pl', sol: ['pr_nudge_bell', { ball: K('ball') }], mark: this.bell ? { x: this.bell.x, z: this.bell.z } : at(this.npc('doran'), 'n_doran') };
+    if (f.metXil && !f.stamp) return { id: 'pr:doran', dir: 'pr_j_doran', place: 'h613_pr_doran_pl', sol: null, mark: at(this.npc('doran'), 'n_doran') };
+    return { id: 'pr:rope', dir: 'pr_j_deep', place: 'h613_pr_rope_pl', sol: 'h613_pr_rope_sol', mark: at(this.npc('xil'), f.metXil ? 'n_xil' : 'h613_harbour') };
   }
 
   markers() {
@@ -477,7 +516,9 @@ export class Prologue extends ChapterBase {
     if ((!f.inWell || !g.room) && !f.prologueDone) m.push({ x: g.world.well.x, z: g.world.well.z, kind: 'star', color: gold, r: 8, edge: true, label: t('pr_map_well') });
     // (Mira wants proof first: Zoé has it, next door)
     if (f.wellSeen && !f.key) { const n = npc(f.pr_miraNo && !f.pr_kettle ? 'zoe' : 'mira'); if (n?.present) m.push({ x: n.pos.x, z: n.pos.z, kind: 'star', color: gold, r: 6, edge: true, ...(n.def.id === 'zoe' ? { label: t('n_zoe') } : {}) }); }
-    if (f.wellSeen && !f.rope) { const n = npc(f.metXil && !f.stamp ? 'doran' : 'xil'); m.push({ x: n.pos.x, z: n.pos.z, kind: 'star', color: gold, r: 6, edge: true, label: t(f.metXil && !f.stamp ? 'n_doran' : 'n_xil') }); }
+    // (FLOW-613: the harbour's star once the rope is needed, named the harbour until he has met Xil)
+    if (FLOW613 && f.wellSeen && !f.rope && this.ropeKnown()) { const d = f.metXil && !f.stamp, n = npc(d ? 'doran' : 'xil'); m.push({ x: n.pos.x, z: n.pos.z, kind: 'star', color: gold, r: 6, edge: true, label: t(d ? 'n_doran' : f.metXil ? 'n_xil' : 'h613_harbour') }); }
+    else if (!FLOW613 && f.wellSeen && !f.rope) { const n = npc(f.metXil && !f.stamp ? 'doran' : 'xil'); m.push({ x: n.pos.x, z: n.pos.z, kind: 'star', color: gold, r: 6, edge: true, label: t(f.metXil && !f.stamp ? 'n_doran' : 'n_xil') }); }
     if (f.timConfessed && !f.pr_stones && !f.inWell && this.bay) { const b = this.bay[0]; m.push({ x: b.x, z: b.z, kind: 'star', color: gold, r: 5, edge: true, label: t('pr_map_rocks') }); }
     return m;
   }

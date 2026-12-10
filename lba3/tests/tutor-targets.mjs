@@ -20,6 +20,9 @@ import { fileURLToPath } from 'node:url';
 const CAP = fileURLToPath(new URL('../captures/tutor-targets/', import.meta.url));
 mkdirSync(CAP, { recursive: true });
 const { check, done } = checker({ info: 'always' });
+// FLOW-613 (QUEST-GUIDANCE.he.md example 1): the tap's and the barrels' marker and star only once asked for (Zoé asked
+// twice, or the journal's Hint for the place); nothing grows with time alone. QUERY=flow613=old: the checks as before
+const OLD613 = /flow613=old/.test(process.env.QUERY || '');
 const { browser, page } = await launch({ width: 1280, height: 720 });
 const ev = (f, a) => page.evaluate(f, a);
 const shot = async (n) => { await ev(() => { game.renderer.render(); }); await page.screenshot({ path: CAP + n + '.jpg', type: 'jpeg', quality: 82, timeout: 180000 }); };
@@ -29,7 +32,8 @@ const M = () => ev(() => {
   const ar = document.getElementById('tiparrow');
   return { step: ch.steps?.current?.() ?? null, name: T?.name ?? null, at: T ? [+T.x.toFixed(1), +T.z.toFixed(1)] : null,
     vis: !!mk?.group.visible, cone: c ? [+c.x.toFixed(1), +c.y.toFixed(1), +c.z.toFixed(1)] : null,
-    stars: (ch.markers() || []).map((m) => [+m.x.toFixed(1), +m.z.toFixed(1), m.label || '']),
+    stars: (ch.markers() || []).filter((m) => !m.quiet).map((m) => [+m.x.toFixed(1), +m.z.toFixed(1), m.label || '']),
+    quiet: (ch.markers() || []).filter((m) => m.quiet).map((m) => [+m.x.toFixed(1), +m.z.toFixed(1)]),
     arrow: ar && ar.style.display === 'block' ? ar.textContent : null, tip: document.querySelector('#tip.show')?.textContent || '' };
 });
 const near = (a, b, d) => !!a && !!b && Math.hypot(a[0] - b[0], a[1] - b[1]) < d;
@@ -92,14 +96,29 @@ check('R1.5 the inventory step: no marker and no star (a key, not a place: the s
 const inv = await ev(() => { P.tap('KeyI', 0.3); const sel = game.inventory.current?.()?.id; P.tap('KeyI', 0.3); P.settle(); game.step(1.6); return sel; });
 s = await M();
 const tapAt = await ev(() => { const Y = game.story.cur.home.parts.yard; return [+Y.x.toFixed(1), +Y.z.toFixed(1)]; });
-check('R1.6 the inventory opens on the Kettle Crystals; then the tap step: the panel, the marker and the star on the garden standpipe', inv === 'kettle' && s.step === 'tap' && /garden tap by the front door/.test(s.tip) && s.vis && s.name === 't2_n_tap' && near(s.at, tapAt, 0.1) && agree(s), { inv, s });
+if (OLD613) check('R1.6 the inventory opens on the Kettle Crystals; then the tap step: the panel, the marker and the star on the garden standpipe', inv === 'kettle' && s.step === 'tap' && /garden tap by the front door/.test(s.tip) && s.vis && s.name === 't2_n_tap' && near(s.at, tapAt, 0.1) && agree(s), { inv, s });
+else check('R1.6 (FLOW-613) the inventory opens on the Kettle Crystals; then the tap step: the panel names it; no marker, no drawn star, no arrow (the bucket and the brass find it); its place kept quiet for E', inv === 'kettle' && s.step === 'tap' && /garden tap by the front door/.test(s.tip) && !s.vis && !s.arrow && s.stars.length === 0 && s.quiet.length === 1 && near(s.quiet[0], tapAt, 0.3), { inv, s });
 await shot('01-yard-tap');
-// left undone: the where line, then Zoé's reminder (the hint's clock)
-await ev(() => game.step(16));
-s = await M();
-check('R1.7 a step left 15 s: the panel adds where the tap is (brass, stone foot, bucket)', /brass tap on a stone foot/.test(s.tip), s.tip);
-const said = await ev(() => { game.step(21); return game.story.cur.steps.saidLog || []; });
-check('R1.8 after 35 s: Zoé says which tap she means', said.includes('t2_hint_tap'), said);
+if (OLD613) {
+  // left undone: the where line, then Zoé's reminder (the hint's clock)
+  await ev(() => game.step(16));
+  s = await M();
+  check('R1.7 a step left 15 s: the panel adds where the tap is (brass, stone foot, bucket)', /brass tap on a stone foot/.test(s.tip), s.tip);
+  const said = await ev(() => { game.step(21); return game.story.cur.steps.saidLog || []; });
+  check('R1.8 after 35 s: Zoé says which tap she means', said.includes('t2_hint_tap'), said);
+} else {
+  // FLOW-613: time alone changes nothing; asked, Zoé says which one (and the panel where); asked again, the marker
+  const idle = await ev(() => { game.step(40); return { log: [...(game.story.cur.steps.saidLog || [])], tip: document.querySelector('#tip.show')?.textContent || '' }; });
+  s = await M();
+  check('R1.7 (FLOW-613) 40 s left alone: no where line, no reminder from Zoé, no marker (time is not being stuck)', !/brass tap on a stone foot/.test(idle.tip) && !idle.log.includes('t2_hint_tap') && !s.vis, { idle, s });
+  const ask1 = await ev(() => { TM.listen(); P.talk('zoe'); P.settle(); game.step(0.6); return { said: TM.said(), tip: document.querySelector('#tip.show')?.textContent || '' }; });
+  s = await M();
+  check('R1.8 (FLOW-613) asked, Zoé says which tap (the brass one, the bucket) and the panel says where; still no marker', ask1.said.some((x) => /brass tap/.test(x)) && /brass tap on a stone foot/.test(ask1.tip) && !s.vis, { ask1, s });
+  await ev(() => { P.talk('zoe'); P.settle(); game.step(0.6); });
+  s = await M();
+  check('R1.8b (FLOW-613) asked again: the marker and the star on the tap until it is tried', s.vis && s.name === 't2_n_tap' && near(s.at, tapAt, 0.1) && agree(s), s);
+  await shot('01b-yard-tap-asked');
+}
 // the tap tried: the knock answers from behind the near barrel; it rocks while his line is in the box; Zoé looks at it
 const tap = await ev(() => {
   const Y = game.story.cur.home.parts.yard, R = game.story.cur.home.parts.barrel, z = P.npc('zoe');
@@ -120,7 +139,23 @@ await shot('02b-dino-step');
 const petted = await ev(() => TM.dinoPet());
 s = await M();
 const nb = await ev(() => { const R = game.story.cur.home.parts.barrel; return [+R.x0.toFixed(1), +R.z0.toFixed(1)]; });
-check('R1.10 the barrels step: the goal says knock the barrel aside; the marker and the star on the near barrel (in front of the joint); Zoé names the joint', s.step === 'barrels' && /barrel by the house aside/.test(s.tip) && s.vis && s.name === 't2_n_barrels' && near(s.at, nb, 0.1) && agree(s) && (await ev(() => game.story.cur.steps.saidLog.includes('t2_ask_barrels'))), s);
+if (OLD613) check('R1.10 the barrels step: the goal says knock the barrel aside; the marker and the star on the near barrel (in front of the joint); Zoé names the joint', s.step === 'barrels' && /barrel by the house aside/.test(s.tip) && s.vis && s.name === 't2_n_barrels' && near(s.at, nb, 0.1) && agree(s) && (await ev(() => game.story.cur.steps.saidLog.includes('t2_ask_barrels'))), s);
+else {
+  check('R1.10 (FLOW-613) the barrels step: the goal says knock the barrel aside; Zoé names the joint; no marker or drawn star (the rock it gave when the tap was tried points to it); its place quiet for E', s.step === 'barrels' && /barrel by the house aside/.test(s.tip) && !s.vis && s.stars.length === 0 && s.quiet.length === 1 && near(s.quiet[0], nb, 0.3) && (await ev(() => game.story.cur.steps.saidLog.includes('t2_ask_barrels'))), s);
+  await shot('03a-barrels-step-unasked');
+  // the journal's Hint, as a player asks it: the inventory key and Tab, then Space for each press
+  const jh = await ev(() => {
+    const out = {}; const txt = () => document.querySelector('#inventory .h613')?.textContent || '';
+    P.tap('KeyI', 0.2); if (game.inventory.tab !== 'journal') P.tap('Tab', 0.2); out.tab = game.inventory.tab; out.t0 = txt();
+    P.tap('Space', 0.2); out.t1 = txt(); out.v1 = !!game.tutorial._mk?.group.visible;
+    P.tap('Space', 0.2); out.t2 = txt();
+    P.tap('KeyI', 0.2); P.settle(); game.step(0.4); out.v2 = !!game.tutorial._mk?.group.visible; out.state = game.state;
+    return out;
+  });
+  check('R1.10b (FLOW-613) the journal: one Hint button; first a direction (the knock behind the barrels), no place, no marker; then the place (the near barrel at the corner), marked; no solution without its own button', jh.tab === 'journal' && /^Hint/.test(jh.t0) && /knocked back behind the barrels/.test(jh.t1) && !/near barrel/.test(jh.t1) && !jh.v1 && /near barrel at the house's corner/.test(jh.t2) && /Show solution/.test(jh.t2) && !/Throw the magic ball/.test(jh.t2) && jh.v2 && jh.state === 'play', jh);
+  s = await M();
+  check('R1.10c (FLOW-613) asked for the place: the marker and the star on the near barrel', s.vis && s.name === 't2_n_barrels' && near(s.at, nb, 0.1) && agree(s), s);
+}
 await shot('03-barrels-step');
 // the arrow: the barrels off the screen (he walked a way up the lane, still in the yard)
 const arr = await ev(() => { P.go(-44.6, 64.8, { tol: 0.6 }); P.settle(); game.step(0.5); const v = game.tutorial.markAt; const p = new game.camera.position.constructor(v.x, v.y, v.z).project(game.camera); return { onScreen: p.z < 1 && Math.abs(p.x) < 0.94 && Math.abs(p.y) < 0.9, arrow: document.getElementById('tiparrow')?.style.display, label: document.getElementById('tiparrow')?.textContent, d: TM.fromDoor(), ok: !!game.flags.pr_yardOk }; });
@@ -185,7 +220,8 @@ const r3a = await ev(() => ({ b: TM.barrel(), room: game.room?.id ?? 'out' }));
 check('R3.1 saved mid-yard and loaded: the Dino-Fly step again (BEHAVIOUR-MODES), its marker and star on him', s.step === 'dino' && s.vis && s.name === 't2_n_dino' && agree(s) && r3a.room === 'out', { s, r3a });
 await ev(() => TM.dinoPet());
 s = await M();
-check('R3.1 petted: the barrels step, its marker and star on the near barrel, the barrel in its place', s.step === 'barrels' && s.vis && s.name === 't2_n_barrels' && agree(s) && !r3a.b.aside, { s, r3a });
+if (OLD613) check('R3.1 petted: the barrels step, its marker and star on the near barrel, the barrel in its place', s.step === 'barrels' && s.vis && s.name === 't2_n_barrels' && agree(s) && !r3a.b.aside, { s, r3a });
+else check('R3.1 (FLOW-613) petted: the barrels step, the barrel in its place; after the load no marker until asked (help is not saved)', s.step === 'barrels' && !s.vis && s.quiet.length === 1 && !r3a.b.aside, { s, r3a });
 await ev(() => { TM.throwAtBarrels(); game.save(false); });
 await cont(); await helpers();
 s = await M();

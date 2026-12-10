@@ -375,7 +375,10 @@ export class Inventory {
     const g = this.game, obj = g.story.objective?.() || '', secs = this.sections();
     this.jsec = Math.max(0, Math.min(this.jsec, secs.length - 1));
     const s = secs[this.jsec];
-    const now = obj ? `<div class="inv-now"><small>${t('jr_now')}</small><div class="inv-obj">${obj}</div></div>` : '';
+    // (FLOW-613: the Hint button under the objective, hint613.js; its key is More's: Space, or the pad's Y)
+    const hk = this.keyOf('more'), st = g.input?.style?.() || 'xbox', hkb = Array.isArray(hk) ? ' ' + hk.map((c) => padGlyph(c.ctrl, c.text, st)).join(' / ') : hk ? ` <kbd>${esc(hk)}</kbd>` : '';
+    const hint = g.story.h613?.html(hkb) || '';
+    const now = obj ? `<div class="inv-now"><small>${t('jr_now')}</small><div class="inv-obj">${obj}</div>${hint}</div>` : '';
     if (!secs.length) return `${now}<p class="inv-empty">${t('jr_empty')}</p>`;
     if (JOURNAL613) {
       // JOURNAL-613: a finished section is struck through in the list (its page says Done); each section's place, a
@@ -432,6 +435,7 @@ export class Inventory {
     if (b.dataset.i != null) { this.sel = +b.dataset.i; this.zone = 'grid'; this.more = false; this.render(); return; }
     if (b.dataset.c != null) { this.strip = +b.dataset.c; this.zone = 'strip'; this.more = false; this.tab = 'items'; this.render(); return; }
     if (b.dataset.s != null) { this.jsec = +b.dataset.s; this.jpage = 0; this.render(); return; }
+    if (b.dataset.h613) { if (this.game.story.h613?.press(b.dataset.h613)) { this.render(); this.game.audio?.play('blip'); } return; }   // (FLOW-613)
     if (b.dataset.page) this.turnPage(b.dataset.page, +b.dataset.d);
   }
   turnPage(kind, d) {
@@ -457,6 +461,8 @@ export class Inventory {
     }
     const L = input.menu('left'), R = input.menu('right'), U = input.menu('up'), D = input.menu('down');
     if (this.tab === 'journal') {
+      // (FLOW-613: More's key asks the journal's Hint: Space, or the pad's Y)
+      if (((!pad && input.pressed('action')) || (pad && input.pressed('ball'))) && this.game.story.h613?.key()) { this.render(); this.game.audio?.play('blip'); return; }
       const n = this.sections().length, was = [this.jsec, this.jpage];
       if (D && this.jsec < n - 1) { this.jsec++; this.jpage = 0; }
       if (U && this.jsec > 0) { this.jsec--; this.jpage = 0; }
