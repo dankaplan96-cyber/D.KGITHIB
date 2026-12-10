@@ -60,7 +60,8 @@ import {
   tm, pm, ctex, cached, bbox, boxUV, cyl, lathe, tube, Batch, member, rod, mesh, instances, cullInstances, lodInstances, LodBatch, emblemMaterial, emq, mergeGeos, BATCH, brassM,
 } from './kit.js';
 import { parapetWalls } from '../engine/sweep318.js';   // (SWEEP-318: a parapet's corners)
-import { geo613, mat613 } from './props613.js';   // (PROPS-613: ORDER-130's cacti and the dig's buckets; ?props130=old: the code-built ones)
+import { geo613, mat613, geo142b, piece142Slot } from './props613.js';
+import { N142B } from './nature142.js';   // (NATURE-142 part 2: ?nature142b=old)   // (PROPS-613: ORDER-130's cacti and the dig's buckets; ?props130=old: the code-built ones. NATURE-142 part 2: geo142b, the shrubs and palms)
 
 export const DESERT = { x: 3400, z: 0 };
 const SIZE = 300, SEGS = 300;   // (the original's island reaches 141 m from our centre; 1 m points, as before, on whole metres: the dig's walls and discs sample as they did)
@@ -568,6 +569,25 @@ const frondG = () => cached('frond', () => {
   return g;
 });
 
+// NATURE-142 part 2: ORDER-142's palm0-2 (a ringed, leaning trunk, seven folded fronds, dates) in place of the stacked
+// cylinders and flat fans: the trunk and dates on the shared vertex-colour material, the fronds on one leaf material of
+// their own that the oasis's level tints, as the old fronds' colour was (dry: a straw tint; full: their own green). The
+// crown's pivot is the trunk's top (the oasis's crowns sway about it). 1.12 x: the three heights (5.0 / 5.6 / 4.4 m)
+// average the old palm's 6 m crown top. null: the kit is not here or `?nature142b=old` (the old palm)
+export const PALM142_K = 1.12;
+const PALM142_LEAF = () => pm('#ffffff', 0.8, { vertexColors: true, name: 'palm142leaf' });
+const palm142 = (v) => {
+  const t = geo142b('palm' + v), wood = t && piece142Slot('palm' + v, 'wood'), dates = t && piece142Slot('palm' + v, 'stone'), fronds = t && piece142Slot('palm' + v, 'cloth');
+  if (!wood || !fronds) return null;
+  return cached('palm142_' + v, () => {
+    const P = wood.attributes.position; let top = -1e9; for (let i = 0; i < P.count; i++) top = Math.max(top, P.getY(i));
+    const c = new THREE.Vector3(); let n = 0; for (let i = 0; i < P.count; i++) if (P.getY(i) > top - 0.15) { c.x += P.getX(i); c.y += P.getY(i); c.z += P.getZ(i); n++; }
+    c.divideScalar(n || 1);
+    const id = new THREE.Matrix4();
+    return { trunk: mergeGeos([[wood, id], ...(dates ? [[dates, id]] : [])], true), fronds, crown: mergeGeos([[fronds, new THREE.Matrix4().makeTranslation(-c.x, -c.y, -c.z)]], true), pivot: c, top: Math.max(top, fronds.boundingBox?.max.y ?? (fronds.computeBoundingBox(), fronds.boundingBox.max.y)) };
+  });
+};
+
 // ================================================================== build
 export function* buildDesertSteps(scene, physics) {
   const ox = DESERT.x, oz = DESERT.z;
@@ -860,25 +880,27 @@ export function* buildDesertSteps(scene, physics) {
     for (let i = 0; i < 9; i++) {
       const a = i / 9 * Math.PI * 2 + rr() * 0.4, d = OASIS.r + 2.2 + rr() * 2.5;
       const px = OASIS.x + Math.cos(a) * d, pz = OASIS.z + Math.sin(a) * d, s = 0.85 + rr() * 0.35;
-      const g = new THREE.Group(); g.position.set(px, H(px, pz) - 0.1, pz); g.rotation.y = rr() * 6; g.scale.setScalar(s); group.add(g);
+      const N = palm142(i % 3);   // (NATURE-142 part 2: ORDER-142's palm, the variant by its number; null: the old one)
+      const g = new THREE.Group(); g.position.set(px, H(px, pz) - 0.1, pz); g.rotation.y = rr() * 6; g.scale.setScalar(N ? s * PALM142_K : s); group.add(g);
       const PB = new Batch(g);
-      for (const [geo, x, y] of trunkG) PB.add(geo, trunkM, x, y, 0, 0, 0, -0.06);
+      if (N) PB.add(N.trunk, mat613()); else for (const [geo, x, y] of trunkG) PB.add(geo, trunkM, x, y, 0, 0, 0, -0.06);
       PB.build();
-      const crown = new THREE.Group(); crown.position.set(0.55, 5.6, 0); g.add(crown);
-      const leafMat = pm('#5a8a3a', 0.8, { side: THREE.DoubleSide });
+      const crown = new THREE.Group(); if (N) crown.position.copy(N.pivot); else crown.position.set(0.55, 5.6, 0); g.add(crown);
+      const leafMat = N ? PALM142_LEAF() : pm('#5a8a3a', 0.8, { side: THREE.DoubleSide });
       // (PERF-CALLS: the crown's 8 fronds in one mesh in the crown's space — they only ever move with the crown (its sway
       //  below): 8 draws → 1 per palm, the same triangles where they were; the crown is a moving part (keep))
       const fl = [];
-      for (let k = 0; k < 8; k++) fl.push([frond, new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(0, k / 8 * Math.PI * 2 + rr() * 0.3, 0.15))]);
-      const f = new THREE.Mesh(mergeGeos(fl, false), leafMat); f.castShadow = true; crown.add(f); crown.userData.keep = true;
-      palms.push({ g, crown, leafMat, ph: rr() * 6 });
+      for (let k = 0; k < 8; k++) fl.push([frond, new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(0, k / 8 * Math.PI * 2 + rr() * 0.3, 0.15))]);   // (drawn either way: the rest keep their places)
+      const f = new THREE.Mesh(N ? N.crown : mergeGeos(fl, false), leafMat); f.castShadow = true; crown.add(f); crown.userData.keep = true;
+      palms.push({ g, crown, leafMat, ph: rr() * 6, n142: !!N, top: N ? N.top * s * PALM142_K : 6 });
       // (ADV-2: the one palm in front of the pump's gearbox is left out, so the ball and the eye reach the gears from
       // the village side; its random draws still happen, so everything placed after it stays where it was)
       if (px < PUMP.x - 1.5 && px > PUMP.x - 7 && Math.abs(pz - PUMP.z) < 2.6) { g.visible = false; continue; }
       // (BALDINO-HOUSE: likewise the one on the track north, 0.8 m off Baldino's east wall: a trunk there left a gap he
       //  could catch in)
       if (baldinoOut(px, pz) < 1.5 + 0.3 * s) { g.visible = false; continue; }
-      col({ type: 'cyl', x: px, z: pz, r: 0.3 * s, top: H(px, pz) + 6, seeThrough: true });
+      const P = palms[palms.length - 1];
+      col({ type: 'cyl', x: px, z: pz, r: P.n142 ? 0.24 * s * PALM142_K : 0.3 * s, top: P.n142 ? H(px, pz) - 0.1 + P.top : H(px, pz) + 6, seeThrough: true });   // (NATURE-142 part 2: the new trunk's foot, 0.21 m, and its crown's top)
     }
     updaters.push((dt, t) => { for (const p of palms) p.crown.rotation.x = Math.sin(t * 0.9 + p.ph) * 0.04; });
   }
@@ -888,7 +910,8 @@ export function* buildDesertSteps(scene, physics) {
       this.level = k;
       pond.scale.setScalar(0.25 + 0.75 * k); pond.position.y = oasisY + 0.05 + 0.25 * k; pond.visible = k > 0.02;
       mud.material.color.set(k > 0.5 ? '#6a5a3a' : '#9a7a52');
-      for (const p of palms) p.leafMat.color.set(k > 0.5 ? '#4a8a34' : '#8a8a4a');
+      for (const p of palms) if (!p.n142) p.leafMat.color.set(k > 0.5 ? '#4a8a34' : '#8a8a4a');
+      if (N142B) PALM142_LEAF().color.set(k > 0.5 ? '#ffffff' : '#e8d49a');   // (NATURE-142 part 2: every new palm's fronds, the old ones' rule: green with water)
     },
   };
   R.oasis.setLevel(0.15);
@@ -1158,23 +1181,29 @@ export function* buildDesertSteps(scene, physics) {
   };
   {
     const shrubG = cached('shrub', () => new THREE.IcosahedronGeometry(0.5, 0).scale(1, 0.55, 1));
+    // (NATURE-142 part 2: ORDER-142's shrub0-2, a low clump of leaf domes and dry twigs, the variant by the draw's number
+    //  (i % 3), in the same one batch (one draw); the same places, turns, sizes (the foot as wide as the old one's where it
+    //  met the sand) and colliders, their tops at the clump's (0.5 s); the old olive / khaki as a light and a drier tint
+    //  on the piece's own colours; ?nature142b=old: the icosahedra)
+    const S142 = [0, 1, 2].map((v) => geo142b('shrub' + v)), NS = S142.every(Boolean);
+    const shrubAt = (i, x, h, z, ry, s, dry) => (NS ? { x, y: h - 0.04, z, ry, s, geo: S142[i % 3], color: dry ? '#ffffff' : '#e4dcc2' } : { x, y: h + 0.1, z, ry, s, color: dry ? '#9a8a4a' : '#7a7a3a' });
     const list = [];
     for (let i = 0; i < 220; i++) {
       const x = (rr() - 0.5) * 170, z = (rr() - 0.5) * 170;
       if (coastDist(x, z) < 5 || trackDist(x, z) < 2.5 || inPost(x, z, 2) || Math.hypot(x - DIG.x, z - DIG.z) < DIG.r + 1) continue;
       const h = H(x, z); if (h > BASE + 4) continue;
-      const it = { x, y: h + 0.1, z, ry: rr() * 6, s: 0.5 + rr() * 0.8, color: rr() < 0.5 ? '#9a8a4a' : '#7a7a3a' };
-      if (!keshClear(x, z) && !placeClear(x, z, 0.5)) { list.push(it); col({ type: 'cyl', x, z, r: 0.45 * it.s, top: it.y + 0.275 * it.s, seeThrough: true, block: true }); }   // (FEET-66B: a shrub an obstacle, as Citadel's bushes: he walked through them, 24-46 cm)
+      const it = shrubAt(i, x, h, z, rr() * 6, 0.5 + rr() * 0.8, rr() < 0.5);
+      if (!keshClear(x, z) && !placeClear(x, z, 0.5)) { list.push(it); col({ type: 'cyl', x, z, r: 0.45 * it.s, top: NS ? h + 0.5 * it.s : it.y + 0.275 * it.s, seeThrough: true, block: true }); }   // (FEET-66B: a shrub an obstacle, as Citadel's bushes: he walked through them, 24-46 cm)
     }
     const r3 = rng(4244), wide = () => (r3() - 0.5) * 280;
     for (let i = 0; i < 520; i++) {
       const x = wide(), z = wide(), ry = r3() * 6, sz = r3(), c = r3();
       if (Math.hypot(x, z) < 82 || coastDist(x, z) < 5 || trackDist(x, z) < 2.5 || keepNear(x, z) < 0) continue;
       const h = H(x, z); if (h > BASE + 4) continue;
-      list.push({ x, y: h + 0.1, z, ry, s: 0.5 + sz * 0.8, color: c < 0.5 ? '#9a8a4a' : '#7a7a3a' });
+      list.push(shrubAt(i, x, h, z, ry, 0.5 + sz * 0.8, c < 0.5));
     }
     // (TREES-1: drawn once every building of the island stands, below: none in a house's walls)
-    plantShrubs = () => cullInstances(group, shrubG, pm('#ffffff', 0.95, { flatShading: true }), list.filter((t) => !inBuilding(t.x, t.z, 0.5 * t.s - 0.05) && !courtClear(t.x, t.z, 0.5 * t.s) && !placeClear(t.x, t.z, 0.5 * t.s)), { cast: true }).userData.gpuGroup = 'trees';   // (benchgpu.js; HEADING-LOAD-2: culled per instance in each pass, kit.js)
+    plantShrubs = () => cullInstances(group, shrubG, NS ? mat613() : pm('#ffffff', 0.95, { flatShading: true }), list.filter((t) => !inBuilding(t.x, t.z, 0.5 * t.s - 0.05) && !courtClear(t.x, t.z, 0.5 * t.s) && !placeClear(t.x, t.z, 0.5 * t.s)), { cast: true }).userData.gpuGroup = 'trees';   // (benchgpu.js; HEADING-LOAD-2: culled per instance in each pass, kit.js)
     const cactM = pm('#5a8a4a', 0.75);
     const CB = new Batch(group);
     // (PROPS-613: ORDER-130's saguaro, by its arms (none, one, two: the arm to the side the old one had), stretched to
@@ -1820,7 +1849,15 @@ export function* buildDesertSteps(scene, physics) {
 
   // ================================================================ the original's old places (WORLD-80 step 3)
   // a still palm (no sway), its trunk and fronds in the island's batch, for the plaza, the compound and the corral
+  let palmN = 0;
   const staticPalm = (px, pz, s, ry) => {
+    const N = palm142(palmN++ % 3);   // (NATURE-142 part 2: ORDER-142's palm, the variant by the palm's number: the trunk and the crown each in the island's batch; null: the old one)
+    if (N) {
+      const y = H(px, pz) - 0.1, k = s * PALM142_K;
+      B.add(N.trunk, mat613(), px, y, pz, 0, ry, 0, k); B.add(N.fronds, PALM142_LEAF(), px, y, pz, 0, ry, 0, k);
+      col({ type: 'cyl', x: px, z: pz, r: 0.24 * k, top: y + N.top * k, seeThrough: true });
+      return;
+    }
     const y = H(px, pz) - 0.1, c = Math.cos(ry), sn = Math.sin(ry), trunkM = pm('#b89068', 0.9), leafM = pm('#5a8a3a', 0.8, { side: THREE.DoubleSide });
     for (const [geo, lx, ly] of palmTrunkG()) B.add(geo, trunkM, px + c * lx * s, y + ly * s, pz - sn * lx * s, 0, ry, -0.06, s);
     const cx = px + c * 0.55 * s, cz = pz - sn * 0.55 * s, cy = y + 5.6 * s;

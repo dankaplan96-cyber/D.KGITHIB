@@ -29,7 +29,7 @@ import { loadProps135, props135Geometry } from './props135.js';
 import { VC } from './kit.js';
 import { kitSlot613 } from './zfight613.js';   // (ZFIGHT-613: a kit piece's faces apart where two were in one plane; ?zfight613=old)
 import { D139, DRESS139_REGIONS, DRESS139_KITS, key139 } from './dress139.js';   // (DRESS-139: ORDER-139's set dressing, a kit a region; `?dress139=old`)
-import { N142, NATURE142_KIT, NATURE142_URL, KEY142 } from './nature142.js';   // (NATURE-142: ORDER-142's nature props, one kit; `?nature142=old`)
+import { N142, N142B, NATURE142_KIT, NATURE142_URL, KEY142 } from './nature142.js';   // (NATURE-142: ORDER-142's nature props, one kit; `?nature142=old`)
 
 const off = (n) => typeof location !== 'undefined' && new RegExp(`[?&]props(${n}|613)=old\\b`).test(location.search);
 export const P130 = !off(130);
@@ -73,7 +73,7 @@ export function kitsFor613(gid) {
   if (gid === 'hamalayi') return [131, 135, key139('hamalayi'), KEY142];
   if (gid === 'zeelich') return [132, 133, 135, key139('zeelich'), KEY142];
   if (gid.startsWith('isle_')) return [132, 133, 135, key139('isles'), KEY142];
-  if (gid === 'ballastra' || gid.startsWith('bl_')) return [133, key139('ballastra')];
+  if (gid === 'ballastra' || gid.startsWith('bl_')) return [133, key139('ballastra'), ...(N142B ? [KEY142] : [])];   // (NATURE-142 part 2: the reed and flower beds; ?nature142b=old: not fetched)
   return [135];   // (an interior's shop sign, a room's fingerpost: the kit is Citadel's, already here)
 }
 export const kits613For = (gid) => Promise.all(kitsFor613(gid).map(load613));
@@ -130,6 +130,10 @@ export function geo613(n, name, { uv = false, count = true } = {}) {
   if (count) bump(STATS613.new, key);
   return uv ? withUV(g, key) : g;
 }
+// NATURE-142 part 2: a swapped piece's geometry (geo613 on the nature kit), or null with `?nature142b=old` or before the kit came
+export const geo142b = (name, o) => (N142B ? geo613(KEY142, name, o) : null);
+// one material slot of a swapped piece (its own indexed geometry, the kit's colours), for a piece drawn in two parts
+export const piece142Slot = (name, kind) => (N142B && DATA[KEY142] ? KITS[KEY142].geo(name, kind) : null);
 // a lamp's piece in two: { body, glass } — the glass (the triangles of every slot within `hb` m over and under the
 // piece's flame spot and `hr` m of it across) to be drawn with the area's own glowing lamp material, as the old lamp's
 // was (emissive: the kits' glass is a plain warm colour), the rest as geo613. Counted as one placement. null: the old one

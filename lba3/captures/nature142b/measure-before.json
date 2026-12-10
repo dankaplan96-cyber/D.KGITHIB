@@ -1,0 +1,63 @@
+{
+ "results": [
+  {
+   "id": "desert-shrub-close",
+   "draws": 344,
+   "tris": 514097
+  },
+  {
+   "id": "desert-shrubs-wide",
+   "draws": 129,
+   "tris": 213752
+  },
+  {
+   "id": "desert-oasis-palms",
+   "draws": 320,
+   "tris": 387272
+  },
+  {
+   "id": "desert-plaza-palms",
+   "draws": 157,
+   "tris": 285812
+  },
+  {
+   "id": "desert-corral-palms",
+   "draws": 440,
+   "tris": 581916
+  },
+  {
+   "id": "gardens-rafts-stage0",
+   "draws": 124,
+   "tris": 318463
+  },
+  {
+   "id": "gardens-rafts-stage1",
+   "draws": 124,
+   "tris": 326691
+  },
+  {
+   "id": "gardens-rafts-stage2",
+   "draws": 123,
+   "tris": 333351
+  },
+  {
+   "id": "citadel-zedring0",
+   "draws": 93,
+   "tris": 338584
+  },
+  {
+   "id": "citadel-zedring1",
+   "draws": 101,
+   "tris": 377644
+  }
+ ],
+ "stats": {
+  "142:driftwood0": 2,
+  "142:driftwood1": 2,
+  "142:driftwood2": 1,
+  "142:shells0": 1,
+  "142:shells1": 1,
+  "142:pathRock0": 6,
+  "142:pathRock2": 6
+ }
+}

@@ -109,3 +109,46 @@ Ballastra (stone and water, no open ground), anything on Citadel (its beach was 
   then passed 7/7). registry row 242.
 - Cost of placing, once at an area's build: 8–81 ms an area in SwiftShader (the Hamalayi and the desert the most). No
   frame-time or memory measurement was made: one more draw an area, no texture.
+
+## Part 2: the swaps (v236)
+The pieces that replace an old maker, in the old one's places, turns, sizes and colliders, keeping every random draw (nothing
+else moves). On by default; `?nature142b=old` (also `?nature142=old`, `?props613=old`) is the game exactly as after the first
+slice (Ballastra then does not fetch the kit). Nothing is saved.
+
+**Code.** `nature142.js` (`N142B`), `props613.js` (`geo142b`, `piece142Slot`; Ballastra's groups fetch the kit), `kit.js`
+(`cullInstances`: an item's own `geo`, a variant, in the same batch), `desert.js` (shrubs, the oasis's and the old places'
+palms), `ballastra/gardens.js` (reed and flower beds), `npcs179world.js` (Zed's rings).
+- Shrubs: `shrub0-2` by the draw's number (`i % 3`) in the one instanced batch (one draw), on the shared vertex-colour material;
+  the old olive / khaki as a white / drier tint; foot 4 cm in the sand; collider r 0.45 s as before, top at the clump (0.5 s).
+- Palms: `palm0-2` x 1.12 (their mean height is the old 6 m crown top). Trunk and dates on the shared material; fronds on one
+  leaf material of their own that the oasis's level tints, as the old fronds' colour was (`setLevel`). The oasis's crowns sway
+  about the trunk's top. Collider: the trunk's foot (r 0.24 x scale, was 0.3 s), top at the crown.
+- Reeds and flowers: `reeds0-2` / `flowers0-2` are the three stages, on the same 2.4 x 1.8 bed, merged into each stage's batch.
+- Zed's rings: `mushroomRing0-1`, same ring and turn. Citadel fetches no nature kit (nothing more at the game's start): a ring
+  built before the kit came is the old one in its own small kit, swapped when an area that brings the kit is built.
+- Cacti: already placed by PROPS-613 (`props130` cactus0-2, both loops at `desert.js` ~1190); nothing to do.
+
+| Piece | Area | Count | View: draws / tris, before → after | Verdict |
+|---|---|---|---|---|
+| shrub0-2 | Desert | every shrub (3 variants) | close: 344 / 514,097 → 343 / 515,313; wide: 129 / 213,752 → 131 / 214,704 | swapped |
+| palm0-2 | Desert, the oasis | 9 | 320 / 387,272 → 318 / 383,896 | swapped |
+| palm0-2 | Desert, the old places | 16 | plaza: 157 / 285,812 → 157 / 286,712; corral: 440 / 581,916 → 438 / 583,142 | swapped |
+| reeds0-2 | Ballastra, Water Gardens | 16 beds x 3 stages | (with the flowers) stage 0: 124 / 318,463 → 124 / 317,023; stage 1: 124 / 326,691 → 124 / 323,691 | swapped; ask (sparser blades) |
+| flowers0-2 | Ballastra, Water Gardens | 16 beds x 3 stages | stage 2: 123 / 333,351 → 123 / 330,131 | swapped |
+| mushroomRing0-1 | Citadel | 2 | ring 0: 93 / 338,584 → 95 / 338,692; ring 1: 101 / 377,644 → 103 / 377,752 | swapped (+2 draws: the late-swap kit) |
+| herbPot0-2 | Ballastra | 0 | n/a | kept; ask: today's pots are already ORDER-133's (276-360 tris) and twice as wide |
+| cactus0-2 | Desert | as placed | n/a | already swapped (PROPS-613) |
+
+Draws and triangles: one render of the view, shadow pass included, the least of three (`tools/nature142b-shots.mjs`,
+`captures/nature142b/measure-{before,after}.json`). Pictures: `captures/nature142b/sheet.jpg` (before left, after right,
+deviceScaleFactor 2), `captures/nature142b/ask.jpg` (`tools/nature142b-ask.mjs`; the herb pots are added for the picture only).
+
+**Looked at** (the single pictures, 2560x1440): the palms read as palms (ringed trunks, folded fronds, dates) at the oasis and
+the plaza; the flowers have open heads; the shrubs read as low clumps with twigs, not stones; Zed's rings about the same. To
+ask the user: the herb pots (kept); the full reed beds have fewer, thinner blades than the old ones (swapped).
+Not done: a palm by the beach in the wide shrub view is not one of these makers (unchanged); no frame-time or memory measurement.
+
+**Checks** (automated runtime only, SwiftShader): stuck-sweep `ONLY=desert AT=3332,43,0.7 MAXR=12 KITS=1`: 1645 cells,
+0 trapped, 0 notches, PASS. `tests/props613.mjs` (loads with `&nature142=old`, so part 2 is off on both its sides): cut off
+at the run's 595 s limit before its verdict; one visual FAIL printed before that, Citadel's play-camera triangles 2,440,972 →
+2,441,652 (+0.03 %, same draws) with part 2 off on both sides; not re-run.

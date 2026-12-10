@@ -11,6 +11,8 @@ import * as THREE from 'three';
 import { Kit, MAT, rbox, cyl, sphere } from './props.js';
 import { D73, PITCH73, GLEB73 } from './desert73.js';   // (DESERT-73, ?desert73=new: the bowls on Port Ludo's square)
 import { SWEEP318 } from '../engine/sweep318.js';
+import { geo142b, ready613, mat613 } from './props613.js';   // (NATURE-142 part 2: Zed's mushroom rings; ?nature142b=old)
+import { N142B, KEY142 } from './nature142.js';
 
 // ------------------------------------------------------------------ the people's colours (characters.js DRESS_ROLES only)
 export const ZED_COLORS = { tunic: '#c8783a', tunicTrim: '#8a4a20', pants: '#5a6a3a', belt: '#4a3a2a', shoes: '#3a2a1a' };   // (a rust work shirt, olive trousers)
@@ -34,11 +36,29 @@ function mushroomRing(k, x, y, z, seed) {
     k.add(sphere(0.05 * s, 6, 4), cap, mx, y + 0.075 * s, mz, 0, { sy: 0.5 });
   }
 }
+// NATURE-142 part 2: Zed's rings are ORDER-142's mushroomRing0-2 (nine gilled mushrooms, tan / red with flecks / pale, the
+// same 0.42-0.54 m ring, the same turn). Citadel fetches no nature kit: a ring built before the kit came (on the way to the
+// desert, the Hamalayi, Zeelich, an isle or Ballastra) is the old one in a kit of its own, swapped when the area that
+// brought the kit is built (story/npcs179.js ensure). `?nature142b=old`: the old rings in the place's kit, as before.
+const lateRings = new WeakMap();   // world → the old rings' group, waiting for the kit
+const ring142 = (i) => (ready613(KEY142) ? geo142b('mushroomRing' + (i % 3)) : null);
+function zedRings(k, P, late) {
+  for (const [i, r] of ZED_RINGS.entries()) { const y = P.groundAt(r.x, r.z), g = !late && ring142(i); if (g) k.add(g, mat613(), r.x, y, r.z, i * 1.7); else mushroomRing(k, r.x, y, r.z, i * 1.7); }
+}
+function swapRings(W, P) {
+  const rg = lateRings.get(W); if (!rg || !ready613(KEY142)) return;
+  lateRings.delete(W);
+  for (const m of [...rg.children]) { rg.remove(m); m.geometry?.dispose?.(); }
+  const k = new Kit(rg); zedRings(k, P, false); k.flush();
+}
 export function buildCitadelBits(game) {
-  const W = game.world, P = game.physics; if (!W?.root || done.has(W)) return; done.add(W);
+  const W = game.world, P = game.physics; if (!W?.root) return;
+  if (done.has(W)) { swapRings(W, P); return; }
+  done.add(W);
   const g = new THREE.Group(); g.name = 'npcs179'; W.root.add(g);
   const k = new Kit(g);
-  for (const [i, r] of ZED_RINGS.entries()) mushroomRing(k, r.x, P.groundAt(r.x, r.z), r.z, i * 1.7);
+  if (N142B && !ready613(KEY142)) { const rg = new THREE.Group(); rg.name = 'npcs179rings'; g.add(rg); const rk = new Kit(rg); zedRings(rk, P, true); rk.flush(); lateRings.set(W, rg); }
+  else zedRings(k, P, false);
   // the crab pot: a slatted drum with a rope, knee-high
   { const { x, z } = CRAB_POT, y = P.groundAt(x, z), wood = MAT.wood('honey'), rope = MAT.flat('#c8b080', 0.9);
     k.add(cyl(0.26, 0.28, 0.04, 10, 0), MAT.wood('dark'), x, y + 0.02, z);
