@@ -38,6 +38,7 @@ import { s7bWearAt, s7bPaveAt, s7bGreenAt } from './principal68s7b.js';   // (st
 import { dressS2, tavernS2, libraryS2, lockS2, embassyRoom } from './principal68s2.js';
 import { HQ613, gateLeaves, hqRoom } from './hq613.js';   // (HQ-613: the old headquarters' gate opens late; the guardroom behind it)
 import { CLUTTER613 } from './clutter613.js';   // (CLUTTER-613: the old grounds' tank's collider; ?clutter613=old)
+import { BAKE68, VC68, tankGeo68, blobs68 } from './bake68.js';   // (BAKE-68: the tank on its cart, contact shadows; ?bake68=old)
 
 // (stage 6, step 4: the island is ON by default; `?principal68=old` is the game without it, as it was. '1' and 'any'
 //  still mean what they did, so old links work.)
@@ -191,9 +192,11 @@ export function buildP68(scene, physics) {
   //  in Citadel's kit: principal68s1.js. The blockout's massing below only with &p68s1=old)
   const lights = [], LAMPS = [[-50, 74], [-24, 74], [12, 74], [40, 74], [-8, 56], [-14, 40], [-24, 22], [-40, 6], [-58, -2], [6, 30], [20, 24], [-74, -14]];
   const pathD = (x, z) => { let m = 1e9; for (const q of PATHS) m = Math.min(m, distToSegment(x, z, q[0], q[1], q[2], q[3]) - q[4] + 2.6); return m; };
+  blobs68.begin();   // (BAKE-68: the props' contact shadows, one mesh made after the dressing: bake68.js)
+  const TANK68 = BAKE68 && P68S1;   // (BAKE-68: the old grounds' water tank on its cart, in stage 1's merge (its vertex colours: no draw of its own))
   const S3 = P68S3 ? dressS3({ col, gy, colliders, ox, oz, pathD, LIB, TAV, LOCK, QUAY, seaY: SEA_Y }) : null;
   const S2 = P68S2 ? dressS2({ group, col, gy, lights, updaters, LIB, HQ, TAV, LOCK, QUAY, LAMPS, seaY: SEA_Y, paths: PATHS, FENCE68, pathD, s3: S3 }) : null;
-  const S1 = P68S1 ? dressS1({ group, col, gy, QUAY, PIER, TAV, LOCK, LIB, HQ, FENCE68, houses: S1_HOUSES, SWEEP318, rampAt, plats: PLATS1, paths: PATHS, more: S2?.more, seaY: SEA_Y }) : null;
+  const S1 = P68S1 ? dressS1({ group, col, gy, QUAY, PIER, TAV, LOCK, LIB, HQ, FENCE68, houses: S1_HOUSES, SWEEP318, rampAt, plats: PLATS1, paths: PATHS, more: TANK68 ? (K) => { S2?.more?.(K); K.put(tankGeo68(), VC68(0.7), 87, gy(87, 9) - 0.01, 9); } : S2?.more, seaY: SEA_Y }) : null;
   if (!P68S1) {
   // --- Port-Belooga's quays: the quay wall, the pier, bollards, crates, the harbour office, lifebuoys
   // (SWEEP-318: the quay's top 4 mm over the paving's ground and the pier's deck 8 mm over the quay where it rests on it:
@@ -265,10 +268,16 @@ export function buildP68(scene, physics) {
   }
 
   // --- the old grounds: the tank traps are planters now, a water tank on wheels, two stalls
-  for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) { const x = 45 + i * 9, z = -21 + j * 10, y = gy(x, z); B.add(boxGeo(), M.iron, x, y, z, 0, 0.785, 0, 0.3, 0.9, 2.0); B.add(boxGeo(), M.iron, x, y, z, 0, -0.785, 0, 0.3, 0.9, 2.0); if (!P68S2) B.add(cylGeo(), M.green, x, y + 0.9, z, 0, 0, 0, 0.8, 0.5, 0.8); col({ type: 'cyl', x, z, r: 0.9, top: y + 1.4, noStand: true }); }
+  for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) { const x = 45 + i * 9, z = -21 + j * 10, y = gy(x, z); B.add(boxGeo(), M.iron, x, y, z, 0, 0.785, 0, 0.3, 0.9, 2.0); B.add(boxGeo(), M.iron, x, y, z, 0, -0.785, 0, 0.3, 0.9, 2.0); blobs68.add(x, z, 1.05, 1.05, 0, 0.38); if (!P68S2) B.add(cylGeo(), M.green, x, y + 0.9, z, 0, 0, 0, 0.8, 0.5, 0.8); col({ type: 'cyl', x, z, r: 0.9, top: y + 1.4, noStand: true }); }
   // (CLUTTER-613: the tank lies along +z, z 9 to 13, 2.4 m across; its box lay across it, 4 m along x from z 7.7 to 10.3,
   // so its north half was walked through and the box stood 0.8 m clear of it at each side and 1.3 m at its south end)
-  { const x = 87, z = 9, y = gy(x, z); B.add(cylGeo(), M.stoneDark, x, y + 0.6, z, Math.PI / 2, 0, 0, 1.2, 4, 1.2); col(CLUTTER613 ? { type: 'box', x, z: z + 2, hw: 1.2, hd: 2, top: y + 1.8, noStand: true } : { type: 'box', x, z, hw: 2, hd: 1.3, top: y + 2.4, noStand: true }); }
+  // (BAKE-68: on its cart, made above in stage 1's merge (bake68.js tankGeo68): its wheels, axles, end caps inside the same box)
+  { const x = 87, z = 9, y = gy(x, z); if (!TANK68) B.add(cylGeo(), M.stoneDark, x, y + 0.6, z, Math.PI / 2, 0, 0, 1.2, 4, 1.2);
+    else { blobs68.add(x, z + 2, 0.95, 2.15, 0, 0.42); for (const dz of [0.95, 3.05]) for (const s of [-1, 1]) blobs68.add(x + s * 0.97, z + dz, 0.16, 0.42, 0, 0.6); }
+    // (BAKE-68 part 2: the cart's own footprint, no invisible bumps: the barrel with its caps, tap and drawbar (x ±0.63, z 0 to 4),
+    //  each axle's pair of wheels (x ±1.1, 0.43 m either side of the axle, up to the tyres' tops); ?bake68=old: CLUTTER-613's box)
+    if (TANK68) { col({ type: 'box', x, z: z + 2, hw: 0.63, hd: 2, top: y + 1.8, noStand: true }); for (const dz of [0.95, 3.05]) col({ type: 'box', x, z: z + dz, hw: 1.1, hd: 0.43, top: y + 0.85, noStand: true }); }
+    else col(CLUTTER613 ? { type: 'box', x, z: z + 2, hw: 1.2, hd: 2, top: y + 1.8, noStand: true } : { type: 'box', x, z, hw: 2, hd: 1.3, top: y + 2.4, noStand: true }); }
   if (!P68S2) for (const [x, z] of [[39, 15], [54, 15]]) { block(x, z, 3.4, 1.6, 1.0, M.wood); B.add(boxGeo(), M.red, x, gy(x, z) + 2.4, z, 0, 0, 0, 3.8, 0.12, 2.2); }
 
   // --- the shore ruins (east): broken walls and a round arch of carved stone
@@ -307,6 +316,7 @@ export function buildP68(scene, physics) {
     FB.add(bbox(5.8, 0.12, 2.6, 0.04, 1), pm('#2a3a44', 0.5), 0, 3.07, 0);
     FB.build(); }
   B.build();
+  blobs68.end(group, gy);   // (BAKE-68: every prop's contact shadow, one mesh)
   // HQ-613: the gate's two barred leaves, hung from the pillars (shut until story/p68.js opens them: R.p68.setGate)
   const gate = HQ613 ? gateLeaves(group, GATE, gy(GATE, FZ1), FZ1) : null;
   if (gate) updaters.push((dt) => gate.update(dt));

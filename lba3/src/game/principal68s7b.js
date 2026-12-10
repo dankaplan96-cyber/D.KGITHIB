@@ -7,6 +7,7 @@ import * as THREE from 'three';
 import { mergeStatic } from '../engine/merge.js';
 import { cached } from './kit.js';
 import { CLUTTER613 } from './clutter613.js';   // (CLUTTER-613 part 6: `?clutter613=old`)
+import { BAKE68, VC68, treeGeo68, flowersGeo68, petalsGeo68, shadeKitPiece, blobs68 } from './bake68.js';   // (BAKE-68: the orchard's trees, petals, hives and contact shadows; `?bake68=old`)
 
 export const P68S7B = typeof location === 'undefined' || !/[?&]p68s7b=old\b/.test(location.search);
 
@@ -194,8 +195,18 @@ export function lawns7b(T) {
   const DOME = cached('p68s7bdome', () => new THREE.SphereGeometry(1, 10, 5, 0, PI * 2, 0, PI / 2));
   const cock = (x, z, s) => { const y = Math.min(gy(x, z), Math.min(...[[0.7, 0], [-0.7, 0], [0, 0.7], [0, -0.7]].map(([a, b]) => gy(x + a * s, z + b * s))) + 0.04);   // (on a slope, its foot not standing proud downhill)
     put(DOME, HAY, x, y - 0.05, z, x, { sx: 0.85 * s, sy: 1.25 * s, sz: 0.85 * s }); put(CONE(7), HAY2, x, y + 1.28 * s, z, x + z, { sx: 0.24 * s, sy: 0.32 * s, sz: 0.24 * s });
-    col({ type: 'cyl', x, z, r: 0.8 * s, top: y + 1.4 * s, noStand: true }); take(x, z, 0.95 * s); add('hay cock'); };
-  const tree = (what, x, z, s, ry) => { kitP('k133blossomTree', x, z, ry, { s, col: false }); col({ type: 'cyl', x, z, r: 0.22, top: gy(x, z) + 2.2, noStand: true }); take(x, z, 1.6); add(what); };
+    col({ type: 'cyl', x, z, r: 0.8 * s, top: y + 1.4 * s, noStand: true }); take(x, z, 0.95 * s); add('hay cock'); blobs68.add(x, z, 1.05 * s, 1.05 * s, 0, 0.4); };
+  // (BAKE-68: the tree rebuilt in the kit's outline, shaded, flowers over its crowns, petals fallen round its foot, a soft
+  //  shadow at its foot; the flowers and petals cast no shadow: the ground cover's cells, culled with distance)
+  let nTree = 0;
+  const tree = (what, x, z, s, ry) => {
+    if (BAKE68) { const v = nTree++ % 3, y = gy(x, z) - 0.02;
+      put(treeGeo68(v), VC68(0.9), x, y, z, ry, { sx: s, sy: s, sz: s });
+      put(flowersGeo68(v), VC68(0.8), x, y, z, ry, { sx: s, sy: s, sz: s }).castShadow = false;
+      put(petalsGeo68(x, z, s, gy, 900 + nTree * 17), VC68(0.9), x, 0, z).castShadow = false;
+      blobs68.add(x, z, 0.62 * s, 0.62 * s, ry, 0.42); blobs68.add(x, z, 0.16 * s, 0.16 * s, 0, 0.45);
+    } else kitP('k133blossomTree', x, z, ry, { s, col: false });
+    col({ type: 'cyl', x, z, r: 0.22, top: gy(x, z) + 2.2, noStand: true }); take(x, z, 1.6); add(what); };
 
   // ================================================================ the orchard by the east shore road
   { const ry = Math.atan2(45, 54), cu = Math.cos(ry), su = Math.sin(ry), C0 = [84, 46];
@@ -222,11 +233,12 @@ export function lawns7b(T) {
       if (lad && !lok) warn.push('orchard ladder: no room (' + why(fx, fz, 0.35, { stop: 0.6 }) + ')');
       // (CLUTTER-613: the basket kit's origin is its grip, 0.37 m over its base: set at the ground it was buried whole)
       if (lok) { ladder(fx, fz, ry, 2.3, 0.75); take(fx, fz, 0.6);
-        const bx = fx - cu * 0.9, bz = fz + su * 0.9; kitP('k134basket', bx, bz, 0.3, CLUTTER613 ? { y: gy(bx, bz) + 0.37 } : {}); take(bx, bz, 0.4); spot('or_ladder', fx + cu * 0.9 - su * 0.5, fz - su * 0.9 - cu * 0.5, ry); } }
+        const bx = fx - cu * 0.9, bz = fz + su * 0.9; kitP('k134basket', bx, bz, 0.3, CLUTTER613 ? { y: gy(bx, bz) + 0.37 } : {}); take(bx, bz, 0.4); blobs68.add(bx, bz, 0.34, 0.34, 0, 0.5); spot('or_ladder', fx + cu * 0.9 - su * 0.5, fz - su * 0.9 - cu * 0.5, ry); } }
     if (trees.length < 9) warn.push(`orchard: only ${trees.length} trees found room`);
-    const p = find('orchard bench', ...at(0, 20.5), 1.1, {}, 1.5); if (p) bench('or_bench', p[0], p[1], ry + PI);
+    const p = find('orchard bench', ...at(0, 20.5), 1.1, {}, 1.5); if (p) { bench('or_bench', p[0], p[1], ry + PI); blobs68.add(p[0], p[1], 1.05, 0.45, ry + PI, 0.4); }
     for (const [k, u] of [[0, 8.6], [1, 10.8], [2, 13.0]]) { const q = find('orchard hive', ...at(u, 21), 1.3, { quiet: true }, 2.0);   // (a hand's width or a body's from a trunk or another hive, not a notch between: tests/stuck-sweep.mjs)
-      if (q) { kitP('k133hive', q[0], q[1], ry + PI + (k - 1) * 0.15); take(q[0], q[1], 0.75); add('hive'); if (k === 1) spot('or_hives', ...at(10.6, 19.0), ry); } }
+      if (q) { kitP('k133hive', q[0], q[1], ry + PI + (k - 1) * 0.15, BAKE68 ? { bake: (m) => shadeKitPiece(m, { foot: 0, reach: 0.6, floor: 0.5, down: 0.62, up: 1.06 }) } : {}); take(q[0], q[1], 0.75);
+        blobs68.add(q[0], q[1], 0.62, 0.62, ry, 0.55); add('hive'); if (k === 1) spot('or_hives', ...at(10.6, 19.0), ry); } }
   }
   // ================================================================ the bowling green by the old grounds' road
   { const [x0, z0, x1, z1] = GREEN7B, mx = (x0 + x1) / 2, mz = (z0 + z1) / 2, e = 0.7, g = 1.3;
