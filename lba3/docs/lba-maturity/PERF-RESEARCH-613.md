@@ -459,3 +459,44 @@ same two that failed once before this change, and each passes when run alone, wi
 (ceiling 472 + 2), depot 533 / 553, station 518.5 / 537.5, street 328.5 / 341.5, lane 303 / 317. The counts rose
 with the integration branch merged in, not with this change, which takes 13 to 20 off each. Not fixed here: it is
 that branch's content, and its ceilings to restate.
+
+## 12. Look-neutral savings still open (10.12, after the laptop run of build 0.50.0)
+
+*Automated runtime only (SwiftShader) unless it says laptop. Counts and pixels, no GPU milliseconds.* Balanced stays as it is
+(the user, 10.12: keep it; the shadow map of Medium is not taken). Nothing here changes what the player sees.
+
+**Where the draw counts of the street and the plateau came from** (`tests/draws-up-top.mjs`, High, the integration branch):
+28.11 street 306 / plateau 453; 5.12 341 / 528; since then flat. Two steps, 29.11 (+29 / +42) and 2.12 (+11 / +17). The first
+is, by switch, LIFTS-69 (the new lifts, approved 29.11): `?lifts69=old` at the first commit where the 29.11 approvals parse
+(864023b96) gives 310 / 474 against 329 / 506; the lighting, BU-70, CHARS-168, CITADEL-72 and DESERT-73 switches change
+nothing in the count. The 2.12 step is not attributed yet. The lifts' meshes sit under a group marked `keep` (they move),
+so their static frame, levers and signs are drawn one by one (6 of them at the harbour lift at the plateau's worst heading).
+
+**The frame's JS profile at the street (cloud, 400 frames): flat.** One frame is 12.2 ms of JS here: the render 7.2
+(three's own `renderBufferDirect` and uniforms 3.5), `updatePlay` 4.0 (rig updates 1.6, walkers 1.2, actors 1.1), the
+shown-world pass 1.0. No function has more than 0.6 ms of self time. There is no cheap CPU saving in the code; what is
+left on the CPU side is fewer draw calls.
+
+**Draw calls still alone (the plateau's worst heading, 322 meshes not in a batch).** By the batcher's own reason:
+37 skinned characters (not mergeable), 53 meshes that cast their own shadow, 25 + 28 normal-mapped or clamp-wrapped
+pieces that are not foldable, 61 foldable but alone in their cell, 9 terrain chunks, 17 + 6 under a `keep` group.
+Two of these buckets can be folded without a change to the picture:
+- the 25 normal-mapped pieces whose colour map is the CRAWL-322 "far mips" texture (hand-made mip chain, so no array
+  takes them): an array kind whose far layers get their own mip levels written after the driver's chain;
+- the 28 clamp-wrapped plain pieces: an array of the same kind with clamp-to-edge wrapping.
+Sized as an upper bound (per 48 m cell and the same render state): street 215 → 190 at 315° (−25), plateau 327 → 288 at
+0° (−39), about 12 % of the worst headings' main draws; at the milder headings 2 to 10. On the laptop a draw costs about
+28 µs of submit (3.9 ms for 140 calls), so about 0.7 to 1.1 ms at the worst headings and 0.2 to 0.3 at the benchmark's
+street. Each would be checked pixel for pixel as the normal-map arrays were (`tests/perf613-na.mjs`).
+
+**Triangles outside the view, inside the draw batches (the largest; not started).** A batch is one mesh per 48 m
+cell, drawn whole when its sphere touches the view. Counted exactly (every triangle with its three corners behind one
+frustum plane): street 315° 134k of the batches' 331k triangles (41 %), 270° 149k of 282k (53 %), 90° 152k of 236k
+(64 %), plateau 0° 172k of 571k (30 %). The laptop's own slope (the sweep: 459k triangles 13.2 ms GPU, 883k 16.8 ms)
+is about 0.0085 ms per 1000 triangles with everything else mixed in, so a bound of 1.1 to 1.3 ms at those headings:
+not measured. Drawing only the sub-ranges that touch the view needs a multi-draw (WEBGL_multi_draw is there on the
+laptop) over the batch's triangles sorted into sub-cells; the batches' draw-order rules (PERF-CALLS) make it a large
+change. To be sized on the laptop first: a benchmark variant with smaller cells would bound the gain.
+
+**Measured and not worth it:** far batches (§10), trees and grass as Medium's (laptop: no gain, more draws), no lamps,
+draw batches off (laptop: 51 against 52.3 fps).
