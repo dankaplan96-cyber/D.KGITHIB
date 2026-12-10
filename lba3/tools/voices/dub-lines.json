@@ -4417,6 +4417,11 @@
    "keys": "^o613_",
    "file": "src/game/text",
    "why": "TEXT-613: the old words kept for ?text613=old; the spoken ones have t613old_* recordings, the rest are interface and item text"
+  },
+  {
+   "keys": "^h613_zt_[a-z]+_(dir|pl|sol)$",
+   "file": "src/game/story/zeelift.js",
+   "why": "FLOW-613: the Hint panel's direction, place and Show-solution texts (hint613.js), read on screen, not spoken"
   }
  ],
  "shared": [
