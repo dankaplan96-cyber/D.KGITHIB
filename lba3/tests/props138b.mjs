@@ -4,7 +4,7 @@
 // then as shipped, and compared:
 //   - the region's pieces are placed (props613.js STATS613.new, by piece) and none fell back to the old one (STATS613.old:
 //     the kit came before its area was built); with `?props138b=old` none is placed;
-//   - nothing fetched at the title but Citadel's own build's kits (135, 139citadel, 138citadel, 138isles);
+//   - nothing fetched at the title but Citadel's own build's kits (135, 139citadel, 141, 138citadel, 138isles);
 //   - the colliders: the old ones, but those the new shape changed (tagged `p138`, listed apart);
 //   - the story hooks kept: Citadel's well empties and fills (W.well.setWater), the heat posts' crystals where they were
 //     (W.heatPosts.posts);
@@ -144,9 +144,9 @@ for (const Rg of REGIONS) {
   const missing = Rg.want.filter((p) => !(placed[Rg.kit + ':' + p] > 0));
   check(`${Rg.id}: the region's ORDER-138 pieces placed`, !missing.length, { missing });
   check(`${Rg.id}: no ORDER-138 piece fell back to the code-built one (the kit came before its area)`, !Object.keys(mine(N.stats.old)).length, mine(N.stats.old));
-  check(`${Rg.id}: nothing fetched at the title but Citadel's own build's kits`, N.atTitle.every((n) => [135, '139citadel', '138citadel', '138isles'].includes(n)), N.atTitle);
-  { // (an old collider in the place of a tagged new one (same kind, x, z) is the one the new shape replaced)
-    const at = (k) => k.split(',').slice(0, 3).join(','), swapped = new Set(N.cols.tagged.map(at));
+  check(`${Rg.id}: nothing fetched at the title but Citadel's own build's kits`, N.atTitle.every((n) => [135, '139citadel', '141', '138citadel', '138isles'].includes(n)), N.atTitle);
+  { // (an old collider in the place of a tagged new one (same kind, x, z and flags; its size may change) is the one the new shape replaced)
+    const at = (k) => { const f = k.split(','); return [...f.slice(0, 3), ...f.slice(-3)].join(','); }, swapped = new Set(N.cols.tagged.map(at));
     const oldL = O.cols.list.filter((k) => !swapped.has(at(k))), o = new Set(oldL), n = new Set(N.cols.list);
     const gone = oldL.filter((k) => !n.has(k)), added = N.cols.list.filter((k) => !o.has(k));
     check(`${Rg.id}: the colliders are the old ones but those the new shapes changed (tagged p138)`, !gone.length && !added.length, { old: oldL.length, new: N.cols.n, replaced: O.cols.list.length - oldL.length, gone: gone.slice(0, 8), added: added.slice(0, 8) }); }
