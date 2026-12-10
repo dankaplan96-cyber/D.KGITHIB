@@ -171,7 +171,7 @@ Object.assign(STR.en, {
   idle_zoe_shell: "Down under the station, then. I'll keep the radio on. Come back up with everything you took down.",
   idle_arthur_shell: "Is there really something asleep under the island? I'm walking on tiptoe, just in case.",
   idle_zoe_core: "Mira has her valves, Oku has his mills, and I have the radio. Go on. We've got you.",
-  idle_arthur_core: "Mum says I'm in charge of the house. I've locked the biscuits away. From me.",
+  idle_arthur_core: "Mum lets me hold the radio when it's quiet. It's never quiet. I hold it anyway.",
   idle_gilbert_dig: "Zoé said on the radio the ships take three in ten. I counted my street. I don't like the sums.",
   idle_gilbert_steam: "The heat posts still glow. Nice of the Project, while it decides who to leave behind.",
   idle_gilbert_pass: "I've packed one bag. Not because of any list. Because Mira keeps asking if I have.",

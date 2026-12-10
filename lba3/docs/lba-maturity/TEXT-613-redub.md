@@ -111,3 +111,33 @@ The Hebrew-only edits (`c5_trader_2`, `df_bal_2`) keep their English and their r
 ## All waves
 
 62 lines to record: 59 changed, 2 new (`nw_mira_2b` Mira, `nw_tw_ar2b` Twinsen) and 1 never recorded (`c3_tw_sendell2`). One recorded line is no longer played by default (`c8_tw_c1`, kept for `?text613=old`). Nothing was recorded or dubbed; the owner's decision is one batch when the text work is finished.
+
+## MAGIC-613 (features 1 and 3, 10.12)
+
+New lines, never recorded, for the same batch. `node tools/voices/dub.mjs list` (offline) collects all of them: the
+eight home lines under their speaker by the idle-line scan, and the 19 reaction lines through four new `shared` rules
+in `tools/voices/dub-lines.json` (one file per cast voice of the group, as the bump barks `rb_`). The game finds them by
+speaker and exact English, as every other line. Under `?magic613a=old` / `?magic613c=old` none of them is said.
+
+| Manifest name | Text file | Speaker | New English |
+|---|---|---|---|
+| `idle_zoe_balances` (new) | common.js | zoe | Gilbert still won't let go of that lever. He eats with one hand now. Find the man a better one. |
+| `idle_arthur_balances` (new) | common.js | arthur | Did you get my float? A glazed one. Blue. Or green. Or any. I'm not fussy. |
+| `idle_zoe_survey` (new) | common.js | zoe | Arthur heard there are people on Ballastra asleep for years. Now he wants a bed with a lid. |
+| `idle_arthur_survey` (new) | common.js | arthur | Do the sleepers dream? If I slept ten years, I'd dream about breakfast. |
+| `idle_zoe_shell` (new) | common.js | zoe | Down under the station, then. I'll keep the radio on. Come back up with everything you took down. |
+| `idle_arthur_shell` (new) | common.js | arthur | Is there really something asleep under the island? I'm walking on tiptoe, just in case. |
+| `idle_zoe_core` (new) | common.js | zoe | Mira has her valves, Oku has his mills, and I have the radio. Go on. We've got you. |
+| `idle_arthur_core` (new) | common.js | arthur | Mum lets me hold the radio when it's quiet. It's never quiet. I hold it anyway. |
+| `mg_ball_kid_0..2@voice-*` (new) | magic613.js | shared: kids (2 voices each) | Whoa! Do it again! No, wait, not at me! · Is that the magic ball? Can I have a go? · Missed me! Were you aiming at me? |
+| `mg_ball_adult_0..2@voice-*` (new) | magic613.js | shared: adults (11 voices each) | Yikes! That thing bounces higher than the ferry prices. · Careful with that ball, Twinsen! I've only got the one head. · Throw it at the troopers, not the neighbours! |
+| `mg_ball_old_0..2@voice-*` (new) | magic613.js | shared: old (3 voices each) | Goodness! In my day, balls stayed on the ground. · Ooh, my heart. The other way next time, dear. · I ducked! Did you see that? Still got it. |
+| `mg_strike_kid_0..1@voice-*` (new) | magic613.js | shared: kids (2 voices each) | Whoa! Teach me that one! · Hey! I didn't do it! Whatever it was. |
+| `mg_strike_adult_0..2@voice-*` (new) | magic613.js | shared: adults (11 voices each) | Easy! I'm on your side, remember? · Save the fists for the bad guys, hero. · Whoa! I'll pay the water bill, I promise! |
+| `mg_strike_old_0..1@voice-*` (new) | magic613.js | shared: old (3 voices each) | Mercy! My knees don't dodge like they used to. · Hmph. In my day we settled things over a nice cup of tea. |
+| `mg_sneak_0..2@voice-*` (new) | magic613.js | shared: all (14 voices each) | Hm? · Hm? Oh. Only you, Twinsen. · Who's there? Oh! Don't do that. |
+
+27 new lines: 8 home lines (8 files) and 19 reaction lines (133 files across the cast voices of their groups).
+Residents outside the three street rosters the shared rules read (`walkrounds.js`: Citadel, Zeelich, Desert/Kesh), for
+example Lhar's people and the rooms' people, get no file for a reaction line: the words show, silent in the English
+voice style and babbled in the Twinsunian one.
