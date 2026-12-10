@@ -48,6 +48,9 @@ export class ChapterBase {
   ballTargets() { return []; }
   update() {}
   objective() { return ''; }
+  // FLOW-613: the journal's Hint for the step in hand (hint613.js: { id, dir, place|places, sol, mark }), or null for the
+  // generic one (the objective's open step, its star, a nudge's line)
+  hint() { return null; }
   markers() { return []; }
   onEnterRoom() {}
   onExitRoom() {}
@@ -109,6 +112,9 @@ export class ChapterBase {
   // held all along, and once per session. A player who works it out never sees it. (Called from update(dt).)
   nudge(dt, id, stuck, after, key, vars) {
     const g = this.game, N = (this._nudges ||= {});
+    // (FLOW-613: while its stuck condition holds, its line is the journal's Hint for this moment (hint613.js), at once and
+    //  on request; the timed toast below is as it was)
+    if (stuck) this.story.h613?.nudgeLive(id, key, vars);
     if (N[id] === -1) return;
     if (!stuck) { N[id] = 0; return; }
     if (g.state !== 'play' || g.trans) return;

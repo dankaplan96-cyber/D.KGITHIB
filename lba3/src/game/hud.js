@@ -412,7 +412,8 @@ export class HUD {
     // OBJ-613 (the user, 8.12: "not clear what to do"; approved): the panel names the goal and the first step still open
     // ("Next: …"); a new open step brings it back as a new goal does; it comes back after OBJ_IDLE s of play with no
     // progress (then every OBJ_AGAIN s); a small arrow by it points at the goal's star. `?obj613=old`: the goal only.
-    const step = OBJ613 && b ? [...d.querySelectorAll('.s')].find((e) => !e.classList.contains('ok')) : null;
+    // (FLOW-613: a list done in any order (its rows marked .any) has no "Next:": the panel would pick one for him)
+    const step = OBJ613 && b ? [...d.querySelectorAll('.s')].find((e) => !e.classList.contains('ok') && !e.classList.contains('any')) : null;
     const stepText = step ? step.textContent.replace(/^[\s◆•·-]+/, '').trim() : '';
     // UI-613: the step is not said twice — not while the opening's step panel names it, not when the headline has its words
     const tutStep = UI613 && !!this.game.story?.cur?.steps?.panelStep?.();
@@ -431,7 +432,7 @@ export class HUD {
     const g = this.game, h = g.hero;
     if (OBJ613 && g.state === 'play' && h && g.camera) {
       let best = null, bd = 600;
-      for (const m of g.story.markers()) { if (m.kind !== 'star') continue; const dd = Math.hypot(m.x - h.pos.x, m.z - h.pos.z); if (dd < bd) { bd = dd; best = m; } }
+      for (const m of g.story.markers()) { if (m.kind !== 'star' || m.quiet) continue; const dd = Math.hypot(m.x - h.pos.x, m.z - h.pos.z); if (dd < bd) { bd = dd; best = m; } }
       if (best && bd > 6 && !(UI613 && g.tutorial?.markAt)) {   // (UI-613: one pointer at a time: the opening's marker has the way)
         const f = (this._cmpV ||= g.camera.position.clone()); g.camera.getWorldDirection(f);
         const fl = Math.hypot(f.x, f.z) || 1, fx = f.x / fl, fz = f.z / fl, dx = best.x - h.pos.x, dz = best.z - h.pos.z;
@@ -845,7 +846,7 @@ export class HUD {
     if (!p && region === 'citadel') p = g.mapHero().pos;
     return { region, x: p ? p.x : null, z: p ? p.z : null, inside: R };
   }
-  _markers() { return this.game.mapMarkers(); }
+  _markers() { return this.game.mapMarkers().filter((m) => !m.quiet); }   // (FLOW-613: a quiet star is the step's place for E's pick, drawn only once asked for)
   _doors(region) {
     const g = this.game, out = [], used = g.flags.mapDoors || {};
     for (const d of g.story.doors()) if ((d.region || 'citadel') === region) out.push({ x: d.x, z: d.z, room: d.room, used: !!used[d.room] });

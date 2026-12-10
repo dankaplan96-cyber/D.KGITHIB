@@ -6,6 +6,11 @@
 import { launch, open, checker } from './lib/boot.mjs';
 const { check, done } = checker({ info: 'always' });
 const OLD = /objhead613=old/.test(process.env.QS || '');
+// FLOW-613 (QUEST-GUIDANCE.he.md examples 2 and 3): the rope only once it is needed (the harbour, not Xil, until met);
+// the five stations in any order (no station picked, no "Next:"). QS='&flow613=old': OBJ-HEAD-613's lines as merged
+const F613 = !/flow613=old/.test(process.env.QS || '');
+// (LIFTGUIDE-613, the coordinator's: the lift's step lines say where each thing is; ?liftguide=old the lines before)
+const LG = !/liftguide=old/.test(process.env.QS || '');
 const { browser, page } = await launch({ width: 1280, height: 720 });
 const errs = []; page.on('pageerror', (e) => errs.push(String(e.message || e)));
 await open(page, '?nocine' + (process.env.QS || ''));
@@ -39,17 +44,20 @@ const CN = { c9_started: true, c9_form: true, c9_clerk: true, c9_heard: true, cn
 const BL = { bl_started: true, bl_arrived: true, bl_tessa1: true, bl_n1: true, bl_tessa2: true };
 const C6 = { c6_started: true, c6_bridge: true, c6_lhar: true, c6_yorna: true, c6_heat: true, c6_thawed: true, c6_liftReady: true, ps_v: 1 };
 const CASES = [
-  ['O10', 'the well seen, no key, no rope', 'well', {}, null, 'Get the lid key from Mira and a rope from Xil', 'Climb down the well', { next: /Lid key \(water office\)/ }],
+  ['O10', 'the well seen, no key, no rope', 'well', {}, null, F613 ? 'Get the lid key from Mira at the water office' : 'Get the lid key from Mira and a rope from Xil', 'Climb down the well', { next: /Lid key \(water office\)/ }],
+  ...(F613 ? [['O10', '(FLOW-613) the rope needed (looked down), no key, Xil not met', 'well', { pr_deep: true }, null, 'Get the lid key from Mira, and find a rope at the harbour', 'Climb down the well', { next: /Lid key \(water office\)/ }]] : []),
   ['O10', 'the rope, no key', 'well', { rope: true }, null, 'Get the lid key from Mira at the water office', 'Climb down the well'],
-  ['O10', 'the key, no rope', 'well', { key: true }, null, 'Get a rope from Xil at the harbour', 'Climb down the well'],
+  ['O10', 'the key, no rope', 'well', { key: true }, null, F613 ? 'Climb down the well' : 'Get a rope from Xil at the harbour', 'Climb down the well'],
+  ...(F613 ? [['O10', '(FLOW-613) the key, looked down: the rope at the harbour', 'well', { key: true, pr_lidOpen: true, pr_deep: true }, null, 'Find a rope at the harbour', 'Climb down the well', { next: /A rope \(harbour\)/ }],
+    ['O10', '(FLOW-613) the key, looked down, Xil met', 'well', { key: true, pr_lidOpen: true, pr_deep: true, metXil: true }, null, 'Get a rope from Xil at the harbour', 'Climb down the well']] : []),
   ['O10', 'the key in, the lid rusted', 'well', { key: true, rope: true, pr_lidStuck: true }, null, /^Kick the lid open: Aggressive \(.+\), then .+ by the lid/, 'Climb down the well', { next: OLD ? /Open the rusted lid/ : /^Optional: what did Tim/ }],   // (the lid's own row is the headline now: the next open row is Tim's)
   ['O1', 'home, Gilbert not asked', 'evacuation', { c8_started: true, c8_home: true }, null, 'Open the shelters: start by asking Gilbert about the tunnels', 'Get the town to safety'],
   ['O1', 'Gilbert asked', 'evacuation', { c8_started: true, c8_home: true, c8_gilbert: true }, null, 'Get the town to safety: shelters, water, supplies', 'Get the town to safety', { next: /Open the fortress shelter/ }],
   ['O2', 'landed with the strip, Brel not asked', 'zeelich', { c2_started: true, zt_v: 1 }, null, "Ask Brel the docker at the bridge where Irsa's pump works are", "Find Irsa's pump works (ask at the dock)"],
   ['O2', 'Brel has given the way', 'zeelich', { c2_started: true, zt_v: 1, zt_brel: true }, null, "Find Irsa's pump works: left at the mill, under the brass wheel on a mast", "Find Irsa's pump works (ask at the dock)"],
-  ['O3', 'Kell met, the chain not hooked', 'zeelich', { c2_started: true, zt_v: 1, zt_brel: true, zt_kell: true }, null, "Free the water cart: hook its chain from the lift's upper landing", 'The water cart is stuck on the cistern lift', { next: OLD ? /Hook the cart's chain/ : /Ring the landing bell for Kell/ }],
-  ['O3', 'the chain hooked', 'zeelich', { c2_started: true, zt_v: 1, zt_brel: true, zt_kell: true, zt_hook: true }, null, 'Free the water cart on the cistern lift', 'The water cart is stuck on the cistern lift', { next: /Ring the landing bell for Kell/ }],
-  ['O3', 'ridden up (the ride takes the hook off again)', 'zeelich', { c2_started: true, zt_v: 1, zt_brel: true, zt_kell: true, zt_bell: true, zt_feed: true, zt_ride: true }, null, 'Free the water cart on the cistern lift', 'The water cart is stuck on the cistern lift', { next: OLD ? /Hook the cart's chain/ : /Unload the cart at the cistern/ }],
+  ['O3', 'Kell met, the chain not hooked', 'zeelich', { c2_started: true, zt_v: 1, zt_brel: true, zt_kell: true }, null, "Free the water cart: hook its chain from the lift's upper landing", 'The water cart is stuck on the cistern lift', { next: LG ? (OLD ? /hook the chain onto the cart/ : /Ring the bell on the landing's post/) : OLD ? /Hook the cart's chain/ : /Ring the landing bell for Kell/ }],
+  ['O3', 'the chain hooked', 'zeelich', { c2_started: true, zt_v: 1, zt_brel: true, zt_kell: true, zt_hook: true }, null, 'Free the water cart on the cistern lift', 'The water cart is stuck on the cistern lift', { next: LG ? /Ring the bell on the landing's post/ : /Ring the landing bell for Kell/ }],
+  ['O3', 'ridden up (the ride takes the hook off again)', 'zeelich', { c2_started: true, zt_v: 1, zt_brel: true, zt_kell: true, zt_bell: true, zt_feed: true, zt_ride: true }, null, 'Free the water cart on the cistern lift', 'The water cart is stuck on the cistern lift', { next: LG ? /push the cart along its rails/ : OLD ? /Hook the cart's chain/ : /Unload the cart at the cistern/ }],
   ['O7', "Baldino's plan, the guard has Twinsen's", 'zeelich', { c2_started: true, c2_plan: true, c2_planTaken: true }, null, 'Get the code cylinder (and your plan) from the depot locker, then show Oku the plan', 'Collect the parts for the override key'],
   ['O7', 'the cylinder and the plan back', 'zeelich', { c2_started: true, c2_plan: true, c2_planTaken: true, c2_planBack: true, c2_cyl: true }, null, 'Show Oku the plan, then take the cog from the top of his old mill', 'Collect the parts for the override key'],
   ['O7', 'Oku has agreed', 'zeelich', { c2_started: true, c2_plan: true, c2_planTaken: true, c2_planBack: true, c2_cyl: true, c2_okuOK: true }, null, "Take the cog from the top of Oku's old mill", 'Collect the parts for the override key'],
@@ -62,8 +70,13 @@ const CASES = [
   ['O9', 'in the archive by the gallery, the cabinet found locked', 'council', { ...CN, c9_locked: true }, 'archive', 'Search the BORE cabinet', 'Find the master plans in the Project archive', { next: /The BORE cabinet's key/ }],
   ['O8', 'the bypass wheel tried by hand', 'ballastra', { ...BL, bl_bypassSeen: true }, null, /^The bypass wheel is rusted solid\. Switch to Aggressive \(.+\) and kick it\.$/, 'Find out why the Water Gardens are dry'],
   ['O8', 'the wheel not yet found (the old line still)', 'ballastra', BL, null, 'Find out why the Water Gardens are dry', 'Find out why the Water Gardens are dry'],
-  ['O6', 'no relay set, on Citadel', 'network', { c10_started: true }, null, /^Set Baldino's relays \(0\/5\)\. Nearest left: the (valve room|lighthouse) on Citadel$/, "Set Baldino's relays at the five stations (0/5)", { next: OLD ? /Zeelich: the old mill/ : /^Citadel: the (valve room|lighthouse)/ }],
-  ['O6', "Citadel's two set", 'network', { c10_started: true, c10_valves: true, c10_light: true }, null, "Set Baldino's relays (2/5). Nearest left: the bore on Desert Island", "Set Baldino's relays at the five stations (2/5)", { next: OLD ? /Zeelich: the old mill/ : /^Desert Island: the bore/ }],
+  ...(F613 ? [
+    ['O6', '(FLOW-613) no relay set, on Citadel: any order, no station picked (none in Next)', 'network', { c10_started: true }, null, "Set Baldino's relays at the five stations (0/5)", "Set Baldino's relays at the five stations (0/5)", { next: /^(?![\s\S]*(mill|valve|lighthouse|bore|dome))/, pause: /old mill \(Oku\).*valve room \(Mira\).*lighthouse.*bore.*dome/ }],
+    ['O6', "(FLOW-613) Citadel's two set: the count, the list shows which are left", 'network', { c10_started: true, c10_valves: true, c10_light: true }, null, "Set Baldino's relays at the five stations (2/5)", "Set Baldino's relays at the five stations (2/5)", { next: /^(?![\s\S]*(mill|valve|lighthouse|bore|dome))/ }],   // (an optional line, the Dino-Fly's harness, may be "Next:": never a station)
+  ] : [
+    ['O6', 'no relay set, on Citadel', 'network', { c10_started: true }, null, /^Set Baldino's relays \(0\/5\)\. Nearest left: the (valve room|lighthouse) on Citadel$/, "Set Baldino's relays at the five stations (0/5)", { next: OLD ? /Zeelich: the old mill/ : /^Citadel: the (valve room|lighthouse)/ }],
+    ['O6', "Citadel's two set", 'network', { c10_started: true, c10_valves: true, c10_light: true }, null, "Set Baldino's relays (2/5). Nearest left: the bore on Desert Island", "Set Baldino's relays at the five stations (2/5)", { next: OLD ? /Zeelich: the old mill/ : /^Desert Island: the bore/ }],
+  ]),
   ['O13', "the shaft's foot", 'shell', { c3_started: true }, 'c3shaft', "Take the tunnel from the shaft's foot to the bore's machinery", "Find the bore's machinery", { build: 'c3shaft', star: 'c3-deep' }],
   ['O13', 'the deep installation, the diagram unread', 'shell', { c3_started: true }, 'c3deep', 'Open the jammed shutter', 'Open the jammed shutter', { build: 'c3shaft', star: 'diagram' }],
   ['O13', 'the shutter open', 'shell', { c3_started: true, c3_diagram: true, c3_cooled: true, sh_held: true }, 'c3deep', 'Go through the open shutter to the crystal galleries', 'Go deeper', { build: 'c3shaft', star: 'c3-gallery' }],

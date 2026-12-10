@@ -23,6 +23,7 @@ import '../text/ch10.js';
 import '../text/stuck190.js';
 import { PX612 } from '../px612.js';   // (PX-612 #2: the lighthouse's one order)
 import { t } from '../i18n.js';   // (OBJ-HEAD-613 O6: the nearest station's name in the headline)
+import { FLOW613 } from '../hint613.js';   // (FLOW-613: the five stations in any order: no station picked for him)
 import { TEXT613 } from '../text613.js';   // (TEXT-613: the plan's question moved; ?text613=old as before)
 
 const STATIONS = ['mill', 'valves', 'light', 'bore', 'dome'];
@@ -678,12 +679,30 @@ export class Network extends ChapterBase {
     if (n >= 5) return this.goal('c10_obj_platform');
     // (OBJ-HEAD-613 O6: the headline names the nearest station still without a relay, and its row leads the list, so the
     //  panel's "Next:" is that station too; the rest in their old order)
+    // FLOW-613 (the owner's design, QUEST-GUIDANCE.he.md example 3): the five stations are done in any order, so neither
+    // the headline nor the panel's "Next:" picks one: the headline counts, the list names each with its friend and shows
+    // which have their relay (rows marked .any: hud.js gives them no "Next:"). The journal's Hint says where each open
+    // one is. ?flow613=old: OBJ-HEAD-613's nearest station in the headline
+    if (FLOW613) {
+      const a = (ok, key) => `<span class="s any ${ok ? 'ok' : ''}">◆ ${t(key)}</span>`;
+      return this.goal('c10_obj_stations', { n }) + a(!!f.c10_mill, 'c10_sub_mill') + a(!!f.c10_valves, 'c10_sub_valves') + this.thread.subIrsa() + this.b8.sub() + a(!!f.c10_light, this.thread.line('c10_sub_light')) + a(!!f.c10_bore, 'c10_sub_bore') + a(!!f.c10_dome, 'c10_sub_dome') + ((n === 0 && this.region() === 'zeelich' ? this.sub(false, 'c10_sub_fly') : '') + (this.story.df?.objSub(this) || '')).replace(/class="s /g, 'class="s any '); // FLOW-613: the trailing travel/optional rows are never the HUD's 'Next'
+    }
     const near = this.oh ? this.nearest() : null;
     if (near) {
       const rows = { mill: this.sub(!!f.c10_mill, 'c10_sub_mill'), valves: this.sub(!!f.c10_valves, 'c10_sub_valves') + this.thread.subIrsa() + this.b8.sub(), light: this.sub(!!f.c10_light, this.thread.line('c10_sub_light')), bore: this.sub(!!f.c10_bore, 'c10_sub_bore'), dome: this.sub(!!f.c10_dome, 'c10_sub_dome') };
       return this.goal('oh_c10_next', { n, where: t('oh_c10_w_' + near) }) + rows[near] + Object.keys(rows).filter((k) => k !== near).map((k) => rows[k]).join('') + (n === 0 && this.region() === 'zeelich' ? this.sub(false, 'c10_sub_fly') : '') + (this.story.df?.objSub(this) || '');
     }
     return this.goal('c10_obj_stations', { n }) + this.sub(!!f.c10_mill, 'c10_sub_mill') + this.sub(!!f.c10_valves, 'c10_sub_valves') + this.thread.subIrsa() + this.b8.sub() + this.sub(!!f.c10_light, this.thread.line('c10_sub_light')) + this.sub(!!f.c10_bore, 'c10_sub_bore') + this.sub(!!f.c10_dome, 'c10_sub_dome') + (n === 0 && this.region() === 'zeelich' ? this.sub(false, 'c10_sub_fly') : '') + (this.story.df?.objSub(this) || '');
+  }
+  // FLOW-613: the journal's Hint for the five stations: any order; then where each open one is (its row: the island, the
+  // place, the friend) and the way between the islands. No solution tier: each station's own task is found there
+  hint() {
+    if (!FLOW613) return null;
+    const f = this.f;
+    if (!this.isCur() || !f.c10_started || this.thread.objective() || this.done() >= 5) return null;
+    const rows = { mill: 'c10_sub_mill', valves: 'c10_sub_valves', light: this.thread.line('c10_sub_light'), bore: 'c10_sub_bore', dome: 'c10_sub_dome' };
+    const open = Object.keys(rows).filter((k) => !f['c10_' + k]);
+    return { id: 'c10:' + open.join(','), dir: 'h613_c10_dir', places: [...open.map((k) => rows[k]), 'c10_sub_fly'], sol: null, mark: null };
   }
   // OBJ-HEAD-613 O6: the nearest station still without a relay: one on this island first (of Citadel's two, the nearer
   // to him); else by the way there (from Zeelich the ship lands on Citadel; from anywhere else Hesk's glider)
