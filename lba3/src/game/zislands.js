@@ -1564,7 +1564,11 @@ function buildIsland0(scene, physics, name, L, at) {
   // (CLUTTER-613 part 4: Mosquibee's two thin "jars" by the giant flowers, the original's pieces of a frame whose other
   //  parts are not drawn here, hung 0.5 and 1.0 m over the ground, one over the island's edge: more than 1.2 m over the
   //  lowest ground under them, PLACE-2 left them where they were. Left out (dx null); the only such floats on the isles)
-  const C613 = CLUTTER613 && { knartas: [['jar', 2274.45, 1832.21, 1.1, 0]], liftdock: [['crate', 4217.81, 1810.38, 0.4, 0]],
+  // (part 5: the lift dock's two jars at the upper deck's ends stood on its rail line, the rail through their middles
+  //  and half of each over the deck's edge: 0.8 m in, 0.1-0.2 m off the rail. Otringal's searched jar by the quay
+  //  steps stood 0.17 m into the striped barrier's end: 0.65 m along it, clear)
+  const C613 = CLUTTER613 && { knartas: [['jar', 2274.45, 1832.21, 1.1, 0]], liftdock: [['crate', 4217.81, 1810.38, 0.4, 0], ['jar', 4210.75, 1808.13, 0, -0.8], ['jar', 4210.43, 1798.61, 0, 0.8]],
+    otringal: [['jar', 1847.35, 1815.84, 0, -0.65]],
     mosquibee: [['jar', 2535.07, 1814.64, null, 0], ['jar', 2535.07, 1818.94, null, 0]] }[name];
   if (C613) for (const [shape, wx, wz, dx, dz] of C613) for (const o of A.decor) if (o.shape === shape && !o.c613 && Math.hypot(ox + o.x - wx, oz + o.z - wz) < 0.4) { o.c613 = true; if (dx == null) o.c613out = true; else { o.x += dx; o.z += dz; } }
   const COL = { ...COL0, ...(S.ground ? { turf: C(S.ground[0]), turf2: C(S.ground[1]), dust: C(S.ground[2]) } : {}), ...(S.rock ? { rock: C(S.rock), rockHi: C(S.rockHi || S.rock), rim: C(S.rock).multiplyScalar(0.85) } : {}), ...(S.paveCol ? { pave: C(S.paveCol) } : {}) };
@@ -2467,6 +2471,10 @@ function buildIsland0(scene, physics, name, L, at) {
     }
     return 'drop';
   };
+  // (CLUTTER-613 part 5: the Old Watch's second bench, set against a block of the old wall as against a wall, stood
+  //  0.26 m into the block's end: 0.35 m along, its end 9 cm clear. [kind, world x, z, dx, dz])
+  const C613P = CLUTTER613 && { oldwatch: [['bench', 5196.83, 1805.84, 0, -0.35]] }[name];
+  if (C613P) for (const [kind, wx, wz, dx, dz] of C613P) for (const it of plan.items) if (it.kind === kind && !it.c613 && Math.hypot(ox + it.x - wx, oz + it.z - wz) < 0.4) { it.c613 = true; it.x += dx; it.z += dz; }
   let pieces = 0;
   for (const it of plan.items) {
     if (it.kind === 'pipe') {

@@ -2175,3 +2175,41 @@ so and skip it. First, on each machine, once: the menu's performance test from t
 Results in the order's own doc, as written; push each on `local/order-N`. No code changes.
 
 **Paste line for the local agent (current):** "תעשה git pull של ccr-c1c2c4b9-dep6ed וקרא את 'Status 9.12' ומה שאחריו בסוף CLOUD_ORDERS.md. לפי הסדר: ORDER-145 (העיניים של גלב), ORDER-146 (חפצים משלו לאי המרכזי, בלי למקם כלום), ואז המדידות 107, 100, 116 ובדיקת perf613run, רק כשאני לא משחק במחשב. כל הוראה בענף local/order-N משלה."
+
+## Status 10.12 (cloud)
+- Merged 9.12: `local/order-145` (Gleb's eyes) and `local/order-146` (kit146, the main island's pieces). Thank you. The
+  cloud's stage 7b worker on the island is placing from kit146 where it fits; nothing for you there.
+- The measurements (107, 100, 116, `?perf613run`) stay released, **only when the user is not playing**. They can come
+  before or after the two orders below, whichever suits the machine.
+- The user chose three MAGIC-613 proposals (`docs/lba-maturity/MAGIC-613.he.md`): the town answers what Twinsen does,
+  **toys for the ball in the hubs**, a word from home. Toys need pieces: ORDER-147. Chapter 17 starts after v235: ORDER-148.
+
+### ORDER-147 (10.12): toys for the ball (Blender only; do not place anything)
+MAGIC-613 proposal 2: in each hub (Citadel's town, Zeelich's street, Kesh, Lahar) 3–5 things that answer the magic ball
+just for fun. The cloud places them and writes the reactions; this order makes the pieces. ORDER-122's kit rules (the
+four shared materials, vertex colours with the soft AO, under 600 triangles a piece, box colliders and named spots in
+userData), in a new `assets/poly/kit147.json`. **Every moving part is its own mesh with its pivot at its hinge**, named
+`<piece>.<part>`, and the pivot axis in userData (`axis: 'x'|'y'|'z'`), so the cloud can swing/spin/topple it.
+1. A cooking pot hung from a tripod (the pot swings, a `ring` spot for the sound).
+2. A stack of six tin cans on a crate (each can its own part, so they tumble), two label colours.
+3. A weathervane on a short post for a roof (the arrow and the cockerel/fish spin on y), two variants.
+4. Wind chimes (five tubes, each swings) and a hanging shop sign on a bracket (the board swings).
+5. A row of three clay pots on a wall (each pot its own part, rocks and falls), and a bell on a post with its clapper.
+6. Lahar's (the cold isle) own: a hanging fish rack (fish swing) and an ice lantern on a hook (swings).
+Pictures: `captures/kit147/sheet.jpg` (each piece front and three-quarter beside Twinsen, parts shown moved apart in a
+second column), a triangles table, `docs/lba-maturity/KIT-147.md`; push `local/order-147`.
+
+### ORDER-148 (10.12): chapter 17's first pieces (Blender only; after 147; do not place anything)
+The bridge from chapter 16 (`docs/lba-maturity/CH17-30-PLAN.he.md`, "האי נכבה"): the island goes dark, a red distress
+flare from the main island, an envoy with a two-seal letter, and the heat pipe to the island that was never connected.
+Same kit rules, `assets/poly/kit148.json`:
+1. A flare: the launcher (a short brass tube on a stand) and the spent cartridge; a `muzzle` spot.
+2. The envoy's letter: folded, with two wax seals (two colours), and the same letter open (a `text` face, blank, the
+   cloud writes on it); a leather letter case.
+3. The heat pipe: straight, elbow, tee, an end cap, a flange coupling with bolts, a big hand valve (the wheel its own
+   part, pivot on its axis) and a broken, rusted end (the old pipe that never joined). Diameter like the blue pipe of
+   chapter 1 (measure it in the game), three variants of the straight.
+4. A portable heater (the council's cold room), a coal scuttle, a lantern for a dark street.
+Pictures `captures/kit148/sheet.jpg`, triangles table, `docs/lba-maturity/KIT-148.md`; push `local/order-148`.
+
+**Paste line for the local agent (current):** "תעשה git pull של ccr-c1c2c4b9-dep6ed וקרא את 'Status 10.12' בסוף CLOUD_ORDERS.md. לפי הסדר: ORDER-147 (צעצועים לכדור, בלנדר בלבד, בלי למקם), ואז ORDER-148 (החפצים הראשונים של פרק 17). המדידות 107, 100, 116 ו-perf613run נשארות, רק כשאני לא משחק במחשב. כל הוראה בענף local/order-N משלה."

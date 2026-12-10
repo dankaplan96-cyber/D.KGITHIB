@@ -149,7 +149,7 @@ const d0 = await ev(() => { setChapter('dig', { c4_started: true }); toArea('des
 const d0l = await said();
 check('H-4: before the condenser hall is dug, Brosk says nothing of it (his own talk only)', d0.built && d0.r === 'talked' && !d0.ask && !has(d0l, /stone people/), { d0, d0l });
 iso('chapter 5 by its flags with the hall dug (c5_dug); west of Kesh between the two standing figures');
-const d1 = await ev(() => { setChapter('steam', { c5_planned: true, c5_shovel: true, c5_dug: true }); toArea('desert', 3305, -40, Math.PI); const Z = D().gz; return { built: !!Z, gy: +Z.gy.toFixed(2), figs: Z.figs.map((F) => [+F.gaze.toFixed(3)]), hums: game.story.kit2.hums().filter((h) => h.id === 'dx_drift').length, shovel: game.story.items().filter((i) => i.id === 'shovel').length }; });
+const d1 = await ev(() => { setChapter('steam', { c5_planned: true, c5_shovel: false, c5_dug: true }); toArea('desert', 3305, -40, Math.PI); const Z = D().gz; return { built: !!Z, gy: +Z.gy.toFixed(2), figs: Z.figs.map((F) => [+F.gaze.toFixed(3)]), hums: game.story.kit2.hums().filter((h) => h.id === 'dx_drift').length, shovel: game.story.items().filter((i) => i.id === 'shovel').length }; });
 check('H-4: the drift on the sand flat, the two figures\' gazes aimed at it; the pocket set\'s hum list holds it (code-level); no shovel carried', d1.built && d1.hums === 1 && d1.shovel === 0, d1);
 await shot('wave2-h4-01-drift');
 const geo = await ev(() => { const Z = D().gz; return Z.figs.map((F) => { const b = Math.atan2(Z.x - F.x, Z.z - F.z); return +Math.abs(Math.atan2(Math.sin(b - F.gaze), Math.cos(b - F.gaze))).toFixed(4); }); });
@@ -181,7 +181,11 @@ const d8l = await said();
 iso('from the hatch back toward Kesh: put by the plaza (the walk across the shore is not this suite\'s)');
 const d9 = await ev(() => { toArea('desert', 3352, 0.5, Math.PI); const r = P.talk('dtrader').r; return { r, back: !!game.flags.dx_gaze_back, inv: game.story.items().filter((i) => i.id === 'shovel').length }; });
 const d9l = await said();
-check('H-4: used again: its line, no second crystal; the shovel back to Brosk (TALK): his line, out of the inventory', d8.r === 'used' && d8.n === 1 && has(d8l, /open to the sky/) && d9.r === 'talked' && d9.back && d9.inv === 0 && has(d9l, /Don't tell my grandfather/), { d8, d9, d8l, d9l });
+// (SHOVEL-613: the shovel is his for good; Brosk no longer asks for it back, and it stays in the inventory)
+check('H-4: used again: its line, no second crystal; the shovel kept (SHOVEL-613): no "back" line, still in the inventory', d8.r === 'used' && d8.n === 1 && has(d8l, /open to the sky/) && d9.r === 'talked' && !d9.back && d9.inv === 1 && !has(d9l, /Don't tell my grandfather/), { d8, d9, d8l, d9l });
+// SHOVEL-613: Brosk's shovel from chapter 5 kept past the condenser hall: in the inventory, and the drift offers Dig at once
+const s1 = await ev(() => { setChapter('steam', { c5_planned: true, c5_shovel: true, c5_dug: true }); const inv = game.story.items().filter((i) => i.id === 'shovel').length; return { inv, has: D().hasShovel() }; });
+check('SHOVEL-613: the chapter 5 shovel stays after the hall is dug (one in the inventory; it digs)', s1.inv === 1 && s1.has, s1);
 iso('three chapters on (chapter 8, the evacuation) by its flags; at the figures');
 const d10 = await ev(() => { setChapter('evacuation', { c5_dug: true }); toArea('desert', 3305, -40, Math.PI); const Z = D().gz; const F = Z.figs[1]; const r = P.use(F.x, F.z, { kind: 'dx_fig', near: 2.6, match: 3.5 }).r; return { r, hatch: Z.hatch.visible, lid: +Z.hinge.rotation.x.toFixed(2), n: count('sc-figures') }; });
 const d10l = await said();

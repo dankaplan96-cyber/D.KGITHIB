@@ -83,6 +83,7 @@ Object.assign(STR.en, {
   dx_brosk_lend: "The shovel again? It came back with sand in places sand shouldn't go. Go on, take it.",
   dx_brosk_back: "Found something? Don't tell my grandfather. He'll want half, and he never dug.",
   dx_drift_look: 'A low drift, the only one on this flat. It rings hollow when I stamp. I need a shovel.',
+  dx_drift_look_b: "A low drift, the only one on this flat. It rings hollow when I stamp. Brosk will lend me his shovel again.",
   dx_drift_dig: 'Sand, more sand... and an iron lid.',
   dx_hatch_open: "A dry box inside, and a note in a surveyor's hand.",
   dx_hatch_note: "(The note: 'Drilling stopped. The ground SANG. Hole filled, no marker, by order.')",

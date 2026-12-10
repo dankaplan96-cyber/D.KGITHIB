@@ -44,5 +44,13 @@
 //                  farm's yard, off the lane and off Tobb's rest stop (he stood pushed against the cart)
 //   zislands.js    Mosquibee: the original's two thin jars by the giant flowers (pieces of a frame not drawn here), hung
 //                  0.5 and 1.0 m over the ground, one over the edge: left out
+// Part 5 (the fixture variants, the other isles, Ballastra):
+//   zeelich.js     the cart wheel's collider is a block (a low solid never stood on): as a brick its top read as ground
+//                  0.78 m over the workshop's plinth, and a jump could land on the wheel's rim
+//   zislands.js    the lift dock's two jars on the upper deck's rail line (half over the edge) set 0.8 m in; Otringal's
+//                  searched jar 0.17 m into the striped barrier's end set 0.65 m along; the Old Watch's second bench,
+//                  0.26 m into a block of the old wall, set 0.35 m along
+// The z-fights of part 5 (the dome118 perch's flagstones, Mosquibee's hive frames) are ZFIGHT-613's: zfight613.js,
+// `?zfight613=old`.
 const Q = (() => { try { return new URLSearchParams(globalThis.location?.search || '').get('clutter613'); } catch { return null; } })();
 export const CLUTTER613 = Q !== 'old';
