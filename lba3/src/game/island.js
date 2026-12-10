@@ -35,7 +35,7 @@ import { f58, COVER58 } from './fight58.js';
 import { STUCK282_OLD, STUCK285_OLD, STUCK288_OLD, STUCK111_OLD, STUCK320_OLD, WATER_FLOOR } from '../engine/physics.js';
 import { TOWN_FLAT, PROM, PROM_H, PROM_WALLS, PROM_STAIR, PLAZA, LAWN, PIPE_METER, PROM_EDGE } from './citadel-layout.js';
 import { SWEEP318 } from '../engine/sweep318.js';
-import { geo613, mat613, K138 } from './props613.js';   // (PROPS-138B: ORDER-138's depot fence posts and the pier's bitt; ?props138b=old: the code-built ones)
+import { K138 } from './props613.js';   // (PROPS-138B: ORDER-138's depot fence posts and the pier's bitt; ?props138b=old: the code-built ones)
 import { DENSE512 } from './dense512.js';   // (DENSE-512: the harbour pictogram post's job went to the lane's HARBOUR board)
 
 // ================================================================== layout
