@@ -33,6 +33,18 @@ const NOT_SIGN = /cupboard|sideboard|keyboard|boardwalk|floorboard|clipboard|sig
 const ROCK = /rock|boulder|stalag|crystal|stone|cliff|scree|rubble|drift|dune|mound|ice|snow/i;
 const NOSUNK = /crystal|boulder|rock|stalag|egg|spike|root|stone|stump|pile|block|post|pole|laundry|line|lamp|mast|signpost|windsock|fence|rail|tree|bush|shrub|reed|grass|plant|cactus|palm|drift|tent|peg|anchor|buoy|boat|skiff|hull|wreck|drift|log/i;
 const isSign = (n) => SIGN.test(n) && !NOT_SIGN.test(n);
+// Part 6 (Principal Island, p68*): the island's pieces that are one thing drawn in parts, by kind ([a, b] either way): a
+// lantern's or a lamp's flame, a stall's goods and its baskets or fish crates on the counter, a cart's wheels, a flag on
+// its pole, the Library's ladder at its shelf, the council's chairs under the curved table's rim, the heat column's pipe
+// run. And two hand-built parts of one builder's file (a pole and its finial, the bandstand's bars on its posts): one maker.
+const SET68 = [[/^flames$/, /Lantern$|^readingTable$|^k146lampPost$/], [/^stall$/, /^k146stall/], [/^k146(breadBasket|fishCrate)\d$/, /^k146stall/],
+  [/CartWheel$/, /^k146(hand|flower)Cart$/], [/^flag$/, /^flagpole$/], [/^ladder$/, /^shelf160$/], [/^councilChair$/, /^councilTable$/],
+  [/^(pipeTee|jointBroken|pipeElbow|pipeStraight)$/, /^(heatColumn|pipeTee|jointBroken|pipeElbow|pipeStraight|tapDry)$/]];
+const fileOf = (mk) => /@([\w.-]+\.m?js)/.exec(mk || '')?.[1] || null;
+export const set68 = (id, a, b) => /^p68/.test(id || '') && (SET68.some(([x, y]) => (x.test(a.kind) && y.test(b.kind)) || (x.test(b.kind) && y.test(a.kind)))
+  || (!a.kit68 && !b.kit68 && a.src === 'out' && b.src === 'out' && fileOf(a.maker) && fileOf(a.maker) === fileOf(b.maker)));
+// (hung on a wall or carried at a height by design, not standing: the HQ's valve panel and its wheels and needles, the pipes)
+const HUNG68 = /^(valvePanel|valveWheel|gaugeNeedle|pipeRun|pipeTee|jointBroken|pipeElbow|pipeStraight|sunbridgeBoardWall|wallLantern|flag)$/;
 // outdoors a piece built outside the Kit is named by its builder's function: a prop is one whose name says so
 // (placejudge.mjs OUT_DRESS, and these); the rest are a building's or a site's own parts (a platform's planks, a rail)
 const DRESS_MORE = /heatPost|^pot|tub|churn|bottle|bucket|broom|^urn|vase|amphora|stack|coil|buoy|anchor|scooter|pump|loom|quern|oven|saddle|snowshoe|chime|basin|scales|statue|hay|woodpile|logs|machine|generator|^tank|drum|gasBottle|cask|hutch|kennel|trap|sledge|sled|anvil|forge|grindstone|sundial|birdbath|scarecrow|wheelbarrow|barrow|luggage|suitcase|trolley|pram/i;
@@ -89,7 +101,7 @@ export function inventory(id, A) {
   const mk = (o) => {
     const d = dims(o.hull), h = o.y1 - o.y0, g = o.g;
     const flat = FLAT.test(o.kind) || h < 0.05;
-    const hung = WALLMOUNT.test(o.kind) || (g != null && o.y0 > g + 1.2) || /^(flowerBox|windowBox)$/.test(o.kind) && g != null && o.y0 > g + 0.4;
+    const hung = WALLMOUNT.test(o.kind) || (/^p68/.test(id) && HUNG68.test(o.kind)) || (g != null && o.y0 > g + 1.2) || /^(flowerBox|windowBox)$/.test(o.kind) && g != null && o.y0 > g + 0.4;
     const P = { k: props.length, ...o, x: r2(o.mid[0]), z: r2(o.mid[1]), size: [r2(d.w), r2(d.l), r2(h)], ang: d.ang, area: area(o.hull), flat, hung, arch: ARCH.test(o.kind), sign: isSign(o.kind), generic: GENERIC.test(o.kind) };
     P.stands = !flat && !hung && g != null && o.hull.length >= 3;
     props.push(P); return P;
@@ -97,7 +109,7 @@ export function inventory(id, A) {
   for (const P of pieces(A).list) mk({ kind: P.name, src: 'kit', hull: P.hull, y0: P.y0, y1: P.y1, mid: P.mid, g: P.f.g, parts: P.parts, maker: 'kit#' + P.f.p, frame: P.f.i, ...(P.f.hid ? { hid: 1 } : {}) });
   for (const P of A.out?.pieces || []) {
     const gs = (P.g || []).filter((v) => v != null);
-    mk({ kind: P.name || 'custom', src: 'out', hull: P.hull, y0: P.y0, y1: P.y1, mid: P.mid, g: P.g?.[0] ?? gs[0] ?? null, gAll: gs, parts: P.parts, maker: P.maker, veg: !!P.veg || /^(tulipFlush|flowers?|blooms?|petals?|leaves|tuft\w*)$/i.test(P.name || ''), inst: P.inst || null, path: P.path });
+    mk({ kind: P.name || 'custom', src: 'out', hull: P.hull, y0: P.y0, y1: P.y1, mid: P.mid, g: P.g?.[0] ?? gs[0] ?? null, gAll: gs, parts: P.parts, maker: P.maker, ...(P.tagged && /^p68/.test(id) ? { kit68: true } : {}), veg: !!P.veg || /^(tulipFlush|flowers?|blooms?|petals?|leaves|tuft\w*)$/i.test(P.name || ''), inst: P.inst || null, path: P.path });
   }
   // what is placed from a list after the build: a piece the recorder already has (its point inside that piece's footprint,
   // at the ground) is that piece — it takes the list's name where its own is a builder's; the rest are pieces of their own
@@ -108,6 +120,9 @@ export function inventory(id, A) {
     mk({ kind: e.kind, src: e.src, hull: e.hull, y0: e.g, y1: e.top ?? e.g + 0.8, mid: [e.x, e.z], g: e.g, listed: true, flatList: e.solid === false, path: e.path, giver: e.src === 'giver' });
   }
   for (const P of props) if (P.flatList) { P.stands = false; P.flat = true; }
+  // (part 6: on Principal Island a builder's unnamed part under 0.32 x 0.32 x 0.6 m is a flower of the ground cover, its
+  //  head and stem: grown through a bench's or a wall's footprint it is not seen, so it is cover, not a prop)
+  if (/^p68/.test(id)) for (const P of props) if (P.src === 'out' && !P.kit68 && /^(more|lawns7b|dressS1)$/.test(P.kind) && P.size[0] < 0.32 && P.size[1] < 0.32 && P.size[2] < 0.6) P.veg = true;
   return props;
 }
 
@@ -124,7 +139,7 @@ export function findings(id, A, props, { people = [], left = [] } = {}) {
     const eq = (u, v) => Math.abs(u - v) <= 0.06 * Math.max(u, v, 0.15);
     return a.maker === b.maker && eq(a.size[0], b.size[0]) && eq(a.size[1], b.size[1]) && eq(a.size[2], b.size[2]) && a.size[2] > 0.25;
   };
-  const dress = (P) => P.stands && !P.arch && !P.veg && !P.marker && (P.src !== 'out' || P.listed || P.giver || OUT_DRESS.test(P.kind) || DRESS_MORE.test(P.kind));
+  const dress = (P) => P.stands && !P.arch && !P.veg && !P.marker && (P.src !== 'out' || P.listed || P.giver || P.kit68 || OUT_DRESS.test(P.kind) || DRESS_MORE.test(P.kind));
   const tag = (P) => `${P.kind}${P.src === 'kit' || P.src === 'out' ? '' : ' [' + P.src + ']'} (${P.x}, ${P.z})`;
 
   // ---- 1. pairs of one kind, and rows
@@ -133,6 +148,7 @@ export function findings(id, A, props, { people = [], left = [] } = {}) {
     if (!dress(a) || a.sign || ROCK.test(a.kind) || SEAT.test(a.kind) && a.src === 'kit') continue;
     for (const b of nearby(a, 6)) {
       if (b.k < a.k || !dress(b) || b.sign || !same(a, b)) continue;
+      if (/^p68/.test(id) && /CartWheel$/.test(a.kind)) continue;   // (part 6: a cart's two wheels)
       const d = Math.hypot(a.x - b.x, a.z - b.z), lim = Math.max(1.2, 1.5 * (diam(a) + diam(b)) / 2);
       if (d >= lim) continue;
       if (Math.abs(a.y0 - b.y0) > 0.25 * Math.max(a.size[2], b.size[2], 0.3)) continue;   // (one on the other: a stack)
@@ -172,6 +188,7 @@ export function findings(id, A, props, { people = [], left = [] } = {}) {
       if ((a.veg && !a.listed && a.size[2] <= 2.5) || (b.veg && !b.listed && b.size[2] <= 2.5)) continue;   // (flowers in their bed, a bush by a tub)
       if (ROCK.test(a.kind) && ROCK.test(b.kind)) continue;
       if (a.src === 'kit' && b.src === 'kit' && a.maker === b.maker && a.maker !== 'kit#-1') continue;   // (one recipe's pieces: a set)
+      if (set68(id, a, b)) continue;   // (part 6: one thing in parts on Principal Island)
       const dy = Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0); if (dy < 0.1) continue;
       if (Math.hypot(a.x - b.x, a.z - b.z) > (a.size[1] + b.size[1]) / 2 + 0.6) continue;
       // (a tree: its trunk, not its crown)
@@ -201,6 +218,7 @@ export function findings(id, A, props, { people = [], left = [] } = {}) {
         if (Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0) < 0.1) continue;
         if (Math.hypot(a.x - b.x, a.z - b.z) > (a.size[1] + b.size[1]) / 2 + 0.9) continue;
         if (out.some((o) => (o.type === 'overlap' || o.type === 'pair') && o.ks.includes(a.k) && o.ks.includes(b.k))) continue;
+        if (set68(id, a, b)) continue;
         const d = gap(a, b); if (d >= 0.3) continue;
         add('near', 45, a, `${tag(a)} and ${tag(b)} stand against each other (different builders)`, `${r2(d)} m between their footprints`, [a.k, b.k]);
       }
@@ -257,7 +275,8 @@ export function findings(id, A, props, { people = [], left = [] } = {}) {
     const gs = P.gAll?.length ? P.gAll : [P.g], hi = Math.max(...gs), lo = Math.min(...gs);
     if (P.y0 - hi > 0.12 && P.y0 - P.g < 1.2) {
       const carried = props.some((Q) => Q !== P && inside(Q.hull, [P.x, P.z]) && Math.abs(Q.y1 - P.y0) < 0.18 || Q !== P && Q.parts?.some((q) => inside(q[0], [P.x, P.z]) && Math.abs(q[2] - P.y0) < 0.18))
-        || (A.out?.floors || []).some((f) => inside(f[0], [P.x, P.z]) && Math.abs(f[2] - P.y0) < 0.18);
+        || (A.out?.floors || []).some((f) => inside(f[0], [P.x, P.z]) && Math.abs(f[2] - P.y0) < 0.18)
+        || props.some((Q) => Q !== P && set68(id, P, Q) && inside(Q.hull, [P.x, P.z]) && Q.y0 < P.y0);   // (part 6: goods on their stall's counter)
       if (!carried) add('float', 60, P, `${tag(P)} floats`, `its base ${r2(P.y0 - hi)} m over the highest ground under it`);
     } else if (lo - P.y0 > 0.12 && P.g - P.y0 > 0.3 * P.size[2] && !NOSUNK.test(P.kind)) add('sunk', 55, P, `${tag(P)} is sunk in the ground`, `its base ${r2(P.g - P.y0)} m under the ground at its middle, ${Math.round((P.g - P.y0) / P.size[2] * 100)} % of its height`);
   }
@@ -275,17 +294,22 @@ export function findings(id, A, props, { people = [], left = [] } = {}) {
   let J = [];
   try { J = (A.outdoor ? judgeOut(id, A) : judge(id, A)).find || []; } catch (e) { out.push({ type: 'error', sev: 0, x: 0, z: 0, what: 'placejudge: ' + e.message, measure: '', ks: [] }); }
   const SEV = { inside: 78, wall: 88, float: 58, sunk: 52, door: 84, stair: 50, walk: 68, path: 0 };
-  let leftN = 0;
+  let leftN = 0, set68N = 0;
   for (const f of J) {
     if (!(f.kind in SEV) || !SEV[f.kind]) continue;
     if (isSign(f.item) && isSign(f.otherItem || '')) continue;
     if (isLeft(f)) { leftN++; continue; }
+    if (f.kind === 'inside' && /^p68/.test(id)) {   // (part 6: one thing in parts, by the same rule)
+      const me = props.find((Q) => Math.hypot(Q.x - f.world[0], Q.z - f.world[1]) < 0.06 && Q.kind === f.item), oth = (A.out?.pieces || []).find((P) => P.i === f.other - 100000);
+      const O = oth && props.find((Q) => Q.src === 'out' && Math.hypot(Q.x - oth.mid[0], Q.z - oth.mid[1]) < 0.06 && Q.kind === (oth.name || 'custom'));
+      if (me && O && set68(id, me, O)) { set68N++; continue; }
+    }
     const [x, z] = f.world;
     if (out.some((o) => Math.hypot(o.x - x, o.z - z) < 0.5 && (o.type === f.kind || o.type === 'overlap' && f.kind === 'inside' || o.type === 'inwall' && f.kind === 'wall'))) continue;
     const P = props.find((Q) => Math.hypot(Q.x - x, Q.z - z) < 0.06 && Q.kind === f.item) || props.find((Q) => Math.hypot(Q.x - x, Q.z - z) < 0.06);
     out.push({ type: 'place:' + f.kind, sev: SEV[f.kind], x, z, what: f.what, measure: f.measure, ks: P ? [P.k] : [] });
   }
-  out.leftN = leftN;
+  out.leftN = leftN; out.set68N = set68N;
   return out;
 }
 

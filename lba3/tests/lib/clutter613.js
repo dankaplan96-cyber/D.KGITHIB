@@ -30,7 +30,7 @@
   CL.build = async (id) => { if (id !== 'citadel') await G.regions.buildAsync([id], 'clutter613'); return id === 'citadel' || !!G.regions.built(id); };
   CL.collect = async (id) => {
     const D = PLACE.collect([id])[id]; if (!D) return { err: 'not built' };
-    if (D.outdoor) D.out = (await PLACE.collectOut([id]))[id];
+    if (D.outdoor || /^p68_/.test(id)) D.out = (await PLACE.collectOut([id]))[id];   // (part 6: Principal Island's rooms are furnished from its kits, outside props.js's Kit)
     const R = id === 'citadel' ? null : G.rooms[id], W = G.world, extra = [];
     const own = (x, z) => { let best = null, bd = 0.3; for (const c of PH.near(x, z)) { if (c.enabled === false || c.fill) continue; const d = Math.hypot(c.x - x, c.z - z); if (d < bd) { bd = d; best = c; } } return best; };
     const push = (kind, src, x, z, o = {}) => {

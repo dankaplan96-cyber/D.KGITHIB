@@ -27,6 +27,7 @@ import { loadProps133, props133 } from './props133.js';
 import { loadProps134, props134 } from './props134.js';
 import { NATURE142_KIT } from './nature142.js';
 import { makeKit } from './kitpack.js';
+import { CLUTTER613 } from './clutter613.js';   // (CLUTTER-613 part 6: `?clutter613=old`)
 
 export const P68S7 = typeof location === 'undefined' || !/[?&]p68s7=old\b/.test(location.search);
 export const S7_ON = P68S7 && P68S6;   // (stage 6's switch already asks for every stage before it)
@@ -307,7 +308,10 @@ export function dressS7({ gy, col, clear, offPath, stops = [], ox = 0, oz = 0 })
       const fits = [];
       for (const B of tryAt) for (const sd of [-1, 1]) { const at = frame(B.x, B.z, B.rot), hw = B.o.w / 2, f = at(sd * (hw + 1.2), 0.6), t = at(sd * (hw + 0.9), -1.2), m = at(sd * (hw + 1.6), 1.7);
         if (room(...f, 0.45, { door: 1.0, stop: 1.0 }) && room(...t, 0.35, { door: 1.0, stop: 1.0 }) && room(...m, 0.4, { door: 1.0, stop: 1.0 })) fits.push({ B, sd, at, hw, f, t, m }); }
-      if (fits.length) { const { B, sd, at, hw, f: [fx, fz], t: [tx, tz] } = fits[0];
+      if (fits.length) { const { B, sd, at, hw, t: [tx, tz] } = fits[0];
+        // (CLUTTER-613: at 0.6 m along the wall it leant across the side window's flower box (0.3 m along, 0.9 wide); its
+        // foot 0.6 m the other way, beside the window, between the box and the toolbox; the same house, the mender's spot kept)
+        const f2 = at(sd * (hw + 1.2), -0.6), [fx, fz] = CLUTTER613 && room(...f2, 0.45, { door: 1.0, stop: 1.0 }) ? f2 : fits[0].f;
         ladder(fx, fz, B.rot - sd * PI / 2, 2.9, 1.1); take(fx, fz, 0.8);
         box(MS.plankDark, tx, gy(tx, tz) + 0.14, tz, 0.5, 0.28, 0.28, B.rot); box(MS.iron, tx, gy(tx, tz) + 0.33, tz, 0.4, 0.04, 0.04, B.rot); col({ type: 'box', x: tx, z: tz, hw: 0.25, hd: 0.14, rot: B.rot, top: gy(tx, tz) + 0.35, noStand: true }); take(tx, tz, 0.4);
         spot('wv_ladder', ...at(sd * (hw + 1.6), 1.7), B.rot - sd * PI / 2); state.ladderAt = [B.x, B.z, sd]; }

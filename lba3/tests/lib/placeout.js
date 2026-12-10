@@ -66,7 +66,7 @@ PLACE.collectOut = async (ids) => {
     const own = tag && (!tag.fn || mk.key.startsWith(tag.fn + '@'));
     const name = own ? tag.tag : mk.name, key = tag ? `tag:${tag.tag}#${tag.n}` : mk.key;
     // (an instance: its own piece, joined only with the same instance of the maker's other meshes — a crate's body and its bands)
-    raw.get(id).push({ key: key + (extra.ikey || ''), name, maker: mk.short, ...w, ...extra });
+    raw.get(id).push({ key: key + (extra.ikey || ''), name, maker: mk.short, ...w, ...extra, ...(own ? { tagged: 1 } : {}), ...(own && !tag.fn ? { whole: 1 } : {}) });
   };
   const M = new REC.T.Matrix4();
   // 1. Batch parts
@@ -82,7 +82,9 @@ PLACE.collectOut = async (ids) => {
     const id = areaOf(p.root); if (!id) continue;
     if (!p.vis || !shown(p.root)) { skip(id, 'hidden merged'); continue; }
     const mk = makerOf(p.site); if (!mk) { skip(id, 'no site'); continue; } if (mk.skip) { skip(id, mk.skip); continue; }
-    push(id, mk, p.tag, wpart(p.m.elements, p.box), { nrm: textN(p.geo, p.mat, p.m.elements), tn: tfaces(p.geo, p.mat, p.m.elements), src: 'merged' });
+    // (merged with its group's world matrix stale: lifted by where the group stands now, placerec.js R.merged)
+    const Mm = p.gM && !p.gM.equals(p.grp.matrixWorld) ? new REC.T.Matrix4().copy(p.grp.matrixWorld).multiply(new REC.T.Matrix4().copy(p.gM).invert()).multiply(p.m) : p.m;
+    push(id, mk, p.tag, wpart(Mm.elements, p.box), { nrm: textN(p.geo, p.mat, Mm.elements), tn: tfaces(p.geo, p.mat, Mm.elements), src: 'merged' });
   }
   // 3. what is still in the scene: meshes (not a merge's output, not Kit's), instances
   const B = new REC.T.Box3(), IM = new REC.T.Matrix4();
@@ -156,6 +158,9 @@ PLACE.collectOut = async (ids) => {
     const bigPart = (p) => { const dx = p.bb[2] - p.bb[0], dz = p.bb[3] - p.bb[1], dy = p.y1 - p.y0; return Math.max(dx, dz) > 3 || (dx > 1.5 && dz > 1.5 && dy < 0.4) || dy > 4; };
     const comps = [], structure = [];
     const byKey = new Map(); list.forEach((p, i) => { if (p.key2) { comps.push([i]); return; } let L = byKey.get(p.key); if (!L) byKey.set(p.key, (L = [])); L.push(i); });
+    // (CLUTTER-613 part 6: a piece named whole by its placer, a kit's piece of Principal Island, is one piece even where its
+    //  parts do not touch: a broom beside its bucket)
+    for (const [k, idx] of [...byKey]) if (list[idx[0]].whole) { comps.push(idx); byKey.delete(k); }
     for (const idx of byKey.values()) for (const c of unite(idx)) {
       if (!tooBig(spanOf(c))) { comps.push(c); continue; }
       // a builder's large group (a quay and its crates, a house and its lamp): its big parts are structure; its small
@@ -186,7 +191,7 @@ PLACE.collectOut = async (ids) => {
       const g = pts.map(([x, z]) => { const v = groundUnder(x, z, y0 + 0.1); return Number.isFinite(v) ? r3(v) : null; });
       const isVeg = veg.test(first.name) || veg.test((first.inst || '').split('#')[0]);
       const P = { i: n++, name: first.name, maker: first.maker, inst: first.inst || null, veg: isVeg,
-        parts: ps.slice(0, 120).map((p) => (p.tn ? [p.h, p.y0, p.y1, p.nrm || null, p.tn] : [p.h, p.y0, p.y1, p.nrm || null])), hull: all, y0: r3(y0), y1: r3(y1), mid: [r3(mx), r3(mz)], g, np: ps.length };
+        parts: ps.slice(0, 120).map((p) => (p.tn ? [p.h, p.y0, p.y1, p.nrm || null, p.tn] : [p.h, p.y0, p.y1, p.nrm || null])), hull: all, y0: r3(y0), y1: r3(y1), mid: [r3(mx), r3(mz)], g, np: ps.length, ...(first.tagged ? { tagged: 1 } : {}) };
       if (id === 'citadel' && W?.pathDist) {
         P.path = r3(Math.min(...[[mx, mz], ...all].map(([x, z]) => W.pathDist(x, z))));
         // (a sign: which way its path is, the nearest point of a path's centre line within 4 m)

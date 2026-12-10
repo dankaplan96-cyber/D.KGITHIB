@@ -20,6 +20,11 @@
 // hidden is `hid: 1` (and a spot holding one `hid: 1`), the area's colliders switched off are `colsOff`.
 // FIXES=<file.json> TAG=before|after: the listed spots only ([{ area, n, x, z, span?, at?, dir? }]; `at`, where Twinsen
 // stood, is written back on the first run so the second is taken from the same place) → tiles/fixN-<TAG>-play/close.jpg.
+// Part 6 (Principal Island, ONLY=p68): FLAGS='{"p68_met":true,…}' sets flags on SAVE's fixture before it loads (the island's
+// own story state); LOOKGRID=<m> views from above of every square of that side holding a standing piece (not only the
+// fullest); the island's kit pieces are named by their placer (principal68s2.js served with the recorder's tag set),
+// merged parts are put back where their group stands (tests/lib/placerec.js R.merged), and clutter613-judge.mjs skips
+// the island's one-thing-in-parts pairs (SET68) and its flowers (docs/lba-maturity/CLUTTER-613.md, Part 6).
 // Report only: nothing here fails on a finding (a picture is judged by eye); it fails on an error or an area not built.
 // Evidence: automated runtime only (SwiftShader).
 import { launch, open, menu, checker } from './lib/boot.mjs';
@@ -42,6 +47,14 @@ await page.addInitScript({ path: lib('placerec.js') });
 const THREE_SRC = fs.readFileSync(fileURLToPath(new URL('../vendor/three/build/three.module.min.js', import.meta.url)), 'utf8');
 await page.route('**/vendor/three/build/three.module.min.js', (route) => route.fulfill({ status: 200, headers: { 'content-type': 'text/javascript', 'cache-control': 'no-store' },
   body: THREE_SRC + "\nimport * as __PLACE_T from './three.module.min.js'; globalThis.__PLACE_REC?.three?.(__PLACE_T);\n" }));
+// (part 6, Principal Island: the kits' pieces are merged by cell, each drawn by kitpack.js's piece(), so the recorder named
+//  every one "piece" and joined touching ones. principal68s2.js's placer is served here with each piece's own name set
+//  as the recorder's tag while it is made (placetag.js's way); the game's file is not changed)
+const P68S2_SRC = fs.readFileSync(fileURLToPath(new URL('../src/game/principal68s2.js', import.meta.url)), 'utf8');
+const P68_PF = 'const m = pf(p.name); if (!m) continue;';
+if (!P68S2_SRC.includes(P68_PF)) throw new Error('principal68s2.js: the placer\'s piece line changed; update tests/clutter613.mjs');
+await page.route('**/src/game/principal68s2.js', (route) => route.fulfill({ status: 200, headers: { 'content-type': 'text/javascript', 'cache-control': 'no-store' },
+  body: P68S2_SRC.replace(P68_PF, 'const __R = globalThis.__PLACE_REC; if (__R) { __R.tag = p.name; __R.tagN++; __R.tagFn = null; } const m = pf(p.name); if (__R) __R.tag = null; if (!m) continue;') }));
 await open(page, '?nocine' + (process.env.Q ? '&' + process.env.Q : ''));
 const cont = async () => {
   await open(page, '?nocine' + (process.env.Q ? '&' + process.env.Q : ''));
@@ -62,7 +75,9 @@ const STAGES = (() => {
 })();
 const fixture = (n) => JSON.parse(fs.readFileSync(`tests/fixtures/campaign/${n}.save.json`, 'utf8')).origins.flatMap((o) => o.localStorage).find((kv) => kv.name === 'lba3_save_v1').value;
 if (process.env.SAVE || STAGES) {   // (part 2: SAVE=<fixture> a campaign fixture's state, tests/fixtures/campaign/<fixture>.save.json, as tests/stuck-sweep.mjs)
-  await page.evaluate((v) => localStorage.setItem('lba3_save_v1', v), fixture(process.env.SAVE || 'base-12'));
+  // (part 6: FLAGS='{"p68_met":true,…}' set on the fixture's save before it loads: Principal Island's own story state)
+  const fx0 = fixture(process.env.SAVE || 'base-12'), fx1 = process.env.FLAGS ? (() => { const v = JSON.parse(fx0); Object.assign(v.flags, JSON.parse(process.env.FLAGS)); return JSON.stringify(v); })() : fx0;
+  await page.evaluate((v) => localStorage.setItem('lba3_save_v1', v), fx1);
   await cont();
   if (STAGES) {
     const st = STAGES[process.env.STAGE]; if (!st) throw new Error('STAGE: one of ' + Object.keys(STAGES).join(' '));
@@ -85,7 +100,7 @@ if (process.env.SAVE || STAGES) {   // (part 2: SAVE=<fixture> a campaign fixtur
 } else await menu(page, 'new');
 // (part 4: which state each report is of)
 const STATE = await page.evaluate(() => ({ chapterKey: game.flags.chapterKey ?? null, chapter: game.flags.chapter ?? null, room: game.room?.id ?? null }));
-Object.assign(STATE, { save: process.env.SAVE || (STAGES ? 'base-12' : 'new game'), stage: process.env.STAGE || null });
+Object.assign(STATE, { save: process.env.SAVE || (STAGES ? 'base-12' : 'new game'), stage: process.env.STAGE || null, ...(process.env.FLAGS ? { flags: JSON.parse(process.env.FLAGS) } : {}) });
 log(`state ${JSON.stringify(STATE)}`);
 for (const f of ['placecollect.js', 'placeout.js', 'clutter613.js']) await page.addScriptTag({ path: lib(f) });
 const ev = (f, a) => page.evaluate(f, a);
@@ -102,6 +117,13 @@ log(`${areas.length} areas: ${areas.map((a) => a.id).join(' ')}`);
 const errs = [];
 for (const a of areas) { const ok = await ev((id) => CL.build(id), a.id).catch((e) => { errs.push(`${a.id}: build ${e.message.slice(0, 160)}`); return false; }); if (!ok) errs.push(`${a.id}: not built`); }
 await ev(() => game.step(0.1));
+// (part 6: Principal Island's residents are fetched once the island is entered: in, and waited for, as tests/p68-s7b.mjs)
+if (areas.some((a) => /^p68/.test(a.id))) await ev(async () => {
+  const G = game; if (G.room?.id !== 'p68') G.enterRoom('p68', null, true, true);
+  for (let i = 0; i < 40; i++) G.step(0.05);
+  const R = G.rooms.p68; for (let k = 0; k < 120 && !(R?.p68s3?.ready?.()); k++) { await new Promise((r) => setTimeout(r, 1000)); G.step(0.1); }
+  for (let i = 0; i < 30; i++) G.step(0.05);
+});
 
 if (FIXES) {
   for (const s of FIXES) {
@@ -149,7 +171,16 @@ if (FIXES) {
         // from above: a room whole; outdoors a tour, one high oblique view of each 24 m square that holds props
         const views = [];
         if (!A.outdoor) views.push({ box, tilt: 0 });
-        else {
+        else if (process.env.LOOKGRID) {
+          // (part 6: LOOKGRID=<m> every square of that side over the area that holds a standing piece, in rows: the whole
+          //  ground seen, not only the fullest squares; Principal Island's pieces are mostly a builder's unnamed parts)
+          const T = +process.env.LOOKGRID, cells = new Map();
+          for (const P of props) { if (!P.stands) continue; const key = Math.floor(P.x / T) + ',' + Math.floor(P.z / T); if (!cells.has(key)) cells.set(key, []); cells.get(key).push(P); }
+          for (const [key, c] of [...cells].sort((a, b) => { const [ax, az] = a[0].split(',').map(Number), [bx, bz] = b[0].split(',').map(Number); return az - bz || ax - bx; })) {
+            const [gx, gz] = key.split(',').map(Number), cx = (gx + 0.5) * T, cz = (gz + 0.5) * T, g = c.map((P) => P.g).sort((a, b) => a - b)[c.length >> 1];
+            views.push({ box: [cx - T / 2, cz - T / 2, cx + T / 2, cz + T / 2, g], tilt: 0.9, n: c.length });
+          }
+        } else {
           // (each 12 m square holding four props or more, seen from 14 m up its south side, the fullest first: the eye's pass)
           const T = 12, cells = new Map();
           for (const P of props) { if (!P.stands || P.veg && !P.listed || P.arch && !P.listed || P.generic && P.src === 'out' && !P.listed) continue; const key = Math.floor(P.x / T) + ',' + Math.floor(P.z / T); if (!cells.has(key)) cells.set(key, []); cells.get(key).push(P); }

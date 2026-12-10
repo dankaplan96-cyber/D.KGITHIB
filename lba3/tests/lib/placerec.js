@@ -101,12 +101,16 @@
   R.merged = (list, out, group) => {
     if (R.off) return;
     R.built.add(out);
+    // (CLUTTER-613 part 6: a group merged while its world matrix is stale (put in a group whose place is set but not yet
+    //  pushed down, or not yet in the scene: Principal Island's) gives its parts that stale frame; the group's matrix then
+    //  is kept, and tests/lib/placeout.js lifts the parts by where the group stands at the collection)
+    const gM = group.matrixWorld.clone();
     for (const o of list) {
       if (R.built.has(o)) continue;
       const g = o.geometry; if (!g.boundingBox) g.computeBoundingBox();
       const b = g.boundingBox; if (!b || !Number.isFinite(b.min.x)) continue;
       const s = R.sites.get(o);
-      R.mergedParts.push({ root: group, m: o.matrixWorld.clone(), box: [b.min.x, b.min.y, b.min.z, b.max.x, b.max.y, b.max.z], site: s?.site || '', tag: s?.tag || null, name: o.name || '', geo: g, mat: o.material, vis: o.visible });
+      R.mergedParts.push({ root: group, m: o.matrixWorld.clone(), box: [b.min.x, b.min.y, b.min.z, b.max.x, b.max.y, b.max.z], site: s?.site || '', tag: s?.tag || null, name: o.name || '', geo: g, mat: o.material, vis: o.visible, grp: group, gM });
     }
   };
   R.three = (T) => {

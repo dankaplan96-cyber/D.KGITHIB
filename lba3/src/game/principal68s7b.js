@@ -6,6 +6,7 @@
 import * as THREE from 'three';
 import { mergeStatic } from '../engine/merge.js';
 import { cached } from './kit.js';
+import { CLUTTER613 } from './clutter613.js';   // (CLUTTER-613 part 6: `?clutter613=old`)
 
 export const P68S7B = typeof location === 'undefined' || !/[?&]p68s7b=old\b/.test(location.search);
 
@@ -219,8 +220,9 @@ export function lawns7b(T) {
       const lad = u === 3.2 && v === 9.5, fx = q[0] - su * 1.0, fz = q[1] - cu * 1.0, lok = lad && room(fx, fz, 0.35, { stop: 0.6 });
       tree('orchard tree', q[0], q[1], s, a); trees.push(q);
       if (lad && !lok) warn.push('orchard ladder: no room (' + why(fx, fz, 0.35, { stop: 0.6 }) + ')');
+      // (CLUTTER-613: the basket kit's origin is its grip, 0.37 m over its base: set at the ground it was buried whole)
       if (lok) { ladder(fx, fz, ry, 2.3, 0.75); take(fx, fz, 0.6);
-        const bx = fx - cu * 0.9, bz = fz + su * 0.9; kitP('k134basket', bx, bz, 0.3); take(bx, bz, 0.4); spot('or_ladder', fx + cu * 0.9 - su * 0.5, fz - su * 0.9 - cu * 0.5, ry); } }
+        const bx = fx - cu * 0.9, bz = fz + su * 0.9; kitP('k134basket', bx, bz, 0.3, CLUTTER613 ? { y: gy(bx, bz) + 0.37 } : {}); take(bx, bz, 0.4); spot('or_ladder', fx + cu * 0.9 - su * 0.5, fz - su * 0.9 - cu * 0.5, ry); } }
     if (trees.length < 9) warn.push(`orchard: only ${trees.length} trees found room`);
     const p = find('orchard bench', ...at(0, 20.5), 1.1, {}, 1.5); if (p) bench('or_bench', p[0], p[1], ry + PI);
     for (const [k, u] of [[0, 8.6], [1, 10.8], [2, 13.0]]) { const q = find('orchard hive', ...at(u, 21), 1.3, { quiet: true }, 2.0);   // (a hand's width or a body's from a trunk or another hive, not a notch between: tests/stuck-sweep.mjs)

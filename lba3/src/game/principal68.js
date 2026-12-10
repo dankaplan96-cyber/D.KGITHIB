@@ -37,6 +37,7 @@ import { S7_ON, S7B_ON, s7PathAt } from './principal68s7.js';   // (stage 7: the
 import { s7bWearAt, s7bPaveAt, s7bGreenAt } from './principal68s7b.js';   // (stage 7b: the worn band round the floors of stones; the bowling green's turf)
 import { dressS2, tavernS2, libraryS2, lockS2, embassyRoom } from './principal68s2.js';
 import { HQ613, gateLeaves, hqRoom } from './hq613.js';   // (HQ-613: the old headquarters' gate opens late; the guardroom behind it)
+import { CLUTTER613 } from './clutter613.js';   // (CLUTTER-613: the old grounds' tank's collider; ?clutter613=old)
 
 // (stage 6, step 4: the island is ON by default; `?principal68=old` is the game without it, as it was. '1' and 'any'
 //  still mean what they did, so old links work.)
@@ -265,7 +266,9 @@ export function buildP68(scene, physics) {
 
   // --- the old grounds: the tank traps are planters now, a water tank on wheels, two stalls
   for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) { const x = 45 + i * 9, z = -21 + j * 10, y = gy(x, z); B.add(boxGeo(), M.iron, x, y, z, 0, 0.785, 0, 0.3, 0.9, 2.0); B.add(boxGeo(), M.iron, x, y, z, 0, -0.785, 0, 0.3, 0.9, 2.0); if (!P68S2) B.add(cylGeo(), M.green, x, y + 0.9, z, 0, 0, 0, 0.8, 0.5, 0.8); col({ type: 'cyl', x, z, r: 0.9, top: y + 1.4, noStand: true }); }
-  { const x = 87, z = 9, y = gy(x, z); B.add(cylGeo(), M.stoneDark, x, y + 0.6, z, Math.PI / 2, 0, 0, 1.2, 4, 1.2); col({ type: 'box', x, z, hw: 2, hd: 1.3, top: y + 2.4, noStand: true }); }
+  // (CLUTTER-613: the tank lies along +z, z 9 to 13, 2.4 m across; its box lay across it, 4 m along x from z 7.7 to 10.3,
+  // so its north half was walked through and the box stood 0.8 m clear of it at each side and 1.3 m at its south end)
+  { const x = 87, z = 9, y = gy(x, z); B.add(cylGeo(), M.stoneDark, x, y + 0.6, z, Math.PI / 2, 0, 0, 1.2, 4, 1.2); col(CLUTTER613 ? { type: 'box', x, z: z + 2, hw: 1.2, hd: 2, top: y + 1.8, noStand: true } : { type: 'box', x, z, hw: 2, hd: 1.3, top: y + 2.4, noStand: true }); }
   if (!P68S2) for (const [x, z] of [[39, 15], [54, 15]]) { block(x, z, 3.4, 1.6, 1.0, M.wood); B.add(boxGeo(), M.red, x, gy(x, z) + 2.4, z, 0, 0, 0, 3.8, 0.12, 2.2); }
 
   // --- the shore ruins (east): broken walls and a round arch of carved stone
