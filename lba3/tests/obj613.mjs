@@ -12,7 +12,7 @@ if (await page.evaluate(() => game.screen === 'confirmnew')) await page.click('#
 await page.waitForFunction(() => game.state === 'play' && game.room?.id === 'house', null, { timeout: 600000 });
 const ev = (f, a) => page.evaluate(f, a);
 // the well seen: the goal has open steps (the key, the rope)
-await ev(() => { const G = game; G.testFreeze = true; Object.assign(G.flags, { hasBall: true, wellSeen: true }); G.hero.hasBall = true; G.exitRoom?.(G.world.houses[0].door, true); for (let i = 0; i < 20; i++) G.step(0.05); G.updateObjective(); G.step(0.1); });
+await ev(() => { const G = game; G.testFreeze = true; Object.assign(G.flags, { hasBall: true, wellSeen: true, pr_yardOk: true });   /* (UI-613: the yard's steps done — while their own panel names a step the goal panel leaves it out) */ G.hero.hasBall = true; G.exitRoom?.(G.world.houses[0].door, true); for (let i = 0; i < 20; i++) G.step(0.05); G.updateObjective(); G.step(0.1); });
 const A = await ev(() => ({ html: document.querySelector('#objective').innerHTML, show: document.querySelector('#objective').classList.contains('show'), full: document.querySelector('#pause-objective').innerHTML, room: game.room?.id || 'outdoors' }));
 console.log(JSON.stringify(A).slice(0, 700));
 const hasSteps = /class="s/.test(A.full);

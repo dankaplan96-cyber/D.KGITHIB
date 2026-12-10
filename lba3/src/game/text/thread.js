@@ -2,6 +2,7 @@
 // under the lane, Zeelich's cistern lift and Irsa's bench. English only (i18n.t falls back to it).
 import { STR } from '../i18n.js';
 import '../he-text.js';   // (HE-TEXT: the Hebrew of these lines; a key missing there shows the English)
+import { old613 } from '../text613.js';   // (TEXT-613: ?text613=old puts the old lines back)
 
 Object.assign(STR.en, {
   n_zl_kell: 'Kell', n_zl_brel: 'Brel', n_zl_irsa: 'Irsa', n_veskhorn: 'Vesk (speaking tube)',
@@ -105,7 +106,16 @@ Object.assign(STR.en, {
   zt_sub_feed: 'Switch the motor to the mill line',
   zt_sub_ride: 'Ride up with the cart',
   zt_sub_cart: 'Unload the cart at the cistern',
+  zt_sub_hook_b: "Up the stair round the back of the lift: hook the chain onto the cart",
+  zt_sub_bell_b: "Ring the bell on the landing's post, so Kell knows",
+  zt_sub_feed_b: "Back down: the switch on the motor house, by Kell's lever",
+  zt_sub_ride_b: 'Step onto the deck beside the cart',
+  zt_sub_shove: "At the top: push the cart along its rails to the cistern",
+  zt_sub_cock: "Open the cart's cock over the filler",
+  zt_sub_dial_b: "Turn the dial on the bench to match the strip",
+  zt_sub_crank_b: 'Crank the handle at the bench\'s other end',
   zt_obj_bench: "Irsa's bench: test the strip",
+  zt_sub_irsa: 'Give Irsa the strip: her works, under the brass wheel',
   zt_sub_dial: 'Set the test pump to the strip',
   zt_sub_crank: 'Crank it',
   zt_obj_baldino: 'Tell Baldino what the bench showed',
@@ -163,7 +173,7 @@ Object.assign(STR.en, {
   zt_irsa_5: 'There. My pump pushes. Your strip is being pushed. Something at the far end of that pipe is knocking back, three and a rest, and it is not a machine of mine.',
   zt_tw_irsa: 'Vesk called it a pump settling.',
   zt_irsa_6: 'Vesk signs my invoices and keeps this quarter in water. He also told me not to file what I just showed you. Take it to Baldino. He has been shouting the same thing for a year.',
-  zt_irsa_after: 'Three and a rest. I have it pinned over the bench now. Somebody ought to.',
+  zt_irsa_after: 'Three and a rest. I have it pinned over the bench now.', o613_zt_irsa_after: 'Three and a rest. I have it pinned over the bench now. Somebody ought to.',
   zt_irsa_later: 'The chief kept us in water for ten years. And he knew about that kick. Both are true. I do not like it either.',
   zt_bal_first: "Twinsen! At last! A year I've shouted at the council with nothing in my hand. A strip from Irsa's pump? Then her bench first, under the brass wheel behind my house. Bring me what her needle says!",
   zt_tw_bench: "Irsa's bench says it isn't her pump knocking. Something at the far end is pushing back up the pipe.",
@@ -203,3 +213,4 @@ Object.assign(STR.en, {
   // VESK-176 (P176): Vesk carries both worlds: his mother a Quetch from Citadel, his father a Zeelich docker (docs/lba-maturity/VESK-176.md)
   vk_kell_lane: "The chief ran errands on this lane before he ran anything else. He never forgets it.",
 });
+old613();

@@ -1,12 +1,13 @@
 // EQUIP-2a: Arthur's pocket set and Bram's pump lance (src/game/tools.js, story/kit2.js). English only.
 import { STR } from '../i18n.js';
 import '../he-text.js';   // (HE-TEXT: the Hebrew of these lines; a key missing there shows the English)
+import { old613 } from '../text613.js';   // (TEXT-613: ?text613=old puts the old lines back)
 
 Object.assign(STR.en, {
   // ---- names (HUD, wheel, inventory)
   wp_pocketset: 'Pocket Set', wp_lance: 'Pump Lance',
   it_pocketset: "Arthur's Pocket Set", itd_pocketset: "Hold it out to find hidden things that hum within 12 m: the whistle quickens, the dial rises, a needle at your feet points the way. Attack: a squeal that throws Project drones off aim for 3 s.",
-  it_lance: "Bram's Pump Lance", itd_lance: "Use it here (or pick it on the weapon wheel) to take it in hand, then attack to spray a jet of water. Bram's spare hand pump on a tank. It cools what is too hot to touch and pushes an enemy 3 m back; crystal mites freeze for 2 s. It hurts nobody. 8 jets a tank: fill it at any water (a trough, a well, a barrel, the sea).",
+  it_lance: "Bram's Pump Lance", itd_lance: "A jet of water that cools what is too hot to touch and pushes an enemy 3 m back; crystal mites freeze for 2 s. It hurts nobody. Bram's spare hand pump on a tank. 8 jets a tank: fill it at any water (a trough, a well, a barrel, the sea).", o613_itd_lance: "Use it here (or pick it on the weapon wheel) to take it in hand, then attack to spray a jet of water. Bram's spare hand pump on a tank. It cools what is too hot to touch and pushes an enemy 3 m back; crystal mites freeze for 2 s. It hurts nobody. 8 jets a tank: fill it at any water (a trough, a well, a barrel, the sea).",
   p_fill: 'Fill', p_turn: 'Turn', p_lift: 'Lift',
   // ---- the pocket set
   e2_ar_hint: "Dad! I made you something. It's on the rug by my radio!",
@@ -49,3 +50,4 @@ Object.assign(STR.en, {
   e2_j_valve: "Bram's stop-cock by the heat pipe is too hot to turn.",
   e2_coupler_jet: 'Hiss! One cold jet, and the coupler settles right there on the bench.',
 });
+old613();

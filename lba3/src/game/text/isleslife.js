@@ -2,6 +2,7 @@
 // (src/game/story/isleslife.js). Keys: il_<kind>[_<state>|_<phase>], il_<person>[_<state>|_<phase>][_2]. English only.
 import { STR } from '../i18n.js';
 import '../he-text.js';   // (HE-TEXT: the Hebrew of these lines; a key missing there shows the English)
+import { old613 } from '../text613.js';   // (TEXT-613: ?text613=old puts the old lines back)
 
 Object.assign(STR.en, {
   // ---- the shuttle departures board on every island (with chalked notes while an island's favour is open)
@@ -97,7 +98,7 @@ Object.assign(STR.en, {
   il_zuzz_after: 'Bzz. A thick comb this season. Busy, busy.',
   // Zett, the Orchard's press house
   il_zett_ord: 'Bzz. Turn the screw, nectar comes. Turn it again, more comes. Pello calls it a craft.',
-  il_zett_crisis: 'The Project wants our nectar at their price. Pello said no. I press anyway. Bzz.',
+  il_zett_crisis: "Whatever Pello tells the Project, the fruit won't wait. So I press. Bzz.", o613_il_zett_crisis: 'The Project wants our nectar at their price. Pello said no. I press anyway. Bzz.',
   il_zett_after: 'Good harvest. The vats are full, and so am I. Bzz.',
 
   // ---- the residents' lines that only hold once an island's favour is done (story/islandpeople.js linesFor): the
@@ -116,3 +117,4 @@ Object.assign(STR.en, {
   ip_or_pick1_after_dark: 'Good harvest. Bzzra came by. Her hives are still cross about the shuttles.',
   ip_or_pell_ord_lit: 'The cloud catcher waters the trees, and its beacon shines again. The pilots swing wide. Bzzra sent a jar.',
 });
+old613();

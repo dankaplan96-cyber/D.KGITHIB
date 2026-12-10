@@ -2,6 +2,7 @@
 // No night, evening, tonight, dawn or dusk words: the game has no time of day for them.
 import { STR } from '../i18n.js';
 import '../he-text.js';   // (HE-TEXT: the Hebrew of these lines; a key missing there shows the English)
+import { old613 } from '../text613.js';   // (TEXT-613: ?text613=old puts the old lines back)
 
 Object.assign(STR.en, {
   lf_title: 'The Last Ferry',
@@ -92,7 +93,7 @@ Object.assign(STR.en, {
   lf_s_post_c1: 'Quiet up on the platform. A ferry likes quiet.',
   lf_s_post_w2: 'No drill hum from the platform. My roots will grow straight again.',
   // chapters 4-8: the ships fly again
-  lf_s_mid_w1: 'The shuttles fly again. I still take the ferry. Too high, shuttles.',
+  lf_s_mid_w1: 'I still take the ferry. Shuttles fly too high.', o613_lf_s_mid_w1: 'The shuttles fly again. I still take the ferry. Too high, shuttles.',
   lf_s_mid_o1: 'My glaze goes to Citadel by ship now. I stay here and pour. Tea sells better.',
   lf_s_mid_c1: 'Not one sailing missed. You can set your watch by her. I do.',
   lf_s_mid_w2: 'My burrow breathes warmer every week. Grumm says it\'s the drill. Grumm says that about everything.',
@@ -124,3 +125,4 @@ Object.assign(STR.en, {
   lf_j_free: 'The ferry is free. The captain wants me to start her myself: the handle by the cabin.',
   lf_j_line: 'The ferry runs again between the West Pier and Mill Lane. Ring the bell at either landing to call her.',
 });
+old613();

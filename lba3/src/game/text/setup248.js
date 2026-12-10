@@ -2,13 +2,14 @@
 // {k}: a key cap, a group of them or a pad glyph, as the device chosen on the screen shows it.
 import { STR } from '../i18n.js';
 import '../he-text.js';   // (HE-TEXT: the Hebrew of these lines; a key missing there shows the English)
+import { old613 } from '../text613.js';   // (TEXT-613: ?text613=old puts the old lines back)
 
 Object.assign(STR.en, {
   su_title: 'Quick Setup',
   su_sub_first: 'Choose how you want to play. You can change all of this later in Settings.',
   su_sub: 'The main choices, and what each one does.',
   su_lang_h: 'Only the text on screen changes. The voices stay as they are.',
-  su_tsz_h: 'Dialogue, subtitles, goals and messages. This screen shows the size.',
+  su_tsz_h: 'For dialogue, subtitles, goals and messages.', o613_su_tsz_h: 'Dialogue, subtitles, goals and messages. This screen shows the size.',
   su_dev: 'Device', su_dev_kbd: 'Keyboard + mouse', su_dev_pad: 'Gamepad',
   su_dev_kbd_h: 'Hints show your keys. Menu: {k}, or ≡ at the top right.',
   su_dev_touch: 'Touch screen', su_dev_touch_h: 'The stick and buttons on screen. Menu: ≡ at the top right.',
@@ -24,5 +25,6 @@ Object.assign(STR.en, {
   su_cd_h: 'How close the Follow camera stays, and the view in big rooms.',
   su_defaults: 'Use Defaults', su_start: 'Start', su_done: 'Done',
   // Settings: the way back to this screen (a button beside Back), and its line under the panel
-  su_set: 'Quick Setup', su_set_h: 'Camera, movement and device in one place, with what each choice does.',
+  su_set: 'Quick Setup', su_set_h: 'Choose camera, movement and device again.', o613_su_set_h: 'Camera, movement and device in one place, with what each choice does.',
 });
+old613();

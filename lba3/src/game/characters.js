@@ -941,6 +941,12 @@ export const G120_OLD = typeof location !== 'undefined' && /[?&]grobo120=old\b/.
 // FACE-ACT (the user's facial-acting brief, 5.12): Twinsen's and Zoé's faces fixed where they failed to read (tools/blender/
 // face_act1.py: Zoé's brows wider and darker, her talking mouth opening further; the inside of both mouths shaded). With
 // `?acting=old` the models before (assets/poly/<name>_act0.json), and the acting's runtime parts as they were (rig.js ACT)
+// EYES-BONE (the local agent's ORDER-136 follow-up): an eye group sits on its own bone's place, as the mouth does (a Sphero's
+// face is on its torso; Gleb's eyes sat 0.66 m low). Models whose eyes are on the head bone are unchanged. `?eyesbone=old`: as before.
+// EYE-NRM (the local agent's ORDER-145): an eye part that carries the model's own normals (`nrm`, Gleb's) is lit with them,
+// smooth as the body drew it, not faceted per triangle. Parts without `nrm` as before. `?eyenrm=old`: per-triangle as before.
+export const EYENRM_OLD = typeof location !== 'undefined' && /[?&]eyenrm=old\b/.test(location.search);
+export const EYESBONE_OLD = typeof location !== 'undefined' && /[?&]eyesbone=old\b/.test(location.search);
 export const ACT_OLD = typeof location !== 'undefined' && /[?&]acting=old\b/.test(location.search);
 const ACT_SET = new Set(['zoe', 'twinsen', 'vesk']);   // (vesk: FACE-ACT-2's one-piece head, tools/blender/vesk_head_act2.py)
 const G120_SET = new Set(['bram', 'desertTrader', 'doran', 'farmerC', 'farmerC_b', 'hesk_g', 'councilC', 'yorna', 'pim']);
@@ -1979,6 +1985,12 @@ const polyEyeMat = new LbaMaterial();
 // ends up (concerned). Relative deltas on 48 vertices; every other vertex is zero. Sized by the brows' own span (Zoé's
 // head is smaller than his). A model without such brows still gets the eyes' and the mouth's part of an expression.
 const BROW_COLS = { twinsen: [0x4a3014, 0x5a3a1e], twinsen_fig: [0x5a3a1e], zoe: [0x5a3a22, 0x3e2616] };   // (FACE-ACT: her brows darker, #3e2616)
+// BROWS-613 (the local agent's ORDER-136 follow-up, 7.12): the brows the auto-finder misses, by colour and a band of their
+// own: Snuff's lie back along his snout (8 cm behind the eye's middle), Bzizz's reach 16 cm over his eyes, Gleb's 14 cm
+// over his and 9 cm out past them. `?brows613=old`: these three keep no moving brows, as before.
+const BROWS613 = typeof location === 'undefined' || !/[?&]brows613=old\b/.test(location.search);
+if (BROWS613) Object.assign(BROW_COLS, { zmole2: [0x985c2e], zbee1: [0x3e3333], sphero2: [0x732717] });
+const BROW_BAND = BROWS613 ? { zmole2: { dz: 0.08 }, zbee1: { dy: 0.17 }, sphero2: { dy: 0.145, x: 0.09 } } : {};
 // FACE-1b (the brief: "then extend the proven approach to recurring characters"): the other models' brows found by
 // themselves. A model's brows are pieces of their own (cast_poly.py brow_strips: a strip over each eye), often in the
 // hair's colour, so colour alone can't tell them from a fringe: the triangles round the brows are joined into pieces by
@@ -2033,8 +2045,8 @@ function addBrowMorphs(geo, P, name) {
     for (let i = 0, v = 0; i < pos.length; i += 3, v++) {
       const c = (col[i] << 16) | (col[i + 1] << 8) | col[i + 2];
       if (!cols.includes(c)) continue;
-      const dy = pos[i + 1] - E[1];
-      if (dy < 0.01 || dy > 0.09 || Math.abs(pos[i]) > ex + 0.08 || pos[i + 2] < E[2] - 0.07) continue;
+      const dy = pos[i + 1] - E[1], B = BROW_BAND[name];
+      if (dy < 0.01 || dy > (B?.dy ?? 0.09) || Math.abs(pos[i]) > ex + (B?.x ?? 0.08) || pos[i + 2] < E[2] - (B?.dz ?? 0.07)) continue;
       idx.push(v);
     }
   } else {
@@ -2052,7 +2064,7 @@ function addBrowMorphs(geo, P, name) {
   const cnt = new Map();
   for (let i = 0; i < pos.length; i += 3) {
     const dy = pos[i + 1] - E[1];
-    if (dy < -0.02 || dy > 0.12 || Math.abs(pos[i]) > ex + 0.1 || pos[i + 2] < E[2] - 0.1) continue;
+    if (dy < -0.02 || dy > (BROW_BAND[name]?.dy ?? 0.09) + 0.03 || Math.abs(pos[i]) > ex + (BROW_BAND[name]?.x ?? 0.08) + 0.02 || pos[i + 2] < E[2] - (BROW_BAND[name]?.dz ?? 0.07) - 0.03) continue;
     const c = (col[i] << 16) | (col[i + 1] << 8) | col[i + 2];
     if (!cols.includes(c)) cnt.set(c, (cnt.get(c) || 0) + 1);
   }
@@ -2060,7 +2072,7 @@ function addBrowMorphs(geo, P, name) {
   for (let i = 0; i < pos.length; i += 9) {
     if (((col[i] << 16) | (col[i + 1] << 8) | col[i + 2]) !== skinC) continue;
     let ok = true;
-    for (let q = 0; q < 9; q += 3) { const dy = pos[i + q + 1] - E[1]; if (dy < -0.03 || dy > 0.14 || Math.abs(pos[i + q]) > ex + 0.12) ok = false; }
+    for (let q = 0; q < 9; q += 3) { const dy = pos[i + q + 1] - E[1]; if (dy < -0.03 || dy > Math.max(0.14, (BROW_BAND[name]?.dy ?? 0) + 0.05) || Math.abs(pos[i + q]) > ex + Math.max(0.12, (BROW_BAND[name]?.x ?? 0) + 0.04)) ok = false; }
     if (ok) tri.push(i);
   }
   const skinZ = (x, y) => {
@@ -2205,11 +2217,13 @@ function polyCharacter(L, def, P) {
     for (const e of E2) { const dx = e.pivot[0] - cx; for (let i = 0; i < e.pos.length; i += 3) pos.push(e.pos[i] + dx, e.pos[i + 1], e.pos[i + 2]); col.push(...e.col); }
     var irisIdx = irisOf(col), eyeW = Math.max(...E2[0].pos.filter((_, i) => i % 3 === 0)) - Math.min(...E2[0].pos.filter((_, i) => i % 3 === 0));
     const g = new THREE.Group();
-    g.position.set(cx - hp[0], E2[0].pivot[1] - hp[1], E2[0].pivot[2] - hp[2]);
+    const eb = (!EYESBONE_OLD && def.bones[E2[0].bone]?.pos) || hp;   // (EYES-BONE)
+    g.position.set(cx - eb[0], E2[0].pivot[1] - eb[1], E2[0].pivot[2] - eb[2]);
     const geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
     geo.setAttribute('color', new THREE.BufferAttribute(polyColors(eyeTone(col, L.poly)), 3));   // (CHAR-SHARP: the eyes' tones; off, as they are; the gaze's iris from the model's own)
-    geo.computeVertexNormals();
+    if (!EYENRM_OLD && E2.every((e) => e.nrm?.length === e.pos.length)) geo.setAttribute('normal', new THREE.Float32BufferAttribute([...E2[0].nrm, ...E2[1].nrm], 3));   // (EYE-NRM)
+    else geo.computeVertexNormals();
     g.add(new THREE.Mesh(geo, polyEyeMat));
     bones[E2[0].bone].add(g);
     if (irisIdx.length && irisIdx.length < pos.length / 3) {
@@ -2219,11 +2233,13 @@ function polyCharacter(L, def, P) {
     var eyes = [g];
   } else var eyes = P.eyes.map((e) => {
     const g = new THREE.Group();
-    g.position.set(e.pivot[0] - hp[0], e.pivot[1] - hp[1], e.pivot[2] - hp[2]);
+    const eb = (!EYESBONE_OLD && def.bones[e.bone]?.pos) || hp;   // (EYES-BONE)
+    g.position.set(e.pivot[0] - eb[0], e.pivot[1] - eb[1], e.pivot[2] - eb[2]);
     const geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.Float32BufferAttribute(e.pos, 3));
     geo.setAttribute('color', new THREE.BufferAttribute(polyColors(eyeTone(e.col, L.poly)), 3));   // (CHAR-SHARP: the eyes' tones; off, as they are)
-    geo.computeVertexNormals();
+    if (!EYENRM_OLD && e.nrm?.length === e.pos.length) geo.setAttribute('normal', new THREE.Float32BufferAttribute(e.nrm, 3));   // (EYE-NRM)
+    else geo.computeVertexNormals();
     g.add(new THREE.Mesh(geo, polyEyeMat));
     bones[e.bone].add(g);
     const ii = irisOf(e.col), xs = e.pos.filter((_, i) => i % 3 === 0);

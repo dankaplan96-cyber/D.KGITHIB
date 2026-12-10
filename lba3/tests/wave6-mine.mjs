@@ -91,7 +91,10 @@ check('A: the campaign\'s chapter-4 save from before wave 6 (format 5) loads thr
 
 if (ONLY.includes('A')) {
   iso('the shuttle to the Platform (travel.mjs covers the rides): put on its pad');
-  const a1 = await ev(() => { toIsle('platform'); const k = P.talk('pf_foreman'); return { k: k.r, heard: !!game.flags.zo_heard }; });
+  // (Krum walks between his stops: one that began while he walked on to the crates ends where he was; the walk is begun
+  //  again from there, as a player would turn and follow him. Since v229 the crate stack's slot fill sends the short final
+  //  steps round the stack the long way)
+  const a1 = await ev(() => { toIsle('platform'); let k = P.talk('pf_foreman'); if (!/^talked/.test(k.r)) k = P.talk('pf_foreman'); return { k: k.r, heard: !!game.flags.zo_heard }; });
   const a1l = await said();
   // (Mother Pudd's round takes her home now and then: talked to where she is, out or at home behind her door)
   const a2 = await ev(() => { const G = game; for (let i = 0; i < 60 && !P.npc('pf_vill1')?.present; i++) G.step(1); const k = P.talk('pf_vill1'); return { k: k.r }; });

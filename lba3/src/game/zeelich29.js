@@ -33,6 +33,8 @@ import { roomOcc } from './roomocc.js';
 import { bbox, cyl, compose, cached, ctex, slabGeo, Batch as KitBatch } from './kit.js';
 import { zlClear } from './zeelife.js';
 import { liftClear } from './zlift.js';
+import { LF } from './skyferry.js';   // (KIOSK-613: the sky-ferry's hut at the gate, kept clear of the board by it)
+const KIOSK613 = typeof location === 'undefined' || !/[?&]kiosk613=old\b/.test(location.search);
 import { POLE512_OLD } from './signface512.js';   // (POLE-512: the awnings' struts end under the cloth)
 import { cut203 } from './clutter203.js';   // (CLUTTER-203's second pass, the user 30.11: the plaza's two bench bins)
 import { geo613, piece613, mat613 } from './props613.js';   // (PROPS-613: ORDER-135's blade sign; ?props135=old: the square board)
@@ -133,6 +135,24 @@ export function z29Clear(x, z, pad = 0) {
   if (!Z29.on) return false;
   return FOOT.some(([x0, z0, x1, z1]) => x > x0 - pad && x < x1 + pad && z > z0 - pad && z < z1 + pad);
 }
+// TUFT-613 (the user, 10.12, a picture in chapter 3: "the leaves coming out of the path aren't relevant or logical"): the
+// island's grass tufts and wild flowers grew through the forecourts' flags (their scatter asked z29Clear, the buildings'
+// footprints only). The courts' outlines (island-local), so the scatter keeps off them; `?tuft613=old`: as before
+export const TUFT613 = typeof location === 'undefined' || !/[?&]tuft613=old\b/.test(location.search);
+const COURTS = [];
+export function z29Paved(x, z, pad = 0) {
+  if (!Z29.on || !TUFT613) return false;
+  for (const Q of COURTS) {
+    let inside = false;
+    for (let i = 0, j = Q.length - 1; i < Q.length; j = i++) {
+      const [xi, zi] = Q[i], [xj, zj] = Q[j];
+      if ((zi > z) !== (zj > z) && x < ((xj - xi) * (z - zi)) / (zj - zi) + xi) inside = !inside;
+      if (pad > 0) { const dx = xj - xi, dz = zj - zi, L = dx * dx + dz * dz, t = L ? Math.max(0, Math.min(1, ((x - xi) * dx + (z - zi) * dz) / L)) : 0; if (Math.hypot(x - xi - t * dx, z - zi - t * dz) < pad) return true; }
+    }
+    if (inside) return true;
+  }
+  return false;
+}
 
 // ctx: { group, B (zeelich.js's Batch), col (island-local collider → physics), physics, ox, oz, Y0, R, tm, houses, doors }
 export function buildZeelich29(ctx) {
@@ -154,6 +174,7 @@ export function buildZeelich29(ctx) {
     return null;
   };
   const why = (x, z, rad, { lane = 4.2, stop = 1.4, door = 2.0 } = {}) => {
+    if (KIOSK613 && x > LF.hut.x0 - rad && x < LF.hut.x1 + rad && z > LF.hut.z0 - rad && z < LF.hut.z1 + rad) return 'hut';   // (KIOSK-613: the user's photo 10.12: the gate's notice board stood into the ferry hut; ?kiosk613=old)
     if (x > -50 && x < 37 && Math.abs(z) < lane + rad) return 'street';
     if (x > DEPOT[0] - rad && x < DEPOT[2] + rad && z > DEPOT[1] - rad && z < DEPOT[3] + rad) return 'depot';
     if (zlClear(x, z, rad) || liftClear(x, z, rad)) return 'life';
@@ -337,6 +358,7 @@ export function buildZeelich29(ctx) {
     // (drop repeated points: a court's corner where the next court's starts)
     const Q = P.filter((p, i) => { const q = P[(i + P.length - 1) % P.length]; return Math.hypot(p[0] - q[0], p[1] - q[1]) > 1e-3; });
     B.add(slabGeo(Q, 0.03, ctx.foreTile || 3.2), ctx.foreM, 0, Y0 + 0.0085 - 0.03, 0);
+    COURTS.push(Q);   // (TUFT-613: z29Paved)
     courts += run.length;
   }
 

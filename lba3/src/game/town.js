@@ -3,6 +3,7 @@
 // a shop with a striped awning and a globe sign, and the things people
 // leave around: benches, laundry, barrels, tools, a radio on a sill,
 // potted plants, fenced gardens and lamps.
+import { CLUTTER613 } from './clutter613.js';   // (CLUTTER-613: `?clutter613=old`)
 import * as THREE from 'three';
 import { gemGeo, linkedCore, asShell } from './crystallook.js';
 import { buildHouse } from './architecture.js';
@@ -749,7 +750,14 @@ export function buildTown(scene, W) {
   { const p = at('shop', -3.2, 3.0); W.givers.push({ id: 'shop-barrels', x: p[0], z: p[1], r: 1.6, top: 1.1, kinds: ['money'], n: 3 }); }
   stoneWall(dress, H, physics, at('water', -3.4, 3.0), at('water', -3.4, 6.6));
   stoneWall(dress, H, physics, at('stone', 3.4, 0.6), at('stone', 3.4, 4.2));
-  for (const [id, lx, lz] of [['pink', -2.2, 3.4], ['south', 2.6, 3.3], ['stone', -2.4, 3.2]]) { const p = at(id, lx, lz); solid({ type: 'cyl', x: p[0], z: p[1], r: 0.2, top: gy(p) + 0.7 }); pot(dress, p[0], gy(p), p[1], ['#ff8a3d', '#d06aff', '#ffffff'][Math.floor(r() * 3)], r); }   // (pots r 0.2: the south house's stands by its door)
+  // (CLUTTER-613: the pink house's pot stood in the flower tub of its door (citydress.js), with the heat post a third thing
+  //  in one metre; the tavern's stood at the door's jamb, 0.45 m from the door's middle and against the awning's pole.
+  //  Both left out, their random draws still taken (moved to the door's other side, the tavern's pushed the heat post
+  //  along and stood against it). `?clutter613=old`: as before)
+  for (const [id, lx, lz] of [['pink', -2.2, 3.4], ['south', 2.6, 3.3], ['stone', -2.4, 3.2]]) {
+    const out = CLUTTER613 && id !== 'stone', p = at(id, lx, lz);
+    if (!out) solid({ type: 'cyl', x: p[0], z: p[1], r: 0.2, top: gy(p) + 0.7 });
+    pot(out ? new THREE.Group() : dress, p[0], gy(p), p[1], ['#ff8a3d', '#d06aff', '#ffffff'][Math.floor(r() * 3)], r); }   // (pots r 0.2: the stone house's stands by its door)
   // AWNING-304 (a tester, 2.12: the striped awnings' "poles" stood back from their front edge and the canopy floated):
   // what stood under them was the house's heat post (heatPosts above: 0.45 m out from the wall, its crystal under the
   // canvas), and the canvas's own arms are two thin dark rods from the wall. Each awning (architecture.js: its front edge

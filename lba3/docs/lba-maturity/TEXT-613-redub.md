@@ -1,0 +1,77 @@
+# TEXT-613: lines to record again
+
+For the coordinator. The owner decided (10.12): all of it is recorded in one batch when the whole text work is finished;
+each wave appends its lines here, and nothing is recorded per wave. The game finds a recording by speaker and exact English words
+(`docs/lba-maturity/DUB-ALL.md`), so until it is recorded again each line below is silent in the English voice style (its words on screen; VOICE-302) and babble in the Twinsunian style; under `?text613=old` the
+old words and their old recordings play. Nothing here was dubbed; no dub tool was run and no key was touched.
+Built from `assets/voice-el/manifest.json` (the manifest name, its speaker, the new English).
+Edited lines with no voice file (item cards, journal lines) are not listed.
+
+## Wave 1
+
+| Manifest name | Text file | Speaker | New English |
+|---|---|---|---|
+| `c10_bal_1` | ch10.js | baldino | Five stations: the mains under Citadel, the lighthouse, Oku's old mill on Zeelich, the bore on Desert Island, and Sefa's dome. |
+| `c10_bal_2` | ch10.js | baldino | A relay on each station's old machine, running on what it has: water, wind, steam, light. When all five talk at once, the shaft's blast doors hear them too. |
+| `c10_bal_3` | ch10.js | baldino | For one minute. A relay won't hold on its own, so every station needs a friend standing by it. |
+| `c10_bal_after` | ch10.js | baldino | The relays are delicate, Twinsen. Don't throw the ball at them. |
+| `c10_bal_pair` | workshop.js | baldino | You've met my test pair. Out there the old machines carry the signal: no sight lines to fuss over, no couplers to trip. |
+| `c10_tw_b1` | ch10.js | hero | How do I reach all five? |
+| `c1_tw_morning_pump` | ch1.js | hero | ("Her"? Sendell said nothing more. And somebody up here is pumping our water. I want to know who.) |
+| `c1_tw_water` | ch1.js | hero | Too hot to drink. Vesk can explain that at his station. |
+| `df_bal_open` | dinofly206.js | baldino | And your Dino-Fly: I made him a harness from Hesk's spare glider parts. I'll meet you in your garden on Citadel. |
+| `nw_bal_iso` | netline.js | baldino | Now, the code line at the station is old Project cable, and its joint is cracked. Only my isolator holds a cracked joint. |
+| `nw_ilka_after` | netline.js | ilka | The wheel kicks with every knock. I've stopped noticing. |
+| `nw_mira_after` | netline.js | mira | Still four on the needle. I'm not taking my eyes off it. |
+| `nw_mira_2b` (new line, never recorded) | netline.js | mira | Four. Baldino's right. Now set my wheels: two marks on every gauge. |
+| `nw_radio_irsa` | netline.js | zl_irsa | Kell's lane is holding. My arm says hurry. |
+| `nw_radio_zoe` | netline.js | zoe | Lighthouse holding. The needle's dead still. |
+| `nw_yorna_2` | netline.js | yorna | He's right. And I'm coming too, to tell him when to let go. Up the ridge, both of you. |
+| `pr_mira_2b` | well.js | mira | Here's the key to the lid. Find the fault and I'll waive his bill this month. |
+| `pr_tw_kettle2` | well.js | hero | Next door's kettle. Furred up with these since breakfast. |
+| `pr_zoe_kettle_wait` | well.js | zoe | Mira's by the well. Show her the crystals. |
+
+19 lines (18 changed, 1 new), 7 speakers (Baldino 7, Twinsen 4, Mira 3, Zoé 2, Ilka 1, Irsa 1, Yorna 1).
+
+## Wave 2
+
+| Manifest name | Text file | Speaker | New English |
+|---|---|---|---|
+| `an_evac` | npcs179.js | anatole | Citadel's packing? We'll keep the pitch warm for when you're back. |
+| `c3_vesk_coil` | ch3.js | vesk | Into the sand? Then what's left comes to this console, and I'll hold it myself. |
+| `ih_knartas_22_15` | ihomes.js | hero | The foreman's dig map, pinned beside his bed. |
+| `ip_ot_sweep_after` | islandpeople.js | ot_sweep | Clean benches for the council's good news. |
+| `k_brosk_2` | kesh.js | dtrader | The stair's up the side. I'd go, but I can't leave the stall. |
+| `nw_tw_ar2b` (new line, never recorded) | netline.js | hero | Mira's needle counted four as well. He counted right. |
+| `rf_tashi` | ch7.js | lhar1 | The line still kicks, so the brake needs a hand on it. Today that's mine. All day. |
+| `rs_lh_grum_mend` | hamlife.js | lh_grum | Down the lift with a sack of slates, up with an empty sack. And again. |
+| `rs_lh_sana_0` | storylife.js | lh_sana | Yorna keeps us all in order. She has the voice for it. |
+| `rs_velo_c0` | interiors.js | velo | The guards check the departures. I check the guards. |
+| `w8t_weaver` | wave8.js | weaver | That sail held. I still check the seams every morning. |
+| `zt_irsa_after` | thread.js | zl_irsa | Three and a rest. I have it pinned over the bench now. |
+
+12 lines (11 changed, 1 new: `nw_tw_ar2b`, Arthur's count heard after Mira has read the needle), 11 speakers (Twinsen 2,
+Anatole, Vesk, the old-town sweeper, the Kesh stallholder, Tashi, Grum, Sana, Velo, the weaver, Irsa 1 each).
+The Hebrew-only edits (`c5_trader_2`, `df_bal_2`) keep their English and their recordings: nothing to record.
+
+
+## Wave 3
+
+| Manifest name | Text file | Speaker | New English |
+|---|---|---|---|
+| `c2_tw_sealed0` | ch2.js | hero | Can we open those doors? |
+| `c3_tw_sendell2` (no recording yet) | ch3.js | hero | Is stopping the drill enough? |
+| `c4_tw_ilka2` | ch4.js | hero | How do I get to his desk? |
+| `c8_zoe_radio` | ch8.js | zoe | Twinsen, I heard. If the council orders the bore reversed, the Project has to obey. Go and make them listen. I'll keep everyone safe here. |
+| `cn_kell_2b` | cnline.js | zl_kell | Not on my landing. The service door's at the top, by the cistern, and it opens on their back gallery. Ten years I've carried that paper. If something in it is cracking the island, I want it read. |
+| `idle_dallan_evacuation` | desertlife.js | dallan | Citadel by the list? I've written lists like that. I'm taking Ilka's papers to Zeelich's council. This time I'll say it myself. |
+| `il_zett_crisis` | isleslife.js | il_zett | Whatever Pello tells the Project, the fruit won't wait. So I press. Bzz. |
+| `ip_pf_vill1_home` | islandpeople.js | pf_vill1 | Heat in every house, even Wannie houses! My stove can finally rest. |
+| `lf_s_mid_w1` | ferry.js | lf_wick | I still take the ferry. Shuttles fly too high. |
+| `rs_felix_dry` | npcs179.js | felix | The well's dry and the harbour's full. The crabs won't share. |
+| `rs_luc_dry` | interiors.js | luc | It's all bottled from the harbour now. Prices up, tempers down. Mostly. |
+| `zh_wenna_council-2` | zeelife.js | zh_wenna | Oku's up at the council house, so the flour's mine to grind. |
+| `zh_wenna_late-2` | zeelife.js | zh_wenna | No more knocking. The post outside is still dark, though. |
+| `zr_yar_council-2` | zeelife.js | zr_yarra | Stop the Project, and who buys fruit at the depot? Nobody asks the fruit seller. |
+
+14 lines (13 changed; `c3_tw_sendell2` had no recording). Also: Twinsen's `c8_tw_c1` ("He knows the vents are open. So he drills faster. Three days.") is no longer played (it repeated Vesk's broadcast); its recording stays for `?text613=old`.

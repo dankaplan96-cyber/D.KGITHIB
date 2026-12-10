@@ -25,6 +25,8 @@ const CAP = fileURLToPath(new URL(SHOTS && SHOTS !== '1' ? '../captures/he-ltr/'
 const PRE = SHOTS && SHOTS !== '1' ? SHOTS + '-' : '';
 if (SHOTS) mkdirSync(CAP, { recursive: true });
 const { check, done } = checker({ info: 'always' });
+// (UI-613 part 2: the step panel leaves out a key line the prompt under him already shows; QUERY=ui613b=old: as before)
+const OLD613B = /ui613b=old/.test(process.env.QUERY || '');
 const { browser, page } = await launch({ width: 1280, height: 720 });
 const ev = (f, a) => page.evaluate(f, a);
 const step = (s) => ev((s) => game.step(s), s);
@@ -145,11 +147,12 @@ const cup = await ev(() => {
   P.settle();
   const sp = game.room.searches.find((x) => x.id === 'cupboard');
   P.go(sp.x, sp.z, { tol: 1.4 }); game.step(0.8);
-  const near = HE.tip();
+  const near = HE.tip(), prompt = document.querySelector('#prompt.show')?.textContent.trim() || '', on = game.promptFor?.spot?.id || '';
   P.use(sp.x, sp.z); HE.settleFound();
-  return { near, ball: game.hero.hasBall, voiced: (window.__voiced || []).map((x) => x.shown) };
+  return { near, prompt, on, ball: game.hero.hasBall, voiced: (window.__voiced || []).map((x) => x.shown) };
 });
-check('by the cupboard: "לחפש בארון" with the key; the ball taken, his lines in Hebrew', /לחפש בארון/.test(cup.near) && cup.ball && cup.voiced.some((x) => /ידיד ותיק/.test(x)), cup);
+if (OLD613B) check('(old) by the cupboard: "לחפש בארון" with the key; the ball taken, his lines in Hebrew', /לחפש בארון/.test(cup.near) && cup.ball && cup.voiced.some((x) => /ידיד ותיק/.test(x)), cup);
+else check('by the cupboard: the prompt "לבדוק" up for it, the panel its goal (the magic ball) and no key line (UI-613 part 2: said once); the ball taken, his lines in Hebrew', cup.on === 'cupboard' && /לבדוק/.test(cup.prompt) && /לקחת את כדור הקסם מהארון/.test(cup.near) && !/לחפש בארון/.test(cup.near) && cup.ball && cup.voiced.some((x) => /ידיד ותיק/.test(x)), cup);
 await ev(() => { HE.settleFound(); game.step(1.0); });
 const out = await ev(() => { const e = game.room.exits.find((x) => x.to === 'outdoor'); P.settle(); P.through(e.x, e.z); game.step(1.0); const tip = document.querySelector('#tip.show'); return { room: game.room?.id ?? 'out', tip: HE.tip(), fit: HE.fit('#tip.show'), goal: HE.reads('#tip .tgoal'), left: tip ? tip.getBoundingClientRect().right < innerWidth / 2 : null }; });
 check('out in the yard: the tip panel (left, as in English) says, in Hebrew read right to left, to talk to Zoé', out.room === 'out' && /לדבר עם זואי/.test(out.tip) && out.fit.ok && out.goal === 'rtl' && out.left, out);

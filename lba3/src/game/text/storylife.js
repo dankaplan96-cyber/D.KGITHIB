@@ -4,6 +4,7 @@
 // village before and after the lift), then the numbered ones in turn; `_work` while busy with the stop's work.
 import { STR } from '../i18n.js';
 import '../he-text.js';   // (HE-TEXT: the Hebrew of these lines; a key missing there shows the English)
+import { old613 } from '../text613.js';   // (TEXT-613: ?text613=old puts the old lines back)
 
 Object.assign(STR.en, {
   // ---- the project's crew between the research post and the dig (chapters 4 and 5)
@@ -118,7 +119,7 @@ Object.assign(STR.en, {
   rs_sc_in2_1: "Rector Hougo has eyes in the back of his hat. I'm sure of it.",
   rs_lh_bero_0: "Lhar's had worse winters. Never a warmer one, though. That's the strange part.",
   rs_lh_bero_1: "My grandfather built that house. I'm carrying it up a cliff one sack at a time.",
-  rs_lh_sana_0: "Yorna keeps us all in order. Somebody has to.",
+  rs_lh_sana_0: 'Yorna keeps us all in order. She has the voice for it.', o613_rs_lh_sana_0: "Yorna keeps us all in order. Somebody has to.",
   rs_lh_sana_1: "Hang a shirt up here and it's dry before you turn round. Or frozen. Depends on the wind.",
   rs_lh_old_0: "Sit by the fire, lad. Your bones will thank you when they're as old as mine.",
   rs_lh_old_1: "The monastery was old when I was young. It'll outlast the lot of us.",
@@ -135,3 +136,4 @@ Object.assign(STR.en, {
   rs_zc_guard_1: "I stand here. That side, then this side. It's an important job.",
   rs_zc_courier_1: "Never run on the bridge. That's rule one. Rule two: run everywhere else.",
 });
+old613();

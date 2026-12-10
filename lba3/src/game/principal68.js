@@ -33,7 +33,9 @@ import { dressS1, S1_HOUSES, S1_FLATS_OF } from './principal68s1.js';
 import { P68S4 } from './principal68s4.js';
 import { P68S5, hills5 } from './principal68s5.js';
 import { dressS3 } from './principal68s3.js';
+import { S7_ON, s7PathAt } from './principal68s7.js';   // (stage 7: the lanes and the market's paving, painted)
 import { dressS2, tavernS2, libraryS2, lockS2, embassyRoom } from './principal68s2.js';
+import { HQ613, gateLeaves, hqRoom } from './hq613.js';   // (HQ-613: the old headquarters' gate opens late; the guardroom behind it)
 
 // (stage 6, step 4: the island is ON by default; `?principal68=old` is the game without it, as it was. '1' and 'any'
 //  still mean what they did, so old links work.)
@@ -51,7 +53,7 @@ export const P68S2 = P68S1 && (() => { try { return new URLSearchParams(globalTh
 // switch and stage 2; `&p68s3=old` leaves the island exactly as stage 2 built it (the A/B)
 export const P68S3 = P68S2 && (() => { try { return new URLSearchParams(globalThis.location?.search || '').get('p68s3') !== 'old'; } catch { return true; } })();
 export const P68_AT = { x: 5200, z: -2400 };
-export const P68_ROOMS = { p68_tavern: { x: 5800, z: -2400 }, p68_library: { x: 5900, z: -2400 }, p68_lock: { x: 6000, z: -2400 }, p68_embassy: { x: 6100, z: -2400 } };   // (ORDER-91: + the locksmith's shop)
+export const P68_ROOMS = { p68_tavern: { x: 5800, z: -2400 }, p68_library: { x: 5900, z: -2400 }, p68_lock: { x: 6000, z: -2400 }, p68_embassy: { x: 6100, z: -2400 }, p68_hq: { x: 6200, z: -2400 } };   // (ORDER-91: + the locksmith's shop)
 // ORDER-91 (the user: "bigger"): the island ×1.5 — the places' positions, the coast and the terraces scale, the
 // buildings keep their sizes (people's scale), the old town gets more houses and the quarters more open ground between
 const K = 1.5;
@@ -125,6 +127,7 @@ const PATHS = [
 function pathAt(x, z) { let s = 0, k = 0; for (const p of PATHS) { const d = distToSegment(x, z, p[0], p[1], p[2], p[3]); const v = smoothstep(p[4] + 0.8, p[4] - 0.4, d); if (v > s) { s = v; k = p[5]; } } return [s, k]; }
 const S5G = P68S3 && P68S4 && P68S5;
 const S4G = P68S3 && P68S4;   // (stage 4, principal68s4.js: the lowland's ground as lawn)
+const S7G = S5G && S7_ON;     // (stage 7, principal68s7.js: lanes and paving in the ground's own paint)
 const COL = { grass: new THREE.Color('#7f9a58'), grassDry: new THREE.Color('#a8a46a'), sand: new THREE.Color('#d8c49a'), rock: new THREE.Color('#8c8478'), pave: new THREE.Color('#b6aa94'), soil: new THREE.Color('#9a7c58') };
 function colorFn(x, z, h, slope, c) {
   c.copy(COL.grass).lerp(COL.grassDry, 0.3 + 0.2 * Math.sin(x * 0.07) * Math.sin(z * 0.05));
@@ -132,10 +135,12 @@ function colorFn(x, z, h, slope, c) {
   if (S4G) { if (h < 0.99) c.lerp(COL.sand, smoothstep(0.99, 0.72, h)); } else if (h < 1.4) c.lerp(COL.sand, smoothstep(1.4, 0.6, h));
   if (slope > 0.8) c.lerp(COL.rock, smoothstep(0.8, 1.2, slope));
   const [s, k] = pathAt(x, z); if (s > 0) c.lerp(k ? COL.pave : COL.soil, s * 0.8);
+  if (S7G) { const [s7, k7] = s7PathAt(x, z); if (s7 > s) c.lerp(k7 ? COL.pave : COL.soil, (s7 - s) * 0.8); }
 }
 function splatFn(x, z, h, slope, w) {
   w[0] = S4G ? smoothstep(0.72, 0.99, h) : smoothstep(0.9, 1.6, h); w[1] = 1 - w[0]; w[2] = smoothstep(0.85, 1.2, slope) * 1.5; w[3] = 0; w[4] = 0;
   const [s, k] = pathAt(x, z); if (s > 0) { if (k) w[4] = 2 * s; else w[3] = 1.6 * s; w[0] *= 1 - s; }
+  if (S7G) { const [s7, k7] = s7PathAt(x, z); if (s7 > 0) { if (k7) w[4] = Math.max(w[4], 2 * s7); else w[3] = Math.max(w[3], 1.6 * s7); w[0] *= 1 - s7; w[1] *= 1 - s7 * 0.5; } }
   if (x > QUAY.x0 - 3 && x < QUAY.x1 + 3 && z > QUAY.z - 14) { const q = smoothstep(QUAY.z - 14, QUAY.z - 10, z) * smoothstep(QUAY.x0 - 3, QUAY.x0, x) * smoothstep(QUAY.x1 + 3, QUAY.x1, x); w[4] = Math.max(w[4], 2 * q); w[0] *= 1 - q; w[1] *= 1 - q; }   // the quay's paving
 }
 
@@ -243,7 +248,7 @@ export function buildP68(scene, physics) {
   const { FX0, FX1, FZ0 } = FENCE68;
   const fence = (x0, z0, x1, z1) => { const L = Math.hypot(x1 - x0, z1 - z0), a = Math.atan2(x1 - x0, z1 - z0); const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, y = Math.min(gy(x0, z0), gy(x1, z1), gy(cx, cz)); B.add(boxGeo(), M.fence, cx, y, cz, 0, a, 0, 0.12, 2.2, L); col({ type: 'box', x: cx, z: cz, hw: 0.1, hd: L / 2, rot: a, top: y + 2.2, noStand: true }); };
   fence(FX0, FZ0, FX1, FZ0); fence(FX0, FZ0, FX0, FZ1); fence(FX1, FZ0, FX1, FZ1); fence(FX0, FZ1, GATE - 2, FZ1); fence(GATE + 2, FZ1, FX1, FZ1);
-  { const y = gy(GATE, FZ1); B.add(boxGeo(), M.iron, GATE, y, FZ1, 0, 0, 0, 4.0, 2.4, 0.15); col({ type: 'box', x: GATE, z: FZ1, hw: 2, hd: 0.15, top: y + 2.4, noStand: true }); }
+  { const y = gy(GATE, FZ1); if (!HQ613) B.add(boxGeo(), M.iron, GATE, y, FZ1, 0, 0, 0, 4.0, 2.4, 0.15); col({ type: 'box', x: GATE, z: FZ1, hw: 2, hd: 0.15, top: y + 2.4, noStand: true }); }
   { // ORDER-91: the old guard's sentry box beside the gate, its stripes faded (he stands before it)
     const x = GATE + 4.2, z = FZ1 + 1.6, y = gy(x, z);
     B.add(boxGeo(), M.white, x, y, z, 0, 0, 0, 1.6, 2.5, 1.5); B.add(boxGeo(), M.red, x, y + 2.5, z, 0, 0, 0, 1.9, 0.25, 1.8);
@@ -292,11 +297,14 @@ export function buildP68(scene, physics) {
     FB.add(bbox(5.8, 0.12, 2.6, 0.04, 1), pm('#2a3a44', 0.5), 0, 3.07, 0);
     FB.build(); }
   B.build();
+  // HQ-613: the gate's two barred leaves, hung from the pillars (shut until story/p68.js opens them: R.p68.setGate)
+  const gate = HQ613 ? gateLeaves(group, GATE, gy(GATE, FZ1), FZ1) : null;
+  if (gate) updaters.push((dt) => gate.update(dt));
 
   // ------------------------------------------------------------------ the doors and the rooms
   const tavDoor = { x: TAV.x, z: TAV.z + TAV.d / 2 + 0.5 }, libDoor = { x: LIB.x, z: LIB.z + LIB.d / 2 + 0.5 }, lockDoor = { x: LOCK.x, z: LOCK.z + LOCK.d / 2 + 0.5 };
   const embDoor = S2?.door || null;
-  const rooms = { p68_tavern: tavernRoom(scene, physics), p68_library: libraryRoom(scene, physics), p68_lock: lockRoom(scene, physics), p68_embassy: embassyHall(scene, physics) };
+  const rooms = { p68_tavern: tavernRoom(scene, physics), p68_library: libraryRoom(scene, physics), p68_lock: lockRoom(scene, physics), p68_embassy: embassyHall(scene, physics), p68_hq: hqRoom(scene, physics, P68_ROOMS.p68_hq) };
   const R = {
     id: 'p68', outdoor: true, group, center: new THREE.Vector3(ox, 0, oz), searches: [], ballTargets: [], givers: [], updaters, colliders,
     exits: [{ ...Wd(tavDoor.x, tavDoor.z), r: 0.7, room: 'p68_tavern' }, { ...Wd(libDoor.x, libDoor.z), r: 0.8, room: 'p68_library' }, { ...Wd(lockDoor.x, lockDoor.z), r: 0.7, room: 'p68_lock' }, ...(embDoor ? [{ ...Wd(embDoor.x, embDoor.z), r: 0.7, room: 'p68_embassy' }] : [])],
@@ -304,7 +312,7 @@ export function buildP68(scene, physics) {
     // (stage 2, the user 7.12: "the game's water and clouds, as on Citadel": citadelSky — Citadel's sky dome, clouds, weather,
     //  day and night over the island instead of this palette (environment.js); its sea is the game's water already, W260.addSea)
     env: { fog: '#dfe6e4', sun: '#fff4e2', hemiSky: '#e4ecee', hemiGround: '#8a8a6a', sunI: 2.6, hemiI: 1.25, fogRange: [80, 280], ...(P68S2 ? { citadelSky: true } : {}) },
-    spawn: P68_PIER.landing, entries: { p68_tavern: Wd(tavDoor.x, tavDoor.z + 2, 0), p68_library: Wd(libDoor.x, libDoor.z + 2, 0), p68_lock: Wd(lockDoor.x, lockDoor.z + 2, 0), ...(embDoor ? { p68_embassy: Wd(embDoor.x, embDoor.z + 1.5, 0) } : {}) },
+    spawn: P68_PIER.landing, entries: { p68_tavern: Wd(tavDoor.x, tavDoor.z + 2, 0), p68_library: Wd(libDoor.x, libDoor.z + 2, 0), p68_lock: Wd(lockDoor.x, lockDoor.z + 2, 0), ...(embDoor ? { p68_embassy: Wd(embDoor.x, embDoor.z + 1.5, 0) } : {}), p68_hq: Wd(GATE, FZ1 + 2.3, 0) },   // (HQ-613: back out before the gate)
     // (ORDER-91: where the island's people stand: story/p68.js place)
     npcSpots: { guard: Wd(GATE + 2.4, FZ1 + 2.2, 0), hessa: Wd(14, QUAY.z - 2.2, Math.PI - 0.5), lio: Wd(15.4, QUAY.z - 3.4, Math.PI + 0.4) },   // (facing the town: he comes from there)
     safe: [P68_PIER.landing, ...[[-4, 40], [-20, 20], [-60, -10], [40, -26], [30, 0]].map(([x, z]) => Wd(x * K, z * K))],
@@ -312,7 +320,7 @@ export function buildP68(scene, physics) {
   };
   W260.addSea({ R, terrain, ox, oz, level: SEA_Y, old: sea68 });   // (WATER-265: the clear water on High/Medium; the plane on Low)
   R.env.fogColor = new THREE.Color(R.env.fog);
-  R.p68 = { tavDoor: Wd(tavDoor.x, tavDoor.z), libDoor: Wd(libDoor.x, libDoor.z), lockDoor: Wd(lockDoor.x, lockDoor.z), ...(embDoor ? { embDoor: Wd(embDoor.x, embDoor.z) } : {}), hqGate: Wd(GATE, FZ1), pier: { ...P68_PIER }, setBoat: (on) => { boat.visible = !!on; } };
+  R.p68 = { tavDoor: Wd(tavDoor.x, tavDoor.z), libDoor: Wd(libDoor.x, libDoor.z), lockDoor: Wd(lockDoor.x, lockDoor.z), ...(embDoor ? { embDoor: Wd(embDoor.x, embDoor.z) } : {}), hqGate: Wd(GATE, FZ1), hqDoor: Wd(GATE, FZ1 + 0.6), setGate: (on, now) => gate?.setOpen(on, now), gateOpen: () => !!gate?.open, pier: { ...P68_PIER }, setBoat: (on) => { boat.visible = !!on; } };
   S3?.people({ R, rooms, Wd, doors: { tav: tavDoor, lock: lockDoor, lib: libDoor } });   // (stage 3: the island's residents, principal68s3.js)
   R.ferry = { group: ferry, setVisible(b) { ferry.visible = !!b; } };   // (travelfilm.js vehicleOf: the craft at Port-Belooga's pier)
   return { p68: R, ...rooms };

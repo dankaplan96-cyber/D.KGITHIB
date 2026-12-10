@@ -147,14 +147,26 @@ export function restoreBulbs() {
   for (const m of DIM289) { const u = m.userData; u.f319 = 1; m.emissiveIntensity = u.e289; if (u.g315) { m.color.copy(u.c315); m.emissive.copy(u.ec315); } }
   DIM289.clear();
 }
-function dayBulbs(A, k) {
+// PERF-RESEARCH-613 §13 (drawbatch.js LOOK613, `?perf613lamp=old`): each bulb's material is marked a lamp's glass
+// (`look613`: a draw batch folds it again with its new look at its area's next settle point) and whether the hour's share
+// stands still: at either end (out by day, lit at night) or the same as on the area's last frame (a sky pinned at an
+// hour); not on the dusk's or the dawn's ramp, where it changes every frame (`steady613`). `keep`: the look applied
+// again (hourLook) without counting a frame.
+const mark613 = (A, k, f, keep) => {
+  if (keep) return;
+  const st = f === 0 || f === 1 || A.f613 === f; A.f613 = f; A.k613 = k;
+  for (const m of A.bulbs) { const u = m.userData; u.look613 = true; u.steady613 = st; }
+};
+function dayBulbs(A, k, keep = false) {
   if (!A.bulbs) return;
   if (!LAMPS315) {
     const f = DAY289 + (1 - DAY289) * Math.min(1, Math.max(0, k));
+    mark613(A, k, f, keep);
     for (const m of A.bulbs) { m.emissiveIntensity = m.userData.e289 * f; DIM289.add(m); }
     return;
   }
   const f = Math.min(1, Math.max(0, k));
+  mark613(A, k, f, keep);
   for (const m of A.bulbs) {
     const u = m.userData;
     if (u.g315) { m.emissive.copy(WARM315); m.color.copy(u.c315).lerp(GLASS315, 0.9 * f); m.emissiveIntensity = Math.max(E315, u.e289) * f; }
@@ -167,6 +179,9 @@ function dayBulbs(A, k) {
     DIM289.add(m);
   }
 }
+// (PERF-RESEARCH-613 §13: an open-air area's bulbs given the look of the hour they were last shown at, again — before its
+//  draw batches take back the pieces that left: a room on the way restores every bulb's glow, main.js prepSteps)
+export function hourLook(root) { const A = root && DONE.get(root); if (A?.bulbs && !A.inside && A.k613 != null) dayBulbs(A, A.k613, true); }
 export const LAMP_MAX = 16;
 // (QUALITY-294: Balanced half way, 12 outdoors and 5 in a room: each lamp in the term is a loop step for every lit pixel)
 // (LOW-613: the new Low — 'low613' — half way, 6 outdoors and 3 in a room, instead of the old Low's flat pools: its night

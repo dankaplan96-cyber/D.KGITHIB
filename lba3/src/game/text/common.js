@@ -1,6 +1,7 @@
 // Shared story texts: chapter titles, generic NPC lines, journal/inventory UI.
 import { STR } from '../i18n.js';
 import '../he-text.js';   // (HE-TEXT: the Hebrew of these lines; a key missing there shows the English)
+import { old613 } from '../text613.js';   // (TEXT-613: ?text613=old puts the old lines back)
 
 Object.assign(STR.en, {
   chapter_n: 'Chapter {n}', menu_cancel: 'Cancel',
@@ -75,6 +76,7 @@ Object.assign(STR.en, {
   set_h_fps_auto: 'Draws as often as the screen allows.', set_h_fps_60: 'At most 60 frames a second.', set_h_fps_30: 'An even 30 frames a second: less work for the computer (a laptop on battery runs cooler and quieter). The game runs at the same speed; motion is less fluid than at 60.',
   set_h_vis_2026: 'Full lighting and view distance.', set_h_vis_1997: 'Low resolution, near fog and hard camera cuts, as in 1997.',
   set_h_hud_lba: 'Life, magic and kashes appear only when they change.', set_h_hud_modern: 'Life, magic, minimap, behaviours and weapon stay on screen.',
+  set_h_hud_modern_touch: 'Life, magic, behaviours and weapon stay on screen.',   // (UI-613 part 2: no minimap on touch)
   set_h_wx_on: 'Outdoors, rain, wind and the light of the day change as you play.', set_h_wx_off: 'Clear skies and steady light.',
   set_h_music: 'Music volume.', set_h_sfx: 'Footsteps, blows, doors and other sounds.', set_h_voice: 'Character voices. Their words are always written on screen.',
   // (DUB-ALL, the user 30.11: two styles: the real English voices and Twinsunian, the babble; Classic left the menu)
@@ -105,6 +107,8 @@ Object.assign(STR.en, {
   inv_hint_keys: '{move}: select · {close}: close', inv_use: '{k}: use', inv_hint_touch: 'Tap an item to look at it.',
   // INVENTORY-CALM: the window's two tabs, an item's whole text on demand, the journal led by the current goal
   inv_more: 'More', inv_less: 'Less', inv_use_btn: 'Use', inv_prev: 'Previous page', inv_next: 'Next page',
+  // TEXT-613: the one how-to of the weapons on the wheel, at the end of their card's text ({w} the wheel's key, {a} attack's)
+  inv_how_wheel: 'Take it in hand with Use or the weapon wheel ({w}), then attack ({a}).',
   inv_hint_touch_j: 'Tap a section to read it.', jr_now: 'Now', jr_empty: 'Nothing written yet.',
   it_medallion: 'Medallion', itd_medallion: "Sendell's medallion. It has felt warm ever since the well.",
   it_ball: 'Magic Ball', itd_ball: 'Throw it with {k}; hold to aim, release to throw. Each throw costs a magic point: with magic it bounces four times, without it comes straight back. It brings back bonuses it touches and activates mechanisms. Your behaviour changes how it flies.',
@@ -121,26 +125,27 @@ Object.assign(STR.en, {
   it_evacplan: 'Evacuation Plan', itd_evacplan: "Vesk's plan. It covers only 30% of the people.",
   pr_j_well: 'The well in the square has run dry.', pr_j_key: 'Mira gave me the key to the well lid.', pr_j_rope: 'Xil gave me a rope ladder.',
   pr_j_cave: 'At the bottom of the well: warm water, crystals and crystal mites.', pr_j_sendell: 'Sendell spoke to me: "Someone has reached her."',
+  know_head: 'What we know:',   // (TEXT-613: the label over each know_ line, drawn by the journal: inventory.js jline)
   // P83 / S-2: "What we know", one line at the top of each chapter's journal page: the mechanism that chapter showed,
   // once it has shown it (story/index.js KNOW). No spoilers past the chapter.
-  know_well: 'What we know: something deep under Citadel is warming the water, and humming crystals grow where it is warm. Sendell says someone has reached "her".',
-  know_project: 'What we know: the Project\'s bore took our water to get at the planet\'s heat, and FunFrock\'s old valves gave it back hot. Vesk\'s instruments grumble about a "shell" under the bore, and his ships carry three people in ten.',
-  know_zeelich: "What we know: Vesk's bore is drilling into a shell under Twinsun; backed out halfway it cracks it, run backwards it patches it. He steers it from his platform on Zeelich, behind a shield the three mills feed, and Baldino's override key opens it once they are braked.",
-  know_zeelich_done: "What we know: Vesk's bore is drilling into a shell under Twinsun; backed out halfway it cracks it, run backwards it patches it. The shaft at our station is sealed from below, and only a code sent by every Project station at once opens it.",
-  know_dig: 'What we know: the shell breathes out its heat through five vents. The Project is closing them by drawing all the heat to Citadel; open them, and the shell can breathe.',
-  know_steam: "What we know: the desert vent comes up under Dallan's capped test bore. Opened fast, its steam would boil the oasis, so FunFrock's old condensers take it instead.",
-  know_pass: 'What we know: the same heat reaches the Hamalayi, and the ice is melting from below. The second vent is under it, near the old Observatory.',
-  know_observatory: 'What we know: Sendell has been holding the shell together alone, with her own light, and she is fading. Each vent we open eases the quakes for a while.',
-  know_evacuation: "What we know: Vesk is sending every watt to the bore: full depth in three days. Only Zeelich's council can overrule him, and Zoé's lighthouse transmitter reaches their chamber.",
-  know_council: "What we know: a stop holds the drill and buys us some days, but it heals nothing, and the knocking goes on. Only the bore's own switch, at the bottom of the shaft, can run it backwards, and its blast doors open to a code from every station at once.",
-  know_council_b: "What we know: only the console at the bottom of the shaft can switch the bore. The shaft's doors open only to a code from every Project station at once.",
-  know_throttle: 'What we know: since the stop nothing evens out the kicks, but Oren, the voice in the Balance Works governors, can hold water still. The B-7 lets a station refuse the control room, as long as a hand stays on its lever.',
-  know_ballastra: "What we know: Oren keeps Ballastra's water, and the lower row's young ones sleep in his keeping. Someone here buys every Balance Works coil for the Project and none of the regulators the network needs.",
-  know_balances: "What we know: Vesk's standing order buys the coils and none of the regulators, though the House's own bench passed the B-7. Tessa's B-8 has a plain brass lever that Oren can't hold, so each band is set by hand, from its neighbour's need.",
-  know_survey: 'What we know: Oren keeps the 304 sleepers warm. One wakes when the family asks: the keepers shut the ring, Oren warms, and hands take turns on the lever for an hour.',
-  know_network: "What we know: five relays, each run on what its station has, must hold one signal together for a minute to open the shaft's blast doors. Each needs a friend standing by it.",
-  know_shell: 'What we know: a child of this world sleeps under the shell, not ready to wake. A stop only holds her cracks; the bore turned into a shield closes them.',
-  know_core: "What we know: three pylons around the core turn the bore into a shield, each powered from above: Zoé's signal, Mira's valves and Oku's mills.",
+  know_well: 'Something deep under Citadel is warming the water, and humming crystals grow where it is warm. Sendell says someone has reached "her".', o613_know_well: 'What we know: something deep under Citadel is warming the water, and humming crystals grow where it is warm. Sendell says someone has reached "her".',
+  know_project: "The Project's bore took our water to get at the planet's heat, and FunFrock's old valves gave it back hot. Vesk's instruments grumble about a \"shell\" under the bore, and his ships carry three people in ten.", o613_know_project: 'What we know: the Project\'s bore took our water to get at the planet\'s heat, and FunFrock\'s old valves gave it back hot. Vesk\'s instruments grumble about a "shell" under the bore, and his ships carry three people in ten.',
+  know_zeelich: "Vesk's bore is drilling into a shell under Twinsun; backed out halfway it cracks it, run backwards it patches it. He steers it from his platform on Zeelich, behind a shield the three mills feed, and Baldino's override key opens it once they are braked.", o613_know_zeelich: "What we know: Vesk's bore is drilling into a shell under Twinsun; backed out halfway it cracks it, run backwards it patches it. He steers it from his platform on Zeelich, behind a shield the three mills feed, and Baldino's override key opens it once they are braked.",
+  know_zeelich_done: "Vesk's bore is drilling into a shell under Twinsun; backed out halfway it cracks it, run backwards it patches it. The shaft at our station is sealed from below, and only a code sent by every Project station at once opens it.", o613_know_zeelich_done: "What we know: Vesk's bore is drilling into a shell under Twinsun; backed out halfway it cracks it, run backwards it patches it. The shaft at our station is sealed from below, and only a code sent by every Project station at once opens it.",
+  know_dig: 'The shell breathes out its heat through five vents. The Project is closing them by drawing all the heat to Citadel; open them, and the shell can breathe.', o613_know_dig: 'What we know: the shell breathes out its heat through five vents. The Project is closing them by drawing all the heat to Citadel; open them, and the shell can breathe.',
+  know_steam: "The desert vent comes up under Dallan's capped test bore. Opened fast, its steam would boil the oasis, so FunFrock's old condensers take it instead.", o613_know_steam: "What we know: the desert vent comes up under Dallan's capped test bore. Opened fast, its steam would boil the oasis, so FunFrock's old condensers take it instead.",
+  know_pass: 'The same heat reaches the Hamalayi, and the ice is melting from below. The second vent is under it, near the old Observatory.', o613_know_pass: 'What we know: the same heat reaches the Hamalayi, and the ice is melting from below. The second vent is under it, near the old Observatory.',
+  know_observatory: 'Sendell has been holding the shell together alone, with her own light, and she is fading. Each vent we open eases the quakes for a while.', o613_know_observatory: 'What we know: Sendell has been holding the shell together alone, with her own light, and she is fading. Each vent we open eases the quakes for a while.',
+  know_evacuation: "Vesk is sending every watt to the bore: full depth in three days. Only Zeelich's council can overrule him, and Zoé's lighthouse transmitter reaches their chamber.", o613_know_evacuation: "What we know: Vesk is sending every watt to the bore: full depth in three days. Only Zeelich's council can overrule him, and Zoé's lighthouse transmitter reaches their chamber.",
+  know_council: "A stop holds the drill and buys us some days, but it heals nothing, and the knocking goes on. Only the bore's own switch, at the bottom of the shaft, can run it backwards, and its blast doors open to a code from every station at once.", o613_know_council: "What we know: a stop holds the drill and buys us some days, but it heals nothing, and the knocking goes on. Only the bore's own switch, at the bottom of the shaft, can run it backwards, and its blast doors open to a code from every station at once.",
+  know_council_b: "Only the console at the bottom of the shaft can switch the bore. The shaft's doors open only to a code from every Project station at once.", o613_know_council_b: "What we know: only the console at the bottom of the shaft can switch the bore. The shaft's doors open only to a code from every Project station at once.",
+  know_throttle: 'Since the stop nothing evens out the kicks, but Oren, the voice in the Balance Works governors, can hold water still. The B-7 lets a station refuse the control room, as long as a hand stays on its lever.', o613_know_throttle: 'What we know: since the stop nothing evens out the kicks, but Oren, the voice in the Balance Works governors, can hold water still. The B-7 lets a station refuse the control room, as long as a hand stays on its lever.',
+  know_ballastra: "Oren keeps Ballastra's water, and the lower row's young ones sleep in his keeping. Someone here buys every Balance Works coil for the Project and none of the regulators the network needs.", o613_know_ballastra: "What we know: Oren keeps Ballastra's water, and the lower row's young ones sleep in his keeping. Someone here buys every Balance Works coil for the Project and none of the regulators the network needs.",
+  know_balances: "Vesk's standing order buys the coils and none of the regulators, though the House's own bench passed the B-7. Tessa's B-8 has a plain brass lever that Oren can't hold, so each band is set by hand, from its neighbour's need.", o613_know_balances: "What we know: Vesk's standing order buys the coils and none of the regulators, though the House's own bench passed the B-7. Tessa's B-8 has a plain brass lever that Oren can't hold, so each band is set by hand, from its neighbour's need.",
+  know_survey: 'Oren keeps the 304 sleepers warm. One wakes when the family asks: the keepers shut the ring, Oren warms, and hands take turns on the lever for an hour.', o613_know_survey: 'What we know: Oren keeps the 304 sleepers warm. One wakes when the family asks: the keepers shut the ring, Oren warms, and hands take turns on the lever for an hour.',
+  know_network: "Five relays, each run on what its station has, must hold one signal together for a minute to open the shaft's blast doors. Each needs a friend standing by it.", o613_know_network: "What we know: five relays, each run on what its station has, must hold one signal together for a minute to open the shaft's blast doors. Each needs a friend standing by it.",
+  know_shell: 'A child of this world sleeps under the shell, not ready to wake. A stop only holds her cracks; the bore turned into a shield closes them.', o613_know_shell: 'What we know: a child of this world sleeps under the shell, not ready to wake. A stop only holds her cracks; the bore turned into a shield closes them.',
+  know_core: "Three pylons around the core turn the bore into a shield, each powered from above: Zoé's signal, Mira's valves and Oku's mills.", o613_know_core: "What we know: three pylons around the core turn the bore into a shield, each powered from above: Zoé's signal, Mira's valves and Oku's mills.",
 });
 
 // DIALOGUE-EDIT: Citadel's people in the chapters that have no line of their own for them (prologue.js baseTalk reads
@@ -193,3 +198,4 @@ Object.assign(STR.en, {
   idle_lulu_evacuation: "Tim pushes the cart, I steer it. Whoever steers is in charge.",
   idle_lulu_network: "Arthur's helping Baldino and he won't tell me how. That means it's a radio.",
 });
+old613();

@@ -460,7 +460,228 @@ same two that failed once before this change, and each passes when run alone, wi
 with the integration branch merged in, not with this change, which takes 13 to 20 off each. Not fixed here: it is
 that branch's content, and its ceilings to restate.
 
-## 12. Look-neutral savings still open (10.12, after the laptop run of build 0.50.0)
+## 12. The main pass's draws from up top: what raised them (`?perf613lift=old`)
+
+*Automated runtime only (SwiftShader): draw counts and pixels, no GPU time, no frame times.*
+
+`draws-up-top` (High, 1280×720) failed its ceilings (set 28.11 at `0d4e83a2e`; §11's last paragraph). Question: which
+content raised them, and can any of it be folded without a change in the picture.
+
+**By release.** The current test copied into a checkout of each commit, one boot each (`NOAB=1`: the far batches'
+A/B left out), worst heading of 8, main-pass draws:
+
+| commit | street | lane | plateau | depot | station |
+|---|---|---|---|---|---|
+| `0d4e83a2e` (the ceilings' commit) | 306 | 275 | 453 | 483 | 471 |
+| v223 `c86206ecf` | 341 | 313 | 529 | 557 | 545 |
+| v226 `8bde7120f` | 341 | 314 | 528 | 556 | 543 |
+| v228 `2f1cccbf2` | 341.5 | 318 | 527 | 556 | 543.25 |
+| v229 `10c80a536` | 341.5 | 318 | 522 | 552 | 538.25 |
+| v230 `e5f09b6fd` | 338.5 | 316 | 521 | 549 | 537.25 |
+| v231 `da8f69d1b` (§11's arrays on) | 328 | 304 | 505 | 532 | 519.25 |
+| the same, `?perf613na=old` | 341 | 318 | 523 | 552 | 538.25 |
+| the same with this section's change | 322 | 300 | 496 | 523 | 510.25 |
+| the same, `draws-up-top` itself (with its far A/B) | 322 | 299 | 494 | 523.5 | 510 |
+
+All the rise is between `0d4e83a2e` and v223 (+35 to +76); after it the counts are flat or falling. The ceilings
+(`BEFORE`: 310 / 278 / 472 / 502 / 490) are 28.11's counts with the far batches off; the test measures with them on,
+whose 28.11 counts were 305.5 / 277 / 453 / 484 / 470.5 (its own comment), as measured here.
+
+**What, inside that window.** At v231, the worst heading of each place, one switch off at a time (v231 328 / 302 /
+503 / 534 / 518; `0d4e83a2e` 307 / 277 / 452 / 486 / 470):
+
+| switch off | street | lane | plateau | depot | station | what it is |
+|---|---|---|---|---|---|---|
+| `lifts69=old` | −19 | −12 | −31 | −31 | −32 | LIFTS-69: Citadel's harbour and headland lifts |
+| `lampday289=old` | −8 | −5 | −14 | −14 | −14 | LAMPDAY-289: the street lamps' glass by day |
+| `light=old` | −7 | −5 | −14 | −13 | −14 | the same glass (LAMPS-315's switch) |
+| `peoples512`, `citadel72`, `chars168`, the people's looks, the window scenery, each | −4 to +2 | −1 to +1 | −1 to +3 | −1 to +2 | −2 to +4 | no effect (one boot's spread) |
+| all the approvals off at once | −26 | −17 | −46 | −46 | −46 | within 8 of `0d4e83a2e` |
+
+The rest is people: the plateau's worst view draws 23 more people's parts than at `0d4e83a2e` (Zed 6, Gleb 5, Amos 4,
+Felix 3, Tosk 1, several others 1 each), which §11's arrays (−20 there) about offset; and a few small kits: the
+sleepers' Zzz sprites (3, `actors.js`), the boat stage (2), the city dressing, the cart stops, the sewers' key box.
+
+**1. The lifts (fixed, `?perf613lift=old`).** Citadel's two lifts were built in `Story.update` on his first frame
+outdoors (`Lifts69.ensure`), after `Game.init` had made the town's draw and shadow batches: every part was drawn
+alone, the fixed frame (3 meshes of merged members), the bell and the two sign boards included. Now
+`Lifts69.prebuild()` builds Citadel's in Story's constructor, before those batches; the parts that move or toggle (the
+deck and all on it, the rope, the wheel, the landing gates, the call levers' handles) are marked `userData.keep`, which
+both `drawbatch.js` and `shadowcull.js` read: they are drawn and cast on their own as before. An isle's lift is still
+built on his first visit. Source: `src/game/lifts69.js` (`LIFT613`, `prebuild`, `ensure(at)`, `objs`), `src/game/story/index.js`,
+`src/engine/shadowcull.js` (`fullDetail`).
+
+Built before the area's shadow batches, the lifts' pieces would also have come under two rules the old build never
+applied to them, being added after the area's lists were made: the distance detail (Balanced and below hide a small
+piece far from the camera) and, for the parts that cast on their own, the small casters' shadow distance. A first
+version did, and Balanced lost a few small far parts (its gain was about twice High's). Now each mesh of Citadel's
+lifts carries `userData.fullDetail`, which `shadowcull.js` reads in three places: such a piece is not in the distance
+detail's lists, and a part that moves casts as built, not in the solo list; a fixed caster's shadow still goes in
+the shadow batch.
+
+`SERVE=1 node tests/perf613-lift.mjs` (640×360; `Q=balanced` for Balanced). **The picture, in one boot** (as §11's
+test): the same frozen frame drawn with the batches rebuilt as they are, then with every one of the lifts' 26 objects
+kept out of them (as the old build drew them), then as they are again:
+
+| view (one boot) | High: main draws, lifts out → in | differing pixels | Balanced: main draws | differing pixels |
+|---|---|---|---|---|
+| the plateau | 446 → 437 | 0 of 230,400 | 408 → 400 | 0 |
+| the street | 308 → 303 | 0 | 291 → 286 | 0 |
+| the harbour lift | 215 → 209 | 0 | 198 → 192 | 0 |
+
+The same frame twice: 0; rebuilt as it was: 0. (A first version of this check found up to 644 differing pixels: the
+lifts' frame lost its shadow. It was the check's own fault: after rebuilding the shadow batches it did not set the
+area the shadow cache reads, so no shadow batch was drawn at all. With `shadowCull.update` after the rebuild: 0. The
+draw batches alone gave 0 from the start.)
+
+**Across boots** (old / new / old, the people hidden): in each view, every mesh of the lifts that the old build drew
+in the main pass or cast a shadow from is drawn (itself or by its batch) and casts (itself or by its shadow batch) in
+the new one: PASS at both presets. Main draws:
+
+| view | High | Balanced |
+|---|---|---|
+| the plateau | 469 / 460 / 470 | 417 / 408 / 416 |
+| the street | 320 / 319 / 320 | 289 / 284 / 289 |
+| the harbour lift | 225 / 220 / 225 | 198 / 192 / 198 |
+| the same, its deck ridden up | 227 / 222 / 227 | 200 / 194 / 200 |
+
+Shadow-pass draws: 14 at High, 1 at Balanced (the static cache), in every view, before and after. Pixels across boots
+are printed for information only: two boots of one build differ by themselves (Twinsen, the water), and in one High
+run the new boot differed from both old ones over the whole frame (about 2,000 to 3,000 pixels against 650 to 850
+between the old ones); cause not examined, not seen in the other High runs. The one-boot check is the proof for the
+batching; the per-mesh check, for the rules above.
+
+Also checked: the lifts stand where they stood (landings, levers, wheel, bell, gates, deck, and 21 / 19 colliders:
+equal new and old); the deck and its parts stay out of the batches on a ride up and back; the headland's bell is in a
+batch, the harbour's is alone of its kind in its 48 m cell (the bell never moves: only its sound plays). Gain: the
+plateau −9 or −10, the harbour lift −5 (High) and −6 (Balanced), the street −5 at Balanced and within the boots'
+spread at High; the five up-top views at High −4 to −9. Of the ~31 draws LIFTS-69 adds at the plateau, about 10 are
+recovered; the rest are the parts that move or toggle, and stay.
+
+**2. The lamps' glass (not implemented, a proposal).** LAMPDAY-289 sets each bulb's emissive intensity by the hour
+(`lightlamps.js` dayBulbs), after the batches are made; `drawbatch.js` `watch()` sees a folded piece's look change and
+releases it for good, so every bulb in view is drawn alone (7 to 14 draws). A fix: on a change of look only (the
+same geometry and matrix), fold the piece again with its new emissive value at the next settle, behind the
+scene-change black, instead of releasing it; and set the lamps' state before the batches are first made. It touches
+batching that works (rooms restore the bulbs and dim them again on the way out, so a naive version releases them
+anyway): it waits for approval.
+
+**3. Proposed ceilings (not changed here).** The worst of the two fix-on runs above: street 322, lane 300, plateau
+496, depot 523.5, station 510.25 (the two runs differ by 0 to 2). As `BEFORE` values (the test adds its own +2):
+322 / 300 / 496 / 524 / 511, so the test passes up to 324 / 302 / 498 / 526 / 513. To name beside them: the
+lifts' moving parts, the lamps' glass by day (until item 2), the townspeople added since 28.11 (Zed, Gleb, Amos,
+Felix, Tosk, the sleepers' Zzz), the boat stage, the cart stops. `UPTOP_MAX` (486, no margin added) fails the same
+way: 498 would match the plateau with the same margin.
+
+Tests: `perf613-lift` PASS at High and at Balanced (with the vertex check: every lift mesh's vertices the same new
+and old); `lifts-69` PASS (A–C, then D–F in a second run: the first was cut by a machine restart); `perf613-shadow`,
+`perf613-settle` PASS; `draws-up-top` FAILs its fixed ceilings as before (the numbers above, measured before
+`fullDetail`: it changes nothing in High's main pass, where the distance detail is off), its far batches' pixel check
+PASS. Not run: `feedback-guard` (not asked), the laptop.
+
+## 13. The lamps' glass by day back in its batches (`?perf613lamp=old`); `draws-up-top`'s ceilings restated
+
+*Automated runtime only (SwiftShader): draw counts and pixels, no GPU time, no frame times.* Both approved by the user
+on 9.12 (§12's items 2 and 3).
+
+**The cause.** LAMPDAY-289 / LAMPS-315 (`lightlamps.js` `dayBulbs`) set each outdoor bulb's look by the hour every
+frame: its emissive strength (out by day), and for the blue street globes their glow's and glass's colour. Citadel's
+draw batches were made during loading, with the glass as built (lit); the title's first frame dimmed it; `drawbatch.js`
+`watch()` saw a folded piece's look change and released it for good. Measured at boot (High): 15 of the 19 glass meshes
+of Citadel's 11 bulb materials were out of their batches, each drawn alone, from the title on (3 more are alone of their
+kind in their cell and never batched; 1 is a moving part).
+
+**The change (`LOOK613`, on by default; `?perf613lamp=old` as before).**
+- `main.js`: just before Citadel's draw batches are made at loading, the frame's light is laid once (`env.update(0)`,
+  `LS.apply(G, 0)`), as the title's first frame lays it, so the glass has the hour's look when it is folded. The lamp scan
+  therefore runs before the batches instead of after them: checked equal across boots (below).
+- `lightlamps.js`: each bulb material is marked `look613` and `steady613` (the hour's share at either end — out by day,
+  lit at night — or the same as on the area's last frame, as with a pinned sky; not on the dusk's or dawn's ramp, where it
+  changes every frame). `hourLook(root)` gives an open-air area's bulbs the look of the hour they were last shown at again.
+- `drawbatch.js`: a folded piece of such glass keeps its look's values (`vals`). `watch()` and the far batches' check keep
+  a piece whose look moved and came back to those values (a room restores every bulb; the open air dims them again on the
+  way out): the same look. At the area's next settle point — a scene change into it, behind the black — a piece whose
+  look changed only (same place, material, geometry, flags and fold twin and layer: so the same batch and the same place
+  in the draw order) and whose hour stands still is folded again with its new look: in the settle (`relook`, its cells
+  rebuilt there) if it was still in its batch, in the return (`readmitSteps`) if it had left, and in the far batches
+  (`farBack`, back in its old place in the batch: NOT TESTED — no glass was in a far batch in any view or step measured;
+  Citadel's far batches hold the same 57 pieces with the switch on and off). A piece whose look differs from its batch's
+  still leaves before the frame is drawn, as before: what a batch draws is always the material's values.
+- `main.js` `prepSteps`: `hourLook(root)` before the return's step, so the glass a room restored is dimmed again first,
+  whatever the order of the hold's frames.
+
+**The picture, in one boot** (`SERVE=1 node tests/perf613-lamp.mjs`, 640×360, High). The game's own scene changes, frame
+by frame (Twinsen's house and out to the plateau), at several hours; then the same frozen frame drawn as the game left
+it (switch on) and as the switch off leaves it (the engine's own path: the switch off, the bulbs restored as a room
+restores them and every piece of the glass nudged in its roughness, which the hour never touches, a frame drawn — all 15
+leave their batches, as the old code let them — then the roughness set back exactly and the glass dimmed to the hour
+again). The test's final run:
+
+| step | the plateau: main draws off → on | pixels differing | the street: off → on | pixels differing |
+|---|---|---|---|---|
+| noon, as booted | 461 → 447 | 0 of 230,400 | 147 → 144 | 0 |
+| night, the hour changed inside (pieces still in their batches: settle) | 465 → 451 | 0 | 146 → 143 | 0 |
+| sunset, changed outside (pieces that had left: the return) | 464 → 450 | 0 | 149 → 146 | 0 |
+| dusk, changed inside | 465 → 451 | 0 | 152 → 149 | 0 |
+| noon, changed inside | 463 → 449 | 0 | 149 → 146 | 0 |
+
+In every step the same frame drawn twice differs by 0 pixels, and drawn again after the pieces rejoin (the return, as a
+scene change runs it) by 0. (A first run without the roughness nudge freed only the 7 blue globes at night — the other
+glass's restored strength is its night strength — and also gave 0 everywhere.) After each scene change the glass is back
+in its batches (15 near, none left out of a near or a far batch) and no piece leaves a batch on the first 30 frames in
+view; each hour changed inside folded 15 again in the settle (`relooked`), the change outside brought them back in the
+return.
+
+**Across boots** (default and `?perf613lamp=old`, the sky pinned at night by the square's statue, 200 frames): the lamps
+found are the same — Citadel's census (59 sites, 57 with a bulb, 6 builders' lights, 25 dim, 59 pools, 57 halos), every
+site's place, light colour, halo and dim flag, all 53 lamp markers (place, strength), the 11 glass materials, the 4 real
+lights lit on the square (place and strength) and every lamp's far / real / term shares: equal. The plaza lamp's light
+(LAMP-613) is therefore unchanged. The house's first frames after New Game: 0 pieces leave its batches in both boots.
+
+**The five views from up top** (`draws-up-top`, High 1280×720, its far batches on, worst heading of 8, main draws):
+
+| | street | lane | plateau | depot | station |
+|---|---|---|---|---|---|
+| `?perf613lamp=old` | 323 | 299 | 495 | 524 | 510 |
+| on, run 1 | 316.5 | 294 | 481 | 510 | 495.5 |
+| on, run 2 | 316 | 294 | 480 | 511.5 | 496 |
+| gain | −6.5 | −5 | −14 | −12.5 | −14 |
+
+The far batches' pixel check of that suite: 0 changed pixels at every place, both switches.
+
+**The ceilings (approved by the user, 9.12).** `BEFORE` is now the worst of the two runs above — street 316.5, lane 294,
+plateau 481, depot 511.5, station 496 — with the test's own +2 kept; `UPTOP_MAX` 513.5, the worst up-top view (the depot)
++ 2, as 484 → 486 was set on 28.11 (§12's proposed 498 was the plateau's: it would fail at the depot). The comment beside
+them names what raised them since 28.11: Citadel's lifts' moving parts, the townspeople added since (Zed, Gleb, Amos,
+Felix, Tosk, the sleepers' Zzz sprites), the boat stage, the cart stops; the lamps' glass no longer (folded again here).
+The check's label now prints its before from `BEFORE`.
+
+**Limits.** The gain holds by day and at night from boot, or from the first scene change into the area after the hour
+settled. If the hour moves while he stays outdoors (dusk and dawn), the glass leaves its batches as before and comes
+back only at the next scene change into the area; a save loaded at another hour likewise. The ramp itself (the
+weather's clock moving the hour, `steady613` false) is NOT TESTED: the tests run with the weather off and the sky pinned;
+there the glass is not folded again and leaves as before. Under the tests' fixed stepping (`testFreeze`) there is no
+settle point: what `draws-up-top` counts is the state from boot (noon).
+
+**A cost left (for a decision, not changed).** The frame the hour changes while he stands outdoors, the glass that is
+folded leaves and its cells are rebuilt in that drawn frame. Measured, noon → sunset on the plateau after one real door
+round trip at noon (two boots each): with the switch, 15 pieces leave, 10 batches remade, 103,390 vertices merged again;
+with `?perf613lamp=old`, 8 pieces (the glass whose strength alone changes: the old return already took it back), 7
+batches, 85,836 vertices. That frame took 103 and 86 ms with the switch, 115 and 57 ms without (SwiftShader on this
+shared machine: the spread is wider than the difference). It happened before the change too, once a day for most of the
+glass; the switch adds the 7 blue globes to it.
+
+Tests (the final tree): `perf613-lamp` PASS (45 checks; three runs, the last on the final test, every pixel comparison 0
+in each); `draws-up-top` PASS with its new ceilings (a third run:
+316 / 294 / 480 / 509.75 / 496, 11 checks; far batches' pixels 0); `perf613-settle` PASS (12), `perf613-shadow` PASS
+(11), `lamp613` PASS (3: the plaza's globes lit at night, the statue's included), `feedback-guard` with `ONLY=LAMPS
+CHAPTERS=2,3` PASS (2: no lamp lit at noon, lit at night; a filtered run, not the full guard). `arrival-steps` (it runs
+the settle and return this change touches): FAIL 2 of 13, the same two with `?perf613lamp=old` on this tree and the same
+numbers (not run at `38e7dd85b` itself; they need an owner): A, Desert Island's staged draw batches against the one-step build (76
+batches / 444 pieces against 75 / 446; the shadow batches equal), and B, one piece leaving Desert Island's batches on the
+21st frame in view; not examined here. Not run: the full `feedback-guard` (the user's rule), the laptop.
+
+## 14. Look-neutral savings still open, and the draw counts attributed (10.12, after the laptop run of build 0.50.0)
 
 *Automated runtime only (SwiftShader) unless it says laptop. Counts and pixels, no GPU milliseconds.* Balanced stays as it is
 (the user, 10.12: keep it; the shadow map of Medium is not taken). Nothing here changes what the player sees.

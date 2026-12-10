@@ -2132,3 +2132,90 @@ Shared files, to keep merges clean:
 
 **Paste line for the local agent (current):** "תעשה git pull וקרא את 'Who works on what, 7.12' בסוף CLOUD_ORDERS.md. בצע ORDER-141 (כלי רכב וסירות) ואחריה ORDER-142 (צמחים וטבע), כל אחת בענף משלה. בלנדר בלבד, לא למקם כלום במשחק, לא לגעת באי המרכזי. דחוף כשמוכן."
 **Paste line for the Fable agent (current):** "Do git pull of ccr-c1c2c4b9-dep6ed and read 'Who works on what, 7.12' at the end of tools/testlab/CLOUD_ORDERS.md: you own only the principal68 files listed there, registry rows 230–239. Then #68 stage 3 as given (people, lawns, the pier)."
+
+## Status 9.12 (cloud)
+- Merged: `local/order-136c` (the moles' brows on the skin, 13 models; thank you) and the **EYES-BONE** patch
+  (`characters.js`, with `?eyesbone=old`; no model in `assets/poly` has eye groups off the head today, so nothing changes
+  until Gleb's).
+- **DOME-TEX:** the patch no longer applies (`dome209.js` moved on); the cloud will redo it by hand. Nothing for you.
+- **ZOE-TOP-SOFT (`local/zoe-soft`):** the user approved it (9.12); merged.
+- **The brows of Snuff, Bzizz and Gleb:** the cloud's (a per-model band in `autoBrowIdx`), after Gleb's eye parts.
+
+### ORDER-145 (9.12): Gleb's eye parts (Blender only)
+After `git pull` of `ccr-c1c2c4b9-dep6ed` (EYES-BONE is in): `python tools/blender/eyeparts136.py assets/poly sphero2`, as
+you planned. Check in the game that Gleb's eyes sit where they were, blink and look about (default and `?eyesbone=old`
+side by side), a before|after picture `captures/eyes136/gleb-before-after.jpg`, the FACES-136 follow-up section, and push
+`local/order-145`. No measurements; not while the user plays.
+
+**Paste line for the local agent (superseded below):** "תעשה git pull של ccr-c1c2c4b9-dep6ed וקרא את 'Status 9.12' בסוף CLOUD_ORDERS.md. בצע ORDER-145: חלקי העיניים של גלב (sphero2) עם eyeparts136.py, תמונה לפני/אחרי, ודחוף ל־local/order-145. בלנדר בלבד, בלי מדידות, ולא כשאני משחק."
+
+### ORDER-146 (9.12): the main island's own pieces (Blender; after 145)
+The user, 9.12, looking at the island beside Citadel: it is emptier and plainer. A cloud worker is filling it now (P68
+stage 7, `src/game/principal68s7.js`) with the kits that exist. This order gives the island pieces of **its own**, so it
+does not read as Citadel again. ORDER-122's kit rules (Citadel's kit language, the four shared materials, vertex colours
+with the soft AO, box colliders and named spots in userData, under 600 triangles a piece, three variants of any
+many-copy piece, `i % 3`), in a new `assets/poly/kit146.json`. **Do not place anything** (`src/game/principal68*.js` is
+the cloud's; the stage-7 worker is in it now).
+1. A market stall with a cloth awning in the island's palette (stone-grey, thatch-gold, the tavern's red), two sizes,
+   with a counter spot and a seller's stand spot; crates and baskets of its goods (fish, bread, flowers) as separate pieces.
+2. A green's fountain (a round stone basin, a spout spot for water), and a smaller drinking well with a bucket.
+3. A signpost with three arms (blank boards, the cloud writes on them), a notice board, a lamp-post in the island's
+   style (a lamp spot for the cloud's light).
+4. A flower cart and a hand cart (wheels as their own parts), a bench with a back, a low stone wall section (straight
+   and corner) and a garden gate.
+5. Paving: a flagstone path tile and its edge, a cobble square tile, made to tile without seams (the cloud lays them).
+Pictures: `captures/kit146/sheet.jpg` (each piece front and three-quarter beside Twinsen for scale), a table of
+triangles per piece, `docs/lba-maturity/KIT-146.md`; push `local/order-146`.
+
+### The measurements are released again (the user, 9.12: "release, when I'm not playing")
+**Only when the user is not playing on that computer; after 145 and 146.** ORDER-107, ORDER-100 and ORDER-116 as
+written above, in that order, **on the current `ccr-c1c2c4b9-dep6ed`**; a switch they name that no longer exists: say
+so and skip it. First, on each machine, once: the menu's performance test from the address `?perf613run` (it saves
+`lba3-perf613-<date>.txt` in Downloads): put that file in `docs/lba-maturity/perf613-runs/` with the machine's name.
+Results in the order's own doc, as written; push each on `local/order-N`. No code changes.
+
+**Paste line for the local agent (current):** "תעשה git pull של ccr-c1c2c4b9-dep6ed וקרא את 'Status 9.12' ומה שאחריו בסוף CLOUD_ORDERS.md. לפי הסדר: ORDER-145 (העיניים של גלב), ORDER-146 (חפצים משלו לאי המרכזי, בלי למקם כלום), ואז המדידות 107, 100, 116 ובדיקת perf613run, רק כשאני לא משחק במחשב. כל הוראה בענף local/order-N משלה."
+
+## Status 10.12 (cloud)
+- Merged 9.12: `local/order-145` (Gleb's eyes) and `local/order-146` (kit146, the main island's pieces). Thank you. The
+  cloud's stage 7b worker on the island is placing from kit146 where it fits; nothing for you there.
+- The measurements (107, 100, 116, `?perf613run`) stay released, **only when the user is not playing**. They can come
+  before or after the two orders below, whichever suits the machine.
+- The user chose three MAGIC-613 proposals (`docs/lba-maturity/MAGIC-613.he.md`): the town answers what Twinsen does,
+  **toys for the ball in the hubs**, a word from home. Toys need pieces: ORDER-147. Chapter 17 starts after v235: ORDER-148.
+
+### ORDER-147 (10.12): toys for the ball (Blender only; do not place anything)
+MAGIC-613 proposal 2: in each hub (Citadel's town, Zeelich's street, Kesh, Lahar) 3–5 things that answer the magic ball
+just for fun. The cloud places them and writes the reactions; this order makes the pieces. ORDER-122's kit rules (the
+four shared materials, vertex colours with the soft AO, under 600 triangles a piece, box colliders and named spots in
+userData), in a new `assets/poly/kit147.json`. **Every moving part is its own mesh with its pivot at its hinge**, named
+`<piece>.<part>`, and the pivot axis in userData (`axis: 'x'|'y'|'z'`), so the cloud can swing/spin/topple it.
+1. A cooking pot hung from a tripod (the pot swings, a `ring` spot for the sound).
+2. A stack of six tin cans on a crate (each can its own part, so they tumble), two label colours.
+3. A weathervane on a short post for a roof (the arrow and the cockerel/fish spin on y), two variants.
+4. Wind chimes (five tubes, each swings) and a hanging shop sign on a bracket (the board swings).
+5. A row of three clay pots on a wall (each pot its own part, rocks and falls), and a bell on a post with its clapper.
+6. Lahar's (the cold isle) own: a hanging fish rack (fish swing) and an ice lantern on a hook (swings).
+Pictures: `captures/kit147/sheet.jpg` (each piece front and three-quarter beside Twinsen, parts shown moved apart in a
+second column), a triangles table, `docs/lba-maturity/KIT-147.md`; push `local/order-147`.
+
+### ORDER-148 (10.12): chapter 17's first pieces (Blender only; after 147; do not place anything)
+The bridge from chapter 16 (`docs/lba-maturity/CH17-30-PLAN.he.md`, "האי נכבה"): the island goes dark, a red distress
+flare from the main island, an envoy with a two-seal letter, and the heat pipe to the island that was never connected.
+Same kit rules, `assets/poly/kit148.json`:
+1. A flare: the launcher (a short brass tube on a stand) and the spent cartridge; a `muzzle` spot.
+2. The envoy's letter: folded, with two wax seals (two colours), and the same letter open (a `text` face, blank, the
+   cloud writes on it); a leather letter case.
+3. The heat pipe: straight, elbow, tee, an end cap, a flange coupling with bolts, a big hand valve (the wheel its own
+   part, pivot on its axis) and a broken, rusted end (the old pipe that never joined). Diameter like the blue pipe of
+   chapter 1 (measure it in the game), three variants of the straight.
+4. A portable heater (the council's cold room), a coal scuttle, a lantern for a dark street.
+Pictures `captures/kit148/sheet.jpg`, triangles table, `docs/lba-maturity/KIT-148.md`; push `local/order-148`.
+
+**Paste line for the local agent (current):** "תעשה git pull של ccr-c1c2c4b9-dep6ed וקרא את 'Status 10.12' בסוף CLOUD_ORDERS.md. לפי הסדר: ORDER-147 (צעצועים לכדור, בלנדר בלבד, בלי למקם), ואז ORDER-148 (החפצים הראשונים של פרק 17). המדידות 107, 100, 116 ו-perf613run נשארות, רק כשאני לא משחק במחשב. כל הוראה בענף local/order-N משלה."
+
+### Status 10.12, later (cloud)
+Merged: `local/order-147` (kit147, the ball toys), `local/order-148` (kit148, chapter 17's first pieces), `local/order-107`
+(the two perf613run files) and the WORLD_ART reports. Thank you. **The measurements are cancelled** (the user, 10.12:
+not needed); 107, 100 and 116 will not be queued again unless the user asks. Chapter 17's pipe follows chapter 1's lane
+pipe (radius 0.11), as you built it. Nothing new for now.

@@ -1,6 +1,7 @@
 // Chapter 10 — "Baldino's Network" (all five islands). English only.
 import { STR } from '../i18n.js';
 import '../he-text.js';   // (HE-TEXT: the Hebrew of these lines; a key missing there shows the English)
+import { old613 } from '../text613.js';   // (TEXT-613: ?text613=old puts the old lines back)
 
 Object.assign(STR.en, {
   n_ilkaradio: 'Ilka (radio)', n_yornaradio: 'Yorna (radio)', n_heskradio: 'Hesk (radio)', n_pimradio: 'Pim (radio)',
@@ -11,16 +12,16 @@ Object.assign(STR.en, {
 
   c10_narr: "Baldino's workshop, hours later. Every bench is covered in wire.",
   c10_narr_exp: "Baldino's workshop again. Every bench is covered in wire.",   // (EXP-1: after chapter 10 "Borrowed Time" of the expanded campaign)
-  c10_bal_1: "Five stations, five friends, one minute. The mains under Citadel, the lighthouse, Oku's old mill on Zeelich, the bore on Desert Island, and Sefa's dome.",
-  c10_bal_2: "My relays hook into each station's old machine and talk through it. When all five talk at once, the shaft's blast doors hear them too.",
-  c10_bal_3: 'Each one runs on what its station has: water, wind, steam, light. Together they hold the signal for one minute, so every station needs a friend standing by it.',
-  c10_tw_b1: "Then we need friends at five stations, and a way to reach them all.",
+  c10_bal_1: "Five stations: the mains under Citadel, the lighthouse, Oku's old mill on Zeelich, the bore on Desert Island, and Sefa's dome.", o613_c10_bal_1: "Five stations, five friends, one minute. The mains under Citadel, the lighthouse, Oku's old mill on Zeelich, the bore on Desert Island, and Sefa's dome.",
+  c10_bal_2: "A relay on each station's old machine, running on what it has: water, wind, steam, light. When all five talk at once, the shaft's blast doors hear them too.", o613_c10_bal_2: "My relays hook into each station's old machine and talk through it. When all five talk at once, the shaft's blast doors hear them too.",
+  c10_bal_3: "For one minute. A relay won't hold on its own, so every station needs a friend standing by it.", o613_c10_bal_3: 'Each one runs on what its station has: water, wind, steam, light. Together they hold the signal for one minute, so every station needs a friend standing by it.',
+  c10_tw_b1: 'How do I reach all five?', o613_c10_tw_b1: "Then we need friends at five stations, and a way to reach them all.",
   c10_bal_pulse1: "And take this: my pulse tool. A little thunder in a box. It stops anything with gears or wires for a few seconds.",
   c10_bal_pulse2: "Nothing alive, mind, and it needs a moment to recharge. Don't wave it at mites and expect miracles.",
   c10_toast_pulse: 'Pulse Tool: hold {k} to choose it',
   c10_bal_4: "The way is already here. Listen.",
   c10_hesk_1: "Hesk here! Got the council's message. Take the ship to Citadel and find me on the plateau by the station. I'll fly you anywhere on Twinsun with a flat bit of ground. Not into space, mind. She's a glider.",
-  c10_bal_after: "Five relays, five friends. And Twinsen, the relays are delicate. Don't throw the ball at them.",
+  c10_bal_after: "The relays are delicate, Twinsen. Don't throw the ball at them.", o613_c10_bal_after: "Five relays, five friends. And Twinsen, the relays are delicate. Don't throw the ball at them.",
 
   c10_hesk_fly: 'Where to?',
   c10_hesk_land: 'Down we go. Mind the step.',
@@ -117,8 +118,9 @@ Object.assign(STR.en, {
   c10_sub_dome: 'The Hamalayi: the dome (Yorna, Pim and Sefa)',
   c10_sub_fly: "(the spaceship to Citadel, then Hesk's glider)",
   c10_obj_platform: 'Meet Baldino at the bore in the station on Citadel',
-  c10_j_plan: "Baldino's plan: five relays at five stations, each powered by what is there (water, wind, steam, light) and each held by a friend, to send one signal at once.",
+  c10_j_plan: "Baldino's plan: a relay at each of five stations (the mains under Citadel, the lighthouse, Oku's mill, the Desert Island bore, Sefa's dome), each held by a friend for one minute, all sending at once.", o613_c10_j_plan: "Baldino's plan: five relays at five stations, each powered by what is there (water, wind, steam, light) and each held by a friend, to send one signal at once.",
   c10_j_fly: "Hesk offered to fly me anywhere on Twinsun in his glider. Between the planets I take the spaceship.",
   c10_j_all: "Oku, Mira, Zoé and Arthur, Ilka and Dallan, and Pim and Sefa held their stations for a minute, and the shaft's blast doors ground open. Vesk is at the bottom with the only console that can turn the bore around.",
   it_relay: 'Relay', itd_relay: "Baldino's relays: a box, a mast, a bit of genius.",
 });
+old613();

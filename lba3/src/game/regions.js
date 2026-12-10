@@ -168,7 +168,7 @@ function groupDefs() {
   add('ballastra', ['ballastra', 'bl_shed'], buildBallastra, buildBallastraSteps);   // (EXPANSION W-1: Float Harbor and Tessa's shed, src/game/ballastra/)
   add('bl_arches', ['bl_arches', 'bl_oren', 'bl_mags', 'bl_pump', 'bl_cradles'], buildArches, buildArchesSteps);   // (EXP-3: + the Cradle Hall)   // (EXPANSION W-2: the Arch District and its three rooms, src/game/ballastra/)
   add('bl_gardens', ['bl_gardens', 'bl_tunnel', 'bl_kiln', 'bl_house'], buildGardens, buildGardensSteps);   // (EXP-3: + the House of Balances)   // (EXPANSION W-3: the Water Gardens, the service tunnel and Corvin's kiln, src/game/ballastra/)
-  add('p68', ['p68', 'p68_tavern', 'p68_library', 'p68_lock', 'p68_embassy'], buildP68);   // (#68, ORDER-89: Principal Island, twelve years on: the blockout; its ferry stop only with ?principal68=1)
+  add('p68', ['p68', 'p68_tavern', 'p68_library', 'p68_lock', 'p68_embassy', 'p68_hq'], buildP68);   // (#68, ORDER-89: Principal Island, twelve years on: the blockout; its ferry stop only with ?principal68=1)
   add('dome209in', ['dome209in'], (S, P) => ({ dome209in: buildDomeRoom(S, P) }));   // (DOME-209: the slate shrine's inside, on Citadel's west islet; nothing leads to it with ?dome209=old)
   add('otrbar', ['otrbar'], buildOtrBarRoom);   // (ZEELICH-1: Otringal's harbour bar, after LBA2's scene 136)
   add('otrhotel', ['otrhotel'], buildOtrHotelRoom);   // (ZEELICH-1: the Imperial Hotel's lobby at Otringal, after LBA2's scene 81)

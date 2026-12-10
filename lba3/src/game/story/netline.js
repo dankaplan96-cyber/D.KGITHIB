@@ -26,6 +26,7 @@ import { handTo, touch } from './reach.js';
 import { buildCodeJoint } from '../codejoint.js';
 import '../text/netline.js';
 import { PX612 } from '../px612.js';   // (PX-612 #2: the lighthouse's one order)
+import { TEXT613 } from '../text613.js';   // (TEXT-613: Mira's "the boy's right" only once she has heard Arthur's count)
 
 // the knocking in chapter 10: three quick knocks, a short gap, a fourth (softer, late), and a rest; a 3 s cycle
 export const FOUR = { cycle: 3.0, at: [0, 0.25, 0.5, 1.3], len: 0.18, soft: 0.6, ok: [1.52, 2.6] };
@@ -303,7 +304,7 @@ export class NetThread {
     const g = this.game, f = this.f;
     this.busy = true;
     g.audio.play('radio');
-    this.ch.chain([['arthurradio', 'nw_ar_1'], ['arthurradio', 'nw_ar_2'], ['hero', 'nw_tw_ar'], ['balradio', 'nw_bal_ar'], ['hero', 'nw_tw_ar2']], () => {
+    this.ch.chain([['arthurradio', 'nw_ar_1'], ['arthurradio', 'nw_ar_2'], ['hero', 'nw_tw_ar'], ['balradio', 'nw_bal_ar'], ['hero', f.nw_gauge === true && TEXT613 ? 'nw_tw_ar2b' : 'nw_tw_ar2']], () => {
       f.nw_arthur = true; this.busy = false; g.updateObjective(); g.save(false);
     });
   }
@@ -315,7 +316,7 @@ export class NetThread {
     const spot = this.miraBoard();
     const read = () => {
       f.nw_gauge = true; if (n) { n.nwWalk = false; n.controlled = false; } this.story.refreshCast();
-      ch.chain([['mira', f.nw_arthur === true ? 'nw_mira_1' : 'nw_mira_1b'], ['narrator', 'nw_gauge'], ['mira', 'nw_mira_2'], ['hero', 'c10_valve_hint']], () => { this.busy = false; g.updateObjective(); g.save(false); });
+      ch.chain([['mira', f.nw_arthur === true ? 'nw_mira_1' : 'nw_mira_1b'], ['narrator', 'nw_gauge'], ['mira', f.nw_arthur === true || !TEXT613 ? 'nw_mira_2' : 'nw_mira_2b'], ['hero', 'c10_valve_hint']], () => { this.busy = false; g.updateObjective(); g.save(false); });
     };
     if (n?.present) this.walkNpc(n, [spot], read); else read();
     return true;

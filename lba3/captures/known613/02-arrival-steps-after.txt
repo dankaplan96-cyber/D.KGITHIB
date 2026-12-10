@@ -1,0 +1,24 @@
+PASS A staged batches = one-step batches (Desert Island: shadow cells, members, vertices, indices; draw batches, pieces, vertices, indices) {"staged":{"shadowCells":131,"shadowMembers":299,"shadowSolo":65,"shadowVerts":528520,"shadowIdx":780444,"drawBatches":74,"drawPieces":444,"drawVerts":505587,"drawIdx":758355},"one":{"shadowCells":131,"shadowMembers":299,"shadowSolo":65,"shadowVerts":528520,"shadowIdx":780444,"drawBatches":74,"drawPieces":444,"drawVerts":505587,"drawIdx":758355},"slices":{"shadow":12,"shadowMax":21,"draw":22,"drawMax":23},"oneStepMs":{"shadow":107,"draw":144}}
+PASS A the staged builds came in several slices {"shadow":12,"shadowMax":21,"draw":22,"drawMax":23}
+  zeelich: 103 frames, 72 black · 65 steps · shadow batches 10×, longest 15 ms [cell 4.9] · texture layers 2×, longest 12 ms · draw batches 19×, longest 17 ms [array 5.2] · geometry 6×, longest 37 ms · draw batches settle 6×, longest 15 ms [cell part 4.4] · arm profiles 12×, longest 22 ms · batch meshes 1×, longest 0 ms · textures 1×, longest 31 ms · shadow programs 1×, longest 0 ms · shader warm-up 7×, longest 17 ms [compile 10.5] (+1 with programs)
+    steps that compiled programs: shader warm-up 16 ms (+2 programs)
+PASS B zeelich: the arrival came through (in the area, the screen revealed) {"room":"zeelich","revealed":true}
+PASS B zeelich: every batch / settle / layer / warm-up slice ≤ 40 ms []
+PASS B zeelich: no batch build or piece leaving a batch on the first 30 frames in view []
+PASS B zeelich: its shadow and draw batches built in several slices {"shadow batches":{"n":10,"max":15,"total":119,"prog":0,"u":"cell 4.9"},"texture layers":{"n":2,"max":12,"total":18,"prog":0},"draw batches":{"n":19,"max":17,"total":256,"prog":0,"u":"array 5.2"},"geometry":{"n":6,"max":37,"total":94,"prog":0},"draw batches settle":{"n":6,"max":15,"total":75,"prog":0,"u":"cell part 4.4"},"arm profiles":{"n":12,"max":22,"total":168,"prog":0},"batch meshes":{"n":1,"max":0,"total":0,"prog":0},"textures":{"n":1,"max":31,"total":31,"prog":0},"shadow programs":{"n":1,"max":0,"total":0,"prog":0},"shader warm-up":{"n":7,"max":17,"total":95,"prog":1,"u":"compile 10.5"}}
+  desert: 93 frames, 62 black · 47 steps · shadow batches 9×, longest 17 ms [cell 10.5] · texture layers 1×, longest 2 ms · draw batches 13×, longest 34 ms [cell part 26.5] · geometry 6×, longest 31 ms · draw batches settle 3×, longest 13 ms [cell part 4.3] · arm profiles 7×, longest 12 ms · batch meshes 1×, longest 0 ms · textures 1×, longest 21 ms · shadow programs 1×, longest 0 ms · shader warm-up 5×, longest 18 ms [compile 7.2] (+1 with programs)
+    steps that compiled programs: shader warm-up 14 ms (+1 program)
+PASS B desert: the arrival came through (in the area, the screen revealed) {"room":"desert","revealed":true}
+PASS B desert: every batch / settle / layer / warm-up slice ≤ 40 ms []
+PASS B desert: no batch build or piece leaving a batch on the first 30 frames in view []
+  tavern: 93 frames, 62 black · 41 steps · shadow batches 6×, longest 15 ms [cell 6] · texture layers 1×, longest 3 ms · draw batches 15×, longest 27 ms [array 14.9] · geometry 6×, longest 22 ms · draw batches settle 1×, longest 0 ms [check 0.1] · arm profiles 1×, longest 10 ms · batch meshes 1×, longest 0 ms · textures 1×, longest 12 ms · shadow programs 1×, longest 45 ms · shader warm-up 8×, longest 16 ms [compile 12.3]
+PASS B tavern: the arrival came through (in the area, the screen revealed) {"room":"tavern","revealed":true}
+PASS B tavern: every batch / settle / layer / warm-up slice ≤ 40 ms []
+PASS B tavern: no batch build or piece leaving a batch on the first 30 frames in view []
+--- verdict (tests/README.md "Reading a verdict") ---
+functional: 12 passed, 0 failed
+errors:     none
+resources:  no required file missing, 0 optional
+visual:     0 capture(s) written for review, not judged here
+VERDICT: PASS
+ALL PASSED

@@ -4,6 +4,7 @@
 // sunset or dawn: two suns. No new people. Headlines are our own words (LBA2's changing newspapers as an idea only).
 import { STR } from '../i18n.js';
 import '../he-text.js';   // (HE-TEXT: the Hebrew of these lines; a key missing there shows the English)
+import { old613 } from '../text613.js';   // (TEXT-613: ?text613=old puts the old lines back)
 
 Object.assign(STR.en, {
   p_w8_hatch: 'Lift the hatch', p_w8_up: 'Climb the steps', p_w8_down: 'Go down the steps', p_w8_take: 'Take the satchel',
@@ -77,7 +78,7 @@ Object.assign(STR.en, {
   w8h_brix: 'OLD BRIX\'S RADIO FINDS ITS STATION. He eats with neighbours again.',
   // ---- the ending's thanks round: each person helped, once, after the dinner
   w8t_pippa: "Twinsen! The town's still talking about my cart. Here, have an apple. Have two.",
-  w8t_weaver: 'The sail held through the whole blow. I still check it every morning. Thank you for asking what I needed.',
+  w8t_weaver: 'That sail held. I still check the seams every morning.', o613_w8t_weaver: 'The sail held through the whole blow. I still check it every morning. Thank you for asking what I needed.',
   w8t_arthur: 'Lulu wants a rematch every day now. I let her think she might win.',
   w8t_odile: 'Mila on Knartas sent a thank-you letter. Through customs. On the proper form. I nearly cried.',
   w8t_ilka: 'The council read my numbers out loud. Out loud, Twinsen. Thank you for walking the stakes.',
@@ -123,3 +124,4 @@ Object.assign(STR.en, {
   w8o_brix: 'Home: a fourth place at the table, for Old Brix.',
   w8j_thanks: 'People who would like a word: {who}.',
 });
+old613();

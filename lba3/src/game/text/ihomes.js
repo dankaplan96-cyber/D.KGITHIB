@@ -2,6 +2,7 @@
 // the doors kept shut and the keepers (src/game/story/ihomes.js). English only.
 import { STR } from '../i18n.js';
 import '../he-text.js';   // (HE-TEXT: the Hebrew of these lines; a key missing there shows the English)
+import { old613 } from '../text613.js';   // (TEXT-613: ?text613=old puts the old lines back)
 
 Object.assign(STR.en, {
   // ---- the doors kept shut, each with its reason (and a sign on the door)
@@ -84,7 +85,7 @@ Object.assign(STR.en, {
   ih_knartas_37_m14: "Bunks for the late shift, all made. Someone has drawn a gem on every pillow.",
   ih_knartas_28_29: "Trays of raw gems under a lamp, sorted by colour. The sorting room of the dig.",
   ih_knartas_21_19: "A workbench of bent picks waiting to be straightened. The tool mender's shop.",
-  ih_knartas_22_15: "A bed and, beside it, the dig's map pinned to the wall. The foreman sleeps near his work.",
+  ih_knartas_22_15: "The foreman's dig map, pinned beside his bed.", o613_ih_knartas_22_15: "A bed and, beside it, the dig's map pinned to the wall. The foreman sleeps near his work.",
   ih_knartas_16_18: "A bed under a shelf of polished stones. Someone's keepsakes from the dig.",
   ih_knartas_16_24: "A family bed, a toy shovel. Knartas children start digging early.",
   ih_knartas_9_32: "The village hall's lectern. Notices: SHIFT CHANGE AT SIX. SOUP AT GORRIN'S.",
@@ -171,3 +172,4 @@ Object.assign(STR.en, {
   ihk_pigeon: 'Pigeonholes full of letters, sorted by island.',
   ihk_cafetables: 'Small tables, a cup on each. Somebody always comes back for theirs.',
 });
+old613();

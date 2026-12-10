@@ -13,6 +13,7 @@
 //
 // CONTRACT: buildCityDressing(root, physics, W) → W.cityDress = { placed, kinds {name: n}, skipped: ['name (x, z): why'],
 //           items: [{ name, x, z, ry, r | hw, hd }] (each piece placed, BENCHES-1), wallMoved: n (STUCK-320's wall rule) }
+import { CLUTTER613 } from './clutter613.js';   // (CLUTTER-613: `?clutter613=old`)
 import * as THREE from 'three';
 import { mergeStatic } from '../engine/merge.js';
 import * as P from './props.js';
@@ -321,15 +322,18 @@ export function buildCityDressing(root, physics, W) {
     // the doorsteps: milk bottles, a washtub, a broom and bucket, the dairy's churns
     steps('bottleCrate', [['twinsen', 1, 3.1], ['nbr', 1, 3.1], ['pink', -1, 3.1], ['south', 1, 3.1]]);   // (3.1 m along: past the door's lamp and planters, which hid it)
     steps('washTub', [['south', -1, 2.4], ['nbr', -1, 2.2]]);   // (not at Twinsen's: with the crate and the porch post it made a pocket, the stuck sweep's wedge)
-    steps('broomBucket', [['shop', 1, 3.1], ['museum', 1, 3.1], ['bug', 1, 3.1]]);
-    steps('milkCans', [['water', 1]]);
+    steps('broomBucket', [['shop', 1, 3.1], ['museum', 1, 3.1], ...(CLUTTER613 ? [] : [['bug', 1, 3.1]])]);   // (CLUTTER-613: the bug house's stood in its door's tub, between the two doors' tubs and the heat post: left out)
+    steps('milkCans', [['water', 1, CLUTTER613 ? 2.75 : undefined]]);   // (CLUTTER-613: they stood against the door's tub)
     // the square: a florist's corner by the statue, a café table and its board, fruit by the stall, the poster column
     if (W.statue) { const s = W.statue;   // (against the statue's plinth, facing out)
       dress('flowerBuckets', [[s.x - 2.05, s.z + 0.2, s.ry - Math.PI / 2], [s.x + 2.05, s.z - 0.2, s.ry + Math.PI / 2]], { shift: 0, street: -3 }) || dress('flowerBuckets', [[-46.9, -12.4, 0.9]]); }
     { const at = dress('cafeTable', [[-36.6, -13.6, -0.5], [-51.2, -11.8, 0.8], [-37.4, 6.4, 2.6]]);
       if (at) dress('menuBoard', [[at[0] + 1.5, at[1] + 0.5, -0.7], [at[0] - 1.5, at[1] + 0.5, 0.7], [at[0], at[1] + 1.6, 0]]); }
     if (W.stall) { const s = W.stall, c = Math.cos(s.a), n = Math.sin(s.a);
-      dress('fruitCrates', [[s.x + c * 1.9, s.z - n * 1.9, s.a], [s.x - c * 1.9, s.z + n * 1.9, s.a], [s.x + n * 1.6, s.z + c * 1.6, s.a]]); }
+      // (CLUTTER-613: the first place is between the info stand and the stall's heat post, three things in a metre and a
+      //  half; the third is out on the square's open paving, a small crate alone. The stall's other end, or not at all)
+      const fc = [[s.x + c * 1.9, s.z - n * 1.9, s.a], [s.x - c * 1.9, s.z + n * 1.9, s.a], [s.x + n * 1.6, s.z + c * 1.6, s.a]];
+      dress('fruitCrates', CLUTTER613 ? [fc[1]] : fc, CLUTTER613 ? { quiet: true } : {}); }
     // (SIGNS-613: at (-55.4, 27.6) it stood 3.1 m from the lane's HARBOUR notice board, DENSE-512 moved the board there:
     //  two stands of pinned papers side by side. On the square's north-west side now, 16 m from the square's own board)
     dress('posterColumn', SIGNS613 ? [[-52.6, -14.6, 0], [-33.2, -9.8, 0]] : [[-55.4, 27.6, 0], [-52.6, -14.6, 0], [-33.2, -9.8, 0]], { pad: 0.25 });

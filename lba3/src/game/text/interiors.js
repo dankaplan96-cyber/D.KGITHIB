@@ -11,6 +11,7 @@
 // about them than that. The ferry runs between Citadel's harbour and Desert Island; Zeelich is reached by spaceship.
 import { STR } from '../i18n.js';
 import '../he-text.js';   // (HE-TEXT: the Hebrew of these lines; a key missing there shows the English)
+import { old613 } from '../text613.js';   // (TEXT-613: ?text613=old puts the old lines back)
 
 Object.assign(STR.en, {
   n_luc: 'Luc', n_hobb: 'Hobb', n_sanna: 'Sanna', n_fenn: 'Old Fenn', n_kip: 'Kip',
@@ -23,7 +24,7 @@ Object.assign(STR.en, {
   n_zt_guard: 'Council Guard', n_zt_guard2: 'Council Guard', n_rollo_q: 'Rollo', n_pell_q: 'Mrs Pell',   // (WC-4: the same two, in the evacuation's queue)
 
   // ---- Chez Luc
-  rs_luc_dry: "No water in the well, so it's all bottled from the harbour. Prices up, tempers down. Mostly.",
+  rs_luc_dry: "It's all bottled from the harbour now. Prices up, tempers down. Mostly.", o613_rs_luc_dry: "No water in the well, so it's all bottled from the harbour. Prices up, tempers down. Mostly.",
   rs_luc_hot: "Water's back, and it comes out hot. I've stopped boiling the kettle. I just ask the tap nicely.",
   rs_luc_gone: "Everyone saw that light over the old fortress. Nobody agrees what it was. Arguing is good for business.",
   rs_luc_evac: "Lists, ships, shouting. I'm locking the cellar and taking the good glasses. The rest can fend for themselves.",
@@ -206,7 +207,7 @@ Object.assign(STR.en, {
   rs_velo_f1: 'Welcome to Zeelich Spaceport. The clouds outside look soft. They are not.',
   rs_velo_e0: "Quiet in here this week. Twinsun's people come on the Project's ships, and the Project has its own gate.",
   rs_velo_e1: 'Welcome to Zeelich Spaceport. If you came with the Project, the benches outside are yours.',
-  rs_velo_c0: "The council's guards check every departure now. I check the guards. Somebody has to.",
+  rs_velo_c0: 'The guards check the departures. I check the guards.', o613_rs_velo_c0: "The council's guards check every departure now. I check the guards. Somebody has to.",
   rs_velo_c1: 'Tickets at this counter. Permission at that gate. Both of them are slow today.',
   rs_velo_a0: "The council's guards have gone. One left his chair. We are keeping it, just in case.",
 
@@ -233,3 +234,4 @@ Object.assign(STR.en, {
   rs_oshra_f0: "I trade glaze on Citadel. Twinsun's harbour folk drive a hard bargain. I like them.",
   rs_oshra_f1: 'The view from this rail is better than the view from the ship. Do not tell the pilots.',
 });
+old613();

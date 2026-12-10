@@ -6,6 +6,8 @@
 // world's frame (landing, perchPost, prize, nookMouth, door: [x, y, z, a?]).
 import * as THREE from 'three';
 import { VC } from './kit.js';
+import { grained } from './dometex.js';
+import { dome118Plates } from './zfight613.js';   // (ZFIGHT-613: the perch's flagstones apart; ?zfight613=old as before)
 
 export const DOME209 = (() => { try { const v = new URLSearchParams(globalThis.location?.search || '').get('dome209') || ''; return v !== 'old' && v !== '0'; } catch { return true; } })();
 
@@ -20,11 +22,12 @@ export function loadDome118(W, root) {
     const P = unb64(D.pos, Int16Array), N = unb64(D.nrm, Int8Array), C8 = unb64(D.col, Uint8Array);
     const pos = new Float32Array(n * 3), nrm = new Float32Array(n * 3), col = new Float32Array(n * 3);
     for (let k = 0; k < n * 3; k++) { pos[k] = P[k] / 2000; nrm[k] = N[k] / 127; }
+    dome118Plates(pos, D.spots?.landing);
     for (let k = 0; k < n; k++) { _c.setRGB(C8[3 * k] / 255, C8[3 * k + 1] / 255, C8[3 * k + 2] / 255, THREE.SRGBColorSpace); col[3 * k] = _c.r; col[3 * k + 1] = _c.g; col[3 * k + 2] = _c.b; }
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nrm, 3)); g.setAttribute('color', new THREE.BufferAttribute(col, 3));
     g.computeBoundingSphere();
-    const m = new THREE.Mesh(g, VC()); m.name = 'dome118'; m.position.set(ox, oy, oz); m.castShadow = true; m.receiveShadow = true;
+    const m = new THREE.Mesh(g, grained(VC())); m.name = 'dome118'; m.position.set(ox, oy, oz); m.castShadow = true; m.receiveShadow = true;
     root.add(m);
     for (const c of D.colliders) W.physics.add({ ...c, x: c.x + ox, z: c.z + oz, top: c.top + oy, seeThrough: true });
     const spots = {};

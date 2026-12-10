@@ -23,6 +23,7 @@ import * as THREE from 'three';
 import { TrackRunner } from '../../engine/scripts.js';
 import { t } from '../i18n.js';
 import { CHAPTER_AREAS } from '../regions.js';
+import { whereOf, CHAPTER_WHERE } from '../journal613.js';   // (JOURNAL-613: where each journal section takes place)
 import { regionOf } from '../travel.js';
 import { Prologue } from './prologue.js';
 import { Chapter1 } from './chapter1.js';
@@ -100,6 +101,7 @@ import '../text/common.js';
 // (flags.exp_base, main.js migrateSave) goes on as the base game: those four are not in its campaign and its chapters
 // keep their old numbers (BASE_NUMBER). Until a new chapter is written it is an empty shell (ChapterShell) that the
 // story passes straight through.
+const BALLBACK613 = typeof location === 'undefined' || !/[?&]ballback613=old\b/.test(location.search);
 export const ORDER = ['well', 'project', 'zeelich', 'dig', 'steam', 'pass', 'observatory', 'evacuation', 'council', 'throttle', 'ballastra', 'balances', 'survey', 'network', 'shell', 'core', 'home'];
 export const EXP_KEYS = ['throttle', 'ballastra', 'balances', 'survey'];   // (EXP-PLAN-2: the well's chapter is the way home from Ballastra)
 export const BASE_ORDER = ORDER.filter((k) => !EXP_KEYS.includes(k));
@@ -192,6 +194,7 @@ export class Story {
     this.bu = new Bu70(this);   // BU-70 (#70): the Temple of Bù's upper hall and the old landing pad, Desert Island, behind ?bu70=new (bu70.js)
     this.fr = new Francos(this);   // H-15 The Francos' dig, twelve years on: Knartas's diggers and their Great Waker, chapter 4 on (francos.js)
     this.l69 = new Lifts69(this.game);   // LIFTS-69: the harbour lift, the Project's hoist, Knartas's cable platform (lifts69.js; only with ?lifts69=new)
+    this.l69.prebuild();   // (PERF-RESEARCH-613 §12: Citadel's two lifts now, before the town's draw and shadow batches are made)
     this.cart = new TownCart(this);   // TOWN-CART (P191): the town cart's stops on Citadel, chapter 2 from the water on (towncart.js)
     this.lines = new Lines(this);   // VEHICLES-2 (P191): Hesk's yacht line on Desert Island, Doran's boat on Citadel (vehicles2.js)
     this.ride106 = new RideService(this);   // ORDER-106: the strider on Desert Island's low plain (ride106.js); inert with ?ride106=old
@@ -464,43 +467,46 @@ export class Story {
   }
   journal() {
     // (an empty shell, and a chapter not in this save's campaign, have no page)
-    const out = this.chapters.slice(0, this.index + 1).filter((c) => !c.passThrough && this.inCampaign(c.key)).map((c) => { const n = this.number(c.key); return { title: (n ? n + '. ' : '') + t('chapter_' + c.key), lines: [...this.knows(c), ...c.journal()] }; });
+    // (JOURNAL-613: every section says where it takes place, `where` (journal613.js); a chapter's page carries its key
+    //  and whether it is the one being played, `cur`: the journal knows the current chapter, and the finished ones, by it)
+    const f = this.f, W = (base, lines, fallback) => whereOf(base, lines, f, fallback);
+    const out = this.chapters.slice(0, this.index + 1).filter((c) => !c.passThrough && this.inCampaign(c.key)).map((c) => { const n = this.number(c.key), lines = [...this.knows(c), ...c.journal()]; return { title: (n ? n + '. ' : '') + t('chapter_' + c.key), lines, where: W(CHAPTER_WHERE[c.key], lines), chapter: c.key, cur: c === this.cur }; });
     out.push(...this.w8.journal());   // (WAVE8: four ways to walk; the open favours, ahead of the other side stories)
     const life = this.life.journal();
-    if (life.length) out.push({ title: t('life_title'), lines: life });
+    if (life.length) out.push({ title: t('life_title'), lines: life, where: W('citadel', life) });   // (the Old Pump, the harbour's customs)
     const ws = this.workshop.journal();
-    if (ws.length) out.push({ title: t('w_title'), lines: ws });
+    if (ws.length) out.push({ title: t('w_title'), lines: ws, where: W('zeelich', ws) });
     const kl = this.kesh.journal();
-    if (kl.length) out.push({ title: t('k_title'), lines: kl });
+    if (kl.length) out.push({ title: t('k_title'), lines: kl, where: W('desert', kl) });
     const zl = this.zlife.journal();
-    if (zl.length) out.push({ title: t('zl_title'), lines: zl });
+    if (zl.length) out.push({ title: t('zl_title'), lines: zl, where: W('zeelich', zl) });
     const ar = [...this.arsenal.journal(), ...this.sp613.journal()];
     const k2 = [...this.kit2.journal(), ...this.kit2b.journal()];
-    if (ar.length || k2.length) out.push({ title: t('a_title'), lines: [...ar, ...k2] });
+    if (ar.length || k2.length) out.push({ title: t('a_title'), lines: [...ar, ...k2], where: W('', [...ar, ...k2], 'citadel+zeelich') });   // (gear on both planets: its lines say where)
     const sw = this.sewers.journal();
-    if (sw.length) out.push({ title: t('sw_title'), lines: sw });
+    if (sw.length) out.push({ title: t('sw_title'), lines: sw, where: W('citadel', sw) });   // (under the lower town's street)
     const hs = this.hostel.journal();
-    if (hs.length) out.push({ title: t('hs_title'), lines: hs });
+    if (hs.length) out.push({ title: t('hs_title'), lines: hs, where: W('citadel', hs) });
     const sh = this.shops.journal();
-    if (sh.length) out.push({ title: t('sh_j_title'), lines: sh });
+    if (sh.length) out.push({ title: t('sh_j_title'), lines: sh, where: W('citadel', sh) });   // (the Esmer trading house on Citadel's harbour front)
     const pp = this.purposes.journal();
-    if (pp.length) out.push({ title: t('pp_title'), lines: pp });
+    if (pp.length) out.push({ title: t('pp_title'), lines: pp, where: W('', pp, 'desert') });
     const ip = this.ipeople.journal();
-    if (ip.length) out.push({ title: t('ip_title'), lines: ip });
+    if (ip.length) out.push({ title: t('ip_title'), lines: ip, where: W('', ip, 'knartas+orchard+platform') });
     const lf = this.ferry.journal();
-    if (lf.length) out.push({ title: t('lf_title'), lines: lf });
+    if (lf.length) out.push({ title: t('lf_title'), lines: lf, where: W('zeelich', lf) });   // (the sky pier and Mill Lane)
     const om = this.oneplace.journal();
-    if (om.length) out.push({ title: t('om_title'), lines: om });
+    if (om.length) out.push({ title: t('om_title'), lines: om, where: W('citadel', om) });   // (home)
     const ow = this.offwall.journal();
-    if (ow.length) out.push({ title: t('ow_title'), lines: ow });
+    if (ow.length) out.push({ title: t('ow_title'), lines: ow, where: W('desert', ow) });   // (behind the School of Magic)
     const ty = this.tyl.journal();
-    if (ty.length) out.push({ title: t('tyl_title'), lines: ty });
+    if (ty.length) out.push({ title: t('tyl_title'), lines: ty, where: W('zeelich', ty) });
     const qc = this.qc.journal();
-    if (qc.length) out.push({ title: t('qc_title'), lines: qc });
+    if (qc.length) out.push({ title: t('qc_title'), lines: qc, where: W('under', qc) });   // (the shaft's bottom)
     const lb = this.lb.journal();
-    if (lb.length) out.push({ title: this.lb.journalTitle(), lines: lb });
+    if (lb.length) out.push({ title: this.lb.journalTitle(), lines: lb, where: W('', lb, 'platform') });
     const dx = this.depth.journal();
-    if (dx.length) out.push({ title: this.depth.journalTitle(), lines: dx });
+    if (dx.length) out.push({ title: this.depth.journalTitle(), lines: dx, where: W('', dx, 'citadel+zeelich') });   // (the crystals lie on both planets: journal613.js)
     out.push(...this.w4.journal());
     out.push(...this.fr.journal());
     out.push(...this.bu.journal());   // (BU-70)
@@ -510,12 +516,12 @@ export class Story {
     out.push(...this.w7.journal());   // (WAVE7)   // (WAVE4: one section a story)
     return out;
   }
-  items() { return [...this.chapters.slice(0, this.index + 1).flatMap((c) => c.items()), ...this.life.items(), ...this.n179.items(), ...this.kesh.items(), ...this.arsenal.items(), ...this.sewers.items(), ...this.hostel.items(), ...this.shops.items(), ...this.purposes.items(), ...this.ipeople.items(), ...this.tyl.items(), ...this.depth.items(), ...this.lb.items(), ...this.kc.items(), ...this.w4.items(), ...this.w7.items(), ...this.fr.items(), ...this.t613.items()]; }
+  items() { return [...this.chapters.slice(0, this.index + 1).flatMap((c) => c.items()), ...this.life.items(), ...this.n179.items(), ...this.kesh.items(), ...this.arsenal.items(), ...this.sewers.items(), ...this.hostel.items(), ...this.shops.items(), ...this.purposes.items(), ...this.ipeople.items(), ...this.tyl.items(), ...this.depth.items(), ...this.lb.items(), ...this.kc.items(), ...this.w4.items(), ...this.w7.items(), ...this.fr.items(), ...this.t613.items(), ...this.p68.items()]; }
   // (the wizards' doors are open in every chapter: src/game/wizards.js)
   // WORLD-AUDIT: Twinsen's own front door opens in every chapter. The chapters set elsewhere (4–7, 9; 3, 11, 12) offer
   // no door of their own on Citadel, so on a visit home by ferry or ship it had no prompt at all while Zoé and Arthur
   // were inside on their marks.
-  doors() { const cur = this.cur.doors(), h0 = this.game.world?.houses?.[0]; if (h0?.door && !cur.some((d) => d.room === 'house')) cur.push({ house: h0.id, x: h0.door.x, z: h0.door.z, r: 0.9, room: 'house' }); return this.tyl.filterDoors([...cur, ...this.qc.doors(), ...this.lb.doors(), ...this.kc.doors(), ...this.w7.doors(), ...wizardDoors(), ...lba1Doors(), ...sewerDoors(this.game.world, this.game.flags), ...tavernDoors(this.game.world), ...bazooDoors(this.game.world), ...ticketDoors(this.game.world), ...pharmacyDoors(this.game.world), ...nbrhouseDoors(this.game.world, this.game.flags), ...nellhouseDoors(this.game.world), ...baggageDoors(this.game.world), ...schoolDoors(this.game.world), ...traluCaveDoors(this.game.world), ...terminalDoors(this.game.world), ...zterminalDoors(this.game.world), ...otrBarDoors(this.game.world), ...otrHotelDoors(this.game.world), ...celTempleDoors(this.game.world), ...this.zlife.doors(), ...this.ihomes.doors(), ...this.hlife.doors(), ...this.dlife.doors(), ...this.bu.doors(), ...esmerDoors(this.game)]); }   // (U-4: tyl.filterDoors, the door he knocks at holds while his hand is on it)
+  doors() { const cur = this.cur.doors(), h0 = this.game.world?.houses?.[0]; if (h0?.door && !cur.some((d) => d.room === 'house')) cur.push({ house: h0.id, x: h0.door.x, z: h0.door.z, r: 0.9, room: 'house' }); return this.tyl.filterDoors([...cur, ...this.qc.doors(), ...this.lb.doors(), ...this.kc.doors(), ...this.w7.doors(), ...wizardDoors(), ...lba1Doors(), ...sewerDoors(this.game.world, this.game.flags), ...tavernDoors(this.game.world), ...bazooDoors(this.game.world), ...ticketDoors(this.game.world), ...pharmacyDoors(this.game.world), ...nbrhouseDoors(this.game.world, this.game.flags), ...nellhouseDoors(this.game.world), ...baggageDoors(this.game.world), ...schoolDoors(this.game.world), ...traluCaveDoors(this.game.world), ...terminalDoors(this.game.world), ...zterminalDoors(this.game.world), ...otrBarDoors(this.game.world), ...otrHotelDoors(this.game.world), ...celTempleDoors(this.game.world), ...this.zlife.doors(), ...this.ihomes.doors(), ...this.hlife.doors(), ...this.dlife.doors(), ...this.bu.doors(), ...this.p68.doors(), ...esmerDoors(this.game)]); }   // (U-4: tyl.filterDoors, the door he knocks at holds while his hand is on it)
   // where an exit leads: the current chapter first, then the earlier ones (their rooms are still there)
   exitTo(to) { const w = wizardExit(to) || lba1Exit(to) || sewerExit(to, this.game.world) || tavernExit(to, this.game.world) || bazooExit(to, this.game.world) || ticketExit(to, this.game.world) || pharmacyExit(to, this.game.world) || nbrhouseExit(to, this.game.world) || nellhouseExit(to, this.game.world) || baggageExit(to, this.game.world) || schoolExit(to, this.game.world) || traluCaveExit(to, this.game.world) || terminalExit(to, this.game.world) || zterminalExit(to, this.game.world) || otrBarExit(to, this.game.world) || otrHotelExit(to, this.game.world) || celTempleExit(to, this.game.world) || this.zlife.exitTo(to) || this.ihomes.exitTo(to) || this.hlife.exitTo(to) || this.lb.exitTo(to) || this.kc.exitTo(to) || this.w7.exitTo(to) || this.bu.exitTo(to) || esmerExit(to, this.game); if (w) return w; for (let i = this.index; i >= 0; i--) { const r = this.chapters[i].exitTo(to); if (r) return r; } return null; }
   // the town's doors on Citadel (house, water office, control room) for chapters set there after chapter 2
@@ -527,8 +533,8 @@ export class Story {
     return out;
   }
   canExit(room, to) { return this.isles.canExit(room, to) && this.cur.canExit(room, to); }   // (SPACEPORT-2: Citadel's gate first)
-  interactables(consider, dist) { this.sp613.interactables(consider, dist); this.t613.interactables(consider, dist); this.juke.interactables(consider, dist); this.cliffs206.interactables(consider, dist); this.l69.interactables(consider, dist); this.cart.interactables(consider, dist); this.lines.interactables(consider, dist); this.df.interactables(consider, dist); this.dome.interactables(consider, dist); this.ride106.interactables(consider, dist); this.cur.interactables(consider, dist); this.n179.interactables(consider, dist); this.purposes.interactables(consider, dist); this.ipeople.interactables(consider, dist); this.isles.interactables(consider, dist); this.life.interactables(consider, dist); this.workshop.interactables(consider, dist); this.kesh.interactables(consider, dist); this.zlife.interactables(consider, dist); this.arsenal.interactables(consider, dist); this.kit2.interactables(consider, dist); this.kit2b.interactables(consider, dist); this.sewers.interactables(consider, dist); this.hostel.interactables(consider, dist); this.shops.interactables(consider, dist); this.stands.interactables(consider, dist); this.ihomes.interactables(consider, dist); this.hlife.interactables(consider, dist); this.dlife.interactables(consider, dist); this.ulife.interactables(consider, dist); this.islife.interactables(consider, dist); this.depth.interactables(consider, dist); this.ferry.interactables(consider, dist); this.oneplace.interactables(consider, dist); this.offwall.interactables(consider, dist); this.tyl.interactables(consider, dist); this.qc.interactables(consider, dist); this.lb.interactables(consider, dist); this.kc.interactables(consider, dist); this.w4.interactables(consider, dist); this.w7.interactables(consider, dist); this.fr.interactables(consider, dist); this.w8.interactables(consider, dist); this.bu.interactables(consider, dist); esmerInteractables(this.game, consider, dist); }
-  interact(it) { return this.sp613.interact(it) || this.t613.interact(it) || this.juke.interact(it) || this.cliffs206.interact(it) || this.l69.interact(it) || this.cart.interact(it) || this.lines.interact(it) || this.df.interact(it) || this.dome.interact(it) || this.ride106.interact(it) || this.n179.interact(it) || this.bu.interact(it) || esmerInteract(this.game, it) || this.kc.interact(it) || this.lb.interact(it) || this.w4.interact(it) || this.w7.interact(it) || this.fr.interact(it) || this.w8.interact(it) || this.ferry.interact(it) || this.oneplace.interact(it) || this.offwall.interact(it) || this.tyl.interact(it) || this.qc.interact(it) || this.depth.interact(it) || this.shops.interact(it) || this.cur.interact(it) || this.purposes.interact(it) || this.ipeople.interact(it) || this.isles.interact(it) || this.life.interact(it) || this.workshop.interact(it) || this.kesh.interact(it) || this.zlife.interact(it) || this.arsenal.interact(it) || this.kit2.interact(it) || this.kit2b.interact(it) || this.sewers.interact(it) || this.hostel.interact(it) || this.stands.interact(it) || this.hlife.interact(it) || this.dlife.interact(it) || this.ulife.interact(it) || this.islife.interact(it) || this.ihomes.interact(it) || this.chapters[0].baseInteract(it); }
+  interactables(consider, dist) { this.sp613.interactables(consider, dist); this.t613.interactables(consider, dist); this.juke.interactables(consider, dist); this.cliffs206.interactables(consider, dist); this.l69.interactables(consider, dist); this.cart.interactables(consider, dist); this.lines.interactables(consider, dist); this.df.interactables(consider, dist); this.dome.interactables(consider, dist); this.ride106.interactables(consider, dist); this.cur.interactables(consider, dist); this.n179.interactables(consider, dist); this.purposes.interactables(consider, dist); this.ipeople.interactables(consider, dist); this.isles.interactables(consider, dist); this.life.interactables(consider, dist); this.workshop.interactables(consider, dist); this.kesh.interactables(consider, dist); this.zlife.interactables(consider, dist); this.arsenal.interactables(consider, dist); this.kit2.interactables(consider, dist); this.kit2b.interactables(consider, dist); this.sewers.interactables(consider, dist); this.hostel.interactables(consider, dist); this.shops.interactables(consider, dist); this.stands.interactables(consider, dist); this.ihomes.interactables(consider, dist); this.hlife.interactables(consider, dist); this.dlife.interactables(consider, dist); this.ulife.interactables(consider, dist); this.islife.interactables(consider, dist); this.depth.interactables(consider, dist); this.ferry.interactables(consider, dist); this.oneplace.interactables(consider, dist); this.offwall.interactables(consider, dist); this.tyl.interactables(consider, dist); this.qc.interactables(consider, dist); this.lb.interactables(consider, dist); this.kc.interactables(consider, dist); this.w4.interactables(consider, dist); this.w7.interactables(consider, dist); this.fr.interactables(consider, dist); this.w8.interactables(consider, dist); this.bu.interactables(consider, dist); this.p68.interactables(consider, dist); esmerInteractables(this.game, consider, dist); }
+  interact(it) { return this.sp613.interact(it) || this.t613.interact(it) || this.juke.interact(it) || this.cliffs206.interact(it) || this.l69.interact(it) || this.cart.interact(it) || this.lines.interact(it) || this.df.interact(it) || this.dome.interact(it) || this.ride106.interact(it) || this.n179.interact(it) || this.bu.interact(it) || this.p68.interact(it) || esmerInteract(this.game, it) || this.kc.interact(it) || this.lb.interact(it) || this.w4.interact(it) || this.w7.interact(it) || this.fr.interact(it) || this.w8.interact(it) || this.ferry.interact(it) || this.oneplace.interact(it) || this.offwall.interact(it) || this.tyl.interact(it) || this.qc.interact(it) || this.depth.interact(it) || this.shops.interact(it) || this.cur.interact(it) || this.purposes.interact(it) || this.ipeople.interact(it) || this.isles.interact(it) || this.life.interact(it) || this.workshop.interact(it) || this.kesh.interact(it) || this.zlife.interact(it) || this.arsenal.interact(it) || this.kit2.interact(it) || this.kit2b.interact(it) || this.sewers.interact(it) || this.hostel.interact(it) || this.stands.interact(it) || this.hlife.interact(it) || this.dlife.interact(it) || this.ulife.interact(it) || this.islife.interact(it) || this.ihomes.interact(it) || this.chapters[0].baseInteract(it); }
   talk(npc) { if (!this.sp613.talkFirst(npc) && !this.df.talkFirst(npc) && !this.n179.talkFirst(npc) && !this.ferry.talkFirst(npc) && !this.oneplace.talkFirst(npc) && !this.offwall.talkFirst(npc) && !this.tyl.talkFirst(npc) && !this.qc.talkFirst(npc) && !this.lb.talkFirst(npc) && !this.w7.talkFirst(npc) && !this.w4.talkFirst(npc) && !this.fr.talkFirst(npc) && !this.kc.talkFirst(npc) && !this.depth.talkFirst(npc) && !this.w8.talkFirst(npc) && !this.bu.talkFirst(npc) && !this.p68.talkFirst(npc)) this.talkRest(npc); }
   // (the talk chain without depth.js: depth.js's hooks add their lines after a person's own, Depth.after; a chapter's own
   //  talkFirst, where it has one, before the town's stories: CAMPAIGN-6's lane in chapter 8)
@@ -578,9 +584,16 @@ export class Story {
     if (this.endCheck && this.f.gen323_open) { this.endCheck = false; delete this.f.gen323_open; if (!this.game.trans) { this.game.startTransition(() => this.nextChapter(), this.nextAreas()); return; } }
     if (this.endCheck) { this.endCheck = false; const c = this.cur; if (c?.endSaved() && !this.game.cine && !this.game.cutscene) { c.resumeEnd(); return; } }
     this.dome.update(dt); this.citadelGlider(); this.isles.portLook(); this.stepMoves(dt); this.l69.update(dt); this.cur.update(dt); this._dt?.ambient(dt); this.depot?.update(dt); this.life.update(dt); this.interiors.update(dt); this.workshop.update(dt); this.kesh.update(dt); this.zlife.update(dt); this.arsenal.update(dt); this.sp613.update(dt); this.t613.update(dt); this.kit2.update(dt); this.kit2b.update(dt); this.sewers.update(dt); this.shops.update(dt); this.ipeople.update(dt); this.citizens.update(dt); this.hlife.update(dt); this.ulife.update(dt); this.depth.update(dt); this.ferry.update(dt); this.oneplace.update(dt); this.offwall.update(dt); this.tyl.update(dt); this.qc.update(dt); this.lb.update(dt); this.kc.update(dt); this.w4.update(dt); this.w7.update(dt); this.fr.update(dt); this.w8.update(dt); this.n179.update(dt); this.bu.update(dt); this.p68.update(dt); this.cliffs206.update(dt); }
-  onEnterRoom(id) { this.cur.onEnterRoom(id); this.sewers.onEnterRoom(id); this.hostel.onEnterRoom(id); this.oneplace.onEnterRoom(id); this.lb.onEnterRoom(id); this.w4.onEnterRoom(id); this.kc.onEnterRoom(id); this.t613.onEnterRoom(id); }   // (SEWERS-1: arrivals by the other ways)
+  onEnterRoom(id) { this.cur.onEnterRoom(id); this.sewers.onEnterRoom(id); this.hostel.onEnterRoom(id); this.oneplace.onEnterRoom(id); this.lb.onEnterRoom(id); this.w4.onEnterRoom(id); this.kc.onEnterRoom(id); this.t613.onEnterRoom(id); this.p68.onEnterRoom(id); }   // (SEWERS-1: arrivals by the other ways)
   onExitRoom(id) { this.cur.onExitRoom(id); this.sewers.onExitRoom(id); this.lb.onExitRoom(id); this.w4.onExitRoom(id); }   // (SEWER-LIFT: up the shaft onto the deck)
   applyFlags() {
+    // (BALLBACK-613, an itch tester 10.12: "In Zeelich I removed the shield and then my magic ball disappeared from
+    //  inventory". A save taken while Twinsen's ball is put away for someone else's body (Zoé at the lighthouse, the
+    //  worker's coat) loads him as himself with no ball: the segment is undone on a load, the ball was not given back
+    //  (chapter 1's own segment did it, chapter 2's and the others' did not). Past the first chapter Twinsen always has
+    //  it; a chapter that puts him back into such a segment takes it again in its own applyFlags, which runs after this.
+    //  ?ballback613=old: as before)
+    if (BALLBACK613 && this.index > 0 && this.game.hero && !this.game.hero.hasBall) { this.game.hero.hasBall = true; this.game.hero.noBehaviours = false; }
     this.endCheck = true;   // (END-RESUME, base.js: a load; the first frame of play looks whether its chapter's end was saved)
     for (let i = 0; i < this.chapters.length; i++) this.chapters[i].applyFlags(i < this.index, i === this.index);
     this.life.applyFlags();

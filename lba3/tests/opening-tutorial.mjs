@@ -22,6 +22,8 @@ import { fileURLToPath } from 'node:url';
 const CAP = fileURLToPath(new URL('../captures/opening-tut-2/', import.meta.url));
 mkdirSync(CAP, { recursive: true });
 const { check, done } = checker({ info: 'always' });
+// (UI-613 part 2: the step panel leaves out a key line the prompt under him already shows; QUERY=ui613b=old: as before)
+const OLD613B = /ui613b=old/.test(process.env.QUERY || '');
 const { browser, page } = await launch({ width: 1280, height: 720 });
 const ev = (f, a) => page.evaluate(f, a);
 const shot = async (n) => { await ev(() => { game.renderer.render(); }); await page.screenshot({ path: CAP + n + '.jpg', type: 'jpeg', quality: 82, timeout: 180000 }); };
@@ -112,8 +114,10 @@ const tap = await ev(() => { const H = game.story.chapters[0].home.parts.house; 
 check('A4 the kitchen tap by hand (optional): dry, the knocking, Arthur heard it all morning', tap.tap && tap.lines >= 2, tap);
 const door = await ev(() => { const e = TT.door(); P.through(e.x, e.z); P.settle(); return { room: game.room?.id, ball: game.hero.hasBall }; });
 check('A5 the door before the ball: his line, still in the house', door.room === 'house' && !door.ball, door);
-const near = await ev(() => { const sp = game.room.searches.find((x) => x.id === 'cupboard'); P.go(sp.x, sp.z, { tol: 1.4 }); game.step(0.8); return TT.tip(); });
-check('A6 by the cupboard: the panel names the key for it ("Search the cupboard")', near.includes('Search the cupboard') && near.includes(await ev(() => TT.labels('interact'))), near);
+const near = await ev(() => { const sp = game.room.searches.find((x) => x.id === 'cupboard'); P.go(sp.x, sp.z, { tol: 1.4 }); game.step(0.8); return { tip: TT.tip(), keys: document.querySelector('#tip.show .tkeys')?.textContent || '', prompt: document.querySelector('#prompt.show')?.textContent.trim() || '', on: game.promptFor?.spot?.id || '' }; });
+const kI = await ev(() => TT.labels('interact'));
+if (OLD613B) check('A6 (old) by the cupboard: the panel names the key for it ("Search the cupboard")', near.tip.includes('Search the cupboard') && near.tip.includes(kI), near);
+else check('A6 by the cupboard: the prompt is up for it with the key; the panel keeps the goal and names no key (UI-613 part 2: said once)', near.on === 'cupboard' && near.prompt.includes(kI) && near.tip.includes('Take your magic ball from the cupboard') && !near.keys && !near.tip.includes('Search the cupboard'), near);
 await shot('02-house-cupboard');
 const ball = await ev(() => { const sp = game.room.searches.find((x) => x.id === 'cupboard'); P.use(sp.x, sp.z); TT.settleFound(); game.step(1.2); return { ball: game.hero.hasBall, tip: game.tutorial.shown, text: TT.tip() }; });
 check('A6 the cupboard gives the ball; the next goal: out to the yard (no inventory tip in the house)', ball.ball && ball.tip === 'step:out' && /Go out to the yard/.test(ball.text), ball);
@@ -124,7 +128,8 @@ s = await T();
 check('A7 saved half way and loaded: in the house with the ball, the same goal, Move still learned', s.room === 'house' && s.tip === 'step:out' && s.done.includes('move') && (await ev(() => game.hero.hasBall)), s);
 const out = await ev(() => { const r = TT.out(); game.step(1.0); const z = P.npc('zoe'), h = game.hero; const v = z.pos.clone(); v.y += 1; v.project(game.camera); return { to: r.to, zoe: +Math.hypot(z.pos.x - h.pos.x, z.pos.z - h.pos.z).toFixed(1), zoeIn: Math.abs(v.x) < 1 && Math.abs(v.y) < 1 && v.z < 1, tip: game.tutorial.shown, text: TT.tip(), said: TT.said(), bark: document.querySelector('.zoebark')?.style.display, stars: TT.stars() }; });
 check('A8 out of the door: Zoé a few steps off, in view, calls him over (her word over her head)', out.to === 'citadel' && out.zoe < 7 && out.zoeIn && out.said.includes('t2_zoe_call') && out.bark === 'block', out);
-check('A8 the panel: Talk to Zoé, with the talk key once he is within 3.5 m of her (UI-P92: from further, the goal and the marker only); the map\'s star on her, not on the well', out.tip === 'step:zoe' && out.text.includes('Talk to Zoé') && (out.zoe < 3.5) === out.text.includes(await ev(() => TT.labels('interact')) + ' Talk') && out.stars.length === 1 && out.stars[0][2] === 'Zoé', out);
+if (OLD613B) check('A8 (old) the panel: Talk to Zoé, with the talk key once he is within 3.5 m of her (UI-P92: from further, the goal and the marker only); the map\'s star on her, not on the well', out.tip === 'step:zoe' && out.text.includes('Talk to Zoé') && (out.zoe < 3.5) === out.text.includes(await ev(() => TT.labels('interact')) + ' Talk') && out.stars.length === 1 && out.stars[0][2] === 'Zoé', out);
+else check('A8 the panel: Talk to Zoé, no key in it at any distance (UI-613 part 2: the prompt under him names it in reach); the map\'s star on her, not on the well', out.tip === 'step:zoe' && out.text.includes('Talk to Zoé') && !out.text.includes(await ev(() => TT.labels('interact')) + ' Talk') && out.stars.length === 1 && out.stars[0][2] === 'Zoé', out);
 await shot('03-yard-zoe-calls');
 // (A9, a player who heads for the well first: TUT-MYSTERY, 20.11 — no call back any more; leaving ends the yard's steps
 //  with one call from Zoé: tests/tutor-targets.mjs route R2. Not here: it would end the steps this part goes through)
@@ -151,7 +156,10 @@ const sneak = await ev(() => {
   return { cap, capLater, asleep, prompt, tip, still, line, dino: !!game.flags.pr_dino, step: TT.step(), text: TT.tip(), woke: D.state.woke, said: TT.said() };
 });
 check('A13c Discreet by its key: the caption (the name, Hold [the action key] to hide) for a moment, gone after ~2 s', sneak.cap?.b === 'discreet' && /Discreet/.test(sneak.cap.text) && sneak.cap.text.includes(await ev(() => TT.labels('action'))) && /hide/.test(sneak.cap.text) && !sneak.capLater, sneak);
-check('A13c he dozes off again; crept up to in Discreet he sleeps on: "Pet" (the prompt and the panel\'s key); petted: his line, the step done, then the barrels (Zoé\'s dare)', sneak.asleep && sneak.still && /Pet/.test(sneak.prompt) && /Pet him/.test(sneak.tip) && /strokes his snout/.test(sneak.line) && sneak.dino && sneak.step === 'barrels' && sneak.said.includes('t2_ask_barrels') && sneak.text.includes(await ev(() => TT.labels('ball'))), sneak);
+// (KNOWN-613: DUBALL-271 (`cd7b121a`, 1.12) made the stage direction "(He sleeps on, rumbling softly, as Twinsen strokes
+//  his snout.)" the Dino-Fly's own sleep-talk, df_pet "Mmm... warm stones... a bit more on the snout...": the petting's line)
+const PET_LINE = /a bit more on the snout/;
+check(OLD613B ? 'A13c (old) he dozes off again; crept up to in Discreet he sleeps on: "Pet" (the prompt and the panel\'s key); petted: his line, the step done, then the barrels (Zoé\'s dare)' : 'A13c he dozes off again; crept up to in Discreet he sleeps on: "Pet" in the prompt, the panel its goal and no key (UI-613 part 2); petted: his line, the step done, then the barrels (Zoé\'s dare)', sneak.asleep && sneak.still && /Pet/.test(sneak.prompt) && (OLD613B ? /Pet him/.test(sneak.tip) : !/Pet him/.test(sneak.tip) && /Sneak up to the sleeping Dino-Fly/.test(sneak.tip)) && PET_LINE.test(sneak.line) && sneak.dino && sneak.step === 'barrels' && sneak.said.includes('t2_ask_barrels') && sneak.text.includes(await ev(() => TT.labels('ball'))), sneak);
 await ev(() => { P.tap(TT.code('b1'), 0.1); game.step(0.3); });
 await ev(() => { P.go(-45.3, 73.0, { tol: 0.4 }); P.settle(); P.go(-45.3, 73.0, { tol: 0.4 }); game.step(0.6); });
 await shot('07-yard-barrels-step');
@@ -284,10 +292,15 @@ const kids = await ev(() => {
   P.talk('tim', { run: true }); P.settle(); game.step(1.2);
   const t1 = TT.tip(); P.tap('F4', 0.2); game.step(0.4);
   const k = P.npc('tim'), h = game.hero;
+  // (KNOWN-613: SNEAK-613 (`2220abe8`, `?sneak613=old`): the kids overhear only a Twinsen who came within reach already in
+  //  Discreet; switched beside them (as here, after talking to Tim) he steps back out of reach first, as its own suite
+  //  tests/sneak613.mjs does, then creeps up)
+  for (let i = 0; i < 60 && h.distTo(k) < 4.6; i++) { P.face(2 * h.pos.x - k.pos.x, 2 * h.pos.z - k.pos.z, 0.2); game.input.keys.add('ArrowUp'); game.step(0.1); game.input.keys.delete('ArrowUp'); }
+  const outAt = +h.distTo(k).toFixed(2);
   for (let i = 0; i < 120 && !game.flags.overheard; i++) { P.face(k.pos.x, k.pos.z, 0.2); game.input.keys.add('ArrowUp'); game.step(0.1); game.input.keys.delete('ArrowUp'); if (h.distTo(k) < 1.6) break; }
   P.settle(); game.step(1.2);
   const t2 = TT.tip(); P.tap('F1', 0.2); game.step(0.4);
-  return { t1, t2, overheard: !!game.flags.overheard, done: ['discreet', 'normal'].filter((x) => game.tutorial.done.has(x)) };
+  return { t1, t2, outAt, overheard: !!game.flags.overheard, done: ['discreet', 'normal'].filter((x) => game.tutorial.done.has(x)) };
 });
 check('B10 the kids brush him off: Switch to Discreet; overheard, then Back to Normal; both learned', /Discreet/.test(kids.t1 || '') && kids.overheard && /Normal/.test(kids.t2 || '') && kids.done.length === 2, kids);
 const kick = await ev(() => { const f = game.flags, W = game.world.well; f.key = true; f.pr_lidStuck = true; game.hero.hasKey = true; game.story.cur.setLid('stuck'); P.go(W.x + 2.4, W.z + 0.4, { tol: 0.5 }); P.face(W.x, W.z); game.step(1.2); const t1 = TT.tip(); P.tap('F3', 0.2); game.step(1.0); const t2 = TT.tip(); return { t1, t2 }; });   // (facing the well: Gilbert by it may have the prompt otherwise; his place depends on the time)

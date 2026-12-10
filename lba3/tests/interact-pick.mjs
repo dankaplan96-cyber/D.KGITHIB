@@ -20,6 +20,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 const { check, done } = checker({ info: 'always' });
+// (UI-613 part 2: the step panel leaves out a key line the prompt under him already shows, so the key is named once, in
+//  the prompt; QUERY=ui613b=old: the panel names it too, as before)
+const OLD613B = /ui613b=old/.test(process.env.QUERY || '');
 const FIX = fileURLToPath(new URL('./fixtures/campaign/', import.meta.url));
 const OUT = fileURLToPath(new URL('../captures/controls/', import.meta.url));
 const ORIGIN = new URL(process.env.GAME_URL || 'http://localhost:8123/').origin;
@@ -85,7 +88,8 @@ const tapIn = r.ring.filter((o) => !o.blocked);
 check('A1 the tap\'s step: round the tap (0.9 and 1.3 m, 12 directions, where he can stand: 8 or more), facing it, the tap answers at every spot (Zoé 1.6 m away took it from the side by her)', r.step === 'tap' && tapIn.length >= 8 && tapIn.every((o) => o.it === 'h_yard'), { step: r.step, zoe: r.zoe, tap: r.tap, not: tapIn.filter((o) => o.it !== 'h_yard').map((o) => `${o.r}/${o.deg}:${o.it}`), before: [...r.ring, ...r.ring40].filter((o) => o.it === 'h_yard' && o.base !== 'h_yard').map((o) => `${o.r}/${o.deg}:${o.base}`) });
 check('A2 …turned 34° off the tap, still the tap where it is in reach (roughly faced) — or, since FACE-PICK, Zoé where he faces her (within ~39°) and she stands nearer his line', r.ring40.filter((o) => !o.blocked && o.it !== '-' && o.it !== 'h_yard' && !(o.it === 'npc:zoe' && o.itAim >= 0.78)).length === 0, r.ring40.filter((o) => !o.blocked && o.it !== 'h_yard').map((o) => `${o.r}/${o.deg}:${o.it}@${o.itAim}`));
 const badA = agree([...r.ring, ...r.ring40], 'h_yard');
-check('A3 the panel\'s key line ("W Try the tap") only where the prompt offers the tap (no "Try" beside a "Talk")', badA.length === 0 && r.ring.some((o) => /Try the tap/.test(o.keys)), badA.slice(0, 6));
+if (OLD613B) check('A3 (old) the panel\'s key line ("W Try the tap") only where the prompt offers the tap (no "Try" beside a "Talk")', badA.length === 0 && r.ring.some((o) => /Try the tap/.test(o.keys)), badA.slice(0, 6));
+else check('A3 the tap named once: the prompt offers it with the key ("Try Tap"); the panel names no key for it at any spot, and no "Try" beside a "Talk"', badA.length === 0 && ![...r.ring, ...r.ring40].some((o) => /Try the tap/.test(o.keys)) && r.ring.some((o) => o.on === 'h_yard' && /Try/.test(o.prompt) && /Try the garden tap/.test(o.tip)), { bad: badA.slice(0, 6), keys: [...r.ring, ...r.ring40].filter((o) => o.keys).slice(0, 4), up: r.ring.filter((o) => o.on === 'h_yard').slice(0, 2) });
 await ev(() => { const Y = game.story.chapters[0].home.parts.yard; IP.put(Y.x + 0.95, Y.z - 0.3, Y.x, Y.z); game.step(0.4); });
 await shot('p115-1-tap-step-after');
 // facing Zoé squarely with the tap well to his side: she answers (he turned to her)
@@ -111,7 +115,8 @@ r = await ev(() => { const G = game, z = G.story.chapters[0].npc('zoe'); G.flags
 const zoeIn = r.ring.filter((o) => o.it !== '-');
 check('A6 Zoé\'s step: round her (0.7–1.8 m, 12 directions), facing her, she answers wherever anything does (the tap beside her no longer first)', r.step === 'zoe' && zoeIn.length >= 30 && zoeIn.every((o) => o.it === 'npc:zoe'), { step: r.step, n: zoeIn.length, not: zoeIn.filter((o) => o.it !== 'npc:zoe').map((o) => `${o.r}/${o.deg}:${o.it}`), before: zoeIn.filter((o) => o.base !== 'npc:zoe').map((o) => `${o.r}/${o.deg}:${o.base}`) });
 const badZ = agree(r.ring, 'npc:zoe');
-check('A7 …the panel\'s "W Talk" only where the prompt is up for her (the desktop\'s note 2: "W Talk" at her back with no prompt and the key doing nothing)', badZ.length === 0 && r.ring.some((o) => /Talk/.test(o.keys)), badZ.slice(0, 6));
+if (OLD613B) check('A7 (old) …the panel\'s "W Talk" only where the prompt is up for her (the desktop\'s note 2: "W Talk" at her back with no prompt and the key doing nothing)', badZ.length === 0 && r.ring.some((o) => /Talk/.test(o.keys)), badZ.slice(0, 6));
+else check('A7 …"Talk" named once: in the prompt where it is up for her; the panel keeps "Talk to Zoé" and names no key at any spot', badZ.length === 0 && !r.ring.some((o) => o.keys) && r.ring.some((o) => o.on === 'npc:zoe' && /Talk/.test(o.prompt) && /Talk to Zoé/.test(o.tip)), { bad: badZ.slice(0, 6), keys: r.ring.filter((o) => o.keys).slice(0, 4) });
 // and by keys: from behind her, walked into her back, the key talks
 r = await ev(() => {
   const G = game, z = G.story.chapters[0].npc('zoe'), a = (z.angle ?? 0) + Math.PI;
@@ -319,7 +324,8 @@ r = await ev(() => {
   const Y = G.story.chapters[0].home.parts.yard; IP.put(Y.x + 0.95, Y.z - 0.3, Y.x, Y.z); G.step(0.6);
   return IP.read();
 });
-check('D1 Hebrew: at the tap\'s step the prompt and the panel\'s key line name the same action (לפתוח את הברז)', r.it === 'h_yard' && /הברז/.test(r.keys) && !!r.prompt, r);
+if (OLD613B) check('D1 (old) Hebrew: at the tap\'s step the prompt and the panel\'s key line name the same action (לפתוח את הברז)', r.it === 'h_yard' && /הברז/.test(r.keys) && !!r.prompt, r);
+else check('D1 Hebrew: at the tap\'s step the prompt names it with the key (לנסות את הברז); the panel its goal, no key line', r.it === 'h_yard' && r.on === 'h_yard' && /הברז/.test(r.prompt) && !r.keys && /הברז בגינה/.test(r.tip), r);
 await shot('p115-he-tap-step');
 await browser.close();
 

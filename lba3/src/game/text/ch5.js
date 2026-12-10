@@ -1,6 +1,7 @@
 // Chapter 5 — "Steam and Sand" (Desert Island). English only.
 import { STR } from '../i18n.js';
 import '../he-text.js';   // (HE-TEXT: the Hebrew of these lines; a key missing there shows the English)
+import { old613 } from '../text613.js';   // (TEXT-613: ?text613=old puts the old lines back)
 
 Object.assign(STR.en, {
   p_dig: 'Dig', p_fill: 'Fill', p_board: 'Board', p_relief: 'Open',
@@ -26,7 +27,7 @@ Object.assign(STR.en, {
   c5_toast_jar: 'Empty jar',
   c5_fill: 'Cool, clean water. The oasis is full again.',
   c5_toast_water: 'Jar of water',
-  c5_trader_2: 'Lovely. A fair trade. Bring the shovel back. Or don\'t, it\'s an old shovel.',
+  c5_trader_2: "Lovely. A fair trade. Bring the shovel back. Or don't, it's an old shovel.", o613_c5_trader_2: 'Lovely. A fair trade. Bring the shovel back. Or don\'t, it\'s an old shovel.' /* (TEXT-613: the Hebrew changed, the English as it was) */,
   c5_toast_shovel: 'Shovel',
   c5_trader_wait: "Fill the jar at the oasis first. Then we talk shovels.",
   c5_dug: 'Sand, more sand, and then a rusted door with a wheel. It turns.',
@@ -97,3 +98,4 @@ Object.assign(STR.en, {
   it_jar: 'Jar', itd_jar: "Walk up to the oasis water, anywhere along its edge, and press {e} to fill it. Brosk's jar.",
   it_shovel: 'Shovel', itd_shovel: "Press {e} at a sand drift to dig through it. Brosk's old shovel.",
 });
+old613();

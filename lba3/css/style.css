@@ -457,6 +457,39 @@ body.hud-busy .remark, body.found-on .remark { visibility: hidden !important; }
 .inv-lines li::before { position: absolute; inset-inline-start: 2px; top: 0; font-weight: 800; }
 .inv-lines li.done::before { content: '✓'; color: #8ef08e; }
 .inv-lines li.open::before { content: '◆'; color: var(--accent); font-size: 11px; top: 3px; }
+/* JOURNAL-613 (journal613.js; only its markup has these classes: ?journal613=old has none). Where a section takes place:
+   a short tag at the entry's end (the entry's words stay its title), the planet and place under the page's title. A
+   finished section: its title struck through and dimmer in the list (still over 4.5:1 on the panel), "✓ Done" on its
+   page */
+.inv-secs button[data-where] { display: flex; align-items: baseline; gap: 8px; }
+.inv-secs button[data-where] .t { min-width: 0; }
+.inv-secs button[data-where]::after { content: attr(data-where); flex: none; margin-inline-start: auto; font-size: 11px; font-weight: 400; letter-spacing: 0.02em; color: #a3b1bc; white-space: nowrap; }
+.inv-secs button[data-where].notag::after { content: none; }   /* (inventory.js pageJournal: where the tag would cost a line) */
+.inv-secs button.fin { color: #98a6b1; }
+.inv-secs button.fin .t { text-decoration: line-through; text-decoration-thickness: 1px; text-decoration-color: rgba(220, 230, 238, 0.7); }
+.inv-secs button.fin:hover, .inv-secs button.fin:focus-visible { color: #d6dde3; }
+.inv-secs button.sel.fin { color: #dfe5ea; }
+.inv-panel .inv-lines h3.fin { color: #e3cd9c; }
+.inv-where { margin: -3px 0 7px; font-size: 12px; line-height: 1.35; color: #a3b1bc; }
+.inv-fin { margin: 0 10px; font-weight: 700; color: #8ef08e; white-space: nowrap; }   /* (both sides: in Hebrew the line reads right to left in a left-to-right box) */
+.inv-jhead { flex: none; }
+.inv-where:empty { display: none; }
+body.big-text .inv-secs button[data-where]::after { font-size: 13px; }
+body.big-text .inv-where { font-size: 14px; }
+/* a phone held sideways, a narrow window: the list's column is too narrow for a tag beside a title (it wrapped the
+   entries and halved how many fit a page); the place stays on the page's header */
+@media (max-height: 520px), (max-width: 700px) {
+  .inv-secs button[data-where] { display: block; }
+  .inv-secs button[data-where]::after { content: none; }
+}
+/* a short screen: the place's short name on the title's row (the notes keep their room; under the title only where a
+   long title leaves no room) */
+@media (max-height: 520px) {
+  .inv-jhead { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 10px; margin-bottom: 6px; }
+  .inv-panel .inv-jhead h3, .inv-jhead .inv-where { margin: 0; }
+  .inv-where .lw { display: none; }
+  .inv-where[data-short]::before { content: attr(data-short); }
+}
 .inv-empty { margin: 0; color: var(--ink-dim); font-size: 14px; }
 .inv-panel .off { display: none !important; }
 .inv-foot { display: flex; align-items: center; gap: 14px; }
@@ -839,7 +872,7 @@ body.no-cursor, body.no-cursor * { cursor: none !important; }
    the local agent, 26.11); the box, its ▼ and everything else as in English (HE-LTR) */
 :root[lang=he] #dialog .name { inset-inline-start: auto; inset-inline-end: 20px; }
 /* a paragraph built of spans (a description's first sentence and the rest): the spans are part of its one paragraph */
-:root[lang=he] .inv-desc > span { unicode-bidi: normal; }
+:root[lang=he] .inv-desc > span, :root[lang=he] .inv-where > span { unicode-bidi: normal; }   /* (JOURNAL-613: the place line and its Done mark: one paragraph) */
 /* a note's own mark (✓ done, ◆ to do) stays at the start of its words, as the tip's ✓ does: on the right of a Hebrew line */
 :root[lang=he] .inv-lines li { padding-inline: 0 20px; }
 /* the controls' fixed key cells ("hold Ctrl + ← / → · F1–F4"): a row of keys, left to right as in English (its Hebrew
@@ -960,3 +993,85 @@ kbd.pg[data-pg="dl"] { background-image: url("data:image/svg+xml,%3Csvg xmlns='h
 #padtest .pt-chip.lit { background: rgba(255, 214, 102, 0.85); color: #1a1408; opacity: 1; border-color: #ffd666; }
 #pause-padlost { margin: 4px 0 8px; padding: 6px 12px; background: rgba(120, 30, 20, 0.8); border: 1px solid #ffb08a; color: #fff; font-size: 15px; }
 
+/* ===== UI-613 (the user, 8.12: a UI/UX round, clutter cleanup; one hierarchy, one look). Every rule under body.ui613
+   (src/game/ui613.js sets it; ?ui613=old leaves it off: the interface as it was). docs/lba-maturity/UI-613.md ===== */
+/* messages step aside under the pause menu and the screens opened from it (they showed through the goal's frame) */
+body.ui613:has(#pause:not(.hidden), #settings:not(.hidden), #controls:not(.hidden), .slots-screen:not(.hidden), #slotconfirm:not(.hidden), #confirmnew:not(.hidden)) #toast { visibility: hidden; }
+/* one look for the LBA HUD's boxes: one ground, one edge, one padding (the goal, the prompt, the messages, the step
+   panel, the weapon pill, the mode caption) */
+body.ui613.hud-lba { --hud-bg: rgba(0, 0, 0, 0.72); --hud-line: rgba(255, 255, 255, 0.85); }
+body.ui613.hud-lba #objective, body.ui613.hud-lba #prompt, body.ui613.hud-lba .toast, body.ui613.hud-lba #tip, body.ui613.hud-lba #modecap { background: var(--hud-bg); border: 1px solid var(--hud-line); }
+body.ui613.hud-lba #weapon { background: var(--hud-bg); }
+body.ui613.hud-lba #objective, body.ui613.hud-lba #prompt, body.ui613.hud-lba .toast, body.ui613.hud-lba #tip { padding: 8px 14px; }
+/* a phone held sideways (touch, short): the step panel above the stick, not on it; the prompt under the hero, not on him */
+@media (pointer: coarse) and (max-height: 480px) and (min-width: 641px) {
+  body.ui613 #tip { top: 84px; max-width: min(340px, 40vw); font-size: 14px; }   /* (under the life bar and the counters when they come up: 16 + 60 px) */
+  body.ui613 #tip .tkeys, body.ui613 #tip .twhere { font-size: 13px; }
+  body.ui613 #prompt { bottom: 52px; max-width: 44vw; }
+}
+/* a short screen: the pause menu in two columns (the goal beside the buttons), so every button is on the screen */
+@media (max-height: 480px) and (min-width: 641px) {
+  body.ui613 #pause:not(.hidden) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(220px, 300px); grid-auto-rows: auto; align-content: center; justify-items: center; column-gap: 20px; row-gap: 8px; padding: 10px max(16px, env(safe-area-inset-right)) 10px max(16px, env(safe-area-inset-left)); }
+  body.ui613 #pause > * { grid-column: 1; }
+  body.ui613 #pause > .menu { grid-column: 2; grid-row: 1 / span 5; align-self: center; width: 100%; min-width: 0; }
+  body.ui613 #pause-objective { max-height: 52vh; overflow-y: auto; max-width: 100%; font-size: 14px; }
+  body.ui613 #pause h1 { font-size: 26px; line-height: 1.15; }
+}
+/* a short screen: the title's version line follows the credits (in its corner it lay over their last line) */
+@media (max-height: 480px) {
+  body.ui613 #title #ver { position: static !important; }
+}
+/* touch: the small things to tap are larger (the inventory's tabs, pages and Close, the Holomap's Close, the Load
+   screen's expanded-campaign row, the key buttons) */
+@media (pointer: coarse) {
+  body.ui613 .inv-tabs button, body.ui613 .inv-close, body.ui613 .inv-more, body.ui613 .inv-use, body.ui613 #holomap .close { min-height: 40px; min-width: 40px; }
+  body.ui613 .inv-pager button { min-height: 36px; min-width: 40px; }
+  body.ui613 .menu .slot-exp { min-height: 32px; }
+  body.ui613 .inv-ctr { min-height: 32px; }
+  body.ui613 #rebind .keybtn { min-height: 32px; }
+}
+/* a short screen: the journal's "now" block keeps to a third of the panel (it scrolls), so the chapters' list has room */
+@media (max-height: 520px) {
+  body.ui613 .inv-panel[data-tab="journal"] .inv-now { max-height: 36%; overflow-y: auto; }
+}
+/* (and on touch its body gives the larger tabs, counters and Close their room, so the foot stays inside the frame) */
+@media (pointer: coarse) and (max-height: 520px) {
+  body.ui613 .inv-panel[data-tab="journal"] .inv-body { height: calc(100vh - 186px); }
+}
+
+/* ===== UI-613 part 2 (the user approved UI-613.md's ask 1 to 3, 8.12). Every rule under body.ui613b (ui613.js sets it;
+   ?ui613b=old leaves it off) ===== */
+/* the Modern HUD on touch: no minimap (it lay under the touch buttons; the map button opens the Holomap, and Settings'
+   Minimap row is not shown there); the portrait phone's menu button back in its corner, which the minimap had */
+@media (pointer: coarse) {
+  body.ui613b:not(.hud-lba) #minimap { display: none; }
+  body.ui613b #settings .set-row[data-hint="minimap"] { display: none; }
+  body.ui613b:not(.hud-lba) #pausebtn { right: max(14px, env(safe-area-inset-right)); }
+}
+/* ...and the behaviour row right of the stick (it lay 11 px into it); the mode caption off the stick: above it, or beside
+   the row where it fits (below) */
+@media (pointer: coarse) and (min-width: 641px) {
+  body.ui613b #behaviour { inset-inline-start: 166px; }   /* (the stick: 24 + 130 px, then 12) */
+  body.ui613b:not(.hud-lba):not(.beh-cross) #modecap { left: 16px; bottom: 212px; }   /* (above the stick: 72 + 130 px, then 10) */
+}
+/* (where the caption fits between the row and the weapon pill, beside the row: 166 + 4 x 62 + 3 x 8 px, then 8; the
+   caption about 250 px, the pill 110 px at 16) */
+@media (pointer: coarse) and (min-width: 840px) and (min-height: 481px) {
+  body.ui613b:not(.hud-lba):not(.beh-cross) #modecap { left: 446px; bottom: 16px; }
+}
+/* (a phone held sideways: the row smaller and at the foot, the caption beside it, the prompt above them and under him) */
+@media (pointer: coarse) and (max-height: 480px) and (min-width: 641px) {
+  body.ui613b:not(.hud-lba):not(.beh-cross) #behaviour { bottom: 8px; gap: 6px; }
+  body.ui613b:not(.hud-lba):not(.beh-cross) .beh { width: 48px; padding: 3px 2px 2px; }
+  body.ui613b:not(.hud-lba):not(.beh-cross) .beh .ico { width: 24px; height: 24px; margin-bottom: 1px; }
+  body.ui613b:not(.hud-lba):not(.beh-cross) .beh .lbl { font-size: 10.5px; }
+  body.ui613b:not(.hud-lba) #prompt { bottom: 66px; }
+}
+@media (pointer: coarse) and (max-height: 480px) and (min-width: 780px) {
+  body.ui613b:not(.hud-lba):not(.beh-cross) #modecap { left: 384px; bottom: 8px; }   /* (the row: 166 + 4 x 48 + 3 x 6 px, then 8) */
+}
+/* a phone held sideways: Settings' choices 40 px high (30 before, so the page fitted without a scroll); the page scrolls
+   between the tabs and the line and buttons under it */
+@media (pointer: coarse) and (max-height: 480px) {
+  body.ui613b #settings .set-page .seg button, body.ui613b #settings .set-page .set-go { min-height: 40px; }   /* (.set-page: over menu296.js's own 30 px, written after this sheet) */
+}

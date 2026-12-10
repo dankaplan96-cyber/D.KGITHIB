@@ -23,6 +23,7 @@ import { crystalGem, linkedCore, asShell } from './crystallook.js';
 import { esmerRoom } from './zhomes.js';
 import { Kit, MAT, rbox, cyl, sphere, crate, rug, hangingLamp, potStove, kettle, jar, barrel } from './props.js';
 import { sackPile, hanging } from './roomdress.js';
+import { CLUTTER613 } from './clutter613.js';   // (CLUTTER-613 part 2: `?clutter613=old`)
 
 export const HAM_ROOMS = ['ham_hall'];
 export const HAM_AT = { ham_hall: { x: 11300, z: -700 } };
@@ -124,6 +125,8 @@ export function dressLharRoom(R, info, which, physics) {
   const F = info.frame, gp = R.group.position;
   const taken = info.placed.map((q) => ({ x0: q.x - gp.x - q.hx - 0.08, x1: q.x - gp.x + q.hx + 0.08, z0: q.z - gp.z - q.hz - 0.08, z1: q.z - gp.z + q.hz + 0.08 }));
   taken.push({ x0: F.LX - 0.1, x1: F.LX + 2.2, z0: F.doorZ - 1.0, z1: F.doorZ + 1.0 });
+  // (CLUTTER-613 part 2: and ORDER-140's corner pieces, which info.placed does not list: Bero's bundles stood in the log basket)
+  if (CLUTTER613) for (const q of info.extras || []) taken.push({ x0: q.cx - gp.x - q.hx, x1: q.cx - gp.x + q.hx, z0: q.cz - gp.z - q.hz, z1: q.cz - gp.z + q.hz });
   for (const l of info.looks) taken.push({ x0: l.x - gp.x - 0.35, x1: l.x - gp.x + 0.35, z0: l.z - gp.z - 0.35, z1: l.z - gp.z + 0.35 });
   const free = (x, z, hx, hz) => x - hx >= F.LX + 0.05 && x + hx <= F.RX - 0.05 && z - hz >= F.BZ + 0.05 && z + hz <= F.FZ - 0.05 && !taken.some((q) => x + hx > q.x0 && x - hx < q.x1 && z + hz > q.z0 && z - hz < q.z1);
   // a free place for low things, nearest the near rim or the right rim (the camera looks over them there)
@@ -139,17 +142,23 @@ export function dressLharRoom(R, info, which, physics) {
     return [x, z];
   };
   const sets = {}, cols = {};
+  let packWall = false;   // (CLUTTER-613 part 3: the bundles alone at a wall, away from the door: the look says so)
   const group = (name, fill) => { const g = new THREE.Group(); g.visible = false; R.group.add(g); const kk = new Kit(g); fill(kk); kk.flush(); sets[name] = g; };
   // (each set's things are solid while shown: a box over them, off with the set)
   const solid = (name, x, z, hw, hd, top) => { const c = physics.add({ type: 'box', x: gp.x + x, z: gp.z + z, hw, hd, top, noStand: true }); c.enabled = false; R.colliders?.push(c); (cols[name] ||= []).push(c); };
   // moving day: two tied bundles and a corded crate
   group('pack', (kk) => {
     // (PLACE-1: the bundles and the crate side by side: the crate stood 12 cm into the sacks)
-    const p = spot(0.76, 0.36);
+    let p = spot(0.76, 0.36), one = false;
+    // (CLUTTER-613 part 2: where the room has no floor for both, kept clear of ORDER-140's log basket, the bundles alone)
+    if (!p && CLUTTER613) { p = spot(0.4, 0.36); one = !!p; }
     if (!p) return;
-    solid('pack', p[0], p[1], 0.76, 0.36, 0.6);
-    kk.at(p[0] - 0.36, 0, p[1], 0.2, () => sackPile(kk, { seed: 3 + which.length }));
-    kk.at(p[0] + 0.42, 0, p[1], -0.1, () => { crate(kk, 0.55, { pal: 'honey' }); for (const s of [-1, 1]) kk.add(rbox(0.57, 0.02, 0.03, 0.005), MAT.cloth('#c8b08a', '#a89070'), 0, 0.3 + s * 0.12, 0.29); });
+    // (part 3, the user 9.12: Lhamo's and Sana's sets too, bundles and crate, stand 3 to 4 m from the door: any set more
+    //  than 2 m from it; a room's look says "by the wall" where it has a _wall line)
+    packWall = Math.hypot(p[0] - F.LX, p[1] - F.doorZ) > 2.0;
+    solid('pack', p[0], p[1], one ? 0.4 : 0.76, 0.36, 0.6);
+    kk.at(one ? p[0] : p[0] - 0.36, 0, p[1], 0.2, () => sackPile(kk, { seed: 3 + which.length }));
+    if (!one) kk.at(p[0] + 0.42, 0, p[1], -0.1, () => { crate(kk, 0.55, { pal: 'honey' }); for (const s of [-1, 1]) kk.add(rbox(0.57, 0.02, 0.03, 0.005), MAT.cloth('#c8b08a', '#a89070'), 0, 0.3 + s * 0.12, 0.29); });
   });
   // mending, in the houses whose people come down to it
   group('mend', (kk) => {
@@ -177,7 +186,7 @@ export function dressLharRoom(R, info, which, physics) {
   // the hearth: lit while somebody lives here, low and cold while the house stands empty
   const base = R.lights.map((l) => l.userData.base);
   return {
-    shown: null, home: null,
+    shown: null, home: null, packWall,
     set(phase, home) {
       this.shown = phase && sets[phase]?.children.length ? phase : null; this.home = !!home;
       for (const [name, g] of Object.entries(sets)) { g.visible = name === phase; for (const c of cols[name] || []) c.enabled = g.visible; }

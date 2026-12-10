@@ -27,6 +27,7 @@ import { loadProps133, props133Geometry } from './props133.js';
 import { loadProps134, props134Geometry } from './props134.js';
 import { loadProps135, props135Geometry } from './props135.js';
 import { VC } from './kit.js';
+import { kitSlot613 } from './zfight613.js';   // (ZFIGHT-613: a kit piece's faces apart where two were in one plane; ?zfight613=old)
 import { D139, DRESS139_REGIONS, DRESS139_KITS, key139 } from './dress139.js';   // (DRESS-139: ORDER-139's set dressing, a kit a region; `?dress139=old`)
 import { N142, NATURE142_KIT, NATURE142_URL, KEY142 } from './nature142.js';   // (NATURE-142: ORDER-142's nature props, one kit; `?nature142=old`)
 
@@ -85,13 +86,13 @@ function merged(n, name) {
   if (ONE.has(key)) return ONE.get(key);
   const E = DATA[n]?.pieces?.[name];
   if (!E) return null;
-  const parts = Object.keys(E.slots).map((kind) => KITS[n].geo(name, kind)).filter(Boolean);
+  const slots = Object.keys(E.slots).map((kind) => [kind, KITS[n].geo(name, kind)]).filter((s) => s[1]), parts = slots.map((s) => s[1]);
   let nv = 0, ni = 0;
   for (const g of parts) { nv += g.attributes.position.count; ni += g.index.count; }
   const pos = new Float32Array(nv * 3), nrm = new Float32Array(nv * 3), col = new Float32Array(nv * 3), idx = new (nv > 65535 ? Uint32Array : Uint16Array)(ni);
   let vo = 0, io = 0;
-  for (const g of parts) {
-    pos.set(g.attributes.position.array, vo * 3); nrm.set(g.attributes.normal.array, vo * 3); col.set(g.attributes.color.array, vo * 3);
+  for (const [kind, g] of slots) {
+    pos.set(kitSlot613(name, kind, g.attributes.position.array), vo * 3); nrm.set(g.attributes.normal.array, vo * 3); col.set(g.attributes.color.array, vo * 3);   // (ZFIGHT-613: the hive frames' comb clear of its frame)
     const I = g.index.array; for (let i = 0; i < I.length; i++) idx[io + i] = I[i] + vo;
     vo += g.attributes.position.count; io += I.length;
   }

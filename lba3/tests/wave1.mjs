@@ -125,6 +125,15 @@ if (!ONLY || ONLY === 'A' || ONLY === 'B') {
   const b2 = await ev((old) => { const n0 = window.__said.length; if (!old) game.flags.px612_dial = true; const p = [T.dial(0), T.dial(1), T.dial(2)]; const st = T.box().st.dials.join(); return { p, st, said: T.said(n0), prime: game.flags.c3_prime }; }, PXOLD);
   is(PXOLD ? 'B2 the LIGHTHOUSE dials turned to sun-wave-star the wrong way round (wave, star, sun): the box buzzes, Zoé: "Star, sun, wave. The same as always"' : 'B2 the LIGHTHOUSE dials turned once each from wave, star, sun to star, sun, wave (the old order): the box buzzes, Zoé: "Sun, wave, star. The same as always"', b2,
     (v) => v.p.every((x) => x === 'ok') && v.st === (PXOLD ? '1,2,0' : '2,0,1') && (PXOLD ? /Star, sun, wave, love/ : /Sun, wave, star, love/).test(v.said) && v.prime === 0);
+  // (FD-613, itch Vkurbs v229: "Wrong order" and nothing else; now every later wrong setting shows the order, and the
+  //  objective names it. QUERY='&fd613=old': "Wrong order" alone, as before)
+  if (!PXOLD) {
+    const FDOLD = /fd613=old/.test(process.env.QUERY || '');
+    const b2b = await ev(() => { const G = game, toasts = [], tw = G.hud.toast; G.hud.toast = function (k, ...a) { toasts.push(k); return tw.call(this, k, ...a); };
+      const p = [T.dial(1), T.dial(1), T.dial(1)]; G.hud.toast = tw; return { p, toasts, st: T.box().st.dials.join(), obj: G.story.cur.objective() }; });
+    is(FDOLD ? 'B2b (?fd613=old) a second wrong setting: "Wrong order" alone' : 'B2b (FD-613) a second wrong setting: the toast names the order; the objective names it too', b2b,
+      (v) => v.p.every((x) => x === 'ok') && v.st === '2,0,1' && (FDOLD ? v.toasts.includes('fd_toast_wrong') && /LIGHTHOUSE/.test(v.obj) : v.toasts.includes('fd_toast_wrong_613') && /sun, wave, star/.test(v.obj)));
+  }
   const b3 = await ev(() => { const G = game, n0 = window.__said.length; const p = [T.dial(0), T.dial(1), T.dial(2)]; T.run(1.5); const st0 = T.gd(); T.run(3); return { p, said: T.said(n0), pylon: G.flags.c3_pylon0, feed: G.flags.dx_feed_light, prime: G.flags.c3_prime ?? null, state: G.room.pylons[0].state, gd0: st0, gd: T.gd() }; });
   is(PXOLD ? 'B3 star, sun, wave: the pylon holds (cyan), Zoé\'s signal is out; the guardian rises again' : 'B3 sun, wave, star: the pylon holds (cyan), Zoé\'s signal is out; the guardian rises again', b3, (v) => v.p.every((x) => x === 'ok') && v.pylon === true && v.feed === true && v.prime === null && v.state === 2 && /Signal is out/.test(v.said) && v.gd !== 'stunned');
   const b4 = await ev(() => T.bank(1));

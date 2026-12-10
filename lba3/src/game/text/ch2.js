@@ -1,6 +1,7 @@
 // Chapter 2 — "Zeelich": all texts (Hebrew + English).
 import { STR } from '../i18n.js';
 import '../he-text.js';   // (HE-TEXT: the Hebrew of these lines; a key missing there shows the English)
+import { old613 } from '../text613.js';   // (TEXT-613: ?text613=old puts the old lines back)
 
 Object.assign(STR.en, {
   n_nara: 'Nara', n_oku: 'Oku',
@@ -115,7 +116,7 @@ Object.assign(STR.en, {
   c2_sealed_1: 'SHAFT 1 · CITADEL STATION. BLAST DOORS SEALED FROM BELOW.',
   c2_ar_sealed: "Dad? It's Arthur. Grandpa's radio picks up the Project's channel now. A ship just landed inside the old fort, and somebody said: \"Seal it behind me.\"",
   c2_zoe_sealed: 'I saw it come down from the lighthouse. The station gate is shut, and there are guards on the wall.',
-  c2_tw_sealed0: 'He locked it behind him.',
+  c2_tw_sealed0: 'Can we open those doors?', o613_c2_tw_sealed0: 'He locked it behind him.',
   c2_bal_sealed1: "Those doors only open to the bore's own code, sent by every Project station at once. We can't do that. Not yet.",
   c2_tw_sealed: "So we wait while he drills?",
   c2_bal_sealed2: 'No. First we learn what the shell is, so we know how to turn the bore around. The first crystals came out of a dig on Desert Island, and the Project sacked the professor who found them. Find her.',
@@ -134,3 +135,4 @@ Object.assign(STR.en, {
   it_cyl: 'Code Cylinder', itd_cyl: 'From the Project depot\'s locker. "Platform access. Do not remove."',
   it_okey: 'Override Key', itd_okey: "Baldino's invention. Opens the platform shield once the mills are braked.",
 });
+old613();

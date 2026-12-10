@@ -2,6 +2,7 @@
 // A resident's lines: ip_<id>_<state> (ord, evac, council, net, home), ip_<id>_<phase> (ord, crisis, after), ip_<id>_0…3.
 import { STR } from '../i18n.js';
 import '../he-text.js';   // (HE-TEXT: the Hebrew of these lines; a key missing there shows the English)
+import { old613 } from '../text613.js';   // (TEXT-613: ?text613=old puts the old lines back)
 
 Object.assign(STR.en, {
   ip_title: "Zeelich's islands",
@@ -31,7 +32,7 @@ Object.assign(STR.en, {
   ip_ot_sweep_0: 'Every shuttle leaves a little cloud-dust on the benches. Every shuttle. I counted.',
   ip_ot_sweep_1: "The fountain was dry when I was young. The Project's heat keeps it from freezing now. I'll give them that.",
   ip_ot_sweep_crisis: "If the Project stops, the fountain freezes. If it doesn't, who knows. I just sweep.",
-  ip_ot_sweep_after: 'Clean benches for the council\'s good news. Somebody has to.',
+  ip_ot_sweep_after: "Clean benches for the council's good news.", o613_ip_ot_sweep_after: 'Clean benches for the council\'s good news. Somebody has to.',
   ip_ot_porter_0: "The hotel's full of Project engineers. They tip in Project coupons. I can't eat Project coupons.",
   ip_ot_porter_1: 'Mind the case. It belongs to a man who measures clouds for a living.',
   ip_ot_porter_crisis: 'Half the engineers checked out this morning. Called home, they said. Nobody says why.',
@@ -194,7 +195,7 @@ Object.assign(STR.en, {
   ip_pf_miner2_0: "The cart has a squeak. I like the squeak. It means the cart is coming.",
   ip_pf_miner2_after: "The deep seam cooled. We'll leave it alone anyway. Some rock likes to be left alone.",
   ip_pf_vill1_0: 'Root tea on the stove. Come in, come in, mind your head. Wannie doors are low.',
-  ip_pf_vill1_home: "Half heat for every house, even Wannie houses! My stove can finally rest.",
+  ip_pf_vill1_home: 'Heat in every house, even Wannie houses! My stove can finally rest.', o613_ip_pf_vill1_home: "Half heat for every house, even Wannie houses! My stove can finally rest.",
   ip_pf_vill2_0: "I carry the bread up from the oven. The oven is down. Everything good is down.",
   ip_pf_vill2_crisis: "Mother Pudd keeps the stove going all day. She says worry needs feeding.",
 
@@ -239,3 +240,4 @@ Object.assign(STR.en, {
   ip_j_comb: 'Mosquibee: bring Bzzra the royal comb from the honey islet, down the steps and over the plank bridge.',   // (HONEY-812)
   ip_j_bell: "The Platform: find the chapel bell's clapper by the ore cart and bring it to Father Umber.",
 });
+old613();

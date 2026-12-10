@@ -2,6 +2,7 @@
 // gadgets.js, story/arsenal.js). English only. Item descriptions follow LBA2's where it had the item.
 import { STR } from '../i18n.js';
 import '../he-text.js';   // (HE-TEXT: the Hebrew of these lines; a key missing there shows the English)
+import { old613 } from '../text613.js';   // (TEXT-613: ?text613=old puts the old lines back)
 
 Object.assign(STR.en, {
   a_title: 'Odd jobs and gear',
@@ -9,15 +10,15 @@ Object.assign(STR.en, {
   wp_blowgun: 'Blowgun', wp_blowtron: 'Blowtron', wp_laser: 'Laser Pistol', wp_glove: 'Wannie Glove', wp_lightning: 'Lightning',
   // ---- inventory
   it_on: 'lit', it_use_hint: 'E: use',
-  it_blowgun: 'Blowgun', itd_blowgun: 'Use it here (or pick it on the weapon wheel) to take it in hand, then attack to fire. Fires darts fast and accurately. Light damage; a Grobo\'s armour shrugs it off. Darts: Pippa\'s stall or Nara\'s, three for 4 kashes.',
-  it_blowtron: 'Blowtron', itd_blowtron: 'Use it here (or pick it on the weapon wheel) to take it in hand, then attack to fire. Mosquibee work. Fires darts twice as fast as the old blowgun, and harder.',
-  it_laser: 'Laser Pistol', itd_laser: 'Use it here (or pick it on the weapon wheel) to take it in hand, then attack to shoot. An Esmer pistol. Straight shots at distant targets, hardest on machines. Each crystal cell gives five shots; without one it burns 2 magic a shot.',
-  it_glove: 'Wannie Glove', itd_glove: 'Use it here (or pick it on the weapon wheel) to put it on, then attack to punch. A Wannie miner\'s glove, made for punching rock. Heavy punches that throw enemies back, break old boards, and knock their shots back at them.',
-  it_lightning: 'Lightning', itd_lightning: 'Use it here (or pick it on the weapon wheel) to take it in hand, then attack to cast it. Bersimon\'s spell, made with the pearl of incandescence. Strikes what you aim at and jumps to two more nearby. 3 magic.',
-  it_protect: 'Protection', itd_protect: 'Use it here when a fight gets hard. Ker\'aooc\'s ward. For fifteen seconds, blows land half as hard. 3 magic.',
-  it_penguin: 'Meca-Penguin', itd_penguin: 'Use it here, standing on level, open ground, to set one down. A Nitro-Meca-Penguin: it waddles off, enemies go for it, and a few seconds later it goes bang.',
-  it_conch: 'Arthur\'s Conch', itd_conch: 'Use it here to blow it. Arthur found it on the beach. A deep call: guard dogs cower, people look round, and the Dino-Fly always answers.',
-  it_lantern: 'Lantern', itd_lantern: 'Use it here to light it or put it out. A brass lantern. Shows what dark corners hide.',
+  it_blowgun: 'Blowgun', itd_blowgun: "Fast, accurate darts, but light: a Grobo's armour shrugs them off. Darts: Pippa's stall or Nara's, three for 4 kashes.", o613_itd_blowgun: 'Use it here (or pick it on the weapon wheel) to take it in hand, then attack to fire. Fires darts fast and accurately. Light damage; a Grobo\'s armour shrugs it off. Darts: Pippa\'s stall or Nara\'s, three for 4 kashes.',
+  it_blowtron: 'Blowtron', itd_blowtron: 'Darts twice as fast as the old blowgun, and harder. Mosquibee work.', o613_itd_blowtron: 'Use it here (or pick it on the weapon wheel) to take it in hand, then attack to fire. Mosquibee work. Fires darts twice as fast as the old blowgun, and harder.',
+  it_laser: 'Laser Pistol', itd_laser: 'An Esmer pistol, accurate at range and hardest on machines. Five shots per crystal cell; without one, each shot costs 2 magic.', o613_itd_laser: 'Use it here (or pick it on the weapon wheel) to take it in hand, then attack to shoot. An Esmer pistol. Straight shots at distant targets, hardest on machines. Each crystal cell gives five shots; without one it burns 2 magic a shot.',
+  it_glove: 'Wannie Glove', itd_glove: "Heavy punches that throw enemies back, break old boards and knock their shots back at them. A Wannie miner's glove, made for punching rock.", o613_itd_glove: 'Use it here (or pick it on the weapon wheel) to put it on, then attack to punch. A Wannie miner\'s glove, made for punching rock. Heavy punches that throw enemies back, break old boards, and knock their shots back at them.',
+  it_lightning: 'Lightning', itd_lightning: "Strikes what you aim at, then jumps to two more nearby. Bersimon's spell, made with the pearl of incandescence. 3 magic.", o613_itd_lightning: 'Use it here (or pick it on the weapon wheel) to take it in hand, then attack to cast it. Bersimon\'s spell, made with the pearl of incandescence. Strikes what you aim at and jumps to two more nearby. 3 magic.',
+  it_protect: 'Protection', itd_protect: "For fifteen seconds, blows land half as hard. Ker'aooc's ward, for when a fight gets hard. 3 magic.", o613_itd_protect: 'Use it here when a fight gets hard. Ker\'aooc\'s ward. For fifteen seconds, blows land half as hard. 3 magic.',
+  it_penguin: 'Meca-Penguin', itd_penguin: 'A Nitro-Meca-Penguin: it waddles off, enemies go for it, and a few seconds later it goes bang. Set it down on level, open ground.', o613_itd_penguin: 'Use it here, standing on level, open ground, to set one down. A Nitro-Meca-Penguin: it waddles off, enemies go for it, and a few seconds later it goes bang.',
+  it_conch: 'Arthur\'s Conch', itd_conch: 'A deep call: guard dogs cower, people look round, and the Dino-Fly always answers. Arthur found it on the beach.', o613_itd_conch: 'Use it here to blow it. Arthur found it on the beach. A deep call: guard dogs cower, people look round, and the Dino-Fly always answers.',
+  it_lantern: 'Lantern', itd_lantern: 'A brass lantern that shows what dark corners hide. Use it again to put it out.', o613_itd_lantern: 'Use it here to light it or put it out. A brass lantern. Shows what dark corners hide.',
   it_pearl: 'Pearl of Incandescence', itd_pearl: 'From the School of Magic\'s jar. Bersimon needs it for his lightning spell.',
 
   // ---- toasts
@@ -94,3 +95,4 @@ Object.assign(STR.en, {
   a_j_dark: 'Something glints in the dark: a lantern would show it',
   a_j_boards: 'The coal chute in the cellar is boarded up. It needs a heavy punch',
 });
+old613();

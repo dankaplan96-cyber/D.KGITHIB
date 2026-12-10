@@ -45,7 +45,8 @@ const LOAD613 = typeof location === 'undefined' || !/[?&]perf613load=old\b/.test
 // Balanced, and one time everyone still on Auto moves to Balanced (a preset picked by hand stays). `?auto316=old`: Auto as before.
 const AUTO316 = typeof location === 'undefined' || !/[?&]auto316=old\b/.test(location.search);
 import { ShadowCull, cellFor, MIN_PX } from './engine/shadowcull.js';
-import { DrawBatch, warmLayers, runFor } from './engine/drawbatch.js';
+import { DrawBatch, warmLayers, runFor, LOOK613 } from './engine/drawbatch.js';
+import { hourLook } from './engine/lightlamps.js';   // (PERF-RESEARCH-613 §13: the lamps' glass by the hour before a return's batches)
 import { bankMasonry } from './engine/bank512.js';
 import { TEXARRAY } from './engine/texarray.js';
 import { warmShadowPrograms, warmPassPrograms, syncWarm, warmMaterial } from './engine/warmup.js';
@@ -79,7 +80,7 @@ import { ZEELICH } from './game/zeelich.js';
 import { updateKitLod, enableBatching, LOD_BATCHES, KIT_LOD } from './game/kit.js';
 import { ShadowCache } from './engine/shadowcache.js';
 import { Power } from './engine/power.js';
-import { Hero, NPC, MagicBall, Bolts, Pickups, Particles, BEHAVIOURS, HERO_LOOK, PICK_TYPES } from './game/actors.js';
+import { Hero, NPC, MagicBall, Bolts, Pickups, Particles, BEHAVIOURS, HERO_LOOK, PICK_TYPES, frontReach } from './game/actors.js';
 import { Targeting, CombatDirector, WEAPONS, SWAP_HOLD } from './game/combat.js';
 import { Weapons, freshArms } from './game/weapons.js';
 import { Wind } from './game/spells613.js';   // (SPELLS-613: the wind gust)
@@ -89,6 +90,7 @@ import { koGone } from './game/death.js';
 import { tick as tickMarks, warmMark } from './game/noticemark.js';   // (BEHAVIOUR-MODES: the enemies' "?" / "!")
 import { BehaviourMenu } from './game/behmenu.js';
 import { HUD } from './game/hud.js';
+import { UI613B } from './game/ui613.js';   // (UI-613 part 2: the HUD row's line on touch)
 import { padGlyph, ctrlHtml, Glyphs } from './game/padglyph.js';   // (CONTROLS-157: the pad's buttons as glyphs)
 import './game/text/controls157.js';
 import { Inventory } from './game/inventory.js';
@@ -889,6 +891,10 @@ class Game {
       await sliced(null, () => { more = !it.next().done; return more; }, 'layers'); }
     lap('layers');
     await nextPaint(); lap('paint');
+    // (PERF-RESEARCH-613 §13, `?perf613lamp=old`: the frame's light — the sky's hour and the lamps — laid once now, as the
+    //  title's first frame lays it, so the street lamps' glass has the hour's look (LAMPDAY-289: out by day) when the batches
+    //  fold it: made with the glass as built, every bulb left its batch for good on that first frame, cells rebuilt there)
+    if (LOOK613.on) { const focus = this.cine?.focus || this.hero.pos; this.env.update(0, this.camera, this.state === 'title' ? (this._origin ??= new THREE.Vector3()) : focus); LS.apply(this, 0); }
     this.drawBatch.update(this.world.root);   // (and its draw batches)
     lap('batches');
     // STABILIZATION (the user, 0.41.0: stutters on the start screen): the batches just made — and anything made since the
@@ -1300,8 +1306,8 @@ class Game {
       S.push(() => { const t0 = performance.now(), p0 = P0(); while (more && performance.now() - t0 < (staged ? PREP_SLICE_MS : LAYER_SLICE_MS)) more = !it.next().done; put('texture layers', t0, p0); return more; });   // (true: again next frame)
       if (staged) sliceT('draw batches', () => (this.drawBatch.stage(root) ? this.drawBatch.slice(root, PREP_SLICE_MS) : false));   // (ARRIVAL-STEPS: in slices)
       else stepT('draw batches', () => this.drawBatch.update(root));   // (RENDER-INV: the area's draw batches, before the upload)
-    } else if (staged) sliceT('draw batches back', () => this.drawBatch.readmitSlice(root, PREP_SLICE_MS));   // (ARRIVAL-STEPS: in slices)
-    else stepT('draw batches back', () => this.drawBatch.readmit(root));   // (PERF-CALLS: pieces that left on the last visit and are back as they were)
+    } else if (staged) sliceT('draw batches back', () => { if (LOOK613.on) hourLook(root); return this.drawBatch.readmitSlice(root, PREP_SLICE_MS); });   // (ARRIVAL-STEPS: in slices; PERF-RESEARCH-613 §13: the open air's lamp glass dimmed again first — a room restored it)
+    else stepT('draw batches back', () => { if (LOOK613.on) hourLook(root); this.drawBatch.readmit(root); });   // (PERF-CALLS: pieces that left on the last visit and are back as they were)
     // (ROTATE-STALL: Citadel once more on its first entry in play — it was sent at startup, and what was made since (a
     //  harbour piece, a draw-batch cell rebuilt during the title or the opening) went up on the first street frames that
     //  looked at it: the Follow camera's first sweep, 126 and 26 vertices)
@@ -2775,7 +2781,7 @@ class Game {
       aimAssist: () => t('set_h_aa'),
       lockMode: () => t('set_h_lm_' + (s.lockMode === 'hold' ? 'hold' : 'toggle'), { k: this.input.lastDevice === 'pad' || this.input.lastDevice === 'touch' ? this.hud.key('focus') : `${L('focus')} / right-click` }),   // (CONTROLS-157: hud.key names the pad's RB / R1)
       visual: () => t('set_h_vis_' + (s.visual === '1997' ? '1997' : '2026')),
-      hud: () => t('set_h_hud_' + (s.hud === 'lba' ? 'lba' : 'modern')),
+      hud: () => t('set_h_hud_' + (s.hud === 'lba' ? 'lba' : UI613B && this.touch ? 'modern_touch' : 'modern')),   // (UI-613 part 2: no minimap on touch)
       weather: () => t('set_h_wx_' + (s.weather === 'off' ? 'off' : 'on')),
       music: () => t('set_h_music'), sfx: () => t('set_h_sfx'), voice: () => t('set_h_voice'),
       voiceMode: () => t('set_h_vm_' + (s.voiceMode === 'real' ? 'real' : 'expressive')),
@@ -4291,6 +4297,15 @@ class Game {
           // Twinsen gestures when he speaks and turns to whoever else is talking
           const h = this.hero, sp = this.speaker;
           if (sp && sp !== h && sp.pos && h.distTo(sp) < 6) h.angle = dampAngle(h.angle, h.angleTo(sp), 5, dt);
+          // (NOSE-613: a Mosquibee turned to him with him inside its straw's reach: he eases back out of it, never off a ledge)
+          for (const n of this.talkers || []) {
+            const fr = n.pos ? frontReach(n, h.pos.x, h.pos.z) : 0;
+            if (!fr) continue;
+            const dx = h.pos.x - n.pos.x, dz = h.pos.z - n.pos.z, d = Math.hypot(dx, dz) || 1, need = h.radius + (n.bodyR ?? n.radius) + fr;
+            if (d >= need - 0.01) continue;
+            const k = Math.min(need - d, 1.2 * dt), x = h.pos.x + (dx / d) * k, z = h.pos.z + (dz / d) * k;
+            if (!this.physics.blockedAt(x, z, h.pos.y, h.radius * 0.5) && Math.abs(this.physics.groundAt(x, z, h.pos.y + 0.3) - h.pos.y) < 0.3) this.physics.move(h, (dx / d) * k, (dz / d) * k);
+          }
           h.syncSword(); this.weapons?.updateHeld(); h.rig.play(sp === h ? 'talk' : sp ? 'listen' : 'idle'); h.rig.update(dt, 0); h.sync();
         }
         for (const n of this.npcs) n.update(dt);
@@ -4699,7 +4714,11 @@ class ArriveCard {
 }
 // MEA Studio's logo plays first (2.6 s) while the assets download; the automated tests skip it
 const SPLASH_MS = (navigator.webdriver && !/[?&]splash/.test(location.search)) || /[?&]nosplash/.test(location.search) ? 0 : 2600;
-const splashDone = new Promise((r) => setTimeout(() => { document.querySelector('#loading')?.classList.add('art'); r(); }, SPLASH_MS));
+// (SPLASH-613: the logo's time counts from the page's start, not from this code's arrival — on a slow connection the
+//  page's own script has shown the picture and the bar while the code downloaded; `?splash613=old`: 2.6 s from here)
+const SPLASH613 = !/[?&]splash613=old\b/.test(location.search);
+window.__mainUp = true;
+const splashDone = new Promise((r) => setTimeout(() => { document.querySelector('#loading')?.classList.add('art'); r(); }, SPLASH613 && SPLASH_MS ? Math.max(0, SPLASH_MS - performance.now()) : SPLASH_MS));
 // the logo's sound (the user: "the opening screen has no sound effects"), synthesized and timed to the CSS: a
 // rising pluck per letter stroke (0, .3, .6 s), a drop per drip (.9, 1.25, 1.5 s), a soft chord as STUDIO opens
 // (1.3 s) under the shine's sweep (1.2 s). The desktop build may play sound without a click; a browser may not
@@ -4756,7 +4775,10 @@ const meaSting = () => {
 // P156: the title's music asked for before anything else the page fetches (engine/music.js prefetchTitleMusic)
 prefetchTitleMusic();
 if (SPLASH_MS) meaSting();
-loadBar(0.08);
+// (SPLASH-613: the page's own bar already moving while the code downloaded keeps its place: never back to 0.08; its
+//  "Downloading the game… N s" gives way to the game's own steps)
+{ const f = document.querySelector('#load-fill'), was = SPLASH613 && f?.style.transform ? parseFloat(/scaleX\(([\d.]+)/.exec(f.style.transform)?.[1]) || 0 : 0;
+  if (was) { loadingStep('Loading…'); loadBar(Math.max(0.08, Math.min(0.24, was + 0.02)), 400); } else loadBar(0.08); }
 // resolves after the browser has painted (so a loading message shows before a long synchronous step)
 const nextPaint = () => new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0)));
 
@@ -4775,7 +4797,25 @@ const ROOMS140 = !/[?&]rooms140=old\b/.test(location.search);
 const EXIT613 = !/[?&]exit613=old\b/.test(location.search);
 const EDGES613 = !/[?&]edges613=old\b/.test(location.search);   // (EDGES-613: an integrated GPU's edges in the output pass, not MSAA)
 const COPY613 = !/[?&]copy613=old\b/.test(location.search);   // (the results' Copy where the clipboard API is denied: itch's frame)
-Promise.all([noBake ? Promise.resolve(false) : loadBake(window.LBA_BAKE_URL || 'assets/bake.bin').catch(() => false).then((ok) => ok || loadBake('assets/bake.wasm').catch(() => false)), preloadCharacters(), preloadLba1Rooms(), preloadIslands(), ROOMS140 ? import('./game/rooms140.js').then((m) => m.useRooms140()).catch(() => null) : null]).then(() => { loadBar(0.22); return splashDone; }).then(async () => { if (SPLASH_MS) await new Promise((r) => setTimeout(r, 1200)); loadingStep('Building Citadel…'); loadBar(0.25); await nextPaint(); if (FAIL_AT === 'game') throw Object.assign(new Error('forced by ?failstart=game'), { stage: 'game' }); window.game = CTX512 ? await newGame() : new Game(); arm613(() => window.game, (text) => { const G = window.game; document.getElementById('bench-out').value = text; G.showScreen('benchres'); G.setState('pause'); }); }).catch((e) => startupFailed(e, e?.stage || 'game'));
+// LOAD-613 (the user on a phone hotspot, 9.12): the loading pictures after the first (index.html held them back, their
+// slides showing the first picture) are asked for once the start's own downloads are in; each takes its slide when it
+// has loaded and is faded out (never mid-show), so a slide never goes blank or pops. `?load613=old`: all five asked
+// for with the page, as before.
+const LOAD613DL = typeof location === 'undefined' || !/[?&]load613=old\b/.test(location.search);
+const slides613 = () => {
+  if (!LOAD613DL) return;
+  for (const s of document.querySelectorAll('#load-art .sl[data-bg613]')) {
+    const bg = s.getAttribute('data-bg613'), url = /url\(["']?([^"')]+)["']?\)/.exec(bg)?.[1];
+    s.removeAttribute('data-bg613');
+    if (!url) continue;
+    const swap = () => { if (+getComputedStyle(s).opacity > 0.05 && !document.querySelector('#loading.hidden')) setTimeout(swap, 250); else s.style.backgroundImage = bg; };
+    const im = new Image(); im.onload = swap; im.src = url;
+  }
+};
+// LOAD-613: the itch build ships the geometry bake also reordered to download smaller (engine/bakepack.js) and names it
+// in window.LBA_BAKE_PACK; it is tried first, bake.bin after it if it fails. `?load613=old`: bake.bin only, as before.
+const BAKE_PACK = LOAD613DL && typeof window !== 'undefined' ? window.LBA_BAKE_PACK || null : null;
+Promise.all([noBake ? Promise.resolve(false) : (BAKE_PACK ? loadBake(BAKE_PACK).catch(() => false) : Promise.resolve(false)).then((ok) => ok || loadBake(window.LBA_BAKE_URL || 'assets/bake.bin')).catch(() => false).then((ok) => ok || loadBake('assets/bake.wasm').catch(() => false)), preloadCharacters(), preloadLba1Rooms(), preloadIslands(), ROOMS140 ? import('./game/rooms140.js').then((m) => m.useRooms140()).catch(() => null) : null]).then(() => { loadBar(0.22); slides613(); return splashDone; }).then(async () => { if (SPLASH_MS) await new Promise((r) => setTimeout(r, 1200)); loadingStep('Building Citadel…'); loadBar(0.25); await nextPaint(); if (FAIL_AT === 'game') throw Object.assign(new Error('forced by ?failstart=game'), { stage: 'game' }); window.game = CTX512 ? await newGame() : new Game(); arm613(() => window.game, (text) => { const G = window.game; document.getElementById('bench-out').value = text; G.showScreen('benchres'); G.setState('pause'); }); }).catch((e) => startupFailed(e, e?.stage || 'game'));
 
 // the mouse pointer (the user: "a mouse appears in the game and doesn't go away"): hidden while playing with the
 // keys or a pad, or after it rests 2.5 s; any mouse move brings it straight back (menus, aiming the ball)

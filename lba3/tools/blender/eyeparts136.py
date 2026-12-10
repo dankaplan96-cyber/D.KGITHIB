@@ -5,6 +5,8 @@
 # of the body mesh into two eye groups on the same bone, each about a pivot at its eye's middle (both pivots at the same
 # height and depth, so the game draws the two as one, characters.js). The shipped models are edited in place (they have
 # had other steps since cast_poly built them: charlook's normals and AO, ORDER-144's lashes): only the eye triangles move.
+# ORDER-145 (9.12): each eye part keeps the model's own normals too (`nrm`): the game builds an eye part's normals per
+# triangle (flat), which shows Gleb's large eyes faceted where the body had them smooth; EYE-NRM (a request) uses them.
 # Idempotent: a model that has eye parts already is left alone.
 #   python tools/blender/eyeparts136.py [assets/poly] [name ...]     (no names: zmole2, zbee1)
 # Gleb (sphero2) waits: a Sphero's face is on its torso bone, and characters.js places an eye group at (pivot - the head
@@ -62,12 +64,13 @@ def one(name):
     eyes = []
     for s in (1, -1):   # (left, then right, as the cast's: sx 1 first)
         piv = [round(s * ex, 5), round(ey, 5), round(ez, 5)]
-        e = {'bone': bone, 'pivot': piv, 'pos': [], 'col': []}
+        e = {'bone': bone, 'pivot': piv, 'pos': [], 'col': [], 'nrm': []}
         for t in side[s]:
             for k in range(3):
                 v = t * 3 + k
                 e['pos'] += [round(pos[v * 3 + i] - piv[i], 5) for i in range(3)]
                 e['col'] += col[v * 3: v * 3 + 3]
+                e['nrm'] += nrm[v * 3: v * 3 + 3]   # (ORDER-145: the model's own smooth normals; the game uses them once EYE-NRM is in)
         eyes.append(e)
     gone = set(side[1]) | set(side[-1])
     keep = [t for t in range(len(pos) // 9) if t not in gone]

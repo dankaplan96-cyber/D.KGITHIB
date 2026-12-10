@@ -159,13 +159,14 @@ if (!ONLY || ONLY === 'B') {
   is('B0 the save: chapter 3, landed with the strip: the thread on, the lift stuck half way, no marker for the works', await ev(() => {
     const f = game.flags, LT = game.story.cur.lift, L = LT.L;
     return [f.chapterKey, !!f.ct_strip, LT.on, LT.open, +(L.deckY - L.half).toFixed(2), game.story.cur.markers().length, document.querySelector('#objective').textContent];
-  }), (v) => v[0] === 'zeelich' && v[1] && v[2] && v[3] && v[4] === 0 && v[5] === 0 && /Irsa/.test(v[6]));
+  }), (v) => v[0] === 'zeelich' && v[1] && v[2] && v[3] && v[4] === 0 && v[5] === 1 && /Irsa/.test(v[6]));   // (OBJ-HEAD-613 O2: one star, on Brel, the person to ask; none on the works)
   await shot('B0-landing');
   is('B1 Brel at the bridge gives the way; the lift seen from the lane; Kell will not let go of the brake', await ev(() => {
     const L = game.story.cur.lift.L, f = game.flags;
     P.talk('zl_brel', { run: true }); P.go(L.lane.x + 1.5, L.lane.z + 1.5, { tol: 1.0 }); game.step(0.5); P.settle(); P.talk('zl_kell');
-    return [!!f.zt_brel, !!f.zt_seen, !!f.zt_kell, P.npc('zl_kell').placed?.anim];
-  }), (v) => v[0] && v[1] && v[2] && v[3] === 'use');
+    const m = game.story.cur.markers(), sf = L.spots.stairFoot;   // (LIFTGUIDE-613: one star, at the stair's foot: the chain is up there)
+    return [!!f.zt_brel, !!f.zt_seen, !!f.zt_kell, P.npc('zl_kell').placed?.anim, m.length, m[0] ? +Math.hypot(m[0].x - sf.x, m[0].z - sf.z).toFixed(2) : -1];
+  }), (v) => v[0] && v[1] && v[2] && v[3] === 'use' && v[4] === 1 && v[5] === 0);
   await shot('B1-lift-stuck');
   is("B2 up the stair to the upper landing; the bell waits for the hook; the frame's chain let down onto the cart", await ev(() => {
     const LT = game.story.cur.lift, L = LT.L, f = game.flags, h = game.hero;
@@ -173,8 +174,9 @@ if (!ONLY || ONLY === 'B') {
     const up = +(h.pos.y - L.top).toFixed(2);
     P.use(L.bell.x, L.bell.z, { near: 1.0, kind: 'zt_bell' }); const early = !!f.zt_bell;
     P.use(L.hook.x, L.hook.z, { near: 1.0, kind: 'zt_hook' }); for (let i = 0; i < 60 && !f.zt_hook; i++) { game.step(0.25); P.settle(); }
-    return [up, early, !!f.zt_hook, L.state.hooked];
-  }), (v) => Math.abs(v[0]) < 0.1 && v[1] === false && v[2] && v[3]);
+    const m = game.story.cur.markers();   // (LIFTGUIDE-613: hooked, the star on the bell)
+    return [up, early, !!f.zt_hook, L.state.hooked, m.length, m[0] ? +Math.hypot(m[0].x - L.bell.x, m[0].z - L.bell.z).toFixed(2) : -1];
+  }), (v) => Math.abs(v[0]) < 0.1 && v[1] === false && v[2] && v[3] && v[4] === 1 && v[5] === 0);
   await shot('B2-hooked');
   // a save after the partial repair
   await handover();
@@ -219,13 +221,14 @@ if (!ONLY || ONLY === 'B') {
   is("B8 Irsa's bench: a wrong setting cranked answers too (no proof); set to the strip, the needle kicks the other way: the proof", await ev(() => {
     const LT = game.story.cur.lift, L = LT.L, f = game.flags, h = game.hero;
     const idle = () => { for (let i = 0; i < 60 && (h.steer || h.actT > 0); i++) game.step(0.25); P.settle(); };
-    P.talk('zl_irsa', { run: true }); const asked = !!f.zt_irsa2;
+    const ask0 = [String(game.story.cur.objective()).includes('Give Irsa the strip'), game.story.cur.markers().length];   // (BENCHASK-613: the talk is named, a star on her)
+    P.talk('zl_irsa', { run: true }); const asked = !!f.zt_irsa2; ask0.push(game.story.cur.markers().length);
     P.use(L.crank.x, L.crank.z, { near: 0.9, kind: 'zt_crank' }); idle(); game.step(3.4); P.settle(); const wrong = !f.zt_bench;
     for (let k = 0; k < 2; k++) { P.use(L.dial.x, L.dial.z, { near: 0.9, kind: 'zt_dial' }); idle(); }
     const dial = LT.dial;
     P.use(L.crank.x, L.crank.z, { near: 0.9, kind: 'zt_crank' }); idle(); for (let i = 0; i < 60 && !f.zt_bench; i++) { game.step(0.25); P.settle(); }
-    return [asked, wrong, dial, !!f.zt_bench, game.story.items().some((i) => i.id === 'pstrip')];
-  }), (v) => v[0] && v[1] && v[2] === 2 && v[3] && v[4] === false);
+    return [asked, wrong, dial, !!f.zt_bench, game.story.items().some((i) => i.id === 'pstrip'), ...ask0];
+  }), (v) => v[0] && v[1] && v[2] === 2 && v[3] && v[4] === false && v[5] === true && v[6] === 1 && v[7] === 0);
   await shot('B8-bench');
   is('B9 Baldino, who would not start without the proof, starts', await ev(() => { const r = P.talk('baldino', { run: true }); return [r.r, !!game.flags.c2_plan, game.story.cur.markers().length]; }), (v) => v[1] === true && v[2] > 0);
   // returning after completion

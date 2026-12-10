@@ -197,3 +197,8 @@ design as in the passage); walking in from the east 13 / 5 → 3 / 2 of 25 (left
 heading the volumes see him from and the meshes don't, and at (41, 37.6) the view still turning at 5 s). Inside the
 covered gate passage he stays hidden by design (the silhouette draws him). camfollow 31/31; camsteady: the final code's Fixed routes 30/30 (`MODES=lba`), the Follow and Free routes passed in the full run just before the last change (Fixed-only), the full run before that had Follow's Modern street jitter 4 > 3 once (the known order-dependent budget) Automated runtime only.
 
+
+## tests/chapter8.mjs — stops at "home: Zoé gives the plan" (found 9.12, CLUTTER-613 part 4)
+3 PASS, 15 FAIL, the same with every CLUTTER-613 change off (`?clutter613=old`): a baseline failure, not caused by the
+clutter pass. It stops before any place the pass changed, so the farms' run and the gather board are not walked as a story
+with the moved carts (their stuck sweeps and probes passed: CLUTTER-613.md part 4). Not yet looked into. Automated runtime only.

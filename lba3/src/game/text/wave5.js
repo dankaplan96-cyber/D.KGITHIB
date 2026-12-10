@@ -4,6 +4,7 @@
 // Dallan, Councillor Brum.
 import { STR } from '../i18n.js';
 import '../he-text.js';   // (HE-TEXT: the Hebrew of these lines; a key missing there shows the English)
+import { old613 } from '../text613.js';   // (TEXT-613: ?text613=old puts the old lines back)
 
 Object.assign(STR.en, {
   p_w5_take: 'Take it', p_w5_watch: 'Watch the flag', p_w5_pour: 'Pour', p_w5_fill: 'Fill the bucket', p_w5_go: 'Go down',
@@ -36,8 +37,8 @@ Object.assign(STR.en, {
   it_w5n_sleeve: 'Copper Sleeve', itd_w5n_sleeve: "Tashi's copper offcut. Nell can fit it round the heat flask.",
   it_w5t_tins: "Baldino's Tins", itd_w5t_tins: "Lilac tins of hop-pack parts from Baldino's first prototype. Nell wants all three.",
   // tuned descriptions (the tool's own description, once tuned)
-  itd_w5_lance_t: "Use it here (or pick it on the weapon wheel) to take it in hand, then attack to spray a jet of water. Bram's spare hand pump on a tank, tuned by Nell. It cools what is too hot to touch and pushes an enemy 3 m back; crystal mites freeze for 2 s. It hurts nobody. 12 jets a tank: fill it at any water (a trough, a well, a barrel, the sea).",
-  itd_w5_flask_t: "{e} at a heat post, a steam vent or a fire draws its heat; then pick it on the weapon wheel and attack to let it out in front. Baldino's drawing, Tashi's smithing, a Project heat cell inside, Nell's copper sleeve round it. It thaws and melts, and burns enemies within 2.5 m for 2 (ice creatures 4). One charge; the heat fades in 150 s.",
+  itd_w5_lance_t: "A jet of water that cools what is too hot to touch and pushes an enemy 3 m back; crystal mites freeze for 2 s. It hurts nobody. Bram's spare hand pump on a tank, tuned by Nell. 12 jets a tank: fill it at any water (a trough, a well, a barrel, the sea).", o613_itd_w5_lance_t: "Use it here (or pick it on the weapon wheel) to take it in hand, then attack to spray a jet of water. Bram's spare hand pump on a tank, tuned by Nell. It cools what is too hot to touch and pushes an enemy 3 m back; crystal mites freeze for 2 s. It hurts nobody. 12 jets a tank: fill it at any water (a trough, a well, a barrel, the sea).",
+  itd_w5_flask_t: "Draws the heat of a heat post, a steam vent or a fire ({e} beside it), then lets it out in front when you attack. It thaws and melts, and burns enemies within 2.5 m for 2 (ice creatures 4). One charge; the heat fades in 150 s. Baldino's drawing, Tashi's smithing, a Project heat cell inside, Nell's copper sleeve round it.", o613_itd_w5_flask_t: "{e} at a heat post, a steam vent or a fire draws its heat; then pick it on the weapon wheel and attack to let it out in front. Baldino's drawing, Tashi's smithing, a Project heat cell inside, Nell's copper sleeve round it. It thaws and melts, and burns enemies within 2.5 m for 2 (ice creatures 4). One charge; the heat fades in 150 s.",
   itd_w5_pack_t: "Baldino's hop-pack, tuned by Nell with his old prototype's parts. In Athletic mode, jump and hold the jump: it lifts you about one storey for a few seconds. It needs ground close below and open sky above, and refills on solid ground.",
 
   // ================================================================ H-12 · Baldino's prototype tins
@@ -115,3 +116,4 @@ Object.assign(STR.en, {
   w5_j_breath: "Take Ilka's three warm-ground readings: the oasis, the dig's rim, Hesk's flags.",
   w5_j_breath2: 'Pin them to her board, or give them to Ilka.',
 });
+old613();

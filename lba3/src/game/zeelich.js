@@ -51,9 +51,10 @@ import { AWNING317, blockGeo, site } from './fittings.js';   // (AWNING-317: the
 import { buildCisternRise, liftClear } from './zlift.js';
 import { touch } from './story/reach.js';
 import { f58, COVER58 } from './fight58.js';
-import { Z29, buildZeelich29, z29Clear } from './zeelich29.js';
+import { Z29, buildZeelich29, z29Clear, z29Paved } from './zeelich29.js';
 import { cut203 } from './clutter203.js';   // (CLUTTER-203's second pass, the user 30.11: one plaza lamp)   // (#29: on by default since the user's pick 27.11; ?zeelich29=old the street before)
 import { SWEEP318, FACE } from '../engine/sweep318.js';
+import { CLUTTER613 } from './clutter613.js';
 import { geo613, mat613 } from './props613.js';   // (PROPS-613: ORDER-132's street bench; ?props132=old: the code-built one)
 
 export const ZEELICH = { x: 2400, z: 0 };
@@ -97,6 +98,7 @@ const PLAZA = { x: -24, z: 0, r: 8.2 };
 // the street's benches [x, z, ry] (local; ry: the way a sitter faces), for walkrounds.js too (BENCHES-1: the north row's two
 // between the lamps, at −14.5 and 11 — they were at −17 and 14, on the lamps' line)
 export const ZEELICH_SEATS = [[-31, -4.6, 0], [-14.5, 4.6, Math.PI], [3, -4.6, 0], [11, 4.6, Math.PI], [PLAZA.x - 7.0, PLAZA.z + 2.2, Math.PI / 2 + 0.25], [26, -4.6, 0]];
+const MILLDOOR613 = typeof location === 'undefined' || !/[?&]milldoor613=old\b/.test(location.search);   // (MILLDOOR-613: the old mill's door clear of its stair-stones)
 const MILLS = [
   { id: 'north', x: -2, z: -20, old: true, face: -0.95, brake: 0.0 },
   { id: 'east', x: 22, z: -17.5, face: -0.55, brake: 0.25 },
@@ -1675,6 +1677,11 @@ export function* buildZeelichSteps(scene, physics) {
     placeTag('cartWheel');   // (PLACE-2: names the piece for tests/place-scan.mjs; nothing in play)
     HB.add(cached('cartwheel', () => compose([[new THREE.TorusGeometry(0.5, 0.06, 6, 22)], ...[0, 1, 2, 3].map((k) => [bbox(1.0, 0.05, 0.05, 0.01, 1), 0, 0, 0, 0, 0, (k * Math.PI) / 4]), [cyl(0.08, 0.08, 0.16, 8).rotateX(Math.PI / 2)]])), tm('wood', { color: '#a87850' }), -w / 2 - 0.25, 0.55, 1.2, 0, Math.PI / 2 - 0.2, 0.15);
     placeTag(null);
+    // (CLUTTER-613: the wheel had no collider, so DRESS-139 set a fruit crate into it. A wheel leaning on a wall is
+    //  solid: goods now find its place taken, and Twinsen walks round it as he does the crates)
+    //  (part 5: a low solid, never stood on, as DRESS-139's pieces: as a brick its top read as ground 0.78 m over the
+    //  workshop's plinth, tests/worldfit.mjs (1) "the wall swallowed", and a jump could land on a wheel's rim)
+    if (CLUTTER613) col({ ...wpos(f, -w / 2 - 0.25, 1.2), type: 'box', hw: 0.14, hd: 0.5, rot: o.ry, top: Y0 + 1.1, seeThrough: true, block: true });
     // (TECH-ART-1: where his marks stand, the hanging sign and the east board, for tests/techart-zeelich.mjs: [x, y, z] in
     //  the island's frame)
     return { marks: [[...f(sx, d / 2 + 0.78), 2.62], [...f(-w / 2 - 0.06, -1.9), 2.55]].map(([x, z, y]) => [x, y, z]) };
@@ -1867,14 +1874,19 @@ export function* buildZeelichSteps(scene, physics) {
     MB.add(lathe([[R0 + 0.36, 0], [R0 + 0.36, 0.46], [0, 0.46]], 28, 1.6), stoneM, 0, 0, 0);
     for (const y of old ? [H * 0.45] : [H * 0.33, H * 0.66]) MB.add(cyl(Rat(y) + 0.02, Rat(y) + 0.02, 0.4, 28, 1, true), tiles, 0, y, 0);
     MB.add(cyl(R1 + 0.05, R1 + 0.05, 0.42, 28, 1, true), tiles, 0, H - 0.25, 0);
-    const doorPhi = m.brake + Math.PI * (old ? 0.5 : 0.35);
+    // MILLDOOR-613 (the user, 10.12, a picture: "how nice for the door to be where the step is"): on the old mill the
+    // stair-stones spiral from 0.9 rad, and the second (2.19 m up) crossed the door's arch at π/2. The door goes round to
+    // −0.45 rad, between the gravel track's end (≈0) and the brake's bullseye (0 ± 0.18, 2.6 m up) on one side and the
+    // first stone (from 0.69) on the other: nothing over it; the windows stay where they were. `?milldoor613=old`: as before
+    const doorPhi0 = m.brake + Math.PI * (old ? 0.5 : 0.35);
+    const doorPhi = old && MILLDOOR613 ? -0.45 : doorPhi0;
     {
       const op = { x: 0, y: 0.02, w: 1.1, h: 2.2, horse: true };
       const rr = Rat(1.1) + 0.02;
       MB.add(fillGeo(op, 0.0, 0.06, 0.6), tm('planks', { color: '#a87858' }), Math.sin(doorPhi) * (rr - 0.04), 0.55, Math.cos(doorPhi) * (rr - 0.04), 0, doorPhi, 0);
       MB.add(frameGeo(op, 0.16, 0.12), tiles, Math.sin(doorPhi) * (rr - 0.02), 0.55, Math.cos(doorPhi) * (rr - 0.02), 0, doorPhi, 0);
     }
-    for (const [y, a] of [[H * 0.55, doorPhi + 0.6], [H * 0.8, doorPhi - 0.9], [H * 0.3, doorPhi + 2.6]]) {
+    for (const [y, a] of [[H * 0.55, doorPhi0 + 0.6], [H * 0.8, doorPhi0 - 0.9], [H * 0.3, doorPhi0 + 2.6]]) {
       const op = { x: 0, y: 0, w: 0.5, h: 0.9, horse: true }, rr = Rat(y + 0.45) + 0.01;
       MB.add(fillGeo(op, 0.04, 0, 0.5), tealGlassM(), Math.sin(a) * rr, y, Math.cos(a) * rr, 0, a, 0);
       MB.add(frameGeo(op, 0.1, 0.08), stoneM, Math.sin(a) * (rr - 0.02), y, Math.cos(a) * (rr - 0.02), 0, a, 0);
@@ -2556,7 +2568,7 @@ export function* buildZeelichSteps(scene, physics) {
       if (patch < 0.6) continue;   // (ZEELICH-2: tufts in a few patches on the granite, no lawn)
       const gr = { x, y: Y0 - 0.02, z, ry: r() * 6, s: 0.8 + r() * 0.7, color: new THREE.Color().setHSL(0.1 + r() * 0.04, 0.42, 0.5 + r() * 0.15) };   // (ZSTYLE-1: dry golden tufts, as Knartas' and Otringal's)
       const fl = r() < 0.35 ? [Math.floor(r() * 4), { x: x + (r() - 0.5) * 0.6, y: Y0, z: z + (r() - 0.5) * 0.6, ry: r() * 6, s: 0.9 + r() * 0.6 }] : null;
-      if (zlClear(x, z, 0.1) || liftClear(x, z, 0.1) || z29Clear(x, z, 0.1)) continue;   // (the draws are made either way)
+      if (zlClear(x, z, 0.1) || liftClear(x, z, 0.1) || z29Clear(x, z, 0.1) || z29Paved(x, z, 0.45)) continue;   // (the draws are made either way; TUFT-613: none on the forecourts' flags, the flower's 0.3 m offset in the pad)
       grass.push(gr);
       if (fl) flowers[fl[0]].push(fl[1]);
     }

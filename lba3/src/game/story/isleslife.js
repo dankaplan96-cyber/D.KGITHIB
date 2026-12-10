@@ -16,7 +16,8 @@
 //     two pieces of their room and has a line for each state of the story.
 import { t } from '../i18n.js';
 import { ChapterBase } from './base.js';
-import { IH, roomOf } from '../ihomes.js';
+import { IH, roomOf, ihClear } from '../ihomes.js';
+import { CLUTTER613 } from '../clutter613.js';   // (CLUTTER-613 part 4: `?clutter613=old`)
 import { ISLE_PEOPLE, ISLE_HOME, islePhase, lineState } from '../islandlife.js';
 import '../text/isleslife.js';
 
@@ -79,6 +80,8 @@ export class IslesLife extends ChapterBase {
       for (const d of [p.fd / 2 + 0.45, p.fd / 2 + 0.75]) {
         const x = p.x + Math.sin(p.ry) * d, z = p.z + Math.cos(p.ry) * d, y = ph.groundAt(x, z, 1);
         if (Math.abs(y) > 0.3 || ph.blockedAt(x, z, y + 0.3, 0.3)) continue;
+        // (CLUTTER-613 part 4: clear of the room's other pieces by the plan: its colliders are off until he comes in)
+        if (CLUTTER613 && !ihClear(id, x, z, 0.1)) continue;
         // (out of the door's way in, and not on a look's own standing spot: his look there must stay his)
         const F = H.frame, lx = x - F.cx, lz = z - F.cz;
         if (lx < F.LX + 2.0 && Math.abs(lz - F.doorZ) < 1.0) continue;
@@ -92,10 +95,21 @@ export class IslesLife extends ChapterBase {
       const F = H.frame;
       for (let lx = F.LX + 2.2; lx <= F.RX - 0.6 && !out.length; lx += 0.3) for (let lz = F.BZ + 0.6; lz <= F.FZ - 0.6 && !out.length; lz += 0.3) {
         const x = F.cx + lx, z = F.cz + lz;
-        if (ph.blockedAt(x, z, 0.3, 0.35) || (H.looks || []).some((l) => Math.hypot(l.x - x, l.z - z) < 1.6)) continue;
+        if (ph.blockedAt(x, z, 0.3, 0.35) || (CLUTTER613 && !ihClear(id, x, z, 0.1)) || (H.looks || []).some((l) => Math.hypot(l.x - x, l.z - z) < 1.6)) continue;
         out.push({ x, z, a: Math.PI });
       }
-      if (!out.length) out.push({ x: F.cx + (F.LX + F.RX) / 2 + 0.6, z: F.cz + (F.BZ + F.FZ) / 2, a: Math.PI });
+      // (CLUTTER-613 part 4: the last resort was the room's middle, which in a small room stands in a gap between two
+      //  pieces and shuts the floor behind it (Rudd, Under-gas, chapters 8-9); it is the clear floor nearest a wall, out of
+      //  the door's way and facing the room, where he stands aside of every way through)
+      const mx = F.cx + (F.LX + F.RX) / 2 + 0.6, mz = F.cz + (F.BZ + F.FZ) / 2;
+      let best = null;
+      if (!out.length && CLUTTER613) for (let lx = F.LX + 2.2; lx <= F.RX - 0.45 + 1e-6; lx += 0.15) for (let lz = F.BZ + 0.45; lz <= F.FZ - 0.45 + 1e-6; lz += 0.15) {
+        const x = F.cx + lx, z = F.cz + lz, w = Math.round(Math.min(lx - F.LX, F.RX - lx, lz - F.BZ, F.FZ - lz) * 20);
+        if (!ihClear(id, x, z, 0.3)) continue;   // (0.3: a person's girth clear of the pieces)
+        if (!best || w < best.w || (w === best.w && lx > best.lx)) best = { x, z, w, lx };
+      }
+      if (best) out.push({ x: best.x, z: best.z, a: Math.atan2(mx - best.x, mz - best.z) });
+      if (!out.length) out.push({ x: mx, z: mz, a: Math.PI });
     }
     return Object.assign(out[0], { stops: out });
   }
