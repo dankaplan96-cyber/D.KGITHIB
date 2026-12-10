@@ -109,7 +109,7 @@ joke), `c2_tw_vesk_drill` (said only when Baldino is not there), `p207_tw_think`
 
 ## Coverage: every text file
 
-Each file under `src/game/text/` (and the base UI in `i18n.js`). "Edited (n)": keys with old words kept as `o613_`. How a file was read: its scene chains in play order (`chains.mjs`, chapters 1-11, Ballastra, the threads), and detectors over all files (`detect.mjs`, `detect2.mjs`, `samefile.mjs`, `long.mjs`, `bloat.mjs`: "somebody has to", a turn repeating an earlier one, UI describing itself, closing thanks, cards opening alike, "Then/So" summaries, neighbours opening alike, two people with the same words in one file, journal copying talk, lines over 170 characters); every hit was read and judged. Not checked in play; nothing listened to.
+Each file under `src/game/text/` (and the base UI in `i18n.js`). "Edited (n)": keys with old words kept as `o613_`. How a file was read: its scene chains in play order where `chains.mjs` dumped them (chapters 1-11, the threads, Ballastra in part; where a file's chains were not dumped, its text was read whole, and its row says so), and detectors over all files (`detect.mjs`, `detect2.mjs`, `samefile.mjs`, `long.mjs`, `bloat.mjs`: "somebody has to", a turn repeating an earlier one, UI describing itself, closing thanks, cards opening alike, "Then/So" summaries, neighbours opening alike, two people with the same words in one file, journal copying talk, lines over 170 characters); every hit was read and judged. The detectors are this work's own scratch scripts and are not in the repository. Not checked in play; nothing listened to.
 
 | File | Keys | Verdict | Why |
 |---|---:|---|---|
