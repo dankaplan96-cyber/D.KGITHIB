@@ -742,3 +742,58 @@ So: LIFTS-69 +19 / +32; LAMPDAY-289 +6 / +11; ORDER-103 (the characters' sizes) 
 three sprites with a cloned material each per sleeper) +3 on the street. The lighting, BU-70, CHARS-168, CITADEL-72 and
 DESERT-73 switches change nothing. Between 9bd317b32 and 50667b355 some commits do not load at all (the ORDER-97 merge:
 `SKY-279: dome passage not found`, fixed in 50667b355) and cannot be measured.
+
+## 15. The sleepers' Zzz in one draw (`?perf613zzz=old`); the lamp lead was already built (§13)
+
+*Automated runtime only (SwiftShader): draw counts and pixels, no GPU time, no frame times.* Asked for by the integration
+session (10.12), the two leads of §14's attribution.
+
+**Lead 1, the lamps (LAMPDAY-289): nothing left to build.** §13 (`?perf613lamp=old`, LOOK613) already folds the lamps'
+glass again. Measured on the tree with the Zzz change, `tests/draws-up-top.mjs`, High, worst view per place, street / lane /
+plateau / depot / station:
+
+| run | street | lane | plateau | depot | station |
+|---|---|---|---|---|---|
+| default | 309 | 291 | 476 | 506.5 | 492 |
+| `?perf613lamp=old` | 316.5 | 296 | 490 | 520 | 505.5 |
+| `?lampday289=old` (LAMPDAY-289 wholly off) | 309.5 | 291 | 475 | 506 | 491.5 |
+
+With LAMPDAY-289 wholly off the counts are the default's, within the ±1 the walkers make from run to run: none of its cost
+is left in the draws, so there is no lamp-site piece to fold. (`explain()` on the tip's lamp meshes: every bulb of Citadel
+is in a batch or a far batch; the pieces it still lists as alone are the moving parts of the lifts.)
+
+**Lead 2, the sleepers' Zzz.** A sleeper's three letters were three `THREE.Sprite`s, each with a cloned `SpriteMaterial`
+(ORDER-104): three draws per sleeper in view. Now `Zzz613` (`src/game/actors.js`): one mesh of three quads, one shared
+`ShaderMaterial` (`zzz613`, made at load and registered with `warmMaterial`, so its program is made with the scene's and not
+on the first sleeper in view), one draw. The vertex shader is three's sprite shader (the quad's centre in view space, the
+corners turned by the letter's rotation and scaled by its size, no perspective on the size); the fragment is the sprite's
+(white, the letter's opacity, the shared texture, the output's tone mapping and colour space). The letters' centres, sizes,
+rotations and opacities are the same numbers as before, per vertex. Three sorts the sprites back to front by their
+centres' depth; the three share a mesh now, so `onBeforeRender` orders the index the same way (the camera it is given) and
+only writes it when the order changes. The mesh is culled by a bounding sphere set by hand (centre 0.25, 0.9, 0 from the
+head, radius 1.3: the letters rise 1 m and drift 0.5, the biggest is 0.6 m). `?perf613zzz=old` makes the three sprites as
+before; `?zzz=old` is still none at all.
+
+**The picture** (`SERVE=1 node tests/perf613-zzz.mjs`, 640×360, High): a resident put to sleep in view; the same frozen
+frame drawn with the three sprites and with the mesh, the letters at four ages (0.4, 1.1, 1.9, 2.5 s) and the camera at
+four sides of him (16 pairs; the letters are 43 to 7,400 pixels of the frame): **0 differing pixels in all 16 pairs in the
+last two runs** (the same frame drawn twice gives 0). In one earlier run of the test one pair (side 3, 0.4 s) had
+28 differing pixels of 230,400, none by more than 16 levels (the largest was not recorded then; the test now requires at
+most one level and about 70 pixels): the vertex position is computed on the GPU from the head's place and the letter's
+offset, where the sprite had it from the CPU's matrix, so a pixel on an edge can round the other way. Two draws fewer in every view (e.g. 105 → 103: the letters' three → one). No program is made on the frame
+the first mesh shows in view. The mesh is drawn wherever a sprite would be, and not when the camera looks elsewhere (eight
+bearings at 12 m: 3 sprites / 1 mesh in the three in view, none in the other five). Woken or hidden, the mesh leaves the
+scene; asleep again, it is back. By default the game makes the mesh; `?perf613zzz=old` the three sprites.
+
+**Draws** (`tests/draws-up-top.mjs`, default against `&perf613zzz=old`, High, worst view per place):
+
+| | street | lane | plateau | depot | station |
+|---|---|---|---|---|---|
+| default | 309 | 291 | 476 | 506.5 | 492 |
+| `?perf613zzz=old` | 311.5 | 293 | 478 | 507 | 493.5 |
+
+Two fewer on every heading a sleeper is in (the worst view of a place is not always one of them: the depot's is not, so
+it gains half a draw from a moving walker). Per heading, the difference is +2 where a sleeper is in view and 0 elsewhere,
+±1 from the walkers.
+
+Suites: `perf613-zzz` PASS (new, 54 checks), `sleeper-still`, `perf613-lamp`, `module-parse`: see the registry row 288.
