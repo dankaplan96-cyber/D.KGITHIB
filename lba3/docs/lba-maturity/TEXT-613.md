@@ -70,7 +70,7 @@ three cards, a hero "Then/So" summary after someone else's turn, a five-word run
 | Four people opening with the same clause | `rs_luc_dry`, `rs_felix_dry` | Four townsfolk began "No water in the well, …" in the dry morning. The teacher keeps it; Luc and Felix start from their own thing; old Tim's soup joke needs no preface. |
 | The ending's phrase in a villager's mouth | `ip_pf_vill1_home` | "Half heat for every house" is the ending card's; Ulla quotes it ("they say"); the Wannie villager now just says it. |
 | Settings that explain themselves | `su_tsz_h` | "This screen shows the size" described the screen. |
-| Neighbours opening alike | `lf_s_mid_w1` (the ferry's captain and a passenger both began "The shuttles fly again"), `zr_yar_council` (two Zeelich neighbours both "If the council stops…"), `zh_wenna_late` (two neighbours both "The ground is quiet"), `il_zett_crisis` (Zett repeated Pello's refusal; now her own reason) | Heard one after another in the same place and phase, the same opening sounds like one writer. Each keeps their own point. |
+| Neighbours opening alike | `lf_s_mid_w1` (the ferry's captain and a passenger both began "The shuttles fly again"), `zr_yar_council` (two Zeelich neighbours both "If the council stops…"), `zh_wenna_late` (two neighbours both "The ground is quiet"), `il_zett_crisis` (Zett repeated Pello's refusal; now his own reason) | Heard one after another in the same place and phase, the same opening sounds like one writer. Each keeps their own point. |
 | Voice delivery | `voicemeta.js`: `pr_mira_2b`, `c3_vesk_coil` (sentence counts), `c2_tw_sealed0`, `c3_tw_sendell2` (a question, not annoyed) | The delivery entries follow the new sentences. |
 
 Kept on purpose: `bl_tw_or3` (Twinsen repeating "three hundred and four" is the shock), `c4_tarra_2` (the echo is her
@@ -91,9 +91,17 @@ joke), `c2_tw_vesk_drill` (said only when Baldino is not there), `p207_tw_think`
 | No ordinary night | `zh_wenna_network` | The first draft said "all night"; `dialogue-check` caught it; it is "all day". |
 | "Somebody should": the sibling tag | `hl_sefa_council`, `hs_worker2_l`, `rs_ferdi_c0`, `tyl_oma_2` | Four more people closed on "Somebody should." Each now ends on their own thing (Sefa's log, Ferdi never counted, the card that waited). Kept: Zoé's "This time, somebody should" (`c8_zoe_4`: her answer to Arthur's "Nobody listens"), `gl_crisis`, `p68_hq_gd_rel`, `t6_lectern_end`, `ip_ow_kid_after_dark` (each says what should be done). |
 
-## Totals (waves 1-4)
+## Wave 5: corrections after a review of waves 1-4
 
-110 keys edited in 40 of the 95 text files (old words kept as `o613_<key>`, English and Hebrew), 4 keys added (`nw_mira_2b`, `nw_tw_ar2b`, `know_head`, `inv_how_wheel`), 1 turn no longer played (`c8_tw_c1`), 1 scene reordered (the workshop plan), 2 lines branched on what the player already did (Mira's count, Arthur's count), 4 delivery entries (`voicemeta.js`). Code: `text613.js` (the switch), `inventory.js` (the shared weapon how-to; the journal's "What we know" label), `story/network.js`, `story/netline.js`, `story/evacuation.js` (turn order behind `TEXT613`). 62 lines to record (`TEXT-613-redub.md`). 55 files kept as they were, each with its reason in the coverage table.
+| Family | Keys | Why |
+|---|---|---|
+| A contradiction in one speaker's lines | `sw_fo_quiet1` | Fosse says his last twelve years were the quiet ones and the Project's knocking is new (`sw_fo1`); his "Twelve years, and now a quiet day" said the opposite. Now: "Quiet again, like before the pipe." |
+| Wave 4 added things the old lines never said | `lf_s_late_c1`, `ih_jorr_net` | The audit allows no invented incident without the owner's approval. The captain no longer cuts the map out and hangs it on his wall. His gangway line already says the ferry is on the council's map, "Printed. In ink.", so on deck he now says what that means to him: "A printed line is a hard one to cancel. She'll sail for years." Jorr no longer has Dallan "take the heel"; "Dallan says thank you. Mother pretends not to hear." comes back. It answers Tarra's own "Dallan says thank you now", so it is not a repeat. Only "Mother sends bread… I carry it" is joined into one sentence. |
+| Wave 4 change undone | `rs_ferdi_c0` | "Last year nobody counted me at all" gave Ferdi a past the game never set up. His old "Somebody should." is back (no `o613_` copy any more). |
+
+## Totals (waves 1-5)
+
+110 keys edited in 41 of the 95 text files (old words kept as `o613_<key>`, English and Hebrew), 4 keys added (`nw_mira_2b`, `nw_tw_ar2b`, `know_head`, `inv_how_wheel`), 1 turn no longer played (`c8_tw_c1`), 1 scene reordered (the workshop plan), 2 lines branched on what the player already did (Mira's count, Arthur's count), 4 delivery entries (`voicemeta.js`). Code: `text613.js` (the switch), `inventory.js` (the shared weapon how-to; the journal's "What we know" label), `story/network.js`, `story/netline.js`, `story/evacuation.js` (turn order behind `TEXT613`). 62 lines to record (`TEXT-613-redub.md`). 54 files kept as they were, each with its reason in the coverage table.
 
 ## Open
 
@@ -108,7 +116,7 @@ Each file under `src/game/text/` (and the base UI in `i18n.js`). "Edited (n)": k
 | `i18n.js` | 288 | kept as is | Menus, saves, errors: short and plain already ("Can't save: the browser's storage isn't available."); buttons one to four words. Open question: the title screen's `disclaimer` shows "[2.21]" (see Open). |
 | `answer.js` | 71 | kept as is | Chapter 11 chains read: Arthur's and Zoé's "two" lines are alternatives (Arthur home or not), never both. |
 | `arsenal.js` | 105 | edited (9) | Wave 1: the weapon cards open with what each does; the how-to is one shared line. |
-| `ballastra.js` | 526 | kept as is | Every chain read (Float Harbor, the House of Balances, the Cradle Hall): one person concludes per beat; the echoes are character ("Five to start", "Not yet", Twinsen's "three hundred and four"). Kept. |
+| `ballastra.js` | 526 | kept as is | Text read whole (Float Harbor, the House of Balances, the Cradle Hall); its scene chains were only partly dumped: one person concludes per beat; the echoes are character ("Five to start", "Not yet", Twinsen's "three hundred and four"). Kept. |
 | `bu70.js` | 56 | kept as is | The ticket seller's "Somebody has to sell the tickets": the audit's keeper. |
 | `ch1.js` | 165 | edited (2) | Wave 1 (Twinsen's morning thought, the hot water). Gilbert and then Zoé both say the engineer lands today: kept (his line sends him to the quay; hers names Vesk and the harbour). |
 | `ch10.js` | 110 | edited (6) | Wave 1: the five-stations plan named once, Twinsen's question before Baldino's answer. |
@@ -128,13 +136,13 @@ Each file under `src/game/text/` (and the base UI in `i18n.js`). "Edited (n)": k
 | `deeplife.js` | 33 | kept as is | Kept: the second coolant loop recurs on purpose (Vesk's warning, then the watch on it). |
 | `depth.js` | 185 | kept as is | Repeated runs are one object seen before and after (the pack in the ice, the tray). Kept. |
 | `desert73.js` | 27 | kept as is | Place names and signs. Kept. |
-| `desertlife.js` | 127 | edited (2) | Wave 3: Dallan says it himself; wave 4: Jorr no longer repeats his mother's "Dallan says thank you". |
-| `digtest.js` | 71 | kept as is | Chains read: the test stand's kicks counted by Twinsen, answered by Dallan. Kept. |
+| `desertlife.js` | 127 | edited (2) | Wave 3: Dallan says it himself. Wave 4/5: Jorr carries the bread in one sentence; "Mother pretends not to hear" kept, as the answer to Tarra's "Dallan says thank you now". |
+| `digtest.js` | 71 | kept as is | Text read whole: the test stand's kicks counted by Twinsen, answered by Dallan. Kept. |
 | `dinofly206.js` | 31 | edited (2) | Wave 1: one "One more thing" fewer; wave 2: Hebrew only ("overdue"). |
 | `dome209.js` | 6 | kept as is | Six place lines. Kept. |
 | `ending.js` | 13 | kept as is | The ending's own lines: not replaced (the assignment). Kept. |
 | `esmer202.js` | 27 | kept as is | The old base's console and drawing in two states. Kept. |
-| `ferry.js` | 97 | edited (6) | Wave 3-4: lines on deck no longer repeat what the captain said at the gangway ("on time", "grounded", "not one sailing missed", "on every sailing", the map in ink); Wick and Oshra keep their own jokes. |
+| `ferry.js` | 97 | edited (6) | Wave 3-4: lines on deck no longer repeat what the captain said at the gangway ("on time", "grounded", "not one sailing missed", "on every sailing"; the map line was identical). Wick and Oshra keep their own jokes. |
 | `fix195.js` | 28 | kept as is | Ballastra's water gauges: the same channel named from two sides. Kept. |
 | `francos.js` | 63 | kept as is | The gold dome named as a place. Kept. |
 | `gpuhint297.js` | 1 | kept as is | One practical hint (the browser's graphics setting). Kept. |
@@ -160,12 +168,12 @@ Each file under `src/game/text/` (and the base UI in `i18n.js`). "Edited (n)": k
 | `menu296.js` | 24 | edited (1) | Wave 2: the Quick Setup button says what it does. |
 | `modes.js` | 4 | kept as is | Four behaviour hints. Kept. |
 | `netline.js` | 62 | edited (6) | Wave 1-2: the radio roll call, Mira's count on both paths, Arthur's count after the valve room. |
-| `npcs179.js` | 147 | edited (3) | Wave 2: Anatole keeps the pitch warm "for when you're back"; wave 3: Felix's crabs; wave 4: Ferdi "Last year nobody counted me at all" instead of "Somebody should". Kr's "Somebody has to point" (a different joke) kept. |
+| `npcs179.js` | 147 | edited (2) | Wave 2: Anatole keeps the pitch warm "for when you're back"; wave 3: Felix's crabs. Ferdi's wave 4 change undone in wave 5 (it added a past). Kr's "Somebody has to point" (a different joke) kept. |
 | `objhead613.js` | 34 | kept as is | Objective headings: FLOW-613's. Not touched. |
 | `offwall.js` | 65 | kept as is | The court game's lines and its later echo ("Move the board, move the bell") are the same NPC's catchphrase. Kept. |
 | `oneplace.js` | 79 | kept as is | Brix's visit in its states. Kept. |
 | `opening.js` | 115 | kept as is | The yard's asks: Zoé's lines add a reason or a memory to each goal (the goals are FLOW-613's). Kept. |
-| `passline.js` | 36 | kept as is | Chains read; "Then nobody has to count any more" closes the lift beat. Kept. |
+| `passline.js` | 36 | kept as is | Text read whole; "Then nobody has to count any more" closes the lift beat. Kept. |
 | `principal68.js` | 169 | kept as is | The gate guard's order, before and after relief. Kept. |
 | `purposes.js` | 63 | kept as is | The lighthouse door in two states. Kept. |
 | `puzzles182.js` | 16 | edited (1) | Wave 3: the tin hint says where to free it. |
@@ -176,7 +184,7 @@ Each file under `src/game/text/` (and the base UI in `i18n.js`). "Edited (n)": k
 | `relays.js` | 39 | kept as is | Signal colours and Mira's gauge rule (said where it is needed). Kept. |
 | `ride106.js` | 4 | kept as is | Four ride lines. Kept. |
 | `setup248.js` | 27 | edited (2) | Wave 2-3: the Quick Setup and text-size hints say what they do. |
-| `sewers.js` | 67 | kept as is | Read whole: Arthur's map under the street (Twinsen and Arthur each keep half the secret), Bersimon's globe, the sky readings. Kept. |
+| `sewers.js` | 67 | edited (1) | Read whole. Wave 5: Fosse's quiet day no longer contradicts his twelve quiet years. Arthur's map under the street (Twinsen and Arthur each keep half the secret), Bersimon's globe and the sky readings kept. |
 | `sewers231.js` | 65 | kept as is | The culvert latch named in each state of one puzzle (a hint for each). Kept. |
 | `shops.js` | 65 | edited (8) | Wave 4: shop cards open with what each thing does ("All your life back, drunk on the spot."; "Darts, fast and straight"), not "A weapon. Choose it and Attack". |
 | `spells613.js` | 63 | edited (1) | Wave 1: the wind card. The how toast stays (once, with the keys in use). |

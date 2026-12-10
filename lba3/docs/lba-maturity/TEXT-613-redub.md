@@ -84,22 +84,29 @@ The Hebrew-only edits (`c5_trader_2`, `df_bal_2`) keep their English and their r
 | `ev_zoe_cart` | laneline.js | zoe | That gate's been shut since they closed Mira's office, and the culvert under it is full. The Project posts its timetable at every stop. I'll read the one on the lighthouse path. |
 | `hl_sefa_council` | hamlife.js | keeper | The second sun's beam reaches the crystal every day now. I log it. Every day. |
 | `hs_worker2_l-1` | hostel.js | hs_worker2 | I've started writing it all down. The hostel, the dig, you. |
-| `ih_jorr_net` | desertlife.js | ih_jorr | I carry Mother's bread out to the bore every morning. Dallan always takes the heel. |
+| `ih_jorr_net` | desertlife.js | ih_jorr | I carry Mother's bread out to the bore every morning. Dallan says thank you. Mother pretends not to hear. |
 | `ih_liwa_net` | ihomes.js | ih_liwa | The plaza's busy again: relays at one table, cake at the next. |
 | `ip_ld_load2_after` | islandpeople.js | ld_load2 | No more shuttles over the meadows. My cousins can sleep again. Bzz. |
-| `lf_s_late_c1` | ferry.js | lf_ossel | I cut the ferry line out of the council's new map. It's on my wall. |
+| `lf_s_late_c1` | ferry.js | lf_ossel | A printed line is a hard one to cancel. She'll sail for years. |
 | `lf_s_mid_c1` | ferry.js | lf_ossel | You can set your watch by her. I do. |
 | `lf_s_network_o1` | ferry.js | oshra | The engineers drink it strong and talk about relays. |
 | `lf_s_pre_c1` | ferry.js | lf_ossel | I told them she'd sail. |
 | `lf_s_pre_w1` | ferry.js | lf_wick | Nobody thought to ground a ferry. I'm not telling them. |
-| `rs_ferdi_c0` | npcs179.js | ferdi | The council counts everyone on every flight now. I don't mind. Last year nobody counted me at all. |
 | `rs_garrick_gone` | walkers.js | garrick | The tulips didn't like that flash. Neither did I. |
 | `shd_cordial` | shops.js | or_pell | All your magic back, drunk on the spot. |
-| `tyl_oma_2` | yearslate.js | zr_oma | Clinic Row! The doctor moved up to Otringal before my time. Take it, if you like. It's waited long enough. |
+| `tyl_oma_2` | yearslate.js | zr_oma | Clinic Row! The doctor moved up to Otringal before my time. Take it, if you like; it's waited long enough. |
 | `zh_wenna_network-2` | zeelife.js | zh_wenna | Knock, knock, all day. And the post outside still dark. |
 | `zr_yar_pre-2` | zeelife.js | zr_yarra | The depot crews buy a basket a day, cash in hand. The pears don't care. |
 
-17 lines with a recording to redo (one of them a shop card Pello reads: `shd_cordial`); the other shop cards have no recording.
+16 lines with a recording to redo (one of them a shop card Pello reads: `shd_cordial`); the other shop cards have no recording. (Wave 5 changed `ih_jorr_net` and `lf_s_late_c1` above to their final words and took `rs_ferdi_c0` out: it is back to its recorded line.)
+
+## Wave 5
+
+| Manifest name | Text file | Speaker | New English |
+|---|---|---|---|
+| `sw_fo_quiet1` | sewers.js | fosse | Listen. Nothing. Quiet again, like before the pipe. |
+
+1 line with a recording to redo.
 
 ## All waves
 

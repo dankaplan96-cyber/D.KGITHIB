@@ -1,6 +1,7 @@
 // Under the Street: Citadel's old sewers (src/game/story/sewers.js). English only.
 import { STR } from '../i18n.js';
 import '../he-text.js';   // (HE-TEXT: the Hebrew of these lines; a key missing there shows the English)
+import { old613 } from '../text613.js';   // (TEXT-613: ?text613=old puts the old lines back)
 
 Object.assign(STR.en, {
   sw_title: 'Under the street',
@@ -68,7 +69,7 @@ Object.assign(STR.en, {
   sw_tw_fo: "I'll take a look.",
   sw_fo3: "Ease it shut and I'll take my padlock off the lift for you. Keeps the Project's men from coming up my way.",
   sw_fo_again: 'Still knocking. The valve, on the island. I can hear it in my teeth.',
-  sw_fo_quiet1: 'Listen. Nothing. Twelve years, and now a quiet day.',
+  sw_fo_quiet1: 'Listen. Nothing. Quiet again, like before the pipe.', o613_sw_fo_quiet1: 'Listen. Nothing. Twelve years, and now a quiet day.',
   sw_fo_quiet2: "Padlock's off the lift for you now. Up it and you're in the lower town. Don't tell the Project.",
   sw_fo_after: 'Quiet. I could get used to it. I won\'t, mind. Something else will knock.',
 
@@ -84,3 +85,4 @@ Object.assign(STR.en, {
   sw_j_globe: "Bersimon's weather globe is in a little room off the sewer hall. Warm air may have clouded it.",
   sw_j_ber: 'The globe is clear again. Tell Bersimon.',
 });
+old613();

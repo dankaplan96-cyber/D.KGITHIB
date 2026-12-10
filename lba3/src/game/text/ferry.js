@@ -114,7 +114,7 @@ Object.assign(STR.en, {
   // after the ending
   lf_s_late_w1: 'The ground\'s gone still. I ride anyway. I\'ve got used to the view.',
   lf_s_late_o1: 'The shield crew comes up for tea between shifts. Two sugars, every one of them.',
-  lf_s_late_c1: "I cut the ferry line out of the council's new map. It's on my wall.", o613_lf_s_late_c1: 'The line is on the council\'s map now. Printed. In ink.',
+  lf_s_late_c1: "A printed line is a hard one to cancel. She'll sail for years.", o613_lf_s_late_c1: 'The line is on the council\'s map now. Printed. In ink.',
   lf_s_late_w2: 'I got off once, at Mill Lane. Bought a hat. Got straight back on.',
   lf_s_late_o2: 'The ships fly, the ferry sails, and nobody drills. I can hear the kettle again.',
 
