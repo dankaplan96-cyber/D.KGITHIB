@@ -18,6 +18,7 @@ import { rockGeometry } from './vegetation.js';
 import { crystalMats, crystalCluster } from './crystallook.js';
 
 export const W5 = {};
+const STAKEFLAG613 = typeof location === 'undefined' || !/[?&]stakeflag613=old\b/.test(location.search);
 
 // a group at a world point inside an area's group (the area's own group is offset: the regions' AT)
 function holder(parent, x, y, z, ry = 0, name = 'wave5') {
@@ -238,6 +239,10 @@ export function buildStake(parent, physics, n, x, y, z) {
   const wire = new THREE.Mesh(cyl(0.008, 0.008, 0.35, 4), MAT.iron()); wire.position.y = 1.4; grp.add(wire);
   // the tell-tale: a strip of red cloth on a pivot at the wire's top (hangs; lifts in a warm breath)
   const piv = new THREE.Group(); piv.position.y = 1.56; grp.add(piv);
+  // (KNOWN-613, tests/arrival-steps.mjs B: the flag flutters every frame on the island (pose), so it is kept out of the
+  //  draw batches as every moving piece is: batched, it left its batch in view a moment after each arrival and its cell
+  //  was rebuilt then. `?stakeflag613=old`: batched as before)
+  if (STAKEFLAG613) piv.userData.keep = true;
   const flag = new THREE.Mesh(plane(0.13, 0.34), new THREE.MeshStandardMaterial({ color: '#ff4a1c', emissive: '#ff4a1c', emissiveIntensity: 0.35, roughness: 0.8, side: THREE.DoubleSide }));
   flag.position.y = -0.17; piv.add(flag);
   const col = physics.add({ type: 'cyl', x, z, r: 0.13, top: y + 1.41, noStand: true, seeThrough: true });

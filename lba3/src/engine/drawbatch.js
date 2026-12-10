@@ -37,6 +37,13 @@ export const CELL = 48;
 export const LOOSE = { n: typeof location !== 'undefined' && /[?&]loose/.test(location.search) ? 3 : 1 };
 // PERF-CALLS: the draw order kept only where it can show (`?nooverlap`: the gaps of PERF-CPU, for A/B and probes)
 export const OVERLAP = { on: !(typeof location !== 'undefined' && /[?&]nooverlap/.test(location.search)) };
+// KNOWN-613 (tests/arrival-steps.mjs A): the shadow batches' proxies (shadowcull.js: colour and depth writes off, drawn
+// only into the shadow map) were counted as draws that keep their place in the order. They change no pixel of the main
+// pass, but their materials are new at every shadow build, so their ids fell anywhere among the pieces' and split runs
+// at random: an area's first draw-batch build after a session's earlier builds differed from every later one (the
+// desert: 2 pieces left alone, one batch more). Left out, every build of an area is the same. `?proxyord613=old`: as before
+export const PROXYORD613 = { on: typeof location === 'undefined' || !/[?&]proxyord613=old\b/.test(location.search) };
+const orderless = (o) => PROXYORD613.on && !!o.userData.shadowProxy;
 // PERF-167 B (H2: the draw count looking across the town from up top — the plateau's worst view 471 main draws, the
 // depot's 503, the street's 310; most of the extra were whole pieces drawn on their own: alone of their kind in their
 // cell, normal-mapped ones included). FAR batches: the area's lone pieces (eligible, but alone in their cell: drawn on
@@ -297,7 +304,7 @@ class Area {
       const other = new Set(), arr = new Set();
       for (const e of found) if (e.F?.arr) arr.add(e.o);
       root.traverse((o) => {
-        if (arr.has(o) || !(o.isMesh || o.isLine || o.isPoints || o.isSprite) || !o.material) return;
+        if (arr.has(o) || !(o.isMesh || o.isLine || o.isPoints || o.isSprite) || !o.material || orderless(o)) return;
         for (const m of Array.isArray(o.material) ? o.material : [o.material]) other.add(m.id);
       });
       for (const e of found) if (!e.F?.arr && e.F0) other.add(e.F0.twin.id);
@@ -478,7 +485,7 @@ class Area {
     const arr = new Set(); for (const e of found) if (e.F?.arr) arr.add(e.o);
     const twinIds = new Map(); for (const e of found) if (!e.F?.arr && e.F0) twinIds.set(e.o, e.F0.twin.id);
     // (ARRIVAL-2: the objects listed first, in the walk's order, then their boxes in units: Zeelich's walk was one unit)
-    const fixed = []; root.traverse((o) => { if (!arr.has(o) && (o.isMesh || o.isLine || o.isPoints) && o.material) fixed.push(o); });
+    const fixed = []; root.traverse((o) => { if (!arr.has(o) && (o.isMesh || o.isLine || o.isPoints) && o.material && !orderless(o)) fixed.push(o); });
     for (let i = 0; i < fixed.length; i++) {
       if ((i & 63) === 63 && long()) yield 'fixed draws';
       const o = fixed[i], box = boxOf(o); if (!box) continue;
