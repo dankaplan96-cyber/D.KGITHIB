@@ -361,9 +361,16 @@ const ODRA_WAY = [{ x: -5.2, z: -1.55 }, { x: -6.6, z: -1.12 }];
 // but for Ballastra's people (the canal bodies: short thighs, a big head carried low — sitShape's "back" between the seat
 // and 0.55 m over it is the back of that head, 0.36 m behind them, and set clear of the backrest it put them a quarter of
 // a metre in front of the seat, sitting on air) the thighs go on the seat with the knees at its front edge
+// REEDSEAT-613 (second-shift J3/J4, KNOWN-613): since BLPEOPLE-121 Wenna and Nan Odra are reed people, and the reed body's
+// "back" is no better a measure: measured as the scene seats her (her rig still in the talk), the rearmost point in that
+// band came out 0.61 m behind her (0.15 m when she is placed seated on a load), so she was set 0.47 m in front of the
+// chair, on the cradle's edge. The knees are the rig's own joints, the same in every state: the reed people sit as the
+// canal people do, the thighs on the seat, the knees at its front edge. ?reedseat613=old: as before
+const REEDSEAT613 = typeof location === 'undefined' || !/[?&]reedseat613=old\b/.test(location.search);
+const BY_KNEES = new Set(REEDSEAT613 ? ['canal', 'reed'] : ['canal']);
 function seatOn(n, s, sp) {
   const sh = Resident.prototype.sitShape.call({ def: { char: n.def?.char || 'twinsen' }, rig: n.rig, carryMesh: null, foldCoat: Resident.prototype.foldCoat });
-  const zl = LOOKS[n.def?.char]?.race === 'canal' ? Math.max(-0.02, sp.front + 0.015 - sh.knee) : Math.max(sp.back + 0.07 - sh.back, sp.front + 0.015 - sh.shin);
+  const zl = BY_KNEES.has(LOOKS[n.def?.char]?.race) ? Math.max(-0.02, sp.front + 0.015 - sh.knee) : Math.max(sp.back + 0.07 - sh.back, sp.front + 0.015 - sh.shin);
   return { x: s.x + Math.sin(s.a) * zl, z: s.z + Math.cos(s.a) * zl, y: sp.seatY + 0.008 - sh.bottom, a: s.a, anim: 'sit', pin: true };
 }
 let BOWL = null;
