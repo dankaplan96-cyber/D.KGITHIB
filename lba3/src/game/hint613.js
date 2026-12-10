@@ -26,6 +26,9 @@ import { t } from './i18n.js';
 import './text/flow613.js';
 
 export const FLOW613 = typeof location === 'undefined' || !/[?&]flow613=old\b/.test(location.search);
+// (wave 2, chapters 3-4: the lift's and the wind-pump's stars on the place, not each thing; the bench's dial row not ticked
+//  by the right setting; their Hints. Off with ?flow613b=old, or with everything under ?flow613=old)
+export const FLOW613B = FLOW613 && (typeof location === 'undefined' || !/[?&]flow613b=old\b/.test(location.search));
 const TRIES = 3;      // the same thing tried this many times with the step unchanged: the offer
 
 const line = (l) => (l == null ? '' : Array.isArray(l) ? t(l[0], l[1]) : t(l));
@@ -145,6 +148,9 @@ export class Hints {
   key() { if (!FLOW613) return false; const h = this.sync(); if (!h) return false; return this.press(this.lv >= 2 && h.sol ? 'sol' : 'next'); }
   // ---------------------------------------------------------------- the map's mark, by request only
   markers() {
+    // (the step done since: its mark goes at once, not at the next re-read; the generic hint reads the story's markers,
+    //  which ask here again: once only)
+    if (FLOW613 && this.lv >= 2 && !this._inSync) { this._inSync = true; try { this.sync(); } finally { this._inSync = false; } }
     if (!FLOW613 || this.lv < 2 || !this.h?.mark) return [];
     const m = this.h.mark;
     return Number.isFinite(m.x) && Number.isFinite(m.z) ? [{ x: m.x, z: m.z, kind: 'star', color: '#ffcf4a', r: 6, edge: true, asked: true, ...(m.label ? { label: t(m.label) } : {}) }] : [];

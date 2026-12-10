@@ -13,7 +13,7 @@ mkdirSync(OUT, { recursive: true });
 const { browser, page } = await launch({ width: 1280, height: 720 });
 const ev = (f, a) => page.evaluate(f, a);
 const shot = async (n) => { await ev(() => { game.renderer.render(); }); await page.screenshot({ path: OUT + n + '.jpg', type: 'jpeg', quality: 82, timeout: 180000 }); console.log('shot', n); };
-await open(page, '?nocine' + (SIDE === 'before' ? '&flow613=old' : ''));
+await open(page, '?nocine' + (SIDE === 'before' ? (WAVE === '1' ? '&flow613=old' : '&flow613b=old') : ''));
 await page.click('[data-act="new"]');
 if (await ev(() => game.screen === 'confirmnew')) await page.click('#confirmnew [data-act="newyes"]');
 await page.waitForFunction(() => game.state === 'play' && game.room?.id === 'house', null, { timeout: 600000 });
@@ -55,5 +55,42 @@ if (WAVE === '1') {
   await ev(() => { const G = game, f = G.flags; Object.assign(f, { prologueDone: true, intro: true, chapterKey: 'network', chapter: 13, c10_started: true, c10_valves: true, c10_light: true, c10_mill: true }); G.updateObjective(); G.step(0.3); });
   await panel(); await shot('6-stations');
   if (SIDE === 'after') { await journal(2); await shot('6b-journal-hint-stations'); await shut(); }
+}
+if (WAVE === '2') {
+  // 0 the stations again (wave 1's sheet was taken before the optional row stopped being "Next:")
+  await ev(() => { const G = game, f = G.flags; Object.assign(f, { hasBall: true, pr_yardOk: true, wellSeen: true }); G.hero.hasBall = true; G.exitRoom?.(G.world.houses[0].door, true); for (let i = 0; i < 20; i++) G.step(0.05);
+    const W = G.world.well; for (let k = 0; k < 4; k++) { const r = P.go(W.x + 4, W.z + 3, { tol: 1.0, maxT: 200 }); P.settle(); if (r.r !== 'state:dialog') break; } P.face(W.x, W.z); G.step(1.0);
+    Object.assign(f, { prologueDone: true, intro: true, chapterKey: 'network', chapter: 13, c10_started: true, c10_valves: true, c10_light: true, c10_mill: true }); G.updateObjective(); G.step(0.3); });
+  await panel(); await shot('0-stations');
+  // the lift (chapter 3): Kell met, the chain not hooked; at the lift's foot, as a player arrives from the lane
+  const lift = (flags, dial) => ev(({ flags, dial }) => {
+    const G = game, f = G.flags;
+    for (const k of Object.keys(f)) if (/^(c10_|zt_|c2_|c4_)/.test(k)) delete f[k];
+    Object.assign(f, { chapterKey: 'zeelich', chapter: 2, c2_started: true, zt_v: 1, zt_brel: true }, flags);
+    if (G.room?.id !== 'zeelich') { G.enterRoom('zeelich', null, true); G.step(0.5); }
+    const C = G.story.chapters.find((c) => c.key === 'zeelich'); C.applyFlags?.(); G.story.refreshCast?.(); for (let i = 0; i < 6; i++) G.step(0.1);
+    const L = G.regions.built('zeelich').lift; if (dial != null) { C.lift.dial = dial; L.setState({ ...L.state, dial }); }
+    // (put at the lift's foot, as one arrives from the lane: the staged state, not a walk)
+    const to = dial != null ? L.spots.irsa : L.spots.kell, h = G.hero, x = to.x + 1.2, z = to.z + 1.2, gy = G.physics.groundAt(x, z, L.y0 + 2);
+    h.pos.set(x, Number.isFinite(gy) ? gy : L.y0, z); P.settle(); P.face(L.deck.x, L.deck.z); G.step(0.6); G.updateObjective(); G.step(0.3);
+  }, { flags, dial });
+  await lift({ zt_kell: true }); await panel(); await shot('1-lift-kell');
+  await ev(() => { P.tap('KeyM', 0.4); game.step(0.3); }); await shot('1m-lift-map'); await ev(() => { if (game.state !== 'play') P.tap('KeyM', 0.3); P.settle(); });
+  if (SIDE === 'after') { await journal(3); await shot('1b-journal-hint-lift'); await shut(); await shot('1c-lift-asked'); }
+  await lift({ zt_kell: true, zt_hook: true }); await panel(); await shot('2-lift-hooked');
+  // the bench: the dial at the right setting, not yet cranked
+  await lift({ zt_kell: true, zt_hook: true, zt_bell: true, zt_feed: true, zt_ride: true, zt_shove: true, zt_water: true, zt_irsa: true, zt_irsa2: true }, 2); await panel(); await shot('3-bench-dial-right');
+  if (SIDE === 'after') { await journal(2); await shot('3b-journal-hint-bench'); await shut(); }
+  // the wind-pump (chapter 4): the gear freed, the joint spraying
+  await ev(() => {
+    const G = game, f = G.flags;
+    for (const k of Object.keys(f)) if (/^(zt_|c2_)/.test(k)) delete f[k];
+    Object.assign(f, { chapterKey: 'dig', chapter: 3, c4_started: true, c4_pumpTask: true, c4_gear1: true });
+    G.enterRoom('desert', G.rooms.desert?.dock, true, true); G.step(0.5);
+    const C = G.story.chapters.find((c) => c.key === 'dig'); C.applyFlags?.(); for (let i = 0; i < 6; i++) G.step(0.1);
+    const D = G.regions.built('desert'); P.go(D.pump.joint.x + 5, D.pump.joint.z + 3, { tol: 2, maxT: 240 }); P.settle(); P.face(D.pump.joint.x, D.pump.joint.z); G.step(0.6); G.updateObjective(); G.step(0.3);
+  });
+  await panel(); await shot('4-pump-leak');
+  if (SIDE === 'after') { await journal(2); await shot('4b-journal-hint-pump'); await shut(); }
 }
 await browser.close();

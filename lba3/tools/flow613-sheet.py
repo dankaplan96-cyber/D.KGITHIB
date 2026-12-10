@@ -16,7 +16,7 @@ except Exception:
 pad, head = 8, 28
 sheet = Image.new('RGB', (pad + 2 * (W + pad), head + len(names) * (H + head + pad)), (24, 26, 30))
 d = ImageDraw.Draw(sheet)
-d.text((pad, 4), f'FLOW-613 wave {wave}: before (?flow613=old) | after (default). Automated runtime only (SwiftShader), staged states', fill=(255, 220, 120), font=font)
+d.text((pad, 4), f'FLOW-613 wave {wave}: before ({'?flow613=old' if wave == '1' else '?flow613b=old'}) | after (default). Automated runtime only (SwiftShader), staged states', fill=(255, 220, 120), font=font)
 for i, n in enumerate(names):
     y = head + i * (H + head + pad)
     d.text((pad, y + 4), n[:-4], fill=(230, 230, 230), font=font)

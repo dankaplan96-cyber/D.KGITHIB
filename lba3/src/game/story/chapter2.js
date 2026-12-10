@@ -743,6 +743,8 @@ export class Chapter2 extends ChapterBase {
     if (f.c2_plan) return this.goal('c2_obj_parts') + this.sub(f.c2_cog, 'c2_sub_cog') + this.sub(f.c2_cyl, 'c2_sub_cyl') + this.sub(n >= 3, 'c2_sub_mills', { n });
     return this.goal('c2_obj_find');
   }
+  // FLOW-613 (wave 2): while the lift and the bench are the step (before the plan), their Hint (story/zeelift.js)
+  hint() { return !this.f.c2_plan && this.lift.open ? this.lift.hint() : null; }
   // GUIDE: the parts, the mills, the console on Zeelich's map (base.js star)
   markers() {
     const f = this.f, Z = this.game.regions?.built('zeelich');

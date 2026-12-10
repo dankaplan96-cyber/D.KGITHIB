@@ -113,6 +113,56 @@ if (!OLD) {
   check('O1 a minute of play with nothing tried: no offer (time is not being stuck)', o.idle.length === 0, o);
   check('O2 the locked lid tried three times: one offer to open the journal\'s hint, once only', o.after.length === 1 && /Stuck\? The journal \(J\) has a hint/.test(o.after[0]) && o.again.length === 1, o);
 }
+// ============================================================ wave 2: the lift and the bench (chapter 3), the wind-pump (chapter 4)
+// (QS='&flow613b=old': LIFTGUIDE-613's star on each thing, the dial row ticked by the right setting, the joint's star)
+const W2 = !OLD && !/flow613b=old/.test(process.env.QS || '');
+const lift = (flags, at, dial) => ev(({ flags, at, dial }) => {
+  const G = game, f = G.flags;
+  for (const k of Object.keys(f)) if (/^(c10_|zt_|c2_|c4_)/.test(k)) delete f[k];
+  Object.assign(f, { prologueDone: true, intro: true, chapterKey: 'zeelich', chapter: 2, c2_started: true, zt_v: 1, zt_brel: true }, flags);
+  if (G.room?.id !== 'zeelich') { G.enterRoom('zeelich', null, true); G.step(0.5); }
+  const C = G.story.chapters.find((c) => c.key === 'zeelich'); C.applyFlags?.(); G.step(0.1);
+  const L = G.regions.built('zeelich').lift; if (dial != null) { C.lift.dial = dial; L.setState({ ...L.state, dial }); }
+  const h = G.hero; if (at === 'far') { h.pos.x = L.deck.x + 40; h.pos.z = L.deck.z + 25; } else { h.pos.x = L.deck.x + 3; h.pos.z = L.deck.z + 2; h.pos.y = L.y0; }
+  G.updateObjective(); G.step(0.05);
+  const all = G.story.markers().filter((m) => m.kind === 'star'), near = (m, p) => p && Math.hypot(m.x - p.x, m.z - p.z) < 0.6;
+  const d = (m) => (near(m, L.deck) ? 'deck' : near(m, L.hook) ? 'hook' : near(m, L.bell) ? 'bell' : near(m, L.spots.stairFoot) ? 'stairFoot' : near(m, L.dial) ? 'dial' : 'other');
+  return { head: document.querySelector('#objective b')?.textContent || '', rows: [...document.querySelectorAll('#objective .s')].map((e) => [e.textContent, e.classList.contains('ok')]),
+    drawn: all.filter((m) => !m.quiet).map(d), quiet: all.filter((m) => m.quiet).map(d) };
+}, { flags, at, dial });
+s = await lift({ zt_kell: true }, 'far');
+if (W2) check('L1 Kell met, away from the lift: one star, on the lift itself (the place), none on its levers', s.drawn.length === 1 && s.drawn[0] === 'deck', s);
+else if (!OLD) check('L0 old (flow613b): the next thing\'s own star (the stair or the hook)', s.drawn.some((x) => x === 'stairFoot' || x === 'hook'), s);
+s = await lift({ zt_kell: true }, 'near');
+if (W2) {
+  check('L2 at the lift: nothing drawn; the hook keeps a quiet star (E\'s pick)', s.drawn.length === 0 && s.quiet.includes('hook'), s);
+  const j = await journal(3); await shut();
+  check('L3 the Hint: why from up there, then the stair and the hand wheel (and its mark), then the action', /upper landing/.test(j.at[1]) && /stair is round the back/.test(j.at[2]) && j.stars.some((m) => m[3]) && /Turn the hand wheel/.test(j.at[3]), j);
+  s = await lift({ zt_kell: true, zt_hook: true }, 'near');
+  check('L4 the chain hooked: the quiet star moves to the bell; still nothing drawn', s.drawn.length === 0 && s.quiet.includes('bell'), s);
+}
+const bench = { zt_kell: true, zt_hook: true, zt_bell: true, zt_feed: true, zt_ride: true, zt_shove: true, zt_water: true, zt_irsa: true, zt_irsa2: true };
+s = await lift(bench, 'near', 2);
+if (W2) {
+  check('B1 the dial at the right setting, not cranked: its row is not ticked, still "Next:" (the panel does not read out the answer)', /dial/.test(s.rows[0]?.[0] || '') && !s.rows[0][1], s);
+  const j = await journal(2); await shut();
+  check('B2 the bench\'s Hint: the strip and the needle; the setting only behind "Show solution"', /record/.test(j.at[1]) && /needle/.test(j.at[2]) && !/THREE AND REST/.test(j.at[2]) && /Show solution/.test(j.at[2]), j);
+} else if (!OLD) check('B0 old (flow613b): the right setting ticks the dial row ("Next:" moves on to the crank)', /Crank/.test(s.rows[0]?.[0] || ''), s);
+s = await ev(() => {
+  const G = game, f = G.flags;
+  for (const k of Object.keys(f)) if (/^(zt_|c2_)/.test(k)) delete f[k];
+  Object.assign(f, { chapterKey: 'dig', chapter: 3, c4_started: true, c4_pumpTask: true, c4_gear1: true });
+  G.enterRoom('desert', G.rooms.desert?.dock, true, true); G.step(0.5);
+  const C = G.story.chapters.find((c) => c.key === 'dig'); C.applyFlags?.(); G.updateObjective(); G.step(0.1);
+  const D = G.regions.built('desert'), all = G.story.markers().filter((m) => m.kind === 'star'), at = (m, p) => Math.hypot(m.x - p.x, m.z - p.z) < 0.6;
+  return { state: D.pump.state, drawn: all.filter((m) => !m.quiet).map((m) => (at(m, D.pump.joint) ? 'joint' : at(m, D.pump) ? 'pump' : 'other')), quiet: all.filter((m) => m.quiet).map((m) => (at(m, D.pump.joint) ? 'joint' : 'other')) };
+});
+if (W2) {
+  check('P1 the wind-pump leaking: the star on the pump (the place); the spraying joint keeps a quiet one', s.state === 'leak' && s.drawn.length === 1 && s.drawn[0] === 'pump' && s.quiet.includes('joint'), s);
+  const j = await journal(3); await shut();
+  check('P2 the pump\'s Hint: the water not reaching the basin, the low joint, then push it home', /basin/.test(j.at[1]) && /low joint/.test(j.at[2]) && /Push the loose joint/.test(j.at[3]), j);
+} else if (!OLD) check('P0 old (flow613b): the star on the joint', s.drawn.includes('joint'), s);
+
 check('no page error', errs.length === 0, errs.slice(0, 3));
 await browser.close();
 done();
