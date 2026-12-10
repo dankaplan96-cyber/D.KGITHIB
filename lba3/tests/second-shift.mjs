@@ -537,6 +537,7 @@ const hall = () => ev(() => {
   window.HL = {
     H: () => game.story.chapters.find((c) => c.key === 'survey').hall(), C: () => game.story.chapters.find((c) => c.key === 'survey'),
     rel: (id) => { const n = P.npc(id), R = game.rooms.bl_cradles; return n?.present ? [+(n.pos.x - R.center.x).toFixed(2), +(n.pos.z - R.center.z).toFixed(2), +n.pos.y.toFixed(2), n.rig.anim] : null; },
+    seatWhy: (id, s) => { const n = P.npc(id); return n ? { present: !!n.present, anim: n.rig?.anim, d: +Math.hypot(n.pos.x - s.x, n.pos.z - s.z).toFixed(2), y: +n.pos.y.toFixed(2) } : null; },
     seatOK: (id, s) => { const n = P.npc(id); return !!n?.present && n.rig.anim === 'sit' && Math.hypot(n.pos.x - s.x, n.pos.z - s.z) < 0.25 && n.pos.y > 0.2; },
   };
 });
@@ -572,7 +573,7 @@ if (want('J')) {
     G.step(1);
     const ch = C.C.chair.group.position, R = G.rooms.bl_cradles, said = SS.said.slice(n0).map((s) => s[1]);
     const lid = C.C ? R.group : null; void lid;
-    return { u: u.r, chair: f.wk_chair, at: +Math.hypot(ch.x + R.center.x - H.chairCradle.x, ch.z + R.center.z - H.chairCradle.z).toFixed(2), wenna: HL.seatOK('bl_wenna', H.chairCradle), odra: HL.seatOK('bl_odra', H.stool), said, coins2: G.hero.coins, coins, oren: SS.said.slice(n0).filter((s) => s[0] === 'n_oren').length, obj: G.story.objective().replace(/<[^>]+>/g, '') };
+    return { u: u.r, chair: f.wk_chair, at: +Math.hypot(ch.x + R.center.x - H.chairCradle.x, ch.z + R.center.z - H.chairCradle.z).toFixed(2), wenna: HL.seatOK('bl_wenna', H.chairCradle), wWhy: HL.seatWhy('bl_wenna', H.chairCradle), odra: HL.seatOK('bl_odra', H.stool), said, coins2: G.hero.coins, coins, oren: SS.said.slice(n0).filter((s) => s[0] === 'n_oren').length, obj: G.story.objective().replace(/<[^>]+>/g, '') };
   }), (v) => v.chair === true && v.at < 0.05 && v.wenna && v.odra && v.said.some((s) => /I've got her/.test(s)) && v.said.some((s) => /lift her lid\. Not yet\./.test(s)) && v.coins2 === v.coins && v.oren === 0 && /Talk to Tessa/.test(v.obj));
   await shot('J3-wenna-in-the-chair');
   is('J4 out of the hall and back in by input: Wenna still in the chair by the cradle, Nan Odra at the desk; her word from the chair', await ev(() => {
