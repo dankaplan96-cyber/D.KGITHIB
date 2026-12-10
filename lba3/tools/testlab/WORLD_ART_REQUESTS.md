@@ -7641,3 +7641,143 @@ sections. Picture: `captures/eyes136/before-after.jpg`.
   - Gleb's brows reach 13.5 cm over it.
   - Two ways to fix it, both your code: a per-model band, or `BROW_COLS` entries with a wider band.
   - Their brow colours: Snuff `#985c2e`, Bzizz `#3e3333`, Gleb `#732717`.
+
+## 7.12 (local): the moles' brows on the skin (`local/order-136c`, `09eab2412`)
+The user looked at Snuff's picture and said "something here is still not connected properly". It was the brows: on
+all 13 mole models they were straight logs whose front end stood in the air over the snout.
+
+- `tools/blender/molebrows136.py` lays each brow on the head's skin as a low ridge over the eye. Same colour, bone and
+  weight; it edits the shipped JSON in place.
+- Picture: `captures/eyes136/molebrows-before-after.jpg`.
+- **Snuff's brows now fall in `autoBrowIdx`'s band**, so they move with his eye parts. That part of the earlier brows
+  request is settled.
+- **Still open:** Bzizz's and Gleb's brows (their bands), and EYES-BONE for Gleb.
+
+## The user's notes of 8.12 (local agent): Zoé's top, the painted doors, Twinsen missing in a cutscene
+**1. ZOE-TOP-SOFT, pushed on `local/zoe-soft` (`8de0495ef`), for merging.** The user, of Zoé's back in play: "something
+in Zoé's body is still too sharp", then of the shoulder: "it does look strange". The arm's round top sat over the
+shoulder and the strap under it showed through in pieces, with an untrimmed step and a loose red patch behind. Now
+`zoe_poly.py` cuts a sleeveless top: a trimmed armhole just clear of the arm, a strap over the shoulder that runs on to
+the halter band, the open back's side edge down the side seam, trimmed, and the trims without saw teeth.
+- Rebuilt through the shipped chain (zoe_poly → handpass → charlook → face_act1); `ZOE_TOP_SOFT=0` rebuilds today's
+  `zoe.json` byte for byte. 8,774 → 10,470 triangles. Same rig, eyes, mouths.
+- Picture: `captures/zoe-soft/before-after.jpg` (on the branch). Lookdev only: not checked in play or in motion.
+
+**2. DOOR-PLAIN, a request: `tools/testlab/requests/DOOR-PLAIN.patch` (`src/game/interiors.js`, yours).** The user's
+photo `captures/user-8-12/painted-door.jpg`: "the doors, the painting isn't nice, just make a door". It is the
+Project office's door to the yard (and the control room's, the same): DOOR-VIEW painted the `station` view behind an
+empty opening, and with the near wall cut away it floats in the black. The patch gives the opening option `shut` (a
+teal leaf a third into the wall, two brass bands, a round dark window, a handle) and uses it on those two doors; nothing
+is painted behind them. `?doorplain=old` gives the painted view back. `git apply --check` passes on today's head.
+Picture: `captures/doorplain/before-after.jpg` (from inside the office). Not run: the suites, `opening`/`chapter1`.
+
+**3. Twinsen missing in a cutscene, a report (story/camera, yours).** The user: "again Twinsen is cut out of the
+cutscene", with `captures/user-8-12/cine-twinsen-missing.jpg`: in the Project's yard by the bore (no HUD, so a
+cinematic), the camera stands low by the hazard-striped platform. A green leg with an orange boot fills the right
+half, seen through a cyan see-through column, and Twinsen is nowhere in the frame. I could not tell which cutscene
+from the photo; the yard and the bore point to chapter 1. "Again" means the user has seen this before. Please
+find the shot and keep Twinsen in it.
+
+## 9.12 (local agent): ORDER-145 and ORDER-146 done; EYE-NRM, a request
+**ORDER-145, Gleb's eye parts, pushed on `local/order-145` (`8ab405d0c`).**
+- `eyeparts136.py assets/poly sphero2`: his two blue eyes and their pupils (248 triangles each) are now eye parts on his
+  torso bone. Same triangles, colours and places; 5,072 triangles in all, as before.
+- In the game (made fresh in the Citadel square) the eyes sit where they were, and he blinks and looks left, right and up.
+  With `?eyesbone=old` they drop 0.66 m into him.
+- Picture: `captures/eyes136/gleb-before-after.jpg`. FACES-136 has a "9.12" section.
+
+**EYE-NRM, a request: `tools/testlab/requests/EYE-NRM.patch` (`characters.js`, yours; `git apply --check` passes on
+today's head).**
+- The game builds an eye part's normals per triangle (`computeVertexNormals` on unindexed triangles). Gleb's eyes are 0.25 m
+  across, so their facets show where the body drew them smooth (row 2 of the picture).
+- `eyeparts136.py` now keeps the model's own normals in each eye part (`nrm`; Gleb's have them, Snuff's and Bzizz's do not).
+- The patch uses them when they are there: two lines and `?eyenrm=old`. With it his eyes are smooth again (row 3).
+
+**ORDER-146, the main island's own pieces, pushed on `local/order-146` (`3c848a5bb`).**
+- `assets/poly/kit146.json`: 36 pieces, 11,497 triangles, each under 600. It is read as kit126.json is
+  (`makeKit('assets/poly/kit146.json', 'kit146')`, `kitreview.html?kit=kit146`).
+- The groups:
+  - market: two stalls with a striped awning; fish crates, bread and flower baskets ×3;
+  - water: the green's fountain and a drinking well;
+  - street: a three-armed signpost, a notice board, the island's own lamp-post;
+  - carts: a flower cart and a hand cart, each with its wheels as a separate piece; a bench with a back;
+  - walls: a dry-stone wall ×3 and a corner, the garden gate's posts and its leaf;
+  - paving: 2 m tiles of flagstones ×3, their kerb ×3 and cobbles ×3, which tile without seams.
+- The spots, the joining rules and the triangle table are in `docs/lba-maturity/KIT-146.md`. Pictures:
+  `captures/kit146/sheet.jpg` (each group three-quarter and front beside Twinsen) and `sets.jpg` (the pieces put together).
+- Nothing placed.
+- **The user, 9.12, while this was being built: "you can take things from Citadel too, not everything has to be from
+  scratch".** These pieces are new because the order asks for the island's own look. When you place them, mixing in
+  Citadel's existing crates, barrels and sacks (`props117`, `kit122`) is fine with the user.
+
+**Next: the measurements 107, 100, 116 and `?perf613run`.** They run only when the user is not playing on this computer.
+
+## 10.12 (local agent): ORDER-147 and ORDER-148 done
+**ORDER-147, toys for the magic ball, pushed on `local/order-147` (`d2927d331`).**
+- `assets/poly/kit147.json` has nine toys in 36 pieces, 4,912 triangles, each under 600. The groups:
+  - pot: `potTripod` and its pot;
+  - cans: `canStack` with six cans, two labels;
+  - vanes: `weathervane0` (a cockerel) and `weathervane1` (a fish);
+  - chimes: `windChimes` with five tubes, and `hangingSign`;
+  - pots: `potRow` with three clay pots, and `bellPost` with its bell and clapper;
+  - lahar: `fishRack` with five fish, and `iceLantern`.
+- **How the parts work, with no change to kitpack.js:**
+  - Every moving part is its own piece named `<piece>.<part>`, its origin at its hinge, with a `pivot` spot
+    `{ axis: 'x'|'y'|'z', also? }`.
+  - The fixed piece has a spot per part, `{ p, axis, piece: '<piece>.<part>' }`.
+  - So you add `kit.piece(spot.piece)` at `spot.p` and turn it about `spot.axis`.
+  - The bell's clapper is a part of the bell.
+  - `ring` spots mark where a sound comes from: the pot, the tubes, the bell.
+- The table and every part's axis are in `docs/lba-maturity/KIT-147.md`.
+- `captures/kit147/sheet.jpg` shows each group three-quarter and from the front beside Twinsen, with the parts moved on
+  their axes, and every part apart.
+- Nothing placed, nothing animated.
+
+**ORDER-148, chapter 17's first pieces, pushed on `local/order-148` (`b81ee0dcd`).**
+- `assets/poly/kit148.json`: 18 pieces, 6,910 triangles, each under 600.
+- **flare:** `flareLauncher` (a `muzzle` spot with its `dir`) and `flareCartridge` (spent).
+- **letter:**
+  - `letterFolded` with two wax seals, the island's red and the council's green;
+  - `letterOpen`, with a blank `text` face 0.19 × 0.088 m;
+  - `letterCase`, leather, with a `letter` spot for the folded one.
+- **pipe:**
+  - `heatPipe0..2` (2 m straight; v1 on a stand, v2 older with a blue ring);
+  - elbow, tee, cap and coupling;
+  - `heatPipeValve` with its `.wheel` as a part (axis y);
+  - `heatPipeBroken`, the old rusted end.
+  - Every piece has `endA`/`endB`/`endC` spots with their `dir`.
+- **cold:** `portableHeater` (`glow`, `smoke`), `coalScuttle` and `stormLantern` (`lamp`, `hang`).
+- **The pipe's diameter, measured in the code:**
+  - chapter 1's lane pipe (`townlife.js`) is radius 0.11, copper, its axis 0.28 m above the ground on low stands, and its
+    valve box is `#3a5a8a`;
+  - the kit uses the same radius and blue, with each pipe's axis at its origin;
+  - the sewers' run (`sewers.js`) is 0.1. Tell me if chapter 17's pipe should follow that one instead.
+- Details are in `docs/lba-maturity/KIT-148.md`. Picture: `captures/kit148/sheet.jpg`, with a last row of close-ups.
+- Nothing placed.
+
+**Next: the measurements 107, 100, 116 and `?perf613run`.** They run only when the user says they are not playing on this
+computer.
+
+## 10.12 (local agent): the measurements stopped by the user
+**The user, 10.12, after the first results: "this seems unnecessary to me, no need".** I stopped the runs.
+**Please don't queue 107, 100 or 116 again** unless the user asks.
+
+**Done before the stop:**
+- **`?perf613run`:** run once on each GPU of this machine. The two files are on `local/order-107`
+  (`642bfd901`), in `docs/lba-maturity/perf613-runs/`:
+  - the GTX 1050, in Chrome;
+  - the UHD 630, in Edge.
+
+  Both at 1366 × 768, Balanced, plugged in. The display ran at 56.2 Hz.
+  - **GTX:** 6 late frames out of 2,241. The worst is 511 ms, in the combat route.
+  - **UHD:** GPU 12–15 ms p50, and 4–9 late frames on the street, sweep, arrival and zstreet routes.
+- **ORDER-107:** only the GTX 1050's default run, at 1366 × 768, with the chapter-3 save. No switch runs, and nothing on the
+  UHD 630.
+  - Every place runs at the screen's rate, 56–57 fps, with the GPU at 6–10 ms p50: the square at dusk, Zeelich, the
+    tavern and the flight.
+  - High costs about 1.5 ms over Medium on the square, and less elsewhere.
+  - **Worth a look:** in a session, the first switch to Medium and the first switch to High each still held a frame of
+    0.46–0.49 s with WARM-309 on, while programs went from 220 to 340. The switch to Balanced held 70 ms.
+  - On the square at Medium, one frame of 0.42 s fell inside the measuring window, after the 4 s switch window. That is
+    probably the preset being applied late, but it was not checked: that is what ORDER-116 would have checked.
+  - The raw log stays on this machine (`lba3-bench/meas/out107`).
