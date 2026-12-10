@@ -2163,7 +2163,7 @@ export class MagicBall {
     //  magic the one contact is a dull knock with no chirp: it comes straight back)
     const S = this.surface(kind, at);
     this.lastSurface = S;
-    this.contacts?.push({ kind, c: kind === 'wall' ? this.wallHit : null });
+    this.contacts?.push({ kind, c: kind === 'wall' ? this.wallHit : null, x: this.pos.x, y: this.pos.y, z: this.pos.z });   // (MAGIC-2: where, for toys613.js)
     const snd = !this.magic ? 'ballDud' : S === 'metal' ? 'bounceMetal' : S === 'wood' ? 'bounceWood' : kind === 'wall' ? 'bounceWall' : S === 'stone' ? 'bounceStone' : 'bounceGround';
     g.audio.play(snd, this.pos);
     g.particles.burst(this.pos.x, this.pos.y, this.pos.z, '#ffe9a0', 5, 2);

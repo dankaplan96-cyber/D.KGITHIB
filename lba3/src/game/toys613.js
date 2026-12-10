@@ -10,6 +10,8 @@
 // the bell swings and its clapper with it, the vane spins and turns back into the wind, the cans tumble off the crate and
 // hop back, the clay pots rock on their front feet) and plays one short sound of the game's own. No text, no reward,
 // nothing saved, no flag; never a ball target (no aim marker, no throw bent toward one).
+// The two low ones (the cans, the clay pots) also answer the ball's bounce on the wall over them or the ground beside
+// them (knock(); the ball's contacts carry where they were, actors.js bounce).
 // PLACING: each toy has a place to look round (PLAN); it stands within 2.5 m of it, shut against a drawn wall as goods
 // are (containers.js goodsSpots), on level ground, out of every door's way and off the area's kept places (people, exits,
 // zones, searches, signs, story targets; Citadel: the house door lanes, the town's life places, the promenade). What finds
@@ -32,12 +34,12 @@ const HUBS = new Set(['citadel', 'zeelich', 'desert', 'hamalayi']);
 // its footprint for the wall (half widths: along the wall, out from it; room for what swings or spins), a collider or none
 const TOY = {
   pot: { piece: 'potTripod', mat: 'armor', sfx: 'pipeKnock', move: 'swing', amp: 0.38, fp: [0.64, 0.64], col: true },
-  cans: { piece: 'canStack', mat: 'armor', sfx: 'rattle', move: 'cans', fp: [0.34, 0.26], col: true },
+  cans: { piece: 'canStack', mat: 'armor', sfx: 'rattle', move: 'cans', fp: [0.34, 0.26], col: true, low: true },
   vane0: { piece: 'weathervane0', mat: 'machine', sfx: 'gearClack', move: 'spin', fp: [0.58, 0.58], col: true },
   vane1: { piece: 'weathervane1', mat: 'machine', sfx: 'gearClack', move: 'spin', fp: [0.58, 0.58], col: true },
   bell: { piece: 'bellPost', mat: 'armor', sfx: 'tRing', move: 'bell', amp: 0.5, fp: [0.7, 0.5], col: true },
   chimes: { piece: 'bellPost', hang: 'windChimes', mat: 'crystal', sfx: 'tRing', move: 'swing', amp: 0.6, fp: [0.7, 0.5], col: true },
-  potRow: { piece: 'potRow', mat: 'stone', sfx: 'put', move: 'tip', fp: [0.62, 0.26], col: false },
+  potRow: { piece: 'potRow', mat: 'stone', sfx: 'put', move: 'tip', fp: [0.62, 0.26], col: false, low: true },
   fish: { piece: 'fishRack', mat: 'wood', sfx: 'ropeCreak', move: 'swing', amp: 0.5, fp: [0.92, 0.47], col: true },
   lantern: { piece: 'iceLantern', mat: 'crystal', sfx: 'ropeCreak', move: 'swing', amp: 0.3, fp: [0.16, 0.12], col: false, wall: 1.75 },
 };
@@ -173,6 +175,11 @@ export class Toys613 {
       let x = at.x, z = at.z, y = at.gy;
       if (T.wall) { const nx = Math.sin(at.ry), nz = Math.cos(at.ry); x -= nx * (fp.hd + 0.035); z -= nz * (fp.hd + 0.035); y += T.wall; }
       const L = layout(kind), box = boxOf(L);
+      // (where the ball counts as striking it, as a crate counts it: up to 1.3 m over the ground, and a low toy a little
+      //  wider; the lantern also when the ball knocks the wall under it (run 1: the cans, the clay pots and the lantern
+      //  were thrown over or under every time))
+      if (T.wall) { box.y0 -= 0.9; box.x0 -= 0.25; box.x1 += 0.25; box.z1 += 0.3; }
+      else { if (box.y1 < 1) { box.x0 -= 0.15; box.x1 += 0.15; box.z1 += 0.15; } box.y1 = Math.max(box.y1, 1.3); }
       const toy = { kind, T, x, y, z, ry: at.ry, r, co: Math.cos(at.ry), sn: Math.sin(at.ry), box, L, t: -1, cool: 0, parts: [], root: null };
       A.toys.push(toy);
       const M0 = new THREE.Matrix4().compose(_v.set(x - o.x, y - 0.01 - o.y, z - o.z), _q.setFromAxisAngle(UP, at.ry), _s);
@@ -229,6 +236,20 @@ export class Toys613 {
     }
     return null;
   }
+  // a bounce of the ball at c ({x,y,z}): a low toy within 0.6 m of it (and under 0.9 m below it) is knocked
+  knock(c, ball) {
+    const A = this.areas[this.game.room?.id || 'citadel'];
+    if (!A?.toys.length) return;
+    for (const toy of A.toys) {
+      if (toy.cool > 0 || !toy.T.low) continue;
+      const dx = c.x - toy.x, dz = c.z - toy.z, lx = dx * toy.co - dz * toy.sn, lz = dx * toy.sn + dz * toy.co, ly = c.y - toy.y, Bx = toy.box;
+      if (lx < Bx.x0 - 0.6 || lx > Bx.x1 + 0.6 || lz < Bx.z0 - 0.6 || lz > Bx.z1 + 0.6 || ly < Bx.y0 - 0.2 || ly > Bx.y1 + 0.9) continue;
+      const v = ball?.vel || { x: 0, z: 0 };
+      this.kick(A, toy, { x: v.x * toy.co - v.z * toy.sn, z: v.x * toy.sn + v.z * toy.co }, { x: lx, y: Math.min(ly, Bx.y1 - 0.3), z: lz });
+      this.game.audio?.play(toy.T.sfx, { x: toy.x, z: toy.z });
+      return;
+    }
+  }
   kick(A, toy, v, at) {
     this.liveOf(A);
     toy.cool = 0.35;
@@ -255,6 +276,11 @@ export class Toys613 {
   }
   update(dt) {
     if (!this.on) return;
+    // (a low toy, the cans and the clay pots, also answers the ball's bounce on the wall over it or the ground beside it:
+    //  a thrown ball rises past knee height for its first metres (BALL_THROW), so from close it would only ever fly over)
+    const B = this.game.ball, Cs = B?.contacts;
+    if (Cs !== this._cs) { this._cs = Cs; this._cn = 0; }
+    while (Cs && this._cn < Cs.length) { const c = Cs[this._cn++]; if (c.x != null) this.knock(c, B); }
     for (const A of Object.values(this.areas)) {
       if (!A.live) continue;
       let any = false;

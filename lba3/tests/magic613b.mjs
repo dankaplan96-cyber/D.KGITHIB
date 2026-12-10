@@ -16,6 +16,9 @@ fs.mkdirSync(OUT, { recursive: true });
 const HUBS = ['citadel', 'zeelich', 'desert', 'hamalayi'];
 const TOYSFX = { pot: 'pipeKnock', cans: 'rattle', vane0: 'gearClack', vane1: 'gearClack', bell: 'tRing', chimes: 'tRing', potRow: 'put', fish: 'ropeCreak', lantern: 'ropeCreak' };
 const PLACE_ONLY = !!process.env.PLACE_ONLY;   // (placing only: the after pictures, no throws, no second load)
+// (ONLY="zeelich:cans,desert:potRow": a narrowed run: throws at Citadel's four and these only; every picture as ever)
+const ONLY = process.env.ONLY ? process.env.ONLY.split(',').map((s) => s.split(':')) : null;
+const wanted = (hub, kind) => !ONLY || hub === 'citadel' || ONLY.some(([h, k]) => h === hub && k === kind);
 const { browser, page } = await launch({ width: 960, height: 540, scale: 1 });
 page.setDefaultTimeout(1200000);
 const shot = (f) => page.screenshot({ path: `${OUT}/${f}.jpg`, type: 'jpeg', quality: 82 });
@@ -23,6 +26,9 @@ const shot = (f) => page.screenshot({ path: `${OUT}/${f}.jpg`, type: 'jpeg', qua
 async function boot(q) {
   await open(page, '?nocine' + q);
   await menu(page, 'new');
+  // (the second load finds the first one's autosave: 'Start a new game?' → New Game)
+  if (await page.$('[data-act="newyes"]:visible')) { await page.click('[data-act="newyes"]:visible', { timeout: 60000 }); await page.evaluate(() => { game.testFreeze = true; game.step(0.2); }); }
+  if (await page.$('[data-act="newyes"]:visible')) throw new Error('the new-game confirmation is still up');
   await page.evaluate(() => {
     const G = game;
     for (let i = 0; i < 200 && G.state !== 'play'; i++) { G.input.taps.add('KeyE'); G.step(0.05); }
@@ -48,7 +54,8 @@ async function boot(q) {
       G.frame(1 / 60, true); cam.position.set(p.cam.x, p.cam.y, p.cam.z); cam.up.set(0, 1, 0); cam.lookAt(p.tx, p.ly, p.tz); cam.updateMatrixWorld(); G.renderer.render();
       return p.cam;
     };
-    window.__calls = () => { const r = []; for (let i = 0; i < 5; i++) { G.frame(1 / 60, true); r.push(G.perf.r.info.render.calls); } r.sort((a, b) => a - b); return r[2]; };
+    // (one frame's draw calls, the game's camera: the frame, then one more render counted on its own; the median of 5)
+    window.__calls = () => { const R = G.renderer.renderer, r = []; for (let i = 0; i < 5; i++) { G.frame(1 / 60, true); R.info.reset(); G.renderer.render(); r.push(R.info.render.calls); } r.sort((a, b) => a - b); return r[2]; };
   });
 }
 
@@ -63,7 +70,7 @@ for (const hub of HUBS) {
     return { placed: A?.placed || [], skipped: A?.skipped || [], toys: (A?.toys || []).map((t) => ({ kind: t.kind, x: t.x, y: t.y, z: t.z, ry: t.ry, gy: game.physics.groundAt(t.x + Math.sin(t.ry) * 0.8, t.z + Math.cos(t.ry) * 0.8, t.y + 1) })) };
   }, hub);
   report.hubs[hub] = { placed: R.placed, skipped: R.skipped, throws: [] };
-  check(`${hub}: 3-5 toys placed`, R.placed.length >= 3 && R.placed.length <= 5, { placed: R.placed.map((p) => `${p.kind}@${p.door}`), skipped: R.skipped });
+  check(`${hub}: 3-5 toys placed`, R.placed.length >= 3 && R.placed.length <= 5, { placed: R.placed.map((p) => `${p.kind}@${p.x},${p.z}`), skipped: R.skipped });
   // (Twinsen 3.2 m out from the wall and 1.3 m to the side, facing the toy; the picture's camera: __look)
   poses[hub] = R.toys.map((t) => { const nx = Math.sin(t.ry), nz = Math.cos(t.ry), sx = nz, sz = -nx, hx = t.x + nx * 3.2 + sx * 1.3, hz = t.z + nz * 3.2 + sz * 1.3, ly = t.kind === 'lantern' ? t.y - 0.1 : t.gy + 0.8;
     return { kind: t.kind, x: hx, z: hz, y: t.gy, a: Math.atan2(t.x - hx, t.z - hz), tx: t.x, tz: t.z, ry: t.ry, ly }; });
@@ -71,7 +78,7 @@ for (const hub of HUBS) {
     await page.evaluate((p) => window.__pose(p), p);
     p.cam = await page.evaluate((p) => window.__look(p), p);
     await shot(`${hub}-${p.kind}-after`);
-    if (PLACE_ONLY) continue;
+    if (PLACE_ONLY || !wanted(hub, p.kind)) continue;
     const still = hub === 'citadel' ? await page.evaluate(() => window.__calls()) : null;
     // the throw: Normal, then Aggressive, then Athletic until the toy answers
     const r = await page.evaluate(async ([hub, p]) => {
@@ -103,6 +110,7 @@ for (const hub of HUBS) {
 // ---- 2. as before
 if (PLACE_ONLY) { console.log(JSON.stringify(report.hubs, null, 1)); await browser.close(); done(); process.exit(0); }
 await boot('&magic613b=old');
+check('(?magic613b=old) the second load is in play, no menu over it', await page.evaluate(() => game.state === 'play' && !document.querySelector('[data-act="newyes"]')?.offsetParent));
 for (const hub of HUBS) {
   await page.evaluate((id) => window.__enter(id), hub);
   const none = await page.evaluate(() => !game.toys613 || Object.keys(game.toys613.areas).length === 0);
