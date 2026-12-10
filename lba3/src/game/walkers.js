@@ -32,6 +32,7 @@ import { mat } from '../engine/rig.js';
 import { dampAngle, rng, clamp } from '../engine/math.js';
 import { spoken } from './i18n.js';
 import { workSpot, workStep, knockStep, storySig, standsAt, STEP_ACTS } from './workhands.js';
+import { head613Stop } from './head613.js';   // (HEAD-613: `?head613=old`)
 import { POPIN, inSight, live, showing } from './popin240.js';   // (POPIN-240: one rule for "can he see it"; the fade-in)
 import { W298 } from './walk298.js';
 // POP-613 (the user, 7.12: "after a few seconds from the start of the chapter many NPCs teleported", "when Twinsen came up
@@ -394,6 +395,7 @@ export class Resident extends NPC {
       const m = workSpot(this.game, s.x, s.z, s.a, an, { y: this.game.physics.groundAt(s.x, s.z, this.groundHint(s.x, s.z)), ok: nav?.walkable ? (x, z) => nav.walkable(x, z) : null });
       if (m) { s.x = m.x; s.z = m.z; }
     }
+    for (const s of stops) head613Stop(this.def.id, s);   // (HEAD-613: a stop whose head was in the thing, moved: head613.js)
     this.stops = stops;
     this.ri = start % stops.length;
     const stage = this.W.stageNow();
