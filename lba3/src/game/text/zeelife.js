@@ -206,7 +206,7 @@ Object.assign(STR.en, {
     'Oku wants the council to stop the bore. I want the heat post lit. We\'ll vote differently.',
     'Oku\'s up at the council house. Someone has to grind the flour.',
   ],
-  zh_wenna_network: [
+  zh_wenna_network: ["Baldino's relay is for the old mill. Oku pretends he isn't proud.", 'Knock, knock, all day. And the post outside still dark.'], o613_zh_wenna_network: [
     "Baldino's relay is for the old mill. Oku pretends he isn't proud.",
     'The ground still knocks. The post outside is still dark.',
   ],
@@ -268,7 +268,7 @@ Object.assign(STR.en, {
 
   // ---- #29 third pass: the east street's people (story/zeelife.js streetFolk; docs/lba-maturity/ZEELICH-29.md §8)
   n_zr_yarra: 'Yarra', n_zr_tuppa: 'Tuppa', n_zr_brask: 'Brask',
-  zr_yar_pre: [
+  zr_yar_pre: ['Twinsun pears, a week old. The shuttles are grounded, so they get older every day. Half price.', "The depot crews buy a basket a day, cash in hand. The pears don't care."], o613_zr_yar_pre: [
     'Twinsun pears, a week old. The shuttles are grounded, so they get older every day. Half price.',
     'The depot crews buy a basket a day. The Sunbridge Project pays on time. The pears don\'t care.',
   ],

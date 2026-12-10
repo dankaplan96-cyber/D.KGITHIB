@@ -4,6 +4,7 @@
 // store cleared, the workers uneasy), s chapter 8 (the hostel one of the shelters), l chapter 9 on and the epilogue.
 import { STR } from '../i18n.js';
 import '../he-text.js';   // (HE-TEXT: the Hebrew of these lines; a key missing there shows the English)
+import { old613 } from '../text613.js';   // (TEXT-613: ?text613=old puts the old lines back)
 
 Object.assign(STR.en, {
   hs_title: 'The old asylum',
@@ -62,7 +63,7 @@ Object.assign(STR.en, {
   ],
   hs_worker2_u: ["Someone left the door of the locked office open. Mr Vesk's. Nobody goes in. Nobody wants to be the one."],
   hs_worker2_s: ["Your cell's full today. Three children and a grandmother. I think you wouldn't mind."],
-  hs_worker2_l: ["I've started writing it all down. The hostel, the dig, you. Somebody should."],
+  hs_worker2_l: ["I've started writing it all down. The hostel, the dig, you."], o613_hs_worker2_l: ["I've started writing it all down. The hostel, the dig, you. Somebody should."],
   hs_worker3_v: [
     "At home the gas-lamps glow green under the clouds. Here it's two suns, all day, every day. I sleep with my hat over my eyes.",
     "Something down in the store sings when the hostel's quiet. Hmmmm. Like a crystal glass. The guards say it's the boiler. Boilers don't sing.",
@@ -110,3 +111,4 @@ Object.assign(STR.en, {
   vk_hs_pic_tw: "Our harbour, before the Project ever came. Who asked him to come and see it?",
   vk_hs_pic2: "(The old picture of Citadel's harbour is still in the back of the notebook. 'Go and see it for me.')",
 });
+old613();

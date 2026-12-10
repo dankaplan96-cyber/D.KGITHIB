@@ -2,6 +2,7 @@
 // No night, evening, tonight, sunset, dawn, dusk or morning words: Zeelich has no time of day for them.
 import { STR } from '../i18n.js';
 import '../he-text.js';   // (HE-TEXT: the Hebrew of these lines; a key missing there shows the English)
+import { old613 } from '../text613.js';   // (TEXT-613: ?text613=old puts the old lines back)
 
 Object.assign(STR.en, {
   tyl_title: 'Twelve Years Late',
@@ -25,7 +26,7 @@ Object.assign(STR.en, {
 
   // ---- Oma (the council's post comes through her)
   tyl_oma_1: 'That card came in with the council\'s post. It has been round every island for twelve years. Every island stamped it NOT KNOWN.',
-  tyl_oma_2: 'Clinic Row! The doctor moved up to Otringal before my time. Take it, if you like: somebody should.',
+  tyl_oma_2: "Clinic Row! The doctor moved up to Otringal before my time. Take it, if you like; it's waited long enough.", o613_tyl_oma_2: 'Clinic Row! The doctor moved up to Otringal before my time. Take it, if you like: somebody should.',
   tyl_oma_hint: 'Clinic Row was this street\'s east end, they say. The picture is your address, dear. Look at the roofs.',
 
   // ---- knocking at the wrong doors (each answer points at one thing on the card)
@@ -76,3 +77,4 @@ Object.assign(STR.en, {
   tyl_j_found: 'The lady with the camera is Ysel, Nara\'s mother. She gave me her album.',
   tyl_j_pages: "Ysel's album: {n} of {m} pictures seen where she stood (Clinic Row, the West Pier, Citadel's harbour).",
 });
+old613();
