@@ -30,6 +30,8 @@ import { TEX } from '../props.js';
 import { BM } from './look.js';
 import { AWNING317, blockGeo, site } from '../fittings.js';   // (AWNING-317: the stalls' post heads)
 import { cutPanel } from './build.js';
+import { geo613 } from '../props613.js';   // (VEHICLES-141: the working skiff; ?vehicles141=old: the extruded one)
+import { KEY141, paint141 } from '../vehicles141.js';
 import { SWEEP318, FACE } from '../../engine/sweep318.js';
 
 export const AM = {
@@ -230,7 +232,9 @@ export function tideMarks(B, f, o) {
 
 // ------------------------------------------------------------------ small things
 // a working skiff (bow toward −z), its deck at +0.35; vertex-coloured
-export const skiffGeo = (color = '#c6684c', seat = '#7a5c40') => cached('blw2skiff' + color, () => {
+// (VEHICLES-141: ORDER-141's blSkiff in the same frame, its red paint turned to `color` (the kit's is this maker's
+//  default, #c6684c); its seats the kit's own. ?vehicles141=old, or before the kit has come: the extruded hull)
+export const skiffGeo = (color = '#c6684c', seat = '#7a5c40') => paint141(geo613(KEY141, 'blSkiff'), color, '#c6684c') || cached('blw2skiff' + color, () => {
   const s = new THREE.Shape(); s.moveTo(-0.7, 1.7); s.lineTo(0.7, 1.7); s.quadraticCurveTo(0.82, -0.6, 0, -2.0); s.quadraticCurveTo(-0.82, -0.6, -0.7, 1.7);
   const g = new THREE.ExtrudeGeometry(s, { depth: 0.6, bevelEnabled: true, bevelSize: 0.05, bevelThickness: 0.05, bevelSegments: 1, curveSegments: 8 }); g.rotateX(Math.PI / 2); g.translate(0, 0.35, 0);
   return compose([[tint(g, color)], [tint(bbox(1.2, 0.06, 2.8, 0.02), '#d6b690'), 0, 0.3, 0], [tint(bbox(1.3, 0.08, 0.22, 0.02), seat), 0, 0.42, 0.6], [tint(bbox(1.1, 0.08, 0.2, 0.02), seat), 0, 0.42, -0.7],

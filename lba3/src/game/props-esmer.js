@@ -17,6 +17,7 @@ import { keyJSON, cloneTex } from '../engine/textures.js';
 import { tulipGeometry } from './vegetation.js';
 import { fitAdd } from './worldfit.js';
 import { geo613, lamp613, mat613, tint613, piece613 } from './props613.js';   // (PROPS-613: ORDER-132's barrel, cage lantern and washing line; ORDER-133's island pieces; ORDER-135's signs; each kit's ?props13x=old: the code-built ones)
+import { KEY141, paint141, cloudSkiff141 } from './vehicles141.js';   // (VEHICLES-141: the cloud skiffs, the mine's ore cart; ?vehicles141=old: the code-built ones)
 import { armCols, signCol } from './signcol.js';   // (WORLD-SENSE P229: a signpost's arms)
 import { AWNING317, KNOB_IN, knobGeo as knob317, blockGeo, rodGeo, site } from './fittings.js';   // (AWNING-317: the stalls', struts' and banners' fittings)
 
@@ -722,7 +723,13 @@ export const fadeTex = (side = 'x0') => ctex('efade' + side, 64, 64, (x, S) => {
 }, false);
 // a moored skiff merged into the island's batch (a harbour's calm water: no bobbing, no draw calls of its own):
 // the hull in its paint (vertex colour), the rail, deck, mast and the furled sail as the free skiff's
+// (VEHICLES-141: ORDER-141's cloudSkiff in the same frame, along z, deck 0.5, the mast at z 0.3: a planked hull with a
+//  painted strake, thwarts, the furled sail on its boom; red, teal-blue and ochre pieces by the old colour, the purple
+//  one painted from the red. ?vehicles141=old: the lathe hull, the rail, the deck, the mast and the sail)
+const skiff141 = (color) => { const k = cloudSkiff141(color); return paint141(geo613(KEY141, k.name), k.paint, '#c84a3a'); };
 export function mooredSkiff(P, { color = '#c84a3a' } = {}) {
+  const kg = skiff141(color);
+  if (kg) { P.add(kg, mat613()); return P; }
   P.add(T(cached('eskiffhull', () => { const g2 = lathe([[0, 0], [0.5, 0.05], [0.75, 0.35], [0.8, 0.6], [0, 0.6]], 12); g2.scale(1, 1, 2.6); return g2; }), color, 'skiffhull'), EM.vc());
   P.add(cached('eskiffrail', () => new THREE.TorusGeometry(0.8, 0.04, 4, 20).scale(1, 2.6, 1).rotateX(Math.PI / 2)), EM.brass(), 0, 0.6, 0);
   P.add(cached('eskiffdeck', () => bbox(1.3, 0.05, 3.4, 0.01, 0.7)), EM.wood(), 0, 0.5, 0);
@@ -734,6 +741,8 @@ export function mooredSkiff(P, { color = '#c84a3a' } = {}) {
 export function skiff(parent, x, y, z, ry, color = '#c84a3a') {
   const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = ry; parent.add(g);
   const add = (geo, mat, px, py, pz, rx = 0, rz = 0) => { const m = new THREE.Mesh(geo, mat); m.position.set(px, py, pz); m.rotation.set(rx, 0, rz); m.castShadow = true; g.add(m); return m; };
+  const kg = skiff141(color);   // (VEHICLES-141: one mesh in its own group, which still bobs)
+  if (kg) { add(kg, mat613(), 0, 0, 0).receiveShadow = true; return g; }
   const hull = cached('eskiffhull', () => { const g2 = lathe([[0, 0], [0.5, 0.05], [0.75, 0.35], [0.8, 0.6], [0, 0.6]], 12); g2.scale(1, 1, 2.6); return g2; });
   add(hull, pm(color, 0.6), 0, 0, 0);
   add(cached('eskiffrail', () => new THREE.TorusGeometry(0.8, 0.04, 4, 20).scale(1, 2.6, 1).rotateX(Math.PI / 2)), brassM(), 0, 0.6, 0);
@@ -1064,8 +1073,14 @@ export function mineMouth(P) {
   P.add(wordPlane('MINE', 1.4, 0.34), signMat(), 0, 3.22, 0.4 + Z);
   for (let i = 0; i < 6; i++) P.add(cached('eslpr', () => bbox(1.3, 0.08, 0.18, 0.01)), timber, 0, 0.04, 0.4 + Z + i * 0.5);
   for (const sx of [-0.45, 0.45]) P.add(cached('erail3', () => bbox(0.06, 0.08, 3.0, 0.01)), EM.rust(), sx, 0.12, 1.6 + Z);
-  P.add(cached('eorecart', () => compose([[bbox(1.0, 0.6, 1.4, 0.05), 0, 0.55, 0], [cyl(0.16, 0.16, 1.2, 10).rotateZ(Math.PI / 2), 0, 0.18, -0.45], [cyl(0.16, 0.16, 1.2, 10).rotateZ(Math.PI / 2), 0, 0.18, 0.45]])), EM.rust(), 0, 0, 2.6 + Z);
-  P.add(cached('eore', () => compose([[new THREE.SphereGeometry(0.22, 7, 5), -0.2, 0.92, -0.2], [new THREE.SphereGeometry(0.2, 7, 5), 0.2, 0.9, 0.1], [new THREE.SphereGeometry(0.18, 7, 5), 0, 0.95, 0.35]])), tm('rock', { color: '#6a8a9a', rough: 0.6 }), 0, 0, 2.6 + Z);
+  // (VEHICLES-141: ORDER-141's oreCartLoaded on the rails, along z, its heap of blue-grey ore in the tub; one piece for the
+  //  old cart and its three lumps. ?vehicles141=old: the box, the two axles and the spheres)
+  const kore = geo613(KEY141, 'oreCartLoaded');
+  if (kore) P.add(kore, mat613(), 0, 0, 2.6 + Z);
+  else {
+    P.add(cached('eorecart', () => compose([[bbox(1.0, 0.6, 1.4, 0.05), 0, 0.55, 0], [cyl(0.16, 0.16, 1.2, 10).rotateZ(Math.PI / 2), 0, 0.18, -0.45], [cyl(0.16, 0.16, 1.2, 10).rotateZ(Math.PI / 2), 0, 0.18, 0.45]])), EM.rust(), 0, 0, 2.6 + Z);
+    P.add(cached('eore', () => compose([[new THREE.SphereGeometry(0.22, 7, 5), -0.2, 0.92, -0.2], [new THREE.SphereGeometry(0.2, 7, 5), 0.2, 0.9, 0.1], [new THREE.SphereGeometry(0.18, 7, 5), 0, 0.95, 0.35]])), tm('rock', { color: '#6a8a9a', rough: 0.6 }), 0, 0, 2.6 + Z);
+  }
   P.add(cached('eminelamp', () => compose([[cyl(0.05, 0.06, 2.4, 6), 0, 1.2, 0]])), EM.rust(), 1.9, 0, 1.0 + Z);
   P.add(cached('eminelampg', () => new THREE.SphereGeometry(0.16, 10, 8)), EM.glow(), 1.9, 2.5, 1.0 + Z);
   P.box(0, -1.4 + Z, 2.9, 1.9, 4.2); P.box(0, 2.6 + Z, 0.55, 0.75, 1.0); P.r = 3.0;

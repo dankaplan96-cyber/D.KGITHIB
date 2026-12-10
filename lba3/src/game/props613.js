@@ -30,6 +30,7 @@ import { VC } from './kit.js';
 import { kitSlot613 } from './zfight613.js';   // (ZFIGHT-613: a kit piece's faces apart where two were in one plane; ?zfight613=old)
 import { D139, DRESS139_REGIONS, DRESS139_KITS, key139 } from './dress139.js';   // (DRESS-139: ORDER-139's set dressing, a kit a region; `?dress139=old`)
 import { N142, N142B, NATURE142_KIT, NATURE142_URL, KEY142 } from './nature142.js';   // (NATURE-142: ORDER-142's nature props, one kit; `?nature142=old`)
+import { VEHICLES141, VEHICLES141_KIT, VEHICLES141_URL, KEY141 } from './vehicles141.js';   // (VEHICLES-141: ORDER-141's boats, carts and gondola, one kit; `?vehicles141=old`)
 
 const off = (n) => typeof location !== 'undefined' && new RegExp(`[?&]props(${n}|613)=old\\b`).test(location.search);
 export const P130 = !off(130);
@@ -48,6 +49,7 @@ const KITS = {
   135: { on: P135, load: loadProps135, geo: props135Geometry, url: 'assets/poly/props135.json' },
 };
 for (const r of DRESS139_REGIONS) KITS[key139(r)] = { on: D139, load: (u) => DRESS139_KITS[r].load(u), geo: (name, kind) => DRESS139_KITS[r].geometry(name, kind), url: `assets/poly/dress139_${r}.json` };
+KITS[KEY141] = { on: VEHICLES141, load: (u) => VEHICLES141_KIT.load(u), geo: (name, kind) => VEHICLES141_KIT.geometry(name, kind), url: VEHICLES141_URL };
 KITS[KEY142] = { on: N142, load: (u) => NATURE142_KIT.load(u), geo: (name, kind) => NATURE142_KIT.geometry(name, kind), url: NATURE142_URL };
 const DATA = {};   // n → the export, once loaded
 // what was placed: { new: { 'n:name': count }, old: { 'n:name': count } } (old: ON but the kit was not there yet)
@@ -68,12 +70,15 @@ export function load613(n) {
 // the kits an area's builders draw from (regions.js groups; 'citadel' for the startup build)
 export function kitsFor613(gid) {
   if (!gid) return [];
-  if (gid === 'citadel') return [135, key139('citadel')];
-  if (gid === 'desert') return [130, 135, key139('desert'), KEY142];
+  // (VEHICLES-141, KEY141: Citadel's crane barge and list cart, the desert's ferry and hand cart, Ballastra's boats, raft
+  //  and barrow, the isles' cloud skiffs, ore cart and gondola, Wannie's mine's ore carts)
+  if (gid === 'citadel') return [135, key139('citadel'), KEY141];
+  if (gid === 'desert') return [130, 135, key139('desert'), KEY142, KEY141];
   if (gid === 'hamalayi') return [131, 135, key139('hamalayi'), KEY142];
   if (gid === 'zeelich') return [132, 133, 135, key139('zeelich'), KEY142];
-  if (gid.startsWith('isle_')) return [132, 133, 135, key139('isles'), KEY142];
-  if (gid === 'ballastra' || gid.startsWith('bl_')) return [133, key139('ballastra'), ...(N142B ? [KEY142] : [])];   // (NATURE-142 part 2: the reed and flower beds; ?nature142b=old: not fetched)
+  if (gid.startsWith('isle_')) return [132, 133, 135, key139('isles'), KEY142, KEY141];
+  if (gid === 'ballastra' || gid.startsWith('bl_')) return [133, key139('ballastra'), ...(N142B ? [KEY142] : []), KEY141];   // (NATURE-142 part 2: the reed and flower beds; ?nature142b=old: not fetched)
+  if (gid === 'wanniemine') return [135, KEY141];
   return [135];   // (an interior's shop sign, a room's fingerpost: the kit is Citadel's, already here)
 }
 export const kits613For = (gid) => Promise.all(kitsFor613(gid).map(load613));

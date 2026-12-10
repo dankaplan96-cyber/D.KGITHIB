@@ -16,6 +16,8 @@ import { buildHouse } from './architecture.js';
 import { cut203 } from './clutter203.js';   // (P203 CLUTTER-203, ?clutter203=1)
 import { PLACE325_OLD } from './place325.js';   // (PLACE-325: the depot's barrels and crates off its path; ?place325=old)
 import { loadDome118 } from './dome118.js';   // (ORDER-118: the west islet's top, the Dino-Fly's secret; ?dome209=1 only)
+import { geo613, mat613 } from './props613.js';   // (VEHICLES-141: the crane's barge; ?vehicles141=old: the code-built one)
+import { KEY141 } from './vehicles141.js';
 import { P117, geo117 } from './props117.js';   // (ORDER-117: the harbour's net heap, benches and signposts rebuilt in Blender; ?props117=old: before)
 import { buildHarbourShed } from './harbourshed.js';
 import { mergeStatic } from '../engine/merge.js';
@@ -1100,9 +1102,16 @@ function cargoLift(W, parent, r) {
   mesh(hook, new THREE.TorusGeometry(0.06, 0.014, 6, 12, Math.PI * 1.4), dark, 0, -0.24, 0, 0, { rz: Math.PI * 0.8 });
   // the barge: a flat plank lighter with a rubbing strake and fenders, one crate staying aboard, the emblem on its side
   const barge = new THREE.Group(); barge.position.set(-85.3, 0, -0.6); g.add(barge);
-  mesh(barge, bbox(2.4, 0.45, 1.7, 0.08, 1), tm('planks', { color: '#8a6c52' }), 0, 0.12, 0);   // (the crates' planks, tarred darker: one texture, folded with them)
-  mesh(barge, bbox(2.46, 0.06, 1.76, 0.02, 1), timber, 0, 0.36, 0);
-  for (const [x, z] of [[-1.0, -0.88], [0.0, -0.88], [1.0, -0.88]]) mesh(barge, cyl(0.09, 0.09, 0.32, 8), dark, x, 0.2, z);
+  // (VEHICLES-141: ORDER-141's citadelBarge in the old lighter's frame, along x, its deck at 0.39: tarred planks, a
+  //  rubbing strake, rope fenders, mooring cleats; the emblem and the crate aboard stay the game's, at its spots.
+  //  ?vehicles141=old: the box, the strake and the three fenders)
+  const kb141 = geo613(KEY141, 'citadelBarge');
+  if (kb141) mesh(barge, kb141, mat613(), 0, 0, 0);
+  else {
+    mesh(barge, bbox(2.4, 0.45, 1.7, 0.08, 1), tm('planks', { color: '#8a6c52' }), 0, 0.12, 0);   // (the crates' planks, tarred darker: one texture, folded with them)
+    mesh(barge, bbox(2.46, 0.06, 1.76, 0.02, 1), timber, 0, 0.36, 0);
+    for (const [x, z] of [[-1.0, -0.88], [0.0, -0.88], [1.0, -0.88]]) mesh(barge, cyl(0.09, 0.09, 0.32, 8), dark, x, 0.2, z);
+  }
   const bem = mesh(barge, new THREE.PlaneGeometry(0.4, 0.4), emblemMaterial(), 0.6, 0.15, 0.861, 0, { cast: false }); bem.renderOrder = 1;
   const crateGeo = bbox(0.8, 0.8, 0.8, 0.04, 1), crateMat = tm('planks', { color: '#c89a68' });
   const mkCrate = (p2) => {

@@ -32,6 +32,8 @@ import { RoomBuilder, glowSprite } from './interiors.js';
 import { MAT, M, rbox, plane, cyl, sphere, canvasTex, barrel, crate, jar } from './props.js';
 import { rockGeo, rockMat, floorTex } from './underground.js';
 import { crystalMats, crystalCluster } from './crystallook.js';
+import { geo613, mat613 } from './props613.js';   // (VEHICLES-141: the ore carts; ?vehicles141=old: the code-built ones)
+import { KEY141 } from './vehicles141.js';
 import { ISLE_AT, SLOTS } from './zislands.js';
 
 export const WM_AT = { wm_landing: { x: 12000, z: 0 }, wm_gallery: { x: 12100, z: 0 }, wm_blow: { x: 12200, z: 0 } };
@@ -132,7 +134,12 @@ function oilJar(k) {
   return { r: 0.26, top: 0.8 };
 }
 // an ore cart on its wheels
+// (VEHICLES-141: ORDER-141's oreCart / oreCartLoaded in the same frame, along z on rails at x ±0.45, the tub 0.25–0.85,
+//  riveted, its wheels on axles; loaded, a heap of the old ore's blue-grey. The same collider. ?vehicles141=old: the box,
+//  the two axles and the rocks)
 function oreCart(k, ore = true) {
+  const kg = geo613(KEY141, ore ? 'oreCartLoaded' : 'oreCart');
+  if (kg) { k.add(kg, mat613(), 0, 0, 0); return { hw: 0.55, hd: 0.75, top: 1.0 }; }
   k.add(rbox(1.0, 0.6, 1.4, 0.05), rust(), 0, 0.55, 0);
   for (const z of [-0.45, 0.45]) k.add(cyl(0.16, 0.16, 1.2, 10), MAT.iron(), 0, 0.18, z, 0, { rz: Math.PI / 2 });
   if (ore) for (const [x, z, r] of [[-0.2, -0.3, 0.24], [0.22, 0.1, 0.22], [0, 0.4, 0.2], [-0.15, 0.2, 0.18]]) k.add(rockGeo(Math.floor(x * 10 + z * 20 + 40) % 16, { detail: 0 }), rockMat('#7a8aa0'), x, 0.82, z, x * 3, { sx: r, sy: r * 0.8, sz: r });

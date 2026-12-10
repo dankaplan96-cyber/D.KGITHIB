@@ -45,7 +45,17 @@ Budget: large class 1,200; a boat may use 1,500. All within; total 12,090 tris.
 | oreCart / oreCartLoaded | 624 / 904 | ~124 → 624 | along z on rails at x ±0.45, tub 0.25–0.85 | loaded: a heap of blue-grey ore (`#7a8aa0`) |
 | gondola | 720 | ~176 → 720 | centre at (gy, gz), 1.5 × 1.15 × 4.4 along z, nose −z | the struts, engines and nacelles stay the game's; roof `#8a3a30` as before |
 
-Not made: a game loader (`vehicles141.js`): wiring in is the cloud's, as with `props138`/`dress139` (`makeKit` + `kitMaterial`, or `Kit.add` per slot).
+## In the game (v236)
+
+`src/game/vehicles141.js` (the kit, `VEHICLES141`, `paint141`, `cloudSkiff141`), registered in `props613.js` as kit `'141'`
+and fetched with Citadel, the desert, Ballastra, the isles and Wannie's mine (`kitsFor613`). Each old maker asks
+`geo613('141', name)`; null (`?vehicles141=old`, `?props613=old`, or the kit not there) builds the old piece.
+Swapped: ferrySmall (desert.js), citadelBarge (island.js), blBarge, blSkiff, blRaft (ballastra/harbor.js; blSkiff also
+archhouses.js skiffGeo, its paint recoloured per hull), blBarrow (ballastra/look.js), cloudSkiff/Blue/Ochre (props-esmer.js
+mooredSkiff and skiff; the purple one painted from the red), listCart (lanegate.js; route signs kept at signL/signR),
+desertCart (desertold.js; its collider 0.35 m back with the new bed), oreCart/oreCartLoaded (wanniemine.js, props-esmer.js
+mineMouth), gondola (franco.js). Not swapped: principal68.js's ferry and oldBoat (another agent's file).
+Guard: `tests/vehicles141.mjs` (old vs new per area, colliders, cart seats, draws/tris, pictures in captures/vehicles141/).
 
 ## Checks
 

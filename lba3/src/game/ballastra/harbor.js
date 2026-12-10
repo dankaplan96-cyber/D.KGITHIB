@@ -62,7 +62,9 @@ import { cut203 } from '../clutter203.js';   // (P203 CLUTTER-203)
 import { PLACE325_OLD } from '../place325.js';   // (PLACE-325: the pad's crate of jars with the luggage)
 import { cloneTex } from '../../engine/textures.js';
 import { SWEEP318 } from '../../engine/sweep318.js';
-import { quiet613 } from '../doors613.js';   // (DOORS-613: the drawn doors that said nothing get a prompt and a line)
+import { quiet613 } from '../doors613.js';
+import { geo613, mat613 } from '../props613.js';   // (VEHICLES-141: the cargo barge, the working skiffs, the herb rafts; ?vehicles141=old: the code-built ones)
+import { KEY141 } from '../vehicles141.js';   // (DOORS-613: the drawn doors that said nothing get a prompt and a line)
 
 export { BALLASTRA };
 export const HARBOR_AT = BALLASTRA_AT.ballastra;
@@ -527,14 +529,23 @@ export function* buildBallastraSteps(scene, physics) {
   // the barge alongside the quay under crane A, small boats moored (they bob), buoys, a herb raft
   {
     const p = P(21.6, 0, 16.6, 0.04);
-    p.add(cached('blbarge', () => { const g = bbox(4.6, 1.3, 9.0, 0.3, 1.4); return g; }), BM.deckOld(), 0, 0.25, 0);
-    p.add(cached('blbargerim', () => bbox(4.8, 0.2, 9.2, 0.05, 1)), BM.brick(), 0, 0.95, 0);
-    p.add(cached('blbargehold', () => bbox(3.6, 0.1, 6.6, 0.02, 1)), BM.post(), 0, 0.96, 0.2);
+    // (VEHICLES-141: ORDER-141's blBarge in the old hull's frame, along z, its middle at the old box's: planked sides,
+    //  a rim, the hold's hatch boards at the `hold` spot (0, 1.0, 0.2), where the crate stacks still stand; fenders, a
+    //  tarp, bollards. ?vehicles141=old: the three boxes)
+    const kb = geo613(KEY141, 'blBarge');
+    if (kb) p.add(kb, mat613(), 0, 0, 0);
+    else {
+      p.add(cached('blbarge', () => { const g = bbox(4.6, 1.3, 9.0, 0.3, 1.4); return g; }), BM.deckOld(), 0, 0.25, 0);
+      p.add(cached('blbargerim', () => bbox(4.8, 0.2, 9.2, 0.05, 1)), BM.brick(), 0, 0.95, 0);
+      p.add(cached('blbargehold', () => bbox(3.6, 0.1, 6.6, 0.02, 1)), BM.post(), 0, 0.96, 0.2);
+    }
     for (const [lx, lz] of [[-0.8, -2.0], [0.9, 1.4]]) crateStack(new Place(B, ...p.pt(lx, lz).flatMap((v, i) => (i ? [1.0, v] : [v])), 0.3), { seed: 11 + lx * 3, n: 2 });
   }
   const bobs = [];
   const bob = (geo, x, y, z, ry = 0) => bobs.push([geo, M4(x, y, z, ry), new THREE.Vector3(x, y, z)]);
-  const skiffG = cached('blskiff', () => {
+  // (VEHICLES-141: ORDER-141's blSkiff, bow −z, deck ~0.35, merged into the floating batch as the old one, so the shader
+  //  bobs it the same; ORDER-141's blRaft, its five pots of herbs and a rope coil, likewise. ?vehicles141=old: the old ones)
+  const skiffG = geo613(KEY141, 'blSkiff') || cached('blskiff', () => {
     const s = new THREE.Shape(); s.moveTo(-0.7, 1.7); s.lineTo(0.7, 1.7); s.quadraticCurveTo(0.8, -0.6, 0, -2.0); s.quadraticCurveTo(-0.8, -0.6, -0.7, 1.7);
     const g = new THREE.ExtrudeGeometry(s, { depth: 0.6, bevelEnabled: true, bevelSize: 0.05, bevelThickness: 0.05, bevelSegments: 1, curveSegments: 8 }); g.rotateX(Math.PI / 2); g.translate(0, 0.35, 0);
     return compose([[tint(g, '#c6684c')], [tint(bbox(1.2, 0.06, 2.8, 0.02), '#d6b690'), 0, 0.3, 0], [tint(bbox(1.3, 0.08, 0.2, 0.02), '#7a5c40'), 0, 0.42, 0.6], [tint(cyl(0.04, 0.05, 1.8, 6), '#7a5c40'), 0, 1.2, -0.4]], true);
@@ -543,7 +554,7 @@ export function* buildBallastraSteps(scene, physics) {
   bob(skiffG, -3.0, 0, 18.8, 1.4); bob(skiffG, 8.0, 0, 18.4, 1.7); bob(skiffG, -16.4, 0, 3.0, 0.1); bob(skiffG, 23.6, 0, 6.0, 0.1);
   void skiffG2;
   for (const [x, z, c] of [[-1.5, 22, '#c8764e'], [12, 22, '#9cc8b4'], [-20, 4, '#c8764e'], [-20, -12, '#9cc8b4'], [26, -4, '#e6b866'], [-36, -6, '#c8764e'], [6, -36, '#9cc8b4']]) bob(buoyGeo(c), x, 0, z);
-  const raft = cached('blraft', () => {
+  const raft = geo613(KEY141, 'blRaft') || cached('blraft', () => {
     const parts = [[tint(bbox(1.8, 0.16, 1.4, 0.03), '#ae9474'), 0, 0.05, 0]];
     for (let i = 0; i < 5; i++) parts.push([tint(lathe([[0, 0], [0.15, 0], [0.2, 0.28], [0, 0.28]], 8), '#c8764e'), -0.6 + (i % 3) * 0.6, 0.13, i < 3 ? -0.3 : 0.35], [tint(new THREE.SphereGeometry(0.17, 6, 4), i % 2 ? '#6a9a4a' : '#86ae56'), -0.6 + (i % 3) * 0.6, 0.52, i < 3 ? -0.3 : 0.35]);
     return compose(parts, true);

@@ -29,6 +29,8 @@ import { Kit, MAT, rbox, cyl, sphere, canvasTex } from './props.js';
 import { Batch, tm } from './kit.js';
 import { addBundle } from './story/shelters.js';
 import { SIGNS613 } from './signs613.js';
+import { geo613, mat613 } from './props613.js';   // (VEHICLES-141: the list cart; ?vehicles141=old: the code-built one)
+import { KEY141 } from './vehicles141.js';
 
 // the gate's posts (centres) across the lane's throat: the railing's end at x −47.7, the copper pipe at −43.5
 const GATE = { x0: -47.5, x1: -44.0, z: 60.55 };
@@ -258,20 +260,27 @@ function buildCart(parent, game) {
   const B = new Batch(grp);
   const teal = MAT.paint('#2f6f74', 0.5), iron = MAT.iron(), steel = iron, wood = MAT.planks('honey'), hazard = tm('hazard'), dark = iron;   // (five materials: the wheels, hubs and fittings all iron)
   const bx = (m, w, h, d, x, y, z, rx = 0, ry = 0, rz = 0) => B.add(new THREE.BoxGeometry(w, h, d), m, x, y, z, rx, ry, rz);
-  bx(teal, 1.6, 0.16, 3.5, 0, 0.5, 0);                                  // the chassis and the bed
-  for (const s of [-1, 1]) { bx(hazard, 0.03, 0.2, 3.3, s * 0.815, 0.36, 0); bx(teal, 0.06, 0.32, 2.65, s * 0.78, 0.74, -0.38); }   // the skirts, the side rails
-  bx(teal, 1.6, 0.32, 0.06, 0, 0.74, -1.72);                             // the tailboard
-  for (const s of [-1, 1]) {
-    bx(wood, 0.36, 0.06, 2.4, s * 0.55, 1.03, -0.45);                    // the side benches (their tops 0.45 m over the bed)
-    for (const z of [-1.5, -0.45, 0.6]) bx(iron, 0.3, 0.42, 0.05, s * 0.55, 0.79, z);
-  }
-  bx(wood, 1.2, 0.06, 0.38, 0, 1.03, 1.05); bx(wood, 1.2, 0.3, 0.05, 0, 1.24, 0.84); bx(iron, 1.1, 0.42, 0.06, 0, 0.79, 1.05);   // the driver's bench
-  bx(teal, 1.5, 0.5, 0.6, 0, 0.83, 1.55); bx(hazard, 1.5, 0.14, 0.04, 0, 0.68, 1.86);   // the bonnet, its striped front
-  B.add(new THREE.CylinderGeometry(0.025, 0.025, 0.55, 6), iron, 0, 1.18, 1.3, -0.6);
-  B.add(new THREE.TorusGeometry(0.15, 0.022, 6, 16), dark, 0, 1.42, 1.18, -0.6 + Math.PI / 2);
-  for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
-    B.add(new THREE.CylinderGeometry(0.36, 0.36, 0.2, 16).rotateZ(Math.PI / 2), dark, sx * 0.82, 0.36, sz * 1.15);
-    B.add(new THREE.CylinderGeometry(0.12, 0.12, 0.22, 10).rotateZ(Math.PI / 2), steel, sx * 0.83, 0.36, sz * 1.15);
+  // (VEHICLES-141: ORDER-141's listCart in the old cart's frame, front +z, the benches' tops at 1.06, the driver's bench
+  //  at z 1.05, the wheels r 0.36 at (±0.82, ±1.15): the riders' seats (BED, SEATS) and the driver's place as before; the
+  //  atlas's route signs stay the game's at the kit's signL / signR spots. ?vehicles141=old: the boxes and cylinders)
+  const kc = geo613(KEY141, 'listCart');
+  if (kc) B.add(kc, mat613(), 0, 0, 0);
+  else {
+    bx(teal, 1.6, 0.16, 3.5, 0, 0.5, 0);                                  // the chassis and the bed
+    for (const s of [-1, 1]) { bx(hazard, 0.03, 0.2, 3.3, s * 0.815, 0.36, 0); bx(teal, 0.06, 0.32, 2.65, s * 0.78, 0.74, -0.38); }   // the skirts, the side rails
+    bx(teal, 1.6, 0.32, 0.06, 0, 0.74, -1.72);                             // the tailboard
+    for (const s of [-1, 1]) {
+      bx(wood, 0.36, 0.06, 2.4, s * 0.55, 1.03, -0.45);                    // the side benches (their tops 0.45 m over the bed)
+      for (const z of [-1.5, -0.45, 0.6]) bx(iron, 0.3, 0.42, 0.05, s * 0.55, 0.79, z);
+    }
+    bx(wood, 1.2, 0.06, 0.38, 0, 1.03, 1.05); bx(wood, 1.2, 0.3, 0.05, 0, 1.24, 0.84); bx(iron, 1.1, 0.42, 0.06, 0, 0.79, 1.05);   // the driver's bench
+    bx(teal, 1.5, 0.5, 0.6, 0, 0.83, 1.55); bx(hazard, 1.5, 0.14, 0.04, 0, 0.68, 1.86);   // the bonnet, its striped front
+    B.add(new THREE.CylinderGeometry(0.025, 0.025, 0.55, 6), iron, 0, 1.18, 1.3, -0.6);
+    B.add(new THREE.TorusGeometry(0.15, 0.022, 6, 16), dark, 0, 1.42, 1.18, -0.6 + Math.PI / 2);
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+      B.add(new THREE.CylinderGeometry(0.36, 0.36, 0.2, 16).rotateZ(Math.PI / 2), dark, sx * 0.82, 0.36, sz * 1.15);
+      B.add(new THREE.CylinderGeometry(0.12, 0.12, 0.22, 10).rotateZ(Math.PI / 2), steel, sx * 0.83, 0.36, sz * 1.15);
+    }
   }
   for (const s of [-1, 1]) B.add(atlasPlane(1.0, 0.125, 0, 128, 512, 192), atlasMat(), s * 0.756, 0.98, 1.55, 0, s * Math.PI / 2, 0);
   B.build();
