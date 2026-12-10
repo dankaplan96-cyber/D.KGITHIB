@@ -77,6 +77,8 @@ Object.assign(STR.en, {
   h613_c6_gorge_dir: "There's no bridge. The dead tree on this bank leans out over the water.",
   h613_c6_gorge_pl: "It rests on an old pole, wedged under its trunk on the gorge side.",
   h613_c6_gorge_sol: "Knock the pole out with the magic ball ({ball}).",
+  h613_c8_gap_dir: "The depot's bar is down on the inside, and the gap by its door is too narrow for you.",
+  h613_c8_gap_pl: "Someone smaller could slip through. Who in town is small enough?",
 
   // wave 1b (the owner's yes, 10.12): the opening's other steps marked only when asked
   h613_ball_dir: 'Your magic ball is put away somewhere in the kitchen.',

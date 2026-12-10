@@ -4,6 +4,7 @@
 import sys, os
 from PIL import Image, ImageDraw, ImageFont
 wave = sys.argv[1] if len(sys.argv) > 1 else '1'
+SW = {'1': '?flow613=old', '1b': '?flow613a=old', '2': '?flow613b=old', '3': '?flow613c=old'}
 root = os.path.join(os.path.dirname(__file__), '..', 'captures', 'flow613')
 B, A = os.path.join(root, f'w{wave}-before'), os.path.join(root, f'w{wave}-after')
 names = sorted(set(os.listdir(A)) | set(os.listdir(B) if os.path.isdir(B) else []))
@@ -16,7 +17,7 @@ except Exception:
 pad, head = 8, 28
 sheet = Image.new('RGB', (pad + 2 * (W + pad), head + len(names) * (H + head + pad)), (24, 26, 30))
 d = ImageDraw.Draw(sheet)
-d.text((pad, 4), f'FLOW-613 wave {wave}: before ({'?flow613=old' if wave == '1' else '?flow613b=old'}) | after (default). Automated runtime only (SwiftShader), staged states', fill=(255, 220, 120), font=font)
+d.text((pad, 4), f'FLOW-613 wave {wave}: before ({SW.get(wave, '?flow613' + wave + '=old')}) | after (default). Automated runtime only (SwiftShader), staged states', fill=(255, 220, 120), font=font)
 for i, n in enumerate(names):
     y = head + i * (H + head + pad)
     d.text((pad, y + 4), n[:-4], fill=(230, 230, 230), font=font)

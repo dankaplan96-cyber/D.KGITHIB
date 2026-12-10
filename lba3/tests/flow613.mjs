@@ -163,6 +163,51 @@ if (W2) {
   check('P2 the pump\'s Hint: the water not reaching the basin, the low joint, then push it home', /basin/.test(j.at[1]) && /low joint/.test(j.at[2]) && /Push the loose joint/.test(j.at[3]), j);
 } else if (!OLD) check('P0 old (flow613b): the star on the joint', s.drawn.includes('joint'), s);
 
+// ============================================================ wave 3: chapters 5-8, no hint on a timer (?flow613c=old: as before)
+const W3 = !OLD && !/flow613c=old/.test(process.env.QS || '');
+// the depot gap known (chapter 8): a minute outdoors; the toast "Tim and Lulu could fit" came at 45 s
+s = await ev(() => {
+  const G = game, f = G.flags;
+  for (const k of Object.keys(f)) if (/^(c10_|zt_|c2_|c4_|c6_|c8_)/.test(k)) delete f[k];
+  if (G.room) { G.exitRoom?.(G.world.houses[0].door, true); G.step(0.3); }
+  Object.assign(f, { prologueDone: true, intro: true, chapterKey: 'evacuation', chapter: 7, c8_started: true, c8_home: true, c8_gilbert: true, c8_gap: true });
+  G.updateObjective(); G.step(0.1);
+  const pre = P.settle();   // (a talk left open by an earlier stage would hold the game in 'dialog': no nudge counts there)
+  G.hud.toastLog = []; const log0 = 0;   // (the log keeps 12: emptied, not counted from)
+  for (let i = 0; i < 60 * 4; i++) G.step(0.25);
+  const log = (G.hud.toastLog || []).slice(log0);
+  const C = G.story.cur;
+  return { pre, cur: C.key, st: G.state, trans: !!G.trans, room: G.room?.id ?? null, sq: !!C.squeeze, N: { ...(C._nudges || {}) }, live: [...(G.story.h613?.live?.keys() || [])], kids: log.filter((x) => /Tim and Lulu/.test(x)), offer: log.filter((x) => /journal/.test(x)) };
+});
+if (W3) {
+  check('N1 (chapter 8) the depot gap known, a minute outdoors: no "Tim and Lulu" toast, no offer (time alone is not evidence; its time did run out)', s.cur === 'evacuation' && s.st === 'play' && s.N.c8gap === -1 && s.kids.length === 0 && s.offer.length === 0, s);
+  const put = (x, z) => ev(({ x, z }) => { const G = game, h = G.hero; h.pos.set(x, G.physics.groundAt(x, z), z); h.reanchor = true; G.step(0.1); return G.story.h613?.current?.()?.id; }, { x, z });
+  let id = await put(-86, -72);   // (by the depot's door)
+  let j = await journal(3); await shut();
+  check('N2 by the depot: its own Hint (the bar inside, someone smaller), the "Tim and Lulu" line its solution, on request', id === 'c8:gap' && /bar is down/.test(j.at[1]) && /small enough/.test(j.at[2]) && /Tim and Lulu could fit/.test(j.at[3]), { id, j });
+  id = await put(-36, -70);   // (by the fortress's lever: that step's generic hint does not borrow the depot's line)
+  j = await journal(3); await shut();
+  check('N2b by the fortress lever: the generic hint, and not the depot\'s line', /^gen:/.test(id || '') && !j.at.some((x) => /Tim and Lulu/.test(x)), { id, j });
+} else if (!OLD) check('N0 old (flow613c): the "Tim and Lulu" toast after its time', s.kids.length === 1, s);
+// the gorge (chapter 6): the tree rocked by the ball and still standing; the pole's line came 40 s later
+s = await ev(() => {
+  const G = game, f = G.flags;
+  for (const k of Object.keys(f)) if (/^(c8_)/.test(k)) delete f[k];
+  Object.assign(f, { chapterKey: 'pass', chapter: 5, c6_started: true, c6_rocked: true });
+  G.enterRoom('hamalayi', null, true); G.step(0.5); G.updateObjective(); G.step(0.1);
+  const pre = P.settle();
+  G.hud.toastLog = []; const log0 = 0;   // (the log keeps 12: emptied, not counted from)
+  for (let i = 0; i < 70 * 4; i++) G.step(0.25);
+  const log = (G.hud.toastLog || []).slice(log0);
+  const C = G.story.cur;
+  return { pre, cur: C.key, room: G.room?.id, st: G.state, trans: !!G.trans, N: { ...(C._nudges || {}) }, treeAt: C.treeAt ?? null, rocked: !!f.c6_rocked, bridge: !!f.c6_bridge, pole: log.filter((x) => /old pole props/.test(x)), offer: log.filter((x) => /journal/.test(x)) };
+});
+if (W3) {
+  check('N3 (chapter 6) the tree rocked, still standing, 70 s: not the pole\'s line but the one offer of the journal\'s hint', s.cur === 'pass' && s.st === 'play' && s.N.c6prop === -1 && s.pole.length === 0 && s.offer.length === 1, s);
+  const j = await journal(3); await shut();
+  check('N4 the gorge\'s Hint: the leaning tree, the pole under it, then the ball', /leans out over the water/.test(j.at[1]) && /old pole/.test(j.at[2]) && /Knock the pole out/.test(j.at[3]), j);
+} else if (!OLD) check('N0 old (flow613c): the pole\'s line after its time', s.pole.length === 1, s);
+
 check('no page error', errs.length === 0, errs.slice(0, 3));
 await browser.close();
 done();

@@ -14,6 +14,7 @@ import * as THREE from 'three';
 import { ChapterBase } from './base.js';
 import '../text/ch6.js';
 import { PassThread } from './passline.js';
+import { FLOW613C } from '../hint613.js';   // (FLOW-613 wave 3)
 
 const FIRST = ['lhar1', 'lhar2'], SECOND = ['yorna', 'pim', 'lhar3'];
 
@@ -271,6 +272,13 @@ export class Pass extends ChapterBase {
     if (f.c6_up) M.lift.snap(true);
   }
   // GUIDE: the tree, Lhar, the heating station, Pim and his kite, the winch, the monastery on the Hamalayi's map (base.js star)
+  // FLOW-613 (wave 3): the gorge's Hint (the tree, then the pole under it, then the ball); the rest: the generic one
+  hint() {
+    const f = this.f, g = this.game, M = this.game.regions?.built('hamalayi');
+    if (!FLOW613C || !M?.gorge || !f.c6_started || f.c6_bridge) return null;
+    const P = M.gorge.prop || M.gorge.tree;
+    return { id: 'c6:gorge', dir: 'h613_c6_gorge_dir', place: 'h613_c6_gorge_pl', sol: ['h613_c6_gorge_sol', { ball: g.hud?.key?.('ball') ?? 'ball' }], mark: P ? { x: P.x, z: P.z } : null };
+  }
   markers() {
     const f = this.f, M = this.game.regions?.built('hamalayi');
     if (!this.isCur() || !f.c6_started || !M) return [];

@@ -15,6 +15,7 @@ import { splitLead } from './inventory.js';   // (ANSWERS-269: openShow's line, 
 import { TOOL_IDS } from './tools.js';
 import './text/wswitch.js';   // (WEAPON-SWITCH: the pill's key hint)
 import './text/modes.js';   // (BEHAVIOUR-MODES: the mode caption)
+import { FLOW613A } from './hint613.js';   // (FLOW-613 wave 1b: the arrow and the panel's timed return off)
 import { HUD310 } from './hud310.js';   // (HUD-310: the goal panel over dark rooms: css/style.css body.hud310)
 import { UI613, UI613B, saysAlready } from './ui613.js';   // (UI-613: nothing said twice, nothing overlapping: ui613.js)
 
@@ -430,7 +431,7 @@ export class HUD {
     const el = (this._cmp ||= $('#obj-compass')); if (!el) return;
     let show = false;
     const g = this.game, h = g.hero;
-    if (OBJ613 && g.state === 'play' && h && g.camera) {
+    if (OBJ613 && !FLOW613A && g.state === 'play' && h && g.camera) {   // (FLOW-613 1b, the owner: no pointer by default)
       let best = null, bd = 600;
       for (const m of g.story.markers()) { if (m.kind !== 'star' || m.quiet) continue; const dd = Math.hypot(m.x - h.pos.x, m.z - h.pos.z); if (dd < bd) { bd = dd; best = m; } }
       if (best && bd > 6 && !(UI613 && g.tutorial?.markAt)) {   // (UI-613: one pointer at a time: the opening's marker has the way)
@@ -447,7 +448,8 @@ export class HUD {
     const now = this.game.time ?? 0, dt = Math.min(0.1, Math.max(0, now - (this._objAt ?? now)));
     this._objAt = now;
     if (this.objT > 0) this.objT = Math.max(0, this.objT - dt);
-    else if (OBJ613 && this._goal && this.game.state === 'play') { this.objIdle = (this.objIdle || 0) + dt; if (this.objIdle >= (this.objNext || OBJ_IDLE)) { this.objIdle = 0; this.objNext = OBJ_AGAIN; this.objT = OBJ_SHOW; } }
+    // (FLOW-613 1b, the owner: nothing on a timer: the panel does not come back by itself)
+    else if (OBJ613 && !FLOW613A && this._goal && this.game.state === 'play') { this.objIdle = (this.objIdle || 0) + dt; if (this.objIdle >= (this.objNext || OBJ_IDLE)) { this.objIdle = 0; this.objNext = OBJ_AGAIN; this.objT = OBJ_SHOW; } }
     this._compassTick();
     const on = this.objT > 0;
     if (on !== this.objShown) { this.objShown = on; $('#objective').classList.toggle('show', on); this._toastPlace(); }

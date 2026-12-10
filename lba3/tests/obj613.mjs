@@ -4,6 +4,8 @@
 import { launch, open, checker } from './lib/boot.mjs';
 const { check, done } = checker({ info: 'always' });
 const OLD = /obj613=old/.test(process.env.QS || '');
+// (FLOW-613 wave 1b, the owner 10.12: no arrow and no panel on a timer; help on request. QS='&flow613a=old': as OBJ-613 had them)
+const NT = !OLD && !/flow613a?=old/.test(process.env.QS || '');
 const { browser, page } = await launch({ width: 1280, height: 720 });
 const errs = []; page.on('pageerror', (e) => errs.push(String(e.message || e)));
 await open(page, '?nocine' + (process.env.QS || ''));
@@ -25,11 +27,11 @@ const B = await ev(() => { const c = document.querySelector('#obj-compass'); con
 console.log(JSON.stringify(B));
 check('after its 5 s the panel steps aside', !B.panel, B);
 const near = B.stars.some((d) => d > 6 && d < 600);
-check(OLD ? 'old: no arrow' : 'an arrow shows while a star is in this place (and only then)', OLD ? !B.arrow : B.arrow === near, B);
+check(OLD ? 'old: no arrow' : NT ? '(FLOW-613 1b) no arrow, a star in this place or not' : 'an arrow shows while a star is in this place (and only then)', OLD || NT ? !B.arrow : B.arrow === near, B);
 await page.waitForTimeout(600);
 await page.screenshot({ path: `captures/obj613/${OLD ? 'old' : 'new'}-arrow.jpg`, quality: 85 });
 // the arrow's angle is the star's bearing on the screen (checked against the camera's own direction)
-if (!OLD && near) {
+if (!OLD && !NT && near) {
   const read = () => ev(() => { const G = game, h = G.hero, m = G.story.markers().filter((m) => m.kind === 'star').sort((a, b) => Math.hypot(a.x - h.pos.x, a.z - h.pos.z) - Math.hypot(b.x - h.pos.x, b.z - h.pos.z))[0];
     const f = G.camera.getWorldDirection(G.camera.position.clone()), fl = Math.hypot(f.x, f.z), fx = f.x / fl, fz = f.z / fl, dx = m.x - h.pos.x, dz = m.z - h.pos.z;
     return { want: Math.atan2(dx * -fz + dz * fx, dx * fx + dz * fz), got: +(/rotate\(([-\d.]+)rad/.exec(document.querySelector('#obj-compass').style.transform) || [])[1], at: [h.pos.x, h.pos.z], star: [m.x, m.z] }; });
@@ -39,7 +41,7 @@ if (!OLD && near) {
 }
 // 20 s more without progress: the panel is back
 const C = await ev(() => { let back = -1; for (let i = 0; i < 30 * 20; i++) { game.step(0.05); if (back < 0 && document.querySelector('#objective').classList.contains('show')) back = (i + 1) * 0.05; } return back; });
-check(OLD ? 'old: the panel does not come back by itself' : 'the panel comes back after about 20 s without progress', OLD ? C < 0 : C > 10 && C < 22, { backAfterS: C });
+check(OLD ? 'old: the panel does not come back by itself' : NT ? '(FLOW-613 1b) the panel does not come back by itself (nothing on a timer)' : 'the panel comes back after about 20 s without progress', OLD || NT ? C < 0 : C > 10 && C < 22, { backAfterS: C });
 check('no page error', errs.length === 0, errs.slice(0, 3));
 await browser.close();
 done();

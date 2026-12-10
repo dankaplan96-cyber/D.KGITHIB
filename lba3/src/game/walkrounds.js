@@ -16,6 +16,7 @@
 // Nothing here stands where a chapter puts someone: the stops keep off the well's rim where Gilbert and Mira stand, the
 // stall's counter (Pippa), the lane's pump (Bram), the harbour's customs (Odile) and Nell's shop, and every front door
 // used is a house the story never sends Twinsen into (tests/walkers.mjs checks the stops against the doors and the cast).
+import { FLOW613A } from './hint613.js';
 import { WalkNav } from './walknav.js';
 import { Walkers } from './walkers.js';
 import { ZEELICH_SEATS } from './zeelich.js';
@@ -212,6 +213,9 @@ export function citadelRoster(game) {
       D('tobb_quay', QUAY_PICK.x, QUAY_PICK.z, { a: QUAY_PICK.a, act: 'put', dur: [4, 6], carry: 'crate' }),
       D('tobb_rest', -83.0, 43.3, { a: 0, act: 'rest', dur: [5, 8] }),   // (WA-15b: a breather at the Esmers' trading house door, facing it: the stall's Zeelich goods come through there)
       DROP ? D('tobb_stall', DROP.stop.x, DROP.stop.z, { a: DROP.stop.a, act: 'put', dur: [5, 7], carry: null }) : D('tobb_stall', -49.2, -2.8, { a: 0.4, act: 'put', dur: [5, 7], carry: null }),
+      // (FLOW-613 wave 1b, the owner's yes: while the well is dry he takes a coil of rope from beside the stall down to the
+      //  quay, across the square: the harbour has rope, said without a word. ?flow613a=old: none)
+      FLOW613A && (DROP ? D('tobb_coil', DROP.stop.x, DROP.stop.z, { a: DROP.stop.a, act: 'put', dur: [2, 3], carry: 'rope', stage: 0 }) : D('tobb_coil', -49.2, -2.8, { a: 0.4, act: 'put', dur: [2, 3], carry: 'rope', stage: 0 })),
       D('tobb_back', -52.5, 31.0, { a: 3, act: 'rest', dur: [4, 6] }),
     ]) },
     // WA-15b: the Esmer trader at the trading house on the harbour front (harbourzeelich.js): by the jars, by the crates

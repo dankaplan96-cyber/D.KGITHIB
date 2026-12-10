@@ -13,7 +13,7 @@ mkdirSync(OUT, { recursive: true });
 const { browser, page } = await launch({ width: 1280, height: 720 });
 const ev = (f, a) => page.evaluate(f, a);
 const shot = async (n) => { await ev(() => { game.renderer.render(); }); await page.screenshot({ path: OUT + n + '.jpg', type: 'jpeg', quality: 82, timeout: 180000 }); console.log('shot', n); };
-await open(page, '?nocine' + (SIDE === 'before' ? (WAVE === '1' ? '&flow613=old' : '&flow613b=old') : ''));
+await open(page, '?nocine' + (SIDE === 'before' ? ({ 1: '&flow613=old', '1b': '&flow613a=old', 2: '&flow613b=old', 3: '&flow613c=old' }[WAVE] || '&flow613=old') : ''));
 await page.click('[data-act="new"]');
 if (await ev(() => game.screen === 'confirmnew')) await page.click('#confirmnew [data-act="newyes"]');
 await page.waitForFunction(() => game.state === 'play' && game.room?.id === 'house', null, { timeout: 600000 });
@@ -55,6 +55,41 @@ if (WAVE === '1') {
   await ev(() => { const G = game, f = G.flags; Object.assign(f, { prologueDone: true, intro: true, chapterKey: 'network', chapter: 13, c10_started: true, c10_valves: true, c10_light: true, c10_mill: true }); G.updateObjective(); G.step(0.3); });
   await panel(); await shot('6-stations');
   if (SIDE === 'after') { await journal(2); await shot('6b-journal-hint-stations'); await shut(); }
+}
+if (WAVE === '1b') {
+  // 1 the first view out of the front door, as a player steps out with the ball (the camera as the game puts it)
+  await ev(() => {
+    const sp = game.room.searches.find((x) => x.id === 'cupboard'); P.go(sp.x, sp.z, { tol: 1.2 }); P.use(sp.x, sp.z);
+    for (let i = 0; i < 40 && game.state !== 'play'; i++) { if (game.state === 'found') P.tap('KeyE', 0.2); P.settle(); }
+    game.step(1.2); const e = game.room.exits.find((x) => x.to === 'outdoor'); P.through(e.x, e.z); P.settle(); game.step(1.2);
+  });
+  await panel(); await shot('1-out-of-the-door');
+  // 2 the tap step, at the door, turned to the tap's side (Zoé asked nothing yet)
+  await ev(() => {
+    P.talk('zoe'); for (let i = 0; i < 40 && game.state !== 'play'; i++) { if (game.state === 'found') P.tap('KeyE', 0.2); P.settle(); }
+    game.step(1.6); P.tap('KeyI', 0.3); P.tap('KeyI', 0.3); P.settle(); game.step(1.6);
+    const d = game.world.houses[0].door; P.go(d.x + 1.6, d.z - 0.4, { tol: 0.4 }); P.settle(); P.face(d.x + 1.0, d.z + 3); game.step(1.5);
+  });
+  await panel(); await shot('2-tap-step');
+  // 3 the Dino-Fly step (the tap tried)
+  await ev(() => { const Y = game.story.cur.home.parts.yard; P.use(Y.x, Y.z, { near: 1.2, kind: 'h_yard' }); P.settle(); game.step(2.0); for (let i = 0; i < 20 && game.state !== 'play'; i++) { P.tap('KeyE', 0.2); P.settle(); } game.step(1.0);
+    const D = game.world.pets.find((q) => q.id === 'dinofly'); P.go(D.x + 5, D.z + 2, { tol: 1.0 }); P.settle(); P.face(D.x, D.z); game.step(1.0); });
+  await panel(); await shot('3-dino-step');
+  // 4 the well looked down, the rope needed: Tobb with a coil of rope on his way from the stall to the quay
+  const t4 = await ev(() => {
+    const G = game, f = G.flags; Object.assign(f, { pr_yardOk: true, wellSeen: true, key: true, pr_lidOpen: true, pr_deep: true }); G.updateObjective();
+    const W = G.world.well; for (let k = 0; k < 4; k++) { const r = P.go(W.x + 4, W.z + 3, { tol: 1.0, maxT: 200 }); P.settle(); if (r.r !== 'state:dialog') break; }
+    const T = G.walkers?.res?.find((r) => r.def.id === 'tobb'); if (!T) return { tobb: false };
+    let n = 0; for (; n < 2400 && !(T.carrying === 'rope' && Math.hypot(T.pos.x - W.x, T.pos.z - W.z) > 6); n++) G.step(0.25);
+    for (let k = 0; k < 12; k++) G.step(0.25);
+    G.hero.pos.x = T.pos.x + 4; G.hero.pos.z = T.pos.z + 3; P.settle(); P.face(T.pos.x, T.pos.z); G.step(0.4); G.updateObjective();
+    return { tobb: true, carrying: T.carrying, t: n * 0.25 };
+  });
+  console.log('tobb', JSON.stringify(t4));
+  await panel(); await shot('4-square-rope');
+  // 5 25 s of play with nothing done: the goal panel and the arrow
+  await ev(() => { P.settle(); for (let i = 0; i < 25 * 20; i++) game.step(0.05); });
+  await shot('5-idle-25s');
 }
 if (WAVE === '2') {
   // 0 the stations again (wave 1's sheet was taken before the optional row stopped being "Next:")
