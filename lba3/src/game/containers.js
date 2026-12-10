@@ -41,7 +41,7 @@ import { routeDist, keshClear } from './keshlife.js';
 import { zlClear } from './zeelife.js';
 import { flatKeep } from './citadel-layout.js';
 import { PLACE325, GOODS_REACH, wallNear, shutToWall, isFace } from './place325.js';
-const GOODSFAR613 = typeof location === 'undefined' || !/[?&]goodsfar613=old\b/.test(location.search), GOODS_FAR = 16;   // (PLACE-325: a new piece by a wall or a group)
+const GOODSFAR613 = typeof location === 'undefined' || !/[?&]goodsfar613=old\b/.test(location.search), GOODS_FAR = 9;   // (PLACE-325: a new piece by a wall or a group)
 import { PIPPA_AT612 } from './px612.js';   // (PX-612 #5: Pippa's place with her stall moved out)
 
 const ANY = ['money', 'life', 'magic'];   // the original's Info0 112 (16 money + 32 life + 64 magic)
@@ -386,6 +386,10 @@ function newPiece(physics, R, B, x, z, k, kitKind = null) {
   //  bend and the dig's rim — was not placed at all, and the regions fell short of their containers; it looks further, to
   //  GOODS_FAR, for a wall or a group before it is dropped. `?goodsfar613=old`)
   if (spots && !spots.length && GOODSFAR613) spots = goodsSpots(physics, R, x, z, r, foot, GOODS_FAR);
+  // (and on Desert Island's open sand — the track's last bend, the dig's rim: no wall within 9 m — it stands where it was,
+  //  with a plain crate beside it: a supply stack, two together, not one piece alone in the open)
+  let pair = false;
+  if (spots && !spots.length && GOODSFAR613 && kitKind) { spots = null; pair = true; }
   if (spots && !spots.length) return null;
   for (const d of [0, 0.5, 1.0, 1.5, 2.0, 2.5, 3.0]) for (let q = 0; q < (spots ? (d ? 0 : spots.length) : (d ? 12 : 1)); q++) {
     const a = (q * Math.PI) / 6, px = spots ? spots[q].x : x + Math.sin(a) * d, pz = spots ? spots[q].z : z + Math.cos(a) * d;
@@ -398,6 +402,13 @@ function newPiece(physics, R, B, x, z, k, kitKind = null) {
       // (FEET-66B: block, as SOLID-NPC's props: a low chest or jar, within a step, was walked through)
       if (got.r != null) physics.add({ type: 'cyl', x: px, z: pz, r: got.r, top: gh + got.top, noStand: true, block: true, seeThrough: true });
       else physics.add({ type: 'box', x: px, z: pz, hw: got.hw, hd: got.hd, rot: ry, top: gh + got.top, noStand: true, block: true, seeThrough: true });
+      if (pair) for (const side of [1, -1]) {
+        const cx = px + Math.cos(ry) * side * (rad(got) + 0.5), cz = pz - Math.sin(ry) * side * (rad(got) + 0.5);
+        if (pieceRoom(physics, R, cx, cz, 0.45)) continue;
+        const cg = physics.groundAt(cx, cz), c2 = DESERT_PIECE.crate(B, cx - o.x, cg - 0.02, cz - o.z, ry + 0.35);
+        physics.add({ type: 'box', x: cx, z: cz, hw: c2.hw, hd: c2.hd, rot: ry + 0.35, top: cg + c2.top, noStand: true, block: true, seeThrough: true });
+        break;
+      }
       return { x: px, z: pz, y: gh, r: rad(got) + 1.05, top: got.top, kind: kitKind };
     }
     const pry = sry ?? (px * 3.7 + pz) % 6.283;
