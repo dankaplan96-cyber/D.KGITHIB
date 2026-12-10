@@ -98,6 +98,7 @@ const PLAZA = { x: -24, z: 0, r: 8.2 };
 // the street's benches [x, z, ry] (local; ry: the way a sitter faces), for walkrounds.js too (BENCHES-1: the north row's two
 // between the lamps, at −14.5 and 11 — they were at −17 and 14, on the lamps' line)
 export const ZEELICH_SEATS = [[-31, -4.6, 0], [-14.5, 4.6, Math.PI], [3, -4.6, 0], [11, 4.6, Math.PI], [PLAZA.x - 7.0, PLAZA.z + 2.2, Math.PI / 2 + 0.25], [26, -4.6, 0]];
+const MILLDOOR613 = typeof location === 'undefined' || !/[?&]milldoor613=old\b/.test(location.search);   // (MILLDOOR-613: the old mill's door clear of its stair-stones)
 const MILLS = [
   { id: 'north', x: -2, z: -20, old: true, face: -0.95, brake: 0.0 },
   { id: 'east', x: 22, z: -17.5, face: -0.55, brake: 0.25 },
@@ -1873,14 +1874,19 @@ export function* buildZeelichSteps(scene, physics) {
     MB.add(lathe([[R0 + 0.36, 0], [R0 + 0.36, 0.46], [0, 0.46]], 28, 1.6), stoneM, 0, 0, 0);
     for (const y of old ? [H * 0.45] : [H * 0.33, H * 0.66]) MB.add(cyl(Rat(y) + 0.02, Rat(y) + 0.02, 0.4, 28, 1, true), tiles, 0, y, 0);
     MB.add(cyl(R1 + 0.05, R1 + 0.05, 0.42, 28, 1, true), tiles, 0, H - 0.25, 0);
-    const doorPhi = m.brake + Math.PI * (old ? 0.5 : 0.35);
+    // MILLDOOR-613 (the user, 10.12, a picture: "how nice for the door to be where the step is"): on the old mill the
+    // stair-stones spiral from 0.9 rad, and the second (2.19 m up) crossed the door's arch at π/2. The door goes round to
+    // −0.45 rad, between the gravel track's end (≈0) and the brake's bullseye (0 ± 0.18, 2.6 m up) on one side and the
+    // first stone (from 0.69) on the other: nothing over it; the windows stay where they were. `?milldoor613=old`: as before
+    const doorPhi0 = m.brake + Math.PI * (old ? 0.5 : 0.35);
+    const doorPhi = old && MILLDOOR613 ? -0.45 : doorPhi0;
     {
       const op = { x: 0, y: 0.02, w: 1.1, h: 2.2, horse: true };
       const rr = Rat(1.1) + 0.02;
       MB.add(fillGeo(op, 0.0, 0.06, 0.6), tm('planks', { color: '#a87858' }), Math.sin(doorPhi) * (rr - 0.04), 0.55, Math.cos(doorPhi) * (rr - 0.04), 0, doorPhi, 0);
       MB.add(frameGeo(op, 0.16, 0.12), tiles, Math.sin(doorPhi) * (rr - 0.02), 0.55, Math.cos(doorPhi) * (rr - 0.02), 0, doorPhi, 0);
     }
-    for (const [y, a] of [[H * 0.55, doorPhi + 0.6], [H * 0.8, doorPhi - 0.9], [H * 0.3, doorPhi + 2.6]]) {
+    for (const [y, a] of [[H * 0.55, doorPhi0 + 0.6], [H * 0.8, doorPhi0 - 0.9], [H * 0.3, doorPhi0 + 2.6]]) {
       const op = { x: 0, y: 0, w: 0.5, h: 0.9, horse: true }, rr = Rat(y + 0.45) + 0.01;
       MB.add(fillGeo(op, 0.04, 0, 0.5), tealGlassM(), Math.sin(a) * rr, y, Math.cos(a) * rr, 0, a, 0);
       MB.add(frameGeo(op, 0.1, 0.08), stoneM, Math.sin(a) * (rr - 0.02), y, Math.cos(a) * (rr - 0.02), 0, a, 0);
