@@ -139,7 +139,7 @@ const e = await ev(([D]) => {
   // (KNOWN-613: since U-5 The Quiet Channel, d12dd47c, his first talk at home is Matto on shift with him, qc_t_home_2, once
   //  the channel was opened; Vesk's note is his next)
   if (out.tolli && G.flags.dx_qc_tolHome) P.talk('dp_tolli');
-  out.tLines = (window._said || []).slice(s0).map((l) => String(l).slice(0, 70)); out.tKey = game.story?.cur?.key?.() ?? null;
+  out.tLines = (window._said || []).slice(s0).map((l) => String(l).slice(0, 70)); out.tKey = game.flags.chapterKey ?? null;
   out.tFlags = [!!G.flags.dx_qc_tolHome, !!G.flags.c3_veskHelped, !!G.flags.ep_vcell, !!G.flags.dx_qc_open];
   out.lamp = G.room.hoist?.open; out.hoist = lookAt('hoist').r; out.cons = lookAt('console').r; out.diag = lookAt('diagram').r;
   out.enemies = G.enemies.filter((x) => x.present && x.alive && Math.hypot(x.pos.x - G.room.center.x, x.pos.z - G.room.center.z) < 20).length;
