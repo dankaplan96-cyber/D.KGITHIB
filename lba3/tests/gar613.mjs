@@ -25,7 +25,7 @@ import { fileURLToPath } from 'node:url';
 import fs from 'node:fs';
 import path from 'node:path';
 const { check, done } = checker({ info: 'always' });
-const OLD = !!process.env.OLD, Q = OLD ? '&gar613=old' : '';
+const OLD = !!process.env.OLD, Q = (OLD ? '&gar613=old' : '') + (process.env.HEAD613 === 'old' ? '&head613=old' : '');   // (HEAD613=old: ?head613=old, the stops as GAR-613 left them)
 const CLIP = +(process.env.CLIP || 0.02);
 const SHOTS = process.env.SHOTS; if (SHOTS) fs.mkdirSync(SHOTS, { recursive: true });
 const measure = (name, info) => console.log('MEASURE ' + name, JSON.stringify(info));
@@ -154,14 +154,14 @@ await boot(null);
 for (const pr of (process.env.PROBE || '').split(',').filter(Boolean)) {
   const [who, id, st = 'well'] = pr.split(':');
   const r = await garrick(id, [st, st === 'project' ? { c1_water: true, c1_veskGone: true } : {}], 1 / 30, !!SHOTS, who);
-  if (SHOTS) await shoot(path.join(SHOTS, `${who}-${id}${OLD ? '-old' : ''}.png`));
+  if (SHOTS) await shoot(path.join(SHOTS, `${who}-${id}${OLD || process.env.HEAD613 === 'old' ? '-old' : ''}.png`));
   measure(`probe ${who}@${id}`, r);
 }
 for (const [id, state, want] of process.env.GAR === '0' ? [] : STOPS) {
   for (const dt of id === 'gar_draw' ? [1 / 30] : [1 / 30, 1 / 60, 1 / 120]) {
     const shot = !!SHOTS && dt === 1 / 30;
     const r = await garrick(id, state, dt, shot, 'garrick', id !== 'gar_draw' && dt === 1 / 30);
-    if (shot) await shoot(path.join(SHOTS, `${id}${OLD ? '-old' : ''}.png`));
+    if (shot) await shoot(path.join(SHOTS, `${id}${OLD || process.env.HEAD613 === 'old' ? '-old' : ''}.png`));
     const hz = Math.round(1 / dt);
     measure(`${id} @${hz}`, r);
     A[id + hz] = r;
@@ -283,8 +283,24 @@ if (SWEEP) {
       rig.standFor = null; rig.handsFree = free; rig.play('idle'); rig.root.position.copy(n.pos); rig.root.rotation.y = n.angle;
       return out;
     };
+    // (SEARCH=1, HEAD-613: for a case held in, the least change of its stop that clears the head with the hands still on
+    //  the thing and the pose not stood down: the stop moved back from the thing, aside, turned — tried smallest first)
+    NA.search = (c, o0) => {
+      const fx = Math.sin(c.a), fz = Math.cos(c.a), rx = Math.cos(c.a), rz = -Math.sin(c.a), y0 = G.physics.groundAt(c.x, c.z, (c.y ?? 1e9) + 0.4), C = [];
+      for (const b of [0, 0.1, 0.2, 0.3, 0.45, 0.6]) for (const sd of [0, 0.15, -0.15, 0.3, -0.3, 0.45, -0.45]) for (const t of [0, 0.25, -0.25, 0.5, -0.5]) if (b || sd || t) C.push({ b, sd, t, cost: b + Math.abs(sd) + Math.abs(t) * 0.6 });
+      C.sort((p, q) => p.cost - q.cost);
+      let tried = 0;
+      for (const k of C) {
+        const x = c.x - fx * k.b + rx * k.sd, z = c.z - fz * k.b + rz * k.sd, y = G.physics.groundAt(x, z, y0 + 0.4);
+        if (Math.abs(y - y0) > 0.2 || G.physics.blockedAt(x, z, y, 0.25)) continue;
+        if (++tried > 40) break;
+        const r = NA.pose1({ ...c, x, z, a: c.a + k.t });
+        if (!r.stood && r.held <= 0.02 && (r.gap == null || r.gap <= 0.05 || (o0.gap != null && r.gap <= o0.gap + 0.005))) return { b: k.b, sd: k.sd, t: k.t, held: r.held, gap: r.gap, x: +x.toFixed(2), z: +z.toFixed(2), a: +(c.a + k.t).toFixed(3), tried };
+      }
+      return { none: true, tried };
+    };
   });
-  const runState = (key, flags) => ev(([key, flags, ONLY, SS]) => {
+  const runState = (key, flags) => ev(([key, flags, ONLY, SS, SEARCH]) => {
     const G = game, only = ONLY ? new RegExp(ONLY) : null, out = [], notes = [];
     NA.shoot = SS ? new RegExp(SS) : null;
     setChapter(key, flags);
@@ -300,11 +316,11 @@ if (SWEEP) {
       for (const c of list) {
         if (!G.room || G.room.outdoor) NA.go(scene, c.x + 3 * Math.sin(c.a + 2.6), c.z + 3 * Math.cos(c.a + 2.6));
         if (c === list[0]) G.renderer.render();
-        try { const { stepFn, ...o } = NA.pose(c); out.push(o); } catch (e) { notes.push(`${c.who} ${c.stop}: ${e.message}`); }
+        try { const { stepFn, ...o } = NA.pose(c); out.push(o); if (SEARCH && (o.held || 0) > 0.02) o.search = NA.search(c, o); } catch (e) { notes.push(`${c.who} ${c.stop}: ${e.message}`); }
       }
     }
     return { out, notes, scenes };
-  }, [key, flags, ONLY, process.env.SWEEP_SHOTS || '']);
+  }, [key, flags, ONLY, process.env.SWEEP_SHOTS || '', !!process.env.SEARCH]);
   await boot(AREAS); await install();
   const rows = [];
   let n = 0;
@@ -315,8 +331,9 @@ if (SWEEP) {
     const t0 = Date.now();
     const r = await runState(key, flags);
     for (const o of r.out) {
-      if (o.shotUrl && SHOTS) fs.writeFileSync(path.join(SHOTS, `${o.who}-${o.stop}${OLD ? '-old' : ''}.jpg`), Buffer.from(o.shotUrl.split(',')[1], 'base64'));
+      if (o.shotUrl && SHOTS) fs.writeFileSync(path.join(SHOTS, `${o.who}-${o.stop}${OLD || process.env.HEAD613 === 'old' ? '-old' : ''}.jpg`), Buffer.from(o.shotUrl.split(',')[1], 'base64'));
       delete o.shotUrl; rows.push({ state: tag, ...o });
+      if (o.search) console.log(`SEARCH ${o.who}@${o.stop} ${o.anim} held ${o.held} at ${o.x},${o.z},${o.a} -> ${JSON.stringify(o.search)}`);
     }
     console.log(`STATE ${tag}: ${r.out.length} cases in ${r.scenes.length} scenes, ${Math.round((Date.now() - t0) / 1000)} s` + (r.notes.length ? ' NOTES ' + JSON.stringify(r.notes.slice(0, 8)) : ''));
   }
