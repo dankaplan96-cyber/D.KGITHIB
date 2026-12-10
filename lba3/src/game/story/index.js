@@ -101,6 +101,7 @@ import '../text/common.js';
 // (flags.exp_base, main.js migrateSave) goes on as the base game: those four are not in its campaign and its chapters
 // keep their old numbers (BASE_NUMBER). Until a new chapter is written it is an empty shell (ChapterShell) that the
 // story passes straight through.
+const BALLBACK613 = typeof location === 'undefined' || !/[?&]ballback613=old\b/.test(location.search);
 export const ORDER = ['well', 'project', 'zeelich', 'dig', 'steam', 'pass', 'observatory', 'evacuation', 'council', 'throttle', 'ballastra', 'balances', 'survey', 'network', 'shell', 'core', 'home'];
 export const EXP_KEYS = ['throttle', 'ballastra', 'balances', 'survey'];   // (EXP-PLAN-2: the well's chapter is the way home from Ballastra)
 export const BASE_ORDER = ORDER.filter((k) => !EXP_KEYS.includes(k));
@@ -586,6 +587,13 @@ export class Story {
   onEnterRoom(id) { this.cur.onEnterRoom(id); this.sewers.onEnterRoom(id); this.hostel.onEnterRoom(id); this.oneplace.onEnterRoom(id); this.lb.onEnterRoom(id); this.w4.onEnterRoom(id); this.kc.onEnterRoom(id); this.t613.onEnterRoom(id); this.p68.onEnterRoom(id); }   // (SEWERS-1: arrivals by the other ways)
   onExitRoom(id) { this.cur.onExitRoom(id); this.sewers.onExitRoom(id); this.lb.onExitRoom(id); this.w4.onExitRoom(id); }   // (SEWER-LIFT: up the shaft onto the deck)
   applyFlags() {
+    // (BALLBACK-613, an itch tester 10.12: "In Zeelich I removed the shield and then my magic ball disappeared from
+    //  inventory". A save taken while Twinsen's ball is put away for someone else's body (Zoé at the lighthouse, the
+    //  worker's coat) loads him as himself with no ball: the segment is undone on a load, the ball was not given back
+    //  (chapter 1's own segment did it, chapter 2's and the others' did not). Past the first chapter Twinsen always has
+    //  it; a chapter that puts him back into such a segment takes it again in its own applyFlags, which runs after this.
+    //  ?ballback613=old: as before)
+    if (BALLBACK613 && this.index > 0 && this.game.hero && !this.game.hero.hasBall) { this.game.hero.hasBall = true; this.game.hero.noBehaviours = false; }
     this.endCheck = true;   // (END-RESUME, base.js: a load; the first frame of play looks whether its chapter's end was saved)
     for (let i = 0; i < this.chapters.length; i++) this.chapters[i].applyFlags(i < this.index, i === this.index);
     this.life.applyFlags();
