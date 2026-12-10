@@ -71,8 +71,11 @@ if (WAVE === '1b') {
     const d = game.world.houses[0].door; P.go(d.x + 1.6, d.z - 0.4, { tol: 0.4 }); P.settle(); P.face(d.x + 1.0, d.z + 3); game.step(1.5);
   });
   await panel(); await shot('2-tap-step');
+  // 2c his hand on the tap's handle, from where he stands for it (the bucket clear of his legs?)
+  await ev(() => { const Y = game.story.cur.home.parts.yard, F = Y.hand.front; P.go(F.x, F.z, { tol: 0.3 }); P.settle(); P.face(Y.x, Y.z); game.step(0.3); P.tap('KeyE', 0.1); game.step(0.65); });
+  await shot('2c-hand-on-tap');
   // 3 the Dino-Fly step (the tap tried)
-  await ev(() => { const Y = game.story.cur.home.parts.yard; P.use(Y.x, Y.z, { near: 1.2, kind: 'h_yard' }); P.settle(); game.step(2.0); for (let i = 0; i < 20 && game.state !== 'play'; i++) { P.tap('KeyE', 0.2); P.settle(); } game.step(1.0);
+  await ev(() => { const Y = game.story.cur.home.parts.yard; P.settle(); P.use(Y.x, Y.z, { near: 1.2, kind: 'h_yard' }); P.settle(); game.step(2.0); for (let i = 0; i < 20 && game.state !== 'play'; i++) { P.tap('KeyE', 0.2); P.settle(); } game.step(1.0);
     const D = game.world.pets.find((q) => q.id === 'dinofly'); P.go(D.x + 5, D.z + 2, { tol: 1.0 }); P.settle(); P.face(D.x, D.z); game.step(1.0); });
   await panel(); await shot('3-dino-step');
   // 4 the well looked down, the rope needed: Tobb with a coil of rope on his way from the stall to the quay
@@ -127,5 +130,29 @@ if (WAVE === '2') {
   });
   await panel(); await shot('4-pump-leak');
   if (SIDE === 'after') { await journal(2); await shot('4b-journal-hint-pump'); await shut(); }
+}
+if (WAVE === '3') {
+  // chapters 5-8: no hint after a time alone. The toasts are read from the HUD's log and drawn on the shot as they were
+  // (the toast lasts a few seconds; the shot is taken the moment the time runs out)
+  const wait = (secs, re) => ev(({ secs, re }) => { const G = game; G.hud.toastLog = []; for (let i = 0; i < secs * 4; i++) { G.step(0.25); if (re && (G.hud.toastLog || []).some((x) => new RegExp(re).test(x))) break; } return G.hud.toastLog || []; }, { secs, re });
+  // 1 the gorge: the tree rocked by the ball, still standing, 45 s (the pole's line came at 40 s)
+  await ev(() => { const G = game, f = G.flags; G.exitRoom?.(G.world.houses[0].door, true); G.step(0.3);
+    Object.assign(f, { prologueDone: true, intro: true, chapterKey: 'pass', chapter: 5, c6_started: true, c6_rocked: true });
+    G.enterRoom('hamalayi', null, true); G.step(0.5); G.updateObjective(); G.step(0.1); P.settle();
+    const T = G.regions.built('hamalayi').gorge.tree; P.go(T.x + 4, T.z + 3, { tol: 1.0, maxT: 120 }); P.settle(); P.face(T.x, T.z); G.step(0.5); });
+  console.log('gorge toasts', JSON.stringify(await wait(46, 'old pole')));
+  await shot('1-gorge-45s');
+  // 2 three balls at the tree (staged: the identity the throws give the Hint): the one offer
+  await ev(() => { const G = game, T = G.regions.built('hamalayi').gorge.tree; G.hud.toastLog = []; for (let i = 0; i < 3; i++) { G.story.h613.tried('ball:' + Math.round(T.x / 1.5) + ',' + Math.round(T.z / 1.5)); G.step(0.25); } for (let i = 0; i < 4; i++) G.step(0.25); });
+  await shot('2-gorge-3-tries');
+  await journal(3); await shot('3-gorge-hint-solution'); await shut();
+  // 4 the depot's gap known, by the depot, 50 s (the "Tim and Lulu" line came at 45 s)
+  await ev(() => { const G = game, f = G.flags; for (const k of Object.keys(f)) if (/^c6_/.test(k)) delete f[k];
+    G.exitRoom?.(G.world.houses[0].door, true); G.step(0.3);
+    Object.assign(f, { chapterKey: 'evacuation', chapter: 7, c8_started: true, c8_home: true, c8_gilbert: true, c8_gap: true }); G.updateObjective(); G.step(0.1); P.settle();
+    const h = G.hero; h.pos.set(-84, G.physics.groundAt(-84, -70), -70); h.reanchor = true; G.step(0.2); P.face(-90, -72); G.step(0.8); });
+  console.log('depot toasts', JSON.stringify(await wait(50, 'Tim and Lulu')));
+  await shot('4-depot-50s');
+  await journal(3); await shot('5-depot-hint-solution'); await shut();
 }
 await browser.close();

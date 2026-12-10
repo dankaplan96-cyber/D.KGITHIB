@@ -38,17 +38,19 @@ export const FLOW613B = FLOW613 && (typeof location === 'undefined' || !/[?&]flo
 export const FLOW613D = FLOW613 && (typeof location === 'undefined' || !/[?&]flow613d=old\b/.test(location.search));
 export const FLOW613C = FLOW613 && (typeof location === 'undefined' || !/[?&]flow613c=old\b/.test(location.search));
 // A chapter's timed nudge (base.js nudge()) under the design: 'quiet' = no toast, its line stays the Hint's solution
-// while its stuck condition holds; 'offer' = its condition is itself evidence (a thing tried and failed): at its time
-// the one offer instead of the line. null = as before (key tips, the core fight's instructions, chapters not yet done)
-const NUDGE_C = { quiet: ['c5_gauges', 'c5_route', 'c5_hatch1', 'c5_hatch2', 'c7_steam', 'c7_ice', 'c7r_watch', 'c7r_arrow', 'c8gap'], offer: ['c6prop', 'c8pump'] };
+// while its stuck condition holds; 'offer' = at its time the one offer instead of the line (none use it now: the owner,
+// 10.12, "nothing on a timer; help on request or after 3 tries": a tree rocked, a dry lever, a relay in the wrong
+// bracket count as tries through Story.ballHit / interact like anything else). null = as before (key tips, the core
+// fight's instructions)
+const NUDGE_C = { quiet: ['c5_gauges', 'c5_route', 'c5_hatch1', 'c5_hatch2', 'c7_steam', 'c7_ice', 'c7r_watch', 'c7r_arrow', 'c8gap', 'c6prop', 'c8pump'], offer: [] };
 // chapters 9-16: 10 the dam's bleed wheels; 11 Ballastra's latch, bypass and pawl; 12-13 the House's book and bands, the
-// Cradles' card and bell; 14 the valve room's needles, the relay feeds (fd0..), a red relay lamp (evidence: a relay tried
-// in the wrong bracket); 15 the shell's knock and mirror; 16 the deep room's drain. Kept as they were: the core fight's
-// pylons / bleed / coil (P258, said in the fight), the well's lid kick and the ball's key tips (keys, not answers)
-const NUDGE_D = { quiet: ['og_bleed', 'latch', 'bypass', 'pawl', 'bh_turn', 'bh_bands', 'wk_card', 'wk_bell', 'c10_valves2', 'c10_valves3', 'sh_knock', 'sh_mirror', 'c3drain'], offer: ['rl_red'] };
+// Cradles' card and bell; 14 the valve room's needles; 15 the shell's knock and mirror, a red relay lamp, the deep room's
+// drain. Kept as they were: the core fight's pylons / bleed / coil and the allies' feeds at the deck ring (fd0..; P258:
+// said in the fight, no time for the journal), the well's lid kick and the ball's key tips (keys, not answers)
+const NUDGE_D = { quiet: ['og_bleed', 'latch', 'bypass', 'pawl', 'bh_turn', 'bh_bands', 'wk_card', 'wk_bell', 'c10_valves2', 'c10_valves3', 'sh_knock', 'sh_mirror', 'c3drain', 'rl_red'], offer: [] };
 export function nudgePolicy(id) {
   if (FLOW613C) { if (NUDGE_C.offer.includes(id)) return 'offer'; if (NUDGE_C.quiet.includes(id)) return 'quiet'; }
-  if (FLOW613D) { if (NUDGE_D.offer.includes(id)) return 'offer'; if (NUDGE_D.quiet.includes(id) || /^fd\d+$/.test(id)) return 'quiet'; }
+  if (FLOW613D) { if (NUDGE_D.offer.includes(id)) return 'offer'; if (NUDGE_D.quiet.includes(id)) return 'quiet'; }
   return null;
 }
 const TRIES = 3;      // the same thing tried this many times with the step unchanged: the offer

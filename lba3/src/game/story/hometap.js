@@ -63,9 +63,11 @@ export class HomeTap {
       // (FLOW-613 wave 1b, the owner's yes to QUEST-GUIDANCE example 1: the bucket a hand further out from the wall, on the
       //  path's side, bigger and lighter, its bail up, the spout reaching over it: seen from the path, not under the eave.
       //  ?flow613a=old: the small bucket against the riser)
-      const BX = FLOW613A ? 0.36 : 0.2, BZ = FLOW613A ? 0.08 : 0;
-      add(new THREE.CylinderGeometry(0.022, 0.022, BX, 8), brass, BX / 2, 0.92 - sp, 0, 0, Math.PI / 2);
-      add(new THREE.CylinderGeometry(0.02, 0.026, 0.08, 8), brass, BX, 0.88 - sp, 0);
+      //  (the spout swings a little along the wall, +z, so the bucket stays 0.36 m clear of where he stands for the handle,
+      //  hand.front below: 0.51 m from its centre, as against 0.55 m for the old one)
+      const BX = FLOW613A ? 0.3 : 0.2, BZ = FLOW613A ? 0.15 : 0, BL = Math.hypot(BX, BZ);
+      add(new THREE.CylinderGeometry(0.022, 0.022, BL, 8), brass, BX / 2, 0.92 - sp, BZ / 2, 0, Math.PI / 2).rotation.y = -Math.atan2(BZ, BX);
+      add(new THREE.CylinderGeometry(0.02, 0.026, 0.08, 8), brass, BX, 0.88 - sp, BZ);
       add(new THREE.CylinderGeometry(0.055, 0.055, 0.03, 10), brass, 0, 1.045, 0);   // (the handle: its top at 1.06 m, where the set-down hand comes down on it)
       if (FLOW613A) {
         const tin2 = new THREE.MeshStandardMaterial({ color: '#b4bec6', roughness: 0.4, metalness: 0.6, side: THREE.DoubleSide });
@@ -81,7 +83,7 @@ export class HomeTap {
       g.physics.add({ type: 'cyl', x: Y.x, z: Y.z, r: 0.2, top: gy + 1.05, noStand: true, seeThrough: true });
       // (its water, once the houses' line is open again: chapter 2, story/pumpline.js)
       const stream = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.016, 0.64 - sp, 6), new THREE.MeshStandardMaterial({ color: '#cfe8ff', roughness: 0.05, transparent: true, opacity: 0.75, emissive: '#5a8ab0', emissiveIntensity: 0.2 }));
-      stream.position.set(Y.x + BX, gy + 0.52 - sp / 2, Y.z); stream.visible = false; stream.userData.keep = true; W.root.add(stream);
+      stream.position.set(Y.x + BX, gy + 0.52 - sp / 2, Y.z + BZ); stream.visible = false; stream.userData.keep = true; W.root.add(stream);
       // his hand on the handle on top (the set-down clip's hand height, 1.05 m: the handle's top is 1.06), from the path's
       // side, facing west (OPENING-TUT: the water inspected by hand, as at the kitchen tap)
       // (PLACE-325: on the wall, from the north-east, facing south-west: from the east he stood 0.78 m from the door's

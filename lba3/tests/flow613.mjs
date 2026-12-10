@@ -203,10 +203,26 @@ s = await ev(() => {
   return { pre, cur: C.key, room: G.room?.id, st: G.state, trans: !!G.trans, N: { ...(C._nudges || {}) }, treeAt: C.treeAt ?? null, rocked: !!f.c6_rocked, bridge: !!f.c6_bridge, pole: log.filter((x) => /old pole props/.test(x)), offer: log.filter((x) => /journal/.test(x)) };
 });
 if (W3) {
-  check('N3 (chapter 6) the tree rocked, still standing, 70 s: not the pole\'s line but the one offer of the journal\'s hint', s.cur === 'pass' && s.st === 'play' && s.N.c6prop === -1 && s.pole.length === 0 && s.offer.length === 1, s);
+  check('N3 (chapter 6) the tree rocked, still standing, 70 s: neither the pole\'s line nor an offer (time alone is not evidence; its time did run out)', s.cur === 'pass' && s.st === 'play' && s.N.c6prop === -1 && s.pole.length === 0 && s.offer.length === 0, s);
+  // three more balls at the tree (staged: the identity Story.ballHit gives the Hint, without the throw): the one offer
+  const o = await ev(() => { const G = game, T = G.regions.built('hamalayi').gorge.tree; G.hud.toastLog = []; for (let i = 0; i < 3; i++) { G.story.h613.tried('ball:' + Math.round(T.x / 1.5) + ',' + Math.round(T.z / 1.5)); G.step(0.25); } for (let i = 0; i < 8; i++) G.step(0.25); return { offer: (G.hud.toastLog || []).filter((x) => /journal/.test(x)), bridge: !!G.flags.c6_bridge }; });
+  check('N3b three balls at the tree: the one offer of the journal\'s hint, nothing solved', o.offer.length === 1 && !o.bridge, o);
   const j = await journal(3); await shut();
   check('N4 the gorge\'s Hint: the leaning tree, the pole under it, then the ball', /leans out over the water/.test(j.at[1]) && /old pole/.test(j.at[2]) && /Knock the pole out/.test(j.at[3]), j);
 } else if (!OLD) check('N0 old (flow613c): the pole\'s line after its time', s.pole.length === 1, s);
+
+// chapters 9-16 (staged: the chapter's real nudge() run with each id's own condition held true for 50 s): the dam's
+// wheels (og_bleed) quiet, its line the Hint's; the core fight's pylons (P258) as before, on its timer
+const W5 = !OLD && !/flow613d=old/.test(process.env.QS || '');
+s = await ev(() => {
+  const G = game, C = G.story.cur; G.hud.toastLog = []; delete (C._nudges ||= {}).og_bleed; delete C._nudges.pylons;
+  for (let i = 0; i < 50; i++) { C.nudge(1, 'og_bleed', true, 45, 'og_nudge'); C.nudge(1, 'pylons', true, 40, 'c3_toast_fight'); }
+  const live = [...(G.story.h613?.live?.keys() || [])], log = G.hud.toastLog || [];
+  delete C._nudges.og_bleed; delete C._nudges.pylons;
+  return { live, wheel: log.filter((x) => /needles jump/.test(x)), fight: log.filter((x) => /glowing plate/.test(x)) };
+});
+if (W5) check('N5 (chapters 9-16) the dam\'s wheels: no toast after its time, its line live for the Hint; the core fight\'s pylons: its toast as before', s.wheel.length === 0 && s.live.includes('og_bleed') && s.fight.length === 1, s);
+else if (!OLD) check('N0 old (flow613d): the dam\'s wheels toast after their time, as before', s.wheel.length === 1 && s.fight.length === 1, s);
 
 check('no page error', errs.length === 0, errs.slice(0, 3));
 await browser.close();

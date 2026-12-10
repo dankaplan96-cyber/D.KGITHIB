@@ -68,15 +68,18 @@ FLOW-613 adds the owner's rules on top of that (QUEST-GUIDANCE.he.md):
 | Five stations | Headline "Set Baldino's relays (n/5). Nearest left: the valve room on Citadel"; the panel's "Next:" the same station | Headline "Set Baldino's relays at the five stations (n/5)"; each row names the island, the place and the friend and is struck through when set; no station is picked by the headline or "Next:" (rows marked any-order, `hud.js`; the trailing travel row and the optional garden errand too, so "Next:" is not the optional errand either). Hint: "Any order..."; then the open stations' rows and the way between islands; no solution tier (each station's own task is found there). The stars on the open stations stay (destinations) | I saw 3/5 after a load; the list shows the bore and the dome open; so I'll take the glider to Desert Island | code; auto `objhead613` O6, `flow613` S1-S2 |
 
 The owner's four decisions on wave 1 (10.12), built as wave **1b** (`?flow613a=old`: as wave 1):
-1. The bucket under the garden tap, to read from the door (`story/hometap.js`): the spout reaches 0.36 m out instead of
-   0.2 m and the bucket stands under its nozzle, a hand off the wall on the path's side; bigger (0.31 m across), light
-   tin, its brass bail standing up. Picture: `wave-1b.jpg` rows 2 and 2b (a 2.6x crop). Seen honestly: in the
+1. The bucket under the garden tap, to read from the door (`story/hometap.js`): the spout reaches 0.34 m out instead of
+   0.2 m, swung a little along the wall, and the bucket stands under its nozzle, off the wall on the path's side; bigger
+   (0.31 m across), light tin, its brass bail standing up; 0.36 m clear of where he stands for the handle (his hand goes
+   to the handle on top of the riser, which did not move). Same draws as before (the new tin replaces the old one in
+   the merged standpipe). Pictures: `wave-1b.jpg` rows 2, 2b (a 2.6x crop) and 2c (his hand on the handle). Seen honestly: in the
    automated shot the bucket sits in the house's afternoon shadow and reads as a dark shape; it reads from the path, not
    from the doorstep's first frame (the exit camera faces away from the house). If that is not enough, the next step is
    the tap's place (PLACE-325) or the exit camera, not more paint: the owner's call.
 2. The resident with the rope (`walkrounds.js`, `walkers.js`): Tobb gets one stop more on his round, at the square's
    edge toward the quay, carrying a coil of rope (two tori, one material), only while the well is dry (stage 0). A
-   wordless clue; no line, no star. Draw cost: the coil is two small meshes on one walker. Picture: `wave-1b.jpg` row 4.
+   wordless clue; no line, no star. Draw cost: two meshes on one walker while he carries it (at most +2 draws; not
+   measured). Picture: `wave-1b.jpg` row 4.
    He carries the coil rather than rolling it (rolling needs a new walk animation).
 3. The yard's other steps (`story/openingsteps.js`, `tutorial.js`): the cupboard, the door, the Dino-Fly and the pipe
    join the tap and the barrels: no cone or drawn star until asked (Zoé, or the Hint's place). Each has a Hint
@@ -132,9 +135,10 @@ one (the open step, the star, the live nudge) unless "Hint" names a chapter's ow
 
 The one gap these chapters share: eleven hint toasts that came after a time alone (25-150 s at the spot, nothing tried).
 Under the design each line stays, as the Hint's solution while its condition holds (`hint613.js` generic hint), and no
-longer pops up by itself (`nudgePolicy`, `base.js nudge()`; `?flow613c=old`: as before). The two whose condition is
-itself evidence (the tree rocked by the ball and still standing; the hand pump worked and the cistern still short) give
-the one offer instead. Key tips and the core fight's instructions (chapter 16) are not touched.
+longer pops up by itself (`nudgePolicy`, `base.js nudge()`; `?flow613c=old`: as before). The one offer comes only from
+tries, as everywhere (three balls at the tree, three pulls of the dry lever: `Story.ballHit` / `interact`), never from a
+timer (the owner, 10.12: "help comes on request or after 3 tries"). Key tips and the core fight's instructions (chapter
+16) are not touched.
 
 | Step (flag) | Objective | Star | Who re-hints | Verdict |
 |---|---|---|---|---|
@@ -142,12 +146,12 @@ the one offer instead. Key tips and the core fight's instructions (chapter 16) a
 | 5: the valves (`c5_dug`) | "Route the steam through the condensers" + "Read the diagram" | the bore valve | the diagram | GAP fixed: "the needle over each valve" (45 s) and "never down to the aquifer" (100 s) toasted on time; now Hint-only |
 | 5: relief, out, Kesh, Hesk | "Open the test bore's relief valve at the post" / "Get out of the post!" / "Go back to Kesh" / "Ask Hesk..." | the board; Tarra; Hesk | Dallan, Tarra | OK |
 | 5: the hangar hatch (`c5_glider`) | "Open the hangar roof hatch" | the ruins' door | Hesk | GAP fixed: at 50 s "Not for the ball" and at 120 s "Two red switches... one good throw" (the answer) toasted on time; now Hint-only |
-| 6: the gorge (`c6_started`) | "Cross the gorge" | the tree | his line when the tree rocks back | GAP fixed: "An old pole props the tree" toasted 40 s after a rock; now the one offer. Hint added: the tree, the pole under it, then the ball |
+| 6: the gorge (`c6_started`) | "Cross the gorge" | the tree | his line when the tree rocks back | GAP fixed: "An old pole props the tree" toasted 40 s after a rock; now Hint-only (three balls at the tree: the one offer). Hint added: the tree, the pole under it, then the ball |
 | 6: Lhar, heat, fuse, kite, thaw (3.5 s), winch, mites, platform | as written | Yorna, Pim, the kite, the heat post, the winch, the pad, the gate | Yorna, Pim | OK (the kite's star is the place Pim names) |
 | 7: ridge, mirrors, telescope, drone | "Climb the ridge...", "Carry both suns' light to the crystal", "Turn the telescope", "Destroy the heavy drone at the vent" | the observatory door; the vent | Sefa, the keeper | OK |
 | 7: the seal (`c7_sealSeen`) | "Turn the seal's arrow to where the steam pushes" (the ring) / the discs | the vent | the kicks themselves (the snow jumps along the live groove) | GAP fixed: "watch the grooves" (45 s), "turn the arrow to the groove where the snow jumps" (90 s) and the discs' two toasted on time; now Hint-only. The ring already ignores mashing |
 | 8: home, Gilbert, shelters (`c8_*`) | "Open the shelters: start by asking Gilbert..." + rows | people and doors (Gilbert, Mira, Pippa, the lever, the depot) | Gilbert, Zoé | OK (each star a person or a door) |
-| 8: the fortress cistern (`c8_dry`) | + "Fill the cistern with the hand pump (n/3)" | the hand pump (after his own line on seeing it) | his line | GAP fixed: "That old hand pump still has its handle" toasted 30 s after a stroke; now the one offer |
+| 8: the fortress cistern (`c8_dry`) | + "Fill the cistern with the hand pump (n/3)" | the hand pump (after his own line on seeing it) | his line | GAP fixed: "That old hand pump still has its handle" toasted 30 s after the dry lever; now Hint-only (the lever pulled three times: the one offer) |
 | 8: the depot gap (`c8_gap`) | + "Someone small could slip in and lift the bar" | Lulu | the row | GAP fixed: "Tim and Lulu could fit through that gap" toasted at 45 s; now Hint-only (the row says it). Its own Hint near the depot (the bar inside, someone smaller, then the line); near the fortress the generic hint no longer borrows the depot's line for the fortress's step (`hintNudges`) |
 | 8: Zoé's farms, the lighthouse, the control room, the ship | as written | each family, the lighthouse, the control room, the pad | Zoé | OK |
 
@@ -160,9 +164,9 @@ nudge raised a question, not step by step)
 | 10 throttle (`throttle.js`) | the water office door, the Project office door, the fortress shelter | "Turn a wheel just as the needles jump" (45 s while the line hammers) | GAP fixed: Hint-only (`?flow613d=old`) |
 | 11 Ballastra (`ballastra.js`) | Doran, the pad, the district's way-out stars, Tessa, her shed, the tunnel hatch; **the kiln's and the sea's latches** | the latch "a target for the ball" (60 s), the bypass wheel "gives to a blow" (45 s), the pawl "look up the pier wall" (40 s) | nudges: GAP fixed, Hint-only. The two latch stars (FIX-195) point at the thing the ball must find: LEFT, for the owner (a star on the place, the latch by request, as the lift's, is the same change; not done without a look at those scenes) |
 | 12-13 the House of Balances, the Cradles (`balances.js`) | the house, the gardens, the cradles' terraces | the book "says it failed. Tell Fennick" (50 s), the bands (70 s), the card "Jory's is J-17" (60 s, the answer), the flood bell (90 s) | GAP fixed: Hint-only |
-| 14 network (`network.js`, `relays.js`, `netline.js`) | the open stations (destinations); the thread's own | the valve room's two (60 s, 150 s: the answer), each feed (45 s), a red relay lamp (45 s) | the stations: wave 1. Nudges: GAP fixed, Hint-only; the red lamp (a relay tried in the wrong bracket: evidence) gives the one offer |
-| 15 shell (`chapter3.js` Chapter3, `answer.js`) | the shaft's top, each room's door; in the deep room the diagram (a thing to read), then the cooling door | the damper's knock "two" (60 s), the mirror "stand on the plate and throw" (45 s, the answer), the drain (35 s after a turn) | GAP fixed: Hint-only |
-| 16 core (`chapter3.js` ChapterCore) | as 15's, then the core | the fight's pylons (40 s), bleed (10 s), coil (25 s) | KEPT on their timers (P258: the tester asked mid-fight; a fight is no time to open the journal) |
+| 14 network (`network.js`, `netline.js`) | the open stations (destinations); the thread's own | the valve room's two (60 s, 150 s: the answer) | the stations: wave 1. Nudges: GAP fixed, Hint-only |
+| 15 shell (`chapter3.js` Chapter3, `answer.js`) | the shaft's top, each room's door; in the deep room the diagram (a thing to read), then the cooling door | the damper's knock "two" (60 s), the mirror "stand on the plate and throw" (45 s, the answer), the drain (35 s after a turn), a red relay lamp left in a hall (45 s; `relays.js` H-1) | GAP fixed: Hint-only |
+| 16 core (`chapter3.js` ChapterCore) | as 15's, then the core | the fight's pylons (40 s), bleed (10 s), coil (25 s), the allies' feeds at the deck ring (45 s; `relays.js` H-2) | KEPT on their timers (P258: the tester asked mid-fight; a fight is no time to open the journal). For the owner: still timed |
 | epilogue / postgame | the home's door | none | OK |
 
 ## 5. Evidence, waves 2, 1b and 3-5
@@ -180,22 +184,29 @@ All automated runtime only (SwiftShader), staged states; nothing here was played
 | 1b Tobb's rope | code; picture `wave-1b.jpg` row 4 (Tobb carrying the coil at 12 s) |
 | 1b cupboard, door, Dino-Fly, pipe by request | code; auto `tutor-targets` R1.1b, R1.6, R1.9b, R1.15 |
 | 1b no arrow, no idle return | code; auto `obj613` (6/6; 7/7 with `flow613a=old`); picture `wave-1b.jpg` row 5 |
-| 5-8 nudges Hint-only, two give the offer | code; auto `flow613` N1-N4 (old: N0 x2, the toasts as before) |
+| 5-8 nudges Hint-only; the offer only from tries | code; auto `flow613` N1-N4, N3b (old: N0 x2, the toasts as before); pictures `wave-3.jpg` |
 | 8 the depot's own Hint, not borrowed by the fortress's step | code; auto `flow613` N2, N2b |
-| 9-16 nudges Hint-only, the red lamp gives the offer | code only (every nudge id read); the guard below runs those chapters |
+| 9-16 nudges Hint-only; the fight's kept | code (every nudge id read); auto `flow613` N5 (staged: the real `nudge()` with the dam's wheels and the fight's pylons held stuck 50 s; old: N0 under `flow613d=old`) |
 
-Suites on the final tree of this batch:
-- `SERVE=1 node tests/flow613.mjs` 28/28; `QS='&flow613b=old&flow613c=old'` 20/20.
-- `tutor-targets` 31/32 by default, 30/31 with `QUERY=flow613a=old`: R1.13 (a hand shove on the barrel) fails the same
-  at the baseline `acdae4042`.
-- `obj613` 6/6, with `flow613a=old` 7/7; `objhead613` 58/58.
-- `feedback-guard` `CHAPTERS=1,3,4,5,6,7,8`: all PASS but ch07 WALK (Tam's turn, a row that varies run to run: rows
-  177, 250). `CHAPTERS=2,8,9,10,11,12,13,14,15,16`: 96 passed, 2 failed, both chapter 10: WALK (Tilde's turn; passed
-  on the two re-runs) and TALKVIEW (Brix behind Citadel's merged town at the talk camera), which fails the same under
+Suites (the final tree of this batch unless dated; rebased on `8f009ef14`):
+- `SERVE=1 node tests/flow613.mjs` 30/30; `QS='&flow613b=old&flow613c=old&flow613d=old'` 21/21 (final tree).
+- `tutor-targets` 31/32 (final tree); 30/31 with `QUERY=flow613a=old` (before the rebase and the spout's last move): R1.13
+  (a hand shove on the barrel) fails the same at the baseline `acdae4042`.
+- `walkers` 38/38 (final tree: Tobb's new stop); `place-logic` (report only, `SHOTS=0`): no finding on the garden
+  standpipe.
+- `obj613` 6/6, with `flow613a=old` 7/7; `objhead613` 58/58 (before the rebase; nothing they read changed since).
+- `bleed-hint` PASS (node; it failed since wave 1, see row 301).
+- `feedback-guard`: `CHAPTERS=1,6,8` 31/31 (final tree). Before the rebase and the last `hint613.js` / `evacuation.js`
+  changes: `CHAPTERS=1,3,4,5,6,7,8` all PASS but ch07 WALK (Tam's turn, a row that varies run to run: rows 177, 250);
+  `CHAPTERS=2,8,9,10,11,12,13,14,15,16` 96 passed, 2 failed, both chapter 10: WALK (Tilde's turn; passed on the two
+  re-runs) and TALKVIEW (Brix behind Citadel's merged town at the talk camera), which fails the same under
   `QUERY=flow613=old` (`CHAPTERS=10`, run twice): not this work's.
-- `dialogue-check` PASS (Hebrew 100%), `module-parse` PASS.
+- `dialogue-check` PASS (Hebrew 100%), `module-parse` PASS (final tree).
 
 Open for the owner:
+- Still on a timer (left as they were; say if they go too): the core fight's pylons (40 s), bleed valve (10 s), coil
+  (25 s) and the allies' feeds at the deck ring (45 s), all said mid-fight (P258); the well's lid kick (30 s) and the
+  harbour bell's ball tip (35 s), well 71's ball tip (22 s): key tips, not answers.
 - The bucket reads from the path, not from the door's first frame (the exit camera faces away from the house) and sits
   in the house's shadow in the automated shot. Next would be the tap's place or the exit camera, not more paint.
 - Tobb carries the rope; he does not roll it.
