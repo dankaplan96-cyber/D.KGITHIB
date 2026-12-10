@@ -226,14 +226,16 @@ none of them is said.
 | `c17_ht_gap` (new) | ch17heat.js | hero | A whole length is missing here. It can't have gone far. |
 | `c17_ht_take` (new) | ch17heat.js | hero | The missing length. Not a dent in it. |
 | `c17_ht_wash` (new) | ch17heat.js | p68_wash | Warm water on washing day! The sheets will be dry by lunch. |
-| `c17_ht_fish` (new) | ch17heat.js | p68_fish | My fingers have been cold since the island went dark. Look at them now: pink as a prawn. |
+| `c17_ht_fish` (new) | ch17heat.js | p68_fish | My fingers have been cold since the pipes went quiet. Look at them now: pink as a prawn. |
 | `c17_ht_done` (new) | ch17heat.js | hero | That's the harbour row warm. The council will want to hear it. |
 | `c17_ht_mira` (new) | ch17heat.js | mira | Warm feet under the table at last. Three breaks, just as the book said. |
 | `c17_rt_mira2` (new) | ch17heat.js | mira | Follow the iron covers along the line. Where they go cold, the next break is. |
 | `c17_rt_mira3` (new) | ch17heat.js | mira | The harbour row is warm. Now Merrow's catalogue, and then we can judge. |
+| `c17_rt_chair2` (new) | ch17heat.js | chair | The room's warm enough to judge in now. Bring us what Merrow's catalogue says. |
 
-13 new spoken lines: Twinsen 8 (at the breaks, each said once, and when the row is warm), Berta (`p68_wash`) and Dessa
+14 new spoken lines: Twinsen 8 (at the breaks, each said once, and when the row is warm), Berta (`p68_wash`) and Dessa
 (`p68_fish`) one each when the heat reaches the row and they are near (and when talked to after), Mira 3 (her word back at
-the council's table, and her line when talked to again while the pipe is mended and after). Not dubbed: the objective
+the council's table, and her line when talked to again while the pipe is mended and after), Amaru 1 (talked to again
+once the row is warm, in place of his "too cold to stand up"). Not dubbed: the objective
 (`c17_obj_heat2`, `_heat3`, `_heat_tell`, `_heat_ok`), the journal (`c17_j_heat_done`), the item (`it_c17pipe`,
 `itd_c17pipe`) and the Hint's lines (`h17_*`).

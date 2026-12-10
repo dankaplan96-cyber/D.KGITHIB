@@ -138,6 +138,7 @@ export class Ch17Heat {
     return false;
   }
   miraLine() { return !this.on() ? null : this.done ? 'c17_rt_mira3' : this.f.c17_h1 ? 'c17_rt_mira2' : null; }
+  chairLine() { return this.on() && this.done ? 'c17_rt_chair2' : null; }
 
   // ---------------------------------------------------------------- the step, the star, the journal, the Hint, the pocket
   sub(e) {

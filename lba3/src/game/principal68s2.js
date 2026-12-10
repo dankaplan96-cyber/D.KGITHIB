@@ -165,7 +165,7 @@ export function dressS2({ group, col, gy, lights, updaters, LIB, HQ, TAV, LOCK, 
   // --- what joins stage 1's merge: the embassy, trees, beds, flowers, crops, washing lines; and the lit windows
   const rows = [];   // (CH17-HEAT: the harbour row's houses, as stage 1 built them, for heat17.js's warm panes and heat posts)
   const more = ({ S, put, houseAt, MS, built }) => {
-    if (CH1718) rows.push(...built.filter((b) => b.z === 58.5 && !b.rot));
+    if (CH1718) rows.push(...built.filter((b) => b.z === 58.5 && !b.rot && b.x < 0));   // (the west row: the line ends at its end house)
     houseAt({ w: EMB.w, d: EMB.d, h: EMB.h, wall: 'plaster', tint: '#f4f0e6', roof: 'slate', hip: { pitch: 0.42, tile: '#b4bac4', coping: '#5a6068' }, overhang: 0.5, shutters: '#6a3a8a', chimney: false, seed: 76,
       door: { x: 0, w: 1.5, h: 2.5, arch: true, carved: true }, doorColor: '#5a3a6a',
       windows: [{ side: 'front', x: -3.0, w: 1.1, h: 1.5, arch: true }, { side: 'front', x: 3.0, w: 1.1, h: 1.5, arch: true }, { side: 'left', x: 0, h: 1.5 }, { side: 'right', x: 0, h: 1.5 }, { side: 'back', x: -2.5, h: 1.5 }, { side: 'back', x: 2.5, h: 1.5 }] }, EMB.x, EMB.z, 0);

@@ -15,12 +15,14 @@ Object.assign(STR.en, {
   c17_ht_take: 'The missing length. Not a dent in it.',
   // ---- the heat at the row: two neighbours, Twinsen; Mira back at the council's table
   c17_ht_wash: 'Warm water on washing day! The sheets will be dry by lunch.',
-  c17_ht_fish: 'My fingers have been cold since the island went dark. Look at them now: pink as a prawn.',
+  c17_ht_fish: 'My fingers have been cold since the pipes went quiet. Look at them now: pink as a prawn.',
   c17_ht_done: "That's the harbour row warm. The council will want to hear it.",
   c17_ht_mira: 'Warm feet under the table at last. Three breaks, just as the book said.',
   // Mira, talked to again at the table while the pipe is being mended, and after
   c17_rt_mira2: 'Follow the iron covers along the line. Where they go cold, the next break is.',
   c17_rt_mira3: "The harbour row is warm. Now Merrow's catalogue, and then we can judge.",
+  // Amaru (the chair), talked to again at the table once the row is warm (his council line: "until the room is warm enough to judge in")
+  c17_rt_chair2: "The room's warm enough to judge in now. Bring us what Merrow's catalogue says.",
   // ---- the objective's step, the journal, the pocket
   c17_obj_heat2: 'Get the heat to the harbour row: it stops at the junction below the upper terrace',
   c17_obj_heat3: 'Get the heat to the harbour row: a length of pipe is missing by the row',

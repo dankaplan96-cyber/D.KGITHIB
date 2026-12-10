@@ -90,8 +90,8 @@ await helpers();
 is('the council\'s save on the island loads to play', await load(), (v) => v.state === 'play' && v.room === 'p68');
 await ready();
 const s0 = await ev(() => { const G = game, L = T.L(), S = L?.sites;
-  return { has: !!L, covers: L?.covers ?? 0, posts: L?.posts.length ?? 0, st: L?.state(), broken: !!G.scene.getObjectByName('heat17joint_broken')?.visible, mended: !!G.scene.getObjectByName('heat17joint_mended')?.visible, obj: T.obj(), stars: T.stars(), j: S && { x: S.jointAt.x, z: S.jointAt.z }, f: T.flags() }; });
-is('the line is built with the island: the covers, a post by each row door, the junction; the joint broken, the heat at the joint only', s0, (v) => v.has && v.covers >= 20 && v.posts >= 5 && v.broken && !v.mended && v.st.reach === 1 && v.st.front[0] === 0);
+  return { has: !!L, covers: L?.covers ?? 0, posts: L?.posts.length ?? 0, westOnly: !!L && L.posts.every((p) => p.x < 5200 - 12) && (() => { const m = L.meshes.panes; if (!m) return false; m.geometry.computeBoundingBox(); return m.geometry.boundingBox.max.x < -12; })(), st: L?.state(), broken: !!G.scene.getObjectByName('heat17joint_broken')?.visible, mended: !!G.scene.getObjectByName('heat17joint_mended')?.visible, obj: T.obj(), stars: T.stars(), j: S && { x: S.jointAt.x, z: S.jointAt.z }, f: T.flags() }; });
+is('the line is built with the island: the covers, a post by each west-row door (the row the line reaches; its panes there only), the junction; the joint broken, the heat at the joint only', s0, (v) => v.has && v.covers >= 20 && v.posts >= 3 && v.westOnly && v.broken && !v.mended && v.st.reach === 1 && v.st.front[0] === 0);
 is('step 1: the step names the column\'s joint, a star on it', s0, (v) => /first break is at the Library's heat column/.test(v.obj) && T_near(v.stars, v.j));
 function T_near(a, p) { return !!p && a.some(([x, z]) => Math.hypot(x - p.x, z - p.z) < 0.6); }
 

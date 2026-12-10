@@ -237,7 +237,7 @@ export class Ch17Entry {
     // (CH17-COUNCIL: the council at its table; before it has opened, talking to one of them opens it)
     if (this.councilOn() && this.inHall()) {
       if (!f.c17_council_open) { if (!this._busy) this.council(); return true; }
-      ep.chain([[id, (id === 'mira' && this.heat.miraLine()) || AGAIN[id]]]);   // (CH17-HEAT: Mira's follows the pipe)
+      ep.chain([[id, (id === 'mira' && this.heat.miraLine()) || (id === 'chair' && this.heat.chairLine()) || AGAIN[id]]]);   // (CH17-HEAT: Mira's and Amaru's follow the pipe)
       return true;
     }
     if (id !== ID) return false;
