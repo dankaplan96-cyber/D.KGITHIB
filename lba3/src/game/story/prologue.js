@@ -38,6 +38,10 @@ import { angleDiff } from '../../engine/math.js';
 import { OBJHEAD613 } from '../objhead613.js';   // (OBJ-HEAD-613 O10: the well's headline)
 import { FLOW613 } from '../hint613.js';   // (FLOW-613: the rope named at the harbour once it is needed; the journal's Hint)
 import '../text/objhead613.js';
+// MAGIC-3 (docs/lba-maturity/MAGIC-613-BUILD.md): a word from home in chapters 12, 13, 15 and 16: Zoé's and Arthur's
+// idle_<id>_<chapter> lines (text/common.js) for those chapters; `?magic613c=old`: "Hello, Twinsen." there, as before
+const MAGIC613C = typeof location === 'undefined' || !/[?&]magic613c=old\b/.test(location.search);
+const HOME613 = new Set(['idle_zoe_balances', 'idle_arthur_balances', 'idle_zoe_survey', 'idle_arthur_survey', 'idle_zoe_shell', 'idle_arthur_shell', 'idle_zoe_core', 'idle_arthur_core']);
 import { DOORS613, offer613 } from '../doors613.js';   // (DOORS-613: the doors that said nothing; ?doors613=old)
 import { P117, geo117 } from '../props117.js';   // (ORDER-117: the bell's post and the bell rebuilt in Blender; ?props117=old: before)
 // GLEB-299 (the user, 2.12: no character falls back to Twinsunian): Doran's snore has no English file (not words), so it was
@@ -734,7 +738,8 @@ export class Prologue extends ChapterBase {
     const h = this.game.hero;
     if (id === 'bersimon' && h.mp < h.mpMax) { h.mp = h.mpMax; this.game.audio.play('heal'); this.game.hud.toast('wz_toast_magic'); }
     if (id === 'keraooc' && h.hp < h.maxHp) { h.hp = h.maxHp; this.game.audio.play('heal'); this.game.hud.toast('wz_toast_heal'); }
-    const key = 'idle_' + id + '_' + this.story.cur.key, own = 'idle_' + id;
+    let key = 'idle_' + id + '_' + this.story.cur.key; const own = 'idle_' + id;
+    if (!MAGIC613C && HOME613.has(key)) key = 'idle_generic';   // (MAGIC-3's lines off: the generic hello)
     if (t(key) === key && Array.isArray(t(own))) { const all = t(own); return this.game.say('n_' + id, [all[Math.floor(Math.random() * all.length)]]); }
     this.chain([[id, t(key) !== key ? key : 'idle_generic']]);
   }

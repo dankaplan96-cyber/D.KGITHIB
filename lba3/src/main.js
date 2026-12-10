@@ -67,6 +67,7 @@ import { preloadIslands } from './game/zislands.js';
 import { buildSpaceport } from './game/spaceport.js';
 import { buildTownLife } from './game/townlife.js';
 import { Resident, Remarks } from './game/walkers.js';
+import { TownReact613 } from './game/townreact613.js';   // (MAGIC-1: the town answers what he does; ?magic613a=old)
 import { buildCityDressing } from './game/citydress.js';
 import { buildCitadelContainers, buildRegionContainers, ContainerCues } from './game/containers.js';
 import { buildRegionDress139 } from './game/dress139world.js';
@@ -820,6 +821,7 @@ class Game {
     this.behMenu = new BehaviourMenu(this, HERO_LOOK);
     this.bubble = this.makeBubble();
     this.remarks = new Remarks(this);   // (P116: a minor resident's one short line over its head: walkers.js Remarks)
+    this.townReact = new TownReact613(this);   // (MAGIC-1: a ball, a strike or a creep close by: a flinch and a remark; townreact613.js)
     this.applySettings();
     this.wireUI();
     this.last = performance.now();
@@ -4373,6 +4375,7 @@ class Game {
     if (this.state !== 'play') this.behMenu.show(false);
     this.hud.updateFloats(dt, this.camera);
     tickMarks(dt);   // (BEHAVIOUR-MODES: the enemies' "?" / "!" not drawn this frame go: noticemark.js)
+    this.townReact?.update(dt);   // (MAGIC-1: creeping up behind a resident in Discreet mode)
     this.remarks?.update(dt);   // (P116: the remark over a resident's head follows it; closes on its time, E, a walk off or a box)
     if (this.state !== 'dialog') this.bubble.visible = false;
     if (render && !this.trans?.hold && !(this.gfxHold && performance.now() - this.gfxHold.t < 4000)) {

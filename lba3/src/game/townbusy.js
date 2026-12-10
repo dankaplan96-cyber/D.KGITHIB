@@ -47,7 +47,7 @@ export function townState(game) {
   return 'away';
 }
 
-const KIDS = new Set(['pico', 'dot', 'tamu']), OLD = new Set(['brix', 'ume', 'bashir']);
+export const KIDS = new Set(['pico', 'dot', 'tamu']), OLD = new Set(['brix', 'ume', 'bashir']);
 const LOOK_R = 3.6;                  // m: a resident's head follows Twinsen within this
 const BARK_EACH = 9, BARK_ANY = 2.5; // s: one resident's bark again / anyone's
 const HEAR_R = 7.5;                  // m from the chatting pair: their words are heard

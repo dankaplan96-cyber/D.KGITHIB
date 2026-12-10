@@ -4460,6 +4460,30 @@
    "who": "citadel",
    "file": "src/game/townplay.js",
    "why": "wellJoy(): any free Citadel resident near the well when the water comes back, children or not"
+  },
+  {
+   "keys": "^mg_(ball|strike)_kid_\\d+$",
+   "who": "kids",
+   "file": "src/game/townreact613.js",
+   "why": "MAGIC-1: a child (townbusy.js KIDS) the ball bounced by or Twinsen punched or kicked beside, whoever it is"
+  },
+  {
+   "keys": "^mg_(ball|strike)_old_\\d+$",
+   "who": "old",
+   "file": "src/game/townreact613.js",
+   "why": "MAGIC-1: an old resident (townbusy.js OLD), the same"
+  },
+  {
+   "keys": "^mg_(ball|strike)_adult_\\d+$",
+   "who": "adults",
+   "file": "src/game/townreact613.js",
+   "why": "MAGIC-1: any other resident, the same"
+  },
+  {
+   "keys": "^mg_sneak_\\d+$",
+   "who": "all",
+   "file": "src/game/townreact613.js",
+   "why": "MAGIC-1: any resident Twinsen creeps up behind in Discreet mode"
   }
  ]
 }

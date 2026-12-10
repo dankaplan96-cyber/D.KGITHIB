@@ -580,6 +580,7 @@ export class HeroCombat {
     h.rig.atk = { kind: key, s: def.s, a: def.a, r: def.r };
     h.rig.play(def.anim); h.rig.actionT = 0;
     h.vel.set(0, 0);
+    g.townReact?.strike(h);   // (MAGIC-1: a resident close in front recoils and says so: townreact613.js)
   }
   stepMove(dt, out) {
     const g = this.g, h = this.hero, m = this.move, D = m.def;
