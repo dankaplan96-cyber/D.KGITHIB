@@ -91,6 +91,10 @@ joke), `c2_tw_vesk_drill` (said only when Baldino is not there), `p207_tw_think`
 | No ordinary night | `zh_wenna_network` | The first draft said "all night"; `dialogue-check` caught it; it is "all day". |
 | "Somebody should": the sibling tag | `hl_sefa_council`, `hs_worker2_l`, `rs_ferdi_c0`, `tyl_oma_2` | Four more people closed on "Somebody should." Each now ends on their own thing (Sefa's log, Ferdi never counted, the card that waited). Kept: Zoé's "This time, somebody should" (`c8_zoe_4`: her answer to Arthur's "Nobody listens"), `gl_crisis`, `p68_hq_gd_rel`, `t6_lectern_end`, `ip_ow_kid_after_dark` (each says what should be done). |
 
+## Totals (waves 1-4)
+
+110 keys edited in 40 of the 95 text files (old words kept as `o613_<key>`, English and Hebrew), 4 keys added (`nw_mira_2b`, `nw_tw_ar2b`, `know_head`, `inv_how_wheel`), 1 turn no longer played (`c8_tw_c1`), 1 scene reordered (the workshop plan), 2 lines branched on what the player already did (Mira's count, Arthur's count), 4 delivery entries (`voicemeta.js`). Code: `text613.js` (the switch), `inventory.js` (the shared weapon how-to; the journal's "What we know" label), `story/network.js`, `story/netline.js`, `story/evacuation.js` (turn order behind `TEXT613`). 62 lines to record (`TEXT-613-redub.md`). 55 files kept as they were, each with its reason in the coverage table.
+
 ## Open
 
 - The title screen's `disclaimer` (`i18n.js`) reads "…not affiliated with Adeline Software or [2.21]." The "[2.21]" has been there since the text was first written (it is also in the old Hebrew). It looks like a placeholder for a name, but it is legal wording, so I left it for the owner to decide.

@@ -100,3 +100,7 @@ The Hebrew-only edits (`c5_trader_2`, `df_bal_2`) keep their English and their r
 | `zr_yar_pre-2` | zeelife.js | zr_yarra | The depot crews buy a basket a day, cash in hand. The pears don't care. |
 
 17 lines with a recording to redo (one of them a shop card Pello reads: `shd_cordial`); the other shop cards have no recording.
+
+## All waves
+
+62 lines to record: 59 changed, 2 new (`nw_mira_2b` Mira, `nw_tw_ar2b` Twinsen) and 1 never recorded (`c3_tw_sendell2`). One recorded line is no longer played by default (`c8_tw_c1`, kept for `?text613=old`). Nothing was recorded or dubbed; the owner's decision is one batch when the text work is finished.
