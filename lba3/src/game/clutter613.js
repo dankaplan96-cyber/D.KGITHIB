@@ -50,6 +50,13 @@
 //   zislands.js    the lift dock's two jars on the upper deck's rail line (half over the edge) set 0.8 m in; Otringal's
 //                  searched jar 0.17 m into the striped barrier's end set 0.65 m along; the Old Watch's second bench,
 //                  0.26 m into a block of the old wall, set 0.35 m along
+// Part 6 (Principal Island, p68 and its rooms):
+//   principal68.js     the old grounds' lying tank: its collider lay across it (walked through its north half, a box
+//                      standing clear of it on three sides); now its own size and direction
+//   principal68s2.js   the library's sixth bedroll (chapters with the families in the hall) lay in the doorway, where
+//                      Twinsen is put down on entering: between the reading tables and the back shelves
+//   principal68s7.js   the west village's ladder leant across the side window's flower box: its foot 1.2 m along the wall
+//   principal68s7b.js  the orchard's basket of picked fruit was buried whole (the kit's origin is its grip): on the ground
 // The z-fights of part 5 (the dome118 perch's flagstones, Mosquibee's hive frames) are ZFIGHT-613's: zfight613.js,
 // `?zfight613=old`.
 const Q = (() => { try { return new URLSearchParams(globalThis.location?.search || '').get('clutter613'); } catch { return null; } })();

@@ -55,7 +55,7 @@ file another agent is editing: to fix after WEDGE-613).
 | Part 3: the user's answers (9.12) | the seven Otringal homes, the two shelf rooms, Bero's line | homes varied, the tall-piece rule (3 rooms change), "Sacks by the wall"; swept |
 | Part 4: every chapter's state (9.12) | every area in the 16 chapters' states (13 fixtures, 4 staged) against a new game; `celtemple`, `isle_mosquibee`; what a state hides | differences pictured; 5 fixed (Ione, Rudd, the gather point's cart, the first farm's cart, Mosquibee's jars); swept |
 | Part 5 (9.12) | the 11 fixture variants against their bases; the 8 other isles and Ballastra outdoors, new views; worldfit's z-fights | variants' differences pictured, nothing to fix; every isle view and spot opened; 6 fixed (2 z-fights, 3 pieces on the isles, the Zeelich wheel's collider); swept |
-| **Not looked at** | Principal Island (p68 and its rooms, off by default) | see "Part 5: not looked at" |
+| Part 6: Principal Island (10.12) | p68 and its five rooms (`p68_tavern`, `p68_library`, `p68_lock`, `p68_embassy`, `p68_hq`), new game, chapter 7 and chapter 13 with the island's story done | judge tuned for the island; every spot, 95 views and every room looked at; 4 fixed (a ladder, a buried basket, a tank's collider, a bedroll in the library's doorway); 1 asked; swept |
 <!-- /STATUS -->
 
 ## Citadel (outdoors)
@@ -766,7 +766,116 @@ stands clear. 4: a crate stack in a pen corner is ordinary. The Hamalayi boulder
 
 ### Part 5: not looked at
 
-- Principal Island: out of scope.
+- Principal Island: out of scope here; looked at in Part 6.
 - The perch and the hive frames: the z-fight fix is measured (worldfit) and pictured still; flicker is a moving
   effect, not judged from a still.
 - The variants' rooms other than those the inventory showed different.
+
+## Part 6: Principal Island (10.12)
+
+Asked by the coordinator for the user: the island (`p68`, on by default since PRINCIPAL-68; `?principal68=old` turns
+it off) and its rooms `p68_tavern`, `p68_library`, `p68_lock`, `p68_embassy`, `p68_hq`. Evidence: **Automated runtime
+only (SwiftShader)**; the pictures were judged by the agent, not a person. The fixes sit behind `?clutter613=old` as
+before. Nothing is saved and no flag is added: an old save loads into either world. No person, round or stop moved;
+HQ-613's gate, Brannoc's, Tull's and Pember's spots untouched.
+
+### Tools (part 6): the judge tuned for the island
+
+The first run listed 8,667 props and 97 findings, most of them false: the island's pieces were not where they stand.
+- **Pieces in the wrong frame.** Stage 1's merge ran while the island group's world matrix was stale, so 698 merged
+  pieces were recorded in the island's own frame, 5.2 km from where they are drawn. The recorder keeps the group's
+  matrix at merge time (`placerec.js`) and `placeout.js` lifts each merged part by the change since; an area merged
+  with a current matrix is unchanged (other areas' inventories may move by the same correction where it applied).
+- **Kit pieces had no name.** Every kit piece is made by `kitpack.js piece()`, so all read "piece" and pieces of one
+  kind fused into one footprint. `tests/clutter613.mjs` serves `principal68s2.js` with its placer loop tagging each
+  placed kit by its name and number (the test throws if that source line changes); a tagged whole kit is one piece.
+- **The rooms** are furnished from kits too: their pieces are read like the outdoors' (`tests/lib/clutter613.js`).
+- **Sets** (`SET68` in the judge): flames and their lanterns, lamps, stalls and their goods, carts and their wheels and
+  loads, flags and poles, a ladder and its shelf, the council's chairs and table, the heat pipes; two unnamed pieces
+  of one builder file. Hung pieces (`HUNG68`: valve panels and wheels, gauges, pipe runs, the sun bridge's boards,
+  wall lanterns, flags) are not "floating". Small unnamed pieces of the dressing under 0.32 x 0.32 x 0.6 m are the
+  flowers (ground cover).
+- **The residents** load after the build: the run waits for them (`R.p68s3.ready()`, up to 120 s).
+- `FLAGS=<json>` merges flags into the `SAVE` fixture (the island's story flags); `LOOKGRID=<m>` an overview over
+  every m-square square holding a standing piece.
+
+After tuning, new game: 7,775 props (7,772 outdoor pieces, 3 givers), 18 people; 52 findings in 19 spots.
+
+### What was looked at
+
+| Area | Props | Findings / spots | Looked at |
+|---|---|---|---|
+| `p68` new game | 7,775 | 52 / 19 | every spot (play camera and nearer); 95 overviews (`LOOKGRID=24`), each opened |
+| `p68` chapter 7 (`base-11-town`, `p68_sent`, `p68_met`) | 7,777 | 52 / 19 | against the new game: Doran's boat at the quay (pictured, clear of the quay and of Hessa and Lio 4 m off), Hessa and Lio added |
+| `p68` chapter 13 (`base-13`, every `p68_*` flag through `p68_hq_heard`) | 7,772 | 52 / 19 | against the new game: two boats on the water, the old headquarters' gate open (HQ-613's), each pictured; see "Listed" for the movers |
+| `p68_tavern` | 20 | 3 / 2 | from above, both spots: stools in pairs at the tables (sets) |
+| `p68_library` | 23 (32 with the families) | 0 (1 at chapter 13) | from above both states; the chapter-13 finding fixed (4) |
+| `p68_lock` | 8 | 0 | from above |
+| `p68_embassy` | 19 | 3 / 2 | from above: the council's chairs in pairs (sets) |
+| `p68_hq` | 15 | 0 | from above, both states: desk, chair, cot, the crate stack (four small pieces on the desk sit 0.3 m off their new-game place at chapter 13: the story's) |
+
+### Fixes (part 6)
+
+Sheets: `captures/clutter613/p68/fixes.jpg` (1-3, new game) and `captures/clutter613/p68_library/fixes.jpg` (4,
+chapter 13): left `?clutter613=old`, right default, each the play camera and a nearer look
+(`tools/clutter613f-fixes.json`, `tools/clutter613f-fixes-lib.json`).
+
+| # | Where (chapters) | What | Fix (file) |
+|---|---|---|---|
+| 1 | the west village (5152.9, -2358.9), every chapter | the mender's ladder leant across the side window's flower box | its foot 0.6 m the other way along the wall (5152.9, -2360.1), beside the window, between the box and the toolbox; the same house, the mender's spot kept. A first try (1.2 m along, through the house choice) moved the ladder, toolbox and the mender's stop to another house: replaced by the house chosen as before (`principal68s7.js`) |
+| 2 | the orchard (5291.15, -2348.97), every chapter | the basket of picked fruit at the ladder's foot buried whole (103 % of its height): the kit's origin is its grip, 0.37 m over its base | set on the ground (`principal68s7b.js`) |
+| 3 | the old grounds (5287, -2389), every chapter | the lying tank's collider lay across it: the tank lies along z (z -2391 to -2387, 2.4 m across), the box along x (4 m by 2.6 m, z -2392.3 to -2389.7): its north half walked through (the fixes run put Twinsen inside it at (5287, -2387.3)), an invisible box 0.8 m out at each side and 1.3 m past its south end | the box is the tank's own (1.2 x 2 m half sizes, top at its crown, 1.8 m) (`principal68.js`). Nothing drawn changes |
+| 4 | the library, chapters with the families in the hall (`p68_shelter`) | the sixth bedroll lay in the doorway, 0.28 m from the exit, where Twinsen is put down on entering | laid between the reading tables and the back shelves (local (0.4, -2.5)) (`principal68s2.js`); no collider (as before) |
+
+Inventories after the fixes (new game, default against `?clutter613=old`): exactly the ladder and its collider (1.2 m
+along the wall) and the tank's collider differ (the basket by its height only); every person and every stop the same.
+The judge: 53 findings in 20 spots with `?clutter613=old` (the basket's `sunk`), 52 in 19 by default.
+
+### Kept (pictured, not changed)
+
+- Flowers inside the footprints of benches, a back bench, a well, carts and baskets (ground cover, not seen through).
+- Three sacks heaped by the windmill (5110, -2354); hay in the hand cart (5111.3, -2347.9): sets.
+- Crates under the awning stall's counter (5254.9, -2384.5), 8 cm into its leg: the stall's stock.
+- Market stalls with their goods in a row (5203.6, -2347.3; 5184.6, -2354.7): sets.
+- A pole 0.15 m over a slope (5085.4, -2392.6); benches, a wash tub, a sack, a flower box, a back bench, fences "one
+  side in the air" on slopes: small, under 0.15 m.
+- Broom buckets at the row houses' back wall (5233.1, -2344.7) and on the upper terrace (5171.5, -2416.3): the broom
+  leans on the wall by design.
+- The drinking well before a house wall with a crate giver beside it (5174.2, -2449.5); two herb pots 0.47 m apart
+  (5254.4, -2368.4): a pair.
+- A lying grey cylinder and a pale slab by the haycocks at the old grounds: the tank (fix 3) and a fallen ruin stone.
+- The rooms: tavern tables and stools, library tables, chairs, shelves and ladder, the lock's counter, crates and
+  stool, the embassy's council table and chairs, benches and counter, the guardroom's desk, chair, cot and crate stack.
+
+### Taste question (part 6)
+
+Picture: `captures/clutter613/p68/ask.jpg` (the play camera and a nearer look, new game).
+- **Ask 1** (every chapter): a shore-ruin wall (5 x 3 m, `principal68.js`, at (5305, -2367)) stands 0.3 m off the
+  front corner of a stage-5 house (`principal68s5.js S5_HOUSES`, (5310, -2366)), by the lane; the house was set down
+  beside it later. From the lane it hides the house's side and reads as a blank slab leant on it. Recommendation:
+  leave this one ruin wall out (the arch and the other three stay), or set it about 3 m toward the shore.
+
+### Listed, not moved
+
+- Chapter 13: the island's movers (hens, cans, smoke; 113 pieces) were recorded at the island's origin, 5 m under the
+  ground, not where they go; the pictures at that spot show nothing. Either their first update had not run when the
+  recorder read them or they are parked there in that state; not established.
+- The overview over the old headquarters had its camera inside the building (the view, not the place).
+
+### Checks (part 6)
+
+- Stuck sweeps (`KITS=1`; reports `captures/stuck-sweep/clutter613f-*.json`, not committed), each by default and with
+  `QS='&clutter613=old'`: the ladder (`AT=5150.68,-2358.54,3 MAXR=12`) 1443 / 1443 cells, 0 trapped, 0 notches, PASS;
+  the basket (`AT=5290.48,-2347.52,1`) 1644 / 1644, 0, 0, PASS; the tank (`AT=5283.5,-2389,3.5`) 1645 / 1651, 0, 0,
+  PASS; the library whole at chapter 13 (`SAVE=base-13`) 760 / 760, 0, 0, PASS.
+- `dialogue-check`: PASS (no new text). `p68-s3`, `p68-s4`, `p68-s5`, `p68-s7`, `p68-s7b`, `p68-saves`, `p68-talk`,
+  `hq613`: VERDICT PASS each (`SERVE=1`, by default). `clutter613` (`ONLY=p68`): PASS.
+- The fixes sheet: `tests/clutter613.mjs` with `FIXES=`, before and after, each PASS; the four rows looked at.
+- The full feedback guard not run (as in parts 2-5).
+
+### Part 6: not looked at
+
+- Played: nothing; every look is the recorder's camera (SwiftShader).
+- Other island states than the three above (chapter 8's dock hands mid-carry, the island at night).
+- Movers (hens, cans, smoke) and people as they walk: only their recorded spots.
+- Overview spot pages 9-12 of the grid run repeat spots 1-19 seen in the first run's pages; not reopened.

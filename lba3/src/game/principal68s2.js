@@ -29,6 +29,7 @@ import { P68S6 } from './principal68s6.js';   // (stage 6: the trees' coarse var
 import { S7_KITCELL, S7_ON } from './principal68s7.js';   // (stage 7: the kits' pieces merged in cells)
 import { P68S7B, mergeKits7b, conformPiece } from './principal68s7b.js';   // (stage 7b: the cells' kit materials folded into one)
 import { LSKY } from '../engine/lightsky.js';
+import { CLUTTER613 } from './clutter613.js';   // (CLUTTER-613: the library's sixth bedroll out of the doorway)
 import { quiet613 } from './doors613.js';   // (DOORS-613: the drawn doors that said nothing get a prompt and a line)
 
 
@@ -317,7 +318,9 @@ export function libraryS2(B, R, W, D, beds) {
   K.place('readingTable', 4.6, -1.6); K.place('catalogue', 6.65, -3.2, -Math.PI / 2);
   K.done();
   const KB = roomKit(B, beds);   // (no colliders under the bedrolls: 14 cm; the blankets' are small: none either)
-  [[-4.6, 2.6], [-2.6, 3.4], [3.4, 3.2], [5.4, 2.4], [-5.2, -1.2], [0.4, 3.6]].forEach(([x, z], i) => KB.place('bedroll', x, z, i % 2 ? 0.2 : -0.15, { col: false }));
+  // (CLUTTER-613: the sixth bedroll lay in the doorway, its end 0.28 m from the exit and Twinsen put down on it on
+  // entering; it lies between the reading tables and the back shelves instead)
+  [[-4.6, 2.6], [-2.6, 3.4], [3.4, 3.2], [5.4, 2.4], [-5.2, -1.2], CLUTTER613 ? [0.4, -2.5] : [0.4, 3.6]].forEach(([x, z], i) => KB.place('bedroll', x, z, i % 2 ? 0.2 : -0.15, { col: false }));
   for (const [x, z] of [[-5.6, 3.6], [4.4, 3.9], [-5.9, 0.2]]) KB.place('blankets', x, z, x, { col: false });
   KB.done();
 }
