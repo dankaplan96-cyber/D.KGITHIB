@@ -5,6 +5,7 @@ import { t } from '../i18n.js';
 import { CLOVER_FULL_KASHES } from '../actors.js';
 import { OBJHEAD613 } from '../objhead613.js';   // (OBJ-HEAD-613: headlines that say what to do; ?objhead613=old)
 import '../text/objhead613.js';
+import { nudgePolicy } from '../hint613.js';   // (FLOW-613: which timed nudges still toast)
 
 export const SPEAKER_COLORS = {
   hero: '#8fc2ff', narrator: '#ffffff', sendell: '#bff4ff', zoe: '#ffb0d0', vesk: '#c8a8ff', baldino: '#ffd890', radio: '#a8ffb8',
@@ -119,7 +120,13 @@ export class ChapterBase {
     if (!stuck) { N[id] = 0; return; }
     if (g.state !== 'play' || g.trans) return;
     N[id] = (N[id] || 0) + (dt || 0);
-    if (N[id] >= after) { N[id] = -1; g.hud.toast(key, vars); }
+    if (N[id] >= after) {
+      N[id] = -1;
+      // (FLOW-613 wave 3: a hint is never pushed after a time alone; an evidence nudge gives the one offer instead)
+      const p = nudgePolicy(id);
+      if (p === 'offer') this.story.h613?.offer();
+      else if (p !== 'quiet') g.hud.toast(key, vars);
+    }
   }
 
   // Run a conversation between several speakers: [[speakerId, textKey], ...]. `onLine(i, speakerId, textKey)` is called

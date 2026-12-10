@@ -130,6 +130,15 @@ const CARRY = {
     g.add(body, handle, strap, strap2);
     return g;
   },
+  // FLOW-613 (wave 1b, the owner's yes): a coil of rope, Tobb's from the stall to the quay while the well is dry (the
+  //  well's rope is the harbour's: a clue without a word). Two tori, no shadow of its own
+  rope: () => {
+    const g = new THREE.Group(), m = mat('#b89a62');
+    const a = new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.035, 6, 14), m), b = new THREE.Mesh(new THREE.TorusGeometry(0.15, 0.03, 6, 14), m);
+    a.position.set(0, -0.22, 0.06); b.position.set(0.03, -0.25, 0.08); b.rotation.z = 0.3;
+    g.add(a, b);
+    return g;
+  },
   sack: () => {
     const g = new THREE.Group();
     const s = new THREE.Mesh(new THREE.SphereGeometry(0.17, 9, 7), mat('#c8b48a'));
@@ -1382,7 +1391,7 @@ export class Resident extends NPC {
   }
 }
 const _others = [];
-const CARRY_DROP = { basket: 0.235, crate: 0.335, can: 0.25, sack: 0.37, case: 0.35 };   // (from the item's hand point down to its base)
+const CARRY_DROP = { basket: 0.235, crate: 0.335, can: 0.25, sack: 0.37, case: 0.35, rope: 0.4 };   // (from the item's hand point down to its base)
 const SIT_SHAPES = new Map(), _m4 = new THREE.Matrix4(), _m4b = new THREE.Matrix4(), _v1 = new THREE.Vector3();
 // the red slatted bench (town.js, island.js): the seat's top over its feet, the backrest's front face and the seat's
 // front edge along the way the sitter faces (m, from the bench's middle); other benches give their own (seat.spec)

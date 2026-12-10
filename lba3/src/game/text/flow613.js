@@ -72,4 +72,24 @@ Object.assign(STR.en, {
   h613_c4_leak_dir: "The gears turn now, but the water is not reaching the basin.",
   h613_c4_leak_pl: "Water sprays from the pipe's low joint, down by the oasis basin.",
   h613_c4_leak_sol: "Push the loose joint home ({k}).",
+
+  // wave 3: the gorge (chapter 6)
+  h613_c6_gorge_dir: "There's no bridge. The dead tree on this bank leans out over the water.",
+  h613_c6_gorge_pl: "It rests on an old pole, wedged under its trunk on the gorge side.",
+  h613_c6_gorge_sol: "Knock the pole out with the magic ball ({ball}).",
+  h613_c8_gap_dir: "The depot's bar is down on the inside, and the gap by its door is too narrow for you.",
+  h613_c8_gap_pl: "Someone smaller could slip through. Who in town is small enough?",
+
+  // wave 1b (the owner's yes, 10.12): the opening's other steps marked only when asked
+  h613_ball_dir: 'Your magic ball is put away somewhere in the kitchen.',
+  h613_where_ball: 'The tall wooden cupboard in the kitchen',
+  h613_ball_sol: 'Search the tall cupboard ({k}).',
+  h613_out_dir: 'Zoé is waiting for you outside.',
+  h613_where_out: 'The front door of the house',
+  h613_out_sol: 'Walk out through the front door.',
+  h613_dino_dir: "The Dino-Fly is asleep somewhere in the garden. Don't wake him.",
+  h613_where_dino: 'Curled up asleep on the lawn behind the house',
+  h613_dino_sol: 'Switch to Discreet, creep up to him and pet him ({k}).',
+  h613_pipe_dir: "The Project's copper pipe runs along the lane past the yard.",
+  h613_pipe_sol: 'Switch to Athletic and take a running jump over the pipe.',
 });

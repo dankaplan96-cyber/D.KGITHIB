@@ -15,8 +15,10 @@ try {
   // (base.js pulls in three.js, which node can't load here: the method's own text, read from the file and run as it is)
   const m = /\n  nudge\(dt, id, stuck, after, key, vars\) \{\n([\s\S]*?)\n  \}\n/.exec(src('story/base.js'));
   if (!m) throw new Error('nudge() not found in story/base.js');
-  const ChapterBase = { prototype: { nudge: new Function('dt', 'id', 'stuck', 'after', 'key', 'vars', m[1]) } };
-  const run = (pattern) => { const toasts = []; const self = { game: { state: 'play', trans: false, hud: { toast: (k) => toasts.push(k) } } }; let t = 0; const at = []; for (const [stuck, secs] of pattern) for (let s = 0; s < secs; s += 0.5) { ChapterBase.prototype.nudge.call(self, 0.5, 'bleed', stuck, 10, 'c3_toast_bleed'); t += 0.5; at.push([t, toasts.length]); } return { toasts, at }; };
+  // (FLOW-613: nudge() reads its policy from hint613.js and gives the Hint its live line through story.h613: the bleed's
+  //  policy is null (kept on its timer), and a story with no Hint)
+  const ChapterBase = { prototype: { nudge: new Function('nudgePolicy', 'return function (dt, id, stuck, after, key, vars) {\n' + m[1] + '\n};')(() => null) } };
+  const run = (pattern) => { const toasts = []; const self = { story: {}, game: { state: 'play', trans: false, hud: { toast: (k) => toasts.push(k) } } }; let t = 0; const at = []; for (const [stuck, secs] of pattern) for (let s = 0; s < secs; s += 0.5) { ChapterBase.prototype.nudge.call(self, 0.5, 'bleed', stuck, 10, 'c3_toast_bleed'); t += 0.5; at.push([t, toasts.length]); } return { toasts, at }; };
   const a = run([[true, 9.5]]), b = run([[true, 10.5]]), c = run([[true, 6], [false, 1], [true, 6]]), d = run([[true, 30]]);
   rule = { before10: a.toasts.length, at10: b.toasts.length, reset: c.toasts.length, once: d.toasts.length };
 } catch (e) { rule = { err: String(e).slice(0, 160) }; }

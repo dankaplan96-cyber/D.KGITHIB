@@ -26,6 +26,38 @@ import { t } from './i18n.js';
 import './text/flow613.js';
 
 export const FLOW613 = typeof location === 'undefined' || !/[?&]flow613=old\b/.test(location.search);
+// (wave 2, chapters 3-4: the lift's and the wind-pump's stars on the place, not each thing; the bench's dial row not ticked
+//  by the right setting; their Hints. Off with ?flow613b=old, or with everything under ?flow613=old)
+// (wave 1b, the owner's answers of 10.12: the opening's other steps marked only when asked, the bucket under the garden
+//  tap turned to the door, a harbour hand carrying a coil of rope to the quay, and no arrow or panel on a timer.
+//  ?flow613a=old, or everything under ?flow613=old)
+export const FLOW613A = FLOW613 && (typeof location === 'undefined' || !/[?&]flow613a=old\b/.test(location.search));
+export const FLOW613B = FLOW613 && (typeof location === 'undefined' || !/[?&]flow613b=old\b/.test(location.search));
+// (wave 3, chapters 5-8: their timed nudges no longer toast after a time alone; ?flow613c=old)
+// (waves 4-5, chapters 9-16 the same, the core fight's three instructions kept; ?flow613d=old)
+export const FLOW613D = FLOW613 && (typeof location === 'undefined' || !/[?&]flow613d=old\b/.test(location.search));
+export const FLOW613C = FLOW613 && (typeof location === 'undefined' || !/[?&]flow613c=old\b/.test(location.search));
+// A chapter's timed nudge (base.js nudge()) under the design: 'quiet' = no toast, its line stays the Hint's solution
+// while its stuck condition holds; 'offer' = at its time the one offer instead of the line (none use it now: the owner,
+// 10.12, "nothing on a timer; help on request or after 3 tries": a tree rocked, a dry lever, a relay in the wrong
+// bracket count as tries through Story.ballHit / interact like anything else). null = as before (key tips, the core
+// fight's instructions)
+const NUDGE_C = { quiet: ['c5_gauges', 'c5_route', 'c5_hatch1', 'c5_hatch2', 'c7_steam', 'c7_ice', 'c7r_watch', 'c7r_arrow', 'c8gap', 'c6prop', 'c8pump'], offer: [] };
+// chapters 9-16: 10 the dam's bleed wheels; 11 Ballastra's latch, bypass and pawl; 12-13 the House's book and bands, the
+// Cradles' card and bell; 14 the valve room's needles; 15 the shell's knock and mirror, a red relay lamp, the deep room's
+// drain. Kept as they were: the core fight's pylons / bleed / coil and the allies' feeds at the deck ring (fd0..; P258:
+// said in the fight, no time for the journal), the well's lid kick and the ball's key tips (keys, not answers)
+const NUDGE_D = { quiet: ['og_bleed', 'latch', 'bypass', 'pawl', 'bh_turn', 'bh_bands', 'wk_card', 'wk_bell', 'c10_valves2', 'c10_valves3', 'sh_knock', 'sh_mirror', 'c3drain', 'rl_red'], offer: [] };
+// (the owner, 10.12, of the timed tips left: "take them off, except the fight": the well's lid kick, the harbour bell's
+//  ball tip and well 71's ball tip no longer toast; each stays the Hint's solution while it holds. ?flow613e=old)
+export const FLOW613E = FLOW613 && (typeof location === 'undefined' || !/[?&]flow613e=old\b/.test(location.search));
+const NUDGE_E = ['lid', 'bell', 'w71ball'];
+export function nudgePolicy(id) {
+  if (FLOW613E && NUDGE_E.includes(id)) return 'quiet';
+  if (FLOW613C) { if (NUDGE_C.offer.includes(id)) return 'offer'; if (NUDGE_C.quiet.includes(id)) return 'quiet'; }
+  if (FLOW613D) { if (NUDGE_D.offer.includes(id)) return 'offer'; if (NUDGE_D.quiet.includes(id)) return 'quiet'; }
+  return null;
+}
 const TRIES = 3;      // the same thing tried this many times with the step unchanged: the offer
 
 const line = (l) => (l == null ? '' : Array.isArray(l) ? t(l[0], l[1]) : t(l));
@@ -78,7 +110,7 @@ export class Hints {
     const s = this.story, g = this.game, html = s.objective?.() || '';
     const { goal, step } = objParts(html);
     if (!goal && !step) return null;
-    const star = (s.markers?.() || []).find((m) => m.kind === 'star' && !m.way);
+    const star = (s.markers?.() || []).find((m) => m.kind === 'star' && !m.way && !m.quiet);   // (a quiet star is not on the map)
     const n = this.nudgeLine();
     const mapKey = g.hud?.key?.('map') ?? 'M';
     return {
@@ -94,7 +126,10 @@ export class Hints {
   nudgeLine() {
     const now = this.game.time ?? 0;
     let best = null;
-    for (const [id, v] of this.live) { if (now - v.at > 0.6) { this.live.delete(id); continue; } best = v; }
+    // (read in the journal, the game stands still: the lines live at its last frame of play stay live)
+    const paused = this.game.state !== 'play';
+    const own = this.story.cur?.hintNudges || [];   // (a chapter's own hint gives these lines: not borrowed for another step)
+    for (const [id, v] of this.live) { if (!paused && now - v.at > 0.6) { this.live.delete(id); continue; } if (!own.includes(id)) best = v; }
     if (!best) return null;
     // (a key named by kref in the line reads as the key's name in the notebook)
     const vars = best.vars ? Object.fromEntries(Object.entries(best.vars).map(([k, v]) => [k, String(v)])) : undefined;
@@ -145,10 +180,15 @@ export class Hints {
   key() { if (!FLOW613) return false; const h = this.sync(); if (!h) return false; return this.press(this.lv >= 2 && h.sol ? 'sol' : 'next'); }
   // ---------------------------------------------------------------- the map's mark, by request only
   markers() {
+    // (the step done since: its mark goes at once, not at the next re-read; the generic hint reads the story's markers,
+    //  which ask here again: once only)
+    if (FLOW613 && this.lv >= 2 && !this._inSync) { this._inSync = true; try { this.sync(); } finally { this._inSync = false; } }
     if (!FLOW613 || this.lv < 2 || !this.h?.mark) return [];
     const m = this.h.mark;
     return Number.isFinite(m.x) && Number.isFinite(m.z) ? [{ x: m.x, z: m.z, kind: 'star', color: '#ffcf4a', r: 6, edge: true, asked: true, ...(m.label ? { label: t(m.label) } : {}) }] : [];
   }
+  // a nudge whose stuck condition is evidence (base.js, nudgePolicy 'offer'): the one offer, as three tries would
+  offer() { if (!FLOW613) return; this.sync(); if (this.id && !this.offered.has(this.id) && this.lv === 0) this.pendingOffer = true; }
   // ---------------------------------------------------------------- evidence: the same thing tried again and again
   // (Story.interact / ballHit call it with the thing's identity; nothing for a talk: asking a person again is help)
   tried(key) {
@@ -160,6 +200,8 @@ export class Hints {
   }
   update(dt = 0) {
     if (!FLOW613) return;
+    // (a nudge's line goes stale in play once its condition stops holding: the journal then has none to show)
+    if (this.live.size && this.game.state === 'play') { const now = this.game.time ?? 0; for (const [id, v] of this.live) if (now - v.at > 0.6) this.live.delete(id); }
     // (the step is read again a few times a second while a mark or an offer hangs on it: a step done drops both)
     if ((this.lv >= 2 || this.pendingOffer) && (this.syncT = (this.syncT || 0) - dt) <= 0) { this.syncT = 0.4; this.sync(); }
     if (!this.pendingOffer) return;

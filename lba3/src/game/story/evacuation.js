@@ -18,6 +18,7 @@ import { crossByShip } from '../travelfilm.js';
 import { LaneThread } from './laneline.js';
 import { PX612 } from '../px612.js';   // (PX-612 #1, #11: the next step findable; Vesk's broadcast on the screen's voice)
 import { t } from '../i18n.js';
+import { FLOW613C } from '../hint613.js';   // (FLOW-613 wave 3: the depot gap's own Hint)
 import { WEDGE613 } from '../wedge613.js';   // (WEDGE-613: a barrier's end by a lamp post)
 import { TEXT613 } from '../text613.js';   // (TEXT-613: Twinsen's recap of Vesk's broadcast left out; ?text613=old puts it back)
 import { CLUTTER613 } from '../clutter613.js';   // (CLUTTER-613 part 2: `?clutter613=old`)
@@ -599,6 +600,17 @@ export class Evacuation extends ChapterBase {
     return this.goal('c8_obj_home');
   }
   items() { return this.f.c8_mira ? [{ id: 'valvekey', icon: 'key' }] : []; }
+  // FLOW-613 wave 3: the depot's gap, known (he has looked), has its own Hint while he is nearer it than the fortress's
+  // lever (or the fortress is done); its timed line is this hint's solution, so the generic hint never borrows it for
+  // the fortress's step (hintNudges)
+  hint() {
+    const f = this.f, h = this.game.hero;
+    if (!FLOW613C || !this.isCur() || !f.c8_gap || f.c8_depot || this.squeeze || !this.outdoors()) return null;
+    const p = DEPOT_F.at(1.9, 0), d = Math.hypot(h.pos.x - p.x, h.pos.z - p.z), dl = Math.hypot(h.pos.x - FORT.lever.x, h.pos.z - FORT.lever.z);
+    if (!f.c8_fort && dl < d) return null;
+    return { id: 'c8:gap', dir: 'h613_c8_gap_dir', place: 'h613_c8_gap_pl', sol: 'c8_nudge_kids', mark: null };
+  }
+  get hintNudges() { return FLOW613C ? ['c8gap'] : []; }
   markers() {
     { const lm = this.ev.markers(); if (lm) return lm; }   // (CAMPAIGN-6)
     const sp = this.W.spaceport;
