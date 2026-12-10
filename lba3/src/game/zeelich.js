@@ -51,7 +51,7 @@ import { AWNING317, blockGeo, site } from './fittings.js';   // (AWNING-317: the
 import { buildCisternRise, liftClear } from './zlift.js';
 import { touch } from './story/reach.js';
 import { f58, COVER58 } from './fight58.js';
-import { Z29, buildZeelich29, z29Clear } from './zeelich29.js';
+import { Z29, buildZeelich29, z29Clear, z29Paved } from './zeelich29.js';
 import { cut203 } from './clutter203.js';   // (CLUTTER-203's second pass, the user 30.11: one plaza lamp)   // (#29: on by default since the user's pick 27.11; ?zeelich29=old the street before)
 import { SWEEP318, FACE } from '../engine/sweep318.js';
 import { CLUTTER613 } from './clutter613.js';
@@ -2562,7 +2562,7 @@ export function* buildZeelichSteps(scene, physics) {
       if (patch < 0.6) continue;   // (ZEELICH-2: tufts in a few patches on the granite, no lawn)
       const gr = { x, y: Y0 - 0.02, z, ry: r() * 6, s: 0.8 + r() * 0.7, color: new THREE.Color().setHSL(0.1 + r() * 0.04, 0.42, 0.5 + r() * 0.15) };   // (ZSTYLE-1: dry golden tufts, as Knartas' and Otringal's)
       const fl = r() < 0.35 ? [Math.floor(r() * 4), { x: x + (r() - 0.5) * 0.6, y: Y0, z: z + (r() - 0.5) * 0.6, ry: r() * 6, s: 0.9 + r() * 0.6 }] : null;
-      if (zlClear(x, z, 0.1) || liftClear(x, z, 0.1) || z29Clear(x, z, 0.1)) continue;   // (the draws are made either way)
+      if (zlClear(x, z, 0.1) || liftClear(x, z, 0.1) || z29Clear(x, z, 0.1) || z29Paved(x, z, 0.45)) continue;   // (the draws are made either way; TUFT-613: none on the forecourts' flags, the flower's 0.3 m offset in the pad)
       grass.push(gr);
       if (fl) flowers[fl[0]].push(fl[1]);
     }
