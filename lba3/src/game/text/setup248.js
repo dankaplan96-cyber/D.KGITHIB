@@ -9,7 +9,7 @@ Object.assign(STR.en, {
   su_sub_first: 'Choose how you want to play. You can change all of this later in Settings.',
   su_sub: 'The main choices, and what each one does.',
   su_lang_h: 'Only the text on screen changes. The voices stay as they are.',
-  su_tsz_h: 'Dialogue, subtitles, goals and messages. This screen shows the size.',
+  su_tsz_h: 'For dialogue, subtitles, goals and messages.', o613_su_tsz_h: 'Dialogue, subtitles, goals and messages. This screen shows the size.',
   su_dev: 'Device', su_dev_kbd: 'Keyboard + mouse', su_dev_pad: 'Gamepad',
   su_dev_kbd_h: 'Hints show your keys. Menu: {k}, or ≡ at the top right.',
   su_dev_touch: 'Touch screen', su_dev_touch_h: 'The stick and buttons on screen. Menu: ≡ at the top right.',

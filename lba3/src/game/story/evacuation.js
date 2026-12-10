@@ -19,6 +19,7 @@ import { LaneThread } from './laneline.js';
 import { PX612 } from '../px612.js';   // (PX-612 #1, #11: the next step findable; Vesk's broadcast on the screen's voice)
 import { t } from '../i18n.js';
 import { WEDGE613 } from '../wedge613.js';   // (WEDGE-613: a barrier's end by a lamp post)
+import { TEXT613 } from '../text613.js';   // (TEXT-613: Twinsen's recap of Vesk's broadcast left out; ?text613=old puts it back)
 import { CLUTTER613 } from '../clutter613.js';   // (CLUTTER-613 part 2: `?clutter613=old`)
 const SHIP_HULL = 3.0;   // (the ship's hull radius on the spaceport's pad, spaceport.js hullAt)
 
@@ -540,7 +541,7 @@ export class Evacuation extends ChapterBase {
       // (PX-612 #11: Vesk is on the screen, not in the room: the screen's voice, veskwire, as the test stand's wire;
       //  #12: his 262-character broadcast in two lines)
       const vk = PX612 ? 'veskwire' : 'vesk', screen = (i, id) => { if (id === 'veskwire') g.audio.play('radio'); };
-      this.chain([['narrator', 'c8_control_1'], [vk, 'c8_vesk_1'], [vk, 'c8_vesk_1b'], ['hero', 'c8_tw_c1'], ['zoeradio', 'c8_zoe_radio'], ['hero', 'c8_tw_c2']], () => { f.c8_vesk = true; this.progress(); }, PX612 ? screen : undefined);
+      this.chain([['narrator', 'c8_control_1'], [vk, 'c8_vesk_1'], [vk, 'c8_vesk_1b'], ...(TEXT613 ? [] : [['hero', 'c8_tw_c1']]), ['zoeradio', 'c8_zoe_radio'], ['hero', 'c8_tw_c2']], () => { f.c8_vesk = true; this.progress(); }, PX612 ? screen : undefined);
     }
     void g;
   }

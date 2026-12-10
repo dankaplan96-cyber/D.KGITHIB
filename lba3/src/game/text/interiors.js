@@ -24,7 +24,7 @@ Object.assign(STR.en, {
   n_zt_guard: 'Council Guard', n_zt_guard2: 'Council Guard', n_rollo_q: 'Rollo', n_pell_q: 'Mrs Pell',   // (WC-4: the same two, in the evacuation's queue)
 
   // ---- Chez Luc
-  rs_luc_dry: "No water in the well, so it's all bottled from the harbour. Prices up, tempers down. Mostly.",
+  rs_luc_dry: "It's all bottled from the harbour now. Prices up, tempers down. Mostly.", o613_rs_luc_dry: "No water in the well, so it's all bottled from the harbour. Prices up, tempers down. Mostly.",
   rs_luc_hot: "Water's back, and it comes out hot. I've stopped boiling the kettle. I just ask the tap nicely.",
   rs_luc_gone: "Everyone saw that light over the old fortress. Nobody agrees what it was. Arguing is good for business.",
   rs_luc_evac: "Lists, ships, shouting. I'm locking the cellar and taking the good glasses. The rest can fend for themselves.",

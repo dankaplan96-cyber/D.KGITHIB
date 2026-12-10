@@ -53,3 +53,28 @@ Tests changed: `tests/puzzles-182.mjs` (the line's card: its new opening; the ol
 | Continuity: Arthur's count after the valve room | new `nw_tw_ar2b` (`story/netline.js` `heardArthur`) | When the valve room came first, Mira has already read four on the needle; Twinsen's "Mira's gauges … They'll know" sent the player to something done. He now answers Baldino's "if the boy counted right": "Mira's needle counted four as well. He counted right." The other path keeps the old line. |
 
 Tests: `tests/text613.mjs` scene 6 (the journal's label) and scene 7 (Arthur's count on both paths). Lines to record: `TEXT-613-redub.md`, wave 2 (12).
+
+## Wave 3: the scene chains, chapters 2 to 9, and what the detectors found
+
+Method: every literal chain in `src/game/story/*.js` printed with its English in play order
+(scratch tool `chains.mjs`), read chapter by chapter; plus detectors over all 95 text files (`detect.mjs`: "somebody
+has to", a turn repeating the turn before it, UI that describes itself, a closing thank-you, card openings shared by
+three cards, a hero "Then/So" summary after someone else's turn, a five-word run in four keys of three files).
+
+| Family | Keys | Why |
+|---|---|---|
+| A summary where a question would do | `c2_tw_sealed0` ("He locked it behind him." → "Can we open those doors?"), `c4_tw_ilka2` ("Then I need the notebook." → "How do I get to his desk?") | The line after each answers the question (the doors' code; the sandstorm that blinds the post), so the turn now opens it instead of restating what Arthur or Ilka just said. |
+| Continuity | `c3_tw_sendell2` ("Then we stop the drill." → "Is stopping the drill enough?") | Twinsen said the same words in chapter 2 and Baldino told him why not; by the core he has stopped it (with the thread) or knows better. Sendell's "A stop only holds the cracks" now answers him. |
+| A recap of what was just heard | `c8_tw_c1` taken out of the control-room scene (`story/evacuation.js`, behind `TEXT613`); `c8_zoe_radio` | Vesk's broadcast says "three days" and the vents; Twinsen said both again. Zoé no longer tells him the lighthouse relays to the council: the player played that discovery as Zoé a minute before. She keeps the new fact (the Project has to obey an order). |
+| "Somebody has to", the rest | `cn_kell_2b`, `idle_dallan_evacuation`, `zh_wenna_council`, `p182_toast_tintied` | Kell wants the paper read; Dallan, who "followed the plan", now says it himself; the flour is Wenna's to grind; the hint says where to free the tin. |
+| Four people opening with the same clause | `rs_luc_dry`, `rs_felix_dry` | Four townsfolk began "No water in the well, …" in the dry morning. The teacher keeps it; Luc and Felix start from their own thing; old Tim's soup joke needs no preface. |
+| The ending's phrase in a villager's mouth | `ip_pf_vill1_home` | "Half heat for every house" is the ending card's; Ulla quotes it ("they say"); the Wannie villager now just says it. |
+| Settings that explain themselves | `su_tsz_h` | "This screen shows the size" described the screen. |
+| Neighbours opening alike | `lf_s_mid_w1` (the ferry's captain and a passenger both began "The shuttles fly again"), `zr_yar_council` (two Zeelich neighbours both "If the council stops…"), `zh_wenna_late` (two neighbours both "The ground is quiet"), `il_zett_crisis` (Zett repeated Pello's refusal; now her own reason) | Heard one after another in the same place and phase, the same opening sounds like one writer. Each keeps their own point. |
+| Voice delivery | `voicemeta.js`: `pr_mira_2b`, `c3_vesk_coil` (sentence counts), `c2_tw_sealed0`, `c3_tw_sendell2` (a question, not annoyed) | The delivery entries follow the new sentences. |
+
+Kept on purpose: `bl_tw_or3` (Twinsen repeating "three hundred and four" is the shock), `c4_tarra_2` (the echo is her
+joke), `c2_tw_vesk_drill` (said only when Baldino is not there), `p207_tw_think` (thinking aloud on Nara's words),
+`w8t_ilka` (a thanks for a real job), `cn_bal_stop2` (the stop/switch difference is the chapter's pivot), Ballastra's
+"Five to start" echo (Tessa's character). The weapon "how" toasts (`p190_how_*`, `sp_how_wind`, `e2_toast_*how`,
+`tut_pset_hold`): each shows once, when the thing is first in hand, with the keys in use; they stay.

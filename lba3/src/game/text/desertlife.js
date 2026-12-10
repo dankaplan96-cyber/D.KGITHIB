@@ -3,6 +3,7 @@
 // (src/game/story/desertlife.js, story/ihomes.js, story/citizens.js). English only.
 import { STR } from '../i18n.js';
 import '../he-text.js';   // (HE-TEXT: the Hebrew of these lines; a key missing there shows the English)
+import { old613 } from '../text613.js';   // (TEXT-613: ?text613=old puts the old lines back)
 
 Object.assign(STR.en, {
   // ---- boards and signs (dl_<id>_<state>: Kesh's state, story/kesh.js lifePhase; dl_<id> when the state has none)
@@ -53,7 +54,7 @@ Object.assign(STR.en, {
   idle_ilka_shell: "If you're down in the shell, the steam up here should feel it. It does. Keep going.",
   idle_dallan_pass: 'No orders, no crew, no post. A village that lets me carry water. I\'ve had worse postings.',
   idle_dallan_observatory: 'I read Ilka\'s notes twice. The Project knew about the vents. I signed its reports without reading them.',
-  idle_dallan_evacuation: "Citadel by the list? I've written lists like that. I'm taking Ilka's papers to Zeelich's council. Someone has to say it to them.",
+  idle_dallan_evacuation: "Citadel by the list? I've written lists like that. I'm taking Ilka's papers to Zeelich's council. This time I'll say it myself.", o613_idle_dallan_evacuation: "Citadel by the list? I've written lists like that. I'm taking Ilka's papers to Zeelich's council. Someone has to say it to them.",
   idle_dallan_shell: "Ilka says the bore will turn the other way. I'm guarding it anyway. Habit.",
   idle_doran_pass: "My ferry's back. Requisitioned, recalled, returned. Everything but asked.",
   idle_doran_observatory: 'Citadel, Kesh, Citadel, Kesh. These days the sea is the quiet part of the job.',
@@ -138,3 +139,4 @@ Object.assign(STR.en, {
   ih_post_cabin0_wet: "The foreman's desk. Forms in piles, a radio, and Dallan's memo: 'Test bore pressure rising. Keep drilling.'",
   ih_post_cabin0_after: 'The foreman\'s desk, cleared. The evacuation list is gone. Someone has drawn a palm on the blotter.',
 });
+old613();

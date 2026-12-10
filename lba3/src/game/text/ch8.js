@@ -1,6 +1,7 @@
 // Chapter 8 — "Evacuation" (Citadel Island, changed). English only.
 import { STR } from '../i18n.js';
 import '../he-text.js';   // (HE-TEXT: the Hebrew of these lines; a key missing there shows the English)
+import { old613 } from '../text613.js';   // (TEXT-613: ?text613=old puts the old lines back)
 
 Object.assign(STR.en, {
   n_farmer1: 'Farmer Harro', n_farmer2: 'Mother Bryn', n_farmer3: 'Grull',
@@ -82,7 +83,7 @@ Object.assign(STR.en, {
   c8_vesk_1: "This is Vesk, to all stations. Somebody has been opening the old vents, on Desert Island and under the Hamalayi. The pressure is falling.",
   c8_vesk_1b: "It changes nothing. Every watt goes to the bore. Full depth in three days. Listed personnel, keep boarding. That is all.",
   c8_tw_c1: "He knows the vents are open. So he drills faster. Three days.",
-  c8_zoe_radio: "Twinsen, I heard. The lighthouse relays to Zeelich's council. If they order the bore reversed, the Project has to obey. Go and make them listen. I'll keep everyone safe here.",
+  c8_zoe_radio: "Twinsen, I heard. If the council orders the bore reversed, the Project has to obey. Go and make them listen. I'll keep everyone safe here.", o613_c8_zoe_radio: "Twinsen, I heard. The lighthouse relays to Zeelich's council. If they order the bore reversed, the Project has to obey. Go and make them listen. I'll keep everyone safe here.",
   c8_tw_c2: "Baldino's on Zeelich. The Project ships fly there all day. I'll get on one, list or no list.",
 
   c8_obj_home: 'Go home to Zoé',
@@ -106,3 +107,4 @@ Object.assign(STR.en, {
   c8_j_vesk: "Vesk came on the control-room screen. He knows the vents are open, and instead of stopping he sends every watt to the bore: full depth in three days. Zoé said the council can order it reversed, so I will take a Project ship to Zeelich.",
   it_valvekey: 'Valve room key', itd_valvekey: "Mira's key to FunFrock's valve control room.",
 });
+old613();

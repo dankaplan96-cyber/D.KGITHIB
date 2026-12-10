@@ -35,7 +35,7 @@ export const VOICE_META = {
   prh_joint_2: { i: ['concerned', 'neutral'], e: ['square', 'well'] }, pr_zoe_kettle: 'concerned', prh_pool_1: ['concerned', 'concerned'],
   pr_tw_kettle: 'concerned', pr_zoe_kettle2: ['neutral', 'neutral'], pr_zoe_kettle2b: ['neutral', 'annoyed'], pr_tw_miraNo: ['annoyed', 'neutral'], pr_zoe_kettle_wait: ['neutral', 'annoyed'],
   pr_mira_no: { i: ['neutral', 'annoyed'], e: ['leak', 'rumour'] }, pr_gil_no: ['annoyed', 'pleased'],
-  pr_tw_kettle2: ['neutral', 'annoyed'], pr_mira_kettle: { i: ['curious', 'uncertain', 'neutral'], h: 0 }, pr_mira_2b: ['annoyed', 'neutral', 'neutral'],
+  pr_tw_kettle2: ['neutral', 'annoyed'], pr_mira_kettle: { i: ['curious', 'uncertain', 'neutral'], h: 0 }, pr_mira_2b: ['annoyed', 'neutral'],   // (TEXT-613: two sentences now)
   pr_mira_wait0: 'neutral', pr_gil_kick: ['curious', 'pleased', 'pleased'], pr_mira_kick: 'annoyed', pr_well_stuck2: ['annoyed', 'pleased'],
   pr_lid_kicked: ['pleased', 'pleased'], pr_gil_told: 'pleased', pr_xil_bell: 'neutral', pr_doran_bell: ['urgent', 'urgent', 'urgent', 'annoyed'],
   pr_tw_bell: ['uncertain', 'neutral'], pr_tw_bell0: ['uncertain', 'neutral'], pr_doran_bell0: 'annoyed', pr_doran_awake: ['annoyed', 'annoyed'],
@@ -110,7 +110,7 @@ export const VOICE_META = {
   c2_vesk_3: { i: ['annoyed', 'neutral'], e: ['number', 'finish'] }, c2_vesk_3b: { i: ['annoyed', 'neutral'], e: ['number', 'finish'] }, c2_tw_vesk2: 'annoyed', c2_vesk_4: ['neutral', 'concerned'],
   c2_ship_bal2: ['urgent', 'neutral', 'uncertain'],
   c2_after_bal: ['neutral', 'urgent', 'urgent'], c2_after_bal_r: ['neutral', 'urgent', 'urgent'], c2_ar_sealed: ['curious', 'pleased', 'neutral', 'concerned'], c2_zoe_sealed: ['concerned', 'concerned'],
-  c2_tw_sealed0: 'annoyed', c2_bal_sealed1: ['neutral', 'concerned', 'uncertain'], c2_tw_sealed: { i: 'annoyed', e: 'wait' },
+  c2_tw_sealed0: 'concerned', c2_bal_sealed1: ['neutral', 'concerned', 'uncertain'], c2_tw_sealed: { i: 'annoyed', e: 'wait' },
   c2_bal_sealed2: ['annoyed', 'neutral', 'neutral', 'neutral'], c2_doran_sealed: ['curious', 'neutral', 'pleased'],
   // (MILLS: the brakes' cost and the mills let go)
   c2_oku_dry1: ['annoyed', 'concerned'], c2_oku_dry2: ['neutral', 'concerned'], c2_oku_free: { i: ['neutral', 'annoyed', 'annoyed'], e: [null, 'still', null] },
@@ -118,7 +118,7 @@ export const VOICE_META = {
   // ---------------------------------------------------------------- chapter 3, under the shell (c3_)
   c3_tw_arrive: ['concerned', 'concerned', 'concerned'], c3_bal_radio1: ['curious', 'concerned', 'urgent', 'urgent'], c3_sendell_1: 'neutral',
   c3_tw_sendell1: { i: ['curious', 'curious', 'curious'], e: [null, 'her', 'under'] }, c3_sendell_2: ['neutral', 'concerned'],
-  c3_tw_sendell2: 'annoyed', c3_sendell_3: ['concerned', 'concerned', 'concerned'], c3_tw_sendell3: ['neutral', 'neutral'], c3_sendell_4: ['neutral', 'concerned'],
+  c3_tw_sendell2: 'uncertain', c3_sendell_3: ['concerned', 'concerned', 'concerned'], c3_tw_sendell3: ['neutral', 'neutral'], c3_sendell_4: ['neutral', 'concerned'],
   c3_sendell_crystals: ['neutral', 'pleased', 'urgent'], c3_bal_radio2: ['urgent', 'neutral', 'neutral', 'neutral'], c3_bal_radio3: ['pleased', 'neutral', 'neutral'],
   c3_core_vesk1: ['neutral', 'pleased', 'neutral'], c3_core_tw1: { i: ['urgent', 'concerned', 'neutral', 'urgent'], e: ['alive', null, null, null] },
   c3_core_vesk2: ['annoyed', 'neutral', 'annoyed'], c3_core_vesk3: ['annoyed', 'annoyed'], c3_vesk_over1: { i: ['neutral', 'annoyed'], e: [null, 'windmill'] },
@@ -126,7 +126,7 @@ export const VOICE_META = {
   c3_tw_over: { i: ['urgent', 'neutral'], e: ['closing', 'own'] }, c3_vesk_over_read: { i: 'neutral', h: 1 },
   c3_vesk_over_b7: { i: ['neutral', 'neutral', 'neutral'], h: 1, e: [null, 'worked', 'tag'] },
   c3_vesk_over2: { i: ['annoyed', 'concerned'], e: ['say', 'go'], p: [0, 0.3] }, c3_vesk_over3: ['urgent', 'urgent'],
-  c3_vesk_coil: { i: ['annoyed', 'urgent', 'neutral'], e: [null, 'console', 'hold'] }, c3_vesk_hit1: ['urgent', 'annoyed'],
+  c3_vesk_coil: { i: ['annoyed', 'urgent'], e: [null, 'myself'] }, c3_vesk_hit1: ['urgent', 'annoyed'],
   c3_vesk_hit2: { i: ['concerned', 'urgent', 'urgent'], h: 1 }, c3_vesk_down: ['annoyed', 'annoyed'], c3_tw_down: ['neutral', 'neutral'],
   c3_vesk_helped: { i: ['uncertain', 'concerned', 'neutral', 'neutral'], h: 1 }, c3_vesk_left: ['annoyed', 'annoyed', 'annoyed'],
   c3_tw_switch: ['neutral', 'uncertain'], c3_bal_end: { i: ['relieved', 'pleased', 'pleased', 'neutral'] }, c3_sendell_end: ['relieved', 'pleased'],

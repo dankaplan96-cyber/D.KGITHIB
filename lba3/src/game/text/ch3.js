@@ -39,7 +39,7 @@ Object.assign(STR.en, {
   c3_sendell_1: 'Twinsen.',
   c3_tw_sendell1: 'Sendell. Who is "her"? What is under the shell?',
   c3_sendell_2: 'A child of this world. She is not ready to wake, and the drill has cracked her shell.',
-  c3_tw_sendell2: 'Then we stop the drill.',
+  c3_tw_sendell2: 'Is stopping the drill enough?', o613_c3_tw_sendell2: 'Then we stop the drill.',
   c3_sendell_3: 'A stop only holds the cracks; it does not close them. I have held them alone for weeks. I cannot hold them much longer.',
   c3_tw_sendell3: 'Baldino says the bore can be turned around. Into a shield.',
   c3_sendell_4: 'Then turn it. I will hold on as long as I can.',

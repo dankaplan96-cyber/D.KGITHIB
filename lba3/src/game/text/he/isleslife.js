@@ -95,7 +95,7 @@ Object.assign(STR.he, {
   il_zuzz_after: 'בזז. חלה עבה העונה. עסוק, עסוק.',
   // Zett, the Orchard's press house
   il_zett_ord: 'בזז. מסובבים את הבורג, צוף יוצא. מסובבים שוב, עוד יוצא. פלו קורא לזה אומנות.',
-  il_zett_crisis: 'הפרויקט רוצה את הצוף שלנו במחיר שלו. פלו אמר לא. אני סוחט בכל זאת. בזז.',
+  il_zett_crisis: 'מה שפלו לא יגיד לפרויקט, הפירות לא מחכים. אז אני סוחט. בזז.', o613_il_zett_crisis: 'הפרויקט רוצה את הצוף שלנו במחיר שלו. פלו אמר לא. אני סוחט בכל זאת. בזז.',
   il_zett_after: 'יבול טוב. המכלים מלאים, וגם אני. בזז.',
 
   // ---- the residents' lines while an island's favour is still open

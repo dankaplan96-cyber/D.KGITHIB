@@ -5,6 +5,7 @@
 // lines (the toasts carry the keys).
 import { STR } from '../i18n.js';
 import '../he-text.js';   // (HE-TEXT: the Hebrew of these lines; a key missing there shows the English)
+import { old613 } from '../text613.js';   // (TEXT-613: ?text613=old puts the old lines back)
 
 Object.assign(STR.en, {
   // ---- the cellar's boarded coal chute: after a punch that only thuds
@@ -26,10 +27,11 @@ Object.assign(STR.en, {
 
   // ---- Baldino's lilac tins, before the hop-pack; the Esmer line cast at one; Baldino asked; his test step
   p182_tin_low: "A lilac tin on top of the rock, in Baldino's colour. Too high to jump, and nothing up there for a line to hold. Baldino might know how it got up there.",
-  p182_toast_tintied: 'The cord slips off: the tin is wired down. Someone has to go up there',
+  p182_toast_tintied: 'The cord slips off: the tin is wired down. Free it from up there', o613_p182_toast_tintied: 'The cord slips off: the tin is wired down. Someone has to go up there',
   p182_bal_tin: "My lilac tins? Bits of my first flying prototype. Leave them up there till the new one's ready: then you can fetch them yourself.",
   p182_step_nopack: "No ladder, no handholds. Whatever Baldino is testing, it isn't my climbing.",
 
   // ---- the Esmer line: the tip at the purchase when Nara is away (her card by the jar)
   p182_line_note: 'A card by the jar, in Nara\'s hand: LINES STICK TO CORD RINGS. TRY THE OLD CLOUD CANAL. - N.',
 });
+old613();

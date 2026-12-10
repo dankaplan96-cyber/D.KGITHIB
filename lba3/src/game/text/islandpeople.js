@@ -195,7 +195,7 @@ Object.assign(STR.en, {
   ip_pf_miner2_0: "The cart has a squeak. I like the squeak. It means the cart is coming.",
   ip_pf_miner2_after: "The deep seam cooled. We'll leave it alone anyway. Some rock likes to be left alone.",
   ip_pf_vill1_0: 'Root tea on the stove. Come in, come in, mind your head. Wannie doors are low.',
-  ip_pf_vill1_home: "Half heat for every house, even Wannie houses! My stove can finally rest.",
+  ip_pf_vill1_home: 'Heat in every house, even Wannie houses! My stove can finally rest.', o613_ip_pf_vill1_home: "Half heat for every house, even Wannie houses! My stove can finally rest.",
   ip_pf_vill2_0: "I carry the bread up from the oven. The oven is down. Everything good is down.",
   ip_pf_vill2_crisis: "Mother Pudd keeps the stove going all day. She says worry needs feeding.",
 

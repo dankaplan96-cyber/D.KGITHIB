@@ -23,7 +23,7 @@ Object.assign(STR.en, {
   rs_zed_home: "Back on my bench, back in the sun. The mushrooms waited for me. Good mushrooms.",
 
   // ================================================================ Citadel: Felix, who only catches crabs
-  rs_felix_dry: "No water in the well, plenty in the harbour. The crabs won't share it.",
+  rs_felix_dry: "The well's dry and the harbour's full. The crabs won't share.", o613_rs_felix_dry: "No water in the well, plenty in the harbour. The crabs won't share it.",
   rs_felix_hot: "The water by the quay is warm now. The crabs come up to sit in it. So do I.",
   rs_felix_0: "Twelve years, and still nothing but crabs. Now the Esmers pay double for them. I don't understand money.",
   rs_felix_1: "Tralu Rock? They named an island after it? Then I'm staying on this one.",

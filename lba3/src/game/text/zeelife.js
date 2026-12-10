@@ -2,6 +2,7 @@
 // Bake (src/game/story/zeelife.js). English only.
 import { STR } from '../i18n.js';
 import '../he-text.js';   // (HE-TEXT: the Hebrew of these lines; a key missing there shows the English)
+import { old613 } from '../text613.js';   // (TEXT-613: ?text613=old puts the old lines back)
 
 Object.assign(STR.en, {
   zl_title: 'Zeelich',
@@ -201,7 +202,7 @@ Object.assign(STR.en, {
     'Charcoal costs more every month. Everyone with a lit post stopped buying it.',
     'The Project paid for new sails. I still mend the old ones. Waste not.',
   ],
-  zh_wenna_council: [
+  zh_wenna_council: ["Oku wants the council to stop the bore. I want the heat post lit. We'll vote differently.", "Oku's up at the council house, so the flour's mine to grind."], o613_zh_wenna_council: [
     'Oku wants the council to stop the bore. I want the heat post lit. We\'ll vote differently.',
     'Oku\'s up at the council house. Someone has to grind the flour.',
   ],
@@ -209,7 +210,7 @@ Object.assign(STR.en, {
     "Baldino's relay is for the old mill. Oku pretends he isn't proud.",
     'The ground still knocks. The post outside is still dark.',
   ],
-  zh_wenna_late: [
+  zh_wenna_late: ["Baldino's relays ride on our mills now. Oku pretends he isn't proud.", 'No more knocking. The post outside is still dark, though.'], o613_zh_wenna_late: [
     'Baldino\'s relays ride on our mills now. Oku pretends he isn\'t proud.',
     'The ground is quiet. The post outside is still dark.',
   ],
@@ -275,7 +276,7 @@ Object.assign(STR.en, {
     'Shuttles again! Pears on Monday, plums on Thursday. My stall has a week now.',
     'Citadel folk come up and buy our cloud figs. Then they ask what they are.',
   ],
-  zr_yar_council: [
+  zr_yar_council: ['Every flight checked, every crate stamped. My plums wait in a queue like everyone else.', 'Stop the Project, and who buys fruit at the depot? Nobody asks the fruit seller.'], o613_zr_yar_council: [
     'Every flight checked, every crate stamped. My plums wait in a queue like everyone else.',
     'If the council stops the Project, who buys fruit at the depot? Nobody asks the fruit seller.',
   ],
@@ -339,3 +340,4 @@ Object.assign(STR.en, {
   zd67_mid: "NO CALLERS. Fair enough. I won't call.",
   zd67_south: "Tuppa's house. Locked. She's out by her washing line most days.",
 });
+old613();

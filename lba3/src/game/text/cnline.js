@@ -1,6 +1,7 @@
 // CAMPAIGN-7 (wave 5): chapter 9's evidence and the stop that fails (story/cnline.js, story/zeelift.js KellThread). English only.
 import { STR } from '../i18n.js';
 import '../he-text.js';   // (HE-TEXT: the Hebrew of these lines; a key missing there shows the English)
+import { old613 } from '../text613.js';   // (TEXT-613: ?text613=old puts the old lines back)
 
 Object.assign(STR.en, {
   p_service: 'Service door', p_compare: 'Lay the carbon on it', p_stop: 'Throw the stop', p_clip: 'Clip the isolator on',
@@ -20,7 +21,7 @@ Object.assign(STR.en, {
   cn_kell_1: "The archive? I haul its paper up every week. Crates of it, and nobody has ever asked me what's in them.",
   cn_tw_kell: "Vesk's order is on the front door. Is there one on your landing?",
   cn_kell_2: "Not on my landing. The service door's at the top, by the cistern, and it opens on their back gallery. You got my cart up when nobody else would.",
-  cn_kell_2b: "Not on my landing. The service door's at the top, by the cistern, and it opens on their back gallery. Ten years I've carried that paper. If something in it is cracking the island, somebody ought to read it.",
+  cn_kell_2b: "Not on my landing. The service door's at the top, by the cistern, and it opens on their back gallery. Ten years I've carried that paper. If something in it is cracking the island, I want it read.", o613_cn_kell_2b: "Not on my landing. The service door's at the top, by the cistern, and it opens on their back gallery. Ten years I've carried that paper. If something in it is cracking the island, somebody ought to read it.",
   cn_kell_3: "Step on the deck. I'm coming up with you. The key is on my belt and it stays there.",
   cn_kell_wait: 'Deck first. Step on when she is down.',
   cn_kell_door: "There. Up the steps inside, and you're on their gallery. The archivist does a round below it. He has the ears of a bat.",
@@ -137,3 +138,4 @@ Object.assign(STR.en, {
   vk_irsa9: "He swept this floor as a boy, and he heard a bad valve before I did. He still buys every pump from me, and his ships still stop at the upper districts.",
   vk_vesk_wire: "Of course I cut it. I grew up between two worlds that could each do without my mother, and without me. This bore is the first thing neither of them can let go of.",
 });
+old613();

@@ -1,6 +1,7 @@
 // Chapter 4 — "The Dig" (Desert Island). English only.
 import { STR } from '../i18n.js';
 import '../he-text.js';   // (HE-TEXT: the Hebrew of these lines; a key missing there shows the English)
+import { old613 } from '../text613.js';   // (TEXT-613: ?text613=old puts the old lines back)
 
 Object.assign(STR.en, {
   n_hesk: 'Hesk', n_tarra: 'Mother Tarra', n_ilka: 'Professor Ilka', n_dallan: 'Dallan', n_dkid: 'Sani', n_dtrader: 'Brosk', n_weaver: 'Lumi',
@@ -65,7 +66,7 @@ Object.assign(STR.en, {
   c4_ilka_2: "Baldino still writes to me. In capitals. Under Citadel too? Then it is everywhere. The crystals grow where heat leaks from deep down, and when I told the Project, they told me to pack.",
   c4_ilka_3: 'At the bottom of the dig there is a wall I never finished clearing. Old carvings, older than FunFrock. I think they show what is under the ground.',
   c4_ilka_4: "The Project fenced off Temple-Park and dug down to the Temple of Bù beneath it. My notebook has the gate code and my survey, and it is on Dallan's desk at the research post.",
-  c4_tw_ilka2: 'Then I need the notebook.',
+  c4_tw_ilka2: 'How do I get to his desk?', o613_c4_tw_ilka2: 'Then I need the notebook.',
   c4_ilka_5: 'The post has drones. But this season a sandstorm blows through every few minutes. Their cameras are blind in it. So is the gate guard, who hides in his cabin.',
   c4_ilka_wait: 'The research post, east of the village. Wait for the storm.',
   c4_ilka_dig: "My notebook! The code is on the last page. Go on down. I'll keep watch for Dallan up here.",
@@ -147,3 +148,4 @@ Object.assign(STR.en, {
   it_ropecoil: 'Rope', itd_ropecoil: 'A coil of good rope from the pier, for Hesk.',   // (its own key: it_rope is the prologue's Rope Ladder, which this used to overwrite)
   it_notebook: "Ilka's notebook", itd_notebook: 'Survey drawings of the dig. The gate code: 4-1-7.',
 });
+old613();
