@@ -1,0 +1,279 @@
+{
+ "hubs": {
+  "citadel": {
+   "placed": [
+    {
+     "kind": "cans",
+     "x": -60.8,
+     "y": 2.3,
+     "z": -5.4,
+     "ry": 0
+    },
+    {
+     "kind": "pot",
+     "x": -45.25,
+     "y": 2.3,
+     "z": 19.47,
+     "ry": 3.14
+    },
+    {
+     "kind": "vane0",
+     "x": -66.75,
+     "y": 2.3,
+     "z": 7.23,
+     "ry": 3.14
+    },
+    {
+     "kind": "bell",
+     "x": -31.59,
+     "y": 2.3,
+     "z": 24.8,
+     "ry": -1.57
+    }
+   ],
+   "skipped": [],
+   "throws": [
+    {
+     "kind": "cans",
+     "tries": [
+      {
+       "beh": "F1",
+       "hit": true,
+       "moved": true,
+       "maxRot": 0.812,
+       "sounds": [
+        "throw",
+        "bounceWall",
+        "rattle"
+       ]
+      }
+     ],
+     "ballAfter": "idle"
+    },
+    {
+     "kind": "pot",
+     "tries": [
+      {
+       "beh": "F1",
+       "hit": true,
+       "moved": true,
+       "maxRot": 0.213,
+       "sounds": [
+        "throw",
+        "pipeKnock",
+        "clang"
+       ]
+      }
+     ],
+     "ballAfter": "idle"
+    },
+    {
+     "kind": "vane0",
+     "tries": [
+      {
+       "beh": "F1",
+       "hit": true,
+       "moved": true,
+       "maxRot": 0.456,
+       "sounds": [
+        "throw",
+        "gearClack",
+        "hitMachine"
+       ]
+      }
+     ],
+     "ballAfter": "idle"
+    },
+    {
+     "kind": "bell",
+     "tries": [
+      {
+       "beh": "F1",
+       "hit": true,
+       "moved": true,
+       "maxRot": 0.115,
+       "sounds": [
+        "throw",
+        "tRing",
+        "clang"
+       ]
+      }
+     ],
+     "ballAfter": "idle"
+    }
+   ]
+  },
+  "zeelich": {
+   "placed": [
+    {
+     "kind": "chimes",
+     "x": 2369.61,
+     "y": 6,
+     "z": -14.18,
+     "ry": -1.57
+    },
+    {
+     "kind": "pot",
+     "x": 2383.57,
+     "y": 6,
+     "z": 8.25,
+     "ry": -2.27
+    },
+    {
+     "kind": "cans",
+     "x": 2365.35,
+     "y": 6,
+     "z": 11.25,
+     "ry": 1.57
+    },
+    {
+     "kind": "bell",
+     "x": 2386.25,
+     "y": 6,
+     "z": 16.09,
+     "ry": 0
+    }
+   ],
+   "skipped": [],
+   "throws": [
+    {
+     "kind": "cans",
+     "tries": [
+      {
+       "beh": "F1",
+       "hit": true,
+       "moved": true,
+       "maxRot": 0.812,
+       "sounds": [
+        "throw",
+        "bounceWall",
+        "rattle"
+       ]
+      }
+     ],
+     "ballAfter": "idle"
+    }
+   ]
+  },
+  "desert": {
+   "placed": [
+    {
+     "kind": "vane1",
+     "x": 3349.1,
+     "y": 4.98,
+     "z": -9.27,
+     "ry": -3.11
+    },
+    {
+     "kind": "pot",
+     "x": 3334.81,
+     "y": 5,
+     "z": 6.72,
+     "ry": -3.04
+    },
+    {
+     "kind": "potRow",
+     "x": 3346.1,
+     "y": 5,
+     "z": 15.39,
+     "ry": -1.57
+    },
+    {
+     "kind": "bell",
+     "x": 3360.88,
+     "y": 5,
+     "z": 15.07,
+     "ry": -1.77
+    }
+   ],
+   "skipped": [],
+   "throws": [
+    {
+     "kind": "potRow",
+     "tries": [
+      {
+       "beh": "F1",
+       "hit": true,
+       "moved": true,
+       "maxRot": 0.108,
+       "sounds": [
+        "throw",
+        "bounceWall",
+        "put"
+       ]
+      }
+     ],
+     "ballAfter": "idle"
+    }
+   ]
+  },
+  "hamalayi": {
+   "placed": [
+    {
+     "kind": "fish",
+     "x": 4308.66,
+     "y": 12.03,
+     "z": 22.54,
+     "ry": -0.39
+    },
+    {
+     "kind": "pot",
+     "x": 4278.07,
+     "y": 12.23,
+     "z": 16.95,
+     "ry": 2.07
+    },
+    {
+     "kind": "vane0",
+     "x": 4304.65,
+     "y": 12.1,
+     "z": 14,
+     "ry": -2.56
+    },
+    {
+     "kind": "lantern",
+     "x": 4291.31,
+     "y": 13.75,
+     "z": -3.42,
+     "ry": 1.57
+    }
+   ],
+   "skipped": [],
+   "throws": []
+  }
+ },
+ "calls": [
+  {
+   "kind": "cans",
+   "still": 101,
+   "moving": 121,
+   "old": 99,
+   "deltaStill": 2,
+   "deltaMoving": 22
+  },
+  {
+   "kind": "pot",
+   "still": 212,
+   "moving": 228,
+   "old": 209,
+   "deltaStill": 3,
+   "deltaMoving": 19
+  },
+  {
+   "kind": "vane0",
+   "still": 222,
+   "moving": 242,
+   "old": 221,
+   "deltaStill": 1,
+   "deltaMoving": 21
+  },
+  {
+   "kind": "bell",
+   "still": 127,
+   "moving": 148,
+   "old": 122,
+   "deltaStill": 5,
+   "deltaMoving": 26
+  }
+ ]
+}
