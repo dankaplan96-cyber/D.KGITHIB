@@ -111,7 +111,7 @@ Object.assign(STR.en, {
   zt_sub_ride_b: 'Step onto the deck beside the cart',
   zt_sub_shove: "At the top: push the cart along its rails to the cistern",
   zt_sub_cock: "Open the cart's cock over the filler",
-  zt_sub_dial_b: "Turn the dial on the bench to the strip: three and a rest",
+  zt_sub_dial_b: "Turn the dial on the bench to match the strip",
   zt_sub_crank_b: 'Crank the handle at the bench\'s other end',
   zt_obj_bench: "Irsa's bench: test the strip",
   zt_sub_irsa: 'Give Irsa the strip: her works, under the brass wheel',
