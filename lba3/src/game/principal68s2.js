@@ -31,6 +31,7 @@ import { P68S7B, mergeKits7b, conformPiece } from './principal68s7b.js';   // (s
 import { LSKY } from '../engine/lightsky.js';
 import { CLUTTER613 } from './clutter613.js';   // (CLUTTER-613: the library's sixth bedroll out of the doorway)
 import { quiet613 } from './doors613.js';   // (DOORS-613: the drawn doors that said nothing get a prompt and a line)
+import { CH1718 } from './ch1718.js';   // (CH17-HEAT: the column's joint and the harbour row's houses for heat17.js; ?ch1718=old as before)
 
 
 export const EMB = { x: 46.5, z: 57, w: 10, d: 7, h: 4.2 };   // Zeelich's embassy (local metres; its door to the south)
@@ -134,7 +135,7 @@ export function dressS2({ group, col, gy, lights, updaters, LIB, HQ, TAV, LOCK, 
     place('bench', LIB.x - 6.5, LIB.z + 15, Math.PI / 2); place('bench', LIB.x + 6.5, LIB.z + 15, -Math.PI / 2);
     const wx = LIB.x + LIB.w / 2, cz = LIB.z + 4, c = place('heatColumn', wx + 3.0, cz, Math.PI), o = c.spot('pipeOut'), py = o[1];
     place('pipeTee', o[0] - 0.5, o[2], Math.PI, { y: py });                              // its branch to the north
-    place('jointBroken', o[0] - 1.6, o[2], Math.PI, { y: py });                          // … and on into the wall
+    if (!CH1718) place('jointBroken', o[0] - 1.6, o[2], Math.PI, { y: py });             // … and on into the wall (CH17-HEAT: heat17.js's own, to be mended)
     joint = { x: o[0] - 1.6, z: o[2], y: py };   // (CH17-COUNCIL: the copper pipe's first break, chapter 17's star)
     place('pipeElbow', o[0] - 0.5, o[2] - 1.0, Math.PI / 2, { y: py });
     place('pipeStraight', o[0] + 0.5, o[2] - 1.0, 0, { y: py }); place('pipeStraight', o[0] + 1.5, o[2] - 1.0, 0, { y: py });
@@ -162,7 +163,9 @@ export function dressS2({ group, col, gy, lights, updaters, LIB, HQ, TAV, LOCK, 
   const glow = flames(group, flame);
 
   // --- what joins stage 1's merge: the embassy, trees, beds, flowers, crops, washing lines; and the lit windows
+  const rows = [];   // (CH17-HEAT: the harbour row's houses, as stage 1 built them, for heat17.js's warm panes and heat posts)
   const more = ({ S, put, houseAt, MS, built }) => {
+    if (CH1718) rows.push(...built.filter((b) => b.z === 58.5 && !b.rot));
     houseAt({ w: EMB.w, d: EMB.d, h: EMB.h, wall: 'plaster', tint: '#f4f0e6', roof: 'slate', hip: { pitch: 0.42, tile: '#b4bac4', coping: '#5a6068' }, overhang: 0.5, shutters: '#6a3a8a', chimney: false, seed: 76,
       door: { x: 0, w: 1.5, h: 2.5, arch: true, carved: true }, doorColor: '#5a3a6a',
       windows: [{ side: 'front', x: -3.0, w: 1.1, h: 1.5, arch: true }, { side: 'front', x: 3.0, w: 1.1, h: 1.5, arch: true }, { side: 'left', x: 0, h: 1.5 }, { side: 'right', x: 0, h: 1.5 }, { side: 'back', x: -2.5, h: 1.5 }, { side: 'back', x: 2.5, h: 1.5 }] }, EMB.x, EMB.z, 0);
@@ -275,7 +278,7 @@ export function dressS2({ group, col, gy, lights, updaters, LIB, HQ, TAV, LOCK, 
     s3?.more({ S, put, MS, built, place, tree, bed, leaf, leaf2, soil, ico, bloom, PET, crop, cropM });
     void S;
   };
-  return { more, door: { x: EMB.x, z: EMB.z + EMB.d / 2 + 0.5 }, joint };
+  return { more, door: { x: EMB.x, z: EMB.z + EMB.d / 2 + 0.5 }, joint, rows };
 }
 
 // ------------------------------------------------------------------ inside
