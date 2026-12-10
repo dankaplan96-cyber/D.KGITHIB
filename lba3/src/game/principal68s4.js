@@ -17,6 +17,7 @@ import { mergeStatic } from '../engine/merge.js';
 import { Gulls } from './gulls.js';
 import { P68S6 } from './principal68s6.js';
 import { S7B_ON } from './principal68s7.js';   // (stage 7b: a bunting pole leaves a way by a house for two, below)
+import { BAKE68, VC68, hiveGeo68, blobs68, driftFlower68 } from './bake68.js';   // (BAKE-68: box hives, five-petalled drift flowers, contact shadows; `?bake68=old`)
 
 export const P68S4 = (() => { try { return new URLSearchParams(globalThis.location?.search || '').get('p68s4') !== 'old'; } catch { return true; } })();
 const rng = (seed) => { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); };
@@ -107,7 +108,7 @@ export function dressS4({ gy, col, clear, offPath, seaY = 0, stops = [], WP }) {
     for (const [hx, hz, s] of [[86, 6, 1.1], [90, 9, 0.85], [93, -20, 1], [-84, 56, 1.1], [-80, 59, 0.8], [-106, 34, 1], [58, 36, 0.9]]) {
       const p = find(hx, hz, 1.3 * s); if (!p) continue; const [x, z] = p, y = gy(x, z); take(x, z, 1.4 * s);
       put(CYL(9), HAY, x, y + 0.6 * s, z, hx, { sx: 1.15 * s, sy: 1.3 * s, sz: 1.15 * s }); put(CONE(9), HAY2, x, y + 1.25 * s + 0.55 * s, z, hx, { sx: 1.3 * s, sy: 1.15 * s, sz: 1.3 * s });
-      col({ type: 'cyl', x, z, r: 1.15 * s, top: y + 2.2 * s, noStand: true }); add('haystack'); (state.places.haystacks ||= []).push([x, z]); }
+      col({ type: 'cyl', x, z, r: 1.15 * s, top: y + 2.2 * s, noStand: true }); blobs68.add(x, z, 1.5 * s, 1.5 * s, 0, 0.42); add('haystack'); (state.places.haystacks ||= []).push([x, z]); }
     { const p = find(70, -8, 0.5, { pad: 0.2, stop: 2.5 });
       if (p) { const [x, z] = p, y = gy(x, z); take(x, z, 0.8);
         pole(MS.plankDark, x, y - 0.2, z, 2.2, 0.05); box(MS.plankDark, x, y + 1.45, z, 1.5, 0.07, 0.07, 0.4);
@@ -116,8 +117,10 @@ export function dressS4({ gy, col, clear, offPath, seaY = 0, stops = [], WP }) {
         col({ type: 'cyl', x, z, r: 0.3, top: y + 2.2, noStand: true }); add('scarecrow'); } }
     for (const [hx, hz] of [[20, 36], [21.4, 36.3], [22.8, 36], [-63, 14]]) {
       const p = find(hx, hz, 0.5, { pad: 0.2 }, 6); if (!p) continue; const [x, z] = p, y = gy(x, z); take(x, z, 0.6);
-      box(MS.plankDark, x, y + 0.12, z, 0.62, 0.24, 0.62); for (let k = 0; k < 3; k++) box(k % 2 ? CREAM : HAY, x, y + 0.4 + k * 0.27, z, 0.5, 0.25, 0.5);
-      put(CONE(4), MS.plankDark, x, y + 1.17, z, PI / 4, { sx: 0.5, sy: 0.3, sz: 0.5 }); col({ type: 'cyl', x, z, r: 0.38, top: y + 1.3, noStand: true }); add('beehive'); (state.places.beehives ||= []).push([x, z]); }
+      // (BAKE-68: a box hive on a stand, its colours and its light in its vertices, a soft shadow under it)
+      if (BAKE68) { const k = (state.places.beehives || []).length; put(hiveGeo68(k), VC68(0.85), x, y - 0.01, z, 0.35 * (k - 1.5)); blobs68.add(x, z, 0.5, 0.5, 0, 0.6); }
+      else { box(MS.plankDark, x, y + 0.12, z, 0.62, 0.24, 0.62); for (let k = 0; k < 3; k++) box(k % 2 ? CREAM : HAY, x, y + 0.4 + k * 0.27, z, 0.5, 0.25, 0.5);
+        put(CONE(4), MS.plankDark, x, y + 1.17, z, PI / 4, { sx: 0.5, sy: 0.3, sz: 0.5 }); } col({ type: 'cyl', x, z, r: 0.38, top: y + 1.3, noStand: true }); add('beehive'); (state.places.beehives ||= []).push([x, z]); }
     // ---- wood piles against the houses' side walls (every other house)
     built.forEach((b, i) => {
       if (i % 2) return;
@@ -186,10 +189,11 @@ export function dressS4({ gy, col, clear, offPath, seaY = 0, stops = [], WP }) {
         if (fl) for (let k = 0; k < 6; k++) { const a = r() * 6.28, e = 0.25 + r() * 0.9; put(bloom, pc, x + Math.sin(a) * Math.cos(e) * 0.62 * s, y + (0.42 + Math.sin(e) * 0.5) * s, z + Math.cos(a) * Math.cos(e) * 0.62 * s, k); }
         col({ type: 'cyl', x, z, r: 0.6 * s, top: y + 0.95 * s, noStand: true }); take(x, z, 0.8 * s); add('bush'); } }
     // ---- flowers in drifts; tufts of grass everywhere (walked through: no collider)
-    { const r = rng(4404), FL = ['#ffffff', '#f2c94c', '#e8608a', '#8f4fc1', '#f4a23a', '#e8343a', '#7fb4f0'].map((c, i) => cached('p68s4fl' + c + (P68S6 ? '6' : ''), () => {
+    { const r = rng(4404), FL = ['#ffffff', '#f2c94c', '#e8608a', '#8f4fc1', '#f4a23a', '#e8343a', '#7fb4f0'].map((c, i) => cached('p68s4fl' + c + (P68S6 ? '6' : '') + (BAKE68 ? 'b' : ''), () => {
         // a flower in few triangles (the lawns hold thousands): a three-sided stem, a flat head, its heart
         const tint = (g, hex) => { const k = new THREE.Color(hex), n = g.attributes.position.count, a = new Float32Array(n * 3); for (let j = 0; j < n; j++) a.set([k.r, k.g, k.b], j * 3); g.setAttribute('color', new THREE.BufferAttribute(a, 3)); return g.index ? g.toNonIndexed() : g; };
         const h = P68S6 ? 0.15 + (i % 3) * 0.03 : 0.26 + (i % 3) * 0.05, st = tint(new THREE.ConeGeometry(0.014, h, 3, 1, true).translate(0, h / 2, 0), '#3f7d2e');
+        if (BAKE68) return driftFlower68(c, i === 1 ? '#f4a23a' : '#f2c94c', P68S6 ? 0.15 + (i % 3) * 0.03 : 0.26 + (i % 3) * 0.05);   // (BAKE-68: a five-petalled head)
         const hd = tint(new THREE.OctahedronGeometry(P68S6 ? 0.06 : 0.075).scale(1, P68S6 ? 0.8 : 0.6, 1).translate(0, h, 0), c), ht = tint(new THREE.OctahedronGeometry(0.03).translate(0, h + 0.03, 0), i === 1 ? '#f4a23a' : '#f2c94c');
         const g = new THREE.BufferGeometry(); for (const nm of ['position', 'normal', 'color']) { const arrs = (P68S6 ? [st, hd] : [st, hd, ht]).map((q) => q.attributes[nm].array), out = new Float32Array(arrs.reduce((a, b) => a + b.length, 0)); let o = 0; for (const a of arrs) { out.set(a, o); o += a.length; } g.setAttribute(nm, new THREE.BufferAttribute(out, 3)); }
         g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array((g.attributes.position.count) * 2), 2)); return g; }));

@@ -37,14 +37,14 @@ export const EMB = { x: 46.5, z: 57, w: 10, d: 7, h: 4.2 };   // Zeelich's embas
 const rng = (seed) => { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); };
 
 // ------------------------------------------------------------------ placing the kits' pieces
-// place(name, x, z, ry, { y, dy, col, rz }) notes the piece (its mesh is made when the kits are in) and adds its colliders
-// now. addBox(x, z, hw, hd, rot, top, bottom) is the caller's (the island's col, or a room's). Returns the piece's frame:
+// place(name, x, z, ry, { y, dy, col, rz, bake }) notes the piece (its mesh is made when the kits are in) and adds its colliders
+// now (bake, BAKE-68: a function given the piece's meshes once made, bake68.js shadeKitPiece). addBox(x, z, hw, hd, rot, top, bottom) is the caller's (the island's col, or a room's). Returns the piece's frame:
 // spot(name) → [x, y, z] in the caller's frame.
 function placer(yAt, addBox, ext = null) {   // (ext, stage 3: more kits' tables and readers: principal68s3.js)
   const list = [], KC = ext ? { ...KCOL0, ...ext.cols } : KCOL0;
   const place = (name, x, z, ry = 0, o = {}) => {
     const K = KC[name], y = o.y ?? yAt(x, z) + (o.dy || 0), cs = Math.cos(ry), sn = Math.sin(ry);
-    list.push({ name, x, y, z, ry, rz: o.rz || 0, kit: K.k, flat: !!o.flat, ...(o.conform ? { conform: o.conform } : {}), ...(o.s ? { s: o.s } : {}) });   // (flat, stage 7: paving, no shadow of its own; conform, stage 7b: laid on the ground's shape)
+    list.push({ name, x, y, z, ry, rz: o.rz || 0, kit: K.k, flat: !!o.flat, ...(o.conform ? { conform: o.conform } : {}), ...(o.s ? { s: o.s } : {}), ...(o.bake ? { bake: o.bake } : {}) });   // (flat, stage 7: paving, no shadow of its own; conform, stage 7b: laid on the ground's shape)
     const at = (lx, lz) => [x + cs * lx + sn * lz, z - sn * lx + cs * lz];
     // (a collider under a head's height only; a plate lower than a step is walked over. o.s, stage 7b: the piece scaled, its colliders not: give col false and one's own)
     if (o.col !== false) for (const [cx, cy, cz, w, h, d, cr] of K.c) { if (cy >= 1.6 || cy + h < 0.25) continue; const [wx, wz] = at(cx, cz); addBox(wx, wz, w / 2, d / 2, ry + cr, y + cy + h); }
@@ -57,7 +57,7 @@ function placer(yAt, addBox, ext = null) {   // (ext, stage 3: more kits' tables
       const pf = p.kit === 122 ? kit122 : p.kit === 126 ? kit126 : ext.piece[p.kit];
       if (p.conform) { const c = conformPiece(p, pf, yAt); if (c) G.add(c); continue; }   // (stage 7b: paving, principal68s7b.js)
       const m = pf(p.name); if (!m) continue;
-      m.position.set(p.x, p.y, p.z); m.rotation.set(0, p.ry, p.rz, 'YXZ'); if (p.s) m.scale.setScalar(p.s); if (p.flat) m.traverse((c) => { c.castShadow = false; }); G.add(m);
+      m.position.set(p.x, p.y, p.z); m.rotation.set(0, p.ry, p.rz, 'YXZ'); if (p.s) m.scale.setScalar(p.s); if (p.flat) m.traverse((c) => { c.castShadow = false; }); p.bake?.(m); G.add(m);
     }
     if (S7_ON && P68S7B && S7_KITCELL) mergeKits7b(G, S7_KITCELL); else mergeStatic(G, S7_KITCELL ? { cell: S7_KITCELL } : {});
     return G;
