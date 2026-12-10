@@ -8,6 +8,7 @@
 //      gadget's card (the conch) has none; the line's card for PUZZLES-182
 //   5. chapter 10's workshop: Baldino's plan names the five stations once, then the pulse tool, and Twinsen's question
 //      "How do I reach all five?" right before "The way is already here. Listen."
+//   6. (wave 2) the journal: a chapter's "What we know" line under its one label, drawn by the journal
 // QUERY=text613=old: the same scenes with the old lines and the old order.
 // Automated runtime only (SwiftShader, headless Chromium). Run: SERVE=1 GAME_URL=http://localhost:8199/ node tests/text613.mjs
 import { launch, checker } from './lib/boot.mjs';
@@ -63,6 +64,10 @@ await ev(() => { const G = game; T.talkAll(60); G.hero.hasBall = true; Object.as
       /n_mira: Crystals\? No, pipes don't grow those/, OLD ? /n_mira: All right, it's the well\./ : /n_mira: Here's the key to the lid\./, /n_gilbert: And last month too/]);
   const k = await ev(() => [!!game.flags.key, game.inventory.items().some((x) => x.id === 'kettle')]);
   check('3. the key given; the crystals leave the inventory (their card never stale)', k[0] && !k[1], k);
+  // (wave 2: the chapter's "What we know" line under its one label, drawn by the journal; the line itself starts with the fact)
+  const w = await ev(() => { const G = game, I = G.inventory; G.flags.sendellHeard = true; I.show(true, { tab: 'journal' }); const li = [...I.el.querySelectorAll('.inv-lines li')].map((x) => x.innerHTML); I.show(false); return li; });
+  check(OLD ? '6. the journal\'s "What we know" (old): the label in the line\'s own words' : '6. the journal\'s "What we know": one bold label, the line starts with the fact',
+    OLD ? /^What we know: something deep/.test(w[0] || '') : /^<b>What we know:<\/b> Something deep under Citadel/.test(w[0] || '') && w.filter((x) => /What we know/.test(x)).length === 1, w);
 }
 
 // ---------------------------------------------------------------- the inventory's weapon cards

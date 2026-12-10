@@ -4,7 +4,7 @@ Source of truth: `docs/lba-maturity/TEXT-AUDIT.he.md` (the owner). Quest sequenc
 objective lines, map stars, hints UI and world props are left to it). Base: `ccr-c1c2c4b9-dep6ed` at 75c6f11ad.
 
 **Switch:** on by default; `?text613=old` brings back every old line (English and Hebrew) and every old turn order.
-How: each edited key keeps its old words as `<key>_o613` in the same English file and its Hebrew twin; the English file
+How: each edited key keeps its old words as `o613_<key>` in the same English file and its Hebrew twin (a leading o613_, so no key prefix built in code, such as `'rs_' + id`, takes the old words in as one more line); the English file
 calls `old613()` (`src/game/text613.js`) at its end, which copies the old words back under the switch. A moved or
 removed turn stays in its chain behind `TEXT613`. The old words still have their recorded voices, so the old switch
 also plays the old recordings.
@@ -39,3 +39,14 @@ lines (`op_*`: already short).
 
 Tests changed: `tests/puzzles-182.mjs` (the line's card: its new opening; the old one under `QUERY=text613=old`),
 `tests/stuck218.mjs` (the plan's first line in either wording). New: `tests/text613.mjs`.
+
+## Wave 2: the audit's named lines across the game
+
+| Family | Keys | Why |
+|---|---|---|
+| "What we know": a label, not 18 openings | the 18 `know_*` lines (`common.js`), new `know_head`; `inventory.js` `jline` | Every chapter's journal line began with the same words. The label is drawn once by the journal, in bold, and each line now starts with its fact. `know_zeelich` / `know_zeelich_done` share their first sentence, but they are two states of one line (never shown together), so both stay whole. |
+| "Somebody has to": back to the speaker's own thing | `c3_vesk_coil`, `rf_tashi`, `rs_lh_grum_mend`, `rs_velo_c0`, `ip_ot_sweep_after`, `k_brosk_2`, `an_evac`, `rs_lh_sana_0`, `zt_irsa_after` ("Somebody ought to") | 13 people reached the same punch line. Each now talks about what is in front of them: Vesk holds the console himself (his decision, his weight), Tashi's hand on the brake, the slate carrier's sack, the guard checking the guards (the audit's faithful version, no invented incident), the stallholder who can't leave the stall, the Spheros pitch kept warm for those coming back, Yorna's voice. Kept: the ticket seller (`bu_od_evac`, the audit's keeper), `kr_mend` ("Somebody has to point": a different joke), `w4r_raph_home` ("somebody has to sing to it"), `zt_kell_2` (an instruction, not a punch line). |
+| A thank-you that closes too neatly | `w8t_weaver` | The audit's line: the weaver ends on her morning habit (the seams), not on thanks. Vesk's thanks for a real rescue (`ep_vc_h3`) stays. |
+| Hebrew by ear | `c5_trader_2` (HE only: the audit's wording), `df_bal_2` (HE only: "overdue" is the Dino-Fly long overdue a flight, not "it's time"), `w8t_weaver` (HE: a storm, not "a blow" as in breath) | The English was right; the Hebrew lost the joke or the meaning. |
+| A description that interprets | `ih_knartas_22_15` | The narrator's conclusion ("the foreman sleeps near his work") is dropped; the bed and the map, and where they are, stay (the line is also what a player who can't see the room reads). |
+| Settings that explain themselves | `su_set_h`, `m296_su_set_h` | The Quick Setup button's hint described the screen ("…in one place, with what each choice does"); it now says what the button does. |

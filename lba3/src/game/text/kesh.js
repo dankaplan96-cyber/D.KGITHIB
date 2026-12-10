@@ -2,6 +2,7 @@
 // (src/game/story/kesh.js). English only.
 import { STR } from '../i18n.js';
 import '../he-text.js';   // (HE-TEXT: the Hebrew of these lines; a key missing there shows the English)
+import { old613 } from '../text613.js';   // (TEXT-613: ?text613=old puts the old lines back)
 
 Object.assign(STR.en, {
   k_title: 'Kesh',
@@ -35,7 +36,7 @@ Object.assign(STR.en, {
   k_brosk_i_wet: 'Now the water needs keeping cold. And the storm turned the cool room\'s wind-catcher round.',
   k_brosk_i_steam: "If that steam boils the oasis, the cool room's jars are all Kesh has. And they're warm. The storm turned the wind-catcher round.",
   k_brosk_i_after: "The ground's gone quiet since the vent. The cool room hasn't cooled down, though. The wind-catcher still faces the wrong way.",
-  k_brosk_2: "The stair's up the side. I'd go, but somebody has to mind the stall.",
+  k_brosk_2: "The stair's up the side. I'd go, but I can't leave the stall.", o613_k_brosk_2: "The stair's up the side. I'd go, but somebody has to mind the stall.",
   k_brosk_wait: "The wind-catcher. On the cool room's roof. Into the wind.",
   k_brosk_sand: 'Sand! In my dates!',
   k_brosk_sand_screen: "You've got the air coming in, I'll give you that. Half the desert with it. That's what Lumi's screens are for.",
@@ -87,3 +88,4 @@ Object.assign(STR.en, {
   k_j_screen: 'Lumi wove a new sand screen for its mouth.',
   k_j_paid: 'Brosk paid me five kashes. The dates are cold too.',
 });
+old613();

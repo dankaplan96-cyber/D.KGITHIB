@@ -2,6 +2,7 @@
 // that can be used (src/game/story/hamlife.js, src/game/hamrooms.js). English only.
 import { STR } from '../i18n.js';
 import '../he-text.js';   // (HE-TEXT: the Hebrew of these lines; a key missing there shows the English)
+import { old613 } from '../text613.js';   // (TEXT-613: ?text613=old puts the old lines back)
 
 Object.assign(STR.en, {
   // ---- Brother Tenpa, who keeps the monks' hall
@@ -82,7 +83,7 @@ Object.assign(STR.en, {
   rs_lh_tam_mend: "Bero gets the roofs, I get the woodpile up here. Fair, he says. He would.",
   rs_lh_kid1_mend: "We're not allowed down to Lhar yet. The grown-ups go every day. It's not fair.",
   rs_lh_kid2_mend: "Brother Tenpa lets us spin the big wheel inside. Three times each. I spun it four.",
-  rs_lh_grum_mend: "Down the lift with a sack of slates, up with an empty sack. Somebody has to.",
+  rs_lh_grum_mend: 'Down the lift with a sack of slates, up with an empty sack. And again.', o613_rs_lh_grum_mend: "Down the lift with a sack of slates, up with an empty sack. Somebody has to.",
   rs_lh_old_mend: "Down that lift twice a day? Not me. I'll go home once, properly, when Yorna says.",
   rs_lh_bero_home: "Roof's on, walls are dry, and the floor's cold. Cold! I could kiss it.",
   rs_lh_sana_home: "Look up. New flags, every one. Lhar is Lhar again.",
@@ -92,3 +93,4 @@ Object.assign(STR.en, {
   rs_lh_mira_home: "Everyone wants soup at once. Same as before. I missed it.",
   rs_lh_grum_home: "Every crate came back down. I counted. Then I stopped counting. Again.",
 });
+old613();

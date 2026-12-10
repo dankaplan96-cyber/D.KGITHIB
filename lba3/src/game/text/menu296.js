@@ -4,6 +4,7 @@
 // `?menu296=old`: none of it is used.
 import { STR } from '../i18n.js';
 import '../he-text.js';   // (HE-TEXT: the Hebrew of these lines; a key missing there shows the English)
+import { old613 } from '../text613.js';   // (TEXT-613: ?text613=old puts the old lines back)
 
 Object.assign(STR.en, {
   m296_keys: 'Keys and buttons',
@@ -27,6 +28,7 @@ Object.assign(STR.en, {
   m296_ct_tune: 'Camera and stick settings',
   // Quick Setup's three questions
   m296_su_tsz_h: 'Dialogue, subtitles, goals and messages. Lines move on by themselves; change that in Settings, More settings.',
-  m296_su_set_h: 'Camera, movement and text size in one place, with what each choice does.',
+  m296_su_set_h: 'Choose camera, movement and text size again.', o613_m296_su_set_h: 'Camera, movement and text size in one place, with what each choice does.',
   m296_su_lang: 'Language',
 });
+old613();

@@ -5,6 +5,7 @@
 // ip_mb_astrid_… for the Queen (story/islandpeople.js), the rest said by story/npcs179.js.
 import { STR } from '../i18n.js';
 import '../he-text.js';   // (HE-TEXT: the Hebrew of these lines; a key missing there shows the English)
+import { old613 } from '../text613.js';   // (TEXT-613: ?text613=old puts the old lines back)
 
 Object.assign(STR.en, {
   n_zed: 'Zed', n_felix: 'Felix', n_amos: 'Amos', n_missbloop: 'Miss Bloop', n_oldtim: 'Old Tim', n_ferdi: 'Ferdi',
@@ -122,7 +123,7 @@ Object.assign(STR.en, {
   an_0: "My back is perfect. Ker'aooc says so. Carlo says it's unsporting.",
   an_1: "Thirty years with the same partner. Spheros don't change partners. Or scores.",
   an_ferry: "Carlo is delighted. He's never been delighted before. It's unsettling.",
-  an_evac: "Citadel's packing? We'll keep the pitch warm. Somebody has to.",
+  an_evac: "Citadel's packing? We'll keep the pitch warm for when you're back.", o613_an_evac: "Citadel's packing? We'll keep the pitch warm. Somebody has to.",
   an_home: "Carlo gave me a point. I'm worried about him.",
   ca_0: "Mr Twinsen! Mind the jack. Last time, you stood on the jack.",
   ca_1: "Twelve years, and he still claims that point. The point is mine.",
@@ -167,3 +168,4 @@ Object.assign(STR.en, {
   gl_nudge_none: "My notes say nothing pressing. Take a walk. I'll write it down.",
   ep_credit_gleb: 'Gleb the Chronicler — with thanks to Gleb, pilot tester',
 });
+old613();

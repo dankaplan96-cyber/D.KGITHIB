@@ -2,6 +2,7 @@
 // can add their own Object.assign(STR.<lang>, …) block with the same keys).
 import { STR } from '../i18n.js';
 import '../he-text.js';   // (HE-TEXT: the Hebrew of these lines; a key missing there shows the English)
+import { old613 } from '../text613.js';   // (TEXT-613: ?text613=old puts the old lines back)
 
 Object.assign(STR.en, {
   n_balradio: 'Baldino (radio)', n_zoeradio: 'Zoé (radio)', n_miraradio: 'Mira (radio)', n_okuradio: 'Oku (radio)',
@@ -72,7 +73,7 @@ Object.assign(STR.en, {
   c3_toast_coil: "Hit the glowing coil over Vesk's console with the ball",
   c3_ilka_bleed: "It's still building on your side! The bore has a bleed line to the vents. Open its valve on the deck ring and we'll take the surge out.",
   c3_ilka_bled: "There it goes! The vent's roaring like a geyser. Keep that line open!",
-  c3_vesk_coil: "Into the sand? Then what's left comes to this console. Somebody has to hold it.",
+  c3_vesk_coil: "Into the sand? Then what's left comes to this console, and I'll hold it myself.", o613_c3_vesk_coil: "Into the sand? Then what's left comes to this console. Somebody has to hold it.",
   c3_toast_bleed: "The guardian can't be destroyed. Step out of the red ring when it stops; while it's stuck in the deck, turn the red bleed valve",
   c3_toast_slam: "Get out of the red ring before it drops. Stuck in the deck, it can't stop you",
   c3_toast_overload: "The ball glances off it now. Hit it as it climbs, or while it's stuck in the deck",
@@ -176,3 +177,4 @@ Object.assign(STR.en, {
   idle_farmer2_home: "The children want to go back up the cliffs. For fun, they say. Fun!",
   idle_farmer3_home: "Grull is home. Grull stays home now.",
 });
+old613();

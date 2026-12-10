@@ -59,6 +59,6 @@ Object.assign(STR.en, {
   w_j_rules: 'Relays talk by sight. A coupler runs hot unless something cools it.',
 
   // ---- chapter 10 remembers it
-  c10_bal_pair: "You've met my test pair. Out there the old machines carry the signal: no sight lines to fuss over, no couplers to trip.", c10_bal_pair_o613: "You've met my test pair. Out there the old machines carry the signal, so no sight lines to fuss over. And no couplers to trip. A friend at each station keeps the power steady instead.",
+  c10_bal_pair: "You've met my test pair. Out there the old machines carry the signal: no sight lines to fuss over, no couplers to trip.", o613_c10_bal_pair: "You've met my test pair. Out there the old machines carry the signal, so no sight lines to fuss over. And no couplers to trip. A friend at each station keeps the power steady instead.",
 });
 old613();

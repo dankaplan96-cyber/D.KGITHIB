@@ -10,7 +10,7 @@ Object.assign(STR.en, {
 
   // ---- the workshop: Baldino wants his isolator back
   // (PX-612 #12: one 240-character line in two)
-  nw_bal_iso: 'Now, the code line at the station is old Project cable, and its joint is cracked. Only my isolator holds a cracked joint.', nw_bal_iso_o613: "One more thing. The code line at the station is old Project cable, and its joint is cracked. Only my isolator holds a cracked joint.",
+  nw_bal_iso: 'Now, the code line at the station is old Project cable, and its joint is cracked. Only my isolator holds a cracked joint.', o613_nw_bal_iso: "One more thing. The code line at the station is old Project cable, and its joint is cracked. Only my isolator holds a cracked joint.",
   nw_bal_iso2: "So I want it back off Kell's feed box. Irsa will hold the lane by hand. Pick it up on your way to the port.",
 
   // ---- Mill Lane: Irsa takes the bypass
@@ -38,7 +38,7 @@ Object.assign(STR.en, {
   // (TEXT-613: Mira not told of Arthur's count (nw_mira_1b): the change is Baldino's news, not "the boy's")
   nw_mira_2b: "Four. Baldino's right. Now set my wheels: two marks on every gauge.",
   nw_mira_hold: "It kicks like a mule. Let go, I've got it. Nobody turns my valves but me.",
-  nw_mira_after: "Still four on the needle. I'm not taking my eyes off it.", nw_mira_after_o613: "Four, and a rest. I'm counting along with your boy.",
+  nw_mira_after: "Still four on the needle. I'm not taking my eyes off it.", o613_nw_mira_after: "Four, and a rest. I'm counting along with your boy.",
 
   // ---- the lighthouse: Zoé alone, Arthur home
   nw_zoe_1: "There you are. The transmitter's warm. Arthur wanted to come; I gave him the kitchen pipe instead. He's home on the radio.",
@@ -56,10 +56,10 @@ Object.assign(STR.en, {
   nw_ilka_2: "Set it on the frame, then open the relief wheel a quarter turn: that's its steam. And keep your ball handy. The Project's drones don't like anything they didn't build.",
   nw_relay_bore: "The relay clicks onto the frame. A quarter turn of the relief wheel, and steam rattles up its little pipe. The lamp lights. The wheel kicks in his hands.",
   nw_ilka_hold: "Go! I've got the wheel.",
-  nw_ilka_after: "The wheel kicks with every knock. I've stopped noticing.", nw_ilka_after_o613: "The wheel kicks four, and rests. I've stopped noticing.",
+  nw_ilka_after: "The wheel kicks with every knock. I've stopped noticing.", o613_nw_ilka_after: "The wheel kicks four, and rests. I've stopped noticing.",
 
   // ---- the Hamalayi: Yorna and Pim up at the dome
-  nw_yorna_2: "He's right. And I'm coming too, to tell him when to let go. Up the ridge, both of you.", nw_yorna_2_o613: "He's right. And I'm coming too: somebody has to tell him when to let go. Up the ridge, both of you.",
+  nw_yorna_2: "He's right. And I'm coming too, to tell him when to let go. Up the ridge, both of you.", o613_nw_yorna_2: "He's right. And I'm coming too: somebody has to tell him when to let go. Up the ridge, both of you.",
   nw_keeper_1: "The relay wants light? Then it shall have the dome's. Set it beside the telescope, and put the lever on the suns.",
   nw_relay_dome: 'The relay sits beside the telescope. Pim takes the nearest mirror by its frame.',
   nw_scope: "He sets the lever to SUNS. The tube swings up, the mirror catches the light and pours it into the relay. The lamp burns like a little sun.",
@@ -73,12 +73,12 @@ Object.assign(STR.en, {
   nw_kick: "(The fourth knock throws the clip off the joint. Four, not three.)",
   nw_toast_kick: 'Kicked loose. Wait for the fourth knock.',
   nw_clip: '(The isolator bites. The joint jumps on the next knock, and holds.)',
-  nw_radio_irsa: "Kell's lane is holding. My arm says hurry.", nw_radio_irsa_o613: "Kell's lane is holding. So am I.",
+  nw_radio_irsa: "Kell's lane is holding. My arm says hurry.", o613_nw_radio_irsa: "Kell's lane is holding. So am I.",
   nw_radio_arthur: "Four, and a rest, Dad. Still four. I'm holding the radio!",
 
   nw_sub_irsa: "(on the way: Baldino's isolator from Irsa, Mill Lane)",   // (PX-AUDIT-612 #16: a step on the way, not a sixth station)
   nw_sub_light: 'Citadel: the lighthouse (Zoé)',
-  nw_radio_zoe: "Lighthouse holding. The needle's dead still.", nw_radio_zoe_o613: 'Lighthouse holding. The needle is perfectly still, and so am I.',
+  nw_radio_zoe: "Lighthouse holding. The needle's dead still.", o613_nw_radio_zoe: 'Lighthouse holding. The needle is perfectly still, and so am I.',
   nw_bal_p2: 'Sending now. Five stations, one signal...',
   nw_j_all: "Oku, Irsa, Mira, Zoé, Ilka and Dallan, and Pim, Yorna and Sefa held their stations for a minute, Arthur counting at home, and the shaft's blast doors ground open. Vesk is at the bottom with the only console that can turn the bore around.",
   nw_obj_joint: "Clip the isolator on the code line's joint, in a rest",

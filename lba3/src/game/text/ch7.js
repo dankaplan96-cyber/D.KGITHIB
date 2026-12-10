@@ -1,6 +1,7 @@
 // Chapter 7 — "The Observatory" (the Hamalayi). English only.
 import { STR } from '../i18n.js';
 import '../he-text.js';   // (HE-TEXT: the Hebrew of these lines; a key missing there shows the English)
+import { old613 } from '../text613.js';   // (TEXT-613: ?text613=old puts the old lines back)
 
 Object.assign(STR.en, {
   n_keeper: 'Sefa', n_arthurradio: 'Arthur (radio)',
@@ -93,7 +94,7 @@ Object.assign(STR.en, {
   rf_pim_kite: "The kite's guarding itself. I told you I know the ridge.",
   rf_pim_wait: "Tashi's by the lift brake. He said he's bored.",
   rf_pim_after: "Tashi says the brake's fine. Tashi says he's bored. Tashi says hello.",
-  rf_tashi: "Somebody has to mind the brake while the line still kicks. Today that's me. All day.",
+  rf_tashi: "The line still kicks, so the brake needs a hand on it. Today that's mine. All day.", o613_rf_tashi: "Somebody has to mind the brake while the line still kicks. Today that's me. All day.",
   rf_tashi_after: "That was Sefa? He's never flashed at me before. I didn't know my buckle could do that.",
   rf_look: '(The old signalling shutter, still aimed at a roof in Lhar.)',
   rf_look_after: "(The old signalling shutter, turned toward the lift's top landing now.)",
@@ -102,3 +103,4 @@ Object.assign(STR.en, {
   rf_obj_sefa: 'Find Sefa at his shutter outside',
   rf_j_roof: "Sefa's old signalling shutter was still aimed at a roof in Lhar: Pim's grandmother's old house, where the goats live now. I swung it to the lift's top landing, and Tashi flashed back.",
 });
+old613();

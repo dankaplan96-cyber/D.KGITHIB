@@ -6,7 +6,7 @@ import { old613 } from '../text613.js';   // (TEXT-613: ?text613=old puts the ol
 Object.assign(STR.en, {
   // ---- the wind gust: its name, the inventory's line, how to use it
   wp_wind: 'Wind Gust',
-  it_wind: 'Wind Gust', itd_wind: "Blows out small fires, turns fans and mills, and shoves back whatever is light enough. Bersimon's weather, in your palm. 2 magic.", itd_wind_o613: 'Use it here (or pick it on the weapon wheel) to take it in hand, then attack to cast it. Bersimon\'s weather, in your palm. Blows out small fires, turns fans and mills, shoves back what is light enough. 2 magic.',
+  it_wind: 'Wind Gust', itd_wind: "Blows out small fires, turns fans and mills, and shoves back whatever is light enough. Bersimon's weather, in your palm. 2 magic.", o613_itd_wind: 'Use it here (or pick it on the weapon wheel) to take it in hand, then attack to cast it. Bersimon\'s weather, in your palm. Blows out small fires, turns fans and mills, shoves back what is light enough. 2 magic.',
   sp_how_wind: 'Wind Gust: {r} until it is in your hand (or hold {w}: the wheel). {k}: blow at whatever is in front of you',
   sp_toast_catch: 'Learned along the way: {what}.',
 

@@ -12,7 +12,7 @@ Object.assign(STR.en, {
   c1_gil_speech: '"Shortly." That\'s what FunFrock said about the taxes.',
   c1_tw_morning: '("Her"? Sendell said nothing more. The ball only came back to me once the wall went quiet.)',
   // (DIALOGUE-2: the pump's thought moved here from the end of chapter 1, which now ends on Sendell)
-  c1_tw_morning_pump: '("Her"? Sendell said nothing more. And somebody up here is pumping our water. I want to know who.)', c1_tw_morning_pump_o613: '("Her"? Sendell said nothing more. But every time that pump ran, the crystals moved. Somebody up here is pumping, and I want to know who.)',
+  c1_tw_morning_pump: '("Her"? Sendell said nothing more. And somebody up here is pumping our water. I want to know who.)', o613_c1_tw_morning_pump: '("Her"? Sendell said nothing more. But every time that pump ran, the crystals moved. Somebody up here is pumping, and I want to know who.)',
   c1_gil_morning: "Twinsen! Hours down there, and the well's still dry. The Project's chief engineer lands today. He can explain my bill.",
   c1_tw_morning2: '(Home first. Zoé will be worried.)',
 
@@ -96,7 +96,7 @@ Object.assign(STR.en, {
   c1_map_after: "FunFrock's pipeline map. Nothing left on it to open.",
   c1_toast_valve: 'Valve opened ({n}/3)',
   c1_water_1: "In the square, the well fills with steaming water and the Project's heat posts light up.",
-  c1_tw_water: 'Too hot to drink. Vesk can explain that at his station.', c1_tw_water_o613: 'Water, and steaming hot. Vesk can explain that at his station.',
+  c1_tw_water: 'Too hot to drink. Vesk can explain that at his station.', o613_c1_tw_water: 'Water, and steaming hot. Vesk can explain that at his station.',
   c1_tw_control: 'The control room. The needles jump every time the ground shakes.',
 
   c1_worker_1: 'Unload, unload. Crates of "sensitive equipment". Don\'t ask what\'s inside.',

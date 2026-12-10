@@ -170,6 +170,9 @@ export function splitLead(s) {
   return [s, ''];
 }
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+// a journal line; a chapter's "What we know" line (text/common.js know_*) under its one label, drawn here (TEXT-613: the
+// label was the first words of 18 lines; ?text613=old: the old lines, the label in their words)
+const jline = (key) => (TEXT613 && key.startsWith('know_') ? `<b>${t('know_head')}</b> ${t(key)}` : t(key));
 // a list longer than its box: its children split into pages by their laid-out place; the page `want` shown
 function paginate(list, want) {
   const kids = [...list.children];
@@ -381,11 +384,11 @@ export class Inventory {
       const list = `<ol class="inv-secs">${secs.map((x, i) => `<li><button type="button" data-s="${i}" class="${i === this.jsec ? 'sel' : ''}${finished(x) ? ' fin' : ''}"${i === this.jsec ? ' aria-current="true"' : ''}${x.where ? ` data-where="${esc(whereTag(x.where))}"` : ''}><span class="t">${x.title}</span></button></li>`).join('')}</ol>`;
       // (a short screen shows the short name, data-short, on the title's row: style.css)
       const at = s.where ? `<span class="lw">${esc(whereLabel(s.where))}</span>` : '', done = finished(s) ? `<span class="inv-fin">✓ ${t('jw_done')}</span>` : '';
-      const lines = `<div class="inv-lines"><div class="inv-jhead"><h3${done ? ' class="fin"' : ''}>${s.title}</h3>${at || done ? `<p class="inv-where"${s.where ? ` data-short="${esc(whereTag(s.where))}"` : ''}>${at}${done}</p>` : ''}</div><ul>${s.lines.map((l) => `<li class="${l.done ? 'done' : 'open'}">${t(l.key)}</li>`).join('')}</ul><div class="inv-pager"></div></div>`;
+      const lines = `<div class="inv-lines"><div class="inv-jhead"><h3${done ? ' class="fin"' : ''}>${s.title}</h3>${at || done ? `<p class="inv-where"${s.where ? ` data-short="${esc(whereTag(s.where))}"` : ''}>${at}${done}</p>` : ''}</div><ul>${s.lines.map((l) => `<li class="${l.done ? 'done' : 'open'}">${jline(l.key)}</li>`).join('')}</ul><div class="inv-pager"></div></div>`;
       return `${now}<div class="inv-jbody"><div class="inv-secbox">${list}<div class="inv-pager"></div></div>${lines}</div>`;
     }
     const list = `<ol class="inv-secs">${secs.map((x, i) => `<li><button type="button" data-s="${i}" class="${i === this.jsec ? 'sel' : ''}"${i === this.jsec ? ' aria-current="true"' : ''}>${x.title}</button></li>`).join('')}</ol>`;
-    const lines = `<div class="inv-lines"><h3>${s.title}</h3><ul>${s.lines.map((l) => `<li class="${l.done ? 'done' : 'open'}">${t(l.key)}</li>`).join('')}</ul><div class="inv-pager"></div></div>`;
+    const lines = `<div class="inv-lines"><h3>${s.title}</h3><ul>${s.lines.map((l) => `<li class="${l.done ? 'done' : 'open'}">${jline(l.key)}</li>`).join('')}</ul><div class="inv-pager"></div></div>`;
     return `${now}<div class="inv-jbody"><div class="inv-secbox">${list}<div class="inv-pager"></div></div>${lines}</div>`;
   }
   pageJournal() {
