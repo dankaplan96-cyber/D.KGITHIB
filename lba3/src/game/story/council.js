@@ -26,6 +26,7 @@ import { STR } from '../i18n.js';
 import { P207 } from '../puzzles207.js';   // (PUZZLES-207, ?puzzles207=1: Nara stamps for something off the drill itself)
 import '../text/puzzles207.js';
 import { PX612 } from '../px612.js';   // (PX-612 #4: Baldino's line at the first hearing on his radio while he is away)
+import { CH1718 } from '../ch1718.js';   // (CH17-ENTRY: Amaru's line after the vote)
 const TUNNELS613 = typeof location === 'undefined' || !/[?&]tunnels613=old\b/.test(location.search);   // (DEADENDS-613 C9: only Citadel's tunnels can be visited; ?tunnels613=old: "on every island")
 
 export class Council extends ChapterBase {
@@ -315,7 +316,7 @@ export class Council extends ChapterBase {
     }
     this.chain([['hero', 'c9_tw_plans'], ['councilB', 'c9_councilB_2'], ['councilC', 'c9_councilC_2']], () => {
       f.c9_dallan = true; this.story.refreshCast({ walk: true }); g.audio.play('door');
-      this.chain([['dallan', 'c9_dallan_1'], ['hero', 'c9_tw_d1'], ['dallan', 'c9_dallan_2'], ['dallan', 'c9_dallan_3'], ...this.breathLines(), ['councilC', 'c9_councilC_3'], ['chair', 'c9_chair_3']], () => {
+      this.chain([['dallan', 'c9_dallan_1'], ['hero', 'c9_tw_d1'], ['dallan', 'c9_dallan_2'], ['dallan', 'c9_dallan_3'], ...this.breathLines(), ['councilC', 'c9_councilC_3'], ['chair', 'c9_chair_3'], ...(CH1718 ? [['chair', 'c17_amaru_sit']] : [])], () => {
         g.audio.cue?.('revelation');
         this.chain([['chair', 'c9_chair_4'], ['baldino', 'c9_bal_c2'], ['baldino', 'c9_bal_c3'], ['hero', 'c9_tw_c3']], () => {
           g.audio.endCue?.(); this.busy = false;

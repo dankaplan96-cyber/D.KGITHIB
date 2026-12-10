@@ -1,0 +1,340 @@
+// CH17-ENTRY (CH17-30-PLAN.he.md "the island goes dark", the owner's pick 9.12; docs/lba-maturity/CH17-ENTRY.md): the
+// way from the ending into chapter 17. Owned by the epilogue (epilogue.js asks it from its own hooks); `?ch1718=old`:
+// none of it (no flag below is read or written).
+//
+// One state, in the save's flags (new flags only: an old save has none):
+//   ep_dinner (the epilogue's)  →  c17_flare  →  c17_morning  →  c17_letter  →  c17_arrived
+//   1. THE DINNER (a fresh run): after the ending film, before the end card, a short scene (dinner() below): the house's
+//      lights flicker twice, Zoé "Did you see that?", Arthur sends them to the window, and outside (the evening pinned)
+//      a red distress flare rises over the sea from Principal Island's side, from the far island embassy17.js draws
+//      west-north-west of the harbour. Then the end card as before. c17_flare, saved.
+//      AN OLD SAVE past the ending (ep_dinner, no c17_flare) gets the same flare on its next load: the first time he is
+//      outdoors on Citadel by the harbour or by his house, a short night scene (night()) — the night pinned for it.
+//      Both are skippable films; with ?nocine (developers, the tests) the flare is taken as seen, at once.
+//   2. THE MORNING: the next time he walks into the house after the flare (or after a minute of play since it), a knock
+//      (a toast, no conversation forced): Envoy Zuri of the embassy stands inside the door (c17_morning, saved).
+//   3. THE LETTER (on talk, the player's choice when): the envoy, wet from the ferry; Zoé lets him in; the letter under
+//      Citadel's and Zeelich's seals, "The council cannot sit in the cold. They ask for the one who was there."; why the
+//      island went dark (the shield draws, the island's pipe was never joined); Zoé: "be back for dinner"; Arthur asks to
+//      come (c17_letter, saved). A star on Citadel's ferry. The envoy waits at the harbour.
+//   4. THE FERRY: with Principal Island on (the default, principal68.js P68) the ferry runs there from chapter 8 already;
+//      landing on it sets c17_arrived and the envoy is on its quay. Chapter 17 itself is not built: nothing more happens
+//      there yet. Under ?principal68=old the star leads to the harbour and the envoy says the ferry isn't running yet.
+// The free roam's own objective stays its headline ("See how everyone is doing"); this is a step under it.
+import * as THREE from 'three';
+import { t } from '../i18n.js';
+import { Cinematic } from '../../engine/cinematic.js';
+import { LSKY } from '../../engine/lightsky.js';
+import { VOICES } from '../../engine/voice.js';
+import { loadPolys } from '../characters.js';
+import { P68, P68_PIER } from '../principal68.js';
+import { CH1718 } from '../ch1718.js';
+import { EMB_FLARE } from '../embassy17.js';
+import { endingOn } from './ending.js';
+import { POI } from '../world.js';
+
+export { CH1718 };
+const ID = 'c17_envoy';
+// the envoy's voice: a Mosquibee's, courteous and careful (voice.js; set here, as peoples512.js sets its residents')
+VOICES[ID] ??= { race: 'bee', seed: 1701, f0: 330, rate: 1.15, range: 5, sex: 'm' };
+const MORNING_AFTER = 60;   // seconds of play after the flare before the knock comes anyway (no clock otherwise)
+const NEAR_HARBOUR = 30, NEAR_HOME = 16;
+const C = { zoe: '#ffb0d0', hero: '#8fc2ff', arthur: '#ffe070' };
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+
+let READY = false, READY_P = null;
+
+export class Ch17Entry {
+  constructor(epi) { this.epi = epi; this.story = epi.story; this.game = epi.game; this._out = false; this._t = 0; this._loadT = 0; this.scene = null; }
+  get f() { return this.game.flags; }
+  on() { return CH1718 && this.epi.on() && !!this.f.ep_dinner; }
+
+  // ---------------------------------------------------------------- the envoy
+  // (ORDER-125's p68Envoy, the embassy's Mosquibee in Zeelich's colours; fetched on demand as p68.js fetches the island's
+  //  people; until it has loaded the def is held back, so nobody wears the sculpted stand-in by accident)
+  fetch() {
+    const g = this.game;
+    READY_P ??= loadPolys(['p68Envoy']).catch(() => {}).then(() => { READY = true; g.addActors?.(); this.story.refreshCast?.(); });
+  }
+  npcDefs() {
+    if (!CH1718 || !READY) return [];
+    return [{ id: ID, name: 'n_' + ID, char: 'p68Envoy', dress: 0, kit: [], color: '#c8b4e4', x: 0, z: 0, angle: 0, pending: true }];
+  }
+  houseSpot() {
+    const R = this.game.rooms.house; if (!R?.spawn) return null;
+    const s = R.spawn;   // (the hall, 1.6 m inside the front door, facing in)
+    return { x: s.x + 0.85, z: s.z - 0.35, a: s.a ?? Math.PI };
+  }
+  harbourSpot() { return { x: -111.6, z: 46.4, a: -2.2 }; }   // (by the ferry's board on the quay, facing the boat: travel.js CIT.ferry)
+  place() {
+    if (!this.on() || !this.f.c17_morning) return null;
+    const f = this.f;
+    if (!f.c17_letter) return this.houseSpot();
+    if (!P68 || !f.c17_arrived) return this.harbourSpot();
+    const R = this.game.rooms.p68; if (!R) return null;   // (read through the area: he waits hidden until it is built)
+    const L = P68_PIER.landing;
+    return { x: L.x + 1.6, z: L.z - 1.4, a: Math.PI - 0.6 };
+  }
+
+  // ---------------------------------------------------------------- the dinner's scene (fresh run)
+  // Called by the epilogue after the ending film (its finish), before the end card: `done` is showEnd.
+  dinner(done) {
+    if (!CH1718) { done(); return; }
+    if (this.f.c17_flare || !endingOn()) { this.f.c17_flare = true; done(); return; }
+    // (the film's Cinematic clears game.cine only after its finish() returns — and this is called from that finish — so
+    //  the scene starts a moment later; a second Cinematic started inside the first's finish would be dropped)
+    setTimeout(() => { if (this.game.cine) { this.f.c17_flare = true; done(); return; } this.play('dinner', done); }, 80);
+  }
+
+  // ---------------------------------------------------------------- update (free roam, in play only: Story.update)
+  update(dt) {
+    if (!this.on()) return;
+    const g = this.game, f = this.f;
+    if (!READY && !READY_P) this.fetch();
+    if (g.state !== 'play' || g.trans || g.cine) return;
+    const twinsen = !g.hero.body || g.hero.body === 'twinsen';
+    this._loadT += dt;
+    // 1b. an old save past the ending: the flare, the first time he is out by the harbour or by his house
+    if (!f.c17_flare) {
+      if (g.room || !twinsen || this._loadT < 4) return;
+      const h = g.hero.pos, home = g.world.houses?.[0]?.door;
+      const near = Math.hypot(h.x - POI.harbour.x, h.z - POI.harbour.z) < NEAR_HARBOUR || (home && Math.hypot(h.x - home.x, h.z - home.z) < NEAR_HOME);
+      if (!near) return;
+      if (!endingOn()) { f.c17_flare = true; g.updateObjective(); g.save(false); return; }
+      this.play('night');
+      return;
+    }
+    // 2. the morning: the next walk into the house, or a minute of play since the flare
+    if (!f.c17_morning) {
+      const inHouse = g.room?.id === 'house';
+      if (!inHouse) this._out = true;
+      if (twinsen) this._t += dt;
+      if ((inHouse && this._out) || this._t >= MORNING_AFTER) this.morning(inHouse);
+      return;
+    }
+    // 4. the ferry: landed on Principal Island with the letter
+    if (f.c17_letter && !f.c17_arrived && P68 && String(g.room?.id || '').startsWith('p68')) {
+      f.c17_arrived = true; this.story.refreshCast(); g.updateObjective(); g.save(false);
+      return;
+    }
+    // (?principal68=old: at the ferry's stop, once a visit, the line that it isn't running)
+    if (f.c17_letter && !P68 && !g.room) {
+      const p = g.travel?.points?.citadel_ferry, h = g.hero.pos;
+      const at = p && Math.hypot(h.x - p.x, h.z - p.z) < 5;
+      if (at && !this._toldFerry) { this._toldFerry = true; g.hud.toast('c17_toast_noferry'); }
+      if (!at && p && Math.hypot(h.x - p.x, h.z - p.z) > 12) this._toldFerry = false;
+    }
+  }
+  morning(inHouse) {
+    const g = this.game;
+    this.f.c17_morning = true;
+    this.story.refreshCast();
+    if (inHouse) { g.audio.play('thump'); setTimeout(() => g.audio.play('thump'), 260); g.hud.toast('c17_toast_knock'); }
+    g.updateObjective(); g.save(false);
+  }
+  // after a load: the morning's timer and the "back home" walk start again (nothing of them is saved but the flags)
+  applyFlags() { this._out = false; this._t = 0; this._loadT = 0; this._toldFerry = false; }
+
+  // ---------------------------------------------------------------- the envoy's talk
+  talk(npc) {
+    if (npc.def.id !== ID || !this.on()) return false;
+    const f = this.f, g = this.game, ep = this.epi;
+    if (!f.c17_letter) {
+      const lines = [['c17_envoy', 'c17_env_1'], ['zoe', 'c17_zoe_1'], ['c17_envoy', 'c17_env_2'], ['narrator', 'c17_letter'], ['hero', 'c17_tw_1'], ['c17_envoy', 'c17_env_3'],
+        ['zoe', 'c17_zoe_2'], ['arthur', 'c17_ar_1'], ['zoe', 'en_zoe_2'], ['hero', 'en_tw_2'], P68 ? ['c17_envoy', 'c17_env_4'] : ['c17_envoy', 'c17_env_4_off']];
+      g.audio.play('paper');
+      ep.chain(lines, () => { f.c17_letter = true; this.story.refreshCast({ walk: true }); g.updateObjective(); g.save(false); });
+      return true;
+    }
+    if (P68 && f.c17_arrived && String(g.room?.id || '').startsWith('p68')) { ep.chain([['c17_envoy', 'c17_env_island']]); return true; }
+    ep.chain([P68 ? ['c17_envoy', 'c17_env_wait'] : ['c17_envoy', 'c17_env_wait_off']]);
+    return true;
+  }
+
+  // ---------------------------------------------------------------- the objective's step, the star, the journal
+  step() {
+    if (!this.on() || !this.f.c17_flare) return '';
+    const f = this.f, e = this.epi;
+    if (!f.c17_morning) return e.sub(false, 'c17_obj_night');
+    if (!f.c17_letter) return e.sub(false, 'c17_obj_door');
+    if (P68 && f.c17_arrived) return '';
+    return e.sub(false, P68 ? 'c17_obj_ferry' : 'c17_obj_harbour');
+  }
+  markers() {
+    if (!this.on() || !this.f.c17_flare) return [];
+    const f = this.f, g = this.game, door = g.world.houses?.[0]?.door;
+    if (!f.c17_letter) {
+      if (g.room?.id === 'house') return f.c17_morning ? this.epi.stars(this.epi.starNpc(ID)) : [];
+      return door ? this.epi.stars(door) : [];
+    }
+    if (P68 && f.c17_arrived) return [];
+    const p = g.travel?.points?.citadel_ferry;
+    return p ? this.epi.stars({ x: p.x, z: p.z }) : [];
+  }
+  journal() {
+    if (!this.on() || !this.f.c17_flare) return [];
+    const f = this.f, out = [{ key: 'c17_j_flare', done: !!f.c17_letter }];
+    if (f.c17_letter) out.push({ key: P68 ? 'c17_j_letter' : 'c17_j_letter_off', done: P68 && !!f.c17_arrived });
+    return out;
+  }
+
+  // ---------------------------------------------------------------- the two short films
+  // 'dinner': at the table (the film's last frame), the lights twice, Zoé, Arthur at the window; out at the back window,
+  //           the evening pinned: the flare; Twinsen, Zoé. Ends at the table again; `done` (the end card).
+  // 'night':  wherever he stands by the harbour or his house, the night pinned: the flare; Twinsen twice. Back to play.
+  play(mode, done) {
+    const g = this.game, f = this.f, H = g.hero, W = g.world, R = g.rooms.house, dinner = mode === 'dinner';
+    const zoe = this.epi.npc('zoe'), arthur = this.epi.npc('arthur');
+    const ground = (x, z, y) => g.physics.groundAt(x, z, y);
+    const keepPin = LSKY.pinned;
+    const home = W.houses[0];
+    const homeOut = { x: home.door.x + Math.sin(home.ry) * 1.4, z: home.door.z + Math.cos(home.ry) * 1.4, a: home.ry };
+    const fl = flare(W.root, ground(EMB_FLARE.x, EMB_FLARE.z, 40));
+    const subs = [], caps = [], ev = [], at = (tt, fn) => ev.push({ t: tt, fn });
+    const say = (tt, id, key, d) => subs.push({ t: tt, d, who: t('n_' + id), color: C[id] || '#fff', text: t(key), voice: 'n_' + id });
+    const P = (pos, lk, fov = 44) => ({ pos, look: lk, fov });
+    // the flare's view: from a point, toward the flare's apex, the sky above the horizon in the upper two thirds
+    const toward = (from, back, up, side = 0) => {
+      const dx = EMB_FLARE.x - from.x, dz = EMB_FLARE.z - from.z, l = Math.hypot(dx, dz) || 1, ux = dx / l, uz = dz / l;
+      const gy = ground(from.x, from.z, 20);
+      const pos = V(from.x - ux * back - uz * side, gy + up, from.z - uz * back + ux * side);
+      const k = 60, rise = (FLARE_TOP - gy) / l;
+      return { pos, look: V(from.x + ux * k, gy + up + k * rise * 0.62, from.z + uz * k), ux, uz };
+    };
+    let shots, length, heroAt = null;
+    // (each lamp's own strength, taken once before the scene. The stove's glow is re-set from userData.base every frame by
+    //  its own updater (interiors.js), so the base is scaled with it and put back as it was.)
+    const lamp0 = new Map((R?.lights || []).map((l) => [l, { i: l.intensity, b: l.userData.base }]));
+    const lights = (k) => { for (const [l, s] of lamp0) { l.intensity = s.i * k; if (s.b != null) l.userData.base = s.b * k; } };
+    const expo = (k) => { const r = g.renderer?.renderer; if (r) r.toneMappingExposure = k; };
+    const fade = (on) => document.querySelector('#fade')?.classList.toggle('on', on);
+    if (dinner) {
+      length = 13.4;
+      const T = R.table, tb = (x, y, z) => V(T.x + x, y, T.z + z);
+      const inA = P(tb(-0.1, 2.05, 3.7), tb(-0.7, 1.15, -0.25), 40), inB = P(tb(-0.25, 1.95, 3.3), tb(-0.75, 1.2, -0.35), 38);
+      // out at the house's back window (its west side, toward the flare), at a standing eye's height
+      const back = { x: home.x - Math.sin(home.ry) * (home.d / 2 + 1.6), z: home.z - Math.cos(home.ry) * (home.d / 2 + 1.6) };
+      const o = toward(back, 0.5, 1.75), o2 = toward(back, 0.1, 1.8);
+      shots = [{ t0: 0, t1: 4.3, from: inA, to: inB }, { t0: 4.3, t1: length + 0.01, from: P(o.pos, o.look, 46), to: P(o2.pos, o2.look, 44) }];
+      at(0.0, () => { zoe && (zoe.rig.lookAt = null); });
+      // the lights: twice (the room's lamps nearly out and the picture's exposure down with them), a buzz
+      at(0.55, () => { lights(0.05); expo(0.32); g.audio.play('buzz'); });
+      at(0.68, () => { lights(1); expo(1); });
+      at(0.95, () => { lights(0.05); expo(0.3); });
+      at(1.22, () => { lights(1); expo(1); });
+      say(1.7, 'zoe', 'c17_zoe_see', 1.4);
+      at(1.7, () => { zoe?.rig.setFace?.('concerned', 0.8, 2.5); arthur?.rig.setFace?.('surprised', 0.9, 2); });
+      say(3.1, 'arthur', 'c17_ar_look', 1.3);
+      at(4.3, (c) => { heroAt = { x: H.pos.x, z: H.pos.z, a: H.angle }; g.exitRoom(homeOut, true, true); H.rig.root.visible = false; if (H.shadow) H.shadow.visible = false; LSKY.pin('dusk'); c.focus = o.pos.clone(); });
+      at(4.6, () => fl.launch(0));
+      say(6.3, 'hero', 'c17_tw_flare', 2.8);
+      say(9.4, 'zoe', 'c17_zoe_morning', 3.2);
+      at(length - 0.75, () => fade(true));
+    } else {
+      length = 10.2;
+      // he turns toward the sea; the camera behind his shoulder
+      const h0 = { x: H.pos.x, z: H.pos.z };
+      const o = toward(h0, 4.4, 2.3, 1.3), o2 = toward(h0, 3.6, 2.1, 1.1);
+      shots = [{ t0: 0, t1: length + 0.01, from: P(o.pos, o.look, 48), to: P(o2.pos, o2.look, 46) }];
+      at(0.0, () => { LSKY.pin('night'); H.angle = Math.atan2(o.ux, o.uz); H.rig.play('idle'); H.sync?.(); });
+      caps.push({ t: 0.3, d: 3.2, text: t('c17_cap_later'), sub: t('c17_cap_later_sub') });
+      at(0.9, () => fl.launch(0));
+      say(3.9, 'hero', 'c17_tw_flare', 2.8);
+      say(7.0, 'hero', 'c17_tw_morning', 2.6);
+      at(length - 0.7, () => fade(true));
+    }
+    const tracks = [{ t0: 0, t1: length, fn: (k, n, dt) => { fl.update(dt); if (!dinner || n < 4.3) { if (dt > 0) H.rig.update(dt, 0); H.sync?.(); } } }];
+    const cine = new Cinematic(g, {
+      length, events: ev, tracks, shots, subs, caps,
+      async prepare(c) {
+        if (dinner) {
+          for (const a of [zoe, arthur]) if (a) { a.controlled = true; a.setPresent(true); }
+          if (g.room !== R) g.enterRoom('house', null, true, true);
+        } else c.focus = null;
+      },
+      finish: (skipped) => {
+        LSKY.pin(keepPin);
+        lights(1); expo(1);
+        fl.dispose();
+        f.c17_flare = true;
+        if (dinner) {
+          if (g.room !== R) g.enterRoom('house', heroAt || null, true, true);
+          H.rig.root.visible = true; if (H.shadow) H.shadow.visible = true;
+          for (const a of [zoe, arthur]) if (a) a.controlled = false;
+          const cam = g.camera, E = shots[0].to;
+          cam.position.copy(E.pos); cam.up.set(0, 1, 0); cam.lookAt(E.look); cam.fov = E.fov; cam.updateProjectionMatrix(); g.camRig.look.copy(E.look);
+        }
+        // (played out, the last frame is black: lifted once the world is back as it was)
+        setTimeout(() => fade(false), 60);
+        this.scene = null;
+        g.save(false);
+        if (dinner) { done?.(skipped); return; }
+        // (back to play where he stood, as the opening hands back: prologue.js afterOpening)
+        g.hud.show(true);
+        document.querySelector('#touch')?.classList.toggle('hidden', !g.touch);
+        g.camRig.override = null;
+        g.setState('play');
+        g.updateObjective();
+      },
+    });
+    cine.c17 = { mode, flare: fl };   // (for the probe)
+    this.scene = cine;
+    cine.start();
+    return cine;
+  }
+}
+
+// ---------------------------------------------------------------- the flare
+// A red star on a smoke trail, rising from the far island to ~75 m and drifting down: one core, one additive glow sprite,
+// one instanced trail of puffs; no light of its own, unfogged (it is a light in the sky, seen past the fog's end). Built
+// for its scene and disposed with it.
+const FLARE_TOP = 78;
+let GLOW = null;
+function glowTex() {
+  if (GLOW) return GLOW;
+  const c = document.createElement('canvas'); c.width = c.height = 64;
+  const x = c.getContext('2d'), gr = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+  gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.2, 'rgba(255,200,180,0.9)'); gr.addColorStop(0.5, 'rgba(255,80,50,0.35)'); gr.addColorStop(1, 'rgba(255,40,20,0)');
+  x.fillStyle = gr; x.fillRect(0, 0, 64, 64);
+  GLOW = new THREE.CanvasTexture(c); GLOW.colorSpace = THREE.SRGBColorSpace;
+  return GLOW;
+}
+function flare(root, gy) {
+  const g = new THREE.Group(); g.name = 'c17flare'; g.visible = false; root.add(g);
+  const core = new THREE.Mesh(new THREE.SphereGeometry(0.9, 10, 8), new THREE.MeshBasicMaterial({ color: '#ffd0c0', fog: false }));
+  const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex(), color: '#ff4a30', blending: THREE.AdditiveBlending, depthWrite: false, fog: false, transparent: true }));
+  const N = 28, puffs = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 7, 5), new THREE.MeshBasicMaterial({ color: '#e8c8c0', transparent: true, opacity: 0.32, depthWrite: false, fog: false }), N);
+  puffs.count = 0; puffs.frustumCulled = false;
+  g.add(core, glow, puffs);
+  const y0 = Math.max(gy, 0) + EMB_FLARE.y, pts = [], m = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(), p = new THREE.Vector3();
+  let age = -1, drop = 0;
+  const pos = (a) => {
+    const up = a < 2.6 ? (1 - (1 - a / 2.6) ** 2.2) : 1;
+    drop = a > 2.6 ? (a - 2.6) * 1.3 : 0;
+    return [EMB_FLARE.x + a * 1.1, y0 + (FLARE_TOP - y0) * up - drop, EMB_FLARE.z - a * 0.5];
+  };
+  return {
+    launch() { age = 0; g.visible = true; pts.length = 0; },
+    update(dt) {
+      if (age < 0) return;
+      age += dt;
+      const [x, y, z] = pos(age);
+      core.position.set(x, y, z); glow.position.set(x, y, z);
+      const fl = 1 + 0.18 * Math.sin(age * 31) + 0.1 * Math.sin(age * 17.3);
+      const k = Math.min(1, age / 0.25);
+      glow.scale.setScalar((age < 2.6 ? 9 : 15) * fl * k); core.scale.setScalar(k);
+      if (age < 3.4 && (!pts.length || age - pts[pts.length - 1][3] > 0.11) && pts.length < N) pts.push([x, y, z, age]);
+      for (let i = 0; i < pts.length; i++) {
+        const [px, py, pz, t0] = pts[i], a = age - t0;
+        s.setScalar(0.6 + a * 0.55); p.set(px + a * 0.35, py + a * 0.15, pz);
+        m.compose(p, q, s); puffs.setMatrixAt(i, m);
+      }
+      puffs.count = pts.length; puffs.instanceMatrix.needsUpdate = true;
+      puffs.material.opacity = 0.32 * Math.max(0, 1 - Math.max(0, age - 5) / 6);
+    },
+    get y() { return core.position.y; },
+    get on() { return age >= 0; },
+    obj: g,
+    dispose() { g.parent?.remove(g); core.geometry.dispose(); core.material.dispose(); glow.material.dispose(); puffs.geometry.dispose(); puffs.material.dispose(); },
+  };
+}

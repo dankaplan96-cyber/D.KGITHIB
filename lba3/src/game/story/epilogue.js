@@ -9,6 +9,8 @@ const LIGHTHOUSE_DOOR = { x: -107.5, z: 94.2 };   // (as network.js: the lamp ro
 import '../text/ch3.js';
 import { sleepersScene } from './balances.js';   // (EXP-3: the Cradle Hall before the end card, the expanded campaign)
 import { playEnding, endingOn } from './ending.js';   // (#13: the ending film before the end card)
+import { Ch17Entry } from './ch17entry.js';   // (CH17-ENTRY: the flicker and the flare after the film, the envoy, the ferry; ?ch1718=old none)
+import { buildEmbassyView } from '../embassy17.js';   // (CH17-ENTRY: the embassy in scaffolding, seen from Citadel's harbour, chapter 9 on)
 
 const LINES = {
   gilbert: 'ep_gilbert', mira: 'ep_mira', doran: 'ep_doran', pippa: 'ep_pippa', tim: 'ep_tim', lulu: 'ep_lulu', xil: 'ep_xil', arthur: 'ep_arthur', zoe: 'ep_zoe_idle',
@@ -16,6 +18,9 @@ const LINES = {
 
 export class Epilogue extends ChapterBase {
   on() { return this.reached(); }
+  // CH17-ENTRY (story/ch17entry.js): the way into chapter 17, asked from this chapter's own hooks
+  get c17() { return (this._c17 ??= new Ch17Entry(this)); }
+  decorate() { if (this.once('embassy17')) buildEmbassyView(this.game.world, this.game); }
 
   // EPILOGUE-HOME (the campaign): four days on, everyone the later chapters moved is back where they live, and has a
   // word about it (idle_<id>_home, said through baseTalk where the epilogue has no line of its own). Before, the last
@@ -25,6 +30,7 @@ export class Epilogue extends ChapterBase {
   // in the world at all. (Each spot is read from its own area: an area not built yet makes him wait for it, refreshCast.)
   place(id) {
     // (VESK-CELL: the council guard at the holding room's bars is the epilogue's own; nobody before it)
+    if (id === 'c17_envoy') return this.c17.place();
     if (id === 'vc_guard') { if (!this.on()) return null; const s = this.game.rooms.zcell?.npcSpots?.guard; return s ? { ...s } : null; }
     if (!this.on()) return undefined;
     const g = this.game, R = g.rooms, W = g.world;
@@ -83,7 +89,8 @@ export class Epilogue extends ChapterBase {
       this.f.ep_dinner = true;
       g.save(false);
       // (#13: the ending film after the dinner — and after the Cradle Hall in the expanded campaign —, then the end card)
-      const end = () => this.film(() => this.showEnd());
+      // (CH17-ENTRY: after the film, the lights flicker and the flare rises; then the card: ch17entry.js dinner)
+      const end = () => this.film(() => this.c17.dinner(() => this.showEnd()));
       if (!sleepersScene(this, end)) end();
     });
   }
@@ -99,7 +106,7 @@ export class Epilogue extends ChapterBase {
   // as the player chose. Hero.update shows it again each play frame, so until the dinner is over it is hidden again
   // after that (update() below).
   sheathe() { const m = this.game.hero.swordMesh; if (m) m.visible = false; }
-  update() { if (this.on() && !this.f.ep_dinner) this.sheathe(); }
+  update(dt) { if (this.on() && !this.f.ep_dinner) this.sheathe(); this.c17.update(dt); }
   showEnd() {
     const g = this.game;
     g.setState('ending');
@@ -130,11 +137,12 @@ export class Epilogue extends ChapterBase {
   npcDefs() {
     const s = this.game.regions?.built?.('zcell')?.npcSpots?.guard;
     // (dress 0: the council guard's own uniform, keeper_b's, set here so nobody else's numbered dress moves: DRESS-1)
-    return [{ id: 'vc_guard', name: 'n_vc_guard', char: 'keeper_b', dress: 0, color: '#9098e0', ...(s ? { x: s.x, z: s.z, angle: s.a } : { x: 0, z: 0, angle: 0, pending: true }) }];
+    return [...this.c17.npcDefs(), { id: 'vc_guard', name: 'n_vc_guard', char: 'keeper_b', dress: 0, color: '#9098e0', ...(s ? { x: s.x, z: s.z, angle: s.a } : { x: 0, z: 0, angle: 0, pending: true }) }];
   }
   cellProps() { this.game.regions?.built?.('zcell')?.setReadings?.(this.on() && !!this.f.c3_veskHelped); }
   regionBuilt(ids) { if (ids.includes('zcell')) this.cellProps(); }
   talkFirst(npc) {
+    if (this.c17.talk(npc)) return true;
     if (!this.on() || this.game.room?.id !== 'zcell') return false;
     const id = npc.def.id, f = this.f, helped = !!f.c3_veskHelped;
     if (id === 'vc_guard') { this.chain([['vc_guard', 'ep_vc_guard']]); return true; }
@@ -155,7 +163,7 @@ export class Epilogue extends ChapterBase {
     this.chain([[npc.def.id, key]]);
     return true;
   }
-  applyFlags() { this.game.world.bunting?.setVisible(this.on()); if (this.on()) this.game.world.station?.setActive?.(true); this.cellProps(); } // (the bore runs as a shield: the heat posts glow again; VESK-CELL: his readings pinned up)
+  applyFlags() { this.c17.applyFlags(); this.game.world.bunting?.setVisible(this.on()); if (this.on()) this.game.world.station?.setActive?.(true); this.cellProps(); } // (the bore runs as a shield: the heat posts glow again; VESK-CELL: his readings pinned up)
   // (Citadel's town doors, and the two rooms where someone waits with a word after the ending: Baldino's workshop on
   //  Zeelich and Sefa's dome in the Hamalayi; their doors belonged to their chapters only, so Baldino stood at his bench
   //  behind a door with no prompt. Their exits are the chapters' own: Story.exitTo looks back through them.)
@@ -193,11 +201,13 @@ export class Epilogue extends ChapterBase {
     this.chain([['hero', 'ep_lighthouse']]);
     return true;
   }
-  objective() { return this.goal(this.f.ep_dinner ? 'ep_obj_free' : 'ep_obj_home'); }
+  objective() { return this.goal(this.f.ep_dinner ? 'ep_obj_free' : 'ep_obj_home') + this.c17.step(); }
+  markers() { return this.c17.markers(); }
   journal() {
     const f = this.f, out = [{ key: 'ep_j_home', done: !!f.ep_dinner }];
     // (VESK-CELL: after the dinner, where he is held, until the visit; then what he said)
     if (f.ep_dinner) out.push({ key: f.ep_vcell ? (f.c3_veskHelped ? 'ep_j_vcell_h' : 'ep_j_vcell_l') : 'ep_j_vcell', done: !!f.ep_vcell });
+    out.push(...this.c17.journal());
     return out;
   }
 }
