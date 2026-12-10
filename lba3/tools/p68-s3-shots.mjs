@@ -21,11 +21,11 @@ await menu(page, 'new');
 await ev(() => { const G = game; G.testFreeze = true; G.settings.camera = 'follow'; G.settings.camDist = 'far'; G.settings.qualityAuto = false; G.applySettings?.(); G.renderer.setAutoRes?.(false); G.step(0.5); });
 await ev(() => { document.querySelectorAll('#hud, .hud, #minimap, .tip, #tips').forEach((e) => { e.style.visibility = 'hidden'; }); });
 const AT = { x: 5200, z: -2400 };
-const draws = async () => ev(() => { const R = game.renderer.renderer; R.info.autoReset = false; R.info.reset(); game.renderer.render(); const o = { calls: R.info.render.calls, tris: R.info.render.triangles }; R.info.autoReset = true; return o; });
+const draws = async () => ev(() => { game.room?.p68s7b?.cull?.(game.camera); const R = game.renderer.renderer; R.info.autoReset = false; R.info.reset(); game.renderer.render(); const o = { calls: R.info.render.calls, tris: R.info.render.triangles }; R.info.autoReset = true; return o; });
 const go = async (room) => ev((room) => { game.regions.ensure(room, 'shots'); game.enterRoom(room, null, true, true); game.doorCool = 999; for (let i = 0; i < 40; i++) game.step(0.05); return game.room?.id; }, room);
 const ONLY = process.env.ONLY || '';   // (ONLY=16: that picture alone; the others' numbers in stats.json are kept)
 const stats = ONLY && fs.existsSync(`${OUT}/stats.json`) ? JSON.parse(fs.readFileSync(`${OUT}/stats.json`, 'utf8')) : {};
-const save = async (name) => { await page.waitForTimeout(250); await ev(() => game.renderer.render()); await page.screenshot({ path: `${OUT}/${name}.jpg`, quality: 88, timeout: 600000 }); };
+const save = async (name) => { await page.waitForTimeout(250); await ev(() => { game.room?.p68s7b?.cull?.(game.camera); game.renderer.render(); }); await page.screenshot({ path: `${OUT}/${name}.jpg`, quality: 88, timeout: 600000 }); };
 console.log('enter', await go('p68'));
 await page.waitForTimeout(4000);   // (the kits' exports and the people's models fetched)
 await ev(() => { game.hero.pos.set(5200 - 6, 1, -2400 + 72); for (let i = 0; i < 45; i++) game.step(1); });
@@ -85,6 +85,18 @@ await cam('36-mill-yard', [-84, 5, 60], [-95, 2, 48]);
 await cam('37-north-fields', [0, 7, -34], [-30, 0.5, -46], null, true);   // (the farm stands on the terrace: heights over its ground)
 await cam('38-quay-cargo', [-36, 4.5, 62], [-48, 1.5, 74]);
 await cam('39-fountain', [-11, 4.2, 24], [-3, 1.0, 32]);
+// (stage 7b: the paving's edges close by, low over the ground; the market from above; the lawns filled; the island from above)
+await cam('40-pave-east', [14, 1.8, 47.5], [4, 0.2, 51], null, true);
+await cam('41-pave-west', [-22, 1.8, 47.2], [-13, 0.1, 44.6], null, true);
+await cam('42-pave-fountain', [-9.5, 1.7, 27], [-3, 0.2, 32], null, true);
+await cam('43-market-above', [-6, 24, 62], [-6, 0, 46]);
+await cam('44-pave-west-far', [-6.5, 1.5, 50.5], [-16, 0.1, 43.5], null, true);
+// (stage 7b: the lawns filled, principal68s7b.js lawns7b; an overview from above)
+await cam('45-orchard', [77.9, 3.2, 51.1], [93.2, 1.2, 53.9], null, true);
+await cam('46-bowling-green', [39, 4.2, -13], [26, 0.4, -26], null, true);
+await cam('47-hay-meadow', [95.5, 3.6, -21], [110, 0.8, -37], null, true);
+await cam('48-hedgerow', [-38, 3.4, -54], [-42, 1.0, -68], null, true);
+await cam('49-above', [62, 116, 14], [62, 0, 12.5]);   // (from above the east half: the bowling green and the hay meadow at the top, the market, the fountain and the orchard below)
 if (!ONLY) { console.log('enter', await go('p68_tavern')); await page.waitForTimeout(600);
  const r = await ev(() => { const G = game, H = G.hero; for (let t = 0; t < 2; t += 0.05) { H.angle = Math.PI; G.step(0.05); } return { room: G.room?.id, keeper: !!G.npcs.find((n) => n.def.id === 'p68_pember')?.present }; }); const d = await draws(); stats['17-tavern-room'] = { ...r, ...d }; await save('17-tavern-room'); console.log('17-tavern-room', JSON.stringify(stats['17-tavern-room'])); }
 if (!process.env.NOCIT && !ONLY) for (const [n, x, z, a] of [['cit-square', -42, 4, Math.PI], ['cit-twinsen-street', -44, 70, Math.PI], ['cit-harbour', -88, 40, Math.PI * 0.5]]) {

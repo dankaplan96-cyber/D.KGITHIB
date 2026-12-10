@@ -26,7 +26,8 @@ import { pm, tm, bbox, cyl, cached, VC, Batch } from './kit.js';
 import { mergeStatic } from '../engine/merge.js';
 import { treeGeometry } from './vegetation.js';
 import { P68S6 } from './principal68s6.js';   // (stage 6: the trees' coarse variant, as stage 4's groves)
-import { S7_KITCELL } from './principal68s7.js';   // (stage 7: the kits' pieces merged in cells)
+import { S7_KITCELL, S7_ON } from './principal68s7.js';   // (stage 7: the kits' pieces merged in cells)
+import { P68S7B, mergeKits7b, conformPiece } from './principal68s7b.js';   // (stage 7b: the cells' kit materials folded into one)
 import { LSKY } from '../engine/lightsky.js';
 import { quiet613 } from './doors613.js';   // (DOORS-613: the drawn doors that said nothing get a prompt and a line)
 
@@ -42,9 +43,9 @@ function placer(yAt, addBox, ext = null) {   // (ext, stage 3: more kits' tables
   const list = [], KC = ext ? { ...KCOL0, ...ext.cols } : KCOL0;
   const place = (name, x, z, ry = 0, o = {}) => {
     const K = KC[name], y = o.y ?? yAt(x, z) + (o.dy || 0), cs = Math.cos(ry), sn = Math.sin(ry);
-    list.push({ name, x, y, z, ry, rz: o.rz || 0, kit: K.k, flat: !!o.flat });   // (flat, stage 7: paving, no shadow of its own)
+    list.push({ name, x, y, z, ry, rz: o.rz || 0, kit: K.k, flat: !!o.flat, ...(o.conform ? { conform: o.conform } : {}), ...(o.s ? { s: o.s } : {}) });   // (flat, stage 7: paving, no shadow of its own; conform, stage 7b: laid on the ground's shape)
     const at = (lx, lz) => [x + cs * lx + sn * lz, z - sn * lx + cs * lz];
-    // (a collider under a head's height only; a plate lower than a step is walked over)
+    // (a collider under a head's height only; a plate lower than a step is walked over. o.s, stage 7b: the piece scaled, its colliders not: give col false and one's own)
     if (o.col !== false) for (const [cx, cy, cz, w, h, d, cr] of K.c) { if (cy >= 1.6 || cy + h < 0.25) continue; const [wx, wz] = at(cx, cz); addBox(wx, wz, w / 2, d / 2, ry + cr, y + cy + h); }
     return { x, y, z, ry, spot: (n) => { const s = K.s[n], [wx, wz] = at(s[0], s[2]); return [wx, y + s[1], wz]; } };
   };
@@ -52,10 +53,12 @@ function placer(yAt, addBox, ext = null) {   // (ext, stage 3: more kits' tables
   const build = (parent) => Promise.all([loadKit122(), loadKit126(), ...(ext ? ext.load() : [])]).then(() => {
     const G = new THREE.Group(); G.name = 'p68kits'; parent.add(G);
     for (const p of list) {
-      const m = (p.kit === 122 ? kit122 : p.kit === 126 ? kit126 : ext.piece[p.kit])(p.name); if (!m) continue;
-      m.position.set(p.x, p.y, p.z); m.rotation.set(0, p.ry, p.rz, 'YXZ'); if (p.flat) m.traverse((c) => { c.castShadow = false; }); G.add(m);
+      const pf = p.kit === 122 ? kit122 : p.kit === 126 ? kit126 : ext.piece[p.kit];
+      if (p.conform) { const c = conformPiece(p, pf, yAt); if (c) G.add(c); continue; }   // (stage 7b: paving, principal68s7b.js)
+      const m = pf(p.name); if (!m) continue;
+      m.position.set(p.x, p.y, p.z); m.rotation.set(0, p.ry, p.rz, 'YXZ'); if (p.s) m.scale.setScalar(p.s); if (p.flat) m.traverse((c) => { c.castShadow = false; }); G.add(m);
     }
-    mergeStatic(G, S7_KITCELL ? { cell: S7_KITCELL } : {});
+    if (S7_ON && P68S7B && S7_KITCELL) mergeKits7b(G, S7_KITCELL); else mergeStatic(G, S7_KITCELL ? { cell: S7_KITCELL } : {});
     return G;
   }).catch(() => null);
   return { place, build, list };

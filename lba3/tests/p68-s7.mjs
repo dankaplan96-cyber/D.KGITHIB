@@ -40,13 +40,13 @@ const state = (ev) => ev(() => { const R = game.room; return { s7: R.p68s7 ? { w
   await browser.close();
 }
 { // ------------------------------------------------------------ B
-  const { browser, ev, page, errs } = await boot('');
+  const { browser, ev, page, errs } = await boot(process.env.QS || '');   // (QS: switches to compare, e.g. `&p68s7b=old`)
   const s = await state(ev), c = s.s7?.count || {}, c4 = s.c4 || {};
   check('B everything found its place (no warning of stages 3–7)', !!s.s7 && !s.s7.warn.length && !s.w3.length && !s.w4.length && !s.w5.length && !s.w6.length, s.s7 && [s.s7.warn, s.w3, s.w4, s.w5, s.w6]);
   check('B what stands: 3 stalls, 6 carts, 4 benches, 2 fields, 2 gardens, 2 derricks, 2 stacks, the ladder, the mended fence, 2 washing lines', c.stall === 3 && c.cart === 6 && c.bench === 4 && c.field === 2 && c.garden === 2 && c.derrick === 2 && c.stack === 2 && c.ladder === 1 && c['mended fence'] === 1 && c.washing === 2, c);
   check("B the island's own pieces (kit 146): the fountain on cobbles, the well, 2 lamp-posts, the signpost, the notice board, paving", c['kit k146greenFountain'] === 1 && c['kit k146drinkingWell'] === 1 && c['kit k146lampPost'] === 2 && c['kit k146signpost'] === 1 && c['kit k146noticeBoard'] === 1 && c['tile cobbleTile'] === 9 && s.s7.pave.laid >= 30, { pave: s.s7?.pave, at: s.s7?.at });
   check("B stage 4's scatter still over its floors (trees ≥ 80, bushes ≥ 150, boulders ≥ 50, flowers ≥ 3000, tufts ≥ 2000)", c4.tree >= 80 && c4.bush >= 150 && c4.boulder >= 50 && c4.flower >= 3000 && c4.tuft >= 2000, c4);
-  check("B stage 6's residents and stage 7's thirteen (38)", s.n === 38, s.n);
+  check("B stage 6's residents and stage 7's thirteen (38; 42 with stage 7b's four, tests/p68-s7b.mjs)", s.n === (/[?&]p68s7b(lawn)?=old\b/.test(process.env.QS || '') ? 38 : 42), s.n);
   const w = await ev(() => { const G = game, out = {};
     for (const [name, from, to] of [['the quay → up the street, through the market', [-6, 70], [-5, 40]], ['the market → between the stalls', [-6, 50], [1.6, 50.6]], ['the street → the west lane → the mended fence', [-12, 36], [-68.3, 35.6]],
       ['the street → the fountain', [-8, 38], [-3.4, 35.2]], ['the east lane → the bandstand', [30, 17], [66, 46]], ['the upper terrace → the north fields', [-20, -20], [-6, -33.8]]]) {
@@ -63,13 +63,13 @@ const state = (ev) => ev(() => { const R = game.room; return { s7: R.p68s7 ? { w
       for (const [rk, r] of Object.entries(n.def.rounds || {})) for (const s of r) { if (s.unresolved) out.stops.push(n.def.id + '/' + rk + '/' + s.id + ' unresolved'); else if (!s.door && !nav.walkable(s.x, s.z)) out.stops.push(n.def.id + '/' + rk + '/' + s.id); } }
     // (residents are simulated near the hero: stand by each in turn, 30 s at a time, four rounds)
     for (let rnd = 0; rnd < 4; rnd++) for (const n of N.filter(Boolean)) { G.hero.pos.set(n.pos.x + 6, G.physics.groundAt(n.pos.x + 6, n.pos.z + 6, 9), n.pos.z + 6); G.hero.prevPos.copy(G.hero.pos); for (let i = 0; i < 300; i++) G.step(0.1); }
-    for (const n of N.filter(Boolean)) { const log = n.log || []; out.reached[n.def.id] = log.filter((s) => / at /.test(s)).length; out.rescued[n.def.id] = n.rescues || 0; if (!n.inside && n.pos.y < 0.3) out.low.push(n.def.id); }
+    for (const n of N.filter(Boolean)) { const log = n.log || []; out.reached[n.def.id] = log.filter((s) => / at /.test(s)).length; out.rescued[n.def.id] = n.rescues || 0; if (n.rescues) (out.rlog ||= {})[n.def.id] = log.slice(-14); if (!n.inside && n.pos.y < 0.3) out.low.push(n.def.id); }
     return out; }, IDS);
   check('C the thirteen residents are in the cast', d.missing.length === 0, d.missing);
   check('C each has a name and a line, in English and in Hebrew', d.text.length === 0, d.text);
   check('C every stop of every round on walkable ground', d.stops.length === 0, d.stops);
   check('C each reached a stop and went on (two or more arrivals)', Object.values(d.reached).length === 13 && Object.values(d.reached).every((n) => n >= 2), d.reached);
-  check('C nobody had to be rescued, nobody in the sea', Object.values(d.rescued).every((n) => !n) && !d.low.length, [d.rescued, d.low]);
+  check('C nobody had to be rescued, nobody in the sea', Object.values(d.rescued).every((n) => !n) && !d.low.length, [d.rescued, d.low, d.rlog]);
   // ---------------------------------------------------------- D
   const tk = await ev(() => {
     const G = game, n = G.npcs.find((q) => q.def.id === 'p68_baker');

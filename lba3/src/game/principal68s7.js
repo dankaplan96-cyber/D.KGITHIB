@@ -21,6 +21,7 @@ import { cached, pm } from './kit.js';
 import { smoothstep, distToSegment } from '../engine/math.js';
 import { P68S6 } from './principal68s6.js';
 import { KCOL7 } from './principal68s7cols.js';
+import { P68S7B, FLOORS7B, keepStone, TINT7B, coverCull, lawns7b } from './principal68s7b.js';   // (stage 7b: the paving laid into the ground)
 import { loadProps130, props130 } from './props130.js';
 import { loadProps133, props133 } from './props133.js';
 import { loadProps134, props134 } from './props134.js';
@@ -29,6 +30,8 @@ import { makeKit } from './kitpack.js';
 
 export const P68S7 = typeof location === 'undefined' || !/[?&]p68s7=old\b/.test(location.search);
 export const S7_ON = P68S7 && P68S6;   // (stage 6's switch already asks for every stage before it)
+export const S7B_ON = S7_ON && P68S7B;   // (stage 7b, principal68s7b.js; `?p68s7b=old`: stage 7 as merged)
+const LAWN7B = S7B_ON && (typeof location === 'undefined' || !/[?&]p68s7blawn=old\b/.test(location.search));   // (`&p68s7blawn=old`: stage 7b without its lawns and their four residents, to weigh them)
 // the kits' pieces of every stage merged in cells of this many metres (principal68s2.js placer build), not one mesh per kit
 // material for the whole island: a view draws the cells in front of it only (`&p68s7cell=N` to compare; 0: as stage 6)
 export const S7_KITCELL = !S7_ON ? 0 : typeof location === 'undefined' ? 64 : +(/[?&]p68s7cell=(\d+)/.exec(location.search)?.[1] ?? 64);
@@ -66,7 +69,8 @@ export function s7LaneD(x, z) {
 export function s7PathAt(x, z) {
   let s = 0, k = 0;
   for (const q of S7_LANES) { const d = distToSegment(x, z, q[0], q[1], q[2], q[3]), v = smoothstep(q[4] + 0.7, q[4] - 0.5, d); if (v > s) { s = v; k = q[5]; } }
-  for (const r of S7_APRONS) { if (r[4]) continue; const v = smoothstep(0.7, -0.5, rectD(x, z, r) - (r[0] < x && x < r[2] && r[1] < z && z < r[3] ? 0.5 : 0)); if (v > s) { s = v; k = 1; } }
+  for (const r of S7_APRONS) { if (r[4] || S7B_ON) continue;   // (stage 7b: no floor painted as paving; its worn band instead, principal68s7b.js s7bWearAt)
+    const v = smoothstep(0.7, -0.5, rectD(x, z, r) - (r[0] < x && x < r[2] && r[1] < z && z < r[3] ? 0.5 : 0)); if (v > s) { s = v; k = 1; } }
   return [s, k];
 }
 // off the lanes and aprons by `pad` (stages 4–6's scatter keeps off them; principal68s3.js)
@@ -86,8 +90,8 @@ export const EXT7 = {
 const BENCH146 = { seatY: 0.47, back: -0.21, front: 0.21 };
 
 export function dressS7({ gy, col, clear, offPath, stops = [], ox = 0, oz = 0 }) {
-  const state = { warn: [], count: {}, spots: {}, taken: [], at: {}, pave: { laid: 0, left: 0 } };
-  const add = (k) => { state.count[k] = (state.count[k] || 0) + 1; };
+  const state = { warn: [], count: {}, count7b: {}, spots: {}, taken: [], at: {}, pave: { laid: 0, left: 0 } };
+  let into = state.count; const add = (k) => { into[k] = (into[k] || 0) + 1; };   // (stage 7b's lawns count into count7b)
   const near = (list, x, z, r) => list.some(([a, b]) => Math.hypot(a - x, b - z) < r);
   // what must stay clear: Hessa and Lio's places, the ferry's landing and the pier, the region's safe and sample points
   // (principal68.js R.npcSpots, R.spawn, R.safe, R.sample, in local metres)
@@ -124,6 +128,7 @@ export function dressS7({ gy, col, clear, offPath, stops = [], ox = 0, oz = 0 })
     const spot = (key, x, z, a) => { state.spots[key] = [x, z, a]; mine.push([x, z]); };
     const C = (hex, r = 0.85) => pm(hex, r);
     const CYL = (seg) => cached('p68s4cyl' + seg, () => new THREE.CylinderGeometry(1, 1, 1, seg));
+    const CONE = (seg) => cached('p68s7bcone' + seg, () => new THREE.ConeGeometry(1, 1, seg));
     const still = (m) => { m.castShadow = false; return m; };
     const kitP = (name, x, z, ry = 0, o = {}) => { const p = place(name, x, z, ry, o); add('kit ' + name); return p; };
 
@@ -222,7 +227,18 @@ export function dressS7({ gy, col, clear, offPath, stops = [], ox = 0, oz = 0 })
     // paving (kit 146's 2 m tiles, which meet without a seam): nx x nz tiles from (x0, z0), each on the ground's plane (tilted
     // about its steeper axis) a little sunk, so its top stands 1.5 cm proud. A tile the ground bends under (more than 1.2 cm
     // off its plane) is left out, and with it the floor's ragged part: the paint under it (principal68.js, the aprons) is paving already
+    // (stage 7b: every tile laid, each stone on the ground's shape, the outline worn ragged: principal68s7b.js)
+    const pave7b = (kind, x0, z0, nx, nz, seed, F) => {
+      const r = rng(seed), cnt = state.pave.stones ??= { stones: 0, sample: [] };
+      for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) {
+        const x = x0 + 1 + i * 2, z = z0 + 1 + j * 2, v = Math.floor(r() * 3), ry = Math.floor(r() * 4) * PI / 2;
+        place('k146' + kind + v, x, z, ry, { y: gy(x, z), col: false, flat: true, conform: { keep: (a, b) => keepStone(F, a, b), tint: TINT7B[kind], count: cnt } });
+        state.pave.laid++; add('tile ' + kind);
+      }
+      return { i0: 0, j0: 0, i1: nx - 1, j1: nz - 1, n: nx * nz };
+    };
     const pave = (kind, x0, z0, nx, nz, seed) => {
+      if (S7B_ON) return pave7b(kind, x0, z0, nx, nz, seed, FLOORS7B.find((F) => F[0] === 'rect' ? Math.abs(F[1] - x0) < 0.01 && Math.abs(F[2] - z0) < 0.01 : Math.hypot(F[1] - x0 - nx, F[2] - z0 - nz) < 0.6) || FLOORS7B[0]);
       const r = rng(seed), fits = [];
       for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) {
         const x = x0 + 1 + i * 2, z = z0 + 1 + j * 2, h = (a, b) => gy(x + a, z + b);
@@ -341,6 +357,8 @@ export function dressS7({ gy, col, clear, offPath, stops = [], ox = 0, oz = 0 })
     }
     // ================================================================ the tavern's lawn: a cart of barrels by its side wall
     { const p = find('tavern cart', 10.2, 31.6, 1.2, {}, 3); if (p) cart(p[0], p[1], 0.5, 'crates'); }
+    // ================================================================ stage 7b: the big lawns filled (principal68s7b.js)
+    if (LAWN7B) { into = state.count7b; lawns7b({ find, room, why, frame, kitP, bench, bed, fence, ladder, cart, box, put, ico, leaf, leaf2, CYL, CONE, C, gy, col, take, spot, add, rng, warn: state.warn }); into = state.count; }
     // ---- the lanes are paint: nothing built before them may stand on one (a house, a wall, a fence). Listed if it does
     const hit = [];
     for (const [x0, z0, x1, z1, hw] of S7_LANES) { const L = Math.hypot(x1 - x0, z1 - z0); for (let t = 0; t <= L; t += 1) { const x = x0 + (x1 - x0) * t / L, z = z0 + (z1 - z0) * t / L;
@@ -382,6 +400,13 @@ export function dressS7({ gy, col, clear, offPath, stops = [], ox = 0, oz = 0 })
       { id: 'p68_farmhand', char: 'farmerA', speed: 1.0, color: '#c8e0b0', rounds: all(at('nf_f1_a', 'fh_f1a', 'tend', [14, 20]), at('nf_f1_b', 'fh_f1b', 'tend', [12, 18]), at('nf_f2_a', 'fh_f2', 'tend', [14, 20], { gest: ['sigh'] }), at('nf_well', 'fh_well', 'dip', [6, 9], { carry: 'can' })) },
       // the east lawn: a Grobo girl between the flowers, the garden and the bench
       { id: 'p68_eastkid', char: 'groboKid2', speed: 1.3, color: '#ffd0d8', start: 1, rounds: all(at('el_play', 'ek_flowers', 'stand', [4, 6]), at('el_garden', 'ek_garden', 'stand', [3, 5]), at('el_bench', 'ek_bench', 'stand', [3, 5]), at('ft_rim2', 'ek_fountain', 'stand', [4, 6]), L('ek_lane', 44, 31.6, 46, 30, 'stand', [3, 5])) },
+      // stage 7b (principal68s7b.js lawns7b): the orchard keeper, two at the bowling green (an old man, his grandson), the haymaker
+      ...(LAWN7B ? [
+        { id: 'p68_orchardist', char: 'farmerC_b', speed: 0.9, color: '#e8d0a0', rounds: all(at('or_ladder', 'oc_ladder', 'tend', [18, 26]), at('or_hives', 'oc_hives', 'browse', [8, 12], { gest: ['nod'] }), seat('or_bench', 'oc_bench', [16, 24])) },
+        { id: 'p68_bowler', char: 'sphero1', speed: 0.75, color: '#d8d0c0', rounds: all(at('bg_mat', 'bw_mat', 'stand', [10, 14], { gest: ['nod'] }), at('bg_jack', 'bw_jack', 'browse', [6, 9]), seat('bg_bench', 'bw_bench', [18, 26])) },
+        { id: 'p68_bowlkid', char: 'spheroKid2', speed: 1.2, color: '#c8e0ff', start: 1, rounds: all(at('bg_mat2', 'bk_mat', 'stand', [6, 9], { gest: ['shrug'] }), at('bg_jack2', 'bk_jack', 'stand', [5, 8]), seat('bg_bench2', 'bk_bench', [10, 14])) },
+        { id: 'p68_haymaker', char: 'worker', speed: 0.95, color: '#e0d090', rounds: all(at('hm_cock', 'hy_cock', 'tend', [18, 26]), at('hm_cart', 'hy_cart', 'put', [6, 9], { gest: ['sigh'] }), L('hy_rest', 101.2, -26, 110, -33, 'rest', [8, 12])) },
+      ] : []),
     ];
     // (each needs two stops: a resident whose places were refused is left out, and listed)
     return out.filter((p) => { const ok = p.rounds.length >= 2 && Object.values(p.alt || {}).every((r) => r.length >= 2); if (!ok) state.warn.push(`resident ${p.id}: too few stops`); return ok; });
@@ -397,12 +422,15 @@ export function dressS7({ gy, col, clear, offPath, stops = [], ox = 0, oz = 0 })
   const FOG = { near: 1.6, far: 1.22 }, FOG7 = typeof location === 'undefined' || !/[?&]p68s7fog=old\b/.test(location.search);
   const life = ({ R }) => {
     let done = false;
+    const cull = S7B_ON && R.group ? coverCull(R.group) : null;   // (stage 7b: the ground cover's far cells left out, principal68s7b.js)
+    if (cull) R.p68s7b = { ...(R.p68s7b || {}), cull };   // (a fixed camera's picture runs it for its own camera: tools/p68-s3-shots.mjs)
     return () => {
+      if (cull && globalThis.game?.room === R) cull(globalThis.game.camera);
       if (done) return; const G = globalThis.game, env = G?.env; if (!env?.update) return; done = true;
       if (env._p68s7) return; env._p68s7 = true;
       const up = env.update.bind(env);
       env.update = (...a) => { const r = up(...a); if (FOG7 && env.region && env.region === R.env && !env.interior && env.fog) { env.fog.near *= FOG.near; env.fog.far *= FOG.far; } return r; };
-      R.p68s7 = { count: state.count, warn: state.warn, spots: state.spots, pave: state.pave, at: state.at, fog: FOG };
+      R.p68s7 = { count: state.count, count7b: state.count7b, warn: state.warn, spots: state.spots, pave: state.pave, at: state.at, fog: FOG };
     };
   };
   return { more, roster, life, state, polys };

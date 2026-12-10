@@ -16,6 +16,7 @@ import { treeGeometry, grassClumpGeometry } from './vegetation.js';
 import { mergeStatic } from '../engine/merge.js';
 import { Gulls } from './gulls.js';
 import { P68S6 } from './principal68s6.js';
+import { S7B_ON } from './principal68s7.js';   // (stage 7b: a bunting pole leaves a way by a house for two, below)
 
 export const P68S4 = (() => { try { return new URLSearchParams(globalThis.location?.search || '').get('p68s4') !== 'old'; } catch { return true; } })();
 const rng = (seed) => { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); };
@@ -136,7 +137,12 @@ export function dressS4({ gy, col, clear, offPath, seaY = 0, stops = [], WP }) {
       const p = find(bx, bz, 1.0, { pad: 0.5 }, 8); if (!p) continue; if (kit('bench', p[0], p[1], ry)) { take(p[0], p[1], 1.3); add('bench'); const q = [p[0] + Math.cos(ry) * 1.5, p[1] - Math.sin(ry) * 1.5]; if (lawn(q[0], q[1], 0.4)) { kit('flowerPot', q[0], q[1], ry); take(q[0], q[1], 0.5); } } }
     // ---- bunting over the street from the quay: two poles and a sagging line of flags, four times; one by the tavern
     for (const [x0, z0, x1, z1] of [[-10.6, 69, -1.4, 69], [-10.6, 61, -1.4, 61], [-10.6, 53, -1.4, 53], [-10.6, 45, -1.4, 45], [0.5, 30.5, 13.5, 29.5]]) {
-      const okP = (x, z) => clear(x, z, 0.25) && free(x, z, 0.3) && !near(stops, x, z, 1.2);
+      // (stage 7b: a pole 1.7 m from a house's wall made a gap one resident fitted through, not two: the shopper and the
+      //  washerwoman met in it by the row's corner and stood face to face for good (tests/p68-s7.mjs C). A pole stands
+      //  against a wall or leaves 2.4 m clear of it; `?p68s7b=old` as before)
+      const pinch = (x, z) => S7B_ON && built.some((b) => { const ox = x - b.x, oz = z - b.z, cs = Math.cos(b.rot), sn = Math.sin(b.rot);
+        const gap = Math.hypot(Math.max(Math.abs(cs * ox - sn * oz) - b.o.w / 2, 0), Math.max(Math.abs(sn * ox + cs * oz) - b.o.d / 2, 0)) - 0.12; return gap > 0.3 && gap < 2.4; });
+      const okP = (x, z) => clear(x, z, 0.25) && free(x, z, 0.3) && !near(stops, x, z, 1.2) && !pinch(x, z);
       const a = find(x0, z0, 0.25, { test: okP }, 3), b = find(x1, z1, 0.25, { test: okP }, 3); if (!a || !b) continue;
       const H = 4.3, ya = gy(a[0], a[1]), yb = gy(b[0], b[1]), N = 13;
       for (const [x, z, y] of [[a[0], a[1], ya], [b[0], b[1], yb]]) { pole(MS.plankDark, x, y - 0.2, z, H + 0.3, 0.06); put(bloom, MS.brass, x, y + H + 0.16, z); col({ type: 'cyl', x, z, r: 0.12, top: y + H, noStand: true }); take(x, z, 0.4); }

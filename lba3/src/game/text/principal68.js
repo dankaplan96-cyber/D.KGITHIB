@@ -143,4 +143,10 @@ Object.assign(STR.en, {
   rs_p68_millhand_0: 'Sacks to the cart, cart to the street, flour on everything.',
   rs_p68_farmhand_0: 'Water from the well, weeds from the rows. One of them comes back faster.',
   rs_p68_eastkid_0: "I'm counting the drops in the fountain. So far, three.",
+  // #68 stage 7b (principal68s7b.js): the orchard, the bowling green, the hay meadow
+  n_p68_orchardist: 'Rowan', n_p68_bowler: 'Old Silas', n_p68_bowlkid: 'Pip', n_p68_haymaker: 'Hob',
+  rs_p68_orchardist_0: 'Apples in autumn, blossom in spring, bees all year. I just hold the ladder.',
+  rs_p68_bowler_0: 'Forty years on this green. The jack still rolls where it likes.',
+  rs_p68_bowlkid_0: "Grandpa says I can bowl when I'm taller than the hedge.",
+  rs_p68_haymaker_0: 'Make hay while the sun shines, they say. Nobody says what to do when it rains.',
 });

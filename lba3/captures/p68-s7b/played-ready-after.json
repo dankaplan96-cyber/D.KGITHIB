@@ -1,0 +1,187 @@
+{
+ "Citadel: the square": {
+  "calls": [
+   177,
+   255,
+   401
+  ],
+  "ktris": [
+   486,
+   731,
+   1056
+  ]
+ },
+ "Citadel: Twinsen's street": {
+  "calls": [
+   112,
+   233,
+   439
+  ],
+  "ktris": [
+   397,
+   767,
+   1632
+  ]
+ },
+ "Citadel: the harbour (the ferry leaves)": {
+  "calls": [
+   137,
+   225,
+   305
+  ],
+  "ktris": [
+   376,
+   666,
+   1106
+  ]
+ },
+ "ready": {
+  "people": true,
+  "kits": true,
+  "cast": 40
+ },
+ "the island: the ferry's pier (the landing)": {
+  "calls": [
+   67,
+   182,
+   326
+  ],
+  "ktris": [
+   197,
+   514,
+   970
+  ]
+ },
+ "the island: the quay": {
+  "calls": [
+   92,
+   204,
+   326
+  ],
+  "ktris": [
+   268,
+   583,
+   952
+  ]
+ },
+ "the island: the street to the town": {
+  "calls": [
+   167,
+   246,
+   317
+  ],
+  "ktris": [
+   455,
+   674,
+   919
+  ]
+ },
+ "the island: the tavern's corner": {
+  "calls": [
+   168,
+   230,
+   277
+  ],
+  "ktris": [
+   467,
+   648,
+   783
+  ]
+ },
+ "the island: the west green": {
+  "calls": [
+   170,
+   232,
+   346
+  ],
+  "ktris": [
+   437,
+   654,
+   945
+  ]
+ },
+ "the island: the upper terrace": {
+  "calls": [
+   183,
+   246,
+   316
+  ],
+  "ktris": [
+   512,
+   669,
+   820
+  ]
+ },
+ "the island: the Library's gardens": {
+  "calls": [
+   95,
+   191,
+   335
+  ],
+  "ktris": [
+   228,
+   520,
+   937
+  ]
+ },
+ "the island: the market": {
+  "calls": [
+   162,
+   227,
+   345
+  ],
+  "ktris": [
+   390,
+   628,
+   932
+  ]
+ },
+ "the island: the east houses": {
+  "calls": [
+   97,
+   191,
+   330
+  ],
+  "ktris": [
+   246,
+   536,
+   975
+  ]
+ },
+ "the island: the windmill": {
+  "calls": [
+   95,
+   188,
+   343
+  ],
+  "ktris": [
+   256,
+   539,
+   996
+  ]
+ },
+ "the island: the bandstand": {
+  "calls": [
+   135,
+   214,
+   306
+  ],
+  "ktris": [
+   336,
+   606,
+   894
+  ]
+ },
+ "the island: the lookout": {
+  "calls": [
+   79,
+   177,
+   356
+  ],
+  "ktris": [
+   228,
+   493,
+   1012
+  ]
+ }
+}
