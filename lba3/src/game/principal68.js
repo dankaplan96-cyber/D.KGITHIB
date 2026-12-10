@@ -39,6 +39,8 @@ import { dressS2, tavernS2, libraryS2, lockS2, embassyRoom } from './principal68
 import { HQ613, gateLeaves, hqRoom } from './hq613.js';   // (HQ-613: the old headquarters' gate opens late; the guardroom behind it)
 import { CLUTTER613 } from './clutter613.js';   // (CLUTTER-613: the old grounds' tank's collider; ?clutter613=old)
 import { BAKE68, VC68, tankGeo68, blobs68 } from './bake68.js';   // (BAKE-68: the tank on its cart, contact shadows; ?bake68=old)
+import { dressHeat17 } from './heat17.js';   // (CH17-HEAT: the copper heat line's three breaks, the row's posts and panes; ?ch1718=old none)
+import { CH1718 } from './ch1718.js';
 
 // (stage 6, step 4: the island is ON by default; `?principal68=old` is the game without it, as it was. '1' and 'any'
 //  still mean what they did, so old links work.)
@@ -197,6 +199,9 @@ export function buildP68(scene, physics) {
   const S3 = P68S3 ? dressS3({ col, gy, colliders, ox, oz, pathD, LIB, TAV, LOCK, QUAY, seaY: SEA_Y }) : null;
   const S2 = P68S2 ? dressS2({ group, col, gy, lights, updaters, LIB, HQ, TAV, LOCK, QUAY, LAMPS, seaY: SEA_Y, paths: PATHS, FENCE68, pathD, s3: S3 }) : null;
   const S1 = P68S1 ? dressS1({ group, col, gy, QUAY, PIER, TAV, LOCK, LIB, HQ, FENCE68, houses: S1_HOUSES, SWEEP318, rampAt, plats: PLATS1, paths: PATHS, more: TANK68 ? (K) => { S2?.more?.(K); K.put(tankGeo68(), VC68(0.7), 87, gy(87, 9) - 0.01, 9); } : S2?.more, seaY: SEA_Y }) : null;
+  // (CH17-HEAT: after stage 1, whose houses stage 2's hook listed; the line's colliders join the island's)
+  const HEAT = CH1718 && S2?.joint ? dressHeat17({ group, col, gy, physics, ox, oz, joint: S2.joint, rows: S2.rows }) : null;
+  if (HEAT) updaters.push((dt) => HEAT.update(dt, globalThis.game?.hero));
   if (!P68S1) {
   // --- Port-Belooga's quays: the quay wall, the pier, bollards, crates, the harbour office, lifebuoys
   // (SWEEP-318: the quay's top 4 mm over the paving's ground and the pier's deck 8 mm over the quay where it rests on it:
@@ -340,7 +345,7 @@ export function buildP68(scene, physics) {
   };
   W260.addSea({ R, terrain, ox, oz, level: SEA_Y, old: sea68 });   // (WATER-265: the clear water on High/Medium; the plane on Low)
   R.env.fogColor = new THREE.Color(R.env.fog);
-  R.p68 = { tavDoor: Wd(tavDoor.x, tavDoor.z), libDoor: Wd(libDoor.x, libDoor.z), lockDoor: Wd(lockDoor.x, lockDoor.z), ...(embDoor ? { embDoor: Wd(embDoor.x, embDoor.z) } : {}), ...(S2?.joint ? { break1: { ...Wd(S2.joint.x, S2.joint.z), y: S2.joint.y } } : {}), hqGate: Wd(GATE, FZ1), hqDoor: Wd(GATE, FZ1 + 0.6), setGate: (on, now) => gate?.setOpen(on, now), gateOpen: () => !!gate?.open, pier: { ...P68_PIER }, setBoat: (on) => { boat.visible = !!on; } };
+  R.p68 = { tavDoor: Wd(tavDoor.x, tavDoor.z), libDoor: Wd(libDoor.x, libDoor.z), lockDoor: Wd(lockDoor.x, lockDoor.z), ...(embDoor ? { embDoor: Wd(embDoor.x, embDoor.z) } : {}), ...(S2?.joint ? { break1: { ...Wd(S2.joint.x, S2.joint.z), y: S2.joint.y } } : {}), ...(HEAT ? { heat: HEAT } : {}), hqGate: Wd(GATE, FZ1), hqDoor: Wd(GATE, FZ1 + 0.6), setGate: (on, now) => gate?.setOpen(on, now), gateOpen: () => !!gate?.open, pier: { ...P68_PIER }, setBoat: (on) => { boat.visible = !!on; } };
   S3?.people({ R, rooms, Wd, doors: { tav: tavDoor, lock: lockDoor, lib: libDoor } });   // (stage 3: the island's residents, principal68s3.js)
   R.ferry = { group: ferry, setVisible(b) { ferry.visible = !!b; } };   // (travelfilm.js vehicleOf: the craft at Port-Belooga's pier)
   return { p68: R, ...rooms };

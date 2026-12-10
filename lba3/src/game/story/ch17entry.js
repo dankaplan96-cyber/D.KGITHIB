@@ -45,6 +45,7 @@ import { endingOn } from './ending.js';
 import { POI } from '../world.js';
 import { Resident } from '../walkers.js';
 import { whereOf } from '../journal613.js';
+import { Ch17Heat } from './ch17heat.js';   // (CH17-HEAT: thread A's first task, the heat to the harbour row)
 
 export { CH1718 };
 const ID = 'c17_envoy';
@@ -74,6 +75,7 @@ let READY = false, READY_P = null;
 export class Ch17Entry {
   constructor(epi) { this.epi = epi; this.story = epi.story; this.game = epi.game; this._out = false; this._t = 0; this._loadT = 0; this.scene = null; }
   get f() { return this.game.flags; }
+  get heat() { return (this._heat ??= new Ch17Heat(this)); }   // (CH17-HEAT)
   on() { return CH1718 && this.epi.on() && !!this.f.ep_dinner; }
 
   // ---------------------------------------------------------------- the envoy
@@ -152,6 +154,7 @@ export class Ch17Entry {
     //  way in and out, under the door's fade; nothing else asks it when a room changes)
     if (P68 && f.c17_arrived && !f.c17_council_open && this.inHall() !== !!this._inHall) { this._inHall = this.inHall(); this._hallT = 0; this.story.refreshCast(); }
     if (g.state !== 'play' || g.trans || g.cine) return;
+    this.heat.update();   // (CH17-HEAT: Mira's word at the table once the row is warm)
     const twinsen = !g.hero.body || g.hero.body === 'twinsen';
     this._loadT += dt;
     // 1b. an old save past the ending: the flare, the first time he is out by the harbour or by his house
@@ -201,7 +204,7 @@ export class Ch17Entry {
     g.updateObjective(); g.save(false);
   }
   // after a load: the morning's timer and the "back home" walk start again (nothing of them is saved but the flags)
-  applyFlags() { this._out = false; this._t = 0; this._loadT = 0; this._toldFerry = false; this._inHall = undefined; this._hallT = 0; this._busy = false; }
+  applyFlags() { this._out = false; this._t = 0; this._loadT = 0; this._toldFerry = false; this._inHall = undefined; this._hallT = 0; this._busy = false; this.heat.applyFlags(); }
 
   // ---------------------------------------------------------------- the council in session (CH17-COUNCIL)
   // The chapter's card ("Chapter 17": the number after the campaign's last chapter), Twinsen behind the lectern facing the
@@ -228,12 +231,13 @@ export class Ch17Entry {
   // ---------------------------------------------------------------- the envoy's talk
   talk(npc) {
     const id = npc.def.id;
+    if (this.heat.talk(npc)) return true;   // (CH17-HEAT: the row's two neighbours, once it is warm)
     if (!this.on() || !(id in SEATS)) return false;
     const f = this.f, g = this.game, ep = this.epi;
     // (CH17-COUNCIL: the council at its table; before it has opened, talking to one of them opens it)
     if (this.councilOn() && this.inHall()) {
       if (!f.c17_council_open) { if (!this._busy) this.council(); return true; }
-      ep.chain([[id, AGAIN[id]]]);
+      ep.chain([[id, (id === 'mira' && this.heat.miraLine()) || (id === 'chair' && this.heat.chairLine()) || AGAIN[id]]]);   // (CH17-HEAT: Mira's and Amaru's follow the pipe)
       return true;
     }
     if (id !== ID) return false;
@@ -262,7 +266,7 @@ export class Ch17Entry {
   head() {
     if (!this.on() || !P68 || !this.f.c17_council_open) return '';
     const e = this.epi;
-    return e.goal('c17_obj_head') + e.sub(false, 'c17_obj_heat') + e.sub(false, 'c17_obj_cat');
+    return e.goal('c17_obj_head') + this.heat.sub(e) + e.sub(false, 'c17_obj_cat');   // (CH17-HEAT: the heat's step follows its breaks)
   }
   markers() {
     if (!this.on() || !this.f.c17_flare) return [];
@@ -278,7 +282,7 @@ export class Ch17Entry {
       if (!R || room === HALL) return [];
       if (!f.c17_council_open) return R.embDoor ? this.epi.stars(R.embDoor) : [];
       if (room === 'p68_library') return this.epi.stars(this.epi.starNpc('p68_merrow'));
-      return this.epi.stars(R.break1, R.libDoor);
+      return this.epi.stars(this.heat.target(), R.libDoor);   // (CH17-HEAT: the first break not mended, then the hall)
     }
     const p = g.travel?.points?.citadel_ferry;
     return p ? this.epi.stars({ x: p.x, z: p.z }) : [];
@@ -293,7 +297,7 @@ export class Ch17Entry {
   section() {
     const f = this.f;
     if (!this.on() || !P68 || !f.c17_council_open) return [];
-    const n = this.story.number('core'), lines = [{ key: 'c17_j_hall', done: true }, { key: 'c17_j_heat', done: false }, { key: 'c17_j_cat', done: false }];
+    const n = this.story.number('core'), lines = [{ key: 'c17_j_hall', done: true }, ...this.heat.journal(), { key: 'c17_j_cat', done: false }];   // (CH17-HEAT)
     return [{ title: (n ? n + 1 + '. ' : '') + t('c17_title'), lines, where: whereOf('p68') }];
   }
 
