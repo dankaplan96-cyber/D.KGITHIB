@@ -115,7 +115,11 @@ if (!ONLY || ONLY === 'A') {
   // failure and retry: the wrong cock, then the right one
   is('A4 the wrong setting: the upper cock sends the water back to the square; it springs shut, Zoé knocks once, nothing is lost', await ev(() => {
     const U = game.room.pump; P.go(U.cocks.upper.front.x, U.cocks.upper.front.z + 0.3, { tol: 0.5 }); game.step(0.6); P.settle();
-    P.use(U.cocks.upper.x, U.cocks.upper.z, { near: 0.9, kind: 'ct_cock' }); game.step(3.4); P.settle();
+    // (the alcove's thought — "a valve on each old pipe" — opens as he steps up, before his hand is on the wheel: read, he
+    //  walks the rest and turns it; stepped in short steps, as play runs, not one 3.4 s step the walk can't finish in)
+    P.use(U.cocks.upper.x, U.cocks.upper.z, { near: 0.9, kind: 'ct_cock' }); P.settle();
+    for (let i = 0; i < 60 && (game.hero.steer || game.hero.actT > 0 || game.state === 'dialog'); i++) { if (game.state === 'dialog') P.settle(); else game.step(0.1); }
+    game.step(3.4); P.settle();
     return [game.flags.ct_wrong, !!game.flags.ct_bypass, U.cocks.upper.open, game.state];
   }), (v) => v[0] === 1 && v[1] === false && v[2] === false && v[3] === 'play');
   is("A4 corrected at once: the lower cock fills the houses' line", await ev(() => {

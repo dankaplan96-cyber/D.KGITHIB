@@ -27,6 +27,9 @@ import { LAST } from '../storylife.js';
 import { canvasTex, MAT, plane } from '../props.js';
 import '../text/hamlife.js';
 import { CLUTTER613 } from '../clutter613.js';   // (CLUTTER-613 part 3: `?clutter613=old`)
+// (ROUNDNEAR-613, KNOWN-613 #3: a round's stop he can't quite reach — Tenpa held 0.58 m off his, by a piece of the room —
+//  no longer holds the round for good: a `near` goto gives up after 1.2 s without progress and the round goes on. `?roundnear613=old`)
+const ROUNDNEAR613 = typeof location === 'undefined' || !/[?&]roundnear613=old\b/.test(location.search);
 import { HamLift } from './hamlift.js';   // (HAMALAYI-238: the rope lift by hand after chapter 6)
 
 // (PLOT-CONSISTENCY: the expanded campaign's chapters 10-13 come between the council and the network: Lhar goes on mending,
@@ -119,7 +122,7 @@ export class HamalayiLife extends ChapterBase {
     const T = [];
     stops.forEach((s, i) => {
       const an = anims[i] || 'tinker';
-      T.push({ op: 'call', fn: (a) => { a.forceAnim = an; } }, { op: 'goto', x: s.x, z: s.z, speed: 0.5 }, { op: 'face', a: s.a }, { op: 'wait', t: s.t ?? 6 + i * 2 });
+      T.push({ op: 'call', fn: (a) => { a.forceAnim = an; } }, { op: 'goto', x: s.x, z: s.z, speed: 0.5, ...(ROUNDNEAR613 ? { near: 0.5 } : {}) }, { op: 'face', a: s.a }, { op: 'wait', t: s.t ?? 6 + i * 2 });
     });
     if (stops.length > 1) T.push({ op: 'loop' });
     return T;
