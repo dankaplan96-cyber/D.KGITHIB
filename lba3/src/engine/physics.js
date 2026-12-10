@@ -13,6 +13,15 @@ export const GRAVITY = 26;
 // `?wall512=old`: as before.
 export const WALL512 = (() => { try { return new URLSearchParams(globalThis.location?.search || '').get('wall512') !== 'old'; } catch { return true; } })();
 export const STEP_UP = 0.55;     // max height you can walk onto
+// STAIRBACK-613 (a player on itch, 10.12: "the character is able to climb up behind the stairs"; Zeelich's Cistern Rise,
+// FEEDBACK-REGISTRY row 289): a `stair` brick never pushes (the steps ahead must not shove him aside), and where a
+// flight's bricks are stacked (each tread's brick runs on under the ones above it, to the head: no seam to drop into),
+// one point at the back holds every tread's top. Walked into from behind or a side, he stood on the lowest, and each
+// frame the ground under him was the next top within a step: up the whole flight in place (3.6 m in a few frames). Now a
+// move into a stair brick that stands more than a step over his feet (and reaches down past his head: not a slab he
+// walks under) is refused, as a wall is, unless he is already inside such a brick (a placement, an old save: as
+// before). Up the front each next tread is within a step, so nothing changes there. `?stairback613=old`: as before.
+export const STAIRBACK613 = typeof location === 'undefined' || !/[?&]stairback613=old\b/.test(location.search);
 // NOTCHES-275 escape: ?notches275=old leaves corners and gaps as they were (no chamfers, seams bridged from 0.6 m)
 const NOTCH_OLD = typeof location !== 'undefined' && /[?&]notches275=old\b/.test(location.search);
 // STUCK-282 escape: ?stuck282=old (or ?notches275=old) leaves STUCK-282's moved props and closed slots as they were
@@ -79,6 +88,7 @@ export class Physics {
     this.cell = 8;
     this.grid = new Map();
     this._brick = false;   // (GC-STREET: _ground's second answer)
+    this._stairWall = false;   // (STAIRBACK-613: _ground's third: a stair brick over a step above the feet stands here)
   }
 
   _key(ix, iz) { return ix * 73856093 ^ iz * 19349663; }
@@ -186,9 +196,10 @@ export class Physics {
   // (GC-STREET) groundInfo's height, with whether a brick gives it in this._brick (read at once): groundAt, move and steepAt
   // ask it without the object groundInfo returns
   _ground(x, z, y) {
-    let g = this.terrain.heightAt(x, z), brick = false;
+    let g = this.terrain.heightAt(x, z), brick = false, sw = false;
     for (let ni = 0, NL = this.near(x, z); ni < NL.length; ni++) { const c = NL[ni];
       if (!c.enabled || c.noStand) continue;
+      if (c.stair && !sw && STAIRBACK613 && c.top > y + STEP_UP && c.bottom < y + 1.7 && this._inside(c, x, z)) sw = true;   // (STAIRBACK-613: y finite only: Infinity never passes)
       // (STUCK-285: the rocks' toe cells are one height field laid edge to edge: under him to their very edge, not 5 cm
       //  short of it. Shrunk, the meeting point of four cells read as the ground under them, up to 0.55 m down, and he
       //  dropped into that crack on the rock's top and the cells round it held him: Citadel's rock stops at 51-58°)
@@ -204,8 +215,17 @@ export class Physics {
         if (c.top <= y + STEP_UP && c.top > g && this._inside(c, x, z, 0.06)) { g = c.top; brick = true; }
       }
     }
-    this._brick = brick;
+    this._brick = brick; this._stairWall = sw;
     return g;
+  }
+
+  // STAIRBACK-613: is (x, z) inside a stair brick that stands more than a step over feet at y (and reaches down past his
+  // head)? (where he stands before a move: already in one, the move is not refused for it)
+  _inStairWall(x, z, y) {
+    for (let ni = 0, NL = this.near(x, z); ni < NL.length; ni++) { const c = NL[ni];
+      if (c.enabled && !c.noStand && c.stair && c.top > y + STEP_UP && c.bottom < y + 1.7 && this._inside(c, x, z)) return true;
+    }
+    return false;
   }
 
   // BRIDGES: a deck laid as separate planks (the islands' plank bridges: each of the original's slats is its own object,
@@ -678,6 +698,7 @@ export class Physics {
   _tryMove(actor, p, nx, nz) {
     const g = this._ground(nx, nz, p.y), brick = this._brick;
     if (g < WATER_FLOOR && !brick && !actor.canSwim) return false; // (a floor or stairs below sea level are not sea)
+    if (this._stairWall && !this._inStairWall(p.x, p.z, p.y)) return false;   // (STAIRBACK-613: a flight's back or side is a wall)
     const rise = g - p.y;
     if (actor.onGround) {
       if (rise > STEP_UP) return false;
@@ -737,6 +758,7 @@ export class Physics {
     if (deep <= 0.05) return false;
     const g = this._ground(nx, nz, p.y), brick = this._brick;
     if ((g < WATER_FLOOR && !brick && !actor.canSwim) || g - p.y > STEP_UP) return false;
+    if (this._stairWall && !this._inStairWall(p.x, p.z, p.y)) return false;   // (STAIRBACK-613)
     return !this.steepAt(nx, nz, p.y);
   }
 
