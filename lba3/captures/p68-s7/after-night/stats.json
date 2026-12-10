@@ -1,0 +1,289 @@
+{
+ "00-overview": {
+  "calls": 391,
+  "tris": 1143188,
+  "people": []
+ },
+ "01-quay": {
+  "calls": 336,
+  "tris": 941271,
+  "people": [
+   "fish",
+   "shopper",
+   "marketkid"
+  ]
+ },
+ "02-fish-stall": {
+  "calls": 275,
+  "tris": 696093,
+  "people": [
+   "fish",
+   "net",
+   "shopper"
+  ]
+ },
+ "03-tavern-corner": {
+  "calls": 282,
+  "tris": 860500,
+  "people": [
+   "reg2"
+  ]
+ },
+ "04-west-green": {
+  "calls": 198,
+  "tris": 589490,
+  "people": [
+   "isolt",
+   "pip"
+  ]
+ },
+ "05-kitchen-garden": {
+  "calls": 220,
+  "tris": 590077,
+  "people": [
+   "mender"
+  ]
+ },
+ "06-back-yard-west": {
+  "calls": 203,
+  "tris": 560097,
+  "people": [
+   "wash",
+   "potter",
+   "shopper",
+   "oldman"
+  ]
+ },
+ "07-back-yard-east": {
+  "calls": 150,
+  "tris": 385250,
+  "people": []
+ },
+ "08-east-lawn": {
+  "calls": 250,
+  "tris": 757160,
+  "people": [
+   "eastkid"
+  ]
+ },
+ "09-upper-terrace": {
+  "calls": 214,
+  "tris": 660379,
+  "people": []
+ },
+ "10-library-gardens": {
+  "calls": 107,
+  "tris": 304767,
+  "people": []
+ },
+ "11-market": {
+  "calls": 238,
+  "tris": 703553,
+  "people": [
+   "milo"
+  ]
+ },
+ "12-crops": {
+  "calls": 154,
+  "tris": 554915,
+  "people": []
+ },
+ "13-west-pier": {
+  "calls": 63,
+  "tris": 208720,
+  "people": []
+ },
+ "14-west-pier-side": {
+  "calls": 57,
+  "tris": 208211,
+  "people": []
+ },
+ "15-west-pier-head": {
+  "calls": 42,
+  "tris": 152357,
+  "people": []
+ },
+ "18-windmill": {
+  "calls": 141,
+  "tris": 436083,
+  "people": [
+   "miller",
+   "millhand"
+  ]
+ },
+ "19-bandstand": {
+  "calls": 240,
+  "tris": 619431,
+  "people": [
+   "fiddler",
+   "listener"
+  ]
+ },
+ "20-beach-boat": {
+  "calls": 106,
+  "tris": 347919,
+  "people": [
+   "fisher"
+  ]
+ },
+ "21-west-meadow": {
+  "calls": 180,
+  "tris": 528956,
+  "people": []
+ },
+ "22-street-bunting": {
+  "calls": 334,
+  "tris": 997367,
+  "people": [
+   "baker",
+   "grocer",
+   "potter",
+   "oldman"
+  ]
+ },
+ "23-lookout": {
+  "calls": 113,
+  "tris": 382964,
+  "people": [
+   "walker"
+  ]
+ },
+ "24-stone-ring": {
+  "calls": 86,
+  "tris": 307456,
+  "people": []
+ },
+ "25-ruined-tower": {
+  "calls": 83,
+  "tris": 240091,
+  "people": []
+ },
+ "26-west-houses": {
+  "calls": 177,
+  "tris": 520508,
+  "people": []
+ },
+ "27-east-houses": {
+  "calls": 144,
+  "tris": 449376,
+  "people": []
+ },
+ "28-can-shy": {
+  "calls": 204,
+  "tris": 643531,
+  "people": [
+   "fiddler"
+  ]
+ },
+ "29-north-farm": {
+  "calls": 128,
+  "tris": 325713,
+  "people": [
+   "stonekid"
+  ]
+ },
+ "30-approach": {
+  "calls": 381,
+  "tris": 1082106,
+  "people": [
+   "jory"
+  ]
+ },
+ "31-tide-line": {
+  "calls": 103,
+  "tris": 341295,
+  "people": [
+   "fisher"
+  ]
+ },
+ "32-door-path": {
+  "calls": 138,
+  "tris": 402108,
+  "people": []
+ },
+ "33-pier-seaward": {
+  "calls": 60,
+  "tris": 154086,
+  "people": []
+ },
+ "34-market": {
+  "calls": 217,
+  "tris": 555317,
+  "people": [
+   "baker",
+   "grocer",
+   "shopper",
+   "marketkid"
+  ]
+ },
+ "35-west-lane": {
+  "calls": 189,
+  "tris": 542521,
+  "people": [
+   "mender",
+   "laundress"
+  ]
+ },
+ "36-mill-yard": {
+  "calls": 138,
+  "tris": 407991,
+  "people": [
+   "miller",
+   "millhand"
+  ]
+ },
+ "37-north-fields": {
+  "calls": 187,
+  "tris": 553496,
+  "people": []
+ },
+ "38-quay-cargo": {
+  "calls": 111,
+  "tris": 293102,
+  "people": [
+   "net",
+   "docker1"
+  ]
+ },
+ "39-fountain": {
+  "calls": 220,
+  "tris": 561673,
+  "people": [
+   "eastkid"
+  ]
+ },
+ "17-tavern-room": {
+  "room": "p68_tavern",
+  "keeper": true,
+  "calls": 27,
+  "tris": 30383
+ },
+ "cit-square": {
+  "calls": 270,
+  "tris": 1023972
+ },
+ "cit-twinsen-street": {
+  "calls": 384,
+  "tris": 1355059
+ },
+ "cit-harbour": {
+  "calls": 357,
+  "tris": 1323480
+ },
+ "16-edrin": {
+  "calls": 272,
+  "tris": 849045,
+  "people": [
+   "edrin",
+   "marketkid"
+  ]
+ },
+ "settings": {
+  "quality": "balanced",
+  "auto": false,
+  "res": "auto",
+  "w": 1280,
+  "h": 720,
+  "query": "?nocine&principal68=1&sky=night"
+ }
+}

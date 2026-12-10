@@ -1,0 +1,27 @@
+{
+ "tag": "clutter613-citadel",
+ "save": "new game",
+ "when": "2026-12-08T15:48:58.150Z",
+ "areas": [
+  {
+   "id": "citadel",
+   "outdoor": true,
+   "cell": 0.5,
+   "seeds": 1,
+   "cells": 1370,
+   "samples": 238,
+   "tried": 238,
+   "candidates": 0,
+   "confirmed": 0,
+   "trapped": [],
+   "notches": [],
+   "capped": false,
+   "ms": {
+    "fill": 253,
+    "fast": 1534,
+    "all": 1819
+   },
+   "dressed": null
+  }
+ ]
+}

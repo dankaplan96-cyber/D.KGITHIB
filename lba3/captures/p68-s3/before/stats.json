@@ -1,0 +1,96 @@
+{
+ "00-overview": {
+  "calls": 200,
+  "tris": 759361,
+  "people": []
+ },
+ "01-quay": {
+  "calls": 183,
+  "tris": 726713,
+  "people": []
+ },
+ "02-fish-stall": {
+  "calls": 140,
+  "tris": 386607,
+  "people": []
+ },
+ "03-tavern-corner": {
+  "calls": 188,
+  "tris": 723481,
+  "people": []
+ },
+ "04-west-green": {
+  "calls": 125,
+  "tris": 387849,
+  "people": []
+ },
+ "05-kitchen-garden": {
+  "calls": 134,
+  "tris": 398829,
+  "people": []
+ },
+ "06-back-yard-west": {
+  "calls": 123,
+  "tris": 391047,
+  "people": []
+ },
+ "07-back-yard-east": {
+  "calls": 99,
+  "tris": 366707,
+  "people": []
+ },
+ "08-east-lawn": {
+  "calls": 136,
+  "tris": 586263,
+  "people": []
+ },
+ "09-upper-terrace": {
+  "calls": 124,
+  "tris": 570031,
+  "people": []
+ },
+ "10-library-gardens": {
+  "calls": 86,
+  "tris": 278063,
+  "people": []
+ },
+ "11-market": {
+  "calls": 137,
+  "tris": 596681,
+  "people": []
+ },
+ "12-crops": {
+  "calls": 76,
+  "tris": 462101,
+  "people": []
+ },
+ "13-west-pier": {
+  "calls": 29,
+  "tris": 113319,
+  "people": []
+ },
+ "14-west-pier-side": {
+  "calls": 25,
+  "tris": 56501,
+  "people": []
+ },
+ "15-west-pier-head": {
+  "calls": 27,
+  "tris": 94217,
+  "people": []
+ },
+ "17-tavern-room": {
+  "room": "p68_tavern",
+  "keeper": false,
+  "calls": 25,
+  "tris": 25805
+ },
+ "settings": {
+  "quality": "balanced",
+  "auto": false,
+  "res": "auto",
+  "w": 1280,
+  "h": 720,
+  "query": "?nocine&principal68=1&p68s3=old"
+ }
+}

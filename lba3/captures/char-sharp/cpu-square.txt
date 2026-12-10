@@ -1,0 +1,16 @@
+load 8.35
+CPU as is {"heads":[{"heading":0,"calls":229,"tris":890767,"med":10.5,"p90":37.2},{"heading":90,"calls":333,"tris":1137124,"med":11.1,"p90":45.6},{"heading":180,"calls":325,"tris":1295061,"med":8.8,"p90":26.2},{"heading":270,"calls":201,"tris":812462,"med":11.6,"p90":28797.8}],"median":10.7,"mean":1124.04,"p90":55.8,"programs":97,"cs":false,"people":null}
+errors 0 []
+ 20:19:27 up 1 day,  5:38,  0 user,  load average: 13.45, 12.26, 11.66
+load 8.86
+CPU charsharp=1 {"heads":[{"heading":0,"calls":229,"tris":890767,"med":11.9,"p90":41.2},{"heading":90,"calls":333,"tris":1137124,"med":13.8,"p90":72.6},{"heading":180,"calls":325,"tris":1295061,"med":8.7,"p90":47.1},{"heading":270,"calls":208,"tris":814030,"med":8.8,"p90":14917.6}],"median":10.3,"mean":770.14,"p90":57.3,"csFrameUs":0.155,"programs":97,"cs":true,"people":null}
+errors 0 []
+ 20:29:50 up 1 day,  5:49,  0 user,  load average: 8.42, 10.17, 11.03
+load 8.42
+CPU as is {"heads":[{"heading":0,"calls":229,"tris":890767,"med":10.3,"p90":23.5},{"heading":90,"calls":333,"tris":1137124,"med":9.7,"p90":37.4},{"heading":180,"calls":325,"tris":1295061,"med":8,"p90":26.6},{"heading":270,"calls":204,"tris":813294,"med":10.9,"p90":24356.1}],"median":9.5,"mean":789.32,"p90":34.6,"programs":97,"cs":false,"people":null}
+errors 0 []
+ 20:36:53 up 1 day,  5:56,  0 user,  load average: 8.43, 9.08, 10.23
+load 8.43
+CPU charsharp=1 {"heads":[{"heading":0,"calls":229,"tris":890767,"med":9.5,"p90":19.6},{"heading":90,"calls":333,"tris":1137124,"med":11.1,"p90":22.2},{"heading":180,"calls":325,"tris":1295061,"med":9.3,"p90":20.5},{"heading":270,"calls":207,"tris":810248,"med":8.6,"p90":20879.7}],"median":9.6,"mean":741.44,"p90":23.8,"csFrameUs":0.115,"programs":97,"cs":true,"people":null}
+errors 0 []
+ 20:43:44 up 1 day,  6:03,  0 user,  load average: 6.92, 8.33, 9.53

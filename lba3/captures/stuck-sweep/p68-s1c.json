@@ -1,0 +1,80 @@
+{
+ "tag": "p68-s1c",
+ "save": "new game",
+ "when": "2026-12-06T04:14:49.718Z",
+ "areas": [
+  {
+   "id": "p68",
+   "outdoor": true,
+   "cell": 0.5,
+   "seeds": 4,
+   "cells": 80369,
+   "samples": 4474,
+   "tried": 4474,
+   "candidates": 0,
+   "confirmed": 0,
+   "trapped": [],
+   "notches": [],
+   "capped": false,
+   "ms": {
+    "fill": 5776,
+    "fast": 24402,
+    "all": 30200
+   }
+  },
+  {
+   "id": "p68_tavern",
+   "cell": 0.35,
+   "seeds": 2,
+   "cells": 248,
+   "samples": 145,
+   "tried": 145,
+   "candidates": 0,
+   "confirmed": 0,
+   "trapped": [],
+   "notches": [],
+   "capped": false,
+   "ms": {
+    "fill": 62,
+    "fast": 729,
+    "all": 799
+   }
+  },
+  {
+   "id": "p68_library",
+   "cell": 0.35,
+   "seeds": 2,
+   "cells": 733,
+   "samples": 261,
+   "tried": 261,
+   "candidates": 0,
+   "confirmed": 0,
+   "trapped": [],
+   "notches": [],
+   "capped": false,
+   "ms": {
+    "fill": 87,
+    "fast": 1088,
+    "all": 1183
+   }
+  },
+  {
+   "id": "p68_lock",
+   "cell": 0.35,
+   "seeds": 2,
+   "cells": 216,
+   "samples": 128,
+   "tried": 128,
+   "candidates": 0,
+   "confirmed": 0,
+   "trapped": [],
+   "notches": [],
+   "capped": false,
+   "ms": {
+    "fill": 33,
+    "fast": 536,
+    "all": 581
+   }
+  }
+ ]
+}

@@ -1,0 +1,126 @@
+== 01-prologue-surface 17:35:48
+[294.2] stuck at (-68.9, 97.2): replan
+[311.8] stuck at (-69.0, 98.1): replan
+[317.9] stuck at (-67.6, 96.8): replan
+[324.0] stuck at (-66.0, 95.5): replan
+functional: 1 passed, 0 failed
+VERDICT: PASS
+== 02-prologue-cave 17:45:48
+STOPPED at 02-prologue-cave
+CHAIN-DONE
+== resume 17:59:23
+== 02-prologue-cave 17:59:23
+[2s +0s] the pump starts: the growth moves: {"growth":true,"lean":1,"fail":null} | well [1091.44,0,2.78] hp 10 | Find the source of the heat◆ Wake the three dark crystals
+[9s +7s] wake the crystals: {"nodes":3,"barrier":false,"fail":null} | well [1097.24,0,4.1] hp 10 | Find the source of the heat
+[12s +3s] to the vein: Sendell: {"r":"state:cutscene","done":true,"chapter":"project","fail":null} | citadel [-40.2,2.72,-5.6] hp 10 | Go home and tell Zoé
+PASS the segment ran every step to its end 
+functional: 1 passed, 0 failed
+VERDICT: PASS
+== 03-project-a 18:01:31
+[20s +4s] harbour: the ferry docks: {"arrived":true,"fail":null} | citadel [-102.43,2.3,42.54] hp 10 | Meet Vesk at the harbour
+[22s +1s] Vesk: the task: {"r":"talked","to":"vesk","state":"play","lines":12,"speakers":["vesk","hero"],"fail":null} | citadel [-118.48,1.8,43.53] hp 10 | Open the three bypass valves◆ The depot at the old camp (guarded yard)◆ The orchard (behind bars)◆ The Whispering Cliffs
+[26s +4s] Water Office: pipe map: {"map":true,"fail":null} | citadel [-62.58,2.3,11] hp 10 | Open the three bypass valves◆ The depot at the old camp (guarded yard)◆ The orchard (behind bars)◆ The Whispering Cliffs
+PASS the segment ran every step to its end 
+functional: 1 passed, 0 failed
+VERDICT: PASS
+== 04-project-valves 18:03:48
+[490s +3s] cliffs: up the stones: {"reached":14,"of":14,"tries":14,"y":18.89,"fail":null} | citadel [-59.1,18.89,-35.64] hp 7 | Open the three bypass valves◆ The depot at the old camp (guarded yard)◆ The orchard (behind bars)◆ The Whispering Cliffs
+[492s +2s] cliffs: the valve: {"r":"used","target":{"kind":"valve","id":"p_valve","label":"p_valve"},"state":"play","lines":0,"open":true,"water":true,"fail":null} | citadel [-56.16,18.74,-36.66] hp 7 | The square has water. Go home and talk to Zoé
+PASS the segment ran every step to its end 
+[264.0] stuck at (-64.5, -29.8): replan
+functional: 1 passed, 0 failed
+VERDICT: PASS
+== 05-project-b 18:13:48
+[81s +3s] Doran at the harbour: {"r":"talked","to":"doran","state":"play","lines":10,"speakers":["doran","hero"],"ship":true,"fail":null} | citadel [-116.78,1.8,43.96] hp 5 | Sign the flight form at the spaceport's ticket counter
+[85s +5s] the project's ship at the spaceport → Zeelich: {"r":"used","target":{"kind":"c1ship","id":"p_board","label":"p_board"},"state":"play","lines":16,"chapter":"zeelich","room":"zeelich","fail":null} | zeelich [2396,6,37.72] hp 5 | Find Irsa's pump works (ask at the dock)
+PASS the segment ran every step to its end 
+[491.2] stuck at (8598.7, -5.6): replan
+functional: 1 passed, 0 failed
+VERDICT: PASS
+== 06-zeelich 18:17:04
+[353s +34s] the platform shield: {"r":"used","target":{"kind":"c2console","id":"p_console","label":"p_console"},"state":"play","lines":4,"shield":true,"fail":null} | zeelich [2435.69,6,-4.62] hp 9 | Stop Vesk on the platform◆ Optional: let the mills turn again (0/3)
+[355s +2s] Vesk goes down: {"r":"talked","to":"vesk","state":"play","lines":20,"speakers":["vesk","hero","baldino"],"down":true,"fail":null} | zeelich [2444.85,6.42,-3.88] hp 9 | Check the bore's channel at the platform console◆ Optional: let the mills turn again (0/3)
+[393s +39s] the console: the shaft sealed → chapter 4: {"r":"used","target":{"kind":"c2shaft","id":"p_console","label":"p_console"},"state":"play","lines":24,"chapter":"dig","room":"desert","fail":null} | desert [3292,2,4] hp 9 | Find the professor who found the crystals
+PASS the segment ran every step to its end 
+functional: 1 passed, 0 failed
+VERDICT: PASS
+== 07-dig 18:25:49
+[57s +1s] the warm seals (ball): {"seals":[true,true,true],"passes":1,"cold":0,"fail":null} | desert [3464.38,0.2,27.37] hp 7 | Enter the Temple of Bù
+[60s +3s] into the temple: {"r":"transition","from":"desert","to":"butemple","seen":true,"fail":null} | butemple [3821.5,0,-4.8] hp 7 | Read the great carving in the temple
+[62s +1s] the great carving → chapter 5: {"r":"used","target":{"kind":"c4carve","id":"p_carving","label":"p_carving"},"state":"play","lines":48,"carving":true,"chapter":"steam","fail":null} | desert [3351.5,5,1.5] hp 7 | Get into FunFrock's condenser hall
+PASS the segment ran every step to its end 
+functional: 1 passed, 0 failed
+VERDICT: PASS
+== 08-steam 18:28:52
+[42s +3s] board → chapter 6: {"r":"boarded from 0","target":{"kind":"c5board","id":"p_board","label":"p_board"},"chapter":"pass","room":"hamalayi","fail":null} | hamalayi [4304,2.82,86] hp 6 | Cross the gorge
+PASS the segment ran every step to its end 
+[273.4] stuck at (10898.3, -999.9): replan
+[310.6] stuck at (3761.8, 6.0): replan
+functional: 1 passed, 0 failed
+VERDICT: PASS
+== 09-pass 18:31:37
+[74s +1s] ride up: {"up":true,"y":22.1,"fail":null} | hamalayi [4324.15,22.08,-21.68] hp 8 | Lock the upper brake for the rest of Lhar
+[75s +1s] the upper brake (the last of Lhar): {"safe":true,"brake":true,"fail":null} | hamalayi [4321.62,21.97,-28.77] hp 8 | Go to the monastery
+[76s +1s] to the monastery → chapter 7: {"chapter":"observatory","fail":null} | hamalayi [4334,21.84,-38] hp 8 | Climb the ridge to the observatory
+PASS the segment ran every step to its end 
+functional: 1 passed, 0 failed
+VERDICT: PASS
+== 10-observatory 18:34:54
+[648.4] stuck at (4249.1, -44.3): replan
+[661.4] stuck at (4252.5, -50.9): replan
+[669.4] stuck at (4247.6, -50.9): replan
+[674.9] stuck at (4247.3, -50.6): replan
+functional: 0 passed, 1 failed
+VERDICT: FAIL (1 functional)
+STOPPED at 10-observatory
+CHAIN-DONE
+== resume2 18:44:50
+== 10-observatory 18:44:50
+[53s +34s] the seal's ring (the new stage): {"live":2,"notch":2,"turns":2,"vent":true,"fail":null} | hamalayi [4247.98,16.31,-51.22] hp 10 | Meet Hesk at the monastery
+[57s +4s] the monastery gate → chapter 8: {"chapter":"evacuation","fail":null} | citadel [-105.2,16,-64.6] hp 10 | Go home to Zoé
+PASS the segment ran every step to its end 
+[189.3] stuck at (4274.5, -60.4): replan
+functional: 1 passed, 0 failed
+VERDICT: PASS
+== 11-evacuation 18:47:42
+[290s +2s] up to the landing: the cart, the lane boards: {"board":true,"t":0,"bram":5.1,"fail":null} | citadel [-44.49,2.29,65.63] hp 5 | Go to the station's control room
+[298s +8s] the control room: {"vesk":true,"fail":null} | control [1404.3,0,-3] hp 5 | Board a project ship at the spaceport
+[305s +7s] a project ship at the spaceport → chapter 9: {"r":"used","target":{"kind":"c8ship","id":"p_board","label":"p_board"},"state":"play","lines":4,"chapter":"council","room":"zeelich","fail":null} | zeelich [2396,6,37.72] hp 5 | Find Baldino in his workshop
+PASS the segment ran every step to its end 
+functional: 1 passed, 0 failed
+VERDICT: PASS
+== 12-council 18:54:41
+PASS the segment ran every step to its end 
+[352.7] stuck at (1497.9, 2.1): replan
+[364.3] stuck at (1502.8, -0.4): replan
+[399.1] stuck at (2391.2, 19.4): replan
+functional: 1 passed, 0 failed
+VERDICT: PASS
+== 12b-throttle 18:59:45
+[24s +2s] Zoé to the shelter: Twinsen again: {"body":"twinsen","done":true,"fail":null} | citadel [-48.41,15.97,-68.56] hp 5 | Fit the B-7 on the shelter's branch◆ Shut the branch's feed◆ Fit the regulator between the flanges◆ Open the feed again◆
+[26s +2s] the branch: feed shut, the B-7 fitted, feed open, the band to green: {"out":["used","used","used","used","used"],"band":3,"set":true,"fail":null} | citadel [-48.42,15.97,-68.77] hp 5 | Hold the B-7's lever
+[27s +2s] Oren swings the lever; a hand holds it → the next chapter (the expanded campaign: Ballastra, EXP-2; the base game: the network): {"lever":true,"chapter":"ballastra","fail":null} | citadel [-1.7,2.33,39.5] hp 5 | Board Doran's freighter at Citadel Spaceport
+PASS the segment ran every step to its end 
+functional: 1 passed, 0 failed
+VERDICT: PASS
+== 13-network 19:02:01
+[720s +336s] brake the old mill (ball): {"fail":"brake"} | citadel [4.66,-0.34,-65.92] hp 0 | Board Doran's freighter at Citadel Spaceport
+FAIL the segment ran every step to its end "brake the old mill (ball): brake"
+functional: 0 passed, 1 failed
+VERDICT: FAIL (1 functional)
+STOPPED at 13-network
+CHAIN-DONE
+== 13-network (from base-13.save.json) 19:30:18
+PASS the segment ran every step to its end 
+ISO assists: 0 (this page; see the trace)
+[535.4] stuck at (-23.8, -66.2): replan
+VERDICT: PASS
+== 14-shell (from base-14.save.json) 19:36:37
+PASS the segment ran every step to its end 
+ISO assists: 0 (this page; see the trace)
+VERDICT: PASS
+== 15-free-play (from 14-shell.json) 19:39:03
+PASS the segment ran every step to its end 
+ISO assists: 0 (this page; see the trace)
+VERDICT: PASS
+CHAIN2-DONE

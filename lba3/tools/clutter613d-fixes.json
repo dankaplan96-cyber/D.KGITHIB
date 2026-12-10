@@ -1,0 +1,67 @@
+[
+ {
+  "area": "ih_otringal_52_m60",
+  "n": 1,
+  "x": 10948.4,
+  "z": -801.6,
+  "span": 4.5,
+  "state": "base-11-town",
+  "what": "Otringal's clinic (chapters 4-16): Sister Ione stood in a cot (her spot was chosen while the room's colliders were off); she stands clear of the pieces",
+  "at": [
+   10949.89,
+   -802.17
+  ]
+ },
+ {
+  "area": "ih_undergas_8_m39",
+  "n": 2,
+  "x": 10900.8,
+  "z": -950.6,
+  "span": 4.5,
+  "state": "base-11-town",
+  "what": "Under-gas, the gauge-reader's room (chapters 8-9): Rudd stood in his desk; he stands clear of it, at its end by the side wall, out of the way through",
+  "at": [
+   10899.3,
+   -949.4
+  ]
+ },
+ {
+  "area": "citadel",
+  "n": 3,
+  "x": -86.8,
+  "z": 98.2,
+  "span": 8,
+  "state": "base-11-town",
+  "what": "the gather point by the lighthouse (chapters 8-16): the cart and bundles were never drawn here, the cart's collider an invisible block on the beach's slope; drawn now, the cart on the flat",
+  "at": [
+   -88.25,
+   97.53
+  ]
+ },
+ {
+  "area": "citadel",
+  "n": 4,
+  "x": -53.8,
+  "z": 29.8,
+  "span": 8,
+  "state": "base-11-town",
+  "what": "the first farm (chapters 8-16): its cart stood on the lane before the notice board, on Tobb's rest stop; it and its bundle stand in the yard",
+  "at": [
+   -55.24,
+   31.47
+  ],
+  "dir": [
+   -0.6527090256285242,
+   0.7576086904616807
+  ]
+ },
+ {
+  "area": "isle_mosquibee",
+  "n": 5,
+  "x": 2535.07,
+  "z": 1816.8,
+  "span": 7,
+  "state": "new game",
+  "what": "Mosquibee, by the giant flowers (every chapter): two thin orange jars, the original's pieces of a frame not drawn here, hung 0.5 and 1.0 m over the ground, one over the island's edge; left out"
+ }
+]

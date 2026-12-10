@@ -1,0 +1,181 @@
+{
+ "00-overview": {
+  "calls": 258,
+  "tris": 1202470,
+  "people": []
+ },
+ "01-quay": {
+  "calls": 240,
+  "tris": 1136864,
+  "people": [
+   "corvel",
+   "fish"
+  ]
+ },
+ "02-fish-stall": {
+  "calls": 179,
+  "tris": 655691,
+  "people": [
+   "fish",
+   "net"
+  ]
+ },
+ "03-tavern-corner": {
+  "calls": 229,
+  "tris": 1118456,
+  "people": [
+   "reg1",
+   "reg2"
+  ]
+ },
+ "04-west-green": {
+  "calls": 157,
+  "tris": 694166,
+  "people": [
+   "isolt"
+  ]
+ },
+ "05-kitchen-garden": {
+  "calls": 174,
+  "tris": 715434,
+  "people": []
+ },
+ "06-back-yard-west": {
+  "calls": 159,
+  "tris": 636908,
+  "people": []
+ },
+ "07-back-yard-east": {
+  "calls": 117,
+  "tris": 530496,
+  "people": []
+ },
+ "08-east-lawn": {
+  "calls": 180,
+  "tris": 884317,
+  "people": []
+ },
+ "09-upper-terrace": {
+  "calls": 154,
+  "tris": 889346,
+  "people": []
+ },
+ "10-library-gardens": {
+  "calls": 94,
+  "tris": 454939,
+  "people": [
+   "olwen"
+  ]
+ },
+ "11-market": {
+  "calls": 170,
+  "tris": 879784,
+  "people": [
+   "milo"
+  ]
+ },
+ "12-crops": {
+  "calls": 100,
+  "tris": 667179,
+  "people": [
+   "anselm"
+  ]
+ },
+ "13-west-pier": {
+  "calls": 46,
+  "tris": 207411,
+  "people": []
+ },
+ "14-west-pier-side": {
+  "calls": 50,
+  "tris": 287611,
+  "people": []
+ },
+ "15-west-pier-head": {
+  "calls": 44,
+  "tris": 194725,
+  "people": []
+ },
+ "18-windmill": {
+  "calls": 124,
+  "tris": 635224,
+  "people": []
+ },
+ "19-bandstand": {
+  "calls": 157,
+  "tris": 635972,
+  "people": []
+ },
+ "20-beach-boat": {
+  "calls": 85,
+  "tris": 462516,
+  "people": []
+ },
+ "21-west-meadow": {
+  "calls": 163,
+  "tris": 727258,
+  "people": []
+ },
+ "22-street-bunting": {
+  "calls": 248,
+  "tris": 1178663,
+  "people": []
+ },
+ "23-lookout": {
+  "calls": 95,
+  "tris": 555860,
+  "people": []
+ },
+ "24-stone-ring": {
+  "calls": 58,
+  "tris": 588567,
+  "people": []
+ },
+ "25-ruined-tower": {
+  "calls": 37,
+  "tris": 201327,
+  "people": []
+ },
+ "26-west-houses": {
+  "calls": 155,
+  "tris": 723650,
+  "people": []
+ },
+ "27-east-houses": {
+  "calls": 80,
+  "tris": 666138,
+  "people": []
+ },
+ "28-can-shy": {
+  "calls": 130,
+  "tris": 809980,
+  "people": []
+ },
+ "29-north-farm": {
+  "calls": 99,
+  "tris": 451812,
+  "people": []
+ },
+ "17-tavern-room": {
+  "room": "p68_tavern",
+  "keeper": true,
+  "calls": 27,
+  "tris": 29963
+ },
+ "16-edrin": {
+  "calls": 212,
+  "tris": 1051840,
+  "people": [
+   "edrin",
+   "reg2"
+  ]
+ },
+ "settings": {
+  "quality": "balanced",
+  "auto": false,
+  "res": "auto",
+  "w": 1280,
+  "h": 720,
+  "query": "?nocine&principal68=1&p68s5=old"
+ }
+}
