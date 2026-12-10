@@ -1151,7 +1151,7 @@ export class NPC extends Actor {
     this.placeRig();
     this.rig.update(dt, moving ? this.gait : 0);
     this.sync();
-    if (!ZZZ_OLD && (this.forceAnim === 'doze' || this.forceAnim === 'sleep') && this.rig.root.visible !== false) (this.zzz ||= new Zzz(this.game.scene)).update(dt, this);
+    if (!ZZZ_OLD && (this.forceAnim === 'doze' || this.forceAnim === 'sleep') && this.rig.root.visible !== false) (this.zzz ||= (ZZZ613.on ? new Zzz613(this.game.scene) : new Zzz(this.game.scene))).update(dt, this);
     else if (this.zzz) { this.zzz.dispose(); this.zzz = null; }
   }
 }
@@ -1173,7 +1173,7 @@ function zTexture() {
   return zTex;
 }
 const _zh = new THREE.Vector3();
-class Zzz {
+export class Zzz {
   constructor(scene) {
     zMat ||= new THREE.SpriteMaterial({ map: zTexture(), transparent: true, depthWrite: false, fog: false });
     this.scene = scene; this.t = 0;
@@ -1195,6 +1195,102 @@ class Zzz {
     });
   }
   dispose() { for (const m of this.s) { this.scene.remove(m); m.material.dispose(); } this.s = []; }
+}
+
+// PERF-RESEARCH-613 §15 (the integration session's lead, 10.12): a sleeper's three letters were three sprites, three
+// materials, three draws. Now one mesh of three quads and one shared material: one draw. The picture is the same: the
+// quad is placed and turned as three's sprite shader does (its centre in view space, its corners by the letter's size
+// and turn, no perspective on the size), and the sprite's fragment (white, the letter's opacity, the shared texture, the
+// output's tone mapping and colour space). Drawn back to front in the camera's own order (three sorts sprites by their
+// centre's depth; the three letters share one mesh, so the index is ordered the same way before the draw).
+// `?perf613zzz=old`: the three sprites as before. (`?zzz=old` is still: no letters at all.) ZZZ613.on: a test turns it.
+export const ZZZ613 = { on: typeof location === 'undefined' || !/[?&]perf613zzz=old\b/.test(location.search) };
+const Z613_VS = `
+attribute vec3 aC;
+attribute vec3 aP;
+varying vec2 vUv;
+varying float vA;
+void main() {
+  vUv = uv;
+  vA = aP.z;
+  vec4 mvPosition = modelViewMatrix * vec4( aC, 1.0 );
+  vec2 alignedPosition = position.xy * aP.x;
+  vec2 rotatedPosition;
+  rotatedPosition.x = cos( aP.y ) * alignedPosition.x - sin( aP.y ) * alignedPosition.y;
+  rotatedPosition.y = sin( aP.y ) * alignedPosition.x + cos( aP.y ) * alignedPosition.y;
+  mvPosition.xy += rotatedPosition;
+  gl_Position = projectionMatrix * mvPosition;
+}`;
+const Z613_FS = `
+uniform sampler2D map;
+varying vec2 vUv;
+varying float vA;
+void main() {
+  vec4 diffuseColor = vec4( 1.0, 1.0, 1.0, vA );
+  vec3 outgoingLight = vec3( 0.0 );
+  diffuseColor *= texture2D( map, vUv );
+  outgoingLight = diffuseColor.rgb;
+  #include <opaque_fragment>
+  #include <tonemapping_fragment>
+  #include <colorspace_fragment>
+}`;
+let zMat613 = null;
+// (made at load when it is on and warmed with the scene's programs: no program compiled when the first sleeper shows)
+function zmat613() {
+  return (zMat613 ||= warmMaterial(new THREE.ShaderMaterial({
+    name: 'zzz613', uniforms: { map: { value: zTexture() } }, vertexShader: Z613_VS, fragmentShader: Z613_FS,
+    transparent: true, depthWrite: false, fog: false,
+  })));
+}
+if (ZZZ613.on && typeof document !== 'undefined') zmat613();
+const _zc = new THREE.Vector3(), _zpv = new THREE.Matrix4();
+export class Zzz613 {
+  constructor(scene) {
+    this.scene = scene; this.t = 0; this.ord = '';
+    const g = this.geo = new THREE.BufferGeometry();
+    const corner = [-0.5, -0.5, 0.5, -0.5, 0.5, 0.5, -0.5, 0.5], cuv = [0, 0, 1, 0, 1, 1, 0, 1];
+    const pos = new Float32Array(36), uv = new Float32Array(24);
+    for (let l = 0; l < 3; l++) for (let c = 0; c < 4; c++) { pos[(l * 4 + c) * 3] = corner[c * 2]; pos[(l * 4 + c) * 3 + 1] = corner[c * 2 + 1]; uv[(l * 4 + c) * 2] = cuv[c * 2]; uv[(l * 4 + c) * 2 + 1] = cuv[c * 2 + 1]; }
+    g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+    g.setAttribute('aC', new THREE.BufferAttribute(new Float32Array(36), 3).setUsage(THREE.DynamicDrawUsage));
+    g.setAttribute('aP', new THREE.BufferAttribute(new Float32Array(36), 3).setUsage(THREE.DynamicDrawUsage));
+    g.setIndex(new THREE.BufferAttribute(new Uint16Array(18), 1).setUsage(THREE.DynamicDrawUsage));
+    g.boundingSphere = new THREE.Sphere(new THREE.Vector3(0.25, 0.9, 0), 1.3);   // (the letters' reach from the head: they rise 1 m, drift 0.5, grow to 0.6)
+    const m = this.mesh = new THREE.Mesh(g, zmat613());
+    m.name = 'zzz613'; m.renderOrder = 5; m.visible = false; m.castShadow = m.receiveShadow = false;
+    m.userData.noShadow = true; m.userData.lsSkip = true;
+    m.onBeforeRender = (r, sc, camera) => this.order(camera);
+    scene.add(m);
+  }
+  update(dt, a) {
+    this.t += dt;
+    const head = a.rig.j?.head || a.rig.bones?.head;
+    if (head) head.getWorldPosition(_zh); else _zh.set(a.pos.x, a.pos.y + 1.6, a.pos.z);
+    const m = this.mesh, C = this.geo.attributes.aC, Pa = this.geo.attributes.aP, P = 2.7;   // (a letter's life, s; a new one every P / 3)
+    m.position.copy(_zh); m.visible = true;
+    for (let i = 0; i < 3; i++) {
+      const k = ((this.t + i * P / 3) % P) / P;
+      const side = Math.sin(k * Math.PI * 1.5 + i) * 0.12;
+      const cx = 0.14 + side + k * 0.25, cy = 0.38 + k * 1.0, sz = 0.26 + k * 0.36;
+      const op = Math.min(1, k * 6) * Math.min(1, (1 - k) * 2.5), rot = -0.25 + Math.sin(k * 5 + i) * 0.12;
+      for (let c = 0; c < 4; c++) { C.setXYZ(i * 4 + c, cx, cy, 0); Pa.setXYZ(i * 4 + c, sz, rot, op); }
+    }
+    C.needsUpdate = Pa.needsUpdate = true;
+  }
+  // back to front, by the letters' centres' depth as the camera now sees them (three's own sort of transparent objects)
+  order(camera) {
+    const m = this.mesh, C = this.geo.attributes.aC;
+    _zpv.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
+    const z = [0, 1, 2].map((i) => _zc.set(C.getX(i * 4), C.getY(i * 4), 0).applyMatrix4(m.matrixWorld).applyMatrix4(_zpv).z);
+    const o = [0, 1, 2].sort((p, q) => z[q] - z[p] || p - q), key = o.join('');
+    if (key === this.ord) return;
+    this.ord = key;
+    const I = this.geo.index;
+    o.forEach((l, n) => { const b = l * 4, j = n * 6; I.array.set([b, b + 1, b + 2, b, b + 2, b + 3], j); });
+    I.needsUpdate = true;
+  }
+  dispose() { this.scene.remove(this.mesh); this.geo.dispose(); this.mesh = null; }
 }
 
 // ------------------------------------------------------------------ enemies
