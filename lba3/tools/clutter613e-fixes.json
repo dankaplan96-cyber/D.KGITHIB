@@ -1,0 +1,102 @@
+[
+ {
+  "area": "citadel",
+  "n": 1,
+  "x": -151.5,
+  "z": -6,
+  "span": 4,
+  "state": "new game",
+  "what": "Citadel, the perch on the dome (every chapter): flagstones laid over each other shared one top plane and flickered through each other (8 z-fights); each stone over an earlier one lies 4 mm higher (ZFIGHT-613, ?zfight613=old)",
+  "y": 13.23,
+  "at": [
+   -151.55,
+   -7.6
+  ]
+ },
+ {
+  "area": "isle_mosquibee",
+  "n": 2,
+  "x": 2547.38,
+  "z": 1824.2,
+  "span": 3,
+  "state": "new game",
+  "what": "Mosquibee, the hive frames by the house (every chapter): the comb's faces lay in its frame's faces (4 z-fights); the comb stands 7.5 mm proud (ZFIGHT-613, ?zfight613=old)",
+  "y": 6.2,
+  "at": [
+   2548.42,
+   1822.26
+  ],
+  "dir": [
+   0.4742448456082487,
+   -0.8803929954367017
+  ]
+ },
+ {
+  "area": "isle_liftdock",
+  "n": 3,
+  "x": 4210.6,
+  "z": 1807.8,
+  "span": 4,
+  "state": "new game",
+  "what": "the Lift Dock, upper deck, north end (every chapter): a jar stood on the rail line, the rail through its middle and half of it over the edge; set 0.8 m in",
+  "y": 6.74,
+  "at": [
+   4211.31,
+   1806.37
+  ],
+  "dir": [
+   0.7039216637949551,
+   0.7102776156124745
+  ]
+ },
+ {
+  "area": "isle_liftdock",
+  "n": 4,
+  "x": 4210.5,
+  "z": 1799,
+  "span": 4,
+  "state": "new game",
+  "what": "the Lift Dock, upper deck, south end (every chapter): the same with the other jar; set 0.8 m in, clear of the big crate",
+  "y": 6.74,
+  "at": [
+   4208.94,
+   1799.34
+  ],
+  "dir": [
+   0.7071067811865476,
+   -0.7071067811865476
+  ]
+ },
+ {
+  "area": "isle_otringal",
+  "n": 5,
+  "x": 1847.3,
+  "z": 1815.5,
+  "span": 4,
+  "state": "new game",
+  "what": "Otringal, by the quay steps (every chapter): a searched jar stood 0.17 m into the striped barrier's end; set 0.65 m along the barrier, clear",
+  "y": 2.34,
+  "at": [
+   1847.36,
+   1813.9
+  ]
+ },
+ {
+  "area": "isle_oldwatch",
+  "n": 6,
+  "x": 5196.6,
+  "z": 1806.3,
+  "span": 4,
+  "state": "new game",
+  "what": "the Old Watch (every chapter): a bench set against a block of the old wall stood 0.26 m into the block's end; set 0.35 m along, 9 cm clear",
+  "y": 4.64,
+  "at": [
+   5197.35,
+   1808.37
+  ],
+  "dir": [
+   0.3424058112989376,
+   0.9395521594827592
+  ]
+ }
+]

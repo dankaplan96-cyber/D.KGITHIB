@@ -48,13 +48,14 @@ file another agent is editing: to fix after WEDGE-613).
 | Zeelich's rooms | 12 rooms | every room seen from above, four close; nothing to fix |
 | Desert outdoors | desert | every spot and view looked at; nothing to fix |
 | Hamalayi outdoors | hamalayi | every spot and view looked at; nothing to fix |
-| Cloud isles outdoors | 9 isles | spot lists, 25 spots close, 17 views: **partly looked at**; 2 fixed; swept |
-| Ballastra outdoors | ballastra, bl_arches, bl_gardens | spot lists, 2 spots close, 6 views: **partly looked at**; nothing to fix |
+| Cloud isles outdoors | 9 isles | part 1: spot lists, 25 spots close, 17 views; parts 4-5: every view and spot (see Part 5); fixed: 2 (part 1), 1 (part 4), 4 (part 5, one a z-fight); swept |
+| Ballastra outdoors | ballastra, bl_arches, bl_gardens | every view and spot (Part 5); nothing to fix |
 | Part 2: the other rooms | 98 rooms (`ih_*` homes, `ham_hall`, `bl_*`, `wm_*`, `esmer*`, `condA/B`, `butemple`, `buhall`, `bumaze`, `obsv`, `arena`, `dome209in`) | every room seen from above, spots close where found; 5 fixed; swept |
 | Part 2: later chapters | every area at chapter 11 (`base-11-town`) and chapter 15 (`base-15`) against a new game | inventories compared; each outdoor difference pictured in Citadel; 1 fixed (a ch. 11 bale); swept |
 | Part 3: the user's answers (9.12) | the seven Otringal homes, the two shelf rooms, Bero's line | homes varied, the tall-piece rule (3 rooms change), "Sacks by the wall"; swept |
 | Part 4: every chapter's state (9.12) | every area in the 16 chapters' states (13 fixtures, 4 staged) against a new game; `celtemple`, `isle_mosquibee`; what a state hides | differences pictured; 5 fixed (Ione, Rudd, the gather point's cart, the first farm's cart, Mosquibee's jars); swept |
-| **Not looked at** | Principal Island (p68 and its rooms, off by default); the 11 fixture variants; the other isles and Ballastra outdoors beyond part 1's views | see "Part 4: not looked at" |
+| Part 5 (9.12) | the 11 fixture variants against their bases; the 8 other isles and Ballastra outdoors, new views; worldfit's z-fights | variants' differences pictured, nothing to fix; every isle view and spot opened; 6 fixed (2 z-fights, 3 pieces on the isles, the Zeelich wheel's collider); swept |
+| **Not looked at** | Principal Island (p68 and its rooms, off by default) | see "Part 5: not looked at" |
 <!-- /STATUS -->
 
 ## Citadel (outdoors)
@@ -640,3 +641,127 @@ spots numbered, then each spot: the play camera and a nearer look; these show th
   shown by distance, so their inventories depend on where Twinsen enters.
 - Lhamo's and Sana's moving-day lines (part 3) and the evacuation fence through the lamp post: listed, not changed.
 - Principal Island: out of scope.
+
+## Part 5: what parts 1-4 left (9.12)
+
+Asked by the coordinator for the user, 9.12: the 11 fixture variants, then the other isles and Ballastra outdoors with
+new views, then worldfit's z-fights at the dome perch and Mosquibee's hive frames. Evidence: **Automated runtime only
+(SwiftShader)**; the pictures were judged by the agent, not a person. The clutter fixes sit behind `?clutter613=old`
+as before; the z-fight fixes behind their own `?zfight613=old` (`src/game/zfight613.js`). Nothing is saved and no
+flag is added: an old save loads into either world. No person moved in this part.
+
+### The fixture variants (against their base fixture)
+
+Every area's inventory (`tests/clutter613.mjs NOSHOTS=1 SAVE=<variant>`) compared with its base fixture's (the same
+chapter), each difference pictured (`FIXES=` looks in the variant's state). Chapter numbers as in part 4.
+
+| Variant (chapter) | Differences | Verdict |
+|---|---|---|
+| `base-04` (2) | the Whispering Cliffs' 14 stepping stones risen (colliders r 1.15); a cairn by the pipeline (-56.6, -57.9); the chair in Twinsen's house; the pump kiosk and the depot's spots | all drawn where their colliders are; the rest part 4's keeps. Keep |
+| `base-07-dig` (5) | the sand yacht parked at the dig camp (3392, -40) | clear of the camp's pieces. Keep |
+| `base-09-trip1` (6) | the log bridge's collider (4294, 43); two trees; the steps by the cable winch; the Lhar packs hidden with their colliders off | the bridge and trees drawn; the "steps into the winch" are the lift platform beside it; hidden packs have no collider. Keep |
+| `base-10-scope` (7) | five colliders with no recorded piece (4364.8, 90.5), (4224.9, 13.2), (4321.5, 64), (4327, 58), (4223.8, 75.1) | looked at in the state: four trees and a boulder, drawn (the recorder does not see the Hamalayi's batched trees and rocks). Keep; the boulder see "Listed" |
+| `base-11-relay` (8) | the shelters and the depot cart (unrecorded where Twinsen entered: drawn by distance); the fence by the lamp post; the second farm's cart "floats"; the gather point's cart beside a farmer | all drawn when near; the fence is part 4's listed item; the cart float is the judge reading the load. The farmer (the elephant, gather spot 3 at (-87.4, 97.5)) faces the cart's shafts: by `story/shelters.js addCart` their crossbar ends at x -86.15, 1.25 m from his spot, so clear by about 0.7 m less his body (taste sheet row 1). Keep |
+| `base-12-heard`, `base-12-plans` (9) | Zeelich's scatter shown (as in a new game); the mill; a collider at (-21.9, -30.2) | the scatter and mill drawn; the collider is the inventory's area filter (it depends on the pieces), present in both. Keep |
+| `base-13-cit` (14) | the spaceport column; 69 rock-toe colliders; Zeelich's relay on the mill tower | the column drawn; the rock toes the area filter again; the relay is the story's. Keep |
+| `base-13-desert` (14) | the bore relay box in the derrick; the Kesh shade moved, Lumi at her loom under the torn shade | both the story's dressing, standing clear (taste rows 2-3). Keep |
+| `base-14-deep` (15) | none but animation noise | Nothing to judge |
+| `base-14-gal` (15) | six stair colliders in `c3deep` (1894, -1.9 .. -5.3) | the drawn ladder and stairs. Keep |
+
+### The isles and Ballastra outdoors (new views, new game)
+
+`tests/clutter613.mjs MAXSPOTS=30 ONLY=<the 11 areas>`: every area from above (tilted views over the whole area) and
+each spot close (the play camera and a nearer look). Every view grid and every spot page was opened (79 isle spots,
+10 Ballastra spots).
+
+| Area | Props | Spots | Views | Found |
+|---|---|---|---|---|
+| `isle_otringal` | 2429 | 19 | 20 | the searched jar by the quay steps 0.17 m into the striped barrier's end: **fixed** (4) |
+| `isle_knartas` | 352 | 23 | 22 | a crate stack in the corner of the north pen, against its rail (kept: a stack in a corner) |
+| `isle_celebration` | 110 | 1 | 3 | nothing |
+| `isle_undergas` | 323 | 13 | 13 | two barrel sets against a big jar's belly (#1, #5): by the jar's profile they touch it at the barrels' top, or stand 0.1 m clear (part 1's keep) |
+| `isle_platform` | 902 | 8 | 12 | nothing to see: #4 an original jar inside the corner of a wall and the rock under it (not drawn outside it); one view's camera inside a wall (the view, not the place) |
+| `isle_liftdock` | 178 | 7 | 4 | two jars on the upper deck's rail line, the rail through their middles and half of each over the edge: **fixed** (3) |
+| `isle_orchard` | 121 | 7 | 5 | nothing |
+| `isle_oldwatch` | 27 | 1 | 1 | a bench 0.26 m into a block of the old wall: **fixed** (5) |
+| `ballastra` | 172 | 6 | 9 | crates in pairs, a sack in a barrow, a pot on the steps: sets. Nothing |
+| `bl_arches` | 260 | 2 | 3 | a net pile partly under a stall's counter: a set. Nothing |
+| `bl_gardens` | 143 | 2 | 6 | a sack in a barrow, latches on the steps' posts: sets. Nothing |
+
+Besides the pictures, every pair of small pieces whose footprints cut each other by more than 0.12 m was listed for
+the 11 areas (houses, fences and terrain pieces left out) and each was judged: stall goods under their counters,
+railings meeting posts, trees in their beds and planters with their plants are sets; the three fixed above were the
+only pieces set into another.
+
+### Fixes (part 5)
+
+Sheet `captures/clutter613e/sheet.jpg` (left `?clutter613=old&zfight613=old`, right default, 1x, each row its place
+and chapters; `tools/clutter613e-fixes.json`, `python3 tools/clutter613e-sheet.py`).
+
+| # | Where (chapters) | What | Fix (file) |
+|---|---|---|---|
+| 1 | Citadel, the perch on the dome (every chapter with the dome) | flagstones laid over each other shared one top plane: 8 z-fights in `tests/worldfit.mjs` (3), the largest 0.21 m² (it FAILs at 0.15) | each stone over an earlier one lies 4 mm higher (at most 3 steps, 12 mm, under the chalk ring); at load for the shipped model (`zfight613.js dome118Plates`, from `dome118.js`), in the source for the next export (`tools/blender/dome118_poly.py`). `?zfight613=old` |
+| 2 | Mosquibee, the hive frames by the house (every chapter) | the comb's faces lay in its frame's faces: 4 z-fights of 0.17-0.34 m² | the comb 4 cm thick, 7.5 mm proud of its frame on each side; at load (`zfight613.js kitSlot613`, from `props613.js merged`), and in `tools/blender/dress139_poly.py`. `?zfight613=old` |
+| 3 | the Lift Dock, upper deck (every chapter) | two jars on the rail line, the rail through their middles, half of each over the deck's edge | 0.8 m in, 0.1-0.2 m off the rail, clear of the crates (`zislands.js`, the CLUTTER-613 table of the original's objects) |
+| 4 | Otringal, by the quay steps (every chapter) | a searched jar 0.17 m into the striped barrier's end | 0.65 m along the barrier, clear (the same table; its search follows the jar) |
+| 5 | the Old Watch (every chapter) | the second bench, set against a block of the old wall as against a wall, 0.26 m into the block's end | 0.35 m along, its end 9 cm clear (`zislands.js`, a table of planned pieces) |
+| 6 | Zeelich, Baldino's workshop (every chapter) | part 1's collider for the cart wheel was a brick: its top read as ground 0.78 m over the workshop's plinth (`tests/worldfit.mjs` (1) FAIL "the wall swallowed" by default since part 1), and a jump could land on the wheel's rim | a block, as DRESS-139's pieces: solid, never stood on (`zeelich.js`). No picture: nothing drawn changes |
+
+### Taste questions (part 5)
+
+Pictures: `captures/clutter613e/taste.jpg` (each row: the play camera and a nearer look, in its state).
+- **Ask 1** (chapter 8, `base-11-relay`): the gather point's farmer faces the cart's shafts; their crossbar is 1.25 m
+  from his spot (clear). Should the cart turn its shafts away from the families?
+- **Ask 2** (chapter 14, `base-13-desert`): Lumi at her loom under the torn shade by Kesh; the shade's pole stands
+  close in front of her from the play camera. Keep, or set the loom a step out?
+- **Ask 3** (chapter 14, `base-13-desert`): the bore relay box stands inside the derrick beside the pump. Keep?
+- **Ask 4** (every chapter): Knartas's crate stack in the corner of the north pen, against its rail. Keep?
+
+### Listed, not moved
+
+- Chapter 7 (`base-10-scope`): a boulder in the Hamalayi snow (4223.8, 75.1) reads lifted off its shadow from above
+  (taste row 5). By the build (`hamalayi.js`, the rocks) it stands 0.1 m under the ground and its body reaches 0.3 m
+  lower still: not floating by placement; the gap is most likely the shadow's offset (not measured on screen). Kept.
+- The Platform: an original jar (3866.2, 1780.7) inside a wall's corner, nothing of it outside (listed).
+- The evacuation fence through the square's north-west lamp post (chapters 8-16): left, as asked.
+
+### Checks (part 5)
+
+- `tests/worldfit.mjs` (`AREAS=citadel,isle_mosquibee,zeelich`): with `QUERY='zfight613=old&clutter613=old'` (3)
+  FAIL, 5 judged z-fights (8 at the perch, 4 at the hive frames, 26 smaller listed); by default at v234 (1) FAIL
+  (Baldino's workshop "swallowed" 0.78 m, the wheel's collider) and (3) FAIL; now by default VERDICT PASS: (1) 0
+  swallowed, (3) 0 judged z-fights, none at the perch or the hive frames (45 smaller listed elsewhere, all under
+  0.15 m²).
+- Stuck sweeps (`KITS=1`, new game; reports `captures/stuck-sweep/clutter613e-*.json`): the Lift Dock, Otringal and
+  the Old Watch whole: 1010, 31945 (capped) and 4564 cells, 0 trapped; VERDICT FAIL on one wedge, Otringal
+  (1918.4, 1846.0), 37°, 70 m from the moved jar: the same wedge is in DEADENDS-613's whole-game sweep before this
+  part (`captures/stuck-sweep/all613.json`), not this part's. Otringal round the moved jar (`AT=1847.35,1817.0,2.34
+  MAXR=12`, as Otringal's whole sweep was capped): 866 cells, 0 trapped, 0 notches, PASS. Zeelich round the wheel
+  (`AT=2394.16,10.38,6 MAXR=12`): 1217 cells, 0 trapped, 0 notches, PASS.
+- People (`SAVE=base-12`, the council, the three isles): nobody stands within 8.9 m of a piece moved here (the nearest,
+  the Lift Dock's crane hand, 8.98 m from a jar); in a new game the three isles have no people.
+- Close looks after the fixes (`look7`): the Old Watch's other bench (5200.8, 1814.3), left, has a gap to its block;
+  the two Lift Dock jars inside the rail, the Otringal jar off the barrier, the moved bench clear.
+- Inventories after the fixes (the three isles): exactly the four moved pieces and their colliders differ, each 0.35 to
+  0.8 m as intended; nothing else.
+- Suites (default): `dome209` PASS 24/0, `mosq812` PASS 8/0, `zislands` PASS 13/0, `props613`
+  (`ONLY=zeelich,islands`) PASS 16/0, `island-doors` (`REGIONS=isle_otringal`) PASS 28/0. `zeelich-life`: open, cause
+  not established. By default 42/2 and then 44/0; with the wheel's collider a brick (part 1's, a trial) 41/3; with
+  both switches old 44/0 three times. The 2 FAILs are one event: after the roof shove Bzizz is not talked to (no line
+  at all), so his line comes later instead (the third FAIL of the trial is chapter 9's Tuppa, "no-dialog"). A probe
+  (chapter 3 after the shove, Bzizz forced to stay, take off, fly up, stand on the roof, leave it, fly down) talks
+  to him with his line in all 6 cases, by default and with both switches old. The only CLUTTER-613 change in Zeelich
+  is the workshop wheel's collider, 22 m from Bzizz's place and off the roof's stair; the suite's talk result is not
+  printed, so the failing step is not known. `containers`: 38/3; the 3 FAILs are
+  counts (Desert 5 of 8 containers, 46 of 50 outdoor containers, the isles' line) and are the same with both switches
+  old (that run reached its time limit after 30 checks, the 3 among them), so not CLUTTER-613's; every search,
+  reward and repeat check passes, Otringal's moved jar included.
+- The sheet: `tests/clutter613.mjs` with `FIXES=tools/clutter613e-fixes.json`, before and after, each PASS.
+- No new text. `dialogue-check` not needed. The full feedback guard not run (the user's rule).
+
+### Part 5: not looked at
+
+- Principal Island: out of scope.
+- The perch and the hive frames: the z-fight fix is measured (worldfit) and pictured still; flicker is a moving
+  effect, not judged from a still.
+- The variants' rooms other than those the inventory showed different.

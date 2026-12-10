@@ -1678,7 +1678,9 @@ export function* buildZeelichSteps(scene, physics) {
     placeTag(null);
     // (CLUTTER-613: the wheel had no collider, so DRESS-139 set a fruit crate into it. A wheel leaning on a wall is
     //  solid: goods now find its place taken, and Twinsen walks round it as he does the crates)
-    if (CLUTTER613) col({ ...wpos(f, -w / 2 - 0.25, 1.2), type: 'box', hw: 0.14, hd: 0.5, rot: o.ry, top: Y0 + 1.1, seeThrough: true });
+    //  (part 5: a low solid, never stood on, as DRESS-139's pieces: as a brick its top read as ground 0.78 m over the
+    //  workshop's plinth, tests/worldfit.mjs (1) "the wall swallowed", and a jump could land on a wheel's rim)
+    if (CLUTTER613) col({ ...wpos(f, -w / 2 - 0.25, 1.2), type: 'box', hw: 0.14, hd: 0.5, rot: o.ry, top: Y0 + 1.1, seeThrough: true, block: true });
     // (TECH-ART-1: where his marks stand, the hanging sign and the east board, for tests/techart-zeelich.mjs: [x, y, z] in
     //  the island's frame)
     return { marks: [[...f(sx, d / 2 + 0.78), 2.62], [...f(-w / 2 - 0.06, -1.9), 2.55]].map(([x, z, y]) => [x, y, z]) };
