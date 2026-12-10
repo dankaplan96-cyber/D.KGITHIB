@@ -4255,6 +4255,33 @@
    "file": "src/game/story/ballastra.js",
    "why": "c([['bl_wenna', first]]) with first = 'fx_we_sea_' + (0..2)",
    "ch": "ballastra"
+  },
+  {
+   "id": "p68_pember",
+   "keys": "^p68_pb_\\d$",
+   "file": "src/game/principal68s3.js",
+   "ch": "evacuation",
+   "why": "the tavern keeper's greeting: talkFirst chains [[KEEPER, p68_pb_n]], KEEPER = p68_pember"
+  },
+  {
+   "id": "mb_bzzra",
+   "keys": "^ip_bzzra_comb_(thanks|wait)$",
+   "file": "src/game/story/islandpeople.js",
+   "why": "HONEY-812: Bzzra's comb lines, spliced into her chain at run time"
+  },
+  {
+   "id": "hero",
+   "keys": "^sp_c10_(fire_out|fan_on|fan_side)$",
+   "file": "src/game/story/spells613.js",
+   "ch": "throttle",
+   "why": "after(k): this.chain([['hero', k]]) once the gust has done its work"
+  },
+  {
+   "id": "hero",
+   "keys": "^sp_l_[a-z]+_(half|done|side)$",
+   "file": "src/game/story/spells613.js",
+   "ch": "throttle",
+   "why": "the later uses' after-lines, chained as hero like sp_c10_*"
   }
  ],
  "variants": [
@@ -4371,6 +4398,25 @@
    "keys": "^p68_hq_(gate_shut|ord[1-5])$",
    "why": "HQ-613 (story/p68.js): the gate's shut line (g.say('')) and the orders in the drawer (['narrator', ...]): read, not spoken",
    "file": "src/game/story/p68.js"
+  },
+  {
+   "keys": "^oh_(c3_(shaft|deeper|gallery|core)|ps_trip\\d|sp_(ber|pearl)|zt_(lift|hook|find|brel)|c10_w_[a-z]+)$",
+   "why": "objective headers (the goal panel; never spoken)"
+  },
+  {
+   "keys": "^(df_dome|dome_p_(out|touch))$",
+   "file": "src/game/story/dome209.js",
+   "why": "a destination name and two prompt labels"
+  },
+  {
+   "keys": "^e613_(yard|console|bolt|keys|down|k_[a-z]+)$",
+   "file": "src/game/story/esmer202.js",
+   "why": "g.say('', ...) narration and the keypad's labels"
+  },
+  {
+   "keys": "^o613_",
+   "file": "src/game/text",
+   "why": "TEXT-613: the old words kept for ?text613=old; the spoken ones have t613old_* recordings, the rest are interface and item text"
   }
  ],
  "shared": [
