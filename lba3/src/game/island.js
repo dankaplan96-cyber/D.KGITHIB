@@ -3358,6 +3358,9 @@ function cellarHatch(W, root, id, o) {
   shutDoor(W, id, o.x, g, o.z, o.ry, 1.0);
 }
 
+// CAVEKERB-613 (KNOWN-613 #8, tests/cave-stair.mjs): the flight's south kerb a floor, stepped over from the bank onto the
+// treads; ?cavekerb613=old: FEET-66B's block, which stopped him on the bank
+const CAVEKERB613 = typeof location === 'undefined' || !/[?&]cavekerb613=old\b/.test(location.search);
 // REVIEW-CITADEL-ART (d): the way between the plateau's door (Tralu's cave) and the plateau. Its landing stands on the
 // north face over the sea, 0.9–1.7 m over the slope on the west and the north, and the one way back up was a gap on
 // the west no one read as a way. A flight of steps west from the landing's west edge up the slope to where it meets
@@ -3436,18 +3439,22 @@ function plateauStair(W, root, o) {
   // over them or 8 cm over the bank behind it; their colliders step with the treads
   const L = S.lx1 - S.lx0, lm = (S.lx0 + S.lx1) / 2, s0 = steps[0], sN = steps[S.n - 1], k = (sN.top - s0.top) / (sN.m - s0.m);
   const line = (lx) => s0.top + (lx - s0.m) * k;
-  const cheek = (lz, need) => {
+  const cheek = (lz, need, kerb = false) => {
     let up = -Infinity, D = 0;
     for (const st of steps) up = Math.max(up, need(st) - line(st.m));
     for (const st of steps) D = Math.max(D, line(st.m) + up - st.bot);
     const ym = line(lm) + up, [px, pz] = f(lm, lz), sh = (g) => g.clone().applyMatrix4(new THREE.Matrix4().makeShear(k, 0, 0, 0, 0, 0));
     B.add(sh(bbox(L + 0.02, D + 0.3, 0.3, 0.03, 1)), stoneM, px, ym - (D + 0.3) / 2, pz, 0, o.ry, 0);
     B.add(sh(bbox(L + 0.06, 0.08, 0.38, 0.02, 1)), trimM, px, ym + 0.04, pz, 0, o.ry, 0);
+    // (CAVEKERB-613: the south kerb, 8 cm over the bank behind it, is a kerb as the lawns' (FLAT-TOWN-2): its coping's top
+    //  a floor, stepped onto from the bank or the treads and off again. FEET-66B's block, 7 cm over the drawn coping,
+    //  stopped him on the bank at a kerb level with his feet: an unseen wall between the bank and the flight)
+    if (kerb && CAVEKERB613) { for (const st of steps) { const [cx, cz] = f(st.m, lz); P.add({ type: 'box', x: cx, z: cz, hw: run / 2 + 0.02, hd: 0.15, rot: o.ry, top: line(st.m) + up + 0.08, seeThrough: true, cavekerb613: true }); } return up; }
     for (const st of steps) { const [cx, cz] = f(st.m, lz); P.add({ type: 'box', x: cx, z: cz, hw: run / 2 + 0.02, hd: 0.15, rot: o.ry, top: line(st.m) + up + 0.15, noStand: true, block: true, seeThrough: true }); }   // (FEET-66B: block: a cheek 0.35-0.48 m over the treads was walked through)
     return up;
   };
   const upN = cheek(oN, (st) => st.top + 0.45);
-  cheek(oS, (st) => Math.max(st.top + 0.12, st.gb + 0.08));
+  cheek(oS, (st) => Math.max(st.top + 0.12, st.gb + 0.08), true);
   // CAVE-STAIR: the landing's parapets, its north edge (on the north cheek's line, from the landing's east edge to the
   // cheek's foot) and its east edge (over the sea cliff: a 7 m fall), level with the north cheek's coping at its foot;
   // dressed as the cheeks, down to the landing slab's foot (tunnelMouth: o.balcony)

@@ -112,9 +112,11 @@ const a2 = await ev(() => { const w = game.rooms.zeelich.life.watch, h = game.he
   return { ...out, roofY: w.roofY }; });
 check('the parapet keeps him on the roof (south, east, north and the west side south of the stair, INPUT)', ['south', 'east', 'north', 'west'].every((k) => Math.abs(a2[k] - a2.roofY) < 0.05), a2);
 await shot('03-roof-after-shove', { x: 11.2, z: -10.4, a: 0.9, roof: true });
-const a3 = await ev(() => { const r = P.talk('zbee1'); return r.r; });
+const a3 = await ev(() => { const n = P.npc('zbee1'), h = game.hero, B = game.story.zlife?.bz;
+  const pre = { st: B?.st ?? null, t: B?.t != null ? +B.t.toFixed(1) : null, bz: [n.pos.x, n.pos.y, n.pos.z].map((v) => +v.toFixed(2)), hero: [h.pos.x, h.pos.y, h.pos.z].map((v) => +v.toFixed(2)) };
+  const r = P.talk('zbee1'); return { ...r, pre, after: [n.pos.x, n.pos.y, n.pos.z].map((v) => +v.toFixed(2)), trace: P.trace?.slice(-8) }; });
 const a3l = await said();
-check('Bzizz: that was a flue? (the crate stays on his stage)', a3l.some((l) => /That was a flue/.test(l)), a3l);
+check('Bzizz: that was a flue? (the crate stays on his stage)', a3l.some((l) => /That was a flue/.test(l)), { a3, a3l });
 
 // save & Continue before Snuff has paid
 let file = path.join(os.tmpdir(), 'zeelife-' + process.pid + '.json');

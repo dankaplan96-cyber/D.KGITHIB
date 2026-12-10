@@ -15,6 +15,7 @@ import { cyl } from './props.js';
 import { tm, bbox } from './kit.js';
 
 export const OTRPLANK = typeof location === 'undefined' || !/[?&]otrplank613=old\b/.test(location.search);
+const OTRWEDGE613 = typeof location === 'undefined' || !/[?&]otrwedge613=old\b/.test(location.search);   // (OTRWEDGE-613: below)
 // world x, z: a, the near shore's end (its last level ground before the lip); b, the far end (on the far patch's level
 // ground, past its lip). via: the bends between that end and the rock (each on a pile in the cloud). Measured 8.12 from
 // the island's ground (tests/deadends67.mjs): the quay's patch is shut in on the rock's side by a hill (to 7 m) and a
@@ -49,6 +50,7 @@ export function buildPlanks(k, P, C, brass) {
   const out = { spans: [], cut: 0, kept: 0 };
   const mouths = [];
   for (const end of ['a', 'b']) {
+    const starts = [], kept = [];   // (OTRWEDGE-613: this run's rail starts, the guard pieces kept by it)
     // the run: from the shore end by its bends to the rock (its deck onto the rock's paved top to ROCK_IN of its middle)
     const pts = [S[end], ...(S.via?.[end] || [])].map(([x, z]) => ({ x, z }));
     const last = pts[pts.length - 1], L0 = Math.hypot(M.x - last.x, M.z - last.z);
@@ -106,6 +108,7 @@ export function buildPlanks(k, P, C, brass) {
       //  he steps onto the deck from the side as well, round a post or a davit by its end)
       let lip = 0.05;
       { const g = segs[0]; for (let s = 0.05; s < g.L; s += 0.1) { const x = g.A.x + g.ux * s + g.lx * sd * RAIL, z = g.A.z + g.uz * s + g.lz * sd * RAIL, t = topAt(g, s); if (!(ground(x, z, t + 0.5) > t - 0.35)) { lip = Math.max(0.05, s - 0.3); break; } } }
+      { const g = segs[0]; starts.push({ x: g.A.x + g.ux * lip + g.lx * sd * RAIL, z: g.A.z + g.uz * lip + g.lz * sd * RAIL }); }
       segs.forEach((g, gi) => {
         const from = gi === 0 ? lip : ext[gi][0], to = gi === segs.length - 1 ? g.L - (RIM - ROCK_IN) + 0.02 : g.L + ext[gi][1];
         const R1 = to - from, np = Math.max(1, Math.round(R1 / 1.5));
@@ -135,10 +138,21 @@ export function buildPlanks(k, P, C, brass) {
           const li = -c.hw + qx * (2 * i + 1), lj = -c.hd + qz * (2 * j + 1);
           const bx = c.x + li * (c.cos ?? 1) + lj * (c.sin ?? 0), bz = c.z - li * (c.sin ?? 0) + lj * (c.cos ?? 1);
           if (dist(bx, bz) < RAIL + Math.hypot(qx, qz) + 0.02) continue;
-          P.add({ type: 'box', x: bx, z: bz, hw: qx, hd: qz, rot: c.rot || 0, top: c.top, bottom: c.bottom, noStand: true, seeThrough: true, block: false, brink: !!c.brink, plank613: 'guard' });
+          kept.push(P.add({ type: 'box', x: bx, z: bz, hw: qx, hd: qz, rot: c.rot || 0, top: c.top, bottom: c.bottom, noStand: true, seeThrough: true, block: false, brink: !!c.brink, plank613: 'guard' }));
           out.kept++;
         }
       }
+    }
+    // OTRWEDGE-613 (KNOWN-613 #11, tests/stuck-sweep.mjs): by a rail's shore start a round post of the island's (the
+    // yard's near davit) stood less than his width from a kept guard piece at the land's lip: the chamfer the physics
+    // laid between that piece and the rail made a 37° wedge with the post, held (1918.43, 1846). The slot between the post
+    // and its nearest kept piece is closed (physics.js closeSlot: unseen, never stood on), so the post's side toward the
+    // rail is a wall, not the wedge's other face. ?otrwedge613=old: as before
+    if (OTRWEDGE613) for (const st of starts) for (const c of P.colliders) {
+      if (c.type !== 'cyl' || !c.enabled || c.fill || c.plank613 || Math.hypot(c.x - st.x, c.z - st.z) > 1.5) continue;
+      let best = null, bd = Infinity;
+      for (const q of kept) { const d = Math.hypot(Math.max(0, Math.abs((c.x - q.x) * (q.cos ?? 1) - (c.z - q.z) * (q.sin ?? 0)) - q.hw), Math.max(0, Math.abs((c.x - q.x) * (q.sin ?? 0) + (c.z - q.z) * (q.cos ?? 1)) - q.hd)) - c.r; if (d < bd) { bd = d; best = q; } }
+      if (best && P.closeSlot(c, best)) out.slots = (out.slots || 0) + 1;
     }
     const end1 = segs[segs.length - 1].B;
     out.spans.push({ a: { x: pts[0].x, y: tops[0], z: pts[0].z }, b: { x: end1.x, y: tops[N - 1], z: end1.z }, n: N, bends: segs.length - 1, tops: [lo, hi].map((v) => +v.toFixed(2)) });
