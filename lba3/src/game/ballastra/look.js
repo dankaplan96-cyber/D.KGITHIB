@@ -24,7 +24,7 @@ import { tm, pm, cached, bbox, cyl, lathe, tube, compose, tint, ctex, VC, mergeG
 import { rng } from '../../engine/math.js';
 import { SWEEP318, FACE } from '../../engine/sweep318.js';
 import { TEX } from '../props.js';
-import { geo613, mat613, tint613 } from '../props613.js';   // (PROPS-613: ORDER-133's Ballastra pieces; ?props133=old: the code-built ones)
+import { geo613, mat613, tint613, geo142b } from '../props613.js';   // (PROPS-613: ORDER-133's Ballastra pieces; ?props133=old: the code-built ones)
 
 // ------------------------------------------------------------------ materials
 export const BM = {
@@ -350,6 +350,10 @@ export function washingLine(P, { w = 3.4, h = 2.2, colors = ['#f0e8d6', '#78b0a6
 }
 // a terracotta pot of herbs (rosemary-like spires or a round leafy herb), on the ground or a deck
 export function herbPot(P, { lx = 0, lz = 0, kind = 0, s = 1, ly = 0 } = {}) {
+  // (NATURE-142 part 2, the user's choice of 10.12: ORDER-142's herbPot0-2 (basil, rosemary, trailing mint in clay pots) by the
+  //  kind (kind % 3), x 1.9: as wide as the pot it replaces; the callers' colliders are unchanged; ?nature142b=old: ORDER-133's)
+  const nk = geo142b('herbPot' + (kind % 3));
+  if (nk) { P.add(nk, mat613(), lx, ly, lz, 0, 0, 0, s * 1.9); return P; }
   const kg = geo613(133, kind & 1 ? 'herbRound' : 'herbSpire');   // (PROPS-613: ORDER-133's pots: rosemary sprigs with pale flowers (kinds 0, 2), a mound of leaf clusters (1, 3))
   if (kg) { P.add(kg, mat613(), lx, ly, lz, 0, 0, 0, s); return P; }
   P.add(cached('blhpot', () => lathe([[0, 0], [0.16, 0], [0.2, 0.05], [0.22, 0.3], [0.25, 0.33], [0.25, 0.36], [0, 0.36]], 10)), (kind & 2) ? BM.celadon() : BM.terracotta(), lx, ly, lz, 0, 0, 0, s);

@@ -136,7 +136,7 @@ palms), `ballastra/gardens.js` (reed and flower beds), `npcs179world.js` (Zed's 
 | reeds0-2 | Ballastra, Water Gardens | 16 beds x 3 stages | (with the flowers) stage 0: 124 / 318,463 → 124 / 317,023; stage 1: 124 / 326,691 → 124 / 323,691 | swapped; ask (sparser blades) |
 | flowers0-2 | Ballastra, Water Gardens | 16 beds x 3 stages | stage 2: 123 / 333,351 → 123 / 330,131 | swapped |
 | mushroomRing0-1 | Citadel | 2 | ring 0: 93 / 338,584 → 95 / 338,692; ring 1: 101 / 377,644 → 103 / 377,752 | swapped (+2 draws: the late-swap kit) |
-| herbPot0-2 | Ballastra | 0 | n/a | kept; ask: today's pots are already ORDER-133's (276-360 tris) and twice as wide |
+| herbPot0-2 | Ballastra (harbour, arches, gardens) | 35 | not measured | swapped (the user's choice, 10.12): x 1.9, as wide as the ORDER-133 pot; `ballastra/look.js` herbPot, kind % 3; the callers' colliders unchanged; `?nature142b=old`: ORDER-133's. Picture `captures/nature142b/herb-pair.jpg` (`tools/nature142b-herb.mjs`): Ballastra's three groups built, 0 page errors, the pot's collider still there (automated runtime only, SwiftShader) |
 | cactus0-2 | Desert | as placed | n/a | already swapped (PROPS-613) |
 
 Draws and triangles: one render of the view, shadow pass included, the least of three (`tools/nature142b-shots.mjs`,
