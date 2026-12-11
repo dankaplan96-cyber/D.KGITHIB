@@ -98,6 +98,7 @@ const PLAZA = { x: -24, z: 0, r: 8.2 };
 // the street's benches [x, z, ry] (local; ry: the way a sitter faces), for walkrounds.js too (BENCHES-1: the north row's two
 // between the lamps, at −14.5 and 11 — they were at −17 and 14, on the lamps' line)
 export const ZEELICH_SEATS = [[-31, -4.6, 0], [-14.5, 4.6, Math.PI], [3, -4.6, 0], [11, 4.6, Math.PI], [PLAZA.x - 7.0, PLAZA.z + 2.2, Math.PI / 2 + 0.25], [26, -4.6, 0]];
+const CAMSCENE613 = typeof location === 'undefined' || !/[?&]camscene613=old\b/.test(location.search);   // (CAMSCENE-613: the derrick fades between the camera and him)
 const MILLDOOR613 = typeof location === 'undefined' || !/[?&]milldoor613=old\b/.test(location.search);   // (MILLDOOR-613: the old mill's door clear of its stair-stones)
 const MILLS = [
   { id: 'north', x: -2, z: -20, old: true, face: -0.95, brake: 0.0 },
@@ -1603,6 +1604,32 @@ export function* buildZeelichSteps(scene, physics) {
     return { group: G, door: doorW, arcade, dome, ...out };
   }
   function wpos(f, lx, lz) { const [x, z] = f(lx, lz); return { x, z }; }
+  // CAMSCENE-613: the derrick (centre cx, cz; a square of half side `half`, from y0 to y1, local) faded to a fifth while
+  // the line from the camera to his chest crosses it
+  function derrickFade(DG, cx, cz, half, y0, y1) {
+    const D = { fader: makeFader(DG), f: 1 };
+    updaters.push((dt) => {
+      const G = globalThis.game;
+      if (!G || G.room?.id !== 'zeelich' || !G.camera) return;
+      const c = G.camera.position, h = G.hero.pos;
+      const ax = c.x - ox - cx, az = c.z - oz - cz, bx = h.x - ox - cx, bz = h.z - oz - cz, ay = c.y, by = h.y + 1.0;   // (heights are world: the area sits at y 0)
+      // (the part of the line inside the square, Liang-Barsky; then its heights against the derrick's)
+      let t0 = 0, t1 = 1;
+      for (const [p, q] of [[-(bx - ax), ax + half], [bx - ax, half - ax], [-(bz - az), az + half], [bz - az, half - az]]) {
+        if (Math.abs(p) < 1e-9) { if (q < 0) { t0 = 1; t1 = 0; } continue; }
+        const r = q / p; if (p < 0) t0 = Math.max(t0, r); else t1 = Math.min(t1, r);
+      }
+      const ya = ay + (by - ay) * t0, yb = ay + (by - ay) * t1;
+      const across = t0 < t1 && Math.max(ya, yb) > y0 && Math.min(ya, yb) < y1;
+      D.f += ((across ? 0.2 : 1) - D.f) * (1 - Math.exp(-Math.min(dt, 1) * 8));
+      const see = D.f < 0.98;
+      for (const m of D.fader.mats) {
+        if (m.transparent !== see) { m.transparent = see; m.needsUpdate = true; }
+        m.opacity = see ? D.f : 1; m.depthWrite = !see;
+      }
+    });
+    return D;
+  }
   function makeFader(G) {
     const mats = new Map();
     G.traverse((m) => {
@@ -2246,12 +2273,19 @@ export function* buildZeelichSteps(scene, physics) {
     const dH = 15, legB = 3.4, legT = 0.7;
     const leg = (sx, sz, y) => [PAD.x + sx * lerp(legB, legT, y / dH), DECK + y, PAD.z + sz * lerp(legB, legT, y / dH)];
     const corners = [[-1, -1], [1, -1], [1, 1], [-1, 1]];
-    for (const [sx, sz] of corners) { member(PB, leg(sx, sz, 0), leg(sx, sz, dH), 0.28, tealM(), 1, 0.04); PB.add(boxUV(bbox(0.8, 0.4, 0.8, 0.05, 1), TILE.concrete), tm('concrete', { color: '#d8d0d4' }), PAD.x + sx * legB, DECK + 0.2, PAD.z + sz * legB); col({ type: 'box', x: PAD.x + sx * legB, z: PAD.z + sz * legB, hw: 0.4, hd: 0.4, rot: 0, top: DECK + dH, seeThrough: true }); }
+    // (CAMSCENE-613, the owner's photo after Vesk's descent: the play camera looked at Twinsen through the derrick's girts
+    //  and braces, a beam across the top of the picture. Its legs and bracing are a group of their own that fades while
+    //  it stands between the camera and him, as a porch does (makeFader). ?camscene613=old: in the platform's batch)
+    const DG = CAMSCENE613 ? new THREE.Group() : null;
+    if (DG) { DG.userData.keep = true; group.add(DG); }
+    const DB = DG ? new Batch(DG) : PB;
+    for (const [sx, sz] of corners) { member(DB, leg(sx, sz, 0), leg(sx, sz, dH), 0.28, tealM(), 1, 0.04); PB.add(boxUV(bbox(0.8, 0.4, 0.8, 0.05, 1), TILE.concrete), tm('concrete', { color: '#d8d0d4' }), PAD.x + sx * legB, DECK + 0.2, PAD.z + sz * legB); col({ type: 'box', x: PAD.x + sx * legB, z: PAD.z + sz * legB, hw: 0.4, hd: 0.4, rot: 0, top: DECK + dH, seeThrough: true }); }
     for (let y = 3; y <= dH; y += 3) for (let i = 0; i < 4; i++) {
       const [ax, az] = corners[i], [bx, bz] = corners[(i + 1) % 4];
-      member(PB, leg(ax, az, y), leg(bx, bz, y), 0.16, brassM(), 1, 0.03);
-      if (y > 3 || i % 2 === 0) { member(PB, leg(ax, az, y - 3), leg(bx, bz, y), 0.1, darkSteel(), 1, 0.02); member(PB, leg(bx, bz, y - 3), leg(ax, az, y), 0.1, darkSteel(), 1, 0.02); }
+      member(DB, leg(ax, az, y), leg(bx, bz, y), 0.16, brassM(), 1, 0.03);
+      if (y > 3 || i % 2 === 0) { member(DB, leg(ax, az, y - 3), leg(bx, bz, y), 0.1, darkSteel(), 1, 0.02); member(DB, leg(bx, bz, y - 3), leg(ax, az, y), 0.1, darkSteel(), 1, 0.02); }
     }
+    if (DG) { DB.build(); derrickFade(DG, PAD.x, PAD.z, legB + 0.4, DECK + 0.3, DECK + dH); }
     PB.add(boxUV(bbox(2.2, 0.9, 2.2, 0.1, 1), TILE.brass), brassM(), PAD.x, DECK + dH + 0.45, PAD.z);
     PB.add(cached('sheave', () => new THREE.TorusGeometry(0.55, 0.12, 8, 20)), darkSteel(), PAD.x, DECK + dH + 1.2, PAD.z);
     PB.add(cached('beacon', () => new THREE.SphereGeometry(0.2, 12, 8)), pm('#ff9080', 0.3, { emissive: '#ff4030', emissiveIntensity: 2.4 }), PAD.x, DECK + dH + 1.9, PAD.z);

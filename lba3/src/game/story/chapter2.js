@@ -34,6 +34,7 @@ import { FLOW613E, DIAL_WORDS } from '../hint613.js';
 import { DIALS613, dialFaceCanvas, windowCanvas, logRowCanvas, drawLogPage } from '../dials613.js';   // (DIALS-613: the lamp room readable; ?dials613=old)
 import { openCloseup } from '../closeup613.js';   // (CLOSEUP-613: the dials enlarged)
 import { t } from '../i18n.js';   // (FLOW-613 wave 6: the lamp room's own Hint)
+const CAMSCENE = typeof location === 'undefined' || !/[?&]camscene613=old\b/.test(location.search);   // (CAMSCENE-613: Baldino walks up to talk after the descent)
 const VESKWATCH = typeof location === 'undefined' || !/[?&]veskwatch613=old\b/.test(location.search);   // (VESKWATCH-613: Twinsen watches Vesk go down)
 //
 // MILLS (REVIEW-TASKS-19-11 task 5): the brakes have a cost. The plaza fountain and the pumps up to the east terraces run
@@ -156,6 +157,9 @@ export class Chapter2 extends ChapterBase {
       case 'baldino':
         // (from his workshop's door: with the shield down he comes out to the platform; he used to appear beside
         //  Twinsen at the gate: story/index.js walkOn)
+        // (CAMSCENE-613: once Vesk is down he walks up from the gate to where Twinsen faced Vesk, so his lines after the
+        //  launch are said in the shot, not from 10.7 m off it; ?camscene613=old: he stays by the gate)
+        if (CAMSCENE && f.c2_veskDown) return { x: plat.pad.x - 6.4, z: plat.pad.z - 2.2, a: 2.56 };
         if (f.c2_shield) return { x: plat.gate.x - 1.6, z: plat.gate.z + 1.4, a: Math.PI / 2, from: Z.workshopDoor };
         return R.workshop?.npcSpots?.baldino ?? S.baldinoOut;
       case 'nara': return S.esmer1;

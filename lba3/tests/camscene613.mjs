@@ -3,12 +3,17 @@
 // camera sat under the platform's wooden beams at a low angle: the beams filled the top half of the picture and
 // Twinsen showed only as the blue x-ray silhouette. Owner's rule J (docs/lba-maturity/PUZZLE-CLARITY.he.md): in every
 // scene and dialogue the camera shows Twinsen and the speaker, and nothing hides them.
+// The photo showed the full HUD (play) and the see-through silhouette: the play camera looking at him through the
+// derrick's girts over the lift. Fixed (?camscene613=old: as before): the derrick's legs and bracing fade while they
+// cross the line from the camera to his chest (zeelich.js derrickFade); Baldino walks up from the gate once Vesk is down,
+// so his lines after the launch are said in the shot (chapter2.js place).
 // Staged: chapter 3's fixture (base-05) by Continue, the flags set up to c2_shield, Twinsen talks to Vesk by E (the
-// camera beats on: revealForce), every line answered, the descent and the ship's launch stepped at 30 Hz, until
-// Baldino's first line after it is up. Then 1.5 s of that talk: every frame Twinsen's chest and head checked by rays
-// from the lens against every drawn opaque mesh that is nobody's (characters excluded), and his chest in the frame.
-// PART=old|new|both (default both). EXPLORE=1: Twinsen moved round Vesk's place and the gate during the talk, the talk
-// camera fresh at each, measured. UNFROZEN=1: the descent run in real time. CAM=lba|follow|free. Captures: captures/camscene613/{old,new}.png (1280x720). Automated runtime only (SwiftShader).
+// camera beats on: revealForce), every line answered, the descent and the launch stepped at 30 Hz, to Baldino's first
+// line after it. Judged (rays from the lens to his chest and head against every drawn opaque mesh that is nobody's; a
+// faded mesh is see-through, as drawn): during Baldino's line (Twinsen and Baldino seen and in the frame); after the
+// chain in play; and with Twinsen at 24 spots round the lift (the camera fresh at each).
+// PART=old|new|both (default both). UNFROZEN=1: the descent in real time. CAM=lba|follow|free.
+// Captures: captures/camscene613/{descent,talk,after}-{old,new}.png (1280x720). Automated runtime only (SwiftShader).
 // SERVE=1 serves this checkout.
 import { launch, open, checker } from './lib/boot.mjs';
 import fs from 'node:fs';
@@ -75,65 +80,65 @@ async function run(q, tag) {
     const geo = { talkers: [...(G.talkers || [])].map((n) => [n.def?.id, n.present, r2(n.pos)]), talk: (G.camRig.talk?.() || []).map(r2), pad: r2(pl.pad), gate: r2(pl.gate), platY: pl.y, cam: r2(G.camera.position) };
     return { geo, trace: __trace, down: !!f.c2_veskDown, state: G.state, said, bal: !!G.npcs.find((n) => n.def?.id === 'baldino')?.present, hero: h.pos.toArray().map((x) => +x.toFixed(2)), text: (document.querySelector('#dialog')?.textContent || '').slice(0, 90) };
   });
-  if (process.env.EXPLORE) {
-    const ex = await ev(async () => {
-      const THREE = await import('three'), V = THREE.Vector3;
-      const G = game, h = G.hero, cam = G.camera, out = [], b = G.npcs.find((n) => n.def?.id === 'baldino');
-      const chars = new Set(); for (const a of [h, ...G.npcs]) if (a?.rig?.root) chars.add(a.rig.root);
-      const isChar = (o) => { for (let p = o; p; p = p.parent) if (chars.has(p)) return true; return false; };
-      const meshes = []; G.scene.traverse((o) => { if ((o.isMesh || o.isInstancedMesh || o.isBatchedMesh) && !isChar(o)) { const m = Array.isArray(o.material) ? o.material[0] : o.material; if (m && !m.transparent && m.colorWrite !== false) meshes.push(o); } });
-      const ray = new THREE.Raycaster(); const st = G.story.update; G.story.update = () => {};
-      const spots = []; for (let k = 0; k < 12; k++) for (const r of [1.4, 3]) spots.push([2446.5 + Math.sin(k * Math.PI / 6) * r, -4.5 + Math.cos(k * Math.PI / 6) * r]);
-      for (const [x, z] of spots) {
-        h.pos.set(x, G.physics.groundAt(x, z, 8), z); h.angle = Math.atan2(2457 - x, -13 - z); G.camRig.tk = null; G.camRig.lba.init = false; if (G.camRig.ch) G.camRig.ch.init = false;
-        for (let i = 0; i < 45; i++) G.step(1 / 30);
-        cam.updateMatrixWorld(); const p = new V(h.pos.x, h.pos.y + 1.0, h.pos.z), d = p.clone().sub(cam.position), L = d.length(); ray.set(cam.position, d.normalize()); ray.far = L - 0.3; const hit = ray.intersectObjects(meshes, false)[0];
-        out.push({ at: [+x.toFixed(1), +z.toFixed(1), +h.pos.y.toFixed(2)], st: G.state, talk: (G.camRig.talk?.() || []).length, cam: cam.position.toArray().map((v) => +v.toFixed(2)), up: +(cam.position.y - h.pos.y).toFixed(2), hit: hit ? (hit.object.name || hit.object.parent?.name || hit.object.type) + '@' + hit.distance.toFixed(1) : '' });
-      }
-      G.story.update = st; return out;
-    });
-    console.log('EXPLORE ' + JSON.stringify(ex));
-  }
-  // 1.5 s of the talk, every frame judged; the picture at the end
-  const seen = await ev(async () => {
-    const THREE = await import('three'), V = THREE.Vector3;
-    const G = game, h = G.hero, cam = G.camera, out = [];
+  // the judge: Twinsen's chest and head against every drawn opaque mesh that is nobody's (a faded one is see-through, as
+  // drawn), his chest in the frame; Baldino's head in the frame and its line clear
+  await ev(async () => {
+    const THREE = await import('three'), V = THREE.Vector3, G = game, h = G.hero, cam = G.camera, ray = new THREE.Raycaster();
     const chars = new Set(); for (const a of [h, ...G.npcs]) if (a?.rig?.root) chars.add(a.rig.root);
     const isChar = (o) => { for (let p = o; p; p = p.parent) if (chars.has(p)) return true; return false; };
     const vis = (o) => { for (let p = o; p; p = p.parent) if (!p.visible) return false; return true; };
-    const ray = new THREE.Raycaster();
-    for (let i = 0; i < 45 && G.state === 'dialog'; i++) {
-      G.step(1 / 30);
-      if (i % 5 !== 4) continue;
+    const r2 = (v) => v.toArray().map((x) => +x.toFixed(2));
+    window.__look = () => {
       const meshes = []; G.scene.traverse((o) => { if ((o.isMesh || o.isInstancedMesh || o.isBatchedMesh) && !isChar(o) && !o.isSprite) { const m = Array.isArray(o.material) ? o.material[0] : o.material; if (m && !m.transparent && m.opacity !== 0 && m.colorWrite !== false && vis(o)) meshes.push(o); } });
       cam.updateMatrixWorld();
-      let cut = 0, by = '';
-      for (const hy of [1.0, 1.5]) {
-        const p = new V(h.pos.x, h.pos.y + hy, h.pos.z), d = p.clone().sub(cam.position), L = d.length();
-        ray.set(cam.position, d.normalize()); ray.near = Math.max(0.12, cam.near); ray.far = L - 0.3;
-        const x = ray.intersectObjects(meshes, false)[0]; if (x) { cut++; by ||= (x.object.name || x.object.parent?.name || x.object.type) + '@' + x.distance.toFixed(1); }
-      }
-      const c = new V(h.pos.x, h.pos.y + 1.0, h.pos.z).project(cam);
-      const sil = !!h.rig.silhouette && h.rig.silhouette.visible !== false;
-      out.push({ cut, by, inFrame: Math.abs(c.x) <= 0.95 && Math.abs(c.y) <= 0.95 && c.z < 1, ndc: [+c.x.toFixed(2), +c.y.toFixed(2)], sil, cam: cam.position.toArray().map((v) => +v.toFixed(2)), up: +(cam.position.y - h.pos.y).toFixed(2), d: +Math.hypot(cam.position.x - h.pos.x, cam.position.z - h.pos.z).toFixed(2), sp: G.speaker?.def?.id ?? '?', state: G.state, beat: !!G.reveal?.on, mode: G.camRig.mode, tk: !!G.camRig.tk });
+      const line = (p) => { const d = p.clone().sub(cam.position), L = d.length(); ray.set(cam.position, d.normalize()); ray.near = Math.max(0.12, cam.near); ray.far = L - 0.3; const x = ray.intersectObjects(meshes, false)[0]; return x ? (x.object.name || x.object.parent?.name || x.object.type) + '@' + x.distance.toFixed(1) : ''; };
+      const inF = (p) => { const c = p.clone().project(cam); return Math.abs(c.x) <= 0.95 && Math.abs(c.y) <= 0.95 && c.z < 1; };
+      const chest = new V(h.pos.x, h.pos.y + 1.0, h.pos.z), head = new V(h.pos.x, h.pos.y + 1.5, h.pos.z);
+      const b = G.npcs.find((n) => n.def?.id === 'baldino'), bh = b?.rig?.j?.head ? b.rig.j.head.getWorldPosition(new V()) : null;
+      return { st: G.state, sp: G.speaker?.def?.id ?? (G.speaker === h ? 'hero' : '?'), cut: [line(chest), line(head)].filter(Boolean), inFrame: inF(chest), bal: bh ? { inFrame: inF(bh), cut: line(bh), d: +Math.hypot(b.pos.x - h.pos.x, b.pos.z - h.pos.z).toFixed(1) } : null, up: +(cam.position.y - h.pos.y).toFixed(2), cam: r2(cam.position), hero: r2(h.pos) };
+    };
+  });
+  const snap = async (name) => { await ev(() => { game.frame?.(1 / 60, true); game.renderer.render(); }); await page.screenshot({ path: path.join(CAP, `${name}-${tag}${CAM ? '-' + CAM : ''}.png`) }); };
+  // during Baldino's first line after the launch: 5 s held on it (he may still be walking up), judged over its last 1.5 s
+  const talk = await ev(() => { const G = game, out = []; for (let i = 0; i < 150 && G.state === 'dialog'; i++) { G.step(1 / 30); if (i >= 105 && i % 5 === 4) out.push(__look()); } return out; });
+  await snap('talk');
+  // after the chain: play. The two-shot is held while he stands (CAM-AFTERTALK, up to 8 s), then the play camera: 10 s on,
+  // every 1/6 s judged (`held` the first 1.5 s, `after` the last 1.5 s)
+  const after = await ev(() => { const G = game; P.settle(); const out = []; for (let i = 0; i < 300; i++) { G.step(1 / 30); if (i % 5 === 4) out.push(__look()); } return out; });
+  const held = after.slice(0, 9); after.splice(0, after.length - 9);
+  await snap('after');
+  // at the lift: Twinsen round the pad, 2.2 to 4.2 m from it, turned toward where the ship went; the camera fresh at each
+  const lift = await ev(() => {
+    const G = game, h = G.hero, out = [];
+    for (let k = 0; k < 8; k++) for (const r of [2.2, 3.0, 4.2]) {
+      const pad = G.rooms.zeelich.platform.pad, x = pad.x + Math.sin(k * Math.PI / 4 + 0.39) * r, z = pad.z + Math.cos(k * Math.PI / 4 + 0.39) * r;
+      h.pos.set(x, G.physics.groundAt(x, z, 8), z); h.angle = Math.atan2(pad.x + 7 - x, pad.z - 13 - z); h.onGround = true; h.vy = 0;
+      G.camRig.tk = null; G.camRig.lba.init = false; if (G.camRig.ch) G.camRig.ch.init = false;
+      for (let i = 0; i < 45; i++) G.step(1 / 30);
+      out.push(__look());
     }
-    G.frame?.(1 / 60, true); G.renderer.render();
     return out;
   });
-  await page.screenshot({ path: path.join(CAP, tag + (CAM ? '-' + CAM : '') + '.png') });
+  const seen = { talk, held, after, lift };
   await browser.close();
   return { load, pre, staged, seen };
 }
 
-// (NOT REPRODUCED, 11.12: in every staging tried — Follow, Free and Fixed cameras; stepped at 30 Hz and in real time;
-//  Twinsen at 24 spots round Vesk's place and 10 by the gate — the talk camera stood 2-8 m over him with a clear line.
-//  So this is a measurement, not a guard: it checks the staging reached Baldino's talk and prints what it saw)
-const hidden = (r) => r.seen.filter((s) => s.cut > 0 || !s.inFrame).length;
+const hid = (L) => L.filter((s) => s.cut.length || !s.inFrame);
 for (const [q, tag] of [['?camscene613=old', 'old'], ['', 'new']]) {
   if (PART !== tag && PART !== 'both') continue;
   const r = await run(q, tag);
   console.log(tag.toUpperCase() + ' ' + JSON.stringify(r));
-  check(`${tag}: Vesk down, Baldino's talk up after the launch`, r.staged.down && r.seen.length > 0, r.staged.said);
-  console.log(`MEASURE ${tag}: talk frames with Twinsen hidden or out of the frame: ${hidden(r)}/${r.seen.length}; camera over him ${r.seen.map((s) => s.up).join(',')} m; beat on ${r.seen.some((s) => s.beat)}`);
+  const S = r.seen, balOut = S.talk.filter((s) => !s.bal?.inFrame || s.bal?.cut);
+  check(`${tag}: Vesk down, Baldino's talk up after the launch`, r.staged.down && S.talk.length > 0, r.staged.said);
+  console.log(`MEASURE ${tag}: Baldino's line: Twinsen hidden/out ${hid(S.talk).length}/${S.talk.length}, Baldino out of the frame or hidden ${balOut.length}/${S.talk.length} (at ${S.talk.at(-1)?.bal?.d} m); held after the chain: hidden ${hid(S.held).length}/${S.held.length}, camera ${S.held.at(-1)?.up} m over him; the play camera after it: hidden ${hid(S.after).length}/${S.after.length}, camera ${S.after.at(-1)?.up} m over him; at the lift: hidden at ${hid(S.lift).length}/${S.lift.length} spots ${JSON.stringify(hid(S.lift).map((s) => [s.hero, s.cut]))}`);
+  if (tag === 'old') check('old: the finding reproduced (Baldino off the shot of his own line, or the derrick across the line to Twinsen at the lift)', balOut.length > 0 || hid(S.lift).length > 0);
+  else {
+    check('during Baldino\'s line Twinsen is seen (no mesh on the chest or head ray) and in the frame', S.talk.length > 0 && !hid(S.talk).length, S.talk.slice(-2));
+    check('during Baldino\'s line Baldino is in the frame and seen (rule J)', S.talk.length > 0 && !balOut.length, S.talk.slice(-2));
+    check('the two-shot held after the chain: Twinsen seen and in the frame', S.held.length > 0 && !hid(S.held).length, S.held.slice(-2));
+    check('then the play camera: Twinsen seen, the camera at its normal height (over 4 m above him)', S.after.length > 0 && !hid(S.after).length && S.after.every((s) => s.up > 4), S.after.slice(-2));
+    check('at the lift: from every spot round the pad Twinsen is seen and the camera over 4 m above him', !hid(S.lift).length && S.lift.every((s) => s.up > 4), hid(S.lift));
+  }
 }
 done();
