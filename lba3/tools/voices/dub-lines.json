@@ -5855,6 +5855,11 @@
    "keys": "^ep_credit_[a-z0-9_]+$",
    "file": "src/game/story/ch18fest.js",
    "why": "CH18-FEST: a credits line, read on screen"
+  },
+  {
+   "keys": "^jb_side$",
+   "file": "src/game/text",
+   "why": "the journal's Side tasks heading: interface text"
   }
  ],
  "shared": [
