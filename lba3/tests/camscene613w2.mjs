@@ -5,7 +5,8 @@
 // expanded campaign: Borrowed Time, Ballastra, the Balance House, the survey) and 17-18 (the embassy's council, the
 // verdict's celebration) are staged from a new game with the flags their own suites use (tests/exp-survey.mjs,
 // tests/ch17council.mjs, tests/ch18fest.mjs), saved, and loaded by Continue as the fixtures are.
-// For each story person present, Twinsen 1.5 m in front of them talks by the interact key; every line of the chain (to
+// For each story person present, Twinsen 1.5 m in front of them (or, where that spot is in something, he is pushed off
+// it or the key would pick someone else, the first free bearing round them: `bear`, rad) talks by the interact key; every line of the chain (to
 // MAXL) is held 1.2 s and 3.5 s and judged: rays from the lens to his chest and head and to the speaker's head against
 // every drawn opaque mesh that is nobody's; both in the frame. Twinsen hidden: both his rays cut.
 // PART=old|new|both (old: ?camscene613w2=old, the wave-2 camera changes off); CH=7,11 (some chapters only).
@@ -91,6 +92,10 @@ async function chapter(q, tag, ch, save) {
     G.testFreeze = true; P.settle();
     return { state: G.state, room: G.room?.id ?? 'outdoor', key: G.flags.chapterKey, cam: G.camRig.mode };
   });
+  // (ROOM=id: that room first, for a case the room rounds reached by chance)
+  if (process.env.ROOM) await ev(async (id) => { const G = game; G.enterRoom(id, null, true); G.testFreeze = false; const t0 = performance.now();
+    while ((G._loadingAreas || G.state !== 'play' || G.trans || G.room?.id !== id) && performance.now() - t0 < 120000) { await new Promise((r) => setTimeout(r, 100)); if (G.state === 'dialog') G.input.taps.add('KeyE'); }
+    G.testFreeze = true; P.settle(); G.step(0.5); }, process.env.ROOM);
   // the judge (camscene613.mjs's), the line counter, the cast
   await ev((d) => { window.__done = new Set(d); }, [...DONE]);
   const cast0 = await ev(async () => {
@@ -135,16 +140,26 @@ async function chapter(q, tag, ch, save) {
     const start = await ev((k) => {
       const G = game, h = G.hero, n = __cast[k];
       if (!n?.present || G.state !== 'play') return { id: n?.def?.id, err: 'gone/' + G.state };
-      const a = n.angle ?? 0; let x = n.pos.x + Math.sin(a) * 1.5, z = n.pos.z + Math.cos(a) * 1.5;
-      h.pos.set(x, G.room ? n.pos.y : G.physics.groundAt(x, z, n.pos.y + 2), z); if (!isFinite(h.pos.y) || Math.abs(h.pos.y - n.pos.y) > 1.2) h.pos.y = n.pos.y;
-      h.onGround = true; h.vy = 0; h.angle = Math.atan2(n.pos.x - x, n.pos.z - z);
-      G.camRig.tk = null; if (G.camRig.lba) G.camRig.lba.init = false; if (G.camRig.ch) G.camRig.ch.init = false;
-      for (let i = 0; i < 30; i++) G.step(1 / 30);
-      G.revealForce = true; window.__to = n;
-      const it = G.findInteractable(); if (!(it?.kind === 'npc' && it.npc === n)) return { id: n.def.id, err: 'pick ' + (it?.kind === 'npc' ? it.npc.def.id : it?.kind) };
+      // (wave 2: in front first; a spot in something (a pillar, a wall) or one he is pushed off, or one from which the
+      //  interact key picks someone else, is not where a player could stand to talk: the next bearing round them)
+      let pick = null, why = '';
+      for (const db of [0, 0.79, -0.79, 1.57, -1.57, 2.36, -2.36, 3.14]) {
+        const a = (n.angle ?? 0) + db; const x = n.pos.x + Math.sin(a) * 1.5, z = n.pos.z + Math.cos(a) * 1.5;
+        let y = G.room ? n.pos.y : G.physics.groundAt(x, z, n.pos.y + 2); if (!isFinite(y) || Math.abs(y - n.pos.y) > 1.2) y = n.pos.y;
+        if (G.physics.blockedAt?.(x, z, y + 0.3, 0.3)) { why += 'b'; continue; }
+        h.pos.set(x, y, z); h.onGround = true; h.vy = 0; h.angle = Math.atan2(n.pos.x - x, n.pos.z - z);
+        G.camRig.tk = null; if (G.camRig.lba) G.camRig.lba.init = false; if (G.camRig.ch) G.camRig.ch.init = false; G.camRig.snap?.();
+        for (let i = 0; i < 30; i++) G.step(1 / 30);
+        if (Math.hypot(h.pos.x - x, h.pos.z - z) > 0.15) { why += 'm'; continue; }
+        G.revealForce = true;
+        const it = G.findInteractable(); if (!(it?.kind === 'npc' && it.npc === n)) { why += 'p'; continue; }
+        pick = db; break;
+      }
+      window.__to = n;
+      if (pick == null) return { id: n.def.id, err: 'no free spot ' + why };
       const l0 = __lines; G.tryInteract();
       for (let i = 0; i < 30 && __lines === l0; i++) G.step(1 / 30);
-      return { id: n.def.id, ok: __lines > l0, st: G.state };
+      return { id: n.def.id, ok: __lines > l0, st: G.state, bear: pick };
     }, k);
     if (start.ok) DONE.add(start.id);
     if (!start.ok) { out.push({ id: start.id, skip: start.err || start.st }); continue; }
@@ -154,7 +169,7 @@ async function chapter(q, tag, ch, save) {
       await page.screenshot({ path: path.join(CAP, file), type: 'jpeg', quality: 70 });
       // (and again 3.5 s into the line: a new-speaker cut or the look a moment in can change the shot after 1.2 s)
       const late = await ev(() => { let i = 0; for (; i < 69 && game.state === 'dialog'; i++) game.step(1 / 30); return i === 69 ? __look() : null; });
-      out.push({ who: start.id, ch, file, ...m, late });
+      out.push({ who: start.id, ch, file, bear: start.bear, ...m, late });
       // answer; the next line (or play)
       const nxt = await ev(() => {
         const G = game, l0 = __lines;
@@ -164,7 +179,7 @@ async function chapter(q, tag, ch, save) {
       if (!nxt.more) break;
     }
     // the rest of the chain answered, back to play
-    await ev(() => { const G = game; for (let i = 0; i < 900 && G.state !== 'play'; i++) { if (G.state === 'dialog' && i % 12 === 0) G.input.taps.add('KeyE'); G.step(1 / 30); } if (G.state !== 'play') G.setState('play'); });
+    await ev(() => { const G = game; for (let i = 0; i < 900 && G.state !== 'play'; i++) { if (G.state === 'dialog' && i % 12 === 0) G.input.taps.add('KeyE'); G.step(1 / 30); } if (G.state !== 'play') G.setState('play'); if (G.screen) G.hideScreens?.(); });   // (wave 2: a menu a chain left open — the spaceship's — closed: it covered the next talk)
   }
   // (a chapter that starts in a room: its people out of doors too; then up to two rooms indoors that hold story people)
   rounds++;

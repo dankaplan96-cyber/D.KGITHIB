@@ -495,6 +495,7 @@ export const CAMSCENE613W1 = typeof location === 'undefined' || !/[?&]camscene61
 // made cheaper (segHit512's kept world box, a search's batch rays asked once a spot: _favPose) and the changes listed
 // where they are. `?camscene613w2=old`: as before
 export const CAMSCENE613W2 = typeof location === 'undefined' || !/[?&]camscene613w2=old\b/.test(location.search);
+const ISO_PITCH = 0.58, ISO_TALK_Q = [0.7, 0.82, 0.95, 1.08, 1.2], _isoC = new THREE.Vector3(), _isoD = new THREE.Vector3();   // (CAMSCENE-613 w2: the room view's pitch, and the steeper ones a talk may take: _isoTalk)
 const TC_NEAR = 30;   // (TALKCUT-613: the merged meshes asked are those whose box comes within this many m of the talk)
 const SP_R = 0.35, SP_NEAR = 7, SP_PAD = 0.03, SP_BACK = 1.5, SP_BODY = 0.24;   // (SP_BODY: half a chest's width, x a body's scale)
 const _trD = new THREE.Vector3(), _trQ = new THREE.Vector3(), _trR = new THREE.Vector3(), _trUp = new THREE.Vector3(0, 1, 0);
@@ -526,10 +527,11 @@ const _trWB = new WeakMap();
 function trWorld(mesh) {
   const e = mesh.matrixWorld.elements;
   let W = _trWB.get(mesh);
-  if (W) { let same = true; for (let i = 0; i < 16 && same; i++) same = W.e[i] === e[i]; if (same && W.bb === mesh.geometry.boundingBox) return W; }
-  const g = mesh.geometry; if (!g.boundingBox) g.computeBoundingBox();
-  if (!W) _trWB.set(mesh, (W = { e: new Float64Array(16), box: new THREE.Box3(), inv: new THREE.Matrix4(), bb: null }));
-  W.e.set(e); W.bb = g.boundingBox; W.box.copy(g.boundingBox).applyMatrix4(mesh.matrixWorld); W.inv.copy(mesh.matrixWorld).invert();
+  const pv = mesh.geometry.attributes.position?.version ?? 0;   // (a merged mesh whose vertices move — a rag —: its box again, as trGrid's)
+  if (W) { let same = W.pv === pv && W.bb === mesh.geometry.boundingBox; for (let i = 0; i < 16 && same; i++) same = W.e[i] === e[i]; if (same) return W; }
+  const g = mesh.geometry; if (!g.boundingBox || (W && W.pv !== pv)) g.computeBoundingBox();
+  if (!W) _trWB.set(mesh, (W = { e: new Float64Array(16), box: new THREE.Box3(), inv: new THREE.Matrix4(), bb: null, pv: 0 }));
+  W.e.set(e); W.bb = g.boundingBox; W.pv = pv; W.box.copy(g.boundingBox).applyMatrix4(mesh.matrixWorld); W.inv.copy(mesh.matrixWorld).invert();
   return W;
 }
 function segHit512(mesh, o, d, near, far) {
@@ -3069,13 +3071,14 @@ export class CameraRig {
     this.isoY = this.isoY == null || !this.isoFocus || this.cut ? gy : damp(this.isoY, gy, 2.5, dt);
     goal.y = 0.8 + (this.isoY - R.center.y);
     this.yaw = Math.PI / 4;
-    const pitch = 0.58;
+    // (CAMSCENE-613 w2: a talk whose faces the room hides from this view: the same view, steeper — _isoTalk)
+    const pitch = CAMSCENE613W2 ? this._isoTalk(dt, hero, dist) : ISO_PITCH;
     // in a big room (LBA1's halls, the asylum) the partial follow would leave the hero at the edge of the frame:
     // keep him inside the middle of the picture (±42% of the half-width, ±36% of the half-height)
     {
       const fx = -Math.sin(this.yaw), fz = -Math.cos(this.yaw), rx = Math.cos(this.yaw), rz = -Math.sin(this.yaw);
       const dx = hero.x - goal.x, dz = hero.z - goal.z, dr = dx * rx + dz * rz, df = dx * fx + dz * fz;
-      const half = view / 2, maxR = half * (cam.aspect || 1.78) * 0.42, maxF = (half * 0.36) / Math.sin(pitch);
+      const half = view / 2, maxR = half * (cam.aspect || 1.78) * 0.42, maxF = (half * 0.36) / Math.sin(ISO_PITCH);
       const er = dr - clamp(dr, -maxR, maxR), ef = df - clamp(df, -maxF, maxF);
       goal.x += er * rx + ef * fx; goal.z += er * rz + ef * fz;
     }
@@ -3086,6 +3089,50 @@ export class CameraRig {
     this.look.copy(f);
     cam.lookAt(f);
     this.target.copy(hero);
+  }
+
+  // CAMSCENE-613 w2 (tests/camscene613w2.mjs, ch12: Fosse in the sewer; the owner's rule J): in a room the view is the
+  // fixed iso one and no talk shot runs (camRig.talk is outdoors only), so a beam or a wall between that view and a
+  // talk hid Twinsen (the see-through silhouette drew him). Now, as a line starts (or its speaker changes), his chest
+  // and head and the speaker's face are tried from the view as it stands: hidden (both of his, or the speaker's), the
+  // least steeper pitch of ISO_TALK_Q that sees them all is eased to, the same heading (the controls' mapping kept), and
+  // eased back as the talk ends. None clear: the view as before. The rays: the merged batches (segHit512) and the
+  // room's other meshes near them (propsNear)
+  _isoTalk(dt, hero, dist) {
+    const T = (this._isoT ??= { key: undefined, want: ISO_PITCH, q: ISO_PITCH, other: null });
+    const sk = this.speaker?.() || null;
+    if (!sk) { T.key = undefined; T.other = null; T.want = ISO_PITCH; }
+    else {
+      if (sk !== 'hero') T.other = sk;
+      if (sk !== T.key) { T.key = sk; T.want = this._isoClear(hero, T.other, dist); }
+    }
+    T.q = this.cut || this._snap || !this.isoFocus ? T.want : damp(T.q, T.want, T.want > T.q ? 6 : 2.5, dt);
+    return T.q;
+  }
+  _isoClear(hero, other, dist) {
+    const f = this.isoFocus;
+    if (!f) return ISO_PITCH;
+    const fo = other ? this.faceOf?.(other) : null;
+    const pts = [[hero.x, hero.y + 1.0, hero.z], [hero.x, hero.y + 1.5, hero.z]];
+    if (fo) pts.push([fo.x, fo.y, fo.z]); else if (other) pts.push([other.x, other.y + 1.5, other.z]);
+    const B = this.batches ? this._nearBatches(this.batches(), hero) || NONE_V : NONE_V;
+    const props = this.propsNear ? this.propsNear(hero.x, hero.z, 10, 40, 0) : NONE_V;
+    const rc = (this._isoRc ??= new THREE.Raycaster()), c = _isoC, d = _isoD;
+    const cut = ([x, y, z]) => {
+      d.set(x - c.x, y - c.y, z - c.z); const L = d.length(); d.multiplyScalar(1 / L);
+      for (let b = 0; b < B.length; b++) if (segHit512(B[b], c, d, 0.1, L - 0.3)) return true;
+      if (!props.length) return false;
+      rc.set(c, d); rc.near = 0.1; rc.far = L - 0.3;
+      return rc.intersectObjects(props, false).length > 0;
+    };
+    const at = (q) => c.set(f.x + Math.sin(this.yaw) * Math.cos(q) * dist, f.y + Math.sin(q) * dist, f.z + Math.cos(this.yaw) * Math.cos(q) * dist);
+    const hidden = (q) => { at(q); return (cut(pts[0]) && cut(pts[1])) || (pts.length > 2 && cut(pts[2])); };
+    if (!hidden(ISO_PITCH)) return ISO_PITCH;
+    // (the least pitch that sees all of them, his chest too; else the least that sees his head and the speaker's face)
+    const seen = [];
+    for (const q of ISO_TALK_Q) { at(q); if (!pts.some(cut)) return q; seen.push(!hidden(q)); }
+    const i = seen.indexOf(true);
+    return i >= 0 ? ISO_TALK_Q[i] : ISO_PITCH;
   }
 
   _free(dt, focus, heroAngle, moving, input, snap = false) {
