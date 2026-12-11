@@ -74,6 +74,29 @@ function flames(parent, pts) {
   B.build();
   return (n) => { mat.emissiveIntensity = 0.7 + 2.1 * n; };
 }
+// CH18-POLISH (CH18-FEST "lanterns by day"): the flame sits behind the lantern's opaque pane, so by day a lit lantern
+// read as an unlit one. A warm glow, one Points draw for every lantern (no light, no shadow, no new mesh per lantern),
+// drawn a little in front of its flame (pulled 0.3 m toward the camera, so the pane does not hide it while a person
+// or a wall in front still does). Shown only by day at the celebration's level (fest18.js lanterns.set), and made only once
+// that level is set: under `?ch18=old` it never is.
+const HALO_PULL = 0.3;
+function flameHalos(parent, pts) {
+  const tex = cached('p68flameHaloTex', () => {
+    const S = 64, cv = document.createElement('canvas'); cv.width = cv.height = S;
+    const x = cv.getContext('2d'), gr = x.createRadialGradient(S / 2, S / 2, 0, S / 2, S / 2, S / 2);
+    gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.2, 'rgba(255,255,255,0.85)'); gr.addColorStop(0.5, 'rgba(255,255,255,0.25)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+    x.fillStyle = gr; x.fillRect(0, 0, S, S);
+    const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; return t;
+  });
+  const mat = new THREE.PointsMaterial({ map: tex, color: '#ffa040', size: 0.9, sizeAttenuation: true, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false });
+  mat.onBeforeCompile = (s) => { s.vertexShader = s.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>\n{ vec4 hp = mvPosition; hp.xyz += normalize( - hp.xyz ) * ${HALO_PULL.toFixed(2)}; gl_Position = projectionMatrix * hp; }`); };
+  mat.customProgramCacheKey = () => 'p68flameHalo';
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(pts.flatMap(([x, y, z]) => [x, y, z]), 3));
+  const p = new THREE.Points(geo, mat); p.name = 'p68flameHalos'; p.visible = false; p.castShadow = p.receiveShadow = false;
+  parent.add(p);
+  return (k) => { mat.opacity = k; p.visible = k > 0.01; };
+}
 
 // ------------------------------------------------------------------ outside
 // The hook stage 1 calls before its merge (principal68s1.js dressS1 `more`): `put`, `houseAt`, `MS` and `built` (every
@@ -162,6 +185,7 @@ export function dressS2({ group, col, gy, lights, updaters, LIB, HQ, TAV, LOCK, 
 
   P.build(group);
   const glow = flames(group, flame);
+  let halo = null;   // (CH18-POLISH: made the first time the celebration lights the lanterns; never under `?ch18=old`)
 
   // --- what joins stage 1's merge: the embassy, trees, beds, flowers, crops, washing lines; and the lit windows
   const rows = [];   // (CH17-HEAT: the harbour row's houses, as stage 1 built them, for heat17.js's warm panes and heat posts)
@@ -273,7 +297,7 @@ export function dressS2({ group, col, gy, lights, updaters, LIB, HQ, TAV, LOCK, 
       }
     }
     const panes = WB.build();
-    updaters.push(() => { const n = LSKY.night || 0; glow(Math.max(n, fest)); mat.emissiveIntensity = 1.5 * n; for (const m of panes) m.visible = n > 0.03; });   // (CH18-FEST: the flames at least at the celebration's level; the windows keep the night's)
+    updaters.push(() => { const n = LSKY.night || 0; glow(Math.max(n, fest)); if (fest > 0 && !halo) halo = flameHalos(group, flame); halo?.(fest * (1 - Math.min(1, n * 2))); mat.emissiveIntensity = 1.5 * n; for (const m of panes) m.visible = n > 0.03; });   // (CH18-FEST: the flames at least at the celebration's level; the windows keep the night's)
     // (stage 3: the lawns and the west pier, with this hook's own materials and makers: principal68s3.js. The kit pieces it
     //  places join the list above before the kits are in: one merge, no draw of its own)
     s3?.more({ S, put, MS, built, place, tree, bed, leaf, leaf2, soil, ico, bloom, PET, crop, cropM });

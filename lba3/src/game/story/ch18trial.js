@@ -34,6 +34,7 @@ import { t } from '../i18n.js';
 import { VOICES } from '../../engine/voice.js';
 import { P68 } from '../principal68.js';
 import { CH18, verdictOf } from '../ch1718.js';
+import { dampAngle } from '../../engine/math.js';
 import { FLOW613 } from '../hint613.js';
 import { Resident } from '../walkers.js';
 import { whereOf } from '../journal613.js';
@@ -46,7 +47,9 @@ const ZOE = 'zoe', ARTHUR = 'arthur', WENNA = 'bl_wenna', JORY = 'bl_jory', GRUM
 const T_D = 1, T_P = 2, T_F = 4;
 VOICES[GUARD2] ??= VOICES.up_guard ? { ...VOICES.up_guard, seed: 1801 } : { race: 'quetch', seed: 1801, f0: 128, rate: 1.0, range: 3 };
 // places in the hall's frame (x across, z from the table toward the door; principal68s2.js embassyRoom): [x, z, a]
-const FACE = Math.atan2(-0.2, -1);   // (toward the table, a little to its middle)
+// (toward the table's middle (0, -1.4) from his place (1.35, 0.5). CH18-POLISH: it was atan2(-0.2, -1), nearly straight
+//  up the hall past the table's end, and from the aisle he read as facing the far door, not the council)
+const FACE = Math.atan2(0 - 1.35, -1.4 - 0.5);
 const SPOT = {
   heroM: [-0.6, 2.3, Math.PI / 2], veskM: [0.9, 2.5, -Math.PI / 2], guardM: [1.6, 3.05, -2.2], guard2M: [1.45, 3.7, -2.5],
   veskD: [1.35, 0.5, FACE], guardD: [2.0, 1.25, Math.PI], guard2D: [2.6, 0.45, Math.PI],
@@ -83,6 +86,14 @@ export class Ch18Trial {
     const [x, z, a] = SPOT[name];
     return { x: sp.x + x, z: sp.z - 1.85 + z, a, anim: null, pin: true, track: null };
   }
+  // CH18-POLISH (the owner, on verdict-prison.jpg: "Vesk faces the door, not the council table"): his place's facing
+  // (FACE) now aims at the table's middle; and after the verdict, while the hearing's scene holds, he is held at his
+  // floor (pin with y: actors.js keeps a pinned person's facing), so a Twinsen within 3.2 m (actors.js NPC.update, a
+  // passer-by; seen with Twinsen at the hall's door) no longer turns him away; a talk still turns him (after(), listenTo).
+  held(name) {
+    const p = this.spot(name); if (!p) return p;
+    return { ...p, y: this.game.physics.groundAt(p.x, p.z, 0.3) };
+  }
   seatAt(id) {
     if (id === ZOE) return [-2.46, FRONT];
     if (id === ARTHUR) return [-1.98, FRONT];
@@ -111,6 +122,7 @@ export class Ch18Trial {
     const d = !!f.c18_open || this._opening;
     switch (id) {
       case 'vesk':
+        if (keep && !live && d) return this.held('veskD');   // (CH18-POLISH: after the verdict he keeps facing the table)
         if (keep) return this.spot(d ? 'veskD' : 'veskM');
         return v === 'repair' ? this.spot('veskR') : v === 'partial' ? this.spot('veskQ') : undefined;   // (prison: his cell, the epilogue's)
       case GUARD:
@@ -143,6 +155,7 @@ export class Ch18Trial {
     if (!this.open()) return;
     this.apply();
     if (!f.c18_on) return;
+    this.faceTable(dt);
     // (the Ballastra cast's looks, for a save loaded straight onto the island: Wenna and Jory wait hidden until here)
     if (this.live() && this.joryOn() && !castReady() && !this._jp) this._jp = readyCast().then(() => { g.addActors?.(); this.story.refreshCast(); });
     const inHall = this.inHall();
@@ -155,6 +168,15 @@ export class Ch18Trial {
     if ((this._hallT += dt) < 0.8) return;
     if (f.c18_plea) { this.verdict(); return; }   // (a pick saved before a load: straight on)
     if (this.all() && !this._asked && this.epi.npc('chair')?.present) { this._asked = true; this.deliberate(); }
+  }
+
+  // (CH18-POLISH: held after the verdict, Vesk turns back to the table once nobody speaks to him: a talk turns him to
+  //  Twinsen, listenTo in after(); pinned, nothing else turns him)
+  faceTable(dt) {
+    if (!this._keep || this.f.c18_done !== true) return;
+    const n = this.epi.npc('vesk');
+    if (!n?.present || n.pinY == null || n.talking || n.listenTo || n.targetAngle == null) return;
+    if (Math.abs(n.angle - n.targetAngle) > 1e-3) n.angle = dampAngle(n.angle, n.targetAngle, 5, dt);
   }
 
   // ---------------------------------------------------------------- 0, 1: the rest and the morning
@@ -220,7 +242,12 @@ export class Ch18Trial {
   after(id, c) {
     const f = this.f, v = f.c18_verdict, room = this.game.room?.id;
     if (id === 'chair') return c(['c18_ch_after_' + (v === 'repair' ? 'r' : v === 'prison' ? 'p' : 'q')]);
-    if (id === 'vesk') { if (room === 'zcell') return false; return c(['c18_vk_after_' + (v === 'repair' ? 'r' : v === 'prison' ? 'p' : 'q')]); }   // (in his cell: the epilogue's own talk)
+    if (id === 'vesk') {
+      if (room === 'zcell') return false;   // (in his cell: the epilogue's own talk)
+      const n = this._keep ? this.epi.npc('vesk') : null, h = this.game.hero;   // (CH18-POLISH: held facing the table, he turns to Twinsen to answer)
+      if (n && n.pinY != null) n.listenTo = h;
+      return c(['c18_vk_after_' + (v === 'repair' ? 'r' : v === 'prison' ? 'p' : 'q')], () => { if (n && n.listenTo === h) n.listenTo = null; });
+    }
     if (id === GUARD) {
       if (room === 'zcell') return v === 'prison' ? false : c(['c18_gd_cell_out']);
       return c([v === 'repair' && !this._keep ? 'c18_gd_after_r' : 'c18_gd_wait']);
@@ -314,7 +341,9 @@ export class Ch18Trial {
       if (f.c18_done) return;
       f.c18_verdict = v; f.c18_done = true;
       this._keep = this.inHall();   // (they leave with the door, not before his eyes)
+      const vk = this.epi.npc('vesk'), a0 = vk?.angle;
       this.story.refreshCast(); this.changed();
+      if (vk?.pinY != null && a0 != null) vk.angle = a0;   // (CH18-POLISH: held from here; turned back to the table by faceTable, not snapped)
     });
   }
 
