@@ -159,7 +159,7 @@ export class Chapter2 extends ChapterBase {
         //  Twinsen at the gate: story/index.js walkOn)
         // (CAMSCENE-613: once Vesk is down he walks up from the gate to where Twinsen faced Vesk, so his lines after the
         //  launch are said in the shot, not from 10.7 m off it; ?camscene613=old: he stays by the gate)
-        if (CAMSCENE && f.c2_veskDown) return { x: plat.pad.x - 6.4, z: plat.pad.z - 2.2, a: 2.56 };
+        if (CAMSCENE && f.c2_veskDown && !this._balHold) return { x: plat.pad.x - 6.4, z: plat.pad.z - 2.2, a: 2.56 };
         if (f.c2_shield) return { x: plat.gate.x - 1.6, z: plat.gate.z + 1.4, a: Math.PI / 2, from: Z.workshopDoor };
         return R.workshop?.npcSpots?.baldino ?? S.baldinoOut;
       case 'nara': return S.esmer1;
@@ -669,6 +669,7 @@ export class Chapter2 extends ChapterBase {
         Z.platform.lift.lower(() => {
           vesk.controlled = false;
           f.c2_veskDown = true;
+          if (CAMSCENE) this._balHold = true;   // (BALWALK-613, the owner 11.12: he jumped to Twinsen's side under the ship's scene; he walks up once it is over)
           beat?.release(2.6);   // (a long hand-back: the low view and the isometric one are far apart)
           this.story.refreshCast({ walk: true });
           // SHAFT-CITADEL: his ship drops out of the berth under the deck and climbs away east, toward Twinsun
@@ -683,6 +684,7 @@ export class Chapter2 extends ChapterBase {
         const s = this.ship, h = g.hero;   // (he turns to watch it go)
         if (s) { const p = s.getWorldPosition(new THREE.Vector3()); h.angle = Math.atan2(p.x - h.pos.x, p.z - h.pos.z); }
         g.setState('play');
+        if (this._balHold) { this._balHold = false; this.story.refreshCast({ walk: true }); }
         // (P81: the camera has shown the pad and the ship: nobody narrates it. Baldino says why they wait, then the plans)
         const here = !!this.npc('baldino')?.present, bal = here ? 'baldino' : 'balradio';
         this.chain([[bal, 'c2_ship_bal2'], [bal, here ? 'c2_after_bal' : 'c2_after_bal_r']], () => { g.updateObjective(); g.save(false); });
