@@ -18,6 +18,8 @@ import { t } from '../i18n.js';
 import { ChapterBase } from './base.js';
 import { SHAFT_TOP } from '../island.js';
 import '../text/deeplife.js';
+import { c18Verdict } from '../ch1718.js';   // (CH18-FEST: Tolli's word on Vesk after the verdict)
+import '../text/ch18fest.js';
 
 const COLLAR_REACH = 5.0;   // (as chapter3.js SHAFT_REACH)
 const LOOK_DY = 1.5;        // a thing answers only from about its own level (the gallery's board: not from the chasm floor)
@@ -26,6 +28,15 @@ const CREW = {
   dp_tolli: { room: 'c3deep', char: 'worker_b', tint: '#fff2e0', color: '#e8c070' },
   dp_sala: { room: 'c3core', char: 'nara_b', tint: '#eef4ff', color: '#a8c8f0' },
 };
+
+// (VESK-CELL; CH18-FEST: after the verdict, the note comes from where Vesk is now: the shield itself under watch, or
+//  Principal Island on conditions)
+function tolliKey(f) {
+  const minds = !!f.c3_veskHelped || !!f.ep_vcell, v = c18Verdict(f);
+  if (v === 'repair') return 'c18_tolli_r';
+  if (v === 'partial' && minds) return 'c18_tolli_q';
+  return minds ? 'dp_tolli_home_helped' : 'dp_tolli_home';
+}
 
 export class UndergroundLife extends ChapterBase {
   get RG() { return this.game.regions; }
@@ -74,7 +85,7 @@ export class UndergroundLife extends ChapterBase {
       const n = (npc._dpN = (npc._dpN ?? -1) + 1);
       // (VESK-CELL: left for the guards, Vesk writes the crew his note about the second loop once Twinsen has visited
       //  his cell, epilogue.js talkFirst: ep_vcell)
-      key = n % 2 ? `${id}_home_2` : id === 'dp_tolli' ? (f.c3_veskHelped || f.ep_vcell ? 'dp_tolli_home_helped' : 'dp_tolli_home') : `${id}_home`;
+      key = n % 2 ? `${id}_home_2` : id === 'dp_tolli' ? tolliKey(f) : `${id}_home`;
     } else if (id === 'baldino' && (k === 'shell' || k === 'core') && !g.room) {
       key = k === 'core' ? 'dp_bal_core' : f.c3_sendell ? 'dp_bal_shell2' : f.c3_cooled ? 'dp_bal_shell1' : 'dp_bal_shell0';
     } else if (id === 'vesk' && k === 'core' && g.room?.id === 'c3core' && f.c3_fight && !f.c3_turned) {

@@ -81,6 +81,7 @@ function flames(parent, pts) {
 export function dressS2({ group, col, gy, lights, updaters, LIB, HQ, TAV, LOCK, QUAY, LAMPS, paths, pathD, FENCE68, seaY = 0, s3 = null }) {
   const addBox = (x, z, hw, hd, rot, top) => col({ type: 'box', x, z, hw, hd, rot, top, noStand: true });
   const P = placer(gy, addBox, s3?.ext), place = P.place, flame = [];
+  let fest = 0;   // (CH18-FEST, fest18.js: the celebration lights the lanterns' flames by day too; 0 as before)
   const lamp = (x, y, z, base = 1.4) => { const l = new THREE.PointLight('#ffb060', 0, 11, 2); l.position.set(x, y, z); l.userData.base = base; group.add(l); lights.push(l); };
   const street = (x, z, lit = true) => { const f = place('streetLantern', x, z).spot('lampFlame'); flame.push(f); if (lit) lamp(...f); };
   const wall = (x, y, z, ry = 0, lit = false) => { const f = place('wallLantern', x, z, ry, { y, col: false }).spot('lampFlame'); flame.push(f); if (lit) lamp(...f, 1.1); };
@@ -272,13 +273,13 @@ export function dressS2({ group, col, gy, lights, updaters, LIB, HQ, TAV, LOCK, 
       }
     }
     const panes = WB.build();
-    updaters.push(() => { const n = LSKY.night || 0; glow(n); mat.emissiveIntensity = 1.5 * n; for (const m of panes) m.visible = n > 0.03; });
+    updaters.push(() => { const n = LSKY.night || 0; glow(Math.max(n, fest)); mat.emissiveIntensity = 1.5 * n; for (const m of panes) m.visible = n > 0.03; });   // (CH18-FEST: the flames at least at the celebration's level; the windows keep the night's)
     // (stage 3: the lawns and the west pier, with this hook's own materials and makers: principal68s3.js. The kit pieces it
     //  places join the list above before the kits are in: one merge, no draw of its own)
     s3?.more({ S, put, MS, built, place, tree, bed, leaf, leaf2, soil, ico, bloom, PET, crop, cropM });
     void S;
   };
-  return { more, door: { x: EMB.x, z: EMB.z + EMB.d / 2 + 0.5 }, joint, rows };
+  return { more, door: { x: EMB.x, z: EMB.z + EMB.d / 2 + 0.5 }, joint, rows, lanterns: { set(k) { fest = Math.max(0, Math.min(1, +k || 0)); }, get level() { return fest; } } };
 }
 
 // ------------------------------------------------------------------ inside

@@ -95,6 +95,9 @@ export function stall17({ group, col, gy, ox, oz }) {
       mB.visible = !(on && built); mA.visible = !!(on && built) && pick !== 'b'; mS.visible = !!(on && built) && pick === 'b';
     },
     get state() { return { before: mB.visible, a: mA.visible, b: mS.visible }; },
+    // (CH18-FEST, fest18.js: the built stall's two meshes, island-local, to be shown again elsewhere as the market's
+    //  other stalls: the same geometry and material, one draw each)
+    meshes: { a: mA, b: mS, y, at: { x: cx, z: cz } },
   };
 }
 
