@@ -4325,6 +4325,231 @@
    "ch": "home",
    "id": "c17_esmer",
    "key": "c17_ev_end5"
+  },
+  {
+   "ch": "home",
+   "id": "hero",
+   "key": "c17_rs_ask"
+  },
+  {
+   "ch": "home",
+   "id": "hero",
+   "key": "c17_rs_tw_three"
+  },
+  {
+   "ch": "home",
+   "id": "hero",
+   "key": "c17_rs_tw_give"
+  },
+  {
+   "ch": "home",
+   "id": "hero",
+   "key": "c17_rs_tw_st"
+  },
+  {
+   "ch": "home",
+   "id": "hero",
+   "key": "c17_rs_tw_built"
+  },
+  {
+   "ch": "home",
+   "id": "zmole1",
+   "key": "c17_rs_gr_wait"
+  },
+  {
+   "ch": "home",
+   "id": "zmole1",
+   "key": "c17_rs_gr1"
+  },
+  {
+   "ch": "home",
+   "id": "zmole1",
+   "key": "c17_rs_gr2"
+  },
+  {
+   "ch": "home",
+   "id": "zmole1",
+   "key": "c17_rs_gr_again"
+  },
+  {
+   "ch": "home",
+   "id": "zmole1",
+   "key": "c17_rs_gr_st1"
+  },
+  {
+   "ch": "home",
+   "id": "zmole1",
+   "key": "c17_rs_gr_st2"
+  },
+  {
+   "ch": "home",
+   "id": "zmole1",
+   "key": "c17_rs_gr_st_again"
+  },
+  {
+   "ch": "home",
+   "id": "zmole1",
+   "key": "c17_rs_gr_a"
+  },
+  {
+   "ch": "home",
+   "id": "zmole1",
+   "key": "c17_rs_gr_b"
+  },
+  {
+   "ch": "home",
+   "id": "zmole1",
+   "key": "c17_rs_gr_after"
+  },
+  {
+   "ch": "home",
+   "id": "bl_jory",
+   "key": "c17_rs_jo_wait"
+  },
+  {
+   "ch": "home",
+   "id": "bl_jory",
+   "key": "c17_rs_jo1"
+  },
+  {
+   "ch": "home",
+   "id": "bl_jory",
+   "key": "c17_rs_jo2"
+  },
+  {
+   "ch": "home",
+   "id": "bl_jory",
+   "key": "c17_rs_jo_again"
+  },
+  {
+   "ch": "home",
+   "id": "p68_hessa",
+   "key": "c17_rs_on1"
+  },
+  {
+   "ch": "home",
+   "id": "p68_hessa",
+   "key": "c17_rs_on2"
+  },
+  {
+   "ch": "home",
+   "id": "p68_hessa",
+   "key": "c17_rs_on_st1"
+  },
+  {
+   "ch": "home",
+   "id": "p68_hessa",
+   "key": "c17_rs_on_st2"
+  },
+  {
+   "ch": "home",
+   "id": "p68_hessa",
+   "key": "c17_rs_on_a"
+  },
+  {
+   "ch": "home",
+   "id": "p68_hessa",
+   "key": "c17_rs_on_b"
+  },
+  {
+   "ch": "home",
+   "id": "p68_hessa",
+   "key": "c17_rs_on_after"
+  },
+  {
+   "ch": "home",
+   "id": "p68_isolt",
+   "key": "c17_rs_is1"
+  },
+  {
+   "ch": "home",
+   "id": "p68_isolt",
+   "key": "c17_rs_is2"
+  },
+  {
+   "ch": "home",
+   "id": "p68_isolt",
+   "key": "c17_rs_is_again"
+  },
+  {
+   "ch": "home",
+   "id": "mira",
+   "key": "c17_rs_mi1"
+  },
+  {
+   "ch": "home",
+   "id": "mira",
+   "key": "c17_rs_mi2"
+  },
+  {
+   "ch": "home",
+   "id": "mira",
+   "key": "c17_rs_mi2b"
+  },
+  {
+   "ch": "home",
+   "id": "mira",
+   "key": "c17_rs_mi_wait"
+  },
+  {
+   "ch": "home",
+   "id": "mira",
+   "key": "c17_rs_mi_after"
+  },
+  {
+   "ch": "home",
+   "id": "mira",
+   "key": "c17_rs_mi_l1"
+  },
+  {
+   "ch": "home",
+   "id": "mira",
+   "key": "c17_rs_mi_l1b"
+  },
+  {
+   "ch": "home",
+   "id": "mira",
+   "key": "c17_rs_mi_l2"
+  },
+  {
+   "ch": "home",
+   "id": "mira",
+   "key": "c17_rs_mi_l3"
+  },
+  {
+   "ch": "home",
+   "id": "c17_mayor",
+   "key": "c17_rs_my_l"
+  },
+  {
+   "ch": "home",
+   "id": "c17_esmer",
+   "key": "c17_rs_es_l"
+  },
+  {
+   "ch": "home",
+   "id": "chair",
+   "key": "c17_rs_left_hls"
+  },
+  {
+   "ch": "home",
+   "id": "chair",
+   "key": "c17_rs_left_ls"
+  },
+  {
+   "ch": "home",
+   "id": "chair",
+   "key": "c17_rs_left_l"
+  },
+  {
+   "ch": "home",
+   "id": "chair",
+   "key": "c17_rs_left_s"
+  },
+  {
+   "ch": "home",
+   "id": "chair",
+   "key": "c17_rs_left_f"
   }
  ],
  "speaker": {},
@@ -4932,6 +5157,16 @@
    "keys": "^c17_p_quiet$",
    "file": "src/game/story/ch17evidence.js",
    "why": "CH17-EVIDENCE: the action prompt's label (Take Quietly)"
+  },
+  {
+   "keys": "^h17r_[0-9a-z]+_(dir|place|sol)$",
+   "file": "src/game/story/ch17restore.js",
+   "why": "CH17-RESTORE: the Hint panel's direction, place and Show-solution texts, read on screen"
+  },
+  {
+   "keys": "^c17_rs_(choice|opt_[ab])$",
+   "file": "src/game/story/ch17restore.js",
+   "why": "CH17-RESTORE: the awning choice's menu title and options, read on screen"
   }
  ],
  "shared": [

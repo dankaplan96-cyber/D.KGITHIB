@@ -11,7 +11,9 @@
 //      2): the safety lifts, all taps back to shut; a tap set → save S2, loaded again (resumes); the right setting: the
 //      drawer, the file
 //   5. the council: without c17_heat_done (one line, once per walk in; Amaru's line), then with it (staged): the end
-//      scene, c17_done, the file on the table, the head "hears Vesk tomorrow"; done exactly once
+//      scene, c17_done, the file on the table, the head "hears Vesk tomorrow"; done exactly once. (CH17-RESTORE: the end
+//      also needs the water list and the market stall: both staged done here, so the heat alone is what is left; the
+//      restore's own gate: tests/ch17restore.mjs)
 //   3b. S1 loaded again: Tull's half by Discreet: Normal first (heard, the Discreet tip), then F4 and the quiet take;
 //      Tull's line after
 //   6. an old save that already used HQ-613's gate (every p68_hq_* flag; staged in the page): Brannoc gives only the half
@@ -182,7 +184,7 @@ const file = await ev(() => { T.free(); const P0 = game.room.ev17, offered = (()
 is('solved: the taps offer nothing more; the file taken from the drawer by E and read (FunFrock\'s survey; the first half of Vesk\'s figures)', file, (v) => v.offered !== 'c17e_tap' && v.it?.kind === 'c17e_file' && v.said.includes('c17_ev_file3') && v.said.includes('c17_ev_tw_file') && v.f.file && v.f.cat === 5 && v.items.includes('c17file') && v.inDrawer === false);
 
 // ---------------------------------------------------------------- 5. the council, without and with the heat
-const noHeat = await ev(() => { T.out(); const n0 = T.said.length; T.into('p68_embassy'); return n0; });
+const noHeat = await ev(() => { Object.assign(game.flags, { c17_wl_t: 7, c17_wl_intro: true, c17_wl_done: true, c17_wl_by: 'jory', c17_st_heard: true, c17_st_pick: 'a', c17_st_done: true }); T.out(); const n0 = T.said.length; T.into('p68_embassy'); return n0; });
 await page.waitForFunction(() => T.npc('chair')?.present, null, { timeout: 60000 }).catch(() => {});
 const nh = await ev((n0) => { const G = game; for (let i = 0; i < 40; i++) G.step(0.1); P.settle(); const said = T.said.slice(n0); T.run(4); P.settle(); const twice = T.said.slice(n0).filter((k) => k === 'c17_ev_heatfirst').length;
   const n1 = T.said.length; G.story.talk(T.npc('chair')); P.settle(); return { said, twice, amaru: T.said.slice(n1), f: T.flags(), obj: T.obj() }; }, noHeat);

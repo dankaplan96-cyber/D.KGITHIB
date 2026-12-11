@@ -42,6 +42,7 @@ import { BAKE68, VC68, tankGeo68, blobs68 } from './bake68.js';   // (BAKE-68: t
 import { dressHeat17 } from './heat17.js';   // (CH17-HEAT: the copper heat line's three breaks, the row's posts and panes; ?ch1718=old none)
 import { CH1718 } from './ch1718.js';
 import { books17, hook17, file17 } from './evidence17.js';   // (CH17-EVIDENCE: the Library's three books, the guard's half on Tull's sentry box, the file on the council's table; ?ch1718=old none)
+import { stall17, list17 } from './restore17.js';   // (CH17-RESTORE: the market stall on the old grounds, the new list on the council's table; ?ch1718=old none)
 
 // (stage 6, step 4: the island is ON by default; `?principal68=old` is the game without it, as it was. '1' and 'any'
 //  still mean what they did, so old links work.)
@@ -203,6 +204,7 @@ export function buildP68(scene, physics) {
   // (CH17-HEAT: after stage 1, whose houses stage 2's hook listed; the line's colliders join the island's)
   const HEAT = CH1718 && S2?.joint ? dressHeat17({ group, col, gy, physics, ox, oz, joint: S2.joint, rows: S2.rows }) : null;
   if (HEAT) updaters.push((dt) => HEAT.update(dt, globalThis.game?.hero));
+  const STALL = CH1718 && S2 ? stall17({ group, col, gy, ox, oz }) : null;   // (CH17-RESTORE: the stall the Esmer crews left half built)
   if (!P68S1) {
   // --- Port-Belooga's quays: the quay wall, the pier, bollards, crates, the harbour office, lifebuoys
   // (SWEEP-318: the quay's top 4 mm over the paving's ground and the pier's deck 8 mm over the quay where it rests on it:
@@ -348,7 +350,7 @@ export function buildP68(scene, physics) {
   };
   W260.addSea({ R, terrain, ox, oz, level: SEA_Y, old: sea68 });   // (WATER-265: the clear water on High/Medium; the plane on Low)
   R.env.fogColor = new THREE.Color(R.env.fog);
-  R.p68 = { tavDoor: Wd(tavDoor.x, tavDoor.z), libDoor: Wd(libDoor.x, libDoor.z), lockDoor: Wd(lockDoor.x, lockDoor.z), ...(embDoor ? { embDoor: Wd(embDoor.x, embDoor.z) } : {}), ...(S2?.joint ? { break1: { ...Wd(S2.joint.x, S2.joint.z), y: S2.joint.y } } : {}), ...(HEAT ? { heat: HEAT } : {}), hqGate: Wd(GATE, FZ1), hqDoor: Wd(GATE, FZ1 + 0.6), ...(hook ? { hook17: hook } : {}), setGate: (on, now) => gate?.setOpen(on, now), gateOpen: () => !!gate?.open, pier: { ...P68_PIER }, setBoat: (on) => { boat.visible = !!on; } };
+  R.p68 = { tavDoor: Wd(tavDoor.x, tavDoor.z), libDoor: Wd(libDoor.x, libDoor.z), lockDoor: Wd(lockDoor.x, lockDoor.z), ...(embDoor ? { embDoor: Wd(embDoor.x, embDoor.z) } : {}), ...(S2?.joint ? { break1: { ...Wd(S2.joint.x, S2.joint.z), y: S2.joint.y } } : {}), ...(HEAT ? { heat: HEAT } : {}), hqGate: Wd(GATE, FZ1), hqDoor: Wd(GATE, FZ1 + 0.6), ...(hook ? { hook17: hook } : {}), ...(STALL ? { stall17: STALL } : {}), setGate: (on, now) => gate?.setOpen(on, now), gateOpen: () => !!gate?.open, pier: { ...P68_PIER }, setBoat: (on) => { boat.visible = !!on; } };
   S3?.people({ R, rooms, Wd, doors: { tav: tavDoor, lock: lockDoor, lib: libDoor } });   // (stage 3: the island's residents, principal68s3.js)
   R.ferry = { group: ferry, setVisible(b) { ferry.visible = !!b; } };   // (travelfilm.js vehicleOf: the craft at Port-Belooga's pier)
   return { p68: R, ...rooms };
@@ -425,7 +427,7 @@ function embassyHall(scene, physics) {
   B.floor(W, D, pm('#8c7a8a', 0.85)); B.walls(W, D, H, pm('#ece6dc', 0.9), pm('#5a3a6a', 0.85));
   B.box(3.2, 0.02, 6.4, pm('#6a3a8a', 0.95), 0, 0.012, 0.9, 0, false);   // the aisle's runner, Zeelich's purple
   embassyRoom(B, R, W, D);
-  if (CH1718) file17(B, R);   // (CH17-EVIDENCE: the survey file on the council's table, at the chapter's end)
+  if (CH1718) { file17(B, R); list17(B, R); }   // (CH17-EVIDENCE: the survey file on the council's table, at the chapter's end; CH17-RESTORE: the new list before Mira)
   B.light('#fff0d8', 1.5, 13, 0, 3.4, 0);
   R.exits.push({ ...B.world(0, D / 2 - 0.2), r: 0.7, room: 'p68' });
   R.spawn = { ...B.world(0, D / 2 - 1.2), a: Math.PI };

@@ -23,9 +23,11 @@
 //      three taps spin back to shut (the reset; c17_ev_blew: the line once). Right, once (c17_ev_solved): heat goes down
 //      the old headquarters' line to the Library (Merrow notices), and the drawer slides out: the survey file
 //      (c17_ev_file), read: what FunFrock knew twelve years ago, and the first half of Vesk's figures.
-//   5  THE COUNCIL. Back in the hall with the file: if the heat thread is done (c17_heat_done; after Mira's word) the end
-//      scene plays: the file on the table, "Tomorrow we hear him." (c17_done, set at its last line). If not, Amaru says
-//      once per walk in that the harbour row comes first; nobody is held.
+//   5  THE COUNCIL. Back in the hall with the file: if the restore thread is done (the heat, c17_heat_done, after Mira's
+//      word; the water list, c17_wl_done; the market stall, c17_st_done: CH17-RESTORE, ch17restore.js) the end scene
+//      plays: the file on the table, "Tomorrow we hear him." (c17_done, set at its last line). If not, Amaru names what is
+//      left in one line, once per walk in (ch17restore.js leftKey; the heat alone: his old line); nobody is held. A save
+//      already at c17_done stays done.
 // c17_cat mirrors the step (1–6) as CH17-COUNCIL began it. Every change saves; a save at any step loads to it (the look
 // from the flags at once). Nothing is timed. Chapter 18 starts from c17_done (not built).
 import { P68 } from '../principal68.js';
@@ -214,11 +216,12 @@ export class Ch17Evidence {
     if (!this._applied) this.apply(true);
     if (this._blow > 0 && (this._blow -= dt) <= 0) { this.blow(); return; }
     if (!this.c17.inHall()) { this._hallT = 0; this._hallSaid = false; return; }
-    if (this.stepOf() !== 5 || this._busy || this.c17._busy || this.c17.heat._tell || g.state !== 'play' || g.trans || g.cine) return;
+    if (this.stepOf() !== 5 || this._busy || this.c17._busy || this.c17.heat._tell || this.c17.rs.busy() || g.state !== 'play' || g.trans || g.cine) return;
     this._hallT = (this._hallT || 0) + dt;
     if (this._hallT < 0.6) return;
-    if (f.c17_heat_done) { if (f.c17_heat_told || this._hallT > 8) this.end(); return; }   // (after Mira's word for the heat)
-    if (!this._hallSaid && this.epi.npc('chair')?.present) { this._hallSaid = true; this.say([['chair', 'c17_ev_heatfirst']]); }
+    // (CH17-RESTORE: the end needs the whole restore thread: the heat, after Mira's word for it, the list and the stall)
+    if (this.c17.rs.complete()) { if (f.c17_heat_told || this._hallT > 8) this.end(); return; }
+    if (!this._hallSaid && this.epi.npc('chair')?.present) { this._hallSaid = true; this.say([['chair', this.c17.rs.leftKey()]]); }
   }
   // the chapter's end: Twinsen behind the lectern, the file on the table, six turns; c17_done at the last line
   end() {
@@ -284,7 +287,7 @@ export class Ch17Evidence {
       });
       return true;
     }
-    if (n === 5 && !f.c17_heat_done) { this.say([['chair', 'c17_ev_heatfirst']]); return true; }
+    if (n === 5 && !this.c17.rs.complete()) { this.say([['chair', this.c17.rs.leftKey()]]); return true; }   // (CH17-RESTORE: what is left)
     if (n === 6) { this.say([['chair', 'c17_ev_rt_done']]); return true; }
     return false;
   }
@@ -297,7 +300,7 @@ export class Ch17Evidence {
       case 2: return ['c17_obj_ev2'];
       case 3: return [f.c17_ev_order ? 'c17_obj_ev3o' : 'c17_obj_ev3'];
       case 4: return [HQ613 && !this.gateOpen() ? 'c17_obj_ev4g' : !f.c17_ev_press ? 'c17_obj_ev4' : !f.c17_ev_solved ? 'c17_obj_ev4p' : 'c17_obj_ev4f'];
-      case 5: return [f.c17_heat_done ? 'c17_obj_ev5' : 'c17_obj_ev5h'];
+      case 5: return [!f.c17_heat_done ? 'c17_obj_ev5h' : !f.c17_wl_done ? 'c17_obj_ev5l' : !f.c17_st_done ? 'c17_obj_ev5s' : 'c17_obj_ev5'];   // (CH17-RESTORE: the next of the restore first)
       default: return ['c17_obj_ev6'];
     }
   }

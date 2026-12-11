@@ -300,3 +300,62 @@ FunFrock's three margin notes (`c17_ev_bk_tides`, `_stones`, `_locks`) and the s
 `_file3`). Not dubbed: the objective (`c17_obj_ev*`, `c17_obj_head_done`), the journal (`c17_j_ev*`), the items
 (`it_c17halfA`, `it_c17halfB`, `it_c17order`, `it_c17file` and their `itd_`), the prompt `c17_p_quiet` and the Hint's
 lines (`h17e_*`). HQ-613's dubbed lines (`p68_hq_*`) are unchanged.
+
+## CH17-RESTORE (chapter 17, the water list and the market stall, 11.12)
+
+New lines of `CH17-RESTORE.md`, in `src/game/text/ch17restore.js` (Hebrew in `text/he/ch17restore.js`). Every spoken
+line below is listed in `tools/voices/dub-lines.json` (`lines`, under `home`). Not recorded. Under `?ch1718=old` or
+`?principal68=old` none of them is said.
+
+| Manifest name | Text file | Speaker | New English |
+|---|---|---|---|
+| `c17_rs_ask` (new) | ch17restore.js | hero | Mira's writing a new heat list. Were you ever on the old one? |
+| `c17_rs_tw_three` (new) | ch17restore.js | hero | That's three. Mira will want to hear these. |
+| `c17_rs_tw_give` (new) | ch17restore.js | hero | Three families the book left out. They all said the same thing: write us in. |
+| `c17_rs_tw_st` (new) | ch17restore.js | hero | The stall's half built. What's the trouble? |
+| `c17_rs_tw_built` (new) | ch17restore.js | hero | Esmer posts, Grobo planks, bunny stitching and a Wannie to dig the holes. That's everybody. |
+| `c17_rs_gr_wait` (new) | ch17restore.js | zmole1 | Nobody asks Wannies, so I came over to be asked. Brought my own chair, and they gave me a bench. |
+| `c17_rs_gr1` (new) | ch17restore.js | zmole1 | On a list? I'm a Wannie. We live under the list. Zeelich's west end: two streets of burrows, and not one warm post. |
+| `c17_rs_gr2` (new) | ch17restore.js | zmole1 | Tell her to write us down as 'under the street'. It's still a street. We just live in its cellar. |
+| `c17_rs_gr_again` (new) | ch17restore.js | zmole1 | Grumm. Two m's. It looks more important. |
+| `c17_rs_gr_st1` (new) | ch17restore.js | zmole1 | Brown. A market awning should be brown. Brown hides the dust, and brown is honest. |
+| `c17_rs_gr_st2` (new) | ch17restore.js | zmole1 | People find markets by the smell of bread. Twinsen, you decide. Then we can both blame you. |
+| `c17_rs_gr_st_again` (new) | ch17restore.js | zmole1 | Brown, Twinsen. Or blue. Just pick one before the bread goes stale. |
+| `c17_rs_gr_a` (new) | ch17restore.js | zmole1 | A deckchair that hides the dust. I can live with that. |
+| `c17_rs_gr_b` (new) | ch17restore.js | zmole1 | Brown underneath, where the work happens. Fair. |
+| `c17_rs_gr_after` (new) | ch17restore.js | zmole1 | Best awning on the island. I said so from the start. |
+| `c17_rs_jo_wait` (new) | ch17restore.js | bl_jory | First time off Ballastra. You all argue sitting down here. At home we argue standing in water. |
+| `c17_rs_jo1` (new) | ch17restore.js | bl_jory | The lower row was never on Ballastra's plan. When the water came, they put us in the cradles instead of opening a gate. |
+| `c17_rs_jo2` (new) | ch17restore.js | bl_jory | I woke up and my little sister was older than me. If there's a new list, put the lower row on it in ink. |
+| `c17_rs_jo_again` (new) | ch17restore.js | bl_jory | Wenna says ink is for things you mean. So: ink. |
+| `c17_rs_on1` (new) | ch17restore.js | p68_hessa | A Water Office number? We left Citadel with what we could carry. The numbers stayed on the doors. |
+| `c17_rs_on2` (new) | ch17restore.js | p68_hessa | Twelve families on this island, and the book has never heard of us. Tell Mira we're easy to find. We're the noisy ones. |
+| `c17_rs_on_st1` (new) | ch17restore.js | p68_hessa | The Esmer cut the posts, the bunnies sewed the awning and the Grobos brought the planks. Then he started on the colour. |
+| `c17_rs_on_st2` (new) | ch17restore.js | p68_hessa | It's a market, not a burrow! Citadel blue and white, so people can find it from the quay. |
+| `c17_rs_on_a` (new) | ch17restore.js | p68_hessa | Stripes. Like a deckchair at the seaside. |
+| `c17_rs_on_b` (new) | ch17restore.js | p68_hessa | And blue on top, where people look. Done. |
+| `c17_rs_on_after` (new) | ch17restore.js | p68_hessa | Our first stall since Citadel. Lio found the shells. Nobody's bought one yet, but he's very proud of them. |
+| `c17_rs_is1` (new) | ch17restore.js | p68_isolt | The square's tap has been dry since FunFrock packed up. The book stops at the harbour row. |
+| `c17_rs_is2` (new) | ch17restore.js | p68_isolt | The old town carries its water from the well. Forty years of buckets. My arms are on a list, even if my house isn't. |
+| `c17_rs_is_again` (new) | ch17restore.js | p68_isolt | Tell Mira the well says hello. It is very polite. |
+| `c17_rs_mi1` (new) | ch17restore.js | mira | While you're here: this book decides who gets heat first. Every house with a Water Office number, and nobody else. |
+| `c17_rs_mi2` (new) | ch17restore.js | mira | Bring me three families it left out. Old Grumm and Jory came over for the council; they're on the benches. And Ondine speaks for Doran's twelve families. |
+| `c17_rs_mi2b` (new) | ch17restore.js | mira | Bring me three families it left out: Old Grumm on the benches, Ondine for Doran's twelve, and Granny Isolt by the old well. Her square's tap has been dry for years. |
+| `c17_rs_mi_wait` (new) | ch17restore.js | mira | Three families the book left out. I'll keep the ink warm. |
+| `c17_rs_mi_after` (new) | ch17restore.js | mira | For every house, on the list or not. I underlined it twice. |
+| `c17_rs_mi_l1` (new) | ch17restore.js | mira | A burrow under the street, a row that was under water, and twelve families whose doors are on another island. |
+| `c17_rs_mi_l1b` (new) | ch17restore.js | mira | A burrow under the street, a square with a dry tap, and twelve families whose doors are on another island. |
+| `c17_rs_mi_l2` (new) | ch17restore.js | mira | So: a new first line, in ink. "For every house, on the list or not." |
+| `c17_rs_mi_l3` (new) | ch17restore.js | mira | Zoé will say I should have written it years ago. She'll be right, and she'll be unbearable about it. |
+| `c17_rs_my_l` (new) | ch17restore.js | c17_mayor | Citadel's houses too? Then I'm for it, before anybody asks me. |
+| `c17_rs_es_l` (new) | ch17restore.js | c17_esmer | Speaking of every house: my crews left a market stall half built on the old grounds. Two of your witnesses went to finish it. I can hear them from here. |
+| `c17_rs_left_hls` (new) | ch17restore.js | chair | The survey? Good. Keep it until the harbour row is warm, the water list is fair and the market's stall stands. |
+| `c17_rs_left_ls` (new) | ch17restore.js | chair | The survey? Good. The room is warm; now the water list, and the market's stall. |
+| `c17_rs_left_l` (new) | ch17restore.js | chair | The survey? Good. The room is warm and the stall stands; now the water list. |
+| `c17_rs_left_s` (new) | ch17restore.js | chair | The survey? Good. One thing left: the market's stall on the old grounds. |
+| `c17_rs_left_f` (new) | ch17restore.js | chair | Warm rooms, a fair list and a stall for everybody. Now all we need is the first half of Vesk's figures. |
+
+45 new spoken lines: Old Grumm (`zmole1`) 10, Mira 9, Ondine (`p68_hessa`) 7, Twinsen 5, Amaru (`chair`) 5, Jory (`bl_jory`) 4, Granny Isolt (`p68_isolt`) 3, Mayor Bertol (`c17_mayor`) 1, Delegate Vatta (`c17_esmer`) 1. Read, not spoken (in `dub-lines.json` `silent`): the awning choice's title
+and options (`c17_rs_choice`, `c17_rs_opt_a`, `_opt_b`) and the Hint's lines (`h17r_*`). Not dubbed: the objective
+(`c17_obj_wl*`, `c17_obj_st*`, `c17_obj_ev5l`, `_ev5s`), the journal (`c17_j_wl*`, `c17_j_st*`) and the item
+(`it_c17wl`, `itd_c17wl`). Amaru's heat-only line (`c17_ev_heatfirst`) is unchanged.
