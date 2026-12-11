@@ -636,7 +636,7 @@ export class Rig {
 
   // FACES-HANDS: ask for the talking mouth this open (0 shut .. 1 wide) and this round (+ pursed, - spread) for this frame;
   // the voice's syllables drive it (voice.js driveMouth). A frame nobody asks, it eases shut.
-  speakMouth(open, round = 0) { this.mTarget = MOUTH613 ? Math.min(1, open * 1.3) : open; this.mTargetRound = round; }   // (MOUTH-613, the owner 11.12: "the mouths hardly move": 30 % wider)
+  speakMouth(open, round = 0) { this.mTarget = MOUTH613 ? Math.min(1, open * 1.15) : open; this.mTargetRound = round; }   // (MOUTH-613, the owner 11.12: "the mouths hardly move": wider; then "a little smaller": 15 %)
   // FACE-1: an expression (FACES' names) at this strength (0..1) for `hold` seconds (Infinity: until asked again), then
   // it eases back to neutral. The talking mouth is separate: it opens with the voice over whatever shape this gives it.
   setFace(name, strength = 1, hold = Infinity) {
@@ -2072,7 +2072,7 @@ export class Rig {
       this.mOpen += (this.mTarget - this.mOpen) * k; this.mRound += (this.mTargetRound - this.mRound) * k;
       if (this.mTarget === 0 && this.mOpen < 0.01) this.mOpen = 0;
       const u = mo.userData, o = this.mOpen;
-      mo.scale.set(1 - 0.2 * this.mRound * o, u.rest + (1 - u.rest) * o * (MOUTH613 ? 1.15 : 1), 1);
+      mo.scale.set(1 - 0.2 * this.mRound * o, u.rest + (1 - u.rest) * o, 1);
       mo.position.y = u.y0 + u.drop * o; mo.rotation.x = MOLE613 && u.side ? 0 : u.tilt * o;   // (MOLE-613: a mouth along the snout's sides does not tip its ends up and down)
     }
     this.mTarget = 0; this.mTargetRound = 0;
