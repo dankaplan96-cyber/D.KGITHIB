@@ -19,6 +19,8 @@
 //   angle(v)  optional: the needle's angle (radians from the top) for value v, for a part that is not a 3-way dial
 //   ctrl      optional: the controls line's key prefix (default 'cu613_ctrl_'; the device's own '<prefix>kbd|pad|touch'
 //             with {k}, e.g. "pick a valve" in place of "pick a dial")
+//   page(x, x0, y0, w, h)  LOGBOOK-613, a page to read instead of parts: no parts(), turn() or clues(); the page is drawn
+//             in the box given; the action, Back, the X or a tap all close it (onClose runs). ctrl default 'cu613_ctrl_page_'
 // Reuse (the audit across the game): build a def in the device's story file and call openCloseup(game, def, part) from
 // its interact case behind the device's own ?…=old switch; the picture helpers are in dials613.js.
 // The game state is 'closeup' while it is open (main.js: update(dt, input)); back to 'play' when it closes.
@@ -41,7 +43,7 @@ export function openCloseup(game, def, sel = 0) {
 class Closeup {
   constructor(game, def, sel) {
     this.game = game; this.def = def; this.steps = def.steps || 3;
-    const parts = def.parts();
+    const parts = def.page ? [] : def.parts();   // (LOGBOOK-613: a page has no parts)
     this.sel = Math.max(0, Math.min(parts.length - 1, sel | 0));
     this.ang = parts.map((p) => this.target(p.value));
     this.faces = new Map(); this.caption = null; this.wasReady = !!def.ready?.();
@@ -73,6 +75,7 @@ class Closeup {
   // ---------------------------------------------------------------- input (main.js, state 'closeup')
   update(dt, input) {
     if (!this.root) return;
+    if (this.def.page) { if (input.menu('back') || input.pressed('inventory') || input.menu('ok')) this.close(true); else this.draw(); return; }   // (LOGBOOK-613)
     const n = this.def.parts().length, ready = !!this.def.ready?.(), items = n + (ready && this.def.action ? 1 : 0);
     if (ready && !this.wasReady && this.def.action) this.sel = n;   // (right: the action comes forward)
     this.wasReady = ready;
@@ -87,6 +90,7 @@ class Closeup {
     this.draw();
   }
   press() {
+    if (this.def.page) { this.close(true); return; }   // (LOGBOOK-613: a tap on the page closes it)
     const n = this.def.parts().length;
     if (this.sel >= n) { if (this.def.ready?.() && this.def.action) { const a = this.def.action; this.close(false); a.run(); } return; }
     const r = this.def.turn(this.sel);
@@ -103,6 +107,7 @@ class Closeup {
   // ---------------------------------------------------------------- the picture
   draw() {
     const cv = this.cv, W = (cv.width = Math.round(innerWidth * Math.min(2, devicePixelRatio || 1))), H = (cv.height = Math.round(innerHeight * Math.min(2, devicePixelRatio || 1)));
+    if (this.def.page) { this.drawPage(cv, W, H); return; }   // (LOGBOOK-613)
     const x = cv.getContext('2d'), u = Math.min(W / 1280, H / 720), parts = this.def.parts(), n = parts.length;
     const ready = !!this.def.ready?.(), clues = this.def.clues?.() || [];
     x.clearRect(0, 0, W, H);
@@ -165,5 +170,19 @@ class Closeup {
     const I = this.game.input, dev = I?.lastDevice === 'pad' ? 'pad' : I?.lastDevice === 'touch' ? 'touch' : 'kbd';
     x.fillStyle = 'rgba(255,255,255,0.85)'; x.font = font(19, 600);
     x.fillText(t((this.def.ctrl || 'cu613_ctrl_') + dev, { k: this.game.hud?.key?.('interact') ?? 'E' }), W / 2, H - 34 * u);
+  }
+  // LOGBOOK-613: a page to read (def.page draws it), the title over it, the controls under it; the whole page taps shut
+  drawPage(cv, W, H) {
+    const x = cv.getContext('2d'), u = Math.min(W / 1280, H / 720);
+    x.clearRect(0, 0, W, H);
+    x.textAlign = 'center'; x.textBaseline = 'middle';
+    const font = (px, w = 700) => `${w} ${Math.round(px * u)}px system-ui, sans-serif`;
+    if (this.def.title) { x.fillStyle = '#ffcf4a'; x.font = font(30, 800); x.fillText(line(this.def.title), W / 2, 52 * u); }
+    const ph = 560 * u, pw = ph * 0.93, py = 90 * u;
+    this.def.page(x, W / 2 - pw / 2, py, pw, ph);
+    this.hits = [{ i: 0, x: W / 2, y: py + ph / 2, w: pw, h: ph }];
+    const I = this.game.input, dev = I?.lastDevice === 'pad' ? 'pad' : I?.lastDevice === 'touch' ? 'touch' : 'kbd';
+    x.textAlign = 'center'; x.fillStyle = 'rgba(255,255,255,0.85)'; x.font = font(19, 600);
+    x.fillText(t((this.def.ctrl || 'cu613_ctrl_page_') + dev, { k: this.game.hud?.key?.('interact') ?? 'E' }), W / 2, H - 30 * u);
   }
 }

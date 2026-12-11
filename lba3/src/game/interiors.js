@@ -17,7 +17,7 @@ import { WL, buildWellWorks, CH1291_OLD } from './wellworks.js';
 import { dressWorkshop } from './workshoplife.js';
 import { windowViewMaterial, windowViewPlane, viewPlaneGeo, TILES as VIEW_TILES } from './windowviews.js';
 import { P207 } from './puzzles207.js';
-import { DIALS613, windowTexture } from './dials613.js';   // (DIALS-613: the keeper's windows readable; Zoé's spot clear of the way round)   // (PUZZLES-207, ?puzzles207=1: the old keeper's marks in the lamp room)
+import { DIALS613, logSpreadTexture } from './dials613.js';   // (DIALS-613: the keeper's windows readable; Zoé's spot clear of the way round)   // (PUZZLES-207, ?puzzles207=1: the old keeper's marks in the lamp room)
 const BRIX512_IN = (() => { try { return new URLSearchParams(globalThis.location?.search || '').get('brix512') !== 'old'; } catch { return true; } })();   // (oneplace.js BRIX512)
 
 export const texMat = (tex, rx, ry, extra = {}) => {
@@ -2059,12 +2059,33 @@ function buildLightTop(scene, physics) {
   // --- the keeper's desk with the logbook, chair, oil lamp; paraffin drums; near-rim odds and ends
   const phD = (282 * Math.PI) / 180, [dX, dZ] = pol(phD, 2.45), dRy = phD + Math.PI;
   B.put(dX, dZ, dRy, P.desk, { w: 1.2, d: 0.6, pal: 'dark', leather: '#2a4a3a' });
+  // (LOGBOOK-613, the owner, 11.12: the keeper's order is in his open log on this desk, not on the windows: a bigger open
+  //  book, propped on a closed one so it faces the room, its right page the three numbered pictures; R.keeperLog its
+  //  prompt. ?dials613=old, or without PUZZLES-207: the small ledger as before)
+  const LOG = P207 && DIALS613;
   k.at(dX, 0.78, dZ, dRy, () => {
-    P.ledger(k, 0.05, 0, 0.05, -0.1, '#5a2a1a');
+    if (!LOG) P.ledger(k, 0.05, 0, 0.05, -0.1, '#5a2a1a');
     k.at(-0.42, 0, -0.1, 0, () => { k.add(lathe([[0.001, 0], [0.07, 0], [0.075, 0.02], [0.03, 0.04], [0.06, 0.1], [0.05, 0.14], [0.02, 0.16], [0.001, 0.16]], 12), brass, 0, 0, 0); k.add(lathe([[0.04, 0], [0.05, 0.06], [0.04, 0.14], [0.025, 0.2], [0.03, 0.22]], 12), MAT.glass('#fff4d8', 0.45), 0, 0.16, 0); k.add(cyl(0.008, 0.008, 0.03, 5), MAT.glow('#fff0b0', '#ffb030', 3), 0, 0.2, 0); });
     k.add(cyl(0.03, 0.035, 0.42, 10), brass, 0.42, 0.04, -0.12, 0.6, { rz: Math.PI / 2 });
     P.bookStack(k, -0.4, 0, 0.15, 2, 9);
   });
+  R.keeperLog = null;
+  if (LOG) {
+    const bx = -0.01, bz = 0.03, by = 0.78, tilt = 0.2, ry = dRy - 0.1, bw = 0.56, bd = 0.37;
+    const [lx, lz] = loc(dX, dZ, dRy, bx, bz);
+    const book = new THREE.Group(); book.position.set(lx, by, lz); book.rotation.y = ry; B.group.add(book);
+    const rest = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.05, 0.2), MAT.cloth('#3a2a4a', '#000000')); rest.position.set(0, 0.025, -0.1); book.add(rest);   // (a closed book under its top edge)
+    const lean = new THREE.Group(); lean.position.set(0, 0.012, bd / 2 - 0.02); lean.rotation.x = tilt; book.add(lean);
+    const cover = new THREE.Mesh(new THREE.BoxGeometry(bw + 0.03, 0.014, bd + 0.02), MAT.cloth('#5a2a1a', '#000000')); cover.position.set(0, 0.007, -bd / 2); lean.add(cover);
+    const block = new THREE.Mesh(new THREE.BoxGeometry(bw, 0.016, bd), MAT.flat('#efe6cc', 0.9)); block.position.set(0, 0.022, -bd / 2); lean.add(block);
+    const pageM = new THREE.MeshStandardMaterial({ map: logSpreadTexture(), roughness: 0.9 });
+    const pages = new THREE.Mesh(new THREE.PlaneGeometry(bw - 0.01, bd - 0.01), pageM); pages.rotation.x = -Math.PI / 2; pages.position.set(0, 0.031, -bd / 2); lean.add(pages);
+    for (const m of [rest, cover, block, pages]) { m.castShadow = m !== pages; m.receiveShadow = true; }
+    // the prompt's point: the desk's front edge, the chair's side of it (reached from the way past the microphone); the
+    // stand point beside the chair, for the tests
+    const [px, pz] = loc(dX, dZ, dRy, bx, 0.42), [sx, sz] = pol(phD - 0.16, 1.8), w = B.world(lx, lz), st = B.world(sx, sz);
+    R.keeperLog = { ...B.world(px, pz), r: 1.05, mx: w.x, my: by + 0.1, mz: w.z, sx: st.x, sz: st.z };
+  }
   { const [x, z] = pol(phD, 1.72); B.put(x, z, phD, P.chair, { pal: 'dark', cushion: '#3f6670' }, { noStand: true, seeThrough: true }); }
   { const [x, z] = pol(phD - 0.05, Rr - 0.02); k.at(x, 1.75, z, phD + Math.PI, () => P.wallClock(k, 0.16)); }
   for (const [deg, r] of [[318, 2.55], [329, 2.6]]) { const [x, z] = pol((deg * Math.PI) / 180, r); B.put(x, z, deg, P.barrel, { r: 0.21, h: 0.6, pal: 'grey' }); k.add(cyl(0.03, 0.03, 0.04, 8), brass, x + 0.06, 0.6, z); }
@@ -2082,23 +2103,16 @@ function buildLightTop(scene, physics) {
   //     R.keeperMarks [{i, x, z, r, mx, my, mz, sx, sz}]: i the order (0..2); x/z/r the prompt's point, near the glass, so
   //     the mark is nearer than the dials or the microphone where she stands to read it (the desk's: past its far end,
   //     where nothing else is in reach); mx/my/mz the mark itself; sx/sz a place to stand to read it (the tests').
+  //     LOGBOOK-613 (the owner rejected the window clue, 11.12): with DIALS-613 on, nothing on the windows and no marks;
+  //     the order is in the keeper's log on his desk (above). ?dials613=old: the strokes as before.
   R.keeperMarks = [];
-  if (P207) {
+  if (P207 && !DIALS613) {
     const paintW = MAT.paint('#f4f0e2', 0.75), stroke = new THREE.BoxGeometry(0.085, 0.42, 0.012), my = 1.36, rr = Rr + 0.07;
     for (const [n, deg, pDeg, pR, sDeg, sR] of [[1, 263, 263, 2.5, 267, 2.0], [2, 284, 288, 2.6, 305, 2.2], [3, 236.25, 236.25, 2.3, 236, 1.8]]) {
       const ph = (deg * Math.PI) / 180;
       for (let j = 0; j < n; j++) {
         const off = (j - (n - 1) / 2) * 0.13;   // (along the glass: the tangent (cos, -sin))
         k.add(stroke, paintW, Math.sin(ph) * rr + Math.cos(ph) * off, my, Math.cos(ph) * rr - Math.sin(ph) * off, ph, { rz: (j % 2 ? -0.06 : 0.05) });
-      }
-      // DIALS-613 (the owner: every pane showed the same sea and sky): the keeper's painted panel on the glass, framed, of
-      // what the window is for (n 1 a sun over the horizon, 2 waves, 3 a star at night) and its Roman number: one plane
-      if (DIALS613) {
-        // (v236.1, the owner: windows I and II sit on the room's left and were seen edge-on from the camera: the panel now
-        //  turns to face the camera, a sprite, 1.0 m; ?dials613=old as before the panels)
-        const pl = new THREE.Sprite(new THREE.SpriteMaterial({ map: windowTexture(n - 1), fog: false })), r2 = rr - 0.08;
-        pl.scale.set(0.9, 0.9, 1); pl.position.set(Math.sin(ph) * r2, my + 0.12, Math.cos(ph) * r2);
-        pl.renderOrder = 1; B.group.add(pl);
       }
       const [px, pz] = pol((pDeg * Math.PI) / 180, pR), [mx, mz] = pol(ph, rr), [sx, sz] = pol((sDeg * Math.PI) / 180, sR);
       const w = B.world(mx, mz), st = B.world(sx, sz);

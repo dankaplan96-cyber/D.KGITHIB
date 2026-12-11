@@ -111,3 +111,68 @@ export function numeralCanvas(n, S = 128) {
   return c;
 }
 export const numeralTexture = (n) => texOf('num613_' + n, () => numeralCanvas(n));
+
+// LOGBOOK-613 (the owner, 11.12: pictures floating in a lighthouse window make no sense; "the keeper's open logbook on
+// his desk holds the order"): the keeper's log. Ink on cream paper, a little uneven, as by hand. Words are passed in
+// (already translated) so nothing here needs the text tables; the room's prop carries only numerals and pictures.
+const INK = '#2b1d12';
+const HAND = "'Segoe Print', 'Bradley Hand', 'Comic Sans MS', 'Chalkboard SE', cursive";
+function paper(x, x0, y0, w, h, k) {
+  const g = x.createLinearGradient(x0, y0, x0 + w, y0 + h); g.addColorStop(0, '#f3e8c8'); g.addColorStop(1, '#e6d5a8');
+  x.fillStyle = g; x.fillRect(x0, y0, w, h);
+  x.strokeStyle = 'rgba(80,110,150,0.22)'; x.lineWidth = 1.5 * k;   // (faint ruled lines)
+  for (let y = y0 + 30 * k; y < y0 + h - 8 * k; y += 22 * k) { x.beginPath(); x.moveTo(x0 + 10 * k, y); x.lineTo(x0 + w - 10 * k, y); x.stroke(); }
+  x.fillStyle = 'rgba(120,80,30,0.10)'; x.beginPath(); x.arc(x0 + w * 0.78, y0 + h * 0.82, Math.min(w, h) * 0.12, 0, Math.PI * 2); x.fill();   // (an old cup ring)
+}
+// one row of the log: its number in the keeper's hand and the picture (the dial close-up's clue column)
+export function logRowCanvas(i, n = i + 1, W = 128, H = 160) {
+  const c = canvas(W, H), x = c.getContext('2d'), k = W / 128;
+  paper(x, 0, 0, W, H, k);
+  x.fillStyle = INK; x.font = `700 ${Math.round(52 * k)}px ${HAND}`; x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.fillText(String(n), W / 2, 36 * k);
+  drawSymbol(x, i, W / 2, 108 * k, 80 * k);
+  return c;
+}
+// the open log as the room sees it: a two-page spread, scribbled lines on the left page, the three numbered pictures big
+// on the right (readable at the room camera's distance as "a book with sun, wave, star")
+export function logSpreadCanvas(W = 512, H = 340) {
+  const c = canvas(W, H), x = c.getContext('2d'), k = W / 512, hw = W / 2;
+  paper(x, 0, 0, hw, H, k); paper(x, hw, 0, hw, H, k);
+  x.fillStyle = 'rgba(60,40,20,0.35)'; x.fillRect(hw - 3 * k, 0, 6 * k, H);   // (the gutter)
+  x.strokeStyle = 'rgba(43,29,18,0.7)'; x.lineWidth = 3 * k; x.lineCap = 'round';
+  for (let j = 0; j < 10; j++) {   // (the left page: earlier entries, as scribble)
+    const y = 40 * k + j * 28 * k; let px = 22 * k; x.beginPath(); x.moveTo(px, y);
+    const end = hw - (30 + ((j * 37) % 60)) * k;
+    while (px < end) { px += 8 * k; x.lineTo(px, y + Math.sin(px * 0.21 + j) * 3 * k); }
+    x.stroke();
+  }
+  for (let i = 0; i < 3; i++) {
+    const y = 60 * k + i * 100 * k;
+    x.fillStyle = INK; x.font = `700 ${Math.round(70 * k)}px ${HAND}`; x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.fillText(String(i + 1), hw + 50 * k, y + 4 * k);
+    drawSymbol(x, i, hw + 160 * k, y, 92 * k);
+  }
+  return c;
+}
+export const logSpreadTexture = () => texOf('log613', () => logSpreadCanvas());
+// the close-up's page, drawn into ctx x at (x0, y0, w, h): words = { title, rows: [name x3], foot }
+export function drawLogPage(x, x0, y0, w, h, words) {
+  const k = w / 520;
+  x.save();
+  x.shadowColor = 'rgba(0,0,0,0.5)'; x.shadowBlur = 24 * k; x.fillStyle = '#e8d8ac'; x.fillRect(x0, y0, w, h); x.shadowBlur = 0;
+  paper(x, x0, y0, w, h, k);
+  x.fillStyle = 'rgba(60,40,20,0.35)'; x.fillRect(x0, y0, 8 * k, h);   // (the binding's edge)
+  x.translate(x0 + w / 2, y0 + h / 2); x.rotate(-0.015);
+  x.fillStyle = INK; x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.font = `700 ${Math.round(46 * k)}px ${HAND}`; x.fillText(words.title, 0, -h / 2 + 62 * k);
+  x.strokeStyle = INK; x.lineWidth = 3 * k; x.beginPath(); x.moveTo(-150 * k, -h / 2 + 96 * k); x.lineTo(150 * k, -h / 2 + 92 * k); x.stroke();
+  for (let i = 0; i < 3; i++) {
+    const y = -h / 2 + 170 * k + i * 112 * k;
+    x.textAlign = 'center'; x.font = `700 ${Math.round(58 * k)}px ${HAND}`; x.fillText(String(i + 1) + '.', -170 * k, y + 4 * k);
+    drawSymbol(x, i, -60 * k, y, 96 * k);
+    x.textAlign = 'start'; x.font = `600 ${Math.round(40 * k)}px ${HAND}`; x.fillText(words.rows[i], 20 * k, y + 4 * k);
+  }
+  x.textAlign = 'center'; x.font = `600 ${Math.round(26 * k)}px ${HAND}`;
+  x.fillText(words.foot, 0, h / 2 - 50 * k);
+  x.restore();
+}

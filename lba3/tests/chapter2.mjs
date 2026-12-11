@@ -78,6 +78,8 @@ await shot('C2-02-zoe.png');
 const P207 = !/puzzles207=old/.test(process.env.QUERY || '');   // (the default since APPROVALS-1, 1.12)
 if (P207) is("PUZZLES-207: the call breaks up; Zoé reads the old keeper's three marks (E at each): one, two, three strokes", await ev(() => { const G = game, R = G.room, out = [];
   for (const m of R.keeperMarks || []) { T.tp(m.x, m.z, Math.atan2(m.mx - m.x, m.mz - m.z)); T.tap('KeyE'); G.step(0.1); out.push((document.querySelector('#dialog')?.textContent || '').slice(0, 40)); T.talkAll(); }
+  // (LOGBOOK-613: with DIALS-613 the order is in the keeper's log on the desk: E opens its page, E closes it, Zoé says it)
+  const L = R.keeperLog; if (L) { T.tp(L.sx, L.sz, Math.atan2(L.mx - L.sx, L.mz - L.sz)); T.tap('KeyE'); G.step(0.1); T.tap('KeyE'); G.step(0.1); out.push('log', 'log', (document.querySelector('#dialog')?.textContent || '').slice(0, 40)); T.talkAll(); }
   return [G.flags.p207_marks, out]; }), (v) => v[0] === 7 && v[1].length === 3 && v[1].every((s) => s.length > 0));
 await ev(() => { const G = game, R = G.room; if (R?.id !== 'lighttop') return;
   const use = (id, n = 1) => { const s = R.searches.find((x) => x.id === id); for (let k = 0; k < n; k++) { T.tp(s.x, s.z); T.tap('KeyE'); G.step(0.1); T.talkAll(); } };

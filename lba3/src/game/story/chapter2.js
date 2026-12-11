@@ -31,7 +31,7 @@ import { f58, DRONE_EARLY, ZGUARD_PAUSE } from '../fight58.js';
 import { outdoorWannie } from '../characters.js';   // (CHARS-175 P177: a Wannie in Zeelich's sun wears the dark hood)
 import { PX612 } from '../px612.js';   // (PX-612 #4: Baldino on the radio unless he is really there)
 import { FLOW613E, DIAL_WORDS } from '../hint613.js';
-import { DIALS613, dialFaceCanvas, windowCanvas } from '../dials613.js';   // (DIALS-613: the lamp room readable; ?dials613=old)
+import { DIALS613, dialFaceCanvas, windowCanvas, logRowCanvas, drawLogPage } from '../dials613.js';   // (DIALS-613: the lamp room readable; ?dials613=old)
 import { openCloseup } from '../closeup613.js';   // (CLOSEUP-613: the dials enlarged)
 import { t } from '../i18n.js';   // (FLOW-613 wave 6: the lamp room's own Hint)
 const VESKWATCH = typeof location === 'undefined' || !/[?&]veskwatch613=old\b/.test(location.search);   // (VESKWATCH-613: Twinsen watches Vesk go down)
@@ -50,7 +50,9 @@ const MILL_IDS = ['north', 'east', 'south'];   // (zeelich.js MILLS: the flags c
 // Zeelich's street folk and where they stand
 const ZFOLK = [['zbee1', 'bee1'], ['zbee2', 'bee2'], ['zmole1', 'mole1'], ['zmole2', 'mole2'], ['ztri1', 'tri1'], ['ztri2', 'tri2']];
 const SOLUTION = [0, 1, 2];
-const MARK_D = ['p207_mark_1d', 'p207_mark_2d', 'p207_mark_3d'];   // (DIALS-613: Zoé reads a keeper's mark plainly)
+// LOGBOOK-613 (the owner, 11.12): with DIALS-613 the keeper's order is in his open log on the desk (interiors.js
+// R.keeperLog), not on the windows; reading it counts as all three marks (p207_marks 7). ?dials613=old: the windows.
+const LOG613 = P207 && DIALS613;
 // P93 DEPOT (the user's brief, 21.11): the red container in the depot has a loose door leaf (zeelich.js depot.door). Now
 // and then a gust swings it open and it bangs shut; the depot's guard, if he is on his round near it, turns to it, waits
 // and goes back to work — the clue, seen with the sound off. The ball against those doors swings it the same way, and the
@@ -247,6 +249,8 @@ export class Chapter2 extends ChapterBase {
       // (PUZZLES-207: the old keeper's three marks on the windows; a separate list, not room.searches. Ranked 0.35 m nearer
       //  than measured: at the glass the mark wins over the dial bank's end, at a dial's or the mic's own place they still win)
       if (P207) for (const m of g.room.keeperMarks || []) consider(dist(m.x, m.z) - 0.35, m.r, { kind: 'p207mark', i: m.i, label: 'p_look' });
+      const L = LOG613 && g.room.keeperLog;   // (LOGBOOK-613: the keeper's log on his desk, always readable again)
+      if (L) consider(dist(L.x, L.z), L.r, { kind: 'p207log', label: 'lg613_read' });
     }
   }
 
@@ -287,6 +291,7 @@ export class Chapter2 extends ChapterBase {
         return true;
       }
       case 'p207mark': this.p207Read(it.i); return true;
+      case 'p207log': this.p207ReadLog(); return true;
       case 'c2mic': {
         const d = this.dials || [1, 2, 0];
         if (d.every((v, i) => v === SOLUTION[i])) this.broadcast();
@@ -511,11 +516,11 @@ export class Chapter2 extends ChapterBase {
   dialsCloseup(sel) {
     const g = this.game, f = this.f, R = g.room, rings = ['#3f8a5a', '#d8a13b', '#c8452f'];
     openCloseup(g, {
-      title: P207 ? 'cu613_title_c2' : 'cu613_title_c2b', note: P207 ? 'cu613_map' : null,
+      title: P207 ? 'cu613_title_c2' : 'cu613_title_c2b', note: LOG613 ? (this.p207Marks() >= 3 ? 'lg613_map' : 'lg613_unread') : P207 ? 'cu613_map' : null,
       parts: () => (this.dials ||= [1, 2, 0]).map((v, i) => ({ value: v, ring: rings[i], num: i + 1 })),
       face: (ring) => dialFaceCanvas(ring),
       turn: (i) => { const d = this.turnDial(i); if (P207) this.p207Turned(); return ['zoe', 'c2_dial_' + DIAL[d[i]]]; },
-      clues: () => (P207 ? (R?.keeperMarks || []).filter((m) => (f.p207_marks || 0) & (1 << m.i)).sort((a, b) => a.i - b.i).map((m) => ({ canvas: windowCanvas(SOLUTION[m.i], 128, 160), text: ['cu613_clue', { n: m.i + 1, sym: t(DIAL_WORDS[SOLUTION[m.i]]) }] })) : []),
+      clues: () => (LOG613 ? (this.p207Marks() >= 3 ? SOLUTION.map((v, i) => ({ canvas: (this._lg613rows ||= SOLUTION.map((s, j) => logRowCanvas(s, j + 1)))[i], text: ['lg613_clue', { n: i + 1, sym: t(DIAL_WORDS[v]) }] })) : []) : P207 ? (R?.keeperMarks || []).filter((m) => (f.p207_marks || 0) & (1 << m.i)).sort((a, b) => a.i - b.i).map((m) => ({ canvas: windowCanvas(SOLUTION[m.i], 128, 160), text: ['cu613_clue', { n: m.i + 1, sym: t(DIAL_WORDS[SOLUTION[m.i]]) }] })) : []),
       ready: () => (this.dials || [1, 2, 0]).every((v, i) => v === SOLUTION[i]),
       action: { label: 'cu613_broadcast', run: () => this.broadcast() },
     }, sel);
@@ -535,7 +540,23 @@ export class Chapter2 extends ChapterBase {
     h.angle = Math.atan2(m.mx - h.pos.x, m.mz - h.pos.z);
     f.p207_marks = (f.p207_marks || 0) | (1 << i);
     g.audio.play('select');
-    this.chain([['zoe', DIALS613 ? MARK_D[i] : 'p207_mark_' + (i + 1)]], () => g.updateObjective());   // (DIALS-613: said plainly, window n = dial n)
+    this.chain([['zoe', 'p207_mark_' + (i + 1)]], () => g.updateObjective());   // (LOGBOOK-613: the marks exist only under ?dials613=old; DIALS-613's plain p207_mark_*d lines went with the window panels)
+  }
+  // LOGBOOK-613: the keeper's log read (a page to read, closeup613.js page): all three marks at once, set when it opens
+  // (leaving mid-read keeps it); Zoé says the order once it is closed, the first time only
+  p207ReadLog() {
+    const g = this.game, f = this.f, h = g.hero, L = g.room?.keeperLog;
+    if (!L) return;
+    h.angle = Math.atan2(L.mx - h.pos.x, L.mz - h.pos.z);
+    const first = this.p207Marks() < 3;
+    f.p207_marks = (f.p207_marks || 0) | 7;
+    g.audio.play('select');
+    g.updateObjective();
+    openCloseup(g, {
+      title: 'lg613_title',
+      page: (x, x0, y0, w, h2) => drawLogPage(x, x0, y0, w, h2, { title: t('lg613_page_title'), rows: SOLUTION.map((v) => t(DIAL_WORDS[v])), foot: t('lg613_page_foot') }),
+      onClose: () => { if (first) this.chain([['zoe', 'lg613_zoe_log']], () => g.updateObjective()); },
+    });
   }
   p207Turned() { if (!this.f.p207_marks && (this._p207turns = (this._p207turns || 0) + 1) >= 3) this.p207Glint(); }
   p207Glint() {
@@ -543,7 +564,7 @@ export class Chapter2 extends ChapterBase {
     if (this.p207Marks() >= 3) return;
     const first = !f.p207_glint;
     f.p207_glint = true; this._p207gt = 0;
-    if (first) this.chain([['zoe', 'p207_zoe_glint']]);
+    if (first) this.chain([['zoe', LOG613 ? 'lg613_zoe_glint' : 'p207_zoe_glint']]);   // (LOGBOOK-613: the log, not a window)
   }
   p207Wrong() {
     const g = this.game, f = this.f, n = (f.p207_wrong = (f.p207_wrong || 0) + 1);
@@ -566,6 +587,7 @@ export class Chapter2 extends ChapterBase {
     this._p207gt = 2.2;
     const y0 = R.group?.position?.y || 0;
     for (const m of R.keeperMarks || []) if (!((f.p207_marks || 0) & (1 << m.i))) g.particles?.burst(m.mx, y0 + m.my, m.mz, '#fff4c8', 8, 0.6);
+    const L = LOG613 && R.keeperLog; if (L) g.particles?.burst(L.mx, y0 + L.my, L.mz, '#fff4c8', 8, 0.6);   // (LOGBOOK-613: the log, until read)
   }
 
   // ---------------------------------------------------------------- platform
@@ -763,7 +785,7 @@ export class Chapter2 extends ChapterBase {
     if (f.c2_veskDown) return this.goal('c2_obj_shaft') + back;
     if (f.c2_shield) return this.goal('c2_obj_vesk') + back;
     // (DIALS-613, the owner's rule F: once the three dials are right, the step left says so at once: the microphone)
-    if (f.c2_zoeStart && !f.c2_broadcast) return this.goal('c2_obj_zoe') + (P207 ? this.sub(this.p207Marks() >= 3, 'p207_sub_marks', { n: this.p207Marks() }) : '') + (DIALS613 ? this.sub((this.dials || [1, 2, 0]).every((v, i) => v === SOLUTION[i]), 'cu613_sub_dials') + ((this.dials || [1, 2, 0]).every((v, i) => v === SOLUTION[i]) ? this.sub(false, 'cu613_sub_mic') : '') : '');
+    if (f.c2_zoeStart && !f.c2_broadcast) return this.goal('c2_obj_zoe') + (LOG613 ? this.sub(this.p207Marks() >= 3, 'lg613_sub_log') : P207 ? this.sub(this.p207Marks() >= 3, 'p207_sub_marks', { n: this.p207Marks() }) : '') + (DIALS613 ? this.sub((this.dials || [1, 2, 0]).every((v, i) => v === SOLUTION[i]), 'cu613_sub_dials') + ((this.dials || [1, 2, 0]).every((v, i) => v === SOLUTION[i]) ? this.sub(false, 'cu613_sub_mic') : '') : '');
     if (f.c2_key) return n < 3 ? this.goal('c2_obj_mills', { n }) : this.goal('c2_obj_gate');
     if (f.c2_cog && f.c2_cyl) return this.goal('c2_obj_build') + this.sub(n >= 3, 'c2_sub_mills', { n });
     // (OBJ-HEAD-613 O7: the order the parts can be had in: the locker gives the cylinder and the plan the guard took; Oku
@@ -787,6 +809,8 @@ export class Chapter2 extends ChapterBase {
     const f = this.f, g = this.game;
     if (!FLOW613E || g.room?.id !== 'lighttop' || !f.c2_zoeStart || f.c2_broadcast) return null;
     const k = g.hud?.key?.('interact') ?? 'E', w = SOLUTION.map((v) => t(DIAL_WORDS[v]));   // (DIAL: 0 sun, 1 wave, 2 star, the same words as h613_c10_sym*)
+    // (LOGBOOK-613: the direction "he wrote the warning down", the place his log on the desk, the solution as before)
+    if (LOG613) return { id: 'c2:lamp', dir: 'lg613_lamp_dir', place: ['lg613_lamp_pl', { k }], sol: ['lg613_lamp_sol', { a: w[0], b: w[1], c: w[2], k }], mark: null, lit: true };
     return { id: 'c2:lamp', dir: P207 ? 'h613_c2_lamp_dir' : 'h613_c2_lamp_dir0', place: [P207 ? 'h613_c2_lamp_pl' : 'h613_c2_lamp_pl0', { k }], sol: ['h613_c2_lamp_sol', { a: w[0], b: w[1], c: w[2], k }], mark: null, lit: P207 };
   }
   // GUIDE: the parts, the mills, the console on Zeelich's map (base.js star)

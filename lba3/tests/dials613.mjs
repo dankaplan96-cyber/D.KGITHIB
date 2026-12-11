@@ -1,6 +1,7 @@
 // DIALS-613 and CLOSEUP-613 (FLOW-613 wave 6; src/game/dials613.js, src/game/closeup613.js): chapter 3's lamp room,
 // Zoé's segment. From the stair top a walk to each dial and the microphone (none round the lens, nobody in the way); the
-// keeper's marks read (Zoé says window n = dial n); E at a dial opens the close-up; the keeper's order set with right and
+// keeper's log read (LOGBOOK-613: its prompt "Read" on the way to the microphone, E opens its page, E closes it, Zoé says
+// the order, p207_marks 7; captures/flow613/lg613-page.jpg); E at a dial opens the close-up (its clue column the log's rows); the keeper's order set with right and
 // E, Broadcast from the close-up, the broadcast plays. Esc closes. Then the old switch on a second page: E turns a dial
 // at once, no close-up. Pictures at 1280x720 from the play camera: captures/flow613/d613-*.jpg.
 // Run: SERVE=1 node tests/dials613.mjs
@@ -56,15 +57,34 @@ const w = await ev(() => {
     out.push({ id, r: r.r, t: +(+r.t || 0).toFixed(1), len: +len.toFixed(1), line: +Math.hypot(s0.x - sp.x, s0.z - sp.z).toFixed(1), via: [...new Set(degs.map((d) => Math.round(d / 30) * 30))] });
   }
   const zoeSpot = R.npcSpots?.zoe ? deg(R.npcSpots.zoe) : null;
+  // (LOGBOOK-613: how near the way to the microphone passes the log's prompt point)
+  const L = R.keeperLog; let logNear = null;
+  if (L) { P.settle(); h.pos.set(sp.x, G.physics.groundAt(sp.x, sp.z), sp.z); h.reanchor = true; G.step(0.1); const m0 = R.searches.find((q) => q.id === 'mic'), st = G.step.bind(G); let mn = 1e9; G.step = (dt) => { st(dt); mn = Math.min(mn, Math.hypot(h.pos.x - L.x, h.pos.z - L.z)); }; P.go(m0.x, m0.z, { tol: 0.5 }); G.step = st; logNear = { min: +mn.toFixed(2), r: L.r }; }
   h.pos.set(R.searches.find((q) => q.id === 'dial2').x, h.pos.y, R.searches.find((q) => q.id === 'dial2').z + 0.0); h.reanchor = true; G.step(0.2); G.renderer.render();
-  return { out, zoeSpot };
+  return { out, zoeSpot, logNear };
 });
 await pic('d613-after-dials');
 check('the walks: every dial and the microphone reached from the stair top, none longer than twice the straight line (no way round the lens)', w.out.every((x) => x.r === 'arrived' && x.len < 2 * x.line + 1), w);
 
-// the keeper's marks read: Zoé says window n = dial n
-const m = await ev(() => { const G = game, C = G.story.cur; window.__said.length = 0; for (const i of [0, 1, 2]) { C.p207Read(i); P.settle(); } return window.__said.slice(); });
-check('the marks read: "One stroke ... dial one is the sun", "Two strokes ... dial two is the wave", "Three strokes ... dial three is the star"', /dial one is the sun/.test(m.join(' ')) && /dial two is the wave/.test(m.join(' ')) && /dial three is the star/.test(m.join(' ')), m);
+// LOGBOOK-613: the keeper's log on the desk. No window marks; from beside the chair its prompt is "Read"; E opens the
+// page (state closeup), E closes it; Zoé says the order; p207_marks 7, the objective's "The keeper's log" ticked
+check('LOGBOOK-613: no marks on the windows, the log on the desk', w.logNear && (await ev(() => game.room.keeperMarks.length)) === 0, w.logNear);
+check('the log\'s prompt in reach from the way to the microphone', w.logNear && w.logNear.min < w.logNear.r, w.logNear);
+const lg = await ev(() => {
+  const G = game, R = G.room, C = G.story.cur, h = G.hero, L = R.keeperLog;
+  P.settle(); window.__said.length = 0;
+  const go = P.go(L.sx, L.sz, { tol: 0.35 }); P.face(L.mx, L.mz); for (let i = 0; i < 8; i++) G.step(0.1);
+  const tg = P.target(), prompt = (document.querySelector('.prompt.show, #prompt.show')?.textContent || '').trim();
+  const obj0 = C.objective().replace(/<[^>]+>/g, ' ');
+  P.tap('KeyE', 0.2);
+  return { go: go.r, kind: tg?.kind ?? null, label: tg?.label ?? null, prompt, state: G.state, dom: !!document.querySelector('#closeup613'), marks: G.flags.p207_marks, obj0 };
+});
+await ev(() => { game.renderer.render(); });
+await pic('lg613-page');
+const lg2 = await ev(() => { const G = game, C = G.story.cur; P.tap('KeyE', 0.2); const st = G.state, dom = !!document.querySelector('#closeup613'); P.settle(); return { st, dom, said: window.__said.slice(), obj: C.objective().replace(/<[^>]+>/g, ' ') }; });
+check('the log\'s prompt "Read" beside the chair; E opens its page (closeup), sets p207_marks 7', lg.kind === 'p207log' && lg.state === 'closeup' && lg.dom && lg.marks === 7, lg);
+check('E closes the page; Zoé: "His log: sun, wave, star. Dials one, two, three, left to right."', !lg2.dom && /sun, wave, star/.test(lg2.said.join(' ')), lg2);
+check('the objective names the keeper\'s log', /keeper's log/.test(lg.obj0), { before: lg.obj0, after: lg2.obj });
 
 // E at the first dial: the close-up; Esc closes it; again; then the order by right and E; Broadcast
 const cu = await ev(() => {
