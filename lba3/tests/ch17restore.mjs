@@ -59,6 +59,14 @@ const helpers = () => ev(async () => {
     out() { G.enterRoom('p68', null, true, true); for (let i = 0; i < 20; i++) G.step(0.05); return G.room?.id; },
     // the hall walked into: what is said in the first seconds (the council's one line, Mira's word, the end)
     walkIn() { T.out(); T.run(0.5); P.settle(); const n0 = T.said.length; T.into('p68_embassy'); for (let i = 0; i < 60; i++) G.step(0.1); P.settle(); const said = T.said.slice(n0); T.run(4); P.settle(); return { said, all: T.said.slice(n0), room: G.room?.id, f: T.flags(), obj: T.obj() }; },
+    // E on a person from a stance before them (the player's key: main.js tryInteract, the remarks' check included);
+    // the lines then read until `until` is the line on screen, the text typed out
+    e(id, until) { const n = T.npc(id), a = n.angle ?? 0, it = T.stand({ x: n.pos.x + Math.sin(a) * 1.2, z: n.pos.z + Math.cos(a) * 1.2 }, n.pos); const n0 = T.said.length; P.tap('KeyE', 0.1);
+      for (let i = 0; i < 12 && G.state === 'dialog' && T.said[T.said.length - 1] !== until; i++) { P.tap('KeyE', 0.12); for (let k = 0; k < 4; k++) G.step(0.05); }
+      for (let i = 0; i < 60; i++) G.step(0.05); return { it, n0 }; },
+    // a placed camera on a person's face (fov 55)
+    // (well to the side of Twinsen, who stands 1.2 m before them: he stays out of the line of sight)
+    face(id, side = 1.7, h = 0.95) { const n = T.npc(id), a = n.angle ?? 0, sx = Math.sin(a), sz = Math.cos(a), y = n.pos.y; T.cam({ x: n.pos.x + sx * 1.9 + sz * side, y: y + h + 0.5, z: n.pos.z + sz * 1.9 - sx * side }, { x: n.pos.x, y: y + h, z: n.pos.z }); },
     // the stall's menu up (after the argument): its title and buttons
     menu: () => { const el = document.querySelector('#shop'); return el && !el.classList.contains('hidden') ? { state: G.state, title: el.querySelector('h2')?.textContent, items: [...el.querySelectorAll('.item span')].map((s) => s.textContent) } : null; },
   };
@@ -131,10 +139,11 @@ await page.waitForFunction(() => T.npc('p68_isolt')?.present, null, { timeout: 6
 const isoStars = await ev(() => ({ stars: T.stars(), isolt: T.pos('p68_isolt'), hint: T.hint() }));
 is('outside: a star on Granny Isolt (she walks her rounds by the old well); the Hint marks her', isoStars, (v) => T_near(v.stars, v.isolt, 1.0) && v.hint?.id === 'c17rs:i' && v.hint.mark);
 // (Isolt's testimony: her own dialogue camera, as the player sees it; then the lines read through)
-await ev(() => { const n = T.npc('p68_isolt'); T.stand({ x: n.pos.x + 0.9, z: n.pos.z + 1.2 }, n.pos); window.__n0 = T.said.length; game.story.talk(n); for (let i = 0; i < 6 && game.state === 'dialog' && !T.said.includes('c17_rs_is1'); i++) { P.tap('KeyE', 0.12); } for (let i = 0; i < 8; i++) game.step(0.05); });
+const isE = await ev(() => { const n = T.npc('p68_isolt'); T.stand({ x: n.pos.x + 1.6, z: n.pos.z + 1.6 }, n.pos); for (let i = 0; i < 4; i++) game.step(0.05); const n1 = T.npc('p68_isolt'), r = T.e('p68_isolt', 'c17_rs_is1'); window.__n0 = r.n0; T.face('p68_isolt'); return r.it; });
+console.log('Isolt by E: the prompt', JSON.stringify(isE));
 await shot('testimony-isolt.jpg');
-const is1 = await ev(() => { P.settle(); for (let i = 0; i < 6; i++) game.step(0.1); P.settle(); return { said: T.said.slice(window.__n0), f: T.flags(), obj: T.obj(), hint: T.hint() }; });
-is('Granny Isolt, talked to: her square\'s dry tap; 2 of 3; the Hint on Ondine (on the quay)', is1, (v) => v.said.includes('c17_rs_is1') && v.said.includes('c17_rs_is2') && (v.f.t & 8) && /2 of 3/.test(v.obj) && /^c17rs:[oq]$/.test(v.hint?.id || ''));
+const is1 = await ev(() => { T.free(); P.settle(); for (let i = 0; i < 6; i++) game.step(0.1); P.settle(); return { said: T.said.slice(window.__n0), f: T.flags(), obj: T.obj(), rsHint: T.rs().hint()?.id }; });
+is('Granny Isolt, talked to: her square\'s dry tap; 2 of 3; the restore\'s Hint on Ondine (on the quay; outdoors the nearer thread\'s Hint shows)', is1, (v) => v.said.includes('c17_rs_is1') && v.said.includes('c17_rs_is2') && (v.f.t & 8) && /2 of 3/.test(v.obj) && v.rsHint === 'c17rs:q');
 await page.waitForFunction(() => T.npc('p68_hessa')?.present, null, { timeout: 60000 }).catch(() => {});
 const on = await ev(() => { const n = T.npc('p68_hessa'); T.stand({ x: n.pos.x + 1.5, z: n.pos.z + 2.5 }, n.pos); const a = T.talk('p68_hessa'); const f = T.flags(), obj = T.obj(), hint = T.hint(), stars = T.stars(); const b = T.talk('p68_hessa'); return { a, b, f, obj, hint, stars, embDoor: T.R().embDoor }; });
 is('Ondine, talked to: Doran\'s twelve families; 3 of 3, Twinsen: "That\'s three."; the step: bring them to Mira; a star on the hall\'s door', on, (v) => v.a.said.includes('c17_rs_on1') && v.a.said.includes('c17_rs_on2') && v.a.said.includes('c17_rs_tw_three') && v.f.t === (1 | 8 | 4) && /bring the three testimonies to Mira/.test(v.obj) && T_near(v.stars, v.embDoor, 1.0) && v.hint?.id === 'c17rs:m');
@@ -143,30 +152,36 @@ is('Ondine again: her own lines (none of the testimony again)', on, (v) => v.b.s
 // ---------------------------------------------------------------- 3. Mira writes the new list
 await ev(() => { T.into('p68_embassy'); T.run(1); P.settle(); });
 await page.waitForFunction(() => T.npc('mira')?.present, null, { timeout: 60000 }).catch(() => {});
-// (stood before her, her talk opened as E does; the lines read until her new first line, its own dialogue camera; the rest)
-await ev(() => { const m = T.npc('mira'), a = m.angle ?? 0; T.stand({ x: m.pos.x + Math.sin(a) * 1.3, z: m.pos.z + Math.cos(a) * 1.3 }, m.pos); window.__n0 = T.said.length; game.story.talk(m); });
-await ev(() => { for (let i = 0; i < 12 && game.state === 'dialog' && T.said[T.said.length - 1] !== 'c17_rs_mi_l2'; i++) { P.tap('KeyE', 0.12); for (let k = 0; k < 4; k++) game.step(0.05); } for (let i = 0; i < 6; i++) game.step(0.05); });
+// (stood before her, E; the lines read until her new first line, its own dialogue camera; then the rest)
+const miE = await ev(() => { const r = T.e('mira', 'c17_rs_mi_l2'); window.__n0 = r.n0; return r.it; });
+console.log('Mira by E: the prompt', JSON.stringify(miE));
 await shot('mira-new-list.jpg');
 const li = await ev(() => { P.settle(); for (let i = 0; i < 6; i++) game.step(0.1); P.settle(); return { said: T.said.slice(window.__n0), f: T.flags(), obj: T.obj(), items: T.items(), look: T.look(), grumm: T.pos('zmole1'), hint: T.hint() }; });
 is('Mira at the table with three: the new first line, "For every house, on the list or not." (c17_wl_done, by Isolt); the book open on the table', li, (v) => ['c17_rs_tw_give', 'c17_rs_mi_l1b', 'c17_rs_mi_l2', 'c17_rs_my_l', 'c17_rs_mi_l3', 'c17_rs_es_l'].every((k) => v.said.includes(k)) && v.f.wl && v.f.by === 'isolt' && v.look.book === true && !v.items.includes('c17wl'));
 is('the step after the list: the stall (Grumm and Ondine\'s argument); Grumm still on his bench while Twinsen is in the hall; the Hint: the stall', li, (v) => /settle Grumm and Ondine/.test(v.obj) && !!v.grumm && v.hint?.id === 'c17rs:s');
-await ev(() => { const c = T.room('p68_embassy').center; T.cam({ x: c.x - 1.6, y: 2.2, z: c.z + 0.4 }, { x: c.x - 0.6, y: 0.8, z: c.z - 2.2 }); T.run(0.3); });
+await ev(() => { const c = T.room('p68_embassy').center; T.stand({ x: c.x + 1.8, z: c.z + 1.2 }); T.cam({ x: c.x - 1.6, y: 2.2, z: c.z + 0.4 }, { x: c.x - 0.6, y: 0.8, z: c.z - 2.2 }); T.run(0.3); });
 await shot('list-on-table.jpg');
+const gh = await ev(() => { T.free(); const r = T.talk('zmole1'); return { r, menu: T.menu(), f: T.flags() }; });
+is('Grumm still on his bench after the list: one line pointing to the old grounds; no argument, no choice in the hall', gh, (v) => v.r.said.includes('c17_rs_gr_go') && !v.r.said.includes('c17_rs_tw_st') && !v.menu && v.r.state === 'play' && !v.f.pick && !v.f.heard);
 const m2 = await ev(() => { T.free(); return T.talk('mira'); });
 is('Mira after: one line; the list is written once', { m2, f: await ev(() => T.flags()) }, (v) => v.m2.said.includes('c17_rs_mi_after') && !v.m2.said.includes('c17_rs_mi_l2') && v.f.wl);
 
 // ---------------------------------------------------------------- 4. the stall
 const st0 = await ev(() => { T.out(); T.run(1); P.settle(); return { stars: T.stars(), look: T.look(), grumm: T.pos('zmole1'), ondine: T.pos('p68_hessa'), hint: T.hint() }; });
 is('outside: Grumm and Ondine at the half-built stall; a star on it; the Hint marks it', st0, (v) => v.look.before && v.look.site && T_near(v.stars, v.look.site, 0.8) && v.grumm && v.ondine && Math.hypot(v.grumm.x - v.look.site.x, v.grumm.z - v.look.site.z) < 3 && Math.hypot(v.ondine.x - v.look.site.x, v.ondine.z - v.look.site.z) < 3 && v.hint?.id === 'c17rs:s' && v.hint.mark);
-await ev(() => { const s = T.look().site; T.stand({ x: s.x + 2.2, z: s.z - 4.2 }, s); T.cam({ x: s.x + 3.4, y: s.y + 2.3, z: s.z - 6.0 }, { x: s.x, y: s.y + 0.8, z: s.z }); T.run(0.4); });
+await ev(() => { const s = T.look().site; T.stand({ x: s.x - 2.6, z: s.z - 2.6 }, s); T.cam({ x: s.x + 2.2, y: s.y + 2.3, z: s.z - 6.2 }, { x: s.x, y: s.y + 0.8, z: s.z }); T.run(0.4); });
 await shot('stall-before.jpg');
 const S2 = await ev(() => { T.free(); game.save(false); return localStorage.getItem('lba3_save_v1'); });
 const disp = await ev(() => { const r = T.talk('zmole1'); return { ...r, menu: T.menu(), f: T.flags() }; });
 is('Grumm at the stall: the argument over the awning (both sides, once in full); then the choice: two answers', disp, (v) => ['c17_rs_tw_st', 'c17_rs_on_st1', 'c17_rs_gr_st1', 'c17_rs_on_st2', 'c17_rs_gr_st2'].every((k) => v.said.includes(k)) && v.f.heard && v.menu?.items?.length === 2 && /awning/i.test(v.menu.title));
+await page.click('#shop .leave');
+const cx = await ev(() => { T.run(0.5); const st = game.state, f = T.flags(), r = T.talk('zmole1'); return { st, f, r, menu: T.menu() }; });
+is('Cancel leaves it as it was (back to play, nothing picked); asked again: Grumm\'s short word, then the choice again', cx, (v) => v.st === 'play' && !v.f.pick && !v.f.st && v.r.said.includes('c17_rs_gr_st_again') && !v.r.said.includes('c17_rs_on_st1') && v.menu?.items?.length === 2);
+const na = await ev(() => T.said.length);
 await page.click('#shop .item[data-i="0"]');
-const pa = await ev(() => { const n0 = T.said.length; P.settle(); for (let i = 0; i < 40 && (game.hero.actT > 0 || game.state !== 'play'); i++) { game.step(0.1); P.settle(); } T.run(1); P.settle(); return { said: T.said.slice(n0), f: T.flags(), look: T.look(), obj: T.obj(), stars: T.stars(), hint: T.hint() }; });
+const pa = await ev((n0) => { P.settle(); for (let i = 0; i < 40 && (game.hero.actT > 0 || game.state !== 'play'); i++) { game.step(0.1); P.settle(); } T.run(1); P.settle(); return { said: T.said.slice(n0), f: T.flags(), look: T.look(), obj: T.obj(), stars: T.stars(), hint: T.hint() }; }, na);
 is('choice a (stripes): both settle it; Twinsen lends a hand, the stall stands striped (c17_st_done, pick a)', pa, (v) => v.said.includes('c17_rs_on_a') && v.said.includes('c17_rs_gr_a') && v.said.includes('c17_rs_tw_built') && v.f.st && v.f.pick === 'a' && v.look.A === true && v.look.B === false && v.look.before === false && /market stall stands/.test(v.obj));
-await ev(() => { const s = T.look().site; T.stand({ x: s.x + 2.2, z: s.z - 4.2 }, s); T.cam({ x: s.x + 3.4, y: s.y + 2.3, z: s.z - 6.0 }, { x: s.x, y: s.y + 0.8, z: s.z }); T.run(0.4); });
+await ev(() => { const s = T.look().site; T.stand({ x: s.x - 2.6, z: s.z - 2.6 }, s); T.cam({ x: s.x + 2.2, y: s.y + 2.3, z: s.z - 6.2 }, { x: s.x, y: s.y + 0.8, z: s.z }); T.run(0.4); });
 await shot('stall-after-a.jpg');
 const ga = await ev(() => { T.free(); return { g: T.talk('zmole1'), o: T.talk('p68_hessa'), grumm: T.pos('zmole1'), site: T.look().site }; });
 is('after: Grumm and Ondine behind the counter, each their line', ga, (v) => v.g.said.includes('c17_rs_gr_after') && v.o.said.includes('c17_rs_on_after') && v.grumm && Math.hypot(v.grumm.x - v.site.x, v.grumm.z - v.site.z) < 2);
@@ -187,11 +202,12 @@ const ch1 = await ev(() => T.talk('chair'));
 is('Amaru talked to: the same one line (nobody is held)', ch1, (v) => v.said.includes('c17_rs_left_s') && game_state_ok(v.state));
 function game_state_ok(s) { return s === 'play'; }
 const pb0 = await ev(() => { T.out(); T.run(1); P.settle(); const s = T.look().site; const it = T.stand({ x: s.x + 0.2, z: s.z - 1.4 }, s); const n0 = T.said.length; P.tap('KeyE', 0.1); P.settle(); return { it, said: T.said.slice(n0), menu: T.menu(), f: T.flags() }; });
-is('the stall looked at by E (heard before the save): Grumm\'s short word, then the choice', pb0, (v) => (v.it?.kind === 'c17r_stall' || v.it?.kind === 'npc') && v.menu?.items?.length === 2 && !v.said.includes('c17_rs_on_st1'));
+is('the stall looked at by E (S2 was saved before the argument: it plays in full), then the choice', pb0, (v) => (v.it?.kind === 'c17r_stall' || v.it?.kind === 'npc') && v.menu?.items?.length === 2 && v.said.includes('c17_rs_on_st1') && v.f.heard);
+const nb = await ev(() => T.said.length);
 await page.click('#shop .item[data-i="1"]');
-const pb = await ev(() => { const n0 = T.said.length; P.settle(); for (let i = 0; i < 40 && (game.hero.actT > 0 || game.state !== 'play'); i++) { game.step(0.1); P.settle(); } T.run(1); P.settle(); return { said: T.said.slice(n0), f: T.flags(), look: T.look(), obj: T.obj() }; });
+const pb = await ev((n0) => { P.settle(); for (let i = 0; i < 40 && (game.hero.actT > 0 || game.state !== 'play'); i++) { game.step(0.1); P.settle(); } T.run(1); P.settle(); return { said: T.said.slice(n0), f: T.flags(), look: T.look(), obj: T.obj() }; }, nb);
 is('choice b (blue on top, brown under): both settle it; the stall stands in those colours (pick b)', pb, (v) => v.said.includes('c17_rs_gr_b') && v.said.includes('c17_rs_on_b') && v.f.st && v.f.pick === 'b' && v.look.B === true && v.look.A === false && /Lay the survey before the council in the embassy/.test(v.obj));
-await ev(() => { const s = T.look().site; T.stand({ x: s.x + 2.2, z: s.z - 4.2 }, s); T.cam({ x: s.x + 3.4, y: s.y + 2.3, z: s.z - 6.0 }, { x: s.x, y: s.y + 0.8, z: s.z }); T.run(0.4); });
+await ev(() => { const s = T.look().site; T.stand({ x: s.x - 2.6, z: s.z - 2.6 }, s); T.cam({ x: s.x + 2.2, y: s.y + 2.3, z: s.z - 6.2 }, { x: s.x, y: s.y + 0.8, z: s.z }); T.run(0.4); });
 await shot('stall-after-b.jpg');
 await ev(() => T.free());
 const e1 = await ev(() => { const r = T.walkIn(); const again = T.walkIn(); return { ...r, again: again.all, head: T.obj() }; });
@@ -203,9 +219,10 @@ const jIn = await ev(() => { const n0 = T.said.length; T.into('p68_embassy'); re
 await page.waitForFunction(() => T.npc('bl_jory')?.present, null, { timeout: 120000 }).catch(() => {});
 const jy = await ev((n0) => { for (let i = 0; i < 40; i++) game.step(0.1); P.settle(); return { said: T.said.slice(n0), jory: T.pos('bl_jory'), grumm: T.pos('zmole1'), obj: T.obj(), f: T.flags(), stars: T.stars(), campaign: !!game.story.inCampaign?.('survey') }; }, jIn);
 is('Jory woke (staged wk_awake, the expanded campaign): Jory on the other bench; Mira\'s word names him and Grumm', jy, (v) => v.campaign && !!v.jory && !!v.grumm && v.said.includes('c17_rs_mi2') && !v.said.includes('c17_rs_mi2b') && T_near(v.stars, v.jory, 1.0));
-await ev(() => { const n = T.npc('bl_jory'); T.stand({ x: n.pos.x - 0.6, z: n.pos.z - 1.3 }, n.pos); window.__n0 = T.said.length; game.story.talk(n); for (let i = 0; i < 6 && game.state === 'dialog' && !T.said.includes('c17_rs_jo1'); i++) P.tap('KeyE', 0.12); for (let i = 0; i < 8; i++) game.step(0.05); });
+const joE = await ev(() => { const r = T.e('bl_jory', 'c17_rs_jo1'); window.__n0 = r.n0; T.face('bl_jory', -1.7, 0.7); return r.it; });
+console.log('Jory by E: the prompt', JSON.stringify(joE));
 await shot('testimony-jory.jpg');
-const jt = await ev(() => { P.settle(); for (let i = 0; i < 6; i++) game.step(0.1); P.settle(); return { said: T.said.slice(window.__n0), f: T.flags(), obj: T.obj() }; });
+const jt = await ev(() => { T.free(); P.settle(); for (let i = 0; i < 6; i++) game.step(0.1); P.settle(); return { said: T.said.slice(window.__n0), f: T.flags(), obj: T.obj() }; });
 is('Jory\'s testimony (Ballastra\'s bottom row): 1 of 3', jt, (v) => v.said.includes('c17_rs_jo1') && v.said.includes('c17_rs_jo2') && v.f.t === 2 && /1 of 3/.test(v.obj));
 const jl = await ev(() => { game.flags.c17_wl_t = 1 | 2 | 4; game.updateObjective(); const iso = (() => { T.out(); T.run(0.5); const n = T.npc('p68_isolt'); if (!n?.present) return null; T.stand({ x: n.pos.x + 0.9, z: n.pos.z + 1.2 }, n.pos); const n0 = T.said.length; game.story.talk(n); P.settle(); return T.said.slice(n0); })();
   T.into('p68_embassy'); T.run(1); P.settle(); const m = T.talk('mira'); return { iso, m, f: T.flags() }; });
@@ -214,8 +231,10 @@ is('with three (Grumm and Ondine staged): Isolt is not asked (her own lines); Mi
 // ---------------------------------------------------------------- the one line for each thing left (by the code)
 const keys = await ev(() => { const f = game.flags, rs = T.rs(), keep = { ...f }, out = {};
   for (const [n, h, l, s] of [['hls', 0, 0, 0], ['h', 0, 1, 1], ['ls', 1, 0, 0], ['l', 1, 0, 1], ['s', 1, 1, 0], ['none', 1, 1, 1]]) { f.c17_heat_done = !!h; f.c17_wl_done = !!l; f.c17_st_done = !!s; out[n] = [rs.leftKey(), rs.complete()]; }
-  for (const k of ['c17_heat_done', 'c17_wl_done', 'c17_st_done']) f[k] = keep[k]; return out; });
-is('by the code (staged flags): Amaru\'s line names what is left; complete only with heat, list and stall', keys, (v) => v.hls[0] === 'c17_rs_left_hls' && v.h[0] === 'c17_ev_heatfirst' && v.ls[0] === 'c17_rs_left_ls' && v.l[0] === 'c17_rs_left_l' && v.s[0] === 'c17_rs_left_s' && v.none[1] === true && !v.s[1]);
+  for (const k of ['c17_heat_done', 'c17_wl_done', 'c17_st_done']) f[k] = keep[k];
+  const h = game.hero.pos, at = { x: h.x, y: h.y, z: h.z }, room = game.room; out.here = [rs.place('zmole1') !== undefined, rs.place('bl_jory') !== undefined];
+  game.room = null; h.set(2400, 0, 0); out.away = [rs.place('zmole1'), rs.place('bl_jory')]; game.room = room; h.set(at.x, at.y, at.z); return out; });
+is('by the code (staged flags): Amaru\'s line names what is left; complete only with heat, list and stall; Grumm and Jory placed on the island, left to their own chapters with Twinsen away (Zeelich)', keys, (v) => v.hls[0] === 'c17_rs_left_hls' && v.h[0] === 'c17_ev_heatfirst' && v.ls[0] === 'c17_rs_left_ls' && v.l[0] === 'c17_rs_left_l' && v.s[0] === 'c17_rs_left_s' && v.none[1] === true && !v.s[1] && v.here[0] && v.here[1] && v.away[0] === undefined && v.away[1] === undefined);
 
 // ---------------------------------------------------------------- 8. an old save already at c17_done
 const SD = await stage({ ...BASE, c17_cat: 6, c17_ev_file: true, c17_ev_solved: true, c17_done: true }, 'p68');

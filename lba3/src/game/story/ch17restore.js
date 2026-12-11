@@ -23,8 +23,9 @@
 // Who stands where (place, asked first by ch17entry.js): Grumm in the hall from the landing until the list is written,
 // then at the stall until the chapter is done (then home on Zeelich); Jory in the hall from the landing until the list
 // is written (then home); Ondine at the stall from the list until the chapter is done. (Leaving the hall after the list,
-// not during it: _keep.) Nothing is timed. Every change saves; a save at any step loads to it.
-import { P68 } from '../principal68.js';
+// not during it: _keep.) With Twinsen off the island (Zeelich, Ballastra), Grumm and Jory are left to their own
+// chapters' places (away). Nothing is timed. Every change saves; a save at any step loads to it.
+import { P68, P68_AT } from '../principal68.js';
 import { CH1718 } from '../ch1718.js';
 import { FLOW613 } from '../hint613.js';
 import { Resident } from '../walkers.js';
@@ -68,6 +69,9 @@ export class Ch17Restore {
   third() { return this.joryOn() ? JORY : ISOLT; }
   need() { return [GRUMM, this.third(), ONDINE]; }
   got(id) { return !!((this.f.c17_wl_t | 0) & BIT[id]); }
+  // Twinsen off Principal Island: in a room of another place, or outdoors far from the island (the regions stand 450 m+
+  // apart, story/index.js regionAt)
+  away() { const g = this.game, r = g.room?.id; if (r) return !r.startsWith('p68'); const h = g.hero?.pos; return !!h && Math.hypot(h.x - P68_AT.x, h.z - P68_AT.z) > 450; }
   count() { return this.need().filter((id) => this.got(id)).length; }
   all() { return this.count() >= 3; }
 
@@ -75,6 +79,7 @@ export class Ch17Restore {
   place(id) {
     if (id !== GRUMM && id !== JORY && id !== ONDINE) return undefined;
     if (!CH1718 || !P68 || !this.c17.councilOn()) return undefined;
+    if (id !== ONDINE && this.away()) return undefined;   // (Grumm home on Zeelich, Jory on Ballastra, while Twinsen is there)
     const f = this.f, gone = !!f.c17_st_done && !!f.c17_done, hall = !f.c17_wl_done || (this._keep && this.c17.inHall());
     if (id === JORY) return this.joryOn() && hall ? this.bench(JORY) : undefined;
     if (id === GRUMM) { if (gone) return undefined; if (hall) return this.bench(GRUMM); }
@@ -115,6 +120,8 @@ export class Ch17Restore {
     if (!CH1718 || !P68) return;
     // (the Ballastra cast's looks, for a save loaded straight onto the island: Jory waits hidden until they are here)
     if (this.c17.councilOn() && this.joryOn() && !f.c17_wl_done && !castReady() && !this._jp) this._jp = readyCast().then(() => { g.addActors?.(); this.story.refreshCast(); });
+    // (on and off the island: Grumm and Jory between the council and their own places)
+    if (this.c17.councilOn()) { const away = this.away(); if (away !== this._away) { const was = this._away; this._away = away; if (was !== undefined) this.story.refreshCast(); } }
     if (!this.base()) return;
     const inHall = this.c17.inHall();
     if (inHall !== this._inHall) {
@@ -139,7 +146,8 @@ export class Ch17Restore {
     const id = npc?.def?.id, f = this.f;
     if (!(id in BIT) || !this.base() || !this.able() || this._busy) return false;
     const c = (lines, done) => { npc.engage?.(); this.say(lines.map((l) => (Array.isArray(l) ? l : [id, l])), () => { npc.release?.(); done?.(); }); return true; };
-    // the stall (Grumm and Ondine there from the list on)
+    // the stall (Grumm and Ondine there from the list on; Grumm still on his bench while Twinsen is in the hall: a pointer)
+    if ((id === GRUMM || id === ONDINE) && this.stOn() && this.game.room?.id !== 'p68') return id === GRUMM && this.place(id) && !f.c17_st_done ? c(['c17_rs_gr_go']) : false;
     if ((id === GRUMM || id === ONDINE) && this.stOn()) {
       if (!f.c17_st_done) { this.dispute(); return true; }
       if (this.place(id)) return c([id === GRUMM ? 'c17_rs_gr_after' : 'c17_rs_on_after']);
@@ -208,7 +216,7 @@ export class Ch17Restore {
   // Twinsen lends a hand: the stall stands, the two behind its counter
   build() {
     const g = this.game, f = this.f, S = this.stall();
-    if (!S || f.c17_st_done) { this._busy = false; return; }
+    if (!S || f.c17_st_done || g.room?.id !== 'p68') { this._busy = false; return; }   // (only at the stall, outdoors)
     this._busy = true;
     g.hero.actAt(S.site.x, S.site.z, 'use', 1.0, () => {
       f.c17_st_done = true;

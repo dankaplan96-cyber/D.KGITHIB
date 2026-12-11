@@ -28,7 +28,7 @@ Source: `CH17-30-PLAN.he.md` (chapter 17, A.2 "the water list", A.3 "the peoples
 
 **A.3, the peoples together** (opens with the list).
 
-4. On the old grounds, south of the market corner, the Esmer crews left a market stall half built: two posts up, the
+4. On the old grounds, south of the market corner (clear of its street lantern), the Esmer crews left a market stall half built: two posts up, the
    counter's planks on trestles, the other posts down, two bundles of awning cloth (one brown, one blue and white). Grumm
    and Ondine stand at it, arguing over the awning: Wannie brown that doesn't show the dust, or harbour blue and white.
    The lines name who did what: the Esmer cut the posts, the bunnies sewed the awning, the Grobos brought the planks.
@@ -87,7 +87,10 @@ the stall's look, who stands where). `?ch1718=old`: none read or written.
 Grumm: on the west bench from the landing until the list is written, then at the stall until the chapter is done, then
 home on Zeelich. Jory (if he woke): on the east bench until the list is written. Ondine: at the stall from the list until
 the chapter is done; otherwise her own place (Library or quay). Seated where the body can sit (as the council's chairs),
-else standing at the bench's outer end. Isolt keeps her own rounds.
+else standing at the bench's outer end. Isolt keeps her own rounds. While Twinsen is off Principal Island (a room of
+another place, or outdoors 450 m+ from it), Grumm and Jory are left to their own chapters' places (Grumm home on
+Zeelich, so nothing there waits on him). Talked to on the bench after the list, Grumm points to the old grounds in one
+line; the argument and the choice happen only at the stall.
 
 ## Files
 
@@ -98,7 +101,7 @@ else standing at the bench's outer end. Isolt keeps her own rounds.
 - Hooks: `principal68.js` (builds the stall and the book under the switch), `story/ch17entry.js` (place, update, talk,
   head, stars, journal), `story/epilogue.js` (region built, prompts, Hint, items), `story/p68.js` (one call at the top of
   `talkFirst`, beside the evidence thread's), `story/ch17evidence.js` (the end gate, the left line, the step's text).
-- `tools/voices/dub-lines.json` (45 spoken; the menu and Hint texts silent), `TEXT-613-redub.md` (CH17-RESTORE).
+- `tools/voices/dub-lines.json` (46 spoken; the menu and Hint texts silent), `TEXT-613-redub.md` (CH17-RESTORE).
 - `tests/ch17restore.mjs` (new); `tests/ch17evidence.mjs` (the end-scene check stages the list and the stall).
 
 ## Draw cost
@@ -108,8 +111,61 @@ draw in the hall, hidden until written. No light, texture or animation. No chara
 
 ## Tests
 
-TESTS_PLACEHOLDER
+Evidence: automated runtime only (SwiftShader). Nobody played it.
+
+`tests/ch17restore.mjs` (one browser, `SERVE=1 node tests/ch17restore.mjs`): 32 checks, 32 PASS, no page errors (last run). What it drives:
+
+- a hall save after the heat in a new game without Jory's wake: Mira's word by herself (Isolt named), the step (0 of 3),
+  the star on Grumm, the Hint, the stall half built, no book;
+- Grumm by talk (walked to, E): his testimony, again a line, Mira's wait line; a save there reloaded to the same
+  (1 of 3, nothing said again);
+- Isolt (stood before her, E through the game's own key path, `tryInteract`), Ondine by talk (3 of 3, "That's three.",
+  her own lines after); Mira by E: the list scene once, `c17_wl_by` isolt, the book on the table; Mira after: one line;
+- Grumm in the hall after the list: a pointer line, no argument or choice there;
+- the stall: the argument in full, the menu; Cancel (back to play, nothing set); asked again: Grumm's short word, the
+  menu; choice a by a click: the striped stall, both behind its counter, their lines after;
+- the hall with the restore done and no file: "only the file is left", once; no end;
+- the save before the stall reloaded with the file in hand (evidence flags staged): Amaru names the stall, once per walk
+  in and when talked to; no `c17_done`; the stall by E, choice b: the blue-and-white stall; in again: the end scene,
+  `c17_done`, done exactly once;
+- staged in the page: Jory woke (`wk_awake`): on the east bench, Mira's word names him, his testimony by E; Grumm's and
+  Ondine's bits then set by flag: Isolt not asked, the list names Jory;
+- by the code (staged flags, no input): Amaru's line for each combination of what is left; Grumm and Jory placed on the
+  island and left to their own chapters with Twinsen away (hero put on Zeelich's coordinates, nothing built there);
+- an old save at `c17_done` with no restore flag: loads done, no left line, no end again, the list open (Mira's word);
+- the save before the stall under `?ch1718=old`: loads; no stall, book, item or step.
+
+The walks between places are teleports (`stand`); each conversation is a talk or an E press; staged where marked.
+Runs: the first, 26 of 30 (all four failures in the probe's own expectations: a line counted after the click, a Hint
+outdoors that is the nearer thread's by design, a save taken before the argument); the probe was corrected and checks
+added for the advisor's two findings (Grumm in the hall after the list; Isolt, Jory and Mira by E). The pictures also
+showed the stall standing on the market corner's street lantern (46.5, 18.5): moved to (48.6, 21.4). Second run 32/32;
+the last run (only the testimony camera moved) 32/32 PASS, no page errors.
+
+`tests/ch17evidence.mjs` once, its end check staging the list and the stall: 31/31 PASS.
+
+Stuck-sweep `SERVE=1 KITS=1 ONLY=p68 AT=5248.6,-2381.0,3.4 MAXR=10 node tests/stuck-sweep.mjs` (round the stall, after
+the move): 1,130 cells, 161 samples, 0 trapped, 0 notches, PASS. (A first try started inside the stall's own collider:
+0 cells, not counted.) module-parse PASS; dialogue-check PASS (Hebrew 100%).
+
+Pictures, `captures/ch17restore/` (960 x 540, deviceScaleFactor 1): `testimony-isolt.jpg`, `testimony-jory.jpg` (a
+placed camera on the witness, the game's dialogue box), `mira-new-list.jpg` (the game's own hall camera, her new first
+line), `list-on-table.jpg` (placed camera: the book), `stall-before.jpg`, `stall-after-a.jpg`, `stall-after-b.jpg`
+(placed camera).
+
+Not run: feedback-guard and the broad suites (as asked), p68-saves, ch17council, ch17entry, ch17heat,
+`?principal68=old`, `?p68s3=old`.
 
 ## Open
 
-OPEN_PLACEHOLDER
+- No voice files: the 46 spoken lines fall back to the synthetic voice. The mayor and the delegate still have no cast
+  voice.
+- The Hebrew has not been read by a native speaker in the running game.
+- `?p68s3=old` (the island's stage-3 residents off) removes Granny Isolt: on a save where Jory did not wake, the list
+  and so the chapter's end cannot be finished under that switch.
+- The half-built stall stands on the old grounds (with its collider) from the start of the game under the chapter's
+  switch, not only from chapter 17.
+- On a save already at `c17_done`, Mira's word on the book plays once in the hall (the optional coda); Grumm stays on
+  the bench there until the list is written (he goes home whenever Twinsen leaves the island).
+- The walks between steps were not driven by input in the test; Jory's case is staged in the page.
+- Chapter 18 is not built.

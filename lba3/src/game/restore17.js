@@ -31,7 +31,7 @@ function vcMesh(list, parent, name, { cast = true } = {}) {
 }
 
 // the stall's middle (island-local metres) and its facing: the counter's front to -z, toward the market corner
-export const STALL17 = { x: 47.5, z: 18.6 };
+export const STALL17 = { x: 48.6, z: 21.4 };   // (clear of the market corner's street lantern at 46.5, 18.5)
 const WOOD = '#8a6440', WOOD_D = '#5e4028', PLANK = '#b08a5a', BROWN = '#7a5434', BLUE = '#3a6ab8', WHITE = '#f2ecdc', ROPE = '#c8b48a';
 
 export function stall17({ group, col, gy, ox, oz }) {

@@ -317,6 +317,7 @@ line below is listed in `tools/voices/dub-lines.json` (`lines`, under `home`). N
 | `c17_rs_gr_wait` (new) | ch17restore.js | zmole1 | Nobody asks Wannies, so I came over to be asked. Brought my own chair, and they gave me a bench. |
 | `c17_rs_gr1` (new) | ch17restore.js | zmole1 | On a list? I'm a Wannie. We live under the list. Zeelich's west end: two streets of burrows, and not one warm post. |
 | `c17_rs_gr2` (new) | ch17restore.js | zmole1 | Tell her to write us down as 'under the street'. It's still a street. We just live in its cellar. |
+| `c17_rs_gr_go` (new) | ch17restore.js | zmole1 | Done? Then I'm off to the old grounds. There's a stall out there, half built, and an argument, fully built. |
 | `c17_rs_gr_again` (new) | ch17restore.js | zmole1 | Grumm. Two m's. It looks more important. |
 | `c17_rs_gr_st1` (new) | ch17restore.js | zmole1 | Brown. A market awning should be brown. Brown hides the dust, and brown is honest. |
 | `c17_rs_gr_st2` (new) | ch17restore.js | zmole1 | People find markets by the smell of bread. Twinsen, you decide. Then we can both blame you. |
@@ -355,7 +356,7 @@ line below is listed in `tools/voices/dub-lines.json` (`lines`, under `home`). N
 | `c17_rs_left_s` (new) | ch17restore.js | chair | The survey? Good. One thing left: the market's stall on the old grounds. |
 | `c17_rs_left_f` (new) | ch17restore.js | chair | Warm rooms, a fair list and a stall for everybody. Now all we need is the first half of Vesk's figures. |
 
-45 new spoken lines: Old Grumm (`zmole1`) 10, Mira 9, Ondine (`p68_hessa`) 7, Twinsen 5, Amaru (`chair`) 5, Jory (`bl_jory`) 4, Granny Isolt (`p68_isolt`) 3, Mayor Bertol (`c17_mayor`) 1, Delegate Vatta (`c17_esmer`) 1. Read, not spoken (in `dub-lines.json` `silent`): the awning choice's title
+46 new spoken lines: Old Grumm (`zmole1`) 11, Mira 9, Ondine (`p68_hessa`) 7, Twinsen 5, Amaru (`chair`) 5, Jory (`bl_jory`) 4, Granny Isolt (`p68_isolt`) 3, Mayor Bertol (`c17_mayor`) 1, Delegate Vatta (`c17_esmer`) 1. Read, not spoken (in `dub-lines.json` `silent`): the awning choice's title
 and options (`c17_rs_choice`, `c17_rs_opt_a`, `_opt_b`) and the Hint's lines (`h17r_*`). Not dubbed: the objective
 (`c17_obj_wl*`, `c17_obj_st*`, `c17_obj_ev5l`, `_ev5s`), the journal (`c17_j_wl*`, `c17_j_st*`) and the item
 (`it_c17wl`, `itd_c17wl`). Amaru's heat-only line (`c17_ev_heatfirst`) is unchanged.

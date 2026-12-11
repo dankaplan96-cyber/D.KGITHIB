@@ -18,6 +18,7 @@ Object.assign(STR.en, {
   c17_rs_gr_wait: 'Nobody asks Wannies, so I came over to be asked. Brought my own chair, and they gave me a bench.',
   c17_rs_gr1: "On a list? I'm a Wannie. We live under the list. Zeelich's west end: two streets of burrows, and not one warm post.",
   c17_rs_gr2: "Tell her to write us down as 'under the street'. It's still a street. We just live in its cellar.",
+  c17_rs_gr_go: "Done? Then I'm off to the old grounds. There's a stall out there, half built, and an argument, fully built.",
   c17_rs_gr_again: 'Grumm. Two m\'s. It looks more important.',
   c17_rs_jo_wait: 'First time off Ballastra. You all argue sitting down here. At home we argue standing in water.',
   c17_rs_jo1: "The lower row was never on Ballastra's plan. When the water came, they put us in the cradles instead of opening a gate.",
