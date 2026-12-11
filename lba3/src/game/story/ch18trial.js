@@ -377,5 +377,12 @@ export class Ch18Trial {
     const k = this.hintKey(), d = this.R.embDoor;
     return { id: 'c18:' + k, dir: 'h18_' + k + '_dir', place: 'h18_' + k + '_place', sol: 'h18_' + k + '_sol', mark: d ? { x: d.x, z: d.z } : null };
   }
+  // after the verdict, when chapter 17's coda has nothing left either: where Vesk is now (epilogue.js hint(), last)
+  endHint() {
+    const v = FLOW613 && this.active() && this.f.c18_done ? this.f.c18_verdict : null;
+    if (!END_PLACE[v]) return null;
+    return { id: 'c18:e' + v, dir: 'h18_e_dir', place: END_PLACE[v], sol: 'h18_e_sol', mark: null };
+  }
 }
+const END_PLACE = { repair: 'h18_er_place', partial: 'h18_ep_place', prison: 'h18_ej_place' };
 const COUNCIL = new Set(['mira', 'c17_mayor', 'c17_esmer', ENVOY, 'councilB', 'chair', 'vesk', GUARD, GUARD2]);

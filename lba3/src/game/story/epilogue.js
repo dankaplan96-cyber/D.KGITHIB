@@ -218,7 +218,7 @@ export class Epilogue extends ChapterBase {
   hint() {
     { const c = this.c17.c18.hint(); if (c) return c; }   // (CH18-TRIAL: the hearing's Hint outranks chapter 17's coda)
     const a = this.c17.heat.hint() || this.c17.rs.hint(), b = this.c17.ev.hint();
-    if (!a || !b) return a || b;
+    if (!a || !b) return a || b || this.c17.c18.endHint();   // (CH18-TRIAL: once all is done, where Vesk is now)
     const room = this.game.room?.id;
     if (this.c17.ev.stepOf() === 5) return a;
     if (room === 'p68_library' && a.id === 'c17rs:o') return a;

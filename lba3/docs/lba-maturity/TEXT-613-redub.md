@@ -360,3 +360,113 @@ line below is listed in `tools/voices/dub-lines.json` (`lines`, under `home`). N
 and options (`c17_rs_choice`, `c17_rs_opt_a`, `_opt_b`) and the Hint's lines (`h17r_*`). Not dubbed: the objective
 (`c17_obj_wl*`, `c17_obj_st*`, `c17_obj_ev5l`, `_ev5s`), the journal (`c17_j_wl*`, `c17_j_st*`) and the item
 (`it_c17wl`, `itd_c17wl`). Amaru's heat-only line (`c17_ev_heatfirst`) is unchanged.
+
+
+## CH18-TRIAL (chapter 18 part 1, the hearing, 11.12)
+
+New lines of `CH18-TRIAL.md`, in `src/game/text/ch18trial.js` (Hebrew in `text/he/ch18trial.js`). Every spoken line
+below is listed in `tools/voices/dub-lines.json` (`lines`, under `home`). Not recorded. Under `?ch18=old`, `?ch1718=old`
+or `?principal68=old` none of them is said.
+
+| Manifest name | Text file | Speaker | New English |
+|---|---|---|---|
+| `c18_tw_accuse` (new) | ch18trial.js | hero | He knew the cost and left out the line that said so. That wasn't a mistake. |
+| `c18_tw_defend` (new) | ch18trial.js | hero | Half of Citadel is warm because of him. Judge what he did wrong, not everything he did. |
+| `c18_tw_dg` (new) | ch18trial.js | hero | You brought him up from the core. Tell them what you saw. |
+| `c18_tw_dh` (new) | ch18trial.js | hero | The council asks about the drill. You were at the console. |
+| `c18_tw_f` (new) | ch18trial.js | hero | FunFrock's survey is on the table. Read it beside Vesk's plans. |
+| `c18_tw_fb` (new) | ch18trial.js | hero | The survey isn't here. Can you read his plans on their own? |
+| `c18_tw_m1` (new) | ch18trial.js | hero | Good morning, Vesk. |
+| `c18_tw_m2` (new) | ch18trial.js | hero | You'll get a fair hearing. A lot of people worked to make it one. |
+| `c18_tw_pj` (new) | ch18trial.js | hero | On Ballastra, the Project's order bought every Balance Works coil and no regulators. Its tag said the B-7 failed. It passed. |
+| `c18_tw_pz` (new) | ch18trial.js | hero | Zoé. Tell them about the list. |
+| `c18_tw_repair` (new) | ch18trial.js | hero | Nobody knows that shield better. Let him mend what he drilled, where both worlds can watch. |
+| `c18_vk_after_p` (new) | ch18trial.js | vesk | Back to the council house. I hope they kept my soup warm. |
+| `c18_vk_after_q` (new) | ch18trial.js | vesk | I report to the envoy every morning. He offers me tea. It's the strangest sentence I've ever served. |
+| `c18_vk_after_r` (new) | ch18trial.js | vesk | Readings at nine. Mira checks them at five past. We're getting along. |
+| `c18_vk_d1` (new) | ch18trial.js | vesk | I was. I ran it hotter than the shield could stand, because the houses needed heat sooner. |
+| `c18_vk_d2` (new) | ch18trial.js | vesk | Twinsen pulled me off that console when the sparks came. Since then I read the shield's numbers every morning. They matter to me now. |
+| `c18_vk_f` (new) | ch18trial.js | vesk | That line was FunFrock\'s opinion. I build on figures, not opinions. |
+| `c18_vk_m1h` (new) | ch18trial.js | vesk | Twinsen. Field steady this morning, second loop a touch warm. They let me read the gauges on the boat. |
+| `c18_vk_m1l` (new) | ch18trial.js | vesk | Twinsen. They gave me a clean collar for this. Somebody wants me guilty in good taste. |
+| `c18_vk_m2` (new) | ch18trial.js | vesk | I gave two worlds their heat, and now they'd like a word. Fair enough. After you. |
+| `c18_vk_pj` (new) | ch18trial.js | vesk | Regulators put a lever in every hand. I wanted one hand on the heat. Mine. |
+| `c18_vk_pz` (new) | ch18trial.js | vesk | The ships held so many. Someone had to choose, and a council would still be choosing. |
+| `c18_vk_vp` (new) | ch18trial.js | vesk | Polite to the end, all of you. Somebody watch the second loop. |
+| `c18_vk_vq` (new) | ch18trial.js | vesk | Released on conditions. I've worked under worse. |
+| `c18_vk_vr` (new) | ch18trial.js | vesk | ...Under both worlds' eyes. Then I'd better not be wrong in front of either. |
+| `c18_vk_wait` (new) | ch18trial.js | vesk | Go on, Twinsen. I'd hate to be judged on half the evidence. |
+| `c18_ch_after_p` (new) | ch18trial.js | chair | Zeelich keeps him, and both worlds keep the shield. |
+| `c18_ch_after_q` (new) | ch18trial.js | chair | We will come back to it. This council keeps its promises, slowly. |
+| `c18_ch_after_r` (new) | ch18trial.js | chair | He works where everyone can see him. That was your idea, Twinsen. Let's hope it was a good one. |
+| `c18_ch_del1` (new) | ch18trial.js | chair | This council will confer. Twinsen, you were at the core. One last word, and then we decide. |
+| `c18_ch_del2` (new) | ch18trial.js | chair | Your last word, Twinsen. Take your time; this table isn't going anywhere. |
+| `c18_ch_dh` (new) | ch18trial.js | chair | A man who reads the shield every morning. This council notes it. |
+| `c18_ch_fb` (new) | ch18trial.js | chair | Then that matter is only half heard. |
+| `c18_ch_left_dg` (new) | ch18trial.js | chair | The drill, still. The guard who brought him up from the core is standing right beside him. |
+| `c18_ch_left_dh` (new) | ch18trial.js | chair | The drill, still. Vesk was at the console himself; let him tell it. |
+| `c18_ch_left_f` (new) | ch18trial.js | chair | The figures, still. Councillor Sela has FunFrock's survey on the table. |
+| `c18_ch_left_pj` (new) | ch18trial.js | chair | Who paid for it, still. Wenna and Jory came over from Ballastra to say. |
+| `c18_ch_left_pz` (new) | ch18trial.js | chair | Who paid for it, still. Zoé says she saw the list at work. |
+| `c18_ch_o1` (new) | ch18trial.js | chair | This council hears Vesk on three matters: the drill under Citadel, who paid for it, and the figures it was built on. |
+| `c18_ch_o2` (new) | ch18trial.js | chair | Twinsen, you were there. Bring us someone who can speak to each, in any order you like. |
+| `c18_ch_vp` (new) | ch18trial.js | chair | This council finds that Vesk hid what the drill would cost, and chose who would pay for it. He stays in Zeelich's council house. |
+| `c18_ch_vpr` (new) | ch18trial.js | chair | This council finds that Vesk hid what the drill would cost. Until he asks after the shield himself, he stays in Zeelich's council house. |
+| `c18_ch_vq` (new) | ch18trial.js | chair | This council cannot agree. The file speaks against him, and the one who was there speaks for him. |
+| `c18_ch_vq2` (new) | ch18trial.js | chair | Vesk is released on conditions: he stays on this island, reports to the envoy each morning, and goes nowhere near the bore. We will come back to this. |
+| `c18_ch_vqb` (new) | ch18trial.js | chair | This council cannot finish. Without FunFrock's survey, half the figures are heard and half are not. |
+| `c18_ch_vr` (new) | ch18trial.js | chair | This council finds that Vesk hid what the drill would cost. He will work on the shield every day, under the eyes of both worlds, until it stands without him. |
+| `c18_ch_wait` (new) | ch18trial.js | chair | Vesk first, Twinsen. A man should be greeted before he's judged. |
+| `c18_se_dg` (new) | ch18trial.js | councilB | Not one question about the shield he built. This council notes that too. |
+| `c18_se_f1` (new) | ch18trial.js | councilB | Every figure in Vesk's plans matches FunFrock's survey, page for page, in his hand. |
+| `c18_se_f2` (new) | ch18trial.js | councilB | Except the last page. His copy stops one line early, at 'Not both.' |
+| `c18_se_fb` (new) | ch18trial.js | councilB | Some pages are his hand, copied from somewhere. Others I can't swear to. |
+| `c18_se_o` (new) | ch18trial.js | councilB | And FunFrock's survey stays on this table until I've read every page against his. |
+| `c18_se_ob` (new) | ch18trial.js | councilB | His plans are on this table. Without FunFrock's survey, I'll have to read them on their own. |
+| `c18_se_pj` (new) | ch18trial.js | councilB | A 'failed' tag on a part that passed. That isn't a mistake. It's a choice. |
+| `c18_se_pz` (new) | ch18trial.js | councilB | Chose, and told the rest to wait. This council notes it. |
+| `c18_se_rt` (new) | ch18trial.js | councilB | Page for page. Some lines deserve to be read twice. |
+| `c18_se_vp` (new) | ch18trial.js | councilB | Every page in his hand but one. He chose which one. |
+| `c18_se_vpr` (new) | ch18trial.js | councilB | Mend it? He hasn't asked one question about that shield since the core. |
+| `c18_se_vr` (new) | ch18trial.js | councilB | He hid one line. He knows every other line by heart. |
+| `c18_mi_dv` (new) | ch18trial.js | mira | A note for the loop, from a cell. So he still minds the shield. |
+| `c18_mi_f` (new) | ch18trial.js | mira | It was the only line about people. |
+| `c18_mi_rt` (new) | ch18trial.js | mira | The list stays in ink, whatever this table decides. That part is not on trial. |
+| `c18_mi_vr` (new) | ch18trial.js | mira | Then he can read them to the Water Office every morning. |
+| `c18_my_rt` (new) | ch18trial.js | c17_mayor | Citadel will want to hear every word of this. I'm writing it down for them. |
+| `c18_my_vp` (new) | ch18trial.js | c17_mayor | Citadel agrees. Send him the readings, and let him see it work without him. |
+| `c18_es_rt` (new) | ch18trial.js | c17_esmer | My crews built from his figures. Whatever's decided, we'll be the ones mending it. |
+| `c18_es_vq` (new) | ch18trial.js | c17_esmer | My crews would say the same. They'd also say he never once asked them. |
+| `c18_env_ask` (new) | ch18trial.js | c17_envoy | The council hears Vesk in the morning. There's a bunk upstairs whenever you're ready, and the stove works now. |
+| `c18_env_rt` (new) | ch18trial.js | c17_envoy | The benches are full and the stove is lit. The embassy has never been so useful. |
+| `c18_env_vq` (new) | ch18trial.js | c17_envoy | Each morning. I'll put out a chair. |
+| `c18_gd_after_r` (new) | ch18trial.js | vc_guard | I watch him work. Mostly he watches the needles, and I watch him. |
+| `c18_gd_cell_out` (new) | ch18trial.js | vc_guard | The cell is empty now. The council keeps him on Principal Island. |
+| `c18_gd_d1` (new) | ch18trial.js | vc_guard | He wouldn't leave the console. He raised a coil over it and drove the bore harder while the walls cracked. |
+| `c18_gd_d2` (new) | ch18trial.js | vc_guard | Since then he talks about the soup. Never about the shield. |
+| `c18_gd_d2v` (new) | ch18trial.js | vc_guard | In the cell he asked for a pencil once. He wrote a note about the second coolant loop. |
+| `c18_gd_wait` (new) | ch18trial.js | vc_guard | Please stay back from the prisoner. He's very polite. It's procedure. |
+| `c18_g2_wait` (new) | ch18trial.js | c18_guard | He thanked me for holding the door. Twice. |
+| `c18_zoe_after` (new) | ch18trial.js | zoe | I said it in a room that had to listen. That's new. |
+| `c18_zoe_done` (new) | ch18trial.js | zoe | Arthur has three pages of notes. He wants to read them to everyone at dinner. |
+| `c18_zoe_m` (new) | ch18trial.js | zoe | We took the first ferry. Arthur wants to see a real council, and I want to hear Vesk explain the list. |
+| `c18_zoe_mb` (new) | ch18trial.js | zoe | We took the first ferry. If they ask who the list left behind, I was there that day. I'll say it. |
+| `c18_zoe_p1` (new) | ch18trial.js | zoe | The day the heat posts went dark, the Project's ships took only the list. The rest of Citadel was told to wait. |
+| `c18_zoe_p2` (new) | ch18trial.js | zoe | The hill families went to the lighthouse cliffs, the town went under the streets, and twelve families came here with Doran. |
+| `c18_zoe_wait` (new) | ch18trial.js | zoe | Go on. Half the benches came for you, and the other half came to see if Vesk shouts. He won't. |
+| `c18_ar_1` (new) | ch18trial.js | arthur | He drew the whole bore himself, Dad. Every pipe. I'm not saying that's good. It's just a lot of pipes. |
+| `c18_ar_2` (new) | ch18trial.js | arthur | If he mends it, does that count as sorry? Asking for engineering reasons. |
+| `c18_ar_after` (new) | ch18trial.js | arthur | I wrote it all down. Even the boring parts. Especially the boring parts. |
+| `c18_we_after` (new) | ch18trial.js | bl_wenna | I said it in front of both worlds. My knees are still shaking. |
+| `c18_we_p1` (new) | ch18trial.js | bl_wenna | Without regulators, the lower row stayed under water. The cradles were never Vesk's doing. But he kept the water where it was. |
+| `c18_we_wait` (new) | ch18trial.js | bl_wenna | We came to say it in front of both worlds. Just tell us when. |
+| `c18_jo_after` (new) | ch18trial.js | bl_jory | Wenna says I talked too fast. Thirty-four years of saving it up. |
+| `c18_jo_p1` (new) | ch18trial.js | bl_jory | I slept thirty-four years. For the last few, a regulator could have kept my row dry. Somebody bought around it. |
+| `c18_jo_wait` (new) | ch18trial.js | bl_jory | Wenna says sit still. I've done thirty-four years of sitting still. |
+| `c18_gr_rt` (new) | ch18trial.js | zmole1 | Back for the hearing. I told the door it's Grumm, two m's, and it let me in. |
+| `c18_ond_rt` (new) | ch18trial.js | p68_hessa | Lio wanted to come. I told him a hearing is mostly sitting. He said so is school. |
+
+95 new spoken lines: Twinsen 11, Vesk 15, Amaru (`chair`) 21, Sela (`councilB`) 12, Mira 4, Mayor Bertol (`c17_mayor`) 2, Delegate Vatta (`c17_esmer`) 2, Envoy Zuri (`c17_envoy`) 3, the council guard (`vc_guard`) 6, the second council guard (`c18_guard`) 1, Zoé 7, Arthur 3, Wenna (`bl_wenna`) 3, Jory (`bl_jory`) 3, Old Grumm (`zmole1`) 1, Ondine (`p68_hessa`) 1. Read, not spoken (in `dub-lines.json` `silent`): the
+morning's narration (`c18_narr`), the two menus' titles and options (`c18_rest`, `c18_opt_rest`, `c18_plea`,
+`c18_opt_defend`, `_accuse`, `_repair`) and the Hint's lines (`h18_*`). Not dubbed: the objective (`c18_obj_*`), the
+journal (`c18_j_*`), the chapter's title (`c18_title`) and the second guard's name (`n_c18_guard`).
