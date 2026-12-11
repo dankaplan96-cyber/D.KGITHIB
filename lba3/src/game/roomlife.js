@@ -88,6 +88,7 @@ import { C72 } from './citadel72.js';
 import { VRELL612, PADRING612 } from './sweep612.js';   // (SUITE-SWEEP-612: Vrell asks at the counter off the spot Twinsen uses it from)
 import { OTRBAR_ROOM, OTRHOTEL_ROOM } from './islandlife.js';
 import { workSpot, workStep, storySig, standsAt } from './workhands.js';
+import { HEAD613B } from './head613.js';   // (HEAD-613 part 2: Gurt's check on the hull, GURT613B)
 
 const A = (x0, z0, x1, z1) => Math.atan2(x1 - x0, z1 - z0);
 // WC-4: the spaceports' state for the chapter in progress (story/index.js Story): derived, never saved
@@ -466,11 +467,16 @@ const MAP = { x: -5.6, z: 44.2 };   // (the Zeelich map's stand: read from its w
 // Gurt and Rhun at work and Dov on his bench (chapter 2: and Doran at the fuel cart, story/chapter1.js)
 const AP = APRON, front = (o, d) => ({ x: o.x + Math.sin(o.ry) * d, z: o.z + Math.cos(o.ry) * d, a: o.ry + Math.PI });   // (before a thing built facing +z, facing it)
 const TOOLS = front(AP.tools, 0.78), PALLET = { x: AP.pallet.x, z: AP.pallet.z + 1.15 }, HOSE = { x: 0.81, z: 42.53 };
+// (HEAD-613 part 2, row 323: at the hold's side of the hull (APRON.checks[2], 3.85 m from the ship's middle, square to it)
+//  Gurt's trunk and ears were in the hull's rim, 3.55 m out at his head's height, whatever his lean. His check there is
+//  0.6 m further out (4.45 m) and turned 0.4 rad, the hull at his right hand's reach on his left: the trunk and the
+//  ears clear of the rim, the hand on it. `?head613b=old`: as before)
+const GURT613B = HEAD613B ? { x: PAD.x + Math.sin(2.3) * 4.45, z: PAD.z + Math.cos(2.3) * 4.45, a: 2.3 + Math.PI + 0.4 } : AP.checks[2];
 const CITADEL_PORT = [
   { id: 'gurt', char: 'hesk_g', tint: '#dfe6fb', color: '#e0a060', speed: 0.9, start: 1, when: 'always', stops: [
     L('gurt_crates', 9.0, 30.4, 10.45, 28.75, 'put', [5, 8], { carry: 'crate' }),          // (a crate off the cargo side's stack)
     L('gurt_pallet', PALLET.x, PALLET.z, AP.pallet.x, AP.pallet.z, 'put', [5, 7], { carry: null }),   // (set on the loading pallet)
-    D('gurt_ship', AP.checks[2].x, AP.checks[2].z, AP.checks[2].a, 'reach', [6, 9]),        // (the hold's side of the hull)
+    D('gurt_ship', GURT613B.x, GURT613B.z, GURT613B.a, 'reach', [6, 9]),        // (the hold's side of the hull)
     L('gurt_trolley', 9.6, 35.4, 10.4, 34.4, 'put', [5, 7]),
     L('gurt_cargo', 11.0, 46.3, 12.6, 45.6, 'browse', [10, 14]),
   ] },

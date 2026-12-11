@@ -22,6 +22,7 @@ import { ChapterBase } from './base.js';
 import '../text/zeelife.js';
 import { ZHOMES, ZH, zhomeDoors, zhomeExit } from '../zhomes.js';
 import { hintWindow } from '../ch1718.js';   // (CH17-ENTRY: the council-of-both-worlds talk, chapters 9–16)
+import { HEATBOX } from '../zeelife.js';   // (HEAD-613 part 2: Fennick's heat box, on a stand of its own: fen_box follows it)
 // BZGROUND-613 (KNOWN-613 #10, tests/zeelich-life.mjs): Bzizz put back on his place by the story while up on the roof
 // stays there (stepBzizz); ?bzground613=old: as before (he could fly 'down' from the street into the ground under it)
 const BZGROUND613 = typeof location === 'undefined' || !/[?&]bzground613=old\b/.test(location.search);
@@ -87,7 +88,7 @@ export class ZeelichLife extends ChapterBase {
     return [
       def('zr_fennick', 'worker_b', '#e8a040', 1.0, [
         S('fen_post1', 15.0, -5.6, 15.6, -6.4, [8, 12], 'tend'),
-        S('fen_box', 14.6, -10.0, 13.56, -10.15, [10, 14], 'tend'),
+        HEATBOX.free ? S('fen_box', HEATBOX.x + 0.75, HEATBOX.z, HEATBOX.x, HEATBOX.z, [10, 14], 'tend') : S('fen_box', 14.6, -10.0, 13.56, -10.15, [10, 14], 'tend'),   // (HEAD-613 part 2: east of the box, facing it and the wall beyond)
         S('fen_feed', 16.9, 2.6, 16.0, 0, [6, 9]),
         S('fen_dark', -43.3, -6.3, -42.4, -7.2, [9, 13], 'tend'),
         S('fen_sw', -35.3, 6.5, -36.2, 7.5, [6, 9]),

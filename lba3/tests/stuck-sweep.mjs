@@ -25,6 +25,9 @@ const MAXMS = +process.env.MAXMS || 60000;
 // shows the sweep catches the tester's case: SERVE=1 V182=1 ONLY=citadel AT=-53.7,70.6 MAXR=9)
 const AT = process.env.AT ? (([x, z, y]) => ({ x, z, ...(Number.isFinite(y) ? { y } : {}) }))(process.env.AT.split(',').map(Number)) : null;   // (AT=x,z[,y]: y the ground's height to start from, for a raised floor or an isle)
 const MAXR = +process.env.MAXR || 60;
+// ATS='id:x,z,y;id:x,z,y' (HEAD-613 part 2): several patches in one run, each its area from that spot (MAXR each); an area may
+// be named more than once. ONLY is then the areas named
+const ATS = process.env.ATS ? process.env.ATS.split(';').filter(Boolean).map((e) => { const [id, v] = e.split(':'); const [x, z, y] = v.split(',').map(Number); return { id, at: { x, z, ...(Number.isFinite(y) ? { y } : {}) } }; }) : null;
 
 // Measured and left, each with why (tests/fixtures/stuck-sweep-known.json: { trapped: [[area, x, z, why]], notch: [...] },
 // ±0.6 m). BASELINE=1 adds this run's new findings to it as "open" (the work list in docs/lba-maturity/STUCK-SWEEP.md):
@@ -67,6 +70,7 @@ if (process.env.V182) await ev(() => SW.v182());
 
 let areas = await ev(() => SW.areas());
 if (process.env.ONLY) { const o = process.env.ONLY.split(','); areas = areas.filter((a) => o.includes(a.id)); }
+if (ATS) areas = ATS.map((j) => ({ ...areas.find((a) => a.id === j.id), at: j.at })).filter((a) => a.id);
 if (process.env.KIND) areas = areas.filter((a) => (process.env.KIND === 'outdoor') === a.outdoor);
 if (process.env.PART) { const [i, n] = process.env.PART.split('/').map(Number); areas = areas.filter((_, k) => k % n === i - 1); }
 log(`${areas.length} areas`, areas.map((a) => a.id));
@@ -100,13 +104,14 @@ for (const a of areas) {
   // (DRESS-139, NATURE-142: the log's "dressed" counts are read after the sweep and do not show this). Off by default only
   // because KITS=1 finds wedges at kit pieces that are not on the known list yet (docs/lba-maturity/NATURE-142.md)
   if (process.env.KITS && a.id !== 'citadel') await ev((id) => game.regions.buildAsync([id], 'stuck-sweep'), a.id).catch((e) => log(`${a.id}: build ${e.message.slice(0, 120)}`));
-  try { r = await ev(({ id, maxMs, at, maxR, samplesMax }) => SW.area(id, { maxMs, at, maxR, samplesMax }), { id: a.id, maxMs: MAXMS, at: a.id === 'citadel' || process.env.ONLY === a.id ? AT : null, maxR: MAXR, samplesMax: +process.env.SAMPLESMAX || 6000 }); }
+  try { r = await ev(({ id, maxMs, at, maxR, samplesMax }) => SW.area(id, { maxMs, at, maxR, samplesMax }), { id: a.id, maxMs: MAXMS, at: a.at || (a.id === 'citadel' || process.env.ONLY === a.id ? AT : null), maxR: MAXR, samplesMax: +process.env.SAMPLESMAX || 6000 }); }
   catch (e) { r = { id: a.id, err: e.message.slice(0, 200) }; await ev(() => { try { P.settle(); } catch { /* */ } }).catch(() => {}); }
+  if (a.at) r.at = a.at;
   res.push(r);
   // (what the area's late dressing had placed when it was swept: none where there should be some means it was swept bare)
   r.dressed = await ev((id) => { const R = game.regions.built(id); return R ? { dress139: R.dress139?.placed?.length ?? null, nature142: R.nature142?.placed?.length ?? null } : null; }, a.id).catch(() => null);
   const tr = r.trapped || [];
-  log(`${r.id}: ${r.err ? 'ERR ' + r.err : `${r.cells} cells, ${r.samples} samples (${r.tried} tried), ${r.candidates} not out fast, ${tr.length} trapped, ${(r.notches || []).length} notches${r.capped ? ' (capped)' : ''} ${r.ms?.all} ms`}${r.dressed && (r.dressed.dress139 != null || r.dressed.nature142 != null) ? ` (dressed: ${JSON.stringify(r.dressed)})` : ''}`);
+  log(`${r.id}${r.at ? ` @${r.at.x},${r.at.z}${r.at.y != null ? ',' + r.at.y : ''}` : ''}: ${r.err ? 'ERR ' + r.err : `${r.cells} cells, ${r.samples} samples (${r.tried} tried), ${r.candidates} not out fast, ${tr.length} trapped, ${(r.notches || []).length} notches${r.capped ? ' (capped)' : ''} ${r.ms?.all} ms`}${r.dressed && (r.dressed.dress139 != null || r.dressed.nature142 != null) ? ` (dressed: ${JSON.stringify(r.dressed)})` : ''}`);
   for (const n of r.notches || []) log(`  NOTCH ${r.id} (${n.x}, ${n.z}) y ${n.y} local ${JSON.stringify(n.local)} ${n.angle}° x${n.hits}${n.held ? ' HELD' : ''}${n.through ? ' THROUGH-GAP' : ''} esc ${n.esc}${knownN(r.id, n) ? ' [known]' : ''}: ${n.pair.join(' | ')}`);
   for (const t of tr) log(`  TRAPPED ${r.id} (${t.x}, ${t.z}) y ${t.y} local ${JSON.stringify(t.local)} by ${t.how}${known(r.id, t) ? ' [known]' : ''}: ${t.touch.join(' | ')}`);
   fs.writeFileSync(REPORT, JSON.stringify({ tag: TAG, save: process.env.SAVE || 'new game', when: new Date().toISOString(), areas: res }, null, 1));

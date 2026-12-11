@@ -4,6 +4,12 @@
 // turned, so the head is clear while the hands still reach the thing. walkers.js setRound reads this; `?head613=old`
 // keeps every stop where GAR-613 left it (docs/lba-maturity/HEAD-613.md; tests/gar613.mjs).
 export const HEAD613 = typeof location === 'undefined' || !/[?&]head613=old\b/.test(location.search);
+// HEAD-613 part 2 (row 323): the four stops no stop change could clear, fixed by moving the PROP (the person's look kept):
+// Fennick's heat box off the watch house wall onto a stand of its own (zeelife.js HEATBOX, story/zeelife.js fen_box), the
+// shop's and the quay house's heat posts out from under the awning and the eave (town.js HEAT613B, walkrounds.js
+// brix_warm, marda_warm, felix_warm), Gurt's check on the hull a step out and turned (roomlife.js GURT613B).
+// `?head613b=old`: all four as before.
+export const HEAD613B = typeof location === 'undefined' || !/[?&]head613b=old\b/.test(location.search);
 
 // Each stop's change, in the stop's own frame after its arm's-length spot is found (walkers.js setRound): `b` m back from
 // the thing, `s` m to the right (as the worker faces it), `t` rad turned (to the left). Found by tests/gar613.mjs SEARCH=1
