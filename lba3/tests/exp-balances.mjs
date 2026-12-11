@@ -29,7 +29,7 @@ const helpers = () => ev(() => {
   window.T = {
     CH, run,
     view: () => { const f = G.flags; return { key: f.chapterKey, n: G.story.number(f.chapterKey) ?? null, room: G.room?.id ?? 'citadel', state: G.state, obj: document.querySelector('#pause-objective')?.textContent || G.story.objective().replace(/<[^>]+>/g, ' '), cards: [...window.__cards], journal: G.story.journal().map((c) => c.title) }; },
-    use(p, kind, near = 0.8) { const n0 = window.__said.length; const r = P.use(p.x, p.z, { kind, near }); run(12); return { r: r.r, kind: r.target?.kind ?? null, said: window.__said.slice(n0) }; },
+    use(p, kind, near = 0.8) { const n0 = window.__said.length; const r = P.use(p.x, p.z, { kind, near }); if (r.closeup) window.__said.push(...r.closeup.texts); run(12); return { r: r.r, kind: r.target?.kind ?? null, said: window.__said.slice(n0) }; },   // (CLOSEUP-613: E opens the device's close-up, P.use turns the part there once: its caption counted as said)
     talk(id) { const n0 = window.__said.length; const r = P.talk(id, { run: true }); run(8); return { r: r.r, said: window.__said.slice(n0) }; },
     through(e) { const from = G.room?.id ?? 'citadel'; let r = P.through(e.x, e.z); for (let k = 0; k < 2 && (G.room?.id ?? 'citadel') === from; k++) r = P.through(e.x, e.z); run(20); return { ...r, room: G.room?.id ?? 'citadel' }; },
     flags: (p) => Object.fromEntries(Object.entries(G.flags).filter(([k]) => k.startsWith(p))),

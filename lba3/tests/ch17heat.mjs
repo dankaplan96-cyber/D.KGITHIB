@@ -41,7 +41,9 @@ const helpers = () => ev(async () => {
     // stood on a spot, turned toward a point, still (the stage); then what the game offers there
     stand(p, at) { const h = G.hero, y = G.physics.groundAt(p.x, p.z, G.regions.built('p68').H(p.x, p.z) + 2.5); h.pos.set(p.x, y, p.z); h.prevPos?.copy?.(h.pos); h.vy = 0; h.onGround = true; if (at) h.angle = Math.atan2(at.x - p.x, at.z - p.z); G.camRig?.snap?.(); for (let i = 0; i < 6; i++) G.step(0.05); const it = G.findInteractable(); return it ? { kind: it.kind, label: it.label } : null; },
     // the player's own E on what is offered, the act played out, every line read
-    press() { const n0 = T.said.length; P.tap('KeyE', 0.1); for (let i = 0; i < 24 && G.hero.actT > 0; i++) G.step(0.1); P.settle(); for (let i = 0; i < 4; i++) G.step(0.1); return T.said.slice(n0); },
+    // (CLOSEUP-613 wave 2: E at a junction wheel opens the close-up on it: that wheel turned there by the screen's key, its
+    //  caption counted as said (its key), then Esc; a set junction closes it itself and the line is said in play)
+    press() { const n0 = T.said.length; P.tap('KeyE', 0.1); if (G.closeup613) { const c = P.cu(); if (c.caption) T.said.push(c.caption[1]); P.cuClose(); } for (let i = 0; i < 24 && G.hero.actT > 0; i++) G.step(0.1); P.settle(); for (let i = 0; i < 4; i++) G.step(0.1); return T.said.slice(n0); },
     run(s) { for (let i = 0; i < s * 10; i++) G.step(0.1); },
     cam(from, look) { const V = G.camera.position.constructor; G.camRig.override = { pos: new V(from.x, from.y, from.z), look: new V(look.x, look.y, look.z) }; for (let i = 0; i < 20; i++) G.frame(1 / 30, false); },
     calls() { const r = G.renderer.renderer; r.info.autoReset = false; r.info.reset(); G.renderer.render(); const c = r.info.render.calls; r.info.autoReset = true; return c; },

@@ -56,7 +56,7 @@ const helpers = () => ev(() => {
       return { before: b0, bleed: G.flags.og_bleed | 0, moved, hpLost: hp0 - G.hero.hp, said: window.__said.slice(n0) };
     },
     // a step at the branch or in the office: walk to the spot, E on the expected thing
-    use(p, kind, near = 0.7) { const n0 = window.__said.length; const r = P.use(p.x, p.z, { kind, near }); for (let i = 0; i < 12; i++) G.step(0.1); P.settle(); return { r: r.r, kind: r.target?.kind ?? null, said: window.__said.slice(n0) }; },
+    use(p, kind, near = 0.7) { const n0 = window.__said.length; const r = P.use(p.x, p.z, { kind, near }); if (r.closeup) window.__said.push(...r.closeup.texts); for (let i = 0; i < 12; i++) G.step(0.1); P.settle(); return { r: r.r, kind: r.target?.kind ?? null, said: window.__said.slice(n0) }; },   // (CLOSEUP-613 wave 2: E at the branch opens its close-up, P.use turns the part there once: its caption counted as said)
     draws() { const R = G.renderer.renderer; let main = 0, shadow = 0; const o = R.renderBufferDirect.bind(R); R.renderBufferDirect = (cam, scene, ...a) => { if (scene) main++; else shadow++; return o(cam, scene, ...a); }; G.perf.beginFrame(); G.frame(1 / 30, true); R.renderBufferDirect = o; return { main, shadow }; },
   };
 });

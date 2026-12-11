@@ -20,6 +20,20 @@
   P.tap = (code, after = 1 / 30) => { keys.add(code); I.taps.add(code); G.step(1 / 60); keys.delete(code); G.step(after); };
   P.holdFor = (codes, s) => { for (const c of codes) keys.add(c); G.step(s); for (const c of codes) keys.delete(c); };
   P.wait = (s) => { G.step(s); };
+  // CLOSEUP-613 (src/game/closeup613.js): an open close-up driven by the game's keys, as a player would: → until part i is
+  // picked, then the action key n times. Returns whether it is still open, its caption ([speaker, key, vars]) and the
+  // captions shown after each press as the screen draws them (texts: "Gilbert: Less. Still weeping.")
+  // P.cuClose(): Esc. (A solve that closes it hands over to play: the caller settles the lines said after it.)
+  P.cu = (i, n = 1) => {
+    const C = () => G.closeup613;
+    if (!C()) return { open: false, cap: null, caption: null, texts: [] };
+    if (i == null) i = C().opened;   // (default: the part whose prompt opened it)
+    for (let k = 0; k < 8 && C() && C().sel !== i; k++) P.tap('ArrowRight', 0.05);
+    const texts = [];
+    for (let k = 0; k < n && C(); k++) { P.tap('KeyE', 0.1); if (C()?.caption) texts.push(C().capText); }
+    return { open: !!C(), cap: C()?.caption?.[1] ?? null, caption: C()?.caption ?? null, texts };
+  };
+  P.cuClose = () => { if (G.closeup613) P.tap('Escape', 0.1); return !G.closeup613; };
 
   // until play resumes: advance dialogue with E (Classic: W/E talk and advance), let cut-scenes and fades run
   // (speakers: who said the lines it advanced — an NPC's id, 'hero', or '?' for a voice with no one behind it, the radio
@@ -34,7 +48,8 @@
       if (G.state === 'dialog') { speakers.add(speakerId()); P.fits(); P.tap('KeyE', 0.12); lines++; t += 0.15; continue; }
       // (a menu — a shop, the keypad, Hesk's destinations, a choice — waits for a pick: the caller makes it; stepping
       //  on idled 120 s of game time there on every flight, PLAYTHROUGH-11.9)
-      if (G.state === 'pause' || G.state === 'gameover' || G.state === 'ending' || G.state === 'title' || G.state === 'shop') break;
+      // (CLOSEUP-613: a device's close-up waits for the caller too: P.cu below)
+      if (G.state === 'pause' || G.state === 'gameover' || G.state === 'ending' || G.state === 'title' || G.state === 'shop' || G.state === 'closeup') break;
       G.step(0.1); t += 0.1;
     }
     return { state: G.state, lines, speakers: [...speakers] };
@@ -315,7 +330,10 @@
   // walk up to something and use it (E), then let the dialogue/cut-scene play out
   // what E would use now (the prompt the player sees): its position, or the NPC's
   P.target = () => { const it = G.findInteractable(); if (!it) return null; const o = it.npc?.pos || it.sign || it.pet || it.it || it; return { kind: it.kind, id: it.id || it.npc?.def.id || it.label, x: o.x, z: o.z, label: it.label }; };
-  P.use = (x, z, { near = 1.1, run = false, match = 1.6, kind = null } = {}) => {
+  // (CLOSEUP-613: E at a multi-part device opens its close-up on the part pressed; as a player, that part is used once
+  //  there by the screen's key and the screen closed (Esc), so one E is still one turn: closeup holds what it showed.
+  //  closeup: 'keep' leaves it open for the caller to drive with P.cu)
+  P.use = (x, z, { near = 1.1, run = false, match = 1.6, kind = null, closeup = 'use' } = {}) => {
     const where = P.sceneOf(x, z);
     if (where !== P.here()) P.enter(where, { run });
     // (a player presses E as soon as the prompt is for this thing, close enough: no need to reach the exact spot)
@@ -341,8 +359,10 @@
       P.tap('KeyE', 0.1);
       for (let k = 0; k < 5 / DT && (hero().actT > 0 || hero().steer) && G.state === 'play'; k++) G.step(DT);   // (his action plays out: a valve turned, a lever pulled; the few steps it takes him there first)
     }
+    let cu = null;
+    if (G.closeup613 && closeup !== 'keep') { cu = P.cu(); P.cuClose(); }
     const s = P.settle();
-    return { r: 'used', target: tg, state: s.state, lines: s.lines };
+    return { r: 'used', target: tg, state: s.state, lines: s.lines, closeup: cu };
   };
   P.npc = (id) => G.npcs.find((n) => n.def.id === id);
   // which scene a point belongs to: a room (rooms are built far apart, each around its centre) or outdoors
@@ -707,7 +727,9 @@
     if (box == null) return out;
     const { CODE, NEEDLE, FLY } = fd.rules;
     P.settle(); fd.ensure();
-    const press = () => { P.tap('KeyE', 0.05); out.presses++; for (let w = 0; w < 120 && (h.actT > 0 || h.steer); w++) G.step(DT); P.settle(); };
+    // (CLOSEUP-613 wave 2: E at the box opens its close-up on the part pressed: that part used once by the screen's own
+    //  key, then Esc, so each press is still one turn with the world running between them, as at the box itself)
+    const press = () => { P.tap('KeyE', 0.05); out.presses++; for (let w = 0; w < 120 && (h.actT > 0 || h.steer); w++) G.step(DT); P.settle(); if (G.closeup613) { out.closeups = (out.closeups || 0) + 1; P.cu(); P.cuClose(); P.settle(); } };
     const stand = (q, a) => { if (Math.hypot(h.pos.x - q.x, h.pos.z - q.z) > 0.2) P.go(q.x, q.z, { tol: 0.15, maxT: 10, fight: false }); P.face(a.x, a.z, 1); };
     for (let k = 0; k < tries && fd.pending() === box && !h.dead; k++) {
       const B = fd.boxes[box], st = fd.box[box];
