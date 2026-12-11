@@ -3,13 +3,15 @@
 // again and again), and the well's rope named at the harbour once it is needed. Each case sets the chapter and the flags
 // of a state (as tests/objhead613.mjs does), opens the journal as a player does (J) and presses Space for each hint.
 // The yard's tap and barrels are tests/tutor-targets.mjs's; the stations' headline tests/objhead613.mjs's.
-// Run: SERVE=1 node tests/flow613.mjs   (QS='&flow613=old': no Hint button, no offer, the rope's old star)
+// Run: SERVE=1 node tests/flow613.mjs   (QS='&flow613=old': no Hint button, no offer, the rope's old star;
+//   QS='&flow613f=old': wave 6's per-task Hints off, the chapters' hints as before)
 // Automated runtime only (SwiftShader): the journal and the panel are read off the page, nobody has played these states.
 import { launch, open, checker } from './lib/boot.mjs';
 import { mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 const { check, done } = checker({ info: 'always' });
 const OLD = /flow613=old/.test(process.env.QS || '');
+const W6 = !OLD && !/flow613[ef]=old/.test(process.env.QS || '');   // (wave 6f: the per-task Hints, on by default)
 const CAP = fileURLToPath(new URL('../captures/flow613/', import.meta.url));
 mkdirSync(CAP, { recursive: true });
 const { browser, page } = await launch({ width: 1280, height: 720 });
@@ -84,7 +86,8 @@ if (!OLD) {
   const j = await journal(2, true);
   await pic('s-journal-stations');
   await shut();
-  check('S2 the hint: any order; then the two left (the bore, the dome) and the way between islands; no solution', /Any order/.test(j.at[1]) && /bore/.test(j.at[2]) && /dome/.test(j.at[2]) && !/old mill/.test(j.at[2]) && !/Show solution/.test(j.at[2]), j);
+  if (!W6) check('S2 old (flow613f): the hint: any order; then the two left (the bore, the dome) and the way between islands; no solution', /Any order/.test(j.at[1]) && /bore/.test(j.at[2]) && /dome/.test(j.at[2]) && !/old mill/.test(j.at[2]) && !/Show solution/.test(j.at[2]), j);
+  else check('S2 (wave 6f) on Citadel with the bore and the dome left: the Hint is about one station (the bore, by the way there), "Other task" offered; its reason, then the place', /About: Desert Island: the bore/.test(j.at[0]) && /Other task/.test(j.at[0]) && /bore's steam/.test(j.at[1]) && /research post/.test(j.at[2]) && !/dome/.test(j.at[2]), j);
 } else check('S0 old: the nearest station in the headline', /Nearest left/.test(s.head), s);
 
 // ============================================================ a chapter with no hint of its own: the generic one
@@ -187,7 +190,8 @@ if (W3) {
   check('N2 by the depot: its own Hint (the bar inside, someone smaller), the "Tim and Lulu" line its solution, on request', id === 'c8:gap' && /bar is down/.test(j.at[1]) && /small enough/.test(j.at[2]) && /Tim and Lulu could fit/.test(j.at[3]), { id, j });
   id = await put(-36, -70);   // (by the fortress's lever: that step's generic hint does not borrow the depot's line)
   j = await journal(3); await shut();
-  check('N2b by the fortress lever: the generic hint, and not the depot\'s line', /^gen:/.test(id || '') && !j.at.some((x) => /Tim and Lulu/.test(x)), { id, j });
+  if (!W6) check('N2b old (flow613f) by the fortress lever: the generic hint, and not the depot\'s line', /^gen:/.test(id || '') && !j.at.some((x) => /Tim and Lulu/.test(x)), { id, j });
+  else check('N2b (wave 6f) asked about the depot, then at the fortress lever: the depot\'s Hint is held (asked, not lost by walking)', id === 'c8:gap', { id, j });
 } else if (!OLD) check('N0 old (flow613c): the "Tim and Lulu" toast after its time', s.kids.length === 1, s);
 // the gorge (chapter 6): the tree rocked by the ball and still standing; the pole's line came 40 s later
 s = await ev(() => {
@@ -223,6 +227,129 @@ s = await ev(() => {
 });
 if (W5) check('N5 (chapters 9-16) the dam\'s wheels: no toast after its time, its line live for the Hint; the core fight\'s pylons: its toast as before', s.wheel.length === 0 && s.live.includes('og_bleed') && s.fight.length === 1, s);
 else if (!OLD) check('N0 old (flow613d): the dam\'s wheels toast after their time, as before', s.wheel.length === 1 && s.fight.length === 1, s);
+
+// ============================================================ wave 6f: one Hint per open task (chapters 8, 9, 14) and
+// Ballastra's latches (chapter 11), on by default (?flow613f=old: as before). Each case: a staged state, the Hints' row
+// memory cleared (as a fresh visit), the journal's three tiers read; then the solution done through the chapter's own
+// interact / ballHit, to see the game accepts it. (Staged, automated runtime only (SwiftShader).)
+if (W6) {
+  const stage = (key, flags, room, at) => ev(({ key, flags, room, at, i }) => {
+    const G = game, f = G.flags;
+    for (const k of Object.keys(f)) delete f[k];
+    Object.assign(f, window.F0, { prologueDone: true, intro: true, chapterKey: key, chapter: i }, flags);
+    P.settle();
+    if (room === null) { if (G.room) { G.exitRoom?.(G.world.houses[0].door, true); G.step(0.3); } }
+    else if (room) { G.enterRoom(room, null, true); for (let k = 0; k < 5; k++) G.step(0.1); }
+    // (ISO: chapter 9's cast is placed by council.js place(), which reads the council room's area: staged without the
+    //  chapter's opening, that area is built here, as a played game has it by now)
+    if (key === 'council') G.regions.ensure('council', 'test');
+    G.story.cur.applyFlags?.(); Object.assign(f, flags); G.story.refreshCast?.(); G.updateObjective();
+    for (let k = 0; k < 6; k++) G.step(0.1);
+    if (at) { const h = G.hero; h.pos.set(at.x, G.physics.groundAt(at.x, at.z), at.z); h.reanchor = true; G.step(0.1); }
+  }, { key, flags, room, at, i: ORDER.indexOf(key) }).then(async () => {
+    // (Esmer street's people come once its area is built, a few frames of the page's own later: waited for, not stepped)
+    if (key === 'council') await page.waitForFunction(() => ['nara', 'oku'].every((id) => game.npcs.find((q) => q.def.id === id)?.present), null, { timeout: 10000, polling: 200 }).catch(() => {});
+    return ev(({ ppl }) => {
+    const G = game, H = G.story.h613; H.rowSel.clear(); H.rowStick.clear(); H.rowLv.clear(); H.id = null; H.lv = 0;
+    G.updateObjective(); G.step(0.1); P.settle();
+    const h = H.current(), all = G.story.markers().filter((m) => m.kind === 'star');
+    return { cast: ppl.map((id) => [id, !!G.npcs.find((q) => q.def.id === id)?.present]), cur: G.story.cur.key, room: G.room?.id ?? null, head: document.querySelector('#objective b')?.textContent || '', id: h?.id ?? null, alts: h?.alts ?? 0, keys: h?.keys ?? [],
+      drawn: all.filter((m) => !m.quiet).map((m) => [+m.x.toFixed(1), +m.z.toFixed(1), m.label || '', !!m.asked]), quiet: all.filter((m) => m.quiet).map((m) => [+m.x.toFixed(1), +m.z.toFixed(1), m.label || '']) };
+    }, { ppl: key === 'council' ? ['nara', 'oku'] : [] });
+  });
+  const sol = () => ev(() => { document.querySelector('#inventory .h613-sol')?.click(); return [...document.querySelectorAll('#inventory .h613 li')].map((e) => e.textContent); });
+  const other = () => ev(() => { document.querySelector('#inventory .h613-row')?.click(); return { id: game.story.h613.id, lines: [...document.querySelectorAll('#inventory .h613 li')].map((e) => e.textContent) }; });
+  const run = (f) => ev(f);
+  const C8 = { c8_started: true, c8_home: true };
+
+  // ---- chapter 8: Gilbert first (the headline's), the fortress's three steps, the depot, the farms
+  s = await stage('evacuation', C8, null, { x: -86, z: -72 });   // (away from Gilbert, Mira and Pippa)
+  let j = await journal(3); await shut();
+  check('F1 (ch 8) Gilbert not asked yet, at no task: the Hint is Gilbert\'s, as the headline (not the nearest other task); three tiers, the last "talk to Gilbert"', s.id === 'c8:gil' && /Gilbert/.test(s.head) && /About: Ask Gilbert/.test(j.at[0]) && /Gilbert knows/.test(j.at[1]) && /in the square/.test(j.at[2]) && /Talk to Gilbert and ask about the tunnels/.test(j.at[3]), { s, j });
+  s = await stage('evacuation', { ...C8, c8_gilbert: true, c8_dry: true, c8_pump: 0 }, null, { x: -36, z: -70 });
+  const pre = s.drawn.filter((m) => m[3]).length;
+  j = await journal(2); const sl = await sol(); await shut();
+  const pumpStar = j.stars.find((m) => m[3]);
+  check('F2 (ch 8) at the fortress, the cistern dry: the pump\'s Hint (no asked star before the press; the pump marked at the second); the solution: pump until full, then the lever', s.id === 'c8:fort:pump' && pre === 0 && /dry/.test(j.at[1]) && /hand pump stands/.test(j.at[2]) && /Marked on your map/.test(j.at[2]) && !!pumpStar && sl.some((x) => /Work the hand pump .* until the cistern is full, then pull the lever again/.test(x)), { s, j, sl });
+  const acc8 = await run(() => { const G = game, C = G.story.cur, f = G.flags, out = [];
+    for (let k = 0; k < 3; k++) { const n0 = f.c8_pump || 0; for (let a = 0; a < 3 && (f.c8_pump || 0) === n0; a++) { C.interact({ kind: 'c8pump' }); for (let q = 0; q < 20 && (f.c8_pump || 0) === n0; q++) { G.step(0.1); P.settle(); } } out.push(f.c8_pump); }
+    const id1 = G.story.h613.current()?.id;
+    for (let a = 0; a < 3 && !f.c8_fort; a++) { C.interact({ kind: 'c8lever' }); for (let q = 0; q < 25 && !f.c8_fort; q++) { G.step(0.1); P.settle(); } }
+    for (let q = 0; q < 10; q++) { G.step(0.1); P.settle(); }
+    return { out, id1, fort: !!f.c8_fort, id2: G.story.h613.current()?.id }; });
+  check('F3 (ch 8) the solution, done through the chapter\'s own interact: three pumps fill it (the Hint moves to "full, pull the lever"), the lever then opens the fortress, and its Hint is gone', acc8.out.join() === '1,2,3' && acc8.id1 === 'c8:fort:full' && acc8.fort && !/^c8:fort/.test(acc8.id2 || ''), acc8);
+  s = await stage('evacuation', { ...C8, c8_gilbert: true }, null, { x: -86, z: -72 });
+  j = await journal(3); await shut();
+  check('F4 (ch 8) at the depot, no gap known: the wheel\'s Hint, its solution the ball at the hatch wheel', s.id === 'c8:wheel' && /hatch wheel is up/.test(j.at[1]) && /out of reach/.test(j.at[2]) && /Throw the magic ball .* at the hatch wheel/.test(j.at[3]), { s, j });
+  const o8 = await ev(() => { const G = game; P.tap('KeyI', 0.2); if (G.inventory.tab !== 'journal') P.tap('Tab', 0.2); return G.story.h613.id; });
+  const n8 = await other(); await shut();
+  check('F5 (ch 8) "Other task" after the depot\'s Hint: the next open task (Mira), its own hint from the top', o8 === 'c8:wheel' && n8.id === 'c8:mira' && n8.lines.some((x) => /About: Ask Mira/.test(x)) && n8.lines.length === 1, { o8, n8 });
+  s = await stage('evacuation', { ...C8, c8_gilbert: true, c8_fort: true, c8_depot: true, c8_mira: true, c8_pippa: true, c8_zoeStart: true }, null);
+  j = await journal(3); await shut();
+  check('F6 (ch 8) as Zoé, three farms: one Hint per farm, the solution names the farmer', /^c8:farmer\d$/.test(s.id) && s.alts === 3 && /About: Farmer/.test(j.at[0]) && /painted board/.test(j.at[2]) && /Talk to Farmer \w+ .* send the family to the lighthouse/.test(j.at[3]), { s, j });
+
+  // ---- chapter 9: the two stamps; the one he stands near
+  const C9 = { c9_started: true, c9_form: true };
+  s = await stage('council', C9, 'zeelich', { x: 2376, z: 9 });
+  j = await journal(3); await shut();
+  check('F7 (ch 9) both stamps open, standing by Oku: the Hint is Oku\'s (the nearest), "Other task" for Nara; three tiers', s.id === 'c9:oku:ask' && s.alts === 2 && /About: Oku's stamp/.test(j.at[0]) && /Oku's stamp too/.test(j.at[1]) && /Esmer street/.test(j.at[2]) && /Talk to Oku about the petition/.test(j.at[3]), { s, j });
+  s = await stage('council', C9, 'zeelich', { x: 2365.5, z: -1 });
+  j = await journal(3, true); await pic('f-c9'); await shut();
+  check('F8 (ch 9) by Nara: hers; Nara marked on request only', s.id === 'c9:nara:ask' && !s.drawn.some((m) => m[3]) && /Nara's stamp\./.test(j.at[1]) && /Marked on your map/.test(j.at[2]) && j.stars.some((m) => m[3]) && /Talk to Nara and ask for her stamp/.test(j.at[3]), { s, j });
+  s = await stage('council', { ...C9, c9_nara: true, c9_okuAsk: true }, 'zeelich');
+  j = await journal(3); await shut();
+  const acc9 = await run(() => { const G = game, C = G.story.cur, f = G.flags, Z = G.regions.built('zeelich'), out = [];
+    for (const m of Z.mills) { if (C.freeNow(m)) continue; C.ballHit({ x: m.brake.x, y: m.brake.y, z: m.brake.z }); for (let q = 0; q < 8; q++) G.step(0.1); P.settle(); out.push(C.millsFree()); }
+    return { out, id: G.story.h613.current()?.id }; });
+  check('F9 (ch 9) Oku asked, the mills braked: the brakes\' Hint (the ball); each brake knocked by the ball frees its mill; then "go back to Oku"', s.id === 'c9:oku:mills' && /Knock each brake loose with the magic ball/.test(j.at[3]) && acc9.out.length >= 1 && acc9.out[acc9.out.length - 1] >= 3 && acc9.id === 'c9:oku:back', { s, j, acc9 });
+
+  // ---- chapter 14: the valve room and the lamp room, the solutions done
+  const C14 = { c10_started: true };
+  s = await stage('network', { ...C14, c10_miraAsk: true }, 'valves');
+  j = await journal(3); await shut();
+  const accV = await run(() => { const G = game, C = G.story.cur, f = G.flags, V = C.R.valves.valves;
+    for (const v of V.slice(0, 3)) { C.interact({ kind: 'c10valve', valve: v }); for (let q = 0; q < 10; q++) G.step(0.1); }
+    const lv = C.gaugeLevels(); for (let q = 0; q < 60; q++) { G.step(0.1); P.settle(); }
+    return { lv, set: { ...(f.c10_valveSet || {}) }, done: !!f.c10_valves }; });
+  check('F10 (ch 14) in the valve room: its Hint (watch the needles; four valves I-IV, three gauges); the solution, I-III open and IV shut, done: every gauge on two and the station done', s.id === 'c10:valves:set' && /Watch which needles/.test(j.at[1]) && /I to IV, and three gauges/.test(j.at[2]) && /Open valves I, II and III, and leave valve IV shut/.test(j.at[3]) && accV.lv.join() === '2,2,2' && accV.done, { s, j, accV });
+  s = await stage('network', { ...C14, c10_zoeAsk: true, px612_ask: true }, 'lighttop');
+  j = await journal(3); await shut();
+  const accL = await run(() => { const G = game, C = G.story.cur, f = G.flags, code = C.light.code;
+    for (let i = 0; i < 3; i++) for (let n = 0; n < 3 && (f.c10_dials || C.light.start)[i] !== code[i]; n++) { C.interact({ kind: 'c10dial', i }); for (let q = 0; q < 8; q++) G.step(0.1); }
+    const r = { dials: [...(f.c10_dials || [])], code, ok: !!f.px612_dial };
+    for (let q = 0; q < 120; q++) { G.step(0.1); P.settle(); }   // (the lamp room's lines after the dials (CAMPAIGN-8) run out here, not in the next case)
+    return r; });
+  check('F11 (ch 14) in the lamp room: the dials\' Hint; its code (sun, wave, star) is the one the dials take', s.id === 'c10:light:set' && /Turn the dials .* to sun, wave, star/.test(j.at[3]) && accL.dials.join() === accL.code.join() && accL.ok, { s, j, accL });
+  s = await stage('network', C14, 'desert');
+  j = await journal(3, true); await pic('f-c14'); await shut();
+  check('F12 (ch 14) on Desert Island: the bore\'s Hint (Ilka), the bore marked on request', s.id === 'c10:bore:ask' && s.alts === 5 && /About: Desert Island/.test(j.at[0]) && /Talk to Ilka by the bore/.test(j.at[3]) && j.stars.some((m) => m[3]), { s, j });
+
+  // ---- chapter 11: the latches; the gates starred, the latch marked only when asked
+  const BL = { bl_started: true, bl_arrived: true, bl_n1: true, bl_tessa1: true, bl_tessa2: true, bl_gauges: true, bl_bypass: true, bl_tapShut: true, fx_wl: 1, bl_g1: 2 };
+  s = await stage('ballastra', BL, 'bl_gardens');
+  const lat = await ev(() => { const B = game.rooms.bl_gardens.gardens.ballTargets, C = game.story.cur; return { sea: [+B.gate3Latch.x.toFixed(1), +B.gate3Latch.z.toFixed(1)], kiln: [+B.gate2Latch.x.toFixed(1), +B.gate2Latch.z.toFixed(1)], seaPl: C.latchPlace(3), kilnPl: C.latchPlace(2) }; });
+  const onLatch = (m) => Math.hypot(m[0] - lat.sea[0], m[1] - lat.sea[1]) < 0.3 || Math.hypot(m[0] - lat.kiln[0], m[1] - lat.kiln[1]) < 0.3;
+  const j1 = await journal(1); await shut();
+  const j2 = await journal(1, true); await pic('f-bl'); await shut();
+  const sl2 = await ev(async () => { const G = game; P.tap('KeyI', 0.2); if (G.inventory.tab !== 'journal') P.tap('Tab', 0.2); document.querySelector('#inventory .h613-sol')?.click(); return [...document.querySelectorAll('#inventory .h613 li')].map((e) => e.textContent); }); await shut();
+  check('F13 (ch 11) the latches due, away from them: the star on the sea\'s gate (its place on the plaza), not on a latch; after one press still no latch star; the second press marks the sea\'s latch; the solution: twice', s.id === 'bl:sea:2' && s.alts === 2 && s.drawn.length === 1 && s.drawn[0][2] === "Sea's gate" && !s.drawn.some(onLatch) && !j1.stars.some(onLatch) && /no wheel in the tunnel/.test(j1.at[1]) && j2.stars.some((m) => m[3] && onLatch(m)) && /red arm on the pier/.test(j2.at[1]) && sl2.some((x) => /Knock the sea's latch .* twice, until the gate is shut/.test(x)), { j1s: j1.stars, j2s: j2.stars, j1a: j1.at, j2a: j2.at, sl2, lat, s });
+  s = await stage('ballastra', BL, 'bl_gardens', lat.kilnPl);
+  j = await journal(3); await shut();
+  check('F14 (ch 11) at the kiln\'s gate place (on the plaza, not down the tunnel\'s hatch): the kiln\'s Hint (once, half open); nothing drawn on a latch', s.room === 'bl_gardens' && s.id === 'bl:kiln:1' && !s.drawn.some(onLatch) && /Knock the kiln's latch .* once, so the gate stands half open/.test(j.at[3]), { s, j });
+  s = await stage('ballastra', BL, 'bl_gardens', lat.seaPl);
+  const accB = await run(() => { const G = game, C = G.story.cur, f = G.flags, B = G.rooms.bl_gardens.gardens.ballTargets, out = [];
+    const knock = (L) => { C.ballHit({ x: L.x, y: L.y, z: L.z }); for (let q = 0; q < 10; q++) G.step(0.1); P.settle(); };
+    knock(B.gate3Latch); out.push(G.story.h613.current()?.id); knock(B.gate3Latch); out.push(G.story.h613.current()?.id, C.target()?.label);
+    knock(B.gate2Latch); for (let q = 0; q < 40; q++) { G.step(0.1); P.settle(); }
+    return { out, g3: f.bl_g3, g2: f.bl_g2, n2: !!f.bl_n2, id: G.story.h613.current()?.id ?? null }; });
+  check('F15 (ch 11) by the sea\'s gate, nothing drawn but a quiet star on its latch; the knocks the Hint names, done with the ball: twice shuts the sea\'s gate (the Hint and the star move to the kiln), once sets the kiln\'s half open, and the latches\' Hint is over', s.id === 'bl:sea:2' && s.drawn.length === 0 && s.quiet.some((m) => Math.hypot(m[0] - lat.sea[0], m[1] - lat.sea[1]) < 0.3) && accB.out[0] === 'bl:sea:1' && accB.out[1] === 'bl:kiln:1' && accB.out[2] === 'fx_mk_kiln' && accB.g3 === 0 && accB.g2 === 1 && !/^bl:/.test(accB.id || ''), { s, accB });
+  // (chapter 8's picture: the depot's Hint, its three tiers)
+  await stage('evacuation', { ...C8, c8_gilbert: true }, null, { x: -86, z: -72 });
+  await journal(3, true); await pic('f-c8'); await shut();
+} else if (!OLD) {
+  s = await state('network', { c10_started: true });
+  check('F0 old (flow613f): chapter 14\'s Hint is the any-order list (no task picked)', /^c10:mill,valves,light,bore,dome$/.test(await ev(() => game.story.h613.current()?.id)), s);
+}
 
 check('no page error', errs.length === 0, errs.slice(0, 3));
 await browser.close();

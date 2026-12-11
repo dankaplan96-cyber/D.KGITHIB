@@ -748,9 +748,11 @@ export class Ballastra extends ChapterBase {
   }
   // FLOW-613 wave 6: the plaza by a gate's channel head (the sea's at the overflow's head on the plaza's west edge, the
   // kiln's south of the leat's gate, across the gardens' channel), from the latch (gardens.js: GATE3 and GATE2 + 0.9)
+  // (wave 6f: the kiln's place was 0.9 m from the tunnel's hatch (gardens.js HATCH, its door r 0.5): walking onto the star
+  //  took him down the hatch. Now 2.4 m east of the gate, 3.1 m clear of the hatch, still on the plaza by the channel)
   latchPlace(k) {
     const B = this.GD?.ballTargets, L = B?.['gate' + k + 'Latch'];
-    return L ? (k === 3 ? { x: L.x + 4.4, z: L.z + 5.1 } : { x: L.x - 0.9, z: L.z + 5.35 }) : null;
+    return L ? (k === 3 ? { x: L.x + 4.4, z: L.z + 5.1 } : { x: L.x + 1.5, z: L.z + 5.55 }) : null;
   }
   // FLOW-613 wave 6: the two latches as two tasks, each with its own Hint (the gate has no wheel; the red arm across the
   // channel and its mark; the knocks it needs from where it stands now), the one he is nearer first (hint613.js pickRow).

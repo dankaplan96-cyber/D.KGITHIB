@@ -387,6 +387,7 @@ export class Council extends ChapterBase {
   // FLOW-613 wave 6 (the owner, 11.12): the two stamps are got in any order: each its own Hint (who, where, what to do),
   // the one he is near or asked about first (hint613.js pickRow). Oku's, once asked: the mills' brakes, the nearest
   // braked one marked. ?flow613e=old: the generic Hint (the first open row)
+  // (wave 6f: the rows' places are on Zeelich's street (atRoom), so the one he stands near is the one the Hint picks)
   hint() {
     const f = this.f, g = this.game, Z = this.Z, H = this.story.h613;
     if (!FLOW613F || !H || !Z || !this.isCur() || !f.c9_form || f.c9_clerk || this.stamps() >= 2 || this.thread.objective()) return null;
@@ -394,13 +395,13 @@ export class Council extends ChapterBase {
     const who = (id) => { const n = this.npc(id); return inZ && n?.present ? at(n.pos) : null; }, rows = [];
     if (!f.c9_nara) {
       const proof = P207 && this.p207Strip() && f.p207_naraAsk;
-      rows.push({ key: 'nara', id: 'c9:nara:' + (proof ? 'proof' : 'ask'), task: 'c9_sub_nara', dir: proof ? 'h613_c9_proof_dir' : 'h613_c9_nara_dir', place: proof ? 'h613_c9_proof_pl' : 'h613_c9_nara_pl', sol: proof ? 'p207_how_strip' : ['h613_c9_nara_sol', K], mark: proof ? null : who('nara'), at: who('nara') });
+      rows.push({ key: 'nara', id: 'c9:nara:' + (proof ? 'proof' : 'ask'), task: 'c9_sub_nara', dir: proof ? 'h613_c9_proof_dir' : 'h613_c9_nara_dir', place: proof ? 'h613_c9_proof_pl' : 'h613_c9_nara_pl', sol: proof ? 'p207_how_strip' : ['h613_c9_nara_sol', K], mark: proof ? null : who('nara'), at: who('nara'), atRoom: 'zeelich' });
     }
     if (!f.c9_oku) {
       const h = g.hero.pos, braked = f.c9_okuAsk && !this.early() ? Z.mills.filter((m) => !this.freeNow(m)) : [];
       const near = braked.reduce((b, m) => (!b || Math.hypot(m.brake.x - h.x, m.brake.z - h.z) < Math.hypot(b.brake.x - h.x, b.brake.z - h.z) ? m : b), null);
       const st = !f.c9_okuAsk ? 'ask' : near ? 'mills' : 'back';
-      rows.push({ key: 'oku', id: 'c9:oku:' + st, task: 'c9_sub_oku', dir: 'h613_c9_oku_' + st + '_dir', place: 'h613_c9_oku_' + st + '_pl', sol: ['h613_c9_oku_' + st + '_sol', { ...K, ball: g.hud?.key?.('ball') ?? 'F' }], mark: near && inZ ? at(near.brake) : who('oku'), at: near ? at(near.brake) : who('oku') });
+      rows.push({ key: 'oku', id: 'c9:oku:' + st, task: 'c9_sub_oku', dir: 'h613_c9_oku_' + st + '_dir', place: 'h613_c9_oku_' + st + '_pl', sol: ['h613_c9_oku_' + st + '_sol', { ...K, ball: g.hud?.key?.('ball') ?? 'F' }], mark: near && inZ ? at(near.brake) : who('oku'), at: near ? at(near.brake) : who('oku'), atRoom: 'zeelich' });
     }
     return H.pickRow('c9', rows);
   }
