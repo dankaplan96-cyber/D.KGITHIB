@@ -20,6 +20,7 @@ import { SIGNS613 } from './signs613.js';
 import { PLACE325_OLD } from './place325.js';   // (PLACE-325: the Bug St. sign at the garden path's edge)
 import { P117, geo117, tint117 } from './props117.js';   // (ORDER-117: the yard's props rebuilt in Blender; ?props117=old: before)
 import { STALL_OUT612 } from './px612.js';
+import { HEAD613B } from './head613.js';   // (HEAD-613 part 2: two heat posts out from under the awning and the eave, HEAT613B below)
 import { geo613, mat613, K138 } from './props613.js';   // (PROPS-138B: ORDER-138's radio, well, pots, heat posts and awning poles; ?props138b=old: the code-built ones)   // (PX-612 #5: Pippa's stall out past the project's tape ring round the well)
 import { AWNING317, KNOB_IN, knobGeo, ringGeo, rodGeo, capH, capGeo, blockGeo, site } from './fittings.js';   // (AWNING-317: the poles' and posts' fittings)
 const AWNING304_OLD = typeof location !== 'undefined' && /[?&]awning304=old\b/.test(location.search);   // (AWNING-304: the awnings' corner poles, below)
@@ -322,6 +323,11 @@ function bunting(parent, W, lamps) {
 // (POLISH-14 b) where a house's heat post stands: HEAT_POST_OUT m out from its front wall, HEAT_POST_SIDES m beside the
 // door (the first clear of everything by HEAT_POST_R: a pot by the door)
 const HEAT_POST_OUT = 0.45, HEAT_POST_SIDES = [1.45, 1.85, -1.45, -1.85], HEAT_POST_R = 0.32;
+// (HEAD-613 part 2, row 323: two posts stood where whoever warms at them had an ear in the house: the shop's under its
+//  awning (the canvas 0.87 m out, Brix's ear in it), the quay house's under its eave (Marda's ear in the wall). Each stands
+//  this far out from its wall instead (the shop's still on its terrace, 1.52 m deep), on the same side of the door;
+//  the collider goes with it; walkrounds.js brix_warm, marda_warm and felix_warm stand by them. `?head613b=old`: 0.45)
+const HEAT613B = HEAD613B ? { shop: 1.15, wing2: 1.1 } : {};
 function heatPosts(parent, W, spots) {
   const { H, physics } = W;
   const teal = mat('#2c7f86', 0.45, { metalness: 0.35 }), brass = mat('#c89a3c', 0.35, { metalness: 0.6 });
@@ -897,8 +903,8 @@ export function buildTown(scene, W) {
   //  out from the wall and turned in toward the doorway on most houses (the door off the middle): just where the Follow
   //  camera stands for the first second out of a door, so it filled the frame's lower right on the way out.)
   W.heatPosts = heatPosts(scene, W, [
-    ...W.houses.filter((hs, i) => HOUSES[i].heat !== false).map((hs) => {
-      const nx = Math.sin(hs.ry), nz = Math.cos(hs.ry), y = H(hs.door.x, hs.door.z), o = HEAT_POST_OUT - 0.75;
+    ...W.houses.map((hs, i) => [hs, HOUSES[i]]).filter(([, hd]) => hd.heat !== false).map(([hs, hd]) => {
+      const nx = Math.sin(hs.ry), nz = Math.cos(hs.ry), y = H(hs.door.x, hs.door.z), o = (HEAT613B[hd.id] ?? HEAT_POST_OUT) - 0.75;
       const at = (s) => [hs.door.x + nx * o - nz * s, hs.door.z + nz * o + nx * s];
       const free = ([x, z]) => !physics.near(x, z).some((c) => c.enabled && c.top > y + 0.2 && physics._inside(c, x, z, HEAT_POST_R));
       return HEAT_POST_SIDES.map(at).find(free) ?? at(HEAT_POST_SIDES[0]);

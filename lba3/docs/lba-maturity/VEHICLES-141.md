@@ -61,3 +61,9 @@ Guard: `tests/vehicles141.mjs` (old vs new per area, colliders, cart seats, draw
 
 - Built in Blender 5.3; nothing over budget. Faces checked in the review shots (the deck facing was fixed after the first shot).
 - Not run: no game run, no in-place shots, no measurements (Blender work only, as asked).
+
+## Hull paint (registry 323)
+
+`paint141(g, to, from, isPaint, hull)`: with `hull = { hex, keepAbove }` the hull's wood is blended toward the boat's colour
+(`HULL141` 0.9, lightness kept), so the kit Ballastra and Knartas skiffs read in their old colours again. Same `?vehicles141=old`
+switch. Pictures `captures/head613b/{ballastra,knartas}-skiffs*.jpg`; HEAD-613.md part 2.

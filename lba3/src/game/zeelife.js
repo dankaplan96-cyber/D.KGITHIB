@@ -26,6 +26,7 @@ import { stepMat } from '../engine/textures.js';   // (P139a: ?fortstairs=calm)
 import { crystalMats, gemGeo } from './crystallook.js';
 import { tm, pm, ctex, bbox, boxUV, cyl, lathe, Batch, compose, tint, cached } from './kit.js';
 import { capM, glassM } from './props-esmer.js';
+import { HEAD613B } from './head613.js';   // (HEAD-613 part 2: the heat box on a stand of its own, HEATBOX below)
 import { POLE512_OLD } from './signface512.js';   // (POLE-512: the watch house ladder leans on the cornice's lip)
 
 const Y0 = 6.0;
@@ -38,7 +39,12 @@ const STAIR = { x: X0 - 0.55, n: 10, deep: 0.5, z0: Z1 + 0.9 };   // up the west
 const FLUE = { x: X1 - 0.75, z: Z1 - 0.75, s: 0.7, h: 1.1 };  // the oven's flue stack in the roof's street corner (seen from the street)
 const SPARE = { x: X1 - 0.75, z: Z0 + 0.75 };                 // Bzizz's other crates (the north-east corner)
 const BROKEN = { x: X1 + 1.6, z: FLUE.z - 0.7 };              // where a crate knocked off the roof lands
-const HEATBOX = { x: X1 + 0.16, z: Z1 - 0.95 };
+// (HEAD-613 part 2, row 323: the heat box hung on the east wall 1.05 m up, and Fennick tended it kneeling 0.5 m from the
+//  wall: his head and trunk went into the wall and its plinth. It stands on the ground now, 1.25 m out from the wall and
+//  1.25 m further along it (`free`: two squat housings 0.5 m high with one collider, the gauge and the lamp on its east face, the feed
+//  run on the ground to its north face), clear of everything above and behind it; story/zeelife.js fen_box follows it.
+//  `?head613b=old`: on the wall as before)
+export const HEATBOX = HEAD613B ? { x: X1 + 1.25, z: Z1 - 2.2, free: true } : { x: X1 + 0.16, z: Z1 - 0.95 };
 const BURROW = { x: -31.6, z: 9.3 };
 const FLOWERS = { x: -20.0, z: 12.6 };
 const LIT = [[15.6, -6.4], [-20.6, -8.0], [9.2, 8.3]];
@@ -46,7 +52,8 @@ const DARK = [[-42.4, -7.2, 'pelleck'], [-36.2, 7.5, 'sw'], [-29.9, 8.0, 'burrow
 const CROSS = { x: 16.0 };
 // the heat feed: from the depot fence, under the street, to the bakehouse's heat box
 const FEED = [[CROSS.x, 8.75], [CROSS.x, 3.7]];
-const FEED2 = [[CROSS.x, -3.7], [CROSS.x, -6.1], [15.0, -7.4], [X1 + 0.22, -8.6], [X1 + 0.22, HEATBOX.z]];
+const FEED2 = HEATBOX.free ? [[CROSS.x, -3.7], [CROSS.x, -6.1], [15.0, -7.4], [HEATBOX.x, -8.6], [HEATBOX.x, HEATBOX.z + 0.52]]
+  : [[CROSS.x, -3.7], [CROSS.x, -6.1], [15.0, -7.4], [X1 + 0.22, -8.6], [X1 + 0.22, HEATBOX.z]];
 
 export function zlClear(x, z, pad = 0.5) {
   if (x > X0 - 2.2 - pad && x < X1 + 3.0 + pad && z > Z0 - 1.2 - pad && z < Z1 + 2.2 + pad) return true;   // the watch house, stair, counter
@@ -173,9 +180,23 @@ export function buildZeelichLife({ group, col, W, updaters, domeTex, pelleck: PH
     for (const s of [-1, 1]) B.add(bbox(0.08, 0.9, 0.5, 0.02, 1), C.planks, HATCH.x + s * 0.75, Y0 + 0.45, Z1 + 0.5);
     col({ type: 'box', x: HATCH.x, z: Z1 + 0.5, hw: 0.92, hd: 0.3, rot: 0, top: Y0 + 0.98, noStand: true, seeThrough: true });
     // the project's heat box on the east wall, the feed's last metre up to it, a gauge
+    const gauge = () => cached('zlgauge', () => compose([[tint(cyl(0.1, 0.1, 0.05, 14).rotateZ(Math.PI / 2), BRASS)], [tint(new THREE.CircleGeometry(0.075, 12).rotateY(Math.PI / 2), '#f4f0e0'), 0.028, 0, 0]], true));
+    if (HEATBOX.free) {
+      // (HEAD-613 part 2: on the ground, on a teal foot a little wider than it; the feed comes in low on its north face)
+      //  Two housings a hand's width apart, the feed in the north one, a copper bridge low along their backs: a kneeling
+      //  worker's hands go to their tops and a Grobo's trunk hangs between them (one wide box had it in its top)
+      for (const sz of [-1, 1]) {
+        B.add(tint(bbox(0.5, 0.08, 0.33, 0.02, 1), TEAL), C.MVC, HEATBOX.x, Y0 + 0.04, HEATBOX.z + sz * 0.4);
+        B.add(tint(bbox(0.42, 0.42, 0.25, 0.03, 1), TEAL), C.MVC, HEATBOX.x, Y0 + 0.29, HEATBOX.z + sz * 0.4);
+      }
+      rodT(B, [HEATBOX.x - 0.13, Y0 + 0.16, HEATBOX.z - 0.29], [HEATBOX.x - 0.13, Y0 + 0.16, HEATBOX.z + 0.29], 0.06, COPPER, C.MVC, 10);
+      B.add(gauge(), C.MVC, HEATBOX.x + 0.23, Y0 + 0.3, HEATBOX.z + 0.4);
+      col({ type: 'box', x: HEATBOX.x, z: HEATBOX.z, hw: 0.25, hd: 0.57, rot: 0, top: Y0 + 0.5, noStand: true, seeThrough: true });
+    } else {
     B.add(tint(bbox(0.34, 0.62, 0.52, 0.04, 1), TEAL), C.MVC, HEATBOX.x, Y0 + 1.05, HEATBOX.z);
     B.add(tint(cyl(0.09, 0.09, 0.75, 10), COPPER), C.MVC, X1 + 0.22, Y0 + 0.38, HEATBOX.z - 0.0);
-    B.add(cached('zlgauge', () => compose([[tint(cyl(0.1, 0.1, 0.05, 14).rotateZ(Math.PI / 2), BRASS)], [tint(new THREE.CircleGeometry(0.075, 12).rotateY(Math.PI / 2), '#f4f0e0'), 0.028, 0, 0]], true)), C.MVC, HEATBOX.x + 0.19, Y0 + 1.18, HEATBOX.z + 0.12);
+    B.add(gauge(), C.MVC, HEATBOX.x + 0.19, Y0 + 1.18, HEATBOX.z + 0.12);
+    }
     // the guards' stair up the west wall: solid treads (no seam to drop through, can't be walked under) and a
     // stepped balustrade on its open side and at its top
     const rise = WH.h / STAIR.n;
@@ -212,7 +233,8 @@ export function buildZeelichLife({ group, col, W, updaters, domeTex, pelleck: PH
   // the heat box's lamp: red while it has shut itself off, green when it runs
   const lampM = pm('#401010', 0.4, { emissive: '#ff3020', emissiveIntensity: 1.6 });
   const lamp = new THREE.Mesh(cached('zllamp', () => new THREE.SphereGeometry(0.06, 10, 8)), lampM);
-  lamp.position.set(HEATBOX.x + 0.17, Y0 + 1.25, HEATBOX.z - 0.12); DG.add(lamp);
+  if (HEATBOX.free) lamp.position.set(HEATBOX.x + 0.21, Y0 + 0.36, HEATBOX.z - 0.4); else lamp.position.set(HEATBOX.x + 0.17, Y0 + 1.25, HEATBOX.z - 0.12);
+  DG.add(lamp);
   const glowM = pm('#3a2018', 0.6, { emissive: '#ff8a30', emissiveIntensity: 0 });
   const glow = new THREE.Mesh(cached('zlglow', () => { const s = new THREE.Shape(); s.moveTo(-0.38, 0); s.lineTo(0.38, 0); s.lineTo(0.38, 0.22); s.absarc(0, 0.22, 0.38, 0, Math.PI, false); s.closePath(); return new THREE.ShapeGeometry(s, 12); }), glowM);
   glow.position.set(HATCH.x, Y0 + HATCH.y + 0.05, Z1 + 0.045); DG.add(glow);

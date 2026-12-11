@@ -67,3 +67,38 @@ tavi_shelf) have the camera inside a wall and show little; Dot, Yarra, Fennick, 
 
 `HEAD613=old` and default: `STATES=0 SERVE=1 GAR=0 AREAS=zeelich,hamalayi,bazoo,ticket,tavern,terminal
 ONLY='^well/.*/(mrbazoo|zr_fennick|gurt|brix|rollo|dot|zr_yarra|marda|tavi)$' node tests/gar613.mjs`.
+
+## Part 2 (registry 323, v237): the props moved, not the people
+
+Switch `?head613b=old` (`HEAD613B` in head613.js; on by default). Bodies, sizes, heads and story-giver spots are unchanged.
+Evidence: automated runtime only (SwiftShader).
+
+| Person, stop | Cause | Prop old → new (world x, z) | Stop old → new | Held cm before → after |
+|---|---|---|---|---|
+| Fennick, fen_box | Head and trunk in the watch house's wall and plinth (not a roof) | Heat box (13.56, -10.15) local, on the wall → (14.65, -11.4), free-standing in the yard: two teal housings with a copper bridge, gauge and lamp; pipe rerouted, collider moved (zeelife.js `HEATBOX`) | (2413.88, -10.10) → (2415.4, -11.4) | 91.6 → 0 |
+| Gurt, gurt_ship | Trunk in the shuttle's hull at its widest (3.55 m at 1.7-1.9 m up) | The shuttle stays; his work spot goes round it to r 4.45, turned 0.4 rad (roomlife.js `GURT613B`) | (7.37, 38.43, a 5.442) → (7.82, 38.04, a 5.842) | 82.0 → 0 |
+| Brix, brix_warm | Ear in the shop's awning | Shop heat post 0.45 → 1.15 m from the wall: (-33.25, 0.35) → (-33.95, 0.35) (town.js `HEAT613B`) | (-33.25, 1.25) → (-34.67, -0.21) | 67.5 → 0 |
+| Marda, marda_warm | Ear in the quay house's eave; hands 34.8 cm off | Quay house (wing2) heat post 0.45 → 1.1 m: (-100.55, 31.25) → (-100.55, 31.9) | (-101.42, 31.48) → (-100.42, 32.76); Felix's felix_warm shares it | 35.5 → 0 (hands 0.1 cm) |
+
+Both heat-post paths (kit `heatPost` and `?props138b=old`) take the new spot; the collider (cyl r 0.2) uses the post's x, z;
+still 13 posts, the gem spot kept. Hand gaps after: Fennick 0.8, Gurt 2.3, Brix 4.4, Marda 0.1 cm. Fennick has a 16.1 cm
+peak on the way in (frame 15, the guard lifts it to 0); it was 133.6.
+
+Runs (one at a time):
+- `HEAD613B=old STATES=0 SERVE=1 GAR=0 AREAS=zeelich,terminal ONLY='^well/.*/(zr_fennick|gurt|brix|marda|felix)$' SWEEP_OUT=before.json node tests/gar613.mjs`: FAIL (4 held: 91.6, 82.0, 67.5, 35.5).
+- The same without `HEAD613B`, `BASE=before.json`: PASS 3/3; fixed brix_warm, marda_warm, gurt_ship (fen_box held 0 too).
+- `SERVE=1 ATS='citadel:-34.67,-0.21,2.72;citadel:-100.42,32.76,2.30;citadel:7.82,38.04,2.45;zeelich:2415.4,-11.4,6.0' MAXR=10 node tests/stuck-sweep.mjs`
+  (`ATS`, new: several patches in one run): 913 / 658 / 782 / 985 cells, 0 trapped. One new 58° notch at citadel
+  (8.76, 47.07), between two cargo crates near gurt_cargo that this change does not touch (source only: no collider moved
+  there); open for the building owner. The 74° and 72° notches by the shop and quay are listed, not judged, and are not the posts.
+
+Pictures (deviceScaleFactor 2, same camera; `-old` = `?head613b=old`): `captures/head613b/<who>-<stop>[-old].jpg`.
+The skiff pictures `ballastra-skiffs*`/`knartas-skiffs*` show the VEHICLES-141 paint fix below (their `-old` shots were
+taken on the build before it).
+
+Skiff paint (VEHICLES-141, `?vehicles141=old`): `paint141` only scaled the red strake, so the kit Ballastra and Knartas
+skiffs showed as bare wood. It now blends the hull's wood vertices toward the boat's colour (`HULL141` 0.9, shading kept
+by each vertex's lightness), Knartas below the gunwale (keepAbove 0.8). Ballastra keeps its colour per hull; Knartas: red,
+teal, ochre, purple again. No model swapped.
+
+Not done: no full gar613 or stuck-sweep; no place-scan entry for the shop post's new spot; no play test.

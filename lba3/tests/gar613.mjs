@@ -15,7 +15,7 @@
 //      Check: no case's head past a surface by more than CLIP m once the pose is in, unless ?gar613=old has it as deep
 //      (BASE: a ?gar613=old SWEEP_OUT; default tests/gar613-known.json, ?gar613=old's states 0 and 2, 7.12) or the layer
 //      did not move that head; none deeper on the way in; nothing stood down that old has working.
-// Env: OLD=1 runs with ?gar613=old (the old behaviour: the checks report what was); GAR=0 skips A; SWEEP=0 skips B; STATES=0,1 (no-air's
+// Env: OLD=1 runs with ?gar613=old (the old behaviour: the checks report what was); HEAD613B=old: ?head613b=old; GAR=0 skips A; SWEEP=0 skips B; STATES=0,1 (no-air's
 // state indices; default 0,2: the dry town and the water back, Citadel); AREAS=… (areas built; default none beyond
 // Citadel: ALL=1 builds every area, as no-air); ONLY=<regexp on state/scene/who>; SHOTS=dir: close-ups of Garrick
 // (and SWEEP_SHOTS=<regexp on who@stop>: of those sweep cases); PROBE=who:stop[:state]: any resident, as Garrick.
@@ -25,7 +25,8 @@ import { fileURLToPath } from 'node:url';
 import fs from 'node:fs';
 import path from 'node:path';
 const { check, done } = checker({ info: 'always' });
-const OLD = !!process.env.OLD, Q = (OLD ? '&gar613=old' : '') + (process.env.HEAD613 === 'old' ? '&head613=old' : '');   // (HEAD613=old: ?head613=old, the stops as GAR-613 left them)
+const OLD = !!process.env.OLD, Q = (OLD ? '&gar613=old' : '') + (process.env.HEAD613 === 'old' ? '&head613=old' : '')
+  + (process.env.HEAD613B === 'old' ? '&head613b=old' : '');   // (HEAD613=old: ?head613=old, the stops as GAR-613 left them; HEAD613B=old: ?head613b=old, the props as HEAD-613 part 1 left them)
 const CLIP = +(process.env.CLIP || 0.02);
 const SHOTS = process.env.SHOTS; if (SHOTS) fs.mkdirSync(SHOTS, { recursive: true });
 const measure = (name, info) => console.log('MEASURE ' + name, JSON.stringify(info));
@@ -154,14 +155,14 @@ await boot(null);
 for (const pr of (process.env.PROBE || '').split(',').filter(Boolean)) {
   const [who, id, st = 'well'] = pr.split(':');
   const r = await garrick(id, [st, st === 'project' ? { c1_water: true, c1_veskGone: true } : {}], 1 / 30, !!SHOTS, who);
-  if (SHOTS) await shoot(path.join(SHOTS, `${who}-${id}${OLD || process.env.HEAD613 === 'old' ? '-old' : ''}.png`));
+  if (SHOTS) await shoot(path.join(SHOTS, `${who}-${id}${OLD || process.env.HEAD613 === 'old' || process.env.HEAD613B === 'old' ? '-old' : ''}.png`));
   measure(`probe ${who}@${id}`, r);
 }
 for (const [id, state, want] of process.env.GAR === '0' ? [] : STOPS) {
   for (const dt of id === 'gar_draw' ? [1 / 30] : [1 / 30, 1 / 60, 1 / 120]) {
     const shot = !!SHOTS && dt === 1 / 30;
     const r = await garrick(id, state, dt, shot, 'garrick', id !== 'gar_draw' && dt === 1 / 30);
-    if (shot) await shoot(path.join(SHOTS, `${id}${OLD || process.env.HEAD613 === 'old' ? '-old' : ''}.png`));
+    if (shot) await shoot(path.join(SHOTS, `${id}${OLD || process.env.HEAD613 === 'old' || process.env.HEAD613B === 'old' ? '-old' : ''}.png`));
     const hz = Math.round(1 / dt);
     measure(`${id} @${hz}`, r);
     A[id + hz] = r;
@@ -331,7 +332,7 @@ if (SWEEP) {
     const t0 = Date.now();
     const r = await runState(key, flags);
     for (const o of r.out) {
-      if (o.shotUrl && SHOTS) fs.writeFileSync(path.join(SHOTS, `${o.who}-${o.stop}${OLD || process.env.HEAD613 === 'old' ? '-old' : ''}.jpg`), Buffer.from(o.shotUrl.split(',')[1], 'base64'));
+      if (o.shotUrl && SHOTS) fs.writeFileSync(path.join(SHOTS, `${o.who}-${o.stop}${OLD || process.env.HEAD613 === 'old' || process.env.HEAD613B === 'old' ? '-old' : ''}.jpg`), Buffer.from(o.shotUrl.split(',')[1], 'base64'));
       delete o.shotUrl; rows.push({ state: tag, ...o });
       if (o.search) console.log(`SEARCH ${o.who}@${o.stop} ${o.anim} held ${o.held} at ${o.x},${o.z},${o.a} -> ${JSON.stringify(o.search)}`);
     }

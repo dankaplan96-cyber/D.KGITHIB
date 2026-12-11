@@ -766,7 +766,7 @@ export const fadeTex = (side = 'x0') => ctex('efade' + side, 64, 64, (x, S) => {
 // (VEHICLES-141: ORDER-141's cloudSkiff in the same frame, along z, deck 0.5, the mast at z 0.3: a planked hull with a
 //  painted strake, thwarts, the furled sail on its boom; red, teal-blue and ochre pieces by the old colour, the purple
 //  one painted from the red. ?vehicles141=old: the lathe hull, the rail, the deck, the mast and the sail)
-const skiff141 = (color) => { const k = cloudSkiff141(color); return paint141(geo613(KEY141, k.name), k.paint, '#c84a3a'); };
+const skiff141 = (color) => { const k = cloudSkiff141(color); return paint141(geo613(KEY141, k.name), k.paint, '#c84a3a', undefined, { hex: k.hull, keepAbove: 0.8 }); };   // (VEHICLES-141 paint, row 323: the planking in the old hull's colour too; the mast, boom and sail above 0.8 m kept)
 export function mooredSkiff(P, { color = '#c84a3a' } = {}) {
   const kg = skiff141(color);
   if (kg) { P.add(kg, mat613()); return P; }

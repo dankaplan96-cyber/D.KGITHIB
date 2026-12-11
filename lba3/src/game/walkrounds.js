@@ -23,6 +23,7 @@ import { ZEELICH_SEATS } from './zeelich.js';
 import { ZED_RINGS, ZED_DOOR, CRAB_POT, FELIX_FISH, FELIX_SELL, ZED_COLORS, FELIX_COLORS } from './npcs179world.js';
 import { stopCut203 } from './clutter203.js';   // (CLUTTER-203's second pass: two stops at the well left out)
 import { DENSE512 } from './dense512.js';
+import { HEAD613B } from './head613.js';   // (HEAD-613 part 2: the shop's and the quay house's heat posts moved out, town.js HEAT613B)
 import { SIGNREAD612, UME612 } from './sweep612.js';   // (SUITE-SWEEP-612: Marda reads the lane's board where DENSE-512 put it)
 
 const A = (x0, z0, x1, z1) => Math.atan2(x1 - x0, z1 - z0);
@@ -30,6 +31,10 @@ const A = (x0, z0, x1, z1) => Math.atan2(x1 - x0, z1 - z0);
 // and the seat's front edge, as walkers.js BENCH_RED
 const ZEELICH_BENCH = { seatY: 0.53, back: -0.25, front: 0.245 };
 const D = (id, x, z, o) => ({ id, x, z, act: 'stand', ...o });
+// (HEAD-613 part 2, row 323: the quay house's heat post 1.1 m out from its wall, town.js HEAT613B, at (-100.55, 31.9):
+//  Marda and Felix warm at it from its far side from the house, toward the bench, facing the house and the alley at a
+//  slant, the post at the right hand's reach; their ears clear the wall and the eave. It was 0.45 m out, under the eave)
+const QUAY_WARM = [-100.42, 32.76, -101.06, 32.12];
 
 // the bench nearest a point, as { slot (where it stands to sit down), seat (where it sits), a (the way it faces seated) }
 function seatAt(W, x, z, list = W.seats) {
@@ -124,7 +129,7 @@ export function citadelRoster(game) {
       look('felix_pot', CRAB_POT.x, CRAB_POT.z + 0.75, CRAB_POT.x, CRAB_POT.z, [6, 9], { act: 'tend', carry: 'basket', stage: [0, 1] }),
       look('felix_sell', FELIX_SELL.x, FELIX_SELL.z, FELIX_SELL.tx, FELIX_SELL.tz, [6, 9], { act: 'put', carry: null, stage: [0, 1] }),
       bench('felix_bench', -94.4, 30.3, [20, 30], { stage: [0, 1] }),
-      look('felix_warm', -101.42, 31.48, -100.55, 31.25, [8, 12], { stage: 1, act: 'warm' }),
+      HEAD613B ? look('felix_warm', ...QUAY_WARM, [8, 12], { stage: 1, act: 'warm' }) : look('felix_warm', -101.42, 31.48, -100.55, 31.25, [8, 12], { stage: 1, act: 'warm' }),
       look('felix_boat', FELIX_FISH.x, FELIX_FISH.z, FELIX_FISH.x - 4, FELIX_FISH.z + 1, [30, 45], { stage: 2, gest: ['nod'] }),   // (at his fishing place, turned to the pier)
       bench('felix_wait', -94.4, 30.3, [16, 24], { stage: 2 }),
     ]) },
@@ -138,7 +143,8 @@ export function citadelRoster(game) {
     ]) },
     { id: 'brix', char: 'desertTrader', tint: '#e8e4f0', speed: 0.8, start: 0, color: '#b8d8a0', stops: ok([
       bench('brix_benchE', -35.8, 2.6, [28, 44]),
-      look('brix_warm', -33.25, 1.25, -33.25, 0.35, [10, 16], { stage: 1, act: 'warm', gest: ['sigh'] }),   // (the shop's heat post, once it is lit; POLISH-14 b: by the shop's wall north of the door now, he stands on its far side from the door, town.js)
+      HEAD613B ? look('brix_warm', -34.67, -0.21, -33.77, 0.02, [10, 16], { stage: 1, act: 'warm', gest: ['sigh'] })   // (HEAD-613 part 2: the post 1.15 m out from the wall, out from under the awning; he stands on the square's side of it, toward the door, the post at his right hand's reach, his ears clear of the canvas)
+        : look('brix_warm', -33.25, 1.25, -33.25, 0.35, [10, 16], { stage: 1, act: 'warm', gest: ['sigh'] }),   // (the shop's heat post, once it is lit; POLISH-14 b: by the shop's wall north of the door now, he stands on its far side from the door, town.js)
       !stopCut203('brix_well') && look('brix_well', -39.4, -7.6, WELL.x, WELL.z, [6, 10], { gest: ['sigh', 'shrug'] }),   // (CLUTTER-203, the user 30.11: left out; ?clutter203=old keeps it)
       bench('brix_lane', -47.8, 19.5, [28, 44]),
       look('brix_pump', -45.6, 58.6, -42, 65, [8, 12]),
@@ -206,7 +212,7 @@ export function citadelRoster(game) {
       bench('marda_b1', -67.9, 28.4, [18, 26]),
       look('marda_mid', -82.0, 36.0, -90, 33, [5, 8], { act: 'rest' }),
       look('marda_gate', -95.8, 37.4, -102, 36, [6, 9]),
-      look('marda_warm', -101.42, 31.48, -100.55, 31.25, [8, 12], { stage: 1, act: 'warm', gest: ['sigh'] }),   // (the quay house's heat post; POLISH-14 b: by its front wall now, she stands on its far side from the door, town.js)
+      HEAD613B ? look('marda_warm', ...QUAY_WARM, [8, 12], { stage: 1, act: 'warm', gest: ['sigh'] }) : look('marda_warm', -101.42, 31.48, -100.55, 31.25, [8, 12], { stage: 1, act: 'warm', gest: ['sigh'] }),   // (the quay house's heat post; POLISH-14 b: by its front wall now, she stands on its far side from the door, town.js)
       bench('marda_b2', -94.4, 30.3, [18, 26]),
     ]) },
     { id: 'tobb', char: 'farmerC', tint: '#ffffff', speed: 1.0, start: 0, color: '#e8a860', stops: ok([
