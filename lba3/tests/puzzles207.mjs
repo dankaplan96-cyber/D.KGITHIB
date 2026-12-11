@@ -105,9 +105,13 @@ const useL = (what) => ev((what) => {
   // (a mark: walked up to and faced first, as a player does; the prompt there is the mark's, not a dial's or the mic's)
   let first = null;
   if (typeof what === 'number' || what === 'log') { P.go(m.sx, m.sz, { tol: 0.35 }); P.face(m.mx, m.mz); first = P.target()?.kind ?? null; const c = R.group.position, h = G.hero.pos; first += ' @' + Math.round((Math.atan2(h.x - c.x, h.z - c.z) * 180 / Math.PI + 360) % 360) + 'deg r' + Math.hypot(h.x - c.x, h.z - c.z).toFixed(2); }
-  const u = P.use(m.x, m.z, { kind, near: 0.6, closeup: what === 'mic' ? 'keep' : 'use' });
+  const dial = /^dial(\d)$/.exec(what);
+  const u = P.use(m.x, m.z, { kind, near: 0.6, closeup: what === 'mic' || dial ? 'keep' : 'use' });
   let cu = u.closeup;
-  if (what === 'mic' && G.closeup613) { cu = P.cu(G.story.cur.dials?.length ?? 3); P.cuClose(); }   // (the Broadcast: after the three dials)
+  // (the mic: its Broadcast, after the three dials; a dial: that dial picked in the close-up and turned, whichever dial's
+  //  prompt opened it: from dial 3's spot the prompt can be dial 2's, as a player would see and pick the right one)
+  if (what === 'mic' && G.closeup613) { cu = P.cu(G.story.cur.dials?.length ?? 3); P.cuClose(); }
+  else if (dial && G.closeup613) { cu = P.cu(+dial[1] - 1); P.cuClose(); }
   const capSaid = cu?.texts || [];
   for (let i = 0; i < 40 && (G.trans || G.state !== 'play'); i++) { G.step(0.1); if (G.state === 'dialog') P.settle(); }
   const f = G.flags;
@@ -181,7 +185,7 @@ if (ONLY.includes('A')) {
   const dOff = await roomView();
   await shot('a-off-0-room');
   is('A: the save taken mid-puzzle ON, loaded OFF: the segment again with the old riddle ("what wakes us"), no marks and no log in the room, no marks or log line in the objective', { room: x1.room, said: short(x1.said), marks: x1m, obj: x1.obj }, (v) => v.room === 'lighttop' && has(x1.said, /what wakes us/) && !has(x1.said, /old keeper/) && v.marks === 0 && !/marks|keeper's log/i.test(v.obj));
-  is('A: the draws in the lamp room from the stair, ON against OFF (the same path: S1 continued, the segment again): the marks add at most one merged mesh and 3 draws', { on: dOn, off: dOff, d: dOn.calls - dOff.calls, dm: dOn.meshes - dOff.meshes }, (v) => Math.abs(v.d) <= 3 && v.dm <= 1);
+  is('A: the draws in the lamp room from the stair, ON against OFF (the same path: S1 continued, the segment again): the keeper\'s log adds at most three meshes and 3 draws', { on: dOn, off: dOff, d: dOn.calls - dOff.calls, dm: dOn.meshes - dOff.meshes }, (v) => Math.abs(v.d) <= 3 && v.dm <= 3);   // (LOGBOOK-613: the keeper's log on the desk in place of the window marks: at most 3 meshes, still 3 draws at most)
   const xw = await useL('mic');
   is('A OFF INPUT: a first wrong broadcast: Baldino gives the order at once (the old way)', { ...xw, said: short(xw.said) }, (v) => has(xw.said, /Sun, wave, star/) && v.wrong === 1);
   await useL('dial1');   // (mid-puzzle, OFF)
