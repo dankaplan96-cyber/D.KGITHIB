@@ -225,6 +225,8 @@ export class Chapter3 extends ChapterBase {
         if (f.c3_cooled) return { close: true };
         if (!reach(v)) return ['hero', v.y ? 'cuw2_c3_up' : 'cuw2_c3_down'];
         const said = this.turnValve(v);
+        // (the drive starving is a long spoken warning, said once: the screen closes and he says it in play)
+        if (said === 'c3_starve') return { close: true, then: () => this.chain([['hero', said]]) };
         if (said) return ['hero', said];
         if (good()) return { close: true, then: () => this.checkCooling() };
         return [null, v.open ? 'c3_toast_valve_open' : 'c3_toast_valve_closed', { v: v.id }];

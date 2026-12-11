@@ -495,7 +495,7 @@ export class FeedThread {
         { value: (st.spin || 0) * Math.PI / 2, num: '', rim: '#c8302a' },
       ],
       turn: (k) => {
-        if (k === 0) return ['miraradio', 'fd_mira_ask'];
+        if (k === 0) return null;   // (the gauge: read, not turned)
         if (st.busy) return { close: true };
         this.turnWheel(p);
         return st.busy ? { close: true } : null;
