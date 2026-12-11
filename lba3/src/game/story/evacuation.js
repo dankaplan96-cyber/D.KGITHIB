@@ -18,7 +18,7 @@ import { crossByShip } from '../travelfilm.js';
 import { LaneThread } from './laneline.js';
 import { PX612 } from '../px612.js';   // (PX-612 #1, #11: the next step findable; Vesk's broadcast on the screen's voice)
 import { t } from '../i18n.js';
-import { FLOW613C } from '../hint613.js';   // (FLOW-613 wave 3: the depot gap's own Hint)
+import { FLOW613C, FLOW613E } from '../hint613.js';   // (FLOW-613 wave 3: the depot gap's own Hint; wave 6: one for each open task)
 import { WEDGE613 } from '../wedge613.js';   // (WEDGE-613: a barrier's end by a lamp post)
 import { TEXT613 } from '../text613.js';   // (TEXT-613: Twinsen's recap of Vesk's broadcast left out; ?text613=old puts it back)
 import { CLUTTER613 } from '../clutter613.js';   // (CLUTTER-613 part 2: `?clutter613=old`)
@@ -604,13 +604,47 @@ export class Evacuation extends ChapterBase {
   // lever (or the fortress is done); its timed line is this hint's solution, so the generic hint never borrows it for
   // the fortress's step (hintNudges)
   hint() {
+    if (FLOW613E) return this.rowHint();
     const f = this.f, h = this.game.hero;
     if (!FLOW613C || !this.isCur() || !f.c8_gap || f.c8_depot || this.squeeze || !this.outdoors()) return null;
     const p = DEPOT_F.at(1.9, 0), d = Math.hypot(h.pos.x - p.x, h.pos.z - p.z), dl = Math.hypot(h.pos.x - FORT.lever.x, h.pos.z - FORT.lever.z);
     if (!f.c8_fort && dl < d) return null;
     return { id: 'c8:gap', dir: 'h613_c8_gap_dir', place: 'h613_c8_gap_pl', sol: 'c8_nudge_kids', mark: null };
   }
-  get hintNudges() { return FLOW613C ? ['c8gap'] : []; }
+  get hintNudges() { return FLOW613C ? (FLOW613E ? ['c8gap', 'c8pump'] : ['c8gap']) : []; }
+  // FLOW-613 wave 6 (the owner, 11.12): the town's open tasks (Gilbert, the fortress, the depot, Mira, Pippa) and, as Zoé,
+  // the three farms are done in any order: each has its own Hint (a reason, the place and its mark, the action), and the
+  // journal helps with the task he is at or asked about (hint613.js pickRow; "Other task" goes round the rest). The
+  // depot's gap keeps wave 3's lines and no mark (marking Lulu would give the answer). ?flow613e=old: wave 3's hint
+  rowHint() {
+    const f = this.f, g = this.game, W = this.W, H = this.story.h613;
+    if (!H || !this.isCur() || !f.c8_started || this.ev.objective()) return null;
+    const K = { k: g.hud?.key?.('interact') ?? 'E' }, B = { ball: g.hud?.key?.('ball') ?? 'F' };
+    const at = (p) => (p && Number.isFinite(p.x) ? { x: p.x, z: p.z } : null);
+    const who = (id, fb) => { const n = this.npc(id); return at(n?.present ? n.pos : fb); };
+    const rows = [];
+    if (f.c8_zoeStart && !f.c8_zoeDone) {
+      if (this.farmsDone() >= 3) return null;
+      FARMS.forEach((p, i) => { if (!f['c8_' + p.id]) { const q = who(p.id, p); rows.push({ key: p.id, id: 'c8:' + p.id, task: 'n_' + p.id, dir: 'h613_c8_farm_dir', place: 'h613_c8_farm' + (i + 1) + '_pl', sol: ['h613_c8_farm_sol', { name: t('n_' + p.id), ...K }], mark: q, at: q }); } });
+      return H.pickRow('c8farms', rows);
+    }
+    if (!f.c8_home || this.townDone()) return null;
+    if (!f.c8_gilbert) { const q = who('gilbert'); rows.push({ key: 'gil', id: 'c8:gil', task: 'c8_sub_gilbert', dir: 'h613_c8_gil_dir', place: 'h613_c8_gil_pl', sol: ['h613_c8_gil_sol', K], mark: q, at: q }); }
+    else {
+      if (!f.c8_fort) {
+        const st = !f.c8_dry ? 'lever' : this.pumpStep() ? 'pump' : 'full', m = at(st === 'pump' ? this.pumpAt : FORT.lever);
+        rows.push({ key: 'fort', id: 'c8:fort:' + st, task: PX612 && this.pumpStep() ? ['c8_sub_pump', { n: f.c8_pump || 0 }] : 'c8_sub_fort', dir: 'h613_c8_' + st + '_dir', place: st === 'pump' ? 'h613_c8_pump_pl' : 'h613_c8_lever_pl', sol: ['h613_c8_' + st + '_sol', K], mark: m, at: at(FORT.lever) });
+      }
+      if (!f.c8_depot && !this.squeeze) {
+        const d = at(DEPOT_F.at(1.9, 0));
+        rows.push(f.c8_gap ? { key: 'depot', id: 'c8:gap', task: 'c8_sub_bar', dir: 'h613_c8_gap_dir', place: 'h613_c8_gap_pl', sol: 'c8_nudge_kids', mark: null, at: d }
+          : { key: 'depot', id: 'c8:wheel', task: 'c8_sub_depot', dir: 'h613_c8_wheel_dir', place: 'h613_c8_wheel_pl', sol: ['h613_c8_wheel_sol', B], mark: at(this.wheelSpot) || d, at: d });
+      }
+    }
+    if (!f.c8_mira) { const door = at(W.houses?.find((x) => x.id === 'water')?.door); rows.push({ key: 'mira', id: 'c8:mira', task: 'c8_sub_mira', dir: 'h613_c8_mira_dir', place: 'h613_c8_mira_pl', sol: ['h613_c8_mira_sol', K], mark: g.room?.id === 'office' ? null : door, at: door, rooms: ['office'] }); }
+    if (!f.c8_pippa) { const q = who('pippa', W.stall); rows.push({ key: 'pippa', id: 'c8:pippa', task: 'c8_sub_pippa', dir: 'h613_c8_pippa_dir', place: 'h613_c8_pippa_pl', sol: ['h613_c8_pippa_sol', K], mark: q, at: q }); }
+    return H.pickRow('c8town', rows);
+  }
   markers() {
     { const lm = this.ev.markers(); if (lm) return lm; }   // (CAMPAIGN-6)
     const sp = this.W.spaceport;

@@ -44,6 +44,7 @@ import '../text/ballastra.js';
 import '../text/stuck190.js';
 import '../text/fix195.js';
 import { gardensFlow, sharedFlow, flowMiss } from './gardensflow.js';
+import { FLOW613E } from '../hint613.js';   // (FLOW-613 wave 6: the latches' stars on their gates, the latch itself by the Hint)
 export { gardensFlow };
 
 const gold = '#ffcf4a';
@@ -745,6 +746,29 @@ export class Ballastra extends ChapterBase {
     if (!f.bl_endTalk) return T('bl_arches', A?.stands.tessa_steps, 'bl_mk_steps');
     return T('ballastra', H?.spawns.pad, 'bl_mk_pad');
   }
+  // FLOW-613 wave 6: the plaza by a gate's channel head (the sea's at the overflow's head on the plaza's west edge, the
+  // kiln's south of the leat's gate, across the gardens' channel), from the latch (gardens.js: GATE3 and GATE2 + 0.9)
+  latchPlace(k) {
+    const B = this.GD?.ballTargets, L = B?.['gate' + k + 'Latch'];
+    return L ? (k === 3 ? { x: L.x + 4.4, z: L.z + 5.1 } : { x: L.x - 0.9, z: L.z + 5.35 }) : null;
+  }
+  // FLOW-613 wave 6: the two latches as two tasks, each with its own Hint (the gate has no wheel; the red arm across the
+  // channel and its mark; the knocks it needs from where it stands now), the one he is nearer first (hint613.js pickRow).
+  // Only while they are the step (target(): the board read, the gardens' gate open); the rest of the chapter: generic
+  hint() {
+    const f = this.f, g = this.game, H = this.story.h613, B = this.GD?.ballTargets;
+    if (!FLOW613E || !H || !B || !this.isCur() || f.bl_n2) return null;
+    const tg = this.target();
+    if (!tg || !/^fx_mk_/.test(tg.label)) return null;
+    const inG = this.room() === 'bl_gardens', ball = { ball: g.hud?.key?.('ball') ?? 'F' };
+    const knocks = (s, want) => (s - want + 3) % 3, rows = [];
+    for (const [k, key, want] of [[3, 'sea', 0], [2, 'kiln', 1]]) {
+      const n = knocks(f['bl_g' + k] ?? 2, want), L = B['gate' + k + 'Latch'];
+      if (!n) continue;
+      rows.push({ key, id: 'bl:' + key + ':' + n, task: 'fx_mk_' + key, dir: 'h613_bl_' + key + '_dir', place: 'h613_bl_' + key + '_pl', sol: ['h613_bl_' + key + '_sol', { ...ball, times: t(n === 1 ? 'h613_bl_once' : 'h613_bl_twice') }], mark: inG ? { x: L.x, z: L.z } : null, at: this.latchPlace(k), atRoom: 'bl_gardens' });
+    }
+    return H.pickRow('bl_latch', rows);
+  }
   markers() {
     const f = this.f, m = [];
     if (!this.isCur() || !f.bl_started) return m;
@@ -758,6 +782,16 @@ export class Ballastra extends ChapterBase {
     }
     // (FIX-195: a latch's star seen from the tunnel: the ladder up to it)
     if (this.room() === 'bl_tunnel' && /^fx_mk_/.test(tg.label)) { star(GROOMS.tunnel.door, 'bl_mk_gardens'); return m; }
+    // FLOW-613 wave 6 (the owner, 11.12; the lift's pattern): a latch's star is on its gate's place on the plaza, where
+    // the channel leaves; near it, the latch keeps a quiet star (never drawn) and the journal's Hint marks it when asked.
+    // ?flow613e=old: FIX-195's star on the latch itself
+    if (FLOW613E && here === tg.at && /^fx_mk_/.test(tg.label)) {
+      const pl = this.latchPlace(tg.label === 'fx_mk_sea' ? 3 : 2), h = this.game.hero.pos;
+      if (!pl) { star(tg.p, tg.label); return m; }
+      if (this.room() === 'bl_gardens' && Math.hypot(h.x - pl.x, h.z - pl.z) < 14) m.push({ x: tg.p.x, z: tg.p.z, kind: 'star', color: gold, r: 7, edge: true, quiet: true, label: t(tg.label) });
+      else star(pl, tg.label === 'fx_mk_sea' ? 'h613_mk_seagate' : 'h613_mk_kilngate');
+      return m;
+    }
     if (here === tg.at) { star(tg.p, tg.label); return m; }
     // (on Ballastra, another area: the way out toward it — the harbour ⇄ the Arch District ⇄ the Water Gardens)
     const H = this.H, A = this.A, GD = this.GD;

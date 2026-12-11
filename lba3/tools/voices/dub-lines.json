@@ -5754,6 +5754,10 @@
    "why": "TEXT-613: the old words kept for ?text613=old; the spoken ones have t613old_* recordings, the rest are interface and item text"
   },
   {
+   "keys": "^h613_",
+   "why": "FLOW-613 wave 6: the Hint panel's texts (hint613.js: the task's name, direction, place, Show solution, Other task) and the map labels on the gates' places, read on screen, not spoken; the chapters that quote them speak other lines"
+  },
+  {
    "keys": "^h613_zt_[a-z]+_(dir|pl|sol)$",
    "file": "src/game/story/zeelift.js",
    "why": "FLOW-613: the Hint panel's direction, place and Show-solution texts (hint613.js), read on screen, not spoken"

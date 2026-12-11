@@ -23,7 +23,7 @@ import '../text/ch10.js';
 import '../text/stuck190.js';
 import { PX612 } from '../px612.js';   // (PX-612 #2: the lighthouse's one order)
 import { t } from '../i18n.js';   // (OBJ-HEAD-613 O6: the nearest station's name in the headline)
-import { FLOW613 } from '../hint613.js';   // (FLOW-613: the five stations in any order: no station picked for him)
+import { FLOW613, FLOW613E } from '../hint613.js';   // (FLOW-613: the five stations in any order: no station picked for him)
 import { TEXT613 } from '../text613.js';   // (TEXT-613: the plan's question moved; ?text613=old as before)
 
 const STATIONS = ['mill', 'valves', 'light', 'bore', 'dome'];
@@ -700,9 +700,29 @@ export class Network extends ChapterBase {
     if (!FLOW613) return null;
     const f = this.f;
     if (!this.isCur() || !f.c10_started || this.thread.objective() || this.done() >= 5) return null;
+    if (FLOW613E) return this.stationHint();
     const rows = { mill: 'c10_sub_mill', valves: 'c10_sub_valves', light: this.thread.line('c10_sub_light'), bore: 'c10_sub_bore', dome: 'c10_sub_dome' };
     const open = Object.keys(rows).filter((k) => !f['c10_' + k]);
     return { id: 'c10:' + open.join(','), dir: 'h613_c10_dir', places: [...open.map((k) => rows[k]), 'c10_sub_fly'], sol: null, mark: null };
+  }
+  // FLOW-613 wave 6 (the owner, 11.12): each open station its own Hint: what it needs, where (and, once he is on its
+  // island, its mark), then the action of its step now (ask the friend; then the station's own task). The journal helps
+  // with the station he is at or asked about; else the nearest by the way there (nearest()); "Other task" goes round
+  // the rest (hint613.js pickRow). ?flow613e=old: the any-order list above
+  stationHint() {
+    const f = this.f, g = this.game, RG = g.regions, room = this.room() ?? null, H = this.story.h613;
+    if (!H) return null;
+    const K = { k: g.hud?.key?.('interact') ?? 'E' }, at = (p) => (p && Number.isFinite(p.x) ? { x: p.x, z: p.z } : null);
+    const Z = RG?.built('zeelich'), D = RG?.built('desert'), M = RG?.built('hamalayi'), office = g.world?.houses?.find((h) => h.id === 'water')?.door;
+    const of = (r) => Object.keys(REGION_OF).filter((k) => REGION_OF[k] === r);
+    const told = !PX612 || (f.c10_zoeAsk && !f.px612_ask);   // (PX-612 #2: a save told the old order keeps it)
+    const rows = [], row = (key, st, task, o) => rows.push({ key, id: 'c10:' + key + ':' + st, task, dir: `h613_c10_${key}_${st}_dir`, place: `h613_c10_${key}_${st}_pl`, sol: [`h613_c10_${key}_${st}_sol`, { ...K, ...(o.v || {}) }], mark: o.mark ?? null, rooms: o.rooms, at: o.at ?? null });
+    if (!f.c10_mill) row('mill', f.c10_okuAsk ? 'up' : 'ask', 'c10_sub_mill', { rooms: of('zeelich'), mark: room === 'zeelich' ? at(Z?.millTop) : null });
+    if (!f.c10_valves) row('valves', f.c10_miraAsk ? 'set' : 'ask', 'c10_sub_valves', { rooms: ['office', 'valves'], at: at(office), mark: !room ? at(office) : null });
+    if (!f.c10_light) row('light', f.c10_zoeAsk ? 'set' : 'ask', this.thread.line('c10_sub_light'), { rooms: ['lighttop'], at: LIGHTHOUSE_DOOR, mark: !room ? LIGHTHOUSE_DOOR : null, v: { code: t(told ? 'h613_c10_code_old' : 'h613_c10_code') } });
+    if (!f.c10_bore) row('bore', !f.c10_ilka ? 'ask' : !f.c10_boreRelay ? 'set' : 'hold', 'c10_sub_bore', { rooms: of('desert'), mark: room === 'desert' ? at(D?.bore) : null });
+    if (!f.c10_dome) row('dome', !f.c10_pim ? 'ask' : !f.c10_keeper ? 'keeper' : !f.c10_domeRelay ? 'set' : 'turn', 'c10_sub_dome', { rooms: of('hamalayi'), mark: room === 'hamalayi' ? at(M?.observatory?.door) : null });
+    return H.pickRow('c10', rows, this.nearest());
   }
   // OBJ-HEAD-613 O6: the nearest station still without a relay: one on this island first (of Citadel's two, the nearer
   // to him); else by the way there (from Zeelich the ship lands on Citadel; from anywhere else Hesk's glider)
