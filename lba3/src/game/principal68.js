@@ -40,9 +40,10 @@ import { HQ613, gateLeaves, hqRoom } from './hq613.js';   // (HQ-613: the old he
 import { CLUTTER613 } from './clutter613.js';   // (CLUTTER-613: the old grounds' tank's collider; ?clutter613=old)
 import { BAKE68, VC68, tankGeo68, blobs68 } from './bake68.js';   // (BAKE-68: the tank on its cart, contact shadows; ?bake68=old)
 import { dressHeat17 } from './heat17.js';   // (CH17-HEAT: the copper heat line's three breaks, the row's posts and panes; ?ch1718=old none)
-import { CH1718 } from './ch1718.js';
+import { CH1718, CH18 } from './ch1718.js';   // (CH18-TRIAL: ?ch18=old)
 import { books17, hook17, file17 } from './evidence17.js';   // (CH17-EVIDENCE: the Library's three books, the guard's half on Tull's sentry box, the file on the council's table; ?ch1718=old none)
 import { stall17, list17 } from './restore17.js';   // (CH17-RESTORE: the market stall on the old grounds, the new list on the council's table; ?ch1718=old none)
+import { benches18 } from './trial18.js';   // (CH18-TRIAL: the hall's second row of public benches, from the trial's morning; ?ch18=old none)
 
 // (stage 6, step 4: the island is ON by default; `?principal68=old` is the game without it, as it was. '1' and 'any'
 //  still mean what they did, so old links work.)
@@ -428,6 +429,7 @@ function embassyHall(scene, physics) {
   B.box(3.2, 0.02, 6.4, pm('#6a3a8a', 0.95), 0, 0.012, 0.9, 0, false);   // the aisle's runner, Zeelich's purple
   embassyRoom(B, R, W, D);
   if (CH1718) { file17(B, R); list17(B, R); }   // (CH17-EVIDENCE: the survey file on the council's table, at the chapter's end; CH17-RESTORE: the new list before Mira)
+  if (CH18) benches18(B, R);   // (CH18-TRIAL: two more benches behind the first row, shown with their colliders from the trial's morning)
   B.light('#fff0d8', 1.5, 13, 0, 3.4, 0);
   R.exits.push({ ...B.world(0, D / 2 - 0.2), r: 0.7, room: 'p68' });
   R.spawn = { ...B.world(0, D / 2 - 1.2), a: Math.PI };

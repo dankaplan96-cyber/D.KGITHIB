@@ -136,7 +136,7 @@ export class P68Story extends ChapterBase {
     if (!P68 || !IDS.includes(id) || !this.able()) return false;
     // (CH17-EVIDENCE: chapter 17's evidence thread asks Merrow, Brannoc and Tull first, at its own steps; else their lines here)
     // (CH17-RESTORE: Ondine, a witness for the water list and at the market stall)
-    { const c17 = this.story.chapters.find((c) => c.key === 'home')?.c17; if (c17?.rs?.talk(npc) || c17?.ev?.talkIsland(npc)) return true; }
+    { const c17 = this.story.chapters.find((c) => c.key === 'home')?.c17; if (c17?.c18?.talk(npc) || c17?.rs?.talk(npc) || c17?.ev?.talkIsland(npc)) return true; }   // (CH18-TRIAL: Ondine on the hearing's benches)
     const c = (lines, done) => { npc.engage?.(); this.chain(lines.map((l) => (Array.isArray(l) ? l : [id, l])), () => { npc.release?.(); done?.(); }); return true; };
     const cyc = (list) => { const k = '_c' + id, n = (this[k] = ((this[k] ?? -1) + 1)); return list[n % list.length]; };
     switch (id) {

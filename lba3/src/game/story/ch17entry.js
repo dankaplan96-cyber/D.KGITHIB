@@ -48,6 +48,7 @@ import { whereOf } from '../journal613.js';
 import { Ch17Heat } from './ch17heat.js';   // (CH17-HEAT: thread A's first task, the heat to the harbour row)
 import { Ch17Evidence } from './ch17evidence.js';   // (CH17-EVIDENCE: thread B, the catalogue to the council's end)
 import { Ch17Restore } from './ch17restore.js';   // (CH17-RESTORE: thread A's water list and market stall)
+import { Ch18Trial } from './ch18trial.js';   // (CH18-TRIAL: chapter 18, the hearing, after c17_done; ?ch18=old none)
 
 export { CH1718 };
 const ID = 'c17_envoy';
@@ -80,6 +81,7 @@ export class Ch17Entry {
   get heat() { return (this._heat ??= new Ch17Heat(this)); }   // (CH17-HEAT)
   get ev() { return (this._ev ??= new Ch17Evidence(this)); }   // (CH17-EVIDENCE)
   get rs() { return (this._rs ??= new Ch17Restore(this)); }   // (CH17-RESTORE)
+  get c18() { return (this._c18 ??= new Ch18Trial(this)); }   // (CH18-TRIAL)
   on() { return CH1718 && this.epi.on() && !!this.f.ep_dinner; }
 
   // ---------------------------------------------------------------- the envoy
@@ -92,7 +94,7 @@ export class Ch17Entry {
   npcDefs() {
     if (!CH1718 || !READY) return [];
     const d = (id, char, color) => ({ id, name: 'n_' + id, char, dress: 0, kit: [], color, x: 0, z: 0, angle: 0, pending: true });
-    return [d(ID, 'p68Envoy', '#c8b4e4'), ...(P68 ? [d(MAYOR, 'p68Mayor', '#e8b8d0'), d(ESMER, 'p68Esmer', '#f0b878')] : [])];
+    return [d(ID, 'p68Envoy', '#c8b4e4'), ...(P68 ? [d(MAYOR, 'p68Mayor', '#e8b8d0'), d(ESMER, 'p68Esmer', '#f0b878')] : []), ...this.c18.npcDefs()];   // (CH18-TRIAL: the second council guard)
   }
   houseSpot() {
     const R = this.game.rooms.house; if (!R?.spawn) return null;
@@ -105,6 +107,7 @@ export class Ch17Entry {
   harbourSpot() { return { x: -111.6, z: 46.4, a: -2.2 }; }   // (by the ferry's board on the quay, facing the boat: travel.js CIT.ferry)
   // (epilogue.js place asks here first: the envoy, and the council's six from the landing on; undefined: not ours)
   place(id) {
+    { const r = this.c18.place(id); if (r !== undefined) return r; }   // (CH18-TRIAL: Vesk, his guards and the audience in the hall, first)
     { const r = this.rs.place(id); if (r !== undefined) return r; }   // (CH17-RESTORE: Grumm and Jory in the hall, Grumm and Ondine at the stall)
     if (id === ID) return this.envoyPlace();
     if (!(id in SEATS)) return undefined;
@@ -162,6 +165,7 @@ export class Ch17Entry {
     this.heat.update();   // (CH17-HEAT: Mira's word at the table once the row is warm)
     this.rs.update(dt);   // (CH17-RESTORE: Mira's word about the book; the council's line when only the file is left)
     this.ev.update(dt);   // (CH17-EVIDENCE: the press's safety; in the hall, the end or the heat first)
+    this.c18.update(dt);   // (CH18-TRIAL: the audience with him in and out of the hall; the last word, the verdict after a load)
     const twinsen = !g.hero.body || g.hero.body === 'twinsen';
     this._loadT += dt;
     // 1b. an old save past the ending: the flare, the first time he is out by the harbour or by his house
@@ -211,7 +215,7 @@ export class Ch17Entry {
     g.updateObjective(); g.save(false);
   }
   // after a load: the morning's timer and the "back home" walk start again (nothing of them is saved but the flags)
-  applyFlags() { this._out = false; this._t = 0; this._loadT = 0; this._toldFerry = false; this._inHall = undefined; this._hallT = 0; this._busy = false; this.heat.applyFlags(); this.rs.applyFlags(); this.ev.applyFlags(); }
+  applyFlags() { this._out = false; this._t = 0; this._loadT = 0; this._toldFerry = false; this._inHall = undefined; this._hallT = 0; this._busy = false; this.heat.applyFlags(); this.rs.applyFlags(); this.ev.applyFlags(); this.c18.applyFlags(); }
 
   // ---------------------------------------------------------------- the council in session (CH17-COUNCIL)
   // The chapter's card ("Chapter 17": the number after the campaign's last chapter), Twinsen behind the lectern facing the
@@ -238,6 +242,7 @@ export class Ch17Entry {
   // ---------------------------------------------------------------- the envoy's talk
   talk(npc) {
     const id = npc.def.id;
+    if (this.c18.talk(npc)) return true;   // (CH18-TRIAL: the envoy's rest, then the hearing's people, first)
     if (this.heat.talk(npc)) return true;   // (CH17-HEAT: the row's two neighbours, once it is warm)
     if (this.rs.talk(npc)) return true;   // (CH17-RESTORE: the witnesses, the two at the stall)
     if (!this.on() || !(id in SEATS)) return false;
@@ -275,7 +280,8 @@ export class Ch17Entry {
   head() {
     if (!this.on() || !P68 || !this.f.c17_council_open) return '';
     const e = this.epi;
-    return e.goal(this.f.c17_done ? 'c17_obj_head_done' : 'c17_obj_head') + this.heat.sub(e) + this.rs.sub(e) + this.ev.sub(e);   // (CH17-HEAT: the heat's step follows its breaks; CH17-EVIDENCE: the evidence's)
+    if (this.c18.active()) return this.c18.head(e);   // (CH18-TRIAL: chapter 18's own, from its morning)
+    return e.goal(this.f.c17_done ? 'c17_obj_head_done' : 'c17_obj_head') + this.heat.sub(e) + this.rs.sub(e) + this.ev.sub(e) + this.c18.step(e);   // (CH18-TRIAL: the rest's step after the end)   // (CH17-HEAT: the heat's step follows its breaks; CH17-EVIDENCE: the evidence's)
   }
   markers() {
     if (!this.on() || !this.f.c17_flare) return [];
@@ -290,6 +296,7 @@ export class Ch17Entry {
       const R = g.regions?.built?.('p68')?.p68, room = g.room?.id;
       if (!R) return [];
       if (!f.c17_council_open) return room === HALL ? [] : R.embDoor ? this.epi.stars(R.embDoor) : [];
+      if (this.c18.open() && !f.c18_done) return this.epi.stars(...this.c18.targets());   // (CH18-TRIAL: the hearing's stars outrank chapter 17's coda)
       // (CH17-EVIDENCE: inside a room only the evidence thread's own stars (the Library, the shop, the guardroom, Amaru for
       //  the order); outdoors both threads': the heat's next break and the evidence's next door or place)
       if (room && room !== 'p68') return this.epi.stars(...this.rs.targets(), ...this.ev.targets());   // (CH17-RESTORE: the witnesses, Mira)
@@ -309,7 +316,7 @@ export class Ch17Entry {
     const f = this.f;
     if (!this.on() || !P68 || !f.c17_council_open) return [];
     const n = this.story.number('core'), lines = [{ key: 'c17_j_hall', done: true }, ...this.heat.journal(), ...this.rs.journal(), ...this.ev.journal()];   // (CH17-HEAT; CH17-EVIDENCE)
-    return [{ title: (n ? n + 1 + '. ' : '') + t('c17_title'), lines, where: whereOf('p68') }];
+    return [{ title: (n ? n + 1 + '. ' : '') + t('c17_title'), lines, where: whereOf('p68') }, ...this.c18.section()];   // (CH18-TRIAL: chapter 18's section after it)
   }
 
   // ---------------------------------------------------------------- the two short films
