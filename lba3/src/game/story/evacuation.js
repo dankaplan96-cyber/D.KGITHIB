@@ -643,7 +643,7 @@ export class Evacuation extends ChapterBase {
     }
     if (!f.c8_mira) { const door = at(W.houses?.find((x) => x.id === 'water')?.door); rows.push({ key: 'mira', id: 'c8:mira', task: 'c8_sub_mira', dir: 'h613_c8_mira_dir', place: 'h613_c8_mira_pl', sol: ['h613_c8_mira_sol', K], mark: g.room?.id === 'office' ? null : door, at: door, rooms: ['office'] }); }
     if (!f.c8_pippa) { const q = who('pippa', W.stall); rows.push({ key: 'pippa', id: 'c8:pippa', task: 'c8_sub_pippa', dir: 'h613_c8_pippa_dir', place: 'h613_c8_pippa_pl', sol: ['h613_c8_pippa_sol', K], mark: q, at: q }); }
-    return H.pickRow('c8town', rows);
+    return H.pickRow('c8town', rows, null, f.c8_gilbert ? null : 'gil');   // (wave 6f: Gilbert first, as the headline says, unless he is at another task)
   }
   markers() {
     { const lm = this.ev.markers(); if (lm) return lm; }   // (CAMPAIGN-6)

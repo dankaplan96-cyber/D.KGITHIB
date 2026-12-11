@@ -51,8 +51,10 @@ const NUDGE_D = { quiet: ['og_bleed', 'latch', 'bypass', 'pawl', 'bh_turn', 'bh_
 // (the owner, 10.12, of the timed tips left: "take them off, except the fight": the well's lid kick, the harbour bell's
 //  ball tip and well 71's ball tip no longer toast; each stays the Hint's solution while it holds. ?flow613e=old)
 export const FLOW613E = FLOW613 && (typeof location === 'undefined' || !/[?&]flow613e=old\b/.test(location.search));
-// (FLOW-613 wave 6, the per-task Hints of chapters 8, 9, 11 and 14: not yet run in a browser, so off until checked (the owner, 11.12); ?flow613f=1 turns them on)
-export const FLOW613F = FLOW613E && typeof location !== 'undefined' && /[?&]flow613f=1\b/.test(location.search);
+// (FLOW-613 wave 6, the per-task Hints of chapters 8, 9, 11 and 14, one for each open task, and Ballastra's latch stars on
+//  their gates: checked in the browser (tests/flow613.mjs F1-F15, automated runtime only), so on by default with wave 5;
+//  ?flow613f=old turns them off (the chapters' hints as before), as does ?flow613e=old)
+export const FLOW613F = FLOW613E && (typeof location === 'undefined' || !/[?&]flow613f=old\b/.test(location.search));
 const NUDGE_E = ['lid', 'bell', 'w71ball'];
 export function nudgePolicy(id) {
   if (FLOW613E && NUDGE_E.includes(id)) return 'quiet';
@@ -114,8 +116,9 @@ export class Hints {
   // Which open task the Hint is about: one he picked or asked about (held until it is done or he picks another); else
   // the one whose room he is in or whose place he is near (remembered: the last he was at); else the nearest place in
   // the same space; else the chapter's own choice (fallback, a key); else the first. The hint carries the task's name
-  // (task) and how many are open (alts), for the journal's "Other task" button.
-  pickRow(group, rows, fallback = null) {
+  // (task) and how many are open (alts), for the journal's "Other task" button. (wave 6f: lead, a key: the task the
+  // headline names first, chosen before the nearest far-off one while he is at none, so the Hint and the headline agree)
+  pickRow(group, rows, fallback = null, lead = null) {
     rows = (rows || []).filter(Boolean);
     if (!rows.length) return null;
     const g = this.game, h = g.hero?.pos, room = g.room?.id ?? null, keys = rows.map((r) => r.key);
@@ -126,6 +129,7 @@ export class Hints {
       let here = rows.find((r) => r.rooms?.includes(room));
       if (!here) { const n = rows.reduce((b, r) => (dist(r) < dist(b) ? r : b), rows[0]); if (dist(n) < NEAR) here = n; }
       if (here) { sel = here.key; this.rowSel.set(group, sel); }
+      if (sel == null && lead != null && keys.includes(lead)) sel = lead;
       if (sel == null) {
         const n = rows.reduce((b, r) => (dist(r) < dist(b) ? r : b), rows[0]);
         sel = Number.isFinite(dist(n)) ? n.key : keys.includes(fallback) ? fallback : keys[0];
