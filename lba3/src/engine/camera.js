@@ -484,6 +484,13 @@ const TALK613 = typeof location === 'undefined' || !/[?&]talk613=old\b/.test(loc
 // head is inside it at his round's stop, which no shot can mend) — and a favoured shot behind one costs CH_TALK_K_HID
 // in its search (a clear one wins; the bans after the search stay as before). `?talkcut613=old`: as before
 export const TALKCUT613 = typeof location === 'undefined' || !/[?&]talkcut613=old\b/.test(location.search);
+// CAMSCENE-613 wave 1 (owner's rule J: in every conversation Twinsen and the speaker are both seen, nothing in front of
+// them): the favoured two-shot asked the merged batches (TALKRAY-512, TALKCUT-613) over the favoured face only, so a
+// shot on the speaker could stand behind a stall's post or a booth's wall that covered him, the listener (ch5 Mother
+// Tarra by the Kesh stalls: a board across his chest and head; tests/camscene613w1.mjs). Now a listener's face in the
+// frame behind a merged mesh costs as the speaker's does, the search tries again from elsewhere as for the speaker's,
+// and the look once a moment into the shot (FV_CHECK) asks his face too. `?camscene613w1=old`: as before
+export const CAMSCENE613W1 = typeof location === 'undefined' || !/[?&]camscene613w1=old\b/.test(location.search);
 const TC_NEAR = 30;   // (TALKCUT-613: the merged meshes asked are those whose box comes within this many m of the talk)
 const SP_R = 0.35, SP_NEAR = 7, SP_PAD = 0.03, SP_BACK = 1.5, SP_BODY = 0.24;   // (SP_BODY: half a chest's width, x a body's scale)
 const _trD = new THREE.Vector3(), _trQ = new THREE.Vector3(), _trR = new THREE.Vector3(), _trUp = new THREE.Vector3(0, 1, 0);
@@ -2608,13 +2615,17 @@ export class CameraRig {
       let spl = 0;
       if (c < bc && poles.length) c += (spl = this._splitBy(p, look, fi, oi, poles)) * CH_TALK_K_HID;   // (PX-613C #13: as much as a face hidden)
       if (c < bc && TALKCUT613 && batches?.length && this._batchOver(p, fi, batches)) c += CH_TALK_K_HID;   // (TALKCUT-613: the face behind a merged mesh: a clear spot first)
+      if (CAMSCENE613W1 && batches?.length) for (const o of inF) if (c < bc && this._batchOver(p, o, batches)) c += CH_TALK_K_HID;   // (CAMSCENE-613 w1: a listener in the frame behind one, as much)
       if (c < bc) { bc = c; best = { pos: p.clone(), look: look.clone(), fav: F, split: spl, why: [ang, k, q, sg, mx, +c.toFixed(2)] }; }   // (why: for the tests)
     }
-    if (!best || !batches?.length || tries === TR_TRIES || !this._batchOver(best.pos, fi, batches)) break;
+    if (!best || !batches?.length || tries === TR_TRIES || !(this._batchOver(best.pos, fi, batches) || (CAMSCENE613W1 && oi.some((o) => this._batchOver(best.pos, o, batches))))) break;
     ban.push(best.pos.clone());
     }
     // (where everyone stood for it: _talkShot looks again once, FV_CHECK s on)
     if (best) best.at = all.map((p) => [p.x, p.z]);
+    // (CAMSCENE-613 w1: every try still has a face in it behind a merged mesh: said, so the caller may take the plain
+    //  two-shot of them all if that one sees every face)
+    if (best && CAMSCENE613W1 && batches?.length && (this._batchOver(best.pos, fi, batches) || oi.some((o) => this._batchOver(best.pos, o, batches)))) best.hidBatch = true;
     return best;
   }
   // PX-613C #13: the thin uprights near a talk that could stand between its faces (see TALKSPLIT613C), once a search
@@ -2674,6 +2685,13 @@ export class CameraRig {
     return false;
   }
 
+  // CAMSCENE-613 w1: is a face of the talk (his, or one of who's) behind a merged mesh from the shot s?
+  _facesCut(s, hero, who) {
+    if (!this.batches || !this.faceOf) return false;
+    const B = this._nearBatches(this.batches(), s.look);
+    if (!B?.length) return false;
+    return [hero, ...who].some((q) => { const f = this.faceOf(q); return !!f && this._batchOver(s.pos, f, B); });
+  }
   // TALKCUT-613: the merged meshes whose world box comes within TC_NEAR m of p (x, z) — the batch rays' list for one talk
   // (the whole list, as before, under ?talkcut613=old)
   _nearBatches(list, p) {
@@ -2735,7 +2753,8 @@ export class CameraRig {
         if (!S.shot) { const cx = who.reduce((s, p) => s + p.x, 0) / who.length, cz = who.reduce((s, p) => s + p.z, 0) / who.length; S.side = Math.sign((cx - hero.x) * (cam.position.z - hero.z) - (cz - hero.z) * (cam.position.x - hero.x)) || 1; }
         // (the first shot favours the one he talks with, from his side; his own face comes with a line of his)
         const fav = S.fav && (S.fav === hero || who.includes(S.fav)) ? S.fav : spk && spk !== hero ? spk : who[0];
-        const ns = this._favPose(hero, who, fav, S.side) || this._talkPose(hero, who);
+        let ns = this._favPose(hero, who, fav, S.side) || this._talkPose(hero, who);
+        if (ns?.hidBatch) { const tp = this._talkPose(hero, who); if (tp && !this._facesCut(tp, hero, who)) ns = tp; }   // (CAMSCENE-613 w1)
         cutTo(ns);
         if (ns) { S.fav = ns.fav || null; S.held = 0; S.checked = false; if (S.fav !== hero) S.base = ns; }
         S.shot = ns || S.shot; S.miss = !S.shot;
@@ -2754,7 +2773,8 @@ export class CameraRig {
         const moved = all.length !== S.shot.at.length || all.some((p, i) => Math.hypot(p.x - S.shot.at[i][0], p.z - S.shot.at[i][1]) > FV_MOVED);
         const away = !!fi && fi.now != null && Math.abs(angleDiff(fi.now, Math.atan2(S.shot.pos.x - fi.x, S.shot.pos.z - fi.z))) > FV_FACE + 0.15;
         const B = TALK613 && TALKRAY512 && !moved && !away && fi && this.batches ? this.batches() : null;
-        const hid = !!B?.length && this._batchOver(S.shot.pos, fi, B);   // (TALK-613: the face, risen since, behind a batch)
+        const hf = CAMSCENE613W1 && S.fav !== hero && B?.length ? this.faceOf?.(hero) : null;   // (CAMSCENE-613 w1: and his, the listener's)
+        const hid = !!B?.length && (this._batchOver(S.shot.pos, fi, B) || (!!hf && this._batchOver(S.shot.pos, hf, B)));   // (TALK-613: the face, risen since, behind a batch)
         const ns = moved || away || hid ? this._favPose(hero, who, S.fav, S.side, away) : null;
         if (ns) { cutTo(ns, hid); if (!S.init) S.held = 0; S.shot = ns; if (S.fav !== hero) S.base = ns; }   // (TALK-613: from behind a batch, a cut: a glide would pass through it)
       } else if (TALKCUT613 && !S.fav && S.shot && !S.checked && S.held >= FV_CHECK) {
