@@ -159,7 +159,7 @@ for (const old of [false, true]) {
   // "let the mills turn again" is not in Now, not the panel's Next:, not the Hint's step
   const K = await page.evaluate(() => {
     const G = game, I = G.inventory, f = G.flags;
-    const side = document.querySelectorAll('#inventory .jb-task, #inventory .jb-div').length;
+    const side = document.querySelectorAll('#inventory .jb-task').length + [...document.querySelectorAll('#inventory .jb-div')].filter((d) => /Side tasks/.test(d.textContent)).length;
     Object.assign(f, { c2_shield: true, c2_broadcast: true, c2_mill_north: true, c2_mill_east: true, c2_mill_south: true });
     G.updateObjective?.(); I.render();
     const raw = G.story.objective(), now = document.querySelector('#inventory .inv-now')?.textContent || '';
