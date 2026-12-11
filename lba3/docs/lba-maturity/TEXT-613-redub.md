@@ -470,3 +470,43 @@ or `?principal68=old` none of them is said.
 morning's narration (`c18_narr`), the two menus' titles and options (`c18_rest`, `c18_opt_rest`, `c18_plea`,
 `c18_opt_defend`, `_accuse`, `_repair`) and the Hint's lines (`h18_*`). Not dubbed: the objective (`c18_obj_*`), the
 journal (`c18_j_*`), the chapter's title (`c18_title`) and the second guard's name (`n_c18_guard`).
+
+## CH18-FEST (chapter 18 part 2, the celebration and the verdict's end card, 11.12)
+
+New lines of `CH18-FEST.md`, in `src/game/text/ch18fest.js` (Hebrew in `text/he/ch18fest.js`). Every spoken line
+below is listed in `tools/voices/dub-lines.json` (`lines`, under `home`). Not recorded. Under `?ch18=old`, `?ch1718=old`
+or `?principal68=old` none of them is said.
+
+| Manifest name | Text file | Speaker | New English |
+|---|---|---|---|
+| `c18f_zoe_1` (new) | ch18fest.js | zoe | There you are. Arthur has tried something from every stall. |
+| `c18f_zoe_r` (new) | ch18fest.js | zoe | Vesk mending the shield he cracked, with both worlds watching. I'd like to see that. |
+| `c18f_zoe_p` (new) | ch18fest.js | zoe | So he stays in his cell. I thought I would feel glad. Mostly I feel tired. |
+| `c18f_zoe_q` (new) | ch18fest.js | zoe | Released on conditions. The council will come back to it, and so will I. |
+| `c18f_zoe_again` (new) | ch18fest.js | zoe | Arthur went back for another pickle. I'll be here when he regrets it. |
+| `c18f_ar_1` (new) | ch18fest.js | arthur | Zeelich honey, Twinsun bread and one of Grumm's pickles. I'm still deciding about the pickle. |
+| `c18f_ar_again` (new) | ch18fest.js | arthur | Mr Pelleck says he has never sneezed. I'm watching him until he does. |
+| `c18f_tw` (new) | ch18fest.js | hero | Let's stay a while. For once, nothing needs mending. |
+| `c18_vc_tw_a` (new) | ch18fest.js | hero | You did. And you chose who would pay for it. |
+| `c18_vc_tw_r` (new) | ch18fest.js | hero | They needed to know you still mind the shield. |
+| `c18f_gr` (new) | ch18fest.js | zmole1 | Both colours held. Nobody's argued at this stall all day. |
+| `c18f_on` (new) | ch18fest.js | p68_hessa | Doran's twelve families are on the new list, every one. The children are warm. |
+| `c18f_es_r` (new) | ch18fest.js | c17_esmer | The crews will work beside Vesk on the shield. We'll see if he learns our names. |
+| `c18f_es_p` (new) | ch18fest.js | c17_esmer | The crews built his drill. Now we'll keep it as a shield, without him. |
+| `c18f_es_q` (new) | ch18fest.js | c17_esmer | Vesk reports to the envoy each morning. The crews would like a report too. |
+| `c18f_bz` (new) | ch18fest.js | zbee1 | Zeelich honey for Twinsun bread. The ferry carries both ways now. I fly beside it. |
+| `c18f_pe` (new) | ch18fest.js | ztri1 | On Zeelich a market needs four forms. Here they just put up a stall. Remarkable. |
+| `c18f_mw` (new) | ch18fest.js | p68_merrow | Warm floors, dry pages. Twelve years I read in my coat. Today I took it off. |
+| `c18_vc_a1` (new) | ch18fest.js | vesk | Twinsen. You told them I hid what it would cost. |
+| `c18_vc_a2` (new) | ch18fest.js | vesk | I'd have put it more politely. But you weren't wrong. |
+| `c18_vc_r1` (new) | ch18fest.js | vesk | You asked them to let me repair it. Generous of you. |
+| `c18_vc_r2` (new) | ch18fest.js | vesk | And I never once asked about it. Fair enough. I'm asking now. |
+| `c18_vc_h` (new) | ch18fest.js | vesk | The readings still come at ten past nine. Somebody has to read them properly. |
+| `c18_vc_h_again` (new) | ch18fest.js | vesk | Sentenced, and the readings still come at ten past. Some things a council can't fix. |
+| `c18_vc_l_again` (new) | ch18fest.js | vesk | Sentenced, fed and bored. Mind the second loop, Twinsen. |
+| `c18_bal_r` (new) | ch18fest.js | baldino | Vesk works on my shield now, with a guard at his elbow. Two of his three corrections are right. I hate that. |
+| `c18_bal_q` (new) | ch18fest.js | baldino | Vesk sends corrections from Principal Island now, by ferry. He pays the postage, at least. |
+| `c18_tolli_r` (new) | ch18fest.js | dp_tolli | Vesk checks the second coolant loop himself now, guard and all. Annoying man. He was right. |
+| `c18_tolli_q` (new) | ch18fest.js | dp_tolli | Vesk sends notes from Principal Island: watch the second coolant loop. Annoying man. He was right. |
+
+29 new spoken lines: Zoé 5, Arthur 2, Twinsen 3, Old Grumm (`zmole1`) 1, Ondine (`p68_hessa`) 1, Delegate Vatta (`c17_esmer`) 3, Bzizz (`zbee1`) 1, Mr Pelleck (`ztri1`) 1, Merrow (`p68_merrow`) 1, Vesk 7, Baldino 2, Tolli (`dp_tolli`) 2. Most are heard on one branch only (the verdict, the plea, whether Vesk was pulled clear): one playthrough hears about 13-16. Read, not spoken (in `dub-lines.json` `silent`): the narrated line out of the hall (`c18f_narr`), the end card (`c18_end_text`, `c18_end_text_bl`, `c18_end_v_*`), the Hint's lines (`h18f_*`), the objective's step and the journal's lines (`c18f_obj`, `c18f_obj_ok`, `c18f_j`, `c18f_j_done`, `c18_j_vcell*`).
