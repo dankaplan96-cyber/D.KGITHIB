@@ -29,6 +29,7 @@ import { LiftThread } from './zeelift.js';
 import { f58, DRONE_EARLY, ZGUARD_PAUSE } from '../fight58.js';
 import { outdoorWannie } from '../characters.js';   // (CHARS-175 P177: a Wannie in Zeelich's sun wears the dark hood)
 import { PX612 } from '../px612.js';   // (PX-612 #4: Baldino on the radio unless he is really there)
+const VESKWATCH = typeof location === 'undefined' || !/[?&]veskwatch613=old\b/.test(location.search);   // (VESKWATCH-613: Twinsen watches Vesk go down)
 //
 // MILLS (REVIEW-TASKS-19-11 task 5): the brakes have a cost. The plaza fountain and the pumps up to the east terraces run
 // off the same mills (zeelich.js R.fountain: it runs while all three turn). The first brake stops it: a cut-away to the
@@ -589,6 +590,8 @@ export class Chapter2 extends ChapterBase {
     let tt = 0, lowering = false, shipT = null;
     g.cutscene = (dt) => {
       tt += dt;
+      // (VESKWATCH-613: the owner saw Twinsen keep his back to Vesk as he walks to the lift and sinks; he turns to follow him)
+      if (VESKWATCH && shipT == null) { const h = g.hero, want = Math.atan2(vesk.pos.x - h.pos.x, vesk.pos.z - h.pos.z); const e = Math.atan2(Math.sin(want - h.angle), Math.cos(want - h.angle)); h.angle += e * Math.min(1, dt * 6); h.sync?.(); }
       const d = Math.hypot(pad.x - vesk.pos.x, pad.z - vesk.pos.z);
       if (!lowering && d > 0.3 && tt < 6) {
         vesk.angle = Math.atan2(pad.x - vesk.pos.x, pad.z - vesk.pos.z);
