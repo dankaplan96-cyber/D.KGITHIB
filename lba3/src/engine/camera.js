@@ -2572,7 +2572,9 @@ export class CameraRig {
     const crowd = this.crowd?.() || [], look = new THREE.Vector3(), piv = new THREE.Vector3(F.x, F.y, F.z);
     let best = null, bc = Infinity;
     const ban = [], batches = TALKRAY512 && this.batches ? this._nearBatches(this.batches(), fi) : null;
+    let prev = null;   // (CAMSCENE-613 w1: the last try's shot, kept if a later try finds none)
     for (let tries = 0; tries <= TR_TRIES; tries++) {
+    if (best) prev = best;
     best = null; bc = Infinity;
     for (const [ang, k, q, sg, c1, mx] of cands) {
       if (c1 >= bc) break;
@@ -2622,10 +2624,11 @@ export class CameraRig {
     ban.push(best.pos.clone());
     }
     // (where everyone stood for it: _talkShot looks again once, FV_CHECK s on)
+    if (!best && CAMSCENE613W1) best = prev;
     if (best) best.at = all.map((p) => [p.x, p.z]);
     // (CAMSCENE-613 w1: every try still has a face in it behind a merged mesh: said, so the caller may take the plain
-    //  two-shot of them all if that one sees every face)
-    if (best && CAMSCENE613W1 && batches?.length && (this._batchOver(best.pos, fi, batches) || oi.some((o) => this._batchOver(best.pos, o, batches)))) best.hidBatch = true;
+    //  two-shot of them all if that one sees every face: 'face', the favoured one's; 'listener', another's)
+    if (best && CAMSCENE613W1 && batches?.length) best.hidBatch = this._batchOver(best.pos, fi, batches) ? 'face' : oi.some((o) => this._batchOver(best.pos, o, batches)) ? 'listener' : null;
     return best;
   }
   // PX-613C #13: the thin uprights near a talk that could stand between its faces (see TALKSPLIT613C), once a search
@@ -2754,7 +2757,7 @@ export class CameraRig {
         // (the first shot favours the one he talks with, from his side; his own face comes with a line of his)
         const fav = S.fav && (S.fav === hero || who.includes(S.fav)) ? S.fav : spk && spk !== hero ? spk : who[0];
         let ns = this._favPose(hero, who, fav, S.side) || this._talkPose(hero, who);
-        if (ns?.hidBatch) { const tp = this._talkPose(hero, who); if (tp && !this._facesCut(tp, hero, who)) ns = tp; }   // (CAMSCENE-613 w1)
+        if (ns?.hidBatch === 'face') { const tp = this._talkPose(hero, who); if (tp && !this._facesCut(tp, hero, who)) ns = tp; }   // (CAMSCENE-613 w1: the speaker's face covered from every try)
         cutTo(ns);
         if (ns) { S.fav = ns.fav || null; S.held = 0; S.checked = false; if (S.fav !== hero) S.base = ns; }
         S.shot = ns || S.shot; S.miss = !S.shot;
@@ -2765,6 +2768,8 @@ export class CameraRig {
         // (PX-613C #13: a cut to the new speaker that only finds a shot split by a pole more than the one held keeps the
         //  held two-shot: both are in it already)
         if (ns && TALKSPLIT613C && (ns.split || 0) > (S.shot?.split || 0) && S.shot?.at && this._headIn(S.shot, spk)) ns = null;
+        // (CAMSCENE-613 w1: nor one with a face behind a merged mesh, while the held shot sees them all)
+        if (ns?.hidBatch && S.shot && !this._facesCut(S.shot, hero, who)) ns = null;
         if (ns) { cutTo(ns, true); S.shot = ns; S.fav = spk; S.held = 0; S.checked = false; if (spk !== hero) S.base = ns; }
       } else if (S.fav && S.shot?.at && !S.checked && S.held >= FV_CHECK) {
         // FACE-2: once, a moment into the shot: still the shot it was set for?
@@ -2775,7 +2780,8 @@ export class CameraRig {
         const B = TALK613 && TALKRAY512 && !moved && !away && fi && this.batches ? this.batches() : null;
         const hf = CAMSCENE613W1 && S.fav !== hero && B?.length ? this.faceOf?.(hero) : null;   // (CAMSCENE-613 w1: and his, the listener's)
         const hid = !!B?.length && (this._batchOver(S.shot.pos, fi, B) || (!!hf && this._batchOver(S.shot.pos, hf, B)));   // (TALK-613: the face, risen since, behind a batch)
-        const ns = moved || away || hid ? this._favPose(hero, who, S.fav, S.side, away) : null;
+        let ns = moved || away || hid ? this._favPose(hero, who, S.fav, S.side, away) : null;
+        if (ns?.hidBatch && !hid && !this._facesCut(S.shot, hero, who)) ns = null;   // (CAMSCENE-613 w1: not from a clear shot to a covered one)
         if (ns) { cutTo(ns, hid); if (!S.init) S.held = 0; S.shot = ns; if (S.fav !== hero) S.base = ns; }   // (TALK-613: from behind a batch, a cut: a glide would pass through it)
       } else if (TALKCUT613 && !S.fav && S.shot && !S.checked && S.held >= FV_CHECK) {
         // TALKCUT-613: the two-shot (no favoured face) looked at once too: a face in it behind a merged mesh from where it
