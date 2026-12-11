@@ -134,6 +134,8 @@ export class P68Story extends ChapterBase {
   talkFirst(npc) {
     const id = npc?.def?.id, g = this.game, f = this.f;
     if (!P68 || !IDS.includes(id) || !this.able()) return false;
+    // (CH17-EVIDENCE: chapter 17's evidence thread asks Merrow, Brannoc and Tull first, at its own steps; else their lines here)
+    if (this.story.chapters.find((c) => c.key === 'home')?.c17?.ev?.talkIsland(npc)) return true;
     const c = (lines, done) => { npc.engage?.(); this.chain(lines.map((l) => (Array.isArray(l) ? l : [id, l])), () => { npc.release?.(); done?.(); }); return true; };
     const cyc = (list) => { const k = '_c' + id, n = (this[k] = ((this[k] ?? -1) + 1)); return list[n % list.length]; };
     switch (id) {

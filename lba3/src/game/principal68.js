@@ -41,6 +41,7 @@ import { CLUTTER613 } from './clutter613.js';   // (CLUTTER-613: the old grounds
 import { BAKE68, VC68, tankGeo68, blobs68 } from './bake68.js';   // (BAKE-68: the tank on its cart, contact shadows; ?bake68=old)
 import { dressHeat17 } from './heat17.js';   // (CH17-HEAT: the copper heat line's three breaks, the row's posts and panes; ?ch1718=old none)
 import { CH1718 } from './ch1718.js';
+import { books17, hook17, file17 } from './evidence17.js';   // (CH17-EVIDENCE: the Library's three books, the guard's half on Tull's sentry box, the file on the council's table; ?ch1718=old none)
 
 // (stage 6, step 4: the island is ON by default; `?principal68=old` is the game without it, as it was. '1' and 'any'
 //  still mean what they did, so old links work.)
@@ -325,6 +326,8 @@ export function buildP68(scene, physics) {
   // HQ-613: the gate's two barred leaves, hung from the pillars (shut until story/p68.js opens them: R.p68.setGate)
   const gate = HQ613 ? gateLeaves(group, GATE, gy(GATE, FZ1), FZ1) : null;
   if (gate) updaters.push((dt) => gate.update(dt));
+  // (CH17-EVIDENCE: the guard's half of the records press's key, on a nail on the east side of Tull's sentry box)
+  const hook = CH1718 ? hook17(group, { x: GATE + 4.2 + 0.81, y: gy(GATE + 4.2, FZ1 + 1.6) + 1.45, z: FZ1 + 1.6 + 0.25 }, ox, oz) : null;
 
   // ------------------------------------------------------------------ the doors and the rooms
   const tavDoor = { x: TAV.x, z: TAV.z + TAV.d / 2 + 0.5 }, libDoor = { x: LIB.x, z: LIB.z + LIB.d / 2 + 0.5 }, lockDoor = { x: LOCK.x, z: LOCK.z + LOCK.d / 2 + 0.5 };
@@ -345,7 +348,7 @@ export function buildP68(scene, physics) {
   };
   W260.addSea({ R, terrain, ox, oz, level: SEA_Y, old: sea68 });   // (WATER-265: the clear water on High/Medium; the plane on Low)
   R.env.fogColor = new THREE.Color(R.env.fog);
-  R.p68 = { tavDoor: Wd(tavDoor.x, tavDoor.z), libDoor: Wd(libDoor.x, libDoor.z), lockDoor: Wd(lockDoor.x, lockDoor.z), ...(embDoor ? { embDoor: Wd(embDoor.x, embDoor.z) } : {}), ...(S2?.joint ? { break1: { ...Wd(S2.joint.x, S2.joint.z), y: S2.joint.y } } : {}), ...(HEAT ? { heat: HEAT } : {}), hqGate: Wd(GATE, FZ1), hqDoor: Wd(GATE, FZ1 + 0.6), setGate: (on, now) => gate?.setOpen(on, now), gateOpen: () => !!gate?.open, pier: { ...P68_PIER }, setBoat: (on) => { boat.visible = !!on; } };
+  R.p68 = { tavDoor: Wd(tavDoor.x, tavDoor.z), libDoor: Wd(libDoor.x, libDoor.z), lockDoor: Wd(lockDoor.x, lockDoor.z), ...(embDoor ? { embDoor: Wd(embDoor.x, embDoor.z) } : {}), ...(S2?.joint ? { break1: { ...Wd(S2.joint.x, S2.joint.z), y: S2.joint.y } } : {}), ...(HEAT ? { heat: HEAT } : {}), hqGate: Wd(GATE, FZ1), hqDoor: Wd(GATE, FZ1 + 0.6), ...(hook ? { hook17: hook } : {}), setGate: (on, now) => gate?.setOpen(on, now), gateOpen: () => !!gate?.open, pier: { ...P68_PIER }, setBoat: (on) => { boat.visible = !!on; } };
   S3?.people({ R, rooms, Wd, doors: { tav: tavDoor, lock: lockDoor, lib: libDoor } });   // (stage 3: the island's residents, principal68s3.js)
   R.ferry = { group: ferry, setVisible(b) { ferry.visible = !!b; } };   // (travelfilm.js vehicleOf: the craft at Port-Belooga's pier)
   return { p68: R, ...rooms };
@@ -407,6 +410,7 @@ function libraryRoom(scene, physics) {
   if (P68S2) libraryS2(B, R, W, D, beds); else { const BB = new Batch(beds), cloth = [pm('#b85a4a', 0.95), pm('#5a7aa8', 0.95), pm('#c8a858', 0.95), pm('#6a8a5a', 0.95)];
     [[-4.6, 2.6], [-2.6, 3.4], [3.4, 3.2], [5.4, 2.4], [-5.2, -1.2], [0.4, 3.6]].forEach(([x, z], i) => BB.add(cached('p68roll', () => new THREE.BoxGeometry(0.8, 0.16, 1.9).translate(0, 0.08, 0)), cloth[i % 4], x, 0, z, 0, i % 2 ? 0.2 : -0.15, 0)); BB.build(); }
   R.p68lib = { setBeds: (on) => { beds.visible = !!on; } };
+  if (CH1718) books17(B, R, W, D, P68S2 ? -D / 2 + 0.47 : -D / 2 + 0.65);   // (CH17-EVIDENCE: the three books FunFrock wrote in)
   R.npcSpots = { merrow: { ...B.world(4.6, -0.6), a: 0 }, hessa: { ...B.world(-3.6, 1.8), a: 0.6 }, lio: { ...B.world(-2.4, 2.6), a: -0.4 } };
   R.exits.push({ ...B.world(0, D / 2 - 0.2), r: 0.8, room: 'p68' });
   R.spawn = { ...B.world(0, D / 2 - 1.3), a: Math.PI };
@@ -421,6 +425,7 @@ function embassyHall(scene, physics) {
   B.floor(W, D, pm('#8c7a8a', 0.85)); B.walls(W, D, H, pm('#ece6dc', 0.9), pm('#5a3a6a', 0.85));
   B.box(3.2, 0.02, 6.4, pm('#6a3a8a', 0.95), 0, 0.012, 0.9, 0, false);   // the aisle's runner, Zeelich's purple
   embassyRoom(B, R, W, D);
+  if (CH1718) file17(B, R);   // (CH17-EVIDENCE: the survey file on the council's table, at the chapter's end)
   B.light('#fff0d8', 1.5, 13, 0, 3.4, 0);
   R.exits.push({ ...B.world(0, D / 2 - 0.2), r: 0.7, room: 'p68' });
   R.spawn = { ...B.world(0, D / 2 - 1.2), a: Math.PI };
