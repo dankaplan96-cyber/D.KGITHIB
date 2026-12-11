@@ -4555,6 +4555,481 @@
    "ch": "home",
    "id": "chair",
    "key": "c17_rs_left_f"
+  },
+  {
+   "ch": "home",
+   "id": "c17_envoy",
+   "key": "c18_env_ask"
+  },
+  {
+   "ch": "home",
+   "id": "zoe",
+   "key": "c18_zoe_m"
+  },
+  {
+   "ch": "home",
+   "id": "zoe",
+   "key": "c18_zoe_mb"
+  },
+  {
+   "ch": "home",
+   "id": "hero",
+   "key": "c18_tw_m1"
+  },
+  {
+   "ch": "home",
+   "id": "vesk",
+   "key": "c18_vk_m1h"
+  },
+  {
+   "ch": "home",
+   "id": "vesk",
+   "key": "c18_vk_m1l"
+  },
+  {
+   "ch": "home",
+   "id": "hero",
+   "key": "c18_tw_m2"
+  },
+  {
+   "ch": "home",
+   "id": "vesk",
+   "key": "c18_vk_m2"
+  },
+  {
+   "ch": "home",
+   "id": "chair",
+   "key": "c18_ch_o1"
+  },
+  {
+   "ch": "home",
+   "id": "chair",
+   "key": "c18_ch_o2"
+  },
+  {
+   "ch": "home",
+   "id": "councilB",
+   "key": "c18_se_o"
+  },
+  {
+   "ch": "home",
+   "id": "councilB",
+   "key": "c18_se_ob"
+  },
+  {
+   "ch": "home",
+   "id": "hero",
+   "key": "c18_tw_dh"
+  },
+  {
+   "ch": "home",
+   "id": "vesk",
+   "key": "c18_vk_d1"
+  },
+  {
+   "ch": "home",
+   "id": "vesk",
+   "key": "c18_vk_d2"
+  },
+  {
+   "ch": "home",
+   "id": "chair",
+   "key": "c18_ch_dh"
+  },
+  {
+   "ch": "home",
+   "id": "hero",
+   "key": "c18_tw_dg"
+  },
+  {
+   "ch": "home",
+   "id": "vc_guard",
+   "key": "c18_gd_d1"
+  },
+  {
+   "ch": "home",
+   "id": "vc_guard",
+   "key": "c18_gd_d2v"
+  },
+  {
+   "ch": "home",
+   "id": "mira",
+   "key": "c18_mi_dv"
+  },
+  {
+   "ch": "home",
+   "id": "vc_guard",
+   "key": "c18_gd_d2"
+  },
+  {
+   "ch": "home",
+   "id": "councilB",
+   "key": "c18_se_dg"
+  },
+  {
+   "ch": "home",
+   "id": "hero",
+   "key": "c18_tw_pj"
+  },
+  {
+   "ch": "home",
+   "id": "bl_wenna",
+   "key": "c18_we_p1"
+  },
+  {
+   "ch": "home",
+   "id": "bl_jory",
+   "key": "c18_jo_p1"
+  },
+  {
+   "ch": "home",
+   "id": "vesk",
+   "key": "c18_vk_pj"
+  },
+  {
+   "ch": "home",
+   "id": "councilB",
+   "key": "c18_se_pj"
+  },
+  {
+   "ch": "home",
+   "id": "hero",
+   "key": "c18_tw_pz"
+  },
+  {
+   "ch": "home",
+   "id": "zoe",
+   "key": "c18_zoe_p1"
+  },
+  {
+   "ch": "home",
+   "id": "zoe",
+   "key": "c18_zoe_p2"
+  },
+  {
+   "ch": "home",
+   "id": "vesk",
+   "key": "c18_vk_pz"
+  },
+  {
+   "ch": "home",
+   "id": "councilB",
+   "key": "c18_se_pz"
+  },
+  {
+   "ch": "home",
+   "id": "hero",
+   "key": "c18_tw_f"
+  },
+  {
+   "ch": "home",
+   "id": "councilB",
+   "key": "c18_se_f1"
+  },
+  {
+   "ch": "home",
+   "id": "councilB",
+   "key": "c18_se_f2"
+  },
+  {
+   "ch": "home",
+   "id": "vesk",
+   "key": "c18_vk_f"
+  },
+  {
+   "ch": "home",
+   "id": "mira",
+   "key": "c18_mi_f"
+  },
+  {
+   "ch": "home",
+   "id": "hero",
+   "key": "c18_tw_fb"
+  },
+  {
+   "ch": "home",
+   "id": "councilB",
+   "key": "c18_se_fb"
+  },
+  {
+   "ch": "home",
+   "id": "chair",
+   "key": "c18_ch_fb"
+  },
+  {
+   "ch": "home",
+   "id": "chair",
+   "key": "c18_ch_left_dh"
+  },
+  {
+   "ch": "home",
+   "id": "chair",
+   "key": "c18_ch_left_dg"
+  },
+  {
+   "ch": "home",
+   "id": "chair",
+   "key": "c18_ch_left_pj"
+  },
+  {
+   "ch": "home",
+   "id": "chair",
+   "key": "c18_ch_left_pz"
+  },
+  {
+   "ch": "home",
+   "id": "chair",
+   "key": "c18_ch_left_f"
+  },
+  {
+   "ch": "home",
+   "id": "chair",
+   "key": "c18_ch_del1"
+  },
+  {
+   "ch": "home",
+   "id": "chair",
+   "key": "c18_ch_del2"
+  },
+  {
+   "ch": "home",
+   "id": "hero",
+   "key": "c18_tw_defend"
+  },
+  {
+   "ch": "home",
+   "id": "hero",
+   "key": "c18_tw_accuse"
+  },
+  {
+   "ch": "home",
+   "id": "hero",
+   "key": "c18_tw_repair"
+  },
+  {
+   "ch": "home",
+   "id": "councilB",
+   "key": "c18_se_vr"
+  },
+  {
+   "ch": "home",
+   "id": "mira",
+   "key": "c18_mi_vr"
+  },
+  {
+   "ch": "home",
+   "id": "chair",
+   "key": "c18_ch_vr"
+  },
+  {
+   "ch": "home",
+   "id": "vesk",
+   "key": "c18_vk_vr"
+  },
+  {
+   "ch": "home",
+   "id": "councilB",
+   "key": "c18_se_vp"
+  },
+  {
+   "ch": "home",
+   "id": "chair",
+   "key": "c18_ch_vp"
+  },
+  {
+   "ch": "home",
+   "id": "councilB",
+   "key": "c18_se_vpr"
+  },
+  {
+   "ch": "home",
+   "id": "chair",
+   "key": "c18_ch_vpr"
+  },
+  {
+   "ch": "home",
+   "id": "c17_mayor",
+   "key": "c18_my_vp"
+  },
+  {
+   "ch": "home",
+   "id": "vesk",
+   "key": "c18_vk_vp"
+  },
+  {
+   "ch": "home",
+   "id": "c17_esmer",
+   "key": "c18_es_vq"
+  },
+  {
+   "ch": "home",
+   "id": "chair",
+   "key": "c18_ch_vq"
+  },
+  {
+   "ch": "home",
+   "id": "chair",
+   "key": "c18_ch_vqb"
+  },
+  {
+   "ch": "home",
+   "id": "chair",
+   "key": "c18_ch_vq2"
+  },
+  {
+   "ch": "home",
+   "id": "c17_envoy",
+   "key": "c18_env_vq"
+  },
+  {
+   "ch": "home",
+   "id": "vesk",
+   "key": "c18_vk_vq"
+  },
+  {
+   "ch": "home",
+   "id": "chair",
+   "key": "c18_ch_wait"
+  },
+  {
+   "ch": "home",
+   "id": "bl_wenna",
+   "key": "c18_we_wait"
+  },
+  {
+   "ch": "home",
+   "id": "bl_jory",
+   "key": "c18_jo_wait"
+  },
+  {
+   "ch": "home",
+   "id": "zoe",
+   "key": "c18_zoe_done"
+  },
+  {
+   "ch": "home",
+   "id": "vesk",
+   "key": "c18_vk_wait"
+  },
+  {
+   "ch": "home",
+   "id": "vc_guard",
+   "key": "c18_gd_wait"
+  },
+  {
+   "ch": "home",
+   "id": "c18_guard",
+   "key": "c18_g2_wait"
+  },
+  {
+   "ch": "home",
+   "id": "mira",
+   "key": "c18_mi_rt"
+  },
+  {
+   "ch": "home",
+   "id": "c17_mayor",
+   "key": "c18_my_rt"
+  },
+  {
+   "ch": "home",
+   "id": "c17_esmer",
+   "key": "c18_es_rt"
+  },
+  {
+   "ch": "home",
+   "id": "c17_envoy",
+   "key": "c18_env_rt"
+  },
+  {
+   "ch": "home",
+   "id": "councilB",
+   "key": "c18_se_rt"
+  },
+  {
+   "ch": "home",
+   "id": "zoe",
+   "key": "c18_zoe_wait"
+  },
+  {
+   "ch": "home",
+   "id": "zoe",
+   "key": "c18_zoe_after"
+  },
+  {
+   "ch": "home",
+   "id": "arthur",
+   "key": "c18_ar_1"
+  },
+  {
+   "ch": "home",
+   "id": "arthur",
+   "key": "c18_ar_2"
+  },
+  {
+   "ch": "home",
+   "id": "arthur",
+   "key": "c18_ar_after"
+  },
+  {
+   "ch": "home",
+   "id": "bl_wenna",
+   "key": "c18_we_after"
+  },
+  {
+   "ch": "home",
+   "id": "bl_jory",
+   "key": "c18_jo_after"
+  },
+  {
+   "ch": "home",
+   "id": "zmole1",
+   "key": "c18_gr_rt"
+  },
+  {
+   "ch": "home",
+   "id": "p68_hessa",
+   "key": "c18_ond_rt"
+  },
+  {
+   "ch": "home",
+   "id": "chair",
+   "key": "c18_ch_after_r"
+  },
+  {
+   "ch": "home",
+   "id": "chair",
+   "key": "c18_ch_after_p"
+  },
+  {
+   "ch": "home",
+   "id": "chair",
+   "key": "c18_ch_after_q"
+  },
+  {
+   "ch": "home",
+   "id": "vesk",
+   "key": "c18_vk_after_r"
+  },
+  {
+   "ch": "home",
+   "id": "vesk",
+   "key": "c18_vk_after_p"
+  },
+  {
+   "ch": "home",
+   "id": "vesk",
+   "key": "c18_vk_after_q"
+  },
+  {
+   "ch": "home",
+   "id": "vc_guard",
+   "key": "c18_gd_after_r"
+  },
+  {
+   "ch": "home",
+   "id": "vc_guard",
+   "key": "c18_gd_cell_out"
   }
  ],
  "speaker": {},
@@ -5172,6 +5647,21 @@
    "keys": "^c17_rs_(choice|opt_[ab])$",
    "file": "src/game/story/ch17restore.js",
    "why": "CH17-RESTORE: the awning choice's menu title and options, read on screen"
+  },
+  {
+   "keys": "^h18_[a-z]+_(dir|place|sol)$",
+   "file": "src/game/story/ch18trial.js",
+   "why": "CH18-TRIAL: the Hint panel's direction, place and Show-solution texts, read on screen"
+  },
+  {
+   "keys": "^c18_(rest|opt_rest|plea|opt_(defend|accuse|repair))$",
+   "file": "src/game/story/ch18trial.js",
+   "why": "CH18-TRIAL: the rest's and the last word's menu titles and options, read on screen"
+  },
+  {
+   "keys": "^c18_narr$",
+   "file": "src/game/story/ch18trial.js",
+   "why": "CH18-TRIAL: the morning's narration (['narrator', ...]): read, not spoken"
   }
  ],
  "shared": [

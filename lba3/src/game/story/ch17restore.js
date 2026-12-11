@@ -129,6 +129,7 @@ export class Ch17Restore {
       if (!inHall && this._keep) { this._keep = false; this.story.refreshCast(); }   // (out of the hall after the list: Grumm to the stall, Jory home)
     }
     if (!inHall || g.state !== 'play' || g.trans || g.cine || this._busy || this.c17._busy || this.c17.heat._tell || this.c17.ev._busy || !this.able()) return;
+    if ((f.c18_on && (!f.c18_done || this.c17.c18?._keep)) || this.c17.c18?.busy()) return;   // (CH18-TRIAL: during the hearing the coda's words wait; after it they come back)
     if ((this._hallT += dt) < 0.6) return;
     // Mira's word about the book, once (after her word about the heat)
     if (this.wlOn() && !f.c17_wl_intro && !f.c17_wl_done && this.epi.npc('mira')?.present) { this.intro(); return; }
