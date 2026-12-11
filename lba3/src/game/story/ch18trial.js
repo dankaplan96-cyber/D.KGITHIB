@@ -361,7 +361,7 @@ export class Ch18Trial {
       if (this.heard(T_P)) lines.push({ key: f.c18_paid === 'jory' ? 'c18_j_pj' : 'c18_j_pz', done: true });
       if (this.heard(T_F)) lines.push({ key: f.c18_file === 'some' ? 'c18_j_fb' : 'c18_j_f', done: true });
       if (this.all()) lines.push({ key: 'c18_j_plea', done: !!f.c18_done });
-      if (f.c18_done) lines.push({ key: this.verdictKey(), done: true });
+      if (f.c18_done) lines.push({ key: this.verdictKey(), done: true }, ...this.c17.fest.journal());   // (CH18-FEST: the celebration)
     }
     const n = this.story.number('core');
     return [{ title: (n ? n + 2 + '. ' : '') + t('c18_title'), lines, where: whereOf('p68') }];

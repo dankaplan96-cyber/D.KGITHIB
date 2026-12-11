@@ -10,8 +10,16 @@ import '../text/ch3.js';
 import { sleepersScene } from './balances.js';   // (EXP-3: the Cradle Hall before the end card, the expanded campaign)
 import { playEnding, endingOn } from './ending.js';   // (#13: the ending film before the end card)
 import { Ch17Entry } from './ch17entry.js';   // (CH17-ENTRY: the flicker and the flare after the film, the envoy, the ferry; ?ch1718=old none)
-import { c18Verdict } from '../ch1718.js';   // (CH18-TRIAL: the verdict, for the cell's journal line)
+import { c18Verdict } from '../ch1718.js';   // (CH18-TRIAL: the verdict, for the cell's journal line; CH18-FEST: the cell's talk and Baldino's line by it)
 import { buildEmbassyView, buildIslandScaffold } from '../embassy17.js';   // (CH17-COUNCIL: and the island's own embassy in scaffolding until the landing)   // (CH17-ENTRY: the embassy in scaffolding, seen from Citadel's harbour, chapter 9 on)
+
+// CH18-FEST: Baldino on Vesk, by the verdict (pulled clear at the core before it: the notes from his cell, as before)
+function baldinoKey(f) {
+  const v = c18Verdict(f);
+  if (v === 'repair') return 'c18_bal_r';
+  if (v === 'partial') return f.c3_veskHelped ? 'c18_bal_q' : null;
+  return f.c3_veskHelped ? 'ep_baldino_vesk' : null;
+}
 
 const LINES = {
   gilbert: 'ep_gilbert', mira: 'ep_mira', doran: 'ep_doran', pippa: 'ep_pippa', tim: 'ep_tim', lulu: 'ep_lulu', xil: 'ep_xil', arthur: 'ep_arthur', zoe: 'ep_zoe_idle',
@@ -128,6 +136,7 @@ export class Epilogue extends ChapterBase {
   }
   afterEnding() {
     this.f.ep_free = true;
+    this.c17.fest.afterCard();   // (CH18-FEST: after the verdict's end card, the island's music again)
     // (after the film the three stood at the table under the card: Zoé and Arthur go back to their places for free play)
     if (this.filmed) { this.filmed = false; this.story.refreshCast(); }
     this.game.updateObjective();
@@ -145,13 +154,14 @@ export class Epilogue extends ChapterBase {
     return [...this.c17.npcDefs(), { id: 'vc_guard', name: 'n_vc_guard', char: 'keeper_b', dress: 0, color: '#9098e0', ...(s ? { x: s.x, z: s.z, angle: s.a } : { x: 0, z: 0, angle: 0, pending: true }) }];
   }
   cellProps() { this.game.regions?.built?.('zcell')?.setReadings?.(this.on() && !!this.f.c3_veskHelped); }
-  regionBuilt(ids) { if (ids.includes('zcell')) this.cellProps(); if (ids.includes('p68')) this.c17.heat.regionBuilt(); if (ids.some((i) => String(i).startsWith('p68'))) { this.c17.ev.regionBuilt(); this.c17.rs.regionBuilt(); this.c17.c18.regionBuilt(); } }   // (CH18-TRIAL: the benches)   // (CH17-HEAT: the line's look from the flags; CH17-EVIDENCE: the press, the hook, the file)
+  regionBuilt(ids) { if (ids.includes('zcell')) this.cellProps(); if (ids.includes('p68')) this.c17.heat.regionBuilt(); if (ids.some((i) => String(i).startsWith('p68'))) { this.c17.ev.regionBuilt(); this.c17.rs.regionBuilt(); this.c17.c18.regionBuilt(); this.c17.fest.regionBuilt(); } }   // (CH18-FEST: the market, the lanterns, the Library)   // (CH18-TRIAL: the benches)   // (CH17-HEAT: the line's look from the flags; CH17-EVIDENCE: the press, the hook, the file)
   talkFirst(npc) {
     if (this.c17.talk(npc)) return true;
     if (!this.on() || this.game.room?.id !== 'zcell') return false;
     const id = npc.def.id, f = this.f, helped = !!f.c3_veskHelped;
     if (id === 'vc_guard') { this.chain([['vc_guard', 'ep_vc_guard']]); return true; }
     if (id !== 'vesk') return false;
+    if (c18Verdict(f) === 'prison') { this.cellVerdict(); return true; }   // (CH18-FEST: sentenced, he talks of the sentence)
     if (f.ep_vcell) { this.chain([['vesk', helped ? 'ep_vc_h_again' : 'ep_vc_l_again']]); return true; }
     const done = () => { f.ep_vcell = true; this.game.save(false); };
     if (helped) this.chain([['vesk', 'ep_vc_h1'], ['hero', 'ep_vc_tw_h'], ['vesk', 'ep_vc_h2'], ['vesk', 'ep_vc_h3'], ['vesk', 'ep_vc_h4']], done);
@@ -159,10 +169,22 @@ export class Epilogue extends ChapterBase {
     return true;
   }
 
+  // CH18-FEST: the cell after a prison verdict (he is only there then). The first visit after it: what Twinsen asked of
+  // the council (accuse: he hid the cost; repair: he never asked after the shield), then the readings he still reads, or,
+  // never visited, the note on the second coolant loop (ep_vcell, as before: Tolli has it). Then one line each time.
+  cellVerdict() {
+    const f = this.f, helped = !!f.c3_veskHelped;
+    if (f.c18_vcell) { this.chain([['vesk', helped ? 'c18_vc_h_again' : 'c18_vc_l_again']]); return; }
+    const L = f.c18_plea === 'repair' ? [['vesk', 'c18_vc_r1'], ['hero', 'c18_vc_tw_r'], ['vesk', 'c18_vc_r2']] : [['vesk', 'c18_vc_a1'], ['hero', 'c18_vc_tw_a'], ['vesk', 'c18_vc_a2']];
+    if (helped) L.push(['vesk', 'c18_vc_h']); else if (!f.ep_vcell) L.push(['vesk', 'ep_vc_l3'], ['vesk', 'ep_vc_l4']);
+    this.chain(L, () => { f.c18_vcell = true; f.ep_vcell = true; this.game.save(false); });
+  }
+
   talk(npc) {
     if (!this.on()) return false;
     // (VESK-CHOICE: pulled clear at the core, Vesk sends Baldino corrections from his cell)
-    if (npc.def.id === 'baldino' && this.f.c3_veskHelped) { this.chain([['baldino', 'ep_baldino_vesk']]); return true; }
+    // (CH18-FEST: after the verdict, where Vesk is: at the shield under watch, or on Principal Island on conditions)
+    if (npc.def.id === 'baldino') { const k = baldinoKey(this.f); if (k) { this.chain([['baldino', k]]); return true; } }
     const key = LINES[npc.def.id];
     if (!key) return false;
     this.chain([[npc.def.id, key]]);
@@ -218,7 +240,7 @@ export class Epilogue extends ChapterBase {
   hint() {
     { const c = this.c17.c18.hint(); if (c) return c; }   // (CH18-TRIAL: the hearing's Hint outranks chapter 17's coda)
     const a = this.c17.heat.hint() || this.c17.rs.hint(), b = this.c17.ev.hint();
-    if (!a || !b) return a || b || this.c17.c18.endHint();   // (CH18-TRIAL: once all is done, where Vesk is now)
+    if (!a || !b) return a || b || this.c17.fest.hint() || this.c17.c18.endHint();   // (CH18-TRIAL: once all is done, where Vesk is now; CH18-FEST: the market first)
     const room = this.game.room?.id;
     if (this.c17.ev.stepOf() === 5) return a;
     if (room === 'p68_library' && a.id === 'c17rs:o') return a;
@@ -232,7 +254,7 @@ export class Epilogue extends ChapterBase {
     const f = this.f, out = [{ key: 'ep_j_home', done: !!f.ep_dinner }];
     // (VESK-CELL: after the dinner, where he is held, until the visit; then what he said)
     // (CH18-TRIAL: with Vesk out of the cell by the verdict, the visit not made is no longer asked for)
-    if (f.ep_dinner && (f.ep_vcell || !c18Verdict(f) || c18Verdict(f) === 'prison')) out.push({ key: f.ep_vcell ? (f.c3_veskHelped ? 'ep_j_vcell_h' : 'ep_j_vcell_l') : 'ep_j_vcell', done: !!f.ep_vcell });
+    if (f.ep_dinner && (f.ep_vcell || !c18Verdict(f) || c18Verdict(f) === 'prison')) out.push({ key: f.c18_vcell && c18Verdict(f) === 'prison' ? (f.c3_veskHelped ? 'c18_j_vcell_h' : 'c18_j_vcell_l') : f.ep_vcell ? (f.c3_veskHelped ? 'ep_j_vcell_h' : 'ep_j_vcell_l') : c18Verdict(f) === 'prison' ? 'c18_j_vcell' : 'ep_j_vcell', done: !!f.ep_vcell });   // (CH18-FEST: after a prison verdict, the cell as the sentence)
     out.push(...this.c17.journal());
     return out;
   }
