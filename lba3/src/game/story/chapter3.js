@@ -35,6 +35,9 @@ import { ShellThread } from './answer.js';
 import { RelayThread, FeedThread, FEEDS } from './relays.js';
 import { DOORS613 } from '../doors613.js';   // (DOORS-613 D4: Sendell's door to the core says it is shut)
 import { PX612 } from '../px612.js';   // (PX-612 #2: Zoé's signal in the lighthouse's one order)
+import { openCloseup, CLOSEUP_W2 } from '../closeup613.js';   // (CLOSEUP-613 wave 2: the three cooling valves enlarged; ?closeup613w2=old: a prompt each)
+import { paintWheel, CTRL_W1 } from '../closeup613w1.js';
+import '../closeup613w2.js';
 
 const ROOMS = { 'c3-shaft': 'c3shaft', 'c3-deep': 'c3deep', 'c3-gallery': 'c3gallery', 'c3-sendell': 'c3sendell', 'c3-core': 'c3core' };
 const CIRCUIT = { A: true, B: false, C: true }; // the diagram: A and C to the exchanger, B to the drain
@@ -181,23 +184,54 @@ export class Chapter3 extends ChapterBase {
         return true;
       case 'c3valve': {
         const v = it.valve;
+        if (CLOSEUP_W2) { this.valvesCloseup(v); return true; }
         h.act('use', 0.8, () => {
-          const open = !v.open;
-          v.setOpen(open); v.open = open;
-          (f.c3_valves ||= {})[v.id] = open;
-          g.audio.play(open ? 'chest' : 'select');
-          g.hud.toast(open ? 'c3_toast_valve_open' : 'c3_toast_valve_closed', { v: v.id });
-          this.turnedAt = g.time;
-          // (PUZZLES P-C 2: what the room shows, said once where it is news: the drive starving; the drain taking the feed)
-          const c = this.R.c3deep?.coolState?.() || {};
-          if (c.starve && !f.c3_starve) { f.c3_starve = true; this.chain([['hero', 'c3_starve']]); return; }
-          if (v.id === 'B' && open && c.feeds) { this.chain([['hero', 'c3_valve_drain']]); return; }
+          const said = this.turnValve(v);
+          g.hud.toast(v.open ? 'c3_toast_valve_open' : 'c3_toast_valve_closed', { v: v.id });
+          if (said) { this.chain([['hero', said]]); return; }
           this.checkCooling();
         }, 0.45);
         return true;
       }
     }
     return false;
+  }
+  // a cooling valve turned (the prompt's and the close-up's): its state; the line it is news for, if any
+  turnValve(v) {
+    const g = this.game, f = this.f, open = !v.open;
+    v.setOpen(open); v.open = open;
+    (f.c3_valves ||= {})[v.id] = open;
+    g.audio.play(open ? 'chest' : 'select');
+    this.turnedAt = g.time;
+    // (PUZZLES P-C 2: what the room shows, said once where it is news: the drive starving; the drain taking the feed)
+    const c = this.R.c3deep?.coolState?.() || {};
+    if (c.starve && !f.c3_starve) { f.c3_starve = true; return 'c3_starve'; }
+    if (v.id === 'B' && open && c.feeds) return 'c3_valve_drain';
+    return null;
+  }
+  // CLOSEUP-613 wave 2: the three valves enlarged (closeup613.js), lettered as on the diagram, each with its state. A valve
+  // turns only from where its prompt would offer it (C from the catwalk, A and B from the floor: the ladder and the ball
+  // still matter); the others say where they are. The circuit right closes the screen and the shutter opens as before
+  valvesCloseup(v0) {
+    const g = this.game, f = this.f, vs = [...(this.R.c3deep?.valves || [])].sort((a, b) => (a.id < b.id ? -1 : 1));
+    const reach = (v) => v.y == null || Math.abs(g.hero.pos.y - v.y) <= 1.3;
+    const good = () => Object.entries(CIRCUIT).every(([k, want]) => !!(f.c3_valves || {})[k] === want);
+    openCloseup(g, {
+      title: 'c3_obj_cool', note: f.c3_diagram ? 'cuw2_c3_note' : 'cuw1_c5_note0', ctrl: CTRL_W1, paint: paintWheel, steps: 2,
+      angle: (val) => (val ? Math.PI / 2 : 0),
+      parts: () => vs.map((v) => ({ value: v.open ? 1 : 0, num: v.id, label: v.open ? 'c5_open' : 'c5_shut', rim: reach(v) ? '#c8302a' : '#6a6a6a' })),
+      turn: (i) => {
+        const v = vs[i];
+        if (f.c3_cooled) return { close: true };
+        if (!reach(v)) return ['hero', v.y ? 'cuw2_c3_up' : 'cuw2_c3_down'];
+        const said = this.turnValve(v);
+        // (the drive starving is a long spoken warning, said once: the screen closes and he says it in play)
+        if (said === 'c3_starve') return { close: true, then: () => this.chain([['hero', said]]) };
+        if (said) return ['hero', said];
+        if (good()) return { close: true, then: () => this.checkCooling() };
+        return [null, v.open ? 'c3_toast_valve_open' : 'c3_toast_valve_closed', { v: v.id }];
+      },
+    }, Math.max(0, vs.indexOf(v0)));
   }
   checkCooling() {
     const g = this.game, f = this.f, D = this.R.c3deep;

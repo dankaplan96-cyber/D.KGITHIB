@@ -20,6 +20,9 @@ import { P68 } from '../principal68.js';
 import { CH1718 } from '../ch1718.js';
 import { FLOW613 } from '../hint613.js';
 import '../text/ch17heat.js';
+import { openCloseup, CLOSEUP_W2 } from '../closeup613.js';   // (CLOSEUP-613 wave 2: the junction's two wheels enlarged; ?closeup613w2=old: a prompt each)
+import { paintWheel, CTRL_W1 } from '../closeup613w1.js';
+import '../closeup613w2.js';
 
 const HALL = 'p68_embassy';
 const VENT = 1, HARB = 2;
@@ -70,15 +73,9 @@ export class Ch17Heat {
         return true;
       case 'c17h_vent': case 'c17h_harb': {
         const bit = it.kind === 'c17h_vent' ? VENT : HARB, P = it.kind === 'c17h_vent' ? S.ventAt : S.harbourAt;
+        if (CLOSEUP_W2) { this.junctionCloseup(bit === VENT ? 0 : 1); return true; }
         h.actAt(P.x, P.z, 'use', 0.6, () => {
-          const was = this.valves(), v = was ^ bit, open = !!(v & bit);
-          f.c17_hv = v; g.audio.play(open ? 'valve' : 'valveShut', P);
-          // (what the heat does at the junction now, said once each: up the vent, dammed, on its way; cold: nothing there yet)
-          const hot = !!f.c17_h1, lines = [];
-          if (!hot) { if (!f.c17_hcold) { f.c17_hcold = true; lines.push(['hero', 'c17_ht_cold']); } }
-          else if (this.junctionOk()) lines.push(['hero', 'c17_ht_2']);
-          else if (v & VENT) { if (!f.c17_hvent && (v & HARB)) { f.c17_hvent = true; lines.push(['hero', 'c17_ht_vent']); } else g.audio.play('steam', S.junction); }
-          else { if (!f.c17_hdam) { f.c17_hdam = true; lines.push(['hero', 'c17_ht_dam']); } g.audio.play('pipeKnock', S.junction); }
+          const lines = this.turnWheel(bit);
           this.changed(() => lines.length && this.say(lines));
         }, 0.3);
         return true;
@@ -99,6 +96,40 @@ export class Ch17Heat {
         return true;
     }
     return false;
+  }
+  // a junction wheel turned (the prompt's and the close-up's): the bit flipped; the lines it is news for (said by the caller)
+  turnWheel(bit) {
+    const g = this.game, f = this.f, S = this.L.sites, P = bit === VENT ? S.ventAt : S.harbourAt;
+    const was = this.valves(), v = was ^ bit, open = !!(v & bit);
+    f.c17_hv = v; g.audio.play(open ? 'valve' : 'valveShut', P);
+    // (what the heat does at the junction now, said once each: up the vent, dammed, on its way; cold: nothing there yet)
+    const hot = !!f.c17_h1, lines = [];
+    if (!hot) { if (!f.c17_hcold) { f.c17_hcold = true; lines.push(['hero', 'c17_ht_cold']); } }
+    else if (this.junctionOk()) lines.push(['hero', 'c17_ht_2']);
+    else if (v & VENT) { if (!f.c17_hvent && (v & HARB)) { f.c17_hvent = true; lines.push(['hero', 'c17_ht_vent']); } else g.audio.play('steam', S.junction); }
+    else { if (!f.c17_hdam) { f.c17_hdam = true; lines.push(['hero', 'c17_ht_dam']); } g.audio.play('pipeKnock', S.junction); }
+    return lines;
+  }
+  // CLOSEUP-613 wave 2: the junction's two wheels enlarged (closeup613.js): 1 the red one on the vent, 2 the brass one on
+  // the harbour line, each open or shut. A turn changes the world at once (the step, the save); what the heat does is the
+  // caption. Set right (vent shut, line open), the screen closes and the line is said in play (with the heat at the row,
+  // once, as before)
+  junctionCloseup(sel = 0) {
+    const g = this.game, f = this.f;
+    if (!this.L) return;
+    const bits = [VENT, HARB], rims = ['#c8302a', '#c9a050'];
+    openCloseup(g, {
+      title: 'cuw2_c17_title', note: 'cuw2_c17_note', ctrl: CTRL_W1, paint: paintWheel, steps: 2,
+      angle: (val) => (val ? Math.PI / 2 : 0),
+      parts: () => bits.map((b, i) => { const open = !!(this.valves() & b); return { value: open ? 1 : 0, rim: rims[i], label: open ? 'c5_open' : 'c5_shut' }; }),
+      turn: (i) => {
+        if (this.done) return { close: true };
+        const lines = this.turnWheel(bits[i]);
+        if (this.junctionOk()) return { close: true, then: () => this.changed(() => lines.length && this.say(lines)) };
+        this.changed();
+        return lines[0] || null;
+      },
+    }, sel);
   }
   say(lines, done) { this.epi.chain(lines, done); }
   // after each change: the step (c17_heat), the look, the save; when all three are mended, once, the heat reaches the row

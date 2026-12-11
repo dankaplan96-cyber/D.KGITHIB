@@ -36,6 +36,10 @@ import { MAT, rbox, cyl, sphere, torus, disc, plane, canvasTex, CANV, Kit, valve
 import { glowSprite } from '../interiors.js';
 import '../text/relays.js';
 import { PX612 } from '../px612.js';   // (PX-612 #2: the lighthouse's one order)
+import { openCloseup, CLOSEUP_W2 } from '../closeup613.js';   // (CLOSEUP-613 wave 2: the LIGHTHOUSE and MAINS boxes enlarged; ?closeup613w2=old: a prompt per part)
+import { dialFaceCanvas } from '../dials613.js';
+import { paintWheel, CTRL_W1 } from '../closeup613w1.js';
+import { paintGauge } from '../closeup613w2.js';
 // FD-613 (itch, Vkurbs, v229: the guardian "just stays on the ground waiting", "Wrong order", "I don't know what to do in
 // this part"): Zoé's order is said once, then only "Wrong order". Now the LIGHTHOUSE objective names the order, and every
 // later wrong setting shows it ("Wrong order: sun, wave, star"). `?fd613=old`: as before.
@@ -456,21 +460,64 @@ export class FeedThread {
   wheelAt(B) { const v = new THREE.Vector3(0.24, 0, 0.3); B.grp.localToWorld(v); return { x: v.x, z: v.z }; }
   interact(it) {
     const g = this.game, h = g.hero, p = this.pending();
-    if (it.kind === 'fd_dial') { h.act('use', 0.45, () => this.turnDial(p, it.j), 0.2); return true; }
+    if (CLOSEUP_W2 && (it.kind === 'fd_dial' || it.kind === 'fd_wheel')) { this.boxCloseup(p, it.j); return true; }
+    if (it.kind === 'fd_dial') { h.act('use', 0.45, () => { const r = this.turnDial(p, it.j); if (Array.isArray(r)) { if (r[0]) this.ch.chain([r]); else g.hud.toast(r[1]); } }, 0.2); return true; }
     if (it.kind === 'fd_wheel') { h.act('use', 0.6, () => this.turnWheel(p), 0.3); return true; }
     return false;
   }
+  // CLOSEUP-613 wave 2: the open pylon's box enlarged (closeup613.js). LIGHTHOUSE: its three dials, sun, wave, star on each
+  // face; her order right closes the screen and the pylon holds as before (a wrong order is the screen's caption, never a
+  // conversation). MAINS: its gauge and its wheel; the needle shown where the pressure stands; between the marks the screen
+  // offers (beside the wheel, not picked) to let it settle (it closes: the box reads it in play, as before); past the second mark it closes on the trip.
+  // The guardian is held down while a box waits (hold), so nothing is lost while the world waits
+  boxCloseup(p, j = 0) {
+    const g = this.game, st = this.box[p], B = this.boxes?.[p];
+    if (!B || !this.live()) return;
+    if (p === 0) {
+      const rings = ['#3f8a5a', '#d8a13b', '#c8452f'];
+      openCloseup(g, {
+        title: FEEDS[0].obj, face: (ring) => dialFaceCanvas(ring),
+        parts: () => st.dials.map((v, k) => ({ value: v, ring: rings[k] })),
+        turn: (k) => {
+          const r = this.turnDial(p, k);
+          return r === 'fed' ? { close: true } : Array.isArray(r) ? r : null;
+        },
+      }, j | 0);
+      return;
+    }
+    const face = (this._gaugeFace ||= gaugeTex().image), gauge = paintGauge(face);
+    const read = () => (st.p < NEEDLE.lo - 1e-6 ? 'low' : st.p > NEEDLE.hi + 1e-6 ? 'high' : 'mid');
+    openCloseup(g, {
+      title: FEEDS[1].obj, ctrl: CTRL_W1, angle: (v) => v,
+      paint: (x, q, R, ang, on) => (q.gauge ? gauge(x, q, R, ang, on) : paintWheel(x, q, R, ang, on)),
+      parts: () => [
+        { gauge: true, value: (-120 + Math.max(0, Math.min(1.05, st.p)) * 240) * Math.PI / 180, num: '', label: 'cuw2_fd_' + read(), lamp: { low: '#8a8a8a', mid: '#5ad05a', high: '#e8402a' }[read()] },
+        { value: (st.spin || 0) * Math.PI / 2, num: '', rim: '#c8302a' },
+      ],
+      turn: (k) => {
+        if (k === 0) return null;   // (the gauge: read, not turned)
+        if (st.busy) return { close: true };
+        this.turnWheel(p);
+        return st.busy ? { close: true } : null;
+      },
+      // (offered, not picked for him: a player tapping the wheel goes on past the marks, as at the box itself)
+      offer: () => !st.busy && read() === 'mid', action: { label: 'cuw2_fd_letgo', run: () => {} },
+    }, 1);
+  }
+  // a LIGHTHOUSE dial turned (the prompt's and the close-up's): 'fed' (her order), a line ([who, key]; who null: a toast), or null
   turnDial(p, j) {
     const g = this.game, st = this.box[p], B = this.boxes?.[p];
     if (!this.live() || p !== 0 || !B) return;
     st.dials[j] = (st.dials[j] + 1) % 3; B.dials[j].target = -(st.dials[j] - 1) * (Math.PI / 3);
     g.audio.play('select', B);
     const old = PX612 && !this.f.px612_dial && st.dials.every((v, k) => v === CODE_OLD[k]);   // (PX-612 #2: the order a save learned before)
-    if (old || st.dials.every((v, k) => v === CODE[k])) { st.busy = true; g.audio.play('radio'); this.later(0.5, () => { st.busy = false; this.fed(0); }); return; }
-    if (new Set(st.dials).size === 3) {   // (all three different, not her order: the box buzzes)
+    if (old || st.dials.every((v, k) => v === CODE[k])) { st.busy = true; g.audio.play('radio'); this.later(0.5, () => { st.busy = false; this.fed(0); }); return 'fed'; }
+    if (new Set(st.dials).size === 3) {   // (all three different, not her order: the box buzzes; Zoé's word once, then the toast)
       g.audio.play('deny', B);
-      if (!this.said.wrong) { this.said.wrong = true; this.ch.chain([['zoeradio', PX612 ? 'fd_zoe_wrong_612' : 'fd_zoe_wrong']]); } else g.hud.toast(FD613 && PX612 ? 'fd_toast_wrong_613' : 'fd_toast_wrong');
+      if (!this.said.wrong) { this.said.wrong = true; return ['zoeradio', PX612 ? 'fd_zoe_wrong_612' : 'fd_zoe_wrong']; }
+      return [null, FD613 && PX612 ? 'fd_toast_wrong_613' : 'fd_toast_wrong'];
     }
+    return null;
   }
   turnWheel(p) {
     const g = this.game, st = this.box[p], B = this.boxes?.[p];

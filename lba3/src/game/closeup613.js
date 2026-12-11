@@ -35,6 +35,8 @@ import './text/dials613.js';
 
 // CLOSEUP-613 wave 1 (CLOSEUP-INVENTORY.he.md): chapters 1-6's small devices open this screen; ?closeup613w1=old: as before
 export const CLOSEUP_W1 = typeof location === 'undefined' || !/[?&]closeup613w1=old\b/.test(location.search);
+// CLOSEUP-613 wave 2 (chapters 10, 15, 16, 17: closeup613w2.js); ?closeup613w2=old: those devices keep their old prompts
+export const CLOSEUP_W2 = typeof location === 'undefined' || !/[?&]closeup613w2=old\b/.test(location.search);
 const line = (l) => (l == null ? '' : Array.isArray(l) ? t(l[0], l[1]) : t(l));
 let CU = null;   // (one at a time)
 export const closeupOpen = () => !!CU;
