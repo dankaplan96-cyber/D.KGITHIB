@@ -22,6 +22,9 @@ import { FLOW613C, FLOW613E, FLOW613F } from '../hint613.js';   // (FLOW-613 wav
 import { WEDGE613 } from '../wedge613.js';   // (WEDGE-613: a barrier's end by a lamp post)
 import { TEXT613 } from '../text613.js';   // (TEXT-613: Twinsen's recap of Vesk's broadcast left out; ?text613=old puts it back)
 import { CLUTTER613 } from '../clutter613.js';   // (CLUTTER-613 part 2: `?clutter613=old`)
+import { openCloseup, CLOSEUP_W3 } from '../closeup613.js';   // (CLOSEUP-613 wave 3: the cistern's pump and lever enlarged; ?closeup613w3=old: a prompt each)
+import { CTRL_W1 } from '../closeup613w1.js';
+import { paintPump, paintLever } from '../closeup613w3.js';
 const SHIP_HULL = 3.0;   // (the ship's hull radius on the spaceport's pad, spaceport.js hullAt)
 
 // (the farmers work the fields south of town; the landing and the fort on the northern plateau)
@@ -311,28 +314,12 @@ export class Evacuation extends ChapterBase {
     if (this.ev.interact(it)) return true;
     switch (it.kind) {
       case 'c8lever':
-        h.act('use', 1.0, () => {
-          // (PUZZLES phase 2: dry, the lever drops and springs back with a gurgle; said once, then only the gurgle)
-          if ((f.c8_pump || 0) < 3) {
-            this.lever.rotation.z = 0.6; this.leverBack = 0.45;
-            g.audio.play('clunk'); g.audio.play('trickle'); this.leverAt = g.time;
-            if (!f.c8_dry) { f.c8_dry = true; this.chain([['hero', 'c8_lever_dry'], ...(PX612 ? [['hero', 'c8_pump_see']] : [])], () => g.updateObjective()); }
-            return;
-          }
-          f.c8_fort = true; this.lever.rotation.z = 1.0; this.fortDoor.open(); g.audio.play('door'); g.camRig.shake(0.2);
-          this.drainT = 1.6;
-          this.story.refreshCast({ walk: true });
-          this.chain([['hero', 'c8_lever_water'], ['hero', 'c8_shelter_fort']], () => this.progress());
-        }, 0.6);
+        if (CLOSEUP_W3) { this.cisternCloseup(1); return true; }   // (CLOSEUP-613 wave 3: the pump and the lever enlarged)
+        h.act('use', 1.0, () => { const r = this.pullLever(); if (r.lines.length) this.chain(r.lines, () => (r.open ? this.progress() : g.updateObjective())); }, 0.6);
         return true;
       case 'c8pump':
-        h.act('use', 0.7, () => {
-          f.c8_pump = Math.min(3, (f.c8_pump || 0) + 1); this.cisternY(f.c8_pump);
-          this.pumpHandle.rotation.x = 0.4; this.handleBack = 0.3;
-          g.audio.play('trickle'); this.leverAt = g.time;
-          g.hud.toast('c8_toast_pump', { n: f.c8_pump });
-          if (f.c8_pump >= 3) this.chain([['hero', 'c8_pump_full']], () => g.updateObjective());
-        }, 0.4);
+        if (CLOSEUP_W3) { this.cisternCloseup(0); return true; }
+        h.act('use', 0.7, () => { const lines = this.strokePump(); if (lines.length) this.chain(lines, () => g.updateObjective()); }, 0.4);
         return true;
       case 'c8sign': this.chain([['narrator', 'c8_farm_sign']]); return true;   // (PX-612 #1)
       case 'c8hatch':
@@ -381,6 +368,59 @@ export class Evacuation extends ChapterBase {
     this.chain([['hero', 'c8_shelter_depot'], ['lulu', 'c8_lulu_in']], () => this.progress());
   }
   progress() { this.game.updateObjective(); this.game.save(false); }
+  // the cistern's lever pulled (the prompt's and the close-up's): dry (under three strokes), it drops and springs back
+  // with a gurgle, said once; full, the fortress door opens and the cistern drains. The lines it is news for (said by
+  // the caller); open: the door has opened
+  pullLever() {
+    const g = this.game, f = this.f;
+    // (PUZZLES phase 2: dry, the lever drops and springs back with a gurgle; said once, then only the gurgle)
+    if ((f.c8_pump || 0) < 3) {
+      this.lever.rotation.z = 0.6; this.leverBack = 0.45;
+      g.audio.play('clunk'); g.audio.play('trickle'); this.leverAt = g.time;
+      if (f.c8_dry) return { lines: [] };
+      f.c8_dry = true;
+      return { lines: [['hero', 'c8_lever_dry'], ...(PX612 ? [['hero', 'c8_pump_see']] : [])] };
+    }
+    f.c8_fort = true; this.lever.rotation.z = 1.0; this.fortDoor.open(); g.audio.play('door'); g.camRig.shake(0.2);
+    this.drainT = 1.6;
+    this.story.refreshCast({ walk: true });
+    return { open: true, lines: [['hero', 'c8_lever_water'], ['hero', 'c8_shelter_fort']] };
+  }
+  // one stroke of the hand pump (the prompt's and the close-up's): the cistern a third fuller; full: his line (returned)
+  strokePump(toast = true) {
+    const g = this.game, f = this.f;
+    f.c8_pump = Math.min(3, (f.c8_pump || 0) + 1); this.cisternY(f.c8_pump);
+    this.pumpHandle.rotation.x = 0.4; this.handleBack = 0.3;
+    g.audio.play('trickle'); this.leverAt = g.time;
+    if (toast) g.hud.toast('c8_toast_pump', { n: f.c8_pump });
+    return f.c8_pump >= 3 ? [['hero', 'c8_pump_full']] : [];
+  }
+  // CLOSEUP-613 wave 3: the cistern enlarged (closeup613.js), opened from either prompt: 1 the hand pump with the water
+  // in the basin (a third a stroke), 2 the lever. A stroke or a pull changes the world at once (the flags as the prompts
+  // set them); what it does is the caption (the first dry pull: his line, the pump right there on the screen). Full and
+  // pulled: the screen closes first, then the door's lines are said in play
+  cisternCloseup(sel = 0) {
+    const g = this.game, f = this.f, ch = this;
+    openCloseup(g, {
+      get title() { return f.c8_dry ? 'cuw3_c8_title1' : 'cuw3_c8_title0'; },
+      note: 'cuw3_c8_note', ctrl: CTRL_W1, angle: () => 0,
+      paint: (x, p, R) => (p.pump ? paintPump(x, p, R) : paintLever(x, p, R)),
+      parts: () => { const n = f.c8_pump || 0; return [{ pump: true, value: n, full: n >= 3, label: ['cuw3_c8_level', { n }], lamp: n >= 3 ? '#8ef08e' : null }, { value: f.c8_fort ? 1 : 0, down: !!f.c8_fort, label: 'cuw3_c8_up' }]; },
+      turn: (i) => {
+        if (f.c8_fort) return { close: true };
+        if (i === 0) {
+          if ((f.c8_pump || 0) >= 3) return [null, 'cuw3_c8_brim'];
+          const lines = ch.strokePump(false);
+          if (lines.length) { g.updateObjective(); return lines[0]; }
+          return [null, 'c8_toast_pump', { n: f.c8_pump }];
+        }
+        const r = ch.pullLever();
+        if (r.open) return { close: true, then: () => ch.chain(r.lines, () => ch.progress()) };
+        if (r.lines.length) { g.updateObjective(); return r.lines[0]; }
+        return [null, 'cuw3_c8_gurgle'];
+      },
+    }, sel);
+  }
   // MIDDLE-VARIETY: the children sent to the depot from the quay walk (index.js walkOn); a walk left behind out of view
   // while he waits at the door (its far end seen, so never finished) is taken up again near the door, round a corner
   // he can't see, and walked in from there

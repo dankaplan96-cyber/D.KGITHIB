@@ -56,6 +56,9 @@ const boot = async (mode) => {
       useAt(x, z, y = null) { T.tp(x + 0.9, z + 0.3, 0, y); G.hero.angle = Math.atan2(x - G.hero.pos.x, z - G.hero.pos.z); G.step(0.3); T.tap('KeyE'); G.step(1.6); T.talkAll(); },
       obj() { G.updateObjective(); return document.querySelector('#pause-objective')?.textContent || ''; },
       said(from) { return window.SAID.slice(from); },
+      // CLOSEUP-613: E at a multi-part device opens its close-up (P.use turns the part pressed there once, by the screen's
+      // key, and closes it): its caption counted as said (a person's) or as a toast (no speaker: the screen's own word)
+      cu(r) { const c = r?.closeup; if (c?.caption) (c.caption[0] ? window.SAID.push(...c.texts) : window.TOASTS.push(c.caption[1])); return c; },
       calm() { for (const e of G.enemies) if (e.alive && e.group === G.room?.id) { e.state = 'idle'; } G.hero.hp = G.hero.maxHp; },
     };
   });
@@ -77,12 +80,12 @@ if (PARTS.includes('c5')) {
     (v) => /aquifer/i.test(v) && /condenser/i.test(v) && !/\bopen\b|\bshut\b/i.test(v));
   void n0;
   if (BEFORE) {
-    await ev(() => { const A = game.rooms.condA, v = A.valves.find((x) => x.id === 1); P.use(v.x, v.z, { near: 1.0, kind: 'c5valve' }); game.step(0.6); P.settle();
+    await ev(() => { const A = game.rooms.condA, v = A.valves.find((x) => x.id === 1); T.cu(P.use(v.x, v.z, { near: 1.0, kind: 'c5valve' })); game.step(0.6); P.settle();
       const w = A.valves.find((x) => x.id === 3); P.go(w.x + 0.6, w.z + 2.4, { tol: 0.4 }); P.face(w.x, w.z - 2); game.step(0.4); });
     await shot('c5-valve1-pressure');
   }
   if (!BEFORE) {
-  const valve = (id, opts = {}) => ev(([id, opts]) => { const A = game.rooms.condA, v = A.valves.find((x) => x.id === id), n = window.SAID.length; P.use(v.x, v.z, { near: 1.0, kind: 'c5valve' }); game.step(0.6); if (!opts.keep) P.settle(); return { open: v.open, said: T.said(n), toasts: window.TOASTS.slice(-1) }; }, [id, opts]);
+  const valve = (id, opts = {}) => ev(([id, opts]) => { const A = game.rooms.condA, v = A.valves.find((x) => x.id === id), n = window.SAID.length; T.cu(P.use(v.x, v.z, { near: 1.0, kind: 'c5valve' })); game.step(0.6); if (!opts.keep) P.settle(); return { open: v.open, said: T.said(n), toasts: window.TOASTS.slice(-1) }; }, [id, opts]);
   const gauges = () => ev(() => { const A = game.rooms.condA; return A.gauges.read(); });
   is('c5: valve 2 first, with no steam in: no aquifer line, its needle still', await valve(2), (v) => v.open && !v.said.some((s) => /aquifer/i.test(s)));
   is('c5: the aquifer gauge (over valve 2) at rest', await gauges(), (v) => v.vals[0] < 0.05 && !v.flutter[0]);
@@ -92,7 +95,7 @@ if (PARTS.includes('c5')) {
   is('c5: the shut branches 3 and 4 shudder', await ev(() => game.rooms.condA.valves.map((x) => !!x.shaking)), (v) => !v[0] && !v[1] && v[2] && v[3]);
   await ev(() => { const A = game.rooms.condA, v = A.valves.find((x) => x.id === 3); P.go(v.x + 0.6, v.z + 2.4, { tol: 0.4 }); P.face(v.x, v.z - 2); game.step(0.4); });
   await shot('c5-valve1-pressure');
-  is('c5: valve 3: its needle settles in the green, steady; 4 still in the red; not routed yet', await ev(() => { const A = game.rooms.condA, v = A.valves.find((x) => x.id === 3); P.use(v.x, v.z, { near: 1.0, kind: 'c5valve' }); game.step(0.6); P.settle();
+  is('c5: valve 3: its needle settles in the green, steady; 4 still in the red; not routed yet', await ev(() => { const A = game.rooms.condA, v = A.valves.find((x) => x.id === 3); T.cu(P.use(v.x, v.z, { near: 1.0, kind: 'c5valve' })); game.step(0.6); P.settle();
     const g = A.gauges.read(); return { g, routed: !!game.flags.c5_routed, shaking: A.valves.map((x) => !!x.shaking) }; }), (v) => v.g.vals[1] < 0.5 && !v.g.flutter[1] && v.g.vals[2] > 0.85 && v.g.flutter[2] && !v.routed && v.shaking[3] && !v.shaking[2]);
   is('c5: a wrong try: valve 2 with the steam on: the aquifer needle in the red, his line; not routed', await valve(2), (v) => v.open && v.said.some((s) => /aquifer/i.test(s)));
   is('c5: (the aquifer gauge reads it)', await gauges(), (v) => v.vals[0] > 0.85 && v.flutter[0]);
@@ -104,7 +107,7 @@ if (PARTS.includes('c5')) {
     return { room: G.room?.id, open: A.valves.map((x) => x.open), shaking: A.valves.map((x) => !!x.shaking), g: A.gauges.read() }; }),
     (v) => v.room === 'condA' && v.open.join() === 'true,false,true,false' && v.shaking[3] && v.g.vals[2] > 0.85);
   is('c5: valve 4: all three needles steady in the green, the hangar door opens', await ev(() => { const G = game, A = G.rooms.condA, v = A.valves.find((x) => x.id === 4); for (const e of G.enemies) if (e.alive && e.group === 'condA') { for (let k = 0; k < 12 && e.alive; k++) { (e.take || e.damage).call(e, 3, G.hero.pos); G.step(0.1); } } G.step(2); P.settle();
-    P.use(v.x, v.z, { near: 1.0, kind: 'c5valve' }); G.step(0.6); P.settle(); return { routed: !!G.flags.c5_routed, door: A.hangarDoor.isOpen, g: A.gauges.read(), shaking: A.valves.some((x) => x.shaking) }; }),
+    T.cu(P.use(v.x, v.z, { near: 1.0, kind: 'c5valve' })); G.step(0.6); P.settle(); return { routed: !!G.flags.c5_routed, door: A.hangarDoor.isOpen, g: A.gauges.read(), shaking: A.valves.some((x) => x.shaking) }; }),
     (v) => v.routed && v.door && v.g.vals.every((x) => x < 0.5) && !v.g.flutter.some(Boolean) && !v.shaking);
   await ev(() => { const A = game.rooms.condA, v = A.valves.find((x) => x.id === 3); P.go(v.x + 0.6, v.z + 2.4, { tol: 0.4 }); P.face(v.x, v.z - 2); game.step(0.4); });
   await shot('c5-routed');
@@ -265,11 +268,11 @@ if (PARTS.includes('c8')) {
   await shot('c8-cistern');
   if (!BEFORE) {
     const use = (kind, at) => ev(([kind, at]) => { const G = game, C = G.story.cur, p = at === 'pump' ? C.pumpAt : { x: -33, z: -70 }, n = window.SAID.length, t0 = window.TOASTS.length;
-      P.use(p.x, p.z, { kind, near: 1.0 }); G.step(0.8); P.settle(); return { fort: !!G.flags.c8_fort, pump: G.flags.c8_pump || 0, said: T.said(n), toasts: window.TOASTS.slice(t0), open: C.fortDoor.p ?? null }; }, [kind, at]);
+      T.cu(P.use(p.x, p.z, { kind, near: 1.0 })); G.step(0.8); P.settle(); return { fort: !!G.flags.c8_fort, pump: G.flags.c8_pump || 0, said: T.said(n), toasts: window.TOASTS.slice(t0), open: C.fortDoor.p ?? null }; }, [kind, at]);
     is('c8: the lever pulled dry (input): it springs back, the cistern is dry, said; the door shut', await use('c8lever', 'lever'), (v) => !v.fort && v.said.some((s) => /bone dry/i.test(s)));
     is('c8: the hand pump, one stroke (input): the cistern fills 1/3', await use('c8pump', 'pump'), (v) => v.pump === 1 && v.toasts.includes('c8_toast_pump'));
     is('c8: the lever with the cistern a third full: still springs back (no line again)', await use('c8lever', 'lever'), (v) => !v.fort && v.said.length === 0);
-    is('c8: two more strokes: full, his line', await ev(() => { const G = game, C = G.story.cur, n = window.SAID.length; for (let i = 0; i < 2; i++) { P.use(C.pumpAt.x, C.pumpAt.z, { kind: 'c8pump', near: 1.0 }); G.step(0.8); P.settle(); } return [G.flags.c8_pump, T.said(n), C.cisternWater.visible]; }),
+    is('c8: two more strokes: full, his line', await ev(() => { const G = game, C = G.story.cur, n = window.SAID.length; for (let i = 0; i < 2; i++) { T.cu(P.use(C.pumpAt.x, C.pumpAt.z, { kind: 'c8pump', near: 1.0 })); G.step(0.8); P.settle(); } return [G.flags.c8_pump, T.said(n), C.cisternWater.visible]; }),
       (v) => v[0] === 3 && v[2] && v[1].some((s) => /Full to the brim/i.test(s)));
     await shot('c8-cistern-full');
     is('c8: the lever with the cistern full: the door opens, the cistern drains', await use('c8lever', 'lever'), (v) => v.fort && v.said.some((s) => /drains with a roar/i.test(s)));

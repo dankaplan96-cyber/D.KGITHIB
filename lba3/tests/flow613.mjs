@@ -272,9 +272,9 @@ if (W6) {
   const pumpStar = j.stars.find((m) => m[3]);
   check('F2 (ch 8) at the fortress, the cistern dry: the pump\'s Hint (no asked star before the press; the pump marked at the second); the solution: pump until full, then the lever', s.id === 'c8:fort:pump' && pre === 0 && /dry/.test(j.at[1]) && /hand pump stands/.test(j.at[2]) && /Marked on your map/.test(j.at[2]) && !!pumpStar && sl.some((x) => /Work the hand pump .* until the cistern is full, then pull the lever again/.test(x)), { s, j, sl });
   const acc8 = await run(() => { const G = game, C = G.story.cur, f = G.flags, out = [];
-    for (let k = 0; k < 3; k++) { const n0 = f.c8_pump || 0; for (let a = 0; a < 3 && (f.c8_pump || 0) === n0; a++) { C.interact({ kind: 'c8pump' }); for (let q = 0; q < 20 && (f.c8_pump || 0) === n0; q++) { G.step(0.1); P.settle(); } } out.push(f.c8_pump); }
+    for (let k = 0; k < 3; k++) { const n0 = f.c8_pump || 0; for (let a = 0; a < 3 && (f.c8_pump || 0) === n0; a++) { C.interact({ kind: 'c8pump' }); if (G.closeup613) { P.cu(); P.cuClose(); } for (let q = 0; q < 20 && (f.c8_pump || 0) === n0; q++) { G.step(0.1); P.settle(); } } out.push(f.c8_pump); }
     const id1 = G.story.h613.current()?.id;
-    for (let a = 0; a < 3 && !f.c8_fort; a++) { C.interact({ kind: 'c8lever' }); for (let q = 0; q < 25 && !f.c8_fort; q++) { G.step(0.1); P.settle(); } }
+    for (let a = 0; a < 3 && !f.c8_fort; a++) { C.interact({ kind: 'c8lever' }); if (G.closeup613) { P.cu(); P.cuClose(); } for (let q = 0; q < 25 && !f.c8_fort; q++) { G.step(0.1); P.settle(); } }
     for (let q = 0; q < 10; q++) { G.step(0.1); P.settle(); }
     return { out, id1, fort: !!f.c8_fort, id2: G.story.h613.current()?.id }; });
   check('F3 (ch 8) the solution, done through the chapter\'s own interact: three pumps fill it (the Hint moves to "full, pull the lever"), the lever then opens the fortress, and its Hint is gone', acc8.out.join() === '1,2,3' && acc8.id1 === 'c8:fort:full' && acc8.fort && !/^c8:fort/.test(acc8.id2 || ''), acc8);
@@ -304,18 +304,20 @@ if (W6) {
   check('F9 (ch 9) Oku asked, the mills braked: the brakes\' Hint (the ball); each brake knocked by the ball frees its mill; then "go back to Oku"', s.id === 'c9:oku:mills' && /Knock each brake loose with the magic ball/.test(j.at[3]) && acc9.out.length >= 1 && acc9.out[acc9.out.length - 1] >= 3 && acc9.id === 'c9:oku:back', { s, j, acc9 });
 
   // ---- chapter 14: the valve room and the lamp room, the solutions done
+  // (CLOSEUP-613 wave 3: the chapter's own interact opens the device's close-up on the part asked for: it is used once
+  //  there by the screen's key, then Esc; the cistern in chapter 8 the same)
   const C14 = { c10_started: true };
   s = await stage('network', { ...C14, c10_miraAsk: true }, 'valves');
   j = await journal(3); await shut();
   const accV = await run(() => { const G = game, C = G.story.cur, f = G.flags, V = C.R.valves.valves;
-    for (const v of V.slice(0, 3)) { C.interact({ kind: 'c10valve', valve: v }); for (let q = 0; q < 10; q++) G.step(0.1); }
+    for (const v of V.slice(0, 3)) { C.interact({ kind: 'c10valve', valve: v }); if (G.closeup613) { P.cu(); P.cuClose(); } for (let q = 0; q < 10; q++) G.step(0.1); }
     const lv = C.gaugeLevels(); for (let q = 0; q < 60; q++) { G.step(0.1); P.settle(); }
     return { lv, set: { ...(f.c10_valveSet || {}) }, done: !!f.c10_valves }; });
   check('F10 (ch 14) in the valve room: its Hint (watch the needles; four valves I-IV, three gauges); the solution, I-III open and IV shut, done: every gauge on two and the station done', s.id === 'c10:valves:set' && /Watch which needles/.test(j.at[1]) && /I to IV, and three gauges/.test(j.at[2]) && /Open valves I, II and III, and leave valve IV shut/.test(j.at[3]) && accV.lv.join() === '2,2,2' && accV.done, { s, j, accV });
   s = await stage('network', { ...C14, c10_zoeAsk: true, px612_ask: true }, 'lighttop');
   j = await journal(3); await shut();
   const accL = await run(() => { const G = game, C = G.story.cur, f = G.flags, code = C.light.code;
-    for (let i = 0; i < 3; i++) for (let n = 0; n < 3 && (f.c10_dials || C.light.start)[i] !== code[i]; n++) { C.interact({ kind: 'c10dial', i }); for (let q = 0; q < 8; q++) G.step(0.1); }
+    for (let i = 0; i < 3; i++) for (let n = 0; n < 3 && (f.c10_dials || C.light.start)[i] !== code[i]; n++) { C.interact({ kind: 'c10dial', i }); if (G.closeup613) { P.cu(); P.cuClose(); } for (let q = 0; q < 8; q++) G.step(0.1); }
     const r = { dials: [...(f.c10_dials || [])], code, ok: !!f.px612_dial };
     for (let q = 0; q < 120; q++) { G.step(0.1); P.settle(); }   // (the lamp room's lines after the dials (CAMPAIGN-8) run out here, not in the next case)
     return r; });

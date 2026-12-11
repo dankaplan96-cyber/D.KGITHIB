@@ -25,6 +25,10 @@ import { PX612 } from '../px612.js';   // (PX-612 #2: the lighthouse's one order
 import { t } from '../i18n.js';   // (OBJ-HEAD-613 O6: the nearest station's name in the headline)
 import { FLOW613, FLOW613E, FLOW613F } from '../hint613.js';   // (FLOW-613: the five stations in any order: no station picked for him)
 import { TEXT613 } from '../text613.js';   // (TEXT-613: the plan's question moved; ?text613=old as before)
+import { openCloseup, CLOSEUP_W3 } from '../closeup613.js';   // (CLOSEUP-613 wave 3: the valve room and the lamp room enlarged; ?closeup613w3=old: a prompt each)
+import { paintWheel, CTRL_W1 } from '../closeup613w1.js';
+import { gaugeCanvas } from '../closeup613w3.js';
+import { dialFaceCanvas } from '../dials613.js';
 
 const STATIONS = ['mill', 'valves', 'light', 'bore', 'dome'];
 // (the lighthouse dials: 0 sun · 1 wave · 2 star) PX-612 #2: sun, wave, star, chapter 3's order, from its lamp room's own
@@ -339,31 +343,13 @@ export class Network extends ChapterBase {
         return true;
       case 'c10valve': {
         const v = it.valve;
-        h.act('use', 0.6, () => {
-          v.setOpen(!v.open); (f.c10_valveSet ||= {})[v.i] = v.open; g.audio.play(v.open ? 'valve' : 'valveShut'); T.lastValve = v.i;
-          const lv = this.gaugeLevels(); this.R.valves.gauges.set(lv);
-          if (lv.every((x) => x === 2)) {
-            // (EXP-3: Oren trims the relay's share first; Tessa's B-8 set, the station goes on as below: NetB8)
-            if (this.b8.on()) this.b8.trim(() => this.valvesGreen());
-            else this.valvesGreen();
-          }
-        }, 0.3);
+        if (CLOSEUP_W3) { this.valvesCloseup(v.i); return true; }   // (CLOSEUP-613 wave 3: the four wheels and the gauges enlarged)
+        h.act('use', 0.6, () => { if (this.turnValve(v)) this.valvesSet(); }, 0.3);
         return true;
       }
       case 'c10dial': {
-        const d = this.R.lighttop.dials[it.i];
-        h.act('use', 0.5, () => {
-          d.set(d.value + 1); (f.c10_dials ||= [...LIGHT_START])[it.i] = d.value; g.audio.play('select');
-          const oldOk = PX612 && f.c10_zoeAsk && !f.px612_ask;   // (PX-612 #2: she told this save the old order)
-          const right = Math.max(f.c10_dials.filter((v, i) => v === LIGHT_CODE[i]).length, oldOk ? f.c10_dials.filter((v, i) => v === LIGHT_OLD[i]).length : 0);
-          if (right === 3 && PX612 && f.c10_dials.every((v, i) => v === LIGHT_CODE[i])) f.px612_dial = true;   // (the order chapter 16's box then asks)
-          if (right === 3) {
-            this.R.lighttop.transmitter?.setOn?.(true); this.lightRelay('light');
-            // (CAMPAIGN-8: Zoé reads the needle, Arthur says it from home, and she takes the dial bank as he lets go)
-            if (T.on && T.arthurHome()) { T.busy = true; T.after(0.35, () => T.lightDone(it.i, () => this.stationDone('light'))); }
-            else this.chain([['arthur', 'c10_ar_right'], ['arthur', 'c10_ar_mic'], ['zoe', 'c10_zoe_3']], () => this.stationDone('light'));
-          } else g.hud.toast(right === 2 ? 'c10_ar_close' : 'c10_ar_wrong');
-        }, 0.3);
+        if (CLOSEUP_W3) { this.lightCloseup(it.i); return true; }   // (CLOSEUP-613 wave 3: the lamp room's three dials enlarged)
+        h.act('use', 0.5, () => { const right = this.turnLightDial(it.i); if (right === 3) this.lightSet(it.i); else g.hud.toast(right === 2 ? 'c10_ar_close' : 'c10_ar_wrong'); }, 0.3);
         return true;
       }
       case 'c10bore':
@@ -394,6 +380,65 @@ export class Network extends ChapterBase {
       case 'c10console': this.sendCode(); return true;
     }
     return false;
+  }
+  // a valve wheel turned (the prompt's and the close-up's): open / shut, the gauges follow; true: all three on green
+  turnValve(v) {
+    const g = this.game, f = this.f;
+    v.setOpen(!v.open); (f.c10_valveSet ||= {})[v.i] = v.open; g.audio.play(v.open ? 'valve' : 'valveShut'); this.thread.lastValve = v.i;
+    const lv = this.gaugeLevels(); this.R.valves.gauges.set(lv);
+    return lv.every((x) => x === 2);
+  }
+  // all three on green: (EXP-3: Oren trims the relay's share first; Tessa's B-8 set, the station goes on as below: NetB8)
+  valvesSet() { if (this.b8.on()) this.b8.trim(() => this.valvesGreen()); else this.valvesGreen(); }
+  // CLOSEUP-613 wave 3: the valve room enlarged (closeup613.js), opened from any wheel's prompt: the four wheels (open /
+  // shut) and, beside them, the board's three gauges with their green marks. A turn changes the world at once (the wheel,
+  // the needles, c10_valveSet); all three on green, the screen closes first and Mira takes the wheel in play, as before
+  valvesCloseup(sel = 0) {
+    const g = this.game, f = this.f, V = this.R.valves.valves;
+    openCloseup(g, {
+      title: 'cuw3_c14v_title', note: 'cuw3_c14v_note', ctrl: CTRL_W1, paint: paintWheel, steps: 2,
+      angle: (val) => (val ? Math.PI / 2 : 0),
+      parts: () => V.map((v, k) => ({ value: v.open ? 1 : 0, num: ['I', 'II', 'III', 'IV'][k], label: v.open ? 'c5_open' : 'c5_shut', lamp: v.open ? '#8ef08e' : null })),   // (I-IV as painted over the wheels)
+      clues: () => this.gaugeLevels().map((lv, k) => ({ canvas: ((this._cuGauge ||= {})[lv] ||= gaugeCanvas(lv)), text: 'cuw3_g_' + k })),
+      turn: (i) => {
+        if (f.c10_valves) return { close: true };
+        if (this.turnValve(V[i])) return { close: true, then: () => this.valvesSet() };
+        return null;
+      },
+    }, sel);
+  }
+  // a lamp-room dial one step on (the prompt's and the close-up's): how many of the three are right now
+  turnLightDial(i) {
+    const g = this.game, f = this.f, d = this.R.lighttop.dials[i];
+    d.set(d.value + 1); (f.c10_dials ||= [...LIGHT_START])[i] = d.value; g.audio.play('select');
+    const oldOk = PX612 && f.c10_zoeAsk && !f.px612_ask;   // (PX-612 #2: she told this save the old order)
+    const right = Math.max(f.c10_dials.filter((v, k) => v === LIGHT_CODE[k]).length, oldOk ? f.c10_dials.filter((v, k) => v === LIGHT_OLD[k]).length : 0);
+    if (right === 3 && PX612 && f.c10_dials.every((v, k) => v === LIGHT_CODE[k])) f.px612_dial = true;   // (the order chapter 16's box then asks)
+    return right;
+  }
+  // all three right: the transmitter on; (CAMPAIGN-8: Zoé reads the needle, Arthur says it from home, and she takes the
+  // dial bank as he lets go)
+  lightSet(i) {
+    const T = this.thread;
+    this.R.lighttop.transmitter?.setOn?.(true); this.lightRelay('light');
+    if (T.on && T.arthurHome()) { T.busy = true; T.after(0.35, () => T.lightDone(i, () => this.stationDone('light'))); }
+    else this.chain([['arthur', 'c10_ar_right'], ['arthur', 'c10_ar_mic'], ['zoe', 'c10_zoe_3']], () => this.stationDone('light'));
+  }
+  // CLOSEUP-613 wave 3: the lamp room's three dials enlarged, as chapter 3's (chapter2.js dialsCloseup): Arthur's word on
+  // the needle is the caption; all three right, the screen closes first and the station goes on in play, as before
+  lightCloseup(sel = 0) {
+    const g = this.game, f = this.f, rings = ['#3f8a5a', '#d8a13b', '#c8452f'];
+    openCloseup(g, {
+      title: 'cu613_title_c10',
+      parts: () => (f.c10_dials || LIGHT_START).map((v, i) => ({ value: v, ring: rings[i], num: i + 1 })),
+      face: (ring) => dialFaceCanvas(ring),
+      turn: (i) => {
+        if (f.c10_light) return { close: true };
+        const right = this.turnLightDial(i);
+        if (right === 3) return { close: true, then: () => this.lightSet(i) };
+        return ['arthur', right === 2 ? 'c10_ar_close' : 'c10_ar_wrong'];
+      },
+    }, sel);
   }
   // the valve room's three gauges green: the relay lights; Mira takes the wheel he holds (or says so)
   valvesGreen() {

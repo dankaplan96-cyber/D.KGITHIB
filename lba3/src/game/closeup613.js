@@ -37,6 +37,8 @@ import './text/dials613.js';
 export const CLOSEUP_W1 = typeof location === 'undefined' || !/[?&]closeup613w1=old\b/.test(location.search);
 // CLOSEUP-613 wave 2 (chapters 10, 15, 16, 17: closeup613w2.js); ?closeup613w2=old: those devices keep their old prompts
 export const CLOSEUP_W2 = typeof location === 'undefined' || !/[?&]closeup613w2=old\b/.test(location.search);
+// CLOSEUP-613 wave 3 (chapter 8's cistern, chapter 14's valve room and lamp room: closeup613w3.js); ?closeup613w3=old: as before
+export const CLOSEUP_W3 = typeof location === 'undefined' || !/[?&]closeup613w3=old\b/.test(location.search);
 const line = (l) => (l == null ? '' : Array.isArray(l) ? t(l[0], l[1]) : t(l));
 let CU = null;   // (one at a time)
 export const closeupOpen = () => !!CU;
@@ -58,6 +60,7 @@ class Closeup {
     this.ang = parts.map((p) => this.target(p.value));
     this.faces = new Map(); this.caption = null; this.wasReady = !!def.ready?.();
     if (this.wasReady && def.action) this.sel = parts.length;
+    this.opened = this.sel;   // (what is picked as it opens: the part whose prompt opened it, or the action when right; the tests' player uses it)
     const root = (this.root = document.createElement('div'));
     root.id = 'closeup613';
     root.style.cssText = 'position:fixed;inset:0;z-index:60;background:rgba(8,10,16,0.82);touch-action:none;';
@@ -172,7 +175,12 @@ class Closeup {
     if (ready) { x.fillStyle = '#8ef08e'; x.font = font(24, 800); x.fillText(t(this.def.readyText || 'cu613_ready'), W / 2, yb + 10 * u); yb += 46 * u; }
     else if (this.caption) {
       const c = this.caption, who = c[0] ? t('n_' + c[0]) + ': ' : '';
-      x.fillStyle = '#ffffff'; x.font = font(22, 600); x.fillText(who + t(c[1], c[2]), W / 2, yb + 10 * u); yb += 46 * u;
+      x.fillStyle = '#ffffff'; x.font = font(22, 600);
+      // (wave 3: a caption wider than the screen breaks at the word nearest its middle, two lines)
+      const s = who + t(c[1], c[2]), rows = [s];
+      if (x.measureText(s).width > W - 80 * u) { const sp = [...s.matchAll(/ /g)].map((m) => m.index), mid = sp.length ? sp.reduce((b, i) => (Math.abs(i - s.length / 2) < Math.abs(b - s.length / 2) ? i : b)) : -1; if (mid > 0) rows.splice(0, 1, s.slice(0, mid), s.slice(mid + 1)); }
+      this.capText = s; this.capRows = rows.map((r) => x.measureText(r).width / W);   // (the tests: the caption as shown, each row's width a fraction of the screen)
+      rows.forEach((r, k) => x.fillText(r, W / 2, yb + 10 * u + k * 30 * u)); yb += 46 * u + (rows.length - 1) * 30 * u;
     }
     // the action, offered when right
     if (this.offered(ready)) {
