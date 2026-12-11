@@ -10,7 +10,7 @@ import { Glyphs, padGlyph } from './padglyph.js';
 import { stage, lookOf, TURN } from './itemlook.js';
 import { CLOVER_BASE } from './actors.js';
 import { UI613 } from './ui613.js';   // (UI-613: the journal's lists are measured with their page row in place)
-import { JOURNAL613, whereLabel, whereTag, finished } from './journal613.js';   // (JOURNAL-613: finished sections struck through; where each takes place)
+import { JOURNAL613, JOURNAL613B, journalGroups, whereLabel, whereTag, finished } from './journal613.js';   // (JOURNAL-613: finished sections struck through; where each takes place. JOURNAL-613b: one list, grouped)
 
 const ICON = 72;
 
@@ -197,6 +197,7 @@ export class Inventory {
     this.strip = 0;
     this.more = false;     // the selected item's whole text shown
     this.jsec = 0; this.jpage = 0; this.jpages = 1; this.spage = 0;
+    this.jcur = null; this.jtog = new Set(); this.jrows = [];   // (JOURNAL-613b: the row in hand, the folds turned from their default)
     // (one click handler for the window, made once: rendering replaces the markup, never adds listeners)
     this.el.addEventListener('click', (e) => this.click(e));
   }
@@ -257,6 +258,7 @@ export class Inventory {
       this.from = from || null;
       this.tab = tab || (I?.lastDevice === 'kbd' && I.lastKey === 'KeyJ' && keyFor('inventory') !== 'KeyJ' ? 'journal' : 'items');
       this.zone = 'grid'; this.more = false; this.jsec = 0; this.jpage = 0; this.spage = 0;
+      this.jcur = null; this.jtog = new Set();   // (JOURNAL-613b: every open starts at the current chapter, the folds as they come)
       this.render();
     } else stage.spin(null);   // (nothing turns once it is shut)
   }
@@ -264,11 +266,12 @@ export class Inventory {
   // the controls line, in the keys the player uses (rebound keys by name) or the pad's buttons (CLAR-2)
   hint(K, G) {
     // (CONTROLS-157: on a pad its buttons as glyphs, in the style in use: G fills them in after hintLine)
-    if (this.game.input?.lastDevice === 'pad' && G) return t('inv_hint_keys', { move: G.c('dpad'), close: `${G.k('inventory')} / ${G.k('dodge')}` });   // (View, or B as the menus' Back)
-    if (this.game.input?.lastDevice === 'touch') return t(this.tab === 'journal' ? 'inv_hint_touch_j' : 'inv_hint_touch');   // (UI-PASS: a tap selects, Close closes)
+    const jb = JOURNAL613B && this.tab === 'journal';   // (JOURNAL-613b: the journal's folds open with Enter, or the pad's A)
+    if (this.game.input?.lastDevice === 'pad' && G) return t(jb ? 'jb_hint_keys' : 'inv_hint_keys', { move: G.c('dpad'), open: G.c('a'), close: `${G.k('inventory')} / ${G.k('dodge')}` });   // (View, or B as the menus' Back)
+    if (this.game.input?.lastDevice === 'touch') return t(jb ? 'jb_hint_touch' : this.tab === 'journal' ? 'inv_hint_touch_j' : 'inv_hint_touch');   // (UI-PASS: a tap selects, Close closes)
     const mv = ['up', 'left', 'down', 'right'].map(K), move = mv.every((s) => s.length === 1) ? mv.join('') : mv.join(' ');
     const close = [...new Set([K('inventory'), keyLabel(keyFor('pause'))])].join(' / ');
-    return t('inv_hint_keys', { move, close });
+    return t(jb ? 'jb_hint_keys' : 'inv_hint_keys', { move, open: keyLabel('Enter'), close });
   }
   // the key or button named on a control (nothing on touch: the control itself is tapped); on a pad its controls
   // ({ ctrl, text }: drawn as glyphs)
@@ -372,6 +375,7 @@ export class Inventory {
     return [...ch.slice(-1), ...side, ...ch.slice(0, -1).reverse()].filter((s) => s.lines?.length);
   }
   journalHTML() {
+    if (JOURNAL613B) return this.journalB();
     const g = this.game, obj = g.story.objective?.() || '', secs = this.sections();
     this.jsec = Math.max(0, Math.min(this.jsec, secs.length - 1));
     const s = secs[this.jsec];
@@ -395,6 +399,7 @@ export class Inventory {
     return `${now}<div class="inv-jbody"><div class="inv-secbox">${list}<div class="inv-pager"></div></div>${lines}</div>`;
   }
   pageJournal() {
+    if (JOURNAL613B) { this.pageB(); return; }
     const secs = this.el.querySelector('.inv-secs');
     // JOURNAL-613: a place tag never costs an entry a line (a long title, large text): where it would, it is left out
     // (the page's header still says where), so the list holds as many entries a page as without tags
@@ -424,6 +429,81 @@ export class Inventory {
       this.pager(this.el.querySelector('.inv-lines .inv-pager'), r.page, r.pages, 'lines');
     }
   }
+  // ---------------------------------------------------------------- JOURNAL-613b
+  // One list under the goal, in rows the cursor walks (↑ ↓) and the folds open (Enter, →, the pad's A; ← closes or goes
+  // up to the group). Rows:
+  //   ch    a chapter: its title, place and fold (its story so far: the lines it wrote, "What we know" first); the
+  //         current chapter's open lines, if it has any, always under it. Earlier chapters: one line, ✓ Done, folded.
+  //   task  a side task: its title, place and its parts; open while it has something to do, one line once done
+  //   part  a task's part: ◆ to do (its whole line), ✓ done (its line on one row, whole while in hand)
+  //   line  a line of a chapter's story so far
+  //   div   a heading (Side tasks, Earlier chapters): not a stop for the cursor
+  // Nothing scrolls: the rows are paged (‹ 1 / 2 ›), the page holding the row in hand.
+  buildRows() {
+    const g = this.game, G = journalGroups(g.story.journal?.() ?? [], (k) => g.story.number?.(k) || 0), rows = [];
+    const on = (id, def) => def !== this.jtog.has(id);
+    const chapter = (s) => {
+      const id = 'c:' + s.title, done = s.lines.filter((l) => l.done), fold = done.length > 0, open = fold && on(id, false);
+      rows.push({ id, kind: 'ch', s, fold, on: open, fin: finished(s) });
+      s.lines.forEach((l, i) => { if (!l.done) rows.push({ id: id + ':o' + i, kind: 'part', l, parent: id }); });
+      if (open) done.forEach((l, i) => rows.push({ id: id + ':' + i, kind: 'line', l, parent: id }));
+    };
+    const task = (s) => {
+      const id = 't:' + s.title, fin = finished(s), open = on(id, !fin);
+      rows.push({ id, kind: 'task', s, fold: true, on: open, fin });
+      if (open) s.lines.forEach((l, i) => rows.push({ id: id + ':' + i, kind: 'part', l, parent: id }));
+    };
+    if (G.cur) chapter(G.cur);
+    if (G.side.length) { rows.push({ id: 'd:side', kind: 'div', key: 'jb_side' }); G.side.forEach(task); }
+    if (G.past.length) { rows.push({ id: 'd:past', kind: 'div', key: 'jb_earlier' }); G.past.forEach(chapter); }
+    return rows;
+  }
+  fold(r) { if (this.jtog.has(r.id)) this.jtog.delete(r.id); else this.jtog.add(r.id); }
+  // the goal now: its headline, its parts as a checklist (◆ to do, ✓ done: a mark and words, never colour alone), the Hint
+  nowB() {
+    const g = this.game, obj = (g.story.objective?.() || '').replace(/(<span class="s[^"]*">)\s*◆\s*/g, '$1');
+    const hk = this.keyOf('more'), st = g.input?.style?.() || 'xbox', hkb = Array.isArray(hk) ? ' ' + hk.map((c) => padGlyph(c.ctrl, c.text, st)).join(' / ') : hk ? ` <kbd>${esc(hk)}</kbd>` : '';
+    const hint = g.story.h613?.html(hkb) || '';
+    return obj ? `<div class="inv-now jb-now"><small>${t('jr_now')}</small><div class="inv-obj">${obj}</div>${hint}</div>` : '';
+  }
+  journalB() {
+    const rows = (this.jrows = this.buildRows()), stops = rows.filter((r) => r.kind !== 'div');
+    if (!stops.some((r) => r.id === this.jcur)) this.jcur = stops.find((r) => this.jcur && this.jcur.startsWith(r.id + ':'))?.id ?? stops[0]?.id ?? null;   // (a part whose group closed: its group)
+    const now = this.nowB();
+    if (!stops.length) return `${now}<p class="inv-empty">${t('jr_empty')}</p>`;
+    const row = (r) => {
+      if (r.kind === 'div') return `<li class="jb-div">${esc(t(r.key))}</li>`;
+      const sel = r.id === this.jcur, cls = `jb-row jb-${r.kind}${sel ? ' sel' : ''}${r.fin ? ' fin' : ''}${r.l ? (r.l.done ? ' done' : ' open') : ''}${r.kind === 'ch' && r.s.cur ? ' cur' : ''}`;
+      const a = `type="button" data-r="${esc(r.id)}" class="${cls}"${sel ? ' aria-current="true"' : ''}${r.fold ? ` aria-expanded="${r.on}"` : ''}`;
+      if (r.l) return `<li><button ${a}><span class="x">${jline(r.l.key)}</span></button></li>`;
+      const tag = r.s.where ? whereTag(r.s.where) : '';
+      const st = r.fin ? `<span class="inv-fin">✓ ${t('jw_done')}</span>` : r.kind === 'ch' && r.fold ? `<span class="jb-st">${t('jb_story')}</span>` : '';
+      return `<li><button ${a}><span class="t">${r.s.title}</span>${tag ? `<span class="jb-w">${esc(tag)}</span>` : ''}${st}${r.fold ? `<span class="jb-chev" aria-hidden="true">${r.on ? '▾' : '▸'}</span>` : ''}</button></li>`;
+    };
+    return `${now}<div class="jb-box"><ol class="jb-rows">${rows.map(row).join('')}</ol><div class="inv-pager"></div></div>`;
+  }
+  pageB() {
+    const ol = this.el.querySelector('.jb-rows'), pg = this.el.querySelector('.jb-box .inv-pager');
+    if (!ol) return;
+    // (measured again with the page row showing: it takes room from the list, UI-613)
+    let a = paginate(ol, 0);
+    if (a.pages > 1) { this.pager(pg, 0, a.pages, 'rows'); a = paginate(ol, 0); }
+    const i = [...ol.children].findIndex((li) => li.querySelector('[data-r]')?.dataset.r === this.jcur);
+    const b = a.pages > 1 ? paginate(ol, a.of[i] ?? 0) : a;
+    this.rowOf = a.of; this.rpage = b.page; this.rpages = b.pages;
+    this.pager(pg, b.page, b.pages, 'rows');
+  }
+  navB(input, pad, { L, R, U, D }) {
+    const rows = this.jrows || [], stops = rows.filter((r) => r.kind !== 'div'), i = stops.findIndex((r) => r.id === this.jcur), r = stops[i];
+    if (!r) return;
+    const ok = pad ? input.pressed('p_ok') : input.pressed('m_ok'), was = this.jcur, tog = [...this.jtog].join('|');
+    if (D && i < stops.length - 1) this.jcur = stops[i + 1].id;
+    else if (U && i > 0) this.jcur = stops[i - 1].id;
+    else if ((ok || (R && !r.on)) && r.fold) this.fold(r);
+    else if (L && r.fold && r.on) this.fold(r);
+    else if (L && r.parent) this.jcur = r.parent;
+    if (was !== this.jcur || tog !== [...this.jtog].join('|')) { this.render(); this.game.audio?.play('blip'); }
+  }
   // the mouse and touch: tabs, slots, counters, sections, pages, More, Use, Close
   click(e) {
     const b = e.target.closest('button');
@@ -435,6 +515,7 @@ export class Inventory {
     if (b.dataset.i != null) { this.sel = +b.dataset.i; this.zone = 'grid'; this.more = false; this.render(); return; }
     if (b.dataset.c != null) { this.strip = +b.dataset.c; this.zone = 'strip'; this.more = false; this.tab = 'items'; this.render(); return; }
     if (b.dataset.s != null) { this.jsec = +b.dataset.s; this.jpage = 0; this.render(); return; }
+    if (b.dataset.r != null) { const r = this.jrows.find((x) => x.id === b.dataset.r); this.jcur = b.dataset.r; if (r?.fold) this.fold(r); this.render(); return; }   // (JOURNAL-613b: a row taken; a fold opened or closed)
     if (b.dataset.h613) { if (this.game.story.h613?.press(b.dataset.h613)) { this.render(); this.game.audio?.play('blip'); } return; }   // (FLOW-613)
     if (b.dataset.page) this.turnPage(b.dataset.page, +b.dataset.d);
   }
@@ -446,6 +527,12 @@ export class Inventory {
     } else if (kind === 'lines') {
       if (this.jpage + d < 0 || this.jpage + d >= (this.jpages || 1)) return;
       this.jpage += d;
+    } else if (kind === 'rows') {
+      // (JOURNAL-613b: the page before or after: its first row is the one in hand)
+      const want = this.rpage + d, ol = this.el.querySelector('.jb-rows');
+      const li = ol && [...ol.children].find((x, i) => this.rowOf?.[i] === want && x.querySelector('[data-r]'));
+      if (!li) return;
+      this.jcur = li.querySelector('[data-r]').dataset.r;
     } else if (kind === 'secs') {
       const i = (this.secOf || []).indexOf(this.spage + d);
       if (i < 0) return;
@@ -463,6 +550,7 @@ export class Inventory {
     if (this.tab === 'journal') {
       // (FLOW-613: More's key asks the journal's Hint: Space, or the pad's Y)
       if (((!pad && input.pressed('action')) || (pad && input.pressed('ball'))) && this.game.story.h613?.key()) { this.render(); this.game.audio?.play('blip'); return; }
+      if (JOURNAL613B) { this.navB(input, pad, { L, R, U, D }); return; }
       const n = this.sections().length, was = [this.jsec, this.jpage];
       if (D && this.jsec < n - 1) { this.jsec++; this.jpage = 0; }
       if (U && this.jsec > 0) { this.jsec--; this.jpage = 0; }

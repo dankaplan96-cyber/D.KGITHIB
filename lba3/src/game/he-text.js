@@ -4891,6 +4891,18 @@ Object.assign(STR.he, {
   jw_done: 'הושלם',
 });
 
+// ---- he/journal613b.js
+// Hebrew for ../journal613b.js (HE-TEXT, docs/lba-maturity/HE-TEXT.md): same keys, same placeholders. A key missing
+// here shows the English.
+
+Object.assign(STR.he, {
+  jb_story: 'הסיפור עד כה',
+  jb_side: 'משימות צד',
+  jb_earlier: 'פרקים קודמים',
+  jb_hint_keys: '{move}: בחירה · {open}: פתיחה או סגירה · {close}: סגירה',
+  jb_hint_touch: 'הקישו על משימה כדי לפתוח או לסגור אותה.',
+});
+
 // ---- he/jukebox.js
 // Hebrew for ../jukebox.js (HE-TEXT, docs/lba-maturity/HE-TEXT.md): same keys, same placeholders, same number of
 // entries in a list. A key missing here shows the English.

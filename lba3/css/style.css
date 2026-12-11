@@ -490,6 +490,49 @@ body.big-text .inv-where { font-size: 14px; }
   .inv-where .lw { display: none; }
   .inv-where[data-short]::before { content: attr(data-short); }
 }
+/* JOURNAL-613b (journal613.js JOURNAL613B; only its markup has these classes: ?journal613b=old has none). One list under
+   the goal: a chapter or a task is a row (title, place, state, fold mark), its parts indented under it; the row in hand
+   framed with the accent bar (as the list's selected entry before). Done: ✓ and dimmer (still over 4.5:1), struck through
+   in a group's title; to do: ◆ in the accent colour. Nothing scrolls: the list is paged (inventory.js pageB) */
+.jb-now .inv-obj .s { position: relative; padding-inline-start: 18px; color: #e8eef6; }
+.jb-now .inv-obj .s::before { content: '◆'; position: absolute; inset-inline-start: 2px; top: 2px; font-size: 10px; color: var(--accent); }
+.jb-now .inv-obj .s.ok { text-decoration: none; opacity: 1; color: #a3b1bc; }
+.jb-now .inv-obj .s.ok::before { content: '✓'; top: 0; font-size: 13px; font-weight: 800; color: #8ef08e; }
+.jb-box { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.jb-rows { flex: 1; min-height: 0; position: relative; overflow: hidden; margin: 0; padding: 0; list-style: none; }
+.jb-rows li { padding-bottom: 3px; }   /* (padding, not margin: the pages are measured by the boxes) */
+.jb-rows li.jb-div { padding: 8px 10px 3px; font-size: 11px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: #a3b1bc; }
+.jb-row { display: flex; align-items: baseline; gap: 10px; width: 100%; padding: 4px 10px; border: 1px solid transparent; border-inline-start: 3px solid transparent; border-radius: 0; background: none; color: #d6dde3; font: inherit; font-size: 14px; line-height: 1.4; text-align: start; cursor: pointer; }
+.jb-row:hover, .jb-row:focus-visible { color: #fff; outline: none; border-color: rgba(255, 255, 255, 0.35); }
+.jb-row.sel { color: #fff; background: rgba(255, 255, 255, 0.1); border-color: rgba(255, 255, 255, 0.85); border-inline-start-color: var(--accent); }
+.jb-row .t { min-width: 0; flex: 0 1 auto; }
+.jb-ch .t, .jb-task .t { font-weight: 700; }
+.jb-ch.cur .t { color: #ffd890; }
+.jb-w, .jb-st { flex: none; font-size: 12px; font-weight: 400; color: #a3b1bc; white-space: nowrap; }
+.jb-w { margin-inline-start: auto; }
+.jb-row .inv-fin { margin: 0; font-size: 12px; }
+.jb-chev { flex: none; width: 12px; color: var(--accent); font-size: 12px; text-align: center; }
+.jb-row.fin { color: #98a6b1; }
+.jb-row.fin .t { text-decoration: line-through; text-decoration-thickness: 1px; text-decoration-color: rgba(220, 230, 238, 0.7); font-weight: 600; }
+.jb-row.fin.sel, .jb-row.fin:hover { color: #dfe5ea; }
+.jb-part, .jb-line { position: relative; padding-inline-start: 34px; font-size: 13.5px; }
+.jb-part::before { position: absolute; inset-inline-start: 16px; top: 4px; font-weight: 800; }
+.jb-part.open::before { content: '◆'; color: var(--accent); font-size: 10px; top: 7px; }
+.jb-part.done::before { content: '✓'; color: #8ef08e; }
+.jb-part.done { color: #a3b1bc; }
+.jb-part .x, .jb-line .x { min-width: 0; }
+.jb-part.done:not(.sel) .x { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }   /* (a done part: one row; whole while in hand) */
+.jb-line { color: #c3ccd4; }
+body.big-text .jb-row { font-size: 17px; }
+body.big-text .jb-part, body.big-text .jb-line { font-size: 16px; }
+body.big-text .jb-w, body.big-text .jb-st, body.big-text .jb-row .inv-fin { font-size: 14px; }
+@media (max-height: 520px) {
+  .jb-now .inv-obj .s.ok { display: none; }   /* (a phone on its side: the goal's parts still to do; the done ones in the pause menu) */
+  .jb-rows li.jb-div { padding-top: 4px; }
+  .jb-row { padding-top: 3px; padding-bottom: 3px; }
+  .jb-st { display: none; }   /* (the fold mark says it; the words would cost the title its row) */
+  body.big-text .jb-now .inv-obj .s:not(.ok) { display: block; }   /* (with big text too: what is left to do is the point) */
+}
 .inv-empty { margin: 0; color: var(--ink-dim); font-size: 14px; }
 .inv-panel .off { display: none !important; }
 .inv-foot { display: flex; align-items: center; gap: 14px; }

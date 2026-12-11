@@ -5824,6 +5824,11 @@
    "why": "CH18-FEST: the verdict's end card (#ending), read on screen"
   },
   {
+   "keys": "^jb_[a-z_]+$",
+   "file": "src/game/inventory.js",
+   "why": "JOURNAL-613b: the journal's labels and its controls line, read on screen (interface)"
+  },
+  {
    "keys": "^(c18f_(obj|obj_ok|j|j_done)|c18_j_vcell(_h|_l)?)$",
    "file": "src/game/story/ch18fest.js",
    "why": "CH18-FEST: the objective's step and the journal's lines, read on screen"

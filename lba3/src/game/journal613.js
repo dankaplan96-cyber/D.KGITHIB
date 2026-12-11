@@ -14,6 +14,7 @@
 // places, the old order).
 import { t } from './i18n.js';
 import './text/journal613.js';
+import './text/journal613b.js';   // (JOURNAL-613b: the new journal's labels)
 import './text/islands.js';   // (the planets' and the places' names it reuses: map_*, isle_*)
 import './text/ballastra.js';
 import './text/principal68.js';
@@ -128,3 +129,30 @@ export function whereTag(w) {
 }
 // finished: every line done, and not the chapter being played
 export const finished = (s) => !!s && !s.cur && !!s.lines?.length && s.lines.every((l) => l.done);
+
+// JOURNAL-613b (the owner at chapter 3: "hard to find what to do now", "the order is confusing", "far too much text",
+// "a task's parts are scattered"). The journal is one list under the goal: the current chapter, the side tasks (each one
+// group: its title, its place, its parts together), the earlier chapters (latest first). A chapter's lines are its
+// story so far, folded away; a done side task is one line until opened. Nothing saved; the content is the story's own.
+// `?journal613b=old`: the journal as JOURNAL-613 left it (list and page).
+export const JOURNAL613B = JOURNAL613 && (typeof location === 'undefined' || !/[?&]journal613b=old\b/.test(location.search));
+
+// the sections in the new order: { cur, side, past }. A chapter is known by its tag; chapters 17 and 18 come from the
+// epilogue untagged, so a section titled "17. …" is a chapter too (and from the council's opening on, the latest of
+// them is the one being played, not the epilogue). Side tasks: the open ones first, then the done ones, each in the
+// story's order. Earlier chapters: latest first.
+export function journalGroups(all = [], num = () => 0) {
+  const ch = [], side = [];
+  for (const s of all || []) {
+    if (!s) continue;
+    const m = /^(\d+)\.\s/.exec(s.title || '');
+    if (s.chapter || m) ch.push({ ...s, cur: !!s.cur, n: (s.chapter && num(s.chapter)) || (m ? +m[1] : 0) });
+    else if (s.lines?.length) side.push(s);
+  }
+  let c = ch.findIndex((s) => s.cur);
+  if (c >= 0 && ch[c].chapter === 'home' && ch.slice(c + 1).some((s) => !s.chapter)) c = ch.length - 1;
+  if (c < 0) c = ch.length - 1;
+  const cur = ch[c] ? { ...ch[c], cur: true } : null;
+  const past = ch.filter((s, k) => k !== c && s.lines?.length).map((s) => ({ ...s, cur: false })).reverse();
+  return { cur, side: [...side.filter((s) => !finished(s)), ...side.filter((s) => finished(s))], past };
+}
