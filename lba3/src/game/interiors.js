@@ -2095,8 +2095,8 @@ function buildLightTop(scene, physics) {
       // what the window is for (n 1 a sun over the horizon, 2 waves, 3 a star at night) and its Roman number: one plane
       if (DIALS613) {
         const wm = new THREE.MeshBasicMaterial({ map: windowTexture(n - 1), side: THREE.DoubleSide, fog: false });
-        const pl = new THREE.Mesh(new THREE.PlaneGeometry(0.66, 0.66), wm), r2 = rr + 0.03;
-        pl.position.set(Math.sin(ph) * r2, my, Math.cos(ph) * r2);   // (1.03-1.69 m, behind the strokes: they read over it)
+        const pl = new THREE.Mesh(new THREE.PlaneGeometry(1.0, 1.0), wm), r2 = rr + 0.03;   // (1.0 m since v236.1: at 0.66 windows I and II did not read from the room's camera)
+        pl.position.set(Math.sin(ph) * r2, my + 0.1, Math.cos(ph) * r2);   // (1.03-1.69 m, behind the strokes: they read over it)
         pl.rotation.y = ph + Math.PI; pl.renderOrder = 1; B.group.add(pl);
       }
       const [px, pz] = pol((pDeg * Math.PI) / 180, pR), [mx, mz] = pol(ph, rr), [sx, sz] = pol((sDeg * Math.PI) / 180, sR);

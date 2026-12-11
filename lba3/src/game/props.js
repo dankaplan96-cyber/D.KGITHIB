@@ -2318,7 +2318,7 @@ export function transmitterCabinet(k, { w = 1.9, h = 1.7, d = 0.52 } = {}) {
   const dials = dx.map((x, i) => {
     k.add(lathe([[0.001, 0], [0.19, 0], [0.2, 0.015], [0.185, 0.03], [0.001, 0.03]], 28), br, x, py - 0.02, pz, 0, { rx: Math.PI / 2 });
     k.add(disc(0.17, 28), MAT.map(DIALS613 ? dialFaceTexture(rings[i]) : CANV.tuning(rings[i]), 0.5), x, py - 0.02, pz + 0.031);   // (DIALS-613: the big sun, wave and star)
-    if (DIALS613) k.add(plane(0.17, 0.17), MAT.map(numeralTexture(i + 1), 0.6, { transparent: true }), x, py + ph / 2 + 0.09, pz + 0.004);   // (DIALS-613: its number, big, above the panel)
+    if (DIALS613) k.add(plane(0.25, 0.25), MAT.map(numeralTexture(i + 1), 0.6, { transparent: true }), x, py + ph / 2 + 0.125, pz + 0.004);   // (DIALS-613: its number, big, above the panel; 0.25 m since the owner's v236.1 note: 0.17 did not read from the room's camera)
     k.add(rbox(0.16, 0.04, 0.01, 0.004), br, x, py - 0.24, pz + 0.01);
     k.add(rbox(0.12, 0.02, 0.004, 0.002), MAT.flat('#efe6cc', 0.6), x, py - 0.24, pz + 0.016);
     const outer = k.pivot(x, py - 0.02, pz + 0.035, 0);
