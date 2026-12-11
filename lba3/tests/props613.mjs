@@ -20,6 +20,8 @@ import { launch, open, checker } from './lib/boot.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+// MAGIC-2's toys (kit 147) sit under their own switch, ?magic613b=old, not ?props613=old: they are left out here.
+const own613 = (st) => Object.keys(st || {}).filter((k) => !k.startsWith('147:'));
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const FIX = path.join(HERE, 'fixtures/campaign'), CAP = path.join(HERE, '../captures/props613');
 const OLDONLY = !!process.env.OLD;
@@ -203,7 +205,7 @@ for (const Rg of REGIONS) {
   if (ONLY && !ONLY.includes(Rg.id)) continue;
   if (process.env.DUMP) Rg.dump = true;   // (DUMP=1: what the first spot draws in the main pass, both sides)
   const O = await region(Rg, !process.env.SAMENEW);   // (SAMENEW=1: both runs new — the new side's own noise)
-  check(`${Rg.id} old: no kit piece placed with ?props613=old`, Object.keys(O.stats.new).length === 0 && Object.keys(O.stats.old).length === 0, { new: O.stats.new, old: O.stats.old });
+  check(`${Rg.id} old: no kit piece placed with ?props613=old`, own613(O.stats.new).length === 0 && own613(O.stats.old).length === 0, { new: O.stats.new, old: O.stats.old });
   if (O.hands) check(`${Rg.id} old: no prop in hand with ?props613=old`, O.hands.seen === 0, O.hands);
   if (OLDONLY) { console.log('OLD', Rg.id, JSON.stringify({ rows: O.rows, cols: O.cols.n })); continue; }
   const N = await region(Rg, !!process.env.SAME);   // (SAME=1: both runs old — the comparison's own noise)
@@ -220,7 +222,7 @@ for (const Rg of REGIONS) {
   const fell = here(N.stats.old), loose = Object.fromEntries(Object.entries(N.stats.old).filter(([k]) => !(k in fell)));
   check(`${Rg.id}: no piece of the region's kits fell back to the code-built one (each kit came before its area was built)`, Object.keys(fell).length === 0, fell);
   if (Object.keys(loose).length) console.log(`INFO ${Rg.id}: pieces of other regions' kits drawn the old way here (their kit is not this area's): ${JSON.stringify(loose)}`);
-  check(`${Rg.id}: nothing fetched at the title but Citadel's own build's kits (the signs', DRESS-139's Citadel kit)`, N.atTitle.every((n) => n === 135 || n === '139citadel'), { title: N.atTitle, loads: N.stats.loads });
+  check(`${Rg.id}: nothing fetched at the title but Citadel's own build's kits (the signs', DRESS-139's Citadel kit)`, N.atTitle.every((n) => n === 135 || n === '139citadel' || String(n) === '147'), { title: N.atTitle, loads: N.stats.loads });
   { const o = new Set(O.cols.list), n = new Set(N.cols.list), gone = O.cols.list.filter((k) => !n.has(k)).slice(0, 8), added = N.cols.list.filter((k) => !o.has(k)).slice(0, 8);
     check(`${Rg.id}: the colliders are the old ones (all but the signs' arms)`, N.cols.n === O.cols.n && N.cols.hash === O.cols.hash, { old: [O.cols.n, O.cols.hash], new: [N.cols.n, N.cols.hash], gone, added }); }
   if (N.cols.signs !== O.cols.signs) console.log(`INFO ${Rg.id}: sign colliders ${O.cols.signs} → ${N.cols.signs}`);
