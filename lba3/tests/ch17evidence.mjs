@@ -26,7 +26,7 @@ page.setDefaultTimeout(1800000);
 const { check, done } = checker({ info: 'always' });
 const ev = (f, a) => page.evaluate(f, a);
 const is = (label, v, ok) => { check(label, !!ok(v), v); return v; };
-const shot = async (name) => (await ev(() => { document.querySelectorAll('#toast .toast').forEach((e) => e.remove()); game.renderer.render(); }), page.screenshot({ path: OUT + name, type: 'jpeg', quality: 88 }));
+const shot = async (name) => (await ev(() => { document.querySelectorAll('#toast .toast').forEach((e) => e.remove()); T.aim(); game.renderer.render(); }), page.screenshot({ path: OUT + name, type: 'jpeg', quality: 88 }));
 page.on('pageerror', (e) => console.log('PAGEERROR', e.message));
 
 const helpers = () => ev(async () => {
@@ -50,8 +50,9 @@ const helpers = () => ev(async () => {
     press() { const n0 = T.said.length; P.tap('KeyE', 0.1); for (let i = 0; i < 30 && G.hero.actT > 0; i++) G.step(0.1); P.settle(); for (let i = 0; i < 6; i++) G.step(0.1); P.settle(); return T.said.slice(n0); },
     talk(id) { const n0 = T.said.length; const r = P.talk(id); P.settle(); for (let i = 0; i < 6; i++) G.step(0.1); P.settle(); return { r: r.r, said: T.said.slice(n0) }; },
     run(s) { for (let i = 0; i < s * 10; i++) G.step(0.1); },
-    cam(from, look) { const V = G.camera.position.constructor; G.camRig.override = { pos: new V(from.x, from.y, from.z), look: new V(look.x, look.y, look.z) }; for (let i = 0; i < 20; i++) G.frame(1 / 30, false); },
-    free() { G.camRig.override = null; },
+    cam(from, look) { T.view = { from, look }; },   // (a picture's own view: put on the camera just before the render, as props613 does)
+    aim() { const v = T.view; if (!v) return; const C = G.renderer.camera || G.camera; C.position.set(v.from.x, v.from.y, v.from.z); C.lookAt(v.look.x, v.look.y, v.look.z); C.fov = 55; C.updateProjectionMatrix(); C.updateMatrixWorld(); },   // (fov 55: the room camera's own is narrow, made for a far view)
+    free() { T.view = null; },
     hint() { const H = G.story.h613, h = H.sync(); if (!h) return null; const tx = (l) => (Array.isArray(l) ? I18N.t(l[0], l[1]) : I18N.t(l)); return { id: h.id, dir: tx(h.dir), place: h.place ? tx(h.place) : null, sol: h.sol ? tx(h.sol) : null, mark: !!h.mark }; },
     into(id) { const G0 = G; const d = id === 'p68_embassy' ? T.R().embDoor : null; if (!d) { G0.enterRoom(id, null, true, true); for (let i = 0; i < 20; i++) G0.step(0.05); return G0.room?.id; } G0.hero.pos.set(d.x, G0.physics.groundAt(d.x, d.z, G0.regions.built('p68').H(d.x, d.z) + 2.5), d.z); G0.hero.prevPos?.copy?.(G0.hero.pos); for (let i = 0; i < 30 && G0.room?.id !== id; i++) G0.step(0.1); return G0.room?.id; },
     out() { G.enterRoom('p68', null, true, true); for (let i = 0; i < 20; i++) G.step(0.05); return G.room?.id; },
@@ -105,7 +106,7 @@ is('step 1: the step names the catalogue, a star on Merrow; the books are on the
 function T_near(a, p, r = 0.8) { return !!p && a.some(([x, z]) => Math.hypot(x - p.x, z - p.z) < r); }
 const mw = await ev(() => T.talk('p68_merrow'));
 is('Merrow, talked to (walked to, E): FunFrock wrote in three books, look under F (c17_ev_mw)', { mw, f: await ev(() => T.flags()) }, (v) => v.mw.said.includes('c17_ev_mw1') && v.mw.said.includes('c17_ev_mw2') && v.f.mw);
-await ev(() => { const L = game.room.ev17lib; T.stand({ x: L.card.x, z: L.card.z }, { x: L.card.x + 1, z: L.card.z }); T.cam({ x: L.card.x - 2.6, y: 2.0, z: L.card.z + 2.2 }, { x: L.card.x + 0.7, y: 0.9, z: L.card.z }); T.run(0.5); });
+await ev(() => { const L = game.room.ev17lib, c = T.room('p68_library').center; T.stand({ x: L.card.x, z: L.card.z }, { x: L.card.x + 1, z: L.card.z }); T.cam({ x: c.x + 2.4, y: 2.3, z: c.z - 0.4 }, { x: c.x + 5.0, y: 1.0, z: c.z - 4.2 }); T.run(0.5); });   // (the catalogue's corner: the tides book on the back wall, Twinsen at the cards)
 await shot('catalogue.jpg');
 const card = await ev(() => { T.free(); const L = game.room.ev17lib, it = T.stand({ x: L.card.x, z: L.card.z }, { x: L.card.x + 1, z: L.card.z }), said = T.press(); return { it, said, f: T.flags(), obj: T.obj(), stars: T.stars(), books: L.books.map((b) => ({ x: b.x, z: b.z })) }; });
 is('the catalogue read by E: the three books and where; the step counts them (0 of 3), stars on the three', card, (v) => v.it?.kind === 'c17e_card' && v.said.includes('c17_ev_card1') && v.said.includes('c17_ev_card2') && v.f.card && /0 of 3/.test(v.obj) && v.books.every((b) => T_near(v.stars, b)));
@@ -124,7 +125,7 @@ await ev(() => { T.into('p68_lock'); T.run(1); });
 const lk = await ev(() => { const r = T.talk('p68_lock'); return { ...r, f: T.flags(), items: T.items(), obj: T.obj() }; });
 is('Brannoc, talked to: told what is behind the cabinet; the officer\'s half and HQ-613\'s gate key in the same talk', lk, (v) => v.said.includes('c17_ev_lk2') && v.said.includes('c17_ev_tw_lk2') && v.said.includes('c17_ev_lk_gate') && v.said.includes('c17_ev_lk4') && v.f.A && v.f.gkey && v.f.cat === 3 && v.items.includes('c17halfA') && v.items.includes('p68_hq_key'));
 await ev(() => { const n = T.npc('p68_lock'); T.stand({ x: n.pos.x + 0.4, z: n.pos.z + 1.6 }, n.pos); game.hero.angle = Math.atan2(n.pos.x - game.hero.pos.x, n.pos.z - game.hero.pos.z); game.story.talk(n); for (let i = 0; i < 8; i++) game.step(0.05); });
-await ev(() => { const n = T.npc('p68_lock'); T.cam({ x: n.pos.x + 1.9, y: 1.9, z: n.pos.z + 2.6 }, { x: n.pos.x - 0.1, y: 1.25, z: n.pos.z }); });
+// (the dialogue's own camera, as the player sees it)
 await shot('brannoc.jpg');
 await ev(() => { T.free(); P.settle(); });
 is('step 3: Tull\'s half, by an order or a quiet hand', await ev(() => ({ obj: T.obj(), hint: T.hint() })), (v) => /signed order/.test(v.obj) && /Discreet/.test(v.hint?.sol || ''));
@@ -143,7 +144,7 @@ await ev(() => { T.out(); const t = T.npc('p68_guard'); T.stand({ x: t.pos.x + 0
 const gdIt = await ev(() => { const t = T.npc('p68_guard'); window.__n0 = T.said.length; const it = T.stand({ x: t.pos.x, z: t.pos.z + 1.3 }, t.pos); P.tap('KeyE', 0.1); for (let i = 0; i < 10; i++) game.step(0.1);
   for (let k = 0; k < 2 && game.state === 'dialog'; k++) { P.tap('KeyE', 0.1); for (let i = 0; i < 10; i++) game.step(0.1); } return { it, state: game.state }; });
 console.log('Tull with the order, by E:', JSON.stringify(gdIt));
-await ev(() => { const t = T.npc('p68_guard'); T.cam({ x: t.pos.x + 2.6, y: t.pos.y + 1.9, z: t.pos.z + 2.4 }, { x: t.pos.x - 0.3, y: t.pos.y + 1.2, z: t.pos.z }); });
+// (the dialogue's own camera)
 await shot('tull-order.jpg');
 const gd1 = await ev(() => { T.free(); P.settle(); for (let i = 0; i < 6; i++) game.step(0.1); P.settle(); return { said: T.said.slice(window.__n0), f: T.flags(), items: T.items(), hook: game.scene.getObjectByName('ev17hook')?.visible, obj: T.obj() }; });
 is('Tull given the order: two seals, twelve years waited; the guard\'s half (route order), the order gone, the hook empty; c17_cat 4', gd1, (v) => v.said.includes('c17_ev_gd_o2') && v.f.B && v.f.route === 'order' && v.f.cat === 4 && v.items.includes('c17halfB') && !v.items.includes('c17order') && v.hook === false);
@@ -155,7 +156,7 @@ const inHq = await ev(() => { const r = P.enter('p68_hq'); T.run(0.5); return { 
 is('into the guardroom through the gate (walked by P.enter)', inHq, (v) => v.room === 'p68_hq');
 const pr0 = await ev(() => { const P0 = game.room.ev17, it = T.stand(P0.front, { x: P0.front.x + 1, z: P0.front.z }), said = T.press(); T.run(2); return { it, said, f: T.flags(), items: T.items(), st: P0.state, obj: T.obj(), hint: T.hint() }; });
 is('the cabinet unlocked with both halves by E: its doors open, three taps and gauges, the halves spent; step: the taps', pr0, (v) => v.it?.kind === 'c17e_press' && v.it.label === 'p_kc_unlock' && v.said.includes('c17_ev_press_teach') && v.f.press && v.st.door > 0.99 && !v.items.includes('c17halfA') && !v.items.includes('c17halfB') && /every gauge/.test(v.obj) && v.hint?.id === 'c17ev:4p');
-await ev(() => { const P0 = game.room.ev17, c = T.room('p68_hq').center; T.stand({ x: P0.front.x - 1.6, z: P0.front.z - 1.2 }, P0.front); T.cam({ x: c.x + 0.7, y: 1.75, z: c.z + 1.6 }, { x: c.x + 3.3, y: 1.25, z: c.z + 0.7 }); T.run(0.4); });
+await ev(() => { const P0 = game.room.ev17, c = T.room('p68_hq').center; T.stand({ x: P0.front.x - 1.4, z: P0.front.z + 1.3 }, P0.front); T.cam({ x: c.x + 0.6, y: 1.85, z: c.z + 0.8 }, { x: c.x + 3.3, y: 1.3, z: c.z + 0.95 }); T.run(0.4); });
 await shot('puzzle-before.jpg');
 // a wrong combination: the middle tap twice (the middle gauge at 2, green), then the left once (3: past the red): the safety
 const wrong = await ev(() => { T.free(); const P0 = game.room.ev17, tap = (i) => { const it = T.stand(P0.taps[i], P0.tapAt[i]); const said = T.press(); return { it, said, taps: T.flags().taps }; };
@@ -174,7 +175,7 @@ const res = await ev(() => { T.run(1); const P0 = T.room('p68_hq').ev17; return 
 is('the save mid-puzzle loads to the same: in the guardroom, the cabinet open, the left tap at half, the step the taps\'', { L2, ...res }, (v) => v.L2.state === 'play' && v.room === 'p68_hq' && v.f.press && v.f.taps === 1 && v.st.door > 0.99 && Math.abs(v.st.taps[0] - 1) < 0.05 && Math.abs(v.st.read[1] - 1) < 0.05 && /every gauge/.test(v.obj));
 const solve = await ev(() => { const P0 = game.room.ev17, it = T.stand(P0.taps[2], P0.tapAt[2]), said = T.press(); T.run(2); return { it, said, f: T.flags(), st: P0.state, obj: T.obj() }; });
 is('the right tap to half: every needle in its green (1, 2, 1): solved once, the line (heat to the Library), the drawer out', solve, (v) => v.f.solved && v.f.taps === 1 + 9 && v.said.includes('c17_ev_solved') && v.st.drawer > 0.99 && /Take the survey file/.test(v.obj));
-await ev(() => { const P0 = game.room.ev17, c = T.room('p68_hq').center; T.stand({ x: P0.front.x - 1.6, z: P0.front.z - 1.2 }, P0.front); T.cam({ x: c.x + 0.7, y: 1.75, z: c.z + 1.6 }, { x: c.x + 3.3, y: 1.15, z: c.z + 0.7 }); T.run(0.4); });
+await ev(() => { const P0 = game.room.ev17, c = T.room('p68_hq').center; T.stand({ x: P0.front.x - 1.4, z: P0.front.z + 1.3 }, P0.front); T.cam({ x: c.x + 0.6, y: 1.85, z: c.z + 0.8 }, { x: c.x + 3.3, y: 1.3, z: c.z + 0.95 }); T.run(0.4); });
 await shot('puzzle-after.jpg');
 const file = await ev(() => { T.free(); const P0 = game.room.ev17, offered = (() => { const it = T.stand(P0.taps[0], P0.tapAt[0]); return it?.kind || null; })();
   const it = T.stand(P0.drawer, P0.drawerAt), said = T.press(); T.run(1); return { offered, it, said, f: T.flags(), items: T.items(), obj: T.obj(), inDrawer: game.scene.getObjectByName('ev17drawerfile')?.visible }; });

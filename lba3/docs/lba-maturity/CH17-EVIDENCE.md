@@ -208,10 +208,47 @@ guardroom's right-hand wall.
 
 Evidence: automated runtime only (SwiftShader). Nobody played it.
 
-(See below.)
+`tests/ch17evidence.mjs` (one browser, `SERVE=1 node tests/ch17evidence.mjs`): **31 checks, 31 PASS**, no page
+errors. What it drives:
+
+- the council's own save in the Library (no families' story, no HQ-613 flag) loads to play;
+- step 1: objective, star on Merrow, Hint; Merrow talked to; the catalogue and the three books read by real E presses
+  (the count 0, 1, 2 of 3; the third gives Brannoc's mark); a book read again changes nothing; the Hint for step 2; the
+  star on Brannoc's door;
+- Brannoc: his half and HQ-613's gate key in one talk; save S1 taken;
+- Tull without an order (his line, nothing given); Amaru's table signs the order; Tull given it (route `order`);
+- the gate unlocked by E with HQ-613's own line; into the guardroom by walking; the cabinet unlocked by E (both halves
+  spent);
+- a wrong combination (the middle tap to full, then the left): the safety lifts once, every tap back to shut; the left
+  tap to half and save S2 taken there; S2 reloaded to the same state; the right tap to half solves it once; the file
+  taken by E;
+- the hall without the heat: Amaru's line once per walk in, nobody held, `c17_done` unset; with the heat done and told
+  (staged flags, as thread A's probe leaves them): the end scene once (six turns), `c17_done`, the file on the table,
+  the journal ticked, no Hint, then Amaru's line for tomorrow;
+- S1 reloaded: the hook in Normal (Tull hears it, the Discreet tip), in Discreet (F4) taken quietly (route `sneak`), F1
+  back; Tull's line once, then his own;
+- an old save that already opened HQ-613's gate (staged flags): Brannoc gives only the half, the step skips the gate;
+- S2 under `?ch1718=old`: loads; no cabinet, books, hook, file, item or step.
+
+The walks between places are teleports (`stand`), each interaction an E press or a talk; staged where marked.
+Runs: the first was killed by a container restart; the next two passed 31/31 but their placed-camera pictures were
+unusable (the room camera's narrow lens), and the sweep then moved the cabinet; the last run, on the final tree, 31/31.
+`?principal68=old` was not run.
+
+Stuck-sweep `SERVE=1 KITS=1 ONLY=p68_hq node tests/stuck-sweep.mjs`: the first run found a real notch (a 0.8 m pocket
+between the cabinet and the crates); the cabinet moved 0.25 m toward the door (1.07 m clear each side); rerun: 174
+cells, 0 trapped, 0 notches, PASS. module-parse PASS (619 files); dialogue-check PASS (Hebrew 100%).
+
+Pictures, `captures/ch17evidence/` (960 x 540, deviceScaleFactor 1): `catalogue.jpg`, `brannoc.jpg`,
+`tull-order.jpg`, `tull-sneak-after.jpg`, `puzzle-before.jpg`, `puzzle-after.jpg`, `end-scene-first-line.jpg`,
+`end-scene-file.jpg`. The catalogue, puzzle and file pictures use a placed camera (fov 55); the dialogue ones are the
+game's own camera.
+
+Not run: feedback-guard and the broad suites (as asked), p68-saves, ch17council, ch17entry, ch17heat.
 
 ## Open
 
 - No voice files: the 44 spoken lines fall back to the synthetic voice. The mayor and the delegate still have no cast
   voice.
 - The Hebrew has not been read by a native speaker in the running game.
+- The walks between steps were not driven by input in the test.

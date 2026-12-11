@@ -73,7 +73,7 @@ export function hook17(group, at, ox, oz) {
 // back plate: three gauges over three taps, in three columns (−0.55, 0, +0.55 along the wall). Each outer tap's copper
 // pipe runs up to its own gauge; a brass manifold takes a branch from every tap into the middle gauge. Gauges read
 // 0 to 4 steps (the needle −110° to +110°, upright at 2); a green band at each gauge's right reading, red past 2.
-const PZ = 0.7, FX = 2.97, BACK = 3.36, COLS = [-0.55, 0, 0.55], GY = 1.62, TY = 0.98, DIAL = 0.13;
+const PZ = 0.95, FX = 2.97, BACK = 3.36, COLS = [-0.55, 0, 0.55], GY = 1.62, TY = 0.98, DIAL = 0.13;
 export const PRESS_GOAL = [1, 2, 1];   // the right readings, left to right (story/ch17evidence.js: taps 1, 0, 1)
 const ang = (v) => (-110 + v * 55) * Math.PI / 180;
 export function press17(B, R) {
