@@ -805,7 +805,7 @@ if (!ONLY || ONLY === 'M') {
   await shot('M2-mira');
   is('M3 the lamp room: Zoé alone (Arthur home), one dial turned, then Save & quit', await ev(() => {
     const G = game, f = G.flags; P.exitTo('valves-out'); if (G.room) { const e = G.room.exits.find((x) => !x.room); if (e) P.through(e.x, e.z); } P.talk('zoe', { run: true });
-    const L = G.rooms.lighttop, s = L.searches.find((x) => x.id === 'dial1'); P.use(s.x, s.z, { near: 0.8 }); P.settle();
+    const L = G.rooms.lighttop, s = L.searches.find((x) => x.id === 'dial1'); P.use(s.x, s.z, { near: 0.8, part: 0 }); P.settle();
     const a = P.npc('arthur'), S = G.story.chapters.find((c) => c.key === 'network').light.start; return [G.room?.id, f.c10_zoeAsk, !!a?.present && Math.abs(a.pos.x - L.group.position.x) < 10, (f.c10_dials || [])[0], (S[0] + 1) % 3];
   }), (v) => v[0] === 'lighttop' && v[1] === true && !v[2] && v[3] === v[4]);   // (PX-612 #2: the dials start on wave, star, sun: one turn of the first is 2)
   await handover();
@@ -813,7 +813,7 @@ if (!ONLY || ONLY === 'M') {
     const G = game, f = G.flags, L = G.rooms.lighttop; const d0 = (f.c10_dials || [])[0], LT = G.story.chapters.find((c) => c.key === 'network').light;
     // (each dial turned until it reads its part of the code — sun, wave, star: 0, 1, 2 (PX-612 #2; before, star, sun, wave)
     //  — as a player listening to Zoé would)
-    for (const i of [1, 2, 3]) for (let k = 0; k < 3 && !f.c10_light && !G.story._nw.busy && (f.c10_dials || LT.start)[i - 1] !== LT.code[i - 1]; k++) { const s = L.searches.find((x) => x.id === 'dial' + i); P.use(s.x, s.z, { near: 0.8 }); P.settle(); }
+    for (const i of [1, 2, 3]) for (let k = 0; k < 3 && !f.c10_light && !G.story._nw.busy && (f.c10_dials || LT.start)[i - 1] !== LT.code[i - 1]; k++) { const s = L.searches.find((x) => x.id === 'dial' + i); P.use(s.x, s.z, { near: 0.8, part: i - 1 }); P.settle(); }
     for (let i = 0; i < 300 && (G.story._nw.busy || G.state === 'dialog'); i++) { if (G.state === 'dialog') P.settle(); else G.step(0.1); } P.settle();
     const z = P.npc('zoe'), za = z.rig.anim; const r = P.exitTo('outdoor-lighthouse');
     return [d0, f.c10_light, f.nw_zoe, za, r.r, G.room?.id ?? 'out', (LT.start[0] + 1) % 3];   // (d0: one turn from the start)

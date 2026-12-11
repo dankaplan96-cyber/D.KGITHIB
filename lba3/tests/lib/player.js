@@ -28,6 +28,7 @@
     const C = () => G.closeup613;
     if (!C()) return { open: false, cap: null, caption: null, texts: [] };
     if (i == null) i = C().opened;   // (default: the part whose prompt opened it)
+    P.release(); G.step(1 / 60);   // (a frame with nothing held: the E that opened it, if it was the frame before, isn't a press here)
     for (let k = 0; k < 8 && C() && C().sel !== i; k++) P.tap('ArrowRight', 0.05);
     const texts = [];
     for (let k = 0; k < n && C(); k++) { P.tap('KeyE', 0.1); if (C()?.caption) texts.push(C().capText); }
@@ -332,8 +333,8 @@
   P.target = () => { const it = G.findInteractable(); if (!it) return null; const o = it.npc?.pos || it.sign || it.pet || it.it || it; return { kind: it.kind, id: it.id || it.npc?.def.id || it.label, x: o.x, z: o.z, label: it.label }; };
   // (CLOSEUP-613: E at a multi-part device opens its close-up on the part pressed; as a player, that part is used once
   //  there by the screen's key and the screen closed (Esc), so one E is still one turn: closeup holds what it showed.
-  //  closeup: 'keep' leaves it open for the caller to drive with P.cu)
-  P.use = (x, z, { near = 1.1, run = false, match = 1.6, kind = null, closeup = 'use' } = {}) => {
+  //  part: the part meant, picked there if a neighbour's prompt opened it; closeup: 'keep' leaves it open for P.cu)
+  P.use = (x, z, { near = 1.1, run = false, match = 1.6, kind = null, closeup = 'use', part = null } = {}) => {
     const where = P.sceneOf(x, z);
     if (where !== P.here()) P.enter(where, { run });
     // (a player presses E as soon as the prompt is for this thing, close enough: no need to reach the exact spot)
@@ -360,7 +361,7 @@
       for (let k = 0; k < 5 / DT && (hero().actT > 0 || hero().steer) && G.state === 'play'; k++) G.step(DT);   // (his action plays out: a valve turned, a lever pulled; the few steps it takes him there first)
     }
     let cu = null;
-    if (G.closeup613 && closeup !== 'keep') { cu = P.cu(); P.cuClose(); }
+    if (G.closeup613 && closeup !== 'keep') { cu = P.cu(part); P.cuClose(); }   // (part: the one meant, if the prompt was a neighbour's)
     const s = P.settle();
     return { r: 'used', target: tg, state: s.state, lines: s.lines, closeup: cu };
   };

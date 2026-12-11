@@ -161,12 +161,12 @@ const dialWalk = await ev(() => { const G = game, L = G.rooms.lighttop, h = G.he
   const people = ['zoe', 'arthur'].map((id) => { const n = T.npc(id); return [id, n.present, +n.pos.x.toFixed(2), +n.pos.z.toFixed(2)]; });
   for (const i of [1, 2, 3]) {
     const s = L.searches.find((x) => x.id === 'dial' + i), before = (G.flags.c10_dials || [0, 1, 2])[i - 1];
-    const r = P.use(s.x, s.z, { near: 0.8 });   // (CLOSEUP-613 wave 3: E opens the dials' close-up on this dial; P.use turns it there once)
+    const r = P.use(s.x, s.z, { near: 0.8, part: i - 1 });   // (CLOSEUP-613 wave 3: E opens the dials' close-up; this dial picked there and turned once)
     out.push({ cu: !!r.closeup, dial: i, r: r.r, target: r.target?.kind, from: +Math.hypot(h.pos.x - s.x, h.pos.z - s.z).toFixed(2), turned: (G.flags.c10_dials || [0, 1, 2])[i - 1] !== before });
   }
   return { people, out, trace: P.trace.slice(-6) }; });
 check('B-1: every lighthouse dial is walked to from the stairs by input and turns (E), with Zoé and Arthur standing by', dialWalk.out.length === 3 && dialWalk.out.every((d) => d.r === 'used' && d.target === 'c10dial' && d.turned), dialWalk);
-is('the lighthouse dials set by input, the relay (3/5); CAMPAIGN-8: Zoé comes round and takes the dial bank as he lets go (Arthur is at home)', await ev(() => { const L = game.rooms.lighttop; for (let pass = 0; pass < 3 && !game.flags.c10_light; pass++) for (const i of [1, 2, 3]) { if (game.flags.c10_light || game.story._nw?.busy) break; const s = L.searches.find((x) => x.id === 'dial' + i); P.use(s.x, s.z, { near: 0.8 }); P.settle(); } T.wait(); const z = T.npc('zoe');
+is('the lighthouse dials set by input, the relay (3/5); CAMPAIGN-8: Zoé comes round and takes the dial bank as he lets go (Arthur is at home)', await ev(() => { const L = game.rooms.lighttop; for (let pass = 0; pass < 3 && !game.flags.c10_light; pass++) for (const i of [1, 2, 3]) { if (game.flags.c10_light || game.story._nw?.busy) break; const s = L.searches.find((x) => x.id === 'dial' + i); P.use(s.x, s.z, { near: 0.8, part: i - 1 }); P.settle(); } T.wait(); const z = T.npc('zoe');
   return [game.flags.c10_dials, game.flags.c10_light, T.obj(), game.flags.nw_zoe, z.rig.anim, T.npc('arthur')?.present && game.room?.id === 'lighttop' && T.npc('arthur').pos.x > 1590 && T.npc('arthur').pos.x < 1610]; }), (v) => v[1] === true && v[2].length > 0 && v[3] === true && v[4] === 'tinker' && !v[5]);
 await shot('C10-04-lighthouse.png');
 // the cast is put back on its spots when the relay is done (Story.refreshCast): he must still get from the dial bank

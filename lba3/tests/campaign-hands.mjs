@@ -184,7 +184,7 @@ await ev(() => { if (!P.npc('mira')?.present) P.enter('office', { run: true }); 
 take(await nwHold('nw_wheel', 'const V = game.rooms.valves; for (let pass = 0; pass < 3 && !game.flags.c10_valves && !game.story._nw.busy; pass++) for (const v of V.valves) { if (game.flags.c10_valves || game.story._nw.busy) break; P.use(v.x, v.z, { near: 0.9 }); P.settle(); }'));
 people.push(await person('mira'));
 await ev(() => { P.exitTo('valves-out'); if (game.room) { const e = game.room.exits.find((x) => !x.room); if (e) P.through(e.x, e.z); } P.talk('zoe', { run: true }); });
-take(await nwHold('nw_dial', 'const L = game.rooms.lighttop; for (let pass = 0; pass < 3 && !game.flags.c10_light; pass++) for (const i of [1, 2, 3]) { if (game.flags.c10_light || game.story._nw.busy) break; const s = L.searches.find((x) => x.id === "dial" + i); P.use(s.x, s.z, { near: 0.8 }); P.settle(); }'));
+take(await nwHold('nw_dial', 'const L = game.rooms.lighttop; for (let pass = 0; pass < 3 && !game.flags.c10_light; pass++) for (const i of [1, 2, 3]) { if (game.flags.c10_light || game.story._nw.busy) break; const s = L.searches.find((x) => x.id === "dial" + i); P.use(s.x, s.z, { near: 0.8, part: i - 1 }); P.settle(); }'));
 people.push(await person('zoe'));
 await ev(() => { P.exitTo('outdoor-lighthouse'); P.enter('house', { run: true }); P.settle(); });
 people.push(await person('arthur'));
