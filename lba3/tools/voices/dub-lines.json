@@ -5827,6 +5827,11 @@
    "keys": "^(c18f_(obj|obj_ok|j|j_done)|c18_j_vcell(_h|_l)?)$",
    "file": "src/game/story/ch18fest.js",
    "why": "CH18-FEST: the objective's step and the journal's lines, read on screen"
+  },
+  {
+   "keys": "^ep_credit_[a-z0-9_]+$",
+   "file": "src/game/story/ch18fest.js",
+   "why": "CH18-FEST: a credits line, read on screen"
   }
  ],
  "shared": [
