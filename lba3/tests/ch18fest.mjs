@@ -111,7 +111,7 @@ const SP = await stage({ ...BASE, ...TRIAL, c18_plea: 'accuse', c18_verdict: 'pr
 is('a hall save after the verdict (prison) loads to play in the hall', await reopen(SP), (v) => v.state === 'play' && v.room === 'p68_embassy');
 await ready();
 const a1 = await ev(() => ({ look: T.look(), f: T.flags(), obj: T.obj(), j: T.journal(), hint: T.hint(), stars: T.stars(), exit: game.regions.built('p68_embassy').exits.find((e) => e.room === 'p68') }));
-is('the celebration\'s look from the verdict alone: two more stalls shown (colliders on), the lanterns lit by day (level 0.6), the Library warm (its pipe run shown)', a1, (v) => v.look.built && v.look.on && v.look.visible && v.look.stalls === 2 && v.look.lanterns === 0.6 && v.look.lib && v.look.libVisible);
+is('the celebration\'s look from the verdict alone: two more stalls shown (colliders on), the lanterns lit by day (level 1), the Library warm (its pipe run shown)', a1, (v) => v.look.built && v.look.on && v.look.visible && v.look.stalls === 2 && v.look.lanterns === 1 && v.look.lib && v.look.libVisible);
 is('the step under the verdict ("find Zoé and Arthur at the market"); the journal line; the Hint (the market); a star on the hall\'s way out', a1, (v) => /find Zoé and Arthur at the market/.test(v.obj) && /stays in Zeelich/.test(v.obj) && v.j.keys.includes('c18f_j') && v.hint?.id === 'c18fest:z' && /old grounds/.test(v.hint.place) && !!v.hint.sol && v.stars.some(([x, z]) => Math.hypot(x - v.exit.x, z - v.exit.z) < 0.6));
 const a2 = await ev(() => { const n0 = T.said.length; T.out(); T.run(2); P.settle(); const said = T.said.slice(n0); T.run(1); return { said, f: T.flags(), room: game.room?.id }; });
 is('out of the hall: the narrated line, once (c18_fest)', a2, (v) => v.room === 'p68' && v.said.filter((k) => k === 'c18f_narr').length === 1 && v.f.fest);
@@ -141,9 +141,9 @@ await reopen(SP2);
 await ready([]);
 await market();
 const a9 = await ev(() => { T.run(3); P.settle(); const o = {}; for (const id of ['zoe', 'arthur', 'zbee1', 'ztri1', 'c17_esmer', 'zmole1', 'p68_hessa']) o[id] = T.near(id); return { o, look: T.look(), f: T.flags(), card: T.card(), said: [...T.said] }; });
-is('reloaded after the card: the look again (stalls, lanterns, Library), everyone at the market, no card, no narration again', a9, (v) => v.look.on && v.look.visible && v.look.lanterns === 0.6 && v.look.lib && Object.values(v.o).every(Boolean) && v.f.card && !v.card.shown && !v.said.includes('c18f_narr'));
-const b1 = await ev(() => { T.into('p68_library'); T.run(1); const m = T.talk('p68_merrow'); return { m, look: T.look(), room: game.room?.id }; });
-is('the Library warm: its pipe run shown, Merrow\'s line', b1, (v) => v.room === 'p68_library' && v.look.lib && v.look.libVisible && v.m.said.includes('c18f_mw'));
+is('reloaded after the card: the look again (stalls, lanterns, Library), everyone at the market, no card, no narration again', a9, (v) => v.look.on && v.look.visible && v.look.lanterns === 1 && v.look.lib && Object.values(v.o).every(Boolean) && v.f.card && !v.card.shown && !v.said.includes('c18f_narr'));
+const b1 = await ev(() => { T.into('p68_library'); T.run(1); const ms = []; for (let i = 0; i < 4; i++) { ms.push(T.talk('p68_merrow')); T.run(0.5); } return { said: ms.map((m) => m.said || []), look: T.look(), room: game.room?.id }; });
+is('the Library warm: its pipe run shown; Merrow\'s line, and his own talk (chapter 17\'s word first, if still unsaid) in turn: not the celebration\'s line every time', b1, (v) => v.room === 'p68_library' && v.look.lib && v.look.libVisible && v.said.some((s) => s.includes('c18f_mw')) && v.said.some((s) => s.length && !s.includes('c18f_mw')));
 await ev(() => { const L = game.regions.built('p68_library'), c = L.center || { x: 0, z: 0 }; const s = L.spawn; T.cam({ x: s.x - 2.5, y: 2.5, z: s.z - 6.0 }, { x: s.x - 0.5, y: 0.7, z: s.z + 1.2 }); T.run(0.3); });
 await shot('library.jpg');
 await ev(() => T.free());
@@ -187,6 +187,13 @@ const q3 = await ev(() => { const r = T.talk('zoe'); return { ...r, card: T.card
 is('over on the island: the narrated line, Zoé (partial), the card: free on conditions, the council will come back to it', { q2, q3 }, (v) => v.q2.fest && v.q3.said.includes('c18f_zoe_q') && v.q3.card.shown && /free on conditions/.test(v.q3.card.p) && /come back to his case/.test(v.q3.card.p));
 await shot('card-partial.jpg');
 await explore();
+
+// after the card, at home on Citadel: Zoé and Arthur are the house's again; Bzizz is Zeelich's (the market lets them go)
+const SH = await stage({ ...BASE, ...TRIAL, c18_plea: 'defend', c18_verdict: 'partial', c18_done: true, c18_fest: true, c18_card: true }, 'house');
+await reopen(SH);
+await ev(() => { T.run(2); P.settle(); });
+const h1 = await ev(() => { const F = T.fest(); return { room: game.room?.id, away: F.away(), zoe: F.place('zoe'), arthur: F.place('arthur'), bz: F.place('zbee1'), tz: F.talk({ def: { id: 'zoe' } }), tb: F.talk({ def: { id: 'zbee1' } }), home: !!T.pos('zoe'), card: T.card() }; });
+is('after the card, at home: Zoé and Arthur are home again (the market does not hold them or answer for them), Bzizz is not borrowed, no card', h1, (v) => v.room === 'house' && v.away && v.zoe === undefined && v.arthur === undefined && v.bz === undefined && v.tz === false && v.tb === false && !v.card.shown);
 
 // ---------------------------------------------------------------- 4. an old save at c17_done, no chapter 18
 const S0 = await stage({ ...BASE }, 'p68');

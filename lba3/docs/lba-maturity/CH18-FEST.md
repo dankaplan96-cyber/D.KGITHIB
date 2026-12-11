@@ -15,14 +15,15 @@ returning character's history is restated.
 1. **Out of the hall** (`c18_fest`). After the verdict, the first time Twinsen stands outside on Principal Island
    (one second settled, the embassy's hall excluded), the narrator: "(Outside, the island has lit its lanterns. Stalls
    from both worlds fill the old grounds, and the Library is warm.)". Saved at once; said once.
-   - **The lanterns** (chapter 68's warm lanterns, `principal68s2.js`) burn at 0.6 by day from the verdict on; their
+   - **The lanterns** (chapter 68's warm lanterns, `principal68s2.js`) burn by day at the night's full level (1.0, the same flame mesh, no added light) from the verdict on; their
      windows still follow the sky. No night is implied (two suns).
    - **The market** (`fest18.js`). Two more stalls beside Grumm and Ondine's stall (the chapter 17 stall's own
      geometry and materials, reused; placed on clear, level ground next to it), one string of flags between the
      posts. Seven people from both worlds: Zoé and Arthur in front of the west stall, Delegate Vatta between the stalls,
      Bzizz (Zeelich) and Mr Pelleck (Zeelich) behind the new stalls, Grumm and Ondine at their own stall.
-   - **The Library** (`festLib18`). Two kit 126 heating pipes along the back wall, its lamps warmer. Merrow: "Warm
-     floors, dry pages. Twelve years I read in my coat. Today I took it off."
+   - **The Library** (`festLib18`). Two kit 126 heating pipes along the back wall, its lamps warmer. Merrow (in turn with his
+     own talk; chapter 17's warm-floor word first if still unsaid): "Warm floors, dry pages. Twelve years I read in my
+     coat. Today I took it off."
 2. **The market** (step "The celebration: find Zoé and Arthur at the market on the old grounds"). Star on Zoé
    outdoors on the island (the hall's exit while in the hall). Talking to Zoé or Arthur:
    Zoé "There you are. Arthur has tried something from every stall." / Arthur on the pickle / **Zoé on the verdict**
@@ -90,9 +91,9 @@ mesh in the Library; no new lights, textures or characters.
 
 Evidence: automated runtime only (SwiftShader). Nobody has played it by hand.
 
-- `SERVE=1 node tests/ch18fest.mjs`: 20/20 PASS. It covers:
+- `SERVE=1 node tests/ch18fest.mjs`: 21/21 PASS. It covers:
   - Prison, from a hall save after the verdict:
-    - the look follows the verdict alone (2 stalls with colliders, lanterns 0.6, the Library's pipes);
+    - the look follows the verdict alone (2 stalls with colliders, lanterns at 1.0, the Library's pipes);
     - the step, journal, Hint and the star on the hall's exit;
     - the narration said once outside;
     - all seven people at the market, with Zoé starred;
@@ -101,7 +102,7 @@ Evidence: automated runtime only (SwiftShader). Nobody has played it by hand.
     - "Keep exploring": the again-lines, the ticked step and the done journal line;
     - out of the hall and back in: no second card;
     - after a reload: the look and the people, with no card and no narration;
-    - Merrow in the warm Library;
+    - Merrow in the warm Library: chapter 17's warm-floor word first (unsaid in the save), then his celebration line and his own talk in turn;
     - the cell twice (the plea, the note, the again-line and the journal);
     - Baldino for all four cases;
     - Tolli for the three verdicts.
@@ -109,6 +110,7 @@ Evidence: automated runtime only (SwiftShader). Nobody has played it by hand.
   - Partial, from a save at home on Citadel:
     - the Hint names the ferry, and Zoé and Arthur are not in the house;
     - on the island: the narration, then the card.
+  - After the card, a save at home on Citadel: Zoé and Arthur are home again and answered by their own talk, Bzizz is not borrowed, no card.
   - An old `c17_done` save: nothing is shown and no `c18` flag is written.
   - `?ch18=old` on the partial save: nothing is built, and the save's flags are unchanged.
 - `node tests/module-parse.mjs`: PASS (631 files).
@@ -127,8 +129,9 @@ Playtime, measured from the probe's route: walking from the embassy's door to Zo
 
 ## Open
 
-- By day the lanterns' glow is faint. The flame reads as lit in `lanterns.jpg`, but there is no halo, because no light was added (cost). A brighter flame material would be cheap if wanted.
+- By day the lanterns still read only faintly, even at the night's full level (1.0, tried after the first run at 0.6): the flame is small and behind the lantern's pane, and no light or halo was added (cost). Not moved to dusk (two suns). A bigger or brighter daytime flame is the cheap next step if wanted.
 - The voices are listed in `dub-lines.json` but not recorded.
 - Vesk's partial and repair after-lines outside the cell are part 1's (the water counter, the envoy's door). There is no new talk there.
-- The Library picture's camera cuts Merrow's head at the frame's edge. The pipes and the lamp are visible.
-- Not hand-played. The FLOW-613 Hint was checked by code only.
+- `library.jpg`: a figure is cut at the left edge; Merrow, the pipes and the lamp are in frame.
+- By code, not probed: an old save with chapter 17's coda unfinished (Grumm, Ondine and Vatta join the market after it), and the switches `?ch1718=old` and `?principal68=old` (both turn `CH18` off; only `?ch18=old` is probed).
+- Not hand-played.
