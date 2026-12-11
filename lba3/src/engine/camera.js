@@ -2574,7 +2574,7 @@ export class CameraRig {
   _favPose(hero, who, F, want, real = false) {
     const I = this.faceOf, all = [hero, ...who];
     if (!I || !F || !all.includes(F)) return null;
-    const fi = I(F), oth = all.filter((p) => p !== F), oi = oth.map((p) => I(p));
+    const fi = I(F), oth = all.filter((p) => p !== F), oi = oth.map((p) => I(p)), hfi = oi[oth.indexOf(hero)] ?? null;
     if (!fi || !oi.length || oi.some((o) => !o)) return null;
     const lx = oi.reduce((s, o) => s + o.x, 0) / oi.length, lz = oi.reduce((s, o) => s + o.z, 0) / oi.length;
     if (Math.hypot(lx - fi.x, lz - fi.z) < 0.4) return null;
@@ -2626,7 +2626,7 @@ export class CameraRig {
         }
         if (hid) break;
         const [ox, oy, od] = this._ndc(p, look, o.x, o.y, o.z), orr = (0.27 * o.s) / (Math.max(od, 0.05) * tv), ow = orr / A;
-        if (od < 0.5 || Math.abs(ox) - ow > 1 || oy + orr < -0.45) { out += 0.35; continue; }   // (out of the frame: a clean single)
+        if (od < 0.5 || Math.abs(ox) - ow > 1 || oy + orr < -0.45) { out += CAMSCENE613W2 && o === hfi ? CH_TALK_K_PART : 0.35; continue; }   // (out of the frame: a clean single; CAMSCENE-613 w2: never Twinsen's — rule J, ch18 at the market: a shot of Zoé from his shoulder with his head out of it)
         inF.push(o);
         if (TALK266 && od < fd && orr > FV_FG_HEAD) out += (FV_K_BIG * (orr - FV_FG_HEAD)) / 0.1;   // (VISUAL-266: a big head in front of the speaker's)
         if (Math.abs(ox) > 0.9 || oy < -0.45) out += 0.9;   // (a sliver of a head at the frame's edge)
@@ -2778,14 +2778,19 @@ export class CameraRig {
       S.held = (S.held || 0) + dt;
       const cutTo = (ns, film = false) => { if (ns && S.shot && S.init && (film || Math.abs(angleDiff(Math.atan2(S.pos.x - S.look.x, S.pos.z - S.look.z), Math.atan2(ns.pos.x - ns.look.x, ns.pos.z - ns.look.z))) > CH_TALK_CUT)) S.init = false; };   // (`film`: another face, a cut as a film's, however near)
       if (!S.shot || who.length !== S.n) {
+        const joined = !!S.shot && who.length > S.n;
         S.n = who.length;
         // (FACE-2: the side of the line between him and them the talk starts on is kept to its end)
         if (!S.shot) { const cx = who.reduce((s, p) => s + p.x, 0) / who.length, cz = who.reduce((s, p) => s + p.z, 0) / who.length; S.side = Math.sign((cx - hero.x) * (cam.position.z - hero.z) - (cz - hero.z) * (cam.position.x - hero.x)) || 1; }
         // (the first shot favours the one he talks with, from his side; his own face comes with a line of his)
-        const fav = S.fav && (S.fav === hero || who.includes(S.fav)) ? S.fav : spk && spk !== hero ? spk : who[0];
+        let fav = S.fav && (S.fav === hero || who.includes(S.fav)) ? S.fav : spk && spk !== hero ? spk : who[0];
+        // (CAMSCENE-613 w2, ch11: Ferro speaking into Tessa's talk was out of the frame for FV_HOLD s, the shot set again
+        //  for the one who joined still on Tessa's face: someone who joins by speaking is the face it favours, a film's cut)
+        const toNew = CAMSCENE613W2 && joined && spk && spk !== hero && spk !== fav;
+        if (toNew) { fav = spk; S.tried = spk; }
         let ns = this._favPose(hero, who, fav, S.side) || this._talkPose(hero, who);
         if (ns?.hidBatch === 'face') { const tp = this._talkPose(hero, who); if (tp && !this._facesCut(tp, hero, who)) ns = tp; }   // (CAMSCENE-613 w1: the speaker's face covered from every try)
-        cutTo(ns);
+        cutTo(ns, toNew);
         if (ns) { S.fav = ns.fav || null; S.held = 0; S.checked = false; if (S.fav !== hero) S.base = ns; }
         S.shot = ns || S.shot; S.miss = !S.shot;
       } else if (spk && spk !== S.fav && S.held >= FV_HOLD && S.lineT <= FV_LATE && S.tried !== spk) {
