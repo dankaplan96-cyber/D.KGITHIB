@@ -144,7 +144,7 @@ export class Epilogue extends ChapterBase {
     return [...this.c17.npcDefs(), { id: 'vc_guard', name: 'n_vc_guard', char: 'keeper_b', dress: 0, color: '#9098e0', ...(s ? { x: s.x, z: s.z, angle: s.a } : { x: 0, z: 0, angle: 0, pending: true }) }];
   }
   cellProps() { this.game.regions?.built?.('zcell')?.setReadings?.(this.on() && !!this.f.c3_veskHelped); }
-  regionBuilt(ids) { if (ids.includes('zcell')) this.cellProps(); if (ids.includes('p68')) this.c17.heat.regionBuilt(); }   // (CH17-HEAT: the line's look from the flags)
+  regionBuilt(ids) { if (ids.includes('zcell')) this.cellProps(); if (ids.includes('p68')) this.c17.heat.regionBuilt(); if (ids.some((i) => String(i).startsWith('p68'))) this.c17.ev.regionBuilt(); }   // (CH17-HEAT: the line's look from the flags; CH17-EVIDENCE: the press, the hook, the file)
   talkFirst(npc) {
     if (this.c17.talk(npc)) return true;
     if (!this.on() || this.game.room?.id !== 'zcell') return false;
@@ -184,7 +184,7 @@ export class Epilogue extends ChapterBase {
   }
   // the lamp room after the ending: the microphone Zoé warned the island through, Arthur's chalk on the dial
   interactables(consider, dist) {
-    if (this.on()) this.c17.heat.interactables(consider, dist);   // (CH17-HEAT: the pipe's three breaks, on the island)
+    if (this.on()) { this.c17.heat.interactables(consider, dist); this.c17.ev.interactables(consider, dist); }   // (CH17-HEAT: the pipe's three breaks, on the island; CH17-EVIDENCE: the books, the hook, the press)
     if (!this.on() || !this.f.ep_dinner || this.game.room?.id !== 'lighttop') return;
     const mic = this.game.room.searches?.find((s) => s.id === 'mic');
     if (mic) consider(dist(mic.x, mic.z), 0.9, { kind: 'epMic', label: 'p_look' });
@@ -202,7 +202,7 @@ export class Epilogue extends ChapterBase {
     return to === 'outdoor-lighthouse' ? { x: LIGHTHOUSE_DOOR.x, z: LIGHTHOUSE_DOOR.z + 2.2, a: 0 } : null;
   }
   interact(it) {
-    if (this.c17.heat.interact(it)) return true;   // (CH17-HEAT)
+    if (this.c17.heat.interact(it) || this.c17.ev.interact(it)) return true;   // (CH17-HEAT; CH17-EVIDENCE)
     if (it.kind !== 'epMic') return false;
     this.chain([['hero', 'ep_lighthouse']]);
     return true;
@@ -210,8 +210,18 @@ export class Epilogue extends ChapterBase {
   objective() { return this.c17.head() || this.goal(this.f.ep_dinner ? 'ep_obj_free' : 'ep_obj_home') + this.c17.step(); }   // (CH17-COUNCIL: the council's own, once it has opened)
   c17Section() { return this.c17.section(); }   // (CH17-COUNCIL: the journal's section for chapter 17, Story.journal)
   markers() { return this.c17.markers(); }
-  hint() { return this.c17.heat.hint(); }   // (CH17-HEAT: FLOW-613's Hint for each break; else the generic one)
-  items() { return this.c17.heat.items(); }   // (CH17-HEAT: the copper length in his pocket)
+  // (CH17-HEAT: FLOW-613's Hint for each break; CH17-EVIDENCE: for each evidence step. Both open: in the Library, the
+  //  shop or the guardroom the evidence's; outdoors on the island the one whose marked place is nearer; else the heat's)
+  hint() {
+    const a = this.c17.heat.hint(), b = this.c17.ev.hint();
+    if (!a || !b) return a || b;
+    const room = this.game.room?.id;
+    if (room === 'p68_library' || room === 'p68_lock' || room === 'p68_hq') return b;
+    if (room !== 'p68' || !a.mark || !b.mark) return a;
+    const h = this.game.hero.pos, d = (m) => Math.hypot(m.x - h.x, m.z - h.z);
+    return d(b.mark) < d(a.mark) ? b : a;
+  }
+  items() { return [...this.c17.heat.items(), ...this.c17.ev.items()]; }   // (CH17-HEAT: the copper length in his pocket; CH17-EVIDENCE: the halves, the order, the file)
   journal() {
     const f = this.f, out = [{ key: 'ep_j_home', done: !!f.ep_dinner }];
     // (VESK-CELL: after the dinner, where he is held, until the visit; then what he said)

@@ -7,6 +7,8 @@
 import * as THREE from 'three';
 import { Batch, pm, bbox, cached } from './kit.js';
 import { RoomBuilder } from './interiors.js';
+import { CH1718 } from './ch1718.js';
+import { press17 } from './evidence17.js';   // (CH17-EVIDENCE: FunFrock's records press by the right-hand wall; ?ch1718=old none)
 
 export const HQ613 = typeof location === 'undefined' || !/[?&]hq613=old\b/.test(location.search);
 export const HQ_FUND = 40;   // (kashes in the drawer's tin: Baldino's biscuit tin gives 50, keysclover.js)
@@ -98,6 +100,7 @@ export function hqRoom(scene, physics, C) {
     looks: [{ ...B.world(2.35, z0 + 0.8), r: 1.25, key: 'board' }, { ...B.world(x0 + 1.35, 1.0), r: 1.2, key: 'cot' }],
     setDrawer(open) { drawer.position.z = dz + 0.41 + (open ? 0.3 : 0); },
   };
+  if (CH1718) press17(B, R);   // (CH17-EVIDENCE: the press and its pressure puzzle; one collider)
   R.exits.push({ ...B.world(0, D / 2 - 0.2), r: 0.7, room: 'p68' });
   R.spawn = { ...B.world(0, D / 2 - 1.2), a: Math.PI };
   R.entries = { p68: R.spawn }; R.view = 9; R.music = 'home'; R.surface = 'stone';
