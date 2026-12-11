@@ -684,10 +684,14 @@ export class Chapter2 extends ChapterBase {
         const s = this.ship, h = g.hero;   // (he turns to watch it go)
         if (s) { const p = s.getWorldPosition(new THREE.Vector3()); h.angle = Math.atan2(p.x - h.pos.x, p.z - h.pos.z); }
         g.setState('play');
-        if (this._balHold) { this._balHold = false; this.story.refreshCast({ walk: true }); }
         // (P81: the camera has shown the pad and the ship: nobody narrates it. Baldino says why they wait, then the plans)
-        const here = !!this.npc('baldino')?.present, bal = here ? 'baldino' : 'balradio';
-        this.chain([[bal, 'c2_ship_bal2'], [bal, here ? 'c2_after_bal' : 'c2_after_bal_r']], () => { g.updateObjective(); g.save(false); });
+        const talk = () => {
+          const here = !!this.npc('baldino')?.present, bal = here ? 'baldino' : 'balradio';
+          this.chain([[bal, 'c2_ship_bal2'], [bal, here ? 'c2_after_bal' : 'c2_after_bal_r']], () => { g.updateObjective(); g.save(false); });
+        };
+        // (BALWALK-613: he walks up first, and speaks once he is beside Twinsen, or after 8 s at most)
+        if (this._balHold) { this._balHold = false; this.story.refreshCast({ walk: true }); this._balTalk = { t: 0, talk }; }
+        else talk();
       }
     };
   }
@@ -762,6 +766,11 @@ export class Chapter2 extends ChapterBase {
     this.lift.update(dt);
     this.depotTick(dt);
     this.p207Tick(dt);
+    if (this._balTalk) {   // (BALWALK-613: Baldino's line after the launch waits for him to arrive)
+      const w = this._balTalk, n = this.npc('baldino'), h = g.hero.pos;
+      w.t += dt;
+      if (!n?.present || Math.hypot(n.pos.x - h.x, n.pos.z - h.z) < 3.6 || w.t > 8) { this._balTalk = null; if (g.state === 'play') w.talk(); else this._balTalk = w; }
+    }
     // a save made during Zoe's segment resumes before it (in the workshop, as Twinsen)
     if (g.room?.id === 'lighttop' && !f.c2_zoeStart && g.state === 'play' && !g.trans) g.enterRoom(g.regions.has('workshop') ? 'workshop' : 'zeelich', null, true);
   }
