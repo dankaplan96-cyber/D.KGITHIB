@@ -16,7 +16,8 @@ import { crystalShell, crystalCore, growCrystal, crystalCluster } from './crysta
 import { WL, buildWellWorks, CH1291_OLD } from './wellworks.js';
 import { dressWorkshop } from './workshoplife.js';
 import { windowViewMaterial, windowViewPlane, viewPlaneGeo, TILES as VIEW_TILES } from './windowviews.js';
-import { P207 } from './puzzles207.js';   // (PUZZLES-207, ?puzzles207=1: the old keeper's marks in the lamp room)
+import { P207 } from './puzzles207.js';
+import { DIALS613, windowTexture } from './dials613.js';   // (DIALS-613: the keeper's windows readable; Zoé's spot clear of the way round)   // (PUZZLES-207, ?puzzles207=1: the old keeper's marks in the lamp room)
 const BRIX512_IN = (() => { try { return new URLSearchParams(globalThis.location?.search || '').get('brix512') !== 'old'; } catch { return true; } })();   // (oneplace.js BRIX512)
 
 export const texMat = (tex, rx, ry, extra = {}) => {
@@ -2050,7 +2051,10 @@ function buildLightTop(scene, physics) {
   B.put(mX, mZ, mRy, P.sideTable, {});
   k.at(mX, 0.62, mZ, mRy, () => P.microphone(k));
   { const [ex, ez] = loc(cX, cZ, cRy, -tc.hw + 0.05, 0.0); k.add(pipe([[mX, 0.62, mZ], [mX, 0.02, mZ + 0.0], [(mX + ex) / 2, 0.02, (mZ + ez) / 2 + 0.1], [ex, 0.02, ez], [ex, 0.4, ez]], 0.012, 0.12, 5), MAT.flat('#1a1a1a', 0.6), 0, 0, 0); }
-  { const [x, z] = pol(phM, 1.62); R.searches.push({ id: 'mic', ...B.world(x, z), r: 0.45 }); R.npcSpots = { zoe: { ...B.world(x, z), a: Math.atan2(mX - x, mZ - z) } }; }
+  { const [x, z] = pol(phM, 1.62); R.searches.push({ id: 'mic', ...B.world(x, z), r: 0.45 }); R.npcSpots = { zoe: { ...B.world(x, z), a: Math.atan2(mX - x, mZ - z) } };
+    // (DIALS-613: at the microphone she stood in the one-person gap between the lens and the desk, the only way from the
+    //  stair top to the dials: now by the stair top's east side, as chapter 14's (network.js LIGHT_CAST, GATE-FIX B-1))
+    if (DIALS613) { const [zx, zz] = pol((64 * Math.PI) / 180, 2.3); R.npcSpots.zoe = { ...B.world(zx, zz), a: Math.atan2(cX - zx, cZ - zz) }; } }
 
   // --- the keeper's desk with the logbook, chair, oil lamp; paraffin drums; near-rim odds and ends
   const phD = (282 * Math.PI) / 180, [dX, dZ] = pol(phD, 2.45), dRy = phD + Math.PI;
@@ -2086,6 +2090,14 @@ function buildLightTop(scene, physics) {
       for (let j = 0; j < n; j++) {
         const off = (j - (n - 1) / 2) * 0.13;   // (along the glass: the tangent (cos, -sin))
         k.add(stroke, paintW, Math.sin(ph) * rr + Math.cos(ph) * off, my, Math.cos(ph) * rr - Math.sin(ph) * off, ph, { rz: (j % 2 ? -0.06 : 0.05) });
+      }
+      // DIALS-613 (the owner: every pane showed the same sea and sky): the keeper's painted panel on the glass, framed, of
+      // what the window is for (n 1 a sun over the horizon, 2 waves, 3 a star at night) and its Roman number: one plane
+      if (DIALS613) {
+        const wm = new THREE.MeshBasicMaterial({ map: windowTexture(n - 1), side: THREE.DoubleSide, fog: false });
+        const pl = new THREE.Mesh(new THREE.PlaneGeometry(0.66, 0.66), wm), r2 = rr + 0.03;
+        pl.position.set(Math.sin(ph) * r2, my, Math.cos(ph) * r2);   // (1.03-1.69 m, behind the strokes: they read over it)
+        pl.rotation.y = ph + Math.PI; pl.renderOrder = 1; B.group.add(pl);
       }
       const [px, pz] = pol((pDeg * Math.PI) / 180, pR), [mx, mz] = pol(ph, rr), [sx, sz] = pol((sDeg * Math.PI) / 180, sR);
       const w = B.world(mx, mz), st = B.world(sx, sz);

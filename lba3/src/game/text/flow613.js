@@ -146,6 +146,7 @@ Object.assign(STR.en, {
   h613_c10_light_set_sol: 'Turn the dials ({k}) to {code}.',
   h613_c10_code: 'sun, wave, star',
   h613_c10_code_old: 'star, sun, wave',
+  h613_c10_sym0: 'sun', h613_c10_sym1: 'wave', h613_c10_sym2: 'star',
   h613_c10_bore_ask_dir: "Desert Island's relay wants the bore's steam. Ilka keeps watch there.",
   h613_c10_bore_ask_pl: 'Desert Island: the bore by the research post. Ilka and Dallan are there.',
   h613_c10_bore_ask_sol: 'Talk to Ilka by the bore ({k}).',
@@ -178,6 +179,13 @@ Object.assign(STR.en, {
   h613_bl_kiln_sol: "Knock the kiln's latch with the magic ball ({ball}) {times}, so the gate stands half open.",
   h613_bl_once: 'once',
   h613_bl_twice: 'twice',
+
+  // chapter 3: Zoé in the lighthouse's lamp room
+  h613_c2_lamp_dir: "Baldino's call broke off at \"the old keeper\". The keeper marked the order somewhere in this room.",
+  h613_c2_lamp_pl: 'Three windows carry one, two and three painted strokes. Read each ({k}): what that window looks out on is the dial. Then the three dials on the transmitter, then the microphone.',
+  h613_c2_lamp_dir0: "Baldino's order goes on the transmitter's three dials, then out over the air.",
+  h613_c2_lamp_pl0: 'The three dials on the transmitter cabinet ({k} turns one), then the microphone.',
+  h613_c2_lamp_sol: 'Left dial (green rim) to the {a}, middle dial (gold rim) to the {b}, right dial (red rim) to the {c}. Then press Broadcast at the microphone ({k}).',
 
   // chapter 9: the two stamps
   h613_c9_nara_dir: "Baldino's petition needs Nara's stamp.",

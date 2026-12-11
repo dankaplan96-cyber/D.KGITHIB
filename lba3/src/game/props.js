@@ -10,6 +10,7 @@ import { settleRockRanges } from './rocksettle.js';
 import { sculptRigid } from '../engine/sculpt.js';
 import { SWEEP318 } from '../engine/sweep318.js';
 import { SIGNFACE512_OLD } from './signface512.js';
+import { DIALS613, dialFaceTexture, numeralTexture } from './dials613.js';   // (DIALS-613: the lamp room's dial faces; ?dials613=old)
 import { geo613, piece613, mat613, tint613 } from './props613.js';   // (PROPS-613: ORDER-135's fingerpost and hanging shop sign; ?props135=old: the code-built ones)   // (SIGNFACE-512: a street notice board on its posts reads from both sides)
 
 // ================================================================ geometry
@@ -2316,7 +2317,8 @@ export function transmitterCabinet(k, { w = 1.9, h = 1.7, d = 0.52 } = {}) {
   const dx = [-0.6, 0, 0.6], rings = ['#3f8a5a', '#d8a13b', '#c8452f'];
   const dials = dx.map((x, i) => {
     k.add(lathe([[0.001, 0], [0.19, 0], [0.2, 0.015], [0.185, 0.03], [0.001, 0.03]], 28), br, x, py - 0.02, pz, 0, { rx: Math.PI / 2 });
-    k.add(disc(0.17, 28), MAT.map(CANV.tuning(rings[i]), 0.5), x, py - 0.02, pz + 0.031);
+    k.add(disc(0.17, 28), MAT.map(DIALS613 ? dialFaceTexture(rings[i]) : CANV.tuning(rings[i]), 0.5), x, py - 0.02, pz + 0.031);   // (DIALS-613: the big sun, wave and star)
+    if (DIALS613) k.add(plane(0.17, 0.17), MAT.map(numeralTexture(i + 1), 0.6, { transparent: true }), x, py + ph / 2 + 0.09, pz + 0.004);   // (DIALS-613: its number, big, above the panel)
     k.add(rbox(0.16, 0.04, 0.01, 0.004), br, x, py - 0.24, pz + 0.01);
     k.add(rbox(0.12, 0.02, 0.004, 0.002), MAT.flat('#efe6cc', 0.6), x, py - 0.24, pz + 0.016);
     const outer = k.pivot(x, py - 0.02, pz + 0.035, 0);
@@ -2324,9 +2326,13 @@ export function transmitterCabinet(k, { w = 1.9, h = 1.7, d = 0.52 } = {}) {
     const add = (geo, mm, px, pyy, pzz, rot = null) => { const me = new THREE.Mesh(geo, mm); me.position.set(px, pyy, pzz); if (rot) me.rotation.set(...rot); me.castShadow = true; inner.add(me); return me; };
     add(cyl(0.065, 0.075, 0.06, 18), bk, 0, 0, 0.03, [Math.PI / 2, 0, 0]);
     add(torus(0.07, 0.008, 4, 18), br, 0, 0, 0.04);
+    // (DIALS-613: the needle ends short of the pictures (they sit 0.11 m out), so the one it points at shows)
+    if (DIALS613) { add(rbox(0.026, 0.06, 0.018, 0.006), bk, 0, 0.03, 0.05); add(rbox(0.014, 0.024, 0.008, 0.003), MAT.flat('#e8402a', 0.4), 0, 0.05, 0.06); add(sphere(0.014, 10, 8), MAT.paint('#a8201a', 0.3), 0, 0.062, 0.06); }
+    else {
     add(rbox(0.026, 0.18, 0.018, 0.006), bk, 0, 0.09, 0.05);
     add(rbox(0.014, 0.05, 0.008, 0.003), MAT.flat('#e8402a', 0.4), 0, 0.15, 0.06);
     add(sphere(0.03, 10, 8), MAT.paint('#a8201a', 0.3), 0, 0.19, 0.06);
+    }
     return inner;
   });
   // meter and signal lamp between the dials, the ON AIR plate above

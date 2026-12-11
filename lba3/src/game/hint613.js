@@ -64,6 +64,8 @@ const TRIES = 3;      // the same thing tried this many times with the step unch
 //  open), id its step (a new id: its hint from the top), rooms the rooms (or regions) where he is at that task, at the
 //  task's place outdoors (atRoom: the room `at` is in, default the open air). Under ?flow613e=old the chapters ask for no
 //  rows: their hints are as before)
+// the lamp rooms' dial words (chapter 3's and 14's dials: 0 sun, 1 wave, 2 star), for their Hints
+export const DIAL_WORDS = ['h613_c10_sym0', 'h613_c10_sym1', 'h613_c10_sym2'];
 const NEAR = 18;     // m from a task's place: he is at that task
 
 const line = (l) => (l == null ? '' : Array.isArray(l) ? t(l[0], l[1]) : t(l));
