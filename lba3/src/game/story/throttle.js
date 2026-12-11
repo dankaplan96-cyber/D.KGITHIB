@@ -37,6 +37,9 @@ import { compose } from '../kit.js';
 import * as THREE from 'three';
 import { readyCast } from './ballastra.js';   // (EXP-2: chapter 11's cast, fetched as chapter 10 ends)
 import '../text/throttle.js';
+import { openCloseup, CLOSEUP_W2 } from '../closeup613.js';   // (CLOSEUP-613 wave 2: the branch's feed and band enlarged; ?closeup613w2=old: a prompt each)
+import { paintWheel, CTRL_W1 } from '../closeup613w1.js';
+import { paintBand } from '../closeup613w2.js';
 
 const PERIOD = 3.2;                 // s between kicks
 const AMP = [3, 2.3, 1.6, 0.9];     // the needles' leap after 0-3 bleeds (the gauges read 0..3, green at 2)
@@ -368,13 +371,8 @@ export class Throttle extends ChapterBase {
         return true;
       case 'thcrate': this.crate(it.which); return true;
       case 'thfeed':
-        h.act('use', 0.8, () => {
-          f.th_feedShut = !f.th_feedShut; g.audio.play(f.th_feedShut ? 'valveShut' : 'valve');
-          this.showBranch(); g.updateObjective();
-          // (the feed opened on the B-7: its band shows at once, too much from the box)
-          if (!f.th_feedShut && f.th_fitted) this.chain([['gilbert', 'th_gil_joint']], () => g.save(false));
-          else g.save(false);
-        }, 0.35);
+        if (CLOSEUP_W2) { this.branchCloseup(0); return true; }
+        h.act('use', 0.8, () => { const said = this.turnFeed(); if (said) this.chain([['gilbert', said]]); }, 0.35);
         return true;
       case 'thflange':
         if (!f.th_feedShut) {   // the wrong order: the open flange sprays him back
@@ -393,7 +391,8 @@ export class Throttle extends ChapterBase {
         }, 0.6);
         return true;
       case 'thband':
-        h.act('use', 0.6, () => this.turnBand(), 0.3);
+        if (CLOSEUP_W2) { this.branchCloseup(1); return true; }
+        h.act('use', 0.6, () => this.chain([['gilbert', this.turnBand()]]), 0.3);
         return true;
       case 'thhold':
         this.holding = true;
@@ -402,7 +401,16 @@ export class Throttle extends ChapterBase {
     }
     return false;
   }
-  // the band knob: a notch down each turn (from 1 round to 5); the needle and the water answer in a second
+  // the feed's wheel (the prompt's and the close-up's): shut or open; Gilbert's line when it opens on the B-7, else null
+  turnFeed() {
+    const g = this.game, f = this.f;
+    f.th_feedShut = !f.th_feedShut; g.audio.play(f.th_feedShut ? 'valveShut' : 'valve');
+    this.showBranch(); g.updateObjective(); g.save(false);
+    // (the feed opened on the B-7: its band shows at once, too much from the box)
+    return !f.th_feedShut && f.th_fitted ? 'th_gil_joint' : null;
+  }
+  // the band knob: a notch down each turn (from 1 round to 5); the needle and the water answer in a second. Returns
+  // Gilbert's line (the prompt's and the close-up's)
   turnBand() {
     const g = this.game, f = this.f;
     f.th_band = ((f.th_band || BAND_START) + 3) % 5 + 1;   // 5→4→3→2→1→5
@@ -411,11 +419,43 @@ export class Throttle extends ChapterBase {
     if (k === BAND_RIGHT) {
       f.th_set = true; this.pushT = 0;
       g.updateObjective(); g.save(false);
-      this.chain([['gilbert', 'th_gil_right']]);
-      return;
+      return 'th_gil_right';
     }
     g.save(false);
-    this.chain([['gilbert', k > BAND_RIGHT ? 'th_gil_less' : 'th_gil_trickle']]);
+    return k > BAND_RIGHT ? 'th_gil_less' : 'th_gil_trickle';
+  }
+  // CLOSEUP-613 wave 2: the branch enlarged (closeup613.js): 1 the feed's wheel, 2 the B-7's band knob with what the water
+  // does (on green, weeping, a trickle), the step under the goal. Each part only does what its prompt would: the feed
+  // shuts and opens until the B-7 is on and running, the band turns once the feed is open on it. With the feed shut and
+  // no B-7, the screen offers to fit it (it closes; he fits it as at the flange). Gilbert's words are the caption; the
+  // band on green closes the screen and he says it as before
+  branchCloseup(sel = 0) {
+    const g = this.game, f = this.f;
+    const step = () => (!f.th_fitted ? (f.th_feedShut ? 'th_sub_fit' : 'th_sub_feed') : f.th_feedShut ? 'th_sub_open' : 'th_sub_band');
+    const water = () => (!f.th_fitted ? 'none' : f.th_feedShut ? 'shut' : f.th_band === BAND_RIGHT ? 'green' : f.th_band > BAND_RIGHT ? 'weep' : 'trickle');
+    const fitNow = () => !!f.th_feedShut && !f.th_fitted;
+    openCloseup(g, {
+      title: 'th_obj_fit', get note() { return step(); }, ctrl: CTRL_W1, angle: (v) => v,
+      paint: (x, q, R, ang, on) => (q.band ? paintBand(x, q, R, ang, on) : paintWheel(x, q, R, ang, on)),
+      parts: () => [
+        { value: f.th_feedShut ? Math.PI * 1.5 : 0, label: f.th_feedShut ? 'c5_shut' : 'c5_open' },
+        { band: true, value: ((f.th_band || BAND_START) - 3) * 0.6, label: 'cuw2_th_' + water(), lamp: { none: null, shut: '#8a8a8a', green: '#5ad05a', weep: '#e8402a', trickle: '#6aa8e8' }[water()] },
+      ],
+      turn: (i) => {
+        if (f.th_lever || f.th_set) return { close: true };
+        if (i === 0) {
+          if (f.th_fitted && !f.th_feedShut) return ['hero', 'cuw2_th_stay'];
+          const said = this.turnFeed();
+          return said ? ['gilbert', said] : null;
+        }
+        if (!f.th_fitted || f.th_feedShut) return ['hero', 'cuw2_th_wait'];
+        const said = this.turnBand();
+        if (said === 'th_gil_right') return { close: true, then: () => this.chain([['gilbert', said]]) };
+        return ['gilbert', said];
+      },
+      ready: fitNow, readyText: 'cuw2_th_ready',
+      action: { label: 'cuw2_th_fit', run: () => { if (fitNow()) this.interact({ kind: 'thflange' }); } },
+    }, sel);
   }
   // a hand on the lever: Oren lets go; Gilbert takes it; Vesk on the wire; Baldino's call ends the chapter
   held() {
