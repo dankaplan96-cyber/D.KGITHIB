@@ -1,0 +1,169 @@
+// CLOSEUP-613 (FLOW-613 wave 6, the owner, 11.12: "everything in the lamp room is so small I can't aim at the right
+// dial"): a close-up screen for a small device. Pressing the device's prompt opens an enlarged view of it; the player
+// picks a part with left / right (it is highlighted), turns it with the action button, and closes with Back. Keyboard
+// (arrows, the interact key, Esc), pad (d-pad or stick, A, B) and touch (tap a part to pick and turn it; the X closes).
+// Nothing is timed and nothing is saved here: each turn goes through the device's own turn(), which changes the world
+// (and its saved flags) exactly as the old prompt did. A 2D canvas over the game; no 3D pass. ?dials613=old: no close-up.
+//
+// A device (def) is data in, an overlay out:
+//   title     a line (text key or [key, vars]): the goal, one line on top; note: a smaller line under it (optional)
+//   parts()   [{ value, ring, num }]: each rotary part now (value 0..steps-1), its rim colour and the number painted over it
+//   steps     positions a part has (default 3); the needle points at -60, 0, +60 degrees for 0, 1, 2 (dials613.js)
+//   face(ring) a canvas of the part's face (dials613.js dialFaceCanvas)
+//   turn(i)   turns part i one step in the world; returns a caption ([speakerKey|null, key, vars]) or { close, then } to
+//             close the close-up and hand over (a scene the turn starts), or nothing
+//   clues()   [{ canvas, text }]: small pictures beside the parts (shown only once the player has found them)
+//   ready()   true when the setting is right: the action (below) is offered and selected
+//   action    { label, run() }: run after the close-up closes (the device's own way, e.g. the microphone's broadcast)
+//   onClose() after a close by the player
+//   angle(v)  optional: the needle's angle (radians from the top) for value v, for a part that is not a 3-way dial
+//   ctrl      optional: the controls line's key prefix (default 'cu613_ctrl_'; the device's own '<prefix>kbd|pad|touch'
+//             with {k}, e.g. "pick a valve" in place of "pick a dial")
+// Reuse (the audit across the game): build a def in the device's story file and call openCloseup(game, def, part) from
+// its interact case behind the device's own ?…=old switch; the picture helpers are in dials613.js.
+// The game state is 'closeup' while it is open (main.js: update(dt, input)); back to 'play' when it closes.
+import { t } from './i18n.js';
+import './text/dials613.js';
+
+const line = (l) => (l == null ? '' : Array.isArray(l) ? t(l[0], l[1]) : t(l));
+let CU = null;   // (one at a time)
+export const closeupOpen = () => !!CU;
+
+export function openCloseup(game, def, sel = 0) {
+  if (CU) CU.close(false);
+  CU = new Closeup(game, def, sel);
+  game.closeup613 = CU;
+  game.setState('closeup');
+  CU.draw();
+  return CU;
+}
+
+class Closeup {
+  constructor(game, def, sel) {
+    this.game = game; this.def = def; this.steps = def.steps || 3;
+    const parts = def.parts();
+    this.sel = Math.max(0, Math.min(parts.length - 1, sel | 0));
+    this.ang = parts.map((p) => this.target(p.value));
+    this.faces = new Map(); this.caption = null; this.wasReady = !!def.ready?.();
+    if (this.wasReady && def.action) this.sel = parts.length;
+    const root = (this.root = document.createElement('div'));
+    root.id = 'closeup613';
+    root.style.cssText = 'position:fixed;inset:0;z-index:60;background:rgba(8,10,16,0.82);touch-action:none;';
+    const cv = (this.cv = document.createElement('canvas'));
+    cv.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;';
+    root.appendChild(cv);
+    const x = (this.xBtn = document.createElement('button'));
+    x.type = 'button'; x.textContent = '✕'; x.setAttribute('aria-label', t('cu613_close'));
+    x.style.cssText = 'position:absolute;top:14px;inset-inline-end:16px;width:48px;height:48px;font-size:26px;font-weight:800;color:#fff;background:rgba(0,0,0,0.55);border:1px solid rgba(255,255,255,0.8);cursor:pointer;';
+    x.addEventListener('click', (e) => { e.stopPropagation(); this.close(true); });
+    root.appendChild(x);
+    cv.addEventListener('pointerdown', (e) => {
+      e.preventDefault(); e.stopPropagation();
+      this.game.input && (this.game.input.lastDevice = e.pointerType === 'touch' ? 'touch' : this.game.input.lastDevice);
+      const r = cv.getBoundingClientRect(), px = (e.clientX - r.left) * (cv.width / r.width), py = (e.clientY - r.top) * (cv.height / r.height);
+      const hit = this.hits?.find((h) => Math.hypot(px - h.x, py - h.y) < h.r || (h.w && Math.abs(px - h.x) < h.w / 2 && Math.abs(py - h.y) < h.h / 2));
+      if (!hit) return;
+      this.sel = hit.i;
+      this.press();
+    });
+    document.body.appendChild(root);
+  }
+  target(v) { return this.def.angle ? this.def.angle(v) : ((v - (this.steps - 1) / 2) * Math.PI) / 3; }   // (the needle from the top: -60, 0, +60 degrees)
+  face(ring) { let c = this.faces.get(ring); if (!c) { c = this.def.face(ring); this.faces.set(ring, c); } return c; }
+  // ---------------------------------------------------------------- input (main.js, state 'closeup')
+  update(dt, input) {
+    if (!this.root) return;
+    const n = this.def.parts().length, ready = !!this.def.ready?.(), items = n + (ready && this.def.action ? 1 : 0);
+    if (ready && !this.wasReady && this.def.action) this.sel = n;   // (right: the action comes forward)
+    this.wasReady = ready;
+    if (this.sel >= items) this.sel = items - 1;
+    if (input.menu('back') || input.pressed('inventory')) { this.close(true); return; }
+    if (input.menu('left') || input.pressed('left')) { this.sel = (this.sel - 1 + items) % items; this.game.audio?.play('blip'); }
+    else if (input.menu('right') || input.pressed('right')) { this.sel = (this.sel + 1) % items; this.game.audio?.play('blip'); }
+    else if (input.menu('ok')) this.press();
+    if (!this.root) return;
+    const parts = this.def.parts();
+    parts.forEach((p, i) => { const e = this.target(p.value) - this.ang[i]; this.ang[i] += Math.abs(e) < 0.002 ? e : e * Math.min(1, dt * 10); });
+    this.draw();
+  }
+  press() {
+    const n = this.def.parts().length;
+    if (this.sel >= n) { if (this.def.ready?.() && this.def.action) { const a = this.def.action; this.close(false); a.run(); } return; }
+    const r = this.def.turn(this.sel);
+    if (r && r.close) { this.close(false); r.then?.(); return; }
+    this.caption = r || null;
+  }
+  close(byPlayer) {
+    if (!this.root) return;
+    this.root.remove(); this.root = null;
+    if (CU === this) { CU = null; this.game.closeup613 = null; }
+    if (this.game.state === 'closeup') this.game.setState('play');
+    if (byPlayer) this.def.onClose?.();
+  }
+  // ---------------------------------------------------------------- the picture
+  draw() {
+    const cv = this.cv, W = (cv.width = Math.round(innerWidth * Math.min(2, devicePixelRatio || 1))), H = (cv.height = Math.round(innerHeight * Math.min(2, devicePixelRatio || 1)));
+    const x = cv.getContext('2d'), u = Math.min(W / 1280, H / 720), parts = this.def.parts(), n = parts.length;
+    const ready = !!this.def.ready?.(), clues = this.def.clues?.() || [];
+    x.clearRect(0, 0, W, H);
+    x.textAlign = 'center'; x.textBaseline = 'middle';
+    const font = (px, w = 700) => `${w} ${Math.round(px * u)}px system-ui, sans-serif`;
+    // the goal
+    x.fillStyle = '#ffcf4a'; x.font = font(30, 800); x.fillText(line(this.def.title), W / 2, 62 * u);
+    if (this.def.note) { x.fillStyle = '#efe6cc'; x.font = font(20, 600); x.fillText(line(this.def.note), W / 2, 104 * u); }
+    // the cabinet's panel and its dials
+    // (a side column kept for the clues, so they never run off the screen; the panel kept under the note)
+    const side = this.def.clues ? 150 * u : 0, cy = H * 0.47;
+    const R = Math.min(150 * u, ((W - 2 * side) * 0.8) / n / 2.4, (cy - 150 * u) / 1.5), gap = R * 2.5, cx0 = W / 2 - ((n - 1) * gap) / 2;
+    x.fillStyle = '#17191c'; x.strokeStyle = '#8a6a30'; x.lineWidth = 6 * u;
+    const pw = (n - 1) * gap + R * 2.9, ph = R * 3.0;
+    x.beginPath(); x.roundRect?.(W / 2 - pw / 2, cy - ph / 2 - 18 * u, pw, ph, 18 * u); x.fill(); x.stroke();
+    this.hits = [];
+    parts.forEach((p, i) => {
+      const cx = cx0 + i * gap, on = this.sel === i;
+      // the number painted over it (the window strokes' order)
+      x.fillStyle = on ? '#ffcf4a' : '#efe6cc'; x.font = font(36, 900); x.fillText(String(p.num ?? i + 1), cx, cy - R - 34 * u);
+      x.save(); x.translate(cx, cy);
+      if (on) { x.strokeStyle = '#ffcf4a'; x.lineWidth = 9 * u; x.beginPath(); x.arc(0, 0, R + 16 * u, 0, Math.PI * 2); x.stroke(); }
+      x.fillStyle = '#b08a3a'; x.beginPath(); x.arc(0, 0, R + 6 * u, 0, Math.PI * 2); x.fill();
+      x.save(); x.beginPath(); x.arc(0, 0, R, 0, Math.PI * 2); x.clip(); x.drawImage(this.face(p.ring), -R, -R, R * 2, R * 2); x.restore();
+      // the needle (short: the picture it points at shows)
+      x.rotate(this.ang[i]);
+      x.fillStyle = '#1c1c1c'; x.fillRect(-R * 0.07, -R * 0.42, R * 0.14, R * 0.42);
+      x.fillStyle = '#e8402a'; x.beginPath(); x.moveTo(0, -R * 0.56); x.lineTo(-R * 0.08, -R * 0.4); x.lineTo(R * 0.08, -R * 0.4); x.fill();
+      x.fillStyle = '#2a2a2a'; x.beginPath(); x.arc(0, 0, R * 0.2, 0, Math.PI * 2); x.fill();
+      x.strokeStyle = '#c9a050'; x.lineWidth = 3 * u; x.beginPath(); x.arc(0, 0, R * 0.2, 0, Math.PI * 2); x.stroke();
+      x.restore();
+      this.hits.push({ i, x: cx, y: cy, r: R + 16 * u });
+    });
+    // the clues found, small, beside the dials
+    if (clues.length) {
+      const cw = 86 * u, chh = cw * 1.25, x0 = W / 2 + pw / 2 + 24 * u + cw / 2;
+      const left = x0 + cw / 2 > W - 8 * u, bx = left ? W / 2 - pw / 2 - 24 * u - cw / 2 : x0;
+      clues.forEach((c, k) => {
+        const y = cy - ((clues.length - 1) * (chh + 34 * u)) / 2 + k * (chh + 34 * u);
+        if (c.canvas) { x.fillStyle = '#5d7c94'; x.fillRect(bx - cw / 2, y - chh / 2, cw, chh); x.drawImage(c.canvas, bx - cw / 2, y - chh / 2, cw, chh); x.strokeStyle = '#c9a050'; x.lineWidth = 3 * u; x.strokeRect(bx - cw / 2, y - chh / 2, cw, chh); }
+        x.fillStyle = '#efe6cc'; x.font = font(16, 700); x.fillText(line(c.text), bx, y + chh / 2 + 16 * u);
+      });
+    }
+    // the turn's word, and the state
+    let yb = cy + ph / 2 + 10 * u;
+    if (ready) { x.fillStyle = '#8ef08e'; x.font = font(24, 800); x.fillText(t('cu613_ready'), W / 2, yb + 10 * u); yb += 46 * u; }
+    else if (this.caption) {
+      const c = this.caption, who = c[0] ? t('n_' + c[0]) + ': ' : '';
+      x.fillStyle = '#ffffff'; x.font = font(22, 600); x.fillText(who + t(c[1], c[2]), W / 2, yb + 10 * u); yb += 46 * u;
+    }
+    // the action, offered when right
+    if (ready && this.def.action) {
+      const on = this.sel === n, bw = 300 * u, bh = 58 * u, by = yb + 20 * u;
+      x.fillStyle = on ? '#ffcf4a' : 'rgba(0,0,0,0.6)'; x.strokeStyle = '#ffcf4a'; x.lineWidth = 3 * u;
+      x.beginPath(); x.roundRect?.(W / 2 - bw / 2, by - bh / 2, bw, bh, 8 * u); x.fill(); x.stroke();
+      x.fillStyle = on ? '#1a1206' : '#ffcf4a'; x.font = font(26, 800); x.fillText(line(this.def.action.label), W / 2, by);
+      this.hits.push({ i: n, x: W / 2, y: by, w: bw, h: bh });
+    }
+    // the controls
+    const I = this.game.input, dev = I?.lastDevice === 'pad' ? 'pad' : I?.lastDevice === 'touch' ? 'touch' : 'kbd';
+    x.fillStyle = 'rgba(255,255,255,0.85)'; x.font = font(19, 600);
+    x.fillText(t((this.def.ctrl || 'cu613_ctrl_') + dev, { k: this.game.hud?.key?.('interact') ?? 'E' }), W / 2, H - 34 * u);
+  }
+}

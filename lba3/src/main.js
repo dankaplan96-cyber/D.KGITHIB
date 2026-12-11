@@ -4321,6 +4321,7 @@ class Game {
         break;
       case 'shop': this.hud.shopNav(input); itemStage.tick(dt); this.camRig.update(dt, this.hero.pos, this.hero.angle, false, null); this.occluders(dt); break;
       case 'found': this.foundObj.update(dt, input); break;   // (the world waits; the camera holds: found.js)
+      case 'closeup': this.closeup613?.update(dt, input); this.camRig.update(dt, this.hero.pos, this.hero.angle, false, null); if (!this.closeup613 && this.state === 'closeup') this.setState('play'); break;   // (CLOSEUP-613: a device's close-up; the world waits: closeup613.js)
       case 'inventory':
         this.inventory.nav(input); itemStage.tick(dt);
         // E on a gadget uses it (LBA2: select it in the inventory), as do Enter, the pad's A and its Use button;

@@ -24,11 +24,16 @@ import '../text/ch2.js';
 import '../text/stuck190.js';
 import { P207 } from '../puzzles207.js';   // (PUZZLES-207, ?puzzles207=1: Baldino's call breaks up; Zoé reads the old keeper's marks)
 import '../text/puzzles207.js';
+import '../text/dials613.js';   // (DIALS-613, CLOSEUP-613)
 import { revealBeat, twoShot, solidAt } from './revealcam.js';
 import { LiftThread } from './zeelift.js';
 import { f58, DRONE_EARLY, ZGUARD_PAUSE } from '../fight58.js';
 import { outdoorWannie } from '../characters.js';   // (CHARS-175 P177: a Wannie in Zeelich's sun wears the dark hood)
 import { PX612 } from '../px612.js';   // (PX-612 #4: Baldino on the radio unless he is really there)
+import { FLOW613E, DIAL_WORDS } from '../hint613.js';
+import { DIALS613, dialFaceCanvas, windowCanvas } from '../dials613.js';   // (DIALS-613: the lamp room readable; ?dials613=old)
+import { openCloseup } from '../closeup613.js';   // (CLOSEUP-613: the dials enlarged)
+import { t } from '../i18n.js';   // (FLOW-613 wave 6: the lamp room's own Hint)
 const VESKWATCH = typeof location === 'undefined' || !/[?&]veskwatch613=old\b/.test(location.search);   // (VESKWATCH-613: Twinsen watches Vesk go down)
 //
 // MILLS (REVIEW-TASKS-19-11 task 5): the brakes have a cost. The plaza fountain and the pumps up to the east terraces run
@@ -45,6 +50,7 @@ const MILL_IDS = ['north', 'east', 'south'];   // (zeelich.js MILLS: the flags c
 // Zeelich's street folk and where they stand
 const ZFOLK = [['zbee1', 'bee1'], ['zbee2', 'bee2'], ['zmole1', 'mole1'], ['zmole2', 'mole2'], ['ztri1', 'tri1'], ['ztri2', 'tri2']];
 const SOLUTION = [0, 1, 2];
+const MARK_D = ['p207_mark_1d', 'p207_mark_2d', 'p207_mark_3d'];   // (DIALS-613: Zoé reads a keeper's mark plainly)
 // P93 DEPOT (the user's brief, 21.11): the red container in the depot has a loose door leaf (zeelich.js depot.door). Now
 // and then a gust swings it open and it bangs shut; the depot's guard, if he is on his round near it, turns to it, waits
 // and goes back to work — the clue, seen with the sound off. The ball against those doors swings it the same way, and the
@@ -275,10 +281,8 @@ export class Chapter2 extends ChapterBase {
       case 'c2berth': this.chain([['hero', 'c2_berth']]); return true;
       case 'c2bench': this.buildKey(); return true;
       case 'c2dial': {
-        const d = (this.dials ||= [1, 2, 0]);
-        d[it.i] = (d[it.i] + 1) % 3;
-        g.room.dials?.[it.i]?.set?.(d[it.i]);
-        g.audio.play('select');
+        if (DIALS613) { this.dialsCloseup(it.i); return true; }   // (CLOSEUP-613: the dials enlarged; ?dials613=old: as below)
+        const d = this.turnDial(it.i);
         this.chain([['zoe', 'c2_dial_' + DIAL[d[it.i]]]], P207 ? () => this.p207Turned() : undefined);
         return true;
       }
@@ -492,6 +496,30 @@ export class Chapter2 extends ChapterBase {
     });
   }
 
+  // a dial one step on (the prompt's turn and the close-up's)
+  turnDial(i) {
+    const g = this.game, d = (this.dials ||= [1, 2, 0]);
+    d[i] = (d[i] + 1) % 3;
+    g.room?.dials?.[i]?.set?.(d[i]);
+    g.audio.play('select');
+    if (DIALS613) g.updateObjective?.();
+    return d;
+  }
+  // CLOSEUP-613 (the owner, 11.12, stuck aiming at the small dials): E at any dial opens the three enlarged (closeup613.js):
+  // left / right picks, the action turns (Zoé's word under them), the marks read so far beside them; all three right:
+  // Broadcast, the microphone's own way. Esc / B closes: the microphone still works as before
+  dialsCloseup(sel) {
+    const g = this.game, f = this.f, R = g.room, rings = ['#3f8a5a', '#d8a13b', '#c8452f'];
+    openCloseup(g, {
+      title: P207 ? 'cu613_title_c2' : 'cu613_title_c2b', note: P207 ? 'cu613_map' : null,
+      parts: () => (this.dials ||= [1, 2, 0]).map((v, i) => ({ value: v, ring: rings[i], num: i + 1 })),
+      face: (ring) => dialFaceCanvas(ring),
+      turn: (i) => { const d = this.turnDial(i); if (P207) this.p207Turned(); return ['zoe', 'c2_dial_' + DIAL[d[i]]]; },
+      clues: () => (P207 ? (R?.keeperMarks || []).filter((m) => (f.p207_marks || 0) & (1 << m.i)).sort((a, b) => a.i - b.i).map((m) => ({ canvas: windowCanvas(SOLUTION[m.i], 128, 160), text: ['cu613_clue', { n: m.i + 1, sym: t(DIAL_WORDS[SOLUTION[m.i]]) }] })) : []),
+      ready: () => (this.dials || [1, 2, 0]).every((v, i) => v === SOLUTION[i]),
+      action: { label: 'cu613_broadcast', run: () => this.broadcast() },
+    }, sel);
+  }
   // ---------------------------------------------------------------- PUZZLES-207: the old keeper's marks (?puzzles207=1)
   // Baldino's call breaks up after "first... the old keeper". On three of the windows the keeper painted one, two and
   // three strokes (interiors.js R.keeperMarks): the order; Zoé, reading one, says what that window looks out on (the
@@ -507,7 +535,7 @@ export class Chapter2 extends ChapterBase {
     h.angle = Math.atan2(m.mx - h.pos.x, m.mz - h.pos.z);
     f.p207_marks = (f.p207_marks || 0) | (1 << i);
     g.audio.play('select');
-    this.chain([['zoe', 'p207_mark_' + (i + 1)]], () => g.updateObjective());
+    this.chain([['zoe', DIALS613 ? MARK_D[i] : 'p207_mark_' + (i + 1)]], () => g.updateObjective());   // (DIALS-613: said plainly, window n = dial n)
   }
   p207Turned() { if (!this.f.p207_marks && (this._p207turns = (this._p207turns || 0) + 1) >= 3) this.p207Glint(); }
   p207Glint() {
@@ -529,6 +557,7 @@ export class Chapter2 extends ChapterBase {
   p207Tick(dt) {
     const g = this.game, f = this.f, R = g.room;
     if (!P207 || R?.id !== 'lighttop' || !f.c2_zoeStart || f.c2_broadcast || g.state !== 'play' || g.trans) return;
+    if (!f.p207_glint && this.story.h613?.lit('c2:lamp')) this.p207Glint();   // (FLOW-613 wave 6: the Hint's place asked for)
     this._p207t = (this._p207t || 0) + dt;
     if (!f.p207_marks && !f.p207_glint && this._p207t > 40) this.p207Glint();
     if (!f.p207_glint || this.p207Marks() >= 3) return;
@@ -733,7 +762,8 @@ export class Chapter2 extends ChapterBase {
     const back = n && f.c2_shield ? this.sub(this.millsFreed() >= 3, 'c2_sub_free', { n: this.millsFreed() }) : '';
     if (f.c2_veskDown) return this.goal('c2_obj_shaft') + back;
     if (f.c2_shield) return this.goal('c2_obj_vesk') + back;
-    if (f.c2_zoeStart && !f.c2_broadcast) return this.goal('c2_obj_zoe') + (P207 ? this.sub(this.p207Marks() >= 3, 'p207_sub_marks', { n: this.p207Marks() }) : '');
+    // (DIALS-613, the owner's rule F: once the three dials are right, the step left says so at once: the microphone)
+    if (f.c2_zoeStart && !f.c2_broadcast) return this.goal('c2_obj_zoe') + (P207 ? this.sub(this.p207Marks() >= 3, 'p207_sub_marks', { n: this.p207Marks() }) : '') + (DIALS613 ? this.sub((this.dials || [1, 2, 0]).every((v, i) => v === SOLUTION[i]), 'cu613_sub_dials') + ((this.dials || [1, 2, 0]).every((v, i) => v === SOLUTION[i]) ? this.sub(false, 'cu613_sub_mic') : '') : '');
     if (f.c2_key) return n < 3 ? this.goal('c2_obj_mills', { n }) : this.goal('c2_obj_gate');
     if (f.c2_cog && f.c2_cyl) return this.goal('c2_obj_build') + this.sub(n >= 3, 'c2_sub_mills', { n });
     // (OBJ-HEAD-613 O7: the order the parts can be had in: the locker gives the cylinder and the plan the guard took; Oku
@@ -747,7 +777,18 @@ export class Chapter2 extends ChapterBase {
     return this.goal('c2_obj_find');
   }
   // FLOW-613 (wave 2): while the lift and the bench are the step (before the plan), their Hint (story/zeelift.js)
-  hint() { return !this.f.c2_plan && this.lift.open ? this.lift.hint() : null; }
+  hint() { return this.lampHint() || (!this.f.c2_plan && this.lift.open ? this.lift.hint() : null); }
+  // FLOW-613 wave 6 (the owner, stuck here in his own play, 11.12): Zoé in the lamp room has her own Hint: the call broke
+  // off at the keeper (or, without PUZZLES-207, Baldino's order), then the marks on the windows, the dials and the
+  // microphone, then the exact setting. The dials as Zoé faces the cabinet: dial 1 left (green rim), 2 middle (gold),
+  // 3 right (red) (interiors.js tc.dx, props.js transmitterCabinet); SOLUTION by DIAL's words. Asking for the place (the
+  // second press) starts PUZZLES-207's glint on the marks not read yet, its rung 2, so the two agree. ?flow613e=old: none
+  lampHint() {
+    const f = this.f, g = this.game;
+    if (!FLOW613E || g.room?.id !== 'lighttop' || !f.c2_zoeStart || f.c2_broadcast) return null;
+    const k = g.hud?.key?.('interact') ?? 'E', w = SOLUTION.map((v) => t(DIAL_WORDS[v]));   // (DIAL: 0 sun, 1 wave, 2 star, the same words as h613_c10_sym*)
+    return { id: 'c2:lamp', dir: P207 ? 'h613_c2_lamp_dir' : 'h613_c2_lamp_dir0', place: [P207 ? 'h613_c2_lamp_pl' : 'h613_c2_lamp_pl0', { k }], sol: ['h613_c2_lamp_sol', { a: w[0], b: w[1], c: w[2], k }], mark: null, lit: P207 };
+  }
   // GUIDE: the parts, the mills, the console on Zeelich's map (base.js star)
   markers() {
     const f = this.f, Z = this.game.regions?.built('zeelich');

@@ -59,6 +59,14 @@ export function nudgePolicy(id) {
   return null;
 }
 const TRIES = 3;      // the same thing tried this many times with the step unchanged: the offer
+// (wave 6, the owner's 11.12: a chapter's parallel tasks each get their own Hint; pickRow() chooses which one the journal
+//  helps with. A row is { key, id, dir, place|places, sol, mark, rooms?, at?, atRoom? }: key the task (stable while it is
+//  open), id its step (a new id: its hint from the top), rooms the rooms (or regions) where he is at that task, at the
+//  task's place outdoors (atRoom: the room `at` is in, default the open air). Under ?flow613e=old the chapters ask for no
+//  rows: their hints are as before)
+// the lamp rooms' dial words (chapter 3's and 14's dials: 0 sun, 1 wave, 2 star), for their Hints
+export const DIAL_WORDS = ['h613_c10_sym0', 'h613_c10_sym1', 'h613_c10_sym2'];
+const NEAR = 18;     // m from a task's place: he is at that task
 
 const line = (l) => (l == null ? '' : Array.isArray(l) ? t(l[0], l[1]) : t(l));
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -83,6 +91,8 @@ function addStyle() {
 .h613 li { padding-inline-start: 14px; position: relative; color: #e8eef6; }
 .h613 li::before { content: '?'; position: absolute; inset-inline-start: 0; color: var(--accent, #ffcf4a); font-weight: 800; }
 .h613 li.h3::before { content: '!'; }
+.h613 li.h0 { padding-inline-start: 0; color: #c9d4e2; font-size: 13px; }
+.h613 li.h0::before { content: none; }
 .h613 li.hm { color: var(--accent, #ffcf4a); }
 .h613-btn { padding: 4px 12px; border-radius: 0; border: 1px solid rgba(255, 255, 255, 0.85); background: rgba(0, 0, 0, 0.6); color: #fff; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; text-shadow: 1px 1px 0 #000; }
 .h613-btn:hover, .h613-btn:focus-visible { background: rgba(255, 255, 255, 0.16); outline: none; }
@@ -96,6 +106,31 @@ export class Hints {
   constructor(story) {
     this.story = story; this.game = story.game;
     this.id = null; this.lv = 0; this.tries = new Map(); this.offered = new Set(); this.live = new Map(); this.pendingOffer = false;
+    this.rowSel = new Map(); this.rowStick = new Set(); this.rowLv = new Map();   // (wave 6: nothing saved)
+  }
+  // ---------------------------------------------------------------- wave 6: parallel tasks, one Hint each
+  // Which open task the Hint is about: one he picked or asked about (held until it is done or he picks another); else
+  // the one whose room he is in or whose place he is near (remembered: the last he was at); else the nearest place in
+  // the same space; else the chapter's own choice (fallback, a key); else the first. The hint carries the task's name
+  // (task) and how many are open (alts), for the journal's "Other task" button.
+  pickRow(group, rows, fallback = null) {
+    rows = (rows || []).filter(Boolean);
+    if (!rows.length) return null;
+    const g = this.game, h = g.hero?.pos, room = g.room?.id ?? null, keys = rows.map((r) => r.key);
+    let sel = this.rowSel.get(group);
+    if (sel != null && !keys.includes(sel)) { sel = null; this.rowSel.delete(group); this.rowStick.delete(group); }
+    if (!this.rowStick.has(group)) {
+      const dist = (r) => (r.at && h && (r.atRoom ?? null) === room ? Math.hypot(r.at.x - h.x, r.at.z - h.z) : Infinity);
+      let here = rows.find((r) => r.rooms?.includes(room));
+      if (!here) { const n = rows.reduce((b, r) => (dist(r) < dist(b) ? r : b), rows[0]); if (dist(n) < NEAR) here = n; }
+      if (here) { sel = here.key; this.rowSel.set(group, sel); }
+      if (sel == null) {
+        const n = rows.reduce((b, r) => (dist(r) < dist(b) ? r : b), rows[0]);
+        sel = Number.isFinite(dist(n)) ? n.key : keys.includes(fallback) ? fallback : keys[0];
+      }
+    }
+    const row = rows.find((r) => r.key === sel) || rows[0];
+    return { ...row, group, task: row.task ?? null, alts: rows.length, keys };
   }
   get on() { return FLOW613; }
   // ---------------------------------------------------------------- the current hint
@@ -139,7 +174,10 @@ export class Hints {
   sync() {
     const h = this.current();
     const id = h?.id ?? null;
-    if (id !== this.id) { this.id = id; this.lv = 0; this.tries.clear(); this.pendingOffer = false; }
+    if (id !== this.id) {
+      if (this.h?.group && this.id != null) this.rowLv.set(this.id, this.lv);   // (wave 6: back to a task, its hint where he left it)
+      this.id = id; this.lv = h?.group ? this.rowLv.get(id) || 0 : 0; this.tries.clear(); this.pendingOffer = false;
+    }
     this.h = h;
     return h;
   }
@@ -155,8 +193,16 @@ export class Hints {
     const h = this.sync();
     if (!h) return false;
     const max = h.sol ? 3 : h.place || h.places ? 2 : 1;
+    if (what === 'row') {   // (wave 6: the next open task, held until it is done or he picks again)
+      if (!h.group || !(h.alts > 1)) return false;
+      const k = h.keys[(h.keys.indexOf(h.key) + 1) % h.keys.length];
+      this.rowSel.set(h.group, k); this.rowStick.add(h.group);
+      this.sync(); this.game.updateObjective?.();
+      return true;
+    }
     if (what === 'sol') { if (!h.sol) return false; this.lv = 3; }
     else { if (this.lv >= Math.min(2, max)) return false; this.lv++; }
+    if (h.group) { this.rowSel.set(h.group, h.key); this.rowStick.add(h.group); }   // (asked: this task's hint stays while he walks)
     this.game.updateObjective?.();
     return true;
   }
@@ -166,6 +212,7 @@ export class Hints {
     const h = this.sync();
     if (!h) return '';
     const out = [];
+    if (h.group && h.alts > 1 && h.task) out.push(`<li class="h0">${esc(t('h613_task', { task: line(h.task), n: h.alts }))}</li>`);   // (wave 6: which task)
     if (this.lv >= 1) out.push(`<li class="h1">${esc(line(h.dir))}</li>`);
     if (this.lv >= 2) for (const p of h.places || (h.place ? [h.place] : [])) out.push(`<li class="h2">${esc(line(p))}</li>`);
     if (this.lv >= 2 && h.mark) out.push(`<li class="h2 hm">${esc(t('h613_marked'))}</li>`);
@@ -174,10 +221,18 @@ export class Hints {
     let btn = '';
     if (this.lv < Math.min(2, max)) btn = `<button type="button" class="h613-btn" data-h613="next">${esc(t(this.lv ? 'h613_more' : 'h613_btn'))}${kb}</button>`;
     else if (this.lv < 3 && h.sol) btn = `<button type="button" class="h613-btn h613-sol" data-h613="sol">${esc(t('h613_sol'))}</button>`;
+    if (h.group && h.alts > 1) btn += `${btn ? ' ' : ''}<button type="button" class="h613-btn h613-row" data-h613="row">${esc(t('h613_other'))}${this.lv >= max ? kb : ''}</button>`;   // (wave 6)
     return `<div class="h613">${out.length ? `<ul>${out.join('')}</ul>` : ''}${btn}</div>`;
   }
   // the keyboard / pad's press in the journal: the next hint, or the solution when only it is left
-  key() { if (!FLOW613) return false; const h = this.sync(); if (!h) return false; return this.press(this.lv >= 2 && h.sol ? 'sol' : 'next'); }
+  // (wave 6: this task's hint all shown and other tasks open: the key goes on to the next task)
+  key() {
+    if (!FLOW613) return false;
+    const h = this.sync(); if (!h) return false;
+    const max = h.sol ? 3 : h.place || h.places ? 2 : 1;
+    if (this.lv >= max && h.group && h.alts > 1) return this.press('row');
+    return this.press(this.lv >= 2 && h.sol ? 'sol' : 'next');
+  }
   // ---------------------------------------------------------------- the map's mark, by request only
   markers() {
     // (the step done since: its mark goes at once, not at the next re-read; the generic hint reads the story's markers,

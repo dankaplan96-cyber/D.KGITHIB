@@ -883,6 +883,21 @@
   },
   {
    "ch": "zeelich",
+   "id": "zoe",
+   "key": "p207_mark_1d"
+  },
+  {
+   "ch": "zeelich",
+   "id": "zoe",
+   "key": "p207_mark_2d"
+  },
+  {
+   "ch": "zeelich",
+   "id": "zoe",
+   "key": "p207_mark_3d"
+  },
+  {
+   "ch": "zeelich",
    "id": "hero",
    "key": "zt_dial_steady"
   },
@@ -5752,6 +5767,14 @@
    "keys": "^o613_",
    "file": "src/game/text",
    "why": "TEXT-613: the old words kept for ?text613=old; the spoken ones have t613old_* recordings, the rest are interface and item text"
+  },
+  {
+   "keys": "^cu613_",
+   "why": "CLOSEUP-613 / DIALS-613: the close-up screen's goal, note, clue, controls and button words (closeup613.js), read on screen, not spoken"
+  },
+  {
+   "keys": "^h613_",
+   "why": "FLOW-613 wave 6: the Hint panel's texts (hint613.js: the task's name, direction, place, Show solution, Other task) and the map labels on the gates' places, read on screen, not spoken; the chapters that quote them speak other lines"
   },
   {
    "keys": "^h613_zt_[a-z]+_(dir|pl|sol)$",

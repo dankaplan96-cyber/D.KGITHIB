@@ -211,7 +211,39 @@ Open for the owner:
   in the house's shadow in the automated shot. Next would be the tap's place or the exit camera, not more paint.
 - Tobb carries the rope; he does not roll it.
 - Opening the journal early counts as the inventory lesson done (the tutorial's own rule, not changed).
-- Ballastra's two latch stars (FIX-195) still point at the thing the ball must find.
-- The generic Hint in chapters with parallel tasks (8, 14) names the first open row; a chapter's own hint for each
-  parallel task is not written beyond the depot's.
+- Ballastra's two latch stars (FIX-195): code in `c6343aeef` (wave 6, `?flow613e=old`) puts the map star on the gate's
+  place and the latch only on request; not run in the browser (wave 6 was cut to the lamp-room hotfix). Still open.
+- The per-task Hint in chapters with parallel tasks (8's town tasks and farms, 9's stamps, 14's stations): code in
+  `c6343aeef` ("About: ...", "Other task"); not run in the browser. Still open, as are chapter 14's dials in the close-up
+  and the lighthouse's three-tier Hint (chapter 14's cabinet shows the new faces and numerals, it shares the prop).
+
+## 6. Wave 6: the lamp-room hotfix (chapter 3; DIALS-613, CLOSEUP-613; `?dials613=old`)
+
+The owner, 11.12, stuck in chapter 3's lamp room (Zoé's segment, `chapter2.js`, PUZZLES-207): every window showed the
+same sky, dials 1/2/3 could not be told apart, dial 1 half behind the lens, Zoé's stand in the way, the dials too small
+to aim at. His rules for every puzzle: `PUZZLE-CLARITY.he.md` (A-I). The fix, all behind `?dials613=old`:
+- **A, B (the clue drawn, numbered):** each marked window carries a framed picture at stroke height: a big sun over the
+  horizon with I, big waves with II, a big star with III (`dials613.js windowCanvas`, `interiors.js` keeper marks).
+- **B, C (the device shows itself):** a big numeral 1/2/3 over each dial; each face painted with sun, wave and star where
+  the needle points, the needle short so the picture shows (`dials613.js dialFaceCanvas`, `props.js transmitterCabinet`).
+- **D (the close-up):** E at any dial opens `closeup613.js`: the goal on top, "Window 1 = dial 1 ..." under it, the three
+  dials large and numbered, the windows read so far beside them, the controls at the bottom (arrows / d-pad pick, E / A
+  turns, Esc / B closes; touch: tap a dial, the X). Each turn moves the needle there and on the real dial. All three
+  right: Broadcast is offered and selected. Nothing timed, nothing new saved (the dials as before).
+- **E (reachable), partly:** the room's default spot for Zoé (`npcSpots.zoe`, used when she is not the one playing) is
+  off the microphone's side, as chapter 14's LIGHT_CAST. Measured (the test's walker, from the stair top): dial 1 in
+  4.6 m / 3.7 s and dial 2 in 5.0 m / 5.1 s, both round the west side (the east gap between the lens and the stair
+  well is too narrow to pass); dial 3 was not reached on foot (stuck at the cabinet's end). E at dial 1 or 2 opens the
+  close-up, which turns all three, so no dial needs to be reached by itself. Still open: the room's ring layout.
+- **F (the last step):** once the dials are right the objective adds "Now press Broadcast at the microphone"; the
+  microphone works as before.
+- **G (the Hint):** in the lamp room, three tiers: the call broke off at "the old keeper"; the windows' strokes, the
+  dials, the microphone; the exact setting by left / middle / right dial and rim colour, then Broadcast.
+- Zoé reading a mark says it plainly: "One stroke: the sunrise. So dial one is the sun." (3 lines, Hebrew twins,
+  `dub-lines.json` entries; not recorded yet). In the close-up her dial word is a caption, not spoken.
+- `closeup613.js` is generic (a device definition in, an overlay out; the header lists the fields) for the audit of the
+  other devices. Dial left/right as seen at the cabinet: code-only (the cabinet's local offsets).
+
+Evidence (automated runtime only (SwiftShader), staged at Zoé's segment): `SERVE=1 node tests/dials613.mjs`; pictures
+`captures/flow613/d613-*.jpg` from the play camera, sheet `captures/flow613/wave-6.jpg`. Results: 9/10 on the first run (the old switch included: E turns at once, no close-up); 7/8 on the re-run after two fixes (`OLD=0`: the window panel's line had been commented out by mistake; the close-up's clue column ran off screen). The FAIL in both: the walk to dial 3 (see E). Judged by eye from the play camera (rule I): the close-up reads plainly; in the room only window III's panel reads clearly (above the lens), I and II are small beside the cabinet and desk, and the numerals over the dials do not read at the room's camera distance. Still open.
 
