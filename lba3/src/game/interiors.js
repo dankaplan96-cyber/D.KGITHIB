@@ -2094,10 +2094,11 @@ function buildLightTop(scene, physics) {
       // DIALS-613 (the owner: every pane showed the same sea and sky): the keeper's painted panel on the glass, framed, of
       // what the window is for (n 1 a sun over the horizon, 2 waves, 3 a star at night) and its Roman number: one plane
       if (DIALS613) {
-        const wm = new THREE.MeshBasicMaterial({ map: windowTexture(n - 1), side: THREE.DoubleSide, fog: false });
-        const pl = new THREE.Mesh(new THREE.PlaneGeometry(1.0, 1.0), wm), r2 = rr + 0.03;   // (1.0 m since v236.1: at 0.66 windows I and II did not read from the room's camera)
-        pl.position.set(Math.sin(ph) * r2, my + 0.1, Math.cos(ph) * r2);   // (1.03-1.69 m, behind the strokes: they read over it)
-        pl.rotation.y = ph + Math.PI; pl.renderOrder = 1; B.group.add(pl);
+        // (v236.1, the owner: windows I and II sit on the room's left and were seen edge-on from the camera: the panel now
+        //  turns to face the camera, a sprite, 1.0 m; ?dials613=old as before the panels)
+        const pl = new THREE.Sprite(new THREE.SpriteMaterial({ map: windowTexture(n - 1), fog: false })), r2 = rr - 0.08;
+        pl.scale.set(0.9, 0.9, 1); pl.position.set(Math.sin(ph) * r2, my + 0.12, Math.cos(ph) * r2);
+        pl.renderOrder = 1; B.group.add(pl);
       }
       const [px, pz] = pol((pDeg * Math.PI) / 180, pR), [mx, mz] = pol(ph, rr), [sx, sz] = pol((sDeg * Math.PI) / 180, sR);
       const w = B.world(mx, mz), st = B.world(sx, sz);
