@@ -41,7 +41,7 @@ const helpers = () => ev(async () => {
     epi: () => G.story.chapters.find((c) => c.key === 'home'),
     fest: () => T.epi().c17.fest,
     look: () => { const R = T.R(), L = G.regions.built('p68_library'), F = G.scene.getObjectByName('fest18'), lib = G.scene.getObjectByName('fest18lib');
-      return { built: !!R?.fest18, on: !!R?.fest18?.on, visible: !!F?.visible, stalls: R?.fest18?.stalls?.length ?? 0, lanterns: R?.lanterns?.level ?? null, lib: !!L?.fest18lib?.on, libVisible: !!lib?.visible, libKids: lib?.children.length ?? 0 }; },
+      return { built: !!R?.fest18, on: !!R?.fest18?.on, visible: !!F?.visible, stalls: R?.fest18?.stalls?.length ?? 0, lanterns: R?.lanterns?.level ?? null, halo: !!game.scene.getObjectByName('p68flameHalos')?.visible, lib: !!L?.fest18lib?.on, libVisible: !!lib?.visible, libKids: lib?.children.length ?? 0 }; },
     near: (id, r = 14) => { const p = T.pos(id), S = T.R()?.fest18?.site; return !!p && !!S && Math.hypot(p.x - S.x, p.z - S.z) < r; },
     flags: () => { const f = G.flags; return { v: f.c18_verdict || null, done: !!f.c18_done, fest: !!f.c18_fest, card: !!f.c18_card, vcell: !!f.c18_vcell, hook: C18.c18Verdict(f) }; },
     c18keys: () => Object.fromEntries(Object.entries(G.flags).filter(([k]) => /^c18/.test(k)).sort()),
@@ -123,6 +123,7 @@ await ev(() => { const S = T.R().fest18.site; T.cam({ x: S.x + 1.5, y: S.y + 4.2
 await shot('market.jpg');
 await ev(() => { const S = T.R().fest18.site; T.cam({ x: S.x - 4.6, y: S.y + 2.4, z: S.z - 6.6 }, { x: S.x - 2.1, y: S.y + 2.4, z: S.z - 2.9 }); T.run(0.3); });
 await shot('lanterns.jpg');
+is('CH18-POLISH: by day the lit lanterns show their warm glow (one Points draw over every flame, not a light, casts no shadow)', await ev(() => { const p = game.scene.getObjectByName('p68flameHalos'); return { vis: !!p?.visible, op: p?.material.opacity ?? 0, n: p?.geometry.attributes.position.count ?? 0, cast: !!p?.castShadow, light: !!p?.isLight }; }), (v) => v.vis && v.op > 0.5 && v.n > 10 && !v.cast && !v.light);
 await ev(() => T.free());
 const a4 = await ev(() => ({ bz: T.talk('zbee1'), pe: T.talk('ztri1'), es: T.talk('c17_esmer'), gr: T.talk('zmole1'), on: T.talk('p68_hessa') }));
 is('the market\'s lines: Bzizz, Mr Pelleck, Grumm, Ondine; Vatta\'s is the verdict\'s (prison)', a4, (v) => v.bz.said.includes('c18f_bz') && v.pe.said.includes('c18f_pe') && v.gr.said.includes('c18f_gr') && v.on.said.includes('c18f_on') && v.es.said.includes('c18f_es_p'));
@@ -200,15 +201,15 @@ const S0 = await stage({ ...BASE }, 'p68');
 await reopen(S0);
 await ready([]);
 const o1 = await ev(() => { T.run(2); P.settle(); return { look: T.look(), obj: T.obj(), keys: T.c18keys(), zoe: T.near('zoe'), bz: T.near('zbee1'), said: T.said.includes('c18f_narr'), hint: T.hint() }; });
-is('an old save at c17_done (no chapter 18): the stalls hidden, the lanterns at the night\'s level only, the Library as it was; no celebration step, no narration, nobody borrowed; no c18 flag written', o1, (v) => v.look.built && !v.look.on && !v.look.visible && v.look.lanterns === 0 && !v.look.lib && !/celebration/.test(v.obj) && !v.said && !v.zoe && !v.bz && Object.keys(v.keys).length === 0 && v.hint?.id !== 'c18fest:z');
+is('an old save at c17_done (no chapter 18): the stalls hidden, the lanterns at the night\'s level only, the Library as it was; no celebration step, no narration, nobody borrowed; no c18 flag written', o1, (v) => v.look.built && !v.look.on && !v.look.visible && v.look.lanterns === 0 && !v.look.halo && !v.look.lib && !/celebration/.test(v.obj) && !v.said && !v.zoe && !v.bz && Object.keys(v.keys).length === 0 && v.hint?.id !== 'c18fest:z');
 
 // ---------------------------------------------------------------- 5. ?ch18=old on the partial save before its card
 const before = JSON.parse(SQ).flags, keys0 = Object.fromEntries(Object.entries(before).filter(([k]) => /^c18/.test(k)).sort());
 await reopen(withFlags(SQ, {}), '?nocine&ch18=old');
 await ev(async () => { game.regions.ensure('p68', 'ch18fest'); for (let i = 0; i < 600 && !game.regions.built('p68'); i++) await new Promise((r) => setTimeout(r, 200)); T.out(); T.run(3); P.settle(); });
 await page.waitForFunction(() => game.scene.getObjectByName('p68kits'), null, { timeout: 180000 }).catch(() => {});
-const x1 = await ev(() => { T.run(2); P.settle(); const z = T.npc('zoe'); const r = z?.present ? T.talk('zoe') : null; game.save(false); const f = JSON.parse(localStorage.getItem('lba3_save_v1')).flags; return { look: T.look(), obj: T.obj(), r, card: T.card(), keys: Object.fromEntries(Object.entries(f).filter(([k]) => /^c18/.test(k)).sort()), said: T.said.includes('c18f_narr') }; });
-is('?ch18=old: nothing of the celebration is built; no step, no narration, no card from Zoé; the save\'s c18 flags unchanged', { x1, keys0 }, (v) => !v.x1.look.built && v.x1.look.lanterns === null && !v.x1.look.lib && !/celebration/.test(v.x1.obj) && !v.x1.said && !v.x1.card.shown && JSON.stringify(v.x1.keys) === JSON.stringify(v.keys0));
+const x1 = await ev(() => { T.run(2); P.settle(); const z = T.npc('zoe'); const r = z?.present ? T.talk('zoe') : null; game.save(false); const f = JSON.parse(localStorage.getItem('lba3_save_v1')).flags; return { look: T.look(), halo: !!game.scene.getObjectByName('p68flameHalos'), obj: T.obj(), r, card: T.card(), keys: Object.fromEntries(Object.entries(f).filter(([k]) => /^c18/.test(k)).sort()), said: T.said.includes('c18f_narr') }; });
+is('?ch18=old: nothing of the celebration is built (no lantern glow made); no step, no narration, no card from Zoé; the save\'s c18 flags unchanged', { x1, keys0 }, (v) => !v.x1.look.built && v.x1.look.lanterns === null && !v.x1.look.halo && !v.x1.halo && !v.x1.look.lib && !/celebration/.test(v.x1.obj) && !v.x1.said && !v.x1.card.shown && JSON.stringify(v.x1.keys) === JSON.stringify(v.keys0));
 
 await browser.close();
 process.exitCode = done() ? 1 : 0;

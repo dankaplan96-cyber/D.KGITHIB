@@ -54,6 +54,22 @@ const helpers = () => ev(async () => {
     cam(from, look) { T.view = { from, look }; },
     aim() { const v = T.view; if (!v) return; const C = G.renderer.camera || G.camera; C.position.set(v.from.x, v.from.y, v.from.z); C.lookAt(v.look.x, v.look.y, v.look.z); C.fov = 55; C.updateProjectionMatrix(); C.updateMatrixWorld(); },
     free() { T.view = null; },
+    // CH18-POLISH: the after-verdict picture. The shot, not the game, is moved: P.talk leaves Twinsen wherever his last
+    // walk ended (in the repair and partial runs at (0.8, 1.36), between Vesk and the first guard, where no camera
+    // shows all three past him); he is stood in the aisle where the morning put him, facing the table, and the camera
+    // looks from the aisle's left over the lectern. A second of play, then what the picture is judged by: Vesk held
+    // facing the table (Twinsen is within 3.2 m of him there), the objective panel up, no sightline through Twinsen
+    verdictView() {
+      T.stand(T.W(-0.6, 2.3), T.W(0, -1.4));
+      const a = T.W(-1.9, 2.3), b = T.W(1.4, 0.5), from = { x: a.x, y: 2.6, z: a.z }; T.cam(from, { x: b.x, y: 1.0, z: b.z }); T.run(1.0);
+      const v = T.npc('vesk'), h = G.hero.pos, d = Math.atan2(Math.sin(v.angle - v.targetAngle), Math.cos(v.angle - v.targetAngle));
+      const hid = ['vesk', 'vc_guard', 'c18_guard'].filter((id) => { const n = T.npc(id); if (!n?.present) return false;
+        const tx = n.pos.x - from.x, tz = n.pos.z - from.z, L = Math.hypot(tx, tz), u = ((h.x - from.x) * tx + (h.z - from.z) * tz) / (L * L);
+        if (u <= 0 || u >= 1) return false;
+        const side = Math.hypot(from.x + tx * u - h.x, from.z + tz * u - h.z), y = from.y + (n.pos.y + 1.2 - from.y) * u - h.y;
+        return side < 0.45 && y < 1.85; });
+      return { off: Math.round(d * 100) / 100, pinned: v.pinY != null, obj: !!G.hud.objShown, hid, hero: { x: Math.round(h.x * 100) / 100, z: Math.round(h.z * 100) / 100 } };
+    },
     hint() { const H = G.story.h613, h = H.sync(); if (!h) return null; const tx = (l) => (Array.isArray(l) ? I18N.t(l[0], l[1]) : I18N.t(l)); return { id: h.id, dir: tx(h.dir), place: h.place ? tx(h.place) : null, sol: h.sol ? tx(h.sol) : null, mark: !!h.mark }; },
     into() { const d = T.R().embDoor; G.hero.pos.set(d.x, G.physics.groundAt(d.x, d.z, G.regions.built('p68').H(d.x, d.z) + 2.5), d.z); G.hero.prevPos?.copy?.(G.hero.pos); for (let i = 0; i < 30 && G.room?.id !== 'p68_embassy'; i++) G.step(0.1); return G.room?.id; },
     out() { G.enterRoom('p68', null, true, true); for (let i = 0; i < 20; i++) G.step(0.05); return G.room?.id; },
@@ -76,10 +92,12 @@ const load = () => ev(async () => {
   G.testFreeze = true; for (let i = 0; i < 6; i++) G.step(0.05);
   return { state: G.state, room: G.room?.id ?? 'citadel' };
 });
-const ready = async (who = ['chair', 'councilB', 'c17_envoy', 'mira']) => {
+// (until: a flag; the stepping stops once it is set, so a picture after it is taken as soon after as the others are:
+//  CH18-POLISH, verdict-partial.jpg had stepped 20 s on, past the objective panel's 5 s)
+const ready = async (who = ['chair', 'councilB', 'c17_envoy', 'mira'], until = null) => {
   await page.waitForFunction(() => game.scene.getObjectByName('p68kits'), null, { timeout: 180000 }).catch(() => {});
   await page.waitForFunction((w) => w.every((id) => game.npcs.some((n) => n.def.id === id && n.present)), who, { timeout: 120000 }).catch(() => {});
-  await ev(() => { const G = game; for (let i = 0; i < 4; i++) { if (G.state !== 'shop') P.settle(); for (let k = 0; k < 20; k++) G.step(0.25); } if (G.state !== 'shop') P.settle(); });
+  await ev((u) => { const G = game, stop = () => u && G.flags[u]; for (let i = 0; i < 4 && !stop(); i++) { if (G.state !== 'shop') P.settle(); for (let k = 0; k < 20 && !stop(); k++) G.step(0.25); } if (G.state !== 'shop') P.settle(); }, until);
 };
 const BASE = { prologueDone: true, intro: true, chapter: 16, chapterKey: 'home',
   c1_started: true, c1_done: true, c1_water: true, c1_radio: true, c1_veskGone: true, c1_plan: true, c2_shield: true, c2_veskDown: true,
@@ -108,6 +126,9 @@ const reopen = async (save, q = '?nocine') => { if (save) await ev((v) => localS
 // a save string with some flags changed (the save is plain JSON: main.js snapshot)
 const withFlags = (save, add) => { const o = JSON.parse(save); Object.assign(o.flags, add); return JSON.stringify(o); };
 const W = (x, z) => ev(({ x, z }) => T.W(x, z), { x, z });
+
+// CH18-POLISH: each verdict's picture: Vesk faces the table, the objective panel is on screen, nobody is hidden by Twinsen
+const verdictLook = (v, r) => is(`the ${v} verdict's picture: Vesk held facing the council table; the objective panel up; Vesk and both guards in sight past Twinsen`, r, (x) => x.pinned && Math.abs(x.off) < 0.25 && x.obj && x.hid.length === 0);
 
 // ---------------------------------------------------------------- 0. an old save at c17_done, in the hall
 await open(page, '?nocine');
@@ -177,7 +198,8 @@ const np = await ev(() => T.said.length);
 await page.click('#shop .item[data-i="1"]');
 const p1 = await ev((n0) => { const s = T.read(); return { said: T.said.slice(n0), f: T.flags(), obj: T.obj(), vesk: T.pos('vesk'), j: T.journal() }; }, np);
 is('accuse: Sela "He chose which one", Amaru: he stays in Zeelich\'s council house; c18_verdict prison, c18_done; the hook reads prison', p1, (v) => ['c18_tw_accuse', 'c18_se_vp', 'c18_ch_vp', 'c18_my_vp', 'c18_vk_vp'].every((k) => v.said.includes(k)) && v.f.plea === 'accuse' && v.f.v === 'prison' && v.f.done && v.f.hook === 'prison' && /stays in Zeelich/.test(v.obj));
-await ev(() => { const a = T.W(-1.4, 2.6), b = T.W(1.2, 0.2); T.cam({ x: a.x, y: 2.1, z: a.z }, { x: b.x, y: 1.0, z: b.z }); T.run(0.3); });
+const vs0 = await ev(() => T.verdictView());
+verdictLook('prison', vs0);
 await shot('verdict-prison.jpg');
 const p2 = await ev(() => { T.free(); const inHall = T.pos('vesk'); const a = T.talk('vesk'); T.out(); T.run(1); P.settle(); const c18 = T.c18(); return { inHall, a, place: c18.place('vesk'), zoe: c18.place('zoe'), j: T.journal(), stars: T.stars(), hint: T.hint() }; });
 is('after: Vesk in the hall until Twinsen leaves (his line); out of the hall he is the epilogue\'s again (his cell); the audience home; the journal: the verdict, the cell visit still asked (part 2: the verdict\'s cell line); the Hint (if the coda has none left) is the celebration\'s (part 2) or says where Vesk is now', p2, (v) => !!v.inHall && v.a.said.includes('c18_vk_after_p') && v.place === undefined && v.zoe === undefined && v.j.keys.includes('c18_j_v_prison') && (v.j.home.includes('ep_j_vcell') || v.j.home.includes('c18_j_vcell')) && (!v.hint?.id?.startsWith('c18') || v.hint.id === 'c18fest:z' || (v.hint.id === 'c18:eprison' && /his cell/.test(v.hint.place))));
@@ -192,7 +214,8 @@ const nr = await ev(() => T.said.length);
 await page.click('#shop .item[data-i="2"]');
 const rp = await ev((n0) => { const s = T.read(); return { said: T.said.slice(n0), f: T.flags(), obj: T.obj() }; }, nr);
 is('repair (he wrote the coolant-loop note in his cell: ep_vcell): Sela, Mira, Amaru: he works on the shield under both worlds\' eyes; c18_verdict repair', rp, (v) => ['c18_tw_repair', 'c18_se_vr', 'c18_mi_vr', 'c18_ch_vr', 'c18_vk_vr'].every((k) => v.said.includes(k)) && v.f.v === 'repair' && v.f.done && v.f.hook === 'repair' && /under both worlds/.test(v.obj));
-await ev(() => { const a = T.W(-1.4, 2.6), b = T.W(1.2, 0.2); T.cam({ x: a.x, y: 2.1, z: a.z }, { x: b.x, y: 1.0, z: b.z }); T.run(0.3); });
+const vs1 = await ev(() => T.verdictView());
+verdictLook('repair', vs1);
 await shot('verdict-repair.jpg');
 const rq = await ev(() => { T.free(); T.out(); T.run(1); P.settle(); T.into(); T.run(1); P.settle(); return { vesk: T.pos('vesk'), R: T.W(5.55, 0.6), a: T.talk('vesk'), zoe: T.pos('zoe'), j: T.journal(), hint: T.hint() }; });
 is('repair, back in the hall: Vesk behind the water counter with the readings; his line; the audience gone home; the cell visit no longer asked for', rq, (v) => v.vesk && Math.hypot(v.vesk.x - v.R.x, v.vesk.z - v.R.z) < 0.8 && v.a.said.includes('c18_vk_after_r') && (!v.zoe || Math.hypot(v.zoe.x - v.R.x, v.zoe.z - v.R.z) > 30) && v.j.keys.includes('c18_j_v_repair') && !v.j.home.includes('ep_j_vcell'));
@@ -200,11 +223,12 @@ is('after the verdict the Hint is not the generic one: the coda\'s if any is lef
 
 // ---------------------------------------------------------------- 6. S2 with the plea saved before a load: partial
 await reopen(withFlags(S2, { c18_plea: 'defend' }));
-await ready(['chair', 'councilB', 'vesk', 'c17_esmer']);
+await ready(['chair', 'councilB', 'vesk', 'c17_esmer'], 'c18_done');
 await page.waitForFunction(() => game.flags.c18_done, null, { timeout: 60000 }).catch(() => {});
 const q1 = await ev(() => { P.settle(); return { said: [...T.said], f: T.flags(), obj: T.obj(), j: T.journal() }; });
 is('a plea saved before a load (defend): the verdict plays on walking in: the council cannot agree, released on conditions; c18_verdict partial; the cell visit (never made) no longer asked for', q1, (v) => ['c18_tw_defend', 'c18_es_vq', 'c18_ch_vq', 'c18_ch_vq2', 'c18_env_vq', 'c18_vk_vq'].every((k) => v.said.includes(k)) && !v.said.includes('c18_ch_del1') && v.f.v === 'partial' && v.f.hook === 'partial' && /released on conditions/.test(v.obj) && v.j.keys.includes('c18_j_v_partial') && !v.j.home.includes('ep_j_vcell'));
-await ev(() => { const a = T.W(-1.4, 2.6), b = T.W(1.2, 0.2); T.cam({ x: a.x, y: 2.1, z: a.z }, { x: b.x, y: 1.0, z: b.z }); T.run(0.3); });
+const vs2 = await ev(() => T.verdictView());
+verdictLook('partial', vs2);
 await shot('verdict-partial.jpg');
 await ev(() => T.free());
 

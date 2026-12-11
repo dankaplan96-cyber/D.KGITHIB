@@ -130,6 +130,7 @@ Playtime, measured from the probe's route: walking from the embassy's door to Zo
 ## Open
 
 - By day the lanterns still read only faintly, even at the night's full level (1.0, tried after the first run at 0.6): the flame is small and behind the lantern's pane, and no light or halo was added (cost). Not moved to dusk (two suns). A bigger or brighter daytime flame is the cheap next step if wanted.
+- CH18-POLISH (11.12, done; automated runtime only (SwiftShader)): the lit lanterns now show a warm glow by day: one Points draw over all 27 flames (one 64 px canvas texture, additive, drawn 0.3 m in front of the flame so the opaque pane does not hide it), no light, no shadow caster; made only once the celebration lights the lanterns (never under `?ch18=old`), faded out at night. `tests/ch18fest.mjs` 22/22 PASS (one new check; the `?ch18=old` check also asserts no glow is made). Sheet: `captures/ch18polish/sheet.jpg`.
 - The voices are listed in `dub-lines.json` but not recorded.
 - Vesk's partial and repair after-lines outside the cell are part 1's (the water counter, the envoy's door). There is no new talk there.
 - `library.jpg`: a figure is cut at the left edge; Merrow, the pipes and the lamp are in frame.
