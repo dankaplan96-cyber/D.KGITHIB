@@ -507,7 +507,7 @@ export class FeedThread {
   // a LIGHTHOUSE dial turned (the prompt's and the close-up's): 'fed' (her order), a line ([who, key]; who null: a toast), or null
   turnDial(p, j) {
     const g = this.game, st = this.box[p], B = this.boxes?.[p];
-    if (!this.live() || p !== 0 || !B) return;
+    if (!this.live() || p !== 0 || !B || (CLOSEUP_W2 && st.busy)) return;   // (CLOSEUP-613 w2: the half second after her order, before the pylon is fed, no dial moves)
     st.dials[j] = (st.dials[j] + 1) % 3; B.dials[j].target = -(st.dials[j] - 1) * (Math.PI / 3);
     g.audio.play('select', B);
     const old = PX612 && !this.f.px612_dial && st.dials.every((v, k) => v === CODE_OLD[k]);   // (PX-612 #2: the order a save learned before)
