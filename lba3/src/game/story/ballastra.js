@@ -734,6 +734,11 @@ export class Ballastra extends ChapterBase {
       // (FIX-195: the star stayed on the tunnel's hatch, sending him back down, while the two latches he needed are outside)
       const B = GD?.ballTargets;
       if (f.bl_gauges && f.bl_bypass && f.bl_tapShut && (f.fx_wl | 0) >= 1 && (f.bl_g1 ?? 0) === 2 && B) {
+        // (STARHINT-613: both latches still to do and Twinsen by the kiln's gate: the star the Hint's, the kiln's first)
+        if (FLOW613F && (f.bl_g3 ?? 2) !== 0 && (f.bl_g2 ?? 2) !== 1 && this.room() === 'bl_gardens') {
+          const k2 = this.latchPlace(2), k3 = this.latchPlace(3), h = this.game.hero.pos;
+          if (k2 && k3 && Math.hypot(h.x - k2.x, h.z - k2.z) < Math.hypot(h.x - k3.x, h.z - k3.z)) return T('bl_gardens', B.gate2Latch, 'fx_mk_kiln');
+        }
         if ((f.bl_g3 ?? 2) !== 0) return T('bl_gardens', B.gate3Latch, 'fx_mk_sea');
         if ((f.bl_g2 ?? 2) !== 1) return T('bl_gardens', B.gate2Latch, 'fx_mk_kiln');
       }
