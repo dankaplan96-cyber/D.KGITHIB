@@ -46,8 +46,11 @@ const w = await ev(() => {
   const G = game, R = G.room, c = R.group.position, h = G.hero, sp = { ...R.spawn };
   const deg = (p) => Math.round((Math.atan2(p.x - c.x, p.z - c.z) * 180) / Math.PI);
   const out = [];
-  for (const id of ['dial1', 'dial2', 'dial3', 'mic']) {
-    h.pos.set(sp.x, G.physics.groundAt(sp.x, sp.z), sp.z); h.reanchor = true; G.step(0.1);
+  // (CLOSEUP-613 wave 1, rule E: dial 3 sits between the lens and the stair well, a 0.6 m gap for a 0.8 m body: no
+  //  walk reaches it without circling the lens. It is reached through the close-up instead (checked below); the walks
+  //  are to dial 1, dial 2 and the microphone, each opening all three)
+  for (const id of ['dial1', 'dial2', 'mic']) {
+    P.settle(); h.pos.set(sp.x, G.physics.groundAt(sp.x, sp.z), sp.z); h.reanchor = true; G.step(0.1);
     const s0 = R.searches.find((q) => q.id === id), st = G.step.bind(G), tr = [];
     G.step = (dt) => { st(dt); tr.push({ x: h.pos.x, z: h.pos.z }); };
     const r = P.go(s0.x, s0.z, { tol: 0.5 });
@@ -64,7 +67,7 @@ const w = await ev(() => {
   return { out, zoeSpot, logNear };
 });
 await pic('d613-after-dials');
-check('the walks: every dial and the microphone reached from the stair top, none longer than twice the straight line (no way round the lens)', w.out.every((x) => x.r === 'arrived' && x.len < 2 * x.line + 1), w);
+check('the walks: dial 1, dial 2 and the microphone reached from the stair top, none longer than twice the straight line', w.out.every((x) => x.r === 'arrived' && x.len < 2 * x.line + 1), w);
 
 // LOGBOOK-613: the keeper's log on the desk. No window marks; from beside the chair its prompt is "Read"; E opens the
 // page (state closeup), E closes it; Zoé says the order; p207_marks 7, the objective's "The keeper's log" ticked
@@ -85,6 +88,20 @@ const lg2 = await ev(() => { const G = game, C = G.story.cur; P.tap('KeyE', 0.2)
 check('the log\'s prompt "Read" beside the chair; E opens its page (closeup), sets p207_marks 7', lg.kind === 'p207log' && lg.state === 'closeup' && lg.dom && lg.marks === 7, lg);
 check('E closes the page; Zoé: "His log: sun, wave, star. Dials one, two, three, left to right."', !lg2.dom && /sun, wave, star/.test(lg2.said.join(' ')), lg2);
 check('the objective names the keeper\'s log', /keeper's log/.test(lg.obj0), { before: lg.obj0, after: lg2.obj });
+
+// CLOSEUP-613 wave 1, rule E: dial 3 with no walk to it: the microphone (the dials not yet right) opens the three dials
+// with Broadcast offered; right, right picks dial 3; E turns the REAL dial 3 (three turns: back where it was); Esc closes
+const m3 = await ev(() => {
+  const G = game, R = G.room, d3 = () => R.dials[2].value;
+  G.story.interact({ kind: 'c2mic' }); G.step(0.1);
+  const r = { open: G.state, offered: G.closeup613?.offered?.(false) ?? null };
+  P.tap('ArrowRight', 0.15); P.tap('ArrowRight', 0.15); r.sel = G.closeup613?.sel;
+  r.d = [d3()]; P.tap('KeyE', 0.15); r.d.push(d3()); P.tap('KeyE', 0.15); P.tap('KeyE', 0.15); r.d.push(d3());
+  P.tap('ArrowRight', 0.15); r.selB = G.closeup613?.sel;
+  P.tap('Escape', 0.2); r.after = G.state; P.settle();
+  return r;
+});
+check('rule E: dial 3 without walking round the lens: the microphone opens all three dials, right right picks dial 3, E turns the real dial 3, Broadcast offered; Esc closes', m3.open === 'closeup' && m3.offered === true && m3.sel === 2 && m3.d[1] === (m3.d[0] + 1) % 3 && m3.d[2] === m3.d[0] && m3.selB === 3 && m3.after === 'play', m3);
 
 // E at the first dial: the close-up; Esc closes it; again; then the order by right and E; Broadcast
 const cu = await ev(() => {

@@ -17,6 +17,8 @@ import { TestThread } from './digtest.js';
 import { alongPoint } from './edgereach.js';
 import { P205 } from '../puzzles205.js';   // (PUZZLES-205, ?puzzles205=1: Brosk wants cool water; the pond is warm from underneath)
 import '../text/puzzles205.js';
+import { openCloseup, CLOSEUP_W1 } from '../closeup613.js';   // (CLOSEUP-613 wave 1: the four valves enlarged; ?closeup613w1=old: one valve a prompt)
+import { paintWheel, CTRL_W1 } from '../closeup613w1.js';
 
 // SHOVEL-613 (the user, 10.12: "why doesn't the shovel stay, one for the whole game?"): Brosk's shovel, once traded for
 // the water ("Bring the shovel back. Or don't, it's an old shovel."), stays in his pocket for good and digs every drift.
@@ -165,18 +167,12 @@ export class Steam extends ChapterBase {
       case 'c5diagram': f.c5_diagram = true; this.chain([['hero', 'c5_diagram']], () => g.updateObjective()); return true;
       case 'c5valve': {
         const v = it.valve;
+        if (CLOSEUP_W1) { this.valvesCloseup(v); return true; }
         h.act('use', 0.8, () => {
-          v.setOpen(!v.open); (f.c5_valves ||= {})[v.id] = v.open;
-          g.audio.play(v.open ? 'valve' : 'valveShut');
+          const said = this.turnValve(v);
           g.hud.toast('c5_toast_valve', { v: v.id, state: t5(v.open ? 'c5_open' : 'c5_shut') });
-          this.updateGauges();
-          this.turnedAt = g.time;   // (PUZZLES P-A: a player trying things is never nudged)
-          // (PUZZLES P-A: what the needles show, said where it is news. The aquifer only reacts with steam in the manifold:
-          //  2 opened with 1 shut does nothing yet; 1 opened onto an open 2 boils it)
-          const st = f.c5_valves, flow = !!st[1];
-          if (flow && st[2] && (v.id === 2 || v.id === 1) && v.open) { g.audio.play('deny'); this.chain([['hero', 'c5_valve_aquifer']]); return; }
-          if (v.id === 1 && v.open && (!st[3] || !st[4]) && !f.c5_press) { f.c5_press = true; this.chain([['hero', 'c5_press']]); }
-          this.checkRouting();
+          if (said) this.chain([['hero', said]]);
+          if (said !== 'c5_valve_aquifer') this.checkRouting();
         }, 0.45);
         return true;
       }
@@ -198,6 +194,38 @@ export class Steam extends ChapterBase {
     const aq = flow * (st[2] ? 1.0 : 0.1), c3 = flow * (st[3] ? 0.35 : 0.95), c4 = flow * (st[4] ? 0.35 : 0.95);
     A.gauges.set([aq, c3, c4], [aq > 0.5, c3 > 0.5, c4 > 0.5]);
     for (const v of A.valves) v.setShaking?.(!routed && !!flow && (v.id === 2 ? !!st[2] : (v.id === 3 || v.id === 4) && !st[v.id]));
+  }
+  // a valve turned (the prompt's and the close-up's): its state, the gauges; the line it is news for, if any
+  turnValve(v) {
+    const g = this.game, f = this.f;
+    v.setOpen(!v.open); (f.c5_valves ||= {})[v.id] = v.open;
+    g.audio.play(v.open ? 'valve' : 'valveShut');
+    this.updateGauges();
+    this.turnedAt = g.time;   // (PUZZLES P-A: a player trying things is never nudged)
+    // (PUZZLES P-A: what the needles show, said where it is news. The aquifer only reacts with steam in the manifold:
+    //  2 opened with 1 shut does nothing yet; 1 opened onto an open 2 boils it)
+    const st = f.c5_valves, flow = !!st[1];
+    if (flow && st[2] && (v.id === 2 || v.id === 1) && v.open) { g.audio.play('deny'); return 'c5_valve_aquifer'; }
+    if (v.id === 1 && v.open && (!st[3] || !st[4]) && !f.c5_press) { f.c5_press = true; return 'c5_press'; }
+    return null;
+  }
+  // CLOSEUP-613 wave 1: the four valves enlarged (closeup613.js), numbered as on the hall's diagram; under each its state and
+  // its branch's gauge as a lamp (green steady, red in the red, grey no steam). A turn is the prompt's turn at once (no
+  // walk); the routing right closes the screen and the hall answers as before (checkRouting)
+  valvesCloseup(v0) {
+    const g = this.game, f = this.f, A = this.A, vs = [...A.valves].sort((a, b) => a.id - b.id);
+    const good = () => Object.entries(GOOD).every(([k, want]) => !!(f.c5_valves || {})[k] === want);
+    const lamp = (v) => { if (v.id === 1) return null; const st = f.c5_valves || {}; if (!st[1]) return '#8a8a8a'; const hot = v.id === 2 ? !!st[2] : !st[v.id]; return hot ? '#e8402a' : '#5ad05a'; };
+    openCloseup(g, {
+      title: 'c5_obj_valves', note: f.c5_diagram ? 'cuw1_c5_note' : 'cuw1_c5_note0', ctrl: CTRL_W1, paint: paintWheel, steps: 2,
+      angle: (val) => (val ? Math.PI / 2 : 0),
+      parts: () => vs.map((v) => ({ value: v.open ? 1 : 0, num: v.id, label: v.open ? 'c5_open' : 'c5_shut', lamp: lamp(v) })),
+      turn: (i) => {
+        const v = vs[i], said = this.turnValve(v);
+        if (said !== 'c5_valve_aquifer' && good()) return { close: true, then: () => this.checkRouting() };
+        return said ? ['hero', said] : [null, 'c5_toast_valve', { v: v.id, state: t5(v.open ? 'c5_open' : 'c5_shut') }];
+      },
+    }, Math.max(0, vs.indexOf(v0)));
   }
   checkRouting() {
     const g = this.game, f = this.f, st = f.c5_valves || {};

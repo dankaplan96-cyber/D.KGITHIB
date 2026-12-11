@@ -24,6 +24,8 @@ import { IH } from '../ihomes.js';
 import '../text/ch4.js';
 import '../text/stuck190.js';
 import { alongPoint } from './edgereach.js';
+import { openCloseup, CLOSEUP_W1 } from '../closeup613.js';   // (CLOSEUP-613 wave 1: the keypad enlarged; ?closeup613w1=old: the menu of three orders)
+import { paintKey, CTRL_W1 } from '../closeup613w1.js';
 import { TestThread } from './digtest.js';
 import { P205 } from '../puzzles205.js';   // (PUZZLES-205, ?puzzles205=1: Doran asleep against Hesk's rope)
 import '../text/puzzles205.js';
@@ -208,6 +210,7 @@ export class Dig extends ChapterBase {
         if (!f.c4_notebook) { this.chain([['hero', 'c4_gate_locked']], () => { if (!f.c4_worn) { f.c4_worn = true; g.save(false); } }); return true; }
         // (CAMPAIGN-4: the barrier runs off the post's line, cut while the bore test is on)
         if (this.test.gateDark()) { this.chain([['hero', 'dt_keypad_dark']], () => { if (!f.dt_dark) { f.dt_dark = true; g.updateObjective(); g.save(false); } }); return true; }
+        if (CLOSEUP_W1) { this.keypadCloseup(); return true; }
         g.openMenu('c4_keypad', CODES.map((key) => ({ key })), (it) => this.enterCode(it.key));
         return true;
       case 'c4listen': {
@@ -425,6 +428,33 @@ export class Dig extends ChapterBase {
     if (d < 18 && g.state === 'play') { g.audio.play('gearClack'); g.audio.play('grind'); }   // (not positional: only near, or it would beat over all Kesh)
   }
   // the gate's keypad: three orders of the worn keys; the notebook says which
+  // CLOSEUP-613 wave 1: the keypad enlarged, its three worn keys (1, 4, 7) pressed in any order; three presses are a try.
+  // Right: the close-up closes and the gate opens as the menu's 4-1-7 did. Wrong: the gate's red light, the buzz and the
+  // word (the first, then STUCK-190's), the entry cleared, the screen kept. Nothing new is saved (c4_codeTries as before)
+  keypadCloseup() {
+    const g = this.game, KEYS = [1, 4, 7];
+    let entry = '';
+    openCloseup(g, {
+      title: 'cuw1_c4_title', note: 'c4_keypad', ctrl: CTRL_W1, paint: paintKey, angle: () => 0,
+      parts: () => KEYS.map((n) => ({ value: 0, digit: n, worn: true, num: '' })),
+      display: () => ['cuw1_entry', { e: [0, 1, 2].map((i) => entry[i] ?? '–').join('  ') }],
+      turn: (i) => {
+        entry += KEYS[i]; g.audio.play('tick');
+        if (entry.length < 3) return null;
+        const key = 'c4_code_' + entry; entry = '';
+        if (key === 'c4_code_417') return { close: true, then: () => this.enterCode(key) };
+        return this.codeWrong();
+      },
+    });
+  }
+  // a wrong code (the menu's and the keypad's): its caption ([speaker, key])
+  codeWrong() {
+    const g = this.game, f = this.f;
+    f.c4_codeTries = (f.c4_codeTries || 0) + 1;
+    this.D.dig.gate.flash(false); g.audio.play('deny');
+    g.updateObjective(); g.save(false);
+    return f.c4_codeTries === 1 ? ['hero', 'c4_code_wrong'] : [null, f.c4_notebook ? 'p190_c4_code2' : 'p190_c4_code2n'];
+  }
   enterCode(key) {
     const g = this.game, f = this.f, D = this.D;
     if (key === 'c4_code_417') {

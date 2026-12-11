@@ -21,12 +21,20 @@
 //             with {k}, e.g. "pick a valve" in place of "pick a dial")
 //   page(x, x0, y0, w, h)  LOGBOOK-613, a page to read instead of parts: no parts(), turn() or clues(); the page is drawn
 //             in the box given; the action, Back, the X or a tap all close it (onClose runs). ctrl default 'cu613_ctrl_page_'
+//   CLOSEUP-613 wave 1 (?closeup613w1=old: these devices keep their old prompts; CLOSEUP_W1 below), all optional:
+//   paint(x, part, R, ang, on)  draws the part itself at (0, 0), radius R, in place of face() and the needle (a valve's
+//             wheel, a key); ang is its animated angle, on whether it is picked
+//   part.label  a line under the part (its state: "open", "STEADY"); part.lamp a colour for a small lamp beside it
+//   offer     true or a function: the action is offered even before ready() (a crank, a Broadcast to try)
+//   display() a big line under the panel (a keypad's entry so far)
 // Reuse (the audit across the game): build a def in the device's story file and call openCloseup(game, def, part) from
 // its interact case behind the device's own ?…=old switch; the picture helpers are in dials613.js.
 // The game state is 'closeup' while it is open (main.js: update(dt, input)); back to 'play' when it closes.
 import { t } from './i18n.js';
 import './text/dials613.js';
 
+// CLOSEUP-613 wave 1 (CLOSEUP-INVENTORY.he.md): chapters 1-6's small devices open this screen; ?closeup613w1=old: as before
+export const CLOSEUP_W1 = typeof location === 'undefined' || !/[?&]closeup613w1=old\b/.test(location.search);
 const line = (l) => (l == null ? '' : Array.isArray(l) ? t(l[0], l[1]) : t(l));
 let CU = null;   // (one at a time)
 export const closeupOpen = () => !!CU;
@@ -71,12 +79,13 @@ class Closeup {
     document.body.appendChild(root);
   }
   target(v) { return this.def.angle ? this.def.angle(v) : ((v - (this.steps - 1) / 2) * Math.PI) / 3; }   // (the needle from the top: -60, 0, +60 degrees)
+  offered(ready) { const o = this.def.offer; return !!this.def.action && (ready || (typeof o === 'function' ? !!o() : !!o)); }
   face(ring) { let c = this.faces.get(ring); if (!c) { c = this.def.face(ring); this.faces.set(ring, c); } return c; }
   // ---------------------------------------------------------------- input (main.js, state 'closeup')
   update(dt, input) {
     if (!this.root) return;
     if (this.def.page) { if (input.menu('back') || input.pressed('inventory') || input.menu('ok')) this.close(true); else this.draw(); return; }   // (LOGBOOK-613)
-    const n = this.def.parts().length, ready = !!this.def.ready?.(), items = n + (ready && this.def.action ? 1 : 0);
+    const n = this.def.parts().length, ready = !!this.def.ready?.(), items = n + (this.offered(ready) ? 1 : 0);
     if (ready && !this.wasReady && this.def.action) this.sel = n;   // (right: the action comes forward)
     this.wasReady = ready;
     if (this.sel >= items) this.sel = items - 1;
@@ -92,7 +101,7 @@ class Closeup {
   press() {
     if (this.def.page) { this.close(true); return; }   // (LOGBOOK-613: a tap on the page closes it)
     const n = this.def.parts().length;
-    if (this.sel >= n) { if (this.def.ready?.() && this.def.action) { const a = this.def.action; this.close(false); a.run(); } return; }
+    if (this.sel >= n) { if (this.offered(!!this.def.ready?.())) { const a = this.def.action; this.close(false); a.run(); } return; }
     const r = this.def.turn(this.sel);
     if (r && r.close) { this.close(false); r.then?.(); return; }
     this.caption = r || null;
@@ -121,8 +130,9 @@ class Closeup {
     const side = this.def.clues ? 150 * u : 0, cy = H * 0.47;
     const R = Math.min(150 * u, ((W - 2 * side) * 0.8) / n / 2.4, (cy - 150 * u) / 1.5), gap = R * 2.5, cx0 = W / 2 - ((n - 1) * gap) / 2;
     x.fillStyle = '#17191c'; x.strokeStyle = '#8a6a30'; x.lineWidth = 6 * u;
+    const foot = parts.some((p) => p.label != null || p.lamp) ? 34 * u : 0;   // (wave 1: room under the parts for their state lines)
     const pw = (n - 1) * gap + R * 2.9, ph = R * 3.0;
-    x.beginPath(); x.roundRect?.(W / 2 - pw / 2, cy - ph / 2 - 18 * u, pw, ph, 18 * u); x.fill(); x.stroke();
+    x.beginPath(); x.roundRect?.(W / 2 - pw / 2, cy - ph / 2 - 18 * u, pw, ph + foot, 18 * u); x.fill(); x.stroke();
     this.hits = [];
     parts.forEach((p, i) => {
       const cx = cx0 + i * gap, on = this.sel === i;
@@ -130,6 +140,7 @@ class Closeup {
       x.fillStyle = on ? '#ffcf4a' : '#efe6cc'; x.font = font(36, 900); x.fillText(String(p.num ?? i + 1), cx, cy - R - 34 * u);
       x.save(); x.translate(cx, cy);
       if (on) { x.strokeStyle = '#ffcf4a'; x.lineWidth = 9 * u; x.beginPath(); x.arc(0, 0, R + 16 * u, 0, Math.PI * 2); x.stroke(); }
+      if (this.def.paint) { this.def.paint(x, p, R, this.ang[i], on); x.restore(); this.partFoot(x, p, cx, cy, R, u, on, font); this.hits.push({ i, x: cx, y: cy, r: R + 16 * u }); return; }   // (wave 1: the device draws its own part)
       x.fillStyle = '#b08a3a'; x.beginPath(); x.arc(0, 0, R + 6 * u, 0, Math.PI * 2); x.fill();
       x.save(); x.beginPath(); x.arc(0, 0, R, 0, Math.PI * 2); x.clip(); x.drawImage(this.face(p.ring), -R, -R, R * 2, R * 2); x.restore();
       // the needle (short: the picture it points at shows)
@@ -139,6 +150,7 @@ class Closeup {
       x.fillStyle = '#2a2a2a'; x.beginPath(); x.arc(0, 0, R * 0.2, 0, Math.PI * 2); x.fill();
       x.strokeStyle = '#c9a050'; x.lineWidth = 3 * u; x.beginPath(); x.arc(0, 0, R * 0.2, 0, Math.PI * 2); x.stroke();
       x.restore();
+      this.partFoot(x, p, cx, cy, R, u, on, font);
       this.hits.push({ i, x: cx, y: cy, r: R + 16 * u });
     });
     // the clues found, small, beside the dials
@@ -152,14 +164,16 @@ class Closeup {
       });
     }
     // the turn's word, and the state
-    let yb = cy + ph / 2 + 10 * u;
-    if (ready) { x.fillStyle = '#8ef08e'; x.font = font(24, 800); x.fillText(t('cu613_ready'), W / 2, yb + 10 * u); yb += 46 * u; }
+    let yb = cy + ph / 2 + 10 * u + foot;
+    const disp = this.def.display?.();
+    if (disp != null) { x.fillStyle = '#ffcf4a'; x.font = `900 ${Math.round(52 * u)}px Georgia, 'Times New Roman', serif`; x.fillText(line(disp), W / 2, yb + 22 * u); yb += 66 * u; }
+    if (ready) { x.fillStyle = '#8ef08e'; x.font = font(24, 800); x.fillText(t(this.def.readyText || 'cu613_ready'), W / 2, yb + 10 * u); yb += 46 * u; }
     else if (this.caption) {
       const c = this.caption, who = c[0] ? t('n_' + c[0]) + ': ' : '';
       x.fillStyle = '#ffffff'; x.font = font(22, 600); x.fillText(who + t(c[1], c[2]), W / 2, yb + 10 * u); yb += 46 * u;
     }
     // the action, offered when right
-    if (ready && this.def.action) {
+    if (this.offered(ready)) {
       const on = this.sel === n, bw = 300 * u, bh = 58 * u, by = yb + 20 * u;
       x.fillStyle = on ? '#ffcf4a' : 'rgba(0,0,0,0.6)'; x.strokeStyle = '#ffcf4a'; x.lineWidth = 3 * u;
       x.beginPath(); x.roundRect?.(W / 2 - bw / 2, by - bh / 2, bw, bh, 8 * u); x.fill(); x.stroke();
@@ -170,6 +184,14 @@ class Closeup {
     const I = this.game.input, dev = I?.lastDevice === 'pad' ? 'pad' : I?.lastDevice === 'touch' ? 'touch' : 'kbd';
     x.fillStyle = 'rgba(255,255,255,0.85)'; x.font = font(19, 600);
     x.fillText(t((this.def.ctrl || 'cu613_ctrl_') + dev, { k: this.game.hud?.key?.('interact') ?? 'E' }), W / 2, H - 34 * u);
+  }
+  // wave 1: a part's state line under it, and its lamp
+  partFoot(x, p, cx, cy, R, u, on, font) {
+    if (p.label == null && !p.lamp) return;
+    const y = cy + R + 30 * u, s = p.label == null ? '' : line(p.label);
+    x.font = font(22, 800); const w = s ? x.measureText(s).width : 0;
+    if (p.lamp) { const lx = cx - w / 2 - (s ? 18 * u : 0); x.fillStyle = p.lamp; x.beginPath(); x.arc(lx, y, 9 * u, 0, Math.PI * 2); x.fill(); x.strokeStyle = '#1a1206'; x.lineWidth = 2 * u; x.stroke(); }
+    if (s) { x.fillStyle = on ? '#ffcf4a' : '#efe6cc'; x.fillText(s, cx + (p.lamp ? 6 * u : 0), y); }
   }
   // LOGBOOK-613: a page to read (def.page draws it), the title over it, the controls under it; the whole page taps shut
   drawPage(cv, W, H) {
