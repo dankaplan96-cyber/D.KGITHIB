@@ -6,7 +6,8 @@
 // interact key (game.tryInteract, as E). Every line of the chain that follows (other speakers and cut-ins included, up
 // to MAXL a chain) is held 1.2 s at 30 Hz, then judged: rays from the lens to Twinsen's chest and head, and to the
 // speaker's head, against every drawn opaque mesh that is nobody's (camscene613.mjs's judge); both in the frame; the
-// distance between them; the speaker turned to Twinsen (within 60 degrees). Then answered by the key.
+// distance between them; again 3.5 s into the line. Then answered by the key. Twinsen counts as hidden when both his
+// chest and head rays are cut (one: 'partly', reported apart).
 // PART=old|new|both (default both); CH=1,3 (some chapters only). Captures: captures/camscene613w1/raw/<tag>-c<ch>-<n>.jpg.
 // Automated runtime only (SwiftShader). SERVE=1 serves this checkout.
 import { launch, open, checker } from './lib/boot.mjs';
@@ -97,7 +98,9 @@ async function chapter(q, tag, ch, fixture) {
       const m = await ev(() => { for (let i = 0; i < 36; i++) game.step(1 / 30); game.frame?.(1 / 60, true); game.renderer.render(); return __look(); });
       const file = `${tag}-c${ch}-${String(out.length).padStart(2, '0')}.jpg`;
       await page.screenshot({ path: path.join(CAP, file), type: 'jpeg', quality: 70 });
-      out.push({ who: start.id, ch, file, ...m });
+      // (and again 3.5 s into the line: a new-speaker cut or the look a moment in can change the shot after 1.2 s)
+      const late = await ev(() => { let i = 0; for (; i < 69 && game.state === 'dialog'; i++) game.step(1 / 30); return i === 69 ? __look() : null; });
+      out.push({ who: start.id, ch, file, ...m, late });
       // answer; the next line (or play)
       const nxt = await ev(() => {
         const G = game, l0 = __lines;
@@ -111,7 +114,7 @@ async function chapter(q, tag, ch, fixture) {
   }
   // (a chapter that starts in a room: its people out of doors too; then up to two rooms indoors that hold story people)
   rounds++;
-  if (rounds === 1 && !(await ev(() => !!game.room))) rounds++;
+  if (rounds === 1 && !(await ev(() => !!game.room && !game.room.outdoor))) rounds++;
   if (rounds > 3) break;
   cast = await ev(async (rounds) => {
     const G = game, R = G.regions;
@@ -134,8 +137,8 @@ async function chapter(q, tag, ch, fixture) {
   return { load, cast: cast === cast0 ? cast0 : cast0.concat(cast), out };
 }
 
-const bad = (s) => !!(s.cut.length >= 2 || !s.inFrame), part = (s) => s.cut.length === 1;
-const spBad = (s) => !!(s.spk && (!s.spk.inFrame || s.spk.cut));
+const bad0 = (s) => !!(s.cut.length >= 2 || !s.inFrame), bad = (s) => bad0(s) || (!!s.late && bad0(s.late)), part = (s) => s.cut.length === 1;
+const spBad0 = (s) => !!(s.spk && (!s.spk.inFrame || s.spk.cut)), spBad = (s) => spBad0(s) || (!!s.late && spBad0(s.late));
 const sum = {};
 for (const [q, tag] of [['?camscene613w1=old', 'old'], ['', 'new']]) {
   if (PART !== tag && PART !== 'both') continue;
@@ -146,7 +149,7 @@ for (const [q, tag] of [['?camscene613w1=old', 'old'], ['', 'new']]) {
     for (const s of r.out) {
       if (s.skip) { console.log(`  ${s.id}: no talk (${s.skip})`); continue; }
       all.push(s);
-      console.log(`  ${bad(s) || spBad(s) ? 'FAIL' : 'ok  '} ${s.file} ${s.who}>${s.sp}${s.to && s.to !== s.sp ? '(to ' + s.to + ')' : ''} [${s.room}] tw:${bad(s) ? (s.inFrame ? 'hidden ' + s.cut.join('|') : 'out') : part(s) ? 'partly ' + s.cut[0] : 'seen'} sp:${s.spk ? (spBad(s) ? (s.spk.inFrame ? 'hidden ' + s.spk.cut : 'out') : 'seen') + ' ' + s.spk.d + 'm face ' + s.spk.face + ' hero ' + s.heroFace : '-'} up ${s.up} ${JSON.stringify(s.shot)} "${s.text}"`);
+      console.log(`  ${bad(s) || spBad(s) ? 'FAIL' : 'ok  '} ${s.file} ${s.who}>${s.sp}${s.to && s.to !== s.sp ? '(to ' + s.to + ')' : ''} [${s.room}] tw:${bad(s) ? (s.inFrame ? 'hidden ' + s.cut.join('|') : 'out') : part(s) ? 'partly ' + s.cut[0] : 'seen'} sp:${s.spk ? (spBad(s) ? (s.spk.inFrame ? 'hidden ' + s.spk.cut : 'out') : 'seen') + ' ' + s.spk.d + 'm face ' + s.spk.face + ' hero ' + s.heroFace : '-'} up ${s.up} ${JSON.stringify(s.shot)}${s.late ? ' late:' + (bad0(s.late) ? 'TW-HIDDEN ' : '') + (spBad0(s.late) ? 'SP-HIDDEN ' + s.late.spk?.cut : 'ok') : ''} "${s.text}"`);
     }
   }
   const twPart = all.filter(part), twFail = all.filter(bad), spFail = all.filter(spBad), faceFail = all.filter((s) => s.spk && s.spk.d < 4 && (s.spk.face > 60 || s.heroFace > 60));
