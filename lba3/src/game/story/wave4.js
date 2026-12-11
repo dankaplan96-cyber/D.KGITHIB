@@ -59,6 +59,7 @@ import { otrBarDoors } from '../otrbar.js';
 import { playRaphSong } from '../raphsong.js';
 import '../text/wave4.js';
 import '../text/puzzles182.js';
+const ARTHUR613 = typeof location === 'undefined' || !/[?&]arthur613=old\b/.test(location.search);
 
 export const BOAT_KEYS = ['project', 'zeelich', 'dig', 'steam', 'pass', 'observatory', 'home'];
 export const LETTER_HOOK = ['dig', 'steam', 'pass', 'observatory', 'evacuation', 'council'];
@@ -108,7 +109,12 @@ export class Wave4 extends ChapterBase {
     const P = W4.pond; if (!P) return undefined;
     const out = this.here() === 'citadel';
     if (this.boatActive()) {
-      if (id === 'arthur' && !out) return undefined;
+      if (id === 'arthur' && !out) {
+        // ARTHUR-613 (the owner, a repeat note 11.12: "Arthur is in the house and by the lake"): while the race is on he
+        // is at the pond; indoors he is no longer at home too, unless a house scene still needs him there
+        const f = this.f, homeNeeded = !f.c1_home || (f.c1_veskGone && !f.c1_radio) || this.arthurBusy();
+        return (ARTHUR613 && !homeNeeded) ? null : undefined;
+      }
       const s = this.spots()[id];
       return { x: s.x, z: s.z, a: s.a, anim: null, track: null };
     }
