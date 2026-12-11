@@ -77,7 +77,7 @@ export class Ch17Evidence {
       let t = this.taps();
       if (readings(t)[1] > 2 && !this._blow) t = [0, 0, 0];   // (a save caught mid-blow: the safety has lifted)
       const open = on && !!f.c17_ev_press;
-      P.set({ open, taps: open ? t : [0, 0, 0], read: open ? readings(t) : [0, 0, 0], drawer: on && !!f.c17_ev_solved, file: !(on && f.c17_ev_file) }, now);
+      P.set({ open, taps: open ? t : [0, 0, 0], read: open ? readings(t) : [0, 0, 0], drawer: on && !!f.c17_ev_solved, file: on ? (!!f.c17_ev_solved && !f.c17_ev_file) : true }, now);   // (the file shows once the press lets the drawer go, not through the shut drawer before)
     }
     this.built(HALL)?.ev17file?.setVisible(on && (!!f.c17_done || !!this._ending));
     this._applied = true;
