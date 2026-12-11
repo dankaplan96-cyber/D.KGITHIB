@@ -4922,6 +4922,16 @@
    "keys": "^c17_ev_(card[12]|bk_(tides|stones|locks)|file[1-3])$",
    "file": "src/game/story/ch17evidence.js",
    "why": "CH17-EVIDENCE: the catalogue's card, FunFrock's margin notes and the survey file's pages (['narrator', ...]): read, not spoken"
+  },
+  {
+   "keys": "^h17e_[0-9a-z]+_(dir|place|sol)$",
+   "file": "src/game/story/ch17evidence.js",
+   "why": "CH17-EVIDENCE: the Hint panel's direction, place and Show-solution texts, read on screen"
+  },
+  {
+   "keys": "^c17_p_quiet$",
+   "file": "src/game/story/ch17evidence.js",
+   "why": "CH17-EVIDENCE: the action prompt's label (Take Quietly)"
   }
  ],
  "shared": [
