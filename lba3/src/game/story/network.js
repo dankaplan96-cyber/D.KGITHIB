@@ -23,7 +23,7 @@ import '../text/ch10.js';
 import '../text/stuck190.js';
 import { PX612 } from '../px612.js';   // (PX-612 #2: the lighthouse's one order)
 import { t } from '../i18n.js';   // (OBJ-HEAD-613 O6: the nearest station's name in the headline)
-import { FLOW613, FLOW613E } from '../hint613.js';   // (FLOW-613: the five stations in any order: no station picked for him)
+import { FLOW613, FLOW613E, FLOW613F } from '../hint613.js';   // (FLOW-613: the five stations in any order: no station picked for him)
 import { TEXT613 } from '../text613.js';   // (TEXT-613: the plan's question moved; ?text613=old as before)
 
 const STATIONS = ['mill', 'valves', 'light', 'bore', 'dome'];
@@ -700,7 +700,7 @@ export class Network extends ChapterBase {
     if (!FLOW613) return null;
     const f = this.f;
     if (!this.isCur() || !f.c10_started || this.thread.objective() || this.done() >= 5) return null;
-    if (FLOW613E) return this.stationHint();
+    if (FLOW613F) return this.stationHint();
     const rows = { mill: 'c10_sub_mill', valves: 'c10_sub_valves', light: this.thread.line('c10_sub_light'), bore: 'c10_sub_bore', dome: 'c10_sub_dome' };
     const open = Object.keys(rows).filter((k) => !f['c10_' + k]);
     return { id: 'c10:' + open.join(','), dir: 'h613_c10_dir', places: [...open.map((k) => rows[k]), 'c10_sub_fly'], sol: null, mark: null };

@@ -18,7 +18,7 @@ import { crossByShip } from '../travelfilm.js';
 import { LaneThread } from './laneline.js';
 import { PX612 } from '../px612.js';   // (PX-612 #1, #11: the next step findable; Vesk's broadcast on the screen's voice)
 import { t } from '../i18n.js';
-import { FLOW613C, FLOW613E } from '../hint613.js';   // (FLOW-613 wave 3: the depot gap's own Hint; wave 6: one for each open task)
+import { FLOW613C, FLOW613E, FLOW613F } from '../hint613.js';   // (FLOW-613 wave 3: the depot gap's own Hint; wave 6: one for each open task)
 import { WEDGE613 } from '../wedge613.js';   // (WEDGE-613: a barrier's end by a lamp post)
 import { TEXT613 } from '../text613.js';   // (TEXT-613: Twinsen's recap of Vesk's broadcast left out; ?text613=old puts it back)
 import { CLUTTER613 } from '../clutter613.js';   // (CLUTTER-613 part 2: `?clutter613=old`)
@@ -604,14 +604,14 @@ export class Evacuation extends ChapterBase {
   // lever (or the fortress is done); its timed line is this hint's solution, so the generic hint never borrows it for
   // the fortress's step (hintNudges)
   hint() {
-    if (FLOW613E) return this.rowHint();
+    if (FLOW613F) return this.rowHint();
     const f = this.f, h = this.game.hero;
     if (!FLOW613C || !this.isCur() || !f.c8_gap || f.c8_depot || this.squeeze || !this.outdoors()) return null;
     const p = DEPOT_F.at(1.9, 0), d = Math.hypot(h.pos.x - p.x, h.pos.z - p.z), dl = Math.hypot(h.pos.x - FORT.lever.x, h.pos.z - FORT.lever.z);
     if (!f.c8_fort && dl < d) return null;
     return { id: 'c8:gap', dir: 'h613_c8_gap_dir', place: 'h613_c8_gap_pl', sol: 'c8_nudge_kids', mark: null };
   }
-  get hintNudges() { return FLOW613C ? (FLOW613E ? ['c8gap', 'c8pump'] : ['c8gap']) : []; }
+  get hintNudges() { return FLOW613C ? (FLOW613F ? ['c8gap', 'c8pump'] : ['c8gap']) : []; }
   // FLOW-613 wave 6 (the owner, 11.12): the town's open tasks (Gilbert, the fortress, the depot, Mira, Pippa) and, as Zoé,
   // the three farms are done in any order: each has its own Hint (a reason, the place and its mark, the action), and the
   // journal helps with the task he is at or asked about (hint613.js pickRow; "Other task" goes round the rest). The

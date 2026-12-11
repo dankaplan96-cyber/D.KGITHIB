@@ -51,6 +51,8 @@ const NUDGE_D = { quiet: ['og_bleed', 'latch', 'bypass', 'pawl', 'bh_turn', 'bh_
 // (the owner, 10.12, of the timed tips left: "take them off, except the fight": the well's lid kick, the harbour bell's
 //  ball tip and well 71's ball tip no longer toast; each stays the Hint's solution while it holds. ?flow613e=old)
 export const FLOW613E = FLOW613 && (typeof location === 'undefined' || !/[?&]flow613e=old\b/.test(location.search));
+// (FLOW-613 wave 6, the per-task Hints of chapters 8, 9, 11 and 14: not yet run in a browser, so off until checked (the owner, 11.12); ?flow613f=1 turns them on)
+export const FLOW613F = FLOW613E && typeof location !== 'undefined' && /[?&]flow613f=1\b/.test(location.search);
 const NUDGE_E = ['lid', 'bell', 'w71ball'];
 export function nudgePolicy(id) {
   if (FLOW613E && NUDGE_E.includes(id)) return 'quiet';
