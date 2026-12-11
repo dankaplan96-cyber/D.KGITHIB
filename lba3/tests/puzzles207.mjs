@@ -5,6 +5,8 @@
 //      counts the marks; three dial turns with no mark read make the marks glint and Zoé point one out; a first wrong
 //      broadcast is static only (no answer from Baldino); each mark read by input (E at the wall: its line); a save there
 //      and Continue (the segment starts again from the workshop, the marks kept); a second wrong broadcast brings
+//      (LOGBOOK-613, CLOSEUP-613, 11.12: with ?dials613 on the marks are the keeper's log on the desk, read by input:
+//      p207_marks 7 at once, Zoé says the order as its page closes; the dials and the mic go through their close-up)
 //      Baldino back through (the old "sun, wave, star"), a third the STUCK-190 toast; dials set by input and the
 //      broadcast. The draws in the room against the switch off. OFF: the old riddle, no marks. Saves both ways.
 //   B  chapter 9, Nara's stamp (story/council.js). ON: the petition shown, Nara wants something off the drill itself; a
@@ -57,6 +59,8 @@ const boot = async (on, mode, saved = null) => {
       toasts() { return window.TOASTS.splice(0); },
       tp(x, z, fx, fz) { const h = G.hero; h.pos.set(x, G.physics.groundAt(x, z), z); h.angle = Math.atan2(fx - x, fz - z); h.onGround = true; h.vy = 0; h.vel?.set(0, 0); if (G.camRig.lba) G.camRig.lba.init = false; G.step(0.3); P.settle(); },
       obj() { G.updateObjective(); return document.querySelector('#pause-objective')?.textContent || ''; },
+      // LOGBOOK-613: the objective's "The keeper's log" step, as shown: 'open', 'done' (ticked) or '' (not there)
+      logStep() { G.updateObjective(); const s = [...document.querySelectorAll('#pause-objective .s')].find((e) => /keeper's log/i.test(e.textContent)); return !s ? '' : s.classList.contains('ok') ? 'done' : 'open'; },
       // (the panel's rows, its Leave row too: ANSWERS-269's "Show Nara" has "Nothing yet" there, as a shop's Leave)
       menu() { return G.state === 'shop' ? [...document.querySelectorAll('#shop .item, #shop .leave')].map((b) => b.textContent) : []; },
       // a menu item clicked by its text (as a player does)
@@ -88,20 +92,26 @@ const toZoe = () => ev(() => {
   const k = P.talk('baldino');
   for (let i = 0; i < 200 && (G.trans || G.state !== 'play'); i++) { G.step(1 / 30); if (G.state === 'dialog') P.settle(); }
   P.settle();
-  return { k: k.r, room: G.room?.id, body: G.hero.body, key: !!G.flags.c2_key, said: T.said(), obj: T.obj(), dials: [...(G.story.cur.dials || [])] };
+  return { k: k.r, room: G.room?.id, body: G.hero.body, key: !!G.flags.c2_key, said: T.said(), obj: T.obj(), logStep: T.logStep(), dials: [...(G.story.cur.dials || [])] };
 });
 // E at a thing of the lamp room, by input (walked to, faced): a dial (id dial1..3), the mic, or a keeper's mark (i 0..2)
+// (LOGBOOK-613: the marks are gone with ?dials613 on; the keeper's log on the desk ('log') holds the order. CLOSEUP-613:
+//  E at a dial opens the dials' close-up, P.use turns that dial there once; at the mic it is kept open and its Broadcast
+//  pressed (the screen's own key); at the log its page closes with the key. A caption counts as said)
 const useL = (what) => ev((what) => {
   const G = game, R = G.room; T.said(); T.toasts();
-  const m = typeof what === 'number' ? R.keeperMarks[R.keeperMarks.findIndex((x) => x.i === what)] : R.searches.find((s) => s.id === what);
-  const kind = typeof what === 'number' ? 'p207mark' : what === 'mic' ? 'c2mic' : 'c2dial';
+  const m = typeof what === 'number' ? R.keeperMarks[R.keeperMarks.findIndex((x) => x.i === what)] : what === 'log' ? R.keeperLog : R.searches.find((s) => s.id === what);
+  const kind = typeof what === 'number' ? 'p207mark' : what === 'log' ? 'p207log' : what === 'mic' ? 'c2mic' : 'c2dial';
   // (a mark: walked up to and faced first, as a player does; the prompt there is the mark's, not a dial's or the mic's)
   let first = null;
-  if (typeof what === 'number') { P.go(m.sx, m.sz, { tol: 0.35 }); P.face(m.mx, m.mz); first = P.target()?.kind ?? null; const c = R.group.position, h = G.hero.pos; first += ' @' + Math.round((Math.atan2(h.x - c.x, h.z - c.z) * 180 / Math.PI + 360) % 360) + 'deg r' + Math.hypot(h.x - c.x, h.z - c.z).toFixed(2); }
-  const u = P.use(m.x, m.z, { kind, near: 0.6 });
+  if (typeof what === 'number' || what === 'log') { P.go(m.sx, m.sz, { tol: 0.35 }); P.face(m.mx, m.mz); first = P.target()?.kind ?? null; const c = R.group.position, h = G.hero.pos; first += ' @' + Math.round((Math.atan2(h.x - c.x, h.z - c.z) * 180 / Math.PI + 360) % 360) + 'deg r' + Math.hypot(h.x - c.x, h.z - c.z).toFixed(2); }
+  const u = P.use(m.x, m.z, { kind, near: 0.6, closeup: what === 'mic' ? 'keep' : 'use' });
+  let cu = u.closeup;
+  if (what === 'mic' && G.closeup613) { cu = P.cu(G.story.cur.dials?.length ?? 3); P.cuClose(); }   // (the Broadcast: after the three dials)
+  const capSaid = cu?.texts || [];
   for (let i = 0; i < 40 && (G.trans || G.state !== 'play'); i++) { G.step(0.1); if (G.state === 'dialog') P.settle(); }
   const f = G.flags;
-  return { u: u.r, first, kind: u.target?.kind, label: u.target?.label, said: T.said(), toasts: T.toasts(), marks: f.p207_marks || 0, wrong: f.p207_wrong || 0, glint: !!f.p207_glint, dials: [...(G.story.cur.dials || [])], broadcast: !!f.c2_broadcast, room: G.room?.id, body: G.hero.body };
+  return { u: u.r, cu: !!cu, first, kind: u.target?.kind, label: u.target?.label, said: [...capSaid, ...T.said()], toasts: T.toasts(), marks: f.p207_marks || 0, wrong: f.p207_wrong || 0, glint: !!f.p207_glint, dials: [...(G.story.cur.dials || [])], broadcast: !!f.c2_broadcast, room: G.room?.id, body: G.hero.body };
 }, what);
 // the dials set to sun, wave, star by input (each turned until it shows its own)
 const setDials = async () => { let r; for (let i = 0; i < 3; i++) for (let k = 0; k < 3; k++) { const d = await ev(() => [...(game.story.cur.dials || [1, 2, 0])]); if (d[i] === i) break; r = await useL('dial' + (i + 1)); } return ev(() => [...game.story.cur.dials]); };
@@ -134,27 +144,26 @@ if (ONLY.includes('A')) {
   await boot(true, 'new');
   iso('chapter 3 by its flags, the cog and the cylinder in hand: ' + JSON.stringify(await toCh3()));
   const a1 = await toZoe();
-  is('A ON INPUT: Baldino (TALK) builds the key; Zoé in the lamp room; his call breaks up after "first... the old keeper"; she says he must have marked the order; the objective counts the marks (0/3)', { ...a1, said: short(a1.said) }, (v) => v.key && v.room === 'lighttop' && v.body === 'zoe' && has(a1.said, /first\.\.\. the old keeper/) && has(a1.said, /marked the order somewhere/) && !has(a1.said, /what wakes us/) && /marks \(0\/3\)/.test(v.obj));
-  const marks = await ev(() => game.room.keeperMarks.map((m) => ({ i: m.i, x: +m.x.toFixed(2), z: +m.z.toFixed(2) })));
-  is('A ON: three marks in the room', marks, (v) => v.length === 3);
+  is('A ON INPUT: Baldino (TALK) builds the key; Zoé in the lamp room; his call breaks up after "first... the old keeper"; she says he must have marked the order; the objective counts the marks (0/3)', { ...a1, said: short(a1.said) }, (v) => v.key && v.room === 'lighttop' && v.body === 'zoe' && has(a1.said, /first\.\.\. the old keeper/) && has(a1.said, /marked the order somewhere/) && !has(a1.said, /what wakes us/) && /keeper's log/i.test(v.obj));
+  const marks = await ev(() => ({ log: !!game.room.keeperLog, marks: game.room.keeperMarks?.length ?? 0, step: T.logStep() }));
+  is('A ON (LOGBOOK-613): the keeper\'s log in the room (not the window marks), its step open in the objective', marks, (v) => v.log && v.step === 'open');
   await shot('a-on-0-room');
   // rung 2 by dials alone: three turns, no mark read
   const t1 = await useL('dial1'); const t2 = await useL('dial2'); const t3 = await useL('dial3');
-  is('A ON INPUT: three dial turns (E) with no mark read: the marks glint; Zoé: "something\'s painted on that window"', { t1: t1.kind, t3: { ...t3, said: short(t3.said) } }, (v) => v.t1 === 'c2dial' && v.t3.glint && has(t3.said, /painted on that window/));
+  is('A ON INPUT: three dial turns (E, each in the dials\' close-up) with the log not read: the log glints; Zoé (the caption): "his logbook\'s lying open"', { t1: t1.kind, t3: { ...t3, said: short(t3.said) } }, (v) => v.t1 === 'c2dial' && t1.cu && v.t3.glint && has(t3.said, /logbook's lying open/));
   await ev(() => { for (let i = 0; i < 12; i++) game.step(0.1); });
   await shot('a-on-1-glint');
   const w1 = await useL('mic');
-  is('A ON INPUT: a first wrong broadcast (E at the mic): static only, Baldino does not give the order', { ...w1, said: short(w1.said) }, (v) => v.kind === 'c2mic' && v.wrong === 1 && has(w1.said, /Just static/) && !has(w1.said, /Sun, wave, star/) && !v.toasts.includes('p190_c2_mic2'));
-  const r = [];
-  for (const i of [2, 0, 1]) r.push(await useL(i));
-  is('A ON INPUT: each mark read (walked to, faced: its prompt; E), in any order: three strokes the stars, one the sunrise, two the sea; the objective (3/3)', r.map((x) => ({ first: x.first, label: x.label, marks: x.marks, said: short(x.said) })).concat([await ev(() => T.obj())]), (v) => v.slice(0, 3).every((x) => /^p207mark /.test(x.first)) && has(r[0].said, /Three strokes.*stars/) && has(r[1].said, /One stroke.*sun comes up/) && has(r[2].said, /Two strokes.*wave after wave/) && r[2].marks === 7 && /marks \(3\/3\)/.test(v[3]));
-  if (SHOTS) { await ev(() => { const G = game, m = G.room.keeperMarks.find((x) => x.i === 2); P.go(m.sx, m.sz, { tol: 0.35 }); P.face(m.mx, m.mz); P.tap('KeyE', 0.1); G.step(0.6); }); await shot('a-on-2-read'); await ev(() => P.settle()); }
+  is('A ON INPUT: a first wrong broadcast (E at the mic, Broadcast in its close-up): static only, Baldino does not give the order', { ...w1, said: short(w1.said) }, (v) => v.kind === 'c2mic' && v.cu && v.wrong === 1 && has(w1.said, /Just static/) && !has(w1.said, /Sun, wave, star/) && !v.toasts.includes('p190_c2_mic2'));
+  const rl = await useL('log');
+  is('A ON INPUT (LOGBOOK-613): the keeper\'s log read (walked to, faced: its prompt; E opens the page, E closes it): all three marks (p207_marks 7); Zoé says the order, sun, wave, star; the log step ticked', { first: rl.first, label: rl.label, marks: rl.marks, said: short(rl.said), step: await ev(() => T.logStep()) }, (v) => /^p207log /.test(v.first) && rl.cu && v.marks === 7 && has(rl.said, /sun, wave, star/i) && v.step === 'done');
+  if (SHOTS) { await ev(() => { const G = game, m = G.room.keeperLog; P.go(m.sx, m.sz, { tol: 0.35 }); P.face(m.mx, m.mz); P.tap('KeyE', 0.1); G.step(0.6); }); await shot('a-on-2-read'); await ev(() => { if (game.closeup613) P.cuClose(); P.settle(); }); }
   await ev(() => game.save(false));
   const S1 = await snap();
   await boot(true, 'continue', S1);
   const a2 = await ev(() => { const G = game; P.settle(); for (let i = 0; i < 60 && (G.trans || G.room?.id === 'lighttop'); i++) { G.step(0.1); P.settle(); } return { room: G.room?.id, body: G.hero.body, zoeStart: !!G.flags.c2_zoeStart, marks: G.flags.p207_marks, wrong: G.flags.p207_wrong }; });
   const a3 = await toZoe();
-  is('A ON: a save mid-puzzle → Continue: back in the workshop as Twinsen; Baldino (TALK) starts the segment again; the marks read and the wrong count kept (3/3), the dials as at the start', { a2, a3: { ...a3, said: short(a3.said) } }, (v) => v.a2.body !== 'zoe' && !v.a2.zoeStart && v.a2.marks === 7 && v.a2.wrong === 1 && v.a3.room === 'lighttop' && v.a3.body === 'zoe' && /marks \(3\/3\)/.test(v.a3.obj) && v.a3.dials.join() === '1,2,0');
+  is('A ON: a save mid-puzzle → Continue: back in the workshop as Twinsen; Baldino (TALK) starts the segment again; the marks read and the wrong count kept (3/3), the dials as at the start', { a2, a3: { ...a3, said: short(a3.said) } }, (v) => v.a2.body !== 'zoe' && !v.a2.zoeStart && v.a2.marks === 7 && v.a2.wrong === 1 && v.a3.room === 'lighttop' && v.a3.body === 'zoe' && /keeper's log/i.test(v.a3.obj) && v.a3.logStep === 'done' && v.a3.dials.join() === '1,2,0');
   const dOn = await roomView();   // (the draws: here and in the OFF run below, the same path: Continue from S1, Baldino, the room)
   const w2 = await useL('mic');
   is('A ON INPUT: a second wrong broadcast: Baldino comes back through, "Sun, wave, star"', { ...w2, said: short(w2.said) }, (v) => v.wrong === 2 && has(w2.said, /Sun, wave, star/) && !v.toasts.includes('p190_c2_mic2'));
@@ -168,10 +177,10 @@ if (ONLY.includes('A')) {
   await boot(false, 'continue', S1);
   await ev(() => { const G = game; P.settle(); for (let i = 0; i < 60 && (G.trans || G.room?.id === 'lighttop'); i++) { G.step(0.1); P.settle(); } });
   const x1 = await toZoe();
-  const x1m = await ev(() => game.room.keeperMarks?.length ?? 0);
+  const x1m = await ev(() => (game.room.keeperMarks?.length ?? 0) + (game.room.keeperLog ? 1 : 0));
   const dOff = await roomView();
   await shot('a-off-0-room');
-  is('A: the save taken mid-puzzle ON, loaded OFF: the segment again with the old riddle ("what wakes us"), no marks in the room, no marks line in the objective', { room: x1.room, said: short(x1.said), marks: x1m, obj: x1.obj }, (v) => v.room === 'lighttop' && has(x1.said, /what wakes us/) && !has(x1.said, /old keeper/) && v.marks === 0 && !/marks/.test(v.obj));
+  is('A: the save taken mid-puzzle ON, loaded OFF: the segment again with the old riddle ("what wakes us"), no marks and no log in the room, no marks or log line in the objective', { room: x1.room, said: short(x1.said), marks: x1m, obj: x1.obj }, (v) => v.room === 'lighttop' && has(x1.said, /what wakes us/) && !has(x1.said, /old keeper/) && v.marks === 0 && !/marks|keeper's log/i.test(v.obj));
   is('A: the draws in the lamp room from the stair, ON against OFF (the same path: S1 continued, the segment again): the marks add at most one merged mesh and 3 draws', { on: dOn, off: dOff, d: dOn.calls - dOff.calls, dm: dOn.meshes - dOff.meshes }, (v) => Math.abs(v.d) <= 3 && v.dm <= 1);
   const xw = await useL('mic');
   is('A OFF INPUT: a first wrong broadcast: Baldino gives the order at once (the old way)', { ...xw, said: short(xw.said) }, (v) => has(xw.said, /Sun, wave, star/) && v.wrong === 1);
@@ -186,8 +195,8 @@ if (ONLY.includes('A')) {
   await boot(true, 'continue', S2);
   await ev(() => { const G = game; P.settle(); for (let i = 0; i < 60 && (G.trans || G.room?.id === 'lighttop'); i++) { G.step(0.1); P.settle(); } });
   const y1 = await toZoe();
-  const y1m = await ev(() => game.room.keeperMarks?.length ?? 0);
-  is('A: a save taken OFF mid-puzzle, loaded ON: the segment with the broken call and the three marks', { room: y1.room, said: short(y1.said), marks: y1m }, (v) => v.room === 'lighttop' && has(y1.said, /old keeper/) && v.marks === 3);
+  const y1m = await ev(() => !!game.room.keeperLog);
+  is('A: a save taken OFF mid-puzzle, loaded ON: the segment with the broken call and the keeper\'s log (LOGBOOK-613: in place of the three marks)', { room: y1.room, said: short(y1.said), log: y1m }, (v) => v.room === 'lighttop' && has(y1.said, /old keeper/) && v.log);
   await setDials();
   const yb = await broadcast();
   is('A ON INPUT: from there, dials set and broadcast', yb.after, (v) => v.broadcast && v.body === 'twinsen');
