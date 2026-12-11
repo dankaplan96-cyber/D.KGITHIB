@@ -12,6 +12,7 @@
 //    put "Principal Island" first there); the list's entries as tall as under =old and as many to a page (the tags wrap
 //    nothing): desk and phone, English and Hebrew, normal and large text; the finished marks readable (contrast)
 // 3. =old: no marks, no tags, no place line, and the old order
+// (JOURNAL-613b made the journal one grouped list by default: these checks run with ?journal613b=old, its list and page)
 // Automated runtime only (SwiftShader): the boxes are read off the page; nobody has played these states.
 import { chromium } from '/opt/node-tools/node_modules/playwright/index.mjs';
 import { start } from './lib/ui613.mjs';
@@ -107,7 +108,7 @@ const shots = [];
 
 // ---------------------------------------------------------------- 1. chapter 3 (the tester's case)
 {
-  const { browser, page } = await start({ view: 'desk', lang: 'en', save: 'base-05' });
+  const { browser, page } = await start({ view: 'desk', lang: 'en', save: 'base-05', qs: '&journal613b=old' });   // (JOURNAL-613b: this test checks the list-and-page layout it keeps behind its switch)
   await openJournal(page, '1. The Well');
   const r = await read(page);
   const well = r.entries.find((e) => e.t === '1. The Well'), cur = r.entries[0];
@@ -127,7 +128,7 @@ const late = {};
 for (const exp of [false, true]) for (const [view, lang] of [['desk', 'en'], ['phone', 'he'], ['desk', 'he']]) for (const old of [false, true]) {
   if (!exp && view === 'desk' && lang === 'he') continue;   // (the base save in two looks, the expanded one in three)
   const tag = `${exp ? 'ch12' : 'ch10'}-${view}-${lang}${old ? '-old' : ''}`;
-  const { browser, page } = await start({ view, lang, save: 'base-13-cit', qs: old ? '&journal613=old' : '' });
+  const { browser, page } = await start({ view, lang, save: 'base-13-cit', qs: old ? '&journal613=old' : '&journal613b=old' });
   const key = await toLate(page, exp ? EXP12 : null);
   await openJournal(page);
   const r = await read(page);

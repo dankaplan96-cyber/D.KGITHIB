@@ -156,3 +156,21 @@ export function journalGroups(all = [], num = () => 0) {
   const past = ch.filter((s, k) => k !== c && s.lines?.length).map((s) => ({ ...s, cur: false })).reverse();
   return { cur, side: [...side.filter((s) => !finished(s)), ...side.filter((s) => finished(s))], past };
 }
+
+// JOURNAL-613b, the owner's rule K: optional tasks are "extra, the game's secret": not in the journal (no side task, no
+// optional part in Now, no optional line in a story so far), not the objective panel's "Next:", not the journal's Hint.
+// The optional parts of a chapter's goal (their words say "Optional:") and the chapters' lines about them:
+export const OPTIONAL_SUBS = ['c2_sub_free', 'pr_obj_stones', 'df_sub'];   // (letting the mills turn again; the warm stones; Baldino's harness)
+export const OPTIONAL_LINES = new Set(['c2_j_free', 'pr_j_tim', 'pr_j_stones']);
+const tpl = (k) => new RegExp('^' + String(t(k)).replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\\\{\w+\\\}/g, '.*?') + '$');
+// an objective's optional rows marked `any opt` (the HUD gives an .any row no "Next:"), or dropped (`drop`: the Hint's
+// reading). ?journal613b=old: the objective as it was.
+export function markOptional(html, drop = false) {
+  if (!html || !JOURNAL613B) return html;
+  const res = OPTIONAL_SUBS.map(tpl);
+  return html.replace(/<span class="s([^"]*)">([\s\S]*?)<\/span>/g, (m, cls, body) => {
+    const txt = body.replace(/<[^>]*>/g, '').replace(/^[\s◆•·-]+/, '').trim();
+    if (!res.some((r) => r.test(txt))) return m;
+    return drop ? '' : `<span class="s${cls} any opt">${body}</span>`;
+  });
+}

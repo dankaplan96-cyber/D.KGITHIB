@@ -494,10 +494,11 @@ body.big-text .inv-where { font-size: 14px; }
    the goal: a chapter or a task is a row (title, place, state, fold mark), its parts indented under it; the row in hand
    framed with the accent bar (as the list's selected entry before). Done: ✓ and dimmer (still over 4.5:1), struck through
    in a group's title; to do: ◆ in the accent colour. Nothing scrolls: the list is paged (inventory.js pageB) */
-.jb-now .inv-obj .s { position: relative; padding-inline-start: 18px; color: #e8eef6; }
-.jb-now .inv-obj .s::before { content: '◆'; position: absolute; inset-inline-start: 2px; top: 2px; font-size: 10px; color: var(--accent); }
+/* (the marks are inline, the text's first character: a Hebrew line, read from the right, has its mark on the right) */
+.jb-now .inv-obj .s { color: #e8eef6; }
+.jb-now .inv-obj .s::before, .jb-part .x::before { content: '◆'; display: inline-block; width: 14px; margin: 0 4px; text-align: center; font-size: 10px; vertical-align: 1px; color: var(--accent); }
 .jb-now .inv-obj .s.ok { text-decoration: none; opacity: 1; color: #a3b1bc; }
-.jb-now .inv-obj .s.ok::before { content: '✓'; top: 0; font-size: 13px; font-weight: 800; color: #8ef08e; }
+.jb-now .inv-obj .s.ok::before, .jb-part.done .x::before { content: '✓'; font-size: 13px; font-weight: 800; vertical-align: 0; color: #8ef08e; }
 .jb-box { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .jb-rows { flex: 1; min-height: 0; position: relative; overflow: hidden; margin: 0; padding: 0; list-style: none; }
 .jb-rows li { padding-bottom: 3px; }   /* (padding, not margin: the pages are measured by the boxes) */
@@ -515,10 +516,9 @@ body.big-text .inv-where { font-size: 14px; }
 .jb-row.fin { color: #98a6b1; }
 .jb-row.fin .t { text-decoration: line-through; text-decoration-thickness: 1px; text-decoration-color: rgba(220, 230, 238, 0.7); font-weight: 600; }
 .jb-row.fin.sel, .jb-row.fin:hover { color: #dfe5ea; }
-.jb-part, .jb-line { position: relative; padding-inline-start: 34px; font-size: 13.5px; }
-.jb-part::before { position: absolute; inset-inline-start: 16px; top: 4px; font-weight: 800; }
-.jb-part.open::before { content: '◆'; color: var(--accent); font-size: 10px; top: 7px; }
-.jb-part.done::before { content: '✓'; color: #8ef08e; }
+.jb-part, .jb-line { padding-inline: 14px 10px; font-size: 13.5px; }
+.jb-line { padding-inline: 34px 10px; }
+:root[lang=he] .jb-line { padding-inline: 10px 34px; }   /* (a Hebrew line starts at the right: its indent there) */
 .jb-part.done { color: #a3b1bc; }
 .jb-part .x, .jb-line .x { min-width: 0; }
 .jb-part.done:not(.sel) .x { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }   /* (a done part: one row; whole while in hand) */
@@ -531,6 +531,7 @@ body.big-text .jb-w, body.big-text .jb-st, body.big-text .jb-row .inv-fin { font
   .jb-rows li.jb-div { padding-top: 4px; }
   .jb-row { padding-top: 3px; padding-bottom: 3px; }
   .jb-st { display: none; }   /* (the fold mark says it; the words would cost the title its row) */
+  .jb-line:not(.sel) .x { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }   /* (two rows each; the one in hand whole: more of the story to a page) */
   body.big-text .jb-now .inv-obj .s:not(.ok) { display: block; }   /* (with big text too: what is left to do is the point) */
 }
 .inv-empty { margin: 0; color: var(--ink-dim); font-size: 14px; }

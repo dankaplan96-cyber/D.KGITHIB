@@ -155,6 +155,18 @@ for (const old of [false, true]) {
     const r2 = await page.evaluate((id) => game.inventory.jrows.find((x) => x.id === id)?.on, ms.id);
     check('ch3 mouse: after twelve quick opens and closes, one click opens the row (and takes it), a second closes it', r1.on === !ms.on && r1.cur === ms.id && r2 === ms.on, { ms, r1, r2 });
   }
+  // rule K: optional tasks are the game's secret: no side task listed; at the mills (the shield open) the optional
+  // "let the mills turn again" is not in Now, not the panel's Next:, not the Hint's step
+  const K = await page.evaluate(() => {
+    const G = game, I = G.inventory, f = G.flags;
+    const side = document.querySelectorAll('#inventory .jb-task, #inventory .jb-div').length;
+    Object.assign(f, { c2_shield: true, c2_broadcast: true, c2_mill_north: true, c2_mill_east: true, c2_mill_south: true });
+    G.updateObjective?.(); I.render();
+    const raw = G.story.objective(), now = document.querySelector('#inventory .inv-now')?.textContent || '';
+    const next = document.querySelector('#objective .s.next')?.textContent || '', gen = G.story.h613?.generic?.();
+    return { side, optInObjective: /Optional/.test(raw), now: now.slice(0, 120), next, hintStep: JSON.stringify(gen?.dir || '') };
+  });
+  check('ch3 rule K: no side task in the journal; the optional mills row kept in the objective but not in Now, not Next:, not the Hint', K.side === 0 && K.optInObjective && !/Optional/.test(K.now) && !/Optional/.test(K.next) && !/Optional/.test(K.hintStep), K);
   // the inventory tab and back keep the journal working; Esc closes, back to play
   const esc = await page.evaluate(() => { const G = game, I = G.inventory; P.tap('Tab', 0.05); const a = I.tab; P.tap('Tab', 0.05); const b = I.tab; P.tap('Escape', 0.1); return { a, b, state: G.state, hidden: I.el.classList.contains('hidden') }; });
   check('ch3: Tab to the inventory and back; Esc closes the journal into play', esc.a === 'items' && esc.b === 'journal' && esc.state === 'play' && esc.hidden, esc);
@@ -162,8 +174,9 @@ for (const old of [false, true]) {
 }
 
 // ---------------------------------------------------------------- 2. chapter 8: the parallel shelters
+const FULL = !!process.env.FULL;   // (the other chapters: FULL=1; the short run is chapter 3 and the old switch)
 const C8 = { c8_started: true, c8_home: true, c8_gilbert: true, c8_mira: true };
-for (const [view, lang, old] of [['desk', 'en', false], ['desk', 'en', true], ['phone', 'he', false]]) {
+for (const [view, lang, old] of FULL ? [['desk', 'en', false], ['desk', 'en', true], ['phone', 'he', false]] : []) {
   const tag = `ch8-${view}-${lang}${old ? '-old' : ''}`;
   const { browser, page } = await start({ view, lang, save: 'base-11', qs: old ? '&journal613b=old' : '' });
   const k = await stage(page, C8);
@@ -198,7 +211,7 @@ for (const [view, lang, old] of [['desk', 'en', false], ['desk', 'en', true], ['
 const TH = { og_started: true, og_home: true, og_arrived: true, og_room: true, og_steady: true, og_thanks: true, th_zoeGo: true, th_met: true, th_reg: true, th_b7: true, th_zoeDone: true, th_fitted: true, th_set: true, th_push: true, th_lever: true, th_vesk: true, th_done: true };
 const BL = {}; for (const x of 'started arrived tessa1 released n1 tessa2 n2 float plan chain spill dunn n3 endTalk done'.split(' ')) BL['bl_' + x] = true;
 const EXP14 = { ...TH, ...BL, bh_started: true, bh_go: true, bh_fen1: true, bh_book: true, bh_done: true, wk_done: true, wk_awake: true };
-for (const old of [false, true]) {
+for (const old of FULL ? [false, true] : []) {
   const { browser, page } = await start({ view: 'desk', lang: 'en', save: 'new-13-five', qs: old ? '&journal613b=old' : '' });
   const k = await stage(page, EXP14, 'network');
   await open(page);
@@ -211,7 +224,7 @@ for (const old of [false, true]) {
 }
 
 // ---------------------------------------------------------------- 4. an old save
-{
+if (FULL) {
   const { browser, page } = await start({ view: 'desk', lang: 'en', save: 'base-13-cit' });
   await open(page);
   const r = await read(page), k = await page.evaluate(() => ({ key: game.story.cur?.key, base: !!game.flags.exp_base, n: game.story.number(game.story.cur?.key) }));
@@ -226,11 +239,10 @@ if (SHOTS && shots.ch3 && shots.ch3old) {
   const img = (n) => (n && fs.existsSync(path.join(SHOTS, n + '.jpg')) ? 'data:image/jpeg;base64,' + fs.readFileSync(path.join(SHOTS, n + '.jpg')).toString('base64') : '');
   const cell = (n, label) => `<div><img src="${img(n)}"><p>${label}</p></div>`;
   await page.setContent(`<html><body style="margin:0;background:#111;color:#ddd;font:13px sans-serif;width:1280px;height:720px;overflow:hidden">
-    <h2 style="margin:6px 10px;font-size:15px">JOURNAL-613b: the journal at chapters 3, 8 and 14. Top: before (?journal613b=old). Bottom: after. Automated runtime only (SwiftShader), 1280x720 each</h2>
-    <div style="display:grid;grid-template-columns:repeat(3,424px);gap:4px 4px;padding:0 4px">
-    ${cell(shots.ch3old, 'Before: ch. 3, the lamp room')}${cell(shots.ch8old, 'Before: ch. 8, the parallel shelters')}${cell(shots.ch14old, 'Before: ch. 14, the five stations')}
-    ${cell(shots.ch3, 'After: ch. 3, Now with the checklist and Hint; story folded')}${cell(shots.ch8, 'After: ch. 8, the shelters\' parts ✓ / ◆')}${cell(shots.ch14, 'After: ch. 14; side tasks grouped; earlier chapters latest first')}
-    </div><style>img{width:424px;height:238px;display:block;object-fit:cover}p{margin:2px 4px 8px;height:16px}</style></body></html>`);
+    <h2 style="margin:6px 10px;font-size:15px">JOURNAL-613b: the journal at chapter 3 (the lamp room). Left: before (?journal613b=old). Right: after (optional tasks hidden, rule K). Automated runtime only (SwiftShader), 1280x720 each</h2>
+    <div style="display:grid;grid-template-columns:repeat(2,636px);gap:4px 4px;padding:0 4px">
+    ${[['ch3old', 'Before: ch. 3, the lamp room (?journal613b=old)'], ['ch8old', 'Before: ch. 8'], ['ch14old', 'Before: ch. 14'], ['ch3', 'After: ch. 3: Now, checklist, Hint; story folded; no side tasks'], ['ch8', 'After: ch. 8'], ['ch14', 'After: ch. 14']].filter(([k]) => shots[k]).map(([k, l]) => cell(shots[k], l)).join('')}
+    </div><style>img{width:636px;height:358px;display:block;object-fit:cover}p{margin:2px 4px 8px;height:16px}</style></body></html>`);
   await page.screenshot({ path: path.join(SHOTS, 'sheet.jpg'), type: 'jpeg', quality: 88 });
   await browser.close();
 }

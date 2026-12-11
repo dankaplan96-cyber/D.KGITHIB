@@ -23,7 +23,7 @@ import * as THREE from 'three';
 import { TrackRunner } from '../../engine/scripts.js';
 import { t } from '../i18n.js';
 import { CHAPTER_AREAS } from '../regions.js';
-import { whereOf, CHAPTER_WHERE } from '../journal613.js';   // (JOURNAL-613: where each journal section takes place)
+import { whereOf, CHAPTER_WHERE, markOptional } from '../journal613.js';   // (JOURNAL-613: where each journal section takes place)
 import { regionOf } from '../travel.js';
 import { Prologue } from './prologue.js';
 import { Chapter1 } from './chapter1.js';
@@ -201,6 +201,7 @@ export class Story {
     this.ride106 = new RideService(this);   // ORDER-106: the strider on Desert Island's low plain (ride106.js); inert with ?ride106=old
     this.dome = new DomeService(this);   // DOME-209 (P209): the slate islet off Citadel, the Dino-Fly's secret (dome209.js); inert with ?dome209=old
     this.h613 = new Hints(this);   // FLOW-613 (hint613.js)
+    { const gen = this.h613.generic.bind(this.h613); this.h613.generic = () => { this._noOpt = true; try { return gen(); } finally { this._noOpt = false; } }; }   // (JOURNAL-613b rule K: the generic Hint never reads an optional row)
     this.df = new DinoFlyService(this);   // DINOFLY-206: the flights between the perches and chapter 10's harness (dinofly206.js); inert without ?dinofly206=1
   }
   // position of the chapter in progress for a set of flags (by key when the save has one)
@@ -421,7 +422,7 @@ export class Story {
   }
 
   // ---- routed hooks
-  objective() { return this.sp613.objective() ?? this.cur.objective(); }   // (SPELLS-613: its step, while one is open)
+  objective() { return markOptional(this.sp613.objective() ?? this.cur.objective(), this._noOpt); }   // (SPELLS-613: its step, while one is open. JOURNAL-613b rule K: optional rows marked, out of the Hint's reading)
   markers() { const ms = this.sp613.markers() ?? this.cur.markers(); const w = this.wayStar(ms), out = w ? ms.concat(w) : ms; const d = this.df.markers(), a = this.h613.markers(); return d.length || a.length ? out.concat(d, a) : out; }   // (FLOW-613: the place the journal's hint was asked for, after the chapter's own)   // (DINOFLY-206: Baldino in the garden, after the way-star (an optional star never takes it); nothing without the switch)
   // CITADEL-3-9 (the campaign): back on Citadel (or anywhere) while the objective's star is in another region, the map
   // had no star at all; now a star stands on the travel stop here that leads toward it (the ferry, the glider field,

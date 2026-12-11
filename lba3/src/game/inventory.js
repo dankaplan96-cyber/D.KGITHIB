@@ -10,7 +10,7 @@ import { Glyphs, padGlyph } from './padglyph.js';
 import { stage, lookOf, TURN } from './itemlook.js';
 import { CLOVER_BASE } from './actors.js';
 import { UI613 } from './ui613.js';   // (UI-613: the journal's lists are measured with their page row in place)
-import { JOURNAL613, JOURNAL613B, journalGroups, whereLabel, whereTag, finished } from './journal613.js';   // (JOURNAL-613: finished sections struck through; where each takes place. JOURNAL-613b: one list, grouped)
+import { JOURNAL613, JOURNAL613B, journalGroups, OPTIONAL_LINES, whereLabel, whereTag, finished } from './journal613.js';   // (JOURNAL-613: finished sections struck through; where each takes place. JOURNAL-613b: one list, grouped)
 
 const ICON = 72;
 
@@ -443,6 +443,8 @@ export class Inventory {
     const g = this.game, G = journalGroups(g.story.journal?.() ?? [], (k) => g.story.number?.(k) || 0), rows = [];
     const on = (id, def) => def !== this.jtog.has(id);
     const chapter = (s) => {
+      s = { ...s, lines: s.lines.filter((l) => !OPTIONAL_LINES.has(l.key)) };
+      if (!s.lines.length && !s.cur) return;
       const id = 'c:' + s.title, done = s.lines.filter((l) => l.done), fold = done.length > 0, open = fold && on(id, false);
       rows.push({ id, kind: 'ch', s, fold, on: open, fin: finished(s) });
       s.lines.forEach((l, i) => { if (!l.done) rows.push({ id: id + ':o' + i, kind: 'part', l, parent: id }); });
@@ -453,15 +455,16 @@ export class Inventory {
       rows.push({ id, kind: 'task', s, fold: true, on: open, fin });
       if (open) s.lines.forEach((l, i) => rows.push({ id: id + ':' + i, kind: 'part', l, parent: id }));
     };
+    // (rule K: side tasks are the game's secret: none listed; a chapter's optional lines left out)
     if (G.cur) chapter(G.cur);
-    if (G.side.length) { rows.push({ id: 'd:side', kind: 'div', key: 'jb_side' }); G.side.forEach(task); }
+    void task;
     if (G.past.length) { rows.push({ id: 'd:past', kind: 'div', key: 'jb_earlier' }); G.past.forEach(chapter); }
     return rows;
   }
   fold(r) { if (this.jtog.has(r.id)) this.jtog.delete(r.id); else this.jtog.add(r.id); }
   // the goal now: its headline, its parts as a checklist (◆ to do, ✓ done: a mark and words, never colour alone), the Hint
   nowB() {
-    const g = this.game, obj = (g.story.objective?.() || '').replace(/(<span class="s[^"]*">)\s*◆\s*/g, '$1');
+    const g = this.game, obj = (g.story.objective?.() || '').replace(/<span class="s[^"]*\bopt\b[^"]*">[\s\S]*?<\/span>/g, '').replace(/(<span class="s[^"]*">)\s*◆\s*/g, '$1');   // (rule K: no optional part)
     const hk = this.keyOf('more'), st = g.input?.style?.() || 'xbox', hkb = Array.isArray(hk) ? ' ' + hk.map((c) => padGlyph(c.ctrl, c.text, st)).join(' / ') : hk ? ` <kbd>${esc(hk)}</kbd>` : '';
     const hint = g.story.h613?.html(hkb) || '';
     return obj ? `<div class="inv-now jb-now"><small>${t('jr_now')}</small><div class="inv-obj">${obj}</div>${hint}</div>` : '';
