@@ -47,7 +47,9 @@ const ZOE = 'zoe', ARTHUR = 'arthur', WENNA = 'bl_wenna', JORY = 'bl_jory', GRUM
 const T_D = 1, T_P = 2, T_F = 4;
 VOICES[GUARD2] ??= VOICES.up_guard ? { ...VOICES.up_guard, seed: 1801 } : { race: 'quetch', seed: 1801, f0: 128, rate: 1.0, range: 3 };
 // places in the hall's frame (x across, z from the table toward the door; principal68s2.js embassyRoom): [x, z, a]
-const FACE = Math.atan2(-0.2, -1);   // (toward the table, a little to its middle)
+// (toward the table's middle (0, -1.4) from his place (1.35, 0.5). CH18-POLISH: it was atan2(-0.2, -1), nearly straight
+//  up the hall past the table's end, and from the aisle he read as facing the far door, not the council)
+const FACE = Math.atan2(0 - 1.35, -1.4 - 0.5);
 const SPOT = {
   heroM: [-0.6, 2.3, Math.PI / 2], veskM: [0.9, 2.5, -Math.PI / 2], guardM: [1.6, 3.05, -2.2], guard2M: [1.45, 3.7, -2.5],
   veskD: [1.35, 0.5, FACE], guardD: [2.0, 1.25, Math.PI], guard2D: [2.6, 0.45, Math.PI],
@@ -84,10 +86,10 @@ export class Ch18Trial {
     const [x, z, a] = SPOT[name];
     return { x: sp.x + x, z: sp.z - 1.85 + z, a, anim: null, pin: true, track: null };
   }
-  // CH18-POLISH (the owner, on verdict-prison.jpg: "Vesk faces the door, not the council table"): after the verdict,
-  // while the hearing's scene holds, he was turned to Twinsen whenever Twinsen stood within 3.2 m (actors.js NPC.update,
-  // a passer-by), so from the hall's door he faced the door. Held at his floor (pin with y: actors.js keeps a pinned
-  // person's facing), he keeps facing the table; he still turns to whoever speaks while a line is said (listenTo).
+  // CH18-POLISH (the owner, on verdict-prison.jpg: "Vesk faces the door, not the council table"): his place's facing
+  // (FACE) now aims at the table's middle; and after the verdict, while the hearing's scene holds, he is held at his
+  // floor (pin with y: actors.js keeps a pinned person's facing), so a Twinsen within 3.2 m (actors.js NPC.update, a
+  // passer-by; seen with Twinsen at the hall's door) no longer turns him away; a talk still turns him (after(), listenTo).
   held(name) {
     const p = this.spot(name); if (!p) return p;
     return { ...p, y: this.game.physics.groundAt(p.x, p.z, 0.3) };
