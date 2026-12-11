@@ -34,6 +34,8 @@ import { POP } from '../pop.js';
 import * as THREE from 'three';
 import { revealBeat } from './revealcam.js';
 import { handTo } from './reach.js';
+import { openCloseup, CLOSEUP_W1 } from '../closeup613.js';   // (CLOSEUP-613 wave 1: Irsa's bench enlarged; ?closeup613w1=old: the dial and the crank a prompt each)
+import { paintBeatDial } from '../closeup613w1.js';
 import { ZH } from '../zhomes.js';
 import '../text/thread.js';
 import { FLOW613B } from '../hint613.js';
@@ -230,6 +232,25 @@ export class LiftThread {
       consider(dist(L.crank.x, L.crank.z), 1.1, { kind: 'zt_crank', label: 'p_crank' });
     }
   }
+  // the bench's dial one setting on (the prompt's turn and the close-up's)
+  turnBench() {
+    const g = this.game, L = this.L;
+    this.dial = (this.dial + 1) % 3; L.state.dial = this.dial; L.setState({ ...L.state });
+    g.audio.play('select');
+  }
+  // CLOSEUP-613 wave 1: Irsa's test bench enlarged: its beat dial (one, two, three kicks drawn at its three settings, the
+  // setting's name under it) and Crank, offered at once. Crank closes the screen and he cranks as at the prompt; the
+  // test pump's kicks and Irsa's word play in the world as before
+  benchCloseup(atCrank) {
+    const g = this.game;
+    openCloseup(g, {
+      title: 'zt_obj_bench', note: 'h613_zt_bench_dir', ctrl: 'cuw1_ctrl_', paint: paintBeatDial,
+      parts: () => [{ value: this.dial, num: '', label: 'cuw1_zt_' + DIALS[this.dial] }],
+      turn: () => { this.turnBench(); g.updateObjective(); return null; },
+      action: { label: 'cuw1_crank', run: () => this.interact({ kind: 'zt_crank', picked: true }) },
+      offer: true,
+    }, atCrank ? 1 : 0);
+  }
   interact(it) {
     const g = this.game, f = this.f, h = g.hero, ch = this.ch, L = this.L;
     const at = (p, fn, dur = null) => handTo(h, p, fn, dur);   // (his hand on the thing: story/reach.js)
@@ -268,12 +289,11 @@ export class LiftThread {
         return true;
       case 'zt_cock': at(L.cock, () => { g.audio.play('valve', L.cock); this.busy = true; this.tip = { t: 0 }; }); return true;
       case 'zt_dial':
-        at(L.dial, () => {
-          this.dial = (this.dial + 1) % 3; L.state.dial = this.dial; L.setState({ ...L.state });
-          g.audio.play('select'); ch.chain([['hero', 'zt_dial_' + DIALS[this.dial]]], () => g.updateObjective());
-        });
+        if (CLOSEUP_W1) { this.benchCloseup(false); return true; }
+        at(L.dial, () => { this.turnBench(); ch.chain([['hero', 'zt_dial_' + DIALS[this.dial]]], () => g.updateObjective()); });
         return true;
       case 'zt_crank':
+        if (CLOSEUP_W1 && !it.picked) { this.benchCloseup(true); return true; }
         at(L.crank, () => {
           // three turns: the test pump beats as its dial is set, the needle kicking forward with each beat
           L.spinCrank(3); g.audio.play('winch', L.crank);

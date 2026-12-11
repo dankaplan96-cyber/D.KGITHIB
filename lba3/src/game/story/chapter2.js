@@ -32,7 +32,7 @@ import { outdoorWannie } from '../characters.js';   // (CHARS-175 P177: a Wannie
 import { PX612 } from '../px612.js';   // (PX-612 #4: Baldino on the radio unless he is really there)
 import { FLOW613E, DIAL_WORDS } from '../hint613.js';
 import { DIALS613, dialFaceCanvas, windowCanvas, logRowCanvas, drawLogPage } from '../dials613.js';   // (DIALS-613: the lamp room readable; ?dials613=old)
-import { openCloseup } from '../closeup613.js';   // (CLOSEUP-613: the dials enlarged)
+import { openCloseup, CLOSEUP_W1 } from '../closeup613.js';   // (CLOSEUP-613: the dials enlarged)
 import { t } from '../i18n.js';   // (FLOW-613 wave 6: the lamp room's own Hint)
 const CAMSCENE = typeof location === 'undefined' || !/[?&]camscene613=old\b/.test(location.search);   // (CAMSCENE-613: Baldino walks up to talk after the descent)
 const VESKWATCH = typeof location === 'undefined' || !/[?&]veskwatch613=old\b/.test(location.search);   // (VESKWATCH-613: Twinsen watches Vesk go down)
@@ -299,16 +299,20 @@ export class Chapter2 extends ChapterBase {
       case 'c2mic': {
         const d = this.dials || [1, 2, 0];
         if (d.every((v, i) => v === SOLUTION[i])) this.broadcast();
-        else if (P207) this.p207Wrong();
-        else {
-          // (STUCK-190: from the second wrong try, a plainer word: which dial is which word)
-          g.audio.play('deny'); this._micWrong = (this._micWrong || 0) + 1;
-          this.chain([['zoe', 'c2_mic_wrong'], ['balradio', 'c2_radio_wrong']], () => { if (this._micWrong >= 2) g.hud.toast('p190_c2_mic2'); });
-        }
+        else if (DIALS613 && CLOSEUP_W1) this.dialsCloseup(0, true);   // (CLOSEUP-613 wave 1, rule E: the three dials from the microphone too; Broadcast offered, a wrong try as below)
+        else this.micWrong();
         return true;
       }
     }
     return false;
+  }
+  // the microphone with the dials wrong (the prompt's, and the close-up's Broadcast before they are right)
+  micWrong() {
+    const g = this.game;
+    if (P207) { this.p207Wrong(); return; }
+    // (STUCK-190: from the second wrong try, a plainer word: which dial is which word)
+    g.audio.play('deny'); this._micWrong = (this._micWrong || 0) + 1;
+    this.chain([['zoe', 'c2_mic_wrong'], ['balradio', 'c2_radio_wrong']], () => { if (this._micWrong >= 2) g.hud.toast('p190_c2_mic2'); });
   }
 
   talk(npc) {
@@ -517,16 +521,17 @@ export class Chapter2 extends ChapterBase {
   // CLOSEUP-613 (the owner, 11.12, stuck aiming at the small dials): E at any dial opens the three enlarged (closeup613.js):
   // left / right picks, the action turns (Zoé's word under them), the marks read so far beside them; all three right:
   // Broadcast, the microphone's own way. Esc / B closes: the microphone still works as before
-  dialsCloseup(sel) {
+  dialsCloseup(sel, fromMic = false) {
     const g = this.game, f = this.f, R = g.room, rings = ['#3f8a5a', '#d8a13b', '#c8452f'];
     openCloseup(g, {
       title: P207 ? 'cu613_title_c2' : 'cu613_title_c2b', note: LOG613 ? (this.p207Marks() >= 3 ? 'lg613_map' : 'lg613_unread') : P207 ? 'cu613_map' : null,
       parts: () => (this.dials ||= [1, 2, 0]).map((v, i) => ({ value: v, ring: rings[i], num: i + 1 })),
       face: (ring) => dialFaceCanvas(ring),
-      turn: (i) => { const d = this.turnDial(i); if (P207) this.p207Turned(); return ['zoe', 'c2_dial_' + DIAL[d[i]]]; },
+      turn: (i) => { const d = this.turnDial(i), gl = P207 ? this.p207Turned(true) : null; return ['zoe', gl || 'c2_dial_' + DIAL[d[i]]]; },   // (CLOSEUP-613 wave 1: Zoé's glint line as the caption: a talk started under the open screen left it up over play)
       clues: () => (LOG613 ? (this.p207Marks() >= 3 ? SOLUTION.map((v, i) => ({ canvas: (this._lg613rows ||= SOLUTION.map((s, j) => logRowCanvas(s, j + 1)))[i], text: ['lg613_clue', { n: i + 1, sym: t(DIAL_WORDS[v]) }] })) : []) : P207 ? (R?.keeperMarks || []).filter((m) => (f.p207_marks || 0) & (1 << m.i)).sort((a, b) => a.i - b.i).map((m) => ({ canvas: windowCanvas(SOLUTION[m.i], 128, 160), text: ['cu613_clue', { n: m.i + 1, sym: t(DIAL_WORDS[SOLUTION[m.i]]) }] })) : []),
       ready: () => (this.dials || [1, 2, 0]).every((v, i) => v === SOLUTION[i]),
-      action: { label: 'cu613_broadcast', run: () => this.broadcast() },
+      action: { label: 'cu613_broadcast', run: () => ((this.dials || [1, 2, 0]).every((v, i) => v === SOLUTION[i]) ? this.broadcast() : this.micWrong()) },
+      offer: fromMic,   // (CLOSEUP-613 wave 1: opened at the microphone, Broadcast is there from the start)
     }, sel);
   }
   // ---------------------------------------------------------------- PUZZLES-207: the old keeper's marks (?puzzles207=1)
@@ -562,13 +567,17 @@ export class Chapter2 extends ChapterBase {
       onClose: () => { if (first) this.chain([['zoe', 'lg613_zoe_log']], () => g.updateObjective()); },
     });
   }
-  p207Turned() { if (!this.f.p207_marks && (this._p207turns = (this._p207turns || 0) + 1) >= 3) this.p207Glint(); }
-  p207Glint() {
+  p207Turned(cu = false) { if (!this.f.p207_marks && (this._p207turns = (this._p207turns || 0) + 1) >= 3) return this.p207Glint(cu); return null; }
+  // (cu: in the close-up: her line is returned for its caption, not spoken as a talk)
+  p207Glint(cu = false) {
     const f = this.f;
     if (this.p207Marks() >= 3) return;
     const first = !f.p207_glint;
     f.p207_glint = true; this._p207gt = 0;
-    if (first) this.chain([['zoe', LOG613 ? 'lg613_zoe_glint' : 'p207_zoe_glint']]);   // (LOGBOOK-613: the log, not a window)
+    const k = LOG613 ? 'lg613_zoe_glint' : 'p207_zoe_glint';   // (LOGBOOK-613: the log, not a window)
+    if (first && cu) return k;
+    if (first) this.chain([['zoe', k]]);
+    return null;
   }
   p207Wrong() {
     const g = this.game, f = this.f, n = (f.p207_wrong = (f.p207_wrong || 0) + 1);

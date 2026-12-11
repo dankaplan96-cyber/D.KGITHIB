@@ -20,6 +20,8 @@
 import { handTo, touch } from './reach.js';
 import { pumpWaits } from '../pumproom.js';
 import '../text/thread.js';
+import { openCloseup, CLOSEUP_W1 } from '../closeup613.js';   // (CLOSEUP-613 wave 1: the two cocks enlarged; ?closeup613w1=old: a prompt each)
+import { paintWheel, CTRL_W1 } from '../closeup613w1.js';
 const FEEL = { upper: 'p_feel_up', lower: 'p_feel_lo', copper: 'p_feel_cu' };   // (UI-P92: the three pipes' prompts)
 
 
@@ -144,6 +146,17 @@ export class PumpLine {
         return true;
       }
       case 'ct_cock': {
+        // (CLOSEUP-613 wave 1: either cock's prompt opens both, the upper one on the left; the one picked is turned by his
+        //  own hand as its prompt did: the close-up shuts, he reaches it, the room answers)
+        if (CLOSEUP_W1 && !it.picked && !f.ct_bypass) {
+          const ks = ['upper', 'lower'];
+          openCloseup(g, {
+            title: 'cuw1_ct_title', note: f.ct_diagram ? 'ct_diagram' : 'cuw1_ct_note0', ctrl: CTRL_W1, paint: paintWheel, steps: 2, angle: (v) => (v ? Math.PI / 2 : 0),
+            parts: () => ks.map((k, i) => ({ value: U.cocks[k].open ? 1 : 0, num: i + 1, rim: '#c8302a', label: k === 'upper' ? 'p_cock_sq' : 'p_cock_ho' })),
+            turn: (i) => ({ close: true, then: () => this.interact({ kind: 'ct_cock', which: ks[i], picked: true }) }),
+          }, ks.indexOf(it.which));
+          return true;
+        }
         const c = U.cocks[it.which];
         at(c, () => {
           g.audio.play('valve', c);
