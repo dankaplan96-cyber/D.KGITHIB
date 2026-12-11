@@ -491,6 +491,10 @@ export const TALKCUT613 = typeof location === 'undefined' || !/[?&]talkcut613=ol
 // frame behind a merged mesh costs as the speaker's does, the search tries again from elsewhere as for the speaker's,
 // and the look once a moment into the shot (FV_CHECK) asks his face too. `?camscene613w1=old`: as before
 export const CAMSCENE613W1 = typeof location === 'undefined' || !/[?&]camscene613w1=old\b/.test(location.search);
+// CAMSCENE-613 wave 2 (chapters 7-18, tests/camscene613w2.mjs; docs/lba-maturity/CAMSCENE-AUDIT.he.md): the face search
+// made cheaper (segHit512's kept world box, a search's batch rays asked once a spot: _favPose) and the changes listed
+// where they are. `?camscene613w2=old`: as before
+export const CAMSCENE613W2 = typeof location === 'undefined' || !/[?&]camscene613w2=old\b/.test(location.search);
 const TC_NEAR = 30;   // (TALKCUT-613: the merged meshes asked are those whose box comes within this many m of the talk)
 const SP_R = 0.35, SP_NEAR = 7, SP_PAD = 0.03, SP_BACK = 1.5, SP_BODY = 0.24;   // (SP_BODY: half a chest's width, x a body's scale)
 const _trD = new THREE.Vector3(), _trQ = new THREE.Vector3(), _trR = new THREE.Vector3(), _trUp = new THREE.Vector3(0, 1, 0);
@@ -515,23 +519,38 @@ function trGrid(mesh) {
 }
 // the ray (o, unit d) between near and far hits one of the mesh's triangles (either side)
 const _trC = new THREE.Vector3(), _trBox = new THREE.Box3();
+// CAMSCENE-613 w2 (TALKRAY-512 check C: the search's added cost 2.3 ms at the median, over its 2 ms): a batch's world box
+// and inverse matrix kept with it, read again only once its matrix changed (they were worked out for every ray: 4 rays
+// a face, every batch near the talk); the cells a ray crosses follow each other, so the last one stands for the set
+const _trWB = new WeakMap();
+function trWorld(mesh) {
+  const e = mesh.matrixWorld.elements;
+  let W = _trWB.get(mesh);
+  if (W) { let same = true; for (let i = 0; i < 16 && same; i++) same = W.e[i] === e[i]; if (same && W.bb === mesh.geometry.boundingBox) return W; }
+  const g = mesh.geometry; if (!g.boundingBox) g.computeBoundingBox();
+  if (!W) _trWB.set(mesh, (W = { e: new Float64Array(16), box: new THREE.Box3(), inv: new THREE.Matrix4(), bb: null }));
+  W.e.set(e); W.bb = g.boundingBox; W.box.copy(g.boundingBox).applyMatrix4(mesh.matrixWorld); W.inv.copy(mesh.matrixWorld).invert();
+  return W;
+}
 function segHit512(mesh, o, d, near, far) {
   // (the batch's box, in the world, nowhere near the ray: no grid built for it)
-  const g = mesh.geometry; if (!g.boundingBox) g.computeBoundingBox();
-  _trBox.copy(g.boundingBox).applyMatrix4(mesh.matrixWorld);
+  let box = _trBox, W = null;
+  if (CAMSCENE613W2) { W = trWorld(mesh); box = W.box; }
+  else { const g = mesh.geometry; if (!g.boundingBox) g.computeBoundingBox(); _trBox.copy(g.boundingBox).applyMatrix4(mesh.matrixWorld); }
   _trC.copy(o).addScaledVector(d, far);
-  if (Math.max(o.x, _trC.x) < _trBox.min.x || Math.min(o.x, _trC.x) > _trBox.max.x || Math.max(o.y, _trC.y) < _trBox.min.y || Math.min(o.y, _trC.y) > _trBox.max.y || Math.max(o.z, _trC.z) < _trBox.min.z || Math.min(o.z, _trC.z) > _trBox.max.z) return false;
+  if (Math.max(o.x, _trC.x) < box.min.x || Math.min(o.x, _trC.x) > box.max.x || Math.max(o.y, _trC.y) < box.min.y || Math.min(o.y, _trC.y) > box.max.y || Math.max(o.z, _trC.z) < box.min.z || Math.min(o.z, _trC.z) > box.max.z) return false;
   const G = trGrid(mesh), P = G.P;
-  _trM.copy(mesh.matrixWorld).invert();
+  if (W) _trM.copy(W.inv); else _trM.copy(mesh.matrixWorld).invert();
   _trO.copy(o).applyMatrix4(_trM); _trL.copy(o).addScaledVector(d, far).applyMatrix4(_trM);
   const ld = _trL.sub(_trO), len = ld.length(); if (len < 1e-6) return false;
   ld.multiplyScalar(1 / len);
-  const k0 = near * (len / far), seen = new Set();
+  const k0 = near * (len / far), seen = W ? null : new Set();
   const steps = Math.ceil(len / (TR_CELL * 0.25)) + 1;
+  let last = NaN;
   for (let i = 0; i <= steps; i++) {
     const t = (len * i) / steps, cx = Math.floor((_trO.x + ld.x * t) / TR_CELL), cz = Math.floor((_trO.z + ld.z * t) / TR_CELL), key = cx * 100003 + cz;
-    if (seen.has(key)) continue;
-    seen.add(key);
+    if (seen ? seen.has(key) : key === last) continue;
+    if (seen) seen.add(key); else last = key;
     const L = G.cells.get(key); if (!L) continue;
     for (let j = 0; j < L.length; j += 3) {
       const a = L[j] * 3, b = L[j + 1] * 3, c = L[j + 2] * 3;
@@ -2573,10 +2592,15 @@ export class CameraRig {
     let best = null, bc = Infinity;
     const ban = [], batches = TALKRAY512 && this.batches ? this._nearBatches(this.batches(), fi) : null;
     let prev = null;   // (CAMSCENE-613 w1: the last try's shot, kept if a later try finds none)
+    // (CAMSCENE-613 w2: a spot's batch rays to a face asked once a search: a spot is the same on every try, and the best
+    //  one is asked again after the loop; key: the spot's place in cands, the face's in [fi, ...oi])
+    const memo = CAMSCENE613W2 && batches?.length ? new Map() : null, NF = oi.length + 1;
+    const bOver = (ci, p, o, j) => { if (!memo) return this._batchOver(p, o, batches); const k = ci * NF + j; let v = memo.get(k); if (v === undefined) memo.set(k, (v = this._batchOver(p, o, batches))); return v; };
     for (let tries = 0; tries <= TR_TRIES; tries++) {
     if (best) prev = best;
     best = null; bc = Infinity;
-    for (const [ang, k, q, sg, c1, mx] of cands) {
+    for (let ci = 0; ci < cands.length; ci++) {
+      const [ang, k, q, sg, c1, mx] = cands[ci];
       if (c1 >= bc) break;
       const yw = line + sg * ang;
       if (Math.abs(angleDiff(fyaw, yw)) > FV_FACE) continue;   // (the face turned away from the lens)
@@ -2616,11 +2640,11 @@ export class CameraRig {
       if (c < bc) c += this._crowdIn(p, look, all, crowd) * CH_TALK_K_PART;
       let spl = 0;
       if (c < bc && poles.length) c += (spl = this._splitBy(p, look, fi, oi, poles)) * CH_TALK_K_HID;   // (PX-613C #13: as much as a face hidden)
-      if (c < bc && TALKCUT613 && batches?.length && this._batchOver(p, fi, batches)) c += CH_TALK_K_HID;   // (TALKCUT-613: the face behind a merged mesh: a clear spot first)
-      if (CAMSCENE613W1 && batches?.length) for (const o of inF) if (c < bc && this._batchOver(p, o, batches)) c += CH_TALK_K_HID;   // (CAMSCENE-613 w1: a listener in the frame behind one, as much)
-      if (c < bc) { bc = c; best = { pos: p.clone(), look: look.clone(), fav: F, split: spl, why: [ang, k, q, sg, mx, +c.toFixed(2)] }; }   // (why: for the tests)
+      if (c < bc && TALKCUT613 && batches?.length && bOver(ci, p, fi, 0)) c += CH_TALK_K_HID;   // (TALKCUT-613: the face behind a merged mesh: a clear spot first)
+      if (CAMSCENE613W1 && batches?.length) for (const o of inF) if (c < bc && bOver(ci, p, o, 1 + oi.indexOf(o))) c += CH_TALK_K_HID;   // (CAMSCENE-613 w1: a listener in the frame behind one, as much)
+      if (c < bc) { bc = c; best = { pos: p.clone(), look: look.clone(), fav: F, split: spl, ci, why: [ang, k, q, sg, mx, +c.toFixed(2)] }; }   // (why: for the tests)
     }
-    if (!best || !batches?.length || tries === TR_TRIES || !(this._batchOver(best.pos, fi, batches) || (CAMSCENE613W1 && oi.some((o) => this._batchOver(best.pos, o, batches))))) break;
+    if (!best || !batches?.length || tries === TR_TRIES || !(bOver(best.ci, best.pos, fi, 0) || (CAMSCENE613W1 && oi.some((o, j) => bOver(best.ci, best.pos, o, j + 1))))) break;
     ban.push(best.pos.clone());
     }
     // (where everyone stood for it: _talkShot looks again once, FV_CHECK s on)
@@ -2628,7 +2652,7 @@ export class CameraRig {
     if (best) best.at = all.map((p) => [p.x, p.z]);
     // (CAMSCENE-613 w1: every try still has a face in it behind a merged mesh: said, so the caller may take the plain
     //  two-shot of them all if that one sees every face: 'face', the favoured one's; 'listener', another's)
-    if (best && CAMSCENE613W1 && batches?.length) best.hidBatch = this._batchOver(best.pos, fi, batches) ? 'face' : oi.some((o) => this._batchOver(best.pos, o, batches)) ? 'listener' : null;
+    if (best && CAMSCENE613W1 && batches?.length) best.hidBatch = bOver(best.ci, best.pos, fi, 0) ? 'face' : oi.some((o, j) => bOver(best.ci, best.pos, o, j + 1)) ? 'listener' : null;
     return best;
   }
   // PX-613C #13: the thin uprights near a talk that could stand between its faces (see TALKSPLIT613C), once a search
@@ -2701,9 +2725,10 @@ export class CameraRig {
     if (!TALKCUT613 || !list?.length || !p) return list;
     const out = [];
     for (const m of list) {
-      const g = m.geometry; if (!g.boundingBox) g.computeBoundingBox();
-      _trBox.copy(g.boundingBox).applyMatrix4(m.matrixWorld);
-      if (p.x > _trBox.min.x - TC_NEAR && p.x < _trBox.max.x + TC_NEAR && p.z > _trBox.min.z - TC_NEAR && p.z < _trBox.max.z + TC_NEAR) out.push(m);
+      let bx = _trBox;
+      if (CAMSCENE613W2) bx = trWorld(m).box;   // (CAMSCENE-613 w2: the kept world box)
+      else { const g = m.geometry; if (!g.boundingBox) g.computeBoundingBox(); _trBox.copy(g.boundingBox).applyMatrix4(m.matrixWorld); }
+      if (p.x > bx.min.x - TC_NEAR && p.x < bx.max.x + TC_NEAR && p.z > bx.min.z - TC_NEAR && p.z < bx.max.z + TC_NEAR) out.push(m);
     }
     return out;
   }
