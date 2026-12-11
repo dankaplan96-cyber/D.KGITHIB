@@ -152,7 +152,8 @@ export class Ch17Evidence {
         h.act?.('use', 0.5, null, 0.3);
         const first = !f.c17_ev_heard; f.c17_ev_heard = true;
         const tull = this.epi.npc('p68_guard');
-        this.say([[tull?.present ? 'p68_guard' : 'hero', tull?.present ? 'c17_ev_gd_hear' : 'c17_ev_gd1']], () => { if (first) g.hud.toast('tut_discreet', { k: g.hud.key('b4') }, 4200); g.save(false); });
+        const tip = () => { if (first) g.hud.toast('tut_discreet', { k: g.hud.key('b4') }, 4200); g.save(false); };
+        if (tull?.present) this.say([['p68_guard', 'c17_ev_gd_hear']], tip); else tip();
         return true;
       }
       case 'c17e_press': {

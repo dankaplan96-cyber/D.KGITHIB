@@ -4105,6 +4105,226 @@
    "ch": "home",
    "id": "chair",
    "key": "c17_rt_chair2"
+  },
+  {
+   "ch": "home",
+   "id": "hero",
+   "key": "c17_ev_tw_mw"
+  },
+  {
+   "ch": "home",
+   "id": "hero",
+   "key": "c17_ev_card_again"
+  },
+  {
+   "ch": "home",
+   "id": "hero",
+   "key": "c17_ev_bk_again"
+  },
+  {
+   "ch": "home",
+   "id": "hero",
+   "key": "c17_ev_tw_bk"
+  },
+  {
+   "ch": "home",
+   "id": "hero",
+   "key": "c17_ev_tw_lk1"
+  },
+  {
+   "ch": "home",
+   "id": "hero",
+   "key": "c17_ev_tw_lk2"
+  },
+  {
+   "ch": "home",
+   "id": "hero",
+   "key": "c17_ev_tw_order"
+  },
+  {
+   "ch": "home",
+   "id": "hero",
+   "key": "c17_ev_tw_sneak"
+  },
+  {
+   "ch": "home",
+   "id": "hero",
+   "key": "c17_ev_tw_ask"
+  },
+  {
+   "ch": "home",
+   "id": "hero",
+   "key": "c17_ev_press_look"
+  },
+  {
+   "ch": "home",
+   "id": "hero",
+   "key": "c17_ev_press_open"
+  },
+  {
+   "ch": "home",
+   "id": "hero",
+   "key": "c17_ev_press_teach"
+  },
+  {
+   "ch": "home",
+   "id": "hero",
+   "key": "c17_ev_blow"
+  },
+  {
+   "ch": "home",
+   "id": "hero",
+   "key": "c17_ev_solved"
+  },
+  {
+   "ch": "home",
+   "id": "hero",
+   "key": "c17_ev_tw_file"
+  },
+  {
+   "ch": "home",
+   "id": "hero",
+   "key": "c17_ev_end1"
+  },
+  {
+   "ch": "home",
+   "id": "p68_merrow",
+   "key": "c17_ev_mw1"
+  },
+  {
+   "ch": "home",
+   "id": "p68_merrow",
+   "key": "c17_ev_mw2"
+  },
+  {
+   "ch": "home",
+   "id": "p68_merrow",
+   "key": "c17_ev_mw_again"
+  },
+  {
+   "ch": "home",
+   "id": "p68_merrow",
+   "key": "c17_ev_mw_warm"
+  },
+  {
+   "ch": "home",
+   "id": "p68_lock",
+   "key": "c17_ev_lk1"
+  },
+  {
+   "ch": "home",
+   "id": "p68_lock",
+   "key": "c17_ev_lk2"
+  },
+  {
+   "ch": "home",
+   "id": "p68_lock",
+   "key": "c17_ev_lk3"
+  },
+  {
+   "ch": "home",
+   "id": "p68_lock",
+   "key": "c17_ev_lk_gate"
+  },
+  {
+   "ch": "home",
+   "id": "p68_lock",
+   "key": "c17_ev_lk4"
+  },
+  {
+   "ch": "home",
+   "id": "p68_lock",
+   "key": "c17_ev_lk_again"
+  },
+  {
+   "ch": "home",
+   "id": "p68_guard",
+   "key": "c17_ev_gd1"
+  },
+  {
+   "ch": "home",
+   "id": "p68_guard",
+   "key": "c17_ev_gd2"
+  },
+  {
+   "ch": "home",
+   "id": "p68_guard",
+   "key": "c17_ev_gd_o1"
+  },
+  {
+   "ch": "home",
+   "id": "p68_guard",
+   "key": "c17_ev_gd_o2"
+  },
+  {
+   "ch": "home",
+   "id": "p68_guard",
+   "key": "c17_ev_gd_o3"
+  },
+  {
+   "ch": "home",
+   "id": "p68_guard",
+   "key": "c17_ev_gd_hear"
+  },
+  {
+   "ch": "home",
+   "id": "p68_guard",
+   "key": "c17_ev_gd_after"
+  },
+  {
+   "ch": "home",
+   "id": "chair",
+   "key": "c17_ev_ch_o1"
+  },
+  {
+   "ch": "home",
+   "id": "chair",
+   "key": "c17_ev_ch_o_again"
+  },
+  {
+   "ch": "home",
+   "id": "chair",
+   "key": "c17_ev_heatfirst"
+  },
+  {
+   "ch": "home",
+   "id": "chair",
+   "key": "c17_ev_end6"
+  },
+  {
+   "ch": "home",
+   "id": "chair",
+   "key": "c17_ev_rt_done"
+  },
+  {
+   "ch": "home",
+   "id": "councilB",
+   "key": "c17_ev_se_o"
+  },
+  {
+   "ch": "home",
+   "id": "councilB",
+   "key": "c17_ev_end2"
+  },
+  {
+   "ch": "home",
+   "id": "c17_mayor",
+   "key": "c17_ev_my_o"
+  },
+  {
+   "ch": "home",
+   "id": "c17_mayor",
+   "key": "c17_ev_end4"
+  },
+  {
+   "ch": "home",
+   "id": "mira",
+   "key": "c17_ev_end3"
+  },
+  {
+   "ch": "home",
+   "id": "c17_esmer",
+   "key": "c17_ev_end5"
   }
  ],
  "speaker": {},
@@ -4692,6 +4912,11 @@
    "keys": "^c17_cap_later(_sub)?$",
    "file": "src/game/story/ch17entry.js",
    "why": "CH17-ENTRY: an on-screen time caption, not speech"
+  },
+  {
+   "keys": "^c17_ev_(card[12]|bk_(tides|stones|locks)|file[1-3])$",
+   "file": "src/game/story/ch17evidence.js",
+   "why": "CH17-EVIDENCE: the catalogue's card, FunFrock's margin notes and the survey file's pages (['narrator', ...]): read, not spoken"
   }
  ],
  "shared": [

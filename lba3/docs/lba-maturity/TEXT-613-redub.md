@@ -239,3 +239,64 @@ the council's table, and her line when talked to again while the pipe is mended 
 once the row is warm, in place of his "too cold to stand up"). Not dubbed: the objective
 (`c17_obj_heat2`, `_heat3`, `_heat_tell`, `_heat_ok`), the journal (`c17_j_heat_done`), the item (`it_c17pipe`,
 `itd_c17pipe`) and the Hint's lines (`h17_*`).
+
+## CH17-EVIDENCE (chapter 17, the evidence thread to the chapter's end, 11.12)
+
+New lines of `CH17-EVIDENCE.md`, in `src/game/text/ch17evidence.js` (Hebrew in `text/he/ch17evidence.js`). Every spoken
+line below is listed in `tools/voices/dub-lines.json` (`lines`, under `home`). Not recorded. Under `?ch1718=old` or
+`?principal68=old` none of them is said.
+
+| Manifest name | Text file | Speaker | New English |
+|---|---|---|---|
+| `c17_ev_tw_mw` (new) | ch17evidence.js | hero | Merrow, did FunFrock ever borrow books from here? |
+| `c17_ev_mw1` (new) | ch17evidence.js | p68_merrow | Borrow? He wrote in them. In ink. Three books, and I know which, because I catalogued the damage. |
+| `c17_ev_mw2` (new) | ch17evidence.js | p68_merrow | The catalogue is by the far wall. Look under F. |
+| `c17_ev_mw_again` (new) | ch17evidence.js | p68_merrow | Under F, in the catalogue. Read his notes if you must. Don't add any. |
+| `c17_ev_mw_warm` (new) | ch17evidence.js | p68_merrow | Something knocked under the floor, and the radiators went warm. First time in twelve years. |
+| `c17_ev_card_again` (new) | ch17evidence.js | hero | Three books: by the ladder, left of the middle, and by the door. |
+| `c17_ev_bk_again` (new) | ch17evidence.js | hero | His note's still there. Merrow will never forgive him. |
+| `c17_ev_tw_bk` (new) | ch17evidence.js | hero | A survey, a cabinet with a two-part key, and a small B. Brannoc made that lock. |
+| `c17_ev_tw_lk1` (new) | ch17evidence.js | hero | Brannoc, there's a records cabinet in FunFrock's old guardroom. The lock has a small B on it. |
+| `c17_ev_lk1` (new) | ch17evidence.js | p68_lock | The cabinet. Two halves to its key: one for the officer, one for the guard. FunFrock trusted nobody with both. |
+| `c17_ev_lk2` (new) | ch17evidence.js | p68_lock | So tell me. What's behind this one? |
+| `c17_ev_tw_lk2` (new) | ch17evidence.js | hero | A survey from twelve years ago. The council needs it to hear Vesk fairly. |
+| `c17_ev_lk3` (new) | ch17evidence.js | p68_lock | A fair hearing. That's the best thing anyone has ever wanted from one of my locks. |
+| `c17_ev_lk_gate` (new) | ch17evidence.js | p68_lock | You'll want the gate first. Here's its key too. Same hand, same file. |
+| `c17_ev_lk4` (new) | ch17evidence.js | p68_lock | And the officer's half. The guard's half hangs in Tull's sentry box. He'll want a signed order. Or he won't hear you, if you're quiet about it. |
+| `c17_ev_lk_again` (new) | ch17evidence.js | p68_lock | Two halves, one cabinet. Mind you don't drop mine down a drain. |
+| `c17_ev_gd1` (new) | ch17evidence.js | p68_guard | The guard's half? It hangs in my box, and there it stays. I'd need a signed order. |
+| `c17_ev_gd2` (new) | ch17evidence.js | p68_guard | Twelve years, and nobody has signed me a thing. |
+| `c17_ev_tw_ask` (new) | ch17evidence.js | hero | Corporal Tull won't part with his half of the key without a signed order. |
+| `c17_ev_ch_o1` (new) | ch17evidence.js | chair | Then he shall have one. |
+| `c17_ev_se_o` (new) | ch17evidence.js | councilB | Signed for Zeelich. |
+| `c17_ev_my_o` (new) | ch17evidence.js | c17_mayor | And for Citadel. The first thing we've agreed on all day. |
+| `c17_ev_ch_o_again` (new) | ch17evidence.js | chair | Take the corporal our order. He's waited long enough for one. |
+| `c17_ev_tw_order` (new) | ch17evidence.js | hero | An order for you, Corporal. Signed by the joint council. |
+| `c17_ev_gd_o1` (new) | ch17evidence.js | p68_guard | Signed? By both worlds? |
+| `c17_ev_gd_o2` (new) | ch17evidence.js | p68_guard | 'Release the guard's half to Twinsen.' Two seals and a proper signature. Twelve years I've waited for one of these. |
+| `c17_ev_gd_o3` (new) | ch17evidence.js | p68_guard | Take it off the hook yourself. I'm going to frame this. |
+| `c17_ev_gd_hear` (new) | ch17evidence.js | p68_guard | Halt! ...Oh, it's you. That hook is the guard's business. |
+| `c17_ev_tw_sneak` (new) | ch17evidence.js | hero | Sorry, Corporal. You'll get it back. |
+| `c17_ev_gd_after` (new) | ch17evidence.js | p68_guard | Funny. I'd have sworn there was a key on that hook. ...Nobody ordered me to count them. |
+| `c17_ev_press_look` (new) | ch17evidence.js | hero | A records cabinet, FunFrock's. Two keyholes: one says OFFICER, one says GUARD. |
+| `c17_ev_press_open` (new) | ch17evidence.js | hero | Both halves turn together. Three taps, and three gauges over them. |
+| `c17_ev_press_teach` (new) | ch17evidence.js | hero | Each outer tap has a pipe to the gauge above it. And every tap feeds the middle gauge. |
+| `c17_ev_blow` (new) | ch17evidence.js | hero | Too much for the middle gauge. It takes from all three taps, so they add up. |
+| `c17_ev_solved` (new) | ch17evidence.js | hero | All three in the green. Hear that? Heat's going down the old line to the Library, and the drawer's come loose. |
+| `c17_ev_tw_file` (new) | ch17evidence.js | hero | That's the first half of Vesk's figures. He copied them from here and carried on. |
+| `c17_ev_heatfirst` (new) | ch17evidence.js | chair | The survey? Good. Keep it until this room is warm enough to read in. The harbour row first. |
+| `c17_ev_end1` (new) | ch17evidence.js | hero | FunFrock's first survey, from the cabinet in his old headquarters. Twelve years old. |
+| `c17_ev_end2` (new) | ch17evidence.js | councilB | That's the first half of Vesk's figures. Line for line, in FunFrock's hand. |
+| `c17_ev_end3` (new) | ch17evidence.js | mira | And the last line: every house, or one great shield. Not both. Twelve years, and nobody told us. |
+| `c17_ev_end4` (new) | ch17evidence.js | c17_mayor | Well. Now he can explain it to our faces. |
+| `c17_ev_end5` (new) | ch17evidence.js | c17_esmer | My crews built from those figures. They will want to hear him too. |
+| `c17_ev_end6` (new) | ch17evidence.js | chair | The room is warm and the file is on the table. Tomorrow we hear him. |
+| `c17_ev_rt_done` (new) | ch17evidence.js | chair | Tomorrow, then. Vesk will be polite. We'll be fair. |
+
+44 new spoken lines: Twinsen 16, Merrow (`p68_merrow`) 4, Brannoc (`p68_lock`) 6, Corporal Tull
+(`p68_guard`) 7, Amaru (`chair`) 5, Sela (`councilB`) 2, Mayor Bertol (`c17_mayor`) 2, Mira 1, Delegate Vatta
+(`c17_esmer`) 1. Read, not spoken (in `dub-lines.json` `silent`): the catalogue's card (`c17_ev_card1`, `_card2`),
+FunFrock's three margin notes (`c17_ev_bk_tides`, `_stones`, `_locks`) and the survey's pages (`c17_ev_file1` to
+`_file3`). Not dubbed: the objective (`c17_obj_ev*`, `c17_obj_head_done`), the journal (`c17_j_ev*`), the items
+(`it_c17halfA`, `it_c17halfB`, `it_c17order`, `it_c17file` and their `itd_`), the prompt `c17_p_quiet` and the Hint's
+lines (`h17e_*`). HQ-613's dubbed lines (`p68_hq_*`) are unchanged.
