@@ -173,9 +173,9 @@ Object.assign(STR.en, {
   h18_l_dir: 'The council is ready for your last word.',
   h18_l_place: "Councillor Amaru, in the middle of the council's table.",
   h18_l_sol: 'Talk to Amaru and choose your last word. Each choice leads to a verdict.',
-  h18_e_dir: "The hearing is over. Nothing is waiting on you; look in on whoever you like.",
+  h18_e_dir: "The hearing is over. Vesk is where the verdict put him.",
   h18_er_place: 'Vesk works behind the water counter in the embassy, with a council guard beside him.',
   h18_ep_place: "Vesk waits by the envoy's office door in the embassy.",
   h18_ej_place: "Vesk is back in his cell in Zeelich's council house.",
-  h18_e_sol: 'There is nothing to solve here. Walk around and see how people are doing.',
+  h18_e_sol: 'The hearing needs nothing more from you. Look in on Vesk, or see how people are doing.',
 });

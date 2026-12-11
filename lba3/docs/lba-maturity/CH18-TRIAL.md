@@ -11,8 +11,9 @@ no `c18_` flag is read or written.
 0. **The rest.** After the end of chapter 17, the step under chapter 17's head reads "tell Envoy Zuri in the embassy's
    hall when you're ready". Zuri, at his chair: "The council hears Vesk in the morning. There's a bunk upstairs whenever
    you're ready, and the stove works now." A menu, "The hearing": "Rest, and come down for the hearing in the morning",
-   or Cancel (not yet). Nothing else waits on it: chapter 17's optional coda (the list and the stall on an old save)
-   stays open.
+   or Cancel (not yet). Nothing else waits on it. On an old save where chapter 17's coda (the list and the stall) was
+   never done, it waits through the hearing (the council answers with hearing lines; the coda's own words do not break
+   in) and comes back after the verdict: its steps under the verdict's head, its stars and Hint, Mira's talk.
 1. **The morning** (`c18_on`). The card "Chapter 18 / The Judgement" (the number is chapter 17's plus one). "(The next morning. The benches are full before the doors open. Vesk arrives between two council
    guards.)" A second row of public benches stands behind the first. Zoé and Arthur sit on the front bench left of the
    aisle; on the right Wenna and Jory where Jory woke (else Grumm and Ondine), and Grumm and Ondine behind. Vesk stands
@@ -87,7 +88,7 @@ other testimony that it was a choice, not a mistake.
 | the morning talk | "The Judgement: Vesk's hearing in the embassy's hall" + "Speak with Vesk before the hearing opens" | Vesk | as above | `c18:v` |
 | the testimonies | the three matters, each with its witness, ticked when heard | each witness not heard (Wenna or Jory: whoever is present) | `c18_j_open`, then one line per testimony heard (what was said) | `c18:dh`/`dg`, `pj`/`pz`, `f` (the first not heard) |
 | the last word | + "Give Councillor Amaru your last word" | Amaru | `c18_j_plea` | `c18:l` |
-| done | "The Judgement: the council has given its verdict" + the verdict | none | the verdict's line (five variants) | chapter 17's coda if any is left, else `c18:e<verdict>`: nothing is waiting; where Vesk is now (no solution needed) |
+| done | "The Judgement: the council has given its verdict" + the verdict | none | the verdict's line (five variants) | chapter 17's coda if any is left, else `c18:e<verdict>`: the hearing is over; where Vesk is now |
 
 On the island outside the hall the star is the hall's door. The trial's stars and Hint outrank chapter 17's coda while
 the trial is open. Nothing is timed.
@@ -155,9 +156,9 @@ light, texture or animation. No character made heavier; nobody's hair touched.
 
 Evidence: automated runtime only (SwiftShader). Nobody played it.
 
-`tests/ch18trial.mjs` (one browser, `SERVE=1 node tests/ch18trial.mjs`, 1280x720): **28/28 PASS** (11.12, third run;
-the first two runs failed only on the probe's own checks: the seated-pose field, Zoé correctly at home on Twinsun, and
-"no Hint after the verdict" before the after-verdict Hint was added).
+`tests/ch18trial.mjs` (one browser, `SERVE=1 node tests/ch18trial.mjs`, 1280x720): **30/30 PASS** (11.12, fourth run;
+runs 1 and 2 failed only on the probe's own checks: the seated-pose field, Zoé correctly at home on Twinsun, and
+"no Hint after the verdict" before the after-verdict Hint was added; run 3, 28/28, before section 9 below).
 
 - An old save at `c17_done` (no `c18_` flag) loads; the rest step, the envoy's star and Hint; nothing of the trial.
 - The envoy, the menu, the morning: the card, the narrator, Zoé's fallback line; the benches shown with colliders on;
@@ -172,6 +173,10 @@ the first two runs failed only on the probe's own checks: the seated-pose field,
 - A saved plea (defend) with no verdict: the verdict plays on walking in → partial.
 - Staged `wk_awake` + `c3_veskHelped` (expanded campaign): Wenna and Jory seated, named in the steps; their testimony;
   Vesk's own drill testimony.
+- An old `c17_done` save with the water list never written (chapter 17's coda optional there): the verdict plays with
+  no coda line breaking in; afterwards the list's step, star and Hint are back, and Mira gives her word on the book
+  (before this fix the council's hearing lines answered Mira for good after the verdict, so that list could never be
+  written).
 - `?ch18=old`: the mid-trial save loads as chapter 17's end; no benches, no hearing, no `c18_` write.
 - `verdictOf`: every row of the table above.
 
@@ -184,6 +189,13 @@ Pictures (`captures/ch18trial/`, 1280x720, for review, not judged by the probe):
 `verdict-repair.jpg`, `verdict-partial.jpg`.
 
 ## Open
+
+- Pictures, for the owner: in `verdict-prison.jpg` Vesk is turned toward the door, not the table; in
+  `verdict-partial.jpg` the objective box is not on screen; in `verdict-repair.jpg` Twinsen hides part of Vesk and a
+  guard.
+- Chapter 17's probes (`ch17restore.mjs`, `ch17evidence.mjs`, `ch17council.mjs`) were not re-run. By reading their
+  checks at `c17_done` (the objective still has "hears Vesk tomorrow", the Hint is not chapter 17's), none should
+  change, but that is not run evidence.
 
 - Part 2: the celebration and the new end cards (read `c18Verdict(flags)`); the end card's Vesk line, Baldino's
   (`ep_baldino_vesk`) and Tolli's lines and Vesk's cell talk (`ep_vc_*`, written for "waiting for the judgement") are

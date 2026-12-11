@@ -206,7 +206,8 @@ export class Ch18Trial {
   // one line each while the hearing is on
   idle(id, c) {
     const k = {
-      vesk: 'c18_vk_wait', [GUARD]: 'c18_gd_wait', [GUARD2]: 'c18_g2_wait', mira: 'c18_mi_rt', c17_mayor: 'c18_my_rt', c17_esmer: 'c18_es_rt',
+      vesk: 'c18_vk_wait', [GUARD]: 'c18_gd_wait', [GUARD2]: 'c18_g2_wait', mira: this.f.c17_wl_done ? 'c18_mi_rt' : null,   // (an old save with the list not written: her own talk, the list)
+      c17_mayor: 'c18_my_rt', c17_esmer: 'c18_es_rt',
       [ENVOY]: 'c18_env_rt', councilB: 'c18_se_rt', [GRUMM]: 'c18_gr_rt', [ONDINE]: 'c18_ond_rt',
       [ZOE]: this.joryOn() || !this.heard(T_P) ? 'c18_zoe_wait' : 'c18_zoe_after',
       [ARTHUR]: this.all() ? 'c18_ar_2' : 'c18_ar_1',
@@ -224,7 +225,9 @@ export class Ch18Trial {
       if (room === 'zcell') return v === 'prison' ? false : c(['c18_gd_cell_out']);
       return c([v === 'repair' && !this._keep ? 'c18_gd_after_r' : 'c18_gd_wait']);
     }
-    if (COUNCIL.has(id)) return this.idle(id, c);
+    // (the rest of the council: a line only while the hearing's scene holds; then their own talk, so an old save's
+    //  unfinished coda (Mira's list, ch17restore.js) is reachable again)
+    if (COUNCIL.has(id)) return this._keep ? this.idle(id, c) : false;
     if (this.place(id) === undefined) return false;   // (the audience at home: their own lines)
     if (id === ZOE) return c([f.c18_paid === 'zoe' ? 'c18_zoe_after' : 'c18_zoe_done']);
     if (id === ARTHUR) return c(['c18_ar_after']);

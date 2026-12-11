@@ -280,7 +280,7 @@ export class Ch17Entry {
   head() {
     if (!this.on() || !P68 || !this.f.c17_council_open) return '';
     const e = this.epi;
-    if (this.c18.active()) return this.c18.head(e);   // (CH18-TRIAL: chapter 18's own, from its morning)
+    if (this.c18.active()) return this.c18.head(e) + (this.f.c18_done && !(this.f.c17_wl_done && this.f.c17_st_done) ? this.rs.sub(e) : '');   // (CH18-TRIAL: chapter 18's own, from its morning; after the verdict the list and the stall again, if an old save left them)
     return e.goal(this.f.c17_done ? 'c17_obj_head_done' : 'c17_obj_head') + this.heat.sub(e) + this.rs.sub(e) + this.ev.sub(e) + this.c18.step(e);   // (CH18-TRIAL: the rest's step after the end)   // (CH17-HEAT: the heat's step follows its breaks; CH17-EVIDENCE: the evidence's)
   }
   markers() {

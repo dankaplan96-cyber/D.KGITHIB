@@ -218,6 +218,17 @@ is('staged (wk_awake, the expanded campaign; c3_veskHelped): Wenna and Jory on t
 const j2 = await ev(() => { const w = T.talk('bl_wenna'); const v = T.talk('vesk'); return { w, v, f: T.flags(), j: T.journal() }; });
 is('Wenna and Jory: no regulators, the lower row (not the cradles: not his doing); Vesk: one hand on the heat. Vesk himself on the drill: he reads the shield every morning', j2, (v) => ['c18_tw_pj', 'c18_we_p1', 'c18_jo_p1', 'c18_vk_pj', 'c18_se_pj'].every((k) => v.w.said.includes(k)) && ['c18_tw_dh', 'c18_vk_d1', 'c18_vk_d2', 'c18_ch_dh'].every((k) => v.v.said.includes(k)) && v.f.t === 3 && v.f.paid === 'jory' && v.f.drill === 'vesk' && v.j.keys.includes('c18_j_dh'));
 
+// ---------------------------------------------------------------- 9. an old c17_done save with the list never written (the
+//    coda optional there, ch17restore.mjs): through the hearing to the verdict; then the list is reachable again
+await reopen(withFlags(S2, { c17_wl_intro: false, c17_wl_t: 0, c17_wl_done: false, c17_wl_by: null, c17_st_heard: false, c17_st_pick: null, c17_st_done: false, c18_plea: 'accuse' }));
+await ready(['chair', 'councilB', 'vesk', 'mira']);
+await page.waitForFunction(() => game.flags.c18_done, null, { timeout: 60000 }).catch(() => {});
+const k1 = await ev(() => { P.settle(); const n0 = T.said.length; const a = T.talk('mira'); return { said: T.said.slice(0, n0), a, f: T.flags(), obj: T.obj() }; });
+const k2 = await ev(() => { T.free(); T.out(); T.run(1); P.settle(); T.into(); T.run(2); P.settle(); const n0 = T.said.length; const m = T.talk('mira'); return { m, auto: T.said.slice(0, n0), f: T.flags(), obj: T.obj(), hint: T.hint(), stars: T.stars(), wl: !!game.flags.c17_wl_intro }; });
+is('an old save with the list never written: the verdict plays (prison) with no coda line breaking in; after it the step "the water list" is back and Mira, talked to, gives her own word on the book', { k1 }, (v) => v.k1.f.v === 'prison' && v.k1.f.done && /water list: hear three families/.test(v.k1.obj) && !v.k1.said.includes('c17_rs_mi1') && v.k1.a.said.includes('c17_rs_mi1'));
+is('... walking out and in: Mira\'s word on the book (by herself or talked to), not a hearing line; the Hint and a star are the list\'s, not the generic', k2, (v) => v.wl && ![].concat(v.m?.said || []).some((k) => /^c18_/.test(k)) && /water list/.test(v.obj) && !!v.hint && !/^gen:|^c18:/.test(v.hint.id) && v.stars.length > 0);
+await ev(() => T.free());
+
 // ---------------------------------------------------------------- 8. ?ch18=old on S1 (mid-trial)
 const Lo = await reopen(S1, '?nocine&ch18=old');
 await page.waitForFunction(() => game.scene.getObjectByName('p68kits'), null, { timeout: 180000 }).catch(() => {});
