@@ -40,8 +40,17 @@ Marks:
 | Lighthouse: lighttop | Understand from the base how to go up; see the area up top | works | A glazed lamp room with the light and a radio. The door passes in chapters 14 and 17. In the walk-in check all five starts were blocked by something in front of the door, but the door works. The light's reaction to each state: not verified. |
 | Pump room: pumproom | (chapter 1: a new pipe with a fresh clamp behind a brick pillar; is it the room of `room_pumproom`) | works | `room_pumproom` = "Mill Lane pump room", the brief's suspicion. The room is dressed (the fitters' bench, the diagram, three pipes, the bypass, the pump). The new copper pipe with its brass collars runs behind the brick pier. Its dark is the owner's own request (P166, PUMPROOM-277). Not thin. |
 
-### Chapters 1, 2, 8 and 10 (the brief's sequences)
-These have not been checked against a continuous save yet. The door sweep sets the chapter by its flags, not by its chain of flags.
+### The six checks that were open (12.12, second round)
+Scripts (not committed): `lba3-bench/polish-c3/checks3.mjs`, `pharm2.mjs`, `evacload.mjs`.
+
+| Check | Mark | Evidence |
+|---|---|---|
+| The tap after the cellar (`pr_tap`) | works | New game. The kitchen tap is tried (`h_tap`): `pr_tap` is set and the pipe stops knocking. Then down to the cellar and back: `pr_tap` stays set, and the tap again gives the "already tried" line (`prh_tap_2`), not the first. Nothing in the code clears `pr_tap`. |
+| The port windows, each its own trip, both ways | works | **Code:** `travel.js` edges. The terminal's counter sells only the ship (Zeelich, Ballastra). The ferry leaves only from the quay (`citadel_ferry` ↔ `desert_ferry` / `p68_pier`). The ticket office sells a cabin ticket, taken on any ferry crossing, in either direction (`shops.js`). The way in from the deck by the gate is always open (arrivals). **Run:** `tests/spaceport-3.mjs` PASS (15): ch2's form at the counter, the gate, Save & quit at both ends, and the older save's second way in. |
+| The pharmacy counter | works | The pharmacist answers (`p_shop`) from in front of the counter (40 floor cells) and from the staff side behind it. Walking straight at her from either side, he stops 0.85 m from her: never inside her. Seen: she steps 0.7–1 m when he walks into her. |
+| The lighthouse from the yard | **partial** | Four ground spots in the yard and on its path toward the lighthouse, in the default (follow) camera, facing it. The lighthouse is above the frame's top edge in all four (NDC y 1.65–2.2), about 60 m off, and the house stands in the line from the door. It shows only from higher up (from the roof, in a misplaced shot). The pictures are in `polish-c3/checks/yardg*.jpg`. |
+| Ch8 evacuation, one family home → safe place | works (the main chain) | `tests/chapter8.mjs` PASS (22): Zoé's three hill farms to the lighthouse. Bram, Hedda and Tobin from the lane are told, walk to the landing and board the list cart. The pump room's culvert. Vesk in the control room. The ship. **Loads in the middle:** five ch8 saves (`base-11`, `base-11-town`, `base-11-relay`, `new-11-town`, `new-11-landing`) continue in play with their objective and 0 page errors. **Early control room:** the scene there runs only after the relay (`c8_relay`), so going in early skips nothing. **Not checked:** followers lost across a region change; a door blocked. |
+| Ch10, the regulator in the shelter | works (the chain) | `tests/exp-throttle.mjs` PASS (29): the register explains crate 212/3 and the B-7. The wrong attempt at the flange. The band turned to green by the gauge's notch (no colour needed). Oren's lever, and Gilbert takes the hand (he stands at the riser while he speaks). **Not checked by eye:** the pipe shaking over the bunks. |
 
 ## Candidates to fix (Citadel)
 No blocker, wrong load or doubled door was found. Of the three rooms first thought thin, two were not:
@@ -53,12 +62,11 @@ No blocker, wrong load or doubled door was found. Of the three rooms first thoug
    - The outlet runs low along the east wall to a railed shaft in the floor: "TO THE MAINS", a ladder, its cover chained back.
    - The wheels, the board, Mira's place and the relay are untouched.
    - `tests/stuck-sweep.mjs` ONLY=valves passed both ways (new and `?wpvalves=old`): 594 cells, 0 trapped, 0 notches.
-2. **Not verified, to check before building:**
-   - the windows at the port;
-   - the pharmacy counter;
-   - the lighthouse from the yard;
-   - the evacuation (ch8) with one family from home to a safe place;
-   - ch10's throttle in the shelter;
-   - the tap after returning from the cellar.
+2. **The lighthouse from the yard:** not seen in the play camera. Possible ways, for the owner or the cloud to choose:
+   - the lamp's beam reaching into the frame at dusk;
+   - a clear line from the yard's south corner;
+   - leave it as it is.
+
+   Nothing built.
 
 Not measured: frame timings (§ח.4). The owner set measurements aside on 10.12.
