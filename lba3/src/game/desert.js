@@ -46,7 +46,7 @@ import { AWNING317, KNOB_IN, knobGeo, capGeo, capH, site } from './fittings.js';
 import { POLE512_OLD } from './signface512.js';   // (POLE-512: the wind pump's legs end under its deck)
 import { Plume } from '../engine/softfx.js';
 import { dressCamp, dressPost, tinted, tintedBatch, Wd } from './desertdress.js';
-import { buildPolish1, dp1Height, dp1Clear, dp1SaneSpot } from './desertpolish1.js';   // (DESERT-POLISH-1: the harbour square, the cemetery and the School's side path; ?desertpolish1=old)
+import { buildPolish1, dp1Height, dp1Clear, dp1SaneSpot, dp1Square } from './desertpolish1.js';   // (DESERT-POLISH-1: the harbour square, the cemetery and the School's side path; ?desertpolish1=old)
 import { buildOldPlaces, pavedAt, rillAt, coveAt, OLD_ROCKS, COURT, COURT_ROCKS, courtAt, courtClear, schoolDoorwayAt, SCHOOL_DOOR } from './desertold.js';
 import { buildTestStand, buildSteamDrive } from './teststand.js';
 import { D73, PORT_LUDO, BALDINO, pierSignTex, oldBoards } from './desert73.js';   // (DESERT-73, ?desert73=new: Port Ludo, the Hacienda)
@@ -87,6 +87,11 @@ function baldinoOut(x, z) {
 }
 // (KESH-ORIG, MAP-ORIG: LBA2's Kesh has paved grey streets and a paved plaza, and a paved strip along the quay: the
 //  plaza's core and the street west to the quay (the first track's stretch), 0..1)
+// WORLD-POLISH (the desert's next round, 12.12: "the square's paving comes out the same grey as the street"): Port Ludo's
+// harbour square (desertpolish1.js SQUARE) in warm, worn sandstone flags, a little uneven slab to slab, not Kesh's grey
+// street stone; the street keeps its grey. ?wpapave=old: grey, as before
+const WPA_PAVE = !(typeof location !== 'undefined' && /[?&]wpapave=old\b/.test(location.search));
+const PAVE_OLD = [new THREE.Color('#f0b878'), new THREE.Color('#c08050')];
 function keshPave(x, z, m = 0) {   // (m: the paving grown by m metres, PATHS-140B: the shore's rock kept that far off it)
   const core = smoothstep(VILLAGE.r - 3 + m, VILLAGE.r - 7 + m, Math.hypot(x - VILLAGE.x, z - VILLAGE.z));
   let street = 0;
@@ -384,6 +389,8 @@ function colorFn(x, z, h, slope, c) {
   if (pv > 0) c.lerp(COL.pave, pv * 0.85);   // (the School's plaza and rim walk, the compound's yard)
   const kp = keshPave(x, z);
   if (kp > 0) c.lerp(COL.keshPave, kp * 0.9);   // (KESH-ORIG: Kesh's grey stone paving)
+  const sq = WPA_PAVE ? dp1Square(x, z) : 0;   // (WORLD-POLISH, the desert's next round: Port Ludo's square in its own warm old flags)
+  if (sq > 0) { const i = Math.floor((x + z * 0.18) / 1.15), j = Math.floor((z - x * 0.18) / 0.95), r = Math.abs(Math.sin(i * 127.1 + j * 311.7) * 43758.5) % 1; c.lerp(PAVE_OLD[0], sq * 0.92).lerp(PAVE_OLD[1], sq * r * 0.75); }
   if (inPost(x, z)) c.copy(COL.pad);
   if (h < 0.5) c.lerp(COL.wet, smoothstep(0.5, -0.5, h));   // (wet sand only at the waterline: the original's beaches lie at 0.3 m)
 }
