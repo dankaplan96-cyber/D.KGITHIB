@@ -13,8 +13,8 @@
 //                   read again, the controls back after each; old saves standing on a grave, a wall, a post, the
 //                   fountain, the arch: on open ground with their flags
 //   F camera        at the cemetery hollow, the steps, the arch and in the three rooms: Twinsen in view or outlined
-// Automated runtime only (SwiftShader). `?dp1fix=old` brings the defects back (OLD=1 runs against it: A, B and the posts
-// fail there).
+// Automated runtime only (SwiftShader). `?dp1fix=old` brings the defects back (OLD=1 runs against it; the checks that
+// fail there are listed in FEEDBACK-REGISTRY row 332).
 import { launch, open, menu, done, checker } from './lib/boot.mjs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
@@ -146,7 +146,9 @@ const C2 = await ev(() => { const G = game, { M } = window.__brk, S = M.STEPS, o
   // the cheek walls from the plateau beside the top flight (walked into, the steps below them), and off the top landing's
   // south corner round the cheek wall's end
   out.cheek = []; for (const s of [-1, 1]) { const cx = S.x0 + (s < 0 ? 1.5 : 0.8), g0 = B.go(cx, S.z + s * 1.95, { tol: 0.3, note: 'C2b to the cheek wall' }); const p = B.push(cx, S.z, 1.6); out.cheek.push({ s, go: g0.r, through: Math.abs(p.at[2] - S.z) < S.w / 2 + 0.38, at: p.at }); }
-  // (from beside the north cheek wall, west along it onto the plateau, then onto the landing: as a player would walk)
+  // (from beside the north cheek wall, west along it onto the plateau, then onto the landing: as a player would walk.
+  //  Straight to the landing the route pressed west up the sand slope north of the steps, too steep to climb, at
+  //  (-13.1, -14.2): not a trap, a probe left that spot in six of eight directions and walked on to the landing)
   out.round = [B.go(S.x0 - 0.6, S.z + 1.95, { tol: 0.4, note: 'C2b west along the cheek wall' }).r, B.go(S.x0 - 0.7, S.z - 0.6, { tol: 0.3, note: 'C2b onto the landing' }).r]; out.corner = B.go(S.x0 + 0.4, S.z - 2.4, { tol: 0.5, maxT: 30, note: 'off the landing round the cheek wall' });
   return out; });
 check('C2b the cheek walls beside the top flight: not walked through from the plateau; the landing left round their end', C2.cheek.every((q) => q.go === 'arrived' && !q.through) && C2.round.every((r) => r === 'arrived') && C2.corner.r === 'arrived', { cheek: C2.cheek, round: C2.round, corner: C2.corner });
@@ -230,9 +232,10 @@ const camSpots = [
   ['cemetery, by the west gate', { room: 'desert', x: -8.6, z: -16.4, a: -1.5708 }], ['cemetery, south-east corner', { room: 'desert', x: -3.8, z: -19.2, a: 0.8 }],
   ['on the steps, half way down', { room: 'desert', x: -12.4, z: -16.4, a: 1.5708 }], ['on the steps, half way up', { room: 'desert', x: -12.4, z: -16.4, a: -1.5708 }],
   ['the east gate', { room: 'desert', x: -2.1, z: -15.2, a: 0.0 }], ['the arch, from the square', { room: 'desert', x: -75.6, z: 3.6, a: 1.5708 }], ['the arch, from Kesh', { room: 'desert', x: -73.4, z: 3.6, a: -1.5708 }],
-  ['the square, before the café', { room: 'desert', x: -80.4, z: -1.6, a: 0 }], ['the square, at the café counter, under its awning (covered by design: outlined)', { room: 'desert', x: -80.4, z: -2.8, a: 0, covered: true }],
+  ['the square, before the café', { room: 'desert', x: -80.4, z: -1.6, a: 0 }], ['the square, at the café counter, under its awning', { room: 'desert', x: -80.4, z: -2.8, a: 0 }],
   ['before the bazaar', { room: 'desert', x: -77.0, z: -3.2, a: 0 }], ['before the bazaar, on a slant', { room: 'desert', x: -76.2, z: -3.3, a: 0.4 }],
   ['the old signpost, south of the cemetery', { room: 'desert', x: -7.2, z: -23.8, a: Math.PI }],
+  ['north of the north wall, the dune bank behind', { room: 'desert', x: -5.0, z: -12.1, a: -1.5708 }],
 ];
 const roomSpots = [['schoolfoyer', [[0, 2.5, Math.PI], [-3.5, -2.5, 0], [4.0, 2.4, Math.PI / 2], [-4.5, -0.6, -Math.PI / 2], [2.4, -2.6, 0]]], ['school', [[0, 0, 0], [0, 0, Math.PI], ['door', 0, 0]]], ['schoolpractice', [[3.0, 3.0, Math.PI], [-3.5, -2.5, 0.5], [4.0, -3.0, -1.0]]]];
 const F = []; let fk = 0;
@@ -244,23 +247,25 @@ for (const [name, s] of camSpots) {
   F.push({ name, ...r });
 }
 for (const [room, list] of roomSpots) for (const [dx, dz, a] of list) {
-  const r = await ev(({ room, dx, dz, a }) => { const G = game; window.__brk.note = 'camera spot in ' + room; if (G.room?.id !== room) P.enter(room); const R = G.room, c = R.center;
+  const r = await ev(({ room, dx, dz, a }) => { const G = game; window.__brk.note = 'camera spot in ' + room;
+    // (P.enter goes out by the room's own exit: from the study hall the practice room is reached through the entrance hall)
+    if (G.room?.id !== room && G.room && !G.room.outdoor && !G.room.exits.some((e) => e.room === room)) P.enter('schoolfoyer');
+    if (G.room?.id !== room) P.enter(room); const R = G.room, c = R.center;
     // ('door': a metre inside the study hall's door from the entrance hall)
     if (dx === 'door') { const e = R.exits.find((q) => q.room === 'schoolfoyer'); dx = (e.x - c.x) * 0.8; dz = (e.z - c.z) * 0.8; a = Math.atan2(c.x - e.x, c.z - e.z); }
     const x = c.x + dx, z = c.z + dz;
     // (walked there: the camera follows as it does in play)
     P.go(x, z, { tol: 0.4 }); P.face(x + Math.sin(a), z + Math.cos(a)); P.release(); G.step(1.5); G.renderer.render();
     const v = [window.__cover(1.5), window.__cover(1.0), window.__cover(1.25, -0.22), window.__cover(1.25, 0.22)];
-    return { room: G.room?.id, at: [+(G.hero.pos.x - c.x).toFixed(1), +(G.hero.pos.z - c.z).toFixed(1)], inView: v.some((q) => !q), cover: v[0], camSees: G.camRig._sees(G.camera.position, G.hero.pos) }; }, { room, dx, dz, a });
+    return { room: G.room?.id, want: room, at: [+(G.hero.pos.x - c.x).toFixed(1), +(G.hero.pos.z - c.z).toFixed(1)], inView: v.some((q) => !q), cover: v[0], camSees: G.camRig._sees(G.camera.position, G.hero.pos) }; }, { room, dx, dz, a });
   if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `cam-${String(++fk).padStart(2, '0')}.png`) });
   F.push({ name: `${room} (${dx}, ${dz})`, ...r });
 }
 // (camcover.mjs's two rules: in view at head, chest or a shoulder; and the camera never reads him as seen while the scene
-//  hides him — a spot it reads as hidden is drawn with his outline. Under an awning he stands covered by design, as under
-//  the trader's stall: only the second rule)
+//  hides him — a spot it reads as hidden is drawn with his outline)
 // (in the rooms, a spot the camera reads as hidden is drawn with his outline: the rooms' way (a lintel over a door, a lamp
 //  over the hall); outdoors in view)
-check('F1 the camera at the cemetery hollow, the steps, the east gate, the arch, the square, the bazaar, the old signpost and in the three School rooms: Twinsen in view (in a room: or outlined)', F.every((q) => q.inView || q.covered || (q.room && !q.camSees)), F.filter((q) => !(q.inView || q.covered || (q.room && !q.camSees))));
+check('F1 the camera at the cemetery hollow, the steps, the east gate, the arch, the square, the bazaar, the old signpost and in the three School rooms: Twinsen in view (in a room: or outlined)', F.every((q) => (!q.want || q.room === q.want) && (q.inView || q.covered || (q.room && !q.camSees))), F.filter((q) => !((!q.want || q.room === q.want) && (q.inView || q.covered || (q.room && !q.camSees)))));
 check('F2 nowhere does the camera read him as seen while the scene hides him', F.every((q) => !(q.camSees && !q.inView)), F.filter((q) => q.camSees && !q.inView));
 console.log('INFO camera', JSON.stringify(F.map((q) => [q.name, q.inView, q.camSees, q.cover])));
 
