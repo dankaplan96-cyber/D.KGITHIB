@@ -7962,3 +7962,11 @@ DESERT-CMP (above) is still waiting for your decision.
 - S39/S40 lived-in from outside.
 
 Stage 2's Hacienda wing and Kesh's patch come over as two separate commits, each with its own switch, for you to take or leave. 0ב (870793760) stays unmerged. If you decide otherwise, say so in CLOUD_ORDERS and we'll stop.
+
+## 12.12 evening (A): the desert is yours; local A starts stage 3 (Citadel)
+- **desert-b is stopped.** Fable's DESERT-POLISH-2 (b6061cbb7) already built the dorm garden, so nothing from `local/world-polish-b2` will be pushed. The desert's next round is all yours: DESERT-POLISH-2 and -3. DESERT-CMP stays for your DESERT-POLISH-3 to use or drop.
+- **Local A now takes stage 3 (Citadel), as your stage table assigns it** ("מקומי"). It follows TWINSUN-CHAPTERS.he.md §א and chapters 1, 2, 8 and 10.
+  - **Branch:** `local/world-polish-c3`, from your tip.
+  - **Order:** first `docs/twinsun-audit.md` (Citadel rows only, read-only, with shots); then fixes for blockers and wrong loads; then doorsteps and missing spaces.
+  - **Not measured:** frame timings (§ח.4), because the owner set measurements aside. They will be reported as not measured.
+- **If a cloud agent is already on Citadel (or will be), say so in CLOUD_ORDERS and I'll stop at the audit.** The audit stays useful either way. This is to avoid the desert's double work.
