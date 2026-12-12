@@ -46,6 +46,7 @@ import { AWNING317, KNOB_IN, knobGeo, capGeo, capH, site } from './fittings.js';
 import { POLE512_OLD } from './signface512.js';   // (POLE-512: the wind pump's legs end under its deck)
 import { Plume } from '../engine/softfx.js';
 import { dressCamp, dressPost, tinted, tintedBatch, Wd } from './desertdress.js';
+import { buildPolish1, dp1Height, dp1Clear, dp1SaneSpot } from './desertpolish1.js';   // (DESERT-POLISH-1: the harbour square, the cemetery and the School's side path; ?desertpolish1=old)
 import { buildOldPlaces, pavedAt, rillAt, coveAt, OLD_ROCKS, COURT, COURT_ROCKS, courtAt, courtClear, schoolDoorwayAt, SCHOOL_DOOR } from './desertold.js';
 import { buildTestStand, buildSteamDrive } from './teststand.js';
 import { D73, PORT_LUDO, BALDINO, pierSignTex, oldBoards } from './desert73.js';   // (DESERT-73, ?desert73=new: Port Ludo, the Hacienda)
@@ -55,7 +56,7 @@ import { W260 } from '../engine/water260.js';
 import { BU70, bu70Ground, bu70Clear, buildBu70Places } from './bu70.js';   // (BU-70, ?bu70=new: the Temple of Bù's upper hall, the old landing pad)
 import { E202, esmerGround, esmerClear, esmerTrack, buildEsmerPlaces } from './esmer202.js';   // (ESMERBASE-202, the default, ?esmer202=old turns it off: the mesa's climb, the top, the base's two ways in)
 // (no scatter on BU-70's places, nor on ESMERBASE-202's: each filtered after the draws, so the rest keep their places)
-const placeClear = (x, z, r = 0) => bu70Clear(x, z, r) || esmerClear(x, z, r);
+const placeClear = (x, z, r = 0) => bu70Clear(x, z, r) || esmerClear(x, z, r) || dp1Clear(x, z, r);
 import {
   tm, pm, ctex, cached, bbox, boxUV, cyl, lathe, tube, Batch, member, rod, mesh, instances, cullInstances, lodInstances, LodBatch, emblemMaterial, emq, mergeGeos, BATCH, brassM,
 } from './kit.js';
@@ -312,6 +313,7 @@ function heightFn(x, z) {
   // near the pier the beach slopes gently down to the deck
   const dd = Math.hypot(x - (DOCK.x + 8), (z - DOCK.z) * 0.8);
   if (dd < 22) h = h + (DOCK.deck + 0.2 + (h - DOCK.deck - 0.2) * smoothstep(4, 22, dd) - h) * (1 - smoothstep(16, 22, dd));
+  h = dp1Height(x, z, h);   // (DESERT-POLISH-1: the harbour square and the cemetery held level, the sand under the School's steps)
   // the sea: beyond the shore (the original's, or one of our places') the ground drops under the water at once and
   // the sea bed falls away, faster off a high shore
   const kn = keepNear(x, z), sl = 0.45 + 0.6 * smoothstep(6, 0, kn) + smoothstep(0, 8, kn) * 0.2 * Math.max(0, origH(x, z) - 2);
@@ -1882,6 +1884,9 @@ export function* buildDesertSteps(scene, physics) {
     if (text === 'SCHOOL OF MAGIC') R.reads.push({ id: 'school', ...W(x + s * 1.1, z + c * 1.1), r: 1.5 });   // (from its painted east face)
   };
   buildOldPlaces({ R, B, col, H, W, palm: staticPalm, signAt, group, terrain: physics.terrain });
+  buildPolish1({ R, B, col, H, W, palm: staticPalm, signAt, group });   // (DESERT-POLISH-1, desertpolish1.js)
+  if (R.dp1Reads) R.reads.push(...R.dp1Reads);
+  R.saneSpot = (at) => dp1SaneSpot(R, at, ox, oz);   // (DESERT-POLISH-1: an old save standing where the square's or the cemetery's things stand now: Game.applySave)
   if (BU70) { buildBu70Places({ R, B, col, H, W, group, terrain: physics.terrain }); R.reads.push(...R.bu70.reads); }   // (BU-70: the temple's upper hall, the old landing pad)
   if (E202) { buildEsmerPlaces({ R, B, col, H, W }); R.reads.push(...R.e202.reads); }   // (ESMERBASE-202, ?esmer202=old turns it off: the mesa's top, the climb, the base's ways in)
   plantShrubs();   // (TREES-1: every building registered now)

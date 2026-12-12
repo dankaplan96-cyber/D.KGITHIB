@@ -389,7 +389,13 @@
     }
     // (the nearest of the room's doors here: SPACEPORT-2, Citadel's terminal has two, the footbridge's and the deck's gate)
     const d = G.story.doors().filter((x) => x.room === id && (x.region || 'citadel') === P.here()).sort((p, q) => Math.hypot(p.x - hero().pos.x, p.z - hero().pos.z) - Math.hypot(q.x - hero().pos.x, q.z - hero().pos.z))[0];
-    if (!d) return { r: 'no door to ' + id + ' from ' + P.here() };
+    if (!d) {
+      // (DESERT-POLISH-1: a room reached through another — the School's study hall through its entrance hall: in by
+      //  the first room's door, then on through its way to the second)
+      const via = G.story.doors().filter((x) => x.room && x.room !== id && (x.region || 'citadel') === P.here() && x.room.slice(0, 4) === id.slice(0, 4)).find((x) => { G.regions?.ensure?.(x.room, 'test'); return G.rooms[x.room]?.exits?.some((e) => e.room === id); });
+      if (via) { const r1 = P.enter(via.room, opts); if (P.here() !== via.room) return { r: 'failed via ' + via.room + ': ' + r1.r }; return P.enter(id, opts); }
+      return { r: 'no door to ' + id + ' from ' + P.here() };
+    }
     let r = P.through(d.x, d.z, opts);
     // (a remark that opened on the way stopped the walk — chapter 1's "the garden pipe is knocking too" as he passes it —:
     //  P.through has read it, as a player would; walk on to the door, once)

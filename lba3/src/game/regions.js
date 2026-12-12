@@ -28,6 +28,7 @@ import { buildDesertSteps } from './desert.js';
 import { buildCondenser } from './condenser.js';
 import { buildTemple } from './temple.js';
 import { WIZARD_ROOMS } from './wizards.js';
+import { SCHOOL_FOYER_AT, SCHOOL_PRACTICE_AT } from './desertpolish1.js';
 import { buildLba1Asylum, buildLba1Temple, hasLba1Room } from './lba1places.js';
 import { buildHamalayiSteps } from './hamalayi.js';
 import { buildObsRoom } from './obsroom.js';
@@ -93,6 +94,7 @@ for (const [k, v] of Object.entries(HAM_AT)) AT[k] = [v.x, v.z];   // (HAMALAYI-
 AT.pumproom = [PUMPROOM_AT.x, PUMPROOM_AT.z];
 for (const [k, v] of Object.entries(P68_ROOMS)) AT[k] = [v.x, v.z];   // (#68: the tavern and the Library, Principal Island's blockout)
 AT.cschool = [CSCHOOL_AT.x, CSCHOOL_AT.z]; REF.cschool = 70;
+AT.schoolfoyer = [SCHOOL_FOYER_AT.x, SCHOOL_FOYER_AT.z]; AT.schoolpractice = [SCHOOL_PRACTICE_AT.x, SCHOOL_PRACTICE_AT.z]; REF.schoolfoyer = 30; REF.schoolpractice = 30;   // (DESERT-POLISH-1: the School's entrance hall and practice room)
 AT.esmerbase = [ESMER_EB.baseAt.x, ESMER_EB.baseAt.z]; AT.esmerdorm = [ESMER_EB.dormAt.x, ESMER_EB.dormAt.z]; AT.esmerlobby = [ESMER_EB.lobbyAt.x, ESMER_EB.lobbyAt.z]; AT.esmerhangar = [ESMER_EB.hangarAt.x, ESMER_EB.hangarAt.z]; REF.esmerbase = 200;   // (ESMERBASE-202: registered with or without ?esmer202=old, so a save inside loads; only the doors need the switch on)
 AT.dome209in = [DOME_ROOM_AT.x, DOME_ROOM_AT.z]; REF.dome209in = 60;   // (DOME-209: registered with or without ?dome209=old, so a save inside loads)
 AT.zcell = [ZCELL_AT.x, ZCELL_AT.z]; REF.zcell = 60;   // (VESK-CELL)
