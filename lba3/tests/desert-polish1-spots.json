@@ -1,0 +1,16 @@
+[
+ {"name": "01-quay", "x": -103, "z": 4, "a": 1.5708},
+ {"name": "02-quay-street", "x": -88, "z": 5, "a": 1.5708},
+ {"name": "03-square", "x": -60, "z": 3, "a": 1.5708},
+ {"name": "04-square-to-sea", "x": -48, "z": 2, "a": -1.5708},
+ {"name": "05-square-to-kesh", "x": -50, "z": 0, "a": 1.9},
+ {"name": "06-portludo-pitch", "x": -56.5, "z": -5, "a": 3.1416},
+ {"name": "07-statue-school", "x": 4.1, "z": -11, "a": 0},
+ {"name": "08-statue-pool", "x": -57, "z": -72.7, "a": -1.5708},
+ {"name": "09-pool-hall", "x": -62, "z": -44, "a": 3.1416},
+ {"name": "10-school-approach", "x": -7, "z": -26, "a": 0.36},
+ {"name": "11-school-door", "x": 4.1, "z": -3.5, "a": 0},
+ {"name": "12-school-in-door", "room": "school", "rel": "spawn", "x": 0, "z": 0, "a": 3.1416},
+ {"name": "13-school-in-hall", "room": "school", "rel": "spawn", "x": -1, "z": -8, "a": 3.1416},
+ {"name": "14-school-in-dais", "room": "school", "abs": true, "x": 5592, "z": -7.3, "a": -1.5708}
+]
