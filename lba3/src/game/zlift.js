@@ -37,9 +37,10 @@ import { ZPOLISH } from './zpolish.js';
 const T = { x0: -18.2, x1: -11.0, z0: 19.6, z1: 26.4, h: 3.6 };
 const BAY = { z0: 21.6, z1: 24.0 }, DECK = { x: -9.85, z: 22.8, hw: 1.1, hd: 1.15 };
 // (ZPOLISH, WORLD-POLISH 12.12: the deck stuck half way hung its steel 1.86 m over the lane, and Brel carrying sacks to the
-//  hatch under it walked with his head in it (chapter 3, before the bell); 2.5 m hangs it 2.26 m up, clear of the dockers and
-//  of Twinsen under it. ?zpolish=old: 2.1 m)
-const HALF = ZPOLISH ? 2.5 : 2.1, LOW = 0.14;
+//  hatch under it walked with his head in it (chapter 3, before the bell); 2.35 m hangs it 2.11 m up, his head and ears
+//  under it, and still 1.25 m under the landing: a step off the open bay onto it stays the fall it was (zeelift.js counts a
+//  drop of more than 1.2 m). ?zpolish=old: 2.1 m)
+const HALF = ZPOLISH ? 2.35 : 2.1, LOW = 0.14;
 // THE SECOND SHIFT (P109): where Kell's cloth stands when the deck is level with the landing (the nail, above the
 // lane), and how far past the landing the deck can be run by hand before the head frame's stop
 const NAIL_H = 3.0, OVER = 0.4;   // (the stop mark a metre over the motor house: against the terrace's stone from the handle and the Follow camera)
