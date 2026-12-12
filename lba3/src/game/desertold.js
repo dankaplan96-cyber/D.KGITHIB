@@ -36,6 +36,7 @@ import { WEDGE613 } from './wedge613.js';   // (WEDGE-613: the bar's crates agai
 import { WEDGE612 } from './wedge612.js';   // (WEDGE-612: the yard's crate square against the cart)
 import { geo613, mat613, K138 } from './props613.js';   // (PROPS-613: ORDER-130's jars, barrels, sacks and troughs; ?props130=old: the code-built ones. PROPS-138B: ORDER-138's crate; ?props138b=old)
 import { KEY141 } from './vehicles141.js';
+import { DP2 } from './desertpolish2.js';   // (DESERT-POLISH-2: the plain wall's collider at its face)
 import { DP1, dp1Pave } from './desertpolish1.js';   // (DESERT-POLISH-1: one stone face; ?desertpolish1=old)   // (VEHICLES-141: the hand cart by house S40; ?vehicles141=old: the code-built one)
 
 // ------------------------------------------------------------------ the places (local metres, desert.js's frame)
@@ -299,7 +300,10 @@ export function buildOldPlaces(C) {
     const g0 = g;
     { const F = FORECOURT, cx = (F.x0 + F.x1) / 2, cz = (F.z0 + F.z1) / 2; B.add(bbox(F.x1 - F.x0, 1.3, F.z1 - F.z0, 0.04, 1.5), M.stone, cx, g - 0.62, cz); col({ type: 'box', x: cx, z: cz, hw: (F.x1 - F.x0) / 2, hd: (F.z1 - F.z0) / 2, top: g + 0.03 }); }
     // the mask's body is solid; the forecourt is stood on
-    { const [cx, cz] = f(0, 0.3); camVol(col({ type: 'box', x: cx, z: cz, hw: S.w / 2 + 0.1, hd: 1.7, rot: S.ry, top: top, camSkip: true }), 'school face'); }
+    // (DESERT-POLISH-2: with the plain wall in the face's place, its body ends at the wall's face (v 1.5) and its top:
+    //  the old face's 1.7 m reached 0.5 m out past the new face, an invisible wall on the dorm garden's shelf)
+    if (DP1 && DP2) { const [cx, cz] = f(0, 0.05); camVol(col({ type: 'box', x: cx, z: cz, hw: S.w / 2 + 0.1, hd: 1.45, rot: S.ry, top: g + S.h - 0.57, camSkip: true }), 'school face'); }
+    else { const [cx, cz] = f(0, 0.3); camVol(col({ type: 'box', x: cx, z: cz, hw: S.w / 2 + 0.1, hd: 1.7, rot: S.ry, top: top, camSkip: true }), 'school face'); }
     fitAdd({ region: 'desert', name: 'the pool mask', x: W(S.x, S.z).x, z: W(S.x, S.z).z, ry: S.ry, oy: g, w: S.w, d: S.d, base: -0.4, plinth: 0.2, floor: 0, steps: 0.6, openings: [] });
     // the white blocks (bodies 46) and the fallen cubes (45) on the terrace, the horned pillar (body 32) to the north
     for (const [bx, bz] of [[-74.7, -72.4], [-78.2, -72.7]]) { const bg = H(bx, bz); B.add(bbox(2.95, 2.95, 3.93, 0.08, 1.5), M.white, bx, bg + 1.2, bz); B.add(bbox(3.15, 0.2, 4.13, 0.04, 1), M.stone, bx, bg + 2.75, bz); col({ type: 'box', x: bx, z: bz, hw: 1.5, hd: 2.0, top: bg + 2.85 }); }
