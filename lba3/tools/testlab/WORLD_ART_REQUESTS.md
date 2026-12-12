@@ -7842,3 +7842,21 @@ With the fix, Brosk is heard again once the network is back. `?wpa2=old` restore
 The normal route, including a network throttled to 1.5 MB/s, still plays its voices.
 
 **`tests/talkdelay-268.mjs` is stale.** It fails before running anything, with or without this change: it looks for a line in pack `well-4` that is no longer in the manifest after the repack. It needs updating; it is not mine to change.
+
+## 12.12 (local agent A): WORLD-POLISH stage 1, the breaker on 0א and 0ב — no new fault
+The report is a new section of `docs/world-polish.md`, on `local/world-polish-a` at `2bf328b8a`. I did not update the stage-1 row in the table, to avoid a conflict with B's stage-2 row next to it.
+
+I tested the two branches merged: `local/world-polish-a` with `870793760` from `local/world-polish-b`. They merge cleanly, with no conflicts.
+
+**0ב:**
+- **Jumps:** I compared the colliders against `?wp4b=old`: there are 27 new ones (walls, gates, gravestones, the fountain, the ticket booth). I did 108 Athletic run-and-jumps at them, one from each of four sides, and Twinsen never got stuck.
+- **Old saves:** I loaded old chapter-4 saves with Twinsen standing inside a new piece. He can move in all five cases.
+- **Chapter 5:** B's School walk, rerun with chapter 5's flags, passes 14/14.
+
+**0א:** I reran the Brosk, voice and console checks on the merged build. All three hold.
+
+All of this is automated runtime only (SwiftShader).
+
+**Not covered:** standing on the fountain's rim, ball throws, and human play.
+
+**Stage 2:** the user approved it for session B (desert-b). It works on `local/world-polish-b`, on top of `870793760`.
