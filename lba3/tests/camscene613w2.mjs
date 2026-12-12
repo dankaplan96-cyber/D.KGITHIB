@@ -43,7 +43,7 @@ const C18 = { ...C17, c17_h1: true, c17_hv: 2, c17_h3: true, c17_heat: 4, c17_he
   c17_ev_mw: true, c17_ev_card: true, c17_ev_bk: 7, c17_ev_halfA: true, c17_ev_halfB: true, c17_ev_route: 'order', c17_ev_press: true, c17_ev_solved: true, c17_ev_file: true, p68_hq_open: true, p68_sent: true, p68_met: true, p68_shelter: true, p68_told: true,
   c17_done: true, c18_on: true, c18_open: true, c18_t: 7, c18_drill: 'guard', c18_paid: 'zoe', c18_file: 'all', c18_plea: 'accuse', c18_verdict: 'prison', c18_done: true };
 // [chapter, fixture] or [chapter, staged: { key, flags, room, at }]
-const ALL = [[7, 'base-10'], [8, 'base-11'], [9, 'base-12'],
+const ALL = [[1, 'base-01'], [7, 'base-10'], [8, 'base-11'], [9, 'base-12'],
   [10, { key: 'throttle', flags: { ...B, exp: 1, og_started: true, og_home: true, og_arrived: true }, at: { x: -42, z: 8 } }],
   [11, { key: 'ballastra', flags: { ...B, ...TH, exp: 1, bl_started: true, bl_arrived: true }, room: 'ballastra' }],
   [12, { key: 'balances', flags: { ...B, ...TH, ...BL, exp: 1, bh_started: true }, room: 'bl_house' }],
@@ -51,7 +51,7 @@ const ALL = [[7, 'base-10'], [8, 'base-11'], [9, 'base-12'],
   [14, 'base-13'], [15, 'base-14'], [16, 'base-15'],
   [17, { key: 'home', flags: { ...EP, ...C17 }, room: 'p68_embassy', p68: true }],
   [18, { key: 'home', flags: { ...EP, ...C18 }, room: 'p68_embassy', p68: true }]];
-const FIX = ALL.filter(([c]) => !process.env.CH || process.env.CH.split(',').includes(String(c)));
+const FIX = ALL.filter(([c]) => (process.env.CH ? process.env.CH.split(',').includes(String(c)) : c >= 7));   // (chapter 1: Odile's booth, wave 1's open case, by CH=1 only)
 // a staged chapter's save: a new game, the flags, the place, saved (once for both parts)
 async function stagedSave(S) {
   const { browser, page } = await launch({ width: 960, height: 540 });
@@ -83,7 +83,7 @@ let DONE = new Set();
 async function chapter(q, tag, ch, save) {
   const { browser, page } = await launch({ width: 960, height: 540 });
   const ev = (f, a) => page.evaluate(f, a);
-  await page.context().addInitScript(() => { window.LBA_EN_ONLY = true; });
+  await page.context().addInitScript((b) => { window.LBA_EN_ONLY = true; window.__allb = b; }, !!process.env.ALLB);
   await open(page, q);
   await ev((v) => localStorage.setItem('lba3_save_v1', v), save);
   const load = await ev(async () => {
@@ -98,7 +98,7 @@ async function chapter(q, tag, ch, save) {
     G.testFreeze = true; P.settle(); G.step(0.5); }, process.env.ROOM);
   // the judge (camscene613.mjs's), the line counter, the cast
   await ev((d) => { window.__done = new Set(d); }, [...DONE]);
-  const cast0 = await ev(async () => {
+  const cast0 = await ev(async (who) => {
     const THREE = await import('three'), V = THREE.Vector3, G = game, h = G.hero, cam = G.camera, ray = new THREE.Raycaster();
     const vis = (o) => { for (let p = o; p; p = p.parent) if (!p.visible) return false; return true; };
     const r2 = (v) => [v.x, v.y, v.z].map((x) => +(+x).toFixed(2));
@@ -121,16 +121,21 @@ async function chapter(q, tag, ch, save) {
         spk: sp ? { inFrame: inF(sh), cut: line(sh), d: +Math.hypot(sp.pos.x - h.pos.x, sp.pos.z - h.pos.z).toFixed(1), face } : null, heroFace,
         room: G.room?.id ?? 'out', shot: (() => { const S = G.camRig.tk; return S?.shot ? { fav: S.fav === h.pos ? 'hero' : S.fav ? 'npc' : null, why: S.shot.why ?? null, k: +S.k.toFixed(2) } : null; })(), up: +(cam.position.y - h.pos.y).toFixed(2), cam: r2(cam.position), hero: r2(h.pos), cine: !!(G.cutscene || G.cine) };
     };
+    const WHO = who ? who.split(',') : null, ALLB = !!window.__allb;
     window.__gather = () => {
     const R = G.regions, same = (n) => (!R || R.sceneOf(n.pos.x, n.pos.z) === R.sceneOf(h.pos.x, h.pos.z)) && (!G.room || Math.hypot(n.pos.x - h.pos.x, n.pos.z - h.pos.z) < 40);
     const list = G.npcs.filter((n) => n.present && !n.ambient && !n.def?.noTalk && n.def.id !== 'pippa' && !G.story.shops?.sells?.(n) && n.rig?.root?.visible && n.pos && same(n) && Math.hypot(n.pos.x - h.pos.x, n.pos.z - h.pos.z) < 160);
     const old = window.__done || new Set(), dd = (n) => Math.hypot(n.pos.x - h.pos.x, n.pos.z - h.pos.z) + (old.has(n.def.id) ? 1e4 : 0) + (/^(sphero\d|joe|cs_corla|nell|gleb|zoe|arthur)$/.test(n.def.id) ? 500 : 0);
     list.sort((a, b) => dd(a) - dd(b));
+    if (WHO) list.splice(0, list.length, ...list.filter((n) => WHO.includes(n.def.id)));   // (WHO=id,id: those people only)
     window.__cast = list;
+    // (ALLB=1: each person from each of the 8 bearings round them, not only the first free one)
+    window.__bearOf = null;
+    if (ALLB) { const L2 = list.flatMap((n) => [0, 1, 2, 3, 4, 5, 6, 7].map(() => n)); window.__bearOf = L2.map((n, i) => i % 8); list.splice(0, list.length, ...L2); window.__cast = list; return list.map((n, i) => n.def.id + '#' + (i % 8)); }
     return list.map((n) => n.def.id);
     };
     return __gather();
-  });
+  }, process.env.WHO || "");
   const out = [], seenIds = new Set();
   let cast = cast0, rounds = 0;
   for (;;) {
@@ -143,7 +148,8 @@ async function chapter(q, tag, ch, save) {
       // (wave 2: in front first; a spot in something (a pillar, a wall) or one he is pushed off, or one from which the
       //  interact key picks someone else, is not where a player could stand to talk: the next bearing round them)
       let pick = null, why = '';
-      for (const db of [0, 0.79, -0.79, 1.57, -1.57, 2.36, -2.36, 3.14]) {
+      const BEARS = [0, 0.79, -0.79, 1.57, -1.57, 2.36, -2.36, 3.14];
+      for (const db of window.__bearOf ? [BEARS[window.__bearOf[k]]] : BEARS) {
         const a = (n.angle ?? 0) + db; const x = n.pos.x + Math.sin(a) * 1.5, z = n.pos.z + Math.cos(a) * 1.5;
         let y = G.room ? n.pos.y : G.physics.groundAt(x, z, n.pos.y + 2); if (!isFinite(y) || Math.abs(y - n.pos.y) > 1.2) y = n.pos.y;
         if (G.physics.blockedAt?.(x, z, y + 0.3, 0.3)) { why += 'b'; continue; }
