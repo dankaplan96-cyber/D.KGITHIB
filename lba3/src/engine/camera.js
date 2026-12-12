@@ -495,6 +495,7 @@ export const CAMSCENE613W1 = typeof location === 'undefined' || !/[?&]camscene61
 // made cheaper (segHit512's kept world box, a search's batch rays asked once a spot: _favPose) and the changes listed
 // where they are. `?camscene613w2=old`: as before
 export const CAMSCENE613W2 = typeof location === 'undefined' || !/[?&]camscene613w2=old\b/.test(location.search);
+const BL_KEEP = 0.25;   // (CAMSCENE-613 w2: how long the list of merged batches is kept, s: _bl)
 const ISO_PITCH = 0.58, ISO_TALK_Q = [0.7, 0.82, 0.95, 1.08, 1.2], _isoC = new THREE.Vector3(), _isoD = new THREE.Vector3();   // (CAMSCENE-613 w2: the room view's pitch, and the steeper ones a talk may take: _isoTalk)
 const TC_NEAR = 30;   // (TALKCUT-613: the merged meshes asked are those whose box comes within this many m of the talk)
 const SP_R = 0.35, SP_NEAR = 7, SP_PAD = 0.03, SP_BACK = 1.5, SP_BODY = 0.24;   // (SP_BODY: half a chest's width, x a body's scale)
@@ -514,7 +515,7 @@ function trGrid(mesh) {
     if ((x1 - x0 + 1) * (z1 - z0 + 1) > 64) continue;   // (a ground sheet across many cells: no cover for a face)
     for (let x = x0; x <= x1; x++) for (let z = z0; z <= z1; z++) { const k = x * 100003 + z; let L = cells.get(k); if (!L) cells.set(k, (L = [])); L.push(a, b, c); }
   }
-  G = { cells, P, v: g.attributes.position.version };
+  G = { cells, P, v: g.attributes.position.version, ys: new Map() };   // (ys: CAMSCENE-613 w2, each cell's triangles' heights, made the first time a ray asks)
   _trGrid.set(mesh.geometry, G);
   return G;
 }
@@ -554,7 +555,20 @@ function segHit512(mesh, o, d, near, far) {
     if (seen ? seen.has(key) : key === last) continue;
     if (seen) seen.add(key); else last = key;
     const L = G.cells.get(key); if (!L) continue;
+    // (CAMSCENE-613 w2: only the triangles whose heights meet the ray's while it may be in this cell: from a step before
+    //  this sample (it came in after the last one) to as far as a cell's diagonal takes it across the ground, a step
+    //  more on each side for a corner cell the samples stepped over. A roof over the faces, the ground under them: not
+    //  tried. The same hits; fewer tries)
+    let Y = null, ylo = 0, yhi = 0;
+    if (W) {
+      Y = G.ys.get(key);
+      if (!Y) { Y = new Float32Array((L.length / 3) * 2); for (let j = 0, m = 0; j < L.length; j += 3, m += 2) { const ya = P[L[j] * 3 + 1], yb = P[L[j + 1] * 3 + 1], yc = P[L[j + 2] * 3 + 1]; Y[m] = Math.min(ya, yb, yc); Y[m + 1] = Math.max(ya, yb, yc); } G.ys.set(key, Y); }
+      const st = len / steps, hs = Math.hypot(ld.x, ld.z), tA = Math.max(0, t - 2 * st), tB = Math.min(len, t + st + (TR_CELL * 1.415) / Math.max(hs, 1e-4));
+      const yA = _trO.y + ld.y * tA, yB = _trO.y + ld.y * tB;
+      ylo = Math.min(yA, yB) - 1e-3; yhi = Math.max(yA, yB) + 1e-3;
+    }
     for (let j = 0; j < L.length; j += 3) {
+      if (Y && (Y[(j / 3) * 2 + 1] < ylo || Y[(j / 3) * 2] > yhi)) continue;
       const a = L[j] * 3, b = L[j + 1] * 3, c = L[j + 2] * 3;
       _trE1.set(P[b] - P[a], P[b + 1] - P[a + 1], P[b + 2] - P[a + 2]); _trE2.set(P[c] - P[a], P[c + 1] - P[a + 1], P[c + 2] - P[a + 2]);
       _trH.crossVectors(ld, _trE2); const det = _trE1.dot(_trH);
@@ -618,7 +632,7 @@ export class CameraRig {
   // the house, the camera runs across the water": the rooms stand 1 km east of Citadel, out over the sea, and a
   // smoothed camera — the free orbit's target, a scripted shot's lerp — set off from there). update() also snaps by
   // itself when its focus jumps more than 4 m between two frames (a teleport no caller announced).
-  snap() { this.lba.init = false; this.isoFocus = null; this.isoY = null; this._snap = true; this._hb = null; }
+  snap() { this.lba.init = false; this.isoFocus = null; this.isoY = null; this._snap = true; this._hb = null; this._blM = null; }   // (_blM: CAMSCENE-613 w2, a new scene's batches asked afresh)
   // LIFTCAM-244: let the scripted shot `ov` go (only if it is still the one held), eased into the camera's own view over
   // `secs` (by default HAND_BACK_S, longer the further the view has to go). A snap(), a new override or a cinematic
   // before it ends drops the ease where it is.
@@ -2331,7 +2345,7 @@ export class CameraRig {
     };
     const crowd = this.crowd?.() || [];
     // (TALKCUT-613: the faces in it, as they are now, and the merged meshes round them: a face behind one is hidden)
-    const B = TALKCUT613 && TALKRAY512 && this.batches && this.faceOf ? this._nearBatches(this.batches(), look) : null;
+    const B = TALKCUT613 && TALKRAY512 && this.batches && this.faceOf ? this._nearBatches(this._bl(), look) : null;
     const F = B?.length ? all.map((q) => this.faceOf(q)).filter(Boolean) : NONE_V;
     const hid = (p) => { let n = 0; for (const f of F) if (this._batchOver(p, f, B)) n++; return n; };
     for (const k of [1, 1.3, 1.65, 0.8]) for (const ang of CH_TALK_ANG) for (const sg of [s1, -s1]) {
@@ -2592,7 +2606,7 @@ export class CameraRig {
     cands.sort((a, b) => a[4] - b[4]);
     const crowd = this.crowd?.() || [], look = new THREE.Vector3(), piv = new THREE.Vector3(F.x, F.y, F.z);
     let best = null, bc = Infinity;
-    const ban = [], batches = TALKRAY512 && this.batches ? this._nearBatches(this.batches(), fi) : null;
+    const ban = [], batches = TALKRAY512 && this.batches ? this._nearBatches(this._bl(), fi) : null;
     let prev = null;   // (CAMSCENE-613 w1: the last try's shot, kept if a later try finds none)
     // (CAMSCENE-613 w2: a spot's batch rays to a face asked once a search: a spot is the same on every try, and the best
     //  one is asked again after the loop; key: the spot's place in cands, the face's in [fi, ...oi])
@@ -2717,7 +2731,7 @@ export class CameraRig {
   // CAMSCENE-613 w1: is a face of the talk (his, or one of who's) behind a merged mesh from the shot s?
   _facesCut(s, hero, who) {
     if (!this.batches || !this.faceOf) return false;
-    const B = this._nearBatches(this.batches(), s.look);
+    const B = this._nearBatches(this._bl(), s.look);
     if (!B?.length) return false;
     return [hero, ...who].some((q) => { const f = this.faceOf(q); return !!f && this._batchOver(s.pos, f, B); });
   }
@@ -2809,7 +2823,7 @@ export class CameraRig {
         const fi = this.faceOf?.(S.fav), all = [hero, ...who];
         const moved = all.length !== S.shot.at.length || all.some((p, i) => Math.hypot(p.x - S.shot.at[i][0], p.z - S.shot.at[i][1]) > FV_MOVED);
         const away = !!fi && fi.now != null && Math.abs(angleDiff(fi.now, Math.atan2(S.shot.pos.x - fi.x, S.shot.pos.z - fi.z))) > FV_FACE + 0.15;
-        const B = TALK613 && TALKRAY512 && !moved && !away && fi && this.batches ? this.batches() : null;
+        const B = TALK613 && TALKRAY512 && !moved && !away && fi && this.batches ? this._bl() : null;
         const hf = CAMSCENE613W1 && S.fav !== hero && B?.length ? this.faceOf?.(hero) : null;   // (CAMSCENE-613 w1: and his, the listener's)
         const hid = !!B?.length && (this._batchOver(S.shot.pos, fi, B) || (!!hf && this._batchOver(S.shot.pos, hf, B)));   // (TALK-613: the face, risen since, behind a batch)
         let ns = moved || away || hid ? this._favPose(hero, who, S.fav, S.side, away) : null;
@@ -2819,7 +2833,7 @@ export class CameraRig {
         // TALKCUT-613: the two-shot (no favoured face) looked at once too: a face in it behind a merged mesh from where it
         // stands (someone who straightened up from their work, or turned to him), searched for again, and cut to
         S.checked = true;
-        const B = this.batches && this.faceOf ? this._nearBatches(this.batches(), S.shot.look) : null;
+        const B = this.batches && this.faceOf ? this._nearBatches(this._bl(), S.shot.look) : null;
         const hid = !!B?.length && [hero, ...who].some((q) => { const f = this.faceOf(q); return !!f && this._batchOver(S.shot.pos, f, B); });
         const ns = hid ? this._talkPose(hero, who) : null;
         if (ns && ns.pos.distanceToSquared(S.shot.pos) > 0.01) { cutTo(ns, true); if (!S.init) S.held = 0; S.shot = ns; }
@@ -3096,6 +3110,16 @@ export class CameraRig {
     this.target.copy(hero);
   }
 
+  // CAMSCENE-613 w2: the merged batches shown (main.js camRig.batches, a walk of the scene: 0.3 ms on Citadel here),
+  // kept BL_KEEP s: a talk asks them at its start, at its look a moment in and again for each face it checks
+  _bl() {
+    if (!CAMSCENE613W2) return this.batches();
+    const now = performance.now(), M = this._blM;
+    if (M && M.fn === this.batches && now - M.t < BL_KEEP * 1000) return M.list;
+    const list = this.batches();
+    this._blM = { fn: this.batches, t: now, list };
+    return list;
+  }
   // CAMSCENE-613 w2 (tests/camscene613w2.mjs, ch12: Fosse in the sewer; the owner's rule J): in a room the view is the
   // fixed iso one and no talk shot runs (camRig.talk is outdoors only), so a beam or a wall between that view and a
   // talk hid Twinsen (the see-through silhouette drew him). Now, as a line starts (or its speaker changes), his chest
@@ -3120,7 +3144,7 @@ export class CameraRig {
     const fo = other ? this.faceOf?.(other) : null;
     const pts = [[hero.x, hero.y + 1.0, hero.z], [hero.x, hero.y + 1.5, hero.z]];
     if (fo) pts.push([fo.x, fo.y, fo.z]); else if (other) pts.push([other.x, other.y + 1.5, other.z]);
-    const B = this.batches ? this._nearBatches(this.batches(), hero) || NONE_V : NONE_V;
+    const B = this.batches ? this._nearBatches(this._bl(), hero) || NONE_V : NONE_V;
     const props = this.propsNear ? this.propsNear(hero.x, hero.z, 10, 40, 0) : NONE_V;
     const rc = (this._isoRc ??= new THREE.Raycaster()), c = _isoC, d = _isoD;
     const cut = ([x, y, z]) => {
