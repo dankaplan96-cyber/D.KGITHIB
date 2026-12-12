@@ -1,0 +1,21 @@
+[{"type":"box","x":1918.61,"z":1846.34,"top":5.62,"bottom":-50,"d":0.39,"hw":0.29,"hd":0.11,"rot":0.469,"fill":1,"noStand":1,"seeThrough":1,"slot":1},
+{"type":"cyl","x":1918.3,"z":1846.5,"top":7.39,"bottom":-50,"d":0.52,"r":0.12,"noStand":1,"seeThrough":1},
+{"type":"box","x":1918.69,"z":1845.52,"top":5.62,"bottom":2.84,"d":0.55,"hw":0.35,"hd":0.06,"rot":2.235,"fill":1,"noStand":1,"seeThrough":1,"par":["box @1919.05,1846.02 top 5.62 plank:guard hw0.21 hd0.21","box @1922.27,1844.99 top 6.15 plank:rail hw0.06 hd3.91"]},
+{"type":"box","x":1919.05,"z":1846.02,"top":5.62,"bottom":-50,"d":0.62,"hw":0.21,"hd":0.21,"rot":0,"noStand":1,"seeThrough":1,"plank613":"guard","brink":1},
+{"type":"box","x":1919.05,"z":1845.59,"top":5.62,"bottom":-50,"d":0.74,"hw":0.21,"hd":0.21,"rot":0,"noStand":1,"seeThrough":1,"plank613":"guard","brink":1},
+{"type":"box","x":1919.48,"z":1846.02,"top":5.62,"bottom":-50,"d":1.05,"hw":0.21,"hd":0.21,"rot":0,"noStand":1,"seeThrough":1,"plank613":"guard","brink":1},
+{"type":"box","x":1919.48,"z":1845.59,"top":5.62,"bottom":-50,"d":1.12,"hw":0.21,"hd":0.21,"rot":0,"noStand":1,"seeThrough":1,"plank613":"guard","brink":1},
+{"type":"box","x":1918.51,"z":1844.54,"top":5.15,"bottom":4.75,"d":1.46,"hw":0.6,"hd":0.25,"rot":1.631,"stair":1,"plank613":1},
+{"type":"box","x":1919.9,"z":1846.02,"top":5.62,"bottom":-50,"d":1.47,"hw":0.21,"hd":0.21,"rot":0,"noStand":1,"seeThrough":1,"plank613":"guard","brink":1},
+{"type":"box","x":1919.9,"z":1845.59,"top":5.62,"bottom":-50,"d":1.53,"hw":0.21,"hd":0.21,"rot":0,"noStand":1,"seeThrough":1,"plank613":"guard","brink":1},
+{"type":"box","x":1918.93,"z":1844.51,"top":5.07,"bottom":4.67,"d":1.57,"hw":0.6,"hd":0.25,"rot":1.631,"stair":1,"plank613":1},
+{"type":"box","x":1919.69,"z":1847.09,"top":4.78,"bottom":-50,"d":1.66,"hw":0.86,"hd":0.86,"rot":0,"noStand":1,"seeThrough":1,"brink":1},
+{"type":"box","x":1919.35,"z":1844.49,"top":5,"bottom":4.6,"d":1.77,"hw":0.6,"hd":0.25,"rot":1.631,"stair":1,"plank613":1},
+{"type":"box","x":1920.33,"z":1846.02,"top":5.62,"bottom":-50,"d":1.9,"hw":0.21,"hd":0.21,"rot":0,"noStand":1,"seeThrough":1,"plank613":"guard","brink":1},
+{"type":"box","x":1920.33,"z":1845.59,"top":5.62,"bottom":-50,"d":1.95,"hw":0.21,"hd":0.21,"rot":0,"noStand":1,"seeThrough":1,"plank613":"guard","brink":1},
+{"type":"box","x":1919.77,"z":1844.46,"top":4.95,"bottom":4.55,"d":2.04,"hw":0.6,"hd":0.25,"rot":1.631,"stair":1,"plank613":1}]
+ground x, z=1845.23 (rail line), z=1846.0: [[1917.3,5.04,4.74],[1917.55,4.99,4.67],[1917.8,4.94,4.59],[1918.05,4.89,4.52],[1918.3,4.83,4.45],[1918.55,4.75,4.38],[1918.8,4.68,4.3],[1919.05,3.97,3.6],[1919.3,3.17,2.91],[1919.55,2.36,2.22],[1919.8,1.56,1.54],[1920.05,0.86,0.86],[1920.3,0.17,0.17]]
+SLOTS [{"x":1918.61,"z":1846.34,"hw":0.29,"hd":0.11,"top":5.62,"enabled":true,"pair":["cyl @1918.30,1846.50","box @1919.05,1846.02 guard"]},{"x":1854.65,"z":1856.44,"hw":0.1,"hd":0.11,"top":3.2,"enabled":true,"pair":["cyl @1854.70,1856.30","box @1854.41,1856.72 guard"]}]
+OLDSPOT {"p0":[1918.38,4.48,1845.89],"inSolid":false,"p1":[1915.44,6.18,1845.89],"moved":2.94,"room":"isle_otringal"}
+probe {"id":"isle_otringal","fills":319,"pts":[{"x":1918.43,"z":1846,"n":0,"angle":null,"held":false,"fills":2,"pair":null,"at":null}]}
+probe fills off {"id":"isle_otringal","fills":319,"pts":[{"x":1918.43,"z":1846,"n":0,"angle":null,"held":false,"fills":2,"pair":null,"at":null}]}

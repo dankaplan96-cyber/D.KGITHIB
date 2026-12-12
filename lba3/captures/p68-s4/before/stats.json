@@ -1,0 +1,146 @@
+{
+ "00-overview": {
+  "calls": 235,
+  "tris": 845761,
+  "people": []
+ },
+ "01-quay": {
+  "calls": 217,
+  "tris": 807759,
+  "people": [
+   "corvel",
+   "fish"
+  ]
+ },
+ "02-fish-stall": {
+  "calls": 161,
+  "tris": 445391,
+  "people": [
+   "fish",
+   "net"
+  ]
+ },
+ "03-tavern-corner": {
+  "calls": 211,
+  "tris": 780419,
+  "people": [
+   "reg1",
+   "reg2"
+  ]
+ },
+ "04-west-green": {
+  "calls": 141,
+  "tris": 439871,
+  "people": [
+   "isolt"
+  ]
+ },
+ "05-kitchen-garden": {
+  "calls": 153,
+  "tris": 457305,
+  "people": []
+ },
+ "06-back-yard-west": {
+  "calls": 137,
+  "tris": 429431,
+  "people": []
+ },
+ "07-back-yard-east": {
+  "calls": 109,
+  "tris": 407951,
+  "people": []
+ },
+ "08-east-lawn": {
+  "calls": 159,
+  "tris": 649257,
+  "people": []
+ },
+ "09-upper-terrace": {
+  "calls": 136,
+  "tris": 598755,
+  "people": []
+ },
+ "10-library-gardens": {
+  "calls": 88,
+  "tris": 311815,
+  "people": [
+   "olwen"
+  ]
+ },
+ "11-market": {
+  "calls": 150,
+  "tris": 638301,
+  "people": [
+   "milo"
+  ]
+ },
+ "12-crops": {
+  "calls": 83,
+  "tris": 492541,
+  "people": [
+   "anselm"
+  ]
+ },
+ "13-west-pier": {
+  "calls": 31,
+  "tris": 128691,
+  "people": []
+ },
+ "14-west-pier-side": {
+  "calls": 31,
+  "tris": 128691,
+  "people": []
+ },
+ "15-west-pier-head": {
+  "calls": 31,
+  "tris": 124491,
+  "people": []
+ },
+ "18-windmill": {
+  "calls": 93,
+  "tris": 236171,
+  "people": []
+ },
+ "19-bandstand": {
+  "calls": 144,
+  "tris": 455251,
+  "people": []
+ },
+ "20-beach-boat": {
+  "calls": 55,
+  "tris": 178813,
+  "people": []
+ },
+ "21-west-meadow": {
+  "calls": 139,
+  "tris": 429765,
+  "people": []
+ },
+ "22-street-bunting": {
+  "calls": 228,
+  "tris": 840503,
+  "people": []
+ },
+ "17-tavern-room": {
+  "room": "p68_tavern",
+  "keeper": true,
+  "calls": 27,
+  "tris": 29983
+ },
+ "16-edrin": {
+  "calls": 193,
+  "tris": 720109,
+  "people": [
+   "edrin",
+   "reg2"
+  ]
+ },
+ "settings": {
+  "quality": "balanced",
+  "auto": false,
+  "res": "auto",
+  "w": 1280,
+  "h": 720,
+  "query": "?nocine&principal68=1&p68s4=old"
+ }
+}

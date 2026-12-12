@@ -1,0 +1,440 @@
+{
+ "rows": [
+  {
+   "id": "quetch",
+   "title": "1  Quetch adults",
+   "note": "head ×1.3, body ×1.16, limbs ×1.25, shoulders ×1.08; women 0.90–0.92 → 0.95, men 0.97–0.98 → 1.0 (the Quetch guard, last, unchanged)",
+   "n": 2
+  },
+  {
+   "id": "bunny",
+   "title": "2  Rabbibunnies",
+   "note": "head ×1.7 (ears ×0.72 of it), body ×1.42, limbs ×1.55, legs 0.9; wizards stay taller than Twinsen (shown with row 9's clothes: the two rows share six models)",
+   "n": 2
+  },
+  {
+   "id": "heads",
+   "title": "3  Heads (Quetch, Rabbibunny)",
+   "note": "the tester's top item: talk close-ups, front",
+   "n": 1
+  },
+  {
+   "id": "grobo",
+   "title": "4  Grobos",
+   "note": "legs 0.8 → 1.0, height ×1.07, eyes ×1.5, lighter brows, the lips 1.25× taller; Baldino and the Grobo guard (last two) unchanged",
+   "n": 3
+  },
+  {
+   "id": "joe",
+   "title": "5  Joe the Elf",
+   "note": "height 0.74 → 0.66 (the same model)",
+   "n": 1
+  },
+  {
+   "id": "arthur",
+   "title": "6  Arthur: three options",
+   "note": "A Skipper (life vest), B Tinkerer (goggles, apron), C Twinsen's heir (ponytail, red scarf)",
+   "n": 2
+  },
+  {
+   "id": "wannie",
+   "title": "7  Wannies",
+   "note": "height 0.95 → 1.06, 0.74 → 0.9; orange-brown fur; dark hoods outdoors on Zeelich (the street's Old Grumm and Mother Snuff)",
+   "n": 2
+  },
+  {
+   "id": "franco",
+   "title": "8  Francos",
+   "note": "orange skin, big long eyes, a bigger mouth; the face rigid on the head (pivot under the face)",
+   "n": 2
+  },
+  {
+   "id": "nara",
+   "title": "8b Nara's face (the user's zoom)",
+   "note": "front and ¾, concerned and talking: before ~1 % of the eyes and 13 % of the mouth sank; after 0 %",
+   "n": 2
+  },
+  {
+   "id": "citadel",
+   "title": "9  Citadel's clothes",
+   "note": "shirts and jackets to the hips over trousers, a knee dress, aprons, bright colours (Ilka, the desert scientist, keeps hers)",
+   "n": 1
+  },
+  {
+   "id": "keraooc",
+   "title": "10 Ker'aooc a Sphero",
+   "note": "blue robe, tall blue hat with the white pompom, long white beard",
+   "n": 2
+  },
+  {
+   "id": "clips",
+   "title": "11 Clips: walk, talk, sit",
+   "note": "the riskiest new bodies in motion (frozen frames): a Quetch, a Rabbibunny, a Grobo, a hooded Wannie, Nara (pivots moved), Ker'aooc (new rig), Arthur B",
+   "n": 3
+  }
+ ],
+ "tris": {
+  "twinsen": {
+   "before": {
+    "t": 6032,
+    "h": 2.16
+   },
+   "after": {
+    "t": 6032,
+    "h": 2.16
+   }
+  },
+  "zoe": {
+   "before": {
+    "t": 10338,
+    "h": 1.99
+   },
+   "after": {
+    "t": 10338,
+    "h": 1.99
+   }
+  },
+  "gilbert": {
+   "before": {
+    "t": 4288,
+    "h": 1.85
+   },
+   "after": {
+    "t": 4288,
+    "h": 1.98
+   }
+  },
+  "lharWoman": {
+   "before": {
+    "t": 2854,
+    "h": 1.75
+   },
+   "after": {
+    "t": 2870,
+    "h": 1.94
+   }
+  },
+  "dallan": {
+   "before": {
+    "t": 3764,
+    "h": 1.95
+   },
+   "after": {
+    "t": 4028,
+    "h": 2.04
+   }
+  },
+  "nell": {
+   "before": {
+    "t": 3690,
+    "h": 1.79
+   },
+   "after": {
+    "t": 3690,
+    "h": 1.94
+   }
+  },
+  "farmerA": {
+   "before": {
+    "t": 3236,
+    "h": 1.89
+   },
+   "after": {
+    "t": 3356,
+    "h": 2.04
+   }
+  },
+  "nara": {
+   "before": {
+    "t": 2186,
+    "h": 2.17
+   },
+   "after": {
+    "t": 2214,
+    "h": 2.17
+   }
+  },
+  "mira": {
+   "before": {
+    "t": 3106,
+    "h": 1.81
+   },
+   "after": {
+    "t": 3318,
+    "h": 2.01
+   }
+  },
+  "pippa": {
+   "before": {
+    "t": 2948,
+    "h": 1.69
+   },
+   "after": {
+    "t": 3124,
+    "h": 2.01
+   }
+  },
+  "ilka": {
+   "before": {
+    "t": 2826,
+    "h": 1.77
+   },
+   "after": {
+    "t": 3030,
+    "h": 2.01
+   }
+  },
+  "odile": {
+   "before": {
+    "t": 2932,
+    "h": 1.77
+   },
+   "after": {
+    "t": 3088,
+    "h": 2.01
+   }
+  },
+  "magus": {
+   "before": {
+    "t": 3100,
+    "h": 2.44
+   },
+   "after": {
+    "t": 3440,
+    "h": 2.47
+   }
+  },
+  "tarra": {
+   "before": {
+    "t": 2980,
+    "h": 1.75
+   },
+   "after": {
+    "t": 2996,
+    "h": 1.94
+   }
+  },
+  "doran": {
+   "before": {
+    "t": 3682,
+    "h": 1.93
+   },
+   "after": {
+    "t": 3682,
+    "h": 2.28
+   }
+  },
+  "hesk": {
+   "before": {
+    "t": 3944,
+    "h": 1.95
+   },
+   "after": {
+    "t": 3944,
+    "h": 2.3
+   }
+  },
+  "bram": {
+   "before": {
+    "t": 3886,
+    "h": 1.8
+   },
+   "after": {
+    "t": 3886,
+    "h": 2.13
+   }
+  },
+  "yorna": {
+   "before": {
+    "t": 4218,
+    "h": 1.84
+   },
+   "after": {
+    "t": 4218,
+    "h": 2.17
+   }
+  },
+  "joe": {
+   "before": {
+    "t": 2472,
+    "h": 1.63
+   },
+   "after": {
+    "t": 2472,
+    "h": 1.45
+   }
+  },
+  "arthur": {
+   "before": {
+    "t": 4426,
+    "h": 1.66
+   }
+  },
+  "arthur_a": {
+   "after": {
+    "t": 4558,
+    "h": 1.7
+   }
+  },
+  "arthur_b": {
+   "after": {
+    "t": 4784,
+    "h": 1.7
+   }
+  },
+  "arthur_c": {
+   "after": {
+    "t": 4086,
+    "h": 1.7
+   }
+  },
+  "zmole1": {
+   "before": {
+    "t": 2610,
+    "h": 1.87
+   }
+  },
+  "zmole2": {
+   "before": {
+    "t": 2590,
+    "h": 1.46
+   },
+   "after": {
+    "t": 2590,
+    "h": 1.77
+   }
+  },
+  "zmole1_b": {
+   "before": {
+    "t": 3042,
+    "h": 1.87
+   },
+   "after": {
+    "t": 3042,
+    "h": 2.09
+   }
+  },
+  "zmole1_h": {
+   "after": {
+    "t": 2970,
+    "h": 2.09
+   }
+  },
+  "zmole2_h": {
+   "after": {
+    "t": 2950,
+    "h": 1.77
+   }
+  },
+  "oku": {
+   "before": {
+    "t": 2564,
+    "h": 1.92
+   },
+   "after": {
+    "t": 2592,
+    "h": 1.92
+   }
+  },
+  "clerk": {
+   "before": {
+    "t": 2358,
+    "h": 2.05
+   },
+   "after": {
+    "t": 2386,
+    "h": 2.05
+   }
+  },
+  "keeper_b": {
+   "before": {
+    "t": 2552,
+    "h": 2.21
+   },
+   "after": {
+    "t": 2580,
+    "h": 2.21
+   }
+  },
+  "farmerB": {
+   "before": {
+    "t": 2868,
+    "h": 1.73
+   },
+   "after": {
+    "t": 3124,
+    "h": 2.01
+   }
+  },
+  "farmerB_b": {
+   "before": {
+    "t": 2792,
+    "h": 1.77
+   },
+   "after": {
+    "t": 2940,
+    "h": 2.01
+   }
+  },
+  "weaver": {
+   "before": {
+    "t": 2868,
+    "h": 1.69
+   },
+   "after": {
+    "t": 3072,
+    "h": 2.01
+   }
+  },
+  "keraooc": {
+   "before": {
+    "t": 2504,
+    "h": 2.02
+   },
+   "after": {
+    "t": 5372,
+    "h": 1.61
+   }
+  },
+  "sphero1": {
+   "before": {
+    "t": 5104,
+    "h": 1.61
+   },
+   "after": {
+    "t": 5104,
+    "h": 1.61
+   }
+  },
+  "vguard": {
+   "before": {
+    "t": 3274,
+    "h": 2.01
+   },
+   "after": {
+    "t": 3274,
+    "h": 2.01
+   }
+  },
+  "baldino": {
+   "before": {
+    "t": 6509,
+    "h": 1.78
+   },
+   "after": {
+    "t": 6509,
+    "h": 1.78
+   }
+  },
+  "vguardG": {
+   "before": {
+    "t": 3828,
+    "h": 1.91
+   },
+   "after": {
+    "t": 3828,
+    "h": 1.91
+   }
+  }
+ }
+}

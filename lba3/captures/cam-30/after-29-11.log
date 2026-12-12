@@ -1,0 +1,815 @@
+ISO  each area built when a walk first goes there; a new game, the prologue done (flags); Twinsen put at each walk's start (CW.place), then moved by input
+PASS the defaults: Follow camera, Far (P100), Classic controls {"cam":"follow","dist":"far","controls":"classic","state":"play","follow":"follow"}
+boot 138 s
+---- citadel: 94 walks
+- citadel leg 0 oda [arrived] 860f arm≥3.2 step 1.35°/f lens 99 np-in 0 np15 35 cover 0s  unseen 0f FINDINGS nearplane: within 0.15 m of townMerged (wall-like) 2f cam [-65.54,7.69,11.24] hero [-63.75,2.3,9.48] #67
+- citadel leg 1 oda [arrived] 184f arm≥6.52 step 0.2°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- citadel leg 2 oda [arrived] 188f arm≥10.75 step 1.06°/f lens 99 np-in 0 np15 0 cover 0.4s townMerged (small 0.55/0.44/0.4) unseen 0f
+- citadel leg 3 oda [arrived] 766f arm≥10.75 step 0.2°/f lens 99 np-in 0 np15 0 cover 0.88s merged (small 2.15/0.1/0.1) unseen 0f
+- citadel leg 4 brix [arrived] 132f arm≥10.75 step 0.73°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- citadel leg 5 brix [arrived] 374f arm≥3.29 step 1.49°/f lens 99 np-in 0 np15 2 cover 0.38s merged (small 0.48/0.38/0.24) unseen 4f FINDINGS lens: merged 6/6/4.08 (the camera's own solids 0.6 m off) (1 frames; least 99 m) cam [-33.88,7.87,1.11] hero [-36.76,2.72,-3.03] #184
+- citadel leg 6 brix [arrived] 846f arm≥10.75 step 0.57°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- citadel leg 7 brix [arrived] 1458f arm≥3.22 step 1.63°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- citadel leg 8 brix [arrived] 468f arm≥10.75 step 0°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- citadel leg 9 brix [arrived] 1358f arm≥10.72 step 1.42°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- citadel leg 10 maro: SKIP no frames 20
+- citadel leg 11 maro [arrived] 230f arm≥10.75 step 1.51°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- citadel leg 12 maro [arrived] 248f arm≥10.75 step 0.23°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- citadel leg 13 maro: SKIP no frames 20
+- citadel leg 14 maro [arrived] 434f arm≥10.75 step 0.74°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- citadel leg 15 tilde: SKIP no frames 19
+- citadel leg 16 tilde [arrived] 332f arm≥10.75 step 1.54°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- citadel leg 17 tilde [arrived] 204f arm≥10.75 step 0.21°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- citadel leg 18 tilde [arrived] 630f arm≥10.75 step 1.27°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- citadel leg 19 tilde: SKIP no frames 17
+- citadel leg 20 tilde [arrived] 530f arm≥10.75 step 1.48°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- citadel leg 21 garrick [arrived] 556f arm≥10.69 step 1.41°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- citadel leg 22 garrick [arrived] 1458f arm≥10.75 step 1.5°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- citadel leg 23 garrick [arrived] 1396f arm≥10.73 step 1.42°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- citadel leg 24 garrick [arrived] 444f arm≥9.77 step 1.43°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- citadel leg 25 garrick [arrived] 122f arm≥10.75 step 0.2°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- citadel leg 26 pico [arrived] 902f arm≥10.75 step 0.22°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- citadel leg 27 pico [arrived] 566f arm≥10.75 step 0.2°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- citadel leg 28 pico [arrived] 516f arm≥10.75 step 1.25°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- citadel leg 29 pico [arrived] 940f arm≥10.75 step 1.51°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- citadel leg 30 pico: SKIP start not standable
+- citadel leg 31 pico [arrived] 540f arm≥10.73 step 0°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- citadel leg 32 pico [arrived] 592f arm≥4.52 step 1.38°/f lens 99 np-in 1 np15 0 cover 0s  unseen 0f
+- citadel leg 33 dot [arrived] 332f arm≥10.7 step 1.32°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- citadel leg 34 dot [arrived] 202f arm≥10.75 step 0.61°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- citadel leg 35 dot [arrived] 212f arm≥10.75 step 0°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- citadel leg 36 dot [arrived] 376f arm≥10.75 step 0.76°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- citadel leg 37 dot [arrived] 280f arm≥10.75 step 0.21°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- citadel leg 38 dot [arrived] 500f arm≥10.75 step 0.58°/f lens 99 np-in 0 np15 0 cover 0.17s merged (small 0.28/0.11/0.06) unseen 0f
+- citadel leg 39 dot [arrived] 900f arm≥10.73 step 1.18°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- citadel leg 40 dot [arrived] 720f arm≥10.75 step 1.52°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- citadel leg 41 dot [arrived] 1640f arm≥3.62 step 1.23°/f lens 99 np-in 0 np15 5 cover 0s  unseen 0f FINDINGS nearplane: within 0.15 m of merged (wall-like) 5f cam [-34.23,6.26,0.31] hero [-35.46,2.72,-2.13] #1402
+- citadel leg 42 marda [arrived] 436f arm≥10.75 step 0.21°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- citadel leg 43 marda [arrived] 558f arm≥10.75 step 1.38°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- citadel leg 44 marda [arrived] 426f arm≥10.75 step 0.21°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- citadel leg 45 marda [arrived] 254f arm≥10.75 step 0°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- citadel leg 46 marda [arrived] 278f arm≥3.28 step 2.26°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- citadel leg 47 marda [arrived] 1284f arm≥9.52 step 1.03°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- citadel leg 48 tobb [arrived] 968f arm≥10.73 step 0.92°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- citadel leg 49 tobb [arrived] 1814f arm≥3.2 step 1.55°/f lens 99 np-in 0 np15 1 cover 0s  unseen 0f
+- citadel leg 50 tobb [arrived] 1346f arm≥10.75 step 1.66°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- citadel leg 51 tobb [arrived] 1870f arm≥3.17 step 0.53°/f lens 99 np-in 0 np15 1 cover 0.62s drawBatch (small 3.25/0.34/0.1) unseen 42f
+- citadel leg 52 sefa [arrived] 740f arm≥10.75 step 1.16°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- citadel leg 53 sefa: SKIP start not standable
+- citadel leg 54 sefa [arrived] 208f arm≥7.45 step 0.23°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- citadel leg 55 tibbo [arrived] 404f arm≥3.2 step 1.99°/f lens 99 np-in 0 np15 12 cover 0s  unseen 0f
+- citadel leg 56 tibbo [timeout] 952f arm≥10.75 step 1.43°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- citadel leg 57 ume [arrived] 296f arm≥10.75 step 1.13°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- citadel leg 58 ume [arrived] 214f arm≥10.75 step 1.34°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- citadel leg 59 ume [arrived] 404f arm≥10.75 step 0.2°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- citadel leg 60 ume [arrived] 662f arm≥10.7 step 2.24°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- citadel door house@-46,77 [out] 443f arm≥6.05 step 1.67°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- citadel door wtent@-96,-71 [out] 444f arm≥5.62 step 1.67°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- citadel door asylum@-26,-50 [out] 443f arm≥5.62 step 2.76°/f lens 99 np-in 0 np15 15 cover 0.28s asylum-front (small 2.42/0.18/0.08) unseen 0f
+- citadel door asylum@-10,-65 [out] 444f arm≥6.27 step 1.67°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- citadel door tavern@-46,27 [out] 443f arm≥6.02 step 1.67°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- citadel door bazoo@-66,41 [out] 444f arm≥5.62 step 1.67°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- citadel door ticket@-89,31 [out] 444f arm≥5.77 step 1.76°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- citadel door pharmacy@-58,-9 [out] 444f arm≥5.52 step 2.54°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- citadel door nbrhouse@-30,75 [out] 444f arm≥6.05 step 1.67°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- citadel door nellhouse@-99,32 [out] 444f arm≥6.02 step 1.67°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- citadel door baggage@-57,-13: SKIP did not come out here: baggage stuck
+- citadel door tralucave@-81,-82 [out] 444f arm≥10.73 step 1.67°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- citadel door terminal@-14,40 [out] 443f arm≥6.17 step 1.67°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- citadel door terminal@-7,40: SKIP did not come out here: terminal state:dialog
+- citadel door office@-66,11: SKIP no exit back to it
+- citadel door pumproom@-47,66 [out] 444f arm≥10.75 step 1.67°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- citadel door control@-26,-58: SKIP no exit back to it
+- citadel door lighttop@-107,94: SKIP no exit back to it
+- citadel building 0 @-50.6,79.8 8.2x9.5 [arrived,arrived,arrived] 1822f arm≥3.17 step 2.11°/f lens 0.134 np-in 17 np15 39 cover 0.27s merged (small 3.87/0.2/0.06) unseen 0f FINDINGS nearplane: inside townMerged (wall-like) 15f, merged (wall-like) 1f cam [-54.77,6.12,76.58] hero [-55.6,2.35,73.98] #79 | nearplane: within 0.15 m of townMerged (wall-like) 24f, merged (wall-like) 4f cam [-54.83,6.47,77.14] hero [-55.6,2.35,73.98] #77
+- citadel building 1 @-61.5,-11.6 9.3x12.4 [arrived,arrived,arrived] 1824f arm≥3.23 step 2.3°/f lens 99 np-in 1 np15 6 cover 0.17s merged (small 3.72/0.2/0.07) unseen 0f FINDINGS nearplane: inside merged (wall-like) 1f cam [-58.37,5.95,-18.08] hero [-55.97,2.3,-18.91] #81 | nearplane: within 0.15 m of merged (wall-like) 1f cam [-58.09,5.85,-17.77] hero [-55.97,2.3,-18.91] #85
+- citadel building 2 @-30,0.5 6.6x7.8 [arrived,arrived,arrived,arrived] 1454f arm≥3.17 step 3.52°/f lens 0.074 np-in 1 np15 5 cover 0.33s drawBatch (small 0.64/0.38/0.38) unseen 0f FINDINGS nearplane: inside merged (wall-like) 1f cam [-32.81,7.19,-2.91] hero [-34.19,2.72,-4.46] #91 | nearplane: within 0.15 m of merged (wall-like) 1f cam [-33.35,6.31,-2.32] hero [-34.19,2.72,-4.46] #81
+- citadel building 3 @-28.5,21.6 6x6.8 [arrived,arrived,arrived,arrived] 1332f arm≥3.17 step 3.07°/f lens 0.128 np-in 0 np15 2 cover 0s  unseen 0f
+- citadel building 4 @-48.2,23.3 9.8x7.2 [arrived,arrived,arrived] 1572f arm≥3.18 step 2.34°/f lens 0.127 np-in 0 np15 3 cover 0s  unseen 0f
+- citadel building 5 @-33.6,75.3 6x6.4 [arrived,arrived] 1280f arm≥3.17 step 2.26°/f lens 99 np-in 0 np15 8 cover 0.03s drawBatch (small 3.16/0.37/0.14) unseen 1f FINDINGS nearplane: within 0.15 m of merged (wall-like) 5f cam [-31.8,5.91,72.18] hero [-29.65,2.36,71.09] #110
+- citadel building 6 @-84.2,25.4 16x9.4 [timeout,timeout] 1936f arm≥3.17 step 2.8°/f lens 0.008 np-in 3 np15 6 cover 0s  unseen 0f FINDINGS nearplane: within 0.15 m of townMerged (wall-like) 1f, merged (wall-like) 2f cam [-92.24,5.96,21.35] hero [-93.42,1.92,19.98] #108
+- citadel building 7 @-100.8,26.4 8.3x9.8 [timeout,arrived] 1593f arm≥3.17 step 2.99°/f lens 0.089 np-in 3 np15 37 cover 0.6s drawBatch (small 3.3/0.34/0.1) unseen 41f FINDINGS nearplane: inside ? (wall-like) 1f cam [-101.14,4.53,34.62] hero [-104.19,2.24,35.57] #494 | nearplane: within 0.15 m of merged (wall-like) 3f, townMerged (wall-like) 14f cam [-91.92,7.74,28.09] hero [-95.76,2.3,32.36] #40
+- citadel building 8 @-71,42.5 9x9.8 [arrived,arrived,arrived,arrived] 1670f arm≥3.17 step 2.29°/f lens 0.074 np-in 1 np15 7 cover 0s  unseen 0f FINDINGS nearplane: inside merged (wall-like) 1f cam [-76.91,7.55,41.88] hero [-76.44,2.3,36.58] #66
+- citadel building 9 @-43.2,-10.4 3.3x2.8 [arrived,arrived,arrived,arrived] 860f arm≥3.17 step 3.93°/f lens 99 np-in 1 np15 0 cover 0.07s drawBatch (small 0.55/0.39/0.25) unseen 0f FINDINGS nearplane: inside drawBatch (wall-like) 1f cam [-44.16,6.28,-10.49] hero [-46.09,2.73,-11.92] #95
+- citadel building 10 @-41,-65 7.2x33.2 [timeout,arrived] 1723f arm≥3.17 step 2.88°/f lens 99 np-in 0 np15 19 cover 0s  unseen 0f FINDINGS nearplane: within 0.15 m of smallPool (wall-like) 19f cam [-45.14,17.59,-80.46] hero [-44.92,13.95,-83] #110
+- citadel building 11 @-15,-52 7.2x7.2 [arrived,arrived] 528f arm≥3.17 step 2.34°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- citadel building 12 @-25.7,-55.4 5.7x4.9 [arrived,arrived] 768f arm≥3.17 step 2.54°/f lens 0.01 np-in 0 np15 0 cover 0.27s ? (wall-like 3.01/1.7/0.16) unseen 1f
+- citadel building 13 @-10.5,40 7.5x12.5 [arrived,arrived] 1276f arm≥3.17 step 2.34°/f lens 0.056 np-in 16 np15 12 cover 0.1s spaceport (small 6/6/6) unseen 1f FINDINGS nearplane: inside spaceport (wall-like) 16f cam [-7.21,6.42,33.72] hero [-6.02,2.33,32.54] #93 | nearplane: within 0.15 m of spaceport (wall-like) 12f cam [-7.75,6.14,33.66] hero [-6.02,2.33,32.54] #87
+- citadel building 14 @-102.8,33.9 3.5x3 [arrived,arrived,arrived,arrived] 1202f arm≥3.17 step 2.91°/f lens 99 np-in 0 np15 6 cover 0.55s drawBatch (small 1.66/0.45/0.05) unseen 42f
+  (citadel: 435 s; the near plane's choice, camera.js _lens: 20.8 µs a frame on average, 123000 µs at most, over 69226 frames — SwiftShader's CPU, automated)
+---- zeelich: 64 walks
+- zeelich leg 0 ilo [arrived] 424f arm≥10.25 step 1.5°/f lens 0.047 np-in 0 np15 15 cover 0.02s zeelich (small 0.29/0.1/0.1) unseen 0f
+- zeelich leg 1 ilo [arrived] 244f arm≥10.75 step 0.23°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- zeelich leg 2 ilo [arrived] 318f arm≥10.75 step 1.56°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- zeelich leg 3 ilo [arrived] 290f arm≥10.73 step 0.22°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- zeelich leg 4 aven [arrived] 418f arm≥10.75 step 0.2°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- zeelich leg 5 aven [arrived] 1236f arm≥10.75 step 0.53°/f lens 99 np-in 0 np15 0 cover 1.97s ? (small 0.86/0.45/0.06) unseen 0f
+- zeelich leg 6 aven [arrived] 220f arm≥10.75 step 0°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- zeelich leg 7 aven [arrived] 1032f arm≥10.75 step 0.23°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- zeelich leg 8 kira [arrived] 270f arm≥10.75 step 1.17°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- zeelich leg 9 kira [arrived] 584f arm≥10.75 step 1.23°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- zeelich leg 10 kira [arrived] 212f arm≥10.75 step 0.2°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- zeelich leg 11 kira [arrived] 320f arm≥10.75 step 0.23°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- zeelich leg 12 marl [arrived] 794f arm≥3.38 step 5.67°/f lens 99 np-in 6 np15 2 cover 0s  unseen 6f
+- zeelich leg 13 marl [arrived] 820f arm≥3.24 step 3.44°/f lens 99 np-in 0 np15 0 cover 0s  unseen 6f
+- zeelich leg 14 zc_guard [arrived] 202f arm≥10.75 step 0.23°/f lens 99 np-in 0 np15 0 cover 0.02s zeelich (wall-like 3.35/3.15/3.01) unseen 0f
+- zeelich leg 15 zc_guard [arrived] 202f arm≥10.75 step 0.23°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- zeelich leg 16 zc_clerk [arrived] 288f arm≥6.05 step 0.2°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- zeelich leg 17 zc_clerk [arrived] 952f arm≥10.47 step 1.52°/f lens 0.088 np-in 17 np15 23 cover 0s  unseen 0f FINDINGS lens: ? 6/6/5.52 (the camera's own solids 9 m off) (20 frames; least 0.088 m) cam [2384.04,12.55,14.37] hero [2391.61,6,20.01] #829 | nearplane: inside ? (wall-like) 11f cam [2382.7,12.55,14.78] hero [2390.89,6,19.46] #802 | nearplane: within 0.15 m of ? (wall-like) 1f cam [2383.17,12.55,14.52] hero [2391.1,6,19.62] #810
+- zeelich leg 18 zc_clerk [arrived] 1208f arm≥4.38 step 1.96°/f lens 99 np-in 0 np15 2 cover 0s  unseen 0f FINDINGS nearplane: within 0.15 m of merged (wall-like) 1f cam [2388.55,11.3,19.01] hero [2384.04,6,16.01] #431
+- zeelich leg 19 zc_courier [arrived] 1426f arm≥4.38 step 1.86°/f lens 99 np-in 0 np15 4 cover 0s  unseen 0f FINDINGS nearplane: within 0.15 m of merged (wall-like) 3f cam [2392.01,12.46,19.76] hero [2384.06,6,15.95] #641
+- zeelich leg 20 zc_courier [arrived] 934f arm≥10.75 step 1.16°/f lens 99 np-in 0 np15 0 cover 0.78s ? (small 2.53/0.29/0.06) unseen 0f
+- zeelich leg 21 zc_courier [arrived] 1844f arm≥10.75 step 0.76°/f lens 0 np-in 29 np15 60 cover 2.07s ? (small 0.76/0.47/0.06) unseen 0f FINDINGS lens: merged 6/6/3.17 (the camera's own solids 1.15 m off) (29 frames; least 0 m) cam [2384.05,12.55,14.34] hero [2391.65,6,19.93] #1512 | nearplane: inside ? (wall-like) 21f, merged (wall-like) 2f cam [2382.67,12.55,14.44] hero [2390.76,6,19.28] #1479 | nearplane: within 0.15 m of ? (wall-like) 11f, merged (wall-like) 18f cam [2383.25,12.55,14.33] hero [2391.11,6,19.54] #1492
+- zeelich leg 22 zc_petit [arrived] 178f arm≥10.75 step 0.22°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- zeelich leg 23 zc_petit [arrived] 178f arm≥10.75 step 0.22°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- zeelich leg 24 zr_fennick [arrived] 144f arm≥10.75 step 0.2°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- zeelich leg 25 zr_fennick [arrived] 402f arm≥4.4 step 0.22°/f lens 99 np-in 0 np15 8 cover 0s  unseen 0f FINDINGS nearplane: within 0.15 m of ? (wall-like) 4f cam [2413.94,11.75,-9.86] hero [2415.49,6,-3.35] #210
+- zeelich leg 26 zr_fennick [arrived] 1898f arm≥10.75 step 1.17°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- zeelich leg 27 zr_fennick: SKIP start not standable
+- zeelich leg 28 zr_fennick [arrived] 1716f arm≥3.23 step 6.39°/f lens 99 np-in 3 np15 0 cover 0.63s zeelich (small 0.42/0.36/0.23) unseen 0f FINDINGS nearplane: inside ? (wall-like) 3f cam [2364.37,10.55,7.07] hero [2364.65,6,6.15] #49
+- zeelich leg 29 zr_rezz [arrived] 132f arm≥10.75 step 0.2°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- zeelich leg 30 zr_rezz [arrived] 858f arm≥3.49 step 0.22°/f lens 0.003 np-in 36 np15 71 cover 0.93s ? (wall-like 6/3.04/0.76) unseen 5f FINDINGS lens: ? 6/6/5.54 (the camera's own solids 9 m off) (34 frames; least 0.003 m) cam [2384.58,12.41,14.38] hero [2380.8,6,12.69] #21 | nearplane: inside ? (wall-like) 18f cam [2386.3,12.51,15.15] hero [2377.72,6,11.31] #122 | nearplane: within 0.15 m of ? (wall-like) 23f cam [2384.49,12.41,14.34] hero [2380.71,6,12.65] #24
+- zeelich leg 31 zr_rezz [arrived] 900f arm≥10.75 step 1.05°/f lens 99 np-in 35 np15 53 cover 1.78s ? (small 2.71/0.34/0.06) unseen 0f FINDINGS nearplane: within 0.15 m of ? (wall-like) 1f cam [2353.13,12.55,-0.09] hero [2361.13,6,4.91] #186
+- zeelich leg 32 zr_oma [arrived] 274f arm≥5.77 step 1.25°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- zeelich leg 33 zr_oma [arrived] 276f arm≥10.75 step 0.21°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- zeelich leg 34 zr_oma [arrived] 458f arm≥10.75 step 1.33°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- zeelich leg 35 zr_oma [arrived] 174f arm≥5.02 step 1.06°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- zeelich leg 36 zr_oma [arrived] 188f arm≥10.75 step 0.21°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- zeelich door zterminal@2396,31 [out] 443f arm≥3.2 step 5.39°/f lens 99 np-in 0 np15 0 cover 0s  unseen 1f
+- zeelich door zterminal@2396,36 [out] 444f arm≥3.17 step 4.08°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- zeelich door workshop@2390,8: SKIP no exit back to it
+- zeelich door zh_pelleck@2360,-7 [out] 444f arm≥5.62 step 1.67°/f lens 0.003 np-in 6 np15 135 cover 0.03s zeelich (small 1.2/0.09/0.06) unseen 0f FINDINGS lens: ? 6/3.29/0.21 (the camera's own solids 9 m off) (1 frames; least 0.003 m) cam [2353.45,11.58,0.56] hero [2359.5,6,0.07] #248 | nearplane: within 0.15 m of zeelich (wall-like) 18f cam [2359.5,12.78,-8.37] hero [2359.5,6,-4.68] #38
+- zeelich door zh_nara@2389,-7 [out] 444f arm≥3.2 step 1.67°/f lens 99 np-in 0 np15 0 cover 0.02s zeelich (wall-like 3.02/3.02/3.01) unseen 0f
+- zeelich door zh_oku@2362,7 [out] 444f arm≥3.2 step 1.67°/f lens 0.037 np-in 0 np15 9 cover 0.08s ? (wall-like 6/3.02/3.01) unseen 0f FINDINGS lens: ? 6/6/3.71 (the camera's own solids 0.55 m off) (5 frames; least 0.037 m) cam [2361.5,10.32,7.07] hero [2361.5,6,5.77] #4
+- zeelich door zh_bakery@2410,-8 [out] 444f arm≥5.52 step 1.67°/f lens 99 np-in 0 np15 0 cover 0.08s zeelich (small 0.22/0.21/0.14) unseen 0f
+- zeelich door upper@2375,-8: SKIP no exit back to it
+- zeelich building 0 @2359.5,-10.2 6.8x5.8 [arrived,arrived,arrived,arrived] 1446f arm≥3.17 step 6.53°/f lens 0.004 np-in 37 np15 36 cover 0.18s ? (small 6/1.38/0.28) unseen 0f FINDINGS nearplane: inside ? (wall-like) 2f cam [2356.69,11.11,-12.89] hero [2355,6,-14.04] #99
+- zeelich building 1 @2374.5,-12.4 8.8x8.1 [arrived,arrived,arrived] 1574f arm≥3.17 step 5.84°/f lens 0.128 np-in 6 np15 27 cover 0.05s zeelich (small 2.66/0.09/0.09) unseen 6f FINDINGS nearplane: within 0.15 m of ? (wall-like) 2f cam [2378.89,10.22,-7.84] hero [2379.53,6,-11.07] #1366
+- zeelich building 2 @2389,-10.6 6.6x5.6 [arrived,arrived,arrived,arrived] 1298f arm≥3.16 step 3.48°/f lens 0.039 np-in 5 np15 8 cover 0.05s ? (small 0.37/0.22/0.19) unseen 0f FINDINGS lens: ? 6/3.15/3.07 (the camera's own solids 0.1 m off) (1 frames; least 0.039 m) cam [2385.62,9.54,-12.16] hero [2384.6,6,-14.34] #83 | nearplane: inside ? (wall-like) 3f cam [2385.53,9.54,-12.12] hero [2384.6,6,-14.34] #82 | nearplane: within 0.15 m of ? (wall-like) 1f cam [2385.44,9.54,-12.09] hero [2384.6,6,-14.34] #81
+- zeelich building 3 @2361.5,10.6 7.2x6 [arrived,arrived,arrived,arrived] 1360f arm≥3.17 step 2.14°/f lens 0.12 np-in 4 np15 13 cover 0.2s ? (wall-like 3.33/2.31/0.13) unseen 0f FINDINGS nearplane: inside ? (wall-like) 4f cam [2358.05,10.4,7.18] hero [2356.79,6,6.67] #106 | nearplane: within 0.15 m of ? (wall-like) 1f cam [2357.82,10.28,7.6] hero [2356.79,6,6.67] #94
+- zeelich building 4 @2388,12.2 8.2x6.8 [arrived,arrived,arrived,arrived] 1442f arm≥3.17 step 2.29°/f lens 0.15 np-in 0 np15 7 cover 0.02s zeelich (small 0.06/0.04/0.03) unseen 0f FINDINGS nearplane: within 0.15 m of ? (wall-like) 2f cam [2382.59,11.65,14.12] hero [2382.79,6,7.88] #68
+- zeelich building 5 @2376,9.2 4x2.5 [arrived,arrived,arrived,arrived] 934f arm≥3.17 step 2.23°/f lens 99 np-in 0 np15 2 cover 0.05s zeelich (small 0.44/0.31/0.22) unseen 0f
+- zeelich building 6 @2398,-20 5.7x5.7 [arrived,arrived,arrived,arrived,arrived,arrived] 1146f arm≥3.17 step 2.44°/f lens 99 np-in 0 np15 0 cover 0.33s ? (small 0.52/0.13/0.1) unseen 2f
+- zeelich building 7 @2422,-17.5 5.1x5.1 [arrived,arrived,arrived,arrived,arrived,arrived,arrived,arrived] 1034f arm≥3.17 step 2.44°/f lens 99 np-in 0 np15 0 cover 0.2s ? (small 0.5/0.11/0.08) unseen 0f
+- zeelich building 8 @2397.5,21.5 5.1x5.1 [arrived,arrived,arrived,arrived,arrived,arrived,arrived,arrived] 1108f arm≥3.17 step 2.63°/f lens 99 np-in 33 np15 39 cover 0.02s zeelich (small 4.29/0.2/0.2) unseen 0f FINDINGS nearplane: inside merged (wall-like) 4f cam [2388.96,12.42,20.46] hero [2396.39,6,24.94] #1054 | nearplane: within 0.15 m of merged (wall-like) 13f cam [2388.54,12.42,20.01] hero [2395.86,6,24.65] #1036
+- zeelich building 9 @2411,-11.5 5.2x5 [arrived,arrived,arrived] 1146f arm≥3.19 step 2.58°/f lens 99 np-in 1 np15 23 cover 0s  unseen 0f
+- zeelich building 10 @2352.8,-4.1 1x3.2 [arrived,arrived,arrived,arrived] 768f arm≥3.17 step 2.34°/f lens 0.002 np-in 86 np15 30 cover 0.32s ? (small 0.93/0.45/0.06) unseen 0f FINDINGS lens: ? 5.51/1.54/0.9 (the camera's own solids 0.2 m off) (1 frames; least 0.002 m) cam [2353.2,11.3,2.3] hero [2351.77,6,-2.94] #627 | nearplane: inside ? (wall-like) 1f cam [2353.2,11.3,2.3] hero [2351.77,6,-2.94] #627 | nearplane: within 0.15 m of ? (wall-like) 3f, zeelich (wall-like) 1f cam [2352.19,9.77,-4.34] hero [2351.88,6,-7.05] #74
+- zeelich building 11 @2352.8,4.1 1x3.2 [arrived,arrived,arrived] 794f arm≥3.17 step 2.34°/f lens 0 np-in 125 np15 47 cover 0.33s ? (small 0.96/0.59/0.57) unseen 0f FINDINGS lens: ? 2.63/1.59/0.9 (the camera's own solids 0.15 m off) (5 frames; least 0 m) cam [2352.41,10.31,2.44] hero [2351.88,6,1.15] #81 | nearplane: inside ? (wall-like) 1f cam [2352.27,10.31,2.34] hero [2351.88,6,1.15] #79 | nearplane: within 0.15 m of ? (wall-like) 4f cam [2352.19,9.77,3.86] hero [2351.88,6,1.15] #74
+- zeelich building 12 @2422.3,15.6 2.5x6.1 [arrived,arrived] 820f arm≥3.17 step 2.2°/f lens 99 np-in 0 np15 0 cover 0.33s ? (wall-like 6/6/3.01) unseen 0f
+- zeelich building 13 @2420.6,23 4.6x4 [timeout,arrived,timeout] 2716f arm≥3.17 step 2.32°/f lens 99 np-in 0 np15 26 cover 0.03s zeelich (small 3.57/0.3/0.27) unseen 0f FINDINGS nearplane: within 0.15 m of zeelich (wall-like) 3f cam [2413.69,9.88,7.74] hero [2416.68,6,7.73] #815
+- zeelich building 14 @2456.3,-1 3.4x2.4 [arrived,arrived,arrived] 890f arm≥3.22 step 7.7°/f lens 0.032 np-in 14 np15 27 cover 0.13s zeelich (small 4.16/0.16/0.16) unseen 0f
+- zeelich building 15 @2452.8,-8.3 4.3x3.1 [arrived,arrived,arrived] 952f arm≥3.17 step 2.12°/f lens 0.001 np-in 48 np15 22 cover 0.12s zeelich (wall-like 6/3.28/3.04) unseen 0f FINDINGS nearplane: inside zeelich (wall-like) 1f cam [2449.05,12.97,-1.43] hero [2449.5,6.42,-10.68] #85
+- zeelich building 16 @2375.2,16.4 7x7 [arrived,arrived,arrived,arrived,arrived,arrived,arrived,arrived] 1224f arm≥3.17 step 2.29°/f lens 0.046 np-in 0 np15 8 cover 0.02s ? (wall-like 6/3.77/3.01) unseen 0f FINDINGS lens: ? 6/5.52/3.67 (the camera's own solids 9 m off) (5 frames; least 0.046 m) cam [2384.4,12.51,15.25] hero [2375.75,6,11.61] #699 | nearplane: within 0.15 m of ? (wall-like) 4f cam [2376.78,9.54,23.15] hero [2375.18,6,21.27] #76
+- zeelich building 17 @2385.4,23.9 7.2x8.6 [arrived,arrived,arrived] 1582f arm≥3.17 step 2.6°/f lens 99 np-in 24 np15 108 cover 0.72s ? (wall-like 2.3/2.2/0.1) unseen 40f FINDINGS nearplane: inside ? (wall-like) 11f, merged (wall-like) 3f cam [2382.64,12.51,14.79] hero [2390.82,6,19.38] #532 | nearplane: within 0.15 m of merged (wall-like) 65f, ? (wall-like) 4f cam [2391.11,9.91,19.93] hero [2390.97,6,22.86] #667
+- zeelich building 18 @2353.9,9.2 3x4.5 [timeout,arrived,arrived] 1885f arm≥3.01 step 10.71°/f lens 0.009 np-in 8 np15 88 cover 0.4s skyferry (wall-like 3.04/2.53/0.14) unseen 0f FINDINGS nearplane: inside ? (wall-like) 5f cam [2361.54,10.97,6.46] hero [2356.81,6,6.55] #617 | nearplane: within 0.15 m of ? (wall-like) 50f, skyferry (wall-like) 1f cam [2352.52,9.54,6.76] hero [2354.43,6,5.29] #359
+  (zeelich: 176 s; the near plane's choice, camera.js _lens: 30.3 µs a frame on average, 55800 µs at most, over 49087 frames — SwiftShader's CPU, automated)
+---- desert: 81 walks
+- desert leg 0 safi [arrived] 876f arm≥3.22 step 1.79°/f lens 99 np-in 0 np15 71 cover 1.25s ? (wall-like 6/3.11/3.02) unseen 0f FINDINGS nearplane: within 0.15 m of ? (wall-like) 36f cam [3356.2,11.27,-6.77] hero [3346.88,5,-5.31] #308
+- desert leg 1 safi [arrived] 328f arm≥3.17 step 2.65°/f lens 99 np-in 11 np15 38 cover 0.87s desert (wall-like 6/2.19/1.4) unseen 0f FINDINGS cover: desert (wall-like 6/4.44/2.27) 0.87 s cam [3329.77,9.06,-3.17] hero [3331.46,5.04,-2.52] #34
+- desert leg 2 safi [arrived] 622f arm≥8.1 step 0.91°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- desert leg 3 tamu [arrived] 800f arm≥10.73 step 0.49°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- desert leg 4 tamu [arrived] 976f arm≥6.77 step 1.04°/f lens 0.072 np-in 0 np15 96 cover 0.58s ? (wall-like 3.09/3.02/0.48) unseen 0f FINDINGS nearplane: within 0.15 m of ? (wall-like) 49f cam [3362.93,11.16,-5.76] hero [3353.6,4.96,-4.79] #303
+- desert leg 5 tamu [arrived] 562f arm≥10.75 step 1.46°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- desert leg 6 tamu [arrived] 1012f arm≥10.75 step 0.84°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- desert leg 7 bashir [arrived] 480f arm≥10.75 step 0.37°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- desert leg 8 bashir [arrived] 808f arm≥3.22 step 1.51°/f lens 99 np-in 0 np15 0 cover 0.33s ? (small 2.25/0.08/0.06) unseen 0f
+- desert leg 9 bashir [arrived] 1582f arm≥10.75 step 1.48°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- desert leg 10 bashir [arrived] 1346f arm≥7.62 step 1.39°/f lens 99 np-in 0 np15 2 cover 0s  unseen 0f
+- desert leg 11 dg_surv [arrived] 492f arm≥10.75 step 0.22°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- desert leg 12 dg_surv [arrived] 576f arm≥10.73 step 0.67°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- desert leg 13 dg_surv [arrived] 352f arm≥10.75 step 0.2°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- desert leg 14 dg_surv [arrived] 438f arm≥10.73 step 0.86°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- desert leg 15 dg_rod [arrived] 448f arm≥10.73 step 0.2°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- desert leg 16 dg_rod [arrived] 1080f arm≥10.12 step 1.6°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- desert leg 17 dg_rod [arrived] 1372f arm≥3.17 step 1.52°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- desert leg 18 dg_cook [arrived] 128f arm≥10.75 step 0.23°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- desert leg 19 dg_cook [arrived] 232f arm≥10.73 step 1°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- desert leg 20 dg_haul [arrived] 536f arm≥10.73 step 0°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- desert leg 21 dg_haul [arrived] 572f arm≥10.75 step 0.21°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- desert leg 22 dg_haul [arrived] 634f arm≥10.73 step 0.7°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- desert leg 23 dg_porter [arrived] 552f arm≥10.73 step 0.23°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- desert leg 24 dg_porter [arrived] 648f arm≥10.75 step 0.68°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- desert leg 25 dg_porter [arrived] 264f arm≥10.73 step 0.2°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- desert leg 26 dg_mech [arrived] 742f arm≥10.73 step 0.9°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- desert leg 27 dg_mech [arrived] 1010f arm≥10.73 step 1.04°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- desert leg 28 dg_mech [arrived] 446f arm≥10.75 step 0.23°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- desert leg 29 dg_dig [arrived] 712f arm≥10.52 step 1.43°/f lens 99 np-in 0 np15 21 cover 0s  unseen 0f
+- desert leg 30 dg_dig [arrived] 792f arm≥10.73 step 1.52°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- desert leg 31 dg_dig [arrived] 1390f arm≥5.12 step 1.61°/f lens 99 np-in 0 np15 0 cover 0.03s desert (small 5.75/0.22/0.2) unseen 0f
+- desert leg 32 dg_clerk [arrived] 614f arm≥10.73 step 0.2°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- desert leg 33 dg_clerk [arrived] 718f arm≥10.75 step 1.25°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- desert leg 34 dg_clerk [arrived] 570f arm≥10.73 step 0.54°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- desert leg 35 dg_clerk [arrived] 214f arm≥10.73 step 0.73°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- desert leg 36 sc_master [arrived] 216f arm≥10.75 step 1.05°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- desert leg 37 sc_master [arrived] 288f arm≥10.73 step 1.52°/f lens 99 np-in 0 np15 0 cover 0.15s desert (wall-like 3.01/3.01/2.73) unseen 0f
+- desert leg 38 sc_master [arrived] 348f arm≥10.75 step 1.65°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- desert leg 39 sc_pupa [arrived] 270f arm≥10.02 step 1.54°/f lens 99 np-in 0 np15 0 cover 0.17s desert (wall-like 6/3.01/0.37) unseen 0f
+- desert leg 40 sc_pupa [arrived] 308f arm≥10.75 step 1.54°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- desert leg 41 sc_pupb [arrived] 118f arm≥10.75 step 0.23°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- desert leg 42 sc_pupb [arrived] 114f arm≥10.75 step 0.2°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- desert leg 43 sc_pupb [arrived] 286f arm≥10.75 step 1.58°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- desert leg 44 sc_pupc [arrived] 124f arm≥10.75 step 0.21°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- desert leg 45 sc_pupc [arrived] 124f arm≥10.75 step 0.21°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- desert leg 46 oni [arrived] 146f arm≥10.75 step 0.2°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- desert leg 47 oni [arrived] 146f arm≥10.73 step 0.2°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- desert door school@3404,0 [out] 444f arm≥4.6 step 1.77°/f lens 99 np-in 0 np15 0 cover 0s  unseen 40f
+- desert door ih_house_s40@3360,-39 [out] 444f arm≥3.2 step 1.67°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- desert door ih_s28@3403,-17 [out] 444f arm≥3.2 step 1.67°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- desert door ih_kesh_house0@3341,-5 [out] 444f arm≥5.77 step 1.67°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- desert door ih_kesh_house1@3339,9 [out] 444f arm≥5.12 step 1.88°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- desert door ih_kesh_house2@3349,13 [out] 444f arm≥6.17 step 1.67°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- desert door ih_kesh_house3@3364,12 [out] 443f arm≥6.02 step 1.67°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- desert door ih_kesh_house4@3348,-16 [out] 444f arm≥5.52 step 1.67°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- desert door ih_post_cabin0@3437,-28 [out] 444f arm≥3.2 step 1.67°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- desert door ih_post_cabin1@3452,-28 [out] 443f arm≥3.2 step 1.67°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- desert door ih_post_cabin2@3454,-15 [out] 443f arm≥5.52 step 1.67°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- desert building 0 @3352,-2 3.3x1.7 [arrived,arrived,arrived,arrived] 834f arm≥3.17 step 2.24°/f lens 0.036 np-in 0 np15 69 cover 0.22s ? (small 0.46/0.26/0.14) unseen 0f FINDINGS nearplane: within 0.15 m of ? (wall-like) 41f cam [3347.84,11.51,-10.29] hero [3354.31,5,-3.5] #413
+- desert building 1 @3434.2,-29.2 7.4x4.9 [arrived,arrived,arrived] 1778f arm≥3.19 step 2.31°/f lens 99 np-in 1 np15 4 cover 0.15s desert (wall-like 6/1.92/0.09) unseen 4f FINDINGS nearplane: inside desert (wall-like) 1f cam [3436.98,5.37,-31.69] hero [3439.6,1.6,-32.45] #78
+- desert building 2 @3450.2,-29.2 6.4x4.7 [arrived,arrived,arrived,arrived] 1362f arm≥3.17 step 2.76°/f lens 99 np-in 0 np15 0 cover 0.07s desert (wall-like 6/6/3.06) unseen 0f
+- desert building 3 @3451.8,-13.8 5.4x4.7 [arrived,arrived,arrived] 1174f arm≥3.22 step 1.67°/f lens 99 np-in 1 np15 16 cover 0.03s desert (wall-like 6/3.07/3.06) unseen 0f FINDINGS nearplane: within 0.15 m of desert (wall-like) 10f cam [3454.88,5.14,-13.39] hero [3455.37,1.6,-11.03] #424
+- desert building 4 @3412,49.3 7.2x4.6 [arrived,arrived,arrived,arrived] 1236f arm≥3.17 step 2.16°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- desert building 5 @3332.2,-61.7 11.2x8 [timeout,arrived] 1932f arm≥3.16 step 3.07°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- desert building 6 @3340,-8 7.1x6.1 [arrived,arrived,arrived,arrived] 1340f arm≥3.17 step 2.28°/f lens 0.072 np-in 1 np15 39 cover 0s  unseen 0f FINDINGS nearplane: inside ? (wall-like) 1f cam [3336.44,8.15,-9.81] hero [3335.37,4.61,-11.97] #81 | nearplane: within 0.15 m of ? (wall-like) 35f cam [3336.31,8.15,-9.75] hero [3335.37,4.61,-11.97] #79
+- desert building 7 @3336,10 5.5x5.9 [arrived,arrived,arrived,arrived] 1186f arm≥3.17 step 2.3°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- desert building 8 @3350,16 7.2x5.4 [arrived,arrived,arrived] 1354f arm≥3.17 step 3.16°/f lens 0.066 np-in 0 np15 18 cover 0.02s ? (wall-like 6/3.21/3.01) unseen 0f FINDINGS nearplane: within 0.15 m of ? (wall-like) 3f cam [3346.27,8.54,14.64] hero [3345.27,5,12.45] #83
+- desert building 9 @3364,15 5.8x5.5 [arrived,arrived,arrived,arrived] 1194f arm≥3.17 step 2.34°/f lens 0.055 np-in 3 np15 7 cover 0s  unseen 0f FINDINGS nearplane: inside ? (wall-like) 2f cam [3365.77,9.38,17.06] hero [3366.82,4.74,18.9] #91
+- desert building 10 @3346,-18 7.2x6.9 [arrived,arrived,arrived,arrived] 1184f arm≥3.17 step 2.34°/f lens 0.022 np-in 0 np15 32 cover 0.05s ? (small 0.69/0.31/0.23) unseen 0f FINDINGS nearplane: within 0.15 m of ? (wall-like) 14f cam [3342.88,7.95,-17.55] hero [3341.01,4.4,-19.06] #82
+- desert building 11 @3389.7,-47.6 3.2x3.7 [arrived,arrived,arrived,arrived] 1334f arm≥3.38 step 1.98°/f lens 99 np-in 0 np15 0 cover 1.13s desert (wall-like 6/3.21/1.99) unseen 0f FINDINGS cover: desert (wall-like 6/5/3.33) 1.13 s cam [3401.08,9.51,-43.74] hero [3391.71,3,-44.5] #677
+- desert building 12 @3384.6,-45.8 3.3x3.3 [arrived,arrived,arrived,arrived,arrived,arrived,arrived] 1344f arm≥3.17 step 2.29°/f lens 99 np-in 0 np15 1 cover 0s  unseen 0f
+- desert building 13 @3447,-16 3.4x2 [arrived,arrived,arrived] 896f arm≥3.17 step 2.09°/f lens 99 np-in 0 np15 0 cover 0.93s merged (small 1.62/0.72/0.34) unseen 0f
+- desert building 14 @3441.5,-31.3 2.8x3.4 [arrived,arrived] 572f arm≥4.52 step 1.83°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- desert building 15 @3464.4,31.5 6.3x2.1 [arrived,arrived,arrived,arrived] 968f arm≥3.63 step 2.99°/f lens 99 np-in 0 np15 0 cover 0.3s ? (small 0.39/0.28/0.24) unseen 0f
+- desert building 16 @3325.3,-72.4 3x4 [arrived,arrived] 1112f arm≥3.31 step 2.34°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- desert building 17 @3321.8,-72.7 3x4 [arrived,arrived,arrived,arrived] 1320f arm≥3.17 step 2.21°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- desert building 18 @3364.5,-38.9 7.6x6.1 [arrived,arrived,arrived,arrived] 2026f arm≥3.17 step 2.34°/f lens 0.06 np-in 17 np15 21 cover 0s  unseen 0f FINDINGS nearplane: inside desert (wall-like) 8f cam [3368.42,5.8,-41.46] hero [3369.4,1.64,-42.82] #98 | nearplane: within 0.15 m of desert (wall-like) 21f cam [3367.1,5.19,-42.1] hero [3369.4,1.64,-42.82] #79
+- desert building 19 @3404.7,-16 2.5x7.2 [timeout,arrived] 1884f arm≥3.17 step 3.77°/f lens 0.052 np-in 4 np15 24 cover 0s  unseen 0f FINDINGS nearplane: inside desert (wall-like) 4f cam [3403.41,4.15,-18.67] hero [3403.01,0.49,-20.93] #118 | nearplane: within 0.15 m of desert (wall-like) 16f cam [3403.26,4.43,-18.22] hero [3403.01,0.49,-20.93] #116
+- desert building 20 @3395.9,26 3x4 [arrived,arrived] 1112f arm≥3.17 step 2.34°/f lens 99 np-in 0 np15 0 cover 0.07s desert (wall-like 3.13/3.03/0.2) unseen 0f
+- desert building 21 @3392.4,25.7 3x4 [arrived,arrived,arrived,arrived] 1320f arm≥3.17 step 2.32°/f lens 99 np-in 0 np15 0 cover 0.1s desert (wall-like 3.15/3.02/0.17) unseen 0f
+  (desert: 77 s; the near plane's choice, camera.js _lens: 7.9 µs a frame on average, 8100 µs at most, over 61339 frames — SwiftShader's CPU, automated)
+---- hamalayi: 44 walks
+- hamalayi leg 0 lh_bero [arrived] 786f arm≥3.2 step 2.57°/f lens 0.007 np-in 0 np15 0 cover 0.18s sd3-lhar (wall-like 6/3.02/3.01) unseen 0f
+- hamalayi leg 1 lh_bero [arrived] 466f arm≥4.37 step 1.6°/f lens 99 np-in 0 np15 4 cover 0.08s sd3-lhar (small 0.26/0.16/0.11) unseen 0f FINDINGS nearplane: within 0.15 m of hamalayi (wall-like) 4f cam [4282.17,18.16,-1.74] hero [4281.93,11.98,5.55] #225
+- hamalayi leg 2 lh_bero [arrived] 486f arm≥4.7 step 1.43°/f lens 0.028 np-in 0 np15 23 cover 0.1s hflags (wall-like 3.2/3.03/3.01) unseen 0f FINDINGS nearplane: within 0.15 m of hflags (wall-like) 17f cam [4275.27,16.28,5.85] hero [4275.84,11.96,9.49] #6
+- hamalayi leg 3 lh_sana [arrived] 862f arm≥9.5 step 0.86°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- hamalayi leg 4 lh_sana [arrived] 684f arm≥10.73 step 1.38°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- hamalayi leg 5 lh_sana [arrived] 368f arm≥10.75 step 1.32°/f lens 99 np-in 0 np15 0 cover 0.12s hflags (wall-like 6/3.72/3.04) unseen 0f
+- hamalayi leg 6 lh_old [arrived] 378f arm≥10.75 step 1.36°/f lens 99 np-in 0 np15 0 cover 0.02s hamalayi (wall-like 6/3.07/3.02) unseen 0f
+- hamalayi leg 7 lh_old [arrived] 362f arm≥10.73 step 0.89°/f lens 99 np-in 0 np15 0 cover 0.1s hflags (wall-like 6/3.08/3.04) unseen 0f
+- hamalayi leg 8 lh_tam [arrived] 808f arm≥4.12 step 1.54°/f lens 0.023 np-in 3 np15 1 cover 0.05s sd3-lhar (small 0.25/0.17/0.08) unseen 1f FINDINGS nearplane: within 0.15 m of hflags (wall-like) 1f cam [4283.77,17.68,-2.52] hero [4287.75,11.75,2.29] #280
+- hamalayi leg 9 lh_tam [arrived] 600f arm≥10.73 step 1.64°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- hamalayi leg 10 lh_tam [arrived] 1000f arm≥10.73 step 1.49°/f lens 99 np-in 0 np15 0 cover 0.12s hflags (wall-like 6/3.62/3.04) unseen 0f
+- hamalayi leg 11 lh_kid1 [arrived] 436f arm≥10.75 step 1.52°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- hamalayi leg 12 lh_kid1 [arrived] 478f arm≥3.2 step 1.17°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- hamalayi leg 13 lh_kid1 [arrived] 416f arm≥10.75 step 0°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- hamalayi leg 14 lh_kid2 [arrived] 672f arm≥10.75 step 1.59°/f lens 99 np-in 0 np15 0 cover 0.15s hflags (wall-like 6/3.04/2.74) unseen 0f
+- hamalayi leg 15 lh_kid2 [arrived] 714f arm≥3.61 step 1.64°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- hamalayi leg 16 lh_mira [arrived] 486f arm≥10.75 step 1.54°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- hamalayi leg 17 lh_mira [arrived] 476f arm≥10.52 step 1.56°/f lens 99 np-in 0 np15 0 cover 0.08s hamalayi (wall-like 6/5.4/3.05) unseen 0f
+- hamalayi leg 18 lh_mira [arrived] 212f arm≥10.75 step 0.22°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- hamalayi leg 19 lh_grum [arrived] 350f arm≥10.75 step 1.53°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- hamalayi leg 20 lh_grum [arrived] 396f arm≥8.87 step 1.54°/f lens 99 np-in 0 np15 9 cover 0.03s hflags (wall-like 6/6/3.04) unseen 0f FINDINGS nearplane: within 0.15 m of hamalayi (wall-like) 8f cam [4284.02,18.2,-1] hero [4276.61,12.34,0.25] #283
+- hamalayi door ih_ham_landing0@4289,82 [out] 444f arm≥4.77 step 1.82°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- hamalayi door ih_ham_lhar0@4279,7 [out] 444f arm≥3.2 step 1.82°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- hamalayi door ih_ham_lhar1@4288,-1 [out] 444f arm≥3.2 step 1.67°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- hamalayi door ih_ham_lhar2@4301,0 [out] 443f arm≥4.6 step 1.67°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- hamalayi door ih_ham_lhar3@4277,22 [out] 444f arm≥3.17 step 3.72°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- hamalayi door ih_ham_lhar4@4305,20 [out] 444f arm≥4.6 step 1.67°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- hamalayi door ih_ham_obs0@4278,-76 [out] 444f arm≥6.12 step 1.67°/f lens 99 np-in 0 np15 0 cover 0s  unseen 3f
+- hamalayi door ham_hall@4334,-45 [out] 444f arm≥2.97 step 1.67°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- hamalayi door obsv@4286,-66: SKIP no exit back to it
+- hamalayi building 0 @4334,-49.2 16.4x13 [arrived,arrived] 1416f arm≥3.17 step 2.22°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- hamalayi building 1 @4309,84 9.5x7.7 [arrived,arrived,arrived,arrived] 1244f arm≥3.29 step 2.08°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- hamalayi building 2 @4287.2,80.1 7.6x5.8 [arrived,arrived,arrived] 1308f arm≥4.12 step 2.19°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- hamalayi building 3 @4281.6,88.6 2.8x1.7 [arrived,arrived,arrived,arrived] 714f arm≥3.77 step 2.02°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- hamalayi building 4 @4277.1,4 8.8x6.4 [arrived,arrived,arrived,arrived] 1514f arm≥3.84 step 3.41°/f lens 99 np-in 0 np15 0 cover 0.12s hflags (wall-like 6/6/3.04) unseen 0f
+- hamalayi building 5 @4288,-4 6.6x5 [arrived,arrived,arrived] 1360f arm≥3.17 step 2.34°/f lens 0.014 np-in 0 np15 12 cover 0.03s hflags (wall-like 6/3.04/3.02) unseen 0f FINDINGS nearplane: within 0.15 m of hamalayi (wall-like) 2f, hflags (wall-like) 10f cam [4283.31,17.77,-0.72] hero [4283.57,11.97,-7.35] #67
+- hamalayi building 6 @4301.1,-3.1 7.9x5.8 [arrived,arrived,arrived] 1332f arm≥3.17 step 2.19°/f lens 0.084 np-in 0 np15 3 cover 0s  unseen 0f FINDINGS nearplane: within 0.15 m of hflags (wall-like) 3f cam [4292.92,17.51,-2.56] hero [4297.54,12.26,-6.26] #1049
+- hamalayi building 7 @4276,20 6.7x6.4 [arrived,arrived,arrived,arrived] 1146f arm≥3.17 step 2.62°/f lens 0.002 np-in 5 np15 8 cover 0.07s sd3-lhar (wall-like 6/3.03/3.02) unseen 0f FINDINGS nearplane: within 0.15 m of sd3-lhar (wall-like) 1f cam [4272.98,15.42,20.73] hero [4271.28,11.88,19.03] #75
+- hamalayi building 8 @4306.7,18.3 8.7x7.5 [arrived,arrived,arrived,arrived] 1586f arm≥3.17 step 2.15°/f lens 0.019 np-in 0 np15 14 cover 0.13s hflags (wall-like 6/5.11/3.04) unseen 0f FINDINGS nearplane: within 0.15 m of hflags (wall-like) 2f, hamalayi (wall-like) 12f cam [4303.51,16.25,15.74] hero [4301.32,12.25,13.59] #93
+- hamalayi building 9 @4294.4,-6.2 2.9x0.8 [arrived,arrived,arrived] 726f arm≥3.17 step 4.14°/f lens 0.008 np-in 20 np15 14 cover 0.68s sd3-lhar (small 4.34/0.36/0.07) unseen 1f FINDINGS nearplane: inside sd3-lhar (wall-like) 2f cam [4291.19,17.09,-6.61] hero [4291.59,12.09,-6.98] #37 | nearplane: within 0.15 m of sd3-lhar (wall-like) 4f cam [4291.38,17.29,-6.57] hero [4291.59,12.09,-6.98] #49
+- hamalayi building 10 @4279,27 4.6x4 [arrived,arrived,arrived] 1441f arm≥3.16 step 3.53°/f lens 99 np-in 0 np15 6 cover 0s  unseen 0f FINDINGS nearplane: within 0.15 m of sd3-lhar (wall-like) 1f cam [4281.86,16.44,30.27] hero [4275.63,10.79,29.93] #67
+- hamalayi building 11 @4316,-19.2 2.4x1.8 [arrived,arrived,arrived,arrived] 786f arm≥3.43 step 2.04°/f lens 99 np-in 4 np15 51 cover 0.3s hlip-0,-1 (small 2.57/1.16/0.06) unseen 0f FINDINGS nearplane: inside hlip-0,-1 (wall-like) 1f cam [4314.29,22.49,-28.56] hero [4317.77,12.3,-20.62] #390 | nearplane: within 0.15 m of terrain (wall-like) 6f, hlip-0,-1 (wall-like) 8f cam [4311.02,19.24,-27.56] hero [4317.69,12.29,-20.95] #376
+- hamalayi building 12 @4338,-6 6.4x6.4 [arrived,timeout,arrived] 1397f arm≥5.21 step 2.34°/f lens 99 np-in 12 np15 4 cover 0s  unseen 0f FINDINGS nearplane: inside hlip-1,-1 (wall-like) 5f, hlip-1,0 (wall-like) 2f cam [4347.43,24.75,-1.47] hero [4338,11.92,-1.39] #106 | nearplane: within 0.15 m of terrain (wall-like) 2f cam [4346.6,23.58,4.38] hero [4340.68,12.04,-2.47] #382
+- hamalayi building 13 @4284.4,-72.3 13.7x11.2 [arrived,arrived,arrived,arrived] 2060f arm≥4.87 step 1.78°/f lens 99 np-in 86 np15 33 cover 1.05s sd3-obs (small 2.39/0.38/0.1) unseen 0f
+  (hamalayi: 52 s; the near plane's choice, camera.js _lens: 9.5 µs a frame on average, 2400 µs at most, over 33442 frames — SwiftShader's CPU, automated)
+---- ballastra: 7 walks
+- ballastra leg 0 path [timeout] 990f arm≥4.27 step 1.54°/f lens 99 np-in 22 np15 0 cover 0s  unseen 0f
+- ballastra door bl_shed@2990,-2998 [out] 443f arm≥3.2 step 1.67°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- ballastra building 0 @3019.6,-2994 2.5x2.5 [arrived,arrived,arrived,arrived] 854f arm≥1.63 step 1.69°/f lens 99 np-in 0 np15 0 cover 0.93s bl_craneLoad (small 1.84/0.35/0.26) unseen 0f
+- ballastra building 1 @3010.4,-2996.4 2.5x2.5 [arrived,arrived] 568f arm≥1.53 step 2.12°/f lens 0.016 np-in 3 np15 9 cover 0.08s ballastra (wall-like 6/3.01/2.05) unseen 1f
+- ballastra building 2 @2989.6,-3001.3 6.9x5.8 [arrived,arrived] 1075f arm≥3.17 step 2.34°/f lens 0.014 np-in 4 np15 13 cover 0.07s ballastra (small 0.3/0.25/0.08) unseen 0f
+- ballastra building 3 @3013.6,-2991.1 3.9x3.9 [arrived,arrived] 1006f arm≥1.42 step 1.96°/f lens 0.111 np-in 10 np15 58 cover 0.03s ballastra (wall-like 6/5.48/3.05) unseen 4f FINDINGS nearplane: within 0.15 m of ballastra (wall-like) 13f cam [3015.37,5.11,-2993.13] hero [3016.55,2.2,-2994.05] #115
+- ballastra building 4 @2973.5,-2981.4 7.2x7.2 [arrived,arrived,arrived,arrived,arrived,arrived,arrived,arrived] 1218f arm≥1.85 step 2.34°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+  (ballastra: 14 s; the near plane's choice, camera.js _lens: 15.4 µs a frame on average, 1000 µs at most, over 6208 frames — SwiftShader's CPU, automated)
+---- bl_arches: 11 walks
+- bl_arches leg 0 path [arrived] 1084f arm≥4.63 step 1.31°/f lens 99 np-in 0 np15 2 cover 0s  unseen 0f FINDINGS nearplane: within 0.15 m of bl_arches (wall-like) 1f cam [2977.06,8.78,-3798.56] hero [2977,2.8,-3806.51] #1011
+- bl_arches leg 1 path [timeout] 1352f arm≥3.23 step 1.67°/f lens 99 np-in 0 np15 14 cover 0s  unseen 0f FINDINGS nearplane: within 0.15 m of bl_arches (wall-like) 4f cam [2976.98,8.64,-3815.24] hero [2978.22,2.8,-3808.4] #186
+- bl_arches leg 2 path: SKIP start not standable
+- bl_arches leg 3 path [timeout] 2080f arm≥3.17 step 2.89°/f lens 0.072 np-in 80 np15 41 cover 0.48s bl_arches (wall-like 3.27/3.2/0.54) unseen 3f FINDINGS nearplane: inside bl_arches (wall-like) 11f cam [3038.37,10.78,-3790.58] hero [3039.81,7,-3792.9] #1527 | nearplane: within 0.15 m of bl_arches (wall-like) 3f cam [3033.73,12.63,-3795.11] hero [3039.53,7,-3792.93] #1472
+- bl_arches door ballastra@2992,-3777: SKIP no exit back to it
+- bl_arches door bl_gardens@3041,-3792 [out] 497f arm≥0.67 step 4°/f lens 99 np-in 0 np15 0 cover 0s  unseen 37f
+- bl_arches door bl_oren@3031,-3830 [out] 444f arm≥1.63 step 1.67°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- bl_arches door bl_mags@2992,-3831 [out] 443f arm≥2.07 step 2.24°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- bl_arches door bl_pump@2976,-3810 [out] 443f arm≥3.17 step 1.84°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- bl_arches building 0 @2968,-3810 16x20 [arrived,arrived] 1634f arm≥3.17 step 2.56°/f lens 0.057 np-in 99 np15 55 cover 0.07s bl_arches (small 2.7/0.16/0.16) unseen 0f FINDINGS nearplane: inside bl_arches (wall-like) 17f cam [2975.56,6.89,-3820.07] hero [2976.88,2.8,-3821.1] #98 | nearplane: within 0.15 m of bl_arches (wall-like) 20f cam [2974.66,6.34,-3820.18] hero [2976.88,2.8,-3821.1] #84
+- bl_arches building 1 @3033,-3792.5 4.4x4.4 [arrived,arrived,arrived,arrived] 1066f arm≥1.63 step 2.46°/f lens 99 np-in 1 np15 23 cover 0.98s bl_arches (small 3.35/0.27/0.16) unseen 3f FINDINGS nearplane: within 0.15 m of bl_arches (wall-like) 15f cam [3029.74,12.48,-3789.85] hero [3029.8,7,-3795.7] #69
+  (bl_arches: 21 s; the near plane's choice, camera.js _lens: 18.0 µs a frame on average, 1500 µs at most, over 9204 frames — SwiftShader's CPU, automated)
+---- bl_gardens: 11 walks
+- bl_gardens leg 0 path [arrived] 620f arm≥10.75 step 1.27°/f lens 99 np-in 0 np15 0 cover 0.72s bl_gardens (small 4.34/0.7/0.48) unseen 0f
+- bl_gardens door bl_arches@2945,-4600 [out] 3755f arm≥4.61 step 28.07°/f lens 99 np-in 0 np15 0 cover 0.5s bl_gardens (small 4.6/0.7/0.5) unseen 0f
+- bl_gardens door bl_tunnel@2960,-4618 [out] 444f arm≥9.37 step 1.67°/f lens 0.003 np-in 2 np15 4 cover 0.05s bl_gardens (small 6/6/6) unseen 0f FINDINGS lens: bl_gardens 3.49/3.07/0.39 (the camera's own solids 0.8 m off) (3 frames; least 0.003 m) cam [2957.29,12.65,-4618.32] hero [2959.7,6.4,-4610.68] #201 | nearplane: inside bl_gardens (wall-like) 2f cam [2957.68,12.65,-4618.44] hero [2959.7,6.4,-4610.68] #199 | nearplane: within 0.15 m of bl_gardens (wall-like) 1f cam [2957.87,12.65,-4618.48] hero [2959.7,6.4,-4610.68] #198
+- bl_gardens door bl_kiln@3055,-4611 [out] 444f arm≥1.75 step 2.02°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- bl_gardens building 0 @2954,-4621.5 7.1x5 [timeout,arrived] 1228f arm≥0.68 step 2.56°/f lens 0 np-in 9 np15 183 cover 0.85s bl_gardens (small 4.37/0.52/0.32) unseen 51f FINDINGS nearplane: inside bl_gardens (wall-like) 2f cam [2950.37,10.03,-4623.63] hero [2952.39,6.4,-4624.64] #1011 | nearplane: within 0.15 m of bl_gardens (wall-like) 113f cam [2950.34,9.94,-4622.67] hero [2949.3,6.4,-4624.84] #89
+- bl_gardens building 1 @3004.8,-4623 94.5x1.6 [arrived,arrived] 396f arm≥1.57 step 2.33°/f lens 0.001 np-in 4 np15 14 cover 0s  unseen 0f FINDINGS lens: bl_gardens 6/3.27/0.5 (the camera's own solids 0.25 m off) (1 frames; least 0.001 m) cam [3055.61,6.74,-4621.83] hero [3053.41,3.2,-4622.8] #330 | nearplane: inside bl_gardens (wall-like) 1f cam [3056.07,6.96,-4622.33] hero [3053.41,3.2,-4622.8] #324 | nearplane: within 0.15 m of bl_gardens (wall-like) 8f cam [3050.88,6.84,-4623.94] hero [3053.41,3.2,-4623.82] #72
+- bl_gardens building 2 @3035.8,-4618.1 23.5x8.2 [arrived,timeout] 1880f arm≥3.21 step 2.28°/f lens 0.121 np-in 1 np15 0 cover 0.38s bl_gardens (wall-like 4.27/3.76/0.14) unseen 0f
+- bl_gardens building 3 @3056.3,-4617 11.6x10.8 [arrived,arrived,timeout] 1898f arm≥1.57 step 2.22°/f lens 0.006 np-in 15 np15 47 cover 0.2s bl_gardens (small 3.05/0.49/0.16) unseen 0f FINDINGS nearplane: inside bl_gardens (wall-like) 2f cam [3061.28,6.74,-4621.76] hero [3063.08,3.2,-4623.36] #91 | nearplane: within 0.15 m of bl_gardens (wall-like) 4f cam [3061.55,6.63,-4621.71] hero [3063.08,3.2,-4623.36] #94
+- bl_gardens building 4 @3060.5,-4608.2 3.6x3.6 [arrived,arrived,arrived,arrived,arrived,arrived] 890f arm≥1.63 step 2.34°/f lens 0.005 np-in 3 np15 6 cover 0.18s bl_gardens (small 3.41/0.47/0.05) unseen 0f FINDINGS nearplane: within 0.15 m of bl_gardens (wall-like) 5f cam [3060.76,6.63,-4611.51] hero [3058.72,3.2,-4610.58] #617
+- bl_gardens building 5 @2997.8,-4567.2 3.2x3.6 [arrived,arrived] 640f arm≥3.9 step 1.88°/f lens 99 np-in 0 np15 3 cover 0.07s bl_gardens (small 3.51/0.22/0.22) unseen 0f
+- bl_gardens building 6 @3903.4,-4601.9 3.6x3.6 [arrived,arrived] 572f arm≥3.17 step 1.84°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+  (bl_gardens: 21 s; the near plane's choice, camera.js _lens: 15.0 µs a frame on average, 1100 µs at most, over 12873 frames — SwiftShader's CPU, automated)
+---- isle_otringal: 60 walks
+- isle_otringal leg 0 ot_ulla [arrived] 506f arm≥10.47 step 1.23°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- isle_otringal leg 1 ot_ulla [arrived] 506f arm≥5.52 step 1.37°/f lens 99 np-in 0 np15 0 cover 0.58s isle_otringal (small 0.72/0.55/0.19) unseen 0f
+- isle_otringal leg 2 ot_tanek [arrived] 300f arm≥10.75 step 1.45°/f lens 99 np-in 0 np15 0 cover 0.1s isle_otringal (small 0.63/0.58/0.2) unseen 0f
+- isle_otringal leg 3 ot_tanek [arrived] 290f arm≥10.75 step 1.49°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- isle_otringal leg 4 ot_sweep [arrived] 368f arm≥4.52 step 1.61°/f lens 0.11 np-in 0 np15 9 cover 0.07s isle_otringal (small 0.86/0.22/0.18) unseen 0f FINDINGS nearplane: within 0.15 m of isle_otringal (wall-like) 6f cam [1898.62,17.04,1808.86] hero [1897.51,12.71,1805.32] #305
+- isle_otringal leg 5 ot_sweep: SKIP start not standable
+- isle_otringal leg 6 ot_sweep [arrived] 754f arm≥10.75 step 1.47°/f lens 99 np-in 0 np15 0 cover 0.07s isle_otringal (wall-like 3.76/2.38/1.22) unseen 0f
+- isle_otringal leg 7 ot_sweep [arrived] 388f arm≥6.53 step 1.49°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- isle_otringal leg 8 ot_porter [arrived] 1000f arm≥3.17 step 2°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- isle_otringal leg 9 ot_porter: SKIP no frames 0
+- isle_otringal leg 10 ot_porter [arrived] 342f arm≥5.25 step 3.87°/f lens 99 np-in 0 np15 21 cover 0.08s isle_otringal (wall-like 6/6/3.02) unseen 0f FINDINGS nearplane: within 0.15 m of isle_otringal (wall-like) 16f cam [1898.57,17.4,1810.1] hero [1899.42,12.71,1814.22] #221
+- isle_otringal door otrbar@1858,1805 [out] 444f arm≥3.2 step 1.83°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- isle_otringal door otrhotel@1885,1793 [out] 444f arm≥3.2 step 1.67°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- isle_otringal door ih_otringal_6_m29@1910,1771 [out] 444f arm≥1 step 5.76°/f lens 99 np-in 0 np15 0 cover 0s  unseen 42f
+- isle_otringal door ih_otringal_m4_m60@1891,1740 [out] 444f arm≥3.2 step 1.67°/f lens 99 np-in 0 np15 0 cover 0s  unseen 7f
+- isle_otringal door ih_otringal_m1_m53@1899,1751 [out] 444f arm≥3.2 step 1.67°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- isle_otringal door ih_otringal_3_m59@1907,1741 [out] 444f arm≥5.77 step 1.67°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- isle_otringal door ih_otringal_17_m71@1920,1729 [out] 444f arm≥4.02 step 2.83°/f lens 99 np-in 0 np15 0 cover 0s  unseen 18f
+- isle_otringal door ih_otringal_63_m45@1963,1759 [out] 443f arm≥3.2 step 1.67°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- isle_otringal door ih_otringal_45_m52@1945,1751 [out] 444f arm≥3.2 step 1.79°/f lens 99 np-in 0 np15 0 cover 0s  unseen 5f
+- isle_otringal door ih_otringal_55_m47@1952,1753 [out] 444f arm≥3.2 step 1.79°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- isle_otringal door ih_otringal_63_m52@1966,1748 [out] 444f arm≥3.2 step 2.18°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- isle_otringal door ih_otringal_59_m60@1959,1736 [out] 444f arm≥5.12 step 1.74°/f lens 99 np-in 0 np15 0 cover 0s  unseen 4f
+- isle_otringal door ih_otringal_47_m68@1947,1736 [out] 444f arm≥3.17 step 2.14°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- isle_otringal door ih_otringal_52_m60@1952,1744 [out] 444f arm≥3.17 step 3.71°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- isle_otringal door ih_otringal_m55_m15@1850,1785 [out] 444f arm≥3.86 step 2.24°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- isle_otringal door ih_otringal_6_m24@1906,1780 [out] 443f arm≥3.17 step 3.73°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- isle_otringal door ih_otringal_4_26@1904,1823 [out] 443f arm≥3.17 step 6.31°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- isle_otringal door ih_otringal_m21_m10@1876,1790 [out] 444f arm≥3.2 step 2.28°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- isle_otringal door ih_otringal_4_m11@1904,1792 [out] 444f arm≥3.2 step 1.67°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- isle_otringal door ih_otringal_m49_55@1854,1855 [out] 444f arm≥3.2 step 2.04°/f lens 99 np-in 0 np15 0 cover 0s  unseen 166f
+- isle_otringal door ih_otringal_4_31@1904,1835 [out] 443f arm≥3.2 step 1.67°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- isle_otringal door ih_otringal_m2_56@1898,1854 [out] 443f arm≥3.2 step 1.67°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- isle_otringal door ih_otringal_3_65@1905,1865 [out] 443f arm≥4.12 step 2.21°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- isle_otringal door ih_otringal_12_43@1912,1839 [out] 444f arm≥5.73 step 1.95°/f lens 99 np-in 0 np15 0 cover 0s  unseen 11f
+- isle_otringal door ih_otringal_40_43@1941,1843 [out] 444f arm≥5.77 step 1.67°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- isle_otringal building 0 @1916.7,1728.5 5.7x5.7 [arrived,arrived,arrived,arrived] 1218f arm≥3.17 step 2.34°/f lens 0.012 np-in 4 np15 27 cover 0.2s terrain (wall-like 3.05/3.02/0.68) unseen 11f FINDINGS nearplane: inside isle_otringal (wall-like) 2f, terrain (wall-like) 2f cam [1913.74,23.23,1725.91] hero [1912.84,19.06,1724.66] #88 | nearplane: within 0.15 m of isle_otringal (wall-like) 1f, terrain (wall-like) 13f cam [1913.86,23.37,1725.55] hero [1912.84,19.06,1724.66] #95
+- isle_otringal building 1 @1962.8,1755.2 7.3x6.8 [arrived,arrived,arrived] 1400f arm≥3.17 step 2.58°/f lens 0.032 np-in 0 np15 27 cover 0s  unseen 0f FINDINGS nearplane: within 0.15 m of isle_otringal (wall-like) 2f cam [1966.46,32.21,1748.25] hero [1967.45,28.44,1750.79] #26
+- isle_otringal building 2 @1945,1747.7 6.8x6.8 [arrived,arrived,arrived] 1476f arm≥3.17 step 2.34°/f lens 0.001 np-in 16 np15 47 cover 0.47s terrain (small 3.16/0.34/0.3) unseen 28f FINDINGS nearplane: inside terrain (wall-like) 8f, isle_otringal (wall-like) 3f cam [1940.63,33.39,1739.1] hero [1940.6,28.44,1743.31] #200 | nearplane: within 0.15 m of isle_otringal (wall-like) 3f cam [1946.04,33.95,1751.23] hero [1948.81,28.42,1751.99] #813
+- isle_otringal building 3 @1955.4,1753.3 6.5x9.6 [arrived,arrived,arrived] 1574f arm≥3.17 step 3.1°/f lens 0.011 np-in 4 np15 35 cover 0.12s isle_otringal (small 3.74/0.67/0.41) unseen 0f
+- isle_otringal building 4 @1962.5,1747.7 6.8x6.8 [arrived,arrived] 840f arm≥3.17 step 1.67°/f lens 0.002 np-in 6 np15 9 cover 0s  unseen 0f FINDINGS nearplane: inside isle_otringal (wall-like) 1f cam [1966.1,32.55,1744.69] hero [1966.96,28.38,1743.31] #100
+- isle_otringal building 5 @1959.4,1740.5 7.3x7.3 [timeout,timeout] 1936f arm≥3.24 step 13.06°/f lens 0.133 np-in 0 np15 0 cover 0.07s isle_otringal (wall-like 3.07/3.02/3.01) unseen 69f
+- isle_otringal building 6 @1962.7,1734.5 3.3x3.3 [arrived,arrived,arrived] 870f arm≥3.17 step 1.73°/f lens 99 np-in 0 np15 0 cover 0s  unseen 28f
+- isle_otringal building 7 @1857.1,1799.6 7x9.3 [arrived,arrived,arrived,arrived] 1995f arm≥3.51 step 2.25°/f lens 99 np-in 0 np15 4 cover 0s  unseen 0f
+- isle_otringal building 8 @1845,1785.3 9.6x4.4 [arrived,arrived] 834f arm≥4.66 step 2.2°/f lens 0.007 np-in 3 np15 14 cover 1.02s isle_otringal (small 0.44/0.29/0.05) unseen 22f
+- isle_otringal building 9 @1888.2,1820.4 3.3x3.3 [arrived,arrived,arrived,arrived] 1233f arm≥3.17 step 2.79°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- isle_otringal building 10 @1903.8,1829 7.6x10.6 [arrived,timeout] 1877f arm≥3.17 step 5.99°/f lens 0.001 np-in 5 np15 33 cover 0.03s isle_otringal (small 1.46/0.08/0.06) unseen 0f FINDINGS lens: isle_otringal 3.47/3.44/0.16 (the camera's own solids 0.1 m off) (1 frames; least 0.001 m) cam [1899.96,10.36,1834.18] hero [1898.39,6.52,1835.47] #970 | nearplane: inside isle_otringal (wall-like) 1f cam [1900.41,11.59,1834.72] hero [1898.49,6.52,1835.36] #990
+- isle_otringal building 11 @1879.1,1789.8 5x5.6 [arrived,arrived,arrived] 1852f arm≥3.17 step 2.34°/f lens 0.004 np-in 5 np15 17 cover 0s  unseen 0f
+- isle_otringal building 12 @1884.6,1789.8 5.3x5.6 [arrived,arrived,arrived,timeout] 2378f arm≥3.16 step 3.15°/f lens 0.009 np-in 1 np15 25 cover 0.12s isle_otringal (wall-like 3.03/3.02/2.44) unseen 0f
+- isle_otringal building 13 @1915.8,1806.2 2.4x6.6 [arrived,arrived] 852f arm≥3.17 step 2.34°/f lens 0.072 np-in 0 np15 14 cover 0.2s isle_otringal (wall-like 6/3.8/2.88) unseen 0f
+- isle_otringal building 14 @1911.3,1806.4 1.3x7.2 [arrived,arrived,arrived,arrived] 1204f arm≥3.22 step 2.29°/f lens 99 np-in 0 np15 22 cover 0s  unseen 0f FINDINGS nearplane: within 0.15 m of isle_otringal (wall-like) 22f cam [1912.21,16.25,1802.99] hero [1910.38,12.71,1801.43] #101
+- isle_otringal building 15 @1903.8,1789.1 5.3x5.6 [arrived,timeout,arrived] 1920f arm≥3.17 step 2.84°/f lens 0.058 np-in 12 np15 54 cover 0.2s isle_otringal (small 2.56/0.09/0.08) unseen 0f FINDINGS nearplane: inside isle_otringal (wall-like) 1f cam [1908.01,16.34,1787.54] hero [1906.82,12.7,1785.3] #498 | nearplane: within 0.15 m of isle_otringal (wall-like) 23f cam [1901.1,16.51,1787.16] hero [1900.2,12.7,1785.3] #83
+- isle_otringal building 16 @1850.6,1854.8 6.7x5.9 [arrived,arrived] 764f arm≥3.16 step 3.37°/f lens 0.036 np-in 6 np15 18 cover 0s  unseen 0f FINDINGS nearplane: within 0.15 m of isle_otringal (wall-like) 1f cam [1847.09,6.91,1854.58] hero [1846.17,2.56,1858] #454
+- isle_otringal building 17 @1897.6,1861.5 14.5x14.5 [timeout,timeout] 1936f arm≥3.17 step 4.51°/f lens 0.018 np-in 3 np15 11 cover 0.05s isle_otringal (wall-like 3.5/3.46/0.16) unseen 1f
+- isle_otringal building 18 @1907.4,1872.4 3.3x3.3 [arrived,arrived,arrived] 870f arm≥3.17 step 3.01°/f lens 0.051 np-in 3 np15 23 cover 0.03s isle_otringal (small 4.23/0.21/0.08) unseen 28f
+- isle_otringal building 19 @1911.9,1843.2 5.3x7 [arrived,arrived,timeout,arrived] 1972f arm≥3.17 step 7.93°/f lens 0.033 np-in 4 np15 15 cover 0.08s isle_otringal (wall-like 6/6/3.16) unseen 3f FINDINGS nearplane: inside isle_otringal (wall-like) 1f cam [1909.18,10.11,1840.73] hero [1908.41,6.52,1838.56] #87 | nearplane: within 0.15 m of isle_otringal (wall-like) 4f cam [1909.11,10.06,1840.87] hero [1908.41,6.52,1838.56] #85
+- isle_otringal building 20 @1915.3,1849 3.3x3.3 [timeout,timeout] 1936f arm≥3.17 step 2.67°/f lens 99 np-in 0 np15 0 cover 0s  unseen 3f
+- isle_otringal building 21 @1939.8,1843.2 2.4x7.6 [arrived,arrived,arrived,arrived] 1120f arm≥3.17 step 1.67°/f lens 0.078 np-in 4 np15 29 cover 0.28s isle_otringal (small 0.42/0.37/0.19) unseen 5f FINDINGS nearplane: inside isle_otringal (wall-like) 1f cam [1938.45,5.08,1840.47] hero [1938.12,1.52,1838.09] #70 | nearplane: within 0.15 m of terrain (wall-like) 2f, isle_otringal (wall-like) 23f cam [1941.72,6.46,1836.56] hero [1938.12,1.52,1838.09] #133
+- isle_otringal building 22 @1945.8,1856.9 5.3x5.3 [arrived,arrived,arrived,arrived,arrived,arrived,arrived] 1030f arm≥3.17 step 2.34°/f lens 99 np-in 0 np15 1 cover 0.02s isle_otringal (wall-like 6/1.6/0.33) unseen 1f FINDINGS nearplane: within 0.15 m of isle_otringal (wall-like) 1f cam [1948.49,9.78,1856.83] hero [1948.66,5.85,1859.79] #140
+- isle_otringal building 23 @1902.8,1817.8 6.4x6.4 [arrived,arrived,arrived,arrived,arrived,arrived,arrived,arrived] 1168f arm≥3.17 step 2.3°/f lens 99 np-in 0 np15 3 cover 0.08s isle_otringal (small 1.05/0.21/0.06) unseen 2f FINDINGS nearplane: within 0.15 m of isle_otringal (wall-like) 1f cam [1898.24,18.44,1811.07] hero [1898.38,12.71,1817.52] #926
+  (isle_otringal: 104 s; the near plane's choice, camera.js _lens: 15.0 µs a frame on average, 28700 µs at most, over 52487 frames — SwiftShader's CPU, automated)
+---- isle_knartas: 58 walks
+- isle_knartas leg 0 kn_quill [arrived] 486f arm≥10.75 step 1.45°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- isle_knartas leg 1 kn_quill [arrived] 606f arm≥10.75 step 0.86°/f lens 99 np-in 0 np15 0 cover 0.18s isle_knartas (small 0.35/0.26/0.13) unseen 0f
+- isle_knartas leg 2 kn_quill [arrived] 194f arm≥10.75 step 1.32°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- isle_knartas leg 3 kn_nets [arrived] 376f arm≥6.12 step 1.38°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- isle_knartas leg 4 kn_nets [arrived] 146f arm≥6.02 step 0.2°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- isle_knartas leg 5 kn_nets [arrived] 520f arm≥10.75 step 1.34°/f lens 99 np-in 0 np15 0 cover 0.1s isle_knartas (wall-like 6/6/1.97) unseen 0f
+- isle_knartas leg 6 kn_fisher [arrived] 840f arm≥10.75 step 1.47°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- isle_knartas leg 7 kn_fisher [arrived] 910f arm≥10.75 step 1.58°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- isle_knartas leg 8 kn_mother [arrived] 880f arm≥10.02 step 0.4°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- isle_knartas leg 9 kn_mother [arrived] 306f arm≥10.75 step 0.23°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- isle_knartas leg 10 kn_mother [arrived] 636f arm≥10.75 step 1.47°/f lens 99 np-in 0 np15 0 cover 0.03s isle_knartas (small 0.17/0.12/0.06) unseen 0f
+- isle_knartas leg 11 kn_kid [arrived] 478f arm≥10.75 step 0.9°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- isle_knartas leg 12 kn_kid [arrived] 1048f arm≥10.75 step 1.51°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- isle_knartas leg 13 kn_kid [arrived] 578f arm≥10.75 step 1.59°/f lens 99 np-in 0 np15 0 cover 0.17s isle_knartas (wall-like 6/3.08/0.17) unseen 0f
+- isle_knartas door ih_knartas_m30_m18@2203,1782 [out] 444f arm≥5.62 step 1.67°/f lens 99 np-in 0 np15 0 cover 0.03s isle_knartas (small 2.56/0.1/0.09) unseen 0f
+- isle_knartas door ih_knartas_33_m14@2260,1786 [out] 443f arm≥3.2 step 1.67°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- isle_knartas door ih_knartas_25_m22@2258,1778 [out] 443f arm≥3.21 step 2.75°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- isle_knartas door ih_knartas_25_m20@2255,1782 [out] 443f arm≥4.6 step 1.95°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- isle_knartas door ih_knartas_33_m20@2261,1780 [out] 444f arm≥3.18 step 4.79°/f lens 99 np-in 0 np15 0 cover 0s  unseen 1f
+- isle_knartas door ih_knartas_19_m20@2249,1782 [out] 443f arm≥4.6 step 1.67°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- isle_knartas door ih_knartas_19_m22@2246,1778 [out] 443f arm≥4.6 step 1.69°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- isle_knartas door ih_knartas_28_m36@2258,1767 [out] 444f arm≥3.2 step 2.18°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- isle_knartas door ih_knartas_14_m36@2244,1767 [out] 444f arm≥3.2 step 2.29°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- isle_knartas door ih_knartas_36_m20@2268,1780 [out] 443f arm≥5.5 step 1.67°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- isle_knartas door ih_knartas_37_m14@2269,1786 [out] 444f arm≥3.2 step 2.79°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- isle_knartas door ih_knartas_28_29@2258,1825 [out] 444f arm≥4.62 step 2.02°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- isle_knartas door ih_knartas_21_19@2251,1821 [out] 444f arm≥3.97 step 1.93°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- isle_knartas door ih_knartas_22_15@2255,1815 [out] 444f arm≥3.17 step 6.3°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- isle_knartas door ih_knartas_16_18@2246,1815 [out] 444f arm≥5.5 step 1.67°/f lens 99 np-in 0 np15 0 cover 0s  unseen 6f
+- isle_knartas door ih_knartas_16_24@2250,1824 [out] 444f arm≥3.17 step 2.33°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- isle_knartas door ih_knartas_9_32@2239,1828 [out] 444f arm≥3.17 step 2.06°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- isle_knartas door ih_knartas_38_36@2268,1832 [out] 444f arm≥5.5 step 2.39°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- isle_knartas door ih_knartas_44_37@2274,1833 [out] 444f arm≥5.5 step 1.8°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- isle_knartas door ih_knartas_35_12@2269,1812 [out] 444f arm≥5.5 step 1.75°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- isle_knartas building 0 @2200.3,1782.5 4.8x3.1 [timeout,arrived] 1237f arm≥3.17 step 5.72°/f lens 0.021 np-in 3 np15 111 cover 0s  unseen 0f FINDINGS nearplane: within 0.15 m of isle_knartas (wall-like) 57f cam [2197.79,6.18,1782.28] hero [2196.72,2.59,1780.12] #90
+- isle_knartas building 1 @2262.5,1786.4 4.1x7.5 [arrived,arrived] 1276f arm≥3.17 step 1.67°/f lens 99 np-in 0 np15 4 cover 0.02s isle_knartas (small 2.76/0.1/0.08) unseen 0f FINDINGS nearplane: within 0.15 m of isle_knartas (wall-like) 3f cam [2260.66,6.23,1783.65] hero [2259.76,2.69,1781.42] #115
+- isle_knartas building 2 @2255.3,1777.6 1.5x2.6 [arrived,arrived] 476f arm≥3.17 step 2.64°/f lens 99 np-in 0 np15 0 cover 0.03s isle_knartas (small 5.67/0.83/0.81) unseen 0f
+- isle_knartas building 3 @2255.3,1780.5 1.5x2.6 [arrived,arrived] 510f arm≥3.17 step 3.42°/f lens 99 np-in 0 np15 0 cover 0.05s isle_knartas (small 6/0.88/0.58) unseen 0f
+- isle_knartas building 4 @2248.7,1780.5 1.5x2.6 [arrived,arrived] 510f arm≥3.17 step 3.42°/f lens 99 np-in 0 np15 0 cover 0.12s isle_knartas (small 2.76/0.1/0.05) unseen 0f
+- isle_knartas building 5 @2248.7,1777.6 1.5x2.6 [arrived,arrived] 476f arm≥3.17 step 2.99°/f lens 99 np-in 0 np15 1 cover 0s  unseen 0f FINDINGS nearplane: within 0.15 m of isle_knartas (wall-like) 1f cam [2248.1,6.22,1776.25] hero [2250.2,2.68,1775.08] #140
+- isle_knartas building 6 @2257.8,1764.5 4.1x4.1 [arrived,arrived,transition] 851f arm≥3.17 step 3.36°/f lens 0.036 np-in 2 np15 32 cover 0s  unseen 1f FINDINGS nearplane: inside isle_knartas (wall-like) 2f cam [2261.69,8.57,1768.01] hero [2260.26,4.57,1766.91] #220 | nearplane: within 0.15 m of isle_knartas (wall-like) 9f cam [2259.88,8.38,1764.88] hero [2260.26,4.57,1766.91] #85
+- isle_knartas building 7 @2244.1,1764.5 4.1x4.1 [arrived,arrived,arrived,arrived,arrived,arrived,arrived] 942f arm≥3.17 step 2.88°/f lens 99 np-in 0 np15 1 cover 0s  unseen 0f FINDINGS nearplane: within 0.15 m of isle_knartas (wall-like) 1f cam [2245.61,7.46,1766.02] hero [2244.13,3.91,1767.92] #141
+- isle_knartas building 8 @2237.3,1761.9 3.7x4.1 [arrived,arrived] 790f arm≥3.17 step 2.66°/f lens 0.043 np-in 2 np15 42 cover 0.07s isle_knartas (wall-like 3.09/2.54/1.2) unseen 0f FINDINGS nearplane: inside isle_knartas (wall-like) 2f cam [2238.4,7.48,1766.64] hero [2240.16,3.78,1765] #145 | nearplane: within 0.15 m of isle_knartas (wall-like) 29f cam [2239.49,7.96,1762.69] hero [2240.16,3.78,1765] #73
+- isle_knartas building 9 @2239.4,1768.4 4.1x3.7 [arrived,timeout] 1506f arm≥3.17 step 3°/f lens 0.097 np-in 0 np15 14 cover 0s  unseen 0f FINDINGS nearplane: within 0.15 m of isle_knartas (wall-like) 14f cam [2242.08,6.76,1768.84] hero [2242.54,2.79,1771.2] #72
+- isle_knartas building 10 @2267.4,1770.8 3.7x4.1 [arrived,arrived,arrived] 1070f arm≥3.17 step 2.78°/f lens 0.023 np-in 0 np15 6 cover 0s  unseen 0f FINDINGS nearplane: within 0.15 m of isle_knartas (wall-like) 6f cam [2267.87,7.19,1768.22] hero [2270.22,3.62,1767.69] #73
+- isle_knartas building 11 @2266.3,1779.9 2.9x2.2 [arrived,arrived] 837f arm≥3.17 step 2.3°/f lens 99 np-in 0 np15 4 cover 0.08s isle_knartas (wall-like 3.02/3.01/1) unseen 0f FINDINGS nearplane: within 0.15 m of isle_knartas (wall-like) 4f cam [2269.45,8.06,1771.94] hero [2269.45,2.6,1777.9] #0
+- isle_knartas building 12 @2266.8,1786.4 4.1x7.5 [arrived,arrived] 916f arm≥3.17 step 5°/f lens 99 np-in 0 np15 3 cover 0.02s isle_knartas (small 0.17/0.16/0.14) unseen 0f FINDINGS nearplane: within 0.15 m of isle_knartas (wall-like) 3f cam [2267.53,6.23,1782.67] hero [2269.59,2.68,1781.42] #84
+- isle_knartas building 13 @2258.4,1829.3 6.9x7.3 [arrived,arrived,arrived] 1326f arm≥3.17 step 1.95°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- isle_knartas building 14 @2251.7,1814.7 6.4x5.4 [arrived,arrived,arrived] 1540f arm≥3.17 step 2.07°/f lens 99 np-in 9 np15 0 cover 0.02s isle_knartas (small 3.01/0.37/0.22) unseen 0f FINDINGS nearplane: inside isle_knartas (wall-like) 1f cam [2261.95,7.3,1809.86] hero [2252.72,0.43,1808.19] #1335
+- isle_knartas building 15 @2245.6,1818.3 5.5x5.9 [arrived,arrived] 1788f arm≥3.17 step 3.49°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- isle_knartas building 16 @2245.6,1824 7.3x5.2 [arrived,arrived,arrived] 1538f arm≥3.17 step 2.34°/f lens 0.075 np-in 0 np15 4 cover 0s  unseen 0f FINDINGS nearplane: within 0.15 m of isle_knartas (wall-like) 4f cam [2242.08,5.75,1822.59] hero [2240.77,2.2,1820.57] #109
+- isle_knartas building 17 @2239.2,1831.8 6.9x6.9 [arrived,arrived,arrived,transition,transition,arrived,arrived] 1847f arm≥3.28 step 2.26°/f lens 99 np-in 0 np15 2 cover 0s  unseen 0f FINDINGS nearplane: within 0.15 m of isle_knartas (wall-like) 1f cam [2242.62,8.17,1840.23] hero [2238.55,2.8,1836.12] #291
+- isle_knartas building 18 @2267.9,1836.4 5.4x7.3 [arrived,arrived,arrived,arrived] 1950f arm≥3.17 step 1.97°/f lens 99 np-in 0 np15 2 cover 1.43s isle_knartas (small 0.42/0.29/0.25) unseen 0f
+- isle_knartas building 19 @2273.6,1836.6 5.7x6.9 [timeout,arrived] 1930f arm≥3.17 step 2.34°/f lens 99 np-in 0 np15 0 cover 0.03s isle_knartas (small 2.56/0.1/0.09) unseen 0f
+- isle_knartas building 20 @2258.3,1837.7 1.6x5 [arrived,arrived] 442f arm≥3.17 step 4.78°/f lens 0.014 np-in 23 np15 50 cover 0.07s isle_knartas (wall-like 6/3.07/2.75) unseen 2f FINDINGS nearplane: inside isle_knartas (wall-like) 15f cam [2259.12,3.92,1839.14] hero [2259.49,0.37,1841.52] #72 | nearplane: within 0.15 m of isle_knartas (wall-like) 12f cam [2259.64,4.34,1838.51] hero [2259.49,0.37,1841.52] #66
+- isle_knartas building 21 @2264.8,1811.7 6.9x6.9 [arrived,arrived,arrived,arrived,arrived,arrived] 1434f arm≥3.17 step 2.86°/f lens 99 np-in 0 np15 0 cover 0.17s isle_knartas (wall-like 3.08/3.07/1.49) unseen 0f
+- isle_knartas building 22 @2188.9,1759.8 16x4.6 [arrived,arrived] 766f arm≥3.17 step 2.75°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- isle_knartas building 23 @2206.2,1758.2 6.4x6.4 [arrived,arrived,arrived,arrived,arrived] 1198f arm≥3.17 step 2.34°/f lens 99 np-in 0 np15 0 cover 0.27s isle_knartas (small 0.43/0.14/0.08) unseen 0f
+  (isle_knartas: 84 s; the near plane's choice, camera.js _lens: 14.9 µs a frame on average, 11300 µs at most, over 45437 frames — SwiftShader's CPU, automated)
+---- isle_mosquibee: 17 walks
+- isle_mosquibee leg 0 mb_bzzra: SKIP start not standable
+- isle_mosquibee leg 1 mb_bzzra [arrived] 192f arm≥10.75 step 0.22°/f lens 99 np-in 0 np15 0 cover 0.37s isle_mosquibee (small 0.98/0.82/0.06) unseen 0f
+- isle_mosquibee leg 2 mb_bzzra [arrived] 322f arm≥10.75 step 0.99°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- isle_mosquibee leg 3 mb_tend1 [arrived] 280f arm≥10.75 step 1.27°/f lens 99 np-in 0 np15 0 cover 0.43s isle_mosquibee (small 0.41/0.31/0.24) unseen 0f
+- isle_mosquibee leg 4 mb_tend1 [arrived] 356f arm≥10.75 step 0°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- isle_mosquibee leg 5 mb_tend1 [arrived] 296f arm≥10.75 step 1.33°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- isle_mosquibee leg 6 mb_tend2 [arrived] 506f arm≥10.75 step 1.64°/f lens 99 np-in 0 np15 0 cover 0.03s isle_mosquibee (small 2.56/0.1/0.1) unseen 0f
+- isle_mosquibee leg 7 mb_tend2 [arrived] 254f arm≥10.75 step 1.17°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- isle_mosquibee leg 8 mb_tend2 [arrived] 412f arm≥10.75 step 1.62°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- isle_mosquibee leg 9 mb_flier [arrived] 766f arm≥10.75 step 1.57°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- isle_mosquibee leg 10 mb_flier [arrived] 552f arm≥10.75 step 1.38°/f lens 99 np-in 0 np15 0 cover 0.47s isle_mosquibee (small 0.55/0.47/0.2) unseen 0f
+- isle_mosquibee leg 11 mb_flier [arrived] 278f arm≥10.75 step 0.44°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- isle_mosquibee door ih_mosquibee_m15_28@2547,1828 [out] 461f arm≥3.1 step 9.27°/f lens 99 np-in 0 np15 0 cover 0s  unseen 6f
+- isle_mosquibee door ih_mosquibee_26_15@2586,1811 [out] 444f arm≥3.2 step 1.98°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- isle_mosquibee building 0 @2545.4,1827.8 3.4x7.6 [arrived,arrived,arrived,arrived] 1198f arm≥3.17 step 23.97°/f lens 0.004 np-in 39 np15 110 cover 0.12s terrain (wall-like 6/6/3.08) unseen 1f FINDINGS nearplane: inside terrain (wall-like) 13f, isle_mosquibee (wall-like) 13f cam [2545.54,13.65,1821.29] hero [2543.18,6.21,1822.73] #138 | nearplane: within 0.15 m of terrain (wall-like) 16f, isle_mosquibee (wall-like) 3f cam [2539.69,19.04,1822.73] hero [2543.18,6.21,1822.73] #0
+- isle_mosquibee building 1 @2587.3,1788.6 4.6x4.6 [arrived,arrived,arrived,arrived,arrived,arrived,arrived] 1002f arm≥3.17 step 2.34°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- isle_mosquibee building 2 @2582.2,1760.2 6.4x6.4 [arrived,arrived,arrived,arrived,arrived,arrived,arrived,arrived] 1166f arm≥3.17 step 2.34°/f lens 99 np-in 0 np15 0 cover 0.02s isle_mosquibee (wall-like 6/5.62/3.01) unseen 0f
+  (isle_mosquibee: 17 s; the near plane's choice, camera.js _lens: 10.6 µs a frame on average, 200 µs at most, over 8591 frames — SwiftShader's CPU, automated)
+---- isle_celebration: 12 walks
+- isle_celebration leg 0 ce_steward [arrived] 488f arm≥4.27 step 1.01°/f lens 0.057 np-in 0 np15 21 cover 0.43s isle_celebration (small 0.37/0.26/0.23) unseen 0f FINDINGS nearplane: within 0.15 m of isle_celebration (wall-like) 18f cam [2894.83,15.22,1811.11] hero [2891.98,9.54,1806.01] #106
+- isle_celebration leg 1 ce_steward [arrived] 170f arm≥10.75 step 0.92°/f lens 99 np-in 0 np15 44 cover 0.07s isle_celebration (wall-like 6/6/3.02) unseen 0f FINDINGS nearplane: within 0.15 m of isle_celebration (wall-like) 30f cam [2891.45,16.22,1790.78] hero [2884.77,9.75,1797.44] #98
+- isle_celebration leg 2 ce_steward [arrived] 444f arm≥3.17 step 1.05°/f lens 99 np-in 2 np15 20 cover 0.4s isle_celebration (small 0.41/0.3/0.24) unseen 0f FINDINGS nearplane: inside isle_celebration (wall-like) 1f cam [2883.53,16.37,1797.04] hero [2890,9.53,1803.9] #246 | nearplane: within 0.15 m of isle_celebration (wall-like) 11f cam [2883.55,16.37,1797.06] hero [2890.02,9.53,1803.93] #247
+- isle_celebration leg 3 ce_dancer1 [arrived] 510f arm≥4.6 step 1.32°/f lens 0.019 np-in 1 np15 31 cover 0s  unseen 0f FINDINGS nearplane: inside isle_celebration (wall-like) 1f cam [2885.43,15.47,1805.95] hero [2886.62,9.62,1804.18] #22 | nearplane: within 0.15 m of isle_celebration (wall-like) 13f cam [2884.9,15.21,1805.93] hero [2886.4,9.67,1804.6] #3
+- isle_celebration leg 4 ce_dancer1 [arrived] 510f arm≥4.27 step 1.34°/f lens 99 np-in 12 np15 28 cover 0.08s isle_celebration (small 0.21/0.21/0.14) unseen 0f FINDINGS nearplane: within 0.15 m of isle_celebration (wall-like) 8f cam [2899.07,14.44,1794.35] hero [2894.28,9.53,1796.07] #106
+- isle_celebration leg 5 ce_dancer2 [arrived] 318f arm≥6.08 step 0.75°/f lens 0.009 np-in 0 np15 20 cover 0.95s isle_celebration (small 5.68/0.66/0.28) unseen 0f FINDINGS nearplane: within 0.15 m of isle_celebration (wall-like) 9f cam [2889.84,15.37,1806.51] hero [2885.73,9.63,1801.23] #94
+- isle_celebration leg 6 ce_dancer2 [arrived] 316f arm≥10.75 step 0.76°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- isle_celebration door celtemple@2892,1792 [out] 444f arm≥3.19 step 6.5°/f lens 0.143 np-in 0 np15 9 cover 0.67s ? (small 3.79/0.8/0.59) unseen 0f FINDINGS nearplane: within 0.15 m of isle_celebration (wall-like) 2f cam [2882.94,16.19,1796.95] hero [2892.2,9.53,1796.74] #246
+- isle_celebration door ih_celebration_m9_4@2878,1804 [out] 443f arm≥3.18 step 1.87°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- isle_celebration building 0 @2881.5,1804.1 5.9x6.7 [arrived,arrived,arrived,arrived] 1390f arm≥3.16 step 3.94°/f lens 0.016 np-in 7 np15 55 cover 0.38s isle_celebration (small 0.29/0.29/0.14) unseen 0f FINDINGS nearplane: inside isle_celebration (wall-like) 1f cam [2882.41,13.44,1799.65] hero [2884.81,9.74,1799.86] #475 | nearplane: within 0.15 m of isle_celebration (wall-like) 24f cam [2878.47,12.78,1801.91] hero [2877.58,9.24,1799.67] #87
+- isle_celebration building 1 @2892.2,1800.6 6.9x6.9 [arrived,arrived,arrived,arrived,arrived,arrived,arrived,arrived] 1226f arm≥3.17 step 2.09°/f lens 0.017 np-in 25 np15 119 cover 0.62s isle_celebration (small 0.37/0.23/0.08) unseen 1f FINDINGS nearplane: inside isle_celebration (wall-like) 10f cam [2890.5,13.09,1806.03] hero [2892.79,9.57,1805.24] #237 | nearplane: within 0.15 m of isle_celebration (wall-like) 55f cam [2892.72,14.68,1810.53] hero [2892.2,9.55,1805.48] #59
+- isle_celebration building 2 @2899.6,1804.6 6.4x6.4 [arrived,arrived,arrived,arrived,arrived,arrived,arrived,arrived] 1168f arm≥3.17 step 2.34°/f lens 99 np-in 0 np15 10 cover 0.05s isle_celebration (small 4.57/0.11/0.08) unseen 0f FINDINGS nearplane: within 0.15 m of isle_celebration (wall-like) 9f cam [2897.52,15.98,1807.87] hero [2899.6,10.13,1809.22] #194
+  (isle_celebration: 13 s; the near plane's choice, camera.js _lens: 13.9 µs a frame on average, 2000 µs at most, over 7534 frames — SwiftShader's CPU, automated)
+---- isle_undergas: 21 walks
+- isle_undergas leg 0 ug_foreman [arrived] 440f arm≥10.75 step 0.86°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- isle_undergas leg 1 ug_foreman [arrived] 336f arm≥3.2 step 1.48°/f lens 99 np-in 0 np15 16 cover 0s  unseen 0f
+- isle_undergas leg 2 ug_foreman [arrived] 138f arm≥10.75 step 0.25°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- isle_undergas leg 3 ug_fitter [arrived] 498f arm≥3.22 step 1.5°/f lens 99 np-in 0 np15 6 cover 0s  unseen 0f
+- isle_undergas leg 4 ug_fitter [arrived] 490f arm≥7.52 step 1.39°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- isle_undergas leg 5 ug_carrier [arrived] 536f arm≥5.27 step 1.26°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- isle_undergas leg 6 ug_carrier [arrived] 340f arm≥10.75 step 0.23°/f lens 99 np-in 0 np15 0 cover 0.02s isle_undergas (small 0.6/0.27/0.18) unseen 0f
+- isle_undergas leg 7 ug_carrier: SKIP start not standable
+- isle_undergas leg 8 ug_gauge [arrived] 554f arm≥10.75 step 1.05°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- isle_undergas leg 9 ug_gauge [arrived] 570f arm≥10.3 step 1.54°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- isle_undergas leg 10 ug_gauge [arrived] 394f arm≥10.75 step 1.52°/f lens 99 np-in 0 np15 0 cover 0.02s isle_undergas (wall-like 3.41/3.02/3.01) unseen 0f
+- isle_undergas door ih_undergas_8_m39@3228,1758 [out] 444f arm≥3.2 step 3.18°/f lens 99 np-in 0 np15 0 cover 0s  unseen 17f
+- isle_undergas building 0 @3228.1,1760.6 3.9x5 [arrived,arrived,arrived] 1096f arm≥3.23 step 8.74°/f lens 99 np-in 0 np15 0 cover 0s  unseen 11f
+- isle_undergas building 1 @3230.1,1786.4 3.3x3.3 [arrived,arrived,arrived,arrived,arrived,arrived,arrived] 864f arm≥3.61 step 2.34°/f lens 99 np-in 1 np15 0 cover 0s  unseen 0f FINDINGS nearplane: inside isle_undergas (wall-like) 1f cam [3231.19,15.34,1787.02] hero [3230.1,11.3,1789.46] #149
+- isle_undergas building 2 @3240.8,1822.9 3.3x3.3 [arrived,arrived,arrived,arrived,arrived,arrived,arrived] 864f arm≥3.6 step 3.85°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- isle_undergas building 3 @3239.5,1803.1 3.3x3.3 [arrived,arrived,arrived,arrived,arrived,arrived] 942f arm≥3.9 step 3.58°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- isle_undergas building 4 @3207.5,1767 6.7x6.7 [arrived,arrived,arrived,arrived,arrived,arrived,arrived] 1190f arm≥3.17 step 2.34°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- isle_undergas building 5 @3207,1782.5 2.1x3.5 [arrived,arrived,arrived,arrived] 886f arm≥3.22 step 2.34°/f lens 99 np-in 0 np15 3 cover 0.05s isle_undergas (small 0.47/0.37/0.16) unseen 0f
+- isle_undergas building 6 @3196,1759 5.5x5.5 [arrived,arrived,arrived,arrived,arrived,arrived,arrived,arrived] 1064f arm≥3.17 step 2.17°/f lens 99 np-in 0 np15 0 cover 0.02s isle_undergas (wall-like 3.23/3.07/0.22) unseen 0f
+- isle_undergas building 7 @3189.7,1765.7 3.5x2.1 [arrived,arrived,arrived] 916f arm≥3.17 step 2.21°/f lens 99 np-in 5 np15 17 cover 0.02s isle_undergas (wall-like 6/6/5.45) unseen 0f
+- isle_undergas building 8 @3175.2,1769.2 6.4x6.4 [arrived,arrived,arrived,arrived,arrived,arrived,arrived,arrived] 1164f arm≥3.17 step 2.34°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+  (isle_undergas: 22 s; the near plane's choice, camera.js _lens: 9.3 µs a frame on average, 300 µs at most, over 13779 frames — SwiftShader's CPU, automated)
+---- isle_platform: 28 walks
+- isle_platform leg 0 pf_foreman [arrived] 594f arm≥3.17 step 2.23°/f lens 99 np-in 0 np15 2 cover 0.37s isle_platform (wall-like 5.11/5.07/3.01) unseen 0f
+- isle_platform leg 1 pf_foreman [arrived] 250f arm≥10.75 step 1.29°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- isle_platform leg 2 pf_foreman [arrived] 434f arm≥7.12 step 1.67°/f lens 99 np-in 0 np15 0 cover 0.03s isle_platform (small 2.56/0.1/0.09) unseen 0f
+- isle_platform leg 3 pf_miner1 [arrived] 644f arm≥4.58 step 1.54°/f lens 99 np-in 1 np15 0 cover 0s  unseen 0f FINDINGS nearplane: inside isle_platform (wall-like) 1f cam [3905.86,8.81,1779.87] hero [3901.32,4.35,1778.66] #489
+- isle_platform leg 4 pf_miner1: SKIP start not standable
+- isle_platform leg 5 pf_miner2 [arrived] 436f arm≥10.73 step 1.54°/f lens 99 np-in 0 np15 0 cover 0.03s isle_platform (small 2.56/0.1/0.08) unseen 0f
+- isle_platform leg 6 pf_miner2 [arrived] 460f arm≥8.62 step 1.58°/f lens 99 np-in 0 np15 0 cover 0.1s isle_platform (small 2.66/0.09/0.08) unseen 0f
+- isle_platform leg 7 pf_vill1 [arrived] 144f arm≥10.75 step 0°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- isle_platform leg 8 pf_vill1 [arrived] 598f arm≥8.08 step 1.65°/f lens 99 np-in 2 np15 5 cover 0.25s terrain (wall-like 6/3.82/3.01) unseen 14f FINDINGS nearplane: inside terrain (wall-like) 2f cam [3900.52,16.45,1815.09] hero [3908.33,4.54,1815.35] #562 | nearplane: within 0.15 m of terrain (wall-like) 5f cam [3899.45,11.32,1809.67] hero [3903.65,4.54,1814.67] #407
+- isle_platform leg 9 pf_vill1 [timeout] 676f arm≥5.77 step 1.8°/f lens 99 np-in 0 np15 6 cover 0.1s terrain (wall-like 3.08/3.06/3.01) unseen 0f FINDINGS nearplane: within 0.15 m of terrain (wall-like) 6f cam [3907.66,11.82,1818.3] hero [3903.45,4.54,1814.51] #254
+- isle_platform leg 10 pf_vill2 [arrived] 436f arm≥10.75 step 1.5°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- isle_platform leg 11 pf_vill2 [arrived] 472f arm≥4.62 step 1.78°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- isle_platform door ih_platform_m24_m27@3856,1770 [out] 444f arm≥3.17 step 2.29°/f lens 99 np-in 0 np15 0 cover 0s  unseen 1f
+- isle_platform door ih_platform_27_m31@3907,1773 [out] 444f arm≥3.17 step 3.97°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- isle_platform door ih_platform_27_m38@3907,1758 [out] 443f arm≥3.2 step 1.67°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- isle_platform door ih_platform_27_12@3907,1808 [out] 443f arm≥3.2 step 1.67°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- isle_platform door ih_platform_35_15@3919,1815 [out] 444f arm≥3.2 step 1.67°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- isle_platform door ih_platform_30_27@3912,1827 [out] 444f arm≥4.64 step 2.05°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- isle_platform door ih_platform_50_46@3927,1846 [out] 444f arm≥3.2 step 1.9°/f lens 99 np-in 0 np15 0 cover 0s  unseen 10f
+- isle_platform building 0 @3855.2,1759.3 3.3x4.3 [arrived,arrived] 600f arm≥3.25 step 1.98°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- isle_platform building 1 @3856,1772.6 5.1x5.1 [arrived,arrived] 764f arm≥3.17 step 2.34°/f lens 0.001 np-in 9 np15 32 cover 0.02s isle_platform (wall-like 6/3.03/3.01) unseen 1f FINDINGS nearplane: inside isle_platform (wall-like) 1f cam [3855.16,13.65,1775.18] hero [3859.02,8.57,1775.86] #729 | nearplane: within 0.15 m of isle_platform (wall-like) 4f cam [3858.65,11.58,1773.9] hero [3859.59,8.04,1776.12] #82
+- isle_platform building 2 @3907,1765 11.8x14.3 [arrived,arrived] 1130f arm≥3.17 step 2.75°/f lens 99 np-in 24 np15 14 cover 0.05s isle_platform (small 4.49/0.13/0.11) unseen 0f FINDINGS nearplane: inside isle_platform (wall-like) 24f cam [3904.08,11.44,1775.96] hero [3913.14,4.93,1773.46] #1106 | nearplane: within 0.15 m of isle_platform (wall-like) 13f cam [3903.96,11.44,1775.69] hero [3913.09,4.93,1773.47] #1093
+- isle_platform building 3 @3907.3,1811.6 6.6x5.9 [arrived,arrived,arrived] 1372f arm≥6.62 step 2.2°/f lens 99 np-in 0 np15 61 cover 0.57s terrain (wall-like 3.02/3.01/0.14) unseen 33f FINDINGS nearplane: within 0.15 m of terrain (wall-like) 61f cam [3894.79,11.64,1812.39] hero [3902.96,4.54,1807.67] #29
+- isle_platform building 4 @3914.9,1814.5 6.7x6.6 [arrived,arrived] 890f arm≥3.17 step 2.34°/f lens 0.001 np-in 4 np15 11 cover 0s  unseen 0f
+- isle_platform building 5 @3910,1827 3.3x4.2 [arrived,arrived,timeout,timeout] 2385f arm≥3.3 step 3.47°/f lens 99 np-in 54 np15 6 cover 0.45s terrain (small 3.03/0.45/0.08) unseen 25f FINDINGS lens: terrain 6/6/3.57 (the camera's own solids 0.3 m off) (17 frames; least 99 m) cam [3904.22,14.28,1826.94] hero [3907.42,6.96,1823.77] #38 | nearplane: inside terrain (wall-like) 54f cam [3904.22,14.28,1826.94] hero [3907.42,6.96,1823.77] #38 | nearplane: within 0.15 m of terrain (wall-like) 5f cam [3904.59,14.92,1826.27] hero [3907.42,6.96,1823.77] #36
+- isle_platform building 6 @3929.7,1846.2 5x5 [arrived,arrived] 720f arm≥3.17 step 1.92°/f lens 0.086 np-in 1 np15 3 cover 0s  unseen 0f FINDINGS nearplane: inside isle_platform (wall-like) 1f cam [3932.28,3.73,1847.51] hero [3933.17,0.19,1849.75] #79 | nearplane: within 0.15 m of isle_platform (wall-like) 1f cam [3932.24,3.89,1847.77] hero [3933.17,0.19,1849.75] #81
+- isle_platform building 7 @3907.3,1778.1 3.2x3.2 [arrived,arrived,arrived,arrived] 1294f arm≥3.17 step 2.68°/f lens 0.05 np-in 11 np15 45 cover 0.05s isle_platform (small 5.65/0.2/0.2) unseen 4f FINDINGS nearplane: inside isle_platform (wall-like) 1f cam [3902.57,7.07,1778.89] hero [3904.66,3.36,1780.67] #149 | nearplane: within 0.15 m of isle_platform (wall-like) 7f cam [3903.6,6.94,1778.35] hero [3904.66,3.36,1780.67] #134
+- isle_platform building 8 @3915.2,1754.2 6.4x6.4 [arrived,arrived,arrived,arrived,arrived] 1136f arm≥3.17 step 3.53°/f lens 0.001 np-in 3 np15 51 cover 0.02s isle_platform (wall-like 5.99/4.88/3.03) unseen 0f FINDINGS lens: isle_platform 5.28/1.92/1.57 (the camera's own solids 0.2 m off) (13 frames; least 0.001 m) cam [3912.79,8.27,1757.88] hero [3915.21,4.38,1758.82] #201 | nearplane: inside isle_platform (wall-like) 3f cam [3912.78,8.4,1757.79] hero [3915.21,4.38,1758.82] #200 | nearplane: within 0.15 m of terrain (wall-like) 38f, isle_platform (wall-like) 13f cam [3913.15,10.3,1759.67] hero [3915.21,4.38,1758.82] #0
+  (isle_platform: 31 s; the near plane's choice, camera.js _lens: 12.6 µs a frame on average, 400 µs at most, over 18914 frames — SwiftShader's CPU, automated)
+---- isle_liftdock: 11 walks
+- isle_liftdock leg 0 ld_op [arrived] 164f arm≥10.75 step 0.92°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- isle_liftdock leg 1 ld_op [arrived] 268f arm≥9.12 step 1.6°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- isle_liftdock leg 2 ld_crane [arrived] 310f arm≥3.24 step 1.39°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- isle_liftdock leg 3 ld_crane [arrived] 316f arm≥10.75 step 1.38°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- isle_liftdock leg 4 ld_load1 [arrived] 404f arm≥10.75 step 1.42°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- isle_liftdock leg 5 ld_load1 [arrived] 202f arm≥10.75 step 1.32°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- isle_liftdock leg 6 ld_load1 [arrived] 262f arm≥10.75 step 1.64°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- isle_liftdock leg 7 ld_load2 [arrived] 458f arm≥10.75 step 1.04°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- isle_liftdock leg 8 ld_load2: SKIP start not standable
+- isle_liftdock building 0 @4206.2,1803.3 3.6x3.6 [arrived,arrived,arrived,arrived] 992f arm≥3.17 step 1.89°/f lens 0.054 np-in 3 np15 16 cover 0.05s isle_liftdock (small 2.48/0.07/0.07) unseen 0f FINDINGS nearplane: inside ? (wall-like) 1f cam [4215.26,13.25,1798.42] hero [4209.21,6.74,1805.59] #601 | nearplane: within 0.15 m of ? (wall-like) 3f cam [4215.65,13.25,1798.77] hero [4209.21,6.74,1805.59] #603
+- isle_liftdock building 1 @4192.6,1814.6 6.4x6.4 [arrived,arrived,arrived,arrived,arrived,timeout] 2048f arm≥3.17 step 5.37°/f lens 99 np-in 0 np15 0 cover 0.15s isle_liftdock (small 0.86/0.13/0.08) unseen 0f
+  (isle_liftdock: 12 s; the near plane's choice, camera.js _lens: 13.1 µs a frame on average, 1900 µs at most, over 5424 frames — SwiftShader's CPU, automated)
+---- isle_orchard: 15 walks
+- isle_orchard leg 0 or_pell [arrived] 156f arm≥10.75 step 1.41°/f lens 99 np-in 0 np15 0 cover 0.03s isle_orchard (small 0.1/0.05/0.04) unseen 0f
+- isle_orchard leg 1 or_pell [arrived] 204f arm≥10.73 step 1.51°/f lens 99 np-in 0 np15 0 cover 0.02s isle_orchard (wall-like 3.01/3.01/3.01) unseen 0f
+- isle_orchard leg 2 or_pick1 [arrived] 260f arm≥10.75 step 0.23°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- isle_orchard leg 3 or_pick1 [arrived] 418f arm≥10.75 step 1.42°/f lens 99 np-in 0 np15 0 cover 2.82s isle_orchard (small 0.87/0.56/0.47) unseen 0f
+- isle_orchard leg 4 or_pick1 [arrived] 418f arm≥10.73 step 1.6°/f lens 99 np-in 0 np15 0 cover 1.15s isle_orchard (small 1.22/0.74/0.42) unseen 0f
+- isle_orchard leg 5 or_pick2 [arrived] 176f arm≥10.75 step 0°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- isle_orchard leg 6 or_pick2 [arrived] 310f arm≥10.75 step 1.4°/f lens 99 np-in 0 np15 0 cover 0.1s isle_orchard (small 0.89/0.8/0.23) unseen 0f
+- isle_orchard leg 7 or_pick2 [arrived] 228f arm≥10.73 step 1.65°/f lens 99 np-in 0 np15 0 cover 0.08s isle_orchard (small 0.31/0.19/0.12) unseen 0f
+- isle_orchard leg 8 or_carter [arrived] 728f arm≥10.73 step 1.56°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- isle_orchard leg 9 or_carter [arrived] 296f arm≥5.5 step 0°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- isle_orchard leg 10 or_carter [arrived] 704f arm≥10.73 step 1.49°/f lens 99 np-in 0 np15 0 cover 0.7s isle_orchard (small 0.46/0.22/0.09) unseen 0f
+- isle_orchard door ih_orchard_4_28@4878,1828 [out] 443f arm≥3.2 step 1.88°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- isle_orchard building 0 @4874,1827.5 6.9x5.3 [arrived,arrived,arrived,arrived] 1328f arm≥3.17 step 5.04°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- isle_orchard building 1 @4863.2,1828.6 3.3x2.9 [arrived,arrived,arrived,arrived] 934f arm≥3.26 step 2.3°/f lens 99 np-in 11 np15 12 cover 0.28s isle_orchard (wall-like 3.07/3.05/2.06) unseen 0f FINDINGS nearplane: inside isle_orchard (wall-like) 1f cam [4859.46,9.76,1818.92] hero [4865.32,2.35,1826.25] #404
+- isle_orchard building 2 @4848.1,1802.1 6.4x6.4 [arrived,arrived,arrived,arrived,arrived,arrived,arrived,arrived] 1166f arm≥3.17 step 2.34°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+  (isle_orchard: 14 s; the near plane's choice, camera.js _lens: 8.3 µs a frame on average, 1200 µs at most, over 7823 frames — SwiftShader's CPU, automated)
+---- isle_oldwatch: 11 walks
+- isle_oldwatch leg 0 ow_oumi [arrived] 340f arm≥10.73 step 1.25°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- isle_oldwatch leg 1 ow_oumi [arrived] 326f arm≥10.75 step 0.56°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- isle_oldwatch leg 2 ow_mason [arrived] 194f arm≥10.75 step 0.2°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- isle_oldwatch leg 3 ow_mason [arrived] 200f arm≥10.75 step 0.21°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- isle_oldwatch leg 4 ow_sketch [arrived] 1084f arm≥9.52 step 1.47°/f lens 99 np-in 0 np15 5 cover 0s  unseen 0f
+- isle_oldwatch leg 5 ow_sketch [arrived] 1118f arm≥10.73 step 1.66°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- isle_oldwatch leg 6 ow_kid [arrived] 1896f arm≥10.73 step 1.52°/f lens 99 np-in 2 np15 9 cover 0s  unseen 0f FINDINGS nearplane: inside isle_oldwatch (wall-like) 2f cam [5205.6,10.92,1781.97] hero [5199.1,3.62,1788.8] #497
+- isle_oldwatch leg 7 ow_kid [arrived] 648f arm≥10.73 step 1.43°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- isle_oldwatch leg 8 ow_kid [arrived] 1252f arm≥10.73 step 1.65°/f lens 99 np-in 0 np15 0 cover 0s  unseen 0f
+- isle_oldwatch building 0 @5209.9,1782 4.9x4.9 [arrived,arrived,arrived,arrived,arrived,arrived,arrived] 998f arm≥3.17 step 2.34°/f lens 99 np-in 0 np15 1 cover 0s  unseen 0f
+- isle_oldwatch building 1 @5193.3,1797.3 6.4x6.4 [arrived,arrived,arrived,arrived,arrived,arrived,arrived] 1730f arm≥3.17 step 3.09°/f lens 99 np-in 0 np15 0 cover 0s  unseen 1f
+  (isle_oldwatch: 12 s; the near plane's choice, camera.js _lens: 10.1 µs a frame on average, 1800 µs at most, over 9786 frames — SwiftShader's CPU, automated)
+PASS [visual] citadel (83 walks: 55 route legs, 13 doors, 15 buildings; 11 skipped): the lens never inside a collider, a scenery volume or the terrain []
+FAIL [visual] citadel (83 walks: 55 route legs, 13 doors, 15 buildings; 11 skipped): the lens never inside a wall-like drawn solid ["citadel leg 5 brix: merged 6/6/4.08 (the camera's own solids 0.6 m off) (1 frames; least 99 m) cam -33.88,7.87,1.11"]
+FAIL [visual] citadel (83 walks: 55 route legs, 13 doors, 15 buildings; 11 skipped): the near plane never inside or within 0.15 m of a wall-like drawn solid ["citadel leg 0 oda: within 0.15 m of townMerged (wall-like) 2f cam -65.54,7.69,11.24","citadel leg 41 dot: within 0.15 m of merged (wall-like) 5f cam -34.23,6.26,0.31","citadel building 0 @-50.6,79.8 8.2x9.5: inside townMerged (wall-like) 15f, merged (wall-like) 1f cam -54.77,6.12,76.58","citadel building 0 @-50.6,79.8 8.2x9.5: within 0.15 m of townMerged (wall-like) 24f, merged (wall-like) 4f cam -54.83,6.47,77.14","citadel building 1 @-61.5,-11.6 9.3x12.4: inside merged (wall-like) 1f cam -58.37,5.95,-18.08","citadel building 1 @-61.5,-11.6 9.3x12.4: within 0.15 m of merged (wall-like) 1f c
+PASS [visual] citadel (83 walks: 55 route legs, 13 doors, 15 buildings; 11 skipped): no wall-like drawn solid covers him longer than 0.75 s []
+PASS [visual] zeelich (61 walks: 36 route legs, 6 doors, 19 buildings; 3 skipped): the lens never inside a collider, a scenery volume or the terrain []
+FAIL [visual] zeelich (61 walks: 36 route legs, 6 doors, 19 buildings; 3 skipped): the lens never inside a wall-like drawn solid ["zeelich leg 17 zc_clerk: ? 6/6/5.52 (the camera's own solids 9 m off) (20 frames; least 0.088 m) cam 2384.04,12.55,14.37","zeelich leg 21 zc_courier: merged 6/6/3.17 (the camera's own solids 1.15 m off) (29 frames; least 0 m) cam 2384.05,12.55,14.34","zeelich leg 30 zr_rezz: ? 6/6/5.54 (the camera's own solids 9 m off) (34 frames; least 0.003 m) cam 2384.58,12.41,14.38","zeelich door zh_pelleck@2360,-7: ? 6/3.29/0.21 (the camera's own solids 9 m off) (1 frames; least 0.003 m) cam 2353.45,11.58,0.56","zeelich door zh_oku@2362,7: ? 6/6/3.71 (the camera's own solids 0.55 m off) (5 frames; least
+FAIL [visual] zeelich (61 walks: 36 route legs, 6 doors, 19 buildings; 3 skipped): the near plane never inside or within 0.15 m of a wall-like drawn solid ["zeelich leg 17 zc_clerk: inside ? (wall-like) 11f cam 2382.7,12.55,14.78","zeelich leg 17 zc_clerk: within 0.15 m of ? (wall-like) 1f cam 2383.17,12.55,14.52","zeelich leg 18 zc_clerk: within 0.15 m of merged (wall-like) 1f cam 2388.55,11.3,19.01","zeelich leg 19 zc_courier: within 0.15 m of merged (wall-like) 3f cam 2392.01,12.46,19.76","zeelich leg 21 zc_courier: inside ? (wall-like) 21f, merged (wall-like) 2f cam 2382.67,12.55,14.44","zeelich leg 21 zc_courier: within 0.15 m of ? (wall-like) 11f, merged (wall-like) 18f cam 2383.25,12.55,14.33"]
+PASS [visual] zeelich (61 walks: 36 route legs, 6 doors, 19 buildings; 3 skipped): no wall-like drawn solid covers him longer than 0.75 s []
+PASS [visual] desert (81 walks: 48 route legs, 11 doors, 22 buildings; 0 skipped): the lens never inside a collider, a scenery volume or the terrain []
+PASS [visual] desert (81 walks: 48 route legs, 11 doors, 22 buildings; 0 skipped): the lens never inside a wall-like drawn solid []
+FAIL [visual] desert (81 walks: 48 route legs, 11 doors, 22 buildings; 0 skipped): the near plane never inside or within 0.15 m of a wall-like drawn solid ["desert leg 0 safi: within 0.15 m of ? (wall-like) 36f cam 3356.2,11.27,-6.77","desert leg 4 tamu: within 0.15 m of ? (wall-like) 49f cam 3362.93,11.16,-5.76","desert building 0 @3352,-2 3.3x1.7: within 0.15 m of ? (wall-like) 41f cam 3347.84,11.51,-10.29","desert building 1 @3434.2,-29.2 7.4x4.9: inside desert (wall-like) 1f cam 3436.98,5.37,-31.69","desert building 3 @3451.8,-13.8 5.4x4.7: within 0.15 m of desert (wall-like) 10f cam 3454.88,5.14,-13.39","desert building 6 @3340,-8 7.1x6.1: inside ? (wall-like) 1f cam 3336.44,8.15,-9.81"]
+FAIL [visual] desert (81 walks: 48 route legs, 11 doors, 22 buildings; 0 skipped): no wall-like drawn solid covers him longer than 0.75 s ["desert leg 1 safi: desert (wall-like 6/4.44/2.27) 0.87 s cam 3329.77,9.06,-3.17","desert building 11 @3389.7,-47.6 3.2x3.7: desert (wall-like 6/5/3.33) 1.13 s cam 3401.08,9.51,-43.74"]
+PASS [visual] hamalayi (43 walks: 21 route legs, 8 doors, 14 buildings; 1 skipped): the lens never inside a collider, a scenery volume or the terrain []
+PASS [visual] hamalayi (43 walks: 21 route legs, 8 doors, 14 buildings; 1 skipped): the lens never inside a wall-like drawn solid []
+FAIL [visual] hamalayi (43 walks: 21 route legs, 8 doors, 14 buildings; 1 skipped): the near plane never inside or within 0.15 m of a wall-like drawn solid ["hamalayi leg 1 lh_bero: within 0.15 m of hamalayi (wall-like) 4f cam 4282.17,18.16,-1.74","hamalayi leg 2 lh_bero: within 0.15 m of hflags (wall-like) 17f cam 4275.27,16.28,5.85","hamalayi leg 8 lh_tam: within 0.15 m of hflags (wall-like) 1f cam 4283.77,17.68,-2.52","hamalayi leg 20 lh_grum: within 0.15 m of hamalayi (wall-like) 8f cam 4284.02,18.2,-1","hamalayi building 5 @4288,-4 6.6x5: within 0.15 m of hamalayi (wall-like) 2f, hflags (wall-like) 10f cam 4283.31,17.77,-0.72","hamalayi building 6 @4301.1,-3.1 7.9x5.8: within 0.15 m of hflags (wall-like) 3f cam 4292.92,17.51,-2.56"]
+PASS [visual] hamalayi (43 walks: 21 route legs, 8 doors, 14 buildings; 1 skipped): no wall-like drawn solid covers him longer than 0.75 s []
+PASS [visual] ballastra (7 walks: 1 route legs, 1 doors, 5 buildings; 0 skipped): the lens never inside a collider, a scenery volume or the terrain []
+PASS [visual] ballastra (7 walks: 1 route legs, 1 doors, 5 buildings; 0 skipped): the lens never inside a wall-like drawn solid []
+FAIL [visual] ballastra (7 walks: 1 route legs, 1 doors, 5 buildings; 0 skipped): the near plane never inside or within 0.15 m of a wall-like drawn solid ["ballastra building 3 @3013.6,-2991.1 3.9x3.9: within 0.15 m of ballastra (wall-like) 13f cam 3015.37,5.11,-2993.13"]
+PASS [visual] ballastra (7 walks: 1 route legs, 1 doors, 5 buildings; 0 skipped): no wall-like drawn solid covers him longer than 0.75 s []
+PASS [visual] bl_arches (9 walks: 3 route legs, 4 doors, 2 buildings; 2 skipped): the lens never inside a collider, a scenery volume or the terrain []
+PASS [visual] bl_arches (9 walks: 3 route legs, 4 doors, 2 buildings; 2 skipped): the lens never inside a wall-like drawn solid []
+FAIL [visual] bl_arches (9 walks: 3 route legs, 4 doors, 2 buildings; 2 skipped): the near plane never inside or within 0.15 m of a wall-like drawn solid ["bl_arches leg 0 path: within 0.15 m of bl_arches (wall-like) 1f cam 2977.06,8.78,-3798.56","bl_arches leg 1 path: within 0.15 m of bl_arches (wall-like) 4f cam 2976.98,8.64,-3815.24","bl_arches leg 3 path: inside bl_arches (wall-like) 11f cam 3038.37,10.78,-3790.58","bl_arches leg 3 path: within 0.15 m of bl_arches (wall-like) 3f cam 3033.73,12.63,-3795.11","bl_arches building 0 @2968,-3810 16x20: inside bl_arches (wall-like) 17f cam 2975.56,6.89,-3820.07","bl_arches building 0 @2968,-3810 16x20: within 0.15 m of bl_arches (wall-like) 20f cam 2974.66,6.34,-3820.18"]
+PASS [visual] bl_arches (9 walks: 3 route legs, 4 doors, 2 buildings; 2 skipped): no wall-like drawn solid covers him longer than 0.75 s []
+PASS [visual] bl_gardens (11 walks: 1 route legs, 3 doors, 7 buildings; 0 skipped): the lens never inside a collider, a scenery volume or the terrain []
+FAIL [visual] bl_gardens (11 walks: 1 route legs, 3 doors, 7 buildings; 0 skipped): the lens never inside a wall-like drawn solid ["bl_gardens door bl_tunnel@2960,-4618: bl_gardens 3.49/3.07/0.39 (the camera's own solids 0.8 m off) (3 frames; least 0.003 m) cam 2957.29,12.65,-4618.32","bl_gardens building 1 @3004.8,-4623 94.5x1.6: bl_gardens 6/3.27/0.5 (the camera's own solids 0.25 m off) (1 frames; least 0.001 m) cam 3055.61,6.74,-4621.83"]
+FAIL [visual] bl_gardens (11 walks: 1 route legs, 3 doors, 7 buildings; 0 skipped): the near plane never inside or within 0.15 m of a wall-like drawn solid ["bl_gardens door bl_tunnel@2960,-4618: inside bl_gardens (wall-like) 2f cam 2957.68,12.65,-4618.44","bl_gardens door bl_tunnel@2960,-4618: within 0.15 m of bl_gardens (wall-like) 1f cam 2957.87,12.65,-4618.48","bl_gardens building 0 @2954,-4621.5 7.1x5: inside bl_gardens (wall-like) 2f cam 2950.37,10.03,-4623.63","bl_gardens building 0 @2954,-4621.5 7.1x5: within 0.15 m of bl_gardens (wall-like) 113f cam 2950.34,9.94,-4622.67","bl_gardens building 1 @3004.8,-4623 94.5x1.6: inside bl_gardens (wall-like) 1f cam 3056.07,6.96,-4622.33","bl_gardens building 1 @3004.8,-4623 94.5x1.6: within 0.15 m 
+PASS [visual] bl_gardens (11 walks: 1 route legs, 3 doors, 7 buildings; 0 skipped): no wall-like drawn solid covers him longer than 0.75 s []
+PASS [visual] isle_otringal (58 walks: 9 route legs, 25 doors, 24 buildings; 2 skipped): the lens never inside a collider, a scenery volume or the terrain []
+FAIL [visual] isle_otringal (58 walks: 9 route legs, 25 doors, 24 buildings; 2 skipped): the lens never inside a wall-like drawn solid ["isle_otringal building 10 @1903.8,1829 7.6x10.6: isle_otringal 3.47/3.44/0.16 (the camera's own solids 0.1 m off) (1 frames; least 0.001 m) cam 1899.96,10.36,1834.18"]
+FAIL [visual] isle_otringal (58 walks: 9 route legs, 25 doors, 24 buildings; 2 skipped): the near plane never inside or within 0.15 m of a wall-like drawn solid ["isle_otringal leg 4 ot_sweep: within 0.15 m of isle_otringal (wall-like) 6f cam 1898.62,17.04,1808.86","isle_otringal leg 10 ot_porter: within 0.15 m of isle_otringal (wall-like) 16f cam 1898.57,17.4,1810.1","isle_otringal building 0 @1916.7,1728.5 5.7x5.7: inside isle_otringal (wall-like) 2f, terrain (wall-like) 2f cam 1913.74,23.23,1725.91","isle_otringal building 0 @1916.7,1728.5 5.7x5.7: within 0.15 m of isle_otringal (wall-like) 1f, terrain (wall-like) 13f cam 1913.86,23.37,1725.55","isle_otringal building 1 @1962.8,1755.2 7.3x6.8: within 0.15 m of isle_otringal (wall-like) 2f cam 1966.
+PASS [visual] isle_otringal (58 walks: 9 route legs, 25 doors, 24 buildings; 2 skipped): no wall-like drawn solid covers him longer than 0.75 s []
+PASS [visual] isle_knartas (58 walks: 14 route legs, 20 doors, 24 buildings; 0 skipped): the lens never inside a collider, a scenery volume or the terrain []
+PASS [visual] isle_knartas (58 walks: 14 route legs, 20 doors, 24 buildings; 0 skipped): the lens never inside a wall-like drawn solid []
+FAIL [visual] isle_knartas (58 walks: 14 route legs, 20 doors, 24 buildings; 0 skipped): the near plane never inside or within 0.15 m of a wall-like drawn solid ["isle_knartas building 0 @2200.3,1782.5 4.8x3.1: within 0.15 m of isle_knartas (wall-like) 57f cam 2197.79,6.18,1782.28","isle_knartas building 1 @2262.5,1786.4 4.1x7.5: within 0.15 m of isle_knartas (wall-like) 3f cam 2260.66,6.23,1783.65","isle_knartas building 5 @2248.7,1777.6 1.5x2.6: within 0.15 m of isle_knartas (wall-like) 1f cam 2248.1,6.22,1776.25","isle_knartas building 6 @2257.8,1764.5 4.1x4.1: inside isle_knartas (wall-like) 2f cam 2261.69,8.57,1768.01","isle_knartas building 6 @2257.8,1764.5 4.1x4.1: within 0.15 m of isle_knartas (wall-like) 9f cam 2259.88,8.38,1764.88","isle_kna
+PASS [visual] isle_knartas (58 walks: 14 route legs, 20 doors, 24 buildings; 0 skipped): no wall-like drawn solid covers him longer than 0.75 s []
+PASS [visual] isle_mosquibee (16 walks: 11 route legs, 2 doors, 3 buildings; 1 skipped): the lens never inside a collider, a scenery volume or the terrain []
+PASS [visual] isle_mosquibee (16 walks: 11 route legs, 2 doors, 3 buildings; 1 skipped): the lens never inside a wall-like drawn solid []
+FAIL [visual] isle_mosquibee (16 walks: 11 route legs, 2 doors, 3 buildings; 1 skipped): the near plane never inside or within 0.15 m of a wall-like drawn solid ["isle_mosquibee building 0 @2545.4,1827.8 3.4x7.6: inside terrain (wall-like) 13f, isle_mosquibee (wall-like) 13f cam 2545.54,13.65,1821.29","isle_mosquibee building 0 @2545.4,1827.8 3.4x7.6: within 0.15 m of terrain (wall-like) 16f, isle_mosquibee (wall-like) 3f cam 2539.69,19.04,1822.73"]
+PASS [visual] isle_mosquibee (16 walks: 11 route legs, 2 doors, 3 buildings; 1 skipped): no wall-like drawn solid covers him longer than 0.75 s []
+PASS [visual] isle_celebration (12 walks: 7 route legs, 2 doors, 3 buildings; 0 skipped): the lens never inside a collider, a scenery volume or the terrain []
+PASS [visual] isle_celebration (12 walks: 7 route legs, 2 doors, 3 buildings; 0 skipped): the lens never inside a wall-like drawn solid []
+FAIL [visual] isle_celebration (12 walks: 7 route legs, 2 doors, 3 buildings; 0 skipped): the near plane never inside or within 0.15 m of a wall-like drawn solid ["isle_celebration leg 0 ce_steward: within 0.15 m of isle_celebration (wall-like) 18f cam 2894.83,15.22,1811.11","isle_celebration leg 1 ce_steward: within 0.15 m of isle_celebration (wall-like) 30f cam 2891.45,16.22,1790.78","isle_celebration leg 2 ce_steward: inside isle_celebration (wall-like) 1f cam 2883.53,16.37,1797.04","isle_celebration leg 2 ce_steward: within 0.15 m of isle_celebration (wall-like) 11f cam 2883.55,16.37,1797.06","isle_celebration leg 3 ce_dancer1: inside isle_celebration (wall-like) 1f cam 2885.43,15.47,1805.95","isle_celebration leg 3 ce_dancer1: within 0.15 m of isl
+PASS [visual] isle_celebration (12 walks: 7 route legs, 2 doors, 3 buildings; 0 skipped): no wall-like drawn solid covers him longer than 0.75 s []
+PASS [visual] isle_undergas (20 walks: 10 route legs, 1 doors, 9 buildings; 1 skipped): the lens never inside a collider, a scenery volume or the terrain []
+PASS [visual] isle_undergas (20 walks: 10 route legs, 1 doors, 9 buildings; 1 skipped): the lens never inside a wall-like drawn solid []
+FAIL [visual] isle_undergas (20 walks: 10 route legs, 1 doors, 9 buildings; 1 skipped): the near plane never inside or within 0.15 m of a wall-like drawn solid ["isle_undergas building 1 @3230.1,1786.4 3.3x3.3: inside isle_undergas (wall-like) 1f cam 3231.19,15.34,1787.02"]
+PASS [visual] isle_undergas (20 walks: 10 route legs, 1 doors, 9 buildings; 1 skipped): no wall-like drawn solid covers him longer than 0.75 s []
+PASS [visual] isle_platform (27 walks: 11 route legs, 7 doors, 9 buildings; 1 skipped): the lens never inside a collider, a scenery volume or the terrain []
+FAIL [visual] isle_platform (27 walks: 11 route legs, 7 doors, 9 buildings; 1 skipped): the lens never inside a wall-like drawn solid ["isle_platform building 5 @3910,1827 3.3x4.2: terrain 6/6/3.57 (the camera's own solids 0.3 m off) (17 frames; least 99 m) cam 3904.22,14.28,1826.94","isle_platform building 8 @3915.2,1754.2 6.4x6.4: isle_platform 5.28/1.92/1.57 (the camera's own solids 0.2 m off) (13 frames; least 0.001 m) cam 3912.79,8.27,1757.88"]
+FAIL [visual] isle_platform (27 walks: 11 route legs, 7 doors, 9 buildings; 1 skipped): the near plane never inside or within 0.15 m of a wall-like drawn solid ["isle_platform leg 3 pf_miner1: inside isle_platform (wall-like) 1f cam 3905.86,8.81,1779.87","isle_platform leg 8 pf_vill1: inside terrain (wall-like) 2f cam 3900.52,16.45,1815.09","isle_platform leg 8 pf_vill1: within 0.15 m of terrain (wall-like) 5f cam 3899.45,11.32,1809.67","isle_platform leg 9 pf_vill1: within 0.15 m of terrain (wall-like) 6f cam 3907.66,11.82,1818.3","isle_platform building 1 @3856,1772.6 5.1x5.1: inside isle_platform (wall-like) 1f cam 3855.16,13.65,1775.18","isle_platform building 1 @3856,1772.6 5.1x5.1: within 0.15 m of isle_platform (wall-like) 4f cam 3858.65,11.58
+PASS [visual] isle_platform (27 walks: 11 route legs, 7 doors, 9 buildings; 1 skipped): no wall-like drawn solid covers him longer than 0.75 s []
+PASS [visual] isle_liftdock (10 walks: 8 route legs, 0 doors, 2 buildings; 1 skipped): the lens never inside a collider, a scenery volume or the terrain []
+PASS [visual] isle_liftdock (10 walks: 8 route legs, 0 doors, 2 buildings; 1 skipped): the lens never inside a wall-like drawn solid []
+FAIL [visual] isle_liftdock (10 walks: 8 route legs, 0 doors, 2 buildings; 1 skipped): the near plane never inside or within 0.15 m of a wall-like drawn solid ["isle_liftdock building 0 @4206.2,1803.3 3.6x3.6: inside ? (wall-like) 1f cam 4215.26,13.25,1798.42","isle_liftdock building 0 @4206.2,1803.3 3.6x3.6: within 0.15 m of ? (wall-like) 3f cam 4215.65,13.25,1798.77"]
+PASS [visual] isle_liftdock (10 walks: 8 route legs, 0 doors, 2 buildings; 1 skipped): no wall-like drawn solid covers him longer than 0.75 s []
+PASS [visual] isle_orchard (15 walks: 11 route legs, 1 doors, 3 buildings; 0 skipped): the lens never inside a collider, a scenery volume or the terrain []
+PASS [visual] isle_orchard (15 walks: 11 route legs, 1 doors, 3 buildings; 0 skipped): the lens never inside a wall-like drawn solid []
+FAIL [visual] isle_orchard (15 walks: 11 route legs, 1 doors, 3 buildings; 0 skipped): the near plane never inside or within 0.15 m of a wall-like drawn solid ["isle_orchard building 1 @4863.2,1828.6 3.3x2.9: inside isle_orchard (wall-like) 1f cam 4859.46,9.76,1818.92"]
+PASS [visual] isle_orchard (15 walks: 11 route legs, 1 doors, 3 buildings; 0 skipped): no wall-like drawn solid covers him longer than 0.75 s []
+PASS [visual] isle_oldwatch (11 walks: 9 route legs, 0 doors, 2 buildings; 0 skipped): the lens never inside a collider, a scenery volume or the terrain []
+PASS [visual] isle_oldwatch (11 walks: 9 route legs, 0 doors, 2 buildings; 0 skipped): the lens never inside a wall-like drawn solid []
+FAIL [visual] isle_oldwatch (11 walks: 9 route legs, 0 doors, 2 buildings; 0 skipped): the near plane never inside or within 0.15 m of a wall-like drawn solid ["isle_oldwatch leg 6 ow_kid: inside isle_oldwatch (wall-like) 2f cam 5205.6,10.92,1781.97"]
+PASS [visual] isle_oldwatch (11 walks: 9 route legs, 0 doors, 2 buildings; 0 skipped): no wall-like drawn solid covers him longer than 0.75 s []
+skipped walks: 23
+  citadel leg 10 maro: no frames
+  citadel leg 13 maro: no frames
+  citadel leg 15 tilde: no frames
+  citadel leg 19 tilde: no frames
+  citadel leg 30 pico: start not standable
+  citadel leg 53 sefa: start not standable
+  citadel door baggage@-57,-13: did not come out here: baggage stuck
+  citadel door terminal@-7,40: did not come out here: terminal state:dialog
+  citadel door office@-66,11: no exit back to it
+  citadel door control@-26,-58: no exit back to it
+  citadel door lighttop@-107,94: no exit back to it
+  zeelich leg 27 zr_fennick: start not standable
+  zeelich door workshop@2390,8: no exit back to it
+  zeelich door upper@2375,-8: no exit back to it
+  hamalayi door obsv@4286,-66: no exit back to it
+  bl_arches leg 2 path: start not standable
+  bl_arches door ballastra@2992,-3777: no exit back to it
+  isle_otringal leg 5 ot_sweep: start not standable
+  isle_otringal leg 9 ot_porter: no frames
+  isle_mosquibee leg 0 mb_bzzra: start not standable
+  isle_undergas leg 7 ug_carrier: start not standable
+  isle_platform leg 4 pf_miner1: start not standable
+  isle_liftdock leg 8 ld_load2: start not standable
+ROOM {"id":"house","n":5,"bad":[],"waist":[]}
+ROOM {"id":"well","n":3,"bad":[{"k":"landing","x":-21.5,"z":1.8,"head":"?","chest":"?","waist":"?","hidden":true,"onScreen":true},{"k":"exit outdoor-well +0.9","x":-19.1,"z":2.1,"head":"?","chest":"?","waist":"?","hidden":true,"onScreen":true}],"waist":[]}
+ROOM {"id":"office","n":3,"bad":[],"waist":[]}
+ROOM {"id":"projoffice","n":1,"bad":[],"waist":[]}
+ROOM {"id":"control","n":3,"bad":[],"waist":[]}
+ROOM {"id":"workshop","n":3,"bad":[],"waist":["landing: ?"]}
+ROOM {"id":"lighttop","n":1,"bad":[],"waist":[]}
+ROOM {"id":"cellar","n":3,"bad":[],"waist":[]}
+ROOM {"id":"c3shaft","n":5,"bad":[],"waist":[]}
+ROOM {"id":"c3deep","n":4,"bad":[],"waist":[]}
+ROOM {"id":"c3gallery","n":5,"bad":[],"waist":[]}
+ROOM {"id":"c3sendell","n":5,"bad":[],"waist":[]}
+ROOM {"id":"c3core","n":3,"bad":[],"waist":[]}
+ROOM {"id":"condA","n":3,"bad":[],"waist":["landing: ?"]}
+ROOM {"id":"condB","n":3,"bad":[],"waist":[]}
+ROOM {"id":"butemple","n":6,"bad":[{"k":"landing","x":-8.5,"z":-4.8,"head":"?","chest":"?","waist":"?","hidden":true,"onScreen":true}],"waist":[]}
+ROOM {"id":"wtent","n":4,"bad":[],"waist":[]}
+ROOM {"id":"school","n":3,"bad":[{"k":"landing","x":10.1,"z":10.6,"head":"?","chest":"?","waist":"?","hidden":true,"onScreen":true}],"waist":[]}
+ROOM {"id":"asylum","n":2,"bad":[],"waist":[]}
+ROOM {"id":"bumaze","n":6,"bad":[],"waist":[]}
+ROOM {"id":"obsv","n":3,"bad":[],"waist":[]}
+ROOM {"id":"upper","n":7,"bad":[],"waist":[]}
+ROOM {"id":"council","n":3,"bad":[],"waist":[]}
+ROOM {"id":"archive","n":4,"bad":[],"waist":[]}
+ROOM {"id":"valves","n":3,"bad":[],"waist":[]}
+ROOM {"id":"arena","n":1,"bad":[],"waist":[]}
+ROOM {"id":"sewer","n":12,"bad":[{"k":"landing","x":10.6,"z":-9,"head":"?","chest":"?","waist":"?","hidden":true,"onScreen":true},{"k":"entry from street","x":10.6,"z":-9,"head":"?","chest":"?","waist":"?","hidden":true,"onScreen":true},{"k":"entry from pink","x":10.6,"z":-9,"head":"?","chest":"?","waist":"?","hidden":true,"onScreen":true}],"waist":[]}
+ROOM {"id":"sewervault","n":4,"bad":[],"waist":[]}
+ROOM {"id":"sewerglobe","n":4,"bad":[],"waist":[]}
+ROOM {"id":"tavern","n":6,"bad":[],"waist":[]}
+ROOM {"id":"bazoo","n":3,"bad":[],"waist":["landing: npcs179 bloop","exit bazoo-out +1.0: npcs179 bloop"]}
+ROOM {"id":"ticket","n":3,"bad":[],"waist":[]}
+ROOM {"id":"pharmacy","n":3,"bad":[],"waist":[]}
+ROOM {"id":"nbrhouse","n":3,"bad":[],"waist":[]}
+ROOM {"id":"pumproom","n":3,"bad":[],"waist":[]}
+ROOM {"id":"nellhouse","n":3,"bad":[],"waist":[]}
+ROOM {"id":"tavcellar","n":3,"bad":[],"waist":[]}
+ROOM {"id":"baggage","n":2,"bad":[],"waist":[]}
+ROOM {"id":"tralucave","n":3,"bad":[],"waist":[]}
+ROOM {"id":"zterminal","n":5,"bad":[],"waist":["exit zterminal-gate +1.7: ?"]}
+ROOM {"id":"terminal","n":6,"bad":[],"waist":[]}
+ROOM {"id":"zh_pelleck","n":3,"bad":[],"waist":[]}
+ROOM {"id":"zh_nara","n":3,"bad":[],"waist":[]}
+ROOM {"id":"zh_oku","n":3,"bad":[],"waist":[]}
+ROOM {"id":"zh_bakery","n":2,"bad":[],"waist":[]}
+ROOM {"id":"ih_otringal_6_m29","n":3,"bad":[],"waist":[]}
+ROOM {"id":"ih_otringal_m4_m60","n":3,"bad":[],"waist":[]}
+ROOM {"id":"ih_otringal_m1_m53","n":3,"bad":[],"waist":[]}
+ROOM {"id":"ih_otringal_3_m59","n":3,"bad":[],"waist":[]}
+ROOM {"id":"ih_otringal_17_m71","n":3,"bad":[],"waist":[]}
+ROOM {"id":"ih_otringal_63_m45","n":3,"bad":[],"waist":[]}
+ROOM {"id":"ih_otringal_45_m52","n":3,"bad":[],"waist":[]}
+ROOM {"id":"ih_otringal_55_m47","n":3,"bad":[],"waist":[]}
+ROOM {"id":"ih_otringal_63_m52","n":3,"bad":[],"waist":[]}
+ROOM {"id":"ih_otringal_59_m60","n":3,"bad":[],"waist":[]}
+ROOM {"id":"ih_otringal_47_m68","n":3,"bad":[],"waist":[]}
+ROOM {"id":"ih_otringal_52_m60","n":3,"bad":[],"waist":[]}
+ROOM {"id":"ih_otringal_m55_m15","n":3,"bad":[],"waist":[]}
+ROOM {"id":"ih_otringal_6_m24","n":3,"bad":[],"waist":[]}
+ROOM {"id":"ih_otringal_4_26","n":3,"bad":[],"waist":[]}
+ROOM {"id":"ih_otringal_m21_m10","n":3,"bad":[],"waist":[]}
+ROOM {"id":"ih_otringal_4_m11","n":3,"bad":[],"waist":[]}
+ROOM {"id":"ih_otringal_m49_55","n":3,"bad":[],"waist":[]}
+ROOM {"id":"ih_otringal_4_31","n":3,"bad":[],"waist":[]}
+ROOM {"id":"ih_otringal_m2_56","n":3,"bad":[],"waist":[]}
+ROOM {"id":"ih_otringal_3_65","n":3,"bad":[],"waist":[]}
+ROOM {"id":"ih_otringal_12_43","n":3,"bad":[],"waist":[]}
+ROOM {"id":"ih_otringal_40_43","n":3,"bad":[],"waist":[]}
+ROOM {"id":"ih_knartas_m30_m18","n":3,"bad":[],"waist":[]}
+ROOM {"id":"ih_knartas_33_m14","n":3,"bad":[],"waist":[]}
+ROOM {"id":"ih_knartas_25_m22","n":3,"bad":[],"waist":[]}
+ROOM {"id":"ih_knartas_25_m20","n":3,"bad":[],"waist":[]}
+ROOM {"id":"ih_knartas_33_m20","n":3,"bad":[],"waist":[]}
+ROOM {"id":"ih_knartas_19_m20","n":3,"bad":[],"waist":[]}
+ROOM {"id":"ih_knartas_19_m22","n":3,"bad":[],"waist":[]}
+ROOM {"id":"ih_knartas_28_m36","n":3,"bad":[],"waist":[]}
+ROOM {"id":"ih_knartas_14_m36","n":3,"bad":[],"waist":[]}
+ROOM {"id":"ih_knartas_36_m20","n":3,"bad":[],"waist":[]}
+ROOM {"id":"ih_knartas_37_m14","n":3,"bad":[],"waist":["exit ih_knartas_37_m14-out +1.6: ?"]}
+ROOM {"id":"ih_knartas_28_29","n":3,"bad":[],"waist":[]}
+ROOM {"id":"ih_knartas_21_19","n":3,"bad":[],"waist":[]}
+ROOM {"id":"ih_knartas_22_15","n":3,"bad":[],"waist":[]}
+ROOM {"id":"ih_knartas_16_18","n":3,"bad":[],"waist":[]}
+ROOM {"id":"ih_knartas_16_24","n":3,"bad":[],"waist":[]}
+ROOM {"id":"ih_knartas_9_32","n":3,"bad":[],"waist":[]}
+ROOM {"id":"ih_knartas_38_36","n":3,"bad":[],"waist":[]}
+ROOM {"id":"ih_knartas_44_37","n":3,"bad":[],"waist":[]}
+ROOM {"id":"ih_knartas_35_12","n":3,"bad":[],"waist":[]}
+ROOM {"id":"ih_mosquibee_m15_28","n":3,"bad":[],"waist":[]}
+ROOM {"id":"ih_mosquibee_26_15","n":3,"bad":[],"waist":[]}
+ROOM {"id":"ih_celebration_m9_4","n":3,"bad":[],"waist":[]}
+ROOM {"id":"ih_undergas_8_m39","n":3,"bad":[],"waist":[]}
+ROOM {"id":"ih_platform_m24_m27","n":3,"bad":[],"waist":[]}
+ROOM {"id":"ih_platform_27_m31","n":3,"bad":[],"waist":[]}
+ROOM {"id":"ih_platform_27_m38","n":3,"bad":[],"waist":[]}
+ROOM {"id":"ih_platform_27_12","n":3,"bad":[],"waist":[]}
+ROOM {"id":"ih_platform_35_15","n":3,"bad":[],"waist":[]}
+ROOM {"id":"ih_platform_30_27","n":3,"bad":[],"waist":[]}
+ROOM {"id":"ih_platform_50_46","n":3,"bad":[],"waist":[]}
+ROOM {"id":"ih_orchard_4_28","n":3,"bad":[],"waist":[]}
+ROOM {"id":"ih_kesh_house0","n":3,"bad":[],"waist":[]}
+ROOM {"id":"ih_kesh_house1","n":3,"bad":[],"waist":[]}
+ROOM {"id":"ih_kesh_house2","n":3,"bad":[],"waist":[]}
+ROOM {"id":"ih_kesh_house3","n":3,"bad":[],"waist":[]}
+ROOM {"id":"ih_kesh_house4","n":3,"bad":[],"waist":[]}
+ROOM {"id":"ih_post_cabin0","n":3,"bad":[],"waist":[]}
+ROOM {"id":"ih_post_cabin1","n":3,"bad":[],"waist":["exit ih_post_cabin1-out +1.0: ?","exit ih_post_cabin1-out +1.6: ?"]}
+ROOM {"id":"ih_post_cabin2","n":3,"bad":[],"waist":[]}
+ROOM {"id":"ih_ham_landing0","n":3,"bad":[],"waist":[]}
+ROOM {"id":"ih_ham_lhar0","n":3,"bad":[],"waist":[]}
+ROOM {"id":"ih_ham_lhar1","n":3,"bad":[],"waist":[]}
+ROOM {"id":"ih_ham_lhar2","n":3,"bad":[],"waist":[]}
+ROOM {"id":"ih_ham_lhar3","n":3,"bad":[],"waist":[]}
+ROOM {"id":"ih_ham_lhar4","n":3,"bad":[],"waist":[]}
+ROOM {"id":"ih_ham_obs0","n":3,"bad":[],"waist":[]}
+ROOM {"id":"ih_s28","n":3,"bad":[],"waist":[]}
+ROOM {"id":"ih_hall","n":3,"bad":[],"waist":[]}
+ROOM {"id":"ih_house_s40","n":3,"bad":[],"waist":[]}
+ROOM {"id":"ham_hall","n":3,"bad":[],"waist":[]}
+ROOM {"id":"bl_shed","n":4,"bad":[],"waist":[]}
+ROOM {"id":"bl_oren","n":4,"bad":[],"waist":[]}
+ROOM {"id":"bl_mags","n":4,"bad":[],"waist":[]}
+ROOM {"id":"bl_pump","n":4,"bad":[],"waist":[]}
+ROOM {"id":"bl_cradles","n":4,"bad":[],"waist":[]}
+ROOM {"id":"bl_tunnel","n":4,"bad":[],"waist":[]}
+ROOM {"id":"bl_kiln","n":4,"bad":[],"waist":[]}
+ROOM {"id":"bl_house","n":4,"bad":[],"waist":[]}
+ROOM {"id":"otrbar","n":3,"bad":[],"waist":[]}
+ROOM {"id":"otrhotel","n":3,"bad":[],"waist":[]}
+ROOM {"id":"celtemple","n":3,"bad":[],"waist":[]}
+ROOM {"id":"wm_landing","n":5,"bad":[],"waist":[]}
+ROOM {"id":"wm_gallery","n":8,"bad":[],"waist":[]}
+ROOM {"id":"wm_blow","n":4,"bad":[],"waist":[]}
+ROOM {"id":"kc_tunnel","n":3,"bad":[],"waist":[]}
+ROOM {"id":"kc_pump","n":3,"bad":[],"waist":[]}
+ROOM {"id":"kc_goats","n":3,"bad":[],"waist":[]}
+ROOM {"id":"kc_mill","n":3,"bad":[],"waist":[]}
+FAIL [visual] interiors (137 rooms, 458 door spots, the fixed iso camera): at every exit and landing he is on screen and no wall or rim hides his head and chest [{"id":"well","bad":[{"k":"landing","x":-21.5,"z":1.8,"head":"?","chest":"?","waist":"?","hidden":true,"onScreen":true},{"k":"exit outdoor-well +0.9","x":-19.1,"z":2.1,"head":"?","chest":"?","waist":"?","hidden":true,"onScreen":true}]},{"id":"butemple","bad":[{"k":"landing","x":-8.5,"z":-4.8,"head":"?","chest":"?","waist":"?","hidden":true,"onScreen":true}]},{"id":"school","bad":[{"k":"landing","x":10.1,"z":10.6,"head":"?","chest":"?","waist":"?","hidden":true,"onScreen":true}]},{"id":"sewer","bad":[{"k":"landing","x":10.6,"z":-9,"head":"?","chest":"?","waist":"?","hidden":true,"onScreen":true
+rooms not built or not rooms: 
+listed: a rim over his waist at a door spot (head and chest seen): workshop [landing: ?], condA [landing: ?], bazoo [landing: npcs179 bloop; exit bazoo-out +1.0: npcs179 bloop], zterminal [exit zterminal-gate +1.7: ?], ih_knartas_37_m14 [exit ih_knartas_37_m14-out +1.6: ?], ih_post_cabin1 [exit ih_post_cabin1-out +1.0: ?; exit ih_post_cabin1-out +1.6: ?]
+--- verdict (tests/README.md "Reading a verdict") ---
+functional: 1 passed, 0 failed
+errors:     none
+resources:  no required file missing, 0 optional
+visual:     42 passed, 23 failed; 0 capture(s) written for review, not judged here
+VERDICT: FAIL (23 visual)
+23 FAILED

@@ -1,0 +1,79 @@
+[
+ {
+  "area": "ih_otringal_3_m59",
+  "n": 1,
+  "x": 10549.99,
+  "z": -802.34,
+  "span": 3.5,
+  "what": "Ulla's home, Otringal: the dish rack hung in the air 0.32 m off the back wall, in front of the pilaster; left out (the log basket takes the free wall)",
+  "at": [
+   10551.44,
+   -801.67
+  ]
+ },
+ {
+  "area": "ih_otringal_59_m60",
+  "n": 2,
+  "x": 10852.5,
+  "z": -802.93,
+  "span": 3.5,
+  "what": "the horn player's home, Otringal: the dish rack hung in the air in front of the corner pilaster; left out",
+  "at": [
+   10853,
+   -801.41
+  ]
+ },
+ {
+  "area": "ih_otringal_12_43",
+  "n": 3,
+  "x": 10852.44,
+  "z": -851.9,
+  "span": 3.5,
+  "what": "the old couple's home, Otringal: the dish rack hung in the air in front of the corner pilaster; left out",
+  "at": [
+   10852.34,
+   -850.3
+  ]
+ },
+ {
+  "area": "ih_kesh_house1",
+  "n": 4,
+  "x": 10801.1,
+  "z": -1000.9,
+  "span": 3.5,
+  "what": "Lumi's weaving room, Kesh: the sleeping mat lay under the loom's bench (the drawn loom reaches 0.43 m past its footprint); the mat 0.4 m clear",
+  "at": [
+   10801.67,
+   -999.4
+  ]
+ },
+ {
+  "area": "ih_ham_lhar3",
+  "n": 5,
+  "x": 10748.7,
+  "z": -1050.8,
+  "span": 3.5,
+  "what": "Bero's house, Lhar: the moving-day bundles stood in the log basket; the bundles at the right wall (no floor for the crate as well)",
+  "at": [
+   10750.3,
+   -1050.79
+  ]
+ },
+ {
+  "area": "citadel",
+  "n": 6,
+  "x": -24.4,
+  "z": 45.3,
+  "span": 3.5,
+  "dir": [
+   -1.0,
+   0.0
+  ],
+  "save": "base-11-town",
+  "what": "chapter 11 (the evacuation), the second farm by the spaceport's footbridge: a hay bale stood half over the cliff, 1.7 m of air under one side; set west of the first bale, inland",
+  "at": [
+   -26,
+   45.3
+  ]
+ }
+]

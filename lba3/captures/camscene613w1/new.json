@@ -1,0 +1,2879 @@
+[
+ {
+  "who": "bram",
+  "ch": 1,
+  "file": "new-c1-00.jpg",
+  "st": "dialog",
+  "sp": "bram",
+  "to": "bram",
+  "text": "Dry as the well. Everything is, this morning.",
+  "cut": [],
+  "inFrame": true,
+  "spk": {
+   "inFrame": true,
+   "cut": "",
+   "d": 1.2,
+   "face": 0
+  },
+  "heroFace": 0,
+  "room": "out",
+  "shot": {
+   "fav": "npc",
+   "why": [
+    0.62,
+    1.28,
+    0.2,
+    -1,
+    0.3,
+    0.74
+   ],
+   "k": 1
+  },
+  "up": 2.95,
+  "cam": [
+   -44.54,
+   5.25,
+   67.15
+  ],
+  "hero": [
+   -42.15,
+   2.29,
+   64.1
+  ],
+  "cine": false,
+  "late": {
+   "st": "dialog",
+   "sp": "bram",
+   "to": "bram",
+   "text": "Dry as the well. Everything is, this morning.",
+   "cut": [],
+   "inFrame": true,
+   "spk": {
+    "inFrame": true,
+    "cut": "",
+    "d": 1.2,
+    "face": 0
+   },
+   "heroFace": 0,
+   "room": "out",
+   "shot": {
+    "fav": "npc",
+    "why": [
+     0.62,
+     1.28,
+     0.2,
+     -1,
+     0.3,
+     0.74
+    ],
+    "k": 1
+   },
+   "up": 2.95,
+   "cam": [
+    -44.54,
+    5.25,
+    67.15
+   ],
+   "hero": [
+    -42.15,
+    2.29,
+    64.1
+   ],
+   "cine": false
+  }
+ },
+ {
+  "who": "mira",
+  "ch": 1,
+  "file": "new-c1-03.jpg",
+  "st": "dialog",
+  "sp": "mira",
+  "to": "mira",
+  "text": "If you need anything else from the water office, I'm here. Sadly.",
+  "cut": [],
+  "inFrame": true,
+  "spk": {
+   "inFrame": true,
+   "cut": "",
+   "d": 0.9,
+   "face": 0
+  },
+  "heroFace": 0,
+  "room": "out",
+  "shot": {
+   "fav": "npc",
+   "why": [
+    0.76,
+    1,
+    0.12,
+    -1,
+    0.3,
+    4.51
+   ],
+   "k": 1
+  },
+  "up": 2.04,
+  "cam": [
+   -37.54,
+   4.76,
+   -1.39
+  ],
+  "hero": [
+   -40.17,
+   2.72,
+   -1.79
+  ],
+  "cine": false,
+  "late": {
+   "st": "dialog",
+   "sp": "mira",
+   "to": "mira",
+   "text": "If you need anything else from the water office, I'm here. Sadly.",
+   "cut": [],
+   "inFrame": true,
+   "spk": {
+    "inFrame": true,
+    "cut": "",
+    "d": 0.9,
+    "face": 0
+   },
+   "heroFace": 0,
+   "room": "out",
+   "shot": {
+    "fav": "npc",
+    "why": [
+     0.76,
+     1,
+     0.12,
+     -1,
+     0.3,
+     4.51
+    ],
+    "k": 1
+   },
+   "up": 2.04,
+   "cam": [
+    -37.54,
+    4.76,
+    -1.39
+   ],
+   "hero": [
+    -40.17,
+    2.72,
+    -1.79
+   ],
+   "cine": false
+  }
+ },
+ {
+  "who": "gilbert",
+  "ch": 1,
+  "file": "new-c1-04.jpg",
+  "st": "dialog",
+  "sp": "gilbert",
+  "to": "gilbert",
+  "text": "Still waiting for my water, Twinsen. And my refund.",
+  "cut": [],
+  "inFrame": true,
+  "spk": {
+   "inFrame": true,
+   "cut": "",
+   "d": 0.9,
+   "face": 0
+  },
+  "heroFace": 0,
+  "room": "out",
+  "shot": {
+   "fav": "npc",
+   "why": [
+    0.9,
+    1,
+    0.2,
+    -1,
+    0.3,
+    4.55
+   ],
+   "k": 1
+  },
+  "up": 2.25,
+  "cam": [
+   -42.75,
+   4.97,
+   -2.53
+  ],
+  "hero": [
+   -40.22,
+   2.72,
+   -1.72
+  ],
+  "cine": false,
+  "late": {
+   "st": "dialog",
+   "sp": "gilbert",
+   "to": "gilbert",
+   "text": "Still waiting for my water, Twinsen. And my refund.",
+   "cut": [],
+   "inFrame": true,
+   "spk": {
+    "inFrame": true,
+    "cut": "",
+    "d": 0.9,
+    "face": 0
+   },
+   "heroFace": 0,
+   "room": "out",
+   "shot": {
+    "fav": "npc",
+    "why": [
+     0.9,
+     1,
+     0.2,
+     -1,
+     0.3,
+     4.55
+    ],
+    "k": 1
+   },
+   "up": 2.25,
+   "cam": [
+    -42.75,
+    4.97,
+    -2.53
+   ],
+   "hero": [
+    -40.22,
+    2.72,
+    -1.72
+   ],
+   "cine": false
+  }
+ },
+ {
+  "who": "odile",
+  "ch": 1,
+  "file": "new-c1-05.jpg",
+  "st": "dialog",
+  "sp": "odile",
+  "to": "odile",
+  "text": "Cargo permits? Harbour master's stamp, not mine. Doran. If you can wak",
+  "cut": [],
+  "inFrame": true,
+  "spk": {
+   "inFrame": true,
+   "cut": "",
+   "d": 2.5,
+   "face": 0
+  },
+  "heroFace": 0,
+  "room": "out",
+  "shot": {
+   "fav": null,
+   "why": null,
+   "k": 1
+  },
+  "up": 2.45,
+  "cam": [
+   -114.42,
+   4.12,
+   35.02
+  ],
+  "hero": [
+   -110.7,
+   1.68,
+   33.8
+  ],
+  "cine": false,
+  "late": {
+   "st": "dialog",
+   "sp": "odile",
+   "to": "odile",
+   "text": "Cargo permits? Harbour master's stamp, not mine. Doran. If you can wak",
+   "cut": [],
+   "inFrame": true,
+   "spk": {
+    "inFrame": true,
+    "cut": "",
+    "d": 2.5,
+    "face": 0
+   },
+   "heroFace": 0,
+   "room": "out",
+   "shot": {
+    "fav": null,
+    "why": null,
+    "k": 1
+   },
+   "up": 2.45,
+   "cam": [
+    -114.42,
+    4.12,
+    35.02
+   ],
+   "hero": [
+    -110.7,
+    1.68,
+    33.8
+   ],
+   "cine": false
+  }
+ },
+ {
+  "who": "doran",
+  "ch": 1,
+  "file": "new-c1-06.jpg",
+  "st": "dialog",
+  "sp": "doran",
+  "to": "doran",
+  "text": "The harbour is open. More or less.",
+  "cut": [],
+  "inFrame": true,
+  "spk": {
+   "inFrame": true,
+   "cut": "",
+   "d": 1.5,
+   "face": 0
+  },
+  "heroFace": 0,
+  "room": "out",
+  "shot": {
+   "fav": "npc",
+   "why": [
+    0.62,
+    1,
+    0.2,
+    1,
+    0.3,
+    1.56
+   ],
+   "k": 1
+  },
+  "up": 1.84,
+  "cam": [
+   -121.19,
+   4.74,
+   47.49
+  ],
+  "hero": [
+   -119.5,
+   2.9,
+   45.2
+  ],
+  "cine": false,
+  "late": {
+   "st": "dialog",
+   "sp": "doran",
+   "to": "doran",
+   "text": "The harbour is open. More or less.",
+   "cut": [],
+   "inFrame": true,
+   "spk": {
+    "inFrame": true,
+    "cut": "",
+    "d": 1.5,
+    "face": 0
+   },
+   "heroFace": 0,
+   "room": "out",
+   "shot": {
+    "fav": "npc",
+    "why": [
+     0.62,
+     1,
+     0.2,
+     1,
+     0.3,
+     1.56
+    ],
+    "k": 1
+   },
+   "up": 1.84,
+   "cam": [
+    -121.19,
+    4.74,
+    47.49
+   ],
+   "hero": [
+    -119.5,
+    2.9,
+    45.2
+   ],
+   "cine": false
+  }
+ },
+ {
+  "who": "arthur",
+  "ch": 1,
+  "file": "new-c1-07.jpg",
+  "st": "dialog",
+  "sp": "arthur",
+  "to": "arthur",
+  "text": "Tim told you himself? He never tells grown-ups anything.",
+  "cut": [],
+  "inFrame": true,
+  "spk": {
+   "inFrame": true,
+   "cut": "",
+   "d": 1.5,
+   "face": 0
+  },
+  "heroFace": 0,
+  "room": "house",
+  "shot": null,
+  "up": 50.12,
+  "cam": [
+   1054.14,
+   50.12,
+   54.07
+  ],
+  "hero": [
+   1001.14,
+   0,
+   1.04
+  ],
+  "cine": false,
+  "late": {
+   "st": "dialog",
+   "sp": "arthur",
+   "to": "arthur",
+   "text": "Tim told you himself? He never tells grown-ups anything.",
+   "cut": [],
+   "inFrame": true,
+   "spk": {
+    "inFrame": true,
+    "cut": "",
+    "d": 1.5,
+    "face": 0
+   },
+   "heroFace": 0,
+   "room": "house",
+   "shot": null,
+   "up": 50.12,
+   "cam": [
+    1054.14,
+    50.12,
+    54.07
+   ],
+   "hero": [
+    1001.14,
+    0,
+    1.04
+   ],
+   "cine": false
+  }
+ },
+ {
+  "who": "lulu",
+  "ch": 2,
+  "file": "new-c2-01.jpg",
+  "st": "dialog",
+  "sp": "lulu",
+  "to": "lulu",
+  "text": "Arthur thinks his boat is faster. Come to the pond and see. It isn't.",
+  "cut": [],
+  "inFrame": true,
+  "spk": {
+   "inFrame": true,
+   "cut": "",
+   "d": 1.5,
+   "face": 0
+  },
+  "heroFace": 0,
+  "room": "out",
+  "shot": {
+   "fav": "npc",
+   "why": [
+    0.9,
+    1.5,
+    0.2,
+    -1,
+    0.3,
+    1.78
+   ],
+   "k": 1
+  },
+  "up": 1.39,
+  "cam": [
+   -45.51,
+   4.12,
+   6.88
+  ],
+  "hero": [
+   -46.2,
+   2.73,
+   4.01
+  ],
+  "cine": false,
+  "late": {
+   "st": "dialog",
+   "sp": "lulu",
+   "to": "lulu",
+   "text": "Arthur thinks his boat is faster. Come to the pond and see. It isn't.",
+   "cut": [],
+   "inFrame": true,
+   "spk": {
+    "inFrame": true,
+    "cut": "",
+    "d": 1.5,
+    "face": 0
+   },
+   "heroFace": 0,
+   "room": "out",
+   "shot": {
+    "fav": "npc",
+    "why": [
+     0.9,
+     1.5,
+     0.2,
+     -1,
+     0.3,
+     1.78
+    ],
+    "k": 1
+   },
+   "up": 1.39,
+   "cam": [
+    -45.51,
+    4.12,
+    6.88
+   ],
+   "hero": [
+    -46.2,
+    2.73,
+    4.01
+   ],
+   "cine": false
+  }
+ },
+ {
+  "who": "amos",
+  "ch": 2,
+  "file": "new-c2-02.jpg",
+  "st": "dialog",
+  "sp": "amos",
+  "to": "amos",
+  "text": "I bought cough drops today. I don't have a cough. I have a pharmacist.",
+  "cut": [],
+  "inFrame": true,
+  "spk": {
+   "inFrame": true,
+   "cut": "",
+   "d": 1.5,
+   "face": 0
+  },
+  "heroFace": 0,
+  "room": "out",
+  "shot": {
+   "fav": "npc",
+   "why": [
+    0.9,
+    1.12,
+    0.2,
+    -1,
+    0.3,
+    2.23
+   ],
+   "k": 1
+  },
+  "up": 1.85,
+  "cam": [
+   -57.99,
+   20.65,
+   -38.06
+  ],
+  "hero": [
+   -56.84,
+   18.8,
+   -40.68
+  ],
+  "cine": false,
+  "late": {
+   "st": "dialog",
+   "sp": "amos",
+   "to": "amos",
+   "text": "I bought cough drops today. I don't have a cough. I have a pharmacist.",
+   "cut": [],
+   "inFrame": true,
+   "spk": {
+    "inFrame": true,
+    "cut": "",
+    "d": 1.5,
+    "face": 0
+   },
+   "heroFace": 0,
+   "room": "out",
+   "shot": {
+    "fav": "npc",
+    "why": [
+     0.9,
+     1.12,
+     0.2,
+     -1,
+     0.3,
+     2.23
+    ],
+    "k": 1
+   },
+   "up": 1.85,
+   "cam": [
+    -57.99,
+    20.65,
+    -38.06
+   ],
+   "hero": [
+    -56.84,
+    18.8,
+    -40.68
+   ],
+   "cine": false
+  }
+ },
+ {
+  "who": "guard",
+  "ch": 2,
+  "file": "new-c2-03.jpg",
+  "st": "dialog",
+  "sp": "guard",
+  "to": "guard",
+  "text": "Please step aside, citizen. Unloading in progress.",
+  "cut": [],
+  "inFrame": true,
+  "spk": {
+   "inFrame": true,
+   "cut": "",
+   "d": 1.4,
+   "face": 0
+  },
+  "heroFace": 0,
+  "room": "out",
+  "shot": {
+   "fav": "npc",
+   "why": [
+    0.9,
+    1,
+    0.2,
+    -1,
+    0.3,
+    1.69
+   ],
+   "k": 1
+  },
+  "up": 2.97,
+  "cam": [
+   -120.21,
+   4.77,
+   38.42
+  ],
+  "hero": [
+   -118.75,
+   1.8,
+   41.7
+  ],
+  "cine": false,
+  "late": {
+   "st": "dialog",
+   "sp": "guard",
+   "to": "guard",
+   "text": "Please step aside, citizen. Unloading in progress.",
+   "cut": [],
+   "inFrame": true,
+   "spk": {
+    "inFrame": true,
+    "cut": "",
+    "d": 1.4,
+    "face": 0
+   },
+   "heroFace": 0,
+   "room": "out",
+   "shot": {
+    "fav": "npc",
+    "why": [
+     0.9,
+     1,
+     0.2,
+     -1,
+     0.3,
+     1.69
+    ],
+    "k": 1
+   },
+   "up": 2.97,
+   "cam": [
+    -120.21,
+    4.77,
+    38.42
+   ],
+   "hero": [
+    -118.75,
+    1.8,
+    41.7
+   ],
+   "cine": false
+  }
+ },
+ {
+  "who": "vesk",
+  "ch": 2,
+  "file": "new-c2-04.jpg",
+  "st": "dialog",
+  "sp": "vesk",
+  "to": "vesk",
+  "text": "Three valves, Twinsen: orchard, depot, cliffs. I'm counting on you.",
+  "cut": [],
+  "inFrame": true,
+  "spk": {
+   "inFrame": true,
+   "cut": "",
+   "d": 1.5,
+   "face": 0
+  },
+  "heroFace": 0,
+  "room": "out",
+  "shot": {
+   "fav": "npc",
+   "why": [
+    0.62,
+    1,
+    0.2,
+    1,
+    0.3,
+    1.66
+   ],
+   "k": 1
+  },
+  "up": 2.63,
+  "cam": [
+   -120.53,
+   4.47,
+   40.65
+  ],
+  "hero": [
+   -119.64,
+   1.84,
+   42.97
+  ],
+  "cine": false,
+  "late": {
+   "st": "dialog",
+   "sp": "vesk",
+   "to": "vesk",
+   "text": "Three valves, Twinsen: orchard, depot, cliffs. I'm counting on you.",
+   "cut": [],
+   "inFrame": true,
+   "spk": {
+    "inFrame": true,
+    "cut": "",
+    "d": 1.5,
+    "face": 0
+   },
+   "heroFace": 0,
+   "room": "out",
+   "shot": {
+    "fav": "npc",
+    "why": [
+     0.62,
+     1,
+     0.2,
+     1,
+     0.3,
+     1.66
+    ],
+    "k": 1
+   },
+   "up": 2.63,
+   "cam": [
+    -120.53,
+    4.47,
+    40.65
+   ],
+   "hero": [
+    -119.64,
+    1.84,
+    42.97
+   ],
+   "cine": false
+  }
+ },
+ {
+  "who": "worker",
+  "ch": 2,
+  "file": "new-c2-05.jpg",
+  "st": "dialog",
+  "sp": "worker",
+  "to": "worker",
+  "text": "Unload, unload. Crates of \"sensitive equipment\". Don't ask what's insi",
+  "cut": [],
+  "inFrame": true,
+  "spk": {
+   "inFrame": true,
+   "cut": "",
+   "d": 1.7,
+   "face": 0
+  },
+  "heroFace": 0,
+  "room": "out",
+  "shot": {
+   "fav": "npc",
+   "why": [
+    0.9,
+    1.28,
+    0.2,
+    1,
+    0.3,
+    4.08
+   ],
+   "k": 1
+  },
+  "up": 2.52,
+  "cam": [
+   -121.9,
+   4.27,
+   50.8
+  ],
+  "hero": [
+   -124.55,
+   1.75,
+   48.85
+  ],
+  "cine": false,
+  "late": {
+   "st": "dialog",
+   "sp": "worker",
+   "to": "worker",
+   "text": "Unload, unload. Crates of \"sensitive equipment\". Don't ask what's insi",
+   "cut": [],
+   "inFrame": true,
+   "spk": {
+    "inFrame": true,
+    "cut": "",
+    "d": 1.7,
+    "face": 0
+   },
+   "heroFace": 0,
+   "room": "out",
+   "shot": {
+    "fav": "npc",
+    "why": [
+     0.9,
+     1.28,
+     0.2,
+     1,
+     0.3,
+     4.08
+    ],
+    "k": 1
+   },
+   "up": 2.52,
+   "cam": [
+    -121.9,
+    4.27,
+    50.8
+   ],
+   "hero": [
+    -124.55,
+    1.75,
+    48.85
+   ],
+   "cine": false
+  }
+ },
+ {
+  "who": "xil",
+  "ch": 2,
+  "file": "new-c2-06.jpg",
+  "st": "dialog",
+  "sp": "xil",
+  "to": "xil",
+  "text": "The Project has hired every porter on the island. Not one cart left fo",
+  "cut": [],
+  "inFrame": true,
+  "spk": {
+   "inFrame": true,
+   "cut": "",
+   "d": 1.5,
+   "face": 0
+  },
+  "heroFace": 0,
+  "room": "out",
+  "shot": {
+   "fav": "npc",
+   "why": [
+    0.76,
+    1.28,
+    0.2,
+    -1,
+    0.3,
+    0.91
+   ],
+   "k": 1
+  },
+  "up": 2.52,
+  "cam": [
+   -122.44,
+   4.27,
+   51.58
+  ],
+  "hero": [
+   -124.67,
+   1.75,
+   48.87
+  ],
+  "cine": false,
+  "late": {
+   "st": "dialog",
+   "sp": "xil",
+   "to": "xil",
+   "text": "The Project has hired every porter on the island. Not one cart left fo",
+   "cut": [],
+   "inFrame": true,
+   "spk": {
+    "inFrame": true,
+    "cut": "",
+    "d": 1.5,
+    "face": 0
+   },
+   "heroFace": 0,
+   "room": "out",
+   "shot": {
+    "fav": "npc",
+    "why": [
+     0.76,
+     1.28,
+     0.2,
+     -1,
+     0.3,
+     0.91
+    ],
+    "k": 1
+   },
+   "up": 2.52,
+   "cam": [
+    -122.44,
+    4.27,
+    51.58
+   ],
+   "hero": [
+    -124.67,
+    1.75,
+    48.87
+   ],
+   "cine": false
+  }
+ },
+ {
+  "who": "xil",
+  "ch": 2,
+  "file": "new-c2-07.jpg",
+  "st": "dialog",
+  "sp": "xil",
+  "to": "xil",
+  "text": "And the Project's chief engineer: a Quetch's ears, but he haggles like",
+  "cut": [],
+  "inFrame": true,
+  "spk": {
+   "inFrame": true,
+   "cut": "",
+   "d": 1.5,
+   "face": 0
+  },
+  "heroFace": 0,
+  "room": "out",
+  "shot": {
+   "fav": "npc",
+   "why": [
+    0.76,
+    1.28,
+    0.2,
+    -1,
+    0.3,
+    0.91
+   ],
+   "k": 1
+  },
+  "up": 2.52,
+  "cam": [
+   -122.44,
+   4.27,
+   51.58
+  ],
+  "hero": [
+   -124.67,
+   1.75,
+   48.87
+  ],
+  "cine": false,
+  "late": {
+   "st": "dialog",
+   "sp": "xil",
+   "to": "xil",
+   "text": "And the Project's chief engineer: a Quetch's ears, but he haggles like",
+   "cut": [],
+   "inFrame": true,
+   "spk": {
+    "inFrame": true,
+    "cut": "",
+    "d": 1.5,
+    "face": 0
+   },
+   "heroFace": 0,
+   "room": "out",
+   "shot": {
+    "fav": "npc",
+    "why": [
+     0.76,
+     1.28,
+     0.2,
+     -1,
+     0.3,
+     0.91
+    ],
+    "k": 1
+   },
+   "up": 2.52,
+   "cam": [
+    -122.44,
+    4.27,
+    51.58
+   ],
+   "hero": [
+    -124.67,
+    1.75,
+    48.87
+   ],
+   "cine": false
+  }
+ },
+ {
+  "who": "zoe",
+  "ch": 2,
+  "file": "new-c2-08.jpg",
+  "st": "dialog",
+  "sp": "zoe",
+  "to": "zoe",
+  "text": "Whatever Vesk tells you about the water, watch his face.",
+  "cut": [],
+  "inFrame": true,
+  "spk": {
+   "inFrame": true,
+   "cut": "",
+   "d": 1.5,
+   "face": 0
+  },
+  "heroFace": 0,
+  "room": "house",
+  "shot": null,
+  "up": 50.12,
+  "cam": [
+   1052.05,
+   50.12,
+   52.13
+  ],
+  "hero": [
+   998.53,
+   0,
+   -1.38
+  ],
+  "cine": false,
+  "late": {
+   "st": "dialog",
+   "sp": "zoe",
+   "to": "zoe",
+   "text": "Whatever Vesk tells you about the water, watch his face.",
+   "cut": [],
+   "inFrame": true,
+   "spk": {
+    "inFrame": true,
+    "cut": "",
+    "d": 1.5,
+    "face": 0
+   },
+   "heroFace": 0,
+   "room": "house",
+   "shot": null,
+   "up": 50.12,
+   "cam": [
+    1052.05,
+    50.12,
+    52.13
+   ],
+   "hero": [
+    998.53,
+    0,
+    -1.38
+   ],
+   "cine": false
+  }
+ },
+ {
+  "who": "arthur",
+  "ch": 2,
+  "file": "new-c2-09.jpg",
+  "st": "dialog",
+  "sp": "arthur",
+  "to": "arthur",
+  "text": "Lulu's at the pond. Come and watch her win. Again.",
+  "cut": [],
+  "inFrame": true,
+  "spk": {
+   "inFrame": true,
+   "cut": "",
+   "d": 1.5,
+   "face": 0
+  },
+  "heroFace": 0,
+  "room": "house",
+  "shot": null,
+  "up": 50.12,
+  "cam": [
+   1054.14,
+   50.12,
+   54.06
+  ],
+  "hero": [
+   1001.14,
+   0,
+   1.04
+  ],
+  "cine": false,
+  "late": {
+   "st": "dialog",
+   "sp": "arthur",
+   "to": "arthur",
+   "text": "Lulu's at the pond. Come and watch her win. Again.",
+   "cut": [],
+   "inFrame": true,
+   "spk": {
+    "inFrame": true,
+    "cut": "",
+    "d": 1.5,
+    "face": 0
+   },
+   "heroFace": 0,
+   "room": "house",
+   "shot": null,
+   "up": 50.12,
+   "cam": [
+    1054.14,
+    50.12,
+    54.07
+   ],
+   "hero": [
+    1001.14,
+    0,
+    1.04
+   ],
+   "cine": false
+  }
+ },
+ {
+  "who": "zl_kell",
+  "ch": 3,
+  "file": "new-c3-00.jpg",
+  "st": "dialog",
+  "sp": "zl_kell",
+  "to": "zl_kell",
+  "text": "She runs on the mill line. Mind the bay when the deck is down.",
+  "cut": [],
+  "inFrame": true,
+  "spk": {
+   "inFrame": true,
+   "cut": "",
+   "d": 2.3,
+   "face": 0
+  },
+  "heroFace": 0,
+  "room": "zeelich",
+  "shot": {
+   "fav": "npc",
+   "why": [
+    1.05,
+    0.9,
+    0.2,
+    1,
+    0.42,
+    2.94
+   ],
+   "k": 1
+  },
+  "up": 1.98,
+  "cam": [
+   2390.01,
+   7.98,
+   23.28
+  ],
+  "hero": [
+   2389.15,
+   6,
+   20.9
+  ],
+  "cine": false,
+  "late": {
+   "st": "dialog",
+   "sp": "zl_kell",
+   "to": "zl_kell",
+   "text": "She runs on the mill line. Mind the bay when the deck is down.",
+   "cut": [],
+   "inFrame": true,
+   "spk": {
+    "inFrame": true,
+    "cut": "",
+    "d": 2.3,
+    "face": 0
+   },
+   "heroFace": 0,
+   "room": "zeelich",
+   "shot": {
+    "fav": "npc",
+    "why": [
+     1.05,
+     0.9,
+     0.2,
+     1,
+     0.42,
+     2.94
+    ],
+    "k": 1
+   },
+   "up": 1.98,
+   "cam": [
+    2390.01,
+    7.98,
+    23.28
+   ],
+   "hero": [
+    2389.15,
+    6,
+    20.9
+   ],
+   "cine": false
+  }
+ },
+ {
+  "who": "zl_irsa",
+  "ch": 3,
+  "file": "new-c3-01.jpg",
+  "st": "dialog",
+  "sp": "zl_irsa",
+  "to": "zl_irsa",
+  "text": "Pumps built, mended and listened to. Mostly listened to, lately.",
+  "cut": [],
+  "inFrame": true,
+  "spk": {
+   "inFrame": true,
+   "cut": "",
+   "d": 1.5,
+   "face": 0
+  },
+  "heroFace": 0,
+  "room": "zeelich",
+  "shot": {
+   "fav": "npc",
+   "why": [
+    0.62,
+    1.28,
+    0.2,
+    -1,
+    0.3,
+    0.74
+   ],
+   "k": 1
+  },
+  "up": 2.38,
+  "cam": [
+   2379.44,
+   8.38,
+   21.74
+  ],
+  "hero": [
+   2379.84,
+   6,
+   24.83
+  ],
+  "cine": false,
+  "late": {
+   "st": "dialog",
+   "sp": "zl_irsa",
+   "to": "zl_irsa",
+   "text": "Pumps built, mended and listened to. Mostly listened to, lately.",
+   "cut": [],
+   "inFrame": true,
+   "spk": {
+    "inFrame": true,
+    "cut": "",
+    "d": 1.5,
+    "face": 0
+   },
+   "heroFace": 0,
+   "room": "zeelich",
+   "shot": {
+    "fav": "npc",
+    "why": [
+     0.62,
+     1.28,
+     0.2,
+     -1,
+     0.3,
+     0.74
+    ],
+    "k": 1
+   },
+   "up": 2.38,
+   "cam": [
+    2379.44,
+    8.38,
+    21.74
+   ],
+   "hero": [
+    2379.84,
+    6,
+    24.83
+   ],
+   "cine": false
+  }
+ },
+ {
+  "who": "ztri2",
+  "ch": 3,
+  "file": "new-c3-03.jpg",
+  "st": "dialog",
+  "sp": "voice",
+  "to": "ztri2",
+  "text": "Nice day for a walk, if the ground would stop humming.",
+  "cut": [],
+  "inFrame": true,
+  "spk": {
+   "inFrame": true,
+   "cut": "",
+   "d": 1.5,
+   "face": 0
+  },
+  "heroFace": 0,
+  "room": "zeelich",
+  "shot": {
+   "fav": "npc",
+   "why": [
+    0.62,
+    1.28,
+    0.2,
+    -1,
+    0.3,
+    0.8
+   ],
+   "k": 1
+  },
+  "up": 2.2,
+  "cam": [
+   2388.34,
+   8.2,
+   -0.93
+  ],
+  "hero": [
+   2387.23,
+   6,
+   1.71
+  ],
+  "cine": false,
+  "late": {
+   "st": "dialog",
+   "sp": "voice",
+   "to": "ztri2",
+   "text": "Nice day for a walk, if the ground would stop humming.",
+   "cut": [],
+   "inFrame": true,
+   "spk": {
+    "inFrame": true,
+    "cut": "",
+    "d": 1.5,
+    "face": 0
+   },
+   "heroFace": 0,
+   "room": "zeelich",
+   "shot": {
+    "fav": "npc",
+    "why": [
+     0.62,
+     1.28,
+     0.2,
+     -1,
+     0.3,
+     0.8
+    ],
+    "k": 1
+   },
+   "up": 2.2,
+   "cam": [
+    2388.34,
+    8.2,
+    -0.93
+   ],
+   "hero": [
+    2387.23,
+    6,
+    1.71
+   ],
+   "cine": false
+  }
+ },
+ {
+  "who": "oku",
+  "ch": 3,
+  "file": "new-c3-04.jpg",
+  "st": "dialog",
+  "sp": "oku",
+  "to": "oku",
+  "text": "Before the Project, these mills only ground flour. Now they power the ",
+  "cut": [],
+  "inFrame": true,
+  "spk": {
+   "inFrame": true,
+   "cut": "",
+   "d": 1.5,
+   "face": 0
+  },
+  "heroFace": 0,
+  "room": "zeelich",
+  "shot": {
+   "fav": "npc",
+   "why": [
+    0.62,
+    1.28,
+    0.2,
+    1,
+    0.3,
+    0.89
+   ],
+   "k": 1
+  },
+  "up": 2.15,
+  "cam": [
+   2373.78,
+   8.15,
+   3.8
+  ],
+  "hero": [
+   2376,
+   6,
+   5.5
+  ],
+  "cine": false,
+  "late": {
+   "st": "dialog",
+   "sp": "oku",
+   "to": "oku",
+   "text": "Before the Project, these mills only ground flour. Now they power the ",
+   "cut": [],
+   "inFrame": true,
+   "spk": {
+    "inFrame": true,
+    "cut": "",
+    "d": 1.5,
+    "face": 0
+   },
+   "heroFace": 0,
+   "room": "zeelich",
+   "shot": {
+    "fav": "npc",
+    "why": [
+     0.62,
+     1.28,
+     0.2,
+     1,
+     0.3,
+     0.89
+    ],
+    "k": 1
+   },
+   "up": 2.15,
+   "cam": [
+    2373.78,
+    8.15,
+    3.8
+   ],
+   "hero": [
+    2376,
+    6,
+    5.5
+   ],
+   "cine": false
+  }
+ },
+ {
+  "who": "oku",
+  "ch": 3,
+  "file": "new-c3-05.jpg",
+  "st": "dialog",
+  "sp": "oku",
+  "to": "oku",
+  "text": "Three mills, three brakes. When I was a boy we stopped them with a sto",
+  "cut": [],
+  "inFrame": true,
+  "spk": {
+   "inFrame": true,
+   "cut": "",
+   "d": 1.5,
+   "face": 0
+  },
+  "heroFace": 0,
+  "room": "zeelich",
+  "shot": {
+   "fav": "npc",
+   "why": [
+    0.62,
+    1.28,
+    0.2,
+    1,
+    0.3,
+    0.89
+   ],
+   "k": 1
+  },
+  "up": 2.15,
+  "cam": [
+   2373.78,
+   8.15,
+   3.8
+  ],
+  "hero": [
+   2376,
+   6,
+   5.5
+  ],
+  "cine": false,
+  "late": {
+   "st": "dialog",
+   "sp": "oku",
+   "to": "oku",
+   "text": "Three mills, three brakes. When I was a boy we stopped them with a sto",
+   "cut": [],
+   "inFrame": true,
+   "spk": {
+    "inFrame": true,
+    "cut": "",
+    "d": 1.5,
+    "face": 0
+   },
+   "heroFace": 0,
+   "room": "zeelich",
+   "shot": {
+    "fav": "npc",
+    "why": [
+     0.62,
+     1.28,
+     0.2,
+     1,
+     0.3,
+     0.89
+    ],
+    "k": 1
+   },
+   "up": 2.15,
+   "cam": [
+    2373.78,
+    8.15,
+    3.8
+   ],
+   "hero": [
+    2376,
+    6,
+    5.5
+   ],
+   "cine": false
+  }
+ },
+ {
+  "who": "doran",
+  "ch": 3,
+  "file": "new-c3-06.jpg",
+  "st": "dialog",
+  "sp": "doran",
+  "to": "doran",
+  "text": "The sails on those mills... back home we'd get three boats out of them",
+  "cut": [],
+  "inFrame": true,
+  "spk": {
+   "inFrame": true,
+   "cut": "",
+   "d": 1.5,
+   "face": 0
+  },
+  "heroFace": 0,
+  "room": "zeelich",
+  "shot": {
+   "fav": "npc",
+   "why": [
+    0.38,
+    1,
+    0.2,
+    1,
+    0.3,
+    0.42
+   ],
+   "k": 1
+  },
+  "up": 2.93,
+  "cam": [
+   2397.71,
+   8.93,
+   36.78
+  ],
+  "hero": [
+   2395.29,
+   6,
+   37.36
+  ],
+  "cine": false,
+  "late": {
+   "st": "dialog",
+   "sp": "doran",
+   "to": "doran",
+   "text": "The sails on those mills... back home we'd get three boats out of them",
+   "cut": [],
+   "inFrame": true,
+   "spk": {
+    "inFrame": true,
+    "cut": "",
+    "d": 1.5,
+    "face": 0
+   },
+   "heroFace": 0,
+   "room": "zeelich",
+   "shot": {
+    "fav": "npc",
+    "why": [
+     0.38,
+     1,
+     0.2,
+     1,
+     0.3,
+     0.42
+    ],
+    "k": 1
+   },
+   "up": 2.93,
+   "cam": [
+    2397.71,
+    8.93,
+    36.78
+   ],
+   "hero": [
+    2395.29,
+    6,
+    37.36
+   ],
+   "cine": false
+  }
+ },
+ {
+  "who": "baldino",
+  "ch": 3,
+  "file": "new-c3-07.jpg",
+  "st": "dialog",
+  "sp": "baldino",
+  "to": "baldino",
+  "text": "Twinsen! Mind the... ah. Never mind, I have another one.",
+  "cut": [
+   "drawBatch@87.6"
+  ],
+  "inFrame": true,
+  "spk": {
+   "inFrame": true,
+   "cut": "",
+   "d": 1.5,
+   "face": 0
+  },
+  "heroFace": 0,
+  "room": "workshop",
+  "shot": null,
+  "up": 50.12,
+  "cam": [
+   1553.02,
+   50.12,
+   53.04
+  ],
+  "hero": [
+   1499.04,
+   0,
+   -0.87
+  ],
+  "cine": false,
+  "late": {
+   "st": "dialog",
+   "sp": "baldino",
+   "to": "baldino",
+   "text": "Twinsen! Mind the... ah. Never mind, I have another one.",
+   "cut": [
+    "drawBatch@87.6"
+   ],
+   "inFrame": true,
+   "spk": {
+    "inFrame": true,
+    "cut": "",
+    "d": 1.5,
+    "face": 0
+   },
+   "heroFace": 0,
+   "room": "workshop",
+   "shot": null,
+   "up": 50.12,
+   "cam": [
+    1553.02,
+    50.12,
+    53.04
+   ],
+   "hero": [
+    1499.04,
+    0,
+    -0.87
+   ],
+   "cine": false
+  }
+ },
+ {
+  "who": "baldino",
+  "ch": 3,
+  "file": "new-c3-08.jpg",
+  "st": "dialog",
+  "sp": "hero",
+  "to": "baldino",
+  "text": "Baldino, Vesk says the Project brings heat and light. What is it reall",
+  "cut": [
+   "drawBatch@87.6"
+  ],
+  "inFrame": true,
+  "spk": {
+   "inFrame": true,
+   "cut": "",
+   "d": 1.5,
+   "face": 0
+  },
+  "heroFace": 0,
+  "room": "workshop",
+  "shot": null,
+  "up": 50.12,
+  "cam": [
+   1553.02,
+   50.12,
+   53.04
+  ],
+  "hero": [
+   1499.04,
+   0,
+   -0.87
+  ],
+  "cine": false,
+  "late": {
+   "st": "dialog",
+   "sp": "hero",
+   "to": "baldino",
+   "text": "Baldino, Vesk says the Project brings heat and light. What is it reall",
+   "cut": [
+    "drawBatch@87.6"
+   ],
+   "inFrame": true,
+   "spk": {
+    "inFrame": true,
+    "cut": "",
+    "d": 1.5,
+    "face": 0
+   },
+   "heroFace": 0,
+   "room": "workshop",
+   "shot": null,
+   "up": 50.12,
+   "cam": [
+    1553.02,
+    50.12,
+    53.04
+   ],
+   "hero": [
+    1499.04,
+    0,
+    -0.87
+   ],
+   "cine": false
+  }
+ },
+ {
+  "who": "baldino",
+  "ch": 3,
+  "file": "new-c3-09.jpg",
+  "st": "dialog",
+  "sp": "baldino",
+  "to": "baldino",
+  "text": "Look at the globe. Deep under Twinsun there's a shell, like an egg's, ",
+  "cut": [
+   "drawBatch@87.6"
+  ],
+  "inFrame": true,
+  "spk": {
+   "inFrame": true,
+   "cut": "",
+   "d": 1.5,
+   "face": 0
+  },
+  "heroFace": 0,
+  "room": "workshop",
+  "shot": null,
+  "up": 50.12,
+  "cam": [
+   1553.02,
+   50.12,
+   53.04
+  ],
+  "hero": [
+   1499.04,
+   0,
+   -0.87
+  ],
+  "cine": false,
+  "late": {
+   "st": "dialog",
+   "sp": "baldino",
+   "to": "baldino",
+   "text": "Look at the globe. Deep under Twinsun there's a shell, like an egg's, ",
+   "cut": [
+    "drawBatch@87.6"
+   ],
+   "inFrame": true,
+   "spk": {
+    "inFrame": true,
+    "cut": "",
+    "d": 1.5,
+    "face": 0
+   },
+   "heroFace": 0,
+   "room": "workshop",
+   "shot": null,
+   "up": 50.12,
+   "cam": [
+    1553.02,
+    50.12,
+    53.04
+   ],
+   "hero": [
+    1499.04,
+    0,
+    -0.87
+   ],
+   "cine": false
+  }
+ },
+ {
+  "who": "baldino",
+  "ch": 3,
+  "file": "new-c3-10.jpg",
+  "st": "dialog",
+  "sp": "baldino",
+  "to": "baldino",
+  "text": "Vesk's bore on Citadel is drilling into that shell to draw off its hea",
+  "cut": [
+   "drawBatch@87.6"
+  ],
+  "inFrame": true,
+  "spk": {
+   "inFrame": true,
+   "cut": "",
+   "d": 1.5,
+   "face": 0
+  },
+  "heroFace": 0,
+  "room": "workshop",
+  "shot": null,
+  "up": 50.12,
+  "cam": [
+   1553.02,
+   50.12,
+   53.04
+  ],
+  "hero": [
+   1499.04,
+   0,
+   -0.87
+  ],
+  "cine": false,
+  "late": {
+   "st": "dialog",
+   "sp": "baldino",
+   "to": "baldino",
+   "text": "Vesk's bore on Citadel is drilling into that shell to draw off its hea",
+   "cut": [
+    "drawBatch@87.6"
+   ],
+   "inFrame": true,
+   "spk": {
+    "inFrame": true,
+    "cut": "",
+    "d": 1.5,
+    "face": 0
+   },
+   "heroFace": 0,
+   "room": "workshop",
+   "shot": null,
+   "up": 50.12,
+   "cam": [
+    1553.02,
+    50.12,
+    53.04
+   ],
+   "hero": [
+    1499.04,
+    0,
+    -0.87
+   ],
+   "cine": false
+  }
+ },
+ {
+  "who": "doran",
+  "ch": 4,
+  "file": "new-c4-00.jpg",
+  "st": "dialog",
+  "sp": "doran",
+  "to": "doran",
+  "text": "Port Ludo, and Kesh grown up around it. I'll wait at the pier. Don't l",
+  "cut": [],
+  "inFrame": true,
+  "spk": {
+   "inFrame": true,
+   "cut": "",
+   "d": 1.5,
+   "face": 0
+  },
+  "heroFace": 0,
+  "room": "desert",
+  "shot": {
+   "fav": "npc",
+   "why": [
+    0.62,
+    1,
+    0.2,
+    1,
+    0.3,
+    0
+   ],
+   "k": 1
+  },
+  "up": 2.94,
+  "cam": [
+   3289.94,
+   4.94,
+   2.74
+  ],
+  "hero": [
+   3292.66,
+   2,
+   3.5
+  ],
+  "cine": false,
+  "late": {
+   "st": "dialog",
+   "sp": "doran",
+   "to": "doran",
+   "text": "Port Ludo, and Kesh grown up around it. I'll wait at the pier. Don't l",
+   "cut": [],
+   "inFrame": true,
+   "spk": {
+    "inFrame": true,
+    "cut": "",
+    "d": 1.5,
+    "face": 0
+   },
+   "heroFace": 0,
+   "room": "desert",
+   "shot": {
+    "fav": "npc",
+    "why": [
+     0.62,
+     1,
+     0.2,
+     1,
+     0.3,
+     0
+    ],
+    "k": 1
+   },
+   "up": 2.94,
+   "cam": [
+    3289.94,
+    4.94,
+    2.74
+   ],
+   "hero": [
+    3292.66,
+    2,
+    3.5
+   ],
+   "cine": false
+  }
+ },
+ {
+  "who": "ilka",
+  "ch": 5,
+  "file": "new-c5-00.jpg",
+  "st": "dialog",
+  "sp": "ilka",
+  "to": "ilka",
+  "text": "You got my notebook back. Then you can have this too.",
+  "cut": [],
+  "inFrame": true,
+  "spk": {
+   "inFrame": true,
+   "cut": "",
+   "d": 1.5,
+   "face": 0
+  },
+  "heroFace": 0,
+  "room": "desert",
+  "shot": {
+   "fav": "npc",
+   "why": [
+    0.62,
+    1.12,
+    0.2,
+    1,
+    0.3,
+    0.63
+   ],
+   "k": 1
+  },
+  "up": 2.38,
+  "cam": [
+   3348.58,
+   7.38,
+   3.03
+  ],
+  "hero": [
+   3350.98,
+   5,
+   2.13
+  ],
+  "cine": false,
+  "late": {
+   "st": "dialog",
+   "sp": "ilka",
+   "to": "ilka",
+   "text": "You got my notebook back. Then you can have this too.",
+   "cut": [],
+   "inFrame": true,
+   "spk": {
+    "inFrame": true,
+    "cut": "",
+    "d": 1.5,
+    "face": 0
+   },
+   "heroFace": 0,
+   "room": "desert",
+   "shot": {
+    "fav": "npc",
+    "why": [
+     0.62,
+     1.12,
+     0.2,
+     1,
+     0.3,
+     0.63
+    ],
+    "k": 1
+   },
+   "up": 2.38,
+   "cam": [
+    3348.58,
+    7.38,
+    3.03
+   ],
+   "hero": [
+    3350.98,
+    5,
+    2.13
+   ],
+   "cine": false
+  }
+ },
+ {
+  "who": "ilka",
+  "ch": 5,
+  "file": "new-c5-01.jpg",
+  "st": "dialog",
+  "sp": "ilka",
+  "to": "ilka",
+  "text": "The vent breathes. I need it in numbers, or the council will call it a",
+  "cut": [],
+  "inFrame": true,
+  "spk": {
+   "inFrame": true,
+   "cut": "",
+   "d": 1.5,
+   "face": 0
+  },
+  "heroFace": 0,
+  "room": "desert",
+  "shot": {
+   "fav": "npc",
+   "why": [
+    0.62,
+    1.12,
+    0.2,
+    1,
+    0.3,
+    0.63
+   ],
+   "k": 1
+  },
+  "up": 2.38,
+  "cam": [
+   3348.58,
+   7.38,
+   3.03
+  ],
+  "hero": [
+   3350.98,
+   5,
+   2.13
+  ],
+  "cine": false,
+  "late": {
+   "st": "dialog",
+   "sp": "ilka",
+   "to": "ilka",
+   "text": "The vent breathes. I need it in numbers, or the council will call it a",
+   "cut": [],
+   "inFrame": true,
+   "spk": {
+    "inFrame": true,
+    "cut": "",
+    "d": 1.5,
+    "face": 0
+   },
+   "heroFace": 0,
+   "room": "desert",
+   "shot": {
+    "fav": "npc",
+    "why": [
+     0.62,
+     1.12,
+     0.2,
+     1,
+     0.3,
+     0.63
+    ],
+    "k": 1
+   },
+   "up": 2.38,
+   "cam": [
+    3348.58,
+    7.38,
+    3.03
+   ],
+   "hero": [
+    3350.98,
+    5,
+    2.13
+   ],
+   "cine": false
+  }
+ },
+ {
+  "who": "ilka",
+  "ch": 5,
+  "file": "new-c5-02.jpg",
+  "st": "dialog",
+  "sp": "ilka",
+  "to": "ilka",
+  "text": "I put three stakes in: by the oasis, on the dig's rim, and by Hesk's f",
+  "cut": [],
+  "inFrame": true,
+  "spk": {
+   "inFrame": true,
+   "cut": "",
+   "d": 1.5,
+   "face": 0
+  },
+  "heroFace": 0,
+  "room": "desert",
+  "shot": {
+   "fav": "npc",
+   "why": [
+    0.62,
+    1.12,
+    0.2,
+    1,
+    0.3,
+    0.63
+   ],
+   "k": 1
+  },
+  "up": 2.38,
+  "cam": [
+   3348.58,
+   7.38,
+   3.03
+  ],
+  "hero": [
+   3350.98,
+   5,
+   2.13
+  ],
+  "cine": false,
+  "late": {
+   "st": "dialog",
+   "sp": "ilka",
+   "to": "ilka",
+   "text": "I put three stakes in: by the oasis, on the dig's rim, and by Hesk's f",
+   "cut": [],
+   "inFrame": true,
+   "spk": {
+    "inFrame": true,
+    "cut": "",
+    "d": 1.5,
+    "face": 0
+   },
+   "heroFace": 0,
+   "room": "desert",
+   "shot": {
+    "fav": "npc",
+    "why": [
+     0.62,
+     1.12,
+     0.2,
+     1,
+     0.3,
+     0.63
+    ],
+    "k": 1
+   },
+   "up": 2.38,
+   "cam": [
+    3348.58,
+    7.38,
+    3.03
+   ],
+   "hero": [
+    3350.98,
+    5,
+    2.13
+   ],
+   "cine": false
+  }
+ },
+ {
+  "who": "ilka",
+  "ch": 5,
+  "file": "new-c5-03.jpg",
+  "st": "dialog",
+  "sp": "ilka",
+  "to": "ilka",
+  "text": "Then pin the readings to my board, or bring them to me.",
+  "cut": [],
+  "inFrame": true,
+  "spk": {
+   "inFrame": true,
+   "cut": "",
+   "d": 1.5,
+   "face": 0
+  },
+  "heroFace": 0,
+  "room": "desert",
+  "shot": {
+   "fav": "npc",
+   "why": [
+    0.62,
+    1.12,
+    0.2,
+    1,
+    0.3,
+    0.63
+   ],
+   "k": 1
+  },
+  "up": 2.38,
+  "cam": [
+   3348.58,
+   7.38,
+   3.03
+  ],
+  "hero": [
+   3350.98,
+   5,
+   2.13
+  ],
+  "cine": false,
+  "late": {
+   "st": "dialog",
+   "sp": "ilka",
+   "to": "ilka",
+   "text": "Then pin the readings to my board, or bring them to me.",
+   "cut": [],
+   "inFrame": true,
+   "spk": {
+    "inFrame": true,
+    "cut": "",
+    "d": 1.5,
+    "face": 0
+   },
+   "heroFace": 0,
+   "room": "desert",
+   "shot": {
+    "fav": "npc",
+    "why": [
+     0.62,
+     1.12,
+     0.2,
+     1,
+     0.3,
+     0.63
+    ],
+    "k": 1
+   },
+   "up": 2.38,
+   "cam": [
+    3348.58,
+    7.38,
+    3.03
+   ],
+   "hero": [
+    3350.98,
+    5,
+    2.13
+   ],
+   "cine": false
+  }
+ },
+ {
+  "who": "dtrader",
+  "ch": 5,
+  "file": "new-c5-04.jpg",
+  "st": "dialog",
+  "sp": "dtrader",
+  "to": "dtrader",
+  "text": "A shovel? Water first, and cool, mind, not soup. Fill this jar at the ",
+  "cut": [],
+  "inFrame": true,
+  "spk": {
+   "inFrame": true,
+   "cut": "",
+   "d": 2.4,
+   "face": 0
+  },
+  "heroFace": 0,
+  "room": "desert",
+  "shot": {
+   "fav": null,
+   "why": null,
+   "k": 1
+  },
+  "up": 2.65,
+  "cam": [
+   3360.72,
+   7.65,
+   1.23
+  ],
+  "hero": [
+   3356.9,
+   5,
+   -0.05
+  ],
+  "cine": false,
+  "late": {
+   "st": "dialog",
+   "sp": "dtrader",
+   "to": "dtrader",
+   "text": "A shovel? Water first, and cool, mind, not soup. Fill this jar at the ",
+   "cut": [],
+   "inFrame": true,
+   "spk": {
+    "inFrame": true,
+    "cut": "",
+    "d": 2.4,
+    "face": 0
+   },
+   "heroFace": 0,
+   "room": "desert",
+   "shot": {
+    "fav": null,
+    "why": null,
+    "k": 1
+   },
+   "up": 2.65,
+   "cam": [
+    3360.72,
+    7.65,
+    1.23
+   ],
+   "hero": [
+    3356.9,
+    5,
+    -0.05
+   ],
+   "cine": false
+  }
+ },
+ {
+  "who": "tarra",
+  "ch": 5,
+  "file": "new-c5-05.jpg",
+  "st": "dialog",
+  "sp": "tarra",
+  "to": "tarra",
+  "text": "Then open it. Kesh has been thirsty long enough.",
+  "cut": [],
+  "inFrame": true,
+  "spk": {
+   "inFrame": true,
+   "cut": "",
+   "d": 1.4,
+   "face": 0
+  },
+  "heroFace": 0,
+  "room": "desert",
+  "shot": {
+   "fav": "npc",
+   "why": [
+    1.05,
+    0.9,
+    0.2,
+    1,
+    0.42,
+    3.91
+   ],
+   "k": 1
+  },
+  "up": 2.15,
+  "cam": [
+   3353.34,
+   7.15,
+   12.88
+  ],
+  "hero": [
+   3351,
+   5,
+   12.9
+  ],
+  "cine": false,
+  "late": {
+   "st": "dialog",
+   "sp": "tarra",
+   "to": "tarra",
+   "text": "Then open it. Kesh has been thirsty long enough.",
+   "cut": [],
+   "inFrame": true,
+   "spk": {
+    "inFrame": true,
+    "cut": "",
+    "d": 1.4,
+    "face": 0
+   },
+   "heroFace": 0,
+   "room": "desert",
+   "shot": {
+    "fav": "npc",
+    "why": [
+     1.05,
+     0.9,
+     0.2,
+     1,
+     0.42,
+     3.91
+    ],
+    "k": 1
+   },
+   "up": 2.15,
+   "cam": [
+    3353.34,
+    7.15,
+    12.88
+   ],
+   "hero": [
+    3351,
+    5,
+    12.9
+   ],
+   "cine": false
+  }
+ },
+ {
+  "who": "weaver",
+  "ch": 5,
+  "file": "new-c5-06.jpg",
+  "st": "dialog",
+  "sp": "weaver",
+  "to": "weaver",
+  "text": "The storm tore the screen off the cool room's wind-catcher. I wove a n",
+  "cut": [],
+  "inFrame": true,
+  "spk": {
+   "inFrame": true,
+   "cut": "",
+   "d": 1.5,
+   "face": 0
+  },
+  "heroFace": 0,
+  "room": "desert",
+  "shot": {
+   "fav": null,
+   "why": null,
+   "k": 1
+  },
+  "up": 2.41,
+  "cam": [
+   3345.17,
+   7.41,
+   -2.56
+  ],
+  "hero": [
+   3342.8,
+   5,
+   -0.06
+  ],
+  "cine": false,
+  "late": {
+   "st": "dialog",
+   "sp": "weaver",
+   "to": "weaver",
+   "text": "The storm tore the screen off the cool room's wind-catcher. I wove a n",
+   "cut": [],
+   "inFrame": true,
+   "spk": {
+    "inFrame": true,
+    "cut": "",
+    "d": 1.5,
+    "face": 0
+   },
+   "heroFace": 0,
+   "room": "desert",
+   "shot": {
+    "fav": null,
+    "why": null,
+    "k": 1
+   },
+   "up": 2.41,
+   "cam": [
+    3345.17,
+    7.41,
+    -2.56
+   ],
+   "hero": [
+    3342.8,
+    5,
+    -0.06
+   ],
+   "cine": false
+  }
+ },
+ {
+  "who": "weaver",
+  "ch": 5,
+  "file": "new-c5-07.jpg",
+  "st": "dialog",
+  "sp": "weaver",
+  "to": "weaver",
+  "text": "Tie it over the mouth and keep the mouth into the wind, or it's just a",
+  "cut": [],
+  "inFrame": true,
+  "spk": {
+   "inFrame": true,
+   "cut": "",
+   "d": 1.5,
+   "face": 0
+  },
+  "heroFace": 0,
+  "room": "desert",
+  "shot": {
+   "fav": null,
+   "why": null,
+   "k": 1
+  },
+  "up": 2.41,
+  "cam": [
+   3345.17,
+   7.41,
+   -2.56
+  ],
+  "hero": [
+   3342.8,
+   5,
+   -0.06
+  ],
+  "cine": false,
+  "late": {
+   "st": "dialog",
+   "sp": "weaver",
+   "to": "weaver",
+   "text": "Tie it over the mouth and keep the mouth into the wind, or it's just a",
+   "cut": [],
+   "inFrame": true,
+   "spk": {
+    "inFrame": true,
+    "cut": "",
+    "d": 1.5,
+    "face": 0
+   },
+   "heroFace": 0,
+   "room": "desert",
+   "shot": {
+    "fav": null,
+    "why": null,
+    "k": 1
+   },
+   "up": 2.41,
+   "cam": [
+    3345.17,
+    7.41,
+    -2.56
+   ],
+   "hero": [
+    3342.8,
+    5,
+    -0.06
+   ],
+   "cine": false
+  }
+ },
+ {
+  "who": "carlo",
+  "ch": 5,
+  "file": "new-c5-09.jpg",
+  "st": "dialog",
+  "sp": "carlo",
+  "to": "carlo",
+  "text": "No ferry? Good. Fewer people walking through the game.",
+  "cut": [],
+  "inFrame": true,
+  "spk": {
+   "inFrame": true,
+   "cut": "",
+   "d": 1.2,
+   "face": 0
+  },
+  "heroFace": 0,
+  "room": "desert",
+  "shot": {
+   "fav": "npc",
+   "why": [
+    1.05,
+    1,
+    0.2,
+    -1,
+    0.3,
+    0.67
+   ],
+   "k": 1
+  },
+  "up": 2.33,
+  "cam": [
+   3343.7,
+   7.33,
+   -14.42
+  ],
+  "hero": [
+   3345.31,
+   5,
+   -12.21
+  ],
+  "cine": false,
+  "late": {
+   "st": "dialog",
+   "sp": "carlo",
+   "to": "carlo",
+   "text": "No ferry? Good. Fewer people walking through the game.",
+   "cut": [],
+   "inFrame": true,
+   "spk": {
+    "inFrame": true,
+    "cut": "",
+    "d": 1.2,
+    "face": 0
+   },
+   "heroFace": 0,
+   "room": "desert",
+   "shot": {
+    "fav": "npc",
+    "why": [
+     1.05,
+     1,
+     0.2,
+     -1,
+     0.3,
+     0.67
+    ],
+    "k": 1
+   },
+   "up": 2.33,
+   "cam": [
+    3343.7,
+    7.33,
+    -14.42
+   ],
+   "hero": [
+    3345.31,
+    5,
+    -12.21
+   ],
+   "cine": false
+  }
+ },
+ {
+  "who": "anatole",
+  "ch": 5,
+  "file": "new-c5-10.jpg",
+  "st": "dialog",
+  "sp": "anatole",
+  "to": "anatole",
+  "text": "Carlo is delighted. He's never been delighted before. It's unsettling.",
+  "cut": [],
+  "inFrame": true,
+  "spk": {
+   "inFrame": true,
+   "cut": "",
+   "d": 1.5,
+   "face": 0
+  },
+  "heroFace": 0,
+  "room": "desert",
+  "shot": {
+   "fav": "npc",
+   "why": [
+    0.38,
+    1.12,
+    0.2,
+    -1,
+    0.3,
+    2.66
+   ],
+   "k": 1
+  },
+  "up": 2.06,
+  "cam": [
+   3343.74,
+   7.06,
+   -10.86
+  ],
+  "hero": [
+   3342.09,
+   5,
+   -12.25
+  ],
+  "cine": false,
+  "late": {
+   "st": "dialog",
+   "sp": "anatole",
+   "to": "anatole",
+   "text": "Carlo is delighted. He's never been delighted before. It's unsettling.",
+   "cut": [],
+   "inFrame": true,
+   "spk": {
+    "inFrame": true,
+    "cut": "",
+    "d": 1.5,
+    "face": 0
+   },
+   "heroFace": 0,
+   "room": "desert",
+   "shot": {
+    "fav": "npc",
+    "why": [
+     0.38,
+     1.12,
+     0.2,
+     -1,
+     0.3,
+     2.66
+    ],
+    "k": 1
+   },
+   "up": 2.06,
+   "cam": [
+    3343.74,
+    7.06,
+    -10.86
+   ],
+   "hero": [
+    3342.09,
+    5,
+    -12.25
+   ],
+   "cine": false
+  }
+ },
+ {
+  "who": "hesk",
+  "ch": 6,
+  "file": "new-c6-00.jpg",
+  "st": "dialog",
+  "sp": "hesk",
+  "to": "hesk",
+  "text": "I said it glides. I didn't say it lands. I'll stay with her and dig he",
+  "cut": [],
+  "inFrame": true,
+  "spk": {
+   "inFrame": true,
+   "cut": "",
+   "d": 1.5,
+   "face": 0
+  },
+  "heroFace": 0,
+  "room": "hamalayi",
+  "shot": {
+   "fav": "npc",
+   "why": [
+    1.05,
+    0.9,
+    0.3,
+    1,
+    0.3,
+    1.93
+   ],
+   "k": 1
+  },
+  "up": 2.46,
+  "cam": [
+   4308.32,
+   5.32,
+   82.37
+  ],
+  "hero": [
+   4306.08,
+   2.86,
+   83.38
+  ],
+  "cine": false,
+  "late": {
+   "st": "dialog",
+   "sp": "hesk",
+   "to": "hesk",
+   "text": "I said it glides. I didn't say it lands. I'll stay with her and dig he",
+   "cut": [],
+   "inFrame": true,
+   "spk": {
+    "inFrame": true,
+    "cut": "",
+    "d": 1.5,
+    "face": 0
+   },
+   "heroFace": 0,
+   "room": "hamalayi",
+   "shot": {
+    "fav": "npc",
+    "why": [
+     1.05,
+     0.9,
+     0.3,
+     1,
+     0.3,
+     1.93
+    ],
+    "k": 1
+   },
+   "up": 2.46,
+   "cam": [
+    4308.32,
+    5.32,
+    82.37
+   ],
+   "hero": [
+    4306.08,
+    2.86,
+    83.38
+   ],
+   "cine": false
+  }
+ }
+]

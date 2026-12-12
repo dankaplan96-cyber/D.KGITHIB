@@ -1,0 +1,18 @@
+[
+ {
+  "op": "script",
+  "name": "dome118 build",
+  "script": "tools/blender/dome118_poly.py",
+  "args": [
+   "art/blender/dome118/export/dome118.json",
+   "art/blender/dome118/work/dome118.blend"
+  ],
+  "timeout": 900
+ },
+ {
+  "op": "preview",
+  "name": "dome118 preview",
+  "input": "art/blender/dome118/work/dome118.blend",
+  "output": "art/blender/dome118/previews"
+ }
+]

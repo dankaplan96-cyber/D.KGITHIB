@@ -1,0 +1,16 @@
+--- run 1 (exit 1)
+FAIL A staged batches = one-step batches (Desert Island: shadow cells, members, vertices, indices; draw batches, pieces, vertices, indices) {"staged":{"shadowCells":131,"shadowMembers":299,"shadowSolo":65,"shadowVerts":528520,"shadowIdx":780444,"drawBatches":76,"drawPieces":444,"drawVerts":505161,"drawIdx":757917},"one":{"shadowCells":131,"shadowMembers":299,"shadowSolo":65,"shadowVerts":528520,"shadowIdx":780444,"drawBatches":75,"drawPieces":446,"drawVerts":505595,"drawIdx":758367},"slices":{"shadow":19,"shadowMax":32,"draw":25,"drawMax":21},"oneStepMs":{"shadow":175,"draw":133}}
+PASS A the staged builds came in several slices {"shadow":19,"shadowMax":32,"draw":25,"drawMax":21}
+PASS B zeelich: the arrival came through (in the area, the screen revealed) {"room":"zeelich","revealed":true}
+PASS B zeelich: every batch / settle / layer / warm-up slice ≤ 40 ms []
+PASS B zeelich: no batch build or piece leaving a batch on the first 30 frames in view []
+PASS B zeelich: its shadow and draw batches built in several slices {"shadow batches":{"n":12,"max":18,"total":157,"prog":0,"u":"cell 12.4"},"texture layers":{"n":2,"max":12,"total":17,"prog":0},"draw batches":{"n":24,"max":24,"total":319,"prog":0,"u":"array 18.9"},"geometry":{"n":6,"max":67,"total":148,"prog":0},"draw batches settle":{"n":7,"max":15,"total":84,"prog":0,"u":"cell part 4.6"},"arm profiles":{"n":14,"max":17,"total":172,"prog":0},"batch meshes":{"n":1,"max":0,"total":0,"prog":0},"textures":{"n":1,"max":35,"total":35,"prog":0},"shadow programs":{"n":1,"max":0,"total":0,"prog":0},"shader warm-up":{"n":6,"max":21,"total":86,"prog":1,"u":"compile 10.7"}}
+PASS B desert: the arrival came through (in the area, the screen revealed) {"room":"desert","revealed":true}
+PASS B desert: every batch / settle / layer / warm-up slice ≤ 40 ms []
+FAIL B desert: no batch build or piece leaving a batch on the first 30 frames in view ["21: 1 pieces left draw batches"]
+PASS B tavern: the arrival came through (in the area, the screen revealed) {"room":"tavern","revealed":true}
+FAIL B tavern: every batch / settle / layer / warm-up slice ≤ 40 ms ["draw batches 146 (unit cell part 145.9 ms)"]
+PASS B tavern: no batch build or piece leaving a batch on the first 30 frames in view []
+VERDICT: FAIL (3 functional)
+
+[exited with code 0]

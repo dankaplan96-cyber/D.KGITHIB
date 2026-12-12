@@ -1,0 +1,143 @@
+{
+ "W": 1280,
+ "H": 720,
+ "SPOT": "yard",
+ "wall": null,
+ "lines": [
+  {
+   "who": "zoe",
+   "fav": "npc",
+   "line": "Same next door. Their tap ran warm, knocked thre",
+   "why": [
+    1.05,
+    1,
+    0.2,
+    1,
+    0.42,
+    1.45
+   ],
+   "head": {
+    "px": 136,
+    "x": 881,
+    "bottom": 342,
+    "top": 205,
+    "turn": 62
+   },
+   "other": {
+    "px": 161,
+    "x": 133,
+    "bottom": 359,
+    "top": 198,
+    "turn": 67
+   },
+   "box": 552
+  },
+  {
+   "who": "zoe",
+   "fav": "npc",
+   "line": "And look at their kettle. Furred with these sinc",
+   "why": [
+    1.05,
+    1,
+    0.2,
+    1,
+    0.42,
+    1.45
+   ],
+   "head": {
+    "px": 136,
+    "x": 887,
+    "bottom": 341,
+    "top": 205,
+    "turn": 62
+   },
+   "other": {
+    "px": 162,
+    "x": 116,
+    "bottom": 364,
+    "top": 203,
+    "turn": 68
+   },
+   "box": 552
+  },
+  {
+   "who": "hero",
+   "fav": "hero",
+   "line": "(Tiny crystals. Still warm.)",
+   "why": [
+    0.9,
+    1.28,
+    0.2,
+    -1,
+    0.3,
+    1.27
+   ],
+   "head": {
+    "px": 103,
+    "x": 521,
+    "bottom": 335,
+    "top": 232,
+    "turn": 54
+   },
+   "other": {
+    "px": 142,
+    "x": 1102,
+    "bottom": 450,
+    "top": 308,
+    "turn": 81
+   },
+   "box": 552
+  },
+  {
+   "who": "zoe",
+   "fav": "npc",
+   "line": "Mira's got the well padlocked, and she's telling",
+   "why": [
+    0.62,
+    1,
+    0.2,
+    1,
+    0.3,
+    1.1
+   ],
+   "head": {
+    "px": 133,
+    "x": 776,
+    "bottom": 312,
+    "top": 179,
+    "turn": 37
+   },
+   "other": {
+    "px": 284,
+    "x": -166,
+    "bottom": 550,
+    "top": 266,
+    "turn": 87
+   },
+   "box": 534
+  }
+ ],
+ "after": {
+  "state": "play",
+  "fav": "",
+  "keep": true,
+  "talk": 0
+ },
+ "path": {
+  "frames": 1189,
+  "cuts": [
+   [
+    456,
+    1.38,
+    1
+   ],
+   [
+    720,
+    2.71,
+    1
+   ]
+  ],
+  "maxMovePerFrame": 0.262,
+  "solidFrames": 0
+ }
+}

@@ -1,0 +1,5 @@
+.claude/worktrees/
+lba3/tools/node_modules/
+
+# CRAWL-322: the measurement's raw frames and heat maps (tools/crawl322-measure.mjs); the clips, sheet and metrics are tracked
+lba3/captures/crawl-322/raw/
