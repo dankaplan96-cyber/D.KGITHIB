@@ -32,22 +32,33 @@ Marks:
 |---|---|---|---|
 | House, cellar, yard: house, cellar, df_citadel | From the family room an understandable way to the yard; the lighthouse's light or silhouette seen from the yard | partial | The house, the cellar and both directions pass. The cellar is a reachable workroom: stairs, a lamp, a dummy, armchairs. The lighthouse from the yard: no shot from the yard yet. The tap after returning from the cellar (`pr_tap`): not verified. |
 | Neighbourhood: nbrhouse, nellhouse, cschool | Distinct entrances; a local school | works | Three separate interiors. The school has pupils at desks and a teacher. The proposals (old height marks, a transport board) are not built. Who sits in class during the evacuation: not verified. |
-| Commerce: tavern, tavcellar, bazoo, pharmacy | Recognisable from the street; the inn has a cellar with a way back; a pharmacy with a counter | partial | All pass in and out, and tavcellar↔tavern both ways. **tavcellar is almost empty** (a dark stain, a stair and a rail). The pharmacy has a counter with the seller behind it; whether you can reach the counter without standing inside the seller is not verified. |
+| Commerce: tavern, tavcellar, bazoo, pharmacy | Recognisable from the street; the inn has a cellar with a way back; a pharmacy with a counter | partial | All pass in and out, and tavcellar↔tavern both ways. tavcellar: the first shot (the room's own camera from the door) did not reach the store; from wider out the store is full (crates, drums, bottle shelves, sacks, ROOMS-FULL). Not thin. The pharmacy has a counter with the seller behind it; whether you can reach the counter without standing inside the seller is not verified. |
 | Port: ticket, baggage, terminal | Local quay, baggage, spaceport told apart | partial | Three different interiors: a ticket hall with a counter, a baggage hall on two levels, a terminal with people waiting. Each window and its correct trip, including arriving the other way: not verified. |
 | Plateau: asylum, wtent, tralucave | Three destinations; the gate leads to the hostel, not to the offices | works | Both asylum doors lead to the hostel (`room_asylum` = "Workers' Hostel (old asylum)", story/hostel.js). wtent is Bersimon's tent, with the sewer trapdoor (`sw_trap`). tralucave is a cave. |
 | Under the city: sewer, sewervault, sewerglobe, well | Each opening goes somewhere; no story bypass | partial | sewer→wtent passes. sewervault and sewerglobe are small rooms with little in them. Where each sewer exit leads in every chapter, and a bypass of a story requirement: not verified. |
-| Services: office, valves, projoffice, control | Four different spaces | partial | office (a counter and a waiting area), projoffice (a holo table), control (consoles). **valves is almost empty**: three gauges, two wheels and a crate in a big room, with no pipe going down to a technical level. |
+| Services: office, valves, projoffice, control | Four different spaces | partial | office (a counter and a waiting area), projoffice (a holo table), control (consoles). valves had only its back wall; **fixed** (below). |
 | Lighthouse: lighttop | Understand from the base how to go up; see the area up top | works | A glazed lamp room with the light and a radio. The door passes in chapters 14 and 17. In the walk-in check all five starts were blocked by something in front of the door, but the door works. The light's reaction to each state: not verified. |
-| Pump room: pumproom | (chapter 1: a new pipe with a fresh clamp behind a brick pillar; is it the room of `room_pumproom`) | partial | `room_pumproom` = "Mill Lane pump room", the brief's suspicion. **The room is dark and almost empty**: a door, two shelves, a box and a rail. The pipe with the clamp is not seen in the shot. |
+| Pump room: pumproom | (chapter 1: a new pipe with a fresh clamp behind a brick pillar; is it the room of `room_pumproom`) | works | `room_pumproom` = "Mill Lane pump room", the brief's suspicion. The room is dressed (the fitters' bench, the diagram, three pipes, the bypass, the pump). The new copper pipe with its brass collars runs behind the brick pier. Its dark is the owner's own request (P166, PUMPROOM-277). Not thin. |
 
 ### Chapters 1, 2, 8 and 10 (the brief's sequences)
 These have not been checked against a continuous save yet. The door sweep sets the chapter by its flags, not by its chain of flags.
 
 ## Candidates to fix (Citadel)
-No blocker, wrong load or doubled door was found. Following "no clutter", the candidates are only spaces whose brief asks for a use that is not seen:
-1. **valves:** the pipe going down to the technical level that the brief asks for. Today it is an empty room with three gauges.
-2. **pumproom:** light it, and show the new pipe with the fresh clamp behind the brick pillar (ch1, `hometap.js`).
-3. **tavcellar:** a cellar with something stored in it (barrels, a rack), and the way back up made clear.
-4. **Not verified, to check before building:** the windows at the port; the pharmacy counter; the lighthouse from the yard; the evacuation (ch8) with one family from home to a safe place; ch10's throttle in the shelter; the tap after returning from the cellar.
+No blocker, wrong load or doubled door was found. Of the three rooms first thought thin, two were not:
+- **tavcellar:** the first shot did not reach its store.
+- **pumproom:** its dark is the owner's own request.
+
+1. **valves:** done (`valveroom.js`, `?wpvalves=old` = as it was).
+   - The town main comes down through the ceiling from the Water Office into the manifold's east end.
+   - The outlet runs low along the east wall to a railed shaft in the floor: "TO THE MAINS", a ladder, its cover chained back.
+   - The wheels, the board, Mira's place and the relay are untouched.
+   - `tests/stuck-sweep.mjs` ONLY=valves passed both ways (new and `?wpvalves=old`): 594 cells, 0 trapped, 0 notches.
+2. **Not verified, to check before building:**
+   - the windows at the port;
+   - the pharmacy counter;
+   - the lighthouse from the yard;
+   - the evacuation (ch8) with one family from home to a safe place;
+   - ch10's throttle in the shelter;
+   - the tap after returning from the cellar.
 
 Not measured: frame timings (§ח.4). The owner set measurements aside on 10.12.

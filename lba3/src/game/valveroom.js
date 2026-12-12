@@ -13,6 +13,13 @@ import * as THREE from 'three';
 import { RoomBuilder } from './interiors.js';
 import * as P from './props.js';
 import { MAT, rbox, plane, cyl, sphere, torus, canvasTex } from './props.js';
+// WORLD-POLISH stage 3 (TWINSUN-CHAPTERS §א, services: "a pipe goes down to the technical level"): the room held only
+// its back wall (the manifold, the wheels, the gauges); the big floor in front of them was bare. Now the town main comes
+// down through the ceiling from the Water Office above into the manifold's east end, and the manifold's outlet runs
+// along the east wall to a railed shaft in the floor (the mains below, a ladder down, its cover chained back), a sign on
+// the rail. Nothing of the puzzle moves (the wheels, the board, Mira's place and the relay are at the back);
+// ?wpvalves=old: the room as it was
+const WPVALVES = !(typeof location !== 'undefined' && /[?&]wpvalves=old\b/.test(location.search));
 
 export const VALVE_EFFECT = [[1, 1, 0], [0, 1, 1], [1, 0, 1], [1, 0, 0]]; // which gauges each valve feeds
 
@@ -60,9 +67,43 @@ export function buildValveRoom(scene, physics) {
   k.add(plane(2.6, 1.8), MAT.map(mapTex()), W / 2 - 0.03, 2.3, -1.0, -Math.PI / 2);
   B.put(W / 2 - 1.0, 2.6, -Math.PI / 2, (kk) => P.desk(kk, { pal: 'dark' }));
   for (const [x, z] of [[-3.8, 3.4], [-2.9, 3.6]]) B.put(x, z, 0.2, (kk) => P.cargoCrate(kk, { color: '#5a5a4a' }));
+  if (WPVALVES) mainsDown(B, k, W, D, H, BZ);
   B.light('#fff0d0', 5, 12, 0, 3.8, 0);
   B.light('#ffd8a0', 2, 6, 0, 3.2, BZ + 1.2);
   return B.finish();
+}
+
+// the town main from the office above, and the shaft down to the mains (WPVALVES)
+function mainsDown(B, k, W, D, H, BZ) {
+  const iron = MAT.iron(), brass = MAT.brass(), red = MAT.paint('#a8382a', 0.5), EX = W / 2 - 0.5, MZ = BZ + 0.5, R0 = 0.26;
+  // the riser: down through the ceiling in the back east corner, a flange where it meets the manifold's elbow
+  k.add(cyl(R0, R0, H - 0.6, 14), iron, EX, 0.6 + (H - 0.6) / 2, MZ);
+  k.add(sphere(R0 * 1.15, 14, 10), iron, EX, 0.6, MZ);
+  for (const y of [1.5, H - 0.4]) k.add(cyl(R0 + 0.06, R0 + 0.06, 0.08, 14), brass, EX, y, MZ);
+  k.add(cyl(0.06, 0.06, 0.25, 8), brass, EX - 0.3, 1.9, MZ, 0, { rz: Math.PI / 2 });                 // a tapping with a small dial
+  k.add(cyl(0.13, 0.13, 0.05, 16), MAT.paint('#f2ecdc', 0.5), EX - 0.45, 1.9, MZ, 0, { rz: Math.PI / 2 });
+  B.ccol(EX, MZ, R0 + 0.08, H);
+  // the outlet: from the elbow along the east wall, low, to the shaft
+  const SX0 = 2.9, SX1 = 4.5, SZ0 = 0.4, SZ1 = 1.9, RO = 0.17, OZ1 = (SZ0 + SZ1) / 2;
+  k.add(cyl(RO, RO, OZ1 - MZ, 12), iron, EX, 0.32, (MZ + OZ1) / 2, 0, { rx: Math.PI / 2 });
+  k.add(sphere(RO * 1.15, 12, 8), iron, EX, 0.32, OZ1);
+  k.add(cyl(RO, RO, EX - SX1 + 0.4, 12), iron, (EX + SX1 - 0.4) / 2, 0.32, OZ1, 0, { rz: Math.PI / 2 });
+  for (const z of [MZ + 1.4, MZ + 3.0]) { k.add(rbox(0.08, 0.5, 0.12, 0.01), iron, EX + 0.3, 0.3, z); k.add(cyl(RO + 0.03, RO + 0.03, 0.06, 12), iron, EX, 0.32, z, 0, { rx: Math.PI / 2 }); }   // wall brackets
+  B.col(EX, (MZ + OZ1) / 2, RO + 0.06, (OZ1 - MZ) / 2, 0.55, { noStand: true });
+  // the shaft: a dark well in a steel frame, the pipe going down into it, a ladder's rails over its west edge
+  const cx = (SX0 + SX1) / 2, cz = (SZ0 + SZ1) / 2, sw = SX1 - SX0, sd = SZ1 - SZ0;
+  k.add(plane(sw - 0.1, sd - 0.1), MAT.flat('#07080b', 0.95), cx, 0.012, cz, 0, { rx: -Math.PI / 2 });
+  for (const [x, z, w, d] of [[cx, SZ0, sw, 0.12], [cx, SZ1, sw, 0.12], [SX0, cz, 0.12, sd], [SX1, cz, 0.12, sd]]) k.add(rbox(w, 0.06, d, 0.01), MAT.hazard(), x, 0.03, z);
+  k.add(cyl(RO, RO, 0.6, 12), iron, SX1 - 0.4, 0.05, OZ1);
+  for (const dz of [-0.22, 0.22]) k.add(rbox(0.05, 0.9, 0.05, 0.01), iron, SX0 + 0.12, 0.45, cz + dz);   // the ladder's rails over the edge
+  k.add(rbox(0.05, 0.05, 0.44, 0.01), iron, SX0 + 0.12, 0.85, cz);
+  // its cover, chained back against the rail; the rail round three sides, open to nothing (the gate is the ladder's, shut)
+  k.add(rbox(sw * 0.62, 0.05, sd - 0.2, 0.01), MAT.tread('#6a6878'), cx + 0.2, 1.05, SZ0 - 0.18, 0, { rx: -1.35 });
+  const P0 = [[SX0 - 0.1, SZ0 - 0.1], [SX1 + 0.1, SZ0 - 0.1], [SX1 + 0.1, SZ1 + 0.1], [SX0 - 0.1, SZ1 + 0.1], [SX0 - 0.1, SZ0 - 0.1]];
+  P.railing(k, P0, { h: 1.0, mat: red, step: 0.5 });
+  // (the block reaches the east wall: no 0.6 m alley between the rail and the outlet pipe to get wedged in)
+  { const x0 = SX0 - 0.15, x1 = W / 2; B.col((x0 + x1) / 2, cz, (x1 - x0) / 2, sd / 2 + 0.15, 1.05, { noStand: true }); }
+  k.add(plane(0.9, 0.3), labelM('TO THE MAINS'), cx, 0.78, SZ1 + 0.13);
 }
 
 const labelM = (text) => MAT.map(canvasTex(256, 64, (x, W, H) => { x.fillStyle = '#e8dcc0'; x.fillRect(0, 0, W, H); x.strokeStyle = '#3a2a1a'; x.lineWidth = 4; x.strokeRect(3, 3, W - 6, H - 6); x.fillStyle = '#2a1a10'; x.font = 'bold 34px sans-serif'; x.textAlign = 'center'; x.fillText(text, W / 2, H / 2 + 12); }));
