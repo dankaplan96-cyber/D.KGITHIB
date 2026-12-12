@@ -82,7 +82,7 @@ import { TERMINAL_PLAN, TERMINAL } from './terminal.js';
 import { BLOOP } from './npcs179world.js';
 import { ZTERMINAL_PLAN, ZTERMINAL, PORT312, PORT312_DZ } from './zterminal.js';
 import { APRON } from './spaceport.js';
-import { SCHOOL_ROOM, UPPER_ROOM, BENCH_SEAT } from './storylife.js';
+import { SCHOOL_ROOM, UPPER_ROOM, BENCH_SEAT, PRACTICE_ROOM } from './storylife.js';
 import { CSCHOOL_PLAN } from './cschool.js';   // (CITADEL-72)
 import { C72 } from './citadel72.js';
 import { VRELL612, PADRING612 } from './sweep612.js';   // (SUITE-SWEEP-612: Vrell asks at the counter off the spot Twinsen uses it from)
@@ -443,6 +443,7 @@ export const ROOMS = {
   })() } : {}),
   // WC-3 (storylife.js): the School of Magic's classroom (from chapter 4) and the council's antechamber (chapter 9)
   school: SCHOOL_ROOM,
+  ...(PRACTICE_ROOM.people.length ? { schoolpractice: PRACTICE_ROOM } : {}),   // (DESERT-POLISH-4: the practice room's pupil; ?desertpolish4=old: nobody)
   upper: UPPER_ROOM,
   otrbar: OTRBAR_ROOM,     // (PEOPLE-1: Otringal's bar and hotel lobby, islandlife.js)
   otrhotel: OTRHOTEL_ROOM,
@@ -587,7 +588,7 @@ export function placeDefs(game) {
   const out = [], G = game.regions;
   const add = (p, place, round, extra = {}) => {
     const s0 = round ? round[p.start % round.length] : null;
-    out.push({ id: p.id, name: 'n_' + p.id, ...(p.lines ? { lines: p.lines } : {}), char: p.char, tint: p.tint, speed: p.speed, color: p.color, ...(p.colors ? { colors: p.colors, dress: 0 } : {}), ...(p.kit ? { kit: p.kit } : {}), ambient: true, indoor: true, room: place,
+    out.push({ id: p.id, name: 'n_' + p.id, ...(p.lines ? { lines: p.lines } : {}), char: p.char, tint: p.tint, speed: p.speed, color: p.color, ...(p.colors ? { colors: p.colors, dress: 0 } : {}), ...(p.kit ? { kit: p.kit } : {}), ...(p.noTalk ? { noTalk: true } : {}), ambient: true, indoor: true, room: place,
       stays: !!p.stays, when: p.when || null, start: p.start || 0, ...(round ? { x: s0.x, z: s0.z, angle: s0.a ?? 0, round } : { x: 0, z: 0, angle: 0, pending: true }), ...extra });
   };
   for (const [rid, R] of Object.entries(ROOMS)) {

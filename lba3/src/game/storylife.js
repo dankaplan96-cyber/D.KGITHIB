@@ -42,6 +42,7 @@ import { Walkers } from './walkers.js';
 import { Kit, MAT, rbox, cyl, sphere } from './props.js';
 import { woodpile, dryingRack, sledge, logGeo, MM } from './props-mountain.js';
 import { KIDC612 } from './sweep612.js';   // (SUITE-SWEEP-612: Lhar's child off Kroptman's elbow at the monastery camp)
+import { DP4 } from './desertpolish4.js';   // (DESERT-POLISH-4: the town's people, the practice room's pupil, the dorm master's own body)
 
 const A = (x0, z0, x1, z1) => Math.atan2(x1 - x0, z1 - z0);
 const PI = Math.PI;
@@ -80,6 +81,54 @@ const crew = (stays) => (f, S) => {
 // (the School: from chapter 4 on; DESERT-BAR: in the evacuation too, which is Citadel's: the ferry still reaches the island)
 const school = (f, S) => (S.index >= idx(S, 'dig') ? 'school' : null);
 
+// ---------------------------------------------------------------- DESERT-POLISH-4: Port Ludo's and Kesh's people at their work
+// (desertpolish1.js: the café (x −82.6…−78.9, z −6.4…−3.6), its counter along z −3.95, the room behind it open to its
+// owner; the bazaar's trestles at z −4.6, its back wall z −6.28; the fountain (−78.6, −1.3) r 1.3; the café's table
+// (−81.65, −2.25); desertpolish4.js: the fitter's hatch (−80.7, 0.1), the washing line by Hanna's lodging). They do not
+// talk (noTalk): their places are read (desertlife.js). In Kesh's phases (story/kesh.js lifePhase): the fitter at his
+// hatch while the pump is seized and in chapter 5 (warm water in the pipe), at the café and the fountain while it runs;
+// the washerwoman's line bare in the drought, sheets on it once there is water. From chapter 4 (Kesh open)
+// (the washerwoman by Old Hanna's lodging (desert.js HOUSES[4]) and its washing line (desertpolish4.js WASH))
+const WASH_DRY = [
+  L('sef_line', -59.2, -18.5, -60.4, -18.5, 'stand', [10, 14], { gest: ['sigh'] }),   // (the line bare: nothing to wash with)
+  L('sef_step', -49.8, -14.6, -51.9, -15.4, 'rest', [8, 12]),                          // (by Hanna's door, out of its way)
+];
+const WASH_WET = [
+  L('sef_sheet', -59.3, -19.6, -60.4, -19.6, 'draw', [12, 18], { carry: 'basket' }),   // (sheets pegged out)
+  L('sef_sheet2', -59.3, -17.4, -60.4, -17.4, 'draw', [8, 12], { carry: null }),
+  L('sef_step', -49.8, -14.6, -51.9, -15.4, 'rest', [6, 9]),
+];
+const townPhase = (map) => (f, S) => { const K = S.kesh; if (!K?.open) return null; return map(K.lifePhase()); };
+const TOWN_PEOPLE = () => [
+  { id: 'pl_cafe', noTalk: true, char: 'farmerB', colors: { tunic: '#b8463a', tunicTrim: '#f2e2c0', belt: '#6a3a1a', pants: '#5a4434' }, tint: '#fff4ea', speed: 0.8, color: '#f0b0a0', start: 0, area: 'desert',
+    phase: townPhase(() => 'shop'), rounds: {
+      shop: [
+        L('cafe_counter', -80.6, -4.75, -80.6, -3.9, 'put', [12, 18]),     // (cups set out on the counter)
+        L('cafe_shelf', -81.7, -5.5, -81.7, -6.2, 'draw', [6, 9]),          // (a jar off the shelves on the back wall)
+        L('cafe_jug', -79.7, -4.75, -79.7, -3.9, 'browse', [8, 12]),        // (at the jug on the counter's end)
+      ] } },
+  { id: 'pl_trader', noTalk: true, char: 'farmerC_b', colors: { tunic: '#2f6a7a', tunicTrim: '#e8d8a8', belt: '#5a3a20', pants: '#4a4038' }, tint: '#f4f8ff', speed: 0.8, color: '#90c8d8', start: 0, area: 'desert',
+    phase: townPhase(() => 'stall'), rounds: {
+      stall: [
+        L('baz_gears', -77.75, -5.6, -77.75, -4.6, 'browse', [12, 18]),    // (behind the first trestle: the pump's spares)
+        L('baz_pots', -76.25, -5.6, -76.25, -4.6, 'put', [8, 12]),          // (the second: jars and cloth)
+      ] } },
+  { id: 'pl_fitter', noTalk: true, char: 'lharMan_b', colors: { tunic: '#6a6450', tunicTrim: '#3a3428', belt: '#4a3020', pants: '#5a5048' }, tint: '#fff6e8', speed: 0.85, color: '#c8b890', start: 0, area: 'desert',
+    phase: townPhase((p) => (p === 'dry' || p === 'steam' ? 'hatch' : 'water')), rounds: {
+      hatch: [
+        L('fit_hatch', -79.4, 0.1, -80.7, 0.1, 'tend', [16, 24]),          // (kneeling at the open hatch, the pipe below)
+        L('fit_look', -78.0, 0.6, -78.6, -1.3, 'stand', [6, 9], { gest: ['shrug'] }),   // (a look at the dry basin)
+      ],
+      water: [
+        L('fit_terrace', -82.3, -0.9, -81.65, -2.25, 'rest', [14, 20]),     // (the work done: on the café's terrace)
+        L('fit_spout', -77.0, -2.3, -78.6, -1.3, 'dip', [6, 9]),            // (a hand in the running water)
+      ] } },
+  { id: 'pl_wash', noTalk: true, char: 'lharWoman', colors: { tunic: '#d89a40', tunicTrim: '#8a4a2a', belt: '#6a3a1a', pants: '#4a3a3a' }, tint: '#fff2e2', speed: 0.85, color: '#e8b870', start: 0, area: 'desert',
+    phase: townPhase((p) => (p === 'dry' ? 'dry' : 'wash')), rounds: {
+      dry: WASH_DRY,
+      wash: WASH_WET,
+    } },
+];
 const DESERT_PEOPLE = [
   // the surveyor at his tripod on the north rim, a look from the north-east rim, a word with his staff man, his notes at the kitchen's table
   { id: 'dg_surv', char: 'worker_b', tint: '#fff2dc', speed: 0.95, color: '#e8c030', start: 0, area: 'desert', phase: crew(true), rounds: {
@@ -174,7 +223,9 @@ const DESERT_PEOPLE = [
   // its forecourt x −67.4…−65.0; the bridge over the channel at z −72.7; the plaza x −62.4…−54.5, z −80.5…−68.3; the
   // channel at its west edge; the palm (−58.6, −77.4), the sign (−59.6, −70.2), the horned pillars at x −60.2). The
   // way from the rim walk's stair (−56.2, −68.3) to the bridge stays clear; the herb bed (built here) by the east wall
-  { id: 'sc_master', char: 'magus', tint: '#dfe8ff', speed: 0.75, color: '#9fc0ff', start: 0, area: 'desert', phase: school, rounds: {
+  // (DESERT-POLISH-4: Orbo in an old bunny's own body, the School's blue: he wore Rector Hougo's ('magus'), and the two
+  //  read as one man on the plaza and in the hall. ?desertpolish4=old: Hougo's)
+  { id: 'sc_master', char: DP4 ? 'lharElder' : 'magus', ...(DP4 ? { colors: { tunic: '#2a3a8a', tunicTrim: '#f2d060', belt: '#f2d060', pants: '#2a3a8a' } } : {}), tint: '#dfe8ff', speed: 0.75, color: '#9fc0ff', start: 0, area: 'desert', phase: school, rounds: {
     school: [
       L('m_watch', -55.6, -78.2, -58.6, -79.4, 'stand', [16, 24], { gest: ['nod'] }),
       L('m_water', -61.8, -76.6, -64, -76.6, 'stand', [6, 9], { gest: ['sigh'] }),
@@ -206,6 +257,7 @@ const DESERT_PEOPLE = [
       L('oni_door', -69.4, -67.0, -67.8, -66.0, 'stand', [20, 30], { gest: ['sigh'] }),
       L('oni_look', -64.9, -67.5, -66.05, -65.5, 'stand', [8, 12], { gest: ['shrug'] }),
     ] } },
+  ...(DP4 ? TOWN_PEOPLE() : []),
 ];
 // the School's herb bed (built here): long side along z, by the plaza's east wall
 const HERB_BED = { x: -56.4, z: -74.4, w: 0.9, l: 1.9 };
@@ -405,6 +457,7 @@ export const STORY_IDS = Object.fromEntries(Object.entries(STORY_AREAS).map(([a,
 export const STORY_GROUP = {
   dig: DESERT_PEOPLE.filter((p) => p.id.startsWith('dg_')).map((p) => p.id),
   school: DESERT_PEOPLE.filter((p) => p.id.startsWith('sc_')).map((p) => p.id),
+  town: DESERT_PEOPLE.filter((p) => p.id.startsWith('pl_')).map((p) => p.id),   // (DESERT-POLISH-4: Port Ludo's and Kesh's)
   village: HAMALAYI_PEOPLE.map((p) => p.id),
   council: ZEELICH_PEOPLE.filter((p) => p.phase === council).map((p) => p.id),
 };
@@ -418,7 +471,7 @@ export function storyDefs(game) {
     if (R && area === 'zeelich') (game.walkers ||= new Walkers(game)).nav.addLevel(o.x - 62, o.x + 66, 6.0);   // (Zeelich's floor bricks: as walkrounds.js zeelichRoster)
     if (R && area === 'desert') { const F = SCHOOL_PLAZA; (game.walkers ||= new Walkers(game)).nav.addShore({ x0: F.x0 + o.x, x1: F.x1 + o.x, z0: F.z0 + o.z, z1: F.z1 + o.z, min: F.min }); }
     for (const p of people) {
-      const base = { id: p.id, name: 'n_' + p.id, char: p.char, tint: p.tint, speed: p.speed, color: p.color, ...(p.colors ? { colors: p.colors, dress: 0 } : {}), ...(p.dress != null ? { dress: p.dress } : {}), ...(p.kit ? { kit: p.kit } : {}), ambient: true, story: true, area, start: p.start || 0, phase: p.phase };
+      const base = { id: p.id, name: 'n_' + p.id, char: p.char, tint: p.tint, speed: p.speed, color: p.color, ...(p.colors ? { colors: p.colors, dress: 0 } : {}), ...(p.dress != null ? { dress: p.dress } : {}), ...(p.kit ? { kit: p.kit } : {}), ...(p.noTalk ? { noTalk: true } : {}), ambient: true, story: true, area, start: p.start || 0, phase: p.phase };
       if (!R) { out.push({ ...base, x: 0, z: 0, angle: 0, pending: true }); continue; }
       const rounds = Object.fromEntries(Object.entries(p.rounds).map(([k, st]) => [k, st.map((s) => shift(s, o.x, o.z))]));
       const first = Object.values(rounds)[0], s0 = first[(p.start || 0) % first.length];
@@ -498,7 +551,20 @@ export const UPPER_ROOM = {
     ] },
   ],
 };
+// DESERT-POLISH-4: the practice room (schoolrooms.js: 10 × 9 m; the line at z 1.6, read from (−0.6, 1.6); the targets
+// at z −3.2; the rack of spares on the left wall (x −4.7, z 1.6…3.2), the tallies on it at z −0.6; the lever (4.4, 2.2),
+// the way out (3.0, 4.2)): Tiko waits his turn at the line's west end, takes a spare from the rack. No talk
+export const PRACTICE_ROOM = {
+  floors: [{ x0: -4.9, x1: 4.9, z0: -4.4, z1: 4.35, y: 0 }],
+  people: DP4 ? [
+    { id: 'pl_pupil', noTalk: true, stays: true, char: 'desertkid', colors: { tunic: '#2a3a8a', tunicTrim: '#f2d060' }, tint: '#ffffff', color: '#a8b8f0', speed: 1.0, start: 0, when: school, stops: [
+      L('tk_wait', -2.4, 2.5, -2.0, -3.2, 'stand', [14, 20], { gest: ['nod'] }),
+      L('tk_rack', -3.95, 2.95, -4.7, 2.95, 'draw', [5, 8]),
+    ] },
+  ] : [],
+};
 STORY_GROUP.school.push(...SCHOOL_ROOM.people.map((p) => p.id));
+STORY_GROUP.town.push(...PRACTICE_ROOM.people.map((p) => p.id));
 STORY_GROUP.council.push(...UPPER_ROOM.people.map((p) => p.id));
 // the people who stand on post by design (the tests do not ask them to walk)
 export const ON_POST = new Set(['zc_guard', 'up_guard']);

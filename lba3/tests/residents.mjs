@@ -170,6 +170,7 @@ async function area(label, group, want, place, min = 6, { mixed = false } = {}) 
 
 const DONE6 = { c6_started: true, c6_bridge: true, c6_lhar: true, c6_yorna: true, c6_heat: true, c6_thawed: true, c6_liftReady: true, c6_sword: true, c6_rope: true, c6_trip1: true, c6_trip2: true, c6_up: true, c6_done: true };
 const TRIP1 = { c6_started: true, c6_bridge: true, c6_lhar: true, c6_yorna: true, c6_heat: true, c6_thawed: true, c6_liftReady: true, c6_sword: true, c6_rope: true, c6_trip1: true };
+const TOWN = { room: 'desert', x: 3400 - 70, z: 3.4, a: Math.PI / 2 };   // (DESERT-POLISH-4: between the harbour square and Kesh, under the arch)
 const YARD = { room: 'desert', x: 3444, z: 3, a: 0 }, PLAZA = { room: 'desert', x: 3343.5, z: -71.8, a: -1.5 }, LHAR = { room: 'hamalayi', x: 4290, z: 19.5, a: Math.PI }, CAMP = { room: 'hamalayi', x: 4346, z: -29.5, a: Math.PI };
 const run = (l) => !ONLY || ONLY.test(l);
 
@@ -180,6 +181,7 @@ if (run('chapter 4')) {
   await area('chapter 4, the dig\'s crew', 'dig', 'crew', YARD, 8);
   await area('chapter 4, the School\'s plaza', 'school', 'school', PLAZA, 4);
   await area('chapter 4, the School\'s classroom', 'school', null, { room: 'school' }, 3);
+  await area('chapter 4, Port Ludo and Kesh (DESERT-POLISH-4: the café, the bazaar, the fitter, the washerwoman)', 'town', null, TOWN, 4);
   const all = await ev(() => res('school').filter((n) => !n.def.pending && n.stops.length && n.away !== 'story').length);
   check('chapter 4, the School: at least 6 residents (the plaza and the classroom)', all >= 6, all);
   // the sandstorm (STAGED: Ilka's storms, brought on at once): the crew shelters, and comes back when it has blown over
@@ -209,6 +211,7 @@ if (run('chapter 5')) {
   const p5 = await area('chapter 5 after the order, the dig\'s crew (packing)', 'dig', 'pack', YARD, 6);
   check('chapter 5 after the order: two of the crew have gone with the ferry (Benno, Kasp), six pack up', p5.n === 6 && ['dg_rod', 'dg_dig'].every((id) => p5.away.some((a) => a.startsWith(id + ':story'))), p5);
   await area('chapter 5, the School\'s plaza', 'school', 'school', PLAZA, 4);
+  await area('chapter 5, Port Ludo and Kesh (DESERT-POLISH-4)', 'town', null, TOWN, 4);
 }
 
 // ---------------------------------------------------------------- chapter 6

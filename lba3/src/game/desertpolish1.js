@@ -29,6 +29,11 @@ export const DP1 = (() => { try { return new URLSearchParams(globalThis.location
 //   the old signpost  1.6 m south of the cemetery's back wall (a 0.75 m slot between them)
 //   the café          its solid to the counter's front (he stood 0.3 m into it); the terrace's stools solid
 export const DP1FIX = DP1 && (() => { try { return new URLSearchParams(globalThis.location?.search || '').get('dp1fix') !== 'old'; } catch { return true; } })();
+// DESERT-POLISH-4 (desertpolish4.js DP4, read here on its own: that module imports this one): the café's owner works
+// behind its counter (its walls and counter solid, the room behind them open to her), its awning fades while it stands
+// between the camera and him (desert.js's AWNING-1212) and is walked under; the bazaar's pump gears their own mesh, gone
+// while the pump first runs (dl_bazaar_wet: "the gears have sold"). `?desertpolish4=old`: as before
+const DP4 = DP1FIX && (() => { try { return new URLSearchParams(globalThis.location?.search || '').get('desertpolish4') !== 'old'; } catch { return true; } })();
 
 // the School's three rooms (regions.js AT): the study hall keeps the room id 'school' (saves, Hougo, Ker'aooc)
 export const SCHOOL_FOYER_AT = { x: 5660, z: 0 };
@@ -207,7 +212,14 @@ export function buildPolish1(C) {
     for (let i = 0; i < 6; i++) B.add(cached('dp1-jar', () => lathe([[0.01, 0], [0.1, 0.02], [0.13, 0.14], [0.08, 0.28], [0.09, 0.32]], 8, 0)), [M.clay, M.clay2][i % 2], K.x0 + 0.8 + i * 0.45, g + 1.43 + (i % 2) * 0.6, K.z0 + 0.45);
     // the awning over the terrace, on two posts (stripes along x, sloping down to the square)
     const aw = cached('dp1-awning', () => new THREE.PlaneGeometry(1, 1));
-    for (let i = 0; i < 6; i++) B.add(aw, i % 2 ? M.cream : M.red, K.x0 + (i + 0.5) * w / 6, g + 2.55, K.z1 + 0.8, -Math.PI / 2 - 0.3, 0, 0, w / 6, 1.7, 1);
+    if (DP4) {
+      // (DESERT-POLISH-4: one canvas with its stripes painted, its own mesh, faded while it stands between the camera and
+      //  him (C.awningFade, desert.js AWNING-1212); the camera's volume for it is walked under below)
+      const tex = ctex('dp4-cafe-awning', 192, 32, (x, Wd, Ht) => { for (let i = 0; i < 6; i++) { x.fillStyle = i % 2 ? '#f2e6c8' : '#c84a3a'; x.fillRect(i * Wd / 6, 0, Wd / 6 + 1, Ht); } }, false);
+      const cv = new THREE.Mesh(aw, new THREE.MeshStandardMaterial({ map: tex, roughness: 0.85, side: THREE.DoubleSide }));
+      cv.position.set(cx, g + 2.55, K.z1 + 0.8); cv.rotation.x = -Math.PI / 2 - 0.3; cv.scale.set(w, 1.7, 1); cv.castShadow = true; cv.name = 'café awning'; group.add(cv);
+      if (C.awningFade) { cv.userData.keep = true; C.awningFade(cv); }
+    } else for (let i = 0; i < 6; i++) B.add(aw, i % 2 ? M.cream : M.red, K.x0 + (i + 0.5) * w / 6, g + 2.55, K.z1 + 0.8, -Math.PI / 2 - 0.3, 0, 0, w / 6, 1.7, 1);
     for (const s of [-1, 1]) { const px = cx + s * (w / 2 - 0.2), pz = K.z1 + 1.55; B.add(cyl(0.06, 0.06, 2.35, 6), M.dark, px, g + 1.17, pz); solid({ type: 'cyl', x: px, z: pz, r: 0.1, top: g + 2.3, seeThrough: true, noStand: true }); }
     // one table with two stools on the terrace, west of the fountain
     { const tx = K.x0 + 0.95, tz = K.z1 + 1.35;
@@ -216,10 +228,20 @@ export function buildPolish1(C) {
       solid({ type: 'cyl', x: tx, z: tz, r: 0.48, top: g + 0.77, noStand: true });
       if (DP1FIX) for (const s of [-1, 1]) solid({ type: 'cyl', x: tx, z: tz + s * 0.72, r: 0.17, top: g + 0.42, noStand: true, seeThrough: true }); }   // (DP1-BREAK: the stools had none)
     // the house behind its counter (DP1-BREAK: to the counter's front: it stopped 0.3 m short, and he stood in the counter)
-    if (DP1FIX) solid({ type: 'box', x: cx, z: (K.z0 + K.z1 - 0.1) / 2, hw: w / 2, hd: (d - 0.1) / 2, top: g + h, camSkip: true });
+    if (DP4) {
+      // (DESERT-POLISH-4: the back wall, the side walls and the counter solid, each as drawn; the room behind the counter
+      //  open, where the café's owner works (storylife.js pl_cafe). The counter stands to 2.2 m, as Brosk's stall does
+      //  (desert.js STALL-1212): no jump lands behind it. An old save anywhere in the house still lands outside: its
+      //  whole footprint stays in the square's list for dp1SaneSpot)
+      const wall = (x, z, hw, hd, top, o = {}) => col({ type: 'box', x, z, hw, hd, top, camSkip: true, ...o });
+      wall(cx, K.z0 + 0.15, w / 2, 0.15, g + h);
+      for (const s of [-1, 1]) wall(cx + s * (w / 2 - 0.15), (K.z0 + K.z1 - 0.1) / 2, 0.15, (d - 0.1) / 2, g + h);
+      wall(cx, K.z1 - 0.35, (w - 0.6) / 2, 0.3, g + 2.2, { noStand: true, seeThrough: true });
+      solids.push({ x: cx, z: (K.z0 + K.z1 - 0.1) / 2, hw: w / 2, hd: (d - 0.1) / 2 });
+    } else if (DP1FIX) solid({ type: 'box', x: cx, z: (K.z0 + K.z1 - 0.1) / 2, hw: w / 2, hd: (d - 0.1) / 2, top: g + h, camSkip: true });
     else solid({ type: 'box', x: cx, z: cz - 0.2, hw: w / 2, hd: d / 2 - 0.2, top: g + h });
     occBox('café', K.x0 - 0.1, K.x1 + 0.1, K.z0 - 0.1, K.z1 + 0.1, g - 0.2, g + h + 0.65);   // (to its board's top)
-    occBox('café awning', K.x0, K.x1, K.z1 - 0.05, K.z1 + 1.65, g + 2.2, g + 2.9);
+    occBox('café awning', K.x0, K.x1, K.z1 - 0.05, K.z1 + 1.65, g + 2.2, g + 2.9, DP4);   // (DESERT-POLISH-4: walked under, the canvas fading)
     spots.push([cx, g + h + 0.45, K.z1 + 0.02, 0, 1.5, 2]);   // (its board faces the square: south, +z)
     reads.push({ id: 'cafe', ...W(cx + 0.3, K.z1 + 0.7), r: 1.2 });
     R.dp1Cafe = { keeper: W(cx, K.z0 + 1.2), front: W(cx + 0.3, K.z1 + 0.9) };
@@ -235,7 +257,13 @@ export function buildPolish1(C) {
       const sx = Z.x0 + (i + 0.5) * sw;
       B.add(cached('dp1-stall-aw', () => new THREE.PlaneGeometry(1, 1)), [M.teal, M.cream][i], sx, g + 2.35, (Z.z0 + Z.z1) / 2 + 0.1, -Math.PI / 2 + 0.22, 0, 0, sw - 0.05, d + 0.4, 1);
       B.add(bbox(sw - 0.4, 0.8, 0.8, 0.03, 1), M.wood, sx, g + 0.4, Z.z1 - 0.6);   // the trestle table
-      if (i === 0) { for (let k = 0; k < 3; k++) B.add(cached('dp1-gear', () => new THREE.CylinderGeometry(0.2, 0.2, 0.06, 10)), M.iron, sx - 0.4 + k * 0.4, g + 0.84, Z.z1 - 0.55); B.add(cyl(0.05, 0.05, 1.0, 6), M.brass, sx, g + 0.86, Z.z1 - 0.85, 0, 0, Math.PI / 2); }
+      if (i === 0 && DP4) {
+        // (DESERT-POLISH-4: the gears and the shaft their own small group, R.dp1Gears: sold while the pump first runs)
+        const G4 = new THREE.Group(); G4.name = 'dp1 gears'; group.add(G4);
+        for (let k = 0; k < 3; k++) { const m = new THREE.Mesh(cached('dp1-gear', () => new THREE.CylinderGeometry(0.2, 0.2, 0.06, 10)), M.iron); m.position.set(sx - 0.4 + k * 0.4, g + 0.84, Z.z1 - 0.55); m.castShadow = true; G4.add(m); }
+        const sh = new THREE.Mesh(cyl(0.05, 0.05, 1.0, 6), M.brass); sh.position.set(sx, g + 0.86, Z.z1 - 0.85); sh.rotation.z = Math.PI / 2; G4.add(sh);
+        R.dp1Gears = G4;
+      } else if (i === 0) { for (let k = 0; k < 3; k++) B.add(cached('dp1-gear', () => new THREE.CylinderGeometry(0.2, 0.2, 0.06, 10)), M.iron, sx - 0.4 + k * 0.4, g + 0.84, Z.z1 - 0.55); B.add(cyl(0.05, 0.05, 1.0, 6), M.brass, sx, g + 0.86, Z.z1 - 0.85, 0, 0, Math.PI / 2); }
       else { for (let k = 0; k < 3; k++) B.add(jar, [M.clay, M.clay2][k % 2], sx - 0.4 + k * 0.4, g + 0.8, Z.z1 - 0.6); B.add(bbox(0.5, 0.12, 0.5, 0.02, 1), M.cloth, sx + 0.1, g + 0.86, Z.z1 - 1.0); }
       solid({ type: 'box', x: sx, z: Z.z1 - 0.6, hw: (sw - 0.4) / 2, hd: 0.42, top: g + 0.85, noStand: true });
     }
