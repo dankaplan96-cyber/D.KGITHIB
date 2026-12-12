@@ -31,6 +31,7 @@ import { esmerShuttle } from './shuttle.js';
 import { occOf } from '../engine/occlude.js';
 import { mergeStatic } from '../engine/merge.js';
 import { SIGNS613 } from './signs613.js';
+import { CP1 } from './citadelpolish1.js';   // (CITADEL-POLISH-1: the trolley clear of the tool cart)
 import { armCols } from './signcol.js';   // (WORLD-SENSE P229: the signpost's arms)
 
 // the platform: east of the town over the bay (the shore is at x ≈ −26 at ground level 2.3 m)
@@ -300,7 +301,9 @@ export function buildSpaceport(root, physics, W) {
   // --- by the pad's far side: luggage trolleys, cargo for the next flight, a hand cart and a crate stack
   put((kk) => P.luggageTrolley(kk, { seed: 1 }), 1.2, 34.6, 0.35);
   put((kk) => P.luggageTrolley(kk, { seed: 2, load: 2 }), 10.4, 34.4, -0.5);
-  put((kk) => P.luggageTrolley(kk, { seed: 5 }), 9.6, 47.6, 2.6);
+  // (CITADEL-POLISH-1: at (9.6, 47.6) it stood 0.6 m from the tool cart (PORT.tools, 8.9, 46.1), the two askew: a 58° slot
+  //  he was held in (HEAD-613's open note, 8.76, 47.07). 1.3 m further along the rail, the way between them his width and more)
+  if (CP1) put((kk) => P.luggageTrolley(kk, { seed: 5 }), 10.3, 48.7, 2.6); else put((kk) => P.luggageTrolley(kk, { seed: 5 }), 9.6, 47.6, 2.6);
   f.at(11.9, Y, 28.3, 0.1, () => { P.cargoCrate(f, { w: 1.0, h: 0.85, d: 1.0, color: '#3f6a8a' }); f.at(0, 0.85, 0, 0.2, () => P.cargoCrate(f, { w: 0.8, h: 0.7, d: 0.8, color: '#c8762f' })); });
   physics.add({ type: 'box', x: 11.9, z: 28.3, hw: 0.55, hd: 0.55, rot: 0.1, top: Y + 1.55, noStand: true });
   f.at(10.4, Y, 28.1, -0.2, () => P.crate(f, 0.7));

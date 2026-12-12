@@ -22,6 +22,7 @@ import { P117, geo117, tint117 } from './props117.js';   // (ORDER-117: the yard
 import { STALL_OUT612 } from './px612.js';
 import { HEAD613B } from './head613.js';   // (HEAD-613 part 2: two heat posts out from under the awning and the eave, HEAT613B below)
 import { geo613, mat613, K138 } from './props613.js';   // (PROPS-138B: ORDER-138's radio, well, pots, heat posts and awning poles; ?props138b=old: the code-built ones)   // (PX-612 #5: Pippa's stall out past the project's tape ring round the well)
+import { CP1 } from './citadelpolish1.js';   // (CITADEL-POLISH-1: a heat post out of a window's flower box; the fronts' openings kept for the door plates)
 import { AWNING317, KNOB_IN, knobGeo, ringGeo, rodGeo, capH, capGeo, blockGeo, site } from './fittings.js';   // (AWNING-317: the poles' and posts' fittings)
 const AWNING304_OLD = typeof location !== 'undefined' && /[?&]awning304=old\b/.test(location.search);   // (AWNING-304: the awnings' corner poles, below)
 
@@ -644,6 +645,7 @@ export function buildTown(scene, W) {
     const dz = built[i].door.z, dx = built[i].door.x;
     const door = { x: hd.x + Math.sin(hd.ry) * dz + Math.cos(hd.ry) * dx, z: hd.z + Math.cos(hd.ry) * dz - Math.sin(hd.ry) * dx };
     const info = { x: hd.x, z: hd.z, ry: hd.ry, w: hd.w, d: hd.d, g, door, id: hd.id };
+    if (CP1) { info.doorLx = dx; info.front = built[i].fit.openings.filter((e) => e.side === 'front'); if (hd.awning) info.awning = { w: hd.awningW ?? 2.6, x: hd.awningX ?? 0 }; }   // (CITADEL-POLISH-1: the front's openings, in the house's own x, seen from outside)
     if (lift > 0) raised.push(info.terrace = terraceOf(H, hd, g0, g));
     const fit = lift > 0 ? { ...built[i].fit, base: g0 - TERRACE_FOOT - (g - 0.05) } : built[i].fit;   // (its terrace's foot under the street)
     fitAdd({ region: 'citadel', name: 'house ' + hd.id, x: hd.x, z: hd.z, ry: hd.ry, oy: g - 0.05, ...fit });
@@ -907,7 +909,14 @@ export function buildTown(scene, W) {
       const nx = Math.sin(hs.ry), nz = Math.cos(hs.ry), y = H(hs.door.x, hs.door.z), o = (HEAT613B[hd.id] ?? HEAT_POST_OUT) - 0.75;
       const at = (s) => [hs.door.x + nx * o - nz * s, hs.door.z + nz * o + nx * s];
       const free = ([x, z]) => !physics.near(x, z).some((c) => c.enabled && c.top > y + 0.2 && physics._inside(c, x, z, HEAT_POST_R));
-      return HEAT_POST_SIDES.map(at).find(free) ?? at(HEAT_POST_SIDES[0]);
+      // (CITADEL-POLISH-1: a window's flower box hangs 0.31 m out of the wall, 0.7-1.1 m up, and is no solid: the post,
+      //  0.45 m out, stood in it at the water office, the neighbours' and the pharmacy. A side whose post would stand
+      //  before a boxed window is not free; a post further out than the box (HEAT613B) is not asked. ?citadelpolish1=old)
+      const boxes = CP1 && o + 0.75 < 0.7 ? (hs.front || []).filter((e) => e.kind === 'window' && e.box) : [];
+      const clear = (s) => { const lx = (hs.doorLx ?? 0) - s; return !boxes.some((e) => lx + HEAT_POST_R + 0.08 > e.x0 && lx - HEAT_POST_R - 0.08 < e.x1); };
+      const pos = at(HEAT_POST_SIDES.find((s) => clear(s) && free(at(s))) ?? HEAT_POST_SIDES.find((s) => free(at(s))) ?? HEAT_POST_SIDES[0]);
+      if (CP1) hs.heat = pos;
+      return pos;
     }),
     [W.stall.x + Math.cos(W.stall.a) * 2.3, W.stall.z - Math.sin(W.stall.a) * 2.3],
   ]);

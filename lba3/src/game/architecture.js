@@ -202,7 +202,7 @@ export function buildHouse(opts) {
           const sh = mesh(new THREE.BoxGeometry(op.w / 2, op.h + 0.04, 0.05), plain(o.shutters, 0.8), hinge, sx * op.w / 4, 0, 0.02);
           for (let k = -2; k <= 2; k++) mesh(new THREE.BoxGeometry(op.w / 2 - 0.06, 0.03, 0.02), plain(shade(o.shutters, 0.8), 0.8), sh, 0, k * op.h * 0.18, 0.035);
         }
-        if (op.y > 0.9 && r() < 0.75 && sd.name !== 'back') { flowerBox(panel, op.x, op.y - 0.14, T + 0.2, op.w + 0.1, r); e.y0 = op.y - 0.22; }
+        if (op.y > 0.9 && r() < 0.75 && sd.name !== 'back') { flowerBox(panel, op.x, op.y - 0.14, T + 0.2, op.w + 0.1, r); e.y0 = op.y - 0.22; e.box = true; }   // (CITADEL-POLISH-1: e.box, for the heat post's place, town.js)
       } else {
         // the door: wood planks recessed in the opening, stone arch surround, step
         ext(sd.name, 'door', op.x - op.w / 2 - 0.16, op.x + op.w / 2 + 0.16, op.y, op.y + op.h + 0.16);

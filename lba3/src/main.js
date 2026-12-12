@@ -69,6 +69,7 @@ import { buildTownLife } from './game/townlife.js';
 import { Resident, Remarks } from './game/walkers.js';
 import { TownReact613 } from './game/townreact613.js';   // (MAGIC-1: the town answers what he does; ?magic613a=old)
 import { buildCityDressing } from './game/citydress.js';
+import { buildCitadelPolish1 } from './game/citadelpolish1.js';   // (CITADEL-POLISH-1: the door plates; ?citadelpolish1=old)
 import { buildCitadelContainers, buildRegionContainers, ContainerCues } from './game/containers.js';
 import { buildRegionDress139 } from './game/dress139world.js';
 import { buildRegionNature142 } from './game/nature142world.js';
@@ -535,6 +536,7 @@ class Game {
       timed('townlife', () => buildTownLife(this.world.root, P, this.world));
       timed('containers', () => buildCitadelContainers(this.world.root, P, this.world));   // (before the dressing: it keeps clear of them)
       timed('citydress', () => buildCityDressing(this.world.root, P, this.world));
+      timed('citadelpolish1', () => buildCitadelPolish1(this.world.root, this.world));
       // (the wizard's tent and the asylum's block-house stand on Citadel; their rooms are built when needed)
       timed('wizards', () => buildWizardTent(S, P, this.world));
       timed('lba1', () => buildLba1Door(S, P));
