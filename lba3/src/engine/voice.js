@@ -772,6 +772,7 @@ const TD_OLD = typeof location !== 'undefined' && /[?&]talkdelay268=old\b/.test(
 // Expressive voice, as before
 const V302_OLD = typeof location !== 'undefined' && /[?&]voice302=old\b/.test(location.search);
 const quietUndubbed = () => !V302_OLD && REAL && !!DUB_URL;
+const WPA2_OLD = typeof location !== 'undefined' && /[?&]wpa2=old\b/.test(location.search);   // (WORLD-POLISH A2: bgNext)
 export const talkDelayOld = () => TD_OLD;
 let RANGES = null;            // does the host answer a byte range with 206: null (not known yet), true, false (it sent the whole pack)
 const PROBE = new Map();      // pack id -> the first ranged ask of it while the host's answer is not known (the others wait)
@@ -886,7 +887,13 @@ function bgNext() {
   BG.busy = 'idle';
   const ch = BG.ch;
   idle().then(() => {
-    if (BG.busy !== 'idle' || BG.ch !== ch) return;
+    // (WORLD-POLISH A2, the owner 12.12: "in chapter 4 nobody talks until the page is refreshed". The chapter changed
+    //  while this waited for an idle moment (chapter 3's last packs, the ferry to the desert): it returned and left
+    //  BG.busy at 'idle' for good, so no pack of the new chapter was ever fetched ahead and each line asked for its own
+    //  bytes, late, past DUB_WAIT: silent, its text alone. The wait is let go now and the new chapter's queue goes on.
+    //  `?wpa2=old`: as before)
+    if (WPA2_OLD) { if (BG.busy !== 'idle' || BG.ch !== ch) return; }
+    else { if (BG.busy !== 'idle') return; if (BG.ch !== ch) { BG.busy = null; bgNext(); return; } }
     BG.busy = null;
     if (URGENT > 0) return;   // (called again when the line is in)
     const left = BG.q.filter((pk) => !PACKS.has(pk.id) && !PROBE.has(pk.id));   // (a pack a line's range is asking for on a host not known yet: it may come whole)
