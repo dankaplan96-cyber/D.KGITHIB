@@ -87,7 +87,7 @@ export function dp1SaneSpot(R, at, ox, oz) {
 }
 
 // ------------------------------------------------------------------ painted boards (one texture, one merged mesh)
-const BOARDS = [['#6a4a2a', '#f4e2b0', 'PORT LUDO'], ['#4a5a6a', '#e8eef2', 'KESH'], ['#7a3a2a', '#f8e8c8', 'CAFÉ'], ['#2f5a6a', '#f2ead0', 'BAZAAR'], ['#5a5248', '#ece4d4', 'IN MEMORY'], ['#2f4a6a', '#f0e8d0', 'SCHOOL OF MAGIC']];
+const BOARDS = [['#6a4a2a', '#f4e2b0', 'PORT LUDO'], ['#4a5a6a', '#e8eef2', 'KESH'], ['#7a3a2a', '#f8e8c8', 'CAFÉ'], ['#2f5a6a', '#f2ead0', 'BAZAAR'], ['#5a5248', '#ece4d4', 'IN MEMORY'], ['#2f4a6a', '#f0e8d0', 'SCHOOL OF MAGIC'], ['#3a5a7a', '#f2ecd8', "PUPILS' DORMITORY"]];
 const boardsTex = () => ctex('dp1-boards', 256, 64 * BOARDS.length, (x, W, H) => {
   const h = H / BOARDS.length;
   BOARDS.forEach(([bg, fg, text], i) => { const y = i * h; x.fillStyle = bg; x.fillRect(0, y, W, h);
@@ -258,6 +258,9 @@ export function buildPolish1(C) {
       for (let k = 0; k < n; k++) { const t = (k + 0.5) / n, x = ax + (bx - ax) * t, z = az + (bz - az) * t; B.add(bbox(0.7, 0.08, 0.55, 0.03, 1), M.stone, x + ((k * 7) % 3 - 1) * 0.12, H(x, z) + 0.01, z, 0, Math.atan2(bx - ax, bz - az) + ((k * 5) % 3 - 1) * 0.15, 0); }
     }
   }
+  // the great hall in the pool is the pupils' dormitory (the owner, 12.12: the one face is the School's; the hall reads as
+  // the dorms, not a second school): its painted name on the front wall, west of the shut door (desertold.js HALL)
+  { const hx = -67.8, fz = -61.7 - 7.02 / 2, sill = H(hx, fz - 1.2) + 0.05; spots.push([hx - 3.1, sill + 2.3, fz - 0.03, Math.PI, 2.4, 6]); }
   boards(group, spots);
   const opens = [{ x: -77.0, z: 3.6 }, { x: -6.3, z: -16.2 }, { x: -2.0, z: -11.0 }, { x: STEPS.x0 - 1.0, z: STEPS.z }];
   R.dp1 = { solids, opens, square: W(-78.6, 1.0), fountain: W(FOUNTAIN.x, FOUNTAIN.z), cafe: W((CAFE.x0 + CAFE.x1) / 2 + 0.3, CAFE.z1 + 0.9), bazaar: W((BAZAAR.x0 + BAZAAR.x1) / 2, BAZAAR.z1 + 1.0), arch: W(ARCH.x, (ARCH.z0 + ARCH.z1) / 2), cemetery: W(-6.3, -16.2), stepsTop: W(STEPS.x0 - 1.0, STEPS.z), stepsFoot: W(STEPS.x1 + 0.6, STEPS.z), westGate: W(CEMETERY.x0 + 0.8, STEPS.z), eastGate: W(CEMETERY.x1 + 0.9, -15.2), pathEnd: W(3.6, -2.6) };

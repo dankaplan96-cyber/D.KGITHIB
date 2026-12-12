@@ -46,7 +46,7 @@ import { AWNING317, KNOB_IN, knobGeo, capGeo, capH, site } from './fittings.js';
 import { POLE512_OLD } from './signface512.js';   // (POLE-512: the wind pump's legs end under its deck)
 import { Plume } from '../engine/softfx.js';
 import { dressCamp, dressPost, tinted, tintedBatch, Wd } from './desertdress.js';
-import { buildPolish1, dp1Height, dp1Clear } from './desertpolish1.js';   // (DESERT-POLISH-1: the harbour square, the cemetery and the School's side path; ?desertpolish1=old)
+import { buildPolish1, dp1Height, dp1Clear, dp1SaneSpot } from './desertpolish1.js';   // (DESERT-POLISH-1: the harbour square, the cemetery and the School's side path; ?desertpolish1=old)
 import { buildOldPlaces, pavedAt, rillAt, coveAt, OLD_ROCKS, COURT, COURT_ROCKS, courtAt, courtClear, schoolDoorwayAt, SCHOOL_DOOR } from './desertold.js';
 import { buildTestStand, buildSteamDrive } from './teststand.js';
 import { D73, PORT_LUDO, BALDINO, pierSignTex, oldBoards } from './desert73.js';   // (DESERT-73, ?desert73=new: Port Ludo, the Hacienda)
@@ -1886,6 +1886,7 @@ export function* buildDesertSteps(scene, physics) {
   buildOldPlaces({ R, B, col, H, W, palm: staticPalm, signAt, group, terrain: physics.terrain });
   buildPolish1({ R, B, col, H, W, palm: staticPalm, signAt, group });   // (DESERT-POLISH-1, desertpolish1.js)
   if (R.dp1Reads) R.reads.push(...R.dp1Reads);
+  R.saneSpot = (at) => dp1SaneSpot(R, at, ox, oz);   // (DESERT-POLISH-1: an old save standing where the square's or the cemetery's things stand now: Game.applySave)
   if (BU70) { buildBu70Places({ R, B, col, H, W, group, terrain: physics.terrain }); R.reads.push(...R.bu70.reads); }   // (BU-70: the temple's upper hall, the old landing pad)
   if (E202) { buildEsmerPlaces({ R, B, col, H, W }); R.reads.push(...R.e202.reads); }   // (ESMERBASE-202, ?esmer202=old turns it off: the mesa's top, the climb, the base's ways in)
   plantShrubs();   // (TREES-1: every building registered now)
