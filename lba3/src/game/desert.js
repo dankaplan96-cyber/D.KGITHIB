@@ -48,7 +48,7 @@ import { Plume } from '../engine/softfx.js';
 import { dressCamp, dressPost, tinted, tintedBatch, Wd } from './desertdress.js';
 import { buildPolish1, dp1Height, dp1Clear, dp1SaneSpot } from './desertpolish1.js';
 import { buildPolish2, dp2SaneSpot } from './desertpolish2.js';
-import { DP3, offLimits, shrubPatch } from './desertpolish3.js';   // (DESERT-POLISH-3: the island as a few clear masses; ?desertpolish3=old)   // (DESERT-POLISH-2: the dorm garden, the Hacienda's telescope and guest wing, Temple-Park's kiosk; ?desertpolish2=old)   // (DESERT-POLISH-1: the harbour square, the cemetery and the School's side path; ?desertpolish1=old)
+import { DP3, offLimits, shrubPatch, buildPolish3, dp3SaneSpot } from './desertpolish3.js';   // (DESERT-POLISH-3: the island as a few clear masses; ?desertpolish3=old)   // (DESERT-POLISH-2: the dorm garden, the Hacienda's telescope and guest wing, Temple-Park's kiosk; ?desertpolish2=old)   // (DESERT-POLISH-1: the harbour square, the cemetery and the School's side path; ?desertpolish1=old)
 import { buildOldPlaces, pavedAt, rillAt, coveAt, OLD_ROCKS, COURT, COURT_ROCKS, courtAt, courtClear, schoolDoorwayAt, SCHOOL_DOOR } from './desertold.js';
 import { buildTestStand, buildSteamDrive } from './teststand.js';
 import { D73, PORT_LUDO, BALDINO, pierSignTex, oldBoards } from './desert73.js';   // (DESERT-73, ?desert73=new: Port Ludo, the Hacienda)
@@ -375,16 +375,27 @@ function rockAt(x, z, h, slope) {
   if (clear <= 0) return old;
   // (near a place the outcrops shrink, their edge kept crisp, rather than fading: a half weight smeared the texture)
   if (DP3 && !offLimits(x, z)) {
-    // (DESERT-POLISH-3: outcrops only where a rock mass is, the original's high ground or a real slope; on flat sand the
-    //  noise's crossings were one-point grey diamonds and triangles. Its finest term, one-metre blobs, is left out)
-    const mass = Math.max(ridgeAt(x, z), smoothstep(0.3, 0.6, slope));
-    const o3 = outcropBroad(x, z) + 0.3 * smoothstep(1, 8, h) + 0.45 * smoothstep(0.15, 0.7, slope) - 0.35 - 1.5 * (1 - clear) - 1.2 * (1 - mass);
-    // (and the original's rock masses whole, top and all, not a grey ring round a sandy dome: above 6.5 m, and every
-    //  knoll's crown, standing 1.2 m or more over the ground 7 m round it; our places, which `clear` keeps out, stay)
-    const oh = origH(x, z);
-    let ring = 0; for (let k = 0; k < 8; k++) ring += origH(x + 7 * Math.cos(k * 0.785), z + 7 * Math.sin(k * 0.785));
-    const knoll = smoothstep(0.9, 1.5, oh - ring / 8) * smoothstep(2, 3, oh);
-    return Math.max(old, clear * smoothstep(0.5, 0.95, slope), smoothstep(-0.08, 0.08, o3), clear * Math.max(smoothstep(5.5, 6.5, oh), knoll));
+    // (DESERT-POLISH-3: outcrops only where a rock mass is, the original's high ground or a steep slope; on flat sand the
+    //  noise's crossings were one-point grey diamonds and triangles, and on a gentle walkable slope a grey tongue down
+    //  the sand. Its finest term, one-metre blobs, is left out)
+    const oh = origH(x, z), steep = smoothstep(0.45, 0.8, slope) * Math.max(smoothstep(2.5, 4, oh), smoothstep(0.95, 1.25, slope)), rg = ridgeAt(x, z), mass = Math.max(rg, steep);   // (a steep bank on the low plain only from a cliff's slope up)
+    const o3 = outcropBroad(x, z) + 0.3 * smoothstep(1, 8, h) + 0.45 * smoothstep(0.15, 0.7, slope) - 0.35 - 1.5 * (1 - clear) - 1.2 * (1 - mass) - 0.6 * (1 - steep) * (1 - rg);
+    // (and the original's rock masses whole, top and all, not a grey ring round a sandy dome nor sand holes inside the
+    //  rock: above 6.5 m; inside its high ground (5 m and more at the point and 3 m round it); and the crown of a knoll of
+    //  that high ground (4.5 m and more, 1 m over the ground 7 m round it in every direction, so a long crest is not one).
+    //  Our places, which `clear` keeps out, stay)
+    let low = Infinity; for (let k = 0; k < 8; k++) low = Math.min(low, oh - origH(x + 7 * Math.cos(k * 0.785), z + 7 * Math.sin(k * 0.785)));
+    const inner = smoothstep(4.5, 5.5, Math.min(oh, origH(x + 3, z), origH(x - 3, z), origH(x, z + 3), origH(x, z - 3)));
+    const knoll = smoothstep(0.7, 1.2, low) * smoothstep(4.0, 4.5, oh);
+    // (a dip or gully in the high ground, its rim 5 m and more at 5 or 9 m in five of eight directions or more, is the mass's, not a sand hole in it)
+    let rim = 0; for (let k = 0; k < 8; k++) { const c = Math.cos(k * 0.785), s = Math.sin(k * 0.785);
+      rim += smoothstep(4.5, 5.2, Math.max(origH(x + 5 * c, z + 5 * s), origH(x + 9 * c, z + 9 * s))); }
+    const hole = smoothstep(3.5, 5, rim) * smoothstep(3, 4, oh);
+    // (a steep bank alone, on ground the original has gentle and low, is a sand crease, not rock: no grey line on it)
+    const os = Math.hypot(origH(x + 3, z) - origH(x - 3, z), origH(x, z + 3) - origH(x, z - 3)) / 6;   // (over 6 m: a bank, not a crease)
+    const bank = Math.max(rg, smoothstep(0.3, 0.55, os) * Math.max(smoothstep(2.5, 4, oh), smoothstep(0.95, 1.25, slope)));
+    const old3 = smoothstep(0.75, 1.3, slope) * bank + (h > 10.5 ? 0.45 : 0);
+    return Math.max(old3, clear * smoothstep(0.6, 1.0, slope) * bank, smoothstep(-0.08, 0.08, o3), clear * Math.max(smoothstep(5.5, 6.5, oh), inner, knoll, hole));
   }
   const out = outcropNoise(x, z) + 0.3 * smoothstep(1, 8, h) + 0.45 * smoothstep(0.15, 0.7, slope) - 0.35 - 1.5 * (1 - clear);
   return Math.max(old, clear * smoothstep(0.5, 0.95, slope), smoothstep(-0.06, 0.06, out));
@@ -404,7 +415,8 @@ function colorFn(x, z, h, slope, c) {
   if (DP3 && !offLimits(x, z)) c.lerp(COL.rockTop, 0.6 * smoothstep(9.75, 11.25, h));   // (DESERT-POLISH-3: faded in, not a hard line at 10.5 m)
   else if (h > 10.5) c.lerp(COL.rockTop, 0.6);   // (the original's ridge top)
   const rk = rockAt(x, z, h, slope);   // (CLOUD_ORDERS 13: the rock's colour where its texture is, so the outcrops read grey)
-  if (rk > 0.3) c.lerp(COL.rock, smoothstep(0.3, 0.5, rk));   // (a short ramp: the texture's own edge is crisp, at ~0.45)
+  if (DP3 && !offLimits(x, z)) { if (rk > 0.2) c.lerp(COL.rock, smoothstep(0.2, 0.7, rk)); }   // (DESERT-POLISH-3: a softer ramp, so a slope's patch does not end in a hard 1 m triangle)
+  else if (rk > 0.3) c.lerp(COL.rock, smoothstep(0.3, 0.5, rk));   // (a short ramp: the texture's own edge is crisp, at ~0.45)
   const pv = pavedAt(x, z);
   if (pv > 0) c.lerp(COL.pave, pv * 0.85);   // (the School's plaza and rim walk, the compound's yard)
   const kp = keshPave(x, z);
@@ -1956,7 +1968,9 @@ export function* buildDesertSteps(scene, physics) {
   if (BU70) { buildBu70Places({ R, B, col, H, W, group, terrain: physics.terrain }); R.reads.push(...R.bu70.reads); }   // (BU-70: the temple's upper hall, the old landing pad)
   if (E202) { buildEsmerPlaces({ R, B, col, H, W }); R.reads.push(...R.e202.reads); }   // (ESMERBASE-202, ?esmer202=old turns it off: the mesa's top, the climb, the base's ways in)
   buildPolish2({ R, B, col, H, W, group });   // (DESERT-POLISH-2, desertpolish2.js: after every other place, so nothing else moves)
+  buildPolish3({ R, B, col, H, W, group });   // (DESERT-POLISH-3, desertpolish3.js: Temple Park's gate and well in section 67, the dig's gate board)
   { const s1 = R.saneSpot; R.saneSpot = (at) => s1(at) || dp2SaneSpot(R, at, ox, oz); }
+  { const s2 = R.saneSpot; R.saneSpot = (at) => s2(at) || dp3SaneSpot(R, at, ox, oz); }
   plantShrubs();   // (TREES-1: every building registered now)
   placeRocks();   // (CLOUD_ORDERS 13: the rocks and the new scree, likewise)
   // (DOORS-1: Kesh's houses and the post's cabins say "Locked." where they lead nowhere; Tarra's door and the
