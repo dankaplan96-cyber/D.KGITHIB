@@ -49,6 +49,11 @@ const LAWN_WOB = 0.1;   // (m: the edge's wobble by the grass tile's brightness,
 // point (Terrain._edgeChannels). Off: no attribute, no work, the shader's text as before. Where LAWN-EDGES' own paving
 // line runs (Citadel's streets, vEdge), its cut (EDGE_CUT) still decides, as before.
 // (ROCK-EDGES, the user's pick 26.11: smooth rock and paving edges are the default; ?rockedge=old brings back the old split)
+// DP1-BREAK (docs/world-polish.md "Desert Island", FEEDBACK-REGISTRY row 332): a splat weight that is NaN (a place's
+// mask divided 0 by 0) is dropped at the point, and a point left with no weight is the base ground: a NaN
+// drew the ground pure black over a metre round it (Desert Island's cemetery, a black bar along its east wall).
+// `?dp1fix=old`: as before.
+const SPLAT_NAN = (() => { try { return new URLSearchParams(globalThis.location?.search || '').get('dp1fix') !== 'old'; } catch { return true; } })();
 export const ROCK_EDGE = (() => { try { return new URLSearchParams(globalThis.location?.search || '').get('rockedge') !== 'old'; } catch { return true; } })();
 const ROCK_WOB = 0.1, PAVE_WOB = 0.1;   // (m: the rock's edge wobbled by the rock tile's brightness about its mean (uRockMid), the paving's by the grass tile's; 0.25 drew the granite's dark specks as a dotted fringe outside the line)
 const RB = (0.25 + ROCK_WOB).toFixed(3), PB = (0.25 + PAVE_WOB).toFixed(3);   // (m: beyond these on the outer side the cut is 0 whatever the wobble)
@@ -305,6 +310,7 @@ export class Terrain {
     const spl2 = new Float32Array(n * n);
     const edg = new Int16Array(n * n * 2).fill(32767), e = [EDGE_OFF, 0], q16 = (v) => Math.round(Math.max(-1, Math.min(1, v / EDGE_RANGE)) * 32767);
     const w = [0, 0, 0, 0, 0];
+    this.nanSplat = 0;   // (DP1-BREAK: the points whose splat had a NaN weight, dropped: tests/desert-polish1-break.mjs)
     const slopes = (LAWN_EDGE || ROCK_EDGE) && this.splatFn ? new Float32Array(n * n) : null;   // (LAWN-EDGES-2, ROCK-EDGES: for the fine samples)
     const c = new THREE.Color();
     for (let j = 0; j < n; j++) {
@@ -319,6 +325,7 @@ export class Terrain {
         col[k * 3] = c.r; col[k * 3 + 1] = c.g; col[k * 3 + 2] = c.b;
         if (this.splatFn) {
           this.splatFn(x, z, h, slope, w);
+          if (SPLAT_NAN) { let bad = 0; for (let q = 0; q < 5; q++) if (w[q] !== w[q]) { w[q] = 0; bad = 1; } if (bad) { this.nanSplat++; if (!(w[0] + w[1] + w[2] + w[3] + w[4] > 0)) w[1] = 1; } }   // (DP1-BREAK)
           const sum = w[0] + w[1] + w[2] + w[3] + w[4] || 1;
           for (let q = 0; q < 4; q++) spl[k * 4 + q] = w[q] / sum;
           spl2[k] = w[4] / sum;

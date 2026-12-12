@@ -37,7 +37,7 @@ import { WEDGE612 } from './wedge612.js';   // (WEDGE-612: the yard's crate squa
 import { geo613, mat613, K138 } from './props613.js';   // (PROPS-613: ORDER-130's jars, barrels, sacks and troughs; ?props130=old: the code-built ones. PROPS-138B: ORDER-138's crate; ?props138b=old)
 import { KEY141 } from './vehicles141.js';
 import { DP2 } from './desertpolish2.js';   // (DESERT-POLISH-2: the plain wall's collider at its face)
-import { DP1, dp1Pave } from './desertpolish1.js';   // (DESERT-POLISH-1: one stone face; ?desertpolish1=old)   // (VEHICLES-141: the hand cart by house S40; ?vehicles141=old: the code-built one)
+import { DP1, DP1FIX, dp1Pave } from './desertpolish1.js';   // (DESERT-POLISH-1: one stone face; ?desertpolish1=old)   // (VEHICLES-141: the hand cart by house S40; ?vehicles141=old: the code-built one)
 
 // ------------------------------------------------------------------ the places (local metres, desert.js's frame)
 // the School's mask (body 43): its centre, and the way it faces (east, +x: the hall and the plaza lie south and east of it)
@@ -483,7 +483,9 @@ export function buildOldPlaces(C) {
     fitAdd({ region: 'desert', name: 'the school mask', x: W(S.x, S.z).x, z: W(S.x, S.z).z, ry: S.ry, oy: g, w: S.w, d: S.d, base: -0.4, plinth: 0.2, floor: 0, steps: 0.6, openings: [{ side: 'front', kind: 'door', x0: -1.05, x1: 1.05, y0: 0, y1: 2.6 }] });
     C.schoolSpot = { x: dx, z: dz };
     // twelve years on: the School's board at the valley's mouth, where the way up from the coast comes in
-    C.signAt('SCHOOL OF MAGIC', -7.2, -21.0, Math.PI, '#6a4a2a');   // (on the valley's west side: the floor stays clear)
+    // (DP1-BREAK: 1.6 m further south with the cemetery: its south wall stood 0.9 m behind the board, a 0.75 m slot between
+    //  them that he squeezed into and stuck in)
+    C.signAt('SCHOOL OF MAGIC', -7.2, DP1FIX ? -22.6 : -21.0, Math.PI, '#6a4a2a');   // (on the valley's west side: the floor stays clear)
   }
   // ================================================================ the pupils' yard behind the School: Tali's court (P83)
   // (COURT above: the old court's walls, moved with it. Two whitewashed blocks as the pool mask's (bodies 46, which stay

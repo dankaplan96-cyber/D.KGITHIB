@@ -2003,7 +2003,7 @@ export function* buildDesertSteps(scene, physics) {
     if (text === 'SCHOOL OF MAGIC') R.reads.push({ id: 'school', ...W(x + s * 1.1, z + c * 1.1), r: 1.5 });   // (from its painted east face)
   };
   buildOldPlaces({ R, B, col, H, W, palm: staticPalm, signAt, group, terrain: physics.terrain });
-  buildPolish1({ R, B, col, H, W, palm: staticPalm, signAt, group });   // (DESERT-POLISH-1, desertpolish1.js)
+  buildPolish1({ R, B, col, H, W, palm: staticPalm, signAt, group, terrain: physics.terrain });   // (DESERT-POLISH-1, desertpolish1.js)
   if (R.dp1Reads) R.reads.push(...R.dp1Reads);
   R.saneSpot = (at) => dp1SaneSpot(R, at, ox, oz);   // (DESERT-POLISH-1: an old save standing where the square's or the cemetery's things stand now: Game.applySave)
   if (BU70) { buildBu70Places({ R, B, col, H, W, group, terrain: physics.terrain }); R.reads.push(...R.bu70.reads); }   // (BU-70: the temple's upper hall, the old landing pad)
