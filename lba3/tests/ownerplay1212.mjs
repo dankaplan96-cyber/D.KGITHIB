@@ -41,14 +41,14 @@ const SIDES = process.env.SIDE === 'old' ? ['old'] : process.env.SIDE === 'new' 
 const fxAll = (f) => JSON.parse(fs.readFileSync(path.join(HERE, 'fixtures/campaign', f + '.save.json'), 'utf8')).origins.flatMap((o) => o.localStorage);
 const fx = (f) => fxAll(f).find((kv) => kv.name === 'lba3_save_v1').value;
 
-async function boot(q, fixture, { voice } = {}) {
+async function boot(q, fixture, { voice, save } = {}) {
   const L = await launch({ width: 1280, height: 720 });
   const { page, context } = L;
   if (voice) await voice(context);
   await context.addInitScript(() => { window.LBA_EN_ONLY = true; });
   await open(page, q);
   const kv = fxAll(fixture);
-  await page.evaluate((kv) => { for (const { name, value } of kv) if (/^lba3_save_v1$|^sunshard_settings_v1$/.test(name)) localStorage.setItem(name, value); }, kv);
+  await page.evaluate(({ kv, save }) => { for (const { name, value } of kv) if (/^lba3_save_v1$|^sunshard_settings_v1$/.test(name)) localStorage.setItem(name, value); if (save) localStorage.setItem('lba3_save_v1', save); }, { kv, save });
   await page.evaluate(async () => {
     const G = game; G.testFreeze = false; G.startContinue(); const t0 = performance.now();
     while ((G._loadingAreas || G.state !== 'play' || G.trans) && performance.now() - t0 < 300000) { await new Promise((r) => setTimeout(r, 100)); if (G.state === 'dialog' && !G._loadingAreas && !G.trans) G.input.taps.add('KeyE'); }
@@ -167,6 +167,26 @@ async function part1(side) {
   const canvasCuts = talks.map((t) => ({ name: t.name, cuts: t.looks.flatMap((l) => l.map((p) => p.cut)).filter((c) => /stall awning/i.test(c)), all: [...new Set(t.looks.flatMap((l) => l.map((p) => p.cut)).filter(Boolean))], inFrame: t.looks.every((l) => l[0].inFrame) }));
   if (side === 'new') checkVisual('1d [new] during each talk the canvas never hides Twinsen or Brosk (and Twinsen is in the frame)', canvasCuts.every((c) => !c.cuts.some((x) => /stall awning/.test(x)) && c.inFrame), canvasCuts);
   else check('1d [old] reproduces: during a talk something drawn cuts the line to Twinsen or Brosk (the canvas, in the draw batch)', canvasCuts.some((c) => c.all.length), canvasCuts);
+  // a save made standing inside the counter beside Brosk (an old save may hold one), loaded: he walks out
+  if (side === 'new') {
+    const save = await page.evaluate(() => {
+      const G = game, h = G.hero, b = G.npcs.find((n) => n.def.id === 'dtrader'), spot = G.regions.built('desert').npcSpots.trader, sx = spot.x, sz = spot.z + 1.4;
+      P.settle(); b.placeAt({ x: spot.x, z: spot.z, a: 0 });
+      const y = G.physics.groundAt(sx, sz + 3, 50); h.pos.set(sx - 0.6, y, sz - 0.25); h.prevPos?.set?.(sx - 0.6, y, sz - 0.25); h.onGround = true; h.vy = 0;
+      G.save(false); return localStorage.getItem('lba3_save_v1');
+    });
+    await browser.close();
+    const L2 = await boot(q, 'base-06', { save });
+    const re = await L2.page.evaluate(() => {
+      const G = game, h = G.hero, spot = G.regions.built('desert').npcSpots.trader, sx = spot.x, sz = spot.z + 1.4, r2 = (v) => +v.toFixed(2);
+      const at = [r2(h.pos.x - sx), r2(h.pos.z - sz)], out = [];
+      for (const a of [0, Math.PI / 2, Math.PI, -Math.PI / 2]) { const x = h.pos.x, z = h.pos.z; h.angle = a; P.holdFor(['ArrowUp'], 1.0); out.push(r2(Math.hypot(h.pos.x - x, h.pos.z - z))); }
+      return { at, moved: out, inCounter: Math.abs(h.pos.x - sx) < 1.45 && Math.abs(h.pos.z - sz) < 0.55 };
+    });
+    check('1e [new] a save made inside the counter, loaded: he is out of it and walks away (two or more of four headings move him over 1 m; into the counter or Brosk he is stopped)', re.moved.filter((d) => d > 1).length >= 2 && !re.inCounter, re);
+    await L2.browser.close();
+    return;
+  }
   await browser.close();
 }
 
@@ -281,6 +301,8 @@ async function part3(side) {
     }
     for (let i = 0; i < 30; i++) G.step(1 / 30);
   });
+  // (a save made here, after the launch and Baldino's lines: loaded at the end)
+  const saved = await page.evaluate(() => { game.save(false); return localStorage.getItem('lba3_save_v1'); });
   // a player follows the objective: walks from the pad to the console (P.go), as the two go there
   const r = await page.evaluate(() => {
     const G = game, C = G.rooms.zeelich.platform.console, T = window.__t3, r1 = (v) => +v.toFixed(1);
@@ -321,6 +343,25 @@ async function part3(side) {
     check('3 [new] every console-scene line of Baldino\'s and Doran\'s is said from within 4 m of Twinsen', !far.length && s.lines.some((l) => l[0] === 'doran' && l[1] === 'doran'), s.lines);
   }
   await browser.close();
+  if (side === 'new') {
+    // the save made after the launch, loaded: both stand by the console; the scene from there
+    const L2 = await boot(q, 'base-05', { save: saved });
+    const re = await L2.page.evaluate(() => {
+      const G = game, h = G.hero, C = G.rooms.zeelich.platform.console, r1 = (v) => +v.toFixed(1);
+      const npc = (id) => G.npcs.find((n) => n.def?.id === id), spotD = (id) => { const n = npc(id), p = G.story.cur.conSpot(id); return n?.present ? r1(Math.hypot(n.pos.x - p.x, n.pos.z - p.z)) : null; };
+      const onSpot = { baldino: spotD('baldino'), doran: spotD('doran') };
+      P.go(C.x - 1.4, C.z - 0.4, { tol: 0.6 }); P.face(C.x, C.z);
+      const lines = [], say0 = G.say;
+      G.say = function (name, text, done, speaker, ...rest) { const sp = speaker && speaker !== h ? speaker : null; lines.push([String(name).replace(/^n_/, ''), sp?.pos ? r1(Math.hypot(sp.pos.x - h.pos.x, sp.pos.z - h.pos.z)) : null]); return say0.call(this, name, text, done, speaker, ...rest); };
+      const tg = P.target(); P.tap('KeyE', 0.05);
+      for (let i = 0; i < 30 * 120 && !G.flags.c2_done; i++) { if (G.state === 'dialog' && i % 30 === 29) G.input.taps.add('KeyE'); G.step(1 / 30); }
+      G.say = say0;
+      return { ch: G.flags.chapterKey, veskDown: !!G.flags.c2_veskDown, onSpot, tg: tg?.kind ?? null, lines, done: !!G.flags.c2_done };
+    });
+    const far2 = re.lines.filter((l) => /^(baldino|doran)$/.test(l[0]) && !(l[1] <= 4));
+    check('3r [new] the save made after the launch, loaded: Baldino and Doran on their spots by the console; the scene said there in person', re.veskDown && re.onSpot.baldino < 0.8 && re.onSpot.doran < 0.8 && re.done && !far2.length && re.lines.some((l) => l[0] === 'doran'), re);
+    await L2.browser.close();
+  }
 }
 
 for (const side of SIDES) {

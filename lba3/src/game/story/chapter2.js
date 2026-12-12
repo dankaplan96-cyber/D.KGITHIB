@@ -41,8 +41,9 @@ const VESKWATCH = typeof location === 'undefined' || !/[?&]veskwatch613=old\b/.t
 // objective's words sent Twinsen to the console. Now, once Baldino has said why they wait ("the platform's console still
 // listens to the bore"), he walks to the console and waits beside it; Doran, who saw Vesk's ship go, comes up the
 // boulevard from the spaceport to stand with him; the console's screen blinks until Twinsen uses it. The scene is said
-// by the two of them in person beside him (Arthur and Zoé stay on the radio: they are on Twinsun). A load after the
-// launch has them by the console. ?console1212=old: as before
+// by the two of them in person beside him (Arthur and Zoé stay on the radio: they are on Twinsun). Whoever is still on
+// the way when Twinsen uses it is put there (a cut to black and back where the camera sees it, under "Hours later"). A
+// load after the launch has them by the console. ?console1212=old: as before
 const CONSOLE1212 = typeof location === 'undefined' || !/[?&]console1212=old\b/.test(location.search);
 //
 // MILLS (REVIEW-TASKS-19-11 task 5): the brakes have a cost. The plaza fountain and the pumps up to the east terraces run
@@ -258,7 +259,9 @@ export class Chapter2 extends ChapterBase {
       if (f.c2_plan && !f.c2_shield) consider(dist(Z.platform.console.x, Z.platform.console.z), 1.7, { kind: 'c2console', label: 'p_console' });
       // (after Vesk has flown: the console hears the bore's channel and ends the chapter; the lift pad only goes down to
       //  his empty berth)
-      if (f.c2_veskDown) consider(dist(Z.platform.console.x, Z.platform.console.z), 1.7, { kind: 'c2shaft', label: 'p_console' });
+      // (CONSOLE-1212: once Baldino has said why they wait at it — his lines after the launch, at most ~8 s —; they were dropped
+      //  when the console was used first)
+      if (f.c2_veskDown && !(CONSOLE1212 && (this._balTalk || this._balHold))) consider(dist(Z.platform.console.x, Z.platform.console.z), 1.7, { kind: 'c2shaft', label: 'p_console' });
       if (f.c2_veskDown && !this.ship) consider(dist(Z.platform.pad.x, Z.platform.pad.z), 2.0, { kind: 'c2berth', label: 'p_look' });
     } else if (g.room?.id === 'workshop') {
       for (const s of g.room.searches || []) {
@@ -727,6 +730,15 @@ export class Chapter2 extends ChapterBase {
       if (Math.hypot(n.pos.x - p.x, n.pos.z - p.z) > 0.8) { S.moving?.delete(n); n.track = null; n.placeAt(p); n.placed = p; }
     }
   }
+  // (a cut: black at once, then the screen's own fade back in, 0.6 s: css/style.css #fade, as dinofly206.js's)
+  hoursCut() {
+    const el = typeof document !== 'undefined' && document.querySelector('#fade');
+    if (!el) return;
+    el.classList.remove('quick'); el.classList.add('on', 'instant');
+    const off = () => el.classList.remove('instant', 'on');
+    if (typeof requestAnimationFrame === 'function') requestAnimationFrame(() => requestAnimationFrame(off));
+    setTimeout(off, 250);
+  }
   // (would atConsole move or put someone where the camera sees it?)
   conPop() {
     const S = this.story;
@@ -792,17 +804,19 @@ export class Chapter2 extends ChapterBase {
   // after Vesk flew, the console reads the shaft at Citadel's station sealed from below; Arthur and Zoé saw his ship come
   // down in the old fort. Baldino sends Twinsen south to learn what the shell is (chapter 4, Desert Island): Doran flies
   // him home to Citadel Spaceport and takes the ferry south from there.
-  toShell(again = false) {
+  toShell() {
     const g = this.game, f = this.f;
     // (WC-4: resumed from a save made after the scene (c2_done): the same crossing, its films and all; it was a plain fade)
     if (f.c2_done) { this.crossHome(); return; }
-    if (!again) g.audio.play('select');
-    // (CONSOLE-1212: "hours later" — whoever is still on the way, in view, is put beside the console behind a short fade)
-    if (CONSOLE1212 && !again && !g.trans && g.room?.id === 'zeelich' && this.conPop()) { g.startTransition(() => this.atConsole(), null, () => this.toShell(true)); return; }
+    g.audio.play('select');
+    // (CONSOLE-1212: "hours later" — whoever is still on the way is put beside the console; where the camera sees it, the
+    //  screen cuts to black and fades back in on them there, under the narrator's "Hours later")
+    const con = CONSOLE1212 && f.c2_veskDown && this.isCur() && g.room?.id === 'zeelich';   // (the scene as the story reaches it: Vesk gone, on Zeelich)
+    if (con && this.conPop()) this.hoursCut();
     // (PX-612 #4: his own voice only when he is in the scene with Twinsen (game.speakerHere), not merely placed somewhere
     //  in Zeelich; else his radio (balradio: his name and his dubbed voice, filtered). ?px612=old: 'baldino' whenever he
     //  is placed, else the unnamed 'radio')
-    if (CONSOLE1212 && g.room?.id === 'zeelich') this.atConsole();
+    if (con) this.atConsole();
     const bn = this.npc('baldino'), bal = PX612 ? (bn && g.speakerHere(bn) ? 'baldino' : 'balradio') : (bn?.present ? 'baldino' : 'radio');
     const lines = [['narrator', 'c2_sealed_0'], ['narrator', 'c2_sealed_1'], ['arthurradio', 'c2_ar_sealed'], ['zoeradio', 'c2_zoe_sealed'], ['hero', 'c2_tw_sealed0'],
       [bal, 'c2_bal_sealed1'], ['hero', 'c2_tw_sealed'], [bal, 'c2_bal_sealed2'], ['doran', 'c2_doran_sealed']];
