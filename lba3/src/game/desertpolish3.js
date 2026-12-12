@@ -15,6 +15,9 @@
 //     - the park's old well (the original's body 75) boarded and chained shut, read, solid: no descent, no false door;
 //     - the old southern gate a board for the track to the dig, not a second park. The dig and Bù's hall stay;
 //     - the kiosk's line by the Project's presence (dl_kiosk3_<phase>), the guest wing's as it looks (dl_guestwing).
+//   Step 4, the west coast and the islet (the owner's answers): the lighthouse on the spit north of the quay, barred,
+//     its keeper's card; the board end and its bell; the Pearl cave's mouth barred in the rock; the islet's cave a low dark
+//     mouth (view only). Reads dl_lighthouse, dl_bell, dl_pearl; solids; old saves inside them land outside (dp3SaneSpot).
 import * as THREE from 'three';
 import { tm, pm, ctex, cached, bbox, cyl, rod } from './kit.js';
 import './text/desertpolish3.js';
@@ -47,15 +50,27 @@ export const PARK_KIOSK = { x: 49.0, z: -50.2 };
 export const PARK_GATE = { x0: 51.4, x1: 55.7, z: -54.3 };
 export const PARK_WELL = { x: 52.4, z: -66.6 };
 
+// ------------------------------------------------------------------ step 4: the west coast and the islet
+// (DESERT-ANCHORS.he.md; the owner's answers) the original's sections 59/64/69 are our north-west shore: the lighthouse
+// on the spit north of the quay (section 59, beside the hooded figure, body 0), the board end (body 7, 3.4 × 5.8 m at 1.0)
+// with a bell at its root, the Pearl cave's mouth (the door to scene 113) in the rock face north of it; the islet's cave
+// (the door to scene 183) a low mouth seen from the Hacienda. Scenery with honest closures: no door that opens, no new step
+export const LIGHTHOUSE = { x: -119.5, z: -25.5 };
+export const BOARD_END = { x: -125.7, z: -67.0, w: 3.4, l: 5.8, top: 1.05 };
+export const BELL = { x: -121.0, z: -66.0 };
+export const PEARL = { x: -113.6, z: -99.0 };
+export const ISLET_CAVE = { x: 118.0, z: -120.8 };
+
 
 // ------------------------------------------------------------------ painted boards (one texture, one merged mesh)
-const BOARDS = [['#6a3a2a', '#f4e2b0', 'TEMPLE PARK'], ['#5a5248', '#f2e6c8', 'TRACK TO THE DIG'], ['#8a8478', '#2a2620', 'SHAFT UNSAFE · NO DESCENT']];
+const BOARDS = [['#6a3a2a', '#f4e2b0', 'TEMPLE PARK'], ['#5a5248', '#f2e6c8', 'TRACK TO THE DIG'], ['#8a8478', '#2a2620', 'SHAFT UNSAFE · NO DESCENT'],
+  ['#e8e2d4', '#7a2a22', 'NO ENTRY · LAMP REPAIR'], ['#4a5a5a', '#e8e0c8', 'PEARL BEDS · NO DIVING']];
 const boardsTex = () => ctex('dp3-boards', 512, 96 * BOARDS.length, (x, W, H) => {
   const h = H / BOARDS.length;
   BOARDS.forEach(([bg, fg, text], i) => { const y = i * h; x.fillStyle = bg; x.fillRect(0, y, W, h);
     x.fillStyle = 'rgba(240,230,210,0.22)'; for (let k = 0; k < 40; k++) x.fillRect((k * 97) % W, y + (k * 31) % h, 7 + (k % 5) * 4, 2);   // (sun-bleached streaks)
     x.strokeStyle = fg; x.globalAlpha = 0.6; x.lineWidth = 4; x.strokeRect(6, y + 6, W - 12, h - 12); x.globalAlpha = 1;
-    x.fillStyle = fg; x.font = `bold ${text.length > 16 ? 34 : 46}px sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(text, W / 2, y + h / 2 + 2); });
+    x.fillStyle = fg; x.font = `bold ${text.length > 22 ? 30 : text.length > 16 ? 34 : 46}px sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(text, W / 2, y + h / 2 + 2); });
 }, false);
 // spots: [x, y, z, ry, w, row]: a board w × w/4 m, its face toward (sin ry, cos ry)
 function boards(group, spots) {
@@ -125,6 +140,74 @@ export function buildPolish3(C) {
     const t = (43.0 - ax) * ux + (26.3 - az) * uz, cx = ax + ux * t, cz = az + uz * t;
     const px = cx + uz * 4.5, pz = cz - ux * 4.5, pg = H(px, pz), ry = Math.atan2(-ux, -uz);
     spots.push([px - ux * 0.57, pg + 2.3, pz - uz * 0.57, ry, 1.8, 1]); }
+
+  // ================================================================ step 4: the lighthouse on the spit north of the quay
+  // (a white tower with two red bands, a gallery and a dark lantern; its door south toward the quay, padlocked, the
+  //  keeper's card beside it. Not enterable: its line says why)
+  const C4 = { white: pm('#ece6d6', 0.9), black: pm('#15120f', 1.0), glass: pm('#2a3a40', 0.25, { metalness: 0.3 }), red: pm('#b2473a', 0.85, { flatShading: true }), brass: pm('#c8a050', 0.4, { metalness: 0.6 }) };
+  { const { x, z } = LIGHTHOUSE, g = Math.min(H(x, z), H(x + 1.5, z), H(x - 1.5, z), H(x, z + 1.5), H(x, z - 1.5)), T = 8.2, r0 = 1.75, r1 = 1.2;
+    const rAt = (y) => r0 + (r1 - r0) * (y / T);
+    B.add(cyl(2.15, 2.3, 1.6, 16), M.grey, x, g - 0.3, z);   // (the footing, sunk on the spit's slope)
+    B.add(cyl(r1, r0, T, 16, 1.5), C4.white, x, g + 0.5 + T / 2, z);
+    for (const y of [2.6, 5.6]) B.add(cyl(rAt(y + 0.35) + 0.02, rAt(y - 0.35) + 0.02, 0.7, 16), C4.red, x, g + 0.5 + y, z);
+    const top = g + 0.5 + T;
+    B.add(cyl(1.75, 1.6, 0.18, 16), M.dark, x, top + 0.09, z);   // (the gallery)
+    for (let k = 0; k < 12; k++) { const a = k * Math.PI / 6, a2 = (k + 1) * Math.PI / 6, px = x + Math.sin(a) * 1.68, pz = z + Math.cos(a) * 1.68;
+      rod(B, [px, top + 0.18, pz], [px, top + 1.0, pz], 0.025, M.iron, 6);
+      rod(B, [px, top + 1.0, pz], [x + Math.sin(a2) * 1.68, top + 1.0, z + Math.cos(a2) * 1.68], 0.025, M.iron, 6); }
+    B.add(cyl(0.85, 0.85, 1.3, 12), C4.glass, x, top + 0.83, z);   // (the lantern, its lamp dark)
+    for (let k = 0; k < 6; k++) { const a = k * Math.PI / 3; rod(B, [x + Math.sin(a) * 0.87, top + 0.18, z + Math.cos(a) * 0.87], [x + Math.sin(a) * 0.87, top + 1.48, z + Math.cos(a) * 0.87], 0.04, M.dark, 6); }
+    B.add(cyl(0.12, 1.05, 0.85, 12), C4.red, x, top + 1.9, z);
+    B.add(cyl(0.05, 0.05, 0.5, 6), M.iron, x, top + 2.5, z);
+    // the door, south: planks in a stone frame, a bar across with a padlock; the keeper's card on the tower beside it
+    const dr = rAt(1.0) + 0.04, dz = z + dr, dg = g + 0.5;
+    B.add(bbox(1.2, 2.3, 0.25, 0.02, 1), M.grey, x, dg + 1.15, dz - 0.08);
+    B.add(bbox(0.9, 2.0, 0.12, 0.01, 1), M.dark, x, dg + 1.0, dz + 0.02);
+    B.add(bbox(1.15, 0.1, 0.06, 0.01, 1), M.iron, x, dg + 1.05, dz + 0.1, 0, 0, 0.06);
+    B.add(bbox(0.1, 0.14, 0.06, 0.01, 1), M.iron, x + 0.05, dg + 0.95, dz + 0.14);
+    B.add(bbox(0.5, 0.2, 0.3, 0.01, 1), M.grey, x, g + 0.4, dz + 0.35);   // (the step)
+    { const a = 0.55, sx = x + Math.sin(a) * (rAt(1.6) + 0.03), sz = z + Math.cos(a) * (rAt(1.6) + 0.03); spots.push([sx, dg + 1.6, sz, a, 1.3, 3]); }
+    solid({ type: 'cyl', x, z, r: 2.15, top: top + 2.6, noStand: true });
+    reads.push({ id: 'lighthouse', ...W(x, dz + 1.25), r: 1.3 });
+    opens.push({ x, z: dz + 1.6 }); }
+
+  // ================================================================ the board end and its bell (the original's body 7)
+  // (planks on posts from the beach out over the water, level with the sand at its root: no step up; the bell on a
+  //  frame at its root. Into the water from the beach beside it and back up the same way)
+  { const { x, z, w, l, top } = BOARD_END, x0 = x + l / 2, x1 = x - l / 2;
+    B.add(bbox(l, 0.16, w, 0.02, 1), M.plank, x, top - 0.08, z);
+    for (const px of [x0 - 0.4, x - 0.2, x1 + 0.35]) for (const s of [-1, 1]) { const pz = z + s * (w / 2 - 0.25); rod(B, [px, top - 0.16, pz], [px, H(px, pz) - 0.4, pz], 0.11, M.dark, 8); }
+    for (const s of [-1, 1]) B.add(bbox(l, 0.12, 0.14, 0.01, 1), M.dark, x, top - 0.22, z + s * (w / 2 - 0.25));
+    col({ type: 'box', x, z, hw: l / 2, hd: w / 2, top }); }
+  { const { x, z } = BELL, g = H(x, z), y = g + 2.55;
+    for (const s of [-1, 1]) { rod(B, [x, g - 0.3, z + s * 0.75], [x, y + 0.1, z + s * 0.75], 0.09, M.dark); solid({ type: 'cyl', x, z: z + s * 0.75, r: 0.12, top: y, noStand: true }); }
+    rod(B, [x, y, z - 0.9], [x, y, z + 0.9], 0.08, M.dark);
+    B.add(cyl(0.22, 0.38, 0.5, 14), C4.brass, x, y - 0.38, z);
+    B.add(cyl(0.08, 0.08, 0.1, 8), C4.brass, x, y - 0.08, z);
+    rod(B, [x, y - 0.62, z], [x, y - 0.95, z + 0.05], 0.018, M.iron, 6);   // (the clapper, wrapped)
+    B.add(cyl(0.07, 0.07, 0.16, 8), M.plank, x, y - 0.98, z + 0.05);
+    rod(B, [x, y - 0.3, z + 0.3], [x, g + 1.1, z + 0.75], 0.015, M.wood, 6);   // (the rope, tied short to the post)
+    reads.push({ id: 'bell', ...W(x - 1.1, z), r: 1.2 });
+    opens.push({ x: x - 1.3, z }); }
+
+  // ================================================================ the Pearl cave's mouth in the rock face, barred
+  { const { x, z } = PEARL, g = H(x - 1.0, z) + 0.05, cx = x + 1.2;
+    B.add(bbox(2.6, 2.2, 1.8, 0.05, 1), C4.black, cx, g + 1.1, z);   // (the dark of the cave, set into the face)
+    for (const s of [-1, 1]) B.add(bbox(0.7, 2.8, 0.55, 0.06, 1), M.grey, x + 0.05, g + 1.2, z + s * 1.15, 0, 0.1 * s, 0);
+    B.add(bbox(1.0, 0.6, 3.0, 0.06, 1), M.grey, x + 0.1, g + 2.55, z, 0.04, 0, 0);
+    for (let k = -3; k <= 3; k++) rod(B, [x - 0.3, g - 0.1, z + k * 0.26], [x - 0.3, g + 2.25, z + k * 0.26], 0.03, M.iron, 6);
+    for (const y of [0.35, 1.25, 2.1]) rod(B, [x - 0.3, g + y, z - 0.85], [x - 0.3, g + y, z + 0.85], 0.03, M.iron, 6);
+    B.add(bbox(0.12, 0.16, 0.08, 0.01, 1), M.iron, x - 0.36, g + 1.2, z + 0.1);
+    spots.push([x - 0.29, g + 1.55, z - 1.15, -Math.PI / 2, 1.0, 4]);
+    solid({ type: 'box', x: x + 0.3, z, hw: 0.7, hd: 1.45, top: g + 2.9, noStand: true });
+    reads.push({ id: 'pearl', ...W(x - 1.4, z), r: 1.4 });
+    opens.push({ x: x - 1.6, z }); }
+
+  // ================================================================ the islet's cave: a low dark mouth, seen from the Hacienda
+  { const { x, z } = ISLET_CAVE, g = H(x - 1.2, z) + 0.05;
+    B.add(bbox(2.4, 2.0, 3.0, 0.08, 1), C4.black, x + 0.9, g + 0.9, z);
+    B.add(bbox(0.9, 0.6, 3.8, 0.1, 1), M.grey, x + 0.1, g + 2.1, z, 0.05, 0, 0.08);
+    for (const s of [-1, 1]) B.add(bbox(0.9, 2.2, 0.7, 0.12, 1), M.grey, x - 0.05, g + 0.9, z + s * 1.45, 0.1 * s, 0.35 * s, 0.06); }   // (rough jambs: not a doorway)
 
   boards(group, spots);
   R.reads.push(...reads);
