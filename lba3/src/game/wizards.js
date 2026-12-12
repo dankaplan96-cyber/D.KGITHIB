@@ -26,11 +26,13 @@ import { SCHOOL_SITE, SCHOOL_DOOR } from './desertold.js';
 import { NOTCH613 } from './notch613.js';   // (NOTCH-613: the star chest against the back wall)
 import { WEDGE613 } from './wedge613.js';   // (WEDGE-613: the hearth's back stone is solid)
 import { SCHOOLPIT613 } from './softlock613.js';   // (SOFTLOCK-VK613: the School's pit closed off, and a way out of it)
+import { WP4B } from './wp4b.js';   // (WORLD-POLISH 0ב: the School's three spaces; ?wp4school=old: the hall alone)
 
 // (the School's face stands at the original's place on Desert Island, WORLD-80 step 3: desertold.js builds it with the
 //  island; its door's spot is known before the island is built, so the story's door list has it from the start)
 export const WIZ = { tent: { x: -100, z: -71 }, school: { local: { x: SCHOOL_SITE.x, z: SCHOOL_SITE.z }, door: { x: DESERT.x + SCHOOL_DOOR.x, z: DESERT.z + SCHOOL_DOOR.z } } };
 const TENT_IN = { x: 5400, z: 0 }, SCHOOL_IN = { x: 5600, z: 0 };   // (clear of the regions' ground patches)
+const FOYER_IN = { x: 5640, z: 0 }, TRAIN_IN = { x: 5672, z: 0 };   // (WORLD-POLISH 0ב: the School's foyer and practice room, east of the hall)
 
 // ---------------------------------------------------------------- painted cloths and plaques
 // (CITADEL-85: LBA2's tent is red. The canvas on the tent's lathe: u once round it (20.7 m: 4 cm a pixel), v up its
@@ -393,8 +395,17 @@ function buildSchoolRoom(scene, physics) {
   // (FLICKER-142: each side 1.5 cm wider into the doorway, past the rim's cut end: their faces stood 5 mm apart)
   for (const sx of [-1, 1]) { k.add(rbox(0.565, 3.6, 0.75, 0.03), cap, DOORX + sx * (DOORW / 2 + 0.2625), 1.8, D / 2 + 0.3); B.col(DOORX + sx * (DOORW / 2 + 0.27), D / 2 + 0.3, 0.28, 0.38, 3.6); }
   k.add(rbox(DOORW + 1.1, 0.5, 0.75, 0.03), cap, DOORX, 3.85, D / 2 + 0.3);
-  R.exits.push({ x: B.cx + DOORX, z: B.cz + D / 2 - 0.3, r: 0.9, to: 'school-out' });
+  // (WORLD-POLISH 0ב: the door in the front leads into the foyer, the arch on the teacher's dais into the practice room;
+  //  ?wp4school=old: the front door straight out to the island, the arch painted)
+  R.exits.push(WP4B.school ? { x: B.cx + DOORX, z: B.cz + D / 2 - 0.3, r: 0.9, room: 'schoolfoyer' } : { x: B.cx + DOORX, z: B.cz + D / 2 - 0.3, r: 0.9, to: 'school-out' });
   R.spawn = { x: B.cx + DOORX, z: B.cz + D / 2 - 1.7, a: Math.PI };
+  if (WP4B.school) {
+    const az = (Z(9) + Z(12.5)) / 2;
+    R.exits.push({ x: B.cx + X(22) + 0.45, z: B.cz + az, r: 0.75, room: 'schooltrain' });
+    R.entries = { schoolfoyer: R.spawn, schooltrain: { x: B.cx + X(22) + 1.3, z: B.cz + az + 0.9, a: Math.PI / 2 } };
+    // the arch's threshold: a worn stone step in it, so the dark between the columns reads as a way through
+    k.add(rbox(0.5, 0.06, Z(12.5) - Z(9) - 0.7, 0.02), cap, X(22) + 0.28, CD + 0.03, az);
+  }
 
   B.light('#ffe0b0', 6, 20, X(55), 5.5, Z(24)); B.light('#ffe0b0', 5, 16, X(31), CL + 3.2, Z(10)); B.light('#9ff0f0', 3, 18, X(48), 6.2, Z(6)); B.light('#ffd8a0', 3, 10, X(55), DS + 2.0, Z(6));
   R.npcSpots = {
@@ -440,6 +451,126 @@ function candleStand(k, iron) {
   return { r: 0.2, top: 1.4 };
 }
 
+// ---------------------------------------------------------------- the School's foyer and practice room (WORLD-POLISH 0ב)
+// The owner's brief (DESERT-CH4-REPAIR §3): three School spaces you walk between, each with its own use (LBA2 has the
+// entrance 28, the hall 27, the training room 33). The hall stays as it was; before it now the foyer the face's door
+// opens into, and through the arch on the teacher's dais the practice room. Same stone, same light, same piece of music.
+const schoolStone = () => M('sc_stone', () => { const t = TEX.stone('grey'), m = new THREE.MeshStandardMaterial({ map: t, color: '#dcdad6', roughness: 0.9, emissive: '#ffffff', emissiveMap: t, emissiveIntensity: 0.22 }); m.userData.tile = 2; return m; });
+// the honour roll: names cut in a slate, the oldest at the top
+const rollTex = () => canvasTex(256, 384, (x, W, H) => {
+  x.fillStyle = '#2c3034'; x.fillRect(0, 0, W, H); x.strokeStyle = '#8a8478'; x.lineWidth = 10; x.strokeRect(5, 5, W - 10, H - 10);
+  x.fillStyle = '#d8d0b8'; x.textAlign = 'center'; x.font = 'bold 26px serif'; x.fillText('HONOUR ROLL', W / 2, 42);
+  x.fillRect(40, 54, W - 80, 2);
+  const names = ['ORVAL', 'MAREEN', 'TOBIAS K.', 'CARNOGEEL', 'TWINSEN', '', '', ''];
+  names.forEach((n, i) => { x.font = (n === 'TWINSEN' ? 'bold ' : '') + '22px serif'; x.fillStyle = n === 'TWINSEN' ? '#f0e6c8' : '#b8b0a0'; x.fillText(n || '· · ·', W / 2, 92 + i * 36); });
+});
+// the practice room's chalk board: a ball's path between the targets, a line to stand on
+const drillTex = () => canvasTex(384, 192, (x, W, H) => {
+  x.fillStyle = '#26362c'; x.fillRect(0, 0, W, H); x.strokeStyle = '#6a4a2a'; x.lineWidth = 12; x.strokeRect(6, 6, W - 12, H - 12);
+  x.strokeStyle = 'rgba(240,240,230,0.85)'; x.lineWidth = 3; x.fillStyle = 'rgba(240,240,230,0.85)';
+  for (const [cx, cy] of [[300, 50], [300, 100], [300, 150]]) { x.beginPath(); x.arc(cx, cy, 14, 0, 7); x.stroke(); }
+  x.beginPath(); x.moveTo(60, 160); x.quadraticCurveTo(170, 40, 286, 52); x.stroke();
+  x.beginPath(); x.moveTo(60, 40); x.lineTo(60, 170); x.stroke();
+  x.font = '18px sans-serif'; x.textAlign = 'left'; x.fillText('LINE', 30, 186);
+});
+const pageTex = () => canvasTex(64, 80, (x, W, H) => { x.fillStyle = '#f2ead6'; x.fillRect(0, 0, W, H); x.fillStyle = '#8a8070'; for (let i = 0; i < 7; i++) x.fillRect(8, 10 + i * 9, W - 16 - (i % 3) * 8, 2); });
+
+function buildSchoolFoyer(scene, physics) {
+  const B = new RoomBuilder(scene, physics, 'schoolfoyer', FOYER_IN.x, FOYER_IN.z);
+  const R = B.room, k = B.k;
+  const W = 9.0, D = 7.0, H = 5.4, stone = schoolStone(), rough = MAT.rubble('grey'), cap = MAT.stone('grey', 1.2), iron = MAT.iron();
+  const flags = MAT.tiles('#8e8c88', '#827f7a', '#3a3a3c', false, 3), dark = MAT.flat('#141618', 0.95);
+  R.view = 11; R.follow = 0.7; R.music = 'school';
+  const OUTX = 1.6, HALLZ = -0.6;   // (the way out under the face's chin; the way into the hall in the left wall)
+  B.shell({ floor: flags, slab: rough, body: stone, low: stone, rail: iron, cap, H, t: 0.6, dado: 0.8, rimH: 0.5, rimMat: rough, W, D,
+    rimGaps: [{ x: OUTX, w: 1.7 }],
+    left: [{ at: HALLZ, w: 1.8, h: 2.9, y0: 0, kind: 'door', frame: cap, view: dark }],
+    back: [{ kind: 'window', at: -3.0, w: 0.9, h: 1.8, y0: 2.6, glass: MAT.map(latticeTex(), 0.3, { emissive: '#3fb8a8', emissiveIntensity: 0.8, emissiveMap: latticeTex() }), frame: cap, sill: cap, mullion: iron, lining: stone }] });
+  // the low way in from outside: a stone frame over the gap, its lintel low (the face's chin door is 2.3 m)
+  for (const sx of [-1, 1]) { k.add(rbox(0.45, 2.4, 0.7, 0.03), cap, OUTX + sx * 1.07, 1.2, D / 2 + 0.3); B.col(OUTX + sx * 1.07, D / 2 + 0.3, 0.23, 0.35, 2.4); }
+  k.add(rbox(2.6, 0.4, 0.7, 0.03), cap, OUTX, 2.5, D / 2 + 0.3);
+  R.exits.push({ x: B.cx + OUTX, z: B.cz + D / 2 - 0.3, r: 0.9, to: 'school-out' });
+  R.exits.push({ x: B.cx - W / 2 + 0.45, z: B.cz + HALLZ, r: 0.85, room: 'school' });
+  R.spawn = { x: B.cx + OUTX, z: B.cz + D / 2 - 1.5, a: Math.PI };
+  R.entries = { school: { x: B.cx - W / 2 + 1.5, z: B.cz + HALLZ, a: Math.PI / 2 } };
+  R.wayHall = { x: B.cx - W / 2 + 0.6, z: B.cz + HALLZ };
+  // the broad steps along the back wall up to the honour roll and the waiting bench (three of 0.18 m)
+  const SX0 = -2.0, SX1 = 4.1;
+  for (let i = 0; i < 3; i++) {
+    const top = 0.18 * (i + 1), z0 = -D / 2, z1 = -D / 2 + 2.4 - i * 0.55;
+    k.add(rbox(SX1 - SX0 - i * 0.3, top, z1 - z0, 0.02), stepMat(cap), (SX0 + SX1) / 2 + i * 0.15, top / 2, (z0 + z1) / 2);
+    B.col((SX0 + SX1) / 2 + i * 0.15, (z0 + z1) / 2, (SX1 - SX0 - i * 0.3) / 2, (z1 - z0) / 2 + 0.06, top, { stair: true });
+  }
+  // the honour roll on the back wall over the steps; the bench beside it
+  k.add(rbox(1.5, 2.2, 0.12, 0.03), cap, 0.4, 2.3, -D / 2 + 0.07);
+  k.add(plane(1.3, 1.95), MAT.map(rollTex(), 0.8), 0.4, 2.3, -D / 2 + 0.14);
+  B.put(2.9, -D / 2 + 0.45, 0, (kk) => bench(kk, { w: 1.6, pal: 'dark' }), { y: 0.54 });
+  // the pupils' hats on pegs by the hall's door: a row of them, one peg empty
+  k.add(rbox(0.08, 0.1, 2.2, 0.02), MAT.wood('dark'), -W / 2 + 0.06, 1.75, HALLZ + 2.1);
+  const hat = new THREE.ConeGeometry(0.16, 0.42, 10);
+  [['#2a3a8a', 1.3], ['#6a2a6a', 1.75], ['#2a6a5a', 2.2], [null, 2.65], ['#8a5a2a', 3.1]].forEach(([c, z]) => { if (c) k.add(hat, MAT.cloth(c, c), -W / 2 + 0.22, 1.92, HALLZ + z, 0, { rz: -0.35 }); });
+  // candle stands either side of the hall's door; a rug from the way in
+  for (const dz of [-1.35, 1.35]) B.put(-W / 2 + 0.5, HALLZ + dz, 0, (kk) => candleStand(kk, iron));
+  k.add(plane(1.6, 3.4), MAT.cloth('#6a2a2a', '#4a1a1a'), OUTX - 0.2, 0.012, 0.9, 0, { rx: -Math.PI / 2 });
+  // a page blown out of the hall now and then (a sign that works without sound: something is being practised in there)
+  { const pm2 = MAT.map(pageTex(), 0.9, { transparent: true, side: THREE.DoubleSide }), page = new THREE.Mesh(plane(0.22, 0.28), pm2); B.group.add(page);
+    let ph = 0; page.visible = false;
+    R.updaters.push((dt) => { ph += dt; const c = ph % 9; if (c > 3.2) { page.visible = false; return; } page.visible = true;
+      const u = c / 3.2; page.position.set(-W / 2 + 0.3 + u * 3.6, 1.8 - u * 1.75 + Math.sin(u * 9) * 0.12, HALLZ + Math.sin(u * 5) * 0.5); page.rotation.set(u * 6, u * 4, Math.sin(u * 7)); }); }
+  B.light('#ffe0b0', 5, 14, 0.5, 4.2, -0.5); B.light('#9ff0f0', 2, 10, -3.0, 3.6, -2.6);
+  R.wp4looks = [{ ...B.world(0.4, -D / 2 + 1.0), r: 1.4, key: 'wp4_roll' }, { ...B.world(-W / 2 + 0.6, HALLZ + 2.1), r: 1.1, key: 'wp4_hats' }];
+  return B.finish();
+}
+
+function buildSchoolTrain(scene, physics) {
+  const B = new RoomBuilder(scene, physics, 'schooltrain', TRAIN_IN.x, TRAIN_IN.z);
+  const R = B.room, k = B.k;
+  const W = 11.0, D = 8.0, H = 6.0, stone = schoolStone(), rough = MAT.rubble('grey'), cap = MAT.stone('grey', 1.2), iron = MAT.iron();
+  const floor = MAT.tiles('#a29f9a', '#8f8c87', '#3a3a3c', false, 2), dark = MAT.flat('#141618', 0.95);
+  R.view = 12; R.follow = 0.7; R.music = 'school';
+  const HALLZ = 0.4;
+  B.shell({ floor, slab: rough, body: stone, low: stone, rail: iron, cap, H, t: 0.6, dado: 0.8, rimH: 0.5, rimMat: rough, W, D,
+    left: [{ at: HALLZ, w: 1.8, h: 2.9, y0: 0, kind: 'door', frame: cap, view: dark }] });
+  R.exits.push({ x: B.cx - W / 2 + 0.45, z: B.cz + HALLZ, r: 0.85, room: 'school' });
+  R.spawn = { x: B.cx - W / 2 + 1.5, z: B.cz + HALLZ, a: Math.PI / 2 };
+  R.entries = { school: R.spawn };
+  R.wayHall = { x: B.cx - W / 2 + 0.6, z: B.cz + HALLZ };
+  // the line, worn into the floor by twelve years of feet
+  const LX = -1.6;
+  k.add(plane(0.16, 6.2), MAT.flat('#5a5650', 0.95), LX, 0.012, 0, 0, { rx: -Math.PI / 2 });
+  for (const z of [-2.4, -0.8, 0.8, 2.4]) k.add(plane(0.55, 0.42), MAT.flat('#7a7670', 0.95), LX - 0.35, 0.011, z, 0, { rx: -Math.PI / 2 });   // (the scuffed places where they stand)
+  // three ceramic targets on posts by the far end; the ball knocks one over, the lever sets them all up again
+  const pot = MAT.flat('#d88a5a', 0.6), ring = MAT.flat('#f2ead6', 0.5), TX = 3.9, TZ = [-2.4, 0, 2.4], targets = [];
+  for (const z of TZ) {
+    k.add(cyl(0.07, 0.09, 1.15, 8), MAT.wood('dark'), TX, 0.575, z); k.add(cyl(0.3, 0.32, 0.08, 12), rough, TX, 0.04, z);
+    B.ccol(TX, z, 0.25, 1.2, { noStand: true });
+    const g = new THREE.Group(); g.position.set(TX, 1.15, z); B.group.add(g);
+    const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.06, 18).rotateZ(Math.PI / 2), pot); disc.position.y = 0.28; g.add(disc);
+    const eye = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.065, 14).rotateZ(Math.PI / 2), ring); eye.position.set(-0.005, 0.28, 0); g.add(eye);
+    const T = { x: B.cx + TX, y: 1.45, z: B.cz + z, r: 0.55, material: 'crystal', result: 'hit', done: false, fall: 0, g,
+      onHit() { this.done = true; globalThis.game?.audio?.play?.('clang', { x: this.x, z: this.z }); } };
+    targets.push(T); R.ballTargets.push(T);
+  }
+  R.updaters.push((dt) => { for (const T of targets) { const want = T.done ? 1 : 0; T.fall += Math.sign(want - T.fall) * Math.min(Math.abs(want - T.fall), dt * 3); T.g.rotation.z = -T.fall * 1.45; } });
+  // the reset lever on the back wall, and the drill board beside it
+  const LZ = -D / 2 + 0.25, LVX = 2.2;
+  k.add(rbox(0.5, 0.7, 0.12, 0.03), iron, LVX, 1.1, LZ);
+  const lever = new THREE.Group(); lever.position.set(LVX, 1.1, LZ + 0.12); B.group.add(lever);
+  { const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.55, 8).translate(0, 0.27, 0), MAT.iron()); lever.add(arm); const knob = new THREE.Mesh(new THREE.SphereGeometry(0.06, 10, 8), MAT.flat('#a01818', 0.6)); knob.position.y = 0.55; lever.add(knob); }
+  let leverT = 0;
+  R.updaters.push((dt) => { if (leverT > 0) leverT = Math.max(0, leverT - dt); lever.rotation.x = leverT > 0 ? 0.9 * Math.sin(Math.PI * leverT / 0.8) : 0; });
+  R.resetTargets = () => { leverT = 0.8; for (const T of targets) T.done = false; };
+  R.wp4lever = { ...B.world(LVX, LZ + 0.9), r: 1.2 };
+  k.add(rbox(2.6, 1.4, 0.1, 0.02), MAT.wood('dark'), -1.2, 2.3, -D / 2 + 0.06);
+  k.add(plane(2.4, 1.2), MAT.map(drillTex(), 0.9), -1.2, 2.3, -D / 2 + 0.12);
+  // a rack of practice staffs and a bucket of spare balls against the left wall, out of the way in
+  B.put(-W / 2 + 0.35, -2.6, Math.PI / 2, (kk) => { kk.add(rbox(1.4, 0.08, 0.25, 0.02), MAT.wood('dark'), 0, 1.3, 0); for (let i = 0; i < 4; i++) kk.add(cyl(0.03, 0.03, 1.6, 6), MAT.wood('honey'), -0.5 + i * 0.33, 0.8, 0.05, 0, { rz: 0.06 }); return { hw: 0.7, hd: 0.15, top: 1.6 }; });
+  B.put(-W / 2 + 0.6, -1.3, 0, (kk) => barrel(kk, { r: 0.28, h: 0.6, pal: 'dark' }));
+  B.light('#ffe0b0', 5, 16, 0.5, 4.6, 0); B.light('#9ff0f0', 2, 10, 3.9, 2.6, 0);
+  R.wp4looks = [{ ...B.world(-1.2, -D / 2 + 1.0), r: 1.4, key: 'wp4_drill' }];
+  return B.finish();
+}
+
 export function buildWizards(scene, physics, desert, world) {
   buildWizardTent(scene, physics, world);
   return { wtent: buildTentRoom(scene, physics), school: buildSchoolRoom(scene, physics) };
@@ -451,13 +582,13 @@ export function buildWizardTent(scene, physics, world) {
   world?.updaters.push((dt, t) => tent.spin(t));   // (the finial turns, the pennant flaps)
   WIZ.tent.door = tent.door;
 }
-export const WIZARD_ROOMS = { wtent: buildTentRoom, school: buildSchoolRoom };
+export const WIZARD_ROOMS = { wtent: buildTentRoom, school: buildSchoolRoom, schoolfoyer: buildSchoolFoyer, schooltrain: buildSchoolTrain };   // (WORLD-POLISH 0ב: the foyer and the practice room are registered under ?wp4school=old too: a save made in one still loads)
 
 // doors and exits, the same in every chapter
 export function wizardDoors() {
   const out = [];
   if (WIZ.tent.door) out.push({ x: WIZ.tent.door.x, z: WIZ.tent.door.z, r: 0.9, room: 'wtent' });
-  if (WIZ.school.door) out.push({ x: WIZ.school.door.x, z: WIZ.school.door.z, r: 1.0, room: 'school', region: 'desert' });
+  if (WIZ.school.door) out.push({ x: WIZ.school.door.x, z: WIZ.school.door.z, r: 1.0, room: WP4B.school ? 'schoolfoyer' : 'school', region: 'desert' });
   return out;
 }
 export function wizardExit(to) {

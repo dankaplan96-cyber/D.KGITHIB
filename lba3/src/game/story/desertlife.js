@@ -18,6 +18,8 @@ import { t } from '../i18n.js';
 import { ChapterBase } from './base.js';
 import '../text/desertlife.js';
 import { alongPoint } from './edgereach.js';
+import { SCHOOL_ROOMS, WP4B } from '../wp4b.js';   // (WORLD-POLISH 0ב: the School's foyer and practice room: their looks and the targets' lever)
+import '../text/wp4b.js';
 
 const DRINK_EVERY = 20;   // s between two drinks that give life back
 // the oasis's drinking place (desert-local: the pond at (−40, −15), its collider 7.7 m round; on the village side, 3.5 m
@@ -52,6 +54,12 @@ export class DesertLife extends ChapterBase {
   }
   interactables(consider, dist) {
     const g = this.game, S = this.story, rid = g.room?.id;
+    // (WORLD-POLISH 0ב) the School's rooms: the honour roll, the hats, the drill board; the practice room's lever
+    if (SCHOOL_ROOMS.has(rid)) {
+      for (const l of g.room.wp4looks || []) consider(dist(l.x, l.z), l.r, { kind: 'wp4look', key: l.key, label: 'p_look' });
+      const L = g.room.wp4lever; if (L) consider(dist(L.x, L.z), L.r, { kind: 'wp4lever', label: 'p_lever' });
+      return;
+    }
     // inside the temple and the hall after their chapters: the carving, the wall diagram
     if (rid === 'butemple' && S.index > idx(S, 'dig') && g.room.carving) {
       const C = g.room.carving, p = alongPoint(g.hero.pos.x, g.hero.pos.z, C.x, C.z, 2.8);   // (STUCK-190: along the 6.8 m relief)
@@ -70,13 +78,15 @@ export class DesertLife extends ChapterBase {
   wet() { return (this.D?.oasis?.level ?? 0) > 0.5; }
   interact(it) {
     const g = this.game, h = g.hero;
+    if (it.kind === 'wp4look') { g.audio.play('paper'); g.say('n_hero', [t(it.key)], null, h); return true; }
+    if (it.kind === 'wp4lever') { g.room?.resetTargets?.(); g.audio.play('clang', h.pos); return true; }
     if (it.kind === 'dl_read') {
       g.audio.play('paper');
       // (chapter 5: the ferry is requisitioned partway through; until then the board and the gate read as in chapter 4)
       const early = this.phase() === 'steam' && !this.f.c5_ferryTaken && (it.id === 'board' || it.id === 'post');
       // (STORY-FIX: chapter 5 after the vent is Kesh's 'after', but the ferry is still the project's and Hesk still here)
       const noFerry = it.id === 'board' && this.phase() === 'after' && this.story.cur?.key === 'steam' && !!this.f.c5_ferryTaken;
-      const key = it.id === 'school' ? (this.f.pp_lamp ? 'dl_school_lit' : 'dl_school') : early ? `dl_${it.id}_wet` : noFerry ? 'dl_board_steam' : this.keyFor('dl_' + it.id);
+      const key = it.id === 'school' ? (this.f.pp_lamp ? 'dl_school_lit' : 'dl_school') : early ? `dl_${it.id}_wet` : noFerry ? 'dl_board_steam' : it.id === 'tickets73' && WP4B.town ? 'dl_tickets73q' : this.keyFor('dl_' + it.id);   // (WORLD-POLISH 0ב: the quay's window sells them)
       g.say('', [t(key)]);
       return true;
     }

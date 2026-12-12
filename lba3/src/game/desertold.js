@@ -36,6 +36,7 @@ import { WEDGE613 } from './wedge613.js';   // (WEDGE-613: the bar's crates agai
 import { WEDGE612 } from './wedge612.js';   // (WEDGE-612: the yard's crate square against the cart)
 import { geo613, mat613, K138 } from './props613.js';   // (PROPS-613: ORDER-130's jars, barrels, sacks and troughs; ?props130=old: the code-built ones. PROPS-138B: ORDER-138's crate; ?props138b=old)
 import { KEY141 } from './vehicles141.js';   // (VEHICLES-141: the hand cart by house S40; ?vehicles141=old: the code-built one)
+import { WP4B } from './wp4b.js';   // (WORLD-POLISH 0ב: ?wp4face=old, ?wp4cem=old, ?wp4town=old)
 
 // ------------------------------------------------------------------ the places (local metres, desert.js's frame)
 // the School's mask (body 43): its centre, and the way it faces (east, +x: the hall and the plaza lie south and east of it)
@@ -66,7 +67,9 @@ export const OLD_ROCKS = [
   [-45.0, -33.0, 0.6, 1.0], [-29.4, -46.8, 0.7, 2.0], [-44.3, -48.2, 0.5, 0.5],
   [-7.5, -8.4, 0.8, 1.4], [-5.2, -7.2, 0.5, 2.2], [-2.8, -11.6, 0.9, 3.1], [-9.4, -14.0, 0.6, 0.7],
   [-64.0, 45.5, 0.9, 1.9], [-71.8, 41.2, 0.7, 0.3], [-60.5, 42.4, 0.55, 2.6], [-69.6, 51.6, 0.8, 1.2], [-75.6, 48.0, 0.6, 4.0],
-];   // [x, z, scale, turn]
+].filter(([x, z]) => !(WP4B.cem && x === -2.8 && z === -11.6));   // [x, z, scale, turn]
+// (WORLD-POLISH 0ב, the cemetery: the rock at (−2.8, −11.6) stood in the opening of the cemetery's north gateway, where the
+//  original's gate is (its posts at x −0.7 and −4.6): the gateway stands there now. ?wp4cem=old)
 
 const inRect = (r, x, z, pad = 0) => x > r.x0 - pad && x < r.x1 + pad && z > r.z0 - pad && z < r.z1 + pad;
 // 0..1 inside a rectangle, falling to 0 over `soft` m outside it
@@ -264,6 +267,7 @@ export function buildOldPlaces(C) {
     // the canyon wall the mask is set in: a slab of the terrace's rock behind the face, boulders at its ends and over it
     { const [bx, bz] = f(0, -2.3); B.add(bbox(S.w + 2.6, S.h + 1.4, 2.6, 0.5, TILE.cliff), M.cliff, bx, base + (S.h + 1.4) / 2 - 0.2, bz, 0, S.ry, 0); camVol(col({ type: 'box', x: bx, z: bz, hw: (S.w + 2.6) / 2, hd: 1.3, rot: S.ry, top: top + 0.9, camSkip: true }), 'school rock wall'); }
     // (the boulders at its ends: OLD_ROCKS, drawn by the island's rock tiles)
+    if (!WP4B.face) {
     // the face: a broad stone egg, its chin pushed forward
     { const [cx, cz] = f(0, -0.35); B.add(cached('w80d-sphere', () => new THREE.SphereGeometry(1, 18, 14)), M.grey, cx, g + 4.5, cz, 0, S.ry, 0, S.w / 2 - 0.1, 4.15, 1.45); }
     { const [cx, cz] = f(0, 0.55); B.add(bbox(3.4, 3.0, 1.6, 0.45, 1), M.grey, cx, g + 1.4, cz, 0, S.ry, 0); }   // the chin
@@ -274,6 +278,19 @@ export function buildOldPlaces(C) {
       { const [ex, ez] = f(s * 1.45, 0.85); B.add(cached('w80d-sphere', () => new THREE.SphereGeometry(1, 18, 14)), M.dark, ex, g + 5.85, ez, 0, S.ry, s * 0.28, 1.0, 0.55, 0.4); }
     }
     { const [nx, nz] = f(0, 1.1); B.add(cached('w80d-nose', () => new THREE.ConeGeometry(0.55, 2.2, 4)), M.grey, nx, g + 4.9, nz, -0.22, S.ry + Math.PI / 4, 0); }
+    } else {
+    // (WORLD-POLISH 0ב §4, the face seen twice: this was the School's face until the School moved to S28 (15.11), kept as
+    //  "a mask without a door": the same face on the island twice, 75 m apart, this one with pupils before it and no way
+    //  in. LBA2's body 43 here is a high façade, not a face: a plain stone front now, in the same footprint, with pilasters,
+    //  a cornice, a blind arch and the dormitory's blue star roundel (the great hall's: whose yard this is). The collider,
+    //  the forecourt, the bridge and the plaza stay as they were. ?wp4face=old)
+    { const [cx, cz] = f(0, -0.2); B.add(bbox(S.w, S.h - 0.4, 1.8, 0.12, TILE.stone), M.grey, cx, g - 0.4 + (S.h - 0.4) / 2, cz, 0, S.ry, 0); }
+    { const [cx, cz] = f(0, -0.15); B.add(bbox(S.w + 0.4, 0.35, 2.0, 0.05, 1), M.stone, cx, g + S.h - 0.6, cz, 0, S.ry, 0); }   // the cornice
+    for (const s of [-1, 1]) { const [px, pz] = f(s * (S.w / 2 - 0.45), 0.85); B.add(bbox(0.9, S.h - 1.2, 0.5, 0.06, 1), M.stone, px, g - 0.4 + (S.h - 1.2) / 2, pz, 0, S.ry, 0); }   // the pilasters
+    { const [ax, az] = f(0, 0.68); B.add(extrude(horseshoe(1.15, 2.6), 0.08, 1), M.stone, ax, g, az, 0, S.ry, 0); B.add(extrude(ringOf(1.15, 1.45, 2.6), 0.16, 1), M.blue, ax, g, az, 0, S.ry, 0); }   // the blind arch (filled with stone: no door is promised)
+    { const [sx, sz] = f(0, 0.72); B.add(cached('w80d-star8', () => new THREE.CircleGeometry(0.42, 8)), M.blue, sx, g + 5.9, sz, 0, S.ry, 0, 1.6, 1.6, 1);
+      const [tx, tz] = f(0, 0.75); B.add(cached('w80d-star', () => new THREE.CircleGeometry(0.22, 5)), pm('#bff4ff', 0.4, { emissive: '#40a0d0', emissiveIntensity: 1.0 }), tx, g + 5.9, tz, 0, S.ry, 0, 1.6, 1.6, 1); }
+    }
     // (SCHOOL-S28: no door in this mask's chin now: the School's door is at S28; a plain stone chin. The forecourt, the
     //  bridge and the plaza before it stay, the pool's own)
     const g0 = g;
@@ -459,6 +476,103 @@ export function buildOldPlaces(C) {
     C.schoolSpot = { x: dx, z: dz };
     // twelve years on: the School's board at the valley's mouth, where the way up from the coast comes in
     C.signAt('SCHOOL OF MAGIC', -7.2, -21.0, Math.PI, '#6a4a2a');   // (on the valley's west side: the floor stays clear)
+  }
+  // ================================================================ Port Ludo: the quay's ticket window, the square's fountain
+  // (WORLD-POLISH 0ב, DESERT-CH4-REPAIR's route table: at the ferry quay "a ticket office with a service window", on Port
+  //  Ludo's square "a fountain as the landmark; in the drought it serves as a table for the bowls' score". Two pieces, no
+  //  more: the town's houses, boards and people are DESERT-73's. The window stands south of the quay street where the pier
+  //  meets the sand, its counter to the street; the fountain in the square's open south-west corner, clear of the bowls'
+  //  pitch (x −59.4…−53.6 along z −12.6), of kesh4's west wall (x −56) and of the slope west, a 3 m way left past it.
+  //  Each is read (desertlife.js dl_wp4kiosk, dl_wp4fountain). Our own shapes. ?wp4town=old)
+  if (WP4B.town) {
+    // the ticket window: a small stone booth on a plinth that takes the slope, its window and counter facing the street
+    { const kx = -85.6, kz = -0.4, w = 2.4, d = 1.8, hs = [H(kx - w / 2, kz - d / 2), H(kx + w / 2, kz - d / 2), H(kx - w / 2, kz + d / 2), H(kx + w / 2, kz + d / 2)];
+      const g = Math.max(...hs), lo = Math.min(...hs) - 0.15, wall = M.adobe('#e6d2b2');
+      B.add(bbox(w + 0.3, g - lo + 0.12, d + 0.3, 0.04, 1), M.stone, kx, (g + 0.12 + lo) / 2, kz);
+      B.add(bbox(w, 2.45, d, 0.05, 1), wall, kx, g + 0.12 + 1.225, kz);
+      B.add(bbox(w + 0.4, 0.16, d + 0.5, 0.04, 1), M.roof, kx, g + 2.65, kz + 0.1);
+      B.add(bbox(1.3, 0.85, 0.08, 0.02, 1), M.dark, kx, g + 1.45, kz + d / 2 + 0.005);   // (the window, open: its dark)
+      for (const s of [-1, 1]) B.add(bbox(0.1, 0.95, 0.12, 0.02, 1), M.darkWood, kx + s * 0.7, g + 1.45, kz + d / 2 + 0.03);
+      B.add(bbox(1.6, 0.08, 0.42, 0.02, 1), M.darkWood, kx, g + 1.0, kz + d / 2 + 0.18);   // (its counter)
+      B.add(bbox(1.9, 0.05, 0.8, 0.02, 1), M.teal, kx, g + 2.12, kz + d / 2 + 0.36, 0.32, 0, 0);   // (the awning, falling to the street)
+      const sign = new THREE.MeshStandardMaterial({ roughness: 0.8, map: ctex('wp4-kiosk', 256, 64, (x, W2, H2) => {
+        x.fillStyle = '#2f6a7a'; x.fillRect(0, 0, W2, H2); x.strokeStyle = '#f2e6c8'; x.lineWidth = 4; x.strokeRect(4, 4, W2 - 8, H2 - 8);
+        x.fillStyle = '#f2e6c8'; x.font = 'bold 30px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('FERRY TICKETS', W2 / 2, H2 / 2 + 1);
+      }, false) });
+      B.add(new THREE.PlaneGeometry(1.7, 0.42), sign, kx, g + 2.38, kz + d / 2 + 0.012);
+      col({ type: 'box', x: kx, z: kz, hw: w / 2 + 0.15, hd: d / 2 + 0.15, top: g + 2.75, noStand: true });
+      R.reads.push({ id: 'wp4kiosk', ...W(kx, kz + d / 2 + 1.0), r: 1.1 });
+    }
+    // the dry fountain: a round basin, a column and its bowl; the bowls' slate laid across the rim, toward the pitch
+    { const fx = -60.4, fz = -15.3, g = Math.min(H(fx - 1.5, fz), H(fx + 1.5, fz), H(fx, fz - 1.5), H(fx, fz + 1.5)) - 0.05;
+      B.add(cyl(1.5, 1.6, 0.62, 18, 1.5), M.stone, fx, g + 0.31, fz);
+      B.add(cyl(1.22, 1.22, 0.04, 18, 0), pm('#cdb08a', 0.95), fx, g + 0.5, fz);   // (its floor: dry, sand blown in)
+      B.add(cyl(0.2, 0.28, 1.2, 10, 1), M.grey, fx, g + 1.1, fz);
+      B.add(cyl(0.62, 0.24, 0.26, 14, 1), M.grey, fx, g + 1.82, fz);
+      B.add(cyl(0.06, 0.1, 0.36, 8, 0), M.grey, fx, g + 2.12, fz);
+      const slate = new THREE.MeshStandardMaterial({ roughness: 0.9, map: ctex('wp4-slate', 128, 96, (x, W2, H2) => {
+        x.fillStyle = '#34383a'; x.fillRect(0, 0, W2, H2); x.strokeStyle = 'rgba(240,236,224,0.85)'; x.lineWidth = 2;
+        x.beginPath(); x.moveTo(W2 / 2, 8); x.lineTo(W2 / 2, H2 - 8); x.stroke();
+        const tally = (x0, y0, n) => { for (let k = 0; k < n; k++) { const gx = x0 + (k % 5) * 7 + Math.floor(k / 5) * 32; x.beginPath(); if (k % 5 === 4) { x.moveTo(gx - 30, y0 + 16); x.lineTo(gx + 2, y0 + 2); } else { x.moveTo(gx, y0); x.lineTo(gx, y0 + 18); } x.stroke(); } };
+        tally(10, 20, 9); tally(72, 20, 7); tally(10, 56, 4); tally(72, 56, 6);
+      }, false) });
+      B.add(bbox(0.95, 0.04, 0.62, 0.01, 1), slate, fx + 0.2, g + 0.64, fz + 1.18);
+      B.add(bbox(0.08, 0.03, 0.03, 0.005, 1), M.white, fx + 0.75, g + 0.65, fz + 1.05);   // (a stub of chalk)
+      col({ type: 'cyl', x: fx, z: fz, r: 1.6, top: g + 0.62 });
+      col({ type: 'cyl', x: fx, z: fz, r: 0.4, top: g + 2.3, noStand: true });
+      R.reads.push({ id: 'wp4fountain', ...W(fx + 2.3, fz - 0.2), r: 1.1 });
+    }
+  }
+
+  // ================================================================ the cemetery before the School (WORLD-POLISH 0ב)
+  // (the owner's brief, DESERT-CH4-REPAIR §3: "the way should start at the cemetery, not at a School door in the middle of
+  //  town". LBA2's scene 61 is the cemetery and the School together: the valley south of the face, between two gateways.
+  //  From the original's numbers (tools/worldscore/ref/desert.json, in our frame): the north gateway (posts 61/62 at x −0.7
+  //  and −4.6, z −11; its wall 54 and crest 63) at the valley's narrow before the School, the south one (x −0.4…3.4,
+  //  z −29.5) in its mouth from the coast; between them three gravestones (58), a tomb (57), an obelisk (56) and the
+  //  leaning red tree (59/60: its crown 2.7 m off its foot). The original's second red tree stood where the crew's tower is
+  //  now (S28 moved there 15.11): not built. A low wall closes the north narrow either side of its gateway, up the slopes,
+  //  so the gateway is the way through and not a frame in open sand. All in the island's batch, its own stone and two
+  //  materials of its own (the tree's bark and leaves). ?wp4cem=old)
+  if (WP4B.cem) {
+    const ston = M.stone, grey = M.grey;
+    const gateway = (x0, x1, z) => {   // posts at x0 and x1 (their middles), across z
+      const g0 = H(x0, z), g1 = H(x1, z), top = Math.max(g0, g1) + 3.0, cx = (x0 + x1) / 2;
+      for (const [px, pg] of [[x0, g0], [x1, g1]]) {
+        B.add(bbox(1.0, top - pg + 0.4, 0.9, 0.06, TILE.stone), grey, px, pg - 0.4 + (top - pg + 0.4) / 2, z);
+        B.add(bbox(1.2, 0.2, 1.1, 0.03, 1), ston, px, pg + 0.05, z);   // (its foot)
+        col({ type: 'box', x: px, z, hw: 0.5, hd: 0.45, top: top + 0.5 });
+      }
+      B.add(bbox(Math.abs(x1 - x0) + 1.3, 0.45, 1.0, 0.05, TILE.stone), ston, cx, top + 0.22, z);   // the lintel
+      B.add(bbox(1.7, 0.35, 0.8, 0.05, 1), grey, cx, top + 0.62, z); B.add(bbox(0.9, 0.45, 0.6, 0.08, 1), grey, cx, top + 1.0, z);   // the crest
+      B.add(cached('w80d-star', () => new THREE.CircleGeometry(0.22, 5)), pm('#bff4ff', 0.4, { emissive: '#40a0d0', emissiveIntensity: 1.0 }), cx, top + 0.95, z - 0.31, 0, Math.PI, 0);   // (the School's star, toward the coast)
+      // (the lintel a camera volume: walking through, the follow camera rises over it, as over the island's other tall solids)
+      occCollider(roomOcc(R, C.terrain), { type: 'box', ...W(cx, z), hw: Math.abs(x1 - x0) / 2 + 0.65, hd: 0.5, rot: 0, bottom: top, top: top + 1.25 }, { name: 'cemetery gateway' });   // (not a collider: the opening stays open)
+    };
+    gateway(-4.6, -0.7, -11.05);
+    gateway(-0.4, 3.4, -29.6);
+    // the north narrow's low wall either side of its gateway, up to where the slopes close it
+    for (let x = -12.7; x < -5.3; x += 2.1) lowWall(x + 1.05, -11.05, 2.12, 0, 1.0, ston);
+    for (let x = -0.1; x < 3.0; x += 2.1) lowWall(x + 1.05, -11.05, 2.12, 0, 1.0, ston);
+    // and the south gateway's, over the bumps either side of the valley's mouth (a way round its west post otherwise)
+    for (const x of [-4.05, -1.95, 4.95]) lowWall(x, -29.6, 2.12, 0, 1.0, ston);
+    // the graves: [x, z, width, height, depth, turn]
+    const stone = (x, z, w, h, d, ry) => { const g = H(x, z); B.add(bbox(w, h + 0.3, d, Math.min(0.12, w * 0.2), 1), grey, x, g - 0.3 + (h + 0.3) / 2, z, 0, ry, 0); B.add(bbox(w + 0.25, 0.12, d + 0.5, 0.03, 1), ston, x, g + 0.03, z + 0, 0, ry, 0); col({ type: 'box', x, z, hw: w / 2 + 0.05, hd: d / 2 + 0.05, rot: ry, top: g + h, noStand: true, seeThrough: true }); };
+    stone(-7.1, -18.9, 1.18, 1.3, 0.3, Math.PI / 2);
+    stone(-4.9, -14.7, 1.18, 1.3, 0.3, 0);
+    stone(-1.8, -20.5, 1.18, 1.3, 0.3, 0);
+    stone(-6.4, -16.4, 0.8, 0.9, 0.25, 0.08); stone(-3.6, -15.2, 0.8, 0.85, 0.25, -0.06);   // (two small ones of ours in the row)
+    { const x = -6.9, z = -22.8, g = H(x, z); B.add(bbox(0.9, 0.7, 2.0, 0.05, 1), grey, x, g + 0.2, z); B.add(bbox(1.05, 0.12, 2.15, 0.03, 1), ston, x, g + 0.6, z); col({ type: 'box', x, z, hw: 0.5, hd: 1.05, top: g + 0.66 }); }   // the tomb
+    { const x = -1.3, z = -17.0, g = H(x, z);   // the obelisk on its plinth
+      B.add(bbox(1.1, 0.5, 1.1, 0.04, 1), ston, x, g + 0.1, z); B.add(cached('wp4-obelisk', () => new THREE.CylinderGeometry(0.22, 0.36, 2.5, 4, 1).rotateY(Math.PI / 4).translate(0, 1.25, 0)), grey, x, g + 0.35, z);
+      B.add(cached('wp4-pyr', () => new THREE.ConeGeometry(0.25, 0.35, 4).rotateY(Math.PI / 4)), grey, x, g + 3.02, z); col({ type: 'box', x, z, hw: 0.55, hd: 0.55, top: g + 3.2, noStand: true }); }
+    { const x = -3.8, z = -19.8, g = H(x, z), dx = -1.2, dy = 4.6, dz = -2.4, L = Math.hypot(dx, dy, dz);   // the red tree, leaning south-west
+      const bark = tm('wood', { color: '#7a4a32' }), leaf = pm('#b25a3c', 0.9);
+      B.add(cached('wp4-trunk', () => new THREE.CylinderGeometry(0.16, 0.3, 1, 7).translate(0, 0.5, 0)), bark, x, g - 0.2, z, Math.atan2(dz, dy), 0, -Math.asin(dx / L), 1, L + 0.2, 1);
+      const cx = x + dx, cy = g + dy, cz = z + dz;
+      for (const [ox, oy, oz, s] of [[0, 0.35, 0, 1.05], [0.75, 0.05, 0.4, 0.75], [-0.7, 0.1, -0.35, 0.8], [0.15, 0.8, -0.25, 0.7]]) B.add(cached('w80d-sphere', () => new THREE.SphereGeometry(1, 18, 14)), leaf, cx + ox, cy + oy, cz + oz, 0, 0, 0, s, s * 0.62, s);
+      col({ type: 'cyl', x, z, r: 0.35, top: g + 2.0, noStand: true }); }
+    R.cemetery = { north: W(-2.65, -11.05), south: W(1.5, -29.6) };
   }
   // ================================================================ the pupils' yard behind the School: Tali's court (P83)
   // (COURT above: the old court's walls, moved with it. Two whitewashed blocks as the pool mask's (bodies 46, which stay

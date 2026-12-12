@@ -8921,6 +8921,20 @@ Object.assign(STR.he, {
   w_door_c3_core: 'הדלת אל הליבה נשארת סגורה.',
 });
 
+// ---- he/wp4b.js
+// Hebrew for ../wp4b.js (HE-TEXT): same keys. A key missing here shows the English.
+
+Object.assign(STR.he, {
+  room_schoolfoyer: 'בית הספר לקסם, המבואה',
+  room_schooltrain: 'בית הספר לקסם, חדר התרגול',
+  wp4_roll: 'לוח הכבוד, חצוב בצפחה. קרוב לראש: קרנוג\'יל. ממש מתחתיו, שחוק פחות: טווינסן.',
+  wp4_hats: 'כובעי התלמידים על הווים שלהם, וו אחד ריק. הכובע של מישהו יצא להתאמן בלעדיו.',
+  dl_wp4kiosk: 'כרטיסים למעבורת. החלון פתוח. בפנים: גליל כרטיסים מתחת לאבן, חותמת, וזמני המעבורת בגיר.',
+  dl_wp4fountain: 'המזרקה הישנה של פורט לודו, יבשה. על השפה שלה מונח לוח צפחה עם התוצאות של משחק הכדורים: שני שמות, והרבה סימני גיר.',
+  dl_tickets73q: 'כרטיסים למעבורת, חצי מקולף. היום מוכרים את הכרטיסים בחלון שלמטה, על הרציף.',
+  wp4_drill: 'גיר על הלוח: מסלול של כדור מהקו אל המטרות, בקשת למעלה ומעבר. לעמוד על הקו.',
+});
+
 // ---- he/wswitch.js
 // Hebrew for ../wswitch.js (HE-TEXT, docs/lba-maturity/HE-TEXT.md): same keys, same placeholders.
 

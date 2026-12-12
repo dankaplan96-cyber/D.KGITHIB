@@ -395,7 +395,8 @@ export class Spells613 extends ChapterBase {
     const g = this.game, f = this.f, room = g.room?.id;
     if (this.c4Need()) {
       // (in the place itself, its person; anywhere else the place's door: Story.wayStar leads there from another region)
-      if (!f.a_pearl) return room === 'school' ? this.stars(this.starNpc('magus')) : this.stars(WIZ.school.door);
+      // (WORLD-POLISH 0ב: in the School's foyer or practice room, the way into the hall where Hougo is, not the door outside)
+      if (!f.a_pearl) return room === 'school' ? this.stars(this.starNpc('magus')) : g.room?.wayHall && (room === 'schoolfoyer' || room === 'schooltrain') ? this.stars(g.room.wayHall) : this.stars(WIZ.school.door);
       return room === 'wtent' ? this.stars(this.starNpc('bersimon')) : this.stars(WIZ.tent.door || WIZ.tent);
     }
     if (this.c10Open() && f.sp_c10learn && this.fort && !room) return this.stars(...(!f.sp_c10fire ? [this.fort.fireAt] : []), ...(!f.sp_c10fan ? [this.fort.ventAt] : []));
