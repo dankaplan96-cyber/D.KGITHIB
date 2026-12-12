@@ -83,7 +83,7 @@ let DONE = new Set();
 async function chapter(q, tag, ch, save) {
   const { browser, page } = await launch({ width: 960, height: 540 });
   const ev = (f, a) => page.evaluate(f, a);
-  await page.context().addInitScript((b) => { window.LBA_EN_ONLY = true; window.__allb = b; }, !!process.env.ALLB);
+  await page.context().addInitScript(([b, at]) => { window.LBA_EN_ONLY = true; window.__allb = b; window.__at = at; }, [!!process.env.ALLB, process.env.AT ? process.env.AT.split(',').map(Number) : null]);
   await open(page, q);
   await ev((v) => localStorage.setItem('lba3_save_v1', v), save);
   const load = await ev(async () => {
@@ -103,6 +103,7 @@ async function chapter(q, tag, ch, save) {
     const vis = (o) => { for (let p = o; p; p = p.parent) if (!p.visible) return false; return true; };
     const r2 = (v) => [v.x, v.y, v.z].map((x) => +(+x).toFixed(2));
     window.__lines = 0; window.__text = '';
+    if (G.camRig._isoClear) { const f0 = G.camRig._isoClear.bind(G.camRig); window.__isoMs = []; G.camRig._isoClear = (...x) => { const t = performance.now(); const r = f0(...x); __isoMs.push(performance.now() - t); return r; }; }   // (wave 2: the room talk's ray test, timed)
     const fl = G.faceLine.bind(G); G.faceLine = (t) => { __lines++; __text = String(t).slice(0, 70); return fl(t); };
     window.__look = () => {
       const chars = new Set(); for (const a of [h, ...G.npcs, ...(G.enemies || [])]) if (a?.rig?.root) chars.add(a.rig.root);
@@ -149,7 +150,15 @@ async function chapter(q, tag, ch, save) {
       //  interact key picks someone else, is not where a player could stand to talk: the next bearing round them)
       let pick = null, why = '';
       const BEARS = [0, 0.79, -0.79, 1.57, -1.57, 2.36, -2.36, 3.14];
-      for (const db of window.__bearOf ? [BEARS[window.__bearOf[k]]] : BEARS) {
+      // (AT=x,z: the spot a run logged, tried first as it is, for a case the free-spot staging no longer reaches)
+      if (window.__at && !window.__atDone) {
+        window.__atDone = true; const [x, z] = window.__at;
+        h.pos.set(x, G.room ? n.pos.y : G.physics.groundAt(x, z, n.pos.y + 2), z); h.onGround = true; h.vy = 0; h.angle = Math.atan2(n.pos.x - x, n.pos.z - z);
+        G.camRig.tk = null; if (G.camRig.lba) G.camRig.lba.init = false; if (G.camRig.ch) G.camRig.ch.init = false; G.camRig.snap?.();
+        for (let i = 0; i < 30; i++) G.step(1 / 30);
+        G.revealForce = true; const it = G.findInteractable(); if (it?.kind === 'npc' && it.npc === n) pick = 'at'; else why += 'A(' + (it?.npc?.def?.id || it?.kind) + ')';
+      }
+      for (const db of pick === 'at' ? [] : window.__bearOf ? [BEARS[window.__bearOf[k]]] : BEARS) {
         const a = (n.angle ?? 0) + db; const x = n.pos.x + Math.sin(a) * 1.5, z = n.pos.z + Math.cos(a) * 1.5;
         let y = G.room ? n.pos.y : G.physics.groundAt(x, z, n.pos.y + 2); if (!isFinite(y) || Math.abs(y - n.pos.y) > 1.2) y = n.pos.y;
         if (G.physics.blockedAt?.(x, z, y + 0.3, 0.3)) { why += 'b'; continue; }
@@ -208,6 +217,8 @@ async function chapter(q, tag, ch, save) {
   }, rounds);
   await ev((d) => { window.__done = new Set(d); }, [...DONE]);
   }
+  const iso = await ev(() => { const a = (window.__isoMs || []).slice().sort((x, y) => x - y); return a.length ? { n: a.length, med: +a[a.length >> 1].toFixed(2), max: +a[a.length - 1].toFixed(2) } : null; });
+  if (iso) console.log(`  room talk ray test (_isoClear) ms: ${JSON.stringify(iso)}`);
   await browser.close();
   return { load, cast: cast === cast0 ? cast0 : cast0.concat(cast), out };
 }

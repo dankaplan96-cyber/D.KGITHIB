@@ -496,7 +496,7 @@ export const CAMSCENE613W1 = typeof location === 'undefined' || !/[?&]camscene61
 // where they are. `?camscene613w2=old`: as before
 export const CAMSCENE613W2 = typeof location === 'undefined' || !/[?&]camscene613w2=old\b/.test(location.search);
 const BL_KEEP = 0.25;   // (CAMSCENE-613 w2: how long the list of merged batches is kept, s: _bl)
-const ISO_PITCH = 0.58, ISO_TALK_Q = [0.7, 0.82, 0.95, 1.08, 1.2], _isoC = new THREE.Vector3(), _isoD = new THREE.Vector3();   // (CAMSCENE-613 w2: the room view's pitch, and the steeper ones a talk may take: _isoTalk)
+const ISO_PITCH = 0.58, ISO_TALK_Q = [0.7, 0.82, 0.95, 1.08, 1.2, 1.32], _isoC = new THREE.Vector3(), _isoD = new THREE.Vector3();   // (CAMSCENE-613 w2: the room view's pitch, and the steeper ones a talk may take: _isoTalk)
 const TC_NEAR = 30;   // (TALKCUT-613: the merged meshes asked are those whose box comes within this many m of the talk)
 const SP_R = 0.35, SP_NEAR = 7, SP_PAD = 0.03, SP_BACK = 1.5, SP_BODY = 0.24;   // (SP_BODY: half a chest's width, x a body's scale)
 const _trD = new THREE.Vector3(), _trQ = new THREE.Vector3(), _trR = new THREE.Vector3(), _trUp = new THREE.Vector3(0, 1, 0);
@@ -2640,7 +2640,7 @@ export class CameraRig {
         }
         if (hid) break;
         const [ox, oy, od] = this._ndc(p, look, o.x, o.y, o.z), orr = (0.27 * o.s) / (Math.max(od, 0.05) * tv), ow = orr / A;
-        if (od < 0.5 || Math.abs(ox) - ow > 1 || oy + orr < -0.45) { out += CAMSCENE613W2 && o === hfi ? CH_TALK_K_PART : 0.35; continue; }   // (out of the frame: a clean single; CAMSCENE-613 w2: never Twinsen's — rule J, ch18 at the market: a shot of Zoé from his shoulder with his head out of it)
+        if (od < 0.5 || Math.abs(ox) - ow > 1 || oy + orr < -0.45) { out += CAMSCENE613W2 && !real && o === hfi ? CH_TALK_K_PART : 0.35; continue; }   // (out of the frame: a clean single; CAMSCENE-613 w2: never Twinsen's in a talk's two-shot — rule J, ch18 at the market: a shot of Zoé from his shoulder with his head out of it —; a story's own single of the speaker (speechShot, `real`: Vesk on the pier) as before)
         inF.push(o);
         if (TALK266 && od < fd && orr > FV_FG_HEAD) out += (FV_K_BIG * (orr - FV_FG_HEAD)) / 0.1;   // (VISUAL-266: a big head in front of the speaker's)
         if (Math.abs(ox) > 0.9 || oy < -0.45) out += 0.9;   // (a sliver of a head at the frame's edge)
@@ -3129,11 +3129,18 @@ export class CameraRig {
   // room's other meshes near them (propsNear)
   _isoTalk(dt, hero, dist) {
     const T = (this._isoT ??= { key: undefined, want: ISO_PITCH, q: ISO_PITCH, other: null });
-    const sk = this.speaker?.() || null;
+    let sk = this.speaker?.() || null;
+    if (sk && sk !== 'hero' && Math.hypot(sk.x - hero.x, sk.z - hero.z) > 9) sk = null;   // (a voice from afar — the radio —: no talk here, as outdoors: camRig.talk's 9 m)
     if (!sk) { T.key = undefined; T.other = null; T.want = ISO_PITCH; }
     else {
       if (sk !== 'hero') T.other = sk;
-      if (sk !== T.key) { T.key = sk; T.want = this._isoClear(hero, T.other, dist); }
+      if (sk !== T.key && this.isoFocus) {   // (not before the view has a place: tried on the next frame)
+        T.key = sk;
+        // (asked again only for another listener or speaker, or once he has moved: his own line after theirs sees the same)
+        const C = T.c;
+        if (C && C.other === T.other && Math.hypot(C.x - hero.x, C.z - hero.z) < 0.3) T.want = C.want;
+        else { T.want = this._isoClear(hero, T.other, dist); T.c = { other: T.other, x: hero.x, z: hero.z, want: T.want }; }
+      }
     }
     T.q = this.cut || this._snap || !this.isoFocus ? T.want : damp(T.q, T.want, T.want > T.q ? 6 : 2.5, dt);
     return T.q;
@@ -3145,7 +3152,7 @@ export class CameraRig {
     const pts = [[hero.x, hero.y + 1.0, hero.z], [hero.x, hero.y + 1.5, hero.z]];
     if (fo) pts.push([fo.x, fo.y, fo.z]); else if (other) pts.push([other.x, other.y + 1.5, other.z]);
     const B = this.batches ? this._nearBatches(this._bl(), hero) || NONE_V : NONE_V;
-    const props = this.propsNear ? this.propsNear(hero.x, hero.z, 10, 40, 0) : NONE_V;
+    const props = this.propsNear ? this.propsNear(hero.x, hero.z, 8, FV_PROP_R, 0) : NONE_V;   // (the small meshes: the big ones are the batches' — camRig.batches asks those over FV_PROP_R — and three's rays over those cost 50 ms)
     const rc = (this._isoRc ??= new THREE.Raycaster()), c = _isoC, d = _isoD;
     const cut = ([x, y, z]) => {
       d.set(x - c.x, y - c.y, z - c.z); const L = d.length(); d.multiplyScalar(1 / L);
