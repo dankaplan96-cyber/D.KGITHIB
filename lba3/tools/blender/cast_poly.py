@@ -143,6 +143,7 @@ CAST = {
     # ORDER-124 (chapters 1-16): the shape variants (characters.js V124), each a face of its own
     'worker_c': dict(browS=1.0, browTilt=0.25, mouthLift=1.0, mouthW=0.95, noseS=0.95, rolled=True, capStyle='knit', apronK=0.9),
     'farmerA_c': dict(browS=1.0, browTilt=0.15, mouthLift=1.1, mouthW=1.05, noseS=0.9, rolled=True, capStyle='flat', vestPlain=True),
+    'scOrbo': dict(browS=1.5, browTilt=-0.05, mouthLift=0.8, mouthW=1.05, cheekS=1.15, noseS=1.05, rolled=True, keyring=True, earBend=(0.15, 0.4), earSpread=0.9, earInCol='#e0a090', peakCurved=True, capFit=True),   # (WORLD-POLISH: Orbo, the dorm master)
     'farmerB_c': dict(browS=1.3, browTilt=-0.1, cheekS=1.0, mouthLift=0.8, earBend=(0.0, 0.15), earSpread=0.75, earInCol='#e8a8a0', peakCurved=True, capFit=True),
     'desertkid_c': dict(browS=0.9, browTilt=0.1, mouthW=1.15, mouthLift=1.2, hem=0.55, noseS=1.05, capStyle='scarf'),
     'lulu_b': dict(browS=0.8, browTilt=0.05, mouthW=0.95, mouthLift=1.2, lip='#a04050', lashes=True, hairCuts=[0.0, 0.035, 0.072, 0.092, 0.11], pockets=True, pocketY=0.06, hemH=0.06),

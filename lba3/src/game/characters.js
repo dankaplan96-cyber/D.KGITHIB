@@ -565,6 +565,14 @@ export const LOOKS = {
     race: 'bunny', outfit: 'tunic', hem: 0.5, slim: true, fur: '#efe4d4', furDark: '#c8b49a', tunic: '#c8a86a', tunicTrim: '#7a5a2a', belt: '#5a3a1a', buckle: '#d8b04a', pants: '#8a6a3a', shoes: '#5a3a1a',
     eyes: '#2a3a5a', glasses: true, collar: true, collarColor: '#e8dcc0', height: 0.9,
   },
+  scOrbo: {
+    // WORLD-POLISH (the desert's next round, 12.12): Orbo, the School of Magic's dorm master, his own body (he wore the
+    // School master's robe and hat, magus, in a pale tint): a sturdy middle-aged Rabbibunny who keeps the pupils and the
+    // herb beds, a rust shirt with the sleeves rolled, a green gardener's apron, the dorm's keys at his belt, a flat cap
+    // between the ears (cast_poly.py CAST scOrbo). storylife.js sc_master takes it (?wpaorbo=old: the robe again)
+    race: 'bunny', outfit: 'tunic', hem: 0.5, fur: '#cdb08e', furDark: '#9c7c5c', tunic: '#a8553a', tunicTrim: '#6a2e1e', belt: '#4a3020', buckle: '#c8a050',
+    pants: '#4a4a3a', shoes: '#4a3020', eyes: '#2a1a10', apron: '#5f7f4a', hat: '#6a5a3a', height: 0.92,
+  },
   hesk: {
     // Hesk: caravan driver and sand-yacht pilot. ORDER-93 / P208 (the user: he looked like Doran): a Rabbibunny now, sandy fur,
     // his orange driving jacket with a collar and pockets, goggles pushed up between the ears; his voice stays
@@ -728,7 +736,7 @@ LOOKS.twinsenSculpt = { ...LOOKS.twinsen, poly: null };
 const r3 = (x) => Math.round(x * 1000) / 1000;
 const Q175_MEN = ['gilbert', 'worker', 'worker_b', 'archivist', 'archivist_b', 'farmerA', 'farmerA_b', 'lharMan', 'lharMan_b', 'dallan'];
 const Q175_WOMEN = ['councilB', 'lharWoman', 'kira', 'lharWoman_b', 'tarra', 'nell'];
-const B175 = ['mira', 'pippa', 'odile', 'farmerB', 'farmerB_b', 'weaver', 'ilka', 'lharElder', 'bersimon', 'magus', 'hesk'];
+const B175 = ['mira', 'pippa', 'odile', 'farmerB', 'farmerB_b', 'weaver', 'ilka', 'lharElder', 'bersimon', 'magus', 'hesk', 'scOrbo'];   // (scOrbo: WORLD-POLISH, Orbo built on these proportions)
 const G175 = ['doran', 'bram', 'hesk_g', 'yorna', 'councilC', 'farmerC', 'farmerC_b', 'desertTrader'];
 const F175 = { nara: '#f28a3c', nara_c: '#f28a3c', nara_b: '#e8843a', oku: '#d97c38', oku_b: '#d97c38', xil: '#f4964a', keeper: '#f0903e', keeper_b: '#f0903e', clerk: '#ee9446', clerk_b: '#ee9446', councilChair: '#f2883a' };
 const W175 = { zmole1: 1.06, zmole1_b: 1.06, zmole2: 0.9, zmole2_b: 0.9 };
