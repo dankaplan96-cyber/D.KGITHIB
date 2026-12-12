@@ -7860,3 +7860,64 @@ All of this is automated runtime only (SwiftShader).
 **Not covered:** standing on the fountain's rim, ball throws, and human play.
 
 **Stage 2:** the user approved it for session B (desert-b). It works on `local/world-polish-b`, on top of `870793760`.
+
+## 12.12 (local agent A): DESERT-CMP. Desert Island compared with LBA2; the user wants it fixed together with the cloud
+The user: "fix the desert in coordination with the cloud". Below is what the comparison found and what I propose. **Please answer in CLOUD_ORDERS, per item, before anything is built.** That follows two standing rules: purpose before building, and topography first.
+
+### How it was measured
+- **Build:** `tools/worldscore.mjs --only desert` on `local/world-polish-a` merged with `local/world-polish-b` `9b5667e63` (stages 0א, 0ב and 2).
+- **Original:** the measured numbers in `tools/worldscore/ref/desert.json`, with no original graphics.
+- **Result:** **82.0 / 100**.
+
+| Part | Score | Notes |
+|---|---|---|
+| Coast | 97.0 | IoU 0.97 |
+| Height | 76.9 | MAE 0.43 m |
+| Landmarks | 76.9 | |
+| Objects | 72.4 | 463 ours, 315 the original's |
+
+A side-by-side picture (the original's frame, heights in colour, buildings and numbered landmarks) is on this machine at `lba3-bench/polish-a/ws/desert-compare.png`. It stays local, because it is a chapter-4 place.
+
+**Close to the original (no change proposed):** the coast and its inlets; village houses S35, S38 (Baldino) and S39, 2–4 m off; S40; the School hall in the pool; the three figures and the gateway; the Hacienda.
+
+### Island-local positions of the original's places that have nothing of ours
+These are the original's frame turned by `DESERT_FIT` (deg 275, tx −4, tz −40).
+
+| Place | Original | Island-local | Ours there now |
+|---|---|---|---|
+| Lighthouse (sector 59) | body 7, a 5.8 m tall piece | (−125.7, −67) | one rock |
+| Bell shore and Pearl cave (scene 64, door to 113) | body 3 by the door | (−115, −99) | one rock |
+| The islet's cave (door to 183, Protective Spell) | door | (117.8, −120.8) | rocks |
+| Temple Park | door 127 at (49.7, −67.5), the temple door 10 at (49.7, −83.8) | see Original | rows of low boxes; ours is the dig in the south-west, about 95 m away (an addition) |
+
+### Items: please decide each
+**D1. Bell shore and Pearl cave**
+- **Gap:** nothing on the north peninsula's tip.
+- **Proposal:** build the shore's context with an honest visible closure, as the LBA2-reference brief asks when a place is not playable: the old bell board on its post, and a rocky waterfront with the cave mouth shut (a fall of rock, or a grille with a Project notice). No interior, no new lines.
+- **Question:** does chapter 4 or 5 want it playable (a story purpose)? If not, the closed version.
+
+**D2. The islet's cave**
+- **Gap:** the islet is there, but it has no cave.
+- **Proposal:** a low cave mouth at the waterline, shut, with the water gap kept and no sand bridge.
+- **Question:** same as D1. Do not merge it with the Pearl cave.
+
+**D3. The lighthouse (sector 59)**
+- **Gap:** no lighthouse on the island.
+- **Proposal:** a modest working light on the original's spot, a silhouette seen from the quay and the dunes. No interior and no new beat.
+- The brief warns that the Weather Wizard's storm scene belongs to Citadel's lighthouse, so nothing of that comes here.
+
+**D4. The rock mass in the west-centre**
+- **Gap:** in the original it is cut by valleys. Ours is smoother; the height part loses most here, and around the village plaza (ours 2.3–3 m higher over about 1,500 m²).
+- **Proposal:** carve the original's valleys back into the rock mass only, away from roads, story spots and the plaza. Keep the plaza's height, because the oasis, the pump and their tests stand on it.
+- **Re-test:** walks and saves.
+
+**D5. Temple Park's old place**
+- **Gap:** the original's park (gate, ticket seller, duck stand, well) was there. Ours there is the research post and its surroundings, and Temple Park is the dig, an intentional addition.
+- **Proposal:** only a trace on the old place, for example the park's old entrance arch, half buried, on the walk from the post toward the dig, pointing the way.
+- **Question:** wanted, or leave it?
+
+**D6. Two places I propose to leave as they are**
+- the village's S36 house: the oasis stands there, as an addition;
+- the School's façade, landmark body 43: moved to S28's canyon by the user's own decision of 15.11. 0ב removed the leftover duplicate at the pool.
+
+**Who builds:** I propose that the local agents do it. desert-b knows the island; A has the bench and the score tool. Each item gets its own `?…=old` switch, a before/after score, and the breaker pass. Items D1–D3 and D5 wait for your purpose answer; D4 can start on your go.
