@@ -139,6 +139,8 @@ export function contactRadius(char, scale = 1) {
 // face him (NPC.update), so in a talk the straw went through his chest. In front of such a race (within FRONT_A of its
 // facing) he is kept REACH further off, and a talk that opens with him inside it eases him back (Game: the dialog
 // state). The sides and back stay as they were. `?nose613=old`: as before.
+// PINCH-1212: Hero.keepApart, never held inside a brick by a person (?pinch1212=old: as before)
+const PINCH1212 = typeof location === 'undefined' || !/[?&]pinch1212=old\b/.test(location.search);
 export const NOSE613 = typeof location === 'undefined' || !/[?&]nose613=old\b/.test(location.search);
 const RACE_REACH = { bee: 0.38 };
 const FRONT_A0 = Math.cos(0.9), FRONT_A1 = Math.cos(0.35);
@@ -599,6 +601,17 @@ export class Hero extends Actor {
     const pass = this.passing;
     if (pass && (!pass.present || Math.hypot(p.x - pass.pos.x, p.z - pass.pos.z) > this.radius + (pass.bodyR ?? pass.radius) + 0.1)) this.passing = null;
     if (!list.length) { this.pressT = 0; return; }
+    // PINCH-1212 (the owner's play 12.12, Brosk's stall in Kesh: Twinsen stood inside the counter, its push sent him out
+    // behind into Brosk and Brosk's body sent him back in, every frame; no key moved him): standing inside a brick that
+    // stops him (over 5 cm in), he is never held in it by a person. The person the push would take him into is passed through
+    // (as the squeeze past a person in a doorway), so the brick's push takes him out; once clear of them they are solid
+    // again. Pets and enemies are not passed. ?pinch1212=old: as before
+    // (where he stood as the frame began — his own move has pushed him out of it by now —, and the person within the depth
+    //  of that push: the one it takes him into)
+    if (PINCH1212 && !this.passing) {
+      const deep = Math.max(P.overlapAt(q.x, q.z, q.y, this.radius), P.overlapAt(p.x, p.z, p.y, this.radius));
+      if (deep > 0.05) for (const b of list) if ((b.solid === 'story' || b.solid === 'resident') && Math.hypot(q.x - b.x, q.z - b.z) < this.radius + b.r + deep + 0.1) { this.passing = b.ref; break; }
+    }
     const vx = this.vel.x, vz = this.vel.y, v = Math.hypot(vx, vz);
     let pressing = null;
     for (let it = 0; it < 2; it++) {

@@ -77,6 +77,38 @@ const VILLAGE = { x: -50, z: 2, r: 19 };
 // the market stall (BALDINO-HOUSE: moved 5 m east from (−48, −2), Baldino's tall house stands on the plaza's north-west
 // corner now, desert73.js BALDINO; Brosk stands behind it, 1.4 m north of its middle)
 const STALL = { x: -43.1, z: -1.0 };
+// (STALL-1212 and AWNING-1212, the owner's play 12.12: below, at the stall)
+const STALL1212 = typeof location === 'undefined' || !/[?&]stall1212=old\b/.test(location.search);
+const AWNING1212 = typeof location === 'undefined' || !/[?&]awning1212=old\b/.test(location.search);
+const _awRay = new THREE.Raycaster(), _awA = new THREE.Vector3(), _awB = new THREE.Vector3();
+// AWNING-1212: the canvas `aw` faded to a quarter while it stands between the play camera and Twinsen's chest or head, or
+// in a talk the speaker's head (the line's own length: a canvas behind him never fades); back up as soon as it doesn't
+function awningFade(aw, updaters) {
+  const m = aw.material, F = { f: 1 };
+  _awRay.near = 0.05;
+  const cuts = (cam, x, y, z) => {
+    _awB.set(x, y, z).sub(cam); const L = _awB.length(); if (L < 0.2) return false;
+    _awRay.set(cam, _awB.multiplyScalar(1 / L)); _awRay.far = L - 0.1;
+    return _awRay.intersectObject(aw, false).length > 0;
+  };
+  updaters.push((dt) => {
+    const G = globalThis.game;
+    if (!G?.camera || G.room?.id !== 'desert' || !G.hero) return;
+    const h = G.hero.pos;
+    aw.getWorldPosition(_awA);
+    let across = false;
+    if (Math.hypot(h.x - _awA.x, h.z - _awA.z) < 25) {
+      const cam = G.camera.position;
+      across = cuts(cam, h.x, h.y + 1.0, h.z) || cuts(cam, h.x, h.y + 1.6, h.z);
+      const sp = G.state === 'dialog' ? G.speaker : null;
+      if (!across && sp && sp !== G.hero && sp.pos) across = cuts(cam, sp.pos.x, sp.pos.y + 1.5, sp.pos.z);
+    }
+    F.f += ((across ? 0.25 : 1) - F.f) * (1 - Math.exp(-Math.min(dt, 1) * 8));
+    const see = F.f < 0.98;
+    if (m.transparent !== see) { m.transparent = see; m.needsUpdate = true; }
+    m.opacity = see ? F.f : 1; m.depthWrite = !see;
+  });
+}
 // how far (x, z) is outside Baldino's house (negative inside)
 function baldinoOut(x, z) {
   const B = BALDINO, c = Math.cos(B.ry), s = Math.sin(B.ry), dx = x - B.x, dz = z - B.z, lx = Math.abs(c * dx - s * dz) - B.w / 2, lz = Math.abs(s * dx + c * dz) - B.w / 2;
@@ -795,7 +827,16 @@ export function* buildDesertSteps(scene, physics) {
     SB.build();
     const aw = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 1.6), new THREE.MeshStandardMaterial({ map: awningTex('#2f7a9a', '#f4e8d0'), side: THREE.DoubleSide }));
     aw.position.set(sx, gy + 2.45, sz); aw.rotation.x = -Math.PI / 2 + 0.12; aw.castShadow = true; group.add(aw);
-    col({ type: 'box', x: sx, z: sz, hw: 1.45, hd: 0.55, top: gy + 0.95, noStand: true, seeThrough: true });
+    // (STALL-1212, the owner's play 12.12, a photo: Twinsen stood inside the counter beside Brosk, his head through the
+    //  canvas, and no key moved him. The counter's box stopped at 0.95 m, so a jump at it carried him over its edge and
+    //  he came down inside it; there the counter pushed him out behind, into Brosk (0.77 m wide, 0.08 m from its back),
+    //  and Brosk pushed him back in. The stall is one solid now, up to just under its canvas: no jump lands in it.
+    //  ?stall1212=old: the counter's height as before)
+    col({ type: 'box', x: sx, z: sz, hw: 1.45, hd: 0.55, top: gy + (STALL1212 ? 2.2 : 0.95), noStand: true, seeThrough: true });
+    // (AWNING-1212, owner's rule J: the canvas never hides Twinsen or the one talking to him. It fades to a quarter while
+    //  the line from the lens to his chest or head (or, in a talk, to the speaker's head) passes through it, as the
+    //  Zeelich derrick and porches fade. ?awning1212=old: always opaque)
+    if (AWNING1212) { aw.userData.keep = true; awningFade(aw, updaters); }
     // (CAM-COVER, release audit v75 F-8: the awning is a scenery volume for the play camera, as the research post's are —
     //  passed through while he stands under it: by the trader the camera stood over it, the cloth between it and him)
     roomOcc(R, physics.terrain).add({ kind: 'box', x: ox + sx, z: oz + sz, hw: 1.65, hd: 0.85, y0: gy + 2.25, y1: gy + 2.7, walkUnder: true, name: 'stall awning' });
