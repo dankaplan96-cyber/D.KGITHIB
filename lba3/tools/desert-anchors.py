@@ -6,7 +6,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 import os
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + '/'
-src = Image.open(ROOT + 'captures/desert-polish3/anchors/over-island.png').convert('RGB')
+src = Image.open(ROOT + 'captures/desert-polish3/anchors/over-island.' + ('png' if os.path.exists(ROOT + 'captures/desert-polish3/anchors/over-island.png') else 'jpg')).convert('RGB')
 v = json.load(open(ROOT + 'captures/desert-polish3/anchors/over-island.json'))
 N = src.size[0]; K = N / v['span']; CX, CZ = v['cx'], v['cz']
 P = lambda x, z: (N / 2 + (x - CX) * K, N / 2 + (z - CZ) * K)

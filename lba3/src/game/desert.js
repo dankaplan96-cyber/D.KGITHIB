@@ -47,7 +47,8 @@ import { POLE512_OLD } from './signface512.js';   // (POLE-512: the wind pump's 
 import { Plume } from '../engine/softfx.js';
 import { dressCamp, dressPost, tinted, tintedBatch, Wd } from './desertdress.js';
 import { buildPolish1, dp1Height, dp1Clear, dp1SaneSpot } from './desertpolish1.js';
-import { buildPolish2, dp2SaneSpot } from './desertpolish2.js';   // (DESERT-POLISH-2: the dorm garden, the Hacienda's telescope and guest wing, Temple-Park's kiosk; ?desertpolish2=old)   // (DESERT-POLISH-1: the harbour square, the cemetery and the School's side path; ?desertpolish1=old)
+import { buildPolish2, dp2SaneSpot } from './desertpolish2.js';
+import { DP3, offLimits, shrubPatch } from './desertpolish3.js';   // (DESERT-POLISH-3: the island as a few clear masses; ?desertpolish3=old)   // (DESERT-POLISH-2: the dorm garden, the Hacienda's telescope and guest wing, Temple-Park's kiosk; ?desertpolish2=old)   // (DESERT-POLISH-1: the harbour square, the cemetery and the School's side path; ?desertpolish1=old)
 import { buildOldPlaces, pavedAt, rillAt, coveAt, OLD_ROCKS, COURT, COURT_ROCKS, courtAt, courtClear, schoolDoorwayAt, SCHOOL_DOOR } from './desertold.js';
 import { buildTestStand, buildSteamDrive } from './teststand.js';
 import { D73, PORT_LUDO, BALDINO, pierSignTex, oldBoards } from './desert73.js';   // (DESERT-73, ?desert73=new: Port Ludo, the Hacienda)
@@ -344,6 +345,14 @@ const COL = { sand: C('#fff2dc'), sandDark: C('#ead0a8'), rock: new THREE.Color(
 // and paving a lower slope threshold plus outcrops: a fixed sine noise lifted by height and slope. No random draws.
 const outcropNoise = (x, z) => 0.5 * Math.sin(x * 0.13 + z * 0.07 + Math.sin(z * 0.05) * 1.7) * Math.sin(z * 0.11 - x * 0.05 + 0.6)
   + 0.3 * Math.sin(x * 0.31 - z * 0.23) * Math.sin(z * 0.27 + x * 0.19) + 0.2 * Math.sin(x * 0.71 + z * 0.53) * Math.sin(z * 0.83 - x * 0.37);
+// (DESERT-POLISH-3) the outcrops' broad terms only, and how much a rock mass is here: the original's high ground (from
+// 4.5 m, full at 7 m), sampled at the point and 3 m round it (the rubble at a ridge's foot belongs to it)
+const outcropBroad = (x, z) => 0.5 * Math.sin(x * 0.13 + z * 0.07 + Math.sin(z * 0.05) * 1.7) * Math.sin(z * 0.11 - x * 0.05 + 0.6)
+  + 0.3 * Math.sin(x * 0.31 - z * 0.23) * Math.sin(z * 0.27 + x * 0.19);
+function ridgeAt(x, z) {
+  const o = Math.max(origH(x, z), origH(x + 3, z), origH(x - 3, z), origH(x, z + 3), origH(x, z - 3));
+  return smoothstep(4.5, 7, o);
+}
 // (CLOUD_ORDERS 13: the island's rocks without Citadel's moss: vegetation.js's rock, cloned, its colours a dry stone
 //  grey; the moss on its top was a dull olive in the desert light)
 const DRY = new Map();
@@ -354,13 +363,29 @@ function dryRock(seed, lo = 0) {
   if (a) for (let i = 0; i < a.count; i++) { const l = Math.max(0.27, 0.3 * a.getX(i) + 0.59 * a.getY(i) + 0.11 * a.getZ(i)); a.setXYZ(i, l * 1.06, l, l * 0.9); }
   DRY.set(k, g); return g;
 }
+// how far from our places, tracks, paving and the court a point is, for the outcrops (0 on them, 1 clear of them)
+function clearW(x, z, h, unpaved) {
+  return smoothstep(0, 6, keepNear(x, z)) * smoothstep(3, 7, trackDist(x, z)) * smoothstep(0.6, 1.4, h) * unpaved * (1 - courtAt(x, z)) * (E202 ? 1 - esmerTrack(x, z) : 1);   // (P83: Tali's court is sand; ESMERBASE-202: nor outcrops on the climb)
+}
 function rockAt(x, z, h, slope) {
   const old = smoothstep(0.75, 1.3, slope) + (h > 10.5 ? 0.45 : 0);
   const unpaved = 1 - smoothstep(0, 0.2, Math.max(pavedAt(x, z), keshPave(x, z)));
   if (h < 0.6) return ROCK_EDGE ? old * (1 - smoothstep(0, 0.2, Math.max(pavedAt(x, z), keshPave(x, z, 1)))) : old;   // (PATHS-140B: by the water too, no slope's rock on the paving, nor within 1 m of it, as no outcrop: on the traced edge the shore's rock cut notches into the pier road's corners; ?rockedge=old as before)
-  const clear = smoothstep(0, 6, keepNear(x, z)) * smoothstep(3, 7, trackDist(x, z)) * smoothstep(0.6, 1.4, h) * unpaved * (1 - courtAt(x, z)) * (E202 ? 1 - esmerTrack(x, z) : 1);   // (P83: Tali's court is sand; ESMERBASE-202: nor outcrops on the climb)
+  const clear = clearW(x, z, h, unpaved);   // (P83: Tali's court is sand; ESMERBASE-202: nor outcrops on the climb)
   if (clear <= 0) return old;
   // (near a place the outcrops shrink, their edge kept crisp, rather than fading: a half weight smeared the texture)
+  if (DP3 && !offLimits(x, z)) {
+    // (DESERT-POLISH-3: outcrops only where a rock mass is, the original's high ground or a real slope; on flat sand the
+    //  noise's crossings were one-point grey diamonds and triangles. Its finest term, one-metre blobs, is left out)
+    const mass = Math.max(ridgeAt(x, z), smoothstep(0.3, 0.6, slope));
+    const o3 = outcropBroad(x, z) + 0.3 * smoothstep(1, 8, h) + 0.45 * smoothstep(0.15, 0.7, slope) - 0.35 - 1.5 * (1 - clear) - 1.2 * (1 - mass);
+    // (and the original's rock masses whole, top and all, not a grey ring round a sandy dome: above 6.5 m, and every
+    //  knoll's crown, standing 1.2 m or more over the ground 7 m round it; our places, which `clear` keeps out, stay)
+    const oh = origH(x, z);
+    let ring = 0; for (let k = 0; k < 8; k++) ring += origH(x + 7 * Math.cos(k * 0.785), z + 7 * Math.sin(k * 0.785));
+    const knoll = smoothstep(0.9, 1.5, oh - ring / 8) * smoothstep(2, 3, oh);
+    return Math.max(old, clear * smoothstep(0.5, 0.95, slope), smoothstep(-0.08, 0.08, o3), clear * Math.max(smoothstep(5.5, 6.5, oh), knoll));
+  }
   const out = outcropNoise(x, z) + 0.3 * smoothstep(1, 8, h) + 0.45 * smoothstep(0.15, 0.7, slope) - 0.35 - 1.5 * (1 - clear);
   return Math.max(old, clear * smoothstep(0.5, 0.95, slope), smoothstep(-0.06, 0.06, out));
 }
@@ -376,7 +401,8 @@ function colorFn(x, z, h, slope, c) {
   c.lerp(COL.sandLee, lee * 0.22);
   const big = Math.sin(x * 0.021 + 1.3) * Math.sin(z * 0.017 - 0.4) + Math.sin((x + z) * 0.011) * 0.5;
   c.lerp(COL.sandRed, smoothstep(0.35, 1.1, big) * 0.3);
-  if (h > 10.5) c.lerp(COL.rockTop, 0.6);   // (the original's ridge top)
+  if (DP3 && !offLimits(x, z)) c.lerp(COL.rockTop, 0.6 * smoothstep(9.75, 11.25, h));   // (DESERT-POLISH-3: faded in, not a hard line at 10.5 m)
+  else if (h > 10.5) c.lerp(COL.rockTop, 0.6);   // (the original's ridge top)
   const rk = rockAt(x, z, h, slope);   // (CLOUD_ORDERS 13: the rock's colour where its texture is, so the outcrops read grey)
   if (rk > 0.3) c.lerp(COL.rock, smoothstep(0.3, 0.5, rk));   // (a short ramp: the texture's own edge is crisp, at ~0.45)
   const pv = pavedAt(x, z);
@@ -438,6 +464,29 @@ function groundGrid() {
       for (const a of pit) h[a] = 0.05;
     }
   }
+  // DESERT-POLISH-3: a small pool of sea water standing in the sand, cut off from the sea by dry ground (the sea's sheet
+  // shows wherever the ground is under its level), read as a stray puddle with a foam rim in the dunes: lifted to damp
+  // sand. Joined to the sea means by visible water (under SEA_Y), diagonals too; pools of over 600 points (the original's
+  // long channels and ring pools) stay, as do the dig's, the oasis's, the School's channel, the islet's cove and every
+  // place another agent owns
+  const pits3 = [];
+  if (DP3) {
+    const wet = (k) => h[k] < SEA_Y, open = new Uint8Array(n * n), q3 = new Int32Array(n * n); let a0 = 0, a1 = 0;
+    for (let i = 0; i < n; i++) for (const k of [i, (n - 1) * n + i, i * n, i * n + n - 1]) if (!open[k] && wet(k)) { open[k] = 1; q3[a1++] = k; }
+    const nb8 = (c, f) => { const ci = c % n, cj = (c - ci) / n; for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) { const ai = ci + di, aj = cj + dj; if ((di || dj) && ai >= 0 && aj >= 0 && ai < n && aj < n) f(aj * n + ai); } };
+    while (a0 < a1) nb8(q3[a0++], (a) => { if (!open[a] && wet(a)) { open[a] = 1; q3[a1++] = a; } });
+    const done = new Uint8Array(n * n), X = (k) => x0 + (k % n) * step, Z = (k) => x0 + ((k - (k % n)) / n) * step;
+    for (let k = 0; k < n * n; k++) {
+      if (!wet(k) || open[k] || done[k]) continue;
+      const pit = [k]; done[k] = 1;
+      for (let p = 0; p < pit.length; p++) nb8(pit[p], (a) => { if (!done[a] && !open[a] && wet(a)) { done[a] = 1; pit.push(a); } });
+      const keep = pit.length > 600 || pit.some((a) => { const x = X(a), z = Z(a); return offLimits(x, z) || Math.hypot(x - DIG.x, z - DIG.z) < DIG.r + 4 || Math.hypot(x - OASIS.x, z - OASIS.z) < OASIS.r + 4 || rillAt(x, z) > 0.2 || coveAt(x, z) > 0; });
+      pits3.push([+X(k).toFixed(1), +Z(k).toFixed(1), pit.length, keep ? 1 : 0]);
+      if (keep) continue;
+      for (const a of pit) h[a] = 0.05;
+      for (const a of pit) nb8(a, (b) => { if (h[b] < 0.05) h[b] = 0.05; });   // (and the rim's last wet points)
+    }
+  }
   // one flood from Kesh: a neighbour joins if it can walk back up to the point it was reached from; those that
   // can't wait until the flood has gone everywhere it can, then each still left out is lifted to just under that
   // point (a step of the ramp) and the flood goes on from it
@@ -466,7 +515,7 @@ function groundGrid() {
       h[a] = h[c] - climb * 0.9; fixed++; seen[a] = 1; q[qt++] = a;
     }
   }
-  return { fixed, at: (x, z) => h[Math.min(SEGS, Math.max(0, Math.round((z - x0) / step))) * n + Math.min(SEGS, Math.max(0, Math.round((x - x0) / step)))] };
+  return { fixed, pits3, at: (x, z) => h[Math.min(SEGS, Math.max(0, Math.round((z - x0) / step))) * n + Math.min(SEGS, Math.max(0, Math.round((x - x0) / step)))] };
 }
 
 // ================================================================== painted textures (desert only)
@@ -610,7 +659,7 @@ export function* buildDesertSteps(scene, physics) {
   const R0 = {};
   const ground = groundGrid();
   const terrain = new Terrain({ size: SIZE, segs: SEGS, tile: Math.ceil(SEGS / 2), squares: BATCH.on ? 25 : 0, heightFn: ground.at, colorFn, splatFn, textures: { ...TX, rock: TX.cliff, ...quietRock(TX.cliff, 'desert'), cobble: TX.concrete } });   // (QUIET-ROCK: the outcrops' flat rock the quiet granite, in the cliff tile's colour)
-  R0.trapFixes = ground.fixed;
+  R0.trapFixes = ground.fixed; R0.pits3 = ground.pits3;   // (DESERT-POLISH-3: the stray pools found, [x, z, points, kept])
   group.add(terrain.mesh);
   physics.terrain.addPatch(terrain, ox, oz);
   yield;   // (TITLE-LOAD: a step of the build: the loading card paints between steps, regions.js buildAsync)
@@ -622,6 +671,11 @@ export function* buildDesertSteps(scene, physics) {
     env: { fog: '#eadcc6', sun: '#fff6ea', hemiSky: '#f2ece2', hemiGround: '#a68a72', sunI: 2.9, hemiI: 1.25, fogRange: [80, 280] },   // (WORLD-ART-10: a less orange light; LBA2's sand is a pale pinkish beige, #d0aa83 from above)
     terrain, H: (x, z) => H(x - ox, z - oz),
   };
+  // (DESERT-POLISH-3, for tests/desert-polish3.mjs: the rock weight the ground is painted with, and the original's height, at a world point)
+  R.rockWeight = (x, z) => { const lx = x - ox, lz = z - oz; return rockAt(lx, lz, H(lx, lz), terrain.slopeAt(lx, lz)); };
+  R.origHeight = (x, z) => origH(x - ox, z - oz);
+  R.clearOfPlaces = (x, z) => { const lx = x - ox, lz = z - oz; return clearW(lx, lz, H(lx, lz), 1 - smoothstep(0, 0.2, Math.max(pavedAt(lx, lz), keshPave(lx, lz)))); };
+  R.offLimits = (x, z) => offLimits(x - ox, z - oz);
   R.env.fogColor = new THREE.Color(R.env.fog);
 
   // --- the sea around it
@@ -1121,19 +1175,24 @@ export function* buildDesertSteps(scene, physics) {
     for (let i = 0; i < 70; i++) {
       const x = (rr() - 0.5) * 170, z = (rr() - 0.5) * 170;
       if (coastDist(x, z) < 6 || trackDist(x, z) < 5 || inPost(x, z, 4) || Math.hypot(x - VILLAGE.x, z - VILLAGE.z) < VILLAGE.r + 3 || Math.hypot(x - DIG.x, z - DIG.z) < DIG.r + 3) continue;
-      rocks.push({ x, y: H(x, z) - 0.1, z, ry: rr() * 6, s: 0.25 + rr() * 0.5 });
+      rocks.push({ x, y: H(x, z) - 0.1, z, ry: rr() * 6, s: 0.25 + rr() * 0.5, loose: true });
     }
     // the original's land beyond the old island's (WORLD-SHAPE): its own draws, so the stream above is untouched
     const r2 = rng(4243), wide = () => (r2() - 0.5) * 280;
     for (let i = 0; i < 170; i++) {
       const x = wide(), z = wide(), ry = r2() * 6, sz = r2();
       if (Math.hypot(x, z) < 80 || coastDist(x, z) < 6 || trackDist(x, z) < 5 || keepNear(x, z) < 2) continue;
-      rocks.push({ x, y: H(x, z) - 0.1, z, ry, s: sz < 0.15 ? 0.7 + sz * 4 : 0.25 + sz * 0.5 });
+      rocks.push({ x, y: H(x, z) - 0.1, z, ry, s: sz < 0.15 ? 0.7 + sz * 4 : 0.25 + sz * 0.5, loose: true });
     }
     // the old places' rocks (WORLD-80 step 3, desertold.js): the boulders at the School's rock wall and a few by the houses
     for (const [x, z, s, ry] of OLD_ROCKS) rocks.push({ x, y: H(x, z) - 0.15 * s, z, ry, s });
     const rm = pm('#ffffff', 0.95, { vertexColors: true });
     // (Kesh's places stay clear: filtered after the draw, so the island's other rocks keep their places)
+    // (DESERT-POLISH-3: a loose rock on open sand, with no ridge or slope under it or 3 m round it, is dropped: noise,
+    //  not a rock mass. After the draws, so the rest keep their places)
+    const loose0 = rocks.filter((r) => r.loose).length;
+    if (DP3) for (let i = rocks.length - 1; i >= 0; i--) { const r = rocks[i]; if (r.loose && !offLimits(r.x, r.z) && ridgeAt(r.x, r.z) < 0.5 && terrain.slopeAt(r.x, r.z) < 0.35) rocks.splice(i, 1); }
+    R.dp3Clean = { looseDrawn: loose0, looseKept: rocks.filter((r) => r.loose).length };
     for (let i = rocks.length - 1; i >= 0; i--) if (keshClear(rocks[i].x, rocks[i].z, rocks[i].s) || courtClear(rocks[i].x, rocks[i].z, rocks[i].s) || placeClear(rocks[i].x, rocks[i].z, rocks[i].s)) rocks.splice(i, 1);
     // (FEET-66B: every stone an obstacle (block): a boulder's flat top held him up to 0.5 m over its dome, and the small ones, with no collider, he walked through; as drawn, neither is stood on)
     for (const r of rocks) col({ type: 'cyl', x: r.x, z: r.z, r: r.s * 1.0, top: r.y + r.s * 0.9, seeThrough: true, block: true });
@@ -1196,20 +1255,26 @@ export function* buildDesertSteps(scene, physics) {
     const S142 = [0, 1, 2].map((v) => geo142b('shrub' + v)), NS = S142.every(Boolean);
     const shrubAt = (i, x, h, z, ry, s, dry) => (NS ? { x, y: h - 0.04, z, ry, s, geo: S142[i % 3], color: dry ? '#ffffff' : '#e4dcc2' } : { x, y: h + 0.1, z, ry, s, color: dry ? '#9a8a4a' : '#7a7a3a' });
     const list = [];
+    // (DESERT-POLISH-3: the shrubs in patches, by places and ridges and in a few broad drifts, not sprinkled evenly over
+    //  the open sand; a shrub left out takes its collider with it. The draws are made as before)
+    const patchy = (x, z) => !DP3 || offLimits(x, z) || keepNear(x, z) < 10 || ridgeAt(x, z) > 0.3 || shrubPatch(x, z) > 0.25;
+    let shrubsOut = 0;
     for (let i = 0; i < 220; i++) {
       const x = (rr() - 0.5) * 170, z = (rr() - 0.5) * 170;
       if (coastDist(x, z) < 5 || trackDist(x, z) < 2.5 || inPost(x, z, 2) || Math.hypot(x - DIG.x, z - DIG.z) < DIG.r + 1) continue;
       const h = H(x, z); if (h > BASE + 4) continue;
       const it = shrubAt(i, x, h, z, rr() * 6, 0.5 + rr() * 0.8, rr() < 0.5);
-      if (!keshClear(x, z) && !placeClear(x, z, 0.5)) { list.push(it); col({ type: 'cyl', x, z, r: 0.45 * it.s, top: NS ? h + 0.5 * it.s : it.y + 0.275 * it.s, seeThrough: true, block: true }); }   // (FEET-66B: a shrub an obstacle, as Citadel's bushes: he walked through them, 24-46 cm)
+      if (!keshClear(x, z) && !placeClear(x, z, 0.5) && !patchy(x, z)) shrubsOut++;
+      if (!keshClear(x, z) && !placeClear(x, z, 0.5) && patchy(x, z)) { list.push(it); col({ type: 'cyl', x, z, r: 0.45 * it.s, top: NS ? h + 0.5 * it.s : it.y + 0.275 * it.s, seeThrough: true, block: true }); }   // (FEET-66B: a shrub an obstacle, as Citadel's bushes: he walked through them, 24-46 cm)
     }
     const r3 = rng(4244), wide = () => (r3() - 0.5) * 280;
     for (let i = 0; i < 520; i++) {
       const x = wide(), z = wide(), ry = r3() * 6, sz = r3(), c = r3();
       if (Math.hypot(x, z) < 82 || coastDist(x, z) < 5 || trackDist(x, z) < 2.5 || keepNear(x, z) < 0) continue;
       const h = H(x, z); if (h > BASE + 4) continue;
-      list.push(shrubAt(i, x, h, z, ry, 0.5 + sz * 0.8, c < 0.5));
+      const it = shrubAt(i, x, h, z, ry, 0.5 + sz * 0.8, c < 0.5); if (patchy(x, z)) list.push(it); else shrubsOut++;
     }
+    R.dp3Clean.shrubsKept = list.length; R.dp3Clean.shrubsOut = shrubsOut;
     // (TREES-1: drawn once every building of the island stands, below: none in a house's walls)
     plantShrubs = () => cullInstances(group, shrubG, NS ? mat613() : pm('#ffffff', 0.95, { flatShading: true }), list.filter((t) => !inBuilding(t.x, t.z, 0.5 * t.s - 0.05) && !courtClear(t.x, t.z, 0.5 * t.s) && !placeClear(t.x, t.z, 0.5 * t.s)), { cast: true }).userData.gpuGroup = 'trees';   // (benchgpu.js; HEADING-LOAD-2: culled per instance in each pass, kit.js)
     const cactM = pm('#5a8a4a', 0.75);
