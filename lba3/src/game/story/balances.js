@@ -45,6 +45,7 @@ import { LOOKS } from '../characters.js';
 import { SEAT } from '../roomlife.js';
 import { stepWalk } from './zeelift.js';
 import '../text/ballastra.js';
+import { BPOLISH } from '../ballastra/bpolish.js';
 
 const gold = '#ffcf4a';
 const NEED = [2, 1, 0];                 // the rig's basins: A Wenna's rafts high, B Corvin's wheel middle, C Mags's row low
@@ -448,7 +449,7 @@ export class Cradles extends BlChapter {
     this.rota = null; this.leaving = false; this.waits = []; this.unface(); if (!this.f.wk_started) this.begun = false;
     // (THE SECOND SHIFT: nothing in hand, nobody on the way, the bowl where the flags have it)
     for (const W of this.walks || []) W.n.controlled = false;
-    this.walks = []; this.carry = null; this.chairBusy = false; this.foodT = 0; this.hands = null; handBowl(null, false);
+    this.walks = []; this.carry = null; this.chairBusy = false; this.foodTalk = false; this.foodT = 0; this.hands = null; handBowl(null, false);
     if (this.inMine()) this.sync(true);
   }
 
@@ -481,6 +482,7 @@ export class Cradles extends BlChapter {
     if (this.foodDue() && !this.chairBusy && g.state === 'play' && !g.trans && !this.rota) { if ((this.foodT = (this.foodT || 0) + dt) > 2.0 && this.npc('bl_wenna')?.present && this.npc('bl_odra')?.present) { this.foodT = 0; this.bringFood(); } }
     if (this.rota) this.stepRota(dt);
     if (g.state !== 'play' || g.trans || g.cine) return;
+    if (this.foodTalk && this.room() === 'bl_cradles') { this.foodLines(); return; }   // (BPOLISH: the soup's lines, held while he was out)
     if (!f.wk_started && !this.begun) { this.begin(); return; }
     if (f.wk_done && !this.leaving) { this.end(); return; }
     if (this.room() === 'bl_cradles' && f.wk_in && !f.wk_door && !this.inScene) { this.inScene = true; this.doorScene(); return; }
@@ -664,8 +666,16 @@ export class Cradles extends BlChapter {
     this.walkTo(n, [...WENNA_WAY.map(L), { ...H.odraSide }], () => {
       f.wk_food = true; g.save(false);
       this.story.refreshCast();
-      this.chain([['bl_wenna', 'wk_we_food'], ['bl_odra', 'wk_od_food'], ['bl_wenna', 'wk_we_sit']], () => { this.chairBusy = false; g.updateObjective(); });
+      // (BPOLISH: he may have left the hall while she crossed it: their three lines wait until he is back in the hall
+      //  and free, instead of being said to nobody from wherever he is. ?bpolish=old: said at once)
+      if (BPOLISH && (this.room() !== 'bl_cradles' || g.state !== 'play' || g.trans || g.cine)) { this.foodTalk = true; return; }
+      this.foodLines();
     });
+  }
+  foodLines() {
+    const g = this.game;
+    this.foodTalk = false;
+    this.chain([['bl_wenna', 'wk_we_food'], ['bl_odra', 'wk_od_food'], ['bl_wenna', 'wk_we_sit']], () => { this.chairBusy = false; g.updateObjective(); });
   }
   // he takes the chair from the wall (its side, the room's), carries it to the cradle and sets it down beside it
   takeChair() {
