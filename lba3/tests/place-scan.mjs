@@ -148,6 +148,9 @@ const LEFT = [
   ['isle_undergas', 'inside', 'crate', 'low (6–8 cm): the original\'s crates in rows, side by side'],
   ['isle_undergas', 'wall', 'crate', 'low: a crate of the island home\'s planner against the wall\'s pilaster (ihomes.js)'],
   ['isle_undergas', 'float', 'jar', 'low: a jar on the slope\'s edge'],
+  // (ZPOLISH 12.12: measured and looked at: the three barrels PLACE-325 set against the original's big round jar stand 5–6 cm
+  //  off its drawn twelve-sided body; the judge boxes the round jar, and its box's corner is what the barrels "go into")
+  ['isle_undergas', 'inside', 'barrel', 'by design (measure): barrels 5-6 cm from the big round jar\'s body; the judge boxes the round jar (zislands.js jar)', [3239.94, 1796.84]],
   ['isle_undergas', 'float', 'crate', 'by design: the original\'s crate on top of the row'],
   ['isle_undergas', 'float', 'planter', 'low (18 cm): a planter on a slope'],
   ['isle_undergas', 'sunk', 'jar', 'low (10–13 cm): seated on the lowest ground under it'],
