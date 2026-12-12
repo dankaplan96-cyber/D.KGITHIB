@@ -1,0 +1,918 @@
+{
+ "chapter": "well",
+ "room": "citadel",
+ "hero": [
+  -36,
+  -10,
+  2.71
+ ],
+ "worldKeys": [
+  "H",
+  "POI",
+  "TX",
+  "_cam",
+  "_hero",
+  "arena",
+  "awningPoles",
+  "ballTargets",
+  "barrels",
+  "batches",
+  "boatStage",
+  "boatSurge",
+  "buildKerbs",
+  "bunting",
+  "busy",
+  "cargoLift",
+  "cartStops",
+  "chest",
+  "cityDress",
+  "clearSmallUnder",
+  "clutter203",
+  "containers",
+  "crates",
+  "depot",
+  "depotRail",
+  "detail",
+  "dinofly",
+  "dinoflyHook",
+  "dogs",
+  "dome118",
+  "dress139",
+  "fadeOccluders",
+  "ferry",
+  "fillPools",
+  "fishingBoat",
+  "flowerBeds",
+  "gate",
+  "givers",
+  "gridKerbs",
+  "gridPaveDist",
+  "harbour",
+  "harbourShed",
+  "heatPosts",
+  "homeBarrel",
+  "houses",
+  "interactables",
+  "island",
+  "isletFigure",
+  "kerbStones",
+  "kerbStops",
+  "kerbs",
+  "laneGate",
+  "laundry",
+  "lawnEdges",
+  "life",
+  "lighthouse",
+  "lights",
+  "lipSpot",
+  "lodFocus",
+  "lodTiles",
+  "mooring",
+  "occ",
+  "particles",
+  "pathDist",
+  "pets",
+  "physics",
+  "pierElbow",
+  "pierEnd",
+  "pierStart",
+  "posts206",
+  "promRails",
+  "propsPlaced",
+  "propsSkipped",
+  "pumpKiosk",
+  "raiseStones",
+  "root",
+  "seats",
+  "setDetail",
+  "setSmallThin",
+  "setSmallView",
+  "setWaterFlow",
+  "shard1Spot",
+  "shoreSpot",
+  "shutDoors",
+  "signs",
+  "smallPools",
+  "spaceport",
+  "stall",
+  "stallGroup",
+  "stallShift",
+  "station",
+  "statue",
+  "stones",
+  "stonesRisen",
+  "storm",
+  "swayMats",
+  "swayU",
+  "target",
+  "terraceTop",
+  "terrain",
+  "trapFixes",
+  "trees",
+  "update",
+  "updateLod",
+  "updaters",
+  "valves",
+  "viewPools",
+  "well",
+  "zones"
+ ],
+ "doors": [
+  {
+   "room": "house",
+   "x": -46.15,
+   "z": 77.2,
+   "r": 0.9,
+   "y": 2.34
+  },
+  {
+   "room": "wtent",
+   "x": -96.25,
+   "z": -71,
+   "r": 0.9,
+   "y": 15.88
+  },
+  {
+   "room": "asylum",
+   "x": -26.5,
+   "z": -50.03,
+   "r": 0.9,
+   "y": 16.01
+  },
+  {
+   "room": "asylum",
+   "x": -9.55,
+   "z": -65,
+   "r": 0.9,
+   "y": 15.79
+  },
+  {
+   "room": "tavern",
+   "house": "south",
+   "x": -46.1,
+   "z": 27.15,
+   "r": 0.9,
+   "y": 2.3
+  },
+  {
+   "room": "bazoo",
+   "house": "museum",
+   "x": -66.25,
+   "z": 41.1,
+   "r": 0.9,
+   "y": 2.3
+  },
+  {
+   "room": "ticket",
+   "house": "baggage",
+   "x": -88.8,
+   "z": 30.55,
+   "r": 0.9,
+   "y": 2.3
+  },
+  {
+   "room": "pharmacy",
+   "house": "bug2",
+   "x": -58.25,
+   "z": -8.8,
+   "r": 0.9,
+   "y": 2.3
+  },
+  {
+   "room": "nellhouse",
+   "house": "wing2",
+   "x": -99.1,
+   "z": 31.55,
+   "r": 0.9,
+   "y": 2.3
+  },
+  {
+   "room": "baggage",
+   "house": "bug",
+   "x": -56.55,
+   "z": -13.4,
+   "r": 0.9,
+   "y": 2.3
+  },
+  {
+   "room": "cschool",
+   "house": "stone",
+   "x": -26.84,
+   "z": -20.23,
+   "r": 0.9,
+   "y": 2.3
+  },
+  {
+   "room": "tralucave",
+   "house": "plateau",
+   "x": -80.7,
+   "z": -82.35,
+   "r": 0.9,
+   "y": 12.92
+  },
+  {
+   "room": "terminal",
+   "house": "spaceport",
+   "x": -14.35,
+   "z": 40,
+   "r": 0.9,
+   "y": 2.33
+  },
+  {
+   "room": "terminal",
+   "house": "spaceport",
+   "x": -6.65,
+   "z": 40,
+   "r": 0.9,
+   "y": 2.33
+  }
+ ],
+ "houses": [
+  {
+   "id": "twinsen",
+   "x": -50.6,
+   "z": 79.8,
+   "ry": 1.57,
+   "door": [
+    -46.15,
+    77.2
+   ],
+   "open": true
+  },
+  {
+   "id": "bug",
+   "x": -61.4,
+   "z": -14.3,
+   "ry": 1.57,
+   "door": [
+    -56.55,
+    -13.4
+   ],
+   "open": true
+  },
+  {
+   "id": "stone",
+   "x": -28.6,
+   "z": -23.4,
+   "ry": 0.05,
+   "door": [
+    -26.84,
+    -20.23
+   ],
+   "open": true
+  },
+  {
+   "id": "shop",
+   "x": -30,
+   "z": 0.5,
+   "ry": -1.57,
+   "door": [
+    -33.55,
+    -1.1
+   ],
+   "open": false
+  },
+  {
+   "id": "water",
+   "x": -68.7,
+   "z": 11,
+   "ry": 1.57,
+   "door": [
+    -65.55,
+    11
+   ],
+   "open": false
+  },
+  {
+   "id": "pink",
+   "x": -28.5,
+   "z": 21.6,
+   "ry": -1.57,
+   "door": [
+    -31.75,
+    21.6
+   ],
+   "open": false
+  },
+  {
+   "id": "south",
+   "x": -48.2,
+   "z": 23.3,
+   "ry": 0,
+   "door": [
+    -46.1,
+    27.15
+   ],
+   "open": true
+  },
+  {
+   "id": "nbr",
+   "x": -33.6,
+   "z": 75.3,
+   "ry": 1.57,
+   "door": [
+    -30.35,
+    75.3
+   ],
+   "open": false
+  },
+  {
+   "id": "baggage",
+   "x": -84.2,
+   "z": 25.4,
+   "ry": 0,
+   "door": [
+    -88.8,
+    30.55
+   ],
+   "open": true
+  },
+  {
+   "id": "wing2",
+   "x": -100.8,
+   "z": 26.4,
+   "ry": 0,
+   "door": [
+    -99.1,
+    31.55
+   ],
+   "open": true
+  },
+  {
+   "id": "museum",
+   "x": -71,
+   "z": 42.5,
+   "ry": 1.57,
+   "door": [
+    -66.25,
+    41.1
+   ],
+   "open": true
+  },
+  {
+   "id": "bug2",
+   "x": -62.3,
+   "z": -8.2,
+   "ry": 1.57,
+   "door": [
+    -58.25,
+    -8.8
+   ],
+   "open": true
+  }
+ ],
+ "named": {
+  "well": [
+   -42,
+   -4
+  ],
+  "stall": [
+   -47.26,
+   -0.18
+  ],
+  "stallShift": [
+   -1.05,
+   0.76
+  ],
+  "homeBarrel": [
+   -48.2,
+   74.5,
+   1.29
+  ],
+  "statue": [
+   -43.2,
+   -10.4,
+   0.19
+  ],
+  "lodFocus": [
+   -36,
+   -10
+  ],
+  "pierEnd": [
+   -125.5,
+   52.2
+  ],
+  "pierStart": [
+   -118,
+   43
+  ],
+  "pierElbow": [
+   -125.5,
+   43
+  ],
+  "harbourShed": [
+   -112.7,
+   50.95
+  ],
+  "ferry": [
+   -129.7,
+   49.4
+  ],
+  "gate": [
+   -45,
+   -65
+  ],
+  "arena": [
+   -28,
+   -65
+  ],
+  "station": [
+   -28,
+   -65
+  ],
+  "chest": [
+   -75,
+   -65
+  ],
+  "depot": [
+   -75,
+   -70
+  ],
+  "isletFigure": [
+   -156.4,
+   4
+  ],
+  "barrels": [
+   -102.6,
+   92.6
+  ],
+  "target": [
+   -69,
+   -29
+  ],
+  "shard1Spot": [
+   -56,
+   -44
+  ],
+  "pumpKiosk": [
+   -48.9,
+   65.6
+  ]
+ },
+ "shut": [
+  {
+   "id": "plateau",
+   "x": -80.7,
+   "z": -83,
+   "y": 12.94,
+   "ry": 3.14
+  },
+  {
+   "id": "passageN",
+   "x": -25.9,
+   "z": -85.6,
+   "y": 13.19,
+   "ry": 3.14
+  },
+  {
+   "id": "passageS",
+   "x": -26.8,
+   "z": -61.6,
+   "y": 15.88,
+   "ry": 1.57
+  }
+ ],
+ "signs": [
+  {
+   "id": null,
+   "x": -27,
+   "z": -8.2
+  },
+  {
+   "id": null,
+   "x": -58.5,
+   "z": 71
+  },
+  {
+   "id": null,
+   "x": -60.5,
+   "z": -21.8
+  },
+  {
+   "id": null,
+   "x": -62,
+   "z": -79
+  },
+  {
+   "id": null,
+   "x": -83.2,
+   "z": -72.2
+  },
+  {
+   "id": null,
+   "x": -73.4,
+   "z": -72.25
+  },
+  {
+   "id": null,
+   "x": -47.4,
+   "z": -60.4
+  },
+  {
+   "id": null,
+   "x": -73.5,
+   "z": -58.5
+  },
+  {
+   "id": null,
+   "x": -53.4,
+   "z": -54.2
+  },
+  {
+   "id": null,
+   "x": -14.55,
+   "z": 37.75
+  }
+ ],
+ "sub": {
+  "lighthouse": [
+   "lampMat",
+   "beam",
+   "light",
+   "power",
+   "night"
+  ],
+  "spaceport": [
+   "pad",
+   "landing",
+   "deck",
+   "bridge",
+   "terminal",
+   "door",
+   "gate",
+   "board",
+   "kiosk",
+   "group",
+   "ship",
+   "apron",
+   "work",
+   "setWork",
+   "airside",
+   "saneSpot"
+  ],
+  "station": [
+   "x",
+   "z",
+   "office",
+   "control",
+   "beamPad",
+   "bore",
+   "active",
+   "beam",
+   "sealed",
+   "setActive",
+   "setSealed",
+   "setBeam"
+  ],
+  "depot": [
+   "x",
+   "z",
+   "patrol",
+   "valve",
+   "yard",
+   "gates"
+  ],
+  "harbour": [
+   "cargo",
+   "setCargo"
+  ],
+  "laneGate": [
+   "root",
+   "k",
+   "gate",
+   "culvert",
+   "float",
+   "landing",
+   "paths",
+   "cart",
+   "board"
+  ]
+ },
+ "npcs": [
+  {
+   "id": "n_zoe",
+   "x": -42.05,
+   "z": 74.35,
+   "y": 2.31,
+   "off": 0,
+   "a": -0.76,
+   "vis": null
+  },
+  {
+   "id": "n_arthur",
+   "x": 1002.15,
+   "z": 2.15,
+   "y": 0,
+   "off": 0,
+   "a": -2.4,
+   "vis": null
+  },
+  {
+   "id": "n_gilbert",
+   "x": -39.6,
+   "z": -2.4,
+   "y": 2.72,
+   "off": 0,
+   "a": -0.75,
+   "vis": null
+  },
+  {
+   "id": "n_mira",
+   "x": -40.8,
+   "z": -1.1,
+   "y": 2.72,
+   "off": 0,
+   "a": 2.4,
+   "vis": null
+  },
+  {
+   "id": "n_pippa",
+   "x": -47.26,
+   "z": -0.18,
+   "y": 2.72,
+   "off": 0,
+   "a": -0.93,
+   "vis": null
+  },
+  {
+   "id": "n_doran",
+   "x": -118,
+   "z": 45.2,
+   "y": 1.8,
+   "off": 0,
+   "a": 3.14,
+   "vis": null
+  },
+  {
+   "id": "n_xil",
+   "x": -126.15,
+   "z": 49.1,
+   "y": 1.75,
+   "off": 0,
+   "a": 3.44,
+   "vis": null
+  },
+  {
+   "id": "n_tim",
+   "x": -49,
+   "z": 4,
+   "y": 2.3,
+   "off": 0,
+   "a": 1.57,
+   "vis": null
+  },
+  {
+   "id": "n_lulu",
+   "x": -47.7,
+   "z": 4,
+   "y": 2.36,
+   "off": -0.17,
+   "a": -1.57,
+   "vis": null
+  },
+  {
+   "id": "n_joe",
+   "x": -35.5,
+   "z": -11.5,
+   "y": 2.41,
+   "off": 0,
+   "a": -0.32,
+   "vis": null
+  },
+  {
+   "id": "n_sphero1",
+   "x": -40,
+   "z": 6,
+   "y": 2.3,
+   "off": 0,
+   "a": 2.71,
+   "vis": null
+  },
+  {
+   "id": "n_sphero2",
+   "x": -34,
+   "z": -7.5,
+   "y": 2.64,
+   "off": 0,
+   "a": -1.57,
+   "vis": null
+  },
+  {
+   "id": "n_bram",
+   "x": -42.3,
+   "z": 62.9,
+   "y": 2.3,
+   "off": 0,
+   "a": 0.1,
+   "vis": null
+  },
+  {
+   "id": "n_odile",
+   "x": -110.7,
+   "z": 36.25,
+   "y": 1.8,
+   "off": 0,
+   "a": 3.12,
+   "vis": null
+  },
+  {
+   "id": "n_nell",
+   "x": -103.8,
+   "z": 34.45,
+   "y": 2.43,
+   "off": 0,
+   "a": -1.57,
+   "vis": null
+  },
+  {
+   "id": "n_zed",
+   "x": -40.15,
+   "z": 46.6,
+   "y": 2.3,
+   "off": 0,
+   "a": 1.57,
+   "vis": null
+  },
+  {
+   "id": "n_felix",
+   "x": -115.4,
+   "z": 34.4,
+   "y": 1.77,
+   "off": 0,
+   "a": 3.14,
+   "vis": null
+  },
+  {
+   "id": "n_oda",
+   "x": -48.36,
+   "z": -0.8,
+   "y": 2.72,
+   "off": 0,
+   "a": -0.94,
+   "vis": null
+  },
+  {
+   "id": "n_brix",
+   "x": -36.42,
+   "z": 1.93,
+   "y": 3.16,
+   "off": 0.44,
+   "a": -2.39,
+   "vis": null
+  },
+  {
+   "id": "n_maro",
+   "x": -52.6,
+   "z": 37.6,
+   "y": 2.93,
+   "off": 0,
+   "a": 1.57,
+   "vis": null
+  },
+  {
+   "id": "n_tilde",
+   "x": -50.4,
+   "z": 37.6,
+   "y": 2.93,
+   "off": 0,
+   "a": -1.57,
+   "vis": null
+  },
+  {
+   "id": "n_garrick",
+   "x": -39.6,
+   "z": 10,
+   "y": 2.3,
+   "off": 0,
+   "a": 2.84,
+   "vis": null
+  },
+  {
+   "id": "n_pico",
+   "x": -38.8,
+   "z": -9.4,
+   "y": 2.72,
+   "off": 0,
+   "a": 1.76,
+   "vis": null
+  },
+  {
+   "id": "n_dot",
+   "x": -41.85,
+   "z": -5.78,
+   "y": 2.72,
+   "off": 0,
+   "a": 0.5,
+   "vis": null
+  },
+  {
+   "id": "n_marda",
+   "x": -66.75,
+   "z": 28.4,
+   "y": 2.3,
+   "off": 0,
+   "a": 1.57,
+   "vis": null
+  },
+  {
+   "id": "n_tobb",
+   "x": -113.95,
+   "z": 38.8,
+   "y": 1.8,
+   "off": 0,
+   "a": -1.57,
+   "vis": null
+  },
+  {
+   "id": "n_sefa",
+   "x": -86.5,
+   "z": 42.9,
+   "y": 2.3,
+   "off": 0,
+   "a": 2.43,
+   "vis": null
+  },
+  {
+   "id": "n_tibbo",
+   "x": -33.9,
+   "z": 1.5,
+   "y": 2.75,
+   "off": 0,
+   "a": -1.63,
+   "vis": null
+  },
+  {
+   "id": "n_ume",
+   "x": -34.62,
+   "z": 43.61,
+   "y": 2.72,
+   "off": 0.42,
+   "a": 1.87,
+   "vis": null
+  },
+  {
+   "id": "n_gurt",
+   "x": 7.3,
+   "z": 36.38,
+   "y": 2.33,
+   "off": 0,
+   "a": 3.14,
+   "vis": null
+  },
+  {
+   "id": "n_zp_tosk",
+   "x": 12.12,
+   "z": 44.8,
+   "y": 2.33,
+   "off": 0,
+   "a": 0.54,
+   "vis": null
+  },
+  {
+   "id": "n_rhun",
+   "x": 8.37,
+   "z": 45.52,
+   "y": 2.33,
+   "off": 0,
+   "a": 0.74,
+   "vis": null
+  },
+  {
+   "id": "n_dov",
+   "x": -3.55,
+   "z": 34.84,
+   "y": 2.56,
+   "off": 0.23,
+   "a": 0,
+   "vis": null
+  },
+  {
+   "id": "n_cs_corla",
+   "x": -35.24,
+   "z": 35.54,
+   "y": 2.3,
+   "off": 0,
+   "a": 0.25,
+   "vis": null
+  },
+  {
+   "id": "n_amos",
+   "x": -58.02,
+   "z": -41.61,
+   "y": 18.71,
+   "off": 0,
+   "a": 0.9,
+   "vis": null
+  },
+  {
+   "id": "n_gleb",
+   "x": -34.6,
+   "z": -14.9,
+   "y": 2.3,
+   "off": 0,
+   "a": -0.6,
+   "vis": null
+  }
+ ],
+ "objective": null
+}
