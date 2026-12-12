@@ -4,6 +4,13 @@ import '../he-text.js';   // (HE-TEXT: the Hebrew of these lines; a key missing 
 
 Object.assign(STR.en, {
   w_sign_town: 'Town Square · Citadel Island',
+  // CITADEL-POLISH-1: the door plates of the public places (citadelpolish1.js)
+  w_plate_tavern: 'Chez Luc · Tavern',
+  w_plate_bazoo: "Mr Bazoo's Shop",
+  w_plate_pharmacy: 'The Pharmacy',
+  w_plate_cschool: 'Citadel School',
+  w_plate_ticket: 'Harbour Office · Ferry tickets. Baggage claim: Bug Street, off the square.',
+  w_plate_baggage: 'Baggage Claim · Ferry luggage and Zeelich parcels. Tickets: the harbour office on the quay.',
   w_sign_harbour: '← Harbour · Ferry to Desert Island',
   w_sign_quay: 'Citadel Harbour · Hands off the nets!',
   w_sign_lighthouse: '↑ Lighthouse',
