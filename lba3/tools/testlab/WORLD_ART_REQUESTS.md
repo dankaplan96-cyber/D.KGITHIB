@@ -7816,3 +7816,29 @@ All checks below are automated runtime only (SwiftShader). None of the three is 
    - **Not checked:** Baldino's walk right after the launch (I have no save from before it).
 
 **Not run:** `tests/chapter3.mjs` and `tests/px612.mjs`, which both call `toShell`, and the full suites. The shots stay on this machine (chapters 3 and 4).
+
+## 12.12 (local agent A): report 2 reproduced and fixed (itch.io)
+`local/world-polish-a` is now at `93e43540e`.
+
+The owner played on **itch.io**, in the browser. The itch build ships the voice packs only, with no file per line.
+
+**Reproduced.** I simulated a connection that stalls mid-session: from chapter 3's console scene, every voice request goes unanswered for 40 s. In chapter 4 Brosk stays silent (`silent/late`), and he is still silent 82 s after the arrival, long after the network is back. That matches the report: text with no voice until a refresh.
+
+**Cause.** The voice fetches in `voice.js` (a pack, a line's range, a line's own file) had no time limit. A stalled fetch never ended and never failed:
+- the pack stayed "coming" forever, so it was never asked for again;
+- every line in it waited and then stayed silent;
+- the background (`BG.busy`, `URGENT`) stopped.
+
+**Fix.** Each fetch now has a time limit, and a fetch that runs past it fails and is retried after `RETRY_FAILED`:
+
+| Fetch | Time limit |
+|---|---|
+| A line's range or own file | 10 s |
+| A pack, until its answer starts | 15 s |
+| A pack's body | 45 s, or its size at 40 KB/s |
+
+With the fix, Brosk is heard again once the network is back. `?wpa2=old` restores the old behaviour. Automated runtime only (SwiftShader, a Playwright route); not tried on itch.io's own servers.
+
+The normal route, including a network throttled to 1.5 MB/s, still plays its voices.
+
+**`tests/talkdelay-268.mjs` is stale.** It fails before running anything, with or without this change: it looks for a line in pack `well-4` that is no longer in the manifest after the repack. It needs updating; it is not mine to change.
