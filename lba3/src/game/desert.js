@@ -826,7 +826,7 @@ export function* buildDesertSteps(scene, physics) {
     for (let k = 0; k < 7; k++) SB.add(lathe([[0.01, 0], [0.12, 0.02], [0.16, 0.18], [0.08, 0.3], [0.09, 0.34]], 10, 0), pm(['#c86a3a', '#3a7a9a', '#d8a050'][k % 3], 0.7), sx - 1.1 + k * 0.36, gy + 0.9, sz - 0.15);
     SB.build();
     const aw = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 1.6), new THREE.MeshStandardMaterial({ map: awningTex('#2f7a9a', '#f4e8d0'), side: THREE.DoubleSide }));
-    aw.position.set(sx, gy + 2.45, sz); aw.rotation.x = -Math.PI / 2 + 0.12; aw.castShadow = true; group.add(aw);
+    aw.position.set(sx, gy + 2.45, sz); aw.rotation.x = -Math.PI / 2 + 0.12; aw.castShadow = true; aw.name = 'stall awning'; group.add(aw);
     // (STALL-1212, the owner's play 12.12, a photo: Twinsen stood inside the counter beside Brosk, his head through the
     //  canvas, and no key moved him. The counter's box stopped at 0.95 m, so a jump at it carried him over its edge and
     //  he came down inside it; there the counter pushed him out behind, into Brosk (0.77 m wide, 0.08 m from its back),

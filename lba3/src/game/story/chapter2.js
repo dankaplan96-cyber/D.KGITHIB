@@ -36,6 +36,14 @@ import { openCloseup, CLOSEUP_W1 } from '../closeup613.js';   // (CLOSEUP-613: t
 import { t } from '../i18n.js';   // (FLOW-613 wave 6: the lamp room's own Hint)
 const CAMSCENE = typeof location === 'undefined' || !/[?&]camscene613=old\b/.test(location.search);   // (CAMSCENE-613: Baldino walks up to talk after the descent)
 const VESKWATCH = typeof location === 'undefined' || !/[?&]veskwatch613=old\b/.test(location.search);   // (VESKWATCH-613: Twinsen watches Vesk go down)
+// CONSOLE-1212 (the owner's play 12.12, the end of chapter 3): the console scene was said by people who were not there —
+// Doran by his ship at the spaceport 57 m off, Baldino 8.7 m from the console on the platform — and nothing but the
+// objective's words sent Twinsen to the console. Now, once Baldino has said why they wait ("the platform's console still
+// listens to the bore"), he walks to the console and waits beside it; Doran, who saw Vesk's ship go, comes up the
+// boulevard from the spaceport to stand with him; the console's screen blinks until Twinsen uses it. The scene is said
+// by the two of them in person beside him (Arthur and Zoé stay on the radio: they are on Twinsun). A load after the
+// launch has them by the console. ?console1212=old: as before
+const CONSOLE1212 = typeof location === 'undefined' || !/[?&]console1212=old\b/.test(location.search);
 //
 // MILLS (REVIEW-TASKS-19-11 task 5): the brakes have a cost. The plaza fountain and the pumps up to the east terraces run
 // off the same mills (zeelich.js R.fountain: it runs while all three turn). The first brake stops it: a cut-away to the
@@ -159,12 +167,15 @@ export class Chapter2 extends ChapterBase {
         //  Twinsen at the gate: story/index.js walkOn)
         // (CAMSCENE-613: once Vesk is down he walks up from the gate to where Twinsen faced Vesk, so his lines after the
         //  launch are said in the shot, not from 10.7 m off it; ?camscene613=old: he stays by the gate)
+        if (CONSOLE1212 && f.c2_veskDown && !f.c2_done && this.isCur() && !this._balHold && !this._balSeq) return this.conSpot('baldino');   // (CONSOLE-1212: beside the console, once his lines after the launch are said)
         if (CAMSCENE && f.c2_veskDown && !this._balHold) return { x: plat.pad.x - 6.4, z: plat.pad.z - 2.2, a: 2.56 };
         if (f.c2_shield) return { x: plat.gate.x - 1.6, z: plat.gate.z + 1.4, a: Math.PI / 2, from: Z.workshopDoor };
         return R.workshop?.npcSpots?.baldino ?? S.baldinoOut;
       case 'nara': return S.esmer1;
       case 'oku': return S.esmer2;
-      case 'doran': { const L = this.arrival(), F = Z.spaceport?.flank?.doran; return F ? { x: L.x + F.dx, z: L.z + F.dz, a: Math.atan2(-F.dx, -F.dz) } : { x: L.x - 1.8, z: L.z + 0.8, a: Math.PI / 2 }; }   // (by the ship he flew; PORT-312: travel.js flank)
+      case 'doran': {
+        if (CONSOLE1212 && f.c2_veskDown && !f.c2_done && this.isCur() && !this._balSeq && !this._doranWait) return this.conSpot('doran');   // (CONSOLE-1212: up from the spaceport, beside the console)
+        const L = this.arrival(), F = Z.spaceport?.flank?.doran; return F ? { x: L.x + F.dx, z: L.z + F.dz, a: Math.atan2(-F.dx, -F.dz) } : { x: L.x - 1.8, z: L.z + 0.8, a: Math.PI / 2 }; }   // (by the ship he flew; PORT-312: travel.js flank)
       case 'vesk': return f.c2_veskDown ? null : S.vesk;
       case 'guard':
         // (meets the ship: there from the landing on, while he has the plan to take. It was put there only once Doran's
@@ -227,6 +238,15 @@ export class Chapter2 extends ChapterBase {
   }
 
   // ---------------------------------------------------------------- interaction
+  // CONSOLE-1212: where Baldino and Doran wait at the platform console (on the boulevard's end, west and south-west of it,
+  // clear of the way in from the gate), turned to it; Doran's way up from the spaceport is the boulevard (`from`: he comes
+  // up it in view, rather than walk a straight line through the houses from his ship)
+  conSpot(id) {
+    const C = this.Z.platform.console, face = (x, z) => Math.atan2(C.x - x, C.z - z);
+    if (id === 'baldino') { const x = C.x - 1.7, z = C.z + 1.3; return { x, z, a: face(x, z) }; }
+    const x = C.x - 2.4, z = C.z + 2.9;
+    return { x, z, a: face(x, z), from: this._doranFrom ?? { x: C.x - 18, z: C.z + 4.6 } };
+  }
   interactables(consider, dist) {
     const g = this.game, f = this.f, Z = g.regions?.built('zeelich'), h = g.hero;   // (LAZY-REGIONS: read each frame: never builds)
     if (!this.reached()) return;
@@ -670,6 +690,7 @@ export class Chapter2 extends ChapterBase {
           vesk.controlled = false;
           f.c2_veskDown = true;
           if (CAMSCENE) this._balHold = true;   // (BALWALK-613, the owner 11.12: he jumped to Twinsen's side under the ship's scene; he walks up once it is over)
+          if (CONSOLE1212) this._balSeq = true;   // (CONSOLE-1212: until his lines after the launch are said; then he and Doran go to the console)
           beat?.release(2.6);   // (a long hand-back: the low view and the isometric one are far apart)
           this.story.refreshCast({ walk: true });
           // SHAFT-CITADEL: his ship drops out of the berth under the deck and climbs away east, toward Twinsun
@@ -687,13 +708,54 @@ export class Chapter2 extends ChapterBase {
         // (P81: the camera has shown the pad and the ship: nobody narrates it. Baldino says why they wait, then the plans)
         const talk = () => {
           const here = !!this.npc('baldino')?.present, bal = here ? 'baldino' : 'balradio';
-          this.chain([[bal, 'c2_ship_bal2'], [bal, here ? 'c2_after_bal' : 'c2_after_bal_r']], () => { g.updateObjective(); g.save(false); });
+          this.chain([[bal, 'c2_ship_bal2'], [bal, here ? 'c2_after_bal' : 'c2_after_bal_r']], () => { g.updateObjective(); if (CONSOLE1212) this.toConsole(); g.save(false); });
         };
         // (BALWALK-613: he walks up first, and speaks once he is beside Twinsen, or after 8 s at most)
         if (this._balHold) { this._balHold = false; this.story.refreshCast({ walk: true }); this._balTalk = { t: 0, talk }; }
         else talk();
       }
     };
+  }
+  // CONSOLE-1212: the console scene begins "hours later": whoever is still on the way there is there now
+  atConsole() {
+    const S = this.story;
+    this._balSeq = false; this._balHold = false; this._balTalk = null; this._doranWait = false;
+    for (const id of ['baldino', 'doran']) {
+      const n = this.npc(id), p = this.conSpot(id);
+      if (!n) continue;
+      if (!n.present) { S.refreshCast(); continue; }
+      if (Math.hypot(n.pos.x - p.x, n.pos.z - p.z) > 0.8) { S.moving?.delete(n); n.track = null; n.placeAt(p); n.placed = p; }
+    }
+  }
+  // (would atConsole move or put someone where the camera sees it?)
+  conPop() {
+    const S = this.story;
+    for (const id of ['baldino', 'doran']) {
+      const n = this.npc(id), p = this.conSpot(id);
+      if (!n) continue;
+      if (!n.present) { if (id === 'doran' && S.seen(p)) return true; continue; }
+      if (Math.hypot(n.pos.x - p.x, n.pos.z - p.z) > 0.8 && (S.seen(n.pos) || S.seen(p))) return true;
+    }
+    return false;
+  }
+  // CONSOLE-1212: Baldino's lines after the launch said: he walks to the console, and Doran comes up the boulevard to it
+  // (out of view at his ship, he is taken off it first, so he arrives by the boulevard's `from`, not through the houses)
+  // Doran sets off once the boulevard or the console is in view (conTick: _doranWait), so the player sees him come up it
+  // (out of view at both ends, VISIBLE-MOVES would put him there at once)
+  toConsole() {
+    this._balSeq = false; this._doranWait = true;
+    this.story.refreshCast({ walk: true });
+  }
+  doranUp() {
+    this._doranWait = false;
+    // (he is seen walking up the boulevard: with his spot in view, from the nearest point of it 18 to 34 m off that the
+    //  camera does not see (he walks into view); else from the farthest one it sees (he fades in far off, VISIBLE-MOVES
+    //  needs one end in view))
+    const C = this.Z.platform.console, S = this.story, pts = [18, 26, 34].map((k) => ({ x: C.x - k, z: C.z + 4.6 }));
+    this._doranFrom = S.seen(this.conSpot('doran')) ? (pts.find((q) => !S.seen(q)) ?? pts[2]) : ([...pts].reverse().find((q) => S.seen(q)) ?? pts[0]);
+    const d = this.npc('doran');
+    if (d?.present && !this.story.seen(d.pos)) d.setPresent(false);   // (off his ship's flank, out of view: he comes by the boulevard's `from`)
+    this.story.refreshCast({ walk: true });
   }
   // Vesk's ship leaving (a story-side scene: no travel between the planets is shown here, TRAVEL-1 owns that). An Esmer
   // craft with its legs tucked comes out from under the platform's north rim and climbs away over the clouds; gone after ~8 s.
@@ -730,14 +792,17 @@ export class Chapter2 extends ChapterBase {
   // after Vesk flew, the console reads the shaft at Citadel's station sealed from below; Arthur and Zoé saw his ship come
   // down in the old fort. Baldino sends Twinsen south to learn what the shell is (chapter 4, Desert Island): Doran flies
   // him home to Citadel Spaceport and takes the ferry south from there.
-  toShell() {
+  toShell(again = false) {
     const g = this.game, f = this.f;
     // (WC-4: resumed from a save made after the scene (c2_done): the same crossing, its films and all; it was a plain fade)
     if (f.c2_done) { this.crossHome(); return; }
-    g.audio.play('select');
+    if (!again) g.audio.play('select');
+    // (CONSOLE-1212: "hours later" — whoever is still on the way, in view, is put beside the console behind a short fade)
+    if (CONSOLE1212 && !again && !g.trans && g.room?.id === 'zeelich' && this.conPop()) { g.startTransition(() => this.atConsole(), null, () => this.toShell(true)); return; }
     // (PX-612 #4: his own voice only when he is in the scene with Twinsen (game.speakerHere), not merely placed somewhere
     //  in Zeelich; else his radio (balradio: his name and his dubbed voice, filtered). ?px612=old: 'baldino' whenever he
     //  is placed, else the unnamed 'radio')
+    if (CONSOLE1212 && g.room?.id === 'zeelich') this.atConsole();
     const bn = this.npc('baldino'), bal = PX612 ? (bn && g.speakerHere(bn) ? 'baldino' : 'balradio') : (bn?.present ? 'baldino' : 'radio');
     const lines = [['narrator', 'c2_sealed_0'], ['narrator', 'c2_sealed_1'], ['arthurradio', 'c2_ar_sealed'], ['zoeradio', 'c2_zoe_sealed'], ['hero', 'c2_tw_sealed0'],
       [bal, 'c2_bal_sealed1'], ['hero', 'c2_tw_sealed'], [bal, 'c2_bal_sealed2'], ['doran', 'c2_doran_sealed']];
@@ -766,6 +831,7 @@ export class Chapter2 extends ChapterBase {
     this.lift.update(dt);
     this.depotTick(dt);
     this.p207Tick(dt);
+    this.conTick(dt);
     if (this._balTalk) {   // (BALWALK-613: Baldino's line after the launch waits for him to arrive)
       const w = this._balTalk, n = this.npc('baldino'), h = g.hero.pos;
       w.t += dt;
@@ -773,6 +839,20 @@ export class Chapter2 extends ChapterBase {
     }
     // a save made during Zoe's segment resumes before it (in the workshop, as Twinsen)
     if (g.room?.id === 'lighttop' && !f.c2_zoeStart && g.state === 'play' && !g.trans) g.enterRoom(g.regions.has('workshop') ? 'workshop' : 'zeelich', null, true);
+  }
+  // CONSOLE-1212: the console's screen blinks (a soft burst over it every 1.6 s) from the launch until Twinsen uses it
+  conTick(dt) {
+    const g = this.game, f = this.f;
+    if (!CONSOLE1212 || !f.c2_veskDown || f.c2_done || g.room?.id !== 'zeelich' || g.state !== 'play' || g.trans) return;
+    if (this._doranWait) {   // (Doran up the boulevard once its end or the console is in view)
+      const C = this.Z?.platform?.console, p = C && this.conSpot('doran');
+      if (p && (this.story.seen(p) || this.story.seen({ x: C.x - 18, z: C.z + 4.6 }))) this.doranUp();
+    }
+    this._cont = (this._cont || 0) - dt;
+    if (this._cont > 0) return;
+    this._cont = 1.6;
+    const C = this.Z?.platform?.console;
+    if (C) g.particles?.burst(C.x, g.physics.groundAt(C.x, C.z, 50) + 1.25, C.z, '#9fe8ff', 10, 0.5);
   }
   onEnterRoom(id) {
     const f = this.f;
