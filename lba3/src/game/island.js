@@ -6,6 +6,7 @@
 // Kit rules (docs/ART_KIT.md): bevelled edges, real thickness, painted
 // textures with world-scaled UVs, sculpted geometry for organic shapes,
 // instancing/merging for repeated parts, a collider for every solid thing.
+import { CP2 } from './citadelpolish2.js';   // (CITADEL-POLISH-2: the barge's crate on its deck, the mooring bitt clear of the pier's crate)
 import * as THREE from 'three';
 import { mendNormals } from '../engine/degenerate.js';
 import { textures, keyJSON, wallTexture, withWallNormal, stepMat, farMat } from '../engine/textures.js';
@@ -973,7 +974,7 @@ function buildHarbour(W0, root, r) {
   }
   B.build(); BL.build();
   cargoLift(Wl, pc, r);
-  mooringLine(W, pc, -87.6, -2.55);
+  mooringLine(W, pc, CP2 ? -87.25 : -87.6, -2.55);
   // everything else on the quay is static: one mesh per material (≈335 → ≈60 draw calls with shadows)
   // (the boat and the ferry bob as a whole, so each is merged within its own group)
   W.fishingBoat.userData.keep = true; W.ferry.group.userData.keep = true;
@@ -1122,7 +1123,7 @@ function cargoLift(W, parent, r) {
     for (const s2 of [-1, 1]) { const e2 = mesh(c, new THREE.PlaneGeometry(0.3, 0.3), emblemMaterial(), 0, 0.05, s2 * 0.405, s2 > 0 ? 0 : Math.PI, { cast: false }); e2.renderOrder = 1; }
     return c;
   };
-  const second = mkCrate(barge); second.position.set(-0.6, 0.76, 0.1); second.rotation.y = 0.15;
+  const second = mkCrate(barge); second.position.set(-0.6, CP2 ? 0.8 : 0.76, 0.1); second.rotation.y = 0.15;
   const crate = mkCrate(g);
   // a puddle on the deck by the column, with two ripple rings
   const pud = new THREE.Group(); pud.position.set(-84.75, deck + 0.012, -4.2); g.add(pud);

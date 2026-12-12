@@ -1,5 +1,5 @@
 {"trapped":[],"notch":[["condB",3753,4.2,"kept (NOTCH-613 10.12): a flat seam the walk-out frees (0°, not held, out 1.74 m); docs/lba-maturity/NOTCH-613.md"],
-["citadel",-82.78,-81.34,"open (NOTCH-613 10.12): real (46-53°, held), not fixed: the depot wall and the stair rail, whose posts stand 0.33-0.56 m over the rising ground; a round fill and a square one each moved the pocket along the rail; docs/lba-maturity/NOTCH-613.md"],
+["citadel",-82.78,-81.34,"open (NOTCH-613 10.12): real (46-53°, held), not fixed: the depot wall and the stair rail, whose posts stand 0.33-0.56 m over the rising ground; a round fill and a square one each moved the pocket along the rail; docs/lba-maturity/NOTCH-613.md. Not reproduced 12.12 (CITADEL-POLISH-1/2, automated runtime only): three 10 m patches round it (758/305/338 cells) and the plateau's 60 m sweep from (-80, -70) in the chapter 1, 8 and 10 states (13447/15046/14987 cells) found no notch here; kept listed"],
 ["bumaze",7203.43,6.58,"open (STUCK-SWEEP 30.11): measured, not yet fixed; docs/lba-maturity/STUCK-SWEEP.md"],
 ["bumaze",7201.24,-0.4,"open (STUCK-SWEEP 30.11): measured, not yet fixed; docs/lba-maturity/STUCK-SWEEP.md"],
 ["bumaze",7202.99,4.81,"open (STUCK-SWEEP 30.11): measured, not yet fixed; docs/lba-maturity/STUCK-SWEEP.md"],

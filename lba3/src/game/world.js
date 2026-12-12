@@ -1,5 +1,6 @@
 // The island of Solmere: terrain, props, colliders, interactables.
 // Everything is generated from code (no ripped assets).
+import { CP2 } from './citadelpolish2.js';
 import { CP1 } from './citadelpolish1.js';   // (CITADEL-POLISH-1: the square's south bush stood 26° off a low box, a corner that held him)
 import * as THREE from 'three';
 import { shuttleTraffic } from './shuttle.js';
@@ -1812,6 +1813,12 @@ export function* buildWorldSteps(parentScene) {
       W.stonesRisen = true;
       for (const s of W.stones) s.grp.visible = true;
       W.stones.forEach((s) => { s.c.enabled = true; s.t = instant ? 99 : -s.delay; });
+      // (CITADEL-POLISH-2: once risen, three pockets on the slope between two columns each held him (the stuck sweep in the
+      //  chapter 8 and 10 states: 40°, 59°, 69°). The two nooks are closed across their mouths by a round fill that meets
+      //  the columns either side at an open angle (a plug his own size in the corner only moved the pocket to the plug's
+      //  side: 28°, 20°); the third takes notch613.js's plug. Added here, once: the columns are not solid when the island is built)
+      if (CP2 && !W.stonePlugs) W.stonePlugs = [[-65.1, -25.47, 6.06, 1.0], [-65.3, -28.6, 6.11, 1.1], [-67.74, -24.62, 5.3, 0.42]].map(([x, z, y0, r]) => { const y = physics.groundAt(x, z, y0 + 0.6);
+        return physics.add({ type: 'cyl', x, z, r, top: (Number.isFinite(y) ? y : y0) + 1.6, noStand: true, seeThrough: true, noBall: true, camSkip: true, noCamOcc: true, fill: true }); });
     };
     W.updaters.push((dt) => {
       if (!W.stonesRisen) return;

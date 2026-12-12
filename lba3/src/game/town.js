@@ -3,6 +3,7 @@
 // a shop with a striped awning and a globe sign, and the things people
 // leave around: benches, laundry, barrels, tools, a radio on a sill,
 // potted plants, fenced gardens and lamps.
+import { CP2 } from './citadelpolish2.js';
 import { CLUTTER613 } from './clutter613.js';   // (CLUTTER-613: `?clutter613=old`)
 import * as THREE from 'three';
 import { gemGeo, linkedCore, asShell } from './crystallook.js';
@@ -754,7 +755,7 @@ export function buildTown(scene, W) {
   for (const [lx, lz] of [[-6.0, 4.6], [-6.0, -1.0]]) { const p = at('twinsen', lx, lz); solid({ type: 'cyl', x: p[0], z: p[1], r: 0.1, top: gy(p) + 2.2 }); }
   { const [a, b] = LAWN_FENCE; latticeFence(scene, H, a, b); const len = Math.hypot(b[0] - a[0], b[1] - a[1]); solid({ type: 'box', x: (a[0] + b[0]) / 2, z: (a[1] + b[1]) / 2, hw: len / 2 + 0.06, hd: 0.08, rot: Math.atan2(b[0] - a[0], b[1] - a[1]) + Math.PI / 2, top: Math.min(H(a[0], a[1]), H(b[0], b[1])) + 1.1 }); }   // (CITADEL-ORIG-2)
   { const p = at('twinsen', -5.3, 0.3); solid({ type: 'box', x: p[0], z: p[1], hw: 0.62, hd: 0.2, rot: tw.ry + Math.PI / 2, top: gy(p) + 1.5 }); }
-  const bp = at('twinsen', -2.3, 4.3);
+  const bp = at('twinsen', -2.3, CP2 ? 4.42 : 4.3);   // (CITADEL-POLISH-2: 12 cm out, its back clear of the window's flower box)
   bench(dress, bp[0], gy(bp), bp[1], tw.ry);
   physics.add({ type: 'box', x: bp[0], z: bp[1], hw: 0.85, hd: 0.3, rot: tw.ry, top: gy(bp) + 0.5, noStand: true, block: true, seeThrough: true });
   W.seats.push({ x: bp[0], z: bp[1], ry: tw.ry, own: 'twinsen' });   // (Twinsen's own bench by his house: left to the family)

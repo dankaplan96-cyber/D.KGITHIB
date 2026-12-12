@@ -9,6 +9,7 @@
 //   - story/prologue.js: Tim and Lulu talk beside the square's ring of steps, not with Lulu's feet in the lower step
 //   - spaceport.js: the luggage trolley by the tool cart stands clear of it (a 0.6 m slot he was held in)
 import * as THREE from 'three';
+import { CP2 } from './citadelpolish2.js';   // (CITADEL-POLISH-2: the harbour office's board hangs across its arm, facing the quay)
 
 export const CP1 = typeof location === 'undefined' || !/[?&]citadelpolish1=old\b/.test(location.search);
 
@@ -51,7 +52,7 @@ export function buildCitadelPolish1(root, W) {
   const g = new THREE.Group(); g.name = 'citadelpolish1'; root.add(g);
   const frame = new THREE.MeshStandardMaterial({ color: '#7a5232', roughness: 0.9 }), iron = new THREE.MeshStandardMaterial({ color: '#34363a', roughness: 0.5, metalness: 0.5 });
   const boardG = new THREE.BoxGeometry(0.05, PH + 0.07, PW + 0.07), faceG = new THREE.PlaneGeometry(PW, PH);
-  const armG = new THREE.BoxGeometry(0.04, 0.04, OUT), hangG = new THREE.BoxGeometry(0.025, 0.1, 0.025), braceG = new THREE.BoxGeometry(0.03, 0.03, 0.42), footG = new THREE.BoxGeometry(0.1, 0.42, 0.03);
+  const armG = new THREE.BoxGeometry(0.04, 0.04, OUT), hangG = new THREE.BoxGeometry(0.025, 0.1, 0.025), braceG = new THREE.BoxGeometry(0.03, 0.03, 0.42), yardG = new THREE.BoxGeometry(PW, 0.03, 0.03), footG = new THREE.BoxGeometry(0.1, 0.42, 0.03);
   const put = (p, geo, mat, x, y, z, rx = 0) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.rotation.x = rx; m.castShadow = true; p.add(m); return m; };
   const plates = [];
   for (const [id, pict, key] of PLATES) {
@@ -64,17 +65,21 @@ export function buildCitadelPolish1(root, W) {
     put(p, footG, iron, 0, armY - 0.14, 0.015);                                  // the wall plate
     put(p, armG, iron, 0, armY, OUT / 2);                                        // the arm
     put(p, braceG, iron, 0, armY - 0.15, 0.16, Math.PI / 4);                     // its brace
-    for (const z of [0.2, 0.2 + PW - 0.12]) put(p, hangG, iron, 0, armY - 0.06, z);   // two hangers
-    put(p, boardG, frame, 0, PY, 0.14 + PW / 2);
+    // (CITADEL-POLISH-2: the harbour office is walked up to from the quay, straight at its front, and its board hung
+    //  edge-on to that way in: there it hangs across the arm's end, on a short yard, its face to the quay)
+    const across = CP2 && id === 'baggage', bz = across ? OUT - 0.06 : 0.14 + PW / 2;
+    if (across) { put(p, yardG, iron, 0, armY, bz); for (const x of [-PW / 2 + 0.06, PW / 2 - 0.06]) put(p, hangG, iron, x, armY - 0.06, bz); }
+    else for (const z of [0.2, 0.2 + PW - 0.12]) put(p, hangG, iron, 0, armY - 0.06, z);   // two hangers
+    put(p, boardG, frame, 0, PY, bz).rotation.y = across ? Math.PI / 2 : 0;
     const tex = canvasTex(256, 190, (x, w, hh) => { x.fillStyle = GROUND; x.fillRect(0, 0, w, hh); x.strokeStyle = '#6a4424'; x.lineWidth = 8; x.strokeRect(4, 4, w - 8, hh - 8); x.fillStyle = INK; x.strokeStyle = INK; x.lineCap = 'round'; x.translate(0, 7); PICT[pict](x); });
     const fm = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.9 });
-    for (const sx of [-1, 1]) { const f = new THREE.Mesh(faceG, fm); f.position.set(sx * 0.027, PY, 0.14 + PW / 2); f.rotation.y = sx * Math.PI / 2; f.receiveShadow = true; p.add(f); }
+    for (const sx of [-1, 1]) { const f = new THREE.Mesh(faceG, fm); if (across) { f.position.set(0, PY, bz + sx * 0.027); f.rotation.y = sx > 0 ? 0 : Math.PI; } else { f.position.set(sx * 0.027, PY, bz); f.rotation.y = sx * Math.PI / 2; } f.receiveShadow = true; p.add(f); }
     // read from the street before it (main.js: a sign answers within 2 m): the spot 0.9 m out from the wall and 0.45 m
     // to the sign's far side from the door, clear of the door's own walk-in spot
     const door = h.front.find((e) => e.kind === 'door'), far = lx > (door.x0 + door.x1) / 2 ? 0.45 : -0.45;
     const rx = h.x + c * (lx + far) + s * (lz + 0.9), rz = h.z - s * (lx + far) + c * (lz + 0.9);
     W.signs.push({ x: rx, z: rz, key, plate: id });
-    plates.push({ id, key, x: wx, y: y0 + PY, z: wz, ry: h.ry, lx, foot: y0 + PY - PH / 2 - 0.035, read: { x: rx, z: rz } });
+    plates.push({ id, key, across, x: wx, y: y0 + PY, z: wz, ry: h.ry, lx, foot: y0 + PY - PH / 2 - 0.035, read: { x: rx, z: rz } });
   }
   W.cp1 = { plates };
   return W.cp1;
