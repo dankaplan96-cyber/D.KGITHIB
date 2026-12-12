@@ -35,7 +35,8 @@ import { SWEEP318, alt, FACE, parapetWalls } from '../engine/sweep318.js';
 import { WEDGE613 } from './wedge613.js';   // (WEDGE-613: the bar's crates against its north wall)
 import { WEDGE612 } from './wedge612.js';   // (WEDGE-612: the yard's crate square against the cart)
 import { geo613, mat613, K138 } from './props613.js';   // (PROPS-613: ORDER-130's jars, barrels, sacks and troughs; ?props130=old: the code-built ones. PROPS-138B: ORDER-138's crate; ?props138b=old)
-import { KEY141 } from './vehicles141.js';   // (VEHICLES-141: the hand cart by house S40; ?vehicles141=old: the code-built one)
+import { KEY141 } from './vehicles141.js';
+import { DP1, dp1Pave } from './desertpolish1.js';   // (DESERT-POLISH-1: one stone face; ?desertpolish1=old)   // (VEHICLES-141: the hand cart by house S40; ?vehicles141=old: the code-built one)
 
 // ------------------------------------------------------------------ the places (local metres, desert.js's frame)
 // the School's mask (body 43): its centre, and the way it faces (east, +x: the hall and the plaza lie south and east of it)
@@ -76,7 +77,7 @@ export function pavedAt(x, z) {
   let p = Math.max(rectW(PLAZA, x, z, 0.8), rectW(FORECOURT, x, z, 0.6));
   const d = Math.max(POOL.x0 - x, x - POOL.x1, POOL.z0 - z, z - POOL.z1);   // (+ outside the pool: the walk is its 2.6 m rim)
   if (d > -0.5 && d < 3.2) p = Math.max(p, 1 - smoothstep(2.4, 3.2, d));
-  return p;
+  return DP1 ? Math.max(p, dp1Pave(x, z)) : p;   // (DESERT-POLISH-1: the harbour square, the cemetery's walks, the path to the School)
 }
 // how deep the water channel cuts here (0..1)
 export function rillAt(x, z) { return rectW(RILL, x, z, 0.7); }
@@ -126,6 +127,7 @@ export function buildOldPlaces(C) {
   const camVol = (c, name) => occCollider(roomOcc(R, C.terrain), c, { name });   // (C.terrain: the shared world terrain, as regions.js occAuto's)
   R.shutDoors = [];
   R.figures = [];
+  R.faces = [];   // (DESERT-POLISH-1: every stone face built, one entry each: tests/desert-polish1.mjs)
   // materials: the island's own (kit.js caches by name and options: the same objects desert.js draws with), plus a
   // few of stone for the School, the pillars and the figures
   const M = {
@@ -216,6 +218,17 @@ export function buildOldPlaces(C) {
     col({ type: 'cyl', x, z, r: w / 2 + 0.15, top: fg + h, seeThrough: true });
   };
   // a horned stone pillar: a tapered square shaft, a capital, two horns curving out (the reference's horned pillars)
+  // (DESERT-POLISH-1) the wall of dressed stone where the pool's face stood: as deep as the face and its chin, a little
+  // lower; a cornice, a blind horseshoe arch in a darker course, the School's eight-point star over it. In the island's
+  // batch, the island's own stone materials: no draw call added
+  const poolWall = (S, f, g) => {
+    const hgt = S.h - 0.7, ry = S.ry, darker = tm('stone', { color: '#c9c2b8' });
+    { const [cx, cz] = f(0, 0.2); B.add(bbox(S.w, hgt + 0.4, 2.6, 0.12, 2.2), M.grey, cx, g - 0.4 + (hgt + 0.4) / 2, cz, 0, ry, 0); }
+    { const [cx, cz] = f(0, 0.25); B.add(bbox(S.w + 0.4, 0.45, 2.9, 0.08, 1.5), M.stone, cx, g + hgt - 0.1, cz, 0, ry, 0); }   // the cornice
+    for (const k of [0.6, 2.4]) { const [cx, cz] = f(0, 1.52); B.add(bbox(S.w - 0.2, 0.12, 0.1, 0.02, 1), M.stone, cx, g + k, cz, 0, ry, 0); }   // two courses
+    { const [cx, cz] = f(0, 1.5); B.add(cached('dp1-blind-arch', () => extrude(horseshoe(1.25, 3.4, 0.3), 0.08, 0.6)), darker, cx, g + 0.62, cz, 0, ry, 0); }
+    { const [cx, cz] = f(0, 1.52); B.add(cached('dp1-star', () => { const sh = new THREE.Shape(); for (let k = 0; k <= 16; k++) { const a = k * Math.PI / 8, r = k % 2 ? 0.32 : 0.78; const x = Math.sin(a) * r, y = Math.cos(a) * r; if (k) sh.lineTo(x, y); else sh.moveTo(x, y); } return extrude(sh, 0.1, 1); }), M.blue, cx, g + hgt - 1.6, cz, 0, ry, 0); }
+  };
   const hornedPillar = (x, z, ry, h) => {
     const fg = H(x, z), w = 0.3 + h * 0.12;
     B.add(bbox(w + 0.5, 0.5, w + 0.5, 0.04, 1), M.grey, x, fg + 0.1, z, 0, ry, 0);
@@ -264,6 +277,12 @@ export function buildOldPlaces(C) {
     // the canyon wall the mask is set in: a slab of the terrace's rock behind the face, boulders at its ends and over it
     { const [bx, bz] = f(0, -2.3); B.add(bbox(S.w + 2.6, S.h + 1.4, 2.6, 0.5, TILE.cliff), M.cliff, bx, base + (S.h + 1.4) / 2 - 0.2, bz, 0, S.ry, 0); camVol(col({ type: 'box', x: bx, z: bz, hw: (S.w + 2.6) / 2, hd: 1.3, rot: S.ry, top: top + 0.9, camSkip: true }), 'school rock wall'); }
     // (the boulders at its ends: OLD_ROCKS, drawn by the island's rock tiles)
+    // (DESERT-POLISH-1: one stone face on the island, the School's at S28; this one, kept when the School moved on 15.11,
+    //  read as a second School beside the dormitory. A plain wall of dressed stone in the face's place now, the
+    //  dormitory yard's back: a blind arch, a cornice, the School's star cut in it. ?desertpolish1=old: the face)
+    if (DP1) poolWall(S, f, g);
+    else {
+    R.faces.push({ id: 'pool mask', ...W(S.x, S.z) });
     // the face: a broad stone egg, its chin pushed forward
     { const [cx, cz] = f(0, -0.35); B.add(cached('w80d-sphere', () => new THREE.SphereGeometry(1, 18, 14)), M.grey, cx, g + 4.5, cz, 0, S.ry, 0, S.w / 2 - 0.1, 4.15, 1.45); }
     { const [cx, cz] = f(0, 0.55); B.add(bbox(3.4, 3.0, 1.6, 0.45, 1), M.grey, cx, g + 1.4, cz, 0, S.ry, 0); }   // the chin
@@ -274,6 +293,7 @@ export function buildOldPlaces(C) {
       { const [ex, ez] = f(s * 1.45, 0.85); B.add(cached('w80d-sphere', () => new THREE.SphereGeometry(1, 18, 14)), M.dark, ex, g + 5.85, ez, 0, S.ry, s * 0.28, 1.0, 0.55, 0.4); }
     }
     { const [nx, nz] = f(0, 1.1); B.add(cached('w80d-nose', () => new THREE.ConeGeometry(0.55, 2.2, 4)), M.grey, nx, g + 4.9, nz, -0.22, S.ry + Math.PI / 4, 0); }
+    }
     // (SCHOOL-S28: no door in this mask's chin now: the School's door is at S28; a plain stone chin. The forecourt, the
     //  bridge and the plaza before it stay, the pool's own)
     const g0 = g;
@@ -423,6 +443,7 @@ export function buildOldPlaces(C) {
   // either side, the valley in front): the mask is set into the hollow's north wall, facing south down the valley
   {
     const S = SCHOOL_SITE, f = frame(S.x, S.z, S.ry), d0 = SCHOOL_DOOR, g = H(d0.x, d0.z), top = g + S.h;   // (f(u, v): u along the face, v out of it, south)
+    R.faces.push({ id: 'school mask', ...W(S.x, S.z) });
     const mask = pm('#cdc6da', 0.7, { emissive: '#2e2a3a', emissiveIntensity: 0.55 });
     const lava = new THREE.MeshStandardMaterial({ roughness: 0.95, emissive: new THREE.Color('#7a2406'), emissiveIntensity: 0.9,
       map: ctex('w80d-lava', 64, 64, (x, Q) => { x.fillStyle = '#c4501c'; x.fillRect(0, 0, Q, Q); const r = rng(77); for (let i = 0; i < 260; i++) { x.fillStyle = ['#e07a2c', '#8e2e10', '#f0a040', '#a83a14'][i % 4]; const w = 2 + r() * 5; x.fillRect(r() * Q, r() * Q, w, w * (0.5 + r())); } }) });

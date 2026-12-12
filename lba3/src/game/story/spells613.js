@@ -395,6 +395,9 @@ export class Spells613 extends ChapterBase {
     const g = this.game, f = this.f, room = g.room?.id;
     if (this.c4Need()) {
       // (in the place itself, its person; anywhere else the place's door: Story.wayStar leads there from another region)
+      // (DESERT-POLISH-1: from the School's entrance hall or practice room, the way on toward the study hall)
+      const via = !f.a_pearl && (room === 'schoolfoyer' || room === 'schoolpractice') ? g.room.exits.find((e) => e.room === (room === 'schoolfoyer' ? 'school' : 'schoolfoyer')) : null;
+      if (via) return this.stars({ x: via.x, z: via.z });
       if (!f.a_pearl) return room === 'school' ? this.stars(this.starNpc('magus')) : this.stars(WIZ.school.door);
       return room === 'wtent' ? this.stars(this.starNpc('bersimon')) : this.stars(WIZ.tent.door || WIZ.tent);
     }
