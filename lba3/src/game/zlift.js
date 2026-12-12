@@ -32,10 +32,14 @@ import { stepMat } from '../engine/textures.js';   // (P139a: ?fortstairs=calm)
 import { mergeStatic } from '../engine/merge.js';
 import { geo613, mat613 } from './props613.js';   // (PROPS-613: ORDER-132's flywheel; ?props132=old: the torus)
 import { touch } from './story/reach.js';
+import { ZPOLISH } from './zpolish.js';
 
 const T = { x0: -18.2, x1: -11.0, z0: 19.6, z1: 26.4, h: 3.6 };
 const BAY = { z0: 21.6, z1: 24.0 }, DECK = { x: -9.85, z: 22.8, hw: 1.1, hd: 1.15 };
-const HALF = 2.1, LOW = 0.14;
+// (ZPOLISH, WORLD-POLISH 12.12: the deck stuck half way hung its steel 1.86 m over the lane, and Brel carrying sacks to the
+//  hatch under it walked with his head in it (chapter 3, before the bell); 2.5 m hangs it 2.26 m up, clear of the dockers and
+//  of Twinsen under it. ?zpolish=old: 2.1 m)
+const HALF = ZPOLISH ? 2.5 : 2.1, LOW = 0.14;
 // THE SECOND SHIFT (P109): where Kell's cloth stands when the deck is level with the landing (the nail, above the
 // lane), and how far past the landing the deck can be run by hand before the head frame's stop
 const NAIL_H = 3.0, OVER = 0.4;   // (the stop mark a metre over the motor house: against the terrace's stone from the handle and the Follow camera)
@@ -325,6 +329,9 @@ export function buildCisternRise({ group, col, W, updaters, Y0, mat }) {
     cart: TP(CART0.x + 0.66, CART0.z, -Math.PI / 2, 'setDown'),                   // the cart's push bar (on the deck)
     cock: TP(CART0.x - PUSH - 0.3, CART0.z + 0.46, Math.PI, 'setDown'),           // the cart's cock (at the filler)
     deck: W(DECK.x, DECK.z), deckR: Math.max(DECK.hw, DECK.hd), cartEnd: W(CART0.x - PUSH + 1.12, CART0.z),
+    // ZPOLISH (story/zliftcall.js: the lift by hand between the story's beats): the deck's boards (half sizes), where he steps
+    // off at the top (on the terrace, before the bay) and on the lane (east of the landing pad)
+    deckHalf: { hw: DECK.hw, hd: DECK.hd }, landTop: W(T.x1 - 0.8, DECK.z), landLow: W(DECK.x + DECK.hw + 0.9, DECK.z),
     filler: W(FIL.x, FIL.z), cistern: W(CIS.x, CIS.z), standpipe: W(TAP.x, TAP.z), sign: W(SIGN.x, SIGN.z),
     dial: TP(DIAL.x, DIAL.z, Math.PI / 2, 'setDown'), crank: TP(CRANK.x - 0.02, CRANK.z + 0.2, Math.PI / 2, 'tinker'), bench: W(PUMP.x, PUMP.z),   // (crank: his hand on the wheel's rim at the hub's height, not at its empty middle)
     // CAMPAIGN-7: the service door's handle (he faces north at it), where one stands outside it, the isolator's place on
