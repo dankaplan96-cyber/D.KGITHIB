@@ -78,6 +78,8 @@ const VILLAGE = { x: -50, z: 2, r: 19 };
 // the market stall (BALDINO-HOUSE: moved 5 m east from (−48, −2), Baldino's tall house stands on the plaza's north-west
 // corner now, desert73.js BALDINO; Brosk stands behind it, 1.4 m north of its middle)
 const STALL = { x: -43.1, z: -1.0 };
+// WORLD-POLISH A1 (12.12): the counter is not jumped over (the stall's block below); `?wpa1=old` as before
+const WPA1 = !(typeof location !== 'undefined' && /[?&]wpa1=old\b/.test(location.search));
 // how far (x, z) is outside Baldino's house (negative inside)
 function baldinoOut(x, z) {
   const B = BALDINO, c = Math.cos(B.ry), s = Math.sin(B.ry), dx = x - B.x, dz = z - B.z, lx = Math.abs(c * dx - s * dz) - B.w / 2, lz = Math.abs(s * dx + c * dz) - B.w / 2;
@@ -798,6 +800,12 @@ export function* buildDesertSteps(scene, physics) {
     const aw = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 1.6), new THREE.MeshStandardMaterial({ map: awningTex('#2f7a9a', '#f4e8d0'), side: THREE.DoubleSide }));
     aw.position.set(sx, gy + 2.45, sz); aw.rotation.x = -Math.PI / 2 + 0.12; aw.castShadow = true; group.add(aw);
     col({ type: 'box', x: sx, z: sz, hw: 1.45, hd: 0.55, top: gy + 0.95, noStand: true, seeThrough: true });
+    // (WORLD-POLISH A1, the owner 12.12, chapter 4: Athletic, he jumped the 0.95 m counter up through the cloth and came
+    //  down behind it, 8 cm from Brosk: held between the counter's back and Brosk's body, forward and back both stopped.
+    //  The awning over the counter is a roof to him now: the space from the counter's top up to the cloth is closed to
+    //  him — not to the ball, the camera or sight —, so the counter is not jumped. Brosk's side is reached round the
+    //  counter's ends, as before; he is talked to across it from the front. `?wpa1=old`: as before)
+    if (WPA1) col({ type: 'box', x: sx, z: sz, hw: 1.45, hd: 0.55, bottom: gy + 0.95, top: gy + 2.4, noStand: true, seeThrough: true, noBall: true, camSkip: true, noCamOcc: true });
     // (CAM-COVER, release audit v75 F-8: the awning is a scenery volume for the play camera, as the research post's are —
     //  passed through while he stands under it: by the trader the camera stood over it, the cloth between it and him)
     roomOcc(R, physics.terrain).add({ kind: 'box', x: ox + sx, z: oz + sz, hw: 1.65, hd: 0.85, y0: gy + 2.25, y1: gy + 2.7, walkUnder: true, name: 'stall awning' });

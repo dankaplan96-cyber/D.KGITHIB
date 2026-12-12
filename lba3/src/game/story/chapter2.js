@@ -35,6 +35,13 @@ import { DIALS613, dialFaceCanvas, windowCanvas, logRowCanvas, drawLogPage } fro
 import { openCloseup, CLOSEUP_W1 } from '../closeup613.js';   // (CLOSEUP-613: the dials enlarged)
 import { t } from '../i18n.js';   // (FLOW-613 wave 6: the lamp room's own Hint)
 const CAMSCENE = typeof location === 'undefined' || !/[?&]camscene613=old\b/.test(location.search);   // (CAMSCENE-613: Baldino walks up to talk after the descent)
+// WORLD-POLISH A3 (the owner 12.12, the end of chapter 3: "Doran stands elsewhere on the map, Baldino far from the
+// console, it is not clear why Twinsen goes to the console"): once his lines after the launch are said, Baldino walks
+// to the console and waits beside it (talked to, he says again why: the console listens to the bore); the scene opens
+// on its "Hours later" behind a short black, the three at the console: Twinsen at its keys, Baldino and Doran (up from
+// the spaceport) beside him. `?wpa3=old`: as before
+const WPA3 = typeof location === 'undefined' || !/[?&]wpa3=old\b/.test(location.search);
+const CON_ROT = -Math.PI / 2 + 0.35;   // (the console's turn: zeelich.js, the platform's console group)
 const VESKWATCH = typeof location === 'undefined' || !/[?&]veskwatch613=old\b/.test(location.search);   // (VESKWATCH-613: Twinsen watches Vesk go down)
 //
 // MILLS (REVIEW-TASKS-19-11 task 5): the brakes have a cost. The plaza fountain and the pumps up to the east terraces run
@@ -159,12 +166,13 @@ export class Chapter2 extends ChapterBase {
         //  Twinsen at the gate: story/index.js walkOn)
         // (CAMSCENE-613: once Vesk is down he walks up from the gate to where Twinsen faced Vesk, so his lines after the
         //  launch are said in the shot, not from 10.7 m off it; ?camscene613=old: he stays by the gate)
+        if (WPA3 && f.c2_veskDown && !f.c2_done && !this._balLaunch) return this.conSpot(1.2, 0.9);
         if (CAMSCENE && f.c2_veskDown && !this._balHold) return { x: plat.pad.x - 6.4, z: plat.pad.z - 2.2, a: 2.56 };
         if (f.c2_shield) return { x: plat.gate.x - 1.6, z: plat.gate.z + 1.4, a: Math.PI / 2, from: Z.workshopDoor };
         return R.workshop?.npcSpots?.baldino ?? S.baldinoOut;
       case 'nara': return S.esmer1;
       case 'oku': return S.esmer2;
-      case 'doran': { const L = this.arrival(), F = Z.spaceport?.flank?.doran; return F ? { x: L.x + F.dx, z: L.z + F.dz, a: Math.atan2(-F.dx, -F.dz) } : { x: L.x - 1.8, z: L.z + 0.8, a: Math.PI / 2 }; }   // (by the ship he flew; PORT-312: travel.js flank)
+      case 'doran': { if (WPA3 && this._gather && !f.c2_done) return this.conSpot(2.35, 0.85); const L = this.arrival(), F = Z.spaceport?.flank?.doran; return F ? { x: L.x + F.dx, z: L.z + F.dz, a: Math.atan2(-F.dx, -F.dz) } : { x: L.x - 1.8, z: L.z + 0.8, a: Math.PI / 2 }; }   // (by the ship he flew; PORT-312: travel.js flank)
       case 'vesk': return f.c2_veskDown ? null : S.vesk;
       case 'guard':
         // (meets the ship: there from the landing on, while he has the plan to take. It was put there only once Doran's
@@ -345,6 +353,7 @@ export class Chapter2 extends ChapterBase {
         }
         if (f.c2_cog && f.c2_cyl && !f.c2_key) { this.buildKey(); return true; }
         if (f.c2_key && !f.c2_broadcast) { this.startZoe(); return true; }
+        if (WPA3 && f.c2_veskDown && !f.c2_done) return c([['baldino', 'c2_ship_bal2']]);   // (WORLD-POLISH A3: why the console)
         return c([['baldino', f.c2_key ? 'c2_bal_after' : 'c2_bal_wait']]);
       case 'guard': return c([['guard', f.c2_shield ? 'c2_guard_after' : 'c2_guard_block']]);
       case 'vesk':
@@ -669,7 +678,8 @@ export class Chapter2 extends ChapterBase {
         Z.platform.lift.lower(() => {
           vesk.controlled = false;
           f.c2_veskDown = true;
-          if (CAMSCENE) this._balHold = true;   // (BALWALK-613, the owner 11.12: he jumped to Twinsen's side under the ship's scene; he walks up once it is over)
+          if (CAMSCENE) this._balHold = true;
+          this._balLaunch = true;   // (WORLD-POLISH A3: until his lines after the launch are said)   // (BALWALK-613, the owner 11.12: he jumped to Twinsen's side under the ship's scene; he walks up once it is over)
           beat?.release(2.6);   // (a long hand-back: the low view and the isometric one are far apart)
           this.story.refreshCast({ walk: true });
           // SHAFT-CITADEL: his ship drops out of the berth under the deck and climbs away east, toward Twinsun
@@ -687,7 +697,7 @@ export class Chapter2 extends ChapterBase {
         // (P81: the camera has shown the pad and the ship: nobody narrates it. Baldino says why they wait, then the plans)
         const talk = () => {
           const here = !!this.npc('baldino')?.present, bal = here ? 'baldino' : 'balradio';
-          this.chain([[bal, 'c2_ship_bal2'], [bal, here ? 'c2_after_bal' : 'c2_after_bal_r']], () => { g.updateObjective(); g.save(false); });
+          this.chain([[bal, 'c2_ship_bal2'], [bal, here ? 'c2_after_bal' : 'c2_after_bal_r']], () => { this._balLaunch = false; if (WPA3) this.story.refreshCast({ walk: true }); g.updateObjective(); g.save(false); });
         };
         // (BALWALK-613: he walks up first, and speaks once he is beside Twinsen, or after 8 s at most)
         if (this._balHold) { this._balHold = false; this.story.refreshCast({ walk: true }); this._balTalk = { t: 0, talk }; }
@@ -741,12 +751,32 @@ export class Chapter2 extends ChapterBase {
     const bn = this.npc('baldino'), bal = PX612 ? (bn && g.speakerHere(bn) ? 'baldino' : 'balradio') : (bn?.present ? 'baldino' : 'radio');
     const lines = [['narrator', 'c2_sealed_0'], ['narrator', 'c2_sealed_1'], ['arthurradio', 'c2_ar_sealed'], ['zoeradio', 'c2_zoe_sealed'], ['hero', 'c2_tw_sealed0'],
       [bal, 'c2_bal_sealed1'], ['hero', 'c2_tw_sealed'], [bal, 'c2_bal_sealed2'], ['doran', 'c2_doran_sealed']];
-    this.chain(lines, () => {
+    const run = () => this.chain(lines, () => {
+      this._gather = false;
       f.c2_done = true;
       this.game.world.station?.setSealed?.(true, true);
       g.save(false);
       this.crossHome();
     }, (i, id, key) => { if (key === 'c2_sealed_1') g.audio.play('deny'); });
+    if (!WPA3 || g.room?.id !== 'zeelich' || !this.Z?.platform) { run(); return; }
+    if (this._gathering) return;   // (a second W under the black)
+    this._gathering = true;
+    // (WORLD-POLISH A3: "Hours later": a short black, and the three are at the console when it chimes)
+    g.startTransition(() => {
+      this._gather = true;
+      const h = g.hero, s = this.conSpot(0, 1.05);
+      h.pos.set(s.x, h.pos.y, s.z); h.angle = s.a; h.vel?.set?.(0, 0, 0);
+      this.story.refreshCast();
+      g.camRig?.snap?.();
+    }, null, () => { this._gathering = false; run(); });
+  }
+  // WORLD-POLISH A3: a point before the platform console, in its own frame (lx along its desk, lz out in front of its
+  // keys), turned to the console's middle; in the world
+  conSpot(lx, lz) {
+    const c = this.Z.platform.console, s0 = Math.sin(CON_ROT), c0 = Math.cos(CON_ROT);
+    const x = c.x + lx * c0 + lz * s0, z = c.z - lx * s0 + lz * c0;
+    const tx = c.x + 0.45 * s0, tz = c.z + 0.45 * c0;
+    return { x, z, a: Math.atan2(tx - x, tz - z) };
   }
   // WC-1: the crossing seen (TRAVEL-1): Doran's ship takes off from Zeelich Spaceport with them (the take-off, the
   // cabin, space: travelfilm.js crossByShip), then the project's ferry is seen coming in to Kesh's pier, where chapter 4
