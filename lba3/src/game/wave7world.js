@@ -27,6 +27,7 @@
 //   buildBackDoor(game)         → W7.backDoor { x, z, out {x,z,a}, setOpen(b) } (on the 'bug' house's west wall)
 //   buildShelterStock(game, frame) → W7.stock { setOn(b) }
 //   buildShade(desertRoom)      → W7.shade { setState('whole'|'torn'|'rigged'|'up'), hook {x,y,z}, roll {x,z}, dallan {x,z,a} }
+import { CP2 } from './citadelpolish2.js';
 import * as THREE from 'three';
 import { Kit, MAT, rbox, cyl, sphere, lathe, plane, torus, canvasTex } from './props.js';
 import * as P from './props.js';
@@ -135,7 +136,11 @@ export function buildStallStock(game) {
   const a = S.a, sx = S.x - Math.sin(a) * 1.6, sz = S.z - Math.cos(a) * 1.6;
   const at = (lx, lz) => ({ x: sx + lx * Math.cos(a) + lz * Math.sin(a), z: sz - lx * Math.sin(a) + lz * Math.cos(a) });
   const PH = game.physics, g = worldGroup(W.root, 'wave7 stall stock'), k = new Kit(g);
-  const A = at(-2.05, -0.6), B = at(-2.75, -0.05);
+  // (CITADEL-POLISH-2: since the stall moved out (PX-612) these two stood on the ring's step, 43 cm in its upper brick.
+  //  Each is moved towards the well, 0.1 m at a time, to the first spot whose footprint lies on one level: found once,
+  //  here. The crates start beyond the chalked crate (buildStallCrate, 0.15 m in), not on it)
+  const flat = (lx, lz, r) => { for (let i = 0; i < 30; i++) { const c = at(lx, lz + i * 0.1), ys = [[0, 0], [r, r], [r, -r], [-r, r], [-r, -r]].map(([dx, dz]) => PH0.groundAt(c.x + dx, c.z + dz)); if (Math.max(...ys) - Math.min(...ys) < 0.02) return c; } return at(lx, lz); };
+  const PH0 = game.physics, A = CP2 ? flat(-2.05, 0.95, 0.45) : at(-2.05, -0.6), B = CP2 ? flat(-2.75, -0.05, 0.36) : at(-2.75, -0.05);
   const ya = PH.groundAt(A.x, A.z), yb = PH.groundAt(B.x, B.z);
   k.at(A.x, ya, A.z, a - 0.1, () => {
     for (const [i, c] of [['#c8b890', '#a89870'], ['#b8a8c8', '#9888a8']].entries()) k.add(rbox(0.62, 0.42, 0.5, 0.12), MAT.cloth(c[0], c[1]), 0, 0.21 + i * 0.42, 0, i * 0.18);

@@ -13,6 +13,7 @@
 //
 // CONTRACT: buildCityDressing(root, physics, W) → W.cityDress = { placed, kinds {name: n}, skipped: ['name (x, z): why'],
 //           items: [{ name, x, z, ry, r | hw, hd }] (each piece placed, BENCHES-1), wallMoved: n (STUCK-320's wall rule) }
+import { CP2 } from './citadelpolish2.js';
 import { CLUTTER613 } from './clutter613.js';   // (CLUTTER-613: `?clutter613=old`)
 import * as THREE from 'three';
 import { mergeStatic } from '../engine/merge.js';
@@ -322,7 +323,8 @@ export function buildCityDressing(root, physics, W) {
     // the doorsteps: milk bottles, a washtub, a broom and bucket, the dairy's churns
     steps('bottleCrate', [['twinsen', 1, 3.1], ['nbr', 1, 3.1], ['pink', -1, 3.1], ['south', 1, 3.1]]);   // (3.1 m along: past the door's lamp and planters, which hid it)
     steps('washTub', [['south', -1, 2.4], ['nbr', -1, 2.2]]);   // (not at Twinsen's: with the crate and the porch post it made a pocket, the stuck sweep's wedge)
-    steps('broomBucket', [['shop', 1, 3.1], ['museum', 1, 3.1], ...(CLUTTER613 ? [] : [['bug', 1, 3.1]])]);   // (CLUTTER-613: the bug house's stood in its door's tub, between the two doors' tubs and the heat post: left out)
+    steps('broomBucket', [['shop', 1, CP2 ? 3.42 : 3.1],   // (CITADEL-POLISH-2: up against the awning's pole; 0.33 m short of it left a slot that held him)
+       ['museum', 1, 3.1], ...(CLUTTER613 ? [] : [['bug', 1, 3.1]])]);   // (CLUTTER-613: the bug house's stood in its door's tub, between the two doors' tubs and the heat post: left out)
     steps('milkCans', [['water', 1, CLUTTER613 ? 2.75 : undefined]]);   // (CLUTTER-613: they stood against the door's tub)
     // the square: a florist's corner by the statue, a café table and its board, fruit by the stall, the poster column
     if (W.statue) { const s = W.statue;   // (against the statue's plinth, facing out)
