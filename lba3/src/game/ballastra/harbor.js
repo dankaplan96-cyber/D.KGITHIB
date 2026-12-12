@@ -64,7 +64,8 @@ import { cloneTex } from '../../engine/textures.js';
 import { SWEEP318 } from '../../engine/sweep318.js';
 import { quiet613 } from '../doors613.js';
 import { geo613, mat613 } from '../props613.js';   // (VEHICLES-141: the cargo barge, the working skiffs, the herb rafts; ?vehicles141=old: the code-built ones)
-import { KEY141 } from '../vehicles141.js';   // (DOORS-613: the drawn doors that said nothing get a prompt and a line)
+import { KEY141 } from '../vehicles141.js';
+import { BPOLISH } from './bpolish.js';   // (DOORS-613: the drawn doors that said nothing get a prompt and a line)
 
 export { BALLASTRA };
 export const HARBOR_AT = BALLASTRA_AT.ballastra;
@@ -242,6 +243,7 @@ export function* buildBallastraSteps(scene, physics) {
   rail(SHEDF.x0, SHEDF.z1 - 0.05, -6.8, SHEDF.z1 - 0.05, FL, { kind: 'rope', every: 2.6 });
   rail(SHEDF.x0, SHEDF.z0 + 0.05, GANG.x0 - 0.05, SHEDF.z0 + 0.05, FL, { kind: 'rope', every: 2.6 }); rail(GANG.x1 + 0.05, SHEDF.z0 + 0.05, SHEDF.x1, SHEDF.z0 + 0.05, FL, { kind: 'rope', every: 2.6 });
   cols(rc); rc.length = 0;
+  let distGate = null;   // (BPOLISH: the district gate's leaves, swung by the updater)
   // the district's gate (W-2 lies beyond it: shut for now) and its fence
   {
     const gz = DIST.z0 + 0.25, gx = -17;
@@ -249,9 +251,24 @@ export function* buildBallastraSteps(scene, physics) {
     const g = P(gx, PD, gz);
     for (const s of [-1, 1]) { g.add(cached('blgatepost', () => bbox(0.36, 3.6, 0.36, 0.04, 1)), BM.post(), s * 1.6, 1.8, 0); g.add(cached('blgatecap', () => lathe([[0.001, 0], [0.26, 0], [0.2, 0.2], [0.001, 0.36]], 8)), BM.celadon(), s * 1.6, 3.6, 0); }
     g.add(cached('blgatebeam', () => bbox(3.8, 0.34, 0.3, 0.04, 1)), BM.post(), 0, 3.2, 0);
-    g.add(cached('blgateleaf', () => compose([[bbox(1.5, 1.7, 0.08, 0.02, 0.8)], [bbox(1.5, 0.12, 0.12, 0.02), 0, 0.5, 0.05], [bbox(1.5, 0.12, 0.12, 0.02), 0, -0.5, 0.05], [bbox(1.9, 0.1, 0.1, 0.02), 0, 0, 0.09, 0, 0, 0.85]])), BM.teal(), -0.77, 1.0, 0);
-    g.add(cached('blgateleaf', () => null), BM.teal(), 0.77, 1.0, 0, 0, Math.PI);
-    g.add(cached('blgatebar', () => bbox(3.0, 0.14, 0.14, 0.02, 1)), BM.post(), 0, 1.1, 0.16);
+    const leafGeo = cached('blgateleaf', () => compose([[bbox(1.5, 1.7, 0.08, 0.02, 0.8)], [bbox(1.5, 0.12, 0.12, 0.02), 0, 0.5, 0.05], [bbox(1.5, 0.12, 0.12, 0.02), 0, -0.5, 0.05], [bbox(1.9, 0.1, 0.1, 0.02), 0, 0, 0.09, 0, 0, 0.85]]));
+    const barGeo = cached('blgatebar', () => bbox(3.0, 0.14, 0.14, 0.02, 1));
+    if (BPOLISH) {
+      // (BPOLISH: the leaves and the bar are their own meshes, hung on the posts: the gate swings open into the district
+      //  when the story opens the way (R.exits holds exits.toArches), instead of a shut, barred gate he walks through.
+      //  ?bpolish=old: drawn shut into the batch, as before)
+      distGate = { a: -1, leaves: [], bar: null };   // (a < 0: not placed yet; the first frame puts it as the state has it)
+      for (const s of [-1, 1]) {
+        const hinge = new THREE.Group(); hinge.position.set(gx + s * 1.52, PD + 1.0, gz); hinge.userData.keep = true; group.add(hinge);
+        const m = new THREE.Mesh(leafGeo, BM.teal()); m.position.x = -s * 0.75; if (s > 0) m.rotation.y = Math.PI; m.castShadow = true; m.receiveShadow = true; hinge.add(m);
+        distGate.leaves.push({ hinge, s });
+      }
+      const bar = new THREE.Mesh(barGeo, BM.post()); bar.position.set(gx, PD + 1.1, gz + 0.16); bar.castShadow = true; bar.userData.keep = true; group.add(bar); distGate.bar = bar;
+    } else {
+      g.add(leafGeo, BM.teal(), -0.77, 1.0, 0);
+      g.add(cached('blgateleaf', () => null), BM.teal(), 0.77, 1.0, 0, 0, Math.PI);
+      g.add(barGeo, BM.post(), 0, 1.1, 0.16);
+    }
     g.box(0, 0, 1.6, 0.25, 3.0, { seeThrough: false }); cols(g.cols);
     // the steps up into the district behind it (scenery)
     for (let i = 0; i < 6; i++) B.add(bbox(3.0, 0.3, 0.9, 0.02, 1.2), BM.cap(), gx, PD + 0.15 + i * 0.3, gz - 1.0 - i * 0.85);
@@ -713,6 +730,17 @@ export function* buildBallastraSteps(scene, physics) {
   let dryAt = null, wetT = 0;
   updaters.push((dt, t) => {
     sea.update(dt, t); BOB.t.value = t;
+    // (BPOLISH: the district gate open while its way is: the bar off, the leaves swung back into the district, ~1.2 s)
+    if (distGate) {
+      const to = R.exits.includes(H.exits.toArches) ? 1 : 0;
+      if (distGate.a !== to) {
+        if (distGate.a < 0 || dt === 0 || dt > 0.5 || globalThis.game?.room !== R) distGate.a = to;
+        else distGate.a = to > distGate.a ? Math.min(1, distGate.a + dt / 1.2) : Math.max(0, distGate.a - dt / 1.2);
+        const k = ease(distGate.a);
+        for (const L of distGate.leaves) L.hinge.rotation.y = L.s < 0 ? 1.45 * k : -1.45 * k;
+        distGate.bar.visible = distGate.a < 0.02;
+      }
+    }
     // the counterweight, the deck
     if (S.cwT < 1) { S.cwT = Math.min(1, S.cwT + dt / MOVE_S); S.cwY = S.cwFrom + (S.cwTo - S.cwFrom) * ease(S.cwT); S.crankA += dt * 6; }
     const rim0 = S.rim;
