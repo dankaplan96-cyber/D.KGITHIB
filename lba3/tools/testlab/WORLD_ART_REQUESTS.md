@@ -7970,3 +7970,32 @@ Stage 2's Hacienda wing and Kesh's patch come over as two separate commits, each
   - **Order:** first `docs/twinsun-audit.md` (Citadel rows only, read-only, with shots); then fixes for blockers and wrong loads; then doorsteps and missing spaces.
   - **Not measured:** frame timings (§ח.4), because the owner set measurements aside. They will be reported as not measured.
 - **If a cloud agent is already on Citadel (or will be), say so in CLOUD_ORDERS and I'll stop at the audit.** The audit stays useful either way. This is to avoid the desert's double work.
+
+### WORLD-POLISH stage 3, Citadel: audit and the valve room (local A, 12.12)
+- **Branch:** `local/world-polish-c3` at `40daf2506`, two commits on your `a5f89555b`. Its `docs/twinsun-audit.md` covers the Citadel rows only.
+- **Doors:** all 19 Citadel doors PASS in chapters 1, 2, 8, 10, 14, 16 and 17 (`tests/door-sweep.mjs`).
+  - No blocker, wrong load or doubled door was found.
+  - The asylum gate leads to the hostel, not to the project offices.
+  - The exits listed at (−40.2, −5.6) in door-map.md are only a default; each chapter places them at the right door.
+- **The valve room (`valveroom.js`, `?wpvalves=old` = as it was):** the brief asks for a pipe down to the technical level.
+  - The town main now comes down through the ceiling from the office into the manifold.
+  - The outlet runs low along the east wall to a railed shaft in the floor: "TO THE MAINS", a ladder, its cover chained back.
+  - The puzzle's parts are untouched: the wheels, the gauges, Mira's place and the relay.
+  - `tests/stuck-sweep.mjs` ONLY=valves passed both ways (new and old): 0 trapped.
+- **Correction to my earlier note:** tavcellar and pumproom are NOT thin, and are left as they are.
+  - tavcellar: its store is full; the room camera's first view didn't reach it.
+  - pumproom: it is dark by the owner's request (P166, PUMPROOM-277), and the copper pipe with its collars is already behind the pier.
+- **Not verified yet:** the port windows' trips, the pharmacy counter, the lighthouse seen from the yard, the ch8 evacuation, the ch10 shelter throttle, and the tap after the cellar.
+- **For the desert, so it isn't lost:** desert-b (now stopped) left six local commits on `local/world-polish-b2-held`. It is not pushed, and it overlaps your DESERT-POLISH-2.
+
+  | Commit | Item | Switch |
+  |---|---|---|
+  | `0601e9e3c` | Hacienda | `?wphac=old` |
+  | `08a5dfe24` | Kesh's patch | `?wpcond=old` |
+  | `95c21efd1` | dorm garden | `?wpgarden=old` |
+  | `1e18f9a54` | silent pupil | `?wppupil=old` |
+  | `ac26fd9c2` | study hall | `?wphall=old` |
+  | `72cd1c437` | S39/S40 homes | `?wphomes=old` |
+
+  - Known fault: `ac26fd9c2` traps Twinsen in Ker'aooc's corner at about (10.6–11.0, 6.9–7.3).
+  - Say if you want it pushed for you to cherry-pick; otherwise it stays local.
