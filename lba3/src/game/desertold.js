@@ -711,10 +711,33 @@ export function buildOldPlaces(C) {
     crate(56.4, -115.6, 0.3); crate(56.5, -114.7, 0.3, 0.7);
     for (const [x, z, c] of [[44.6, -121.4, '#c86a3a'], [45.4, -121.5, '#d8a050'], [48.8, -115.9, '#a85030'], [49.6, -116.0, '#c86a3a']]) jar(x, z, c, 0.9);
     { const [x, z] = [Hg.x + 1.8, Hg.z + Hg.d / 2 + 0.2], g = guest.gy; for (const t of [-0.22, 0.22]) B.add(bbox(1.0, 0.12, 0.06, 0, 0.6), M.plank, x, g + 2.0 + t, z, 0, 0, t * 0.7); }
+    // (WORLD-POLISH stage 2, ?wphac=old: the guest wing is being mended, not left dead beside a bar whose board says OPEN:
+    //  a stack of new planks on the ground west of its door, clear of the way in; its sign and line: ihomes.js)
+    if (WP4B.hac) { const x = Hg.x - 2.8, z = Hg.z + Hg.d / 2 + 0.55, g = Math.min(H(x - 1.1, z), H(x + 1.1, z));
+      for (let i = 0; i < 5; i++) B.add(bbox(2.2, 0.06, 0.22, 0.01, 1), M.plank, x + (i % 2) * 0.05, g + 0.04 + i * 0.065, z + (i - 2) * 0.03, 0, (i - 2) * 0.02, 0);
+      for (const dx of [-0.8, 0.8]) B.add(bbox(0.1, 0.08, 0.4, 0.01, 1), M.darkWood, x + dx, g + 0.36, z);
+      col({ type: 'box', x, z, hw: 1.15, hd: 0.25, top: g + 0.4 }); }
     for (const [x, z, ry] of [[36.5, -125.0, 0], [55.2, -112.6, 0]]) hornedPillar(x, z, ry, 4.25);
     C.palm(47.0, -126.8, 1.0, 0.9); C.palm(43.2, -112.0, 1.05, 2.0); C.palm(59.0, -122.5, 0.95, 4.1); C.palm(41.4, -127.1, 0.9, 1.6); C.palm(49.7, -108.5, 1.0, 5.0);
     R.hacienda = { door: own('hacienda'), guest: own('hacienda guest'), gy: bar.gy, roofY: bar.gy + Hb.h + 0.07, sage: W(sage.x, sage.z),
       sign: { x: Hb.x + Hb.w / 2, z: -117.6, y: bar.gy + 2.0 } };
+  }
+
+  // ================================================================ the condenser hall's door: Kesh's patch (WORLD-POLISH stage 2)
+  // (Appendix B §B: "at the entrance old metal, and on it a new patch of Kesh's". desert.js builds the hall and its rusted
+  //  leaf; once chapter 5's dig has cleared the drift (steam.js: setDrift(false), from c5_dug on), Kesh's repair shows: a
+  //  sheet painted Kesh's blue bolted over the leaf and a fresh plank post beside the door. Three meshes in a group of
+  //  their own (they come and go with the drift). ?wpcond=old)
+  if (WP4B.cond && R.ruins?.setDrift) {
+    const o = W(0, 0), rx = R.ruins.x - o.x, rz = R.ruins.z - o.z, gy = H(rx, rz), a = 0.6, nx = Math.sin(a), nz = Math.cos(a);
+    const patch = new THREE.Group(); patch.visible = false; C.group.add(patch);
+    const put = (geo, mat, x, y, z, ry) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.rotation.y = ry; m.castShadow = true; patch.add(m); };
+    const lx = rx - 0.6 + nx * 0.08, lz = rz + 1.3 + nz * 0.08;   // (the leaf: desert.js, (−0.6, +1.3) off the hall's middle, turned 0.6)
+    put(bbox(1.0, 1.15, 0.03, 0.01, 1), pm('#2f7a9a', 0.6, { metalness: 0.3 }), lx, gy + 1.3, lz, a);
+    for (const dy of [0.3, 2.3]) put(bbox(1.08, 0.05, 0.04, 0.005, 1), M.iron, lx, gy + dy, lz + nz * 0.01, a);
+    put(bbox(0.2, 2.3, 0.1, 0.01, 1), M.plank, rx + 1.4, gy + 1.15, rz + 1.32, 0);
+    const s0 = R.ruins.setDrift.bind(R.ruins);
+    R.ruins.setDrift = (b) => { s0(b); patch.visible = !b; };
   }
 
   // PURPOSES (3.11.2026): the three old doors kept are lived in; their doors are story/purposes.js's (d.own: no "Locked.")

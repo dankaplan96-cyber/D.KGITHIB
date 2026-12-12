@@ -11,5 +11,6 @@ Object.assign(STR.en, {
   dl_wp4kiosk: "FERRY TICKETS. The window is open. Inside: a roll of tickets under a stone, a stamp, and the ferry's times in chalk.",
   dl_wp4fountain: "Port Ludo's old fountain, dry. A slate on its rim keeps the bowls score: two names, and a lot of chalk marks.",
   dl_tickets73q: 'FERRY TICKETS, half peeled off. The tickets are sold down at the window on the quay now.',
+  wp_guest_rep: "The Hacienda's guest rooms, shut for repairs. New planks are stacked by the step. The bar next door is open.",
   wp4_drill: "Chalk on the board: a ball's path from the line to the targets, bending up and over. STAND ON THE LINE.",
 });

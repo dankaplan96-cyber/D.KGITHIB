@@ -25,6 +25,7 @@ import { Kit, MAT, rbox, plane, cyl, sphere, canvasTex, table, chair, bed, bookc
 import { sackPile, basket, hanging, goodsShelf, boxStack, shelfGoods } from './roomdress.js';
 import { rng } from '../engine/math.js';
 import { D73 } from './desert73.js';   // (DESERT-73, ?desert73=new)
+import { WP4B } from './wp4b.js';   // (WORLD-POLISH stage 2, ?wphac=old: the guest wing under repair, not nailed shut)
 import { CLUTTER613 } from './clutter613.js';   // (CLUTTER-613 part 2: `?clutter613=old`)
 import { NOTCH613 } from './notch613.js';   // (NOTCH-613: a piece slid along its wall to close a slot narrower than him)
 const PORT_LUDO_DOORS = new Set(['kesh-house0', 'kesh-house4', 'house s40']);
@@ -121,7 +122,7 @@ export const IHOMES = {
   // into its bar, the owner behind the counter; the guest house stays shut, its sign on the door. (Last in the list: a room's
   // place far away, IHOME_AT, follows its index; without the switch neither door is built, so neither is offered.)
   'hacienda': { k: 'cafe', style: 'kesh', keeper: 'ih_hacowner' },
-  'hacienda guest': { ex: 'd73_guest', sign: 'CLOSED' },
+  'hacienda guest': WP4B.hac ? { ex: 'wp_guest_rep', sign: 'REPAIRS' } : { ex: 'd73_guest', sign: 'CLOSED' },   // (WORLD-POLISH stage 2: the bar's board says OPEN; the wing is mended, not dead)
   // BALDINO-HOUSE (S38, desert.js): Baldino's tall house on Kesh's plaza, shut while he works on Zeelich: its name on the
   // door, a plank across it, its line (a story lock: he lives in his workshop on Zeelich). Appended last (IHOME_AT).
   'kesh-baldino': { ex: 'd73_baldino', sign: 'BALDINO' },
