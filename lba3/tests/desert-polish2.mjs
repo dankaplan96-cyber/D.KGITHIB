@@ -11,7 +11,8 @@
 //                    still there and read; the upper hall on into the temple and back, both ways; an old save standing
 //                    inside the kiosk lands on open ground with its flags; death by the Hacienda and Retry
 // and ?desertpolish2=old: none of it, the wall's old collider. A stuck point is input held with no progress for 0.5 s.
-// Automated runtime only (SwiftShader).
+// (DESERT-POLISH-3 moves the kiosk to Temple Park in section 67: this suite pins ?desertpolish3=old, so it walks DESERT-
+// POLISH-2 as delivered; tests/desert-polish3.mjs walks the moved kiosk.) Automated runtime only (SwiftShader).
 import { launch, open, menu, done, checker, quitAndKeep } from './lib/boot.mjs';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -59,7 +60,7 @@ const HELP = () => {
       const o = P.through(ex.x, ex.z); return { s, in: inn, onIn, out: G.room?.id, onOut: dp.onFloor(), r: [i.r, o.r], at: dp.at() }; },
   };
 };
-await open(page, '?nocine'); await menu(page, 'new');
+await open(page, '?nocine&desertpolish3=old'); await menu(page, 'new');
 await ev(CH4); await ev(HELP);
 
 // ---------------------------------------------------------------- 1 first route
@@ -116,7 +117,7 @@ check('3a the upper hall and the bar: in and out, straight and on both slants, l
 const reloads = [];
 for (const id of ['buhall', 'ih_hacienda']) {
   await ev((id) => { P.enter(id); const R = game.room, c = R.center; P.go(c.x + 0.5, c.z + 0.6, { tol: 0.6 }); P.settle(); }, id);
-  await quitAndKeep(page, context, path.join(TMP, 'k.json')); await open(page, '?nocine'); await menu(page, 'continue');
+  await quitAndKeep(page, context, path.join(TMP, 'k.json')); await open(page, '?nocine&desertpolish3=old'); await menu(page, 'continue');
   await ev(HELP);
   reloads.push(await ev((id) => { const G = game; P.settle(); const at = G.room?.id, onF = dp.onFloor(), r = P.enter('desert'); return { id, at, onF, out: r.r, now: G.room?.id, onOut: dp.onFloor() }; }, id));
 }
@@ -127,7 +128,7 @@ await browser.close();
 // ---------------------------------------------------------------- 4 second visit: chapter 5 (base-07)
 ({ browser, context, page } = await launch());
 { const v = JSON.parse(fs.readFileSync(new URL('./fixtures/campaign/base-07.save.json', import.meta.url), 'utf8')).origins.flatMap((o) => o.localStorage).find((kv) => kv.name === 'lba3_save_v1').value;
-  await open(page, '?nocine'); await ev((v) => localStorage.setItem('lba3_save_v1', v), v); await open(page, '?nocine'); await menu(page, 'continue'); }
+  await open(page, '?nocine&desertpolish3=old'); await ev((v) => localStorage.setItem('lba3_save_v1', v), v); await open(page, '?nocine&desertpolish3=old'); await menu(page, 'continue'); }
 await ev(HELP);
 const r4 = await ev(() => { const G = game, out = {}; P.settle();
   out.chapter = G.story.cur?.key;
@@ -164,7 +165,7 @@ await browser.close();
 
 // ---------------------------------------------------------------- ?desertpolish2=old: none of it; the wall's old collider
 ({ browser, context, page } = await launch());
-await open(page, '?nocine&desertpolish2=old'); await menu(page, 'new');
+await open(page, '?nocine&desertpolish2=old&desertpolish3=old'); await menu(page, 'new');
 await ev(CH4);
 const r7 = await ev(() => { const G = game; G.enterRoom('desert', { x: 3400 - 50, z: 2, a: 0 }, true); G.step(0.5); P.settle();
   const R = G.rooms.desert, PH = G.physics;

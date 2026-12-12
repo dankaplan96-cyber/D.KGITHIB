@@ -20,6 +20,7 @@ export const DP2 = (() => { try { return new URLSearchParams(globalThis.location
 import * as THREE from 'three';
 import { tm, pm, ctex, cached, bbox, cyl, lathe, rod } from './kit.js';
 import './text/desertpolish2.js';
+import { DP3, PARK_KIOSK } from './desertpolish3.js';   // (DESERT-POLISH-3: the kiosk and its queue at the park's gate in section 67)
 
 // ------------------------------------------------------------------ places (desert.js's local frame, metres)
 // the dorm garden: the stone shelf (desertold.js FORECOURT, its top 3 cm over the ground at the old face's centre) before
@@ -169,14 +170,25 @@ export function buildPolish2(C) {
   }
 
   // ================================================================ Temple-Park: the old ticket kiosk and the visitors' queue
+  // (DESERT-POLISH-3, the owner's answer B: the park's identity is in the original's section 67, between the research post
+  //  and the Hacienda, at its gate pillars (bodies 80/81, desertold.js): the kiosk stands west of the walled way in, its
+  //  window east to the way, the queue's posts south of it. ?desertpolish3=old: by the track's gate to the dig, as before)
   {
-    const T = TRACK, L = Math.hypot(T.bx - T.ax, T.bz - T.az), ux = (T.bx - T.ax) / L, uz = (T.bz - T.az) / L;
-    const t0 = (T.at[0] - T.ax) * ux + (T.at[1] - T.az) * uz, cx = T.ax + ux * t0, cz = T.az + uz * t0;
-    const nx = -uz, nz = ux;   // (across the track, toward the gate's south post)
-    const P = (a, c) => [cx + ux * a + nx * c, cz + uz * a + nz * c];
-    const face = Math.atan2(-nx, -nz);   // (the kiosk's window toward the track)
+    let K, face, readAt, ps, fallen, fu;
+    if (DP3) {
+      K = PARK_KIOSK; face = Math.PI / 2; readAt = [K.x + 1.25, K.z];
+      ps = [[50.4, -48.7], [50.4, -47.7], [50.4, -46.7]]; fallen = [50.5, -45.5]; fu = [0, 1];
+    } else {
+      const T = TRACK, L = Math.hypot(T.bx - T.ax, T.bz - T.az), ux = (T.bx - T.ax) / L, uz = (T.bz - T.az) / L;
+      const t0 = (T.at[0] - T.ax) * ux + (T.at[1] - T.az) * uz, cx = T.ax + ux * t0, cz = T.az + uz * t0;
+      const nx = -uz, nz = ux;   // (across the track, toward the gate's south post)
+      const P = (a, c) => [cx + ux * a + nx * c, cz + uz * a + nz * c];
+      face = Math.atan2(-nx, -nz);   // (the kiosk's window toward the track)
+      const [kx, kz] = P(-3.2, 6.1); K = { x: kx, z: kz }; readAt = P(-3.2, 4.85);
+      ps = [P(-2.2, 4.0), P(-1.2, 4.0), P(-0.2, 4.0)]; fallen = P(0.8, 4.2); fu = [ux, uz];
+    }
     // the kiosk: a plank box on a stone footing, a flat roof with eaves, the service window boarded across
-    { const [kx, kz] = P(-3.2, 6.1), g = H(kx, kz), w = 1.6, d = 1.3, h = 2.3;
+    { const { x: kx, z: kz } = K, g = H(kx, kz), w = 1.6, d = 1.3, h = 2.3;
       B.add(bbox(w + 0.1, 0.3, d + 0.1, 0.03, 1), M.grey, kx, g + 0.05, kz, 0, face, 0);
       B.add(bbox(w, h, d, 0.03, 1.5), M.plank, kx, g + 0.2 + h / 2, kz, 0, face, 0);
       B.add(bbox(w + 0.5, 0.12, d + 0.5, 0.02, 1), M.dark, kx, g + 0.2 + h + 0.06, kz, 0, face, 0);
@@ -187,22 +199,22 @@ export function buildPolish2(C) {
       spots.push([wx + fx * 0.03, g + 2.15, wz + fz * 0.03, face, 1.5, 1]);
       spots.push([kx + sx * (w / 2 + 0.02), g + 1.5, kz + sz * (w / 2 + 0.02), face + Math.PI / 2, 1.2, 2]);
       solid({ type: 'box', x: kx, z: kz, hw: w / 2 + 0.05, hd: d / 2 + 0.05, rot: face, top: g + 0.2 + h + 0.1 });
-      const [rx, rz] = P(-3.2, 4.85);
-      reads.push({ id: 'kiosk', ...W(rx, rz), r: 1.2 });
+      const [rx, rz] = readAt;
+      reads.push({ id: DP3 ? 'kiosk3' : 'kiosk', ...W(rx, rz), r: 1.2 });   // (DESERT-POLISH-3: its line by the Project's presence, dl_kiosk3_<phase>)
       opens.push({ x: rx, z: rz }); }
-    // the queue: brass posts from the kiosk toward the gate, the faded rope sagging between them; the last post down
-    { const ps = [P(-2.2, 4.0), P(-1.2, 4.0), P(-0.2, 4.0)].map(([x, z]) => [x, z, H(x, z)]);
-      for (const [x, z, g] of ps) { B.add(cyl(0.035, 0.035, 0.95, 8), M.brass, x, g + 0.47, z); B.add(cyl(0.12, 0.14, 0.05, 10), M.brass, x, g + 0.02, z); B.add(ball, M.brass, x, g + 0.97, z, 0, 0, 0, 0.055, 0.055, 0.055);
+    // the queue: brass posts from the kiosk, the faded rope sagging between them; the last post down
+    { const pq = ps.map(([x, z]) => [x, z, H(x, z)]), [ux, uz] = fu, nx = -uz, nz = ux;
+      for (const [x, z, g] of pq) { B.add(cyl(0.035, 0.035, 0.95, 8), M.brass, x, g + 0.47, z); B.add(cyl(0.12, 0.14, 0.05, 10), M.brass, x, g + 0.02, z); B.add(ball, M.brass, x, g + 0.97, z, 0, 0, 0, 0.055, 0.055, 0.055);
         solid({ type: 'cyl', x, z, r: 0.12, top: g + 0.95, noStand: true, seeThrough: true }); }
-      for (let i = 0; i < ps.length - 1; i++) { const [ax, az, ag] = ps[i], [bx, bz, bg] = ps[i + 1], mx = (ax + bx) / 2, mz = (az + bz) / 2, my = (ag + bg) / 2 + 0.68;
+      for (let i = 0; i < pq.length - 1; i++) { const [ax, az, ag] = pq[i], [bx, bz, bg] = pq[i + 1], mx = (ax + bx) / 2, mz = (az + bz) / 2, my = (ag + bg) / 2 + 0.68;
         rod(B, [ax, ag + 0.88, az], [mx, my, mz], 0.022, M.rope); rod(B, [mx, my, mz], [bx, bg + 0.88, bz], 0.022, M.rope); }
-      const [fx, fz] = P(0.8, 4.2), fg = H(fx, fz);   // (the fourth post, fallen, its rope trailing)
+      const [fx, fz] = fallen, fg = H(fx, fz);   // (the fourth post, fallen, its rope trailing)
       rod(B, [fx - ux * 0.45, fg + 0.04, fz - uz * 0.45], [fx + ux * 0.5, fg + 0.06, fz + uz * 0.5], 0.035, M.brass);
       B.add(cyl(0.12, 0.14, 0.05, 10), M.brass, fx - ux * 0.5, fg + 0.12, fz - uz * 0.5, Math.PI / 2 * nz, 0, -Math.PI / 2 * nx);
-      rod(B, [ps[2][0], ps[2][2] + 0.88, ps[2][1]], [fx - ux * 0.2, fg + 0.05, fz - uz * 0.2], 0.022, M.rope); }
+      rod(B, [pq[2][0], pq[2][2] + 0.88, pq[2][1]], [fx - ux * 0.2, fg + 0.05, fz - uz * 0.2], 0.022, M.rope); }
   }
 
   boards(group, spots);
   R.reads.push(...reads);
-  R.dp2 = { solids, opens, reads, garden: W(GARDEN.x1 - 0.9, MASK.z), scope: W(SCOPE.x, SCOPE.z), kiosk: reads.find((q) => q.id === 'kiosk') };
+  R.dp2 = { solids, opens, reads, garden: W(GARDEN.x1 - 0.9, MASK.z), scope: W(SCOPE.x, SCOPE.z), kiosk: reads.find((q) => q.id.startsWith('kiosk')) };
 }

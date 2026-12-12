@@ -1,0 +1,173 @@
+// DESERT-POLISH-3 (docs/world-polish.md "Desert Island", docs/world-polish/DESERT-ANCHORS.he.md): Desert Island read as a
+// few clear masses, then moved toward the original's relations. Checks, by the game's own movement where a route is
+// meant (the player harness steers with the keys) and by sampling the built island where a look is meant:
+//   step 2, the clean-up   no grey outcrop paint on flat open sand; the original's rock masses and knolls rock whole; the
+//                          stray sea pools in the dunes lifted to sand, and walked across; loose rocks on open sand and
+//                          evenly sprinkled shrubs thinned (their colliders with them); no stuck point on the walks
+//   step 3, Temple Park    the park's identity in section 67 (the original's): its gate beam and name between the pillars,
+//                          the DP2 kiosk and its queue moved there and read, the park's old well closed (read, solid, no
+//                          descent), the old southern gate now the track's gate to the dig (its board, no kiosk); walked
+//                          from the research post to the park's gate, through it and to the well; an old save inside the
+//                          kiosk or the well lands on open ground with its flags
+//   step 4, the coast     the lighthouse on the spit north of the quay (walked to from the quay, read: barred, keeper's
+//                          card), the bell at the board end's root (read), onto the boards to their end and back, into
+//                          the water beside them and back up the beach; the Pearl cave's mouth barred (waded to, read);
+//                          an old save inside the lighthouse lands outside it
+//   ?desertpolish3=old     the build before it: the pools, the paint, the rocks and shrubs as they were; the kiosk at the
+//                          track's gate, no well nor boards
+//   ?desertpolish2=old     no kiosk at all (DESERT-POLISH-2's switch still honoured); the park's gate and well still there
+// A stuck point is input held with no progress for 0.5 s. Automated runtime only (SwiftShader).
+import { launch, open, menu, done, checker } from './lib/boot.mjs';
+const { check } = checker();
+let { browser, page } = await launch();
+const ev = (f, a) => page.evaluate(f, a);
+const CH4 = () => { const G = game; P.settle();
+  Object.assign(G.flags, { prologueDone: true, intro: true, chapter: 1, chapterKey: 'project', c1_started: true, c1_done: true, c1_radio: true, c1_veskGone: true, c1_plan: true });
+  G.hero.hasBall = true; G.story.nextChapter(); P.settle();
+  Object.assign(G.flags, { c2_plan: true, c2_planBack: true, c2_okuOK: true, c2_cog: true, c2_cyl: true, c2_key: true, c2_broadcast: true, c2_shield: true, c2_veskDown: true });
+  G.story.cur.toShell(); P.settle(); G.step(1.5); P.settle();
+  G.enterRoom('desert', { x: 3400 - 104, z: 4, a: Math.PI / 2 }, true); for (let i = 0; i < 80 && G.trans; i++) G.step(0.05); G.step(1); P.settle(); };
+const HELP = () => {
+  const G = game, S = (window.__dp3 = window.__dp3 || { stuck: [], win: [], said: [] });
+  if (!G.__dp3say) { const say0 = G.say.bind(G); G.__dp3say = true; G.say = (who, lines, ...r) => { window.__dp3.said.push([].concat(lines || []).join(' ')); return say0(who, lines, ...r); }; }
+  if (!G.__dp3step) {
+    const step0 = G.step.bind(G); G.__dp3step = true;
+    G.step = (dt) => { step0(dt);
+      const h = G.hero, up = G.input.keys.has('ArrowUp') && G.state === 'play' && !G.trans;
+      if (!up) { S.win.length = 0; return; }
+      S.win.push({ t: G.time, x: h.pos.x, z: h.pos.z });
+      while (S.win.length > 1 && S.win[S.win.length - 1].t - S.win[0].t > 0.5) S.win.shift();
+      const a = S.win[0], b = S.win[S.win.length - 1];
+      if (b.t - a.t >= 0.48 && Math.hypot(b.x - a.x, b.z - a.z) < 0.05) { S.stuck.push({ room: G.room?.id, x: +(b.x - 3400).toFixed(1), z: +b.z.toFixed(1) }); S.win.length = 0; }
+    };
+  }
+  window.dp = {
+    R: () => G.rooms.desert,
+    at: () => [+(G.hero.pos.x - 3400).toFixed(2), +G.hero.pos.y.toFixed(2), +G.hero.pos.z.toFixed(2)],
+    place: (x, z, a = 0) => { const h = G.hero; h.pos.set(3400 + x, G.physics.groundAt(3400 + x, z, 40), z); h.angle = a; h.vy = 0; h.onGround = true; G.step(0.3); P.settle(); },
+    go: (x, z, o = {}) => { const r = P.go(3400 + x, z, { tol: 0.7, ...o }); P.settle(); return { r: r.r, at: dp.at(), room: G.room?.id }; },
+    read: (id) => { const q = G.rooms.desert.reads.find((r) => r.id === id); if (!q) return { r: 'none', said: '', id }; const n = S.said.length; const r = P.use(q.x, q.z, { near: 0.9, match: 2.0 }); P.settle(); return { r: r.r, said: S.said.slice(n).join(' | ').slice(0, 200), id }; },
+    onFloor: () => { const h = G.hero; return Math.abs(h.pos.y - G.physics.groundAt(h.pos.x, h.pos.z, h.pos.y + 1)) < 0.6; },
+    // what of DESERT-POLISH-2/3 stands where: the kiosk's read, the well's, the boards, the solids by the track's gate
+    parts: () => { const R = G.rooms.desert, L = (q) => q && [+(q.x - 3400).toFixed(1), +q.z.toFixed(1)];
+      return { kiosk: L(R.reads.find((q) => q.id.startsWith('kiosk'))), kioskId: R.reads.find((q) => q.id.startsWith('kiosk'))?.id, well: L(R.reads.find((q) => q.id === 'well')), dp2: !!R.dp2, dp3: !!R.dp3,
+        boards3: !!R.group.getObjectByName('dp3 boards'), coast: ['lighthouse', 'bell', 'pearl'].filter((id) => R.reads.some((q) => q.id === id)), trackSolids: R.dp2 ? R.dp2.solids.filter((q) => q.x < 45 && q.z > 20).length : 0 }; },
+    // the island's ground sampled every `step` m: flat open sand (the original under 3 m, slope under 0.2, not paved nor a
+    // place another agent owns) and the original's rock masses (6.5 m and up), with the rock weight painted on each
+    sample: (step = 3) => { const R = G.rooms.desert, T = R.terrain, out = { flat: 0, flatGrey: 0, mass: 0, massRock: 0, greyAt: [] };
+      for (let z = -140; z <= 140; z += step) for (let x = -140; x <= 140; x += step) {
+        const wx = 3400 + x, h = T.heightAt(x, z); if (h < 0.8) continue;
+        if (R.offLimits(wx, z)) continue;
+        const oh = R.origHeight(wx, z), sl = T.slopeAt(x, z), rk = R.rockWeight(wx, z);
+        if (oh > 0.3 && oh < 3 && sl < 0.2) { out.flat++; if (rk > 0.5) { out.flatGrey++; if (out.greyAt.length < 8) out.greyAt.push([x, z]); } }
+        if (oh >= 6.8 && R.clearOfPlaces(wx, z) > 0.95) { out.mass++; if (rk > 0.5) out.massRock++; }
+      }
+      return out; },
+  };
+};
+const boot = async (q) => { await open(page, '?nocine' + q); await menu(page, 'new'); await ev(CH4); await ev(HELP); };
+
+// ============================================================ step 2: the clean-up
+await boot('');
+const s2 = await ev(() => { const R = dp.R(); return { pits: R.pits3, clean: R.dp3Clean, rocks: R.rockCount, sample: dp.sample(3) }; });
+const filled = (s2.pits || []).filter((p) => !p[3]);
+console.log('INFO step 2', JSON.stringify({ pits: s2.pits, clean: s2.clean, rocks: s2.rocks, sample: s2.sample }));
+check('2a stray sea pools standing in the dunes (cut off from the sea by dry ground) are found and lifted to sand; the dorm pool and the dig\'s, oasis\'s and channel\'s water kept', filled.length >= 4 && (s2.pits || []).some((p) => p[3]), { pits: s2.pits });
+const pools = await ev((filled) => filled.map(([x, z]) => [x, z, +game.physics.groundAt(3400 + x, z, 30).toFixed(2)]), filled);
+check('2b the ground where each pool stood is now above the water line', pools.every((p) => p[2] > -0.1), { pools });
+check('2c no grey outcrop paint on flat open sand (the original under 3 m, slope under 0.2, outside the places another agent owns)', s2.sample.flat > 500 && s2.sample.flatGrey / s2.sample.flat < 0.01, s2.sample);
+check('2d the original\'s rock masses (6.8 m and up, away from our places and tracks) read as rock, not a grey ring round a sandy dome', s2.sample.mass > 50 && s2.sample.massRock / s2.sample.mass > 0.85, { mass: s2.sample.mass, rock: s2.sample.massRock });
+check('2e loose rocks on open sand dropped and the shrubs gathered into patches (both thinned, neither gone)', s2.clean && s2.clean.looseKept < s2.clean.looseDrawn && s2.clean.looseKept > 0 && s2.clean.shrubsOut > 0 && s2.clean.shrubsKept > 100, s2.clean);
+// walked: across the biggest filled pool's place, and over the north plain
+const big = filled.slice().sort((a, b) => b[2] - a[2])[0] || [3, -103];
+const w2 = await ev((big) => { const out = [];
+  dp.place(big[0], big[1] + 10, Math.PI); out.push(dp.go(big[0], big[1] - 9));
+  out.push(dp.go(big[0] + 12, big[1] - 2)); out.push(dp.go(big[0] - 10, big[1] + 6));
+  return { out, stuck: window.__dp3.stuck.slice() }; }, big);
+check('2f walked across where the largest pool stood and round it: arrived each time, on the ground', w2.out.every((q) => q.r === 'arrived' && q.at[1] > -0.1), w2);
+
+// ============================================================ step 3: Temple Park's identity in section 67
+const p3 = await ev(() => dp.parts());
+check('3a the kiosk and its read at Temple Park\'s gate in section 67 (by the original\'s pillars 80/81), none left at the track\'s gate; the well\'s read; the boards', p3.kiosk && Math.hypot(p3.kiosk[0] - 50.3, p3.kiosk[1] + 50.2) < 1.5 && p3.trackSolids === 0 && p3.well && Math.hypot(p3.well[0] - 52.4, p3.well[1] + 65.05) < 0.5 && p3.boards3, p3);
+const w3 = await ev(() => { const G = game, out = {};
+  dp.place(40, -40, Math.PI);   // (the research post's north side)
+  out.toGate = dp.go(53.5, -46, { maxT: 300 });
+  out.kiosk = dp.read('kiosk3');
+  out.through = dp.go(53.5, -57.5);
+  out.inGate = dp.at();
+  out.pen = [dp.go(46.6, -58.5), dp.go(45.3, -62.5), dp.go(47.0, -64.0), dp.go(51.0, -64.6)];
+  out.well = dp.read('well');
+  out.wellAt = dp.at();
+  out.back = [dp.go(47.0, -64.0), dp.go(45.3, -62.5), dp.go(46.6, -58.5), dp.go(53.5, -57.5), dp.go(53.5, -46)];
+  return out; });
+console.log('INFO step 3 walk', JSON.stringify(w3));
+check('3b walked from the research post to the park\'s gate (arrived) and the kiosk read: closed by order of the Project, tours', w3.toGate.r === 'arrived' && /TOURS|CLOSED/i.test(w3.kiosk.said), { toGate: w3.toGate, kiosk: w3.kiosk });
+check('3c through the park\'s gate, into the well\'s pen and to the well: arrived each time; the well read as boarded, chained and unsafe (no descent); out again', w3.through.r === 'arrived' && w3.pen.every((q) => q.r === 'arrived') && /NO DESCENT/.test(w3.well.said) && w3.back.every((q) => q.r === 'arrived'), w3);
+const tg = await ev(() => { const out = {}; dp.place(36, 21.5, 1.21); out.gate = dp.go(46.5, 25.3); out.past = dp.go(50, 27); return out; });
+check('3d the old southern gate is the track\'s gate to the dig: walked through it, no kiosk in the way', tg.gate.r === 'arrived' && tg.past.r === 'arrived', tg);
+// (each Kesh phase as story/desertlife.js keyFor picks the line: its phase() stubbed for the probe, then restored)
+const ks = await ev(() => { const L = game.story.dlife, out = {};
+  for (const p of ['dry', 'wet', 'steam', 'after', 'evac', 'net', 'home']) { L.phase = () => p; out[p] = L.keyFor('dl_kiosk3'); }
+  delete L.phase; return { keys: out, now: L.phase() }; });
+const kt = await ev(async (keys) => { const { t } = await import('/src/game/i18n.js'); const ih = await import('/src/game/ihomes.js');
+  return { lines: Object.fromEntries(Object.entries(keys).map(([p, k]) => [p, t(k)])), guestKey: ih.IHOMES['hacienda guest']?.ex, guestLine: t(ih.IHOMES['hacienda guest']?.ex || '') }; }, ks.keys);
+console.log('INFO kiosk states', JSON.stringify(kt));
+check('3f the kiosk reads CLOSED BY ORDER OF THE PROJECT while the Project holds the island (dry, wet, steam) and its notice torn down once the post reads CLOSED (after, evac, net; chalked TOURS AGAIN SOON at home)', ['dry', 'wet', 'steam'].every((p) => /BY ORDER OF THE PROJECT/.test(kt.lines[p])) && ['after', 'evac', 'net', 'home'].every((p) => !/BY ORDER OF THE PROJECT/.test(kt.lines[p]) && /kiosk/i.test(kt.lines[p])), kt.lines);
+check('3g the Hacienda\'s guest wing reads as it looks: rooms under repair, the bar next door open (d73_guest under ?desertpolish2=old)', kt.guestKey === 'dl_guestwing' && /under repair/.test(kt.guestLine), kt);
+const sv = await ev(() => { const G = game, out = [];
+  for (const [k, sol] of [['kiosk', game.rooms.desert.dp2.solids.find((q) => Math.hypot(q.x - 49.0, q.z + 50.2) < 0.3)], ['well', game.rooms.desert.dp3.solids[0]]]) {
+    const s = G.snapshot(); s.room = 'desert'; s.hero.x = 3400 + sol.x; s.hero.z = sol.z; s.flags.dp3_marker = 7;
+    G.applySave(s); G.step(0.5); P.settle(); const h = G.hero, lx = h.pos.x - 3400, lz = h.pos.z;
+    const inside = [...G.rooms.desert.dp2.solids, ...G.rooms.desert.dp3.solids].some((q) => Math.abs(lx - q.x) < q.hw && Math.abs(lz - q.z) < q.hd);
+    out.push({ k, room: G.room?.id, at: [+lx.toFixed(1), +lz.toFixed(1)], inside, flag: G.flags.dp3_marker, onF: dp.onFloor(), walk: dp.go(53.5, -46).r }); }
+  return out; });
+check('3e an old save standing inside the kiosk or the well loads on open ground nearby, its flags kept, and walks on', sv.length === 2 && sv.every((q) => q.room === 'desert' && !q.inside && q.flag === 7 && q.onF && q.walk === 'arrived'), sv);
+
+// ============================================================ step 4: the coast
+const c4 = await ev(() => { const G = game, out = {};
+  dp.place(-97, -17, -Math.PI / 2);   // (Port Ludo's north shore, where the spit joins it)
+  out.spit = [dp.go(-112, -17.5), dp.go(-119.5, -20.5)];
+  out.light = dp.read('lighthouse'); out.lightAt = dp.at();
+  out.lightBack = dp.go(-112, -17.5);
+  dp.place(-116, -63, -Math.PI / 2);
+  out.bell = dp.read('bell');
+  out.board = [dp.go(-123.6, -67), dp.go(-127.8, -67, { tol: 0.5 })]; out.boardY = dp.at()[1]; out.boardOff = dp.go(-121.5, -69.5);
+  out.water = [dp.go(-125.3, -72.5, { tol: 0.4 })]; out.wetY = dp.at()[1]; out.water.push(dp.go(-120.5, -72.5)); out.waterY = dp.at()[1];
+  dp.place(-117.5, -106, Math.PI);   // (the beach south of the mouth)
+  out.pearlWay = dp.go(-116.8, -100.5);
+  out.pearl = dp.read('pearl'); out.pearlAt = dp.at();
+  out.pearlBack = dp.go(-117.5, -106);
+  return out; });
+console.log('INFO step 4', JSON.stringify(c4));
+check('4a the lighthouse on the spit north of the quay: walked to from the quay, read (barred, the keeper\'s card: no entry), back', c4.spit.every((q) => q.r === 'arrived') && /NO ENTRY/.test(c4.light.said) && c4.lightBack.r === 'arrived', { spit: c4.spit, light: c4.light, back: c4.lightBack });
+check('4b the bell at the board end\'s root read; onto the boards to their end (on the deck, 1 m up) and off again', /bell/i.test(c4.bell.said) && c4.board.every((q) => q.r === 'arrived') && c4.boardY > 0.8 && c4.boardOff.r === 'arrived', { bell: c4.bell, board: c4.board, y: c4.boardY, off: c4.boardOff });
+check('4c down the beach beside the boards to the water\'s edge (the sea at −0.2; he wades no deeper than ~−0.35) and back up (a way back from every place one gets down to)', c4.water.every((q) => q.r === 'arrived') && c4.wetY < 0.3 && c4.waterY > 0.9, { water: c4.water, wet: c4.wetY, y: c4.waterY });
+check('4d the Pearl cave\'s mouth walked to along the beach and read: barred, PEARL BEDS, no diving; back', c4.pearlWay.r === 'arrived' && /PEARL BEDS/.test(c4.pearl.said) && c4.pearlBack.r === 'arrived', { way: c4.pearlWay, pearl: c4.pearl, at: c4.pearlAt, back: c4.pearlBack });
+const sl = await ev(() => { const G = game, s = G.snapshot(); s.room = 'desert'; s.hero.x = 3400 - 119.5; s.hero.z = -25.5; s.flags.dp3_marker = 8;
+  G.applySave(s); G.step(0.5); P.settle(); const h = G.hero, lx = h.pos.x - 3400, lz = h.pos.z;
+  return { room: G.room?.id, at: [+lx.toFixed(1), +lz.toFixed(1)], out: Math.hypot(lx + 119.5, lz + 25.5) > 2.2, flag: G.flags.dp3_marker, onF: dp.onFloor() }; });
+check('4e an old save standing where the lighthouse stands now loads outside it, on the ground, its flags kept', sl.room === 'desert' && sl.out && sl.flag === 8 && sl.onF, sl);
+
+const stuck = await ev(() => window.__dp3.stuck);
+check('no stuck point on any walk (Up held, under 5 cm of progress in 0.5 s)', stuck.length === 0, { stuck });
+
+// ============================================================ ?desertpolish3=old: the build before it
+await boot('&desertpolish3=old');
+const o = await ev(() => { const R = dp.R(); return { pits: R.pits3, clean: R.dp3Clean, sample: dp.sample(3) }; });
+console.log('INFO old', JSON.stringify({ clean: o.clean, sample: o.sample }));
+const op = await ev(() => dp.parts());
+const og = await ev(async () => (await import('/src/game/ihomes.js')).IHOMES['hacienda guest']?.ex);
+check('?desertpolish3=old: the guest wing\'s old line (d73_guest)', og === 'd73_guest', { og });
+check('?desertpolish3=old: the kiosk at the track\'s gate as DESERT-POLISH-2 left it; no well, no boards, no lighthouse, bell or Pearl mouth', op.kiosk && op.kiosk[1] > 20 && op.trackSolids > 0 && !op.well && !op.dp3 && !op.boards3 && op.coast.length === 0, op);
+check('?desertpolish3=old: no pool lifted, the grey paint on flat sand and every loose rock and shrub as before', (o.pits || []).length === 0 && o.sample.flatGrey > s2.sample.flatGrey && o.clean.looseKept === o.clean.looseDrawn && !o.clean.shrubsOut, { pits: o.pits, sample: o.sample, clean: o.clean });
+
+
+// ============================================================ ?desertpolish2=old (DESERT-POLISH-3 on): no kiosk at all
+await boot('&desertpolish2=old');
+const o2 = await ev(() => dp.parts());
+const og2 = await ev(async () => (await import('/src/game/ihomes.js')).IHOMES['hacienda guest']?.ex);
+check('?desertpolish2=old: the guest wing\'s old line (d73_guest)', og2 === 'd73_guest', { og2 });
+check('?desertpolish2=old: no kiosk nor its read anywhere (DESERT-POLISH-2\'s switch honoured); the park\'s gate and well still there', !o2.kiosk && !o2.dp2 && o2.dp3 && o2.well && o2.boards3, o2);
+
+await browser.close();
+done();

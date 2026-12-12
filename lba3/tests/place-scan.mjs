@@ -84,6 +84,7 @@ const LEFT = [
   ['desert', 'inside', 'windsock', 'by design: the glider field\'s sock on its mast'],
   ['desert', 'inside', 'buildTestStand', 'by design: the drill string\'s banded drive drum (DIGTEST-ART) on its kelly, its collar under it (teststand.js)'],
   ['desert', 'inside', 'a2', 'by design: the drill string\'s kelly and collar through its drive drum (DIGTEST-ART, teststand.js)'],
+  ['desert', 'wall', 'buildTestStand', 'measured, not a contact (DESERT-POLISH-3): the derrick\'s four legs lean in from 1.5 m to 0.3 m, and the judge takes each leg\'s footprint over its whole height; at the drive drum\'s height (5.0-5.4 m) the legs stand 1.09-1.13 m from the string on each axis, 1.54-1.59 m on the diagonal, and the drum reaches 0.85 m', [3442, -18]],
   ['hamalayi', 'inside', 'windsock', 'by design: the glider field\'s sock on its mast'],
   ['hamalayi', 'inside', 'barrel', 'low (5 cm): the two barrels by house 2 touching', [4304.02, 0.22]],
   ['hamalayi', 'float', 'crate', 'low: a stack\'s top crate turned on the one under it, a corner over its edge (Lhar\'s west crates, the observatory\'s supplies)'],

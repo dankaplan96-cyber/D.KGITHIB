@@ -1,0 +1,223 @@
+{
+ "tag": "dp3-clean-after",
+ "save": "new game",
+ "when": "2026-12-12T18:40:47.387Z",
+ "areas": [
+  {
+   "id": "desert",
+   "outdoor": true,
+   "cell": 0.5,
+   "seeds": 1,
+   "cells": 5488,
+   "samples": 188,
+   "tried": 188,
+   "candidates": 0,
+   "confirmed": 0,
+   "trapped": [],
+   "notches": [],
+   "capped": false,
+   "ms": {
+    "fill": 1977,
+    "fast": 1163,
+    "all": 3165
+   },
+   "at": {
+    "x": 3403,
+    "z": -103
+   },
+   "dressed": {
+    "dress139": null,
+    "nature142": null
+   }
+  },
+  {
+   "id": "desert",
+   "outdoor": true,
+   "cell": 0.5,
+   "seeds": 1,
+   "cells": 3882,
+   "samples": 144,
+   "tried": 144,
+   "candidates": 0,
+   "confirmed": 0,
+   "trapped": [],
+   "notches": [],
+   "capped": false,
+   "ms": {
+    "fill": 178,
+    "fast": 718,
+    "all": 914
+   },
+   "at": {
+    "x": 3385,
+    "z": -122
+   },
+   "dressed": {
+    "dress139": 10,
+    "nature142": 20
+   }
+  },
+  {
+   "id": "desert",
+   "outdoor": true,
+   "cell": 0.5,
+   "seeds": 1,
+   "cells": 5344,
+   "samples": 357,
+   "tried": 357,
+   "candidates": 0,
+   "confirmed": 0,
+   "trapped": [],
+   "notches": [],
+   "capped": false,
+   "ms": {
+    "fill": 281,
+    "fast": 1807,
+    "all": 2107
+   },
+   "at": {
+    "x": 3366,
+    "z": -92
+   },
+   "dressed": {
+    "dress139": 10,
+    "nature142": 20
+   }
+  },
+  {
+   "id": "desert",
+   "outdoor": true,
+   "cell": 0.5,
+   "seeds": 1,
+   "cells": 4324,
+   "samples": 196,
+   "tried": 196,
+   "candidates": 0,
+   "confirmed": 0,
+   "trapped": [],
+   "notches": [],
+   "capped": false,
+   "ms": {
+    "fill": 171,
+    "fast": 1027,
+    "all": 1216
+   },
+   "at": {
+    "x": 3499,
+    "z": -16
+   },
+   "dressed": {
+    "dress139": 10,
+    "nature142": 20
+   }
+  },
+  {
+   "id": "desert",
+   "outdoor": true,
+   "cell": 0.5,
+   "seeds": 1,
+   "cells": 4826,
+   "samples": 530,
+   "tried": 530,
+   "candidates": 0,
+   "confirmed": 0,
+   "trapped": [],
+   "notches": [],
+   "capped": false,
+   "ms": {
+    "fill": 582,
+    "fast": 2940,
+    "all": 3542
+   },
+   "at": {
+    "x": 3388,
+    "z": -60
+   },
+   "dressed": {
+    "dress139": 10,
+    "nature142": 20
+   }
+  },
+  {
+   "id": "desert",
+   "outdoor": true,
+   "cell": 0.5,
+   "seeds": 1,
+   "cells": 866,
+   "samples": 193,
+   "tried": 193,
+   "candidates": 0,
+   "confirmed": 0,
+   "trapped": [],
+   "notches": [],
+   "capped": false,
+   "ms": {
+    "fill": 86,
+    "fast": 981,
+    "all": 1084
+   },
+   "at": {
+    "x": 3462,
+    "z": -97
+   },
+   "dressed": {
+    "dress139": 10,
+    "nature142": 20
+   }
+  },
+  {
+   "id": "desert",
+   "outdoor": true,
+   "cell": 0.5,
+   "seeds": 1,
+   "cells": 5871,
+   "samples": 799,
+   "tried": 799,
+   "candidates": 0,
+   "confirmed": 0,
+   "trapped": [],
+   "notches": [],
+   "capped": false,
+   "ms": {
+    "fill": 276,
+    "fast": 3743,
+    "all": 4043
+   },
+   "at": {
+    "x": 3300,
+    "z": -80
+   },
+   "dressed": {
+    "dress139": 10,
+    "nature142": 20
+   }
+  },
+  {
+   "id": "desert",
+   "outdoor": true,
+   "cell": 0.5,
+   "seeds": 1,
+   "cells": 5264,
+   "samples": 198,
+   "tried": 198,
+   "candidates": 0,
+   "confirmed": 0,
+   "trapped": [],
+   "notches": [],
+   "capped": false,
+   "ms": {
+    "fill": 203,
+    "fast": 1004,
+    "all": 1219
+   },
+   "at": {
+    "x": 3400,
+    "z": -100
+   },
+   "dressed": {
+    "dress139": 10,
+    "nature142": 20
+   }
+  }
+ ]
+}
