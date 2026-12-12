@@ -47,6 +47,7 @@ import { DENSE512, SIGN_GAP } from './dense512.js';   // (DENSE-512: the landing
 import { KNARTAS_NEW, KNARTAS_PAL, francoHut, zeppelinMast, HUT_WALLS, HUT_DOMES } from './franco.js';
 import { CLUTTER613 } from './clutter613.js';
 import { WEDGE612 } from './wedge612.js';   // (WEDGE-612: no lamp in a gap narrower than him)
+import { ZPOLISH } from './zpolish.js';   // (WORLD-POLISH 12.12, Zeelich: ?zpolish=old)
 // (#17: a batch that keeps nothing: esmerBuilding asked where a house's door would be, nothing drawn)
 const NO_BATCH = { add() { return this; }, addM() { return this; } };
 
@@ -2438,6 +2439,20 @@ function buildIsland0(scene, physics, name, L, at) {
   const solidsClear = (cs, y, skip) => cs.every((c) => footClear(physics, c.x, c.z, c.rot || 0, c.type === 'cyl' ? { r: c.r } : { hw: c.hw, hd: c.hd }, y, 0.02, skip));
   const noNotch = (pts, x, z, y, skip) => bricks(x, z, 2).every((b) => b === skip || !isWall(physics, b, y) || (() => { const g = gapTo(pts, b); return g < 0.1 || g >= 0.9; })());
   const kept = (it, why, g) => { R.place325.kept.push([it.kind, +(ox + it.x).toFixed(2), +(oz + it.z).toFixed(2), why, g == null ? null : +g.toFixed(2)]); return null; };   // (not alone: left as planned; why, for tests)
+  // ZPOLISH (WORLD-POLISH 12.12, place-scan on the isles): a goods piece moved by PLACE-325 was let stand where (a) its
+  //  parts reached a house door's trigger — the plan's door fronts are 1.7 m cells, so a crate by the Orchard's press house
+  //  stood 8 cm in the ring; (b) a slope under it tilted it — the plan's cells are level within 0.35 m, so a crate on
+  //  Otringal's quay stood a side 22 cm in the air. Now its new spot keeps 1.25 m from every house door's middle and the
+  //  ground under its outline within 20 cm (zpOk); a piece with no such spot is left out (R.leftOut, as PLACE-325 leaves
+  //  one alone in the open). Every isle but Mosquibee (its own agent's); ?zpolish=old: as before
+  const ZPI = ZPOLISH && name !== 'mosquibee';
+  const doorPts = ZPI ? A.decor.filter((o) => o.shape === 'house' && !o.noDoor && o.face).map((o) => { const t = o.face, ex = Math.max(0.2, o.sx), ez = Math.max(0.2, o.sz); return [ox + o.x + t[0] * (ex / 2), oz + o.z + t[1] * (ez / 2)]; }) : [];
+  const zpOk = (cs) => {
+    if (!ZPI) return true;
+    const pts = ptsOf(cs); let lo = Infinity, hi = -Infinity;
+    for (const [x, z] of pts) { if (doorPts.some(([dx, dz]) => Math.hypot(x - dx, z - dz) < 1.25)) return false; const g = gy(x - ox, z - oz); lo = Math.min(lo, g); hi = Math.max(hi, g); }
+    return hi - lo <= 0.2;
+  };
   const goodsSpot = (it) => {
     const y = gy(it.x, it.z), cs = colsAt(it, it.x, it.z, it.ry), R0 = rOf(it);
     if (!cs.length) return null;
@@ -2457,7 +2472,7 @@ function buildIsland0(scene, physics, name, L, at) {
       const ry = Math.atan2(w.nx, w.nz), g = gapTo(ptsOf(colsAt(it, x, z, ry)), w.c);
       if (!(g > GOODS_GAP)) continue;
       const sx = x - w.nx * (g - GOODS_GAP), sz = z - w.nz * (g - GOODS_GAP), y2 = gy(sx, sz), c2 = colsAt(it, sx, sz, ry);
-      if (!plan.p325(sx, sz, R0 * 0.6) || !free(sx, sz) || !solidsClear(c2, y2, w.c) || !noNotch(ptsOf(c2), ox + sx, oz + sz, y2, w.c)) continue;
+      if (!plan.p325(sx, sz, R0 * 0.6) || !free(sx, sz) || !solidsClear(c2, y2, w.c) || !noNotch(ptsOf(c2), ox + sx, oz + sz, y2, w.c) || !zpOk(c2)) continue;
       return { x: sx, z: sz, ry, how: 'moved' };
     }
     // touching other goods
@@ -2466,7 +2481,7 @@ function buildIsland0(scene, physics, name, L, at) {
       const a = Math.atan2(it.x - g.x, it.z - g.z) + (q % 2 ? 1 : -1) * Math.ceil(q / 2) * (Math.PI / 6), dd = rOf(g) + R0 + 0.05, x = g.x + Math.sin(a) * dd, z = g.z + Math.cos(a) * dd;
       if (!plan.p325(x, z, R0 * 0.8) || !free(x, z)) continue;
       const y2 = gy(x, z), c2 = colsAt(it, x, z, it.ry);
-      if (!solidsClear(c2, y2, null) || !noNotch(ptsOf(c2), ox + x, oz + z, y2, null)) continue;
+      if (!solidsClear(c2, y2, null) || !noNotch(ptsOf(c2), ox + x, oz + z, y2, null) || !zpOk(c2)) continue;
       return { x, z, ry: it.ry, how: 'grouped' };
     }
     return 'drop';
@@ -2485,8 +2500,10 @@ function buildIsland0(scene, physics, name, L, at) {
       const y = it.o.harbour && S.harbour ? S.harbour.water - 0.28 : CY + 0.15;
       if (it.o.harbour) EP.mooredSkiff(new EP.Place(B, it.x, y, it.z, it.ry), { color: it.o.color });
       if (it.o.tie) {   // (from the hull's end nearer the quay)
-        const [tx, tz] = it.o.tie, ux = Math.sin(it.ry), uz = Math.cos(it.ry), e = (ux * (tx - it.x) + uz * (tz - it.z) > 0 ? 1 : -1) * 1.7;
-        EP.hangingLine(B, [it.x + ux * e, y + 0.62, it.z + uz * e], [tx, gy(tx, tz) + 0.45, tz], { kind: 'plain', sag: 0.3 });
+        const [tx, tz] = it.o.tie, ux = Math.sin(it.ry), uz = Math.cos(it.ry), fw = ux * (tx - it.x) + uz * (tz - it.z) > 0;
+        // (ZPOLISH: from the stem's head, 4 cm out of the hull as drawn; before, 1.7 m along it: inside the kit's longer hull)
+        const se = ZPI && it.o.harbour ? EP.skiffEnds(it.o.color) : null, e = se ? (fw ? se.front + 0.04 : se.back - 0.04) : (fw ? 1 : -1) * 1.7;
+        EP.hangingLine(B, [it.x + ux * e, y + (se ? se.y : 0.62), it.z + uz * e], [tx, gy(tx, tz) + 0.45, tz], { kind: 'plain', sag: 0.3 });
       }
       if (!it.o.harbour) { const g = EP.skiff(group, it.x, y, it.z, it.ry, it.o.color), ph = it.x * 0.7; updaters.push((dt, t) => { g.position.y = y + Math.sin(t * 0.9 + ph) * 0.12; g.rotation.z = Math.sin(t * 0.7 + ph) * 0.04; }); }
       pieces++; continue;
