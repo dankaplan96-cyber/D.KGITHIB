@@ -1,10 +1,10 @@
 # CAMSCENE-613 wave 2: before/after of the worst fixed cases (tests/camscene613w2.mjs frames) -> captures/camscene613w2/sheet.jpg
-# Automated runtime only (SwiftShader), staged. Run after the probe: python3 tools/camscene613w2-sheet.py
+# Automated runtime only (SwiftShader), staged. c17-00: the AT=6985.66,-25.27 runs (CH=17 ROOM=asylum WHO=hs_worker3). Run after the probe: python3 tools/camscene613w2-sheet.py
 from PIL import Image, ImageDraw, ImageFont
 import os
 R = os.path.join(os.path.dirname(__file__), '../captures/camscene613w2')
 PAIRS = [('c12-18', 'ch12 Fosse, sewer (room view): Twinsen behind the beam -> steeper view'),
-         ('c12-20', 'ch12 Twinsen answers Fosse: hidden -> seen'),
+         ('c17-00', 'ch17 Gorro, shelter (room view), from behind the block (AT=): hidden -> his head seen, near top-down'),
          ('c11-04', 'ch11 Ferro speaks into Tessa\'s talk: out of frame -> his face'),
          ('c18-11', 'ch18 market, Zoe: Twinsen out of the frame -> his shoulder and head at the edge (over-the-shoulder)')]
 W, H = 480, 270
