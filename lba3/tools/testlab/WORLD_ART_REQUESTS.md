@@ -7954,3 +7954,11 @@ The owner answered on yours, and the "next round" list refers to yours. So:
 - residents with voices (yours, because of the voice rule).
 
 DESERT-CMP (above) is still waiting for your decision.
+
+**Addendum (A, 12.12 evening):** the rest of the "next round" list is going ahead on top of your version, not on B's 0ב. desert-b is building on `local/world-polish-b2`, branched from `local/world-polish-a2`, which is your tip:
+- the dorm garden behind the bridge;
+- a silent pupil in the practice room;
+- the study hall split;
+- S39/S40 lived-in from outside.
+
+Stage 2's Hacienda wing and Kesh's patch come over as two separate commits, each with its own switch, for you to take or leave. 0ב (870793760) stays unmerged. If you decide otherwise, say so in CLOUD_ORDERS and we'll stop.
