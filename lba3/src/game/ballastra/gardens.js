@@ -71,7 +71,8 @@ import { Gulls } from '../gulls.js';
 import { WATER_FLOOR } from '../../engine/physics.js';
 import { fbm, rng } from '../../engine/math.js';
 import { SWEEP318, alt, LILY, grown, FACE } from '../../engine/sweep318.js';
-import { quiet613 } from '../doors613.js';   // (DOORS-613: the drawn doors that said nothing get a prompt and a line)
+import { quiet613 } from '../doors613.js';
+import { BPOLISH } from './bpolish.js';   // (DOORS-613: the drawn doors that said nothing get a prompt and a line)
 import { PLACE325_OLD } from '../place325.js';   // (PLACE-325: the seed sacks with the crates)
 import { DENSE512 } from '../dense512.js';   // (DENSE-512: the west plaza's planted bed, benches and pots)
 import { geo142b } from '../props613.js';   // (NATURE-142 part 2: the reed and flower beds; ?nature142b=old)
@@ -797,12 +798,35 @@ export function* buildGardensSteps(scene, physics) {
     }
   }
   // the causeway to the House of Balances (W-4): its first stretch over the sea, a closed bronze gate at its foot
+  let causeGate = null;   // (BPOLISH: the gate's two leaves, swung by the updater)
   {
     const cz = (CAUSE.z0 + CAUSE.z1) / 2;
     for (let i = 0; i < 5; i++) { const x = EAST.x1 + 0.4 + i * 6; B.add(sb(6, LOW + 2.2, CAUSE.z1 - CAUSE.z0, 1.8), BM.stone(), x + 3, (LOW - 2.2) / 2, cz + i * 1.2); B.add(sb(6.1, 0.16, CAUSE.z1 - CAUSE.z0 + 0.12, 1.2), BM.cap(), x + 3, LOW - 0.06, cz + i * 1.2); }
     const g = P(EAST.x1 + 0.2, LOW, cz, Math.PI / 2);
     for (const s of [-1, 1]) { g.add(cached('blw3cpost', () => bbox(0.5, 2.8, 0.5, 0.04, 1)), AM.ashlar(), s * 2.6, 1.4, 0); g.add(cached('blw3cpcap', () => lathe([[0.001, 0], [0.32, 0], [0.26, 0.2], [0.001, 0.44]], 10)), BM.cobalt(), s * 2.6, 2.8, 0); }
-    g.add(cached('blw3cgate', () => compose([...[-2, -1, 0, 1, 2].map((k) => [cyl(0.03, 0.03, 1.8, 6), k * 0.45, 0.95, 0]), [bbox(4.6, 0.08, 0.06, 0.01), 0, 0.3, 0], [bbox(4.6, 0.08, 0.06, 0.01), 0, 1.7, 0]])), BM.bronze(), 0, 0, 0);
+    if (BPOLISH) {
+      // (BPOLISH: two bronze leaves hung on the posts, swung open onto the causeway while the House is open (R.exits
+      //  holds exits.toHouse, story/balances.js) instead of one fixed grille he walks through; and the House of Balances
+      //  itself at the causeway's far end, where its hall (gardenrooms.js bl_house) is, so the causeway leads somewhere.
+      //  Scenery out over the sea (no colliders: he goes in at the gate). ?bpolish=old: the grille and the bare causeway)
+      const leaf = cached('blw3cleaf', () => compose([...[0.3, 0.75, 1.2, 1.65, 2.05].map((x) => [cyl(0.03, 0.03, 1.8, 6), x, 0.95, 0]), [bbox(2.3, 0.08, 0.06, 0.01), 1.15, 0.3, 0], [bbox(2.3, 0.08, 0.06, 0.01), 1.15, 1.7, 0], [bbox(0.08, 1.8, 0.06, 0.01), 0.06, 0.95, 0]]));
+      const gg = keep(new THREE.Group()); gg.position.set(EAST.x1 + 0.2, LOW, cz); gg.rotation.y = Math.PI / 2; group.add(gg);
+      causeGate = { a: -1, leaves: [] };
+      for (const s of [-1, 1]) {
+        const hinge = new THREE.Group(); hinge.position.x = s * 2.32; gg.add(hinge);
+        const m = new THREE.Mesh(leaf, BM.bronze()); m.castShadow = true; if (s > 0) m.rotation.y = Math.PI; hinge.add(m);
+        causeGate.leaves.push({ hinge, s });
+      }
+      const hx = EAST.x1 + 0.4 + 5 * 6 + 4.6, hz = cz + 4 * 1.2, hp = P(hx, LOW, hz, -Math.PI / 2);
+      B.add(sb(10, LOW + 2.2, 15, 1.8), BM.stone(), hx, (LOW - 2.2) / 2, hz); B.add(sb(10.1, 0.16, 15.1, 1.2), BM.cap(), hx, LOW - 0.06, hz);
+      tallHouse(hp, { w: 13, d: 8, trim: BM.post(), leaf: BM.cobalt(), plinth: { mat: AM.ashlar(), h: 0.3 },
+        storeys: [
+          { h: 4.6, mat: AM.ashlar(), holes: { s: [{ x: 0, y: 0, w: 1.8, h: 2.9, door: true, arch: true }, { x: -4.2, y: 1.4, w: 1.1, h: 1.7, arch: true }, { x: 4.2, y: 1.4, w: 1.1, h: 1.7, arch: true }],
+            e: [{ x: 0, y: 1.4, w: 1.1, h: 1.7 }], w: [{ x: 0, y: 1.4, w: 1.1, h: 1.7 }] } },
+          { h: 2.6, mat: BM.glazeTiles(), holes: { s: [{ x: -3, y: 0.7, w: 0.9, h: 1.1 }, { x: 0, y: 0.7, w: 0.9, h: 1.1 }, { x: 3, y: 0.7, w: 0.9, h: 1.1 }] } },
+        ],
+        roof: { kind: 'hip', mat: AM.glazeRoof(), rise: 2.8, over: 0.6 } }, {});
+    } else g.add(cached('blw3cgate', () => compose([...[-2, -1, 0, 1, 2].map((k) => [cyl(0.03, 0.03, 1.8, 6), k * 0.45, 0.95, 0]), [bbox(4.6, 0.08, 0.06, 0.01), 0, 0.3, 0], [bbox(4.6, 0.08, 0.06, 0.01), 0, 1.7, 0]])), BM.bronze(), 0, 0, 0);
     box(EAST.x1, CAUSE.z0, EAST.x1 + 0.5, CAUSE.z1, LOW + 1.9, { block: true });
   }
   // gulls on the gauges' caps, the aqueduct, the bottle kiln, the leat's wall, the rig's posts
@@ -967,6 +991,16 @@ export function* buildGardensSteps(scene, physics) {
   updaters.push((dt, t) => {
     sea.update(dt, t); BOB.t.value = t;
     fallT.offset.y = (t * 1.4) % 1;
+    // (BPOLISH: the causeway's gate open while the House is: the leaves swing back onto the causeway, ~1.2 s)
+    if (causeGate) {
+      const to = R.exits.includes(exits.toHouse) ? 1 : 0;
+      if (causeGate.a !== to) {
+        if (causeGate.a < 0 || dt === 0 || dt > 0.5 || globalThis.game?.room !== R) causeGate.a = to;
+        else causeGate.a = to > causeGate.a ? Math.min(1, causeGate.a + dt / 1.2) : Math.max(0, causeGate.a - dt / 1.2);
+        const k = ease(causeGate.a);
+        for (const L of causeGate.leaves) L.hinge.rotation.y = L.s < 0 ? -1.4 * k : 1.4 * k;
+      }
+    }
     if (glintOn) { const k = 0.75 + 0.35 * Math.max(0, Math.sin(t * 2.6)); glints[0].scale.setScalar(k); glints[1].scale.setScalar(k); }
     // the basins rise or fall (about 4 s), the rafts and walkways ride them
     if (S.wtT < 1) { S.wtT = Math.min(1, S.wtT + dt / WALK_S); S.wt = S.wtFrom + (S.wtTo - S.wtFrom) * ease(S.wtT); applyWater(); if (S.wtT >= 1) sfx('clunk', -21, 4, 70); }

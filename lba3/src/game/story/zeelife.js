@@ -22,7 +22,8 @@ import { ChapterBase } from './base.js';
 import '../text/zeelife.js';
 import { ZHOMES, ZH, zhomeDoors, zhomeExit } from '../zhomes.js';
 import { hintWindow } from '../ch1718.js';   // (CH17-ENTRY: the council-of-both-worlds talk, chapters 9–16)
-import { HEATBOX } from '../zeelife.js';   // (HEAD-613 part 2: Fennick's heat box, on a stand of its own: fen_box follows it)
+import { HEATBOX } from '../zeelife.js';
+import { ZLiftCall } from './zliftcall.js';   // (ZPOLISH: the Cistern Rise's lift by hand between the story's beats)   // (HEAD-613 part 2: Fennick's heat box, on a stand of its own: fen_box follows it)
 // BZGROUND-613 (KNOWN-613 #10, tests/zeelich-life.mjs): Bzizz put back on his place by the story while up on the roof
 // stays there (stepBzizz); ?bzground613=old: as before (he could fly 'down' from the street into the ground under it)
 const BZGROUND613 = typeof location === 'undefined' || !/[?&]bzground613=old\b/.test(location.search);
@@ -237,7 +238,9 @@ export class ZeelichLife extends ChapterBase {
   }
 
   // ---------------------------------------------------------------- interaction
+  get zlift() { return (this._zlift ??= new ZLiftCall(this.story)); }
   interactables(consider, dist) {
+    this.zlift.interactables(consider, dist);
     const rid = this.game.room?.id;
     if (this.open && ZHOMES.includes(rid)) { for (const l of ZH[rid]?.looks || []) consider(dist(l.x, l.z), l.r, { kind: 'zhlook', key: l.key, label: 'p_look' }); return; }
     if (rid === 'zeelich' && this.Z) {
@@ -259,6 +262,7 @@ export class ZeelichLife extends ChapterBase {
     if (this.phase() === 'pre' || this.phase() === 'post') consider(dist(L.flowers.x, L.flowers.z), 1.4, { kind: 'zlnara', label: 'p_look' });
   }
   interact(it) {
+    if (this.zlift.interact(it)) return true;
     const g = this.game, f = this.f, h = g.hero, w = this.L?.watch;
     const say = (keys, done) => { this.chain(keys.map((k) => (Array.isArray(k) ? k : ['hero', k])), done); return true; };
     switch (it.kind) {
@@ -463,6 +467,7 @@ export class ZeelichLife extends ChapterBase {
     if (n.pinY != null) { n.pinY = null; n.placeAt?.({ x: W.bzizz.x, z: W.bzizz.z, a: W.bzizz.a }); }
   }
   update(dt) {
+    this.zlift.update(dt);
     this.applyHomes();
     this.story.chapters[this.idx('zeelich')]?.lift?.kellBread?.();   // (THE SECOND SHIFT, free play: Kell's loaf at the bakehouse: story/zeelift.js)
     if (!this.L) return;

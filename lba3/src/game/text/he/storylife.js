@@ -39,7 +39,7 @@ Object.assign(STR.he, {
   rs_dg_clerk_0: 'אם אתה לא ברשימה שלי, אתה לא פה. באופן רשמי, אתה לא פה.',
 
   // ---- the School of Magic (from chapter 4)
-  n_sc_master: 'המורה אורבו', n_sc_pupa: 'ניסה', n_sc_pupb: 'ג\'וס', n_sc_pupc: 'רפי',
+  n_sc_master: 'אורבו, אב הפנימייה', n_sc_pupa: 'ניסה', n_sc_pupb: 'ג\'וס', n_sc_pupc: 'רפי',
   n_sc_in1: 'לילי', n_sc_in2: 'טב', n_sc_in3: 'אונה',
 
   rs_sc_master_0: 'קסם זה בעיקר סבלנות. השאר זה לא להצית לעצמך את השרוול.',

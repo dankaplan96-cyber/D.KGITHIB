@@ -1,0 +1,147 @@
+{
+ "tag": "dp2-before",
+ "save": "new game",
+ "when": "2026-12-12T17:15:59.427Z",
+ "areas": [
+  {
+   "id": "desert",
+   "outdoor": true,
+   "cell": 0.5,
+   "seeds": 1,
+   "cells": 3303,
+   "samples": 826,
+   "tried": 826,
+   "candidates": 0,
+   "confirmed": 0,
+   "trapped": [],
+   "notches": [],
+   "capped": false,
+   "ms": {
+    "fill": 443,
+    "fast": 6383,
+    "all": 6857
+   },
+   "at": {
+    "x": 3447.5,
+    "z": -116,
+    "y": 1.7
+   },
+   "dressed": {
+    "dress139": 10,
+    "nature142": 19
+   }
+  },
+  {
+   "id": "desert",
+   "outdoor": true,
+   "cell": 0.5,
+   "seeds": 1,
+   "cells": 5636,
+   "samples": 909,
+   "tried": 909,
+   "candidates": 0,
+   "confirmed": 0,
+   "trapped": [],
+   "notches": [],
+   "capped": false,
+   "ms": {
+    "fill": 396,
+    "fast": 4335,
+    "all": 4749
+   },
+   "at": {
+    "x": 3440,
+    "z": 22,
+    "y": 4.93
+   },
+   "dressed": {
+    "dress139": 10,
+    "nature142": 19
+   }
+  },
+  {
+   "id": "desert",
+   "outdoor": true,
+   "cell": 0.5,
+   "seeds": 1,
+   "cells": 4742,
+   "samples": 966,
+   "tried": 966,
+   "candidates": 0,
+   "confirmed": 0,
+   "trapped": [],
+   "notches": [],
+   "capped": false,
+   "ms": {
+    "fill": 441,
+    "fast": 4454,
+    "all": 4913
+   },
+   "at": {
+    "x": 3435,
+    "z": 49,
+    "y": 2.24
+   },
+   "dressed": {
+    "dress139": 10,
+    "nature142": 19
+   }
+  },
+  {
+   "id": "desert",
+   "outdoor": true,
+   "cell": 0.5,
+   "seeds": 1,
+   "cells": 3882,
+   "samples": 652,
+   "tried": 652,
+   "candidates": 0,
+   "confirmed": 0,
+   "trapped": [],
+   "notches": [],
+   "capped": false,
+   "ms": {
+    "fill": 595,
+    "fast": 3867,
+    "all": 4481
+   },
+   "at": {
+    "x": 3341.5,
+    "z": -72.7,
+    "y": 0.53
+   },
+   "dressed": {
+    "dress139": 10,
+    "nature142": 19
+   }
+  },
+  {
+   "id": "desert",
+   "outdoor": true,
+   "cell": 0.5,
+   "seeds": 1,
+   "cells": 5401,
+   "samples": 211,
+   "tried": 211,
+   "candidates": 0,
+   "confirmed": 0,
+   "trapped": [],
+   "notches": [],
+   "capped": false,
+   "ms": {
+    "fill": 192,
+    "fast": 918,
+    "all": 1127
+   },
+   "at": {
+    "x": 3490,
+    "z": -5,
+    "y": 1.4
+   },
+   "dressed": {
+    "dress139": 10,
+    "nature142": 19
+   }
+  }
+ ]
+}

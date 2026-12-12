@@ -767,6 +767,15 @@ export const fadeTex = (side = 'x0') => ctex('efade' + side, 64, 64, (x, S) => {
 //  painted strake, thwarts, the furled sail on its boom; red, teal-blue and ochre pieces by the old colour, the purple
 //  one painted from the red. ?vehicles141=old: the lathe hull, the rail, the deck, the mast and the sail)
 const skiff141 = (color) => { const k = cloudSkiff141(color); return paint141(geo613(KEY141, k.name), k.paint, '#c84a3a', undefined, { hex: k.hull, keepAbove: 0.8 }); };   // (VEHICLES-141 paint, row 323: the planking in the old hull's colour too; the mast, boom and sail above 0.8 m kept)
+// ZPOLISH (WORLD-POLISH 12.12, Knartas' harbour): the moored skiff's two ends along its length (its own frame: +z ahead)
+// and its gunwale's height, from the hull as drawn (the kit's or the code-built one), so a mooring line starts at the stem
+// and not 20-28 cm inside the hull (zislands.js, it.o.tie)
+export function skiffEnds(color = '#c84a3a') {
+  const kg = skiff141(color);
+  if (!kg) return { front: 2.08, back: -2.08, y: 0.62 };
+  if (!kg.boundingBox) kg.computeBoundingBox();
+  const b = kg.boundingBox; return { front: b.max.z, back: b.min.z, y: Math.min(0.62, b.max.y) };
+}
 export function mooredSkiff(P, { color = '#c84a3a' } = {}) {
   const kg = skiff141(color);
   if (kg) { P.add(kg, mat613()); return P; }

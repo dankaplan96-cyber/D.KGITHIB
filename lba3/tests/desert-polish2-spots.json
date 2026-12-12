@@ -1,0 +1,154 @@
+[
+{
+"name": "01-hacienda-approach",
+"x": 48,
+"z": -104,
+"a": 3.1416
+},
+{
+"name": "02-hacienda-yard",
+"x": 47.5,
+"z": -116.0,
+"a": 3.1416
+},
+{
+"name": "03-hacienda-bar-door",
+"x": 58.5,
+"z": -119.7,
+"a": -1.5708
+},
+{
+"name": "04-hacienda-sage",
+"x": 57.5,
+"z": -122.5,
+"a": -1.5708
+},
+{
+"name": "05-hacienda-outlook",
+"x": 60,
+"z": -116,
+"a": 1.5708
+},
+{
+"name": "06-hacienda-back",
+"x": 46,
+"z": -126.5,
+"a": 0
+},
+{
+"name": "07-hacienda-guest",
+"x": 39.4,
+"z": -111.5,
+"a": 3.1416
+},
+{
+"name": "08-islet-from-shore",
+"x": 66,
+"z": -110,
+"a": 1.5708
+},
+{
+"name": "09-temple-park-rim",
+"x": 40,
+"z": 22,
+"a": 1.5708
+},
+{
+"name": "10-temple-hall-front",
+"x": 35,
+"z": 49,
+"a": 0
+},
+{
+"name": "11-dunes-centre",
+"x": 90,
+"z": -5,
+"a": 1.5708
+},
+{
+"name": "12-east-shore",
+"x": 100,
+"z": 10,
+"a": 1.5708
+},
+{
+"name": "13-sw-dunes",
+"x": -60,
+"z": 40,
+"a": 0
+},
+{
+"name": "14-dorm-bridge",
+"x": -58.5,
+"z": -72.7,
+"a": -1.5708
+},
+{
+"name": "15-dorm-forecourt",
+"x": -65.5,
+"z": -71.0,
+"a": -1.0708
+},
+{
+"name": "16-north-shore",
+"x": -20,
+"z": -110,
+"a": 3.1416
+},
+{
+"name": "17-hacienda-in",
+"room": "ih_hacienda",
+"rel": "spawn",
+"x": 0,
+"z": -1.2,
+"a": 3.1416
+},
+{
+"name": "19-hacienda-east-path",
+"x": 57.5,
+"z": -112,
+"a": 3.1416
+},
+{
+"name": "20-dig-floor",
+"x": 64,
+"z": 34,
+"a": 3.1416
+},
+{
+"name": "21-guest-side",
+"x": 35.5,
+"z": -119,
+"a": 1.5708
+},
+{
+"name": "22-pool-south",
+"x": -62,
+"z": -82,
+"a": 3.1416
+},
+{
+"name": "23-garden",
+"x": -63.6,
+"z": -72.7,
+"a": -1.5708
+},
+{
+"name": "24-telescope",
+"x": 55.6,
+"z": -114.6,
+"a": 2.16
+},
+{
+"name": "25-kiosk",
+"x": 39.7,
+"z": 26.05,
+"a": -0.358
+},
+{
+"name": "26-garden-bench",
+"x": -65.9,
+"z": -70.4,
+"a": 3.1416
+}
+]

@@ -59,10 +59,11 @@ p = await playing('school');
 const sch = await snap();
 check('the School of Magic: its own piece (school), not the island through the walls', !!p && sch.base === 'school' && sch.room === 'school', { p, sch });
 check('…one voice playing, at most two alive (the old one fading)', sch.alive <= 2, sch);
-const out = await ev(() => { const G = game; const e = G.room.exits.find((x) => /out/.test(x.to || '')) || G.room.exits[0]; P.through(e.x, e.z); P.settle?.(); G.step(1); return { room: G.room?.id || 'citadel', to: e.to }; });
+// (DESERT-POLISH-1: the study hall opens on the School's entrance hall, which keeps the School's piece; its door is the way out)
+const out = await ev(() => { const G = game, via = []; for (let i = 0; i < 3 && G.room?.id !== 'desert'; i++) { const e = G.room.exits.find((x) => /out/.test(x.to || '')) || G.room.exits.find((x) => x.room === 'schoolfoyer') || G.room.exits[0]; P.through(e.x, e.z); P.settle?.(); G.step(1); via.push([G.room?.id, G.audio.music.state().base]); } return { room: G.room?.id || 'citadel', via }; });
 const back = await playing('desert_isle');
 const bs = await snap();
-check('out of the School by its door: the desert piece again, resumed where it was (not from bar 1)', !!back && bs.base === 'desert' && /revive desert_isle|play desert_isle @(?!0\.0s)/.test(bs.log.join(' ')), { out, back, bs });
+check('out of the School by its door (through its entrance hall, which keeps the School\'s piece): the desert piece again, resumed where it was (not from bar 1)', !!back && bs.base === 'desert' && out.via.slice(0, -1).every(([, b]) => b === 'school') && /revive desert_isle|play desert_isle @(?!0\.0s)/.test(bs.log.join(' ')), { out, back, bs });
 await enter('ih_hall');
 p = await playing('school');
 check('the pupils\' dormitory: the School\'s piece', !!p && (await snap()).base === 'school', { p, s: await snap() });

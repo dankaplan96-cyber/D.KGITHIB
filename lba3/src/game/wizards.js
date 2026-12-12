@@ -25,7 +25,9 @@ import { DESERT } from './desert.js';
 import { SCHOOL_SITE, SCHOOL_DOOR } from './desertold.js';
 import { NOTCH613 } from './notch613.js';   // (NOTCH-613: the star chest against the back wall)
 import { WEDGE613 } from './wedge613.js';   // (WEDGE-613: the hearth's back stone is solid)
-import { SCHOOLPIT613 } from './softlock613.js';   // (SOFTLOCK-VK613: the School's pit closed off, and a way out of it)
+import { SCHOOLPIT613 } from './softlock613.js';
+import { DP1 } from './desertpolish1.js';   // (DESERT-POLISH-1: the School's entrance hall and practice room; ?desertpolish1=old)
+import { buildSchoolFoyer, buildSchoolPractice } from './schoolrooms.js';   // (SOFTLOCK-VK613: the School's pit closed off, and a way out of it)
 
 // (the School's face stands at the original's place on Desert Island, WORLD-80 step 3: desertold.js builds it with the
 //  island; its door's spot is known before the island is built, so the story's door list has it from the start)
@@ -393,8 +395,9 @@ function buildSchoolRoom(scene, physics) {
   // (FLICKER-142: each side 1.5 cm wider into the doorway, past the rim's cut end: their faces stood 5 mm apart)
   for (const sx of [-1, 1]) { k.add(rbox(0.565, 3.6, 0.75, 0.03), cap, DOORX + sx * (DOORW / 2 + 0.2625), 1.8, D / 2 + 0.3); B.col(DOORX + sx * (DOORW / 2 + 0.27), D / 2 + 0.3, 0.28, 0.38, 3.6); }
   k.add(rbox(DOORW + 1.1, 0.5, 0.75, 0.03), cap, DOORX, 3.85, D / 2 + 0.3);
-  R.exits.push({ x: B.cx + DOORX, z: B.cz + D / 2 - 0.3, r: 0.9, to: 'school-out' });
+  R.exits.push(DP1 ? { x: B.cx + DOORX, z: B.cz + D / 2 - 0.3, r: 0.9, room: 'schoolfoyer' } : { x: B.cx + DOORX, z: B.cz + D / 2 - 0.3, r: 0.9, to: 'school-out' });   // (DESERT-POLISH-1: out into the entrance hall)
   R.spawn = { x: B.cx + DOORX, z: B.cz + D / 2 - 1.7, a: Math.PI };
+  R.entries = { schoolfoyer: { ...R.spawn } };
 
   B.light('#ffe0b0', 6, 20, X(55), 5.5, Z(24)); B.light('#ffe0b0', 5, 16, X(31), CL + 3.2, Z(10)); B.light('#9ff0f0', 3, 18, X(48), 6.2, Z(6)); B.light('#ffd8a0', 3, 10, X(55), DS + 2.0, Z(6));
   R.npcSpots = {
@@ -451,13 +454,13 @@ export function buildWizardTent(scene, physics, world) {
   world?.updaters.push((dt, t) => tent.spin(t));   // (the finial turns, the pennant flaps)
   WIZ.tent.door = tent.door;
 }
-export const WIZARD_ROOMS = { wtent: buildTentRoom, school: buildSchoolRoom };
+export const WIZARD_ROOMS = { wtent: buildTentRoom, school: buildSchoolRoom, schoolfoyer: buildSchoolFoyer, schoolpractice: buildSchoolPractice };   // (DESERT-POLISH-1: the last two registered with or without the switch, so a save inside loads)
 
 // doors and exits, the same in every chapter
 export function wizardDoors() {
   const out = [];
   if (WIZ.tent.door) out.push({ x: WIZ.tent.door.x, z: WIZ.tent.door.z, r: 0.9, room: 'wtent' });
-  if (WIZ.school.door) out.push({ x: WIZ.school.door.x, z: WIZ.school.door.z, r: 1.0, room: 'school', region: 'desert' });
+  if (WIZ.school.door) out.push({ x: WIZ.school.door.x, z: WIZ.school.door.z, r: 1.0, room: DP1 ? 'schoolfoyer' : 'school', region: 'desert' });   // (DESERT-POLISH-1: through the entrance hall)
   return out;
 }
 export function wizardExit(to) {
