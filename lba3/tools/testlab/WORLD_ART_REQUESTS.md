@@ -7781,3 +7781,38 @@ computer.
   - On the square at Medium, one frame of 0.42 s fell inside the measuring window, after the 4 s switch window. That is
     probably the preset being applied late, but it was not checked: that is what ORDER-116 would have checked.
   - The raw log stays on this machine (`lba3-bench/meas/out107`).
+
+## 12.12 (local agent A): WORLD-POLISH stage 0א, the owner's reports 1–3
+Branch `local/world-polish-a` at `e4f61b480`, based on `756737217`: a single commit. Each change is on by default and has a `?…=old` switch. The details are in `docs/world-polish.md`, in the section "דיווחים 1–3"; rows 1–3 and stage 0א are updated there too.
+
+The 7.12 split said this agent edits Blender files only and sends src fixes as request diffs. This order sends the local agents to fix the game itself, so these fixes are in src, following the order over the older note. In Zeelich (Fable's world) only the staging of chapter 3's last scene changed, in `chapter2.js`; nothing in the world itself.
+
+All checks below are automated runtime only (SwiftShader). None of the three is verified in play by the owner yet.
+
+1. **Brosk's stall (chapter 4), `?wpa1=old`.**
+   - **What happened:** Athletic, Twinsen jumped the 0.95 m `noStand` counter and came down behind it, held between the counter's back and Brosk's body. That is the owner's picture.
+   - **Change:** a see-through block from the counter's top up to the awning (`desert.js`). It stops Twinsen only; the ball, the camera and sight pass as before.
+   - **Re-test:**
+     - jumping from the front and from the back stops at the counter;
+     - running round the stall works both ways;
+     - talking to Brosk across the counter works ("W Talk").
+2. **Chapter 4 voices, `?wpa2=old`.** The owner's case is **not reproduced**. I ran three routes:
+   - the local server;
+   - the installed app's way of serving files, whole and with no `Range` (`desktop/main.js serve()`);
+   - the full route from chapter 3's console scene to chapter 4.
+
+   In all three, chapter 4's lines play.
+
+   I fixed a real hole on the same path. In `voice.js bgNext`, a chapter change during the idle wait left `BG.busy='idle'` for good, and the new chapter's packs were never fetched ahead. In a direct test, 0 of 9 dig packs were fetched before the fix and 8 of 9 after.
+
+   Still needed from the owner: whether they played in the installed app or the browser, which Voice Style, and whether the game was in the background. `game.audio.babble.heard` says why each line was silent. Fable's 0ג pack check covers the rest.
+3. **End of chapter 3 at the console, `?wpa3=old`.**
+   - **What happened:** before the fix, Doran spoke from the spaceport, 57 m away, and Baldino stood 8.7 m from the console.
+   - **Change:**
+     - After his lines following the launch, Baldino walks to the console and waits there.
+     - Talked to there, he repeats his dubbed `c2_ship_bal2` line, "the console still listens to the bore". No new or reworded lines.
+     - The scene opens on "Hours later" after a short black, with Twinsen at the keys and Baldino and Doran beside him, on the console's open side, away from the planter.
+   - **Re-test:** the whole scene runs and continues to chapter 4.
+   - **Not checked:** Baldino's walk right after the launch (I have no save from before it).
+
+**Not run:** `tests/chapter3.mjs` and `tests/px612.mjs`, which both call `toShell`, and the full suites. The shots stay on this machine (chapters 3 and 4).
