@@ -104,14 +104,6 @@
 "a": 3.1416
 },
 {
-"name": "18-buhall-in",
-"room": "buhall",
-"rel": "spawn",
-"x": 0,
-"z": -1.5,
-"a": 3.1416
-},
-{
 "name": "19-hacienda-east-path",
 "x": 57.5,
 "z": -112,
