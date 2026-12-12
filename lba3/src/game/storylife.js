@@ -174,7 +174,7 @@ const DESERT_PEOPLE = [
   // its forecourt x −67.4…−65.0; the bridge over the channel at z −72.7; the plaza x −62.4…−54.5, z −80.5…−68.3; the
   // channel at its west edge; the palm (−58.6, −77.4), the sign (−59.6, −70.2), the horned pillars at x −60.2). The
   // way from the rim walk's stair (−56.2, −68.3) to the bridge stays clear; the herb bed (built here) by the east wall
-  { id: 'sc_master', char: 'archivist',   /* (DESERT-POLISH-1, the owner 12.12: the dormitory's master, not a second rector: Hougo's look is Hougo's alone) */ tint: '#dfe8ff', speed: 0.75, color: '#9fc0ff', start: 0, area: 'desert', phase: school, rounds: {
+  { id: 'sc_master', char: 'magus', tint: '#dfe8ff', speed: 0.75, color: '#9fc0ff', start: 0, area: 'desert', phase: school, rounds: {
     school: [
       L('m_watch', -55.6, -78.2, -58.6, -79.4, 'stand', [16, 24], { gest: ['nod'] }),
       L('m_water', -61.8, -76.6, -64, -76.6, 'stand', [6, 9], { gest: ['sigh'] }),
