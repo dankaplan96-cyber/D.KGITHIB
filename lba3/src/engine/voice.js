@@ -737,10 +737,22 @@ function leadOf(v, w, first = false) {
 // (the manifest asked for and answered: nothing more to wait for)
 const dubSettled = () => !REAL || !DUB_URL || DUB_DONE || typeof fetch !== 'function';
 // a line's own file (kept once fetched)
+// WORLD-POLISH A2b (the owner 12.12, itch.io: "in chapter 4 nobody talks until the page is refreshed"): a voice fetch had
+// no end. On a connection that stalls (the CDN's, mid-session) a pack or a line's bytes never came and never failed: the
+// line waited, then stayed silent with its text; the pack, never failed, was never asked for again, and the background
+// that waits on it (BG.busy, URGENT) stopped for good. Only a refresh (a new connection) brought the voices back. Now
+// each voice fetch has a time: a line's bytes 10 s, a pack 45 s or its size at 40 KB/s; past it the fetch is let go
+// as failed, and asked for again (RETRY_FAILED). `?wpa2=old`: no time, as before
+function voiceTimer(ms, ctl = null) {
+  if (WPA2_OLD || typeof AbortController !== 'function') return null;
+  const c = ctl || new AbortController(), t = setTimeout(() => { c.timedOut = true; c.abort(); }, ms);
+  return { signal: c.signal, ctl: c, done: () => clearTimeout(t) };
+}
 function fileBytes(e) {
   let p = DUB_BYTES.get(e.name);
   if (!p) {
-    p = fetch(DUB_URL + e.file).then((r) => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); }).catch((err) => { DUB_BYTES.delete(e.name); throw err; });
+    const T = voiceTimer(10000);
+    p = fetch(DUB_URL + e.file, T ? { signal: T.signal } : undefined).then((r) => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); }).finally(() => T?.done()).catch((err) => { DUB_BYTES.delete(e.name); throw err; });
     DUB_BYTES.set(e.name, p);
   }
   return p;
@@ -786,7 +798,12 @@ function packBytes(pk, o = {}) {
   if (k) { if (o.line) k.bg = false; return k.p; }
   const now = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
   k = { p: null, failedAt: 0, done: false, bg: !!o.bg, t0: now(), bytes: pk.bytes, ctl: o.bg && !TD_OLD && typeof AbortController === 'function' ? new AbortController() : null };
-  k.p = fetch(DUB_URL + pk.file, k.ctl ? { signal: k.ctl.signal } : undefined).then((r) => { if (!r.ok) throw new Error(r.status); noteRanges(r); return r.arrayBuffer(); })
+  // (WORLD-POLISH A2b: a pack whose answer does not start in 15 s, or whose bytes are not in at 40 KB/s, fails; bgYield's
+  //  abort stays its own)
+  let T = voiceTimer(15000, k.ctl);
+  if (T && !k.ctl) k.ctl = T.ctl;
+  k.p = fetch(DUB_URL + pk.file, k.ctl ? { signal: k.ctl.signal } : undefined)
+    .then((r) => { if (T) { T.done(); T = voiceTimer(Math.max(45000, pk.bytes / 40), k.ctl); } if (!r.ok) throw new Error(r.status); noteRanges(r); return r.arrayBuffer(); }).finally(() => T?.done())
     .then((ab) => { if (ab.byteLength !== pk.bytes) throw new Error(`pack ${pk.id}: ${ab.byteLength} bytes, the index says ${pk.bytes}`); k.done = true; rate(ab.byteLength, now() - k.t0); return ab; })
     .catch((err) => {
       // (TALKDELAY-268: a background pack let go for a line that waits: not failed, fetched again later)
@@ -820,7 +837,8 @@ function lineFromPack(pk) {
   // (the pack itself still coming: the range under its own address, or the browser's cache holds it back until the
   //  whole pack is in: measured, 1.1-1.8 s)
   const url = DUB_URL + pk.file + (k && !k.failedAt ? '?line=' + pk.o : '');
-  const p = fetch(url, { headers: { Range: `bytes=${pk.o}-${pk.o + pk.n - 1}` } }).then((r) => {
+  const T = voiceTimer(10000);   // (WORLD-POLISH A2b: a line's range that never comes fails, its own file next)
+  const p = fetch(url, { headers: { Range: `bytes=${pk.o}-${pk.o + pk.n - 1}` }, ...(T ? { signal: T.signal } : {}) }).finally(() => T?.done()).then((r) => {
     if (!r.ok) throw new Error(r.status);
     if (r.status === 206) {
       RANGES = true;
