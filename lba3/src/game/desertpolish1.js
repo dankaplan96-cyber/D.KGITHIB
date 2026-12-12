@@ -20,10 +20,14 @@ export const DP1 = (() => { try { return new URLSearchParams(globalThis.location
 //                     line (x −3.0, a whole metre: a row of the terrain's points): NaN splat weights, the ground drawn
 //                     black over a metre each side. A hard edge now; terrain.js drops a NaN weight anywhere.
 //   the steps         their top at the plateau's real height (4.95: the first riser was 0.47 m, its tread under sand),
-//                     the sand cut under every tread's own line
+//                     the sand cut under every tread's own line, the top landing held level (a 0.5 m lip at its corner)
 //   the flagged path  a bed held under it (it crossed a rock hump on a slope over 1: the flat flags floated 0.2–0.3 m
 //                     on one side, buried on the other)
-//   the gate posts    solid (the four posts had no collider: he walked through their edges)
+//   low walls         the cemetery's walls, its gate posts (they had no collider) and the steps' cheek walls stop him as
+//                     walls (physics block): on higher ground beside them they stood under a step up and were walked through
+//   the camera        the café's, the bazaar's and the arch's shapes for the play camera, as drawn (roomocc.js)
+//   the old signpost  1.6 m south of the cemetery's back wall (a 0.75 m slot between them)
+//   the café          its solid to the counter's front (he stood 0.3 m into it); the terrace's stools solid
 export const DP1FIX = DP1 && (() => { try { return new URLSearchParams(globalThis.location?.search || '').get('dp1fix') !== 'old'; } catch { return true; } })();
 
 // the School's three rooms (regions.js AT): the study hall keeps the room id 'school' (saves, Hougo, Ker'aooc)
@@ -57,6 +61,7 @@ const PATH = [[-3.0, -15.2], [-2.0, -11.0], [0.8, -8.0], [2.4, -5.0], [3.6, -2.6
 //  the School's sill (desert.js schoolSill, 0.3); held within BED_R m of the path, blended back to the ground over BED_R
 //  more)
 const PATH_BED = [0.45, 0.38, 0.5, 0.32, 0.3], BED_R = 0.9;
+const CEMETERY_APRON = { x0: CEMETERY.x0 - 0.6, x1: CEMETERY.x1 + 0.6, z0: CEMETERY.z0 - 0.6, z1: CEMETERY.z1 + 0.6 };
 const LANDING = { x0: STEPS.x0 - 1.4, x1: STEPS.x0, z0: STEPS.z - STEPS.w / 2 - 0.6, z1: STEPS.z + STEPS.w / 2 + 0.6 };
 
 const inRect = (r, x, z, pad = 0) => x > r.x0 - pad && x < r.x1 + pad && z > r.z0 - pad && z < r.z1 + pad;
@@ -81,7 +86,9 @@ export function dp1Height(x, z, h) {
   if (!DP1) return h;
   const sq = rectW(SQUARE, x, z, 1.5);
   if (sq > 0) h += (SQUARE.y - h) * sq;
-  const cm = rectW(CEMETERY, x, z, 1.5);
+  const cm = DP1FIX ? rectW(CEMETERY_APRON, x, z, 1.5) : rectW(CEMETERY, x, z, 1.5);   // (DP1-BREAK: level 0.6 m past the walls: the dune banked on the north wall left 0.25 m of it standing, the west's slope buried it. North of it the
+  //  dune stays a steep bank 0.6 m off the wall: the hollow is dug into it; a longer blend (2.4 m) left a stuck corner at
+  //  the north-west instead)
   if (cm > 0) h += (CEMETERY.y - h) * cm;
   // (DP1-BREAK) the top landing held level at the steps' top, 1.4 m back from the first tread, as wide as the cut (before
   //  the cut, which keeps the sand under the treads): it sloped into the cut on the 1 m grid, a 0.5 m lip at its south
@@ -161,7 +168,8 @@ export function buildPolish1(C) {
   // (DP1-BREAK: the camera's shapes for the café, the bazaar and the arch, as drawn (roomocc.js): the café's volume was its
   //  collider's, 0.5 m short of its roof's front and 0.6 m under its parapet and board, so from behind it the camera
   //  rose over the volume and the roof hid him at the counter; the bazaar's back wall and awnings, the arch's lintel had
-  //  none. Awnings and the lintel are passed through while he stands under them, as the trader's stall's)
+  //  none. Not passed through while he stands under them (walkUnder): the cloth cannot fade, and the camera read him as
+  //  seen through it at the café's counter, so no outline was drawn)
   const occ = DP1FIX ? roomOcc(R, C.terrain) : null;
   const occBox = (name, x0, x1, z0, z1, y0, y1, walkUnder = false) => { if (!occ) return; const a = W((x0 + x1) / 2, (z0 + z1) / 2);
     occ.add({ kind: 'box', x: a.x, z: a.z, hw: (x1 - x0) / 2, hd: (z1 - z0) / 2, y0, y1, ...(walkUnder ? { walkUnder: true } : {}), name }); };
@@ -211,7 +219,7 @@ export function buildPolish1(C) {
     if (DP1FIX) solid({ type: 'box', x: cx, z: (K.z0 + K.z1 - 0.1) / 2, hw: w / 2, hd: (d - 0.1) / 2, top: g + h, camSkip: true });
     else solid({ type: 'box', x: cx, z: cz - 0.2, hw: w / 2, hd: d / 2 - 0.2, top: g + h });
     occBox('café', K.x0 - 0.1, K.x1 + 0.1, K.z0 - 0.1, K.z1 + 0.1, g - 0.2, g + h + 0.65);   // (to its board's top)
-    occBox('café awning', K.x0, K.x1, K.z1 - 0.05, K.z1 + 1.65, g + 2.2, g + 2.9, true);
+    occBox('café awning', K.x0, K.x1, K.z1 - 0.05, K.z1 + 1.65, g + 2.2, g + 2.9);
     spots.push([cx, g + h + 0.45, K.z1 + 0.02, 0, 1.5, 2]);   // (its board faces the square: south, +z)
     reads.push({ id: 'cafe', ...W(cx + 0.3, K.z1 + 0.7), r: 1.2 });
     R.dp1Cafe = { keeper: W(cx, K.z0 + 1.2), front: W(cx + 0.3, K.z1 + 0.9) };
@@ -233,7 +241,7 @@ export function buildPolish1(C) {
     }
     solid({ type: 'box', x: (Z.x0 + Z.x1) / 2, z: Z.z0 + 0.12, hw: (Z.x1 - Z.x0) / 2, hd: 0.13, top: g + 2.1 });
     occBox('bazaar wall', Z.x0, Z.x1, Z.z0, Z.z0 + 0.25, g - 0.2, g + 2.1);
-    occBox('bazaar awnings', Z.x0 - 0.05, Z.x1 + 0.05, Z.z0, Z.z1 + 0.45, g + 2.0, g + 2.7, true);
+    occBox('bazaar awnings', Z.x0 - 0.05, Z.x1 + 0.05, Z.z0, Z.z1 + 0.45, g + 2.0, g + 2.7);
     for (let i = 0; i <= n; i++) solid({ type: 'cyl', x: Z.x0 + i * sw, z: Z.z1 - 0.1, r: 0.09, top: g + 2.4, seeThrough: true, noStand: true });
     spots.push([(Z.x0 + Z.x1) / 2, g + 1.75, Z.z0 + 0.26, 0, 1.4, 3]);
     reads.push({ id: 'bazaar', ...W(Z.x0 + sw * 0.5, Z.z1 + 0.6), r: 1.2 });
@@ -245,7 +253,7 @@ export function buildPolish1(C) {
     const A = ARCH, g = Math.min(H(A.x, A.z0), H(A.x, A.z1)), top = 4.0;
     for (const z of [A.z0, A.z1]) { const gz = H(A.x, z); B.add(bbox(0.7, top + g - gz + 0.4, 0.7, 0.06, 1.5), M.stone, A.x, (g + top + gz - 0.4) / 2, z); solid({ type: 'box', x: A.x, z, hw: 0.35, hd: 0.35, top: g + top }); }
     B.add(bbox(0.8, 0.55, A.z1 - A.z0 + 0.7, 0.06, 1.5), M.stone, A.x, g + top + 0.27, (A.z0 + A.z1) / 2);
-    occBox('arch', A.x - 0.4, A.x + 0.4, A.z0 - 0.35, A.z1 + 0.35, g + top, g + top + 0.55 + 0.4, true);   // (to its boards' tops)
+    occBox('arch', A.x - 0.4, A.x + 0.4, A.z0 - 0.35, A.z1 + 0.35, g + top, g + top + 0.55 + 0.4);   // (to its boards' tops)
     spots.push([A.x - 0.41, g + top + 0.27, (A.z0 + A.z1) / 2, -Math.PI / 2, 1.6, 1], [A.x + 0.41, g + top + 0.27, (A.z0 + A.z1) / 2, Math.PI / 2, 2.0, 0]);
   }
 
@@ -253,14 +261,14 @@ export function buildPolish1(C) {
   {
     const K = CEMETERY, g = K.y, wallH = 0.8;
     const wallRun = (x0, z0, x1, z1) => { const L = Math.hypot(x1 - x0, z1 - z0), cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, alongX = Math.abs(x1 - x0) > Math.abs(z1 - z0);
-      if (L < 0.1) return; B.add(bbox(alongX ? L : 0.4, wallH, alongX ? 0.4 : L, 0.08, 1.2), M.grey, cx, g + wallH / 2 - 0.05, cz); solid({ type: 'box', x: cx, z: cz, hw: alongX ? L / 2 : 0.2, hd: alongX ? 0.2 : L / 2, top: g + wallH, noStand: true, seeThrough: true }); };
+      if (L < 0.1) return; B.add(bbox(alongX ? L : 0.4, wallH, alongX ? 0.4 : L, 0.08, 1.2), M.grey, cx, g + wallH / 2 - 0.05, cz); solid({ type: 'box', x: cx, z: cz, hw: alongX ? L / 2 : 0.2, hd: alongX ? 0.2 : L / 2, top: g + wallH, noStand: true, seeThrough: true, block: DP1FIX }); };   // (DP1-BREAK: block: from outside, on ground 0.3–0.45 m higher, the 0.8 m wall was under a step up and walked through)
     const gz = STEPS.z, ez = -15.2;   // the west gate (the steps' foot) and the east gate (the path on)
     wallRun(K.x0, K.z0, K.x1, K.z0); wallRun(K.x0, K.z1, K.x1, K.z1);
     wallRun(K.x0, K.z0, K.x0, gz - 1.0); wallRun(K.x0, gz + 1.0, K.x0, K.z1);
     wallRun(K.x1, K.z0, K.x1, ez - 1.0); wallRun(K.x1, ez + 1.0, K.x1, K.z1);
     for (const [x, z] of [[K.x0, gz - 1.0], [K.x0, gz + 1.0], [K.x1, ez - 1.0], [K.x1, ez + 1.0]]) {   // gate posts
       B.add(bbox(0.55, 1.25, 0.55, 0.06, 1), M.stone, x, g + 0.55, z);
-      if (DP1FIX) solid({ type: 'box', x, z, hw: 0.275, hd: 0.275, top: g + 1.17, noStand: true, seeThrough: true });   // (DP1-BREAK: they had none)
+      if (DP1FIX) solid({ type: 'box', x, z, hw: 0.275, hd: 0.275, top: g + 1.17, noStand: true, seeThrough: true, block: true });   // (DP1-BREAK: they had none)
     }
     // the graves: three rows of three, rounded stones, two leaning, a slab before each
     const stoneG = cached('dp1-grave', () => { const s = new THREE.Shape(); s.moveTo(-0.3, 0); s.lineTo(-0.3, 0.55); s.absarc(0, 0.55, 0.3, Math.PI, 0, true); s.lineTo(0.3, 0); s.closePath(); return new THREE.ExtrudeGeometry(s, { depth: 0.14, bevelEnabled: false, curveSegments: 8 }).translate(0, 0, -0.07); });
@@ -294,14 +302,11 @@ export function buildPolish1(C) {
       col({ type: 'box', x, z: S.z, hw: dep / 2 + 0.12, hd: S.w / 2, top: topY, stair: true });
     }
     for (const s of [-1, 1]) for (let i = 0; i < S.n; i += 3) {
-      const x0 = S.x0 + i * dep, x1 = Math.min(S.x1, x0 + 3 * dep), z = S.z + s * (S.w / 2 + 0.2), bot = Math.min(low, H((x0 + x1) / 2, z)) - 0.4;
-      // (DP1-BREAK: over the highest tread it lines by 0.9 and over the ground outside it by 0.6, both over a step up (0.55):
-      //  at 0.55 over the mean tread it was 0.36 over the landing and the plateau beside it, walked through, and he dropped
-      //  onto the steps through a wall)
-      let topY = S.top + (low - S.top) * (i + 0.5) / (S.n + 1) + 0.55;
-      if (DP1FIX) { let out = -Infinity; for (let k = 0; k <= 4; k++) out = Math.max(out, H(x0 + (x1 - x0) * k / 4, S.z + s * (S.w / 2 + 0.6))); topY = Math.max(S.top + (low - S.top) * (i + 1) / (S.n + 1) + 0.9, out + 0.6); }
+      const x0 = S.x0 + i * dep, x1 = Math.min(S.x1, x0 + 3 * dep), topY = S.top + (low - S.top) * (i + 0.5) / (S.n + 1) + 0.55, z = S.z + s * (S.w / 2 + 0.2), bot = Math.min(low, H((x0 + x1) / 2, z)) - 0.4;
       B.add(bbox(x1 - x0, topY - bot, 0.36, 0.05, 1), M.grey, (x0 + x1) / 2, (topY + bot) / 2, z);
-      col({ type: 'box', x: (x0 + x1) / 2, z, hw: (x1 - x0) / 2, hd: 0.18, top: topY, noStand: true, seeThrough: true });
+      // (DP1-BREAK: block: 0.36 m over the landing and the plateau beside the top flight, under a step up, it was walked
+      //  through and he dropped onto the steps through a wall)
+      col({ type: 'box', x: (x0 + x1) / 2, z, hw: (x1 - x0) / 2, hd: 0.18, top: topY, noStand: true, seeThrough: true, block: DP1FIX });
     }
     // the School's board at the top of the steps, by the track
     C.signAt('SCHOOL OF MAGIC', -14.6, S.z - 2.8, Math.PI / 2, '#6a4a2a');   // (2.4 m and more off the yacht's lines)
