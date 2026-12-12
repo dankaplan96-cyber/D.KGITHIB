@@ -1,0 +1,30 @@
+// DESERT-POLISH-1: a plain overhead render of Desert Island (a debug view for the annotated map; not a play camera).
+// OUT=<file name under captures/desert-polish1>; QUERY=desertpolish1=old for the old layout. CX, CZ, SPAN (m) frame it.
+import { launch, open, menu, done, checker } from './lib/boot.mjs';
+import fs from 'node:fs';
+import { fileURLToPath } from 'node:url';
+const OUT = fileURLToPath(new URL('../captures/desert-polish1/' + (process.env.OUT || 'map-after-raw.png'), import.meta.url));
+const { check } = checker();
+const { browser, page } = await launch({ width: 1600, height: 1600 });
+const ev = (f, a) => page.evaluate(f, a);
+await open(page, '?nocine'); await menu(page, 'new');
+await ev(() => { const G = game; P.settle();
+  Object.assign(G.flags, { prologueDone: true, intro: true, chapter: 1, chapterKey: 'project', c1_started: true, c1_done: true, c1_radio: true, c1_veskGone: true, c1_plan: true });
+  G.hero.hasBall = true; G.story.nextChapter(); P.settle();
+  Object.assign(G.flags, { c2_plan: true, c2_planBack: true, c2_okuOK: true, c2_cog: true, c2_cyl: true, c2_key: true, c2_broadcast: true, c2_shield: true, c2_veskDown: true });
+  G.story.cur.toShell(); P.settle(); G.step(1.5); P.settle(); });
+const cx = +(process.env.CX ?? -40), cz = +(process.env.CZ ?? -30), span = +(process.env.SPAN ?? 180);
+const r = await ev(({ cx, cz, span }) => { const G = game, cam = G.camera;
+  const h = G.hero; h.pos.set(3400 + cx, G.physics.groundAt(3400 + cx, cz, 40), cz); G.step(0.5);
+  G.scene.fog && (G.scene.fog.near = 1e5, G.scene.fog.far = 2e5);
+  const H = 600; cam.fov = 2 * Math.atan(span / 2 / H) * 180 / Math.PI; cam.aspect = 1; cam.near = 100; cam.far = 900;
+  cam.position.set(3400 + cx, H, cz); cam.up.set(0, 0, -1); cam.lookAt(3400 + cx, 0, cz); cam.updateProjectionMatrix(); cam.updateMatrixWorld(true);
+  G.camRig.update = () => {}; G.farCull && (G.farCull.update = () => {});
+  G.scene.traverse((o) => { if (o.isMesh || o.isInstancedMesh || o.isGroup) { if (o.userData?.farHidden) o.visible = true; } });
+  G.renderer.render();
+  return { fov: cam.fov };
+}, { cx, cz, span });
+await page.screenshot({ path: OUT, timeout: 180000 });
+check('overhead written', !!r, r);
+await browser.close();
+done();

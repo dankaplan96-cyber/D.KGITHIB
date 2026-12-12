@@ -25,11 +25,16 @@ const r = await page.evaluate(() => {
   h.mp = 1; out.bTalk = talk('bersimon'); out.mp = [h.mp, h.mpMax];
   const e = G.rooms.wtent.exits[0]; stand(e.x, e.z); out.tentOut = G.room?.id ?? 'citadel';
   G.enterRoom('desert', { x: 3330, z: 33, a: Math.PI }); G.step(2);
-  const s = G.story.doors().find((x) => x.room === 'school');
-  stand(s.x, s.z); out.school = G.room?.id;
+  const s = G.story.doors().find((x) => x.room === 'schoolfoyer' || x.room === 'school');
+  stand(s.x, s.z); out.foyer = G.room?.id;
+  // (DESERT-POLISH-1: in through the entrance hall, on through its back door into the study hall)
+  if (G.room?.id === 'schoolfoyer') { const v = G.room.exits.find((e) => e.room === 'school'); stand(v.x, v.z); }
+  out.school = G.room?.id;
   const m = G.npcs.find((x) => x.def.id === 'magus'); out.rector = m.present && Math.abs(m.pos.y - G.physics.groundAt(m.pos.x, m.pos.z, m.pos.y + 1)) < 0.6;
   h.hp = 3; out.kTalk = talk('keraooc'); out.hp = [h.hp, h.maxHp];
-  const e2 = G.rooms.school.exits[0]; stand(e2.x, e2.z); out.schoolOut = G.room?.id;
+  const e2 = G.rooms.school.exits[0]; stand(e2.x, e2.z);
+  if (G.room?.id === 'schoolfoyer') { const o = G.room.exits.find((e) => e.to === 'school-out'); stand(o.x, o.z); }
+  out.schoolOut = G.room?.id;
   return out;
 });
 check("Bersimon's tent: in through its door on the plateau", r.tent === 'wtent', r);

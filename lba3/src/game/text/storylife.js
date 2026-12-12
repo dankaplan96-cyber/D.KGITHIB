@@ -43,7 +43,7 @@ Object.assign(STR.en, {
   rs_dg_clerk_0: "If you're not on my list, you're not here. Officially, you're not here.",
 
   // ---- the School of Magic (from chapter 4)
-  n_sc_master: 'Master Orbo', n_sc_pupa: 'Nisa', n_sc_pupb: 'Joss', n_sc_pupc: 'Rafi',
+  n_sc_master: 'Orbo, dorm master', n_sc_pupa: 'Nisa', n_sc_pupb: 'Joss', n_sc_pupc: 'Rafi',
   n_sc_in1: 'Lila', n_sc_in2: 'Teb', n_sc_in3: 'Oona',
 
   rs_sc_master_0: "Magic is mostly patience. The rest is not setting your sleeve on fire.",
