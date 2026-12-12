@@ -13,7 +13,7 @@ Object.assign(STR.en, {
   dl_kiosk3_home: 'Port Ludo\'s ticket kiosk for Temple Park. Chalked on the boards: TOURS AGAIN SOON. ASK AT THE HACIENDA.',
   dl_guestwing: "The Hacienda's guest wing. The rooms are under repair: new planks, a ladder at the window. The bar next door is open.",
   dl_lighthouse: 'Port Ludo\'s lighthouse. The door is barred and padlocked; the keeper\'s card beside it: NO ENTRY. LAMP UNDER REPAIR. Its lantern is dark.',
-  dl_bell: 'An old ship\'s bell at the root of the boards. Its rope is tied up short and the clapper wrapped in sacking.',
+  dl_bell: 'An old ship\'s bell at the end of the jetty. Its rope is tied up short and the clapper wrapped in sacking.',
   dl_pearl: 'A cave mouth in the rock, the sea washing in under an iron grille. A rusted plate: PEARL BEDS. NO DIVING.',
   dl_well: "Temple Park's old well, boarded over and chained shut. A tin plate on the ring: SHAFT UNSAFE. NO DESCENT.",
 });

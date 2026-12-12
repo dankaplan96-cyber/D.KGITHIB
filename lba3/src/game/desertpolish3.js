@@ -16,7 +16,7 @@
 //     - the old southern gate a board for the track to the dig, not a second park. The dig and Bù's hall stay;
 //     - the kiosk's line by the Project's presence (dl_kiosk3_<phase>), the guest wing's as it looks (dl_guestwing).
 //   Step 4, the west coast and the islet (the owner's answers): the lighthouse on the spit north of the quay, barred,
-//     its keeper's card; the board end and its bell; the Pearl cave's mouth barred in the rock; the islet's cave a low dark
+//     its keeper's card; the jetty (the board end) and the bell at its sea end; the Pearl cave's mouth barred in the rock; the islet's cave a low dark
 //     mouth (view only). Reads dl_lighthouse, dl_bell, dl_pearl; solids; old saves inside them land outside (dp3SaneSpot).
 import * as THREE from 'three';
 import { tm, pm, ctex, cached, bbox, cyl, rod } from './kit.js';
@@ -53,11 +53,13 @@ export const PARK_WELL = { x: 52.4, z: -66.6 };
 // ------------------------------------------------------------------ step 4: the west coast and the islet
 // (DESERT-ANCHORS.he.md; the owner's answers) the original's sections 59/64/69 are our north-west shore: the lighthouse
 // on the spit north of the quay (section 59, beside the hooded figure, body 0), the board end (body 7, 3.4 × 5.8 m at 1.0)
-// with a bell at its root, the Pearl cave's mouth (the door to scene 113) in the rock face north of it; the islet's cave
+// a jetty with a bell at its sea end, the Pearl cave's mouth (the door to scene 113) in the rock face north of it; the islet's cave
 // (the door to scene 183) a low mouth seen from the Hacienda. Scenery with honest closures: no door that opens, no new step
 export const LIGHTHOUSE = { x: -119.5, z: -25.5 };
-export const BOARD_END = { x: -125.7, z: -67.0, w: 3.4, l: 5.8, top: 1.05 };
-export const BELL = { x: -121.0, z: -66.0 };
+// (the board end: a narrow jetty from the beach at the original's body 7 out over the water, railed, its T-head 9 m
+//  out with the bell on a frame at its sea end; the first follow-up of DESERT-POLISH-3 (a flat slab on the sand, its
+//  bell up in the dunes, did not read as a walkway)
+export const JETTY = { x0: -122.6, x1: -131.6, z: -67.0, w: 1.8, top: 1.15, headW: 3.2, headL: 2.2 };
 export const PEARL = { x: -113.6, z: -99.0 };
 export const ISLET_CAVE = { x: 118.0, z: -120.8 };
 
@@ -171,24 +173,45 @@ export function buildPolish3(C) {
     reads.push({ id: 'lighthouse', ...W(x, dz + 1.25), r: 1.3 });
     opens.push({ x, z: dz + 1.6 }); }
 
-  // ================================================================ the board end and its bell (the original's body 7)
-  // (planks on posts from the beach out over the water, level with the sand at its root: no step up; the bell on a
-  //  frame at its root. Into the water from the beach beside it and back up the same way)
-  { const { x, z, w, l, top } = BOARD_END, x0 = x + l / 2, x1 = x - l / 2;
-    B.add(bbox(l, 0.16, w, 0.02, 1), M.plank, x, top - 0.08, z);
-    for (const px of [x0 - 0.4, x - 0.2, x1 + 0.35]) for (const s of [-1, 1]) { const pz = z + s * (w / 2 - 0.25); rod(B, [px, top - 0.16, pz], [px, H(px, pz) - 0.4, pz], 0.11, M.dark, 8); }
-    for (const s of [-1, 1]) B.add(bbox(l, 0.12, 0.14, 0.01, 1), M.dark, x, top - 0.22, z + s * (w / 2 - 0.25));
-    col({ type: 'box', x, z, hw: l / 2, hd: w / 2, top }); }
-  { const { x, z } = BELL, g = H(x, z), y = g + 2.55;
-    for (const s of [-1, 1]) { rod(B, [x, g - 0.3, z + s * 0.75], [x, y + 0.1, z + s * 0.75], 0.09, M.dark); solid({ type: 'cyl', x, z: z + s * 0.75, r: 0.12, top: y, noStand: true }); }
-    rod(B, [x, y, z - 0.9], [x, y, z + 0.9], 0.08, M.dark);
-    B.add(cyl(0.22, 0.38, 0.5, 14), C4.brass, x, y - 0.38, z);
-    B.add(cyl(0.08, 0.08, 0.1, 8), C4.brass, x, y - 0.08, z);
-    rod(B, [x, y - 0.62, z], [x, y - 0.95, z + 0.05], 0.018, M.iron, 6);   // (the clapper, wrapped)
-    B.add(cyl(0.07, 0.07, 0.16, 8), M.plank, x, y - 0.98, z + 0.05);
-    rod(B, [x, y - 0.3, z + 0.3], [x, g + 1.1, z + 0.75], 0.015, M.wood, 6);   // (the rope, tied short to the post)
-    reads.push({ id: 'bell', ...W(x - 1.1, z), r: 1.2 });
-    opens.push({ x: x - 1.3, z }); }
+  // ================================================================ the jetty and its bell (the original's body 7)
+  // (planks on posts from the beach out over the water, rails along both sides from where the sand ends and round its
+  //  T-head, so nobody steps off into the deep (the root's last metres are over the sand: off there is onto the beach);
+  //  the bell on a frame at the sea end, hung above head height. Into the water from the beach beside it, and back)
+  { const { x0, x1, z, w, top, headW, headL } = JETTY, xh = x1 + headL, len = x0 - xh, cx = (x0 + xh) / 2, rail = top + 0.9;
+    B.add(bbox(len, 0.16, w, 0.02, 1), M.plank, cx, top - 0.08, z);
+    B.add(bbox(headL, 0.16, headW, 0.02, 1), M.plank, x1 + headL / 2, top - 0.08, z);
+    for (const s of [-1, 1]) B.add(bbox(len, 0.12, 0.12, 0.01, 1), M.dark, cx, top - 0.22, z + s * (w / 2 - 0.08));
+    col({ type: 'box', x: cx, z, hw: len / 2, hd: w / 2, top });
+    col({ type: 'box', x: x1 + headL / 2, z, hw: headL / 2, hd: headW / 2, top });
+    const post = (px, pz, up = true) => rod(B, [px, up ? rail : top - 0.16, pz], [px, Math.min(H(px, pz), top - 0.3) - 0.5, pz], 0.1, M.dark, 8);
+    const rr = (a, b) => { rod(B, [a[0], rail, a[1]], [b[0], rail, b[1]], 0.045, M.wood, 6); rod(B, [a[0], top + 0.45, a[1]], [b[0], top + 0.45, b[1]], 0.035, M.wood, 6); };
+    const wall = (xa, za, xb, zb) => solid({ type: 'box', x: (xa + xb) / 2, z: (za + zb) / 2, hw: Math.max(0.08, Math.abs(xb - xa) / 2), hd: Math.max(0.08, Math.abs(zb - za) / 2), top: rail + 0.05, noStand: true, seeThrough: true });
+    // the walkway: posts every 1.8 m; its rails from 2 m out (over the water's edge) to the head
+    const xr = x0 - 2.0;
+    post(x0 - 0.3, z - (w / 2 - 0.08), false); post(x0 - 0.3, z + (w / 2 - 0.08), false);
+    const xs = []; for (let px = xr; px > xh + 0.05; px -= 1.8) xs.push(px); xs.push(xh);
+    for (const sgn of [-1, 1]) { const pz = z + sgn * (w / 2 - 0.08);
+      for (const px of xs) post(px, pz);
+      for (let k = 0; k < xs.length - 1; k++) rr([xs[k], pz], [xs[k + 1], pz]);
+      wall(xr, z + sgn * (w / 2), xh, z + sgn * (w / 2)); }
+    // the head: rails on its three sea sides and on the short ends by the walkway
+    const hn = z - headW / 2 + 0.08, hs = z + headW / 2 - 0.08, hw2 = z - w / 2 + 0.08, hs2 = z + w / 2 - 0.08, xw = x1 + 0.08;
+    for (const p of [[xh, hn], [xw, hn], [xw, hs], [xh, hs], [(xh + xw) / 2, hn], [(xh + xw) / 2, hs]]) post(p[0], p[1]);
+    rr([xh, hn], [xw, hn]); rr([xw, hn], [xw, hs]); rr([xw, hs], [xh, hs]); rr([xh, hn], [xh, hw2]); rr([xh, hs], [xh, hs2]);
+    wall(xh, z - headW / 2, x1, z - headW / 2); wall(xh, z + headW / 2, x1, z + headW / 2); wall(x1, z - headW / 2, x1, z + headW / 2);
+    wall(xh, z - headW / 2, xh, z - w / 2); wall(xh, z + headW / 2, xh, z + w / 2);
+    // the bell: a frame across the head's sea end, the bell hung above head height
+    const bx = x1 + 0.45, y = top + 3.0;
+    for (const sgn of [-1, 1]) { rod(B, [bx, top - 0.1, z + sgn * 1.2], [bx, y + 0.1, z + sgn * 1.2], 0.09, M.dark); solid({ type: 'cyl', x: bx, z: z + sgn * 1.2, r: 0.13, top: y, noStand: true }); }
+    rod(B, [bx, y, z - 1.35], [bx, y, z + 1.35], 0.08, M.dark);
+    for (const sgn of [-1, 1]) rod(B, [bx, y - 0.6, z + sgn * 1.2], [bx, y, z + sgn * 0.6], 0.04, M.dark, 6);   // (the braces)
+    B.add(cyl(0.22, 0.38, 0.5, 14), C4.brass, bx, y - 0.38, z);
+    B.add(cyl(0.08, 0.08, 0.1, 8), C4.brass, bx, y - 0.08, z);
+    rod(B, [bx, y - 0.62, z], [bx, y - 0.9, z + 0.05], 0.018, M.iron, 6);   // (the clapper, wrapped)
+    B.add(cyl(0.07, 0.07, 0.16, 8), M.plank, bx, y - 0.93, z + 0.05);
+    rod(B, [bx, y - 0.3, z + 0.3], [bx, rail, z + 1.2], 0.015, M.wood, 6);   // (the rope, tied short to the post)
+    reads.push({ id: 'bell', ...W(x1 + 1.5, z), r: 1.3 });
+    opens.push({ x: x1 + 1.6, z }); }
 
   // ================================================================ the Pearl cave's mouth in the rock face, barred
   { const { x, z } = PEARL, g = H(x - 1.0, z) + 0.05, cx = x + 1.2;
