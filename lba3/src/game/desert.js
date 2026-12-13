@@ -2040,14 +2040,18 @@ export function* buildDesertSteps(scene, physics) {
   // DESERT-BREAK (FEEDBACK-REGISTRY row 343): each pass moves an old save that stands within 0.45-0.5 m of one of its
   // solids to that pass's nearest open spot, and the island has four of those for DP1: a save a metre in front of the
   // café's counter, by a table, loaded 7.2 m away in the square. A spot outside every solid's own box, on the ground
-  // with nothing stood on it and room for him there, is kept where it was saved. Inside a box (behind the bazaar's
+  // with nothing stood on it, room for him there and ways off it, is kept where it was saved. Inside a box (behind the bazaar's
   // trestles, in a wall), as before. `?desertbreak=old`: the margin alone decides.
   if (DBRK) { const s4 = R.saneSpot, lists = () => [R.dp1, R.dp2, R.dp3, R.dp4].flatMap((L) => L?.solids || []);
     R.saneSpot = (at) => { const s = s4(at); if (!s) return s;
       const x = at.x - ox, z = at.z - oz;
       if (lists().some((q) => Math.abs(x - q.x) < q.hw + 0.05 && Math.abs(z - q.z) < q.hd + 0.05)) return s;
       const lo = physics.groundAt(at.x, at.z, physics.terrain.heightAt(at.x, at.z) + 0.6), hi = physics.groundAt(at.x, at.z);
-      return hi - lo > 0.3 || physics.blockedAt(at.x, at.z, lo, 0.45) ? s : null; }; }
+      if (hi - lo > 0.3 || physics.blockedAt(at.x, at.z, lo, 0.45)) return s;
+      // (and he walks off it: of 8 ways, 6 or more take him 0.2 m in four short steps; a corner between two solids is answered)
+      let ways = 0; for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4, act = { pos: new THREE.Vector3(at.x, lo, at.z), radius: 0.35, onGround: true, vy: 0 };
+        for (let i = 0; i < 4; i++) physics.move(act, Math.sin(a) * 0.1, Math.cos(a) * 0.1); if (Math.hypot(act.pos.x - at.x, act.pos.z - at.z) > 0.2) ways++; }
+      return ways >= 6 ? null : s; }; }
   plantShrubs();   // (TREES-1: every building registered now)
   placeRocks();   // (CLOUD_ORDERS 13: the rocks and the new scree, likewise)
   // (DOORS-1: Kesh's houses and the post's cabins say "Locked." where they lead nowhere; Tarra's door and the

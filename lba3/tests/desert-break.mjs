@@ -12,7 +12,8 @@
 //      and straight back in (the post's cabins are the story's: the guard and the storm, not judged here)
 //   E  the new things' old saves: every solid the polish passes added that a save could stand in is answered by the
 //      island's saneSpot, or is a deck he stands on; Save & quit on the eased bank, under the café's awning, then
-//      Continue through the real reload: there, on the floor, walking
+//      Continue through the real reload: there, on the floor, walking; E3 the ring beside every new solid: a save kept
+//      where it was (no longer moved by a margin) is on the floor and walked off
 //   F  death in the square, Retry: alive on the island, walking
 //   G  second visits: the pump freed (chapter 4), chapter 5 (fixture base-07) and the late Desert (base-13-desert), the core chapter (base-15: Sefna steps to her line on the slope):
 //      everyone present stands on the ground or floor under them, nobody inside a solid
@@ -150,6 +151,21 @@ const e1 = await ev(() => { const G = game, O = 3400, R = db.R(), out = [];
   }
   return { n: out.length, bad: out.filter((q) => !q.clear) }; });
 check('E1 an old save standing where any polish pass\'s new solid stands now is moved to open ground (the island\'s saneSpot)', e1.n > 10 && e1.bad.length === 0, e1);
+// E3: the ring round every solid (0.12-0.4 m off its box, 8 ways): where the island now keeps a save where it was
+// (the pass's margin used to move it), he stands on the floor there and walks off it at least 5 ways of 8
+const e3 = await ev(() => { const G = game, O = 3400, R = db.R(), P_ = G.physics, H = G.hero;
+  const sol = [R.dp1, R.dp2, R.dp3, R.dp4].flatMap((L, i) => (L?.solids || []).map((s) => ({ ...s, L: i + 1 })));
+  const ways = (x, z) => { const y = P_.groundAt(x, z); let ok = 0; for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4, act = { pos: new H.pos.constructor(x, y, z), radius: H.radius || 0.35, onGround: true, vy: 0 }; for (let s = 0; s < 4; s++) P_.move(act, Math.sin(a) * 0.1, Math.cos(a) * 0.1); if (Math.hypot(act.pos.x - x, act.pos.z - z) > 0.2) ok++; } return ok; };
+  let kept = 0; const bad = [];
+  for (const s of sol) for (const m of [0.12, 0.25, 0.4]) for (const [ux, uz] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]]) {
+    const x = s.x + ux * (s.hw + m), z = s.z + uz * (s.hd + m);
+    if (!sol.some((q) => Math.abs(x - q.x) < q.hw + (q.L === 1 ? 0.5 : 0.45) && Math.abs(z - q.z) < q.hd + (q.L === 1 ? 0.5 : 0.45))) continue;   // (outside every margin: as before)
+    if (R.saneSpot({ x: O + x, z, a: 0 })) continue;
+    kept++; const w = ways(O + x, z), onF = G.onRoomFloor(R, { x: O + x, z });
+    if (w < 5 || !onF) bad.push({ L: s.L, at: [+x.toFixed(2), +z.toFixed(2)], w, onF });
+  }
+  return { solids: sol.length, kept, bad }; });
+check('E3 a save beside a new solid that the island now keeps where it was saved: on the floor there, and he walks off it', e3.solids > 10 && e3.bad.length === 0, e3);
 const e2 = [];
 for (const [x, z, a] of [[-4.0, -8.0, Math.PI], [-80.7, -2.6, Math.PI]]) {
   await ev(([x, z, a]) => db.place(x, z, a), [x, z, a]);
