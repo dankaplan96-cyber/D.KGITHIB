@@ -1,0 +1,337 @@
+ISO  chapter 3, Zeelich's street: chapter set by its flags (zeelich); the hero put in zeelich at 2365.5,4 (enterRoom/exitRoom and a placement)
+PASS chapter 3, Zeelich's street, nara: present, with a cast round whose stops all stand on the ground, clear of the doors, the prompts and the other people's talk reach 
+PASS chapter 3, Zeelich's street, oku: present, with a cast round whose stops all stand on the ground, clear of the doors, the prompts and the other people's talk reach 
+PASS chapter 3, Zeelich's street, nara: in 60 s of free play visits at least 2 stops of the round, with no collider overlap 
+  nara: south → street → mark (4 arrivals, walked 15.2 m, 0 collider overlaps)
+PASS chapter 3, Zeelich's street, oku: in 60 s of free play visits at least 2 stops of the round, with no collider overlap 
+  oku: goods → mill → fountain → mark (4 arrivals, walked 23.4 m, 0 collider overlaps)
+PASS chapter 3, Zeelich's street: nothing of the rounds goes into the flags (nothing saved); play goes on 
+PASS chapter 3, Zeelich's street, nara: a talk (INPUT) stops them where they are and they turn to Twinsen; afterwards the round goes on 
+PASS chapter 3, Zeelich's street, oku: a talk (INPUT) stops them where they are and they turn to Twinsen; afterwards the round goes on 
+PASS chapter 3, Zeelich's street, nara: a cut-scene freezes the round; a scene's place (STAGED) takes them at once and holds them; back in free play they stand exactly on their mark; the hero gone, they are back on it 
+PASS chapter 3, Zeelich's street, oku: a cut-scene freezes the round; a scene's place (STAGED) takes them at once and holds them; back in free play they stand exactly on their mark; the hero gone, they are back on it 
+ISO  chapter 3, Baldino's workshop: chapter set by its flags (zeelich); the hero put in workshop at 1502.8,-1.9 (enterRoom/exitRoom and a placement)
+PASS chapter 3, Baldino's workshop, baldino: present, with a cast round whose stops all stand on the ground, clear of the doors, the prompts and the other people's talk reach 
+PASS chapter 3, Baldino's workshop, baldino: in 60 s of free play visits at least 2 stops of the round, with no collider overlap 
+  baldino: flyer → mark (3 arrivals, walked 8.7 m, 0 collider overlaps)
+PASS chapter 3, Baldino's workshop: nothing of the rounds goes into the flags (nothing saved); play goes on 
+PASS chapter 3, Baldino's workshop, baldino: a talk (INPUT) stops them where they are and they turn to Twinsen; afterwards the round goes on 
+PASS chapter 3, Baldino's workshop, baldino: a cut-scene freezes the round; a scene's place (STAGED) takes them at once and holds them; back in free play they stand exactly on their mark; the hero gone, they are back on it 
+FAIL chapter 3, Baldino's workshop: with each person held at each of their stops, he still walks (INPUT) to wlever:p_switch_on@1497.5,2.2, wtap:p_tap_open@1498.4,2.2, wcrank:p_crank@1503.0,-0.1, wlook:p_look@1497.0,-0.2, wlook:p_look@1496.8,-1.4, wlook:p_look@1500.6,-2.4, wlook:p_look@1503.5,1.4, roomsearch:p_search@1499.7,-2.4, roomsearch:p_search@1498.3,1.5 {"tried":18,"blocked":["baldino at flyer: wlook:p_look@1503.5,1.4 not reached (1.04 m)"],"unreachableAnyway":[],"points":["wlever:p_switch_on@1497.5,2.2","wtap:p_tap_open@1498.4,2.2","wcrank:p_crank@1503.0,-0.1","wlook:p_look@1497.0,-0.2","wlook:p_look@1496.8,-1.4","wlook:p_look@1500.6,-2.4","wlook:p_look@1503.5,1.4","roomsearch:p_search@1499.7,-2.4","roomsearch:p_search@1498.3,1.5"]}
+ISO  chapter 4, Kesh: chapter set by its flags (dig); the hero put in desert at 3374.5,20 (enterRoom/exitRoom and a placement)
+PASS chapter 4, Kesh, hesk: present, with a cast round whose stops all stand on the ground, clear of the doors, the prompts and the other people's talk reach 
+PASS chapter 4, Kesh, tarra: present, with a cast round whose stops all stand on the ground, clear of the doors, the prompts and the other people's talk reach 
+PASS chapter 4, Kesh, hesk: in 60 s of free play visits at least 2 stops of the round, with no collider overlap 
+  hesk: runner → sheet → mark (5 arrivals, walked 13.1 m, 0 collider overlaps)
+PASS chapter 4, Kesh, tarra: in 60 s of free play visits at least 2 stops of the round, with no collider overlap 
+  tarra: porch → pump → mark (4 arrivals, walked 12.6 m, 0 collider overlaps)
+PASS chapter 4, Kesh: nothing of the rounds goes into the flags (nothing saved); play goes on 
+PASS chapter 4, Kesh, hesk: a talk (INPUT) stops them where they are and they turn to Twinsen; afterwards the round goes on 
+PASS chapter 4, Kesh, tarra: a talk (INPUT) stops them where they are and they turn to Twinsen; afterwards the round goes on 
+PASS chapter 4, Kesh, hesk: a cut-scene freezes the round; a scene's place (STAGED) takes them at once and holds them; back in free play they stand exactly on their mark; the hero gone, they are back on it 
+PASS chapter 4, Kesh, tarra: a cut-scene freezes the round; a scene's place (STAGED) takes them at once and holds them; back in free play they stand exactly on their mark; the hero gone, they are back on it 
+ISO  chapter 4, Kesh's square: chapter set by its flags (dig); the hero put in desert at 3357,4.5 (enterRoom/exitRoom and a placement)
+PASS chapter 4, Kesh's square, dtrader: present, with a cast round whose stops all stand on the ground, clear of the doors, the prompts and the other people's talk reach 
+PASS chapter 4, Kesh's square, dkid: present, with a cast round whose stops all stand on the ground, clear of the doors, the prompts and the other people's talk reach 
+PASS chapter 4, Kesh's square, dtrader: in 60 s of free play visits at least 2 stops of the round, with no collider overlap 
+  dtrader: wares → water → mark (4 arrivals, walked 9.2 m, 0 collider overlaps)
+PASS chapter 4, Kesh's square, dkid: in 60 s of free play visits at least 2 stops of the round, with no collider overlap 
+  dkid: pump → pebble → mark (7 arrivals, walked 39 m, 0 collider overlaps)
+PASS chapter 4, Kesh's square: nothing of the rounds goes into the flags (nothing saved); play goes on 
+PASS chapter 4, Kesh's square, dtrader: a talk (INPUT) stops them where they are and they turn to Twinsen; afterwards the round goes on 
+PASS chapter 4, Kesh's square, dkid: a talk (INPUT) stops them where they are and they turn to Twinsen; afterwards the round goes on 
+PASS chapter 4, Kesh's square, dtrader: a cut-scene freezes the round; a scene's place (STAGED) takes them at once and holds them; back in free play they stand exactly on their mark; the hero gone, they are back on it 
+PASS chapter 4, Kesh's square, dkid: a cut-scene freezes the round; a scene's place (STAGED) takes them at once and holds them; back in free play they stand exactly on their mark; the hero gone, they are back on it 
+ISO  chapter 4, Ilka's camp: chapter set by its flags (dig); the hero put in desert at 3393,-36 (enterRoom/exitRoom and a placement)
+PASS chapter 4, Ilka's camp, ilka: present, with a cast round whose stops all stand on the ground, clear of the doors, the prompts and the other people's talk reach 
+PASS chapter 4, Ilka's camp, ilka: in 60 s of free play visits at least 2 stops of the round, with no collider overlap 
+  ilka: notes → look → mark (4 arrivals, walked 11 m, 0 collider overlaps)
+PASS chapter 4, Ilka's camp: nothing of the rounds goes into the flags (nothing saved); play goes on 
+PASS chapter 4, Ilka's camp, ilka: a talk (INPUT) stops them where they are and they turn to Twinsen; afterwards the round goes on 
+PASS chapter 4, Ilka's camp, ilka: a cut-scene freezes the round; a scene's place (STAGED) takes them at once and holds them; back in free play they stand exactly on their mark; the hero gone, they are back on it 
+ISO  chapter 5, Kesh (the plan made): chapter set by its flags (steam); the hero put in desert at 3359,3 (enterRoom/exitRoom and a placement)
+PASS chapter 5, Kesh (the plan made), ilka: present, with a cast round whose stops all stand on the ground, clear of the doors, the prompts and the other people's talk reach 
+PASS chapter 5, Kesh (the plan made), tarra: present, with a cast round whose stops all stand on the ground, clear of the doors, the prompts and the other people's talk reach 
+PASS chapter 5, Kesh (the plan made), hesk: present, with a cast round whose stops all stand on the ground, clear of the doors, the prompts and the other people's talk reach 
+PASS chapter 5, Kesh (the plan made), ilka: in 60 s of free play visits at least 2 stops of the round, with no collider overlap 
+  ilka: pump → bag → mark (4 arrivals, walked 18.1 m, 0 collider overlaps)
+PASS chapter 5, Kesh (the plan made), tarra: in 60 s of free play visits at least 2 stops of the round, with no collider overlap 
+  tarra: porch → pump → mark (4 arrivals, walked 12.6 m, 0 collider overlaps)
+PASS chapter 5, Kesh (the plan made), hesk: in 60 s of free play visits at least 2 stops of the round, with no collider overlap 
+  hesk: runner → sheet → mark (5 arrivals, walked 11.5 m, 0 collider overlaps)
+PASS chapter 5, Kesh (the plan made): nothing of the rounds goes into the flags (nothing saved); play goes on 
+PASS chapter 5, Kesh (the plan made), ilka: a talk (INPUT) stops them where they are and they turn to Twinsen; afterwards the round goes on 
+PASS chapter 5, Kesh (the plan made), tarra: a talk (INPUT) stops them where they are and they turn to Twinsen; afterwards the round goes on 
+PASS chapter 5, Kesh (the plan made), hesk: a talk (INPUT) stops them where they are and they turn to Twinsen; afterwards the round goes on 
+PASS chapter 5, Kesh (the plan made), ilka: a cut-scene freezes the round; a scene's place (STAGED) takes them at once and holds them; back in free play they stand exactly on their mark; the hero gone, they are back on it 
+PASS chapter 5, Kesh (the plan made), tarra: a cut-scene freezes the round; a scene's place (STAGED) takes them at once and holds them; back in free play they stand exactly on their mark; the hero gone, they are back on it 
+PASS chapter 5, Kesh (the plan made), hesk: a cut-scene freezes the round; a scene's place (STAGED) takes them at once and holds them; back in free play they stand exactly on their mark; the hero gone, they are back on it 
+ISO  chapter 5, Kesh (the steam through): chapter set by its flags (steam); the hero put in desert at 3347.5,10.5 (enterRoom/exitRoom and a placement)
+PASS chapter 5, Kesh (the steam through), dallan: present, with a cast round whose stops all stand on the ground, clear of the doors, the prompts and the other people's talk reach 
+PASS chapter 5, Kesh (the steam through), dallan: in 60 s of free play visits at least 2 stops of the round, with no collider overlap 
+  dallan: dock → pump → mark (4 arrivals, walked 15.7 m, 0 collider overlaps)
+PASS chapter 5, Kesh (the steam through): nothing of the rounds goes into the flags (nothing saved); play goes on 
+PASS chapter 5, Kesh (the steam through), dallan: a talk (INPUT) stops them where they are and they turn to Twinsen; afterwards the round goes on 
+PASS chapter 5, Kesh (the steam through), dallan: a cut-scene freezes the round; a scene's place (STAGED) takes them at once and holds them; back in free play they stand exactly on their mark; the hero gone, they are back on it 
+ISO  chapter 6, Lhar: chapter set by its flags (pass); the hero put in hamalayi at 4294,-1 (enterRoom/exitRoom and a placement)
+PASS chapter 6, Lhar, yorna: present, with a cast round whose stops all stand on the ground, clear of the doors, the prompts and the other people's talk reach 
+PASS chapter 6, Lhar, pim: present, with a cast round whose stops all stand on the ground, clear of the doors, the prompts and the other people's talk reach 
+PASS chapter 6, Lhar, lhar1: present, with a cast round whose stops all stand on the ground, clear of the doors, the prompts and the other people's talk reach 
+PASS chapter 6, Lhar, lhar2: present, with a cast round whose stops all stand on the ground, clear of the doors, the prompts and the other people's talk reach 
+PASS chapter 6, Lhar, lhar3: present, with a cast round whose stops all stand on the ground, clear of the doors, the prompts and the other people's talk reach 
+PASS chapter 6, Lhar, yorna: in 60 s of free play visits at least 2 stops of the round, with no collider overlap 
+  yorna: shrine → packing → mark (4 arrivals, walked 17.7 m, 0 collider overlaps)
+PASS chapter 6, Lhar, pim: in 60 s of free play visits at least 2 stops of the round, with no collider overlap 
+  pim: icefall → square → mark (5 arrivals, walked 28.4 m, 0 collider overlaps)
+PASS chapter 6, Lhar, lhar1: in 60 s of free play visits at least 2 stops of the round, with no collider overlap 
+  lhar1: sledge → mark (5 arrivals, walked 11.4 m, 0 collider overlaps)
+PASS chapter 6, Lhar, lhar2: in 60 s of free play visits at least 2 stops of the round, with no collider overlap 
+  lhar2: door → mark (5 arrivals, walked 4.9 m, 0 collider overlaps)
+PASS chapter 6, Lhar, lhar3: in 60 s of free play visits at least 2 stops of the round, with no collider overlap 
+  lhar3: door → mark (5 arrivals, walked 11 m, 0 collider overlaps)
+PASS chapter 6, Lhar: nothing of the rounds goes into the flags (nothing saved); play goes on 
+PASS chapter 6, Lhar, yorna: a talk (INPUT) stops them where they are and they turn to Twinsen; afterwards the round goes on 
+PASS chapter 6, Lhar, pim: a talk (INPUT) stops them where they are and they turn to Twinsen; afterwards the round goes on 
+PASS chapter 6, Lhar, lhar1: a talk (INPUT) stops them where they are and they turn to Twinsen; afterwards the round goes on 
+PASS chapter 6, Lhar, lhar2: a talk (INPUT) stops them where they are and they turn to Twinsen; afterwards the round goes on 
+PASS chapter 6, Lhar, lhar3: a talk (INPUT) stops them where they are and they turn to Twinsen; afterwards the round goes on 
+PASS chapter 6, Lhar, yorna: a cut-scene freezes the round; a scene's place (STAGED) takes them at once and holds them; back in free play they stand exactly on their mark; the hero gone, they are back on it 
+PASS chapter 6, Lhar, pim: a cut-scene freezes the round; a scene's place (STAGED) takes them at once and holds them; back in free play they stand exactly on their mark; the hero gone, they are back on it 
+PASS chapter 6, Lhar, lhar1: a cut-scene freezes the round; a scene's place (STAGED) takes them at once and holds them; back in free play they stand exactly on their mark; the hero gone, they are back on it 
+PASS chapter 6, Lhar, lhar2: a cut-scene freezes the round; a scene's place (STAGED) takes them at once and holds them; back in free play they stand exactly on their mark; the hero gone, they are back on it 
+PASS chapter 6, Lhar, lhar3: a cut-scene freezes the round; a scene's place (STAGED) takes them at once and holds them; back in free play they stand exactly on their mark; the hero gone, they are back on it 
+ISO  chapter 7, the monastery's yard: chapter set by its flags (observatory); the hero put in hamalayi at 4335.5,-32 (enterRoom/exitRoom and a placement)
+FAIL chapter 7, the monastery's yard, yorna: present, with a cast round whose stops all stand on the ground, clear of the doors, the prompts and the other people's talk reach {"round":"cast","stops":["mark","wheels","brazier"],"at":["4335.50,-39.00","4339.10,-44.10","4338.30,-38.00"],"placed":{"x":4335.5,"z":-39},"bad":["brazier 0.41 m from keraooc"]}
+PASS chapter 7, the monastery's yard, lhar2: present, with a cast round whose stops all stand on the ground, clear of the doors, the prompts and the other people's talk reach 
+PASS chapter 7, the monastery's yard, lhar3: present, with a cast round whose stops all stand on the ground, clear of the doors, the prompts and the other people's talk reach 
+PASS chapter 7, the monastery's yard, yorna: in 60 s of free play visits at least 2 stops of the round, with no collider overlap 
+  yorna: wheels → brazier → mark (3 arrivals, walked 17.9 m, 0 collider overlaps)
+PASS chapter 7, the monastery's yard, lhar2: in 60 s of free play visits at least 2 stops of the round, with no collider overlap 
+  lhar2: wheels → cart → mark (3 arrivals, walked 20.6 m, 0 collider overlaps)
+PASS chapter 7, the monastery's yard, lhar3: in 60 s of free play visits at least 2 stops of the round, with no collider overlap 
+  lhar3: door → wheels → mark (4 arrivals, walked 16.9 m, 0 collider overlaps)
+PASS chapter 7, the monastery's yard: nothing of the rounds goes into the flags (nothing saved); play goes on 
+PASS chapter 7, the monastery's yard, yorna: a talk (INPUT) stops them where they are and they turn to Twinsen; afterwards the round goes on 
+PASS chapter 7, the monastery's yard, lhar2: a talk (INPUT) stops them where they are and they turn to Twinsen; afterwards the round goes on 
+PASS chapter 7, the monastery's yard, lhar3: a talk (INPUT) stops them where they are and they turn to Twinsen; afterwards the round goes on 
+PASS chapter 7, the monastery's yard, yorna: a cut-scene freezes the round; a scene's place (STAGED) takes them at once and holds them; back in free play they stand exactly on their mark; the hero gone, they are back on it 
+PASS chapter 7, the monastery's yard, lhar2: a cut-scene freezes the round; a scene's place (STAGED) takes them at once and holds them; back in free play they stand exactly on their mark; the hero gone, they are back on it 
+PASS chapter 7, the monastery's yard, lhar3: a cut-scene freezes the round; a scene's place (STAGED) takes them at once and holds them; back in free play they stand exactly on their mark; the hero gone, they are back on it 
+PASS chapter 7, the monastery's yard: with each person held at each of their stops, he still walks (INPUT) to the yard@4334.0,-38.0 
+ISO  chapter 7, the observatory: chapter set by its flags (observatory); the hero put in obsv at 4595.5,4.5 (enterRoom/exitRoom and a placement)
+PASS chapter 7, the observatory, keeper: present, with a cast round whose stops all stand on the ground, clear of the doors, the prompts and the other people's talk reach 
+PASS chapter 7, the observatory, keeper: in 60 s of free play visits at least 2 stops of the round, with no collider overlap 
+  keeper: telescope → wall → mark (3 arrivals, walked 14 m, 0 collider overlaps)
+PASS chapter 7, the observatory: nothing of the rounds goes into the flags (nothing saved); play goes on 
+PASS chapter 7, the observatory, keeper: a talk (INPUT) stops them where they are and they turn to Twinsen; afterwards the round goes on 
+PASS chapter 7, the observatory, keeper: a cut-scene freezes the round; a scene's place (STAGED) takes them at once and holds them; back in free play they stand exactly on their mark; the hero gone, they are back on it 
+PASS chapter 7, the observatory: with each person held at each of their stops, he still walks (INPUT) to c7mirror:p_mirror@4598.0,-2.0, c7mirror:p_mirror@4598.0,2.0, c7mirror:p_mirror@4602.0,2.0 
+ISO  chapter 8, the well: chapter set by its flags (evacuation); the hero put in citadel at -38.5,11 (enterRoom/exitRoom and a placement)
+PASS chapter 8, the well, gilbert: present, with a cast round whose stops all stand on the ground, clear of the doors, the prompts and the other people's talk reach 
+PASS chapter 8, the well, gilbert: in 60 s of free play visits at least 2 stops of the round, with no collider overlap 
+  gilbert: -40.4,2.1 → well → post → mark (7 arrivals, walked 11.3 m, 0 collider overlaps)
+PASS chapter 8, the well: nothing of the rounds goes into the flags (nothing saved); play goes on 
+PASS chapter 8, the well, gilbert: a talk (INPUT) stops them where they are and they turn to Twinsen; afterwards the round goes on 
+PASS chapter 8, the well, gilbert: a cut-scene freezes the round; a scene's place (STAGED) takes them at once and holds them; back in free play they stand exactly on their mark; the hero gone, they are back on it 
+ISO  chapter 8, the hill farms: chapter set by its flags (evacuation); the hero put in citadel at -50,37 (enterRoom/exitRoom and a placement)
+PASS chapter 8, the hill farms, farmer1: present, with a cast round whose stops all stand on the ground, clear of the doors, the prompts and the other people's talk reach 
+PASS chapter 8, the hill farms, farmer2: present, with a cast round whose stops all stand on the ground, clear of the doors, the prompts and the other people's talk reach 
+PASS chapter 8, the hill farms, farmer3: present, with a cast round whose stops all stand on the ground, clear of the doors, the prompts and the other people's talk reach 
+PASS chapter 8, the hill farms, farmer1: in 60 s of free play visits at least 2 stops of the round, with no collider overlap 
+  farmer1: rows → look → mark (4 arrivals, walked 11.6 m, 0 collider overlaps)
+PASS chapter 8, the hill farms, farmer2: in 60 s of free play visits at least 2 stops of the round, with no collider overlap 
+  farmer2: rows → look → mark (4 arrivals, walked 11.2 m, 0 collider overlaps)
+PASS chapter 8, the hill farms, farmer3: in 60 s of free play visits at least 2 stops of the round, with no collider overlap 
+  farmer3: rows → look → mark (4 arrivals, walked 11.5 m, 0 collider overlaps)
+PASS chapter 8, the hill farms: nothing of the rounds goes into the flags (nothing saved); play goes on 
+PASS chapter 8, the hill farms, farmer1: a talk (INPUT) stops them where they are and they turn to Twinsen; afterwards the round goes on 
+PASS chapter 8, the hill farms, farmer2: a talk (INPUT) stops them where they are and they turn to Twinsen; afterwards the round goes on 
+PASS chapter 8, the hill farms, farmer3: a talk (INPUT) stops them where they are and they turn to Twinsen; afterwards the round goes on 
+PASS chapter 8, the hill farms, farmer1: a cut-scene freezes the round; a scene's place (STAGED) takes them at once and holds them; back in free play they stand exactly on their mark; the hero gone, they are back on it 
+PASS chapter 8, the hill farms, farmer2: a cut-scene freezes the round; a scene's place (STAGED) takes them at once and holds them; back in free play they stand exactly on their mark; the hero gone, they are back on it 
+PASS chapter 8, the hill farms, farmer3: a cut-scene freezes the round; a scene's place (STAGED) takes them at once and holds them; back in free play they stand exactly on their mark; the hero gone, they are back on it 
+ISO  chapter 8, the quay: chapter set by its flags (evacuation); the hero put in citadel at -109.5,50 (enterRoom/exitRoom and a placement)
+PASS chapter 8, the quay, tim: present, with a cast round whose stops all stand on the ground, clear of the doors, the prompts and the other people's talk reach 
+PASS chapter 8, the quay, lulu: present, with a cast round whose stops all stand on the ground, clear of the doors, the prompts and the other people's talk reach 
+PASS chapter 8, the quay, xil: present, with a cast round whose stops all stand on the ground, clear of the doors, the prompts and the other people's talk reach 
+PASS chapter 8, the quay, tim: in 60 s of free play visits at least 2 stops of the round, with no collider overlap 
+  tim: edge → crate → mark (8 arrivals, walked 15.4 m, 0 collider overlaps)
+PASS chapter 8, the quay, lulu: in 60 s of free play visits at least 2 stops of the round, with no collider overlap 
+  lulu: kneel → edge → mark (4 arrivals, walked 27.5 m, 0 collider overlaps)
+PASS chapter 8, the quay, xil: in 60 s of free play visits at least 2 stops of the round, with no collider overlap 
+  xil: bollard → sea → mark (5 arrivals, walked 14.5 m, 0 collider overlaps)
+PASS chapter 8, the quay: nothing of the rounds goes into the flags (nothing saved); play goes on 
+PASS chapter 8, the quay, tim: a talk (INPUT) stops them where they are and they turn to Twinsen; afterwards the round goes on 
+PASS chapter 8, the quay, lulu: a talk (INPUT) stops them where they are and they turn to Twinsen; afterwards the round goes on 
+PASS chapter 8, the quay, xil: a talk (INPUT) stops them where they are and they turn to Twinsen; afterwards the round goes on 
+PASS chapter 8, the quay, tim: a cut-scene freezes the round; a scene's place (STAGED) takes them at once and holds them; back in free play they stand exactly on their mark; the hero gone, they are back on it 
+PASS chapter 8, the quay, lulu: a cut-scene freezes the round; a scene's place (STAGED) takes them at once and holds them; back in free play they stand exactly on their mark; the hero gone, they are back on it 
+PASS chapter 8, the quay, xil: a cut-scene freezes the round; a scene's place (STAGED) takes them at once and holds them; back in free play they stand exactly on their mark; the hero gone, they are back on it 
+PASS chapter 8, the quay: with each person held at each of their stops, he still walks (INPUT) to isleShuttle:p_ferry@-115.5,43.0 
+ISO  chapter 9, Zeelich's street: chapter set by its flags (council); the hero put in zeelich at 2365.5,4 (enterRoom/exitRoom and a placement)
+PASS chapter 9, Zeelich's street, nara: present, with a cast round whose stops all stand on the ground, clear of the doors, the prompts and the other people's talk reach 
+PASS chapter 9, Zeelich's street, oku: present, with a cast round whose stops all stand on the ground, clear of the doors, the prompts and the other people's talk reach 
+PASS chapter 9, Zeelich's street, nara: in 60 s of free play visits at least 2 stops of the round, with no collider overlap 
+  nara: south → street → mark (4 arrivals, walked 15.8 m, 0 collider overlaps)
+PASS chapter 9, Zeelich's street, oku: in 60 s of free play visits at least 2 stops of the round, with no collider overlap 
+  oku: goods → mill → fountain → mark (4 arrivals, walked 22.9 m, 0 collider overlaps)
+PASS chapter 9, Zeelich's street: nothing of the rounds goes into the flags (nothing saved); play goes on 
+PASS chapter 9, Zeelich's street, nara: a talk (INPUT) stops them where they are and they turn to Twinsen; afterwards the round goes on 
+PASS chapter 9, Zeelich's street, oku: a talk (INPUT) stops them where they are and they turn to Twinsen; afterwards the round goes on 
+PASS chapter 9, Zeelich's street, nara: a cut-scene freezes the round; a scene's place (STAGED) takes them at once and holds them; back in free play they stand exactly on their mark; the hero gone, they are back on it 
+PASS chapter 9, Zeelich's street, oku: a cut-scene freezes the round; a scene's place (STAGED) takes them at once and holds them; back in free play they stand exactly on their mark; the hero gone, they are back on it 
+ISO  chapter 9, Baldino's workshop: chapter set by its flags (council); the hero put in workshop at 1502.8,-1.9 (enterRoom/exitRoom and a placement)
+PASS chapter 9, Baldino's workshop, baldino: present, with a cast round whose stops all stand on the ground, clear of the doors, the prompts and the other people's talk reach 
+PASS chapter 9, Baldino's workshop, baldino: in 60 s of free play visits at least 2 stops of the round, with no collider overlap 
+  baldino: flyer → mark (3 arrivals, walked 8.7 m, 0 collider overlaps)
+PASS chapter 9, Baldino's workshop: nothing of the rounds goes into the flags (nothing saved); play goes on 
+PASS chapter 9, Baldino's workshop, baldino: a talk (INPUT) stops them where they are and they turn to Twinsen; afterwards the round goes on 
+PASS chapter 9, Baldino's workshop, baldino: a cut-scene freezes the round; a scene's place (STAGED) takes them at once and holds them; back in free play they stand exactly on their mark; the hero gone, they are back on it 
+ISO  chapter 9, the council between sittings: chapter set by its flags (council); the hero put in council at 4844,4.5 (enterRoom/exitRoom and a placement)
+PASS chapter 9, the council between sittings, chair: present, with a cast round whose stops all stand on the ground, clear of the doors, the prompts and the other people's talk reach 
+PASS chapter 9, the council between sittings, councilB: present, with a cast round whose stops all stand on the ground, clear of the doors, the prompts and the other people's talk reach 
+PASS chapter 9, the council between sittings, councilC: present, with a cast round whose stops all stand on the ground, clear of the doors, the prompts and the other people's talk reach 
+PASS chapter 9, the council between sittings, chair: in 60 s of free play visits at least 2 stops of the round, with no collider overlap 
+  chair: edge → word → mark (3 arrivals, walked 3.9 m, 0 collider overlaps)
+PASS chapter 9, the council between sittings, councilB: in 60 s of free play visits at least 2 stops of the round, with no collider overlap 
+  councilB: side → word → mark (5 arrivals, walked 9.5 m, 0 collider overlaps)
+PASS chapter 9, the council between sittings, councilC: in 60 s of free play visits at least 2 stops of the round, with no collider overlap 
+  councilC: side → edge → mark (4 arrivals, walked 7.3 m, 0 collider overlaps)
+PASS chapter 9, the council between sittings: nothing of the rounds goes into the flags (nothing saved); play goes on 
+PASS chapter 9, the council between sittings, chair: a talk (INPUT) stops them where they are and they turn to Twinsen; afterwards the round goes on 
+PASS chapter 9, the council between sittings, councilB: a talk (INPUT) stops them where they are and they turn to Twinsen; afterwards the round goes on 
+PASS chapter 9, the council between sittings, councilC: a talk (INPUT) stops them where they are and they turn to Twinsen; afterwards the round goes on 
+PASS chapter 9, the council between sittings, chair: a cut-scene freezes the round; a scene's place (STAGED) takes them at once and holds them; back in free play they stand exactly on their mark; the hero gone, they are back on it 
+PASS chapter 9, the council between sittings, councilB: a cut-scene freezes the round; a scene's place (STAGED) takes them at once and holds them; back in free play they stand exactly on their mark; the hero gone, they are back on it 
+PASS chapter 9, the council between sittings, councilC: a cut-scene freezes the round; a scene's place (STAGED) takes them at once and holds them; back in free play they stand exactly on their mark; the hero gone, they are back on it 
+PASS chapter 9, the council between sittings: with each person held at each of their stops, he still walks (INPUT) to before the dais@4850.0,-2.4 
+ISO  chapter 10, Zeelich's street: chapter set by its flags (network); the hero put in zeelich at 2383,7 (enterRoom/exitRoom and a placement)
+PASS chapter 10, Zeelich's street, oku: present, with a cast round whose stops all stand on the ground, clear of the doors, the prompts and the other people's talk reach 
+PASS chapter 10, Zeelich's street, oku: in 60 s of free play visits at least 2 stops of the round, with no collider overlap 
+  oku: goods → mill → fountain (3 arrivals, walked 21.4 m, 0 collider overlaps)
+PASS chapter 10, Zeelich's street: nothing of the rounds goes into the flags (nothing saved); play goes on 
+PASS chapter 10, Zeelich's street, oku: a talk (INPUT) stops them where they are and they turn to Twinsen; afterwards the round goes on 
+PASS chapter 10, Zeelich's street, oku: a cut-scene freezes the round; a scene's place (STAGED) takes them at once and holds them; back in free play they stand exactly on their mark; the hero gone, they are back on it 
+ISO  chapter 10, the bore's post: chapter set by its flags (network); the hero put in desert at 3439.5,-9 (enterRoom/exitRoom and a placement)
+PASS chapter 10, the bore's post, ilka: present, with a cast round whose stops all stand on the ground, clear of the doors, the prompts and the other people's talk reach 
+PASS chapter 10, the bore's post, dallan: present, with a cast round whose stops all stand on the ground, clear of the doors, the prompts and the other people's talk reach 
+PASS chapter 10, the bore's post, ilka: in 60 s of free play visits at least 2 stops of the round, with no collider overlap 
+  ilka: tank → look → mark (3 arrivals, walked 21.9 m, 0 collider overlaps)
+PASS chapter 10, the bore's post, dallan: in 60 s of free play visits at least 2 stops of the round, with no collider overlap 
+  dallan: fence → cabin → mark (5 arrivals, walked 12.5 m, 0 collider overlaps)
+PASS chapter 10, the bore's post: nothing of the rounds goes into the flags (nothing saved); play goes on 
+PASS chapter 10, the bore's post, ilka: a talk (INPUT) stops them where they are and they turn to Twinsen; afterwards the round goes on 
+PASS chapter 10, the bore's post, dallan: a talk (INPUT) stops them where they are and they turn to Twinsen; afterwards the round goes on 
+PASS chapter 10, the bore's post, ilka: a cut-scene freezes the round; a scene's place (STAGED) takes them at once and holds them; back in free play they stand exactly on their mark; the hero gone, they are back on it 
+PASS chapter 10, the bore's post, dallan: a cut-scene freezes the round; a scene's place (STAGED) takes them at once and holds them; back in free play they stand exactly on their mark; the hero gone, they are back on it 
+ISO  chapter 10, the glider at Desert Island: chapter set by its flags (network); the hero put in desert at 3320,9 (enterRoom/exitRoom and a placement)
+FAIL chapter 10, the glider at Desert Island, hesk: present, with a cast round whose stops all stand on the ground, clear of the doors, the prompts and the other people's talk reach {"round":"cast","stops":["mark","wing","look"],"at":["3320.00,2.20","3318.40,-0.40","3324.50,0.60"],"placed":{"x":3320,"z":2.2},"bad":["look 1.49 m from the prompt dl_read:p_read (reach 1.4)"]}
+PASS chapter 10, the glider at Desert Island, hesk: in 60 s of free play visits at least 2 stops of the round, with no collider overlap 
+  hesk: wing → look → mark (4 arrivals, walked 16.9 m, 0 collider overlaps)
+PASS chapter 10, the glider at Desert Island: nothing of the rounds goes into the flags (nothing saved); play goes on 
+PASS chapter 10, the glider at Desert Island, hesk: a talk (INPUT) stops them where they are and they turn to Twinsen; afterwards the round goes on 
+PASS chapter 10, the glider at Desert Island, hesk: a cut-scene freezes the round; a scene's place (STAGED) takes them at once and holds them; back in free play they stand exactly on their mark; the hero gone, they are back on it 
+ISO  chapter 10, the glider at the Hamalayi: chapter set by its flags (network); the hero put in hamalayi at 4336,-27 (enterRoom/exitRoom and a placement)
+PASS chapter 10, the glider at the Hamalayi, hesk: present, with a cast round whose stops all stand on the ground, clear of the doors, the prompts and the other people's talk reach 
+PASS chapter 10, the glider at the Hamalayi, hesk: in 60 s of free play visits at least 2 stops of the round, with no collider overlap 
+  hesk: wing → look → mark (4 arrivals, walked 21.2 m, 0 collider overlaps)
+PASS chapter 10, the glider at the Hamalayi: nothing of the rounds goes into the flags (nothing saved); play goes on 
+PASS chapter 10, the glider at the Hamalayi, hesk: a talk (INPUT) stops them where they are and they turn to Twinsen; afterwards the round goes on 
+PASS chapter 10, the glider at the Hamalayi, hesk: a cut-scene freezes the round; a scene's place (STAGED) takes them at once and holds them; back in free play they stand exactly on their mark; the hero gone, they are back on it 
+ISO  chapter 10, the glider at Citadel: chapter set by its flags (network); the hero put in citadel at -55,-56 (enterRoom/exitRoom and a placement)
+PASS chapter 10, the glider at Citadel, hesk: present, with a cast round whose stops all stand on the ground, clear of the doors, the prompts and the other people's talk reach 
+PASS chapter 10, the glider at Citadel, hesk: in 60 s of free play visits at least 2 stops of the round, with no collider overlap 
+  hesk: wing → look → mark (4 arrivals, walked 20.9 m, 0 collider overlaps)
+PASS chapter 10, the glider at Citadel: nothing of the rounds goes into the flags (nothing saved); play goes on 
+PASS chapter 10, the glider at Citadel, hesk: a talk (INPUT) stops them where they are and they turn to Twinsen; afterwards the round goes on 
+PASS chapter 10, the glider at Citadel, hesk: a cut-scene freezes the round; a scene's place (STAGED) takes them at once and holds them; back in free play they stand exactly on their mark; the hero gone, they are back on it 
+ISO  the epilogue, home (household rounds): chapter set by its flags (home); the hero put in house at 1001.2,9.9 (enterRoom/exitRoom and a placement)
+PASS the epilogue, home (household rounds), zoe: present, with a household round whose stops all stand on the ground, clear of the doors, the prompts and the other people's talk reach 
+PASS the epilogue, home (household rounds), arthur: present, with a household round whose stops all stand on the ground, clear of the doors, the prompts and the other people's talk reach 
+PASS the epilogue, home (household rounds), zoe: in 60 s of free play visits at least 2 stops of the round, with no collider overlap 
+  zoe: stove → table → window → stairs (4 arrivals, walked 35.5 m, 0 collider overlaps)
+PASS the epilogue, home (household rounds), arthur: in 60 s of free play visits at least 2 stops of the round, with no collider overlap 
+  arthur: bench → window (2 arrivals, walked 30.1 m, 0 collider overlaps)
+PASS the epilogue, home (household rounds): nothing of the rounds goes into the flags (nothing saved); play goes on 
+PASS the epilogue, home (household rounds), zoe: a talk (INPUT) stops them where they are and they turn to Twinsen; afterwards the round goes on 
+PASS the epilogue, home (household rounds), arthur: a talk (INPUT) stops them where they are and they turn to Twinsen; afterwards the round goes on 
+PASS the epilogue, home (household rounds), zoe: a cut-scene freezes the round; a scene's place (STAGED) takes them at once and holds them; back in free play they stand exactly on their mark;  
+PASS the epilogue, home (household rounds), arthur: a cut-scene freezes the round; a scene's place (STAGED) takes them at once and holds them; back in free play they stand exactly on their mark;  
+PASS chapter 8, Zoé's run (flags): a farmer told while off his mark sets off from there (no jump back), marches, ends at the gather point with no round 
+PASS left out: chapter 4, the research post (the sneak): Dallan, the gate guard — no round, they stand on their marks 
+PASS left out: chapter 9, the archive (the disguise): the archivist (the watcher walks him) — no round 
+PASS left out: chapter 9, the antechamber: the clerk at his counter — no round, they stand on their marks 
+PASS left out: chapter 10, the workshop (the hop-pack's peg by the door leaves no free spot): Baldino at his bench — no round, they stand on their marks 
+PASS left out: chapter 10, the lamp room (the dial bank): Zoé (Arthur is at home in a game with the wave-6 thread) — no round, they stand on their marks 
+PASS left out: chapter 10, home: Arthur by the radio — no round, they stand on their marks 
+PASS CAMPAIGN-8 chapter 10, home (anims): each friend placed at work at the handle 
+PASS left out: chapter 10, Mill Lane: Irsa at Kell's feed switch — no round, they stand on their marks 
+PASS CAMPAIGN-8 chapter 10, Mill Lane (anims): each friend placed at work at the handle 
+PASS left out: chapter 10, the valve room: Mira at a wheel — no round, they stand on their marks 
+PASS CAMPAIGN-8 chapter 10, the valve room (anims): each friend placed at work at the handle 
+PASS left out: chapter 10, the lamp room: Zoé at the dial bank — no round, they stand on their marks 
+PASS CAMPAIGN-8 chapter 10, the lamp room (anims): each friend placed at work at the handle 
+PASS left out: chapter 10, the bore: Ilka at the relief wheel, Dallan at the relay — no round, they stand on their marks 
+PASS CAMPAIGN-8 chapter 10, the bore (anims): each friend placed at work at the handle 
+PASS left out: chapter 10, the dome: Yorna at the lever, Pim at a mirror — no round, they stand on their marks 
+PASS CAMPAIGN-8 chapter 10, the dome (anims): each friend placed at work at the handle 
+rounds given:
+  nara: zeelich: mark → south → street | council: mark → south → street
+  oku: zeelich: mark → goods → mill → fountain | council: mark → goods → mill → fountain | network: mark → goods → mill → fountain
+  baldino: zeelich: mark → flyer | council: mark → flyer
+  hesk: dig: mark → runner → sheet | steam: mark → runner → sheet | network: mark → wing → look | network: mark → wing → look | network: mark → wing → look
+  tarra: dig: mark → porch → pump | steam: mark → porch → pump
+  dtrader: dig: mark → wares → water
+  dkid: dig: mark → pump → pebble
+  ilka: dig: mark → notes → look | steam: mark → pump → bag | network: mark → tank → look
+  dallan: steam: mark → dock → pump | network: mark → fence → cabin
+  yorna: pass: mark → shrine → packing | observatory: mark → wheels → brazier
+  pim: pass: mark → icefall → square
+  lhar1: pass: mark → sledge
+  lhar2: pass: mark → door | observatory: mark → wheels → cart
+  lhar3: pass: mark → door | observatory: mark → door → wheels
+  keeper: observatory: mark → telescope → wall
+  gilbert: evacuation: mark → well → post
+  farmer1: evacuation: mark → rows → look
+  farmer2: evacuation: mark → rows → look
+  farmer3: evacuation: mark → rows → look
+  tim: evacuation: mark → edge → crate
+  lulu: evacuation: mark → kneel → edge
+  xil: evacuation: mark → bollard → sea
+  chair: council: mark → edge → word
+  councilB: council: mark → side → word
+  councilC: council: mark → side → edge
+  zoe: home: 
+  arthur: home: 
+MEASURE chapter 3, Zeelich's street: the rounds' updates 0.1965 ms per game frame (2 people, 8400 driven person-frames, 0.0842 ms each); whole step 4.027 ms/frame wall time with no rendering. SwiftShader container: CPU time, not fps.
+MEASURE chapter 3, Baldino's workshop: the rounds' updates 0.0293 ms per game frame (1 people, 4200 driven person-frames, 0.0251 ms each); whole step 0.898 ms/frame wall time with no rendering. SwiftShader container: CPU time, not fps.
+MEASURE chapter 4, Kesh: the rounds' updates 0.4022 ms per game frame (2 people, 16800 driven person-frames, 0.0862 ms each); whole step 3.177 ms/frame wall time with no rendering. SwiftShader container: CPU time, not fps.
+MEASURE chapter 4, Kesh's square: the rounds' updates 0.2313 ms per game frame (2 people, 16800 driven person-frames, 0.0496 ms each); whole step 2.18 ms/frame wall time with no rendering. SwiftShader container: CPU time, not fps.
+MEASURE chapter 4, Ilka's camp: the rounds' updates 0.0382 ms per game frame (1 people, 4200 driven person-frames, 0.0328 ms each); whole step 2.37 ms/frame wall time with no rendering. SwiftShader container: CPU time, not fps.
+MEASURE chapter 5, Kesh (the plan made): the rounds' updates 0.3453 ms per game frame (3 people, 21000 driven person-frames, 0.0592 ms each); whole step 2.563 ms/frame wall time with no rendering. SwiftShader container: CPU time, not fps.
+MEASURE chapter 5, Kesh (the steam through): the rounds' updates 0.3215 ms per game frame (1 people, 25200 driven person-frames, 0.0459 ms each); whole step 2.128 ms/frame wall time with no rendering. SwiftShader container: CPU time, not fps.
+MEASURE chapter 6, Lhar: the rounds' updates 0.388 ms per game frame (5 people, 21000 driven person-frames, 0.0665 ms each); whole step 2.383 ms/frame wall time with no rendering. SwiftShader container: CPU time, not fps.
+MEASURE chapter 7, the monastery's yard: the rounds' updates 0.1898 ms per game frame (3 people, 12600 driven person-frames, 0.0542 ms each); whole step 2.148 ms/frame wall time with no rendering. SwiftShader container: CPU time, not fps.
+MEASURE chapter 7, the observatory: the rounds' updates 0.0347 ms per game frame (1 people, 4200 driven person-frames, 0.0297 ms each); whole step 0.999 ms/frame wall time with no rendering. SwiftShader container: CPU time, not fps.
+MEASURE chapter 8, the well: the rounds' updates 0.1615 ms per game frame (1 people, 12600 driven person-frames, 0.0461 ms each); whole step 2.669 ms/frame wall time with no rendering. SwiftShader container: CPU time, not fps.
+MEASURE chapter 8, the hill farms: the rounds' updates 0.2764 ms per game frame (3 people, 16800 driven person-frames, 0.0592 ms each); whole step 3.237 ms/frame wall time with no rendering. SwiftShader container: CPU time, not fps.
+MEASURE chapter 8, the quay: the rounds' updates 0.1594 ms per game frame (3 people, 12600 driven person-frames, 0.0455 ms each); whole step 2.552 ms/frame wall time with no rendering. SwiftShader container: CPU time, not fps.
+MEASURE chapter 9, Zeelich's street: the rounds' updates 0.0867 ms per game frame (2 people, 8400 driven person-frames, 0.0371 ms each); whole step 3.25 ms/frame wall time with no rendering. SwiftShader container: CPU time, not fps.
+MEASURE chapter 9, Baldino's workshop: the rounds' updates 0.0258 ms per game frame (1 people, 4200 driven person-frames, 0.0221 ms each); whole step 1.061 ms/frame wall time with no rendering. SwiftShader container: CPU time, not fps.
+MEASURE chapter 9, the council between sittings: the rounds' updates 0.0645 ms per game frame (3 people, 12600 driven person-frames, 0.0184 ms each); whole step 1.113 ms/frame wall time with no rendering. SwiftShader container: CPU time, not fps.
+MEASURE chapter 10, Zeelich's street: the rounds' updates 0.0511 ms per game frame (1 people, 4200 driven person-frames, 0.0438 ms each); whole step 2.625 ms/frame wall time with no rendering. SwiftShader container: CPU time, not fps.
+MEASURE chapter 10, the bore's post: the rounds' updates 0.0457 ms per game frame (2 people, 8400 driven person-frames, 0.0196 ms each); whole step 1.739 ms/frame wall time with no rendering. SwiftShader container: CPU time, not fps.
+MEASURE chapter 10, the glider at Desert Island: the rounds' updates 0.0439 ms per game frame (1 people, 4200 driven person-frames, 0.0376 ms each); whole step 1.947 ms/frame wall time with no rendering. SwiftShader container: CPU time, not fps.
+MEASURE chapter 10, the glider at the Hamalayi: the rounds' updates 0.0338 ms per game frame (1 people, 4200 driven person-frames, 0.029 ms each); whole step 1.461 ms/frame wall time with no rendering. SwiftShader container: CPU time, not fps.
+MEASURE chapter 10, the glider at Citadel: the rounds' updates 0.0893 ms per game frame (1 people, 4200 driven person-frames, 0.0766 ms each); whole step 2.241 ms/frame wall time with no rendering. SwiftShader container: CPU time, not fps.
+MEASURE the epilogue, home (household rounds): the rounds' updates 0.0704 ms per game frame (2 people, 8400 driven person-frames, 0.0302 ms each); whole step 1.135 ms/frame wall time with no rendering. SwiftShader container: CPU time, not fps.
+--- verdict (tests/README.md "Reading a verdict") ---
+functional: 210 passed, 3 failed
+errors:     none
+resources:  no required file missing, 0 optional, 3 note
+  NOTE aborted (cancelled by the page or a navigation): http://localhost:8123/assets/voice-el/pack-steam-1-ca86d965.mp3
+  NOTE aborted (cancelled by the page or a navigation): http://localhost:8123/assets/voice-el/pack-evacuation-1-440d2e7f.mp3
+  NOTE aborted (cancelled by the page or a navigation): http://localhost:8123/assets/voice-el/pack-project-10-a505b926.mp3
+visual:     22 capture(s) written for review, not judged here
+VERDICT: FAIL (3 functional)
+3 FAILED
