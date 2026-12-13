@@ -32,6 +32,7 @@ import { RoomBuilder, glowSprite } from './interiors.js';
 import { LS, lightPools } from '../engine/lightspec.js';
 import { MAT, rbox, plane, cyl as pcyl, sphere, torus, canvasTex } from './props.js';
 import { esmerShuttle, SHIP102 } from './shuttle.js';
+import { CP16 } from './ch1416polish.js';
 import { quiet613 } from './doors613.js';   // (DOORS-613: the drawn doors that said nothing get a prompt and a line)
 
 
@@ -50,7 +51,8 @@ export const EB = {
   top: { y: 10.5, half: 7.5 },                       // the top held level (the original's rim: 10.5–10.8 m)
   lid: { half: 3.0, y: 9.5, rampW: 1.2, rampL: 2.2 }, // the X lid, 1 m lower, a ramp down to it on its south side
   hatch: { dx: 1.5, dz: -1.5, r: 0.8 },              // the lid's broken quarter (north-east): the way down the shaft
-  hatchOut: { dx: -1.4, dz: 1.4, a: 2.356 },         // where the shaft's ladder puts him: the lid's south-west quarter
+  // (CH1416-POLISH: he came up facing the hole he had climbed out of, 2.356; now the ramp out of the lid's pit, south)
+  hatchOut: { dx: -1.4, dz: 1.4, a: CP16 ? 0 : 2.356 },         // where the shaft's ladder puts him: the lid's south-west quarter
   // BU-70's family on the top's east half (offsets from the mesa's centre): the drying mats round `pad`, the beacon's mast,
   // the washing line's post, the lean-to's back wall
   family: { pad: [4.6, 3.0], mast: [5.6, -4.6], post: [0.6, -6.4], leanto: [-5.2, 3.2] },

@@ -37,6 +37,7 @@ import { STUCK282_OLD, STUCK285_OLD, STUCK288_OLD, STUCK111_OLD, STUCK320_OLD, W
 import { TOWN_FLAT, PROM, PROM_H, PROM_WALLS, PROM_STAIR, PLAZA, LAWN, PIPE_METER, PROM_EDGE } from './citadel-layout.js';
 import { SWEEP318 } from '../engine/sweep318.js';
 import { K138 } from './props613.js';   // (PROPS-138B: ORDER-138's depot fence posts and the pier's bitt; ?props138b=old: the code-built ones)
+import { CP16 } from './ch1416polish.js';   // (CH1416-POLISH: the station yard's crates against its east wall)
 import { DENSE512 } from './dense512.js';   // (DENSE-512: the harbour pictogram post's job went to the lane's HARBOUR board)
 
 // ================================================================== layout
@@ -2422,8 +2423,16 @@ function buildStation(W0, root, r) {
     }
     P.add({ type: 'cyl', x, z, r: 0.42, top: g + 7, seeThrough: true });
   }
-  crateStack(W, grp, [[58.3, 31.4, 2], [58.6, 32.6, 1], [57.2, 32.2, 1, 0.8]], r);
-  techCrates(W, grp, [[57.8, 34.6, 2, 0.95], [58.4, 36.0, 1, 0.95]], r);
+  // (CH1416-POLISH: the five stacks stood 0.4-1 m off the east wall (its face at x 59.8), each turned its own way: a strip
+  //  behind them that he squeezed into and was held in (four spots, three of them gaps narrower than him). They stand in
+  //  one row against the wall, square to it, the small crate before the row with a walking width between)
+  if (CP16) {
+    crateStack(W, grp, [[59.28, 31.4, 2, 1, 0], [59.28, 32.42, 1, 1, 0], [57.2, 32.2, 1, 0.8]], r);
+    techCrates(W, grp, [[59.3, 33.42, 2, 0.95, null, 0], [59.3, 34.39, 1, 0.95, null, 0]], r);
+  } else {
+    crateStack(W, grp, [[58.3, 31.4, 2], [58.6, 32.6, 1], [57.2, 32.2, 1, 0.8]], r);
+    techCrates(W, grp, [[57.8, 34.6, 2, 0.95], [58.4, 36.0, 1, 0.95]], r);
+  }
   // (PLACE-2: out of the station's corner and its downpipe, which went through them; 1 m apart, not 15 cm into each other)
   // (P58's leftover: the third stood at (37.8, 40.6) and left a nook west of the main's drop, between it, the drop and
   //  the bridge's west trestle leg: there the drop stood between him and the Fixed view's eastern shots (and the leg in

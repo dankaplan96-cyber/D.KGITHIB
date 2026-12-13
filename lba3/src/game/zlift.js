@@ -33,6 +33,7 @@ import { mergeStatic } from '../engine/merge.js';
 import { geo613, mat613 } from './props613.js';   // (PROPS-613: ORDER-132's flywheel; ?props132=old: the torus)
 import { touch } from './story/reach.js';
 import { ZPOLISH } from './zpolish.js';
+import { CP16 } from './ch1416polish.js';   // (CH1416-POLISH: the slots between the cart on the deck and the gate posts)
 
 const T = { x0: -18.2, x1: -11.0, z0: 19.6, z1: 26.4, h: 3.6 };
 const BAY = { z0: 21.6, z1: 24.0 }, DECK = { x: -9.85, z: 22.8, hw: 1.1, hd: 1.15 };
@@ -219,6 +220,12 @@ export function buildCisternRise({ group, col, W, updaters, Y0, mat }) {
     mergeStatic(g2, { recolor: true, retex: true }); cart.add(g2); }
   const cartCol = col({ type: 'box', x: CART0.x, z: CART0.z, hw: 0.68, hd: 0.4, rot: 0, top: Y0 + HALF + 1.2, bottom: Y0 + HALF, noStand: true });
   const cartCol2 = col({ type: 'box', x: CART0.x - PUSH, z: CART0.z, hw: 0.68, hd: 0.4, rot: 0, top: TOP + 1.2, bottom: TOP, noStand: true }); cartCol2.enabled = false;
+  // (CH1416-POLISH: the cart, 0.8 m wide, stands in the middle of the deck's 2.4 m gate: with the deck up at the terrace the
+  //  0.7 m either side of it, narrower than him, held him against the gate post (46°). The chamfers the area's own pass
+  //  makes are for the deck's starting height. Two fills from the cart's west corners to the posts, there only while
+  //  the cart stands on the deck at the terrace)
+  const cartFills = CP16 ? [-1, 1].map((s) => { const c = col({ type: 'box', x: CART0.x - 0.65, z: CART0.z + s * 0.76, hw: 0.04, hd: 0.36, rot: 0, top: TOP + 1.2, bottom: TOP, noStand: true, seeThrough: true, noBall: true, camSkip: true, noCamOcc: true, fill: true }); c.enabled = false; return c; }) : [];
+  const syncFills = (L) => { const on = L.cartK <= 0 && (L.deckY ?? 0) > TOP - 0.06; for (const c of cartFills) c.enabled = on; };
   // the safety chain from the head frame's jib, its hook (hauled up clear; let down onto the cart's ring)
   const chain = dyn(new THREE.CylinderGeometry(0.012, 0.012, 1, 5), steel, CART0.x, TOP + 2.2, CART0.z); chain.userData.keep = true;
   const hook = dyn(new THREE.TorusGeometry(0.06, 0.016, 5, 10, Math.PI * 1.5), brass, CART0.x, TOP + 1.7, CART0.z); hook.userData.keep = true;
@@ -371,6 +378,7 @@ export function buildCisternRise({ group, col, W, updaters, Y0, mat }) {
     setDeck(y) {
       this.deckY = y; deck.position.y = y; deckCol.top = y; deckCol.bottom = y - 0.25;
       if (this.cartK <= 0) { cart.position.y = y; cartCol.top = y + 1.2; cartCol.bottom = y; }
+      syncFills(this);
       // (the hoist rope from the jib's pulley to the bail; the cloth on the haul run, which pays in as the deck rises)
       { const y1 = TOP + 2.38, y2 = y + 2.03, len = Math.max(0.05, y1 - y2); hoist.scale.y = len; hoist.position.y = (y1 + y2) / 2; }
       cloth.position.y = this.clothY(y);
@@ -379,6 +387,7 @@ export function buildCisternRise({ group, col, W, updaters, Y0, mat }) {
       this.cartK = k;
       const x = CART0.x - PUSH * k; cart.position.x = x; if (k > 0) cart.position.y = TOP;
       cartCol.enabled = k <= 0; cartCol2.enabled = k >= 1;   // (pushed along the rails it is in his hands: solid again at the filler)
+      syncFills(this);
       tank.rotation.z = 0.55 * tip;
     },
     setHook(k) { const y1 = this.deckY + 1.22, y0 = TOP + 2.25, y = y0 + (y1 - y0) * k; hook.position.y = y; const len = TOP + 2.68 - y; chain.scale.y = Math.max(0.05, len); chain.position.y = y + len / 2; hook.visible = chain.visible = this.cartK <= 0; },
