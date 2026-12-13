@@ -108,6 +108,7 @@ export class Ch17Restore {
     const f = this.f, on = this.base();
     this.stall()?.set({ on, built: !!f.c17_st_done, pick: f.c17_st_pick === 'b' ? 'b' : 'a' });
     this.game.regions?.built?.(HALL)?.rs17list?.setVisible(on && (!!f.c17_wl_done || !!this._writing));
+    this.game.regions?.built?.(LIB)?.p68lib?.setBeds?.(!!f.p68_shelter, !!f.c17_wl_done);   // (CH1718-POLISH: the list written, the Library's bedrolls give way to their marks at once, not at the next load)
   }
   applyFlags() { this._busy = false; this._keep = false; this._writing = false; this._hallT = 0; this._said = false; this._inHall = undefined; this.apply(); }
   regionBuilt() { this.apply(); }

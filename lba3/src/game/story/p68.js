@@ -103,7 +103,7 @@ export class P68Story extends ChapterBase {
     if (!P68) return;
     const f = this.f;
     this.R?.p68?.setBoat?.(this.evac && !f.p68_shelter);   // (Doran's boat at the quay until the families are in)
-    this.built('p68_library')?.p68lib?.setBeds?.(!!f.p68_shelter);
+    this.built('p68_library')?.p68lib?.setBeds?.(!!f.p68_shelter, !!f.c17_wl_done);   // (CH1718-POLISH: after chapter 17's new list the bedrolls are gone, their marks on the floor)
     if (HQ613) { this.R?.p68?.setGate?.(!!f.p68_hq_open, true); this.built('p68_hq')?.hq613?.setDrawer(!!f.p68_hq_read); }
   }
   update(dt) {

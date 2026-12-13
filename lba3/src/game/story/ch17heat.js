@@ -23,6 +23,7 @@ import '../text/ch17heat.js';
 import { openCloseup, CLOSEUP_W2 } from '../closeup613.js';   // (CLOSEUP-613 wave 2: the junction's two wheels enlarged; ?closeup613w2=old: a prompt each)
 import { paintWheel, CTRL_W1 } from '../closeup613w1.js';
 import '../closeup613w2.js';
+import { CP18 } from '../ch1718polish.js';   // (CH1718-POLISH: the column's joint enlarged; ?ch1718polish=old: the prompt alone)
 
 const HALL = 'p68_embassy';
 const VENT = 1, HARB = 2;
@@ -66,6 +67,9 @@ export class Ch17Heat {
     const S = L.sites;
     switch (it.kind) {
       case 'c17h_joint':
+        // (CH1718-POLISH: the joint stands against the Library's wall, where the game's camera sees wall and tree: the
+        //  collar enlarged first, as the junction's wheels are; its one turn is the hand on it below. ?ch1718polish=old)
+        if (CP18 && CLOSEUP_W2 && !it.turned) { this.jointCloseup(); return true; }
         h.actAt(S.jointAt.x, S.jointAt.z, 'use', 0.9, () => {
           f.c17_h1 = true; g.audio.play('wheelJoint', S.jointAt); g.particles?.burst(S.jointAt.x, S.jointAt.y + 0.1, S.jointAt.z, '#f2f2f2', 6, 0.9);
           this.changed(() => this.say([['hero', 'c17_ht_1']]));
@@ -114,6 +118,17 @@ export class Ch17Heat {
   // the harbour line, each open or shut. A turn changes the world at once (the step, the save); what the heat does is the
   // caption. Set right (vent shut, line open), the screen closes and the line is said in play (with the heat at the row,
   // once, as before)
+  // CH1718-POLISH: the column's joint enlarged (closeup613.js): one collar, out of line; turned, the screen closes and
+  // Twinsen puts his hand to it in play (the prompt's own act: the sound, the flag, his line)
+  jointCloseup() {
+    if (!this.L || this.f.c17_h1) return;
+    openCloseup(this.game, {
+      title: 'c17_cu_joint_title', note: 'c17_cu_joint_note', ctrl: CTRL_W1, paint: paintWheel, steps: 2,
+      angle: (val) => (val ? 0 : Math.PI / 5),
+      parts: () => [{ value: this.f.c17_h1 ? 1 : 0, rim: '#b9773a' }],
+      turn: () => ({ close: true, then: () => this.interact({ kind: 'c17h_joint', turned: true }) }),
+    }, 0);
+  }
   junctionCloseup(sel = 0) {
     const g = this.game, f = this.f;
     if (!this.L) return;

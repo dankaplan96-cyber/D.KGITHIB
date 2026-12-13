@@ -13,7 +13,10 @@ except Exception: F = FS = ImageFont.load_default()
 T = ' (automated runtime only, SwiftShader)'
 BG, INK, RED, GREEN = (245, 242, 235), (20, 20, 20), (150, 30, 30), (0, 110, 50)
 
-FIXES = []
+FIXES = [
+    ('1. the embassy hall, the hearing\'s morning (nearer): the two guards in the bench ends / in the aisle, clear of them', 'guards.png'),
+    ('2. the Library after chapter 17\'s new list, on a save where the families came in: chapter 8\'s bedrolls stay / their marks on the floor', 'library.png'),
+    ('3. the column\'s joint by the Library\'s wall, chapter 17: the prompt alone, wall and tree in the frame / E enlarges the collar first', 'joint.png')]
 
 def grid(name, title, groups, cols=4, W=400, H=225, PAD=6):
     rows = sum((len(g[1]) + cols - 1) // cols for g in groups)

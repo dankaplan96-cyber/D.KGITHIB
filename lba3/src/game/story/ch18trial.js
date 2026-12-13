@@ -34,6 +34,7 @@ import { t } from '../i18n.js';
 import { VOICES } from '../../engine/voice.js';
 import { P68 } from '../principal68.js';
 import { CH18, verdictOf } from '../ch1718.js';
+import { CP18 } from '../ch1718polish.js';   // (CH1718-POLISH: the guards' morning places clear of the benches; ?ch1718polish=old)
 import { dampAngle } from '../../engine/math.js';
 import { FLOW613 } from '../hint613.js';
 import { Resident } from '../walkers.js';
@@ -51,7 +52,11 @@ VOICES[GUARD2] ??= VOICES.up_guard ? { ...VOICES.up_guard, seed: 1801 } : { race
 //  up the hall past the table's end, and from the aisle he read as facing the far door, not the council)
 const FACE = Math.atan2(0 - 1.35, -1.4 - 0.5);
 const SPOT = {
-  heroM: [-0.6, 2.3, Math.PI / 2], veskM: [0.9, 2.5, -Math.PI / 2], guardM: [1.6, 3.05, -2.2], guard2M: [1.45, 3.7, -2.5],
+  // (CH1718-POLISH: the benches span x 1.7..3.7, the front row's seat and back z 2.68..3.14, the second row's 3.73..4.19
+  //  (trial18.js). At (1.6, 3.05) the first guard stood 0.1 m from the front bench's end, his body in it; at (1.45, 3.7)
+  //  the second's shoulder was in the back row's. Both now stand in the aisle's east side, a body's width clear of the
+  //  ends, off the line from the door's spawn (0, 3.3) to the lectern and outside the exit's trigger (0, 4.3, r 0.7))
+  heroM: [-0.6, 2.3, Math.PI / 2], veskM: [0.9, 2.5, -Math.PI / 2], guardM: CP18 ? [1.22, 3.3, -2.2] : [1.6, 3.05, -2.2], guard2M: CP18 ? [1.2, 4.08, -2.5] : [1.45, 3.7, -2.5],
   veskD: [1.35, 0.5, FACE], guardD: [2.0, 1.25, Math.PI], guard2D: [2.6, 0.45, Math.PI],
   veskR: [5.55, 0.6, -Math.PI / 2], guardR: [4.1, 2.0, Math.PI / 2],   // (repair: behind the water counter with the readings)
   veskQ: [3.7, -3.2, 0],                                                 // (partial: by the envoy's office door)

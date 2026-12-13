@@ -40,6 +40,7 @@ import { HQ613, gateLeaves, hqRoom } from './hq613.js';   // (HQ-613: the old he
 import { CLUTTER613 } from './clutter613.js';   // (CLUTTER-613: the old grounds' tank's collider; ?clutter613=old)
 import { BAKE68, VC68, tankGeo68, blobs68 } from './bake68.js';   // (BAKE-68: the tank on its cart, contact shadows; ?bake68=old)
 import { dressHeat17 } from './heat17.js';   // (CH17-HEAT: the copper heat line's three breaks, the row's posts and panes; ?ch1718=old none)
+import { CP18 } from './ch1718polish.js';   // (CH1718-POLISH: the Library's bed marks; ?ch1718polish=old)
 import { CH1718, CH18 } from './ch1718.js';   // (CH18-TRIAL: ?ch18=old)
 import { books17, hook17, file17 } from './evidence17.js';   // (CH17-EVIDENCE: the Library's three books, the guard's half on Tull's sentry box, the file on the council's table; ?ch1718=old none)
 import { stall17, list17 } from './restore17.js';   // (CH17-RESTORE: the market stall on the old grounds, the new list on the council's table; ?ch1718=old none)
@@ -414,7 +415,12 @@ function libraryRoom(scene, physics) {
   const beds = new THREE.Group(); beds.visible = false; B.group.add(beds);
   if (P68S2) libraryS2(B, R, W, D, beds); else { const BB = new Batch(beds), cloth = [pm('#b85a4a', 0.95), pm('#5a7aa8', 0.95), pm('#c8a858', 0.95), pm('#6a8a5a', 0.95)];
     [[-4.6, 2.6], [-2.6, 3.4], [3.4, 3.2], [5.4, 2.4], [-5.2, -1.2], [0.4, 3.6]].forEach(([x, z], i) => BB.add(cached('p68roll', () => new THREE.BoxGeometry(0.8, 0.16, 1.9).translate(0, 0.08, 0)), cloth[i % 4], x, 0, z, 0, i % 2 ? 0.2 : -0.15, 0)); BB.build(); }
-  R.p68lib = { setBeds: (on) => { beds.visible = !!on; } };
+  // CH1718-POLISH: once chapter 17's new water list is written the families have gone home: where each bedroll lay,
+  // a paler patch of floor (one merged draw, no collider; story/p68.js setBeds(on, gone); ?ch1718polish=old: the bedrolls stay)
+  const marks = new THREE.Group(); marks.visible = false; B.group.add(marks);
+  if (CP18) { const MB = new Batch(marks), pale = pm('#e9dfc4', 0.95, { transparent: true, opacity: 0.34, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+    [[-4.6, 2.6], [-2.6, 3.4], [3.4, 3.2], [5.4, 2.4], [-5.2, -1.2], CLUTTER613 ? [0.4, -2.5] : [0.4, 3.6]].forEach(([x, z], i) => MB.add(cached('p68rollmark', () => new THREE.BoxGeometry(0.84, 0.004, 1.94).translate(0, 0.004, 0)), pale, x, 0, z, 0, i % 2 ? 0.2 : -0.15, 0)); MB.build(); }
+  R.p68lib = { setBeds: (on, gone = false) => { beds.visible = !!on && !(CP18 && gone); marks.visible = !!on && CP18 && !!gone; }, get state() { return { beds: beds.visible, marks: marks.visible }; } };
   if (CH1718) books17(B, R, W, D, P68S2 ? -D / 2 + 0.47 : -D / 2 + 0.65);   // (CH17-EVIDENCE: the three books FunFrock wrote in)
   if (CH18) festLib18(B, R, W, D);   // (CH18-FEST: the old headquarters' heat along the front wall, the lamps warmer; from the celebration)
   R.npcSpots = { merrow: { ...B.world(4.6, -0.6), a: 0 }, hessa: { ...B.world(-3.6, 1.8), a: 0.6 }, lio: { ...B.world(-2.4, 2.6), a: -0.4 } };

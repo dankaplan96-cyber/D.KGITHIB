@@ -18,14 +18,17 @@
 //           comes to the house, the letter is given on talk, the star leads to the ferry
 //   STALL   the stall stands built in every state after chapter 17's end
 //   OLD     ?ch1718polish=old: the pass's own changes off; the same save loads
-// PARTS=tour,feet,trial,after,letter,old (default all). Automated runtime only (SwiftShader).
+//   FIXES   this task's changes in the default build: the guards clear of the bench ends, the Library's bedrolls giving
+//           way to their marks once the new list is written, the column's joint enlarged before the hand on it
+//   OLD     the same probes under ?ch1718polish=old: as before, and the same saves load
+// PARTS=tour,feet,trial,after,fixes,letter,old (default all). Automated runtime only (SwiftShader).
 import { launch, open, done, checker } from './lib/boot.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const { check } = checker({ info: process.env.INFO ? 'always' : 'fail' });
-const PARTS = (process.env.PARTS || 'tour,feet,trial,after,letter,old').split(',');
+const PARTS = (process.env.PARTS || 'tour,feet,trial,after,fixes,letter,old').split(',');
 const fixtureSave = (name) => JSON.parse(fs.readFileSync(path.join(HERE, 'fixtures/campaign', name + '.save.json'), 'utf8')).origins.flatMap((o) => o.localStorage).find((kv) => kv.name === 'lba3_save_v1').value;
 const { browser, page } = await launch({ width: 960, height: 540 });
 page.setDefaultTimeout(1800000);
@@ -83,7 +86,7 @@ const stage = (name, room, more) => ev(({ v, room, more }) => T.stage(v, room, m
 // the Ballastra cast's bodies (Wenna, Jory) are fetched when first wanted: waited for where a state has them
 const waitFor = (ids) => page.waitForFunction((ids) => { for (let i = 0; i < 5; i++) game.step(0.1); return ids.every((id) => game.npcs.some((n) => n.def.id === id && n.present)); }, ids, { timeout: 120000, polling: 500 }).then(() => true).catch(() => false);
 // keepers who stand behind a counter by design, inside its footprint's guard box (never reachable; not a defect)
-const BEHIND = new Set(['p68_pember']);
+const BEHIND = new Set(['p68_pember', 'vesk']);   // (Vesk after a "repair" verdict: behind the water counter, a 0.77 m gap to the wall, by design; the coordinator 13.12: leave it)
 // the island's residents on their rounds (principal68s3.js; not chapter 17-18's cast): judged only for standing under the
 // ground; what else the snapshot shows of them (mid-step on a stair, at a counter of their own) is printed, not judged
 const CAST = new Set(['p68_hessa', 'p68_lio', 'p68_merrow', 'p68_lock', 'p68_guard', 'p68_pember']);
@@ -243,6 +246,47 @@ if (PARTS.includes('letter')) {
   check('LETTER: nothing of chapter 17 before he steps out; out of the house the flare is taken as seen; back in, the envoy has come (the knock)', !r.before.flare && !r.before.envoy && r.flare && r.morning, r);
   check('LETTER: the envoy stands in the house on its floor; talked to, he gives the letter under the two seals', !!r2.envoy && Math.abs(r2.envoy.off) < 0.06 && !r2.envoy.solid && r2.talk.r === 'talked' && r2.letter, r2);
   check('LETTER: a star leads to Citadel\'s ferry, and the envoy waits on the quay', r2.ferry && r2.stars.some(([x, z]) => Math.hypot(x - r2.ferry[0], z - r2.ferry[1]) < 6) && !!r2.envoyOut, r2);
+}
+
+// ---------------------------------------------------------------- FIXES / OLD: this task's changes, and the switch
+// one probe for both builds: the guards' morning places, the Library in three states, the joint's prompt
+async function fixProbe() {
+  const out = {};
+  await stage('staged-c18-morning', 'p68_embassy');
+  out.guards = await ev(() => { const R = game.room, o = R.npcSpots?.speaker || { x: R.center?.x ?? 6100, z: (R.center?.z ?? -2400) }; return ['vc_guard', 'c18_guard'].map((id) => { const n = game.npcs.find((m) => m.def.id === id && m.present); return n ? { id, x: T.f2(n.pos.x), z: T.f2(n.pos.z), feet: T.at(id) } : { id, gone: true }; }); });
+  const lib = () => ev(() => game.regions.built('p68_library')?.p68lib?.state ?? null);
+  await stage('staged-c17-mid', 'p68_library', { p68_shelter: true }); out.libMid = await lib();
+  // (the list written while he stands there: the look follows at once, as ch17restore's apply() runs after each change)
+  out.libLive = await ev(() => { const G = game; G.flags.c17_wl_done = true; G.story.cur.c17.rs.apply(); return G.regions.built('p68_library').p68lib.state ?? null; });
+  await stage('staged-c17-done', 'p68_library', { p68_shelter: true }); out.libDone = await lib();
+  await stage('staged-c18-repair', 'p68_library'); out.libNone = await lib();
+  await stage('staged-c17-open', 'p68');
+  out.joint = await ev(() => { const G = game, h = G.hero, f = G.flags, S = G.story.cur.c17.heat.L.sites, o = {};
+    const stand = () => { h.pos.set(S.jointAt.x, G.physics.groundAt(S.jointAt.x, S.jointAt.z, 80), S.jointAt.z + 0.05); h.angle = Math.atan2(S.joint.x - h.pos.x, S.joint.z - h.pos.z); h.vy = 0; h.onGround = true; h.resetMotion?.(); T.run(0.4); return G.findInteractable()?.kind ?? null; };
+    o.prompt = stand(); P.tap('KeyE', 0.1); o.closeup = !!G.closeup613; o.state1 = G.state;
+    if (o.closeup) { o.title = G.closeup613.def.title === 'c17_cu_joint_title'; P.cuClose(); T.run(0.3); o.afterEsc = { state: G.state, h1: !!f.c17_h1 };
+      stand(); P.tap('KeyE', 0.1); o.again = !!G.closeup613; const n0 = T.said.length; P.cu(0, 1); for (let i = 0; i < 30 && (G.hero.actT > 0 || G.closeup613); i++) G.step(0.1); P.settle(); T.run(0.5); o.said = T.said.slice(n0).map((x) => x[1]); }
+    else { const n0 = T.said.length; for (let i = 0; i < 30 && G.hero.actT > 0; i++) G.step(0.1); P.settle(); T.run(0.5); o.said = T.said.slice(n0).map((x) => x[1]); }
+    o.h1 = !!f.c17_h1; o.heat = f.c17_heat; o.end = G.state; o.open = !!G.closeup613; return o; });
+  return out;
+}
+const clearOfBenches = (g) => !g.gone && g.feet && !g.feet.body && Math.abs(g.feet.off) < 0.06;
+if (PARTS.includes('fixes')) {
+  const v = await fixProbe(); console.log('FIXES', JSON.stringify(v));
+  check('FIXES the hearing\'s morning: both guards stand on the floor with the body clear of the benches', v.guards.every(clearOfBenches), v.guards);
+  check('FIXES the Library with the families in (chapter 8), the list not yet written: the bedrolls, no marks', v.libMid && v.libMid.beds && !v.libMid.marks, v.libMid);
+  check('FIXES the list written while he is there: the bedrolls give way to their marks at once', v.libLive && !v.libLive.beds && v.libLive.marks, v.libLive);
+  check('FIXES the Library after chapter 17, loaded: the marks, no bedrolls; a save where the families never came in: neither', v.libDone && !v.libDone.beds && v.libDone.marks && v.libNone && !v.libNone.beds && !v.libNone.marks, { done: v.libDone, none: v.libNone });
+  check('FIXES the column\'s joint: E opens its close-up (its title shown); Esc leaves it as found, in play', v.joint.prompt === 'c17h_joint' && v.joint.closeup && v.joint.title && v.joint.afterEsc?.state === 'play' && !v.joint.afterEsc.h1, v.joint);
+  check('FIXES the joint turned in the close-up: the screen closes, the hand on it, c17_h1, the step moves on, Twinsen\'s line, play', v.joint.again && v.joint.h1 && v.joint.heat === 2 && v.joint.said.includes('c17_ht_1') && v.joint.end === 'play' && !v.joint.open, v.joint);
+}
+if (PARTS.includes('old')) {
+  const h = await load('staged-c17-mid', '&ch1718polish=old');
+  is('OLD ?ch1718polish=old: the same staged save loads on the island, in play', h, (v) => v.state === 'play' && v.room === 'p68');
+  const v = await fixProbe(); console.log('OLD', JSON.stringify(v));
+  check('OLD the guards at their old places (1.6, 3.05 and 1.45, 3.7 from the lectern\'s line), as before', v.guards.length === 2 && v.guards.every((g) => !g.gone) && !v.guards.every(clearOfBenches), v.guards);
+  check('OLD the Library keeps the bedrolls after the list; no marks in any state', [v.libMid, v.libLive, v.libDone].every((x) => x && x.beds && !x.marks) && v.libNone && !v.libNone.beds && !v.libNone.marks, { mid: v.libMid, live: v.libLive, done: v.libDone, none: v.libNone });
+  check('OLD the joint: E is the hand on it, no close-up; c17_h1 and his line', v.joint.prompt === 'c17h_joint' && !v.joint.closeup && v.joint.h1 && v.joint.said.includes('c17_ht_1'), v.joint);
 }
 
 await browser.close();

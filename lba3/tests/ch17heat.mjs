@@ -103,8 +103,9 @@ const cold = await ev(() => { const S = T.L().sites, it = T.stand(S.harbour, S.h
 is('before the joint: the junction\'s harbour wheel turns, the pipe is cold (one line, once); turned back, as found', cold, (v) => v.it?.kind === 'c17h_harb' && v.it.label === 'p_valve' && v.said.includes('c17_ht_cold') && v.after === 3 && !v.back.includes('c17_ht_cold') && v.hv === 1 && v.st.reach === 1);
 await ev(() => { const S = T.L().sites; T.stand(S.joint, S.jointAt); T.cam({ x: S.jointAt.x + 2.4, y: S.jointAt.y + 1.4, z: S.jointAt.z + 2.6 }, { x: S.jointAt.x - 0.2, y: S.jointAt.y - 0.1, z: S.jointAt.z }); T.run(1.2); });
 await shot('break1-before.jpg');
-const b1 = await ev(() => { const G = game, S = T.L().sites; G.camRig.override = null; const it = T.stand(S.joint, S.jointAt), said = T.press(); T.run(7);
-  return { it, said, f: T.flags(), st: T.L().state(), broken: !!G.scene.getObjectByName('heat17joint_broken')?.visible, mended: !!G.scene.getObjectByName('heat17joint_mended')?.visible, obj: T.obj(), stars: T.stars(), jn: { x: S.junction.x, z: S.junction.z },
+const b1 = await ev(() => { const G = game, S = T.L().sites; G.camRig.override = null; const it = T.stand(S.joint, S.jointAt); let cuJ = null; P.tap('KeyE', 0.1); if (G.closeup613) { cuJ = { title: document.querySelector('#closeup613, .closeup613, [class*=closeup]')?.textContent?.slice(0, 80) ?? true }; P.cu(0, 1); }   // (CH1718-POLISH: the joint's close-up first; its one turn is the act)
+  const n0 = T.said.length; for (let i = 0; i < 24 && G.hero.actT > 0; i++) G.step(0.1); P.settle(); for (let i = 0; i < 4; i++) G.step(0.1); const said = T.said.slice(n0); T.run(7);
+  return { it, said, cuJ, f: T.flags(), st: T.L().state(), broken: !!G.scene.getObjectByName('heat17joint_broken')?.visible, mended: !!G.scene.getObjectByName('heat17joint_mended')?.visible, obj: T.obj(), stars: T.stars(), jn: { x: S.junction.x, z: S.junction.z },
     // (CH1718-POLISH: with both threads open the Hint is the nearer thread's (epilogue.js hint, CH17-EVIDENCE): at the joint,
     //  by the Library's wall, that is the catalogue's; the heat's own is read where a player would ask for it, at the junction)
     hintAtJoint: T.hint(), hint: (T.stand({ x: S.junction.x + 1.6, z: S.junction.z + 0.6 }, S.junction), T.hint()) }; });
