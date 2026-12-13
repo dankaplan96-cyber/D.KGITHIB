@@ -876,7 +876,8 @@ export class Resident extends NPC {
   // and the step moved only x and z: Sefna, at her washing line on Kesh's slope (the core chapter), worked 0.2 m in the
   // air. On the way and at the place the feet follow the ground under them (looked for from just above the feet, so a
   // deck or a floor stays the surface). `?desertbreak=old`: the slot's height all the way.
-  stepFeet() { const P = this.game.physics, y = P.groundAt(this.pos.x, this.pos.z, this.pos.y + 0.3); if (y > -1e8 && Math.abs(y - this.pos.y) <= 0.3) this.pos.y = y; }
+  // (kept within 4 cm of it, not snapped: a rise of a hand's width under a cart's step stays as the hands' layer planned it — tests/work-step.mjs)
+  stepFeet() { const P = this.game.physics, y = P.groundAt(this.pos.x, this.pos.z, this.pos.y + 0.3); if (y > -1e8 && Math.abs(y - this.pos.y) <= 0.3) this.pos.y = clamp(this.pos.y, y - 0.04, y + 0.04); }
   dwellTick(dt, s) {
     const h = this.game.hero;
     if (this.stepTick(dt, s)) return;

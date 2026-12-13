@@ -1,10 +1,11 @@
 PASS A the Hacienda bar's old wise man stands on the roof's deck (his feet on the support under him), the parapet its own walls a step over the deck; talked to from the path below 
 PASS B the School valley north of the cemetery: no sand face over the walkable slope (1.1) on the strip and the bank over it; walked up the bank from the strip and back down by held keys, no stuck point 
-INFO CAM {"counterSouth":{"settled":3.1,"min":3.1,"under":0.51,"fadeMin":1},"frontEast":{"settled":10.7,"min":10.7,"under":0,"fadeMin":1},"bazaarSouth":{"settled":10.7,"min":10.7,"under":0,"fadeMin":1},"frontWest":{"settled":10.7,"min":10.7,"under":0,"fadeMin":1},"awnings":[true,true],"trestles":true}
+INFO CAM {"counterSouth":{"settled":3.1,"min":3.1,"under":0.51,"fadeMin":1},"frontEast":{"settled":10.7,"min":10.7,"under":0,"fadeMin":1},"bazaarSouth":{"settled":10.7,"min":10.7,"under":0,"fadeMin":0.25},"frontWest":{"settled":10.7,"min":10.7,"under":0,"fadeMin":1},"awnings":[true,true],"trestles":true}
 PASS C the follow camera at the café and the bazaar (by held keys): along the café's front and out of the bazaar it keeps 6 m or more from his head (it fell to 3.4 and 3.2 m); out from the café's counter, with the café behind him, the house itself behind him: under 5 m for at most 60% of the walk (it stayed in for 97%; measured 42-51%) 
-PASS C2 the bazaar's canvases their own meshes, fading while they cut the line to him; the trestles' solid as before 
+PASS C2 the bazaar's canvases their own meshes, fading while they hide his shoulders (stood before the middle pole); the trestles' solid as before 
 PASS D every door into a room on the island (12), from just outside it: in, out on open ground he walks from, straight back in 
 PASS E1 an old save standing where any polish pass's new solid stands now is moved to open ground (the island's saneSpot) 
+PASS E3 a save beside a new solid that the island now keeps where it was saved: on the floor there, and he walks off it 
 PASS E2 Save & quit on the eased bank and under the café's awning, then Continue (the real reload): there, on the floor, free to walk 
 PASS F death in the square, then Retry: back on the island, alive, walking 
 PASS no stuck point on any held-key walk 
@@ -12,10 +13,9 @@ INFO G {"wet":{"phase":"wet","bad":[],"n":36,"cam":{"settled":10.7,"min":10.7,"u
 PASS G second visits (the pump freed; chapter 5, base-07; the late Desert, base-13-desert; the core chapter, base-15, Sefna stepping to her line on the slope): everyone present on the island stands on the ground or floor under them, nobody inside a solid; the café's front keeps its camera 
 PASS H ?desertbreak=old: as before (the sage 0.53 m under the bar's box, the valley's face over 1.5 a metre, the bazaar's canvases in the batch, its camera pulled in) 
 --- verdict (tests/README.md "Reading a verdict") ---
-functional: 11 passed, 0 failed
+functional: 12 passed, 0 failed
 errors:     none
 resources:  no required file missing, 0 optional
 visual:     0 capture(s) written for review, not judged here
 VERDICT: PASS
 ALL PASSED
-EXIT 0
