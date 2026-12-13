@@ -116,9 +116,10 @@ export class Network extends ChapterBase {
     //  light of the pool), shown from the dome's station on: signs)
     if (CP16 && M?.group && M.observatory && this.once('dome-sign')) {
       const o = M.observatory, y = gy(o.x, o.z), grp = new THREE.Group();
-      const core = new THREE.Mesh(new THREE.SphereGeometry(0.32, 12, 8), new THREE.MeshBasicMaterial({ color: '#8af4ff', fog: false })); grp.add(core);
+      const core = new THREE.Mesh(new THREE.SphereGeometry(0.5, 12, 8), new THREE.MeshBasicMaterial({ color: '#8af4ff', fog: false })); grp.add(core);
       const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.07, 1.5, 6), new THREE.MeshStandardMaterial({ color: '#4a4c54', roughness: 0.6, metalness: 0.5 })); mast.position.y = -0.9; grp.add(mast);
-      const halo = glowSprite('#5ae8ff', 3.4, 0.55); halo.material.fog = false; grp.add(halo);
+      // (follow-up 13.12: from Lhar's square, 84 m off at noon, the 3.4 m halo could not be picked out: a wider one and a bright heart)
+      for (const [c, size, op] of [['#5ae8ff', 6.5, 0.85], ['#e8feff', 2.6, 1]]) { const halo = glowSprite(c, size, op); halo.material.fog = false; grp.add(halo); }
       this.domeSign = put(grp, M.group, o.x, y + 1.6, o.z, 0); this.signs();
     }
     // (Citadel's: 7 m south of the landing, its nose to the south (a little west, clear of the bush at its east side),

@@ -33,6 +33,7 @@ const head = await ev(({ scene, home, flags }) => { const G = game, S = G.story;
   else if (scene) { G.regions.ensure(scene, 'shots'); if (G.room?.id !== scene) G.enterRoom(scene, null, true, true); }
   S.refreshCast?.(); S.cur?.setupRoom?.(); G.step(0.4); P.settle(); G.step(0.4); P.settle();
   return { key: G.flags.chapterKey, room: G.room?.id ?? 'citadel', state: G.state }; }, { scene: SCENE, home: !!process.env.HOME1 || process.env.HOME === '1', flags: process.env.FLAGS ? JSON.parse(process.env.FLAGS) : null });
+if (process.env.SKY) await ev(async (sky) => { (await import('/src/engine/lightspec.js')).LS.sky.pin(sky); for (let i = 0; i < 40; i++) game.step(1 / 30); }, process.env.SKY);   // (SKY=noon|night: the sky pinned)
 console.log('HEAD', JSON.stringify(head));
 check('the save loads into the scene, in play', head.state === 'play' && (!SCENE || head.room === SCENE), head);
 if (process.env.NAMES) console.log('NAMES', JSON.stringify(await ev(async () => { const G = game, S = G.story, C = S.cur, f = (v) => +(+v).toFixed(2), p = (o) => (o && Number.isFinite(o.x) ? [f(o.x), f(o.z), ...(Number.isFinite(o.a) ? [f(o.a)] : [])] : null);

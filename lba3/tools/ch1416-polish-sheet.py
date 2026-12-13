@@ -1,4 +1,4 @@
-# python3 -I tools/ch1416-polish-sheet.py [audit|fixes]
+# python3 -I tools/ch1416-polish-sheet.py [audit|fixes|village]
 # CH1416-POLISH sheets (chapters 14-16 and the epilogue): captures/ch1416-polish/audit.jpg, the places and their links
 # as the audit found them (tests/ch1416-scan.mjs into scan/, tests/ch1416-polish-shots.mjs into probe/); and
 # captures/ch1416-polish/sheet-fixes.jpg, before/after (the same spots with QUERY=ch1416polish=old into before/, without
@@ -67,3 +67,14 @@ if what in ('fixes', 'all'):
         ('6. Citadel, the water office after Mira\'s talk (chapter 14): no way down to be seen / the trapdoor, open, E goes down', 'hatch.png'),
         ('7. Citadel, the lighthouse at noon, its station set (nearer): the lantern dark / the lantern signalling', 'lantern.png'),
         ('8. Hamalayi, the dome, its station set: no sign / the answer light on its mast', 'dome.png')])
+if what in ('village', 'all'):
+    # the dome's answer light from Lhar's square at noon (SKY=noon; tests/ch1416-polish-shots.mjs into village/): the
+    # camera at its place behind Twinsen on the square, turned to the dome 84 m off; the same frame's middle enlarged 4x
+    V = D + 'village/'
+    for side in ('before', 'after'):
+        p = V + 'lharLook-' + side + '.png'
+        if os.path.exists(p): Image.open(p).convert('RGB').crop((420, 232, 620, 345)).resize((960, 540), Image.LANCZOS).save(V + 'lharCrop-' + side + '.png')
+    grid('sheet-village.jpg', 'CH1416-POLISH: the dome\'s answer light from Lhar\'s square, noon, its station set' + T, [
+        ('The square in Lhar, the camera turned to the dome (84 m)', [('before (?ch1416polish=old)', 'village/lharLook-before.png'), ('after (default)', 'village/lharLook-after.png')]),
+        ('The same frames, their middle enlarged 4x', [('before', 'village/lharCrop-before.png'), ('after', 'village/lharCrop-after.png')]),
+        ('From the ridge path (52 m) and by the dome', [('the ridge path, before', 'village/pathLook-before.png'), ('the ridge path, after', 'village/pathLook-after.png'), ('by the dome, after', 'village/near-after.png'), ('the square as the game frames it (the dome is behind the camera\'s top edge)', 'village/lhar-after.png')])], cols=2, W=640, H=360)
