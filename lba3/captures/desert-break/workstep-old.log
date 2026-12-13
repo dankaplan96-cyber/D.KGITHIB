@@ -1,0 +1,19 @@
+PASS the resident reaches the cart twice on his round (crates → cart → crates → cart) {"anim":"setDown","events":[],"visits":[{"t0":9.4,"stoodAtSlot":33,"stepped":0.28,"workFrames":14,"worstGap":0.019,"inCollider":0,"feet":0.045,"backTo":0.025,"talk":{"stoodStill":0,"turned":2.35,"anim":"idle"},"leftFrom":0,"t1":20.4},{"t0":46,"stoodAtSlot":1,"stepped":0.28,"workFrames":6,"worstGap":0.004,"inCollider":0,"feet":0.063,"backTo":0.031,"talk":null,"leftFrom":0,"t1":53.4}],"hopAt":"walk at grum_crates t 28.0","t":53,"biggestHop":0.04,"log":["2.0 plan → grum_cart","11.7 at grum_cart","15.5 talk","22.7 plan → grum_crates","32.4 at grum_crates","38.8 plan → grum_cart","48.4 at grum_cart","55.7 plan → grum_crates"],"need":true}
+PASS first visit: stood down at the slot (nothing in reach), then a step up of under a metre {"t0":9.4,"stoodAtSlot":33,"stepped":0.28,"workFrames":14,"worstGap":0.019,"inCollider":0,"feet":0.045,"backTo":0.025,"talk":{"stoodStill":0,"turned":2.35,"anim":"idle"},"leftFrom":0,"t1":20.4}
+PASS stepped up he works with his hand on the cart (within 5 cm), feet on the ground, outside every collider {"v1":{"t0":9.4,"stoodAtSlot":33,"stepped":0.28,"workFrames":14,"worstGap":0.019,"inCollider":0,"feet":0.045,"backTo":0.025,"talk":{"stoodStill":0,"turned":2.35,"anim":"idle"},"leftFrom":0,"t1":20.4},"v2":{"t0":46,"stoodAtSlot":1,"stepped":0.28,"workFrames":6,"worstGap":0.004,"inCollider":0,"feet":0.063,"backTo":0.031,"talk":null,"leftFrom":0,"t1":53.4}}
+PASS talked to while stepped up: he stays where he is and turns to the hero {"stoodStill":0,"turned":2.35,"anim":"idle"}
+PASS he leaves from the slot (stepped back first), and the round goes on [0,0]
+PASS second visit: he steps up at once (no standing at the slot first) {"t0":46,"stoodAtSlot":1,"stepped":0.28,"workFrames":6,"worstGap":0.004,"inCollider":0,"feet":0.063,"backTo":0.031,"talk":null,"leftFrom":0,"t1":53.4}
+PASS no jump: his biggest move in a frame is a walking step 0.04
+PASS the villager walks his round in the yard (the wheels and the cart reached) {"visits":[{"stop":"wheels","act":"reach","stepped":0,"workFrames":218,"worstGap":0.006,"inCollider":0,"stood":20,"leftFrom":0.116},{"stop":"cart","act":"setDown","stepped":0.18,"workFrames":6,"worstGap":0.008,"inCollider":0,"stood":0,"leftFrom":0.001},{"stop":"wheels","act":"reach","stepped":0,"workFrames":143,"worstGap":0.006,"inCollider":0,"stood":20,"leftFrom":0.118}],"mark":[4332.5,-39],"t":82,"biggestHop":0.027,"log":["56.5 at mark","62.8 at mark","84.5 at wheels","101.7 at cart","116.0 at mark","138.9 at wheels"]}
+PASS at each he ends with a hand on the thing (within 5 cm; stepped up where the stop is out of reach), outside every collider [{"stop":"wheels","act":"reach","stepped":0,"workFrames":218,"worstGap":0.006,"inCollider":0,"stood":20,"leftFrom":0.116},{"stop":"cart","act":"setDown","stepped":0.18,"workFrames":6,"worstGap":0.008,"inCollider":0,"stood":0,"leftFrom":0.001},{"stop":"wheels","act":"reach","stepped":0,"workFrames":143,"worstGap":0.006,"inCollider":0,"stood":20,"leftFrom":0.118}]
+PASS he goes on from the stop itself (stepped back first); no jump {"left":[0.116,0.001,0.118],"hop":0.027}
+--- verdict (tests/README.md "Reading a verdict") ---
+functional: 10 passed, 0 failed
+errors:     none
+resources:  no required file missing, 0 optional, 2 note
+  NOTE aborted (cancelled by the page or a navigation): http://localhost:8123/assets/voice-el/pack-project-6-989d5e6b.mp3
+  NOTE aborted (cancelled by the page or a navigation): http://localhost:8123/assets/voice-el/pack-pass-1-8b093b5a.mp3
+visual:     0 capture(s) written for review, not judged here
+VERDICT: PASS
+ALL PASSED
