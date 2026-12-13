@@ -56,6 +56,9 @@ export const STUCK320_OLD = STUCK301_OLD || (typeof location !== 'undefined' && 
 // STUCK-320: the gap a placed piece leaves to a wall is either closed (under WALL_SHUT) or wide enough for Twinsen (his
 // 0.4 m radius twice, plus 0.1 m): between the two he is squeezed in and held (Citadel's boulder by a house corner)
 export const WALL_SHUT = 0.1, WALL_OPEN = 0.9;
+// PHYS-GRAZE (FEEDBACK-REGISTRY row 348; on by default, `?physgraze=old` as before): overlapAt reads a box's corner as
+// round, as _push does (below, at overlapAt)
+export const PHYSGRAZE = typeof location === 'undefined' || !/[?&]physgraze=old\b/.test(location.search);
 export const WATER_FLOOR = -0.35; // deeper than this counts as sea (blocked)
 export const MAX_SLOPE = 1.1;     // steepest walkable terrain (rise / run)
 export const BLOCK_LOW = 0.12;   // a `block` collider lower than this over the feet is stepped over (it is under them)
@@ -781,12 +784,17 @@ export class Physics {
 
   // How far a circle (x, z, r) with the feet at y reaches into the bricks that stop an actor there (the same bricks
   // move() pushes him out of); 0: clear of them all. (DEPOT-CORNER: a save made where he stood wedged, game.unwedge)
+  // PHYS-GRAZE: _inside is the box widened by r, a square corner; _push takes the corner as round. In the corner of
+  // that square beyond the round one (up to 0.41 r from the box's corner, clear of it) there is no push, and that read
+  // as a whole radius in: rounding the end of the chapter-17 stall's counter Twinsen "stood 0.4 m in a brick", and
+  // PINCH-1212 (actors.js) let him through Ondine behind it. No push is no overlap: 0 there. Any real overlap as before
   overlapAt(x, z, y, r) {
     let worst = 0;
     for (let ni = 0, NL = this.near(x, z); ni < NL.length; ni++) { const c = NL[ni];
       if (!this.stops(c, y) || !this._inside(c, x, z, r)) continue;
       const push = this._push(c, x, z, r);
-      worst = Math.max(worst, push ? Math.hypot(push.x, push.z) : r);
+      if (push) worst = Math.max(worst, Math.hypot(push.x, push.z));
+      else if (!PHYSGRAZE) worst = Math.max(worst, r);
     }
     return worst;
   }
