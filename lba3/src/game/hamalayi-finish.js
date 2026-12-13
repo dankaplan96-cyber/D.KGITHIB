@@ -16,6 +16,7 @@ import { ROCK_EDGE } from '../engine/terrain.js';
 import { MM, driftGeo } from './props-mountain.js';
 import { pm, tm, ctex, Batch, bbox } from './kit.js';
 import { SWEEP318 } from '../engine/sweep318.js';
+import { HR, hamaRiverWater } from './hamariver.js';   // (HAMA-RIVER: the gorge river's water; ?hamariver=old)
 import { HP1 } from './hamapolish1.js';   // (HAMA-POLISH-1 H3: the river's east end under an ice shelf; ?hamapolish1=old)
 
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -410,11 +411,16 @@ export function gorgeRiver(env) {
   const X0 = -112, X1 = 112, step = 2;
   const xs = []; for (let x = X0; x <= X1; x += step) xs.push(x);
   const strip = (hwf, y, dz = (x) => 0) => ribbonGeo(xs.map((x) => [x, zc(x) + dz(x)]), (i) => hwf(xs[i]), () => 0, y, '#ffffff');
-  const flowM = new THREE.MeshStandardMaterial({ color: '#7ac0e0', roughness: 0.12, metalness: 0.05 });
-  const water = new THREE.Mesh(strip(() => 4.2, 0.7), flowM); water.name = 'hriver'; water.receiveShadow = true; group.add(water);
-  const chanM = pm('#5ba4cc', 0.1, { metalness: 0.05 });
-  const chan = new THREE.Mesh(strip((x) => 1.7 + 0.5 * Math.sin(x * 0.11) , 0.715, (x) => 0.35 * Math.sin(x * 0.07 + 1)), chanM); chan.name = 'hchannel'; chan.receiveShadow = true; group.add(chan);
-  let ft = 0; updaters.push((dt) => { ft += dt; flowM.color.setHSL(0.55, 0.55, 0.66 + Math.sin(ft * 2) * 0.02); });
+  // (HAMA-RIVER: the flat ribbon, the channel's band, the dashes and the white shore strips are `?hamariver=old`'s; by
+  //  default the water is hamariver.js's one mesh, built at the end, when what stands in it is known: `wet`)
+  let water = null; const wet = [];
+  if (!HR) {
+    const flowM = new THREE.MeshStandardMaterial({ color: '#7ac0e0', roughness: 0.12, metalness: 0.05 });
+    water = new THREE.Mesh(strip(() => 4.2, 0.7), flowM); water.name = 'hriver'; water.receiveShadow = true; group.add(water);
+    const chanM = pm('#5ba4cc', 0.1, { metalness: 0.05 });
+    const chan = new THREE.Mesh(strip((x) => 1.7 + 0.5 * Math.sin(x * 0.11) , 0.715, (x) => 0.35 * Math.sin(x * 0.07 + 1)), chanM); chan.name = 'hchannel'; chan.receiveShadow = true; group.add(chan);
+    let ft = 0; updaters.push((dt) => { ft += dt; flowM.color.setHSL(0.55, 0.55, 0.66 + Math.sin(ft * 2) * 0.02); });
+  }
   // shoreline: where the bank passes 0.74, each side, every 2 m
   const shore = (x, s) => { const c = zc(x); let d = 0.8; while (d < 5.5 && H(x, c + s * d) < 0.74) d += 0.15; return d; };
   // ripples: dashes of pale water in the channel, one 8 m period repeated, the mesh slid downstream by whole periods
@@ -426,8 +432,11 @@ export function gorgeRiver(env) {
       rip.push(ribbonGeo(pts, (i) => 0.045 + 0.05 * Math.sin(Math.PI * i / 4), () => 0, 0.735, '#ffffff'));
     }
   }
-  const ripM = pm('#d6eefa', 0.12); const ripples = new THREE.Mesh(mergePlain(rip), ripM); ripples.name = 'hripples'; group.add(ripples);
-  let rt = 0; updaters.push((dt) => { rt = (rt + dt * 0.9) % PER; ripples.position.x = rt; });
+  // (HAMA-RIVER: the loop above still draws its 21 numbers, so the stones and shelves stay where they were)
+  if (!HR) {
+    const ripM = pm('#d6eefa', 0.12); const ripples = new THREE.Mesh(mergePlain(rip), ripM); ripples.name = 'hripples'; group.add(ripples);
+    let rt = 0; updaters.push((dt) => { rt = (rt + dt * 0.9) % PER; ripples.position.x = rt; });
+  }
   // banks: stones, foam, ice shelves
   const B = new Batch(group, { cast: false });
   const stoneM = tm('stone', { color: '#8f8c86' }), shelfM = pm('#dcf0fb', 0.2), foamM = MM.snow();
@@ -435,22 +444,22 @@ export function gorgeRiver(env) {
   const foam = [];
   for (const s of [-1, 1]) for (let x = X0 + 2; x < X1 - 2; x += 1.2 + r() * 2.2) {
     const d = shore(x, s), c = zc(x); if (d > 5.2) continue;
-    if (r() < 0.62) { const sz = 0.16 + r() * 0.36; B.add(stone, stoneM, x, 0.7 + sz * 0.12, c + s * (d - 0.15 - r() * 0.4), r(), r() * 6, r(), sz * (0.9 + r() * 0.5), sz, sz); }
+    if (r() < 0.62) { const sz = 0.16 + r() * 0.36, stz = c + s * (d - 0.15 - r() * 0.4); B.add(stone, stoneM, x, 0.7 + sz * 0.12, stz, r(), r() * 6, r(), sz * (0.9 + r() * 0.5), sz, sz); wet.push({ type: 'cyl', x, z: stz, r: sz * 0.9, wake: sz * 2.2 }); }
     // (FEET-66: an ice shelf is walked on: a floor at its drawn top, 0.805; before, he stood on the bank or the river bed
     //  under it, his feet 7-24 cm into the ice. The draws in the same order as before)
-    if (r() < 0.45) { const len = 1.4 + r() * 2.6, wd = 0.5 + r() * 0.5, sz = c + s * (d - wd * 0.35), ry = (r() - 0.5) * 0.5; B.add(bbox(len, 0.12, wd, 0.05, 1), shelfM, x, 0.745, sz, 0, ry, 0); col({ type: 'box', x, z: sz, hw: len / 2, hd: wd / 2, rot: ry, top: 0.805 }); }
+    if (r() < 0.45) { const len = 1.4 + r() * 2.6, wd = 0.5 + r() * 0.5, sz = c + s * (d - wd * 0.35), ry = (r() - 0.5) * 0.5; B.add(bbox(len, 0.12, wd, 0.05, 1), shelfM, x, 0.745, sz, 0, ry, 0); col({ type: 'box', x, z: sz, hw: len / 2, hd: wd / 2, rot: ry, top: 0.805 }); wet.push({ type: 'box', x, z: sz, hw: len / 2, hd: wd / 2, rot: ry, k: 0.62, reach: 0.2 }); }
     if (r() < 0.8) { const len = 0.8 + r() * 2.2; const pts = []; for (let i = 0; i <= 3; i++) { const xx = x + len * i / 3; pts.push([xx, zc(xx) + s * (shore(xx, s) - 0.12)]); } foam.push(ribbonGeo(pts, (i) => 0.1 + 0.07 * Math.sin(Math.PI * i / 3), () => 0, 0.74, '#ffffff')); }
   }
   // floes: pale slabs jammed against the stones and along the channel
   // (FEET-66: a floe floats: he wades round it, as round the boulders: a low block (never stood on) to its drawn edge; before,
   //  he walked through it. Its top 1.3: a block within 12 cm of his feet is stepped over (physics BLOCK_LOW), and from a
   //  shelf (0.805) the floe's own 0.85 would be; the ball passes over it. The draws in the same order as before)
-  for (let i = 0; i < 12; i++) { const x = -70 + r() * 140, o = (r() - 0.5) * 3.2, w = 0.9 + r() * 1.2, dd = 0.7 + r() * 0.8, ry = r() * 3, rz = (r() - 0.5) * 0.05; B.add(bbox(w, 0.16, dd, 0.06, 1), shelfM, x, 0.77, zc(x) + o, 0, ry, rz); col({ type: 'box', x, z: zc(x) + o, hw: w / 2, hd: dd / 2, rot: ry, top: 1.3, block: true, seeThrough: true, noBall: true }); }
+  for (let i = 0; i < 12; i++) { const x = -70 + r() * 140, o = (r() - 0.5) * 3.2, w = 0.9 + r() * 1.2, dd = 0.7 + r() * 0.8, ry = r() * 3, rz = (r() - 0.5) * 0.05; B.add(bbox(w, 0.16, dd, 0.06, 1), shelfM, x, 0.77, zc(x) + o, 0, ry, rz); wet.push({ type: 'box', x, z: zc(x) + o, hw: w / 2, hd: dd / 2, rot: ry, k: 0.5, reach: 0.16 }); col({ type: 'box', x, z: zc(x) + o, hw: w / 2, hd: dd / 2, rot: ry, top: 1.3, block: true, seeThrough: true, noBall: true }); }
   // three boulders mid-stream (a foam ring each) near the tree bridge's reach and west of it, off the channel's line
   for (const [x, o, rad] of [[-24, 1.7, 0.62], [14, -1.5, 0.55], [-48, -1.8, 0.5]]) {
     const z = zc(x) + o; B.add(stone, stoneM, x, 0.7 + rad * 0.3, z, 0.2, r() * 6, 0.1, rad * 1.1, rad * 1.15, rad);
     const pts = []; for (let i = 0; i <= 12; i++) { const a = i / 12 * Math.PI * 2; pts.push([x + Math.cos(a) * (rad * 1.35), z + Math.sin(a) * (rad * 1.35)]); }
-    foam.push(ribbonGeo(pts, () => 0.09, () => 0, 0.745, '#ffffff'));
+    foam.push(ribbonGeo(pts, () => 0.09, () => 0, 0.745, '#ffffff')); wet.push({ type: 'cyl', x, z, r: rad * 1.05, wake: 2.6 });
     col({ type: 'cyl', x, z, r: rad * 0.9, top: 0.7 + rad, noStand: true, seeThrough: true });
   }
   // (HAMA-POLISH-1 H3: at the gorge's east end the flat water ran into the ramp up (heightFn: x > 36) in one straight line
@@ -463,7 +472,7 @@ export function gorgeRiver(env) {
     for (let k = 0; k < 6; k++) {
       const o = -4.6 + k * 1.84 + (q() - 0.5) * 0.3, x0 = 34.8 + q() * 2.4, len = 40.4 - x0, x = x0 + len / 2, wd = 2.1 + q() * 0.3, ry = (q() - 0.5) * 0.3, top = 0.76 + k * 0.006, z = zc(x) + o;
       B.add(bbox(len, 0.2, wd, 0.06, 1), shelfM, x, top - 0.1, z, 0, ry, 0);
-      col({ type: 'box', x, z, hw: len / 2, hd: wd / 2, rot: ry, top });
+      col({ type: 'box', x, z, hw: len / 2, hd: wd / 2, rot: ry, top }); wet.push({ type: 'box', x, z, hw: len / 2, hd: wd / 2, rot: ry, k: 0.85, reach: 0.3 });
       // (the bed under the water is as low as 0.14 where he wades: a ledge of the shelf under the surface before its edge,
       //  top 0.5, half way up, hidden by the water as the bed is; 0.2 m under the slab's edge: where the two only met,
       //  physics' 5 cm inner margins left a seam of river bed between them, down which he dropped and was pushed back)
@@ -473,11 +482,12 @@ export function gorgeRiver(env) {
     // and three pieces broken off it, drifting just below, wide of the middle (a lane up the ramp kept): floes, walked round
     for (const [x, o] of [[32.6, -2.6], [33.8, 2.2], [31.4, 3.1]]) {
       const w = 0.9 + q() * 0.6, dd = 0.7 + q() * 0.5, ry = q() * 3;
-      B.add(bbox(w, 0.16, dd, 0.06, 1), shelfM, x, 0.77, zc(x) + o, 0, ry, (q() - 0.5) * 0.05);
+      B.add(bbox(w, 0.16, dd, 0.06, 1), shelfM, x, 0.77, zc(x) + o, 0, ry, (q() - 0.5) * 0.05); wet.push({ type: 'box', x, z: zc(x) + o, hw: w / 2, hd: dd / 2, rot: ry, k: 0.5, reach: 0.16 });
       col({ type: 'box', x, z: zc(x) + o, hw: w / 2, hd: dd / 2, rot: ry, top: 1.3, block: true, seeThrough: true, noBall: true });
     }
   }
   B.build();
-  if (foam.length) { const f = new THREE.Mesh(mergePlain(foam), foamM); f.name = 'hfoam'; f.castShadow = false; f.receiveShadow = true; group.add(f); }
+  if (HR) { const w = hamaRiverWater({ group, H, zc, X0, X1, solids: wet }); water = w.water; updaters.push(w.update); }
+  else if (foam.length) { const f = new THREE.Mesh(mergePlain(foam), foamM); f.name = 'hfoam'; f.castShadow = false; f.receiveShadow = true; group.add(f); }
   return { water };
 }

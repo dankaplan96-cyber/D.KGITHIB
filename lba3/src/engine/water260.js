@@ -229,6 +229,9 @@ void main(){
 // a tileable web of cell edges (Voronoi F2 − F1), 128 × 128: the caustics' pattern (red); WATER-265: in green and blue
 // the ripples' normal (x, z; 0.5 flat), the slope of a sum of waves whose whole numbers of crests across the tile keep
 // it tileable (one texture still: the deep water's ripples and light read the same two texels as nothing else)
+// (HAMA-RIVER: the one ripple texture, for another water that wants the sea's ripples: hamariver.js)
+let _caus = null;
+export const rippleTexture = () => _caus || (_caus = causticTexture());
 function causticTexture() {
   const S = 128, G = 8, data = new Uint8Array(S * S * 4);
   let seed = 260; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
@@ -385,7 +388,7 @@ W260.build = (env, WATER_VS, terrain = null, PAL = null) => {
   //  reaches both materials — plus its own: today's material never sees the caustics' texture, so Low uploads nothing new)
   const U = W260.U = { ...env.waterU };
   Object.assign(U, {
-    uCaus: { value: causticTexture() }, uW1: { value: new THREE.Vector4(1, 0, 0, 0) }, uW2: { value: new THREE.Vector4(1, RIPPLE, 0, 0) },
+    uCaus: { value: rippleTexture() }, uW1: { value: new THREE.Vector4(1, 0, 0, 0) }, uW2: { value: new THREE.Vector4(1, RIPPLE, 0, 0) },
     uGlit: { value: new THREE.Vector4(0, 1, 0, 0) }, uGlitC: { value: new THREE.Color(0, 0, 0) }, uZen: { value: new THREE.Color(0, 0, 0) }, uSunC: { value: new THREE.Color(0, 0, 0) },
     uEdge: { value: new THREE.Vector4(0, 0, 1, 0) },
   });
