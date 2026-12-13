@@ -25,6 +25,7 @@ import { MAT, rbox, plane, cyl, sphere, lathe, torus, canvasTex, Kit } from './p
 import * as P from './props.js';
 import { occOf } from '../engine/occlude.js';
 import { cut203 } from './clutter203.js';   // (P203 CLUTTER-203)
+import { OW, pondWater } from './oldwater.js';   // (OLD-WATER: the pond's water; ?oldwater=old the flat disc)
 
 const PUMP = { x: -42.0, z: 65.0 };
 const GARDEN = { x: -60.0, z: 83.5 };   // (west of the house, where the ground is flat)
@@ -176,8 +177,11 @@ export function buildTownLife(root, physics, W) {
     // the pond: a stone rim round a disc of water, a toy sail on it
     const r = 1.5;
     k.add(lathe([[r - 0.05, 0], [r + 0.25, 0], [r + 0.25, 0.22], [r - 0.05, 0.22]], 24), MAT.stone('grey', 1), x, y, z);
-    const pond = new THREE.Mesh(new THREE.CircleGeometry(r - 0.05, 24), new THREE.MeshStandardMaterial({ color: '#5aa0c8', roughness: 0.08, metalness: 0.1 }));
-    pond.rotation.x = -Math.PI / 2; pond.position.set(x, y + 0.14, z); g.add(pond);
+    // (OLD-WATER: the water a shallow bowl in the gorge river's kind, oldwater.js; `?oldwater=old` the flat blue disc)
+    const pw = OW ? pondWater({ x, z }, r - 0.05, y + 0.14) : null;
+    const pond = new THREE.Mesh(new THREE.CircleGeometry(r - 0.05, 24), pw ? pw.mat : new THREE.MeshStandardMaterial({ color: '#5aa0c8', roughness: 0.08, metalness: 0.1 }));
+    pond.rotation.x = -Math.PI / 2; pond.position.set(x, y + 0.14, z); pond.name = 'garden pond'; g.add(pond);
+    if (pw) W.updaters.push(pw.update);
     // (WAVE4 H-9: the toy boat its own group, so Arthur's boat of story/wave4.js takes its place: wave4world.js)
     { const tb = new THREE.Group(); tb.name = 'toy boat'; g.add(tb); const tk = new Kit(tb); tk.at(x + 0.4, y + 0.14, z - 0.2, 0.6, () => P.toyBoat(tk)); tk.flush(); L.toyBoat = tb; }
     physics.add({ type: 'cyl', x, z, r: r + 0.2, top: y + 0.6, noStand: true });

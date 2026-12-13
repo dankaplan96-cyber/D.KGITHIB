@@ -24,6 +24,8 @@ import { textures, cloneTex } from '../../engine/textures.js';
 import { fbm, smoothstep } from '../../engine/math.js';
 import { tm } from '../kit.js';
 import { seaTinted } from '../../engine/lightsky.js';
+import { rippleTexture } from '../../engine/water260.js';
+import { OW } from '../oldwater.js';   // (OLD-WATER: the ripples, not the painted texture; ?oldwater=old as it was)
 
 export const SEA_WY = 0;
 const BED = { half: 128, n: 256 };        // the height texture: 1 m a texel over ±128 m
@@ -110,6 +112,27 @@ void main(){
   #include <colorspace_fragment>
   #include <fog_fragment>
 }`;
+// OLD-WATER (registry row 354; `?oldwater=old` the shader above as it was): the painted sea texture's light and dark no
+// longer scale the colour at all times (×0.62–1.47, its blotches and crests drifting over the whole sea — the texture
+// row 78 took off Citadel's sea). The same two reads go to the sea's ripple texture (water260.js rippleTexture, the gorge
+// river's and Citadel's): its ripples tilt the normal (the haze and the glint ripple with it) and shade the colour a
+// little, about the painted texture's mean, so the water keeps its brightness. No read added; the gardens' channels and
+// basins (gardens.js waterMat) take it with the rest of this shader.
+const SEA_L = 0.255;   // (the painted texture's mean light, as the old line weighs it: the colour's mean factor kept)
+const OLD_RIP = `  vec2 suv = vWorld.xz * 0.05;
+  vec3 s1 = texture2D(uSea, suv + vec2(uTime * 0.010, uTime * 0.006)).rgb;
+  vec3 s2 = texture2D(uSea, suv * 1.7 + vec2(-uTime * 0.007, uTime * 0.011)).rgb;
+  float seaL = dot((s1 + s2) * 0.5, vec3(0.3, 0.55, 0.15));   // (the painted texture's light and dark only: the colour is Ballastra's)
+  vec3 V = normalize(cameraPosition - vWorld);
+  vec3 nrm = normalize(vNormal);`;
+const NEW_RIP = `  vec2 rp = vWorld.xz * 0.085;
+  vec4 r1 = texture2D(uRip, rp + vec2(uTime * 0.016, uTime * 0.010));
+  vec4 r2 = texture2D(uRip, rp * 1.71 + vec2(-uTime * 0.012, uTime * 0.019) + 0.41);
+  vec2 rip = (r1.gb - 0.5) + (r2.gb - 0.5) * 0.75;
+  float seaL = ${SEA_L.toFixed(3)} + dot(rip, vec2(0.07, 0.05)) + 0.04 * (r1.r * r2.r - 0.12);   // (the ripples' light and dark, and their web's, about the painted texture's mean)
+  vec3 V = normalize(cameraPosition - vWorld);
+  vec3 nrm = normalize(normalize(vNormal) + vec3(rip.x, 0.0, rip.y) * 0.12);`;
+const WATER_FS_354 = WATER_FS.replace(OLD_RIP, NEW_RIP).replace('uniform sampler2D uBed, uSea, uPic;', 'uniform sampler2D uBed, uSea, uPic, uRip;');
 
 // the bed's height texture (8 bits: -6 … +2 m) and the drawn bed's mesh
 function bedTexture() {
@@ -156,10 +179,11 @@ export function seaSetup(group, ox, oz, physics, { picture = null, picBox = [-60
     uPicBox: { value: new THREE.Vector4(ox + picBox[0], picBox[1], oz + picBox[2], picBox[3]) },
   }]);
   U.uBed.value = bedTexture(); U.uSea.value = sea; U.uPic.value = picture;
+  if (OW) U.uRip = { value: rippleTexture() };   // (OLD-WATER: the ripples' reads in place of the painted texture's)
   seaTinted(U);   // (ISLES-204: its colours follow Ballastra's hours; off: nothing)
   // (no picture: a fully clear one, so the shader has nothing to mirror)
   if (!picture) { const t = new THREE.DataTexture(new Uint8Array(4), 1, 1); t.needsUpdate = true; U.uPic.value = t; }
-  const mat = new THREE.ShaderMaterial({ uniforms: U, vertexShader: WATER_VS, fragmentShader: WATER_FS, transparent: true, fog: true, depthWrite: false });
+  const mat = new THREE.ShaderMaterial({ uniforms: U, vertexShader: WATER_VS, fragmentShader: OW ? WATER_FS_354 : WATER_FS, transparent: true, fog: true, depthWrite: false });
   mat.userData.noShadow = true;
   const plane = (w, d, seg) => { const g = new THREE.PlaneGeometry(w, d, seg[0], seg[1]); g.rotateX(-Math.PI / 2); return g; };
   const water = new THREE.Mesh(plane(640, 640, [100, 100]), mat);

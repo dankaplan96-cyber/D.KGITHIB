@@ -43,6 +43,7 @@ import * as P from './props.js';
 import { textures, cloneTex, stepMat } from '../engine/textures.js';
 import { pumpDoors, pumpExit } from './pumproom.js';
 import { WEDGE613 } from './wedge613.js';   // (WEDGE-613: the hall's barrels, rocks and dead lamp against its walls)
+import { OW, sewersWaterMat, sewersBake } from './oldwater.js';   // (OLD-WATER: the hall's water; ?oldwater=old the painted sea texture)
 import { S231, buildHall231, buildVault231, buildStreet231 } from './sewers231.js';   // (SEWERS-231: Fosse's sluice, on by default; ?sewers231=old: nothing of it built)
 
 export const SEWER_AT = { sewer: { x: 5800, z: 0 }, sewervault: { x: 5880, z: 0 }, sewerglobe: { x: 5960, z: 0 } };
@@ -206,16 +207,22 @@ function buildHall(scene, physics) {
   R.sounds = [{ kind: 'water', ...B.world(0, 2), r: 30, vol: 0.5 }];
 
   // ---- the water: one plane over the whole basin, drifting slowly
-  const wm = waterM();
+  // (OLD-WATER: the gorge river's kind of water, oldwater.js — deep in the open basin, paler along the stone's faces,
+  //  a foam line at them, two drifting ripple layers; baked once the hall's stone is all built, below. `?oldwater=old`:
+  //  the painted sea texture as it was)
+  const wm = OW ? sewersWaterMat() : waterM(), owRects = OW ? [] : null;
   let waterMesh;
-  { const g = new THREE.PlaneGeometry(W, D); g.rotateX(-Math.PI / 2); const m = waterMesh = new THREE.Mesh(g, wm); m.position.set(0, WY, 0); m.receiveShadow = true; B.group.add(m); }
-  wm.map.repeat.set(W / 6, D / 6);
-  R.updaters.push((dt, t) => { wm.map.offset.set(t * 0.012, t * 0.007); });
+  { const g = new THREE.PlaneGeometry(W, D); g.rotateX(-Math.PI / 2); const m = waterMesh = new THREE.Mesh(g, wm); m.position.set(0, WY, 0); m.receiveShadow = !OW; m.name = 'sw_water'; B.group.add(m); }
+  if (!OW) {
+    wm.map.repeat.set(W / 6, D / 6);
+    R.updaters.push((dt, t) => { wm.map.offset.set(t * 0.012, t * 0.007); });
+  }
 
   // ---- stone masses: a block from under the water up to `top`, paved on top with a coping lip round it
   let massN = 0;
   const mass = (x0, z0, x1, z1, top, { pave = true, col = true, lip = true, stair = false } = {}) => {
     const w = x1 - x0, d = z1 - z0, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, h = top - 0.1 - BASE;
+    if (owRects) owRects.push([x0, z0, x1, z1, top]);   // (OLD-WATER: the stone the water's bake knows)
     const sm = stair ? stepMat : (m) => m;   // (P139a: a stair's treads calmer, ?fortstairs=calm)
     k.add(new THREE.BoxGeometry(w, h, d), sm(rubbleM()), cx, BASE + h / 2, cz);
     // (FLICKER-142: neighbouring masses' lips 4 mm apart in height: where they overlap their tops lay in one plane)
@@ -558,6 +565,10 @@ function buildHall(scene, physics) {
   };
   for (const L of Object.values(doors)) L.apply(0);
   if (S231) R.s231 = buildHall231({ B, k, R, mass, stairs, water: waterMesh, PLAT, U, ISL, capM });   // (SEWERS-231: the sluice, the footing, the locker)
+  if (OW) {   // (OLD-WATER: the bridge's two piers stand in the water too)
+    for (const x of [-9.6, -7.0]) owRects.push([x - 0.35, 4.5, x + 0.35, 6.5, 0]);
+    R.updaters.push(sewersBake(wm, owRects, [X0, Z0, X1, Z1], (x, z) => B.world(x, z), WY));
+  }
   return B.finish();
 }
 
