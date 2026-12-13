@@ -58,6 +58,7 @@ import { D73, PORT_LUDO, BALDINO, pierSignTex, oldBoards } from './desert73.js';
 import { P205 } from './puzzles205.js';   // (PUZZLES-205, ?puzzles205=1: the pump's pipe pours into the pond, chapter 5's cool water)
 import { buildYachtStops } from './vehicles2.js';   // (VEHICLES-2, P191: Hesk's yacht line's posts at the hall and the stand; ?vehicles2=old: none)
 import { W260 } from '../engine/water260.js';
+import { OW as OW354, oasisWater } from './oldwater.js';   // (OLD-WATER: the oasis's water; ?oldwater=old the flat disc)
 import { BU70, bu70Ground, bu70Clear, buildBu70Places } from './bu70.js';   // (BU-70, ?bu70=new: the Temple of Bù's upper hall, the old landing pad)
 import { E202, esmerGround, esmerClear, esmerTrack, buildEsmerPlaces } from './esmer202.js';   // (ESMERBASE-202, the default, ?esmer202=old turns it off: the mesa's climb, the top, the base's two ways in)
 // (no scatter on BU-70's places, nor on ESMERBASE-202's: each filtered after the draws, so the rest keep their places)
@@ -1011,8 +1012,12 @@ export function* buildDesertSteps(scene, physics) {
 
   // ================================================================ the oasis: pond, palms, reeds
   const oasisY = H(OASIS.x, OASIS.z);
-  const pond = new THREE.Mesh(new THREE.CircleGeometry(OASIS.r + 0.8, 40), new THREE.MeshStandardMaterial({ color: '#3a9ab8', roughness: 0.15, metalness: 0.1, transparent: true, opacity: 0.88 }));
-  pond.rotation.x = -Math.PI / 2; pond.position.set(OASIS.x, oasisY + 0.15, OASIS.z); pond.receiveShadow = true; group.add(pond);
+  // (OLD-WATER: the pond's water in the gorge river's kind, see-through over the bed, oldwater.js; `?oldwater=old` the
+  //  flat blue disc. The disc, its levels and everything else here as they were)
+  const ow = OW354 ? oasisWater(H, OASIS, OASIS.r + 2.5, { y: oasisY + 0.04, r: OASIS.r + 1.5 }, W(0, 0)) : null;
+  const pond = new THREE.Mesh(new THREE.CircleGeometry(OASIS.r + 0.8, 40), ow ? ow.mat : new THREE.MeshStandardMaterial({ color: '#3a9ab8', roughness: 0.15, metalness: 0.1, transparent: true, opacity: 0.88 }));
+  pond.rotation.x = -Math.PI / 2; pond.position.set(OASIS.x, oasisY + 0.15, OASIS.z); pond.receiveShadow = !ow; pond.name = 'oasis pond'; group.add(pond);
+  if (ow) updaters.push(ow.update);
   const mud = new THREE.Mesh(new THREE.CircleGeometry(OASIS.r + 1.5, 40), pm('#8a6a48', 1));
   mud.rotation.x = -Math.PI / 2; mud.position.set(OASIS.x, oasisY + 0.04, OASIS.z); group.add(mud);
   col({ type: 'cyl', x: OASIS.x, z: OASIS.z, r: OASIS.r + 0.2, top: oasisY + 2.2, noStand: true, seeThrough: true });
