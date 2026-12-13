@@ -1086,7 +1086,8 @@ export class NPC extends Actor {
     //  small pieces that tell them apart: npckit179.js)
     super(game, def.char ? createCharacter(def.char, def.colors || dressVariant(def.char, def.dress)) : createHumanoid(def.look), def.x, def.z, (def.char && LOOKS[def.char]?.radius) || 0.45);
     this.def = def;
-    if (def.kit) attachKit(this.rig, def.kit, def.char + (def.scale || ''));
+    // (POLY-RETRY: a stand-in's kit is measured on the stand-in's body: kept apart from the model's, `#s`)
+    if (def.kit) attachKit(this.rig, def.kit, def.char + (def.scale || '') + (this.rig.standIn ? '#s' : ''));
     this.name = def.name;
     this.bodyR = def.char ? contactRadius(def.char, this.rig.root.scale.x * (this.rig.girth512 || 1)) : 0.45;   // (SOLID-NPC: Hero.keepApart)
     this.track = def.track ? new TrackRunner(def.track) : null;
@@ -1107,6 +1108,8 @@ export class NPC extends Actor {
     const rig = createCharacter(d.char, d.colors || dressVariant(d.char, d.dress));
     if (rig.standIn) return false;   // (still not loaded)
     if (d.kit) attachKit(rig, d.kit, d.char + (d.scale || ''));
+    // (a resident's own tint and size, as its constructor gives them: walkers.js Resident)
+    if (this.ambient) { if (d.tint && rig.mesh?.material?.color) rig.mesh.material.color.set(d.tint); if (d.scale) rig.root.scale.multiplyScalar(d.scale); }
     const carry = this.carrying ?? null;
     if (carry && this.carrySet) this.carrySet(null);
     for (const k of ['handsFree', 'noFidget', 'lookAt', 'standFor']) if (k in old) rig[k] = old[k];

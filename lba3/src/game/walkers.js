@@ -583,7 +583,7 @@ export class Resident extends NPC {
   // where this body's bottom, back and shins are in the sit pose, relative to its feet's point (metres, the way it faces
   // +z): measured once per body and size from the posed mesh, the rig put back as it was
   sitShape() {
-    const key = this.def.char + '@' + this.rig.root.scale.x.toFixed(3);
+    const key = this.def.char + (this.rig.standIn ? '#s' : '') + '@' + this.rig.root.scale.x.toFixed(3);   // (POLY-RETRY: a stand-in's own)
     let sh = SIT_SHAPES.get(key);
     if (sh) return sh;
     const rig = this.rig, root = rig.root, j = rig.j, anim = rig.anim ?? 'idle';

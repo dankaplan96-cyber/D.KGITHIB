@@ -32,6 +32,7 @@ import { LSKY } from '../engine/lightsky.js';
 import { CLUTTER613 } from './clutter613.js';   // (CLUTTER-613: the library's sixth bedroll out of the doorway)
 import { quiet613 } from './doors613.js';   // (DOORS-613: the drawn doors that said nothing get a prompt and a line)
 import { CH1718 } from './ch1718.js';   // (CH17-HEAT: the column's joint and the harbour row's houses for heat17.js; ?ch1718=old as before)
+import { STALL_SPREAD } from './awningfade.js';   // (STALL-SPREAD, row 355: the second stall's box)
 
 
 export const EMB = { x: 46.5, z: 57, w: 10, d: 7, h: 4.2 };   // Zeelich's embassy (local metres; its door to the south)
@@ -267,7 +268,10 @@ export function dressS2({ group, col, gy, lights, updaters, LIB, HQ, TAV, LOCK, 
       for (let k = 0; k < 6; k++) put(bbox(0.64, 0.05, 2.5, 0.01), k % 2 ? MS.white : MS.red, x - 1.6 + k * 0.64, y + 2.36, z, 0, { rx: 0.12 });
       put(bbox(3.2, 0.08, 1.0, 0.02, 1.2), MS.planks, x - 0.3, y + 0.86, z - 0.3); for (const a of [-1.6, 1.0]) put(bbox(0.1, 0.84, 0.9, 0.02, 1), MS.plankDark, x + a, y + 0.42, z - 0.3);
       const r = rng(21); for (let k = 0; k < 14; k++) put(bloom, [PET[0], PET[1], cropM[0]][k % 3], x - 1.6 + r() * 2.5, y + 0.98, z - 0.6 + r() * 0.6, k, { sx: 1.3, sy: 1.1, sz: 1.3 });
-      col({ type: 'box', x: x - 0.3, z: z - 0.3, hw: 1.7, hd: 0.6, top: y + 0.95, noStand: true });
+      // (STALL-SPREAD, row 355: as Brosk's, STALL-1212: a running jump carried him over the 0.95 m trestle, his head
+      //  through the canvas over it; the box now reaches to just under the canvas (2.3 m over the trestle's south edge).
+      //  ?stallspread=old: as before)
+      col({ type: 'box', x: x - 0.3, z: z - 0.3, hw: 1.7, hd: 0.6, top: y + (STALL_SPREAD ? 2.15 : 0.95), noStand: true, ...(STALL_SPREAD ? { seeThrough: true } : {}) });
     }
     // the west landing: rails on its fence posts
     for (const hy of [0.45, 0.9]) put(bbox(15.4, 0.08, 0.06, 0.01, 1), MS.plankDark, -97.5, gy(-97.5, 54) + hy, 54);

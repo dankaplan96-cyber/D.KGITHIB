@@ -12,7 +12,11 @@ import * as THREE from 'three';
 
 export const STALL_SPREAD = typeof location === 'undefined' || !/[?&]stallspread=old\b/.test(location.search);
 const _awRay = new THREE.Raycaster(), _awA = new THREE.Vector3(), _awB = new THREE.Vector3();
-export function awningFade(aw, updaters, { room, shoulders = true } = {}) {
+// (`head`: in a talk, every one in it (not only the one speaking), aimed at the head joint where the rig has one and at the
+//  chest, instead of 1.5 m over the speaker's feet: the island's keepers are Wannies, Rabbibunnies and Grobos of other
+//  heights than Brosk. Desert keeps its own: the speaker, 1.5 m, as before)
+const _awH = new THREE.Vector3();
+export function awningFade(aw, updaters, { room, shoulders = true, head = false } = {}) {
   const m = aw.material, F = { f: 1 };
   _awRay.near = 0.05;
   const cuts = (cam, x, y, z) => {
@@ -34,7 +38,14 @@ export function awningFade(aw, updaters, { room, shoulders = true } = {}) {
       if (!across && shoulders) { const sx = h.x - cam.x, sz = h.z - cam.z, sl = Math.hypot(sx, sz) || 1, ux = -sz / sl * 0.25, uz = sx / sl * 0.25;
         across = cuts(cam, h.x + ux, h.y + 1.25, h.z + uz) || cuts(cam, h.x - ux, h.y + 1.25, h.z - uz); }
       const sp = G.state === 'dialog' ? G.speaker : null;
-      if (!across && sp && sp !== G.hero && sp.pos) across = cuts(cam, sp.pos.x, sp.pos.y + 1.5, sp.pos.z);
+      if (!across && head && G.state === 'dialog') {
+        // (`head`: everyone in the talk, also while Twinsen is the one speaking; at the head joint and the chest)
+        for (const n of G.talkers?.size ? G.talkers : [sp]) {
+          if (across || !n || n === G.hero || !n.pos) continue;
+          const hb = n.rig?.j?.head ? n.rig.j.head.getWorldPosition(_awH) : _awH.set(n.pos.x, n.pos.y + 1.5, n.pos.z);
+          across = cuts(cam, hb.x, hb.y, hb.z) || cuts(cam, n.pos.x, n.pos.y + 1.0, n.pos.z);
+        }
+      } else if (!across && sp && sp !== G.hero && sp.pos) across = cuts(cam, sp.pos.x, sp.pos.y + 1.5, sp.pos.z);
     }
     F.f += ((across ? 0.25 : 1) - F.f) * (1 - Math.exp(-Math.min(dt, 1) * 8));
     const see = F.f < 0.98;

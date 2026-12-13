@@ -18,6 +18,7 @@ import * as THREE from 'three';
 import { mergeGeos, VC } from './kit.js';
 import { loadKit126, kit126 } from './kit126.js';
 import { mergeStatic } from '../engine/merge.js';
+import { STALL_SPREAD, awningFade } from './awningfade.js';   // (STALL-SPREAD, row 355: below; ?stallspread=old none of it)
 
 const STALL_HW = 1.4, STALL_HD = 0.62;
 const FLAGS = ['#e8433a', '#f4c430', '#3a8fd8', '#f6efe0', '#58b04a', '#8f4fc1'];
@@ -26,7 +27,7 @@ const FLAGS = ['#e8433a', '#f4c430', '#3a8fd8', '#f6efe0', '#58b04a', '#8f4fc1']
 const WEST = [[-6.0, 0.4], [-6.0, 1.4], [-6.6, -0.6], [-5.4, 2.2], [-7.4, 0.6], [-4.0, 3.4]];
 const EAST = [[6.0, 0.2], [6.0, 1.3], [6.6, -0.8], [5.4, 2.2], [7.4, 0.4], [4.2, 3.4]];
 
-export function fest18({ group, col, physics, gy, ox, oz, stall }) {
+export function fest18({ group, col, physics, gy, ox, oz, stall, updaters = null }) {
   const M = stall?.meshes; if (!M) return null;
   const cx = M.at.x, cz = M.at.z, y0 = M.y;
   // clear: no solid collider within the stall's footprint (and 0.5 m round it); the ground level to 0.3 m
@@ -53,7 +54,14 @@ export function fest18({ group, col, physics, gy, ox, oz, stall }) {
     holder.position.set(x, y, z);
     const m = new THREE.Mesh((i ? M.b : M.a).geometry, (i ? M.b : M.a).material);
     m.position.set(-cx, -y0, -cz); m.castShadow = true; m.receiveShadow = true; holder.add(m); G.add(holder);
-    const c = col({ type: 'box', x, z, hw: 1.33, hd: 0.5, top: y + 0.97, noStand: true }); c.enabled = false; cols.push(c);
+    // (STALL-SPREAD: the built stall's canvas is a mesh apart now (restore17.js): shown again here too, with a material of
+    //  its own, faded as the built stall's; the counter's box to just under it, as there)
+    const aw = M.awnings?.[i ? 'b' : 'a'];
+    if (STALL_SPREAD && aw) {
+      const a = new THREE.Mesh(aw.geometry, aw.material.clone()); a.name = aw.name + '_fest'; a.position.copy(m.position); a.castShadow = true; a.receiveShadow = true; holder.add(a);
+      if (updaters) awningFade(a, updaters, { room: 'p68', head: true });
+    }
+    const c = col({ type: 'box', x, z, hw: 1.33, hd: 0.5, top: y + (STALL_SPREAD ? 2.05 : 0.97), noStand: true, ...(STALL_SPREAD ? { seeThrough: true } : {}) }); c.enabled = false; cols.push(c);
     stalls.push({ x: x + ox, z: z + oz, a: 0, y });
   });
   // the flags: from each new stall's back post to the built stall's nearer back post (both stand in every state of it)
