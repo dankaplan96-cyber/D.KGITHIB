@@ -39,6 +39,7 @@ const DP4 = DP1FIX && (() => { try { return new URLSearchParams(globalThis.locat
 export const SCHOOL_FOYER_AT = { x: 5660, z: 0 };
 export const SCHOOL_PRACTICE_AT = { x: 5720, z: 0 };
 
+import { DBRK } from './desertbreak.js';
 import * as THREE from 'three';
 import { tm, pm, ctex, cached, bbox, cyl, lathe, frame, rod } from './kit.js';
 import { smoothstep } from '../engine/math.js';
@@ -66,6 +67,7 @@ const PATH = [[-3.0, -15.2], [-2.0, -11.0], [0.8, -8.0], [2.4, -5.0], [3.6, -2.6
 //  the School's sill (desert.js schoolSill, 0.3); held within BED_R m of the path, blended back to the ground over BED_R
 //  more)
 const PATH_BED = [0.45, 0.38, 0.5, 0.32, 0.3], BED_R = 0.9;
+const BANK = 0.85, BANK_FADE = 5.0;   // (DESERT-BREAK: the path's cut banks, desertpolish1.js dp1Height)
 const CEMETERY_APRON = { x0: CEMETERY.x0 - 0.6, x1: CEMETERY.x1 + 0.6, z0: CEMETERY.z0 - 0.6, z1: CEMETERY.z1 + 0.6 };
 const LANDING = { x0: STEPS.x0 - 1.4, x1: STEPS.x0, z0: STEPS.z - STEPS.w / 2 - 0.6, z1: STEPS.z + STEPS.w / 2 + 0.6 };
 
@@ -109,7 +111,12 @@ export function dp1Height(x, z, h) {
     if (h > lim) h = lim;
   }
   // (DP1-BREAK) the flagged path's bed
-  if (DP1FIX) { const [d, y] = pathBed(x, z); if (d < 2 * BED_R) h += (y - h) * (1 - smoothstep(BED_R, 2 * BED_R, d)); }
+  if (DP1FIX) { const [d, y] = pathBed(x, z); if (d < 2 * BED_R) h += (y - h) * (1 - smoothstep(BED_R, 2 * BED_R, d));
+    // (DESERT-BREAK, ?desertbreak=old: where the bed is cut into the high dune north of the cemetery, its 0.9 m blend left
+    //  sand faces of slope 1.5-1.85 on both sides of the path (x -5…-3, z -9…-8 and on to the School's rocks): steeper
+    //  than he stands on, so a jump onto one slid him back into the trench. The bank is held under a walkable slope
+    //  (BANK, under physics MAX_SLOPE 1.1) from the bed's edge; lowered only, never raised, faded out past 5 m)
+    if (DBRK && d > BED_R && d < BANK_FADE + 1.5) { const cap = y + BANK * (d - BED_R); if (h > cap) h -= (h - cap) * (1 - smoothstep(BANK_FADE, BANK_FADE + 1.5, d)); } }
   return h;
 }
 // the island's scatter (rocks, shrubs, cacti) kept off these places (desert.js placeClear)

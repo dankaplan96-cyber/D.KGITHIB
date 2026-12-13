@@ -38,6 +38,7 @@ import { DP4 } from './desertpolish4.js';   // (DESERT-POLISH-4: that crate out 
 import { geo613, mat613, K138 } from './props613.js';   // (PROPS-613: ORDER-130's jars, barrels, sacks and troughs; ?props130=old: the code-built ones. PROPS-138B: ORDER-138's crate; ?props138b=old)
 import { KEY141 } from './vehicles141.js';
 import { DP2 } from './desertpolish2.js';   // (DESERT-POLISH-2: the plain wall's collider at its face)
+import { DBRK } from './desertbreak.js';   // (DESERT-BREAK: the Hacienda bar's roof deck)
 import { DP1, DP1FIX, dp1Pave } from './desertpolish1.js';   // (DESERT-POLISH-1: one stone face; ?desertpolish1=old)   // (VEHICLES-141: the hand cart by house S40; ?vehicles141=old: the code-built one)
 
 // ------------------------------------------------------------------ the places (local metres, desert.js's frame)
@@ -187,7 +188,14 @@ export function buildOldPlaces(C) {
     if (o.stoop) { const S = SIDE[D.side], [lx, lz] = S.at(b, D.u, o.stoop / 2 + 0.1); add(bbox(o.stoop, 0.3, o.stoop, 0, 1.5), M.stone, lx, gy - 0.1, lz, S.yaw);
       const [sx, sz] = at(lx, lz); col({ type: 'box', x: sx, z: sz, hw: o.stoop / 2, hd: o.stoop / 2, rot: o.ry + S.yaw, top: gy + 0.05, seeThrough: true, deck: true }); }   // (FEET-66B: the stoop's top a floor: he walked up to 33 cm into it; deck: the residents stand on it, walknav deckAt)
     const [cx, cz] = at(0, 0);
-    col({ type: 'box', x: cx, z: cz, hw: o.w / 2, hd: o.d / 2, rot: o.ry, top: gy + o.h + 0.6 });
+    // (DESERT-BREAK, ?desertbreak=old: a roof somebody stands on (the Hacienda bar's, its old wise man) is solid to its
+    //  deck, 0.07 m over the walls' top, with its parapet's four walls standing 0.53 m over it: one box to the parapet's
+    //  top read him 0.53 m under the ground he stands on. The parapet is a step (under STEP_UP) from the deck: nobody up
+    //  there is held in the ring)
+    if (o.roofDeck && DBRK) {
+      col({ type: 'box', x: cx, z: cz, hw: o.w / 2, hd: o.d / 2, rot: o.ry, top: gy + o.h + 0.07 });
+      for (const [px, pz, pw, pd] of parapetWalls(o.w, o.d)) { const [qx, qz] = at(px, pz); col({ type: 'box', x: qx, z: qz, hw: pw / 2, hd: pd / 2, rot: o.ry, top: gy + o.h + 0.6 }); }
+    } else col({ type: 'box', x: cx, z: cz, hw: o.w / 2, hd: o.d / 2, rot: o.ry, top: gy + o.h + 0.6 });
     fitAdd({ region: 'desert', name: o.name, x: W(cx, cz).x, z: W(cx, cz).z, ry: o.ry, oy: gy, w: o.w, d: o.d, base: low - gy, plinth: 0.1, floor: 0.02, steps: 0.6,
       openings: [{ side: D.side, kind: 'door', x0: D.u - 0.75, x1: D.u + 0.75, y0: 0, y1: 2.3 }, ...(o.windows || []).map((w) => ({ side: w.side, kind: 'window', x0: w.u - 0.8, x1: w.u + 0.45, y0: (w.up ? o.h * 0.52 + 1.3 : 2.0) - 0.5, y1: (w.up ? o.h * 0.52 + 1.3 : 2.0) + 0.45 }))] });
     if (o.shut) { const S = SIDE[D.side], [lx, lz] = S.at(b, D.u, 0.05), [x, z] = at(lx, lz); shut(o.name, x, gy, z, o.ry + S.yaw); }
@@ -599,7 +607,7 @@ export function buildOldPlaces(C) {
     const { bar: Hb, guest: Hg, yard: Y, well: Wl, sage } = HACIENDA;
     const guest = adobe({ name: 'hacienda guest', x: Hg.x, z: Hg.z, w: Hg.w, d: Hg.d, h: Hg.h, ry: 0, tint: '#eab496', shutter: '#c84a3a', door: { side: 'front', u: -0.8 }, shut: true,
       windows: [{ side: 'front', u: 1.8 }, { side: 'front', u: 1.8, up: true }, { side: 'front', u: -2.2, up: true }, { side: 'left', u: 1.4 }, { side: 'left', u: -1.6, up: true }, { side: 'right', u: 2.0, up: true }, { side: 'back', u: 1.2, up: true }] });
-    const bar = adobe({ name: 'hacienda', x: Hb.x, z: Hb.z, w: Hb.w, d: Hb.d, h: Hb.h, ry: 0, tint: '#eab496', shutter: '#c84a3a', door: { side: 'right', u: 1.5 }, shut: true, lived: true, domes: [],
+    const bar = adobe({ name: 'hacienda', x: Hb.x, z: Hb.z, w: Hb.w, d: Hb.d, h: Hb.h, ry: 0, tint: '#eab496', shutter: '#c84a3a', door: { side: 'right', u: 1.5 }, shut: true, lived: true, domes: [], roofDeck: true,
       windows: [{ side: 'right', u: -2.6 }, { side: 'front', u: 0.8 }, { side: 'back', u: -0.9 }] });
     // the yard walls joining the two houses (bodies 98, 99) and the well in the yard (100)
     // (ESMER-613, ?esmer613=old: both whole, the yard shut in: the south wall has its old gate's gap back, a plank leaf
