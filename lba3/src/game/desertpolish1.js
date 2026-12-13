@@ -39,6 +39,7 @@ const DP4 = DP1FIX && (() => { try { return new URLSearchParams(globalThis.locat
 export const SCHOOL_FOYER_AT = { x: 5660, z: 0 };
 export const SCHOOL_PRACTICE_AT = { x: 5720, z: 0 };
 
+import { DBRK } from './desertbreak.js';
 import * as THREE from 'three';
 import { tm, pm, ctex, cached, bbox, cyl, lathe, frame, rod } from './kit.js';
 import { smoothstep } from '../engine/math.js';
@@ -176,8 +177,17 @@ export function buildPolish1(C) {
   //  none. Not passed through while he stands under them (walkUnder): the cloth cannot fade, and the camera read him as
   //  seen through it at the café's counter, so no outline was drawn)
   const occ = DP1FIX ? roomOcc(R, C.terrain) : null;
+  // (walkUnder: true, or DESERT-BREAK's area { x0, x1, z0, z1 } in this file's frame: passed through while he stands in it)
   const occBox = (name, x0, x1, z0, z1, y0, y1, walkUnder = false) => { if (!occ) return; const a = W((x0 + x1) / 2, (z0 + z1) / 2);
-    occ.add({ kind: 'box', x: a.x, z: a.z, hw: (x1 - x0) / 2, hd: (z1 - z0) / 2, y0, y1, ...(walkUnder ? { walkUnder: true } : {}), name }); };
+    const wu = walkUnder === true ? true : walkUnder ? (() => { const p = W(walkUnder.x0, walkUnder.z0), q = W(walkUnder.x1, walkUnder.z1); return { x0: Math.min(p.x, q.x), x1: Math.max(p.x, q.x), z0: Math.min(p.z, q.z), z1: Math.max(p.z, q.z) }; })() : null;
+    occ.add({ kind: 'box', x: a.x, z: a.z, hw: (x1 - x0) / 2, hd: (z1 - z0) / 2, y0, y1, ...(wu ? { walkUnder: wu } : {}), name }); };
+  // DESERT-BREAK (?desertbreak=old; the owner's open item from DP1-BREAK, "in front of the café the camera comes in close
+  // under the awning"): walked by input, the follow camera fell to 3.1-3.4 m at the café's front and the bazaar's: walking
+  // east out from under the café's awning, the awning's camera volume (passed through only on its own footprint) came
+  // back between the camera, still behind him, and his head; the bazaar's awnings had no way under at all. Each canvas is
+  // passed through while he is within a few metres of it, and fades itself while it stands across the camera's line to
+  // him (desert.js AWNING-1212, as the café's and Brosk's do), so nothing is hidden either way
+  const near = (x0, x1, z0, z1) => (DBRK && C.awningFade ? { x0: x0 - 3, x1: x1 + 3, z0: z0 - 0.6, z1: z1 + 3.5 } : null);
   const spots = [];   // painted boards
   const reads = (R.dp1Reads = []);
   const y0 = SQUARE.y;
@@ -241,7 +251,7 @@ export function buildPolish1(C) {
     } else if (DP1FIX) solid({ type: 'box', x: cx, z: (K.z0 + K.z1 - 0.1) / 2, hw: w / 2, hd: (d - 0.1) / 2, top: g + h, camSkip: true });
     else solid({ type: 'box', x: cx, z: cz - 0.2, hw: w / 2, hd: d / 2 - 0.2, top: g + h });
     occBox('café', K.x0 - 0.1, K.x1 + 0.1, K.z0 - 0.1, K.z1 + 0.1, g - 0.2, g + h + 0.65);   // (to its board's top)
-    occBox('café awning', K.x0, K.x1, K.z1 - 0.05, K.z1 + 1.65, g + 2.2, g + 2.9, DP4);   // (DESERT-POLISH-4: walked under, the canvas fading)
+    occBox('café awning', K.x0, K.x1, K.z1 - 0.05, K.z1 + 1.65, g + 2.2, g + 2.9, (DP4 && near(K.x0, K.x1, K.z1 - 0.05, K.z1 + 1.65)) || DP4);   // (DESERT-POLISH-4: walked under, the canvas fading)
     spots.push([cx, g + h + 0.45, K.z1 + 0.02, 0, 1.5, 2]);   // (its board faces the square: south, +z)
     reads.push({ id: 'cafe', ...W(cx + 0.3, K.z1 + 0.7), r: 1.2 });
     R.dp1Cafe = { keeper: W(cx, K.z0 + 1.2), front: W(cx + 0.3, K.z1 + 0.9) };
@@ -255,7 +265,11 @@ export function buildPolish1(C) {
     const jar = cached('dp1-jar', () => lathe([[0.01, 0], [0.1, 0.02], [0.13, 0.14], [0.08, 0.28], [0.09, 0.32]], 8, 0));
     for (let i = 0; i < n; i++) {
       const sx = Z.x0 + (i + 0.5) * sw;
-      B.add(cached('dp1-stall-aw', () => new THREE.PlaneGeometry(1, 1)), [M.teal, M.cream][i], sx, g + 2.35, (Z.z0 + Z.z1) / 2 + 0.1, -Math.PI / 2 + 0.22, 0, 0, sw - 0.05, d + 0.4, 1);
+      if (near(0, 0, 0, 0)) {   // (DESERT-BREAK: each stall's canvas its own mesh, faded while it hides him: AWNING-1212)
+        const cv = new THREE.Mesh(cached('dp1-stall-aw', () => new THREE.PlaneGeometry(1, 1)), [M.teal, M.cream][i].clone());
+        cv.position.set(sx, g + 2.35, (Z.z0 + Z.z1) / 2 + 0.1); cv.rotation.x = -Math.PI / 2 + 0.22; cv.scale.set(sw - 0.05, d + 0.4, 1); cv.castShadow = true; cv.name = 'bazaar awning ' + i; group.add(cv);
+        cv.userData.keep = true; C.awningFade(cv);
+      } else B.add(cached('dp1-stall-aw', () => new THREE.PlaneGeometry(1, 1)), [M.teal, M.cream][i], sx, g + 2.35, (Z.z0 + Z.z1) / 2 + 0.1, -Math.PI / 2 + 0.22, 0, 0, sw - 0.05, d + 0.4, 1);
       B.add(bbox(sw - 0.4, 0.8, 0.8, 0.03, 1), M.wood, sx, g + 0.4, Z.z1 - 0.6);   // the trestle table
       if (i === 0 && DP4) {
         // (DESERT-POLISH-4: the gears and the shaft their own small group, R.dp1Gears: sold while the pump first runs)
@@ -286,7 +300,7 @@ export function buildPolish1(C) {
     }
     solid({ type: 'box', x: (Z.x0 + Z.x1) / 2, z: Z.z0 + 0.12, hw: (Z.x1 - Z.x0) / 2, hd: 0.13, top: g + 2.1 });
     occBox('bazaar wall', Z.x0, Z.x1, Z.z0, Z.z0 + 0.25, g - 0.2, g + 2.1);
-    occBox('bazaar awnings', Z.x0 - 0.05, Z.x1 + 0.05, Z.z0, Z.z1 + 0.45, g + 2.0, g + 2.7);
+    occBox('bazaar awnings', Z.x0 - 0.05, Z.x1 + 0.05, Z.z0, Z.z1 + 0.45, g + 2.0, g + 2.7, near(Z.x0 - 0.05, Z.x1 + 0.05, Z.z1 - 0.6, Z.z1 + 0.45));
     for (let i = 0; i <= n; i++) solid({ type: 'cyl', x: Z.x0 + i * sw, z: Z.z1 - 0.1, r: 0.09, top: g + 2.4, seeThrough: true, noStand: true });
     spots.push([(Z.x0 + Z.x1) / 2, g + 1.75, Z.z0 + 0.26, 0, 1.4, 3]);
     reads.push({ id: 'bazaar', ...W(Z.x0 + sw * 0.5, Z.z1 + 0.6), r: 1.2 });

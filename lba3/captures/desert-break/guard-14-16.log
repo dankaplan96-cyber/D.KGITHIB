@@ -1,0 +1,87 @@
+
+=== chapter 14 (network) fixture base-13 — t+0 s
+loaded: {"key":"network","n":10,"room":"workshop","outdoor":false,"state":"play","ms":47278,"areasMs":47183,"held":""}
+INFO [props613] network kit pieces placed: 549, code-built in their place (kit not there yet): {}
+PASS ch14 MENU 
+      {"st":"pause","missing":[],"bench":[],"rows":8,"back":"pause","after":"play"}
+PASS ch14 EN 
+      {"he":[],"lang":"en","n":509}
+PASS ch14 TALKSIL 
+      {"body":"twinsen","play0":true,"dialog":false,"cutscene":false,"shop":false,"play1":true}
+N/A  ch14 EPICK: no objective star's thing in reach here (0 star(s) within 260 m)
+N/A  ch14 LAMPS: a room (the lamp-by-day rule is the open air's)
+N/A  ch14 WALK: 0 resident(s) here
+N/A  ch14 TROUGH: a room
+N/A  ch14 BANK: a room
+PASS ch14 STUCK 
+      {"area":"workshop","patches":1,"cells":[134],"errs":[],"trapped":[],"wedges":[],"listed":4,"capped":0}
+N/A  ch14 TALKVIEW: in a room (the talk shot search is the outdoor one; rooms keep their fixed views)
+PASS ch14 PEOPLES 
+      {"short":[],"strangers":[],"twinsun":{"quetch":46,"bunny":20,"grobo":18,"esmer":6,"elf":1,"sphero":6,"mole":2,"bee":2,"tri":3},"zeelich":{"esmer":19,"bunny":2,"grobo":2,"bee":2,"mole":4,"tri":5,"quetch":2,"sphero":2}}
+PASS ch14 TALKS 
+      []
+PASS ch14 SCENE 
+      {"trigger":{"r0":"ok","state":"play","mid":[null,null],"end":[1,1]},"opening":{"pre":{"live":false,"why":"scene:dialog","state":"play","trans":false,"cutscene":false,"cine":false,"log":[{"why":"scene:dialog","t":7.75,"end":7.75,"deferred":false},{"why":"scene:
+
+=== chapter 15 (shell) fixture base-14 — t+88 s
+INFO [props613] network kit pieces placed: 728, code-built in their place (kit not there yet): {}
+loaded: {"key":"shell","n":11,"room":"c3shaft","outdoor":false,"state":"play","ms":2317,"areasMs":1272,"held":"","read":2}
+INFO [props613] shell kit pieces placed: 728, code-built in their place (kit not there yet): {}
+PASS ch15 MENU 
+      {"st":"pause","missing":[],"bench":[],"rows":8,"back":"pause","after":"play"}
+PASS ch15 EN 
+      {"he":[],"lang":"en","n":235}
+PASS ch15 TALKSIL 
+      {"body":"twinsen","play0":true,"dialog":false,"cutscene":false,"shop":false,"play1":true}
+N/A  ch15 EPICK: no objective star's thing in reach here (1 star(s) within 260 m, 1 of them marking a way out of the area, nothing to press E on)
+N/A  ch15 LAMPS: a room (the lamp-by-day rule is the open air's)
+N/A  ch15 WALK: 0 resident(s) here
+N/A  ch15 TROUGH: a room
+N/A  ch15 BANK: a room
+PASS ch15 STUCK 
+      {"area":"c3shaft","patches":1,"cells":[906],"errs":[],"trapped":[],"wedges":[],"listed":1,"capped":0}
+N/A  ch15 TALKVIEW: in a room (the talk shot search is the outdoor one; rooms keep their fixed views)
+PASS ch15 PEOPLES 
+      {"short":[],"strangers":[],"twinsun":{"quetch":46,"bunny":20,"grobo":18,"esmer":6,"elf":1,"sphero":6,"mole":2,"bee":2,"tri":3},"zeelich":{"esmer":19,"bunny":2,"grobo":2,"bee":2,"mole":4,"tri":5,"quetch":2,"sphero":2}}
+PASS ch15 TALKS 
+      []
+PASS ch15 SCENE 
+      {"trigger":{"r0":"ok","state":"play","mid":[null,null],"end":[1,1]},"opening":{"pre":{"live":false,"why":"scene:dialog","state":"play","trans":false,"cutscene":false,"cine":false,"log":[{"why":"scene:dialog","t":19.18,"end":19.5,"deferred":false},{"why":"scene
+
+=== chapter 16 (core) fixture base-15 — t+95 s
+INFO [props613] shell kit pieces placed: 728, code-built in their place (kit not there yet): {}
+loaded: {"key":"core","n":12,"room":"c3core","outdoor":false,"state":"play","ms":92,"areasMs":null,"held":""}
+INFO [props613] core kit pieces placed: 728, code-built in their place (kit not there yet): {}
+PASS ch16 MENU 
+      {"st":"pause","missing":[],"bench":[],"rows":8,"back":"pause","after":"play"}
+PASS ch16 EN 
+      {"he":[],"lang":"en","n":71}
+PASS ch16 TALKSIL 
+      {"body":"twinsen","play0":true,"dialog":false,"cutscene":false,"shop":false,"play1":true}
+N/A  ch16 EPICK: no objective star's thing in reach here (0 star(s) within 260 m)
+N/A  ch16 LAMPS: a room (the lamp-by-day rule is the open air's)
+N/A  ch16 WALK: 0 resident(s) here
+N/A  ch16 TROUGH: a room
+N/A  ch16 BANK: a room
+PASS ch16 STUCK 
+      {"area":"c3core","patches":1,"cells":[2572],"errs":[],"trapped":[],"wedges":[],"listed":0,"capped":0}
+N/A  ch16 TALKVIEW: in a room (the talk shot search is the outdoor one; rooms keep their fixed views)
+PASS ch16 PEOPLES 
+      {"short":[],"strangers":[],"twinsun":{"quetch":46,"bunny":20,"grobo":18,"esmer":6,"elf":1,"sphero":6,"mole":2,"bee":2,"tri":3},"zeelich":{"esmer":19,"bunny":2,"grobo":2,"bee":2,"mole":4,"tri":5,"quetch":2,"sphero":2}}
+PASS ch16 TALKS 
+      []
+PASS ch16 SCENE 
+      {"trigger":{"r0":"ok","state":"play","mid":[null,null],"end":[1,1]},"opening":"no opening scene (prev shell)"}
+
+--- FEEDBACK-GUARD per chapter (automated runtime only, SwiftShader; the defaults; 102 s) ---
+ch  key          MENU    EN      TALKSIL EPICK   LAMPS   WALK    TALKS   TROUGH  BANK    STUCK   TALKVIEWSCENE   PEOPLES 
+14  network      PASS    PASS    PASS    N/A     N/A     N/A     PASS    N/A     N/A     PASS    N/A     PASS    PASS    
+15  shell        PASS    PASS    PASS    N/A     N/A     N/A     PASS    N/A     N/A     PASS    N/A     PASS    PASS    
+16  core         PASS    PASS    PASS    N/A     N/A     N/A     PASS    N/A     N/A     PASS    N/A     PASS    PASS    
+--- verdict (tests/README.md "Reading a verdict") ---
+functional: 21 passed, 0 failed
+errors:     none
+resources:  no required file missing, 0 optional
+visual:     0 capture(s) written for review, not judged here
+VERDICT: PASS
+ALL PASSED

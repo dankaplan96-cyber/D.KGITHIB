@@ -88,6 +88,7 @@ import { C72 } from './citadel72.js';
 import { VRELL612, PADRING612 } from './sweep612.js';   // (SUITE-SWEEP-612: Vrell asks at the counter off the spot Twinsen uses it from)
 import { OTRBAR_ROOM, OTRHOTEL_ROOM } from './islandlife.js';
 import { workSpot, workStep, storySig, standsAt } from './workhands.js';
+import { DBRK } from './desertbreak.js';   // (DESERT-BREAK: the step up to a stop's work keeps the feet on the ground: stepTick)
 import { HEAD613B } from './head613.js';   // (HEAD-613 part 2: Gurt's check on the hull, GURT613B)
 
 const A = (x0, z0, x1, z1) => Math.atan2(x1 - x0, z1 - z0);
@@ -925,7 +926,7 @@ export class StoryRounds {
     if (!K || !(K.go || K.back)) { S.stepV = 0; return false; }
     const tx = K.back ? s.x : K.x, tz = K.back ? s.z : K.z, dx = tx - n.pos.x, dz = tz - n.pos.z, d = Math.hypot(dx, dz);
     const sp = Math.min(S.def.speed || 0.9, 1.0) * clamp(d / 0.5, 0.4, 1), step = Math.min(d, sp * dt);
-    if (d > 1e-4) { n.pos.x += dx / d * step; n.pos.z += dz / d * step; }
+    if (d > 1e-4) { n.pos.x += dx / d * step; n.pos.z += dz / d * step; if (DBRK) { const y = this.game.physics.groundAt(n.pos.x, n.pos.z, n.pos.y + 0.3); if (Math.abs(y - n.pos.y) <= 0.3) n.pos.y = clamp(n.pos.y, y - 0.04, y + 0.04); } }   // (DESERT-BREAK: as walkers.js stepFeet)
     if (d > 0.08) n.angle = dampAngle(n.angle, Math.atan2(dx, dz), 9, dt);
     S.stepV = Math.max(0.3, sp);
     n.forceAnim = null; n.rig.play('walk'); n.placeRig();

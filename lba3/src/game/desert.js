@@ -48,6 +48,7 @@ import { Plume } from '../engine/softfx.js';
 import { dressCamp, dressPost, tinted, tintedBatch, Wd } from './desertdress.js';
 import { buildPolish1, dp1Height, dp1Clear, dp1SaneSpot } from './desertpolish1.js';
 import { buildPolish2, dp2SaneSpot } from './desertpolish2.js';
+import { DBRK } from './desertbreak.js';   // (DESERT-BREAK: the breaker's pass over the island, ?desertbreak=old)
 import { DP4, buildPolish4, dp4SaneSpot, dp4Warm, dp4Height, dp4Clear } from './desertpolish4.js';   // (DESERT-POLISH-4: the town from the quay to Kesh read as Port Ludo twelve years on; ?desertpolish4=old)
 import { DP3, offLimits, shrubPatch, buildPolish3, dp3SaneSpot } from './desertpolish3.js';   // (DESERT-POLISH-3: the island as a few clear masses; ?desertpolish3=old)   // (DESERT-POLISH-2: the dorm garden, the Hacienda's telescope and guest wing, Temple-Park's kiosk; ?desertpolish2=old)   // (DESERT-POLISH-1: the harbour square, the cemetery and the School's side path; ?desertpolish1=old)
 import { buildOldPlaces, pavedAt, rillAt, coveAt, OLD_ROCKS, COURT, COURT_ROCKS, courtAt, courtClear, schoolDoorwayAt, SCHOOL_DOOR } from './desertold.js';
@@ -104,6 +105,10 @@ function awningFade(aw, updaters) {
     if (Math.hypot(h.x - _awA.x, h.z - _awA.z) < 25) {
       const cam = G.camera.position;
       across = cuts(cam, h.x, h.y + 1.0, h.z) || cuts(cam, h.x, h.y + 1.6, h.z);
+      // (DESERT-BREAK, row 343: and his shoulders: between the bazaar's two canvases the line to his middle passes a 5 cm
+      //  gap and its middle pole, and the canvases stayed solid over both his shoulders. `?desertbreak=old`: the middle only)
+      if (!across && DBRK) { const sx = h.x - cam.x, sz = h.z - cam.z, sl = Math.hypot(sx, sz) || 1, ux = -sz / sl * 0.25, uz = sx / sl * 0.25;
+        across = cuts(cam, h.x + ux, h.y + 1.25, h.z + uz) || cuts(cam, h.x - ux, h.y + 1.25, h.z - uz); }
       const sp = G.state === 'dialog' ? G.speaker : null;
       if (!across && sp && sp !== G.hero && sp.pos) across = cuts(cam, sp.pos.x, sp.pos.y + 1.5, sp.pos.z);
     }
@@ -300,6 +305,8 @@ function origGround(x, z) {
   return O + ((n ? s / n : O) - O) * smoothstep(6, 2.5, td);
 }
 
+// (DESERT-BREAK: the School valley's sand held under a walkable slope, groundGrid; desert-local metres)
+const VALLEY = { x0: -8.0, x1: 2.0, z0: -12.2, z1: -3.6, k: 1.05, soft: 1.5 };
 const schoolSill = { y: null, busy: false };   // (the School's sill level, worked out once: heightFn at its door zone)
 function heightFn(x, z) {
   // our places: the old plain with its dunes (long crests across the wind, from the west, with a cross ripple), flat
@@ -532,6 +539,23 @@ function groundGrid() {
       if (keep) continue;
       for (const a of pit) h[a] = 0.05;
       for (const a of pit) nb8(a, (b) => { if (h[b] < 0.05) h[b] = 0.05; });   // (and the rim's last wet points)
+    }
+  }
+  // DESERT-BREAK (?desertbreak=old; DP4's open item): the School's valley north of the cemetery, along its flagged path:
+  // the original's relief left one-metre steps of sand there (x -5…-3, z -9…-8: 0.95 → 2.51 over one point, slope 1.55-1.7;
+  // the path's own bed cut, and the hump beside it), steeper than he stands on. Points there are lowered (never raised)
+  // until no neighbour is lower by more than VALLEY.k a metre, the rule easing off over VALLEY.soft m at the edges so
+  // nothing outside moves; the cemetery's floor, its walls' footing, the steps and the School's sill are outside it
+  if (DBRK) {
+    const V = VALLEY, ix0 = Math.max(1, Math.floor((V.x0 - x0) / step)), ix1 = Math.min(n - 2, Math.ceil((V.x1 - x0) / step)), iz0 = Math.max(1, Math.floor((V.z0 - x0) / step)), iz1 = Math.min(n - 2, Math.ceil((V.z1 - x0) / step));
+    const lim = (i, j) => { const x = x0 + i * step, z = x0 + j * step, e = Math.min(x - V.x0, V.x1 - x, z - V.z0, V.z1 - z); return e <= 0 ? Infinity : V.k * step + 6 * (1 - smoothstep(0, V.soft, e)); };
+    for (let pass = 0, moved = 1; pass < 30 && moved; pass++) {
+      moved = 0;
+      for (let j = iz0; j <= iz1; j++) for (let i = ix0; i <= ix1; i++) {
+        const k = j * n + i, L = lim(i, j); if (L === Infinity) continue;
+        const m = Math.min(h[k - 1], h[k + 1], h[k - n], h[k + n]) + L;
+        if (h[k] > m + 1e-4) { h[k] = m; moved++; }
+      }
     }
   }
   // one flood from Kesh: a neighbour joins if it can walk back up to the point it was reached from; those that
@@ -2017,6 +2041,22 @@ export function* buildDesertSteps(scene, physics) {
   { const s2 = R.saneSpot; R.saneSpot = (at) => s2(at) || dp3SaneSpot(R, at, ox, oz); }
   buildPolish4({ R, B, col, H, W, group });   // (DESERT-POLISH-4, desertpolish4.js: the kerb, Baldino's letter box, the hatch, the washing line, the School's graves)
   { const s3 = R.saneSpot; R.saneSpot = (at) => s3(at) || dp4SaneSpot(R, at, ox, oz); }
+  // DESERT-BREAK (FEEDBACK-REGISTRY row 343): each pass moves an old save that stands within 0.45-0.5 m of one of its
+  // solids to that pass's nearest open spot, and the island has four of those for DP1: a save a metre in front of the
+  // café's counter, by a table, loaded 7.2 m away in the square. A spot outside every solid's own box, on the ground
+  // with nothing stood on it, room for him there and ways off it, is kept where it was saved. Inside a box (behind the bazaar's
+  // trestles, in a wall), as before. `?desertbreak=old`: the margin alone decides.
+  if (DBRK) { const s4 = R.saneSpot, lists = () => [R.dp1, R.dp2, R.dp3, R.dp4].flatMap((L) => L?.solids || []);
+    R.saneSpot = (at) => { const s = s4(at); if (!s) return s;
+      const x = at.x - ox, z = at.z - oz;
+      if (lists().some((q) => Math.abs(x - q.x) < q.hw + 0.05 && Math.abs(z - q.z) < q.hd + 0.05)) return s;
+      // (where the load puts him: Game.onRoomFloor, the highest surface there; on the sand itself, not on a thing's top)
+      const lo = physics.groundAt(at.x, at.z), terr = physics.terrain.heightAt(at.x, at.z);
+      if (Math.abs(lo - terr) > 0.3 || physics.blockedAt(at.x, at.z, lo, 0.45)) return s;
+      // (and he walks off it: of 8 ways, 6 or more take him 0.2 m in four short steps; a corner between two solids is answered)
+      let ways = 0; for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4, act = { pos: new THREE.Vector3(at.x, lo, at.z), radius: globalThis.game?.hero?.radius ?? 0.45, onGround: true, vy: 0 };
+        for (let i = 0; i < 4; i++) physics.move(act, Math.sin(a) * 0.1, Math.cos(a) * 0.1); if (Math.hypot(act.pos.x - at.x, act.pos.z - at.z) > 0.2) ways++; }
+      return ways >= 6 ? null : s; }; }
   plantShrubs();   // (TREES-1: every building registered now)
   placeRocks();   // (CLOUD_ORDERS 13: the rocks and the new scree, likewise)
   // (DOORS-1: Kesh's houses and the post's cabins say "Locked." where they lead nowhere; Tarra's door and the

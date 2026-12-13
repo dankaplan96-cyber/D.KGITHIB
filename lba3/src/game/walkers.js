@@ -36,6 +36,7 @@ import { head613Stop } from './head613.js';   // (HEAD-613: `?head613=old`)
 import { POPIN, inSight, live, showing } from './popin240.js';   // (POPIN-240: one rule for "can he see it"; the fade-in)
 import { W298 } from './walk298.js';
 import { HP1 } from './hamapolish1.js';   // (HAMA-POLISH-1: a walker keeps its heading while it plans; `?hamapolish1=old`)
+import { DBRK } from './desertbreak.js';   // (DESERT-BREAK: the last step up to a stop's work keeps the feet on the ground: stepTick)
 // POP-613 (the user, 7.12: "after a few seconds from the start of the chapter many NPCs teleported", "when Twinsen came up
 // from the well"): in the abstract state (out of view or far off: tier 2) a resident's position walked on twice a second
 // but its body was left where it was last drawn (no sync); minutes in the well's cave, and as he came up — the chapter's
@@ -842,7 +843,7 @@ export class Resident extends NPC {
       else if (m && Math.hypot(s.x - this.pos.x, s.z - this.pos.z) < 0.7 && this.stepFree(m)) {
         K = this.wk = { x: m.x, z: m.z, in: 0, go: true, back: false };
         // (reached unseen — after a load, or in the abstract state: it is there already as it comes into view)
-        if (this.arrivedAt === -9) { this.pos.x = m.x; this.pos.z = m.z; this.angle = this.targetAngle = s.a ?? this.angle; K.go = false; K.in = m.moved; this.sync(); }
+        if (this.arrivedAt === -9) { this.pos.x = m.x; this.pos.z = m.z; if (DBRK) this.stepFeet(); this.angle = this.targetAngle = s.a ?? this.angle; K.go = false; K.in = m.moved; this.sync(); }
       }
     }
     if (!K) return false;
@@ -851,7 +852,7 @@ export class Resident extends NPC {
       // (pushed off it meanwhile — the hero walked into it: no step from wherever it is now)
       if (d > 1.7) { if (K.back) { this.wk = null; this.leave(); } else this.wk = null; return K.back; }
       const sp = Math.min(this.speed, 1.0) * clamp(d / 0.5, 0.4, 1), step = Math.min(d, sp * dt);
-      if (d > 1e-4) { this.pos.x += dx / d * step; this.pos.z += dz / d * step; }
+      if (d > 1e-4) { this.pos.x += dx / d * step; this.pos.z += dz / d * step; if (DBRK) this.stepFeet(); }
       // (after a hop along its work — arrived — the last few centimetres onto the slot are a sidestep: it turns to the work)
       if (K.slot && this.hop && this.targetAngle != null) this.angle = dampAngle(this.angle, this.targetAngle, 4, dt);
       // (WALK-613: a step onto its work's slot turns no faster than a walking turn, and in its last 0.3 m keeps its heading:
@@ -872,6 +873,12 @@ export class Resident extends NPC {
     }
     return false;
   }
+  // DESERT-BREAK (FEEDBACK-REGISTRY row 343): workSpot lets the stepped place be up to 0.2 m above or below the slot,
+  // and the step moved only x and z: Sefna, at her washing line on Kesh's slope (the core chapter), worked 0.2 m in the
+  // air. On the way and at the place the feet follow the ground under them (looked for from just above the feet, so a
+  // deck or a floor stays the surface). `?desertbreak=old`: the slot's height all the way.
+  // (kept within 4 cm of it, not snapped: a rise of a hand's width under a cart's step stays as the hands' layer planned it — tests/work-step.mjs)
+  stepFeet() { const P = this.game.physics, y = P.groundAt(this.pos.x, this.pos.z, this.pos.y + 0.3); if (y > -1e8 && Math.abs(y - this.pos.y) <= 0.3) this.pos.y = clamp(this.pos.y, y - 0.04, y + 0.04); }
   dwellTick(dt, s) {
     const h = this.game.hero;
     if (this.stepTick(dt, s)) return;
