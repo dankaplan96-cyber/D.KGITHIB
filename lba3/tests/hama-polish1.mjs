@@ -11,6 +11,7 @@
 //           names the riders in its headline, as the thread's does.
 //   LIFT    the platform up at the top: the empty frame at the cliff's foot is walked into (before: an unseen pillar); a
 //           save made on the platform at the top loads him on it there.
+//   KROPT   chapter 7's camp: Kroptman out of its walking (H7); talked to by walking up to him, play returns.
 //   SHELF   the gorge's east end: by keys from the river over the ice shelf up the ramp and back, three lanes.
 //   TEXT    chapter 7's counter has one source: c7_obj_free (n/5); the unused c7_obj_discs (n/3) is gone, in both languages.
 //   UNWEDGE an old save made where a solid stands out here (a house in Lhar) loads him on open ground: on the land itself,
@@ -136,6 +137,17 @@ else check('LIFT FOOT the platform up at the top: he walks into the empty frame 
     check('UNWEDGE a save made where a house stands in Lhar loads him on open ground: on the land, clear, in play' + (OLD ? ' (old: informative; it put him on the roof)' : ''), OLD || ok, r);
   }
 }
+
+// ---- KROPT (H7): chapter 7's camp, Kroptman out of its walking; Twinsen walks up to him and talks, and the game returns to play
+await load(fixtureSave('base-10'));
+const kr = await ev(() => { const G = game, O = G.rooms.hamalayi.group.position, n = P.npc('kroptman'), f = (v) => +(+v).toFixed(2);
+  if (!n) return { absent: true };
+  const at = [f(n.pos.x - O.x), f(n.pos.z - O.z)], feet = f(n.pos.y - G.physics.groundAt(n.pos.x, n.pos.z, n.pos.y + 0.6));
+  const t = P.talk('kroptman'); const back = G.state;
+  return { at, feet, talk: t.r, speakers: t.speakers, lines: t.lines, back, hero: [f(G.hero.pos.x - O.x), f(G.hero.pos.z - O.z)] }; });
+console.log('KROPT', JSON.stringify(kr));
+const KR = OLD ? [47.8, -38.0] : [53.3, -45.8];
+check(`KROPT chapter 7: Kroptman stands at the camp's ${OLD ? 'hub (old)' : 'south side, out of its walking'} (${KR}), feet on the ground; Twinsen walks up and talks to him, and play returns`, !kr.absent && Math.hypot(kr.at[0] - KR[0], kr.at[1] - KR[1]) < 0.3 && Math.abs(kr.feet) < 0.06 && kr.talk === 'talked' && (kr.speakers || []).includes('kroptman') && kr.back === 'play', kr);
 
 // ---- WALK (last: it runs the longest)
 await load(fixtureSave('base-10'));

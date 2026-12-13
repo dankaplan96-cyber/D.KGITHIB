@@ -38,6 +38,7 @@ import { GLEB613, glebObj } from './gleb613.js';
 // (GLEB-299: the nudge plays its fixed words' file; GLEB-613: an objective recorded whole plays its own file first)
 dubLead(/^my notes say you're after this: /i, STR.en.gl_nudge_lead, { first: !GLEB613 });
 import { D73 } from '../desert73.js';   // (DESERT-73, ?desert73=new: the old wise man on the Hacienda's roof)
+import { HP1, HP1_KROPT_CAMP } from '../hamapolish1.js';   // (HAMA-POLISH-1: Kroptman's place at the camp, out of its walking)
 
 export const BLOOP_PAY = 15;
 const PI = Math.PI;
@@ -113,7 +114,7 @@ export class Npcs179 extends ChapterBase {
       case 'kroptman': {
         if (!this.at('pass')) return null;
         const R = this.built('hamalayi'); if (!R) return null;
-        const o = R.group.position, s = this.kroptPhase() === 'lhar' ? KROPT.lhar : KROPT.camp;
+        const o = R.group.position, s = this.kroptPhase() === 'lhar' ? KROPT.lhar : HP1 ? HP1_KROPT_CAMP : KROPT.camp;
         return { x: o.x + s.x, z: o.z + s.z, a: s.a, anim: null, track: null };
       }
     }

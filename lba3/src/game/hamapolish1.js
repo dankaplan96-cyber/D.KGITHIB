@@ -4,6 +4,13 @@
 // (This module imports nothing of the game's: the region builders and the story import it for its switch.)
 export const HP1 = typeof location === 'undefined' || !/[?&]hamapolish1=old\b/.test(location.search);
 
+// Kroptman's place at the monastery camp (region metres; npcs179world.js KROPT.camp was 47.8, -38.0: the hub between the
+// crates, the fire and the sledge, a metre off the way from the crates to the sledge, so 15% of the camp's walking came
+// within 2.2 m of him. Tam, round him by a corner of his way there, turned 9-10 degrees and back in 0.3 s:
+// `CHAPTERS=6,7 feedback-guard` ch07 WALK, both builds). Now the camp's south side between the bench and the woodpile,
+// 3 m from where anyone walked in 7 minutes of play, facing the fire and the gate.
+export const HP1_KROPT_CAMP = { x: 53.3, z: -45.8, a: -0.52 };
+
 // A save keeps x and z only: loaded, he is put on the highest floor there. A save made where a house or a block stands
 // now (anything built since) put him on its roof, 7 m over Lhar's square (main.js applySave asks R.saneSpot; hamalayi.js).
 // Then: the nearest open ground within 12 m on the same land (its height within 1.5 m of the land under the save), clear

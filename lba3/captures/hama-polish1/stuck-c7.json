@@ -1,16 +1,16 @@
 {
  "tag": "hp1-c7",
  "save": "base-10",
- "when": "2026-12-13T01:57:12.951Z",
+ "when": "2026-12-13T04:08:15.040Z",
  "areas": [
   {
    "id": "hamalayi",
    "outdoor": true,
    "cell": 0.5,
    "seeds": 10,
-   "cells": 93316,
-   "samples": 11976,
-   "tried": 11976,
+   "cells": 93313,
+   "samples": 11971,
+   "tried": 11971,
    "candidates": 0,
    "confirmed": 0,
    "trapped": [],
@@ -37,9 +37,9 @@
    ],
    "capped": false,
    "ms": {
-    "fill": 6545,
-    "fast": 55043,
-    "all": 61616
+    "fill": 6718,
+    "fast": 60859,
+    "all": 67611
    },
    "dressed": {
     "dress139": 12,
