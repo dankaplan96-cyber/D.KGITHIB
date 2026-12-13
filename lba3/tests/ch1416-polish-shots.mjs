@@ -3,8 +3,8 @@
 // (tools/ch1416-polish-sheet.py), and what E offers there.
 // SAVE=<fixture> (default base-13-cit); SCENE=<room or region id | citadel> (default: where the save is);
 // HOME=1: the epilogue's free roam staged by its flags over the save (no fixture has it);
-// SPOTS='name:x,z,a[,y[,zoom[,tx,tz]]];...' (y NaN: the ground; zoom: the camera moved that share of the way to him or
-// to tx,tz, its own direction kept); OUT=<dir under captures/ch1416-polish> (default 'shots'); TAG=<suffix>;
+// SPOTS='name:x,z,a[,y[,zoom[,tx,tz[,ty]]]];...' (y NaN: the ground; zoom: the camera moved that share of the way to him or
+// to tx,tz (at height ty), looking at it); OUT=<dir under captures/ch1416-polish> (default 'shots'); TAG=<suffix>;
 // QUERY=ch1416polish=old; NAMES=1 prints the chapter's named places (stations, landings, doors) in world metres;
 // DUMP='x,z,r;...' the solids near a point; FLAGS='{"k":1}' set over the save's. Automated runtime only (SwiftShader).
 import { launch, open, done, checker } from './lib/boot.mjs';
@@ -17,7 +17,7 @@ fs.mkdirSync(OUT, { recursive: true });
 const { check } = checker();
 const Q = '?nocine' + (process.env.QUERY ? '&' + process.env.QUERY : '');
 const SAVE = process.env.SAVE || 'base-13-cit', TAG = process.env.TAG || '', SCENE = process.env.SCENE || null;
-const SPOTS = (process.env.SPOTS || '').split(';').filter(Boolean).map((s) => { const [nm, v] = s.split(':'); const [x, z, a, y, zoom, tx, tz] = v.split(',').map(Number); return { nm, x, z, a, y, zoom, tx, tz }; });
+const SPOTS = (process.env.SPOTS || '').split(';').filter(Boolean).map((s) => { const [nm, v] = s.split(':'); const [x, z, a, y, zoom, tx, tz, ty] = v.split(',').map(Number); return { nm, x, z, a, y, zoom, tx, tz, ty }; });
 const fixtureSave = (name) => JSON.parse(fs.readFileSync(path.join(HERE, 'fixtures/campaign', name + '.save.json'), 'utf8')).origins.flatMap((o) => o.localStorage).find((kv) => kv.name === 'lba3_save_v1').value;
 const { browser, page } = await launch({ width: 960, height: 540 });
 const ev = (f, a) => page.evaluate(f, a);
@@ -49,7 +49,7 @@ for (const s of SPOTS) {
     const y = PH.groundAt(s.x, s.z, Number.isFinite(s.y) ? s.y + 1.2 : (G.room && !G.room.outdoor ? h.pos.y + 1.5 : 80));
     h.pos.set(s.x, y, s.z); h.angle = s.a; h.vy = 0; h.onGround = true; h.resetMotion?.(); G.camRig.snap?.();
     for (let i = 0; i < 12; i++) G.step(0.25); G.doorCool = 99; for (let i = 0; i < 20; i++) G.frame(1 / 30, false); G.perf?.beginFrame?.(); G.frame(1 / 30, true);
-    if (s.zoom > 0) { const c = G.camera, t = Number.isFinite(s.tx) ? { x: s.tx, y: PH.groundAt(s.tx, s.tz, h.pos.y + 1.5) + 0.8, z: s.tz } : { x: h.pos.x, y: h.pos.y + 1, z: h.pos.z };
+    if (s.zoom > 0) { const c = G.camera, t = Number.isFinite(s.tx) ? { x: s.tx, y: Number.isFinite(s.ty) ? s.ty : PH.groundAt(s.tx, s.tz, h.pos.y + 1.5) + 0.8, z: s.tz } : { x: h.pos.x, y: h.pos.y + 1, z: h.pos.z };
       c.position.set(c.position.x + (t.x - c.position.x) * s.zoom, c.position.y + (t.y - c.position.y) * s.zoom, c.position.z + (t.z - c.position.z) * s.zoom); c.lookAt(t.x, t.y, t.z); c.updateMatrixWorld(true); G.renderer.render(); }
     const it = G.findInteractable();
     return { nm: s.nm, at: [+h.pos.x.toFixed(2), +h.pos.z.toFixed(2), +h.pos.y.toFixed(2)], prompt: it ? { kind: it.kind, id: it.id ?? it.npc?.def?.id ?? null, label: it.label } : null, state: G.state, room: G.room?.id ?? 'citadel' };

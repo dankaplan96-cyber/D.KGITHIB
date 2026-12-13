@@ -225,7 +225,9 @@ export function buildCisternRise({ group, col, W, updaters, Y0, mat }) {
   //  makes are for the deck's starting height. Two fills from the cart's west corners to the posts, there only while
   //  the cart stands on the deck at the terrace)
   const cartFills = CP16 ? [-1, 1].map((s) => { const c = col({ type: 'box', x: CART0.x - 0.65, z: CART0.z + s * 0.76, hw: 0.04, hd: 0.36, rot: 0, top: TOP + 1.2, bottom: TOP, noStand: true, seeThrough: true, noBall: true, camSkip: true, noCamOcc: true, fill: true }); c.enabled = false; return c; }) : [];
-  const syncFills = (L) => { const on = L.cartK <= 0 && (L.deckY ?? 0) > TOP - 0.06; for (const c of cartFills) c.enabled = on; };
+  // (each is drawn: the gate's two side bars, swung across from the posts to the cart's frame, two rails each)
+  const cartBars = CP16 ? [-1, 1].flatMap((s) => [0.42, 0.78].map((h) => { const m = dyn(box(0.035, 0.035, 0.72), steel, CART0.x - 0.65, TOP + h, CART0.z + s * 0.76); m.userData.keep = true; m.visible = false; return m; })) : [];
+  const syncFills = (L) => { const on = L.cartK <= 0 && (L.deckY ?? 0) > TOP - 0.06; for (const c of cartFills) c.enabled = on; for (const m of cartBars) m.visible = on; };
   // the safety chain from the head frame's jib, its hook (hauled up clear; let down onto the cart's ring)
   const chain = dyn(new THREE.CylinderGeometry(0.012, 0.012, 1, 5), steel, CART0.x, TOP + 2.2, CART0.z); chain.userData.keep = true;
   const hook = dyn(new THREE.TorusGeometry(0.06, 0.016, 5, 10, Math.PI * 1.5), brass, CART0.x, TOP + 1.7, CART0.z); hook.userData.keep = true;

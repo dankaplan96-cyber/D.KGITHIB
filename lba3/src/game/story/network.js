@@ -12,6 +12,7 @@
 // at the station in the old fort, by the bore's collar: the top of the shaft through Twinsun's shell (SHAFT-CITADEL, the
 // user's decision of 2.11.2026). His code box on the project's own code line sends the code; every friend holds for a
 // minute; the blast doors over the collar open → chapter 11.
+import * as THREE from 'three';
 import { ChapterBase } from './base.js';
 import { VALVE_EFFECT, buildGlider, buildRelay } from '../valveroom.js';
 import { SHAFT_TOP } from '../island.js';
@@ -22,6 +23,8 @@ import { MillHoist } from './millhoist.js';   // (#27 PACE: Oku's sack hoist, th
 import '../text/ch10.js';
 import '../text/stuck190.js';
 import { PX612 } from '../px612.js';   // (PX-612 #2: the lighthouse's one order)
+import { CP16 } from '../ch1416polish.js';   // (CH1416-POLISH: the water office's hatch; the two stations' lasting signs)
+import { glowSprite } from '../interiors.js';
 import { t } from '../i18n.js';   // (OBJ-HEAD-613 O6: the nearest station's name in the headline)
 import { FLOW613, FLOW613E, FLOW613F } from '../hint613.js';   // (FLOW-613: the five stations in any order: no station picked for him)
 import { TEXT613 } from '../text613.js';   // (TEXT-613: the plan's question moved; ?text613=old as before)
@@ -109,6 +112,15 @@ export class Network extends ChapterBase {
     // (Desert Island's: 2 m further toward the pier than it was, so the film's camera stands clear of the notice board
     //  north-east of the landing, which stood in front of it for a fifth of the take-off)
     if (D?.group && this.once('gl-desert')) { const l = this.landing('desert'); keep('desert', put(buildGlider(), D.group, l.x - 4, gy(l.x - 4, l.z - 7), l.z - 7, -Math.PI / 2), l.x - 4, l.z - 7, -Math.PI / 2); }
+    // (CH1416-POLISH: the dome's answer light, a cyan glow on the dome's peak (a machine's glow, as the relays' lamps; no
+    //  light of the pool), shown from the dome's station on: signs)
+    if (CP16 && M?.group && M.observatory && this.once('dome-sign')) {
+      const o = M.observatory, y = gy(o.x, o.z), grp = new THREE.Group();
+      const core = new THREE.Mesh(new THREE.SphereGeometry(0.32, 12, 8), new THREE.MeshBasicMaterial({ color: '#8af4ff', fog: false })); grp.add(core);
+      const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.07, 1.5, 6), new THREE.MeshStandardMaterial({ color: '#4a4c54', roughness: 0.6, metalness: 0.5 })); mast.position.y = -0.9; grp.add(mast);
+      const halo = glowSprite('#5ae8ff', 3.4, 0.55); halo.material.fog = false; grp.add(halo);
+      this.domeSign = put(grp, M.group, o.x, y + 1.6, o.z, 0); this.signs();
+    }
     // (Citadel's: 7 m south of the landing, its nose to the south (a little west, clear of the bush at its east side),
     //  so the film's take-off runs down the open field: it stood 5 m east, nose to the north-east, and ran north behind
     //  the pine by the landing and the rock shelf above)
@@ -247,7 +259,8 @@ export class Network extends ChapterBase {
     const R = this.R;
     if (!this.isCur()) return null;
     if (to === 'outdoor-lighthouse') return { x: LIGHTHOUSE_DOOR.x, z: LIGHTHOUSE_DOOR.z + 2.2, a: 0 };
-    if (to === 'valves-out') return { room: 'office', ...R.office.spawn };   // (R: the rooms, read only here)
+    // (CH1416-POLISH: up beside the hatch he went down by; before, at the office's street door)
+    if (to === 'valves-out') return { room: 'office', ...(CP16 && R.office.valveHatch ? R.office.valveHatch.out : R.office.spawn) };   // (R: the rooms, read only here)
     return null;
   }
   canExit(room) {
@@ -297,6 +310,10 @@ export class Network extends ChapterBase {
     g.openMenu('fly_title', items, (it) => this.fly(it.id));
   }
   onEnterRoom() { if (this.isCur()) this.story.refreshCast({ walk: true }); this.setupRoom(); this.thread.onEnterRoom(); }
+  // CH1416-POLISH: the water office's hatch to the valve room (interiors.js buildOffice) stands open from Mira's word on,
+  // through this chapter; the room shuts it on every entry, so it is opened here (each frame he is in the office: a load,
+  // a quiet scene change)
+  syncHatch() { const H = this.R.office?.valveHatch; if (H && this.room() === 'office') H.setOpen(this.isCur() && !!this.f.c10_miraAsk); }
   onExitRoom() { if (this.isCur()) this.story.refreshCast({ walk: true }); }
 
   // ---------------------------------------------------------------- interaction
@@ -312,6 +329,8 @@ export class Network extends ChapterBase {
       this.hoist.interactables(consider, dist);
     } else if (!r) {   // (Citadel, outdoors: Baldino's code box at the shaft's collar)
       if (this.done() >= 5 && !f.c10_done && !this.thread.on) consider(dist(CODE_BOX.x, CODE_BOX.z), 1.8, { kind: 'c10console', label: 'p_station' });   // (CAMPAIGN-8: the joint instead, netline.js)
+    } else if (r === 'office' && f.c10_miraAsk && this.R.office?.valveHatch) {   // (CH1416-POLISH: the open hatch, the way down again)
+      const H = this.R.office.valveHatch; consider(dist(H.x, H.z), 1.3, { kind: 'c10hatch', label: 'p_down' });
     } else if (r === 'valves' && f.c10_miraAsk && !f.c10_valves) {
       for (const v of this.R.valves.valves) consider(dist(v.x, v.z), 1.1, { kind: 'c10valve', valve: v, label: 'p_valve' });
     } else if (r === 'lighttop' && f.c10_zoeAsk && !f.c10_light) {
@@ -378,6 +397,7 @@ export class Network extends ChapterBase {
         this.chain([['narrator', 'c10_scope'], ['pim', 'c10_pim_2'], ['keeper', 'c10_keeper_2']], () => this.stationDone('dome'));
         return true;
       case 'c10console': this.sendCode(); return true;
+      case 'c10hatch': g.audio.play('door'); g.startTransition(() => { g.enterRoom('valves', null, true); }); return true;   // (CH1416-POLISH)
     }
     return false;
   }
@@ -458,6 +478,7 @@ export class Network extends ChapterBase {
     const g = this.game, f = this.f;
     if (f['c10_' + s]) return;
     f['c10_' + s] = true;
+    this.signs();
     const n = this.done();
     this.story.refreshCast({ walk: true });
     // (EXP-3, CAMPAIGN-CLARITY §7.1: Tessa's B-8 on this relay, and whose hand set its band; the friends are in place now)
@@ -625,6 +646,7 @@ export class Network extends ChapterBase {
     this.chain([['dallan', 'c10_dallan_stand'], ['narrator', 'c10_guard_stand'], ['hero', 'c10_tw_stand']]);
   }
   update(dt = 0) {
+    this.syncHatch();
     const g = this.game, f = this.f;
     if (!this.isCur()) return;
     if (this.landSay && g.state === 'play' && !g.trans && !g.cine) { this.landSay = false; this.chain([['hesk', 'c10_hesk_land']], () => { g.updateObjective(); g.save(false); }); }
@@ -666,6 +688,10 @@ export class Network extends ChapterBase {
     }
   }
   // the gliders and relays as the flags have them (again after an area's build brings new ones: regionBuilt)
+  // CH1416-POLISH (the coordinator, 13.12): what a station leaves to be seen once he has gone, in every chapter after:
+  // the lighthouse's lantern keeps the count (world.js, W.lighthouse.signal), and a steady light stands on the dome's
+  // peak over Lhar (decorate). Read from the stations' own flags; ?ch1416polish=old: neither
+  signs() { const f = this.f, L = this.game.world?.lighthouse; if (L) L.signal = CP16 && !!f.c10_light; if (this.domeSign) this.domeSign.visible = CP16 && !!f.c10_dome; }
   showProps() {
     const f = this.f, on = this.isCur();
     for (const gl of this.gliders || []) gl.visible = on;
@@ -676,6 +702,7 @@ export class Network extends ChapterBase {
       if (!G.col) G.col = this.game.physics.add({ type: 'box', x: G.x, z: G.z, hw: 0.75, hd: 3.1, rot: G.a, top: this.game.physics.groundAt(G.x, G.z) + 1.7, noStand: true });
       G.col.enabled = on;
     }
+    this.signs();
     // (Baldino's code box stays on the code line while he waits at the collar: through The Shell and The Core too)
     if (this.codeBox) this.codeBox.visible = this.done() >= 5 && ['network', 'shell', 'core'].includes(this.story.cur?.key);
     this.thread.push();   // (CAMPAIGN-8: the code line's joint beside it; the isolator off Kell's feed box)
