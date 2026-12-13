@@ -14,8 +14,9 @@ import { LS } from '../engine/lightspec.js';
 import { C168, classify, shader168, RAMP168, register } from './chars168.js';   // (CHARS-168: ?chars168=new; off, nothing)
 import { CS, shaderCS, eyeTone, formFor } from './charsharp.js';   // (CHAR-SHARP: ?charsharp=1; off, nothing)
 import { H276, neck246, seatMouth247, hood276 } from './heads276.js';   // (CHARS-276: the Francos' neck, Twinsen's mouth, the Wannies' hood; ?neck246=old, ?mouth247=old, ?hood276=old)
-import { H292, hands292All } from './hands292.js';   // (HANDS-292: the Rabbibunnies' hands where their arms end, a size for the fuller arm; ?hands292=old, as loaded)
-import { POPIN } from './popin240.js';   // (POPIN-240: the fade-in's dissolve in the people's material; ?popin240=old, nothing)
+import { H292, hands292All, hands292 } from './hands292.js';   // (HANDS-292: the Rabbibunnies' hands where their arms end, a size for the fuller arm; ?hands292=old, as loaded)
+import { POPIN } from './popin240.js';
+import { POLY_RETRY, jsonRetry } from './fetchretry.js';   // (POLY-RETRY, row 356: a failed model request asked again; ?polyretry=old, once)   // (POPIN-240: the fade-in's dissolve in the people's material; ?popin240=old, nothing)
 
 const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
 const lerp3 = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
@@ -1758,7 +1759,9 @@ export function createCharacter(lookName, overrides = {}) {
     rigid(handDef(L, sx), bones['hand' + s]);
     rigid(shoeDef(L), bones['foot' + s]);
   }
-  return finishRig(L, def, root, mesh, bones, eyes);
+  const rig = finishRig(L, def, root, mesh, bones, eyes);
+  if (POLY_RETRY && polyName) rig.standIn = polyName;   // (POLY-RETRY: the stand-in for a model not loaded (yet): Game rebodyLate)
+  return rig;
 }
 
 function finishRig(L, def, root, mesh, bones, eyes) {
@@ -2431,8 +2434,30 @@ export async function loadPolys(names = ONDEMAND_POLYS) {
   // (ONDINE-FACE: ?ondineface=old fetches the models of P349 as they were before row 349, <name>_f0.json)
   // (ISLAND-FACES: the models of P353 not in use, ?islandfaces=old, likewise: <name>_f0.json)
   await Promise.all(names.filter((n) => !POLY[n]).map(async (n) => {
-    try { const r = await fetch(`assets/poly/${n}${(!ONDINE349 && n in P349) || (n in P353 && !ON353.has(n)) ? '_f0' : ''}.json`); if (r.ok) { POLY[n] = await r.json(); POLY[n].aoMap = aoMapOf(POLY[n]); } } catch { /* falls back to the sculpt */ }
+    const url = `assets/poly/${n}${(!ONDINE349 && n in P349) || (n in P353 && !ON353.has(n)) ? '_f0' : ''}.json`;
+    if (POLY_RETRY) { if (POLY[n]) return; const j = await jsonRetry(url, { late: (j) => lateModel(n, j, false) }); if (j && !POLY[n]) { POLY[n] = j; POLY[n].aoMap = aoMapOf(POLY[n]); } return; }
+    try { const r = await fetch(url); if (r.ok) { POLY[n] = await r.json(); POLY[n].aoMap = aoMapOf(POLY[n]); } } catch { /* falls back to the sculpt */ }
   }));
+}
+// POLY-RETRY (registry row 356; VISUAL-SPREAD.md item 5): a model whose request failed at startup (preloadCharacters) or
+// on demand (loadPolys) is asked for again (fetchretry.js: three more tries within 5 s, which the callers wait for, so
+// the people are built in their models; then in the background). One that comes after its people were built in the
+// stand-in is given the steps its kind of load gives (as preloadCharacters' for its own list, as loadPolys' otherwise)
+// and named in LATE_POLYS: the game builds every person wearing the stand-in for it again, in the model (Game
+// rebodyLate). Twinsen's own model is not rebuilt on him (his equipment): his file has three more tries at startup.
+export const LATE_POLYS = [];
+function lateModel(n, j, pre) {
+  if (POLY[n]) return;
+  const ao = aoMapOf(j);
+  if (pre) {
+    if (n !== 'twinsen' && (LOOK.size || ZOE_HAIR !== 'old')) j = lookModel(n, j, POLY.twinsen);
+    if (ao) j.aoMap = ao;
+    if (H276.hood && ['zmole1_h', 'zmole2_h', 'zmole2_c'].includes(n)) j = hood276(j, n, hex3(HOOD175));
+    if (H276.neck && Object.entries(LOOKS).some(([k, L]) => L.face175 && ('poly' in L ? L.poly : k) === n)) j = neck246(j, n);
+    if (H292.on && LOOKS[n]) j = hands292(j, n, design({ ...LOOKS[n] }).bones);
+  } else j.aoMap = ao;
+  POLY[n] = j;
+  LATE_POLYS.push(n);
 }
 // TUNIC-SLEEVE (P123, the user 24.11: Twinsen's tunic "looks like a sleeve inside the tunic"). The default model's sleeve
 // is the tunic's side to its end, the hand straight out of it (tools/blender/twinsen_poly.py TUNIC_SLEEVE). For the
@@ -2456,7 +2481,9 @@ export async function preloadCharacters() {
   let names = ['twinsen'];
   try { const r = await fetch('assets/poly/index.json'); if (r.ok) names = await r.json(); } catch { /* twinsen only */ }
   await Promise.all(names.map(async (n) => {
-    try { const r = await fetch(`assets/poly/${n}${A104_OLD && n === 'arthur' ? '_a175' : G120_OLD && G120_SET.has(n) ? '_o120' : ACT_OLD && ACT_SET.has(n) ? '_act0' : ''}.json`); if (r.ok) POLY[n] = await r.json(); } catch { /* falls back to the sculpt */ }
+    const url = `assets/poly/${n}${A104_OLD && n === 'arthur' ? '_a175' : G120_OLD && G120_SET.has(n) ? '_o120' : ACT_OLD && ACT_SET.has(n) ? '_act0' : ''}.json`;
+    if (POLY_RETRY) { const j = await jsonRetry(url, { late: (j) => lateModel(n, j, true) }); if (j) POLY[n] = j; return; }
+    try { const r = await fetch(url); if (r.ok) POLY[n] = await r.json(); } catch { /* falls back to the sculpt */ }
   }));
   const sv = sleeveVariant();
   if (sv && POLY.twinsen) {

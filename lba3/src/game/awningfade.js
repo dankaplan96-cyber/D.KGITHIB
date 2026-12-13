@@ -1,0 +1,44 @@
+// AWNING-1212's fade, shared (STALL-SPREAD, registry row 355; VISUAL-SPREAD.md item 3). The owner's rule J: a canvas
+// never hides Twinsen or the one talking to him. awningFade(aw, updaters, { room }) fades the mesh `aw` to a quarter
+// while the line from the play camera to his chest or head (or his shoulders, `shoulders`), or in a talk to the
+// speaker's head, passes through it (the line's own length: a canvas behind him never fades), and brings it back as soon
+// as it doesn't. Only while the area `room` is the one played and he is within 25 m. Its collision is not touched (a
+// canvas has none). Cost: two to five rays against the canvas's own triangles a frame while he is near; one material
+// of its own per canvas (`aw.material` must not be shared: callers give it its own). Desert Island's stall and café
+// (desert.js AWNING-1212, desertpolish1.js) with `shoulders: DBRK`, as before this file; Principal Island's chapter 17
+// stall and market stalls, Ballastra's harbour hatch and Kesh's porch with STALL_SPREAD. Never in Citadel (row 108,
+// VP-10: the awnings kept as they are, no fading).
+import * as THREE from 'three';
+
+export const STALL_SPREAD = typeof location === 'undefined' || !/[?&]stallspread=old\b/.test(location.search);
+const _awRay = new THREE.Raycaster(), _awA = new THREE.Vector3(), _awB = new THREE.Vector3();
+export function awningFade(aw, updaters, { room, shoulders = true } = {}) {
+  const m = aw.material, F = { f: 1 };
+  _awRay.near = 0.05;
+  const cuts = (cam, x, y, z) => {
+    _awB.set(x, y, z).sub(cam); const L = _awB.length(); if (L < 0.2) return false;
+    _awRay.set(cam, _awB.multiplyScalar(1 / L)); _awRay.far = L - 0.1;
+    return _awRay.intersectObject(aw, false).length > 0;
+  };
+  updaters.push((dt) => {
+    const G = globalThis.game;
+    if (!G?.camera || G.room?.id !== room || !G.hero) return;
+    const h = G.hero.pos;
+    aw.getWorldPosition(_awA);
+    let across = false;
+    if (Math.hypot(h.x - _awA.x, h.z - _awA.z) < 25) {
+      const cam = G.camera.position;
+      across = cuts(cam, h.x, h.y + 1.0, h.z) || cuts(cam, h.x, h.y + 1.6, h.z);
+      // (DESERT-BREAK, row 343: and his shoulders: between the bazaar's two canvases the line to his middle passes a 5 cm
+      //  gap and its middle pole, and the canvases stayed solid over both his shoulders. `?desertbreak=old`: the middle only)
+      if (!across && shoulders) { const sx = h.x - cam.x, sz = h.z - cam.z, sl = Math.hypot(sx, sz) || 1, ux = -sz / sl * 0.25, uz = sx / sl * 0.25;
+        across = cuts(cam, h.x + ux, h.y + 1.25, h.z + uz) || cuts(cam, h.x - ux, h.y + 1.25, h.z - uz); }
+      const sp = G.state === 'dialog' ? G.speaker : null;
+      if (!across && sp && sp !== G.hero && sp.pos) across = cuts(cam, sp.pos.x, sp.pos.y + 1.5, sp.pos.z);
+    }
+    F.f += ((across ? 0.25 : 1) - F.f) * (1 - Math.exp(-Math.min(dt, 1) * 8));
+    const see = F.f < 0.98;
+    if (m.transparent !== see) { m.transparent = see; m.needsUpdate = true; }
+    m.opacity = see ? F.f : 1; m.depthWrite = !see;
+  });
+}

@@ -49,6 +49,7 @@ import { dressCamp, dressPost, tinted, tintedBatch, Wd } from './desertdress.js'
 import { buildPolish1, dp1Height, dp1Clear, dp1SaneSpot } from './desertpolish1.js';
 import { buildPolish2, dp2SaneSpot } from './desertpolish2.js';
 import { DBRK } from './desertbreak.js';
+import { awningFade as awningFadeShared } from './awningfade.js';   // (STALL-SPREAD: AWNING-1212's fade, shared)
 const OLDSAVEIN = typeof location === 'undefined' || !/[?&]oldsavein=old\b/.test(location.search);   // (OLDSAVE-IN, row 352: below, by R.saneSpot)   // (DESERT-BREAK: the breaker's pass over the island, ?desertbreak=old)
 import { DP4, buildPolish4, dp4SaneSpot, dp4Warm, dp4Height, dp4Clear } from './desertpolish4.js';   // (DESERT-POLISH-4: the town from the quay to Kesh read as Port Ludo twelve years on; ?desertpolish4=old)
 import { DP3, offLimits, shrubPatch, buildPolish3, dp3SaneSpot } from './desertpolish3.js';   // (DESERT-POLISH-3: the island as a few clear masses; ?desertpolish3=old)   // (DESERT-POLISH-2: the dorm garden, the Hacienda's telescope and guest wing, Temple-Park's kiosk; ?desertpolish2=old)   // (DESERT-POLISH-1: the harbour square, the cemetery and the School's side path; ?desertpolish1=old)
@@ -86,39 +87,10 @@ const STALL = { x: -43.1, z: -1.0 };
 // (STALL-1212 and AWNING-1212, the owner's play 12.12: below, at the stall)
 const STALL1212 = typeof location === 'undefined' || !/[?&]stall1212=old\b/.test(location.search);
 const AWNING1212 = typeof location === 'undefined' || !/[?&]awning1212=old\b/.test(location.search);
-const _awRay = new THREE.Raycaster(), _awA = new THREE.Vector3(), _awB = new THREE.Vector3();
 // AWNING-1212: the canvas `aw` faded to a quarter while it stands between the play camera and Twinsen's chest or head, or
-// in a talk the speaker's head (the line's own length: a canvas behind him never fades); back up as soon as it doesn't
-function awningFade(aw, updaters) {
-  const m = aw.material, F = { f: 1 };
-  _awRay.near = 0.05;
-  const cuts = (cam, x, y, z) => {
-    _awB.set(x, y, z).sub(cam); const L = _awB.length(); if (L < 0.2) return false;
-    _awRay.set(cam, _awB.multiplyScalar(1 / L)); _awRay.far = L - 0.1;
-    return _awRay.intersectObject(aw, false).length > 0;
-  };
-  updaters.push((dt) => {
-    const G = globalThis.game;
-    if (!G?.camera || G.room?.id !== 'desert' || !G.hero) return;
-    const h = G.hero.pos;
-    aw.getWorldPosition(_awA);
-    let across = false;
-    if (Math.hypot(h.x - _awA.x, h.z - _awA.z) < 25) {
-      const cam = G.camera.position;
-      across = cuts(cam, h.x, h.y + 1.0, h.z) || cuts(cam, h.x, h.y + 1.6, h.z);
-      // (DESERT-BREAK, row 343: and his shoulders: between the bazaar's two canvases the line to his middle passes a 5 cm
-      //  gap and its middle pole, and the canvases stayed solid over both his shoulders. `?desertbreak=old`: the middle only)
-      if (!across && DBRK) { const sx = h.x - cam.x, sz = h.z - cam.z, sl = Math.hypot(sx, sz) || 1, ux = -sz / sl * 0.25, uz = sx / sl * 0.25;
-        across = cuts(cam, h.x + ux, h.y + 1.25, h.z + uz) || cuts(cam, h.x - ux, h.y + 1.25, h.z - uz); }
-      const sp = G.state === 'dialog' ? G.speaker : null;
-      if (!across && sp && sp !== G.hero && sp.pos) across = cuts(cam, sp.pos.x, sp.pos.y + 1.5, sp.pos.z);
-    }
-    F.f += ((across ? 0.25 : 1) - F.f) * (1 - Math.exp(-Math.min(dt, 1) * 8));
-    const see = F.f < 0.98;
-    if (m.transparent !== see) { m.transparent = see; m.needsUpdate = true; }
-    m.opacity = see ? F.f : 1; m.depthWrite = !see;
-  });
-}
+// in a talk the speaker's head (the line's own length: a canvas behind him never fades); back up as soon as it doesn't.
+// (STALL-SPREAD, row 355: the code is awningfade.js's now, shared with the other stalls; here exactly as before)
+const awningFade = (aw, updaters) => awningFadeShared(aw, updaters, { room: 'desert', shoulders: DBRK });
 // how far (x, z) is outside Baldino's house (negative inside)
 function baldinoOut(x, z) {
   const B = BALDINO, c = Math.cos(B.ry), s = Math.sin(B.ry), dx = x - B.x, dz = z - B.z, lx = Math.abs(c * dx - s * dz) - B.w / 2, lz = Math.abs(s * dx + c * dz) - B.w / 2;
