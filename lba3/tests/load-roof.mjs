@@ -10,8 +10,8 @@
 //      spot before it, in both builds. Checked: that, and the save loads on the saved floor there
 //   C  a save from before the change (no floor): where the old build put it, both builds alike
 //   D  a floor that is not there any more (a made-up height): the highest surface, as before, nobody inside a solid
-//   E  the Desert's old buildings: an x/z-only save at the middle of one (inside its solid box) — the breaker's case;
-//      reported, the same in both builds (open: a legacy save inside a solid, row 350)
+//   E  the Desert's old buildings: an x/z-only save at the middle of one (inside its solid box) — the breaker's case:
+//      on the ground beside it (OLDSAVE-IN, row 352); `?oldsavein=old`: on its roof
 //   H  `?loadroof=old`: A and B load on the roof (the bug reproduced)
 // SERVE=1 node tests/load-roof.mjs    Automated runtime only (SwiftShader).
 import { launch, open, menu, done, checker, quitAndKeep } from './lib/boot.mjs';
@@ -121,7 +121,7 @@ const desertCase = async (q) => {
     const out = [];
     for (const c of old) { G.save(false); lr.edit((s) => { s.room = 'desert'; s.hero.x = c.x; s.hero.z = c.z; delete s.hero.floor; }); await lr.cont();
       const h = G.hero, land = P_.terrain.heightAt(c.x, c.z);
-      out.push({ at: [+(c.x - 3400).toFixed(1), +c.z.toFixed(1)], top: +c.top.toFixed(2), land: +land.toFixed(2), y: +h.pos.y.toFixed(2), off: +Math.hypot(h.pos.x - c.x, h.pos.z - c.z).toFixed(2) }); }
+      out.push({ at: [+(c.x - 3400).toFixed(1), +c.z.toFixed(1)], top: +c.top.toFixed(2), land: +land.toFixed(2), y: +h.pos.y.toFixed(2), off: +Math.hypot(h.pos.x - c.x, h.pos.z - c.z).toFixed(2), walkTop: !!c.walkTop, size: +Math.hypot(c.hw, c.hd).toFixed(2), under: +(h.pos.y - P_.terrain.heightAt(h.pos.x, h.pos.z)).toFixed(2), inside: P_.blockedAt(h.pos.x, h.pos.z, h.pos.y, 0.4) }); }
     return out; });
 };
 res.E = await desertCase('');
@@ -134,9 +134,12 @@ const ZS = SPOTS.filter((S) => !S.stair), CS = SPOTS.find((S) => S.stair);
 const lost = (S, o) => onRoof(S, o) || (S.moved && o.off > 0.5);
 check('H ?loadroof=old: the same saves are not where he was: the Zeelich ones on the roof, the Hamalayi one moved out from under the landing, the first load and the second (the bug)', ZS.every((S) => lost(S, res.H[S.id].first) && lost(S, res.H[S.id].second) && !res.H[S.id].saved.floor), Object.fromEntries(ZS.map((S) => [S.id, [res.H[S.id].first.at, res.H[S.id].first.off, res.H[S.id].second.at]])));
 check('H ?loadroof=old: Citadel\'s save at the stair loads where the new build loads it (no floor kept, the same spot and height)', !res.H[CS.id].saved.floor && res.H[CS.id].saved.x === res[CS.id].saved.x && Math.abs(res.H[CS.id].first.at[1] - res[CS.id].first.at[1]) < 0.05, { old: res.H[CS.id].first.at, new: res[CS.id].first.at });
-res.Eold = await desertCase('&loadroof=old');
+res.Eold = await desertCase('&oldsavein=old');
 console.log('INFO E old', JSON.stringify(res.Eold));
-check('E the Desert\'s old buildings, an x/z-only save inside one: loads where the old build put it (open, row 350: a legacy save inside a solid)', res.E.length > 0 && res.E.every((q, i) => Math.abs(q.y - res.Eold[i].y) < 0.05 && q.off === res.Eold[i].off), { new: res.E, old: res.Eold });
+// (OLDSAVE-IN, row 352: such a save now loads on the ground beside that building, nothing in him; a roof somebody stands
+//  on, walkTop, keeps it; `?oldsavein=old`: on the roof, as before)
+check('E the Desert\'s old buildings, an x/z-only save inside one: on the ground beside it, not on its roof (OLDSAVE-IN, row 352)', res.E.length > 0 && res.E.every((q) => q.walkTop ? Math.abs(q.y - q.top) < 0.1 : (q.y < q.top - 1.5 && Math.abs(q.under) < 0.5 && !q.inside && q.off < q.size + 13)), res.E);
+check('E ?oldsavein=old: the same saves on the roofs (the bug)', res.Eold.length > 0 && res.Eold.every((q) => Math.abs(q.y - q.top) < 0.1), res.Eold);
 fs.mkdirSync(fileURLToPath(new URL('../captures/load-roof/', import.meta.url)), { recursive: true });
 fs.writeFileSync(fileURLToPath(new URL('../captures/load-roof/load-roof.json', import.meta.url)), JSON.stringify(res, null, 1));
 await browser.close();

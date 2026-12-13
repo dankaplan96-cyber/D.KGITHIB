@@ -48,7 +48,8 @@ import { Plume } from '../engine/softfx.js';
 import { dressCamp, dressPost, tinted, tintedBatch, Wd } from './desertdress.js';
 import { buildPolish1, dp1Height, dp1Clear, dp1SaneSpot } from './desertpolish1.js';
 import { buildPolish2, dp2SaneSpot } from './desertpolish2.js';
-import { DBRK } from './desertbreak.js';   // (DESERT-BREAK: the breaker's pass over the island, ?desertbreak=old)
+import { DBRK } from './desertbreak.js';
+const OLDSAVEIN = typeof location === 'undefined' || !/[?&]oldsavein=old\b/.test(location.search);   // (OLDSAVE-IN, row 352: below, by R.saneSpot)   // (DESERT-BREAK: the breaker's pass over the island, ?desertbreak=old)
 import { DP4, buildPolish4, dp4SaneSpot, dp4Warm, dp4Height, dp4Clear } from './desertpolish4.js';   // (DESERT-POLISH-4: the town from the quay to Kesh read as Port Ludo twelve years on; ?desertpolish4=old)
 import { DP3, offLimits, shrubPatch, buildPolish3, dp3SaneSpot } from './desertpolish3.js';   // (DESERT-POLISH-3: the island as a few clear masses; ?desertpolish3=old)   // (DESERT-POLISH-2: the dorm garden, the Hacienda's telescope and guest wing, Temple-Park's kiosk; ?desertpolish2=old)   // (DESERT-POLISH-1: the harbour square, the cemetery and the School's side path; ?desertpolish1=old)
 import { buildOldPlaces, pavedAt, rillAt, coveAt, OLD_ROCKS, COURT, COURT_ROCKS, courtAt, courtClear, schoolDoorwayAt, SCHOOL_DOOR } from './desertold.js';
@@ -2057,6 +2058,34 @@ export function* buildDesertSteps(scene, physics) {
       let ways = 0; for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4, act = { pos: new THREE.Vector3(at.x, lo, at.z), radius: globalThis.game?.hero?.radius ?? 0.45, onGround: true, vy: 0 };
         for (let i = 0; i < 4; i++) physics.move(act, Math.sin(a) * 0.1, Math.cos(a) * 0.1); if (Math.hypot(act.pos.x - at.x, act.pos.z - at.z) > 0.2) ways++; }
       return ways >= 6 ? null : s; }; }
+  // OLDSAVE-IN (FEEDBACK-REGISTRY row 352, `?oldsavein=old`; the owner's brief, appendix A §7: "an old save that turns up
+  // inside a building that has moved: back to a passable spot nearby in the same area, without resetting quests"): a save
+  // from before LOAD-ROOF (no floor kept: at.loadFloor unset) standing inside one of the island's buildings (a solid box
+  // the camera treats as a building, camSkip; not a floor anyone walks on: deck, walkTop) loaded him on its roof, 2 m and
+  // more over every ground round it. Now: the nearest open spot on the ground round that building (dry, on the ground,
+  // room for him, 6 of 8 ways off: as DESERT-BREAK's). A save with its floor (he stood up there) is left as it was.
+  if (OLDSAVEIN) { const s5 = R.saneSpot;
+    const inBox = (c, x, z, m = 0) => { const dx = x - c.x, dz = z - c.z; return Math.abs(dx * c.cos - dz * c.sin) < c.hw + m && Math.abs(dx * c.sin + dz * c.cos) < c.hd + m; };
+    const groundOK = (x, z) => { const lo = physics.groundAt(x, z), terr = physics.terrain.heightAt(x, z);
+      if (!(lo > SEA_Y + 0.1) || lo - terr > 0.5 || lo - terr < -0.1 || physics.blockedAt(x, z, lo, 0.45)) return false;
+      let ways = 0; for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4, act = { pos: new THREE.Vector3(x, lo, z), radius: globalThis.game?.hero?.radius ?? 0.45, onGround: true, vy: 0 };
+        for (let i = 0; i < 4; i++) physics.move(act, Math.sin(a) * 0.1, Math.cos(a) * 0.1); if (Math.hypot(act.pos.x - x, act.pos.z - z) > 0.2) ways++; }
+      return ways >= 6; };
+    R.oldSaveIn = (at) => {
+      const top = physics.groundAt(at.x, at.z);
+      const c = physics.colliders.find((q) => q.enabled && q.type === 'box' && q.camSkip && !q.deck && !q.walkTop && !q.noStand && Math.abs(q.top - top) < 0.05 && inBox(q, at.x, at.z));
+      if (!c) return null;
+      // (a roof he could step or jump onto from the ground beside it is a floor: the highest ground 1 m round it)
+      let ring = -Infinity; for (let k = 0; k < 16; k++) { const a = k * Math.PI / 8, r = Math.hypot(c.hw, c.hd) + 1; ring = Math.max(ring, physics.terrain.heightAt(c.x + Math.sin(a) * r, c.z + Math.cos(a) * r)); }
+      if (top - ring < 2) return null;
+      for (let r = 0.6; r <= 12; r += 0.5) { let best = null, bd = Infinity;
+        for (let k = 0; k < 32; k++) { const a = k * Math.PI / 16, lx = (c.hw + r) * Math.sin(a), lz = (c.hd + r) * Math.cos(a);
+          const x = c.x + lx * c.cos + lz * c.sin, z = c.z - lx * c.sin + lz * c.cos;
+          if (inBox(c, x, z, 0.3) || !groundOK(x, z)) continue;
+          const d = Math.hypot(x - at.x, z - at.z); if (d < bd) { bd = d; best = { x, z, a: at.a }; } }
+        if (best) return best; }
+      return null; };
+    R.saneSpot = (at) => { const s = s5(at); if (s || at.loadFloor != null) return s; return R.oldSaveIn(at); }; }
   plantShrubs();   // (TREES-1: every building registered now)
   placeRocks();   // (CLOUD_ORDERS 13: the rocks and the new scree, likewise)
   // (DOORS-1: Kesh's houses and the post's cabins say "Locked." where they lead nowhere; Tarra's door and the

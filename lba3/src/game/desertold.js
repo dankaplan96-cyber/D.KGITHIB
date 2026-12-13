@@ -193,7 +193,7 @@ export function buildOldPlaces(C) {
     //  top read him 0.53 m under the ground he stands on. The parapet is a step (under STEP_UP) from the deck: nobody up
     //  there is held in the ring)
     if (o.roofDeck && DBRK) {
-      col({ type: 'box', x: cx, z: cz, hw: o.w / 2, hd: o.d / 2, rot: o.ry, top: gy + o.h + 0.07 });
+      col({ type: 'box', x: cx, z: cz, hw: o.w / 2, hd: o.d / 2, rot: o.ry, top: gy + o.h + 0.07, walkTop: true });   // (OLDSAVE-IN: walkTop, a roof somebody stands on: an old save on it stays there)
       for (const [px, pz, pw, pd] of parapetWalls(o.w, o.d)) { const [qx, qz] = at(px, pz); col({ type: 'box', x: qx, z: qz, hw: pw / 2, hd: pd / 2, rot: o.ry, top: gy + o.h + 0.6 }); }
     } else col({ type: 'box', x: cx, z: cz, hw: o.w / 2, hd: o.d / 2, rot: o.ry, top: gy + o.h + 0.6 });
     fitAdd({ region: 'desert', name: o.name, x: W(cx, cz).x, z: W(cx, cz).z, ry: o.ry, oy: gy, w: o.w, d: o.d, base: low - gy, plinth: 0.1, floor: 0.02, steps: 0.6,
