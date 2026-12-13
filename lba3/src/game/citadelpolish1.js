@@ -13,7 +13,7 @@ import { CP2 } from './citadelpolish2.js';   // (CITADEL-POLISH-2: the harbour o
 
 export const CP1 = typeof location === 'undefined' || !/[?&]citadelpolish1=old\b/.test(location.search);
 // STONEDOOR (row 351): a plate's "Read" answered all over the door's own walk-in spot (the school's from 2.5 m straight
-// in front of its door), so E at the stone house's door read its plate: the plate is read from under it only
+// in front of its door), so E at the stone house's door read its plate: the plate answers only nearer its own read spot than the door
 export const STONEDOOR = typeof location === 'undefined' || !/[?&]stonedoor=old\b/.test(location.search);
 
 // (its own canvas texture: this module is imported for its switch by town.js, spaceport.js and story/prologue.js, so it imports nothing of the game's)
@@ -79,11 +79,10 @@ export function buildCitadelPolish1(root, W) {
     for (const sx of [-1, 1]) { const f = new THREE.Mesh(faceG, fm); if (across) { f.position.set(0, PY, bz + sx * 0.027); f.rotation.y = sx > 0 ? 0 : Math.PI; } else { f.position.set(sx * 0.027, PY, bz); f.rotation.y = sx * Math.PI / 2; } f.receiveShadow = true; p.add(f); }
     // read from the street before it (main.js: a sign answers within 2 m): the spot 0.9 m out from the wall and 0.45 m
     // to the sign's far side from the door, clear of the door's own walk-in spot
-    // (STONEDOOR: 0.8 m to that side, not 0.45, and read within 1.1 m of the spot, not every sign's 2 m: from in front of
-    //  the door, the way in, the prompt is the door's, not the plate's)
-    const door = h.front.find((e) => e.kind === 'door'), far = (lx > (door.x0 + door.x1) / 2 ? 1 : -1) * (STONEDOOR ? 0.8 : 0.45);
+    const door = h.front.find((e) => e.kind === 'door'), far = lx > (door.x0 + door.x1) / 2 ? 0.45 : -0.45;
     const rx = h.x + c * (lx + far) + s * (lz + 0.9), rz = h.z - s * (lx + far) + c * (lz + 0.9);
-    W.signs.push({ x: rx, z: rz, key, plate: id, ...(STONEDOOR ? { r: 1.1 } : {}) });
+    // (STONEDOOR: nearer the door's walk-in spot than this one, he is at the door, the way in: the plate does not answer)
+    W.signs.push({ x: rx, z: rz, key, plate: id, ...(STONEDOOR && h.door ? { door: { x: h.door.x, z: h.door.z } } : {}) });
     plates.push({ id, key, across, x: wx, y: y0 + PY, z: wz, ry: h.ry, lx, foot: y0 + PY - PH / 2 - 0.035, read: { x: rx, z: rz } });
   }
   W.cp1 = { plates };

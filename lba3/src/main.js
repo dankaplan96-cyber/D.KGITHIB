@@ -3277,7 +3277,7 @@ class Game {
       if (d < 2.2 && d < fd && a > 0.7) { fd = d; fa = a; faced = o; }
     }
     if (!this.room) {
-      for (const s of W.signs) consider(dist(s.x, s.z), s.r ?? 2.0, { kind: 'sign', sign: s, label: 'p_read' });   // (STONEDOOR: a sign may read from nearer, s.r)
+      for (const s of W.signs) if (!s.door || Math.hypot(h.pos.x - s.x, h.pos.z - s.z) <= Math.hypot(h.pos.x - s.door.x, h.pos.z - s.door.z)) consider(dist(s.x, s.z), 2.0, { kind: 'sign', sign: s, label: 'p_read' });   // (STONEDOOR: a door's plate, s.door, not from nearer its door)
       for (const p of W.pets || []) consider(dist(p.x, p.z), p.r, { kind: 'pet', pet: p, label: p.label?.() || 'p_talk' });   // (BEHAVIOUR-MODES: the sleeping Dino-Fly: 'p_pet')
     }
     // the chapter's own interactions first: on a tie (same spot) they win over the generic ones
