@@ -1814,11 +1814,15 @@ export function* buildWorldSteps(parentScene) {
       for (const s of W.stones) s.grp.visible = true;
       W.stones.forEach((s) => { s.c.enabled = true; s.t = instant ? 99 : -s.delay; });
       // (CITADEL-POLISH-2: once risen, three pockets on the slope between two columns each held him (the stuck sweep in the
-      //  chapter 8 and 10 states: 40°, 59°, 69°). The two nooks are closed across their mouths by a round fill that meets
-      //  the columns either side at an open angle (a plug his own size in the corner only moved the pocket to the plug's
-      //  side: 28°, 20°); the third takes notch613.js's plug. Added here, once: the columns are not solid when the island is built)
-      if (CP2 && !W.stonePlugs) W.stonePlugs = [[-65.1, -25.47, 6.06, 1.0], [-65.3, -28.6, 6.11, 1.1], [-67.74, -24.62, 5.3, 0.42]].map(([x, z, y0, r]) => { const y = physics.groundAt(x, z, y0 + 0.6);
-        return physics.add({ type: 'cyl', x, z, r, top: (Number.isFinite(y) ? y : y0) + 1.6, noStand: true, seeThrough: true, noBall: true, camSkip: true, noCamOcc: true, fill: true }); });
+      //  chapter 8 and 14 states: 40°, 59°, 69°). Each is closed by a boulder that is seen (CITADEL-POLISH-3: they were
+      //  unseen fills, an invisible wall in a visible gap): the island's own boulder (vegetation.js rockGeometry), stood
+      //  tall, across the two nooks' mouths, meeting the columns either side at an open angle, and a small one in the
+      //  third corner. Solid as the island's boulders are (block: not stood on). Built here, once, when the stones rise:
+      //  the columns are not solid before, and nothing stands there until then; they come up with the first stone)
+      if (CP2 && !W.stonePlugs) { const bm = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95 });
+        W.stonePlugs = [[-65.1, -25.47, 6.06, 1.0, 1], [-65.3, -28.6, 6.11, 1.1, 2], [-67.74, -24.62, 5.3, 0.42, 3]].map(([x, z, y0, r, v], i) => { const g = physics.groundAt(x, z, y0 + 0.6), y = (Number.isFinite(g) ? g : y0) - 0.18, sc = r / 1.1, h = sc * 1.7 * 0.87;
+          const m = new THREE.Mesh(rockGeometry(v), bm); m.name = 'stoneNookBoulder'; m.scale.set(sc, sc * 1.7, sc); m.rotation.y = 1.3 + i * 2.1; m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; scene.add(m);
+          const c = physics.add({ type: 'cyl', x, z, r, top: y + h, seeThrough: true, block: true, noStand: true }); c.mesh = m; c.y = y; c.h = h; return c; }); }
     };
     W.updaters.push((dt) => {
       if (!W.stonesRisen) return;
@@ -1829,6 +1833,7 @@ export function* buildWorldSteps(parentScene) {
         s.grp.position.y = y;
         s.c.top = y;
       }
+      if (W.stonePlugs && W.stones[0]) { const k = smoothstep(0, 1.4, W.stones[0].t); for (const c of W.stonePlugs) if (c.k !== k) { c.k = k; c.mesh.position.y = c.y - (1 - k) * (c.h + 0.3); } }
     });
 
     // ball target

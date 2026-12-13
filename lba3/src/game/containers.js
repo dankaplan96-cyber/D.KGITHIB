@@ -27,6 +27,7 @@
 // CONTRACT: buildCitadelContainers(root, physics, W) → W.containers {placed:[{id,x,z,kind}], skipped:[...]};
 //           buildRegionContainers(rooms, physics) → {regionId: {placed, skipped}}; each placed one is pushed to
 //           W.givers / R.givers as { id, x, z, y?, r, top, kinds, n, kind }.
+import { CP2 } from './citadelpolish2.js';
 import * as THREE from 'three';
 import * as P from './props.js';
 import { Kit } from './props.js';
@@ -51,7 +52,8 @@ export const CITADEL = [
   { id: 'c-lane-barrel', kind: 'barrel', x: -47.9, z: 28.3, kinds: ANY, n: 1 },  // scene 42
   { id: 'c-path-barrel', kind: 'barrel', x: -68.3, z: 32.1, kinds: ANY, n: 1 },  // scene 42: along the harbour path
   { id: 'c-path-bin', kind: 'bin', x: -63.4, z: 33.5, kinds: ANY, n: 2 },        // scene 42
-  { id: 'c-path-crate', kind: 'crate', x: -65.8, z: 43.2, kinds: ANY, n: 1 },    // scene 42
+  { id: 'c-path-crate', kind: 'crate', ...(CP2 ? { x: -66.42, z: 44.4 } : { x: -65.8, z: 43.2 }),   // (CITADEL-POLISH-3: against Mr Bazoo's wall and clear of his heat post; it stood 0.65 m off the wall, a corner that held him)
+    kinds: ANY, n: 1 },    // scene 42
   { id: 'c-west-barrel', kind: 'barrel', x: -63.6, z: -4.2, kinds: ['life'], n: 1 },  // scene 48: west of the square (Info0 32: life only)
   { id: 'c-west-bin', kind: 'bin', x: -57.5, z: -6.7, kinds: ANY, n: 3 },        // scene 48
   { id: 'c-head-crate', kind: 'crate', x: -112.7, z: 99.0, kinds: ANY, n: 3 },   // scene 46: the lighthouse headland
