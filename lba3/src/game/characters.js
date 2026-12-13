@@ -789,6 +789,24 @@ export const ONDINE349 = !(typeof location !== 'undefined' && /[?&]ondineface=ol
 // neckS draw the head and neck; height is the rig's scale). Their models before: assets/poly/<name>_f0.json (loadPolys).
 const P349 = { p68Hessa: { headS: 1.3, neckS: 1.15, height: 0.95 }, p68Brannoc: { headS: 1.3, neckS: 1.15 }, p68Edrin: { headS: 1.3, neckS: 1.15 } };
 if (ONDINE349) for (const [n, o] of Object.entries(P349)) Object.assign(LOOKS[n], o);
+// ISLAND-FACES (registry row 353; the owner after row 349: the same fix wherever else it applies; docs/world-polish/
+// VISUAL-SPREAD.md, Principal Island's faces): the island's other three people of their own whose models predate CHARS-175's
+// rows. Merrow (the Library's keeper) and Corvel (the ferry captain), Rabbibunnies, had the small head (1 against the adult
+// Rabbibunnies' 1.7): they get CHARS-175's round head (×1.7, drawn rounder: headN), its eyes (×0.75, as the big head's)
+// and ears (earK, their length kept), and a neck to carry it (1.45: CHARS-175's 1.6 goes with its fuller body, which they
+// do not get: no bulk, limbS, shoulders, girth or shorter legs). Corvel stands as the adult Rabbibunnies do (0.92 -> 0.96:
+// his head bone 1.59 m, theirs 1.59 m); Merrow, old and stooped, is left as tall as the old Lhar elder already (1.39 m
+// against 1.41 m). Pember (the tavern keeper), a Grobo built after ORDER-120 (his eyes are already the calm ones), never had
+// CHARS-175's Grobo row: its longer legs (0.8 -> 1: the body off the ground; the hips', knees' and trunk's bind places move,
+// names and hierarchy unchanged), its bigger friendlier eyes (eyeS 1.5, browK 0.75) and wider mouth (mouthH 1.25), and he
+// stood at 1.0 against 1.1-1.25 for the adult Grobos: 1.15 (no girth). Their models before: assets/poly/<name>_f0.json
+// (loadPolys). `?islandfaces=old`: the looks and models as before. (Merrow's look stays as before under `?ondineface=old`,
+// where he wears the sculpted stand-in drawn from it, so that switch still gives row 349's before.)
+export const ISLAND353 = !(typeof location !== 'undefined' && /[?&]islandfaces=old\b/.test(location.search));
+const BUNNY353 = { headS: 1.7, headN: [14, 10], eyeScale: 0.75, earK: 0.72, neckS: 1.45 };
+const P353 = { p68Merrow: { ...BUNNY353 }, p68Corvel: { ...BUNNY353, height: 0.96 }, p68Pember: { legLen: 1.0, height: 1.15, eyeS: 1.5, browK: 0.75, cp: { mouthH: 1.25 } } };
+const ON353 = new Set(ISLAND353 ? Object.keys(P353).filter((n) => n !== 'p68Merrow' || ONDINE349) : []);
+for (const n of ON353) { const o = P353[n]; Object.assign(LOOKS[n], o, o.cp ? { cp: { ...(LOOKS[n].cp || {}), ...o.cp } } : {}); }
 // ORDER-103 (P175, P183: "Quetches and Rabbibunnies read too small, thin and narrow next to Twinsen and Zoé; Grobos could be
 // definitely taller"): on top of CHARS-175's rows (the adult Quetches already have Twinsen's build and are left as they are),
 // a gentle step by scale on the same models, rigs and animations: the Rabbibunnies 6 % taller and 10 % fuller across (the
@@ -2411,8 +2429,9 @@ export const ONDEMAND_POLYS = ['tessa', 'docker1', 'docker2', 'docker3', 'docker
   ...Object.keys(V144), ...Object.keys(V137)];   // (ORDER-144: the women and children; ORDER-137: the second round of shapes)
 export async function loadPolys(names = ONDEMAND_POLYS) {
   // (ONDINE-FACE: ?ondineface=old fetches the models of P349 as they were before row 349, <name>_f0.json)
+  // (ISLAND-FACES: the models of P353 not in use, ?islandfaces=old, likewise: <name>_f0.json)
   await Promise.all(names.filter((n) => !POLY[n]).map(async (n) => {
-    try { const r = await fetch(`assets/poly/${n}${!ONDINE349 && n in P349 ? '_f0' : ''}.json`); if (r.ok) { POLY[n] = await r.json(); POLY[n].aoMap = aoMapOf(POLY[n]); } } catch { /* falls back to the sculpt */ }
+    try { const r = await fetch(`assets/poly/${n}${(!ONDINE349 && n in P349) || (n in P353 && !ON353.has(n)) ? '_f0' : ''}.json`); if (r.ok) { POLY[n] = await r.json(); POLY[n].aoMap = aoMapOf(POLY[n]); } } catch { /* falls back to the sculpt */ }
   }));
 }
 // TUNIC-SLEEVE (P123, the user 24.11: Twinsen's tunic "looks like a sleeve inside the tunic"). The default model's sleeve
