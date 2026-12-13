@@ -56,6 +56,9 @@ import { Input, applyBindings, setKeyScheme, keyFor, keyLabel, REBINDABLE, apply
 import './game/text/controls90.js';   // (ORDER-90: connecting a pad, its rebinding, its test strip)
 import { CameraRig, TALK266, TALKCUT613 } from './engine/camera.js';
 const BUBBLE613_OLD = typeof location !== 'undefined' && /[?&]bubble613=old\b/.test(location.search);
+// LOAD-ROOF (FEEDBACK-REGISTRY row 350): a save keeps the floor he stood on (hero.floor), and a load puts him on it, not on
+// the highest surface over it (a roof). `?loadroof=old`: x and z only, the highest surface, as before
+const LOADROOF_OLD = typeof location !== 'undefined' && /[?&]loadroof=old\b/.test(location.search);
 import { lerp, angleDiff, dampAngle } from './engine/math.js';
 import { buildWorldSteps, POI, QUAY, rocksOutOfMasonry } from './game/world.js';
 import { streetDist } from './game/town.js';
@@ -1651,12 +1654,12 @@ class Game {
       const sp = this.clearOfDoors(spawn && Number.isFinite(spawn.x) && Number.isFinite(spawn.z) ? spawn : R.spawn, R);
       const h = this.hero;
       this.resetCombat();
-      h.pos.set(sp.x, this.physics.groundAt(sp.x, sp.z), sp.z);
+      h.pos.set(sp.x, this.spotFloor(sp), sp.z);   // (LOAD-ROOF: a load's saved floor, else the highest surface)
       h.angle = sp.a ?? 0;
       h.vy = 0; h.onGround = true; h.vel?.set(0, 0);
       if (WALL512) h.resetMotion();   // (and Classic's forward speed: he arrives standing)
       h.reanchor = true;   // (CAM-DOORS: a direction held through the door keeps his way: Hero.inputYaw)
-      this.lastSafe = { x: sp.x, z: sp.z };
+      this.lastSafe = LOADROOF_OLD ? { x: sp.x, z: sp.z } : { x: sp.x, z: sp.z, y: h.pos.y };
       this.camRig.setIso(R.outdoor ? null : R);
       this.doorCool = 1;
       this.audio.setPlace?.(R.outdoor ? (id === 'zeelich' || id === 'hamalayi' || R.sky ? 'sky' : 'island') : id.startsWith('c3') || id === 'well' || id.startsWith('sewer') ? 'under' : 'interior');
@@ -1705,12 +1708,12 @@ class Game {
       const h = this.hero;
       this.resetCombat();
       to = this.clearOfDoors(to, null);
-      h.pos.set(to.x, this.physics.groundAt(to.x, to.z), to.z);
+      h.pos.set(to.x, this.spotFloor(to), to.z);   // (LOAD-ROOF)
       h.angle = to.a ?? 0;
       h.vy = 0; h.onGround = true; h.vel?.set(0, 0);
       if (WALL512) h.resetMotion();   // (and Classic's forward speed: he arrives standing)
       h.reanchor = true;
-      this.lastSafe = { x: to.x, z: to.z };
+      this.lastSafe = LOADROOF_OLD ? { x: to.x, z: to.z } : { x: to.x, z: to.z, y: h.pos.y };
       this.camRig.setIso(null);
       this.occSnap = true;   // (Nell's roof takes its faded state at once on the first frame: Game.occluders)
       this.doorCool = 1;
@@ -1750,7 +1753,7 @@ class Game {
     if (R && !R.outdoor) { trig = (R.exits || []).filter((e) => Number.isFinite(e.r)); clear = DOOR_CLEAR_IN; }
     else { const reg = R?.id; trig = this.story?.doors?.().filter((d) => (d.region || undefined) === reg && Number.isFinite(d.r)) || []; clear = DOOR_CLEAR; }
     if (!trig.length) return to;
-    const P = this.physics, g0 = P.groundAt(to.x, to.z);
+    const P = this.physics, g0 = this.spotFloor(to);   // (LOAD-ROOF: a load's saved floor, not the roof over it)
     const open = (x, z) => { const g = P.groundAt(x, z, g0 + 0.5); return Number.isFinite(g) && Math.abs(g - g0) < 0.3 && !P.blockedAt(x, z, g, 0.4); };
     const inTrig = (x, z) => trig.find((q) => Math.hypot(x - q.x, z - q.z) < q.r + clear - 1e-3);
     const stuck = (x, z) => P.blockedAt(x, z, P.groundAt(x, z, g0 + 0.5), 0.15);
@@ -1789,11 +1792,22 @@ class Game {
   onRoomFloor(R, p) {
     if (!R?.bounds?.length || !Number.isFinite(p?.x) || !Number.isFinite(p?.z)) return !!R && Number.isFinite(p?.x);
     if (!R.bounds.some((b) => p.x > b.x0 + 0.3 && p.x < b.x1 - 0.3 && p.z > b.z0 + 0.3 && p.z < b.z1 - 0.3)) return false;
-    const P = this.physics, y = P.groundAt(p.x, p.z);
+    const P = this.physics, y = this.spotFloor(p);   // (LOAD-ROOF: a load's saved floor)
     for (const c of P.near(p.x, p.z)) if (c.enabled && c.top > y + 0.45 && (c.bottom ?? -Infinity) < y + 1.5 && P._inside(c, p.x, p.z, 0.3)) return false;
     return true;
   }
 
+  // LOAD-ROOF: the floor a spot puts him on. A load's spot carries the floor saved with it (sp.loadFloor, applySave): the
+  // floor there at that height (fall()'s own query) when it is within 0.3 m of it, not the sea and he fits there; else,
+  // and for every other spot (a door's, a story's), the highest surface there, as always.
+  spotFloor(sp) {
+    const P = this.physics, fy = sp?.loadFloor;
+    if (!LOADROOF_OLD && Number.isFinite(fy)) {
+      const gi = P.groundInfo(sp.x, sp.z, fy);
+      if (Math.abs(gi.h - fy) < 0.3 && !(gi.h < WATER_FLOOR && !gi.brick) && !P.blockedAt(sp.x, sp.z, gi.h, 0)) return gi.h;
+    }
+    return P.groundAt(sp.x, sp.z);
+  }
   // somewhere to put the hero back after a fall: level ground for a metre all round, nothing steep next to it
   // (a spot on the brink of a slope sent him straight back down it, again and again)
   stableSpot(p) {
@@ -1827,11 +1841,15 @@ class Game {
     // (LIFTS-69: on a lift's deck, riding or at rest, the landing it rests at or he boarded from: a save made mid-ride
     //  loads him there, the deck at its rest stop)
     const rs = this.rideSafe?.room === (this.room?.id ?? null) ? this.rideSafe : null;
+    // (LOAD-ROOF: the floor under the saved x and z, from what gave them: he himself, standing; the last safe spot when it
+    //  has one; a lift's landing none. Bound to that x and z: a later change of the spot (a migration) drops it)
+    const hx = rs ? rs.x : this.room && !air ? h.pos.x : this.lastSafe.x, hz = rs ? rs.z : this.room && !air ? h.pos.z : this.lastSafe.z;
+    const fy = LOADROOF_OLD || rs ? null : this.room && !air ? (h.onGround ? h.pos.y : null) : this.lastSafe?.y;
     return {
       v: SAVE_VERSION,
       order: ORDER,   // (the chapter order this build plays: a build without a key in it falls back by it, migrateSave)
       room: this.room?.id || null,
-      hero: { x: rs ? rs.x : this.room && !air ? h.pos.x : this.lastSafe.x, z: rs ? rs.z : this.room && !air ? h.pos.z : this.lastSafe.z, hp: Math.max(h.hp, 4), mp: h.mp, magicLevel: h.magicLevel, clovers: h.clovers, coins: h.coins, hasBall: h.hasBall, behaviour: h.behaviour, hasSword: h.hasSword, hasPulse: h.hasPulse, weapon: h.weapon, prevWeapon: h.prevWeapon, arms: freshArms(h.arms) },
+      hero: { x: hx, z: hz, ...(Number.isFinite(fy) ? { floor: { x: hx, z: hz, y: +fy.toFixed(3) } } : {}), hp: Math.max(h.hp, 4), mp: h.mp, magicLevel: h.magicLevel, clovers: h.clovers, coins: h.coins, hasBall: h.hasBall, behaviour: h.behaviour, hasSword: h.hasSword, hasPulse: h.hasPulse, weapon: h.weapon, prevWeapon: h.prevWeapon, arms: freshArms(h.arms) },
       flags: this.flags, killed: this.killed, collected: this.collected, searched: this.searched, crates: this.brokenCrates,
       loot: this.lootSnapshot(),
       tut: this.tutorial.snapshot(),   // (OPENING-TUT: the control tips' lessons, apart from the story's flags)
@@ -1909,6 +1927,9 @@ class Game {
     if (this.flags.target) this.hitTarget(true);
     this.story.applyFlags();
     const at = { x: s.hero.x, z: s.hero.z, a: 0 };
+    // (LOAD-ROOF: the floor saved with this very spot; a save without one, or a spot moved since: the highest surface there)
+    const fl = s.hero.floor;
+    if (!LOADROOF_OLD && !s.respawn && fl && fl.x === at.x && fl.z === at.z && Number.isFinite(fl.y)) at.loadFloor = fl.y;
     this.resetCombat('drop'); // (a bonus on the ball from before the load is nobody's)
     // (ROOMS-FULL: a spot saved in a room that has been drawn smaller since, now off its floor or inside its furniture:
     //  the room's own spawn instead; DECLUTTER: a save in a cut place lands at its region's spawn: migrateSave)
@@ -1939,7 +1960,7 @@ class Game {
       const q = P._push(guard, p.x, p.z, r), x = p.x + q.x, z = p.z + q.z, gi = P.groundInfo(x, z, p.y + 0.3);
       if (!(gi.h < WATER_FLOOR && !gi.brick) && Math.abs(gi.h - p.y) < 0.6) {
         p.set(x, gi.h, z); h.vy = 0; h.onGround = true;
-        if (!this.room || this.room.outdoor) this.lastSafe = { x, z };
+        if (!this.room || this.room.outdoor) this.lastSafe = LOADROOF_OLD ? { x, z } : { x, z, y: gi.h };
         if (P.overlapAt(x, z, gi.h, r) < 0.03) return true;
       }
     }
@@ -1962,7 +1983,7 @@ class Game {
       if (this.room?.bounds?.length && !this.room.bounds.some((b) => x > b.x0 + 0.3 && x < b.x1 - 0.3 && z > b.z0 + 0.3 && z < b.z1 - 0.3)) continue;
       if (P.overlapAt(x, z, gi.h, r + 0.05) > 0 || !through(x, z)) continue;
       p.set(x, gi.h, z); h.vy = 0; h.onGround = true;
-      if (!this.room || this.room.outdoor) this.lastSafe = { x, z };
+      if (!this.room || this.room.outdoor) this.lastSafe = LOADROOF_OLD ? { x, z } : { x, z, y: gi.h };
       return true;
     }
     return false;
@@ -3938,7 +3959,7 @@ class Game {
   onZoneEnter(z) {
     const h = this.hero;
     if (z.type === 'checkpoint') {
-      this.lastSafe = { x: h.pos.x, z: h.pos.z };
+      this.lastSafe = LOADROOF_OLD ? { x: h.pos.x, z: h.pos.z } : { x: h.pos.x, z: h.pos.z, y: h.onGround ? h.pos.y : undefined };
       if (this.saveTimer <= 0) { this.save(false); this.saveTimer = 20; }   // (silent, as LBA2's own saves)
     }
     // (the cliffs' 'hint' zone says nothing: Mira's saying and the target itself are the clue, the journal keeps a nudge: HINTS-LESS)
@@ -4549,7 +4570,7 @@ class Game {
 
     // remember a safe spot to return to after a fall
     this.safeT = (this.safeT || 0) - dt;
-    if ((!this.room || this.room.outdoor) && this.safeT <= 0 && h.onGround && !h.sliding && h.pos.y > 0.4) { if (this.stableSpot(h.pos)) { this.safeT = 1; this.lastSafe = { x: h.pos.x, z: h.pos.z }; } else this.safeT = 0.25; }
+    if ((!this.room || this.room.outdoor) && this.safeT <= 0 && h.onGround && !h.sliding && h.pos.y > 0.4) { if (this.stableSpot(h.pos)) { this.safeT = 1; this.lastSafe = LOADROOF_OLD ? { x: h.pos.x, z: h.pos.z } : { x: h.pos.x, z: h.pos.z, y: h.pos.y }; } else this.safeT = 0.25; }
 
     // outdoor music follows the area: village and harbour, the open island, the project station in the old fortress
     if (!this.room) this.audio.setOutdoorArea(h.pos, POI);
