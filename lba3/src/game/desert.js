@@ -48,6 +48,7 @@ import { Plume } from '../engine/softfx.js';
 import { dressCamp, dressPost, tinted, tintedBatch, Wd } from './desertdress.js';
 import { buildPolish1, dp1Height, dp1Clear, dp1SaneSpot } from './desertpolish1.js';
 import { buildPolish2, dp2SaneSpot } from './desertpolish2.js';
+import { DP4, buildPolish4, dp4SaneSpot, dp4Warm, dp4Height, dp4Clear } from './desertpolish4.js';   // (DESERT-POLISH-4: the town from the quay to Kesh read as Port Ludo twelve years on; ?desertpolish4=old)
 import { DP3, offLimits, shrubPatch, buildPolish3, dp3SaneSpot } from './desertpolish3.js';   // (DESERT-POLISH-3: the island as a few clear masses; ?desertpolish3=old)   // (DESERT-POLISH-2: the dorm garden, the Hacienda's telescope and guest wing, Temple-Park's kiosk; ?desertpolish2=old)   // (DESERT-POLISH-1: the harbour square, the cemetery and the School's side path; ?desertpolish1=old)
 import { buildOldPlaces, pavedAt, rillAt, coveAt, OLD_ROCKS, COURT, COURT_ROCKS, courtAt, courtClear, schoolDoorwayAt, SCHOOL_DOOR } from './desertold.js';
 import { buildTestStand, buildSteamDrive } from './teststand.js';
@@ -58,7 +59,7 @@ import { W260 } from '../engine/water260.js';
 import { BU70, bu70Ground, bu70Clear, buildBu70Places } from './bu70.js';   // (BU-70, ?bu70=new: the Temple of Bù's upper hall, the old landing pad)
 import { E202, esmerGround, esmerClear, esmerTrack, buildEsmerPlaces } from './esmer202.js';   // (ESMERBASE-202, the default, ?esmer202=old turns it off: the mesa's climb, the top, the base's two ways in)
 // (no scatter on BU-70's places, nor on ESMERBASE-202's: each filtered after the draws, so the rest keep their places)
-const placeClear = (x, z, r = 0) => bu70Clear(x, z, r) || esmerClear(x, z, r) || dp1Clear(x, z, r);
+const placeClear = (x, z, r = 0) => bu70Clear(x, z, r) || esmerClear(x, z, r) || dp1Clear(x, z, r) || dp4Clear(x, z, r);
 import {
   tm, pm, ctex, cached, bbox, boxUV, cyl, lathe, tube, Batch, member, rod, mesh, instances, cullInstances, lodInstances, LodBatch, emblemMaterial, emq, mergeGeos, BATCH, brassM,
 } from './kit.js';
@@ -348,6 +349,7 @@ function heightFn(x, z) {
   const dd = Math.hypot(x - (DOCK.x + 8), (z - DOCK.z) * 0.8);
   if (dd < 22) h = h + (DOCK.deck + 0.2 + (h - DOCK.deck - 0.2) * smoothstep(4, 22, dd) - h) * (1 - smoothstep(16, 22, dd));
   h = dp1Height(x, z, h);   // (DESERT-POLISH-1: the harbour square and the cemetery held level, the sand under the School's steps)
+  h = dp4Height(x, z, h);   // (DESERT-POLISH-4: the dune north of the cemetery eased down to its wall, never raised)
   // the sea: beyond the shore (the original's, or one of our places') the ground drops under the water at once and
   // the sea bed falls away, faster off a high shore
   const kn = keepNear(x, z), sl = 0.45 + 0.6 * smoothstep(6, 0, kn) + smoothstep(0, 8, kn) * 0.2 * Math.max(0, origH(x, z) - 2);
@@ -368,7 +370,7 @@ const C = (h) => new THREE.Color(h);
 // (CLOUD_ORDERS 13: COL.rock tints the grey-violet cliff texture (TX.cliff, shared with Citadel's cliffs) to the
 //  original's pale warm stone grey, #8c8782 from above; '#e0a080' made it a reddish brown. A shade over white, in the
 //  linear values the vertex colours hold: the texture alone is darker than the original's stone under this light)
-const COL = { sand: C('#fff2dc'), sandDark: C('#ead0a8'), rock: new THREE.Color().setRGB(1.06, 1.1, 0.94), rockTop: C('#ecc0a0'), dirt: C('#d8b090'), pad: C('#d8d0c4'), pave: C('#e6dac6'), keshPave: C('#b8b4ac'), grass: C('#c8d890'), wet: C('#a88a60'), sandCrest: C('#fff8ec'), sandLee: C('#e2b888'), sandRed: C('#e8b48c') };
+const COL = { sand: C('#fff2dc'), sandDark: C('#ead0a8'), rock: new THREE.Color().setRGB(1.06, 1.1, 0.94), rockTop: C('#ecc0a0'), dirt: C('#d8b090'), pad: C('#d8d0c4'), pave: C('#e6dac6'), keshPave: C('#b8b4ac'), oldPave: C('#e8c49c'), grass: C('#c8d890'), wet: C('#a88a60'), sandCrest: C('#fff8ec'), sandLee: C('#e2b888'), sandRed: C('#e8b48c') };
 // CLOUD_ORDERS 13 (WA-10's open point): grey rock outcrops. LBA2's Desert Island from above is about 20 % grey rock
 // ground (23.5 % grey with its paving and track), a pale stony grey (k-means #c1b6b1, #8d8682, #605c57), on the steep
 // faces (about 30 % of the ground steeper than 1.0) and spread over the high ground (15 % of the land under 2 m, 22 %
@@ -453,6 +455,7 @@ function colorFn(x, z, h, slope, c) {
   if (pv > 0) c.lerp(COL.pave, pv * 0.85);   // (the School's plaza and rim walk, the compound's yard)
   const kp = keshPave(x, z);
   if (kp > 0) c.lerp(COL.keshPave, kp * 0.9);   // (KESH-ORIG: Kesh's grey stone paving)
+  if (DP4) { const wm = dp4Warm(x, z); if (wm > 0) c.lerp(COL.oldPave, wm * 0.9); }   // (DESERT-POLISH-4: Port Ludo's warm old paving, the square and the quay street up to the arch's kerb)
   if (inPost(x, z)) c.copy(COL.pad);
   if (h < 0.5) c.lerp(COL.wet, smoothstep(0.5, -0.5, h));   // (wet sand only at the waterline: the original's beaches lie at 0.3 m)
 }
@@ -2003,7 +2006,7 @@ export function* buildDesertSteps(scene, physics) {
     if (text === 'SCHOOL OF MAGIC') R.reads.push({ id: 'school', ...W(x + s * 1.1, z + c * 1.1), r: 1.5 });   // (from its painted east face)
   };
   buildOldPlaces({ R, B, col, H, W, palm: staticPalm, signAt, group, terrain: physics.terrain });
-  buildPolish1({ R, B, col, H, W, palm: staticPalm, signAt, group, terrain: physics.terrain });   // (DESERT-POLISH-1, desertpolish1.js)
+  buildPolish1({ R, B, col, H, W, palm: staticPalm, signAt, group, terrain: physics.terrain, awningFade: AWNING1212 ? (m) => awningFade(m, updaters) : null });   // (DESERT-POLISH-1, desertpolish1.js; DESERT-POLISH-4: the café's awning fades as the stall's does)
   if (R.dp1Reads) R.reads.push(...R.dp1Reads);
   R.saneSpot = (at) => dp1SaneSpot(R, at, ox, oz);   // (DESERT-POLISH-1: an old save standing where the square's or the cemetery's things stand now: Game.applySave)
   if (BU70) { buildBu70Places({ R, B, col, H, W, group, terrain: physics.terrain }); R.reads.push(...R.bu70.reads); }   // (BU-70: the temple's upper hall, the old landing pad)
@@ -2012,6 +2015,8 @@ export function* buildDesertSteps(scene, physics) {
   buildPolish3({ R, B, col, H, W, group });   // (DESERT-POLISH-3, desertpolish3.js: Temple Park's gate and well in section 67, the dig's gate board)
   { const s1 = R.saneSpot; R.saneSpot = (at) => s1(at) || dp2SaneSpot(R, at, ox, oz); }
   { const s2 = R.saneSpot; R.saneSpot = (at) => s2(at) || dp3SaneSpot(R, at, ox, oz); }
+  buildPolish4({ R, B, col, H, W, group });   // (DESERT-POLISH-4, desertpolish4.js: the kerb, Baldino's letter box, the hatch, the washing line, the School's graves)
+  { const s3 = R.saneSpot; R.saneSpot = (at) => s3(at) || dp4SaneSpot(R, at, ox, oz); }
   plantShrubs();   // (TREES-1: every building registered now)
   placeRocks();   // (CLOUD_ORDERS 13: the rocks and the new scree, likewise)
   // (DOORS-1: Kesh's houses and the post's cabins say "Locked." where they lead nowhere; Tarra's door and the

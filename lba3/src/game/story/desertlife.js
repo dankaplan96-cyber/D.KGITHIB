@@ -39,11 +39,18 @@ export class DesertLife extends ChapterBase {
   get K() { return this.story.kesh; }
   phase() { return this.K?.open ? this.K.lifePhase() : null; }
   // a key for the state, else the plain one
-  keyFor(base) { const p = this.phase(), k = `${base}_${p}`; return p && t(k) !== k ? k : base; }
+  keyFor(base, late = false) {
+    const p = this.phase(), k = `${base}_${p}`;
+    if (p && t(k) !== k) return k;
+    // (DESERT-POLISH-4: a read whose thing keeps its 'after' state in the later chapters (evac, net, home: the hatch
+    //  shut, the sheets out) takes its _after line there, not the drought's base line; only reads marked `late`)
+    if (late && (p === 'evac' || p === 'net' || p === 'home')) { const a = `${base}_after`; if (t(a) !== a) return a; }
+    return base;
+  }
   things() {
     const D = this.D; if (!D) return [];
     if (this._things && this._D === D) return this._things;
-    const out = (D.reads || []).map((r) => ({ kind: 'dl_read', id: r.id, x: r.x, z: r.z, r: r.r }));
+    const out = (D.reads || []).map((r) => ({ kind: 'dl_read', id: r.id, x: r.x, z: r.z, r: r.r, ...(r.late ? { late: true } : {}) }));
     // (Hesk's yacht stop faces (−0.91, −0.41), toward the pier road: keshlife.js; read from 1.4 m before it)
     if (D.kesh?.board) out.push({ kind: 'dl_read', id: 'board', x: D.kesh.board.x - 0.91 * 1.4, z: D.kesh.board.z - 0.41 * 1.4, r: 1.5 });
     out.push({ kind: 'dl_oasis', x: D.group.position.x + OASIS_DRINK.x, z: D.group.position.z + OASIS_DRINK.z, r: OASIS_DRINK.r });
@@ -76,7 +83,7 @@ export class DesertLife extends ChapterBase {
       const early = this.phase() === 'steam' && !this.f.c5_ferryTaken && (it.id === 'board' || it.id === 'post');
       // (STORY-FIX: chapter 5 after the vent is Kesh's 'after', but the ferry is still the project's and Hesk still here)
       const noFerry = it.id === 'board' && this.phase() === 'after' && this.story.cur?.key === 'steam' && !!this.f.c5_ferryTaken;
-      const key = it.id === 'school' ? (this.f.pp_lamp ? 'dl_school_lit' : 'dl_school') : early ? `dl_${it.id}_wet` : noFerry ? 'dl_board_steam' : this.keyFor('dl_' + it.id);
+      const key = it.id === 'school' ? (this.f.pp_lamp ? 'dl_school_lit' : 'dl_school') : early ? `dl_${it.id}_wet` : noFerry ? 'dl_board_steam' : this.keyFor('dl_' + it.id, !!it.late);
       g.say('', [t(key)]);
       return true;
     }

@@ -33,7 +33,7 @@ export class InteriorLife extends ChapterBase {
   }
   npcDefs() {
     // (rebuilt when a place its people live in has just been built; otherwise the same list)
-    const R = this.game.regions, ids = ['tavern', 'bazoo', 'ticket', 'pharmacy', 'nbrhouse', 'nellhouse', 'baggage', 'cschool', 'terminal', 'zterminal', 'zeelich', 'school', 'upper', 'otrbar', 'otrhotel'];
+    const R = this.game.regions, ids = ['tavern', 'bazoo', 'ticket', 'pharmacy', 'nbrhouse', 'nellhouse', 'baggage', 'cschool', 'terminal', 'zterminal', 'zeelich', 'school', 'schoolpractice', 'upper', 'otrbar', 'otrhotel'];   // (DESERT-POLISH-4: the practice room's pupil waits for it)
     const key = ids.map((id) => (R?.built(id) ? 1 : 0)).join('') + (this.game.world?.spaceport ? 1 : 0) + (R?.built('zeelich')?.spaceport ? 1 : 0);
     if (!this._defs || this._key !== key) { this._key = key; this._defs = placeDefs(this.game); }
     return this._defs;

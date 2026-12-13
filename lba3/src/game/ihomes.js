@@ -25,6 +25,7 @@ import { Kit, MAT, rbox, plane, cyl, sphere, canvasTex, table, chair, bed, bookc
 import { sackPile, basket, hanging, goodsShelf, boxStack, shelfGoods } from './roomdress.js';
 import { rng } from '../engine/math.js';
 import { D73 } from './desert73.js';   // (DESERT-73, ?desert73=new)
+import { DP4 } from './desertpolish4.js';   // (DESERT-POLISH-4: Port Ludo's two old houses keep a piece of what they were)
 import { CLUTTER613 } from './clutter613.js';   // (CLUTTER-613 part 2: `?clutter613=old`)
 import { NOTCH613 } from './notch613.js';   // (NOTCH-613: a piece slid along its wall to close a slot narrower than him)
 const PORT_LUDO_DOORS = new Set(['kesh-house0', 'kesh-house4', 'house s40']);
@@ -305,6 +306,16 @@ const OTR_HOME = {
   ih_otringal_m49_55: { list: ['bed', 'table', 'potstove', 'barrels', 'chest'], extra: ['dishRack', 'logBasket'] },   // the dock worker's family
   ih_otringal_12_43: { list: ['bed', 'table', 'stove', 'dresser', 'plant'], extra: ['floorPlant', 'logBasket'] },     // the old couple: the dresser of cups, plants
 };
+// (DESERT-POLISH-4, the owner 12.12 "where's everything from the original?": Port Ludo's two old houses given a use.
+//  S39 is Brosk's house, where he "keeps his trade at home" (text/ihomes.js): a counter, sacks and crates where the bed
+//  stood. S40, Bashir's house, gets a desk and a filing cabinet among his mats (LBA2's Port Ludo had a ticket office,
+//  docs/world-polish/DESERT-ISLAND-LBA2-REFERENCE.md; which house it was is not known, and nothing in the game says it:
+//  a question for the owner). The first two pieces stay, so the rooms' two looks keep their places; Dela's crates and
+//  Leya's table stay. ?desertpolish4=old: as before)
+const DP4_HOME = {
+  ih_kesh_house0: { list: ['jars', 'sacks', 'counter', 'table', 'crates'], extra: [] },
+  ih_house_s40: { list: ['mats', 'jars', 'table', 'desk', 'filing', 'chest'], extra: [] },
+};
 let TK = null;
 const trialKit = () => (TK ||= new Kit(new THREE.Group()));   // (a trial plan's pieces, drawn nowhere)
 
@@ -349,7 +360,7 @@ function build(rid, scene, physics) {
     return out;
   };
   // (CLUTTER-613 part 3, the user 9.12 "vary them": an Otringal home has its own set, OTR_HOME)
-  const own = CLUTTER613 ? OTR_HOME[rid] : null;
+  const own = (CLUTTER613 ? OTR_HOME[rid] : null) || (DP4 ? DP4_HOME[rid] : null);
   const list = own ? own.list : (door.startsWith('kesh-') && spec.k === 'home') || spec.k === 'keshhome' ? KESH_HOME : KIND[spec.k] || KIND.home;
   // (ORDER-140: rooms140.js's preview draws its Blender pieces for some of P and adds the corners' pieces after the room's
   //  own; unset in play)
