@@ -1,0 +1,1530 @@
+{
+ "new-15-last@home": {
+  "head": {
+   "key": "home",
+   "room": "citadel",
+   "obj": "See how everyone is doing"
+  },
+  "scenes": {
+   "citadel": {
+    "id": "citadel",
+    "here": "citadel",
+    "outdoor": true,
+    "hero": [
+     -37.04,
+     0.93,
+     2.72
+    ],
+    "doors": [
+     {
+      "room": "house",
+      "x": -46.15,
+      "z": 77.2,
+      "r": 0.9,
+      "prompt": false,
+      "has": true
+     },
+     {
+      "room": "office",
+      "x": -65.55,
+      "z": 11,
+      "r": 0.9,
+      "prompt": false,
+      "has": true
+     },
+     {
+      "room": "control",
+      "x": -25.7,
+      "z": -58.5,
+      "r": 0.9,
+      "prompt": false,
+      "has": true
+     },
+     {
+      "room": "lighttop",
+      "x": -107.5,
+      "z": 94.2,
+      "r": 1,
+      "prompt": false,
+      "has": true
+     },
+     {
+      "room": "wtent",
+      "x": -96.25,
+      "z": -71,
+      "r": 0.9,
+      "prompt": false,
+      "has": true
+     },
+     {
+      "room": "asylum",
+      "x": -26.5,
+      "z": -50.03,
+      "r": 0.9,
+      "prompt": false,
+      "has": true
+     },
+     {
+      "room": "asylum",
+      "x": -9.55,
+      "z": -65,
+      "r": 0.9,
+      "prompt": false,
+      "has": true
+     },
+     {
+      "room": "pumproom",
+      "x": -47.4,
+      "z": 65.6,
+      "r": 0.75,
+      "prompt": false,
+      "has": true
+     },
+     {
+      "room": "tavern",
+      "x": -46.1,
+      "z": 27.15,
+      "r": 0.9,
+      "prompt": false,
+      "has": true
+     },
+     {
+      "room": "bazoo",
+      "x": -66.25,
+      "z": 41.1,
+      "r": 0.9,
+      "prompt": false,
+      "has": true
+     },
+     {
+      "room": "ticket",
+      "x": -88.8,
+      "z": 30.55,
+      "r": 0.9,
+      "prompt": false,
+      "has": true
+     },
+     {
+      "room": "pharmacy",
+      "x": -58.25,
+      "z": -8.8,
+      "r": 0.9,
+      "prompt": false,
+      "has": true
+     },
+     {
+      "room": "nbrhouse",
+      "x": -30.35,
+      "z": 75.3,
+      "r": 0.9,
+      "prompt": false,
+      "has": true
+     },
+     {
+      "room": "nellhouse",
+      "x": -99.1,
+      "z": 31.55,
+      "r": 0.9,
+      "prompt": false,
+      "has": true
+     },
+     {
+      "room": "baggage",
+      "x": -56.55,
+      "z": -13.4,
+      "r": 0.9,
+      "prompt": false,
+      "has": true
+     },
+     {
+      "room": "cschool",
+      "x": -26.84,
+      "z": -20.23,
+      "r": 0.9,
+      "prompt": false,
+      "has": true
+     },
+     {
+      "room": "tralucave",
+      "x": -80.7,
+      "z": -82.35,
+      "r": 0.9,
+      "prompt": false,
+      "has": true
+     },
+     {
+      "room": "terminal",
+      "x": -14.35,
+      "z": 40,
+      "r": 0.9,
+      "prompt": false,
+      "has": true
+     },
+     {
+      "room": "terminal",
+      "x": -6.65,
+      "z": 40,
+      "r": 0.9,
+      "prompt": false,
+      "has": true
+     }
+    ],
+    "npcs": [
+     {
+      "id": "gilbert",
+      "x": -39.8,
+      "z": -2.6,
+      "y": 2.72,
+      "off": 0,
+      "a": -0.62,
+      "anim": "wipe",
+      "inSolid": 0
+     },
+     {
+      "id": "pippa",
+      "x": -47.26,
+      "z": -0.18,
+      "y": 2.72,
+      "off": 0,
+      "a": -0.76,
+      "anim": "tinker",
+      "inSolid": 0
+     },
+     {
+      "id": "doran",
+      "x": -118,
+      "z": 45.2,
+      "y": 1.8,
+      "off": 0,
+      "a": 3.14,
+      "anim": null,
+      "inSolid": 0
+     },
+     {
+      "id": "xil",
+      "x": -126.15,
+      "z": 49.1,
+      "y": 1.75,
+      "off": 0,
+      "a": 3.44,
+      "anim": null,
+      "inSolid": 0
+     },
+     {
+      "id": "tim",
+      "x": -49,
+      "z": 4,
+      "y": 2.3,
+      "off": 0,
+      "a": 0.44,
+      "anim": null,
+      "inSolid": 0
+     },
+     {
+      "id": "lulu",
+      "x": -48.45,
+      "z": 5.18,
+      "y": 2.3,
+      "off": 0,
+      "a": 3.58,
+      "anim": null,
+      "inSolid": 0
+     },
+     {
+      "id": "joe",
+      "x": -35.5,
+      "z": -11.5,
+      "y": 2.41,
+      "off": 0,
+      "a": -2.4,
+      "anim": null,
+      "inSolid": 0
+     },
+     {
+      "id": "sphero1",
+      "x": -40,
+      "z": 6,
+      "y": 2.3,
+      "off": 0,
+      "a": 2.71,
+      "anim": null,
+      "inSolid": 0
+     },
+     {
+      "id": "sphero2",
+      "x": -34,
+      "z": -7.5,
+      "y": 2.64,
+      "off": 0,
+      "a": -1.57,
+      "anim": null,
+      "inSolid": 0
+     },
+     {
+      "id": "farmer1",
+      "x": -50,
+      "z": 30,
+      "y": 2.3,
+      "off": 0,
+      "a": 0.4,
+      "anim": null,
+      "inSolid": 0
+     },
+     {
+      "id": "farmer2",
+      "x": -30,
+      "z": 45,
+      "y": 2.3,
+      "off": 0,
+      "a": -1.2,
+      "anim": null,
+      "inSolid": 0
+     },
+     {
+      "id": "farmer3",
+      "x": -60,
+      "z": 55,
+      "y": 2.3,
+      "off": 0,
+      "a": 2.6,
+      "anim": null,
+      "inSolid": 0
+     },
+     {
+      "id": "bram",
+      "x": -42.3,
+      "z": 62.9,
+      "y": 2.3,
+      "off": 0,
+      "a": 0.1,
+      "anim": null,
+      "inSolid": 0
+     },
+     {
+      "id": "odile",
+      "x": -110.7,
+      "z": 36.25,
+      "y": 1.8,
+      "off": 0,
+      "a": 2.96,
+      "anim": "tinker",
+      "inSolid": 0
+     },
+     {
+      "id": "nell",
+      "x": -103.8,
+      "z": 34.45,
+      "y": 2.43,
+      "off": 0,
+      "a": -1.57,
+      "anim": "kneelWork",
+      "inSolid": 0
+     },
+     {
+      "id": "zed",
+      "x": -40.15,
+      "z": 46.6,
+      "y": 2.3,
+      "off": 0,
+      "a": 1.57,
+      "anim": null,
+      "inSolid": 0
+     },
+     {
+      "id": "felix",
+      "x": -115.4,
+      "z": 34.4,
+      "y": 1.77,
+      "off": 0,
+      "a": 3.14,
+      "anim": null,
+      "inSolid": 0
+     },
+     {
+      "id": "oda",
+      "x": -48.36,
+      "z": -0.8,
+      "y": 2.72,
+      "off": 0,
+      "a": -0.94,
+      "anim": null,
+      "inSolid": 0
+     },
+     {
+      "id": "brix",
+      "x": -36.42,
+      "z": 1.93,
+      "y": 3.16,
+      "off": 0.44,
+      "a": -2.39,
+      "anim": null,
+      "inSolid": 0
+     },
+     {
+      "id": "maro",
+      "x": -52.6,
+      "z": 37.6,
+      "y": 2.93,
+      "off": 0,
+      "a": 1.57,
+      "anim": null,
+      "inSolid": 0
+     },
+     {
+      "id": "tilde",
+      "x": -50.4,
+      "z": 37.6,
+      "y": 2.93,
+      "off": 0,
+      "a": -1.57,
+      "anim": null,
+      "inSolid": 0
+     },
+     {
+      "id": "garrick",
+      "x": -39.6,
+      "z": 10,
+      "y": 2.3,
+      "off": 0,
+      "a": 2.84,
+      "anim": null,
+      "inSolid": 0
+     },
+     {
+      "id": "pico",
+      "x": -38.8,
+      "z": -9.4,
+      "y": 2.72,
+      "off": 0,
+      "a": 0,
+      "anim": null,
+      "inSolid": 0
+     },
+     {
+      "id": "dot",
+      "x": -48.08,
+      "z": -2.57,
+      "y": 2.72,
+      "off": 0,
+      "a": -0.79,
+      "anim": null,
+      "inSolid": 0
+     },
+     {
+      "id": "marda",
+      "x": -66.75,
+      "z": 28.4,
+      "y": 2.3,
+      "off": 0,
+      "a": 1.57,
+      "anim": null,
+      "inSolid": 0
+     },
+     {
+      "id": "tobb",
+      "x": -113.95,
+      "z": 38.8,
+      "y": 1.8,
+      "off": 0,
+      "a": -1.57,
+      "anim": null,
+      "inSolid": 0
+     },
+     {
+      "id": "sefa",
+      "x": -86.5,
+      "z": 42.9,
+      "y": 2.3,
+      "off": 0,
+      "a": 2.43,
+      "anim": null,
+      "inSolid": 0
+     },
+     {
+      "id": "tibbo",
+      "x": -33.9,
+      "z": 1.5,
+      "y": 2.75,
+      "off": 0,
+      "a": -1.63,
+      "anim": null,
+      "inSolid": 0
+     },
+     {
+      "id": "ume",
+      "x": -34.62,
+      "z": 43.61,
+      "y": 2.72,
+      "off": 0.42,
+      "a": 1.87,
+      "anim": null,
+      "inSolid": 1
+     },
+     {
+      "id": "gurt",
+      "x": 7.3,
+      "z": 36.38,
+      "y": 2.33,
+      "off": 0,
+      "a": 3.14,
+      "anim": null,
+      "inSolid": 0
+     },
+     {
+      "id": "zp_tosk",
+      "x": 12.12,
+      "z": 44.8,
+      "y": 2.33,
+      "off": 0,
+      "a": 0.54,
+      "anim": null,
+      "inSolid": 0
+     },
+     {
+      "id": "rhun",
+      "x": 8.37,
+      "z": 45.52,
+      "y": 2.33,
+      "off": 0,
+      "a": 0.74,
+      "anim": null,
+      "inSolid": 0
+     },
+     {
+      "id": "pema",
+      "x": -1.38,
+      "z": 44.4,
+      "y": 2.33,
+      "off": 0,
+      "a": 1.57,
+      "anim": null,
+      "inSolid": 0
+     },
+     {
+      "id": "kesa",
+      "x": -2.3,
+      "z": 37.15,
+      "y": 2.33,
+      "off": 0,
+      "a": 1.57,
+      "anim": null,
+      "inSolid": 0
+     },
+     {
+      "id": "brin",
+      "x": -3.3,
+      "z": 37.15,
+      "y": 2.33,
+      "off": 0,
+      "a": 1.57,
+      "anim": null,
+      "inSolid": 0
+     },
+     {
+      "id": "esren",
+      "x": -6.1,
+      "z": 43.2,
+      "y": 2.33,
+      "off": 0,
+      "a": 0.46,
+      "anim": null,
+      "inSolid": 0
+     },
+     {
+      "id": "gunda",
+      "x": -4.45,
+      "z": 35.85,
+      "y": 2.33,
+      "off": 0,
+      "a": 0,
+      "anim": null,
+      "inSolid": 0
+     },
+     {
+      "id": "bibi",
+      "x": -2.4,
+      "z": 34.3,
+      "y": 2.33,
+      "off": 0,
+      "a": -1.21,
+      "anim": null,
+      "inSolid": 0
+     },
+     {
+      "id": "cs_corla",
+      "x": -35.24,
+      "z": 35.54,
+      "y": 2.3,
+      "off": 0,
+      "a": 0.25,
+      "anim": null,
+      "inSolid": 1
+     },
+     {
+      "id": "amos",
+      "x": -58.02,
+      "z": -41.61,
+      "y": 18.71,
+      "off": 0,
+      "a": 0.9,
+      "anim": "sit",
+      "inSolid": 1
+     },
+     {
+      "id": "gleb",
+      "x": -34.6,
+      "z": -14.9,
+      "y": 2.3,
+      "off": 0,
+      "a": -0.6,
+      "anim": null,
+      "inSolid": 0
+     }
+    ],
+    "enemies": [],
+    "views": [
+     {
+      "nm": "d-house",
+      "file": "new-15-last@home_citadel_d-house.png",
+      "at": [
+       -46.15,
+       79.77,
+       2.34
+      ],
+      "room": "citadel",
+      "state": "play",
+      "prompt": null
+     },
+     {
+      "nm": "d-office",
+      "file": "new-15-last@home_citadel_d-office.png",
+      "at": [
+       -65.55,
+       13.6,
+       2.3
+      ],
+      "room": "citadel",
+      "state": "play",
+      "prompt": null
+     },
+     {
+      "nm": "d-control",
+      "file": "new-15-last@home_citadel_d-control.png",
+      "at": [
+       -28.3,
+       -58.5,
+       15.88
+      ],
+      "room": "citadel",
+      "state": "play",
+      "prompt": null
+     },
+     {
+      "nm": "d-lighttop",
+      "file": "new-15-last@home_citadel_d-lighttop.png",
+      "at": [
+       -110.1,
+       94.2,
+       5.54
+      ],
+      "room": "citadel",
+      "state": "play",
+      "prompt": null
+     },
+     {
+      "nm": "d-wtent",
+      "file": "new-15-last@home_citadel_d-wtent.png",
+      "at": [
+       -96.25,
+       -68.4,
+       15.89
+      ],
+      "room": "citadel",
+      "state": "play",
+      "prompt": null
+     },
+     {
+      "nm": "d-asylum",
+      "file": "new-15-last@home_citadel_d-asylum.png",
+      "at": [
+       -26.5,
+       -47.43,
+       15.9
+      ],
+      "room": "citadel",
+      "state": "play",
+      "prompt": null
+     },
+     {
+      "nm": "d-asylum",
+      "file": "new-15-last@home_citadel_d-asylum.png",
+      "at": [
+       -9.55,
+       -62.4,
+       15.8
+      ],
+      "room": "citadel",
+      "state": "play",
+      "prompt": null
+     },
+     {
+      "nm": "d-pumproom",
+      "file": "new-15-last@home_citadel_d-pumproom.png",
+      "at": [
+       -47.4,
+       68.2,
+       2.33
+      ],
+      "room": "citadel",
+      "state": "play",
+      "prompt": null
+     },
+     {
+      "nm": "d-tavern",
+      "file": "new-15-last@home_citadel_d-tavern.png",
+      "at": [
+       -46.1,
+       29.75,
+       2.3
+      ],
+      "room": "citadel",
+      "state": "play",
+      "prompt": null
+     },
+     {
+      "nm": "d-bazoo",
+      "file": "new-15-last@home_citadel_d-bazoo.png",
+      "at": [
+       -66.55,
+       44.1,
+       2.3
+      ],
+      "room": "citadel",
+      "state": "play",
+      "prompt": null
+     },
+     {
+      "nm": "d-ticket",
+      "file": "new-15-last@home_citadel_d-ticket.png",
+      "at": [
+       -88.8,
+       33.15,
+       2.3
+      ],
+      "room": "citadel",
+      "state": "play",
+      "prompt": "sign::p_read"
+     },
+     {
+      "nm": "d-pharmacy",
+      "file": "new-15-last@home_citadel_d-pharmacy.png",
+      "at": [
+       -58.25,
+       -6.2,
+       2.3
+      ],
+      "room": "citadel",
+      "state": "play",
+      "prompt": "sign::p_read"
+     },
+     {
+      "nm": "d-nbrhouse",
+      "file": "new-15-last@home_citadel_d-nbrhouse.png",
+      "at": [
+       -30.35,
+       72.7,
+       2.35
+      ],
+      "room": "citadel",
+      "state": "play",
+      "prompt": null
+     },
+     {
+      "nm": "d-nellhouse",
+      "file": "new-15-last@home_citadel_d-nellhouse.png",
+      "at": [
+       -99.1,
+       34.15,
+       2.3
+      ],
+      "room": "citadel",
+      "state": "play",
+      "prompt": null
+     },
+     {
+      "nm": "d-baggage",
+      "file": "new-15-last@home_citadel_d-baggage.png",
+      "at": [
+       -56.55,
+       -16,
+       2.3
+      ],
+      "room": "citadel",
+      "state": "play",
+      "prompt": "sign::p_read"
+     },
+     {
+      "nm": "d-cschool",
+      "file": "new-15-last@home_citadel_d-cschool.png",
+      "at": [
+       -26.84,
+       -17.63,
+       2.3
+      ],
+      "room": "citadel",
+      "state": "play",
+      "prompt": "sign::p_read"
+     },
+     {
+      "nm": "d-tralucave",
+      "file": "new-15-last@home_citadel_d-tralucave.png",
+      "at": [
+       -26.84,
+       -17.63,
+       2.3
+      ],
+      "room": "citadel",
+      "state": "play",
+      "prompt": null
+     },
+     {
+      "nm": "d-terminal",
+      "file": "new-15-last@home_citadel_d-terminal.png",
+      "at": [
+       -16.75,
+       40.99,
+       2.33
+      ],
+      "room": "citadel",
+      "state": "play",
+      "prompt": null
+     },
+     {
+      "nm": "d-terminal",
+      "file": "new-15-last@home_citadel_d-terminal.png",
+      "at": [
+       -5.66,
+       37.6,
+       2.33
+      ],
+      "room": "citadel",
+      "state": "play",
+      "prompt": null
+     }
+    ]
+   },
+   "house": {
+    "id": "house",
+    "here": "house",
+    "outdoor": false,
+    "hero": [
+     1001.2,
+     9.9,
+     0
+    ],
+    "spawn": [
+     1001.2,
+     9.9,
+     3.14
+    ],
+    "center": [
+     1000,
+     0
+    ],
+    "exits": [
+     {
+      "to": "outdoor",
+      "room": null,
+      "x": 1001.2,
+      "z": 11.35,
+      "r": 0.75,
+      "y": null,
+      "lands": {
+       "room": "citadel",
+       "x": -44.75,
+       "z": 77.2
+      },
+      "err": null
+     },
+     {
+      "to": null,
+      "room": "cellar",
+      "x": 996.55,
+      "z": 8.9,
+      "r": 0.7,
+      "y": null,
+      "lands": {
+       "room": "citadel",
+       "x": -40.2,
+       "z": -5.6
+      },
+      "err": null
+     }
+    ],
+    "searches": [
+     {
+      "id": "cupboard",
+      "x": 996.8,
+      "z": -1.6
+     }
+    ],
+    "doors": [],
+    "npcs": [
+     {
+      "id": "zoe",
+      "x": 997.68,
+      "z": -2.62,
+      "y": 0,
+      "off": 0,
+      "a": 0.6,
+      "anim": "touchWater",
+      "inSolid": 0
+     },
+     {
+      "id": "arthur",
+      "x": 1002.15,
+      "z": 2.15,
+      "y": 0,
+      "off": 0,
+      "a": -2.4,
+      "anim": "kneelWork",
+      "inSolid": 0
+     },
+     {
+      "id": "c17_envoy",
+      "x": 1002.75,
+      "z": 8.2,
+      "y": 0,
+      "off": 0,
+      "a": -0.74,
+      "anim": null,
+      "inSolid": 0
+     }
+    ],
+    "enemies": [],
+    "views": [
+     {
+      "nm": "in",
+      "file": "new-15-last@home_house_in.png",
+      "at": [
+       1001.2,
+       9.9,
+       0
+      ],
+      "room": "house",
+      "state": "play",
+      "prompt": "npc:c17_envoy:p_talk"
+     },
+     {
+      "nm": "x-outdoor",
+      "file": "new-15-last@home_house_x-outdoor.png",
+      "at": [
+       1001,
+       9.46,
+       0
+      ],
+      "room": "house",
+      "state": "play",
+      "prompt": null
+     },
+     {
+      "nm": "x-cellar",
+      "file": "new-15-last@home_house_x-cellar.png",
+      "at": [
+       997.24,
+       7.13,
+       0
+      ],
+      "room": "house",
+      "state": "play",
+      "prompt": null
+     }
+    ]
+   },
+   "lighttop": {
+    "id": "lighttop",
+    "here": "lighttop",
+    "outdoor": false,
+    "hero": [
+     1601.41,
+     -0.16,
+     0
+    ],
+    "spawn": [
+     1601.41,
+     -0.16,
+     -1.57
+    ],
+    "center": [
+     1600,
+     0
+    ],
+    "exits": [
+     {
+      "to": "outdoor-lighthouse",
+      "room": null,
+      "x": 1601.41,
+      "z": -1.11,
+      "r": 0.6,
+      "y": null,
+      "lands": {
+       "room": "citadel",
+       "x": -107.5,
+       "z": 96.4
+      },
+      "err": null
+     }
+    ],
+    "searches": [
+     {
+      "id": "dial1",
+      "x": 1598.95,
+      "z": -1.13
+     },
+     {
+      "id": "dial2",
+      "x": 1599.51,
+      "z": -1.33
+     },
+     {
+      "id": "dial3",
+      "x": 1600.08,
+      "z": -1.54
+     },
+     {
+      "id": "mic",
+      "x": 1598.48,
+      "z": -0.55
+     }
+    ],
+    "doors": [],
+    "npcs": [],
+    "enemies": [],
+    "views": [
+     {
+      "nm": "in",
+      "file": "new-15-last@home_lighttop_in.png",
+      "at": [
+       1601.41,
+       -0.16,
+       0
+      ],
+      "room": "lighttop",
+      "state": "play",
+      "prompt": null
+     },
+     {
+      "nm": "x-outdoor-lighthouse",
+      "file": "new-15-last@home_lighttop_x-outdoor-lighthouse.png",
+      "at": [
+       1599.14,
+       0.68,
+       0
+      ],
+      "room": "lighttop",
+      "state": "play",
+      "prompt": "epMic::p_look"
+     }
+    ]
+   },
+   "office": {
+    "id": "office",
+    "here": "office",
+    "outdoor": false,
+    "hero": [
+     1202.7,
+     -1.6,
+     0
+    ],
+    "spawn": [
+     1202.7,
+     -1.6,
+     0
+    ],
+    "center": [
+     1200,
+     0
+    ],
+    "exits": [
+     {
+      "to": "outdoor-office",
+      "room": null,
+      "x": 1202.7,
+      "z": -3.05,
+      "r": 0.75,
+      "y": null,
+      "lands": {
+       "room": "citadel",
+       "x": -64.35,
+       "z": 11
+      },
+      "err": null
+     }
+    ],
+    "searches": [
+     {
+      "id": "pipemap",
+      "x": 1197.05,
+      "z": -1.05
+     }
+    ],
+    "doors": [],
+    "npcs": [
+     {
+      "id": "mira",
+      "x": 1198.8,
+      "z": 0.95,
+      "y": 0,
+      "off": 0,
+      "a": -1.92,
+      "anim": "browse",
+      "inSolid": 0
+     }
+    ],
+    "enemies": [],
+    "views": [
+     {
+      "nm": "in",
+      "file": "new-15-last@home_office_in.png",
+      "at": [
+       1202.7,
+       -1.6,
+       0
+      ],
+      "room": "office",
+      "state": "play",
+      "prompt": null
+     },
+     {
+      "nm": "x-outdoor-office",
+      "file": "new-15-last@home_office_x-outdoor-office.png",
+      "at": [
+       1201.44,
+       -1.63,
+       0
+      ],
+      "room": "office",
+      "state": "play",
+      "prompt": null
+     }
+    ]
+   },
+   "control": {
+    "id": "control",
+    "here": "control",
+    "outdoor": false,
+    "hero": [
+     1404.3,
+     -3,
+     0
+    ],
+    "spawn": [
+     1404.3,
+     -3,
+     0
+    ],
+    "center": [
+     1400,
+     0
+    ],
+    "exits": [
+     {
+      "to": "outdoor-control",
+      "room": null,
+      "x": 1404.3,
+      "z": -4.05,
+      "r": 0.75,
+      "y": null,
+      "lands": {
+       "room": "citadel",
+       "x": -25.7,
+       "z": -60.1
+      },
+      "err": null
+     }
+    ],
+    "searches": [],
+    "doors": [],
+    "npcs": [],
+    "enemies": [],
+    "views": [
+     {
+      "nm": "in",
+      "file": "new-15-last@home_control_in.png",
+      "at": [
+       1404.3,
+       -3,
+       0
+      ],
+      "room": "control",
+      "state": "play",
+      "prompt": null
+     },
+     {
+      "nm": "x-outdoor-control",
+      "file": "new-15-last@home_control_x-outdoor-control.png",
+      "at": [
+       1402.92,
+       -2.75,
+       0
+      ],
+      "room": "control",
+      "state": "play",
+      "prompt": null
+     }
+    ]
+   },
+   "workshop": {
+    "id": "workshop",
+    "here": "workshop",
+    "outdoor": false,
+    "hero": [
+     1502.75,
+     -1.95,
+     0
+    ],
+    "spawn": [
+     1502.75,
+     -1.95,
+     0
+    ],
+    "center": [
+     1500,
+     0
+    ],
+    "exits": [
+     {
+      "to": "zeelich-workshop",
+      "room": null,
+      "x": 1502.75,
+      "z": -3.05,
+      "r": 0.75,
+      "y": null,
+      "lands": {
+       "room": "zeelich",
+       "x": 2388.05,
+       "z": 7.46
+      },
+      "err": null
+     }
+    ],
+    "searches": [
+     {
+      "id": "bench",
+      "x": 1499.65,
+      "z": -2.35
+     },
+     {
+      "id": "globe",
+      "x": 1498.35,
+      "z": 1.5
+     }
+    ],
+    "doors": [],
+    "npcs": [
+     {
+      "id": "baldino",
+      "x": 1498.6,
+      "z": -2.3,
+      "y": 0,
+      "off": 0,
+      "a": 0.3,
+      "anim": null,
+      "inSolid": 0
+     }
+    ],
+    "enemies": [],
+    "views": [
+     {
+      "nm": "in",
+      "file": "new-15-last@home_workshop_in.png",
+      "at": [
+       1502.75,
+       -1.95,
+       0
+      ],
+      "room": "workshop",
+      "state": "play",
+      "prompt": "a_jetpeg::p_take"
+     },
+     {
+      "nm": "x-zeelich-workshop",
+      "file": "new-15-last@home_workshop_x-zeelich-workshop.png",
+      "at": [
+       1501.48,
+       -1.64,
+       0
+      ],
+      "room": "workshop",
+      "state": "play",
+      "prompt": "a_jetpeg::p_take"
+     }
+    ]
+   },
+   "obsv": {
+    "id": "obsv",
+    "here": "obsv",
+    "outdoor": false,
+    "hero": [
+     4595.5,
+     4.5,
+     0
+    ],
+    "spawn": [
+     4595.5,
+     4.5,
+     1.57
+    ],
+    "center": [
+     4600,
+     0
+    ],
+    "exits": [
+     {
+      "to": "obs-out",
+      "room": null,
+      "x": 4594,
+      "z": 4.5,
+      "r": 0.8,
+      "y": null,
+      "lands": {
+       "room": "hamalayi",
+       "x": 4286,
+       "z": -63.8
+      },
+      "err": null
+     }
+    ],
+    "searches": [],
+    "doors": [],
+    "npcs": [
+     {
+      "id": "keeper",
+      "x": 4596.5,
+      "z": 4,
+      "y": 0,
+      "off": 0,
+      "a": 5.13,
+      "anim": null,
+      "inSolid": 0
+     }
+    ],
+    "enemies": [],
+    "views": [
+     {
+      "nm": "in",
+      "file": "new-15-last@home_obsv_in.png",
+      "at": [
+       4595.5,
+       4.5,
+       0
+      ],
+      "room": "obsv",
+      "state": "play",
+      "prompt": "npc:keeper:p_talk"
+     },
+     {
+      "nm": "x-obs-out",
+      "file": "new-15-last@home_obsv_x-obs-out.png",
+      "at": [
+       4595.52,
+       3.36,
+       0
+      ],
+      "room": "obsv",
+      "state": "play",
+      "prompt": "npc:keeper:p_talk"
+     }
+    ]
+   },
+   "zcell": {
+    "id": "zcell",
+    "here": "zcell",
+    "outdoor": false,
+    "hero": [
+     10197.8,
+     -598.5,
+     0
+    ],
+    "spawn": [
+     10197.8,
+     -598.5,
+     1.57
+    ],
+    "center": [
+     10200,
+     -600
+    ],
+    "exits": [
+     {
+      "to": "zcell-out",
+      "room": null,
+      "x": 10196.85,
+      "z": -598.5,
+      "r": 0.75,
+      "y": null,
+      "lands": {
+       "room": "zeelich",
+       "x": 2374.85,
+       "z": -5.88
+      },
+      "err": null
+     }
+    ],
+    "searches": [],
+    "doors": [],
+    "npcs": [
+     {
+      "id": "vesk",
+      "x": 10201.6,
+      "z": -601.55,
+      "y": 0,
+      "off": 0,
+      "a": 0,
+      "anim": null,
+      "inSolid": 0
+     },
+     {
+      "id": "vc_guard",
+      "x": 10199,
+      "z": -600.4,
+      "y": 0,
+      "off": 0,
+      "a": -0.56,
+      "anim": null,
+      "inSolid": 0
+     }
+    ],
+    "enemies": [],
+    "views": [
+     {
+      "nm": "in",
+      "file": "new-15-last@home_zcell_in.png",
+      "at": [
+       10197.8,
+       -598.5,
+       0
+      ],
+      "room": "zcell",
+      "state": "play",
+      "prompt": "npc:vc_guard:p_talk"
+     },
+     {
+      "nm": "x-zcell-out",
+      "file": "new-15-last@home_zcell_x-zcell-out.png",
+      "at": [
+       10198.57,
+       -599.32,
+       0
+      ],
+      "room": "zcell",
+      "state": "play",
+      "prompt": "npc:vc_guard:p_talk"
+     }
+    ]
+   },
+   "c3shaft": {
+    "id": "c3shaft",
+    "here": "c3shaft",
+    "outdoor": false,
+    "hero": [
+     1797.9,
+     -1.5,
+     0
+    ],
+    "spawn": [
+     1797.9,
+     -1.5,
+     1.57
+    ],
+    "center": [
+     1799.2,
+     -1
+    ],
+    "exits": [
+     {
+      "to": "c3-deep",
+      "room": null,
+      "x": 1805.2,
+      "z": -5.95,
+      "r": 0.95,
+      "y": null,
+      "lands": {
+       "room": "c3deep",
+       "x": 1890.92,
+       "z": 4.14
+      },
+      "err": null
+     },
+     {
+      "to": "c3-up",
+      "room": null,
+      "x": 1795.3,
+      "z": -1.7,
+      "r": 0.8,
+      "y": null,
+      "lands": {
+       "room": "citadel",
+       "x": -23.1,
+       "z": -65.7
+      },
+      "err": null
+     }
+    ],
+    "searches": [],
+    "doors": [],
+    "npcs": [
+     {
+      "id": "dp_guard",
+      "x": 1797.3,
+      "z": 1.9,
+      "y": 0,
+      "off": 0,
+      "a": -2.63,
+      "anim": null,
+      "inSolid": 0
+     }
+    ],
+    "enemies": [],
+    "views": [
+     {
+      "nm": "in",
+      "file": "new-15-last@home_c3shaft_in.png",
+      "at": [
+       1797.9,
+       -1.5,
+       0
+      ],
+      "room": "c3shaft",
+      "state": "play",
+      "prompt": null
+     },
+     {
+      "nm": "x-c3-deep",
+      "file": "new-15-last@home_c3shaft_x-c3-deep.png",
+      "at": [
+       1803.73,
+       -4.74,
+       0
+      ],
+      "room": "c3shaft",
+      "state": "play",
+      "prompt": null
+     },
+     {
+      "nm": "x-c3-up",
+      "file": "new-15-last@home_c3shaft_x-c3-up.png",
+      "at": [
+       1797.17,
+       -1.36,
+       0
+      ],
+      "room": "c3shaft",
+      "state": "play",
+      "prompt": null
+     }
+    ]
+   }
+  }
+ }
+}
