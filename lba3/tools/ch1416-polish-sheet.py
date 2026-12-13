@@ -62,7 +62,7 @@ if what in ('fixes', 'all'):
         ('1. Citadel, the station yard\'s crates (nearer), chapter 14: a strip behind them that held him / set against the wall', 'crates.png'),
         ('2. the crystal galleries, the survey post by the old arch (chapter 15): a 0.64 m slot behind it / against the wall', 'postG3.png'),
         ('3. the crystal galleries, the survey post by the crew\'s crates: a 0.66 m slot / standing clear', 'postG1.png'),
-        ('4. Zeelich, the pit lift\'s deck with the cart on it (chapter 14): two 0.7 m slots at the gate posts / the gate's side bars across them', 'liftcart.png'),
+        ('4. Zeelich, the pit lift\'s deck with the cart on it (chapter 14): two 0.7 m slots at the gate posts / the gate\'s side bars across them', 'liftcart.png'),
         ('5. Desert Island, up the Esmer base\'s shaft: facing the hole he climbed out of / facing the ramp', 'hatchOut.png'),
         ('6. Citadel, the water office after Mira\'s talk (chapter 14): no way down to be seen / the trapdoor, open, E goes down', 'hatch.png'),
         ('7. Citadel, the lighthouse at noon, its station set (nearer): the lantern dark / the lantern signalling', 'lantern.png'),

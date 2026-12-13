@@ -2428,7 +2428,7 @@ function buildStation(W0, root, r) {
   //  one row against the wall, square to it, the small crate before the row with a walking width between)
   if (CP16) {
     crateStack(W, grp, [[59.28, 31.4, 2, 1, 0], [59.28, 32.42, 1, 1, 0], [57.2, 32.2, 1, 0.8]], r);
-    techCrates(W, grp, [[59.3, 33.42, 2, 0.95, null, 0], [59.3, 34.39, 1, 0.95, null, 0]], r);
+    techCrates(W, grp, [[59.3, 33.5, 2, 0.95, null, 0], [59.3, 34.56, 1, 0.95, null, 0]], r);   // (0.1 m apart: each crate of a stack is drawn a few degrees off)
   } else {
     crateStack(W, grp, [[58.3, 31.4, 2], [58.6, 32.6, 1], [57.2, 32.2, 1, 0.8]], r);
     techCrates(W, grp, [[57.8, 34.6, 2, 0.95], [58.4, 36.0, 1, 0.95]], r);
