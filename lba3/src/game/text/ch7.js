@@ -69,7 +69,6 @@ Object.assign(STR.en, {
   c7_obj_scope: 'Turn the telescope',
   c7_obj_drone: 'Destroy the heavy drone at the vent',
   c7_obj_vent: 'Open the vent in the glacier',
-  c7_obj_discs: "Wake the seal's warm discs ({n}/3)",
   c7_obj_free: 'Free the seal ({n}/5 discs breathing)',
   c7_obj_home: 'Meet Hesk at the monastery',
   c7_j_keeper: "Sefa, the keeper, said the dome was Sendell's shrine and that she listens when light reaches her crystal. His mirrors were all turned wrong, and his back is too old to fix them.",

@@ -35,6 +35,7 @@ import { workSpot, workStep, knockStep, storySig, standsAt, STEP_ACTS } from './
 import { head613Stop } from './head613.js';   // (HEAD-613: `?head613=old`)
 import { POPIN, inSight, live, showing } from './popin240.js';   // (POPIN-240: one rule for "can he see it"; the fade-in)
 import { W298 } from './walk298.js';
+import { HP1 } from './hamapolish1.js';   // (HAMA-POLISH-1: a walker keeps its heading while it plans; `?hamapolish1=old`)
 // POP-613 (the user, 7.12: "after a few seconds from the start of the chapter many NPCs teleported", "when Twinsen came up
 // from the well"): in the abstract state (out of view or far off: tier 2) a resident's position walked on twice a second
 // but its body was left where it was last drawn (no sync); minutes in the well's cave, and as he came up — the chapter's
@@ -1032,7 +1033,11 @@ export class Resident extends NPC {
   // ---------------------------------------------------------------- planning and walking
   planTick(dt, s) {
     this.planT += dt;
-    this.angle = dampAngle(this.angle, this.targetAngle ?? this.angle, 3, dt);
+    // (HAMA-POLISH-1, feedback-guard ch07 WALK: it keeps the heading it has while its leg is planned. targetAngle is still
+    //  the stop it leaves (a tag stop faces its lawn's middle, a play turns the child away from it): a child leaving its game
+    //  turned toward that at 3/s, then back to its path as the walk began, a quick back-and-forth of 25-31 degrees.
+    //  Every stop it arrives at sets its own way again; ?hamapolish1=old: as before)
+    if (!HP1) this.angle = dampAngle(this.angle, this.targetAngle ?? this.angle, 3, dt);
     this.animate('idle', dt, 0);
     const j = this.job;
     if (!j || !j.done) { if (this.planT > 40) { this.note('plan timed out'); this.arrivedElsewhere(); } return; }

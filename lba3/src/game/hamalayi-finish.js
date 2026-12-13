@@ -16,6 +16,7 @@ import { ROCK_EDGE } from '../engine/terrain.js';
 import { MM, driftGeo } from './props-mountain.js';
 import { pm, tm, ctex, Batch, bbox } from './kit.js';
 import { SWEEP318 } from '../engine/sweep318.js';
+import { HP1 } from './hamapolish1.js';   // (HAMA-POLISH-1 H3: the river's east end under an ice shelf; ?hamapolish1=old)
 
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -451,6 +452,30 @@ export function gorgeRiver(env) {
     const pts = []; for (let i = 0; i <= 12; i++) { const a = i / 12 * Math.PI * 2; pts.push([x + Math.cos(a) * (rad * 1.35), z + Math.sin(a) * (rad * 1.35)]); }
     foam.push(ribbonGeo(pts, () => 0.09, () => 0, 0.745, '#ffffff'));
     col({ type: 'cyl', x, z, r: rad * 0.9, top: 0.7 + rad, noStand: true, seeThrough: true });
+  }
+  // (HAMA-POLISH-1 H3: at the gorge's east end the flat water ran into the ramp up (heightFn: x > 36) in one straight line
+  //  across the snow, the river cut off. Now it comes out from under an ice shelf: six slabs across it, their front edges
+  //  ragged (x 34.8-37.2), their tops 0.76-0.79 (6 mm apart where two overlap: no flicker), buried in the ramp behind (1.2
+  //  at x 40.4). Each is a floor at its drawn top, as the bank shelves (FEET-66), with a ledge under the water before it:
+  //  from the river bed two steps he walks up (STEP_UP 0.55), the way out up the ramp kept. Its own random stream: nothing else moves. ?hamapolish1=old: as before)
+  if (HP1) {
+    const q = rng(5151);
+    for (let k = 0; k < 6; k++) {
+      const o = -4.6 + k * 1.84 + (q() - 0.5) * 0.3, x0 = 34.8 + q() * 2.4, len = 40.4 - x0, x = x0 + len / 2, wd = 2.1 + q() * 0.3, ry = (q() - 0.5) * 0.3, top = 0.76 + k * 0.006, z = zc(x) + o;
+      B.add(bbox(len, 0.2, wd, 0.06, 1), shelfM, x, top - 0.1, z, 0, ry, 0);
+      col({ type: 'box', x, z, hw: len / 2, hd: wd / 2, rot: ry, top });
+      // (the bed under the water is as low as 0.14 where he wades: a ledge of the shelf under the surface before its edge,
+      //  top 0.5, half way up, hidden by the water as the bed is; 0.2 m under the slab's edge: where the two only met,
+      //  physics' 5 cm inner margins left a seam of river bed between them, down which he dropped and was pushed back)
+      const u = len / 2 + 0.35, lx = x - u * Math.cos(ry), lz = z + u * Math.sin(ry);   // (the slab's own front, along its turn)
+      col({ type: 'box', x: lx, z: lz, hw: 0.55, hd: wd / 2, rot: ry, top: 0.5 });
+    }
+    // and three pieces broken off it, drifting just below, wide of the middle (a lane up the ramp kept): floes, walked round
+    for (const [x, o] of [[32.6, -2.6], [33.8, 2.2], [31.4, 3.1]]) {
+      const w = 0.9 + q() * 0.6, dd = 0.7 + q() * 0.5, ry = q() * 3;
+      B.add(bbox(w, 0.16, dd, 0.06, 1), shelfM, x, 0.77, zc(x) + o, 0, ry, (q() - 0.5) * 0.05);
+      col({ type: 'box', x, z: zc(x) + o, hw: w / 2, hd: dd / 2, rot: ry, top: 1.3, block: true, seeThrough: true, noBall: true });
+    }
   }
   B.build();
   if (foam.length) { const f = new THREE.Mesh(mergePlain(foam), foamM); f.name = 'hfoam'; f.castShadow = false; f.receiveShadow = true; group.add(f); }
