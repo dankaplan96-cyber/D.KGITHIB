@@ -6,7 +6,8 @@
 // Kit rules (docs/ART_KIT.md): bevelled edges, real thickness, painted
 // textures with world-scaled UVs, sculpted geometry for organic shapes,
 // instancing/merging for repeated parts, a collider for every solid thing.
-import { CP2 } from './citadelpolish2.js';   // (CITADEL-POLISH-2: the barge's crate on its deck, the mooring bitt clear of the pier's crate)
+import { CP2 } from './citadelpolish2.js';
+import { CITPOLISH4 } from './citpolish4.js';   // (CITADEL-POLISH-4: the main's trestle by the depot's east gate stands clear of its open leaf)   // (CITADEL-POLISH-2: the barge's crate on its deck, the mooring bitt clear of the pier's crate)
 import * as THREE from 'three';
 import { mendNormals } from '../engine/degenerate.js';
 import { textures, keyJSON, wallTexture, withWallNormal, stepMat, farMat } from '../engine/textures.js';
@@ -2799,7 +2800,7 @@ function supportGeo() {
   return cached('psupport', () => ({ pad: boxUV(bbox(0.5, 0.18, 0.5, 0.04, 1), TILE.concrete) }));
 }
 // draw a profile as a pipe: tube, flanges, trestles; returns sampled points
-function drawPipe(W, B, prof, { r = 0.3, every = 3.2, supEvery = 4.6, avoid = () => false, from = 0, to = null, cover = () => true, vents = true, camFrames = () => false } = {}) {
+function drawPipe(W, B, prof, { r = 0.3, every = 3.2, supEvery = 4.6, avoid = () => false, legBlocked = null, from = 0, to = null, cover = () => true, vents = true, camFrames = () => false } = {}) {
   const { xs, zs, y, gr, ds } = prof;
   const i1 = to ?? prof.n - 1;
   const pts = [];
@@ -2821,14 +2822,30 @@ function drawPipe(W, B, prof, { r = 0.3, every = 3.2, supEvery = 4.6, avoid = ()
     B.addM(fl, brassM(), m); B.addM(bolt, darkSteel(), m);
   }
   // A-frame trestles
-  let last = -1e9;
-  for (let i = from + 4; i <= i1 - 4; i++) {
-    const s = (i - from) * ds;
-    if (s - last < supEvery) continue;
+  let last = -1e9, placed = -1e9;
+  // (CITADEL-POLISH-4: legBlocked(x, z) names a leg's spot that would make a corner with something beside it. Such a
+  //  trestle is set back along the run, up to 2.5 m, to where both legs are clear, and the next keeps the spacing it had:
+  //  only that one moves. None clear: it is left out)
+  const legsAt = (k) => { const tx = xs[Math.min(i1, k + 1)] - xs[k - 1], tz = zs[Math.min(i1, k + 1)] - zs[k - 1], tl = Math.hypot(tx, tz) || 1, nx = -tz / tl, nz = tx / tl;
+    return [[xs[k] + nx * 0.9, zs[k] + nz * 0.9], [xs[k] - nx * 0.9, zs[k] - nz * 0.9]]; };
+  const legsOk = (k) => !legBlocked || !legsAt(k).some(([lx, lz]) => legBlocked(lx, lz));
+  for (let i0 = from + 4; i0 <= i1 - 4; i0++) {
+    const s0 = (i0 - from) * ds;
+    if (s0 - last < supEvery) continue;
+    if (avoid(xs[i0], zs[i0])) continue;
+    if (y[i0] - gr[i0] < 1.7) continue;          // (diving into or running under the ground: no trestle)
+    last = s0;
+    let i = i0;
+    if (!legsOk(i0)) {
+      i = -1;
+      for (let k = i0 - 1; k >= Math.max(from + 4, i0 - Math.round(2.5 / ds)); k--) {
+        if ((k - from) * ds - placed < 2.0) break;
+        if (!avoid(xs[k], zs[k]) && y[k] - gr[k] >= 1.7 && legsOk(k)) { i = k; break; }
+      }
+      if (i < 0) continue;
+    }
+    placed = (i - from) * ds;
     const x = xs[i], z = zs[i];
-    if (avoid(x, z)) continue;
-    if (y[i] - gr[i] < 1.7) continue;          // (diving into or running under the ground: no trestle)
-    last = s;
     const tx = xs[Math.min(i1, i + 1)] - xs[i - 1], tz = zs[Math.min(i1, i + 1)] - zs[i - 1], tl = Math.hypot(tx, tz) || 1;
     const nx = -tz / tl, nz = tx / tl, py = y[i] - r - 0.04;
     const ga = W.H(x + nx * 0.95, z + nz * 0.95), gb = W.H(x - nx * 0.95, z - nz * 0.95);
@@ -3067,7 +3084,17 @@ function buildPipeline(W, root, r) {
     { x: ORCHARD.dx, z: ORCHARD.dz + 1, y: W.H(ORCHARD.x, ORCHARD.z) + 5.6, span: 9 }] });
   // (C66: its A-frames on the promenade's walk as the camera's own volumes, CAM-FIXTOP's way for the station's bridge)
   const onProm = (x, z) => x > PROM.xo - 0.5 && x < PROM.xi + 0.5 && z > PROM.z0 - 2.5 && z < PROM.z1;
-  pipeVolumes(W, drawPipe(W, B, prof, { avoid, camFrames: onProm }).pts, 0.3);
+  // (CITADEL-POLISH-4, row 344: the trestle east of the depot's east gate had its south leg against the gate's open north
+  //  leaf (the leaf's collider 5 cm into the leg's), an inner corner that held him against every turn up to 60°
+  //  (tests/citadel-polish3-corners.mjs, -64.33, -72.16). A leg within 1.3 m of an open leaf's line (the leg's 0.24, the
+  //  leaf's 0.1 and a clear metre) sets that trestle back. The leaves as buildDepot opens them. Here no spot within 2.5 m
+  //  is clear (the path from the gate crosses under the main just east of it), so that trestle is left out: the main
+  //  spans 10 m from the trestle at (-56.9, -69.6) to the bypass loop's drop and its block at (-66.4, -71.4), 7.3 m before)
+  const leaves = [[D.x1, D.gateE[0], 0.3, 1.75], [D.x1, D.gateE[1], -0.3, 1.75], [D.x0, D.gateW[0], Math.PI - 0.3, 2.0], [D.x0, D.gateW[1], -Math.PI + 0.3, 2.0]]
+    .map(([x, z, ry, len]) => [x, z, ...frame(x, z, ry)(len, 0)]);
+  const segDist = (px, pz, [ax, az, bx, bz]) => { const dx = bx - ax, dz = bz - az, k = Math.max(0, Math.min(1, ((px - ax) * dx + (pz - az) * dz) / (dx * dx + dz * dz))); return Math.hypot(px - ax - dx * k, pz - az - dz * k); };
+  const legBlocked = CITPOLISH4 ? (x, z) => leaves.some((l) => segDist(x, z, l) < 1.3) : null;
+  pipeVolumes(W, drawPipe(W, B, prof, { avoid, legBlocked, camFrames: onProm }).pts, 0.3);
   const valves = [];
   // depot: a bypass loop hanging under the main, valve in the middle
   {
