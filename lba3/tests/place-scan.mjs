@@ -32,6 +32,17 @@ const lib = (f) => fileURLToPath(new URL('./lib/' + f, import.meta.url));
 // Measured and left (docs/lba-maturity/PLACE-1.md has each with its priority): [room, kind, item, why, near [x, z]
 // in the room's frame (Citadel: the world)]
 const LEFT = [
+  // CH1718-POLISH (13.12): Principal Island outdoors, scanned for chapters 17-18 (64 findings, each seen in a close
+  // picture, captures/ch1718-polish; automated runtime only): things hung on or leaning against what holds them
+  ['p68', 'inside', 'buildHouse', 'by design (8 cm): the Library\'s window boxes, hung on its wall under the windows', [-96, -43], 14],
+  ['p68', 'inside', 'more', 'by design (8 cm): signs, washing lines and bunting fixed to their poles', [-22, 27], 110],
+  ['p68', 'inside', 'bar', 'by design (7 cm): the bandstand\'s rails let into its posts', [55.8, 52.1], 3],
+  ['p68', 'float', 'stall', 'by design (64-92 cm): goods standing on a market counter, not on the ground', [3.6, 52.3], 1.5],
+  ['p68', 'float', 'stall', 'by design (88-90 cm): jars standing on the small stall\'s counter', [-15.35, 45.3], 1.5],
+  ['p68', 'float', 'flowerBox', 'by design (40 cm): window boxes hung under a house window', [-25, 38], 95],
+  ['p68', 'float', 'fence', 'left, minor (25-39 cm under one end): the east field\'s rail fence steps down a steep slope; its posts reach the ground', [99, -39], 4],
+  ['p68', 'sunk', 'fence', 'left, minor (13 cm): the same fence\'s top panel, set into the slope\'s shoulder', [99, -43.45], 1],
+  ['p68', 'float', 'pole', 'left, minor (15 cm): a mast on the west meadow; not seen at the game camera\'s distance', [-114.6, 7.4], 1],
   // EXP-2 (17.11): the Ballastra harbour's two by design (the rest of EXP-1's twelve fixed: the crate stacks spaced, the
   // sacks on the barrows' beds, the herb pot off the lantern, the pump room's crates out of the door's lane)
   ['ballastra', 'inside', 'crate', 'by design: crane A\'s load, crates hung in a cargo net (harbor.js)', [21.1, 12.85]],

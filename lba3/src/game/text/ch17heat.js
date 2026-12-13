@@ -6,6 +6,8 @@ import '../he-text.js';   // (HE-TEXT: the Hebrew of these lines; a key missing 
 
 Object.assign(STR.en, {
   // ---- at the breaks (Twinsen)
+  c17_cu_joint_title: "Line up the heat column's joint",
+  c17_cu_joint_note: 'The collar has been knocked out of line. Turn it until the two pipes meet.',
   c17_ht_1: "Lined up. Hear that? It's running downhill now.",
   c17_ht_cold: "Cold. The heat isn't getting this far yet.",
   c17_ht_vent: "Everything's going up the vent. The harbour line won't get a breath of it.",

@@ -1214,6 +1214,8 @@ Object.assign(STR.he, {
 // entries in a list. A key missing here shows the English.
 
 Object.assign(STR.he, {
+  c17_cu_joint_title: 'ליישר את המפרק של עמוד החום',
+  c17_cu_joint_note: 'הטבעת יצאה מהקו. סובבו אותה עד ששני הצינורות ייפגשו.',
   c17_ht_1: 'מיושר. שומעים? עכשיו זה זורם במורד.',
   c17_ht_cold: 'קר. החום עוד לא מגיע עד לכאן.',
   c17_ht_vent: 'הכול בורח דרך הארובה. לקו של הנמל לא מגיעה אפילו נשימה.',

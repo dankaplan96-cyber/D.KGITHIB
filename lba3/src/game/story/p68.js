@@ -27,6 +27,7 @@
 //      (p68_hq_heard: said first, once).
 // State (new flags only; an old save has none): p68_sent, p68_met, p68_shelter, p68_told; p68_hq_told, p68_hq_filed,
 // p68_hq_key, p68_hq_open, p68_hq_read, p68_hq_done, p68_hq_heard.
+import { CP18 } from '../ch1718polish.js';
 import { t } from '../i18n.js';
 import { whereOf } from '../journal613.js';   // (JOURNAL-613: where each section takes place)
 import { ChapterBase } from './base.js';
@@ -78,6 +79,7 @@ export class P68Story extends ChapterBase {
       case 'p68_merrow': return sp('p68_library', 'merrow');
       case 'p68_hessa': case 'p68_lio':
         if (!this.evac) return null;
+        if (CP18 && f.p68_shelter && f.c17_wl_done) return null;   // (CH1718-POLISH: the new list written, the families have gone home: the Library holds their marks, not them. Ondine's places in chapters 17-18, the stall, the hall's bench, the market, are ch17restore's / ch18trial's / ch18fest's)
         return f.p68_shelter ? sp('p68_library', id.slice(4)) : sp('p68', id.slice(4));
     }
     return null;
@@ -103,7 +105,7 @@ export class P68Story extends ChapterBase {
     if (!P68) return;
     const f = this.f;
     this.R?.p68?.setBoat?.(this.evac && !f.p68_shelter);   // (Doran's boat at the quay until the families are in)
-    this.built('p68_library')?.p68lib?.setBeds?.(!!f.p68_shelter);
+    this.built('p68_library')?.p68lib?.setBeds?.(!!f.p68_shelter, !!f.c17_wl_done);   // (CH1718-POLISH: after chapter 17's new list the bedrolls are gone, their marks on the floor)
     if (HQ613) { this.R?.p68?.setGate?.(!!f.p68_hq_open, true); this.built('p68_hq')?.hq613?.setDrawer(!!f.p68_hq_read); }
   }
   update(dt) {
