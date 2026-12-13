@@ -4,12 +4,15 @@
 // tests/hama-polish1-tour.mjs; the inventory and overheads tests/hama-polish1-scan.mjs; the views
 // tests/hama-polish1-shots.mjs. Automated runtime only (SwiftShader).
 //   WALK    chapter 7 (base-10, the monastery): the residents near each other, feedback-guard's own swing count (a turn
-//           reversed within 0.3 s, by 8 degrees or more, near another), over SECS game seconds (default 90): none.
+//           reversed within 0.3 s, by 8 degrees or more, near another), over SECS game seconds (default 90) from 2 s
+//           after the load: none.
 //   RIDERS  after a load: the first trip's riders (Tashi, Dawa) up by the monastery, the second's (Yorna, Pim, Old Norbu)
 //           below (base-09-trip1); all five up after the ride (new-09-top). A game without the trip thread (ps_v unset)
 //           names the riders in its headline, as the thread's does.
+//   LIFT    the platform up at the top: the empty frame at the cliff's foot is walked into (before: an unseen pillar).
 //   TEXT    chapter 7's counter has one source: c7_obj_free (n/5); the unused c7_obj_discs (n/3) is gone, in both languages.
-//   UNWEDGE an old save made inside a solid out here loads him on open ground, on a floor, nothing overlapping.
+//   UNWEDGE an old save made where a solid stands out here (a house in Lhar) loads him on open ground: on the land itself,
+//           nothing overlapping (before: on the house's roof, 7 m up; a save keeps x and z only).
 import { launch, open, done, checker } from './lib/boot.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -19,6 +22,8 @@ const { check } = checker();
 const OLD = !!process.env.OLD;
 const Q = '?nocine' + (OLD ? '&hamapolish1=old' : '');
 const SECS = +(process.env.SECS || 90);
+const SHOTS = fileURLToPath(new URL('../captures/hama-polish1/' + (OLD ? 'before' : 'after') + '/', import.meta.url));
+fs.mkdirSync(SHOTS, { recursive: true });
 const fixtureSave = (name) => JSON.parse(fs.readFileSync(path.join(HERE, 'fixtures/campaign', name + '.save.json'), 'utf8')).origins.flatMap((o) => o.localStorage).find((kv) => kv.name === 'lba3_save_v1').value;
 const { browser, page } = await launch({ width: 640, height: 360 });
 const ev = (f, a) => page.evaluate(f, a);
@@ -61,6 +66,10 @@ const legacy = await ev(() => { const G = game, C = G.story.cur, f = G.flags;
   return { t1, t2 };
 });
 console.log('RIDERS legacy headlines', JSON.stringify(legacy));
+// (the HUD as a game without the thread shows it, at the winch: for the sheet)
+await ev(() => { const G = game, h = G.hero, PH = G.physics; delete G.flags.ps_v; G.story.cur.mitesLeft = () => 0; h.pos.set(4300 + 22, PH.groundAt(4322, -17, 14), -17); h.angle = Math.PI; G.camRig?.snap?.();
+  for (let i = 0; i < 12; i++) G.step(0.25); G.updateObjective?.(); for (let i = 0; i < 20; i++) G.frame(1 / 30, false); G.frame(1 / 30, true); });
+await page.screenshot({ path: path.join(SHOTS, 'headline.png') });
 if (OLD) check('RIDERS (old) a game without the thread: the generic headlines', /first villagers/.test(legacy.t1) && /rest of the villagers/.test(legacy.t2), legacy);
 else check('RIDERS a game without the thread (ps_v unset) names the riders: "Tashi and Dawa", then "Yorna, Pim and Old Norbu"',
   /Tashi and Dawa/.test(legacy.t1) && /Yorna, Pim and Old Norbu/.test(legacy.t2), legacy);
@@ -71,6 +80,18 @@ const r2 = await ev(() => { const G = game, f = (v) => +(+v).toFixed(2);
 });
 console.log('RIDERS top', JSON.stringify(r2));
 check('RIDERS after loading at the top: all five riders up', r2.up && ['tashi', 'dawa', 'yorna', 'pim', 'norbu'].every((k) => up(r2[k])), r2);
+// ---- LIFT FOOT: the platform up at the cliff's top (new-09-top), walked by keys into the empty frame at the foot
+const lf = await ev(() => { const G = game, h = G.hero, PH = G.physics, L = G.rooms.hamalayi.lift;
+  G.settings.controls = 'classic'; G.settings.autoControls = 'off'; G.applySettings?.();
+  h.pos.set(4324, PH.groundAt(4324, -18, 14), -18); h.angle = Math.PI; h.vy = 0; G.step(0.2); P.face(4324, -26);
+  G.input.keys.add('ArrowUp'); for (let t = 0; t < 3; t += 1 / 30) G.step(1 / 30); P.release();
+  G.camRig?.snap?.(); for (let i = 0; i < 4; i++) G.step(0.25); for (let i = 0; i < 20; i++) G.frame(1 / 30, false); G.frame(1 / 30, true);
+  return { up: L.atTop(), platY: +L.y.toFixed(2), at: [+(h.pos.x - 4300).toFixed(2), +h.pos.z.toFixed(2), +h.pos.y.toFixed(2)] }; });
+await page.screenshot({ path: path.join(SHOTS, 'liftfoot.png') });
+console.log('LIFT FOOT', JSON.stringify(lf));
+// (the frame's foot: z -20.9 .. -23.5; before, the platform's solid stood there as a pillar up to it, 22 m)
+if (OLD) check('LIFT FOOT (old) the platform up: stopped at the empty frame\'s edge by its pillar', lf.up && lf.at[1] > -20.9, lf);
+else check('LIFT FOOT the platform up at the top: he walks into the empty frame at the foot (no pillar under the platform)', lf.up && lf.at[1] < -21.6, lf);
 
 // ---- UNWEDGE: a save made inside one of the Hamalayi's solids (a house's walls in Lhar)
 {
@@ -88,9 +109,13 @@ check('RIDERS after loading at the top: all five riders up', r2.up && ['tashi', 
     base.room = 'hamalayi'; base.hero.x = spot.x; base.hero.z = spot.z;
     await load(JSON.stringify(base), () => { for (let i = 0; i < 30; i++) game.step(1 / 30); });
     const r = await ev(() => { const G = game, PH = G.physics, h = G.hero, f = (v) => +(+v).toFixed(2);
-      return { room: G.room?.id, at: [f(h.pos.x - 4300), f(h.pos.z), f(h.pos.y)], overlap: f(PH.overlapAt(h.pos.x, h.pos.z, h.pos.y, h.radius || 0.4)), floor: f(h.pos.y - PH.groundAt(h.pos.x, h.pos.z, h.pos.y + 1)), state: G.state }; });
+      return { room: G.room?.id, at: [f(h.pos.x - 4300), f(h.pos.z), f(h.pos.y)], overlap: f(PH.overlapAt(h.pos.x, h.pos.z, h.pos.y, h.radius || 0.4)), floor: f(h.pos.y - PH.groundAt(h.pos.x, h.pos.z, h.pos.y + 1)), overLand: f(h.pos.y - PH.terrain.heightAt(h.pos.x, h.pos.z)), state: G.state }; });
     console.log('UNWEDGE loaded', JSON.stringify(r));
-    check('UNWEDGE a save made inside a house\'s solid in Lhar loads him on open ground: out of it, on a floor, in play', r.room === 'hamalayi' && r.overlap < 0.03 && Math.abs(r.floor) < 0.3 && r.state === 'play', r);
+    await ev(() => { const G = game; G.camRig?.snap?.(); for (let i = 0; i < 6; i++) G.step(0.25); for (let i = 0; i < 20; i++) G.frame(1 / 30, false); G.frame(1 / 30, true); });
+    await page.screenshot({ path: path.join(SHOTS, 'unwedge.png') });
+    const ok = r.room === 'hamalayi' && r.overlap < 0.03 && Math.abs(r.floor) < 0.3 && Math.abs(r.overLand) < 0.4 && r.state === 'play';
+    // (a save keeps x and z only: before, he was put on the house's roof, 7 m over the square)
+    check('UNWEDGE a save made where a house stands in Lhar loads him on open ground: on the land, clear, in play' + (OLD ? ' (old: informative; it put him on the roof)' : ''), OLD || ok, r);
   }
 }
 
@@ -101,6 +126,11 @@ const w = await ev((secs) => {
   const near0 = (W?.res || []).filter((r) => r.present && !r.away && !r.inside && Math.hypot(r.pos.x - H.pos.x, r.pos.z - H.pos.z) < 90);
   const q = new Map(near0.map((r) => [r, { a: r.angle, w: 0, wt: -9, u: 0, e: 0, eP: 0, shake: 0, big: 0, near: 0, at: [] }]));
   const dt = 1 / 60;
+  // (from 2 s after the load, as feedback-guard measures after its other checks: in the first half second a tag round
+  //  restored mid-game has its runner dodge the chaser it was loaded beside, 18 degrees, townplay.js's play and not
+  //  H1's cause; listed open in docs/world-polish.md)
+  for (let i = 0; i < 120; i++) G.step(dt);
+  for (const [r, s] of q) s.a = r.angle;
   for (let i = 0, t = 0; i < secs * 60; i++, t += dt) {
     G.step(dt);
     for (const [r, s] of q) {   // (feedback-guard.mjs cWalk, as it is)

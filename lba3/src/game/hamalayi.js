@@ -45,6 +45,7 @@ import { CH7_NEW } from './ch7stage.js';
 import { ventSeal } from './ventseal.js';
 import { roomOcc, occCollider } from './roomocc.js';
 import { buildWinchLine } from './winchline.js';
+import { HP1, hp1SaneSpot } from './hamapolish1.js';   // (HAMA-POLISH-1: the lift's foot open while the platform is up; an old save on a roof or inside a solid loads on open ground; ?hamapolish1=old)
 import { armCols, signCol } from './signcol.js';   // (WORLD-SENSE P229: the signposts' arms)
 import { geo613, mat613 } from './props613.js';   // (PROPS-613: ORDER-131's shelter and Hesk's bedroll; ?props131=old: the code-built ones)
 import { MM, TRIM, mountainHouse, mountainSign, noticeBoard, dryWall, fence, woodpile, sledge, trough, hayRack, dryingRack, lanternPost, firePit, markerFlag, windsock, bellPost, wheel, liftWinch, prayerWheels, monasteryHall, monasteryGate, observatory, heatCabinetDress, drift, logGeo } from './props-mountain.js';
@@ -671,6 +672,10 @@ export function* buildHamalayiSteps(scene, physics) {
     const jx = joltT == null ? 0 : Math.exp(-joltT * 5) * Math.sin(joltT * 40) * 0.06;
     plat.position.set(LIFT.x + jx, platY, LIFT.z);
     platCol.top = platY + 0.08;
+    // (HAMA-POLISH-1: the platform's solid had no bottom: up at the cliff's top, a pillar 22 m tall stood under it in the
+    //  empty frame at the foot, walked into and nothing there. Now it reaches 2.2 m under the platform: up there the foot
+    //  is open ground; coming down, from a head over the foot it fills it again, as the whole pillar did. ?hamapolish1=old)
+    if (HP1) platCol.bottom = platY - 2.2;
     ropeLine.position.set(LIFT.x, (platY + L3 + 3.7) / 2, LIFT.z); ropeLine.scale.y = Math.max(0.1, L3 + 3.7 - platY);
   };
   placePlat();
@@ -1075,6 +1080,7 @@ export function* buildHamalayiSteps(scene, physics) {
   R.lhar = W(LHAR.x, LHAR.z);
   R.spawn = { ...R.landing };
   R.levels = { L0, L1, L3, L4, LB };
+  R.saneSpot = (at) => hp1SaneSpot(physics, H, at, ox, oz);   // (HAMA-POLISH-1: Game.applySave; null keeps the spot)
   return R;
 }
 // (the whole build at once: a step at a time, without pauses)
