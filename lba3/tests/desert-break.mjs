@@ -120,7 +120,12 @@ const c = await ev(() => { const G = game;
   return out; });
 console.log('INFO CAM', JSON.stringify(c));
 check('C the follow camera at the café and the bazaar (by held keys): along the café\'s front and out of the bazaar it keeps 6 m or more from his head (it fell to 3.4 and 3.2 m); out from the café\'s counter, with the café behind him, the house itself behind him: under 5 m for at most 60% of the walk (it stayed in for 97%; measured 42-51%)', c.frontEast.min >= 6 && c.bazaarSouth.min >= 6 && c.frontWest.min >= 6 && c.counterSouth.under <= 0.6, c);
-check('C2 the bazaar\'s canvases their own meshes, fading while they cut the line to him; the trestles\' solid as before', c.awnings.every(Boolean) && c.trestles, { awnings: c.awnings, trestles: c.trestles });
+// (C2: stood square before the bazaar's middle pole, back to the stalls: the line to his middle runs through the pole and
+//  the 5 cm gap between the canvases, and the canvases are over his shoulders: they fade)
+c.pole = await ev(() => { const G = game, R = db.R(); db.place(-77.0, -3.2, 0); const CR = G.camRig; CR.setMode?.('follow'); if (CR.lba) CR.lba.init = false; if (CR.ch) CR.ch.init = false;
+  for (let i = 0; i < 90; i++) G.step(1 / 60);
+  return [0, 1].map((i) => +(R.group.getObjectByName('bazaar awning ' + i)?.material.opacity ?? 1).toFixed(2)); });
+check('C2 the bazaar\'s canvases their own meshes, fading while they hide his shoulders (stood before the middle pole); the trestles\' solid as before', c.awnings.every(Boolean) && c.trestles && c.pole.some((o) => o < 0.5), { awnings: c.awnings, trestles: c.trestles, pole: c.pole });
 
 // ============================================================ D: every door into a room, both ways
 const DOORS = [['schoolfoyer', 4.1, -2.4], ['ih_house_s40', -41.8, -38.6], ['ih_s28', 1.0, -17.5], ['ih_hacienda', 57.6, -119.7], ['ih_kesh_house0', -58.6, -3.1], ['ih_kesh_house1', -59.1, 8.9],

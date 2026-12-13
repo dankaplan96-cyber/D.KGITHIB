@@ -105,6 +105,10 @@ function awningFade(aw, updaters) {
     if (Math.hypot(h.x - _awA.x, h.z - _awA.z) < 25) {
       const cam = G.camera.position;
       across = cuts(cam, h.x, h.y + 1.0, h.z) || cuts(cam, h.x, h.y + 1.6, h.z);
+      // (DESERT-BREAK, row 343: and his shoulders: between the bazaar's two canvases the line to his middle passes a 5 cm
+      //  gap and its middle pole, and the canvases stayed solid over both his shoulders. `?desertbreak=old`: the middle only)
+      if (!across && DBRK) { const sx = h.x - cam.x, sz = h.z - cam.z, sl = Math.hypot(sx, sz) || 1, ux = -sz / sl * 0.25, uz = sx / sl * 0.25;
+        across = cuts(cam, h.x + ux, h.y + 1.25, h.z + uz) || cuts(cam, h.x - ux, h.y + 1.25, h.z - uz); }
       const sp = G.state === 'dialog' ? G.speaker : null;
       if (!across && sp && sp !== G.hero && sp.pos) across = cuts(cam, sp.pos.x, sp.pos.y + 1.5, sp.pos.z);
     }
