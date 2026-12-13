@@ -265,7 +265,24 @@ export function buildPolish1(C) {
         R.dp1Gears = G4;
       } else if (i === 0) { for (let k = 0; k < 3; k++) B.add(cached('dp1-gear', () => new THREE.CylinderGeometry(0.2, 0.2, 0.06, 10)), M.iron, sx - 0.4 + k * 0.4, g + 0.84, Z.z1 - 0.55); B.add(cyl(0.05, 0.05, 1.0, 6), M.brass, sx, g + 0.86, Z.z1 - 0.85, 0, 0, Math.PI / 2); }
       else { for (let k = 0; k < 3; k++) B.add(jar, [M.clay, M.clay2][k % 2], sx - 0.4 + k * 0.4, g + 0.8, Z.z1 - 0.6); B.add(bbox(0.5, 0.12, 0.5, 0.02, 1), M.cloth, sx + 0.1, g + 0.86, Z.z1 - 1.0); }
-      solid({ type: 'box', x: sx, z: Z.z1 - 0.6, hw: (sw - 0.4) / 2, hd: 0.42, top: g + 0.85, noStand: true });
+      if (!DP4) solid({ type: 'box', x: sx, z: Z.z1 - 0.6, hw: (sw - 0.4) / 2, hd: 0.42, top: g + 0.85, noStand: true });
+    }
+    if (DP4) {
+      // (DESERT-POLISH-4: the stalls are the trader's (storylife.js pl_trader works behind the trestles). Their 0.4 m gaps,
+      //  between the tables, at the east end and between the café and the bazaar, let the planner walk him in behind them,
+      //  where the trader pinned him. Closed as drawn: a crate in each gap, a plank screen at the east end, a sack stack
+      //  behind the café's corner; one solid along the trestles from the café's wall to the east end, to 2 m (under the
+      //  awnings: no jump lands behind it, as Brosk's stall), and the screen's and the back corner's own)
+      const tz = Z.z1 - 0.6, crate = cached('dp4-stall-crate', () => bbox(0.38, 0.55, 0.5, 0.03, 1));
+      B.add(crate, M.wood, Z.x0 + sw, g + 0.275, tz);                       // (between the two tables)
+      B.add(crate, M.wood, (CAFE.x1 + Z.x0) / 2 + 0.05, g + 0.275, tz);     // (between the café and the bazaar)
+      B.add(bbox(0.06, 1.0, Z.z1 - 0.2 - (Z.z0 + 0.25), 0.01, 1), M.wood, Z.x1 - 0.03, g + 0.5, (Z.z1 - 0.2 + Z.z0 + 0.25) / 2);   // (the east end's screen)
+      B.add(bbox(0.36, 0.7, 0.3, 0.06, 1), M.cloth, (CAFE.x1 + Z.x0) / 2, g + 0.35, Z.z0 + 0.15);   // (sacks in the back corner)
+      const x0 = CAFE.x1 - 0.05, x1 = Z.x1 + 0.03;
+      solid({ type: 'box', x: (x0 + x1) / 2, z: tz, hw: (x1 - x0) / 2, hd: 0.42, top: g + 2.0, noStand: true, seeThrough: true, camSkip: true });
+      solid({ type: 'box', x: Z.x1 - 0.03, z: (tz + Z.z0 + 0.25) / 2, hw: 0.06, hd: (tz - (Z.z0 + 0.25)) / 2, top: g + 2.0, noStand: true, seeThrough: true, camSkip: true });
+      solid({ type: 'box', x: (CAFE.x1 + Z.x0) / 2, z: Z.z0 + 0.12, hw: (Z.x0 - CAFE.x1) / 2 + 0.05, hd: 0.13, top: g + 2.1 });
+      solids.push({ x: (x0 + x1) / 2, z: (Z.z0 + tz + 0.42) / 2, hw: (x1 - x0) / 2, hd: (tz + 0.42 - Z.z0) / 2 });   // (an old save behind the trestles loads in the square: dp1SaneSpot)
     }
     solid({ type: 'box', x: (Z.x0 + Z.x1) / 2, z: Z.z0 + 0.12, hw: (Z.x1 - Z.x0) / 2, hd: 0.13, top: g + 2.1 });
     occBox('bazaar wall', Z.x0, Z.x1, Z.z0, Z.z0 + 0.25, g - 0.2, g + 2.1);

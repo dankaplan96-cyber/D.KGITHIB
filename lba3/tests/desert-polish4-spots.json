@@ -1,0 +1,14 @@
+[
+{"name": "t01-square-north", "x": -78.5, "z": 1.2, "a": 3.1416},
+{"name": "t02-cafe-front", "x": -80.7, "z": -2.0, "a": 3.1416},
+{"name": "t03-hatch", "x": -80.7, "z": 3.0, "a": 3.1416},
+{"name": "t04-kerb-arch", "x": -70.5, "z": 3.6, "a": -1.5708},
+{"name": "t05-baldino", "x": -50.8, "z": -0.8, "a": 3.1416},
+{"name": "t06-washing-line", "x": -61.0, "z": -13.2, "a": 3.1416},
+{"name": "t07-graves2", "x": 17.2, "z": -7.4, "a": 3.1416},
+{"name": "t08-north-bank", "x": -6.2, "z": -15.0, "a": 3.1416},
+{"name": "t09-practice", "room": "schoolpractice", "rel": "spawn", "x": -1.5, "z": 0, "a": -1.5708},
+{"name": "t10-s39", "room": "ih_kesh_house0", "rel": "spawn", "x": 0, "z": 0, "a": 3.1416},
+{"name": "t11-s40", "room": "ih_house_s40", "rel": "spawn", "x": 0, "z": 0, "a": 3.1416},
+{"name": "t12-study-hall", "room": "school", "rel": "spawn", "x": 0, "z": -3, "a": 3.1416}
+]

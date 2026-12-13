@@ -46,18 +46,22 @@ export function dp4Warm(x, z) {
   }
   return Math.max(sq, st);
 }
-// the ground (desert.js heightFn, after DESERT-POLISH-1's): north of the cemetery's level apron (desertpolish1.js
-// CEMETERY_APRON, z0 −20.5, x −10.0…−2.4) the dune rose 0.6 m at once, a cut. Lowered only, never raised: the sand held
-// under a slope of 0.42 from the apron's edge, its ends rising steeply off the apron's corners so nothing else moves
-const APRON = { x0: -10.0, x1: -2.4, z0: -20.5, y: 0.45 };
+// the ground (desert.js heightFn, after DESERT-POLISH-1's): the dune behind the cemetery's north wall (desertpolish1.js
+// CEMETERY z1 −12.9, its level apron to −12.3; this frame's north is +z, the School's old signpost south of it at z −21).
+// DP1-BREAK's apron dug the hollow into a high dune: from 0.6 m at the apron's edge it stood 3.2 m a metre further on,
+// a sand cliff over the wall (probed 13.12). Lowered only, never raised: the sand held under a slope of 0.5 from the
+// apron's edge over x −10.0…−2.4, steeper (1.2) off its ends so the steps' plateau west of x −10 keeps its height, and
+// faded out between 5 and 7 m north, where the cap stands above the dune anyway (no edge where it ends)
+const APRON = { x0: -10.0, x1: -2.4, z1: -12.3, y: 0.45 };   // (y: the cemetery's level, desertpolish1.js CEMETERY.y)
 export function dp4Height(x, z, h) {
   if (!DP4) return h;
-  const dz = APRON.z0 - z;
-  if (dz <= 0 || dz > 3.5) return h;
+  const dz = z - APRON.z1;
+  if (dz <= 0 || dz >= 7) return h;
   const out = Math.max(0, APRON.x0 - x, x - APRON.x1);
-  if (out > 2) return h;
-  const cap = APRON.y + 0.42 * dz + 1.2 * out;
-  return h > cap ? cap : h;
+  if (out > 3) return h;
+  const cap = APRON.y + 0.5 * dz + 1.2 * out;
+  if (h <= cap) return h;
+  return h - (h - cap) * (1 - smoothstep(5, 7, dz));
 }
 // the island's scatter (rocks, shrubs, cacti) kept off these places (desert.js placeClear)
 export function dp4Clear(x, z, r = 0) {

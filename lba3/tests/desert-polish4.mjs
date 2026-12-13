@@ -9,7 +9,7 @@
 //   B  the first route, walked: from the quay up the street to the square (café, hatch, fountain), under the arch (the
 //      kerb), across Kesh to Baldino's house (letter box, window), the bowls court, the washing line; back to the quay.
 //      The perimeter: round the square and along the café's front; behind the counter is not reachable
-//   C  the valley: from the School's door east to the second graves (read) and back; along the cemetery's north wall
+//   C  the valley: from the School's door east to the second graves (read) and back; along the cemetery's north wall (+z)
 //      outside it (the dune eased: no cut); the practice room (its pupil at work, the tallies read)
 //   D  every doorway both ways: Brosk's store (S39: the old bar's counter, Dela), Bashir's home (S40: the ticket desk,
 //      Leya), the School's door; in and out
@@ -97,11 +97,13 @@ const b = await ev(() => { const out = {};
   // the perimeter: round the square, along the café's front, toward the counter's back (not reachable)
   out.round = [dp.go(-82.2, -0.6), dp.go(-82.3, -3.0), dp.go(-79.3, -3.1), dp.go(-75.9, -3.4), dp.go(-76.2, 0.6), dp.go(-82.0, 0.6)];
   const pr = P.go(3400 - 80.6, -4.9, { tol: 0.3, maxT: 6 }); P.settle(); out.behind = { r: pr.r, at: dp.at() };
+  // the trader's stall: from the square toward his place behind the trestles (closed: the gaps hold crates)
+  dp.go(-77.0, -3.0, { tol: 0.4 }); const pb = P.go(3400 - 77.0, -5.6, { tol: 0.3, maxT: 6 }); P.settle(); out.stall = { r: pb.r, at: dp.at() };
   return out; });
-await ev(() => { window.__dp4.stuck = window.__dp4.stuck.filter((s) => !(s.x < -78.8 && s.x > -82.6 && s.z < -2.8 && s.z > -4.2)); });   // (pushing at the counter is meant to stop him)
+await ev(() => { window.__dp4.stuck = window.__dp4.stuck.filter((s) => !(s.x < -78.8 && s.x > -82.6 && s.z < -2.8 && s.z > -4.2) && !(s.x < -75.4 && s.x > -79.0 && s.z < -3.0 && s.z > -4.6)); });   // (pushing at the counter and at the trestles is meant to stop him)
 console.log('INFO B', JSON.stringify(b));
 check('B1 the first route walked: up the quay street to the square, the café, the hatch and the fountain read; under the arch (the kerb read); Baldino\'s letter box and window read; the bowls court; the washing line read; back to the quay', b.up.r === 'arrived' && /café/i.test(b.cafe.said) && /hatch/i.test(b.hatch.said) && b.fountain.said && /kerb/i.test(b.kerb.said) && /ZEELICH/.test(b.baldnote.said) && /shutter/.test(b.baldwin.said) && b.court.r === 'arrived' && /washing line/i.test(b.line.said) && b.back.r === 'arrived', b);
-check('B2 the perimeter of the square walked (each corner arrived); the café\'s room behind the counter not reachable (he stops at the counter\'s front)', b.round.every((q) => q.r === 'arrived') && b.behind.r !== 'arrived' && b.behind.at[2] > -3.75, { round: b.round, behind: b.behind });
+check('B2 the perimeter of the square walked (each corner arrived); the café\'s room behind the counter and the trader\'s behind his trestles not reachable (he stops at their fronts)', b.round.every((q) => q.r === 'arrived') && b.behind.r !== 'arrived' && b.behind.at[2] > -3.75 && b.stall.r !== 'arrived' && b.stall.at[2] > -4.25, { round: b.round, behind: b.behind, stall: b.stall });
 await ev(() => { dp.place(-80.4, 1.6, Math.PI); for (let i = 0; i < 20; i++) game.step(0.1); P.settle(); });
 await shot('square-dry');
 
@@ -111,25 +113,27 @@ const c = await ev(() => { const G = game, out = {};
   out.toGraves = [dp.go(10.5, 2.5), dp.go(16.0, -9.5)];
   out.graves = dp.read('graves2');
   out.graveBack = dp.go(10.5, 2.5);
-  // outside the cemetery's north wall, along it, from west to east (the dune eased to it)
-  dp.place(-10.6, -23.0, Math.PI / 2);
-  out.north = [dp.go(-9.0, -21.2, { tol: 0.4 }), dp.go(-6.0, -21.2, { tol: 0.4 }), dp.go(-3.0, -21.2, { tol: 0.4 }), dp.go(-3.0, -24.0)];
-  // the slope north of the wall: the ground's rise per metre over the first 3 m out of the apron
-  const H = (x, z) => G.physics.groundAt(3400 + x, z, 20); let worst = 0;
-  for (let x = -9.8; x <= -2.6; x += 0.4) for (let z = -20.5; z > -23.5; z -= 0.25) worst = Math.max(worst, (H(x, z - 0.25) - H(x, z)) / 0.25);
-  out.slope = +worst.toFixed(2);
+  // outside the cemetery's north wall (z −12.9; this frame's north is +z), along it from west to east, then north up the
+  // eased dune and back down to the wall (the dune stood 3.2 m a metre off the apron: a sand cliff)
+  dp.place(-10.4, -11.8, Math.PI / 2);
+  out.north = [dp.go(-8.0, -11.7, { tol: 0.4 }), dp.go(-5.0, -11.7, { tol: 0.4 }), dp.go(-3.2, -11.7, { tol: 0.4 }), dp.go(-7.5, -10.0, { tol: 0.5 }), dp.go(-7.0, -11.8, { tol: 0.5 })];
+  // the ground (terrain only) off the apron where the bank stood: its rise per metre over the first 3 m out, x −9.8…−5.6
+  // (east of it the ground was already low: the flagged path's strip; the dune's own face further north is not this)
+  const H = (x, z) => G.rooms.desert.H(3400 + x, z); let worst = 0, where = null;
+  for (let x = -9.8; x <= -5.6; x += 0.4) for (let z = -12.3; z < -9.3; z += 0.25) { const g = Math.abs(H(x, z + 0.25) - H(x, z)) / 0.25; if (g > worst) { worst = g; where = [+x.toFixed(1), +z.toFixed(2)]; } }
+  out.slope = +worst.toFixed(2); out.slopeAt = where;
   return out; });
 console.log('INFO C', JSON.stringify(c));
 check('C1 from the School\'s door east to the School\'s own graves (read: masters and pupils) and back', c.toGraves.every((q) => q.r === 'arrived') && /masters and pupils/.test(c.graves.said) && c.graveBack.r === 'arrived', c);
-check('C2 outside the cemetery\'s north wall: walked along it and away (arrived each time); the dune rises no steeper than 0.6 per metre off the wall (was a 0.6 m cut)', c.north.every((q) => q.r === 'arrived') && c.slope <= 0.6, { north: c.north, slope: c.slope });
+check('C2 outside the cemetery\'s north wall: walked along it, up the dune and back (arrived each time); the dune rises no steeper than 0.65 per metre over the first 3 m off the apron (was 2.6: 3.2 m high a metre off it)', c.north.every((q) => q.r === 'arrived') && c.slope <= 0.65, { north: c.north, slope: c.slope, at: c.slopeAt });
 const pr = await ev(() => { const G = game, out = {};
   out.enter = P.enter('schoolpractice').r; out.room = G.room?.id; for (let i = 0; i < 30; i++) G.step(0.1); P.settle();
   const n = G.npcs.find((q) => q.def.id === 'pl_pupil'); out.pupil = n ? { present: !!n.present, noTalk: !!n.def.noTalk, at: [+(n.pos.x - G.room.center.x).toFixed(1), +(n.pos.z - G.room.center.z).toFixed(1)], room: n.def.room } : null;
   const c0 = G.room.center, k = window.__dp4.said.length; const r = P.use(c0.x - 4.3, c0.z - 0.6, { near: 0.7, match: 1.5 }); P.settle(); out.tally = window.__dp4.said.slice(k).join(' | ');
-  out.out = P.enter('desert').r; out.back = G.room?.id;
+  out.foyer = P.enter('schoolfoyer').r; out.out = P.enter('desert').r; out.back = G.room?.id;   // (the practice room opens on the foyer)
   return out; });
 console.log('INFO C3', JSON.stringify(pr));
-check('C3 the practice room: Tiko, a pupil, at the line or the rack (no talk); the tallies on the wall read; out to the valley', pr.room === 'schoolpractice' && pr.pupil?.present && pr.pupil.noTalk && /tallies/.test(pr.tally) && pr.back === 'desert', pr);
+check('C3 the practice room: Tiko, a pupil, at the line or the rack (no talk); the tallies on the wall read; out by the foyer to the valley', pr.room === 'schoolpractice' && pr.pupil?.present && pr.pupil.noTalk && /tallies/.test(pr.tally) && pr.back === 'desert', pr);
 
 // ============================================================ D: every doorway both ways
 const d = await ev(() => { const G = game, out = [];
@@ -171,15 +175,16 @@ await shot('square-wet');
 const f = await ev(() => { const G = game, R = dp.R(), out = [];
   G.flags.c4_pump = false; G.step(0.3);   // (the hatch open again for its solid)
   const sol = (x, z) => R.dp4.solids.find((q) => Math.hypot(q.x - x, q.z - z) < 0.6);
-  for (const [k, s] of [['hatch', sol(-80.75, 0.1)], ['grave', R.dp4.solids.find((q) => q.x > 14)], ['letterbox', R.dp4.solids.find((q) => q.x > -50 && q.x < -48 && q.z > -3)]]) {
+  for (const [k, s] of [['hatch', sol(-80.75, 0.1)], ['grave', R.dp4.solids.find((q) => q.x > 14)], ['letterbox', R.dp4.solids.find((q) => q.x > -50 && q.x < -48 && q.z > -3)], ['stall', { x: -77.0, z: -5.6 }]]) {
     if (!s) { out.push({ k, missing: true }); continue; }
     const sn = G.snapshot(); sn.room = 'desert'; sn.hero.x = 3400 + s.x; sn.hero.z = s.z; sn.flags.dp4_marker = 7;
     G.applySave(sn); G.step(0.5); P.settle(); const h = G.hero, lx = h.pos.x - 3400, lz = h.pos.z;
     const inside = R.dp4.solids.some((q) => Math.abs(lx - q.x) < q.hw && Math.abs(lz - q.z) < q.hd);
-    out.push({ k, at: [+lx.toFixed(1), +lz.toFixed(1)], inside, flag: G.flags.dp4_marker, onF: dp.onFloor(), room: G.room?.id });
+    const inStall = lx > -78.95 && lx < -75.47 && lz > -6.4 && lz < -4.18;   // (the trader's closed stall, desertpolish1.js)
+    out.push({ k, at: [+lx.toFixed(1), +lz.toFixed(1)], inside: inside || inStall, flag: G.flags.dp4_marker, onF: dp.onFloor(), room: G.room?.id });
   }
   return out; });
-check('F1 an old save inside a new solid (the open hatch, a grave, the letter box) loads on open ground nearby, its flags kept', f.length === 3 && f.every((q) => !q.missing && !q.inside && q.flag === 7 && q.onF && q.room === 'desert'), f);
+check('F1 an old save inside a new solid (the open hatch, a grave, the letter box, behind the trader\'s trestles) loads on open ground nearby, its flags kept', f.length === 4 && f.every((q) => !q.missing && !q.inside && q.flag === 7 && q.onF && q.room === 'desert'), f);
 await ev(() => { dp.place(-78.0, 2.6, Math.PI); });
 await quitAndKeep(page, context, path.join(TMP, 'k.json')); await open(page, '?nocine'); await menu(page, 'continue');
 await ev(HELP);
@@ -218,8 +223,9 @@ await browser.close();
 ({ browser, context, page } = await launch());
 await boot('&desertpolish4=old');
 const h = await ev(() => { const G = game, R = dp.R(); for (let i = 0; i < 20; i++) G.step(0.1);
-  const cafeCols = G.physics.colliders.filter((c) => c.camSkip && Math.abs(c.x - (3400 - 80.75)) < 2.2 && c.z < -3 && c.z > -6.6).length;
+  const near = G.physics.colliders.filter((c) => c.camSkip && Math.abs(c.x - (3400 - 80.75)) < 2.2 && c.z < -3 && c.z > -6.6);
+  const cafeCols = { whole: near.filter((c) => c.hw > 1.5 && c.hd > 1).length, counter: near.filter((c) => c.noStand && c.seeThrough && c.hd < 0.4).length };   // (the old café one solid, with DP1-BREAK's counter in front; the new one split into walls and its counter, no whole solid)
   return { dp4: !!R.dp4, reads: R.reads.filter((q) => ['kerb', 'baldnote', 'hatch', 'line', 'graves2'].includes(q.id)).length, people: dp.people(), gears: R.dp1Gears ?? null, awning: !!R.group.getObjectByName('café awning'), cafeCols }; });
-check('?desertpolish4=old: none of it (no kerb, letter box, hatch, line or graves, no town people); Orbo in Hougo\'s body; the café one solid and its awning in the batch', !h.dp4 && h.reads === 0 && ['pl_cafe', 'pl_trader', 'pl_fitter', 'pl_wash'].every((id) => !h.people[id]) && h.people.sc_master?.char === 'magus' && h.gears === null && !h.awning && h.cafeCols === 1, h);
+check('?desertpolish4=old: none of it (no kerb, letter box, hatch, line or graves, no town people); Orbo in Hougo\'s body; the café one solid and its awning in the batch', !h.dp4 && h.reads === 0 && ['pl_cafe', 'pl_trader', 'pl_fitter', 'pl_wash'].every((id) => !h.people[id]) && h.people.sc_master?.char === 'magus' && h.gears === null && !h.awning && h.cafeCols.whole === 1, h);
 await browser.close();
 done();

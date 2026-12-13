@@ -21,11 +21,14 @@ import path from 'node:path';
 import fs from 'node:fs';
 const { check } = checker();
 const OLD = !!process.env.OLD;
+// (DESERT-POLISH-4, on by default: the slot between the café and the bazaar is closed, the trader's stall's side (a crate
+//  at its mouth); C3 goes to its mouth on the square. DP4OLD=1 with ?desertpolish4=old: the slot itself, as before)
+const DP4OLD = !!process.env.DP4OLD;
 const SHOTS = process.env.SHOTS ? fileURLToPath(new URL('../captures/desert-polish1-break/' + process.env.SHOTS + '/', import.meta.url)) : '';
 if (SHOTS) fs.mkdirSync(SHOTS, { recursive: true });
 const { browser, page } = await launch({ width: 1280, height: 720 });
 const ev = (f, a) => page.evaluate(f, a);
-await open(page, '?nocine' + (OLD ? '&dp1fix=old' : '')); await menu(page, 'new');
+await open(page, '?nocine' + (OLD ? '&dp1fix=old' : '') + (DP4OLD ? '&desertpolish4=old' : '')); await menu(page, 'new');
 await page.addScriptTag({ path: fileURLToPath(new URL('./lib/camwalk.js', import.meta.url)) });
 await ev(() => { const G = game; P.settle();
   Object.assign(G.flags, { prologueDone: true, intro: true, chapter: 1, chapterKey: 'project', c1_started: true, c1_done: true, c1_radio: true, c1_veskGone: true, c1_plan: true });
@@ -156,7 +159,7 @@ check('C2 the School steps: down at a run and back up; held and jumped sideways 
 const C3 = await ev(() => { const out = [];
   // round the outside of the cemetery, behind the café and the bazaar, under the arch: reached or refused, then back to open ground
   for (const [name, x, z] of [['outside the cemetery, south-west', -10.4, -20.8], ['outside, south-east', -1.8, -20.6], ['outside, north-east', -1.9, -12.2], ['outside, north-west', -10.3, -12.6],
-    ['behind the café (west)', -83.4, -4.4], ['behind the bazaar', -77.0, -6.9], ['between the café and the bazaar', -78.7, -5.8], ['by the fountain\'s back', -78.6, -3.0], ['under the arch, by its north pillar', -74.5, 0.8], ['under the arch, by its south pillar', -74.5, 6.4]]) {
+    ['behind the café (west)', -83.4, -4.4], ['behind the bazaar', -77.0, -6.9], ['between the café and the bazaar', -78.7, DP4OLD ? -5.8 : -3.7], ['by the fountain\'s back', -78.6, -3.0], ['under the arch, by its north pillar', -74.5, 0.8], ['under the arch, by its south pillar', -74.5, 6.4]]) {
     const r = B.go(x, z, { tol: 0.5, maxT: 90, note: name }); const back = B.go(name.includes('cemetery') || name.includes('outside') ? -6.3 : -78.0, name.includes('cemetery') || name.includes('outside') ? -16.2 : 3.0, { maxT: 200 });
     out.push({ name, r: r.r, at: r.at, back: back.r });
   }
