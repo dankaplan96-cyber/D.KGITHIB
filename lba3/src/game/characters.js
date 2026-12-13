@@ -778,6 +778,17 @@ const ARTHUR175 = { hem: 0.5, tunic: '#2a86ad', tunicTrim: '#1d5e7a', belt: '#d3
 const HEIGHT175 = { guard: 1.24, vguardG: 1.23, baldino: 1.2, vguard: 1.07 };
 for (const r of Object.values(C175_ROWS)) for (const [n, o] of Object.entries(r())) Object.assign(LOOKS[n], o, o.cp ? { cp: { ...(LOOKS[n].cp || {}), ...o.cp } } : {});
 for (const [n, h] of Object.entries(HEIGHT175)) LOOKS[n].height = h;
+// ONDINE-FACE (registry row 349; the owner on chapter 17's stall: "the girl's face is scary"): Principal Island's four in looks
+// of their own (ORDER-119) wear their models in play (story/p68.js npcDefs waits for them: they had worn the sculpted
+// stand-in). `?ondineface=old`: as before.
+export const ONDINE349 = !(typeof location !== 'undefined' && /[?&]ondineface=old\b/.test(location.search));
+// Their models, made after CHARS-175, had kept the old small Quetch head (0.77 of the adult Quetches' across, a 13.5 cm eye
+// span against 17.5) on a long thin neck: Ondine, Brannoc and Edrin get the adult Quetches' head (×1.3) and a neck to carry
+// it (×1.15; CHARS-175's ×1.22 with its fuller body); never a fuller body or limbs (no bulk, no limbS). Ondine, a grown woman
+// and a mother, stands as tall as the other Quetch women (0.9 -> 0.95, CHARS-175's 0.95). The bones are the same (headS and
+// neckS draw the head and neck; height is the rig's scale). Their models before: assets/poly/<name>_f0.json (loadPolys).
+const P349 = { p68Hessa: { headS: 1.3, neckS: 1.15, height: 0.95 }, p68Brannoc: { headS: 1.3, neckS: 1.15 }, p68Edrin: { headS: 1.3, neckS: 1.15 } };
+if (ONDINE349) for (const [n, o] of Object.entries(P349)) Object.assign(LOOKS[n], o);
 // ORDER-103 (P175, P183: "Quetches and Rabbibunnies read too small, thin and narrow next to Twinsen and Zoé; Grobos could be
 // definitely taller"): on top of CHARS-175's rows (the adult Quetches already have Twinsen's build and are left as they are),
 // a gentle step by scale on the same models, rigs and animations: the Rabbibunnies 6 % taller and 10 % fuller across (the
@@ -2399,8 +2410,9 @@ export const ONDEMAND_POLYS = ['tessa', 'docker1', 'docker2', 'docker3', 'docker
   'ztri3', 'ztri4', 'ztri5', 'ztri6', 'ztri7', 'ztri8', 'ztri9', 'ztri10',   // (ORDER-143: the Sups beyond ztri1/ztri2)
   ...Object.keys(V144), ...Object.keys(V137)];   // (ORDER-144: the women and children; ORDER-137: the second round of shapes)
 export async function loadPolys(names = ONDEMAND_POLYS) {
+  // (ONDINE-FACE: ?ondineface=old fetches the models of P349 as they were before row 349, <name>_f0.json)
   await Promise.all(names.filter((n) => !POLY[n]).map(async (n) => {
-    try { const r = await fetch(`assets/poly/${n}.json`); if (r.ok) { POLY[n] = await r.json(); POLY[n].aoMap = aoMapOf(POLY[n]); } } catch { /* falls back to the sculpt */ }
+    try { const r = await fetch(`assets/poly/${n}${!ONDINE349 && n in P349 ? '_f0' : ''}.json`); if (r.ok) { POLY[n] = await r.json(); POLY[n].aoMap = aoMapOf(POLY[n]); } } catch { /* falls back to the sculpt */ }
   }));
 }
 // TUNIC-SLEEVE (P123, the user 24.11: Twinsen's tunic "looks like a sleeve inside the tunic"). The default model's sleeve
