@@ -1,34 +1,38 @@
 [
  {
-  "nm": "riverE",
+  "nm": "pcrate1154",
   "at": [
-   29.94,
-   42.86,
-   0.9
+   -24,
+   2.3,
+   16.99
   ],
   "prompt": null,
   "state": "play",
   "room": "hamalayi"
  },
  {
-  "nm": "riverE2",
+  "nm": "pgate",
   "at": [
-   34,
-   44,
-   0.31
+   -5.5,
+   61.5,
+   2.82
   ],
   "prompt": null,
   "state": "play",
   "room": "hamalayi"
  },
  {
-  "nm": "rampW",
+  "nm": "pwinch",
   "at": [
-   43,
-   44.5,
-   1.73
+   26.3,
+   -18.5,
+   12.01
   ],
-  "prompt": null,
+  "prompt": {
+   "kind": "c6winch",
+   "id": null,
+   "label": "p_winch"
+  },
   "state": "play",
   "room": "hamalayi"
  }
