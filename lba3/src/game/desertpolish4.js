@@ -19,7 +19,9 @@ import { smoothstep } from '../engine/math.js';
 import { BALDINO } from './desert73.js';
 import './text/desertpolish4.js';
 
-export const DP4 = (() => { try { return new URLSearchParams(globalThis.location?.search || '').get('desertpolish4') !== 'old'; } catch { return true; } })();
+// (on only over DESERT-POLISH-1 and its breaker's pass, as desertpolish1.js's own copy: the square, the arch and the café
+//  it furnishes are theirs; ?desertpolish1=old or ?dp1fix=old turns this off too)
+export const DP4 = (() => { try { const q = new URLSearchParams(globalThis.location?.search || ''); return q.get('desertpolish4') !== 'old' && q.get('desertpolish1') !== 'old' && q.get('dp1fix') !== 'old'; } catch { return true; } })();
 
 // ------------------------------------------------------------------ places (desert.js's local frame, metres)
 // the harbour square (desertpolish1.js SQUARE) and the quay street from the pier to the arch (desert.js keshPave's
@@ -136,9 +138,17 @@ export function buildPolish4(C) {
     mesh(shut, bbox(0.74, 0.07, 0.74, 0.01, 1), M.stone, x, g + 0.02, z);
     mesh(shut, cached('dp4-chalk', () => new THREE.PlaneGeometry(0.42, 0.06).rotateX(-Math.PI / 2)), pm('#f2efe6', 0.95), x, g + 0.058, z, 0, 0.4, 0);
     const c = solid({ type: 'box', x: x - 0.05, z, hw: 0.75, hd: 0.85, top: g + 0.6, block: true, seeThrough: true });
-    reads.push({ id: 'hatch', ...W(x, z + 1.45), r: 1.0 });
+    reads.push({ id: 'hatch', ...W(x, z + 1.45), r: 1.0, late: true });   // (late: shut in chapters 8 on, its _after line: story/desertlife.js keyFor)
     opens.push({ x, z: z + 1.6 });
-    return { set(isOpen) { open.visible = isOpen; shut.visible = !isOpen; c.enabled = isOpen; } };
+    // (its solid waits while he stands where it would be, so a phase change never shuts him inside it: the open hatch's
+    //  collider comes on once he is clear; no hero given (the build): at once)
+    let pend = false;
+    const onIt = (h) => !!h && Math.abs(h.pos.x - c.x) < c.hw + 0.45 && Math.abs(h.pos.z - c.z) < c.hd + 0.45;
+    return {
+      set(isOpen, h) { open.visible = isOpen; shut.visible = !isOpen; pend = isOpen && onIt(h); c.enabled = isOpen && !pend; },
+      tick(h) { if (pend && !onIt(h)) { pend = false; c.enabled = true; } },
+      get solidOn() { return c.enabled; },
+    };
   })();
 
   // ================================================================ the washing line by Old Hanna's lodging
@@ -151,7 +161,7 @@ export function buildPolish4(C) {
     const L = Math.hypot(bx - ax, bz - az), ry = Math.atan2(bx - ax, bz - az) + Math.PI / 2, cols = ['#f2ead6', '#d8e4ea', '#e8c8a8'];
     for (let i = 0; i < 3; i++) { const t = (i + 0.5) / 3, x = ax + (bx - ax) * t, z = az + (bz - az) * t, y = ga + (gb - ga) * t + top - 0.5;
       mesh(g, cached('dp4-sheet', () => new THREE.PlaneGeometry(1, 1, 3, 2)), new THREE.MeshStandardMaterial({ color: cols[i], roughness: 0.95, side: THREE.DoubleSide }), x, y, z, 0, ry + (i - 1) * 0.06, 0).scale.set(L / 3 - 0.15, 0.95, 1); }
-    reads.push({ id: 'line', ...W(bx + 0.8, bz + 1.2), r: 1.0 });   // (from beyond its south pole: the washerwoman works along it)
+    reads.push({ id: 'line', ...W(bx + 0.8, bz + 1.2), r: 1.0, late: true });   // (from beyond its south pole: the washerwoman works along it)
     opens.push({ x: bx + 1.2, z: bz + 1.8 });
     return g;
   })();
@@ -180,10 +190,11 @@ export function buildPolish4(C) {
     // the things Kesh's water changes (story/desertpolish4.js): the hatch open while the pump is seized and in chapter
     // 5 (warm water in the pipe), shut while the water runs; the sheets on the line once there is water; the bazaar's
     // pump gears sold while the pump first runs (desertpolish1.js R.dp1Gears; its line dl_bazaar_wet)
-    phase: null,
-    setPhase(p) {
+    phase: null, hatch,
+    setPhase(p, hero = null) {
+      hatch.tick(hero);
       if (p === this.phase) return; this.phase = p;
-      hatch.set(p == null || p === 'dry' || p === 'steam');
+      hatch.set(p == null || p === 'dry' || p === 'steam', hero);
       sheets.visible = p != null && p !== 'dry';
       if (R.dp1Gears) R.dp1Gears.visible = p !== 'wet';
     } };

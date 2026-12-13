@@ -54,6 +54,13 @@ const HELP = () => {
     R: () => G.rooms.desert,
     at: () => [+(G.hero.pos.x - 3400).toFixed(2), +G.hero.pos.y.toFixed(2), +G.hero.pos.z.toFixed(2)],
     place: (x, z, a = 0) => { const h = G.hero; h.pos.set(3400 + x, G.physics.groundAt(3400 + x, z, 40), z); h.angle = a; h.vy = 0; h.onGround = true; G.step(0.3); P.settle(); },
+    // the play camera on him at a spot (Follow, settled 2 s): its distance to his head, its height over it, and the café
+    // awning's opacity (null where the awning is part of the batch: the old build)
+    cam: (x, z, a) => { const h = G.hero; dp.place(x, z, a); G.camRig.setMode?.('follow'); if (G.camRig.lba) G.camRig.lba.init = false; if (G.camRig.ch) G.camRig.ch.init = false;
+      const aw = G.rooms.desert.group.getObjectByName('café awning'); let minOp = 1;
+      for (let i = 0; i < 20; i++) { G.step(0.1); if (aw?.material) minOp = Math.min(minOp, aw.material.opacity ?? 1); }
+      const c = G.camera.position, hx = h.pos.x, hy = h.pos.y + 1.5, hz = h.pos.z;
+      return { d: +Math.hypot(c.x - hx, c.y - hy, c.z - hz).toFixed(2), up: +(c.y - hy).toFixed(2), op: aw?.material ? +minOp.toFixed(2) : null }; },
     go: (x, z, o = {}) => { const r = P.go(3400 + x, z, { tol: 0.7, ...o }); P.settle(); return { r: r.r, at: dp.at(), room: G.room?.id }; },
     read: (id) => { const q = G.rooms.desert.reads.find((r) => r.id === id); if (!q) return { r: 'none', said: '', id }; const n = S.said.length; const r = P.use(q.x, q.z, { near: 0.8, match: 2.0 }); P.settle(); return { r: r.r, said: S.said.slice(n).join(' | ').slice(0, 220), id }; },
     onFloor: () => { const h = G.hero; return Math.abs(h.pos.y - G.physics.groundAt(h.pos.x, h.pos.z, h.pos.y + 1)) < 0.6; },
@@ -97,6 +104,7 @@ const b = await ev(() => { const out = {};
   // the perimeter: round the square, along the café's front, toward the counter's back (not reachable)
   out.round = [dp.go(-82.2, -0.6), dp.go(-82.3, -3.0), dp.go(-79.3, -3.1), dp.go(-75.9, -3.4), dp.go(-76.2, 0.6), dp.go(-82.0, 0.6)];
   const pr = P.go(3400 - 80.6, -4.9, { tol: 0.3, maxT: 6 }); P.settle(); out.behind = { r: pr.r, at: dp.at() };
+  out.cam = { open: dp.cam(-78.5, 1.2, Math.PI), awning: dp.cam(-80.7, -3.0, Math.PI) };   // (the play camera in the open square and under the café's awning)
   // the trader's stall: from the square toward his place behind the trestles (closed: the gaps hold crates)
   dp.go(-77.0, -3.0, { tol: 0.4 }); const pb = P.go(3400 - 77.0, -5.6, { tol: 0.3, maxT: 6 }); P.settle(); out.stall = { r: pb.r, at: dp.at() };
   return out; });
@@ -171,6 +179,18 @@ check('E2 the fitter\'s work done: on the café\'s terrace or at the running fou
 await ev(() => { dp.place(-80.4, 2.2, Math.PI); for (let i = 0; i < 20; i++) game.step(0.1); P.settle(); });
 await shot('square-wet');
 
+// the hatch opening under him: on the shut slab when the pump seizes again (the flags put back), he is not shut in its solid
+const pin = await ev(() => { const G = game, R = dp.R(), out = {};
+  dp.place(-80.7, 0.1, Math.PI); out.before = { phase: R.dp4.phase, solid: R.dp4.hatch.solidOn };
+  G.flags.c4_pump = false; for (let i = 0; i < 5; i++) G.step(0.1);
+  out.onIt = { phase: R.dp4.phase, solid: R.dp4.hatch.solidOn };
+  out.off = dp.go(-78.0, 2.2, { tol: 0.5 }); for (let i = 0; i < 5; i++) G.step(0.1);
+  out.after = { solid: R.dp4.hatch.solidOn };
+  G.flags.c4_pump = true; for (let i = 0; i < 5; i++) G.step(0.1);
+  return out; });
+console.log('INFO PIN', JSON.stringify(pin));
+check('E3 the hatch opening while he stands on it: its solid waits (off) until he has walked off, then comes on', pin.before.solid === false && pin.onIt.phase === 'dry' && pin.onIt.solid === false && pin.off.r === 'arrived' && pin.after.solid === true, pin);
+
 // ============================================================ F: old saves, Save & quit, death and Retry
 const f = await ev(() => { const G = game, R = dp.R(), out = [];
   G.flags.c4_pump = false; G.step(0.3);   // (the hatch open again for its solid)
@@ -217,15 +237,36 @@ const g = await ev(() => { const G = game; P.settle(); if (G.room?.id !== 'deser
   return out; });
 console.log('INFO G', JSON.stringify(g));
 check('G1 chapter 5: the town\'s people at work; the hatch as Kesh\'s phase has it (steam: open again, warm water; after: shut, the pipe cleared); sheets on the line; the gears back on the trestle', town.every((id) => g.people[id]?.present) && g.state.sheets && g.state.gears === true && (g.phase === 'steam' ? g.state.hatchOpen && /WARM WATER/.test(g.hatch.said) : !g.state.hatchOpen && /CLEARED|shut/.test(g.hatch.said)), g);
+// the later chapters (Kesh's evac / net / home: chapter 8, 10, the epilogue), Kesh's phase put to each for a moment: the
+// hatch shut, the sheets out, the reads on their _after lines (not the drought's), the fitter and the washerwoman in the
+// rounds that go with them
+const late = await ev(() => { const G = game, R = dp.R(), K = G.story.kesh, lp = K.lifePhase, out = [];
+  dp.place(4.1, 1.6, 0);   // (away by the School: the town's rounds change out of sight)
+  for (const p of ['evac', 'net', 'home']) {
+    K.lifePhase = () => p; G.story.refreshCast(); for (let i = 0; i < 30; i++) G.step(0.1);
+    const people = dp.people();
+    out.push({ p, phase: R.dp4.phase, solid: R.dp4.hatch.solidOn, sheets: !!R.group.getObjectByName('dp4 sheets')?.visible,
+      hatchKey: G.story.dlife.keyFor('dl_hatch', true), lineKey: G.story.dlife.keyFor('dl_line', true), fitter: people.pl_fitter?.round, wash: people.pl_wash?.round });
+  }
+  K.lifePhase = lp; G.story.refreshCast(); for (let i = 0; i < 10; i++) G.step(0.1);
+  return out; });
+console.log('INFO LATE', JSON.stringify(late));
+check('G2 chapters 8 on (evac, net, home): the hatch shut, the sheets out, the hatch and the line read their _after lines; the fitter at the water, the washerwoman washing', late.length === 3 && late.every((q) => q.phase === q.p && q.solid === false && q.sheets && q.hatchKey === 'dl_hatch_after' && q.lineKey === 'dl_line_after' && q.fitter === 'water' && q.wash === 'wash'), late);
 await browser.close();
 
 // ============================================================ H: ?desertpolish4=old
 ({ browser, context, page } = await launch());
 await boot('&desertpolish4=old');
 const h = await ev(() => { const G = game, R = dp.R(); for (let i = 0; i < 20; i++) G.step(0.1);
+  const cam = { open: dp.cam(-78.5, 1.2, Math.PI), awning: dp.cam(-80.7, -3.0, Math.PI) };
   const near = G.physics.colliders.filter((c) => c.camSkip && Math.abs(c.x - (3400 - 80.75)) < 2.2 && c.z < -3 && c.z > -6.6);
   const cafeCols = { whole: near.filter((c) => c.hw > 1.5 && c.hd > 1).length, counter: near.filter((c) => c.noStand && c.seeThrough && c.hd < 0.4).length };   // (the old café one solid, with DP1-BREAK's counter in front; the new one split into walls and its counter, no whole solid)
-  return { dp4: !!R.dp4, reads: R.reads.filter((q) => ['kerb', 'baldnote', 'hatch', 'line', 'graves2'].includes(q.id)).length, people: dp.people(), gears: R.dp1Gears ?? null, awning: !!R.group.getObjectByName('café awning'), cafeCols }; });
+  return { dp4: !!R.dp4, reads: R.reads.filter((q) => ['kerb', 'baldnote', 'hatch', 'line', 'graves2'].includes(q.id)).length, people: dp.people(), gears: R.dp1Gears ?? null, awning: !!R.group.getObjectByName('café awning'), cafeCols, cam }; });
 check('?desertpolish4=old: none of it (no kerb, letter box, hatch, line or graves, no town people); Orbo in Hougo\'s body; the café one solid and its awning in the batch', !h.dp4 && h.reads === 0 && ['pl_cafe', 'pl_trader', 'pl_fitter', 'pl_wash'].every((id) => !h.people[id]) && h.people.sc_master?.char === 'magus' && h.gears === null && !h.awning && h.cafeCols.whole === 1, h);
+// the café camera (DP1-BREAK left: "before the café the camera comes in close under the awning"): the camera's distance
+// to his head under the awning against its distance in the open square, new and old; the awning fading while it cuts
+const camR = (q) => +(q.awning.d / q.open.d).toFixed(2);
+console.log('INFO CAM', JSON.stringify({ new: b.cam, old: h.cam, ratio: { new: camR(b.cam), old: camR(h.cam) } }));
+check('I the café camera measured (Follow, facing the café from under its awning): it keeps 80% or more of its open-square distance (DP1-BREAK noted it coming in close here; in this measurement neither build pulls in, and the awning does not cut the line)', camR(b.cam) >= 0.8, { new: b.cam, old: h.cam });
 await browser.close();
 done();

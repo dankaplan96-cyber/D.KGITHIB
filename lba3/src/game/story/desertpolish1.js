@@ -14,7 +14,7 @@ export class DesertPolish1 extends ChapterBase {
   update() {
     const D = this.D, K = this.story.kesh;
     // (DESERT-POLISH-4: desertpolish4.js R.dp4.setPhase, which does nothing when the phase is the same)
-    if (D?.dp4) D.dp4.setPhase(K?.open ? K.lifePhase() : null);
+    if (D?.dp4) D.dp4.setPhase(K?.open ? K.lifePhase() : null, this.game.hero);   // (the hero: the hatch's solid waits till he is off it)
     const F = D?.dp1Fountain; if (!F) return;
     const wet = !!K?.open && K.phase() !== 'dry';
     if (wet !== this._wet || F !== this._F) { this._wet = wet; this._F = F; F.setWet(wet); }

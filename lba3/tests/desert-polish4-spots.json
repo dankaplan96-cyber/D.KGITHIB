@@ -10,5 +10,6 @@
 {"name": "t09-practice", "room": "schoolpractice", "rel": "spawn", "x": -1.5, "z": 0, "a": -1.5708},
 {"name": "t10-s39", "room": "ih_kesh_house0", "rel": "spawn", "x": 0, "z": 0, "a": 3.1416},
 {"name": "t11-s40", "room": "ih_house_s40", "rel": "spawn", "x": 0, "z": 0, "a": 3.1416},
-{"name": "t12-study-hall", "room": "school", "rel": "spawn", "x": 0, "z": -3, "a": 3.1416}
+{"name": "t12-study-hall", "room": "school", "rel": "spawn", "x": 0, "z": -3, "a": 3.1416},
+{"name": "t13-orbo", "x": -55.6, "z": -74.8, "a": 3.1416}
 ]
