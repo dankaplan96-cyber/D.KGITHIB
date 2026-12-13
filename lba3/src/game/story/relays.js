@@ -40,6 +40,7 @@ import { openCloseup, CLOSEUP_W2 } from '../closeup613.js';   // (CLOSEUP-613 wa
 import { dialFaceCanvas } from '../dials613.js';
 import { paintWheel, CTRL_W1 } from '../closeup613w1.js';
 import { paintGauge } from '../closeup613w2.js';
+import { CP16 } from '../ch1416polish.js';   // (CH1416-POLISH: the galleries' survey posts clear of the slots that held him)
 // FD-613 (itch, Vkurbs, v229: the guardian "just stays on the ground waiting", "Wrong order", "I don't know what to do in
 // this part"): Zoé's order is said once, then only "Wrong order". Now the LIGHTHOUSE objective names the order, and every
 // later wrong setting shows it ("Wrong order: sun, wave, star"). `?fd613=old`: as before.
@@ -51,9 +52,11 @@ const FD613 = typeof location === 'undefined' || !/[?&]fd613=old\b/.test(locatio
 export const BRACKETS = [
   { id: 'D1', room: 'c3deep', x: -8.8, z: 3.5, y: 0, post: true },          // the floor, beside the way in from the shaft
   { id: 'D2', room: 'c3deep', x: -0.2, z: -6.2, y: 3.0, post: false },      // the catwalk's east post (the one that sees both)
-  { id: 'G1', room: 'c3gallery', x: -9.8, z: -3.2, y: 3.0, post: true },    // the start shelf, by the crew's crates
+  // (CH1416-POLISH: G1 stood 0.66 m from the crew's cask and G3 0.64 m from the back wall, slots narrower than him that
+  //  held him (47°, 39°): G1 stands in the open south of the crates, G3 against the wall)
+  { id: 'G1', room: 'c3gallery', x: -9.8, z: CP16 ? -4.5 : -3.2, y: 3.0, post: true },    // the start shelf, by the crew's crates
   { id: 'G2', room: 'c3gallery', x: 7.6, z: 2.6, y: 3.0, post: true },      // the far shelf, north of the stones' landing
-  { id: 'G3', room: 'c3gallery', x: 10.4, z: -8.6, y: 3.0, post: true },    // the far shelf, beside the old arch (both)
+  { id: 'G3', room: 'c3gallery', x: 10.4, z: CP16 ? -9.14 : -8.6, y: 3.0, post: true },    // the far shelf, beside the old arch (both)
 ];
 // each hall's doors: the one he came in by, the one on; its flag; its bracket that sees both
 export const HALLS = {

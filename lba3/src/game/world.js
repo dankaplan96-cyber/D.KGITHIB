@@ -1733,9 +1733,12 @@ export function* buildWorldSteps(parentScene) {
     W.lighthouse = { lampMat, beam, light, power: 0 };
     W.updaters.push((dt, t) => {
       const p = W.lighthouse.power, n = W.lighthouse.night || 0;   // (SKY-261: `night`, the lantern lit at night by sky261.js; 0 without it)
-      lampMat.emissiveIntensity = 0.05 + Math.max(p, n * 0.8) * 6;
+      // (CH1416-POLISH: `signal`, set by story/network.js once the lamp room's relay is lit: the lantern keeps the code's
+      //  count, three short flashes and a rest, seen from the yard at home. The lantern's glass and its own light only)
+      const sg = W.lighthouse.signal ? ((t % 4) < 1.8 && ((t % 4) % 0.6) < 0.34 ? 1 : 0.12) : 0;
+      lampMat.emissiveIntensity = 0.05 + Math.max(p, n * 0.8, sg * 0.9) * 6;
       beam.material.opacity = p * 0.22;
-      light.intensity = Math.max(p, n * 0.3) * 60;
+      light.intensity = Math.max(p, n * 0.3, sg * 0.3) * 60;
       beam.rotation.y = t * 0.8;
     });
     // sage's hut barrels (hidden flask)
