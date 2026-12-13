@@ -7,6 +7,7 @@
 //   ONLY=id,id  those areas; KIND=rooms|outdoor; PART=i/n  the i-th of n slices of the list (run in pieces)
 //   KITS=1  each area built with its Blender kits before it is swept (see the loop below)
 //   SAVE=<fixture>  a campaign fixture's state (tests/fixtures/campaign/<fixture>.save.json) instead of a new game's
+//   STAGE=10  with SAVE=base-12: chapter 10 (throttle) staged by its flags (it has no save out on Citadel)
 //   REPORT=<file.json>  every area's numbers and spots (default captures/stuck-sweep/<tag>.json); TAG=before|after
 //   MAXMS=<ms per area> (default 60000); SAMPLESMAX=<n> samples tried per area (default 6000, the rest skipped evenly;
 //   STUCK-285: Citadel has ~12,700, so a full Citadel sweep needs SAMPLESMAX=20000)
@@ -63,6 +64,16 @@ if (process.env.SAVE) {
   await page.click('[data-act="new"]');
   if (await ev(() => game.screen === 'confirmnew')) await page.click('#confirmnew [data-act="newyes"]');
   await page.waitForFunction(() => game.state === 'play' && game.room?.id === 'house', null, { timeout: 600000 });
+}
+// STAGE=10 (CITPOLISH-4): chapter 10 (throttle) has no campaign save out on Citadel; with SAVE=base-12 its flags are
+// staged as tests/citadel-polish1.mjs and tests/feedback-guard.mjs do (exp-survey's BASE, chapter 'throttle')
+if (process.env.STAGE === '10') {
+  const src = fs.readFileSync(new URL('./exp-survey.mjs', import.meta.url), 'utf8'), a = src.indexOf('const BASE = {'), b = src.indexOf('\nconst helpers');
+  const BASE = new Function(src.slice(a, b) + '\nreturn BASE;')();
+  const k = await ev((flags) => { const G = game; P.settle(); G.scene323?.reset(); const i = G.story.chapters.findIndex((x) => x.key === 'throttle');
+    for (const n of Object.keys(G.flags)) delete G.flags[n]; Object.assign(G.flags, flags, { exp: 1, chapter: i, chapterKey: 'throttle' });
+    G.hero.hasBall = true; G.hero.hasSword = true; G.story.applyFlags(); G.step(0.5); P.settle(); return G.flags.chapterKey; }, BASE);
+  log(`staged chapter ${k}`);
 }
 await ev(() => { game.testFreeze = true; game.settings.controls = 'classic'; game.step(0.5); P.settle(); P.yardFirst = false; });
 await page.addScriptTag({ path: new URL('./lib/stucksweep.js', import.meta.url).pathname });

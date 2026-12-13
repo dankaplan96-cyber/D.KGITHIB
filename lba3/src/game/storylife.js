@@ -360,8 +360,9 @@ const HAMALAYI_PEOPLE = [
     ],
     mon: [
       L('k1_tag', MC.tag.x - 1.2, MC.tag.z, MC.tag.x, MC.tag.z, 'stand', [22, 30], { pair: 'montag', mate: 'lh_kid2', play: 'tag', field: MC.tag }),
-      // (SUITE-SWEEP-612 ?kidc612=old: NPCS-179's Kroptman stands at (47.8, −38.0), npcs179world.js KROPT.camp: the
-      //  child's stop half a metre further from him, 2.1 m)
+      // (SUITE-SWEEP-612 ?kidc612=old: the child's stop half a metre further from Kroptman's camp spot of then, 2.1 m.
+      //  Kroptman now stands at (53.3, −45.8), hamapolish1.js HP1_KROPT_CAMP, 10.4-10.8 m from either stop; his old spot
+      //  (47.8, −38.0) only under ?hamapolish1=old)
       KIDC612 ? D('k1_c', 48.6, -36.1, 2.0, 'stand', [3, 5]) : D('k1_c', 48.4, -36.6, 2.0, 'stand', [3, 5]),
     ] } },
   { id: 'lh_kid2', char: 'pim', tint: '#fff0ea', speed: 1.4, color: '#ffb8a0', start: 0, area: 'hamalayi', phase: village(LAST), rounds: {
