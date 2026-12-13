@@ -655,7 +655,6 @@
 - בדיקות: `tests/hama-river.mjs` PASS (חדש 4/0, `QUERY=hamariver=old` 4/0, והבסיס `ea7561431` 3/0 לפני השינוי); `tests/hama-polish1.mjs` PASS 11/0; `CHAPTERS=6,7 SERVE=1 feedback-guard` PASS 24/0; module-parse PASS (668); dialogue-check PASS. לא הורצו: סיורי hama-polish1 (tour, scan, shots), stuck-sweep, place-scan, feet-on-surface, ריצת קמפיין, פרק 7 בתמונות (התמונות מפרק 6, base-09-trip1), לילה ומזג אוויר אחר.
 - דף לפני/אחרי: `captures/hama-river/sheet.jpg` (`python3 -I tools/hama-river-sheet.py`), חמש נקודות במצלמת המשחק.
 - פתוח: התנועה עצמה (גלילת האדוות) לא נצפתה, רק נבדק שהיא מתקדמת; רגלי טווינסן מתחת לפני המים אינן נראות (כמו קודם); צבע הקרקעית בשוליים הוא גוון אחד (סלע או קרח), לא הטקסטורה של השטח; הצל על המים הוא של קירות הערוץ בלבד (לא של האבנים, העץ או הדמויות), ואפוי לכיוון השמש הקבוע של האזור.
-(ימולא)
 
 ### האי הראשי (פרקים 17–18): CH1718-POLISH
 **CH1718-POLISH** (ענף `ccr-ee2f3875-polish-ch17to18`, רישום 342 אצל המתאם; מתג: `?ch1718polish=old` מחזיר את הבנייה הקודמת לכל שינוי; אין דגל ואין שדה שמירה, שמירות ישנות נטענות בשני המצבים). כל הראיות: automated runtime only (SwiftShader). אף אחד לא שיחק, לא הקשיב ולא מדד ביצועים.
