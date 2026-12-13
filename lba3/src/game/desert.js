@@ -48,6 +48,7 @@ import { Plume } from '../engine/softfx.js';
 import { dressCamp, dressPost, tinted, tintedBatch, Wd } from './desertdress.js';
 import { buildPolish1, dp1Height, dp1Clear, dp1SaneSpot } from './desertpolish1.js';
 import { buildPolish2, dp2SaneSpot } from './desertpolish2.js';
+import { DBRK } from './desertbreak.js';   // (DESERT-BREAK: the breaker's pass over the island, ?desertbreak=old)
 import { DP4, buildPolish4, dp4SaneSpot, dp4Warm, dp4Height, dp4Clear } from './desertpolish4.js';   // (DESERT-POLISH-4: the town from the quay to Kesh read as Port Ludo twelve years on; ?desertpolish4=old)
 import { DP3, offLimits, shrubPatch, buildPolish3, dp3SaneSpot } from './desertpolish3.js';   // (DESERT-POLISH-3: the island as a few clear masses; ?desertpolish3=old)   // (DESERT-POLISH-2: the dorm garden, the Hacienda's telescope and guest wing, Temple-Park's kiosk; ?desertpolish2=old)   // (DESERT-POLISH-1: the harbour square, the cemetery and the School's side path; ?desertpolish1=old)
 import { buildOldPlaces, pavedAt, rillAt, coveAt, OLD_ROCKS, COURT, COURT_ROCKS, courtAt, courtClear, schoolDoorwayAt, SCHOOL_DOOR } from './desertold.js';
@@ -300,6 +301,8 @@ function origGround(x, z) {
   return O + ((n ? s / n : O) - O) * smoothstep(6, 2.5, td);
 }
 
+// (DESERT-BREAK: the School valley's sand held under a walkable slope, groundGrid; desert-local metres)
+const VALLEY = { x0: -8.0, x1: 2.0, z0: -12.2, z1: -3.6, k: 1.05, soft: 1.5 };
 const schoolSill = { y: null, busy: false };   // (the School's sill level, worked out once: heightFn at its door zone)
 function heightFn(x, z) {
   // our places: the old plain with its dunes (long crests across the wind, from the west, with a cross ripple), flat
@@ -532,6 +535,23 @@ function groundGrid() {
       if (keep) continue;
       for (const a of pit) h[a] = 0.05;
       for (const a of pit) nb8(a, (b) => { if (h[b] < 0.05) h[b] = 0.05; });   // (and the rim's last wet points)
+    }
+  }
+  // DESERT-BREAK (?desertbreak=old; DP4's open item): the School's valley north of the cemetery, along its flagged path:
+  // the original's relief left one-metre steps of sand there (x -5…-3, z -9…-8: 0.95 → 2.51 over one point, slope 1.55-1.7;
+  // the path's own bed cut, and the hump beside it), steeper than he stands on. Points there are lowered (never raised)
+  // until no neighbour is lower by more than VALLEY.k a metre, the rule easing off over VALLEY.soft m at the edges so
+  // nothing outside moves; the cemetery's floor, its walls' footing, the steps and the School's sill are outside it
+  if (DBRK) {
+    const V = VALLEY, ix0 = Math.max(1, Math.floor((V.x0 - x0) / step)), ix1 = Math.min(n - 2, Math.ceil((V.x1 - x0) / step)), iz0 = Math.max(1, Math.floor((V.z0 - x0) / step)), iz1 = Math.min(n - 2, Math.ceil((V.z1 - x0) / step));
+    const lim = (i, j) => { const x = x0 + i * step, z = x0 + j * step, e = Math.min(x - V.x0, V.x1 - x, z - V.z0, V.z1 - z); return e <= 0 ? Infinity : V.k * step + 6 * (1 - smoothstep(0, V.soft, e)); };
+    for (let pass = 0, moved = 1; pass < 30 && moved; pass++) {
+      moved = 0;
+      for (let j = iz0; j <= iz1; j++) for (let i = ix0; i <= ix1; i++) {
+        const k = j * n + i, L = lim(i, j); if (L === Infinity) continue;
+        const m = Math.min(h[k - 1], h[k + 1], h[k - n], h[k + n]) + L;
+        if (h[k] > m + 1e-4) { h[k] = m; moved++; }
+      }
     }
   }
   // one flood from Kesh: a neighbour joins if it can walk back up to the point it was reached from; those that
