@@ -255,10 +255,10 @@ async function fixProbe() {
   await stage('staged-c18-morning', 'p68_embassy');
   out.guards = await ev(() => { const R = game.room, o = R.npcSpots?.speaker || { x: R.center?.x ?? 6100, z: (R.center?.z ?? -2400) }; return ['vc_guard', 'c18_guard'].map((id) => { const n = game.npcs.find((m) => m.def.id === id && m.present); return n ? { id, x: T.f2(n.pos.x), z: T.f2(n.pos.z), feet: T.at(id) } : { id, gone: true }; }); });
   const lib = () => ev(() => game.regions.built('p68_library')?.p68lib?.state ?? null);
-  await stage('staged-c17-mid', 'p68_library', { p68_shelter: true }); out.libMid = await lib();
+  await stage('staged-c17-mid', 'p68_library', { p68_shelter: true }); out.libMid = await lib(); const fam = () => ev(() => { T.run(1.5); return ['p68_hessa', 'p68_lio'].filter((id) => T.at(id)); }); out.famMid = await fam();
   // (the list written while he stands there: the look follows at once, as ch17restore's apply() runs after each change)
   out.libLive = await ev(() => { const G = game; G.flags.c17_wl_done = true; G.story.cur.c17.rs.apply(); return G.regions.built('p68_library').p68lib.state ?? null; });
-  await stage('staged-c17-done', 'p68_library', { p68_shelter: true }); out.libDone = await lib();
+  await stage('staged-c17-done', 'p68_library', { p68_shelter: true }); out.libDone = await lib(); out.famDone = await fam();
   await stage('staged-c18-repair', 'p68_library'); out.libNone = await lib();
   await stage('staged-c17-open', 'p68');
   out.joint = await ev(() => { const G = game, h = G.hero, f = G.flags, S = G.story.cur.c17.heat.L.sites, o = {};
@@ -277,6 +277,7 @@ if (PARTS.includes('fixes')) {
   check('FIXES the Library with the families in (chapter 8), the list not yet written: the bedrolls, no marks', v.libMid && v.libMid.beds && !v.libMid.marks, v.libMid);
   check('FIXES the list written while he is there: the bedrolls give way to their marks at once', v.libLive && !v.libLive.beds && v.libLive.marks, v.libLive);
   check('FIXES the Library after chapter 17, loaded: the marks, no bedrolls; a save where the families never came in: neither', v.libDone && !v.libDone.beds && v.libDone.marks && v.libNone && !v.libNone.beds && !v.libNone.marks, { done: v.libDone, none: v.libNone });
+  check('FIXES the families: Ondine and Lio stand in the Library before the list; after it neither does (gone home)', v.famMid.length === 2 && v.famDone.length === 0, { mid: v.famMid, done: v.famDone });
   check('FIXES the column\'s joint: E opens its close-up (its title shown); Esc leaves it as found, in play', v.joint.prompt === 'c17h_joint' && v.joint.closeup && v.joint.title && v.joint.afterEsc?.state === 'play' && !v.joint.afterEsc.h1, v.joint);
   check('FIXES the joint turned in the close-up: the screen closes, the hand on it, c17_h1, the step moves on, Twinsen\'s line, play', v.joint.again && v.joint.h1 && v.joint.heat === 2 && v.joint.said.includes('c17_ht_1') && v.joint.end === 'play' && !v.joint.open, v.joint);
 }
@@ -286,6 +287,7 @@ if (PARTS.includes('old')) {
   const v = await fixProbe(); console.log('OLD', JSON.stringify(v));
   check('OLD the guards at their old places (1.6, 3.05 and 1.45, 3.7 from the lectern\'s line), as before', v.guards.length === 2 && v.guards.every((g) => !g.gone) && !v.guards.every(clearOfBenches), v.guards);
   check('OLD the Library keeps the bedrolls after the list; no marks in any state', [v.libMid, v.libLive, v.libDone].every((x) => x && x.beds && !x.marks) && v.libNone && !v.libNone.beds && !v.libNone.marks, { mid: v.libMid, live: v.libLive, done: v.libDone, none: v.libNone });
+  check('OLD Ondine and Lio stand in the Library after chapter 17 too, as before', v.famDone.length === 2, { mid: v.famMid, done: v.famDone });
   check('OLD the joint: E is the hand on it, no close-up; c17_h1 and his line', v.joint.prompt === 'c17h_joint' && !v.joint.closeup && v.joint.h1 && v.joint.said.includes('c17_ht_1'), v.joint);
 }
 

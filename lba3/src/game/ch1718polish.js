@@ -6,6 +6,7 @@
 //     first stood with his body in the front bench, the second against the back one)
 //   - principal68.js, story/p68.js, story/ch17restore.js: the Library once chapter 17's new water list is written
 //     (c17_wl_done): chapter 8's bedrolls are gone and a paler patch of floor lies where each was (one merged draw)
+//     and Ondine and Lio no longer stand there (story/p68.js place)
 //   - story/ch17heat.js: the column's joint, against the Library's wall where the game's camera sees wall and tree, is
 //     enlarged first (closeup613.js's screen, one collar); its one turn is the hand on it as before
 export const CP18 = typeof location === 'undefined' || !/[?&]ch1718polish=old\b/.test(location.search);
