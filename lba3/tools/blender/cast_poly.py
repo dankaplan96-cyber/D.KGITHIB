@@ -59,7 +59,11 @@ def lum(hexc):
 # colour; clothing: hem band, neck binding, patch pockets, sleeve cuffs...; hat shapes. Read by build() below.
 CAST = {
     # ORDER-119 (#68): Principal Island's people (characters.js p68*)
-    'p68Hessa': dict(browS=1.0, browTilt=0.3, lashes=True, mouthLift=0.3, lip='#9a4a4a', hemH=0.06, bundle='#a8946a', neckerchief='#b8986a'),
+    # ONDINE-FACE (registry row 349; the owner: "the girl's face is scary"): a warm mother's face, not a worried stare: the
+    # brows' inner ends lifted less (0.3 -> 0.1), the mouth a smile (its corners 0.3 -> 1.3, a little wider, the lip a shade
+    # darker so the line reads at the talk camera); her head and neck the adult Quetch women's (characters.js P349). The
+    # model before: assets/poly/p68Hessa_f0.json (?ondineface=old)
+    'p68Hessa': dict(browS=1.0, browTilt=0.1, lashes=True, mouthLift=1.3, mouthW=1.08, lip='#8a3a3a', hemH=0.06, bundle='#a8946a', neckerchief='#b8986a'),
     'p68Lio': dict(browS=0.8, browTilt=0.35, mouthW=1.1, mouthLift=1.2, hairCuts=[0.0, 0.035, 0.072, 0.092, 0.11], hem=0.5, bundle='#7a8a5a', bundleS=0.72),
     'p68Brannoc': dict(browS=1.8, browTilt=-0.2, mouthLift=0.4, mouthW=1.05, rolled=True, keyring=True, pockets=True, pocketY=0.08),
     'p68Merrow': dict(browS=1.3, browTilt=0.15, mouthLift=0.7, pockets=True, pocketY=0.1, glassesRim=True, earBend=(0.6, 0.2), earInCol='#e8b0a8'),

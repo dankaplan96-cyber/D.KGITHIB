@@ -32,7 +32,7 @@ import { t } from '../i18n.js';
 import { whereOf } from '../journal613.js';   // (JOURNAL-613: where each section takes place)
 import { ChapterBase } from './base.js';
 import { P68 } from '../principal68.js';
-import { loadPolys } from '../characters.js';
+import { loadPolys, ONDINE349 } from '../characters.js';
 import '../text/principal68.js';
 import { HQ613, HQ_FUND } from '../hq613.js';
 
@@ -41,10 +41,10 @@ import { HQ613, HQ_FUND } from '../hq613.js';
 const PEOPLE119 = !(typeof location !== 'undefined' && /[?&]people119=old\b/.test(location.search));
 const CAST = PEOPLE119 ? [
   { id: 'p68_guard', char: 'fcloneOld', color: '#c8d0a8', guard: true },
-  { id: 'p68_lock', char: 'p68Brannoc', kit: [], color: '#e8c070' },
-  { id: 'p68_merrow', char: 'p68Merrow', kit: ['notebook'], color: '#a8c8e8' },
-  { id: 'p68_hessa', char: 'p68Hessa', kit: [], color: '#f0b0a0' },
-  { id: 'p68_lio', char: 'p68Lio', kit: [], color: '#b8e0ff' },
+  { id: 'p68_lock', char: 'p68Brannoc', kit: [], color: '#e8c070', own: true },
+  { id: 'p68_merrow', char: 'p68Merrow', kit: ['notebook'], color: '#a8c8e8', own: true },
+  { id: 'p68_hessa', char: 'p68Hessa', kit: [], color: '#f0b0a0', own: true },
+  { id: 'p68_lio', char: 'p68Lio', kit: [], color: '#b8e0ff', own: true },
 ] : [
   { id: 'p68_guard', char: 'fcloneOld', color: '#c8d0a8', guard: true },
   { id: 'p68_lock', char: 'farmerC', colors: { tunic: '#6a5a8a', tunicTrim: '#d8c080', pants: '#4a4038', belt: '#3a2a1a' }, kit: ['roundSpecs'], color: '#e8c070' },
@@ -67,7 +67,12 @@ export class P68Story extends ChapterBase {
   // ================================================================ the cast
   npcDefs() {
     if (!P68) return [];
-    return CAST.filter((c) => !c.guard || READY).map((c, i) => ({ id: c.id, name: 'n_' + c.id, char: c.char, colors: c.colors, dress: 0, kit: c.kit || [], color: c.color, x: 5200, z: -2700 - i * 2, angle: 0 }));
+    // ONDINE-FACE (registry row 349; the owner on chapter 17's stall: "the girl's face is scary"): the four in looks of their own
+    // (`own`) were built at the game's start, before their models (fetched when the island is first built, fetchCast) had
+    // come, and nothing gave them their models after: in play they wore characters.js's sculpted stand-in all along (white
+    // sphere eyes on a small round head). They now wait for their models as the guard does: built by addActors once the
+    // fetch is done (a fetch that fails builds them as before). `?ondineface=old`: built at the start, as before.
+    return CAST.filter((c) => !(c.guard || (c.own && ONDINE349)) || READY).map((c, i) => ({ id: c.id, name: 'n_' + c.id, char: c.char, colors: c.colors, dress: 0, kit: c.kit || [], color: c.color, x: 5200, z: -2700 - i * 2, angle: 0 }));
   }
   place(id) {
     if (!IDS.includes(id)) return undefined;
