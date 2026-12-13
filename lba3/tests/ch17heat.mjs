@@ -104,10 +104,13 @@ is('before the joint: the junction\'s harbour wheel turns, the pipe is cold (one
 await ev(() => { const S = T.L().sites; T.stand(S.joint, S.jointAt); T.cam({ x: S.jointAt.x + 2.4, y: S.jointAt.y + 1.4, z: S.jointAt.z + 2.6 }, { x: S.jointAt.x - 0.2, y: S.jointAt.y - 0.1, z: S.jointAt.z }); T.run(1.2); });
 await shot('break1-before.jpg');
 const b1 = await ev(() => { const G = game, S = T.L().sites; G.camRig.override = null; const it = T.stand(S.joint, S.jointAt), said = T.press(); T.run(7);
-  return { it, said, f: T.flags(), st: T.L().state(), broken: !!G.scene.getObjectByName('heat17joint_broken')?.visible, mended: !!G.scene.getObjectByName('heat17joint_mended')?.visible, obj: T.obj(), stars: T.stars(), jn: { x: S.junction.x, z: S.junction.z }, hint: T.hint() }; });
+  return { it, said, f: T.flags(), st: T.L().state(), broken: !!G.scene.getObjectByName('heat17joint_broken')?.visible, mended: !!G.scene.getObjectByName('heat17joint_mended')?.visible, obj: T.obj(), stars: T.stars(), jn: { x: S.junction.x, z: S.junction.z },
+    // (CH1718-POLISH: with both threads open the Hint is the nearer thread's (epilogue.js hint, CH17-EVIDENCE): at the joint,
+    //  by the Library's wall, that is the catalogue's; the heat's own is read where a player would ask for it, at the junction)
+    hintAtJoint: T.hint(), hint: (T.stand({ x: S.junction.x + 1.6, z: S.junction.z + 0.6 }, S.junction), T.hint()) }; });
 is('the joint lined up by E: c17_h1, c17_heat 2, the mended piece in the broken one\'s place, Twinsen\'s line', b1, (v) => v.it?.kind === 'c17h_joint' && v.said.includes('c17_ht_1') && v.f.h1 && v.f.h === 2 && !v.broken && v.mended);
 is('the heat runs down the covers to the junction (the front at its end), and stops there (the vent open)', b1, (v) => v.st.reach === 2 && v.st.front[0] > 60 && v.st.front[1] === 0);
-is('step 2: the step names the junction, the star moved to it; the Hint\'s tiers for it', b1, (v) => /junction below the upper terrace/.test(v.obj) && T_near(v.stars, v.jn, 1.0) && v.hint?.id === 'c17heat:2' && /vent/.test(v.hint.sol) && /brass/.test(v.hint.sol) && v.hint.mark);
+is('step 2: the step names the junction, the star moved to it; at the junction the Hint\'s tiers are for it (at the joint by the Library: the nearer thread\'s, the heat\'s or the catalogue\'s)', b1, (v) => /junction below the upper terrace/.test(v.obj) && T_near(v.stars, v.jn, 1.0) && v.hint?.id === 'c17heat:2' && /vent/.test(v.hint.sol) && /brass/.test(v.hint.sol) && v.hint.mark && ['c17heat:2', 'c17ev:1'].includes(v.hintAtJoint?.id));
 await ev(() => { const S = T.L().sites; T.cam({ x: S.jointAt.x + 2.4, y: S.jointAt.y + 1.4, z: S.jointAt.z + 2.6 }, { x: S.jointAt.x - 0.2, y: S.jointAt.y - 0.1, z: S.jointAt.z }); T.run(0.5); });
 await shot('break1-after.jpg');
 
@@ -172,9 +175,12 @@ await ev(() => { const G = game, d = G.regions.built('p68').p68.embDoor; G.camRi
   G.hero.pos.set(d.x, G.physics.groundAt(d.x, d.z, G.regions.built('p68').H(d.x, d.z) + 2.5), d.z); G.hero.prevPos?.copy?.(G.hero.pos); for (let i = 0; i < 30 && G.room?.id !== 'p68_embassy'; i++) G.step(0.1); });
 await page.waitForFunction(() => T.npc('mira')?.present, null, { timeout: 60000 }).catch(() => {});
 const mira = await ev(() => { const G = game, n0 = window.__n0;
-  for (let i = 0; i < 80 && G.state === 'play'; i++) G.step(0.1); P.settle(); const said = T.said.slice(n0); T.run(2); const twice = T.said.length - n0 - said.length;
+  for (let i = 0; i < 80 && G.state === 'play'; i++) G.step(0.1); P.settle(); const said = T.said.slice(n0); T.run(2); P.settle();
+  // (CH1718-POLISH: after her word the water list opens by itself (CH17-RESTORE: Mira on the book, c17_rs_*): that is not her
+  //  word said twice. `twice` counts only her word again, or a line that is not the list's opening)
+  const more = T.said.slice(n0 + said.length), twice = more.filter((k) => k === 'c17_ht_mira' || !/^c17_rs_/.test(k)).length + said.filter((k) => k === 'c17_ht_mira').length - 1;
   return { room: G.room?.id, said, twice, f: T.flags(), obj: T.obj(), mira: (() => { const n1 = T.said.length; G.story.talk(T.npc('mira')); P.settle(); return T.said.slice(n1); })() }; });
-is('back at the table: Mira\'s word, once (c17_heat_told); the step done; talked to, her line follows', mira, (v) => v.room === 'p68_embassy' && v.said.includes('c17_ht_mira') && v.twice === 0 && v.f.told && /The harbour row is warm/.test(v.obj) && v.mira.includes('c17_rt_mira3'));
+is('back at the table: Mira\'s word, once (c17_heat_told); the step done; talked to, her line follows', mira, (v) => v.room === 'p68_embassy' && v.said.includes('c17_ht_mira') && v.twice === 0 && v.f.told && /The harbour row is warm/.test(v.obj) && (v.mira.includes('c17_rt_mira3') || v.mira.includes('c17_rs_mi_wait')));   // (CH1718-POLISH: with the water list open, CH17-RESTORE's own line for her: she waits for the three families)
 await ev((v) => localStorage.setItem('lba3_save_v1', v), keepMid);
 await open(page, '?nocine&ch1718=old');
 await helpers();
