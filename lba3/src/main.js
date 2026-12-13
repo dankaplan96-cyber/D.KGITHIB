@@ -1808,6 +1808,24 @@ class Game {
     }
     return P.groundAt(sp.x, sp.z);
   }
+  // LOAD-ROOF: a region's save whose saved floor stands under something higher (a roof, a landing) where he stands clear
+  // (nothing that stops him overlaps him, 6 of 8 ways off) is the place he was in this build: kept as it is, without the
+  // region's correction of an older build's spot (saneSpot; HAMA-POLISH-1's reads the highest surface there and took him
+  // out from under the roof). Returns the spot, or null (as before).
+  savedFloorSpot(at) {
+    const fy = at.loadFloor;
+    if (LOADROOF_OLD || !Number.isFinite(fy) || !Number.isFinite(at.x + at.z)) return null;
+    const P = this.physics, g = this.spotFloor(at), r = this.hero.radius || 0.4;
+    if (Math.abs(g - fy) >= 0.3 || P.groundAt(at.x, at.z) - g < 0.3) return null;   // (not that floor, or nothing over it)
+    if (P.overlapAt(at.x, at.z, g, r) >= 0.03) return null;
+    let ways = 0;
+    for (let k = 0; k < 8; k++) {
+      const a = k * Math.PI / 4, act = { pos: new THREE.Vector3(at.x, g, at.z), radius: r, onGround: true, vy: 0 };
+      for (let i = 0; i < 4; i++) P.move(act, Math.sin(a) * 0.1, Math.cos(a) * 0.1);
+      if (Math.hypot(act.pos.x - at.x, act.pos.z - at.z) > 0.2 && Math.abs(act.pos.y - g) < 0.6) ways++;
+    }
+    return ways >= 6 ? at : null;
+  }
   // somewhere to put the hero back after a fall: level ground for a metre all round, nothing steep next to it
   // (a spot on the brink of a slope sent him straight back down it, again and again)
   stableSpot(p) {
@@ -1934,7 +1952,7 @@ class Game {
     // (ROOMS-FULL: a spot saved in a room that has been drawn smaller since, now off its floor or inside its furniture:
     //  the room's own spawn instead; DECLUTTER: a save in a cut place lands at its region's spawn: migrateSave)
     // (P83: on Zeelich, a spot inside the spaceport terminal's walls, the old deck by the bridge's end: before its door or gate)
-    if (s.room && this.regions.has(s.room)) this.enterRoom(s.room, (R) => { const p = R.spaceport?.saneSpot?.(at) ?? R.saneSpot?.(at) ?? at;   /* (DESERT-POLISH-1: a region's own, desert.js: a spot a new building stands on now) */ return !s.respawn && this.onRoomFloor(R, p) ? p : { ...(R.spawn || p) }; }, true);
+    if (s.room && this.regions.has(s.room)) this.enterRoom(s.room, (R) => { const p = (R.outdoor && this.savedFloorSpot(at)) || (R.spaceport?.saneSpot?.(at) ?? R.saneSpot?.(at) ?? at);   /* (LOAD-ROOF: a floor under a roof, where he was) */   /* (DESERT-POLISH-1: a region's own, desert.js: a spot a new building stands on now) */ return !s.respawn && this.onRoomFloor(R, p) ? p : { ...(R.spawn || p) }; }, true);
     else if (s.room) this.exitRoom(this.lastSafe || at, true); // (a room this build doesn't have: back outdoors)
     else { const sp0 = this.world.spaceport?.saneSpot?.(at) ?? at, sp = this.world.lipSpot?.(sp0) ?? sp0; this.exitRoom(this.world.shoreSpot?.(sp) ?? sp, true); }   // (SPACEPORT-2: not inside the terminal's walls; a v143 spot on FLAT-TOWN-2's reverted east shore wall: on the town's ground; STUCK-288: in a harbour lip guard, on the deck: island.js lipGuards)
     this.unwedge();

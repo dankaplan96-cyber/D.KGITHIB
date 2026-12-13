@@ -2,7 +2,8 @@
 // (a roof, a canopy, an upper storey) loaded him on the highest surface there: the save kept x and z only and every load
 // asked the ground from infinitely high. Now the save keeps the floor (hero.floor) and the load puts him on it.
 //   A  Zeelich, under the mill's roof and under the stall canopy (region rooms: the spot is his own): Save & quit, Continue
-//      (a real reload): on the floor, nothing in him, he walks off it by held keys; Continue again: still there
+//      (a real reload): on the floor, nothing in him, he walks off it by held keys; Continue again: still there.
+//      The Hamalayi, under the landing at (4294.3, 58.1): the same (the old build moved him out from under it, saneSpot)
 //   B  Citadel: a save there is the last safe spot (stableSpot, level ground a metre round), which now keeps its floor.
 //      The one floor under something higher found on Citadel (a scan of the whole town at 0.7 m, its corner at 0.2 m) is
 //      the stair under the landing slab at (-101.8, 84.4): never a safe spot, so a save made on it keeps the last safe
@@ -25,6 +26,7 @@ const FIX = (n) => JSON.parse(fs.readFileSync(fileURLToPath(new URL(`./fixtures/
 const SPOTS = [
   { id: 'zeelich-mill', fix: 'base-05', room: 'zeelich', x: 2395.0, z: -19.5, floor: 6.0, roof: 14.75 },
   { id: 'zeelich-canopy', fix: 'base-05', room: 'zeelich', x: 2389.4, z: 22.5, floor: 6.0, roof: 8.35 },
+  { id: 'hamalayi-landing', fix: 'base-09', room: 'hamalayi', x: 4294.3, z: 58.1, floor: 2.98, roof: 7.21, moved: true },   // (HAMA-POLISH-1's saneSpot took him out from under it)
   { id: 'citadel-stair', fix: 'base-13-cit', room: null, x: -101.8, z: 84.4, floor: 2.78, roof: 6.05, stair: true },
 ];
 const HELP = () => {
@@ -129,7 +131,8 @@ console.log('INFO E new', JSON.stringify(res.E));
 res.H = {};
 for (const S of SPOTS) { res.H[S.id] = await run('&loadroof=old', S); console.log('INFO H', S.id, JSON.stringify(res.H[S.id])); }
 const ZS = SPOTS.filter((S) => !S.stair), CS = SPOTS.find((S) => S.stair);
-check('H ?loadroof=old: the same Zeelich saves load on the roof, the first load and the second (the bug)', ZS.every((S) => onRoof(S, res.H[S.id].first) && onRoof(S, res.H[S.id].second) && !res.H[S.id].saved.floor), Object.fromEntries(ZS.map((S) => [S.id, [res.H[S.id].first.at, res.H[S.id].second.at]])));
+const lost = (S, o) => onRoof(S, o) || (S.moved && o.off > 0.5);
+check('H ?loadroof=old: the same saves are not where he was: the Zeelich ones on the roof, the Hamalayi one moved out from under the landing, the first load and the second (the bug)', ZS.every((S) => lost(S, res.H[S.id].first) && lost(S, res.H[S.id].second) && !res.H[S.id].saved.floor), Object.fromEntries(ZS.map((S) => [S.id, [res.H[S.id].first.at, res.H[S.id].first.off, res.H[S.id].second.at]])));
 check('H ?loadroof=old: Citadel\'s save at the stair loads where the new build loads it (no floor kept, the same spot and height)', !res.H[CS.id].saved.floor && res.H[CS.id].saved.x === res[CS.id].saved.x && Math.abs(res.H[CS.id].first.at[1] - res[CS.id].first.at[1]) < 0.05, { old: res.H[CS.id].first.at, new: res[CS.id].first.at });
 res.Eold = await desertCase('&loadroof=old');
 console.log('INFO E old', JSON.stringify(res.Eold));
