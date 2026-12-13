@@ -24,6 +24,7 @@
 //     board {x,z, read {x,z}} (the departures board on the west face; where it is read from the bridge), kiosk
 //     {x,z,ry} (on the shore), airside(x,z) (on the deck past the terminal?), saneSpot(at) (a spot of an older build
 //     inside the terminal's walls → before its door or its gate), group, ship (its Group) }
+import { CP2 } from './citadelpolish2.js';   // (CITADEL-POLISH-3: the deck's north-west lamp stands in the corner of the wall and the rail; 0.4 m off the wall, 0.9 m short of the rail, it left a pocket that held him)
 import * as THREE from 'three';
 import * as P from './props.js';
 import { Kit, rbox, cyl, lathe, plane, torus, sphere, pipe, canvasTex, MAT, paintVC, tinted } from './props.js';
@@ -316,7 +317,7 @@ export function buildSpaceport(root, physics, W) {
   // --- flags on the deck's south edge, lamps along its edge (SPACEPORT-2: the two flags at the bridge's old entry
   //     onto the deck went with it: the terminal's door is the entry now)
   for (const x of [-4.5, 3.0]) put((kk) => P.flagPole(kk, { h: 4.6, color: '#7a52b0', color2: '#e8c040', len: 1.1 }), x, 53.25, 0, { low: false });
-  for (const [x, z] of [[-13.2, 32.8], [-13.2, 52.9], [-1, 53.2], [7.0, 53.2], [13.2, 32.5], [13.2, 43.8]]) put((kk) => P.globeLamp(kk, { h: 3.0 }), x, z, 0, { low: false });
+  for (const [x, z] of [CP2 ? [-13.56, 33.7] : [-13.2, 32.8], [-13.2, 52.9], [-1, 53.2], [7.0, 53.2], [13.2, 32.5], [13.2, 43.8]]) put((kk) => P.globeLamp(kk, { h: 3.0 }), x, z, 0, { low: false });
 
   // --- the sign post at the bridge's foot (SPACEPORT-2: the deck's own TOWN / SHUTTLE post went: the gate's sign says
   //     the way to town, through the terminal)

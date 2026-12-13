@@ -32,3 +32,9 @@ sheet('sheet-tour.jpg', 'CITADEL-POLISH-2: the chapter 8 and chapter 10 states, 
     ('a. the square', 'square-{}.png'), ('b. the quay and the harbour office', 'quay-{}.png'), ('c. home', 'home-{}.png'),
     ('d. the stepping stones up to the plateau', 'stones-{}.png'), ('e. the plateau', 'plateau-{}.png'), ('f. the lighthouse door', 'lighthouse-{}.png'),
     ('g. the spaceport deck', 'spaceport-{}.png')], sides=('ch8', 'ch10'), heads=('chapter 8 (save base-11-town)', 'chapter 10 (throttle, by its flags over save base-12)'))
+sheet('sheet-pass3.jpg', 'CITADEL-POLISH-3: stone boulders (ch. 8), three corners (ch. 1)' + T, [
+    ('1. the stepping stones, the lower nook (nearer): an unseen fill across its mouth / a boulder', 'stonesA-ch8-s.png'),
+    ('2. the upper nook (nearer): the same', 'stonesB-ch8-s.png'),
+    ('3. the pink house (nearer): a bottle crate 0.7 m from the heat post, the tub behind / no crate', 'pink-ch1-k.png'),
+    ('4. Mr Bazoo\'s wall (nearer): the path crate 0.65 m off the wall / against it, clear of the heat post', 'bazoo-ch1-k.png'),
+    ('5. the spaceport deck (nearer): the lamp 0.4 m off the wall, 0.9 m short of the rail / in the corner', 'lamp-ch1-k.png')], sides=('c3before', 'c3after'))

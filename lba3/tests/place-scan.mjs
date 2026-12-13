@@ -109,7 +109,7 @@ const LEFT = [
   ['citadel', 'inside', 'buildLid', 'by design: the dry well\'s lid and the crates\' lids resting on them (chapter 1 decoration)'],
   ['citadel', 'inside', 'cargoLift', 'by design (CITADEL-POLISH-2, measured): the barge\'s crate sits on its deck (0.39 m; crate foot 0.40) inside the hull\'s 7 cm coaming; the harbour moved since this row was written at (-85.3, -0.92)', [-122.15, 48.3]],
   ['citadel', 'inside', 'barrels', 'by design (CITADEL-POLISH-2, measured): the depot\'s third barrel touches the other two (PLACE-325): bellies 0.82 m across, centres 0.85 m apart, 3 cm clear; the 16 cm is their square boxes\' overlap', [-74.87, -77.38]],
-  ['citadel', 'stair', 'heatPosts', 'by design (CITADEL-POLISH-2, looked at): the shop\'s heat post stands on its terrace, which is the square\'s ring brick; its foot shows at the terrace\'s level', [-33.95, 0.35]],
+  ['citadel', 'stair', 'heatPosts', 'by design (CITADEL-POLISH-2, measured and looked at): the shop\'s heat post stands on its terrace (top 2.74 m), which is the square\'s ring brick: the scan reads 32 cm and 50 cm of its drawn shaft below that top, inside the brick, unseen; its foot shows at the terrace\'s level (captures/citadel-polish2/sheet-fixes.jpg 3)', [-33.95, 0.35]],
   ['citadel', 'inside', 'windsock', 'by design: the glider field\'s sock on its mast', [-102.82, -68]],
   ['citadel', 'wall', 'meshFence', 'by design: the depot gate\'s hinge post beside the fence\'s end post', [-65, -77.3]],
   ['citadel', 'sunk', 'meshFence', 'by design: a fence post planted in the ground', [-65, -77.3]],

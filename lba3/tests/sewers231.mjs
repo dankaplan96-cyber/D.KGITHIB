@@ -204,7 +204,7 @@ check('STAGED the latch knocked off first, before any crank or job (INPUT)', !r.
 r = await ev((C) => { P.enter('sewervault'); const u = P.use(C.x, C.z, { near: 0.8, kind: 's231crank' }); P.settle(); return { u: u.r }; }, CR); s = await said();
 check('STAGED the crank taken before Fosse gave the job: its own line, an item (INPUT)', has(s, /About right for a sluice wheel/) && (await items()).includes('s231_crank') && !(await flags()).s231_job, { r, s });
 r = await ev(() => { P.enter('sewer'); P.talk('fosse'); return P.settle(); }); s = await said();
-check('STAGED Fosse (padlock long off): the job now, no quiet-day lines again, the box key with it (INPUT)', has(s, /two little pirates/) && !has(s, /quiet day/) && has(s, /box key/) && (await flags()).s231_job && (await flags()).s231_bkey, s);
+check('STAGED Fosse (padlock long off): the job now, no quiet-day lines again, the box key with it (INPUT)', has(s, /two little pirates/) && !has(s, /Quiet again/) && has(s, /box key/) && (await flags()).s231_job && (await flags()).s231_bkey, s);
 // a save from before the key box, past the job (no box key): Fosse's next talk gives it
 await ev(() => { delete game.flags.s231_bkey; });
 r = await ev(() => { P.talk('fosse'); return P.settle(); }); s = await said();
@@ -269,7 +269,7 @@ r = await ev((H) => { let q = P.use(H.x, H.z, { near: 1.0, kind: 'swhatch' }); f
 check('?sewers231=old: the hall and the street have nothing of it (no R.s231, no ball target, no locker hit, no quest object, no key box)', r.room === 'sewer' && !r.s231 && r.targets === 0 && r.melee === 'undefined' && !r.q && !r.box, r);
 await said();
 r = await ev((G) => { P.use(G.valve.x, G.valve.z, { near: 0.9, kind: 'swvalve' }); P.talk('fosse'); return Object.keys(game.flags).filter((k) => k.startsWith('s231_')); }, HALL); s = await said();
-check('?sewers231=old: the valve, then Fosse\'s quiet day and padlock as before, no job, no s231_ flag', r.length === 0 && has(s, /quiet day/) && !has(s, /two little pirates/) && (await flags()).sw_works, { r, s });
+check('?sewers231=old: the valve, then Fosse\'s quiet day and padlock as before, no job, no s231_ flag', r.length === 0 && has(s, /Quiet again/) && !has(s, /two little pirates/) && (await flags()).sw_works, { r, s });
 await view('b1-hall-off');
 await views('off');
 
