@@ -170,6 +170,9 @@ const REACH_FACE_274 = 0.17, REACH_MORE_274 = 0.9;
 // button held lights its action there. The list (the four behaviours as one row) opens only from Change Buttons, for
 // rebinding; Done closes it. ?ctl613=old: as before
 const CTL613 = typeof location === 'undefined' || !/[?&]ctl613=old\b/.test(location.search);
+// CH17-COUNTER: a person he is pressed against and looks at keeps the Talk prompt from the next one behind them
+// (decidePick). ?ch17counter=old: as before, the one behind answered
+const CH17COUNTER = typeof location === 'undefined' || !/[?&]ch17counter=old\b/.test(location.search);
 const REACH274 = typeof location === 'undefined' || !/[?&]reach274=old\b/.test(location.search);
 // the states whose shot frames Twinsen on purpose: no see-through silhouette (setState)
 const SIL_OFF = new Set(['dialog', 'cutscene', 'shop']);
@@ -3275,7 +3278,14 @@ class Game {
       // (and another person off to his side: in chapter 8 Safi, walking her round past Brosk's stall, stood 1.3 m straight
       //  ahead of him and Brosk 1.0 m off at 58°; her walker's tie-break and the side penalty gave Brosk "Talk" and E spoke
       //  to him (WORKPLAN d5). Only a clear difference counts: two people about as squarely ahead keep the ranking above)
-      if (faced && best?.kind === 'npc' && best !== faced && fa > aim(best.npc.pos.x, best.npc.pos.z) + 0.25) return faced;
+      // (CH17-COUNTER: aim() is 0 for a point within 0.5 m, "under his feet". A person that close is not: squeezed past
+      //  Ondine behind chapter 17's stall counter, 0.43 m from her and looking straight at her, she read as not faced and
+      //  Grumm, 1.2 m further along the same line, took "Talk" and answered for her. Their real bearing counts here)
+      if (faced && best?.kind === 'npc' && best !== faced) {
+        const bx = best.npc.pos.x - h.pos.x, bz = best.npc.pos.z - h.pos.z, bdd = Math.hypot(bx, bz);
+        const ba = CH17COUNTER && bdd < 0.5 && bdd > 0.1 ? Math.max(0, (bx * Math.sin(h.angle) + bz * Math.cos(h.angle)) / bdd) : aim(best.npc.pos.x, best.npc.pos.z);
+        if (fa > ba + 0.25) return faced;
+      }
       return best;
     })();
     // INTERACT-PICK (P115, the desktop's real-keys play of the opening): the thing the objective is about, in reach and
