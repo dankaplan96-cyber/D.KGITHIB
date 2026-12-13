@@ -1,0 +1,52 @@
+MEASURE built {"ms":2061,"rooms":3,"npcs":238}
+  air citadel felix @felix_warm reach 5.8 cm
+  air citadel dot @dot_warm reach 33.6 cm
+STATE pass: 72 cases in 3 scenes, 61 s probes {"n":204,"meanMs":1.31,"worstMs":21.6,"meanTris":2476}
+  air citadel felix @felix_warm reach 5.8 cm
+  air hamalayi lh_old @old_fire reach 32.2 cm
+STATE evacuation: 59 cases in 3 scenes, 13 s probes {"n":377,"meanMs":1.18,"worstMs":21.6,"meanTris":2054}
+STOOD house zoe @mark (997.68, -2.62) touchWater: nothing at the hands (drawn ahead: a face at -/-/- m, a top nowhere) [pass]
+STOOD citadel zed @zed_ring (-39.82, 46.6) kneelWork: out of reach (drawn ahead: a face at -/-/- m, a top nowhere) [pass]
+STOOD citadel zed @zed_ring2 (-37.35, 23.2) kneelWork: out of reach (drawn ahead: a face at -/-/- m, a top nowhere) [pass]
+STOOD citadel felix @felix_sell (-88.7, 41.3) setDown: nothing ahead (drawn ahead: a face at -/-/- m, a top nowhere) [pass]
+STOOD citadel oda @oda_home (-65.3, 11) tapTurn: out of reach (drawn ahead: a face at 1.12/1.12/1.12 m, a top 0.32 m high at 0.95 m) [pass]
+STOOD citadel maro @maro_home (-46.1, 27.4) tapTurn: out of reach (drawn ahead: a face at 1.1/1.12/1.12 m, a top 0.32 m high at 0.95 m) [pass]
+STOOD citadel maro @maro_pack (-46.1, 27.4) tapTurn: out of reach (drawn ahead: a face at 1.1/1.12/1.12 m, a top 0.32 m high at 0.95 m) [pass]
+STOOD citadel tilde @tilde_home (-66, 41.1) tapTurn: out of reach (drawn ahead: a face at 1.1/1.12/1.12 m, a top 0.32 m high at 0.95 m) [pass]
+STOOD citadel tilde @tilde_pack (-66, 41.1) tapTurn: out of reach (drawn ahead: a face at 1.1/1.12/1.12 m, a top 0.32 m high at 0.95 m) [pass]
+STOOD citadel garrick @gar_draw (-40.94, -5.15) reach: out of reach (drawn ahead: a face at 0.39/-/- m, a top 0.78 m high at 0.35 m) [pass]
+STOOD citadel garrick @gar_water (-38.4, 7.66) potting: nothing at the hands (drawn ahead: a face at 0.73/-/- m, a top 0.59 m high at 0.75 m) [pass]
+STOOD citadel tobb @tobb_quay (-114.12, 38.8) setDown: nothing ahead (drawn ahead: a face at 1.46/-/- m, a top 0.31 m high at 1.15 m) [pass]
+STOOD citadel tobb @tobb_stall (-50.55, -1.55) setDown: nothing ahead (drawn ahead: a face at 1.55/1.55/- m, a top 0.3 m high at 0.85 m) [pass]
+STOOD citadel tobb @tobb_coil (-50.55, -1.55) setDown: nothing ahead (drawn ahead: a face at 1.55/1.55/- m, a top 0.3 m high at 0.85 m) [pass]
+STOOD citadel sefa @sefa_crates (-80.2, 41) tinker: nothing at the hands (drawn ahead: a face at 1.51/-/- m, a top 0.7 m high at 1.55 m) [pass]
+STOOD citadel tibbo @tibbo_bench (-34, 0.7) tinker: nothing at the hands (drawn ahead: a face at -/-/- m, a top nowhere) [pass]
+STOOD citadel gurt @gurt_crates (9, 30.4) setDown: nothing ahead (drawn ahead: a face at -/-/- m, a top nowhere) [pass]
+STOOD citadel gurt @gurt_pallet (7.3, 36.24) setDown: out of reach (drawn ahead: a face at 0.55/-/- m, a top 0.76 m high at 0.55 m) [pass]
+STOOD citadel gurt @gurt_trolley (9.93, 34.98) setDown: out of reach (drawn ahead: a face at 0.55/-/- m, a top 0.66 m high at 0.55 m) [pass]
+STOOD citadel gurt @gurt_cargo (11.75, 45.97) tinker: out of reach (drawn ahead: a face at 0.49/-/- m, a top 0.74 m high at 0.5 m) [pass]
+STOOD citadel zp_tosk @tosk_crates (11.23, 29.84) setDown: nothing ahead (drawn ahead: a face at 1.78/-/- m, a top 0.55 m high at 0.95 m) [pass]
+STOOD citadel pema @pema_hose (0.61, 42.03) kneelWork: out of reach (drawn ahead: a face at -/-/- m, a top nowhere) [pass]
+STOOD desert sc_pupa @a_water (3343.6, -72.9) kneelWork: out of reach (drawn ahead: a face at -/-/- m, a top nowhere) [pass]
+STOOD desert pl_trader @baz_pots (3323.75, -5.52) setDown: out of reach (drawn ahead: a face at 0.52/0.83/- m, a top 0.92 m high at 0.3 m) [pass]
+STOOD desert pl_fitter @fit_spout (3322.78, -2.16) touchWater: out of reach (drawn ahead: a face at 0.39/1.4/1.43 m, a top 0.5 m high at 0.4 m) [pass]
+STOOD citadel tim @crate (-112.76, 45.04) pickup: out of reach (drawn ahead: a face at -/-/- m, a top nowhere) [evacuation]
+STOOD citadel lulu @kneel (-119, 43.2) kneelWork: out of reach (drawn ahead: a face at -/-/- m, a top nowhere) [evacuation]
+STOOD citadel farmer1 @rows (-47.6, 31.2) kneelWork: out of reach (drawn ahead: a face at -/-/- m, a top nowhere) [evacuation]
+STOOD citadel farmer2 @rows (-32, 46) kneelWork: out of reach (drawn ahead: a face at 0.34/-/- m, a top 0.61 m high at 0.3 m) [evacuation]
+STOOD citadel farmer3 @rows (-57.8, 53.4) kneelWork: out of reach (drawn ahead: a face at -/-/- m, a top nowhere) [evacuation]
+STOOD hamalayi lh_grum @grum_cart (4283.71, 2.69) tinker: out of reach (drawn ahead: a face at -/-/- m, a top 0.92 m high at 0.6 m) [evacuation]
+OFFENDER feet citadel tobb @tobb_stall (-50.55, -1.55) setDown: stood down feet 12.0/0.4 cm [pass]
+OFFENDER feet citadel tobb @tobb_coil (-50.55, -1.55) setDown: stood down feet 11.7/0.1 cm [pass]
+MEASURE cases {"states":2,"pagesDied":0,"measured":131,"distinct":86,"byAnim":{"touchWater":[4,0],"kneelWork":[16,0],"tinker":[15,0],"setDown":[14,0],"wipe":[10,0],"tapTurn":[8,0],"reach":[17,3],"potting":[1,0],"pickup":[1,0]},"ownBody":10,"warming":6,"stoodDown":31,"onAThing":42,"afterAStepUp":5,"handLimitCm":5,"footLimitCm":6}
+MEASURE offenders {"hands":0,"feet":2,"worstCm":0}
+PASS the sweep found the people at work (hundreds of stops over the chapters; a part of it — STATES, ONLY — its share) 
+PASS no hand works on air: every working hand within 5 cm of a real surface at its contact 
+FAIL feet on the ground: every standing worker's soles within 6 cm of it ["citadel tobb @tobb_stall (-50.55, -1.55) setDown: stood down feet 12.0/0.4 cm [pass]","citadel tobb @tobb_coil (-50.55, -1.55) setDown: stood down feet 11.7/0.1 cm [pass]"]
+--- verdict (tests/README.md "Reading a verdict") ---
+functional: 2 passed, 1 failed
+errors:     none
+resources:  no required file missing, 0 optional
+visual:     0 capture(s) written for review, not judged here
+VERDICT: FAIL (1 functional)
+1 FAILED
