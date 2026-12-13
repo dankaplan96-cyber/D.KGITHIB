@@ -1,0 +1,202 @@
+// DESERT-BREAK (docs/world-polish.md "Desert Island", FEEDBACK-REGISTRY row 343): the breaker's pass over the whole Desert
+// Island after DESERT-POLISH-1…4, played as a hostile player would, by the game's own movement where a walk is meant (the
+// player harness holds the keys) and by reading the built island where a look is meant. On by default; ?desertbreak=old.
+//   A  the Hacienda bar's roof: the old wise man's feet on the deck he stands on (he read 0.53 m under the bar's one box
+//      to its parapet's top); talked to from the path below; the parapet a wall of its own, a step from the deck
+//   B  the School valley north of the cemetery: no sand face there steeper than he walks (it rose 1.55-1.7 a metre from
+//      the low strip at x -5…-3, z -9…-8); walked up from the strip by held keys, no stuck point
+//   C  the café and the bazaar: the follow camera by held keys along the café's front (east), out of the bazaar (south)
+//      and out from the café's counter (south): it keeps its distance where nothing stands behind him; the bazaar's
+//      canvases fade while they cut the line to him; the trestles' solid unchanged
+//   D  every door into a room on the island, both ways, from just outside it: in, out on open ground he can walk from,
+//      and straight back in (the post's cabins are the story's: the guard and the storm, not judged here)
+//   E  the new things' old saves: every solid the polish passes added that a save could stand in is answered by the
+//      island's saneSpot, or is a deck he stands on; Save & quit on the eased bank, under the café's awning, then
+//      Continue through the real reload: there, on the floor, walking
+//   F  death in the square, Retry: alive on the island, walking
+//   G  second visits: the pump freed (chapter 4), chapter 5 (fixture base-07) and the late Desert (base-13-desert), the core chapter (base-15: Sefna steps to her line on the slope):
+//      everyone present stands on the ground or floor under them, nobody inside a solid
+//   H  ?desertbreak=old: as before (the sage 0.53 m under, the valley's faces, the bazaar's canvases in the batch)
+// A stuck point is Up held with under 5 cm of progress in 0.5 s. Automated runtime only (SwiftShader).
+import { launch, open, menu, done, checker, quitAndKeep } from './lib/boot.mjs';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+const { check } = checker();
+let { browser, context, page } = await launch();
+const ev = (f, a) => page.evaluate(f, a);
+const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'dbrk-'));
+const FIX = (n) => JSON.parse(fs.readFileSync(fileURLToPath(new URL(`./fixtures/campaign/${n}.save.json`, import.meta.url)), 'utf8')).origins.flatMap((o) => o.localStorage).find((kv) => kv.name === 'lba3_save_v1').value;
+const CH4 = () => { const G = game; P.settle();
+  Object.assign(G.flags, { prologueDone: true, intro: true, chapter: 1, chapterKey: 'project', c1_started: true, c1_done: true, c1_radio: true, c1_veskGone: true, c1_plan: true });
+  G.hero.hasBall = true; G.story.nextChapter(); P.settle();
+  Object.assign(G.flags, { c2_plan: true, c2_planBack: true, c2_okuOK: true, c2_cog: true, c2_cyl: true, c2_key: true, c2_broadcast: true, c2_shield: true, c2_veskDown: true });
+  G.story.cur.toShell(); P.settle(); G.step(1.5); P.settle();
+  G.enterRoom('desert', { x: 3400 - 104, z: 4, a: Math.PI / 2 }, true); for (let i = 0; i < 80 && G.trans; i++) G.step(0.05); G.step(1); P.settle(); };
+const HELP = () => {
+  const G = game, O = 3400, S = (window.__db = window.__db || { stuck: [], win: [] });
+  if (!G.__dbstep) {
+    const step0 = G.step.bind(G); G.__dbstep = true;
+    G.step = (dt) => { step0(dt);
+      const h = G.hero, up = G.input.keys.has('ArrowUp') && G.state === 'play' && !G.trans;
+      if (!up) { S.win.length = 0; return; }
+      S.win.push({ t: G.time, x: h.pos.x, z: h.pos.z });
+      while (S.win.length > 1 && S.win[S.win.length - 1].t - S.win[0].t > 0.5) S.win.shift();
+      const a = S.win[0], b = S.win[S.win.length - 1];
+      if (b.t - a.t >= 0.48 && Math.hypot(b.x - a.x, b.z - a.z) < 0.05) { S.stuck.push({ room: G.room?.id, x: +(b.x - O).toFixed(1), z: +b.z.toFixed(1) }); S.win.length = 0; }
+    };
+  }
+  window.db = {
+    R: () => G.rooms.desert,
+    at: () => [+(G.hero.pos.x - O).toFixed(2), +G.hero.pos.y.toFixed(2), +G.hero.pos.z.toFixed(2)],
+    place: (x, z, a = 0) => { const h = G.hero; h.pos.set(O + x, G.physics.groundAt(O + x, z, 40), z); h.angle = a; h.vy = 0; h.onGround = true; G.step(0.3); P.settle(); },
+    onFloor: () => { const h = G.hero; return Math.abs(h.pos.y - G.physics.groundAt(h.pos.x, h.pos.z, h.pos.y + 1)) < 0.6; },
+    // can he step away? 8 directions, 0.3 m each, by the game's own move rule from where he stands
+    free: () => { const H = G.hero, p = H.pos.clone(); let ok = 0;
+      for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4, act = { pos: p.clone(), radius: H.radius || 0.35, onGround: true }; for (let s = 0; s < 3; s++) G.physics.move(act, Math.sin(a) * 0.1, Math.cos(a) * 0.1); if (Math.hypot(act.pos.x - p.x, act.pos.z - p.z) > 0.15) ok++; }
+      return ok; },
+    // a walk by held keys from (x, z) facing a for t s: the camera's distance to his head each frame
+    camWalk: (x, z, a, t = 2.5) => { const H = G.hero, CR = G.camRig; db.place(x, z, a); CR.setMode?.('follow'); if (CR.lba) CR.lba.init = false; if (CR.ch) CR.ch.init = false;
+      for (let i = 0; i < 25; i++) G.step(0.1);
+      const dist = () => { const c = G.camera.position; return Math.hypot(c.x - H.pos.x, c.y - H.pos.y - 1.5, c.z - H.pos.z); };
+      const settled = dist(); let min = 1e9, under = 0, n = 0, fadeMin = 1;
+      const aws = [0, 1].map((i) => G.rooms.desert.group.getObjectByName('bazaar awning ' + i)).filter(Boolean);
+      G.input.keys.add('ArrowUp'); for (let i = 0; i < t * 30; i++) { G.step(1 / 30); const d = dist(); min = Math.min(min, d); if (d < 5) under++; n++; for (const m of aws) fadeMin = Math.min(fadeMin, m.material.opacity ?? 1); } G.input.keys.delete('ArrowUp');
+      for (let i = 0; i < 10; i++) G.step(0.1);
+      return { settled: +settled.toFixed(2), min: +min.toFixed(2), under: +(under / n).toFixed(2), fadeMin: aws.length ? +fadeMin.toFixed(2) : null }; },
+    // the steepest rise between neighbouring points of the terrain's 1 m grid over a rect (desert-local)
+    steep: (x0, x1, z0, z1) => { const T = G.physics.terrain; let m = 0, at = null;
+      for (let x = x0; x <= x1; x++) for (let z = z0; z <= z1; z++) { const h = T.heightAt(O + x, z); for (const [dx, dz] of [[1, 0], [0, 1]]) { const s = Math.abs(T.heightAt(O + x + dx, z + dz) - h); if (s > m) { m = s; at = [x, z, dx ? 'x' : 'z']; } } }
+      return { max: +m.toFixed(2), at }; },
+    feet: () => { const out = [];
+      for (const n of G.npcs) { if (!n.present || !n.pos || Math.abs(n.pos.x - O) > 160 || Math.abs(n.pos.z) > 160) continue;
+        const g = G.physics.groundAt(n.pos.x, n.pos.z, n.pos.y + 1.2);
+        out.push({ id: n.def.id, at: [+(n.pos.x - O).toFixed(1), +n.pos.z.toFixed(1)], feet: +(n.pos.y - g).toFixed(2), inside: G.physics.blockedAt(n.pos.x, n.pos.z, n.pos.y, 0.05) }); }
+      return out; },
+  };
+};
+const boot = async (q = '') => { await open(page, '?nocine' + q); await menu(page, 'new'); await ev(CH4); await ev(HELP); };
+const fixture = async (name, q = '') => {
+  await open(page, '?nocine' + q); await ev((v) => localStorage.setItem('lba3_save_v1', v), FIX(name)); await open(page, '?nocine' + q); await menu(page, 'continue');
+  await ev(HELP);
+  return ev(() => { const G = game; P.settle(); const from = G.room?.id;
+    if (G.room?.id !== 'desert') { G.enterRoom('desert', { x: 3400 - 104, z: 4, a: Math.PI / 2 }, true); for (let i = 0; i < 80 && G.trans; i++) G.step(0.05); }
+    for (let i = 0; i < 30; i++) G.step(0.1); P.settle(); return { from, ch: G.flags.chapterKey, room: G.room?.id }; });
+};
+const badFeet = (list) => list.filter((q) => Math.abs(q.feet) > 0.08 || q.inside);
+
+// ============================================================ A: the Hacienda bar's roof and its old wise man
+await boot();
+const a = await ev(() => { const G = game, O = 3400, w = G.npcs.find((n) => n.def.id === 'wiseman'), H = db.R().hacienda;
+  const g = w ? G.physics.groundAt(w.pos.x, w.pos.z, w.pos.y + 1.2) : null;
+  // the bar's solids under its roof: the deck and its four parapet walls
+  const roofCols = G.physics.colliders.filter((c) => c.enabled && Math.abs(c.x - (O + 52.4)) < 2.4 && Math.abs(c.z + 118.2) < 3.9 && c.top > H.roofY - 0.2).map((c) => +(c.top - H.roofY).toFixed(2));
+  const t = P.talk('wiseman');
+  return { present: !!w?.present, feet: w ? +(w.pos.y - g).toFixed(2) : null, roofCols, talk: t.r, heroY: +(G.hero.pos.y - H.gy).toFixed(2) }; });
+check('A the Hacienda bar\'s old wise man stands on the roof\'s deck (his feet on the support under him), the parapet its own walls a step over the deck; talked to from the path below', a.present && Math.abs(a.feet) < 0.05 && a.roofCols.filter((v) => Math.abs(v) < 0.02).length === 1 && a.roofCols.filter((v) => v > 0.45 && v < 0.55).length === 4 && a.talk === 'talked' && a.heroY < 1, a);
+
+// ============================================================ B: the School valley north of the cemetery
+const b = await ev(() => { const G = game, out = {};
+  out.strip = db.steep(-6, 0, -11, -5);      // (the low strip and the bank over it, the hump west of the path)
+  out.face = db.steep(-5.5, -2.5, -9.5, -7.5);
+  // walked up the bank from the strip, north, by held keys; then from the bank back down south to the path
+  db.place(-4.0, -9.6, 0); const n0 = window.__db.stuck.length;
+  G.input.keys.add('ArrowUp'); G.step(2.5); G.input.keys.delete('ArrowUp'); G.step(0.3); out.up = db.at();
+  G.hero.angle = Math.PI; G.input.keys.add('ArrowUp'); G.step(2.5); G.input.keys.delete('ArrowUp'); G.step(0.3); out.down = db.at();
+  out.stuck = window.__db.stuck.slice(n0);
+  return out; });
+// (this frame's +z is the School's north (desertpolish1.js); "up the bank" is toward +z from the strip at z -9.6)
+check('B the School valley north of the cemetery: no sand face over the walkable slope (1.1) on the strip and the bank over it; walked up the bank from the strip and back down by held keys, no stuck point', b.strip.max <= 1.1 && b.face.max <= 1.1 && b.up[2] > -8.6 && b.down[2] < b.up[2] - 1 && b.stuck.length === 0, b);
+
+// ============================================================ C: the café and the bazaar, the follow camera by held keys
+const c = await ev(() => { const G = game;
+  const out = { counterSouth: db.camWalk(-80.7, -3.2, 0), frontEast: db.camWalk(-82.0, -3.0, Math.PI / 2), bazaarSouth: db.camWalk(-77.0, -3.5, 0), frontWest: db.camWalk(-76.0, -3.3, -Math.PI / 2) };
+  const R = db.R(); out.awnings = [0, 1].map((i) => !!R.group.getObjectByName('bazaar awning ' + i));
+  out.trestles = G.physics.colliders.some((q) => q.enabled && q.noStand && q.seeThrough && q.camSkip && Math.abs(q.z + 4.6) < 0.05 && q.top > 6.9 && q.hw > 1.5);
+  return out; });
+console.log('INFO CAM', JSON.stringify(c));
+check('C the follow camera at the café and the bazaar (by held keys): along the café\'s front and out of the bazaar it keeps 6 m or more from his head (it fell to 3.4 and 3.2 m); out from the café\'s counter, with the café behind him, under 5 m for at most half the walk (it stayed in for 97%)', c.frontEast.min >= 6 && c.bazaarSouth.min >= 6 && c.frontWest.min >= 6 && c.counterSouth.under <= 0.5, c);
+check('C2 the bazaar\'s canvases their own meshes, fading while they cut the line to him; the trestles\' solid as before', c.awnings.every(Boolean) && c.trestles, { awnings: c.awnings, trestles: c.trestles });
+
+// ============================================================ D: every door into a room, both ways
+const DOORS = [['schoolfoyer', 4.1, -2.4], ['ih_house_s40', -41.8, -38.6], ['ih_s28', 1.0, -17.5], ['ih_hacienda', 57.6, -119.7], ['ih_kesh_house0', -58.6, -3.1], ['ih_kesh_house1', -59.1, 8.9],
+  ['ih_kesh_house2', -50.6, 10.8], ['ih_kesh_house3', -35.6, 10.2], ['ih_kesh_house4', -51.1, -14.0], ['buhall', 35.0, 53.1], ['esmerbase', -23.5, -77.3], ['esmerhangar', -14.0, -77.8]];
+const d = await ev((DOORS) => { const G = game, out = [];
+  for (const [room, x, z] of DOORS) {
+    if (G.room?.id !== 'desert') P.enter('desert');
+    db.place(x, z, 0);
+    const r = { room }; P.enter(room); r.in = G.room?.id === room; r.inFree = db.free();
+    P.enter('desert'); r.out = G.room?.id === 'desert'; r.outAt = db.at(); r.outFree = db.free(); r.outFloor = db.onFloor();
+    P.enter(room); r.again = G.room?.id === room; P.enter('desert');
+    out.push(r);
+  }
+  return out; }, DOORS);
+const dBad = d.filter((q) => !q.in || !q.out || !q.again || q.inFree < 5 || q.outFree < 5 || !q.outFloor);
+check(`D every door into a room on the island (${DOORS.length}), from just outside it: in, out on open ground he walks from, straight back in`, dBad.length === 0, dBad.length ? dBad : d.map((q) => q.room));
+
+// ============================================================ E: old saves; Save & quit, Continue
+const e1 = await ev(() => { const G = game, O = 3400, R = db.R(), out = [];
+  // the solids the polish passes added (each pass's own list) and the new places' bodies: an old save standing where one
+  // stands now is answered by the island's saneSpot with open ground
+  const pts = [...(R.dp1?.solids || []), ...(R.dp2?.solids || []), ...(R.dp3?.solids || []), ...(R.dp4?.solids || [])].map((s) => [s.x, s.z]);
+  for (const [x, z] of pts) {
+    const s = R.saneSpot({ x: O + x, z, a: 0 });
+    const p = s || { x: O + x, z };
+    const clear = !!s && G.onRoomFloor(R, p) && !G.physics.blockedAt(p.x, p.z, G.physics.groundAt(p.x, p.z), 0.3);
+    out.push({ at: [+x.toFixed(1), +z.toFixed(1)], answered: !!s, clear });
+  }
+  return { n: out.length, bad: out.filter((q) => !q.clear) }; });
+check('E1 an old save standing where any polish pass\'s new solid stands now is moved to open ground (the island\'s saneSpot)', e1.n > 10 && e1.bad.length === 0, e1);
+const e2 = [];
+for (const [x, z, a] of [[-4.0, -8.0, Math.PI], [-80.7, -2.6, Math.PI]]) {
+  await ev(([x, z, a]) => db.place(x, z, a), [x, z, a]);
+  await quitAndKeep(page, context, path.join(TMP, 'k.json')); await open(page, '?nocine'); await menu(page, 'continue'); await ev(HELP);
+  e2.push(await ev(([x, z]) => { const G = game; P.settle(); for (let i = 0; i < 20; i++) G.step(0.1); P.settle(); const at = db.at();
+    return { room: G.room?.id, at, off: +Math.hypot(at[0] - x, at[2] - z).toFixed(2), onF: db.onFloor(), free: db.free() }; }, [x, z]));
+}
+check('E2 Save & quit on the eased bank and under the café\'s awning, then Continue (the real reload): there, on the floor, free to walk', e2.every((q) => q.room === 'desert' && q.off < 1.0 && q.onF && q.free >= 6), e2);
+
+// ============================================================ F: death in the square, Retry
+await ev(() => { db.place(-78.0, 2.6, Math.PI); const G = game; G.save(false); const h = G.hero; h.clovers = 0; h.invuln = 0; h.damage(99); for (let i = 0; i < 120 && G.state === 'play'; i++) G.step(1 / 30); });
+const dead = await ev(() => game.state);
+{ const reloaded = page.waitForEvent('load', { timeout: 300000 });
+  await page.click('#gameover [data-act="retry"]', { timeout: 60000 }); await reloaded;
+  await page.waitForFunction(() => window.game && document.querySelector('#loading').classList.contains('hidden') && !window.game.preparing && window.game.state === 'play', null, { timeout: 300000 });
+  await page.evaluate(() => { game.testFreeze = true; });
+  await page.addScriptTag({ path: fileURLToPath(new URL('./lib/player.js', import.meta.url)) }); await ev(HELP); }
+const f = await ev(() => { const G = game; P.settle(); const r = P.go(3400 - 78.0, 3.4, { tol: 0.7 }); return { dead: G.hero.dead, room: G.room?.id, onF: db.onFloor(), walk: r.r }; }).catch((err) => ({ err: String(err) }));
+check('F death in the square, then Retry: back on the island, alive, walking', dead === 'gameover' && f.room === 'desert' && !f.dead && f.onF && f.walk === 'arrived', { dead, f });
+const stuck = await ev(() => window.__db.stuck);
+check('no stuck point on any held-key walk', stuck.length === 0, { stuck });
+
+// ============================================================ G: second visits
+const g = {};
+g.wet = await ev(() => { const G = game; Object.assign(G.flags, { c4_pump: true, c4_gear1: true, c4_brosk: true }); G.story.applyFlags?.(); for (let i = 0; i < 20; i++) G.step(0.1); P.settle();
+  return { phase: db.R().dp4?.phase, bad: db.feet().filter((q) => Math.abs(q.feet) > 0.08 || q.inside), n: db.feet().length, cam: db.camWalk(-82.0, -3.0, Math.PI / 2) }; });
+await browser.close();
+({ browser, context, page } = await launch());
+for (const fx of ['base-07', 'base-13-desert']) {
+  const s = await fixture(fx);
+  const r = await ev(() => { const l = db.feet(); return { n: l.length, bad: l.filter((q) => Math.abs(q.feet) > 0.08 || q.inside), sage: l.find((q) => q.id === 'wiseman') ?? null }; });
+  g[fx] = { ...s, ...r };
+}
+{ // the core chapter's Kesh (base-15): Sefna at her washing line steps to the sheet on the slope, seen from close by
+  const s = await fixture('base-15');
+  const r = await ev(() => { const G = game, O = 3400, n = G.npcs.find((q) => q.def.id === 'pl_wash'); const H = G.hero; H.pos.set(O - 64, G.physics.groundAt(O - 64, -18.7, 40), -18.7); H.angle = Math.PI / 2; H.onGround = true;
+    let worst = 0; for (let i = 0; i < 24; i++) { G.step(0.25); if (n?.present) worst = Math.max(worst, Math.abs(n.pos.y - G.physics.groundAt(n.pos.x, n.pos.z, n.pos.y + 1.2))); }
+    const l = db.feet(); return { n: l.length, bad: l.filter((q) => Math.abs(q.feet) > 0.08 || q.inside), sefna: n ? { stop: n.stop?.id, at: [+(n.pos.x - O).toFixed(2), +n.pos.z.toFixed(2)], worst: +worst.toFixed(3) } : null }; });
+  g['base-15'] = { ...s, ...r };
+}
+console.log('INFO G', JSON.stringify(g));
+check('G second visits (the pump freed; chapter 5, base-07; the late Desert, base-13-desert; the core chapter, base-15, Sefna stepping to her line on the slope): everyone present on the island stands on the ground or floor under them, nobody inside a solid; the café\'s front keeps its camera', g.wet.phase && g.wet.bad.length === 0 && g.wet.cam.min >= 6 && (g['base-15'].sefna?.worst ?? 1) < 0.05 && ['base-07', 'base-13-desert', 'base-15'].every((k) => g[k].room === 'desert' && g[k].n > 0 && badFeet(g[k].bad).length === 0), g);
+await browser.close();
+
+// ============================================================ H: ?desertbreak=old
+({ browser, context, page } = await launch());
+await boot('&desertbreak=old');
+const h = await ev(() => { const G = game, w = G.npcs.find((n) => n.def.id === 'wiseman'), g = G.physics.groundAt(w.pos.x, w.pos.z, w.pos.y + 1.2), R = db.R();
+  return { feet: +(w.pos.y - g).toFixed(2), face: db.steep(-5.5, -2.5, -9.5, -7.5), awnings: [0, 1].map((i) => !!R.group.getObjectByName('bazaar awning ' + i)), bazaarSouth: db.camWalk(-77.0, -3.5, 0) }; });
+check('H ?desertbreak=old: as before (the sage 0.53 m under the bar\'s box, the valley\'s face over 1.5 a metre, the bazaar\'s canvases in the batch, its camera pulled in)', Math.abs(h.feet + 0.53) < 0.03 && h.face.max > 1.5 && h.awnings.every((v) => !v) && h.bazaarSouth.min < 5, h);
+await browser.close();
+done();
