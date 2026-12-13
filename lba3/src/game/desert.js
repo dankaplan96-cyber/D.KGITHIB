@@ -2037,6 +2037,17 @@ export function* buildDesertSteps(scene, physics) {
   { const s2 = R.saneSpot; R.saneSpot = (at) => s2(at) || dp3SaneSpot(R, at, ox, oz); }
   buildPolish4({ R, B, col, H, W, group });   // (DESERT-POLISH-4, desertpolish4.js: the kerb, Baldino's letter box, the hatch, the washing line, the School's graves)
   { const s3 = R.saneSpot; R.saneSpot = (at) => s3(at) || dp4SaneSpot(R, at, ox, oz); }
+  // DESERT-BREAK (FEEDBACK-REGISTRY row 343): each pass moves an old save that stands within 0.45-0.5 m of one of its
+  // solids to that pass's nearest open spot, and the island has four of those for DP1: a save a metre in front of the
+  // café's counter, by a table, loaded 7.2 m away in the square. A spot outside every solid's own box, on the ground
+  // with nothing stood on it and room for him there, is kept where it was saved. Inside a box (behind the bazaar's
+  // trestles, in a wall), as before. `?desertbreak=old`: the margin alone decides.
+  if (DBRK) { const s4 = R.saneSpot, lists = () => [R.dp1, R.dp2, R.dp3, R.dp4].flatMap((L) => L?.solids || []);
+    R.saneSpot = (at) => { const s = s4(at); if (!s) return s;
+      const x = at.x - ox, z = at.z - oz;
+      if (lists().some((q) => Math.abs(x - q.x) < q.hw + 0.05 && Math.abs(z - q.z) < q.hd + 0.05)) return s;
+      const lo = physics.groundAt(at.x, at.z, physics.terrain.heightAt(at.x, at.z) + 0.6), hi = physics.groundAt(at.x, at.z);
+      return hi - lo > 0.3 || physics.blockedAt(at.x, at.z, lo, 0.45) ? s : null; }; }
   plantShrubs();   // (TREES-1: every building registered now)
   placeRocks();   // (CLOUD_ORDERS 13: the rocks and the new scree, likewise)
   // (DOORS-1: Kesh's houses and the post's cabins say "Locked." where they lead nowhere; Tarra's door and the
