@@ -1,6 +1,6 @@
 
 === chapter 3 (zeelich) fixture base-05 — t+0 s
-loaded: {"key":"zeelich","n":3,"room":"zeelich","outdoor":true,"state":"play","ms":24262,"areasMs":23904,"held":""}
+loaded: {"key":"zeelich","n":3,"room":"zeelich","outdoor":true,"state":"play","ms":26244,"areasMs":25820,"held":""}
 INFO [props613] zeelich kit pieces placed: 310, code-built in their place (kit not there yet): {}
 PASS ch03 MENU 
       {"st":"pause","missing":[],"bench":[],"rows":8,"back":"pause","after":"play"}
@@ -24,11 +24,11 @@ PASS ch03 PEOPLES
 PASS ch03 TALKS 
       []
 PASS ch03 SCENE 
-      {"trigger":{"r0":"ok","state":"play","mid":[null,null],"end":[1,1]},"opening":{"pre":{"live":false,"why":"scene:dialog","state":"play","trans":false,"cutscene":false,"cine":false,"log":[{"why":"scene:dialog","t":64.22,"end":65.72,"deferred":false},{"why":"scen
+      {"trigger":{"r0":"ok","state":"play","mid":[null,null],"end":[1,1]},"opening":{"pre":{"live":false,"why":"scene:dialog","state":"play","trans":false,"cutscene":false,"cine":false,"log":[{"why":"scene:dialog","t":64.25,"end":65.75,"deferred":false},{"why":"scen
 
-=== chapter 9 (council) fixture base-12 — t+83 s
+=== chapter 9 (council) fixture base-12 — t+86 s
 INFO [props613] zeelich kit pieces placed: 515, code-built in their place (kit not there yet): {"138desert:tentSand":1,"138desert:stool":4,"138desert:sampleTray":1,"138desert:campCrate":4,"138desert:pickaxe":1,"138desert:shovel":1,"138desert:awning":2,"138desert:awningBlue":1,"138desert:tentSage":1,"138desert:lanternPost":3,"138desert:tarpHeap":1,"138desert:drumRed":2,"138desert:drumBlue":1,"138desert:oldCrate":10,"138hamalayi:pack":1}
-loaded: {"key":"council","n":9,"room":"zeelich","outdoor":true,"state":"play","ms":219,"areasMs":null,"held":""}
+loaded: {"key":"council","n":9,"room":"zeelich","outdoor":true,"state":"play","ms":244,"areasMs":null,"held":""}
 INFO [props613] council kit pieces placed: 515, code-built in their place (kit not there yet): {"138desert:tentSand":1,"138desert:stool":4,"138desert:sampleTray":1,"138desert:campCrate":4,"138desert:pickaxe":1,"138desert:shovel":1,"138desert:awning":2,"138desert:awningBlue":1,"138desert:tentSage":1,"138desert:lanternPost":3,"138desert:tarpHeap":1,"138desert:drumRed":2,"138desert:drumBlue":1,"138desert:oldCrate":10,"138hamalayi:pack":1}
 PASS ch09 MENU 
       {"st":"pause","missing":[],"bench":[],"rows":8,"back":"pause","after":"play"}
@@ -40,7 +40,7 @@ N/A  ch09 EPICK: no objective star's thing in reach here (1 star(s) within 260 m
 PASS ch09 LAMPS 
       {"area":"zeelich","noonLit":[],"noonGlass":[],"noonShown":[],"keptByDay":[],"otherGlows":["?#ff3020:0.766","?#ff3020:0.835","?#30c8f0:0.690","?#802010:0.078"],"lampGlass":300,"night":{"lit":73,"glass":6}}
 PASS ch09 WALK 
-      {"n":14,"near":53.1,"shake":0,"big":0,"at":[]}
+      {"n":14,"near":54.1,"shake":0,"big":0,"at":[]}
 N/A  ch09 TROUGH: no brick edge with land a step up beyond it here (213 boxes)
 N/A  ch09 BANK: zeelich: no terrain
 PASS ch09 STUCK 
@@ -52,9 +52,9 @@ PASS ch09 PEOPLES
 PASS ch09 TALKS 
       []
 PASS ch09 SCENE 
-      {"trigger":{"r0":"ok","state":"play","mid":[null,null],"end":[1,1]},"opening":{"pre":{"live":false,"why":"scene:dialog","state":"play","trans":false,"cutscene":false,"cine":false,"log":[{"why":"scene:dialog","t":142.73,"end":144.23,"deferred":false},{"why":"sc
+      {"trigger":{"r0":"ok","state":"play","mid":[null,null],"end":[1,1]},"opening":{"pre":{"live":false,"why":"scene:dialog","state":"play","trans":false,"cutscene":false,"cine":false,"log":[{"why":"scene:dialog","t":142.77,"end":144.27,"deferred":false},{"why":"sc
 
---- FEEDBACK-GUARD per chapter (automated runtime only, SwiftShader; the defaults; 100 s) ---
+--- FEEDBACK-GUARD per chapter (automated runtime only, SwiftShader; the defaults; 103 s) ---
 ch  key          MENU    EN      TALKSIL EPICK   LAMPS   WALK    TALKS   TROUGH  BANK    STUCK   TALKVIEWSCENE   PEOPLES 
  3  zeelich      PASS    PASS    PASS    N/A     PASS    PASS    PASS    N/A     N/A     PASS    PASS    PASS    PASS    
  9  council      PASS    PASS    PASS    N/A     PASS    PASS    PASS    N/A     N/A     PASS    PASS    PASS    PASS    
@@ -65,7 +65,3 @@ resources:  no required file missing, 0 optional
 visual:     0 capture(s) written for review, not judged here
 VERDICT: PASS
 ALL PASSED
-
-real	1m40.166s
-user	0m6.125s
-sys	0m2.658s

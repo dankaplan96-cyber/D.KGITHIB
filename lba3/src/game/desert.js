@@ -2050,8 +2050,9 @@ export function* buildDesertSteps(scene, physics) {
     R.saneSpot = (at) => { const s = s4(at); if (!s) return s;
       const x = at.x - ox, z = at.z - oz;
       if (lists().some((q) => Math.abs(x - q.x) < q.hw + 0.05 && Math.abs(z - q.z) < q.hd + 0.05)) return s;
-      const lo = physics.groundAt(at.x, at.z, physics.terrain.heightAt(at.x, at.z) + 0.6), hi = physics.groundAt(at.x, at.z);
-      if (hi - lo > 0.3 || physics.blockedAt(at.x, at.z, lo, 0.45)) return s;
+      // (where the load puts him: Game.onRoomFloor, the highest surface there; on the sand itself, not on a thing's top)
+      const lo = physics.groundAt(at.x, at.z), terr = physics.terrain.heightAt(at.x, at.z);
+      if (Math.abs(lo - terr) > 0.3 || physics.blockedAt(at.x, at.z, lo, 0.45)) return s;
       // (and he walks off it: of 8 ways, 6 or more take him 0.2 m in four short steps; a corner between two solids is answered)
       let ways = 0; for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4, act = { pos: new THREE.Vector3(at.x, lo, at.z), radius: globalThis.game?.hero?.radius ?? 0.45, onGround: true, vy: 0 };
         for (let i = 0; i < 4; i++) physics.move(act, Math.sin(a) * 0.1, Math.cos(a) * 0.1); if (Math.hypot(act.pos.x - at.x, act.pos.z - at.z) > 0.2) ways++; }
