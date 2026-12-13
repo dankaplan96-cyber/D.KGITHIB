@@ -156,14 +156,14 @@ const C2 = await ev(() => { const G = game, { M } = window.__brk, S = M.STEPS, o
   return out; });
 check('C2b the cheek walls beside the top flight: not walked through from the plateau; the landing left round their end', C2.cheek.every((q) => q.go === 'arrived' && !q.through) && C2.round.every((r) => r === 'arrived') && C2.corner.r === 'arrived', { cheek: C2.cheek, round: C2.round, corner: C2.corner });
 check('C2 the School steps: down at a run and back up; held and jumped sideways from a middle tread: kept on them or able to walk back', C2.top.r === 'arrived' && C2.downRun.r === 'arrived' && C2.up.r === 'arrived' && C2.side.every((q) => q.back === 'arrived'), C2);
-const C3 = await ev(() => { const out = [];
+const C3 = await ev((DP4OLD) => { const out = [];
   // round the outside of the cemetery, behind the café and the bazaar, under the arch: reached or refused, then back to open ground
   for (const [name, x, z] of [['outside the cemetery, south-west', -10.4, -20.8], ['outside, south-east', -1.8, -20.6], ['outside, north-east', -1.9, -12.2], ['outside, north-west', -10.3, -12.6],
     ['behind the café (west)', -83.4, -4.4], ['behind the bazaar', -77.0, -6.9], ['between the café and the bazaar', -78.7, DP4OLD ? -5.8 : -3.7], ['by the fountain\'s back', -78.6, -3.0], ['under the arch, by its north pillar', -74.5, 0.8], ['under the arch, by its south pillar', -74.5, 6.4]]) {
     const r = B.go(x, z, { tol: 0.5, maxT: 90, note: name }); const back = B.go(name.includes('cemetery') || name.includes('outside') ? -6.3 : -78.0, name.includes('cemetery') || name.includes('outside') ? -16.2 : 3.0, { maxT: 200 });
     out.push({ name, r: r.r, at: r.at, back: back.r });
   }
-  return out; });
+  return out; }, DP4OLD);
 check('C3 the perimeter: round the cemetery outside, behind the café and the bazaar, under the arch: every spot left again on foot', C3.every((q) => q.back === 'arrived'), C3);
 
 const C4 = await ev(() => { const G = game, { M } = window.__brk, K = M.CAFE, cx = (K.x0 + K.x1) / 2 + 0.3, r = G.hero.radius;

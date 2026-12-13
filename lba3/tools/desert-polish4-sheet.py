@@ -1,7 +1,7 @@
-# DESERT-POLISH-4 review sheet (python3 PIL), from tests/desert-polish4-scan.mjs (over-*.png) and
+# DESERT-POLISH-4 review sheet (python3 PIL), from tests/desert-polish4-scan.mjs (over-*.png, up = -z) and
 # tests/desert-polish3-shots.mjs with SPOTS=desert-polish4-spots.json (t*.png), before and after:
 #   python3 -I tools/desert-polish4-sheet.py <out.jpg> <over,over,...> <shot,shot,...>
-# Writes captures/desert-polish4/<out.jpg>: aerials first (debug overhead, up = north), then play-camera pairs.
+# Writes captures/desert-polish4/<out.jpg>: aerials first (debug overhead, up = -z), then play-camera pairs.
 # Automated runtime only (SwiftShader).
 import sys, os
 from PIL import Image, ImageDraw, ImageFont
@@ -13,7 +13,7 @@ def img(d, n):
     raise FileNotFoundError(D + d + '/' + n)
 out, overs, shots = sys.argv[1], [s for s in sys.argv[2].split(',') if s], [s for s in sys.argv[3].split(',') if s]
 W = 640; AH = 640; SH = 360
-rows = [(n, AH, 'debug overhead, up = north') for n in overs] + [(n, SH, 'play camera (Follow)') for n in shots]
+rows = [(n, AH, 'debug overhead, up = -z') for n in overs] + [(n, SH, 'play camera (Follow)') for n in shots]
 s = Image.new('RGB', (W * 2 + 10, 40 + sum(h + 26 for _, h, _ in rows)), 'white'); d = ImageDraw.Draw(s)
 d.text((10, 8), 'before (?desertpolish4=old)', font=F, fill='black'); d.text((W + 20, 8), 'after (default)', font=F, fill='black')
 y = 40

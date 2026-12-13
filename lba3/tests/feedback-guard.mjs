@@ -360,7 +360,8 @@ const cTalkView = (only = null) => ev(async (only) => {
   // (TVPIN=id:x,z — a walker held where an earlier run found its face hidden, to see it again)
   if (window.__tvPin) for (const n of G.npcs) if (n.def?.id === window.__tvPin.id) { n.pos.x = window.__tvPin.x; n.pos.z = window.__tvPin.z; n.pos.y = G.physics.groundAt(n.pos.x, n.pos.z, n.pos.y + 1); n.walkFrozen = true; n.__fgHold = true; }
   try {
-    const ppl = G.npcs.filter((n) => n.present !== false && n.pos && n.rig?.root?.visible && n.rig?.j?.head && Math.hypot(n.pos.x - here.x, n.pos.z - here.z) < 60 && (!only || n.def?.id === only));
+    // (DESERT-POLISH-4: who can be talked to: not a person the game never talks with, def.noTalk, main.js; their places are read)
+    const ppl = G.npcs.filter((n) => n.present !== false && n.pos && n.rig?.root?.visible && n.rig?.j?.head && !n.def?.noTalk && Math.hypot(n.pos.x - here.x, n.pos.z - here.z) < 60 && (!only || n.def?.id === only));
     res.people = ppl.length;
     for (const n of ppl) {
       const id = n.def?.id || '?';

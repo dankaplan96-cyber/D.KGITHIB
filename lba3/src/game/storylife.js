@@ -94,7 +94,7 @@ const WASH_DRY = [
   L('sef_step', -49.8, -14.6, -51.9, -15.4, 'rest', [8, 12]),                          // (by Hanna's door, out of its way)
 ];
 const WASH_WET = [
-  L('sef_sheet', -59.3, -19.6, -60.4, -19.6, 'draw', [12, 18], { carry: 'basket' }),   // (sheets pegged out)
+  L('sef_sheet', -59.2, -18.7, -60.4, -18.7, 'draw', [12, 18], { carry: 'basket' }),   // (sheets pegged out; at z −19.6 the ground was off the walkers' grid: residents.mjs, chapter 5)
   L('sef_sheet2', -59.3, -17.4, -60.4, -17.4, 'draw', [8, 12], { carry: null }),
   L('sef_step', -49.8, -14.6, -51.9, -15.4, 'rest', [6, 9]),
 ];
