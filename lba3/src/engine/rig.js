@@ -187,6 +187,14 @@ VERSIONS.p68Corvel = {
   skeptical: { up: 0.3, cross: 0.55, lid: 0.62, skew: 0.75, tilt: -0.16 },
   determined: { cross: 1.0, lid: 0.68, smile: -0.2, nod: -0.12 },
 };
+// ISLAND-FACES (registry row 353, characters.js P353): Corvel's head is now the adult Rabbibunnies' (×1.7), and his own set,
+// tuned on the small head, sank his mouth into the snout (tests/face-attach.mjs F1: 31 % at a pleased "e") and floated his
+// squeezed eyes 5.5 mm off the face (F2: lids under 0.7). On the big head: the lids no lower than 0.74, his pleased smile full
+// and straight (the lopsided corner stays in amused and skeptical), his concerned frown the shared one. Without the big head
+// (`?islandfaces=old`) his set as before. (For the animator: values found by face-attach, not by eye.)
+if (typeof location === 'undefined' || !/[?&]islandfaces=old\b/.test(location.search)) {
+  for (const [k, o] of Object.entries({ annoyed: { lid: 0.74 }, skeptical: { lid: 0.74 }, amused: { lid: 0.74 }, determined: { lid: 0.74 }, pleased: { lid: 0.76, smile: 1.0, skew: 0 }, concerned: { smile: -0.95 } })) VERSIONS.p68Corvel[k] = { ...VERSIONS.p68Corvel[k], ...o };
+}
 // ORDER-121 (the user, 5.12 night: "add them the facial expressions"): Ballastra's two new peoples act in their own way.
 // The arch dwellers are calm and unhurried: their heavy lids carry the face — lowered further when pleased, amused or
 // annoyed, thrown open in surprise (their tell) —, the mouth restrained, the long head nodded less (it hid the face).
