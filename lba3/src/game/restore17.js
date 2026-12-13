@@ -11,7 +11,7 @@
 //                         (shown once it is written). R.rs17list = { at, setVisible(b) }
 // Cost: the stall's two states are one vertex-coloured mesh each (before; after a; after b), one shown at a time: one
 // draw near the old grounds. The list: one draw in the hall, hidden until written. No light, no texture, nothing
-// animated. One collider: the stall's footprint (one box), the same for both states.
+// animated. The stall's footprint, the same for both states: a box, two round ends and the four posts (CH17-GAP).
 // Evidence: automated runtime only (SwiftShader).
 import * as THREE from 'three';
 import { mergeGeos, VC } from './kit.js';
@@ -31,6 +31,7 @@ function vcMesh(list, parent, name, { cast = true } = {}) {
 }
 
 // the stall's middle (island-local metres) and its facing: the counter's front to -z, toward the market corner
+const GAP17 = typeof location === 'undefined' || !/[?&]ch17gap=old\b/.test(location.search);
 export const STALL17 = { x: 48.6, z: 21.4 };   // (clear of the market corner's street lantern at 46.5, 18.5)
 const WOOD = '#8a6440', WOOD_D = '#5e4028', PLANK = '#b08a5a', BROWN = '#7a5434', BLUE = '#3a6ab8', WHITE = '#f2ecdc', ROPE = '#c8b48a';
 
@@ -80,7 +81,20 @@ export function stall17({ group, col, gy, ox, oz }) {
   const mB = vcMesh(before, group, 'rs17stall0'), mA = vcMesh(after('a'), group, 'rs17stallA'), mS = vcMesh(after('b'), group, 'rs17stallB');
   mA.visible = mS.visible = false;
   // one box for both states: the counter (and, before, the trestles and planks on its footprint)
-  col({ type: 'box', x: cx, z: cz, hw: 1.33, hd: 0.5, top: y + 0.97, noStand: true });
+  // (CH17-GAP: that box reached 0.1 m behind the counter's top and 1.3 m from where the two keepers stand, and it has
+  //  corners. Rounding its end he grazed a corner; the physics read the graze as standing 0.4 m inside the box
+  //  (physics.js overlapAt: inside the box widened by his radius, no push out), PINCH-1212 (actors.js) then let him
+  //  through the nearest person, and the walk to Grumm went through Ondine and stopped 0.26 m from her. The footprint
+  //  now: the counter's own depth (a box, its corners out of his reach behind the posts), a round end each side and
+  //  the four posts, all round: a graze of a cylinder reads as none. ?ch17gap=old: the one box)
+  if (GAP17) {
+    const top = y + 0.97;
+    col({ type: 'box', x: cx, z: cz, hw: 1.0, hd: 0.4, top, noStand: true });
+    for (const sx of [-1, 1]) {
+      col({ type: 'cyl', x: cx + sx * 0.95, z: cz, r: 0.4, top, noStand: true });
+      for (const sz of [-1, 1]) col({ type: 'cyl', x: cx + sx * 1.25, z: cz + sz * 0.45, r: 0.12, top, noStand: true });
+    }
+  } else col({ type: 'box', x: cx, z: cz, hw: 1.33, hd: 0.5, top: y + 0.97, noStand: true });
   const W = (x, z, a) => ({ x: cx + x + ox, z: cz + z + oz, ...(a != null ? { a } : {}) });
   const face = (fx, fz, tx, tz) => Math.atan2(tx - fx, tz - fz);
   return {
