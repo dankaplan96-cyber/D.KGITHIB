@@ -83,7 +83,7 @@ const HALL = await ev(() => { const H = game.rooms.sewer.hall, Q = game.rooms.se
 r = await ev((G) => P.use(G.valve.x, G.valve.z, { near: 0.9, kind: 'swvalve' }), HALL);
 r = await ev(() => P.talk('fosse')); s = await said();
 let f = await flags();
-check("the valve eased; Fosse: the quiet day, then the job: the sluice wheel on the platform, the crank with two little pirates behind the gate, the chain and the key box on his office wall; his box key (INPUT)", f.sw_valve && f.sw_works && f.s231_job && f.s231_bkey && has(s, /quiet day/) && has(s, /railed platform/) && has(s, /two little pirates/) && has(s, /A \+ L/) && has(s, /it's chained/) && has(s, /box key/) && (await items()).includes('s231_bkey'), { f, s, items: await items() });
+check("the valve eased; Fosse: the quiet day, then the job: the sluice wheel on the platform, the crank with two little pirates behind the gate, the chain and the key box on his office wall; his box key (INPUT)", f.sw_valve && f.sw_works && f.s231_job && f.s231_bkey && has(s, /Quiet again/) && has(s, /railed platform/) && has(s, /two little pirates/) && has(s, /A \+ L/) && has(s, /it's chained/) && has(s, /box key/) && (await items()).includes('s231_bkey'), { f, s, items: await items() });
 r = await ev(() => game.story.journal?.() ?? null).catch(() => null);
 const jr = await ev(() => game.story.sewers.journal().map((l) => l.key));
 check('the journal: the job, the key box and the crank', jr.includes('s231_j_job') && jr.includes('s231_j_key') && jr.includes('s231_j_crank'), jr);

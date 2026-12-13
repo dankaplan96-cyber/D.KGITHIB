@@ -37,4 +37,4 @@ sheet('sheet-pass3.jpg', 'CITADEL-POLISH-3: stone boulders (ch. 8), three corner
     ('2. the upper nook (nearer): the same', 'stonesB-ch8-s.png'),
     ('3. the pink house (nearer): a bottle crate 0.7 m from the heat post, the tub behind / no crate', 'pink-ch1-k.png'),
     ('4. Mr Bazoo\'s wall (nearer): the path crate 0.65 m off the wall / against it, clear of the heat post', 'bazoo-ch1-k.png'),
-    ('5. the spaceport deck (nearer): the lamp 0.4 m off the wall, 0.9 m short of the rail / in the corner', 'lamp-ch1-k.png')], sides=('c3before', 'c3after'))
+    ('5. the spaceport deck (nearer): the lamp 0.4 m off the wall, 0.9 m short of the rail / by the wall\'s end, 0.25 m from the rail', 'lamp-ch1-k.png')], sides=('c3before', 'c3after'))
