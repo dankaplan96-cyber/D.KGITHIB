@@ -11,8 +11,8 @@ except Exception: F = FS = ImageFont.load_default()
 W, H, PAD, HEAD, TXT = 640, 360, 8, 30, 70
 ROWS = [
     ('H1. Chapter 7, the tag lawn by the camp: a child leaving its game turned back toward the game\'s stop, then to its path', None,
-     ['before: tests/hama-polish1-walk.mjs 150 s, 6 quick back-and-forth turns of 8 degrees or more (25 and 15 at the tag\'s end; 139 with a runner\'s turn)',
-      'after: 2 (a runner dodging the chaser at the load, 18; an old man\'s S-bend, 8). CHAPTERS=7 feedback-guard WALK: see world-polish.md']),
+     ['before: CHAPTERS=7 feedback-guard WALK FAIL, lh_kid2 31 degrees at 17.4 s; tests/hama-polish1-walk.mjs 150 s: 7 quick back-and-forth turns of 8 degrees or more',
+      'after: feedback-guard WALK PASS; the probe: 2 (a restored tag round\'s runner dodging the chaser in the first half second, 18; an old man\'s S-bend, 8)']),
     ('H2. Lhar, a save from before the trip thread (base-09-trip1): the headline names no one / names the riders', 'headline.png', None),
     ('H3. The gorge\'s east end: the flat water ran into the snow ramp in a straight line / it comes out from under an ice shelf', 'riverE-c6-trip1.png', None),
     ('H3. The same, nearer, from the river', 'riverE2-c6-trip1.png', None),

@@ -36,13 +36,14 @@ for x, z, t, dx, dy in [(-11.07, 82.05, 'landing hut', -10, 6), (-21.26, 6.55, '
                          (-22.81, 22.14, 'lhar3', -10, 4), (4.54, 20.09, 'lhar4', 10, 4), (-22.02, -76.01, "Sefa's house", -10, 6), (34, -44.95, 'ham_hall', -10, 6), (-14, -66, 'obsv (ch7)', 10, 4)]:
     tag(x, z, t, RED, dx, dy, 6)
 # findings (purple squares, numbered as HAMALAYI-AUDIT.he.md)
-for x, z, t, dx, dy in [(55, -36.6, 'H1 tag pair: swing on leaving the game', 10, 14), (-6, 12, 'H2 legacy trip headline', -12, -40), (39, 43, 'H3 river ends in the ramp', 10, 8)]:
+for x, z, t, dx, dy in [(55, -36.6, 'H1 tag pair: swing on leaving the game', 10, 14), (-6, 12, 'H2 legacy trip headline', -12, -40), (39, 43, 'H3 river ends in the ramp', 10, 8),
+                         (24, -22.2, 'H5 unseen pillar under the raised platform', 14, 36), (-12, -4, 'H6 old save: on the roof', -12, -30)]:
     px, py = P(x, z); d.rectangle([px - 7, py - 7, px + 7, py + 7], outline=PURP, width=4); w = d.textlength(t, font=F); bx = px + dx if dx >= 0 else px + dx - w
     d.rectangle([bx - 3, py + dy - 2, bx + w + 3, py + dy + 18], fill=(255, 255, 255, 225)); d.text((bx, py + dy), t, font=F, fill=PURP)
 L = ['HAMA-POLISH-1 audit overhead (automated runtime only, SwiftShader; debug overhead of chapter 6 from base-09, not a play camera)',
      'north is up (-z); local metres (world x - 4300); levels L0 3, L1 12, L3 22, L4 30, basin 16',
      'red: doors the story offers out here   blue: the walked first route (ch6) and the climb (ch7)   purple line: the ledge and the slide',
-     'purple squares: findings H1-H3 (HAMALAYI-AUDIT.he.md)']
+     'purple squares: findings H1-H6 (HAMALAYI-AUDIT.he.md; H4 is text only)']
 y0 = N - 21 * len(L) - 12; d.rectangle([0, y0 - 6, N, N], fill=(255, 255, 255, 225))
 for i, t in enumerate(L): d.text((10, y0 + i * 21), t, font=F, fill=(20, 20, 20, 255))
 out = D + 'audit.jpg'; img.save(out, quality=86); print(out, img.size)

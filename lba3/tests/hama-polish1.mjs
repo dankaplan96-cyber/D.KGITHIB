@@ -9,7 +9,9 @@
 //   RIDERS  after a load: the first trip's riders (Tashi, Dawa) up by the monastery, the second's (Yorna, Pim, Old Norbu)
 //           below (base-09-trip1); all five up after the ride (new-09-top). A game without the trip thread (ps_v unset)
 //           names the riders in its headline, as the thread's does.
-//   LIFT    the platform up at the top: the empty frame at the cliff's foot is walked into (before: an unseen pillar).
+//   LIFT    the platform up at the top: the empty frame at the cliff's foot is walked into (before: an unseen pillar); a
+//           save made on the platform at the top loads him on it there.
+//   SHELF   the gorge's east end: by keys from the river over the ice shelf up the ramp and back, three lanes.
 //   TEXT    chapter 7's counter has one source: c7_obj_free (n/5); the unused c7_obj_discs (n/3) is gone, in both languages.
 //   UNWEDGE an old save made where a solid stands out here (a house in Lhar) loads him on open ground: on the land itself,
 //           nothing overlapping (before: on the house's roof, 7 m up; a save keeps x and z only).
@@ -76,10 +78,11 @@ else check('RIDERS a game without the thread (ps_v unset) names the riders: "Tas
 await load(fixtureSave('new-09-top'));
 const r2 = await ev(() => { const G = game, f = (v) => +(+v).toFixed(2);
   const at = (id) => { const n = (G.npcs || []).find((q) => (q.def?.id ?? q.id) === id); return n && n.present !== false ? { x: f(n.pos.x - 4300), z: f(n.pos.z), y: f(n.pos.y) } : null; };
-  return { up: !!G.flags.c6_up, tashi: at('lhar1'), dawa: at('lhar2'), yorna: at('yorna'), pim: at('pim'), norbu: at('lhar3') };
+  return { up: !!G.flags.c6_up, hero: [f(G.hero.pos.x - 4300), f(G.hero.pos.z), f(G.hero.pos.y)], tashi: at('lhar1'), dawa: at('lhar2'), yorna: at('yorna'), pim: at('pim'), norbu: at('lhar3') };
 });
 console.log('RIDERS top', JSON.stringify(r2));
 check('RIDERS after loading at the top: all five riders up', r2.up && ['tashi', 'dawa', 'yorna', 'pim', 'norbu'].every((k) => up(r2[k])), r2);
+check('LIFT a save made on the platform at the top (new-09-top, x and z on the pad) loads him on it up there, not at the foot', r2.hero[2] > 21, r2.hero);
 // ---- LIFT FOOT: the platform up at the cliff's top (new-09-top), walked by keys into the empty frame at the foot
 const lf = await ev(() => { const G = game, h = G.hero, PH = G.physics, L = G.rooms.hamalayi.lift;
   G.settings.controls = 'classic'; G.settings.autoControls = 'off'; G.applySettings?.();
@@ -90,6 +93,21 @@ const lf = await ev(() => { const G = game, h = G.hero, PH = G.physics, L = G.ro
 await page.screenshot({ path: path.join(SHOTS, 'liftfoot.png') });
 console.log('LIFT FOOT', JSON.stringify(lf));
 // (the frame's foot: z -20.9 .. -23.5; before, the platform's solid stood there as a pillar up to it, 22 m)
+// ---- SHELF: the gorge's east end (H3), walked by keys from the river over the ice shelf up the ramp and back, in three lanes
+const sh = await ev(() => { const G = game, h = G.hero, PH = G.physics, f = (v) => +(+v).toFixed(2);
+  let zc = 44, lo = 1e9; for (let z = 38; z <= 52; z += 0.1) { const t = PH.terrain.heightAt(4333, z); if (t < lo) { lo = t; zc = z; } }
+  const walk = (x, z, maxT = 16) => { let t = 0; G.input.keys.add('ArrowUp');
+    for (; t < maxT && Math.hypot(h.pos.x - x, h.pos.z - z) > 0.5; t += 1 / 30) { if (((t * 30) | 0) % 6 === 0) { P.face(x, z); G.input.keys.add('ArrowUp'); } G.step(1 / 30); }
+    P.release(); return { at: [f(h.pos.x - 4300), f(h.pos.z), f(h.pos.y)], t: f(t), ok: Math.hypot(h.pos.x - x, h.pos.z - z) <= 0.5 }; };
+  const out = { zc: f(zc), lanes: [] };
+  for (const o of [0, 1.3, -1.3]) {
+    h.pos.set(4334, PH.groundAt(4334, zc + o, 3), zc + o); h.vy = 0; G.step(0.2);
+    const y0 = f(h.pos.y), up = walk(4344, zc + o - 0.6), down = walk(4332, zc);   // (down to mid-river, clear of the floes wide of it)
+    out.lanes.push({ o, y0, up, down });
+  }
+  return out; });
+console.log('SHELF', JSON.stringify(sh));
+check('SHELF the gorge\'s east end: from the river over the ice shelf up the ramp and back down, by keys, in three lanes' + (OLD ? ' (old: no shelf)' : ''), sh.lanes.every((l) => l.up.ok && l.up.at[2] > 1.5 && l.down.ok), sh);
 if (OLD) check('LIFT FOOT (old) the platform up: stopped at the empty frame\'s edge by its pillar', lf.up && lf.at[1] > -20.9, lf);
 else check('LIFT FOOT the platform up at the top: he walks into the empty frame at the foot (no pillar under the platform)', lf.up && lf.at[1] < -21.6, lf);
 
@@ -146,7 +164,7 @@ const w = await ev((secs) => {
   return { n: q.size, near: +all.reduce((a, s) => a + s.near, 0).toFixed(1), shake: all.reduce((a, s) => a + s.shake, 0), big: all.reduce((a, s) => a + s.big, 0), at: all.flatMap((s) => s.at) };
 }, SECS);
 console.log('WALK', JSON.stringify(w));
-check(`WALK chapter 7 at the monastery: ${w.n} residents, ${SECS} s, no quick back-and-forth of 8 degrees or more near another (feedback-guard's measure)` + (OLD ? ' (old: informative)' : ''), OLD || (w.n >= 2 && w.big === 0), w);
+check(`WALK chapter 7 at the monastery: ${w.n} residents, ${SECS} s from 2 s after the load (the first half second, a restored tag round's runner dodging, is left out: open), no quick back-and-forth of 8 degrees or more near another (feedback-guard's measure)` + (OLD ? ' (old: informative)' : ''), OLD || (w.n >= 2 && w.big === 0), w);
 
 await browser.close();
 done();

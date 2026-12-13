@@ -1,0 +1,161 @@
+[
+ {
+  "nm": "landing",
+  "at": [
+   4,
+   84,
+   2.75
+  ],
+  "prompt": {
+   "kind": "npc",
+   "id": "hesk",
+   "label": "p_talk"
+  },
+  "state": "play",
+  "room": "hamalayi"
+ },
+ {
+  "nm": "bridge",
+  "at": [
+   -6,
+   49,
+   2.8
+  ],
+  "prompt": null,
+  "state": "play",
+  "room": "hamalayi"
+ },
+ {
+  "nm": "riverE",
+  "at": [
+   29.94,
+   42.86,
+   0.9
+  ],
+  "prompt": null,
+  "state": "play",
+  "room": "hamalayi"
+ },
+ {
+  "nm": "square",
+  "at": [
+   -6,
+   12,
+   12.07
+  ],
+  "prompt": null,
+  "state": "play",
+  "room": "hamalayi"
+ },
+ {
+  "nm": "liftfoot",
+  "at": [
+   24,
+   -17.44,
+   12.13
+  ],
+  "prompt": {
+   "kind": "npc",
+   "id": "yorna",
+   "label": "p_talk"
+  },
+  "state": "play",
+  "room": "hamalayi"
+ },
+ {
+  "nm": "lifttop",
+  "at": [
+   24,
+   -30,
+   21.85
+  ],
+  "prompt": null,
+  "state": "play",
+  "room": "hamalayi"
+ },
+ {
+  "nm": "gate",
+  "at": [
+   34,
+   -38,
+   21.84
+  ],
+  "prompt": {
+   "kind": "npc",
+   "id": "lhar2",
+   "label": "p_talk"
+  },
+  "state": "play",
+  "room": "hamalayi"
+ },
+ {
+  "nm": "yard",
+  "at": [
+   34,
+   -41,
+   21.97
+  ],
+  "prompt": {
+   "kind": "npc",
+   "id": "lhar2",
+   "label": "p_talk"
+  },
+  "state": "play",
+  "room": "hamalayi"
+ },
+ {
+  "nm": "camp",
+  "at": [
+   52,
+   -38,
+   21.93
+  ],
+  "prompt": null,
+  "state": "play",
+  "room": "hamalayi"
+ },
+ {
+  "nm": "obsdoor",
+  "at": [
+   -18,
+   -70,
+   39.09
+  ],
+  "prompt": null,
+  "state": "play",
+  "room": "hamalayi"
+ },
+ {
+  "nm": "shutter",
+  "at": [
+   -12.58,
+   -56.92,
+   26.63
+  ],
+  "prompt": null,
+  "state": "play",
+  "room": "hamalayi"
+ },
+ {
+  "nm": "vent",
+  "at": [
+   -46,
+   -44,
+   15.9
+  ],
+  "prompt": null,
+  "state": "play",
+  "room": "hamalayi"
+ },
+ {
+  "nm": "basin",
+  "at": [
+   -40.77,
+   -36.89,
+   15.93
+  ],
+  "prompt": null,
+  "state": "play",
+  "room": "hamalayi"
+ }
+]

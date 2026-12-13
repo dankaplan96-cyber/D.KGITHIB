@@ -455,15 +455,20 @@ export function gorgeRiver(env) {
   }
   // (HAMA-POLISH-1 H3: at the gorge's east end the flat water ran into the ramp up (heightFn: x > 36) in one straight line
   //  across the snow, the river cut off. Now it comes out from under an ice shelf: six slabs across it, their front edges
-  //  ragged (x 34.8-37.2), their tops 0.80-0.84, buried in the ramp behind (1.2 at x 40.4). Each is a floor at its drawn
-  //  top, as the bank shelves (FEET-66): from the river bed (0.4) a step he walks up (STEP_UP 0.55), the way out up the
-  //  ramp kept. Its own random stream: nothing else moves. ?hamapolish1=old: as before)
+  //  ragged (x 34.8-37.2), their tops 0.76-0.79 (6 mm apart where two overlap: no flicker), buried in the ramp behind (1.2
+  //  at x 40.4). Each is a floor at its drawn top, as the bank shelves (FEET-66), with a ledge under the water before it:
+  //  from the river bed two steps he walks up (STEP_UP 0.55), the way out up the ramp kept. Its own random stream: nothing else moves. ?hamapolish1=old: as before)
   if (HP1) {
     const q = rng(5151);
     for (let k = 0; k < 6; k++) {
-      const o = -4.6 + k * 1.84 + (q() - 0.5) * 0.3, x0 = 34.8 + q() * 2.4, len = 40.4 - x0, x = x0 + len / 2, wd = 2.1 + q() * 0.3, ry = (q() - 0.5) * 0.3, top = 0.8 + q() * 0.04, z = zc(x) + o;
+      const o = -4.6 + k * 1.84 + (q() - 0.5) * 0.3, x0 = 34.8 + q() * 2.4, len = 40.4 - x0, x = x0 + len / 2, wd = 2.1 + q() * 0.3, ry = (q() - 0.5) * 0.3, top = 0.76 + k * 0.006, z = zc(x) + o;
       B.add(bbox(len, 0.2, wd, 0.06, 1), shelfM, x, top - 0.1, z, 0, ry, 0);
       col({ type: 'box', x, z, hw: len / 2, hd: wd / 2, rot: ry, top });
+      // (the bed under the water is as low as 0.14 where he wades: a ledge of the shelf under the surface before its edge,
+      //  top 0.5, half way up, hidden by the water as the bed is; 0.2 m under the slab's edge: where the two only met,
+      //  physics' 5 cm inner margins left a seam of river bed between them, down which he dropped and was pushed back)
+      const u = len / 2 + 0.35, lx = x - u * Math.cos(ry), lz = z + u * Math.sin(ry);   // (the slab's own front, along its turn)
+      col({ type: 'box', x: lx, z: lz, hw: 0.55, hd: wd / 2, rot: ry, top: 0.5 });
     }
     // and three pieces broken off it, drifting just below, wide of the middle (a lane up the ramp kept): floes, walked round
     for (const [x, o] of [[32.6, -2.6], [33.8, 2.2], [31.4, 3.1]]) {

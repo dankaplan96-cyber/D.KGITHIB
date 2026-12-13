@@ -1,0 +1,50 @@
+{
+ "tag": "hp1-c6",
+ "save": "base-09-trip1",
+ "when": "2026-12-13T01:52:41.178Z",
+ "areas": [
+  {
+   "id": "hamalayi",
+   "outdoor": true,
+   "cell": 0.5,
+   "seeds": 9,
+   "cells": 93231,
+   "samples": 11974,
+   "tried": 11974,
+   "candidates": 0,
+   "confirmed": 0,
+   "trapped": [],
+   "notches": [
+    {
+     "x": 4341.02,
+     "z": -36.38,
+     "y": 22.09,
+     "angle": 3,
+     "dir": 2,
+     "esc": 0.72,
+     "held": false,
+     "through": false,
+     "pair": [
+      "cyl r0.62 @4339.96,-36.33 top+0.99",
+      "box 0.40x0.30 @4341.72,-36.20 top+1.91"
+     ],
+     "hits": 2,
+     "local": [
+      41.02,
+      -36.38
+     ]
+    }
+   ],
+   "capped": false,
+   "ms": {
+    "fill": 6152,
+    "fast": 61265,
+    "all": 67451
+   },
+   "dressed": {
+    "dress139": 12,
+    "nature142": 22
+   }
+  }
+ ]
+}

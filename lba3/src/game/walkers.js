@@ -35,7 +35,7 @@ import { workSpot, workStep, knockStep, storySig, standsAt, STEP_ACTS } from './
 import { head613Stop } from './head613.js';   // (HEAD-613: `?head613=old`)
 import { POPIN, inSight, live, showing } from './popin240.js';   // (POPIN-240: one rule for "can he see it"; the fade-in)
 import { W298 } from './walk298.js';
-import { HP1 } from './hamapolish1.js';   // (HAMA-POLISH-1: a walker keeps its heading while it plans; `?hamapolish1=old`)
+import { HP1 } from './hamapolish1.js';   // (HAMA-POLISH-1: a walker keeps its heading while it plans, and turns in proportion to its way; `?hamapolish1=old`)
 // POP-613 (the user, 7.12: "after a few seconds from the start of the chapter many NPCs teleported", "when Twinsen came up
 // from the well"): in the abstract state (out of view or far off: tier 2) a resident's position walked on twice a second
 // but its body was left where it was last drawn (no sync); minutes in the well's cave, and as he came up — the chapter's
@@ -1195,6 +1195,7 @@ export class Resident extends NPC {
       const V = this.sV || (this.sV = { x: vx, z: vz }), k = 1 - Math.exp(-dt / W298.TAU_V);
       V.x += (vx - V.x) * k; V.z += (vz - V.z) * k;
     }
+    if (window.__wdbg) this._dbg = [this.wi, +(Math.atan2(ux, uz) * 57.3).toFixed(1), +(Math.atan2(ax, az) * 57.3).toFixed(1), +Math.hypot(ax, az).toFixed(2), +(Math.atan2(vx, vz) * 57.3).toFixed(1), +Math.hypot(vx, vz).toFixed(2), nb?.def?.id ?? null, +nearD.toFixed(2), held ? 1 : 0, +slow.toFixed(2), this.sAv ? +(Math.atan2(this.sAv.x, this.sAv.z) * 57.3).toFixed(1) : null, this.sAv ? +Math.hypot(this.sAv.x, this.sAv.z).toFixed(2) : null];   // TEMPDBG
     let sp = held ? 0 : this.speed * slow * (last ? clamp(d / 1.2, 0.35, 1) : 1);
     if (blocked) { this.waitT += dt; if (this.waitT > 3) sp = Math.max(sp, this.speed * 0.45); }   // (it eases round after a while)
     else this.waitT = Math.max(0, this.waitT - dt);
@@ -1203,7 +1204,12 @@ export class Resident extends NPC {
     const x0 = this.pos.x, z0 = this.pos.z, want = !N ? Math.atan2(vx, vz) : held || Math.hypot(this.sV.x, this.sV.z) < 0.25 ? this.angle : Math.atan2(this.sV.x, this.sV.z);
     if (N) {   // (WALK-298: and turns no faster than MAX_TURN rad/s — a walking person's turn, not a snap round)
       const a1 = dampAngle(this.angle, want, 7, dt), da = Math.atan2(Math.sin(a1 - this.angle), Math.cos(a1 - this.angle)), m = W298.MAX_TURN * dt;
-      this.angle += clamp(da, -m, m);
+      // (HAMA-POLISH-1: and it turns as surely as it means to go: pressed against someone, what is left of its way (sV) is
+      //  short and its direction noise, and it was followed in full down to 0.25 (Tam on his way to the
+      //  sledge, held against Old Dorje: 10 degrees there and back in 0.4 s, feedback-guard WALK). Now the turn is in
+      //  proportion over COLLAPSE..COLLAPSE + 0.5 (0.3-0.8): a clear way (|sV| 0.8 and up, a walk in the open) turns as before)
+      const k = HP1 && !held ? clamp((Math.hypot(this.sV.x, this.sV.z) - W298.COLLAPSE) / 0.5, 0, 1) : 1;
+      this.angle += clamp(da * k, -m, m);
     } else this.angle = dampAngle(this.angle, want, 7, dt);
     const dAng = Math.abs(Math.atan2(Math.sin(want - this.angle), Math.cos(want - this.angle)));
     const align = Math.max(0.15, Math.cos(Math.min(1.4, dAng)));

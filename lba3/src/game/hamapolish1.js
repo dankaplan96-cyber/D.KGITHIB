@@ -4,17 +4,18 @@
 // (This module imports nothing of the game's: the region builders and the story import it for its switch.)
 export const HP1 = typeof location === 'undefined' || !/[?&]hamapolish1=old\b/.test(location.search);
 
-// A save keeps x and z only: loaded, he is put on the highest floor there. A save made where a house, a wall or a block
-// stands now (anything built since) put him on its roof, 7 m over Lhar's square, or inside it (main.js applySave asks
-// R.saneSpot; hamalayi.js). Then: the nearest open ground within 12 m, on the land itself, clear and not steep. A spot on
-// a low deck (the bridge, a step, a platform) is kept: only a floor 3.5 m or more over the land, or a blocked one, moves.
+// A save keeps x and z only: loaded, he is put on the highest floor there. A save made where a house or a block stands
+// now (anything built since) put him on its roof, 7 m over Lhar's square (main.js applySave asks R.saneSpot; hamalayi.js).
+// Then: the nearest open ground within 12 m on the same land (its height within 1.5 m of the land under the save), clear
+// and not steep. Only a floor 3.5 m or more over the land moves him; a low deck (the bridge, a step, a shelf) is kept, a
+// spot inside something is left to Game.unwedge (the same floor, 3 m), and `keep(x, z)` names the places a high floor is
+// meant (the lift's platform: a save made on it at the top loads him on it, pass.js lift.snap).
 // PH: the game's physics; H(x, z): the land's height in the region's own metres; ox, oz: the region's offset.
-export function hp1SaneSpot(PH, H, at, ox, oz) {
-  if (!HP1 || !at || !Number.isFinite(at.x + at.z)) return null;
-  const R0 = 0.45, land = (x, z) => H(x - ox, z - oz);
-  const bad = (x, z) => { const t = land(x, z), g = PH.groundAt(x, z, t + 60); return g - t > 3.5 || PH.blockedAt(x, z, g, R0); };
-  if (!bad(at.x, at.z)) return null;
-  const open = (x, z) => { const t = land(x, z), g = PH.groundAt(x, z, t + 60); return Math.abs(g - t) < 0.3 && !PH.blockedAt(x, z, g, R0) && !PH.steepAt(x, z, g + 0.5); };
+export function hp1SaneSpot(PH, H, at, ox, oz, keep = null) {
+  if (!HP1 || !at || !Number.isFinite(at.x + at.z) || keep?.(at.x, at.z)) return null;
+  const R0 = 0.45, land = (x, z) => H(x - ox, z - oz), t0 = land(at.x, at.z);
+  if (!(PH.groundAt(at.x, at.z, t0 + 60) - t0 > 3.5)) return null;
+  const open = (x, z) => { const t = land(x, z), g = PH.groundAt(x, z, t + 60); return Math.abs(t - t0) < 1.5 && Math.abs(g - t) < 0.3 && !PH.blockedAt(x, z, g, R0) && !PH.steepAt(x, z, g + 0.5); };
   for (let r = 0.75; r <= 12; r += 0.75) {
     const n = Math.max(8, Math.round(r * 8));
     for (let i = 0; i < n; i++) { const q = (i / n) * Math.PI * 2, x = at.x + Math.sin(q) * r, z = at.z + Math.cos(q) * r; if (open(x, z)) return { x, z, a: at.a }; }

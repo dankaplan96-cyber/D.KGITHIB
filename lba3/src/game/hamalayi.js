@@ -1080,7 +1080,7 @@ export function* buildHamalayiSteps(scene, physics) {
   R.lhar = W(LHAR.x, LHAR.z);
   R.spawn = { ...R.landing };
   R.levels = { L0, L1, L3, L4, LB };
-  R.saneSpot = (at) => hp1SaneSpot(physics, H, at, ox, oz);   // (HAMA-POLISH-1: Game.applySave; null keeps the spot)
+  R.saneSpot = (at) => hp1SaneSpot(physics, H, at, ox, oz, (x, z) => Math.abs(x - ox - LIFT.x) < 1.7 && Math.abs(z - oz - LIFT.z) < 1.5);   // (HAMA-POLISH-1: Game.applySave; null keeps the spot; the lift's platform kept)
   return R;
 }
 // (the whole build at once: a step at a time, without pauses)

@@ -8,7 +8,8 @@
 //   DOORS   every door the story offers out here, in and out by keys: walked straight in from 3 m, run in, in on a
 //           slant (0.6 m aside, aimed at the door), jumped in; out each time by its exit, walked: the room and floor each
 //           way, the landing clear of the trigger, facing away, 2.5 s still takes him nowhere
-// STATES=c6-trip1,c7-done (tests/hama-polish1-scan.mjs's names); PARTS=ROUTE,PERIM,DOORS; QUERY=hamapolish1=old;
+// STATES=c6-trip1,c7-vent (c6-land c6-trip1 c6-up c7-start c7-down c7-vent; c7-down: the drone down, the vent shut; c7-vent:
+// the vent open, the monastery's gate last on the route and no ring round anything within 9 m of it, as the gate sends him home); PARTS=ROUTE,PERIM,DOORS; QUERY=hamapolish1=old;
 // JSON=<file>. Lists; judges only the doors (each must work both ways). Automated runtime only (SwiftShader).
 import { launch, open, done, checker } from './lib/boot.mjs';
 import fs from 'node:fs';
@@ -17,9 +18,10 @@ import { fileURLToPath } from 'node:url';
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const { check } = checker();
 const Q = '?nocine' + (process.env.QUERY ? '&' + process.env.QUERY : '');
-const DONE7 = { c7_started: true, c7_keeper: true, c7_ice: true, c7_mirrors: true, c7_lit: true, c7_sendell: true, c7_scope: true, c7_droneDown: true, c7_vent: true };   // (not c7_done: that moves the game on to chapter 8)
-const ALL = { 'c6-land': ['base-09', null], 'c6-trip1': ['base-09-trip1', null], 'c6-up': ['new-09-top', null], 'c7-start': ['base-10', null], 'c7-done': ['base-10', DONE7] };
-const STATES = (process.env.STATES || 'c6-trip1,c7-done').split(',');
+const DOWN7 = { c7_started: true, c7_keeper: true, c7_ice: true, c7_mirrors: true, c7_lit: true, c7_sendell: true, c7_scope: true, c7_droneSeen: true, c7_droneDown: true };
+const VENT7 = { ...DOWN7, c7_vent: true };   // (not c7_done: that moves the game on to chapter 8; and with c7_vent, within 4 m of the monastery's gate he leaves for home: observatory.js)
+const ALL = { 'c6-land': ['base-09', null], 'c6-trip1': ['base-09-trip1', null], 'c6-up': ['new-09-top', null], 'c7-start': ['base-10', null], 'c7-down': ['base-10', DOWN7], 'c7-vent': ['base-10', VENT7] };
+const STATES = (process.env.STATES || 'c6-trip1,c7-vent').split(',');
 const PARTS = (process.env.PARTS || 'ROUTE,PERIM,DOORS').split(',');
 const fixtureSave = (name) => JSON.parse(fs.readFileSync(path.join(HERE, 'fixtures/campaign', name + '.save.json'), 'utf8')).origins.flatMap((o) => o.localStorage).find((kv) => kv.name === 'lba3_save_v1').value;
 const { browser, page } = await launch({ width: 640, height: 360 });
@@ -69,21 +71,31 @@ const ROUTE6 = [['landing', 4, 84], ['old gate', -3, 60], ['bridge S', -6, 50], 
   ['square', -8, 9], ['notice', -8.2, 1], ['falls', -9, -10], ['heat post', 20.8, -18], ['lift foot', 24, -19.5]];
 const ROUTE7 = [['lift top', 24, -31], ['gate', 34, -33.5], ['yard', 34, -40], ['porch', 34, -42.4], ['camp', 50, -38], ['ridge', 18, -40], ['ridge mid', 6, -56], ['obs door', -14, -64.5],
   ['shutter', -11, -60.5], ['descent', -22, -66], ['descent 2', -34, -58], ['vent', -46, -46], ['basin E', -36, -44]];
+// (the vent open: the climb without the monastery; its gate is walked to last, after the doors: there he leaves for home,
+//  by the story's design)
+const ROUTE7V = [['lift top', 24, -31], ['ridge', 18, -40], ['ridge mid', 6, -56], ['obs door', -14, -64.5], ['shutter', -11, -60.5], ['descent', -22, -66], ['descent 2', -34, -58],
+  ['vent', -46, -46], ['basin E', -36, -44], ['ridge back', 18, -40]];
+const GATE = [34, -36];   // (about; the rings round anything within 9 m of it are left out in c7-vent)
 
 for (const st of STATES) {
   await loadState(st);
   const out = { state: st };
   if (PARTS.includes('ROUTE')) {
-    const route = st.startsWith('c6') ? ROUTE6 : ROUTE7;
+    const route = st.startsWith('c6') ? ROUTE6 : st === 'c7-vent' ? ROUTE7V : ROUTE7;
     out.route = await ev((route) => { const G = game, h = G.hero, res = [];
       if (route[0]) { const [, x, z] = route[0]; h.pos.set(4300 + x, G.physics.groundAt(4300 + x, z, 80), z); h.vy = 0; G.step(0.3); P.settle(); }
       for (const [n, x, z] of route.slice(1)) { HT.S.note = 'route ' + n; const r = P.go(4300 + x, z, { tol: 0.8, maxT: 90, fight: false }); P.settle(); res.push({ n, r: r.r, at: HT.L(h.pos.x, h.pos.z), room: G.room?.id });
         if (G.room?.id !== 'hamalayi') { G.enterRoom('hamalayi', { x: 4300 + x, z, a: 0 }, true, true); P.settle(); } }
       return res; }, route);
     console.log(`ROUTE ${st}: ` + out.route.map((q) => `${q.n}:${q.r}${q.r !== 'arrived' ? '@' + q.at : ''}`).join(' | '));
+    if (st.startsWith('c7')) { out.drone = await ev(() => { const G = game, list = G.enemies?.list || G.enemies || [], d = list.find?.((e) => e.id === 'heavydrone');
+        return { chapter: G.flags.chapterKey, present: !!(d && d.present !== false && d.alive !== false && G.room?.id === 'hamalayi'), seen: !!G.flags.c7_droneSeen, down: !!G.flags.c7_droneDown, room: G.room?.id ?? 'citadel' }; });
+      console.log(`DRONE ${st}: ${JSON.stringify(out.drone)}`);
+      if (st !== 'c7-start') check(`${st}: back at the monastery and the vent after the drone came down, the glacier's drone does not come again`, !out.drone.present, out.drone); }
   }
   if (PARTS.includes('PERIM')) {
-    out.perim = await ev(() => { const G = game, PH = G.physics, h = G.hero, res = [];
+    out.perim = await ev((st) => { const G = game, PH = G.physics, h = G.hero, res = [], gate = G.rooms.hamalayi.monastery?.gate;
+      const nearGate = (x, z) => st === 'c7-vent' && gate && Math.hypot(x - gate.x, z - gate.z) < 9;
       const inPatch = (x, z) => Math.abs(x - 4300) < 112 && Math.abs(z) < 112;
       const seen = [];
       const big = PH.colliders.filter((c) => c.enabled !== false && !c.stair && inPatch(c.x, c.z) && (c.type === 'box' ? c.hw > 1.2 && c.hd > 1.2 : c.type === 'cyl' && c.r > 1.5) && c.top - Math.max(c.bottom, PH.terrain.heightAt(c.x, c.z)) > 1.5);
@@ -92,6 +104,7 @@ for (const st of STATES) {
         const off = 1.0 + h.radius, pts = [];
         if (c.type === 'cyl') { for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; pts.push([c.x + Math.sin(a) * (c.r + off), c.z + Math.cos(a) * (c.r + off)]); } }
         else { const cs = c.cos ?? 1, sn = c.sin ?? 0; for (const [lx, lz] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { const X = lx * (c.hw + off), Z = lz * (c.hd + off); pts.push([c.x + X * cs + Z * sn, c.z - X * sn + Z * cs]); } }
+        if (nearGate(c.x, c.z) || pts.some(([x, z]) => nearGate(x, z))) { res.push({ at: HT.L(c.x, c.z), type: c.type, sides: 0, walked: 0, skipped: 0, stops: [], gateSkip: true }); continue; }
         const ring = { at: HT.L(c.x, c.z), type: c.type, size: c.type === 'cyl' ? [+c.r.toFixed(1)] : [+c.hw.toFixed(1), +c.hd.toFixed(1)], sides: 0, walked: 0, skipped: 0, stops: [] };
         const ok = (x, z) => { const g = PH.groundAt(x, z, PH.terrain.heightAt(x, z) + 3); return Number.isFinite(g) && !PH.blockedAt(x, z, g, h.radius) && !PH.steepAt(x, z, g + 0.3) ? g : null; };
         for (let i = 0; i < pts.length; i++) {
@@ -115,9 +128,9 @@ for (const st of STATES) {
         }
         res.push(ring);
       }
-      return res; });
+      return res; }, st);
     const stops = out.perim.flatMap((r) => r.stops.map((s) => ({ ring: r.at, ...s })));
-    console.log(`PERIM ${st}: ${out.perim.length} structures, ${out.perim.reduce((a, r) => a + r.sides, 0)} sides, walked ${out.perim.reduce((a, r) => a + r.walked, 0)}, skipped ${out.perim.reduce((a, r) => a + r.skipped, 0)}, stops ${stops.length}`);
+    console.log(`PERIM ${st}: ${out.perim.length} structures (${out.perim.filter((r) => r.gateSkip).length} by the gate left out), ${out.perim.reduce((a, r) => a + r.sides, 0)} sides, walked ${out.perim.reduce((a, r) => a + r.walked, 0)}, skipped ${out.perim.reduce((a, r) => a + r.skipped, 0)}, stops ${stops.length}`);
     for (const s of stops) console.log('  STOP ' + JSON.stringify(s));
   }
   if (PARTS.includes('DOORS')) {
@@ -164,6 +177,14 @@ for (const st of STATES) {
     for (const r of out.doors) console.log(`DOOR ${st} ${r.room}@${r.at}: ${r.err || ''} out ${JSON.stringify(r.out)} | ` + (r.ways || []).map((w) => `${w.way}:${w.in}${w.in === r.room ? '>' + w.back : '@' + w.stopAt}`).join(' '));
     for (const r of out.doors) check(`${st} door ${r.room}: out by its exit onto the Hamalayi's ground, clear, facing away, still; in by walking, running, on a slant and jumping, and out again`,
       !r.err && r.out.floor && r.out.clear > 0.3 && r.out.away && r.out.still && r.ways.every((w) => w.in === r.room && w.floor && w.back === 'hamalayi' && w.backFloor), r);
+  }
+  if (st === 'c7-vent') {   // (last: the gate sends him home)
+    out.gate = await ev(() => { const G = game, h = G.hero, PH = G.physics; if (G.room?.id !== 'hamalayi') { G.enterRoom('hamalayi', { x: 4318, z: -40, a: 0 }, true, true); P.settle(); }
+      h.pos.set(4318, PH.groundAt(4318, -40, 30), -40); h.vy = 0; G.step(0.2); P.settle(); const r = P.go(4334, -33.5, { tol: 0.8, maxT: 40, fight: false });
+      for (let i = 0; i < 400 && G.flags.chapterKey === 'observatory'; i++) { if (G.state === 'dialog') P.settle(); G.step(0.05); }
+      return { r: r.r, chapter: G.flags.chapterKey, done: !!G.flags.c7_done }; });
+    console.log(`GATE ${st}: ${JSON.stringify(out.gate)}`);
+    check(`${st}: the vent open, the walk to the monastery's gate takes him home (chapter 7 ends)`, out.gate.done, out.gate);
   }
   out.stuck = await ev(() => HT.S.stuck);
   if (process.env.JSON) { const f = process.env.JSON.replace(/(\.json)?$/, `-${st}.json`); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, JSON.stringify(out, null, 1)); }
