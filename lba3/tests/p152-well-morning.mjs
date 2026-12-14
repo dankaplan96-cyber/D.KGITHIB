@@ -103,12 +103,18 @@ is('the story\'s people about the well when he went down are about it at the mor
 is('every resident about the well in the morning is shown and on the ground', after, (v) => Object.values(v).every((r) => r.shown && r.ground));
 // they go about their day once the talk is done, in sight (walks, not cuts): Gilbert down to the quay to meet the
 // project's ferry (his own line: "the chief engineer lands today"), Mira to the water office
+// (the vanish lead, 14.12: a walker put on his place by Story.stepMoves while he is still inside the camera's plain view
+//  frustum is someone vanishing in front of the player: every such put of anyone, logged from here on)
+await ev(() => { const G = game, S = G.story; window.__jumps = [];
+  const fr = () => { const c = G.camera; c.updateMatrixWorld(); const m = c.projectionMatrix.clone().multiply(c.matrixWorldInverse); return m; };
+  for (const n of G.npcs) { const pa = n.placeAt.bind(n); n.placeAt = (p, ...a) => { const M = S.moving?.get(n); if (M && p === M.p) { const v = n.pos.clone(); v.y += 0.9; v.applyMatrix4(fr()); const inView = Math.abs(v.x) < 1 && Math.abs(v.y) < 1 && Math.abs(v.z) < 1; const d = Math.hypot(p.x - n.pos.x, p.z - n.pos.z); if (d > 1) window.__jumps.push({ id: n.def.id, inView, d: +d.toFixed(1), from: [+n.pos.x.toFixed(1), +n.pos.z.toFixed(1)] }); } return pa(p, ...a); }; } });
 const walk = await ev(() => { const G = game, ns = ['gilbert', 'mira'].map(T.npc), p0 = ns.map((n) => n.pos.clone()), mv = ns.map((n) => !!G.story.moving?.get(n)); G.step(3); const r = ns.map((n, i) => ({ moving: mv[i], walked: +n.pos.distanceTo(p0[i]).toFixed(1) }));
   for (let i = 0; i < 600 && G.story.moving?.size; i++) G.step(0.1); const ps = G.world.pierStart, gl = ns[0];
   return [...r, ns.map((n) => G.regions.sceneOf(n.pos.x, n.pos.z)), +Math.hypot(gl.pos.x - ps.x, gl.pos.z - ps.z).toFixed(1), G.physics.blockedAt(gl.pos.x, gl.pos.z, 0, 0.3),
     // (diagnostics: where each stands, his place, still on a walk / stuck there)
     ns.map((n) => { const M = G.story.moving?.get(n), p = n.placed; return { id: n.def.id, at: [+n.pos.x.toFixed(1), +n.pos.z.toFixed(1)], place: p ? [+(+p.x).toFixed(1), +(+p.z).toFixed(1), !!p.via] : null, walking: !!M, stuck: !!M?.stuck, to: M ? [+M.to.x.toFixed(1), +M.to.z.toFixed(1)] : null }; }), [+ps.x.toFixed(1), +ps.z.toFixed(1)]]; });
 is('after the talk Gilbert walks to the quay and Mira to the water office, both in sight (walks, not cuts)', walk, (v) => v[0].moving && v[0].walked > 0.5 && v[1].moving && v[1].walked > 0.5 && v[2][0] === 'citadel' && v[2][1] === 'office' && v[3] < 6 && !v[4]);
+is('no walker is put on his place (a jump of over 1 m) while he is in the camera\'s view (the vanish)', await ev(() => window.__jumps), (v) => v.every((j) => !j.inView));
 is('the game-wide guard: no line said with an absent speaker in all this', await ev(() => game.absentTalks || []), (v) => v.length === 0);
 // the guard itself: a line said by someone hidden is heard as a voice off (no body named as the speaker) and noted
 const guard = await ev(() => { const G = game, n = T.npc('pippa'); n.setPresent(false); G.say('n_pippa', ['(test)'], null, n); const r = [G.speaker, (G.absentTalks || []).map((a) => a.id + ':' + a.why)]; T.talkAll(4); n.setPresent(true); G.absentTalks.length = 0; return [r[0] === null, r[1]]; });
