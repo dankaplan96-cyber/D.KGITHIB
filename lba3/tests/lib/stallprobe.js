@@ -51,11 +51,12 @@
     // his head as a sphere from the head joint to his height's tip; the nearest point of the canvas (inside its volume)
     // to it, by 50 rays out of its middle: clear = that distance − the radius (0.3: nothing within 0.3 m)
     const DIRS = []; for (let i = 0; i < 50; i++) { const y = 1 - (i + 0.5) / 25, r = Math.sqrt(1 - y * y), t = i * 2.39996; DIRS.push(new THREE.Vector3(Math.cos(t) * r, y, Math.sin(t) * r)); }
+    let hw = '';   // (the nearest thing's name, of the last headClear)
     const headClear = () => both(() => {
       const M = all3(); h.rig.root.updateMatrixWorld(true);
       const hb = h.rig.j.head.getWorldPosition(new THREE.Vector3()), tip = h.pos.y + (h.rig.height ?? 2.164) * h.rig.root.scale.y, r = Math.max(0.08, (tip - hb.y) / 2), c = new THREE.Vector3(hb.x, (hb.y + tip) / 2, hb.z);
-      let best = 0.3 + r;
-      for (const d of DIRS) { ray.set(c, d); ray.near = 0; ray.far = r + 0.3; const hit = ray.intersectObjects(M, false).find((x) => inAw(x.point)); if (hit && hit.distance < best) best = hit.distance; }
+      let best = 0.3 + r; hw = '';
+      for (const d of DIRS) { ray.set(c, d); ray.near = 0; ray.far = r + 0.3; const hit = ray.intersectObjects(M, false).find((x) => inAw(x.point)); if (hit && hit.distance < best) { best = hit.distance; hw = hit.object.name || hit.object.parent?.name || hit.object.type; } }
       return r2(best - r);
     });
     const out = { name: spec.name, jumps: [], head: null, ring: [], talks: [], keepers: keepers.map((k) => k.id) };
@@ -98,7 +99,7 @@
         const hit = ray.intersectObjects(M, false).find((x) => inAw(x.point)); if (hit && hit.point.y < low) { low = hit.point.y; what = hit.object.name || hit.object.parent?.name || hit.object.type; }
       } });
       const [hl, ha] = L(h.pos.x, h.pos.z);
-      out.head = { at: [r2(hl), r2(ha)], tip: r2(tip - y0), cover: low === Infinity ? null : r2(low - y0), clear: low === Infinity ? null : r2(low - tip), sphere: hc, what };
+      out.head = { at: [r2(hl), r2(ha)], tip: r2(tip - y0), cover: low === Infinity ? null : r2(low - y0), clear: low === Infinity ? null : r2(low - tip), sphere: hc, sphereWhat: hw, what };
       free();
     }
     // c) play: walked up to points round the stall, then standing; the canvas between the lens and him?

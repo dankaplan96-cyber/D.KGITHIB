@@ -123,9 +123,10 @@ async function run(side, place) {
     }
     if (place === 'kesh') {
       const { DESERT } = await import('/src/game/desert.js'), ox = DESERT.x, oz = DESERT.z;
-      // (keshlife.js: COOL (−70, −6) 6 × 4.6, its south face Z1 = −3.7; the porch's canvas at (COOL.x + 0.3, Z1 + 0.72))
+      // (keshlife.js: COOL (−70, −6) 6 × 4.6, its south face Z1 = −3.7; the porch's canvas at (COOL.x + 0.3, Z1 + 0.72);
+      //  its volume stops 0.22 m short of the wall: the door's frame, board and curtain (a −0.78 … −0.54) are not the canvas)
       out.push({ name: 'Kesh porch', c: [-69.7 + ox, -2.98 + oz], f: [0, 1], counter: null,
-        aw: { x0: -2.4, x1: 2.4, a0: -0.8, a1: 0.8, y0: 1.8, y1: 3.0 }, stand: -0.3, ring: { l: 3.0, a0: -0.4, a1: 1.6 }, keepers: [] });
+        aw: { x0: -2.4, x1: 2.4, a0: -0.5, a1: 0.8, y0: 1.8, y1: 3.0 }, stand: -0.3, ring: { l: 3.0, a0: -0.4, a1: 1.6 }, keepers: [] });
     }
     return out;
   }, place);
