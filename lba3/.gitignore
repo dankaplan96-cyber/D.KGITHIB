@@ -23,3 +23,6 @@ captures/peoples-512/raw/
 # CLUTTER-613: the single pictures a sheet is made of (tests/clutter613.mjs)
 captures/clutter613/*/tiles/
 captures/clutter613/_*/
+
+# the new-computer setup links the tests to the test lab's Playwright (tools/setup/new-computer.ps1)
+/node_modules
