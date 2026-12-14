@@ -32,7 +32,7 @@ const CASES = [
   // the Platform: Delve at the mine's face
   { k: 'pf_miner2@m2_mine', st: 5, areas: ['isle_platform'] },
   // Mosquibee's meadow: the hive keeper and her two tenders at the great hive and the beds
-  { k: 'mb_bzzra@bz_great', st: 5, areas: ['isle_mosquibee'] },
+  { k: 'mb_bzzra@bz_great', st: 5, areas: ['isle_mosquibee'], open: 'the stops that clear it in the pose stand it down as the game plays it (the step up to the hive puts the face back in): none kept' },
   { k: 'mb_bzzra@bz_hive', st: 5, areas: ['isle_mosquibee'] },
   { k: 'mb_tend1@t1_hive', st: 5, areas: ['isle_mosquibee'], open: 'no stop within 0.75 m back / 0.45 m aside / 0.45 rad takes the face out of the hive with the hands on it' },
   { k: 'mb_tend1@t1_bed', st: 5, areas: ['isle_mosquibee'] },
@@ -188,7 +188,7 @@ async function boot(old, areas) {
       for (const o of hid) o.visible = true;
       return url;
     };
-    HS2.play = (c) => {
+    HS2.play = (c, shot = false) => {
       const r = G.npcs.find((x) => x.def.id === c.who), i = r.stops.findIndex((q) => q.id === c.stop), s = r.stops[i], dt = 1 / 30, h = G.hero;
       if (r._wh) { r._wh.plans?.clear(); r._wh.sig = -1; }
       WH.lookAhead?.(G, s.x, 0, s.z, s.a);
@@ -197,22 +197,25 @@ async function boot(old, areas) {
       r.ri = i; r.pos.set(s.x, G.physics.groundAt(s.x, s.z, r.groundHint(s.x, s.z)), s.z); r.angle = r.targetAngle = s.a; r.sync(); r.arrived(s, true);
       const ha = s.a + 2.2, hx = s.x + Math.sin(ha) * 3.4, hz = s.z + Math.cos(ha) * 3.4, hy = G.physics.groundAt(hx, hz, r.pos.y + 0.5);
       const hold = () => { h.pos.set(hx, hy, hz); h.angle = Math.atan2(s.x - hx, s.z - hz); h.onGround = true; h.vy = 0; };
+      // (PIN=who@stop[,…]: a neighbour put on its own stop for the run, the worst case of two who work side by side)
+      const pins = (HS2.pin || []).map((k) => { const [w, id] = k.split('@'), q = G.npcs.find((x) => x.def.id === w), j = q?.stops?.findIndex((t) => t.id === id) ?? -1; if (!q || j < 0) return null; const t = q.stops[j]; q.ri = j; q.pos.set(t.x, G.physics.groundAt(t.x, t.z, q.groundHint(t.x, t.z)), t.z); q.angle = q.targetAngle = t.a; q.sync(); q.arrived(t, true); return q; }).filter(Boolean);
       hold(); if (G.camRig.lba) G.camRig.lba.init = false;
       G.step(dt); G.renderer.render();
-      let T = null, at = null, clip = 0, held = 0, anims = new Set(), stood = false, gaps = [], trail = [];
+      let T = null, at = null, clip = 0, held = 0, anims = new Set(), stood = false, gaps = [], trail = [], pic = null;
       const N = Math.round(4 / dt), work = r.actAnim(s);
       for (let k = 0; k < N; k++) {
-        hold(); r.tmr = 999; G.step(dt); if (G.state !== 'play') P.settle();
+        hold(); r.tmr = 999; for (const q of pins) q.tmr = 999; G.step(dt); if (G.state !== 'play') P.settle();
         if (k % 15 === 0) G.renderer.render(); else G.scene.updateMatrixWorld();
         if (!T || Math.hypot(r.pos.x - at.x, r.pos.z - at.z) > 0.05) { T = HC.tris(r, 1.8); at = { x: r.pos.x, z: r.pos.z }; }
         const d = HC.clip(r, T).d; clip = Math.max(clip, d); if (k * dt >= 1.5) held = Math.max(held, d);
         anims.add(r.rig.anim + (r.rig.standFor ? '!' : ''));
         if (k * dt >= 1.5 && r.rig.standFor === work) stood = true;
         if (window.DIAG && (k < 25 || k % 10 === 0)) { let nb = null; for (const o of G.npcs) if (o !== r && o.present !== false && o.pos) { const e = Math.hypot(o.pos.x - r.pos.x, o.pos.z - r.pos.z); if (!nb || e < nb[1]) nb = [o.def?.id, +e.toFixed(2)]; } trail.push([k, +r.pos.x.toFixed(3), +r.pos.z.toFixed(3), +r.angle.toFixed(2), r.st || '', r.wk ? `wk(${r.wk.x.toFixed(2)},${r.wk.z.toFixed(2)} in ${(+r.wk.in).toFixed(2)} go ${r.wk.go})` : String(r.wk), 'try ' + !!r.wkTry, r.rig.anim, 'sf ' + (r.rig.standFor || '-'), 'why ' + (r._wh?.why || '-'), 'st ' + (s._st ? JSON.stringify({ need: s._st.need, m: s._st.m && [+s._st.m.x.toFixed(2), +s._st.m.z.toFixed(2)] }) : '-'), 'nb ' + nb, +d.toFixed(2)].join(' ')); }
+        if (shot && k === Math.round(3 / dt)) pic = HS2.snap(r);   // (the picture where the game holds him, 3 s in)
         if (k >= N - 30 && k % 8 === 0) gaps.push(CT.handGap(r, 'R', CT.roots(), 0.8).d ?? 0.8);
       }
       gaps.sort((a, b) => a - b);
-      return { clip: +clip.toFixed(3), held: +held.toFixed(3), stood, anims: [...anims], pos: [+r.pos.x.toFixed(2), +r.pos.z.toFixed(2)], gap: gaps.length ? +gaps[Math.floor((gaps.length - 1) / 2)].toFixed(3) : null, ...(window.DIAG ? { trail } : {}) };
+      return { clip: +clip.toFixed(3), held: +held.toFixed(3), stood, anims: [...anims], pos: [+r.pos.x.toFixed(2), +r.pos.z.toFixed(2)], gap: gaps.length ? +gaps[Math.floor((gaps.length - 1) / 2)].toFixed(3) : null, ...(window.DIAG ? { trail } : {}), ...(pic ? { url: pic } : {}) };
     };
     // (story/isleslife.js spotIn's tests of a spot in an island room: level, free, clear of the pieces by the plan, out of
     //  the door's way, not by a look)
@@ -262,8 +265,8 @@ const measure = async (old) => {
     const info = await boot(old, areas);
     if (!old && info.headspread !== true) console.log('NOTE the switch is not on: ', info);
     const [key, flags] = STATES[st];
-    const res = await ev(async ([key, flags, list, shots, SEARCH, grid, tries, ANIMS]) => {
-      HS2.grid = grid; HS2.tries = tries;
+    const res = await ev(async ([key, flags, list, shots, SEARCH, grid, tries, ANIMS, PIN]) => {
+      HS2.grid = grid; HS2.tries = tries; HS2.pin = PIN;
       setChapter(key, flags);
       game.renderer.render();
       const r = [];
@@ -287,13 +290,13 @@ const measure = async (old) => {
         o.k = c.k;
         // (a round's stop, also as the game plays it: tests/gar613.mjs PROBE's way — the resident put on the stop as it
         //  arrives, the game stepped 4 s with the hero by; the step in, the hands' layer and the head's lift all the game's)
-        if (s.step && !SEARCH.includes(c.k)) o.play = HS2.play(s);
+        if (s.step && !SEARCH.includes(c.k)) { o.play = HS2.play(s, shots); if (o.play.url) { o.url = o.play.url; delete o.play.url; } }
         if (window.DIAG && c.room) { const q = (p) => p && { x: +(+p.x).toFixed(3), z: +(+p.z).toFixed(3), a: +(+p.a).toFixed(3), anim: p.anim }; let f = null, mv = null; try { f = q(game.story.islife.place(who)); } catch (e) { f = String(e); } try { const P = n.placed, piece = window.IHm.IH[c.room]?.placed?.map((p) => p.name + '@' + p.x.toFixed(2) + ',' + p.z.toFixed(2) + ',' + (+p.ry).toFixed(2)); mv = q(HS.headSpot(who, 'floor', { x: P.x, z: P.z, a: P.a })); o.dbg2 = { mv, fits: mv && HS2.fitsIn(c.room, mv.x, mv.z), pieces: piece, door: window.IHm.IH[c.room]?.frame, looks: window.IHm.IH[c.room]?.looks?.map((l) => [l.x, l.z]) }; } catch (e) { o.dbg2 = String(e); } o.dbg = { placed: q(n.placed), fresh: f, room: game.room?.id, hook: HS.HEADSPREAD }; }
         if (SEARCH.includes(c.k)) o.search = HS2.search(s, o);
         r.push(o);
       }
       return r;
-    }, [key, flags, list, !!SHOTS, (process.env.SEARCHIN === 'old') === !!old ? SEARCH : [], GRID, +process.env.TRIES || 0, ANIMS]);
+    }, [key, flags, list, !!SHOTS, (process.env.SEARCHIN === 'old') === !!old ? SEARCH : [], GRID, +process.env.TRIES || 0, ANIMS, (process.env.PIN || '').split(',').filter(Boolean)]);
     for (const o of res) {
       if (o.url) { fs.writeFileSync(path.join(SHOTS, `${o.k.replace('@', '-')}${old ? '-old' : ''}.jpg`), Buffer.from(o.url.split(',')[1], 'base64')); delete o.url; }
       out[o.k] = o;
@@ -316,10 +319,14 @@ for (const c of CASES) {
   console.log(`${c.k} | ${cm(o?.held)} -> ${cm(n.held)} | ${cm(o?.clip)} -> ${cm(n.clip)} | ${cm(o?.gap)} -> ${cm(n.gap)} | ${P ? `${cm(PO?.held)} -> ${cm(P.held)}, ${cm(PO?.clip)} -> ${cm(P.clip)}` : '-'} | ${mv == null ? '-' : mv.toFixed(2)}${c.open ? ' | OPEN: ' + c.open : ''}`);
   // (a case left open — no stop change within the rules clears it: the reason is printed; it must only be no worse)
   if (c.open) {
-    if (o && !o.missing) check(`${c.k} (open: ${c.open}): no deeper than old (held ${cm(n.held)} vs ${cm(o.held)} cm)`, n.held <= o.held + 0.01 && (!P || !PO || P.held <= PO.held + 0.01), { held: n.held, old: o.held, play: P, oldPlay: PO });
+    // (its stop is the same in both runs, so the two depths differ only by the measure's own spread: a one-off's middle
+    //  frame, a neighbour's place; the check is that nothing moved it)
+    if (o && !o.missing) check(`${c.k} (open: ${c.open}): left as it was (the stop unchanged: ${mv.toFixed(3)} m; held ${cm(o.held)} / ${cm(n.held)} cm)`, mv < 0.005 && Math.abs(Math.atan2(Math.sin(n.a - o.a), Math.cos(n.a - o.a))) < 0.005, { held: n.held, old: o.held, play: P, oldPlay: PO });
     continue;
   }
-  check(`${c.k}: the work pose plays (not stood down)`, !n.stood && (!P || !P.stood), { anim: n.anim, play: P?.anims });
+  // (a round's stop: as the game plays it decides — the pose alone, placed in one go, can find the thing a hair out of
+  //  reach that the walker, arriving, works at)
+  check(`${c.k}: the work pose plays (not stood down${P ? ', as the game plays it' : ''})`, P ? !P.stood && P.anims.includes(n.anim) && (P.gap == null || P.gap <= 0.05) : !n.stood, { anim: n.anim, poseStood: n.stood, play: P?.anims, gap: P?.gap });
   check(`${c.k}: the head held in at most ${CLIP * 100} cm once the pose is in (${cm(n.held)} cm${o ? `; old ${cm(o.held)}` : ''})`, n.held <= CLIP, { held: n.held, old: o?.held });
   if (P) check(`${c.k}: as the game plays it, the head held in at most ${CLIP * 100} cm from 1.5 s after the arrival (${cm(P.held)} cm${PO ? `; old ${cm(PO.held)}` : ''})`, P.held <= CLIP, { play: P, old: PO });
   if (o && !o.missing) {

@@ -37,11 +37,11 @@ const SPREAD = {
   // from the back wall and facing it (story/isleslife.js spotIn's last resort), and his bend (tinker) put his face in the
   // wall; now a little off it, turned, reaching (`anim`: the work at the moved spot)
   'il_zett@floor': { b: 0.45, s: -0.3, t: -0.3, anim: 'reach' },
-  // Mosquibee's meadow: the keeper and her tenders, their faces in the great hive and the beds as they bent or knelt
-  'mb_bzzra@bz_great': { b: 0.3, s: -0.3, t: 0.15 },
+  // Mosquibee's meadow: the keeper and her tenders, their faces in the hive and the bed as they knelt (the great hive's
+  // tinker, bz_great, left as it was: no stop the game keeps him on clears it)
   'mb_bzzra@bz_hive': { b: 0.3, s: -0.3, t: 0.45 },
   'mb_tend1@t1_bed': { b: 0.3, t: 0.45 },
-  'mb_tend2@t2_bed': { b: 0.3, s: -0.15 },
+  'mb_tend2@t2_bed': { b: 0.2, t: -0.45 },
 };
 // a story mark (story/index.js refreshCast: the chapter's place for a person), `who@chapter:anim`, near `at` (world x, z)
 const MARKS = {
@@ -55,7 +55,10 @@ export function head613Stop(who, s) {
   if ((!f && !f2) || s._h613) return;
   s._h613 = true;
   if (f) move(s, f);
-  if (f2) move(s, f2);
+  // (a stop of this table is in reach as it stands, checked as the game plays it: the last step up to the thing, which
+  //  a single frame with nothing in reach starts and the stop then keeps for good, walkers.js stepTick, would put the
+  //  head back where it was)
+  if (f2) { move(s, f2); s.noStep = true; }
 }
 // the same for a stop placed by a path that never passes setRound (roomlife.js castStops and StoryRounds.stops, the
 // indoor people's spotIn in story/isleslife.js and story/hamlife.js): `key` the stop's id or the piece's name. `ok(x, z)`:
