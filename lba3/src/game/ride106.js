@@ -26,6 +26,7 @@ import * as THREE from 'three';
 import { loadStrider, buildStrider, STRIDER_GAITS } from './mount94.js';
 import { PERCHES } from './dinofly206.js';
 import { angleDiff } from '../engine/math.js';
+import { PAD1412 } from '../engine/input.js';
 import './text/ride106.js';
 
 const Q = (() => { try { return new URLSearchParams(globalThis.location?.search || '').get('ride106') || ''; } catch { return ''; } })();
@@ -265,7 +266,7 @@ export class RideService {
       fwd = Math.abs(diff) < 1.1 ? 1 : 0;
     }
     // E (the prompt's 'Get off'); on the pad A is also the gallop's button: there it gets him off only with the stick at rest
-    if (input.pressed('interact') && !(input.lastDevice === 'pad' && fwd > 0)) { this.dismount(); return; }
+    if (input.pressed('interact') && !(!PAD1412 && input.lastDevice === 'pad' && fwd > 0)) { this.dismount(); return; }   // (PAD-1412: B gets off; A is only the gallop)
     const gallop = fwd > 0 && input.down('action');
     const want = fwd > 0 ? (gallop ? GAIT_V('gallop') : GAIT_V('walk')) : fwd < 0 ? -RIDE.back : 0;
     const a = Math.abs(want) > Math.abs(this.v) && Math.sign(want || 1) === Math.sign(this.v || want || 1) ? RIDE.accel : RIDE.brake;

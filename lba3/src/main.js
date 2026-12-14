@@ -53,8 +53,9 @@ import { TEXARRAY } from './engine/texarray.js';
 import { warmShadowPrograms, warmPassPrograms, syncWarm, warmMaterial } from './engine/warmup.js';
 import { PresetWarm, WARM309 } from './engine/warm309.js';   // (WARM-309: a preset's programs made before it is applied; `?warm309=old` as before)
 import { SKY261 } from './engine/sky261.js';
-import { Input, applyBindings, setKeyScheme, keyFor, keyLabel, REBINDABLE, applyPadBindings, padButtonOf, padDefaultOf, padInfo, padName, PAD_BTN, PAD_REBINDABLE } from './engine/input.js';
-import './game/text/controls90.js';   // (ORDER-90: connecting a pad, its rebinding, its test strip)
+import { Input, applyBindings, setKeyScheme, keyFor, keyLabel, REBINDABLE, applyPadBindings, padButtonOf, padDefaultOf, padInfo, padName, PAD_BTN, PAD_REBINDABLE, PAD_KNOWN, PAD1412, padRecord } from './engine/input.js';
+import './game/text/controls90.js';
+import './game/text/pad1412.js';   // (PAD-1412: the pad's new rows: B interacts, R3 locks on)   // (ORDER-90: connecting a pad, its rebinding, its test strip)
 import { CameraRig, TALK266, TALKCUT613 } from './engine/camera.js';
 const BUBBLE613_OLD = typeof location !== 'undefined' && /[?&]bubble613=old\b/.test(location.search);
 // LOAD-ROOF (FEEDBACK-REGISTRY row 350): a save keeps the floor he stood on (hero.floor), and a load puts him on it, not on
@@ -403,6 +404,14 @@ const SHOP = [
   { id: 'clover', key: 'shop_clover', price: 22 },
 ];
 
+// a pad row's name (the drawing, the test strip, the line after a change): R3's row is the switch (old) or lock-on and
+// the switch (PAD-1412)
+// PAD-1412: the pad's record this layout reads: the new layout's own (padKeys1412) once it has one, else the saved one
+// (an old layout's record, translated: input.js padRecord)
+const padRecOf = (s) => (PAD1412 && s.padKeys1412 ? s.padKeys1412 : s.padKeys || {});
+const padActName = (a) => (a === 'r3' ? (PAD1412 ? 'kb_lockon1412' : 'kb_tswitch') : 'kb_' + a);
+const R3_AGAIN = 0.35;   // s (PAD-1412, Lock-on: Hold): R3 pressed again this soon after letting go: the next target
+const R3_LETGO = 0.5;    // s (PAD-1412, Lock-on: Toggle): R3 held this long after a switch lets go of the lock
 // CONTROLS-157 (P157): each device's own camera tuning and the pad's button names (Settings → Controls → Advanced).
 // The defaults are the game's rates before: sensitivity 1, nothing inverted, the sticks' dead zone 0.18.
 const CAM_TUNE_DEFAULTS = { kbCamSens: 1, kbInvert: 'off', padCamSens: 1, padInvert: 'off', padDead: 0.18, padGlyphs: 'auto', padRumble: 'on' };   // (ORDER-90: padRumble; on by default since the user's 30.11, rumbleV below)
@@ -415,7 +424,11 @@ function checkCamTune(s) {
   if (!['off', 'on'].includes(s.padRumble)) s.padRumble = 'on';
   // (ORDER-90: the pad's rebound buttons { action: button 0..11 }; anything else is dropped)
   const pk = s.padKeys && typeof s.padKeys === 'object' && !Array.isArray(s.padKeys) ? s.padKeys : {};
-  s.padKeys = Object.fromEntries(Object.entries(pk).filter(([a, i]) => PAD_REBINDABLE.includes(a) && Number.isInteger(i) && i >= 0 && i < PAD_BTN.length));
+  // (PAD-1412: the names of both layouts are kept — a save made in one still loads in the other; each reads its own)
+  const ok = (o) => Object.fromEntries(Object.entries(o).filter(([a, i]) => PAD_KNOWN.includes(a) && Number.isInteger(i) && i >= 0 && i < PAD_BTN.length));
+  s.padKeys = ok(pk);
+  // (PAD-1412: the new layout's own record, once a button is rebound in it; the old layout reads padKeys only, untouched)
+  if (s.padKeys1412 != null) s.padKeys1412 = s.padKeys1412 && typeof s.padKeys1412 === 'object' && !Array.isArray(s.padKeys1412) ? ok(s.padKeys1412) : {};
 }
 
 class Game {
@@ -2258,8 +2271,8 @@ class Game {
     const pad = i.lastDevice === 'pad';
     let tab = 0;
     if (i.pressed('cycle')) tab = i.keys.has('ShiftLeft') || i.keys.has('ShiftRight') ? -1 : 1;
-    if (pad && i.pressed('swap')) tab = -1;
-    if (pad && i.pressed('focus')) tab = 1;
+    if (pad && (i.pressed('swap') || (PAD1412 && i.pressed('p_lb')))) tab = -1;
+    if (pad && (i.pressed('focus') || (PAD1412 && i.pressed('p_rb')))) tab = 1;   // (PAD-1412: the physical RB; Focus is R3's now)
     if (MENU296) tab = 0;   // (MENU-296: one page: Tab, LB and RB turn nothing)
     let dir = i.menu('right') ? 1 : i.menu('left') ? -1 : 0;
     if (dir) this._setHeld = now;
@@ -2507,7 +2520,7 @@ class Game {
       // INVENTORY-CALM: the pause menu's Journal: the inventory window on its Journal tab; it shuts back to this menu
       case 'journal': if (this.state !== 'pause' || !this.hero) break; this.hideScreens(); this.setState('inventory'); this.inventory.show(true, { tab: 'journal', from: 'pause' }); this.input.clearEdges?.(); break;
       case 'padedit': if (this._padWait) this.endPadWait(null); this._padEdit = !this._padEdit; this.buildPadMap(); this.menuSel = 0; this.focusMenu(true); break;   // (CTL613: the list of buttons, open or closed)
-      case 'resetkeys': if (this.ctab === 'pad') { this.settings.padKeys = {}; this._padNote = t('pr_reset'); } else this.settings.keys = {}; this.applySettings(); this.buildRebind(); break;   // (ORDER-90: each tab resets its own device)
+      case 'resetkeys': if (this.ctab === 'pad') { if (PAD1412) this.settings.padKeys1412 = {}; else this.settings.padKeys = {}; this._padNote = t('pr_reset'); } else this.settings.keys = {}; this.applySettings(); this.buildRebind(); break;   // (ORDER-90: each tab resets its own device)
       case 'back': this.closeChild(); break;
       case 'exitapp': window.desktop?.quit(); break; // (the desktop app only: desktop/preload.js)
       case 'resume': {
@@ -2845,7 +2858,7 @@ class Game {
       padCamSens: () => t('set_h_padsens'), padInvert: () => t('set_h_padinv'), padDead: () => t('set_h_dead'),
       padGlyphs: () => t('set_h_pg_' + (s.padGlyphs === 'xbox' || s.padGlyphs === 'ps' ? s.padGlyphs : 'auto')),
       aimAssist: () => t('set_h_aa'),
-      lockMode: () => t('set_h_lm_' + (s.lockMode === 'hold' ? 'hold' : 'toggle'), { k: this.input.lastDevice === 'pad' || this.input.lastDevice === 'touch' ? this.hud.key('focus') : `${L('focus')} / right-click` }),   // (CONTROLS-157: hud.key names the pad's RB / R1)
+      lockMode: () => t('set_h_lm_' + (s.lockMode === 'hold' ? 'hold' : 'toggle') + (PAD1412 && this.input.lastDevice === 'pad' ? '1412' : ''), { k: this.input.lastDevice === 'pad' || this.input.lastDevice === 'touch' ? this.hud.key('focus') : `${L('focus')} / right-click` }),   // (PAD-1412: on a pad R3 also switches)   // (CONTROLS-157: hud.key names the pad's RB / R1)
       visual: () => t('set_h_vis_' + (s.visual === '1997' ? '1997' : '2026')),
       hud: () => t('set_h_hud_' + (s.hud === 'lba' ? 'lba' : UI613B && this.touch ? 'modern_touch' : 'modern')),   // (UI-613 part 2: no minimap on touch)
       weather: () => t('set_h_wx_' + (s.weather === 'off' ? 'off' : 'on')),
@@ -2948,6 +2961,7 @@ class Game {
       ...(CTL613 ? [[t('ct_p_behs', { n: t('beh_normal'), a: t('beh_athletic'), g: t('beh_aggressive'), d: t('beh_discreet') }), g('dpad'), 'dpad']]
         : ['normal', 'athletic', 'aggressive', 'discreet'].map((b, i) => [t('ct_p_beh', { b: t('beh_' + b) }), g(['du', 'dr', 'dd', 'dl'][i])]))];
     const DESC = { action: 'ct_p_a', dodge: 'ct_dodge', attack: 'ct_attack', ball: 'ct_ball', swap: 'ct_swap', focus: 'ct_focus', map: 'ct_p_lt', weapons: 'ct_wheel', inventory: 'ct_inv', pause: 'ct_pause', view: 'ct_view', r3: 'ct_p_r3' };
+    if (PAD1412) Object.assign(DESC, { action: 'ct_p_a1412', interact: 'ct_interact', attack: 'ct_p_x1412', r3: 'ct_p_r31412' });   // (PAD-1412: B interacts, R3 locks on)
     const moved = (a) => padButtonOf(a) !== padDefaultOf(a);
     el.innerHTML = fixedRows.map(([d, k, pt]) => `<div class="krow"${pt ? ` data-pt="${pt}"` : ''}><span class="kdesc">${esc(d)}</span><span class="kglyph">${k}</span></div>`).join('')
       + PAD_REBINDABLE.map((a) => `<div class="krow" data-pt="${a}"><span class="kdesc">${esc(t(DESC[a]))}</span><button class="padbtn${moved(a) ? ' moved' : ''}${this._padWait?.a === a ? ' wait' : ''}" data-pact="${a}" aria-label="${esc(t(DESC[a]))}">${this._padWait?.a === a ? esc(t('pr_wait')) : g(PAD_BTN[padButtonOf(a)])}</button></div>`).join('')
@@ -2984,7 +2998,7 @@ class Game {
       if (st === 'ps') Object.assign(at, { dpad: [X + 52, 96], l3: [X + 92, 134] });
       else Object.assign(at, { dpad: [X + 92, 134] });
     }
-    const act = {}, ptOf = {}; for (const a of PAD_REBINDABLE) { act[PAD_BTN[padButtonOf(a)]] = t(a === 'r3' ? 'kb_tswitch' : 'kb_' + a); ptOf[PAD_BTN[padButtonOf(a)]] = a; }
+    const act = {}, ptOf = {}; for (const a of PAD_REBINDABLE) { act[PAD_BTN[padButtonOf(a)]] = t(padActName(a)); ptOf[PAD_BTN[padButtonOf(a)]] = a; }
     const pt = (c) => (CTL613 && ptOf[c] ? ` data-pt="${ptOf[c]}"` : '');   // (CTL613: a held button lights its label)
     // labels: the left side's controls on the left, the right side's on the right
     const L = CTL613 ? (st === 'ps' ? [['lt', 14], ['lb', 36], ['view', 62], ['dpad', 96], ['l3', 150]] : [['lt', 14], ['lb', 36], ['view', 62], ['l3', 96], ['dpad', 146]]) : [['lt', 14], ['lb', 36], ['view', 66], ['l3', 100]], R = [['rt', 14], ['rb', 36], ['menu', 58], ['y', 78], ['x', 98], ['b', 118], ['a', 138], ['r3', 164]];
@@ -3020,7 +3034,7 @@ class Game {
     const el = $('#padtest'); if (!el) return;
     const I = this.input, g = (c) => ctrlHtml(I, c), esc = (x) => String(x).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
     const chips = [['move', g('ls'), t('pt_move')], ['cam', g('rs'), t('pt_cam')], ['dpad', g('dpad'), t('pt_beh')],
-      ...PAD_REBINDABLE.map((a) => [a, g(PAD_BTN[padButtonOf(a)]), t(a === 'r3' ? 'kb_tswitch' : 'kb_' + a)])];
+      ...PAD_REBINDABLE.map((a) => [a, g(PAD_BTN[padButtonOf(a)]), t(padActName(a))])];
     el.innerHTML = `<span class="pt-title">${esc(t('pt_title'))}</span>` + chips.map(([k, gl, n]) => `<span class="pt-chip" data-pt="${k}">${gl}<span>${esc(n)}</span></span>`).join('');
   }
   padTestStep() {
@@ -3059,9 +3073,13 @@ class Game {
   endPadWait(i) {
     const W = this._padWait; this._padWait = null; this._padWaitOff?.();
     if (W && i != null) {
-      const name = (a) => t(a === 'r3' ? 'kb_tswitch' : 'kb_' + a);
-      const keys = { ...(this.settings.padKeys || {}) }; delete keys[W.a]; keys[W.a] = i;
-      this.settings.padKeys = keys; this.applySettings();
+      const name = (a) => t(padActName(a));
+      // (PAD-1412: an old record's Focus is R3's row's: written as this layout reads it, so a new choice for R3's row is not undone by it)
+      // (PAD-1412: the new layout writes its own record, begun from the saved one as it reads it — an old Focus is R3's row —
+      //  so the old layout's record stays as it was: ?pad1412=old finds the player's old buttons)
+      const keys = PAD1412 ? { ...(this.settings.padKeys1412 ?? Object.fromEntries(padRecord(this.settings.padKeys || {}))) } : { ...(this.settings.padKeys || {}) }; delete keys[W.a]; keys[W.a] = i;
+      if (PAD1412) this.settings.padKeys1412 = keys; else this.settings.padKeys = keys;
+      this.applySettings();
       const sw = (this.padSwaps || []).find(([a]) => a === W.a);
       this._padNote = sw ? t('pr_swap', { a: name(sw[0]), b: name(sw[1]) }) : t('pr_set', { a: name(W.a), k: padName(PAD_BTN[i], this.input.style()) });
       this.audio.play('select');
@@ -3091,7 +3109,7 @@ class Game {
   // Tab (Shift+Tab), or LB / RB on a pad: the other tab (two tabs: either way is the other one); true when it turned
   controlsTabNav() {
     const i = this.input, pad = i.lastDevice === 'pad';
-    if (!(i.pressed('cycle') || (pad && this.ctab !== 'pad' && (i.pressed('swap') || i.pressed('focus'))))) return false;   // (ORDER-90: on the pad's tab LB / RB are the test strip's; the tab bar, reached by the d-pad, turns it)
+    if (!(i.pressed('cycle') || (pad && this.ctab !== 'pad' && (i.pressed('swap') || i.pressed('focus') || (PAD1412 && (i.pressed('p_lb') || i.pressed('p_rb'))))))) return false;   // (ORDER-90: on the pad's tab LB / RB are the test strip's; the tab bar, reached by the d-pad, turns it)
     this.ctTab(this.ctab === 'pad' ? 'kbd' : 'pad'); this.audio.play('blip');
     this.menuSel = 0; this.focusMenu(true);
     return true;
@@ -3109,7 +3127,7 @@ class Game {
     // (MENU-296: Controls by Device's one switch written directly — by code or a test, never by the new page, which keeps
     //  it in step — still means both rows: off keeps the Movement and Camera as set, on puts both back on Auto)
     if (MENU296) syncAutoFlags(this.settings);
-    const s = this.settings, was = this._applied || {}, now = { ...s, keys: JSON.stringify(s.keys || {}), padKeys: JSON.stringify(s.padKeys || {}) };
+    const s = this.settings, was = this._applied || {}, now = { ...s, keys: JSON.stringify(s.keys || {}), padKeys: JSON.stringify(padRecOf(s)) };
     const changed = (k) => now[k] !== was[k];
     if (changed('keys') || changed('controls')) { setKeyScheme(s.controls); applyBindings(s.keys || {}); }
     // CONTROLS-157: each device's camera tuning and the pad's button names
@@ -3118,7 +3136,7 @@ class Game {
       Object.assign(this.input.tune.kbd, { sens: s.kbCamSens }, inv(s.kbInvert));
       Object.assign(this.input.tune.pad, { sens: s.padCamSens, dead: s.padDead }, inv(s.padInvert));
       this.input.padStyle = s.padGlyphs; this.input.rumbleOn = s.padRumble === 'on'; }
-    if (changed('padKeys')) this.padSwaps = applyPadBindings(s.padKeys || {});   // (ORDER-90: the pad's rebound buttons)
+    if (changed('padKeys')) this.padSwaps = applyPadBindings(padRecOf(s));   // (ORDER-90: the pad's rebound buttons)
     this.hud?.menuBtn?.();   // (MENU-BTN: the button's key after a rebind; it writes only on a change)
     if (changed('lang') || changed('keys')) {
       setLang(s.lang);
@@ -4394,7 +4412,8 @@ class Game {
         this.inventory.nav(input); itemStage.tick(dt);
         // E on a gadget uses it (LBA2: select it in the inventory), as do Enter, the pad's A and its Use button;
         // otherwise E closes, as before (INVENTORY-CALM: the pad's A used nothing: it gives 'action', not 'interact')
-        if ((input.pressed('interact') || input.pressed('m_ok') || (input.lastDevice === 'pad' && input.pressed('action')) || this.inventory.useReq) && this.inventory.usable()) { const id = this.inventory.usable(); this.inventory.show(false); this.setState('play'); this.gadgets.use(id); this.hud.stats(this.hero); this.save(false); }
+        // (PAD-1412: the pad's B is 'interact' now, and in a menu B goes back: it never uses a gadget there)
+        if (((input.pressed('interact') && !(PAD1412 && input.lastDevice === 'pad')) || input.pressed('m_ok') || (input.lastDevice === 'pad' && input.pressed('action')) || this.inventory.useReq) && this.inventory.usable()) { const id = this.inventory.usable(); this.inventory.show(false); this.setState('play'); this.gadgets.use(id); this.hud.stats(this.hero); this.save(false); }
         else if (input.pressed('inventory') || input.menu('back') || input.pressed('interact') || this.inventory.closeReq) this.closeInventory();
         else this.inventory.useReq = false;
         break;
@@ -4526,6 +4545,36 @@ class Game {
     return (this._tlf ??= new THREE.Vector3()).set(p.x * (1 + k / r), p.y, p.z * (1 + k / r));
   }
 
+  // PAD-1412: R3 is lock-on and the target switch on one button (the owner's choice), one decision a press:
+  //   Toggle (Settings' Lock-on: Toggle, the default): nothing locked, a press locks on (the target aimed at, else the
+  //     nearest); with nothing to lock it recentres the camera (what R3 did with nothing in focus before). Locked, a
+  //     press switches to the next target, or lets go when there is no other; held R3_LETGO s after a switch, it lets go.
+  //   Hold: held, locked on; let go, free. A second press within R3_AGAIN s of letting go locks onto the next target
+  //     (release and click again to switch). Nothing to lock: it recentres.
+  padLock(input, T, aim, hold, dt) {
+    const R = (this._r3 ||= { held: -1, fresh: false, since: 9, last: null, was: false });
+    R.since += dt;
+    const press = input.pressed('r3'), down = input.down('r3');
+    if (hold) {
+      if (press && !T.lock) {
+        if (R.since < R3_AGAIN && R.last?.alive && this.enemies.includes(R.last)) { const s = R.last; T.lock = s; T.losT = 0; T.cycle(1); if (T.lock === s) this.audio.play('lockOn'); }
+        else T.toggleLock(aim);
+        if (!T.lock) this.camRig.recenter();
+      } else if (!down && R.was && T.lock) { R.last = T.lock; R.since = 0; T.release(); }
+      R.was = down;
+      return;
+    }
+    if (press) {
+      R.held = 0;
+      if (!T.lock) { T.toggleLock(aim); R.fresh = true; if (!T.lock) this.camRig.recenter(); }
+      else { const was = T.lock; T.cycle(1); R.fresh = false; if (T.lock === was) { T.release(); R.held = -1; } }
+    } else if (down && R.held >= 0) {
+      R.held += dt;
+      if (R.held >= R3_LETGO && T.lock && !R.fresh) { T.release(); R.held = -1; }
+    }
+    if (!down) R.held = -1;
+  }
+
   updatePlay(dt) {
     this.talkers?.clear();
     const input = this.input, h = this.hero;
@@ -4568,10 +4617,13 @@ class Game {
     // focus / lock-on (toggle or hold, per settings) and switching targets
     const T = this.targeting, lockHold = this.settings.lockMode === 'hold';
     const aim = h.combat.lastAim || { x: Math.sin(h.angle), z: Math.cos(h.angle) };
-    if (lockHold) { if (input.down('focus') && !T.lock) T.toggleLock(aim); else if (!input.down('focus') && T.lock) T.release(); }
-    else if (input.pressed('focus')) T.toggleLock(aim);
-    if (input.pressed('tswitch') && T.lock) T.cycle(input.wheelSteps < 0 ? -1 : 1);
-    if (input.pressed('recenterPad') && !T.lock) this.camRig.recenter();
+    if (PAD1412 && input.lastDevice === 'pad') this.padLock(input, T, aim, lockHold, frameDt);   // (PAD-1412: R3, below)
+    else {
+      if (lockHold) { if (input.down('focus') && !T.lock) T.toggleLock(aim); else if (!input.down('focus') && T.lock) T.release(); }
+      else if (input.pressed('focus')) T.toggleLock(aim);
+      if (input.pressed('tswitch') && T.lock) T.cycle(input.wheelSteps < 0 ? -1 : 1);
+      if (input.pressed('recenterPad') && !T.lock) this.camRig.recenter();
+    }
     // hit-stop: a few frames of near-stillness on a solid sword hit (input is still read)
     const stopped = this.hitStop > 0;
     if (stopped) { this.hitStop -= dt; dt *= 0.1; }

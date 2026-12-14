@@ -157,7 +157,9 @@ if (ONLY.includes('A') || ONLY.includes('B')) {
   check('A3 the pad\'s View opens the inventory; its line names the pad\'s buttons', pad.state === 'inventory' && /\bB\b|View/.test(pad.hint || ''), pad);
   await shot('en-pad-inventory');
   const padNear = await ev(() => { padTap(1); game.step(0.6); return { state: game.state, prompt: U.prompt(), kbd: document.querySelector('#prompt.show kbd')?.textContent, dev: game.input.lastDevice }; });
-  check('A3 B closes it; within reach the prompt names the pad\'s A', padNear.state === 'play' && padNear.kbd === 'A' && /\bTap\b/.test(padNear.prompt), padNear);
+  // PAD-1412: the pad's interact button is B (?pad1412=old: A)
+  const P1412 = !/(^|[?&])pad1412=old\b/.test(process.env.QUERY || '');
+  check(`A3 B closes it; within reach the prompt names the pad's ${P1412 ? 'B' : 'A'}`, padNear.state === 'play' && padNear.kbd === (P1412 ? 'B' : 'A') && /\bTap\b/.test(padNear.prompt), padNear);
   await shot('en-pad-tap-near');
   await ev(() => U.unpad());
 
