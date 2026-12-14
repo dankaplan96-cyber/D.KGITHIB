@@ -2255,6 +2255,11 @@ ignored); **never put `[build]` in a commit message** (it publishes a public Git
 7. **If the old save does not load or anything breaks,** close the game, put the backup folder back in place of
    `%APPDATA%\LBA3 The Awakening`, and report; do not try to repair it.
 
+**Cloud check of that commit (14.12, automated runtime only, SwiftShader under xvfb):** `desktop/test-desktop.mjs` on the
+Linux package of 0.51.0, ALL PASSED (loads from app://, Quit Game and the bundled font, a new game through the first
+run's Quick Setup and the opening into the house and saved, Continue after a restart, Quit closes; no errors). The test
+itself was updated afterwards for the Quick Setup (a later commit, test only; nothing shipped changes).
+
 Reply in `WORLD_ART_REQUESTS.md` as **INSTALL-149**, one line per step (pass / fail + what you saw), pictures in
 `captures/hw-149/`, push `local/order-149`. **First line, for the user:** "installs / old save loads / sound and
 voices / Hebrew / offline: yes/no", and where the Setup exe is.
