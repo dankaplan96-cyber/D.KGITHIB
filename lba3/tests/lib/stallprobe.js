@@ -134,6 +134,36 @@
       out.talks.push({ id: k.id, tg: tg?.id ?? null, d, at: [r2(hl), r2(ha)], talked, inCounter: inCounter(), cuts: [...new Set(cuts)], head: hm });
       P.settle(); G.step(0.3);
     }
+    // e) running jumps from behind (the keeper's side), keepers held at their places: spec.back = along-f start (<a0)
+    out.back = [];
+    if (C && spec.back != null) {
+      hold();
+      const mid = (C.a0 + C.a1) / 2;
+      for (const l of [0, C.x0 * 0.55, C.x1 * 0.55]) {
+        const [x, z] = W(l, spec.back), [tx, tz] = W(l, mid);
+        if (G.physics.overlapAt(x, z, y0, h.radius) > 0.05) { out.back.push({ from: [r2(l), spec.back], skip: 'solid' }); continue; }
+        put(x, z, angTo(x, z, tx, tz)); h.setBehaviour('athletic');
+        let landedIn = 0, over = 0;
+        P.holdFor(['ArrowUp'], 0.35); P.holdFor(['ArrowUp', 'Space'], 0.05);
+        for (let i = 0; i < 60; i++) { P.holdFor(['ArrowUp'], 1 / 30); const ins = inCounter(); if (ins && h.onGround) landedIn++; if (ins && !h.onGround) over++; }
+        h.setBehaviour('normal');
+        const [el, ea] = L(h.pos.x, h.pos.z), endIn = inCounter();
+        const moved = []; for (const ang of [0, Math.PI / 2, Math.PI, -Math.PI / 2]) { const px = h.pos.x, pz = h.pos.z; h.angle = ang; P.holdFor(['ArrowUp'], 1.2); moved.push(r2(Math.hypot(h.pos.x - px, h.pos.z - pz))); }
+        out.back.push({ from: [r2(l), spec.back], landedIn: landedIn > 0, over, endIn, crossed: ea > C.a1, end: [r2(el), r2(ea)], moved });
+      }
+      free();
+    }
+    // f) an old save's rest point: put at spec.rest [{ l, a, y }] (y over the ground: where the old collider let him stand),
+    //    a second of nothing, then can he walk off? four headings, 1.2 s each
+    out.rest = [];
+    for (const r of spec.rest || []) {
+      const [x, z] = W(r.l, r.a);
+      h.pos.set(x, y0 + r.y, z); h.prevPos?.set?.(x, y0 + r.y, z); h.vy = 0; h.vel?.set?.(0, 0); h.onGround = false; h.angle = 0; h.sync?.(); h.setBehaviour('normal');
+      G.step(1.0);
+      const settled = r2(h.pos.y - y0), moved = [];
+      for (const ang of [0, Math.PI / 2, Math.PI, -Math.PI / 2]) { const px = h.pos.x, pz = h.pos.z; h.angle = ang; P.holdFor(['ArrowUp'], 1.2); moved.push(r2(Math.hypot(h.pos.x - px, h.pos.z - pz))); }
+      out.rest.push({ at: [r.l, r.a, r.y], settled, moved, endIn: inCounter() });
+    }
     for (const o of aside) { o.n.placeAt({ x: o.x, z: o.z, a: o.a }); o.n.controlled = false; }
     free();
     return out;

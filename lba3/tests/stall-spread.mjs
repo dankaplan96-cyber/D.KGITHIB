@@ -86,27 +86,27 @@ async function run(side, place) {
     if (place === 'p68') {
       const R = G.regions.built('p68'), ox = R.center.x, oz = R.center.z, S = R.p68.stall17;
       if (S) out.push({ name: 'ch17 stall', c: [S.site.x, S.site.z], y: S.site.y, f: [0, -1], counter: { x0: -1.37, x1: 1.37, a0: -0.42, a1: 0.42 },
-        aw: { x0: -1.42, x1: 1.42, a0: -0.65, a1: 0.62, y0: 1.75, y1: 3.0 }, stand: 0.42,
+        aw: { x0: -1.42, x1: 1.42, a0: -0.65, a1: 0.62, y0: 1.75, y1: 3.0 }, stand: 0.42, back: -2.6, rest: [{ l: 0.4, a: 0.8, y: 0 }, { l: 0.4, a: 0.1, y: 0.97 }],
         keepers: Object.entries(S.spots.after).map(([id, s]) => ({ id, ...s })) });
       const sp = R.p68s7?.spots || {};
       for (const [key, id, hw] of [['mk_bread', 'p68_baker', 1.5], ['mk_greens', 'p68_grocer', 1.5], ['mk_pots', 'p68_potter', 1.0]]) {
         const k = sp[key + '_keep']; if (!k) continue;
         const [kx, kz, a] = k, fx = Math.sin(a), fz = Math.cos(a), x = kx + 0.85 * fx + ox, z = kz + 0.85 * fz + oz;
         out.push({ name: 'market ' + key.slice(3), c: [x, z], f: [fx, fz], counter: { x0: -hw - 0.02, x1: hw + 0.02, a0: -0.25, a1: 0.49 },
-          aw: { x0: -hw - 0.12, x1: hw + 0.12, a0: -0.66, a1: 0.82, y0: 1.8, y1: 2.8 }, stand: 0.49,
+          aw: { x0: -hw - 0.12, x1: hw + 0.12, a0: -0.66, a1: 0.82, y0: 1.8, y1: 2.8 }, stand: 0.49, back: -2.6, rest: [{ l: 0.3, a: 0.89, y: 0 }, { l: 0.3, a: 0.1, y: 0.97 }],
           keepers: [{ id, x: kx + ox, z: kz + oz, a }] });
       }
       // (stage 2's stall: an awning on four posts over a trestle; the trestle's box (x − 0.3, z − 0.3) ±(1.7, 0.6); no keeper.
       //  Facing −z, the lateral axis runs to −x: the box at l −1.4 … 2.0)
       out.push({ name: 'stage 2 stall', c: [54 + ox, 15 + oz], f: [0, -1], counter: { x0: -1.4, x1: 2.0, a0: -0.3, a1: 0.9 },
-        aw: { x0: -1.95, x1: 1.95, a0: -1.3, a1: 1.3, y0: 1.8, y1: 2.8 }, stand: -1.0, keepers: [] });
+        aw: { x0: -1.95, x1: 1.95, a0: -1.3, a1: 1.3, y0: 1.8, y1: 2.8 }, stand: -1.0, back: -2.4, keepers: [] });
     }
     if (place === 'fest') {
       const R = G.regions.built('p68'), F = R.p68.fest18, sp = F?.spots || {};
       for (const [i, st] of (F?.stalls || []).entries()) {
         const keepers = Object.entries(sp).filter(([, s]) => Math.abs(s.x - st.x) < 0.8 && s.z - st.z > 0.6 && s.z - st.z < 1.3).map(([id, s]) => ({ id, ...s }));
         out.push({ name: 'fest stall ' + (i ? 'east' : 'west'), c: [st.x, st.z], y: st.y, f: [0, -1], counter: { x0: -1.37, x1: 1.37, a0: -0.5, a1: 0.5 },
-          aw: { x0: -1.42, x1: 1.42, a0: -0.65, a1: 0.62, y0: 1.75, y1: 3.0 }, stand: 0.5, keepers, aside: i ? [] : ['arthur', 'zoe'] });
+          aw: { x0: -1.42, x1: 1.42, a0: -0.65, a1: 0.62, y0: 1.75, y1: 3.0 }, stand: 0.5, back: -2.6, rest: [{ l: 0.4, a: 0.9, y: 0 }, { l: 0.4, a: 0.1, y: 0.97 }], keepers, aside: i ? [] : ['arthur', 'zoe'] });
       }
     }
     if (place === 'bl') {
@@ -117,7 +117,7 @@ async function run(side, place) {
         // (local to the hut, f = west: its wall at a = 1.5, the shelf 1.45 … 1.95, the canvas 1.4 … 2.3; lateral: world −z)
         const keeper = G.npcs.find((n) => n.present && Math.hypot(n.pos.x - st.x, n.pos.z - st.z) < 1.5);
         out.push({ name: 'Ballastra hatch', c, f: [-1, 0], counter: { x0: -1.15, x1: 0.55, a0: 1.45, a1: 2.0 },
-          aw: { x0: -1.4, x1: 0.8, a0: 1.35, a1: 2.35, y0: 1.6, y1: 2.6 }, stand: 1.5, ring: { l: 2.2, a0: 1.9, a1: 3.6 },
+          aw: { x0: -1.4, x1: 0.8, a0: 1.35, a1: 2.35, y0: 1.6, y1: 2.6 }, stand: 1.5, ring: { l: 2.2, a0: 1.9, a1: 3.6 }, rest: [{ l: -0.3, a: 1.95, y: 0 }, { l: -0.3, a: 1.7, y: 0.99 }],
           keepers: keeper ? [{ id: keeper.def.id, x: st.x, z: st.z, a: st.a }] : [], jumps: true });
       }
     }
@@ -138,7 +138,7 @@ async function run(side, place) {
     console.log(`INFO [${side}] ${spec.name}: ${JSON.stringify(r)}`);
     if (/^ch17 stall$|bread|hatch|west/.test(spec.name) || place === 'kesh') { await pose(page, spec, side); await shot(page, `${spec.name.replace(/[^a-z0-9]+/gi, '-')}-${side}`); }
     // (and in a talk with the first keeper, walked up to from in front: the talk camera, 1 s in)
-    if (/^ch17 stall$|bread|west/.test(spec.name) && spec.keepers.length) {
+    if (/^ch17 stall$|bread|west/.test(spec.name) && spec.keepers.length) for (let ki = spec.keepers.length - 1; ki >= 0; ki--) {
       const ok = await page.evaluate((k) => {
         const G = game, h = G.hero, n = G.npcs.find((x) => x.def.id === k.id && x.present); if (!n) return false;
         n.placeAt({ x: k.x, z: k.z, a: k.a }); n.track = null; n.controlled = true;
@@ -146,9 +146,10 @@ async function run(side, place) {
         h.pos.set(x, y, z); h.prevPos?.set?.(x, y, z); h.onGround = true; h.vy = 0; G.camRig?.lba && (G.camRig.lba.init = false); G.step(0.3);
         let tg = P.target(); for (let i = 0; i < 80 && !(tg?.kind === 'npc' && tg.id === k.id); i++) { h.angle = Math.atan2(n.pos.x - h.pos.x, n.pos.z - h.pos.z); P.holdFor(['ArrowUp'], 1 / 20); tg = P.target(); }
         n.controlled = false; P.tap('KeyE', 0.1); G.step(1.0); return G.state === 'dialog';
-      }, spec.keepers[spec.keepers.length - 1]);
+      }, spec.keepers[ki]);
       if (ok) await shot(page, `${spec.name.replace(/[^a-z0-9]+/gi, '-')}-talk-${side}`);
       await page.evaluate(() => { P.settle(); game.step(0.3); });
+      if (ok) break; console.log(`INFO [${side}] ${spec.name}: no talk shot with ${spec.keepers[ki].id}`);
     }
   }
   await browser.close();
@@ -172,6 +173,17 @@ if (!RAW) for (const side of SIDES) {
       if (side === 'new') check(`a ${tag} ${n}: a running jump at the counter never lands inside it or carries him over it, and he walks off after each`, !bad.length && !stuck.length, { bad, stuck: stuck.length, of: r.jumps.length });
       else if (bad.length) check(`a ${tag} ${n} reproduces: a running jump lands inside the counter or carries him over it (${bad.length}/${r.jumps.length}; head in the canvas ${bad.filter((j) => j.headMin < 0).length})`, true, bad.slice(0, 4));
       else console.log(`INFO a ${tag} ${n}: no jump landed inside or crossed (${r.jumps.length})`);
+    }
+    // a2) from behind (the keeper's side): the same, keepers held; a3) an old save's rest point at or on the counter: he walks off
+    if (COUNTERS.test(n) && r.back?.length) {
+      const run = r.back.filter((j) => !j.skip), bad = run.filter((j) => j.landedIn || (j.crossed && j.over > 0)), stuck = run.filter((j) => j.moved.every((d) => d < 0.5));
+      if (side === 'new') check(`a2 ${tag} ${n}: from behind, a running jump never lands inside the counter or carries him over it, and he walks off (${run.length} run-ups, ${r.back.length - run.length} start in a solid)`, run.length > 0 && !bad.length && !stuck.length, r.back);
+      else console.log(`INFO a2 ${tag} ${n}: from behind ${bad.length}/${run.length} land inside or cross; stuck ${stuck.length}`);
+    }
+    if (r.rest?.length) {
+      const stuck = r.rest.filter((p) => p.moved.filter((d) => d >= 0.5).length < 2);
+      if (side === 'new') check(`a3 ${tag} ${n}: from an old save's rest point at or on the counter he walks off (two headings or more)`, !stuck.length, r.rest);
+      else console.log(`INFO a3 ${tag} ${n}: rest points ${JSON.stringify(r.rest)}`);
     }
     // b) his head and the canvas: where he stands at the counter (or the hatch), round it and in each talk, >= 5 cm
     if (HEADS.test(n)) {
