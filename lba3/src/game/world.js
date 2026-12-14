@@ -1705,11 +1705,16 @@ export function* buildWorldSteps(parentScene) {
         }
       } }
     // (STONE-1412: placed after OVERLAP-SWEEP's filters ran on the grass: these keep off the same places by `clear`)
-    // (the grass's own material, with a white instance colour: the pools share the grass pool's program, none more; its
-    //  sway moves a vertex by its height in the piece, so the tufts sway with the grass and the low lips and stones not)
-    const white1412 = (c) => c.setRGB(1, 1, 1), mat1412 = grassMat;
+    // (the grass's own material, with a white instance colour: the pools share the grass pool's program, none more. Its
+    //  sway moves a vertex by its height above the piece's origin (max(position.y, 0)), so the tufts sway with the grass;
+    //  a lip, a rut or a stone is moved down in its geometry until no vertex is above its origin, and its matrix up by as
+    //  much: it stands where it stood, and holds still)
+    const white1412 = (c) => c.setRGB(1, 1, 1), mat1412 = grassMat, _T = new THREE.Matrix4();
+    const still = (geo, list) => { if (!geo) return geo; geo.computeBoundingBox(); const top = Math.max(0, geo.boundingBox.max.y);
+      for (const t of list) t.m.multiply(_T.makeTranslation(0, top, 0));
+      return geo.clone().translate(0, -top, 0); };
     const put = (geo, list) => { if (!geo || !list.length) return 0; for (const im of mkInst(geo, mat1412, list, false, white1412, null, true)) im.userData.g1412 = true; return list.length; };
-    why.edge = put(geoEdge, edges); why.ruts = put(geoRuts, ruts); why.pebbles = put(geoPeb, pebs); why.tufts = put(geoTuft, tufts);
+    why.edge = put(still(geoEdge, edges), edges); why.ruts = put(still(geoRuts, ruts), ruts); why.pebbles = put(still(geoPeb, pebs), pebs); why.tufts = put(geoTuft, tufts);
     why.ms = +(performance.now() - t1412).toFixed(1);   // (its build time, for the cost table)
     W.ground1412 = why;
   }
