@@ -1445,6 +1445,7 @@ export function* buildWorldSteps(parentScene) {
     // fewer grass tufts and flowers: the instances are in random order, so the first part is an even thinning
     // (STONE-1412: the ground's relief, ORDER-154's pieces, none on Low: a preset that thins the grass draws none of it)
     for (const T of W.lodTiles) if (T.small) T.hi.count = T.hi.userData.g1412 && LOD_DETAIL.small < 1 ? 0 : Math.max(1, Math.round(T.n * LOD_DETAIL.small));
+    W.terrain?.setGround1412?.(LOD_DETAIL.small >= 1);   // (STONE-1412: the ground's detail, not on Low; terrain.js)
     for (const P of W.smallPools) P.dirty = true;
     fillPools();
     for (const T of W.lodTiles) if (!T.small) setLod(T, T.near);
