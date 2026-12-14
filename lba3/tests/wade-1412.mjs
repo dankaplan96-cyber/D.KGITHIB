@@ -43,7 +43,18 @@ async function probe(query) {
     const npc = G.npcs.find((n) => n.present && !n.isHero);
     const fake = npc ? { pos: npc.pos.clone(), radius: npc.radius, onGround: true } : { pos: h.pos.clone(), radius: 0.4, onGround: true };
     const npcRes = spots.length ? walk(fake, spots[0], false) : null;
-    return { room: G.room?.id ?? 'outdoors', n: spots.length, out, npc: npcRes };
+    // 5. the whole game's frames (not physics alone): put in the shallows, 5 s of play — nothing (a fall, the sea's edge, a
+    //    stuck rescue) moves him out; then a save and a load put him back there
+    let play = null;
+    if (spots.length) {
+      const s = spots[0]; G.testFreeze = false; h.pos.set(s.x, P.groundAt(s.x, s.z, 2), s.z); h.onGround = true; h.vy = 0; G.camRig.snap?.();
+      for (let i = 0; i < 150; i++) G.step(1 / 30);
+      const stood = { d: +Math.hypot(h.pos.x - s.x, h.pos.z - s.z).toFixed(2), y: +h.pos.y.toFixed(2), state: G.state, hp: h.hp, dead: !!h.dead };
+      G.save(false); const raw = localStorage.getItem('lba3_save_v1'); localStorage.setItem('lba3_save_v1', raw); G.startContinue('lba3_save_v1');
+      for (let i = 0; i < 30; i++) G.step(1 / 30);
+      play = { stood, loaded: { d: +Math.hypot(h.pos.x - s.x, h.pos.z - s.z).toFixed(2), y: +h.pos.y.toFixed(2), state: G.state } };
+    }
+    return { room: G.room?.id ?? 'outdoors', n: spots.length, out, npc: npcRes, play };
   });
   await browser.close();
   return r;
@@ -54,6 +65,7 @@ check('found shore spots on Citadel (dry sand by a bed 0.45–0.7 m deep)', now.
 check('1. Twinsen wades in from the sand and stands on the shallow bed, at every spot', now.n && now.out.every((s) => s.hero.reached), now.out.map((s) => [s.x, s.z, s.bed, s.hero]));
 check('2. walked on out to sea he never stands deeper than 0.75 m', now.n && now.out.every((s) => s.heroFar.deepest >= -0.76), now.out.map((s) => s.heroFar));
 check('3. anyone else (an NPC\'s walk) is still stopped at 0.35 m', now.npc && !now.npc.reached && now.npc.deepest >= -0.36, now.npc);
+check('5. 5 s of play standing in the shallows: he stays there, alive, in play; a save and a load put him back there', now.play && now.play.stood.d < 0.5 && now.play.stood.state === 'play' && !now.play.stood.dead && now.play.loaded.d < 1 && now.play.loaded.state === 'play', now.play);
 const old = await probe('?nocine&wade=old');
 check('4. ?wade=old: Twinsen stopped at 0.35 m, as before', old.n && old.out.every((s) => !s.hero.reached && s.hero.deepest >= -0.36), old.out.map((s) => s.hero));
 process.exit(done());
