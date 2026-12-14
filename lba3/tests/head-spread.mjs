@@ -30,7 +30,7 @@ const CASES = [
   // the Orchard's press house: Zett's round between the barrels (t0, tinker) and the crates (t1, reach): story/isleslife.js
   { k: 'il_zett@t0', st: 5, areas: ['isle_orchard', 'ih_orchard_4_28'], room: 'ih_orchard_4_28' },   // (his second piece, the crates, has no free spot: the round is the barrels alone)
   // the Platform: Delve at the mine's face
-  { k: 'pf_miner2@m2_mine', st: 5, areas: ['isle_platform'] },
+  { k: 'pf_miner2@m2_mine', st: 5, areas: ['isle_platform'], pin: ['pf_miner1@m1_mine'] },   // (played with his mate on the mate's stop at the same face: the two shove apart)
   // Mosquibee's meadow: the hive keeper and her two tenders at the great hive and the beds
   { k: 'mb_bzzra@bz_great', st: 5, areas: ['isle_mosquibee'], open: 'the stops that clear it in the pose stand it down as the game plays it (the step up to the hive puts the face back in): none kept' },
   { k: 'mb_bzzra@bz_hive', st: 5, areas: ['isle_mosquibee'] },
@@ -290,6 +290,7 @@ const measure = async (old) => {
         o.k = c.k;
         // (a round's stop, also as the game plays it: tests/gar613.mjs PROBE's way — the resident put on the stop as it
         //  arrives, the game stepped 4 s with the hero by; the step in, the hands' layer and the head's lift all the game's)
+        HS2.pin = c.pin || PIN;
         if (s.step && !SEARCH.includes(c.k)) { o.play = HS2.play(s, shots); if (o.play.url) { o.url = o.play.url; delete o.play.url; } }
         if (window.DIAG && c.room) { const q = (p) => p && { x: +(+p.x).toFixed(3), z: +(+p.z).toFixed(3), a: +(+p.a).toFixed(3), anim: p.anim }; let f = null, mv = null; try { f = q(game.story.islife.place(who)); } catch (e) { f = String(e); } try { const P = n.placed, piece = window.IHm.IH[c.room]?.placed?.map((p) => p.name + '@' + p.x.toFixed(2) + ',' + p.z.toFixed(2) + ',' + (+p.ry).toFixed(2)); mv = q(HS.headSpot(who, 'floor', { x: P.x, z: P.z, a: P.a })); o.dbg2 = { mv, fits: mv && HS2.fitsIn(c.room, mv.x, mv.z), pieces: piece, door: window.IHm.IH[c.room]?.frame, looks: window.IHm.IH[c.room]?.looks?.map((l) => [l.x, l.z]) }; } catch (e) { o.dbg2 = String(e); } o.dbg = { placed: q(n.placed), fresh: f, room: game.room?.id, hook: HS.HEADSPREAD }; }
         if (SEARCH.includes(c.k)) o.search = HS2.search(s, o);

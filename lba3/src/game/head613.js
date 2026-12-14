@@ -32,7 +32,9 @@ const FIX = {
 const SPREAD = {
   'mrbazoo@baz_back': { b: 0.3, t: 0.45 },   // (his trunk in the fruit table: back and turned toward the candle's end)
   'rollo@rollo_ask': { b: 0.5, t: 0.15 },    // (his snout in the ticket counter's window as he came in: half a metre back, the hands still on the top)
-  'pf_miner2@m2_mine': { b: 0.2 },           // (Delve's snout in the mine face's slope as he knelt: a short step back, the hands still on the rock)
+  // (Delve's snout in the mine face's slope as he knelt; his mate's stop at the same face is 0.65 m off his, and the two
+  //  shoved apart into the slope when both were there: a short step back, aside from the mate and turned, hands on the rock)
+  'pf_miner2@m2_mine': { b: 0.2, s: -0.3, t: 0.3 },
   // the Orchard's press house: no free spot at his barrels or crates, Zett stands on the floor's first free spot, 0.6 m
   // from the back wall and facing it (story/isleslife.js spotIn's last resort), and his bend (tinker) put his face in the
   // wall; now a little off it, turned, reaching (`anim`: the work at the moved spot)

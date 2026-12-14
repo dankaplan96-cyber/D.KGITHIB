@@ -115,7 +115,10 @@ StoryRounds.stops, `story/isleslife.js` and `story/hamlife.js` spotIn; `ok` is t
 place that fails it is not taken) and `headMark(who, p, chapter)` (`story/index.js` refreshCast: a moved copy of the
 chapter's place, keyed `who@chapter:anim` near a point; the table `MARKS` is empty: no mark was fixed). No body, size,
 head, hair, prop, collider or head-guard threshold changed. Zett's entry also names his work at the moved spot (`reach`
-for `tinker`: `anim`, read by isleslife's track).
+for `tinker`: `anim`, read by isleslife's track). A round's stop of the table gets `noStep`: played, a single frame
+with the thing out of reach started the walker's last step up to it (walkers.js stepTick), which the stop then kept for
+good and which put the head back where it was (Mr Bazoo, Bzzra, the second tender in the first runs); every entry kept
+is in reach as it stands, checked as the game plays it.
 
 **Measuring.** `tests/head-spread.mjs`: each named case posed at the stop the game gives (gar613's way, with its step in
 when the pose stands down), and for a round's stop also played as the game plays it (put on the stop as it arrives, the
@@ -124,3 +127,28 @@ let go), so one case's answer does not hang on the one before. A one-off action 
 its middle, where its hand is on the thing (its "held" from 1 s, as gar613 has it, is its way back; the "hands 40-45 cm
 off" in part 1's table was the hand at rest after the action). `tests/gar613.mjs` takes `HEADSPREAD=old` and is the
 referee for every entry kept.
+
+**Results** (`tests/head-spread.mjs`, new against `?headspread=old`; cm the head past a drawn surface: "pose" held once
+the pose is in, "played" held from 1.5 s after the arrival, then the deepest frame; moved: the stop, m / rad).
+
+| Case | Real? | Pose held | Deepest (pose) | Played held, deepest | Moved | Kept |
+|---|---|---|---|---|---|---|
+| Mr Bazoo `baz_back` (reach, fruit table) | yes | 39.2 -> 0.0 | 44.1 -> 0.0 | 40.0 -> 0.0, 44.8 -> 3.5 | 0.30 / 0.45 | fixed (hand 3.8 cm off as played, old 0.7) |
+| Mr Bazoo `baz_goods`, `baz_pack`, `baz_crates` (setDown) | yes | 76-78, 57 (action's middle) | same | 29-42, 0, 149 | - | open: the pose |
+| Rollo `rollo_ask` (the way in) | yes | 0 -> 0 | 72.9 -> 0.9 | 0 -> 0, 88.1 -> 0.0 | 0.50 / 0.15 | fixed |
+| Zett, the Orchard's press house | yes (60.8, not 100.7) | 60.8 -> 0.0 | 60.8 -> 0.0 | (a story track: no round) | 0.54 / 0.30 | fixed |
+| Delve `m2_mine` (kneel, the mine face) | yes | 71.5 -> 0.0 | 95.5 -> 0.0 | PF_PLAY | 0.20 / 0 | PF_KEPT |
+| Bzzra `bz_great` (tinker, the great hive) | yes | 42.2 | 44.9 | 40.0 | - | open |
+| Bzzra `bz_hive` (kneel) | yes | 56.6 -> 0.6 | 56.6 -> 16.7 | 51.3 -> 1.5, 51.4 -> 16.4 | 0.42 / 0.45 | fixed (deepest on the way down) |
+| first tender `t1_bed` | yes | 54.4 -> 0.0 | 54.4 -> 1.0 | 42.0 -> 0.0, 42.0 -> 0.8 | 0.30 / 0.45 | fixed |
+| second tender `t2_bed` | yes | 54.7 -> 0.0 | 54.7 -> 0.0 | 54.7 -> 0.0, 54.7 -> 0.0 | 0.20 / 0.45 | fixed |
+| tenders at the hives `t1_hive`, `t2_hive`, `t2_hive2` | yes | 58.0, 56.2, 55.3 | same | same | - | open |
+| the flier `fl_stall` (setDown; found by the sweep) | yes | 44.1 | 44.1 | 9.2 | - | open: the pose |
+| Yorna at the telescope's lever (chapter 10) | yes (70-72, not 106.5) | 70-72 | 74.1 | (a story mark) | - | open |
+
+Open, and why: Mr Bazoo's and the flier's setDown bends the trunk into the table at every stop within 0.45 m and
+0.45 rad (the pose, for the animation owner); the hives: no stop within 0.75 m back, 0.45 m aside and 0.45 rad clears
+the face with the hands on the hive, or the ones that do are out of reach as played (the step up puts the face back);
+Yorna: a 1 m post stands 0.13 m before her at the lever and only a 0.85 m move clears it, on a story mark a scene
+hangs off (`MARKS` is there for it, empty). The paths `roomlife.js` castStops / StoryRounds.stops and
+`story/hamlife.js` spotIn carry the hook with no entry: none of their people was found with the head in a thing.
