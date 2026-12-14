@@ -44,6 +44,7 @@ const LOAD613 = typeof location === 'undefined' || !/[?&]perf613load=old\b/.test
 // AUTO-316 (the user, 3.12: "cancel Auto; I want the default to be Balanced"): Graphics has no Auto chip, a new player starts on
 // Balanced, and one time everyone still on Auto moves to Balanced (a preset picked by hand stays). `?auto316=old`: Auto as before.
 const AUTO316 = typeof location === 'undefined' || !/[?&]auto316=old\b/.test(location.search);
+const PAUSEHUSH = typeof location === 'undefined' || !/[?&]pausehush=old\b/.test(location.search);   // (PAUSE-HUSH: in setState)
 import { ShadowCull, cellFor, MIN_PX } from './engine/shadowcull.js';
 import { DrawBatch, warmLayers, runFor, LOOK613 } from './engine/drawbatch.js';
 import { hourLook } from './engine/lightlamps.js';   // (PERF-RESEARCH-613 §13: the lamps' glass by the hour before a return's batches)
@@ -2112,6 +2113,15 @@ class Game {
     if (s !== 'play') { this.targeting?.hide(); this._swapT = -1; }   // (a swap key held into a dialogue never acts after it)
     this.hud?.busy(s !== 'play');
     this.audio?.hold?.(s === 'pause' || s === 'map' || s === 'inventory');   // (LBA3-SOUND: a fight's music waits under a menu)
+    // PAUSE-HUSH (the owner, 14.12: "P opens the menu: it should also stop the music and hold the game until I return"):
+    //  the pause menu (and the journal opened from it) holds all sound where it was, the way a film's pause does
+    //  (PAUSE-FADE: a 20 ms fade, then the context suspended); Resume brings it back from the same place. A film's own
+    //  pause keeps its own hold (cinematic.js). `?pausehush=old`: the music plays on under the menu
+    if (PAUSEHUSH && this.audio) {
+      const hush = !this.cine && (s === 'pause' || (s === 'inventory' && was === 'pause'));
+      if (hush && !this.audio.pauseHeld) { this.audio.babble?.hush?.(); this.audio.pauseHeld = true; this.audio.suspendSoftly?.(); }
+      else if (!hush && this.audio.pauseHeld) { this.audio.pauseHeld = false; this.audio.resumeSoftly?.(); }
+    }
     // (TESTER-FIXES, the desktop's 68.1 picture 06: in the talk shot with Zoé the garden fence between the lens and him drew
     //  his arm and sleeve see-through. The see-through silhouette shows him behind walls in play; a talk's, a shop's or a
     //  scene's shot frames him on purpose: off there. Its one material, shared by all his bodies; the story's own per-mesh
