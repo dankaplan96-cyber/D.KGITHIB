@@ -72,7 +72,7 @@ export function headSpot(who, key, s, ok = null) {
   const q = { x: s.x, z: s.z, a: s.a };
   move(q, f);
   if (ok && !ok(q.x, q.z)) return s;
-  s._h613 = true; s.x = q.x; s.z = q.z; s.a = q.a;
+  s._h613 = true; s.x = q.x; s.z = q.z; s.a = q.a; s.noStep = true;   // (noStep: as head613Stop's)
   if (f.anim) s.anim = f.anim;
   return s;
 }

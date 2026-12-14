@@ -137,7 +137,7 @@ the pose is in, "played" held from 1.5 s after the arrival, then the deepest fra
 | Mr Bazoo `baz_goods`, `baz_pack`, `baz_crates` (setDown) | yes | 76-78, 57 (action's middle) | same | 29-42, 0, 149 | - | open: the pose |
 | Rollo `rollo_ask` (the way in) | yes | 0 -> 0 | 72.9 -> 0.9 | 0 -> 0, 88.1 -> 0.0 | 0.50 / 0.15 | fixed |
 | Zett, the Orchard's press house | yes (60.8, not 100.7) | 60.8 -> 0.0 | 60.8 -> 0.0 | (a story track: no round) | 0.54 / 0.30 | fixed |
-| Delve `m2_mine` (kneel, the mine face) | yes | 71.5 -> 0.0 | 95.5 -> 0.0 | PF_PLAY | 0.20 / 0 | PF_KEPT |
+| Delve `m2_mine` (kneel, the mine face) | yes | 71.5 -> 0.0 | 95.5 -> 0.0 | 75.7 -> 0.0, 97.4 -> 0.0 (the mate on its own stop) | 0.36 / 0.30 | fixed |
 | Bzzra `bz_great` (tinker, the great hive) | yes | 42.2 | 44.9 | 40.0 | - | open |
 | Bzzra `bz_hive` (kneel) | yes | 56.6 -> 0.6 | 56.6 -> 16.7 | 51.3 -> 1.5, 51.4 -> 16.4 | 0.42 / 0.45 | fixed (deepest on the way down) |
 | first tender `t1_bed` | yes | 54.4 -> 0.0 | 54.4 -> 1.0 | 42.0 -> 0.0, 42.0 -> 0.8 | 0.30 / 0.45 | fixed |
@@ -151,4 +151,24 @@ Open, and why: Mr Bazoo's and the flier's setDown bends the trunk into the table
 the face with the hands on the hive, or the ones that do are out of reach as played (the step up puts the face back);
 Yorna: a 1 m post stands 0.13 m before her at the lever and only a 0.85 m move clears it, on a story mark a scene
 hangs off (`MARKS` is there for it, empty). The paths `roomlife.js` castStops / StoryRounds.stops and
-`story/hamlife.js` spotIn carry the hook with no entry: none of their people was found with the head in a thing.
+`story/hamlife.js` spotIn carry the hook with no entry: none of their people was among the cases (gar613 swept states 0
+and 5 only; the wider sweep over states 7-30 was not run).
+
+Delve's case: his mate's stop at the mine face (`m1_mine`) lies 0.65 m from his once both are at arm's length from the
+face; when both are there they shove apart (walkers.js separate) and his kneel went into the slope wherever he was
+shoved. His entry stands him aside from the mate's spot; it is played with the mate put on its own stop (`pin`).
+
+**Runs** (automated runtime only, SwiftShader; new / `?headspread=old`): head-spread 51/0 (the table above); gar613
+STATES=0 bazoo,ticket and STATES=5 the islands, each against its `HEADSPREAD=old` run: PASS 3/3 both (pose only: no case
+deeper than old, none newly stood down; fixed there: Rollo; Delve, the two beds; Zett's goes from 60.8 to under 2 cm); walkers 38/0 / 37/1
+(the old run's one fail, "nobody pushes him", passed and failed in both modes across runs); purposes 23/0 / 23/0;
+interact-pick 22/0 / 22/0; feedback-guard CHAPTERS=1,4 20/0 / 20/0; module-parse PASS; dialogue-check PASS.
+
+**Picture.** `captures/head-spread/sheet.jpg` (`tools/head-spread-sheet.py` over `SHOTS=` of the test): old left, new
+right, each fixed person at their thing (a round's stop 3 s into the played run, else the pose's middle), and two open
+ones. Whatever stands between the camera and the head or the body's middle is hidden for the picture (the first bed's
+flowers in its old frame). SwiftShader frames, looked at here; not a real browser.
+
+**Not done.** A stuck or route sweep at the moved stops (each was played 4 s in place, not walked to on its round); the
+wider gar613 sweep (states 7-30); Yorna and the setDown cases (above); the picture sheet is SwiftShader frames only, not
+seen in a real browser or played.

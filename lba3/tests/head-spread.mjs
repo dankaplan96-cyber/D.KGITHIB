@@ -2,13 +2,17 @@
 // open, and the placement paths that never passed walkers.js setRound (story marks, cast rounds, the islands' and the
 // Hamalayi's indoor people). For each named case: the person posed at the stop the game gives them, as tests/gar613.mjs
 // sweeps it (its own rig, the work pose from its start, the head's points against what is drawn: tests/lib/headclip.js),
-// once with ?headspread=old and once without. Checks (the new run): the head held in (from 1 s into the pose) at most
-// CLIP m; the deepest frame no deeper than old; the working hand no farther off than old (+0.5 cm) or within 5 cm; the
-// pose not stood down; the stop still within its reach of where old had it (moved at most MOVE m: the purpose readable).
-// Env: CASES=<regexp on who@stop> (default all); OLD=0 skips the old run (no compare); SEARCH=who@stop[,…]: for those
-// cases a wider search of the least stop change (back 0-0.9 m, aside ±0.6 m, turned ±0.6 rad) that takes the head out,
-// printed, smallest deepest-frame first (a look, not a check); SHOTS=dir: a picture of each case (old and new, from above
-// and to one side, walls left in), for captures/head-spread/sheet.jpg (tools: tests/head-spread-sheet.py).
+// once with ?headspread=old and once without; a round's stop is also played as the game plays it (the resident put on
+// the stop as it arrives, the game stepped 4 s with the hero 3.4 m off: its step up to the thing, the hands' layer, its
+// neighbours' shoves all the game's). Checks (the new run): the head held in at most CLIP m, posed (from 1 s) and played
+// (from 1.5 s); the deepest frame no deeper than old; the working hand no farther off than old (+0.5 cm) or within 5 cm;
+// the work pose not stood down (as played, for a round's stop); the stop within MOVE m and TURN rad of old (the purpose
+// readable). An open case: its stop unchanged.
+// Env: CASES=<regexp on who@stop> (default all); OLD=0 / NEW=0 skip a run; SEARCH=who@stop[,…]: the least stop change
+// (GRID='b:…;s:…;t:…', TRIES) that takes the head out, a round's stop accepted only as played; SEARCHIN=old: searched
+// from the old stop; PIN=who@stop[,…]: a neighbour put on its stop for each play (a case's own `pin` likewise);
+// ANIMS=who@stop:anim; DIAG=1: frame lines; SHOTS=dir: a picture of each case (old and new), for
+// captures/head-spread/sheet.jpg (tools/head-spread-sheet.py).
 // SERVE=1 / GAME_URL as the other suites. One browser at a time. Evidence: automated runtime only (SwiftShader).
 import { launch, open, menu, checker } from './lib/boot.mjs';
 import { fileURLToPath } from 'node:url';
@@ -173,19 +177,23 @@ async function boot(old, areas) {
       const T3 = window.THREE_, rig = n.rig, V = T3.Vector3, ry = rig.root.rotation.y, hd = rig.j.head.getWorldPosition(new V());
       const hid = [], hide = (o) => { if (o.visible) { o.visible = false; hid.push(o); } };
       hide(G.hero.rig.root);
-      const side = [0.9, -0.9].map((d) => new V(hd.x + Math.sin(ry + d) * 2.6, hd.y + 0.7, hd.z + Math.cos(ry + d) * 2.6));
-      const cp = side[0], rc = new T3.Raycaster(); rc.camera = G.camera;
-      for (let k = 0; k < 12; k++) {
+      // (from the front and to one side, 3.6 m off and 1 m over the head, a wide lens; what stands between the camera and
+      //  the head or the body's middle is hidden for the picture only)
+      const cp = new V(hd.x + Math.sin(ry + 0.9) * 3.6, hd.y + 1.0, hd.z + Math.cos(ry + 0.9) * 3.6), rc = new T3.Raycaster(); rc.camera = G.camera;
+      const mid = rig.root.getWorldPosition(new V()); mid.y = (mid.y + hd.y) / 2;
+      for (const tgt of [hd, mid]) for (let k = 0; k < 12; k++) {
         G.scene.updateMatrixWorld();
-        const dir = hd.clone().sub(cp), L = dir.length(); rc.set(cp, dir.normalize()); rc.far = L - 0.25;
+        const dir = tgt.clone().sub(cp), L = dir.length(); rc.set(cp, dir.normalize()); rc.far = L - 0.25;
         let hits = []; try { hits = rc.intersectObject(G.scene, true); } catch { hits = []; }
         const hit = hits.find((h) => { for (let o = h.object; o; o = o.parent) { if (o === rig.root) return false; if (!o.visible) return false; } return h.object.isMesh; });
         if (!hit) break;
         hide(hit.object);
       }
-      G.camera.position.copy(cp); G.camera.lookAt(hd.x, hd.y - 0.3, hd.z); G.camera.updateMatrixWorld(); G.renderer.render();
+      const fov0 = G.camera.fov; G.camera.fov = 50; G.camera.updateProjectionMatrix();
+      G.camera.position.copy(cp); G.camera.lookAt(hd.x, hd.y - 0.4, hd.z); G.camera.updateMatrixWorld(); G.renderer.render();
       const url = document.querySelector('canvas').toDataURL('image/jpeg', 0.88);
       for (const o of hid) o.visible = true;
+      G.camera.fov = fov0; G.camera.updateProjectionMatrix();
       return url;
     };
     HS2.play = (c, shot = false) => {
