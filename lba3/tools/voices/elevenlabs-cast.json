@@ -872,5 +872,16 @@
   },
   "model": "eleven_v4",
   "note": "DUBALL-271: option 3 of three Voice Design previews (captures/dubfly-271), chosen by measurement (lowest median pitch, about 100 Hz, darkest spectrum, slow), not by listening"
+ },
+ "narrator": {
+  "voice_id": "Dm1nNiZose69DYpvNAKz",
+  "option": 1,
+  "description": "A warm, calm storyteller narrator, a man in his fifties, gentle and kind with a quiet sense of wonder, like reading an old map aloud by a fireside; clear, unhurried diction, a soft European accent in English, a classic 1990s adventure game dub voice.",
+  "settings": {
+   "stability": 0.5,
+   "similarity_boost": 0.8,
+   "style": 0.3,
+   "speed": 1
+  }
  }
 }
