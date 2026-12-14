@@ -7781,3 +7781,31 @@ computer.
   - On the square at Medium, one frame of 0.42 s fell inside the measuring window, after the 4 s switch window. That is
     probably the preset being applied late, but it was not checked: that is what ORDER-116 would have checked.
   - The raw log stays on this machine (`lba3-bench/meas/out107`).
+
+## 14.12 (local agent, RTX 4060 desktop): STONES-152
+
+ORDER-152 done as a survey: pictures and a table, no Blender pieces, no code. Branch `local/order-152`.
+
+- **Pictures:** `tools/testlab/captures/stones-152/`, 24 jpg at 1920 × 1080, High, the noon look, on
+  `ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 (0x00002808) Direct3D11 vs_5_0 ps_5_0, D3D11)`. Twelve views, each as
+  `<name>-cam.jpg` (the game's follow camera) and `<name>-high.jpg` (4 m higher, 3 m back): `harbour-quay-north`,
+  `harbour-quay-south`, `promenade-steps` (the owner's photo's spot), `promenade-top`, `square`, `square-east`,
+  `lighthouse-path`, `lighthouse-foot`, `lighthouse-path-bay-rocks`, `lane-south-house`, `lane-stone-house`,
+  `lane-twinsen-house`.
+- **The doc:** `docs/lba-maturity/STONES-152.md`: every stone surface per picture with its colour and texture as seen,
+  the clashes marked, and the proposed family.
+- **What works already:** the paving. One warm grey slab on the square, the streets, the quay and the promenade, with
+  beige-grey copings and kerbs.
+- **What clashes:** the slate-blue walls (the promenade's inland wall, the harbour's basin and pier walls); the violet
+  outcrops and cliffs beside warm masonry; three kinds of steps (brown checker cobbles, a pebble mosaic, bevelled ring
+  blocks); three kinds of boulders (textured violet, untextured tan, smooth olive); black-and-white cobble houses and
+  near-black block walls; lilac flagstone patches in the earth.
+- **The proposed family, three tones** (on-screen targets sampled from the pictures, not albedo): A light `#8A8376`,
+  B mid `#77736B`, C dark `#55504A`. Paving B with A kerbs; walls C with A caps and quoins; quay face C, lip and posts A,
+  deck B; steps B treads, A nosing, C risers and sides, one long block per tread; boulders and outcrops B with C
+  crevices, moss the only accent.
+- **Left to the cloud:** whether the far cliffs and the lighthouse headland join the family or stay a cooler, darker
+  relative; whether house walls are touched at all.
+- **Not checked:** other times of day, weather or presets; chapter 2's state of these places; the promenade's north
+  end, the sea wall from the water, the spaceport deck, the fort and the terraces. The hex values are medians of
+  hand-placed patches on screenshots.
