@@ -10,7 +10,9 @@
 //   C  Talks with residents (never probed by the camscene waves): Principal Island's walkers (principal68s3–s7, chapter
 //      17 staged) and the Zeelich isles' indoor people (story/isleslife.js): camscene613w2's judge (Twinsen's chest and
 //      head, the speaker's head: in the frame and not both cut) on each line, at 1.2 s and 3.5 s.
-//   D  Odile's booth (chapter 1, row 336): from each spot where E picks her, the booth between their heads on screen.
+//   D  Odile's booth (chapter 1, row 336): from each spot where E picks her, the booth between their heads on screen
+//      (bearing 8: the logged spot behind the booth's back wall, where the booth stands between them in the world too);
+//      a picture of each at 1.2 s.
 // PART=A,B,C,D (default all); MODE=old|new|both (default both). Captures: captures/cam-spread/raw (not committed).
 import { launch, open, menu, checker } from './lib/boot.mjs';
 import fs from 'node:fs';
@@ -136,6 +138,7 @@ const EP = { prologueDone: true, intro: true, chapter: 16, chapterKey: 'home',
   c10_started: true, c10_okuAsk: true, c10_miraAsk: true, c10_pim: true, c10_mill: true, c10_valves: true, c10_light: true, c10_bore: true, c10_dome: true, c10_done: true,
   c3_turned: true, c3_done: true, c3_veskHelped: false, ep_dinner: true, ep_free: true, c17_flare: true, c17_morning: true, c17_letter: true, c17_arrived: true, c17_council_open: true, c17_cat: 6 };
 const MAXL = +process.env.MAXL || 3;
+let SKIPPED = [];   // (residents E never reached from a free spot, or absent: not measured)
 async function talkJudge(page) {
   await page.evaluate(async () => {
     const THREE = await import('three'), V = THREE.Vector3, G = game, h = G.hero;
@@ -183,7 +186,7 @@ async function talkLines(page, mode, tag, ids, out) {
   const ev = (f, a) => page.evaluate(f, a);
   for (const id of ids) {
     const st = await ev((id) => __talk(id), id);
-    if (!st.ok) { log(`  ${id}: no talk (${st.err || st.st})`); continue; }
+    if (!st.ok) { log(`  ${id}: no talk (${st.err || st.st})`); SKIPPED.push(`${tag}:${id}`); continue; }
     for (let li = 0; li < MAXL; li++) {
       const m = await ev(() => { for (let i = 0; i < 36; i++) game.step(1 / 30); game.frame?.(1 / 60, true); game.renderer.render(); return __look(); });
       const file = `C-${mode}-${tag}-${id}-${li}.jpg`;
@@ -232,7 +235,7 @@ async function isles(page, mode, tag, out, ONLYC) {
   }
 }
 async function partC(mode) {
-  const out = [];
+  const out = []; SKIPPED = [];
   const ONLYC = process.env.CWHO ? process.env.CWHO.split(',') : null;
   // C1: Principal Island's residents, chapter 17 (staged as camscene613w2 stages it), out of doors
   if (!process.env.CSKIP?.includes('p68')) {
@@ -275,7 +278,7 @@ async function partC(mode) {
     await browser.close();
   }
   const tw = out.filter((r) => r.twBad), sp = out.filter((r) => r.spBad);
-  const sum = { lines: out.length, people: new Set(out.map((r) => r.who)).size, twFail: tw.length, spFail: sp.length, files: [...new Set([...tw, ...sp].map((r) => r.file))] };
+  const sum = { lines: out.length, people: new Set(out.map((r) => r.who)).size, twFail: tw.length, spFail: sp.length, files: [...new Set([...tw, ...sp].map((r) => r.file))], skipped: SKIPPED.slice() };
   log(`MEASURE C ${mode}: ${JSON.stringify(sum)}`);
   fs.writeFileSync(path.join(CAP, `../C-${mode}.json`), JSON.stringify(out, null, 1));
   return sum;
@@ -379,14 +382,19 @@ async function partD(mode) {
       G.revealForce = true; const it = G.findInteractable(); if (!(it?.kind === 'npc' && it.npc === n)) return { b, err: 'E picks ' + (it?.npc?.def?.id || it?.kind) };
       window.__to = n; const l0 = __lines; G.tryInteract(); for (let i = 0; i < 30 && __lines === l0; i++) G.step(1 / 30);
       if (__lines === l0) return { b, err: 'no talk' };
-      const res = [];
-      for (const T of [36, 69]) { for (let i = 0; i < T && G.state === 'dialog'; i++) G.step(1 / 30); const L = __look(); res.push({ tw: L.cut.length >= 2 || !L.inFrame, sp: !!(L.spk && (!L.spk.inFrame || L.spk.cut)), ...__between(n), d: L.spk?.d, shot: L.shot }); }
-      for (let i = 0; i < 900 && G.state !== 'play'; i++) { if (G.state === 'dialog' && i % 12 === 0) G.input.taps.add('KeyE'); G.step(1 / 30); }
-      return { b, at: [+h.pos.x.toFixed(2), +h.pos.z.toFixed(2)], res };
+      window.__dres = [];
+      return { b, at: [+h.pos.x.toFixed(2), +h.pos.z.toFixed(2)] };
     }, b);
+    // (the look at 1.2 s, its picture, then at 3.5 s; the talk closed)
+    if (!r.err) {
+      for (const T of [36, 69]) {
+        await ev((T) => { const G = game, n = G.npcs.find((q) => q.def.id === 'odile'); for (let i = 0; i < T && G.state === 'dialog'; i++) G.step(1 / 30); const L = __look(); __dres.push({ tw: L.cut.length >= 2 || !L.inFrame, sp: !!(L.spk && (!L.spk.inFrame || L.spk.cut)), ...__between(n), d: L.spk?.d, shot: L.shot }); game.frame?.(1 / 60, true); game.renderer.render(); }, T);
+        if (T === 36) await page.screenshot({ path: path.join(CAP, `D-${mode}-b${b}.jpg`), type: 'jpeg', quality: 70 });
+      }
+      r.res = await ev(() => { const G = game; for (let i = 0; i < 900 && G.state !== 'play'; i++) { if (G.state === 'dialog' && i % 12 === 0) G.input.taps.add('KeyE'); G.step(1 / 30); } return __dres; });
+    }
     out.push(r);
     log(`D ${mode} bearing ${b}: ${JSON.stringify(r)}`);
-    if (r.res) { await ev(() => { game.frame?.(1 / 60, true); game.renderer.render(); }); }
   }
   // the logged spot again, its picture at 1.2 s
   await browser.close();
@@ -412,5 +420,7 @@ if (RES.new?.A && RES.old?.A) {
   //  one along the walkway in about 0.25 s, the game's own over-head release; the worst step and turn a frame, new vs old)
   log(`A residual (not judged): step ${O.step} -> ${N.step} m/frame, turn ${O.turn} -> ${N.turn} deg/frame (30 Hz steps)`);
 } else if (RES.new?.A) log('A (new only, not judged): ' + JSON.stringify(RES.new.A));
+if (RES.new?.B && RES.old?.B) { const N = RES.new.B, O = RES.old.B, j = JSON.stringify({ new: N, old: O }); check('B: the Hamalayi spots: Twinsen hidden no more often than before', N.hallHid <= O.hallHid && N.spotsHid <= O.spotsHid, j); check('B: the Hamalayi spots: never hidden', N.hallHid === 0 && N.spotsHid === 0, j); }
+if (RES.new?.D) { const N = RES.new.D, j = JSON.stringify(RES); check("D: Odile's talks measured", N.talks >= 3, j); check("D: Odile's talks: both of them seen and in the frame", N.twFail === 0 && N.spFail === 0, j); }
 if (RES.new?.C) { check('C: residents\' talks measured', RES.new.C.lines >= 20, JSON.stringify(RES.new.C)); check('C: Twinsen seen and in the frame on every resident line', RES.new.C.twFail === 0, JSON.stringify(RES.new.C)); check('C: the speaker seen and in the frame on every resident line', RES.new.C.spFail === 0, JSON.stringify(RES.new.C)); }
 done();

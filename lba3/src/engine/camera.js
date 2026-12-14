@@ -495,6 +495,12 @@ export const CAMSCENE613W1 = typeof location === 'undefined' || !/[?&]camscene61
 // made cheaper (segHit512's kept world box, a search's batch rays asked once a spot: _favPose) and the changes listed
 // where they are. `?camscene613w2=old`: as before
 export const CAMSCENE613W2 = typeof location === 'undefined' || !/[?&]camscene613w2=old\b/.test(location.search);
+// CAM-SPREAD (registry row 358, rule J carried to free play; tests/cam-spread.mjs): the "tilt" keep-out let go (CAM-EASE)
+// also turns the view at most CH_KT_TURN rad/s round his pivot — let go next to him (3.2 m) after a fast swing it kept the
+// swing's speed and the view's tilt dropped 23 degrees in a 1/30 s frame, in Ballastra's lower row stepping out from
+// under the galleries. `?camspread=old`: as before
+export const CAMSPREAD = typeof location === 'undefined' || !/[?&]camspread=old\b/.test(location.search);
+const CH_KT_TURN = 4.5;   // (CAM-SPREAD: rad/s, ~260 degrees a second: the eased release's turn round his pivot at most this)
 const BL_KEEP = 0.25;   // (CAMSCENE-613 w2: how long the list of merged batches is kept, s: _bl)
 const ISO_PITCH = 0.58, ISO_TALK_Q = [0.7, 0.82, 0.95, 1.08, 1.2, 1.32], _isoC = new THREE.Vector3(), _isoD = new THREE.Vector3();   // (CAMSCENE-613 w2: the room view's pitch, and the steeper ones a talk may take: _isoTalk)
 const TC_NEAR = 30;   // (TALKCUT-613: the merged meshes asked are those whose box comes within this many m of the talk)
@@ -1954,7 +1960,11 @@ export class CameraRig {
       const goOver = over && (C.overT >= CH_OVER_T || C.overK > 0 || !this._sees(cam.position, hero));
       // (CAM-STEADY: leaving, the arm under it starts from the length shown)
       if (!fresh && !goOver && C.overK > 0 && C.arm != null && want > C.arm) C.arm = Math.min(want, Math.max(C.arm, lerp(C.arm, C.overArm ?? CH_OVER_ARM, smoothstep(0.4, 1, C.overK))));
-      C.overK = fresh ? (over ? 1 : 0) : clamp((C.overK || 0) + (goOver ? 1 : -1) * CH_OVER_RATE * dt, 0, 1);
+      // (CAM-SPREAD: let go over his head, the tilt comes down at most CH_KT_TURN rad/s: where the arm's own tilt under it
+      //  is far lower — dipped to see along under Ballastra's galleries —, the 0.15 s release turned the view 20 degrees in
+      //  a 1/30 s frame. The tilt eases over smoothstep(0, 0.6) of overK: at most 2.5 times the rate's share of the gap)
+      const relRate = CAMSPREAD && !fresh && !goOver && C.overK > 0 && C.arm != null ? Math.min(CH_OVER_RATE, CH_KT_TURN / (2.5 * Math.max(0.05, Math.abs((C.overQ ?? CH_OVER_P[0]) - pq(C.arm))))) : CH_OVER_RATE;
+      C.overK = fresh ? (over ? 1 : 0) : clamp((C.overK || 0) + (goOver ? CH_OVER_RATE : -relRate) * dt, 0, 1);
       // (CAM-STEADY: in toward the least arm wanted over the last CH_IN_KEEP s, CH_IN_KEEP)
       C.inT = Math.max(0, (C.inT || 0) - dt);
       if (!fresh && C.arm != null && want < C.arm - 0.005) { C.inGoal = C.inT > 0 ? Math.min(C.inGoal, want) : want; C.inT = CH_IN_KEEP; }
@@ -2154,7 +2164,9 @@ export class CameraRig {
       if (fresh || !K.init) K.on = false;
       else if (W.keepBy === 'tilt') { K.on = true; K.t = 0; }
       else if (K.on && !W.keep) {
-        const d = K.p.distanceTo(cam.position), v = Math.min(K.v + CH_KT_A * dt, vq + Math.sqrt(2 * CH_KT_A * d));
+        const d = K.p.distanceTo(cam.position); let v = Math.min(K.v + CH_KT_A * dt, vq + Math.sqrt(2 * CH_KT_A * d));
+        // (CAM-SPREAD: and no faster than turns the view CH_KT_TURN round his pivot, at the distance it stands from it)
+        if (CAMSPREAD) v = Math.min(v, CH_KT_TURN * Math.max(1, Math.hypot(K.p.x - hero.x, K.p.y - hero.y - EYE, K.p.z - hero.z)));
         K.t += dt;
         if (d <= v * dt || K.t > CH_KT_T) K.on = false;
         else {

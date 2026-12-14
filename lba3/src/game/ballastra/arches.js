@@ -69,9 +69,9 @@ import { WATER_FLOOR } from '../../engine/physics.js';
 import { fbm, rng, smoothstep } from '../../engine/math.js';
 import { SWEEP318, grown, FACE } from '../../engine/sweep318.js';
 import { quiet613 } from '../doors613.js';   // (DOORS-613: the drawn doors that said nothing get a prompt and a line)
-import { PLACE325_OLD } from '../place325.js';
+import { PLACE325_OLD } from '../place325.js';   // (PLACE-325: the south quay's goods in one group)
 import { CAMSPREAD } from '../camspread.js';   // (CAM-SPREAD: the lower row's jettied storeys and galleries as camera volumes)
-import { roomOcc } from '../roomocc.js';   // (PLACE-325: the south quay's goods in one group)
+import { roomOcc } from '../roomocc.js';
 
 export { BALLASTRA };
 export const ARCHES_AT = BALLASTRA_AT.bl_arches;
@@ -373,7 +373,9 @@ export function* buildArchesSteps(scene, physics) {
       for (let k = 0; k <= posts; k++) GB.add(cached('blw2galp', () => bbox(0.05, 0.9, 0.05, 0.01, 1)), gm.timber(), x - gw / 2 + 0.06 + k * (gw - 0.12) / posts, gy + 0.45, gz0 + gd - 0.05);
       for (const a of [-1, 1]) GB.add(cached('blw2galside', () => compose([[bbox(0.05, 0.9, 0.05, 0.01, 1), 0, 0.45, 0.4], [bbox(0.06, 0.07, gd, 0.01, 1), 0, 0.92, 0]])), gm.timber(), x + a * (gw / 2 - 0.03), gy, gz0 + gd / 2);
       GB.add(bbox(gw, 0.07, 0.09, 0.015, 1), galM ? galM.cap(i) : UPS[i](), x, gy + 0.93, gz0 + gd - 0.05);
-      if (i % 3 !== 1) for (const k of [0, 1]) herbPot(P(x + (k ? 0.5 : -0.1) + w * 0.15, gy, gz0 + gd - 0.25), { kind: (i + k) % 4, s: 0.85 });
+      // (CAM-SPREAD: and the herb pots on its boards with it: under the galleries they stood between the camera and his head)
+      const GP = galB ? (px, py, pz) => new Place(galB, px, py, pz, 0) : P;
+      if (i % 3 !== 1) for (const k of [0, 1]) herbPot(GP(x + (k ? 0.5 : -0.1) + w * 0.15, gy, gz0 + gd - 0.25), { kind: (i + k) % 4, s: 0.85 });
     }
     // the door's own step (worn), the boat step at the water (a hand over the balanced level), with their colliders
     if (!dunn) {
@@ -384,7 +386,13 @@ export function* buildArchesSteps(scene, physics) {
     }
   });
   BO.build(); BC.build();
-  if (galB) { const ms = galB.build(); washFade(ms, updaters, 'bl_arches'); }
+  if (galB) {
+    const ms = galB.build();
+    // (the pots' shared materials (the kit's vertex colour) are this batch's own copies: the fade touches nothing else)
+    const own = new Set([galM.deck(), galM.post(), galM.timber(), ...UPS.map((_, i) => galM.cap(i))]);
+    for (const m of ms) if (!own.has(m.material)) m.material = m.material.clone();
+    washFade(ms, updaters, 'bl_arches');
+  }
   // the boat steps: a stone tread before each house, down from the walkway's edge (worn in the middle)
   const boatStepCols = [];
   ROW.forEach(([x], i) => {
