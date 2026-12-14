@@ -39,6 +39,10 @@ import { signCol } from './signcol.js';   // (WORLD-SENSE P229: the stops' plate
 
 const Q = (() => { try { return new URLSearchParams(globalThis.location?.search || '').get('vehicles2') || ''; } catch { return ''; } })();
 export const VEH2 = Q !== 'old';
+// BOAT-BYE (the owner, 14.12: Doran's boat could be called from the lighthouse while he stood in the harbour, and it
+// does nothing for the story later: "if not, bye"): Doran's boat line is gone; its stage in the lighthouse cove stays as
+// a plain jetty, without the two BOAT STOP posts. Hesk's yacht line is untouched. `?doranboat=old`: as before.
+export const BOATBYE = VEH2 && !(() => { try { return /[?&]doranboat=old\b/.test(globalThis.location?.search || ''); } catch { return false; } })();
 
 const PI = Math.PI;
 // (an object's rotation.y with its bow on +x, along a leg: the yacht's and the boat's, desert.js placeAt)
@@ -167,7 +171,7 @@ export function buildBoatStage(game) {
   PHY.add({ type: 'cyl', x: S.x + S.hw - 0.25, z: S.z0 + 0.45, r: 0.16, top: S.top + 0.4, noStand: true, seeThrough: true });
   // the two stops' posts: the stage's, at its land end; the harbour's, on the pier's leg by the slip
   const gy = (x, z) => PHY.groundAt(x, z, 4);
-  for (const s of BOAT_STOPS) {
+  for (const s of BOATBYE ? [] : BOAT_STOPS) {
     signPost(root, gy, s.post.x, s.post.z, s.landing, 'BOAT STOP · ' + s.sign, false);
     PHY.add({ type: 'cyl', x: s.post.x, z: s.post.z, r: 0.09, top: gy(s.post.x, s.post.z) + 2.2, noStand: true, seeThrough: true });
     signCol((c) => PHY.add(c), s.post.x, s.post.z, 0.56, 0.06, Math.atan2(s.landing.x - s.post.x, s.landing.z - s.post.z), gy(s.post.x, s.post.z) + 1.92, { bottom: gy(s.post.x, s.post.z) + 1.55 });   // (WORLD-SENSE P229: the 1.1 m plate at his head)

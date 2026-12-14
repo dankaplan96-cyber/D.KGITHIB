@@ -60,6 +60,11 @@ import { playRaphSong } from '../raphsong.js';
 import '../text/wave4.js';
 import '../text/puzzles182.js';
 const ARTHUR613 = typeof location === 'undefined' || !/[?&]arthur613=old\b/.test(location.search);
+// ARTHUR-OUT (the owner, 14.12: "I talked with Arthur in the house in chapter 2 and he teleported outside"): ARTHUR-613's
+// "not at home" was a null place, so the hook talk's recast took him out of the room on the spot. Now his place is the
+// pond's, with the house's hall by the front door as his way out (Story.walkOn's `via`): he walks to the door and goes,
+// and is at the pond when Twinsen comes out. `?arthurout=old`: gone at once, as before.
+const ARTHUROUT = typeof location === 'undefined' || !/[?&]arthurout=old\b/.test(location.search);
 
 export const BOAT_KEYS = ['project', 'zeelich', 'dig', 'steam', 'pass', 'observatory', 'home'];
 export const LETTER_HOOK = ['dig', 'steam', 'pass', 'observatory', 'evacuation', 'council'];
@@ -113,7 +118,10 @@ export class Wave4 extends ChapterBase {
         // ARTHUR-613 (the owner, a repeat note 11.12: "Arthur is in the house and by the lake"): while the race is on he
         // is at the pond; indoors he is no longer at home too, unless a house scene still needs him there
         const f = this.f, homeNeeded = !f.c1_home || (f.c1_veskGone && !f.c1_radio) || this.arthurBusy();
-        return (ARTHUR613 && !homeNeeded) ? null : undefined;
+        if (!ARTHUR613 || homeNeeded) return undefined;
+        if (!ARTHUROUT) return null;
+        const s = this.spots().arthur, H = this.here() === 'house' ? this.game.rooms?.house?.spawn : null;
+        return { x: s.x, z: s.z, a: s.a, anim: null, track: null, ...(H ? { via: { x: H.x, z: H.z } } : {}) };
       }
       const s = this.spots()[id];
       return { x: s.x, z: s.z, a: s.a, anim: null, track: null };

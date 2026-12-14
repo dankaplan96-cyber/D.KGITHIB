@@ -168,7 +168,12 @@ const SLIDE_POSE = 0.07;   // s of sliding before the fall pose shows (Hero.upda
 export const CLOVER_BASE = 9, CLOVER_FULL_KASHES = 10, SHOP_CLOVER_BELOW = 9;
 // STEER-HOLD: how long (s) a move must be held to take over from the game's few steps (walkTo) to a use
 const STEER_TAKE = 0.22;
+// WADE-1412 (physics.js): Twinsen wades into clear shallows up to 0.75 m deep, outdoors on an island over the sea (not in
+// a room, not over a cloud sea). `?wade=old`: stopped at 0.35 m, as before.
+const WADE1412 = typeof location === 'undefined' || !/[?&]wade=old\b/.test(location.search);
+export const WADE_FLOOR = -0.75;
 export class Hero extends Actor {
+  get wadeFloor() { return WADE1412 && !this.game.room && (this.body == null || this.body === 'twinsen') ? WADE_FLOOR : undefined; }
   constructor(game, x, z) {
     super(game, createCharacter('twinsen'), x, z, 0.4);
     addSilhouette(this.rig);

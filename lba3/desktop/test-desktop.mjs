@@ -25,6 +25,8 @@ console.log('saves live in', userData);
 await win.evaluate(() => localStorage.clear());
 await win.evaluate(() => { game.testFreeze = true; });
 await win.click('[data-act="new"]');
+// (SETUP-248, since 2.12: a new profile's first New Game shows the Quick Setup first; Start goes on with the defaults)
+if (await win.evaluate(() => !!document.querySelector('[data-act="su_start"]')?.offsetParent)) await win.click('[data-act="su_start"]');
 await win.waitForFunction(() => game.cine && game.cine.state === 'run', null, { timeout: 300000 });
 await win.evaluate(() => { for (let i = 0; i < 90; i++) game.frame(1 / 30, false); });
 await win.keyboard.down('KeyE');
