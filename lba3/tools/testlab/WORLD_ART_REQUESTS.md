@@ -7879,3 +7879,48 @@ Branch `local/order-153`.
   errors, and every attribute and index was valid.
 - **Nothing is placed and nothing was seen in the game itself.** No colliders: tell me if `molehillL` should block.
 - The details and the open points are in `docs/lba-maturity/KIT-154.md`.
+## 14.12 (local agent, RTX 4060 desktop): AO-155
+ORDER-155 step 2 is on `local/order-155` (not pushed: the user pushes). Details and the scan's tables are in
+`docs/lba-maturity/AO-155.md`; the pictures are in `captures/ao-155/`.
+
+Cycles AO is baked on the GPU (OptiX, RTX 4060) into the vertex colours, with the kits' curve and the same probes as
+kit153. It is written as **new files beside the originals**. Nothing is placed or switched, nothing under `src/` or
+`tests/` changed, and no existing asset changed.
+
+| New file | Part | Triangles | Shaded (the scan's rule) before → after |
+|---|---|---|---|
+| `assets/poly/dome118_ao.json` | the whole mesh | 5,136 | 0.00 % → 75.97 % |
+| `assets/poly/esmershuttle_ao.json` | the whole mesh | 4,792 | 0.00 % → 60.18 % |
+| `assets/poly/esmershuttle_fly_ao.json` | the whole mesh | 3,860 | 0.00 % → 50.03 % |
+| `assets/poly/props138_citadel_ao.json` | `cartBench.stone` only | 44 (piece 292) | 4.55 % → 31.82 % |
+
+- **To switch:** fetch `<file>_ao.json` in place of `<file>.json` (`dome118.js:21`, `shuttle.js:32`; for props138, the
+  kit's url in `props138.js` / `loadProps138(region, url)`). The formats are unchanged.
+- **Proven:**
+  - `tools/blender/ao155_verify.py` gives ALL OK. With the old colours put back, each file is byte for byte its original.
+    The geometry, names and triangle counts are the same, no vertex is lighter and no hue changed.
+  - The files load through the game's own loaders (`dome118.js`, `dome209.js` `buildDome209`, `shuttle.js`
+    `esmerShuttle`, `kitpack.js`). This was in headless Chromium on the RTX 4060 (D3D11), in fresh contexts, with the
+    `_ao` files routed in place of the originals. There were no page errors and no console errors.
+- **dome118's door:**
+  - `dome209.js` finds the rolling slab by its colour bytes. AO would have hidden 145 of its 248 triangles from that test.
+  - So the slab, and 45 triangles round it whose result in the test would change, keep their original colours.
+  - The test now finds the same 248 triangles, through the game's own `buildDome209` too.
+- **Not written:**
+  - `posterColumn.cloth`: the bake found nothing that occludes it (factor 0.999–1.000), so `dress139_citadel_ao.json` was
+    not written.
+  - `windowBox.stone`: the soil inside the box, every corner under the rim. It would only darken evenly, so it was left as
+    it was.
+  - `wellWater`: as decided.
+- **Skipped, as decided:**
+  - the skinned characters (hesk_g, desertTrader, pim, yorna, farmerC, bram, doran, councilC, farmerC_b): their AO is the
+    `aoP`/`aoV` table and their `col` bytes are DRESS-1's keys. **Yours to decide.**
+  - dinofly and its harness (a code change to read its table);
+  - the `p68*` models and everything not Citadel.
+- **Not verified:**
+  - the real game scene (my light and ground in the test page);
+  - performance (not asked; the triangle and draw counts are unchanged);
+  - the islet's real terrain under the dome's rim outcrops (assumed level);
+  - shadows.
+- **Note:** `tools/game-files.mjs` packs every `assets/poly/*.json`, so the package carries both sides (about +2.4 MB)
+  until the switch is decided. The build and the tests were not run.
