@@ -30,6 +30,8 @@ export function awningFade(aw, updaters, { room, shoulders = true, head = false,
   updaters.push((dt) => {
     const G = globalThis.game;
     if (!G?.camera || G.room?.id !== room || !G.hero) return;
+    // (the island's canvases (`mid`) that are not shown (a stall not built, the celebration not on): no rays. Desert: as before)
+    if (mid) for (let p = aw; p; p = p.parent) if (!p.visible) return;
     const h = G.hero.pos;
     if (mid) _awA.copy(aw.geometry.boundingSphere.center).applyMatrix4(aw.matrixWorld); else aw.getWorldPosition(_awA);
     let across = false;
