@@ -144,17 +144,19 @@ export function dressS7({ gy, col, clear, offPath, stops = [], ox = 0, oz = 0 })
     //  things. The canvas (the piece's cloth: canvas and valance) is a mesh of its own with a material of its own, faded as
     //  Brosk's (awningfade.js): one draw more a stall. A second box on the counter's footprint reaches to just under the
     //  canvas (its valance's teeth 1.89 m at the front, the cloth 2.1 m over the counter's front edge): no jump crosses.
+    //  Its front 0.15 m out from the counter's, under the valance (0.29 m out): walked up to the counter his head stopped in
+    //  the valance's teeth, 7 to 8 cm in; now it clears them by 5 cm or more.
     //  Over the counter's front half only: from the keeper's side the first solid is still the kit's own 0.9 m box, the
     //  height the keeper's work at the counter is fitted to (workhands.js workSpot). ?stallspread=old: as before)
     const bake = STALL_SPREAD ? (m) => {
       const c = m.children.find((o) => /\.cloth$/.test(o.name)); if (!c) return;
       c.userData.keep = true; c.material = c.material.clone(); c.name = 'p68stallAwning';
-      if (state.fadeR) awningFade(c, state.fadeR.updaters, { room: 'p68', head: true }); else (state.awnings ||= []).push(c);
+      if (state.fadeR) awningFade(c, state.fadeR.updaters, { room: 'p68', head: true, mid: true }); else (state.awnings ||= []).push(c);
     } : null;
     const stall = (key, x, z, ry, size, goods, seed) => {
       const at = frame(x, z, ry), y = gy(x, z), r = rng(seed), big = size === 'large', hw = big ? 1.5 : 1.0;
       const S = kitP(big ? 'k146stallLarge' : 'k146stallSmall', x, z, ry, bake ? { bake } : {}), c = S.spot('counter'), top = c[1], on = (lx, lz) => at(lx, lz);
-      if (STALL_SPREAD) { const [bx, bz] = at(0, 0.305); col({ type: 'box', x: bx, z: bz, hw, hd: 0.185, rot: ry, top: y + 1.95, noStand: true, seeThrough: true }); }
+      if (STALL_SPREAD) { const [bx, bz] = at(0, 0.38); col({ type: 'box', x: bx, z: bz, hw, hd: 0.26, rot: ry, top: y + 1.95, noStand: true, seeThrough: true }); }
       if (goods === 'bread') {
         for (let k = 0; k < 3; k++) kitP('k146breadBasket' + k, ...on(-0.95 + k * 0.95, 0.12), ry + (r() - 0.5) * 0.4, { y: top, col: false });
       } else if (goods === 'greens') {
@@ -441,7 +443,7 @@ export function dressS7({ gy, col, clear, offPath, stops = [], ox = 0, oz = 0 })
   const FOG = { near: 1.6, far: 1.22 }, FOG7 = typeof location === 'undefined' || !/[?&]p68s7fog=old\b/.test(location.search);
   const life = ({ R }) => {
     let done = false;
-    if (STALL_SPREAD && R.updaters) { state.fadeR = R; for (const c of (state.awnings || []).splice(0)) awningFade(c, R.updaters, { room: 'p68', head: true }); }   // (STALL-SPREAD: the market's canvases)
+    if (STALL_SPREAD && R.updaters) { state.fadeR = R; for (const c of (state.awnings || []).splice(0)) awningFade(c, R.updaters, { room: 'p68', head: true, mid: true }); }   // (STALL-SPREAD: the market's canvases)
     const cull = S7B_ON && R.group ? coverCull(R.group) : null;   // (stage 7b: the ground cover's far cells left out, principal68s7b.js)
     if (cull) R.p68s7b = { ...(R.p68s7b || {}), cull };   // (a fixed camera's picture runs it for its own camera: tools/p68-s3-shots.mjs)
     return () => {

@@ -4,7 +4,8 @@
 // and along-f extent from c; null: none), aw: { x0, x1, a0, a1, y0, y1 } (the canvas's volume, y over the ground at c),
 // keepers: [{ id, x, z, a }], jumps: true|false, stand: along-f distance of the head probe's walk-up target }
 // A "cut": a ray from the lens to a point of Twinsen (chest 1.0, head 1.6) or the speaker's head hits a drawn opaque mesh
-// that is nobody's, at a point inside the canvas's volume (a faded canvas is transparent: no cut).
+// that is nobody's, at a point inside the canvas's volume (a faded canvas is transparent: no cut). Draw batches left out:
+// they hold only pieces that cast no shadow (drawbatch.js), and every canvas here casts one (a fest stall's bunting did).
 (() => {
   const G = window.game;
   let THREE = null;
@@ -27,7 +28,7 @@
     const chars = () => { const s = new Set(); for (const a of [G.hero, ...G.npcs]) if (a?.rig?.root) s.add(a.rig.root); return s; };
     const vis = (o) => { for (let p = o; p; p = p.parent) if (!p.visible) return false; return true; };
     const meshes = () => { const cs = chars(), isC = (o) => { for (let p = o; p; p = p.parent) if (cs.has(p)) return true; return false; }, out = [];
-      G.scene.traverse((o) => { if ((o.isMesh || o.isInstancedMesh || o.isBatchedMesh) && !o.isSprite && !isC(o)) { const m = Array.isArray(o.material) ? o.material[0] : o.material; if (m && !m.transparent && m.opacity !== 0 && m.colorWrite !== false && vis(o)) out.push(o); } });
+      G.scene.traverse((o) => { if ((o.isMesh || o.isInstancedMesh || o.isBatchedMesh) && !o.isSprite && !isC(o) && !o.userData.drawBatch) { const m = Array.isArray(o.material) ? o.material[0] : o.material; if (m && !m.transparent && m.opacity !== 0 && m.colorWrite !== false && vis(o)) out.push(o); } });
       return out; };
     const A = spec.aw;
     const inAw = (p) => { const [l, a] = L(p.x, p.z), dy = p.y - y0; return l > A.x0 && l < A.x1 && a > A.a0 && a < A.a1 && dy > A.y0 && dy < A.y1; };

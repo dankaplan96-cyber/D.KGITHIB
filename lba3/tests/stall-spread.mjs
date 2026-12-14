@@ -93,8 +93,9 @@ async function run(side, place) {
           aw: { x0: -hw - 0.12, x1: hw + 0.12, a0: -0.66, a1: 0.82, y0: 1.8, y1: 2.8 }, stand: 0.49,
           keepers: [{ id, x: kx + ox, z: kz + oz, a }] });
       }
-      // (stage 2's stall: an awning on four posts over a trestle; the trestle's box (x − 0.3, z − 0.3) ±(1.7, 0.6); no keeper)
-      out.push({ name: 'stage 2 stall', c: [54 + ox, 15 + oz], f: [0, -1], counter: { x0: -2.0, x1: 1.4, a0: -0.3, a1: 0.9 },
+      // (stage 2's stall: an awning on four posts over a trestle; the trestle's box (x − 0.3, z − 0.3) ±(1.7, 0.6); no keeper.
+      //  Facing −z, the lateral axis runs to −x: the box at l −1.4 … 2.0)
+      out.push({ name: 'stage 2 stall', c: [54 + ox, 15 + oz], f: [0, -1], counter: { x0: -1.4, x1: 2.0, a0: -0.3, a1: 0.9 },
         aw: { x0: -1.95, x1: 1.95, a0: -1.3, a1: 1.3, y0: 1.8, y1: 2.8 }, stand: -1.0, keepers: [] });
     }
     if (place === 'fest') {
@@ -161,7 +162,9 @@ if (!RAW) for (const side of SIDES) {
     const r = R(n); if (!r) continue;
     // a) the counters: a running jump never lands inside, never carries him over (his head through the canvas), and he walks off
     if (COUNTERS.test(n) && r.jumps.length) {
-      const bad = r.jumps.filter((j) => j.landedIn || j.crossed || j.headMin < 0), stuck = r.jumps.filter((j) => j.moved.length && j.moved.every((d) => d < 0.5));
+      // (crossed: came down behind it after passing over its footprint in the air; sliding round an end to behind it is
+      //  walking, open in both modes)
+      const bad = r.jumps.filter((j) => j.landedIn || (j.crossed && j.over > 0) || j.headMin < 0), stuck = r.jumps.filter((j) => j.moved.length && j.moved.every((d) => d < 0.5));
       if (side === 'new') check(`a ${tag} ${n}: a running jump at the counter never lands inside it or carries him over it, and he walks off after each`, !bad.length && !stuck.length, { bad, stuck: stuck.length, of: r.jumps.length });
       else if (bad.length) check(`a ${tag} ${n} reproduces: a running jump lands inside the counter or carries him over it (${bad.length}/${r.jumps.length}; head in the canvas ${bad.filter((j) => j.headMin < 0).length})`, true, bad.slice(0, 4));
       else console.log(`INFO a ${tag} ${n}: no jump landed inside or crossed (${r.jumps.length})`);

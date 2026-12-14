@@ -92,7 +92,7 @@ export function stall17({ group, col, gy, ox, oz, updaters = null }) {
   if (STALL_SPREAD) for (const [k, list, parent] of [['a', clothA, mA], ['b', clothB, mS]]) {
     const m = new THREE.Mesh(mergeGeos(list, true), VC().clone()); m.name = 'rs17awning' + k.toUpperCase(); m.castShadow = true; m.receiveShadow = true;
     parent.add(m); awnings[k] = m;
-    if (updaters) awningFade(m, updaters, { room: 'p68', head: true });
+    if (updaters) awningFade(m, updaters, { room: 'p68', head: true, mid: true });
   }
   // one box for both states: the counter (and, before, the trestles and planks on its footprint)
   // (CH17-GAP: that box reached 0.1 m behind the counter's top and 1.3 m from where the two keepers stand, and it has
@@ -115,7 +115,12 @@ export function stall17({ group, col, gy, ox, oz, updaters = null }) {
       for (const sz of [-1, 1]) C({ type: 'cyl', x: cx + sx * 1.25, z: cz + sz * 0.45, r: 0.12, top, noStand: true, ...ST });
     }
   } else C({ type: 'box', x: cx, z: cz, hw: 1.33, hd: 0.5, top: y + 0.97, noStand: true, ...ST });
-  const tall = (on) => { if (STALL_SPREAD) for (const c of cols) c.top = y + (on ? 2.05 : 0.97); };
+  // (and, once built, 0.14 m more before the counter's front, as deep as the cloth's valance hangs out over it: walked up
+  //  to the counter his head had stopped in the valance, 2 to 4 cm in (tests/stall-spread.mjs, its head as a sphere); now
+  //  it clears it by 5 cm or more)
+  const front = STALL_SPREAD ? col({ type: 'box', x: cx, z: cz - 0.48, hw: 1.0, hd: 0.08, top: y + 2.05, noStand: true, seeThrough: true }) : null;
+  if (front) front.enabled = false;
+  const tall = (on) => { if (STALL_SPREAD) { for (const c of cols) c.top = y + (on ? 2.05 : 0.97); if (front) front.enabled = on; } };
   const W = (x, z, a) => ({ x: cx + x + ox, z: cz + z + oz, ...(a != null ? { a } : {}) });
   const face = (fx, fz, tx, tz) => Math.atan2(tx - fx, tz - fz);
   return {

@@ -15,9 +15,12 @@ const _awRay = new THREE.Raycaster(), _awA = new THREE.Vector3(), _awB = new THR
 // (`head`: in a talk, every one in it (not only the one speaking), aimed at the head joint where the rig has one and at the
 //  chest, instead of 1.5 m over the speaker's feet: the island's keepers are Wannies, Rabbibunnies and Grobos of other
 //  heights than Brosk. Desert keeps its own: the speaker, 1.5 m, as before)
+// (`mid`: the 25 m reach measured from the canvas's own middle (its bounds), not its object's origin: a canvas merged in
+//  its region's frame has its origin at the region's middle, tens of metres away. Desert: its origin, as before)
 const _awH = new THREE.Vector3();
-export function awningFade(aw, updaters, { room, shoulders = true, head = false } = {}) {
+export function awningFade(aw, updaters, { room, shoulders = true, head = false, mid = false } = {}) {
   const m = aw.material, F = { f: 1 };
+  if (mid && !aw.geometry.boundingSphere) aw.geometry.computeBoundingSphere();
   _awRay.near = 0.05;
   const cuts = (cam, x, y, z) => {
     _awB.set(x, y, z).sub(cam); const L = _awB.length(); if (L < 0.2) return false;
@@ -28,7 +31,7 @@ export function awningFade(aw, updaters, { room, shoulders = true, head = false 
     const G = globalThis.game;
     if (!G?.camera || G.room?.id !== room || !G.hero) return;
     const h = G.hero.pos;
-    aw.getWorldPosition(_awA);
+    if (mid) _awA.copy(aw.geometry.boundingSphere.center).applyMatrix4(aw.matrixWorld); else aw.getWorldPosition(_awA);
     let across = false;
     if (Math.hypot(h.x - _awA.x, h.z - _awA.z) < 25) {
       const cam = G.camera.position;
