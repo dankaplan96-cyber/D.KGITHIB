@@ -42,31 +42,57 @@ Programs: the renderer's count after warm-up. Base = the commit before this work
 | Balanced: triangles, sum of 8 views | 3,748.4k | 3,749.1k | 3,761.9k | +12.8k (+0.1k … +6.2k per view) |
 | Low: draw calls, sum of 8 views | 1,244 | 1,244 | 1,241 | −3 (−1 … +1 per view) |
 | Low: triangles, sum of 8 views | 3,496.1k | 3,496.1k | 3,503.3k | +7.2k |
+| The relief's own draw calls (its pools shown − hidden, same frame) | | | 0–3 a view (Balanced), 0 (Low) | |
 | Shader programs (Balanced / Low) | 98 / 194 | 98 / 194 | 98 / 194 | 0 |
 | Textures, geometries, JS heap | 518, 1,553, 853 MB | the same | 518, 1,557, 853 MB | +4 geometries |
 | Kit files fetched | none | none | kit153.json, kit154.json (~35 ms each) | |
-| Ground relief build | | | 45 ms | |
+| Ground relief build | | | 28–45 ms | |
 
 Between Base and Old, the calls at a view differ by up to 4 from run to run (people walking); Old matches Base in
 programs, textures, colliders and kits, and in pixels except for moving people, water and birds (under 2.4 % of pixels
 differ by more than 8 levels).
 
-Frame time on SwiftShader is too noisy at 10 frames to tell (per-view medians move 2–5 ms between runs of the same
-build). The 60-frame run (`FRAME TIME` below) settles it.
+Frame time (`G.frame` wall time, SwiftShader, 1280×720, 60 frames per view, median, new / old, three new–old pairs
+booted one after the other; pairs 3 and 4 before the Low skip, pair 5 the build as committed). The same build moves its
+median by up to ~2 ms from one run to the next.
 
-FRAME TIME: see the table added below.
+| View | Balanced pair 3 | pair 4 | pair 5 | Low pair 3 | pair 4 | pair 5 |
+|---|---|---|---|---|---|---|
+| promenade-steps | 12.0 / 10.7 | 11.4 / 10.5 | 12.5 / 12.5 | 9.7 / 6.3 | 6.1 / 7.1 | 6.3 / 7.7 |
+| square | 13.3 / 10.1 | 10.5 / 9.5 | 9.0 / 10.7 | 13.6 / 9.7 | 8.9 / 10.0 | 9.2 / 8.5 |
+| lane-twinsen-house | 11.0 / 9.2 | 10.0 / 8.2 | 10.3 / 9.4 | 9.6 / 7.6 | 8.5 / 7.1 | 7.3 / 7.3 |
+| lighthouse-foot | 13.8 / 13.0 | 11.8 / 14.0 | 12.0 / 13.1 | 11.1 / 14.2 | 10.6 / 10.2 | 11.3 / 9.8 |
+
+Read: at most views the difference is within the noise. The view with the most grass and earth on screen
+(lane-twinsen-house) is slower at Balanced in every pair, by +0.9 to +1.8 ms (about +10–20 % on SwiftShader, a CPU
+rasteriser that is unusually sensitive to per-pixel arithmetic). On Low the ground's detail is skipped, and the last
+pair shows 0.0 ms there. A first version computed the noise on every terrain pixel. It was cut so the band's noise
+runs only within reach of a grass/soil edge and a stone's shape only in a stone's cell. No GPU measurement was made.
 
 What was cut to stay inside the budget:
 - the relief pieces share the grass pool's material (the kit's own material compiled one more program);
 - the kit's grass fringe over the path is left out (R6 keeps route edges calm);
 - no molehills (one more pool, one more draw);
-- on Low the relief pools draw nothing.
+- on Low the relief pools draw nothing, and the terrain skips the grass's and the earth's detail (a uniform; the soft
+  band stays).
+
+## Tests (automated runtime only, SwiftShader)
+
+| Suite | Result |
+|---|---|
+| `tests/stone-1412.mjs` (new against `?stone1412=old`) | 8/0 + 1 visual: PASS |
+| citadel-polish1, citadel-polish2, walkers | 30/0, 30/0, 38/0: PASS |
+| citadel-structures, solidnpc, camcitadel, asylum, pier-pocket | one FAIL each, the same FAIL on the baseline commit (not this work) |
+| feedback-guard CHAPTERS=1,2,17 | 33/0: PASS |
+| module-parse, dialogue-check | PASS |
 
 ## Pictures
 
 `captures/stone-1412/sheet.jpg`: six views, old on the left and new on the right (harbour quay south, promenade steps,
 promenade top, the lane by the stone house, the lane by Twinsen's house, the lighthouse's foot).
 `captures/stone-1412/sheet-more.jpg`: the harbour quay north and the square.
+The sheets were taken before two later cuts that do not change the Balanced look: the noise is now computed only
+where the band can reach, and Low skips the detail.
 
 ## AO-155
 
