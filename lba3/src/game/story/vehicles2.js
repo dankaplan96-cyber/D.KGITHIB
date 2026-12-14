@@ -19,7 +19,7 @@
 // In chapter 5 and later the yacht is parked at Kesh, by Hesk (an older save may have left it at the camp or the dig:
 // it is brought home, c4_yacht 'village', as Hesk's round in chapter 5 already has it).
 import { travelTo } from '../travel.js';
-import { VEH2, YACHT_STOPS, BOAT_STOPS, routeOf, rotOf, boatWays, buildBoatStage } from '../vehicles2.js';
+import { VEH2, BOATBYE, YACHT_STOPS, BOAT_STOPS, routeOf, rotOf, boatWays, buildBoatStage } from '../vehicles2.js';
 import { DESERT } from '../desert.js';
 import '../text/vehicles2.js';
 
@@ -42,7 +42,7 @@ export class Lines {
   constructor(story) {
     this.story = story; this.game = story.game;
     this.yacht = VEH2 ? YACHT : [];
-    this.boat = VEH2 ? BOAT : [];
+    this.boat = VEH2 && !BOATBYE ? BOAT : [];   // (BOAT-BYE: ../vehicles2.js)
     this.routes = {};
     if (VEH2) buildBoatStage(this.game);
   }
@@ -59,7 +59,7 @@ export class Lines {
   }
   boatRuns() {
     const g = this.game, f = this.f, key = this.story.cur?.key;
-    if (!VEH2 || g.hero?.body === 'zoe') return false;
+    if (!VEH2 || BOATBYE || g.hero?.body === 'zoe') return false;
     if (key === 'project') { if (f.c1_ship) return false; } else if (key !== 'home') return false;
     // (Doran on Citadel, by his harbour: where the story has him, or standing by his boat after a ride)
     const n = this.npc('doran'), p = n?.placed;

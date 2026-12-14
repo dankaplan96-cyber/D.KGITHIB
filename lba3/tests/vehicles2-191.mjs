@@ -1,3 +1,4 @@
+// (BOAT-BYE 14.12: Doran's boat line is off by default; this suite plays it with ?doranboat=old, tests/boat-bye.mjs checks it is gone)
 // VEHICLES2-191 (P191 stage 2; docs/lba-maturity/VEHICLES2-191.md): Hesk's yacht line on Desert Island and Doran's boat
 // on Citadel, by input (src/game/vehicles2.js the stops, src/game/story/vehicles2.js the service, src/game/travelfilm.js
 // modes 'yacht' and 'boat', modelled on tests/cart-191.mjs).
@@ -92,7 +93,7 @@ const helpers = () => {
   };
   if (!G._menuSpy) { G._menuSpy = true; const om = G.openMenu; G.openMenu = function (k, items, cb, o) { window._menuItems = items; return om.call(this, k, items, cb, o); }; }
 };
-await open(page, '?nocine'); await menu(page, 'new'); await ev(helpers);
+await open(page, '?nocine&doranboat=old'); await menu(page, 'new'); await ev(helpers);
 const IDS = await ev(() => ({ yacht: VT.L().yacht.map((s) => s.id), boat: VT.L().boat.map((s) => s.id) }));
 log('stops', IDS);
 
@@ -251,7 +252,7 @@ await ev(() => { P.release(); P.settle(); P.tap('Escape', 0.1); });
 const reloaded = page.waitForEvent('load', { timeout: +process.env.BOOT_TIMEOUT || 300000 });
 await page.click('#pause [data-act="quit"]', { timeout: 60000 });
 await reloaded;
-await open(page, '?nocine'); await menu(page, 'continue'); await ev(helpers);
+await open(page, '?nocine&doranboat=old'); await menu(page, 'continue'); await ev(helpers);
 await ev(() => { window.APP = { yacht: { kesh: [3372.5, 5.5], hall: [3419.0, 52.0], stand: [3422.5, -10.0] }, boat: { harbour: [-124.3, 46.5], light: [-87.0, 93.0] } }; });
 const cont = await ev(() => { const G = game, l = VT.stop('yacht', 'hall').landing; G.step(0.5); P.settle(); return { room: G.room?.id ?? 'citadel', state: G.state, d: +Math.hypot(G.hero.pos.x - l.x, G.hero.pos.z - l.z).toFixed(2), key: G.flags.chapterKey, prompt: G.findInteractable()?.kind ?? null }; });
 check('C1 Save & quit (the pause menu) after a yacht ride → reload → Continue: at the hall\'s stop on Desert Island, in play, the yacht offered there', cont.room === 'desert' && cont.state === 'play' && cont.d < 0.6 && cont.prompt === 'lineStop', cont);
