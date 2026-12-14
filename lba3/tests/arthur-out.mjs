@@ -35,6 +35,9 @@ async function probe(query) {
     const took = w.talkFirst(ar);
     talkOut();
     const hook = f.w4b_hook ?? 0;
+    // (a person stands turned to Twinsen while he is within 3.2 m, NPC.update: the player steps back after a talk; here
+    //  Twinsen is put 4.5 m from Arthur, on the side away from the door, so he is not in the way and Arthur stays in view)
+    { const ux = ar.pos.x - via.x, uz = ar.pos.z - via.z, l = Math.hypot(ux, uz) || 1; h.pos.set(ar.pos.x + ux / l * 4.5, h.pos.y, ar.pos.z + uz / l * 4.5); h.angle = Math.atan2(ar.pos.x - h.pos.x, ar.pos.z - h.pos.z); G.step(1 / 30); }
     // after the talk: where he is, each 0.1 s, until he has left the room (or 12 s)
     let last = { x: ar.pos.x, z: ar.pos.z }, leftAt = null, lastIn = null, frames = 0, walked = 0;
     const inRoom = () => ar.present && sc(ar.pos) === sc(h.pos);
