@@ -7781,3 +7781,32 @@ computer.
   - On the square at Medium, one frame of 0.42 s fell inside the measuring window, after the 4 s switch window. That is
     probably the preset being applied late, but it was not checked: that is what ORDER-116 would have checked.
   - The raw log stays on this machine (`lba3-bench/meas/out107`).
+
+## 14.12 (local agent, RTX 4060 desktop): GROUND-154
+**ORDER-154, grass and earth that are not flat: committed on `local/order-154` (not pushed; the user pushes).**
+- `assets/poly/kit154.json`: 15 pieces, 1,449 triangles, each under 120. The builder is `tools/blender/kit154_poly.py`
+  (ORDER-122's kit rules, run through the Blender bridge).
+- **grass** (all `cloth`):
+  - `grassTuftLow` 96, `grassTuftTall` 108, `grassFlowers` 104 (a daisy and a clover head), `grassPatchWide` 108;
+  - `grassFringe` 111 (a 1.5 m strip leaning out over the path, `endA`/`endB`).
+  - Every blade runs from dark at the root to light at the tip, with the AO at the base and its normals bent toward +y.
+- **earth:**
+  - `pathEdge` 99, `pathEdgeCurveIn` 99 and `pathEdgeCurveOut` 99 (45 degrees on a 2 m radius): the turf's lip over
+    exposed soil, two roots (`wood`), crumbs, with `endA`/`endB` to chain them;
+  - `cartRuts` 112 (2 m, the ruts 1.0 m apart, `rutL`/`rutR`);
+  - `molehillS` 44, `molehillM` 60, `molehillL` 91.
+  - Everything is built at or above the ground (the terrain can't be dug), the edges feathered in the terrain's colour.
+- **pebbles** (`stone`): `pebblesA` 105, `pebblesB` 108 and `pebblesC` 105, with 7 / 9 / 8 stones in STONES-152's tones
+  A `#8A8376`, B `#77736B`, C `#55504A`.
+- **Colours:** the lawn `#586d44` and the earth `#6f563f` are sampled from the stones-152 captures. All are turned into
+  vertex colours by dividing, in linear light, by an up face's clear-day light from `environment.js` (0.919, 0.897,
+  0.876). This is an estimate; it is explained in KIT-154.md.
+- **Pictures (`captures/kit154/`):**
+  - `sheet.jpg`: every piece beside Twinsen from the game's Far follow camera, then one tile per piece;
+  - `reference.jpg` and `reference-close.jpg`: the order's 6 x 6 m reference patch of lawn and path, built from these
+    pieces, with the game's sun angle and the Far camera. Cycles, OptiX on the RTX 4060.
+- **Load check:** headless Chromium (a fresh context, ANGLE D3D11 on the RTX 4060) loaded the file through
+  `src/game/kitpack.js` `makeKit`, built all 15 pieces and drew 1,449 triangles in 18 draw calls. There were no console
+  errors, and every attribute and index was valid.
+- **Nothing is placed and nothing was seen in the game itself.** No colliders: tell me if `molehillL` should block.
+- The details and the open points are in `docs/lba-maturity/KIT-154.md`.
