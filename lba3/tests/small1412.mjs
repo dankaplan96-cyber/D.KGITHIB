@@ -69,15 +69,17 @@ if (PARTS.includes('oasis')) {
     const W = gl.drawingBufferWidth, H = gl.drawingBufferHeight;
     for (let i = 0; i < 6; i++) G.frame(1 / 30, false); G.frame(1 / 30, true);
     // (drawn again without a step between: the ripples and the sun stay put, only what is changed differs)
-    const grab = () => { G.renderer.render(); const px = new Uint8Array(W * H * 4); gl.readPixels(0, 0, W, H, gl.RGBA, gl.UNSIGNED_BYTE, px); return { px, calls: WR.info.render.calls }; };
+    const grab = () => { WR.info.reset(); G.renderer.render(); const px = new Uint8Array(W * H * 4); gl.readPixels(0, 0, W, H, gl.RGBA, gl.UNSIGNED_BYTE, px); return { px, calls: WR.info.render.calls }; };
     const full = grab();
     const cw = m.colorWrite; m.colorWrite = false; const bare = grab(); m.colorWrite = cw;
     const mask = new Uint8Array(W * H); let inPond = 0;
     for (let i = 0; i < W * H; i++) { const d = Math.abs(full.px[i * 4] - bare.px[i * 4]) + Math.abs(full.px[i * 4 + 1] - bare.px[i * 4 + 1]) + Math.abs(full.px[i * 4 + 2] - bare.px[i * 4 + 2]); if (d > 6) { mask[i] = 1; inPond++; } }
-    const rs = pond.receiveShadow; pond.receiveShadow = false; const off = grab(); pond.receiveShadow = rs; const on = grab();
+    const rs = pond.receiveShadow; let off, on; const callsOff = [], callsOn = [];
+    // (each drawn three times, in turn: the first frames after a change of view still settle what is drawn)
+    for (let k = 0; k < 3; k++) { pond.receiveShadow = false; off = grab(); callsOff.push(off.calls); pond.receiveShadow = rs; on = grab(); callsOn.push(on.calls); }
     let darker = 0, lighter = 0; for (let i = 0; i < W * H; i++) { if (!mask[i]) continue; const a = on.px[i * 4] + on.px[i * 4 + 1] + on.px[i * 4 + 2], b = off.px[i * 4] + off.px[i * 4 + 1] + off.px[i * 4 + 2]; if (a < b - 12) darker++; else if (a > b + 12) lighter++; }
     G.camRig.override = null; G.camRig.snap();
-    return { mat: m.type, lights: !!m.lights, define: m.defines?.OW_SHADOW ?? null, receive: pond.receiveShadow, shadowsOn: !!WR.shadowMap?.enabled, pondPx: inPond, darkerPx: darker, lighterPx: lighter, darkerShare: +(darker / Math.max(1, inPond)).toFixed(3), calls: [off.calls, on.calls] };
+    return { mat: m.type, lights: !!m.lights, define: m.defines?.OW_SHADOW ?? null, receive: pond.receiveShadow, shadowsOn: !!WR.shadowMap?.enabled, pondPx: inPond, darkerPx: darker, lighterPx: lighter, darkerShare: +(darker / Math.max(1, inPond)).toFixed(3), calls: [off.calls, on.calls], callsOff, callsOn };
   });
   if (OLD) check('OASIS old build: the water unlit, no shadow read (as before)', !r.lights && !r.receive && r.darkerPx === 0, r);
   else {

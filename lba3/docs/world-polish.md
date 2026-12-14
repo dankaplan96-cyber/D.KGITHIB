@@ -587,8 +587,8 @@
 - כניסה באלכסון לכל דלת ונחיתה מכל כיוון: לא נבדקו ביד; רק המסלולים של zeelich-doors.
 - "המעבר מתחת לגשר" נבדק רק בסריקות (stuck-sweep, קולידרים), לא בסיור מצולם.
 - אוזני ברל: 2.11 מ' תחתית הדק; בתמונת צד האוזניים כמעט נוגעות (ראיה: probe, לא בגיליון).
-- (מתאם, מהגיליון) בשביל ליד המעלית ההנחיה "Call" תופסת את המקום של "Talk" עם הדמות שעומדת ליד: לבדוק שאפשר עדיין לדבר איתה מאותה נקודה. לשובר הבא בזיליך.
-- campaign-thread K ו־`tests/zpolish.mjs` לא הורצו שוב אחרי HALF 2.35; feedback-guard (פרקים 3, 9) לא הושלם (נעצר בבקשת המתאם). זו הבדיקה הבאה.
+- (מתאם, מהגיליון) בשביל ליד המעלית ההנחיה "Call" תופסת את המקום של "Talk" עם הדמות שעומדת ליד: לבדוק שאפשר עדיין לדבר איתה מאותה נקודה. לשובר הבא בזיליך. — Done (SMALL-1412, registry row 359): it was "Go Down" on the deck at the top taking E from Brel on the terrace beside it. On the deck, facing a person within 2 m now gives Talk; facing away still gives the ride. `tests/zpolish.mjs` L9: Talk from 46 of 46 deck spots (old: the ride on all 46, L10). `?small1412=old`.
+- campaign-thread K ו־`tests/zpolish.mjs` לא הורצו שוב אחרי HALF 2.35; feedback-guard (פרקים 3, 9) לא הושלם (נעצר בבקשת המתאם). זו הבדיקה הבאה. — SMALL-1412: `tests/zpolish.mjs` 10/0 (14.12); feedback-guard chapters 3 and 9: see registry row 359.
 
 ### פרקים 14–16 והאפילוג (הרשת, המעטפת, הליבה): CH1416-POLISH
 **CH1416-POLISH** (ענף `ccr-ee2f3875-polish-ch14to16`, רישום 341 אצל המתאם; מתג: `?ch1416polish=old` מחזיר את הבנייה הקודמת לכל שינוי; אין דגל ואין שדה שמירה, שמירות ישנות נטענות בשני המצבים). כל הראיות: automated runtime only (SwiftShader). אף אחד לא שיחק, לא הקשיב ולא מדד ביצועים.
