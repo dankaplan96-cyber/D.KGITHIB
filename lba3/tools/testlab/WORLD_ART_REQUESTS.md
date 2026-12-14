@@ -7781,3 +7781,31 @@ computer.
   - On the square at Medium, one frame of 0.42 s fell inside the measuring window, after the 4 s switch window. That is
     probably the preset being applied late, but it was not checked: that is what ORDER-116 would have checked.
   - The raw log stays on this machine (`lba3-bench/meas/out107`).
+
+## 14.12 (local agent, RTX 4060 desktop): FLICKER-156
+**ORDER-156 done, frame differences only (no frame-time or fps figure anywhere).** Full list, method and the caveats:
+`docs/lba-maturity/FLICKER-156.md`; crops in `tools/testlab/captures/flicker-156/` (Citadel, streets, Twinsen's house and
+the well) and `.../flicker-156/later/` (everything else, **not for the owner**).
+
+- **GPU:** the page's WebGL string is `ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 (0x00002808) Direct3D11 vs_5_0 ps_5_0, D3D11)`,
+  headless Chromium (Playwright 1.64.1, D3D11), the page served from this worktree's files (base `e4d42a9a1`), High,
+  1920x1080, new game. The dynamic resolution was switched off (it stepped to 0.9 in a trial and a scale step changes every
+  pixel); every frame ran at scale 1.0.
+- **Method:** 540 views in 171 areas (every `game.regions` room plus the Citadel, `artall`'s player-n / player-s / iso / top,
+  and art.mjs's 17 street/house views); camera still, 2 s before capture, 96 consecutive frames read from the default
+  framebuffer after each `render()`; a pixel counts when it pops (frame i differs from i-1 and i+1 by more than T while i-1
+  and i+1 agree within T/2), T = 12 first, T = 5 for the reported passes.
+- **Renderer alone: 0 changed pixels in 540 of 540 views** with the simulation frozen (`game.testFreeze`) while the
+  renderer kept drawing (LOD, lamp pool, shadow culling repeated, shadow maps and post passes run). 126 of 171 areas show no
+  change at all with only movers hidden.
+- **Findings:** **F1** single-pixel flashes on swaying grass, flower stems and thin foliage in every outdoor view (peaks up
+  to 224 of 255, 20-190 px per cluster); wind-driven, thin-geometry crawl, the best fit for the "1-2 px" report, and the
+  only class that is everywhere. **F2** the thin wall pipe above Twinsen's stove shifts about 1.5 px (a merged prop group's
+  matrix changes: a slow sway of something, not a renderer error). **F3** the well cave's water trickle glow (animated
+  water, peak 11). No seam, decal, far fence, shadow acne or z-fighting changing between frames was found with the camera
+  held still. Everything else that differed was a mover (water, caustics, gulls, the dog, lamp cage, tools, valves, boats,
+  scrolling tube lines, machinery in chapter 3).
+- **Not covered:** a static artifact that is identical in every frame (z-fighting, acne, a seam) cannot show in frame
+  differences; the camera in motion; the hero and people (hidden); weather and the day/night swing; presenting to a real
+  display; areas' corners away from the centre/iso/top views. Not verified: that F1's cause is the blade sampling (the
+  blade material and the wind were not changed).
