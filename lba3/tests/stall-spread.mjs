@@ -180,7 +180,11 @@ if (!RAW) for (const side of SIDES) {
       else console.log(`INFO b ${tag} ${n}: head clear ${m}`);
     }
     // c, d) the canvas never between the play camera and him (or the keeper he talks to); every keeper answers E
-    const ringCuts = r.ring.filter((p) => p.cuts?.length), talkCuts = r.talks.filter((t) => t.cuts.length);
+    // (new: the canvas is a mesh of its own ('…awning…', 'p68stallAwning'); a hit on the stall's frame (posts, rafters: the
+    //  rest of the stall's mesh) is not the canvas: printed. Old: the canvas is merged with the frame, every hit counts)
+    const CANVAS = side === 'new' ? /awning/i : /./, cv = (l) => (l || []).filter((x) => CANVAS.test(x));
+    for (const t of [...r.ring, ...r.talks]) { const fr = (t.cuts || []).filter((x) => !CANVAS.test(x)); if (fr.length) console.log(`INFO ${tag} ${n}: the stall's frame (not the canvas) between the camera and him or ${t.id || 'him'}: ${fr.join(', ')}`); }
+    const ringCuts = r.ring.filter((p) => cv(p.cuts).length), talkCuts = r.talks.filter((t) => cv(t.cuts).length);
     if (side === 'new' && FADES.test(n)) checkVisual(`c ${tag} ${n}: walked up round it and standing, the canvas never between the play camera and him`, !ringCuts.length, r.ring);
     else console.log(`INFO c ${tag} ${n}: ring points with the canvas in the way ${ringCuts.length}/${r.ring.filter((p) => !p.skip).length}`);
     if (r.talks.length) {

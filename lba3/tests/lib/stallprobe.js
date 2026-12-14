@@ -5,8 +5,9 @@
 // keepers: [{ id, x, z, a }], jumps: true|false, stand: along-f distance of the head probe's walk-up target }
 // A "cut": a ray from the lens to a point of Twinsen (chest 1.0, head 1.6) or the speaker's head hits a drawn opaque mesh
 // that is nobody's, at a point inside the canvas's volume (a faded canvas is transparent: no cut). Rays see every layer
-// (drawbatch.js takes batched pieces out of layer 0 and draws them as 'drawBatch' meshes): the batches are left out and
-// their pieces seen by their own names. Bunting ('…flags') is not a canvas: left out of cuts.
+// (drawbatch.js takes batched pieces out of every layer and draws them as 'drawBatch' meshes, which no ray then sees but
+// as the batch). Cuts leave the batches out (only pieces that cast no shadow are batched; every faded canvas casts one),
+// and bunting ('…flags'). The head's measure keeps the batches (a batched canvas: stage 2's).
 // The head (b, and in jumps, ring and talks): measured against the canvas whatever its opacity (faded or not) and from
 // either side of a one-sided face: how near it is, not whether it is drawn.
 (() => {
@@ -31,7 +32,7 @@
     const chars = () => { const s = new Set(); for (const a of [G.hero, ...G.npcs]) if (a?.rig?.root) s.add(a.rig.root); return s; };
     const vis = (o) => { for (let p = o; p; p = p.parent) if (!p.visible) return false; return true; };
     const meshes = (all = false) => { const cs = chars(), isC = (o) => { for (let p = o; p; p = p.parent) if (cs.has(p)) return true; return false; }, out = [];
-      G.scene.traverse((o) => { if ((o.isMesh || o.isInstancedMesh || o.isBatchedMesh) && !o.isSprite && !isC(o) && !o.userData.drawBatch && !o.userData.shadowProxy) { const m = Array.isArray(o.material) ? o.material[0] : o.material; if (m && (all || (!m.transparent && !/flags$/.test(o.name))) && m.opacity !== 0 && m.colorWrite !== false && vis(o)) out.push(o); } });
+      G.scene.traverse((o) => { if ((o.isMesh || o.isInstancedMesh || o.isBatchedMesh) && !o.isSprite && !isC(o) && (all || !o.userData.drawBatch) && !o.userData.shadowProxy) { const m = Array.isArray(o.material) ? o.material[0] : o.material; if (m && (all || (!m.transparent && !/flags$/.test(o.name))) && m.opacity !== 0 && m.colorWrite !== false && vis(o)) out.push(o); } });
       return out; };
     const all3 = () => meshes(true);
     // (the head's rays: both sides of every face, the materials' own side put back after)

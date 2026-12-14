@@ -6,8 +6,8 @@
 //      Dino-Fly wears the harness, a journey's cabin is the round one; old: LBA2's tack, the square cabin
 //   3. Zeelich's isles: every request fails until Zeelich is built (the old lathes stand), then the file is served →
 //      new: the isles are built again in the new shapes, the old group gone; old: the lathes stay
-//   4. Ballastra's on-demand cast (loadPolys): every request for docker1's model fails until the cast is built (Quill
-//      and Hobb in the stand-in), then served → new: each is built again in the model (one body each in the scene, the
+//   4. Ballastra's on-demand cast (loadPolys): every request for docker1's model fails until the cast is built (Hobb
+//      in the stand-in), then served → new: each is built again in the model (one body each in the scene, the
 //      old one gone, same place); old: the stand-in stays
 // SIDE=old|new|both (default both); old: ?polyretry=old. Automated runtime only (SwiftShader). SERVE=1 serves this checkout.
 import { launch, open, menu, checker, optional } from './lib/boot.mjs';
@@ -102,7 +102,7 @@ async function run(side) {
     if (side === 'new' ? b1.q.every((n) => n.kind === 'docker1') : t >= 25) break;
   }
   console.log(`INFO ${tag} 4 cast:`, JSON.stringify({ b0, b1 }), 'requests', seen.docker1);
-  check(`4 ${tag} Ballastra's cast built while docker1's model failed: Quill and the others in it wear the stand-in`, b0.length > 0 && b0.every((n) => !n.kind), b0);
+  check(`4 ${tag} Ballastra's cast built while docker1's model failed: those who wear it (Hobb) wear the stand-in`, b0.length > 0 && b0.every((n) => !n.kind), b0);
   if (side === 'new') check(`4 ${tag} the model served later: each built again in it, in the same place, one body each in the scene, the old one gone`, b1.q.length === b0.length && b1.q.every((n) => n.kind === 'docker1' && !n.standIn) && b1.oldGone && b1.roots === b1.q.length && b1.q.every((n, i) => Math.hypot(n.p[0] - b0[i].p[0], n.p[1] - b0[i].p[1]) < 1.0), { b1, req: seen.docker1 });
   else check(`4 ${tag} reproduces: the stand-in stays (one request)`, b1.q.every((n) => !n.kind) && seen.docker1 === 1, { b1, req: seen.docker1 });
   await browser.close();

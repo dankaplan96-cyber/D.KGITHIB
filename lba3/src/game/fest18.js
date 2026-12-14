@@ -62,8 +62,11 @@ export function fest18({ group, col, physics, gy, ox, oz, stall, updaters = null
       if (updaters) awningFade(a, updaters, { room: 'p68', head: true, mid: true });
     }
     const c = col({ type: 'box', x, z, hw: 1.33, hd: 0.5, top: y + 0.97, noStand: true, ...(STALL_SPREAD ? { seeThrough: true } : {}) }); c.enabled = false; cols.push(c);
-    // (STALL-SPREAD: as the built stall's: its front half to just under the canvas, 6 cm out more, under the valance)
-    if (STALL_SPREAD) { const f = col({ type: 'box', x, z: z - 0.28, hw: 1.33, hd: 0.28, top: y + 2.05, noStand: true, seeThrough: true }); f.enabled = false; cols.push(f); }
+    // (STALL-SPREAD: as the built stall's: its front half to just under the canvas, 6 cm out more, under the valance, and
+    //  its two ends (a jump along it from either side went over the 0.97 m back half); the keeper's side between them as it was)
+    if (STALL_SPREAD) for (const [bx, bz, hw, hd] of [[x, z - 0.28, 1.33, 0.28], [x - 1.13, z, 0.2, 0.5], [x + 1.13, z, 0.2, 0.5]]) {
+      const f = col({ type: 'box', x: bx, z: bz, hw, hd, top: y + 2.05, noStand: true, seeThrough: true }); f.enabled = false; cols.push(f);
+    }
     stalls.push({ x: x + ox, z: z + oz, a: 0, y });
   });
   // the flags: from each new stall's back post to the built stall's nearer back post (both stand in every state of it)
