@@ -2265,3 +2265,60 @@ Reply in `WORLD_ART_REQUESTS.md` as **INSTALL-149**, one line per step (pass / f
 voices / Hebrew / offline: yes/no", and where the Setup exe is.
 
 **Paste line for the local agent (current):** "תעשה git pull של ccr-c1c2c4b9-dep6ed וקרא את 'Status 14.12' בסוף CLOUD_ORDERS.md. בצע את ORDER-149: גבה את השמירות, בנה את קובץ ההתקנה 0.51.0 מהקומיט שכתוב שם, התקן מעל הגרסה הישנה, בדוק שהשמירה הישנה נטענת, ושים את קובץ ההתקנה על שולחן העבודה. רק כשאני לא משחק."
+
+### Status 14.12, later (cloud): the new machine with the RTX card
+The user, 14.12: "give the local agent RTX tasks". The local agent now runs on the user's new computer (an RTX card;
+set up with `tools/setup/new-computer.ps1`, steps in `tools/setup/NEW-COMPUTER.he.md`). The cloud's container has one
+browser and two cloud agents are using it for hours, so the most useful work here is **running tests** and **playing
+with real hardware**. In this order; each one only when the user is not playing:
+
+0. **If not done yet:** write `tools/testlab/HANDOVER-NEWPC.md` (like HANDOVER-DESKTOP.md: the machine, the GPU and
+   driver, what the setup script did, what is missing), push it on `local/newpc`.
+1. **ORDER-149** (above): build and install the 0.51.0 desktop game.
+2. **ORDER-150** (below): run the cloud's queued suites and the full guard.
+3. **ORDER-151** (below): play the owner's five spots of 14.12 with the Xbox controller and real sound.
+4. **ORDER-152** (below): Citadel's stones, a survey for STONE-1412 (pictures only, no Blender pieces yet).
+
+### ORDER-150 (14.12): TESTS-150, the cloud's test queue on this machine
+Checkout `75a078886` (`git fetch origin ccr-c1c2c4b9-dep6ed && git checkout 75a078886`). Serve and run as the suites say
+(`SERVE=1 node tests/<name>.mjs`, one at a time; they force SwiftShader themselves where they need it, so results
+should match the cloud's). No frame-time or performance numbers.
+1. The four new ones: `arthur-out`, `wade-1412`, `boat-bye`, `pause-hush`.
+2. `p152-well-morning` (the owner, 14.12 on v237: "at the start of chapter 2 the people talking to Twinsen vanish";
+   this suite guards the 27.11 fix of the same report). If it passes, also play it once by hand (step 3 of ORDER-151).
+3. The neighbours of today's changes: `wave4`, `lulu-pond`, `vehicles2-191`, `chapter1`, `interior-life`.
+4. **The full guard:** `feedback-guard` (all chapters; it takes hours). Then `FRESH=1` for chapters 1 and 2 only.
+Reply in `WORLD_ART_REQUESTS.md` as **TESTS-150**: one line per suite (PASS / FAIL count, and each FAIL's line
+copied as printed), the commit, the time each took. Push `local/order-150` (results only; **change no code under src/
+or tests/**: a failing suite is the cloud's to fix).
+
+### ORDER-151 (14.12): PLAY-151, the owner's spots with the Xbox controller
+The installed 0.51.0 game from ORDER-149 **or** the page served from the same commit (say which). Real Xbox controller,
+Athletic mode mostly (the user plays it that way), sound on. Pictures (and short clips where something moves) in
+`captures/hw-151/`. No performance numbers.
+1. **The controller as it is today** (the cloud will change it, PAD-1412): write down every place where **A** talked
+   or opened something when you meant to jump (where, what it did), and where **X** and **Y** both threw the ball.
+   This is the "before" for PAD-1412.
+2. **Shallow water** (WADE-1412): Citadel, the lighthouse cove with the small jetty and the clear sandy shallows: walk
+   in from the sand. He should wade until the water is about knee-deep, then stop. Picture him in the water; note
+   any place where the water looks shallow but he is stopped, or where he stands in water that looks deep.
+3. **Chapter 2's start at the well:** from a chapter 1 save down in the well (or the end of chapter 1), play through
+   Sendell's scene and chapter 2's card to the morning talk at the well. Does anyone near the well vanish or jump
+   while they talk to Twinsen? A clip of it.
+4. **Arthur in the house, chapter 2** (ARTHUR-OUT): before the boat race, talk to Arthur at home. After the talk he
+   should walk to the front door and go (not vanish), and be at the garden pond when you come out.
+5. **P (pause):** music and voices go quiet while the pause menu is open, and come back on Resume.
+Reply in `WORLD_ART_REQUESTS.md` as **PLAY-151**, one line per step (pass / fail + what you saw, with the picture's
+name). Push `local/order-151`.
+
+### ORDER-152 (14.12): STONES-152, Citadel's stones, a survey
+The owner, 14.12, a photo of Citadel's quay: "many kinds and shades of stone, no uniformity" (`captures/owner-play/1412-citadel-stones.jpg`),
+and "the grass and the earth look too flat". On the RTX, High settings, daylight: pictures of Citadel's harbour quay
+and steps, the square, the lighthouse path and a lane of houses (each from the game's own camera and from a little
+higher). For each picture, list every stone surface you see (walls, paving, steps, quay edge, boulders, house plinths)
+with its colour and texture as it looks, and mark the ones that clash. Then propose **one stone family**: which role
+(paving / walls / quay / boulders) gets which tone, in a table. **No Blender pieces and no code**: the cloud decides
+and builds STONE-1412 from this. `captures/stones-152/`, the table in `docs/lba-maturity/STONES-152.md`, push
+`local/order-152`.
+
+**Paste line for the local agent (current):** "תעשה git pull של ccr-c1c2c4b9-dep6ed וקרא את 'Status 14.12, later' בסוף CLOUD_ORDERS.md. לפי הסדר: HANDOVER-NEWPC אם עוד לא, ORDER-149 (התקנה), ORDER-150 (להריץ את הבדיקות), ORDER-151 (לשחק עם השלט בנקודות שלי), ORDER-152 (סקר אבנים בסיטדל). רק כשאני לא משחק."
