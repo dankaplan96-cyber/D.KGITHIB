@@ -94,7 +94,7 @@ check('STEPS the kit\'s step placed for the flights (new), nothing of either kit
 // GROUND
 check('GROUND the terrain\'s shader: the soft grass/soil band and the detail (new), as before (old)', /-g1412$/.test(N.terrainKey || '') && O.terrainKey && !/g1412/.test(O.terrainKey), { new: N.terrainKey, old: O.terrainKey });
 const g = N.ground || {};
-check('GROUND path lips, tufts, ruts and pebbles placed (new), none (old)', g.edge >= 40 && g.tufts >= 10 && g.ruts >= 3 && g.pebbles >= 10 && !O.ground, { new: g, old: O.ground });
+check('GROUND path lips, tufts, ruts and pebbles placed (new), none (old)', g.edge >= 40 && g.tufts >= 10 && g.ruts >= 3 && g.pebbles >= 10 && !Object.keys(O.ground || {}).length, { new: g, old: O.ground });
 const lowPools = Object.entries(N.views).filter(([k]) => k.startsWith('low:')).map(([, v]) => v.pools), balPools = Object.entries(N.views).filter(([k]) => k.startsWith('balanced:')).map(([, v]) => v.pools);
 check('GROUND none of it drawn on Low; some of it drawn on Balanced', lowPools.every((n) => n === 0) && balPools.some((n) => n > 0), { balanced: balPools, low: lowPools });
 // SOLID
