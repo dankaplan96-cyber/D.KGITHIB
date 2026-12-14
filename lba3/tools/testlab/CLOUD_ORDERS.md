@@ -2219,3 +2219,44 @@ Merged: `local/order-147` (kit147, the ball toys), `local/order-148` (kit148, ch
 (the two perf613run files) and the WORLD_ART reports. Thank you. **The measurements are cancelled** (the user, 10.12:
 not needed); 107, 100 and 116 will not be queued again unless the user asks. Chapter 17's pipe follows chapter 1's lane
 pipe (radius 0.11), as you built it. Nothing new for now.
+
+### Status 14.12 (cloud)
+The user, 14.12: "build a new installer with the latest version, and instructions for the local agent to install it".
+The cloud cannot build the Windows installer (NSIS needs Windows or wine), so this machine builds it. Nothing else is
+queued for you.
+
+### ORDER-149 (14.12): INSTALL-149, build and install the 0.51.0 desktop game
+**Build exactly commit `779cacd5b7a418b2d8871e6a0537ce6c7dbbf3b4`** (`git fetch origin ccr-c1c2c4b9-dep6ed && git checkout 779cacd5b`), not
+the branch head: two cloud agents will keep merging work after it. `desktop/package.json` = **0.51.0**, the title
+screen shows **v0.51.0**. Checked in the cloud on that commit: the game's file list holds every new module, the
+rebuilt voice packs (all 5,495 lines dubbed), kit146–148 and the Hebrew text; the Linux package and the Windows zip both
+build there (without the exe's icon), and `desktop/test-desktop.mjs` ran on the Linux package (result in the
+status line below this order once it is in).
+
+Rules, as in INSTALL-69: **only when the user is not playing**; close any running copy of the game first; **no
+frame-time or performance numbers**; **do not upload the exe anywhere and do not commit it** (`desktop/release/` is
+ignored); **never put `[build]` in a commit message** (it publishes a public GitHub pre-release).
+
+1. **Back up the saves first:** copy `%APPDATA%\LBA3 The Awakening` to
+   `%USERPROFILE%\LBA3-saves-backup-1412` (whole folder). Write down whether it existed and its size.
+2. **Build** from a clean checkout of that commit: `cd lba3\desktop && npm ci && npm run dist:win`. Record the full
+   path, the size and `certutil -hashfile release\LBA3-The-Awakening-Setup-0.51.0.exe SHA256`. Then copy the exe to
+   `%USERPROFILE%\Desktop\LBA3-The-Awakening-Setup-0.51.0.exe` so the user finds it (and can take it to a new
+   computer on a USB stick).
+3. **Install over the old 0.50.0** (no uninstall first): SmartScreen "More info → Run anyway" (unsigned, expected).
+   The Start-menu and desktop shortcuts open 0.51.0; Settings → Apps lists one LBA3, version 0.51.0.
+4. **First launch:** the title screen shows **v0.51.0**; **Continue** is there and loads the old save (format 6) where it
+   was; F11 / Alt+Enter toggles fullscreen; Ctrl+Shift+I does nothing.
+5. **Short play with sound (Modern controls, real keys), from Continue** (do not start a New Game: it would replace the
+   user's save): walk and talk a few minutes. Listen for a dubbed talk (voices, not beeps), the music, and **P**: the pause menu now
+   silences music and voices and stops the world until you leave it (PAUSE-HUSH).
+6. **Hebrew and offline:** Settings → עברית → quit → relaunch (still Hebrew, right to left); one launch with the network
+   off (starts and plays the same).
+7. **If the old save does not load or anything breaks,** close the game, put the backup folder back in place of
+   `%APPDATA%\LBA3 The Awakening`, and report; do not try to repair it.
+
+Reply in `WORLD_ART_REQUESTS.md` as **INSTALL-149**, one line per step (pass / fail + what you saw), pictures in
+`captures/hw-149/`, push `local/order-149`. **First line, for the user:** "installs / old save loads / sound and
+voices / Hebrew / offline: yes/no", and where the Setup exe is.
+
+**Paste line for the local agent (current):** "תעשה git pull של ccr-c1c2c4b9-dep6ed וקרא את 'Status 14.12' בסוף CLOUD_ORDERS.md. בצע את ORDER-149: גבה את השמירות, בנה את קובץ ההתקנה 0.51.0 מהקומיט שכתוב שם, התקן מעל הגרסה הישנה, בדוק שהשמירה הישנה נטענת, ושים את קובץ ההתקנה על שולחן העבודה. רק כשאני לא משחק."
