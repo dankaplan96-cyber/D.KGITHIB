@@ -6,7 +6,7 @@ import { Color, Vector3 } from 'three';
 import { WEAPON_INFO } from './combat.js';
 import { SPELLS613 } from './spells613.js';
 import { ballIcon, SWORD_ICON } from './equiplook.js';
-import { keyFor, keyLabel, keysFor, PAD_CTRL } from '../engine/input.js';
+import { keyFor, keyLabel, keysFor, PAD_CTRL, PAD1412 } from '../engine/input.js';
 import { keyHtml, Glyphs, padGlyph } from './padglyph.js';   // (CONTROLS-157: the pad's buttons as glyphs)
 import { regionOf, planetOf, PLANETS } from './travel.js';
 import { mapBuilder, regionPlaces, roomName, palOf } from './mapdraw.js';
@@ -202,7 +202,8 @@ export class HUD {
       let el = $('#modecap');
       if (!el) { addHudStyle(); el = document.createElement('div'); el.id = 'modecap'; el.setAttribute('role', 'status'); this.el.appendChild(el); }
       const tips = this.game.settings?.tips !== 'off';
-      const k = keyHtml(this.game.input, 'action');   // (CONTROLS-157: the key's cap, or the pad's button as a glyph)
+      // (CONTROLS-157: the key's cap, or the pad's button as a glyph; PAD-1412: on a pad Normal's talk and search are B's)
+      const I = this.game.input, k = keyHtml(I, PAD1412 && b === 'normal' && I?.lastDevice === 'pad' ? 'interact' : 'action');
       el.innerHTML = `<span class="beh-${b}"><span class="ico"></span></span><b>${t('beh_' + b)}</b>${tips ? `<span class="mk">${keyHints(t('bm_' + b, { k }))}</span>` : ''}`;
       el.dataset.b = b;
       el.dir = getLang() === 'he' ? 'rtl' : 'ltr';   // (ORDER-70: in Hebrew the box reads from the right — picture, name, then what the key does — in the same corner)
@@ -668,7 +669,7 @@ export class HUD {
       this.shopSel = Math.min(this.shopSel ?? 0, list.length);
       const sel = list[this.shopSel];
       const rows = list.map((it, i) => { const u = stage.thumb(lookOf(it.id, it.id)); return `<button class="item${h.coins < it.price && !it.disabled ? ' poor' : ''}" data-i="${i}" ${it.disabled ? 'disabled' : ''}>${u ? `<img class="pic" src="${u}" alt="">` : ''}<span>${t(it.key)}</span><b>${coin()}${it.price}</b></button>`; }).join('');
-      const why = !sel ? '' : sel.disabled ? t(sel.why || 'shop_max') : h.coins < sel.price ? t('shop_need', { n: sel.price - h.coins }) : (this.game.input?.lastDevice === 'pad' ? t('shop_buy_key', { k: keyHtml(this.game.input, 'interact') }) : t('shop_buy_key', { k: this.key('interact') }));
+      const why = !sel ? '' : sel.disabled ? t(sel.why || 'shop_max') : h.coins < sel.price ? t('shop_need', { n: sel.price - h.coins }) : (this.game.input?.lastDevice === 'pad' ? t('shop_buy_key', { k: keyHtml(this.game.input, PAD1412 ? 'm_ok' : 'interact') }) : t('shop_buy_key', { k: this.key('interact') }));   // (PAD-1412: a menu's A; B is Back)
       // SHOP-UI (the user, 22.11): the title and the purse share one header row, the purse at its end, so a title of
       // any length or language wraps beside the purse instead of running under it (it was placed over the panel's corner)
       const what = sel ? this.shopWhat(sel) : '';
@@ -714,14 +715,14 @@ export class HUD {
     const render = () => {
       this.shopSel = Math.min(this.shopSel ?? 0, items.length);
       const sel = items[this.shopSel], inp = this.game.input;
-      const k = inp?.lastDevice === 'pad' ? keyHtml(inp, 'interact') : this.key('interact');
+      const k = inp?.lastDevice === 'pad' ? keyHtml(inp, 'interact') : this.key('interact');   // (the descriptions' {e}: the world's interact, B on a pad since PAD-1412)
       const rows = items.map((it, i) => { const u = stage.thumb(look(it)); return `<button class="item" data-i="${i}">${u ? `<img class="pic" src="${u}" alt="">` : ''}<span>${t(it.key)}</span></button>`; }).join('');
       const dk = sel && (sel.desc || 'itd_' + sel.id), what = dk && STR.en[dk] ? splitLead(t(dk, { k: this.key('ball'), e: k }))[0] : '';   // (as shopWhat: none, nothing shown)
       el.innerHTML = `<div class="shop-head"><h2>${t(titleKey)}</h2></div>` +
         `<div class="shop-body"><div class="shop-list">${rows}<button class="leave">${t(leaveKey)}</button></div>` +
         `<div class="shop-look${sel ? '' : ' none'}"><div class="shop-big lba-frame"><canvas width="320" height="320"></canvas></div>` +
         (sel ? `<div class="shop-info"><div class="shop-name">${t(sel.key)}</div>` + (what ? `<div class="shop-what">${what}</div>` : '') +
-          `<div class="shop-why">${t('show_key', { k })}</div></div>` : '<div class="shop-info"></div>') + '</div></div>';
+          `<div class="shop-why">${t('show_key', { k: inp?.lastDevice === 'pad' && PAD1412 ? keyHtml(inp, 'm_ok') : k })}</div></div>` : '<div class="shop-info"></div>') + '</div></div>';
       el.querySelectorAll('.item').forEach((b) => {
         b.addEventListener('click', () => { const it = items[+b.dataset.i]; done(); onPick(it); });
         b.addEventListener('mousemove', (e) => hover(e, +b.dataset.i));
@@ -992,8 +993,8 @@ export class HUD {
     let z = V.zoom, anchor = null;
     if (K.has('Equal') || K.has('NumpadAdd') || K.has('PageUp') || input.down('weapons')) z *= Math.exp(1.8 * dt);
     if (K.has('Minus') || K.has('NumpadSubtract') || K.has('PageDown') || input.down('wheel') || input.down('padmap')) z *= Math.exp(-1.8 * dt);   // (a pad: LT, at once: input.js)
-    if (input.pressed('focus')) z *= 1.5;
-    if (input.pressed('swap')) z /= 1.5;
+    if (input.pressed('focus') || (PAD1412 && input.pressed('p_rb'))) z *= 1.5;   // (PAD-1412: the physical RB; Focus is R3's, the centre here)
+    if (input.pressed('swap') || (PAD1412 && input.pressed('p_lb'))) z /= 1.5;
     if (this._wheel) { z *= Math.pow(1.25, -this._wheel.n); anchor = [this._wheel.x * W, this._wheel.y * H]; this._wheel = null; }
     if (this._pinch !== 1) { z *= this._pinch; this._pinch = 1; }
     z = Math.min(6, Math.max(0.6, z));
