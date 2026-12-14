@@ -5,17 +5,18 @@
 // now (null: the caller builds what it built before); then, if `late` is given, it keeps asking in the background
 // (8, 20, 45, 90 and 180 s apart) and calls late(json) once the file comes, so the caller can build the real thing.
 // A 404 is not asked again (the file is not there). A body that does not parse (a cut-off transfer) is, and so is a try
-// with no whole answer in its time.
+// with no answer in its time.
 // `?polyretry=old`: one request, as before (POLY_RETRY false; the callers keep their old code).
 export const POLY_RETRY = typeof location === 'undefined' || !/[?&]polyretry=old\b/.test(location.search);
 const NOW = [400, 1200, 3000], LATER = [8000, 20000, 45000, 90000, 180000];
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-// (each try is given up after `ms` with no whole answer (a request that never answers, a transfer that stalls): 20 s,
-//  then 40 s and 60 s; in the background 60 s)
+// (each try is given up after `ms` with no answer to the request (a request that never answers): 20 s, then 40 s and
+//  60 s; in the background 60 s. Once the answer has begun the transfer is never cut, however slow: as before)
 async function once(url, ms) {
   const ac = typeof AbortController === 'function' ? new AbortController() : null, tm = ac ? setTimeout(() => ac.abort(), ms) : 0;
   try {
     const r = await fetch(url, ac ? { signal: ac.signal } : undefined);
+    clearTimeout(tm);
     if (r.ok) return { json: await r.json() };
     return { gone: r.status === 404 || r.status === 410 };
   } catch { return {}; } finally { clearTimeout(tm); }
