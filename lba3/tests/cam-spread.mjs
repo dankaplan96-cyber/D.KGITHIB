@@ -1,8 +1,8 @@
 // CAM-SPREAD (registry row 358; owner's rule J: the camera never hides Twinsen or the one talking to him). Spreads the
 // talk-camera waves (CAMSCENE613W1/W2) and the free-play fixes to the places VISUAL-SPREAD.md item 6 left open.
 // `?camspread=old` gives back the old camera exactly. Automated runtime only (SwiftShader); staged, not played.
-//   A  Ballastra's arch quarter, the lower row's walkway (chapter 11 after N3, the canal balanced): along the eight
-//      houses he walks the walkway by input (Classic keys, Follow camera, Far) and turns to the canal; every frame the
+//   A  Ballastra's arch quarter, the lower row's walkway (after chapter 13, the `after` state of bpolish-states, the canal
+//      balanced): along the eight houses he walks the walkway by input (out from the galleries, z -29.6, and under them, z -30.2) (Classic keys, Follow camera, Far) and turns to the canal; every frame the
 //      rays from the lens to his chest and head against every drawn opaque mesh that is nobody's. Twinsen hidden: both
 //      cut. Measured: frames hidden while walking / standing, and the longest run.
 //   B  The Hamalayi (chapter 7): the REVIEW-HAMALAYI spots still open (the trail's switchback put there, out of the
@@ -65,6 +65,7 @@ async function partA(mode) {
   await open(page, Q[mode]);
   await menu(page, 'new');
   await judge(page);
+  if (process.env.ATRACE) await ev(() => { window.__trace = true; });
   const N3 = ALL_STATES.find(([n]) => n === 'after');
   const setup = await ev(async ([F, key]) => {
     const G = game, f = G.flags;
@@ -83,15 +84,17 @@ async function partA(mode) {
   const o = setup.o, out = [];
   // eight houses' fronts: walk 4 m along the walkway, then turn to the canal (Left or Right held until he faces +z), stand
   const XS = [-16, -11, -6, -1, 4, 9, 14];
-  for (const x of XS) for (const dir of [1, -1]) {
-    const r = await ev(([ox, oz, x, dir]) => {
+  for (const zw of [-29.6, -30.2]) for (const x of XS) for (const dir of [1, -1]) {
+    if ((process.env.AZ && +process.env.AZ !== zw) || (process.env.AX && +process.env.AX !== x) || (process.env.ADIR && +process.env.ADIR !== dir)) continue;
+    const r = await ev(([ox, oz, x, dir, zw]) => {
       const G = game, h = G.hero, rig = G.camRig, I = G.input;
-      const sx = ox + x - dir * 2, sz = oz - 29.6, y = G.physics.groundAt(sx, sz, 3);
+      const sx = ox + x - dir * 2, sz = oz + zw, y = G.physics.groundAt(sx, sz, 3);
       h.pos.set(sx, y, sz); h.vy = 0; h.onGround = true; h.angle = dir > 0 ? Math.PI / 2 : -Math.PI / 2; h.vel?.set?.(0, 0); h.resetMotion?.();
       rig.tk = null; if (rig.ch) rig.ch.init = false; if (rig.lba) rig.lba.init = false; rig.snap?.(); G.step(1.0);
       __J.fresh(); window.__pt = { x: ox, z: oz };
       const F = [];
-      const rec = (ph) => { const j = __J.hero(); F.push({ ph, hid: j.hid, part: j.part, arm: j.arm, cut: j.cut[0] || '' }); };
+      const _d = new (G.camera.position.constructor)();
+      const rec = (ph) => { const j = __J.hero(); G.camera.getWorldDirection(_d); F.push({ ph, hid: j.hid, part: j.part, arm: j.arm, cut: j.cut[0] || '', c: j.cam, yaw: Math.atan2(_d.x, _d.z), pit: Math.asin(Math.max(-1, Math.min(1, _d.y))) }); };
       // walk 4 m (Up)
       I.keys.add('ArrowUp'); for (let i = 0; i < 90 && Math.abs(h.pos.x - (sx + dir * 4)) > 0.2; i++) { G.step(1 / 30); rec('walk'); } I.keys.delete('ArrowUp');
       // turn to face the canal (+z): Classic, Left turns anticlockwise seen from above
@@ -106,15 +109,18 @@ async function partA(mode) {
       const cuts = {}; for (const f of F) if (f.hid && f.cut) { const n = f.cut.replace(/@.*/, ''); cuts[n] = (cuts[n] || 0) + 1; }
       const samp = F.filter((f) => f.hid && f.ph === 'stand').map((f) => f.cut).filter((c, i, a) => a.indexOf(c) === i).slice(0, 4);
       const mi = F.reduce((b, f, i) => (f.arm < F[b].arm ? i : b), 0);
-      return { close: F.filter((f) => f.arm < 2.5).length, minAt: F[mi].ph + '#' + mi, samp, cam: __J.hero().cam.map((v, i) => i === 0 ? +(v - ox).toFixed(2) : i === 2 ? +(v - oz).toFixed(2) : v), x, dir, n: F.length, hidW, hidS, longest: +(best / 30).toFixed(2), minArm: Math.min(...F.map((f) => f.arm)), endArm: F[F.length - 1].arm, cuts, face: +h.angle.toFixed(2), at: [+(h.pos.x - ox).toFixed(2), +(h.pos.z - oz).toFixed(2)] };
-    }, [o.x, o.z, x, dir]);
+      let step = 0, turn = 0, si = 0; for (let i = 1; i < F.length; i++) { const a = F[i - 1], b = F[i]; const st = Math.hypot(b.c[0] - a.c[0], b.c[1] - a.c[1], b.c[2] - a.c[2]); if (st > step) { step = st; si = i; } const dy = Math.abs(Math.atan2(Math.sin(b.yaw - a.yaw), Math.cos(b.yaw - a.yaw))); turn = Math.max(turn, Math.hypot(dy, b.pit - a.pit) * 180 / Math.PI); }
+      if (window.__trace) window.__tr = F.map((f, i) => `${i} ${f.ph} arm ${f.arm} cam ${f.c.map((v, k) => (k === 0 ? v - ox : k === 2 ? v - oz : v).toFixed(2))} hid ${f.hid ? 1 : 0} ${f.cut}`);
+      return { si: F[si] ? si + ' ' + F[si].ph : '', zw, step: +step.toFixed(2), turn: +turn.toFixed(1), close: F.filter((f) => f.arm < 2.5).length, minAt: F[mi].ph + '#' + mi, samp, cam: __J.hero().cam.map((v, i) => i === 0 ? +(v - ox).toFixed(2) : i === 2 ? +(v - oz).toFixed(2) : v), x, dir, n: F.length, hidW, hidS, longest: +(best / 30).toFixed(2), minArm: Math.min(...F.map((f) => f.arm)), endArm: F[F.length - 1].arm, cuts, face: +h.angle.toFixed(2), at: [+(h.pos.x - ox).toFixed(2), +(h.pos.z - oz).toFixed(2)] };
+    }, [o.x, o.z, x, dir, zw]);
+    if (process.env.ATRACE) console.log((await ev(() => window.__tr)).join('\n'));
     out.push(r);
-    log(`A ${mode} x ${x} dir ${dir}: hidden walk ${r.hidW} stand ${r.hidS} (of ${r.n} frames) longest ${r.longest}s arm min ${r.minArm} (${r.minAt}, ${r.close} frames < 2.5 m) end ${r.endArm} at ${r.at} cam ${r.cam} ${JSON.stringify(r.cuts)} ${JSON.stringify(r.samp)}`);
+    log(`A ${mode} z ${zw} x ${x} dir ${dir}: step ${r.step} m (${r.si}) turn ${r.turn} deg/frame; hidden walk ${r.hidW} stand ${r.hidS} (of ${r.n} frames) longest ${r.longest}s arm min ${r.minArm} (${r.minAt}, ${r.close} frames < 2.5 m) end ${r.endArm} at ${r.at} cam ${r.cam} ${JSON.stringify(r.cuts)} ${JSON.stringify(r.samp)}`);
     await ev(() => { game.frame?.(1 / 60, true); game.renderer.render(); });
-    await page.screenshot({ path: path.join(CAP, `A-${mode}-x${x}-${dir > 0 ? 'e' : 'w'}.jpg`), type: 'jpeg', quality: 70 });
+    await page.screenshot({ path: path.join(CAP, `A-${mode}-z${-zw * 10}-x${x}-${dir > 0 ? 'e' : 'w'}.jpg`), type: 'jpeg', quality: 70 });
   }
   await browser.close();
-  const sum = { frames: out.reduce((s, r) => s + r.n, 0), hidden: out.reduce((s, r) => s + r.hidW + r.hidS, 0), stand: out.reduce((s, r) => s + r.hidS, 0), longest: Math.max(...out.map((r) => r.longest)), spots: out.filter((r) => r.hidS > 0).length, close: out.reduce((s, r) => s + r.close, 0), minArm: Math.min(...out.map((r) => r.minArm)) };
+  const sum = { frames: out.reduce((s, r) => s + r.n, 0), hidden: out.reduce((s, r) => s + r.hidW + r.hidS, 0), stand: out.reduce((s, r) => s + r.hidS, 0), longest: Math.max(...out.map((r) => r.longest)), spots: out.filter((r) => r.hidS > 0).length, close: out.reduce((s, r) => s + r.close, 0), minArm: Math.min(...out.map((r) => r.minArm)), step: Math.max(...out.map((r) => r.step)), turn: Math.max(...out.map((r) => r.turn)), under: out.filter((r) => r.zw < -30).reduce((s, r) => s + r.hidW + r.hidS, 0) };
   log(`MEASURE A ${mode}: ${JSON.stringify(sum)}`);
   return sum;
 }
@@ -146,7 +152,8 @@ async function talkJudge(page) {
     // stand him on a free spot 1.5 m from n (in front first) from which E picks n, and talk
     window.__talk = (id) => {
       const n = G.npcs.find((q) => q.def.id === id);
-      if (!n?.present || !n.rig?.root?.visible) return { id, err: 'absent' };
+      if (n?.present && !n.rig?.root?.visible && n.pos) { h.pos.set(n.pos.x + 3, G.physics.groundAt(n.pos.x + 3, n.pos.z, n.pos.y + 2), n.pos.z); h.onGround = true; for (let i = 0; i < 30 && !n.rig?.root?.visible; i++) G.step(1 / 30); }
+      if (!n?.present || !n.rig?.root?.visible) return { id, err: 'absent' + (n ? (n.present ? ' (culled)' : ' (not present)') : ' (no npc)') };
       if (G.state !== 'play') return { id, err: 'state ' + G.state };
       const BEARS = [0, 0.79, -0.79, 1.57, -1.57, 2.36, -2.36, 3.14]; let why = '';
       for (const db of BEARS) {
@@ -197,6 +204,27 @@ async function loadSave(page, save) {
     return { state: G.state, room: G.room?.id ?? 'outdoor', key: G.flags.chapterKey };
   });
 }
+
+const IL_DOORS = { il_ulla: 'otringal-3--59', il_tanek: 'otringal--1--53', il_obo: 'otringal-17--71', il_mila: 'knartas-19--20', il_nessa: 'knartas-19--22', il_pudd: 'platform-27-12', il_rudd: 'undergas-8--39', il_avra: 'otringal--4--60', il_ione: 'otringal-52--60', il_jaspa: 'knartas-28-29', il_zuzz: 'mosquibee-26-15', il_zett: 'orchard-4-28' };
+async function isles(page, mode, tag, out, ONLYC) {
+  const ev = (f, a) => page.evaluate(f, a);
+  const done = new Set(out.filter((r) => /^il_/.test(r.who)).map((r) => r.who));
+  const home = await ev((D) => { const G = game, st = Object.values(G.story).find((v) => v?.constructor?.name === 'IslesLife') || G.story.isles; return Object.keys(D).filter((id) => st?.home ? st.home(id) : true); }, IL_DOORS);
+  log(`C ${mode} ${tag} indoor people at home: ${home.join(',')}`);
+  for (const id of home) {
+    if (done.has(id) || (ONLYC && !ONLYC.includes(id))) continue;
+    const room = await ev(async ([id, door]) => {
+      const G = game, { roomOf } = await import('/src/game/ihomes.js'), rid = roomOf(door);
+      G.enterRoom(rid, null, true); G.testFreeze = false; const t0 = performance.now();
+      while ((G._loadingAreas || G.state !== 'play' || G.trans || G.room?.id !== rid) && performance.now() - t0 < 120000) { await new Promise((r) => setTimeout(r, 100)); if (G.state === 'dialog') G.input.taps.add('KeyE'); }
+      G.testFreeze = true; P.settle(); G.story.refreshCast?.(); G.step(0.5);
+      const m = G.npcs.find((q) => q.def.id === id);
+      return { rid, in: G.room?.id, present: !!m?.present };
+    }, [id, IL_DOORS[id]]);
+    log(`C ${mode} ${tag} ${id} room ${JSON.stringify(room)}`);
+    if (room.in === room.rid && room.present) await talkLines(page, mode, tag, [id], out);
+  }
+}
 async function partC(mode) {
   const out = [];
   const ONLYC = process.env.CWHO ? process.env.CWHO.split(',') : null;
@@ -211,7 +239,7 @@ async function partC(mode) {
       const G = game; for (let i = 0; i < 80 && G.state !== 'play'; i++) { G.input.taps.add('KeyE'); G.step(0.05); }
       for (const k of Object.keys(G.flags)) if (/^(c17_|c18|p68_)/.test(k)) delete G.flags[k];
       const i = G.story.chapters.findIndex((c) => c.key === 'home');
-      Object.assign(G.flags, F, { chapter: i, chapterKey: 'home' }); delete G.flags.exp; G.hero.hasBall = true; G.hero.hasSword = true;
+      Object.assign(G.flags, F, { chapter: i, chapterKey: 'home' }); G.hero.hasBall = true; G.hero.hasSword = true;
       G.settings.camera = 'follow'; G.settings.camDist = 'far'; G.camRig.setMode('follow'); G.applySettings();
       G.story.applyFlags?.();
       G.regions.ensure('p68', 'camspread'); for (let k = 0; k < 900 && !G.regions.built('p68'); k++) await new Promise((r) => setTimeout(r, 200));
@@ -220,42 +248,24 @@ async function partC(mode) {
       while ((G._loadingAreas || G.trans || !G.regions.built('p68')?.p68s3?.ready?.()) && performance.now() - t0 < 240000) { await new Promise((r) => setTimeout(r, 200)); if (G.state === 'dialog') G.input.taps.add('KeyE'); }
       G.testFreeze = true; for (let k = 0; k < 20; k++) G.step(0.05); P.settle();
       const R = G.regions.built('p68'), ros = new Set(R?.p68s3?.roster?.() || []);
-      return G.npcs.filter((n) => n.present && n.ambient && ros.has(n.def.id) && n.rig?.root?.visible).map((n) => n.def.id);
+      window.__room = G.room?.id ?? 'outdoor';
+      return G.npcs.filter((n) => n.present && n.ambient && ros.has(n.def.id)).map((n) => n.def.id);
     }, EP);
+    log(`C ${mode} p68 room after exitRoom: ${await ev(() => window.__room)}`);
     log(`C ${mode} p68 residents present: ${ids.length} ${ids.join(',')}`);
     await talkLines(page, mode, 'p68', ONLYC ? ids.filter((i) => ONLYC.includes(i)) : ids, out);
+    if (!process.env.CSKIP?.includes('home')) await isles(page, mode, 'home', out, ONLYC);
     await browser.close();
   }
-  // C2: the isles' indoor people (story/isleslife.js), chapter 9 (the council: five residents at home) and chapter 16
-  for (const [fix, tag] of [['base-12', 'c9'], ['base-15', 'c16']]) {
-    if (process.env.CSKIP?.includes(tag)) continue;
+  // C2: the isles' indoor people (story/isleslife.js), chapter 9 (the council: five residents at home and the rooms' own
+  //  five); chapter 17 above (the epilogue's `home`: Obo and Nessa)
+  if (!process.env.CSKIP?.includes('c9')) {
     const { browser, page } = await launch({ width: 960, height: 540 });
-    const ev = (f, a) => page.evaluate(f, a);
     await open(page, Q[mode]);
-    const ld = await loadSave(page, fx(fix));
+    const ld = await loadSave(page, fx('base-12'));
     await judge(page); await talkJudge(page);
-    const rooms = await ev(() => { const G = game; return G.npcs.filter((n) => /^il_/.test(n.def.id)).map((n) => n.def.id); });
-    log(`C ${mode} ${tag} ${JSON.stringify(ld)} indoor: ${rooms.join(',')}`);
-    const done = new Set(out.filter((r) => r.tag !== 'p68').map((r) => r.who));
-    for (const id of rooms) {
-      if (done.has(id) || (ONLYC && !ONLYC.includes(id))) continue;
-      const room = await ev(async (id) => {
-        const G = game, st = G.story.isles || Object.values(G.story).find((v) => v?.constructor?.name === 'IslesLife');
-        const n = G.npcs.find((q) => q.def.id === id);
-        const door = n && G.story.extra?.find?.((x) => x) ? null : null; void door;
-        // the room: the one whose built frame holds the person's spot (its npcDefs read it once the room is built)
-        const { roomOf } = await import('/src/game/ihomes.js');
-        const DOORS = { il_ulla: 'otringal-3--59', il_tanek: 'otringal--1--53', il_obo: 'otringal-17--71', il_mila: 'knartas-19--20', il_nessa: 'knartas-19--22', il_pudd: 'platform-27-12', il_rudd: 'undergas-8--39', il_avra: 'otringal--4--60', il_ione: 'otringal-52--60', il_jaspa: 'knartas-28-29', il_zuzz: 'mosquibee-26-15', il_zett: 'orchard-4-28' };
-        const rid = roomOf(DOORS[id]);
-        G.enterRoom(rid, null, true); G.testFreeze = false; const t0 = performance.now();
-        while ((G._loadingAreas || G.state !== 'play' || G.trans || G.room?.id !== rid) && performance.now() - t0 < 120000) { await new Promise((r) => setTimeout(r, 100)); if (G.state === 'dialog') G.input.taps.add('KeyE'); }
-        G.testFreeze = true; P.settle(); G.story.refreshCast?.(); G.step(0.5);
-        const m = G.npcs.find((q) => q.def.id === id);
-        return { rid, in: G.room?.id, present: !!m?.present, at: m ? [m.pos.x - (G.room?.center?.x ?? 0), m.pos.z - (G.room?.center?.z ?? 0)].map((v) => +v.toFixed(1)) : null };
-      }, id);
-      log(`C ${mode} ${tag} ${id} room ${JSON.stringify(room)}`);
-      if (room.in === room.rid && room.present) await talkLines(page, mode, tag, [id], out);
-    }
+    log(`C ${mode} c9 ${JSON.stringify(ld)}`);
+    await isles(page, mode, 'c9', out, ONLYC);
     await browser.close();
   }
   const tw = out.filter((r) => r.twBad), sp = out.filter((r) => r.spBad);
@@ -299,15 +309,17 @@ async function partB(mode) {
   log(`B ${mode} hall door: ${JSON.stringify(out.hall)}`);
   await ev(() => { game.frame?.(1 / 60, true); game.renderer.render(); });
   await page.screenshot({ path: path.join(CAP, `B-${mode}-hall.jpg`), type: 'jpeg', quality: 70 });
-  // B2: put at the trail's switchback (a load or a respawn there), four headings, 1.5 s each; and the REVIEW-HAMALAYI spots
+  // B2: the REVIEW-HAMALAYI spots, walked onto by input from four headings
   const SPOTS = [['bend', 4329.5, 24], ['gate', 4294, 60], ['bridge', 4294, 34.5], ['falls', 4291.5, -7], ['heat', 4320, -17], ['obsdoor', 4286, -64.8]];
   out.spots = [];
   for (const [nm, x, z] of SPOTS) for (const a of [0, Math.PI / 2, Math.PI, -Math.PI / 2]) {
     const r = await ev(([x, z, a]) => {
-      const G = game, h = G.hero; G.exitRoom({ x, z, a }, true, true); G.step(0.05); h.angle = a; h.vel?.set?.(0, 0);
-      G.camRig.tk = null; if (G.camRig.ch) G.camRig.ch.init = false; if (G.camRig.lba) G.camRig.lba.init = false; G.camRig.snap?.();
+      // (hamalayi-inventory.md's method: put 1.5 m before the spot, Up held 0.6 s onto it, then 2.5 s of play)
+      const G = game, h = G.hero; G.exitRoom({ x: x - Math.sin(a) * 1.5, z: z - Math.cos(a) * 1.5, a }, true, true); G.step(0.05); h.angle = a; h.vel?.set?.(0, 0);
+      G.camRig.tk = null; if (G.camRig.ch) G.camRig.ch.init = false; if (G.camRig.lba) G.camRig.lba.init = false; G.camRig.snap?.(); G.step(0.5);
       window.__Jm = null; __J.fresh(); const F = [];
-      for (let i = 0; i < 45; i++) { G.step(1 / 30); const j = __J.hero(); F.push({ hid: j.hid, arm: j.arm, near: __near(), cut: j.cut[0] || '' }); }
+      G.input.keys.add('ArrowUp'); for (let i = 0; i < 18; i++) { G.step(1 / 30); const j = __J.hero(); F.push({ hid: j.hid, arm: j.arm, near: __near(), cut: j.cut[0] || '' }); } G.input.keys.delete('ArrowUp');
+      for (let i = 0; i < 75; i++) { G.step(1 / 30); const j = __J.hero(); F.push({ hid: j.hid, arm: j.arm, near: __near(), cut: j.cut[0] || '' }); }
       let run = 0, best = 0; for (const f of F) { run = f.hid ? run + 1 : 0; best = Math.max(best, run); }
       return { hid: F.filter((f) => f.hid).length, longest: +(best / 30).toFixed(2), nearFrames: F.filter((f) => f.near >= 3).length, endArm: F[F.length - 1].arm, cuts: [...new Set(F.filter((f) => f.hid).map((f) => f.cut.replace(/@.*/, '')))] };
     }, [x, z, a]);
@@ -353,18 +365,18 @@ async function partD(mode) {
       let x, z;
       if (b === 8) { x = -110.7; z = 33.8; } else { const a = (n.angle ?? 0) + [0, 0.79, -0.79, 1.57, -1.57, 2.36, -2.36, 3.14][b]; x = n.pos.x + Math.sin(a) * 1.5; z = n.pos.z + Math.cos(a) * 1.5; }
       const y = G.physics.groundAt(x, z, n.pos.y + 2);
-      if (G.physics.blockedAt?.(x, z, y + 0.3, 0.3)) return { b, err: 'blocked' };
+      if (b < 8 && G.physics.blockedAt?.(x, z, y + 0.3, 0.3)) return { b, err: 'blocked' };
       h.pos.set(x, y, z); h.onGround = true; h.vy = 0; h.angle = Math.atan2(n.pos.x - x, n.pos.z - z);
       G.camRig.tk = null; if (G.camRig.ch) G.camRig.ch.init = false; G.camRig.snap?.();
-      for (let i = 0; i < 8; i++) G.step(1 / 30);
-      if (Math.hypot(h.pos.x - x, h.pos.z - z) > 0.15) return { b, err: 'moved' };
+      for (let i = 0; i < (b === 8 ? 30 : 8); i++) G.step(1 / 30);
+      if (b < 8 && Math.hypot(h.pos.x - x, h.pos.z - z) > 0.15) return { b, err: 'moved' };
       G.revealForce = true; const it = G.findInteractable(); if (!(it?.kind === 'npc' && it.npc === n)) return { b, err: 'E picks ' + (it?.npc?.def?.id || it?.kind) };
       window.__to = n; const l0 = __lines; G.tryInteract(); for (let i = 0; i < 30 && __lines === l0; i++) G.step(1 / 30);
       if (__lines === l0) return { b, err: 'no talk' };
       const res = [];
       for (const T of [36, 69]) { for (let i = 0; i < T && G.state === 'dialog'; i++) G.step(1 / 30); const L = __look(); res.push({ tw: L.cut.length >= 2 || !L.inFrame, sp: !!(L.spk && (!L.spk.inFrame || L.spk.cut)), ...__between(n), d: L.spk?.d, shot: L.shot }); }
       for (let i = 0; i < 900 && G.state !== 'play'; i++) { if (G.state === 'dialog' && i % 12 === 0) G.input.taps.add('KeyE'); G.step(1 / 30); }
-      return { b, at: [+x.toFixed(2), +z.toFixed(2)], res };
+      return { b, at: [+h.pos.x.toFixed(2), +h.pos.z.toFixed(2)], res };
     }, b);
     out.push(r);
     log(`D ${mode} bearing ${b}: ${JSON.stringify(r)}`);
