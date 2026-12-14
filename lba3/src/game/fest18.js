@@ -61,7 +61,9 @@ export function fest18({ group, col, physics, gy, ox, oz, stall, updaters = null
       const a = new THREE.Mesh(aw.geometry, aw.material.clone()); a.name = aw.name + '_fest'; a.position.copy(m.position); a.castShadow = true; a.receiveShadow = true; holder.add(a);
       if (updaters) awningFade(a, updaters, { room: 'p68', head: true, mid: true });
     }
-    const c = col({ type: 'box', x, z: z - (STALL_SPREAD ? 0.03 : 0), hw: 1.33, hd: STALL_SPREAD ? 0.53 : 0.5, top: y + (STALL_SPREAD ? 2.05 : 0.97), noStand: true, ...(STALL_SPREAD ? { seeThrough: true } : {}) });   // (STALL-SPREAD: its front 3 cm out more, under the valance, as the built stall's) c.enabled = false; cols.push(c);
+    const c = col({ type: 'box', x, z, hw: 1.33, hd: 0.5, top: y + 0.97, noStand: true, ...(STALL_SPREAD ? { seeThrough: true } : {}) }); c.enabled = false; cols.push(c);
+    // (STALL-SPREAD: as the built stall's: its front half to just under the canvas, 6 cm out more, under the valance)
+    if (STALL_SPREAD) { const f = col({ type: 'box', x, z: z - 0.28, hw: 1.33, hd: 0.28, top: y + 2.05, noStand: true, seeThrough: true }); f.enabled = false; cols.push(f); }
     stalls.push({ x: x + ox, z: z + oz, a: 0, y });
   });
   // the flags: from each new stall's back post to the built stall's nearer back post (both stand in every state of it)

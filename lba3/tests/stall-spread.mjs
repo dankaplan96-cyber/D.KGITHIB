@@ -11,6 +11,7 @@
 // Captures: captures/stall-spread/<place>-<side>.png (the play camera, Twinsen beside the counter).
 // Automated runtime only (SwiftShader). SERVE=1 serves this checkout.
 import { launch, open, menu, checker } from './lib/boot.mjs';
+import { BASE, ALL_STATES } from './lib/bpolish-states.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -64,10 +65,12 @@ async function run(side, place) {
   const { browser, page } = await boot(q, fixture);
   page.on('pageerror', (e) => console.log('PAGEERROR', e.message));
   if (place === 'bl') {
+    // (Ballastra's story at its first step's end (tests/lib/bpolish-states.mjs 'n1'): the cast stands, Quill at the hatch)
+    await page.evaluate((F) => { const G = game, f = G.flags; Object.assign(f, F, { chapterKey: 'ballastra' }); delete f.exp_base; G.hero.hasBall = true; G.story.applyFlags(); G.step(0.2); P.settle(); }, { ...BASE, ...ALL_STATES.find(([n]) => n === 'n1')[2] });
     await page.evaluate(async () => {
       const G = game; G.regions.ensure('ballastra', 'stallspread');
       for (let i = 0; i < 600 && !G.regions.built('ballastra'); i++) await new Promise((r) => setTimeout(r, 200));
-      G.enterRoom('ballastra', null, true, true); for (let i = 0; i < 40; i++) G.step(0.05); P.settle();
+      G.enterRoom('ballastra', null, true, true); G.story.refreshCast(); for (let i = 0; i < 40; i++) G.step(0.05); P.settle();
     });
     await page.waitForFunction(() => game.npcs.some((n) => n.def.id === 'bl_quill' && n.present), null, { timeout: 180000 }).catch(() => console.log('INFO bl_quill never present'));
     await page.evaluate(() => { for (let i = 0; i < 20; i++) game.step(0.1); P.settle(); });
@@ -103,7 +106,7 @@ async function run(side, place) {
       for (const [i, st] of (F?.stalls || []).entries()) {
         const keepers = Object.entries(sp).filter(([, s]) => Math.abs(s.x - st.x) < 0.8 && s.z - st.z > 0.6 && s.z - st.z < 1.3).map(([id, s]) => ({ id, ...s }));
         out.push({ name: 'fest stall ' + (i ? 'east' : 'west'), c: [st.x, st.z], y: st.y, f: [0, -1], counter: { x0: -1.37, x1: 1.37, a0: -0.5, a1: 0.5 },
-          aw: { x0: -1.42, x1: 1.42, a0: -0.65, a1: 0.62, y0: 1.75, y1: 3.0 }, stand: 0.5, keepers });
+          aw: { x0: -1.42, x1: 1.42, a0: -0.65, a1: 0.62, y0: 1.75, y1: 3.0 }, stand: 0.5, keepers, aside: i ? [] : ['arthur', 'zoe'] });
       }
     }
     if (place === 'bl') {
@@ -113,7 +116,7 @@ async function run(side, place) {
         const c = [st.x + 2.4, st.z + 0.2];   // (the hut's middle: the stand is 0.9 m before its west wall, 0.2 m south)
         // (local to the hut, f = west: its wall at a = 1.5, the shelf 1.45 … 1.95, the canvas 1.4 … 2.3; lateral: world −z)
         const keeper = G.npcs.find((n) => n.present && Math.hypot(n.pos.x - st.x, n.pos.z - st.z) < 1.5);
-        out.push({ name: 'Ballastra hatch', c, f: [-1, 0], counter: { x0: -1.15, x1: 0.55, a0: 1.45, a1: 1.95 },
+        out.push({ name: 'Ballastra hatch', c, f: [-1, 0], counter: { x0: -1.15, x1: 0.55, a0: 1.45, a1: 2.0 },
           aw: { x0: -1.4, x1: 0.8, a0: 1.35, a1: 2.35, y0: 1.6, y1: 2.6 }, stand: 1.5, ring: { l: 2.2, a0: 1.9, a1: 3.6 },
           keepers: keeper ? [{ id: keeper.def.id, x: st.x, z: st.z, a: st.a }] : [], jumps: true });
       }
@@ -181,11 +184,7 @@ if (!RAW) for (const side of SIDES) {
     if (side === 'new' && FADES.test(n)) checkVisual(`c ${tag} ${n}: walked up round it and standing, the canvas never between the play camera and him`, !ringCuts.length, r.ring);
     else console.log(`INFO c ${tag} ${n}: ring points with the canvas in the way ${ringCuts.length}/${r.ring.filter((p) => !p.skip).length}`);
     if (r.talks.length) {
-      // (chapter 18's west stall: Arthur and Zoe stand before it by the story's layout (fest18.js spots), 0.4 m either
-      //  side of the way to Bzizz: E from straight in front is theirs, in both modes; printed, not judged here)
-      const byLayout = (t) => n === 'fest stall west' && ['arthur', 'zoe'].includes(t.tg);
-      for (const t of r.talks.filter(byLayout)) console.log(`INFO d ${tag} ${n}: walking up to ${t.id} from in front, the prompt was ${t.tg}'s (standing before the stall by chapter 18's layout)`);
-      check(`d ${tag} ${n}: each keeper answers E from in front of the counter (${r.keepers.join(', ')})`, r.talks.every((t) => t.talked && (t.tg === t.id || byLayout(t)) && !t.inCounter), r.talks);
+      check(`d ${tag} ${n}: each keeper answers E from in front of the counter (${r.keepers.join(', ')})`, r.talks.every((t) => t.talked && t.tg === t.id && !t.inCounter), r.talks);
       if (side === 'new' && FADES.test(n)) checkVisual(`d ${tag} ${n}: during each talk the canvas never hides Twinsen or the keeper`, !talkCuts.length, r.talks);
       else if (talkCuts.length) check(`d ${tag} ${n} reproduces: during a talk the canvas stands between the camera and Twinsen or the keeper (${talkCuts.length}/${r.talks.length})`, true, talkCuts);
       else console.log(`INFO d ${tag} ${n}: no talk had the canvas in the way`);

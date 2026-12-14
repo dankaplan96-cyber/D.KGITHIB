@@ -102,23 +102,23 @@ export function stall17({ group, col, gy, ox, oz, updaters = null }) {
   //  now: the counter's own depth (a box, its corners out of his reach behind the posts), a round end each side and
   //  the four posts, all round: a graze of a cylinder reads as none. ?ch17gap=old: the one box)
   // (STALL-SPREAD: as STALL-1212 at Brosk's: the counter's colliders stopped at 0.97 m, and a running jump carried him over
-  //  the counter, his head through the canvas, down among the keepers. Once the stall is built (set) they reach to just
-  //  under the canvas (its lowest edge over the counter's front 2.12 m): no jump crosses. Seen through by the camera, as
-  //  Brosk's. Before it is built (no canvas) they stay at 0.97 m)
+  //  the counter, his head through the canvas, down among the keepers. Once the stall is built (set) its front half
+  //  reaches to just under the canvas (its lowest edge over the counter's front 2.12 m): no jump crosses. From the keepers'
+  //  side the first solid stays the 0.97 m box, the height a keeper's work at a counter is fitted to (workhands.js
+  //  workSpot), as at the market's stalls. The front box reaches 0.14 m before the counter's front, as deep as the cloth's
+  //  valance hangs out: walked up to the counter his head had stopped in the valance, 2 to 4 cm in (tests/stall-spread.mjs,
+  //  its head as a sphere). Seen through by the camera, as Brosk's. Before it is built (no canvas): as before)
   const cols = [], ST = STALL_SPREAD ? { seeThrough: true } : {};
-  const C = (c) => { const k = col(c); if (k) cols.push(k); return k; };
+  const C = (c, rise) => { const k = col(c); if (k && rise) cols.push(k); return k; };
   if (GAP17) {
     const top = y + 0.97;
     C({ type: 'box', x: cx, z: cz, hw: 1.0, hd: 0.4, top, noStand: true, ...ST });
     for (const sx of [-1, 1]) {
-      C({ type: 'cyl', x: cx + sx * 0.95, z: cz, r: 0.4, top, noStand: true, ...ST });
-      for (const sz of [-1, 1]) C({ type: 'cyl', x: cx + sx * 1.25, z: cz + sz * 0.45, r: 0.12, top, noStand: true, ...ST });
+      C({ type: 'cyl', x: cx + sx * 0.95, z: cz, r: 0.4, top, noStand: true, ...ST }, true);
+      for (const sz of [-1, 1]) C({ type: 'cyl', x: cx + sx * 1.25, z: cz + sz * 0.45, r: 0.12, top, noStand: true, ...ST }, sz < 0);
     }
   } else C({ type: 'box', x: cx, z: cz, hw: 1.33, hd: 0.5, top: y + 0.97, noStand: true, ...ST });
-  // (and, once built, 0.14 m more before the counter's front, as deep as the cloth's valance hangs out over it: walked up
-  //  to the counter his head had stopped in the valance, 2 to 4 cm in (tests/stall-spread.mjs, its head as a sphere); now
-  //  it clears it by 5 cm or more)
-  const front = STALL_SPREAD ? col({ type: 'box', x: cx, z: cz - 0.48, hw: 1.0, hd: 0.08, top: y + 2.05, noStand: true, seeThrough: true }) : null;
+  const front = STALL_SPREAD ? col({ type: 'box', x: cx, z: cz - 0.28, hw: GAP17 ? 1.0 : 1.33, hd: 0.28, top: y + 2.05, noStand: true, seeThrough: true }) : null;
   if (front) front.enabled = false;
   const tall = (on) => { if (STALL_SPREAD) { for (const c of cols) c.top = y + (on ? 2.05 : 0.97); if (front) front.enabled = on; } };
   const W = (x, z, a) => ({ x: cx + x + ox, z: cz + z + oz, ...(a != null ? { a } : {}) });

@@ -11,6 +11,7 @@
 //      old one gone, same place); old: the stand-in stays
 // SIDE=old|new|both (default both); old: ?polyretry=old. Automated runtime only (SwiftShader). SERVE=1 serves this checkout.
 import { launch, open, menu, checker, optional } from './lib/boot.mjs';
+import { BASE, ALL_STATES } from './lib/bpolish-states.mjs';
 
 const { check, done } = checker({ info: 'always' });
 const SIDES = process.env.SIDE === 'old' ? ['old'] : process.env.SIDE === 'new' ? ['new'] : ['old', 'new'];
@@ -75,11 +76,13 @@ async function run(side) {
   if (side === 'new') check(`3 ${tag} the file served later: the isles built again in the new shapes, the old ones gone`, z1.isles === 'new' && !z1.late, { z1, req: seen.zeelich_isles });
   else check(`3 ${tag} reproduces: the old lathes stay (no request again)`, z1.isles === 'old' && seen.zeelich_isles === 1, { z1, req: seen.zeelich_isles });
 
-  // 4. Ballastra's cast: docker1 failing until they are built, then served
+  // 4. Ballastra's cast: docker1 failing until they are built, then served (the story at its first step's end, as
+  //    tests/lib/bpolish-states.mjs 'n1': the cast stands)
+  await page.evaluate((F) => { const G = game, f = G.flags; Object.assign(f, F, { chapterKey: 'ballastra' }); delete f.exp_base; G.story.applyFlags(); G.step(0.2); P.settle(); }, { ...BASE, ...ALL_STATES.find(([n]) => n === 'n1')[2] });
   const b0 = await page.evaluate(async () => {
     const G = game; G.regions.ensure('ballastra', 'polyretry');
     for (let i = 0; i < 600 && !G.regions.built('ballastra'); i++) await new Promise((r) => setTimeout(r, 200));
-    G.enterRoom('ballastra', null, true, true); for (let i = 0; i < 20; i++) G.step(0.05);
+    G.enterRoom('ballastra', null, true, true); G.story.refreshCast(); for (let i = 0; i < 20; i++) G.step(0.05);
     const t0 = performance.now();
     while (!G.npcs.some((n) => n.def.id === 'bl_quill') && performance.now() - t0 < 120000) { await new Promise((r) => setTimeout(r, 300)); G.step(0.05); }
     const q = G.npcs.filter((n) => n.def.char === 'docker1');

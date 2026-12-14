@@ -4,8 +4,11 @@
 // and along-f extent from c; null: none), aw: { x0, x1, a0, a1, y0, y1 } (the canvas's volume, y over the ground at c),
 // keepers: [{ id, x, z, a }], jumps: true|false, stand: along-f distance of the head probe's walk-up target }
 // A "cut": a ray from the lens to a point of Twinsen (chest 1.0, head 1.6) or the speaker's head hits a drawn opaque mesh
-// that is nobody's, at a point inside the canvas's volume (a faded canvas is transparent: no cut). Draw batches left out:
-// they hold only pieces that cast no shadow (drawbatch.js), and every canvas here casts one (a fest stall's bunting did).
+// that is nobody's, at a point inside the canvas's volume (a faded canvas is transparent: no cut). Rays see every layer
+// (drawbatch.js takes batched pieces out of layer 0 and draws them as 'drawBatch' meshes): the batches are left out and
+// their pieces seen by their own names. Bunting ('…flags') is not a canvas: left out of cuts.
+// The head (b, and in jumps, ring and talks): measured against the canvas whatever its opacity (faded or not) and from
+// either side of a one-sided face: how near it is, not whether it is drawn.
 (() => {
   const G = window.game;
   let THREE = null;
@@ -24,12 +27,15 @@
     const hold = () => { for (const k of keepers) { k.n.placeAt({ x: k.x, z: k.z, a: k.a }); k.n.track = null; k.n.controlled = true; } };
     const free = () => { for (const k of keepers) k.n.controlled = false; };
     // the canvas cut judge
-    const ray = new THREE.Raycaster(), cam = G.camera;
+    const ray = new THREE.Raycaster(), cam = G.camera; ray.layers.enableAll();
     const chars = () => { const s = new Set(); for (const a of [G.hero, ...G.npcs]) if (a?.rig?.root) s.add(a.rig.root); return s; };
     const vis = (o) => { for (let p = o; p; p = p.parent) if (!p.visible) return false; return true; };
-    const meshes = () => { const cs = chars(), isC = (o) => { for (let p = o; p; p = p.parent) if (cs.has(p)) return true; return false; }, out = [];
-      G.scene.traverse((o) => { if ((o.isMesh || o.isInstancedMesh || o.isBatchedMesh) && !o.isSprite && !isC(o) && !o.userData.drawBatch) { const m = Array.isArray(o.material) ? o.material[0] : o.material; if (m && !m.transparent && m.opacity !== 0 && m.colorWrite !== false && vis(o)) out.push(o); } });
+    const meshes = (all = false) => { const cs = chars(), isC = (o) => { for (let p = o; p; p = p.parent) if (cs.has(p)) return true; return false; }, out = [];
+      G.scene.traverse((o) => { if ((o.isMesh || o.isInstancedMesh || o.isBatchedMesh) && !o.isSprite && !isC(o) && !o.userData.drawBatch && !o.userData.shadowProxy) { const m = Array.isArray(o.material) ? o.material[0] : o.material; if (m && (all || (!m.transparent && !/flags$/.test(o.name))) && m.opacity !== 0 && m.colorWrite !== false && vis(o)) out.push(o); } });
       return out; };
+    const all3 = () => meshes(true);
+    // (the head's rays: both sides of every face, the materials' own side put back after)
+    const both = (fn) => { const keep = new Map(); G.scene.traverse((o) => { const m = o.material; if (m && !Array.isArray(m) && m.side !== THREE.DoubleSide) { keep.set(m, m.side); m.side = THREE.DoubleSide; } }); try { return fn(); } finally { for (const [m, sd] of keep) m.side = sd; } };
     const A = spec.aw;
     const inAw = (p) => { const [l, a] = L(p.x, p.z), dy = p.y - y0; return l > A.x0 && l < A.x1 && a > A.a0 && a < A.a1 && dy > A.y0 && dy < A.y1; };
     const cutTo = (M, x, y, z) => {
@@ -44,14 +50,18 @@
     // his head as a sphere from the head joint to his height's tip; the nearest point of the canvas (inside its volume)
     // to it, by 50 rays out of its middle: clear = that distance − the radius (0.3: nothing within 0.3 m)
     const DIRS = []; for (let i = 0; i < 50; i++) { const y = 1 - (i + 0.5) / 25, r = Math.sqrt(1 - y * y), t = i * 2.39996; DIRS.push(new THREE.Vector3(Math.cos(t) * r, y, Math.sin(t) * r)); }
-    const headClear = (M) => {
-      h.rig.root.updateMatrixWorld(true);
+    const headClear = () => both(() => {
+      const M = all3(); h.rig.root.updateMatrixWorld(true);
       const hb = h.rig.j.head.getWorldPosition(new THREE.Vector3()), tip = h.pos.y + (h.rig.height ?? 2.164) * h.rig.root.scale.y, r = Math.max(0.08, (tip - hb.y) / 2), c = new THREE.Vector3(hb.x, (hb.y + tip) / 2, hb.z);
       let best = 0.3 + r;
       for (const d of DIRS) { ray.set(c, d); ray.near = 0; ray.far = r + 0.3; const hit = ray.intersectObjects(M, false).find((x) => inAw(x.point)); if (hit && hit.distance < best) best = hit.distance; }
       return r2(best - r);
-    };
+    });
     const out = { name: spec.name, jumps: [], head: null, ring: [], talks: [], keepers: keepers.map((k) => k.id) };
+    // (spec.aside: people the story stands before the counter, moved 6 m aside for the whole probe and put back after)
+    const aside = (spec.aside || []).map((id) => G.npcs.find((n) => n.def.id === id && n.present)).filter(Boolean).map((n) => ({ n, x: n.pos.x, z: n.pos.z, a: n.angle ?? 0 }));
+    for (const o of aside) { o.n.placeAt({ x: o.x + lx * 6, z: o.z + lz * 6, a: o.a }); o.n.controlled = true; }
+    out.aside = aside.map((o) => o.n.def.id);
 
     // a) running jumps at the counter: from in front at three offsets, from each end
     if (C && spec.jumps !== false) {
@@ -65,7 +75,7 @@
         put(x, z, angTo(x, z, tx, tz)); h.setBehaviour('athletic');
         let landedIn = 0, maxY = 0, over = 0, headMin = 0.3; const M = meshes();
         P.holdFor(['ArrowUp'], 0.35); P.holdFor(['ArrowUp', 'Space'], 0.05);
-        for (let i = 0; i < 60; i++) { P.holdFor(['ArrowUp'], 1 / 30); maxY = Math.max(maxY, h.pos.y - y0); const ins = inCounter(); if (ins && h.onGround) landedIn++; if (ins && !h.onGround) over++; if (ins) headMin = Math.min(headMin, headClear(M)); }
+        for (let i = 0; i < 60; i++) { P.holdFor(['ArrowUp'], 1 / 30); maxY = Math.max(maxY, h.pos.y - y0); const ins = inCounter(); if (ins && h.onGround) landedIn++; if (ins && !h.onGround) over++; if (ins) headMin = Math.min(headMin, headClear()); }
         h.setBehaviour('normal');
         const [el, ea] = L(h.pos.x, h.pos.z), endIn = inCounter(), behind = ea < C.a0 && el > C.x0 - 0.5 && el < C.x1 + 0.5;
         // then can he walk off? four headings, 1.2 s each (dense: only where he came down inside or ended in it)
@@ -80,12 +90,12 @@
       hold();
       const sa = spec.stand ?? (C ? C.a1 : 0), [x, z] = W(0, sa + 2.2), [tx, tz] = W(0, sa - 1.5);
       put(x, z, angTo(x, z, tx, tz)); P.holdFor(['ArrowUp'], 2.0); G.step(0.4);
-      const M = meshes(), tip = h.pos.y + (h.rig.height ?? 2.164), hc = headClear(M);
+      const M = all3(), tip = h.pos.y + (h.rig.height ?? 2.164), hc = headClear();
       let low = Infinity, what = '';
-      for (const [dx, dz] of [[0, 0], [0.1, 0], [-0.1, 0], [0, 0.1], [0, -0.1], [0.07, 0.07], [-0.07, 0.07], [0.07, -0.07], [-0.07, -0.07]]) {
+      both(() => { for (const [dx, dz] of [[0, 0], [0.1, 0], [-0.1, 0], [0, 0.1], [0, -0.1], [0.07, 0.07], [-0.07, 0.07], [0.07, -0.07], [-0.07, -0.07]]) {
         ray.set(new THREE.Vector3(h.pos.x + dx, h.pos.y + 1.4, h.pos.z + dz), new THREE.Vector3(0, 1, 0)); ray.near = 0; ray.far = 2.5;
-        const hit = ray.intersectObjects(M, false).find((x) => inAw(x.point)); if (hit && hit.point.y < low) { low = hit.point.y; what = hit.object.name || hit.object.type; }
-      }
+        const hit = ray.intersectObjects(M, false).find((x) => inAw(x.point)); if (hit && hit.point.y < low) { low = hit.point.y; what = hit.object.name || hit.object.parent?.name || hit.object.type; }
+      } });
       const [hl, ha] = L(h.pos.x, h.pos.z);
       out.head = { at: [r2(hl), r2(ha)], tip: r2(tip - y0), cover: low === Infinity ? null : r2(low - y0), clear: low === Infinity ? null : r2(low - tip), sphere: hc, what };
       free();
@@ -100,7 +110,7 @@
         if (G.physics.overlapAt(x, z, y0, h.radius) > 0.05) { out.ring.push({ k, skip: 'solid' }); continue; }
         put(sx, sz, angTo(sx, sz, x, z)); G.camRig?.lba && (G.camRig.lba.init = false); G.step(0.3);
         for (let i = 0; i < 70 && Math.hypot(h.pos.x - x, h.pos.z - z) > 0.35; i++) { h.angle = angTo(h.pos.x, h.pos.z, x, z); P.holdFor(['ArrowUp'], 1 / 20); }
-        const cuts = []; let hm = 0.3; for (let i = 0; i < 3; i++) { G.step(0.3); const M = meshes(); cuts.push(...look(M)); hm = Math.min(hm, headClear(M)); }
+        const cuts = []; let hm = 0.3; for (let i = 0; i < 3; i++) { G.step(0.3); const M = meshes(); cuts.push(...look(M)); hm = Math.min(hm, headClear()); }
         const [hl, ha] = L(h.pos.x, h.pos.z);
         out.ring.push({ k, at: [r2(hl), r2(ha)], cuts: [...new Set(cuts)], head: hm });
       }
@@ -118,10 +128,11 @@
       P.tap('KeyE', 0.1);
       const talked = G.state === 'dialog' || G.state === 'shop', who = G.speaker?.def?.id ?? null, cuts = [];
       let hm = 0.3;
-      for (let i = 0; i < 45 && G.state === 'dialog'; i++) { G.step(1 / 30); if (i % 9 === 8) { const M = meshes(); cuts.push(...look(M, G.speaker && G.speaker !== h ? G.speaker : k.n)); hm = Math.min(hm, headClear(M)); } }
+      for (let i = 0; i < 45 && G.state === 'dialog'; i++) { G.step(1 / 30); if (i % 9 === 8) { const M = meshes(); cuts.push(...look(M, G.speaker && G.speaker !== h ? G.speaker : k.n)); hm = Math.min(hm, headClear()); } }
       out.talks.push({ id: k.id, tg: tg?.id ?? null, d, at: [r2(hl), r2(ha)], talked, inCounter: inCounter(), cuts: [...new Set(cuts)], head: hm });
       P.settle(); G.step(0.3);
     }
+    for (const o of aside) { o.n.placeAt({ x: o.x, z: o.z, a: o.a }); o.n.controlled = false; }
     free();
     return out;
   };
