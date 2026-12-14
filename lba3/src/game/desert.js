@@ -988,7 +988,7 @@ export function* buildDesertSteps(scene, physics) {
   //  flat blue disc. The disc, its levels and everything else here as they were)
   const ow = OW354 ? oasisWater(H, OASIS, OASIS.r + 2.5, { y: oasisY + 0.04, r: OASIS.r + 1.5 }, W(0, 0)) : null;
   const pond = new THREE.Mesh(new THREE.CircleGeometry(OASIS.r + 0.8, 40), ow ? ow.mat : new THREE.MeshStandardMaterial({ color: '#3a9ab8', roughness: 0.15, metalness: 0.1, transparent: true, opacity: 0.88 }));
-  pond.rotation.x = -Math.PI / 2; pond.position.set(OASIS.x, oasisY + 0.15, OASIS.z); pond.receiveShadow = !ow; pond.name = 'oasis pond'; group.add(pond);
+  pond.rotation.x = -Math.PI / 2; pond.position.set(OASIS.x, oasisY + 0.15, OASIS.z); pond.receiveShadow = !ow || !!ow.shadow; pond.name = 'oasis pond'; group.add(pond);
   if (ow) updaters.push(ow.update);
   const mud = new THREE.Mesh(new THREE.CircleGeometry(OASIS.r + 1.5, 40), pm('#8a6a48', 1));
   mud.rotation.x = -Math.PI / 2; mud.position.set(OASIS.x, oasisY + 0.04, OASIS.z); group.add(mud);

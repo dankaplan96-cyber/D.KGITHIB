@@ -21,14 +21,19 @@
 // Cost against the old (tests/old-water.mjs PERF, Balanced, SwiftShader): each is still one mesh and one draw (draw calls
 // the same at every place); a lit, shadow-reading MeshStandardMaterial becomes an unlit shader (3 texture reads a pixel,
 // no light or shadow read). One shader source (uniforms, no defines); three.js compiles it twice, opaque and see-through:
-// +2 programs in all. +1 small texture each (sewers 224 × 192, oasis 64 × 64, pond 32 × 32 RGBA) and the shared ripple
+// +2 programs in all (SMALL-1412: the see-through one, the oasis, now lit for the shadow map: still 2). +1 small texture each (sewers 224 × 192, oasis 64 × 64, pond 32 × 32 RGBA) and the shared ripple
 // texture where Citadel's sea has not made it; the bakes timed in OW_STATS.
-// Unlit: the water takes no shadow (the oasis's palms' shadows stop at its edge; the old disc took them); the same water on
+// Unlit: the water takes no shadow (the sewers, the pond; the oasis's since SMALL-1412, SH1412 below); the same water on
 // every quality and in the 1997 look, as the gorge river's.
 import * as THREE from 'three';
 import { rippleTexture } from '../engine/water260.js';
+import { S1412 } from './small1412.js';
 
 export const OW = typeof location === 'undefined' || !/[?&]oldwater=old\b/.test(location.search);
+// SMALL-1412 (registry row 359): the oasis's water takes the sun's shadow (the palms' shadows went on over the land and
+// stopped at its edge): the same one mesh and one draw, its program reading the shadow map (a lit ShaderMaterial, no light
+// term: only getShadowMask). `?small1412=old`: unlit as before
+export const SH1412 = S1412;
 export const OW_STATS = {};
 if (typeof window !== 'undefined' && OW) window.__oldwater = OW_STATS;
 
@@ -38,11 +43,19 @@ const sst = (a, b, x) => { const t = clamp01((x - a) / (b - a)); return t * t * 
 const VS = /* glsl */`
 varying vec3 vWorld; varying vec2 vUv;
 #include <fog_pars_vertex>
+#ifdef OW_SHADOW
+#include <common>
+#include <shadowmap_pars_vertex>
+#endif
 void main(){
   vec4 wp = modelMatrix * vec4(position, 1.0);
   vWorld = wp.xyz; vUv = uv;
   vec4 mvPosition = viewMatrix * wp;
   gl_Position = projectionMatrix * mvPosition;
+  #ifdef OW_SHADOW
+  vec3 transformedNormal = normalMatrix * normal; vec4 worldPosition = wp;
+  #include <shadowmap_vertex>
+  #endif
   #include <fog_vertex>
 }`;
 // uLook: [light (< 0: the haze's brightness, as the sky's hours leave it — outdoors), the sun glint, the haze mirrored at
@@ -56,6 +69,14 @@ uniform vec4 uScroll, uLook, uForm, uBox; uniform vec2 uHK; uniform vec3 uRk; un
 uniform sampler2D uMap, uRip;
 varying vec3 vWorld; varying vec2 vUv;
 #include <fog_pars_fragment>
+#ifdef OW_SHADOW
+#include <common>
+#include <packing>
+#include <bsdfs>
+#include <lights_pars_begin>
+#include <shadowmap_pars_fragment>
+#include <shadowmask_pars_fragment>
+#endif
 void main(){
   vec4 m = texture2D(uMap, (vWorld.xz - uBox.xy) / uBox.zw);
   float depth = max(vWorld.y - (uHK.x + m.r * uHK.y), 0.0);
@@ -75,16 +96,37 @@ void main(){
   float web = r1.r * r2.r;
   col += uSunC * web * (1.0 - deep) * 0.12;
   col *= (1.0 + dot(rip, vec2(0.5, 0.36)) * uRk.x) * day;
+  #ifdef OW_SHADOW
+  // (SMALL-1412: the sun's shadow on the water and its bed, as deep as on the land beside it: the sun's share of the light
+  //  a level surface gets — at noon most of it, at dusk, at night or under cloud little — times OW_SHADOW)
+  float sunL = 0.0, allL = 1e-3;
+  #if NUM_DIR_LIGHTS > 0
+  vec3 upV = normalize((viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz);
+  sunL = max(dot(upV, directionalLights[0].direction), 0.0) * dot(directionalLights[0].color, vec3(0.2126, 0.7152, 0.0722));
+  #endif
+  allL += sunL + dot(ambientLightColor, vec3(0.2126, 0.7152, 0.0722));
+  #if NUM_HEMI_LIGHTS > 0
+  allL += dot(hemisphereLights[0].skyColor, vec3(0.2126, 0.7152, 0.0722));
+  #endif
+  float shd = 1.0 - OW_SHADOW * (sunL / allL) * (1.0 - getShadowMask());
+  col *= shd;
+  #endif
   // the haze in the water, by the view's angle and the ripples' tilt
   float fres = pow(1.0 - max(dot(nrm, V), 0.0), 4.0);
   col = mix(col, sky, clamp(0.02 + fres * 0.7, 0.0, uLook.z));
   // the sun on the ripples
   float spec = pow(max(dot(reflect(-uSunDir, nrm), V), 0.0), 90.0) * uLook.y * day;
+  #ifdef OW_SHADOW
+  spec *= shd;
+  #endif
   col += uSunC * spec;
   // how much of the bed shows: all of it where the water thins to nothing, little where it is deep
   float alpha = mix(uRk.z, 0.94, smoothstep(0.0, uForm.x, depth)) * smoothstep(0.0, 0.02, depth);
   alpha = max(alpha, clamp(fres * 1.1 + spec, 0.0, 0.9) * smoothstep(0.0, 0.03, depth));
   vec3 bed = uBedC * day * (1.0 + 0.22 * web);
+  #ifdef OW_SHADOW
+  bed *= shd;
+  #endif
   if (uForm.y > 0.5) gl_FragColor = vec4(mix(bed, col, alpha), 1.0);
   else {
     // see-through: a disc's rim (its uv's radius) fades the water out, and a band of wet bed round it fades out last,
@@ -115,7 +157,8 @@ function bake(name, box, n, m, h0, range, f) {
 
 // the material: one program for every basin (only uniforms differ)
 function waterMat(o) {
-  const U = THREE.UniformsUtils.merge([THREE.UniformsLib.fog, {
+  const lit = !!o.shadow;   // (SMALL-1412: the oasis only — it reads the sun's shadow map; no light term)
+  const U = THREE.UniformsUtils.merge([THREE.UniformsLib.fog, ...(lit ? [THREE.UniformsLib.lights] : []), {
     uScroll: { value: new THREE.Vector4() }, uLook: { value: new THREE.Vector4(...o.look) }, uForm: { value: new THREE.Vector4(...o.form) },
     uBox: { value: new THREE.Vector4() }, uHK: { value: new THREE.Vector2(0, 1) }, uRk: { value: new THREE.Vector3(...(o.rk || [0.3, 0.35, 0.45])) },
     uSunDir: { value: new THREE.Vector3(...(o.sunDir || [-0.5, 0.8, -0.35])).normalize() },
@@ -124,7 +167,7 @@ function waterMat(o) {
     uMap: { value: null }, uRip: { value: null },
   }]);
   U.uRip.value = rippleTexture();
-  const mat = new THREE.ShaderMaterial({ uniforms: U, vertexShader: VS, fragmentShader: FS, fog: true, transparent: !!o.transparent, depthWrite: !o.transparent });
+  const mat = new THREE.ShaderMaterial({ uniforms: U, vertexShader: VS, fragmentShader: FS, fog: true, transparent: !!o.transparent, depthWrite: !o.transparent, ...(lit ? { lights: true, defines: { OW_SHADOW: o.shadow.toFixed(2) } } : {}) });
   mat.userData.noShadow = true; mat.userData.oldWater = o.kind;
   return mat;
 }
@@ -163,7 +206,7 @@ export function sewersBake(mat, rects, box, world, waterY) {
 // H(x, z): the terrain (region metres); c: the pond's middle {x, z} (region); R: the bake's half size; mud: {y, r} the
 // mud disc; off: the region's origin in the world {x, z}
 export function oasisWater(H, c, R, mud, off) {
-  const mat = waterMat({ kind: 'oasis', deep: '#13708a', shallow: '#3ea4ae', bed: '#4e4232', transparent: true,
+  const mat = waterMat({ kind: 'oasis', deep: '#13708a', shallow: '#3ea4ae', bed: '#4e4232', transparent: true, shadow: SH1412 ? 0.9 : 0,
     look: [-1, 0.9, 0.4, 0], form: [0.22, 0, 0.86, 0.32], rk: [0.16, 0.3, 0.64], sunDir: [-0.5, 0.8, -0.35] });
   const n = 64, h0 = mud.y - 1.0, range = 3.0;
   const tex = bake('oasis', [c.x - R, c.z - R, 2 * R, 2 * R], n, n, h0, range, (x, z) => {
@@ -171,7 +214,7 @@ export function oasisWater(H, c, R, mud, off) {
     return [d < mud.r ? Math.max(H(x, z), mud.y) : H(x, z), 0];
   });
   setBake(mat, tex, [off.x + c.x - R, off.z + c.z - R, 2 * R, 2 * R], h0, range);
-  return { mat, update: drifter(mat, 1) };
+  return { mat, update: drifter(mat, 1), shadow: SH1412 };
 }
 
 // ---- the garden pond by Twinsen's house (townlife.js): opaque; a shallow bowl inside its stone rim (r the water's
