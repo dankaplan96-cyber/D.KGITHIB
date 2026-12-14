@@ -10,6 +10,9 @@ let { browser, page, errs } = await launch();
 await open(page, '?nocine' + (OLD ? '&padsearch613=old' : ''));
 await menu(page, 'new');
 const ev = (f, a) => page.evaluate(f, a);
+// (PAD-1412: the pad's search is B in the new layout — A is the behaviour's only — and A in the old one, ?pad1412=old)
+const P1412 = await ev(async () => (await import('./src/engine/input.js')).PAD1412 !== false);
+const SB = P1412 && !OLD ? 1 : 0, SBN = SB ? 'B' : 'A';
 await ev(() => {
   const G = game;
   window.PAD = { connected: true, axes: [0, 0, 0, 0], buttons: Array.from({ length: 16 }, () => ({ pressed: false })) };
@@ -34,7 +37,7 @@ await ev(() => {
     return false;
   };
 });
-const tryBeh = (beh) => ev((beh) => {
+const tryBeh = (beh) => ev(([beh, SB]) => {
   const G = game, h = G.hero;
   const gvs = G.givers().filter((g) => !G.searched.includes(g.id));
   for (const gv of gvs) {
@@ -43,7 +46,7 @@ const tryBeh = (beh) => ev((beh) => {
     if (!standBy(gv)) continue;
     G.step(0.1); const shown = String(G.hud._prompt || '');
     const n = G.searched.length, y0 = h.pos.y; let top = 0;
-    PAD.buttons[0] = { pressed: true }; G.step(1 / 60); PAD.buttons[0] = { pressed: false };
+    PAD.buttons[SB] = { pressed: true }; G.step(1 / 60); PAD.buttons[SB] = { pressed: false };
     for (let i = 0; i < 12; i++) { G.step(1 / 30); top = Math.max(top, h.pos.y - y0); }
     const r = { beh, giver: gv.id, shown, searched: G.searched.length > n, rise: +top.toFixed(2), state: G.state };
     for (let i = 0; i < 40 && G.state !== 'play'; i++) { PAD.buttons[0] = { pressed: i % 2 === 0 }; G.step(0.05); }
@@ -51,11 +54,11 @@ const tryBeh = (beh) => ev((beh) => {
     return r;
   }
   return { beh, none: true };
-}, beh);
+}, [beh, SB]);
 for (const beh of ['athletic', 'aggressive', 'discreet', 'normal']) {
   const r = await tryBeh(beh);
   if (OLD) { if (beh === 'athletic') check('old (?padsearch613=old): A by a container in Athletic jumps (the reported bug)', !r.none && !r.searched && r.rise > 0.2, r); continue; }
-  check(`pad A by a container shows Search and searches it in ${beh} (no jump)`, !r.none && /search/i.test(r.shown) && r.searched && r.rise < 0.2, r);
+  check(`pad ${SBN} by a container shows Search and searches it in ${beh} (no jump)`, !r.none && /search/i.test(r.shown) && r.searched && r.rise < 0.2, r);
 }
 if (!OLD) {
   const jump = await ev(() => {

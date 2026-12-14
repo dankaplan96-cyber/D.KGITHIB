@@ -68,13 +68,27 @@ export function keyLabel(code) {
 // is in reach) · B: dodge · X: attack (hold: charge / heavy) · Y: magic ball (again: recall) · LB: quick weapon swap ·
 // RB: focus · LT: a tap, the holomap; held, the behaviour menu (in the holomap: zoom out) · RT: weapon selector ·
 // View: inventory · Menu: pause · L3: camera distance · R3: switch target (recenter when nothing is focused)
+// PAD-1412 (the owner, 14.12, an Xbox pad, mostly in Athletic: "A is jump but also interaction, and there are places I
+// want to jump but there is only interaction. Y throws the ball but X also throws the ball. B should be interaction
+// and A jump, separately"; then his choices): A is the behaviour action only (Athletic: jump, Aggressive: the strike,
+// Discreet: hide; it never talks, opens or searches) · B interacts (talk, open, search, use: the keyboard's E) · RB
+// dodges · R3 locks on (toggle or hold, Settings' lockMode) and switches target, a press with nothing to lock recentres
+// the camera (main.js padLock) · X attacks with the weapon in hand, with the ball in hand the fists (combat.js) · Y
+// is always the ball. Menus keep the physical A (OK) and B (back); LB / RB still turn their tabs (p_lb / p_rb, the
+// physical bumpers). `?pad1412=old`: the layout above it, exactly.
+export const PAD1412 = typeof location === 'undefined' || !/[?&]pad1412=old\b/.test(location.search);
 const PADMAP = { p_ok: [0], p_back: [1], p_menu: [9], action: [0], dodge: [1], attack: [2], ball: [3], swap: [4], focus: [5], padmap: [6], weapons: [7], inventory: [8], pause: [9], view: [10], r3: [11], up: [12], down: [13], left: [14], right: [15], b1: [12], b2: [15], b3: [13], b4: [14] };
 export const PAD_LABELS = { action: 'A', dodge: 'B', attack: 'X', ball: 'Y', swap: 'LB', focus: 'RB', wheel: 'LT', weapons: 'RT', map: 'LT', inventory: 'View', pause: 'Menu', view: 'L3', tswitch: 'R3', interact: 'A', b1: 'D-pad ↑', b2: 'D-pad →', b3: 'D-pad ↓', b4: 'D-pad ←' };
+if (PAD1412) {
+  delete PADMAP.focus; Object.assign(PADMAP, { interact: [1], dodge: [5], p_lb: [4], p_rb: [5] });
+  Object.assign(PAD_LABELS, { interact: 'B', dodge: 'RB', focus: 'R3' });
+}
 // CONTROLS-157: every action a hint can name has a pad control (the keyboard's key never stands in for one on a pad):
 // the movement keys are the left stick's directions, Z / C the right stick's, Enter (recentre) R3, Tab (next behaviour)
 // the d-pad. A control's name in the two button styles (generic face positions: bottom / right / left / top); the
 // sticks' and the d-pad's names are the same in both. The glyphs drawn for them: src/game/padglyph.js.
 export const PAD_CTRL = { action: 'a', interact: 'a', dodge: 'b', attack: 'x', ball: 'y', swap: 'lb', focus: 'rb', wheel: 'lt', map: 'lt', weapons: 'rt', inventory: 'view', pause: 'menu', view: 'l3', tswitch: 'r3', recenter: 'r3', recenterPad: 'r3', b1: 'du', b2: 'dr', b3: 'dd', b4: 'dl', cycle: 'dpad', up: 'lsu', down: 'lsd', left: 'lsl', right: 'lsr', camL: 'rsl', camR: 'rsr', move: 'ls', cam: 'rs', m_ok: 'a', m_back: 'b' };
+if (PAD1412) Object.assign(PAD_CTRL, { interact: 'b', dodge: 'rb', focus: 'r3' });
 const PAD_NAMES = {
   xbox: { a: 'A', b: 'B', x: 'X', y: 'Y', lb: 'LB', rb: 'RB', lt: 'LT', rt: 'RT', view: 'View', menu: 'Menu', l3: 'L3', r3: 'R3' },
   ps: { a: '✕', b: '○', x: '□', y: '△', lb: 'L1', rb: 'R1', lt: 'L2', rt: 'R2', view: 'Create', menu: 'Options', l3: 'L3', r3: 'R3' },
@@ -83,7 +97,10 @@ const PAD_SHARED = { du: 'D-pad ↑', dr: 'D-pad →', dd: 'D-pad ↓', dl: 'D-p
 // a control's name in a button style ('xbox' letters, 'ps' shapes)
 export function padName(ctrl, style = 'xbox') { return PAD_NAMES[style === 'ps' ? 'ps' : 'xbox'][ctrl] ?? PAD_SHARED[ctrl] ?? ''; }
 // the button style a pad's own name suggests (Sony's vendor id or its pads' names: shapes; anything else, or no name, letters)
-export function padStyleOf(pad) { return /054c|playstation|dualsense|dualshock|wireless controller/i.test(pad?.id || '') ? 'ps' : 'xbox'; }
+// (PAD-1412: an Xbox pad over Bluetooth names itself "Xbox Wireless Controller (… Vendor: 045e …)", and "wireless
+//  controller" — the DualShock 4's own name — gave it the PlayStation shapes: Microsoft's vendor id or "Xbox" first)
+const XBOX_ID = /045e|xbox|xinput/i;
+export function padStyleOf(pad) { const id = pad?.id || ''; if (PAD1412 && XBOX_ID.test(id)) return 'xbox'; return /054c|playstation|dualsense|dualshock|wireless controller/i.test(id) ? 'ps' : 'xbox'; }
 // how far a stick must move to make the pad the device in use, whatever dead zone is chosen (the old dead zone's 0.18:
 // a small dead zone and a drifting stick must not flip the hints and the controls scheme back and forth)
 const DEVICE_STICK = 0.18;
@@ -96,15 +113,32 @@ const DIRS = ['up', 'down', 'left', 'right'];
 // (back), whatever is bound, so a rebinding never locks anyone out of a menu; the Gamepad tab is left by the physical
 // Menu (p_menu), whatever Pause is bound to (the user, 30.11). Defaults: exactly the old layout.
 export const PAD_BTN = ['a', 'b', 'x', 'y', 'lb', 'rb', 'lt', 'rt', 'view', 'menu', 'l3', 'r3'];   // (index: the button's number)
-export const PAD_REBINDABLE = ['action', 'dodge', 'attack', 'ball', 'swap', 'focus', 'map', 'weapons', 'inventory', 'pause', 'view', 'r3'];
-const PAD_DEFAULT = { action: 0, dodge: 1, attack: 2, ball: 3, swap: 4, focus: 5, map: 6, weapons: 7, inventory: 8, pause: 9, view: 10, r3: 11 };
+// (PAD-1412: twelve buttons, so Interact's row takes Focus's: lock-on lives on R3's row, 'r3', with the switch; the
+//  list in the order of the buttons. An old saved choice for 'focus' is R3's row's now: padRecord)
+const PAD_REB_OLD = ['action', 'dodge', 'attack', 'ball', 'swap', 'focus', 'map', 'weapons', 'inventory', 'pause', 'view', 'r3'];
+const PAD_REB_NEW = ['action', 'interact', 'attack', 'ball', 'swap', 'dodge', 'map', 'weapons', 'inventory', 'pause', 'view', 'r3'];
+export const PAD_REBINDABLE = PAD1412 ? PAD_REB_NEW : PAD_REB_OLD;
+// (the names a saved choice may carry, in either layout: a save keeps them all, each layout reads its own; Settings)
+export const PAD_KNOWN = [...new Set([...PAD_REB_OLD, ...PAD_REB_NEW])];
+const PAD_DEFAULT = PAD1412 ? { action: 0, interact: 1, attack: 2, ball: 3, swap: 4, dodge: 5, map: 6, weapons: 7, inventory: 8, pause: 9, view: 10, r3: 11 }
+  : { action: 0, dodge: 1, attack: 2, ball: 3, swap: 4, focus: 5, map: 6, weapons: 7, inventory: 8, pause: 9, view: 10, r3: 11 };
 let PADB = { ...PAD_DEFAULT };
 export const padButtonOf = (a) => PADB[a];
 export const padDefaultOf = (a) => PAD_DEFAULT[a];
+// PAD-1412: a saved record of choices as this layout reads it, in order ([[action, button], …]). Old layout: as saved.
+// New: a record that has 'focus' was made in the old layout, where Focus (lock-on) and R3's row (the switch) were two
+// rows: lock-on is R3's row now, so 'focus' becomes 'r3' and the old switch's own choice gives way to it; the other
+// choices are applied over the new defaults as before (a button taken swaps), so a player's choice is kept wherever it
+// differs from the new layout.
+export function padRecord(over = {}) {
+  const e = Object.entries(over || {});
+  if (!PAD1412 || !e.some(([a]) => a === 'focus')) return e;
+  return e.filter(([a]) => a !== 'r3').map(([a, i]) => [a === 'focus' ? 'r3' : a, i]);
+}
 // over: { action: button number } (the player's choices, in order); returns the swaps made [[a, b], …]
 export function applyPadBindings(over = {}) {
   PADB = { ...PAD_DEFAULT }; const swaps = [];
-  for (const [a, i] of Object.entries(over || {})) {
+  for (const [a, i] of padRecord(over)) {
     if (!(a in PADB) || !Number.isInteger(i) || i < 0 || i >= PAD_BTN.length || PADB[a] === i) continue;
     const other = Object.keys(PADB).find((b) => b !== a && PADB[b] === i);
     if (other) { PADB[other] = PADB[a]; swaps.push([a, other]); }
@@ -113,14 +147,16 @@ export function applyPadBindings(over = {}) {
   for (const a of PAD_REBINDABLE) if (a !== 'map') PADMAP[a] = [PADB[a]];
   PADMAP.padmap = [PADB.map];   // (the map's button itself: a tap is the holomap, a hold the behaviour menu, Input.update)
   for (const a of PAD_REBINDABLE) if (a !== 'r3') PAD_CTRL[a] = PAD_BTN[PADB[a]];
-  PAD_CTRL.interact = PAD_CTRL.action; PAD_CTRL.wheel = PAD_CTRL.map; PAD_CTRL.tswitch = PAD_CTRL.recenter = PAD_CTRL.recenterPad = PAD_BTN[PADB.r3];
+  if (!PAD1412) PAD_CTRL.interact = PAD_CTRL.action;
+  PAD_CTRL.wheel = PAD_CTRL.map; PAD_CTRL.tswitch = PAD_CTRL.recenter = PAD_CTRL.recenterPad = PAD_BTN[PADB.r3];
+  if (PAD1412) PAD_CTRL.focus = PAD_BTN[PADB.r3];   // (lock-on: R3's row)
   return swaps;
 }
 // a pad's name for people (the browser's id without its vendor/product numbers) and its family: Xbox, PlayStation or
 // another (whose glyphs are the letters)
 export function padInfo(pad) {
   const id = pad?.id || '', name = id.replace(/\s*\((?:STANDARD GAMEPAD|Vendor|vendor)[^)]*\)\s*/g, ' ').replace(/^[0-9a-f]{4}-[0-9a-f]{4}-/i, '').replace(/\s+/g, ' ').trim() || 'Controller';
-  const family = /054c|playstation|dualsense|dualshock|wireless controller/i.test(id) ? 'ps' : /045e|xbox|xinput/i.test(id) ? 'xbox' : 'generic';
+  const family = PAD1412 && XBOX_ID.test(id) ? 'xbox' : /054c|playstation|dualsense|dualshock|wireless controller/i.test(id) ? 'ps' : /045e|xbox|xinput/i.test(id) ? 'xbox' : 'generic';
   return { name, family, mapping: pad?.mapping || '', rumble: !!pad?.vibrationActuator };
 }
 // (the user, 30.11: LT opens the holomap from the start of the game, before the ball too; the behaviour menu, LT's before
@@ -315,7 +351,9 @@ export class Input {
         this.mapT = -1;
       }
       // R3: switch target when something is focused, otherwise recenter (the game decides; both are offered)
-      if (this.now.has('r3')) { this.now.add('tswitch'); this.now.add('recenterPad'); }
+      // (PAD-1412: R3 is lock-on and the switch, one decision a press: main.js padLock reads 'r3' itself; 'recenterPad'
+      //  stays for the holomap's centre and the camera tip)
+      if (this.now.has('r3')) { if (!PAD1412) this.now.add('tswitch'); this.now.add('recenterPad'); }
       // the left stick also drives menus and the behaviour menu (as the d-pad does)
       const [ax, ay] = this.padAxes;
       if (ax < -0.6) this.now.add('left'); if (ax > 0.6) this.now.add('right');

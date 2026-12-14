@@ -13,6 +13,7 @@
 //  - The ball: see MagicBall in actors.js for the flight rules (substepped collision, ricochets, return).
 import * as THREE from 'three';
 import { angleDiff, clamp } from '../engine/math.js';
+import { PAD1412 } from '../engine/input.js';
 import { SPELLS613 } from './spells613.js';
 
 // AIM-KEEP: the score margin (3 × rad + distance share) the marked target keeps over a new one (~2.3° of aim);
@@ -370,6 +371,8 @@ export class HeroCombat {
 
   // the equipped weapon (fists when nothing better is allowed)
   get weapon() { const h = this.hero, w = h.weapon; return this.has(w) ? w : (h.hasBall ? 'ball' : 'fists'); }
+  // PAD-1412: what the attack press uses: the weapon in hand, or the fists when it is the ball and the press came from the pad
+  meleeOf() { const w = this.weapon; return w === 'ball' && this.padFist ? 'fists' : w; }
   has(w) { const h = this.hero; return w === 'fists' || (w === 'ball' && h.hasBall) || (w === 'sword' && h.hasSword) || (w === 'pulse' && h.hasPulse) || (SHOOT.has(w) || w === 'glove' || TOOLS.has(w)) && !!this.g.weapons?.owns(w); }
   owned() { return WEAPONS.filter((w) => this.has(w)); }
   equip(w, silent = false) {
@@ -440,7 +443,9 @@ export class HeroCombat {
 
     // presses go into the buffer
     if (!blocked) {
-      if (input.pressed('attack') || opts.actionAttack) this.buf.press('attack', this.now);
+      // (PAD-1412: an attack pressed on the pad — X, or Aggressive's A — with the ball in hand is the fists' strike; the
+      //  ball is Y's alone. The keyboard's attack key and the mouse still throw it, as before)
+      if (input.pressed('attack') || opts.actionAttack) { this.buf.press('attack', this.now); this.padFist = PAD1412 && input.lastDevice === 'pad'; }
       if (input.pressed('dodge')) this.buf.press('dodge', this.now);
       // (NODE-308: the ball key in the follow-through: kept apart from the one-press buffer, which it must not overwrite)
       if (!NODE308_OLD && this.throwing?.released && input.pressed('ball')) this.ballAgain = this.now;
@@ -493,8 +498,8 @@ export class HeroCombat {
       else this.notReady();
     }
     if (this.throwing) return out;
-    // the attack button with what is equipped
-    const w = this.weapon;
+    // the attack button with what is equipped (PAD-1412: on the pad, with the ball in hand, the fists)
+    const w = this.meleeOf();
     if (w === 'sword' && attackDown && this.holding === 'heavy') {
       this.holdT += dt; out.speedK = 0.35; out.anim = 'heavyCharge';
       if (this.holdT > HEAVY_HOLD && !this.heavyReady) { this.heavyReady = true; g.audio.play('chargeFull'); }
@@ -623,8 +628,8 @@ export class HeroCombat {
     if (m.pending?.length && m.t >= D.s + D.a * (D.land ?? 0) - 1e-6) this.land(m);
     // recovery: the next press continues the combo once recovery is half done
     const end = D.s + D.a + D.r;
-    if (m.t >= D.s + D.a + D.r * 0.45 && this.buf.peek('attack', this.now) && MELEE.has(this.weapon) && !D.heavy) {
-      const w = this.weapon;
+    if (m.t >= D.s + D.a + D.r * 0.45 && this.buf.peek('attack', this.now) && MELEE.has(this.meleeOf()) && !D.heavy) {
+      const w = this.meleeOf();
       this.buf.take('attack', this.now);
       this.comboT = COMBAT.comboWindow;
       this.move = null;

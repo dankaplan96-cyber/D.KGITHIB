@@ -34,7 +34,7 @@
 // load. Cost: one small mesh pair moved per frame, one projection; built on first use, removed with the steps.
 import * as THREE from 'three';
 import { t, keyHints } from './i18n.js';
-import { keyFor, keyLabel } from '../engine/input.js';
+import { keyFor, keyLabel, PAD1412 } from '../engine/input.js';
 import { keyHtml } from './padglyph.js';
 import { UI613B } from './ui613.js';   // (UI-613 part 2: the key named once, in the prompt)
 import './text/opening.js';
@@ -473,7 +473,8 @@ export class Tutorial {
     addStyle();
     if (!k) { k = document.createElement('span'); k.className = 'tutkey'; D.el.appendChild(k); }
     const typing = D.full && D.shown < D.full.length;
-    const html = keyHints(`${this.key('interact')}${t(typing ? 'tut_dlg_all' : 'tut_dlg_next')}`);
+    // (PAD-1412: on a pad a talk moves on with A, the menus' OK; B, the pad's interact, does too)
+    const html = keyHints(`${this.key(PAD1412 && this.g.input?.lastDevice === 'pad' ? 'm_ok' : 'interact')}${t(typing ? 'tut_dlg_all' : 'tut_dlg_next')}`);
     if (k._h !== html) { k.innerHTML = html; k._h = html; }
   }
 }

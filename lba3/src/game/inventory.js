@@ -5,7 +5,7 @@
 import { keyHtml } from './padglyph.js';   // (ORDER-90)
 import { t, keyHints, hintLine } from './i18n.js';
 import { TEXT613 } from './text613.js';
-import { keyFor, keyLabel } from '../engine/input.js';
+import { keyFor, keyLabel, PAD1412 } from '../engine/input.js';
 import { Glyphs, padGlyph } from './padglyph.js';
 import { stage, lookOf, TURN } from './itemlook.js';
 import { CLOVER_BASE } from './actors.js';
@@ -267,7 +267,7 @@ export class Inventory {
   hint(K, G) {
     // (CONTROLS-157: on a pad its buttons as glyphs, in the style in use: G fills them in after hintLine)
     const jb = JOURNAL613B && this.tab === 'journal';   // (JOURNAL-613b: the journal's folds open with Enter, or the pad's A)
-    if (this.game.input?.lastDevice === 'pad' && G) return t(jb ? 'jb_hint_keys' : 'inv_hint_keys', { move: G.c('dpad'), open: G.c('a'), close: `${G.k('inventory')} / ${G.k('dodge')}` });   // (View, or B as the menus' Back)
+    if (this.game.input?.lastDevice === 'pad' && G) return t(jb ? 'jb_hint_keys' : 'inv_hint_keys', { move: G.c('dpad'), open: G.c('a'), close: `${G.k('inventory')} / ${PAD1412 ? G.c('b') : G.k('dodge')}` });   // (View, or B as the menus' Back; PAD-1412: the physical B, the dodge is RB's)
     if (this.game.input?.lastDevice === 'touch') return t(jb ? 'jb_hint_touch' : this.tab === 'journal' ? 'inv_hint_touch_j' : 'inv_hint_touch');   // (UI-PASS: a tap selects, Close closes)
     const mv = ['up', 'left', 'down', 'right'].map(K), move = mv.every((s) => s.length === 1) ? mv.join('') : mv.join(' ');
     const close = [...new Set([K('inventory'), keyLabel(keyFor('pause'))])].join(' / ');
@@ -546,7 +546,7 @@ export class Inventory {
   nav(input) {
     const pad = input.lastDevice === 'pad';   // (HE-LTR: ← / → as in English in every language: the page is never mirrored)
     // Tab, or LB / RB: the other tab (two tabs: either way is the other one)
-    if (input.pressed('cycle') || (pad && (input.pressed('swap') || input.pressed('focus')))) {
+    if (input.pressed('cycle') || (pad && (input.pressed('swap') || input.pressed('focus') || (PAD1412 && (input.pressed('p_lb') || input.pressed('p_rb')))))) {   // (PAD-1412: the physical bumpers)
       this.setTab(this.tab === 'items' ? 'journal' : 'items'); this.game.audio?.play('blip'); return;
     }
     const L = input.menu('left'), R = input.menu('right'), U = input.menu('up'), D = input.menu('down');
