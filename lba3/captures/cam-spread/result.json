@@ -1,0 +1,86 @@
+{
+ "old": {
+  "A": {
+   "frames": 5415,
+   "hidden": 2865,
+   "stand": 1147,
+   "longest": 6.13,
+   "spots": 21,
+   "close": 0,
+   "minArm": 3.15,
+   "step": 2.21,
+   "turn": 9.4,
+   "under": 1958,
+   "stand296": 480
+  },
+  "B": {
+   "hallHid": 0,
+   "hallLongest": 0,
+   "hallNear": 24,
+   "spotsHid": 0,
+   "spotsLongest": 0,
+   "spotsNear": 204,
+   "spotsBad": []
+  },
+  "C": {
+   "lines": 54,
+   "people": 52,
+   "twFail": 0,
+   "spFail": 0,
+   "files": []
+  },
+  "D": {
+   "talks": 6,
+   "twFail": 0,
+   "spFail": 0,
+   "between": [
+    8
+   ],
+   "world": [
+    8
+   ]
+  }
+ },
+ "new": {
+  "A": {
+   "frames": 5415,
+   "hidden": 1283,
+   "stand": 194,
+   "longest": 3.07,
+   "spots": 15,
+   "close": 0,
+   "minArm": 3.16,
+   "step": 3.41,
+   "turn": 22.7,
+   "under": 1004,
+   "stand296": 26
+  },
+  "B": {
+   "hallHid": 0,
+   "hallLongest": 0,
+   "hallNear": 24,
+   "spotsHid": 0,
+   "spotsLongest": 0,
+   "spotsNear": 204,
+   "spotsBad": []
+  },
+  "C": {
+   "lines": 54,
+   "people": 52,
+   "twFail": 0,
+   "spFail": 0,
+   "files": []
+  },
+  "D": {
+   "talks": 6,
+   "twFail": 0,
+   "spFail": 0,
+   "between": [
+    8
+   ],
+   "world": [
+    8
+   ]
+  }
+ }
+}
