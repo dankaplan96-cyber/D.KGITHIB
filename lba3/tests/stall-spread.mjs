@@ -145,7 +145,7 @@ async function run(side, place) {
         const x = k.x + Math.sin(k.a) * 3.6, z = k.z + Math.cos(k.a) * 3.6, y = G.physics.groundAt(x, z, h.pos.y + 2.5);
         h.pos.set(x, y, z); h.prevPos?.set?.(x, y, z); h.onGround = true; h.vy = 0; G.camRig?.lba && (G.camRig.lba.init = false); G.step(0.3);
         let tg = P.target(); for (let i = 0; i < 80 && !(tg?.kind === 'npc' && tg.id === k.id); i++) { h.angle = Math.atan2(n.pos.x - h.pos.x, n.pos.z - h.pos.z); P.holdFor(['ArrowUp'], 1 / 20); tg = P.target(); }
-        if (!(tg?.kind === 'npc' && tg.id === k.id)) { n.controlled = false; return false; }   // (the prompt his: a talk with someone else is no keeper's
+        if (!(tg?.kind === 'npc' && tg.id === k.id)) { n.controlled = false; return false; }   // (the prompt his: a talk with someone else is no keeper's)
         n.controlled = false; P.tap('KeyE', 0.1); G.step(1.0); return G.state === 'dialog' && G.speaker === n;
       }, spec.keepers[ki]);
       if (ok) await shot(page, `${spec.name.replace(/[^a-z0-9]+/gi, '-')}-talk-${side}`);
