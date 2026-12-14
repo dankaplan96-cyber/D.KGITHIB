@@ -207,8 +207,8 @@ export function buildP68(scene, physics) {
   // (CH17-HEAT: after stage 1, whose houses stage 2's hook listed; the line's colliders join the island's)
   const HEAT = CH1718 && S2?.joint ? dressHeat17({ group, col, gy, physics, ox, oz, joint: S2.joint, rows: S2.rows }) : null;
   if (HEAT) updaters.push((dt) => HEAT.update(dt, globalThis.game?.hero));
-  const STALL = CH1718 && S2 ? stall17({ group, col, gy, ox, oz }) : null;   // (CH17-RESTORE: the stall the Esmer crews left half built)
-  const FEST = CH18 && STALL ? fest18({ group, col, physics, gy, ox, oz, stall: STALL }) : null;   // (CH18-FEST: the market extended for the celebration, hidden until then)
+  const STALL = CH1718 && S2 ? stall17({ group, col, gy, ox, oz, updaters }) : null;   // (CH17-RESTORE: the stall the Esmer crews left half built)
+  const FEST = CH18 && STALL ? fest18({ group, col, physics, gy, ox, oz, stall: STALL, updaters }) : null;   // (CH18-FEST: the market extended for the celebration, hidden until then)
   if (!P68S1) {
   // --- Port-Belooga's quays: the quay wall, the pier, bollards, crates, the harbour office, lifebuoys
   // (SWEEP-318: the quay's top 4 mm over the paving's ground and the pier's deck 8 mm over the quay where it rests on it:

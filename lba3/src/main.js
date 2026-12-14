@@ -10,7 +10,7 @@ import { LS } from './engine/lightspec.js';   // (LIGHTING-SPEC: ?light=new; off
 import { C168 } from './game/chars168.js';   // (CHARS-168: ?chars168=new; off, nothing)
 import { fitRoomDepth, restoreRoomDepth } from './engine/roomdepth.js';   // (FLICKER-142)   // (DEPTH-LOOK: ?depth= candidates, off by default)
 import { loadBake } from './engine/sculpt.js';
-import { preloadCharacters } from './game/characters.js';
+import { preloadCharacters, LATE_POLYS } from './game/characters.js';
 import { Environment } from './engine/environment.js';
 import { W260 } from './engine/water260.js';   // (WATER-260, ?water260=1 only)
 import { Weather, weatherEnabled } from './game/weather.js';
@@ -1100,6 +1100,13 @@ class Game {
   // NOTCHES-275: no chamfer by a door the story offers (physics.js unfillNear: within its trigger and 0.4 m); after each
   // area's build and once the story is up
   unfillDoors() { try { this.physics.unfillNear(this.story.doors()); } catch (e) { console.warn('unfillDoors', e); } }
+  // POLY-RETRY (row 356; characters.js LATE_POLYS): models that came after their people were built in the stand-in: each
+  // such person built again in the model (NPC.rebody), between frames of play (never in a talk or a film)
+  rebodyLate() {
+    const names = new Set(LATE_POLYS.splice(0)), wait = new Set();
+    for (const n of this.npcs) if (n.rig?.standIn && names.has(n.rig.standIn)) { if (n.talking || n.listenTo) wait.add(n.rig.standIn); else n.rebody?.(); }
+    if (wait.size) setTimeout(() => LATE_POLYS.push(...wait), 1000);   // (one in a conversation: a second later)
+  }
   // the cast of an area just built: NPCs that waited for its spots go there, its enemies are made
   addActors() {
     this._acWarm = true;   // (ARM-COST: their body profiles, ahead of their first poses)
@@ -4342,7 +4349,7 @@ class Game {
       this.occluders(dt);
     } else switch (this.state) {
       case 'title': case 'loading': this.titleCamera(dt); this.menuNav(); break;
-      case 'play': this.updatePlay(dt); break;
+      case 'play': if (LATE_POLYS.length && !this.cine) this.rebodyLate(); this.updatePlay(dt); break;
       case 'dialog':
         if (input.pressed('pause')) { this.pause(); break; }   // (P172: the menu over a talk; Resume returns to it)
         this.hud.updateDialog(dt);
