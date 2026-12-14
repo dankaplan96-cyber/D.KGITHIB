@@ -15,6 +15,7 @@
 // CONTRACT: new ZLiftCall(story) .interactables(consider, dist) .interact(it) .update(dt) .debug()
 import '../text/lifts69.js';   // (the prompts: p_l69_call, p_l69_up, p_l69_down, with their Hebrew)
 import { ZPOLISH } from '../zpolish.js';
+import { S1412 } from '../small1412.js';
 
 const IDLE_UP = 4, IDLE_NEAR = 12, NEAR = 5, SECS = 3.4;
 
@@ -60,12 +61,23 @@ export class ZLiftCall {
     if (by(this.game.hero.pos)) return true;
     return (this.game.npcs || []).some((n) => n.present !== false && n.pos && by(n.pos));
   }
+  // SMALL-1412: on the deck, a person he faces squarely within talking reach (Brel on the terrace beside the deck at the
+  // top) is talked to: the ride's offer has no point of its own, so it kept E from every way he faced on the boards, and
+  // Talk came only off them. Turned away from the person, the ride is offered again (main.js: FACE_NPC, 39°)
+  facesPerson() {
+    const g = this.game, h = g.hero, fx = Math.sin(h.angle), fz = Math.cos(h.angle);
+    return (g.npcs || []).some((n) => {
+      if (!n.present || !n.pos || n.def?.noTalk || Math.abs(n.pos.y - h.pos.y) > 1.2) return false;
+      const dx = n.pos.x - h.pos.x, dz = n.pos.z - h.pos.z, d = Math.hypot(dx, dz);
+      return d > 0.3 && d < 2.0 && (dx * fx + dz * fz) / d >= 0.78;
+    });
+  }
   interactables(consider, dist) {
     const g = this.game;
     if (this.ride || g.state !== 'play' || !this.free()) return;
     const L = this.L, h = g.hero, moving = !!L.moving;
     if (moving) return;
-    if (this.onDeck()) { consider(0.5, 1, { kind: 'zp_lift', act: this.atTop() ? 'down' : 'up', label: this.atTop() ? 'p_l69_down' : 'p_l69_up' }); return; }
+    if (this.onDeck()) { if (!(S1412 && this.facesPerson())) consider(0.5, 1, { kind: 'zp_lift', act: this.atTop() ? 'down' : 'up', label: this.atTop() ? 'p_l69_down' : 'p_l69_up' }); return; }
     const low = Math.abs(h.pos.y - L.y0) < 1.0, high = Math.abs(h.pos.y - L.top) < 1.0;
     // on the lane, the deck up: call it at the bay's front (east of the deck) or by the motor house's handle
     if (low && !this.atLow()) {
