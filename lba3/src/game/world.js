@@ -19,7 +19,9 @@ import { buildDinoFly, DINO_AT, dinoLane } from './dinofly.js';
 import { buildLighthouse, LH_STEPS, LH_STEP_W, LH_ANNEX } from './lighthouse.js';
 import { buildStatue } from './statue.js';
 import { buildCliffRocks, stoneColumnGeometry, plateauStonesGeometry, ROCKS_OLD, rockFootColliders } from './cliffs.js';
-import { setLod, LOD_DETAIL, setLodDetail, BATCH, LodBatch } from './kit.js';
+import { setLod, LOD_DETAIL, setLodDetail, BATCH, LodBatch, mergeGeos } from './kit.js';
+import { ST1412, KEY154 } from './stone1412.js';   // (STONE-1412: ORDER-154's ground relief; ?stone1412=old: none)
+import { geo613 } from './props613.js';
 import { culledToo } from '../engine/viewinst.js';
 import { mergeStatic } from '../engine/merge.js';
 import { P206 } from './puzzles206.js';   // (PUZZLES-206, ?puzzles206=1: three old targets under the cliffs)
@@ -1121,7 +1123,7 @@ export function* buildWorldSteps(parentScene) {
   yield 'textures';
   const grid = buildHeightGrid(TERRAIN_SIZE, TERRAIN_SEGS);
   yield 'heights';
-  const terrain = new Terrain({ size: TERRAIN_SIZE, segs: TERRAIN_SEGS, cx: ISLAND.cx, cz: ISLAND.cz, heightFn: grid.at, colorFn: islandColor, splatFn: islandSplat, edgeFn: islandEdge, textures: { ...TX, rock: TX.cliff, ...quietRock(TX.cliff, 'citadel') } });   // (LAWN-EDGES: edgeFn; QUIET-ROCK: the wild ground's flat rock (WA-12) the quiet granite, in the cliff tile's colour)
+  const terrain = new Terrain({ size: TERRAIN_SIZE, segs: TERRAIN_SEGS, cx: ISLAND.cx, cz: ISLAND.cz, heightFn: grid.at, colorFn: islandColor, splatFn: islandSplat, edgeFn: islandEdge, textures: { ...TX, rock: TX.cliff, ...quietRock(TX.cliff, 'citadel') }, ground1412: ST1412 });   // (STONE-1412: the soft grass/soil band and the ground's detail, terrain.js)   // (LAWN-EDGES: edgeFn; QUIET-ROCK: the wild ground's flat rock (WA-12) the quiet granite, in the cliff tile's colour)
   tintGrid = null;
   scene.add(terrain.mesh);
   const physics = new Physics(terrain);
@@ -1415,8 +1417,9 @@ export function* buildWorldSteps(parentScene) {
         const im = new THREE.InstancedMesh(g, m, part.length);
         im.castShadow = shadow; im.receiveShadow = true;
         part.forEach(([t], j) => {
-          o.position.set(t.x, t.h - 0.08, t.z); o.rotation.set(0, t.ry, 0); o.scale.set(t.s * (CROWN[t.kind] ?? 1), t.s, t.s * (CROWN[t.kind] ?? 1)); o.updateMatrix();
-          im.setMatrixAt(j, o.matrix);
+          if (t.m) im.setMatrixAt(j, t.m);   // (STONE-1412: a ground piece laid on the slope, its own matrix)
+          else { o.position.set(t.x, t.h - 0.08, t.z); o.rotation.set(0, t.ry, 0); o.scale.set(t.s * (CROWN[t.kind] ?? 1), t.s, t.s * (CROWN[t.kind] ?? 1)); o.updateMatrix();
+          im.setMatrixAt(j, o.matrix); }
           if (cols) im.setColorAt(j, cols[j]);
         });
         im.computeBoundingSphere();
@@ -1440,7 +1443,8 @@ export function* buildWorldSteps(parentScene) {
     setLodDetail(q);
     W.detail = { treeNear: LOD_DETAIL.near, smallFar: LOD_DETAIL.smallFar, small: LOD_DETAIL.small };
     // fewer grass tufts and flowers: the instances are in random order, so the first part is an even thinning
-    for (const T of W.lodTiles) if (T.small) T.hi.count = Math.max(1, Math.round(T.n * LOD_DETAIL.small));
+    // (STONE-1412: the ground's relief, ORDER-154's pieces, none on Low: a preset that thins the grass draws none of it)
+    for (const T of W.lodTiles) if (T.small) T.hi.count = T.hi.userData.g1412 && LOD_DETAIL.small < 1 ? 0 : Math.max(1, Math.round(T.n * LOD_DETAIL.small));
     for (const P of W.smallPools) P.dirty = true;
     fillPools();
     for (const T of W.lodTiles) if (!T.small) setLod(T, T.near);
@@ -1623,6 +1627,91 @@ export function* buildWorldSteps(parentScene) {
   const flowerMat = sway(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.7 }), 0.12);
   ['#ffd84a', '#ff6fa3', '#ffffff', '#b28cff', '#ff8a3d'].forEach((col, k) => mkInst(flowerGeometry(col), flowerMat, flowers.filter((f, i) => i % 5 === k), false, null, null, true));
 
+  // STONE-1412 (the owner, 14.12: "the grass and the earth look too flat"; stone1412.js): ORDER-154's ground pieces where
+  // the eye is: a lip of turf over the earth (pathEdge) wherever a path's earth meets the grass, found on the ground as
+  // drawn (the splat's earth share across the path, both sides), now and then a tuft clump on the grass behind it; cart
+  // ruts on the depot's cart road; pebble scatters on the paths' earth. Each kind one geometry on the kits' shared vertex-colour
+  // material, in the small pools as the grass (one draw per kind near Twinsen, its tiles only within the small-detail
+  // distance), none on Low. No collider: all of it is lower than a step. Its own random stream (the island's draws are
+  // unchanged); kept off everything the grass keeps off. W.ground1412: what was placed.
+  if (ST1412) {
+    const t1412 = performance.now();
+    const g154 = (name) => geo613(KEY154, name, { count: false });
+    // (the lip alone: R6 keeps the routes' edges calm, so the kit's grass fringe over the path is left out; a clump of a
+    //  low and a tall tuft stands on the grass behind the lip instead, 2.2 m and more from the path's line, as R6 asks)
+    const geoEdge = g154('pathEdge'), geoRuts = g154('cartRuts'), geoPeb = g154('pebblesA');
+    const geoTuft = (() => { const a = g154('grassTuftLow'), b = g154('grassTuftTall'); return a && b ? mergeGeos([[a, new THREE.Matrix4()], [b, new THREE.Matrix4().makeRotationY(2.1).setPosition(0.22, 0, -0.12)]], true) : null; })();
+    const R14 = rng(1412), wS = [0, 0, 0, 0, 0];
+    const earth = (x, z) => { const h = H(x, z); islandSplat(x, z, h, terrain.slopeAt(x, z), wS); const all = wS[0] + wS[1] + wS[2] + wS[3] + wS[4]; return all > 0.05 && wS[4] < 0.2 * all && wS[2] < 0.2 * all && wS[1] < 0.3 * all ? wS[3] / (wS[0] + wS[3] + 1e-6) : -1; };
+    const clear = (x, z, r) => { const h = H(x, z);
+      if (lifeClear(x, z) || isletClear(x, z) || zhClear(x, z, r) || blockDist(x, z) < r + 0.1 || climbClear(x, z, r) || gridPaveDist(x, z) < r + 0.3 || flatClear(x, z, r + 0.2) || lawnClear(x, z, r + 0.2) || onTownBand(x, z, h, r) || townPaveDist(x, z, h) < r + 0.2 || fenceDist(x, z) < r + 0.3) return false;
+      if (inNewHouse(x, z, r + 0.3) || isletSteep(x, z, 0.6) || keepClearNew(x, z, r - 0.6) || keepClear(x, z, r - 0.6) || doorLane(x, z, r)) return false;
+      return !physics.near(x, z).some((c) => c.enabled && c.top > h + 0.05 && physics._inside(c, x, z, r + 0.1));
+    };
+    // a piece's matrix: its x along a → b (scaled to their distance / len), laid on the ground across (`across` m either side)
+    const _X = new THREE.Vector3(), _Y = new THREE.Vector3(), _Z = new THREE.Vector3(), _P = new THREE.Vector3();
+    const lay = (ax, az, bx, bz, len, across, sy = 1) => {
+      const cx = (ax + bx) / 2, cz = (az + bz) / 2, L = Math.hypot(bx - ax, bz - az), tx = (bx - ax) / L, tz = (bz - az) / L;
+      const nx = -tz, nz = tx;   // (+z of the piece, the path's side: right of a → b seen from above, x × y)
+      _X.set(bx - ax, H(bx, bz) - H(ax, az), bz - az).normalize();
+      _Z.set(nx * 2 * across, H(cx + nx * across, cz + nz * across) - H(cx - nx * across, cz - nz * across), nz * 2 * across).normalize();
+      _Y.crossVectors(_Z, _X).normalize(); _Z.crossVectors(_X, _Y).normalize();
+      const m = new THREE.Matrix4().makeBasis(_X.multiplyScalar(L / len), _Y.multiplyScalar(sy), _Z);
+      m.setPosition(_P.set(cx, H(cx, cz) + 0.004, cz));
+      return { x: cx, z: cz, h: H(cx, cz) + 0.08, s: Math.max(1, L / len), ry: 0, m };
+    };
+    const edges = [], ruts = [], pebs = [], tufts = [], why = { edge: 0, noEdge: 0, kept: 0, ruts: 0, pebbles: 0, tufts: 0 };
+    for (const P of PATHS) for (let i = 0; i < P.length - 1; i++) {
+      const [ax, az] = P[i], [bx, bz] = P[i + 1], L = Math.hypot(bx - ax, bz - az), tx = (bx - ax) / L, tz = (bz - az) / L, nx = -tz, nz = tx;
+      // the edge's offset from the path's line at u m along, on side sd: earth inside, grass outside, a clean step between
+      const edgeAt = (u, sd) => {
+        const px = ax + tx * u, pz = az + tz * u;
+        if (earth(px, pz) < 0.6) return null;
+        for (let o = 0.3; o <= 3.4; o += 0.1) {
+          const e = earth(px + nx * sd * o, pz + nz * sd * o);
+          if (e < 0) return null;
+          if (e < 0.5) { const out = earth(px + nx * sd * (o + 0.35), pz + nz * sd * (o + 0.35)); return out >= 0 && out < 0.4 ? o - 0.05 : null; }
+        }
+        return null;
+      };
+      for (let u = 1.0; u + 0.75 <= L - 0.25; u += 1.5) for (const sd of [-1, 1]) {
+        const oA = edgeAt(u - 0.75, sd), oB = edgeAt(u + 0.75, sd);
+        if (oA == null || oB == null || Math.abs(oA - oB) > 0.8) { why.noEdge++; continue; }
+        // (the piece's ends on the edge; its +z, the path's side, toward the path: a → b runs with the path on its right)
+        const ex0 = ax + tx * (u - 0.75) + nx * sd * oA, ez0 = az + tz * (u - 0.75) + nz * sd * oA, ex1 = ax + tx * (u + 0.75) + nx * sd * oB, ez1 = az + tz * (u + 0.75) + nz * sd * oB;
+        const [qx, qz, rx, rz] = sd > 0 ? [ex1, ez1, ex0, ez0] : [ex0, ez0, ex1, ez1];
+        if (!clear((qx + rx) / 2, (qz + rz) / 2, 0.45) || !clear(qx, qz, 0.2) || !clear(rx, rz, 0.2)) { why.kept++; continue; }
+        edges.push(lay(qx, qz, rx, rz, 1.5, 0.3));
+        // (now and then a clump on the grass behind it)
+        if (R14() < 0.45) { const k = 0.6 + R14() * 0.9, w = (R14() - 0.5) * 1.2, ox = -nx * sd, oz = -nz * sd, x = (qx + rx) / 2 - ox * k + tx * w, z = (qz + rz) / 2 - oz * k + tz * w, a = R14() * 6.28;
+          if (pathDist(x, z) >= 2.2 && earth(x, z) >= 0 && earth(x, z) < 0.2 && clear(x, z, 0.3)) tufts.push(lay(x - Math.cos(a) * 0.2, z - Math.sin(a) * 0.2, x + Math.cos(a) * 0.2, z + Math.sin(a) * 0.2, 0.4, 0.25, 0.85 + R14() * 0.4)); }
+      }
+      // pebbles on the path's earth, now and then, off its middle
+      for (let u = 2 + R14() * 3; u < L - 1; u += 3.5 + R14() * 4) {
+        const o = (R14() - 0.5) * 2.2, x = ax + tx * u + nx * o, z = az + tz * u + nz * o, a = R14() * 6.28;
+        if (earth(x, z) < 0.65 || !clear(x, z, 0.3)) continue;
+        pebs.push(lay(x - Math.cos(a) * 0.2, z - Math.sin(a) * 0.2, x + Math.cos(a) * 0.2, z + Math.sin(a) * 0.2, 0.4, 0.2));
+      }
+    }
+    // the cart road through the depot (PATHS[2], the carts' way to the Wizard's lane): two ruts down its middle, in runs
+    { const P = PATHS[2];
+      for (let i = 0; i < P.length - 1; i++) {
+        const [ax, az] = P[i], [bx, bz] = P[i + 1], L = Math.hypot(bx - ax, bz - az), tx = (bx - ax) / L, tz = (bz - az) / L, nx = -tz, nz = tx;
+        for (let u = 1.2; u + 1 <= L - 0.8; u += 2) {
+          const x0 = ax + tx * (u - 1), z0 = az + tz * (u - 1), x1 = ax + tx * (u + 1), z1 = az + tz * (u + 1), cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
+          if ([[x0, z0], [x1, z1], [cx + nx * 0.8, cz + nz * 0.8], [cx - nx * 0.8, cz - nz * 0.8]].some(([x, z]) => earth(x, z) < 0.65) || !clear(cx, cz, 0.9)) continue;
+          ruts.push(lay(x0, z0, x1, z1, 2, 0.8, 0.55));   // (the berms half height: 8 cm, under a walker's ankle)
+        }
+      } }
+    // (STONE-1412: placed after OVERLAP-SWEEP's filters ran on the grass: these keep off the same places by `clear`)
+    // (the grass's own material, with a white instance colour: the pools share the grass pool's program, none more; its
+    //  sway moves a vertex by its height in the piece, so the tufts sway with the grass and the low lips and stones not)
+    const white1412 = (c) => c.setRGB(1, 1, 1), mat1412 = grassMat;
+    const put = (geo, list) => { if (!geo || !list.length) return 0; for (const im of mkInst(geo, mat1412, list, false, white1412, null, true)) im.userData.g1412 = true; return list.length; };
+    why.edge = put(geoEdge, edges); why.ruts = put(geoRuts, ruts); why.pebbles = put(geoPeb, pebs); why.tufts = put(geoTuft, tufts);
+    why.ms = +(performance.now() - t1412).toFixed(1);   // (its build time, for the cost table)
+    W.ground1412 = why;
+  }
   // tulip beds on the grass beside the paths and around town (dense, one colour per bed, as on LBA2's Citadel)
   const BED_COLS = ['#e8343a', '#ffd23a', '#3a6fe8', '#ff7ab0', '#f4f4f0'];
   const beds = BED_COLS.map(() => []);

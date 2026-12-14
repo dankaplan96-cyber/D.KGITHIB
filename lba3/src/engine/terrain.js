@@ -86,6 +86,33 @@ const LAWN_SPLIT = LAWN_EDGE ? `          float gs = sp.x + sp.w;
             sp.x = gs * (1.0 - dk); sp.w = gs * dk;
           }`;
 
+// STONE-1412 (FEEDBACK-REGISTRY row 364; the owner, 14.12: "the transition between the earth and the grass is too sharp;
+// the grass has no texture, and neither does the earth"): a terrain built with `ground1412` (Citadel's; the game's
+// ?stone1412=old: off) draws, in the same draw and the same program count (its own key instead of the old one):
+//   the grass/soil edge as a band: LAWN-EDGES-2's cut moved by two octaves of value noise (features ~0.9 m and ~0.27 m,
+//     up to ~±0.6 m), so the line wanders, and inside 1.3 m of grass beside it patches of earth show through, fewer
+//     the further in (grass thinning into the path)
+//     the cut itself a ~0.3 m blend, the grass darker over the last 0.4 m into the earth
+//   the grass's colour varied: darker and lighter clumps (noise ~2 m), a faint yellow-blue hue drift, and the blades of
+//     a second read of its own tile at 2.9× under the first (a finer, turned pattern; mipmapped, so far off it is ~1)
+//   the earth's: its tone in patches (noise ~1.5 m), a grain from a second read of its own tile at 3.3×, turned, and
+//     small light stones (one in about seventeen 14 cm cells, 3–5 cm, oval, turned, an uneven outline, warm, a dark rim) faded out beyond the distance a stone
+//     still covers a pixel
+// No light, no draw, no texture is added; two texture reads where grass or earth is drawn and some arithmetic.
+const G1412_PRE = `
+float h1412(vec2 p) { vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
+float n1412(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(h1412(i), h1412(i + vec2(1.0, 0.0)), f.x), mix(h1412(i + vec2(0.0, 1.0)), h1412(i + vec2(1.0, 1.0)), f.x), f.y); }
+`;
+const LAWN_SPLIT_1412 = `          float gs = sp.x + sp.w;
+          float la = clamp(lw * 0.6, 0.004, 0.25);
+          float gw = dot(gtex, vec3(0.333)) - 0.42;
+          float nA = n1412(vWPos.xz * 1.1), nB = n1412(vWPos.xz * 3.7 + 17.0), nC = n1412(vWPos.xz * 2.3 + 5.0);
+          float ld = vLawn.x + (nA - 0.5) * 0.9 + (nB - 0.5) * 0.35 + gw * ${LAWN_WOB.toFixed(3)};
+          float lcut = 1.0 - smoothstep(-la - 0.13, la + 0.13, ld);   // (a ~0.3 m blend, not a step)
+          float lpat = ld > -0.15 ? smoothstep(-0.05, 0.05, nC - 0.56 - max(ld, 0.0) * 0.34) : 0.0;   // (earth through the grass, near the edge)
+          float lk = max(lcut, lpat) * smoothstep(0.42, 0.58, vLawn.y + gw * 0.35);
+          sp.x = gs * (1.0 - lk); sp.w = gs * lk;`;
 // The splat's shader text for the switches above: { vpre, vert, fpre, frag, light?, out? }.
 // Per terrain pixel (SHADE-COST, measured on Citadel's street at Medium on battery, SwiftShader counts: 1.91 reads of
 // the five tiles a pixel before, 1.28 after): the rock's 3 triplanar reads where its weight can be > 0, the grass where
@@ -111,8 +138,8 @@ const EDGE_CUT = `
             sp2 = tot * pe;
             if (vEdge.y > 0.05) { float be = 1.0 - smoothstep(vEdge.y - aa, vEdge.y + aa, vEdge.x); float g = sp.x * be; sp.x -= g; sp.w += g; }
           }`;
-function splatShader(S) {
-  const nv = S.nrmVarying;
+function splatShader(S, g1412 = false) {
+  const nv = S.nrmVarying, G14 = g1412 && LAWN_EDGE && !S.diag;   // (STONE-1412: the default path only)
   const vpre = 'attribute vec4 splat; attribute float splat2; attribute vec2 edge; varying vec4 vSplat; varying float vSplat2; varying vec3 vWPos; varying vec2 vEdge;\n'
     + (LAWN_EDGE ? 'attribute vec2 lawn; varying vec2 vLawn;\n' : '')
     + (ROCK_EDGE ? 'attribute vec4 rockedge; varying vec4 vRockE;\n' : '')
@@ -124,7 +151,8 @@ function splatShader(S) {
   const fpre = 'uniform sampler2D tGrass, tSand, tRock, tRockTop, tDirt, tCobble; uniform vec3 uRockTop; varying vec4 vSplat; varying float vSplat2; varying vec3 vWPos; varying vec2 vEdge;\n'
     + (LAWN_EDGE ? 'varying vec2 vLawn;\n' : '')
     + (ROCK_EDGE ? 'uniform float uRockMid; varying vec4 vRockE;\n' : '')
-    + (nv ? 'varying vec3 vWNrm;\n' : '#ifdef FLAT_SHADED\nvarying vec3 vWNrm;\n#endif\n');
+    + (nv ? 'varying vec3 vWNrm;\n' : '#ifdef FLAT_SHADED\nvarying vec3 vWNrm;\n#endif\n')
+    + (G14 ? G1412_PRE : '');
   // SHADE-COST: the world normal from the view-space one three interpolates anyway (vNormal), turned back by the view's
   // rotation: the same direction (a rotation commutes with the interpolation), and the weights below do not depend on
   // its length. Three fewer interpolated values on every terrain pixel. (FLAT_SHADED, the 1997 look, has no vNormal.)
@@ -203,7 +231,7 @@ ${ROCK_EDGE ? PAVE_SPLIT : `          if (sp2 > 0.001 && ns - sp2 > 0.001) {
             float ok = ns * (1.0 - pk) / (ns - sp2);
             sp.x *= ok; sp.y *= ok; sp.w *= ok; sp2 = ns * pk;
           }`}
-${LAWN_SPLIT}${EDGE_CUT}
+${G14 ? LAWN_SPLIT_1412 : LAWN_SPLIT}${EDGE_CUT}
           // sand: a second, turned and coarser sample modulates the first so the tile's ripples never line up
           // into rows or repeat at one visible interval (POLISH-AUDIT #16)
           // (only where there is sand: elsewhere, Citadel's grass for one, it costs no texture reads at all; the weight
@@ -215,8 +243,35 @@ ${LAWN_SPLIT}${EDGE_CUT}
             vec3 sand2 = textureGrad(tSand, sr * tuv * 0.47 + vec2(0.37, 0.11), sr * gx * 0.47, sr * gy * 0.47).rgb;
             sandT = sand1 * (0.62 + 0.46 * sand2);
           }
-          vec3 tex = gtex * sp.x + sandT * sp.y + rock * sp.z;
-          if (sp.w > 0.0) tex += textureGrad(tDirt, tuv * 1.3, gx * 1.3, gy * 1.3).rgb * sp.w;
+${G14 ? `          vec3 gcol = gtex;
+          if (sp.x > 0.0) {   // (STONE-1412: the grass's clumps, hue drift and finer blades)
+            float cA = n1412(vWPos.xz * 0.5 + 3.0), cB = n1412(vWPos.xz * 1.7 + 9.0);
+            mat2 gr = mat2(0.6, -0.8, 0.8, 0.6);
+            vec3 g2 = textureGrad(tGrass, gr * tuv * 2.9 + vec2(0.31, 0.57), gr * gx * 2.9, gr * gy * 2.9).rgb;
+            gcol = gtex * (0.72 + 0.46 * cA + 0.22 * (cB - 0.5)) * vec3(1.0 + 0.08 * (cA - 0.5), 1.0, 1.0 - 0.12 * (cA - 0.5));
+            gcol *= 1.0 - 0.22 * (1.0 - smoothstep(0.0, 0.4, ld)) - 0.15 * lk;   // (thinner, darker grass into the earth)
+            gcol *= mix(1.0, clamp(dot(g2, vec3(0.333)) / 0.42, 0.5, 1.6), 0.55);   // (mipmapped: far off it is the tile's mean, ~1)
+          }
+          vec3 tex = gcol * sp.x + sandT * sp.y + rock * sp.z;
+          if (sp.w > 0.0) {   // (STONE-1412: the earth's patches, grain and small stones)
+            vec3 dt = textureGrad(tDirt, tuv * 1.3, gx * 1.3, gy * 1.3).rgb;
+            mat2 dr = mat2(0.8, 0.6, -0.6, 0.8);
+            vec3 d2 = textureGrad(tDirt, dr * tuv * 4.3 + vec2(0.13, 0.71), dr * gx * 4.3, dr * gy * 4.3).rgb;
+            float eA = n1412(vWPos.xz * 0.65 + 11.0), px = max(length(dPx.xz), length(dPy.xz));
+            dt *= (0.84 + 0.3 * eA) * mix(1.0, clamp(dot(d2, vec3(0.333)) / max(dot(dt, vec3(0.333)), 0.05), 0.6, 1.45), 0.5);
+            vec2 pc = vWPos.xz * 7.0, ci = floor(pc);
+            float hs = h1412(ci + 3.1), pr = 0.2 + 0.12 * h1412(ci + 8.7);
+            vec2 pf = fract(pc) - 0.5 - (vec2(h1412(ci), h1412(ci + 7.3)) - 0.5) * 0.4;
+            float pc0 = h1412(ci + 1.9) * 2.0 - 1.0, ps0 = sqrt(1.0 - pc0 * pc0);
+            pf = vec2(pf.x * pc0 - pf.y * ps0, pf.x * ps0 + pf.y * pc0) * vec2(1.0, 1.35 + 0.5 * h1412(ci + 4.4));   // (turned, oval)
+            pf += (vec2(n1412(pc * 3.0), n1412(pc * 3.0 + 5.0)) - 0.5) * 0.12;   // (irregular outline)
+            float pl = length(pf), pw = px * 7.0 + 0.02;
+            float peb = hs > 0.94 ? (1.0 - smoothstep(pr - pw, pr + pw, pl)) * (1.0 - smoothstep(0.25, 0.55, px * 7.0)) : 0.0;
+            float rim = hs > 0.94 ? (1.0 - smoothstep(pr + 0.02, pr + 0.12 + pw, pl)) * (1.0 - smoothstep(0.25, 0.55, px * 7.0)) : 0.0;
+            dt = mix(dt * (1.0 - 0.35 * rim), vec3(dot(dt, vec3(0.333))) * vec3(1.42, 1.34, 1.2) + vec3(0.03, 0.025, 0.015), peb * 0.85);
+            tex += dt * sp.w;
+          }` : `          vec3 tex = gtex * sp.x + sandT * sp.y + rock * sp.z;
+          if (sp.w > 0.0) tex += textureGrad(tDirt, tuv * 1.3, gx * 1.3, gy * 1.3).rgb * sp.w;`}
           if (sp2 > 0.0) tex += textureGrad(tCobble, vWPos.xz * 0.25, dPx.xz * 0.25, dPy.xz * 0.25).rgb * sp2;
           diffuseColor.rgb *= tex;`;
   const R = { vpre, vert, fpre, frag };
@@ -239,7 +294,8 @@ ${LAWN_SPLIT}${EDGE_CUT}
 export class Terrain {
   // squares (HEADING-LOAD-2): > 0 draws the tiles' cells in squares of that many cells a side, all in one BatchedMesh
   // whose squares three culls one by one against the view (the caller passes it only with WEBGL_multi_draw)
-  constructor({ size, segs, heightFn, colorFn, splatFn, edgeFn = null, tintKeep = null, textures, cx = 0, cz = 0, tile = 70, squares = 0 }) {
+  constructor({ size, segs, heightFn, colorFn, splatFn, edgeFn = null, tintKeep = null, textures, cx = 0, cz = 0, tile = 70, squares = 0, ground1412 = false }) {
+    this.ground1412 = ground1412;   // (STONE-1412: the soft grass/soil band and the ground's detail, G1412_PRE above)
     this.tile = tile; this.squares = squares; this.tintKeep = tintKeep;   // (P141: tintKeep(x, z, h, slope) true: that vertex's colour is left as it is (Knartas's approved earth patches))
     this.splatFn = splatFn; this.edgeFn = edgeFn;   // (LAWN-EDGES: edgeFn(x, z, h, e) sets e = [distance to the paving's edge, band width]; none: no edge)
     this.tex = textures;
@@ -742,14 +798,14 @@ export class Terrain {
     const uniforms = { tGrass: { value: T.grass }, tSand: { value: T.sand }, tRock: { value: T.rock }, tRockTop: { value: T.rockTop || T.rock }, uRockTop: { value: new THREE.Vector3(...(T.rockTopK || [1, 1, 1])) }, uRockMid: { value: this.rockMid ?? 0.3 }, tDirt: { value: T.dirt }, tCobble: { value: farTex(T.cobble) } };   // (CRAWL-322: the paving's far mip levels softer (bias; calm, off by default, their relief lighter): textures.js farTex; ?crawl322=old: T.cobble itself)
     mat.onBeforeCompile = (sh) => {
       Object.assign(sh.uniforms, uniforms);
-      const S = splatShader(TERRAIN_SHADE);
+      const S = splatShader(TERRAIN_SHADE, this.ground1412);
       sh.vertexShader = S.vpre + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n' + S.vert);
       sh.fragmentShader = S.fpre + sh.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n' + S.frag);
       if (S.light) sh.fragmentShader = sh.fragmentShader.replace('#include <lights_fragment_begin>', S.light);
       if (S.out) sh.fragmentShader = sh.fragmentShader.replace('vec3 outgoingLight = totalDiffuse + totalSpecular + totalEmissiveRadiance;', S.out);
       dlHook(sh, mat);   // (DEPTH-LOOK: ?depth=, off by default: nothing)
     };
-    mat.customProgramCacheKey = () => shadeKey(TERRAIN_SHADE);
+    mat.customProgramCacheKey = () => shadeKey(TERRAIN_SHADE) + (this.ground1412 && LAWN_EDGE && !TERRAIN_SHADE.diag ? '-g1412' : '');
     MATS.add(mat); mat.addEventListener('dispose', () => MATS.delete(mat));
   }
 
