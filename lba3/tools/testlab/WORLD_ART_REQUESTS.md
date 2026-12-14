@@ -7781,3 +7781,51 @@ computer.
   - On the square at Medium, one frame of 0.42 s fell inside the measuring window, after the 4 s switch window. That is
     probably the preset being applied late, but it was not checked: that is what ORDER-116 would have checked.
   - The raw log stays on this machine (`lba3-bench/meas/out107`).
+
+## 14.12 (local agent, RTX 4060 desktop): TESTS-150
+Commit `75a078886` (detached for the runs; the page served from the checkout by `SERVE=1`, the suites as they are, no code changed). Each suite alone, in the order of the order. Node 26.15, Playwright 1.64.1 (the tests' `/opt/node-tools/...` import mapped to this machine by a Node `--import` hook outside the repo). No frame-time numbers. Full logs stay on this machine.
+
+| Suite | Result | Time |
+|---|---|---|
+| `wade-1412` | PASS (5 passed, 0 failed) | 73 s |
+| `boat-bye` | PASS (3 passed, 0 failed) | 67 s |
+| `arthur-out` | **FAIL** (3 passed, 1 failed) | 69 s |
+| `pause-hush` | PASS (4 passed, 0 failed) | 71 s |
+| `p152-well-morning` | **FAIL** (9 passed, 2 failed) | 51 s |
+| `wave4` | **FAIL** (38 passed, 1 failed) | 846 s |
+| `lulu-pond` | PASS (2 passed, 0 failed) | 69 s |
+| `vehicles2-191` | **FAIL** (15 passed, 1 failed) | about 70 s |
+| `chapter1` | **FAIL** (31 passed, 5 failed) | 100 s |
+| `interior-life` | **FAIL** (152 passed, 2 failed) | 165 s |
+| `feedback-guard` (all chapters) | PASS (190 passed, 0 failed) | 182 s |
+| `feedback-guard` with `FRESH=1 CHAPTERS=1,2` | PASS (20 passed, 0 failed) | 298 s |
+
+Every verdict line said `errors: none`. The full guard took about 3 minutes here, not hours.
+
+### Each FAIL line, as printed (trimmed at 330 characters; the rest is in the logs)
+**arthur-out**
+  - `FAIL 2. after the talk he walks to the hall by the front door (≥ 1 m walked) and leaves the room only there (≤ 1.2 m from it) {"took":true,"hook":1,"dStart":7.81,"leftAt":0,"dLeave":1062.85,"walked":0,"out":"citadel","dPond":0}`
+
+**p152-well-morning**
+  - `FAIL after the talk Gilbert walks to the quay and Mira to the water office, both in sight (walks, not cuts) [{"moving":true,"walked":3.9},{"moving":true,"walked":3.9},["citadel","citadel"],84.4,false]`
+  - `FAIL a save from under the card loads on from the morning: an objective, Gilbert on the quay {"savedStarted":false,"key":"well","started":false,"obj":"Check the well◆ Go out to the yard","gilbert":"citadel","state":"play"}`
+
+**wave4**
+  - `FAIL E: the ending, the hostel: Tellem (TALK) — "I'm on the next shuttle to Knartas" (once: flagged; again: not repeated) {"e7":{"k":"cannot reach asylum: failed:stuck","over":"","f":{"w4b_hook":1,"w4b_seen":true,"w4b_keelSeen":true,"w4b_keel":true,"w4b_sail":"half","w4b_won":true,"w4b_ar8":true,"w4b_ar12":true,"w4l_ask":true,"w ...[trimmed]`
+
+**vehicles2-191**
+  - `FAIL B2 no new save field: the save's keys the same before and after each line's rides; the only flag the rides add is the owner's first line (v2_yacht, v2_boat) {"keys":"at,collected,crates,flags,hero,killed,loot,order,played,room,searched,tut,v","addY":["v2_yacht"],"addB":["c17_flare","v2_boat"]}`
+
+**chapter1**
+  - `FAIL the wrong cock: the square again, it springs back, nothing is broken [null,false,false,false]`
+  - `FAIL the right cock: the houses' line runs, the copper pipe is shut out [null,false,false,false]`
+  - `FAIL the way out waits for the strip and the plate [true,"pumproom"]`
+  - `FAIL the gauge's strip taken, the maker's plate read: Irsa's Pump Works, Zeelich [null,true,false,false,false]`
+  - `FAIL up in the street: the garden tap runs, the shopkeeper washes her counter ["out",false,null]`
+
+**interior-life**
+  - `FAIL the rooms' and the ports' people are in the cast (NPCS-179: 7 more — Old Tim, Miss Bloop, Ferdi, Vrell, Maun and Tabata wait hidden, Tosk is on the apron; the street 46 after P178; before: 40: the terminals' 12 — WC-4's evacuation queue and council guards among them — and WC-3's School classroom and council antechamber 8, P ...[trimmed]`
+  - `FAIL bazoo: the keeper's round starts at the room's spot for them (R.npcSpots) {"here":["mrbazoo","pell","missbloop"],"audit":[{"id":"mrbazoo","st":"dwell","age":5.3,"stop":"baz_till","x":6700.55,"z":0.38,"y":0,"bad":[]},{"id":"pell","st":"walk","age":385.7,"stop":"pell_rabbit","x":6702.27,"z":-0.91,"y":0,"bad":[]},{"id":"missbl ...[trimmed]`
+
+Not mine to fix (the order: results only). One note on `arthur-out`: the same flow played by hand in Chrome on this commit (a chapter 2 save, the hook talk with Arthur in the house) had Arthur at the pond's coordinates (-59.25, 81.35) in the first sample after the talk ended, with no walk seen from the house; that agrees with the suite's FAIL 2 (0 m walked). It was one hand run, sampled every 0.1 s outside the dialogue only.
+
