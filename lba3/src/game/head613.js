@@ -30,14 +30,17 @@ const FIX = {
 // off). A key is `who@stop` (a round's stop id; an indoor person's piece name; a cast round's stop id). On a stop FIX has,
 // it comes after FIX's change.
 const SPREAD = {
+  'mrbazoo@baz_back': { b: 0.3, t: 0.45 },   // (his trunk in the fruit table: back and turned toward the candle's end)
   'rollo@rollo_ask': { b: 0.5, t: 0.15 },    // (his snout in the ticket counter's window as he came in: half a metre back, the hands still on the top)
   'pf_miner2@m2_mine': { b: 0.2 },           // (Delve's snout in the mine face's slope as he knelt: a short step back, the hands still on the rock)
+  // the Orchard's press house: Zett bent his face into the barrel he worked at (tinker); now he stands a little off and
+  // reaches to it (an indoor person's piece: story/isleslife.js spotIn; `anim` the work there, the round's own otherwise)
+  'il_zett@barrels': { b: 0.45, s: -0.3, t: -0.3, anim: 'reach' },
   // Mosquibee's meadow: the keeper and her tenders, their faces in the great hive and the beds as they bent or knelt
   'mb_bzzra@bz_great': { b: 0.3, s: -0.3, t: 0.15 },
+  'mb_bzzra@bz_hive': { b: 0.3, s: -0.3, t: 0.45 },
   'mb_tend1@t1_bed': { b: 0.3, t: 0.45 },
-  'mb_tend2@t2_hive': { b: 0.3, s: -0.15, t: 0.45 },
   'mb_tend2@t2_bed': { b: 0.3, s: -0.15 },
-  'mb_tend2@t2_hive2': { b: 0.2, s: -0.15, t: -0.3 },
 };
 // a story mark (story/index.js refreshCast: the chapter's place for a person), `who@chapter:anim`, near `at` (world x, z)
 const MARKS = {
@@ -64,6 +67,7 @@ export function headSpot(who, key, s, ok = null) {
   move(q, f);
   if (ok && !ok(q.x, q.z)) return s;
   s._h613 = true; s.x = q.x; s.z = q.z; s.a = q.a;
+  if (f.anim) s.anim = f.anim;
   return s;
 }
 // a story mark: a moved copy of the chapter's place (the chapter's own object is left as it is), or p itself

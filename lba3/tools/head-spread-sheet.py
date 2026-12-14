@@ -10,14 +10,15 @@ src = sys.argv[1] if len(sys.argv) > 1 else 'captures/head-spread/raw'
 out = sys.argv[2] if len(sys.argv) > 2 else 'captures/head-spread/sheet.jpg'
 ROWS = [
     ('mrbazoo-baz_back', "Citadel, Mr Bazoo's shop: Mr Bazoo reaching to the fruit table (baz_back)"),
-    ('mrbazoo-baz_goods', "Citadel, Mr Bazoo's shop: Mr Bazoo setting down the Zeelich goods (baz_goods)"),
-    ('mrbazoo-baz_crates', "Citadel, Mr Bazoo's shop: Mr Bazoo by the back corner's table (baz_crates)"),
     ('rollo-rollo_ask', 'Citadel, the ticket office: Rollo at the counter (rollo_ask)'),
     ('il_zett-t0', "The Orchard's press house: Zett at the barrels"),
     ('pf_miner2-m2_mine', "The Platform: Delve at the mine's face (m2_mine)"),
+    ('mb_bzzra-bz_great', 'Mosquibee: Bzzra at the great hive (bz_great)'),
     ('mb_bzzra-bz_hive', 'Mosquibee: Bzzra at a hive (bz_hive)'),
-    ('mb_tend1-t1_hive', 'Mosquibee: a tender at a hive (t1_hive)'),
-    ('yorna-mark', "The observatory, chapter 10: Yorna at the telescope's lever"),
+    ('mb_tend1-t1_bed', 'Mosquibee: a tender at the flower bed (t1_bed)'),
+    ('mb_tend2-t2_bed', 'Mosquibee: the other tender at the flower bed (t2_bed)'),
+    ('mrbazoo-baz_goods', "Open, not moved: Mr Bazoo setting down the goods (baz_goods); the bend is the pose, not the stop"),
+    ('yorna-mark', "Open, not moved: Yorna at the telescope's lever; a post 13 cm in front of her"),
 ]
 W, H, CAP, GAP, HEAD = 480, 270, 22, 6, 34
 try:

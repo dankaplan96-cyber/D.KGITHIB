@@ -22,27 +22,26 @@ const lib = (f) => fileURLToPath(new URL('./lib/' + f, import.meta.url));
 const CASES = [
   // Citadel, Mr Bazoo's shop (state 0: the dry town; 2: the water back, his packing)
   { k: 'mrbazoo@baz_back', st: 0, areas: ['bazoo'] },
-  { k: 'mrbazoo@baz_goods', st: 0, areas: ['bazoo'] },
-  { k: 'mrbazoo@baz_pack', st: 0, areas: ['bazoo'] },
-  { k: 'mrbazoo@baz_crates', st: 0, areas: ['bazoo'] },
+  { k: 'mrbazoo@baz_goods', st: 0, areas: ['bazoo'], open: 'setDown bends his trunk into the table and its shelf at any stop within 0.45 m / 0.45 rad (the pose, not the stop)' },
+  { k: 'mrbazoo@baz_pack', st: 0, areas: ['bazoo'], open: 'as baz_goods (the same table)' },
+  { k: 'mrbazoo@baz_crates', st: 0, areas: ['bazoo'], open: 'as baz_goods (the back corner table)' },
   // Citadel, the ticket office: the way in (held already 0 since HEAD-613; the deepest frame is the note)
   { k: 'rollo@rollo_ask', st: 0, areas: ['ticket'], peak: true },
   // the Orchard's press house: Zett's round between the barrels (t0, tinker) and the crates (t1, reach): story/isleslife.js
-  { k: 'il_zett@t0', st: 5, areas: ['isle_orchard', 'ih_orchard_4_28'] },
-  { k: 'il_zett@t1', st: 5, areas: ['isle_orchard', 'ih_orchard_4_28'] },
+  { k: 'il_zett@t0', st: 5, areas: ['isle_orchard', 'ih_orchard_4_28'], room: 'ih_orchard_4_28' },   // (his second piece, the crates, has no free spot: the round is the barrels alone)
   // the Platform: Delve at the mine's face
   { k: 'pf_miner2@m2_mine', st: 5, areas: ['isle_platform'] },
   // Mosquibee's meadow: the hive keeper and her two tenders at the great hive and the beds
   { k: 'mb_bzzra@bz_great', st: 5, areas: ['isle_mosquibee'] },
   { k: 'mb_bzzra@bz_hive', st: 5, areas: ['isle_mosquibee'] },
-  { k: 'mb_tend1@t1_hive', st: 5, areas: ['isle_mosquibee'] },
+  { k: 'mb_tend1@t1_hive', st: 5, areas: ['isle_mosquibee'], open: 'no stop within 0.75 m back / 0.45 m aside / 0.45 rad takes the face out of the hive with the hands on it' },
   { k: 'mb_tend1@t1_bed', st: 5, areas: ['isle_mosquibee'] },
-  { k: 'mb_tend2@t2_hive', st: 5, areas: ['isle_mosquibee'] },
+  { k: 'mb_tend2@t2_hive', st: 5, areas: ['isle_mosquibee'], open: 'the stops that clear it here stand the pose down in tests/gar613.mjs (he steps back in): none kept' },
   { k: 'mb_tend2@t2_bed', st: 5, areas: ['isle_mosquibee'] },
-  { k: 'mb_tend2@t2_hive2', st: 5, areas: ['isle_mosquibee'] },
-  { k: 'mb_flier@fl_stall', st: 5, areas: ['isle_mosquibee'] },
+  { k: 'mb_tend2@t2_hive2', st: 5, areas: ['isle_mosquibee'], open: 'the one stop that clears it here keeps 15.7 cm in tests/gar613.mjs: not kept' },
+  { k: 'mb_flier@fl_stall', st: 5, areas: ['isle_mosquibee'], open: 'setDown at the stall: no stop change clears it (not in the named list; found by the sweep)' },
   // the observatory, chapter 10 with the dome lit: Yorna at the telescope's setting lever (a story mark: story/netline.js)
-  { k: 'yorna@mark', st: 30, areas: ['hamalayi', 'obsv'] },
+  { k: 'yorna@mark', st: 30, areas: ['hamalayi', 'obsv'], open: 'a 1 m post stands 0.13 m before her at the lever; only a 0.85 m move clears it (a story mark the scene hangs off)' },
 ];
 const SEL = process.env.CASES ? new RegExp(process.env.CASES) : null;
 // (ANIMS='who@stop:anim,…': another work pose tried at that stop, a look for the search, not a game change)
@@ -66,7 +65,7 @@ async function boot(old, areas) {
   return ev(async ([areas, DIAG]) => {
     const G = game; P.settle();
     window.WH = await import('./src/game/workhands.js'); window.RL = await import('./src/game/roomlife.js'); window.M613 = await import('./src/game/props613.js');
-    window.HS = await import('./src/game/head613.js'); window.DIAG = DIAG; window.THREE_ = await import('three');
+    window.HS = await import('./src/game/head613.js'); window.DIAG = DIAG; window.THREE_ = await import('three'); window.IHm = await import('./src/game/ihomes.js');
     await M613.load613(134);
     window.BASE = JSON.parse(JSON.stringify(G.flags));
     for (const a of areas) G.regions.ensure(a, 'test');
@@ -175,11 +174,12 @@ async function boot(old, areas) {
       const hid = [], hide = (o) => { if (o.visible) { o.visible = false; hid.push(o); } };
       hide(G.hero.rig.root);
       const side = [0.9, -0.9].map((d) => new V(hd.x + Math.sin(ry + d) * 2.6, hd.y + 0.7, hd.z + Math.cos(ry + d) * 2.6));
-      const cp = side[0], rc = new T3.Raycaster();
+      const cp = side[0], rc = new T3.Raycaster(); rc.camera = G.camera;
       for (let k = 0; k < 12; k++) {
         G.scene.updateMatrixWorld();
         const dir = hd.clone().sub(cp), L = dir.length(); rc.set(cp, dir.normalize()); rc.far = L - 0.25;
-        const hit = rc.intersectObject(G.scene, true).find((h) => { for (let o = h.object; o; o = o.parent) { if (o === rig.root) return false; if (!o.visible) return false; } return h.object.isMesh; });
+        let hits = []; try { hits = rc.intersectObject(G.scene, true); } catch { hits = []; }
+        const hit = hits.find((h) => { for (let o = h.object; o; o = o.parent) { if (o === rig.root) return false; if (!o.visible) return false; } return h.object.isMesh; });
         if (!hit) break;
         hide(hit.object);
       }
@@ -194,11 +194,11 @@ async function boot(old, areas) {
       WH.lookAhead?.(G, s.x, 0, s.z, s.a);
       r.rig.play('idle'); r.rig.update(dt, 0);
       r.ri = i; r.pos.set(s.x, G.physics.groundAt(s.x, s.z, r.groundHint(s.x, s.z)), s.z); r.angle = r.targetAngle = s.a; r.sync(); r.arrived(s, true);
-      const ha = s.a + 2.2, hx = s.x + Math.sin(ha) * 3, hz = s.z + Math.cos(ha) * 3, hy = G.physics.groundAt(hx, hz, r.pos.y + 0.5);
+      const ha = s.a + 2.2, hx = s.x + Math.sin(ha) * 3.4, hz = s.z + Math.cos(ha) * 3.4, hy = G.physics.groundAt(hx, hz, r.pos.y + 0.5);
       const hold = () => { h.pos.set(hx, hy, hz); h.angle = Math.atan2(s.x - hx, s.z - hz); h.onGround = true; h.vy = 0; };
       hold(); if (G.camRig.lba) G.camRig.lba.init = false;
       G.step(dt); G.renderer.render();
-      let T = null, at = null, clip = 0, held = 0, anims = new Set(), stood = false, gaps = [];
+      let T = null, at = null, clip = 0, held = 0, anims = new Set(), stood = false, gaps = [], trail = [];
       const N = Math.round(4 / dt), work = r.actAnim(s);
       for (let k = 0; k < N; k++) {
         hold(); r.tmr = 999; G.step(dt); if (G.state !== 'play') P.settle();
@@ -207,10 +207,17 @@ async function boot(old, areas) {
         const d = HC.clip(r, T).d; clip = Math.max(clip, d); if (k * dt >= 1.5) held = Math.max(held, d);
         anims.add(r.rig.anim + (r.rig.standFor ? '!' : ''));
         if (k * dt >= 1.5 && r.rig.standFor === work) stood = true;
+        if (window.DIAG && k % 10 === 0) trail.push([k, +r.pos.x.toFixed(3), +r.pos.z.toFixed(3), +r.angle.toFixed(2), r.state || r.mode || '', r.wk ? JSON.stringify(r.wk) : String(r.wk), r.rig.anim, +d.toFixed(2)].join(' '));
         if (k >= N - 30 && k % 8 === 0) gaps.push(CT.handGap(r, 'R', CT.roots(), 0.8).d ?? 0.8);
       }
       gaps.sort((a, b) => a - b);
-      return { clip: +clip.toFixed(3), held: +held.toFixed(3), stood, anims: [...anims], pos: [+r.pos.x.toFixed(2), +r.pos.z.toFixed(2)], gap: gaps.length ? +gaps[Math.floor((gaps.length - 1) / 2)].toFixed(3) : null };
+      return { clip: +clip.toFixed(3), held: +held.toFixed(3), stood, anims: [...anims], pos: [+r.pos.x.toFixed(2), +r.pos.z.toFixed(2)], gap: gaps.length ? +gaps[Math.floor((gaps.length - 1) / 2)].toFixed(3) : null, ...(window.DIAG ? { trail } : {}) };
+    };
+    // (story/isleslife.js spotIn's tests of a spot in an island room: level, free, clear of the pieces by the plan, out of
+    //  the door's way, not by a look)
+    HS2.fitsIn = (id, x, z) => {
+      const ph = G.physics, H = IHm.IH[id], F = H.frame, y = ph.groundAt(x, z, 1);
+      return Math.abs(y) <= 0.3 && !ph.blockedAt(x, z, y + 0.3, 0.3) && IHm.ihClear(id, x, z, 0.1) && !(x - F.cx < F.LX + 2.0 && Math.abs(z - F.cz - F.doorZ) < 1.0) && !(H.looks || []).some((l) => Math.hypot(l.x - x, l.z - z) < 1.6);
     };
     HS2.search = (c, o0) => {
       const fx = Math.sin(c.a), fz = Math.cos(c.a), rx = Math.cos(c.a), rz = -Math.sin(c.a), y0 = G.physics.groundAt(c.x, c.z, (c.y ?? 1e9) + 0.4), C = [], ok = [];
@@ -221,6 +228,7 @@ async function boot(old, areas) {
       for (const k of C) {
         const x = c.x - fx * k.b + rx * k.sd, z = c.z - fz * k.b + rz * k.sd, y = G.physics.groundAt(x, z, y0 + 0.4);
         if (Math.abs(y - y0) > 0.2 || G.physics.blockedAt(x, z, y, 0.25)) continue;
+        if (c.room && !HS2.fitsIn(c.room, x, z)) continue;   // (an indoor person's spot: story/isleslife.js spotIn's own tests)
         if (++tried > (HS2.tries || 160)) break;
         const r = HS2.pose({ ...c, x, z, a: c.a + k.t });
         if (!r.stood && r.held <= 0.02 && (r.gap == null || r.gap <= 0.05 || (o0.gap != null && r.gap <= o0.gap + 0.005))) ok.push({ b: k.b, s: k.sd, t: k.t, held: r.held, clip: r.clip, gap: r.gap });
@@ -258,6 +266,7 @@ const measure = async (old) => {
         HS2.go(scene, s0.x + 2.5, s0.z + 2.5);
         const s = HS2.stops(who).find((q) => q.stop === stop);
         if (s && ANIMS[c.k]) s.anim = ANIMS[c.k];
+        if (s && c.room) s.room = c.room;
         if (!s) { r.push({ k: c.k, missing: 'no such stop now', have: HS2.stops(who).map((q) => q.stop), scene: game.room?.id ?? 'citadel', present: n.present }); continue; }
         if (!game.room || game.room.outdoor) HS2.go(scene, s.x + 3 * Math.sin(s.a + 2.6), s.z + 3 * Math.cos(s.a + 2.6));
         game.renderer.render();
@@ -266,6 +275,7 @@ const measure = async (old) => {
         // (a round's stop, also as the game plays it: tests/gar613.mjs PROBE's way — the resident put on the stop as it
         //  arrives, the game stepped 4 s with the hero by; the step in, the hands' layer and the head's lift all the game's)
         if (s.step && !SEARCH.includes(c.k)) o.play = HS2.play(s);
+        if (window.DIAG && c.room) { const q = (p) => p && { x: +(+p.x).toFixed(3), z: +(+p.z).toFixed(3), a: +(+p.a).toFixed(3), anim: p.anim }; let f = null; try { f = q(G.story.islife.place(who)); } catch (e) { f = String(e); } o.dbg = { placed: q(n.placed), fresh: f, room: game.room?.id, hook: HS.HEADSPREAD }; }
         if (SEARCH.includes(c.k)) o.search = HS2.search(s, o);
         r.push(o);
       }

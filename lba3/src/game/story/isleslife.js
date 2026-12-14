@@ -17,8 +17,8 @@
 import { t } from '../i18n.js';
 import { ChapterBase } from './base.js';
 import { IH, roomOf, ihClear } from '../ihomes.js';
-import { CLUTTER613 } from '../clutter613.js';
-import { headSpot } from '../head613.js';   // (HEAD-SPREAD: an indoor person's spot at a piece, moved where the head was in it)   // (CLUTTER-613 part 4: `?clutter613=old`)
+import { CLUTTER613 } from '../clutter613.js';   // (CLUTTER-613 part 4: `?clutter613=old`)
+import { headSpot } from '../head613.js';   // (HEAD-SPREAD: an indoor person's spot at a piece, moved where the head was in it)
 import { ISLE_PEOPLE, ISLE_HOME, islePhase, lineState } from '../islandlife.js';
 import '../text/isleslife.js';
 
@@ -119,7 +119,7 @@ export class IslesLife extends ChapterBase {
   track(stops, anims) {
     const T = [];
     stops.forEach((s, i) => {
-      const an = anims[i] || 'tinker';
+      const an = s.anim || anims[i] || 'tinker';   // (s.anim: HEAD-SPREAD's work at a moved spot)
       T.push({ op: 'call', fn: (a) => { a.forceAnim = an; } }, { op: 'goto', x: s.x, z: s.z, speed: 0.5, near: 0.12 }, { op: 'face', a: s.a }, { op: 'wait', t: 6 + i * 2 });
     });
     if (stops.length > 1) T.push({ op: 'loop' });
@@ -133,7 +133,7 @@ export class IslesLife extends ChapterBase {
     if (I.of) { const n = this.npc(id); if (n && !n._ilTint && PEOPLE_OF[I.of]?.tint) { n._ilTint = true; n.rig?.mesh?.material?.color?.set(PEOPLE_OF[I.of].tint); } }
     if (!this.home(id)) return null;
     const S = this.spotIn(I);
-    return S ? { x: S.x, z: S.z, a: S.a, anim: I.anims[0] || 'tinker', track: this.track(S.stops, I.anims) } : null;
+    return S ? { x: S.x, z: S.z, a: S.a, anim: S.anim || I.anims[0] || 'tinker', track: this.track(S.stops, I.anims) } : null;
   }
   talkFirst(npc) {
     const id = npc?.def?.id, I = INDOOR[id];

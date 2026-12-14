@@ -102,3 +102,25 @@ by each vertex's lightness), Knartas below the gunwale (keepAbove 0.8). Ballastr
 teal, ochre, purple again. No model swapped.
 
 Not done: no full gar613 or stuck-sweep; no place-scan entry for the shop post's new spot; no play test.
+
+## Part 3: HEAD-SPREAD (registry 357, `?headspread=old`)
+
+The stops parts 1-2 left open, the worst ones never scanned, and the placement paths that never passed `setRound`.
+Evidence: automated runtime only (SwiftShader). No play, no visual review in a real browser.
+
+**Change.** `src/game/head613.js`: `HEADSPREAD` (on by default; `?headspread=old` gives back part 2's behaviour), a second
+table `SPREAD` in the same frame as FIX (`b` back, `s` right, `t` turned; on a stop FIX has, it comes after FIX's change),
+and two hooks for the paths that skip `setRound`: `headSpot(who, key, s, ok)` (`roomlife.js` castStops and
+StoryRounds.stops, `story/isleslife.js` and `story/hamlife.js` spotIn; `ok` is the path's own test of a place, a moved
+place that fails it is not taken) and `headMark(who, p, chapter)` (`story/index.js` refreshCast: a moved copy of the
+chapter's place, keyed `who@chapter:anim` near a point; the table `MARKS` is empty: no mark was fixed). No body, size,
+head, hair, prop, collider or head-guard threshold changed. Zett's entry also names his work at the moved spot (`reach`
+for `tinker`: `anim`, read by isleslife's track).
+
+**Measuring.** `tests/head-spread.mjs`: each named case posed at the stop the game gives (gar613's way, with its step in
+when the pose stands down), and for a round's stop also played as the game plays it (put on the stop as it arrives, the
+game stepped 4 s with the hero by), new against `?headspread=old`. Each pose is found afresh (the hands' layer's kept plans
+let go), so one case's answer does not hang on the one before. A one-off action (setDown, pickup, reachHigh) is judged in
+its middle, where its hand is on the thing (its "held" from 1 s, as gar613 has it, is its way back; the "hands 40-45 cm
+off" in part 1's table was the hand at rest after the action). `tests/gar613.mjs` takes `HEADSPREAD=old` and is the
+referee for every entry kept.
