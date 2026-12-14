@@ -7781,3 +7781,20 @@ computer.
   - On the square at Medium, one frame of 0.42 s fell inside the measuring window, after the 4 s switch window. That is
     probably the preset being applied late, but it was not checked: that is what ORDER-116 would have checked.
   - The raw log stays on this machine (`lba3-bench/meas/out107`).
+
+## 14.12 (local agent, the new RTX 4060 desktop): INSTALL-149
+**For the user: installs yes / old save loads: not checked (this computer has no save) / sound and voices: not checked / Hebrew: not checked / offline: not checked.** The Setup exe is on the Desktop: `C:\Users\danka\OneDrive\Desktop\LBA3-The-Awakening-Setup-0.51.0.exe` (this machine's Desktop is inside OneDrive, so OneDrive syncs it to the user's own account; say if it should move).
+
+This is a new computer (see `HANDOVER-NEWPC.md`): no 0.50.0 was installed and there were no saves, so this was a fresh install, not an install over the old one.
+
+1. **Backup: nothing to back up.** `%APPDATA%\LBA3 The Awakening` did not exist before the install. No backup folder was made.
+2. **Build: pass.** Commit `779cacd5b7a418b2d8871e6a0537ce6c7dbbf3b4` (detached, clean apart from the ignored `node_modules`), `npm ci` then `npm run dist:win`, both exit 0. `lba3\desktop\release\LBA3-The-Awakening-Setup-0.51.0.exe`, 413,699,566 bytes, SHA-256 `cbe06591271f8843df79008d36c19c6cd56c2bcd02587d059fda331667d31cce`. Unsigned. Copied to the Desktop (path above). The zip built too (454,923,884 bytes).
+3. **Install: pass (fresh, silent).** Run with `/S` for the current user, exit 0, no SmartScreen (the file was built here). Windows lists one "LBA3 The Awakening 0.51.0" in `%LOCALAPPDATA%\Programs\LBA3 The Awakening`; the Start-menu and Desktop shortcuts exist. Settings → Apps was not opened by hand.
+4. **First launch: partly.** The installed exe, driven by Playwright on a separate profile (`--user-data-dir`): loads from `app://game/index.html`, the title shows **v0.51.0** (app version 0.51.0), Quit Game is there, the bundled font loads, no page or console errors, renderer ANGLE on the RTX 4060 (D3D11). **Continue is disabled: there is no save on this computer.** F11 / Alt+Enter and Ctrl+Shift+I were not checked. One launch on the real profile too: the window opened ("The Awakening — a fan-made LBA tribute") and was closed from its window; it made the empty profile folder, no save.
+5. **Short play with sound: not done.** No save to Continue from, and I cannot hear. The agent could not look at the screen this session (computer use is not set up yet on this machine).
+6. **Hebrew and offline: not done** (same reason; nothing was changed in the real profile's settings).
+7. Not needed: nothing broke.
+
+Picture: `captures/hw-149/title-0.51.0.jpg` (the installed build's title, separate profile, 3840 × 2160). No performance numbers taken.
+
+**Left for the user:** copy `%APPDATA%\LBA3 The Awakening` from the old computer to the same place here (the game closed), then Continue; listen for voices and music; Settings → עברית.
