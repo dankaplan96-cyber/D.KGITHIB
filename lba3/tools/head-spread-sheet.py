@@ -9,9 +9,8 @@ from PIL import Image, ImageDraw, ImageFont
 src = sys.argv[1] if len(sys.argv) > 1 else 'captures/head-spread/raw'
 out = sys.argv[2] if len(sys.argv) > 2 else 'captures/head-spread/sheet.jpg'
 ROWS = [
-    ('mrbazoo-baz_back', "Citadel, Mr Bazoo's shop: Mr Bazoo reaching to the fruit table (baz_back)"),
     ('rollo-rollo_ask', 'Citadel, the ticket office: Rollo at the counter (rollo_ask)'),
-    ('il_zett-t0', "The Orchard's press house: Zett at the barrels"),
+    ('il_zett-t0', "The Orchard's press house: Zett on the floor's last-resort spot, facing the back wall"),
     ('pf_miner2-m2_mine', "The Platform: Delve at the mine's face (m2_mine)"),
     ('mb_bzzra-bz_hive', 'Mosquibee: Bzzra at a hive (bz_hive)'),
     ('mb_tend1-t1_bed', 'Mosquibee: a tender at the flower bed (t1_bed)'),

@@ -25,14 +25,14 @@ const lib = (f) => fileURLToPath(new URL('./lib/' + f, import.meta.url));
 // state: no-air's chapter states (tests/no-air.mjs STATES, by index); areas built for it
 const CASES = [
   // Citadel, Mr Bazoo's shop (state 0: the dry town; 2: the water back, his packing)
-  { k: 'mrbazoo@baz_back', st: 0, areas: ['bazoo'] },
+  { k: 'mrbazoo@baz_back', st: 0, areas: ['bazoo'], open: 'the one stop that clears the trunk (0.3 m back, 0.45 rad) is at the edge of his reach: as played he worked in one run and stood down in the next' },
   { k: 'mrbazoo@baz_goods', st: 0, areas: ['bazoo'], open: 'setDown bends his trunk into the table and its shelf at any stop within 0.45 m / 0.45 rad (the pose, not the stop)' },
   { k: 'mrbazoo@baz_pack', st: 0, areas: ['bazoo'], open: 'as baz_goods (the same table)' },
   { k: 'mrbazoo@baz_crates', st: 0, areas: ['bazoo'], open: 'as baz_goods (the back corner table)' },
   // Citadel, the ticket office: the way in (held already 0 since HEAD-613; the deepest frame is the note)
   { k: 'rollo@rollo_ask', st: 0, areas: ['ticket'], peak: true },
-  // the Orchard's press house: Zett's round between the barrels (t0, tinker) and the crates (t1, reach): story/isleslife.js
-  { k: 'il_zett@t0', st: 5, areas: ['isle_orchard', 'ih_orchard_4_28'], room: 'ih_orchard_4_28' },   // (his second piece, the crates, has no free spot: the round is the barrels alone)
+  // the Orchard's press house: no free spot at his barrels or crates, Zett stands on the floor's last-resort spot, facing the back wall (story/isleslife.js spotIn; t0 his one stop)
+  { k: 'il_zett@t0', st: 5, areas: ['isle_orchard', 'ih_orchard_4_28'], room: 'ih_orchard_4_28' },
   // the Platform: Delve at the mine's face
   { k: 'pf_miner2@m2_mine', st: 5, areas: ['isle_platform'], pin: ['pf_miner1@m1_mine'] },   // (played with his mate on the mate's stop at the same face: the two shove apart)
   // Mosquibee's meadow: the hive keeper and her two tenders at the great hive and the beds
@@ -225,6 +225,29 @@ async function boot(old, areas) {
       gaps.sort((a, b) => a - b);
       return { clip: +clip.toFixed(3), held: +held.toFixed(3), stood, anims: [...anims], pos: [+r.pos.x.toFixed(2), +r.pos.z.toFixed(2)], gap: gaps.length ? +gaps[Math.floor((gaps.length - 1) / 2)].toFixed(3) : null, ...(window.DIAG ? { trail } : {}), ...(pic ? { url: pic } : {}) };
     };
+    // (the walk to the stop: from the round's stop before it, the route planned and walked as the game does, the hero
+    //  6 m off both; up to 40 s. Arrived at the stop and dwelling, the stuck notes and replans of the way counted)
+    HS2.walk = (c) => {
+      const r = G.npcs.find((x) => x.def.id === c.who), i = r.stops.findIndex((q) => q.id === c.stop), s = r.stops[i], n = r.stops.length, dt = 1 / 20, h = G.hero;
+      let p = (i - 1 + n) % n; for (let k = 1; k < n && (r.stops[p].seat || r.stops[p].door); k++) p = (i - 1 - k + n * 2) % n;
+      const q = r.stops[p];
+      if (p === i) return { skipped: 'one stop' };
+      r.wk = undefined; r.wkTry = false; r._onSlot = false; s._st = null;
+      r.ri = p; r.pos.set(q.x, G.physics.groundAt(q.x, q.z, r.groundHint(q.x, q.z)), q.z); r.angle = r.targetAngle = q.a; r.sync(); r.arrived(q, true);
+      const L0 = r.log.length; r.log.push('-- walk');
+      r.ri = i; r.planTo(s, null);
+      const mx = (q.x + s.x) / 2, mz = (q.z + s.z) / 2, ha = Math.atan2(s.x - q.x, s.z - q.z) + Math.PI / 2, hx = mx + Math.sin(ha) * 6, hz = mz + Math.cos(ha) * 6, hy = G.physics.groundAt(hx, hz, r.pos.y + 0.5);
+      let t = 0, at = null, maxRep = 0;
+      for (let k = 0; k < 40 / dt; k++) {
+        h.pos.set(hx, hy, hz); h.onGround = true; h.vy = 0;
+        G.step(dt); if (k % 30 === 0) G.renderer.render(); else G.scene.updateMatrixWorld();
+        maxRep = Math.max(maxRep, r.replans || 0); t += dt;
+        if (r.ri !== i) break;
+        if (r.st === 'dwell' && Math.hypot(r.pos.x - s.x, r.pos.z - s.z) < 0.6) { at = t; break; }
+      }
+      const log = r.log.slice(r.log.lastIndexOf('-- walk') + 1);
+      return { from: q.id, arrived: at != null, t: at == null ? null : +at.toFixed(1), st: r.st, ri: r.ri === i, stuck: log.filter((l) => /stuck/.test(l)).length, gaveUp: log.some((l) => /gave the stop up/.test(l)), replans: maxRep, log: log.slice(-6) };
+    };
     // (story/isleslife.js spotIn's tests of a spot in an island room: level, free, clear of the pieces by the plan, out of
     //  the door's way, not by a look)
     HS2.fitsIn = (id, x, z) => {
@@ -273,7 +296,7 @@ const measure = async (old) => {
     const info = await boot(old, areas);
     if (!old && info.headspread !== true) console.log('NOTE the switch is not on: ', info);
     const [key, flags] = STATES[st];
-    const res = await ev(async ([key, flags, list, shots, SEARCH, grid, tries, ANIMS, PIN]) => {
+    const res = await ev(async ([key, flags, list, shots, SEARCH, grid, tries, ANIMS, PIN, WALK]) => {
       HS2.grid = grid; HS2.tries = tries; HS2.pin = PIN;
       setChapter(key, flags);
       game.renderer.render();
@@ -299,13 +322,14 @@ const measure = async (old) => {
         // (a round's stop, also as the game plays it: tests/gar613.mjs PROBE's way — the resident put on the stop as it
         //  arrives, the game stepped 4 s with the hero by; the step in, the hands' layer and the head's lift all the game's)
         HS2.pin = c.pin || PIN;
+        if (s.step && !SEARCH.includes(c.k) && WALK) o.walk = HS2.walk(s);
         if (s.step && !SEARCH.includes(c.k)) { o.play = HS2.play(s, shots); if (o.play.url) { o.url = o.play.url; delete o.play.url; } }
         if (window.DIAG && c.room) { const q = (p) => p && { x: +(+p.x).toFixed(3), z: +(+p.z).toFixed(3), a: +(+p.a).toFixed(3), anim: p.anim }; let f = null, mv = null; try { f = q(game.story.islife.place(who)); } catch (e) { f = String(e); } try { const P = n.placed, piece = window.IHm.IH[c.room]?.placed?.map((p) => p.name + '@' + p.x.toFixed(2) + ',' + p.z.toFixed(2) + ',' + (+p.ry).toFixed(2)); mv = q(HS.headSpot(who, 'floor', { x: P.x, z: P.z, a: P.a })); o.dbg2 = { mv, fits: mv && HS2.fitsIn(c.room, mv.x, mv.z), pieces: piece, door: window.IHm.IH[c.room]?.frame, looks: window.IHm.IH[c.room]?.looks?.map((l) => [l.x, l.z]) }; } catch (e) { o.dbg2 = String(e); } o.dbg = { placed: q(n.placed), fresh: f, room: game.room?.id, hook: HS.HEADSPREAD }; }
         if (SEARCH.includes(c.k)) o.search = HS2.search(s, o);
         r.push(o);
       }
       return r;
-    }, [key, flags, list, !!SHOTS, (process.env.SEARCHIN === 'old') === !!old ? SEARCH : [], GRID, +process.env.TRIES || 0, ANIMS, (process.env.PIN || '').split(',').filter(Boolean)]);
+    }, [key, flags, list, !!SHOTS, (process.env.SEARCHIN === 'old') === !!old ? SEARCH : [], GRID, +process.env.TRIES || 0, ANIMS, (process.env.PIN || '').split(',').filter(Boolean), process.env.WALK !== '0']);
     for (const o of res) {
       if (o.url) { fs.writeFileSync(path.join(SHOTS, `${o.k.replace('@', '-')}${old ? '-old' : ''}.jpg`), Buffer.from(o.url.split(',')[1], 'base64')); delete o.url; }
       out[o.k] = o;
@@ -342,6 +366,7 @@ for (const c of CASES) {
     check(`${c.k}: the deepest frame no deeper than old (${cm(n.clip)} vs ${cm(o.clip)} cm)`, n.clip <= o.clip + 0.01 && (!P || !PO || P.clip <= PO.clip + 0.01), { clip: n.clip, old: o.clip, play: P?.clip, oldPlay: PO?.clip, tl: n.tl });
     if (c.peak) check(`${c.k}: the way in no longer dips (deepest frame at most 30 cm: ${cm(n.clip)})`, n.clip <= 0.3 && (!P || P.clip <= 0.3), { tl: n.tl, old: o.tl, play: P?.clip });
     check(`${c.k}: the working hand no farther off than old, or within 5 cm (${cm(n.gap)} vs ${cm(o.gap)} cm)`, n.gap == null || n.gap <= 0.05 || n.gap <= (o.gap ?? 0) + 0.005, { gap: n.gap, old: o.gap, play: P?.gap });
+    if (n.walk && !n.walk.skipped) check(`${c.k}: walked to from its round's stop before (${n.walk.from}): arrives, not stuck more than old, not given up (${n.walk.t ?? '-'} s, stuck ${n.walk.stuck} / old ${o.walk?.stuck ?? '-'})`, n.walk.arrived && !n.walk.gaveUp && n.walk.stuck <= (o.walk?.stuck ?? 0), { walk: n.walk, old: o.walk });
     const turn = Math.abs(Math.atan2(Math.sin(n.a - o.a), Math.cos(n.a - o.a)));
     check(`${c.k}: the stop within ${MOVE} m and ${TURN} rad of old (it still faces and works at the same thing: ${mv.toFixed(2)} m, ${turn.toFixed(2)} rad)`, mv <= MOVE && turn <= TURN + 1e-3, { new: [n.x, n.z, n.a], old: [o.x, o.z, o.a] });
   }

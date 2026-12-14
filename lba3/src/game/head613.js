@@ -30,7 +30,8 @@ const FIX = {
 // off). A key is `who@stop` (a round's stop id; an indoor person's piece name; a cast round's stop id). On a stop FIX has,
 // it comes after FIX's change.
 const SPREAD = {
-  'mrbazoo@baz_back': { b: 0.3, t: 0.45 },   // (his trunk in the fruit table: back and turned toward the candle's end)
+  // (Mr Bazoo's reach to the fruit table, baz_back, left as it was: the one stop that clears his trunk is at the edge
+  //  of his reach, worked in one played run and stood down in the next)
   'rollo@rollo_ask': { b: 0.5, t: 0.15 },    // (his snout in the ticket counter's window as he came in: half a metre back, the hands still on the top)
   // (Delve's snout in the mine face's slope as he knelt; his mate's stop at the same face is 0.65 m off his, and the two
   //  shoved apart into the slope when both were there: a short step back, aside from the mate and turned, hands on the rock)
