@@ -126,7 +126,7 @@
       seg.k = k1;
       if (past <= 0) continue;
       if (past > 0.005) n++;
-      if (past > d) { d = past; at = p; const o = T.who?.[seg.k / 9]; HC.what = o && { name: o.name || o.parent?.name || o.type, batch: !!o.userData?.drawBatch, inst: !!o.isInstancedMesh, mat: o.material?.type, side: o.material?.side, ud: Object.keys(o.userData || {}).join(',') }; }
+      if (past > d) { d = past; at = p; const o = T.who?.[seg.k / 9]; HC.whatObj = o; HC.what = o && { name: o.name || o.parent?.name || o.type, batch: !!o.userData?.drawBatch, inst: !!o.isInstancedMesh, mat: o.material?.type, side: o.material?.side, ud: Object.keys(o.userData || {}).join(',') }; }
     }
     return { d: +d.toFixed(3), n, of: pts.length, at: at && [+at.x.toFixed(2), +at.y.toFixed(2), +at.z.toFixed(2)], what: d > 0 ? HC.what : null };
   };

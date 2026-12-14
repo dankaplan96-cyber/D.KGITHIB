@@ -17,7 +17,8 @@
 import { t } from '../i18n.js';
 import { ChapterBase } from './base.js';
 import { IH, roomOf, ihClear } from '../ihomes.js';
-import { CLUTTER613 } from '../clutter613.js';   // (CLUTTER-613 part 4: `?clutter613=old`)
+import { CLUTTER613 } from '../clutter613.js';
+import { headSpot } from '../head613.js';   // (HEAD-SPREAD: an indoor person's spot at a piece, moved where the head was in it)   // (CLUTTER-613 part 4: `?clutter613=old`)
 import { ISLE_PEOPLE, ISLE_HOME, islePhase, lineState } from '../islandlife.js';
 import '../text/isleslife.js';
 
@@ -73,7 +74,7 @@ export class IslesLife extends ChapterBase {
   spotIn(I) {
     const id = roomOf(I.door), R = this.RG?.built(id), H = IH[id];
     if (!R || !H?.placed) return null;
-    const ph = this.game.physics, out = [];
+    const ph = this.game.physics, out = [], who = Object.keys(INDOOR).find((k) => INDOOR[k] === I);
     for (const name of I.work) {
       const p = H.placed.find((q) => q.name === name);
       if (!p) continue;
@@ -88,7 +89,7 @@ export class IslesLife extends ChapterBase {
         // (nor where a look's prompt is offered: a person ahead of him takes the prompt, Game.findInteractable; the room's
         //  two looks are at its first two pieces, which nobody works at)
         if ((H.looks || []).some((l) => Math.hypot(l.x - x, l.z - z) < 1.6 || Math.hypot(l.at.x - p.x, l.at.z - p.z) < 0.05)) continue;
-        out.push({ x, z, a: p.ry + Math.PI }); break;
+        out.push(headSpot(who, name, { x, z, a: p.ry + Math.PI })); break;   // (HEAD-SPREAD: head613.js)
       }
     }
     if (!out.length) {   // (a free spot of the floor, clear of the pieces, the door's way in and the looks, facing the room)

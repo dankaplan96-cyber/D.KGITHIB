@@ -89,7 +89,7 @@ import { VRELL612, PADRING612 } from './sweep612.js';   // (SUITE-SWEEP-612: Vre
 import { OTRBAR_ROOM, OTRHOTEL_ROOM } from './islandlife.js';
 import { workSpot, workStep, storySig, standsAt } from './workhands.js';
 import { DBRK } from './desertbreak.js';   // (DESERT-BREAK: the step up to a stop's work keeps the feet on the ground: stepTick)
-import { HEAD613B } from './head613.js';   // (HEAD-613 part 2: Gurt's check on the hull, GURT613B)
+import { HEAD613B, headSpot } from './head613.js';   // (HEAD-613 part 2: Gurt's check on the hull, GURT613B)
 
 const A = (x0, z0, x1, z1) => Math.atan2(x1 - x0, z1 - z0);
 // WC-4: the spaceports' state for the chapter in progress (story/index.js Story): derived, never saved
@@ -686,7 +686,7 @@ export function castStops(g, D, m, nav, others = null) {
     // (nor to a stop of somebody else's round: two who use one trough from its two sides stand a body apart)
     const crowds = ws && (g.npcs.some((o) => o.def?.id !== D.id && o.present !== false && !o.dead && (near(o.pos) || near(o.placed))) || (others || []).some(by));
     if (ws && !crowds && nav.walkable(ws.x, ws.z) && !doors.some((d) => Math.hypot(d.x - ws.x, d.z - ws.z) < (d.r || 0.9) + DOOR_CLEAR) && (!nav.planSync || nav.planSync({ x, z }, { x: ws.x, z: ws.z }).ok)) { x = ws.x; z = ws.z; }
-    out.push({ ...s, x, z, a });
+    out.push(headSpot(D.id, s.id, { ...s, x, z, a }));   // (HEAD-SPREAD: a stop whose head was in the thing, moved: head613.js)
   }
   return out;
 }
@@ -738,7 +738,7 @@ export class StoryRounds {
       if (s.mark) return { ...s, x: m.x, z: m.z, a: m.a };
       const o = { ...s, x: s.x + c.x, z: s.z + c.z }, ws = s.act && s.act !== 'stand' ? workSpot(this.game, o.x, o.z, o.a, s.act, { y: this.game.physics.groundAt(o.x, o.z, (ROUND_FLOORS[D.room]?.y ?? 0) + 0.3) }) : null;   // (NO-AIR: at an arm's length from the thing worked at)
       if (ws) { o.x = ws.x; o.z = ws.z; }
-      return o;
+      return headSpot(D.id, s.id, o);   // (HEAD-SPREAD: head613.js)
     });
   }
   update(dt) {

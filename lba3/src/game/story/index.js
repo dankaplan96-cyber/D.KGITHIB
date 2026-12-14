@@ -92,6 +92,7 @@ import { RideService } from '../ride106.js';   // (ORDER-106: the blue strider r
 import { esmerDoors, esmerExit, esmerInteractables, esmerInteract } from './esmer202.js';   // (ESMERBASE-202, the default; ?esmer202=old: the ways into the Esmers' old base under the mesa, its lift and reads)
 import { POPIN, inSight, showing } from '../popin240.js';   // (POPIN-240: one rule for "can he see it"; a person shown in sight fades in; ?popin240=old as before)
 import '../text/common.js';
+import { headMark } from '../head613.js';   // (HEAD-SPREAD: ?headspread=old)
 import { Hints, thingKey, ballKey } from '../hint613.js';   // (FLOW-613: the journal's Hint, a mark by request, the one offer on evidence)
 
 // The story in order. Each chapter has a stable key; saves store the key (flags.chapterKey) as well as the
@@ -402,6 +403,7 @@ export class Story {
       if (p === undefined) p = this.interiors.place(n.def.id);   // (INTERIOR-LIFE: a room's or a port's people out of their chapter, or back)
       if (p === undefined) p = this.citizens.place(n.def.id);   // (WORLD-LIFE: a resident the story takes off the streets, or gives them back)
       if (p === undefined) continue;
+      p = headMark(n.def.id, p, this.cur?.key);   // (HEAD-SPREAD: a mark whose head was in the thing, a moved copy: head613.js)
       // (a walk to an earlier place, below, is over: this placement decides)
       const mv = this.moving?.get(n);
       // (P152: a recast that gives him the very place he is walking to — OnePlace's on a scene change, any refreshCast()
