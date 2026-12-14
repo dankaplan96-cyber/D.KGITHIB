@@ -7809,3 +7809,45 @@ ORDER-152 done as a survey: pictures and a table, no Blender pieces, no code. Br
 - **Not checked:** other times of day, weather or presets; chapter 2's state of these places; the promenade's north
   end, the sea wall from the water, the spaceport deck, the fort and the terraces. The hex values are medians of
   hand-placed patches on screenshots.
+
+## 14.12 (local agent, RTX 4060 desktop): STONEKIT-153
+
+ORDER-153 done as export and pictures only. Nothing is placed in the layout and no code under `src/` or `tests/` changed.
+Branch `local/order-153`.
+
+- **The kit:** `assets/poly/kit153.json` (112 KB), built by `tools/blender/kit153_poly.py`, read with
+  `makeKit('assets/poly/kit153.json', 'kit153')`. 17 pieces, 2,895 triangles in all, each under 600, each with box
+  colliders.
+  - **paving:** `pavingSlabS/M/L` (0.5 × 0.5, 1 × 0.5, 1 × 1; they tile on a 0.5 m grid) 40 each, `kerb` 64,
+    `drainCover` 76.
+  - **walls:** `wallCourse` 326, `wallCorner` 332, `capStone` 128, `buttress` 176.
+  - **quay:** `quayEdge` 94, `mooringStep` 336 (with an iron ring), `bollardBase` 100.
+  - **steps:** `stepsFlight3` 330, `landingBlock` 152.
+  - **boulders:** `boulderS` 76, `boulderM` 294, `boulderL` 291 (moss on its top).
+- **Tones:** STONES-152's A/B/C, measured into vertex colours in the game itself, with grey test tiles on `kitMaterial('stone')`
+  in a new game, at noon, on High, on the RTX 4060.
+  - A `#928d84` and B `#7f7e79` read as `#8A8376` / `#77736B` on a sunlit top.
+  - C `#99948b` is for upright faces: it reads about `#5b564b` lit and `#393733` in shade. A darker C read near black on
+    shaded faces.
+  - Checked back in the square: a tread reads `#77746c`, a cap top `#837e75`, shaded wall faces `#343331` (the house beside
+    them `#383e37`).
+  - Details and the measured curves are in `docs/lba-maturity/KIT-153.md`.
+- **AO:** baked by Cycles in Blender 5.3.1 through the bridge, on the GPU. The log says
+  `compute_device_type=OPTIX ... devices in use: ['NVIDIA GeForce RTX 4060 (OPTIX)']`. Each piece was baked with its tiled
+  neighbours and the ground as occluders, so the joints and crevices are darker. The joints are modelled: 2 cm gaps over a
+  mortar bed.
+- **Load check:** headless Chromium in a fresh context. `src/game/kitpack.js` `makeKit(...).load()` and `piece()` ran for all
+  17 pieces, and each mesh was checked (indices, attribute counts, finite values, unit normals, vertex colours, bounds,
+  tris = `userData.tris` < 600, box colliders). No problems and no page errors. The only warning comes from the characters'
+  shader (`f_lbaRamp`), not from the kit.
+- **Pictures:** `tools/testlab/captures/kit153/sheet.jpg` shows:
+  - each group beside Twinsen, three-quarter and front (`kitreview.html`);
+  - a strip with every piece assembled (paving with kerb and drain, a wall with caps, corner and buttress, the quay,
+    steps to a landing, boulders);
+  - the same strip in the game's own light in the square.
+- **For the cloud:** placement, a switch, and a look in play.
+  - Lone pieces have dark end faces, because they are baked for runs.
+  - Run ends, a corner cap, and a kerb or cap end piece are not in the kit.
+  - The step risers in shade are the darkest surface (`#1e1d1b`).
+- **Not checked:** frame time or any performance number (out of scope); other times of day, weather or presets; the pieces
+  in play.
