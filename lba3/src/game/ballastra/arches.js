@@ -108,7 +108,7 @@ const HORN_DIRS = [Math.PI, -0.35 + Math.PI * 1.5, Math.PI / 2];   // the horns'
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 // CAM-SPREAD (rule J): the washing over the walkway (and the galleries over it) faded to a quarter while it stands between the play camera and
 // Twinsen's chest or head, or in a talk the speaker's head (desert.js AWNING-1212's rule); back up as soon as it doesn't
-const _wfRay = new THREE.Raycaster(), _wfB = new THREE.Vector3();
+const _wfRay = new THREE.Raycaster(), _wfB = new THREE.Vector3(), _wfC = new THREE.Vector3();
 function washFade(mesh, updaters, roomId) {
   const list = Array.isArray(mesh) ? mesh : [mesh], mats = list.map((q) => q.material), F = { f: 1 };
   mesh = list[0];
@@ -122,7 +122,9 @@ function washFade(mesh, updaters, roomId) {
     const G = globalThis.game;
     if (!G?.camera || G.room?.id !== roomId || !G.hero || !mesh.parent?.visible) return;
     const h = G.hero.pos, cam = G.camera.position;
-    let across = cuts(cam, h.x, h.y + 1.0, h.z) || cuts(cam, h.x, h.y + 1.6, h.z);
+    // (and the crown: a cloth's lower edge across the top of his head left it to his outline, the face under it clear)
+    const hj = G.hero.rig?.j?.head, cy = hj ? hj.getWorldPosition(_wfC).y + 0.18 : h.y + 1.85;
+    let across = cuts(cam, h.x, h.y + 1.0, h.z) || cuts(cam, h.x, h.y + 1.6, h.z) || cuts(cam, h.x, cy, h.z);
     const sp = G.state === 'dialog' ? G.speaker : null;
     if (!across && sp && sp !== G.hero && sp.pos) across = cuts(cam, sp.pos.x, sp.pos.y + 1.5, sp.pos.z);
     F.f += ((across ? 0.25 : 1) - F.f) * (1 - Math.exp(-Math.min(dt, 1) * 8));

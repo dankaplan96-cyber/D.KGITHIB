@@ -52,7 +52,8 @@ async function judge(page) {
         const chest = new V(h.x, h.y + 1.0, h.z), head = new V(h.x, h.y + 1.5, h.z);
         const cut = [this.line(chest, list), this.line(head, list)].filter(Boolean), inF = this.inF(chest) || this.inF(head);
         const c = G.camera.position;
-        return { hid: cut.length >= 2 || !inF, part: cut.length === 1, cut, inF, arm: +Math.hypot(c.x - h.x, c.y - h.y - 1.4, c.z - h.z).toFixed(2), cam: [c.x, c.y, c.z].map((v) => +v.toFixed(2)) };
+        const hj = G.hero.rig?.j?.head, crown = new V(h.x, hj ? hj.getWorldPosition(new V()).y + 0.18 : h.y + 1.85, h.z);
+        return { hid: cut.length >= 2 || !inF, part: cut.length === 1, crown: !!this.line(crown, list), cut, inF, arm: +Math.hypot(c.x - h.x, c.y - h.y - 1.4, c.z - h.z).toFixed(2), cam: [c.x, c.y, c.z].map((v) => +v.toFixed(2)) };
       },
     };
   });
@@ -94,7 +95,7 @@ async function partA(mode) {
       __J.fresh(); window.__pt = { x: ox, z: oz };
       const F = [];
       const _d = new (G.camera.position.constructor)();
-      const rec = (ph) => { const j = __J.hero(); G.camera.getWorldDirection(_d); F.push({ ph, hid: j.hid, part: j.part, arm: j.arm, cut: j.cut[0] || '', c: j.cam, yaw: Math.atan2(_d.x, _d.z), pit: Math.asin(Math.max(-1, Math.min(1, _d.y))), w: window.__trace ? (() => { const W = rig.why || {}, C = rig.ch || {}; return Object.entries(W).filter(([k, v]) => typeof v === 'number' ? Math.abs(v) > 1e-3 : v && typeof v !== 'object').map(([k, v]) => k + ':' + (typeof v === 'number' ? +v.toFixed(3) : v)).join(' ') + ' | sw ' + (+(C.sw ?? 0).toFixed(2)) + '>' + (+(C.swGoal ?? 0).toFixed(2)) + ' rise ' + (+(C.rise ?? 0).toFixed(2)) + '>' + (+(C.riseGoal ?? 0).toFixed(2)) + ' want ' + (+(C.want ?? 0).toFixed(2)) + ' solid ' + (rig._solidAt?.(G.camera.position, 0.05) ? 1 : 0) + ' z ' + (h.pos.z - oz).toFixed(2); })() : '' }); };
+      const rec = (ph) => { const j = __J.hero(); G.camera.getWorldDirection(_d); F.push({ ph, hid: j.hid, part: j.part, crown: j.crown, arm: j.arm, cut: j.cut[0] || '', c: j.cam, yaw: Math.atan2(_d.x, _d.z), pit: Math.asin(Math.max(-1, Math.min(1, _d.y))), w: window.__trace ? (() => { const W = rig.why || {}, C = rig.ch || {}; return Object.entries(W).filter(([k, v]) => typeof v === 'number' ? Math.abs(v) > 1e-3 : v && typeof v !== 'object').map(([k, v]) => k + ':' + (typeof v === 'number' ? +v.toFixed(3) : v)).join(' ') + ' | sw ' + (+(C.sw ?? 0).toFixed(2)) + '>' + (+(C.swGoal ?? 0).toFixed(2)) + ' rise ' + (+(C.rise ?? 0).toFixed(2)) + '>' + (+(C.riseGoal ?? 0).toFixed(2)) + ' want ' + (+(C.want ?? 0).toFixed(2)) + ' solid ' + (rig._solidAt?.(G.camera.position, 0.05) ? 1 : 0) + ' z ' + (h.pos.z - oz).toFixed(2); })() : '' }); };
       // walk 4 m (Up)
       I.keys.add('ArrowUp'); for (let i = 0; i < 90 && Math.abs(h.pos.x - (sx + dir * 4)) > 0.2; i++) { G.step(1 / 30); rec('walk'); } I.keys.delete('ArrowUp');
       // turn to face the canal (+z): Classic, Left turns anticlockwise seen from above
@@ -104,23 +105,23 @@ async function partA(mode) {
       // a step toward the water and stand 3 s
       I.keys.add('ArrowUp'); for (let i = 0; i < 8; i++) { G.step(1 / 30); rec('step'); } I.keys.delete('ArrowUp');
       for (let i = 0; i < 90; i++) { G.step(1 / 30); rec('stand'); }
-      const hidW = F.filter((f) => f.ph !== 'stand' && f.hid).length, hidS = F.filter((f) => f.ph === 'stand' && f.hid).length;
+      const hidW = F.filter((f) => f.ph !== 'stand' && f.hid).length, hidS = F.filter((f) => f.ph === 'stand' && f.hid).length, crownS = F.filter((f) => f.ph === 'stand' && !f.hid && f.crown).length;
       let run = 0, best = 0; for (const f of F) { run = f.hid ? run + 1 : 0; best = Math.max(best, run); }
       const cuts = {}; for (const f of F) if (f.hid && f.cut) { const n = f.cut.replace(/@.*/, ''); cuts[n] = (cuts[n] || 0) + 1; }
       const samp = F.filter((f) => f.hid && f.ph === 'stand').map((f) => f.cut).filter((c, i, a) => a.indexOf(c) === i).slice(0, 4);
       const mi = F.reduce((b, f, i) => (f.arm < F[b].arm ? i : b), 0);
       let step = 0, turn = 0, si = 0; for (let i = 1; i < F.length; i++) { const a = F[i - 1], b = F[i]; const st = Math.hypot(b.c[0] - a.c[0], b.c[1] - a.c[1], b.c[2] - a.c[2]); if (st > step) { step = st; si = i; } const dy = Math.abs(Math.atan2(Math.sin(b.yaw - a.yaw), Math.cos(b.yaw - a.yaw))); turn = Math.max(turn, Math.hypot(dy, b.pit - a.pit) * 180 / Math.PI); }
       if (window.__trace) window.__tr = F.map((f, i) => `${i} ${f.ph} arm ${f.arm} cam ${f.c.map((v, k) => (k === 0 ? v - ox : k === 2 ? v - oz : v).toFixed(2))} hid ${f.hid ? 1 : 0} ${f.cut} yaw ${(f.yaw * 57.3).toFixed(1)} pit ${(f.pit * 57.3).toFixed(1)} ${f.w}`);
-      return { si: F[si] ? si + ' ' + F[si].ph : '', zw, step: +step.toFixed(2), turn: +turn.toFixed(1), close: F.filter((f) => f.arm < 2.5).length, minAt: F[mi].ph + '#' + mi, samp, cam: __J.hero().cam.map((v, i) => i === 0 ? +(v - ox).toFixed(2) : i === 2 ? +(v - oz).toFixed(2) : v), x, dir, n: F.length, hidW, hidS, longest: +(best / 30).toFixed(2), minArm: Math.min(...F.map((f) => f.arm)), endArm: F[F.length - 1].arm, cuts, face: +h.angle.toFixed(2), at: [+(h.pos.x - ox).toFixed(2), +(h.pos.z - oz).toFixed(2)] };
+      return { si: F[si] ? si + ' ' + F[si].ph : '', zw, step: +step.toFixed(2), turn: +turn.toFixed(1), close: F.filter((f) => f.arm < 2.5).length, minAt: F[mi].ph + '#' + mi, samp, cam: __J.hero().cam.map((v, i) => i === 0 ? +(v - ox).toFixed(2) : i === 2 ? +(v - oz).toFixed(2) : v), x, dir, n: F.length, hidW, hidS, longest: +(best / 30).toFixed(2), minArm: Math.min(...F.map((f) => f.arm)), endArm: F[F.length - 1].arm, cuts, crownS, face: +h.angle.toFixed(2), at: [+(h.pos.x - ox).toFixed(2), +(h.pos.z - oz).toFixed(2)] };
     }, [o.x, o.z, x, dir, zw]);
     if (process.env.ATRACE) console.log((await ev(() => window.__tr)).join('\n'));
     out.push(r);
-    log(`A ${mode} z ${zw} x ${x} dir ${dir}: step ${r.step} m (${r.si}) turn ${r.turn} deg/frame; hidden walk ${r.hidW} stand ${r.hidS} (of ${r.n} frames) longest ${r.longest}s arm min ${r.minArm} (${r.minAt}, ${r.close} frames < 2.5 m) end ${r.endArm} at ${r.at} cam ${r.cam} ${JSON.stringify(r.cuts)} ${JSON.stringify(r.samp)}`);
+    log(`A ${mode} z ${zw} x ${x} dir ${dir}: step ${r.step} m (${r.si}) turn ${r.turn} deg/frame; hidden walk ${r.hidW} stand ${r.hidS} crown ${r.crownS} (of ${r.n} frames) longest ${r.longest}s arm min ${r.minArm} (${r.minAt}, ${r.close} frames < 2.5 m) end ${r.endArm} at ${r.at} cam ${r.cam} ${JSON.stringify(r.cuts)} ${JSON.stringify(r.samp)}`);
     await ev(() => { game.frame?.(1 / 60, true); game.renderer.render(); });
     await page.screenshot({ path: path.join(CAP, `A-${mode}-z${-zw * 10}-x${x}-${dir > 0 ? 'e' : 'w'}.jpg`), type: 'jpeg', quality: 70 });
   }
   await browser.close();
-  const sum = { frames: out.reduce((s, r) => s + r.n, 0), hidden: out.reduce((s, r) => s + r.hidW + r.hidS, 0), stand: out.reduce((s, r) => s + r.hidS, 0), longest: Math.max(...out.map((r) => r.longest)), spots: out.filter((r) => r.hidS > 0).length, close: out.reduce((s, r) => s + r.close, 0), minArm: Math.min(...out.map((r) => r.minArm)), step: Math.max(...out.map((r) => r.step)), turn: Math.max(...out.map((r) => r.turn)), under: out.filter((r) => r.zw < -30).reduce((s, r) => s + r.hidW + r.hidS, 0), stand296: out.filter((r) => r.zw > -30).reduce((s, r) => s + r.hidS, 0) };
+  const sum = { frames: out.reduce((s, r) => s + r.n, 0), hidden: out.reduce((s, r) => s + r.hidW + r.hidS, 0), stand: out.reduce((s, r) => s + r.hidS, 0), longest: Math.max(...out.map((r) => r.longest)), spots: out.filter((r) => r.hidS > 0).length, close: out.reduce((s, r) => s + r.close, 0), minArm: Math.min(...out.map((r) => r.minArm)), step: Math.max(...out.map((r) => r.step)), turn: Math.max(...out.map((r) => r.turn)), under: out.filter((r) => r.zw < -30).reduce((s, r) => s + r.hidW + r.hidS, 0), stand296: out.filter((r) => r.zw > -30).reduce((s, r) => s + r.hidS, 0), crown: out.reduce((s, r) => s + r.crownS, 0) };
   log(`MEASURE A ${mode}: ${JSON.stringify(sum)}`);
   return sum;
 }
