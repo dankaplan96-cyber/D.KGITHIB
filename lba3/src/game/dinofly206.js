@@ -42,6 +42,7 @@ import { dinoflyModel, dinoflyPose, dinoflyHarnessed } from './dinofly.js';
 import { VC, pm } from './kit.js';
 import { t } from './i18n.js';
 import './text/dinofly206.js';
+import { POLY_RETRY, jsonRetry } from './fetchretry.js';
 
 const Q = (() => { try { return new URLSearchParams(globalThis.location?.search || '').get('dinofly206') || ''; } catch { return ''; } })();
 export const DF206 = Q !== 'old' && Q !== '0';   // (the user approved 30.11: the default; ?dinofly206=old the game before)
@@ -49,7 +50,12 @@ export const DF206 = Q !== 'old' && Q !== '0';   // (the user approved 30.11: th
 // (the harness's model, 96 KB, fetched with this module when the flights are on)
 const RIDE106 = (() => { try { const v = new URLSearchParams(globalThis.location?.search || '').get('ride106') || ''; return v !== 'old' && v !== '0'; } catch { return true; } })();
 let HARNESS = null;
-if (DF206 && RIDE106 && typeof fetch === 'function') fetch('assets/poly/dinofly_harness.json').then((r) => (r.ok ? r.json() : null)).then((j) => { HARNESS = j; }).catch(() => {});
+// (POLY-RETRY, row 356: asked for again if its request fails (fetchretry.js); each flight builds its Dino-Fly afresh
+//  (FLYER.build), so a file that comes late is worn from the next flight on. ?polyretry=old: one request)
+if (DF206 && RIDE106 && typeof fetch === 'function') {
+  if (POLY_RETRY) { const got = (j) => { if (j && !HARNESS) HARNESS = j; }; jsonRetry('assets/poly/dinofly_harness.json', { late: got }).then(got); }
+  else fetch('assets/poly/dinofly_harness.json').then((r) => (r.ok ? r.json() : null)).then((j) => { HARNESS = j; }).catch(() => {});
+}
 
 const PI = Math.PI;
 const $ = (s) => document.querySelector(s);

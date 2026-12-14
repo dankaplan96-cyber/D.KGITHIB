@@ -1086,7 +1086,8 @@ export class NPC extends Actor {
     //  small pieces that tell them apart: npckit179.js)
     super(game, def.char ? createCharacter(def.char, def.colors || dressVariant(def.char, def.dress)) : createHumanoid(def.look), def.x, def.z, (def.char && LOOKS[def.char]?.radius) || 0.45);
     this.def = def;
-    if (def.kit) attachKit(this.rig, def.kit, def.char + (def.scale || ''));
+    // (POLY-RETRY: a stand-in's kit is measured on the stand-in's body: kept apart from the model's, `#s`)
+    if (def.kit) attachKit(this.rig, def.kit, def.char + (def.scale || '') + (this.rig.standIn ? '#s' : ''));
     this.name = def.name;
     this.bodyR = def.char ? contactRadius(def.char, this.rig.root.scale.x * (this.rig.girth512 || 1)) : 0.45;   // (SOLID-NPC: Hero.keepApart)
     this.track = def.track ? new TrackRunner(def.track) : null;
@@ -1097,6 +1098,32 @@ export class NPC extends Actor {
     this.present = true;
     this.rig.plantIfFits();   // (ANIM-POLISH-3: the stance foot held in the walk, two-step stops, stepping turns: Rig._plant)
     workHands(game, this);    // (NO-AIR: a working hand is put on what stands there: workhands.js)
+  }
+  // POLY-RETRY (row 356): built in the stand-in while its model was not loaded, built again in the model once it came
+  // (Game.rebodyLate, in play only): the same look, colours and kit, in the same place, pose and facing; what it carries
+  // taken up again; the old body taken out of the scene
+  rebody() {
+    const g = this.game, old = this.rig, d = this.def;
+    if (!d.char) return false;
+    const rig = createCharacter(d.char, d.colors || dressVariant(d.char, d.dress));
+    if (rig.standIn) return false;   // (still not loaded)
+    if (d.kit) attachKit(rig, d.kit, d.char + (d.scale || ''));
+    // (a resident's own tint and size, as its constructor gives them: walkers.js Resident)
+    if (this.ambient) { if (d.tint && rig.mesh?.material?.color) rig.mesh.material.color.set(d.tint); if (d.scale) rig.root.scale.multiplyScalar(d.scale); }
+    const carry = this.carrying ?? null;
+    if (carry && this.carrySet) this.carrySet(null);
+    for (const k of ['handsFree', 'noFidget', 'lookAt', 'standFor']) if (k in old) rig[k] = old[k];
+    rig.root.visible = old.root.visible;
+    (old.root.parent || g.scene).add(rig.root); old.root.parent?.remove(old.root);
+    this.rig = rig;
+    this.bodyR = contactRadius(d.char, rig.root.scale.x * (rig.girth512 || 1));
+    rig.plantIfFits();
+    workHands(g, this);
+    if (old.anim) rig.play(old.anim);
+    if (carry && this.carrySet) this.carrySet(carry);
+    this.sync();
+    g._acWarm = true;
+    return true;
   }
   setPresent(on) {
     this.present = on;

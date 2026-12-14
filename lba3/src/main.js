@@ -10,7 +10,7 @@ import { LS } from './engine/lightspec.js';   // (LIGHTING-SPEC: ?light=new; off
 import { C168 } from './game/chars168.js';   // (CHARS-168: ?chars168=new; off, nothing)
 import { fitRoomDepth, restoreRoomDepth } from './engine/roomdepth.js';   // (FLICKER-142)   // (DEPTH-LOOK: ?depth= candidates, off by default)
 import { loadBake } from './engine/sculpt.js';
-import { preloadCharacters } from './game/characters.js';
+import { preloadCharacters, LATE_POLYS } from './game/characters.js';
 import { Environment } from './engine/environment.js';
 import { W260 } from './engine/water260.js';   // (WATER-260, ?water260=1 only)
 import { Weather, weatherEnabled } from './game/weather.js';
@@ -44,6 +44,7 @@ const LOAD613 = typeof location === 'undefined' || !/[?&]perf613load=old\b/.test
 // AUTO-316 (the user, 3.12: "cancel Auto; I want the default to be Balanced"): Graphics has no Auto chip, a new player starts on
 // Balanced, and one time everyone still on Auto moves to Balanced (a preset picked by hand stays). `?auto316=old`: Auto as before.
 const AUTO316 = typeof location === 'undefined' || !/[?&]auto316=old\b/.test(location.search);
+const PAUSEHUSH = typeof location === 'undefined' || !/[?&]pausehush=old\b/.test(location.search);   // (PAUSE-HUSH: in setState)
 import { ShadowCull, cellFor, MIN_PX } from './engine/shadowcull.js';
 import { DrawBatch, warmLayers, runFor, LOOK613 } from './engine/drawbatch.js';
 import { hourLook } from './engine/lightlamps.js';   // (PERF-RESEARCH-613 §13: the lamps' glass by the hour before a return's batches)
@@ -1100,6 +1101,13 @@ class Game {
   // NOTCHES-275: no chamfer by a door the story offers (physics.js unfillNear: within its trigger and 0.4 m); after each
   // area's build and once the story is up
   unfillDoors() { try { this.physics.unfillNear(this.story.doors()); } catch (e) { console.warn('unfillDoors', e); } }
+  // POLY-RETRY (row 356; characters.js LATE_POLYS): models that came after their people were built in the stand-in: each
+  // such person built again in the model (NPC.rebody), between frames of play (never in a talk or a film)
+  rebodyLate() {
+    const names = new Set(LATE_POLYS.splice(0)), wait = new Set();
+    for (const n of this.npcs) if (n.rig?.standIn && names.has(n.rig.standIn)) { if (n.talking || n.listenTo) wait.add(n.rig.standIn); else n.rebody?.(); }
+    if (wait.size) setTimeout(() => LATE_POLYS.push(...wait), 1000);   // (one in a conversation: a second later)
+  }
   // the cast of an area just built: NPCs that waited for its spots go there, its enemies are made
   addActors() {
     this._acWarm = true;   // (ARM-COST: their body profiles, ahead of their first poses)
@@ -2105,6 +2113,15 @@ class Game {
     if (s !== 'play') { this.targeting?.hide(); this._swapT = -1; }   // (a swap key held into a dialogue never acts after it)
     this.hud?.busy(s !== 'play');
     this.audio?.hold?.(s === 'pause' || s === 'map' || s === 'inventory');   // (LBA3-SOUND: a fight's music waits under a menu)
+    // PAUSE-HUSH (the owner, 14.12: "P opens the menu: it should also stop the music and hold the game until I return"):
+    //  the pause menu (and the journal opened from it) holds all sound where it was, the way a film's pause does
+    //  (PAUSE-FADE: a 20 ms fade, then the context suspended); Resume brings it back from the same place. A film's own
+    //  pause keeps its own hold (cinematic.js). `?pausehush=old`: the music plays on under the menu
+    if (PAUSEHUSH && this.audio) {
+      const hush = !this.cine && (s === 'pause' || (s === 'inventory' && was === 'pause'));
+      if (hush && !this.audio.pauseHeld) { this.audio.babble?.hush?.(); this.audio.pauseHeld = true; this.audio.suspendSoftly?.(); }
+      else if (!hush && this.audio.pauseHeld) { this.audio.pauseHeld = false; this.audio.resumeSoftly?.(); }
+    }
     // (TESTER-FIXES, the desktop's 68.1 picture 06: in the talk shot with Zoé the garden fence between the lens and him drew
     //  his arm and sleeve see-through. The see-through silhouette shows him behind walls in play; a talk's, a shop's or a
     //  scene's shot frames him on purpose: off there. Its one material, shared by all his bodies; the story's own per-mesh
@@ -4342,7 +4359,7 @@ class Game {
       this.occluders(dt);
     } else switch (this.state) {
       case 'title': case 'loading': this.titleCamera(dt); this.menuNav(); break;
-      case 'play': this.updatePlay(dt); break;
+      case 'play': if (LATE_POLYS.length && !this.cine) this.rebodyLate(); this.updatePlay(dt); break;
       case 'dialog':
         if (input.pressed('pause')) { this.pause(); break; }   // (P172: the menu over a talk; Resume returns to it)
         this.hud.updateDialog(dt);

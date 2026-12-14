@@ -30,6 +30,7 @@
 //   view: { planet: '#rrggbb' } the colour of the planet whose limb shows low in the windows
 import * as THREE from 'three';
 import { Kit, MAT, rbox, cyl, torus, lathe, sphere } from './props.js';
+import { POLY_RETRY, jsonRetry } from './fetchretry.js';   // (POLY-RETRY: the cabin's file asked for again)
 
 const W = 6.2, L = 6.2, H = 2.4, ROOF = 0.55;   // inner width, length, wall height; the shell's rise over the walls
 
@@ -57,7 +58,12 @@ function viewTexture(planet) {
 // worked into the colours (warm from the ceiling, cool off the screens): ONE unlit mesh. The window views, the engine's
 // glass column and its glow stay here (they move). Fetched at load; `?shuttle102=old`: the square cabin before.
 const CAB102 = { on: !/[?&]shuttle102=old\b/.test(typeof location !== 'undefined' ? location.search : ''), P: null };
-if (CAB102.on && typeof fetch !== 'undefined') fetch('assets/poly/shipcabin.json').then((r) => (r.ok ? r.json() : null)).then((P) => { CAB102.P = P; }).catch(() => {});
+// (POLY-RETRY, row 356: asked for again if its request fails (fetchretry.js); the cabin is built afresh for each journey,
+//  so a file that comes late is the cabin from the next journey on. ?polyretry=old: one request)
+if (CAB102.on && typeof fetch !== 'undefined') {
+  if (POLY_RETRY) { const got = (P) => { if (P && !CAB102.P) CAB102.P = P; }; jsonRetry('assets/poly/shipcabin.json', { late: got }).then(got); }
+  else fetch('assets/poly/shipcabin.json').then((r) => (r.ok ? r.json() : null)).then((P) => { CAB102.P = P; }).catch(() => {});
+}
 function buildCabin102(view) {
   const P = CAB102.P, S = P.spots, group = new THREE.Group(); group.name = 'shipCabin';
   const own = [];

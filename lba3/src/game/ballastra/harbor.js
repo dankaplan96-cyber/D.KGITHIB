@@ -66,6 +66,7 @@ import { quiet613 } from '../doors613.js';
 import { geo613, mat613 } from '../props613.js';   // (VEHICLES-141: the cargo barge, the working skiffs, the herb rafts; ?vehicles141=old: the code-built ones)
 import { KEY141 } from '../vehicles141.js';
 import { BPOLISH } from './bpolish.js';   // (DOORS-613: the drawn doors that said nothing get a prompt and a line)
+import { STALL_SPREAD } from '../awningfade.js';   // (STALL-SPREAD, row 355: the customs hatch's shelf)
 
 export { BALLASTRA };
 export const HARBOR_AT = BALLASTRA_AT.ballastra;
@@ -488,7 +489,16 @@ export function* buildBallastraSteps(scene, physics) {
     cols(p.cols);
     // the hatch's counter shelf, its striped awning, the tally slate, a cargo balance beside it
     p.add(cached('blhutcounter', () => bbox(1.7, 0.08, 0.5, 0.02, 1)), BM.timber(), -0.3, 0.95, HUT.s / 2 + 0.2);
-    p.add(cached('blhutaw', () => { const g = new THREE.PlaneGeometry(2.0, 0.9, 6, 1); g.rotateX(-1.1); return g; }), pm('#ffffff', 0.9, { map: ctex('blawT', 64, 64, (x, W) => { for (let i = 0; i < 4; i++) { x.fillStyle = i % 2 ? '#f2ead6' : '#5f9a86'; x.fillRect((i * W) / 4, 0, W / 4, W); } }), side: THREE.DoubleSide }), -0.3, 2.05, HUT.s / 2 + 0.35);
+    // (STALL-SPREAD, row 355, row 80's cause: walked up to the hatch he stood against the wall, his head 22 cm up through
+    //  the striped awning (its front edge 1.85 m, 0.75 m out). The shelf, which had no collider, is solid now to its own
+    //  front edge, 0.45 m out: there his head clears the awning's edge (the customs keeper stands 0.9 m out, outside it).
+    //  ?stallspread=old: as before)
+    //  That left his head (leaning in) 8 cm in the awning's front edge: the awning is 0.18 m shorter out from the wall (its
+    //  top edge where it was, its front edge 1.93 m, 0.59 m out) and the shelf's box 5 cm deeper (0.5 m out, he stands 0.9 m
+    //  out; the customs keeper's body, 0.9 m out, clear of it by 0.1 m): it clears his head by 5 cm or more
+    if (STALL_SPREAD) { p.box(-0.3, HUT.s / 2 + 0.225, 0.85, 0.275, 0.99); cols(p.cols.slice(-1)); }
+    const AWD = STALL_SPREAD ? 0.72 : 0.9, awc = (0.9 - AWD) / 2;   // (the shorter awning about the same top edge: its middle moved up the slope)
+    p.add(cached('blhutaw' + (STALL_SPREAD ? 's' : ''), () => { const g = new THREE.PlaneGeometry(2.0, AWD, 6, 1); g.rotateX(-1.1); return g; }), pm('#ffffff', 0.9, { map: ctex('blawT', 64, 64, (x, W) => { for (let i = 0; i < 4; i++) { x.fillStyle = i % 2 ? '#f2ead6' : '#5f9a86'; x.fillRect((i * W) / 4, 0, W / 4, W); } }), side: THREE.DoubleSide }), -0.3, 2.05 + awc * Math.cos(1.1), HUT.s / 2 + 0.35 - awc * Math.sin(1.1));
     p.add(cached('blhutslate', () => bbox(0.7, 0.9, 0.04, 0.02, 1)), pm('#2e3436', 0.8), 1.05, 1.4, HUT.s / 2 + 0.04);
     p.add(cached('blhutbell', () => lathe([[0.001, 0], [0.13, 0], [0.1, 0.05], [0.06, 0.18], [0.001, 0.2]], 10)), BM.bronze(), 0.55, 1.9, HUT.s / 2 + 0.3);
   }

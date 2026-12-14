@@ -28,6 +28,7 @@ import { loadProps134, props134 } from './props134.js';
 import { NATURE142_KIT } from './nature142.js';
 import { makeKit } from './kitpack.js';
 import { CLUTTER613 } from './clutter613.js';   // (CLUTTER-613 part 6: `?clutter613=old`)
+import { STALL_SPREAD, awningFade } from './awningfade.js';   // (STALL-SPREAD, row 355: the market stalls below; ?stallspread=old none of it)
 
 export const P68S7 = typeof location === 'undefined' || !/[?&]p68s7=old\b/.test(location.search);
 export const S7_ON = P68S7 && P68S6;   // (stage 6's switch already asks for every stage before it)
@@ -137,9 +138,25 @@ export function dressS7({ gy, col, clear, offPath, stops = [], ox = 0, oz = 0 })
     // a market stall, the island's own (kit 146: stallLarge 3 m, stallSmall 2 m; posts, a counter with a shelf under it, a
     // striped awning; its colliders the placer's): the goods on the counter, the keeper behind it, the buyers before it.
     // Front: local +z
+    // (STALL-SPREAD, row 355; VISUAL-SPREAD's Brosk row: Brosk's layout, the keeper behind the counter. A runtime probe
+    //  (tests/stall-spread.mjs): in a talk with the keeper the canvas stood between the play camera and Twinsen or the
+    //  keeper, and a running jump carried him over the 0.9 m counter, his head through the canvas, among the keeper's
+    //  things. The canvas (the piece's cloth: canvas and valance) is a mesh of its own with a material of its own, faded as
+    //  Brosk's (awningfade.js): one draw more a stall. A second box on the counter's footprint reaches to just under the
+    //  canvas (its valance's teeth 1.89 m at the front, the cloth 2.1 m over the counter's front edge): no jump crosses.
+    //  Its front 0.2 m out from the counter's, under the valance (0.29 m out): walked up to the counter his head stopped in
+    //  the valance's teeth, 2 to 10 cm in; now it clears them by 10 cm or so (5 cm or more with his idle's sway).
+    //  Over the counter's front half only: from the keeper's side the first solid is still the kit's own 0.9 m box, the
+    //  height the keeper's work at the counter is fitted to (workhands.js workSpot). ?stallspread=old: as before)
+    const bake = STALL_SPREAD ? (m) => {
+      const c = m.children.find((o) => /\.cloth$/.test(o.name)); if (!c) return;
+      c.userData.keep = true; c.material = c.material.clone(); c.name = 'p68stallAwning';
+      if (state.fadeR) awningFade(c, state.fadeR.updaters, { room: 'p68', head: true, mid: true }); else (state.awnings ||= []).push(c);
+    } : null;
     const stall = (key, x, z, ry, size, goods, seed) => {
       const at = frame(x, z, ry), y = gy(x, z), r = rng(seed), big = size === 'large', hw = big ? 1.5 : 1.0;
-      const S = kitP(big ? 'k146stallLarge' : 'k146stallSmall', x, z, ry), c = S.spot('counter'), top = c[1], on = (lx, lz) => at(lx, lz);
+      const S = kitP(big ? 'k146stallLarge' : 'k146stallSmall', x, z, ry, bake ? { bake } : {}), c = S.spot('counter'), top = c[1], on = (lx, lz) => at(lx, lz);
+      if (STALL_SPREAD) { const [bx, bz] = at(0, 0.405); col({ type: 'box', x: bx, z: bz, hw, hd: 0.285, rot: ry, top: y + 1.95, noStand: true, seeThrough: true }); }
       if (goods === 'bread') {
         for (let k = 0; k < 3; k++) kitP('k146breadBasket' + k, ...on(-0.95 + k * 0.95, 0.12), ry + (r() - 0.5) * 0.4, { y: top, col: false });
       } else if (goods === 'greens') {
@@ -426,6 +443,7 @@ export function dressS7({ gy, col, clear, offPath, stops = [], ox = 0, oz = 0 })
   const FOG = { near: 1.6, far: 1.22 }, FOG7 = typeof location === 'undefined' || !/[?&]p68s7fog=old\b/.test(location.search);
   const life = ({ R }) => {
     let done = false;
+    if (STALL_SPREAD && R.updaters) { state.fadeR = R; for (const c of (state.awnings || []).splice(0)) awningFade(c, R.updaters, { room: 'p68', head: true, mid: true }); }   // (STALL-SPREAD: the market's canvases)
     const cull = S7B_ON && R.group ? coverCull(R.group) : null;   // (stage 7b: the ground cover's far cells left out, principal68s7b.js)
     if (cull) R.p68s7b = { ...(R.p68s7b || {}), cull };   // (a fixed camera's picture runs it for its own camera: tools/p68-s3-shots.mjs)
     return () => {
