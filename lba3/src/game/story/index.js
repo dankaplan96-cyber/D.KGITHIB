@@ -90,7 +90,7 @@ import { DinoFlyService } from './dinofly206.js';
 import { DomeService } from './dome209.js';
 import { RideService } from '../ride106.js';   // (ORDER-106: the blue strider ridden on Desert Island; ?ride106=old: none)   // (DINOFLY-206: the Dino-Fly's played flight; ?dinofly206=1 only)
 import { esmerDoors, esmerExit, esmerInteractables, esmerInteract } from './esmer202.js';   // (ESMERBASE-202, the default; ?esmer202=old: the ways into the Esmers' old base under the mesa, its lift and reads)
-import { POPIN, inSight, showing } from '../popin240.js';   // (POPIN-240: one rule for "can he see it"; a person shown in sight fades in; ?popin240=old as before)
+import { POPIN, inSight, showing, ROOMSIGHT } from '../popin240.js';   // (POPIN-240: one rule for "can he see it"; a person shown in sight fades in; ?popin240=old as before)
 import '../text/common.js';
 import { headMark } from '../head613.js';   // (HEAD-SPREAD: ?headspread=old)
 import { Hints, thingKey, ballKey } from '../hint613.js';   // (FLOW-613: the journal's Hint, a mark by request, the one offer on evidence)
@@ -702,7 +702,10 @@ export class Story {
   seen(p) {
     const c = this.game.camera; if (!c) return false;
     const y = p.y ?? this.game.physics.groundAt(p.x, p.z);
-    if (POPIN.on) return inSight(this.game, p.x, y, p.z, 1.2, 70);   // (POPIN-240: the one rule, with the story walks' 70 m kept: behind cover is out of sight too)
+    // (ROOMSIGHT-1412: a room's camera looks in from about 90 m with a long lens, so the 70 m cap had no one in a room ever
+    //  seen: Arthur's walk to the front door after his hook talk was cut and he stood at the pond at once. In a room, no cap)
+    const room = ROOMSIGHT && this.game.room && !this.game.room.outdoor;
+    if (POPIN.on) return inSight(this.game, p.x, y, p.z, 1.2, room ? Infinity : 70);   // (POPIN-240: the one rule, with the story walks' 70 m kept: behind cover is out of sight too)
     _sv.set(p.x, y + 0.9, p.z);
     if (c.position.distanceTo(_sv) > 70) return false;
     c.updateMatrixWorld(); _sm.multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse); _sf.setFromProjectionMatrix(_sm);

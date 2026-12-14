@@ -60,6 +60,10 @@ export const WALL_SHUT = 0.1, WALL_OPEN = 0.9;
 // round, as _push does (below, at overlapAt)
 export const PHYSGRAZE = typeof location === 'undefined' || !/[?&]physgraze=old\b/.test(location.search);
 export const WATER_FLOOR = -0.35; // deeper than this counts as sea (blocked)
+// WADE-1412 (the owner, 14.12, a photo of Citadel's clear shallows: "in shallow water like here Twinsen can and should
+// walk"): an actor may carry its own `wadeFloor` (the hero, outdoors: actors.js Hero), deeper than WATER_FLOOR; the sea
+// stops it only below that. Everyone else as before.
+const seaFloor = (actor) => actor.wadeFloor ?? WATER_FLOOR;
 export const MAX_SLOPE = 1.1;     // steepest walkable terrain (rise / run)
 export const BLOCK_LOW = 0.12;   // a `block` collider lower than this over the feet is stepped over (it is under them)
 export const STAND_SLOPE = MAX_SLOPE * 1.35;   // steepest terrain he stands on (steeper: he slides, steepAt)
@@ -700,7 +704,7 @@ export class Physics {
   // (GC-STREET: a method, not a closure made at every move; the ground asked without groundInfo's object)
   _tryMove(actor, p, nx, nz) {
     const g = this._ground(nx, nz, p.y), brick = this._brick;
-    if (g < WATER_FLOOR && !brick && !actor.canSwim) return false; // (a floor or stairs below sea level are not sea)
+    if (g < seaFloor(actor) && !brick && !actor.canSwim) return false; // (a floor or stairs below sea level are not sea)
     if (this._stairWall && !this._inStairWall(p.x, p.z, p.y)) return false;   // (STAIRBACK-613: a flight's back or side is a wall)
     const rise = g - p.y;
     if (actor.onGround) {
@@ -760,7 +764,7 @@ export class Physics {
     }
     if (deep <= 0.05) return false;
     const g = this._ground(nx, nz, p.y), brick = this._brick;
-    if ((g < WATER_FLOOR && !brick && !actor.canSwim) || g - p.y > STEP_UP) return false;
+    if ((g < seaFloor(actor) && !brick && !actor.canSwim) || g - p.y > STEP_UP) return false;
     if (this._stairWall && !this._inStairWall(p.x, p.z, p.y)) return false;   // (STAIRBACK-613)
     return !this.steepAt(nx, nz, p.y);
   }

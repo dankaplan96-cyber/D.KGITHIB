@@ -31,6 +31,12 @@ import * as THREE from 'three';
 
 const Q = typeof location !== 'undefined' ? location.search : '';
 // (fades, deferred: counts for the tests; calls, ms: inSight's own, `measure` on: tests/popin240.mjs)
+// ROOMSIGHT-1412 (the owner, 14.12: "I talked with Arthur in the house and he teleported outside"; and chapter 2's
+// well: "the people talking to Twinsen vanish"): in a room the camera looks in through the wall it cuts away, so the line
+// from the lens to anyone inside crossed that wall's collider and they read as "behind cover", out of sight: a story
+// walk (Story.walkOn / stepMoves) then put them on their new place at once, in plain view. In a room (not an outdoor
+// one) the cover test is not asked: in the view is in sight. `?roomsight=old`: as before.
+export const ROOMSIGHT = !/[?&]roomsight=old\b/.test(Q);
 export const POPIN = { on: !/[?&]popin240=old\b/.test(Q), FADE_T: 0.3, EDGE: 0.75, fades: 0, deferred: 0, measure: false, calls: 0, sights: 0, ms: 0 };
 if (typeof window !== 'undefined') window.__popin240 = POPIN;
 
@@ -64,6 +70,7 @@ function sight(g, x, y, z, r, cap) {
   // (behind cover: both the head and the chest hidden from the lens)
   const P = g.physics;
   if (POPIN.measure) POPIN.sights++;
+  if (ROOMSIGHT && g.room && !g.room.outdoor) return true;   // (ROOMSIGHT-1412: the cut-away wall is no cover)
   if (P && !P.lineOfSight(c.x, c.y, c.z, x, y + 1.5, z) && !P.lineOfSight(c.x, c.y, c.z, x, y + 0.9, z)) return false;
   return true;
 }
