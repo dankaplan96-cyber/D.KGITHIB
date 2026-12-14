@@ -99,7 +99,7 @@ export class IslesLife extends ChapterBase {
       for (let lx = F.LX + 2.2; lx <= F.RX - 0.6 && !out.length; lx += 0.3) for (let lz = F.BZ + 0.6; lz <= F.FZ - 0.6 && !out.length; lz += 0.3) {
         const x = F.cx + lx, z = F.cz + lz;
         if (ph.blockedAt(x, z, 0.3, 0.35) || (CLUTTER613 && !ihClear(id, x, z, 0.1)) || (H.looks || []).some((l) => Math.hypot(l.x - x, l.z - z) < 1.6)) continue;
-        out.push({ x, z, a: Math.PI });
+        out.push(headSpot(who, 'floor', { x, z, a: Math.PI }, fits));   // (HEAD-SPREAD: facing the back wall 0.6 m off, a bend put the head in it: head613.js)
       }
       // (CLUTTER-613 part 4: the last resort was the room's middle, which in a small room stands in a gap between two
       //  pieces and shuts the floor behind it (Rudd, Under-gas, chapters 8-9); it is the clear floor nearest a wall, out of

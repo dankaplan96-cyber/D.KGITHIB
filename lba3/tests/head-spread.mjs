@@ -193,6 +193,7 @@ async function boot(old, areas) {
       if (r._wh) { r._wh.plans?.clear(); r._wh.sig = -1; }
       WH.lookAhead?.(G, s.x, 0, s.z, s.a);
       r.rig.play('idle'); r.rig.update(dt, 0);
+      r.wk = undefined; r.wkTry = false; r._onSlot = false; s._st = null;   // (as on a first arrival: no step in left from the pose's run, nor known from a visit)
       r.ri = i; r.pos.set(s.x, G.physics.groundAt(s.x, s.z, r.groundHint(s.x, s.z)), s.z); r.angle = r.targetAngle = s.a; r.sync(); r.arrived(s, true);
       const ha = s.a + 2.2, hx = s.x + Math.sin(ha) * 3.4, hz = s.z + Math.cos(ha) * 3.4, hy = G.physics.groundAt(hx, hz, r.pos.y + 0.5);
       const hold = () => { h.pos.set(hx, hy, hz); h.angle = Math.atan2(s.x - hx, s.z - hz); h.onGround = true; h.vy = 0; };
@@ -207,7 +208,7 @@ async function boot(old, areas) {
         const d = HC.clip(r, T).d; clip = Math.max(clip, d); if (k * dt >= 1.5) held = Math.max(held, d);
         anims.add(r.rig.anim + (r.rig.standFor ? '!' : ''));
         if (k * dt >= 1.5 && r.rig.standFor === work) stood = true;
-        if (window.DIAG && k % 10 === 0) trail.push([k, +r.pos.x.toFixed(3), +r.pos.z.toFixed(3), +r.angle.toFixed(2), r.state || r.mode || '', r.wk ? JSON.stringify(r.wk) : String(r.wk), r.rig.anim, +d.toFixed(2)].join(' '));
+        if (window.DIAG && (k < 25 || k % 10 === 0)) { let nb = null; for (const o of G.npcs) if (o !== r && o.present !== false && o.pos) { const e = Math.hypot(o.pos.x - r.pos.x, o.pos.z - r.pos.z); if (!nb || e < nb[1]) nb = [o.def?.id, +e.toFixed(2)]; } trail.push([k, +r.pos.x.toFixed(3), +r.pos.z.toFixed(3), +r.angle.toFixed(2), r.st || '', r.wk ? `wk(${r.wk.x.toFixed(2)},${r.wk.z.toFixed(2)} in ${(+r.wk.in).toFixed(2)} go ${r.wk.go})` : String(r.wk), 'try ' + !!r.wkTry, r.rig.anim, 'sf ' + (r.rig.standFor || '-'), 'why ' + (r._wh?.why || '-'), 'st ' + (s._st ? JSON.stringify({ need: s._st.need, m: s._st.m && [+s._st.m.x.toFixed(2), +s._st.m.z.toFixed(2)] }) : '-'), 'nb ' + nb, +d.toFixed(2)].join(' ')); }
         if (k >= N - 30 && k % 8 === 0) gaps.push(CT.handGap(r, 'R', CT.roots(), 0.8).d ?? 0.8);
       }
       gaps.sort((a, b) => a - b);
@@ -231,10 +232,22 @@ async function boot(old, areas) {
         if (c.room && !HS2.fitsIn(c.room, x, z)) continue;   // (an indoor person's spot: story/isleslife.js spotIn's own tests)
         if (++tried > (HS2.tries || 160)) break;
         const r = HS2.pose({ ...c, x, z, a: c.a + k.t });
-        if (!r.stood && r.held <= 0.02 && (r.gap == null || r.gap <= 0.05 || (o0.gap != null && r.gap <= o0.gap + 0.005))) ok.push({ b: k.b, s: k.sd, t: k.t, held: r.held, clip: r.clip, gap: r.gap });
+        if (!r.stood && r.held <= 0.02 && (r.gap == null || r.gap <= 0.05 || (o0.gap != null && r.gap <= o0.gap + 0.005))) {
+          // (a round's stop: then as the game plays it, the real stop moved for the run and put back. Taken only where the
+          //  game keeps him on it — no step in to the thing, no shove off by a neighbour — with the head out and the hand on)
+          let pl = null;
+          if (c.step) {
+            const n = G.npcs.find((q) => q.def.id === c.who), st = n.stops.find((q) => q.id === c.stop), keep = { x: st.x, z: st.z, a: st.a };
+            Object.assign(st, { x, z, a: c.a + k.t }); pl = HS2.play(c); Object.assign(st, keep); delete pl.trail;
+            const off = Math.hypot(pl.pos[0] - x, pl.pos[1] - z);
+            if (pl.stood || pl.held > 0.02 || off > 0.08 || (pl.gap != null && pl.gap > 0.05)) { HS2.rejected = (HS2.rejected || 0) + 1; continue; }
+            pl.off = +off.toFixed(3);
+          }
+          ok.push({ b: k.b, s: k.sd, t: k.t, held: r.held, clip: r.clip, gap: r.gap, ...(pl ? { play: pl } : {}) });
+        }
         if (ok.length >= (HS2.tries ? 40 : 12)) break;
       }
-      return { tried, ok: ok.sort((p, q) => p.clip - q.clip || (p.b + Math.abs(p.s) + Math.abs(p.t)) - (q.b + Math.abs(q.s) + Math.abs(q.t))).slice(0, 8) };
+      return { tried, playRejected: HS2.rejected || 0, ok: ok.sort((p, q) => p.clip - q.clip || (p.b + Math.abs(p.s) + Math.abs(p.t)) - (q.b + Math.abs(q.s) + Math.abs(q.t))).slice(0, 8) };
     };
     return { npcs: G.npcs.length, headspread: HS.HEADSPREAD ?? null };
   }, [areas, !!process.env.DIAG]);
@@ -275,12 +288,12 @@ const measure = async (old) => {
         // (a round's stop, also as the game plays it: tests/gar613.mjs PROBE's way — the resident put on the stop as it
         //  arrives, the game stepped 4 s with the hero by; the step in, the hands' layer and the head's lift all the game's)
         if (s.step && !SEARCH.includes(c.k)) o.play = HS2.play(s);
-        if (window.DIAG && c.room) { const q = (p) => p && { x: +(+p.x).toFixed(3), z: +(+p.z).toFixed(3), a: +(+p.a).toFixed(3), anim: p.anim }; let f = null; try { f = q(G.story.islife.place(who)); } catch (e) { f = String(e); } o.dbg = { placed: q(n.placed), fresh: f, room: game.room?.id, hook: HS.HEADSPREAD }; }
+        if (window.DIAG && c.room) { const q = (p) => p && { x: +(+p.x).toFixed(3), z: +(+p.z).toFixed(3), a: +(+p.a).toFixed(3), anim: p.anim }; let f = null, mv = null; try { f = q(game.story.islife.place(who)); } catch (e) { f = String(e); } try { const P = n.placed, piece = window.IHm.IH[c.room]?.placed?.map((p) => p.name + '@' + p.x.toFixed(2) + ',' + p.z.toFixed(2) + ',' + (+p.ry).toFixed(2)); mv = q(HS.headSpot(who, 'floor', { x: P.x, z: P.z, a: P.a })); o.dbg2 = { mv, fits: mv && HS2.fitsIn(c.room, mv.x, mv.z), pieces: piece, door: window.IHm.IH[c.room]?.frame, looks: window.IHm.IH[c.room]?.looks?.map((l) => [l.x, l.z]) }; } catch (e) { o.dbg2 = String(e); } o.dbg = { placed: q(n.placed), fresh: f, room: game.room?.id, hook: HS.HEADSPREAD }; }
         if (SEARCH.includes(c.k)) o.search = HS2.search(s, o);
         r.push(o);
       }
       return r;
-    }, [key, flags, list, !!SHOTS, old ? [] : SEARCH, GRID, +process.env.TRIES || 0, ANIMS]);
+    }, [key, flags, list, !!SHOTS, (process.env.SEARCHIN === 'old') === !!old ? SEARCH : [], GRID, +process.env.TRIES || 0, ANIMS]);
     for (const o of res) {
       if (o.url) { fs.writeFileSync(path.join(SHOTS, `${o.k.replace('@', '-')}${old ? '-old' : ''}.jpg`), Buffer.from(o.url.split(',')[1], 'base64')); delete o.url; }
       out[o.k] = o;
@@ -291,7 +304,7 @@ const measure = async (old) => {
   return out;
 };
 
-const N = await measure(false);
+const N = process.env.NEW === '0' ? {} : await measure(false);
 const O = process.env.OLD === '0' ? null : await measure(true);
 const cm = (v) => (v == null ? '-' : (v * 100).toFixed(1));
 console.log('\ncase | pose: held old -> new (cm) | deepest frame old -> new | hand gap old -> new | played: held old -> new, deepest old -> new | moved (m)');

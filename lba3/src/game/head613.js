@@ -33,9 +33,10 @@ const SPREAD = {
   'mrbazoo@baz_back': { b: 0.3, t: 0.45 },   // (his trunk in the fruit table: back and turned toward the candle's end)
   'rollo@rollo_ask': { b: 0.5, t: 0.15 },    // (his snout in the ticket counter's window as he came in: half a metre back, the hands still on the top)
   'pf_miner2@m2_mine': { b: 0.2 },           // (Delve's snout in the mine face's slope as he knelt: a short step back, the hands still on the rock)
-  // the Orchard's press house: Zett bent his face into the barrel he worked at (tinker); now he stands a little off and
-  // reaches to it (an indoor person's piece: story/isleslife.js spotIn; `anim` the work there, the round's own otherwise)
-  'il_zett@barrels': { b: 0.45, s: -0.3, t: -0.3, anim: 'reach' },
+  // the Orchard's press house: no free spot at his barrels or crates, Zett stands on the floor's first free spot, 0.6 m
+  // from the back wall and facing it (story/isleslife.js spotIn's last resort), and his bend (tinker) put his face in the
+  // wall; now a little off it, turned, reaching (`anim`: the work at the moved spot)
+  'il_zett@floor': { b: 0.45, s: -0.3, t: -0.3, anim: 'reach' },
   // Mosquibee's meadow: the keeper and her tenders, their faces in the great hive and the beds as they bent or knelt
   'mb_bzzra@bz_great': { b: 0.3, s: -0.3, t: 0.15 },
   'mb_bzzra@bz_hive': { b: 0.3, s: -0.3, t: 0.45 },
