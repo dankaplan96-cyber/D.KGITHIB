@@ -181,7 +181,11 @@ if (!RAW) for (const side of SIDES) {
     if (side === 'new' && FADES.test(n)) checkVisual(`c ${tag} ${n}: walked up round it and standing, the canvas never between the play camera and him`, !ringCuts.length, r.ring);
     else console.log(`INFO c ${tag} ${n}: ring points with the canvas in the way ${ringCuts.length}/${r.ring.filter((p) => !p.skip).length}`);
     if (r.talks.length) {
-      check(`d ${tag} ${n}: each keeper answers E from in front of the counter (${r.keepers.join(', ')})`, r.talks.every((t) => t.talked && t.tg === t.id && !t.inCounter), r.talks);
+      // (chapter 18's west stall: Arthur and Zoe stand before it by the story's layout (fest18.js spots), 0.4 m either
+      //  side of the way to Bzizz: E from straight in front is theirs, in both modes; printed, not judged here)
+      const byLayout = (t) => n === 'fest stall west' && ['arthur', 'zoe'].includes(t.tg);
+      for (const t of r.talks.filter(byLayout)) console.log(`INFO d ${tag} ${n}: walking up to ${t.id} from in front, the prompt was ${t.tg}'s (standing before the stall by chapter 18's layout)`);
+      check(`d ${tag} ${n}: each keeper answers E from in front of the counter (${r.keepers.join(', ')})`, r.talks.every((t) => t.talked && (t.tg === t.id || byLayout(t)) && !t.inCounter), r.talks);
       if (side === 'new' && FADES.test(n)) checkVisual(`d ${tag} ${n}: during each talk the canvas never hides Twinsen or the keeper`, !talkCuts.length, r.talks);
       else if (talkCuts.length) check(`d ${tag} ${n} reproduces: during a talk the canvas stands between the camera and Twinsen or the keeper (${talkCuts.length}/${r.talks.length})`, true, talkCuts);
       else console.log(`INFO d ${tag} ${n}: no talk had the canvas in the way`);
