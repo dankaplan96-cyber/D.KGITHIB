@@ -2,7 +2,7 @@
 <html lang="he" dir="rtl">
 <head>
 <meta charset="utf-8">
-<title>מדריך למערכת החופשות – לעובדים ולמנהלים</title>
+<title>מדריך התקנה ושימוש – מערכת החופשות</title>
 <style>
   @page { size: A4; margin: 14mm 13mm 16mm; }
   * { box-sizing: border-box; }
@@ -35,15 +35,32 @@
   .who .e { background: #17375e; } .who .m { background: #166534; }
   .who b { font-size: 20pt; display: block; }
   .pw { font-family: Consolas, monospace; font-size: 22pt; font-weight: bold; letter-spacing: 3px; background: #fef3c7; padding: 0 12px; border-radius: 8px; direction: ltr; display: inline-block; }
-  table.faq { width: 100%; border-collapse: collapse; font-size: 12.5pt; line-height: 1.45; }
-  table.faq td { border: 1.5px solid #cbd5e1; padding: 6px 10px; vertical-align: top; }
+  table.faq { width: 100%; border-collapse: collapse; font-size: 11.5pt; line-height: 1.4; }
+  table.faq td { border: 1.5px solid #cbd5e1; padding: 5px 9px; vertical-align: top; }
   table.faq td:first-child { width: 40%; font-weight: bold; background: #f8fafc; }
   .cover { text-align: center; padding-top: 4mm; }
-  .cover .sub { font-size: 18pt; color: #475569; margin-bottom: 26px; }
-  .cover .logo { width: 110px; height: 110px; border-radius: 26px; background: #17375e; color: #fff; font-size: 64pt; font-weight: bold; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 16px; }
+  .cover .sub { font-size: 17pt; color: #475569; margin-bottom: 14px; }
+  .cover .logo { width: 84px; height: 84px; border-radius: 22px; background: #17375e; color: #fff; font-size: 48pt; font-weight: bold; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 16px; }
   .cover .left { text-align: right; }
   .status { display: inline-block; border-radius: 20px; padding: 0 12px; font-size: 13.5pt; font-weight: bold; }
   .s-p { background: #fef3c7; color: #92400e; } .s-a { background: #dcfce7; color: #166534; } .s-r { background: #fee2e2; color: #991b1b; }
+  h2.inst { background: #6d28d9; }
+  .instpart h3 .n { background: #6d28d9; }
+  .who.three { grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+  .who.three div { font-size: 12.5pt; padding: 12px; line-height: 1.45; }
+  .who.three b { font-size: 16pt; }
+  .cover .who { margin: 10px 0; }
+  .who .i { background: #6d28d9; }
+  .need { border: 3px solid #6d28d9; border-radius: 14px; padding: 6px 16px; margin: 8px 0 14px; font-size: 13.5pt; line-height: 1.45; }
+  .need p { margin: 4px 0; }
+  .k { display: inline-block; border: 2px solid #475569; border-bottom-width: 4px; border-radius: 7px; padding: 0 7px; font-family: Consolas, monospace; font-size: 13pt; direction: ltr; background: #f8fafc; line-height: 1.3; }
+  .msg { border: 2px dashed #6d28d9; background: #faf5ff; border-radius: 12px; padding: 12px 18px; margin: 10px 0; font-size: 14pt; line-height: 1.55; }
+  .blank { display: inline-block; min-width: 230px; border-bottom: 2px solid #475569; }
+  .it { border: 2px solid #94a3b8; background: #f8fafc; border-radius: 12px; padding: 10px 16px; font-size: 11.5pt; line-height: 1.5; margin-top: 14px; }
+  .it h4 { margin: 0 0 4px; font-size: 13.5pt; color: #334155; }
+  .it ul, .qa ul { margin: 4px 0; padding-right: 22px; }
+  .qa { font-size: 13.5pt; line-height: 1.5; }
+  .qa li { margin: 0 0 7px; }
   .foot { font-size: 11pt; color: #64748b; text-align: center; margin-top: 20px; }
 </style>
 </head>
@@ -52,8 +69,8 @@
 <!-- ===================== שער ===================== -->
 <section class="page cover">
   <div class="logo">ח</div>
-  <h1>מדריך למערכת החופשות</h1>
-  <div class="sub">צעד אחרי צעד, עם תמונות. לעובדים ולמנהלים.</div>
+  <h1>מערכת החופשות<br>מדריך התקנה ושימוש</h1>
+  <div class="sub">צעד אחרי צעד, עם תמונות. להתקנה, לעובדים ולמנהלים.</div>
 
   <div class="left">
     <p style="font-size:17pt"><b>3 דברים שכדאי לזכור:</b></p>
@@ -64,18 +81,125 @@
     </div>
 
     <p style="font-size:17pt;margin-top:12px"><b>איזה חלק לקרוא?</b></p>
-    <div class="who">
-      <div class="e"><b>👤 אני עובד/ת</b>קראו את <u>חלק א׳</u>: כניסה, בקשת חופשה ומעקב.<br>זה כל מה שצריך.</div>
-      <div class="m"><b>👑 אני מנהל/ת</b>קראו את <u>חלק א׳</u> וגם את <u>חלק ב׳</u>: הקמה, הכנסת עובדים, אישור בקשות.</div>
+    <div class="who three">
+      <div class="i"><b>🛠 אני מתקין/ה</b>קראו את <u>חלק א׳</u>: התקנה בתיקיית הרשת והקמת המערכת. פעם אחת למחלקה, כ-10 דקות.</div>
+      <div class="e"><b>👤 אני עובד/ת</b>קראו את <u>חלק ב׳</u>: פתיחה, כניסה, בקשת חופשה ומעקב. זה כל מה שצריך.</div>
+      <div class="m"><b>👑 אני מנהל/ת</b>קראו את <u>חלק ב׳</u> וגם את <u>חלק ג׳</u>: הכנסת עובדים, אישור בקשות וגיבוי.</div>
     </div>
     <div class="tip">💡 <b>איך קוראים את התמונות?</b> בכל תמונה יש <span class="red">1</span> <span class="red">2</span> <span class="red">3</span> במסגרת אדומה. זה הסדר שבו לוחצים. ליד כל תמונה כתוב מה עושים בכל מספר.</div>
     <div class="tip">🙂 <b>אי אפשר "לקלקל" את המערכת.</b> כל מה שעושים נשמר בגיבוי, ומנהל/ת יכול/ה לתקן כל טעות. אם משהו לא ברור, פשוט פונים למנהל/ת.</div>
   </div>
 </section>
 
-<!-- ===================== חלק א ===================== -->
+<!-- ===================== חלק א: התקנה ===================== -->
+<section class="page instpart">
+  <h2 class="inst">חלק א׳ · התקנה 🛠 &nbsp;<span style="font-size:15pt;font-weight:normal">(פעם אחת למחלקה)</span></h2>
+  <p>עושים <b>פעם אחת בלבד</b> לכל מחלקה (בדרך כלל המנהל/ת), כ-10 דקות. <b>לא מתקינים כלום על המחשבים</b>.</p>
+  <div class="need">
+    <p style="font-size:15pt"><b>מה צריך?</b></p>
+    <p>✔ את <b>קובץ ה-ZIP</b> של המערכת (מגיע במייל, בדיסק און קי או בתיקייה משותפת).</p>
+    <p>✔ <b>תיקייה משותפת ברשת</b> למחלקה, שכל הצוות יכול לפתוח <u>ולשמור</u> בה. אין כזו? מבקשים ממחשוב:
+       <i>"תיקייה משותפת למחלקה, עם הרשאת קריאה וכתיבה לכל הצוות"</i>.</p>
+    <p>✔ מחשבים רגילים עם Windows 10 או 11.</p>
+  </div>
+
+  <div class="step">
+    <h3><span class="n">1</span>מבטלים את החסימה של קובץ ה-ZIP</h3>
+    <p>Windows חוסם קבצים שהגיעו ממייל או מהאינטרנט. כדי שהמערכת תיפתח בלי שאלות:</p>
+    <ol class="do">
+      <li>לוחצים על קובץ ה-ZIP <b>במקש הימני</b> של העכבר, ובוחרים <b>מאפיינים</b> (בתחתית הרשימה).</li>
+      <li><span class="red">1</span> מסמנים ✔ ב-<b>"בטל חסימה"</b> (באנגלית: Unblock).</li>
+      <li><span class="red">2</span> לוחצים <span class="btn">אישור</span>.</li>
+    </ol>
+    <img class="shot" style="max-height:58mm" src="img/i01-unblock.jpg" alt="חלון מאפיינים עם בטל חסימה">
+    <p style="font-size:13.5pt">💡 אין "בטל חסימה" בחלון? סימן שהקובץ לא חסום. ממשיכים לשלב הבא.</p>
+  </div>
+</section>
+
+<section class="page instpart">
+  <div class="step">
+    <h3><span class="n">2</span>מעתיקים את מה שיש ב-ZIP</h3>
+    <p>לוחצים <b>לחיצה כפולה</b> על קובץ ה-ZIP. הוא נפתח כמו תיקייה רגילה, ויש בו 3 דברים.
+       <span class="red">1</span> לוחצים <span class="k">Ctrl</span>+<span class="k">A</span> (מסמן הכל) ואז <span class="k">Ctrl</span>+<span class="k">C</span> (העתקה).</p>
+    <img class="shot" style="max-height:62mm" src="img/i02-zip.jpg" alt="תוכן קובץ ה-ZIP מסומן">
+  </div>
+
+  <div class="step">
+    <h3><span class="n">3</span>מדביקים בתיקיית הרשת, ופותחים</h3>
+    <ol class="do">
+      <li>פותחים את <b>התיקייה המשותפת של המחלקה</b> ברשת.</li>
+      <li><span class="red">1</span> לוחצים בתוך התיקייה, ואז <span class="k">Ctrl</span>+<span class="k">V</span> (הדבקה).</li>
+      <li><span class="red">2</span> לוחצים <b>לחיצה כפולה</b> על <b>"מערכת חופשות"</b>.</li>
+    </ol>
+    <img class="shot" style="max-height:66mm" src="img/i03-folder.jpg" alt="תיקיית הרשת אחרי ההדבקה">
+    <div class="warn">⚠️ מעתיקים <b>את כל</b> מה שיש ב-ZIP, כמו שהוא. לא משנים שמות ולא מוציאים קבצים מהתיקייה <b>app</b>.</div>
+  </div>
+</section>
+
+<section class="page instpart">
+  <div class="step">
+    <h3><span class="n">4</span>אם Windows שואל שאלה</h3>
+    <p>ייתכן שחלון שחור יופיע לשנייה וייסגר לבד. זה תקין.</p>
+    <p>אם מופיע החלון <b>"האם ברצונך להפעיל קובץ זה?"</b>:
+       <span class="red">1</span> מורידים את הסימון מ-<b>"שאל תמיד"</b>, &nbsp;<span class="red">2</span> לוחצים <span class="btn">הפעל</span> (Run).</p>
+    <img class="shot" style="max-height:46mm" src="img/i04-warning.jpg" alt="חלון אזהרת אבטחה">
+    <div class="tip">💡 מופיע מסך כחול <b>"Windows הגן על המחשב שלך"</b>? לוחצים <b>"מידע נוסף"</b> ואז <b>"הפעל בכל זאת"</b> (More info ← Run anyway).</div>
+  </div>
+
+  <div class="step">
+    <h3><span class="n">5</span>מקימים את המערכת</h3>
+    <p>תוך כמה שניות המערכת נפתחת בחלון משלה. התיקייה עוד ריקה, ולכן מופיע מסך <b>"הקמת מערכת חדשה"</b>:</p>
+    <img class="shot tiny" style="max-height:66mm" src="img/m01-setup.jpg" alt="הקמת מערכת חדשה">
+    <p><span class="red">1</span> שם המחלקה &nbsp; <span class="red">2</span> השם שלכם (כך תופיעו ברשימת הכניסה) &nbsp; <span class="red">3</span> התפקיד שלכם &nbsp; <span class="red">4</span> סיסמה (פעמיים) &nbsp; <span class="red">5</span> <span class="btn">הקמת המערכת</span>.
+       גם אתם מבקשים חופשות? סמנו ✔ <b>"אני גם חלק מצוות המחלקה"</b>.</p>
+  </div>
+</section>
+
+<section class="page instpart">
+  <div class="step">
+    <h3><span class="n">6</span>שומרים את קוד השחזור</h3>
+    <img class="shot small" style="max-height:70mm" src="img/m02-recovery.jpg" alt="קוד שחזור">
+    <p>מיד אחרי ההקמה מופיע <b>קוד שחזור</b>. הוא מופיע <u>פעם אחת בלבד</u>. לוחצים <span class="btn">הורדה כקובץ</span> או מצלמים/מעתיקים אותו, ושומרים במקום בטוח. אם תשכחו את סיסמת המנהל/ת, רק הקוד הזה יאפשר להיכנס.</p>
+    <p>💡 בתיקיית הרשת נוצרו לבד התיקיות <b>data</b>, <b>backups</b> ו-<b>clients</b>. <b>לא מוחקים ולא מזיזים אותן</b>: יש בהן כל הנתונים. בשולחן העבודה שלכם נוצר אייקון <b>"מערכת חופשות"</b>, ומעכשיו פותחים ממנו.</p>
+  </div>
+
+  <div class="step">
+    <h3><span class="n">7</span>מכניסים עובדים ומודיעים לצוות</h3>
+    <p>מכניסים את כל העובדים מסידור העבודה (<b>חלק ג׳, שלב 1</b>). אחר כך שולחים לצוות הודעה כזו, ומצרפים את המדריך:</p>
+    <div class="msg">
+      שלום לכולם 🙂 מעכשיו מבקשים חופשה ב<b>מערכת החופשות</b>.<br>
+      <b>פעם אחת בכל מחשב:</b> פותחים את התיקייה <span class="blank">&nbsp;</span> ולוחצים לחיצה כפולה על <b>"מערכת חופשות"</b>. מאז יש אייקון <b>"מערכת חופשות"</b> בשולחן העבודה.<br>
+      נכנסים עם השם שלכם והסיסמה <b>1234567</b>, ובוחרים סיסמה אישית. מצורף מדריך עם תמונות (חלק ב׳).
+    </div>
+    <div class="tip">💡 המדריך הזה נמצא גם בתיקיית הרשת, בשם <b>"מדריך התקנה ושימוש"</b>. כל אחד יכול לפתוח אותו משם.</div>
+  </div>
+</section>
+
+<section class="page instpart">
+  <h3><span class="n">?</span>שאלות על ההתקנה</h3>
+  <div class="qa"><ul>
+    <li><b>מחלקה נוספת רוצה את המערכת?</b> מעבירים לה את אותו קובץ ZIP. היא עושה את שלבים 1–7 בתיקייה <u>משלה</u> ומקימה מערכת משלה. הנתונים של כל מחלקה נפרדים לגמרי.</li>
+    <li><b>הגיעה גרסה חדשה?</b> עושים "בטל חסימה" ל-ZIP החדש (שלב 1), ומעתיקים ממנו <u>רק</u> את "מערכת חופשות" ואת התיקייה app לתיקיית הרשת, ומאשרים <b>"החלף"</b>. <b>לא נוגעים</b> ב-data, backups ו-clients. כל הנתונים נשארים.</li>
+    <li><b>עברנו מהגרסה הישנה (שבה בחרו תיקייה)?</b> מדביקים את "מערכת חופשות" ואת app באותה תיקייה שבה כבר נמצאות data ו-backups, ומוחקים את הקובץ הישן <b>index.html</b> שנמצא ישירות בתיקייה. כל הנתונים נשארים.</li>
+    <li><b>רוצים להעביר את המערכת לתיקייה אחרת?</b> מעתיקים את <u>כל</u> התיקייה, כולל data ו-backups. בכל מחשב מוחקים את האייקון הישן משולחן העבודה ופותחים פעם אחת מהמקום החדש.</li>
+    <li><b>האייקון לא נוצר בשולחן העבודה?</b> בתיקיית הרשת: מקש ימני על "מערכת חופשות" ← <b>שלח אל</b> ← <b>שולחן העבודה (צור קיצור דרך)</b>. ב-Windows 11 לוחצים קודם "הצג אפשרויות נוספות".</li>
+  </ul></div>
+
+  <div class="it">
+    <h4>🖥 למחלקת מחשוב (מידע טכני)</h4>
+    <ul>
+      <li>אין התקנה ואין צורך בהרשאות מנהל. <b>מערכת חופשות.cmd</b> מפעיל את Windows PowerShell 5.1 המובנה עם <span dir="ltr">app\vacation-server.ps1</span> (<span dir="ltr">-ExecutionPolicy Bypass</span> לתהליך הזה בלבד), ופותח את Edge בחלון אפליקציה (<span dir="ltr">--app</span>).</li>
+      <li>הרכיב מאזין <b>רק</b> ל-<span dir="ltr">127.0.0.1</span> (פורט מקומי בטווח 41000–47010), דורש מפתח אישי בכל בקשה, ובודק Host ו-Sec-Fetch-Site. הוא קורא וכותב רק בתיקיות data, backups ו-clients שליד הקובץ, ואינו פונה לאינטרנט.</li>
+      <li>הרשאות לצוות על תיקיית הרשת: קריאה, כתיבה, יצירה ומחיקה של קבצים (Modify). שמירה נעשית לקובץ זמני ואז החלפה, עם נעילת קובץ של Windows בין המחשבים.</li>
+      <li>אם AppLocker או מדיניות אחרת חוסמים את PowerShell, הקובץ עובר לבד למצב גיבוי (פתיחת <span dir="ltr">app\index.html</span> ב-Edge ובחירת תיקייה פעם אחת). כדי לאפשר את המצב הרגיל: מתירים את <span dir="ltr">app\vacation-server.ps1</span>.</li>
+      <li>במחשב עצמו נשמרים רק קבצי מצב קטנים ב-<span dir="ltr">%LOCALAPPDATA%\VacationManager</span> וקיצור דרך בשולחן העבודה. נתוני המחלקה נמצאים רק בתיקיית הרשת. הרכיב נסגר לבד אחרי 10 שעות בלי חלון פתוח.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ===================== חלק ב ===================== -->
 <section class="page">
-  <h2>חלק א׳ · לעובדים 👤</h2>
+  <h2>חלק ב׳ · לעובדים 👤</h2>
 
   <div class="step">
     <h3><span class="n">1</span>פותחים את המערכת</h3>
@@ -176,42 +300,17 @@
   </div>
 </section>
 
-<!-- ===================== חלק ב ===================== -->
+<!-- ===================== חלק ג ===================== -->
 <section class="page mgrpart">
-  <h2 class="mgr">חלק ב׳ · למנהלים 👑</h2>
-  <p>מנהל/ת יכול/ה לעשות כל מה שעובד/ת עושה, ובנוסף: להכניס עובדים, לאשר בקשות, לתקן חופשות ולגבות. בתפריט מימין מופיע אזור <b>"ניהול"</b>.</p>
+  <h2 class="mgr">חלק ג׳ · למנהלים 👑</h2>
+  <p>מנהל/ת יכול/ה לעשות כל מה שעובד/ת עושה, ובנוסף: להכניס עובדים, לאשר בקשות, לתקן חופשות ולגבות. בתפריט מימין מופיע אזור <b>"ניהול"</b>. את ההקמה עצמה עושים פעם אחת, לפי <b>חלק א׳</b>.</p>
 
   <div class="step">
-    <h3><span class="n">1</span>הקמת המערכת (פעם אחת בלבד, למחלקה חדשה)</h3>
-    <ol class="do">
-      <li>מבקשים ממחשוב <b>תיקייה משותפת</b> ברשת למחלקה, שכל הצוות יכול לפתוח ולשמור בה.</li>
-      <li>מעתיקים לתיקייה את קבצי המערכת (הקובץ <b>"מערכת חופשות"</b> והתיקייה <b>app</b>). אם הם הגיעו בקובץ ZIP: לפני החילוץ לוחצים עליו מקש ימני ← <b>מאפיינים</b> ← מסמנים <b>"בטל חסימה"</b> ← אישור.</li>
-      <li>לוחצים לחיצה כפולה על <span class="red">1</span> <b>"מערכת חופשות"</b>:</li>
-    </ol>
-    <img class="shot" style="max-height:46mm" src="img/m00-folder.jpg" alt="תיקיית המחלקה עם הקובץ מערכת חופשות">
-    <ol class="do" start="4">
-      <li>התיקייה ריקה, ולכן מופיע מסך <b>"הקמת מערכת חדשה"</b>:</li>
-    </ol>
-    <img class="shot tiny" style="max-height:78mm" src="img/m01-setup.jpg" alt="הקמת מערכת חדשה">
-    <p><span class="red">1</span> שם המחלקה &nbsp; <span class="red">2</span> השם שלכם (כך תופיעו ברשימת הכניסה) &nbsp; <span class="red">3</span> התפקיד שלכם &nbsp; <span class="red">4</span> סיסמה (פעמיים) &nbsp; <span class="red">5</span> <span class="btn">הקמת המערכת</span>.</p>
-    <p>גם אתם מבקשים חופשות? סמנו ✔ <b>"אני גם חלק מצוות המחלקה"</b>.</p>
-    <p>💡 התיקיות <b>data</b>, <b>backups</b> ו-<b>clients</b> נוצרות לבד. לא מוחקים ולא מזיזים אותן: יש בהן כל הנתונים.</p>
-  </div>
-</section>
-
-<section class="page mgrpart">
-  <div class="step">
-    <h3><span class="n">2</span>שומרים את קוד השחזור</h3>
-    <img class="shot small" src="img/m02-recovery.jpg" alt="קוד שחזור">
-    <p>מיד אחרי ההקמה מופיע <b>קוד שחזור</b>. הוא מופיע <u>פעם אחת בלבד</u>. לוחצים <span class="btn">הורדה כקובץ</span> או מצלמים/מעתיקים אותו, ושומרים במקום בטוח. אם תשכחו את סיסמת המנהל/ת, רק הקוד הזה יאפשר להיכנס.</p>
-  </div>
-
-  <div class="step">
-    <h3><span class="n">3</span>מכניסים את כל העובדים מסידור העבודה</h3>
+    <h3><span class="n">1</span>מכניסים את כל העובדים מסידור העבודה</h3>
     <p>בתפריט לוחצים <b>👥 עובדים והרשאות</b>, ואז <span class="red">1</span> <span class="btn">📋 הזנת שמות מסידור העבודה</span>:</p>
-    <img class="shot small" src="img/m03-employees-empty.jpg" alt="עמוד עובדים והרשאות">
+    <img class="shot small" style="max-height:62mm" src="img/m03-employees-empty.jpg" alt="עמוד עובדים והרשאות">
     <p><b>שלב א׳ – מדביקים:</b> פותחים את סידור העבודה (אקסל, וורד או מייל), מסמנים את כל הטבלה (<b>Ctrl+A</b>), מעתיקים (<b>Ctrl+C</b>), ובמערכת לוחצים בתוך <span class="red">1</span> ומדביקים (<b>Ctrl+V</b>). אחר כך <span class="red">2</span> <span class="btn">זיהוי שמות ←</span>.</p>
-    <img class="shot small" src="img/m04-wiz1.jpg" alt="הדבקת סידור העבודה">
+    <img class="shot small" style="max-height:70mm" src="img/m04-wiz1.jpg" alt="הדבקת סידור העבודה">
     <div class="tip">💡 לא צריך לנקות את הסידור. המערכת מזהה לבד את השמות ומדלגת על שעות, תאריכים, ימים ומשמרות. כל שם נכנס פעם אחת.</div>
   </div>
 </section>
@@ -236,7 +335,7 @@
 
 <section class="page mgrpart">
   <div class="step">
-    <h3><span class="n">4</span>מעקב אחרי העובדים, ואיפוס סיסמה</h3>
+    <h3><span class="n">2</span>מעקב אחרי העובדים, ואיפוס סיסמה</h3>
     <img class="shot" src="img/m07-employees.jpg" alt="רשימת עובדים">
     <ul>
       <li><span class="red">2</span> <span class="status s-p">ממתין לסיסמה אישית</span> = העובד/ת עוד לא נכנס/ה בפעם הראשונה. כדאי להזכיר לו/לה, כי עד אז כל מי שיודע 1234567 יכול להיכנס בשמו/ה. אחרי הכניסה יופיע <span class="status s-a">פעיל</span>.</li>
@@ -247,7 +346,7 @@
   </div>
 
   <div class="step">
-    <h3><span class="n">5</span>מאשרים בקשות</h3>
+    <h3><span class="n">3</span>מאשרים בקשות</h3>
     <p>כשמישהו מבקש חופשה, מופיע מספר אדום ליד <span class="red">1</span> <b>✅ אישור בקשות</b> בתפריט. לוחצים עליו:</p>
     <img class="shot" src="img/m08-approvals.jpg" alt="אישור בקשות">
     <p><span class="red">2</span> <span class="btn g">✔ אישור</span> או <span class="red">3</span> <span class="btn r">✖ דחייה</span> (אפשר לכתוב הערה שהעובד/ת יראה/תראה). המערכת מזהירה לבד אם לעובד/ת אין מספיק ימים, או אם יותר מדי אנשים בחופשה באותו יום.</p>
@@ -256,7 +355,7 @@
 
 <section class="page mgrpart">
   <div class="step">
-    <h3><span class="n">6</span>מורידים עובד/ת מחופשה, ישר מהלוח</h3>
+    <h3><span class="n">4</span>מורידים עובד/ת מחופשה, ישר מהלוח</h3>
     <p>ב-<b>📅 לוח חודשי</b> לוחצים על היום. ליד כל מי שבחופשה יש 3 כפתורים:</p>
     <img class="shot small" src="img/m09-day.jpg" alt="חלון יום עם פעולות מנהל">
     <ul>
@@ -268,7 +367,7 @@
   </div>
 
   <div class="step">
-    <h3><span class="n">7</span>גיבוי</h3>
+    <h3><span class="n">5</span>גיבוי</h3>
     <p>המערכת <b>מגבה לבד כל יום</b>. כדי לגבות ידנית (למשל לפני שינוי גדול): <b>⚙️ הגדרות וגיבויים</b> ← <span class="red">1</span> <span class="btn">גיבוי עכשיו</span>. בעמוד הזה משנים גם את ימי העבודה, מכסת החופשה ומספר האנשים שמעליו מופיעה התראת עומס.</p>
     <img class="shot" src="img/m10-settings.jpg" alt="הגדרות וגיבויים">
   </div>
@@ -278,6 +377,8 @@
 <section>
   <h2>משהו לא עובד? 🛟</h2>
   <table class="faq">
+    <tr><td>(בהתקנה) מסך כחול <b>"Windows הגן על המחשב שלך"</b> מופיע בכל פתיחה</td><td>לוחצים "מידע נוסף" ← "הפעל בכל זאת". כדי שזה ייפסק: מוחקים מהתיקייה רק את "מערכת חופשות" ואת app, ומעתיקים אותם שוב מ-ZIP שעשו לו "בטל חסימה" (חלק א׳, שלב 1). לא נוגעים ב-data.</td></tr>
+    <tr><td>אין אייקון "מערכת חופשות" בשולחן העבודה</td><td>פותחים פעם אחת מתיקיית הרשת (לחיצה כפולה על "מערכת חופשות"). אם עדיין אין: חלק א׳, "שאלות על ההתקנה".</td></tr>
     <tr><td>לחצתי על האייקון ושום דבר לא נפתח</td><td>מחכים כמה שניות (בפעם הראשונה ביום זה לוקח קצת יותר). אם עדיין לא נפתח, לוחצים שוב.</td></tr>
     <tr><td>כתוב <b>"מתחבר…"</b> והוא לא נעלם</td><td>סוגרים את החלון ולוחצים שוב על האייקון "מערכת חופשות".</td></tr>
     <tr><td>פתאום הופיעה הודעה אדומה למעלה</td><td>הרשת נפלה לרגע. <b>לא צריך לעשות כלום</b>: המערכת מנסה שוב לבד וההודעה נעלמת כשהחיבור חוזר. אם זה נמשך הרבה זמן, פונים למחשוב.</td></tr>
@@ -290,7 +391,7 @@
     <tr><td>טעיתי בבקשה</td><td>אם היא ממתינה: "ביטול בקשה" ושולחים חדשה. אם כבר אושרה: "בקשת ביטול", או פונים למנהל/ת.</td></tr>
     <tr><td>(למנהלים) שכחתי את סיסמת המנהל/ת</td><td>בחלון הכניסה לוחצים "שכחתי סיסמה" ומזינים את <b>קוד השחזור</b> ששמרתם בהקמה. אם יש מנהל/ת נוסף/ת, הוא/היא יכול/ה לאפס לכם.</td></tr>
   </table>
-  <div class="foot">מדריך למערכת ניהול החופשות · השמות בתמונות הם לדוגמה בלבד</div>
+  <div class="foot">מערכת ניהול החופשות · מדריך התקנה ושימוש · השמות בתמונות הם לדוגמה בלבד</div>
 </section>
 
 </div></body>
