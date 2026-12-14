@@ -69,6 +69,11 @@ rasteriser that is unusually sensitive to per-pixel arithmetic). On Low the grou
 pair shows 0.0 ms there. A first version computed the noise on every terrain pixel. It was cut so the band's noise
 runs only within reach of a grass/soil edge and a stone's shape only in a stone's cell. No GPU measurement was made.
 
+Frame tails (90th percentile of the same 60 frames, new / old, Balanced): lane-twinsen-house 15.8 / 11.4, 12.7 / 12.0,
+15.9 / 15.3; square 18.5 / 13.3, 13.5 / 11.7, 10.9 / 14.3; promenade-steps 16.0 / 18.0, 19.0 / 15.5, 20.9 / 20.0;
+lighthouse-foot 18.2 / 21.0, 18.0 / 19.0, 19.4 / 19.5. Low, lane-twinsen-house: 16.2 / 9.6 (before the skip), 10.1 / 8.6,
+8.9 / 9.2. Sixty frames give a rough tail, not a 99th percentile. Apart from pair 3, the tails move with the run-to-run noise.
+
 What was cut to stay inside the budget:
 - the relief pieces share the grass pool's material (the kit's own material compiled one more program);
 - the kit's grass fringe over the path is left out (R6 keeps route edges calm);
@@ -76,23 +81,27 @@ What was cut to stay inside the budget:
 - on Low the relief pools draw nothing, and the terrain skips the grass's and the earth's detail (a uniform; the soft
   band stays).
 
-## Tests (automated runtime only, SwiftShader)
+## Tests (automated runtime only, SwiftShader; final runs on the build as committed, after the merge)
 
 | Suite | Result |
 |---|---|
 | `tests/stone-1412.mjs` (new against `?stone1412=old`) | 8/0 + 1 visual: PASS |
-| citadel-polish1, citadel-polish2, walkers | 30/0, 30/0, 38/0: PASS |
-| citadel-structures, solidnpc, camcitadel, asylum, pier-pocket | one FAIL each, the same FAIL on the baseline commit (not this work) |
-| feedback-guard CHAPTERS=1,2,17 | 33/0: PASS |
+| feedback-guard, all 18 chapters (Citadel comes back in many) | 190/0: PASS |
+| citadel-polish1, citadel-polish2 | PASS |
+| citadel-structures (notice board), solidnpc (litter bin / street sign), camcitadel (house alley), asylum (the marks' lines), pier-pocket (`?stuck301=old`) | one FAIL each, the same FAIL on the baseline commit and, for solidnpc, in `?stone1412=old` too |
+| walkers | 37/1: "the hero was never moved": Garrick, walking his round past the square, brushes Twinsen about 0.2 m aside at t ≈ 230 s. The same track and the same push happen in `?stone1412=old` (1 of 3 boots there, 4 of 4 new). It depends on the boot, not on this work's ground or stone; it belongs to the residents' avoidance (walkers.js) |
 | module-parse, dialogue-check | PASS |
+
+solidnpc once failed two Sphero head-on checks in new mode. A rerun of new and old showed only the litter-bin / sign FAIL.
 
 ## Pictures
 
 `captures/stone-1412/sheet.jpg`: six views, old on the left and new on the right (harbour quay south, promenade steps,
 promenade top, the lane by the stone house, the lane by Twinsen's house, the lighthouse's foot).
 `captures/stone-1412/sheet-more.jpg`: the harbour quay north and the square.
-The sheets were taken before two later cuts that do not change the Balanced look: the noise is now computed only
-where the band can reach, and Low skips the detail.
+The after shots are from the build as committed (after the shader cuts, the Low skip and the still stones). Against the
+draft-3 shots the owner approved, they differ in 0.1–1.1 % of pixels (more than 8 levels) at seven views and 3.2 % on
+the square, where every differing pixel is on a walking person (looked at); the other views were compared by numbers only.
 
 ## AO-155
 

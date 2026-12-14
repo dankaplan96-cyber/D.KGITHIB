@@ -109,11 +109,13 @@ check('GROUND path lips, tufts, ruts and pebbles placed (new), none (old)', g.ed
 const lowPools = Object.entries(N.views).filter(([k]) => k.startsWith('low:')).map(([, v]) => v.pools), balPools = Object.entries(N.views).filter(([k]) => k.startsWith('balanced:')).map(([, v]) => v.pools);
 check('GROUND none of it drawn on Low; some of it drawn on Balanced', lowPools.every((n) => n === 0) && balPools.some((n) => n > 0), { balanced: balPools, low: lowPools });
 // SOLID
-// (within 1 cm: one box near the square, (-43.2, -10.4), stands a few mm higher or lower from boot to boot, either mode)
-const same = (a, b) => (!a && !b) || (a && b && a[0] === b[0] && a.slice(1).every((v, k) => Math.abs(v - b[k + 1]) < 0.01));
+// (within 1 cm. The statue's box on the square, (-43.2, -10.4), rises to the top of its baked figures, and that top
+//  moves from boot to boot in either mode: new alone has given 6.657 and 6.684. Its top is compared within 5 cm)
+const statue = (a) => a && Math.abs(a[1] + 43.2) < 0.01 && Math.abs(a[2] + 10.4) < 0.01;
+const same = (a, b) => (!a && !b) || (a && b && a[0] === b[0] && a.slice(1).every((v, k) => Math.abs(v - b[k + 1]) < (k === 2 && statue(a) ? 0.05 : 0.01)));
 const colDiff = N.cols.map((c, i) => [i, c, O.cols[i]]).filter(([, a, b]) => !same(a, b));
 console.log('SOLID colliders that differ', colDiff.length, JSON.stringify(colDiff.slice(0, 12)));
-check('SOLID the same colliders, old and new (count, and the boxes of all that stand still, within 1 cm)', N.colliders === O.colliders && !colDiff.length, { new: [N.colliders, N.movers], old: [O.colliders, O.movers], differ: colDiff.slice(0, 6) });
+check('SOLID the same colliders, old and new (count, and the boxes of all that stand still, within 1 cm; the statue\'s top within 5 cm)', N.colliders === O.colliders && !colDiff.length, { new: [N.colliders, N.movers], old: [O.colliders, O.movers], differ: colDiff.slice(0, 6) });
 const dh = N.heights.map((h, i) => Math.abs(h - O.heights[i])), worst = Math.max(...dh);
 check('SOLID the ground under the flights\', the steps\' and a path\'s probe points the same height, old and new', worst < 1e-6, { points: dh.length, worst });
 // COST
