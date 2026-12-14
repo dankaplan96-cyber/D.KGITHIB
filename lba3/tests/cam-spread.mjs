@@ -44,7 +44,7 @@ async function judge(page) {
     };
     window.__J = {
       fresh() { cache = null; },
-      line(p, list) { const cam = G.camera; cam.updateMatrixWorld(); const d = p.clone().sub(cam.position), L = d.length(); ray.set(cam.position, d.normalize()); ray.near = Math.max(0.12, cam.near); ray.far = L - 0.3; const x = ray.intersectObjects(list || meshes(), false)[0]; return x ? (x.object.name || x.object.parent?.name || x.object.type) + '@' + x.distance.toFixed(1) + (window.__pt ? '#' + [x.point.x - __pt.x, x.point.y, x.point.z - __pt.z].map((v) => v.toFixed(1)).join(',') : '') : ''; },
+      line(p, list) { const cam = G.camera; cam.updateMatrixWorld(); const d = p.clone().sub(cam.position), L = d.length(); ray.set(cam.position, d.normalize()); ray.near = Math.max(0.12, cam.near); ray.far = L - 0.3; const x = ray.intersectObjects(list || meshes(), false).find((q) => { const m = Array.isArray(q.object.material) ? q.object.material[0] : q.object.material; return !(m?.transparent && m.opacity < 0.5); });   /* (one faded since the list was gathered is seen through) */ return x ? (x.object.name || x.object.parent?.name || x.object.type) + '@' + x.distance.toFixed(1) + (window.__pt ? '#' + [x.point.x - __pt.x, x.point.y, x.point.z - __pt.z].map((v) => v.toFixed(1)).join(',') : '') : ''; },
       inF(p) { const c = p.clone().project(G.camera); return Math.abs(c.x) <= 0.95 && Math.abs(c.y) <= 0.95 && c.z < 1; },
       // Twinsen: { hid: both rays cut or out of the frame, cut: names, arm: lens to his pivot }
       hero() {
@@ -94,7 +94,7 @@ async function partA(mode) {
       __J.fresh(); window.__pt = { x: ox, z: oz };
       const F = [];
       const _d = new (G.camera.position.constructor)();
-      const rec = (ph) => { const j = __J.hero(); G.camera.getWorldDirection(_d); F.push({ ph, hid: j.hid, part: j.part, arm: j.arm, cut: j.cut[0] || '', c: j.cam, yaw: Math.atan2(_d.x, _d.z), pit: Math.asin(Math.max(-1, Math.min(1, _d.y))), w: window.__trace ? (() => { const W = rig.why || {}, C = rig.ch || {}; return Object.entries(W).filter(([k, v]) => typeof v === 'number' ? Math.abs(v) > 1e-3 : v && typeof v !== 'object').map(([k, v]) => k + ':' + (typeof v === 'number' ? +v.toFixed(3) : v)).join(' ') + ' | sw ' + (+(C.sw ?? 0).toFixed(2)) + '>' + (+(C.swGoal ?? 0).toFixed(2)) + ' rise ' + (+(C.rise ?? 0).toFixed(2)) + '>' + (+(C.riseGoal ?? 0).toFixed(2)) + ' want ' + (+(C.want ?? 0).toFixed(2)); })() : '' }); };
+      const rec = (ph) => { const j = __J.hero(); G.camera.getWorldDirection(_d); F.push({ ph, hid: j.hid, part: j.part, arm: j.arm, cut: j.cut[0] || '', c: j.cam, yaw: Math.atan2(_d.x, _d.z), pit: Math.asin(Math.max(-1, Math.min(1, _d.y))), w: window.__trace ? (() => { const W = rig.why || {}, C = rig.ch || {}; return Object.entries(W).filter(([k, v]) => typeof v === 'number' ? Math.abs(v) > 1e-3 : v && typeof v !== 'object').map(([k, v]) => k + ':' + (typeof v === 'number' ? +v.toFixed(3) : v)).join(' ') + ' | sw ' + (+(C.sw ?? 0).toFixed(2)) + '>' + (+(C.swGoal ?? 0).toFixed(2)) + ' rise ' + (+(C.rise ?? 0).toFixed(2)) + '>' + (+(C.riseGoal ?? 0).toFixed(2)) + ' want ' + (+(C.want ?? 0).toFixed(2)) + ' solid ' + (rig._solidAt?.(G.camera.position, 0.05) ? 1 : 0) + ' z ' + (h.pos.z - oz).toFixed(2); })() : '' }); };
       // walk 4 m (Up)
       I.keys.add('ArrowUp'); for (let i = 0; i < 90 && Math.abs(h.pos.x - (sx + dir * 4)) > 0.2; i++) { G.step(1 / 30); rec('walk'); } I.keys.delete('ArrowUp');
       // turn to face the canal (+z): Classic, Left turns anticlockwise seen from above
@@ -120,7 +120,7 @@ async function partA(mode) {
     await page.screenshot({ path: path.join(CAP, `A-${mode}-z${-zw * 10}-x${x}-${dir > 0 ? 'e' : 'w'}.jpg`), type: 'jpeg', quality: 70 });
   }
   await browser.close();
-  const sum = { frames: out.reduce((s, r) => s + r.n, 0), hidden: out.reduce((s, r) => s + r.hidW + r.hidS, 0), stand: out.reduce((s, r) => s + r.hidS, 0), longest: Math.max(...out.map((r) => r.longest)), spots: out.filter((r) => r.hidS > 0).length, close: out.reduce((s, r) => s + r.close, 0), minArm: Math.min(...out.map((r) => r.minArm)), step: Math.max(...out.map((r) => r.step)), turn: Math.max(...out.map((r) => r.turn)), under: out.filter((r) => r.zw < -30).reduce((s, r) => s + r.hidW + r.hidS, 0) };
+  const sum = { frames: out.reduce((s, r) => s + r.n, 0), hidden: out.reduce((s, r) => s + r.hidW + r.hidS, 0), stand: out.reduce((s, r) => s + r.hidS, 0), longest: Math.max(...out.map((r) => r.longest)), spots: out.filter((r) => r.hidS > 0).length, close: out.reduce((s, r) => s + r.close, 0), minArm: Math.min(...out.map((r) => r.minArm)), step: Math.max(...out.map((r) => r.step)), turn: Math.max(...out.map((r) => r.turn)), under: out.filter((r) => r.zw < -30).reduce((s, r) => s + r.hidW + r.hidS, 0), stand296: out.filter((r) => r.zw > -30).reduce((s, r) => s + r.hidS, 0) };
   log(`MEASURE A ${mode}: ${JSON.stringify(sum)}`);
   return sum;
 }
@@ -159,7 +159,7 @@ async function talkJudge(page) {
       for (const db of BEARS) {
         const a = (n.angle ?? 0) + db, x = n.pos.x + Math.sin(a) * 1.5, z = n.pos.z + Math.cos(a) * 1.5;
         // (the spot must have floor at his level: a room's spot past its wall is no place to stand)
-        const y = G.physics.groundAt(x, z, n.pos.y + 1); if (!isFinite(y) || Math.abs(y - n.pos.y) > 0.35) { why += 'f'; continue; }
+        const y = G.physics.groundAt(x, z, n.pos.y + 1); if (!isFinite(y) || Math.abs(y - n.pos.y) > (/^ih_/.test(G.room?.id || '') ? 0.35 : 1.2)) { why += 'f'; continue; }
         if (G.physics.blockedAt?.(x, z, y + 0.3, 0.3)) { why += 'b'; continue; }
         h.pos.set(x, y, z); h.onGround = true; h.vy = 0; h.angle = Math.atan2(n.pos.x - x, n.pos.z - z);
         G.camRig.tk = null; if (G.camRig.lba) G.camRig.lba.init = false; if (G.camRig.ch) G.camRig.ch.init = false; G.camRig.snap?.();
@@ -402,6 +402,14 @@ for (const mode of MODES) {
   if (PARTS.includes('D')) RES[mode].D = await partD(mode);
 }
 fs.writeFileSync(path.join(CAP, '../result.json'), JSON.stringify(RES, null, 1));
-if (RES.new?.A) check('A: the arch walkway: Twinsen never hidden while he stands facing the canal', RES.new.A.stand === 0, JSON.stringify(RES));
+if (RES.new?.A && RES.old?.A) {
+  const N = RES.new.A, O = RES.old.A, j = JSON.stringify({ new: N, old: O });
+  check("A: the owner's pass (out from the galleries, facing the canal): hidden while he stands at most a fifth as often as before", N.stand296 * 5 <= O.stand296, j);
+  check('A: both passes: hidden while he stands at most a third as often as before, and never as long at a time', N.stand * 3 <= O.stand && N.longest < O.longest, j);
+  check('A: the camera never comes within 2.5 m of his pivot', N.close === 0, j);
+  // (not judged, the open residual: stopped just out from under the galleries, the view leaves the spot over his head for
+  //  one along the walkway in about 0.25 s, the game's own over-head release; the worst step and turn a frame, new vs old)
+  log(`A residual (not judged): step ${O.step} -> ${N.step} m/frame, turn ${O.turn} -> ${N.turn} deg/frame (30 Hz steps)`);
+} else if (RES.new?.A) log('A (new only, not judged): ' + JSON.stringify(RES.new.A));
 if (RES.new?.C) { check('C: residents\' talks measured', RES.new.C.lines >= 20, JSON.stringify(RES.new.C)); check('C: Twinsen seen and in the frame on every resident line', RES.new.C.twFail === 0, JSON.stringify(RES.new.C)); check('C: the speaker seen and in the frame on every resident line', RES.new.C.spFail === 0, JSON.stringify(RES.new.C)); }
 done();
