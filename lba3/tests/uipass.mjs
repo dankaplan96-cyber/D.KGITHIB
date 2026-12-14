@@ -20,6 +20,7 @@ const key = async (k) => { await page.keyboard.press(k); await step(); };
 const where = () => ev(() => [game.screen, game.state, document.querySelector(`#${game.screen} .sel`)?.dataset.act || document.querySelector(`#${game.screen} .sel`)?.className || null]);
 
 await open(page, '?nocine');
+const P1412 = await page.evaluate(async () => (await import('./src/engine/input.js')).PAD1412 !== false);   // (PAD-1412: the pad's layout in use)
 // ---- the title with no save
 const t0 = await ev(() => ['btn-continue', 'btn-load'].map((id) => { const b = document.getElementById(id); return [b.disabled, getComputedStyle(b).display]; }));
 check('title, no save: Continue and Load Game are left out (not shown dimmed)', t0.every(([d, disp]) => d && disp === 'none'), t0);
@@ -199,7 +200,7 @@ check('P157: a key pressed: the keys again (toast, badges), at once', dv2.dev ==
 check('P157: the pad\'s camera speed and invert act on the right stick only (the mouse as before), and are stored', Math.abs(dv.cam[0] - (0.5 + 0.045)) < 1e-3 && Math.abs(dv.cam[1] + 0.03) < 1e-3 && dv.stored.join() === '2,y,1', dv);
 check('P157: the dead zone: 0.3 holds a 0.25 push (yet the push makes the pad the device); 0.05 lets 0.1 through without taking the device', dv.big[0] === 0 && dv.big[1] === 'pad' && dv.small[0] === 0.1 && dv.small[1] === 'kbd', { big: dv.big, small: dv.small });
 check('P157: the controls page opened with a pad shows its layout (19 rows of glyphs; CTL613: 16, the behaviours one row; no keys to pick); ORDER-90: RB and B light their labels there (the page stays); the d-pad to the Keyboard tab and A: the keys (Up selected); B back from it; Menu back from the pad\'s tab', dv.ct[0] === 'pad' && (dv.ct[1] === 19 || dv.ct[1] === 16) && dv.ct[2] >= 13 && dv.ct[3] === 'none' && !dv.ct[4]
-  && dv.ctRB[0] === 'controls' && dv.ctRB[1] === 'pad' && dv.ctRB[2].includes('focus') && dv.ctB[0] === 'controls' && dv.ctB[1] === 'pad' && dv.ctB[2].includes('dodge') && dv.ctTab === 'kbd'
+  && dv.ctRB[0] === 'controls' && dv.ctRB[1] === 'pad' && dv.ctRB[2].includes(P1412 ? 'dodge' : 'focus') && dv.ctB[0] === 'controls' && dv.ctB[1] === 'pad' && dv.ctB[2].includes(P1412 ? 'interact' : 'dodge') && dv.ctTab === 'kbd'   // (PAD-1412: RB dodges, B interacts; ?pad1412=old: RB focus, B dodge)
   && dv.ct2[0] === 'kbd' && dv.ct2[1] === 'up' && dv.ct2[2] === 'none' && dv.ct3[0] === 'pause' && dv.ctMenu0.join() === 'controls,pad' && dv.ctMenu[0] === 'pause', { ct: dv.ct, ctRB: dv.ctRB, ctB: dv.ctB, ctTab: dv.ctTab, ct2: dv.ct2, ct3: dv.ct3, ctMenu0: dv.ctMenu0, ctMenu: dv.ctMenu });
 // ---- DPAD-278 (P249): on a pad the Always-on HUD's behaviour bar is the d-pad's cross (each behaviour on the arm that
 // picks it, the one in use lit and named), left to right in Hebrew too, clear of the HUD's other pieces, no wider and no

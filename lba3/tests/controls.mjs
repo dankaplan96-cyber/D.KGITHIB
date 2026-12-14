@@ -7,14 +7,16 @@
 // runs just those sections.
 import { chromium } from '/opt/node-tools/node_modules/playwright/index.mjs';
 import { watch, checker, skipSetup248 } from './lib/boot.mjs';
+import { serveLocal } from './lib/serve.mjs';
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 const page = await browser.newPage({ viewport: { width: 960, height: 540 } });
 await skipSetup248(page);   // (SETUP-248: no Quick Setup before a fresh profile's New Game: tests/lib/boot.mjs)
+if (process.env.SERVE) await serveLocal(page);   // (SERVE=1: this checkout's files without an http.server, as tests/combat.mjs)
 const errs = watch(page);
 const ev = (f, a) => page.evaluate(f, a);
 const { check, done } = checker({ info: 'always' });
 
-await page.goto((process.env.GAME_URL || 'http://localhost:8123/') + '?nocine', { waitUntil: 'load', timeout: 180000 });
+await page.goto((process.env.GAME_URL || 'http://localhost:8123/') + '?nocine' + (process.env.QUERY ? '&' + process.env.QUERY : ''), { waitUntil: 'load', timeout: 180000 });   // (QUERY=pad1412=old: the pad's old layout)
 await page.waitForFunction(() => window.game && document.querySelector('#loading').classList.contains('hidden'), null, { timeout: 240000 });
 await ev(() => localStorage.clear());
 await page.click('[data-act="new"]', { timeout: 180000 });
@@ -35,9 +37,12 @@ await ev(() => { game.settings.keys = { interact: 'KeyG' }; game.applySettings()
 const rebound = await label();
 await ev(() => { game.settings.keys = {}; game.applySettings(); navigator.getGamepads = () => [PAD]; PAD.axes = [0.5, 0, 0, 0]; game.step(0.05); PAD.axes = [0, 0, 0, 0]; atCupboard(); });
 const pad = await label();
+// (PAD-1412: the pad's interact is B in the new layout, A in the old one, ?pad1412=old)
+const P1412 = await ev(async () => (await import('./src/engine/input.js')).PAD1412 !== false);
+const TALK = P1412 ? 1 : 0, TALKN = P1412 ? 'B' : 'A';
 check('prompt shows W on the keyboard (Classic: LBA2 talks and searches with W)', kbd.show && kbd.key === 'W', kbd);
 check('prompt shows the rebound key', rebound.show && rebound.key === 'G', rebound);
-check('prompt shows A on a pad', pad.show && pad.key === 'A', pad);
+check(`prompt shows ${TALKN} on a pad`, pad.show && pad.key === TALKN, pad);
 
 // ---------------------------------------------------------------- 1b. the user, 30.11 (docs/lba-maturity/CONTROLS-90.md):
 // Vibration on by default; LT opens the holomap from the start (a tap, before the ball too), held it is the behaviour menu;
@@ -74,17 +79,17 @@ check('pad: on the Gamepad tab B held 1 s stays on the page, Menu goes back', lt
 check('pad drawing: LT is the Holomap, and its line names the hold for the behaviour menu', lt.draw.some((x) => /^LT Holomap/.test(x)) && lt.draw.some((x) => /hold LT: the behaviour menu/.test(x)), lt.draw);
 
 // ---------------------------------------------------------------- 2. pad A interacts in Athletic
-const padA = await ev(() => {
+const padA = await ev((TALK) => {
   const G = game; G.hero.behaviour = 'athletic'; atCupboard();
   const y0 = G.hero.pos.y;
-  PAD.buttons[0] = { pressed: true }; G.step(1 / 60); PAD.buttons[0] = { pressed: false }; G.step(0.1);
+  PAD.buttons[TALK] = { pressed: true }; G.step(1 / 60); PAD.buttons[TALK] = { pressed: false }; G.step(0.1);
   const r = { state: G.state, dy: +(G.hero.pos.y - y0).toFixed(2), dev: G.input.lastDevice };
   for (let i = 0; i < 40 && G.state !== 'play'; i++) { PAD.buttons[0] = { pressed: i % 2 === 0 }; G.step(0.05); }
   PAD.buttons[0] = { pressed: false }; G.step(0.2);
   r.ball = G.hero.hasBall; G.hero.behaviour = 'normal';
   return r;
-});
-check('pad A searches the cupboard in Athletic instead of jumping', (padA.state === 'dialog' || padA.state === 'found') && padA.dy < 0.05 && padA.ball, padA);   // (found: the ball's found-object box comes first, I-24)
+}, TALK);
+check(`pad ${TALKN} searches the cupboard in Athletic instead of jumping`, (padA.state === 'dialog' || padA.state === 'found') && padA.dy < 0.05 && padA.ball, padA);   // (found: the ball's found-object box comes first, I-24)
 // away from anything, A in Athletic still jumps
 const jump = await ev(() => {
   const G = game; G.hero.behaviour = 'athletic'; const h = G.hero, c = G.rooms.house.center;

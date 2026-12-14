@@ -9,6 +9,7 @@ import { angleDiff, dampAngle, clamp } from '../engine/math.js';
 import { HeroCombat, COMBAT } from './combat.js';
 import { WATER_FLOOR, GRAVITY, STUCK282_OLD, STUCK288_OLD, STUCK301_OLD, FALL613 } from '../engine/physics.js';
 import { SoftParticles } from '../engine/softfx.js';
+import { PAD1412 } from '../engine/input.js';
 import { offScene } from './offscene.js';
 import { SlashTrail } from './slashtrail.js';
 import { coinGeo, heartGeo, flaskGeo, cloverGeo, crystalModel, bonusMat } from './bonuslook.js';
@@ -313,12 +314,13 @@ export class Hero extends Actor {
     this.wantsMove = Math.hypot(mv.x, mv.y) > 0.3;
     // the pad has no separate interact button: A talks / opens whenever something is in reach, in every behaviour
     const jet = g.gadgets?.jet;   // Baldino's hop-pack (jetpack.js): in the air on it, A and E don't talk or use
-    const padTalk = !wheel && input.padAction && input.pressed('action') && this.actT <= 0 && !this.combat.busy && !jet?.air && !!g.findInteractable();
+    // (PAD-1412: the pad has its own interact button now, B ('interact', below, as E): A is the behaviour's only)
+    const padTalk = !PAD1412 && !wheel && input.padAction && input.pressed('action') && this.actT <= 0 && !this.combat.busy && !jet?.air && !!g.findInteractable();
     // (PADSEARCH-613, the user, 6.12, a photo: "it says press ✕ to search, and Twinsen jumps": the prompt offers a
     //  container's Search — main.js, nothing else in reach and an unsearched container by him — but A only talked to
     //  findInteractable()'s things, so in Athletic it jumped and in Aggressive it struck. A on the pad now searches
     //  whenever that prompt is up, in every behaviour, as E does on the keyboard. `?padsearch613=old`: as before.)
-    const padSearch = PADSEARCH613 && !padTalk && !wheel && input.padAction && input.pressed('action') && this.actT <= 0 && !this.combat.busy && !jet?.air && this.onGround && !g.findInteractable() && !!g.giverInReach();
+    const padSearch = !PAD1412 && PADSEARCH613 && !padTalk && !wheel && input.padAction && input.pressed('action') && this.actT <= 0 && !this.combat.busy && !jet?.air && this.onGround && !g.findInteractable() && !!g.giverInReach();
     const cs = this.combat.update(dt, input, mvDir, {
       blocked: wheel || this.hiding || this.hurtT > 0.15 || this.actT > 0 || g.trans || !this.hasBall && this.noBehaviours,
       actionAttack: beh === 'aggressive' && !wheel && !padTalk && !padSearch && input.pressed('action'),
@@ -532,7 +534,9 @@ export class Hero extends Actor {
       if (beh === 'athletic') {
         if ((this.onGround && !this.sliding) || this.coyote > 0) this.jump(); else this.jumpBuf = 0.15;
       } else if (beh === 'normal') {
-        if (!g.tryInteract() && this.onGround) this.hop();
+        // (PAD-1412: the pad's A in Normal is the hop alone, no talk and no search — B does those, in every behaviour)
+        if (PAD1412 && input.padAction) { if (this.onGround) this.act('action', 0.58); }
+        else if (!g.tryInteract() && this.onGround) this.hop();
       }
     }
     // (the interact key also searches a container in any behaviour, as LBA2's action key does: OBJECT.CPP ActionNormal)
