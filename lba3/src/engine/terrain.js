@@ -107,11 +107,14 @@ float n1412(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * 
 const LAWN_SPLIT_1412 = `          float gs = sp.x + sp.w;
           float la = clamp(lw * 0.6, 0.004, 0.25);
           float gw = dot(gtex, vec3(0.333)) - 0.42;
-          float nA = n1412(vWPos.xz * 1.1), nB = n1412(vWPos.xz * 3.7 + 17.0), nC = n1412(vWPos.xz * 2.3 + 5.0);
-          float ld = vLawn.x + (nA - 0.5) * 0.9 + (nB - 0.5) * 0.35 + gw * ${LAWN_WOB.toFixed(3)};
-          float lcut = 1.0 - smoothstep(-la - 0.13, la + 0.13, ld);   // (a ~0.3 m blend, not a step)
-          float lpat = ld > -0.15 ? smoothstep(-0.05, 0.05, nC - 0.56 - max(ld, 0.0) * 0.34) : 0.0;   // (earth through the grass, near the edge)
-          float lk = max(lcut, lpat) * smoothstep(0.42, 0.58, vLawn.y + gw * 0.35);
+          float lstr = smoothstep(0.42, 0.58, vLawn.y + gw * 0.35), ld = vLawn.x + gw * ${LAWN_WOB.toFixed(3)}, lk;
+          if (gs > 0.001 && vLawn.x > -1.2 && vLawn.x < 2.1) {   // (the noise only where the band can reach: far off, the same cut without it)
+            float nA = n1412(vWPos.xz * 1.1), nB = n1412(vWPos.xz * 3.7 + 17.0), nC = n1412(vWPos.xz * 2.3 + 5.0);
+            ld += (nA - 0.5) * 0.9 + (nB - 0.5) * 0.35;
+            float lcut = 1.0 - smoothstep(-la - 0.13, la + 0.13, ld);   // (a ~0.3 m blend, not a step)
+            float lpat = ld > -0.15 ? smoothstep(-0.05, 0.05, nC - 0.56 - max(ld, 0.0) * 0.34) : 0.0;   // (earth through the grass, near the edge)
+            lk = max(lcut, lpat) * lstr;
+          } else lk = (1.0 - smoothstep(-la - 0.13, la + 0.13, ld)) * lstr;
           sp.x = gs * (1.0 - lk); sp.w = gs * lk;`;
 // The splat's shader text for the switches above: { vpre, vert, fpre, frag, light?, out? }.
 // Per terrain pixel (SHADE-COST, measured on Citadel's street at Medium on battery, SwiftShader counts: 1.91 reads of
@@ -260,15 +263,17 @@ ${G14 ? `          vec3 gcol = gtex;
             float eA = n1412(vWPos.xz * 0.65 + 11.0), px = max(length(dPx.xz), length(dPy.xz));
             dt *= (0.84 + 0.3 * eA) * mix(1.0, clamp(dot(d2, vec3(0.333)) / max(dot(dt, vec3(0.333)), 0.05), 0.6, 1.45), 0.5);
             vec2 pc = vWPos.xz * 7.0, ci = floor(pc);
-            float hs = h1412(ci + 3.1), pr = 0.2 + 0.12 * h1412(ci + 8.7);
-            vec2 pf = fract(pc) - 0.5 - (vec2(h1412(ci), h1412(ci + 7.3)) - 0.5) * 0.4;
-            float pc0 = h1412(ci + 1.9) * 2.0 - 1.0, ps0 = sqrt(1.0 - pc0 * pc0);
-            pf = vec2(pf.x * pc0 - pf.y * ps0, pf.x * ps0 + pf.y * pc0) * vec2(1.0, 1.35 + 0.5 * h1412(ci + 4.4));   // (turned, oval)
-            pf += (vec2(n1412(pc * 3.0), n1412(pc * 3.0 + 5.0)) - 0.5) * 0.12;   // (irregular outline)
-            float pl = length(pf), pw = px * 7.0 + 0.02;
-            float peb = hs > 0.94 ? (1.0 - smoothstep(pr - pw, pr + pw, pl)) * (1.0 - smoothstep(0.25, 0.55, px * 7.0)) : 0.0;
-            float rim = hs > 0.94 ? (1.0 - smoothstep(pr + 0.02, pr + 0.12 + pw, pl)) * (1.0 - smoothstep(0.25, 0.55, px * 7.0)) : 0.0;
-            dt = mix(dt * (1.0 - 0.35 * rim), vec3(dot(dt, vec3(0.333))) * vec3(1.42, 1.34, 1.2) + vec3(0.03, 0.025, 0.015), peb * 0.85);
+            float hs = h1412(ci + 3.1), pfade = 1.0 - smoothstep(0.25, 0.55, px * 7.0);
+            if (hs > 0.94 && pfade > 0.0) {   // (a stone's cell, near enough: the rest only here)
+              float pr = 0.2 + 0.12 * h1412(ci + 8.7);
+              vec2 pf = fract(pc) - 0.5 - (vec2(h1412(ci), h1412(ci + 7.3)) - 0.5) * 0.4;
+              float pc0 = h1412(ci + 1.9) * 2.0 - 1.0, ps0 = sqrt(1.0 - pc0 * pc0);
+              pf = vec2(pf.x * pc0 - pf.y * ps0, pf.x * ps0 + pf.y * pc0) * vec2(1.0, 1.35 + 0.5 * h1412(ci + 4.4));   // (turned, oval)
+              pf += (vec2(n1412(pc * 3.0), n1412(pc * 3.0 + 5.0)) - 0.5) * 0.12;   // (irregular outline)
+              float pl = length(pf), pw = px * 7.0 + 0.02;
+              float peb = (1.0 - smoothstep(pr - pw, pr + pw, pl)) * pfade, rim = (1.0 - smoothstep(pr + 0.02, pr + 0.12 + pw, pl)) * pfade;
+              dt = mix(dt * (1.0 - 0.35 * rim), vec3(dot(dt, vec3(0.333))) * vec3(1.42, 1.34, 1.2) + vec3(0.03, 0.025, 0.015), peb * 0.85);
+            }
             tex += dt * sp.w;
           }` : `          vec3 tex = gtex * sp.x + sandT * sp.y + rock * sp.z;
           if (sp.w > 0.0) tex += textureGrad(tDirt, tuv * 1.3, gx * 1.3, gy * 1.3).rgb * sp.w;`}
