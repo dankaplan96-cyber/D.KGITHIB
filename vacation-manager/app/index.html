@@ -23,6 +23,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .top{background:linear-gradient(115deg,#17365d,#275b8f);color:#fff;padding:10px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:0;z-index:30;box-shadow:var(--shadow)}
 .brand{display:flex;align-items:center;gap:10px;min-width:0}
 .logo{width:38px;height:38px;border-radius:11px;background:rgba(255,255,255,.16);display:grid;place-items:center;font-weight:800;font-size:19px;flex:none}
+.dept-sel{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.4);border-radius:9px;padding:6px 10px;font:inherit;font-size:14px;font-weight:700;max-width:230px;cursor:pointer}.dept-sel option{color:#111;font-weight:400}
 .brand-name{font-weight:800;font-size:17px}.brand-sub{font-size:12px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .top-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
 .pill{border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.1);color:#fff;border-radius:999px;padding:5px 11px;font-size:12px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
@@ -173,7 +174,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 <body>
 <header class="top">
   <div class="brand"><div class="logo" aria-hidden="true">ח</div><div style="min-width:0"><div class="brand-name">מערכת חופשות</div><div class="brand-sub" id="deptTitle">&nbsp;</div></div></div>
-  <div class="top-actions"><button class="pill" id="netPill" data-act="netInfo" type="button"><span class="dot"></span><span>טוען…</span></button><div id="userArea" class="top-actions"></div></div>
+  <div class="top-actions"><select id="deptSel" class="dept-sel hidden" data-on="setDept" aria-label="בחירת מחלקה"></select><button class="pill" id="netPill" data-act="netInfo" type="button"><span class="dot"></span><span>טוען…</span></button><div id="userArea" class="top-actions"></div></div>
 </header>
 <div id="banner" class="banner hidden" role="status"></div>
 <div id="screen" class="screen hidden"></div>
@@ -200,7 +201,7 @@ button,input,select,textarea{font:inherit;color:inherit}
    • סיסמאות נשמרות כ-PBKDF2-SHA256 עם salt – לעולם לא כטקסט גלוי.
    ===================================================================== */
 
-const APP_VERSION='2.1.0';
+const APP_VERSION='3.0.0';
 const DATA_FILE='vacation-manager-data-v1.json';
 const PREV_FILE='vacation-manager-data-v1.prev.json';
 const LOCK_FILE='vacation-manager-lock-v1.json';
@@ -210,7 +211,7 @@ const PBKDF2_ITER=310000;
 const BACKUP_KEEP=120;
 const SYNC_MS=3000,HEARTBEAT_MS=10000,LOCK_TTL=10000;
 
-const DEFAULT_SETTINGS={department:'מחלקה חדשה',warningThreshold:3,defaultAllowance:22,workDays:[0,1,2,3,4],excludeHolidays:true,publicView:true,publicShowNames:true,sessionMinutes:10,recovery:null};
+const DEFAULT_SETTINGS={department:'אגף חדש',departments:[],selfRegister:true,warningThreshold:3,defaultAllowance:22,workDays:[0,1,2,3,4],excludeHolidays:true,publicView:true,publicShowNames:true,sessionMinutes:10,recovery:null};
 const LEAVE_TYPES=[
   {id:'vacation',name:'חופשה',icon:'🌴',balance:true},
   {id:'sick',name:'מחלה',icon:'🤒'},
@@ -287,7 +288,8 @@ const S={
   data:null,me:null,page:'overview',conn:'init',connName:'',connError:'',online:true,
   lastRev:-1,lastStamp:'',stations:0,lastActivity:Date.now(),afterLogin:null,
   calY:0,calM:0,tlY:0,tlM:0,group:'',reportYear:new Date().getFullYear(),
-  filters:{q:'',group:'',status:'',type:'',from:'',to:''},auditQ:'',corrupt:false
+  filters:{q:'',group:'',status:'',type:'',from:'',to:''},auditQ:'',corrupt:false,
+  dept:safeGet('vmDept')||'' // המחלקה שמוצגת בתחנה הזאת (admin: '' = כל האגף)
 };
 const FS={root:null,data:null,backups:null,clients:null,pending:null};
 
@@ -305,6 +307,11 @@ function normalizeState(st){
   st.users=(Array.isArray(st.users)?st.users:[]).map(u=>({...u,active:u.active!==false}));
   st.requests=(Array.isArray(st.requests)?st.requests:[]).map(r=>({...r,type:r.type||'vacation'}));
   st.audit=Array.isArray(st.audit)?st.audit:[];
+  // מחלקות באגף. נתונים מגרסה קודמת (מחלקה אחת, בלי רשימת מחלקות) הופכים למחלקה אחת שכל העובדים בה.
+  const ds=st.settings.departments=(Array.isArray(st.settings.departments)?st.settings.departments:[]).filter(d=>d&&d.id&&d.name).map(d=>({id:String(d.id),name:String(d.name)}));
+  if(!ds.length&&st.employees.length)ds.push({id:'d1',name:st.settings.department||'מחלקה'});
+  if(ds.length===1)for(const e of st.employees)if(!e.dept||!ds.some(d=>d.id===e.dept))e.dept=ds[0].id;
+  st.settings.selfRegister=st.settings.selfRegister!==false;
   for(const e of st.employees)if(e.id>=st.nextEmployeeId)st.nextEmployeeId=e.id+1;
   for(const r of st.requests)if(r.id>=st.nextRequestId)st.nextRequestId=r.id+1;
   return st;
@@ -546,8 +553,11 @@ function throttleSet(uid,v){let all={};try{all=JSON.parse(safeGet(THROTTLE_KEY)|
 const st0=()=>S.data;
 const me=()=>S.me&&S.data?S.data.users.find(u=>u.id===S.me.id)||null:null;
 const displayName=()=>me()?.displayName||'';
-const isAdmin=()=>{const u=me();return !!u&&(u.role==='admin'||!!u.manager)};
 const isSysAdmin=()=>me()?.role==='admin';
+/** אחראי/ת מחלקה: עובד/ת שקיבל/ה מ-admin הרשאת ניהול – רק למחלקה שלו/ה */
+const isManager=()=>{const u=me();return !!u&&u.role!=='admin'&&!!u.manager&&!!u.employeeId};
+/** הרשאת ניהול: admin (כל האגף) או אחראי/ת מחלקה (המחלקה שלו/ה בלבד) */
+const isAdmin=()=>isSysAdmin()||isManager();
 const myEmpId=()=>me()?.employeeId||null;
 const empById=id=>S.data?.employees.find(e=>e.id===id);
 const activeEmps=()=>S.data.employees.filter(e=>e.active).sort((a,b)=>a.group.localeCompare(b.group,'he')||a.name.localeCompare(b.name,'he'));
@@ -555,6 +565,30 @@ const groups=()=>[...new Set(S.data.employees.filter(e=>e.active).map(e=>e.group
 const hue=id=>(Number(id)*47+200)%360;
 const initials=n=>String(n||'?').trim().split(/\s+/).slice(0,2).map(p=>p[0]).join('');
 function empName(id){const e=empById(id);if(!e)return 'עובד/ת';if(!S.me&&!S.data.settings.publicShowNames)return 'עובד/ת';return e.name}
+/* ---- מחלקות ---- */
+const depts=()=>S.data?.settings.departments||[];
+const validDept=id=>!!id&&depts().some(d=>d.id===id);
+const deptName=id=>depts().find(d=>d.id===id)?.name||'ללא מחלקה';
+const deptNameIn=(st,id)=>st.settings.departments.find(d=>d.id===id)?.name||'ללא מחלקה';
+const deptOf=empId=>empById(empId)?.dept||'';
+const myDept=()=>deptOf(myEmpId());
+const normName=s=>String(s||'').replace(/[׳'"״`]/g,'').replace(/\s+/g,' ').trim().toLocaleLowerCase('he');
+/** המחלקה שמוצגת עכשיו. admin: לפי הבחירה למעלה ('' = כל האגף). עובד/ת ואחראי/ת: רק המחלקה שלו/ה. בלי כניסה: המחלקה שנבחרה במחשב הזה. */
+function viewDept(){
+  if(isSysAdmin())return validDept(S.dept)?S.dept:'';
+  if(S.me)return myEmpId()?(myDept()||'-'):'';
+  const ds=depts();if(ds.length<2)return '';
+  return validDept(S.dept)?S.dept:ds[0].id;
+}
+const inView=empId=>{const v=viewDept();return !v||deptOf(empId)===v};
+const viewEmps=()=>activeEmps().filter(e=>inView(e.id));
+const showDeptCol=()=>!viewDept()&&depts().length>1;
+const deptTag=empId=>showDeptCol()?`<div class="muted small">${esc(deptName(deptOf(empId)))}</div>`:'';
+/* ---- בדיקות הרשאה בתוך mutate (על הנתונים העדכניים מהקובץ) ---- */
+function scopeOf(st,a){if(!a)return false;if(a.role==='admin')return null;if(a.manager&&a.employeeId){const e=st.employees.find(x=>x.id===a.employeeId);return e?.dept||false}return false}
+function needManager(st,a){const sc=scopeOf(st,a);if(sc===false)throw new Error('נדרשת הרשאת מנהל/ת');return sc}
+function needEmpScope(st,a,empId){const sc=needManager(st,a);if(sc===null)return;const e=st.employees.find(x=>x.id===empId);if(!e||e.dept!==sc)throw new Error('אפשר לנהל רק עובדים מהמחלקה שלך')}
+function needSysAdmin(a){if(a?.role!=='admin')throw new Error('נדרשת הרשאת admin (מנהל/ת מערכת)')}
 const covers=(r,d)=>r.start<=d&&r.end>=d;
 const overlaps=(r,a,b)=>r.start<=b&&r.end>=a;
 function isWorkDay(d){const s=S.data.settings;if(!s.workDays.includes(parseD(d).getDay()))return false;if(s.excludeHolidays&&holiday(d)?.major)return false;return true}
@@ -562,12 +596,14 @@ function workDays(a,b,year){let n=0;for(const d of range(a,b)){if(year&&Number(d
 function returnDay(r){let d=addDays(r.end,1);for(let i=0;i<20&&!isWorkDay(d);i++)d=addDays(d,1);return d}
 /** בקשות שמוצגות בלוחות למשתמש הנוכחי (מאושרות + ממתינות שמותר לראות) */
 function boardRequests(){
-  const rs=S.data.requests.filter(r=>r.status==='approved'||r.status==='pending');
+  const rs=S.data.requests.filter(r=>(r.status==='approved'||r.status==='pending')&&inView(r.employeeId));
   if(isAdmin())return rs;
   const mine=myEmpId();
   return rs.filter(r=>r.status==='approved'||(mine&&r.employeeId===mine));
 }
-function approvedOn(d,excludeId){const ids=new Set();for(const r of S.data.requests)if(r.status==='approved'&&covers(r,d)&&r.id!==excludeId)ids.add(r.employeeId);return ids}
+function approvedOn(d,excludeId,dept){const ids=new Set();for(const r of S.data.requests)if(r.status==='approved'&&covers(r,d)&&r.id!==excludeId&&(dept===undefined||deptOf(r.employeeId)===dept))ids.add(r.employeeId);return ids}
+/** כמה בחופשה ביום d מתוך הרשימה, ומצב העומס לפי המחלקה העמוסה ביותר (סף העומס הוא לכל מחלקה בנפרד) */
+function loadInfo(d,list){const by=new Map();for(const r of list)if(r.status==='approved'&&covers(r,d)){const k=deptOf(r.employeeId);if(!by.has(k))by.set(k,new Set());by.get(k).add(r.employeeId)}let n=0,worst=0;for(const x of by.values()){n+=x.size;worst=Math.max(worst,x.size)}return{n,cls:loadClass(worst)}}
 function loadClass(n){const t=S.data.settings.warningThreshold;return n>=t+1?'high':n>=t?'warn':''}
 function balance(empId,year){
   const e=empById(empId);const s=S.data.settings;
@@ -625,6 +661,7 @@ document.addEventListener('input',e=>{const el=e.target.closest('[data-on]');if(
 document.addEventListener('change',e=>{const el=e.target.closest('[data-on]');if(el&&(el.tagName==='SELECT'||el.type==='checkbox'||el.type==='date'||el.type==='file'))ON[el.dataset.on]?.(el,e)});
 ['click','keydown','mousemove','touchstart'].forEach(ev=>document.addEventListener(ev,()=>{S.lastActivity=Date.now()},{passive:true}));
 ACT.closeModal=()=>closeModal();
+ON.setDept=el=>{S.dept=el.value;safeSet('vmDept',S.dept);S.group='';S.filters.group='';renderAll()};
 ACT.togglePw=(d,el)=>{const i=el.parentElement.querySelector('input');i.type=i.type==='password'?'text':'password'};
 ON.pwMeter=el=>{const s=pwScore(el.value);const bar=el.closest('.field,.modal,form').querySelector('.pw-meter i');if(bar){bar.style.width=(s*25)+'%';bar.style.background=['#b42318','#d9822b','#d4b106','#3a9d5d','#18794e'][s]}};
 
@@ -638,9 +675,15 @@ function renderTop(){
   else{txt=S.conn==='setup'?'הקמת מערכת':'לא מחובר'}
   pill.innerHTML=`<span class="dot ${cls}"></span><span>${esc(txt)}</span>`;
   const ua=$('#userArea');
-  if(S.me&&me())ua.innerHTML=`<span class="user-chip">👤 ${esc(displayName())}${(()=>{const t=me().title||(myEmpId()&&empById(myEmpId())?.group)||(isAdmin()?'מנהל/ת':'');return t?' · '+esc(t):''})()}</span><button class="btn ghost sm" data-act="changePw">שינוי סיסמה</button><button class="btn light sm" data-act="logout">יציאה</button>`;
-  else if(S.conn==='connected'&&S.data)ua.innerHTML=`<button class="btn light sm" data-act="login">🔑 כניסה אישית</button>`;
+  if(S.me&&me())ua.innerHTML=`<span class="user-chip">👤 ${esc(displayName())}${(()=>{const t=isSysAdmin()?(me().title||'מנהל/ת מערכת'):[depts().length>1?deptName(myDept()):'',isManager()?'אחראי/ת מחלקה':(empById(myEmpId())?.group||'')].filter(Boolean).join(' · ');return t?' · '+esc(t):''})()}</span><button class="btn ghost sm" data-act="changePw">שינוי סיסמה</button><button class="btn light sm" data-act="logout">יציאה</button>`;
+  else if(S.conn==='connected'&&S.data)ua.innerHTML=`${S.data.settings.selfRegister?'<button class="btn ghost sm" data-act="register">📝 הרשמה</button>':''}<button class="btn light sm" data-act="login">🔑 כניסה אישית</button>`;
   else ua.innerHTML='';
+  // בחירת מחלקה: admin – כל מחלקה או כל האגף; בלי כניסה – איזו מחלקה המחשב הזה מציג; עובד/ת ואחראי/ת – תמיד רק המחלקה שלו/ה
+  const ds=depts(),sel=$('#deptSel');
+  if(S.conn==='connected'&&S.data&&ds.length>1&&(isSysAdmin()||!S.me)){
+    sel.innerHTML=(isSysAdmin()?'<option value="">🏥 כל האגף</option>':'')+ds.map(d=>`<option value="${esc(d.id)}">${esc(d.name)}</option>`).join('');
+    sel.value=viewDept();sel.title=isSysAdmin()?'איזו מחלקה להציג':'איזו מחלקה המחשב הזה מציג';sel.classList.remove('hidden');
+  }else sel.classList.add('hidden');
   renderBanner();
 }
 function renderBanner(){
@@ -663,15 +706,15 @@ const NAV=[
   {id:'request',label:'בקשת חופשה',ico:'✍️',need:'login'},
   {id:'my',label:'הבקשות והיתרה שלי',ico:'🗂️',need:'employee'},
   {sec:'ניהול',need:'admin'},
-  {id:'approvals',label:'אישור בקשות',ico:'✅',need:'admin',count:()=>S.data.requests.filter(r=>r.status==='pending'||(r.status==='approved'&&r.cancelRequested)).length},
+  {id:'approvals',label:'אישור בקשות',ico:'✅',need:'admin',count:()=>S.data.requests.filter(r=>(r.status==='pending'||(r.status==='approved'&&r.cancelRequested))&&inView(r.employeeId)&&!(r.employeeId===myEmpId()&&!isSysAdmin())).length},
   {id:'leaves',label:'כל החופשות',ico:'📋',need:'admin'},
   {id:'reports',label:'דוח יתרות',ico:'🧮',need:'admin'},
   {id:'employees',label:'עובדים והרשאות',ico:'👥',need:'admin'},
-  {id:'settings',label:'הגדרות וגיבויים',ico:'⚙️',need:'admin'},
-  {id:'audit',label:'יומן פעולות',ico:'🕓',need:'admin'}
+  {id:'settings',label:'הגדרות, מחלקות וגיבויים',ico:'⚙️',need:'sysadmin'},
+  {id:'audit',label:'יומן פעולות',ico:'🕓',need:'sysadmin'}
 ];
 const LIVE_PAGES=new Set(['overview','calendar','timeline','my','approvals','leaves','reports','employees','audit']);
-function canSee(item){if(!item.need)return true;if(item.need==='login')return true;if(item.need==='employee')return !!myEmpId();if(item.need==='admin')return isAdmin();return false}
+function canSee(item){if(!item.need)return true;if(item.need==='login')return true;if(item.need==='employee')return !!myEmpId();if(item.need==='admin')return isAdmin();if(item.need==='sysadmin')return isSysAdmin();return false}
 function renderNav(){
   if(!S.data)return;
   $('#nav').innerHTML=NAV.filter(canSee).map(i=>{
@@ -750,25 +793,26 @@ ACT.syncNow=async()=>{await syncNow(true);closeModal();toast(S.online?'הנתו�
 
 /* ---------------- first-run setup ---------------- */
 function setupHTML(){
-  return `<div class="screen-card"><h1>הקמת מערכת חדשה</h1><p>לא נמצאו נתונים בתיקייה <b>${esc(S.connName)}</b>. הגדר/י את המחלקה ואת החשבון שלך כ<b>מנהל/ת המערכת</b>: שם המשתמש, הסיסמה והתפקיד נקבעים על ידך.</p>
+  return `<div class="screen-card"><h1>הקמת מערכת חדשה</h1><p>לא נמצאו נתונים בתיקייה <b>${esc(S.connName)}</b>. המערכת משותפת לכל האגף: כל עובד/ת נרשם/ת בעצמו/ה ובוחר/ת את המחלקה שלו/ה. החשבון היחיד שמוגדר מראש הוא <b dir="ltr">admin</b>, מנהל/ת המערכת.</p>
   <form id="setupForm" novalidate>
-   <div class="field"><label>שם המחלקה / היחידה</label><input name="dept" required placeholder="לדוגמה: מחלקה גריאטרית א׳"></div>
-   <div class="form-grid"><div class="field"><label>שם משתמש</label><input name="name" required maxlength="60" placeholder="לדוגמה: דנה כהן" autocomplete="username"><div class="hint">השם שיופיע ברשימת הכניסה</div></div>
-   <div class="field"><label>תפקיד</label><input name="title" required maxlength="60" list="setupRoles" placeholder="לדוגמה: אח/ות אחראי/ת">${roleList('setupRoles')}<div class="hint">בחר/י מהרשימה או הקלד/י תפקיד</div></div></div>
-   <label class="check" style="margin-bottom:12px"><input type="checkbox" name="isStaff"> אני גם חלק מצוות המחלקה ומגיש/ה בקשות חופשה בעצמי</label>
-   <div class="field"><label>סיסמה</label>${pwInput('pw',{auto:'new-password',meter:true,placeholder:'לפחות 8 תווים, אותיות וספרות'})}</div>
-   <div class="field"><label>אימות סיסמה</label>${pwInput('pw2',{auto:'new-password'})}</div>
+   <div class="field"><label>שם האגף</label><input name="dept" required maxlength="80" placeholder="לדוגמה: אגף השיקום"></div>
+   <div class="field"><label>המחלקות באגף (כל מחלקה בשורה נפרדת)</label><textarea name="depts" rows="4" style="min-height:96px" placeholder="לדוגמה:&#10;שיקום א׳&#10;שיקום ב׳&#10;שיקום נוירולוגי"></textarea><div class="hint">אפשר להוסיף, לשנות ולמחוק מחלקות גם אחר כך, בעמוד "הגדרות".</div></div>
+   <div class="field"><label>שם המשתמש של מנהל/ת המערכת</label><input value="admin" readonly dir="ltr" tabindex="-1" style="background:#f1f5f9;text-align:right"></div>
+   <div class="form-grid"><div class="field"><label>סיסמה ל-admin</label>${pwInput('pw',{auto:'new-password',meter:true,placeholder:'לפחות 8 תווים, אותיות וספרות'})}</div>
+   <div class="field"><label>אימות סיסמה</label>${pwInput('pw2',{auto:'new-password'})}</div></div>
    <div class="form-grid"><div class="field"><label>מכסת ימי חופשה שנתית (ברירת מחדל)</label><input name="allowance" type="number" min="0" max="60" value="22"></div>
-   <div class="field"><label>התראת עומס מ-X עובדים בחופשה</label><input name="threshold" type="number" min="1" max="50" value="3"></div></div>
+   <div class="field"><label>התראת עומס מ-X עובדים בחופשה (באותה מחלקה)</label><input name="threshold" type="number" min="1" max="50" value="3"></div></div>
    <div class="merr hidden" id="setupErr"></div>
    <button class="btn lg block" type="submit">הקמת המערכת</button>
   </form></div>`;
 }
+const parseDeptList=t=>{const out=[],seen=new Set();for(const line of String(t||'').split(/\r?\n|[,;]/)){const n=line.replace(/\s+/g,' ').trim().slice(0,60);if(n&&!seen.has(normName(n))){seen.add(normName(n));out.push(n)}}return out};
 document.addEventListener('submit',async e=>{
   if(e.target.id==='setupForm'){
     e.preventDefault();const v=formValues(e.target),err=$('#setupErr');err.classList.add('hidden');
     const show=m=>{err.textContent=m;err.classList.remove('hidden')};
-    if(!v.dept)return show('יש להזין שם מחלקה');if(!v.name)return show('יש להזין שם משתמש');if(!v.title)return show('יש להזין תפקיד');
+    v.deptList=parseDeptList(v.depts);
+    if(!v.dept)return show('יש להזין את שם האגף');if(!v.deptList.length)return show('יש להזין לפחות מחלקה אחת');if(v.deptList.length>60)return show('אפשר עד 60 מחלקות');
     const p=pwProblem(v.pw);if(p)return show(p);if(v.pw!==v.pw2)return show('הסיסמאות אינן תואמות');
     const btn=e.target.querySelector('button[type=submit]');btn.disabled=true;btn.textContent='יוצר…';
     try{await createSystem(v)}catch(x){show(x.message);btn.disabled=false;btn.textContent='הקמת המערכת'}
@@ -779,13 +823,13 @@ async function createSystem(v){
   try{
     if(await readText(FS.data,DATA_FILE))throw new Error('כבר קיימת מערכת בתיקייה זו (ייתכן שהוקמה ממחשב אחר). רענן/י את הדף.');
     code=recoveryCode();
-    const admin={id:'admin',displayName:v.name,title:v.title,role:'admin',employeeId:v.isStaff?1:null,active:true,mustChange:false,createdAt:nowISO(),...await passwordRecord(v.pw)};
-    const employees=v.isStaff?[{id:1,name:v.name,group:v.title,active:true,allowance:null,carry:{}}]:[];
-    const st=normalizeState({revision:1,nextEmployeeId:employees.length+1,settings:{...DEFAULT_SETTINGS,department:v.dept,defaultAllowance:Number(v.allowance)||22,warningThreshold:Number(v.threshold)||3,recovery:await passwordRecord(normCode(code))},users:[admin],employees,requests:[],audit:[]});
-    audit(st,admin,'system_created',v.dept);
+    const admin={id:'admin',displayName:'admin',title:'מנהל/ת מערכת',role:'admin',employeeId:null,active:true,mustChange:false,createdAt:nowISO(),...await passwordRecord(v.pw)};
+    const departments=v.deptList.map((name,i)=>({id:'d'+(i+1),name}));
+    const st=normalizeState({revision:1,nextEmployeeId:1,settings:{...DEFAULT_SETTINGS,department:v.dept,departments,selfRegister:true,defaultAllowance:Number(v.allowance)||22,warningThreshold:Number(v.threshold)||3,recovery:await passwordRecord(normCode(code))},users:[admin],employees:[],requests:[],audit:[]});
+    audit(st,admin,'system_created',`${v.dept} · ${departments.length} מחלקות`);
     await writeText(FS.data,DATA_FILE,JSON.stringify(st));
   }finally{await releaseLock()}
-  S.conn='connected';S.me={id:'admin'};S.page='employees';await syncNow(true);startTimers();renderAll();
+  S.conn='connected';S.me={id:'admin'};S.page='overview';await syncNow(true);startTimers();renderAll();
   showRecoveryCode(code,true);
 }
 function showRecoveryCode(code,first){
@@ -795,19 +839,67 @@ function showRecoveryCode(code,first){
 ACT.dlRecovery=d=>downloadFile('קוד_שחזור_מערכת_חופשות.txt',`מערכת חופשות – ${S.data?.settings.department||''}\r\nקוד שחזור מנהל/ת: ${d.code}\r\nנוצר: ${new Date().toLocaleString('he-IL')}\r\n`,'text/plain;charset=utf-8');
 
 /* ---------------- login / logout / passwords ---------------- */
+function loginUsers(g){return S.data.users.filter(u=>u.active&&(g==='__admin'?u.role==='admin':u.role!=='admin'&&(!g||deptOf(u.employeeId)===g))).sort((a,b)=>a.displayName.localeCompare(b.displayName,'he'))}
+function loginOptions(g){return loginUsers(g).map(u=>`<option value="${esc(u.id)}">${esc(u.displayName)}</option>`).join('')||'<option value="">אין עדיין משתמשים רשומים</option>'}
 function loginFormHTML(){
-  const us=S.data.users.filter(u=>u.active).slice().sort((a,b)=>(a.role==='admin'?0:1)-(b.role==='admin'?0:1)||a.displayName.localeCompare(b.displayName,'he'));
-  const opts=us.map(u=>`<option value="${esc(u.id)}">${esc(u.displayName)}${u.role==='admin'?` (${esc(u.title||'מנהל/ת מערכת')})`:''}</option>`).join('');
+  const ds=depts(),last=safeGet('vmLastUser'),lu=last&&S.data.users.find(u=>u.id===last&&u.active);
+  let g=lu?(lu.role==='admin'?'__admin':deptOf(lu.employeeId)):viewDept();
+  if(ds.length<2&&g!=='__admin')g='';
+  if(g&&g!=='__admin'&&!validDept(g))g=ds[0]?.id||'';
+  const reg=S.data.settings.selfRegister;
   return `<form id="loginForm" novalidate>
-   <div class="field"><label>משתמש/ת</label><input class="input" id="loginSearch" placeholder="🔎 הקלד/י שם לחיפוש…" data-on="loginFilter" style="margin-bottom:6px"><select name="uid" id="loginUid" size="1">${opts||'<option value="">אין משתמשים</option>'}</select></div>
+   <div class="field"><label>מחלקה</label><select name="lgroup" id="loginGroup" data-on="loginGroup">${ds.length>1?ds.map(d=>`<option value="${esc(d.id)}" ${g===d.id?'selected':''}>${esc(d.name)}</option>`).join(''):'<option value="">עובדים</option>'}<option value="__admin" ${g==='__admin'?'selected':''}>מנהלי מערכת (admin)</option></select></div>
+   <div class="field"><label>השם שלי</label><input class="input" id="loginSearch" placeholder="🔎 הקלד/י שם לחיפוש…" data-on="loginFilter" style="margin-bottom:6px"><select name="uid" id="loginUid" size="1">${loginOptions(g)}</select></div>
    <div class="field"><label>סיסמה</label>${pwInput('pw',{placeholder:'הסיסמה האישית שלך'})}</div>
    <div class="merr hidden" id="loginErr"></div>
    <button class="btn lg block" type="submit">כניסה</button>
    <div style="display:flex;justify-content:space-between;margin-top:10px"><button type="button" class="linkbtn" data-act="forgotPw">שכחתי סיסמה</button><span class="small muted">ננעל אוטומטית לאחר ${S.data.settings.sessionMinutes} דק׳ ללא פעילות</span></div>
-   <div class="notice small" style="margin-top:10px">כניסה ראשונה? הסיסמה הראשונית היא <b dir="ltr">${INITIAL_PASSWORD}</b>. מיד אחרי הכניסה תתבקש/י לבחור סיסמה אישית.</div>
+   ${reg?`<div class="notice" style="margin-top:12px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap"><span><b>פעם ראשונה? השם שלך לא ברשימה?</b><br>נרשמים פעם אחת: שם, מחלקה וסיסמה.</span><button type="button" class="btn green" data-act="register">📝 הרשמה</button></div>`:''}
   </form>`;
 }
 ON.loginFilter=el=>{const q=el.value.trim();const sel=$('#loginUid');let first=null;for(const o of sel.options){const show=!q||o.textContent.includes(q);o.hidden=!show;if(show&&!first)first=o}if(first)sel.value=first.value};
+ON.loginGroup=el=>{$('#loginUid').innerHTML=loginOptions(el.value);const q=$('#loginSearch');if(q)q.value=''};
+/** הרשמה עצמית: שם, מחלקה, תפקיד (לא חובה) וסיסמה. אין מאגר שמות מראש. */
+ACT.register=async()=>{
+  if(S.conn!=='connected'||!S.data){toast('אין חיבור לתיקיית הרשת','err');return}
+  const after=S.afterLogin;
+  const info=(t,m)=>openModal(`<h3>${t}</h3><div class="notice warn">${m}</div><div class="modal-actions"><button class="btn outline" data-act="closeModal">סגירה</button></div>`);
+  if(!S.data.settings.selfRegister)return info('הרשמה','ההרשמה העצמית סגורה כרגע. פנה/י לאחראי/ת המחלקה או ל-admin.');
+  const ds=depts();
+  if(!ds.length)return info('הרשמה','עדיין לא הוגדרו מחלקות במערכת. admin צריך/ה להוסיף מחלקות בעמוד "הגדרות".');
+  const pre=ds.length===1?ds[0].id:(validDept(S.dept)?S.dept:'');
+  let uid=null,name='';
+  const r=await formModal({title:'📝 הרשמה למערכת החופשות',ok:'הרשמה',
+    body:`<p class="small muted" style="margin-top:0">עושים את זה <b>פעם אחת בלבד</b>. אחר כך נכנסים עם השם והסיסמה שבחרת.</p>
+    <div class="field"><label>שם מלא</label><input name="name" maxlength="60" placeholder="שם פרטי ושם משפחה" autocomplete="name"></div>
+    <div class="field"><label>המחלקה שלי</label><select name="dept"><option value="">בחר/י מחלקה…</option>${ds.map(d=>`<option value="${esc(d.id)}" ${pre===d.id?'selected':''}>${esc(d.name)}</option>`).join('')}</select></div>
+    <div class="field"><label>תפקיד <span class="muted small">(לא חובה)</span></label><input name="role" maxlength="60" list="regRoles" placeholder="לדוגמה: אח/ות">${empRoleList('regRoles')}</div>
+    <div class="field"><label>בחר/י סיסמה</label>${pwInput('pw',{auto:'new-password',meter:true,placeholder:'לפחות 8 תווים, אותיות וספרות'})}</div>
+    <div class="field"><label>הסיסמה שוב</label>${pwInput('pw2',{auto:'new-password'})}</div>`,
+    onSubmit:async v=>{
+      name=v.name.replace(/\s+/g,' ').trim();
+      if(name.length<2||!/[א-תa-zA-Z]/.test(name))throw new Error('יש להזין שם מלא');
+      if(normName(name)==='admin')throw new Error('השם admin שמור למנהל/ת המערכת');
+      if(!v.dept)throw new Error('יש לבחור את המחלקה שלך');
+      const p=pwProblem(v.pw);if(p)throw new Error(p);if(v.pw!==v.pw2)throw new Error('הסיסמאות אינן תואמות');
+      const rec=await passwordRecord(v.pw);
+      await mutate(st=>{
+        if(st.settings.selfRegister===false)throw new Error('ההרשמה העצמית נסגרה');
+        if(!st.settings.departments.some(d=>d.id===v.dept))throw new Error('המחלקה לא נמצאה. סגרו את החלון ונסו שוב.');
+        const key=normName(name);
+        if(st.users.some(u=>normName(u.displayName)===key)||st.employees.some(e=>normName(e.name)===key))throw new Error('השם הזה כבר רשום במערכת. אם זה את/ה: סגרו את החלון ולחצו "כניסה אישית". אם זה מישהו אחר עם אותו שם: הוסיפו אות או שם אמצעי.');
+        const id=st.nextEmployeeId++;
+        st.employees.push({id,name,group:v.role||'צוות',dept:v.dept,active:true,allowance:null,carry:{}});
+        const u={id:`emp-${id}`,displayName:name,role:'employee',employeeId:id,active:true,mustChange:false,selfRegistered:true,createdAt:nowISO(),lastLogin:nowISO(),...rec};
+        st.users.push(u);uid=u.id;
+        audit(st,u,'self_registered',`${name} · ${deptNameIn(st,v.dept)}${v.role?' · '+v.role:''}`);
+      },{requireUser:false});
+    }});
+  if(!r||!uid)return;
+  S.me={id:uid};S.lastActivity=Date.now();safeSet('vmLastUser',uid);S.afterLogin=null;
+  renderAll();toast(`נרשמת בהצלחה. שלום ${name}!`,'ok',5000);
+  if(after)after();
+};
 function bindLoginForm(){
   const f=$('#loginForm');if(!f||f.dataset.bound)return;f.dataset.bound='1';
   const last=safeGet('vmLastUser');if(last&&[...f.uid.options].some(o=>o.value===last))f.uid.value=last;
@@ -864,7 +956,7 @@ ACT.forgotPw=async()=>{
   const admins=S.data.users.filter(u=>u.role==='admin'&&u.active);
   const hasCode=!!S.data.settings.recovery;
   const r=await formModal({title:'שכחתי סיסמה',ok:'איפוס סיסמת מנהל/ת',
-    body:`<div class="notice" style="margin-bottom:12px"><b>עובד/ת?</b> פנה/י למנהל/ת המערכת לאיפוס. אחרי האיפוס הסיסמה חוזרת ל-<b dir="ltr">${INITIAL_PASSWORD}</b>, ובכניסה תתבקש/י לבחור סיסמה חדשה.</div>
+    body:`<div class="notice" style="margin-bottom:12px"><b>עובד/ת?</b> פנה/י לאחראי/ת המחלקה או ל-admin לאיפוס. אחרי האיפוס הסיסמה חוזרת ל-<b dir="ltr">${INITIAL_PASSWORD}</b>, ובכניסה תתבקש/י לבחור סיסמה חדשה.</div>
     ${hasCode?`<p class="small">איפוס סיסמת <b>מנהל/ת מערכת</b> באמצעות קוד השחזור שנוצר בעת הקמת המערכת:</p>
     <div class="field"><label>חשבון מנהל/ת</label><select name="uid">${admins.map(a=>`<option value="${esc(a.id)}">${esc(a.displayName)}</option>`).join('')}</select></div>
     <div class="field"><label>קוד שחזור</label><input name="code" dir="ltr" placeholder="XXXX-XXXX-XXXX-XXXX" autocomplete="off"></div>
@@ -879,7 +971,7 @@ ACT.forgotPw=async()=>{
   if(r)toast('סיסמת המנהל/ת אופסה. ניתן להיכנס עם הסיסמה החדשה.','ok');
 };
 /** מבצע פעולה רק אם מחובר; אחרת פותח כניסה וממשיך אחריה */
-function requireLogin(fn,reason='כדי להגיש בקשת חופשה יש להיכנס עם שם המשתמש והסיסמה האישיים.'){if(S.me)return fn();openLogin(fn,reason)}
+function requireLogin(fn,reason='כדי לבקש חופשה צריך להיכנס עם השם והסיסמה שלך. <b>פעם ראשונה?</b> לוחצים למטה "הרשמה".'){if(S.me)return fn();openLogin(fn,reason)}
 ACT.go=d=>{
   const item=NAV.find(i=>i.id===d.page);
   if(item?.need==='login'&&!S.me){requireLogin(()=>{S.page=d.page;renderAll()});return}
@@ -893,16 +985,17 @@ function renderPage(){if(!S.data)return;const f=PAGES[S.page]||PAGES.overview;$(
 
 /* ---- overview ---- */
 PAGES.overview=()=>{
-  const t=todayISO(),week=addDays(t,6),d=S.data,emps=activeEmps();
-  const appr=d.requests.filter(r=>r.status==='approved');
+  const t=todayISO(),week=addDays(t,6),d=S.data,emps=viewEmps();
+  const appr=d.requests.filter(r=>r.status==='approved'&&inView(r.employeeId));
   const outToday=appr.filter(r=>covers(r,t)).sort((a,b)=>a.end.localeCompare(b.end));
   const outWeek=new Set(appr.filter(r=>overlaps(r,t,week)).map(r=>r.employeeId));
   const soon=appr.filter(r=>r.start>t&&r.start<=addDays(t,21)).sort((a,b)=>a.start.localeCompare(b.start));
-  const pending=d.requests.filter(r=>r.status==='pending');
-  const next=range(t,addDays(t,13)).map(x=>({d:x,n:approvedOn(x).size}));
+  const pending=d.requests.filter(r=>r.status==='pending'&&inView(r.employeeId));
+  const next=range(t,addDays(t,13)).map(x=>({d:x,...loadInfo(x,appr)}));
   const max=Math.max(d.settings.warningThreshold+1,...next.map(x=>x.n));
-  const peak=next.filter(x=>loadClass(x.n)).length;
+  const peak=next.filter(x=>x.cls).length;
   let personal='';
+  if(!S.me&&d.settings.selfRegister)personal=`<div class="notice" style="margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap"><span>👋 <b>רוצים לבקש חופשה?</b> נרשמים פעם אחת (שם, מחלקה וסיסמה), ואז מבקשים.</span><span style="display:flex;gap:8px"><button class="btn green sm" data-act="register">📝 הרשמה</button><button class="btn outline sm" data-act="login">🔑 כניסה</button></span></div>`;
   if(myEmpId()){
     const y=new Date().getFullYear(),b=balance(myEmpId(),y);
     const mineNext=d.requests.filter(r=>r.employeeId===myEmpId()&&r.end>=t&&(r.status==='approved'||r.status==='pending')).sort((a,b)=>a.start.localeCompare(b.start))[0];
@@ -914,7 +1007,7 @@ PAGES.overview=()=>{
   }
   const outRow=r=>`<div class="row"><div style="display:flex;gap:9px;align-items:center;min-width:0">${avatar(r.employeeId)}<div style="min-width:0"><div class="row-title">${esc(empName(r.employeeId))}</div><div class="row-sub">${esc(empById(r.employeeId)?.group||'')} · ${typeLabel(r.type)}</div></div></div><div class="small" style="text-align:left">עד ${fmtShort(r.end)}<br><span class="muted">חוזר/ת ${HEB_DAYS[parseD(returnDay(r)).getDay()]} ${fmtShort(returnDay(r))}</span></div></div>`;
   const soonRow=r=>`<div class="row"><div style="display:flex;gap:9px;align-items:center;min-width:0">${avatar(r.employeeId)}<div><div class="row-title">${esc(empName(r.employeeId))}</div><div class="row-sub">${typeLabel(r.type)} · ${workDays(r.start,r.end)} ימי עבודה</div></div></div><div class="small nowrap">${fmtShort(r.start)} – ${fmtShort(r.end)}</div></div>`;
-  return head('סקירה',longDate(t),`<button class="btn outline sm" data-act="go" data-page="calendar">📅 לוח חודשי</button><button class="btn outline sm" data-act="go" data-page="timeline">📈 ציר זמן</button>`)+
+  return head('סקירה',longDate(t)+(depts().length>1?` · ${viewDept()?esc(deptName(viewDept())):'כל האגף'}`:''),`<button class="btn outline sm" data-act="go" data-page="calendar">📅 לוח חודשי</button><button class="btn outline sm" data-act="go" data-page="timeline">📈 ציר זמן</button>`)+
   personal+
   `<div class="stats">
     <div class="stat"><div class="k">בחופשה היום</div><div class="v">${outToday.length}</div><div class="sub">מתוך ${emps.length} עובדים פעילים</div></div>
@@ -927,11 +1020,11 @@ PAGES.overview=()=>{
    <div class="card"><h3>📆 יוצאים בקרוב (3 שבועות)</h3><div class="list">${soon.slice(0,10).map(soonRow).join('')||'<div class="empty">אין חופשות מתוכננות</div>'}${soon.length>10?`<div class="more">ועוד ${soon.length-10}…</div>`:''}</div></div>
   </div>
   <div class="card"><h3>עומס חופשות – 14 הימים הקרובים <span class="legend"><span><i style="background:#9ec1e6"></i>תקין</span><span><i style="background:#f2c14e"></i>${d.settings.warningThreshold} – סף התראה</span><span><i style="background:#e5635a"></i>מעל הסף</span></span></h3>
-   <div class="bars">${next.map(x=>{const h=holiday(x.d);return `<div class="b" title="${fmt(x.d)}${h?' · '+h.name:''} · ${x.n} בחופשה"><span class="n">${x.n||''}</span><div class="col ${loadClass(x.n)}" style="height:${Math.round(x.n/max*100)}%"></div><span class="lbl">${HEB_DAYS[parseD(x.d).getDay()]} ${fmtShort(x.d)}</span></div>`}).join('')}</div></div>`;
+   <div class="bars">${next.map(x=>{const h=holiday(x.d);return `<div class="b" title="${fmt(x.d)}${h?' · '+h.name:''} · ${x.n} בחופשה"><span class="n">${x.n||''}</span><div class="col ${x.cls}" style="height:${Math.round(x.n/max*100)}%"></div><span class="lbl">${HEB_DAYS[parseD(x.d).getDay()]} ${fmtShort(x.d)}</span></div>`}).join('')}</div></div>`;
 };
 
 /* ---- month calendar ---- */
-function groupFilterHTML(){const gs=groups();if(gs.length<2)return '';return `<select class="input" style="width:auto" data-on="setGroup" aria-label="סינון לפי תפקיד"><option value="">כל התפקידים</option>${gs.map(g=>`<option ${S.group===g?'selected':''}>${esc(g)}</option>`).join('')}</select>`}
+function groupFilterHTML(){const gs=[...new Set(viewEmps().map(e=>e.group))].sort((a,b)=>a.localeCompare(b,'he'));if(gs.length<2)return '';return `<select class="input" style="width:auto" data-on="setGroup" aria-label="סינון לפי תפקיד"><option value="">כל התפקידים</option>${gs.map(g=>`<option ${S.group===g?'selected':''}>${esc(g)}</option>`).join('')}</select>`}
 ON.setGroup=el=>{S.group=el.value;renderPage()};
 const inGroup=r=>!S.group||empById(r.employeeId)?.group===S.group;
 PAGES.calendar=()=>{
@@ -941,7 +1034,7 @@ PAGES.calendar=()=>{
   for(let i=0;i<first;i++)cells+='<div class="day blank"></div>';
   for(let dd=1;dd<=n;dd++){
     const d=`${y}-${pad(m+1)}-${pad(dd)}`,h=holiday(d),list=rs.filter(r=>covers(r,d)).sort((a,b)=>(a.status>b.status?1:-1)||empName(a.employeeId).localeCompare(empName(b.employeeId),'he'));
-    const cnt=new Set(list.filter(r=>r.status==='approved').map(r=>r.employeeId)).size,lc=loadClass(cnt);
+    const li=loadInfo(d,list),cnt=li.n,lc=li.cls;
     const off=!S.data.settings.workDays.includes(parseD(d).getDay());
     cells+=`<button type="button" class="day ${off?'off':''} ${d===t?'today':''}" data-act="dayDetails" data-date="${d}" aria-label="${longDate(d)}, ${cnt} בחופשה">
       <div class="day-top"><span class="day-num">${dd}</span>${cnt?`<span class="load ${lc}">${cnt}</span>`:''}</div>
@@ -958,7 +1051,7 @@ ACT.calToday=()=>{const d=new Date();S.calY=d.getFullYear();S.calM=d.getMonth();
 ACT.print=()=>window.print();
 ACT.dayDetails=d=>{
   const date=d.date,h=holiday(date),list=boardRequests().filter(r=>covers(r,date));
-  const appr=list.filter(r=>r.status==='approved'),pend=list.filter(r=>r.status==='pending'),cnt=new Set(appr.map(r=>r.employeeId)).size;
+  const appr=list.filter(r=>r.status==='approved'),pend=list.filter(r=>r.status==='pending'),cnt=new Set(appr.map(r=>r.employeeId)).size,dlc=loadInfo(date,appr).cls;
   const adm=isAdmin(),mine=myEmpId();
   const acts=r=>{
     if(adm){const multi=r.start!==r.end;return `<div class="actions" style="display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end">${multi?`<button class="btn sm amber" data-act="removeLeaveDay" data-id="${r.id}" data-date="${date}" title="מוריד רק את ${fmt(date)} מהחופשה">✂ הסרת יום זה</button>`:''}<button class="btn sm red" data-act="cancelLeaveAdmin" data-id="${r.id}" data-date="${date}">✖ ${multi?'ביטול כל החופשה':'הסרה מהחופש'}</button><button class="btn sm outline" data-act="editLeave" data-id="${r.id}">עריכה</button></div>`}
@@ -972,7 +1065,7 @@ ACT.dayDetails=d=>{
   else if(myEmpId()&&(future||isAdmin()))action=`<button class="btn" data-act="requestFrom" data-date="${date}">✍️ בקשת חופשה מתאריך זה</button>`;
   if(isAdmin())action+=`<button class="btn green" data-act="adminAddLeave" data-date="${date}">➕ הוספת חופשה לעובד/ת</button>`;
   openModal(`<h3>${longDate(date)}</h3>${h?`<div class="notice ${h.major?'err':'warn'}" style="margin-bottom:10px">🕎 ${esc(h.name)}${h.major?' – חג (לא נספר כיום עבודה)':''}</div>`:''}
-   <div class="small muted" style="margin-bottom:6px">בחופשה: <b>${cnt}</b>${loadClass(cnt)?` · <span class="badge st-${loadClass(cnt)==='high'?'rejected':'pending'}">עומס</span>`:''}</div>
+   <div class="small muted" style="margin-bottom:6px">בחופשה: <b>${cnt}</b>${dlc?` · <span class="badge st-${dlc==='high'?'rejected':'pending'}">עומס</span>`:''}</div>
    <div class="list">${appr.map(row).join('')||'<div class="empty">אף אחד לא בחופשה ביום זה</div>'}</div>
    ${pend.length?`<h4 style="margin:14px 0 6px;color:var(--amber)">ממתינות לאישור</h4><div class="list">${pend.map(row).join('')}</div>`:''}
    <div class="modal-actions">${action}<button class="btn outline" data-act="closeModal">סגירה</button></div>`);
@@ -983,8 +1076,8 @@ ACT.cancelLeaveAdmin=async d=>{
   const v=await formModal({title:`הסרת ${esc(empName(r.employeeId))} מהחופש`,ok:'ביטול החופשה',kind:'red',
     body:`<p>החופשה <b>${fmt(r.start)} – ${fmt(r.end)}</b> (${workDays(r.start,r.end)} ימי עבודה) תסומן כ"בוטל", תוסר מהלוח, והימים יחזרו ליתרה. ההיסטוריה נשמרת.</p><div class="field"><label>הערה לעובד/ת (אופציונלי)</label><input name="note" maxlength="300"></div>`,
     onSubmit:v=>mutate((st,a)=>{
-      if(!(a.role==='admin'||a.manager))throw new Error('נדרשת הרשאת מנהל/ת');
-      const x=st.requests.find(q=>q.id===r.id);if(!x)throw new Error('החופשה לא נמצאה');
+      needManager(st,a);
+      const x=st.requests.find(q=>q.id===r.id);if(!x)throw new Error('החופשה לא נמצאה');needEmpScope(st,a,x.employeeId);
       x.status='cancelled';x.cancelRequested=false;x.decidedAt=nowISO();x.decidedBy=a.id;if(v.note)x.adminNote=v.note;
       audit(st,a,'leave_cancelled_by_admin',`#${x.id} ${empNameIn(st,x.employeeId)} ${fmt(x.start)}–${fmt(x.end)}`);
     })});
@@ -996,8 +1089,8 @@ ACT.removeLeaveDay=async d=>{
   const res=day===r.start?`החופשה תתחיל ב-${fmt(addDays(day,1))}`:day===r.end?`החופשה תסתיים ב-${fmt(addDays(day,-1))}`:`החופשה תתפצל לשתיים: ${fmt(r.start)}–${fmt(addDays(day,-1))} ו-${fmt(addDays(day,1))}–${fmt(r.end)}`;
   if(!await confirmBox(`להסיר את <b>${esc(empName(r.employeeId))}</b> מהחופש רק ביום <b>${longDate(day)}</b>?<br>${res}.`,{title:'הסרת יום אחד מהחופשה',ok:'הסרת היום',kind:'amber'}))return;
   await mutate((st,a)=>{
-    if(!(a.role==='admin'||a.manager))throw new Error('נדרשת הרשאת מנהל/ת');
-    const x=st.requests.find(q=>q.id===r.id);if(!x||!covers(x,day))throw new Error('החופשה השתנתה בינתיים – רענן/י');
+    needManager(st,a);
+    const x=st.requests.find(q=>q.id===r.id);if(!x||!covers(x,day))throw new Error('החופשה השתנתה בינתיים – רענן/י');needEmpScope(st,a,x.employeeId);
     const before=`${fmt(x.start)}–${fmt(x.end)}`;
     if(x.start===x.end){x.status='cancelled';x.decidedAt=nowISO();x.decidedBy=a.id}
     else if(day===x.start)x.start=addDays(day,1);
@@ -1015,11 +1108,12 @@ PAGES.timeline=()=>{
   const y=S.tlY,m=S.tlM,n=new Date(y,m+1,0).getDate(),t=todayISO();
   const days=Array.from({length:n},(_,i)=>`${y}-${pad(m+1)}-${pad(i+1)}`),a=days[0],b=days[n-1];
   const rs=boardRequests().filter(r=>overlaps(r,a,b));
-  const emps=activeEmps().filter(e=>!S.group||e.group===S.group);
+  const allD=showDeptCol(),gk=e=>allD?`${deptName(e.dept)} · ${e.group}`:e.group;
+  const emps=viewEmps().filter(e=>!S.group||e.group===S.group).sort((p,q)=>gk(p).localeCompare(gk(q),'he')||p.name.localeCompare(q.name,'he'));
   const dayCls=d=>{const h=holiday(d);return [!S.data.settings.workDays.includes(parseD(d).getDay())?'off':'',h?.major?'holm':'',d===t?'today':''].join(' ')};
   let body='',lastG=null;
   for(const e of emps){
-    if(e.group!==lastG){lastG=e.group;body+=`<tr class="grp"><td class="name">${esc(e.group)}</td><td colspan="${n}"></td></tr>`}
+    if(gk(e)!==lastG){lastG=gk(e);body+=`<tr class="grp"><td class="name">${esc(lastG)}</td><td colspan="${n}"></td></tr>`}
     const mine=rs.filter(r=>r.employeeId===e.id).sort((p,q)=>p.start.localeCompare(q.start));
     let row=`<td class="name" title="${esc(e.name)}">${esc(S.me||S.data.settings.publicShowNames?e.name:'עובד/ת')}</td>`;
     for(let i=0;i<n;){
@@ -1030,11 +1124,11 @@ PAGES.timeline=()=>{
     }
     body+=`<tr>${row}</tr>`;
   }
-  const foot=days.map(d=>{const c=new Set(rs.filter(r=>r.status==='approved'&&covers(r,d)&&(!S.group||empById(r.employeeId)?.group===S.group)).map(r=>r.employeeId)).size;return `<td class="${loadClass(c)}">${c||''}</td>`}).join('');
+  const foot=days.map(d=>{const li=loadInfo(d,rs.filter(r=>!S.group||empById(r.employeeId)?.group===S.group));return `<td class="${li.cls}">${li.n||''}</td>`}).join('');
   return head('ציר זמן צוות','כל עובד/ת בשורה – רואים במבט אחד מי יוצא ומתי וחפיפות בין חופשות',`${groupFilterHTML()}<button class="btn outline sm" data-act="print">🖨️ הדפסה</button>`)+
   `<div class="card"><div class="cal-head"><div class="toolbar"><button class="btn outline sm" data-act="tlMove" data-n="1">▶</button><div class="cal-title">${HEB_MONTHS[m]} ${y}</div><button class="btn outline sm" data-act="tlMove" data-n="-1">◀</button><button class="btn sm" data-act="tlToday">החודש</button></div>
   <div class="legend"><span><i style="background:hsl(200 60% 52%)"></i>מאושר</span><span><i style="background:#f6c453"></i>ממתין</span><span><i style="background:#f6f7f9;border:1px solid #ddd"></i>סוף שבוע</span><span><i style="background:#fdf0ef"></i>חג</span></div></div>
-  ${emps.length?`<div class="tl-wrap"><table class="tl"><thead><tr><th class="name">עובד/ת</th>${days.map(d=>{const h=holiday(d);return `<th class="${dayCls(d)}" title="${h?esc(h.name):''}">${Number(d.slice(8))}<span class="wd">${HEB_DAYS[parseD(d).getDay()]}</span></th>`}).join('')}</tr></thead><tbody>${body}</tbody><tfoot><tr><td class="name">סה״כ בחופשה</td>${foot}</tr></tfoot></table></div>`:'<div class="empty">אין עובדים להצגה'+(isAdmin()?' – הוסף/י עובדים בעמוד "עובדים והרשאות"':'')+'</div>'}</div>`;
+  ${emps.length?`<div class="tl-wrap"><table class="tl"><thead><tr><th class="name">עובד/ת</th>${days.map(d=>{const h=holiday(d);return `<th class="${dayCls(d)}" title="${h?esc(h.name):''}">${Number(d.slice(8))}<span class="wd">${HEB_DAYS[parseD(d).getDay()]}</span></th>`}).join('')}</tr></thead><tbody>${body}</tbody><tfoot><tr><td class="name">סה״כ בחופשה</td>${foot}</tr></tfoot></table></div>`:'<div class="empty">עדיין אין עובדים רשומים'+(viewDept()?' במחלקה הזאת':'')+'. כל עובד/ת נרשם/ת בעצמו/ה ("📝 הרשמה").</div>'}</div>`;
 };
 ACT.tlMove=d=>{S.tlM+=Number(d.n);if(S.tlM<0){S.tlM=11;S.tlY--}if(S.tlM>11){S.tlM=0;S.tlY++}renderPage()};
 ACT.tlToday=()=>{const d=new Date();S.tlY=d.getFullYear();S.tlM=d.getMonth();renderPage()};
@@ -1055,7 +1149,7 @@ ACT.reqInfo=d=>{
 function leaveFormHTML({start='',end='',type='vacation',note='',empId=null,admin=false,status='approved',reqId=''}){
   const minD=admin?'':`min="${todayISO()}"`;
   return `<div class="form-grid" id="leaveForm" data-req="${reqId}">
-   ${admin?`<div class="field wide"><label>עובד/ת</label><select name="emp" data-on="leaveCalc" required><option value="">בחר/י עובד/ת…</option>${activeEmps().map(e=>`<option value="${e.id}" ${e.id===empId?'selected':''}>${esc(e.name)} · ${esc(e.group)}</option>`).join('')}</select></div>`:''}
+   ${admin?`<div class="field wide"><label>עובד/ת</label><select name="emp" data-on="leaveCalc" required><option value="">בחר/י עובד/ת…</option>${viewEmps().map(e=>`<option value="${e.id}" ${e.id===empId?'selected':''}>${esc(e.name)} · ${esc(showDeptCol()?deptName(e.dept):e.group)}</option>`).join('')}</select></div>`:''}
    <div class="field"><label>סוג היעדרות</label><select name="type" data-on="leaveCalc">${LEAVE_TYPES.map(t=>`<option value="${t.id}" ${t.id===type?'selected':''}>${t.icon} ${t.name}</option>`).join('')}</select></div>
    ${admin?`<div class="field"><label>סטטוס</label><select name="status">${['approved','pending','rejected','cancelled'].map(s=>`<option value="${s}" ${s===status?'selected':''}>${STATUS[s]}</option>`).join('')}</select></div>`:'<div></div>'}
    <div class="field"><label>מתאריך</label><input type="date" name="start" value="${start}" ${minD} data-on="leaveStart" required></div>
@@ -1080,7 +1174,7 @@ function updateLeaveSummary(box){
   }
   const hol=range(start,end).map(d=>({d,h:holiday(d)})).filter(x=>x.h?.major);
   const others=new Map();let peak=0,peakDays=[];
-  for(const d of range(start,end)){const ids=approvedOn(d,reqId);ids.delete(empId);const n=ids.size;for(const id of ids)others.set(id,(others.get(id)||0)+1);if(n+1>peak){peak=n+1;peakDays=[d]}else if(n+1===peak)peakDays.push(d)}
+  for(const d of range(start,end)){const ids=approvedOn(d,reqId,empId?deptOf(empId):undefined);ids.delete(empId);const n=ids.size;for(const id of ids)others.set(id,(others.get(id)||0)+1);if(n+1>peak){peak=n+1;peakDays=[d]}else if(n+1===peak)peakDays.push(d)}
   if(peak>=S.data.settings.warningThreshold)warn.push(`בתאריכים אלה כבר ${peak-1} עובדים בחופשה (סף ההתראה: ${S.data.settings.warningThreshold}) – למשל ${peakDays.slice(0,3).map(fmtShort).join(', ')}`);
   const own=empId?S.data.requests.find(r=>r.employeeId===empId&&r.id!==reqId&&(r.status==='approved'||r.status==='pending')&&overlaps(r,start,end)):null;
   if(own)warn.push(`קיימת כבר בקשה חופפת (${fmt(own.start)}–${fmt(own.end)}, ${STATUS[own.status]})`);
@@ -1104,7 +1198,7 @@ PAGES.request=()=>{
   if(!myEmpId())return head('בקשת חופשה')+`<div class="card"><div class="notice">לחשבון <b>${esc(displayName())}</b> אין כרטיס עובד/ת, ולכן לא ניתן להגיש ממנו בקשה אישית.${isAdmin()?' כמנהל/ת ניתן להוסיף חופשה מאושרת לכל עובד/ת:':''}</div>${isAdmin()?'<div class="toolbar" style="margin-top:12px"><button class="btn green" data-act="adminAddLeave">➕ הוספת חופשה לעובד/ת</button></div>':''}</div>`;
   const p=S.reqPrefill||{};S.reqPrefill=null;
   setTimeout(()=>{const c=$('#reqCard');if(c)updateLeaveSummary(c)},0);
-  return head('בקשת חופשה',`מגיש/ה: ${esc(displayName())} · הבקשה תישלח לאישור מנהל/ת`)+
+  return head('בקשת חופשה',`מגיש/ה: ${esc(displayName())}${depts().length>1?' · '+esc(deptName(myDept())):''} · הבקשה תישלח לאישור אחראי/ת המחלקה`)+
   `<div class="grid3"><form class="card" id="reqCard" novalidate><h3>פרטי הבקשה</h3>${leaveFormHTML({start:p.start||'',end:p.end||''})}<div class="merr hidden" id="reqErr"></div><div class="toolbar" style="margin-top:12px"><button class="btn lg" type="submit">📨 שליחת הבקשה</button><button class="btn outline" type="button" data-act="go" data-page="my">לבקשות שלי</button></div></form>
   <div class="card"><h3>איך זה עובד?</h3><ol class="steps" style="margin:0"><li>בחר/י סוג היעדרות ותאריכים – הסיכום מתעדכן מיד (ימי עבודה, יתרה וחפיפות).</li><li>הבקשה נשלחת ל<b>מנהל/ת</b> ומופיעה בלוח בצהוב (ממתינה).</li><li>לאחר האישור היא תסומן בירוק ותופיע לכל הצוות.</li><li>ניתן לבטל בקשה ממתינה בכל עת, ולבקש ביטול של חופשה מאושרת.</li></ol></div></div>`;
 };
@@ -1142,7 +1236,7 @@ PAGES.my=()=>{
    <div class="stat ${b.remaining-b.pending<0?'bad':'good'}"><div class="k">יתרה</div><div class="v">${b.remaining}</div><div class="sub">${b.pending?`${b.remaining-b.pending} אם יאושרו הממתינות`:'ימי חופשה'}</div></div></div>
    ${byType?`<div class="notice" style="margin-bottom:14px">היעדרויות נוספות ב-${y} (לא מנוכות מהיתרה): ${byType}</div>`:''}
    <div class="card"><h3>היסטוריית בקשות</h3>${rs.length?`<div class="table-wrap"><table class="table"><thead><tr><th>תאריכים</th><th>סוג</th><th>ימי עבודה</th><th>סטטוס</th><th>הערות</th><th>הוגש</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`:'<div class="empty">עדיין לא הוגשו בקשות</div>'}</div>
-   <div class="card"><h3>החשבון שלי</h3><div class="row"><div><div class="row-title">מחיקת החשבון שלי</div><div class="row-sub">מוחקת את המשתמש, כרטיס העובד/ת וכל הבקשות שלך. אי אפשר לבטל.</div></div><button class="btn sm red" data-act="deleteSelf">🗑 מחיקת החשבון</button></div></div>`;
+   <div class="card"><h3>החשבון שלי</h3>${depts().length>1?`<div class="row"><div><div class="row-title">המחלקה שלי: ${esc(deptName(myDept()))}</div><div class="row-sub">עברת מחלקה? אחראי/ת המחלקה או admin מעבירים אותך, וכל הבקשות והחופשות עוברות איתך.</div></div></div>`:''}<div class="row"><div><div class="row-title">מחיקת החשבון שלי</div><div class="row-sub">מוחקת את המשתמש, כרטיס העובד/ת וכל הבקשות שלך. אי אפשר לבטל.</div></div><button class="btn sm red" data-act="deleteSelf">🗑 מחיקת החשבון</button></div></div>`;
 };
 ACT.cancelOwn=async d=>{
   if(!await confirmBox('לבטל את הבקשה הממתינה?',{ok:'ביטול הבקשה',kind:'red'}))return;
@@ -1159,16 +1253,16 @@ ACT.withdrawCancel=async d=>{await mutate((st,a)=>{const r=st.requests.find(x=>x
 /* ---- approvals (admin) ---- */
 PAGES.approvals=()=>{
   if(!isAdmin())return '';
-  const pending=S.data.requests.filter(r=>r.status==='pending').sort((a,b)=>a.start.localeCompare(b.start));
-  const cancels=S.data.requests.filter(r=>r.status==='approved'&&r.cancelRequested);
+  const pending=S.data.requests.filter(r=>r.status==='pending'&&inView(r.employeeId)).sort((a,b)=>a.start.localeCompare(b.start));
+  const cancels=S.data.requests.filter(r=>r.status==='approved'&&r.cancelRequested&&inView(r.employeeId));
   const card=r=>{
     let peak=0,peakDay='';const others=new Set();
-    for(const d of range(r.start,r.end)){const ids=approvedOn(d);ids.delete(r.employeeId);ids.forEach(i=>others.add(i));if(ids.size>peak){peak=ids.size;peakDay=d}}
+    for(const d of range(r.start,r.end)){const ids=approvedOn(d,undefined,deptOf(r.employeeId));ids.delete(r.employeeId);ids.forEach(i=>others.add(i));if(ids.size>peak){peak=ids.size;peakDay=d}}
     const y=Number(r.start.slice(0,4)),b=balance(r.employeeId,y),wd=workDays(r.start,r.end,y);
     const after=typeOf(r.type).balance?b.remaining-wd:null;
     const self=r.employeeId===myEmpId()&&!isSysAdmin();
     const flags=[];if(peak+1>=S.data.settings.warningThreshold)flags.push(`<span class="badge st-${peak+1>S.data.settings.warningThreshold?'rejected':'pending'}">עומס: ${peak+1} בחופשה ב-${fmtShort(peakDay)}</span>`);if(after!==null&&after<0)flags.push('<span class="badge st-rejected">חריגה מהיתרה</span>');
-    return `<div class="row" style="align-items:flex-start;flex-wrap:wrap"><div style="display:flex;gap:10px;min-width:260px;flex:1">${avatar(r.employeeId)}<div><div class="row-title">${esc(empName(r.employeeId))} <span class="muted small">· ${esc(empById(r.employeeId)?.group||'')}</span></div>
+    return `<div class="row" style="align-items:flex-start;flex-wrap:wrap"><div style="display:flex;gap:10px;min-width:260px;flex:1">${avatar(r.employeeId)}<div><div class="row-title">${esc(empName(r.employeeId))} <span class="muted small">· ${esc([showDeptCol()?deptName(deptOf(r.employeeId)):'',empById(r.employeeId)?.group||''].filter(Boolean).join(' · '))}</span></div>
      <div class="row-sub">${typeLabel(r.type)} · <b>${fmt(r.start)} – ${fmt(r.end)}</b> · ${workDays(r.start,r.end)} ימי עבודה</div>
      ${r.note?`<div class="small" style="margin-top:4px">💬 ${esc(r.note)}</div>`:''}
      <div class="small muted" style="margin-top:4px">${after!==null?`יתרה אחרי אישור: <b>${after}</b> · `:''}${others.size?`חופפים: ${[...others].map(i=>esc(empName(i))).join(', ')}`:'אין חפיפות'} · הוגש ${fmtDT(r.createdAt)}</div>
@@ -1179,7 +1273,7 @@ PAGES.approvals=()=>{
   `<div class="card"><h3>בקשות ממתינות</h3><div class="list">${pending.map(card).join('')||'<div class="empty">אין בקשות ממתינות 🎉</div>'}</div></div>`+
   (cancels.length?`<div class="card"><h3>בקשות ביטול לחופשות מאושרות</h3><div class="list">${cancels.map(r=>`<div class="row"><div><div class="row-title">${esc(empName(r.employeeId))}</div><div class="row-sub">${typeLabel(r.type)} · ${fmt(r.start)} – ${fmt(r.end)}${r.cancelReason?` · סיבה: ${esc(r.cancelReason)}`:''}</div></div><div class="actions" style="display:flex;gap:6px"><button class="btn sm green" data-act="resolveCancel" data-id="${r.id}" data-ok="1">אישור הביטול</button><button class="btn sm outline" data-act="resolveCancel" data-id="${r.id}" data-ok="">דחיית הביטול</button></div></div>`).join('')}</div></div>`:'');
 };
-function requestFlags(r){let peak=0;for(const d of range(r.start,r.end)){const ids=approvedOn(d,r.id);ids.delete(r.employeeId);peak=Math.max(peak,ids.size)}const y=Number(r.start.slice(0,4));const over=typeOf(r.type).balance&&balance(r.employeeId,y).remaining-workDays(r.start,r.end,y)<0;return{overload:peak+1>=S.data.settings.warningThreshold,over}}
+function requestFlags(r){let peak=0;for(const d of range(r.start,r.end)){const ids=approvedOn(d,r.id,deptOf(r.employeeId));ids.delete(r.employeeId);peak=Math.max(peak,ids.size)}const y=Number(r.start.slice(0,4));const over=typeOf(r.type).balance&&balance(r.employeeId,y).remaining-workDays(r.start,r.end,y)<0;return{overload:peak+1>=S.data.settings.warningThreshold,over}}
 ACT.decide=async d=>{
   const r=S.data.requests.find(x=>x.id===Number(d.id));if(!r)return;const ok=d.s==='approved';
   const fl=requestFlags(r);
@@ -1187,8 +1281,8 @@ ACT.decide=async d=>{
   const v=await formModal({title:`${ok?'אישור':'דחיית'} בקשה – ${esc(empName(r.employeeId))}`,ok:ok?'אישור הבקשה':'דחיית הבקשה',kind:ok?'green':'red',
     body:`${warn}<p class="small">${typeLabel(r.type)} · ${fmt(r.start)} – ${fmt(r.end)} · ${workDays(r.start,r.end)} ימי עבודה</p><div class="field"><label>${ok?'הערה לעובד/ת (אופציונלי)':'סיבת הדחייה (מומלץ)'}</label><textarea name="note" maxlength="300"></textarea></div>`,
     onSubmit:v=>mutate((st,a)=>{
-      if(!(a.role==='admin'||a.manager))throw new Error('נדרשת הרשאת מנהל/ת');
-      const x=st.requests.find(q=>q.id===r.id);if(!x)throw new Error('הבקשה לא נמצאה');
+      needManager(st,a);
+      const x=st.requests.find(q=>q.id===r.id);if(!x)throw new Error('הבקשה לא נמצאה');needEmpScope(st,a,x.employeeId);
       if(x.status!=='pending')throw new Error('הבקשה כבר טופלה ע״י מנהל/ת אחר/ת');
       if(x.employeeId===a.employeeId&&a.role!=='admin')throw new Error('לא ניתן לאשר בקשה עצמית');
       x.status=d.s;x.adminNote=v.note;x.decidedAt=nowISO();x.decidedBy=a.id;
@@ -1198,23 +1292,23 @@ ACT.decide=async d=>{
 };
 const empNameIn=(st,id)=>st.employees.find(e=>e.id===id)?.name||'';
 ACT.approveAllSafe=async()=>{
-  const safe=S.data.requests.filter(r=>r.status==='pending'&&!(r.employeeId===myEmpId()&&!isSysAdmin())).filter(r=>{const f=requestFlags(r);return !f.overload&&!f.over});
+  const safe=S.data.requests.filter(r=>r.status==='pending'&&inView(r.employeeId)&&!(r.employeeId===myEmpId()&&!isSysAdmin())).filter(r=>{const f=requestFlags(r);return !f.overload&&!f.over});
   if(!safe.length){toast('אין בקשות שעומדות בתנאים (ללא עומס וללא חריגת יתרה)','info');return}
   if(!await confirmBox(`לאשר ${safe.length} בקשות שאינן יוצרות עומס ואינן חורגות מהיתרה?<br><span class="small muted">${safe.map(r=>esc(empName(r.employeeId))+' '+fmtShort(r.start)+'–'+fmtShort(r.end)).join(' · ')}</span>`,{ok:'אישור הכל',kind:'green'}))return;
   const ids=new Set(safe.map(r=>r.id));
-  const n=await mutate((st,a)=>{if(!(a.role==='admin'||a.manager))throw new Error('נדרשת הרשאת מנהל/ת');let c=0;for(const x of st.requests)if(ids.has(x.id)&&x.status==='pending'){x.status='approved';x.decidedAt=nowISO();x.decidedBy=a.id;c++}audit(st,a,'bulk_approved',`${c} בקשות`);return c});
+  const n=await mutate((st,a)=>{const sc=needManager(st,a);let c=0;for(const x of st.requests)if(ids.has(x.id)&&x.status==='pending'&&(sc===null||st.employees.find(e=>e.id===x.employeeId)?.dept===sc)&&!(x.employeeId===a.employeeId&&a.role!=='admin')){x.status='approved';x.decidedAt=nowISO();x.decidedBy=a.id;c++}audit(st,a,'bulk_approved',`${c} בקשות`);return c});
   toast(`${n} בקשות אושרו`,'ok');
 };
 ACT.resolveCancel=async d=>{
   const ok=!!d.ok;if(!await confirmBox(ok?'לאשר את ביטול החופשה? היא תוסר מהלוח והימים יחזרו ליתרה.':'לדחות את בקשת הביטול? החופשה תישאר בתוקף.',{ok:ok?'אישור הביטול':'דחיית הביטול',kind:ok?'red':''}))return;
-  await mutate((st,a)=>{const x=st.requests.find(q=>q.id===Number(d.id));if(!x)throw new Error('לא נמצא');x.cancelRequested=false;if(ok){x.status='cancelled';x.decidedAt=nowISO();x.decidedBy=a.id}audit(st,a,ok?'cancel_approved':'cancel_rejected',`#${x.id}`)});
+  await mutate((st,a)=>{const x=st.requests.find(q=>q.id===Number(d.id));if(!x)throw new Error('לא נמצא');needEmpScope(st,a,x.employeeId);x.cancelRequested=false;if(ok){x.status='cancelled';x.decidedAt=nowISO();x.decidedBy=a.id}audit(st,a,ok?'cancel_approved':'cancel_rejected',`#${x.id}`)});
   toast('עודכן','ok');
 };
 
 /* ---- all leaves (admin) ---- */
 function filteredLeaves(){
   const f=S.filters;const q=f.q.toLowerCase();
-  return S.data.requests.filter(r=>{const e=empById(r.employeeId);
+  return S.data.requests.filter(r=>{const e=empById(r.employeeId);if(!inView(r.employeeId))return false;
     if(q&&!(`${e?.name||''} ${r.note||''} ${r.adminNote||''}`.toLowerCase().includes(q)))return false;
     if(f.group&&e?.group!==f.group)return false;if(f.status&&r.status!==f.status)return false;if(f.type&&r.type!==f.type)return false;
     if(f.from&&r.end<f.from)return false;if(f.to&&r.start>f.to)return false;return true}).sort((a,b)=>b.start.localeCompare(a.start));
@@ -1222,11 +1316,11 @@ function filteredLeaves(){
 PAGES.leaves=()=>{
   if(!isAdmin())return '';
   const f=S.filters,rs=filteredLeaves();
-  const rows=rs.slice(0,500).map(r=>`<tr><td><div style="display:flex;gap:7px;align-items:center">${avatar(r.employeeId)}<b>${esc(empName(r.employeeId))}</b></div></td><td class="small">${esc(empById(r.employeeId)?.group||'')}</td><td class="nowrap">${fmt(r.start)} – ${fmt(r.end)}</td><td>${typeLabel(r.type)}</td><td>${workDays(r.start,r.end)}</td><td>${statusBadge(r)}</td><td class="small">${esc(r.note||'')}${r.adminNote?`<div class="muted">מנהל/ת: ${esc(r.adminNote)}</div>`:''}</td><td><div class="actions"><button class="btn sm outline" data-act="editLeave" data-id="${r.id}">עריכה</button></div></td></tr>`).join('');
+  const rows=rs.slice(0,500).map(r=>`<tr><td><div style="display:flex;gap:7px;align-items:center">${avatar(r.employeeId)}<b>${esc(empName(r.employeeId))}</b></div></td><td class="small">${esc(empById(r.employeeId)?.group||'')}${deptTag(r.employeeId)}</td><td class="nowrap">${fmt(r.start)} – ${fmt(r.end)}</td><td>${typeLabel(r.type)}</td><td>${workDays(r.start,r.end)}</td><td>${statusBadge(r)}</td><td class="small">${esc(r.note||'')}${r.adminNote?`<div class="muted">מנהל/ת: ${esc(r.adminNote)}</div>`:''}</td><td><div class="actions"><button class="btn sm outline" data-act="editLeave" data-id="${r.id}">עריכה</button></div></td></tr>`).join('');
   return head('כל החופשות',`${rs.length} רשומות`,`<button class="btn green" data-act="adminAddLeave">➕ הוספת חופשה</button><button class="btn outline" data-act="exportLeaves">⬇ ייצוא לאקסל (CSV)</button>`)+
   `<div class="card"><div class="filters">
     <input class="input" placeholder="🔎 חיפוש שם / הערה" value="${esc(f.q)}" data-on="filter" data-k="q">
-    <select class="input" data-on="filter" data-k="group"><option value="">כל התפקידים</option>${groups().map(g=>`<option ${f.group===g?'selected':''}>${esc(g)}</option>`).join('')}</select>
+    <select class="input" data-on="filter" data-k="group"><option value="">כל התפקידים</option>${[...new Set(viewEmps().map(e=>e.group))].sort((a,b)=>a.localeCompare(b,'he')).map(g=>`<option ${f.group===g?'selected':''}>${esc(g)}</option>`).join('')}</select>
     <select class="input" data-on="filter" data-k="status"><option value="">כל הסטטוסים</option>${Object.entries(STATUS).map(([k,v])=>`<option value="${k}" ${f.status===k?'selected':''}>${v}</option>`).join('')}</select>
     <select class="input" data-on="filter" data-k="type"><option value="">כל הסוגים</option>${LEAVE_TYPES.map(t=>`<option value="${t.id}" ${f.type===t.id?'selected':''}>${t.name}</option>`).join('')}</select>
     <input class="input" type="date" title="מתאריך" value="${f.from}" data-on="filter" data-k="from">
@@ -1235,15 +1329,15 @@ PAGES.leaves=()=>{
 };
 let filterT=null;
 ON.filter=(el,e)=>{S.filters[el.dataset.k]=el.value;clearTimeout(filterT);const isText=el.dataset.k==='q';filterT=setTimeout(()=>{renderPage();if(isText){const i=document.querySelector('[data-k=q]');i.focus();i.setSelectionRange(i.value.length,i.value.length)}},isText?250:0)};
-ACT.exportLeaves=()=>{const rows=[['עובד/ת','תפקיד','מתאריך','עד תאריך','סוג','ימי עבודה','ימים קלנדריים','סטטוס','הערת עובד/ת','הערת מנהל/ת','הוגש']];for(const r of filteredLeaves()){const e=empById(r.employeeId);rows.push([e?.name,e?.group,fmt(r.start),fmt(r.end),typeOf(r.type).name,workDays(r.start,r.end),calDays(r.start,r.end),STATUS[r.status],r.note,r.adminNote,fmtDT(r.createdAt)])}downloadFile(`חופשות_${todayISO()}.csv`,toCSV(rows))};
+ACT.exportLeaves=()=>{const rows=[['עובד/ת','מחלקה','תפקיד','מתאריך','עד תאריך','סוג','ימי עבודה','ימים קלנדריים','סטטוס','הערת עובד/ת','הערת מנהל/ת','הוגש']];for(const r of filteredLeaves()){const e=empById(r.employeeId);rows.push([e?.name,deptName(e?.dept),e?.group,fmt(r.start),fmt(r.end),typeOf(r.type).name,workDays(r.start,r.end),calDays(r.start,r.end),STATUS[r.status],r.note,r.adminNote,fmtDT(r.createdAt)])}downloadFile(`חופשות_${todayISO()}.csv`,toCSV(rows))};
 ACT.adminAddLeave=async d=>{
   if(!isAdmin())return;
   const date=d?.date||'';
   setTimeout(()=>{const m=$('#mform');if(m)updateLeaveSummary(m)},40);
   const v=await formModal({title:'הוספת חופשה לעובד/ת',ok:'שמירה',wide:true,body:leaveFormHTML({start:date,end:date,admin:true}),
     onSubmit:v=>{const empId=Number(v.emp);validateLeave(v,empId,{admin:true});return mutate((st,a)=>{
-      if(!(a.role==='admin'||a.manager))throw new Error('נדרשת הרשאת מנהל/ת');
-      if(!st.employees.some(e=>e.id===empId))throw new Error('העובד/ת לא נמצא/ה');
+      needManager(st,a);
+      if(!st.employees.some(e=>e.id===empId))throw new Error('העובד/ת לא נמצא/ה');needEmpScope(st,a,empId);
       if((v.status==='approved'||v.status==='pending')&&st.requests.some(r=>r.employeeId===empId&&(r.status==='approved'||r.status==='pending')&&overlaps(r,v.start,v.end)))throw new Error('לעובד/ת כבר קיימת חופשה חופפת בתאריכים אלה');
       const r={id:st.nextRequestId++,employeeId:empId,start:v.start,end:v.end,type:v.type,status:v.status,note:v.note,createdAt:nowISO(),createdBy:a.id};
       if(v.status!=='pending'){r.decidedAt=nowISO();r.decidedBy=a.id}
@@ -1257,8 +1351,8 @@ ACT.editLeave=async d=>{
   const res=await formModal({title:`עריכת חופשה #${r.id}`,wide:true,ok:'שמירת שינויים',
     body:leaveFormHTML({start:r.start,end:r.end,type:r.type,note:r.note||'',empId:r.employeeId,admin:true,status:r.status,reqId:r.id})+`<div class="field"><label>הערת מנהל/ת</label><input name="adminNote" value="${esc(r.adminNote||'')}" maxlength="300"></div><div style="text-align:left"><button type="button" class="linkbtn" style="color:var(--red)" data-act="deleteLeave" data-id="${r.id}">מחיקה לצמיתות</button></div>`,
     onSubmit:v=>{const empId=Number(v.emp);validateLeave(v,empId,{admin:true});return mutate((st,a)=>{
-      if(!(a.role==='admin'||a.manager))throw new Error('נדרשת הרשאת מנהל/ת');
-      const x=st.requests.find(q=>q.id===r.id);if(!x)throw new Error('הרשומה נמחקה בינתיים');
+      needManager(st,a);
+      const x=st.requests.find(q=>q.id===r.id);if(!x)throw new Error('הרשומה נמחקה בינתיים');needEmpScope(st,a,x.employeeId);needEmpScope(st,a,empId);
       if((v.status==='approved'||v.status==='pending')&&st.requests.some(q=>q.id!==x.id&&q.employeeId===empId&&(q.status==='approved'||q.status==='pending')&&overlaps(q,v.start,v.end)))throw new Error('קיימת חופשה חופפת אחרת לעובד/ת');
       const before=`${fmt(x.start)}–${fmt(x.end)} ${STATUS[x.status]}`;
       if(x.status!==v.status){x.decidedAt=nowISO();x.decidedBy=a.id;if(v.status!=='approved')x.cancelRequested=false}
@@ -1270,38 +1364,42 @@ ACT.editLeave=async d=>{
 ACT.deleteLeave=async d=>{
   const id=Number(d.id);closeModal(true);
   if(!await confirmBox('למחוק את הרשומה לצמיתות? (מומלץ בדרך כלל לשנות סטטוס ל"בוטל" כדי לשמור היסטוריה)',{ok:'מחיקה',kind:'red'}))return;
-  await mutate((st,a)=>{if(!(a.role==='admin'||a.manager))throw new Error('נדרשת הרשאת מנהל/ת');const x=st.requests.find(q=>q.id===id);if(!x)return;st.requests=st.requests.filter(q=>q.id!==id);audit(st,a,'leave_deleted',`#${id} ${empNameIn(st,x.employeeId)} ${fmt(x.start)}–${fmt(x.end)}`)});
+  await mutate((st,a)=>{needManager(st,a);const x=st.requests.find(q=>q.id===id);if(!x)return;needEmpScope(st,a,x.employeeId);st.requests=st.requests.filter(q=>q.id!==id);audit(st,a,'leave_deleted',`#${id} ${empNameIn(st,x.employeeId)} ${fmt(x.start)}–${fmt(x.end)}`)});
   toast('הרשומה נמחקה','ok');
 };
 
 /* ---- balances report (admin) ---- */
 PAGES.reports=()=>{
   if(!isAdmin())return '';
-  const y=S.reportYear,emps=activeEmps().filter(e=>!S.group||e.group===S.group);
+  const y=S.reportYear,emps=viewEmps().filter(e=>!S.group||e.group===S.group);
   const years=[...new Set([new Date().getFullYear()-1,new Date().getFullYear(),new Date().getFullYear()+1,...S.data.requests.map(r=>Number(r.start.slice(0,4)))])].sort();
   const others=LEAVE_TYPES.filter(t=>!t.balance);
-  const rows=emps.map(e=>{const b=balance(e.id,y);return `<tr><td><b>${esc(e.name)}</b></td><td class="small">${esc(e.group)}</td><td>${b.allowance}</td><td>${b.carry||''}</td><td><b>${b.total}</b></td><td>${b.used}</td><td>${b.pending||''}</td><td><b style="color:${b.remaining<0?'var(--red)':b.remaining<=3?'var(--amber)':'var(--green)'}">${b.remaining}</b></td>${others.map(t=>`<td>${b.byType[t.id]||''}</td>`).join('')}</tr>`}).join('');
+  const rows=emps.map(e=>{const b=balance(e.id,y);return `<tr><td><b>${esc(e.name)}</b>${deptTag(e.id)}</td><td class="small">${esc(e.group)}</td><td>${b.allowance}</td><td>${b.carry||''}</td><td><b>${b.total}</b></td><td>${b.used}</td><td>${b.pending||''}</td><td><b style="color:${b.remaining<0?'var(--red)':b.remaining<=3?'var(--amber)':'var(--green)'}">${b.remaining}</b></td>${others.map(t=>`<td>${b.byType[t.id]||''}</td>`).join('')}</tr>`}).join('');
   return head('דוח יתרות חופשה',`שנת ${y} · ימי עבודה (ללא סופי שבוע${S.data.settings.excludeHolidays?' וחגים':''})`,`<select class="input" style="width:auto" data-on="reportYear">${years.map(x=>`<option ${x===y?'selected':''}>${x}</option>`).join('')}</select>${groupFilterHTML()}<button class="btn outline" data-act="exportReport">⬇ CSV</button><button class="btn outline" data-act="print">🖨️ הדפסה</button>`)+
   `<div class="card">${emps.length?`<div class="table-wrap"><table class="table"><thead><tr><th>עובד/ת</th><th>תפקיד</th><th>מכסה</th><th>צבירה</th><th>סה״כ</th><th>נוצל</th><th>ממתין</th><th>יתרה</th>${others.map(t=>`<th>${t.icon} ${t.name}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div><div class="small muted" style="margin-top:8px">מכסה וצבירה לכל עובד/ת ניתנים לעריכה בעמוד "עובדים והרשאות". יתרה שלילית מסומנת באדום, 3 ימים ומטה בכתום.</div>`:'<div class="empty">אין עובדים</div>'}</div>`;
 };
 ON.reportYear=el=>{S.reportYear=Number(el.value);renderPage()};
-ACT.exportReport=()=>{const y=S.reportYear,others=LEAVE_TYPES.filter(t=>!t.balance);const rows=[['עובד/ת','תפקיד','מכסה','צבירה','סה״כ','נוצל','ממתין','יתרה',...others.map(t=>t.name)]];for(const e of activeEmps().filter(e=>!S.group||e.group===S.group)){const b=balance(e.id,y);rows.push([e.name,e.group,b.allowance,b.carry,b.total,b.used,b.pending,b.remaining,...others.map(t=>b.byType[t.id]||0)])}downloadFile(`יתרות_חופשה_${y}.csv`,toCSV(rows))};
+ACT.exportReport=()=>{const y=S.reportYear,others=LEAVE_TYPES.filter(t=>!t.balance);const rows=[['עובד/ת','מחלקה','תפקיד','מכסה','צבירה','סה״כ','נוצל','ממתין','יתרה',...others.map(t=>t.name)]];for(const e of viewEmps().filter(e=>!S.group||e.group===S.group)){const b=balance(e.id,y);rows.push([e.name,deptName(e.dept),e.group,b.allowance,b.carry,b.total,b.used,b.pending,b.remaining,...others.map(t=>b.byType[t.id]||0)])}downloadFile(`יתרות_חופשה_${y}.csv`,toCSV(rows))};
 
 /* ---- employees & users (admin) ---- */
 PAGES.employees=()=>{
   if(!isAdmin())return '';
-  const es=S.data.employees.slice().sort((a,b)=>(b.active-a.active)||a.group.localeCompare(b.group,'he')||a.name.localeCompare(b.name,'he'));
-  const y=new Date().getFullYear();
+  const sys=isSysAdmin(),v=viewDept(),multi=depts().length>1,y=new Date().getFullYear();
+  const es=S.data.employees.filter(e=>!v||e.dept===v).sort((a,b)=>(b.active-a.active)||(showDeptCol()?deptName(a.dept).localeCompare(deptName(b.dept),'he'):0)||a.group.localeCompare(b.group,'he')||a.name.localeCompare(b.name,'he'));
+  const rows=es.map(e=>{const u=S.data.users.find(x=>x.employeeId===e.id);const b=balance(e.id,y);const self=!!u&&u.id===S.me.id;
+    return `<tr style="${e.active?'':'opacity:.55'}"><td><div style="display:flex;gap:7px;align-items:center;flex-wrap:wrap">${avatar(e.id)}<b>${esc(e.name)}</b>${u?.manager?'<span class="badge st-cancelreq">אחראי/ת מחלקה</span>':''}</div></td>${multi?`<td>${esc(deptName(e.dept))}</td>`:''}<td>${esc(e.group)}</td><td>${e.allowance!=null&&e.allowance!==''?e.allowance:`<span class="muted">${S.data.settings.defaultAllowance}</span>`}${e.carry?.[y]?` <span class="small muted">+${e.carry[y]}</span>`:''}</td><td>${b.remaining}</td>
+    <td class="small">${u?(u.mustChange?'<span class="badge st-pending">ממתין לסיסמה אישית</span>':'<span class="badge st-approved">פעיל</span>'):'<span class="muted">אין משתמש</span>'}</td>
+    <td class="small muted">${u?.createdAt?fmtDT(u.createdAt).split(' ')[0]:'—'}</td><td class="small muted">${u?.lastLogin?fmtDT(u.lastLogin):'—'}</td>
+    <td><div class="actions"><button class="btn sm outline" data-act="editEmp" data-id="${e.id}">עריכה</button>${multi&&(sys||!self)?`<button class="btn sm outline" data-act="moveEmp" data-id="${e.id}">🔀 העברת מחלקה</button>`:''}<button class="btn sm outline" data-act="resetPw" data-id="${e.id}">איפוס סיסמה</button>${self?'':`<button class="btn sm ${e.active?'gray':'green'}" data-act="toggleEmp" data-id="${e.id}">${e.active?'השבתה':'הפעלה'}</button>`}${sys?`<button class="btn sm red" data-act="deleteEmp" data-id="${e.id}" title="מחיקה">🗑</button>`:''}</div></td></tr>`}).join('');
   const admins=S.data.users.filter(u=>u.role==='admin');
-  const rows=es.map(e=>{const u=S.data.users.find(x=>x.employeeId===e.id);const b=balance(e.id,y);
-    return `<tr style="${e.active?'':'opacity:.55'}"><td><div style="display:flex;gap:7px;align-items:center">${avatar(e.id)}<b>${esc(e.name)}</b></div></td><td>${esc(e.group)}</td><td>${e.allowance!=null&&e.allowance!==''?e.allowance:`<span class="muted">${S.data.settings.defaultAllowance}</span>`}${e.carry?.[y]?` <span class="small muted">+${e.carry[y]}</span>`:''}</td><td>${b.remaining}</td>
-    <td class="small">${u?(u.mustChange?'<span class="badge st-pending">ממתין לסיסמה אישית</span>':'<span class="badge st-approved">פעיל</span>'):'<span class="muted">אין משתמש</span>'}${u?.manager?' <span class="badge st-cancelreq">מנהל/ת</span>':''}</td>
-    <td class="small muted">${u?.lastLogin?fmtDT(u.lastLogin):'—'}</td>
-    <td><div class="actions"><button class="btn sm outline" data-act="editEmp" data-id="${e.id}">עריכה</button><button class="btn sm outline" data-act="resetPw" data-id="${e.id}">איפוס סיסמה</button><button class="btn sm ${e.active?'gray':'green'}" data-act="toggleEmp" data-id="${e.id}">${e.active?'השבתה':'הפעלה'}</button><button class="btn sm red" data-act="deleteEmp" data-id="${e.id}" title="מחיקה">🗑</button></div></td></tr>`}).join('');
-  return head('עובדים והרשאות',`${es.filter(e=>e.active).length} עובדים פעילים · סיסמה ראשונית לכל עובד/ת חדש/ה: <b dir="ltr">${INITIAL_PASSWORD}</b> – בכניסה הראשונה מחליפים לסיסמה אישית`,`<button class="btn green" data-act="addEmp">➕ עובד/ת חדש/ה</button><button class="btn" data-act="importEmps">📋 הזנת שמות מסידור העבודה</button>`)+
-  `<div class="card">${es.length?`<div class="table-wrap"><table class="table"><thead><tr><th>שם</th><th>תפקיד</th><th>מכסה ${y}</th><th>יתרה</th><th>משתמש</th><th>כניסה אחרונה</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`:`<div class="empty" style="padding:30px"><div style="font-size:16px;font-weight:700;color:var(--navy);margin-bottom:6px">עדיין אין עובדים במערכת</div><div style="margin-bottom:14px">הדרך המהירה: מעתיקים את סידור העבודה ומדביקים. המערכת מזהה את השמות, ונשאר רק לקבוע תפקיד לכל אחד/ת.</div><button class="btn lg" data-act="importEmps">📋 הזנת שמות מסידור העבודה</button></div>`}</div>
-  <div class="card"><h3>חשבונות מנהל/ת מערכת <button class="btn sm outline" data-act="addAdmin">➕ מנהל/ת נוסף/ת</button></h3><div class="list">${admins.map(a=>`<div class="row"><div><div class="row-title">${esc(a.displayName)}${a.id===S.me.id?' (את/ה)':''}</div><div class="row-sub">${esc(a.title||'מנהל/ת מערכת')} · כניסה אחרונה: ${a.lastLogin?fmtDT(a.lastLogin):'—'}${a.active?'':' · מושבת'}</div></div>${isSysAdmin()&&a.id===S.me.id?`<div class="actions" style="display:flex;gap:6px"><button class="btn sm outline" data-act="editAdmin" data-id="${esc(a.id)}">עריכת הפרטים שלי</button><button class="btn sm red" data-act="deleteSelf" title="מחיקת החשבון שלי">🗑</button></div>`:''}${isSysAdmin()&&a.id!==S.me.id?`<div class="actions" style="display:flex;gap:6px"><button class="btn sm outline" data-act="editAdmin" data-id="${esc(a.id)}">עריכה</button><button class="btn sm outline" data-act="resetAdminPw" data-id="${esc(a.id)}">איפוס סיסמה</button><button class="btn sm ${a.active?'gray':'green'}" data-act="toggleAdmin" data-id="${esc(a.id)}">${a.active?'השבתה':'הפעלה'}</button><button class="btn sm red" data-act="deleteAdmin" data-id="${esc(a.id)}" title="מחיקה">🗑</button></div>`:''}</div>`).join('')}</div>
-  <div class="small muted" style="margin-top:8px">ניתן גם לתת לעובד/ת הרשאת <b>מנהל/ת</b> (אישור בקשות וניהול) דרך "עריכה" – כך הוא/היא יכול/ה גם להגיש בקשות וגם לאשר בקשות של אחרים.</div></div>`;
+  const mgrs=depts().map(d=>({d,names:S.data.users.filter(u=>u.manager&&u.active&&u.employeeId&&deptOf(u.employeeId)===d.id).map(u=>u.displayName)})).filter(x=>!v||x.d.id===v);
+  return head('עובדים והרשאות',`${es.filter(e=>e.active).length} עובדים רשומים ${v?'במחלקה '+esc(deptName(v)):multi?'בכל האגף':''} · עובדים נרשמים בעצמם ("📝 הרשמה")`,sys&&multi?`<button class="btn outline" data-act="go" data-page="settings">🏥 ניהול מחלקות</button>`:'')+
+  (sys?'':`<div class="notice" style="margin-bottom:14px">את/ה <b>אחראי/ת מחלקה ${esc(deptName(myDept()))}</b>: מאשר/ת בקשות, עורך/ת עובדים, מאפס/ת סיסמאות ומעביר/ה עובדים למחלקה אחרת. כל הבקשות של עובד/ת עוברות איתו/ה.</div>`)+
+  `<div class="card">${es.length?`<div class="table-wrap"><table class="table"><thead><tr><th>שם</th>${multi?'<th>מחלקה</th>':''}<th>תפקיד</th><th>מכסה ${y}</th><th>יתרה</th><th>משתמש</th><th>נרשם/ה</th><th>כניסה אחרונה</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`:`<div class="empty" style="padding:30px"><div style="font-size:16px;font-weight:700;color:var(--navy);margin-bottom:6px">עדיין אף אחד לא נרשם${v?' למחלקה הזאת':''}</div><div>כל עובד/ת נרשם/ת לבד, פעם אחת: לוחצים למעלה <b>"📝 הרשמה"</b>, כותבים שם, בוחרים מחלקה וסיסמה. מיד אחרי ההרשמה אפשר לבקש חופשה.</div></div>`}</div>`+
+  (sys?`<div class="grid2"><div class="card"><h3>👔 אחראי/ות מחלקה</h3><div class="list">${mgrs.map(x=>`<div class="row"><span>${esc(x.d.name)}</span><b>${x.names.length?esc(x.names.join(', ')):'<span style="color:var(--amber)">לא נקבע/ה</span>'}</b></div>`).join('')||'<div class="empty">אין מחלקות</div>'}</div>
+  <p class="small muted" style="margin-bottom:0">כדי למנות אחראי/ת מחלקה: לוחצים <b>"עריכה"</b> ליד העובד/ת (אחרי שנרשם/ה) ומסמנים <b>"אחראי/ת מחלקה"</b>. אחראי/ת מאשר/ת בקשות, מנהל/ת עובדים ומעביר/ה עובדים בין מחלקות – רק במחלקה שלו/ה. אפשר כמה אחראים לכל מחלקה.</p></div>
+  <div class="card"><h3>🔑 חשבונות admin (מנהלי מערכת) <button class="btn sm outline" data-act="addAdmin">➕ admin נוסף</button></h3><div class="list">${admins.map(a=>`<div class="row"><div><div class="row-title"><span dir="auto">${esc(a.displayName)}</span>${a.id===S.me.id?' (את/ה)':''}</div><div class="row-sub">${esc(a.title||'מנהל/ת מערכת')} · כניסה אחרונה: ${a.lastLogin?fmtDT(a.lastLogin):'—'}${a.active?'':' · מושבת'}</div></div>${a.id!==S.me.id?`<div class="actions" style="display:flex;gap:6px"><button class="btn sm outline" data-act="editAdmin" data-id="${esc(a.id)}">עריכה</button><button class="btn sm outline" data-act="resetAdminPw" data-id="${esc(a.id)}">איפוס סיסמה</button><button class="btn sm ${a.active?'gray':'green'}" data-act="toggleAdmin" data-id="${esc(a.id)}">${a.active?'השבתה':'הפעלה'}</button><button class="btn sm red" data-act="deleteAdmin" data-id="${esc(a.id)}" title="מחיקה">🗑</button></div>`:''}</div>`).join('')}</div>
+  <p class="small muted" style="margin-bottom:0">admin רואה את כל האגף, מנהל/ת מחלקות, הגדרות וגיבויים, וממנה אחראי/ות מחלקה.</p></div></div>`:'');
 };
 function credentialsModal(list,title='פרטי כניסה'){
   openModal(`<h3>${title}</h3><div class="notice warn" style="margin-bottom:10px">הסיסמה הראשונית של כולם היא <b dir="ltr">${INITIAL_PASSWORD}</b>. בכניסה הראשונה כל אחד/ת יתבקש/תתבקש לבחור סיסמה אישית חדשה.</div>
@@ -1311,168 +1409,21 @@ function credentialsModal(list,title='פרטי כניסה'){
   ACT.printCreds=()=>{const w=window.open('','_blank');if(!w){toast('חלון ההדפסה נחסם ע״י הדפדפן','err');return}w.document.write(`<html dir="rtl"><head><meta charset="utf-8"><title>פרטי כניסה</title><style>body{font-family:Arial;display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px}.s{border:1px dashed #999;padding:12px;border-radius:8px;break-inside:avoid}.p{font-family:Consolas,monospace;font-size:18px;direction:ltr;text-align:right}</style></head><body>${list.map(x=>`<div class="s"><b>מערכת חופשות – ${esc(S.data.settings.department)}</b><br>שם משתמש: ${esc(x.name)}<br>סיסמה זמנית: <span class="p">${esc(x.password)}</span><br><small>בכניסה הראשונה תתבקש/י לבחור סיסמה אישית.</small></div>`).join('')}</body></html>`);w.document.close();w.focus();w.print()};
 }
 function empFields(e={}){const y=new Date().getFullYear();return `<div class="form-grid"><div class="field"><label>שם מלא</label><input name="name" value="${esc(e.name||'')}" required maxlength="80"></div>
- <div class="field"><label>תפקיד</label><input name="group" value="${esc(e.group||'')}" list="grpList" placeholder="לדוגמה: אח/ות" required maxlength="60">${empRoleList('grpList')}</div>
+ <div class="field"><label>תפקיד</label><input name="group" value="${esc(e.group||'')}" list="grpList" placeholder="לדוגמה: אח/ות" maxlength="60">${empRoleList('grpList')}</div>
  <div class="field"><label>מכסה שנתית (ימי עבודה)</label><input name="allowance" type="number" min="0" max="80" step="0.5" value="${e.allowance??''}" placeholder="ברירת מחדל: ${S.data.settings.defaultAllowance}"></div>
  <div class="field"><label>צבירה משנה קודמת ל-${y}</label><input name="carry" type="number" min="-50" max="200" step="0.5" value="${e.carry?.[y]??''}" placeholder="0"></div></div>`}
-ACT.addEmp=async()=>{
-  let cred=null;
-  const v=await formModal({title:'עובד/ת חדש/ה',ok:'הוספה',body:empFields(),onSubmit:async v=>{
-    if(!v.name)throw new Error('יש להזין שם');if(!v.group)throw new Error('יש להזין תפקיד');
-    if(S.data.employees.some(e=>e.name.toLocaleLowerCase('he')===v.name.toLocaleLowerCase('he')))throw new Error('כבר קיים/ת עובד/ת בשם זה');
-    const password=tempPassword(),rec=await passwordRecord(password),y=new Date().getFullYear();
-    await mutate((st,a)=>{
-      if(!(a.role==='admin'||a.manager))throw new Error('נדרשת הרשאת מנהל/ת');
-      if(st.employees.some(e=>e.name.toLocaleLowerCase('he')===v.name.toLocaleLowerCase('he')))throw new Error('כבר קיים/ת עובד/ת בשם זה');
-      const id=st.nextEmployeeId++;
-      st.employees.push({id,name:v.name,group:v.group||'צוות',active:true,allowance:v.allowance===''?null:Number(v.allowance),carry:v.carry===''?{}:{[y]:Number(v.carry)}});
-      st.users.push({id:`emp-${id}`,displayName:v.name,role:'employee',employeeId:id,active:true,mustChange:true,createdAt:nowISO(),...rec});
-      audit(st,a,'employee_added',v.name);
-    });
-    cred=[{name:v.name,group:v.group||'צוות',password}];
-  }});
-  if(v&&cred)credentialsModal(cred,'העובד/ת נוספ/ה');
-};
-/* ---- bulk entry from a work schedule (סידור עבודה) ---- */
-const EMP_ROLES=['אח/ות','אח/ות מוסמך/ת','אח/ות מעשי/ת','אח/ות אחראי/ת','כוח עזר','רופא/ה','מתמחה','מזכיר/ת','פיזיותרפיסט/ית','מרפא/ה בעיסוק','עובד/ת סוציאלי/ת','דיאטנ/ית'];
+/* תפקידים מוצעים בהרשמה ובעריכה */
+const EMP_ROLES=['אח/ות','אח/ות מוסמך/ת','אח/ות מעשי/ת','אח/ות אחראי/ת','כוח עזר','רופא/ה','מתמחה','מזכיר/ת','פיזיותרפיסט/ית','מרפא/ה בעיסוק','קלינאי/ת תקשורת','עובד/ת סוציאלי/ת','דיאטנ/ית'];
 const empRoleList=id=>`<datalist id="${id}">${[...new Set([...EMP_ROLES,...(S.data?groups():[])])].map(r=>`<option value="${esc(r)}">`).join('')}</datalist>`;
-const normKey=t=>String(t||'').replace(/[׳'״"`]/g,'').replace(/\s+/g,' ').trim().toLowerCase();
-const ROLE_ALIASES=(()=>{const m={};const add=(role,...keys)=>keys.forEach(k=>m[normKey(k)]=role);
-  add('אח/ות','אח','אחות','אחים','אחיות','אח/ות','אחיות ואחים','צוות סיעודי','סיעוד');
-  add('אח/ות מוסמך/ת','אח מוסמך','אחות מוסמכת','אחים מוסמכים','אחיות מוסמכות');
-  add('אח/ות מעשי/ת','אח מעשי','אחות מעשית','אחיות מעשיות');
-  add('אח/ות אחראי/ת','אח אחראי','אחות אחראית','אחראי','אחראית','אחראי משמרת','אחראית משמרת','ראש צוות');
-  add('כוח עזר','כוח עזר','כח עזר','כוחות עזר','כ"ע','כע','סניטר','סניטרית','סניטרים','מטפל','מטפלת','מטפלים');
-  add('רופא/ה','רופא','רופאה','רופאים','רופאות','רופא תורן','רופא/ה');
-  add('מתמחה','מתמחה','מתמחים','מתמחות');
-  add('מזכיר/ת','מזכיר','מזכירה','מזכירות','מזכירת מחלקה','מזכיר רפואי','מזכירה רפואית');
-  add('פיזיותרפיסט/ית','פיזיותרפיסט','פיזיותרפיסטית','פיזיותרפיה','פיזיו');
-  add('מרפא/ה בעיסוק','מרפא בעיסוק','מרפאה בעיסוק','ריפוי בעיסוק');
-  add('עובד/ת סוציאלי/ת','עובד סוציאלי','עובדת סוציאלית','עו"ס','עוס');
-  add('דיאטנ/ית','דיאטן','דיאטנית','תזונאי','תזונאית');
-  return m})();
-const SCHEDULE_STOP=new Set(['ראשון','שני','שלישי','רביעי','חמישי','שישי','שבת','יום','ימים','בוקר','ערב','לילה','צהריים','צהרים','כפולה','משמרת','משמרות','תורנות','תורן','תורנית','כונן','כוננות','כוננים','חופש','חופשה','חופשות','מחלה','מילואים','השתלמות','קורס','חג','ערב חג','סידור','סידור עבודה','שבוע','חודש','תאריך','שם','שמות','שם מלא','שם העובד','עובד','עובדת','עובד/ת','עובדים','צוות','הערות','הערה','סהכ','סה כ','סיכום','שעות','שעה','מ','עד','אין','ריק','פנוי','פנויה','x','ok','off','name','total','ינואר','פברואר','מרץ','אפריל','מאי','יוני','יולי','אוגוסט','ספטמבר','אוקטובר','נובמבר','דצמבר','ב','ע','ל','ח','א','ג','ד','ה','ו','ש','בוקר ערב','ערב לילה','בוקר לילה','החלפה','החלפות','בקשות','אילוצים','אילוץ','מחלקה','מחלקת','חדר','חדרים','ראש','ראשית','גריאטריה','פנימית','עבודה','עבודות','דר','פרופ','פרופסור','גב','מר','מרת','רשימה','רשימת','שבועי','חודשי','נוכחות','שיבוץ','לוח']);
-function extractNamesFromSchedule(raw){
-  const out=[],seen=new Map();let currentRole='';
-  const isStopWord=w=>{const k=normKey(w);return !k||SCHEDULE_STOP.has(k)||!!ROLE_ALIASES[k]||/^[א-ת]$/.test(k)};
-  for(const line of String(raw||'').replace(/^﻿/,'').split(/\r?\n/)){
-    const cells=line.split(/[\t;,|:]+|\s+\/\s+|\s*\+\s*|\s+-\s+/).map(c=>c.replace(/[‎‏]/g,'').replace(/\([^)]*\)|\[[^\]]*\]/g,' ').replace(/["“”״]/g,'').replace(/[*•·_]/g,' ').replace(/\s+/g,' ').trim().replace(/^[-–—.,'׳\s]+|[-–—.,\s]+$/g,'')).filter(Boolean);
-    const named=cells.filter(c=>!/\d/.test(c));
-    // שורת כותרת של תפקיד (למשל "אחיות") – משמשת כהצעת תפקיד לשמות שאחריה
-    if(named.length&&named.length===cells.length&&named.every(c=>ROLE_ALIASES[normKey(c)])&&named.length<=2){currentRole=ROLE_ALIASES[normKey(named[0])];continue}
-    for(let i=0;i<cells.length;i++){
-      let c=cells[i];
-      if(/\d/.test(c)||c.length<2||c.length>40||!/[א-תa-zA-Z]/.test(c))continue;
-      let words=c.split(' ');
-      while(words.length>1&&isStopWord(words[words.length-1]))words.pop(); // "שרה כהן בוקר"
-      while(words.length>1&&isStopWord(words[0]))words.shift();             // "בוקר שרה כהן"
-      if(words.length>4||words.every(isStopWord))continue;
-      const name=words.join(' ');if(name.length<2)continue;
-      const key=normKey(name);
-      const nextRole=cells[i+1]?ROLE_ALIASES[normKey(cells[i+1])]:'';
-      if(seen.has(key)){const r=out[seen.get(key)];if(!r.role&&(nextRole||currentRole))r.role=nextRole||currentRole;continue}
-      seen.set(key,out.length);out.push({name,role:nextRole||currentRole||''});
-    }
-  }
-  return out;
-}
-let W=null;
-ACT.importEmps=()=>{if(!isAdmin())return;W={raw:W?.raw||'',rows:[],skipped:[]};wizStep1()};
-function wizStep1(){
-  openModal(`<h3>📋 הזנת עובדים מסידור העבודה <span class="small muted">· שלב 1 מתוך 2</span></h3>
-   <div class="notice" style="margin-bottom:10px">העתק/י מסידור העבודה (אקסל, וורד, מייל) את <b>כל הטבלה</b> או רק את עמודת השמות, והדבק/י כאן. המערכת מזהה את השמות לבד: מסננת שעות, תאריכים, ימים ומשמרות, ומשאירה כל שם פעם אחת בלבד.<br>אפשר גם להקליד שם בכל שורה.</div>
-   <div class="field"><label>הדבקה מהסידור</label><textarea id="wizRaw" style="min-height:230px;font-size:13px" placeholder="לדוגמה:&#10;שם\tא׳\tב׳\tג׳&#10;שרה כהן\tבוקר\tערב\t&#10;משה לוי\tלילה\t\tבוקר&#10;&#10;או פשוט שם בכל שורה">${esc(W.raw)}</textarea></div>
-   <div class="field"><label>או קובץ CSV / TXT</label><input type="file" accept=".csv,.txt" data-on="importFile"></div>
-   <div class="merr hidden" id="wizErr"></div>
-   <div class="modal-actions"><button class="btn" data-act="wizParse">זיהוי שמות ←</button><button class="btn outline" data-act="closeModal">ביטול</button></div>`,{wide:true});
-}
-ON.importFile=async el=>{const f=el.files?.[0];if(!f)return;if(!/\.(csv|txt)$/i.test(f.name)){toast('ניתן לטעון קובץ CSV או TXT. מאקסל – פשוט העתק/י והדבק/י את הטבלה.','err');el.value='';return}$('#wizRaw').value=await f.text()};
-ACT.wizParse=()=>{
-  W.raw=$('#wizRaw').value;
-  const found=extractNamesFromSchedule(W.raw);
-  const existing=new Set(S.data.employees.map(e=>normKey(e.name)));
-  W.rows=found.filter(r=>!existing.has(normKey(r.name))).map(r=>({...r,sel:false}));
-  W.skipped=found.filter(r=>existing.has(normKey(r.name))).map(r=>r.name);
-  if(!W.rows.length){const e=$('#wizErr');e.textContent=W.skipped.length?`כל ${W.skipped.length} השמות שנמצאו כבר קיימים במערכת.`:'לא נמצאו שמות בטקסט שהודבק.';e.classList.remove('hidden');return}
-  wizStep2();
-};
-function wizStep2(){
-  openModal(`<h3>📋 בדיקת השמות וקביעת תפקיד <span class="small muted">· שלב 2 מתוך 2</span></h3>
-   <div class="notice" style="margin-bottom:10px">נמצאו <b>${W.rows.length}</b> שמות${W.skipped.length?` (ועוד ${W.skipped.length} שכבר קיימים במערכת ודולגו: ${W.skipped.slice(0,6).map(esc).join(', ')}${W.skipped.length>6?'…':''})`:''}.
-   מחק/י 🗑 שורות שאינן עובדים, תקן/י שמות אם צריך, וקבע/י <b>תפקיד לכל אחד/ת</b>. כדי לחסוך זמן: סמן/י כמה שורות, בחר/י תפקיד ולחץ/י "קביעה לנבחרים".</div>
-   <div class="toolbar" style="margin-bottom:8px;background:#f7fafc;border:1px solid var(--line);border-radius:10px;padding:8px">
-    <button class="btn sm outline" data-act="wizSel" data-m="all">סימון הכל</button><button class="btn sm outline" data-act="wizSel" data-m="norole">סימון חסרי תפקיד</button><button class="btn sm outline" data-act="wizSel" data-m="none">ניקוי סימון</button>
-    <span style="flex:1"></span>
-    <input class="input" id="wizBulkRole" list="wizRoles" placeholder="תפקיד…" style="width:170px">${empRoleList('wizRoles')}
-    <button class="btn sm" data-act="wizBulk">קביעה לנבחרים (<span id="wizSelN">0</span>)</button></div>
-   <div class="table-wrap" style="max-height:min(52vh,460px)"><table class="table"><thead><tr><th style="width:34px"></th><th style="width:34px">#</th><th>שם</th><th>תפקיד</th><th style="width:44px"></th></tr></thead><tbody id="wizBody"></tbody></table></div>
-   <div style="margin-top:6px"><button class="linkbtn" data-act="wizAdd">➕ הוספת שורה</button></div>
-   <div class="notice warn small" style="margin-top:10px">כל העובדים יקבלו את הסיסמה הראשונית <b dir="ltr">${INITIAL_PASSWORD}</b>. בכניסה הראשונה כל אחד/ת יחויב/תחויב לבחור סיסמה אישית.</div>
-   <div class="merr hidden" id="wizErr"></div>
-   <div class="modal-actions"><button class="btn green" data-act="wizSave" id="wizSaveBtn">✔ הוספת העובדים</button><button class="btn outline" data-act="wizBack">→ חזרה להדבקה</button><button class="btn outline" data-act="closeModal">ביטול</button></div>`,{wide:true});
-  wizRenderRows();
-}
-function wizRenderRows(){
-  $('#wizBody').innerHTML=W.rows.map((r,i)=>`<tr><td><input type="checkbox" data-on="wizRow" data-i="${i}" data-f="sel" ${r.sel?'checked':''} aria-label="בחירה"></td><td class="muted small">${i+1}</td>
-   <td><input class="input" value="${esc(r.name)}" data-on="wizRow" data-i="${i}" data-f="name" maxlength="80"></td>
-   <td><input class="input wiz-role" value="${esc(r.role)}" data-on="wizRow" data-i="${i}" data-f="role" list="wizRoles" placeholder="בחר/י או הקלד/י תפקיד" maxlength="60"></td>
-   <td><button class="btn sm outline" data-act="wizDel" data-i="${i}" title="הסרה" aria-label="הסרת השורה">🗑</button></td></tr>`).join('');
-  wizCounts();
-}
-function wizCounts(){
-  const sel=W.rows.filter(r=>r.sel).length,miss=W.rows.filter(r=>!r.role.trim()).length;
-  $('#wizSelN').textContent=sel;
-  const b=$('#wizSaveBtn');b.textContent=`✔ הוספת ${W.rows.length} עובדים${miss?` (חסר תפקיד ל-${miss})`:''}`;
-}
-ON.wizRow=el=>{const r=W.rows[Number(el.dataset.i)];if(!r)return;const f=el.dataset.f;r[f]=f==='sel'?el.checked:el.value;if(f==='role')el.style.borderColor='';wizCounts()};
-ACT.wizSel=d=>{W.rows.forEach(r=>r.sel=d.m==='all'?true:d.m==='none'?false:!r.role.trim());wizRenderRows()};
-ACT.wizBulk=()=>{const role=$('#wizBulkRole').value.trim();if(!role){toast('בחר/י תפקיד','err');return}const n=W.rows.filter(r=>r.sel).length;if(!n){toast('סמן/י קודם את השורות','err');return}W.rows.forEach(r=>{if(r.sel){r.role=role;r.sel=false}});wizRenderRows();toast(`נקבע תפקיד "${role}" ל-${n} עובדים`,'ok')};
-ACT.wizDel=d=>{W.rows.splice(Number(d.i),1);wizRenderRows()};
-ACT.wizAdd=()=>{W.rows.push({name:'',role:'',sel:false});wizRenderRows();const ins=document.querySelectorAll('#wizBody input[data-f=name]');ins[ins.length-1]?.focus()};
-ACT.wizBack=()=>wizStep1();
-ACT.wizSave=async()=>{
-  const err=$('#wizErr');err.classList.add('hidden');const show=m=>{err.textContent=m;err.classList.remove('hidden')};
-  W.rows=W.rows.map(r=>({...r,name:r.name.replace(/\s+/g,' ').trim(),role:r.role.replace(/\s+/g,' ').trim()})).filter(r=>r.name);
-  wizRenderRows();
-  if(!W.rows.length)return show('אין שמות להוספה');
-  if(W.rows.length>300)return show('ניתן להוסיף עד 300 עובדים בפעם אחת');
-  const keys=new Map();for(const r of W.rows){const k=normKey(r.name);keys.set(k,(keys.get(k)||0)+1)}
-  const dup=[...keys].filter(([,n])=>n>1).map(([k])=>W.rows.find(r=>normKey(r.name)===k).name);
-  if(dup.length)return show('שמות כפולים ברשימה: '+dup.join(', '));
-  const existing=W.rows.filter(r=>S.data.employees.some(e=>normKey(e.name)===normKey(r.name)));
-  if(existing.length)return show('כבר קיימים במערכת: '+existing.map(r=>r.name).join(', '));
-  const missing=W.rows.map((r,i)=>r.role?null:i).filter(i=>i!==null);
-  if(missing.length){document.querySelectorAll('#wizBody .wiz-role').forEach((el,i)=>{if(missing.includes(i))el.style.borderColor='var(--red)'});document.querySelectorAll('#wizBody .wiz-role')[missing[0]]?.focus();return show(`חסר תפקיד ל-${missing.length} עובדים (מסומנים באדום). אפשר ללחוץ "סימון חסרי תפקיד" ולקבוע לכולם בבת אחת.`)}
-  const btn=$('#wizSaveBtn');btn.disabled=true;btn.textContent='שומר…';
-  try{
-    const rec=await passwordRecord(INITIAL_PASSWORD); // אותה סיסמה ראשונית לכולם – מספיק חישוב אחד
-    const rows=W.rows.map(r=>({name:r.name,role:r.role}));
-    const added=await mutate((st,a)=>{
-      if(!(a.role==='admin'||a.manager))throw new Error('נדרשת הרשאת מנהל/ת');
-      let n=0;
-      for(const r of rows){
-        if(st.employees.some(e=>normKey(e.name)===normKey(r.name)))continue;
-        const id=st.nextEmployeeId++;
-        st.employees.push({id,name:r.name,group:r.role,active:true,allowance:null,carry:{}});
-        st.users.push({id:`emp-${id}`,displayName:r.name,role:'employee',employeeId:id,active:true,mustChange:true,createdAt:nowISO(),...rec});
-        n++;
-      }
-      audit(st,a,'employees_imported',`${n} עובדים מסידור העבודה`);
-      return n;
-    });
-    const list=rows.map(r=>({name:r.name,group:r.role,password:INITIAL_PASSWORD}));
-    W=null;
-    credentialsModal(list,`✔ נוספו ${added} עובדים`);
-  }catch(e){btn.disabled=false;wizCounts();show(e.message)}
-};
 ACT.editEmp=async d=>{
   const e=empById(Number(d.id));if(!e)return;const u=S.data.users.find(x=>x.employeeId===e.id);const y=new Date().getFullYear();
-  const v=await formModal({title:`עריכת עובד/ת – ${esc(e.name)}`,body:empFields(e)+(u?`<label class="check"><input type="checkbox" name="manager" ${u.manager?'checked':''}> הרשאת מנהל/ת (אישור בקשות וניהול עובדים)</label>`:''),
-    onSubmit:v=>{if(!v.name)throw new Error('יש להזין שם');if(!v.group)throw new Error('יש להזין תפקיד');return mutate((st,a)=>{
-      if(!(a.role==='admin'||a.manager))throw new Error('נדרשת הרשאת מנהל/ת');
+  const v=await formModal({title:`עריכת עובד/ת – ${esc(e.name)}`,body:empFields(e)+(u&&isSysAdmin()?`<label class="check" style="margin-top:6px"><input type="checkbox" name="manager" ${u.manager?'checked':''}> <span><b>אחראי/ת מחלקה</b> – מאשר/ת בקשות, מנהל/ת עובדים ומעביר/ה עובדים בין מחלקות, רק במחלקה ${esc(deptName(e.dept))}</span></label>`:''),
+    onSubmit:v=>{v.name=v.name.replace(/\s+/g,' ').trim();if(!v.name)throw new Error('יש להזין שם');return mutate((st,a)=>{
+      needEmpScope(st,a,e.id);
       const x=st.employees.find(q=>q.id===e.id);if(!x)throw new Error('העובד/ת לא נמצא/ה');
-      if(st.employees.some(q=>q.id!==x.id&&q.name.toLocaleLowerCase('he')===v.name.toLocaleLowerCase('he')))throw new Error('קיים/ת עובד/ת אחר/ת בשם זה');
+      if(st.employees.some(q=>q.id!==x.id&&normName(q.name)===normName(v.name))||st.users.some(q=>q.employeeId!==x.id&&normName(q.displayName)===normName(v.name)))throw new Error('קיים/ת משתמש/ת אחר/ת בשם זה');
       x.name=v.name;x.group=v.group||'צוות';x.allowance=v.allowance===''?null:Number(v.allowance);x.carry={...(x.carry||{})};if(v.carry==='')delete x.carry[y];else x.carry[y]=Number(v.carry);
-      const uu=st.users.find(q=>q.employeeId===x.id);if(uu){uu.displayName=v.name;if('manager' in v){if(uu.id===a.id&&!v.manager&&a.role!=='admin')throw new Error('לא ניתן להסיר את הרשאת הניהול מעצמך');uu.manager=!!v.manager}}
+      const uu=st.users.find(q=>q.employeeId===x.id);if(uu){uu.displayName=v.name;if('manager' in v&&!!v.manager!==!!uu.manager){needSysAdmin(a);uu.manager=!!v.manager}}
       audit(st,a,'employee_edited',v.name);
     })}});
   if(v)toast('נשמר','ok');
@@ -1482,7 +1433,7 @@ ACT.resetPw=async d=>{
   if(!await confirmBox(`לאפס את הסיסמה של <b>${esc(e.name)}</b>? הסיסמה תחזור ל-<b dir="ltr">${INITIAL_PASSWORD}</b>, ובכניסה הבאה יתבקש/תתבקש לבחור סיסמה חדשה.`,{ok:'איפוס',kind:'amber'}))return;
   const password=tempPassword(),rec=await passwordRecord(password);
   await mutate((st,a)=>{
-    if(!(a.role==='admin'||a.manager))throw new Error('נדרשת הרשאת מנהל/ת');
+    needEmpScope(st,a,e.id);
     let u=st.users.find(q=>q.employeeId===e.id);
     if(!u){u={id:`emp-${e.id}`,displayName:e.name,role:'employee',employeeId:e.id,active:true,createdAt:nowISO()};st.users.push(u)}
     Object.assign(u,rec,{mustChange:true,active:true});audit(st,a,'password_reset',e.name);
@@ -1493,19 +1444,41 @@ ACT.resetPw=async d=>{
 ACT.toggleEmp=async d=>{
   const e=empById(Number(d.id));if(!e)return;
   if(e.active&&!await confirmBox(`להשבית את <b>${esc(e.name)}</b>? העובד/ת לא יוכל/תוכל להיכנס ולא י/תופיע בלוחות. ההיסטוריה נשמרת.`,{ok:'השבתה',kind:'gray'}))return;
-  await mutate((st,a)=>{const x=st.employees.find(q=>q.id===e.id);if(!x)throw new Error('לא נמצא');if(st.users.find(q=>q.employeeId===x.id)?.id===a.id)throw new Error('לא ניתן להשבית את עצמך');x.active=!x.active;st.users.filter(q=>q.employeeId===x.id).forEach(q=>q.active=x.active);audit(st,a,x.active?'employee_enabled':'employee_disabled',x.name)});
+  await mutate((st,a)=>{needEmpScope(st,a,e.id);const x=st.employees.find(q=>q.id===e.id);if(!x)throw new Error('לא נמצא');if(st.users.find(q=>q.employeeId===x.id)?.id===a.id)throw new Error('לא ניתן להשבית את עצמך');x.active=!x.active;st.users.filter(q=>q.employeeId===x.id).forEach(q=>q.active=x.active);audit(st,a,x.active?'employee_enabled':'employee_disabled',x.name)});
   toast('עודכן','ok');
 };
 ACT.deleteEmp=async d=>{
   const e=empById(Number(d.id));if(!e)return;const n=S.data.requests.filter(r=>r.employeeId===e.id).length;
   const v=await formModal({title:'מחיקת עובד/ת לצמיתות',ok:'מחיקה לצמיתות',kind:'red',body:`<div class="notice err" style="margin-bottom:10px">פעולה זו תמחק את <b>${esc(e.name)}</b>, את המשתמש ואת כל ${n} הבקשות שלו/ה. לרוב עדיף <b>השבתה</b>, שמשמרת היסטוריה.</div><div class="field"><label>להמשך הקלד/י את השם המלא: ${esc(e.name)}</label><input name="confirm" autocomplete="off"></div>`,
-    onSubmit:v=>{if(v.confirm!==e.name)throw new Error('השם שהוקלד אינו תואם');return mutate((st,a)=>{if(st.users.find(q=>q.employeeId===e.id)?.id===a.id)throw new Error('לא ניתן למחוק את עצמך');st.employees=st.employees.filter(q=>q.id!==e.id);st.users=st.users.filter(q=>q.employeeId!==e.id);st.requests=st.requests.filter(r=>r.employeeId!==e.id);audit(st,a,'employee_deleted',`${e.name} (${n} בקשות)`)})}});
+    onSubmit:v=>{if(v.confirm!==e.name)throw new Error('השם שהוקלד אינו תואם');return mutate((st,a)=>{needSysAdmin(a);if(st.users.find(q=>q.employeeId===e.id)?.id===a.id)throw new Error('לא ניתן למחוק את עצמך');st.employees=st.employees.filter(q=>q.id!==e.id);st.users=st.users.filter(q=>q.employeeId!==e.id);st.requests=st.requests.filter(r=>r.employeeId!==e.id);audit(st,a,'employee_deleted',`${e.name} (${n} בקשות)`)})}});
   if(v)toast('העובד/ת נמחק/ה','ok');
+};
+/** העברת עובד/ת למחלקה אחרת – רק אחראי/ת המחלקה הנוכחית או admin. הבקשות שייכות לעובד/ת, ולכן עוברות איתו/ה. */
+ACT.moveEmp=async d=>{
+  const e=empById(Number(d.id));if(!e)return;const u=S.data.users.find(x=>x.employeeId===e.id);
+  const others=depts().filter(x=>x.id!==e.dept);if(!others.length){toast('אין מחלקה אחרת להעביר אליה','err');return}
+  const n=S.data.requests.filter(r=>r.employeeId===e.id&&(r.status==='approved'||r.status==='pending')).length;
+  const v=await formModal({title:`העברת ${esc(e.name)} למחלקה אחרת`,ok:'העברה',
+    body:`<p style="margin-top:0">כרגע במחלקה: <b>${esc(deptName(e.dept))}</b>.<br>כל הבקשות והחופשות של ${esc(e.name)} (${n} פעילות) עוברות איתו/ה, וגם היתרה נשמרת.</p>
+    <div class="field"><label>מעבר למחלקה</label><select name="to"><option value="">בחר/י מחלקה…</option>${others.map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('')}</select></div>
+    ${u?.manager?'<div class="notice warn small">הרשאת "אחראי/ת מחלקה" תוסר במעבר. admin יכול/ה לתת אותה שוב במחלקה החדשה.</div>':''}
+    ${isSysAdmin()?'':'<div class="notice small">אחרי ההעברה העובד/ת יופיע/תופיע אצל אחראי/ת המחלקה החדשה, ולא אצלך.</div>'}`,
+    onSubmit:v=>{if(!v.to)throw new Error('יש לבחור מחלקה');return mutate((st,a)=>{
+      needEmpScope(st,a,e.id);
+      const x=st.employees.find(q=>q.id===e.id);if(!x)throw new Error('העובד/ת לא נמצא/ה');
+      if(a.employeeId===x.id&&a.role!=='admin')throw new Error('אי אפשר להעביר את עצמך. פנה/י ל-admin.');
+      if(!st.settings.departments.some(q=>q.id===v.to))throw new Error('המחלקה לא נמצאה');
+      if(x.dept===v.to)throw new Error('העובד/ת כבר במחלקה הזאת');
+      const from=x.dept;x.dept=v.to;
+      const uu=st.users.find(q=>q.employeeId===x.id);if(uu&&uu.manager)uu.manager=false;
+      audit(st,a,'employee_moved',`${x.name}: ${deptNameIn(st,from)} ← ${deptNameIn(st,v.to)}`);
+    })}});
+  if(v)toast(`${e.name} הועבר/ה למחלקה ${deptName(v.to)}. כל הבקשות עברו איתו/ה.`,'ok',5500);
 };
 ACT.addAdmin=async()=>{
   if(!isSysAdmin()){toast('רק מנהל/ת מערכת יכול/ה להוסיף מנהלים','err');return}
   let cred=null;
-  const v=await formModal({title:'מנהל/ת מערכת נוסף/ת',ok:'יצירה',body:`<div class="form-grid"><div class="field"><label>שם משתמש</label><input name="name" required maxlength="60"></div><div class="field"><label>תפקיד</label><input name="title" maxlength="60" list="admRoles">${roleList('admRoles')}</div></div><p class="small muted">הסיסמה הראשונית תהיה <b dir="ltr">${INITIAL_PASSWORD}</b>, ויש להחליף אותה בכניסה הראשונה. למנהל/ת זה/זו אין כרטיס עובד/ת (לא מגיש/ה בקשות). לעובד/ת שצריך/ה גם לאשר – השתמש/י בהרשאת מנהל/ת בעריכת העובד/ת.</p>`,
+  const v=await formModal({title:'admin נוסף (מנהל/ת מערכת)',ok:'יצירה',body:`<div class="form-grid"><div class="field"><label>שם משתמש</label><input name="name" required maxlength="60"></div><div class="field"><label>תפקיד</label><input name="title" maxlength="60" list="admRoles">${roleList('admRoles')}</div></div><p class="small muted">הסיסמה הראשונית תהיה <b dir="ltr">${INITIAL_PASSWORD}</b>, ויש להחליף אותה בכניסה הראשונה. admin רואה את כל האגף ואינו מגיש בקשות חופשה. כדי לתת לעובד/ת לנהל רק את המחלקה שלו/ה, עדיף למנות אותו/ה ל<b>אחראי/ת מחלקה</b> ("עריכה" ליד העובד/ת).</p>`,
     onSubmit:async v=>{if(!v.name)throw new Error('יש להזין שם');const password=tempPassword(),rec=await passwordRecord(password);await mutate((st,a)=>{if(a.role!=='admin')throw new Error('נדרשת הרשאת מנהל/ת מערכת');const id='admin-'+Date.now().toString(36);if(st.users.some(u=>u.displayName.toLocaleLowerCase('he')===v.name.toLocaleLowerCase('he')))throw new Error('כבר קיים משתמש בשם זה');st.users.push({id,displayName:v.name,title:v.title,role:'admin',employeeId:null,active:true,mustChange:true,createdAt:nowISO(),...rec});audit(st,a,'admin_added',v.name)});cred=[{name:v.name,group:v.title||'מנהל/ת מערכת',password}]}});
   if(v&&cred)credentialsModal(cred,'נוצר חשבון מנהל/ת');
 };
@@ -1534,7 +1507,7 @@ ACT.deleteSelf=async()=>{
   const emp=u.employeeId?empById(u.employeeId):null,n=emp?S.data.requests.filter(r=>r.employeeId===emp.id).length:0;
   const otherAdmins=S.data.users.filter(x=>x.role==='admin'&&x.active&&x.id!==u.id).length;
   if(u.role==='admin'&&!otherAdmins){
-    openModal(`<h3>לא ניתן למחוק את החשבון</h3><div class="notice warn">את/ה <b>מנהל/ת המערכת היחיד/ה</b>. בלי מנהל/ת אף אחד לא יוכל לאשר בקשות או לנהל עובדים.<br><br>קודם צריך להוסיף מנהל/ת אחר/ת ("עובדים והרשאות" ← "מנהל/ת נוסף/ת"), ורק אחר כך למחוק את החשבון שלך.</div><div class="modal-actions"><button class="btn outline" data-act="closeModal">הבנתי</button></div>`);return;
+    openModal(`<h3>לא ניתן למחוק את החשבון</h3><div class="notice warn">את/ה <b>מנהל/ת המערכת היחיד/ה</b>. בלי מנהל/ת אף אחד לא יוכל לאשר בקשות או לנהל עובדים.<br><br>קודם צריך להוסיף admin נוסף ("עובדים והרשאות" ← "admin נוסף"), ורק אחר כך למחוק את החשבון שלך.</div><div class="modal-actions"><button class="btn outline" data-act="closeModal">הבנתי</button></div>`);return;
   }
   const v=await formModal({title:'מחיקת החשבון שלי',ok:'מחיקת החשבון לצמיתות',kind:'red',
     body:`<div class="notice err" style="margin-bottom:12px">פעולה זו תמחק את המשתמש <b>${esc(u.displayName)}</b>${emp?`, את כרטיס העובד/ת ואת כל ${n} הבקשות שלך (כולל חופשות מאושרות)`:''}. <b>אי אפשר לבטל אותה.</b>${u.role==='admin'||u.manager?'<br>הרשאות הניהול שלך יימחקו יחד עם החשבון.':''}</div>
@@ -1572,23 +1545,24 @@ ACT.toggleAdmin=async d=>{await mutate((st,a)=>{if(a.role!=='admin')throw new Er
 
 /* ---- settings & backups (admin) ---- */
 PAGES.settings=()=>{
-  if(!isAdmin())return '';
+  if(!isSysAdmin())return '';
   const s=S.data.settings;
   setTimeout(loadBackupList,0);
-  return head('הגדרות וגיבויים','הגדרות משותפות לכל התחנות')+
-  `<div class="grid2"><form class="card" id="settingsForm" novalidate><h3>הגדרות מחלקה</h3>
-   <div class="field"><label>שם המחלקה</label><input name="department" value="${esc(s.department)}" maxlength="80"></div>
+  return head('הגדרות, מחלקות וגיבויים','הגדרות משותפות לכל האגף ולכל המחשבים')+
+  `<div class="grid2"><form class="card" id="settingsForm" novalidate><h3>הגדרות כלליות</h3>
+   <div class="field"><label>שם האגף</label><input name="department" value="${esc(s.department)}" maxlength="80"></div>
    <div class="form-grid"><div class="field"><label>מכסת חופשה שנתית (ברירת מחדל)</label><input name="defaultAllowance" type="number" min="0" max="80" step="0.5" value="${s.defaultAllowance}"></div>
-   <div class="field"><label>התראת עומס מ-X עובדים ביום</label><input name="warningThreshold" type="number" min="1" max="50" value="${s.warningThreshold}"></div></div>
+   <div class="field"><label>התראת עומס מ-X עובדים ביום (בכל מחלקה)</label><input name="warningThreshold" type="number" min="1" max="50" value="${s.warningThreshold}"></div></div>
    <div class="field"><label>ימי עבודה (לחישוב ימי חופשה)</label><div class="days-pick">${HEB_DAYS_LONG.map((n,i)=>`<label><input type="checkbox" name="workDays" data-multi="1" value="${i}" ${s.workDays.includes(i)?'checked':''}> ${n}</label>`).join('')}</div></div>
    <label class="check"><input type="checkbox" name="excludeHolidays" ${s.excludeHolidays?'checked':''}> חגים (ראש השנה, כיפור, סוכות, פסח, שבועות, יום העצמאות) אינם נספרים כימי חופשה</label>
    <h3 style="margin-top:16px">פרטיות ואבטחה</h3>
+   <label class="check"><input type="checkbox" name="selfRegister" ${s.selfRegister?'checked':''}> עובדים יכולים להירשם בעצמם (כפתור "📝 הרשמה")</label>
    <label class="check"><input type="checkbox" name="publicView" ${s.publicView?'checked':''}> צפייה בלוחות ללא כניסה (מומלץ – נוח לעקוב; הגשת בקשה תמיד דורשת סיסמה)</label>
    <label class="check"><input type="checkbox" name="publicShowNames" ${s.publicShowNames?'checked':''}> הצגת שמות העובדים בצפייה ללא כניסה</label>
    <div class="field" style="margin-top:8px"><label>ניתוק אוטומטי לאחר (דקות ללא פעילות)</label><input name="sessionMinutes" type="number" min="1" max="240" value="${s.sessionMinutes}"></div>
    <div class="notice small">ללא כניסה מוצגות רק חופשות <b>מאושרות</b> – ללא הערות, בקשות ממתינות או יתרות.</div>
    <div class="merr hidden" id="setErr"></div><button class="btn" type="submit" style="margin-top:12px">שמירת הגדרות</button></form>
-  <div><div class="card"><h3>תיקיית רשת וסנכרון</h3><div class="list small">
+  <div>${deptsCardHTML()}<div class="card"><h3>תיקיית רשת וסנכרון</h3><div class="list small">
    <div class="row"><span>תיקייה</span><b>${esc(S.connName)}</b></div>
    <div class="row"><span>קובץ נתונים</span><span dir="ltr">data\\${DATA_FILE}</span></div>
    <div class="row"><span>גרסת נתונים / עדכון אחרון</span><span>${S.data.revision} · ${fmtDT(S.data.updatedAt)}</span></div>
@@ -1599,6 +1573,34 @@ PAGES.settings=()=>{
    <div id="backupList" class="list"><div class="empty">טוען…</div></div></div>
   ${isSysAdmin()?`<div class="card"><h3>קוד שחזור מנהל/ת</h3><p class="small muted" style="margin-top:0">${s.recovery?'קיים קוד שחזור. יצירת קוד חדש מבטלת את הקודם.':'<b style="color:var(--red)">לא הוגדר קוד שחזור!</b> מומלץ ליצור כעת.'}</p><button class="btn sm amber" data-act="newRecovery">יצירת קוד שחזור חדש</button></div>`:''}</div></div>`;
 };
+function deptsCardHTML(){
+  const ds=depts();
+  return `<div class="card"><h3>🏥 מחלקות באגף <button class="btn sm green" data-act="addDept">➕ מחלקה חדשה</button></h3><div class="list">${ds.map(d=>{const n=S.data.employees.filter(e=>e.dept===d.id&&e.active).length;const mg=S.data.users.filter(u=>u.manager&&u.active&&u.employeeId&&deptOf(u.employeeId)===d.id).map(u=>u.displayName);
+   return `<div class="row"><div><div class="row-title">${esc(d.name)}</div><div class="row-sub">${n} עובדים · אחראי/ת: ${mg.length?esc(mg.join(', ')):'<span style="color:var(--amber)">לא נקבע/ה</span>'}</div></div><div class="actions" style="display:flex;gap:6px"><button class="btn sm outline" data-act="renameDept" data-id="${esc(d.id)}">שינוי שם</button><button class="btn sm red" data-act="deleteDept" data-id="${esc(d.id)}" title="מחיקה">🗑</button></div></div>`}).join('')||'<div class="empty">אין מחלקות</div>'}</div>
+  <p class="small muted" style="margin-bottom:0">אחראי/ת מחלקה ממנים בעמוד "עובדים והרשאות": "עריכה" ליד העובד/ת ← "אחראי/ת מחלקה".</p></div>`;
+}
+const deptNameInput=v=>{const n=String(v.name||'').replace(/\s+/g,' ').trim().slice(0,60);if(!n)throw new Error('יש להזין שם מחלקה');return n};
+ACT.addDept=async()=>{
+  const v=await formModal({title:'מחלקה חדשה',ok:'הוספה',body:`<div class="field"><label>שם המחלקה</label><input name="name" maxlength="60" placeholder="לדוגמה: שיקום ג׳"></div>`,
+    onSubmit:v=>{const n=deptNameInput(v);return mutate((st,a)=>{needSysAdmin(a);if(st.settings.departments.some(d=>normName(d.name)===normName(n)))throw new Error('כבר יש מחלקה בשם הזה');let i=1;while(st.settings.departments.some(d=>d.id==='d'+i))i++;st.settings.departments.push({id:'d'+i,name:n});audit(st,a,'dept_added',n)})}});
+  if(v){toast('המחלקה נוספה','ok');renderAll()}
+};
+ACT.renameDept=async d=>{
+  const cur=depts().find(x=>x.id===d.id);if(!cur)return;
+  const v=await formModal({title:'שינוי שם מחלקה',body:`<div class="field"><label>שם חדש</label><input name="name" value="${esc(cur.name)}" maxlength="60"></div>`,
+    onSubmit:v=>{const n=deptNameInput(v);return mutate((st,a)=>{needSysAdmin(a);const x=st.settings.departments.find(q=>q.id===d.id);if(!x)throw new Error('המחלקה לא נמצאה');if(st.settings.departments.some(q=>q.id!==x.id&&normName(q.name)===normName(n)))throw new Error('כבר יש מחלקה בשם הזה');audit(st,a,'dept_renamed',`${x.name} ← ${n}`);x.name=n})}});
+  if(v){toast('השם עודכן','ok');renderAll()}
+};
+ACT.deleteDept=async d=>{
+  const cur=depts().find(x=>x.id===d.id);if(!cur)return;
+  const n=S.data.employees.filter(e=>e.dept===d.id).length;
+  if(n){openModal(`<h3>אי אפשר למחוק את ${esc(cur.name)}</h3><div class="notice warn">במחלקה רשומים ${n} עובדים (כולל מושבתים). קודם מעבירים אותם למחלקה אחרת ("עובדים והרשאות" ← "🔀 העברת מחלקה"), ואז מוחקים.</div><div class="modal-actions"><button class="btn outline" data-act="closeModal">הבנתי</button></div>`);return}
+  if(depts().length<=1){toast('חייבת להישאר לפחות מחלקה אחת','err');return}
+  if(!await confirmBox(`למחוק את המחלקה <b>${esc(cur.name)}</b>?`,{ok:'מחיקה',kind:'red'}))return;
+  await mutate((st,a)=>{needSysAdmin(a);if(st.employees.some(e=>e.dept===d.id))throw new Error('יש עובדים במחלקה – העבירו אותם קודם');if(st.settings.departments.length<=1)throw new Error('חייבת להישאר לפחות מחלקה אחת');st.settings.departments=st.settings.departments.filter(x=>x.id!==d.id);audit(st,a,'dept_deleted',cur.name)});
+  if(S.dept===d.id){S.dept='';safeSet('vmDept','')}
+  toast('המחלקה נמחקה','ok');renderAll();
+};
 async function loadBackupList(){
   const el=$('#backupList');if(!el)return;
   try{const names=(await listBackups()).slice(0,12);el.innerHTML=names.length?names.map(n=>`<div class="row"><span class="small" dir="ltr">${esc(n)}</span><button class="btn sm outline" data-act="restoreBackup" data-name="${esc(n)}">שחזור</button></div>`).join(''):'<div class="empty">אין גיבויים עדיין</div>'}catch{el.innerHTML='<div class="empty">לא ניתן לקרוא את תיקיית הגיבויים</div>'}
@@ -1607,8 +1609,8 @@ document.addEventListener('submit',async e=>{
   if(e.target.id!=='settingsForm')return;e.preventDefault();
   const v=formValues(e.target),err=$('#setErr');err.classList.add('hidden');
   try{
-    const wd=(v.workDays||[]).map(Number);if(!wd.length)throw new Error('יש לבחור לפחות יום עבודה אחד');if(!v.department)throw new Error('יש להזין שם מחלקה');
-    await mutate((st,a)=>{if(!(a.role==='admin'||a.manager))throw new Error('נדרשת הרשאת מנהל/ת');Object.assign(st.settings,{department:v.department,defaultAllowance:Number(v.defaultAllowance)||0,warningThreshold:Math.max(1,Number(v.warningThreshold)||3),workDays:wd,excludeHolidays:v.excludeHolidays,publicView:v.publicView,publicShowNames:v.publicShowNames,sessionMinutes:Math.max(1,Number(v.sessionMinutes)||10)});audit(st,a,'settings_saved')});
+    const wd=(v.workDays||[]).map(Number);if(!wd.length)throw new Error('יש לבחור לפחות יום עבודה אחד');if(!v.department)throw new Error('יש להזין את שם האגף');
+    await mutate((st,a)=>{needSysAdmin(a);Object.assign(st.settings,{selfRegister:v.selfRegister,department:v.department,defaultAllowance:Number(v.defaultAllowance)||0,warningThreshold:Math.max(1,Number(v.warningThreshold)||3),workDays:wd,excludeHolidays:v.excludeHolidays,publicView:v.publicView,publicShowNames:v.publicShowNames,sessionMinutes:Math.max(1,Number(v.sessionMinutes)||10)});audit(st,a,'settings_saved')});
     toast('ההגדרות נשמרו','ok');
   }catch(x){err.textContent=x.message;err.classList.remove('hidden')}
 });
@@ -1645,9 +1647,9 @@ ACT.newRecovery=async()=>{
 };
 
 /* ---- audit log (admin) ---- */
-const AUDIT_LABELS={system_created:'הקמת מערכת',blank_system_created:'הקמת מערכת',login:'כניסה',password_set:'הגדרת סיסמה',password_changed:'שינוי סיסמה',password_reset:'איפוס סיסמה',admin_password_recovered:'שחזור סיסמת מנהל/ת',request_created:'בקשה חדשה',request_cancelled:'ביטול בקשה',cancel_requested:'בקשת ביטול',cancel_request_withdrawn:'חזרה מבקשת ביטול',request_approved:'אישור בקשה',request_rejected:'דחיית בקשה',bulk_approved:'אישור מרוכז',cancel_approved:'אישור ביטול',cancel_rejected:'דחיית ביטול',leave_added_by_admin:'הוספת חופשה ע״י מנהל/ת',leave_edited:'עריכת חופשה',leave_deleted:'מחיקת חופשה',leave_cancelled_by_admin:'ביטול חופשה ע״י מנהל/ת',leave_day_removed:'הסרת יום מחופשה',employee_added:'הוספת עובד/ת',employees_imported:'ייבוא עובדים',bulk_import_employees:'ייבוא עובדים',employee_edited:'עריכת עובד/ת',employee_enabled:'הפעלת עובד/ת',employee_disabled:'השבתת עובד/ת',employee_deleted:'מחיקת עובד/ת',admin_added:'הוספת מנהל/ת',admin_edited:'עריכת פרטי מנהל/ת',admin_enabled:'הפעלת מנהל/ת',admin_disabled:'השבתת מנהל/ת',admin_deleted:'מחיקת מנהל/ת',account_self_deleted:'מחיקה עצמית של חשבון',settings_saved:'שמירת הגדרות',restored_from_backup:'שחזור מגיבוי',recovery_code_created:'קוד שחזור חדש'};
+const AUDIT_LABELS={system_created:'הקמת מערכת',blank_system_created:'הקמת מערכת',login:'כניסה',password_set:'הגדרת סיסמה',password_changed:'שינוי סיסמה',password_reset:'איפוס סיסמה',admin_password_recovered:'שחזור סיסמת מנהל/ת',request_created:'בקשה חדשה',request_cancelled:'ביטול בקשה',cancel_requested:'בקשת ביטול',cancel_request_withdrawn:'חזרה מבקשת ביטול',request_approved:'אישור בקשה',request_rejected:'דחיית בקשה',bulk_approved:'אישור מרוכז',cancel_approved:'אישור ביטול',cancel_rejected:'דחיית ביטול',leave_added_by_admin:'הוספת חופשה ע״י מנהל/ת',leave_edited:'עריכת חופשה',leave_deleted:'מחיקת חופשה',leave_cancelled_by_admin:'ביטול חופשה ע״י מנהל/ת',leave_day_removed:'הסרת יום מחופשה',employee_added:'הוספת עובד/ת',employees_imported:'ייבוא עובדים',bulk_import_employees:'ייבוא עובדים',employee_edited:'עריכת עובד/ת',employee_enabled:'הפעלת עובד/ת',employee_disabled:'השבתת עובד/ת',employee_deleted:'מחיקת עובד/ת',admin_added:'הוספת מנהל/ת',admin_edited:'עריכת פרטי מנהל/ת',admin_enabled:'הפעלת מנהל/ת',admin_disabled:'השבתת מנהל/ת',admin_deleted:'מחיקת מנהל/ת',account_self_deleted:'מחיקה עצמית של חשבון',settings_saved:'שמירת הגדרות',restored_from_backup:'שחזור מגיבוי',recovery_code_created:'קוד שחזור חדש',self_registered:'הרשמה עצמית',employee_moved:'העברת מחלקה',dept_added:'הוספת מחלקה',dept_renamed:'שינוי שם מחלקה',dept_deleted:'מחיקת מחלקה'};
 PAGES.audit=()=>{
-  if(!isAdmin())return '';
+  if(!isSysAdmin())return '';
   const q=S.auditQ.toLowerCase();
   const rows=S.data.audit.slice().reverse().filter(a=>!q||`${a.displayName} ${AUDIT_LABELS[a.action]||a.action} ${a.detail}`.toLowerCase().includes(q)).slice(0,400);
   return head('יומן פעולות','תיעוד מלא של כל שינוי במערכת – מי, מה ומתי',`<input class="input" style="width:220px" placeholder="🔎 חיפוש ביומן" value="${esc(S.auditQ)}" data-on="auditQ">`)+
