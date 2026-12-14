@@ -11,7 +11,8 @@
    "step": 2.21,
    "turn": 9.4,
    "under": 1958,
-   "stand296": 480
+   "stand296": 480,
+   "crown": 127
   },
   "B": {
    "hallHid": 0,
@@ -27,7 +28,8 @@
    "people": 52,
    "twFail": 0,
    "spFail": 0,
-   "files": []
+   "files": [],
+   "skipped": []
   },
   "D": {
    "talks": 6,
@@ -44,16 +46,17 @@
  "new": {
   "A": {
    "frames": 5415,
-   "hidden": 1283,
-   "stand": 194,
+   "hidden": 1234,
+   "stand": 155,
    "longest": 3.07,
    "spots": 15,
    "close": 0,
    "minArm": 3.16,
    "step": 3.41,
-   "turn": 22.7,
-   "under": 1004,
-   "stand296": 26
+   "turn": 9.6,
+   "under": 959,
+   "stand296": 27,
+   "crown": 5
   },
   "B": {
    "hallHid": 0,
@@ -69,7 +72,8 @@
    "people": 52,
    "twFail": 0,
    "spFail": 0,
-   "files": []
+   "files": [],
+   "skipped": []
   },
   "D": {
    "talks": 6,
