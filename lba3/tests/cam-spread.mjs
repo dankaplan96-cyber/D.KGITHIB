@@ -94,7 +94,7 @@ async function partA(mode) {
       __J.fresh(); window.__pt = { x: ox, z: oz };
       const F = [];
       const _d = new (G.camera.position.constructor)();
-      const rec = (ph) => { const j = __J.hero(); G.camera.getWorldDirection(_d); F.push({ ph, hid: j.hid, part: j.part, arm: j.arm, cut: j.cut[0] || '', c: j.cam, yaw: Math.atan2(_d.x, _d.z), pit: Math.asin(Math.max(-1, Math.min(1, _d.y))) }); };
+      const rec = (ph) => { const j = __J.hero(); G.camera.getWorldDirection(_d); F.push({ ph, hid: j.hid, part: j.part, arm: j.arm, cut: j.cut[0] || '', c: j.cam, yaw: Math.atan2(_d.x, _d.z), pit: Math.asin(Math.max(-1, Math.min(1, _d.y))), w: window.__trace ? (() => { const W = rig.why || {}, C = rig.ch || {}; return Object.entries(W).filter(([k, v]) => typeof v === 'number' ? Math.abs(v) > 1e-3 : v && typeof v !== 'object').map(([k, v]) => k + ':' + (typeof v === 'number' ? +v.toFixed(3) : v)).join(' ') + ' | sw ' + (+(C.sw ?? 0).toFixed(2)) + '>' + (+(C.swGoal ?? 0).toFixed(2)) + ' rise ' + (+(C.rise ?? 0).toFixed(2)) + '>' + (+(C.riseGoal ?? 0).toFixed(2)) + ' want ' + (+(C.want ?? 0).toFixed(2)); })() : '' }); };
       // walk 4 m (Up)
       I.keys.add('ArrowUp'); for (let i = 0; i < 90 && Math.abs(h.pos.x - (sx + dir * 4)) > 0.2; i++) { G.step(1 / 30); rec('walk'); } I.keys.delete('ArrowUp');
       // turn to face the canal (+z): Classic, Left turns anticlockwise seen from above
@@ -110,7 +110,7 @@ async function partA(mode) {
       const samp = F.filter((f) => f.hid && f.ph === 'stand').map((f) => f.cut).filter((c, i, a) => a.indexOf(c) === i).slice(0, 4);
       const mi = F.reduce((b, f, i) => (f.arm < F[b].arm ? i : b), 0);
       let step = 0, turn = 0, si = 0; for (let i = 1; i < F.length; i++) { const a = F[i - 1], b = F[i]; const st = Math.hypot(b.c[0] - a.c[0], b.c[1] - a.c[1], b.c[2] - a.c[2]); if (st > step) { step = st; si = i; } const dy = Math.abs(Math.atan2(Math.sin(b.yaw - a.yaw), Math.cos(b.yaw - a.yaw))); turn = Math.max(turn, Math.hypot(dy, b.pit - a.pit) * 180 / Math.PI); }
-      if (window.__trace) window.__tr = F.map((f, i) => `${i} ${f.ph} arm ${f.arm} cam ${f.c.map((v, k) => (k === 0 ? v - ox : k === 2 ? v - oz : v).toFixed(2))} hid ${f.hid ? 1 : 0} ${f.cut}`);
+      if (window.__trace) window.__tr = F.map((f, i) => `${i} ${f.ph} arm ${f.arm} cam ${f.c.map((v, k) => (k === 0 ? v - ox : k === 2 ? v - oz : v).toFixed(2))} hid ${f.hid ? 1 : 0} ${f.cut} yaw ${(f.yaw * 57.3).toFixed(1)} pit ${(f.pit * 57.3).toFixed(1)} ${f.w}`);
       return { si: F[si] ? si + ' ' + F[si].ph : '', zw, step: +step.toFixed(2), turn: +turn.toFixed(1), close: F.filter((f) => f.arm < 2.5).length, minAt: F[mi].ph + '#' + mi, samp, cam: __J.hero().cam.map((v, i) => i === 0 ? +(v - ox).toFixed(2) : i === 2 ? +(v - oz).toFixed(2) : v), x, dir, n: F.length, hidW, hidS, longest: +(best / 30).toFixed(2), minArm: Math.min(...F.map((f) => f.arm)), endArm: F[F.length - 1].arm, cuts, face: +h.angle.toFixed(2), at: [+(h.pos.x - ox).toFixed(2), +(h.pos.z - oz).toFixed(2)] };
     }, [o.x, o.z, x, dir, zw]);
     if (process.env.ATRACE) console.log((await ev(() => window.__tr)).join('\n'));
@@ -158,7 +158,8 @@ async function talkJudge(page) {
       const BEARS = [0, 0.79, -0.79, 1.57, -1.57, 2.36, -2.36, 3.14]; let why = '';
       for (const db of BEARS) {
         const a = (n.angle ?? 0) + db, x = n.pos.x + Math.sin(a) * 1.5, z = n.pos.z + Math.cos(a) * 1.5;
-        let y = G.room && !G.room.outdoor ? n.pos.y : G.physics.groundAt(x, z, n.pos.y + 2); if (!isFinite(y) || Math.abs(y - n.pos.y) > 1.2) y = n.pos.y;
+        // (the spot must have floor at his level: a room's spot past its wall is no place to stand)
+        const y = G.physics.groundAt(x, z, n.pos.y + 1); if (!isFinite(y) || Math.abs(y - n.pos.y) > 0.35) { why += 'f'; continue; }
         if (G.physics.blockedAt?.(x, z, y + 0.3, 0.3)) { why += 'b'; continue; }
         h.pos.set(x, y, z); h.onGround = true; h.vy = 0; h.angle = Math.atan2(n.pos.x - x, n.pos.z - z);
         G.camRig.tk = null; if (G.camRig.lba) G.camRig.lba.init = false; if (G.camRig.ch) G.camRig.ch.init = false; G.camRig.snap?.();
@@ -166,9 +167,12 @@ async function talkJudge(page) {
         if (Math.hypot(h.pos.x - x, h.pos.z - z) > 0.15) { why += 'm'; continue; }
         G.revealForce = true;
         const it = G.findInteractable(); if (!(it?.kind === 'npc' && it.npc === n)) { why += 'p'; continue; }
+        // (a minor resident's one short line goes over his head, a remark: no box, the camera as it was; walkers.js)
         window.__to = n; const l0 = __lines; G.tryInteract();
-        for (let i = 0; i < 30 && __lines === l0; i++) G.step(1 / 30);
-        return { id, ok: __lines > l0, st: G.state, bear: db };
+        const rem = () => G.remarks?.cur?.n === n;
+        for (let i = 0; i < 30 && __lines === l0 && !rem(); i++) G.step(1 / 30);
+        if (rem()) __text = String(G.remarks.el?.textContent || '').slice(0, 60);
+        return { id, ok: __lines > l0 || rem(), remark: rem(), st: G.state, bear: db };
       }
       return { id, err: 'no free spot ' + why };
     };
@@ -183,16 +187,17 @@ async function talkLines(page, mode, tag, ids, out) {
       const m = await ev(() => { for (let i = 0; i < 36; i++) game.step(1 / 30); game.frame?.(1 / 60, true); game.renderer.render(); return __look(); });
       const file = `C-${mode}-${tag}-${id}-${li}.jpg`;
       await page.screenshot({ path: path.join(CAP, file), type: 'jpeg', quality: 70 });
-      const late = await ev(() => { let i = 0; for (; i < 69 && game.state === 'dialog'; i++) game.step(1 / 30); return i === 69 ? __look() : null; });
-      const r = { who: id, tag, file, bear: st.bear, ...m, late };
+      const late = await ev((rm) => { let i = 0; for (; i < (rm ? 30 : 69) && (rm ? game.remarks?.cur?.n === __to : game.state === 'dialog'); i++) game.step(1 / 30); return i === (rm ? 30 : 69) ? __look() : null; }, !!st.remark);
+      const r = { who: id, tag, file, bear: st.bear, remark: !!st.remark, ...m, late };
       out.push(r);
       const tw = (s) => s.cut.length >= 2 || !s.inFrame, sp = (s) => !!(s.spk && (!s.spk.inFrame || s.spk.cut));
       r.twBad = tw(m) || (!!late && tw(late)); r.spBad = sp(m) || (!!late && sp(late));
-      log(`  ${r.twBad || r.spBad ? 'FAIL' : 'ok  '} ${file} ${id}>${m.sp} [${m.room}] tw:${tw(m) ? (m.inFrame ? 'hidden ' + m.cut.join('|') : 'out') : m.cut.length ? 'partly ' + m.cut[0] : 'seen'} sp:${m.spk ? (sp(m) ? (m.spk.inFrame ? 'hidden ' + m.spk.cut : 'out') : 'seen') + ' ' + m.spk.d + 'm' : '-'} up ${m.up} ${JSON.stringify(m.shot)}${late ? ' late:' + (tw(late) ? 'TW-HIDDEN ' + late.cut.join('|') + ' ' : '') + (sp(late) ? 'SP-HIDDEN ' + (late.spk.inFrame ? late.spk.cut : 'out') : 'ok') : ''} "${m.text}"`);
+      log(`  ${r.twBad || r.spBad ? 'FAIL' : 'ok  '} ${file} ${id}>${st.remark ? 'remark' : m.sp} [${m.room}] tw:${tw(m) ? (m.inFrame ? 'hidden ' + m.cut.join('|') : 'out') : m.cut.length ? 'partly ' + m.cut[0] : 'seen'} sp:${m.spk ? (sp(m) ? (m.spk.inFrame ? 'hidden ' + m.spk.cut : 'out') : 'seen') + ' ' + m.spk.d + 'm' : '-'} up ${m.up} ${JSON.stringify(m.shot)}${late ? ' late:' + (tw(late) ? 'TW-HIDDEN ' + late.cut.join('|') + ' ' : '') + (sp(late) ? 'SP-HIDDEN ' + (late.spk.inFrame ? late.spk.cut : 'out') : 'ok') : ''} "${m.text}"`);
+      if (st.remark) break;
       const nxt = await ev(() => { const G = game, l0 = __lines; for (let i = 0; i < 600 && __lines === l0; i++) { if (G.state === 'dialog' && i % 12 === 0) G.input.taps.add('KeyE'); if (G.state === 'play' && i > 20) break; G.step(1 / 30); } return __lines !== l0 && G.state === 'dialog'; });
       if (!nxt) break;
     }
-    await ev(() => { const G = game; for (let i = 0; i < 900 && G.state !== 'play'; i++) { if (G.state === 'dialog' && i % 12 === 0) G.input.taps.add('KeyE'); G.step(1 / 30); } if (G.state !== 'play') G.setState('play'); if (G.screen) G.hideScreens?.(); });
+    await ev(() => { const G = game; for (let i = 0; i < 900 && G.state !== 'play'; i++) { if (G.state === 'dialog' && i % 12 === 0) G.input.taps.add('KeyE'); G.step(1 / 30); } if (G.state !== 'play') G.setState('play'); if (G.screen) G.hideScreens?.(); G.remarks?.close?.('key'); });
   }
 }
 async function loadSave(page, save) {
@@ -242,8 +247,8 @@ async function partC(mode) {
       Object.assign(G.flags, F, { chapter: i, chapterKey: 'home' }); G.hero.hasBall = true; G.hero.hasSword = true;
       G.settings.camera = 'follow'; G.settings.camDist = 'far'; G.camRig.setMode('follow'); G.applySettings();
       G.story.applyFlags?.();
-      G.regions.ensure('p68', 'camspread'); for (let k = 0; k < 900 && !G.regions.built('p68'); k++) await new Promise((r) => setTimeout(r, 200));
-      G.exitRoom({ x: 5200, z: -2400, a: 0 }, true, true);
+      // (the island is a room of its own, entered as tests/p68-s3.mjs enters it)
+      G.enterRoom('p68', null, true); for (let i = 0; i < 40; i++) G.step(0.05);
       G.testFreeze = false; const t0 = performance.now();
       while ((G._loadingAreas || G.trans || !G.regions.built('p68')?.p68s3?.ready?.()) && performance.now() - t0 < 240000) { await new Promise((r) => setTimeout(r, 200)); if (G.state === 'dialog') G.input.taps.add('KeyE'); }
       G.testFreeze = true; for (let k = 0; k < 20; k++) G.step(0.05); P.settle();
