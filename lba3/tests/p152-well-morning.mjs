@@ -105,7 +105,9 @@ is('every resident about the well in the morning is shown and on the ground', af
 // project's ferry (his own line: "the chief engineer lands today"), Mira to the water office
 const walk = await ev(() => { const G = game, ns = ['gilbert', 'mira'].map(T.npc), p0 = ns.map((n) => n.pos.clone()), mv = ns.map((n) => !!G.story.moving?.get(n)); G.step(3); const r = ns.map((n, i) => ({ moving: mv[i], walked: +n.pos.distanceTo(p0[i]).toFixed(1) }));
   for (let i = 0; i < 600 && G.story.moving?.size; i++) G.step(0.1); const ps = G.world.pierStart, gl = ns[0];
-  return [...r, ns.map((n) => G.regions.sceneOf(n.pos.x, n.pos.z)), +Math.hypot(gl.pos.x - ps.x, gl.pos.z - ps.z).toFixed(1), G.physics.blockedAt(gl.pos.x, gl.pos.z, 0, 0.3)]; });
+  return [...r, ns.map((n) => G.regions.sceneOf(n.pos.x, n.pos.z)), +Math.hypot(gl.pos.x - ps.x, gl.pos.z - ps.z).toFixed(1), G.physics.blockedAt(gl.pos.x, gl.pos.z, 0, 0.3),
+    // (diagnostics: where each stands, his place, still on a walk / stuck there)
+    ns.map((n) => { const M = G.story.moving?.get(n), p = n.placed; return { id: n.def.id, at: [+n.pos.x.toFixed(1), +n.pos.z.toFixed(1)], place: p ? [+(+p.x).toFixed(1), +(+p.z).toFixed(1), !!p.via] : null, walking: !!M, stuck: !!M?.stuck, to: M ? [+M.to.x.toFixed(1), +M.to.z.toFixed(1)] : null }; }), [+ps.x.toFixed(1), +ps.z.toFixed(1)]]; });
 is('after the talk Gilbert walks to the quay and Mira to the water office, both in sight (walks, not cuts)', walk, (v) => v[0].moving && v[0].walked > 0.5 && v[1].moving && v[1].walked > 0.5 && v[2][0] === 'citadel' && v[2][1] === 'office' && v[3] < 6 && !v[4]);
 is('the game-wide guard: no line said with an absent speaker in all this', await ev(() => game.absentTalks || []), (v) => v.length === 0);
 // the guard itself: a line said by someone hidden is heard as a voice off (no body named as the speaker) and noted
@@ -113,9 +115,13 @@ const guard = await ev(() => { const G = game, n = T.npc('pippa'); n.setPresent(
 is('the guard: a hidden speaker\'s line is said with no body and noted', guard, (v) => v[0] === true && v[1].includes('pippa:hidden'));
 // a save from under the card (nextChapter saves before the morning's lines): it goes on from the morning's end — an
 // objective, the chapter running, Gilbert on the quay — instead of a chapter that never started
-const load = await ev(() => { const G = game, raw = window.__underCard, s0 = JSON.parse(raw); localStorage.setItem('lba3_save_v1', raw); G.startContinue('lba3_save_v1'); G.step(1); const n = T.npc('gilbert');
+// (GEN-323, scene323.js, since 9.12: a save made during a chapter's opening holds the game as it stood before the
+//  chapter changed, marked gen323_open, and its load plays the chapter's change again: stepped through here, card and lines)
+const load = await ev(() => { const G = game, raw = window.__underCard, s0 = JSON.parse(raw); localStorage.setItem('lba3_save_v1', raw); G.startContinue('lba3_save_v1'); G.step(1);
+  for (let i = 0; i < 400 && !(G.flags.chapterKey === 'project' && G.flags.c1_started && G.state === 'play'); i++) { if (G.state === 'dialog') G.input.taps.add('KeyE'); G.step(0.1); }
+  const n = T.npc('gilbert');
   return { savedStarted: !!s0.flags.c1_started, key: G.flags.chapterKey, started: !!G.flags.c1_started, obj: G.story.objective().replace(/<[^>]+>/g, '').slice(0, 60), gilbert: G.regions.sceneOf(n.pos.x, n.pos.z), state: G.state }; });
-is('a save from under the card loads on from the morning: an objective, Gilbert on the quay', load, (v) => v.savedStarted === false && v.key === 'project' && v.started && v.obj.length > 0 && v.gilbert === 'citadel');
+is('a save from under the card loads on from the morning: an objective, Gilbert on the quay', load, (v) => v.savedStarted === false && v.key === 'project' && v.started && v.obj.length > 0 && v.gilbert === 'citadel');   // (GEN-323: the save under the card may be chapter 1's, marked; the load reaches chapter 2's morning)
 const fails = done();
 await browser.close();
 process.exit(fails ? 1 : 0);

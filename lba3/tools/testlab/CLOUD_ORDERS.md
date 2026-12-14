@@ -2322,3 +2322,55 @@ and builds STONE-1412 from this. `captures/stones-152/`, the table in `docs/lba-
 `local/order-152`.
 
 **Paste line for the local agent (current):** "תעשה git pull של ccr-c1c2c4b9-dep6ed וקרא את 'Status 14.12, later' בסוף CLOUD_ORDERS.md. לפי הסדר: HANDOVER-NEWPC אם עוד לא, ORDER-149 (התקנה), ORDER-150 (להריץ את הבדיקות), ORDER-151 (לשחק עם השלט בנקודות שלי), ORDER-152 (סקר אבנים בסיטדל). רק כשאני לא משחק."
+
+### Status 14.12, evening (cloud): after 149–152, Blender and the RTX 4060
+The user, 14.12: "the most important tasks after these: what Blender and the processing power of the RTX 4060 can do".
+The game paints its textures in code (canvases, `src/engine/texarray.js`): **no image textures**. Blender's work comes in
+as kit pieces (`assets/poly/kitNNN.json`, ORDER-122's kit rules: the four shared materials, vertex colours with the soft
+AO baked in, box colliders and named spots in userData, under 600 triangles a piece). The RTX makes Cycles' bakes fast
+and lets you see real-GPU frames the cloud never sees. **Do not place anything in the game's layout**: export and show;
+the cloud places, behind a switch, and measures. In this order:
+
+### ORDER-153 (14.12): STONEKIT-153, Citadel's one stone family (after STONES-152's table)
+The owner's photo of Citadel's quay: "many kinds and shades of stone, no uniformity". From your STONES-152 table (one
+tone per role), `assets/poly/kit153.json`: **paving** (three slab sizes that tile, a kerb, a drain cover), **walls**
+(a block course straight and corner, a cap stone, a buttress), **the quay** (an edge block with its rounded lip, a
+mooring step, a bollard base), **steps** (a straight flight of 3, a landing block), **boulders** (three sizes, the same
+stone, one with moss on its top). Every piece in the same 2–3 stone tones, AO baked in Cycles on the GPU into the vertex
+colours (crevices and the joints between blocks darker), the joints modelled (not painted) where it adds depth for few
+triangles. Pictures: `captures/kit153/sheet.jpg` (each piece beside Twinsen, front and three-quarter, and a row of all
+of them together on one strip, to show they are one family), a triangles table, `docs/lba-maturity/KIT-153.md`; push
+`local/order-153`.
+
+### ORDER-154 (14.12): GROUND-154, grass and earth that are not flat
+The owner, 14.12: "improve how the grass and the earth look, without loading the game … it looks too flat". Pieces that
+give the ground relief where the eye is, in `assets/poly/kit154.json`, each **under 120 triangles** (many are placed):
+1. **Grass clumps**, five shapes (low tuft, tall tuft, a clump with a flower or two, a wide patch, a fringe strip that
+   lies along a path's edge), vertex-coloured dark at the root to light at the tips, AO at the base.
+2. **The earth's edge**: a path-edge strip where grass meets earth (a slight lip, a few exposed roots, a crumb of soil),
+   straight and curved; a rut pair for a cart track; three molehill / soil-heap sizes.
+3. **Pebbles and stones on the ground**: a scatter piece of 6–10 small stones (three variants), in the stone family's
+   tones from 153.
+4. **One reference render** (Cycles, RTX, not for the game): a 6 × 6 m patch of Citadel's lawn and path built from these
+   pieces with the game's sun angle, from the game's camera height and angle, so the cloud has a target look.
+Pictures `captures/kit154/sheet.jpg` + the reference render, triangles table, `docs/lba-maturity/KIT-154.md`; push
+`local/order-154`.
+
+### ORDER-155 (14.12): AO-155, depth for pieces that have none
+A scan, then bakes. 1. List every `assets/poly/*.json` piece whose vertex colours are missing or flat (one colour per
+material: no AO): file, piece, triangles, where the game uses it (grep the name in `src/`). 2. Citadel's first (the
+owner plays there most): bake Cycles AO into their vertex colours (the same soft AO as the kits; corners and the meeting
+with the ground darker), same geometry, same names, same triangle count, written as `<file>_ao.json` beside each
+original (the cloud switches between them, so the old stays). Pictures before/after per piece in
+`captures/ao-155/`, the list in `docs/lba-maturity/AO-155.md`; push `local/order-155`.
+
+### ORDER-156 (14.12): FLICKER-156, real-GPU flicker sweep
+The open "1–2 px flickers" (the cloud's SwiftShader frames are steady, so it cannot see them). The page served from the
+same commit, Chrome with the RTX ("High performance" set for it), High settings, 1920×1080: for each area's routes
+(`tools/testlab`'s `artall` suite has them), the camera held still on each view for 2 s at 60 fps; frame-to-frame
+differences above a small threshold while nothing moves are flicker. For each: a crop (before / after frame and the
+difference), the place, what flickers (a seam, a decal, a far fence, shadow acne, z-fighting of two faces). **Frame
+differences only, no frame-time numbers.** `captures/flicker-156/`, the list in `docs/lba-maturity/FLICKER-156.md`;
+push `local/order-156`.
+
+**Paste line for the local agent (current):** "תעשה git pull של ccr-c1c2c4b9-dep6ed וקרא את 'Status 14.12, later' ואת 'Status 14.12, evening' בסוף CLOUD_ORDERS.md. לפי הסדר: HANDOVER-NEWPC, ORDER-149 עד 152, ואחריהן ORDER-153 (משפחת אבנים לסיטדל), 154 (דשא ואדמה שלא נראים שטוחים), 155 (צל רך אפוי לחלקים בלי עומק), 156 (סריקת הבהובים על ה-RTX). בלנדר ו-RTX, בלי למקם כלום במשחק. רק כשאני לא משחק."
