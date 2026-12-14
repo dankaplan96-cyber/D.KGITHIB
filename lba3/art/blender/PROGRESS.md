@@ -361,6 +361,12 @@ nothing written): the Esmers share one capsule and differ by dress and headgear 
 ### Kira's look and zmole2_b, zbee1_b, zbee2_b, nara_c: CAST-VARIANTS-2 (the desktop, 12.11.2026)
 - Queue 7 done. Details `tools/testlab/requests/CAST-VARIANTS-2.md`. States: exported ✓ · loaded in game ✓ · visually inspected ✓ · performance: triangles · integrated: no (request).
 
+### AO-155: Cycles AO baked into Citadel's flat static pieces (ORDER-155 step 2, the RTX 4060 desktop, 14.12.2026)
+- New files beside the originals: `dome118_ao`, `esmershuttle_ao`, `esmershuttle_fly_ao`, `props138_citadel_ao` (cartBench.stone);
+  posterColumn.cloth and windowBox.stone baked but not written (no AO to bake). Details `docs/lba-maturity/AO-155.md`.
+  States: exported ✓ · loaded in game ✓ (the game's loaders, headless Chromium, RTX 4060) · visually inspected ✓ (Blender and
+  the game's materials, my light) · performance: not measured (counts unchanged) · integrated: no (the cloud switches).
+
 ## Current
 - **The desktop (GTX 1050) is the work machine from 11.11 (MIGRATE-39).** CAST-POLISH-NAMED sent 11.11; CAST-CONNECT-1 sent 11.11 (after NAMED).
 - CAST-POLISH-UNDERGROUND sent 10.11 (diff clean on origin e2a9d1dc; ZOE-LOOK-38 applies after it): VESK-COLLAR, worker_b, nara_b, Fosse on farmerC_b.
