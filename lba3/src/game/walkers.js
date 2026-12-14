@@ -853,7 +853,7 @@ export class Resident extends NPC {
       // (pushed off it meanwhile — the hero walked into it: no step from wherever it is now)
       if (d > 1.7) { if (K.back) { this.wk = null; this.leave(); } else this.wk = null; return K.back; }
       const sp = Math.min(this.speed, 1.0) * clamp(d / 0.5, 0.4, 1), step = Math.min(d, sp * dt);
-      if (d > 1e-4) { this.pos.x += dx / d * step; this.pos.z += dz / d * step; if (DBRK) this.stepFeet(S1412 && K.slot ? 0 : 0.04); }   // (SMALL-1412: onto the slot, on the ground as the walk was)
+      if (d > 1e-4) { this.pos.x += dx / d * step; this.pos.z += dz / d * step; if (DBRK) this.stepFeet(S1412 && K.slot ? 0 : 0.04); }   // (SMALL-1412: onto the slot, never under the ground there)
       // (after a hop along its work — arrived — the last few centimetres onto the slot are a sidestep: it turns to the work)
       if (K.slot && this.hop && this.targetAngle != null) this.angle = dampAngle(this.angle, this.targetAngle, 4, dt);
       // (WALK-613: a step onto its work's slot turns no faster than a walking turn, and in its last 0.3 m keeps its heading:
@@ -865,10 +865,10 @@ export class Resident extends NPC {
       if (d - step < 0.02) {
         this.pos.x = tx; this.pos.z = tz;
         if (K.back) { this.wk = null; this.gait = 0; this.animate('idle', dt, 0); this.leave(); return true; }
-        // (SMALL-1412: the step onto the slot is the walk's last few centimetres, and the slot the place the stop was set and
-        //  its hands planned from — workSpot's y, the ground there —: the feet on that ground all the way, as on the walk; the
-        //  4 cm leeway is the stepped place's only. Corin's greens stall on Principal Island's 34 % slope: 4-4.5 cm under it
-        //  for the whole stop, the step lagging the slope and the last snap onto the slot unfollowed)
+        // (SMALL-1412: the step onto the slot is the walk's last few centimetres: its feet are not left under the ground
+        //  there, all the way and at the last snap onto the slot (Corin's greens stall on Principal Island's 34 % slope: 4-4.5
+        //  cm under it for the whole stop, the step lagging the slope and the snap unfollowed). Over it the 4 cm leeway stays
+        //  as before: the stepped place's height is planned from it — Grum at Lhar's cart, tests/work-step.mjs)
         if (K.slot) { if (S1412 && DBRK) this.stepFeet(0); this.wk = undefined; this.arrivedAt = this.game.time - (this.hop ? 1.2 : 0.9); this.animate('idle', dt, 0); return true; }   // (on the slot: now as an arrival there)
         K.go = false; K.in = Math.hypot(K.x - s.x, K.z - s.z); this.arrivedAt = this.game.time - 0.9;
       }
@@ -883,7 +883,7 @@ export class Resident extends NPC {
   // air. On the way and at the place the feet follow the ground under them (looked for from just above the feet, so a
   // deck or a floor stays the surface). `?desertbreak=old`: the slot's height all the way.
   // (kept within 4 cm of it, not snapped: a rise of a hand's width under a cart's step stays as the hands' layer planned it — tests/work-step.mjs)
-  stepFeet(k = 0.04) { const P = this.game.physics, y = P.groundAt(this.pos.x, this.pos.z, this.pos.y + 0.3); if (y > -1e8 && Math.abs(y - this.pos.y) <= 0.3) this.pos.y = clamp(this.pos.y, y - k, y + k); }
+  stepFeet(under = 0.04) { const P = this.game.physics, y = P.groundAt(this.pos.x, this.pos.z, this.pos.y + 0.3); if (y > -1e8 && Math.abs(y - this.pos.y) <= 0.3) this.pos.y = clamp(this.pos.y, y - under, y + 0.04); }
   dwellTick(dt, s) {
     const h = this.game.hero;
     if (this.stepTick(dt, s)) return;

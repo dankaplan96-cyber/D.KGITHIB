@@ -8,6 +8,8 @@
 //   L6 somebody under it: the deck waits, and comes down once the way is clear
 //   L7 while the story holds the lift (chapter 3's thread open: the deck half way, the cart on it) no Call is offered
 //   L8 ?zpolish=old: no Call (the build as before)
+//   L9 SMALL-1412: on the deck at the top, faced to Brel on the terrace (0.9-2 m), E talks to him; turned away, the ride
+//   L10 ?small1412=old: the ride kept E on some of those spots (as before)
 // SERVE=1. Automated runtime only (SwiftShader).
 import { launch, open, menu, checker, URL0 } from './lib/boot.mjs';
 import fs from 'node:fs';
@@ -38,6 +40,27 @@ is('L1 the thread finished: the deck rests at the top, its boards level with the
   const zl = game.story.zlife.zlift, { lt, kt } = zl.threads();
   return { ...ZP.deck(), free: zl.free(), lt: lt && { open: lt.open, busy: lt.busy, hold: !!lt.hold, lunchPh: lt.lunchPh, walks: lt.walks?.length, tweens: lt.tweens?.length, look: lt.lookFor?.().deck }, kt: kt && { busy: kt.busy, walk: !!kt.walk, walks: kt.walks?.length, look: kt.look?.() }, barrow: ZP.L().barrowAt() };
 }, DONE), (d) => Math.abs(d.deckY - d.top) < 0.01 && Math.abs(d.groundOnDeck - d.top) < 0.01 && Math.abs(d.joint - d.top) < 0.01 && d.free);
+// (SMALL-1412: the deck at the top, Brel on the terrace beside it. Old: "Go Down" took E on the deck's west boards with him
+//  faced 1.2-1.5 m away, 7 of 39 spots round him)
+const L9 = (old) => ev((old) => {
+  const G = game, h = G.hero, L = ZP.L(), n = G.npcs.find((q) => q.def.id === 'zl_brel' && q.present !== false && q.pos);
+  if (!n) return { none: true };
+  const back = h.pos.clone(), a0 = h.angle, su = G.story.update; G.story.update = () => {}; n.walkFrozen = true;
+  const out = { brel: [+n.pos.x.toFixed(2), +n.pos.z.toFixed(2)], spots: 0, talk: 0, ride: 0, other: [], away: 0, awayRide: 0, nearest: 9, farthest: 0 };
+  try {
+    for (let dx = -L.deckHalf.hw + 0.2; dx <= L.deckHalf.hw - 0.2; dx += 0.2) for (let dz = -L.deckHalf.hd + 0.2; dz <= L.deckHalf.hd - 0.2; dz += 0.2) {
+      const x = L.deck.x + dx, z = L.deck.z + dz, d = Math.hypot(n.pos.x - x, n.pos.z - z);
+      h.pos.set(x, L.deckY, z); h.onGround = true;
+      h.angle = Math.atan2(n.pos.x - x, n.pos.z - z) + Math.PI; const ia = G.findInteractable(); out.away++; if (ia?.kind === 'zp_lift') out.awayRide++;
+      if (d < 0.9 || d >= 2.0) continue;
+      h.angle = Math.atan2(n.pos.x - x, n.pos.z - z); const it = G.findInteractable(); out.spots++; out.nearest = Math.min(out.nearest, +d.toFixed(2)); out.farthest = Math.max(out.farthest, +d.toFixed(2));
+      if (it?.kind === 'npc' && it.npc === n) out.talk++; else if (it?.kind === 'zp_lift') out.ride++; else out.other.push([+d.toFixed(2), it?.kind || null]);
+    }
+  } finally { n.walkFrozen = false; G.story.update = su; h.pos.copy(back); h.angle = a0; h.onGround = true; P.settle(); }
+  return out;
+}, old);
+is('L9 the deck at the top: faced 0.9-2 m from Brel on the terrace, E talks to him from every spot on the boards; turned away, the ride is offered everywhere (SMALL-1412)', await L9(),
+  (v) => !v.none && v.spots >= 10 && v.talk === v.spots && v.farthest > 1.8 && v.awayRide === v.away);
 is('L2 up the stair and back down to the lane: Call at the bay; the deck comes down level with the lane (≤ 0.15 m step)', await ev(() => {
   const L = ZP.L(), up = P.go(L.spots.stairTop.x, L.spots.stairTop.z, { tol: 0.5, fight: false }); P.settle(); const yTop = game.hero.pos.y;
   P.go(L.spots.stairFoot.x, L.spots.stairFoot.z, { tol: 0.5, fight: false }); P.go(L.landLow.x + 0.3, L.landLow.z, { tol: 0.4, fight: false }); P.settle();
@@ -76,5 +99,9 @@ is('L8 ?zpolish=old: the thread finished, on the lane at the bay: no Call (as be
   const L = ZP.L(); P.go(L.landLow.x + 0.3, L.landLow.z, { tol: 0.4, fight: false }); P.settle();
   const o = []; game.story.interactables((d, m, it) => { if (it.kind === 'zp_lift') o.push(it.act); }, () => 0); return o;
 }, DONE), (v) => v.length === 0);
+await browser.close();
+({ browser, page } = await boot('&small1412=old'));
+await page.evaluate((F) => { Object.assign(game.flags, F); game.story.applyFlags(); game.story.refreshCast?.(); for (let i = 0; i < 20; i++) game.step(0.1); P.settle(); }, DONE);
+is('L10 ?small1412=old: the deck at the top, faced to Brel: the ride keeps E on some of the boards (as before)', await L9(), (v) => !v.none && v.ride > 0);
 await browser.close();
 done();
