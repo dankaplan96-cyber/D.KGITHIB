@@ -363,7 +363,7 @@ const cTalkView = (only = null) => ev(async (only) => {
   const ray = new THREE.Raycaster(), V = THREE.Vector3;
   const vis = (o) => { for (let q = o; q; q = q.parent) if (!q.visible) return false; return true; };
   const meshes = []; G.scene.traverse((o) => { if ((o.isMesh || o.isInstancedMesh || o.isBatchedMesh) && !isChar(o) && !o.isSprite) { const m = Array.isArray(o.material) ? o.material[0] : o.material; if (m && !m.transparent && m.opacity !== 0 && m.colorWrite !== false && vis(o)) meshes.push(o); } });
-  const res = { people: 0, judged: 0, hid: [], out: [], none: [] };
+  const res = { clock: +G.time.toFixed(1), people: 0, judged: 0, hid: [], out: [], none: [] };
   // (TVPIN=id:x,z — a walker held where an earlier run found its face hidden, to see it again)
   if (window.__tvPin) for (const n of G.npcs) if (n.def?.id === window.__tvPin.id) { n.pos.x = window.__tvPin.x; n.pos.z = window.__tvPin.z; n.pos.y = G.physics.groundAt(n.pos.x, n.pos.z, n.pos.y + 1); n.walkFrozen = true; n.__fgHold = true; }
   try {
@@ -440,7 +440,7 @@ const cWalk = (secs) => ev((secs) => {
     }
   }
   const all = [...q.values()];
-  return { n: q.size, near: +all.reduce((a, s) => a + s.near, 0).toFixed(1), shake: all.reduce((a, s) => a + s.shake, 0), big: all.reduce((a, s) => a + s.big, 0), at: all.flatMap((s) => s.at).slice(0, 4) };
+  return { clock: +G.time.toFixed(1), n: q.size, near: +all.reduce((a, s) => a + s.near, 0).toFixed(1), shake: all.reduce((a, s) => a + s.shake, 0), big: all.reduce((a, s) => a + s.big, 0), at: all.flatMap((s) => s.at).slice(0, 4) };
 }, secs);
 const cTrough = () => ev(() => {
   const G = game, PH = G.physics, H = G.hero, STEP = 0.55;
