@@ -27,9 +27,17 @@ const FIX = {
 };
 // HEAD-SPREAD (row 357): the stops HEAD-613 left open (its "kept" rows, its "not done" list), the same frame and the same
 // search (tests/head-spread.mjs SEARCH: the least change that takes the head out once the pose is in, the hand no farther
-// off). A key is `who@stop` (a round's stop id; an indoor person's piece name; a cast round's stop id). An entry for a stop
-// FIX has replaces it.
+// off). A key is `who@stop` (a round's stop id; an indoor person's piece name; a cast round's stop id). On a stop FIX has,
+// it comes after FIX's change.
 const SPREAD = {
+  'rollo@rollo_ask': { b: 0.5, t: 0.15 },    // (his snout in the ticket counter's window as he came in: half a metre back, the hands still on the top)
+  'pf_miner2@m2_mine': { b: 0.2 },           // (Delve's snout in the mine face's slope as he knelt: a short step back, the hands still on the rock)
+  // Mosquibee's meadow: the keeper and her tenders, their faces in the great hive and the beds as they bent or knelt
+  'mb_bzzra@bz_great': { b: 0.3, s: -0.3, t: 0.15 },
+  'mb_tend1@t1_bed': { b: 0.3, t: 0.45 },
+  'mb_tend2@t2_hive': { b: 0.3, s: -0.15, t: 0.45 },
+  'mb_tend2@t2_bed': { b: 0.3, s: -0.15 },
+  'mb_tend2@t2_hive2': { b: 0.2, s: -0.15, t: -0.3 },
 };
 // a story mark (story/index.js refreshCast: the chapter's place for a person), `who@chapter:anim`, near `at` (world x, z)
 const MARKS = {
@@ -39,18 +47,23 @@ const move = (s, f) => {
   s.x += -Math.sin(a) * b + Math.cos(a) * sd; s.z += -Math.cos(a) * b - Math.sin(a) * sd; s.a = a + (f.t || 0);
 };
 export function head613Stop(who, s) {
-  const k = who + '@' + s.id, f = (HEADSPREAD && SPREAD[k]) || (HEAD613 && FIX[k]);
-  if (!f || s._h613) return;
+  const k = who + '@' + s.id, f = HEAD613 && FIX[k], f2 = HEADSPREAD && SPREAD[k];
+  if ((!f && !f2) || s._h613) return;
   s._h613 = true;
-  move(s, f);
+  if (f) move(s, f);
+  if (f2) move(s, f2);
 }
 // the same for a stop placed by a path that never passes setRound (roomlife.js castStops and StoryRounds.stops, the
-// indoor people's spotIn in story/isleslife.js and story/hamlife.js): `key` the stop's id or the piece's name. Returns s.
-export function headSpot(who, key, s) {
+// indoor people's spotIn in story/isleslife.js and story/hamlife.js): `key` the stop's id or the piece's name. `ok(x, z)`:
+// the path's own test of a place (free, walkable, clear of the door and the looks); a moved place that fails it is not
+// taken (the stop stays). Returns s.
+export function headSpot(who, key, s, ok = null) {
   const f = HEADSPREAD && SPREAD[who + '@' + key];
   if (!f || !s || s._h613) return s;
-  s._h613 = true;
-  move(s, f);
+  const q = { x: s.x, z: s.z, a: s.a };
+  move(q, f);
+  if (ok && !ok(q.x, q.z)) return s;
+  s._h613 = true; s.x = q.x; s.z = q.z; s.a = q.a;
   return s;
 }
 // a story mark: a moved copy of the chapter's place (the chapter's own object is left as it is), or p itself

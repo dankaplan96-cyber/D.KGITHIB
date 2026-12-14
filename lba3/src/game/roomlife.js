@@ -686,7 +686,7 @@ export function castStops(g, D, m, nav, others = null) {
     // (nor to a stop of somebody else's round: two who use one trough from its two sides stand a body apart)
     const crowds = ws && (g.npcs.some((o) => o.def?.id !== D.id && o.present !== false && !o.dead && (near(o.pos) || near(o.placed))) || (others || []).some(by));
     if (ws && !crowds && nav.walkable(ws.x, ws.z) && !doors.some((d) => Math.hypot(d.x - ws.x, d.z - ws.z) < (d.r || 0.9) + DOOR_CLEAR) && (!nav.planSync || nav.planSync({ x, z }, { x: ws.x, z: ws.z }).ok)) { x = ws.x; z = ws.z; }
-    out.push(headSpot(D.id, s.id, { ...s, x, z, a }));   // (HEAD-SPREAD: a stop whose head was in the thing, moved: head613.js)
+    out.push(headSpot(D.id, s.id, { ...s, x, z, a }, (px, pz) => nav.walkable(px, pz) && !doors.some((d) => Math.hypot(d.x - px, d.z - pz) < (d.r || 0.9) + DOOR_CLEAR)));   // (HEAD-SPREAD: a stop whose head was in the thing, moved: head613.js)
   }
   return out;
 }

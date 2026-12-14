@@ -75,6 +75,8 @@ export class IslesLife extends ChapterBase {
     const id = roomOf(I.door), R = this.RG?.built(id), H = IH[id];
     if (!R || !H?.placed) return null;
     const ph = this.game.physics, out = [], who = Object.keys(INDOOR).find((k) => INDOOR[k] === I);
+    // (HEAD-SPREAD: a moved spot passes the same tests as the spot itself, or the spot stays)
+    const fits = (x, z) => { const y = ph.groundAt(x, z, 1), F = H.frame; return Math.abs(y) <= 0.3 && !ph.blockedAt(x, z, y + 0.3, 0.3) && (!CLUTTER613 || ihClear(id, x, z, 0.1)) && !(x - F.cx < F.LX + 2.0 && Math.abs(z - F.cz - F.doorZ) < 1.0) && !(H.looks || []).some((l) => Math.hypot(l.x - x, l.z - z) < 1.6); };
     for (const name of I.work) {
       const p = H.placed.find((q) => q.name === name);
       if (!p) continue;
@@ -89,7 +91,7 @@ export class IslesLife extends ChapterBase {
         // (nor where a look's prompt is offered: a person ahead of him takes the prompt, Game.findInteractable; the room's
         //  two looks are at its first two pieces, which nobody works at)
         if ((H.looks || []).some((l) => Math.hypot(l.x - x, l.z - z) < 1.6 || Math.hypot(l.at.x - p.x, l.at.z - p.z) < 0.05)) continue;
-        out.push(headSpot(who, name, { x, z, a: p.ry + Math.PI })); break;   // (HEAD-SPREAD: head613.js)
+        out.push(headSpot(who, name, { x, z, a: p.ry + Math.PI }, fits)); break;   // (HEAD-SPREAD: head613.js)
       }
     }
     if (!out.length) {   // (a free spot of the floor, clear of the pieces, the door's way in and the looks, facing the room)

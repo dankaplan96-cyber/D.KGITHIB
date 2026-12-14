@@ -91,6 +91,7 @@ export class HamalayiLife extends ChapterBase {
     const id = rid(room), R = this.RG?.built(id), I = IH[id];
     if (!R || !I?.placed) return null;
     const ph = this.game.physics, out = [];
+    const fits = (x, z) => { const y = ph.groundAt(x, z, 1); return Math.abs(y) <= 0.3 && !ph.blockedAt(x, z, y + 0.3, 0.3) && (!CLUTTER613 || ihClear(id, x, z, 0.1)); };   // (HEAD-SPREAD: a moved spot passes the spot's own tests, or it stays)
     for (const name of work) {
       if (name === 'counter' && I.npcSpots?.keeper) { const k = I.npcSpots.keeper; out.push({ x: k.x, z: k.z, a: 0 }); continue; }
       const p = I.placed.find((q) => q.name === name);
@@ -99,7 +100,7 @@ export class HamalayiLife extends ChapterBase {
         const x = p.x + Math.sin(p.ry) * d, z = p.z + Math.cos(p.ry) * d, y = ph.groundAt(x, z, 1);
         if (Math.abs(y) > 0.3 || ph.blockedAt(x, z, y + 0.3, 0.3)) continue;
         if (CLUTTER613 && !ihClear(id, x, z, 0.1)) continue;   // (CLUTTER-613 part 4: not in a piece, by the plan; the room's colliders are off until he enters)
-        out.push(headSpot(who, name, { x, z, a: p.ry + Math.PI })); break;   // (HEAD-SPREAD: head613.js)
+        out.push(headSpot(who, name, { x, z, a: p.ry + Math.PI }, fits)); break;   // (HEAD-SPREAD: head613.js)
       }
     }
     if (!out.length) {

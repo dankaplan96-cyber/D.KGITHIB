@@ -15,7 +15,7 @@ import { fileURLToPath } from 'node:url';
 import fs from 'node:fs';
 import path from 'node:path';
 const { check, done } = checker({ info: 'always' });
-const CLIP = 0.02, MOVE = 0.75;
+const CLIP = 0.02, MOVE = 0.75, TURN = 0.5;
 const SHOTS = process.env.SHOTS; if (SHOTS) fs.mkdirSync(SHOTS, { recursive: true });
 const lib = (f) => fileURLToPath(new URL('./lib/' + f, import.meta.url));
 // state: no-air's chapter states (tests/no-air.mjs STATES, by index); areas built for it
@@ -41,8 +41,12 @@ const CASES = [
   { k: 'mb_tend2@t2_bed', st: 5, areas: ['isle_mosquibee'] },
   { k: 'mb_tend2@t2_hive2', st: 5, areas: ['isle_mosquibee'] },
   { k: 'mb_flier@fl_stall', st: 5, areas: ['isle_mosquibee'] },
+  // the observatory, chapter 10 with the dome lit: Yorna at the telescope's setting lever (a story mark: story/netline.js)
+  { k: 'yorna@mark', st: 30, areas: ['hamalayi', 'obsv'] },
 ];
 const SEL = process.env.CASES ? new RegExp(process.env.CASES) : null;
+// (ANIMS='who@stop:anim,…': another work pose tried at that stop, a look for the search, not a game change)
+const ANIMS = Object.fromEntries((process.env.ANIMS || '').split(',').filter(Boolean).map((p) => [p.slice(0, p.lastIndexOf(':')), p.slice(p.lastIndexOf(':') + 1)]));
 const SEARCH = (process.env.SEARCH || '').split(',').filter(Boolean);
 // (GRID='b:0,0.2;s:-0.3,0;t:0.6,0.9': the search's own steps; TRIES: how many places it may try)
 const GRID = process.env.GRID ? Object.fromEntries(process.env.GRID.split(';').map((p) => { const [k, v] = p.split(':'); return [k, v.split(',').map(Number)]; })) : null;
@@ -62,7 +66,7 @@ async function boot(old, areas) {
   return ev(async ([areas, DIAG]) => {
     const G = game; P.settle();
     window.WH = await import('./src/game/workhands.js'); window.RL = await import('./src/game/roomlife.js'); window.M613 = await import('./src/game/props613.js');
-    window.HS = await import('./src/game/head613.js'); window.DIAG = DIAG;
+    window.HS = await import('./src/game/head613.js'); window.DIAG = DIAG; window.THREE_ = await import('three');
     await M613.load613(134);
     window.BASE = JSON.parse(JSON.stringify(G.flags));
     for (const a of areas) G.regions.ensure(a, 'test');
@@ -74,6 +78,7 @@ async function boot(old, areas) {
       f.chapter = G.story.chapters.findIndex((c) => c.key === key); G.hero.hasBall = true;
       G.story.applyFlags(); G.story.refreshCast(); G.step(0.2);
     };
+    const ONE_OFF = { setDown: [0.15, 1.0], pickup: [0.1, 0.8], reachHigh: [0.2, 1.2] };   // (workhands.js ACTS env: the hand's weight above 0)
     const WORK = { tinker: 1, kneelWork: 1, potting: 1, search: 1, use: 1, pump: 1, pumpGrip: 1, reach: 1, tapTurn: 1, touchWater: 1, door: 1, setDown: 1.2, pickup: 0.95, reachHigh: 1.3, wipe: 1 };
     const HS2 = (window.HS2 = {});
     HS2.go = (scene, x, z) => {
@@ -88,7 +93,7 @@ async function boot(old, areas) {
     HS2.stops = (who) => {
       const n = G.npcs.find((x) => x.def.id === who); if (!n) return [];
       const out = [], add = (stop, x, z, a, anim, y) => { if (WORK[anim]) out.push({ who, stop, x, z, a, anim, y }); };
-      if (n.stops?.length) { for (const s of n.stops) if (!s.seat && !s.door) add(s.id, s.x, s.z, s.a, n.actAnim(s), s.y); return out; }
+      if (n.stops?.length) { for (const s of n.stops) if (!s.seat && !s.door) { add(s.id, s.x, s.z, s.a, n.actAnim(s), s.y); if (out.length && out[out.length - 1].stop === s.id) out[out.length - 1].step = true; } return out; }
       if (!n.present) return out;
       const tr = n.placed?.track;
       if (tr?.length) {
@@ -110,8 +115,23 @@ async function boot(old, areas) {
       add('mark', n.pos.x, n.pos.z, n.placed?.a ?? n.angle, n.forceAnim, n.pos.y);
       return out;
     };
+    // (as the game: a pose that stands down at a round's stop is tried again from the step the walker takes in to the thing,
+    //  walkers.js stepFor — tests/gar613.mjs does the same)
     HS2.pose = (c, shot) => {
+      const r = HS2.pose1(c, shot);
+      if (!r.stood || !c.step) return r;
+      const n = G.npcs.find((x) => x.def.id === c.who), st = n.stops?.find((q) => q.id === c.stop);
+      const m = st && n.stepFor({ ...st, x: c.x, z: c.z, a: c.a, _st: undefined });
+      if (!m) return r;
+      const r2 = HS2.pose1({ ...c, x: m.x, z: m.z }, shot);
+      return { ...r2, x: r.x, z: r.z, stepped: [+m.x.toFixed(3), +m.z.toFixed(3)], stoodAt: r.tl };
+    };
+    HS2.pose1 = (c, shot) => {
       const n = G.npcs.find((x) => x.def.id === c.who), rig = n.rig, len = WORK[c.anim];
+      // (each pose found afresh: what the hands' layer kept from an earlier look at this place — workhands.js plans, the
+      //  gathered surfaces — is let go, so one case's answer does not hang on what was measured before it)
+      if (n._wh) { n._wh.plans?.clear(); n._wh.sig = -1; }
+      WH.lookAhead?.(G, c.x, 0, c.z, c.a);
       const keep = { x: n.pos.x, y: n.pos.y, z: n.pos.z, a: n.angle, vis: rig.root.visible, lod: rig.lodN, par: rig.root.parent, nf: rig.noFidget };
       const indoor = G.room && !G.room.outdoor;
       const y = G.physics.groundAt(c.x, c.z, (c.y ?? (indoor ? G.hero.pos.y : 1e9)) + 0.4);
@@ -122,42 +142,79 @@ async function boot(old, areas) {
       rig.play('idle'); rig.update(dt, 0);
       rig.root.position.copy(n.pos); rig.root.rotation.y = n.angle; rig.root.updateMatrixWorld(true);
       rig.play(c.anim); G.scene.updateMatrixWorld();
-      let T = null, clip = 0, held = 0, stood = false, what = null, tl = [];
+      let T = null, clip = 0, held = 0, stood = false, what = null, tl = [], work = 0, gapMid = 9, dg = [], url = null;
       for (let i = 0; i < frames; i++) {
         rig.root.position.copy(n.pos); rig.root.rotation.y = n.angle;
         rig.play(c.anim); rig.update(dt, 0);
         rig.root.position.copy(n.pos); rig.root.rotation.y = n.angle; rig.root.updateMatrixWorld(true);
-        if (rig.anim !== c.anim && i > 20) { stood = true; break; }
+        if (rig.anim !== c.anim && i > 20) { stood = true; if (shot && !url) url = HS2.snap(n); break; }
         if (!T) T = HC.tris(n, 2.0);
         const k = HC.clip(n, T); tl.push(Math.round(k.d * 100));
         if (i * dt >= 1.0) held = Math.max(held, k.d);
+        // (a one-off action — setDown, pickup, reachHigh — has its hand on the thing only in its middle, ONE_OFF s: the
+        //  deepest frame and the nearest hand there; its 'held' from 1 s is its way back)
+        const one = ONE_OFF[c.anim];
+        if (one && i * dt >= one[0] && i * dt <= one[1]) { work = Math.max(work, k.d); const gg = CT.handGap(n, 'R', CT.roots(), 0.8).d ?? 0.8; gapMid = Math.min(gapMid, gg); }
+        if (shot && i === (one ? Math.round(((one[0] + one[1]) / 2) / dt) : frames - 1)) url = HS2.snap(n);
+        if (window.DIAG) dg.push(`${i}:${Math.round(k.d * 100)}/${Math.round((CT.handGap(n, 'R', CT.roots(), 0.8).d ?? 0.8) * 100)}/${n._wh?.why || '-'}/${n._wh?.P ? 'P' + (n._wh.P.lean ?? '') + ',' + (n._wh.P.lift ?? '') : '-'}/u${(n._hg?.u ?? 0).toFixed(2)}`);
         if (k.d > clip) { clip = k.d; what = k.what?.name; if (window.DIAG && HC.whatObj) { const B = new (G.hero.pos.constructor)(), b0 = new B.constructor(), b1 = new B.constructor(); const o = HC.whatObj; o.geometry.computeBoundingBox(); b0.copy(o.geometry.boundingBox.min).applyMatrix4(o.matrixWorld); b1.copy(o.geometry.boundingBox.max).applyMatrix4(o.matrixWorld); what = `${o.name || o.parent?.name || o.type} [${[b0.x, b0.y, b0.z].map((v) => v.toFixed(2))}]..[${[b1.x, b1.y, b1.z].map((v) => v.toFixed(2))}] inst ${!!o.isInstancedMesh} at ${JSON.stringify(k.at)} f${i}`; } }
       }
       let gap = null;
       if (!stood && c.anim !== 'wipe') { const sides = ['tinker', 'kneelWork', 'potting', 'search', 'use', 'pump', 'pumpGrip'].includes(c.anim) ? ['R', 'L'] : ['R']; gap = Math.max(...sides.map((s) => CT.handGap(n, s, CT.roots(), 0.8).d ?? 0.8)); }
-      let url = null;
-      if (shot) {
-        // (from above and to one side, 3.2 m off at 2.6 m up, looking at the head: the shop's walls stay, the ceiling is
-        //  above the camera in most rooms; the hero hidden)
-        const V = G.hero.pos.constructor, ry = rig.root.rotation.y, p = rig.root.position, hd = rig.j.head.getWorldPosition(new V());
-        const hv = G.hero.rig.root.visible; G.hero.rig.root.visible = false;
-        const T2 = HC.tris(n, 4.0); let best = null;
-        for (const d of [1.1, -1.1, 0.7, -0.7, 1.6, -1.6, 2.2, -2.2, 0.3, -0.3]) for (const r of [2.6, 2.0, 1.5]) {
-          const cp = new V(p.x + Math.sin(ry + d) * r, p.y + 2.3, p.z + Math.cos(ry + d) * r), hid = HC.past(T2, cp, hd) > 0 ? 1 : 0;
-          if (!best || hid < best.hid) best = { cp, hid };
-          if (!hid) break;
-        }
-        G.camera.position.copy(best.cp); G.camera.lookAt(hd.x, hd.y - 0.35, hd.z); G.camera.updateMatrixWorld(); G.renderer.render();
-        url = document.querySelector('canvas').toDataURL('image/jpeg', 0.88);
-        G.hero.rig.root.visible = hv;
-      }
       n.pos.set(keep.x, keep.y, keep.z); n.angle = keep.a; rig.root.visible = keep.vis; rig.lodN = keep.lod; rig.noFidget = keep.nf; if (!keep.par) rig.root.parent?.remove(rig.root);
       rig.standFor = null; rig.play('idle'); rig.root.position.copy(n.pos); rig.root.rotation.y = n.angle;
-      return { ...c, x: +c.x.toFixed(3), z: +c.z.toFixed(3), a: +(+c.a).toFixed(3), held: +held.toFixed(3), clip: +clip.toFixed(3), what, stood, gap: gap == null ? null : +gap.toFixed(3), tl: tl.join(' '), url };
+      const one = ONE_OFF[c.anim];
+      if (one) { held = work; gap = stood ? null : gapMid; }   // (a one-off: judged in its middle)
+      return { ...c, x: +c.x.toFixed(3), z: +c.z.toFixed(3), a: +(+c.a).toFixed(3), held: +held.toFixed(3), clip: +clip.toFixed(3), what, stood, gap: gap == null ? null : +gap.toFixed(3), one: !!one, tl: tl.join(' '), dg: dg.length ? dg.join(' ') : undefined, url };
+    };
+    // (a picture of the person at the prop: from before them and to one side, 2.6 m off, 0.7 m over the head, looking at
+    //  the head; whatever drawn stands between the camera and the head — a wall, a ceiling, a shelf — hidden for the
+    //  picture only, the hero too)
+    HS2.snap = (n) => {
+      const T3 = window.THREE_, rig = n.rig, V = T3.Vector3, ry = rig.root.rotation.y, hd = rig.j.head.getWorldPosition(new V());
+      const hid = [], hide = (o) => { if (o.visible) { o.visible = false; hid.push(o); } };
+      hide(G.hero.rig.root);
+      const side = [0.9, -0.9].map((d) => new V(hd.x + Math.sin(ry + d) * 2.6, hd.y + 0.7, hd.z + Math.cos(ry + d) * 2.6));
+      const cp = side[0], rc = new T3.Raycaster();
+      for (let k = 0; k < 12; k++) {
+        G.scene.updateMatrixWorld();
+        const dir = hd.clone().sub(cp), L = dir.length(); rc.set(cp, dir.normalize()); rc.far = L - 0.25;
+        const hit = rc.intersectObject(G.scene, true).find((h) => { for (let o = h.object; o; o = o.parent) { if (o === rig.root) return false; if (!o.visible) return false; } return h.object.isMesh; });
+        if (!hit) break;
+        hide(hit.object);
+      }
+      G.camera.position.copy(cp); G.camera.lookAt(hd.x, hd.y - 0.3, hd.z); G.camera.updateMatrixWorld(); G.renderer.render();
+      const url = document.querySelector('canvas').toDataURL('image/jpeg', 0.88);
+      for (const o of hid) o.visible = true;
+      return url;
+    };
+    HS2.play = (c) => {
+      const r = G.npcs.find((x) => x.def.id === c.who), i = r.stops.findIndex((q) => q.id === c.stop), s = r.stops[i], dt = 1 / 30, h = G.hero;
+      if (r._wh) { r._wh.plans?.clear(); r._wh.sig = -1; }
+      WH.lookAhead?.(G, s.x, 0, s.z, s.a);
+      r.rig.play('idle'); r.rig.update(dt, 0);
+      r.ri = i; r.pos.set(s.x, G.physics.groundAt(s.x, s.z, r.groundHint(s.x, s.z)), s.z); r.angle = r.targetAngle = s.a; r.sync(); r.arrived(s, true);
+      const ha = s.a + 2.2, hx = s.x + Math.sin(ha) * 3, hz = s.z + Math.cos(ha) * 3, hy = G.physics.groundAt(hx, hz, r.pos.y + 0.5);
+      const hold = () => { h.pos.set(hx, hy, hz); h.angle = Math.atan2(s.x - hx, s.z - hz); h.onGround = true; h.vy = 0; };
+      hold(); if (G.camRig.lba) G.camRig.lba.init = false;
+      G.step(dt); G.renderer.render();
+      let T = null, at = null, clip = 0, held = 0, anims = new Set(), stood = false, gaps = [];
+      const N = Math.round(4 / dt), work = r.actAnim(s);
+      for (let k = 0; k < N; k++) {
+        hold(); r.tmr = 999; G.step(dt); if (G.state !== 'play') P.settle();
+        if (k % 15 === 0) G.renderer.render(); else G.scene.updateMatrixWorld();
+        if (!T || Math.hypot(r.pos.x - at.x, r.pos.z - at.z) > 0.05) { T = HC.tris(r, 1.8); at = { x: r.pos.x, z: r.pos.z }; }
+        const d = HC.clip(r, T).d; clip = Math.max(clip, d); if (k * dt >= 1.5) held = Math.max(held, d);
+        anims.add(r.rig.anim + (r.rig.standFor ? '!' : ''));
+        if (k * dt >= 1.5 && r.rig.standFor === work) stood = true;
+        if (k >= N - 30 && k % 8 === 0) gaps.push(CT.handGap(r, 'R', CT.roots(), 0.8).d ?? 0.8);
+      }
+      gaps.sort((a, b) => a - b);
+      return { clip: +clip.toFixed(3), held: +held.toFixed(3), stood, anims: [...anims], pos: [+r.pos.x.toFixed(2), +r.pos.z.toFixed(2)], gap: gaps.length ? +gaps[Math.floor((gaps.length - 1) / 2)].toFixed(3) : null };
     };
     HS2.search = (c, o0) => {
       const fx = Math.sin(c.a), fz = Math.cos(c.a), rx = Math.cos(c.a), rz = -Math.sin(c.a), y0 = G.physics.groundAt(c.x, c.z, (c.y ?? 1e9) + 0.4), C = [], ok = [];
-      const GR = HS2.grid || { b: [0, 0.1, 0.2, 0.3, 0.45, 0.6, 0.75, 0.9], s: [0, 0.15, -0.15, 0.3, -0.3, 0.45, -0.45, 0.6, -0.6], t: [0, 0.15, -0.15, 0.3, -0.3, 0.45, -0.45, 0.6, -0.6] };
+      const GR = HS2.grid || { b: [0, 0.1, 0.2, 0.3, 0.45, 0.6, 0.75, 0.9], s: [0, 0.15, -0.15, 0.3, -0.3, 0.45, -0.45, 0.6, -0.6], t: [0, 0.15, -0.15, 0.3, -0.3, 0.45, -0.45] };
       for (const b of GR.b) for (const sd of GR.s) for (const t of GR.t) if (b || sd || t) C.push({ b, sd, t, cost: Math.abs(b) + Math.abs(sd) + Math.abs(t) * 0.6 });
       C.sort((p, q) => p.cost - q.cost);
       let tried = 0;
@@ -184,7 +241,7 @@ const measure = async (old) => {
     const info = await boot(old, areas);
     if (!old && info.headspread !== true) console.log('NOTE the switch is not on: ', info);
     const [key, flags] = STATES[st];
-    const res = await ev(async ([key, flags, list, shots, SEARCH, grid, tries]) => {
+    const res = await ev(async ([key, flags, list, shots, SEARCH, grid, tries, ANIMS]) => {
       HS2.grid = grid; HS2.tries = tries;
       setChapter(key, flags);
       game.renderer.render();
@@ -195,19 +252,25 @@ const measure = async (old) => {
         if (!n) { r.push({ k: c.k, missing: 'no such person' }); continue; }
         // (to the person's scene: an indoor one's room, else where they stand)
         const s0 = HS2.stops(who).find((q) => q.stop === stop) || n.pos;
-        const scene = game.regions.sceneOf(s0.x, s0.z);
+        // (an island's or a street's resident: their own area — sceneOf takes the first outdoor area within 400 m, and the
+        //  islands stand 330 m apart; a room's person: their room)
+        const R = game.regions, scene = (n.def.area && R.built(n.def.area)) ? n.def.area : (n.def.room && R.built(n.def.room)) ? n.def.room : R.sceneOf(s0.x, s0.z);
         HS2.go(scene, s0.x + 2.5, s0.z + 2.5);
         const s = HS2.stops(who).find((q) => q.stop === stop);
+        if (s && ANIMS[c.k]) s.anim = ANIMS[c.k];
         if (!s) { r.push({ k: c.k, missing: 'no such stop now', have: HS2.stops(who).map((q) => q.stop), scene: game.room?.id ?? 'citadel', present: n.present }); continue; }
         if (!game.room || game.room.outdoor) HS2.go(scene, s.x + 3 * Math.sin(s.a + 2.6), s.z + 3 * Math.cos(s.a + 2.6));
         game.renderer.render();
         const o = HS2.pose(s, shots);
         o.k = c.k;
+        // (a round's stop, also as the game plays it: tests/gar613.mjs PROBE's way — the resident put on the stop as it
+        //  arrives, the game stepped 4 s with the hero by; the step in, the hands' layer and the head's lift all the game's)
+        if (s.step && !SEARCH.includes(c.k)) o.play = HS2.play(s);
         if (SEARCH.includes(c.k)) o.search = HS2.search(s, o);
         r.push(o);
       }
       return r;
-    }, [key, flags, list, !!SHOTS, SEARCH, GRID, +process.env.TRIES || 0]);
+    }, [key, flags, list, !!SHOTS, old ? [] : SEARCH, GRID, +process.env.TRIES || 0, ANIMS]);
     for (const o of res) {
       if (o.url) { fs.writeFileSync(path.join(SHOTS, `${o.k.replace('@', '-')}${old ? '-old' : ''}.jpg`), Buffer.from(o.url.split(',')[1], 'base64')); delete o.url; }
       out[o.k] = o;
@@ -221,20 +284,27 @@ const measure = async (old) => {
 const N = await measure(false);
 const O = process.env.OLD === '0' ? null : await measure(true);
 const cm = (v) => (v == null ? '-' : (v * 100).toFixed(1));
-console.log('\ncase | held old -> new (cm) | deepest frame old -> new | hand gap old -> new | moved (m)');
+console.log('\ncase | pose: held old -> new (cm) | deepest frame old -> new | hand gap old -> new | played: held old -> new, deepest old -> new | moved (m)');
 for (const c of CASES) {
   if (SEL && !SEL.test(c.k)) continue;
   const n = N[c.k], o = O?.[c.k];
   if (!n || n.missing) { check(`${c.k}: the case is there in the new run`, false, n); continue; }
-  const mv = o && !o.missing ? Math.hypot(n.x - o.x, n.z - o.z) : null;
-  console.log(`${c.k} | ${cm(o?.held)} -> ${cm(n.held)} | ${cm(o?.clip)} -> ${cm(n.clip)} | ${cm(o?.gap)} -> ${cm(n.gap)} | ${mv == null ? '-' : mv.toFixed(2)}`);
-  check(`${c.k}: the work pose plays (not stood down)`, !n.stood, { anim: n.anim });
+  const mv = o && !o.missing ? Math.hypot(n.x - o.x, n.z - o.z) : null, P = n.play, PO = o?.play;
+  console.log(`${c.k} | ${cm(o?.held)} -> ${cm(n.held)} | ${cm(o?.clip)} -> ${cm(n.clip)} | ${cm(o?.gap)} -> ${cm(n.gap)} | ${P ? `${cm(PO?.held)} -> ${cm(P.held)}, ${cm(PO?.clip)} -> ${cm(P.clip)}` : '-'} | ${mv == null ? '-' : mv.toFixed(2)}${c.open ? ' | OPEN: ' + c.open : ''}`);
+  // (a case left open — no stop change within the rules clears it: the reason is printed; it must only be no worse)
+  if (c.open) {
+    if (o && !o.missing) check(`${c.k} (open: ${c.open}): no deeper than old (held ${cm(n.held)} vs ${cm(o.held)} cm)`, n.held <= o.held + 0.01 && (!P || !PO || P.held <= PO.held + 0.01), { held: n.held, old: o.held, play: P, oldPlay: PO });
+    continue;
+  }
+  check(`${c.k}: the work pose plays (not stood down)`, !n.stood && (!P || !P.stood), { anim: n.anim, play: P?.anims });
   check(`${c.k}: the head held in at most ${CLIP * 100} cm once the pose is in (${cm(n.held)} cm${o ? `; old ${cm(o.held)}` : ''})`, n.held <= CLIP, { held: n.held, old: o?.held });
+  if (P) check(`${c.k}: as the game plays it, the head held in at most ${CLIP * 100} cm from 1.5 s after the arrival (${cm(P.held)} cm${PO ? `; old ${cm(PO.held)}` : ''})`, P.held <= CLIP, { play: P, old: PO });
   if (o && !o.missing) {
-    check(`${c.k}: the deepest frame no deeper than old (${cm(n.clip)} vs ${cm(o.clip)} cm)`, n.clip <= o.clip + 0.01, { clip: n.clip, old: o.clip, tl: n.tl });
-    if (c.peak) check(`${c.k}: the way in no longer dips (deepest frame at most 30 cm: ${cm(n.clip)})`, n.clip <= 0.3, { tl: n.tl, old: o.tl });
-    check(`${c.k}: the working hand no farther off than old, or within 5 cm (${cm(n.gap)} vs ${cm(o.gap)} cm)`, n.gap == null || n.gap <= 0.05 || n.gap <= (o.gap ?? 0) + 0.005, { gap: n.gap, old: o.gap });
-    check(`${c.k}: the stop within ${MOVE} m of old (it still works at the same thing: ${mv.toFixed(2)} m)`, mv <= MOVE, { new: [n.x, n.z, n.a], old: [o.x, o.z, o.a] });
+    check(`${c.k}: the deepest frame no deeper than old (${cm(n.clip)} vs ${cm(o.clip)} cm)`, n.clip <= o.clip + 0.01 && (!P || !PO || P.clip <= PO.clip + 0.01), { clip: n.clip, old: o.clip, play: P?.clip, oldPlay: PO?.clip, tl: n.tl });
+    if (c.peak) check(`${c.k}: the way in no longer dips (deepest frame at most 30 cm: ${cm(n.clip)})`, n.clip <= 0.3 && (!P || P.clip <= 0.3), { tl: n.tl, old: o.tl, play: P?.clip });
+    check(`${c.k}: the working hand no farther off than old, or within 5 cm (${cm(n.gap)} vs ${cm(o.gap)} cm)`, n.gap == null || n.gap <= 0.05 || n.gap <= (o.gap ?? 0) + 0.005, { gap: n.gap, old: o.gap, play: P?.gap });
+    const turn = Math.abs(Math.atan2(Math.sin(n.a - o.a), Math.cos(n.a - o.a)));
+    check(`${c.k}: the stop within ${MOVE} m and ${TURN} rad of old (it still faces and works at the same thing: ${mv.toFixed(2)} m, ${turn.toFixed(2)} rad)`, mv <= MOVE && turn <= TURN + 1e-3, { new: [n.x, n.z, n.a], old: [o.x, o.z, o.a] });
   }
 }
 done();
