@@ -18,7 +18,7 @@ import { crossByShip } from '../travelfilm.js';
 import { LaneThread } from './laneline.js';
 import { PX612 } from '../px612.js';   // (PX-612 #1, #11: the next step findable; Vesk's broadcast on the screen's voice)
 import { t } from '../i18n.js';
-import { FLOW613C, FLOW613E, FLOW613F } from '../hint613.js';   // (FLOW-613 wave 3: the depot gap's own Hint; wave 6: one for each open task)
+import { FLOW613C, FLOW613E, FLOW613F, FLOW1512 } from '../hint613.js';   // (FLOW-613 wave 3: the depot gap's own Hint; wave 6: one for each open task)
 import { WEDGE613 } from '../wedge613.js';   // (WEDGE-613: a barrier's end by a lamp post)
 import { TEXT613 } from '../text613.js';   // (TEXT-613: Twinsen's recap of Vesk's broadcast left out; ?text613=old puts it back)
 import { CLUTTER613 } from '../clutter613.js';   // (CLUTTER-613 part 2: `?clutter613=old`)
@@ -644,6 +644,7 @@ export class Evacuation extends ChapterBase {
   // lever (or the fortress is done); its timed line is this hint's solution, so the generic hint never borrows it for
   // the fortress's step (hintNudges)
   hint() {
+    if (FLOW1512) { const lh = this.ev.hint1512?.(); if (lh) return lh; }   // (FLOW-1512: the lane's culvert cock, laneline.js)
     if (FLOW613F) return this.rowHint();
     const f = this.f, h = this.game.hero;
     if (!FLOW613C || !this.isCur() || !f.c8_gap || f.c8_depot || this.squeeze || !this.outdoors()) return null;

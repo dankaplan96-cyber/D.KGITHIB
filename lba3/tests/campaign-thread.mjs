@@ -170,8 +170,11 @@ if (!ONLY || ONLY === 'B') {
   is('B1 Brel at the bridge gives the way; the lift seen from the lane; Kell will not let go of the brake', await ev(() => {
     const L = game.story.cur.lift.L, f = game.flags;
     P.talk('zl_brel', { run: true }); P.go(L.lane.x + 1.5, L.lane.z + 1.5, { tol: 1.0 }); game.step(0.5); P.settle(); P.talk('zl_kell');
-    const m = game.story.cur.markers(), sf = L.spots.stairFoot;   // (LIFTGUIDE-613: one star, at the stair's foot: the chain is up there)
-    return [!!f.zt_brel, !!f.zt_seen, !!f.zt_kell, P.npc('zl_kell').placed?.anim, m.length, m[0] ? +Math.hypot(m[0].x - sf.x, m[0].z - sf.z).toFixed(2) : -1];
+    // (LIFTGUIDE-613: one star, at the stair's foot. FLOW-613 wave 2 (?flow613b=old: as LIFTGUIDE) replaced it on purpose:
+    //  at the lift the step's own thing keeps a quiet star, E's pick, never drawn; the hook, up on the landing. FLOW-1512
+    //  read this check as stale (it failed since wave 2 with 3.17 m: the hook to the stair's foot) and set it to wave 2)
+    const m = game.story.cur.markers(), sf = /flow613b?=old/.test(location.search) ? L.spots.stairFoot : L.hook;
+    return [!!f.zt_brel, !!f.zt_seen, !!f.zt_kell, P.npc('zl_kell').placed?.anim, m.length, m[0] ? +Math.hypot(m[0].x - sf.x, m[0].z - sf.z).toFixed(2) : -1, !!m[0]?.quiet];
   }), (v) => v[0] && v[1] && v[2] && v[3] === 'use' && v[4] === 1 && v[5] === 0);
   await shot('B1-lift-stuck');
   is("B2 up the stair to the upper landing; the bell waits for the hook; the frame's chain let down onto the cart", await ev(() => {
@@ -230,7 +233,10 @@ if (!ONLY || ONLY === 'B') {
     const ask0 = [String(game.story.cur.objective()).includes('Give Irsa the strip'), game.story.cur.markers().length];   // (BENCHASK-613: the talk is named, a star on her)
     P.talk('zl_irsa', { run: true }); const asked = !!f.zt_irsa2; ask0.push(game.story.cur.markers().length);
     P.use(L.crank.x, L.crank.z, { near: 0.9, kind: 'zt_crank' }); idle(); game.step(3.4); P.settle(); const wrong = !f.zt_bench;
-    for (let k = 0; k < 2; k++) { P.use(L.dial.x, L.dial.z, { near: 0.9, kind: 'zt_dial' }); idle(); }
+    // (CLOSEUP-613 wave 1: E at the dial or the crank opens one close-up, the dial and Crank; from the crank's side the
+    //  crank's prompt opened it with Crank picked, and P.use's one press cranked again: the dial stayed at 0 and B8/B9
+    //  failed since. part 0: the dial, picked in the close-up, as a player would. FLOW-1512: a test repair, no game change)
+    for (let k = 0; k < 2; k++) { P.use(L.dial.x, L.dial.z, { near: 0.9, kind: 'zt_dial', part: 0 }); idle(); }
     const dial = LT.dial;
     P.use(L.crank.x, L.crank.z, { near: 0.9, kind: 'zt_crank' }); idle(); for (let i = 0; i < 60 && !f.zt_bench; i++) { game.step(0.25); P.settle(); }
     return [asked, wrong, dial, !!f.zt_bench, game.story.items().some((i) => i.id === 'pstrip'), ...ask0];

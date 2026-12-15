@@ -15,7 +15,7 @@ import { ChapterBase } from './base.js';
 import '../text/ch6.js';
 import { PassThread } from './passline.js';
 import { HP1 } from '../hamapolish1.js';   // (HAMA-POLISH-1: the trips' headlines name their riders; `?hamapolish1=old`)
-import { FLOW613C } from '../hint613.js';   // (FLOW-613 wave 3)
+import { FLOW613C, FLOW1512 } from '../hint613.js';   // (FLOW-613 wave 3; wave 7, FLOW-1512: the winch's trips and the upper brake)
 
 const FIRST = ['lhar1', 'lhar2'], SECOND = ['yorna', 'pim', 'lhar3'];
 
@@ -276,6 +276,7 @@ export class Pass extends ChapterBase {
   // FLOW-613 (wave 3): the gorge's Hint (the tree, then the pole under it, then the ball); the rest: the generic one
   hint() {
     const f = this.f, g = this.game, M = this.game.regions?.built('hamalayi');
+    if (FLOW1512 && this.isCur()) { const ph = this.ps.hint1512?.(); if (ph) return ph; }
     if (!FLOW613C || !M?.gorge || !f.c6_started || f.c6_bridge) return null;
     const P = M.gorge.prop || M.gorge.tree;
     return { id: 'c6:gorge', dir: 'h613_c6_gorge_dir', place: 'h613_c6_gorge_pl', sol: ['h613_c6_gorge_sol', { ball: g.hud?.key?.('ball') ?? 'ball' }], mark: P ? { x: P.x, z: P.z } : null };
