@@ -10,8 +10,10 @@
 //      Twinsen's own file
 //   3. SIGNREAD-1412 (a tester: "I seem to catch every sign readable without intention"): Twinsen walked past the signpost
 //      1.4 m beside it, Space (Normal's action key) pressed on the way: no box opens, nothing is voiced, and side-on the
-//      sign is not offered; facing it, the interact key (E) reads it (check 1's sign is read that way)
-//   4. ?signread=old: the same walk with the same Space opens the sign (the old read), side-on it is offered
+//      sign is not offered; then faced 0.9 m off it (offered), Space again: a hop, no box, no voice; the interact key (E)
+//      reads it (check 1's sign is read that way)
+//   4. ?signread=old: the same walk with the same Space opens the sign (the old read), side-on it is offered, and faced,
+//      Space reads it
 // Automated runtime only (SwiftShader, headless Chromium): nothing here says how a voice sounds.
 import { launch, open, menu, checker, optional } from './lib/boot.mjs';
 import fs from 'node:fs';
@@ -93,6 +95,17 @@ async function run(query) {
       for (let i = 0; i < 40 && G.state === 'dialog'; i++) { G.input.taps.add('KeyE'); G.step(0.05); await wait(20); }
       for (let i = 0; i < 30; i++) { G.step(1 / 30); await wait(10); }
       W.quiet = G.state === 'play' && B.active === 0;
+      // then faced, 0.9 m off it (its prompt up): Space, Normal's action key: a hop, not a read (?signread=old: it reads)
+      H.pos.x = sign.x + 0.9; H.pos.z = sign.z; H.angle = -Math.PI / 2; H.vel?.set?.(0, 0, 0); G.step(1 / 30);
+      const h1 = B.heardN;
+      W.facedOffered = offered(); W.facedSpace = false;
+      G.input.taps.add('Space');
+      for (let i = 0; i < 45; i++) { G.step(1 / 30); await wait(15); if (G.state === 'dialog') W.facedSpace = true; }
+      for (let i = 0; i < 160 && G.state === 'dialog' && B.heardN === h1; i++) { G.step(1 / 30); await wait(25); }
+      W.facedHeard = B.heard.filter((x) => x.i >= h1).map((x) => ({ key: x.key, file: x.sig }));
+      for (let i = 0; i < 40 && G.state === 'dialog'; i++) { G.input.taps.add('KeyE'); G.step(0.05); await wait(20); }
+      for (let i = 0; i < 30; i++) { G.step(1 / 30); await wait(10); }
+      W.facedQuiet = G.state === 'play' && B.active === 0;
       out.walk = W;
     }
     // the signpost read by the interact key, Twinsen 0.9 m off facing it (main.js tryInteract: kind 'sign')
@@ -136,12 +149,13 @@ check('2. ?narrator=old: the sign, the board and the door are silent as before (
   && O.heroLook.heard[0]?.file === 'a_jet_look' && [O.sign, O.board, O.door, O.heroSign].every(quiet),
   { started: O.started, sign: O.sign, board: O.board, door: O.door, heroSign: O.heroSign, heroLook: O.heroLook });
 
-check('3. SIGNREAD-1412: walked past the signpost with Space pressed by it: no box, no voice, not offered side-on; faced, the interact key (E) reads it',
-  N.started === 'play' && N.outdoors && !!N.walk && !N.walk.opened && !N.walk.heard.length && !N.walk.offeredSide && N.walk.quiet && N.signVia === 'interact' && dino(N.sign),
+check('3. SIGNREAD-1412: walked past the signpost with Space pressed by it: no box, no voice, not offered side-on; faced (offered), Space hops and reads nothing; the interact key (E) reads it',
+  N.started === 'play' && N.outdoors && !!N.walk && !N.walk.opened && !N.walk.heard.length && !N.walk.offeredSide && N.walk.quiet
+  && N.walk.facedOffered && !N.walk.facedSpace && !N.walk.facedHeard.length && N.walk.facedQuiet && N.signVia === 'interact' && dino(N.sign),
   { walk: N.walk, signVia: N.signVia, behaviour: N.behaviour, outdoors: N.outdoors });
 const S = await run('?nocine&signread=old');
-check('4. ?signread=old: the same walk with the same Space opens the sign as before (and the Dino-Fly reads it: the flags are apart), side-on it is offered',
-  S.started === 'play' && S.outdoors && !!S.walk && S.walk.opened && S.walk.offeredSide && S.walk.heard.some((x) => x.key === 'n_dinofly'),
+check('4. ?signread=old: the same walk with the same Space opens the sign as before (and the Dino-Fly reads it: the flags are apart), side-on it is offered, faced Space reads it',
+  S.started === 'play' && S.outdoors && !!S.walk && S.walk.opened && S.walk.offeredSide && S.walk.heard.some((x) => x.key === 'n_dinofly') && S.walk.facedSpace,
   { walk: S.walk, behaviour: S.behaviour });
 
 await browser.close();

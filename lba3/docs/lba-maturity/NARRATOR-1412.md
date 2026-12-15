@@ -442,27 +442,40 @@ by default; `?signread=old` restores the old picking (independent of `?narrator=
 
 **Change (`src/main.js`, `SIGNREAD`):**
 
-- A thing to read is a signpost (`kind: 'sign'`), anything prompted `p_read` or `p_hs_read`, and the refusing doors
-  (`locked`, `shut`, `ihshut`, `zhshut`, `cs_shed`).
-- Such a thing is offered (prompt and key) only while he faces its point within 60 degrees (`FACE_THING`), or from
-  0.6 m or closer at any angle. The wider reach of P162 / REACH-274 stays for it when faced.
+- A thing to read is a signpost or plate (`kind: 'sign'`), anything prompted `p_read` or `p_hs_read`, the refusing
+  doors and plaques (`locked`, `shut`, `ihshut`, `zhshut`, `cs_shed`, `ct_kiosk`, `hs_plaque`, `hs_cell`,
+  `w5c_door`, `w7m_backshut`, `bl_sign613`), and four doors while they show their refusing prompt (`hq_gate` and
+  `swgdoor` with "Door", `hs_door` and `c6heat` with "Look").
+- Such a thing is offered (prompt and key) only while he faces it within 60 degrees (`FACE_THING`), or from 0.6 m
+  or closer at any angle. The wider reach of P162 / REACH-274 stays for it when faced. Not faced, no prompt shows
+  (the brief said walking near shows the prompt: it shows once he turns to it).
+- A thing read from a spot before it (the house plates, `citadelpolish1.js`; the departures board, `spaceport.js`;
+  the statue's plaque, `purposes.js`) gives the thing itself as `face`: facing is measured to that, not to the spot.
 - Where such a thing is in reach but held back (not faced), REACH-274's wider band does not hand the key to a thing
-  further off. Before, the read thing answered there; now nothing does (a container in its own reach still does).
+  further off (in `findInteractable` and `giverInReach`). Before, the read thing answered there. A container in its
+  own reach still does.
 - Space (`tryInteract('action')`) never reads one. He hops instead, as with nothing in reach. Space still talks to
   people, searches and uses other things, as before.
 - Reading needs the interact key: E on the keyboard (W too in the classic keys), B on the pad (PAD-1412). The text and
   the Dino-Fly's line come only from that press.
 
-**Nobody gets stuck:** every quest read (`w8q_slate`, the Cradles' card and board, `cn_order`, `t6_lectern`,
-`w5n_list`, the terminal boards, Ballastra's board and others) still opens with E while faced. `tutorial.js` names the
-interact key for its steps and has no step that needs a sign. Its `interact` event fires from the same `tryInteract`.
-No story file and no FLOW-613 code reads a sign on its own.
+**Not gated (Space still reads these, faced or not):** voiced things whose prompt is "Look", "Move", "Take" or a
+state verb (for example `kc_look`, `dx_ow_board`, `dx_ow_bell`, `shuttleBoard`, `threg` before it is opened,
+`e613_yard`). They change state or share a kind with things that do.
 
-**Kept as it was (by design):** walking into a refused exit still says its line once (the terminal gate,
-`tm_gate_shut` or `c1_gate_form`; the core door, `w_door_c3_core`). That is the player pushing at the door, not
-passing by. `c1_gate_form` is also the only place that says where the flight form is. A line that follows an action
-(`dx_hatch_note` after the hatch opens, `dx_way_words` after the crystal is taken) is part of that action. No cutscene
-or camera move says a listed line.
+**Nobody gets stuck (source only):** every quest read (`w8q_slate`, the Cradles' card and board, `cn_order`,
+`t6_lectern`, `w5n_list`, the terminal boards, Ballastra's board and others) still opens with E while faced.
+`tutorial.js` names the interact key for its steps and has no step that needs a sign. Its `interact` event fires from
+the same `tryInteract`. No story file and no FLOW-613 code reads a sign on its own.
+
+**Open, for the coordinator to rule on:** these still say a listed line, in the Dino-Fly's voice, with no read press:
+
+- Walking into a refused exit says its line once: the terminal gate (`tm_gate_shut`, or `c1_gate_form`, the only
+  place that says where the flight form is) and the core door (`w_door_c3_core`). The player pushed at the door.
+- A line that follows an action: `dx_hatch_note` after the hatch opens, `dx_way_words` once the crystal is in his
+  hand (from the update loop, not a press on the words).
+
+Gating them would hide `c1_gate_form`'s hint. They are left as they were.
 
 ## Evidence
 
@@ -474,16 +487,22 @@ All **automated runtime only (SwiftShader)** unless marked. Nobody listened to t
   files answering 404, as published). 1b `a_jet_sign` in Twinsen's box plays the Dino-Fly's file, his look `a_jet_look`
   stays his, an event line stays silent, nothing sounds after close. 2 `?narrator=old`: the sign, board and door are
   silent, `a_jet_sign` plays his old file. 3 SIGNREAD: walked past the signpost 1.4 m to its side with Space pressed by
-  it: no box, no voice, not offered side-on; faced, E reads it. 4 `?signread=old`: the same walk and Space open the sign.
+  it: no box, no voice, not offered side-on; then faced 0.9 m off it (offered), Space hops and reads nothing; E reads
+  it. 4 `?signread=old`: the same walk and Space open the sign, and faced, Space reads it.
 - `SERVE=1 node tests/dub-all.mjs`: checks 0, 1, 2 PASS; check 3 FAILs on 24 keys "not placed"
   (`c17_cu_joint_note`, `cuw2_*`, `cuw1_*`, `c5_open`, ...). The same 24 keys fail at the base commit (computed with
   `dub.mjs unplaced()` on both trees: 24 and 24, none new). This branch placed 146 more keys (raw list 911 to 765).
   Every line has its file (0 without).
-- `SERVE=1 node tests/reach274.mjs`: __REACH__
+- `SERVE=1 node tests/reach274.mjs`: S0, S1, K PASS; S2 FAILs on 5 stances by the plate it tests (a container
+  2.1 m off answers where nothing did). The same 5 stances fail with `?signread=old` (run the same way): not caused by
+  this change. Stances where the door and the sign are offered, before / now of the sweep: door 282 / 338 (with
+  `?signread=old`: 384 / 512), sign 204 / 222 (323 / 355): fewer, as he must face them. K (walked up beside each thing,
+  E pressed where he stopped) uses each thing.
+- `SERVE=1 node tests/citadel-polish1.mjs`: PASS 30/0 (the house plates read from the street in chapters 1, 2, 8, 10).
 - `node tests/dialogue-check.mjs`: PASS (Hebrew 100%; no text changed).
 - `node tools/voices/pack.mjs --check`: up to date. `node tools/voices/dub.mjs usage --offline`: 0 pending.
 - Source only: no story, tutorial or FLOW-613 code reads a sign without a press (a scan of every listed key's call
-  sites; the exceptions are listed in "Kept as it was").
+  sites; the exceptions are listed under "Open, for the coordinator to rule on").
 
 **Not checked:** how any of these lines sounds, or whether the Dino-Fly's old, warm voice suits a notice read in
 capitals (nothing was listened to). All-caps words, arrows and the `·` separator were sent as written; the arrows and

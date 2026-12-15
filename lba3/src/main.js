@@ -184,8 +184,11 @@ const REACH274 = typeof location === 'undefined' || !/[?&]reach274=old\b/.test(l
 // by Normal's Space, which hopped and read whatever was in reach, and not from his side (60°, FACE_THING; the wider
 // reach of P162 / REACH-274 stays, faced). Close up (READ_NEAR m) any angle. ?signread=old: as before
 const SIGNREAD = typeof location === 'undefined' || !/[?&]signread=old\b/.test(location.search);
-const READ_LABEL = new Set(['p_read', 'p_hs_read']), READ_KIND = new Set(['sign', 'locked', 'shut', 'ihshut', 'zhshut', 'cs_shed']), READ_NEAR = 0.6;
-const isRead = (o) => !!o && o.kind !== 'npc' && (READ_KIND.has(o.kind) || READ_LABEL.has(o.label));
+const READ_LABEL = new Set(['p_read', 'p_hs_read']), READ_NEAR = 0.6;
+const READ_KIND = new Set(['sign', 'locked', 'shut', 'ihshut', 'zhshut', 'cs_shed', 'ct_kiosk', 'hs_plaque', 'hs_cell', 'w5c_door', 'w7m_backshut', 'bl_sign613']);
+// (a door that is a refusal only while it shows this prompt: unlocked or powered, the same kind does something else)
+const READ_WHEN = { hq_gate: 'p_door', swgdoor: 'p_door', hs_door: 'p_look', c6heat: 'p_look' };
+const isRead = (o) => !!o && o.kind !== 'npc' && (READ_KIND.has(o.kind) || READ_LABEL.has(o.label) || READ_WHEN[o.kind] === o.label);
 // the states whose shot frames Twinsen on purpose: no see-through silhouette (setState)
 const SIL_OFF = new Set(['dialog', 'cutscene', 'shop']);
 // AIM-PLATE (aimPlate): on a throw plate = within PLATE_R m of its middle, facing its line within PLATE_A rad
@@ -3272,7 +3275,8 @@ class Game {
       px = pz = NaN;
       // (SIGNREAD-1412: a thing to read only faced, as the comment at READ_KIND says)
       //  (and held back, it keeps REACH-274's wider band from handing the key to a thing further off: as before, where it answered)
-      if (SIGNREAD && x === x && isRead(o)) { const dx = x - h.pos.x, dz = z - h.pos.z, dd = Math.hypot(dx, dz); if (dd > READ_NEAR && (dx * fx + dz * fz) / dd < FACE_THING) { if (d < max + REACH_MORE) readBy = true; return; } }
+      //  (a thing read from a spot before it — a plate's, a board's, a plaque's — names the thing itself, face: faced is that)
+      if (SIGNREAD && x === x && isRead(o)) { const F = o.face || o.sign?.face, dx = (F ? F.x : x) - h.pos.x, dz = (F ? F.z : z) - h.pos.z, dd = Math.hypot(dx, dz); if (dd > READ_NEAR && (dx * fx + dz * fz) / dd < FACE_THING) { if (d < max + REACH_MORE) readBy = true; return; } }
       // P162 (the user, 28.11: "interacting with crates and doors needs a very exact stance"): a thing — not a person — is in
       // reach a little further, REACH_MORE m past its own reach, when he faces it within ~70° (REACH_FACE): its point is often
       // inside its body (a door in its frame, a shed's hatch, a sign's post, a seal's ring) and his body stopped him 1.5–2 m
@@ -3332,6 +3336,7 @@ class Game {
     // (CONTAINERS-3: facing the house's dresser, Zoé at the sink 1.2 m to his side got "Talk" and the tap beside it
     //  "Tap" from every level place in front of it, so the dresser could not be searched while she stood there)
     // (a person he faces at least as squarely still wins)
+    this._readBy = readBy;   // (SIGNREAD-1412: for giverInReach's wider band, below)
     const res0 = this.decidePick(C, best, bd, faced, fa, aim, dist, false);
     // REACH-274: nothing at all answers here (no candidate, no container, no person he faces): the wider band's things
     if (res0 || C.n || !Wd.n || faced || readBy || (h.onGround && this.giverInReach(false))) return res0;
@@ -3523,6 +3528,9 @@ class Game {
   //  the hop ask with it on — they ask only where nothing else answered —, the pick's own container rule first without it)
   giverInReach(wide = this.reach274) {
     const h = this.hero;
+    // (SIGNREAD-1412: a sign or door held back as not faced, by findInteractable just before, answered here before: the
+    //  wider band does not hand the key to a container further off in its place)
+    if (SIGNREAD && this._readBy) wide = false;
     // (P162: a container he faces within ~70° answers up to REACH_MORE m further: a barrel behind another, a crate stack's
     //  middle; the nearest of those in reach)
     const fx = Math.sin(h.angle), fz = Math.cos(h.angle);
