@@ -66,6 +66,11 @@ const LAYOUT = {};   // (WALL-NORMALS: the layouts the wall generators drew, by 
 // themselves as before. ?mortar512=old: as before
 const MORTAR512 = (() => { try { return new URLSearchParams(globalThis.location?.search || '').get('mortar512') !== 'old'; } catch { return true; } })();
 const MO = (oldC, newC) => (MORTAR512 ? newC : oldC);
+// STONE-1512 (src/game/stone1512.js; the owner's "black-and-white river cobbles" on the houses): the houses' rubble
+// (`rubbleHouse`) in the stone family's warm tones: the same stones in the same places (the wall normals' layout), the
+// stones a little less white and varied in tone, their dome's highlight and shade halved (laid stone, not round
+// pebbles), a warm mid-grey bed instead of the near-black. ?stone1512=old (or ?stone1412=old): as before
+const ST1512 = (() => { try { const q = globalThis.location?.search || ''; return !/[?&]stone1512=old\b/.test(q) && !/[?&]stone1412=old\b/.test(q); } catch { return true; } })();
 export function makeTextures() {
   const T = {};
   const S = 256;
@@ -443,7 +448,8 @@ function islandTextures(T) {
   //  seen from the play camera in lba2remake, is pale whitish-grey stones packed close in thin dark joints, where ours
   //  read dark blue-grey on the shaded fronts. Paler stones, packed closer; the embankments and walls keep `rubble`)
   for (const [key, o] of [['rubble', { mortar: MO('#5c5550', '#6f6862'), tries: 900, max: 90, gap: 0.62, grow: 1, base: 136, span: 60, hi: 70, lo: 60 }],
-    ['rubbleHouse', { mortar: MO('#58524e', '#7a736b'), tries: 1600, max: 130, gap: 0.45, grow: 1.12, base: 212, span: 38, hi: 40, lo: 46 }]]) {
+    ['rubbleHouse', ST1512 ? { mortar: '#8f877b', tries: 1600, max: 130, gap: 0.45, grow: 1.12, base: 186, span: 52, hi: 18, lo: 22, warm: [4, 12], drop: 0.28 }
+      : { mortar: MO('#58524e', '#7a736b'), tries: 1600, max: 130, gap: 0.45, grow: 1.12, base: 212, span: 38, hi: 40, lo: 46 }]]) {
     const N = 256;
     const [c, x] = canvas(N); const r = rng(102);
     // (GFX-LOOK-2: the mortar #3e3a3a → #5c5550: with ~40 % of the tile mortar the wall averaged a dark grey, so the
@@ -466,11 +472,12 @@ function islandTextures(T) {
       const base = o.base + tone * o.span;   // (GFX-LOOK-2: was 120 + 70: with the darker mortar, a black heap from afar)
       wrap(N, (ox, oy) => {
         x.save(); x.translate(px + ox, py + oy); x.rotate(rot);
-        x.fillStyle = 'rgba(20,16,16,0.5)'; x.beginPath(); x.ellipse(1.5, 2, rx, ry, 0, 0, 7); x.fill();
+        x.fillStyle = `rgba(20,16,16,${o.drop ?? 0.5})`; x.beginPath(); x.ellipse(1.5, 2, rx, ry, 0, 0, 7); x.fill();
+        const [wg, wb] = o.warm || [4, 8];   // (STONE-1512: the green and blue below the red)
         const g = x.createRadialGradient(-rx * 0.35, -ry * 0.45, 0, 0, 0, Math.max(rx, ry) * 1.1);
-        g.addColorStop(0, `rgb(${base + o.hi},${base + o.hi - 4},${base + o.hi - 8})`);
-        g.addColorStop(0.55, `rgb(${base},${base - 4},${base - 6})`);
-        g.addColorStop(1, `rgb(${base - o.lo},${base - o.lo - 4},${base - o.lo - 4})`);
+        g.addColorStop(0, `rgb(${base + o.hi},${base + o.hi - wg},${base + o.hi - wb})`);
+        g.addColorStop(0.55, `rgb(${base},${base - wg},${base - (o.warm ? wb : 6)})`);
+        g.addColorStop(1, `rgb(${base - o.lo},${base - o.lo - wg},${base - o.lo - (o.warm ? wb : 4)})`);
         x.fillStyle = g; x.beginPath(); x.ellipse(0, 0, rx, ry, 0, 0, 7); x.fill();
         x.restore();
       });

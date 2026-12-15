@@ -43,6 +43,8 @@ import { dressHeat17 } from './heat17.js';   // (CH17-HEAT: the copper heat line
 import { CP18 } from './ch1718polish.js';   // (CH1718-POLISH: the Library's bed marks; ?ch1718polish=old)
 import { CH1718, CH18 } from './ch1718.js';   // (CH18-TRIAL: ?ch18=old)
 import { books17, hook17, file17 } from './evidence17.js';   // (CH17-EVIDENCE: the Library's three books, the guard's half on Tull's sentry box, the file on the council's table; ?ch1718=old none)
+import { ST1512, tones1512 } from './stone1512.js';   // (STONE-1512: the new ground in this island's tones; ?stone1512=old)
+import { relief1512, physicsClear } from './ground1512.js';
 import { stall17, list17 } from './restore17.js';   // (CH17-RESTORE: the market stall on the old grounds, the new list on the council's table; ?ch1718=old none)
 import { fest18, festLib18 } from './fest18.js';   // (CH18-FEST: the market's two more stalls and its flags, the Library warmed; ?ch18=old none)
 import { benches18 } from './trial18.js';   // (CH18-TRIAL: the hall's second row of public benches, from the trial's morning; ?ch18=old none)
@@ -169,7 +171,7 @@ export function buildP68(scene, physics) {
   const group = new THREE.Group(); group.name = 'p68'; group.visible = false; group.position.set(ox, 0, oz); scene.add(group);
   const colliders = [], col = (c) => { const k = physics.add({ ...c, x: c.x + ox, z: c.z + oz }); colliders.push(k); return k; };
   const updaters = [], TX = textures();
-  const terrain = new Terrain({ size: SIZE, segs: SEGS, heightFn: heightAt, colorFn, splatFn, textures: { ...TX, rock: TX.cliff, ...quietRock(TX.cliff, 'citadel') } });
+  const terrain = new Terrain({ size: SIZE, segs: SEGS, heightFn: heightAt, colorFn, splatFn, textures: { ...TX, rock: TX.cliff, ...quietRock(TX.cliff, 'citadel') }, ground1512: ST1512 ? tones1512('p68') : null });
   group.add(terrain.mesh); physics.terrain.addPatch(terrain, ox, oz);
   const gy = (x, z) => terrain.heightAt(x, z);
   let sea68 = null;
@@ -357,6 +359,7 @@ export function buildP68(scene, physics) {
   R.p68 = { tavDoor: Wd(tavDoor.x, tavDoor.z), libDoor: Wd(libDoor.x, libDoor.z), lockDoor: Wd(lockDoor.x, lockDoor.z), ...(embDoor ? { embDoor: Wd(embDoor.x, embDoor.z) } : {}), ...(S2?.joint ? { break1: { ...Wd(S2.joint.x, S2.joint.z), y: S2.joint.y } } : {}), ...(HEAT ? { heat: HEAT } : {}), hqGate: Wd(GATE, FZ1), hqDoor: Wd(GATE, FZ1 + 0.6), ...(hook ? { hook17: hook } : {}), ...(STALL ? { stall17: STALL } : {}), ...(FEST ? { fest18: FEST } : {}), ...(CH18 && S2?.lanterns ? { lanterns: S2.lanterns } : {}), setGate: (on, now) => gate?.setOpen(on, now), gateOpen: () => !!gate?.open, pier: { ...P68_PIER }, setBoat: (on) => { boat.visible = !!on; } };
   S3?.people({ R, rooms, Wd, doors: { tav: tavDoor, lock: lockDoor, lib: libDoor } });   // (stage 3: the island's residents, principal68s3.js)
   R.ferry = { group: ferry, setVisible(b) { ferry.visible = !!b; } };   // (travelfilm.js vehicleOf: the craft at Port-Belooga's pier)
+  R.relief1512 = relief1512(terrain, { seed: 1668, clear: physicsClear(physics, ox, oz, terrain) });   // (STONE-1512: after every collider)
   return { p68: R, ...rooms };
 }
 

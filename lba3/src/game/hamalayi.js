@@ -47,6 +47,8 @@ import { roomOcc, occCollider } from './roomocc.js';
 import { buildWinchLine } from './winchline.js';
 import { HP1, hp1SaneSpot } from './hamapolish1.js';   // (HAMA-POLISH-1: the lift's foot open while the platform is up; an old save on a roof or inside a solid loads on open ground; ?hamapolish1=old)
 import { armCols, signCol } from './signcol.js';   // (WORLD-SENSE P229: the signposts' arms)
+import { ST1512, tones1512 } from './stone1512.js';   // (STONE-1512: the new ground in this island's tones; ?stone1512=old)
+import { relief1512, physicsClear } from './ground1512.js';
 import { geo613, mat613 } from './props613.js';   // (PROPS-613: ORDER-131's shelter and Hesk's bedroll; ?props131=old: the code-built ones)
 import { MM, TRIM, mountainHouse, mountainSign, noticeBoard, dryWall, fence, woodpile, sledge, trough, hayRack, dryingRack, lanternPost, firePit, markerFlag, windsock, bellPost, wheel, liftWinch, prayerWheels, monasteryHall, monasteryGate, observatory, heatCabinetDress, drift, logGeo } from './props-mountain.js';
 
@@ -235,7 +237,7 @@ export function* buildHamalayiSteps(scene, physics) {
   const updaters = [];
   const TX = textures();
   GRID = gridCapture(heightFn, SIZE, SEGS);
-  const terrain = new Terrain({ size: SIZE, segs: SEGS, tile: Math.ceil(SEGS / 2), squares: BATCH.on ? 25 : 0, heightFn: GRID.fn, colorFn, splatFn, textures: { ...TX, rock: TX.cliff, ...quietRock(TX.cliff, 'hamalayi'), sand: snowTex(), cobble: TX.cobble } });   // (QUIET-ROCK: the flat rock by the cliffs the quiet granite, in the cliff tile's colour)
+  const terrain = new Terrain({ size: SIZE, segs: SEGS, tile: Math.ceil(SEGS / 2), squares: BATCH.on ? 25 : 0, heightFn: GRID.fn, colorFn, splatFn, textures: { ...TX, rock: TX.cliff, ...quietRock(TX.cliff, 'hamalayi'), sand: snowTex(), cobble: TX.cobble }, ground1512: ST1512 ? tones1512('hamalayi') : null });   // (QUIET-ROCK: the flat rock by the cliffs the quiet granite, in the cliff tile's colour)
   group.add(terrain.mesh);
   physics.terrain.addPatch(terrain, ox, oz);
   yield;   // (TITLE-LOAD: a step of the build: the loading card paints between steps, regions.js buildAsync)
@@ -1080,6 +1082,7 @@ export function* buildHamalayiSteps(scene, physics) {
   R.lhar = W(LHAR.x, LHAR.z);
   R.spawn = { ...R.landing };
   R.levels = { L0, L1, L3, L4, LB };
+  R.relief1512 = relief1512(terrain, { seed: 1602, clear: physicsClear(physics, ox, oz, terrain) });   // (STONE-1512: after every collider)
   R.saneSpot = (at) => hp1SaneSpot(physics, H, at, ox, oz, (x, z) => Math.abs(x - ox - LIFT.x) < 1.7 && Math.abs(z - oz - LIFT.z) < 1.5);   // (HAMA-POLISH-1: Game.applySave; null keeps the spot; the lift's platform kept)
   return R;
 }

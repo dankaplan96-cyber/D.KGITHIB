@@ -21,6 +21,8 @@ import { buildStatue } from './statue.js';
 import { buildCliffRocks, stoneColumnGeometry, plateauStonesGeometry, ROCKS_OLD, rockFootColliders } from './cliffs.js';
 import { setLod, LOD_DETAIL, setLodDetail, BATCH, LodBatch, mergeGeos } from './kit.js';
 import { ST1412, KEY154 } from './stone1412.js';   // (STONE-1412: ORDER-154's ground relief; ?stone1412=old: none)
+import { ST1512, tones1512 } from './stone1512.js';   // (STONE-1512: Citadel's gaps and the new ground's tones; ?stone1512=old)
+import { setRelief1512 } from './ground1512.js';
 import { geo613 } from './props613.js';
 import { culledToo } from '../engine/viewinst.js';
 import { mergeStatic } from '../engine/merge.js';
@@ -1123,7 +1125,7 @@ export function* buildWorldSteps(parentScene) {
   yield 'textures';
   const grid = buildHeightGrid(TERRAIN_SIZE, TERRAIN_SEGS);
   yield 'heights';
-  const terrain = new Terrain({ size: TERRAIN_SIZE, segs: TERRAIN_SEGS, cx: ISLAND.cx, cz: ISLAND.cz, heightFn: grid.at, colorFn: islandColor, splatFn: islandSplat, edgeFn: islandEdge, textures: { ...TX, rock: TX.cliff, ...quietRock(TX.cliff, 'citadel') }, ground1412: ST1412 });   // (STONE-1412: the soft grass/soil band and the ground's detail, terrain.js)   // (LAWN-EDGES: edgeFn; QUIET-ROCK: the wild ground's flat rock (WA-12) the quiet granite, in the cliff tile's colour)
+  const terrain = new Terrain({ size: TERRAIN_SIZE, segs: TERRAIN_SEGS, cx: ISLAND.cx, cz: ISLAND.cz, heightFn: grid.at, colorFn: islandColor, splatFn: islandSplat, edgeFn: islandEdge, textures: { ...TX, rock: TX.cliff, ...quietRock(TX.cliff, 'citadel') }, ground1412: ST1412, ground1512: ST1512 ? tones1512('citadel') : null });   // (STONE-1412: the soft grass/soil band and the ground's detail, terrain.js)   // (LAWN-EDGES: edgeFn; QUIET-ROCK: the wild ground's flat rock (WA-12) the quiet granite, in the cliff tile's colour)
   tintGrid = null;
   scene.add(terrain.mesh);
   const physics = new Physics(terrain);
@@ -1446,6 +1448,7 @@ export function* buildWorldSteps(parentScene) {
     // (STONE-1412: the ground's relief, ORDER-154's pieces, none on Low: a preset that thins the grass draws none of it)
     for (const T of W.lodTiles) if (T.small) T.hi.count = T.hi.userData.g1412 && LOD_DETAIL.small < 1 ? 0 : Math.max(1, Math.round(T.n * LOD_DETAIL.small));
     W.terrain?.setGround1412?.(LOD_DETAIL.small >= 1);   // (STONE-1412: the ground's detail, not on Low; terrain.js)
+    setRelief1512(LOD_DETAIL.small >= 1);   // (STONE-1512: the islands' relief, not on Low; ground1512.js; the terrains' detail through the same uniform)
     for (const P of W.smallPools) P.dirty = true;
     fillPools();
     for (const T of W.lodTiles) if (!T.small) setLod(T, T.near);

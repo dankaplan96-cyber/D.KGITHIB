@@ -15,6 +15,7 @@ import { Batch, tm, pm, lathe, boxUV, tint, cached } from './kit.js';
 import { stepMat } from '../engine/textures.js';
 import { kitFlight1412 } from './kitsteps1412.js';   // (STONE-1412: the steps from ORDER-153's stone family; ?stone1412=old)
 import { mat613 } from './props613.js';
+import { ST1512 } from './stone1512.js';   // (STONE-1512: the quoins in the stone family's light tone; ?stone1512=old)
 
 export const LH = {
   HW: 2.2, CH: 0.5,    // the shaft: half-width and the corners' cut (corner points 2.78 m from the axis)
@@ -22,7 +23,8 @@ export const LH = {
   H: 10.8,             // the gallery floor (MAP-ORIG: was 15.25; LBA2's tower, seen and measured from its island's objects, is a
                        // 7.3 m shaft, a 3.3 m upper stage and a 4 m head: 14.6 m to the finial; ours was 19 m and read as a slim tower)
   DOOR_Y: 0.3,         // the sill, on the footing
-  WHITE: '#f2f5ff', GREY: '#dcdde0', GREY_D: '#b4b6bc',   // (tints over the textures: the plaster's cream drawn to white, the dressed stone's warm grey to grey)
+  WHITE: '#f2f5ff', GREY: '#dcdde0', GREY_D: '#b4b6bc',
+  QUOIN: '#fff3dc', QUOIN_L: '#fffaf0',   // (STONE-1512: the quoins' tints)   // (tints over the textures: the plaster's cream drawn to white, the dressed stone's warm grey to grey)
 };
 // the annex on the door's side: x ±hw, from inside the tower to its front face (z1); its walls' top under the lean-to
 export const LH_ANNEX = { hw: 1.45, z0: 1.9, z1: 3.15, top: 3.9 };
@@ -124,12 +126,15 @@ export function buildLighthouse(grp, lampMat) {
   //      alternate courses, long and short, as LBA2's dressed corners)
   const S0 = LH.DOOR_Y, S1 = 8.0;
   BC.add(white(octRing(HW, CH, S0, S1, 'main', 2.2)), plaster);
-  BC.add(grey(octRing(HW, CH, S0, S1, 'corner', 1.8)), ashlar);
+  // (STONE-1512, the owner's "black quoins": the corners and their blocks in the town's light dressed stone, warm, a
+  //  course in three a shade lighter; ?stone1512=old: the cool greys)
+  const Q0 = ST1512 ? LH.QUOIN : LH.GREY, Q1 = ST1512 ? LH.QUOIN_L : '#e8e9ec';
+  BC.add(grey(octRing(HW, CH, S0, S1, 'corner', 1.8), Q0), ashlar);
   // (a block on each cut corner every course, 6 cm proud; every other course a block on each main face beside it, so
   //  the corners read long and short up the tower)
   const cl = CH * Math.SQRT2, SP = octPts(HW, CH);
   for (let k = 0, y = S0 + 0.05; y + 0.42 < S1 - 0.05; k++, y += 0.46) {
-    const c = k % 3 ? LH.GREY : '#e8e9ec';
+    const c = k % 3 ? Q0 : Q1;
     for (let q = 0; q < 4; q++) {
       const ang = Math.PI / 4 + q * Math.PI / 2, r = (HW - CH / 2) * Math.SQRT2 + 0.01;
       BN.add(grey(bx(cl + 0.02, 0.4, 0.1, 1.8), c), ashlar, Math.sin(ang) * r, y + 0.2, Math.cos(ang) * r, 0, ang, 0);

@@ -70,6 +70,8 @@ import {
 import { parapetWalls } from '../engine/sweep318.js';   // (SWEEP-318: a parapet's corners)
 import { geo613, mat613, geo142b, piece142Slot } from './props613.js';
 import { N142B } from './nature142.js';   // (NATURE-142 part 2: ?nature142b=old)   // (PROPS-613: ORDER-130's cacti and the dig's buckets; ?props130=old: the code-built ones. NATURE-142 part 2: geo142b, the shrubs and palms)
+import { ST1512, tones1512 } from './stone1512.js';   // (STONE-1512: the new ground in this island's tones; ?stone1512=old)
+import { relief1512, physicsClear } from './ground1512.js';
 import { KEY141 } from './vehicles141.js';   // (VEHICLES-141: the project ferry at the pier; ?vehicles141=old: the code-built one)
 
 export const DESERT = { x: 3400, z: 0 };
@@ -703,7 +705,7 @@ export function* buildDesertSteps(scene, physics) {
   // --- ground
   const R0 = {};
   const ground = groundGrid();
-  const terrain = new Terrain({ size: SIZE, segs: SEGS, tile: Math.ceil(SEGS / 2), squares: BATCH.on ? 25 : 0, heightFn: ground.at, colorFn, splatFn, textures: { ...TX, rock: TX.cliff, ...quietRock(TX.cliff, 'desert'), cobble: TX.concrete } });   // (QUIET-ROCK: the outcrops' flat rock the quiet granite, in the cliff tile's colour)
+  const terrain = new Terrain({ size: SIZE, segs: SEGS, tile: Math.ceil(SEGS / 2), squares: BATCH.on ? 25 : 0, heightFn: ground.at, colorFn, splatFn, textures: { ...TX, rock: TX.cliff, ...quietRock(TX.cliff, 'desert'), cobble: TX.concrete }, ground1512: ST1512 ? tones1512('desert') : null });   // (QUIET-ROCK: the outcrops' flat rock the quiet granite, in the cliff tile's colour)
   R0.trapFixes = ground.fixed; R0.pits3 = ground.pits3;   // (DESERT-POLISH-3: the stray pools found, [x, z, points, kept])
   group.add(terrain.mesh);
   physics.terrain.addPatch(terrain, ox, oz);
@@ -2106,6 +2108,7 @@ export function* buildDesertSteps(scene, physics) {
   R.plaza = W(VILLAGE.x, VILLAGE.z);
   R.oasisEdge = W(OASIS.x + OASIS.r + 1.6, OASIS.z + 2.0);
   R.digTerraceY = [BASE, BASE - 1.6, BASE - 3.2, BASE - 4.8];
+  R.relief1512 = relief1512(terrain, { seed: 1601, clear: physicsClear(physics, ox, oz, terrain) });   // (STONE-1512: after every collider)
   return R;
 }
 // (the whole build at once: a step at a time, without pauses)

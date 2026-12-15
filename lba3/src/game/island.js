@@ -42,6 +42,7 @@ import { CP16 } from './ch1416polish.js';   // (CH1416-POLISH: the station yard'
 import { DENSE512 } from './dense512.js';   // (DENSE-512: the harbour pictogram post's job went to the lane's HARBOUR board)
 import { ST1412, TONE1412 } from './stone1412.js';   // (STONE-1412: one stone family, one tone per role; ?stone1412=old)
 import { kitFlight1412 } from './kitsteps1412.js';
+import { ST1512 } from './stone1512.js';   // (STONE-1512: the promenade flight's sides in the walls' stone; ?stone1512=old)
 
 // ================================================================== layout
 // Everything that the vegetation scatter must keep clear of (world.js asks
@@ -3591,6 +3592,15 @@ function buildFlatTown(W, root) {
     // (STONE-1412: drawn from ORDER-153's step, one long tread a step under a light nosing, climbing to -x; the colliders below as before)
     const kitProm = kitFlight1412(B, mat613(), { dir: [-1, 0], width: depth, bottom: TOWN_FLAT - base, steps: Array.from({ length: S.n }, (_, i) => ({ front: [S.xa - i * tr, (S.zN + S.zS) / 2], tread: tr, top: TOWN_FLAT + (i + 1) * rise, rise })) });
     if (!kitProm) B.add(extrude(sh, depth, TILE.stone), step, S.xa, TOWN_FLAT - base, S.zS, 0, Math.PI, 0);
+    // (STONE-1512, the owner's gap "the flight's dark side seen from the promenade's top": the kit's steps show their dark
+    //  bodies' flanks, one near-black stepped face in the sea wall's shadow. Each side faced, 1.2 cm out, with the walls'
+    //  own masonry (the shaded walls' material, lifted as they are) following the treads: a stair built in the wall's
+    //  stone. Drawn only, no thickness to walk into; the colliders below as before)
+    else if (ST1512) {
+      const mir = new THREE.Shape(sh.getPoints().map((p) => new THREE.Vector2(-p.x, p.y)));
+      B.add(cached('promFlankN', () => boxUV(new THREE.ShapeGeometry(sh), WALL_TILE)), rubS, S.xa, TOWN_FLAT - base, S.zN - 0.012, 0, Math.PI, 0);
+      B.add(cached('promFlankS', () => boxUV(new THREE.ShapeGeometry(mir), WALL_TILE)), rubS, S.xa, TOWN_FLAT - base, S.zS + 0.012);
+    }
     for (let i = 0; i < S.n; i++) physics.add({ type: 'box', x: S.xa - (i + 0.5) * tr, z: (S.zN + S.zS) / 2, hw: tr / 2, hd: depth / 2, rot: 0, top: TOWN_FLAT + (i + 1) * rise, seeThrough: true });
   }
   // the square's plaza: its steps, stone rings round it, each from under the street to its tread (world.js plaza walks
