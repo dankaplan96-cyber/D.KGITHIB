@@ -279,7 +279,7 @@ export function buildSpaceport(root, physics, W) {
   { const m = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 1.2), new THREE.MeshStandardMaterial({ map: departuresTex(), emissive: '#ffffff', emissiveMap: departuresTex(), emissiveIntensity: 0.35, roughness: 0.75 }));
     m.position.set(fx(-1, 0.085), Y + 1.78, fz(-1, BU)); m.rotation.y = fry(-1); g.add(m); }
   const B = { x: T.x0, z: fz(-1, BU), read: { x: T.x0 - 0.55, z: BRIDGE.z - BRIDGE.hw - 0.25 } };
-  W.signs.push({ x: B.read.x, z: B.read.z, key: 'port_board' });
+  W.signs.push({ x: B.read.x, z: B.read.z, key: 'port_board', face: { x: B.x, z: B.z } });   // (face: SIGNREAD-1412, main.js)
   wall(T.x0, T.x1, T.z0, T.z1, Y + th + 0.3, { camSkip: true });
   // the play camera rises over the terminal and its dome rather than look through them, as LBA2's camera does over
   // scenery (VP-10, src/engine/occlude.js): the block to its roof slab, the dome by its lathe profile (no spire)

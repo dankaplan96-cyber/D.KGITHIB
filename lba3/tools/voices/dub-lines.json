@@ -5923,5 +5923,1328 @@
    "file": "src/game/townreact613.js",
    "why": "MAGIC-1: any resident Twinsen creeps up behind in Discreet mode"
   }
+ ],
+ "narratorAbout": "NARRATOR-1412 (the owner, 15.12): narrator[] lists the signs, notice boards, notes and locked-door texts read aloud in the Dino-Fly's voice (speaker dinofly, manifest entries marked narr; voice.js narrOf plays them for a line in a narration box or in Twinsen's). Each has its chapter for the packs. Twinsen keeps his own files for the keys he read before, for ?narrator=old. The list, and what stays on Twinsen, are in docs/lba-maturity/NARRATOR-1412.md.",
+ "narrator": [
+  {
+   "key": "bh_book",
+   "ch": "balances"
+  },
+  {
+   "key": "bh_book2",
+   "ch": "balances"
+  },
+  {
+   "key": "bh_card",
+   "ch": "balances"
+  },
+  {
+   "key": "bh_crates",
+   "ch": "balances"
+  },
+  {
+   "key": "bh_crates_held",
+   "ch": "balances"
+  },
+  {
+   "key": "bl_board_read",
+   "ch": "ballastra"
+  },
+  {
+   "key": "bl_drawings",
+   "ch": "ballastra"
+  },
+  {
+   "key": "bl_plan_read",
+   "ch": "ballastra"
+  },
+  {
+   "key": "bl_plates",
+   "ch": "ballastra"
+  },
+  {
+   "key": "bl_sign",
+   "ch": "ballastra"
+  },
+  {
+   "key": "bl_door_stuck",
+   "ch": "ballastra"
+  },
+  {
+   "key": "wk_bay2",
+   "ch": "survey"
+  },
+  {
+   "key": "wk_bell_tied",
+   "ch": "survey"
+  },
+  {
+   "key": "wk_board",
+   "ch": "survey"
+  },
+  {
+   "key": "wk_board2",
+   "ch": "survey"
+  },
+  {
+   "key": "wk_card",
+   "ch": "survey"
+  },
+  {
+   "key": "wk_ledger",
+   "ch": "survey"
+  },
+  {
+   "key": "c17_ev_card1",
+   "ch": "home"
+  },
+  {
+   "key": "c17_ev_card2",
+   "ch": "home"
+  },
+  {
+   "key": "c17_ev_bk_tides",
+   "ch": "home"
+  },
+  {
+   "key": "c17_ev_bk_stones",
+   "ch": "home"
+  },
+  {
+   "key": "c17_ev_bk_locks",
+   "ch": "home"
+  },
+  {
+   "key": "c17_ev_file1",
+   "ch": "home"
+  },
+  {
+   "key": "c17_ev_file2",
+   "ch": "home"
+  },
+  {
+   "key": "c17_ev_file3",
+   "ch": "home"
+  },
+  {
+   "key": "c17_letter",
+   "ch": "home"
+  },
+  {
+   "key": "c1_gate_form",
+   "ch": "well"
+  },
+  {
+   "key": "tm_gate_shut",
+   "ch": "well"
+  },
+  {
+   "key": "port_grounded",
+   "ch": "well"
+  },
+  {
+   "key": "port_board",
+   "ch": "well"
+  },
+  {
+   "key": "port_board_evac",
+   "ch": "well"
+  },
+  {
+   "key": "zt_board",
+   "ch": "well"
+  },
+  {
+   "key": "zt_board_council",
+   "ch": "well"
+  },
+  {
+   "key": "c8_farm_sign",
+   "ch": "evacuation"
+  },
+  {
+   "key": "cn_cab_2",
+   "ch": "council"
+  },
+  {
+   "key": "cn_order_0",
+   "ch": "council"
+  },
+  {
+   "key": "cn_order_1",
+   "ch": "council"
+  },
+  {
+   "key": "cn_order_2",
+   "ch": "council"
+  },
+  {
+   "key": "e613_yard",
+   "ch": "dig"
+  },
+  {
+   "key": "hs_cellplaque1",
+   "ch": "well"
+  },
+  {
+   "key": "hs_plaque1",
+   "ch": "well"
+  },
+  {
+   "key": "hs_notes1",
+   "ch": "well"
+  },
+  {
+   "key": "hs_notes2",
+   "ch": "well"
+  },
+  {
+   "key": "hs_notes3",
+   "ch": "well"
+  },
+  {
+   "key": "vk_hs_pic",
+   "ch": "well"
+  },
+  {
+   "key": "vk_hs_pic2",
+   "ch": "well"
+  },
+  {
+   "key": "kc_mill_shut",
+   "ch": "well"
+  },
+  {
+   "key": "kc_fort_locked",
+   "ch": "well"
+  },
+  {
+   "key": "kc_pump_locked",
+   "ch": "well"
+  },
+  {
+   "key": "kc_goat_locked",
+   "ch": "well"
+  },
+  {
+   "key": "mb179_case",
+   "ch": "well"
+  },
+  {
+   "key": "mb179_case_empty",
+   "ch": "well"
+  },
+  {
+   "key": "mb179_tunic",
+   "ch": "well"
+  },
+  {
+   "key": "p68_hq_gate_shut",
+   "ch": "evacuation"
+  },
+  {
+   "key": "p68_hq_ord1",
+   "ch": "evacuation"
+  },
+  {
+   "key": "p68_hq_ord2",
+   "ch": "evacuation"
+  },
+  {
+   "key": "p68_hq_ord3",
+   "ch": "evacuation"
+  },
+  {
+   "key": "p68_hq_ord4",
+   "ch": "evacuation"
+  },
+  {
+   "key": "p68_hq_ord5",
+   "ch": "evacuation"
+  },
+  {
+   "key": "pr_fort",
+   "ch": "well"
+  },
+  {
+   "key": "sh_door_evac",
+   "ch": "well"
+  },
+  {
+   "key": "sh_door_sign",
+   "ch": "well"
+  },
+  {
+   "key": "sh_gdoor_sign",
+   "ch": "well"
+  },
+  {
+   "key": "sh_ph_closed",
+   "ch": "well"
+  },
+  {
+   "key": "sh_tk_closed",
+   "ch": "well"
+  },
+  {
+   "key": "th_crateA",
+   "ch": "throttle"
+  },
+  {
+   "key": "th_crateB1",
+   "ch": "throttle"
+  },
+  {
+   "key": "th_crateB2",
+   "ch": "throttle"
+  },
+  {
+   "key": "th_crateC",
+   "ch": "throttle"
+  },
+  {
+   "key": "th_label",
+   "ch": "throttle"
+  },
+  {
+   "key": "th_note",
+   "ch": "throttle"
+  },
+  {
+   "key": "th_reg",
+   "ch": "throttle"
+  },
+  {
+   "key": "vk_poster",
+   "ch": "well"
+  },
+  {
+   "key": "cs_board_square_dry",
+   "ch": "well"
+  },
+  {
+   "key": "cs_board_square_hot",
+   "ch": "well"
+  },
+  {
+   "key": "cs_board_square_mid",
+   "ch": "well"
+  },
+  {
+   "key": "cs_board_square_evac",
+   "ch": "well"
+  },
+  {
+   "key": "cs_board_square_late",
+   "ch": "well"
+  },
+  {
+   "key": "cs_board_square_home",
+   "ch": "well"
+  },
+  {
+   "key": "cs_board_lane_dry",
+   "ch": "well"
+  },
+  {
+   "key": "cs_board_lane_hot",
+   "ch": "well"
+  },
+  {
+   "key": "cs_board_lane_mid",
+   "ch": "well"
+  },
+  {
+   "key": "cs_board_lane_evac",
+   "ch": "well"
+  },
+  {
+   "key": "cs_board_lane_late",
+   "ch": "well"
+  },
+  {
+   "key": "cs_board_lane_home",
+   "ch": "well"
+  },
+  {
+   "key": "cs_info_town",
+   "ch": "well"
+  },
+  {
+   "key": "cs_info_port",
+   "ch": "well"
+  },
+  {
+   "key": "cs_cart_flour",
+   "ch": "well"
+  },
+  {
+   "key": "cs_cart_quay",
+   "ch": "well"
+  },
+  {
+   "key": "cs_cart_port",
+   "ch": "well"
+  },
+  {
+   "key": "cs_cart_port_g",
+   "ch": "well"
+  },
+  {
+   "key": "cs_shed_doran",
+   "ch": "well"
+  },
+  {
+   "key": "cs_shed_harbour",
+   "ch": "well"
+  },
+  {
+   "key": "w_door_shut",
+   "ch": "well"
+  },
+  {
+   "key": "w_door_nbr",
+   "ch": "well"
+  },
+  {
+   "key": "w_door_stone",
+   "ch": "well"
+  },
+  {
+   "key": "w_door_pink",
+   "ch": "well"
+  },
+  {
+   "key": "w_door_water",
+   "ch": "well"
+  },
+  {
+   "key": "w_door_water_dry",
+   "ch": "well"
+  },
+  {
+   "key": "w_door_water_back",
+   "ch": "well"
+  },
+  {
+   "key": "w_door_water_evac",
+   "ch": "well"
+  },
+  {
+   "key": "w_door_water_late",
+   "ch": "well"
+  },
+  {
+   "key": "w_door_plateau",
+   "ch": "well"
+  },
+  {
+   "key": "w_door_passageN",
+   "ch": "well"
+  },
+  {
+   "key": "w_door_passageS",
+   "ch": "well"
+  },
+  {
+   "key": "w_door_bl_row",
+   "ch": "well"
+  },
+  {
+   "key": "w_door_bl_terrace",
+   "ch": "well"
+  },
+  {
+   "key": "w_door_bl_plaza",
+   "ch": "well"
+  },
+  {
+   "key": "w_door_bl_splitter",
+   "ch": "well"
+  },
+  {
+   "key": "w_door_bl_hut",
+   "ch": "well"
+  },
+  {
+   "key": "w_door_st_control",
+   "ch": "well"
+  },
+  {
+   "key": "w_door_st_office",
+   "ch": "well"
+  },
+  {
+   "key": "w_door_e202_bulkhead",
+   "ch": "well"
+  },
+  {
+   "key": "w_door_tralu_gate",
+   "ch": "well"
+  },
+  {
+   "key": "w_door_asylum_breach",
+   "ch": "well"
+  },
+  {
+   "key": "w_door_otrbar_back",
+   "ch": "well"
+  },
+  {
+   "key": "w_door_p68_envoy_door",
+   "ch": "well"
+  },
+  {
+   "key": "w_door_c3_core",
+   "ch": "shell"
+  },
+  {
+   "key": "w_sign_town",
+   "ch": "well"
+  },
+  {
+   "key": "w_sign_harbour",
+   "ch": "well"
+  },
+  {
+   "key": "w_sign_lighthouse",
+   "ch": "well"
+  },
+  {
+   "key": "w_sign_cliffs",
+   "ch": "well"
+  },
+  {
+   "key": "w_sign_depot",
+   "ch": "well"
+  },
+  {
+   "key": "w_sign_yard",
+   "ch": "well"
+  },
+  {
+   "key": "w_sign_station",
+   "ch": "well"
+  },
+  {
+   "key": "w_sign_pipe",
+   "ch": "well"
+  },
+  {
+   "key": "w_sign_orchard",
+   "ch": "well"
+  },
+  {
+   "key": "w_plate_tavern",
+   "ch": "well"
+  },
+  {
+   "key": "w_plate_bazoo",
+   "ch": "well"
+  },
+  {
+   "key": "w_plate_pharmacy",
+   "ch": "well"
+  },
+  {
+   "key": "w_plate_cschool",
+   "ch": "well"
+  },
+  {
+   "key": "w_plate_ticket",
+   "ch": "well"
+  },
+  {
+   "key": "w_plate_baggage",
+   "ch": "well"
+  },
+  {
+   "key": "zo_plate",
+   "ch": "dig"
+  },
+  {
+   "key": "dl_bu_tours",
+   "ch": "pass"
+  },
+  {
+   "key": "dl_bu_plate",
+   "ch": "pass"
+  },
+  {
+   "key": "dl_bu_plate_after",
+   "ch": "pass"
+  },
+  {
+   "key": "dl_bu_plate_evac",
+   "ch": "pass"
+  },
+  {
+   "key": "dl_bu_plate_net",
+   "ch": "pass"
+  },
+  {
+   "key": "dl_bu_plate_home",
+   "ch": "pass"
+  },
+  {
+   "key": "dl_bu_billboard",
+   "ch": "pass"
+  },
+  {
+   "key": "dl_bu_nolanding",
+   "ch": "pass"
+  },
+  {
+   "key": "dl_portludo",
+   "ch": "pass"
+  },
+  {
+   "key": "dl_bar73",
+   "ch": "pass"
+  },
+  {
+   "key": "dl_tickets73",
+   "ch": "pass"
+  },
+  {
+   "key": "dl_hacienda",
+   "ch": "pass"
+  },
+  {
+   "key": "dl_kesh",
+   "ch": "pass"
+  },
+  {
+   "key": "dl_post_dry",
+   "ch": "pass"
+  },
+  {
+   "key": "dl_post_wet",
+   "ch": "pass"
+  },
+  {
+   "key": "dl_post_steam",
+   "ch": "pass"
+  },
+  {
+   "key": "dl_post",
+   "ch": "pass"
+  },
+  {
+   "key": "dl_post_net",
+   "ch": "pass"
+  },
+  {
+   "key": "dl_post_home",
+   "ch": "pass"
+  },
+  {
+   "key": "dl_survey_dry",
+   "ch": "pass"
+  },
+  {
+   "key": "dl_survey_wet",
+   "ch": "pass"
+  },
+  {
+   "key": "dl_survey_steam",
+   "ch": "pass"
+  },
+  {
+   "key": "dl_survey",
+   "ch": "pass"
+  },
+  {
+   "key": "dl_survey_net",
+   "ch": "pass"
+  },
+  {
+   "key": "dl_survey_home",
+   "ch": "pass"
+  },
+  {
+   "key": "dl_school",
+   "ch": "pass"
+  },
+  {
+   "key": "dl_school_lit",
+   "ch": "pass"
+  },
+  {
+   "key": "dl_board_dry",
+   "ch": "pass"
+  },
+  {
+   "key": "dl_board_wet",
+   "ch": "pass"
+  },
+  {
+   "key": "dl_board_steam",
+   "ch": "pass"
+  },
+  {
+   "key": "dl_board",
+   "ch": "pass"
+  },
+  {
+   "key": "dl_board_net",
+   "ch": "pass"
+  },
+  {
+   "key": "dl_board_home",
+   "ch": "pass"
+  },
+  {
+   "key": "dl_diagram",
+   "ch": "pass"
+  },
+  {
+   "key": "dl_cafe",
+   "ch": "pass"
+  },
+  {
+   "key": "dl_cafe_dry",
+   "ch": "pass"
+  },
+  {
+   "key": "dl_cafe_wet",
+   "ch": "pass"
+  },
+  {
+   "key": "dl_cafe_steam",
+   "ch": "pass"
+  },
+  {
+   "key": "dl_bazaar",
+   "ch": "pass"
+  },
+  {
+   "key": "dl_bazaar_dry",
+   "ch": "pass"
+  },
+  {
+   "key": "dl_bazaar_wet",
+   "ch": "pass"
+  },
+  {
+   "key": "dl_kiosk",
+   "ch": "pass"
+  },
+  {
+   "key": "dl_kiosk3_dry",
+   "ch": "pass"
+  },
+  {
+   "key": "dl_kiosk3_wet",
+   "ch": "pass"
+  },
+  {
+   "key": "dl_kiosk3_steam",
+   "ch": "pass"
+  },
+  {
+   "key": "dl_kiosk3",
+   "ch": "pass"
+  },
+  {
+   "key": "dl_kiosk3_home",
+   "ch": "pass"
+  },
+  {
+   "key": "dl_lighthouse",
+   "ch": "pass"
+  },
+  {
+   "key": "dl_pearl",
+   "ch": "pass"
+  },
+  {
+   "key": "dl_well",
+   "ch": "pass"
+  },
+  {
+   "key": "dl_baldnote",
+   "ch": "pass"
+  },
+  {
+   "key": "dl_hatch",
+   "ch": "pass"
+  },
+  {
+   "key": "dl_hatch_steam",
+   "ch": "pass"
+  },
+  {
+   "key": "dl_hatch_after",
+   "ch": "pass"
+  },
+  {
+   "key": "dp1_board",
+   "ch": "pass"
+  },
+  {
+   "key": "bu_map",
+   "ch": "dig"
+  },
+  {
+   "key": "bu_chalk",
+   "ch": "dig"
+  },
+  {
+   "key": "bu_table",
+   "ch": "dig"
+  },
+  {
+   "key": "il_board",
+   "ch": "zeelich"
+  },
+  {
+   "key": "il_board_crisis",
+   "ch": "zeelich"
+  },
+  {
+   "key": "il_board_after",
+   "ch": "zeelich"
+  },
+  {
+   "key": "il_board_light",
+   "ch": "zeelich"
+  },
+  {
+   "key": "il_board_hives",
+   "ch": "zeelich"
+  },
+  {
+   "key": "il_board_bell",
+   "ch": "zeelich"
+  },
+  {
+   "key": "il_boardSign",
+   "ch": "zeelich"
+  },
+  {
+   "key": "il_boardSign_crisis",
+   "ch": "zeelich"
+  },
+  {
+   "key": "il_boardSign_after",
+   "ch": "zeelich"
+  },
+  {
+   "key": "il_liftTower",
+   "ch": "zeelich"
+  },
+  {
+   "key": "il_liftTower_after",
+   "ch": "zeelich"
+  },
+  {
+   "key": "ih_shut_storm",
+   "ch": "dig"
+  },
+  {
+   "key": "ihx_pump",
+   "ch": "dig"
+  },
+  {
+   "key": "ihx_cell",
+   "ch": "dig"
+  },
+  {
+   "key": "d73_guest",
+   "ch": "dig"
+  },
+  {
+   "key": "d73_baldino",
+   "ch": "dig"
+  },
+  {
+   "key": "t6_lectern_1",
+   "ch": "home"
+  },
+  {
+   "key": "t6_lectern_2",
+   "ch": "home"
+  },
+  {
+   "key": "t6_lectern_watch",
+   "ch": "home"
+  },
+  {
+   "key": "t6_lectern_hotel",
+   "ch": "home"
+  },
+  {
+   "key": "t6_lectern_hall",
+   "ch": "home"
+  },
+  {
+   "key": "t6_lectern_cave",
+   "ch": "home"
+  },
+  {
+   "key": "t6_lectern_all",
+   "ch": "home"
+  },
+  {
+   "key": "t6_lectern_end",
+   "ch": "home"
+  },
+  {
+   "key": "t6_door_shut",
+   "ch": "home"
+  },
+  {
+   "key": "t6_hotel_look",
+   "ch": "home"
+  },
+  {
+   "key": "t6_hall_find",
+   "ch": "home"
+  },
+  {
+   "key": "w8q_slate",
+   "ch": "zeelich"
+  },
+  {
+   "key": "w8n_board",
+   "ch": "zeelich"
+  },
+  {
+   "key": "w8n_stall",
+   "ch": "zeelich"
+  },
+  {
+   "key": "w8n_none",
+   "ch": "zeelich"
+  },
+  {
+   "key": "w8h_light",
+   "ch": "zeelich"
+  },
+  {
+   "key": "w8h_beacon",
+   "ch": "zeelich"
+  },
+  {
+   "key": "w8h_bell",
+   "ch": "zeelich"
+  },
+  {
+   "key": "w8h_jaspa",
+   "ch": "zeelich"
+  },
+  {
+   "key": "w8h_way",
+   "ch": "zeelich"
+  },
+  {
+   "key": "w8h_pack",
+   "ch": "zeelich"
+  },
+  {
+   "key": "w8h_gaze",
+   "ch": "zeelich"
+  },
+  {
+   "key": "w8h_heat",
+   "ch": "zeelich"
+  },
+  {
+   "key": "w8h_store",
+   "ch": "zeelich"
+  },
+  {
+   "key": "w8h_kite",
+   "ch": "zeelich"
+  },
+  {
+   "key": "w8h_ferry",
+   "ch": "zeelich"
+  },
+  {
+   "key": "w8h_tali",
+   "ch": "zeelich"
+  },
+  {
+   "key": "w8h_card",
+   "ch": "zeelich"
+  },
+  {
+   "key": "w8h_lift",
+   "ch": "zeelich"
+  },
+  {
+   "key": "w8h_blow",
+   "ch": "zeelich"
+  },
+  {
+   "key": "w8h_matto",
+   "ch": "zeelich"
+  },
+  {
+   "key": "w8h_boat",
+   "ch": "zeelich"
+  },
+  {
+   "key": "w8h_letters",
+   "ch": "zeelich"
+  },
+  {
+   "key": "w8h_raph",
+   "ch": "zeelich"
+  },
+  {
+   "key": "w8h_cistern",
+   "ch": "zeelich"
+  },
+  {
+   "key": "w8h_breath",
+   "ch": "zeelich"
+  },
+  {
+   "key": "w8h_pippa",
+   "ch": "zeelich"
+  },
+  {
+   "key": "w8h_sail",
+   "ch": "zeelich"
+  },
+  {
+   "key": "w8h_waker",
+   "ch": "zeelich"
+  },
+  {
+   "key": "w8h_brix",
+   "ch": "zeelich"
+  },
+  {
+   "key": "w5n_list_head",
+   "ch": "dig"
+  },
+  {
+   "key": "w5n_list_lance",
+   "ch": "dig"
+  },
+  {
+   "key": "w5n_list_flask",
+   "ch": "dig"
+  },
+  {
+   "key": "w5n_list_pack",
+   "ch": "dig"
+  },
+  {
+   "key": "a_jet_sign",
+   "ch": "project"
+  },
+  {
+   "key": "a_conch_note",
+   "ch": "project"
+  },
+  {
+   "key": "a_jet_note",
+   "ch": "project"
+  },
+  {
+   "key": "e2_set_note2",
+   "ch": "project"
+  },
+  {
+   "key": "e2_tube_note",
+   "ch": "project"
+  },
+  {
+   "key": "a_adit_sign",
+   "ch": "project"
+  },
+  {
+   "key": "a_case_away",
+   "ch": "project"
+  },
+  {
+   "key": "a_jet_tin",
+   "ch": "project"
+  },
+  {
+   "key": "e2b_dtin_kashes",
+   "ch": "project"
+  },
+  {
+   "key": "ct_plate_again",
+   "ch": "project"
+  },
+  {
+   "key": "ct_kiosk_locked",
+   "ch": "well"
+  },
+  {
+   "key": "dp_bridge",
+   "ch": "shell"
+  },
+  {
+   "key": "dp_bridge_home",
+   "ch": "shell"
+  },
+  {
+   "key": "dp_shutter",
+   "ch": "shell"
+  },
+  {
+   "key": "dx_far_locker1",
+   "ch": "dig"
+  },
+  {
+   "key": "dx_store_ledger1",
+   "ch": "dig"
+  },
+  {
+   "key": "dx_store_ledger2",
+   "ch": "dig"
+  },
+  {
+   "key": "dx_store_shut",
+   "ch": "dig"
+  },
+  {
+   "key": "dx_hatch_note",
+   "ch": "dig"
+  },
+  {
+   "key": "dx_pack_note",
+   "ch": "dig"
+  },
+  {
+   "key": "dx_way_words",
+   "ch": "dig"
+  },
+  {
+   "key": "e2b_canal_sign",
+   "ch": "project"
+  },
+  {
+   "key": "hl_obs_home",
+   "ch": "home"
+  },
+  {
+   "key": "hl_obs_pass",
+   "ch": "pass"
+  },
+  {
+   "key": "hl_notice_camp",
+   "ch": "pass"
+  },
+  {
+   "key": "hl_notice_home",
+   "ch": "home"
+  },
+  {
+   "key": "hl_notice_mend",
+   "ch": "pass"
+  },
+  {
+   "key": "hl_notice_pack",
+   "ch": "pass"
+  },
+  {
+   "key": "hs_door_locked",
+   "ch": "well"
+  },
+  {
+   "key": "ih_knartas_44_37",
+   "ch": "home"
+  },
+  {
+   "key": "ih_knartas_9_32",
+   "ch": "home"
+  },
+  {
+   "key": "kc_mill_locked",
+   "ch": "well"
+  },
+  {
+   "key": "kc_mill_tin",
+   "ch": "well"
+  },
+  {
+   "key": "kc_pump_plate",
+   "ch": "well"
+  },
+  {
+   "key": "kc_fort_shelter",
+   "ch": "well"
+  },
+  {
+   "key": "l_meter_1",
+   "ch": "project"
+  },
+  {
+   "key": "lf_board_closed",
+   "ch": "zeelich"
+  },
+  {
+   "key": "lf_board_closed2",
+   "ch": "zeelich"
+  },
+  {
+   "key": "lf_board_mill",
+   "ch": "zeelich"
+  },
+  {
+   "key": "lf_board_open",
+   "ch": "zeelich"
+  },
+  {
+   "key": "lf_board_tea",
+   "ch": "zeelich"
+  },
+  {
+   "key": "lf_hut_plate",
+   "ch": "zeelich"
+  },
+  {
+   "key": "ow_look_bell",
+   "ch": "dig"
+  },
+  {
+   "key": "ow_look_board",
+   "ch": "dig"
+  },
+  {
+   "key": "ow_look_board_c3",
+   "ch": "dig"
+  },
+  {
+   "key": "p182_line_note",
+   "ch": "project"
+  },
+  {
+   "key": "pp_lh_dark",
+   "ch": "dig"
+  },
+  {
+   "key": "pp_lh_lit",
+   "ch": "dig"
+  },
+  {
+   "key": "pp_plaque",
+   "ch": "dig"
+  },
+  {
+   "key": "pp_s28_after",
+   "ch": "dig"
+  },
+  {
+   "key": "pp_s28_board",
+   "ch": "dig"
+  },
+  {
+   "key": "pr_locked",
+   "ch": "well"
+  },
+  {
+   "key": "c4_dallan_note",
+   "ch": "dig"
+  },
+  {
+   "key": "c6_heat_locked",
+   "ch": "pass"
+  },
+  {
+   "key": "dt_keypad_dark",
+   "ch": "dig"
+  },
+  {
+   "key": "s231_locker1",
+   "ch": "home"
+  },
+  {
+   "key": "sw_gdoor_shut",
+   "ch": "well"
+  },
+  {
+   "key": "tyl_board",
+   "ch": "zeelich"
+  },
+  {
+   "key": "w4r_card",
+   "ch": "project"
+  },
+  {
+   "key": "w4r_card_again",
+   "ch": "project"
+  },
+  {
+   "key": "w5c_door_shut",
+   "ch": "dig"
+  },
+  {
+   "key": "w7m_back_shut",
+   "ch": "evacuation"
+  },
+  {
+   "key": "w7m_tag",
+   "ch": "evacuation"
+  },
+  {
+   "key": "w7m_tag_again",
+   "ch": "evacuation"
+  },
+  {
+   "key": "w_tw_tag",
+   "ch": "zeelich"
+  },
+  {
+   "key": "w_kettle2",
+   "ch": "zeelich"
+  },
+  {
+   "key": "zd67_north",
+   "ch": "zeelich"
+  },
+  {
+   "key": "zd67_south",
+   "ch": "zeelich"
+  },
+  {
+   "key": "zh_closed_council",
+   "ch": "council"
+  },
+  {
+   "key": "zh_closed_depot",
+   "ch": "zeelich"
+  },
+  {
+   "key": "zh_closed_hut",
+   "ch": "zeelich"
+  },
+  {
+   "key": "zh_closed_mill",
+   "ch": "zeelich"
+  },
+  {
+   "key": "zh_closed_mill_old",
+   "ch": "zeelich"
+  },
+  {
+   "key": "zh_nara_slate",
+   "ch": "zeelich"
+  },
+  {
+   "key": "zt_cistern",
+   "ch": "zeelich"
+  },
+  {
+   "key": "zt_works_sign",
+   "ch": "zeelich"
+  },
+  {
+   "key": "w5n_list_none",
+   "ch": "dig"
+  },
+  {
+   "key": "w5n_list_done",
+   "ch": "dig"
+  }
  ]
 }

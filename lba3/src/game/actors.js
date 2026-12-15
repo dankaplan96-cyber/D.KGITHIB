@@ -536,7 +536,7 @@ export class Hero extends Actor {
       } else if (beh === 'normal') {
         // (PAD-1412: the pad's A in Normal is the hop alone, no talk and no search — B does those, in every behaviour)
         if (PAD1412 && input.padAction) { if (this.onGround) this.act('action', 0.58); }
-        else if (!g.tryInteract() && this.onGround) this.hop();
+        else if (!g.tryInteract('action') && this.onGround) this.hop();   // (SIGNREAD-1412: Space does not read a sign: main.js)
       }
     }
     // (the interact key also searches a container in any behaviour, as LBA2's action key does: OBJECT.CPP ActionNormal)
