@@ -21,11 +21,11 @@ for n in names:
 sheet = Image.new('RGB', (pad + 2 * (W + pad), head + len(rows) * (H + head + pad)), (24, 26, 30))
 d = ImageDraw.Draw(sheet)
 d.text((pad, 4), 'FLOW-1512 (FLOW-613 wave 7): before (?flow1512=old) | after (default). Automated runtime only (SwiftShader), staged states', fill=(255, 220, 120), font=font)
-# the crop box for the lock's bar: around the frame's middle, where the play camera keeps him (1280x720 source)
-CROP = (480, 200, 800, 380)
+# the crop box for the lock's bar: around him at its grip (the 'Lift' prompt below him; 1280x720 source)
+CROP = (500, 400, 780, 610)
 for i, (n, kind) in enumerate(rows):
     y = head + i * (H + head + pad)
-    d.text((pad, y + 4), n[:-4] + (' (3x crop of the middle)' if kind else ''), fill=(230, 230, 230), font=font)
+    d.text((pad, y + 4), n[:-4] + (' (crop: the lock and its bar)' if kind else ''), fill=(230, 230, 230), font=font)
     for j, dirp in enumerate((B, A)):
         p = os.path.join(dirp, n)
         x = pad + j * (W + pad)

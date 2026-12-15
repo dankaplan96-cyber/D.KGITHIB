@@ -232,13 +232,14 @@ if (!ONLY || ONLY === 'B') {
     const idle = () => { for (let i = 0; i < 60 && (h.steer || h.actT > 0); i++) game.step(0.25); P.settle(); };
     const ask0 = [String(game.story.cur.objective()).includes('Give Irsa the strip'), game.story.cur.markers().length];   // (BENCHASK-613: the talk is named, a star on her)
     P.talk('zl_irsa', { run: true }); const asked = !!f.zt_irsa2; ask0.push(game.story.cur.markers().length);
-    P.use(L.crank.x, L.crank.z, { near: 0.9, kind: 'zt_crank' }); idle(); game.step(3.4); P.settle(); const wrong = !f.zt_bench;
-    // (CLOSEUP-613 wave 1: E at the dial or the crank opens one close-up, the dial and Crank; from the crank's side the
-    //  crank's prompt opened it with Crank picked, and P.use's one press cranked again: the dial stayed at 0 and B8/B9
-    //  failed since. part 0: the dial, picked in the close-up, as a player would. FLOW-1512: a test repair, no game change)
+    // (CLOSEUP-613 wave 1: E at the dial or the crank opens one close-up, the dial (part 0) and Crank (1, the action).
+    //  Opened at the crank it picked the dial all the same (the screen kept its pick among the parts), so P.use's one
+    //  press at the crank turned the dial: 1, two turns 0, the last crank turned it again, and B8/B9 failed since.
+    //  FLOW-1512 picks Crank there (zeelift.js benchCloseup); part 1 here picks it on either side of ?flow1512=old)
+    P.use(L.crank.x, L.crank.z, { near: 0.9, kind: 'zt_crank', part: 1 }); idle(); game.step(3.4); P.settle(); const wrong = !f.zt_bench;
     for (let k = 0; k < 2; k++) { P.use(L.dial.x, L.dial.z, { near: 0.9, kind: 'zt_dial', part: 0 }); idle(); }
     const dial = LT.dial;
-    P.use(L.crank.x, L.crank.z, { near: 0.9, kind: 'zt_crank' }); idle(); for (let i = 0; i < 60 && !f.zt_bench; i++) { game.step(0.25); P.settle(); }
+    P.use(L.crank.x, L.crank.z, { near: 0.9, kind: 'zt_crank', part: 1 }); idle(); for (let i = 0; i < 60 && !f.zt_bench; i++) { game.step(0.25); P.settle(); }
     return [asked, wrong, dial, !!f.zt_bench, game.story.items().some((i) => i.id === 'pstrip'), ...ask0];
   }), (v) => v[0] && v[1] && v[2] === 2 && v[3] && v[4] === false && v[5] === true && v[6] === 1 && v[7] === 0);
   await shot('B8-bench');

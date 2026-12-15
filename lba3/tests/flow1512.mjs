@@ -10,6 +10,7 @@
 //   G  chapter 15, the galleries: the pillars, then the third heart by the mirror
 //   C  chapter 16's last act (the Core) (story/answer.js): the branch's cock, the lock, the signal; the knocks seen: the cock jolts on
 //      her two as on the shell's three, the lock's bar on every knock while it is the step
+//   Z  chapter 3, Irsa's bench (story/zeelift.js): E at the crank opens the close-up with Crank picked, not the dial
 // Run: SERVE=1 node tests/flow1512.mjs   (QS='&flow1512=old': the same states; the generic hint as before, no solution
 // tier; the cock jolts on the shell's three only, the bar never)
 // Automated runtime only (SwiftShader): staged states (flags set, chapters jumped to, rooms entered by G.enterRoom), the
@@ -112,14 +113,19 @@ const d = await ev(() => {
   r.B = D.valves.find((v) => v.id === 'B'); r.B = r.B ? [+r.B.x.toFixed(2), +r.B.z.toFixed(2)] : null;
   return r;
 });
-await pic('3-ch11-valves-journal');
+await pic('3-ch15-valves-journal');
 await ev(() => U.shut());
 if (!OLD) {
   check('D1 the diagram unread: read it (marked)', d.room === 'c3deep' && d.diag?.id === 'c3:diagram' && d.diag.sol === 'f1512_c3_diag_sol' && !!d.diag.mark, d.diag);
   check('D2 the stair hoisted: the orange ring on the gantry, marked; the solution the ball at it', d.ladder?.id === 'c3:ladder' && JSON.stringify(d.ladder.mark) === JSON.stringify(d.sw) && d.jl.l3.some((x) => /orange ring/.test(x) && /magic ball/.test(x)), { h: d.ladder, j: d.jl, sw: d.sw });
   check('D3 the steam: watch the damper (her first answer); then the knocker: knock twice, then wait', d.listen?.id === 'sh:listen' && d.knock?.id === 'sh:knock' && d.jk.l3.some((x) => /knock twice/.test(x)), { l: d.listen, k: d.knock, j: d.jk });
   check('D4 the valves (the drain found open): shut B first, then open A and C; the mark on B', d.valves?.id === 'c3:valves' && JSON.stringify(d.valves.mark) === JSON.stringify(d.B) && d.jv.l3.some((x) => /Shut valve B/.test(x) && /open A and C/.test(x)), { h: d.valves, j: d.jv, B: d.B });
-} else check('D0 old: the generic hint on every deep step, no solution tier', [d.diag, d.ladder, d.listen, d.knock].every((h) => !h || gen(h)) && !d.jl.solBtn && !d.jk.solBtn, d);
+} else {
+  // (the old side's generic hint carries a solution only while a timed nudge's stuck condition holds: reported, not required)
+  const hs = [d.diag, d.ladder, d.listen, d.knock, d.valves];
+  check('D0 old: the generic hint on every deep step (no step of its own)', hs.every((h) => !h || /^gen:/.test(h.id)),
+    { ids: hs.map((h) => h && h.id.slice(0, 60)), sols: hs.map((h) => h && h.sol), solBtn: [d.jl.solBtn, d.jk.solBtn, d.jv.solBtn] });
+}
 
 // ============================================================ G: chapter 15, the galleries
 const gl = await ev(() => {
@@ -129,7 +135,7 @@ const gl = await ev(() => {
   f.c3_pillar0 = true; f.c3_pillar1 = true; G.story.cur.applyRooms(); G.updateObjective(); r.m = U.hint(); r.j = U.journal(true);
   return r;
 });
-await pic('4-ch11-gallery-mirror-journal');
+await pic('4-ch15-gallery-mirror-journal');
 await ev(() => U.shut());
 if (!OLD) check('G1 the galleries: the pillars (a ball at a heart); with the two lit, the third by the mirror from the middle stone\'s plate',
   gl.room === 'c3gallery' && gl.p?.id === 'c3:pillars' && gl.m?.id === 'c3:mirror' && !!gl.m.mark && gl.j.l3.some((x) => /middle stone's plate/.test(x)), gl);
@@ -151,7 +157,7 @@ const c = await ev(() => {
   return r;
 });
 await ev(() => U.journal(true));
-await pic('5-ch12-lock-journal');
+await pic('5-ch16-lock-journal');
 // the bar at a knock: he stands at the lock's grip, the frame taken just after her first knock (the old side: still)
 await ev(() => {
   const G = game, C = G.rooms.c3core, sh = G.story._sh, g = C.lock.grip, h = G.hero; U.shut();
@@ -159,7 +165,7 @@ await ev(() => {
   for (let i = 0; i < 30; i++) G.step(0.05);
   const want = 1.25 + 0.06, p = sh.phase(); G.step(((want - p) % 3.6 + 3.6) % 3.6);
 });
-await pic('6-ch12-lock-bar-at-knock');
+await pic('6-ch16-lock-bar-at-knock');
 const c2 = await ev(() => {
   const G = game, f = G.flags, C = G.rooms.c3core, r = {};
   let slams = 0; const s0 = C.lock.slam.bind(C.lock); C.lock.slam = () => { slams++; s0(); };
@@ -177,6 +183,18 @@ if (!OLD) {
 } else {
   check('C0 old: the cock jolts on the shell\'s three only, the bar never; the generic hint, no solution', c.kicks === 3 && c.slams === 0 && gen(c.branch) && gen(c.lock), c);
 }
+// ============================================================ Z: chapter 3, Irsa's bench: E at the crank opens the close-up with Crank picked
+// (staged: the close-up opened by the thread's own call for the crank's prompt; one E pressed in it as a player would)
+const z = await ev(() => {
+  const G = game, r = { key: U.to('zeelich', { zt_irsa2: true }) };
+  try { G.regions.ensure?.('zeelich', 'test'); } catch (e) { r.ensure = String(e); }
+  const LT = G.story.cur.lift; r.dial0 = LT.dial;
+  LT.benchCloseup(true); r.open = !!G.closeup613; r.opened = G.closeup613?.opened;
+  P.cu(); P.cuClose(); U.run(4); r.dial1 = LT.dial; r.closed = !G.closeup613;
+  return r;
+});
+if (!OLD) check('Z1 chapter 3, the bench: E at the crank opens the close-up with Crank picked; E there cranks (the dial stays)', z.key === 'zeelich' && z.open && z.opened === 1 && z.dial1 === z.dial0 && z.closed, z);
+else check('Z0 old: opened at the crank, the dial is picked; E there turns the dial', z.open && z.opened === 0 && z.dial1 === (z.dial0 + 1) % 3, z);
 check('no page errors', errs.length === 0, errs);
 await browser.close();
 done();
