@@ -9,6 +9,7 @@ import { geo613, mat613 } from './props613.js';
 import { KEY154 } from './stone1412.js';
 import { ST1512 } from './stone1512.js';
 import { rng } from '../engine/math.js';
+import { texMean } from '../engine/terrain.js';
 
 const RELIEF = new Set();
 let SHOW = true;
@@ -89,11 +90,22 @@ export function relief1512(terrain, { seed = 1512, clear = () => true, n = {}, t
   if (pebbles) for (const [px, pz, r] of pts) {
     if (why.pebbles >= cap.pebbles) break;
     if (r > 0.25) continue;
-    const v = at(px, pz); if (!v || v[0] > -1.0 || v[1] < 0.7 || v[4] > 0.05 || v[6] > 0.05) continue;
+    const v = at(px, pz); if (!v || v[0] > -1.0 || v[1] < 0.7 || v[4] > 0.05 || v[3] > 0.08 || v[6] > 0.05) continue;   // (not on sand or snow)
     if (terrain.slopeAt(px, pz) > 0.3 || !clear(px, pz, 0.3)) continue;
     const a = R() * 6.28; pebM[why.pebbles % 2].push(lay(H, px - Math.cos(a) * 0.2, pz - Math.sin(a) * 0.2, px + Math.cos(a) * 0.2, pz + Math.sin(a) * 0.2, 0.4, 0.2)); why.pebbles++;
   }
-  // one geometry: every piece's triangles in place, the kit's colours
+  // the kit's colours were made for Citadel's grass and earth: its green and its brown taken to this island's (the tiles'
+  // means times the terrain's vertex colour along the line, linear light), each channel within 0.25–2.5×
+  const CA = A.color?.array, vc = (x, z) => { const T = tri(x, z); if (!T || !CA) return [1, 1, 1]; const [p, q, r, wp, wq, wr] = T; return [0, 1, 2].map((c) => CA[p * 3 + c] * wp + CA[q * 3 + c] * wq + CA[r * 3 + c] * wr); };
+  const vsum = [0, 0, 0]; let vn = 0;
+  for (const m of lipM) { const e = new THREE.Vector3().setFromMatrixPosition(m), c = vc(e.x, e.z); for (let k = 0; k < 3; k++) vsum[k] += c[k]; vn++; }
+  const vcol = vn ? vsum.map((v) => v / vn) : [1, 1, 1], mg = texMean(terrain.tex?.grass), md = texMean(terrain.tex?.dirt);
+  const isG = (r, g, b) => g > r * 1.08 && g >= b;
+  const kitMean = (geos, want) => { const s = [0, 0, 0]; let n = 0; for (const g of geos) { const C = g?.attributes.color; if (!C) continue; for (let i = 0; i < C.count; i++) { const c = [C.getX(i), C.getY(i), C.getZ(i)]; if (isG(...c) === want) { s[0] += c[0]; s[1] += c[1]; s[2] += c[2]; n++; } } } return n ? s.map((v) => v / n) : null; };
+  const ratio = (t, k) => (t && k ? [0, 1, 2].map((c) => Math.min(2.5, Math.max(0.25, (t[c] * vcol[c]) / Math.max(1e-4, k[c])))) : [1, 1, 1]);
+  const kG = ratio(mg, kitMean([G.edge, G.tuftL, G.tuftT], true)), kD = ratio(md, kitMean([G.edge], false));
+  const kP = Math.min(1, Math.sqrt((kD[0] + kD[1] + kD[2]) / 3)), KP = [kP, kP, kP];   // (the pebbles: the kit's grey, darker on a darker earth)
+  // one geometry: every piece's triangles in place, its colours as above
   const parts = [];
   const tuftG = G.tuftL && G.tuftT ? [G.tuftL, G.tuftT] : [];
   for (const m of lipM) parts.push([G.edge, m]);
@@ -110,7 +122,8 @@ export function relief1512(terrain, { seed = 1512, clear = () => true, n = {}, t
     for (let i = 0; i < P.count; i++) {
       v3.fromBufferAttribute(P, i).applyMatrix4(m); pos.set([v3.x, v3.y, v3.z], (o + i) * 3);
       if (Nn) { v3.fromBufferAttribute(Nn, i).applyMatrix3(nm).normalize(); nrm.set([v3.x, v3.y, v3.z], (o + i) * 3); }
-      if (C) col.set([C.getX(i), C.getY(i), C.getZ(i)], (o + i) * 3); else col.set([1, 1, 1], (o + i) * 3);
+      if (C) { const r = C.getX(i), gg = C.getY(i), bb = C.getZ(i), K = g === G.peb[0] || g === G.peb[1] ? KP : g !== G.edge || isG(r, gg, bb) ? kG : kD;   // (a tuft: all of it as the grass)
+        col.set(K ? [r * K[0], gg * K[1], bb * K[2]] : [r, gg, bb], (o + i) * 3); } else col.set([1, 1, 1], (o + i) * 3);
     }
     if (g.index) for (let k = 0; k < g.index.count; k++) idx[oi++] = g.index.getX(k) + o; else for (let k = 0; k < P.count; k++) idx[oi++] = o + k;
     o += P.count;
@@ -126,7 +139,7 @@ export function relief1512(terrain, { seed = 1512, clear = () => true, n = {}, t
   mesh.userData.g1512 = true;
   terrain.mesh.parent?.add(mesh);
   RELIEF.add(mesh);
-  return { ...why, ms: +(performance.now() - t0).toFixed(1), tris: idx.length / 3 };
+  return { ...why, ms: +(performance.now() - t0).toFixed(1), tris: idx.length / 3, kG: kG.map((v) => +v.toFixed(2)), kD: kD.map((v) => +v.toFixed(2)) };
 }
 
 // a keep-out from the island's colliders (in the world, the terrain's own x, z plus ox, oz): nothing under or against a

@@ -23,8 +23,8 @@ export const LH = {
   H: 10.8,             // the gallery floor (MAP-ORIG: was 15.25; LBA2's tower, seen and measured from its island's objects, is a
                        // 7.3 m shaft, a 3.3 m upper stage and a 4 m head: 14.6 m to the finial; ours was 19 m and read as a slim tower)
   DOOR_Y: 0.3,         // the sill, on the footing
-  WHITE: '#f2f5ff', GREY: '#dcdde0', GREY_D: '#b4b6bc',
-  QUOIN: '#fff3dc', QUOIN_L: '#fffaf0',   // (STONE-1512: the quoins' tints)   // (tints over the textures: the plaster's cream drawn to white, the dressed stone's warm grey to grey)
+  WHITE: '#f2f5ff', GREY: '#dcdde0', GREY_D: '#b4b6bc',   // (tints over the textures: the plaster's cream drawn to white, the dressed stone's warm grey to grey)
+  QUOIN: [1.5, 1.38, 1.16], QUOIN_L: [1.66, 1.54, 1.32],   // (STONE-1512: the quoins' tints, linear, over 1: the dressed stone's tile lifted to the town's light warm stone)
 };
 // the annex on the door's side: x ±hw, from inside the tower to its front face (z1); its walls' top under the lean-to
 export const LH_ANNEX = { hw: 1.45, z0: 1.9, z1: 3.15, top: 3.9 };
@@ -128,7 +128,7 @@ export function buildLighthouse(grp, lampMat) {
   BC.add(white(octRing(HW, CH, S0, S1, 'main', 2.2)), plaster);
   // (STONE-1512, the owner's "black quoins": the corners and their blocks in the town's light dressed stone, warm, a
   //  course in three a shade lighter; ?stone1512=old: the cool greys)
-  const Q0 = ST1512 ? LH.QUOIN : LH.GREY, Q1 = ST1512 ? LH.QUOIN_L : '#e8e9ec';
+  const Q0 = ST1512 ? new THREE.Color().setRGB(...LH.QUOIN) : LH.GREY, Q1 = ST1512 ? new THREE.Color().setRGB(...LH.QUOIN_L) : '#e8e9ec';
   BC.add(grey(octRing(HW, CH, S0, S1, 'corner', 1.8), Q0), ashlar);
   // (a block on each cut corner every course, 6 cm proud; every other course a block on each main face beside it, so
   //  the corners read long and short up the tower)

@@ -19,12 +19,10 @@ export const groundLevel = (citadel = false) => (ST1512 ? 2 : citadel && ST1412 
 //   band   1: the soft grass/earth band drawn on Low too (Citadel, as approved); 0: only with the detail (not on Low)
 //   rock   a hue for the natural rock (the cliff tile's faces and the flat rock), its brightness kept; null: as it is
 export const TONES1512 = {
-  citadel: { grass: [1, 1, 1, 1], earth: [1, 1, 0.06, 1], stone: [1.42, 1.34, 1.2, 0.03], band: 1, rock: [1.06, 1.0, 0.86] },
-  // the desert: its sand untouched (the shader's sand); the tracks' earth in patches with grain and pale sandy stones,
-  // the oasis's grass ring as Citadel's
-  desert: { grass: [1, 1, 1, 1], earth: [0.8, 1, 0.05, 1], stone: [1.36, 1.3, 1.14, 0.03], band: 0, rock: null },
-  // the Hamalayi: no grass; the trodden ways' earth with grain and grey stones, a little colder
-  hamalayi: { grass: [1, 1, 1, 1], earth: [0.8, 1, 0.07, 1], stone: [1.3, 1.31, 1.34, 0.02], band: 0, rock: null },
+  citadel: { grass: [1, 1, 1, 1], earth: [1, 1, 0.06, 1], stone: [1.42, 1.34, 1.2, 0.03], band: 1, rock: [1.09, 1.0, 0.82] },
+  // (not the desert nor the Hamalayi: their ground is the sand tile (the Hamalayi's snow drawn in it) with no grass/earth
+  //  line to soften and almost no earth; with these tones on, under 0.4 % of their pixels moved at the views measured,
+  //  so they keep the plain splat and no relief)
   // the isles and Principal Island: their own grass and earth tiles and colours, Citadel's detail
   p68: { grass: [1, 1, 1, 1], earth: [1, 1, 0.06, 1], stone: [1.42, 1.34, 1.2, 0.03], band: 0, rock: null },
   isle: { grass: [1, 1, 1, 1], earth: [1, 1, 0.06, 1], stone: [1.42, 1.34, 1.2, 0.03], band: 0, rock: null },

@@ -467,7 +467,7 @@ function islandTextures(T) {
       }
       if (ok) stones.push([px, py, rx * o.grow, ry * o.grow, r() * 0.6 - 0.3, r()]);
     }
-    LAYOUT[key] = { kind: 'rubble', N, stones };   // (WALL-NORMALS: the same stones, for the height map)
+    LAYOUT[key] = { kind: 'rubble', N, stones, ...(o.warm ? { laid: true } : {}) };   // (WALL-NORMALS: the same stones, for the height map; STONE-1512: `laid`, below)
     for (const [px, py, rx, ry, rot, tone] of stones) {
       const base = o.base + tone * o.span;   // (GFX-LOOK-2: was 120 + 70: with the darker mortar, a black heap from afar)
       wrap(N, (ox, oy) => {
@@ -791,7 +791,9 @@ function heightCanvas(L) {
     for (const [px, py, rx, ry, rot] of L.stones) wrap(N, (ox, oy) => {
       x.save(); x.translate(px + ox, py + oy); x.rotate(rot); x.scale(rx, ry);
       const g = x.createRadialGradient(0, 0, 0, 0, 0, 1);
-      g.addColorStop(0, '#fff'); g.addColorStop(0.6, '#e0e0e0'); g.addColorStop(0.88, '#a8a8a8'); g.addColorStop(1, '#6c6c6c');
+      // (STONE-1512, `laid`: the houses' rubble a laid stone's flat face with a soft arris, not a pebble's dome)
+      if (L.laid) { g.addColorStop(0, '#fff'); g.addColorStop(0.72, '#f6f6f6'); g.addColorStop(0.92, '#cfcfcf'); g.addColorStop(1, '#9c9c9c'); }
+      else { g.addColorStop(0, '#fff'); g.addColorStop(0.6, '#e0e0e0'); g.addColorStop(0.88, '#a8a8a8'); g.addColorStop(1, '#6c6c6c'); }
       x.fillStyle = g; x.beginPath(); x.arc(0, 0, 1, 0, 7); x.fill();
       x.restore();
     });
@@ -830,7 +832,7 @@ function normalTexture(name) {
   const [c, x] = canvas(N), img = x.createImageData(N, N), D = img.data;
   // (the user's look, 23.11 pictures: about 4× the first try — readable along a sunlit face up close, quiet from the
   //  play camera, the wall's mean brightness within 2–4 % of before)
-  const k = (L.kind === 'rubble' ? 9.6 : L.kind === 'ribs' ? 3.2 : L.kind === 'blocks2' ? 6.0 : 8.0) * WALLNORM.str;   // (the dressed stone a little gentler: its many small trims, and the desert's bright walls)   // (the ribs: 16 px a rib, already steep)
+  const k = (L.laid ? 6.4 : L.kind === 'rubble' ? 9.6 : L.kind === 'ribs' ? 3.2 : L.kind === 'blocks2' ? 6.0 : 8.0) * WALLNORM.str;   // (the dressed stone a little gentler: its many small trims, and the desert's bright walls)   // (the ribs: 16 px a rib, already steep)
   for (let y = 0; y < N; y++) for (let xx = 0; xx < N; xx++) {
     const dx = (h(xx + 1, y) - h(xx - 1, y)) * 0.5 * k, dy = (h(xx, y + 1) - h(xx, y - 1)) * 0.5 * k;
     // (u along the canvas's x; v up the texture, the canvas's y downward: the normal's y is +dh/dy of the canvas)
@@ -845,7 +847,7 @@ function normalTexture(name) {
   // there and the sunlit side is as the normal map makes it. Low in the mortar, 1 on a stone's or block's face.
   {
     const [ca, xa] = canvas(N), ia = xa.createImageData(N, N), A = ia.data;
-    const aoMin = L.kind === 'blocks2' ? MO(0.7, 0.8) : MO(0.58, 0.7);   // (the dressed stone's joints: a softer shade)
+    const aoMin = L.laid ? 0.8 : L.kind === 'blocks2' ? MO(0.7, 0.8) : MO(0.58, 0.7);   // (STONE-1512: the laid rubble's joints a softer shade)   // (the dressed stone's joints: a softer shade)
     const lo = L.kind === 'rubble' ? 0.42 : L.kind === 'ribs' ? -0.4 : 0.68, hi = L.kind === 'rubble' ? 0.78 : L.kind === 'ribs' ? 0.9 : 0.86;   // (height: the mortar's, a face's; ribs: the troughs only a shade darker)
     for (let y = 0; y < N; y++) for (let xx = 0; xx < N; xx++) {
       const e = Math.min(1, Math.max(0, (h(xx, y) - lo) / (hi - lo))), v = aoMin + (1 - aoMin) * e * e * (3 - 2 * e);

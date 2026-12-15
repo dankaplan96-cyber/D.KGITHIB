@@ -1,7 +1,8 @@
 // STONE-1512 (src/game/stone1512.js; FEEDBACK-REGISTRY, docs/lba-maturity/STONE-1512.md): Citadel's open stone and
 // ground gaps, and STONE-1412's ground on the other outdoor islands on the same terrain shader, new against old
 // (`?stone1512=old`), two boots one after the other (one browser at a time), a new game at noon, the follow camera.
-//   KEYS    every touched terrain's program key: STONE-1512's ('-g1512-g1412') new; old: Citadel's '-g1412', the others none
+//   KEYS    every touched terrain's program key: STONE-1512's ('-g1512-g1412') new; old: Citadel's '-g1412', the others none;
+//           the desert and the Hamalayi (sand and snow, skipped) the same key old and new
 //   RELIEF  ORDER-154's pieces placed on the islands (new), none (old); hidden on Low, shown on Balanced
 //   LOW     the terrains' detail switch (one uniform for all) off on Low, on on Balanced
 //   SOLID   the colliders of Citadel and every touched island: the same count and the same boxes (those that stand
@@ -107,8 +108,10 @@ console.log('NEW', JSON.stringify({ ...N, heights: undefined, cols: undefined })
 
 // KEYS
 check('KEYS Citadel\'s terrain on STONE-1512\'s program new, STONE-1412\'s old', /-g1512-g1412$/.test(N.keys.citadel || '') && /-g1412$/.test(O.keys.citadel || '') && !/g1512/.test(O.keys.citadel || ''), { new: N.keys.citadel, old: O.keys.citadel });
-const touched = Object.keys(N.keys).filter((k) => k !== 'citadel' && N.keys[k]);
-check('KEYS every island\'s splat terrain on STONE-1512\'s program new, none of it old', touched.length >= 8 && touched.every((k) => /-g1512-g1412$/.test(N.keys[k]) && !/g1[45]12/.test(O.keys[k] || '')), Object.fromEntries(touched.map((k) => [k, [N.keys[k], O.keys[k]]])));
+const SKIP = ['desert', 'hamalayi'];   // (their ground is sand and snow: left on the plain splat, stone1512.js)
+const touched = Object.keys(N.keys).filter((k) => k !== 'citadel' && !SKIP.includes(k) && N.keys[k]);
+check('KEYS every isle\'s and Principal Island\'s splat terrain on STONE-1512\'s program new, none of it old', touched.length >= 8 && touched.every((k) => /-g1512-g1412$/.test(N.keys[k]) && !/g1[45]12/.test(O.keys[k] || '')), Object.fromEntries(touched.map((k) => [k, [N.keys[k], O.keys[k]]])));
+check('KEYS the desert and the Hamalayi unchanged (the same program key, old and new; no relief)', SKIP.every((k) => N.keys[k] && N.keys[k] === O.keys[k] && !N.relief[k]), Object.fromEntries(SKIP.map((k) => [k, [N.keys[k], O.keys[k], N.relief[k]]])));
 // RELIEF
 const rel = Object.entries(N.relief).filter(([, v]) => v && v.lips + v.pebbles + v.tufts > 0);
 check('RELIEF ORDER-154\'s pieces placed on the islands (new), none (old)', rel.length >= 3 && Object.values(O.relief).every((v) => !v), { new: Object.fromEntries(rel.map(([k, v]) => [k, [v.lips, v.tufts, v.pebbles, v.tris, v.ms]])), old: O.relief });

@@ -15,6 +15,7 @@ for (const mode of MODES) {
   const tag = mode ? mode.replace(/[^a-z0-9]+/gi, '-') : 'new';
   const { browser, context, page } = await launch({ width: 1280, height: 720 });
   page.setDefaultTimeout(1800000);
+  page.on('pageerror', (e) => { console.log('PAGEERR', e.message, (e.stack || '').split('\n')[1]); process.exit(2); });
   await context.addInitScript((q) => { try { localStorage.setItem('sunshard_settings_v1', JSON.stringify({ quality: q, qPicked: true, qualityAuto: false, camera: 'follow' })); } catch {} }, Q);
   const ev = (f, a) => page.evaluate(f, a);
   await open(page, '?nocine' + (mode ? '&' + mode : ''));
@@ -40,6 +41,7 @@ for (const mode of MODES) {
       for (let i = 0; i < 4; i++) { R.info.reset(); G.frame(1 / 30, true); calls = Math.max(calls, R.info.render.calls); tris = Math.max(tris, R.info.render.triangles); }
       R.info.autoReset = ar;
       const out = { room: G.room?.id || 'citadel', pos: [+h.pos.x.toFixed(1), +h.pos.y.toFixed(2), +h.pos.z.toFixed(1)], calls, tris, programs: R.info.programs.length };
+      const rl = v.room && G.rooms[v.room]?.relief1512; if (rl) out.relief = { lips: rl.lips, tufts: rl.tufts, pebbles: rl.pebbles, tris: rl.tris, kG: rl.kG, kD: rl.kD };
       if (v.pick) {
         const THREE = await import('three'), rc = new THREE.Raycaster(), cam = G.camera || G.renderer.camera, picks = [];
         const root = G.room ? G.room.group : G.scene;
@@ -54,6 +56,8 @@ for (const mode of MODES) {
       }
       return out;
     }, v);
+    // (the objective chip fades in and out on its own clock: hidden in every shot, old and new alike, so a sheet compares the world only)
+    if (process.env.CHIP !== '1') await page.evaluate(() => { for (const el of document.querySelectorAll('body *')) { if (el.children.length || !/^Check the well$/.test(el.textContent.trim())) continue; let c = el; while (c.parentElement && c.parentElement !== document.body && c.parentElement.getBoundingClientRect().width < 360) c = c.parentElement; c.style.visibility = 'hidden'; } });
     await page.screenshot({ path: `${OUT}/${tag}-${v.name}.png` });
     console.log('SHOT', tag, v.name, JSON.stringify(info));
   }

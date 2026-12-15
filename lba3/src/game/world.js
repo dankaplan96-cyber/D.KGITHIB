@@ -5,7 +5,7 @@ import { CP1 } from './citadelpolish1.js';   // (CITADEL-POLISH-1: the square's 
 import * as THREE from 'three';
 import { shuttleTraffic } from './shuttle.js';
 import { Dog, addDogs } from './dogs.js';
-import { Terrain } from '../engine/terrain.js';
+import { Terrain, rockHue } from '../engine/terrain.js';
 import { quietRock } from './quietrock.js';
 import { Physics, STUCK320_OLD, WALL_OPEN } from '../engine/physics.js';
 import { ZoneSystem } from '../engine/scripts.js';
@@ -1148,6 +1148,10 @@ export function* buildWorldSteps(parentScene) {
       [(x, z, y) => plateauStairAt(x, z, 0, y), [-90, -88, -78, -78]],   // (REVIEW-CITADEL-ART d: the steps up from the plateau's door, island.js; CAVE-STAIR: and a rock standing up through its landing)
     ],
   });
+  // (STONE-1512, the owner's gap "the violet rocks": the cliffs' fallen rocks and outcrops in the rock's hue of the terrain
+  //  (stone1512.js TONES1512 citadel.rock: the stone family's warm grey), their brightness kept; a material colour, folded
+  //  into the batch's vertices: no draw, no texture)
+  if (ST1512 && W_cliffs?.mesh) W_cliffs.mesh.material.color.setRGB(...rockHue(TX.cliff, tones1512('citadel').rock));
   const W = {
     terrain, physics, zones, H, POI, trapFixes: grid.trapped, givers: [],
     interactables: [], ballTargets: [], crates: [], updaters: [], lights: [], swayMats: [], TX, root: scene,
