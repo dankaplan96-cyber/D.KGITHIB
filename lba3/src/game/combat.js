@@ -26,6 +26,8 @@ const KEEP_AIM = 0.12, AIM_AHEAD = 0.17;
 // usually outlasts it. The press is now kept, as the attack button's always has been (COMBAT.buffer), and throws once
 // the arm is back and the ball is in hand; it never recalls. `?node308=old`: dropped, as before
 const NODE308_OLD = typeof location !== 'undefined' && /[?&]node308=old\b/.test(location.search);
+// LASSE-1512 (`?aimline=old`): the ball's guide while locked on (Targeting.guide); the same switch as actors.js AIMLINE
+const AIMLINE = typeof location === 'undefined' || !/[?&]aimline=old\b/.test(location.search);
 export const COMBAT = {
   buffer: 0.22,              // s an attack/dodge press is remembered
   comboWindow: 0.38,         // s after a move's recovery in which the next press continues the combo
@@ -332,6 +334,19 @@ export class Targeting {
         if (this.barFor !== t || this.barHp !== t.hp) this.drawBar(t);
       }
     }
+    if (AIMLINE) this.guide(aimDir);
+  }
+  // LASSE-1512: the ball's guide (MagicBall.preview) shows only while he aims. Holding the throw button: the charge draws
+  // it (HeroCombat.stepThrow). Locked on with the ball in hand and ready (the wind-up before a charge included): drawn
+  // here, once a frame, along the lock. Anything else (no lock, a strike, a dodge, the ball out, another weapon): hidden
+  guide(aimDir) {
+    const g = this.game, h = g.hero, c = h?.combat, B = g.ball;
+    if (!c || !B?.preview) return;
+    const T = c.throwing, charging = !!T && !T.released && !!T.charging;
+    const want = !charging && !!this.lock && !h.dead && h.hasBall && c.weapon === 'ball' && !c.move && !(c.dodgeT > 0) && !!aimDir &&
+      (B.state === 'idle' ? !T : B.state === 'inhand' && !!T && !T.released);
+    if (want) { B.preview(h, aimDir, false); this.guideOn = true; }
+    else if (this.guideOn) { this.guideOn = false; if (!charging) B.preview(null); }
   }
   drawBar(t) {
     const x = this.barCtx, f = clamp(t.hp / t.maxHp, 0, 1);
@@ -340,7 +355,7 @@ export class Targeting {
     x.fillStyle = f > 0.5 ? '#ffd23a' : f > 0.25 ? '#ff9a3a' : '#ff4a3a'; x.fillRect(3, 5, 122 * f, 6);
     this.barTex.needsUpdate = true; this.barFor = t; this.barHp = t.hp;
   }
-  hide() { this.marker.visible = false; this.bar.visible = false; }
+  hide() { this.marker.visible = false; this.bar.visible = false; if (AIMLINE) { this.guideOn = false; this.game.ball?.preview?.(null); } }
 }
 
 // ------------------------------------------------------------------ the hero's combat controller
