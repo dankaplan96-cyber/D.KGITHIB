@@ -2407,3 +2407,5 @@ no frame-time, fps or performance numbers.** Check and photograph:
 A short list with crops in `captures/look-158/`, `docs/lba-maturity/LOOK-158.md`; push `local/order-158`.
 
 **Paste line for the local agent (current):** "תעשה git pull של ccr-c1c2c4b9-dep6ed וקרא את 'Status 15.12' בסוף CLOUD_ORDERS.md. ORDER-157 (סלעים לסיטדל שנראים טוב מקרוב, בלנדר בלבד, בלי למקם), ואחריה ORDER-158 (בדיקת תמונות של גרסה 239 על ה-RTX עם השלט, רק אחרי שתופיע השורה 'Status: v239 candidate'). רק כשאני לא משחק."
+
+Status: v239 candidate b3f294329 (15.12, night; released to itch.io as v239 from the commit after it, which only adds this line and the checklist). ORDER-158 can start: serve this branch's head.
