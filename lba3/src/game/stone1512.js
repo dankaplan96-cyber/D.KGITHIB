@@ -27,6 +27,9 @@ export const TONES1512 = {
   //  so they keep the plain splat and no relief)
   // the isles and Principal Island: their own grass and earth tiles and colours, Citadel's detail
   p68: { grass: [1, 1, 1, 1], earth: [1, 1, 0.06, 1], stone: [1.42, 1.34, 1.2, 0.03], band: 0, rock: null, patch: [1, 1, 1, 0.75] },
-  isle: { grass: [1, 1, 1, 1], earth: [1, 1, 0.06, 1], stone: [1.42, 1.34, 1.2, 0.03], band: 0, rock: [1.09, 1.0, 0.82], patch: [1, 1, 1, 0.75] },
+  isle: { grass: [1, 1, 1, 1], earth: [1, 1, 0.06, 1], stone: [1.42, 1.34, 1.2, 0.03], band: 0, rock: null, patch: [1, 1, 1, 0.75] },
 };
+// (the Old Watch's lilac flat rock in the stone family's warm grey, as Citadel's; every other isle keeps its rock's own
+//  colour: Mosquibee's red cliffs, Under Celebration's dark path, Celebration's and the Platform's rock are their character)
+TONES1512.isle_oldwatch = { ...TONES1512.isle, rock: [1.09, 1.0, 0.82] };
 export const tones1512 = (place) => TONES1512[place] || (place.startsWith('isle_') ? TONES1512.isle : TONES1512.citadel);

@@ -2077,7 +2077,8 @@ function gridKerbs(W) {
   const hatch = (x, z) => Object.values(HATCHES).some((h) => { const r = h.S + (h.rails ? 0.7 : 0.3) + 0.2; return Math.abs(x - h.x) < r && Math.abs(z - h.z) < r; });
   // (P149: what stopped each run, for the tests: W.kerbStops [x, z, why, collider])
   const stops = [];
-  let why = '', by = null, nBridged = 0;
+  let why = '', by = null;
+  const bridgedAt = [];   // (STONE-1512: where a gap was laid through [x, z, m], for the tests)
   const ok = (x, z, nx, nz, ux = 0, uz = 0) => {
     why = ''; by = null;
     const h = H(x, z), parts = townPaveParts(x, z, h);
@@ -2122,7 +2123,7 @@ function gridKerbs(W) {
       let g0 = -1, soft = true, seen = false;
       for (let i = 0; i <= n; i++) {
         const x = ax + ux * i * st, z = az + uz * i * st, good = ok(x, z, nx, nz, ux, uz);
-        if (good) { if (g0 >= 0 && seen && soft && i - g0 <= 18) { nBridged++; for (let k = g0; k < i; k++) bridged.add(k); } g0 = -1; seen = true; soft = true; continue; }
+        if (good) { if (g0 >= 0 && seen && soft && i - g0 <= 18) { bridgedAt.push([+(ax + ux * g0 * st).toFixed(2), +(az + uz * g0 * st).toFixed(2), +((i - g0) * st).toFixed(2)]); for (let k = g0; k < i; k++) bridged.add(k); } g0 = -1; seen = true; soft = true; continue; }
         if (g0 < 0) g0 = i;
         if (why || hatch(x, z) || Math.abs(H(x - nx * 0.3, z - nz * 0.3) - H(x, z)) > 0.06) soft = false;
       }
@@ -2163,7 +2164,8 @@ function gridKerbs(W) {
     line(B.x0 - e, B.z0 - o, 1, 0, W2, 0, -1); line(B.x0 - e, B.z1 + o, 1, 0, W2, 0, 1);
     line(B.x0 - o, B.z0 - e, 0, 1, D2, -1, 0); line(B.x1 + o, B.z0 - e, 0, 1, D2, 1, 0);
   }
-  W.lawnEdges = { ...(W.lawnEdges || {}), kerbs: out.length, streetKerbs: (W.kerbStones || []).length, bridged1512: nBridged };
+  W.lawnEdges = { ...(W.lawnEdges || {}), kerbs: out.length, streetKerbs: (W.kerbStones || []).length, bridged1512: bridgedAt.length };
+  W.kerbBridged1512 = bridgedAt;
   W.kerbStops = stops.map(([x, z, w, c]) => ({ x: +x.toFixed(2), z: +z.toFixed(2), why: w, type: c?.type, cx: c?.x, cz: c?.z, r: c?.r ?? null, hw: c?.hw ?? null, hd: c?.hd ?? null, top: c ? +(c.top - H(x, z)).toFixed(2) : null, seeThrough: !!c?.seeThrough }));
   return out;
 }
