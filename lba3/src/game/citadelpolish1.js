@@ -82,7 +82,7 @@ export function buildCitadelPolish1(root, W) {
     const door = h.front.find((e) => e.kind === 'door'), far = lx > (door.x0 + door.x1) / 2 ? 0.45 : -0.45;
     const rx = h.x + c * (lx + far) + s * (lz + 0.9), rz = h.z - s * (lx + far) + c * (lz + 0.9);
     // (STONEDOOR: nearer the door's walk-in spot than this one, he is at the door, the way in: the plate does not answer)
-    W.signs.push({ x: rx, z: rz, key, plate: id, ...(STONEDOOR && h.door ? { door: { x: h.door.x, z: h.door.z } } : {}) });
+    W.signs.push({ x: rx, z: rz, key, plate: id, face: { x: wx, z: wz }, ...(STONEDOOR && h.door ? { door: { x: h.door.x, z: h.door.z } } : {}) });
     plates.push({ id, key, across, x: wx, y: y0 + PY, z: wz, ry: h.ry, lx, foot: y0 + PY - PH / 2 - 0.035, read: { x: rx, z: rz } });
   }
   W.cp1 = { plates };

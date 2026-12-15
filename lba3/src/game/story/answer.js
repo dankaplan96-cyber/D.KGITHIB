@@ -29,6 +29,7 @@ import { t } from '../i18n.js';
 import { handTo, touch, standFor } from './reach.js';
 import '../text/answer.js';
 import { PX612 } from '../px612.js';   // (PX-612 #2: Zoé's signal in the lighthouse's one order)
+import { FLOW1512 } from '../hint613.js';   // (FLOW-1512, FLOW-613 wave 7: the last act's knocks seen on the cock and the lock)
 
 // the knocking under the shell: the shell's three, her two (softer), a rest
 export const ANSWER = { cycle: 3.6, three: [0, 0.25, 0.5], two: [1.25, 1.5], len: 0.18, lift: [1.75, 3.45] };
@@ -111,6 +112,25 @@ export class ShellThread {
       if (!f.co_lock) return ch.goal('co_obj_lock');
       if (!f.co_signal) return ch.goal('co_obj_signal');
     }
+    return null;
+  }
+  // FLOW-1512 (FLOW-613 wave 7; chapter3.js hint() asks): the journal's Hint for the steam over the catwalk (her first
+  // answer, then the fitters' knocker) and for the last act's three (the branch's cock, the central lock's bar, the
+  // knocker on the main). Each: a reason, the place (marked), then the exact action
+  hint1512() {
+    const f = this.f, g = this.game, r = this.room();
+    const K = { k: g.hud?.key?.('interact') ?? 'E' }, at = (p) => (p && Number.isFinite(p.x) ? { x: p.x, z: p.z } : null);
+    if (this.shell() && r === 'c3deep' && f.c3_ladder && !f.c3_cooled && !f.sh_reply) {
+      const D = this.R('c3deep');
+      if (!f.sh_knock) return { id: 'sh:listen', dir: 'f1512_sh_listen_dir', place: 'f1512_sh_listen_pl', sol: 'f1512_sh_listen_sol', mark: at(D?.damper) };
+      return { id: 'sh:knock', dir: 'f1512_sh_knock_dir', place: 'f1512_sh_knock_pl', sol: ['f1512_sh_knock_sol', K], mark: at(D?.knocker) };
+    }
+    if (!this.act()) return null;
+    const C = this.R('c3core');
+    if (!f.co_branch) return { id: 'co:branch', dir: 'f1512_co_branch_dir', place: 'f1512_co_branch_pl', sol: ['f1512_co_branch_sol', K], mark: at(C?.branch) };
+    if (!f.co_vesk) return null;   // (Vesk walks to his key: a scene, nothing to do)
+    if (!f.co_lock) return { id: 'co:lock', dir: 'f1512_co_lock_dir', place: 'f1512_co_lock_pl', sol: ['f1512_co_lock_sol', K], mark: at(C?.lock?.grip) };
+    if (!f.co_signal) return { id: 'co:signal', dir: 'f1512_co_signal_dir', place: 'f1512_co_signal_pl', sol: ['f1512_co_signal_sol', K], mark: at(C?.coreKnocker) };
     return null;
   }
   journal() {
@@ -372,7 +392,15 @@ export class ShellThread {
     if (r === 'c3deep' && k === 'shell') this.deep(dt, crossed, play);
     if (r === 'c3core' && this.act()) {
       const C = this.R('c3core');
-      for (const kk of KNOCKS) if (crossed(kk.a) && !(kk.her === false && f.co_signal)) { g.audio.play(kk.her ? 'clunk' : 'pipeKnock', C.coreKnocker); if (!f.co_branch && !kk.her) C.branch.kick(); }
+      for (const kk of KNOCKS) if (crossed(kk.a) && !(kk.her === false && f.co_signal)) {
+        g.audio.play(kk.her ? 'clunk' : 'pipeKnock', C.coreKnocker);
+        if (!f.co_branch && !kk.her) C.branch.kick();
+        // (FLOW-1512, rule A: the knocks a step waits out were heard only. Her two jolt the cock too (a turn in them is
+        //  kicked back as well), and while the lock is the step its bar jolts with every knock: three, two, then still.
+        //  The stillness is when it lifts. ?flow1512=old: as before)
+        if (FLOW1512 && !f.co_branch && kk.her) C.branch.kick();
+        if (FLOW1512 && f.co_branch && f.co_vesk && !f.co_lock) C.lock.slam?.();
+      }
       if (this.spinDown > 0) { this.spinDown = Math.max(0, this.spinDown - dt / 2.5); C.drill?.setSpin?.(0.8 * this.spinDown); }
     }
   }

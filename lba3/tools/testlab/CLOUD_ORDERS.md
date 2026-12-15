@@ -2374,3 +2374,36 @@ differences only, no frame-time numbers.** `captures/flicker-156/`, the list in 
 push `local/order-156`.
 
 **Paste line for the local agent (current):** "תעשה git pull של ccr-c1c2c4b9-dep6ed וקרא את 'Status 14.12, later' ואת 'Status 14.12, evening' בסוף CLOUD_ORDERS.md. לפי הסדר: HANDOVER-NEWPC, ORDER-149 עד 152, ואחריהן ORDER-153 (משפחת אבנים לסיטדל), 154 (דשא ואדמה שלא נראים שטוחים), 155 (צל רך אפוי לחלקים בלי עומק), 156 (סריקת הבהובים על ה-RTX). בלנדר ו-RTX, בלי למקם כלום במשחק. רק כשאני לא משחק."
+
+### Status 15.12 (cloud)
+FLICKER-156 is merged (fdb524308). F1, the grass and stem pixels flashing in the wind, is the cloud's to handle: nothing
+for you there. The owner's photo from v238 (Citadel square, the south edge by the advert column): a big lilac rock right
+in front of the camera, its surface stretched and blurry close up. STONE-1512 (cloud) is turning the violet rocks to the
+stone family's warm grey and checks that camera spot. v239 is due on the morning of 16.12 (Israel time). Two new orders:
+
+### ORDER-157 (15.12): ROCKS-157, Citadel's rocks that hold up close (Blender only; do not place anything)
+The rock outcrops and cliff faces are the one stone that still looks wrong from near. `assets/poly/kit157.json`, in
+kit153's tones (the warm grey, the same 2–3 tones, the AO baked in Cycles on the GPU into the vertex colours):
+1. **Outcrops**, three sizes (knee, waist, over the head), faceted with modelled ledges and cracks, so they read up close
+   without any texture; one with a grass cap.
+2. **Cliff face**: a straight segment and an outer corner, about 4 m high, that tile side by side; ledges and a darker
+   foot where it meets the ground.
+3. **A flat rock patch** that lies in grass (under 150 triangles) and **a rock lip** for the edge of a path.
+Each piece under 600 triangles, ORDER-122's kit rules (the four shared materials, box colliders and named spots in
+userData). Pictures `captures/kit157/sheet.jpg`: each piece beside Twinsen, front and three-quarter, **and one close view
+at about 1.5 m from the camera** (as close as the owner's photo); the triangles table; `docs/lba-maturity/KIT-157.md`.
+Push `local/order-157`.
+
+### ORDER-158 (15.12): LOOK-158, the v239 candidate on the real GPU (pictures only)
+Wait until this file has a line "Status: v239 candidate <commit>" (the cloud writes it, the night of 15–16.12). Then: the
+page served from that commit, Chrome with the RTX, High, 1920×1080, **the Xbox controller**. **Pictures and notes only,
+no frame-time, fps or performance numbers.** Check and photograph:
+1. The owner's spot (the Citadel square's south edge by the advert column), the fountain on Principal Island, the
+   lighthouse's foot: the grass has visible texture, the earth has no polka dots, the rocks are warm grey and stay out of
+   the camera, the kerb at the paving's edge is one line.
+2. Walking past a sign, a notice board and a locked door: nothing opens; B reads it, the Dino-Fly's voice reads it.
+3. The ball: the aim line shows only while aiming. Jump: holding A gives one jump, not a stream.
+4. Anything that looks wrong on the RTX that the cloud's SwiftShader frames would not show.
+A short list with crops in `captures/look-158/`, `docs/lba-maturity/LOOK-158.md`; push `local/order-158`.
+
+**Paste line for the local agent (current):** "תעשה git pull של ccr-c1c2c4b9-dep6ed וקרא את 'Status 15.12' בסוף CLOUD_ORDERS.md. ORDER-157 (סלעים לסיטדל שנראים טוב מקרוב, בלנדר בלבד, בלי למקם), ואחריה ORDER-158 (בדיקת תמונות של גרסה 239 על ה-RTX עם השלט, רק אחרי שתופיע השורה 'Status: v239 candidate'). רק כשאני לא משחק."

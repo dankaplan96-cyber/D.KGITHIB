@@ -684,7 +684,23 @@ let DUB = null, DUB_P = null, DUB_DONE = false;
 const DUB_IDX = new Map();   // 'speaker|words' -> the manifest's entry (with its name)
 let DUB_VOICE = {};          // DUBMAP-283: speaker id -> '@<cast voice>', the shared lines' speaker (manifest `sharedVoice`)
 const DM283_OLD = typeof location !== 'undefined' && /[?&]dubmap283=old\b/.test(location.search);
-const DUBS = new Map();      // name -> { state: 'loading' | 'ready' | 'failed', buf, used, p, failedAt }
+// NARRATOR-1412 (the owner, 15.12): signs, notice boards, notes and locked-door texts are read aloud by the Dino-Fly's
+// voice. Their files are the manifest's entries marked `narr` (speaker 'dinofly'; tools/voices/dub-lines.json
+// `narrator`). A line in a box with no speaker (narration) or in Twinsen's box whose words are such an entry is spoken
+// by the Dino-Fly, line by line (Babble._narrate); every other line is as before. Voice Style English only (Twinsunian
+// keeps the typing blip). ?narrator=old: as before (narration silent, Twinsen reads the signs he read)
+const NARR1412 = typeof location === 'undefined' || !/[?&]narrator=old\b/.test(location.search);
+const NARR_IDX = new Map();  // the words (dubKey's normal form) -> the Dino-Fly's entry
+const NARR_BOX = new Set(['', 'n_hero']);   // the boxes whose lines it may read: narration, and Twinsen's
+const NARR_KEY = 'n_dinofly';
+export const narrOn = () => NARR1412;
+// the name key a box's line is spoken under: the Dino-Fly's for a sign, board, note or locked door read in a narration
+// box or Twinsen's (Voice Style English, the manifest in), else null (the box's own speaker)
+export function narrOf(nameKey, text) {
+  if (!NARR1412 || !REAL || !NARR_IDX.size || !NARR_BOX.has(nameKey ?? '') || typeof text !== 'string') return null;
+  return NARR_IDX.has(dubKey('', spoken(text)).slice(1)) ? NARR_KEY : null;
+}
+const DUBS = new Map();     // name -> { state: 'loading' | 'ready' | 'failed', buf, used, p, failedAt }
 const DUB_BYTES = new Map(); // name -> Promise<ArrayBuffer | null> (a line's own file, kept once fetched)
 const PACKS = new Map();     // pack id -> { p: Promise<ArrayBuffer>, failedAt } (kept once fetched; lines are sliced from it)
 let PACKS_ON = !(typeof window !== 'undefined' && window.LBA_VOICE_PACKS === false);
@@ -699,7 +715,7 @@ const DUB_LEVEL = 0.16;      // the files' gain into the voice bus (each file br
 // (case ignored, 28.11: "project" → "Project" sounds the same, so a case-only text change keeps its file)
 export const dubKey = (id, words) => id + '|' + String(words).replace(/\s+/g, ' ').trim().toLowerCase();
 // (tests and tools: where the dubbed files are; null: none, every line Expressive)
-export function dubFiles(url) { DUB_URL = url; DUB = null; DUB_P = null; DUB_DONE = false; DUB_IDX.clear(); DUB_VOICE = {}; SPK_PACKS = null; RANGES = null; forgetDubs(); }
+export function dubFiles(url) { DUB_URL = url; DUB = null; DUB_P = null; DUB_DONE = false; DUB_IDX.clear(); NARR_IDX.clear(); DUB_VOICE = {}; SPK_PACKS = null; RANGES = null; forgetDubs(); }
 export function forgetDubs() { DUBS.clear(); DUB_BYTES.clear(); DUB_AHEAD.clear(); PACKS.clear(); DUB_CH = null; DUB_START.clear(); PROBE.clear(); BG.q = []; BG.busy = null; BG.ch = null; BG.rank = null; }
 // (tests and dev: false, every line from its own file; true, from the packs where the manifest has them)
 export function dubPacks(on) { PACKS_ON = !!on; forgetDubs(); return PACKS_ON; }
@@ -712,7 +728,10 @@ function dubManifest() {
     //  as before without it)
     if (V1212 && !m) { DUB_DONE = true; setTimeout(() => { if (!DUB) { DUB_P = null; dubManifest(); } }, VOICE_RETRY); return null; }
     DUB_DONE = true;
-    if (m?.lines) for (const [name, e] of Object.entries(m.lines)) DUB_IDX.set(dubKey(e.speaker, e.words), { ...e, name });
+    if (m?.lines) for (const [name, e] of Object.entries(m.lines)) {
+      DUB_IDX.set(dubKey(e.speaker, e.words), { ...e, name });
+      if (NARR1412 && e.narr) NARR_IDX.set(dubKey('', e.words).slice(1), DUB_IDX.get(dubKey(e.speaker, e.words)));   // (NARRATOR-1412)
+    }
     DUB_VOICE = (!DM283_OLD && m?.sharedVoice) || {};
     return (DUB = m);
   });
@@ -973,7 +992,7 @@ export function dubNear(near, around = []) {
     SPK_PACKS = new Map();
     for (const [, e] of DUB_IDX) {
       const at = DUB.packs.at?.[e.name];
-      if (!at) continue;
+      if (!at || e.narr) continue;   // (NARRATOR-1412: the signs the Dino-Fly reads are not the pet's own lines: no weight for it being near)
       let m = SPK_PACKS.get(e.speaker); if (!m) SPK_PACKS.set(e.speaker, (m = new Map()));
       m.set(at.p, (m.get(at.p) || 0) + 1);
     }
@@ -1028,7 +1047,7 @@ export function dubAhead(chapter, keys) {
   const ids = new Set(keys.map((k) => voiceFor(k)?.id).filter(Boolean));
   for (const id of [...ids]) if (DUB_VOICE[id]) ids.add(DUB_VOICE[id]);   // (DUBMAP-283: their shared lines too)
   for (const [, e] of DUB_IDX) {
-    if (!ids.has(e.speaker) || (chapter && e.ch && e.ch !== chapter) || DUB_AHEAD.has(e.name) || DUB_BYTES.has(e.name)) continue;
+    if (!ids.has(e.speaker) || e.narr || (chapter && e.ch && e.ch !== chapter) || DUB_AHEAD.has(e.name) || DUB_BYTES.has(e.name)) continue;   // (NARRATOR-1412: a sign's file comes with its box, prepareLines)
     // (VOICE-PACKS: a packed line comes with its chapter's packs, dubPrefetch: in play, not from the title screen)
     const pk = packOf(e);
     if (pk && !packDown(pk.id)) continue;
@@ -1202,6 +1221,7 @@ export class Babble {
   start(nameKey, opts = {}) {
     this.hush();
     this.key = nameKey;
+    this.base = nameKey; this.narr = false; this._nt = null;   // (NARRATOR-1412: the box's own speaker; a line may be the Dino-Fly's)
     this.v = voiceFor(nameKey);
     this.text = null; this.opts = opts;
     this.audio.duck?.(!!this.v);
@@ -1213,14 +1233,15 @@ export class Babble {
   stop(o = {}) {
     // (the speaker kept: the mouth goes on with the words; when the file ends, the speaker goes and the music comes back)
     if (o.ring && this.dubbing) { this.waiting = null; this.utt.ring = true; return; }
-    this.hush(); this.v = null; this.audio.duck?.(false);
+    this.hush(); this.v = null; this.narr = false; this.audio.duck?.(false);
   }
   // P170: the dubbed files of a dialogue box's or a film's lines, fetched and decoded now (the box opens with its first)
   // (returns a promise for the tools' offline renders: resolved once those files are decoded)
   prepareLines(nameKey, texts) {
     if (!REAL) return Promise.resolve();
     const v = voiceFor(nameKey), sr = this.audio.ctx?.sampleRate ?? this.audio._pre?.sampleRate;
-    const go = () => Promise.all([].concat(texts).map((t) => { const D = dubOf(v, t); return D ? loadDub(D, sr) : null; }));
+    // (NARRATOR-1412: a sign, board, note or locked door among them: the Dino-Fly's file)
+    const go = () => Promise.all([].concat(texts).map((t) => { const n = narrOf(nameKey, t), D = dubOf(n ? voiceFor(n) : v, t); return D ? loadDub(D, sr) : null; }));
     return DUB ? go() : (dubManifest()?.then(go) ?? Promise.resolve());
   }
   // P170, second pass (the user, 28.11): a call over a speaker's head with no dialogue box (Zoé across the yard,
@@ -1260,10 +1281,23 @@ export class Babble {
   // line revealed at once, or typed on, is never voiced again).
   // Returns true when this speaker has a voice (the plain typing blip is then not needed).
   chars(text, from, to) {
+    if (NARR1412 && (from === 0 || text !== this._nt)) this._narrate(text);
     if (!this.v) return false;
     // (HE-TEXT: the voice is planned from the line's English source; this.said: what was voiced, for the tests)
     if (text !== this.text || from === 0) { this.text = text; this.said = spoken(text); this._line(this.said); }
     return true;
+  }
+  // NARRATOR-1412: a new line of the box: spoken by the Dino-Fly when it is a sign, board, note or locked door read in
+  // a narration box or Twinsen's (narrOf), else by the box's own speaker. A change of voice releases the last line's
+  // (hush, as a new line does) and ducks the music while a voice speaks, as start() does
+  _narrate(text) {
+    this._nt = text;
+    const n = narrOf(this.base, text), key = n || this.base;
+    this.narr = !!n;
+    if (key === this.key) return;
+    this.hush();
+    this.key = key; this.v = voiceFor(key); this.text = null;
+    this.audio.duck?.(!!this.v);
   }
   // called every frame while a line is up: a line waiting for its manifest or bank starts as soon as it is ready
   // (BANK_WAIT at most; then it stays silent)
@@ -1527,7 +1561,8 @@ export function driveMouth(game) {
     dubAhead(game.story?.cur?.key, keys);   // (P170: their dubbed lines in this chapter, fetched ahead)
     dubNear(near, around);   // (TALKDELAY-268: the packs of the people within 15 m first, then within 40 m)
   }
-  if (!v || v.radio || !B.mev.length) return;
+  // (NARRATOR-1412: the Dino-Fly reading a sign in Twinsen's box moves nobody's mouth: the reader is not on screen)
+  if (!v || v.radio || B.narr || !B.mev.length) return;
   const { o, r } = B.mouth();
   let a = game.state === 'dialog' ? game.speaker : null;
   // (OPEN-FILM: a scene's own cast, who are not the world's NPCs — the opening's harbour worker and resident — are named by

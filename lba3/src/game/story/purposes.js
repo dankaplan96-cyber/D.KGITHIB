@@ -64,7 +64,7 @@ export class Purposes extends ChapterBase {
     const g = this.game, here = this.roomId(), y = g.hero.pos.y;
     if (here === 'citadel') {
       const S = g.world?.statue;
-      if (S) { const px = S.x + Math.sin(S.ry) * 1.7, pz = S.z + Math.cos(S.ry) * 1.7; consider(dist(px, pz), 1.3, { kind: 'pp_plaque', label: 'p_read' }); }
+      if (S) { const px = S.x + Math.sin(S.ry) * 1.7, pz = S.z + Math.cos(S.ry) * 1.7; consider(dist(px, pz), 1.3, { kind: 'pp_plaque', label: 'p_read', face: { x: S.x, z: S.z } }); }
       // (USER-ASKS 3: the lighthouse's door, up its steps, when no chapter opens it: it says so)
       const LD = LIGHTHOUSE_DOOR;
       if (dist(LD.x, LD.z) < 2 && !this.story.doors().some((d) => d.room === 'lighttop')) consider(dist(LD.x, LD.z), 1.4, { kind: 'pp_lighthouse', label: 'p_look' });
