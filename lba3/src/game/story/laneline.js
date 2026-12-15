@@ -148,6 +148,19 @@ export class LaneThread {
     if (!f.ev_gate) return ch.stars(this.game.world.pumpKiosk);
     return ch.stars(L.landing);
   }
+  // FLOW-1512 (FLOW-613 wave 7; evacuation.js hint() asks while the lane's gate is the step): the culvert's cock had only
+  // the generic hint, with no solution (rule G). Its reason (the float gate over a full culvert), the place (the pump
+  // room by the square; inside, the pipe out of the floor grate, marked), then the action: in the rest after the copper
+  // pipe's three kicks, as chapter 2 taught. The cock's own failure line stays the world's answer to a try in a kick
+  hint1512() {
+    const f = this.f, g = this.game;
+    if (!this.cur() || !this.on || !f.c8_zoeDone || f.ev_gate || this.zoeNow()) return null;
+    const U = this.R?.pump, K = g.hud?.key?.('interact') ?? 'E', inRoom = g.room?.id === 'pumproom';
+    const at = (p) => (p && Number.isFinite(p.x) ? { x: p.x, z: p.z } : null);
+    const st = f.ev_seen ? 'cock' : 'pipe';
+    return { id: 'ev:' + st, dir: 'f1512_ev_dir', place: f.ev_seen ? 'f1512_ev_cock_pl' : 'f1512_ev_pipe_pl', sol: [f.ev_seen ? 'f1512_ev_cock_sol' : 'f1512_ev_pipe_sol', { k: K }],
+      mark: inRoom ? at(U?.culvert) : at(g.world?.pumpKiosk) };
+  }
   journal() {
     const f = this.f;
     if (!this.on) return [];
