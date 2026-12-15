@@ -17,16 +17,16 @@ export const groundLevel = (citadel = false) => (ST1512 ? 2 : citadel && ST1412 
 //   earth  [tone patches, grain, a stone's chance (1 − share of 14 cm cells with one), the stones' strength]
 //   stone  the small stones' colour over the earth's mean grey (a multiplier) and lift
 //   band   1: the soft grass/earth band drawn on Low too (Citadel, as approved); 0: only with the detail (not on Low)
-//   patch  draft 2: [the grass's ~9 m / ~3 m light and dark patches, their warm-dry / lush hue, ~0.5 m clumps, the earth
-//          tile's spots calmed toward its mean (0 none, 1 flat)]
+//   patch  draft 2: [the dry, lighter patches' strength (grass and earth, ~9 m / ~3 m, painted edges), the lush, darker
+//          patches' strength, ~0.5 m clumps, the earth tile's spots calmed toward its mean (0 none, 1 flat)]
 //   rock   a hue for the natural rock (the cliff tile's faces and the flat rock), its brightness kept; null: as it is
 export const TONES1512 = {
-  citadel: { grass: [1, 1, 1, 1], earth: [1, 0.5, 0.06, 1], stone: [1.42, 1.34, 1.2, 0.03], band: 1, rock: [1.09, 1.0, 0.82], patch: [0.6, 0.6, 0.6, 0.75] },
+  citadel: { grass: [1, 1, 1, 1], earth: [1, 1, 0.06, 1], stone: [1.42, 1.34, 1.2, 0.03], band: 1, rock: [1.09, 1.0, 0.82], patch: [0.6, 0.6, 0.6, 0.75] },
   // (not the desert nor the Hamalayi: their ground is the sand tile (the Hamalayi's snow drawn in it) with no grass/earth
   //  line to soften and almost no earth; with these tones on, under 0.4 % of their pixels moved at the views measured,
   //  so they keep the plain splat and no relief)
   // the isles and Principal Island: their own grass and earth tiles and colours, Citadel's detail
-  p68: { grass: [1, 1, 1, 1], earth: [1, 0.5, 0.06, 1], stone: [1.42, 1.34, 1.2, 0.03], band: 0, rock: null, patch: [0.85, 0.8, 0.8, 0.75] },
-  isle: { grass: [1, 1, 1, 1], earth: [1, 0.5, 0.06, 1], stone: [1.42, 1.34, 1.2, 0.03], band: 0, rock: null, patch: [0.85, 0.8, 0.8, 0.75] },
+  p68: { grass: [1, 1, 1, 1], earth: [1, 1, 0.06, 1], stone: [1.42, 1.34, 1.2, 0.03], band: 0, rock: null, patch: [0.85, 0.8, 0.8, 0.75] },
+  isle: { grass: [1, 1, 1, 1], earth: [1, 1, 0.06, 1], stone: [1.42, 1.34, 1.2, 0.03], band: 0, rock: null, patch: [0.85, 0.8, 0.8, 0.75] },
 };
 export const tones1512 = (place) => TONES1512[place] || (place.startsWith('isle_') ? TONES1512.isle : TONES1512.citadel);

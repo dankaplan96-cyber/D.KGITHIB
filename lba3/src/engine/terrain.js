@@ -309,8 +309,8 @@ ${G15 ? `            gcol = gtex * (1.0 + uG15Grass.x * (-0.28 + 0.46 * cA + 0.2
             // (STONE-1512 draft 2, the owner: "the grass doesn't look different": patches that read at the play camera's
             //  distance, ~9 m and ~3 m, lighter and sun-dried (warmer) or darker and lusher, and ~0.5 m clumps, dark cores)
             float pt = n1412(vWPos.xz * 0.11 + 31.0) * 0.62 + n1412(vWPos.xz * 0.37 + 47.0) * 0.38 - 0.5, cl = n1412(vWPos.xz * 1.9 + 13.0);
-            gcol *= (1.0 + uG15Patch.x * (pt > 0.0 ? 1.9 : 1.1) * pt) * mix(vec3(1.0), pt > 0.0 ? vec3(1.14, 1.06, 0.66) : vec3(0.9, 1.0, 0.95), uG15Patch.y * smoothstep(0.03, 0.25, abs(pt)));
-            gcol *= 1.0 + uG15Patch.z * 0.4 * (cl - 0.5);` : `            gcol = gtex * (0.72 + 0.46 * cA + 0.22 * (cB - 0.5)) * vec3(1.0 + 0.08 * (cA - 0.5), 1.0, 1.0 - 0.12 * (cA - 0.5));
+            gcol *= mix(vec3(1.0), vec3(1.34, 1.2, 0.74), uG15Patch.x * smoothstep(0.05, 0.13, pt)) * mix(vec3(1.0), vec3(0.72, 0.84, 0.8), uG15Patch.y * smoothstep(-0.05, -0.13, pt));   // (a painted edge: dry, lush or neither)
+            gcol *= 1.0 + uG15Patch.z * 0.5 * (cl - 0.5);` : `            gcol = gtex * (0.72 + 0.46 * cA + 0.22 * (cB - 0.5)) * vec3(1.0 + 0.08 * (cA - 0.5), 1.0, 1.0 - 0.12 * (cA - 0.5));
             gcol *= 1.0 - 0.22 * (1.0 - smoothstep(0.0, 0.4, ld)) - 0.15 * lk;   // (thinner, darker grass into the earth)
             gcol *= mix(1.0, clamp(dot(g2, vec3(0.333)) / 0.42, 0.5, 1.6), 0.55);   // (mipmapped: far off it is the tile's mean, ~1)`}
           }
@@ -322,7 +322,7 @@ ${G15 ? `            dt = uDirtMean + (dt - uDirtMean) * (1.0 - uG15Patch.w);   
               mat2 dr = mat2(0.8, 0.6, -0.6, 0.8);
               vec3 d2 = textureGrad(tDirt, dr * tuv * 4.3 + vec2(0.13, 0.71), dr * gx * 4.3, dr * gy * 4.3).rgb;
               float eA = n1412(vWPos.xz * 0.65 + 11.0), px = max(length(dPx.xz), length(dPy.xz));
-              ${G15 ? 'd2 = uDirtMean + (d2 - uDirtMean) * (1.0 - uG15Patch.w); float eP = n1412(vWPos.xz * 0.17 + 71.0) * 0.6 + n1412(vWPos.xz * 0.63 + 5.0) * 0.4 - 0.5; dt *= (1.0 + uG15Patch.x * 1.1 * eP) * mix(vec3(1.0), eP > 0.0 ? vec3(1.07, 1.0, 0.88) : vec3(0.93, 0.97, 1.06), uG15Patch.y * smoothstep(0.03, 0.25, abs(eP))); dt *= (1.0 + uG15Earth.x * (-0.16 + 0.3 * eA)) * mix(1.0, clamp(dot(d2, vec3(0.333)) / max(dot(dt, vec3(0.333)), 0.05), 0.6, 1.45), 0.5 * uG15Earth.y);' : 'dt *= (0.84 + 0.3 * eA) * mix(1.0, clamp(dot(d2, vec3(0.333)) / max(dot(dt, vec3(0.333)), 0.05), 0.6, 1.45), 0.5);'}
+              ${G15 ? 'd2 = uDirtMean + (d2 - uDirtMean) * (1.0 - uG15Patch.w); float eP = n1412(vWPos.xz * 0.17 + 71.0) * 0.6 + n1412(vWPos.xz * 0.63 + 5.0) * 0.4 - 0.5; float eC = n1412(vWPos.xz * 2.6 + 3.0) * 0.6 + n1412(vWPos.xz * 7.0 + 9.0) * 0.4; dt *= mix(vec3(1.0), vec3(1.2, 1.12, 0.94), uG15Patch.x * smoothstep(0.05, 0.13, eP)) * mix(vec3(1.0), vec3(0.8, 0.8, 0.86), uG15Patch.y * smoothstep(-0.05, -0.13, eP)) * (1.0 + uG15Patch.x * 0.7 * (eC - 0.5)); dt *= (1.0 + uG15Earth.x * (-0.16 + 0.3 * eA)) * mix(1.0, clamp(dot(d2, vec3(0.333)) / max(dot(dt, vec3(0.333)), 0.05), 0.6, 1.45), 0.5 * uG15Earth.y);' : 'dt *= (0.84 + 0.3 * eA) * mix(1.0, clamp(dot(d2, vec3(0.333)) / max(dot(dt, vec3(0.333)), 0.05), 0.6, 1.45), 0.5);'}
               vec2 pc = vWPos.xz * 7.0, ci = floor(pc);
               float hs = h1412(ci + 3.1), pfade = 1.0 - smoothstep(0.25, 0.55, px * 7.0);
               if (hs > ${G15 ? '1.0 - uG15Earth.z' : '0.94'} && pfade > 0.0) {   // (a stone's cell, near enough: the rest only here)

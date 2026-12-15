@@ -10,13 +10,14 @@ const VIEWS = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
 const MODES = (process.env.MODES ?? ',stone1512=old').split(',');
 const OUT = process.env.OUT || 'captures/stone-1512/raw';
 const Q = process.env.Q || 'balanced';
+const CAMD = process.env.CAMD || '', [VW, VH] = (process.env.SIZE || '1280x720').split('x').map(Number);   // (CAMD: near|medium|far, the Follow distance; SIZE: the window)
 fs.mkdirSync(OUT, { recursive: true });
 for (const mode of MODES) {
   const tag = mode ? mode.replace(/[^a-z0-9]+/gi, '-') : 'new';
-  const { browser, context, page } = await launch({ width: 1280, height: 720 });
+  const { browser, context, page } = await launch({ width: VW, height: VH });
   page.setDefaultTimeout(1800000);
   page.on('pageerror', (e) => { console.log('PAGEERR', e.message, (e.stack || '').split('\n')[1]); process.exit(2); });
-  await context.addInitScript((q) => { try { localStorage.setItem('sunshard_settings_v1', JSON.stringify({ quality: q, qPicked: true, qualityAuto: false, camera: 'follow' })); } catch {} }, Q);
+  await context.addInitScript((q) => { try { localStorage.setItem('sunshard_settings_v1', JSON.stringify({ quality: q[0], qPicked: true, qualityAuto: false, camera: 'follow', ...(q[1] ? { camDist: q[1], camDistV2: 1, camDistV3: 1 } : {}) })); } catch {} }, [Q, CAMD]);
   const ev = (f, a) => page.evaluate(f, a);
   await open(page, '?nocine' + (mode ? '&' + mode : ''));
   await menu(page, 'new');

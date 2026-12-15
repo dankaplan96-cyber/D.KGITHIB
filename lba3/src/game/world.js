@@ -2077,7 +2077,7 @@ function gridKerbs(W) {
   const hatch = (x, z) => Object.values(HATCHES).some((h) => { const r = h.S + (h.rails ? 0.7 : 0.3) + 0.2; return Math.abs(x - h.x) < r && Math.abs(z - h.z) < r; });
   // (P149: what stopped each run, for the tests: W.kerbStops [x, z, why, collider])
   const stops = [];
-  let why = '', by = null;
+  let why = '', by = null, nBridged = 0;
   const ok = (x, z, nx, nz, ux = 0, uz = 0) => {
     why = ''; by = null;
     const h = H(x, z), parts = townPaveParts(x, z, h);
@@ -2115,8 +2115,20 @@ function gridKerbs(W) {
     //  flush end's kerb after the street's side — is taken the last 0.1 m to it: it left a 13 cm notch in a straight kerb;
     //  not against a kerb across it, at a corner: the stones would overlap there)
     let prevWhy = '';
+    // (STONE-1512, the owner's "gaps" in the plots' kerb: a run broken for under 0.9 m where the plot beyond it dips or
+    //  pauses (not by a post, a hatch, a crossing kerb or the paving's own level) is laid on through; ?stone1512=old: the gap stays)
+    const bridged = new Set();
+    if (ST1512) {
+      let g0 = -1, soft = true, seen = false;
+      for (let i = 0; i <= n; i++) {
+        const x = ax + ux * i * st, z = az + uz * i * st, good = ok(x, z, nx, nz, ux, uz);
+        if (good) { if (g0 >= 0 && seen && soft && i - g0 <= 18) { nBridged++; for (let k = g0; k < i; k++) bridged.add(k); } g0 = -1; seen = true; soft = true; continue; }
+        if (g0 < 0) g0 = i;
+        if (why || hatch(x, z) || Math.abs(H(x - nx * 0.3, z - nz * 0.3) - H(x, z)) > 0.06) soft = false;
+      }
+    }
     for (let i = 0; i <= n; i++) {
-      const good = ok(ax + ux * i * st, az + uz * i * st, nx, nz, ux, uz);
+      const good = bridged.has(i) || ok(ax + ux * i * st, az + uz * i * st, nx, nz, ux, uz);
       if (good && s0 < 0) s0 = prevWhy === 'laid' ? Math.max(0, i - 2) : i;
       if (!good && s0 >= 0) { run(s0, why === 'laid' ? Math.min(n, i + 1) : i - 1); s0 = -1; }
       if (!good && why === 'collider' && !(stops.length && stops[stops.length - 1][3] === by)) stops.push([ax + ux * i * st, az + uz * i * st, why, by]);
@@ -2151,7 +2163,7 @@ function gridKerbs(W) {
     line(B.x0 - e, B.z0 - o, 1, 0, W2, 0, -1); line(B.x0 - e, B.z1 + o, 1, 0, W2, 0, 1);
     line(B.x0 - o, B.z0 - e, 0, 1, D2, -1, 0); line(B.x1 + o, B.z0 - e, 0, 1, D2, 1, 0);
   }
-  W.lawnEdges = { ...(W.lawnEdges || {}), kerbs: out.length, streetKerbs: (W.kerbStones || []).length };
+  W.lawnEdges = { ...(W.lawnEdges || {}), kerbs: out.length, streetKerbs: (W.kerbStones || []).length, bridged1512: nBridged };
   W.kerbStops = stops.map(([x, z, w, c]) => ({ x: +x.toFixed(2), z: +z.toFixed(2), why: w, type: c?.type, cx: c?.x, cz: c?.z, r: c?.r ?? null, hw: c?.hw ?? null, hd: c?.hd ?? null, top: c ? +(c.top - H(x, z)).toFixed(2) : null, seeThrough: !!c?.seeThrough }));
   return out;
 }
