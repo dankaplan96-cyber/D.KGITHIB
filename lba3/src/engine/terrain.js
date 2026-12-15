@@ -128,7 +128,7 @@ const LAWN_SPLIT_1412 = `          float gs = sp.x + sp.w;
 //   the numbers per island are uniforms (uG15Grass, uG15Earth, uG15Stone: Citadel's are STONE-1412's constants)
 //   the soft band (uBand 1, Citadel, as approved: on Low too) or, on another island, only with the detail (uBand 0: on
 //     Low the plain cut, LAWN_SPLIT's own arithmetic)
-//   LAWN-EDGES' earth band along the paving (the town's plots): its grass side wanders and blends as the lawn's edge does,
+//   LAWN-EDGES' earth band along the paving (the town's plots): its grass side wanders and blends as the lawn's edge does (with the detail: Balanced and up),
 //     with patches of earth through the grass beside it; the paving's own line (pe) stays straight (kerbs stand on it)
 //   the natural rock's faces times uRockK (the flat rock's tint is uRockTop): a hue, the brightness kept (the rock's
 //     traced line and wobble unchanged)
@@ -183,7 +183,7 @@ const EDGE_CUT_1512 = `
             sp2 = tot * pe;
             if (vEdge.y > 0.05) {
               float bx = vEdge.x, bb = 0.0, bp = 0.0;
-              if (bw > 0.0 && vEdge.x > vEdge.y - 0.9 && vEdge.x < vEdge.y + 1.6) {   // (STONE-1512: near the band's grass side only)
+              if (uG1412 > 0.5 && vEdge.x > vEdge.y - 0.9 && vEdge.x < vEdge.y + 1.6) {   // (STONE-1512: near the band's grass side only, with the detail: on Low the straight band, as before)
                 float wn = min(1.0, vEdge.y * 0.9);   // (a narrow band wanders less: never onto the paving's line)
                 bx -= ((n1412(vWPos.xz * 1.3 + 21.0) - 0.5) * 0.55 + (n1412(vWPos.xz * 4.1 + 2.0) - 0.5) * 0.22) * wn;
                 bb = bw;

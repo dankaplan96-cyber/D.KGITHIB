@@ -8,8 +8,8 @@
 //   SOLID   the colliders of Citadel and every touched island: the same count and the same boxes (those that stand
 //           still), old and new; the ground's height the same under probe points on each island
 //   COST    at fixed views (Citadel's eight STONES-152 views and two per island), Balanced and Low: draw calls,
-//           triangles, programs (new − old printed; programs judged: not more than old), the relief's own draws (its
-//           mesh shown − hidden, same frame: at most 1 on Balanced, none on Low), and frame time (the wall time of
+//           triangles, programs (new − old printed; programs judged: not more than old), the relief's own draws (each
+//           drawing of its mesh counted in one frame: at most 1 on Balanced, none on Low), and frame time (the wall time of
 //           G.frame over 60 frames: median and 90th percentile, printed, not judged: SwiftShader)
 // SERVE=1. Automated runtime only (SwiftShader).
 import { launch, open, menu, checker } from './lib/boot.mjs';
@@ -84,17 +84,18 @@ async function run(old) {
         for (let i = 0; i < 4; i++) G.frame(1 / 30, true);
         let calls = 0, tris = 0; const ar = R.info.autoReset; R.info.autoReset = false;
         for (let i = 0; i < 4; i++) { R.info.reset(); G.frame(1 / 30, true); calls = Math.max(calls, R.info.render.calls); tris = Math.max(tris, R.info.render.triangles); }
-        // the relief's own draws: the same frame with the room's relief mesh hidden
-        const RL = []; (s.room ? G.rooms[s.room].group : G.scene).traverse((o) => { if (o.name === 'relief1512') RL.push(o); });
-        const vis = RL.map((m) => m.visible);
-        R.info.reset(); G.frame(1 / 60, true); const withC = R.info.render.calls;
-        RL.forEach((m) => { m.visible = false; }); R.info.reset(); G.frame(1 / 60, true); const withoutC = R.info.render.calls;
-        RL.forEach((m, i) => { m.visible = vis[i]; });
+        // the relief's own draws in one frame: counted as each of the room's relief meshes is drawn (Citadel's relief is
+        // STONE-1412's pools: none here)
+        const RL = []; if (s.room) G.rooms[s.room].group.traverse((o) => { if (o.name === 'relief1512') RL.push(o); });
+        const vis = RL.map((m) => m.visible); let drawn = 0;
+        const cb = RL.map((m) => m.onBeforeRender); RL.forEach((m) => { m.onBeforeRender = () => { drawn++; }; });
+        G.frame(1 / 60, true);
+        RL.forEach((m, i) => { m.onBeforeRender = cb[i]; });
         R.info.autoReset = ar;
         // frame time: G.frame's wall time over FRAMES frames, the view held
         const ts = []; for (let i = 0; i < FRAMES; i++) { const t0 = performance.now(); G.frame(1 / 60, true); ts.push(performance.now() - t0); }
         ts.sort((a, b) => a - b);
-        return { calls, tris, programs: R.info.programs.length, relief: withC - withoutC, reliefShown: vis.some(Boolean), reliefN: RL.length, med: +ts[ts.length >> 1].toFixed(2), p90: +ts[Math.floor(ts.length * 0.9)].toFixed(2) };
+        return { calls, tris, programs: R.info.programs.length, relief: drawn, reliefShown: vis.some(Boolean), reliefN: RL.length, med: +ts[ts.length >> 1].toFixed(2), p90: +ts[Math.floor(ts.length * 0.9)].toFixed(2) };
       }, { s, FRAMES });
     }
     views[q + ':detail'] = await ev(async () => { const T = game.world.terrain; return T?.g1412U?.value ?? null; });
@@ -114,7 +115,7 @@ check('KEYS every isle\'s and Principal Island\'s splat terrain on STONE-1512\'s
 check('KEYS the desert and the Hamalayi unchanged (the same program key, old and new; no relief)', SKIP.every((k) => N.keys[k] && N.keys[k] === O.keys[k] && !N.relief[k]), Object.fromEntries(SKIP.map((k) => [k, [N.keys[k], O.keys[k], N.relief[k]]])));
 // RELIEF
 const rel = Object.entries(N.relief).filter(([, v]) => v && v.lips + v.pebbles + v.tufts > 0);
-check('RELIEF ORDER-154\'s pieces placed on the islands (new), none (old)', rel.length >= 3 && Object.values(O.relief).every((v) => !v), { new: Object.fromEntries(rel.map(([k, v]) => [k, [v.lips, v.tufts, v.pebbles, v.tris, v.ms]])), old: O.relief });
+check('RELIEF ORDER-154\'s pieces placed on the islands (new: Principal Island and Knartas have clean grass/earth lines), none (old)', rel.length >= 2 && Object.values(O.relief).every((v) => !v), { new: Object.fromEntries(rel.map(([k, v]) => [k, [v.lips, v.tufts, v.pebbles, v.tris, v.ms]])), old: O.relief });
 const vB = Object.entries(N.views).filter(([k, v]) => k.startsWith('balanced:') && v?.reliefN), vL = Object.entries(N.views).filter(([k, v]) => k.startsWith('low:') && v?.reliefN);
 check('RELIEF shown on Balanced, hidden on Low (and none of its draws on Low)', vB.length && vB.every(([, v]) => v.reliefShown) && vL.every(([, v]) => !v.reliefShown && v.relief === 0), { balanced: vB.map(([k, v]) => [k, v.relief]), low: vL.map(([k, v]) => [k, v.relief]) });
 check('RELIEF at most one draw of it at a view on Balanced', vB.every(([, v]) => v.relief <= 1), vB.map(([k, v]) => [k, v.relief]));
@@ -123,7 +124,10 @@ check('LOW the terrains\' detail off on Low, on on Balanced (one uniform for eve
 // SOLID
 const statue = (a) => a && Math.abs(a[1] + 43.2) < 0.01 && Math.abs(a[2] + 10.4) < 0.01;
 const same = (a, b) => (!a && !b) || (a && b && a[0] === b[0] && a.slice(1).every((v, k) => Math.abs(v - b[k + 1]) < (k === 2 && statue(a) ? 0.05 : 0.01)));
-const colDiff = N.cols.map((c, i) => [i, c, O.cols[i]]).filter(([, a, b]) => !same(a, b));
+// (compared as sets: a few colliders are added when a kit file arrives, so their place in the list varies from boot to boot)
+const ord = (L) => L.map((c, i) => c || ['moving', i]).sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0) || a[1] - b[1] || a[2] - b[2] || a[3] - b[3] || a[4] - b[4]);
+const NC = ord(N.cols), OC = ord(O.cols);
+const colDiff = NC.map((c, i) => [i, c, OC[i]]).filter(([, a, b]) => a[0] !== 'moving' && b[0] !== 'moving' && !same(a, b));
 console.log('SOLID colliders that differ', colDiff.length, JSON.stringify(colDiff.slice(0, 12)));
 check('SOLID the same colliders, old and new, with every island built (count, and the boxes of all that stand still, within 1 cm)', N.colliders === O.colliders && !colDiff.length, { new: N.colliders, old: O.colliders, differ: colDiff.slice(0, 6) });
 let worst = 0; for (const id of Object.keys(N.heights)) N.heights[id].forEach((h, i) => { worst = Math.max(worst, Math.abs(h - O.heights[id][i])); });
