@@ -1,8 +1,8 @@
 // LASSE-1512 (a tester's first impression: "I am a little annoyed with the aim-lines for ball throwing and the continues
 // jumping ability"; the owner's choices):
 //   AIM LINE (`?aimline=old`): Twinsen's ball guide (the dots along the arc and the landing ring, MagicBall.preview) only
-//     while he aims — the throw button held (charging) or locked on a target (R3 on the pad, L / the right button on
-//     the keyboard and mouse) with the ball in hand — never while he walks about with it; thinner and fainter.
+//     while the throw button is held (charging), never while he walks about with it or is locked on (R3, L) with
+//     nothing held; thinner and fainter; gone when a dialogue cuts a charge.
 //   JUMP (`?jumprep=old`): a held Space / A is one jump; a new jump wants a release and a new press, and the ground
 //     holds him a short beat (JUMP_REST) after landing from a jump before the next can start. A press made in the air
 //     or in that beat is kept and jumps when it ends. Height, length and speed unchanged; the hop-pack's "jump and
@@ -12,7 +12,7 @@
 // Keyboard (Space, F, L, the arrows), a virtual standard gamepad (A 0, Y 3, R3 11, the left stick) and the mouse
 // (Modern: the cursor aims, the left button throws). In the dev arena (flat, the dummy) and Citadel (the hop-pack).
 // Frames: G.step(s, dt) (G.step(1/30) alone is two 1/60 frames). Pictures: captures/lasse-1512/<mode>-charge.jpg and
-// <mode>-locked.jpg (the play camera, drawn). Automated runtime only (SwiftShader). SERVE=1 as the other suites.
+// <mode>-locked.jpg (the play camera, drawn; locked: no guide in either mode). Automated runtime only (SwiftShader). SERVE=1 as the other suites.
 import { launch, open, menu, checker } from './lib/boot.mjs';
 const { check, done } = checker({ info: 'always' });
 const OLD = !!process.env.OLD;
@@ -178,9 +178,9 @@ const aim = await ev(() => {
   // e. the sword in hand, locked: no ball guide
   only(['a_dummy']); put('a_dummy', 6194, 9); h.combat.equip('sword', true); G.step(0.1);
   padB(11, true); G.step(1 / 60); padB(11, false); out.swordLocked = run(0.3); padB(11, false); T.release(); h.combat.equip('ball', true); G.step(0.1);
-  // f. a dialogue while locked: the guide goes with the marker
-  only(['a_dummy']); put('a_dummy', 6194, 9); kbd.down('KeyL'); G.step(1 / 60); kbd.up('KeyL'); G.step(0.2); out.preDialog = vis();
-  G.setState('dialog'); out.inDialog = vis(); G.setState('play'); T.release(); G.step(0.1); out.afterDialog = vis();
+  // f. a dialogue in the middle of a charge (F held): the guide goes with the marker
+  only(['a_dummy']); put('a_dummy', 6194, 9); kbd.down('KeyF'); for (let i = 0; i < 30; i++) G.step(1 / 60); out.preDialog = vis();
+  G.setState('dialog'); out.inDialog = vis(); kbd.up('KeyF'); G.setState('play'); G.step(0.1); out.afterDialog = vis(); home();
   // g. the cost of one guide frame (MagicBall.preview), ms over 120 calls
   { const a = { x: 0, z: 1, src: 'facing' }, t0 = performance.now(); for (let i = 0; i < 120; i++) G.ball.preview(h, a, false); out.previewMs = +((performance.now() - t0) / 120).toFixed(3); G.ball.preview(null); }
   G.input.lastDevice = 'kbd';
@@ -191,14 +191,13 @@ check(`[${tag}] walking with the ball in hand (keyboard, Normal and Athletic; th
 check(`[${tag}] F held (charging): the guide; let go: thrown, the guide gone; the dummy hit`, aim.kCharge.dots && aim.kThrown !== 'idle' && !aim.kAfter.dots && aim.kHits >= 1, aim);
 check(`[${tag}] the pad's Y held: the guide; let go: thrown, gone; the dummy hit`, aim.pCharge.dots && aim.pThrown !== 'idle' && !aim.pAfter.dots && aim.pHits >= 1, aim);
 check(`[${tag}] locked (L, R3): F / Y throw at the lock and hit it; X with the ball is the fists`, aim.kLock === 'a_dummy' && aim.kLockHits >= 1 && aim.pLock === 'a_dummy' && aim.pLockHits >= 1 && aim.pX === 'jab' && aim.pXBall === 'idle', aim);
+check(`[${tag}] locked on with the ball in hand (keyboard L, pad R3), nothing held: no guide`, !aim.kLocked.dots && !aim.kLockedEnd.dots && !aim.pLocked.dots && !aim.kLockedAfterCatch.dots, aim);
 check(`[${tag}] let go of the lock: no guide`, aim.kUnlock === null && !aim.kUnlocked.dots && aim.pUnlock === null && !aim.pUnlocked.dots, aim);
 if (!OLD) {
-  check('[new] locked on with the ball in hand (keyboard L, pad R3), nothing held: the guide shows', aim.kLocked.dots && aim.kLockedEnd.dots && aim.pLocked.dots && aim.kLockedAfterCatch.dots, aim);
   check('[new] the sword in hand, locked: no ball guide', !aim.swordLocked.dots, aim);
-  check('[new] a dialogue while locked: the guide hidden', aim.preDialog.dots && !aim.inDialog.dots && !aim.afterDialog.dots, aim);
+  check('[new] a dialogue in the middle of a charge: the guide hidden', aim.preDialog.dots && !aim.inDialog.dots && !aim.afterDialog.dots, aim);
   check('[new] thinner and fainter: dots r < 0.05 and opacity < 0.55, ring narrower and fainter', aim.dotR < 0.05 && aim.dotOp < 0.55 && aim.ringR[1] - aim.ringR[0] < 0.08 && aim.ringOp < 0.7, aim);
 } else {
-  check('[old] locked on, nothing held: no guide (as before)', !aim.kLocked.dots && !aim.pLocked.dots, aim);
   check('[old] the guide as before: dots r 0.05, opacity 0.55, ring 0.16–0.24 at 0.7', aim.dotR === 0.05 && aim.dotOp === 0.55 && aim.ringR[0] === 0.16 && aim.ringR[1] === 0.24 && aim.ringOp === 0.7, aim);
 }
 

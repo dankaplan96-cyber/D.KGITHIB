@@ -164,5 +164,5 @@ A tester: "annoyed with the aim-lines for ball throwing and the continues jumpin
 (automated runtime only, SwiftShader): the guide already showed only while a throw charged, and a held Space / A was
 already one jump; the repeat came from a second press just after a standing take-off (a mid-air second jump, 1.53 m)
 and an instant re-jump on landing. Now (`?aimline=old`, `?jumprep=old` keep the old): the guide is thinner and fainter
-and also shows while locked on with the ball in hand; a take-off ends the coyote grace; a jump's landing rests 0.2 s,
+and still shows only while a throw charges; a take-off ends the coyote grace; a jump's landing rests 0.2 s,
 a press in the air or the rest kept for its end. Details, numbers and suites: `docs/lba-maturity/LASSE-1512.md`, row 368.

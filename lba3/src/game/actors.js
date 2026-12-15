@@ -19,8 +19,8 @@ import { attachKit } from './npckit179.js';
 import { ballGeo, ballMaterial, ballEmissive, ballGlowTexture, swordMeshes } from './equiplook.js';
 const PADSEARCH613 = typeof location === 'undefined' || !/[?&]padsearch613=old\b/.test(location.search);
 // LASSE-1512 (a tester, 15.12: "I am a little annoyed with the aim-lines for ball throwing and the continues jumping
-// ability"; the owner's choices). AIMLINE: the ball's guide (MagicBall.preview's dots and ring) thinner and fainter, and
-// shown only while he aims (the throw button held, or locked on with the ball in hand: combat.js Targeting.guide).
+// ability"; the owner's choices). AIMLINE: the ball's guide (MagicBall.preview's dots and ring) thinner and fainter; it
+// shows only while a throw charges, as before (not while locked on), and goes on leaving play (combat.js Targeting.hide).
 // JUMPREP: one press, one jump — a take-off ends the coyote grace (a second press just after a standing take-off
 // jumped again in the air: 1.53 m, not 1.14; a held key was already one jump: Input.pressed is an edge), and after a
 // jump's landing the ground holds him JUMP_REST s before the next take-off (a press in the air or in that beat is kept and jumps when it

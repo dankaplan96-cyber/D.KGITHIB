@@ -1,4 +1,4 @@
-# LASSE-1512: the ball's aim guide only while aiming; one press, one jump (`?aimline=old`, `?jumprep=old`)
+# LASSE-1512: the ball's aim guide only while charging; one press, one jump (`?aimline=old`, `?jumprep=old`)
 
 A tester's first impression, 15.12: "I am a little annoyed with the aim-lines for ball throwing and the continues jumping
 ability". The owner chose: (1) the ball's guide shows only while Twinsen is actually aiming (the throw button held, or
@@ -42,11 +42,10 @@ landing), and the mid-air double jump from a quick double tap.
 
 `src/game/combat.js`
 - `AIMLINE` (the same switch, local: combat.js is imported by actors.js).
-- `Targeting.guide(aimDir)`, called at the end of `Targeting.update` (once a frame, after the hero and the ball): while
-  locked on with the ball the weapon in hand and ready (not mid-strike or dodge, the ball idle or in the wind-up),
-  `MagicBall.preview` along the lock; otherwise hidden. While charging, `HeroCombat.stepThrow` draws it as before (never
-  twice in a frame).
-- `Targeting.hide()` (on leaving play: dialogue, menus, cut-scenes) also hides the guide.
+- `Targeting.hide()` (on leaving play: dialogue, menus, cut-scenes) also hides the guide, so a charge cut by a dialogue
+  leaves no dots. The guide is drawn only by the charge (`HeroCombat.stepThrow`), as before.
+- (Follow-up, the coordinator: a first version also drew the guide the whole time he was locked on with the ball in
+  hand, per the brief; that made the guide more present, the opposite of the tester's note, and was taken out.)
 
 The hop-pack (`jetpack.js`) reads `down('action')` / `pressed('action')` itself and was not touched.
 
@@ -56,9 +55,9 @@ The hop-pack (`jetpack.js`) reads `down('action')` / `pressed('action')` itself 
 |---|---|---|
 | Walking with the ball (keyboard Normal / Athletic, pad stick) | no guide | no guide |
 | F held / Y held / mouse button held (Modern, cursor aim) | guide; let go: thrown, guide gone | the same |
-| Locked on (L / R3), nothing held | guide along the lock | none |
+| Locked on (L / R3), nothing held | none | none |
 | Sword in hand, locked | no ball guide | none |
-| Dialogue while locked | hidden | (none shown) |
+| A dialogue in the middle of a charge | hidden | (not judged) |
 | Locked: F / Y throw at the lock and hit the dummy; pad X with the ball: the fists' jab, ball stays | yes | yes |
 | Space held 3 s at 60 / 30 fps, A held 3 s | 1 / 1 / 1 | 1 / 1 / 1 |
 | Second press 0.13 s after a standing take-off | 1 take-off, apex 1.136 m | 2 take-offs, 1.53 m |
@@ -69,7 +68,7 @@ The hop-pack (`jetpack.js`) reads `down('action')` / `pressed('action')` itself 
 | Standing apex, running apex, running length | 1.136 m, 1.136 m, 3.27 m | the same |
 | Hop-pack: Space held from the ground | 1 jump, pack lit 77 frames, 2.43 m up | the same |
 | Hop-pack: let go in the air, pressed again | lit 36 frames | the same |
-| One guide frame (`preview`) | 0.14–0.16 ms (SwiftShader's CPU; now also every locked frame with the ball) | 0.22 ms, charging only |
+| One guide frame (`preview`) | 0.14–0.16 ms (SwiftShader's CPU), charging only | 0.22 ms, charging only |
 
 ## Tests
 
@@ -94,15 +93,13 @@ the guide raised to 0.038 / 0.42 (neither touches them) unless marked final.
 | `module-parse`, `dialogue-check` | PASS | — |
 
 Pictures (the play camera, drawn, 960×540): `captures/lasse-1512/{old,new}-charge.jpg` (F held) and
-`{old,new}-locked.jpg` (L, nothing held: new shows the faint dots toward the dummy, old none). No clips.
+`{old,new}-locked.jpg` (L, nothing held: no guide in either). Follow-up rerun on the final code: lasse-1512 new
+19/0 and `OLD=1` 14/0, pad-1412 26/0, combat 84/0. No clips.
 
 No new English text (nothing for `he/`). Captures restored after each suite (`git checkout -- captures/`).
 
 ## Open
 
-- The guide is now shown **more** than before in one case: locked on with the ball in hand (before: only while
-  charging). That is the owner's rule; with the sword or another weapon in hand the lock shows no ball guide (a choice
-  the owner did not make explicitly).
 - The tester's "aim-lines" may have meant the charging dots themselves (the only guide the build drew); they are now
   thinner and fainter but still shown on every held throw, as the owner asked.
 - Jumping is Athletic's only, as before ("available in every stance" read as "as now": Normal's Space is the hop
