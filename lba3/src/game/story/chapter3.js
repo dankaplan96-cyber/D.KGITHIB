@@ -599,6 +599,12 @@ export class Chapter3 extends ChapterBase {
       if (direct.length) return { id: 'c3:pillars', dir: 'f1512_c3_pillar_dir', place: 'f1512_c3_pillar_pl', sol: ['f1512_c3_pillar_sol', B], mark: at(G?.pillars?.[direct[0]]) };
       return { id: 'c3:mirror', dir: 'f1512_c3_mirror_dir', place: 'f1512_c3_mirror_pl', sol: ['f1512_c3_mirror_sol', B], mark: at(G?.stonePlate) };
     }
+    // the hall's relay (relays.js H-1; its far door waits for it): once the hall's own puzzle is done, while no relay
+    // there sees both doors. The bracket is named only in the solution (no star: the brackets are the puzzle)
+    if ((room === 'c3deep' || room === 'c3gallery') && this.rl.open?.(room) && !this.rl.goodHere?.(room)) {
+      const deep = room === 'c3deep';
+      return { id: 'c3:relay:' + room, dir: 'f1512_rl_dir', place: deep ? 'f1512_rl_deep_pl' : 'f1512_rl_gal_pl', sol: [deep ? 'f1512_rl_deep_sol' : 'f1512_rl_gal_sol', K], mark: null };
+    }
     return null;
   }
 

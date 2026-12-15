@@ -267,13 +267,18 @@ Blockers (a step whose way is only in a sound, or whose Hint never says what to 
 3. **Ch 15, the deep room** (`chapter3.js`, `answer.js`): the diagram, the hoisted stair (a ball at the orange ring), the
    steam (her answer at the damper, the knocker) and the valves had the open step and a star; the solution showed only
    while a timed nudge's stuck condition held (rule G). **Fixed.** The galleries' pillars and mirror: the same. **Fixed.**
+   Each hall's relay (`relays.js` H-1; the far door refuses him without one): the generic hint, the bracket never named.
+   **Fixed** (once the hall's puzzle is done; the bracket only in the solution, no star: the brackets are the puzzle).
 4. **Ch 8, the lane's culvert cock** (`laneline.js`): the "in the rest after the third kick" rule only in a nudge. **Fixed.**
 5. **Ch 6, the rope lift's trips and the upper brake** (`passline.js`): the gauge rule only in the objective line, no
    solution tier. **Fixed.**
-6. **Ch 3, Irsa's bench** (`zeelift.js`): E at the crank opened the close-up with the dial picked (`closeup613.js` keeps
-   the pick among the parts; Crank is the action after them), so a second E turned the dial instead of cranking. This is
-   what B8/B9 had been catching since CLOSEUP-613. **Fixed.** B1 (the star not at the stair's foot) was a stale test:
-   FLOW-613 wave 2 moved that star on purpose. **Test repaired, no game change.**
+Confusion:
+- **Ch 3, Irsa's bench** (`zeelift.js`): E at the crank opened the close-up with the dial picked (`closeup613.js` clamps
+  the opening pick to the parts; Crank is the action after them), so E there turned the dial instead of cranking. The
+  close-up shows what is picked, so this confused rather than blocked. It is what B8/B9 had been catching since
+  CLOSEUP-613. **Fixed.** No other `openCloseup` caller asks to open on its action (code reading of the 14 calls), so the
+  clamp in the shared `closeup613.js` is left as it is. B1 (the star not at the stair's foot) was a stale test: FLOW-613
+  wave 2 moved that star on purpose. **Test repaired, no game change.**
 
 Confusion (left, next wave):
 - Ch 16's fight tips stay timed (the owner's call, P258).
@@ -282,6 +287,10 @@ Confusion (left, next wave):
 - Ch 7 (telescope, shutter), ch 9 (the network's steps), ch 10 (the hold, the crate), ch 12-13 (the House, the Cradles):
   steps still on the generic hint (rule G).
 - Ch 15's shaft: the objective still lists the crew's optional test receiver (rule K); the Hint now skips it.
+- Ch 15's deep room: the objective's sub-list has no line for the valves, so while the valves are the step its open
+  line is the relay while the Hint (and the headline, "Open the jammed shutter") say the valves.
+- Not re-read in this wave: chapters 4, 5, 11 and 14 (their steps got their own Hints in waves 2, 3 and 6f, sections 4
+  and 6 above); chapters 1-2 are the standard.
 
 Polish (left): `CLOSEUP-INVENTORY.he.md` wave 2's one-press and timed devices (a close-up adds nothing to the lane's cock
 or the core's branch and lock, whose clue is timing: recommended "not needed"); ch 6's 3.5 s thaw timer.
@@ -297,12 +306,12 @@ or the core's branch and lock, whose clue is timing: recommended "not needed"); 
   on the culvert inside); look at the pipe, then turn the cock in the rest after the third kick.
 - Ch 15, `chapter3.js hint()` + `answer.js hint1512()`: the shaft (the way on), the diagram, the stair (the ball at the
   ring, marked), the damper, the knocker, the valves (the first wrong one marked, B first), the pillars, the mirror
-  (the plate marked).
+  (the plate marked), then each hall's relay (the catwalk's east post; the bracket by the old arch).
 - Ch 16, `answer.js`: the Hint for the branch, the lock and the signal (marked each), and two cues in the knock loop:
   the cock jolts on her two as on the shell's three (`C.branch.kick()`), and while the lock is the step its bar jolts on
   every knock (`C.lock.slam()`), still once it is lifted. Rule A: the timing is now seen, not only heard.
 - Ch 3, `zeelift.js benchCloseup`: opened at the crank, Crank is picked.
-- Texts: 43 `f1512_*` keys in `text/flow613.js`, Hebrew twins in `text/he/flow613.js`, `node tools/he-bundle.mjs` run.
+- Texts: 48 `f1512_*` keys in `text/flow613.js`, Hebrew twins in `text/he/flow613.js`, `node tools/he-bundle.mjs` run.
   No spoken line changed.
 
 ### Evidence (automated runtime only (SwiftShader); staged states, nobody has played them)

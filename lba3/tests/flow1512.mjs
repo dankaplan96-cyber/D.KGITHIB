@@ -6,8 +6,8 @@
 //   W  chapter 6, the rope lift (story/passline.js): the trips (the gauge by the winch), the upper brake
 //   L  chapter 8, the lane's culvert cock (story/laneline.js): the pipe not yet looked at, then the cock; the place marked
 //   D  chapter 15 (the Shell), the deep installation (story/chapter3.js, answer.js): the diagram, the hoisted stair, her first answer,
-//      the knocker, the valves
-//   G  chapter 15, the galleries: the pillars, then the third heart by the mirror
+//      the knocker, the valves, then the hall's relay (story/relays.js)
+//   G  chapter 15, the galleries: the pillars, then the third heart by the mirror, then the hall's relay
 //   C  chapter 16's last act (the Core) (story/answer.js): the branch's cock, the lock, the signal; the knocks seen: the cock jolts on
 //      her two as on the shell's three, the lock's bar on every knock while it is the step
 //   Z  chapter 3, Irsa's bench (story/zeelift.js): E at the crank opens the close-up with Crank picked, not the dial
@@ -115,14 +115,18 @@ const d = await ev(() => {
 });
 await pic('3-ch15-valves-journal');
 await ev(() => U.shut());
+// the shutter cooled: the hall's relay (its far door waits for one) is the step left
+const dr = await ev(() => { const G = game, f = G.flags; f.c3_cooled = true; G.updateObjective(); return { open: !!G.story._rl?.open?.('c3deep'), relay: U.hint(), j: U.journal() }; });
 if (!OLD) {
   check('D1 the diagram unread: read it (marked)', d.room === 'c3deep' && d.diag?.id === 'c3:diagram' && d.diag.sol === 'f1512_c3_diag_sol' && !!d.diag.mark, d.diag);
   check('D2 the stair hoisted: the orange ring on the gantry, marked; the solution the ball at it', d.ladder?.id === 'c3:ladder' && JSON.stringify(d.ladder.mark) === JSON.stringify(d.sw) && d.jl.l3.some((x) => /orange ring/.test(x) && /magic ball/.test(x)), { h: d.ladder, j: d.jl, sw: d.sw });
   check('D3 the steam: watch the damper (her first answer); then the knocker: knock twice, then wait', d.listen?.id === 'sh:listen' && d.knock?.id === 'sh:knock' && d.jk.l3.some((x) => /knock twice/.test(x)), { l: d.listen, k: d.knock, j: d.jk });
+  check('D5 cooled, no relay seeing both doors yet: the relay\'s own Hint, the bracket named only in the solution (no star)', dr.open && dr.relay?.id === 'c3:relay:c3deep' && !dr.relay.mark && dr.j.l3.some((x) => /catwalk's east post/.test(x)) && !dr.j.l2.some((x) => /east post/.test(x)), dr);
   check('D4 the valves (the drain found open): shut B first, then open A and C; the mark on B', d.valves?.id === 'c3:valves' && JSON.stringify(d.valves.mark) === JSON.stringify(d.B) && d.jv.l3.some((x) => /Shut valve B/.test(x) && /open A and C/.test(x)), { h: d.valves, j: d.jv, B: d.B });
 } else {
   // (the old side's generic hint carries a solution only while a timed nudge's stuck condition holds: reported, not required)
   const hs = [d.diag, d.ladder, d.listen, d.knock, d.valves];
+  hs.push(dr.relay);
   check('D0 old: the generic hint on every deep step (no step of its own)', hs.every((h) => !h || /^gen:/.test(h.id)),
     { ids: hs.map((h) => h && h.id.slice(0, 60)), sols: hs.map((h) => h && h.sol), solBtn: [d.jl.solBtn, d.jk.solBtn, d.jv.solBtn] });
 }
@@ -137,8 +141,10 @@ const gl = await ev(() => {
 });
 await pic('4-ch15-gallery-mirror-journal');
 await ev(() => U.shut());
+Object.assign(gl, await ev(() => { const G = game, f = G.flags; f.c3_pillar2 = true; G.story.cur.applyRooms(); G.updateObjective(); return { rlOpen: !!G.story._rl?.open?.('c3gallery'), relay: U.hint(), jr: U.journal() }; }));
 if (!OLD) check('G1 the galleries: the pillars (a ball at a heart); with the two lit, the third by the mirror from the middle stone\'s plate',
   gl.room === 'c3gallery' && gl.p?.id === 'c3:pillars' && gl.m?.id === 'c3:mirror' && !!gl.m.mark && gl.j.l3.some((x) => /middle stone's plate/.test(x)), gl);
+if (!OLD) check('G2 the stones up, no relay seeing both doors: the relay\'s Hint, the bracket by the old arch in the solution', gl.rlOpen && gl.relay?.id === 'c3:relay:c3gallery' && gl.jr.l3.some((x) => /by the old arch/.test(x)), { relay: gl.relay, jr: gl.jr });
 else check('G0 old: the pillars\' step has the generic hint, no solution', gen(gl.p), gl);
 
 // ============================================================ C: chapter 16's last act (the Core)
@@ -158,12 +164,19 @@ const c = await ev(() => {
 });
 await ev(() => U.journal(true));
 await pic('5-ch16-lock-journal');
-// the bar at a knock: he stands at the lock's grip, the frame taken just after her first knock (the old side: still)
-await ev(() => {
+// the bar at a knock: he stands at the lock's grip; the bar's tilt read in the stillness (2.5 s into the round) and at a
+// jolt's peak (0.125 s after her first knock, 1.25 s), stepping 0.05 s at a time; the frame taken at that peak (old: still)
+const bar = await ev(() => {
   const G = game, C = G.rooms.c3core, sh = G.story._sh, g = C.lock.grip, h = G.hero; U.shut();
   h.pos.set(g.x + Math.sin(g.a) * 1.1, G.physics.groundAt(g.x, g.z), g.z + Math.cos(g.a) * 1.1); h.angle = g.a + Math.PI; h.reanchor = true;
   for (let i = 0; i < 30; i++) G.step(0.05);
-  const want = 1.25 + 0.06, p = sh.phase(); G.step(((want - p) % 3.6 + 3.6) % 3.6);
+  // the bar: the three-part group at the grip's height, about 0.42 m from the grip (underground.js, the central lock)
+  let B = null, bd = 1e9; const wp = new G.hero.pos.constructor();
+  G.scene.traverse((o) => { if (!o.isGroup || o.children.length !== 3) return; o.getWorldPosition(wp); const d = Math.hypot(wp.x - g.x, wp.z - g.z); if (d < 0.6 && Math.abs(wp.y - g.y) < 0.05 && d < bd) { bd = d; B = o; } });
+  const to = (lo, hi) => { for (let i = 0; i < 200 && !(sh.phase() >= lo && sh.phase() < hi); i++) G.step(0.05); };
+  to(2.45, 2.55); const rest = B ? B.rotation.x : null;
+  to(1.355, 1.405); const peak = B ? B.rotation.x : null;
+  return { found: !!B, d: +bd.toFixed(2), rest: rest == null ? null : +rest.toFixed(3), peak: peak == null ? null : +peak.toFixed(3), at: +sh.phase().toFixed(3) };
 });
 await pic('6-ch16-lock-bar-at-knock');
 const c2 = await ev(() => {
@@ -179,9 +192,11 @@ if (!OLD) {
     c.key === 'core' && c.room === 'c3core' && c.act && c.branch?.id === 'co:branch' && !!c.branch.mark && c.jb.l3.some((x) => /in the quiet, after the shell's three knocks and her two/.test(x)), c);
   check('C2 the cock jolts on all five knocks of a round (the shell\'s three and her two: a turn in either is kicked back)', c.kicks === 5, c.kicks);
   check('C3 the lock the step: its bar jolts with every knock (five a round), and never once it is lifted; its Hint: lift in the stillness after her two', c.slams === 5 && c.slamsAfter === 0 && c.lock?.id === 'co:lock' && c.jl.l3.some((x) => /stillness right after her two knocks/.test(x)), c);
+  check('C5 the bar\'s jolt, measured: tilted at least 0.15 rad (of its 0.25 peak) 0.125 s after her knock, level in the stillness', bar.found && Math.abs(bar.peak - bar.rest) >= 0.15 && Math.abs(bar.rest) < 0.01, bar);
   check('C4 the signal: knock twice at the knocker (marked)', c.signal?.id === 'co:signal' && c.signal.sol === 'f1512_co_signal_sol' && !!c.signal.mark, c.signal);
 } else {
   check('C0 old: the cock jolts on the shell\'s three only, the bar never; the generic hint, no solution', c.kicks === 3 && c.slams === 0 && gen(c.branch) && gen(c.lock), c);
+  check('C5 old: the bar level at the same moment', bar.found && Math.abs(bar.peak - bar.rest) < 0.01, bar);
 }
 // ============================================================ Z: chapter 3, Irsa's bench: E at the crank opens the close-up with Crank picked
 // (staged: the close-up opened by the thread's own call for the crank's prompt; one E pressed in it as a player would)

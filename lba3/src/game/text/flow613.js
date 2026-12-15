@@ -253,4 +253,9 @@ Object.assign(STR.en, {
   f1512_co_signal_dir: 'Zoé is listening for a knock from down here. Twice for water, as at home.',
   f1512_co_signal_pl: 'The knocker on the main to Citadel, at the branch manifold.',
   f1512_co_signal_sol: 'Knock twice at the knocker ({k}, {k}), then wait.',
+  f1512_rl_dir: "Below the shaft Baldino's radio goes blind. A relay on a bracket that sees both doors carries it, and the far door waits for one.",
+  f1512_rl_deep_pl: "The crew's survey brackets in this hall. From the floor the shutter is out of sight along its wall.",
+  f1512_rl_deep_sol: "Set a relay ({k}) on the catwalk's east post: both lamps turn green. A relay on a red bracket comes back with {k}.",
+  f1512_rl_gal_pl: 'The survey brackets on the shelves. The pillars hide the old arch from the start shelf.',
+  f1512_rl_gal_sol: 'Set a relay ({k}) on the bracket by the old arch: both lamps turn green. A relay on a red bracket comes back with {k}.',
 });
