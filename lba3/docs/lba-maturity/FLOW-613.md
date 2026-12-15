@@ -261,7 +261,9 @@ NUMBER (pass 6, evacuation 8, the Shell 15, the Core 16).
 
 Blockers (a step whose way is only in a sound, or whose Hint never says what to do):
 1. **Ch 16, the last act's lock** (`answer.js`): "lift the bar in the stillness after her two" was heard only; the bar
-   never moved on a knock and the Hint was the generic "ask the people around here". **Fixed.**
+   never moved on a knock and the Hint was the generic "ask the people around here". **Fixed** for the Hint. The bar now
+   jolts on every knock (measured: 0.25 rad at the peak), but at the play camera that jolt does not read in a still
+   frame (sheet, last row), so the seen cue is **not shown to work**; the place line does not claim it.
 2. **Ch 16, the branch's cock**: her two knocks kicked the cock back without a sign (it jolted on the shell's three only),
    so a turn in her two looked like a dead control. Generic Hint. **Fixed.**
 3. **Ch 15, the deep room** (`chapter3.js`, `answer.js`): the diagram, the hoisted stair (a ball at the orange ring), the
@@ -289,6 +291,9 @@ Confusion (left, next wave):
 - Ch 15's shaft: the objective still lists the crew's optional test receiver (rule K); the Hint now skips it.
 - Ch 15's deep room: the objective's sub-list has no line for the valves, so while the valves are the step its open
   line is the relay while the Hint (and the headline, "Open the jammed shutter") say the valves.
+- Ch 15's galleries: from the start shelf's bracket a relay sees both doors (chapter3 H-1, GG where GR was meant), so
+  that hall's relay may need no thought; geometry (`underground.js`), not touched.
+- Ch 16's lock: the bar's jolt is measured but too small to read at the play camera (see the fixes).
 - Not re-read in this wave: chapters 4, 5, 11 and 14 (their steps got their own Hints in waves 2, 3 and 6f, sections 4
   and 6 above); chapters 1-2 are the standard.
 
@@ -309,7 +314,8 @@ or the core's branch and lock, whose clue is timing: recommended "not needed"); 
   (the plate marked), then each hall's relay (the catwalk's east post; the bracket by the old arch).
 - Ch 16, `answer.js`: the Hint for the branch, the lock and the signal (marked each), and two cues in the knock loop:
   the cock jolts on her two as on the shell's three (`C.branch.kick()`), and while the lock is the step its bar jolts on
-  every knock (`C.lock.slam()`), still once it is lifted. Rule A: the timing is now seen, not only heard.
+  every knock (`C.lock.slam()`), still once it is lifted. Rule A, partly: the bar's jolt is small at the play camera (see
+  the evidence); a bigger, readable movement belongs to `underground.js` (world geometry, not touched here).
 - Ch 3, `zeelift.js benchCloseup`: opened at the crank, Crank is picked.
 - Texts: 48 `f1512_*` keys in `text/flow613.js`, Hebrew twins in `text/he/flow613.js`, `node tools/he-bundle.mjs` run.
   No spoken line changed.
@@ -317,16 +323,22 @@ or the core's branch and lock, whose clue is timing: recommended "not needed"); 
 ### Evidence (automated runtime only (SwiftShader); staged states, nobody has played them)
 
 `SERVE=1 node tests/flow1512.mjs` (and `QS='&flow1512=old'`): W ch 6, L ch 8, D and G ch 15, C ch 16, Z ch 3. Each case
-sets the step's flags, enters the room, opens the journal by I and Tab, presses Space twice and clicks "Show solution".
-C counts the cock's and the bar's jolts over two knock cycles. Sheet: `captures/flow-1512/sheet.jpg` (old left, new
-right; frames in `captures/flow-1512/old|new/`). Results: flow1512 15/0 (W1-2, L1-2, D1-4, G1, C1-4, Z1), and with
-`?flow1512=old` 7/0 (W0, L0, D0, G0, C0, Z0: the generic hint, the cock jolting on the shell's three only, the bar never,
-the dial picked at the crank). The old side's valves step showed the steam's stale nudge ("Knock two at the fitters'
-knocker") as its solution (sheet, row 3). campaign-thread B 11/0 (before: 8/3, B1, B8, B9); flow613 45/0; chapter8
-22/0; closeup613w2 18/0; campaign-thread O 8/0; `CHAPTERS=8,15,16` and `CHAPTERS=3,6` feedback-guard PASS; module-parse
-and dialogue-check PASS. Failing, and failing the same with `?flow1512=old` (not this wave's): campaign-thread P1 (the
-cock turned at 3.45-3.55 s of the knock clock is not kicked back), chapter3 H-1 (the start shelf's relay lamps GG, not
-GR), campaign-thread I1 twice. chapter6's "first trip" check wants "between the kicks" in the objective, which OBJ-HEAD-613
-replaced (code reading; not run on the old side).
-The still frame of the bar at a knock shows no clear difference between the two sides (a jolt is a motion); the count
-in C3 is the evidence for it.
+sets the step's flags, enters the room (`G.enterRoom`), opens the journal by I and Tab, presses Space twice and clicks
+"Show solution". C counts the cock's and the bar's jolt calls over two knock cycles and reads the bar's tilt stepping
+0.05 s at a time; Z opens the bench's close-up by the thread's own call for the crank's prompt. Sheet:
+`captures/flow-1512/sheet.jpg` (old left, new right; frames in `captures/flow-1512/old|new/`).
+
+Results (the final source): flow1512 18/0 (W1-2, L1-2, D1-5, G1-2, C1-5, Z1); with `?flow1512=old` 8/0 (W0, L0, D0, G0,
+C0, C5, Z0: the generic hint, the cock jolting on the shell's three only, the bar level, the dial picked at the crank).
+The bar: level in the stillness, -0.249 rad 0.125 s after her first knock (old: 0 at both). The old side's valves
+step showed the steam's stale nudge ("Knock two at the fitters' knocker") as its solution (sheet, row 3).
+campaign-thread B 11/0 on both sides (before: 8/3, B1, B8, B9; on the new side B8 now cranks with the pick the close-up
+opens on, on the old side it picks Crank as a player would); flow613 45/0 (wave 6f recorded 46 checks; the suite now has
+45, not changed here); chapter8 22/0; closeup613w2 18/0; campaign-thread O 8/0; feedback-guard `CHAPTERS=8,15,16` 26/0,
+`CHAPTERS=3,6` 22/0 and `CHAPTERS=3,15` 17/0; module-parse and dialogue-check PASS.
+
+Failing, and failing the same with `?flow1512=old` (the baseline commit itself was not run): campaign-thread P1 (the cock
+turned at 3.45-3.55 s of the knock clock is not kicked back; P 3/1), chapter3 H-1 (the galleries' start-shelf bracket
+shows GG, not GR: from there a relay now sees both doors; chapter3 59/1), campaign-thread I1 twice (I 12/2). chapter6
+25/1: its "first trip" check wants "between the kicks" in the objective, which OBJ-HEAD-613 replaced (code reading; the
+old side not run).

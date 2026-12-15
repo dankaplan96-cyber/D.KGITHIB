@@ -248,7 +248,7 @@ Object.assign(STR.en, {
   f1512_co_branch_pl: 'The branch manifold on the deck ring past the platform: the red cock under the MILL LANE plate.',
   f1512_co_branch_sol: "Turn the cock ({k}) in the quiet, after the shell's three knocks and her two.",
   f1512_co_lock_dir: "Vesk's key is out. Any knock slams the bar back down.",
-  f1512_co_lock_pl: "The central lock at the foot of the platform's steps. Its bar jolts with every knock.",
+  f1512_co_lock_pl: "The central lock at the foot of the platform's steps.",
   f1512_co_lock_sol: 'Lift the bar ({k}) in the stillness right after her two knocks.',
   f1512_co_signal_dir: 'Zoé is listening for a knock from down here. Twice for water, as at home.',
   f1512_co_signal_pl: 'The knocker on the main to Citadel, at the branch manifold.',
@@ -256,6 +256,6 @@ Object.assign(STR.en, {
   f1512_rl_dir: "Below the shaft Baldino's radio goes blind. A relay on a bracket that sees both doors carries it, and the far door waits for one.",
   f1512_rl_deep_pl: "The crew's survey brackets in this hall. From the floor the shutter is out of sight along its wall.",
   f1512_rl_deep_sol: "Set a relay ({k}) on the catwalk's east post: both lamps turn green. A relay on a red bracket comes back with {k}.",
-  f1512_rl_gal_pl: 'The survey brackets on the shelves. The pillars hide the old arch from the start shelf.',
+  f1512_rl_gal_pl: "The crew's survey brackets on the shelves. A pillar or a crystal between a bracket and a door turns that lamp red.",
   f1512_rl_gal_sol: 'Set a relay ({k}) on the bracket by the old arch: both lamps turn green. A relay on a red bracket comes back with {k}.',
 });

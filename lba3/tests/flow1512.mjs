@@ -170,13 +170,14 @@ const bar = await ev(() => {
   const G = game, C = G.rooms.c3core, sh = G.story._sh, g = C.lock.grip, h = G.hero; U.shut();
   h.pos.set(g.x + Math.sin(g.a) * 1.1, G.physics.groundAt(g.x, g.z), g.z + Math.cos(g.a) * 1.1); h.angle = g.a + Math.PI; h.reanchor = true;
   for (let i = 0; i < 30; i++) G.step(0.05);
-  // the bar: the three-part group at the grip's height, about 0.42 m from the grip (underground.js, the central lock)
+  // the bar: the group about 0.42 m from the grip, near its height (underground.js, the central lock)
   let B = null, bd = 1e9; const wp = new G.hero.pos.constructor();
-  G.scene.traverse((o) => { if (!o.isGroup || o.children.length !== 3) return; o.getWorldPosition(wp); const d = Math.hypot(wp.x - g.x, wp.z - g.z); if (d < 0.6 && Math.abs(wp.y - g.y) < 0.05 && d < bd) { bd = d; B = o; } });
+  const near = [];
+  G.scene.traverse((o) => { if (!o.isGroup) return; o.getWorldPosition(wp); const d = Math.hypot(wp.x - g.x, wp.z - g.z); if (d < 0.9) near.push([+d.toFixed(2), +(wp.y - g.y).toFixed(2), o.children.length]); if (Math.abs(d - 0.42) < 0.1 && Math.abs(wp.y - g.y) < 0.5 && Math.abs(d - 0.42) < Math.abs(bd - 0.42)) { bd = d; B = o; } });   // (its height over the grip's: the room's floor, about 0.3 m)
   const to = (lo, hi) => { for (let i = 0; i < 200 && !(sh.phase() >= lo && sh.phase() < hi); i++) G.step(0.05); };
   to(2.45, 2.55); const rest = B ? B.rotation.x : null;
   to(1.355, 1.405); const peak = B ? B.rotation.x : null;
-  return { found: !!B, d: +bd.toFixed(2), rest: rest == null ? null : +rest.toFixed(3), peak: peak == null ? null : +peak.toFixed(3), at: +sh.phase().toFixed(3) };
+  return { found: !!B, near: B ? undefined : near.slice(0, 12), d: +bd.toFixed(2), rest: rest == null ? null : +rest.toFixed(3), peak: peak == null ? null : +peak.toFixed(3), at: +sh.phase().toFixed(3) };
 });
 await pic('6-ch16-lock-bar-at-knock');
 const c2 = await ev(() => {
