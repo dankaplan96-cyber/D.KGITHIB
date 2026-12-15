@@ -18,8 +18,8 @@ The owner approved STONE-1412's draft 3 and asked to continue in the same style:
 | The lighthouse's quoins | grey (`#dcdde0` over the dressed stone: they read near-black against the white plaster) | light warm dressed stone (a linear tint over 1, a course in three lighter) | `lighthouse.js` |
 | The promenade flight's side seen from the promenade's top | one near-black stepped face in the sea wall's shadow | each side faced, 1.2 cm out, with the walls' own masonry following the treads (drawn only) | `island.js` |
 
-| The grass (owner, draft 1: "the grass doesn't look different") | one flat green field at follow-camera distance | broad patches (~9 m and ~3 m) with a painted edge: drier, lighter and warmer, or lusher and darker, or neither; ~0.5 m clumps; the tile and island tones stay underneath (`patch` in TONES1512, every quality, arithmetic only). After draft 2 the owner chose "stronger": the isles and Principal Island at full strength, Citadel at 0.75 | `terrain.js` G15 grass |
-| The earth band at the square's south edge (owner photo) | flat orange with round tan dots (the earth tile's spots at a near view) | the tile's spots calmed 75 % toward its own mean; broad drier/lighter and darker/cooler patches with a painted edge, ~0.3 m clods, then STONE-1412's grain on top | `terrain.js` G15 earth, `uDirtMean` |
+| The grass (owner, draft 1: "the grass doesn't look different") | one flat green field at follow-camera distance | broad patches (~9 m and ~3 m) with a painted edge: drier, lighter and warmer, or lusher and darker, or neither; ~0.5 m clumps; the tile and island tones stay underneath (`patch` in TONES1512, arithmetic only, with the detail: Balanced and up; Low keeps the plain grass). After draft 2 the owner chose "stronger": the isles and Principal Island at full strength, Citadel at 0.75 | `terrain.js` G15 grass |
+| The earth band at the square's south edge (owner photo) | flat orange with round tan dots (the earth tile's spots at a near view) | the tile's spots calmed 75 % toward its own mean (every quality, Low included); broad drier/lighter and darker/cooler patches with a painted edge, ~0.3 m clods, then STONE-1412's grain on top | `terrain.js` G15 earth, `uDirtMean` |
 | The light kerb stones at the plots (owner photo) | loose white blocks: each stone yawed and rolled at random, sat on its centre's height, gaps between | one continuous kerb in a warmer, darker stone: no jitter, each stone pitched to the slope between its ends, end to end; a slight tone step per stone; a run broken for under 0.9 m by something flat (not a post, a hatch, a crossing kerb or a change of level) laid on through | `town.js` kerbMesh, `world.js` gridKerbs |
 | The camera against a cliff rock at the square's south edge (owner photo) | the follow camera stood inside a fallen rock (the rocks have no collider; the camera knew only the terrain and the masonry volumes), filling the view with the rock's texture at a few cm | the camera's ground now includes the cliff rocks' tops (a 0.5 m grid of the rock triangles' heights, built once, 498 cells in Citadel): the camera keeps its clearance over a rock as over the ground. Moved, not faded (the rocks are drawn in a merged batch). Along the south edge, 528 hero places and headings per Camera distance: Near, the old camera came within 1 m of a rock 25 times (closest 0.57 m), the new one never (closest 1.21 m); Medium, closest 1.03 → 1.22 m; Far, unchanged (1.96 m). The rock texture's scale (0.32 repeats per m) is unchanged: the stretch was the lens a few tenths of a metre from the rock. | `world.js` camGround1512, `main.js` |
 
@@ -37,7 +37,7 @@ not a splat terrain: not this shader.
 | Desert | skipped | Its ground is the sand tile; the grass is a thin ring at the oasis blended with sand, the earth about 1 %. With the new ground on, 0.18 % and 0.14 % of the pixels at the two views moved. It keeps the plain splat and no relief, at no cost. |
 | Hamalayi | skipped | Its ground is snow drawn in the sand channel; no grass, and its trodden ways are soft earth gradients with no traced line. 0.12 % and 0.39 % of the pixels moved. The relief's pebbles landed on snow as dark specks. Kept as it was. |
 | Principal Island (p68) | yes | The straight grass/earth cut softened and wandering; earth patches, grain and small stones; grass clumps and blades; 140 turf lips, 50 tufts, 47 pebble groups at the grass edges |
-| Isles: Knartas, Mosquibee, the Nectar Orchard, the Old Watch, Celebration, Under Celebration, the Platform, Otringal | yes | The grass's and earth's detail (Otringal has no grass: its granite turf is unchanged). The violet cliff tile's faces and flat rock (the Old Watch's patch) in the stone family's warm grey at the same brightness; the granite isles' rock as it is. Relief only where a clean grass/earth line exists: Knartas 17 lips, 6 tufts, 9 pebble groups; none on the others (their grass meets rock, paving or the cliff) |
+| Isles: Knartas, Mosquibee, the Nectar Orchard, the Old Watch, Celebration, Under Celebration, the Platform, Otringal | yes | The grass's and earth's detail (Otringal has no grass: its granite turf is unchanged). The Old Watch's lilac flat rock and cliff tile in the stone family's warm grey at the same brightness; every other isle keeps its rock's own colour (Mosquibee's red cliffs, Under Celebration's dark path, Celebration's and the Platform's rock). Relief only where a clean grass/earth line exists: Knartas 17 lips, 6 tufts, 9 pebble groups; none on the others (their grass meets rock, paving or the cliff) |
 
 Tones: every island keeps its own grass and earth tiles and vertex colours; the detail multiplies them, so the orchard
 stays a bright meadow, Principal Island its dark lawns, Mosquibee its olive grass. The relief kit's colours were made for
@@ -75,7 +75,7 @@ Sums over the 18 views: Balanced calls +3, triangles +34,654, frame medians 105.
 
 - The +94 triangles at Citadel's views on both qualities: the promenade flight's faced sides (82) and one kerb stone laid through a gap (12). Low's +4 calls / +494 at the square and −2 / −108 at the quay's south are the walkers (they move between the two boots).
 - Principal Island on Balanced: the relief (140 lips, 50 tufts, 47 pebble groups), +1 call, +13.9k–17.4k triangles; Knartas +2.8k. None on Low.
-- Frame time: on SwiftShader the shader's arithmetic is paid on the CPU, so the grass's patches and the earth's clods show as about +0.3 ms a view on Balanced (within the run-to-run spread of ±1–2 ms at the busiest views). No GPU measured.
+- Frame time: on SwiftShader the shader's arithmetic is paid on the CPU, the grass's patches and the earth's clods are measurable there: +5 % summed on Balanced (105.6 vs 100.4 ms), new higher at most Citadel and Principal Island views (+0.3–2 ms), about +0.2 % on Low. No GPU measured.
 - Loading: the relief's build 102.8 ms on Principal Island, 22.6 ms on Knartas, once, when the island is built. The camera's rock grid: one pass over the cliff rocks' triangles at Citadel's build (498 cells), not timed separately.
 
 
@@ -90,18 +90,19 @@ On the branch merged with the integration tip 1ff14ed3d, `SERVE=1 node tests/X.m
 | `zislands` | 13/0 |
 | `p68-saves` | PASS |
 | `module-parse`, `dialogue-check` | PASS |
-| `solidnpc` | 54/1: the litter bin / street sign, the known baseline FAIL (STONE-1412's row) |
-| `isles204` | 9/4: Ballastra's night lamps, the same 4 FAILs as the base run before this work (Ballastra has no splat terrain) |
-| `camcitadel` | 60/1: house alley, heading north-east, the arm under 5 m for 3.17 s (≤ 3 s). The same FAIL with `QUERY=stone1512=old` (3.10 s): not this work |
-| `path-ends` | 4/1: a 0.39 m GAP at Citadel (-125.3, 44.3). The same FAIL with `QUERY=stone1512=old`: not this work (the kerb laid through 0.9 m gaps did not change it) |
-| `feedback-guard` (all chapters) | 189/1: ch09 TALKVIEW, zr_tuppa behind a merged batch at Zeelich (2398, 6.5): the known intermittent talk-shot row (registry 149, 178); Zeelich's ground is not changed by this work |
+| `solidnpc` | 54/1: the litter bin / street sign, the known baseline FAIL (STONE-1412's row; not rerun old on this branch) |
+| `isles204` | 9/4: Ballastra's night lamps, the same 4 FAILs as the base run before this work (an earlier log; Ballastra has no splat terrain) |
+| `camcitadel` | 60/1: house alley, heading north-east, the arm under 5 m for 3.17 s (≤ 3 s). The same FAIL with `QUERY=stone1512=old` (3.10 s old, 3.17 s new) |
+| `path-ends` | 4/1: a 0.39 m GAP at Citadel (-125.3, 44.3). The same FAIL with `QUERY=stone1512=old`: not this work (one kerb gap is laid through in all Citadel: x −53.25, z −17.42, 0.7 m, the owner's spot) |
+| `feedback-guard` (all chapters) | 189/1: ch09 TALKVIEW, zr_tuppa behind a merged batch at Zeelich (2398, 6.5): a talk-shot case like registry rows 149/178; `CHAPTERS=9` alone passes 10/0 new and 10/0 with `FG_QUERY='&stone1512=old'`, so it is intermittent; Zeelich's ground is not changed by this work |
 
 
 ## Pictures
 
 `captures/stone-1512/`, old left (`?stone1512=old`), new right, noon, the Follow camera, Balanced, automated runtime only (SwiftShader):
 - `citadel-1.jpg`: the harbour quay ×2, the promenade flight, the promenade's top, the square.
-- `citadel-2.jpg`: the stone house's lane, Twinsen's house, the lighthouse's foot and its quoins.
+- `citadel-2.jpg`: the stone house's lane, Twinsen's house, the lighthouse's foot.
+- `citadel-closeups.jpg`: native-pixel crops of the lighthouse's quoins and foot and the river-cobble walls.
 - `owner-spot.jpg`, `owner-spot-kerb.jpg`: the owner's photo spot (the square's south edge by the advert column), Follow at Near, 1000×960; the kerb and the earth in a native-pixel crop.
 - `final-grass.jpg`: the grass at the Citadel square, Principal Island, the orchard, the Old Watch, Mosquibee (after the owner's "stronger").
 - `islands-1.jpg` (Principal Island, Knartas), `islands-2.jpg` (Mosquibee, the orchard, the Old Watch), `islands-3.jpg` (Otringal, Celebration, Under Celebration, the Platform): two views each.
@@ -111,7 +112,8 @@ On the branch merged with the integration tip 1ff14ed3d, `SERVE=1 node tests/X.m
 ## Not done
 
 - The Old Watch's flat rock: its tile now takes the warm grey, but the isle's terrain vertex colour there is still violet, so the patch reads mauve-brown, not grey (the isle's colour function, not the rock tile).
-- Otringal: 0.15–0.19 % of the pixels moved at its two views; no visible change (no grass, granite turf and rock kept). The Platform moved through its rock (5.9–24.5 %), not its grass (a thin strip).
+- `tests/stone-1512.mjs` and the cost table ran before the rock hue was narrowed to the Old Watch (a uniform's value; no program, call or triangle changes).
+- Otringal and the Platform: under 0.4 % of the pixels moved at their two views each; no visible change (Otringal has no grass; the Platform's is a thin strip, its rock keeps its colour).
 - The desert and the Hamalayi: skipped (above).
 - The cliff rocks' texture scale (0.32 repeats per m) is unchanged; a near camera still sees it soft, now never closer than ~1.2 m.
 - Low adds 94 triangles at Citadel's views (the flight's faced sides, one bridged kerb stone); no call, no program.
