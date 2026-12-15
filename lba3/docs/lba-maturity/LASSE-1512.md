@@ -15,7 +15,7 @@ headless Chromium, the game stepped by the tests. Nobody played this and no real
 |---|---|
 | Ball guide (9 dots on the arc + a ring where it lands, `MagicBall.preview`) | shown only while a throw is charging (the throw button held past 0.2 s): F, the pad's Y, the mouse's left button. **Not** shown while walking with the ball (keyboard, pad stick, Normal and Athletic), not while locked on (L, R3) |
 | Guide size | dots r 0.05 m, opacity 0.55; ring 0.16–0.24 m, opacity 0.7 |
-| Space held 3 s (60 and 30 fps), A held 3 s | 1 jump each: `pressed()` is edge-triggered, a held key never repeated |
+| Space held 3 s (60 and 30 fps frames), A held 3 s | 1 jump each: `pressed()` is edge-triggered, a held key never repeated |
 | **A second press 0.13 s after a standing take-off** | **a second jump in the air: 2 take-offs, apex 1.53 m** (one jump: 1.14 m). The 0.09 s crouch before a standing take-off kept the 0.12 s coyote grace alive, so a quick double tap re-launched him mid-air |
 | Pressed again on the landing frame | the next jump started one frame later (0.017 s; take-off after the 0.09 s crouch, 0.117 s) |
 | A tap in the air 0.32 m above the ground (`jumpBuf`, 0.15 s) | jumped on the landing frame |
@@ -27,15 +27,16 @@ landing), and the mid-air double jump from a quick double tap.
 ## What changed
 
 `src/game/actors.js`
-- `AIMLINE` (exported), `JUMPREP`, `JUMP_REST = 0.2` beside the other switches.
-- `MagicBall` constructor: with AIMLINE the dots are r 0.03 m at opacity 0.32 (were 0.05 / 0.55) and the ring
-  0.18–0.22 m at 0.4 (was 0.16–0.24 / 0.7). `plan`, `aimPoint`, `launch` and `preview`'s arc untouched.
-- `Hero.takeOff` (JUMPREP): ends the coyote grace and the buffer, sets `jumpLatch` (cleared when the action key is up)
-  and `fromJump`.
+- `AIMLINE` (exported), `JUMPREP`, `JUMP_REST = 0.2`, `JUMP_KEEP = 0.12` beside the other switches.
+- `MagicBall` constructor: with AIMLINE the dots are r 0.038 m at opacity 0.42 (were 0.05 / 0.55) and the ring
+  0.175–0.225 m at 0.5 (was 0.16–0.24 / 0.7). A first try at 0.03 / 0.32 was all but invisible on the arena's light
+  floor in the drawn picture, so it was raised. `plan`, `aimPoint`, `launch` and `preview`'s arc untouched.
+- `Hero.takeOff` (JUMPREP): ends the coyote grace and the buffer, sets `fromJump`. (No key latch: `Input.pressed` is
+  already an edge, so a held key was one jump on base; a latch could swallow the first press after a dialogue.)
 - `Hero.update` (JUMPREP): `jumpRest` counts down; landing from a jump (`fromJump`) starts `jumpRest = JUMP_REST` and a
-  press kept from the air waits for it (`jumpBuf = rest + 0.05`); landing from a fall without a jump is as before (a
-  kept press jumps on the landing). Athletic's press: no jump while `jumpLatch` (held since the last take-off); on the
-  ground in the rest, the press is kept and jumps when the rest ends. Other behaviours unchanged (only Athletic jumps,
+  press kept from the air waits for it (`jumpBuf = rest + JUMP_KEEP`, so a long 30 fps frame at the rest's end does not
+  drop it); landing from a fall without a jump is as before (a kept press jumps on the landing). Athletic's press on
+  the ground in the rest is kept the same way and jumps when the rest ends. Other behaviours unchanged (only Athletic jumps,
   as before).
 - No saved field; old saves load as they did.
 
@@ -61,7 +62,7 @@ The hop-pack (`jetpack.js`) reads `down('action')` / `pressed('action')` itself 
 | Locked: F / Y throw at the lock and hit the dummy; pad X with the ball: the fists' jab, ball stays | yes | yes |
 | Space held 3 s at 60 / 30 fps, A held 3 s | 1 / 1 / 1 | 1 / 1 / 1 |
 | Second press 0.13 s after a standing take-off | 1 take-off, apex 1.136 m | 2 take-offs, 1.53 m |
-| Pressed on the landing frame: landing → next jump start | 0.217 s (30 fps: 0.200 s) | 0.017 s (30 fps: 0.017 s) |
+| Pressed on the landing frame: landing → next jump start | 0.217 s (30 fps: 0.233 s) | 0.017 s (30 fps: 0.033 s) |
 | Pressed 0.1 s / 0.3 s after landing: landing → jump start | 0.216 s / 0.317 s (at once) | 0.117 s / 0.316 s |
 | Tap in the air 0.32 m up: landing → jump start | 0.216 s | 0.000 s |
 | Mashing every 0.1 s for 4 s | 4 jumps | 10 |

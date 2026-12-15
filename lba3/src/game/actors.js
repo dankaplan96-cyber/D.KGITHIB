@@ -22,13 +22,13 @@ const PADSEARCH613 = typeof location === 'undefined' || !/[?&]padsearch613=old\b
 // ability"; the owner's choices). AIMLINE: the ball's guide (MagicBall.preview's dots and ring) thinner and fainter, and
 // shown only while he aims (the throw button held, or locked on with the ball in hand: combat.js Targeting.guide).
 // JUMPREP: one press, one jump — a take-off ends the coyote grace (a second press just after a standing take-off
-// jumped again in the air: 1.53 m, not 1.14), a held key never jumps again until let go, and after a jump's landing the
-// ground holds him JUMP_REST s before the next take-off (a press in the air or in that beat is kept and jumps when it
+// jumped again in the air: 1.53 m, not 1.14; a held key was already one jump: Input.pressed is an edge), and after a
+// jump's landing the ground holds him JUMP_REST s before the next take-off (a press in the air or in that beat is kept and jumps when it
 // ends). Height, length and speed unchanged; the hop-pack reads the key itself (jetpack.js). `?aimline=old`,
 // `?jumprep=old`: as before.
 export const AIMLINE = typeof location === 'undefined' || !/[?&]aimline=old\b/.test(location.search);
 const JUMPREP = typeof location === 'undefined' || !/[?&]jumprep=old\b/.test(location.search);
-export const JUMP_REST = 0.2;
+export const JUMP_REST = 0.2, JUMP_KEEP = 0.12;   // (JUMP_KEEP: a press kept past the rest's end, for a long frame)
 
 export const BEHAVIOURS = ['normal', 'athletic', 'aggressive', 'discreet'];
 // The jump (CONTROL-FEEL, WORKLIST #31; the user: "the jump is too high"). LBA2's jump (ANIM.HQR 71, the hero's File3D
@@ -281,7 +281,7 @@ export class Hero extends Actor {
     //  a magic-level moment. A throw without magic still works: the ball comes home at its first contact)
     this.coyote = this.onGround && !this.sliding ? 0.12 : Math.max(0, (this.coyote || 0) - dt);
     this.jumpBuf = Math.max(0, (this.jumpBuf || 0) - dt);
-    if (JUMPREP) { this.jumpRest = Math.max(0, (this.jumpRest || 0) - dt); if (!input.down('action')) this.jumpLatch = false; }
+    if (JUMPREP) this.jumpRest = Math.max(0, (this.jumpRest || 0) - dt);
 
     if (this.dead) {
       this.rig.play('dead'); this.rig.update(dt, 0); P.fall(this, dt); this.sync();
@@ -497,7 +497,7 @@ export class Hero extends Actor {
         if (fall > 0.9 || vf > 6) g.particles.burst(this.pos.x, this.pos.y + 0.05, this.pos.z, '#b8a888', 8 + Math.round(6 * s), 1.2);
       }
       // (JUMPREP: landing from a jump, the rest begins; a press kept from the air jumps when it ends, below)
-      if (JUMPREP && this.fromJump) { this.fromJump = false; this.jumpRest = JUMP_REST; if (this.jumpBuf > 0) this.jumpBuf = JUMP_REST + 0.05; }
+      if (JUMPREP && this.fromJump) { this.fromJump = false; this.jumpRest = JUMP_REST; if (this.jumpBuf > 0) this.jumpBuf = JUMP_REST + JUMP_KEEP; }
       else if (this.jumpBuf > 0 && beh === 'athletic' && !this.sliding) this.jump();
     } else if (JUMPREP && this.onGround) this.fromJump = false;
     if (this.pos.y < -3) this.respawnFromFall();
@@ -547,9 +547,9 @@ export class Hero extends Actor {
     else if (!wheel && input.pressed('action') && this.actT <= 0 && !this.combat.busy) {
       if (beh === 'athletic') {
         if (!JUMPREP) { if ((this.onGround && !this.sliding) || this.coyote > 0) this.jump(); else this.jumpBuf = 0.15; }
-        else if (!this.jumpLatch) {
+        else {
           const can = (this.onGround && !this.sliding) || this.coyote > 0;
-          if (can && this.jumpRest <= 0) this.jump(); else this.jumpBuf = can ? this.jumpRest + 0.05 : 0.15;
+          if (can && this.jumpRest <= 0) this.jump(); else this.jumpBuf = can ? this.jumpRest + JUMP_KEEP : 0.15;
         }
       } else if (beh === 'normal') {
         // (PAD-1412: the pad's A in Normal is the hop alone, no talk and no search — B does those, in every behaviour)
@@ -763,7 +763,7 @@ export class Hero extends Actor {
   }
   takeOff() {
     this.vy = JUMP.vy; this.gravity = JUMP.g; this.onGround = false; this.actT = 0;
-    if (JUMPREP) { this.coyote = 0; this.jumpBuf = 0; this.jumpLatch = true; this.fromJump = true; }
+    if (JUMPREP) { this.coyote = 0; this.jumpBuf = 0; this.fromJump = true; }
     const s = Math.min(JUMP.speed, Math.max(Math.hypot(this.vel.x, this.vel.y), this.prevRunSpeed || 0));
     this.vel.x = Math.sin(this.angle) * s;
     this.vel.y = Math.cos(this.angle) * s;
@@ -1717,10 +1717,10 @@ export class MagicBall {
     }
     // the aiming preview while charging: a few faint dots along the first arc
     this.dots = [];
-    const dg = new THREE.SphereGeometry(AIMLINE ? 0.03 : 0.05, 6, 4), dm = new THREE.MeshBasicMaterial({ color: '#fff0b0', transparent: true, opacity: AIMLINE ? 0.32 : 0.55, depthWrite: false });   // (LASSE-1512: thinner, fainter)
+    const dg = new THREE.SphereGeometry(AIMLINE ? 0.038 : 0.05, 6, 4), dm = new THREE.MeshBasicMaterial({ color: '#fff0b0', transparent: true, opacity: AIMLINE ? 0.42 : 0.55, depthWrite: false });   // (LASSE-1512: thinner, fainter)
     for (let i = 0; i < 9; i++) { const d = new THREE.Mesh(dg, dm); d.visible = false; game.scene.add(d); this.dots.push(d); }
     // ... ending in a small ring where it will first touch down (the dots and the ring follow the same plan as the throw)
-    this.landMark = new THREE.Mesh(new THREE.RingGeometry(AIMLINE ? 0.18 : 0.16, AIMLINE ? 0.22 : 0.24, 20), new THREE.MeshBasicMaterial({ color: '#fff0b0', transparent: true, opacity: AIMLINE ? 0.4 : 0.7, depthWrite: false, side: THREE.DoubleSide }));
+    this.landMark = new THREE.Mesh(new THREE.RingGeometry(AIMLINE ? 0.175 : 0.16, AIMLINE ? 0.225 : 0.24, 20), new THREE.MeshBasicMaterial({ color: '#fff0b0', transparent: true, opacity: AIMLINE ? 0.5 : 0.7, depthWrite: false, side: THREE.DoubleSide }));
     this.landMark.rotation.x = -Math.PI / 2; this.landMark.visible = false; this.landMark.renderOrder = 5; game.scene.add(this.landMark);
     this.grav = BALL_THROW.normal.g;
     this.history = [];

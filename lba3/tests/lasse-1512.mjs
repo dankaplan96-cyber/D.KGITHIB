@@ -11,7 +11,8 @@
 // follows). Each mode in one run: OLD=1 → `?aimline=old&jumprep=old` (the game before, exactly). Prints every measured number.
 // Keyboard (Space, F, L, the arrows), a virtual standard gamepad (A 0, Y 3, R3 11, the left stick) and the mouse
 // (Modern: the cursor aims, the left button throws). In the dev arena (flat, the dummy) and Citadel (the hop-pack).
-// Automated runtime only (SwiftShader). SERVE=1 as the other suites.
+// Frames: G.step(s, dt) (G.step(1/30) alone is two 1/60 frames). Pictures: captures/lasse-1512/<mode>-charge.jpg and
+// <mode>-locked.jpg (the play camera, drawn). Automated runtime only (SwiftShader). SERVE=1 as the other suites.
 import { launch, open, menu, checker } from './lib/boot.mjs';
 const { check, done } = checker({ info: 'always' });
 const OLD = !!process.env.OLD;
@@ -77,18 +78,18 @@ await ev(() => { const G = game; G.devArena(); G.step(0.5); toPlay(); for (const
 const jump = await ev(() => {
   const G = game, h = G.hero, out = {};
   const place = () => { h.pos.set(6194, G.physics.groundAt(6194, 0), 0); h.angle = 0; h.vel.set(0, 0); h.vy = 0; h.onGround = true; h.actT = 0; h.setBehaviour('athletic'); h.behaviour = 'athletic'; G.step(0.4); };
-  const land = (dt = 1 / 60) => { let t = 0; while (t < 3 && (h.onGround || t < 0.05)) { G.step(dt); t += dt; } while (t < 3 && !h.onGround) { G.step(dt); t += dt; } return +G.time.toFixed(3); };
+  const land = (dt = 1 / 60) => { let t = 0; while (t < 3 && (h.onGround || t < 0.05)) { G.step(dt, dt); t += dt; } while (t < 3 && !h.onGround) { G.step(dt, dt); t += dt; } return +G.time.toFixed(3); };
   // a. Space held 3 s (1/60 and 1/30), A held 3 s
-  for (const [k, dt] of [['held60', 1 / 60], ['held30', 1 / 30]]) { place(); JT.n = 0; kbd.down('Space'); for (let t = 0; t < 3; t += dt) G.step(dt); kbd.up('Space'); G.step(0.5); out[k] = JT.n; }
+  for (const [k, dt] of [['held60', 1 / 60], ['held30', 1 / 30]]) { place(); JT.n = 0; kbd.down('Space'); for (let t = 0; t < 3; t += dt) G.step(dt, dt); kbd.up('Space'); G.step(0.5); out[k] = JT.n; }
   place(); JT.n = 0; padB(0, true); for (let t = 0; t < 3; t += 1 / 60) G.step(1 / 60); padB(0, false); G.step(0.5); out.heldPadA = JT.n; G.input.lastDevice = 'kbd';
   // b. pressed again on the landing frame, 0.1 s and 0.3 s after it: the time from the landing to the next take-off
   for (const [k, wait, dt] of [['gap0', 0, 1 / 60], ['gap010', 0.1, 1 / 60], ['gap030', 0.3, 1 / 60], ['gap0_30fps', 0, 1 / 30]]) {
     place(); JT.n = 0; JT.at = []; JS.at = [];
-    kbd.down('Space'); G.step(dt); kbd.up('Space');
+    kbd.down('Space'); G.step(dt, dt); kbd.up('Space');
     const L = land(dt);
-    for (let t = 0; t < wait - 1e-9; t += dt) G.step(dt);
-    kbd.down('Space'); G.step(dt); kbd.up('Space');
-    for (let t = 0; t < 0.6 && JT.n < 2; t += dt) G.step(dt);
+    for (let t = 0; t < wait - 1e-9; t += dt) G.step(dt, dt);
+    kbd.down('Space'); G.step(dt, dt); kbd.up('Space');
+    for (let t = 0; t < 0.6 && JT.n < 2; t += dt) G.step(dt, dt);
     out[k] = JT.n >= 2 ? +(JS.at[1] - L).toFixed(3) : null;
     land(dt); G.step(0.4);
   }
@@ -127,13 +128,13 @@ check(`[${tag}] Space held 3 s is one jump (60 fps and 30 fps); A held 3 s is on
 if (!OLD) {
   check('[new] a quick second press just after a standing take-off is no second jump in the air (the same 1.14 m)', jump.doubleTapJumps === 1 && jump.doubleTapTop < 1.2, jump);
   check('[new] the jump unchanged: standing and running apex 1.136 m, running length 3.27 m', Math.abs(jump.standTop - 1.136) < 0.01 && Math.abs(jump.runTop - 1.136) < 0.01 && Math.abs(jump.runLen - 3.27) < 0.05, jump);
-  check('[new] pressed again on the landing frame: the jump waits the landing rest (0.15–0.25 s), at 60 and 30 fps, and is not lost', jump.gap0 >= 0.15 && jump.gap0 <= 0.27 && jump.gap0_30fps >= 0.15 && jump.gap0_30fps <= 0.3, jump);
+  check('[new] pressed again on the landing frame: the jump waits the landing rest (0.15–0.25 s), at 60 and 30 fps, and is not lost', jump.gap0 >= 0.15 && jump.gap0 <= 0.27 && jump.gap0_30fps >= 0.15 && jump.gap0_30fps <= 0.27, jump);
   check('[new] pressed 0.3 s after the landing: jumps at once', jump.gap030 != null && jump.gap030 <= 0.32, jump);
   check('[new] a tap in the air 0.08 s before the landing is kept and jumps when the rest ends', jump.airTap != null && jump.airTap >= 0.15 && jump.airTap <= 0.3, jump);
   check('[new] mashing Space every 0.1 s still jumps again and again (no one stuck)', jump.mash4s >= 3, jump);
 } else {
   check('[old] a second press 0.13 s after a standing take-off jumps again in the air (as before: the coyote grace, 1.53 m)', jump.doubleTapJumps === 2 && jump.doubleTapTop > 1.4, jump);
-  check('[old] pressed again on the landing frame: jumps at once (as before)', jump.gap0 != null && jump.gap0 < 0.05, jump);
+  check('[old] pressed again on the landing frame: jumps at once (as before)', jump.gap0 != null && jump.gap0 < 0.05 && jump.gap0_30fps < 0.07, jump);
   check('[old] a tap in the air before the landing jumps on the landing (as before)', jump.airTap != null && jump.airTap >= 0 && jump.airTap < 0.05, jump);
 }
 
@@ -200,6 +201,16 @@ if (!OLD) {
   check('[old] locked on, nothing held: no guide (as before)', !aim.kLocked.dots && !aim.pLocked.dots, aim);
   check('[old] the guide as before: dots r 0.05, opacity 0.55, ring 0.16–0.24 at 0.7', aim.dotR === 0.05 && aim.dotOp === 0.55 && aim.ringR[0] === 0.16 && aim.ringR[1] === 0.24 && aim.ringOp === 0.7, aim);
 }
+
+// ================================================================ pictures: charging (F held) and locked (L), the play camera
+import { mkdirSync } from 'node:fs';
+mkdirSync(new URL('../captures/lasse-1512/', import.meta.url), { recursive: true });
+const shot = async (name) => { await ev(() => game.renderer.render()); await page.screenshot({ path: new URL(`../captures/lasse-1512/${tag}-${name}.jpg`, import.meta.url).pathname, quality: 88, timeout: 600000 }); };
+await ev(() => { const G = game; only(['a_dummy']); put('a_dummy', 6195, 11); G.step(0.3); kbd.down('KeyF'); for (let i = 0; i < 36; i++) G.step(1 / 60); });
+await shot('charge');
+await ev(() => { const G = game; kbd.up('KeyF'); G.step(0.3); home(); only(['a_dummy']); put('a_dummy', 6195, 11); G.step(0.2); kbd.down('KeyL'); G.step(1 / 60); kbd.up('KeyL'); G.step(0.4); });
+await shot('locked');
+await ev(() => { const G = game; G.targeting.release(); G.step(0.2); });
 
 // ================================================================ 4. the mouse (Modern): the cursor aims, the left button throws
 const mouse = await ev(() => { const G = game; G.settings.controls = 'modern'; G.applySettings?.(); only(['a_dummy']); put('a_dummy', 6194, 10); G.enemies.find((e) => e.id === 'a_dummy').hits = 0; G.step(0.1); const c = document.querySelector('canvas').getBoundingClientRect(); return { w: c.width, h: c.height, x: c.left, y: c.top }; });
