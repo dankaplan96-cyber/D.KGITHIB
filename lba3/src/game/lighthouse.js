@@ -13,6 +13,8 @@
 import * as THREE from 'three';
 import { Batch, tm, pm, lathe, boxUV, tint, cached } from './kit.js';
 import { stepMat } from '../engine/textures.js';
+import { kitFlight1412 } from './kitsteps1412.js';   // (STONE-1412: the steps from ORDER-153's stone family; ?stone1412=old)
+import { mat613 } from './props613.js';
 
 export const LH = {
   HW: 2.2, CH: 0.5,    // the shaft: half-width and the corners' cut (corner points 2.78 m from the axis)
@@ -226,8 +228,13 @@ export function buildLighthouse(grp, lampMat) {
   }
   // the step before the door, to z 3.3 (he stands >= 3.5 from the axis), and the flight down to the path
   // (USER-ASKS 3, "a door in the air": the headland falls ~1.1 m in front of the door; world.js gives each its collider)
-  BN.add(rb(bx(dw + 1.0, 0.4, 0.55, 1)), stepMat(rubble), 0, -0.05, 3.02);   // (P139a: ?fortstairs=calm)
-  for (const S of LH_STEPS) BN.add(rb(bx(LH_STEP_W, S.top + 1.5, S.z1 - S.z0, 1)), stepMat(rubble), 0, S.top - (S.top + 1.5) / 2, (S.z0 + S.z1) / 2);
+  // (STONE-1412: the door step and the flight drawn from ORDER-153's step, the town's stone, climbing to -z; the colliders
+  //  are world.js's as before; ?stone1412=old: the rubble boxes)
+  const kitLH = kitFlight1412(BN, mat613(), { dir: [0, -1], width: LH_STEP_W, bottom: -1.5,
+    steps: [...LH_STEPS.map((S, i) => ({ front: [0, S.z1], tread: S.z1 - S.z0, top: S.top, rise: S.top - (LH_STEPS[i + 1]?.top ?? S.top - 0.25) }))] });
+  const kitDoor = kitLH && kitFlight1412(BN, mat613(), { dir: [0, -1], width: dw + 1.0, bottom: -0.25, steps: [{ front: [0, 3.295], tread: 0.55, top: 0.15, rise: 0.25 }] });
+  if (!kitDoor) BN.add(rb(bx(dw + 1.0, 0.4, 0.55, 1)), stepMat(rubble), 0, -0.05, 3.02);   // (P139a: ?fortstairs=calm)
+  if (!kitLH) for (const S of LH_STEPS) BN.add(rb(bx(LH_STEP_W, S.top + 1.5, S.z1 - S.z0, 1)), stepMat(rubble), 0, S.top - (S.top + 1.5) / 2, (S.z0 + S.z1) / 2);
 
   BC.build(); BN.build();
   return { topY, lampY: glazeY0 + glazeH / 2, capY };

@@ -7781,3 +7781,146 @@ computer.
   - On the square at Medium, one frame of 0.42 s fell inside the measuring window, after the 4 s switch window. That is
     probably the preset being applied late, but it was not checked: that is what ORDER-116 would have checked.
   - The raw log stays on this machine (`lba3-bench/meas/out107`).
+
+## 14.12 (local agent, RTX 4060 desktop): STONES-152
+
+ORDER-152 done as a survey: pictures and a table, no Blender pieces, no code. Branch `local/order-152`.
+
+- **Pictures:** `tools/testlab/captures/stones-152/`, 24 jpg at 1920 × 1080, High, the noon look, on
+  `ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 (0x00002808) Direct3D11 vs_5_0 ps_5_0, D3D11)`. Twelve views, each as
+  `<name>-cam.jpg` (the game's follow camera) and `<name>-high.jpg` (4 m higher, 3 m back): `harbour-quay-north`,
+  `harbour-quay-south`, `promenade-steps` (the owner's photo's spot), `promenade-top`, `square`, `square-east`,
+  `lighthouse-path`, `lighthouse-foot`, `lighthouse-path-bay-rocks`, `lane-south-house`, `lane-stone-house`,
+  `lane-twinsen-house`.
+- **The doc:** `docs/lba-maturity/STONES-152.md`: every stone surface per picture with its colour and texture as seen,
+  the clashes marked, and the proposed family.
+- **What works already:** the paving. One warm grey slab on the square, the streets, the quay and the promenade, with
+  beige-grey copings and kerbs.
+- **What clashes:** the slate-blue walls (the promenade's inland wall, the harbour's basin and pier walls); the violet
+  outcrops and cliffs beside warm masonry; three kinds of steps (brown checker cobbles, a pebble mosaic, bevelled ring
+  blocks); three kinds of boulders (textured violet, untextured tan, smooth olive); black-and-white cobble houses and
+  near-black block walls; lilac flagstone patches in the earth.
+- **The proposed family, three tones** (on-screen targets sampled from the pictures, not albedo): A light `#8A8376`,
+  B mid `#77736B`, C dark `#55504A`. Paving B with A kerbs; walls C with A caps and quoins; quay face C, lip and posts A,
+  deck B; steps B treads, A nosing, C risers and sides, one long block per tread; boulders and outcrops B with C
+  crevices, moss the only accent.
+- **Left to the cloud:** whether the far cliffs and the lighthouse headland join the family or stay a cooler, darker
+  relative; whether house walls are touched at all.
+- **Not checked:** other times of day, weather or presets; chapter 2's state of these places; the promenade's north
+  end, the sea wall from the water, the spaceport deck, the fort and the terraces. The hex values are medians of
+  hand-placed patches on screenshots.
+
+## 14.12 (local agent, RTX 4060 desktop): STONEKIT-153
+
+ORDER-153 done as export and pictures only. Nothing is placed in the layout and no code under `src/` or `tests/` changed.
+Branch `local/order-153`.
+
+- **The kit:** `assets/poly/kit153.json` (112 KB), built by `tools/blender/kit153_poly.py`, read with
+  `makeKit('assets/poly/kit153.json', 'kit153')`. 17 pieces, 2,895 triangles in all, each under 600, each with box
+  colliders.
+  - **paving:** `pavingSlabS/M/L` (0.5 × 0.5, 1 × 0.5, 1 × 1; they tile on a 0.5 m grid) 40 each, `kerb` 64,
+    `drainCover` 76.
+  - **walls:** `wallCourse` 326, `wallCorner` 332, `capStone` 128, `buttress` 176.
+  - **quay:** `quayEdge` 94, `mooringStep` 336 (with an iron ring), `bollardBase` 100.
+  - **steps:** `stepsFlight3` 330, `landingBlock` 152.
+  - **boulders:** `boulderS` 76, `boulderM` 294, `boulderL` 291 (moss on its top).
+- **Tones:** STONES-152's A/B/C, measured into vertex colours in the game itself, with grey test tiles on `kitMaterial('stone')`
+  in a new game, at noon, on High, on the RTX 4060.
+  - A `#928d84` and B `#7f7e79` read as `#8A8376` / `#77736B` on a sunlit top.
+  - C `#99948b` is for upright faces: it reads about `#5b564b` lit and `#393733` in shade. A darker C read near black on
+    shaded faces.
+  - Checked back in the square: a tread reads `#77746c`, a cap top `#837e75`, shaded wall faces `#343331` (the house beside
+    them `#383e37`).
+  - Details and the measured curves are in `docs/lba-maturity/KIT-153.md`.
+- **AO:** baked by Cycles in Blender 5.3.1 through the bridge, on the GPU. The log says
+  `compute_device_type=OPTIX ... devices in use: ['NVIDIA GeForce RTX 4060 (OPTIX)']`. Each piece was baked with its tiled
+  neighbours and the ground as occluders, so the joints and crevices are darker. The joints are modelled: 2 cm gaps over a
+  mortar bed.
+- **Load check:** headless Chromium in a fresh context. `src/game/kitpack.js` `makeKit(...).load()` and `piece()` ran for all
+  17 pieces, and each mesh was checked (indices, attribute counts, finite values, unit normals, vertex colours, bounds,
+  tris = `userData.tris` < 600, box colliders). No problems and no page errors. The only warning comes from the characters'
+  shader (`f_lbaRamp`), not from the kit.
+- **Pictures:** `tools/testlab/captures/kit153/sheet.jpg` shows:
+  - each group beside Twinsen, three-quarter and front (`kitreview.html`);
+  - a strip with every piece assembled (paving with kerb and drain, a wall with caps, corner and buttress, the quay,
+    steps to a landing, boulders);
+  - the same strip in the game's own light in the square.
+- **For the cloud:** placement, a switch, and a look in play.
+  - Lone pieces have dark end faces, because they are baked for runs.
+  - Run ends, a corner cap, and a kerb or cap end piece are not in the kit.
+  - The step risers in shade are the darkest surface (`#1e1d1b`).
+- **Not checked:** frame time or any performance number (out of scope); other times of day, weather or presets; the pieces
+  in play.
+## 14.12 (local agent, RTX 4060 desktop): GROUND-154
+**ORDER-154, grass and earth that are not flat: committed on `local/order-154` (not pushed; the user pushes).**
+- `assets/poly/kit154.json`: 15 pieces, 1,449 triangles, each under 120. The builder is `tools/blender/kit154_poly.py`
+  (ORDER-122's kit rules, run through the Blender bridge).
+- **grass** (all `cloth`):
+  - `grassTuftLow` 96, `grassTuftTall` 108, `grassFlowers` 104 (a daisy and a clover head), `grassPatchWide` 108;
+  - `grassFringe` 111 (a 1.5 m strip leaning out over the path, `endA`/`endB`).
+  - Every blade runs from dark at the root to light at the tip, with the AO at the base and its normals bent toward +y.
+- **earth:**
+  - `pathEdge` 99, `pathEdgeCurveIn` 99 and `pathEdgeCurveOut` 99 (45 degrees on a 2 m radius): the turf's lip over
+    exposed soil, two roots (`wood`), crumbs, with `endA`/`endB` to chain them;
+  - `cartRuts` 112 (2 m, the ruts 1.0 m apart, `rutL`/`rutR`);
+  - `molehillS` 44, `molehillM` 60, `molehillL` 91.
+  - Everything is built at or above the ground (the terrain can't be dug), the edges feathered in the terrain's colour.
+- **pebbles** (`stone`): `pebblesA` 105, `pebblesB` 108 and `pebblesC` 105, with 7 / 9 / 8 stones in STONES-152's tones
+  A `#8A8376`, B `#77736B`, C `#55504A`.
+- **Colours:** the lawn `#586d44` and the earth `#6f563f` are sampled from the stones-152 captures. All are turned into
+  vertex colours by dividing, in linear light, by an up face's clear-day light from `environment.js` (0.919, 0.897,
+  0.876). This is an estimate; it is explained in KIT-154.md.
+- **Pictures (`captures/kit154/`):**
+  - `sheet.jpg`: every piece beside Twinsen from the game's Far follow camera, then one tile per piece;
+  - `reference.jpg` and `reference-close.jpg`: the order's 6 x 6 m reference patch of lawn and path, built from these
+    pieces, with the game's sun angle and the Far camera. Cycles, OptiX on the RTX 4060.
+- **Load check:** headless Chromium (a fresh context, ANGLE D3D11 on the RTX 4060) loaded the file through
+  `src/game/kitpack.js` `makeKit`, built all 15 pieces and drew 1,449 triangles in 18 draw calls. There were no console
+  errors, and every attribute and index was valid.
+- **Nothing is placed and nothing was seen in the game itself.** No colliders: tell me if `molehillL` should block.
+- The details and the open points are in `docs/lba-maturity/KIT-154.md`.
+## 14.12 (local agent, RTX 4060 desktop): AO-155
+ORDER-155 step 2 is on `local/order-155` (not pushed: the user pushes). Details and the scan's tables are in
+`docs/lba-maturity/AO-155.md`; the pictures are in `captures/ao-155/`.
+
+Cycles AO is baked on the GPU (OptiX, RTX 4060) into the vertex colours, with the kits' curve and the same probes as
+kit153. It is written as **new files beside the originals**. Nothing is placed or switched, nothing under `src/` or
+`tests/` changed, and no existing asset changed.
+
+| New file | Part | Triangles | Shaded (the scan's rule) before → after |
+|---|---|---|---|
+| `assets/poly/dome118_ao.json` | the whole mesh | 5,136 | 0.00 % → 75.97 % |
+| `assets/poly/esmershuttle_ao.json` | the whole mesh | 4,792 | 0.00 % → 60.18 % |
+| `assets/poly/esmershuttle_fly_ao.json` | the whole mesh | 3,860 | 0.00 % → 50.03 % |
+| `assets/poly/props138_citadel_ao.json` | `cartBench.stone` only | 44 (piece 292) | 4.55 % → 31.82 % |
+
+- **To switch:** fetch `<file>_ao.json` in place of `<file>.json` (`dome118.js:21`, `shuttle.js:32`; for props138, the
+  kit's url in `props138.js` / `loadProps138(region, url)`). The formats are unchanged.
+- **Proven:**
+  - `tools/blender/ao155_verify.py` gives ALL OK. With the old colours put back, each file is byte for byte its original.
+    The geometry, names and triangle counts are the same, no vertex is lighter and no hue changed.
+  - The files load through the game's own loaders (`dome118.js`, `dome209.js` `buildDome209`, `shuttle.js`
+    `esmerShuttle`, `kitpack.js`). This was in headless Chromium on the RTX 4060 (D3D11), in fresh contexts, with the
+    `_ao` files routed in place of the originals. There were no page errors and no console errors.
+- **dome118's door:**
+  - `dome209.js` finds the rolling slab by its colour bytes. AO would have hidden 145 of its 248 triangles from that test.
+  - So the slab, and 45 triangles round it whose result in the test would change, keep their original colours.
+  - The test now finds the same 248 triangles, through the game's own `buildDome209` too.
+- **Not written:**
+  - `posterColumn.cloth`: the bake found nothing that occludes it (factor 0.999–1.000), so `dress139_citadel_ao.json` was
+    not written.
+  - `windowBox.stone`: the soil inside the box, every corner under the rim. It would only darken evenly, so it was left as
+    it was.
+  - `wellWater`: as decided.
+- **Skipped, as decided:**
+  - the skinned characters (hesk_g, desertTrader, pim, yorna, farmerC, bram, doran, councilC, farmerC_b): their AO is the
+    `aoP`/`aoV` table and their `col` bytes are DRESS-1's keys. **Yours to decide.**
+  - dinofly and its harness (a code change to read its table);
+  - the `p68*` models and everything not Citadel.
+- **Not verified:**
+  - the real game scene (my light and ground in the test page);
+  - performance (not asked; the triangle and draw counts are unchanged);
+  - the islet's real terrain under the dome's rim outcrops (assumed level);
+  - shadows.
+- **Note:** `tools/game-files.mjs` packs every `assets/poly/*.json`, so the package carries both sides (about +2.4 MB)
+  until the switch is decided. The build and the tests were not run.
