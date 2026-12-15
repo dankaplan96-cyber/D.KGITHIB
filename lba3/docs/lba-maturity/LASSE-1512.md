@@ -74,13 +74,15 @@ The hop-pack (`jetpack.js`) reads `down('action')` / `pressed('action')` itself 
 ## Tests
 
 All `cd lba3 && SERVE=1 node tests/X.mjs`, one browser at a time, automated runtime only (SwiftShader). Base = the
-untouched tree at 81bb1dfc7 (a second worktree).
+untouched tree at 81bb1dfc7 (a second worktree). The suites below ran on the commit before the latch was removed and
+the guide raised to 0.038 / 0.42 (neither touches them) unless marked final.
 
 | suite | this branch | base |
 |---|---|---|
-| `lasse-1512` (new) | 19/0 PASS | — (the new-mode checks fail on base by design) |
+| `lasse-1512` (new; final code) | 19/0 PASS | — (the new-mode checks fail on base by design) |
 | `lasse-1512` `OLD=1` (`?aimline=old&jumprep=old`) | 14/0 PASS | 13/1 with the first draft of the test (its one failure was the double jump, now an `[old]` expectation) |
 | `pad-1412` | 26/0 PASS | — |
+| `controls` (final code) | 96/1: camera stairs, the same as base | 96/1, the same (PAD-1412's row lists it too). An earlier draft with a key latch ran 95/2: "classic ball: the same landing at 30 fps" in Athletic 0.17 m off (limit 0.15; base 0.09); with `?jumprep=old` and with the final code 0.09 again. The 60 fps tap itself moved 8.38 → 8.34 m between runs with different earlier histories: the check sits near its limit and follows the idle pose at the release |
 | `jetpack` | 46/2 | 46/2, the same two: the depot fence (he is left in Normal, `beh: 'normal'`, so Space never jumps: the test's own set-up) and the cost check (worn +12 calls, lit +14 over off: the same numbers on base) |
 | `jumpreach` (the cliffs' stones, the old mill's stair-stones, the installation's stepping stones, the goats' ledges, by P.hopTo) | 6/0 PASS | — |
 | `jumpview` | 4/0 PASS | — |
@@ -88,8 +90,11 @@ untouched tree at 81bb1dfc7 (a second worktree).
 | `wade-1412` | 5/1 | 5/1, the same check 5 (moved 68.96 m from the shallows in 5 s of play) |
 | `ball-close` | 6/0 PASS | — |
 | `combat` | 84/0 PASS | — |
-| `anim-combat` | not run: it does not take `SERVE=1` and needs a plain http server, which this session's permissions refused | — |
+| `anim-combat` | untested: it does not take `SERVE=1` and needs a plain http server, which this session's permissions refused | — |
 | `module-parse`, `dialogue-check` | PASS | — |
+
+Pictures (the play camera, drawn, 960×540): `captures/lasse-1512/{old,new}-charge.jpg` (F held) and
+`{old,new}-locked.jpg` (L, nothing held: new shows the faint dots toward the dummy, old none). No clips.
 
 No new English text (nothing for `he/`). Captures restored after each suite (`git checkout -- captures/`).
 
