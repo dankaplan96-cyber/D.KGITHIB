@@ -21,12 +21,12 @@ export const groundLevel = (citadel = false) => (ST1512 ? 2 : citadel && ST1412 
 //          patches' strength, ~0.5 m clumps, the earth tile's spots calmed toward its mean (0 none, 1 flat)]
 //   rock   a hue for the natural rock (the cliff tile's faces and the flat rock), its brightness kept; null: as it is
 export const TONES1512 = {
-  citadel: { grass: [1, 1, 1, 1], earth: [1, 1, 0.06, 1], stone: [1.42, 1.34, 1.2, 0.03], band: 1, rock: [1.09, 1.0, 0.82], patch: [0.6, 0.6, 0.6, 0.75] },
+  citadel: { grass: [1, 1, 1, 1], earth: [1, 1, 0.06, 1], stone: [1.42, 1.34, 1.2, 0.03], band: 1, rock: [1.09, 1.0, 0.82], patch: [0.75, 0.75, 0.75, 0.75] },
   // (not the desert nor the Hamalayi: their ground is the sand tile (the Hamalayi's snow drawn in it) with no grass/earth
   //  line to soften and almost no earth; with these tones on, under 0.4 % of their pixels moved at the views measured,
   //  so they keep the plain splat and no relief)
   // the isles and Principal Island: their own grass and earth tiles and colours, Citadel's detail
-  p68: { grass: [1, 1, 1, 1], earth: [1, 1, 0.06, 1], stone: [1.42, 1.34, 1.2, 0.03], band: 0, rock: null, patch: [0.85, 0.8, 0.8, 0.75] },
-  isle: { grass: [1, 1, 1, 1], earth: [1, 1, 0.06, 1], stone: [1.42, 1.34, 1.2, 0.03], band: 0, rock: null, patch: [0.85, 0.8, 0.8, 0.75] },
+  p68: { grass: [1, 1, 1, 1], earth: [1, 1, 0.06, 1], stone: [1.42, 1.34, 1.2, 0.03], band: 0, rock: null, patch: [1, 1, 1, 0.75] },
+  isle: { grass: [1, 1, 1, 1], earth: [1, 1, 0.06, 1], stone: [1.42, 1.34, 1.2, 0.03], band: 0, rock: [1.09, 1.0, 0.82], patch: [1, 1, 1, 0.75] },
 };
 export const tones1512 = (place) => TONES1512[place] || (place.startsWith('isle_') ? TONES1512.isle : TONES1512.citadel);

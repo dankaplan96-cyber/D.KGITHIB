@@ -309,8 +309,8 @@ ${G15 ? `            gcol = gtex * (1.0 + uG15Grass.x * (-0.28 + 0.46 * cA + 0.2
             // (STONE-1512 draft 2, the owner: "the grass doesn't look different": patches that read at the play camera's
             //  distance, ~9 m and ~3 m, lighter and sun-dried (warmer) or darker and lusher, and ~0.5 m clumps, dark cores)
             float pt = n1412(vWPos.xz * 0.11 + 31.0) * 0.62 + n1412(vWPos.xz * 0.37 + 47.0) * 0.38 - 0.5, cl = n1412(vWPos.xz * 1.9 + 13.0);
-            gcol *= mix(vec3(1.0), vec3(1.34, 1.2, 0.74), uG15Patch.x * smoothstep(0.05, 0.13, pt)) * mix(vec3(1.0), vec3(0.72, 0.84, 0.8), uG15Patch.y * smoothstep(-0.05, -0.13, pt));   // (a painted edge: dry, lush or neither)
-            gcol *= 1.0 + uG15Patch.z * 0.5 * (cl - 0.5);` : `            gcol = gtex * (0.72 + 0.46 * cA + 0.22 * (cB - 0.5)) * vec3(1.0 + 0.08 * (cA - 0.5), 1.0, 1.0 - 0.12 * (cA - 0.5));
+            gcol *= mix(vec3(1.0), vec3(1.5, 1.32, 0.7), uG15Patch.x * smoothstep(0.03, 0.1, pt)) * mix(vec3(1.0), vec3(0.6, 0.74, 0.7), uG15Patch.y * smoothstep(-0.03, -0.1, pt));   // (a painted edge: dry, lush or neither)
+            gcol *= 1.0 + uG15Patch.z * 0.75 * (cl - 0.5);` : `            gcol = gtex * (0.72 + 0.46 * cA + 0.22 * (cB - 0.5)) * vec3(1.0 + 0.08 * (cA - 0.5), 1.0, 1.0 - 0.12 * (cA - 0.5));
             gcol *= 1.0 - 0.22 * (1.0 - smoothstep(0.0, 0.4, ld)) - 0.15 * lk;   // (thinner, darker grass into the earth)
             gcol *= mix(1.0, clamp(dot(g2, vec3(0.333)) / 0.42, 0.5, 1.6), 0.55);   // (mipmapped: far off it is the tile's mean, ~1)`}
           }
