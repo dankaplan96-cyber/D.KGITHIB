@@ -7952,3 +7952,30 @@ the well) and `.../flicker-156/later/` (everything else, **not for the owner**).
   differences; the camera in motion; the hero and people (hidden); weather and the day/night swing; presenting to a real
   display; areas' corners away from the centre/iso/top views. Not verified: that F1's cause is the blade sampling (the
   blade material and the wind were not changed).
+
+## 15.12 (local agent, RTX 4060 desktop): ROCKS-157
+ORDER-157 is done as an export and pictures only. Nothing is placed, no code under `src/` or `tests/` changed, and no
+existing asset was touched. Branch `local/order-157` (not pushed).
+- **The kit:** `assets/poly/kit157.json` (101 KB), built by `tools/blender/kit157_poly.py`, read with
+  `makeKit('assets/poly/kit157.json', 'kit157')`. 7 pieces, 2,386 triangles, ORDER-122's rules (`stone` only, box colliders,
+  named spots).
+  - **outcrops:** `outcropKnee` 143, `outcropWaist` 342 (grass cap), `outcropTall` 513 (2.5 m).
+  - **cliff:** `cliffStraight` 576 (4 × 4 m, tiles along x), `cliffCorner` 448 (an outer corner; a straight turned
+    `ry +90°` meets its other leg).
+  - **ground:** `rockPatch` 100 (flat slabs in grass), `rockLip` 264 (a 2 m path edge, tiles).
+- **Read close up without textures.** Strata with ledges and overhangs, flat facets, and narrow modelled cracks. Tops are
+  toward tone A, undersides toward `UNDER`, the foot is darker, and the AO is baked by Cycles on the GPU:
+  `compute_device_type=OPTIX ... devices in use: ['NVIDIA GeForce RTX 4060 (OPTIX)']`.
+- **Tones were checked in the game** (new game, High, the square, added in the page only).
+  - kit153's C on upright faces with its AO read `#121618` in shade. Upright faces now use `#b4ad9f`, and the AO is
+    gentler.
+  - Shaded cliff faces read `#393734`–`#49463f` (the town's shaded wall is about `#383e37`), and tops `#807b73`.
+- **Load check:** `kitpack.js` in headless Chromium on the RTX. No problems.
+- **Pictures:** `captures/kit157/sheet.jpg` shows:
+  - each group beside Twinsen, front and three-quarter;
+  - the assembled run;
+  - close views at about 1.5 m;
+  - the game's play camera and a 1.5 m close view.
+- **For the cloud:** placement; end pieces for lone runs; the darkest faces in shade (`#202223` at 1.5 m); the cliff
+  strata are fairly regular. Details are in `docs/lba-maturity/KIT-157.md`.
+- **Not checked:** performance (out of scope); other places, times and presets.

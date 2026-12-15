@@ -369,6 +369,9 @@ nothing written): the Esmers share one capsule and differ by dress and headgear 
   posterColumn.cloth and windowBox.stone baked but not written (no AO to bake). Details `docs/lba-maturity/AO-155.md`.
   States: exported ✓ · loaded in game ✓ (the game's loaders, headless Chromium, RTX 4060) · visually inspected ✓ (Blender and
   the game's materials, my light) · performance: not measured (counts unchanged) · integrated: no (the cloud switches).
+### ROCKS-157: Citadel's rocks that hold up close, kit157 (ORDER-157, the RTX 4060 desktop, 15.12.2026, branch `local/order-157`)
+- 7 pieces (outcrops knee/waist with a grass cap/tall, cliff straight and outer corner, rock patch, rock lip), 2,386 triangles, each under 600 (patch 100); strata, facets and modelled cracks, no textures; AO baked by Cycles on the GPU (OptiX). Details `docs/lba-maturity/KIT-157.md`, pictures `captures/kit157/sheet.jpg`.
+  States: exported ✓ · loaded in game ✓ (kitpack.js check; added in the square in a test page only, play camera and 1.5 m) · visually inspected ✓ · performance: triangles only · integrated: no (the cloud places it).
 
 ## Current
 - **The desktop (GTX 1050) is the work machine from 11.11 (MIGRATE-39).** CAST-POLISH-NAMED sent 11.11; CAST-CONNECT-1 sent 11.11 (after NAMED).
