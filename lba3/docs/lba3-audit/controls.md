@@ -157,3 +157,12 @@ None needed: the four changes are fixes of measured faults with the old behaviou
 enemies-first ball aim, a person faced squarely still answers, knockdown get-ups). Visible changes: none to the world or
 characters; on screen, the panel's key line now appears only with the matching prompt, and a toast with the kick's keys
 appears during Gilbert's line.
+
+## LASSE-1512 (15.12, branch `lasse-1512`): the ball's guide and the repeated jump
+
+A tester: "annoyed with the aim-lines for ball throwing and the continues jumping ability". Measured on 81bb1dfc7
+(automated runtime only, SwiftShader): the guide already showed only while a throw charged, and a held Space / A was
+already one jump; the repeat came from a second press just after a standing take-off (a mid-air second jump, 1.53 m)
+and an instant re-jump on landing. Now (`?aimline=old`, `?jumprep=old` keep the old): the guide is thinner and fainter
+and still shows only while a throw charges; a take-off ends the coyote grace; a jump's landing rests 0.2 s,
+a press in the air or the rest kept for its end. Details, numbers and suites: `docs/lba-maturity/LASSE-1512.md`, row 368.

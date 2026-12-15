@@ -26,6 +26,8 @@ const KEEP_AIM = 0.12, AIM_AHEAD = 0.17;
 // usually outlasts it. The press is now kept, as the attack button's always has been (COMBAT.buffer), and throws once
 // the arm is back and the ball is in hand; it never recalls. `?node308=old`: dropped, as before
 const NODE308_OLD = typeof location !== 'undefined' && /[?&]node308=old\b/.test(location.search);
+// LASSE-1512 (`?aimline=old`): the ball's guide hidden on leaving play (Targeting.hide); the same switch as actors.js AIMLINE
+const AIMLINE = typeof location === 'undefined' || !/[?&]aimline=old\b/.test(location.search);
 export const COMBAT = {
   buffer: 0.22,              // s an attack/dodge press is remembered
   comboWindow: 0.38,         // s after a move's recovery in which the next press continues the combo
@@ -340,7 +342,7 @@ export class Targeting {
     x.fillStyle = f > 0.5 ? '#ffd23a' : f > 0.25 ? '#ff9a3a' : '#ff4a3a'; x.fillRect(3, 5, 122 * f, 6);
     this.barTex.needsUpdate = true; this.barFor = t; this.barHp = t.hp;
   }
-  hide() { this.marker.visible = false; this.bar.visible = false; }
+  hide() { this.marker.visible = false; this.bar.visible = false; if (AIMLINE) this.game.ball?.preview?.(null); }   // (LASSE-1512: a charge cut by a dialogue leaves no dots)
 }
 
 // ------------------------------------------------------------------ the hero's combat controller
