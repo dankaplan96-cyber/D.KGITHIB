@@ -179,6 +179,13 @@ const CTL613 = typeof location === 'undefined' || !/[?&]ctl613=old\b/.test(locat
 // (decidePick). ?ch17counter=old: as before, the one behind answered
 const CH17COUNTER = typeof location === 'undefined' || !/[?&]ch17counter=old\b/.test(location.search);
 const REACH274 = typeof location === 'undefined' || !/[?&]reach274=old\b/.test(location.search);
+// SIGNREAD-1412 (a tester, 15.12: "I seem to catch every sign readable without intention"): a sign, a notice board, a
+// note or a locked door (READ_KIND / READ_LABEL) is read only by the interact key (E, the pad's B) while he faces it: not
+// by Normal's Space, which hopped and read whatever was in reach, and not from his side (60°, FACE_THING; the wider
+// reach of P162 / REACH-274 stays, faced). Close up (READ_NEAR m) any angle. ?signread=old: as before
+const SIGNREAD = typeof location === 'undefined' || !/[?&]signread=old\b/.test(location.search);
+const READ_LABEL = new Set(['p_read', 'p_hs_read']), READ_KIND = new Set(['sign', 'locked', 'shut', 'ihshut', 'zhshut', 'cs_shed']), READ_NEAR = 0.6;
+const isRead = (o) => !!o && o.kind !== 'npc' && (READ_KIND.has(o.kind) || READ_LABEL.has(o.label));
 // the states whose shot frames Twinsen on purpose: no see-through silhouette (setState)
 const SIL_OFF = new Set(['dialog', 'cutscene', 'shop']);
 // AIM-PLATE (aimPlate): on a throw plate = within PLATE_R m of its middle, facing its line within PLATE_A rad
@@ -3259,10 +3266,13 @@ class Game {
     const Wd = (this._pickW ||= { o: [], s: [], x: [], z: [], n: 0 }), wideOK = this.reach274;
     Wd.n = 0;
     let bestW = null, bdW = 1e9;
-    let px = NaN, pz = NaN;
+    let px = NaN, pz = NaN, readBy = false;
     const consider = (d, max, o) => {
       const x = px, z = pz;
       px = pz = NaN;
+      // (SIGNREAD-1412: a thing to read only faced, as the comment at READ_KIND says)
+      //  (and held back, it keeps REACH-274's wider band from handing the key to a thing further off: as before, where it answered)
+      if (SIGNREAD && x === x && isRead(o)) { const dx = x - h.pos.x, dz = z - h.pos.z, dd = Math.hypot(dx, dz); if (dd > READ_NEAR && (dx * fx + dz * fz) / dd < FACE_THING) { if (d < max + REACH_MORE) readBy = true; return; } }
       // P162 (the user, 28.11: "interacting with crates and doors needs a very exact stance"): a thing — not a person — is in
       // reach a little further, REACH_MORE m past its own reach, when he faces it within ~70° (REACH_FACE): its point is often
       // inside its body (a door in its frame, a shed's hatch, a sign's post, a seal's ring) and his body stopped him 1.5–2 m
@@ -3324,7 +3334,7 @@ class Game {
     // (a person he faces at least as squarely still wins)
     const res0 = this.decidePick(C, best, bd, faced, fa, aim, dist, false);
     // REACH-274: nothing at all answers here (no candidate, no container, no person he faces): the wider band's things
-    if (res0 || C.n || !Wd.n || faced || (h.onGround && this.giverInReach(false))) return res0;
+    if (res0 || C.n || !Wd.n || faced || readBy || (h.onGround && this.giverInReach(false))) return res0;
     for (let j = 0; j < Wd.n; j++) { C.o[j] = Wd.o[j]; C.s[j] = Wd.s[j]; C.x[j] = Wd.x[j]; C.z[j] = Wd.z[j]; }
     C.n = Wd.n; C.wide = true;
     return this.decidePick(C, bestW, bdW, null, 0, aim, dist, true);
@@ -3457,12 +3467,13 @@ class Game {
   }
 
   // false when there is nothing in reach (in Normal mode Twinsen then hops: see Hero.hop)
-  tryInteract() {
+  // (via 'action': Normal's Space — SIGNREAD-1412: it does not read; it hops, as with nothing in reach)
+  tryInteract(via) {
     const it = this.findInteractable();
     // (P116: E while a resident's remark is up closes it; on that same resident, that is all the key does)
     const R = this.remarks, rn = R?.cur?.n;
     if (rn) { R.close('key'); if (!it || (it.kind === 'npc' && it.npc === rn)) return true; }
-    if (!it) return false;
+    if (!it || (SIGNREAD && via === 'action' && isRead(it))) return false;
     this.tutorial.event('interact', it.kind);
     // (G1-CAM: the one he spoke to is in the two-shot from the first line; P116: not for a remark over a resident's head)
     if (it.kind === 'npc') { const n = it.npc, box = () => (this.talkers ??= new Set()).add(n); if (R) R.talk(n, () => this.story.talk(n), box); else { box(); this.story.talk(n); } }
