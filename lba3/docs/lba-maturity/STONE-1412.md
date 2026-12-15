@@ -48,6 +48,12 @@ Programs: the renderer's count after warm-up. Base = the commit before this work
 | Kit files fetched | none | none | kit153.json, kit154.json (~35 ms each) | |
 | Ground relief build | | | 28–45 ms | |
 
+Base, Old and the New column above are from the build before the merge of row 363 and before the last cuts. The build as
+committed, at the same views (one boot): Balanced 1,384 calls and 3,761.8k triangles; Low 1,239 calls and 3,503.2k
+triangles; programs 98 / 194, textures 518, geometries 1,557, heap 853 MB. In one run of `tests/stone-1412.mjs` (new
+and old booted one after the other), new − old summed over the eight views is +8 calls on Balanced and −3 on Low. The
+relief's own calls are 0–3 a view. The rest is people walking.
+
 Between Base and Old, the calls at a view differ by up to 4 from run to run (people walking); Old matches Base in
 programs, textures, colliders and kits, and in pixels except for moving people, water and birds (under 2.4 % of pixels
 differ by more than 8 levels).
@@ -89,7 +95,7 @@ What was cut to stay inside the budget:
 | feedback-guard, all 18 chapters (Citadel comes back in many) | 190/0: PASS |
 | citadel-polish1, citadel-polish2 | PASS |
 | citadel-structures (notice board), solidnpc (litter bin / street sign), camcitadel (house alley), asylum (the marks' lines), pier-pocket (`?stuck301=old`) | one FAIL each, the same FAIL on the baseline commit and, for solidnpc, in `?stone1412=old` too |
-| walkers | 37/1: "the hero was never moved": Garrick, walking his round past the square, brushes Twinsen about 0.2 m aside at t ≈ 230 s. The same track and the same push happen in `?stone1412=old` (1 of 3 boots there, 4 of 4 new). It depends on the boot, not on this work's ground or stone; it belongs to the residents' avoidance (walkers.js) |
+| walkers | 37/1: "the hero was never moved". Garrick, walking his round past the square, brushes Twinsen about 0.2 m aside at t ≈ 230 s. The merged origin head without this work (9f730f6af) fails the same way, with the same push to the millimetre ([0.112, −0.215]), and `?stone1412=old` failed in 1 of 3 boots. It came with the merge, not this work. It belongs to the residents' avoidance (walkers.js). The run before the merge passed 38/0 |
 | module-parse, dialogue-check | PASS |
 
 solidnpc once failed two Sphero head-on checks in new mode. A rerun of new and old showed only the litter-bin / sign FAIL.
@@ -102,6 +108,9 @@ promenade top, the lane by the stone house, the lane by Twinsen's house, the lig
 The after shots are from the build as committed (after the shader cuts, the Low skip and the still stones). Against the
 draft-3 shots the owner approved, they differ in 0.1–1.1 % of pixels (more than 8 levels) at seven views and 3.2 % on
 the square, where every differing pixel is on a walking person (looked at); the other views were compared by numbers only.
+The before shots (`?stone1412=old`) are from the build before the merge of row 363. Old mode does not change with this
+work's later commits. The still stones (their geometry moved down and their matrix up) are Source only: the pictures
+show them in the same place, but nothing measured them over time.
 
 ## AO-155
 
