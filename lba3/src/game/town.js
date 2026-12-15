@@ -23,6 +23,7 @@ import { P117, geo117, tint117 } from './props117.js';   // (ORDER-117: the yard
 import { STALL_OUT612 } from './px612.js';
 import { HEAD613B } from './head613.js';   // (HEAD-613 part 2: two heat posts out from under the awning and the eave, HEAT613B below)
 import { geo613, mat613, K138 } from './props613.js';   // (PROPS-138B: ORDER-138's radio, well, pots, heat posts and awning poles; ?props138b=old: the code-built ones)   // (PX-612 #5: Pippa's stall out past the project's tape ring round the well)
+import { ST1512 } from './stone1512.js';   // (STONE-1512: the kerb stones in line, the stone family's tone; ?stone1512=old)
 import { CP1 } from './citadelpolish1.js';   // (CITADEL-POLISH-1: a heat post out of a window's flower box; the fronts' openings kept for the door plates)
 import { AWNING317, KNOB_IN, knobGeo, ringGeo, rodGeo, capH, capGeo, blockGeo, site } from './fittings.js';   // (AWNING-317: the poles' and posts' fittings)
 const AWNING304_OLD = typeof location !== 'undefined' && /[?&]awning304=old\b/.test(location.search);   // (AWNING-304: the awnings' corner poles, below)
@@ -615,11 +616,16 @@ function curbs(parent, H, paved = () => 1) {
 // tall, 4 cm in the ground, its top 0.10 m over it as the streets': a short run was a small piece 6 cm sunk, OVERLAP-SWEEP c.)
 function kerbMesh(parent, pos) {
   const geo = new THREE.BoxGeometry(0.2, 0.16, 0.56, 1, 1, 1);
-  const im = new THREE.InstancedMesh(geo, mat('#b9b3a8', 0.9), pos.length);
+  // (STONE-1512, the owner's photo of the square's south edge: "separate white blocks with gaps, some sticking out": the
+  //  stones in line (no turn or tilt of their own; a grid run's stone along the ground's slope, world.js gridKerbs) and in
+  //  the stone family's warm light grey, a step darker than the paving's light courses, its tones closer; ?stone1512=old: as before)
+  const im = new THREE.InstancedMesh(geo, mat(ST1512 ? '#a69d90' : '#b9b3a8', 0.9), pos.length);
   const o = new THREE.Object3D(), c = new THREE.Color();
-  pos.forEach(([x, y, z, a, len], i) => {
-    o.position.set(x, y + (len ? 0.03 : 0.02), z); o.rotation.set(0, a + Math.sin(i * 1.7) * 0.03 * (len ? 0.4 : 1), Math.sin(i * 2.3) * 0.02); o.scale.set(1, len ? 0.875 : 1, len ? len / 0.56 : 1); o.updateMatrix(); im.setMatrixAt(i, o.matrix);
-    im.setColorAt(i, c.setRGB(1, 1, 1).multiplyScalar(0.86 + ((i * 7919) % 13) / 13 * 0.18));
+  pos.forEach(([x, y, z, a, len, pitch], i) => {
+    o.position.set(x, y + (len ? 0.03 : 0.02), z);
+    if (ST1512) o.rotation.set(-(pitch || 0), a, 0, 'YXZ'); else o.rotation.set(0, a + Math.sin(i * 1.7) * 0.03 * (len ? 0.4 : 1), Math.sin(i * 2.3) * 0.02);
+    o.scale.set(1, len ? 0.875 : 1, len ? len / 0.56 : 1); o.updateMatrix(); im.setMatrixAt(i, o.matrix);
+    im.setColorAt(i, c.setRGB(1, 1, 1).multiplyScalar(ST1512 ? 0.93 + ((i * 7919) % 13) / 13 * 0.08 : 0.86 + ((i * 7919) % 13) / 13 * 0.18));
   });
   im.receiveShadow = true; im.name = 'kerbs'; im.userData.src = 'town';
   parent.add(im);

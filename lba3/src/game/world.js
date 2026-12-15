@@ -875,7 +875,28 @@ export function rocksOutOfMasonry(W) {
   const P = W.physics, inBox = (c, x, z) => { const dx = x - c.x, dz = z - c.z, lx = dx * c.cos + dz * c.sin, lz = -dx * c.sin + dz * c.cos; return Math.min(c.hw - Math.abs(lx), c.hd - Math.abs(lz)); };
   const dropped = (W_cliffs.mesh.userData.masonryDropped = dropRocks(W_cliffs.mesh, (x, z, y) => P.near(x, z).some((c) => c.type === 'box' && c.enabled && !c.camOnly && y > c.bottom && y < c.top - 0.1 && inBox(c, x, z) > 0.1), [-220, -130, 70, 160], 0.1));
   W_cliffs.mesh.userData.footColliders = rockFootColliders(W_cliffs.mesh, W.terrain, P);   // (FEET-66B: the rocks' toes on walkable ground, obstacles)
+  if (ST1512) W.camGround = camGround1512(W.terrain, W_cliffs.mesh);
   return dropped;
+}
+
+// STONE-1512 (the owner's photo by the square's south edge: the follow camera stood against a cliff rock, its texture
+// filling half the screen): the ground the play camera keeps clear of is the terrain or, where a cliff rock stands
+// over it, the rock's top (the highest point of its faces over each 0.5 m cell, built once, after the masonry's rocks
+// have gone). The camera's own spot then keeps off the rocks as it does off the ground (camera.js _solidAt and the
+// ground's lift): it rises or draws in, as over a bank. Only the camera's view of the ground: Twinsen, the colliders
+// and everything else keep the terrain. (main.js: CameraRig; ?stone1512=old: the terrain alone)
+function camGround1512(T, mesh) {
+  const pos = mesh.geometry.attributes.position.array, C = 0.5, top = new Map(), K = 100003;
+  for (let t = 0; t + 8 < pos.length; t += 9) {
+    const y = Math.max(pos[t + 1], pos[t + 4], pos[t + 7]);
+    const i0 = Math.floor(Math.min(pos[t], pos[t + 3], pos[t + 6]) / C), i1 = Math.floor(Math.max(pos[t], pos[t + 3], pos[t + 6]) / C);
+    const j0 = Math.floor(Math.min(pos[t + 2], pos[t + 5], pos[t + 8]) / C), j1 = Math.floor(Math.max(pos[t + 2], pos[t + 5], pos[t + 8]) / C);
+    for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) { const k = i * K + j, o = top.get(k); if (o === undefined || y > o) top.set(k, y); }
+  }
+  const G = Object.create(T);   // (the terrain's own data and methods; heightAt with the rocks)
+  G.heightAt = (x, z) => { const h = T.heightAt(x, z), r = top.get(Math.floor(x / C) * K + Math.floor(z / C)); return r !== undefined && r > h ? r : h; };
+  G.rockCells = top.size;
+  return G;
 }
 
 // Splat weights: [grass, sand, rock, dirt, cobbles]
@@ -2083,7 +2104,10 @@ function gridKerbs(W) {
       const k = Math.max(1, Math.round(len / 0.55)), sl = len / k;
       for (let i = 0; i < k; i++) {
         const t = a * st + (i + 0.5) * sl, x = ax + ux * t, z = az + uz * t;
-        out.push([x, H(x, z), z, Math.atan2(ux, uz), sl - 0.01]);
+        // (STONE-1512, the owner's "loose, misaligned kerb stones": each stone laid along the ground's slope between its
+        //  ends and the joints closed to 2 mm, so the run reads as one kerb; ?stone1512=old: level stones, 1 cm joints)
+        if (ST1512) { const h0 = H(x - ux * sl / 2, z - uz * sl / 2), h1 = H(x + ux * sl / 2, z + uz * sl / 2); out.push([x, (h0 + h1) / 2, z, Math.atan2(ux, uz), sl - 0.002, Math.atan2(h1 - h0, sl)]); }
+        else out.push([x, H(x, z), z, Math.atan2(ux, uz), sl - 0.01]);
       }
       for (let i = a; i <= b; i++) lay(ax + ux * i * st, az + uz * i * st, ux, uz);
     };

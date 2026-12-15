@@ -672,7 +672,7 @@ class Game {
       addEventListener('gamepadconnected', (e) => this.padConnected(e.gamepad));
       addEventListener('gamepaddisconnected', (e) => this.padLost(e.gamepad));
     }
-    this.camRig = new CameraRig(this.camera, this.terrain, this.physics);
+    this.camRig = new CameraRig(this.camera, this.world.camGround || this.terrain, this.physics);   // (STONE-1512: the ground with Citadel's cliff rocks on it, world.js camGround1512; ?stone1512=old: the terrain)
     this.camRig.occ = () => (this.room ? (this.room.occ || null) : this.world.occ);   // the scenery volumes for the play camera: Citadel's (Game.occluders), an outdoor room's own (game/roomocc.js)
     this.camRig.relative = () => this.settings.controls !== 'classic';   // (CAM-2: camera-relative controls: the free orbit never turns by itself)
     // (CAM-FOLLOW: with a lock-on the Follow camera stands behind his shoulder on the line from the target, framing both)

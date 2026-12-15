@@ -40,7 +40,8 @@ for (const mode of MODES) {
       const R = G.renderer.renderer; let calls = 0, tris = 0; const ar = R.info.autoReset; R.info.autoReset = false;
       for (let i = 0; i < 4; i++) { R.info.reset(); G.frame(1 / 30, true); calls = Math.max(calls, R.info.render.calls); tris = Math.max(tris, R.info.render.triangles); }
       R.info.autoReset = ar;
-      const out = { room: G.room?.id || 'citadel', pos: [+h.pos.x.toFixed(1), +h.pos.y.toFixed(2), +h.pos.z.toFixed(1)], calls, tris, programs: R.info.programs.length };
+      const out = { room: G.room?.id || 'citadel', pos: [+h.pos.x.toFixed(1), +h.pos.y.toFixed(2), +h.pos.z.toFixed(1)], calls, tris, programs: R.info.programs.length, tex: R.info.memory.textures, geo: R.info.memory.geometries, heapMB: Math.round((performance.memory?.usedJSHeapSize || 0) / 1048576) };
+      { const c = G.camera.position, T = G.world.terrain, CG = G.world.camGround; out.cam = [c.x, c.y, c.z].map((q) => +q.toFixed(2)); out.camOverGround = +(c.y - T.heightAt(c.x, c.z)).toFixed(2); if (CG) out.camOverRock = +(c.y - CG.heightAt(c.x, c.z)).toFixed(2); }
       const rl = v.room && G.rooms[v.room]?.relief1512; if (rl) out.relief = { lips: rl.lips, tufts: rl.tufts, pebbles: rl.pebbles, tris: rl.tris, kG: rl.kG, kD: rl.kD };
       if (v.pick) {
         const THREE = await import('three'), rc = new THREE.Raycaster(), cam = G.camera || G.renderer.camera, picks = [];
