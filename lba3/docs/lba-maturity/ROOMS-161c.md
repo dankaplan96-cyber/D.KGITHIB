@@ -8,7 +8,8 @@ room's own kit (the Kesh plaster and tiles, the sewers' stone, props.js and room
 `?rooms161=old` (ORDER-161's one switch) gives every room here back exactly as it was.
 
 Hooks in shared files (one line each where possible): `ihomes.js` buildIHome (the two Port Ludo houses), `sewers.js`
-buildVault (the treasure room).
+buildVault (the treasure room), `ticket.js` / `cschool.js` / `pharmacy.js` / `bazoo.js` their room builders (each hands its own
+pieces over), `roomlife.js` the four rooms' plans (TICKET161, CSCHOOL161, PHARMACY161, BAZOO161) so their people follow.
 
 Pictures: RTX 4060 (renderer string read in the page: `ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 ... Direct3D11)`), High,
 1920x1080, a new game (`?nocine`), the page served from this worktree. Per room in `captures/rooms-161/<room>/`:
@@ -65,3 +66,26 @@ its looks and its person answer, every door out and back in, old saves made in t
 - Kept: Leya (ih_leya) and her lines, the room's own look (Bashir's mats, `ih_house_s40`) and the jars' look
   (`ihk_jars`), DESERT-POLISH-4's desk and filing cabinet.
 - Weak: the poster and the TICKETS board are painted in English on canvas, as the Hacienda's sign is; no new text keys.
+
+## sewervault: the treasure room (LBA2 scene 18), Arthur's hideout under the sewers
+
+| | ours before | ours now | LBA2 S18 (wall to wall) |
+|---|---|---|---|
+| floor | 8.0 x 6.4 m | 6.9 x 10.4 m | 6.9 x 10.4 m |
+
+- Size: pass. 6.9 x 10.4 m, 3.4 m high: S18's long narrow vault, running north-south, the old one was wide and shallow.
+- Not empty: pass, the south half thinner. The stepped dais with the star chest (coins and the map inside), Arthur's
+  toy boat, candle and blanket on it, three lamp pillars, his chalk drawing on the back wall, the bronze disc, the star
+  plaque, a ledge of blue rocks, three spare pipe sections on a block, a barrel and a crate, the giver barrel, a floor
+  grate, spiked rings on the rims, candles on the door posts. The south half is open floor (the way in from the hall).
+- Like the plan: pass. S18's raised band along the north wall with the higher block at its east end where the chest
+  stands (plan (5.3, 2.6)), the low block on the west wall (plan z 7-9), the block in the south-west corner, the door in
+  the east wall low down (plan z 8-10). Changed: the dais stops short of the north-west corner so sewers231's sluice
+  crank (fixed at x -0.75 by the back wall) keeps its place and its spot.
+- Ways in and out: pass. One door, east (S18's "to S17"): out to the sewer hall and back, both walked in the test (the
+  hall's gate is up once the valve is eased, flag sw_valve, as in play). Near walls are low rims.
+- Twelve years later: Arthur's hideout. The chest is his (the star on its lid, the map inside), the dais his bed and his
+  toys, the chalk ship on the wall his; the water works keep spare pipes and the sluice crank down here.
+- Kept: the star chest (`swchest`, SEWER.vault.chest/setChest), sewers231's crank and the giver barrel (`sw_vbarrel`),
+  the hall's gate and its valve flag.
+

@@ -20,7 +20,8 @@ const HELP = () => {
     // outside, a few metres from the room's door on its free side, then in by it (P.enter walks to the door)
     outside: (rid, region) => {
       // (a room off another room: in that room by the way it gives to this one, e.g. the sewers' hall's gate)
-      if (region === 'sewer') { G.regions.ensure('sewer', 'test'); G.enterRoom('sewer', G.rooms.sewer.entries[rid], true); G.step(0.5); P.settle(); return { r: 'out', here: P.here() }; }
+      // (the hall's gate up: the valve eased, story/sewers.js sw_valve)
+      if (region === 'sewer') { G.regions.ensure('sewer', 'test'); G.flags.sw_valve = true; G.story.sewers?.applyRooms?.(); G.enterRoom('sewer', G.rooms.sewer.entries[rid], true); G.step(0.5); P.settle(); return { r: 'out', here: P.here() }; }
       if (region !== 'citadel') G.regions?.ensure?.(region, 'test');
       const d =G.story.doors().find((q) => q.room === rid && (q.region || 'citadel') === region);
       if (!d) return { r: 'no door' };
