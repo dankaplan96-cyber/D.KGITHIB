@@ -73,6 +73,8 @@ All automated runtime only (SwiftShader), `SERVE=1`, one browser at a time.
 - `tests/slidekeys.mjs`: 2/1, the same two Citadel spots fail under `?wadecheck=old`.
 - `tests/jetpack.mjs` 46/2: the fence and the cost check, as recorded on base. `tests/arthur-out.mjs` 4/0.
   `tests/lasse-1512.mjs` 19/0.
+- `tests/feedback-guard.mjs` CHAPTERS=1,2: 20/0 PASS (chapter 2 outdoors on Citadel: WALK, TROUGH, BANK, STUCK). The
+  other chapters were not run.
 
 ## Open
 
