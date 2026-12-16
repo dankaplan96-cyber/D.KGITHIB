@@ -14,17 +14,24 @@ A shader change on the cliff rocks' one material (`src/game/rockdepth.js`, appli
 colour). The material is the merged batch of cliffs.js `buildCliffRocks`. It is shared with STONES-31's stepping stones
 and the plateau's ring stones, which get the same look. No geometry, collider, texture or draw call is added.
 
+The owner's verdict on draft 2 ("why does it look like 2 textures that have nothing to do with each other?") set the
+priority: one consistent surface, depth not required. A mesh pick under the close view showed that the pale plates
+beside the rock are the terrain's own rock face (terrain.js: the tile triplanar at 0.14 a metre, heights × 1.25), and
+the rock drew the same tile at 0.32 with a second, busier octave. Draft 3 takes the terrain's projection.
+
 | Part | Before (v239) | Now |
 |---|---|---|
-| Projection | Each facet's UVs along its own horizontal and height (a cap by world XZ). A slanted facet took the tile stretched along its slope. | The tile by world position from the three axes, blended by the facet's normal (power 4), at the same 0.32 repeats a metre. No facet is stretched. |
-| Close detail | One octave, about 160 texels a metre. Blurry at 1.5 m. | A second, finer octave of the same tile (×3.7, on the facet's main axis), faded in from 10 m to 3 m from the eye. Its mean is divided out, so it adds grain, not light or dark. Off on Low (`world.js` setDetail). |
-| Crevices | The tile's own dark lines | The tile's dark lines and pits deeper and its light planes a little lighter. A factor read once from the tile's pixels keeps its mean. |
-| Tops and undersides | Vertex shade by facet (0.78–1.1) | Also: facets turned up up to 16 % lighter, turned down up to 12 % darker |
-| Relief | None in the shader (the tile's painted relief, DEPTH-LOOK paint) | A bump from the tile's light and dark (three's screen-space bump on its luminance): weak far, stronger within 10 m |
-| Foot | None | Darker (to 0.7) within 0.8 m of the ground. Each corner's height over the ground is written into its uv's x once Citadel is built. The shader no longer reads uv as a texture coordinate, so no attribute is added. The stones that share the material get 99 (no foot). |
+| Projection | Each facet's UVs along its own horizontal and height (a cap by world XZ), 0.32 a metre. A slanted facet took the tile stretched along its slope, at a scale other than the rock face behind it. | The terrain rock's own: the tile by world position from the three axes, 0.14 a metre, heights × 1.25. A rock and the face behind it read as one stone. No facet is stretched. |
+| Blend | (none) | By the rock's smoothed normal (each corner the area-weighted mean of the facets meeting there, in the normal attribute, which flat shading does not light), power 6. The facets of one rock share their projections: the pattern runs on across an edge, no seam or band. |
+| Close detail | The tile alone, blurry at 1.5 m | The same tile at twice the scale as relief only (no second pattern in the colour), faded in from 10 m to 3 m from the eye. Off on Low (`world.js` setDetail). |
+| Crevices | The tile's own dark lines | A little deeper, the light planes a little lighter (0.7 to 1.1 on the texel's luminance). A factor read once from the tile's pixels keeps its mean. |
+| Relief | None in the shader | A light bump from the tile's light and dark (three's screen-space bump on its luminance) |
+| Foot | None | Darker (to 0.74) within 0.9 m of gentle ground. Each corner's height over the ground is written into its uv's x once Citadel is built (99 over a cliff, whose own rock has no foot; 99 on the stones that share the material). The shader no longer reads uv as a texture coordinate, so no attribute is added. |
 
-STONE-1512's warm grey (the material's colour) stays the mid tone at the same brightness. The mean colour of the rock
-regions at the play camera moved by 1–2 % (table below). Only the damp foot is meant to darken.
+The facets keep v239's vertex shade and flat lighting: the tone step between facets turned different ways is the
+geometry's, unchanged. STONE-1512's warm grey (the material's colour) stays the mid tone. A gain of 0.95 keeps the
+mean of the changed rock pixels at the play camera within 1–4 % of v239 (owner's spot 1.018 and 1.039, garden 1.028,
+lighthouse 1.012). At the close view it is 0.80: at 1.5 m the larger scale shows a darker part of the tile there.
 
 Batching: the main pass draws the rocks in drawbatch.js's per-cell batches, as in v239. A material with its own shader
 code was left out of those batches. The rocks were then drawn whole, about +10k triangles at the owner's spot.
@@ -61,8 +68,10 @@ no test.
 
 ## Not done
 
-- The terrain's own rock faces (the terrain shader's triplanar rock under and between the rocks) are unchanged. At the
-  close view they are most of the picture. Their tile is drawn at the same scale and reads the same as before.
+- The terrain's own rock faces are unchanged; the rocks now match them.
+- The tone step between facets of different orientation (v239's flat-shaded geometry) stays.
+- The larger scale (0.14 a metre, the terrain's) is softer close up than v239's 0.32; the relief octave gives the
+  sharpness back near the eye, not the colour.
 - The foot is per corner, so on a long facet the darkening follows its corners' heights, not the ground's bumps
   between them.
 - The bump is screen-space: at a distance it is weak on purpose, because a stronger one sparkles.

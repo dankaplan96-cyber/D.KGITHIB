@@ -1,11 +1,12 @@
 // ROCKDEPTH-1612 (src/game/rockdepth.js; docs/lba-maturity/ROCKDEPTH-1612.md): Citadel's own cliff rocks with texture
-// and depth (a shader change on their one material, a damp foot in their vertex colours), new (the default) against
+// and depth (a shader change on their one material), new (the default) against
 // old (`?rockdepth=old`, v239's rocks), two boots one after the other (one browser at a time), a new game at noon, the
 // follow camera.
 //   KEYS    new: the rocks' material carries the change (its program's key, the tile's stats) and the program compiled
 //           (no console error: lib/boot.mjs); old: none of it
 //   SHAPE   the rocks' batch: the same triangles, positions and colours old and new (hashes); new: each corner's height
-//           over the ground in its uv's x (the damp foot); the same colliders (count, the boxes of all that stand still)
+//           over gentle ground in its uv's x (the damp foot; 99 over a cliff), its normal the smoothed one (unit length,
+//           the same at every corner in one place: the projections run on across an edge); the same colliders (count, the boxes of all that stand still)
 //           and the same camera ground over Citadel
 //   CAMERA  the owner's spot (the square's south edge by the advert column): Twinsen on a grid along the edge, 8
 //           headings, Near, Medium and Far: the camera where it stood in old, to 1 cm
@@ -49,10 +50,22 @@ async function run(old) {
     const cols = PH.colliders.map((c, i) => (v0[i] === v1[i] ? [c.type, +(c.x || 0).toFixed(3), +(c.z || 0).toFixed(3), +(c.top ?? 0).toFixed(3), +(c.hw || c.r || 0).toFixed(3), +(c.hd || 0).toFixed(3)] : null));
     const CG = W.camGround, cg = [];
     for (let x = -150; x <= 40; x += 2.3) for (let z = -90; z <= 120; z += 2.3) cg.push(+(CG ? CG.heightAt(x, z) : W.terrain.heightAt(x, z)).toFixed(3));
-    // the foot: a sample of every 7th corner, its uv's x against its height over the ground
-    let footOff = 0, footN = 0;
-    for (let i = 0; i < P.length / 3; i += 7) { footN++; if (Math.abs(UV[i * 2] - (P[i * 3 + 1] - W.terrain.heightAt(P[i * 3], P[i * 3 + 2]))) > 0.01) footOff++; }
-    return { tris: P.length / 9, hash: h, chash: hc, footN, footOff, key, rd: m.userData.rd1612 || null, foot: cliff.userData.rd1612Foot ?? null, colour: m.color.toArray().map((v) => +v.toFixed(4)), colliders: PH.colliders.length, cols, cg };
+    // the foot: a sample of every 7th corner, its uv's x against its height over gentle ground (99 over a cliff); the
+    // normals: unit length, and one per place (the corners at one position, to 1 mm, the same normal)
+    const H = (x, z) => W.terrain.heightAt(x, z), N = g.attributes.normal.array;
+    let footOff = 0, footN = 0, footSteep = 0;
+    for (let i = 0; i < P.length / 3; i += 7) {
+      const x = P[i * 3], y = P[i * 3 + 1], z = P[i * 3 + 2], steep = Math.hypot(H(x + 0.5, z) - H(x - 0.5, z), H(x, z + 0.5) - H(x, z - 0.5)) >= 0.7;
+      footN++; if (steep) footSteep++;
+      if (Math.abs(UV[i * 2] - (steep ? 99 : y - H(x, z))) > 0.01) footOff++;
+    }
+    const at = new Map(); let nOff = 0, nShared = 0;
+    for (let i = 0; i < P.length / 3; i++) {
+      const k = Math.round(P[i * 3] * 1000) + ',' + Math.round(P[i * 3 + 1] * 1000) + ',' + Math.round(P[i * 3 + 2] * 1000), n = [N[i * 3], N[i * 3 + 1], N[i * 3 + 2]];
+      if (Math.abs(Math.hypot(...n) - 1) > 1e-3) nOff++;
+      const q = at.get(k); if (!q) at.set(k, n); else { nShared++; if (Math.hypot(q[0] - n[0], q[1] - n[1], q[2] - n[2]) > 1e-3) nOff++; }
+    }
+    return { tris: P.length / 9, hash: h, chash: hc, footN, footOff, footSteep, nOff, nShared, key, rd: m.userData.rd1612 || null, foot: cliff.userData.rd1612Foot ?? null, colour: m.color.toArray().map((v) => +v.toFixed(4)), colliders: PH.colliders.length, cols, cg };
   });
   return { browser, page, ev, base };
 }
@@ -139,7 +152,8 @@ check('KEYS old (?rockdepth=old): none of it', !/rd1612/.test(O.base.key) && !O.
 check('KEYS the rocks\' mid tone (STONE-1512\'s material colour) the same old and new', JSON.stringify(N.base.colour) === JSON.stringify(O.base.colour), { new: N.base.colour, old: O.base.colour });
 // SHAPE
 check('SHAPE the rocks\' batch: the same triangles and positions old and new', N.base.tris === O.base.tris && N.base.hash === O.base.hash, { tris: [N.base.tris, O.base.tris], hash: [N.base.hash, O.base.hash] });
-check('SHAPE the colours the same old and new; new: each corner\'s height over the ground in its uv (the damp foot)', N.base.chash === O.base.chash && N.base.footN > 0 && N.base.footOff === 0, { chash: [N.base.chash, O.base.chash], sampled: N.base.footN, off: N.base.footOff });
+check('SHAPE the colours the same old and new; new: each corner\'s height over gentle ground in its uv (the damp foot)', N.base.chash === O.base.chash && N.base.footN > 0 && N.base.footOff === 0 && N.base.footSteep > 0 && N.base.footSteep < N.base.footN, { chash: [N.base.chash, O.base.chash], sampled: N.base.footN, steep: N.base.footSteep, off: N.base.footOff });
+check('SHAPE new: the rocks\' normals smoothed (unit length, one per place)', N.base.nShared > 0 && N.base.nOff === 0, { shared: N.base.nShared, off: N.base.nOff });
 {
   const diff = N.base.cols.map((c, i) => [c, O.base.cols[i]]).filter(([a, b]) => a && b && JSON.stringify(a) !== JSON.stringify(b));
   check('SHAPE the same colliders old and new', N.base.colliders === O.base.colliders && diff.length === 0, { n: [N.base.colliders, O.base.colliders], differ: diff.slice(0, 5) });
