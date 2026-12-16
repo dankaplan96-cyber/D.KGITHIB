@@ -635,7 +635,7 @@ export class Dig extends ChapterBase {
     if (f.c4_seals3) return null;
     if (f.c4_digOpen && f.c4_bottom) { const i = [0, 1, 2].find((k) => !f['c4_seal' + k]); return row('seals', i == null ? null : at(D.dig.seals?.[i])); }
     if (f.c4_digOpen) return row('bottom', at(D.dig.door));
-    if (f.c4_notebook && !this.test.objective4()) return row('gate', at(D.dig.gate?.keypad || D.dig.gate));
+    if (f.c4_notebook && !this.test.gateDark() && !this.test.objective4()) return row('gate', at(D.dig.gate?.keypad || D.dig.gate));   // (the bore test's dark keypad: not yet)
     return null;
   }
   objective() {

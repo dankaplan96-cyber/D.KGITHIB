@@ -161,6 +161,14 @@ export class NetThread {
     if (ch.done() >= 5 && !f.c10_done) return f.nw_jointTold && !f.nw_joint ? ch.goal('nw_obj_joint') : null;
     return null;
   }
+  // FLOW-613 wave 8 (FLOW-1612): the joint, told and not yet clipped: what (clip the isolator on, between knocks), where
+  // (beside the station's code box on Citadel, marked), how (after the softer fourth knock, in the second of quiet: FOUR)
+  hint1612() {
+    const f = this.f, g = this.game;
+    if (!this.cur() || !this.on || !f.c10_started || f.c10_done || !f.nw_jointTold || f.nw_joint || this.ch.done() < 5) return null;
+    const J = this.room() ? null : this.joint();
+    return { id: 'nw:joint', dir: 'f1612_nw_joint_dir', place: 'f1612_nw_joint_pl', sol: ['f1612_nw_joint_sol', { k: g.hud?.key?.('interact') ?? 'E' }], mark: J && Number.isFinite(J.x) ? { x: J.x, z: J.z } : null };
+  }
   subIrsa() { const f = this.f; return this.on && this.cur() && f.nw_irsa !== 'past' ? this.ch.sub(!!f.nw_irsa, 'nw_sub_irsa') : ''; }
   markers() {
     const f = this.f, ch = this.ch;

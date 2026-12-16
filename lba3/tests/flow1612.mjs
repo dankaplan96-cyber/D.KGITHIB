@@ -21,7 +21,8 @@ const { browser, page } = await launch({ width: 1280, height: 720 });
 page.setDefaultTimeout(1800000);
 const errs = []; page.on('pageerror', (e) => errs.push(String(e.message || e)));
 const ev = (f, a) => page.evaluate(f, a);
-const pic = async (n) => { if (!process.env.SHOTS) return; await ev(() => game.renderer.render()); await page.screenshot({ path: CAP + n + '.jpg', type: 'jpeg', quality: 84, timeout: 180000 }); };
+const pic = async (n) => { if (!process.env.SHOTS) return; await ev(() => { game.hud.toastEl?.replaceChildren(); game.renderer.render(); });   // (toasts left from earlier stages: cleared)
+  await page.screenshot({ path: CAP + n + '.jpg', type: 'jpeg', quality: 84, timeout: 180000 }); };
 await open(page, '?nocine' + QS);
 await page.click('[data-act="new"]');
 if (await page.evaluate(() => game.screen === 'confirmnew')) await page.click('#confirmnew [data-act="newyes"]');
@@ -38,6 +39,7 @@ const BL = { bl_cw: 1, bl_g1: 2, bl_g2: 1, bl_g3: 0, bl_silt: 3 }; for (const k 
 const BH = { bh_band0: 2, bh_band1: 1, bh_band2: 0 }; for (const k of 'started go fen1 book bench oren crates def fig rig1 test done'.split(' ')) BH['bh_' + k] = true;
 const EXP = { exp: 1 };
 
+await ev(async () => { const THREE = await import('three'); window.__ray = new THREE.Raycaster(); });
 await ev(() => {
   const G = game; G.testFreeze = true;
   Object.assign(G.flags, { hasBall: true, wellSeen: true }); G.hero.hasBall = true;
@@ -102,18 +104,26 @@ const C4 = { ...B4, c4_started: true, c4_pumpTask: true, c4_listened: true, c4_g
 const C5 = { ...C4, c4_digOpen: true, c4_bottom: true, c4_seal0: true, c4_seal1: true, c4_seal2: true, c4_seals3: true, c4_templeSeen: true, c4_carving: true, c4_done: true, c5_planned: true, c5_jar: true, c5_water: true, c5_shovel: true, c5_dug: true };
 const L11 = { ...B, ...C9D, ...TH, ...EXP, bl_started: true, bl_arrived: true, bl_tessa1: true, bl_sign: true, bl_cw: 2 };
 const W11 = { ...L11, bl_crank: true, bl_hobb: true, bl_released: true, bl_cw: 1, bl_n1: true, bl_tessa2: true, bl_seenArches: true, bl_g1: 0, bl_g2: 2, bl_g3: 2 };
-const T11 = { ...W11, bl_gaugeU: true, bl_gaugeL: true, bl_gauges: true, bl_tapSeen: true };
+const G11 = { ...W11, bl_gaugeU: true, bl_gaugeL: true, bl_gauges: true };
+const T11 = { ...G11, bl_tapSeen: true };
 const P11 = { ...T11, bl_bypassSeen: true, bl_bypass: true, bl_tapShut: true, fx_wl: 1, bl_g1: 2, bl_g2: 1, bl_g3: 0, bl_n2: true, bl_n2seen: true, bl_float: true, bl_plan: true, bl_compare: true };
 const ROWS = [
   ['11 lift', 'ballastra', L11, 'ballastra'],
   ['11 gauges', 'ballastra', W11, 'bl_gardens'],
-  ['11 tunnel', 'ballastra', T11, 'bl_tunnel'],
+  ['11 where', 'ballastra', G11, 'bl_gardens'],
+  ['11 share', 'ballastra', T11, 'bl_tunnel'],
   ['11 gate', 'ballastra', { ...T11, bl_bypassSeen: true, bl_bypass: true, bl_tapShut: true, fx_wl: 1 }, 'bl_tunnel'],
   ['11 spill', 'ballastra', P11, 'bl_pump'],
   ['11 spill-pawl', 'ballastra', { ...P11, bl_chainSeen: true, bl_chain: true }, 'bl_pump'],
   ['11 dunn', 'ballastra', { ...P11, bl_chain: true, bl_pawlSeen: true, bl_pawl: true, bl_spill: true, bl_silt: 1 }, 'bl_arches'],
   ['11 dunn-2', 'ballastra', { ...P11, bl_chain: true, bl_pawlSeen: true, bl_pawl: true, bl_spill: true, bl_silt: 2 }, 'bl_arches'],
-  ['4 gate', 'dig', C4, 'desert'],
+  ['x4 gate', 'dig', C4, 'desert'],   // (staged without dt_v: chapter 4's own start sets it, so this is the dark keypad too)
+  // (a game with the bore test, dt_v: the keypad dark from the notebook until the carbon is torn off; the test's own steps
+  //  meanwhile: not the gate's Hint. After it, the keypad live: the gate's)
+  ['x4 gate-dark', 'dig', { ...C4, dt_v: 1 }, 'desert'],
+  ['x4 gate-test', 'dig', { ...C4, dt_v: 1, dt_hail: true }, 'desert'],
+  ['4 gate-live', 'dig', { ...C4, dt_v: 1, dt_hail: true, dt_cut: true, dt_second: true, dt_again: true, dt_strip: true }, 'desert'],
+  ['14 joint', 'network', { ...B, ...C9D, ...TH, ...EXP, c10_started: true, nw_v: 1, nw_irsa: 'past', c10_mill: true, c10_valves: true, c10_light: true, c10_bore: true, c10_dome: true, nw_jointTold: true }, null],
   ['4 bottom', 'dig', { ...C4, c4_digOpen: true }, 'desert'],
   ['4 seals', 'dig', { ...C4, c4_digOpen: true, c4_bottom: true }, 'desert'],
   ['4 seals-1', 'dig', { ...C4, c4_digOpen: true, c4_bottom: true, c4_seal0: true, c4_coldHits: 1 }, 'desert'],
@@ -193,9 +203,9 @@ check('T0 every staged state reached its chapter (and its room where one was ask
   ROWS.filter(([n, key, , room]) => !(T[n].cur === key && (room == null || T[n].room === room))).map(([n]) => [n, T[n].cur, T[n].room]));
 void inCh;
 
-const W = names(/^(4|5|7|9|10|11|12|13) /);
+const W = names(/^(4|5|7|9|10|11|12|13|14) /);
 if (!OLD) {
-  check('A1 chapters 4, 5, 7, 9, 10, 11, 12 and 13: no staged step falls to the generic Hint', W.every((n) => !gen(T[n])), W.filter((n) => gen(T[n])).map((n) => [n, T[n].id]));
+  check('A1 chapters 4, 5, 7, 9, 10, 11, 12, 13 and 14: no staged step falls to the generic Hint', W.every((n) => !gen(T[n])), W.filter((n) => gen(T[n])).map((n) => [n, T[n].id]));
   check('A2 ... and each has a direction, a place and a solution', W.every((n) => T[n].dir && T[n].place && T[n].sol), W.filter((n) => !(T[n].dir && T[n].place && T[n].sol)).map((n) => [n, T[n].id]));
 } else {
   const g = W.filter((n) => gen(T[n]));
@@ -209,6 +219,17 @@ else check('A0b old: the valve room\'s Hint changes with the bleed counter, and 
 
 if (!OLD) check('A5 chapter 11, Dunn\'s door: one Hint while the silt\'s count climbs (its level is kept)', T['11 dunn'].id === 'bl:dunn' && T['11 dunn-2'].id === 'bl:dunn', [T['11 dunn'].id, T['11 dunn-2'].id]);
 else check('A0c old: Dunn\'s door: the generic Hint changes with the silt\'s count', T['11 dunn'].id !== T['11 dunn-2'].id, [T['11 dunn'].id, T['11 dunn-2'].id]);
+
+// chapter 4 with the bore test: the keypad's Hint only once the keypad is live
+const dk = T['x4 gate-dark'], dtst = T['x4 gate-test'], lv4 = T['4 gate-live'];
+if (!OLD) check('A7 chapter 4 with the bore test: no "press 4, 1, 7" while the keypad is dark (before the test and during it); the gate\'s Hint once it is live', dk.id !== 'c4:gate' && T['x4 gate'].id !== 'c4:gate' && dtst.id !== 'c4:gate' && lv4.id === 'c4:gate', [dk.id, dk.goal, dtst.id, dtst.goal, lv4.id, lv4.goal]);
+// chapter 14: the joint's Hint, marked on the joint, its solution the rest after the fourth
+if (!OLD) check('A8 chapter 14, the code line\'s joint: its own Hint, marked; the solution names the rest after the fourth knock', T['14 joint'].id === 'nw:joint' && !!T['14 joint'].mark && /after the fourth/.test(T['14 joint'].text), T['14 joint']);
+
+// chapter 11's water: the objective's open line and the Hint's direction name the same step (rule K)
+const agree11 = { 'bl:gauges': [/gauges/, /gauges/], 'bl:where': [/where the water goes/, /where the water goes/], 'bl:share': [/Share the water/, /Share the water/], 'bl:gate': [/gates/, /gates/] };
+const W11n = names(/^11 (gauges|where|share|gate)$/);
+if (!OLD) check('A6 chapter 11, the gardens\' water: each step\'s open objective line and its Hint\'s direction agree', W11n.every((n) => { const a = agree11[T[n].id]; return a && a[0].test(T[n].step) && a[1].test(T[n].text.split(' | ')[0]); }), W11n.map((n) => [n, T[n].id, T[n].step, T[n].text.split(' | ')[0]]));
 
 // ============================================================ chapter 15: the shaft (rule K) and the deep room's valves
 const sh = T['15 shaft'], dv = T['15 deep-valves'];
@@ -304,6 +325,35 @@ if (!OLD) {
   }, ROWS.find((r) => r[0] === '4 seals')[2]);
   check('S5 chapter 4, the discs: the warm ones are the 1st, 3rd and 5th of the five (as the solution says), and opening them opens the door', se.kinds.join() === 'seal,cold,seal,cold,seal' && se.open, se);
 }
+
+// ============================================================ chapter 16: the lock's bar at a knock, at the play camera
+// he stands at the lock's grip (the last act, the branch set, Vesk at the key); the bar's tilt and its tip on screen read in
+// the stillness and at a jolt's peak (0.125 s after her first knock), as tests/flow1512.mjs C5; the frame at the peak
+const bar = await ev(() => {
+  const G = game;
+  U.stage('core', { c3_started: true, c3_cooled: true, c3_sendell: true, c3_pylon0: true, c3_pylon1: true, c3_pylon2: true, c3_fight: true, c3_overload: true, c3_bleed: true, c3_coil: 3, c3_turned: true, co_go: true, co_branch: true, co_irsa: true, co_vesk: true }, 'c3core');
+  const C = G.rooms.c3core, sh = G.story._sh, g = C.lock.grip, h = G.hero;
+  C.branch.set(true, true); C.lock.turn(true, true); G.updateObjective();
+  h.pos.set(g.x + Math.sin(g.a) * 1.1, G.physics.groundAt(g.x, g.z), g.z + Math.cos(g.a) * 1.1); h.angle = g.a + Math.PI; h.reanchor = true;
+  for (let i = 0; i < 30; i++) G.step(0.05);
+  let B = null, bd = 1e9; const wp = new G.hero.pos.constructor();
+  G.scene.traverse((o) => { if (!o.isGroup) return; o.getWorldPosition(wp); const d = Math.hypot(wp.x - g.x, wp.z - g.z); if (Math.abs(d - 0.42) < 0.1 && Math.abs(wp.y - g.y) < 0.5 && Math.abs(d - 0.42) < Math.abs(bd - 0.42)) { bd = d; B = o; } });
+  const to = (lo, hi) => { for (let i = 0; i < 200 && !(sh.phase() >= lo && sh.phase() < hi); i++) G.step(0.05); };
+  // the bar's tip (its red grip, 0.42 m out along the group's +z) on screen, and the first thing a ray from the camera to it meets
+  const tip = () => { if (!B) return null; G.scene.updateMatrixWorld(true); G.camera.updateMatrixWorld(); const v = new wp.constructor(0, 0, 0.42).applyMatrix4(B.matrixWorld), w = v.clone().project(G.camera);
+    const R = window.__ray; R.camera = G.camera; const dir = v.clone().sub(G.camera.position), L = dir.length(); R.set(G.camera.position, dir.normalize()); R.far = L + 0.05;
+    const hit = R.intersectObjects(G.scene.children, true).find((r) => r.object.isMesh && r.object.visible !== false && !r.object.isSprite);
+    let mine = false; for (let a = hit?.object; a; a = a.parent) if (a === B) mine = true;
+    return { px: [+((w.x + 1) * 640).toFixed(1), +((1 - w.y) * 360).toFixed(1)], seen: !hit || mine || hit.distance > L - 0.06, by: hit && !mine ? (hit.object.name || hit.object.parent?.name || hit.object.type) : null }; };
+  to(2.45, 2.55); const rest = B ? B.rotation.x : null, t0 = tip();
+  to(1.355, 1.405); const peak = B ? B.rotation.x : null, t1 = tip();
+  const move = t0 && t1 ? +Math.hypot(t1.px[0] - t0.px[0], t1.px[1] - t0.px[1]).toFixed(1) : null;
+  return { act: !!sh.act(), found: !!B, rest: rest == null ? null : +rest.toFixed(3), peak: peak == null ? null : +peak.toFixed(3), at: +sh.phase().toFixed(3), tipRest: t0, tipPeak: t1, movePx: move };
+});
+console.log('BAR', JSON.stringify(bar));
+await pic('e-ch16-lock-bar-at-knock');
+// (recorded, not judged: FLOW-1612 tried a 0.6 rad jolt and the tip moved 2.3 px on screen at the play camera, the
+//  bar turning mostly along the view; reverted. A jolt that reads needs the lock's geometry or the camera: left)
 
 // ============================================================ the journal as a player opens it (I, Tab, Space, Space, Show solution): frames
 const J = [['a-ch04-seals', '4 seals'], ['b-ch05-valves', '5 valves-2'], ['c-ch05-hatch', '5 hatch'], ['d-ch11-spill', '11 spill-pawl'], ['0-ch07-shutter', '7 shutter'], ['1-ch09-isolator', '9 bench-iso'], ['2-ch10-hammer', '10 hammer-1'], ['3-ch12-bands', '12 bands'], ['4-ch13-bell', '13 bell'], ['5-ch15-deep-valves', '15 deep-valves'], ['6-ch15-shaft', '15 shaft']];
