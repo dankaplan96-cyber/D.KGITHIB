@@ -2093,7 +2093,7 @@ function buildLightTop(scene, physics) {
   R.transmitter = {
     on: false, partial: 0, glows: txGlows,
     setPartial(n) { this.partial = Math.max(0, Math.min(3, n | 0)); },
-    setOn(b) { this.on = !!b; tc.tubeMat.emissiveIntensity = b ? 3.2 : 0.05; tc.lampMat.emissiveIntensity = b ? 3 : 0; tc.faceMat.emissiveIntensity = b ? 1.6 : 0; txLight.intensity = b ? 3 : 0; txGlows.forEach((g) => { g.visible = !!b; }); },
+    setOn(b) { this.on = !!b; tc.tubeMat.emissiveIntensity = b ? 3.2 : 0.05; tc.lampMat.emissiveIntensity = b ? 3 : 0; tc.faceMat.emissiveIntensity = b ? 1.6 : 0; txLight.intensity = b ? 3 : 0; txGlows.forEach((g) => { g.visible = !!b; if (g.userData.s0) g.scale.setScalar(g.userData.s0); }); },
   };
   tc.dx.forEach((dx, i) => { const [x, z] = loc(cX, cZ, cRy, dx, tc.shelfZ + 0.62); R.searches.push({ id: 'dial' + (i + 1), ...B.world(x, z), r: 0.45 }); });
 
@@ -2183,8 +2183,8 @@ function buildLightTop(scene, physics) {
     if (R.transmitter.on) { const b = 0.75 + 0.25 * Math.sin(tt * 6); tc.lampMat.emissiveIntensity = 3 * b; txLight.intensity = 3 * b; txGlows[5].material.opacity = 0.9 * b; }
     else if (PLACES164) {   // (PLACES-164 §5: n of three right: that share of the valves lit, flickering less as more are right)
       const n = R.transmitter.partial, lit = Math.round(n * 5 / 3), jit = (3 - n) * 0.12;
-      for (let i = 0; i < 5; i++) { const gl = txGlows[i]; gl.visible = i < lit; if (gl.visible) gl.material.opacity = 0.55 + 0.25 * Math.max(-1, Math.min(1, Math.sin(tt * (9 + i * 3.7)) * (1 + jit * 6))) * (0.2 + jit * 2.5); }
-      tc.faceMat.emissiveIntensity = n * 0.35;
+      for (let i = 0; i < 5; i++) { const gl = txGlows[i]; gl.visible = i < lit; if (gl.visible) { gl.material.opacity = 0.85 + 0.15 * Math.max(-1, Math.min(1, Math.sin(tt * (9 + i * 3.7)) * (1 + jit * 6))) * (0.2 + jit * 2.5); gl.scale.setScalar(gl.userData.s0 ??= gl.scale.x); gl.scale.multiplyScalar(1.5); } }
+      tc.faceMat.emissiveIntensity = n * 0.35; txLight.intensity = n * 0.5 * (1 - jit * 0.4 * (0.5 + 0.5 * Math.sin(tt * 11)));   // (a warm cast on the cabinet, steadier as more are right; the light is there already)
     }
   });
   return B.finish();
