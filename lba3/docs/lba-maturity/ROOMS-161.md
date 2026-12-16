@@ -46,3 +46,79 @@ only by the switches; in (c) the lid was opened with the prologue's own `setLid(
 - Balanced and Low, other islands, other times of day, moving frames (flicker in motion), the water-filled well.
 - The second lip run south of the square, and the bed's east end by the stair ramp (the "bed-wall" frame of FLICKER-F1).
 - No page error or console error in the final new-side run; the old-side run's console was not captured.
+
+
+## The Hacienda
+
+Step 1 of ORDER-161. Code in `src/game/rooms161.js`. Sizes and layouts come from REF-160 §1 and `captures/ref-160/plan_24/25/29/30/32.png`. All art is our own: the Kesh rooms' plaster, tiles and props (`props.js`, `roomdress.js`). Nothing of LBA2's is used.
+
+One switch covers the whole order: `?rooms161=old` gives back today's small café bar exactly. The four new rooms stay registered under that switch (regions.js group `hacienda161`), so a save made inside one still loads. Their ways out lead to the bar.
+
+Pictures (RTX 4060, High, 1920×1080, the play camera; each sheet sets them beside the LBA2 plan) are in `captures/rooms-161/hacienda/`. The test is `tests/rooms161-hacienda.mjs`.
+
+Connections, as in REF-160's diagram: the desert street → the bar (two street doors, east and south, both at the house's one door outside) ↔ the courtyard ↔ the women's bath; the courtyard ↔ the men's bath → the lift ↔ the room under the baths. The way on to the Temple's ship hall (S12) is a grille, shut. The Temple is step 2, and the lift is the way back up.
+
+### The bar (S24): `ih_hacienda`
+- **Size:** 18.2 × 17.4 m of floor, 4.4 m walls. LBA2 is 19.9 × 19.2 wall to wall; ours was 4.2 × 6.7.
+- **Layout, as S24's plan:**
+  - The L-shaped counter is in the north-west corner. Its long arm runs north–south 5.2 m from the west wall, and its short arm runs along z ≈ 5.4.
+  - The owner (`ih_hacowner`, same id and lines) stands behind it at S24's Clerk spot, with the back shelves behind him.
+  - A ladder on the west wall goes up to the roof hatch, which is bolted.
+  - The drinkers' high tables stand east of the bar.
+  - In the north-east are the 2.6 m barrel rack and the stepped crates.
+  - The palm in the middle stands at S24's (6.0, 11.3) piece, with another palm in the south-west corner.
+  - Low tables stand at S24's two spots, plus a third.
+  - The vase and plant pot are on the west wall.
+- **Doors:** the courtyard door is in the west wall (z 14.7 on the plan). The street doors are east (z 14.7) and south (x 13.9), and both lead out to the existing outdoor door. The room keeps the id `ih_hacienda` and its place on the map.
+- **Kept:** the guest book look (`ih_hacienda`) on the counter and the café-tables look.
+- **Old saves:** a save on the old bar's floor loads where it was. A save where furniture stands now loads at the room's spawn.
+
+### The courtyard (S29): `hc_court`
+- **Size:** 18.2 × 15.6 m. LBA2 is 19.9 × 17.3.
+- **Layout:**
+  - The square fountain basin is in the middle, 5.2 m across. It is dry, with sand up to the first step and a stepped plinth and spout in the centre.
+  - Stone benches run along the west wall between the two baths' doors.
+  - Palms grow in raised beds in the north-west and north-east corners, where S29's blocks are, and stepped jars stand in the south-west (S29's stepped block).
+  - Pilasters line the north wall.
+  - Also: flower tubs at the fountain's corners, a table in the shade, a hand cart, water jars, a trough, and benches.
+- **Doors:** the bar door is in the east rim (S29's (16.9, 14.7)). The men's bath door is in the west wall at z 6.0 and the women's at z 13.9, each signed. The street gate in the south rim is barred, because the guest wing outside is shut.
+
+### The women's bath (S25): `hc_wbath`
+- **Size:** 9.6 × 8.7 m. LBA2 is 11.3 × 10.4.
+- **Layout, as S25's plan:**
+  - A tiled step runs along the west and north walls, with the benches, plants, towel shelf and a folding screen on it.
+  - The pool sits in the middle of the floor and is still filled, with a low rim and its water at floor level.
+  - Also: jars on the rim, a bucket, a chest, and flower tubs.
+- **Door:** in the east wall, to the courtyard.
+
+### The men's bath (S30): `hc_mbath`
+- **Size:** 9.6 × 8.7 m, the same frame as the women's bath.
+- **Layout:**
+  - The same step runs along the west and north walls, with benches, lockers, and a repair workbench with a tool board.
+  - The pool in the middle has been drained. You step over its rim.
+  - In the pool's dry floor, at S30's elevator spot, is the lift: an iron plate with a rail and a lever. A ladder, a bucket and a lamp are left from the repair. Walking onto the plate takes him down.
+- **Door:** in the east wall, to the courtyard.
+
+### Under the baths (S32): `hc_secret`
+- **Size:** 18.2 × 20.0 m, 6 m high. LBA2 is 19.9 × 21.7.
+- **Layout, as S32's plan:**
+  - A stone floor 0.5 m above the water fills the west and the middle.
+  - The water runs down the east side and along the south.
+  - A plank landing one step lower (S32's `esmer_platform`) reaches into the water, with a flat boat tied up beside it.
+  - The lift's cage stands north of the landing, at S32's shaft, and goes back up to the men's bath.
+  - The guard's table is on the landing (nobody guards it now) and S32's "box" crates stand there too.
+  - Stores line the north wall: barrels, shelves, crates, an oar rack.
+  - Also: a hand cart, sacks, a bench, torches, and lamp posts.
+- **Ways:**
+  - The passage west toward the Temple (S32's (0.4, 16.5)) is shut by a chained grille. Looking at it says so.
+  - There is no exit there and no dead end: the lift is the way out.
+  - He cannot walk onto the water; it is a solid he stops at.
+
+### Tests
+`SERVE=1 node tests/rooms161-hacienda.mjs`, by the game's own movement:
+- It enters each room by its door and walks to its corners and furniture, and through every door both ways: the bar's two street doors, the courtyard, both baths, down the lift and back up.
+- It checks the looks, and that the water stops him.
+- It checks old saves inside the old bar and a save under the baths.
+- It checks that `?rooms161=old` gives the old bar exactly, and that a courtyard save still loads there.
+
+`tests/module-parse.mjs` passes.

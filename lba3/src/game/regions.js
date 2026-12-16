@@ -46,7 +46,8 @@ import { occAuto } from './roomocc.js';
 import { rocksOutOfBuilt } from './rocksettle.js';
 import { bankMasonry } from '../engine/bank512.js';
 import { ZHOMES, ZHOME_AT, buildZHome } from './zhomes.js';
-import { IHOME_IDS, IHOME_AT, buildIHome } from './ihomes.js';
+import { IHOME_IDS, IHOME_AT, buildIHome, IH } from './ihomes.js';
+import { HC_ROOMS, HC_AT, buildHacienda161 } from './rooms161.js';   // (ROOMS-161: the Hacienda's courtyard, baths and the room under them)
 import { HAM_ROOMS, HAM_AT, buildHamRoom } from './hamrooms.js';
 import { buildZTerminalRoom } from './zterminal.js';
 import { ZCELL_AT, buildZCell } from './zcell.js';   // (VESK-CELL: the council house's holding room on Zeelich, after the ending)
@@ -101,6 +102,8 @@ AT.zcell = [ZCELL_AT.x, ZCELL_AT.z]; REF.zcell = 60;   // (VESK-CELL)
 AT.buhall = [BUHALL_AT.x, BUHALL_AT.z]; REF.buhall = 60;   // (BU-70: registered with or without ?bu70=new, so a save inside loads; only its door needs the switch)   // (CITADEL-72)   // (CAMPAIGN-2: the lane's pump room)
 for (const [k, v] of Object.entries(WM_AT)) AT[k] = [v.x, v.z];   // (WAVE6 H-16: the deep seam's three rooms)
 for (const [k, v] of Object.entries(KR_AT)) AT[k] = [v.x, v.z];   // (KEYS-CLOVER: the four rooms behind the small-key doors)
+for (const [k, v] of Object.entries(HC_AT)) AT[k] = [v.x, v.z];   // (ROOMS-161: registered with or without ?rooms161=old, so a save inside loads; only the bar's door to them needs the switch)
+REF.hacienda161 = 160;
 const OUT_AT = { p68: [P68_AT.x, P68_AT.z], zeelich: [2400, 0], desert: [3400, 0], hamalayi: [4300, 0], ballastra: [3000, -3000], bl_arches: [3000, -3800], bl_gardens: [3000, -4600] };   // (ballastra, bl_arches, bl_gardens: EXPANSION W-1..W-3)
 const isleAt = (id) => { const i = ISLES.includes(id.slice(5)) ? SLOTS.indexOf(id.slice(5)) : -1; return i >= 0 ? [1900 + i * 330, 1800] : null; };
 export const CITADEL_REF = 5200;   // (Citadel's own build, the same machine)
@@ -168,6 +171,7 @@ function groupDefs() {
   for (const id of ZHOMES) add(id, [id], buildZHome(id));   // (ZEELICH-DOORS: the street's houses inside, zhomes.js)
   for (const id of IHOME_IDS) add(id, [id], buildIHome(id));   // (ISLE-HOMES: the islands' and Kesh's houses inside, ihomes.js: a group each)
   for (const id of HAM_ROOMS) add(id, [id], buildHamRoom(id));   // (HAMALAYI-LIFE: the monastery's hall inside, hamrooms.js)
+  add('hacienda161', HC_ROOMS, (S, P) => buildHacienda161(S, P, IH));   // (ROOMS-161: the Hacienda's four rooms behind its bar, rooms161.js: one lazy group)
   add('ballastra', ['ballastra', 'bl_shed'], buildBallastra, buildBallastraSteps);   // (EXPANSION W-1: Float Harbor and Tessa's shed, src/game/ballastra/)
   add('bl_arches', ['bl_arches', 'bl_oren', 'bl_mags', 'bl_pump', 'bl_cradles'], buildArches, buildArchesSteps);   // (EXP-3: + the Cradle Hall)   // (EXPANSION W-2: the Arch District and its three rooms, src/game/ballastra/)
   add('bl_gardens', ['bl_gardens', 'bl_tunnel', 'bl_kiln', 'bl_house'], buildGardens, buildGardensSteps);   // (EXP-3: + the House of Balances)   // (EXPANSION W-3: the Water Gardens, the service tunnel and Corvin's kiln, src/game/ballastra/)
