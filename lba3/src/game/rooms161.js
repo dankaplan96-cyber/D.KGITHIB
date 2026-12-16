@@ -184,6 +184,9 @@ export function buildHaciendaBar(scene, physics, { at, reg }) {
   reg[id].npcSpots.keeper = { x: B.cx - 7.3, z: B.cz - 7.1, a: Math.PI * 0.25 };
   // ---- the drinkers' high tables east of the bar (S24's two customers at (9–10.5, 4–5))
   for (const [x, z] of [[-0.7, -5.3], [0.9, -4.2]]) { B.put(x, z, 0.4, (kk) => highTable(kk)); keep(B, reg, id, 'hightable', x, z, 0.95, 0.95); }
+  // (PEOPLE-162: Tomas at the first one, between two of its stools on its far side, facing the room: S24's Customer1.
+  //  story/ihomes.js stands each of the Hacienda's people at npcSpots[their id])
+  reg[id].npcSpots.ih_hctomas = { x: B.cx - 1.36, z: B.cz - 5.84, a: 0.885 };
   // ---- the north-east: the barrel rack (S24's 2.6 m block) and the stepped crates beside it
   {
     const x0 = 5.7, x1 = RX - 0.05, z0 = BZ + 0.05, z1 = -6.1, m = MAT.wood('dark'), xc = (x0 + x1) / 2, zc = (z0 + z1) / 2;
@@ -206,6 +209,12 @@ export function buildHaciendaBar(scene, physics, { at, reg }) {
   // south-west corner; the clay vase and a plant pot on the west wall (S24's two pick-ups)
   for (const [x, z, h] of [[-3.96, 1.73, 2.6], [LX + 0.45, FZ - 0.45, 2.4]]) { raisedBed(B, x, z, 0.9, 0.9, 0.5); k.at(x, 0.5, z, x, () => palm(k, h, 0.9)); keep(B, reg, id, 'palm', x, z, 0.45, 0.45); }
   B.put(LX + 0.42, -2.97, 0, (kk) => amphora(kk, '#c86a3a', 1.1));
+  // (PEOPLE-162: Sabi by the vase, S24's peddler; her pack against the wall at her feet, a blanket rolled on it)
+  reg[id].npcSpots.ih_hcsabi = { x: B.cx + LX + 1.2, z: B.cz - 2.45, a: 1.22 };
+  k.add(rbox(0.42, 0.36, 0.26, 0.06), MAT.cloth('#8a5a3a', '#c89a60'), LX + 0.65, 0.18, -2.38, 0.15);
+  k.add(rbox(0.44, 0.07, 0.28, 0.03), MAT.wood('dark'), LX + 0.65, 0.33, -2.38, 0.15);
+  k.add(cyl(0.08, 0.08, 0.46, 10), MAT.cloth('#2f7a84', '#e8dcc0'), LX + 0.65, 0.44, -2.38, 0.15, { rz: Math.PI / 2 });
+  B.col(LX + 0.65, -2.38, 0.24, 0.16, 0.5, { noStand: true });
   B.put(LX + 0.45, 1.63, 0, (kk) => pottedPlant(kk, { kind: 'leafy', s: 1.4, potColor: '#3a7a8a' }));
   k.at(LX + 0.04, 1.8, 3.4, Math.PI / 2, () => hanging(k, { w: 1.1, h: 1.3, bands: [DADO, '#f2ead6', '#e8b84a', '#f2ead6', DADO] }));
   // by the street doors: a bench and a water jar for the walkers up from Kesh, a runner from the east door
@@ -273,6 +282,9 @@ function court(scene, physics, reg) {
   B.col(FX, FZc, 0.76, 0.76, 2.4, { noStand: true });
   lookOf(B, reg, id, 'hc_fountain', FX, FZc, FX + FS / 2 + 0.7, FZc + 1.0, 3.6);
   keep(B, reg, id, 'fountain', FX, FZc, FS / 2, FS / 2);
+  // (PEOPLE-162: Old Fenn with his broom at the basin's north rim, S29's Fountain spot, facing it and the room; out of
+  //  the fountain look's way)
+  reg[id].npcSpots.ih_hcfenn = { x: B.cx + 1.3, z: B.cz + FZc - FS / 2 - 1.0, a: -0.44 };   // (1 m off the rim: his broom clears it as he turns)
   // ---- the west walk: stone benches along the wall between the baths' doors
   for (const [z0, z1] of [[BZ + 0.5, P.mbath.z - 1.1], [P.mbath.z + 1.1, P.wbath.z - 1.1]]) {
     const z = (z0 + z1) / 2, l = z1 - z0;
@@ -387,6 +399,10 @@ function wbath(scene, physics, reg) {
   keep(B, reg, id, 'pool', PX, PZ, PW / 2, PD / 2);
   lookOf(B, reg, id, 'hc_wpool', PX, PZ, PX + PW / 2 + 0.8, PZ - 0.6, 3.0);
   bathDress(B, reg, id, { cloth: '#f4a0c8' });
+  // (PEOPLE-162: Mirra on the west step between its benches, facing the pool, her bucket beside her)
+  reg[id].npcSpots.ih_hcmirra = { x: B.cx - P.W / 2 + 1.45, z: B.cz + 0.25, a: Math.PI / 2 };
+  k.add(cyl(0.17, 0.14, 0.28, 12, true), MAT.wood('honey'), -P.W / 2 + 1.25, BAND + 0.14, 0.88);
+  k.add(cyl(0.155, 0.155, 0.01, 12), MAT.glass('#5fb8d0', 0.7), -P.W / 2 + 1.25, BAND + 0.25, 0.88);
   for (const [x, z] of [[PX - PW / 2 - 0.5, PZ + PD / 2 + 0.5], [PX + PW / 2 + 0.5, PZ + PD / 2 + 0.5]]) B.put(x, z, 0, (kk) => flowerTub(kk, { r: 0.26, color: '#3a8a9a', kind: 'tulip', seed: Math.round(x * 5) }));
   B.put(-1.2, P.D / 2 - 0.35, 0, (kk) => chest(kk, { w: 1.0, pal: 'pale', band: MAT.paint('#3a8a9a', 0.5) }));
   jarShelf(k, 0.4, 1.7, -P.D / 2 + 0.15, 0, 1.2, 3);
@@ -421,6 +437,8 @@ function mbath(scene, physics, reg) {
   bathDress(B, reg, id, { cloth: '#3a6a8a', lockers: true });
   B.put(-1.1, -P.D / 2 + 0.42, 0, (kk) => workbench(kk, { w: 2.0, d: 0.7, h: 0.9 }), { y: BAND });
   k.at(-1.1, 1.3, -P.D / 2 + 0.03, 0, () => toolBoard(k, 1.8, 0.8));
+  // (PEOPLE-162: Dov at the bench's west end, facing it, clear of the pool and its lift plate)
+  reg[id].npcSpots.ih_hcdov = { x: B.cx - 2.45, z: B.cz - 3.1, a: 2.34 };
   B.put(1.0, -P.D / 2 + 0.5, 0.3, (kk) => boxStack(kk, { n: 3, seed: 4, w: 0.55 }) || { hw: 0.32, hd: 0.32, top: 1.2 }, { y: BAND });
   B.put(0.8, P.D / 2 - 0.35, 0, (kk) => chest(kk, { w: 1.0, pal: 'dark' }));
   R.exits.push({ x: B.cx + L.x, z: B.cz + L.z, r: 0.5, room: 'hc_secret' });

@@ -128,3 +128,38 @@ Connections, as in REF-160's diagram: the desert street → the bar (two street 
 - It checks that `?rooms161=old` gives the old bar exactly, and that a courtyard save still loads there.
 
 `tests/module-parse.mjs` passes.
+
+## PEOPLE-162
+
+ORDER-162 adds the Hacienda's five people. They are keepers (`ihomes.js` KEEPERS), and each has their own spot in the
+room (`npcSpots[id]`, rooms161.js). They exist only with the rooms: under `?rooms161=old` none of them does. Their lines
+were already in `text/rooms161.js`, in English and Hebrew. There is no quest. They use the shared bodies with their own
+clothes colours and no new model.
+- **Tomas** (`ih_hctomas`): in the bar, at the drinkers' high table east of the counter, on its north-west side between
+  two stools. Farmer body (`farmerA_b`) in a grey-brown work shirt; not Brann's look.
+- **Sabi** (`ih_hcsabi`): in the bar by the west wall, by the vase (the tall jar), with her pack (bag, flap,
+  rolled teal blanket) at her feet. Desert woman (`lharWoman`) in an ochre dress with a straw hat.
+- **Old Fenn** (`ih_hcfenn`): in the courtyard, 1 m north of the dry fountain's rim, facing it. Old rabbit man
+  (`lharElder`) in a sand coat, holding a broom (new kit piece `broom`, npckit179.js) that leans so its straw is on the
+  ground in front of him.
+- **Mirra** (`ih_hcmirra`): in the women's bath, on the tiled west step between the benches, with a wooden bucket of
+  water beside her. Woman body (`lharWoman_b`) in teal; not Nima's look.
+- **Dov** (`ih_hcdov`): in the men's bath, at the west end of the repair workbench, facing it, well clear of the lift
+  plate. Fitter (`lharMan`) in an olive coat.
+
+Under the baths (`hc_secret`) stays empty, the owner stays behind his counter, and the grille stays shut.
+
+Pictures: `captures/rooms-161/people-162/` (1-bar-tomas, 2-bar-sabi, 3-courtyard-fenn, 4-womens-bath-mirra,
+5-mens-bath-dov). RTX 4060 (`ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 ... Direct3D11)`), High, 1920x1080, play camera,
+a new game, with Twinsen standing near each person. People turn to face Twinsen when he is close, so in play they face
+him rather than their furniture.
+
+Tests: `SERVE=1 node tests/people162.mjs` checks the following:
+- Each of the five is in their room, on their spot and on the floor, not inside furniture and not in a doorway.
+- Each one talks twice, giving their line for Kesh's state and then their `_2`, with English and Hebrew.
+- The room under the baths is empty.
+- Under `?rooms161=old`, none of them exists and the owner stays.
+
+`tests/rooms161-hacienda.mjs` still passes with them in the rooms. `tests/island-doors.mjs` skips the courtyard and
+bath keepers, since those rooms have no outside door; that edit is not run. Only Kesh's dry state was played. The wet
+and after lines exist but were not shown in play.

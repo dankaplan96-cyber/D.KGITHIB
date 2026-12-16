@@ -155,6 +155,9 @@ const keep = await ev(async () => {
   for (const [id, K] of Object.entries(KEEPERS)) {
     // (DESERT-BAR: a keeper behind a door that is shut in this state (the dormitory before its crystal wakes) is not asked)
     const door = (await import(location.origin + '/src/game/ihomes.js')).doorOf(K.room);
+    // (PEOPLE-162: the Hacienda's courtyard and baths have no door of their own outside, they are behind its bar: their
+    //  people are tests/people162.mjs's)
+    if (!door) { out.push({ id, skipped: 'behind the Hacienda bar (people162.mjs)' }); continue; }
     if (G.story.ihomes.shutNow(door) != null) { out.push({ id, skipped: 'door shut now' }); continue; }
     if (!G.regions.built(K.room)) { out.push({ id, r: 'room not built' }); continue; }
     const reg = (await import(location.origin + '/src/game/ihomes.js')).regionOf((await import(location.origin + '/src/game/ihomes.js')).doorOf(K.room));

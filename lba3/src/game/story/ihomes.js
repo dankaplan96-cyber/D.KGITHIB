@@ -128,15 +128,17 @@ export class IsleHomes extends ChapterBase {
   npcDefs() {
     const out = [];
     for (const [id, K] of Object.entries(KEEPERS)) {
-      const S = this.R?.built(K.room) && IH[K.room]?.npcSpots?.keeper;
-      if (S) out.push({ id, name: 'n_' + id, char: K.char, color: K.color, x: S.x, z: S.z, angle: S.a });
+      const S = this.R?.built(K.room) && this.spot(id, K);
+      if (S) out.push({ id, name: 'n_' + id, char: K.char, color: K.color, x: S.x, z: S.z, angle: S.a, ...(K.colors ? { colors: K.colors } : {}), ...(K.kit ? { kit: K.kit } : {}) });
     }
     return out;
   }
+  // (PEOPLE-162: a keeper `own` stands at their own spot in the room, npcSpots[id]: the Hacienda's people; else at the counter's)
+  spot(id, K) { const N = IH[K.room]?.npcSpots; return (K.own ? N?.[id] : N?.keeper) || null; }
   place(id) {
     const K = KEEPERS[id]; if (!K) return undefined;
     if (K.when && !this.keeperHere(K)) return null;
-    const S = IH[K.room]?.npcSpots?.keeper;
+    const S = this.spot(id, K);
     return S ? { x: S.x, z: S.z, a: S.a } : null;
   }
   // DESERT-BAR: a keeper who is only there in some states: Brann, the crew's long-shift driller, in the bunkhouse while the crew works
