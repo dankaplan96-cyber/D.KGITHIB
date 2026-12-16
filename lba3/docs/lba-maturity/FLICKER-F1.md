@@ -100,6 +100,11 @@ widened, no new program (the grass's program, its source changed), no new draw. 
 Sheet: `captures/flicker-f1/tuft.jpg`: top the bed as drawn, bottom the kit's tuft alone (the other pools hidden); left
 `?flicker1=old`, right new.
 
+At the play camera (Balanced, the follow camera behind Twinsen beside the bed by the wall, 1280×720, the same clock in
+both boots): `captures/flicker-f1/bed-wall.png` (the bed along the wall) and `bed-slope.png` (the tufts up the slope),
+crops ×3, top the frame, bottom the pixels that popped over 24 frames (old 242 → new 136 and 307 → 141 in the two
+crops). The kit's tufts' blades are lit; the darkest centres left are the world's grass clumps (below).
+
 **Not fixed, for a decision:** the tallest, blackest blades in that close-up are not the kit's: they are one of the
 world's own grass clumps (`grassClumpGeometry`) beside it, whose backs are dark for the same reason (their normals point
 up, turned down when the back is seen). Lighting both sides alike there too removes them, but it makes the lawns' grass
@@ -131,7 +136,7 @@ off, people and the obvious movers hidden, the game run 32 frames of 1/60 s from
 
 Summed over High and Balanced: **8313 pops against 17699 (−53 %); on the grass 6487 against 14788 (−56 %); strong ones
 on the grass 262 against 568 (−54 %)**. Without the one-frame event below: 8313 against 16839. (The run before the
-tufts' fix, above, gave 8329 / 17648 and 258 / 568; the tufts moved Twinsen's garden only.)
+tufts' fix, above, gave 8329 / 17648 and 258 / 568; the tufts moved Twinsen's garden's pops, and the ink a little.)
 
 - **The flashes on far and edge-on blades are gone.** The square looking south lost its bright single pixels on the far
   lawn (peak on the grass 213 → 48 at High, 217 → 55 at Balanced). Elsewhere the strongest single step on the grass did
@@ -147,7 +152,7 @@ tufts' fix, above, gave 8329 / 17648 and 258 / 568; the tufts moved Twinsen's ga
 - **Low** (and every case without multisampling): the grass's pops and ink are exactly old's in all five views. The
   pops off the grass differ a little from boot to boot (687 / 717, 1169 / 1288): the trees' outlines and shadows.
 - **The look.** The grass's "ink" (what the pools add to the picture) is 0.9-3.2 % lower than old at High and Balanced,
-  its mean colour within 1 of 255: not thicker. A blade thinner than a pixel is now a continuous, faint line where it
+  its mean colour within 1.4 of 255 (Twinsen's garden, where the tufts now lit stand, the most): not thicker. A blade thinner than a pixel is now a continuous, faint line where it
   was a broken, hard one.
 
 Sheets (`captures/flicker-f1/`, automated runtime only (SwiftShader)): for each view the two 160×120 crops (×3) where
@@ -190,13 +195,14 @@ vertices in all; the instances share them).
 All automated runtime only (SwiftShader), `SERVE=1`, one browser at a time, on this commit unless said.
 
 - `tests/flicker-f1.mjs` (new; the pop test above, the cost, the switch): the run above, 10/0 (functional 5/0, visual 5/0).
-- `tests/stone-1512.mjs` 10/0 · `tests/stone-1412.mjs` (STONE-1412's ground pieces share the grass's material) 9/0
+- `tests/stone-1512.mjs` 10/0 before the tufts' fix (its rerun on this commit stopped when its browser closed mid-run;
+  the tufts' fix changes only the Citadel pool's own merged copy, not `ground1512.js`'s tufts) · `tests/stone-1412.mjs` (STONE-1412's ground pieces share the grass's material) 9/0
   before the tufts' fix and 9/0 on this commit; two runs between failed one check each, a different one each time,
   both from boot-to-boot order or frame-to-frame counts: SOLID once (the same 5731 colliders, 18 of them at another
   place in the list, which the check compares by index), COST once (Low, where none of the relief is drawn: 1 call
   between two consecutive frames).
-- `tests/warm309.mjs` 27/0 (the presets' programs made before they are applied: the warm-up's change).
-- `tests/weather.mjs` 19/4: the same four checks fail on the base commit 2538dd4b4 run the same way (the Citadel light
+- `tests/warm309.mjs` 27/0, before and on this commit (the presets' programs made before they are applied: the warm-up's change).
+- `tests/weather.mjs` 19/4 (before the tufts' fix, which does not touch the weather): the same four checks fail on the base commit 2538dd4b4 run the same way (the Citadel light
   values the test predates, the day at 60× and the storm floor, and 2 geometries after the states: 1442 → 1444 on both).
 - `tests/feedback-guard.mjs` `CHAPTERS=1,2` 20/0 (the Citadel chapters, where all of the grass is).
 - The phase: `tests/flicker-f1.mjs` PHASE drives the weather's wind from 0 to 0.6 over 4 s at a clock of 30 min: the
@@ -218,6 +224,9 @@ materials are drawn and in a uniform's value.
   cause is not established.
 - **The trees', bushes' and hedges' outlines** (`leafMat`) sway and pop as before; not part of this fix.
 - **STONE-1412's ground pieces** drawn on the grass's material carry no centre lines and are not widened.
+- **The tufts' fix has no kept check**: it was judged on the close-up (`tuft.jpg`) with a temporary script, not kept;
+  `tests/flicker-f1.mjs` does not assert it. The bed as drawn is only partly better: its darkest blades are the world's
+  grass clumps, left for a decision (above).
 - Measured on Citadel only (the grass pools are Citadel's); the props' tulips and flowers, Zeelich's grass and the other
   islands' tufts are drawn as before.
 - SwiftShader only. Whether the RTX shows the same reduction is the local agent's rerun
