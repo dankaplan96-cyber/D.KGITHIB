@@ -45,6 +45,9 @@ import { CP16 } from '../ch1416polish.js';   // (CH1416-POLISH: the galleries' s
 // this part"): Zoé's order is said once, then only "Wrong order". Now the LIGHTHOUSE objective names the order, and every
 // later wrong setting shows it ("Wrong order: sun, wave, star"). `?fd613=old`: as before.
 const FD613 = typeof location === 'undefined' || !/[?&]fd613=old\b/.test(location.search);
+// TRIM-613 (the owner, 16.12: "shorten the sentences that repeat each other"): Twinsen no longer repeats Baldino's "one in
+// each hall" right after him (rl_tw_hook). `?trim613=old`: as before
+const TRIM613 = typeof location === 'undefined' || !/[?&]trim613=old\b/.test(location.search);
 
 // ================================================================ H-1: the relays
 // the survey brackets, in each room's own frame (metres from the room builder's origin; y: the floor they stand on)
@@ -86,7 +89,7 @@ export class RelayThread {
 
   // ---------------------------------------------------------------- state
   begin() { const f = this.f; f.dx_relay_v = 1; f.dx_relay_told = true; delete f.dx_relay_at; delete f.dx_relay_deep; delete f.dx_relay_gal; }
-  hookLines() { return [['balradio', 'rl_bal_hook'], ['hero', 'rl_tw_hook']]; }
+  hookLines() { return [['balradio', 'rl_bal_hook'], ...(TRIM613 ? [] : [['hero', 'rl_tw_hook']])]; }
   applyFlags() {
     const f = this.f, k = this.key();
     if (k !== 'shell' && k !== 'core' && k !== 'home') return;

@@ -28,6 +28,9 @@ import '../text/puzzles207.js';
 import { PX612 } from '../px612.js';   // (PX-612 #4: Baldino's line at the first hearing on his radio while he is away)
 import { CH1718 } from '../ch1718.js';
 import { FLOW613E, FLOW613F, FLOW1612 } from '../hint613.js';   // (FLOW-613 wave 6: a Hint for each stamp)   // (CH17-ENTRY: Amaru's line after the vote)
+// TRIM-613 (the owner, 16.12: "shorten the sentences that repeat each other"): Twinsen no longer echoes the chair's "Bring us
+// proof" (c9_tw_c2) after Baldino's tip. `?trim613=old`: as before
+const TRIM613 = typeof location === 'undefined' || !/[?&]trim613=old\b/.test(location.search);
 const TUNNELS613 = typeof location === 'undefined' || !/[?&]tunnels613=old\b/.test(location.search);   // (DEADENDS-613 C9: only Citadel's tunnels can be visited; ?tunnels613=old: "on every island")
 
 export class Council extends ChapterBase {
@@ -293,7 +296,7 @@ export class Council extends ChapterBase {
     // (PX-612 #4: he is in his workshop until the hearing is over (place: c9_heard): his "Psst!" comes over the radio he
     //  listens to the council on, not from a body in another room)
     const bal = PX612 && !this.balHere() ? 'balradio' : 'baldino';
-    this.chain([['chair', 'c9_chair_1'], ['hero', 'c9_tw_c1'], ['councilC', 'c9_councilC_1'], ['councilB', 'c9_councilB_1'], ['chair', 'c9_chair_2'], [bal, 'c9_bal_c1'], ['hero', 'c9_tw_c2']], () => {
+    this.chain([['chair', 'c9_chair_1'], ['hero', 'c9_tw_c1'], ['councilC', 'c9_councilC_1'], ['councilB', 'c9_councilB_1'], ['chair', 'c9_chair_2'], [bal, 'c9_bal_c1'], ...(TRIM613 ? [] : [['hero', 'c9_tw_c2']])], () => {
       this.busy = false; f.c9_heard = true; g.updateObjective(); g.save(false);
     });
   }
