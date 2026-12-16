@@ -83,6 +83,31 @@ not touched.
 `?flicker1=old`: no `aThin` attribute, no alpha to coverage, the shader source and program key as before, `uTime` the
 clock.
 
+## The kit's tufts (an extra item, the owner's photo of 16.12)
+
+The owner's photo of the grass bed by the wall showed black triangles at the foot and inside the kit's tufts
+(`grassTuftLow` and `grassTuftTall`, placed in pairs by STONE-1412 in `world.js` and drawn in the grass's pool, on the
+grass's double-sided material). A close-up (a temporary script, not kept: a tuft by the square's south wall, High) with in-page changes:
+the tuft's normals drawn toward up alone left the black blades; lighting both sides of a face alike removed them, with
+the kit's own normals or with up-drawn ones. Cause: three.js turns a double-sided face's normal round when its back is seen;
+a blade seen from behind then faced away from the sun and got only the dim sky from below. The grass clumps have the
+same turn (`DIAG=noflip` earlier: they would be 25 % brighter without it), but their normals point up, so their backs
+are only darker, not black.
+
+Fix (`world.js`, under `?flicker1=old` too): the tufts' normals drawn toward up as the grass clumps' are (lit like the
+ground beneath), and the tufts marked (`aThin.w = 2`) so the sway shader lights both sides of their faces alike; nothing
+widened, no new program (the grass's program, its source changed), no new draw. The grass clumps keep their look.
+Sheet: `captures/flicker-f1/tuft.jpg`: top the bed as drawn, bottom the kit's tuft alone (the other pools hidden); left
+`?flicker1=old`, right new.
+
+**Not fixed, for a decision:** the tallest, blackest blades in that close-up are not the kit's: they are one of the
+world's own grass clumps (`grassClumpGeometry`) beside it, whose backs are dark for the same reason (their normals point
+up, turned down when the back is seen). Lighting both sides alike there too removes them, but it makes the lawns' grass
+as a whole about 25 % brighter on its mask (`DIAG=noflip` above): a change of the established look, so it is left for
+the owner or the coordinator to ask for (a small change in the same shader: the clumps' blades marked as the tufts
+are). The tufts of STONE-1512 on the other islands (`ground1512.js`) are drawn on the kits' shared vertex-colour
+material, one-sided: their backs are not drawn, not black, and not changed by this.
+
 ## Results
 
 `SERVE=1 SHOTS=… node tests/flicker-f1.mjs` (defaults), on this commit, new and `?flicker1=old` in two boots of the
@@ -92,27 +117,28 @@ off, people and the obvious movers hidden, the game run 32 frames of 1/60 s from
 
 | view | preset | pops new / old | on the grass | strong on the grass | peak | grass ink new / old |
 |---|---|---|---|---|---|---|
-| square, looking south | High | 140 / 1676 (816 without one frame, below) | 137 / 1186 | 8 / 59 | 48 / 213 | −1.5 % |
-| square, looking north | High | 619 / 1586 | 422 / 1340 | 14 / 62 | 71 / 79 | −2.3 % |
-| Twinsen's garden | High | 1168 / 1891 | 712 / 1341 | 64 / 74 | 87 / 87 | −2.3 % |
-| the neighbour's fence | High | 2156 / 4159 | 2013 / 3840 | 45 / 106 | 90 / 90 | −1.0 % |
+| square, looking south | High | 139 / 1676 (816 without one frame, below) | 136 / 1186 | 8 / 59 | 48 / 213 | −2.5 % |
+| square, looking north | High | 626 / 1588 | 423 / 1340 | 14 / 62 | 71 / 79 | −2.3 % |
+| Twinsen's garden | High | 1105 / 1900 | 652 / 1341 | 65 / 74 | 87 / 87 | −3.2 % |
+| the neighbour's fence | High | 2155 / 4159 | 2012 / 3840 | 45 / 106 | 90 / 90 | −1.1 % |
 | beside the wing's wall | High | 119 / 180 | 23 / 87 | 2 / 2 | 118 / 118 | −0.9 % |
-| square, looking south | Balanced | 143 / 573 | 140 / 540 | 8 / 27 | 55 / 217 | −1.9 % |
-| square, looking north | Balanced | 632 / 1487 | 410 / 1236 | 15 / 61 | 61 / 82 | −1.8 % |
-| Twinsen's garden | Balanced | 1079 / 1798 | 708 / 1313 | 50 / 64 | 84 / 84 | −2.3 % |
-| the neighbour's fence | Balanced | 2151 / 4118 | 2010 / 3813 | 50 / 109 | 88 / 88 | −1.1 % |
+| square, looking south | Balanced | 142 / 573 | 139 / 540 | 8 / 27 | 55 / 217 | −3.0 % |
+| square, looking north | Balanced | 645 / 1505 | 410 / 1236 | 15 / 61 | 85 / 79 | −1.8 % |
+| Twinsen's garden | Balanced | 1111 / 1820 | 659 / 1320 | 53 / 64 | 84 / 84 | −3.2 % |
+| the neighbour's fence | Balanced | 2149 / 4118 | 2009 / 3813 | 50 / 109 | 88 / 88 | −1.2 % |
 | beside the wing's wall | Balanced | 122 / 180 | 24 / 85 | 2 / 4 | 119 / 119 | −1.3 % |
 | all five | Low | grass identical | 3557 / 3557 | 328 / 328 | as old | 0 % |
 
-Summed over High and Balanced: **8329 pops against 17648 (−53 %); on the grass 6599 against 14781 (−55 %); strong ones
-on the grass 258 against 568 (−55 %)**. Without the one-frame event below: 8329 against 16788.
+Summed over High and Balanced: **8313 pops against 17699 (−53 %); on the grass 6487 against 14788 (−56 %); strong ones
+on the grass 262 against 568 (−54 %)**. Without the one-frame event below: 8313 against 16839. (The run before the
+tufts' fix, above, gave 8329 / 17648 and 258 / 568; the tufts moved Twinsen's garden only.)
 
 - **The flashes on far and edge-on blades are gone.** The square looking south lost its bright single pixels on the far
   lawn (peak on the grass 213 → 48 at High, 217 → 55 at Balanced). Elsewhere the strongest single step on the grass did
-  not go down (Twinsen's garden 78, the neighbour's 90 at High, as old; beside the wall the peak, 118, is off the grass):
+  not go down (Twinsen's garden 87, the neighbour's 90 at High, as old; beside the wall the peak, 118, is off the grass):
   there the number of strong pops fell (the neighbour's 106 → 45), not their height.
 - **What is left on the grass** is mostly the second kind from the cause above: one multisample step on the edges of
-  near, wide blades (the neighbour's fence keeps 2013 of its 3840). With the STONE-1412 ground pieces hidden
+  near, wide blades (the neighbour's fence keeps 2012 of its 3840). With the STONE-1412 ground pieces hidden
   (`DIAG=nostone`, they share the grass's material and are not widened), Twinsen's garden went from 712 to 521 on the
   grass and the neighbour's from 2013 to 2008: about a quarter of the garden's rest is theirs.
 - **One frame of the old square-south run** (frame 23 of 32) had 860 pops in a single cluster at the top edge of the
@@ -120,7 +146,7 @@ on the grass 258 against 568 (−55 %)**. Without the one-frame event below: 832
   totals above are given with and without it.
 - **Low** (and every case without multisampling): the grass's pops and ink are exactly old's in all five views. The
   pops off the grass differ a little from boot to boot (687 / 717, 1169 / 1288): the trees' outlines and shadows.
-- **The look.** The grass's "ink" (what the pools add to the picture) is 1-2.3 % lower than old at High and Balanced,
+- **The look.** The grass's "ink" (what the pools add to the picture) is 0.9-3.2 % lower than old at High and Balanced,
   its mean colour within 1 of 255: not thicker. A blade thinner than a pixel is now a continuous, faint line where it
   was a broken, hard one.
 
@@ -139,17 +165,19 @@ work and would not show in it.
 
 | | Balanced | Low |
 |---|---|---|
-| draw calls, most of a frame, new / old (5 views) | 145 / 137, 253 / 253, 284 / 284, 268 / 268, 150 / 150 | 139 / 131, 235 / 235, 240 / 240, 252 / 252, 146 / 146 |
-| triangles | as old at 4 views; the square looking south 428 544 / 427 744 | the same; 396 151 / 395 351 |
+| draw calls, most of a frame, new / old (5 views) | 137 / 137, 253 / 253, 284 / 284, 265 / 267, 150 / 150 | 131 / 131, 235 / 235, 240 / 240, 266 / 251, 146 / 146 |
+| draw calls, fewest of a frame, new / old | 137 / 137, 253 / 253, 263 / 263, 263 / 263, 150 / 150 | 131 / 131, 235 / 235, 240 / 240, 252 / 250, 137 / 137 |
+| triangles, most of a frame | as old at 5 views (427 744, 756 252, 721 620, 808 706 / 808 806, 503 687) | as old at 4; the neighbour's 813 666 / 729 964 |
 | shader programs | 297 / 297 | 297 / 297 |
-| frame wall time, median (ms), new / old | 4.9-6.0 / 3.7-6.0 | 4.6-6.8 / 4.6-9.1 |
+| frame wall time, median (ms), new / old | 4.9-6.2 / 4.0-6.6 | 4.8-6.5 / 4.9-6.6 |
 
-The square looking south is the one view that differed (+8 calls, +800 triangles, new and old drawn in two boots). It
-varies between boots of the same build: in the run before it was 137 on both sides, and in a short run afterwards
-(`LIST=1 QUALS=high,balanced FRAMES=4 VIEWS=square-south,square-north`) 152 on both sides, with the same draws one by
-one, at Balanced and Low. Summed over the ten view runs: 2112 against 2096 (+0.8 %). Which state of a run decides that
-view's count is not established; nothing in this change adds a draw (the grass and flowers are drawn by the same pools
-with the same materials).
+The draw-call count of a busy frame varies between boots of the same build, on either side. In this run Low's
+neighbour's fence reached 266 calls in one of its 30 frames new against 251 old (fewest 252 / 250), and Balanced's 265
+against 267. In an earlier run of this change the square looking south gave 145 new against 137 old; in the run before
+137 on both; in a short run afterwards (`LIST=1 QUALS=high,balanced FRAMES=4 VIEWS=square-south,square-north`) 152 on
+both sides, with the same draws one by one, at Balanced and Low. Summed over the ten view runs: 2107 against 2094
+(+0.6 %). Which state of a run decides those counts is not established; nothing in this change adds a draw (the grass
+and flowers are drawn by the same pools with the same materials), and the test allows 3 % on the sum.
 
 The two sway programs are replaced one for one (`sway0.16-thin`, `sway0.12-thin`); no other program changes (the
 program keys diffed at Balanced: 98 / 98). The vertex shader does a little more for the grass and flowers only (one
@@ -161,7 +189,7 @@ vertices in all; the instances share them).
 
 All automated runtime only (SwiftShader), `SERVE=1`, one browser at a time, on this commit unless said.
 
-- `tests/flicker-f1.mjs` (new; the pop test above, the cost, the switch): the run above, PENDING
+- `tests/flicker-f1.mjs` (new; the pop test above, the cost, the switch): the run above, 10/0 (functional 5/0, visual 5/0).
 - `tests/stone-1512.mjs` 10/0 · `tests/stone-1412.mjs` 9/0 (STONE-1412's ground pieces share the grass's material).
 - `tests/warm309.mjs` 27/0 (the presets' programs made before they are applied: the warm-up's change).
 - `tests/weather.mjs` 19/4: the same four checks fail on the base commit 2538dd4b4 run the same way (the Citadel light

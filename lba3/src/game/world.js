@@ -1235,11 +1235,14 @@ export function* buildWorldSteps(parentScene) {
           }
         }` : '')) ;
       if (thin) {
-        sh.vertexShader = 'varying float vThinK;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n        vThinK = 1.0;')
+        sh.vertexShader = 'varying float vThinK; varying float vThinNF;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n        vThinK = 1.0; vThinNF = aThin.w > 1.5 ? 1.0 : 0.0;')
           .replace('#include <project_vertex>', '#include <project_vertex>\n        mvPosition.xyz += thinD; gl_Position = projectionMatrix * mvPosition;');
         // (with MSAA, the widened part covers only its true share of the samples: alpha to coverage with alpha = its true
         //  width over the width drawn, so the grass is no thicker to the eye; without MSAA the GPU ignores it)
-        sh.fragmentShader = 'varying float vThinK;\n' + sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n        diffuseColor.a *= vThinK;');
+        sh.fragmentShader = 'varying float vThinK; varying float vThinNF;\n' + sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n        diffuseColor.a *= vThinK;')
+        // (a part marked aThin.w = 2 — the kit's tufts below — is lit the same from both sides: three turns a double-sided
+        //  face's normal round when its back is seen, which showed the back of a tuft's blade black)
+          .replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\n        #ifdef DOUBLE_SIDED\n        if (vThinNF > 0.5) normal *= faceDirection;\n        #endif');
       }
     };
     m.customProgramCacheKey = () => 'sway' + amount + (thin ? '-thin' : '');
@@ -1721,6 +1724,17 @@ export function* buildWorldSteps(parentScene) {
     //  low and a tall tuft stands on the grass behind the lip instead, 2.2 m and more from the path's line, as R6 asks)
     const geoEdge = g154('pathEdge'), geoRuts = g154('cartRuts'), geoPeb = g154('pebblesA');
     const geoTuft = (() => { const a = g154('grassTuftLow'), b = g154('grassTuftTall'); return a && b ? mergeGeos([[a, new THREE.Matrix4()], [b, new THREE.Matrix4().makeRotationY(2.1).setPosition(0.22, 0, -0.12)]], true) : null; })();
+    // FLICKER-F1, the owner's photo of 16.12 (the grass bed by the wall): the kit's tufts showed black blades at their foot
+    // and inside the clump. On the grass's double-sided material a blade seen from its back had its normal turned away
+    // from the sun. Now lit as the grass clumps are, like the ground beneath (the normal drawn toward up), and the same
+    // from both sides (aThin.w = 2, the sway shader's mark; nothing widened). `?flicker1=old`: as before
+    if (geoTuft && FLICKER1) {
+      const n = geoTuft.attributes.normal;
+      for (let i = 0; i < n.count; i++) n.setXYZ(i, n.getX(i) * 0.25, 1, n.getZ(i) * 0.25);
+      geoTuft.normalizeNormals();
+      const a = new Float32Array(n.count * 4); for (let i = 0; i < n.count; i++) a[i * 4 + 3] = 2;
+      geoTuft.setAttribute('aThin', new THREE.Float32BufferAttribute(a, 4));
+    }
     const R14 = rng(1412), wS = [0, 0, 0, 0, 0];
     const earth = (x, z) => { const h = H(x, z); islandSplat(x, z, h, terrain.slopeAt(x, z), wS); const all = wS[0] + wS[1] + wS[2] + wS[3] + wS[4]; return all > 0.05 && wS[4] < 0.2 * all && wS[2] < 0.2 * all && wS[1] < 0.3 * all ? wS[3] / (wS[0] + wS[3] + 1e-6) : -1; };
     const clear = (x, z, r) => { const h = H(x, z);
