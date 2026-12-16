@@ -16,7 +16,7 @@
 //   IHOMES: { [doorId]: { k: kind, keeper?: id } | { ex: line key, sign: word } }   (doorId: the region's shutDoors id)
 //   IHOME_IDS [roomId]; IHOME_AT { roomId: {x, z} }; roomOf(doorId) → roomId; doorOf(roomId) → doorId; regionOf(doorId)
 //   buildIHome(roomId)(scene, physics) → { [roomId]: R }; IH[roomId] (when built): { looks [{x, z, r, key}], npcSpots }
-//   KEEPERS { id: { room, char, color } }; EXCEPT: the door ids that stay shut (their line, their sign)
+//   KEEPERS { id: { room, char, color, own?, colors?, kit? } }; EXCEPT: the door ids that stay shut (their line, their sign)
 import * as THREE from 'three';
 import { esmerRoom } from './zhomes.js';
 import { Kit, MAT, rbox, plane, cyl, sphere, canvasTex, table, chair, bed, bookcase, desk, deskLamp, officeChair, ledger, papers,
@@ -166,6 +166,16 @@ export const KEEPERS = {
   // (DESERT-73: the Hacienda's owner, a Grobo, LBA2's; behind the counter. Only with the switch: without it the room has no
   //  door, and a keeper whose room is never built would be listed with nobody to stand in it)
   ...(D73 ? { ih_hacowner: { room: roomOf('hacienda'), char: 'farmerC', color: '#d8b8e8', phase: 'kesh' } } : {}),
+  // (PEOPLE-162, ORDER-162: the Hacienda's people in its rooms at LBA2's size, rooms161.js; no quest, their lines in
+  //  text/rooms161.js. `own`: each stands at their own spot there, npcSpots[id], not the counter's. Only with the rooms:
+  //  under ?rooms161=old none of them exists. `colors`, `kit`: their own clothes on the shared bodies, npckit179.js)
+  ...(D73 && ROOMS161 ? {
+    ih_hctomas: { room: roomOf('hacienda'), own: true, char: 'farmerA_b', color: '#e0c090', phase: 'kesh', colors: { tunic: '#7e6e5c', tunicTrim: '#4a3c2e', belt: '#2e2418', pants: '#5a5650' } },
+    ih_hcsabi: { room: roomOf('hacienda'), own: true, char: 'lharWoman', color: '#f0b080', phase: 'kesh', colors: { tunic: '#c8702e', tunicTrim: '#f2dcae', belt: '#6a2e22', pants: '#4a3a30' }, kit: ['strawHat'] },
+    ih_hcfenn: { room: 'hc_court', own: true, char: 'lharElder', color: '#e0d8b8', phase: 'kesh', colors: { tunic: '#b89a72', tunicTrim: '#6a4a2e', belt: '#6a4a2e', pants: '#5a4e42' }, kit: ['broom'] },
+    ih_hcmirra: { room: 'hc_wbath', own: true, char: 'lharWoman_b', color: '#a8d8e8', phase: 'kesh', colors: { tunic: '#2f8a9a', tunicTrim: '#f2e6cc', belt: '#f2e6cc', pants: '#3a3236' } },
+    ih_hcdov: { room: 'hc_mbath', own: true, char: 'lharMan', color: '#b8c8e0', phase: 'kesh', colors: { tunic: '#566a4a', tunicTrim: '#c8a050', belt: '#2a2018', pants: '#3a3a44' } },
+  } : {}),
 };
 export const IH = {};
 // (CLUTTER-613 part 4) whether a person may stand at (x, z) in a built room: clear by m of every piece the planner placed

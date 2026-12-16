@@ -5924,7 +5924,7 @@
    "why": "MAGIC-1: any resident Twinsen creeps up behind in Discreet mode"
   }
  ],
- "narratorAbout": "NARRATOR-1412 (the owner, 15.12): narrator[] lists the signs, notice boards, notes and locked-door texts read aloud in the Dino-Fly's voice (speaker dinofly, manifest entries marked narr; voice.js narrOf plays them for a line in a narration box or in Twinsen's). Each has its chapter for the packs. Twinsen keeps his own files for the keys he read before, for ?narrator=old. The list, and what stays on Twinsen, are in docs/lba-maturity/NARRATOR-1412.md.",
+ "narratorAbout": "NARRATOR-1412 (the owner, 15.12): narrator[] lists the signs, notice boards, notes and locked-door texts read aloud in the Dino-Fly's voice (speaker dinofly, manifest entries marked narr; voice.js narrOf plays them for a line in a narration box or in Twinsen's). Each has its chapter for the packs. Twinsen keeps his own files for the keys he read before, for ?narrator=old. The list, and what stays on Twinsen, are in docs/lba-maturity/NARRATOR-1412.md. NARR-1612 (16.12, the owner: \"there are still lines nobody reads\"): the event narration, murals and chapter openers still silent are read too (since 1612, manifest narr 2; ?narr1612=old). Lines with a placeholder filled at run time still cannot be voiced.",
  "narrator": [
   {
    "key": "bh_book",
@@ -7245,6 +7245,626 @@
   {
    "key": "w5n_list_done",
    "ch": "dig"
+  },
+  {
+   "key": "co_wheel",
+   "ch": "shell",
+   "since": "1612"
+  },
+  {
+   "key": "bh_knock",
+   "ch": "balances",
+   "since": "1612"
+  },
+  {
+   "key": "bh_knock2",
+   "ch": "balances",
+   "since": "1612"
+  },
+  {
+   "key": "bh_cabinet",
+   "ch": "balances",
+   "since": "1612"
+  },
+  {
+   "key": "bh_r1",
+   "ch": "balances",
+   "since": "1612"
+  },
+  {
+   "key": "bh_brass",
+   "ch": "balances",
+   "since": "1612"
+  },
+  {
+   "key": "bh_r2ok",
+   "ch": "balances",
+   "since": "1612"
+  },
+  {
+   "key": "bh_r3ok",
+   "ch": "balances",
+   "since": "1612"
+  },
+  {
+   "key": "wk_ring",
+   "ch": "balances",
+   "since": "1612"
+  },
+  {
+   "key": "wk_bell_untie",
+   "ch": "balances",
+   "since": "1612"
+  },
+  {
+   "key": "wk_bell_ring",
+   "ch": "balances",
+   "since": "1612"
+  },
+  {
+   "key": "wk_solo_slip",
+   "ch": "balances",
+   "since": "1612"
+  },
+  {
+   "key": "wk_wake",
+   "ch": "balances",
+   "since": "1612"
+  },
+  {
+   "key": "nwb_trim",
+   "ch": "balances",
+   "since": "1612"
+  },
+  {
+   "key": "nwb_fit",
+   "ch": "balances",
+   "since": "1612"
+  },
+  {
+   "key": "nwb_mid",
+   "ch": "balances",
+   "since": "1612"
+  },
+  {
+   "key": "nwb_push",
+   "ch": "balances",
+   "since": "1612"
+  },
+  {
+   "key": "ep_bl_1",
+   "ch": "balances",
+   "since": "1612"
+  },
+  {
+   "key": "bl_tap",
+   "ch": "ballastra",
+   "since": "1612"
+  },
+  {
+   "key": "bl_bypass_stuck",
+   "ch": "ballastra",
+   "since": "1612"
+  },
+  {
+   "key": "bl_silt_look",
+   "ch": "ballastra",
+   "since": "1612"
+  },
+  {
+   "key": "bl_table",
+   "ch": "ballastra",
+   "since": "1612"
+  },
+  {
+   "key": "bl_compare",
+   "ch": "ballastra",
+   "since": "1612"
+  },
+  {
+   "key": "bl_machine",
+   "ch": "ballastra",
+   "since": "1612"
+  },
+  {
+   "key": "bl_rel_over",
+   "ch": "ballastra",
+   "since": "1612"
+  },
+  {
+   "key": "bl_rel_half",
+   "ch": "ballastra",
+   "since": "1612"
+  },
+  {
+   "key": "bl_bal",
+   "ch": "ballastra",
+   "since": "1612"
+  },
+  {
+   "key": "bl_gaugeU",
+   "ch": "ballastra",
+   "since": "1612"
+  },
+  {
+   "key": "bl_tap_shut",
+   "ch": "ballastra",
+   "since": "1612"
+  },
+  {
+   "key": "bl_tap_open",
+   "ch": "ballastra",
+   "since": "1612"
+  },
+  {
+   "key": "bl_bypass_hit",
+   "ch": "ballastra",
+   "since": "1612"
+  },
+  {
+   "key": "bl_bypass_free",
+   "ch": "ballastra",
+   "since": "1612"
+  },
+  {
+   "key": "bl_solved",
+   "ch": "ballastra",
+   "since": "1612"
+  },
+  {
+   "key": "bl_wheel_chain",
+   "ch": "ballastra",
+   "since": "1612"
+  },
+  {
+   "key": "bl_wheel_pawl",
+   "ch": "ballastra",
+   "since": "1612"
+  },
+  {
+   "key": "bl_spill_open",
+   "ch": "ballastra",
+   "since": "1612"
+  },
+  {
+   "key": "bl_door_open",
+   "ch": "ballastra",
+   "since": "1612"
+  },
+  {
+   "key": "bl_chain_cut",
+   "ch": "ballastra",
+   "since": "1612"
+  },
+  {
+   "key": "bl_silt_clear",
+   "ch": "ballastra",
+   "since": "1612"
+  },
+  {
+   "key": "bl_silt_hit",
+   "ch": "ballastra",
+   "since": "1612"
+  },
+  {
+   "key": "bl_pawl_free",
+   "ch": "ballastra",
+   "since": "1612"
+  },
+  {
+   "key": "bl_qu_weigh",
+   "ch": "ballastra",
+   "since": "1612"
+  },
+  {
+   "key": "c18f_narr",
+   "ch": "home",
+   "since": "1612"
+  },
+  {
+   "key": "c18_narr",
+   "ch": "home",
+   "since": "1612"
+  },
+  {
+   "key": "c1_water_1",
+   "ch": "project",
+   "since": "1612"
+  },
+  {
+   "key": "c1_arrive_1",
+   "ch": "project",
+   "since": "1612"
+  },
+  {
+   "key": "c2_arrive",
+   "ch": "zeelich",
+   "since": "1612"
+  },
+  {
+   "key": "c2_sealed_0",
+   "ch": "zeelich",
+   "since": "1612"
+  },
+  {
+   "key": "c2_sealed_1",
+   "ch": "zeelich",
+   "since": "1612"
+  },
+  {
+   "key": "c3_arrive_stop",
+   "ch": "shell",
+   "since": "1612"
+  },
+  {
+   "key": "c3_arrive",
+   "ch": "shell",
+   "since": "1612"
+  },
+  {
+   "key": "c3_vesk_fall",
+   "ch": "shell",
+   "since": "1612"
+  },
+  {
+   "key": "c3_help_narr",
+   "ch": "shell",
+   "since": "1612"
+  },
+  {
+   "key": "cn_compare_1",
+   "ch": "council",
+   "since": "1612"
+  },
+  {
+   "key": "cn_iso_a",
+   "ch": "council",
+   "since": "1612"
+  },
+  {
+   "key": "cn_iso_b",
+   "ch": "council",
+   "since": "1612"
+  },
+  {
+   "key": "cn_stop_1",
+   "ch": "council",
+   "since": "1612"
+  },
+  {
+   "key": "cn_stop_2",
+   "ch": "council",
+   "since": "1612"
+  },
+  {
+   "key": "c9_narr",
+   "ch": "council",
+   "since": "1612"
+  },
+  {
+   "key": "c9_nara_stamp",
+   "ch": "council",
+   "since": "1612"
+  },
+  {
+   "key": "c9_oku_stamp",
+   "ch": "council",
+   "since": "1612"
+  },
+  {
+   "key": "dp1_lever",
+   "ch": "home",
+   "since": "1612"
+  },
+  {
+   "key": "dp1_practice_done",
+   "ch": "home",
+   "since": "1612"
+  },
+  {
+   "key": "c4_arrive",
+   "ch": "dig",
+   "since": "1612"
+  },
+  {
+   "key": "c4_gear_free",
+   "ch": "dig",
+   "since": "1612"
+  },
+  {
+   "key": "c4_pump_runs",
+   "ch": "dig",
+   "since": "1612"
+  },
+  {
+   "key": "c4_seals_all",
+   "ch": "dig",
+   "since": "1612"
+  },
+  {
+   "key": "df_ready",
+   "ch": "home",
+   "since": "1612"
+  },
+  {
+   "key": "ep_narr",
+   "ch": "home",
+   "since": "1612"
+  },
+  {
+   "key": "e613_wrong",
+   "ch": "home",
+   "since": "1612"
+  },
+  {
+   "key": "e613_solved",
+   "ch": "home",
+   "since": "1612"
+  },
+  {
+   "key": "e613_console_done",
+   "ch": "home",
+   "since": "1612"
+  },
+  {
+   "key": "e613_console",
+   "ch": "home",
+   "since": "1612"
+  },
+  {
+   "key": "e613_bolt",
+   "ch": "home",
+   "since": "1612"
+  },
+  {
+   "key": "c8_narr",
+   "ch": "evacuation",
+   "since": "1612"
+  },
+  {
+   "key": "c8_control_1",
+   "ch": "evacuation",
+   "since": "1612"
+  },
+  {
+   "key": "ip_light_on",
+   "ch": "home",
+   "since": "1612"
+  },
+  {
+   "key": "nw_gauge",
+   "ch": "network",
+   "since": "1612"
+  },
+  {
+   "key": "c10_valves_ok",
+   "ch": "network",
+   "since": "1612"
+  },
+  {
+   "key": "nw_relay_bore",
+   "ch": "network",
+   "since": "1612"
+  },
+  {
+   "key": "nw_scope",
+   "ch": "network",
+   "since": "1612"
+  },
+  {
+   "key": "c10_narr_exp",
+   "ch": "network",
+   "since": "1612"
+  },
+  {
+   "key": "c10_narr",
+   "ch": "network",
+   "since": "1612"
+  },
+  {
+   "key": "c10_relay_mill",
+   "ch": "network",
+   "since": "1612"
+  },
+  {
+   "key": "c10_relay_bore",
+   "ch": "network",
+   "since": "1612"
+  },
+  {
+   "key": "nw_relay_dome",
+   "ch": "network",
+   "since": "1612"
+  },
+  {
+   "key": "c10_relay_dome",
+   "ch": "network",
+   "since": "1612"
+  },
+  {
+   "key": "c10_scope",
+   "ch": "network",
+   "since": "1612"
+  },
+  {
+   "key": "c10_valves_in",
+   "ch": "network",
+   "since": "1612"
+  },
+  {
+   "key": "c10_shaft",
+   "ch": "network",
+   "since": "1612"
+  },
+  {
+   "key": "ml_c10_heat",
+   "ch": "network",
+   "since": "1612"
+  },
+  {
+   "key": "ml_c10_same",
+   "ch": "network",
+   "since": "1612"
+  },
+  {
+   "key": "c10_guard_stand",
+   "ch": "network",
+   "since": "1612"
+  },
+  {
+   "key": "rf_flash",
+   "ch": "observatory",
+   "since": "1612"
+  },
+  {
+   "key": "c7_narr",
+   "ch": "observatory",
+   "since": "1612"
+  },
+  {
+   "key": "c7_scope",
+   "ch": "observatory",
+   "since": "1612"
+  },
+  {
+   "key": "c7_vent_open",
+   "ch": "observatory",
+   "since": "1612"
+  },
+  {
+   "key": "c7_ice",
+   "ch": "observatory",
+   "since": "1612"
+  },
+  {
+   "key": "c7_lit",
+   "ch": "observatory",
+   "since": "1612"
+  },
+  {
+   "key": "c6_narr",
+   "ch": "pass",
+   "since": "1612"
+  },
+  {
+   "key": "c6_bridge2",
+   "ch": "pass",
+   "since": "1612"
+  },
+  {
+   "key": "c6_monastery",
+   "ch": "pass",
+   "since": "1612"
+  },
+  {
+   "key": "pr_chest",
+   "ch": "well",
+   "since": "1612"
+  },
+  {
+   "key": "cs_fount_dry",
+   "ch": "home",
+   "since": "1612"
+  },
+  {
+   "key": "c5_narr",
+   "ch": "steam",
+   "since": "1612"
+  },
+  {
+   "key": "c5_board_1",
+   "ch": "steam",
+   "since": "1612"
+  },
+  {
+   "key": "c5_vent_1",
+   "ch": "steam",
+   "since": "1612"
+  },
+  {
+   "key": "t6_door_open",
+   "ch": "home",
+   "since": "1612"
+  },
+  {
+   "key": "t6_end_after",
+   "ch": "home",
+   "since": "1612"
+  },
+  {
+   "key": "t6_end_1",
+   "ch": "home",
+   "since": "1612"
+  },
+  {
+   "key": "t6_end_2",
+   "ch": "home",
+   "since": "1612"
+  },
+  {
+   "key": "t6_end_3",
+   "ch": "home",
+   "since": "1612"
+  },
+  {
+   "key": "t6_end_4",
+   "ch": "home",
+   "since": "1612"
+  },
+  {
+   "key": "t6_cave_dig",
+   "ch": "home",
+   "since": "1612"
+  },
+  {
+   "key": "t6_cave_look",
+   "ch": "home",
+   "since": "1612"
+  },
+  {
+   "key": "t6_cave_look0",
+   "ch": "home",
+   "since": "1612"
+  },
+  {
+   "key": "t6_watch_find",
+   "ch": "home",
+   "since": "1612"
+  },
+  {
+   "key": "t6_hotel_take",
+   "ch": "home",
+   "since": "1612"
+  },
+  {
+   "key": "t6_cave_take",
+   "ch": "home",
+   "since": "1612"
+  },
+  {
+   "key": "t6_mural_1",
+   "ch": "home",
+   "since": "1612"
+  },
+  {
+   "key": "t6_mural_2",
+   "ch": "home",
+   "since": "1612"
+  },
+  {
+   "key": "t6_mural_3",
+   "ch": "home",
+   "since": "1612"
+  },
+  {
+   "key": "t6_mural_4",
+   "ch": "home",
+   "since": "1612"
+  },
+  {
+   "key": "w_pair_ok",
+   "ch": "home",
+   "since": "1612"
   }
  ]
 }

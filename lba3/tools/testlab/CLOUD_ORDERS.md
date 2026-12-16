@@ -2507,3 +2507,31 @@ For each:
   merges and shows the owner the pictures; nothing is released without the owner's word.
 
 **Paste line for the RTX agent (current):** "תעשה git pull של ccr-c1c2c4b9-dep6ed וקרא את ORDER-161 בסוף CLOUD_ORDERS.md: כל בניית החדרים אצלך. לפי REF-160, בגודל של המשחק השני. קודם ההסיאנדה (5 חדרים), אחר כך מקדש בו עם הכניסה בפארק של בו, ואז שאר החדרים והחדרים החסרים. באמנות שלנו, עם מתג ?rooms161=old, תמונות לפני/אחרי לכל חדר. לדחוף ל-local/order-161 אחרי כל חדר. רק כשאני לא משחק."
+
+## ORDER-162 (RTX agent, after the Hacienda; 16.12): the Hacienda's people (PEOPLE-162)
+
+The owner saw the five Hacienda rooms (merged into `ccr-c1c2c4b9-dep6ed` at bedfde806, behind `?rooms161=old`) and chose:
+**characters with lines in the enlarged rooms, no new quest**; the grille toward the Temple **stays shut for now** (decided
+when the Temple is built). The cloud wrote the people and their lines; please place them.
+
+Lines are already in `src/game/text/rooms161.js` and `text/he/rooms161.js` (Hebrew bundled, dialogue-check PASS). Each
+one is a keeper (`ihomes.js` KEEPERS, `phase: 'kesh'`): `story/ihomes.js talkFirst` picks `<id>_<Kesh state>` (dry · wet ·
+after; any other state says `_after`) and `<id>_2` every other talk. No new code path is needed beyond letting KEEPERS
+stand in the `hc_*` rooms (today `room` is `roomOf(door)`; the new rooms are your `rooms161.js` ids).
+
+| id | name | room | where | look (suggested, our own models) |
+|---|---|---|---|---|
+| `ih_hctomas` | Tomas, a Kesh miner | `ih_hacienda` (bar) | at a drinkers' high table east of the counter (S24's Customer1) | a worker type, not Brann's |
+| `ih_hcsabi` | Sabi, a peddler | `ih_hacienda` (bar) | on the west wall by the vase (S24's peddler), a pack at her feet | a desert woman type |
+| `ih_hcfenn` | Old Fenn | `hc_court` | at the dry fountain with a broom (S29's Fountain spot) | an old man type |
+| `ih_hcmirra` | Mirra | `hc_wbath` | on the tiled step by the pool, a bucket beside her | a woman type, not Nima's |
+| `ih_hcdov` | Dov, the fitter | `hc_mbath` | at the repair workbench, facing it, clear of the lift plate | a fitter/worker type |
+
+- `hc_secret` (under the baths) stays empty: Dov's line hints someone uses the lift; that is for the Temple step.
+- The owner (`ih_hacowner`) stays where he is.
+- Only with the switch: under `?rooms161=old` none of the five exists.
+- No characters heavier; Twinsen's hair untouched. Short tests only: each one is there, talks (both lines), nobody stands
+  in furniture or in a doorway; module-parse. One picture per room with the person in it, play camera.
+- Push to `local/order-161` (same branch) with a short PEOPLE-162 section in `ROOMS-161.md`; then go on with the Temple.
+
+**Paste line for the RTX agent (current):** "תעשה git pull של ccr-c1c2c4b9-dep6ed וקרא את ORDER-162 בסוף CLOUD_ORDERS.md: להציב את 5 הדמויות בחדרי ההסיאנדה (המשפטים כבר כתובים), תמונה לכל חדר, לדחוף ל-local/order-161, ואז להמשיך למקדש של בו. הסורג נשאר סגור. רק כשאני לא משחק."

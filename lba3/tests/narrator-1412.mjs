@@ -138,9 +138,9 @@ const quiet = (b) => b && b.after.state === 'play' && b.after.active === 0;
 const N = await run('?nocine');
 check('1. a signpost, the square\'s notice board and a locked door are each read from a Dino-Fly file (from the packs; line files 404)',
   dino(N.sign) && dino(N.board) && dino(N.door) && N.packs.length > 0, { sign: N.sign, signVia: N.signVia, board: N.board, door: N.door, packs: N.packs, chapter: N.chapter });
-check('1b. Twinsen\'s sign (a_jet_sign) is the Dino-Fly\'s (no mouth moves: narr), his own look (a_jet_look) stays his; an event line in a narration box stays silent; every box closed leaves no voice sounding',
+check('1b. Twinsen\'s sign (a_jet_sign) is the Dino-Fly\'s (no mouth moves: narr), his own look (a_jet_look) stays his; an event line in a narration box is read by the Dino-Fly too (NARR-1612; silent with ?narr1612=old); every box closed leaves no voice sounding',
   dino(N.heroSign) && N.heroSign.narrSeen && N.heroLook.heard.length === 1 && N.heroLook.heard[0].key === 'n_hero' && entry(N.heroLook.heard[0].file)?.speaker === 'hero'
-  && N.event.heard.length === 0 && [N.sign, N.board, N.door, N.heroSign, N.heroLook, N.event].every(quiet),
+  && N.event.narrSeen && [N.sign, N.board, N.door, N.heroSign, N.heroLook, N.event].every(quiet),
   { heroSign: N.heroSign, heroLook: N.heroLook, event: N.event });
 
 const O = await run('?nocine&narrator=old');

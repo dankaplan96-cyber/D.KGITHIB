@@ -28,6 +28,10 @@ const TICK302_OLD = typeof location !== 'undefined' && /[?&]tick302=old\b/.test(
 // or one less than 1.5 s ago), then is said as before. (2) A throw from the recess that comes home with no crystal woken
 // makes the dark ones glint; after two such throws in a row, a short line on how. Not saved. `?node308=old`: as before
 const NODE308_OLD = typeof location !== 'undefined' && /[?&]node308=old\b/.test(location.search);
+// BUCKET-1612 (the owner, 16.12, a photo of the well: "the bucket isn't stuck from the start, only after Twinsen arrives"):
+// the bucket is already jammed in the wheel when he climbs down (it was swept there long before him); no ride on the
+// first pull. `?bucket1612=old`: it lies by the ladder and rides off on the first pull, as before
+const BUCKET1612 = typeof location === 'undefined' || !/[?&]bucket1612=old\b/.test(location.search);
 // the pump clock (s): three knocks, the pull, low water, the return, rest
 export const PUMP = { knock: 1.5, pull: 1.4, low: 7.0, ret: 1.6, rest: 4.5 };
 const T_PULL = PUMP.knock, T_LOW = T_PULL + PUMP.pull, T_RET = T_LOW + PUMP.low, T_REST = T_RET + PUMP.ret, PERIOD = T_REST + PUMP.rest;
@@ -100,6 +104,7 @@ export class Well71 {
     this._aim = null;
     this.lift = null; this.bucketRide = null; this.gateT = null; this.lowerT = null; this.bucketFall = null; this.leaving = null; this.pressT = 0; this.squeeze = false; this.shoving = false;
     if (this.game.heroHold === this._hold) this.game.heroHold = null;
+    if (BUCKET1612 && !f.w71_seen) f.w71_seen = true;
     this.setBucket(f.w71_bucket ? 'floor' : f.w71_seen ? 'jam' : 'ladder');
     W.gate.rotation.y = f.w71_gate ? 0 : Math.PI / 2; W.gateCol.enabled = !!f.w71_gate;
     this.setBridge(f.w71_bridge ? 1 : 0);

@@ -334,6 +334,143 @@ const LOOKS = {
     return g;
   },
 };
+// INVLOOK-1612 (the owner, 16.12: "the rope ladders' picture in the inventory looks bad; make sure everything in the
+// inventory looks good, makes sense and is pretty"): the rope ladder shown as a ladder (two cords, wooden rungs, the rest
+// rolled at the top), and a look of its own for each carried thing that fell back to a cog, a crystal or a stand-in
+// (a lens, bulbs, a clapper, a crank, a pipe, a relay, an isolator, the B-7 regulator, a spanner, a sack, a case, tins,
+// a sleeve, the Fifth Medallion). `?invlook=old`: the old pictures
+const INVLOOK = (() => { try { return new URLSearchParams(globalThis.location?.search || '').get('invlook') !== 'old'; } catch { return true; } })();
+const copper = () => M('#c8743a', { metalness: 0.65, roughness: 0.32 });
+const steel = () => M('#a8b0b8', { metalness: 0.75, roughness: 0.3 });
+const glassM = (c = '#e8f8ff', o = 0.5) => M(c, { transparent: true, opacity: o, roughness: 0.08, metalness: 0.1, depthWrite: false });
+const bulbGeo = () => lathe([[0.001, 0.2], [0.05, 0.19], [0.085, 0.15], [0.09, 0.11], [0.07, 0.07], [0.04, 0.045], [0.035, 0.03]], 20);
+if (INVLOOK) Object.assign(LOOKS, {
+  rope: () => {
+    const g = new THREE.Group(), rope = M('#b08850', { roughness: 0.95 }), wood = M('#9a6634', { roughness: 0.8 });
+    // the hanging part: two cords and five rungs, a little slack between the rungs
+    for (const x of [-0.075, 0.075]) put(g, new THREE.CylinderGeometry(0.009, 0.009, 0.34, 6), rope, x, -0.05, 0);
+    for (let i = 0; i < 5; i++) { const y = 0.08 - i * 0.065; put(g, new THREE.CylinderGeometry(0.013, 0.013, 0.19, 8), wood, 0, y, 0, 0, 0, Math.PI / 2);
+      for (const x of [-0.075, 0.075]) put(g, new THREE.TorusGeometry(0.014, 0.005, 5, 10), rope, x, y, 0, Math.PI / 2); }
+    // the rolled-up rest at the top
+    put(g, new THREE.CylinderGeometry(0.045, 0.045, 0.2, 14), wood, 0, 0.165, 0, 0, 0, Math.PI / 2);
+    for (let i = 0; i < 3; i++) put(g, new THREE.TorusGeometry(0.05 + i * 0.008, 0.008, 6, 18), rope, -0.06 + i * 0.06, 0.165, 0, 0, Math.PI / 2);
+    g.rotation.z = 0.12; return g;
+  },
+  lens: () => {
+    const g = new THREE.Group(), b = brass();
+    put(g, new THREE.TorusGeometry(0.13, 0.022, 8, 32), b);
+    const l = put(g, new THREE.SphereGeometry(0.13, 24, 12), glassM('#dff6ff', 0.55)); l.scale.z = 0.22;
+    for (let i = 0; i < 3; i++) put(g, new THREE.TorusGeometry(0.04 + i * 0.03, 0.003, 4, 28), glassM('#ffffff', 0.35), 0, 0, 0.025);
+    put(g, new THREE.BoxGeometry(0.05, 0.03, 0.03), b, 0, -0.15, 0);
+    return g;
+  },
+  n179_bulb: () => {
+    const g = new THREE.Group();
+    put(g, bulbGeo(), glassM('#d8d4c8', 0.6), 0, -0.02);
+    put(g, new THREE.CylinderGeometry(0.004, 0.004, 0.07, 5), M('#3a3632'), 0, 0.09);   // (the burnt filament, dark)
+    put(g, new THREE.SphereGeometry(0.05, 12, 8), M('#5a5048', { transparent: true, opacity: 0.35 }), 0, 0.12);   // (soot inside the glass)
+    for (let i = 0; i < 4; i++) put(g, new THREE.CylinderGeometry(0.036, 0.036, 0.012, 14), steel(), 0, -0.005 - i * 0.016);
+    put(g, new THREE.SphereGeometry(0.015, 8, 6), M('#3a3632'), 0, -0.07);
+    return g;
+  },
+  w5n_bulb: () => {
+    const g = new THREE.Group(), b = brass();
+    const r = put(g, new THREE.SphereGeometry(0.09, 18, 12), M('#b8402a', { roughness: 0.6 }), 0, -0.02); r.scale.y = 1.2;   // (the rubber bulb)
+    put(g, new THREE.CylinderGeometry(0.035, 0.05, 0.05, 14), b, 0, 0.1);
+    put(g, new THREE.CylinderGeometry(0.014, 0.014, 0.1, 8), b, 0, 0.17);
+    put(g, new THREE.CylinderGeometry(0.035, 0.035, 0.015, 16), b, 0, 0.23);
+    return g;
+  },
+  clapper: () => {
+    const g = new THREE.Group(), iron = M('#8a8a90', { metalness: 0.55, roughness: 0.4 });
+    put(g, new THREE.CylinderGeometry(0.014, 0.018, 0.28, 10), iron, 0, 0.02);
+    put(g, new THREE.SphereGeometry(0.055, 16, 12), iron, 0, -0.14);
+    put(g, new THREE.TorusGeometry(0.03, 0.009, 6, 16), iron, 0, 0.18);
+    g.rotation.z = 0.5; return g;
+  },
+  s231_crank: () => {
+    const g = new THREE.Group(), iron = M('#8a8a90', { metalness: 0.55, roughness: 0.4 }), wood = M('#8a5a30', { roughness: 0.8 });
+    put(g, new THREE.BoxGeometry(0.04, 0.04, 0.08), iron, -0.1, 0.06, 0);   // (the square socket)
+    put(g, new THREE.BoxGeometry(0.22, 0.028, 0.03), iron, 0, 0.06, 0);   // (the arm)
+    put(g, new THREE.CylinderGeometry(0.012, 0.012, 0.06, 8), iron, 0.1, 0.06, 0.04, Math.PI / 2);
+    put(g, new THREE.CylinderGeometry(0.022, 0.022, 0.09, 12), wood, 0.1, 0.06, 0.1, Math.PI / 2);   // (the handle)
+    return g;
+  },
+  c17pipe: () => {
+    const g = new THREE.Group(), c = copper();
+    put(g, new THREE.CylinderGeometry(0.03, 0.03, 0.36, 16, 1, true), c);
+    put(g, new THREE.CylinderGeometry(0.024, 0.024, 0.361, 16, 1, true), M('#3a2418', { side: THREE.BackSide }));
+    for (const y of [-0.17, 0.17]) put(g, new THREE.TorusGeometry(0.03, 0.008, 6, 18), c, 0, y, 0, Math.PI / 2);
+    g.rotation.z = 0.9; return g;
+  },
+  relay: () => {
+    const g = new THREE.Group();
+    put(g, new THREE.BoxGeometry(0.2, 0.03, 0.14), M('#2a2a2e', { roughness: 0.6 }), 0, -0.07);   // (the base)
+    const coil = put(g, new THREE.CylinderGeometry(0.045, 0.045, 0.1, 18), copper(), -0.04, -0.005); coil.rotation.z = Math.PI / 2;
+    for (let i = 0; i < 5; i++) put(g, new THREE.TorusGeometry(0.046, 0.004, 4, 18), M('#a85a28', { metalness: 0.6 }), -0.08 + i * 0.02, -0.005, 0, 0, Math.PI / 2);
+    put(g, new THREE.BoxGeometry(0.09, 0.01, 0.03), steel(), 0.04, 0.05, 0, 0, 0, -0.25);   // (the armature)
+    for (const x of [0.06, 0.085]) put(g, new THREE.CylinderGeometry(0.012, 0.012, 0.04, 10), brass(), x, -0.04, 0.045);
+    return g;
+  },
+  iso: () => {
+    const g = new THREE.Group(), por = M('#f2ece0', { roughness: 0.25 });
+    for (let i = 0; i < 4; i++) put(g, new THREE.CylinderGeometry(0.075 - i * 0.008, 0.08 - i * 0.008, 0.028, 18), por, 0, -0.07 + i * 0.05);
+    put(g, new THREE.CylinderGeometry(0.03, 0.035, 0.22, 14), por, 0, 0);
+    for (const y of [-0.13, 0.13]) put(g, new THREE.CylinderGeometry(0.02, 0.02, 0.04, 10), steel(), 0, y);
+    return g;
+  },
+  b7: () => {
+    const g = new THREE.Group(), b = brass();
+    put(g, new THREE.CylinderGeometry(0.06, 0.06, 0.12, 16), b);   // (the body)
+    for (const s of [-1, 1]) put(g, new THREE.CylinderGeometry(0.025, 0.025, 0.08, 12), b, s * 0.09, -0.02, 0, 0, 0, Math.PI / 2);
+    put(g, new THREE.CylinderGeometry(0.012, 0.012, 0.06, 8), b, 0, 0.09);
+    put(g, new THREE.CylinderGeometry(0.06, 0.06, 0.02, 20), b, 0, 0.13, 0, Math.PI / 2);   // (the gauge)
+    put(g, new THREE.CylinderGeometry(0.05, 0.05, 0.003, 20), M('#f4f0e0'), 0, 0.13, 0.011, Math.PI / 2);
+    put(g, new THREE.BoxGeometry(0.004, 0.04, 0.002), M('#c8202a'), 0.01, 0.135, 0.014, 0, 0, -0.6);
+    put(g, new THREE.BoxGeometry(0.11, 0.018, 0.018), M('#c8302a', { roughness: 0.45 }), 0.05, 0.03, 0.07, 0, 0.5, 0.3);   // (its line: "a red hand lever")
+    return g;
+  },
+  spanner: () => {
+    const g = new THREE.Group(), st = M('#c8d0d8', { metalness: 0.6, roughness: 0.28 });
+    put(g, new THREE.BoxGeometry(0.03, 0.26, 0.014), st);
+    for (const [y, s] of [[0.15, 1], [-0.15, -1]]) { const h = put(g, new THREE.TorusGeometry(0.035, 0.014, 6, 16, Math.PI * 1.4), st, 0, y, 0, 0, 0, s > 0 ? -Math.PI * 0.2 : Math.PI * 0.8); h.scale.z = 0.6; }
+    g.rotation.z = 0.7; return g;
+  },
+  w4l_sack: () => {
+    const g = new THREE.Group(), cl = M('#c8b088', { roughness: 0.95, flatShading: true });
+    const b = put(g, new THREE.SphereGeometry(0.12, 12, 10), cl, 0, -0.03); b.scale.set(1, 1.15, 0.8);
+    put(g, new THREE.CylinderGeometry(0.03, 0.06, 0.08, 10), cl, 0, 0.13);
+    put(g, new THREE.TorusGeometry(0.035, 0.008, 5, 14), M('#8a3a2a'), 0, 0.12, 0, Math.PI / 2);   // (the tie)
+    put(g, new THREE.BoxGeometry(0.1, 0.06, 0.004), M('#2f5a9a'), 0, -0.02, 0.098);   // (the post's blue patch)
+    return g;
+  },
+  // (its line: "an old guitar case with RAPH burned into the lid")
+  w4r_case: () => {
+    const g = new THREE.Group(), lea = M('#5a3a22', { roughness: 0.7 }), dark = M('#3a2418', { roughness: 0.8 });
+    const lo = put(g, new THREE.CylinderGeometry(0.11, 0.11, 0.07, 22), lea, 0, -0.09, 0, Math.PI / 2); lo.scale.x = 0.95;
+    put(g, new THREE.CylinderGeometry(0.085, 0.085, 0.07, 22), lea, 0, 0.04, 0, Math.PI / 2);
+    put(g, new THREE.BoxGeometry(0.06, 0.16, 0.06), lea, 0, 0.18, 0);   // (the neck)
+    put(g, new THREE.BoxGeometry(0.08, 0.06, 0.062), lea, 0, 0.28, 0);   // (the head)
+    put(g, new THREE.TorusGeometry(0.11, 0.006, 4, 24), dark, 0, -0.09, 0.036); put(g, new THREE.TorusGeometry(0.085, 0.006, 4, 24), dark, 0, 0.04, 0.036);
+    put(g, new THREE.TorusGeometry(0.025, 0.007, 6, 12, Math.PI), dark, 0.11, -0.02, 0, 0, 0, -Math.PI / 2);   // (the handle)
+    g.rotation.z = -0.35; return g;
+  },
+  w5t_tins: () => {
+    const g = new THREE.Group(), tin = steel(), lab = ['#b08ad8', '#c8a8e8', '#9a74c8'];   // (its line: "lilac tins")
+    [[-0.07, 0, 0], [0.07, 0, 0.02], [0, 0.1, 0.01]].forEach(([x, y, z], i) => {
+      put(g, new THREE.CylinderGeometry(0.06, 0.06, 0.09, 18), tin, x, y - 0.05, z);
+      put(g, new THREE.CylinderGeometry(0.061, 0.061, 0.05, 18), M(lab[i], { roughness: 0.6 }), x, y - 0.05, z); });
+    return g;
+  },
+  w5n_sleeve: () => {
+    const g = new THREE.Group(), c = copper();
+    put(g, new THREE.CylinderGeometry(0.06, 0.06, 0.16, 20, 1, true), c);
+    put(g, new THREE.CylinderGeometry(0.05, 0.05, 0.161, 20, 1, true), M('#5a3420', { side: THREE.BackSide, metalness: 0.5 }));
+    for (const y of [-0.06, 0.06]) put(g, new THREE.TorusGeometry(0.06, 0.006, 6, 20), c, 0, y, 0, Math.PI / 2);
+    g.rotation.x = 0.5; return g;
+  },
+  t6_medal: () => { const g = LOOKS.medallion(); g.traverse((o) => { if (o.isMesh && o.geometry.type === 'CylinderGeometry') o.material = M('#3ac8b8', { metalness: 0.5, roughness: 0.3 }); }); return g; },   // (its line: "the turquoise medallion")
+});
 const TILT = { lance: 1.0, pocketset: -0.2, fork: 0.5, line: 0.7, heatflask: 0.3, ticket: -0.2, sword: 0.9, shovel: 0.8, pulse: 0.7, blowgun: 1.0, blowtron: 1.0, laser: 1.2, darts: 0.6, permit: -0.25, pipemap: -0.25, leaflet: -0.2, plan: -0.25, key: 0.5, pliers: 0.4 };
 // an item's look: its own when it has one, otherwise its painted icon's (inventory.js icon kinds)
 const BY_ID = { pstrip: 'strip', tstrip: 'strip', lidkey: 'key', okey: 'key', valvekey: 'key', stamp: 'permit', evacplan: 'plan', plans: 'plan', petition: 'permit', notebook: 'leaflet',
