@@ -427,12 +427,12 @@ export function dressIsle(game, name) {
     P.add({ type: 'cyl', x, z, r: 0.18, top: y + 3.2, block: true });
     T.light = { x, z, y, prompt: { x: o.x - 17.3, z: o.z - 20.6 }, set: L.set };
     T.light.x = x; T.light.prompt.y = gy(o.x - 17.3, o.z - 20.6);
-    // PLACES-164 §13 (the owner's brief): a skiff that waited off the harbour's open (west) mouth while the quay light
+    // PLACES-164 §13 (the owner's brief): a skiff that waited in the harbour's open (west) mouth, past the quay arms' ends, while the quay light
     // was dark; once the lens is fitted (pp_light) it comes in by the light, slowly, to a berth inside the basin, and
     // stays moored there on every later visit. No price, no discount changes; nothing to do with it.
     // (the moored skiffs' water: the harbour's -0.12, the hull 0.28 under; world = the island's origin + local, as the light)
     if (PLACES164) {
-      const gp = R.group.position, wy = -0.12 - 0.28 - gp.y, OUT = [-51.5, -27.6], IN = [-36.2, -27.6];
+      const gp = R.group.position, wy = -0.12 - 0.28 - gp.y, OUT = [-40.6, -27.5], IN = [-27.0, -27.4];   // (off the quay arms' ends, on the basin's water; the berth between the moored four)
       const b = eSkiff(grp, 0, wy, 0, PI / 2, '#2f7f86'); b.name = 'p164-knartas-skiff';
       const B = T.boat = { g: b, run: -1, at(u) { const x = OUT[0] + (IN[0] - OUT[0]) * u, z = OUT[1] + (IN[1] - OUT[1]) * u; b.position.x = o.x + x - gp.x; b.position.z = o.z + z - gp.z; B.u = u; },
         set(lit) { if (B.run >= 0) return; B.at(lit ? 1 : 0); },
