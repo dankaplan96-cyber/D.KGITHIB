@@ -21,9 +21,9 @@
 //   OFFICE161: { W, D, OX, OZ, regions, … } the office's plan in its own metres, for the tests
 //   office161Rounds(HOUSE_ROUNDS, ROUND_FLOORS): Gilbert's and Mira's rounds on the larger plan (roomlife.js)
 import * as THREE from 'three';
-import { RoomBuilder } from './interiors.js';
+import { RoomBuilder, blueRocks, glowSprite } from './interiors.js';
 import { ROOMS161 } from './rooms161.js';
-import { Kit, MAT, rbox, plane, cyl, sphere, torus, lathe, canvasTex } from './props.js';
+import { Kit, MAT, M, rbox, plane, cyl, sphere, torus, lathe, canvasTex, softMat } from './props.js';
 import * as P from './props.js';
 import { goodsShelf, boxStack, sackPile, basket } from './roomdress.js';
 import { CP16 } from './ch1416polish.js';
@@ -575,4 +575,140 @@ export function buildKeshBar161(scene, physics, { at, reg }) {
   for (const [z, c, sc] of [[1.6, '#c86a3a', 1.0], [2.4, '#a85030', 0.85], [-1.4, '#c87a4a', 0.9]]) B.put(LX + 1.1 + (z > 2 ? 0.5 : 0), z, 0, (kk) => { kk.add(lathe([[0.001, 0], [0.12, 0], [0.26, 0.25], [0.3, 0.5], [0.24, 0.8], [0.1, 0.95], [0.12, 1.05], [0.001, 1.05]].map(([r, y]) => [r * sc, y * sc]), 16), MAT.paint(c, 0.85), 0, 0, 0); return { r: 0.3 * sc, top: 1.05 * sc }; });
   k.at(LX + 1.2, 0, doorZ, Math.PI / 2, () => P.rug(k, 1.4, 0.9, ['#c8a050', '#7a5a3a', '#e8dcc0', '#7a5a3a', '#c8a050'], 41));
   return { [id]: B.finish() };
+}
+
+// ================================================================ the globe's room in the sewers (LBA2's scene 34, Sendell's ball room)
+// S34's plan (REF-160 plan_34): a stone hall 17.4 × 13.9 m; a raised walk round three sides with ten candles on it, the
+// ball on a square dais in the middle, the door to the sewers' hall in the south wall, a passage out of the fourth side.
+// Ours keeps the plan mirrored east–west (the passage, sealed now, is then in a far wall, where it can be seen); the door
+// stays in the south rim, as the hall's well-house door leads (sewers.js).
+// Twelve years on: the ball is long gone; the council had the passage bricked up and a plaque put on it, and the room
+// was forgotten. Dust on the walk, the candles burnt to stubs. Bersimon keeps his weather globe on the ball's dais (three
+// candles he lights when he comes), and the project's heat pipe, run in here through the wall, puffs at it from a bleed
+// cock (story/sewers.js: shut it and the globe clears). The globe, the cock and their spots are as before.
+//   buildGlobe161(scene, physics, S) → R with R.globe {globe, cock, setClear, setSky, clear}   (sewers.js buildGlobeRoom,
+//   with the switch on; S: the sewers' materials and pieces)
+export const GLOBE161 = { A: [2.67, 1.3, 18.3, 15.2], E: [0.87, 7.0, 2.67, 10.0], H: 4.2, door: 10.5, dais: [8.67, 6.2, 12.97, 10.6], globe: { x: 10.82, z: 8.4 } };
+export function buildGlobe161(scene, physics, { at, stoneM, rubbleM, capM, vaultFloorM, ironM, glowM, deadM, spikedRing, starTex, SKY }) {
+  const O = GLOBE161, H = O.H, OX = (O.E[0] + O.A[2]) / 2, OZ = (O.A[1] + O.A[3]) / 2;
+  const B = new RoomBuilder(scene, physics, 'sewerglobe', at.x, at.z), R = B.room, k = B.k;
+  R.view = 12; R.follow = 0.6; R.cave = true; R.music = 'cave'; R.surface = 'stone';
+  const wall = { body: stoneM(), rail: capM(), cap: capM(), beam: capM(), posts: stoneM(), postsAt: (L) => (L > 3 ? [0.4, L - 0.4] : []) };
+  const pr = planRoom(B, { OX, OZ, H, t: 0.45, floor: vaultFloorM(), slab: rubbleM(), wall, rim: 0.75 });
+  const L = (x, z) => [x - OX, z - OZ];
+  const put = (px, pz, ry, fn, opts = {}, ce) => B.put(px - OX, pz - OZ, ry, fn, opts, ce);
+  const at3 = (px, y, pz, ry, fn) => k.at(px - OX, y, pz - OZ, ry, fn);
+  const col = (px, pz, hw, hd, top, extra) => B.col(px - OX, pz - OZ, hw, hd, top, extra);
+  const box = (x0, z0, x1, z1, y0, y1, mat) => { const [a, b] = L((x0 + x1) / 2, (z0 + z1) / 2); k.add(rbox(x1 - x0, y1 - y0, z1 - z0, 0.03), mat, a, (y0 + y1) / 2, b); };
+  // ---- floors and walls
+  pr.area(...O.A); pr.area(...O.E, 'e');
+  { const [a0, b0] = L(O.E[2] - 0.8, O.E[1] + 0.225), [a1, b1] = L(O.A[0] + 1.0, O.E[3] - 0.225); R.bounds.push({ x0: B.cx + a0, x1: B.cx + a1, z0: B.cz + b0, z1: B.cz + b1 }); }   // (the recess's mouth: its floor and the hall's are one)
+  pr.far('n', O.A[1], O.A[0], O.A[2]);
+  pr.far('w', O.A[0], O.A[1], O.E[1]); pr.far('w', O.A[0], O.E[3], O.A[3]);
+  pr.far('n', O.E[1], O.E[0], O.A[0]);
+  const kSeal = pr.far('w', O.E[0], O.E[1], O.E[3]);
+  pr.near('s', O.E[3], O.E[0], O.A[0]);
+  pr.near('e', O.A[2], O.A[1], O.A[3]);
+  pr.near('s', O.A[3], O.A[0], O.A[2], [{ at: O.door, w: 1.3 }]);
+  // ---- the raised walk round three sides (0.3 m: stepped onto), its door gap; the dais (0.4 m)
+  const WALK = 0.3, x0 = O.A[0] + 0.22, x1 = O.A[2] - 0.22, z0 = O.A[1] + 0.22, z1 = O.A[3] - 0.22;
+  const walk = (a0, b0, a1, b1) => { box(a0, b0, a1, b1, 0, WALK - 0.04, stoneM()); box(a0, b0, a1, b1, WALK - 0.06, WALK, capM()); const [c, d] = L((a0 + a1) / 2, (b0 + b1) / 2); B.col(c, d, (a1 - a0) / 2, (b1 - b0) / 2, WALK); };
+  walk(x0, z0, x1, 4.1);                                   // north
+  walk(15.5, 4.1, x1, 12.4);                               // east
+  walk(x0, 12.4, O.door - 0.65, z1); walk(O.door + 0.65, 12.4, x1, z1);   // south, either side of the door
+  const DA = O.dais, DH = 0.4;
+  box(DA[0], DA[1], DA[2], DA[3], 0, DH - 0.05, stoneM()); box(DA[0] - 0.02, DA[1] - 0.02, DA[2] + 0.02, DA[3] + 0.02, DH - 0.07, DH, capM());
+  box(DA[0] + 0.6, DA[3], DA[2] - 0.6, DA[3] + 0.45, 0, 0.2, capM());   // (a step before it, facing the door)
+  col((DA[0] + DA[2]) / 2, (DA[1] + DA[3]) / 2, (DA[2] - DA[0]) / 2, (DA[3] - DA[1]) / 2, DH);
+  col((DA[0] + DA[2]) / 2, DA[3] + 0.22, (DA[2] - DA[0]) / 2 - 0.6, 0.22, 0.2);
+  // ---- the way to the hall: the door in the south rim
+  R.exits.push({ ...B.world(...L(O.door, O.A[3] - 0.2)), r: 0.6, room: 'sewer' });
+  R.spawn = { ...B.world(...L(O.door, O.A[3] - 1.35)), a: Math.PI };
+  R.entries = { sewer: R.spawn };
+  // ---- the ten candle stands on the walk (S34's Candle1-10): burnt to stubs; three lit (Bersimon's)
+  const CANDLES = [[16.47, 2.6, 0], [12.97, 2.6, 1], [9.57, 2.6, 0], [6.17, 2.6, 0], [16.47, 6.1, 0], [16.47, 9.6, 1], [16.47, 13.1, 0], [12.97, 13.1, 0], [9.0, 13.1, 1], [6.17, 13.1, 0]];
+  for (const [px, pz, lit] of CANDLES) {
+    box(px - 0.25, pz - 0.25, px + 0.25, pz + 0.25, WALK, WALK + 0.65, stoneM()); box(px - 0.3, pz - 0.3, px + 0.3, pz + 0.3, WALK + 0.63, WALK + 0.71, capM());
+    col(px, pz, 0.3, 0.3, WALK + 0.71, { noStand: true });
+    const [x, z] = L(px, pz), y = WALK + 0.71;
+    if (lit) { P.candle(k, x, y, z); B.light('#ffc070', 1.4, 5, x, y + 0.5, z); }
+    else { k.add(cyl(0.05, 0.06, 0.06, 8), MAT.flat('#e8dcc0', 0.6), x, y + 0.03, z); k.add(cyl(0.09, 0.07, 0.015, 10), MAT.flat('#d8ccb0', 0.7), x + 0.04, y + 0.008, z + 0.03); }
+  }
+  // ---- the globe on the ball's dais (as before: the pedestal, its brass rings, the inner sky and the cloud over it)
+  const G = { x: O.globe.x - OX, z: O.globe.z - OZ, y: 1.42 + DH };
+  k.add(cyl(0.34, 0.42, 0.9, 12), stoneM(), G.x, DH + 0.45, G.z);
+  k.add(cyl(0.44, 0.44, 0.1, 12), capM(), G.x, DH + 0.95, G.z);
+  for (const r of [0, Math.PI / 2]) k.add(torus(0.5, 0.018, 4, 24), MAT.brass(), G.x, G.y, G.z, r);
+  k.add(torus(0.5, 0.022, 4, 24), MAT.brass(), G.x, G.y, G.z, 0, { rx: Math.PI / 2 });
+  B.ccol(G.x, G.z, 0.5, DH + 1.95, { noStand: true });
+  const skyM = new THREE.MeshStandardMaterial({ color: '#203040', emissive: SKY.clear, emissiveIntensity: 0.9, roughness: 0.4 });
+  const sky = new THREE.Mesh(new THREE.SphereGeometry(0.36, 20, 14), skyM); sky.position.set(G.x, G.y, G.z); B.group.add(sky);
+  for (const [dx, dy] of [[-0.12, 0.14], [0.15, 0.06]]) { const s = new THREE.Mesh(new THREE.SphereGeometry(0.05, 8, 6), MAT.glow('#fff6d0', '#ffd860', 2.0)); s.position.set(G.x + dx, G.y + dy, G.z + 0.33); B.group.add(s); }
+  const fogM = new THREE.MeshStandardMaterial({ color: '#e8eef0', emissive: '#9aa6aa', emissiveIntensity: 0.5, roughness: 0.6, transparent: true, opacity: 0.94, depthWrite: false });
+  fogM.userData.noShadow = true;
+  const fog = new THREE.Mesh(new THREE.SphereGeometry(0.42, 20, 14), fogM); fog.position.set(G.x, G.y, G.z); B.group.add(fog);
+  B.light('#8fd0ff', 2.2, 7, G.x, G.y + 0.4, G.z);
+  // ---- the heat pipe: in through the north wall, along it, down onto the walk, across the floor and up onto the dais to
+  //      a riser with the bleed cock, aimed at the globe
+  const CK = { x: 9.3 - OX, y: 1.6, z: 7.0 - OZ };
+  const pp = (px, y, pz) => { const [x, z] = L(px, pz); return [x, y, z]; };
+  P.pipeline(k, [pp(O.A[0] + 0.3, 2.9, O.A[1] + 0.45), pp(9.3, 2.9, O.A[1] + 0.45), pp(9.3, WALK + 0.1, O.A[1] + 0.45), pp(9.3, WALK + 0.1, 4.0), pp(9.3, 0.1, 4.25), pp(9.3, 0.1, DA[1] - 0.1), pp(9.3, DH + 0.1, DA[1] + 0.15)], 0.08, MAT.copper(), MAT.brass());
+  P.pipeline(k, [pp(9.3, DH + 0.1, DA[1] + 0.15), [CK.x, DH + 0.1, CK.z], [CK.x, CK.y, CK.z]], 0.08, MAT.copper(), MAT.brass());
+  for (const px of [4.0, 6.5, 8.6]) { const [x, z] = L(px, O.A[1] + 0.32); k.add(rbox(0.06, 0.18, 0.12, 0.01), ironM(), x, 2.9, z); }
+  for (const pz of [5.0, 5.6]) { const [x, z] = L(9.3, pz); k.add(rbox(0.3, 0.06, 0.12, 0.01), ironM(), x, 0.03, z); }
+  col(9.3, 5.2, 0.12, 1.1, 0.2, { noStand: true, seeThrough: true });
+  B.ccol(CK.x, CK.z, 0.14, CK.y + 0.2, { noStand: true });
+  const aim = Math.atan2(G.x - CK.x, G.z - CK.z);
+  k.add(cyl(0.05, 0.05, 0.3, 8), MAT.brass(), CK.x + Math.sin(aim) * 0.12, CK.y, CK.z + Math.cos(aim) * 0.12, aim, { rx: Math.PI / 2 });
+  const cock = new THREE.Group(); cock.position.set(CK.x, CK.y + 0.14, CK.z); B.group.add(cock);
+  { const ck = new P.Kit(cock); P.valveWheel(ck, { r: 0.1, color: '#b8302a' }); ck.flush(); }
+  const puff = glowSprite('#f4f8ff', 0.7, 0.5); B.group.add(puff);
+  // ---- the sealed passage (the fourth side): bricked up, the council's plaque on it, rubble swept to its foot
+  { const [x0, z] = L(O.E[0], (O.E[1] + O.E[3]) / 2), x = x0 + 0.225;   // (x: the wall's face)
+    kSeal.add(plane(O.E[3] - O.E[1] - 0.3, 3.0), MAT.map(canvasTex(256, 256, (c, W, Hh) => { c.fillStyle = '#7a7268'; c.fillRect(0, 0, W, Hh); c.fillStyle = '#958c80'; for (let r = 0; r < 16; r++) for (let i = -1; i < 5; i++) c.fillRect(i * 64 + (r % 2) * 32 + 2, r * 16 + 2, 60, 12); c.fillStyle = 'rgba(40,36,30,0.25)'; for (let i = 0; i < 40; i++) c.fillRect((i * 53) % W, (i * 97) % Hh, 6, 3); }), 0.95), x + 0.02, 1.5, z, Math.PI / 2);
+    kSeal.add(rbox(0.06, 0.5, 1.2, 0.02), MAT.brass(), x + 0.06, 1.75, z);
+    kSeal.add(plane(1.1, 0.44), MAT.map(boardTex(['SEALED BY THE COUNCIL', 'NO WAY THROUGH · CITADEL WORKS'], '#4a3a1a', '#f0d890'), 0.6), x + 0.1, 1.75, z, Math.PI / 2);
+    for (let i = 0; i < 6; i++) k.add(rbox(0.3 - i * 0.03, 0.12, 0.2, 0.04), rubbleM(), x + 0.2 + (i % 3) * 0.25, 0.06 + Math.floor(i / 3) * 0.1, z - 0.8 + i * 0.32, i * 0.7);
+    col(O.E[0] + 0.55, (O.E[1] + O.E[3]) / 2, 0.4, 1.1, 0.3, { noStand: true }); }
+  // (and beside the recess's mouth, on the hall's west wall where it is seen from the door: the council's notice)
+  { const [x, z] = L(O.A[0] + 0.225 + 0.03, O.E[3] + 1.0);
+    k.add(rbox(0.05, 0.62, 0.95, 0.02), MAT.brass(), x, 1.7, z);
+    k.add(plane(0.85, 0.52), MAT.map(canvasTex(256, 160, (c, W, Hh) => { c.fillStyle = '#3a3020'; c.fillRect(0, 0, W, Hh); c.strokeStyle = '#d8c080'; c.lineWidth = 5; c.strokeRect(6, 6, W - 12, Hh - 12); c.fillStyle = '#f0d890'; c.textAlign = 'center'; c.font = 'bold 24px serif'; c.fillText('CITADEL COUNCIL', W / 2, 44); c.font = 'bold 18px serif'; c.fillText('THE PASSAGE BEYOND', W / 2, 82); c.fillText('IS SEALED FOR GOOD', W / 2, 108); c.font = '14px serif'; c.fillText('by order of the council', W / 2, 136); }), 0.6), x + 0.03, 1.7, z, Math.PI / 2); }
+  // ---- Bersimon's things (as before): the star disc and the star cloth, the weather vane, blue rocks, spiked rings
+  at3(O.A[0] + 0.25, 1.9, 4.6, Math.PI / 2, () => { k.add(P.disc(0.42, 24), MAT.flat('#1a2c3c', 0.6), 0, 0, 0.0); k.add(torus(0.43, 0.04, 6, 24), MAT.brass(), 0, 0, 0.01); });
+  { const [x, z] = L(12.4, O.A[1] + 0.25); k.add(plane(0.9, 0.9), M('sw_starP2', () => new THREE.MeshBasicMaterial({ map: starTex(), transparent: true, alphaTest: 0.1 })), x, 2.2, z); }
+  at3(17.5, WALK, 4.6, 0, () => {
+    k.add(cyl(0.025, 0.03, 1.7, 6), ironM(), 0, 0.85, 0);
+    k.add(rbox(0.5, 0.03, 0.03, 0.005), MAT.brass(), 0, 1.6, 0); k.add(rbox(0.03, 0.03, 0.5, 0.005), MAT.brass(), 0, 1.6, 0);
+    k.add(lathe([[0.001, 0], [0.06, 0.02], [0.001, 0.28]], 6), MAT.brass(), 0, 1.75, 0, 0, { rz: Math.PI / 2 });
+  });
+  col(17.5, 4.6, 0.15, 0.15, WALK + 1.8, { noStand: true });
+  put(11.9, 9.6, 0.4, (kk) => { kk.add(cyl(0.2, 0.18, 0.04, 12), MAT.wood('dark'), 0, 0.46, 0); for (let i = 0; i < 3; i++) kk.add(cyl(0.02, 0.025, 0.46, 5), MAT.wood('dark'), Math.sin(i * 2.09) * 0.12, 0.23, Math.cos(i * 2.09) * 0.12); return { r: 0.2, top: 0.5 }; }, { y: DH }, { noStand: true, seeThrough: true });
+  for (const [px, pz, s] of [[3.3, 2.0, 0.9], [3.4, 14.3, 0.8], [1.5, 9.4, 0.6]]) { const [x, z] = L(px, pz), y = px < O.A[0] ? 0 : WALK; k.add(blueRocks(), softMat, x, y, z, x, { sx: s, sy: s, sz: s }); B.ccol(x, z, 0.42 * s, y + 0.6 * s); }
+  for (let px = O.A[0] + 0.8; px < O.door - 0.9; px += 0.8) { const [x, z] = L(px, O.A[3] - 0.25); spikedRing(k, x, WALK, z, x); }
+  for (let px = O.door + 0.9; px < O.A[2] - 0.3; px += 0.8) { const [x, z] = L(px, O.A[3] - 0.25); spikedRing(k, x, WALK, z, x); }
+  // ---- dust and cobwebs: grey drifts on the walk and in the corners; webs in the far corners
+  const dustM = M('g161_dust', () => { const m = new THREE.MeshBasicMaterial({ map: canvasTex(128, 128, (c, W, Hh) => { const g = c.createRadialGradient(64, 64, 4, 64, 64, 62); g.addColorStop(0, 'rgba(150,146,136,0.55)'); g.addColorStop(1, 'rgba(150,146,136,0)'); c.fillStyle = g; c.fillRect(0, 0, W, Hh); }), transparent: true, depthWrite: false }); m.userData.noShadow = true; return m; });
+  for (const [px, pz, y, s] of [[4.5, 2.6, WALK + 0.005, 2.2], [11.0, 3.2, WALK + 0.005, 1.8], [17.0, 11.0, WALK + 0.005, 1.6], [5.0, 13.8, WALK + 0.005, 2.0], [1.6, 8.2, 0.005, 1.6], [6.5, 9.5, 0.005, 1.4], [14.5, 6.5, 0.005, 1.2]]) { const [x, z] = L(px, pz); k.add(plane(s, s), dustM, x, y, z, 0, { rx: -Math.PI / 2 }); }
+  const webM = M('g161_web', () => { const m = new THREE.MeshBasicMaterial({ map: canvasTex(128, 128, (c, W) => { c.strokeStyle = 'rgba(220,220,214,0.55)'; c.lineWidth = 1.2; for (let i = 0; i < 8; i++) { const a = (i / 7) * Math.PI / 2; c.beginPath(); c.moveTo(0, 0); c.lineTo(Math.cos(a) * W, Math.sin(a) * W); c.stroke(); } for (let r = 18; r < W; r += 18) { c.beginPath(); c.arc(0, 0, r, 0, Math.PI / 2); c.stroke(); } }), transparent: true, depthWrite: false, side: THREE.DoubleSide }); m.userData.noShadow = true; return m; });
+  { const [x, z] = L(O.A[0] + 0.24, O.A[1] + 0.24); k.add(plane(1.2, 1.2), webM, x + 0.45, H - 0.7, z, Math.PI / 4, { rz: Math.PI }); }
+  { const [x, z] = L(O.A[2] - 0.4, O.A[1] + 0.24); k.add(plane(1.0, 1.0), webM, x, H - 0.6, z + 0.02, 0, { rz: -Math.PI / 2 }); }
+  { const [x, z] = L(O.E[0] + 0.2, O.E[1] + 0.2); k.add(plane(0.9, 0.9), webM, x + 0.02, 2.6, z + 0.3, Math.PI / 2, { rz: Math.PI }); }
+  B.light('#9aa8b4', 2.2, 18, 0, 3.4, 0); B.light('#9aa8b4', 1.4, 12, ...L(4.0, 8.5).flatMap((v, i) => (i ? [3.0, v] : [v])));
+  // ---- the cock's puff and the globe's cloud (as before)
+  const S_ = { clear: 0, t: 0, puffT: 0 }, ux = Math.sin(aim), uz = Math.cos(aim);
+  R.updaters.push((dt, t) => {
+    if (S_.clear && S_.t < 1) S_.t = Math.min(1, S_.t + dt / 2.5);
+    fogM.opacity = 0.94 - 0.82 * S_.t; fog.visible = fogM.opacity > 0.02;
+    puff.visible = !S_.clear; if (puff.visible) { S_.puffT = (S_.puffT + dt) % 1.4; const u = S_.puffT / 1.4; puff.position.set(CK.x + ux * (0.25 + u * 0.8), CK.y + 0.05 + u * 0.15, CK.z + uz * (0.25 + u * 0.8)); puff.material.opacity = 0.5 * (1 - u); puff.scale.setScalar(0.5 + u * 0.8); }
+    sky.rotation.y = t * 0.1;
+  });
+  R.globe = {
+    globe: { ...B.world(G.x, G.z + 0.95), y: DH, face: Math.PI },
+    cock: { ...B.world(CK.x, CK.z + 0.75), y: DH, face: Math.PI },
+    setClear(b, instant = false) { S_.clear = b; if (!b || instant) S_.t = b ? 1 : 0; cock.rotation.z = b ? 1.6 : 0; },
+    setSky(state) { skyM.emissive.set(SKY[state] || SKY.clear); },
+    get clear() { return S_.clear && S_.t >= 1; },
+  };
+  return B.finish();
 }

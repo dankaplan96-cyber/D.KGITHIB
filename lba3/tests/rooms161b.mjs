@@ -13,6 +13,11 @@
 //           3  old saves: one on the old small room's open floor stays; one where its counter stood (a table now) loads at
 //              the spawn
 //           4  ?rooms161=old: the old small room exactly
+//   globe   1  the globe's room in the sewers (LBA2 scene 34, Sendell's ball room): its size; out by its door to the
+//              sewers' hall and back in through the well-house door; around the walk, the dais, the sealed passage
+//           2  the story's two things offered: the bleed cock (shut it) and the globe (look)
+//           3  old saves: one on the old room's floor (now the dais) stays; one where the globe stands now loads at the spawn
+//           4  ?rooms161=old: the old small room exactly
 // SERVE=1 answers this checkout. Automated runtime only (SwiftShader).
 import { launch, open, menu, done, checker } from './lib/boot.mjs';
 const { check } = checker({ info: 'always' });
@@ -84,6 +89,26 @@ check('kesh 2: the room\'s two looks offered (the jars of dates and oil, the sac
 r = await ev(() => { const c = game.regions.centreOf('ih_kesh_house0'); return { open: HC.load('ih_kesh_house0', c.x - 0.85, c.z + 1.5), counter: HC.load('ih_kesh_house0', c.x + 0.6, c.z - 1.43), spawn: [+game.room.spawn.x.toFixed(2), +game.room.spawn.z.toFixed(2)], c: [c.x, c.z] }; });
 check('kesh 3: an old save on the old room\'s open floor (its spawn) loads there', r.open.room === 'ih_kesh_house0' && r.open.on && Math.hypot(r.open.x - r.c[0] + 0.85, r.open.z - r.c[1] - 1.5) < 0.3, r.open);
 check('kesh 3: an old save where the old counter stood (a display table now) loads at the spawn', r.counter.room === 'ih_kesh_house0' && r.counter.on && Math.hypot(r.counter.x - r.spawn[0], r.counter.z - r.spawn[1]) < 0.6, r);
+
+// ---------------------------------------------------------------- globe 1
+const toGlobe = () => ev(() => { const G = game; G.enterRoom('sewerglobe', null, true); for (let i = 0; i < 60 && (G.trans || G.state !== 'play'); i++) G.step(0.1); P.settle(); HC.room = 'sewerglobe'; return { room: G.room?.id, on: HC.onFloor() }; });
+r = await toGlobe();
+r = await ev(async () => { const G = game, e = G.room.exits[0]; const o = P.through(e.x, e.z); const out = { r: o.r, room: G.room?.id };
+  const m = await import('/src/game/sewers.js'); G.flags.sw_gdoor = true; m.SEWER.hall.setDoor('globe', true, true);
+  const ge = G.room.exits.find((q) => q.room === 'sewerglobe'); const i = ge ? P.through(ge.x, ge.z) : { r: 'no door' }; P.settle();
+  return { out, back: { r: i.r, room: G.room?.id, on: HC.onFloor() }, size: HC.size(), exits: G.room.exits.map((q) => q.room || q.to) }; });
+check('globe 1: out by its door to the sewers\' hall, and back in through the well-house door, on its floor', r.out.room === 'sewer' && r.back.room === 'sewerglobe' && r.back.on, r);
+check('globe 1: LBA2 scene 34 size (17.4 × 13.9 m with the sealed passage), one way out', r.size && r.size.w > 16.5 && r.size.d > 13.0 && r.exits.length === 1 && r.exits[0] === 'sewer', { size: r.size, exits: r.exits });
+const GROUND = [[1.235, 2.75], [-0.285, -0.5], [-1.785, -5.05], [7.415, -6.25], [7.415, -0.25], [-7.285, -0.65], [-5.085, 2.75], [-4.585, 5.55], [3.6, 4.0], [0.915, 5.8]];
+r = await ev((s) => HC.around(s), GROUND);
+check('globe 1: walked onto the dais, the north and east walk, into the sealed passage\'s recess, the south walk, back to the door', r.every((s) => s.ok), r.filter((s) => !s.ok).length ? r.filter((s) => !s.ok) : r.length + ' spots');
+// ---------------------------------------------------------------- globe 2
+r = await ev(() => { game.flags.sw_globe = false; return { cock: HC.look(-0.285, -0.5, -0.285, -1.25), globe: HC.look(1.235, 1.1, 1.235, 0.15) }; });
+check('globe 2: the bleed cock (shut it) and the globe (look) offered from their spots', r.cock?.kind === 'swcock' && r.globe?.kind === 'swglobe', r);
+// ---------------------------------------------------------------- globe 3
+r = await ev(() => { const c = game.regions.centreOf('sewerglobe'); return { old: HC.load('sewerglobe', c.x, c.z + 1.35), globe: HC.load('sewerglobe', c.x + 1.2, c.z + 0.15), spawn: [+game.room.spawn.x.toFixed(2), +game.room.spawn.z.toFixed(2)], c: [c.x, c.z] }; });
+check('globe 3: an old save on the old room\'s floor (its spawn; the dais now) loads there', r.old.room === 'sewerglobe' && r.old.on && Math.hypot(r.old.x - r.c[0], r.old.z - r.c[1] - 1.35) < 0.3, r.old);
+check('globe 3: an old save where the globe stands now loads at the spawn', r.globe.room === 'sewerglobe' && r.globe.on && Math.hypot(r.globe.x - r.spawn[0], r.globe.z - r.spawn[1]) < 0.6, r);
 await browser.close();
 
 // ---------------------------------------------------------------- office 4 ?rooms161=old
@@ -95,5 +120,8 @@ check('office 4: ?rooms161=old: the old small office (about 8 × 7 m), its one e
 r = await toKesh();
 const oldK = await ev(() => ({ size: HC.size(), exits: game.room.exits.map((e) => e.room || e.to), on: HC.onFloor() }));
 check('kesh 4: ?rooms161=old: the old small room (4.5 × 5.7 m), its one exit', r.room === 'ih_kesh_house0' && oldK.on && oldK.size.w < 5 && oldK.size.d < 6 && oldK.exits.length === 1, { r, oldK });
+r = await toGlobe();
+const oldG = await ev(() => ({ size: HC.size(), exits: game.room.exits.map((e) => e.room || e.to), on: HC.onFloor() }));
+check('globe 4: ?rooms161=old: the old small room (6.4 × 5.4 m), its one exit to the hall', r.room === 'sewerglobe' && oldG.on && oldG.size.w < 7 && oldG.size.d < 6 && oldG.exits.length === 1 && oldG.exits[0] === 'sewer', { r, oldG });
 await browser.close();
 done();

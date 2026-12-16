@@ -1,7 +1,7 @@
 # ROOMS-161b: rooms under 20 % of the original, rebuilt at the original's size (ORDER-161 step 3)
 
 Source: `docs/lba-maturity/REF-160.md` and `captures/ref-160/plan_N.png`. Code: `src/game/rooms161b.js` (new); hooks of a
-line or two in `interiors.js` (office), `roomlife.js` (the office's rounds), `ihomes.js` (Brosk's house). Switch: `?rooms161=old` gives today's rooms
+line or two in `interiors.js` (office), `roomlife.js` (the office's rounds), `ihomes.js` (Brosk's house), `sewers.js` (the globe's room). Switch: `?rooms161=old` gives today's rooms
 exactly (shared with ROOMS-161). Our own art only: each room's existing materials and prop kit; nothing from LBA1/LBA2.
 Test: `tests/rooms161b.mjs` (short). Pictures: `captures/rooms-161/<room>/` (RTX 4060 Chromium, High, 1920 × 1080; the
 original's plan beside each sheet).
@@ -107,3 +107,42 @@ Suites that might be affected (not run): desert-bar, desert-break, desert-polish
 isles-bar, clutter613, notch613-rim, isles204; playthrough segment 08 (Kesh), deadends89, stuck237, world-consistency.
 Known: desert-polish4 D1 checks the keeper within 4.5 m of the room's centre on each axis (the old room's size); Dela
 stands 7.9 m north of the centre now, behind the counter, so D1 is expected to fail there until its box follows the room.
+
+## sewerglobe: the globe's room in the sewers (LBA2 scene 34, Sendell's ball room)
+
+| | ours before | LBA2 | ours now |
+|---|---|---|---|
+| wall to wall | 6.4 × 5.4 m | 17.4 × 13.9 m (with the passage) | 17.4 × 13.9 m (floor 17.0 × 13.5) |
+| plan | a small paved room, the globe in its middle | a raised walk round three sides with ten candles, the ball on a square dais in the middle, the door south, a passage out of the fourth side | the same, mirrored east–west |
+
+Mirrored so the passage (bricked up now) is in a far wall, where it can be seen; the door stays in the south rim, where
+the hall's well-house door leads. Walls 4.2 m; the walk 0.3 m and the dais 0.4 m high (stepped onto).
+
+Doors:
+- the door in the south rim (in the south walk's gap) ↔ the sewers' hall (the well-house door), both ways (tested)
+- the passage on the west side: a recess 1.8 m deep, bricked up at its end (no way through)
+
+Story things (as before, moved onto the dais): the weather globe on its pedestal (look), the heat pipe's bleed cock on
+a riser beside it, aimed at the globe (shut it: the globe clears; story/sewers.js), the star disc and star cloth, the
+weather vane, blue rocks, spiked rings; `R.globe` is the same interface. Both offered from their spots (tested).
+
+Concerns:
+- size: pass. The plan's footprint; the 4.2 m walls and the candle stands read as a hall beside Twinsen.
+- not empty: weak-pass. The walk with its ten candle stands, the dais with the globe and the pipe, the sealed recess with
+  rubble, the notice, webs and dust. It is a bare ritual hall in the plan too; the open floor between the dais and the
+  walks is empty on purpose.
+- likeness to the plan: pass (mirrored). Walk on three sides, ten candles at the plan's places, square dais in the
+  middle, door in the south side, the passage out of the fourth side.
+- ways in/out: pass. Door both ways (tested); walked onto the dais, both walks, into the recess (tested). No wall nearer
+  the camera than Twinsen is higher than the 0.75 m rim, so nothing needs cutting.
+
+Twelve years later: Sendell's ball is long gone; the council had the passage bricked up and put its notice beside it
+("CITADEL COUNCIL · THE PASSAGE BEYOND IS SEALED FOR GOOD"), and the room was forgotten: dust on the walk, cobwebs, the
+candles burnt to stubs. Bersimon keeps his weather globe on the ball's dais and lights three of the candles when he
+comes; the project's heat pipe, run in through the wall, puffs at the globe.
+
+Old saves: a save on the old room's floor (its spawn: the dais now) loads there; one where the globe stands now loads
+at the spawn (tested; the pedestal is no longer a place to stand on).
+
+Suites that might be affected (not run): sewers, sewers231, sewers-ways, doors-lba2, overlaps and overlap-sweep (they
+name or enter this room; the cock and globe spots moved), deadends89, stuck237, world-consistency.
