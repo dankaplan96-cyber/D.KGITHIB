@@ -2549,6 +2549,14 @@ it is the spec. The owner's choices (16.12):
 - **The cart: as in the brief:** a real ride, one split, a big ball target, back in about 10 s on a miss, crouch under the
   low pass, and a way to bring the cart back on every platform.
 - **Voices:** none now. Odo's, Ilka's and Twinsen's new lines are dubbed on v4 by the cloud once, at the end.
+- **Update (16.12, the owner): no mirror puzzle in the Temple.** Station ג (the two suns) overlaps the observatory's existing
+  two-suns mirror puzzle (`observatory.js`). Replace station ג with "the wrong ticket" from
+  `docs/lba-maturity/PLACES-164-brief.he.md` §10: a route board with two layers (the painted tour route, the old line under
+  it), the punched ticket in a frame on a string (so a player who missed it at the station can still play), the frame
+  turned in quarter turns; the right turn lines up a wheel, a jar and an arch through the holes, in the order they stand in
+  the room, and the service door is in the arch behind the jar (it may also be found and opened early). Not a code to type.
+  Odo's stamp on a personal ticket changes nothing in the solution. No new bell that calls residents. The observatory's
+  part of §10 is the cloud's.
 
 House rules on top of the brief:
 - One switch, `?temple163=old`, gives today's Temple and chapter 4 exactly. Old saves load (before c4_seals3, between
