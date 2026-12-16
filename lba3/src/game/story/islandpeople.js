@@ -23,6 +23,7 @@ import { t } from '../i18n.js';
 import { ChapterBase } from './base.js';
 import { ISLE_THINGS, ISLE_IDS, ISLE_ROOM_IDS, lineState, islePhase, dressIsle } from '../islandlife.js';
 import { HOTEL } from '../otrhotel.js';
+import { PLACES164 } from '../places164.js';   // (PLACES-164 §12: "Reserved." and the lobby's board)
 import { CARRY } from './shops.js';
 // the quay light's and the chapel bell's thanks (CLOVER-BALANCE option A, the user, 25.11: kashes in place of a clover leaf)
 export const IP_KASHES = { light: 15, bell: 10 };
@@ -60,8 +61,9 @@ export class IslandPeople extends ChapterBase {
   regionBuilt(ids) { if (ids.some((i) => i.startsWith('isle_'))) this.applyThings(); }
   applyThings() {
     const f = this.f;
-    for (const n of ['knartas', 'orchard', 'platform']) if (this.isle(n)) dressIsle(this.game, n);
+    for (const n of ['knartas', 'orchard', 'platform', ...(PLACES164 ? ['mosquibee'] : [])]) if (this.isle(n)) dressIsle(this.game, n);
     this.T('knartas').light?.set(!!f.pp_light);
+    this.T('knartas').boat?.set(!!f.pp_light); this.T('mosquibee').shadow?.set(!!f.pp_beacon);   // (PLACES-164 §13)
     const B = this.T('orchard').beacon, O = this.isle('orchard');
     if (B && O) {
       B.set(!!f.pp_beacon);
@@ -137,7 +139,7 @@ export class IslandPeople extends ChapterBase {
   fitLens() {
     const g = this.game, f = this.f, h = g.hero;
     if (f.pp_light || !f.pp_lens) return;
-    f.pp_light = true; this.applyThings();
+    f.pp_light = true; this.T('knartas').boat?.comeIn(); this.applyThings();   // (PLACES-164 §13: the waiting skiff comes in by the light)
     h.coins += IP_KASHES.light;   // (CLOVER-BALANCE option A: kashes, no longer a clover leaf)
     g.audio.play('coin'); g.hud.toast('a_toast_kashes', { n: IP_KASHES.light }); g.hud.stats?.(h);
     const L = this.T('knartas').light; if (L) g.particles?.burst(L.x, L.y + 3.4, L.z, '#fff0b0', 18, 1.4);
@@ -178,6 +180,8 @@ export class IslandPeople extends ChapterBase {
     const g = this.game, f = this.f, A = g.hero.arms || {};
     const c = (lines, done) => { npc.engage?.(); this.chain(lines.map((l) => (Array.isArray(l) ? l : [id, l])), () => { npc.release?.(); done?.(); }); return true; };
     const plain = () => { const k = this.linesFor(npc); if (!k.length) return false; const n = (npc.talkN = (npc.talkN ?? -1) + 1); return c([k[n % k.length]]); };
+    // (PLACES-164 §12: in the crisis, the clerk's first word a visit, before her complaint)
+    if (PLACES164 && id === 'ot_clerk' && islePhase(this.story) === 'crisis' && !this._resv) { this._resv = true; return c(['ip_ot_clerk_resv', 'ip_ot_clerk_names']); }
     switch (id) {
       case 'kn_quill':
         if (f.pp_light) return c(['ip_quill_after']);
@@ -251,6 +255,13 @@ export class IslandPeople extends ChapterBase {
   // ---------------------------------------------------------------- each frame: the royal honey
   update(dt) {
     const g = this.game, h = g.hero, f = this.f;
+    // (PLACES-164 §12: the lobby's key board and the family's cases follow the island's crisis; "Reserved." once a visit)
+    if (PLACES164) {   // (§13: Knartas' skiff, Mosquibee's shuttle shadow, only while their island is the one here)
+      const here = this.here(), d = dt || 0; this.p164t = (this.p164t || 0) + d;
+      if (here === 'isle_knartas') this.T('knartas').boat?.step(d, this.p164t);
+      if (here === 'isle_mosquibee') this.T('mosquibee').shadow?.step(d, (x, y, z) => g.particles?.burst(x, y, z, '#f0d070', 10, 1.2));
+    }
+    if (PLACES164 && HOTEL.p164) { const inH = g.room?.id === 'otrhotel'; if (inH) HOTEL.p164.setCrisis(islePhase(this.story) === 'crisis'); else this._resv = false; }
     if (!(f.pp_royal > 0) || g.state !== 'play' || g.trans || h.dead) return;
     this.royalT = Math.max(0, (this.royalT || 0) - (dt || 0));
     // (after the ordinary honey: a jar of that is taken first, story/shops.js)

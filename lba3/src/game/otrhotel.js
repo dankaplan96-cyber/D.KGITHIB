@@ -23,6 +23,7 @@ import { stepMat } from '../engine/textures.js';   // (P139a: ?fortstairs=calm)
 import { RoomBuilder } from './interiors.js';
 import { MAT, M, TEX, rbox, plane, cyl, sphere, lathe, canvasTex, jar, railing } from './props.js';
 import { FIT } from './worldfit.js';
+import { PLACES164 } from './places164.js';   // (PLACES-164 §12: the key board full, the waiting family's cases)
 
 export const OTRHOTEL_AT = { x: 9400, z: 0 };
 export const HOTEL = {};
@@ -141,6 +142,34 @@ export function buildOtrHotelRoom(scene, physics) {
     },
   });
   R.npcSpots = HOTEL.npcSpots;
+  // PLACES-164 §12 (the owner's brief; the owner chose the board and the family only): on the back wall behind the desk a
+  // board of room keys. While the island is in its crisis (the evacuation, the council: the Project's lists) every hook
+  // is full under a FULL card, and a local family's cases and a bundle wait by the left stair. Before and after, the
+  // keys hang as a hotel's do, a few gone, and no cases. Set by story/islandpeople.js (setCrisis)
+  if (PLACES164) {
+    const bx = (DX1 + DX2) / 2, bz = BZ + 0.27, by = UH + 2.0, wood = MAT.wood('dark'), brass = GOLD();
+    k.add(rbox(2.0, 1.1, 0.05, 0.02), wood, bx, by, bz);
+    const keys = [], full = new THREE.Group(); full.name = 'p164-hotel-full'; B.group.add(full);
+    for (let r = 0; r < 3; r++) for (let c = 0; c < 8; c++) {
+      const x = bx - 0.84 + c * 0.24, y = by + 0.32 - r * 0.32; k.add(cyl(0.008, 0.008, 0.05, 4), brass, x, y + 0.06, bz + 0.05, 0, { rx: Math.PI / 2 });
+      const key = new THREE.Group(); key.position.set(x, y, bz + 0.06);
+      const bow = new THREE.Mesh(new THREE.TorusGeometry(0.025, 0.007, 4, 10), brass); bow.position.y = 0.02; key.add(bow);
+      const tag = new THREE.Mesh(rbox(0.05, 0.08, 0.008, 0.002), MAT.paint(r % 2 ? '#c84a3a' : '#e8d8a8', 0.6)); tag.position.y = -0.05; key.add(tag);
+      B.group.add(key); keys.push(key);
+    }
+    const card = new THREE.Mesh(plane(0.6, 0.22), MAT.map(canvasTex(192, 72, (c, w, h) => { c.fillStyle = '#f2e6c8'; c.fillRect(0, 0, w, h); c.strokeStyle = '#8a2a20'; c.lineWidth = 4; c.strokeRect(4, 4, w - 8, h - 8); c.fillStyle = '#8a2a20'; c.font = 'bold 40px serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('FULL', w / 2, h / 2 + 2); }), 0.8));
+    card.position.set(bx, by + 0.7, bz + 0.05); full.add(card);
+    // the family's cases and a bundle by the left strip's stair foot (the lower floor, clear of the stair and the lounge)
+    const sx = UX1 + 1.2, sz = 2.6;
+    [[0, 0, 0.62, 0.42, 0.2, '#6a4a8a', 0.1], [0.05, 0.42, 0.5, 0.34, 0.18, '#3a6a5a', -0.15], [0.75, 0, 0.42, 0.3, 0.16, '#8a5a2a', 0.5]].forEach(([dx, dy, w, h, d, col, ry]) => {
+      const m = new THREE.Mesh(rbox(w, h, d, 0.03), MAT.paint(col, 0.6)); m.position.set(sx + dx, dy + h / 2, sz); m.rotation.y = ry; full.add(m);
+      const hd = new THREE.Mesh(new THREE.TorusGeometry(0.06, 0.012, 4, 10, Math.PI), MAT.paint('#2a1a10', 0.5)); hd.position.set(sx + dx, dy + h + 0.005, sz); hd.rotation.y = ry; full.add(hd);
+    });
+    { const b = new THREE.Mesh(sphere(0.22, 8, 6), MAT.cloth('#c8b090', '#a89070')); b.scale.set(1.2, 0.8, 1); b.position.set(sx - 0.5, 0.17, sz + 0.2); full.add(b); }
+    B.col(sx + 0.3, sz, 0.75, 0.3, 0.9, { noStand: true });
+    HOTEL.p164 = { full, keys, setCrisis(on) { full.visible = !!on; keys.forEach((kk, i) => { kk.visible = on || i % 5 !== 2; }); } };
+    HOTEL.p164.setCrisis(false);
+  }
   return { otrhotel: B.finish() };
 }
 

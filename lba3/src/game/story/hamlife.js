@@ -31,7 +31,8 @@ import { headSpot } from '../head613.js';   // (HEAD-SPREAD: an indoor self's sp
 // (ROUNDNEAR-613, KNOWN-613 #3: a round's stop he can't quite reach — Tenpa held 0.58 m off his, by a piece of the room —
 //  no longer holds the round for good: a `near` goto gives up after 1.2 s without progress and the round goes on. `?roundnear613=old`)
 const ROUNDNEAR613 = typeof location === 'undefined' || !/[?&]roundnear613=old\b/.test(location.search);
-import { HamLift } from './hamlift.js';   // (HAMALAYI-238: the rope lift by hand after chapter 6)
+import { HamLift } from './hamlift.js';
+import { PLACES164 } from '../places164.js';   // (PLACES-164 §11: Pim's kite tail on the monastery gate, the wind's way)   // (HAMALAYI-238: the rope lift by hand after chapter 6)
 
 // (PLOT-CONSISTENCY: the expanded campaign's chapters 10-13 come between the council and the network: Lhar goes on mending,
 //  it does not move back into the camp)
@@ -259,12 +260,33 @@ export class HamalayiLife extends ChapterBase {
   applyFlags() { this.apply(true); }
   update(dt) {
     this.lift.update(dt);
+    this.tailStep(dt);
     if ((this._t = (this._t || 0) + dt) < 0.5) return;
     this._t = 0;
     this.apply(false);
   }
+  // PLACES-164 §11 (the owner's brief, the small version): once Pim has his kite back (c6_fuse: he gave the fuse for it),
+  // its tail is tied to the monastery gate's east pillar and streams toward the ridge path, the observatory's way: a
+  // steady pull, the wind read without a word. Nothing to pick up (no prompt); no flag of its own
+  tail164(M) {
+    if (!PLACES164 || !M?.monastery?.gate || !M.group) return;
+    if (this._tailM !== M) {
+      this._tailM = M; const g = new THREE.Group(), segs = [], mats = ['#d84a3a', '#f2d060', '#3a8ad8', '#f2ece0'].map((c) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.8, side: THREE.DoubleSide }));
+      for (let i = 0; i < 8; i++) { const s = new THREE.Mesh(new THREE.PlaneGeometry(0.34, 0.11), mats[i % 4]); g.add(s); segs.push(s); }
+      const G = M.monastery.gate, O = M.observatory?.door || { x: G.x, z: G.z - 40 }, p = new THREE.Vector3(G.x + 2.55, (this.game.physics.groundAt(G.x + 2.55, G.z) || 0) + 2.7, G.z);
+      M.group.updateMatrixWorld(); M.group.worldToLocal(p); g.position.copy(p); g.rotation.y = Math.atan2(O.x - G.x, O.z - G.z) - Math.PI / 2; g.name = 'p164-kite-tail'; M.group.add(g);
+      this._tail = { g, segs };
+    }
+    this._tail.g.visible = !!this.f.c6_fuse;
+  }
+  tailStep(dt) {
+    const T = this._tail; if (!T?.g.visible) return;
+    const t = (this._tt = (this._tt || 0) + dt);
+    T.segs.forEach((s, i) => { s.position.set(0.17 + i * 0.32, -0.06 * i + Math.sin(t * 6 - i * 0.9) * 0.05 * (i / 7), Math.sin(t * 4.3 - i * 0.7) * 0.06 * (i / 7)); s.rotation.x = Math.sin(t * 6 - i * 0.9) * 0.5; });
+  }
   apply(force) {
     const RG = this.RG; if (!RG) return;
+    this.tail164(this.M);
     const ph = this.phase(), key = `${ph}|${this.key()}|${this.f.c6_trip1 ? 1 : 0}${this.f.c6_trip2 ? 1 : 0}${LAST(this.f) ? 1 : 0}`;
     const M = this.M;
     if (!force && key === this._key) return;

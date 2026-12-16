@@ -51,6 +51,8 @@ Object.assign(STR.en, {
   ip_sh_boss: "Madam Orla's back room", ip_sh_lens: "A harbour light's lens",
   ip_ot_clerk_0: 'Welcome to the Imperial Hotel. The machines by the back doors sell a pick-me-up, if you need one.',
   ip_ot_clerk_1: 'The register says three Project engineers, one Mosquibee tourist and a man who measures clouds.',
+  ip_ot_clerk_resv: 'Reserved.',   // (PLACES-164 §12: every key on the board, a family waiting by the stair)
+  ip_ot_clerk_names: "...They didn't give me any names.",
   ip_ot_clerk_crisis: 'The Project booked every room for "visitors from Twinsun". Then cancelled half of them. Nobody tells me anything.',
   ip_ot_clerk_after: 'The rooms are booked by ordinary people again. I prefer ordinary people.',
   ip_ot_guest_0: 'Bzz. First holiday in years. The pool is lovely. The water is too wet for my wings.',

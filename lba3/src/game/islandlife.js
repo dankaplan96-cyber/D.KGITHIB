@@ -33,6 +33,8 @@ import { WATER_FLOOR } from '../engine/physics.js';
 import { otrHotelDoors, otrHotelExit } from './otrhotel.js';
 import { otrBarDoors } from './otrbar.js';
 import { Kit, MAT, rbox, cyl } from './props.js';
+import { skiff as eSkiff } from './props-esmer.js';   // (PLACES-164 §13: the skiff that waits off Knartas' harbour)
+import { PLACES164 } from './places164.js';   // (PLACES-164 §13: Knartas' boat comes in by the light; Mosquibee's shuttle shadow)
 
 const PI = Math.PI;
 const idx = (S, key) => S.chapters.findIndex((c) => c.key === key);
@@ -425,6 +427,22 @@ export function dressIsle(game, name) {
     P.add({ type: 'cyl', x, z, r: 0.18, top: y + 3.2, block: true });
     T.light = { x, z, y, prompt: { x: o.x - 17.3, z: o.z - 20.6 }, set: L.set };
     T.light.x = x; T.light.prompt.y = gy(o.x - 17.3, o.z - 20.6);
+    // PLACES-164 §13 (the owner's brief): a skiff that waited off the harbour's open (west) mouth while the quay light
+    // was dark; once the lens is fitted (pp_light) it comes in by the light, slowly, to a berth inside the basin, and
+    // stays moored there on every later visit. No price, no discount changes; nothing to do with it.
+    // (the moored skiffs' water: the harbour's -0.12, the hull 0.28 under; world = the island's origin + local, as the light)
+    if (PLACES164) {
+      const gp = R.group.position, wy = -0.12 - 0.28 - gp.y, OUT = [-51.5, -27.6], IN = [-36.2, -27.6];
+      const b = eSkiff(grp, 0, wy, 0, PI / 2, '#2f7f86'); b.name = 'p164-knartas-skiff';
+      const B = T.boat = { g: b, run: -1, at(u) { const x = OUT[0] + (IN[0] - OUT[0]) * u, z = OUT[1] + (IN[1] - OUT[1]) * u; b.position.x = o.x + x - gp.x; b.position.z = o.z + z - gp.z; B.u = u; },
+        set(lit) { if (B.run >= 0) return; B.at(lit ? 1 : 0); },
+        comeIn() { if (B.u < 1 && B.run < 0) B.run = 0; },
+        step(dt, t) {
+          if (B.run >= 0) { B.run += dt; const k = Math.min(1, B.run / 11), e = k * k * (3 - 2 * k); B.at(e); if (k >= 1) B.run = -1; }
+          b.position.y = wy + Math.sin(t * 0.9) * (B.u < 1 ? 0.1 : 0.03); b.rotation.z = Math.sin(t * 0.7) * (B.u < 1 ? 0.04 : 0.012);
+        } };
+      B.at(0);
+    }
   } else if (name === 'orchard') {
     // the beacon on the cloud catcher's pole toward the pad (a ball target, 3.4 m up)
     const a = (5 / 6) * PI * 2, r = 4.5, x = o.x + Math.sin(a) * r, z = o.z + Math.cos(a) * r, y = gy(o.x, o.z) + 3.0;
@@ -450,5 +468,23 @@ export function dressIsle(game, name) {
     const B = R.wannie?.chapelDoor; if (B) T.bell = { x: o.x + 38.3, z: o.z + 29.8 - 1.4, y: gy(o.x + 38.3, o.z + 28.4) };
   } else if (name === 'otringal') {
     // (the hotel's machines are the lobby's: otrhotel.js HOTEL.machines)
+  } else if (name === 'mosquibee' && PLACES164) {
+    // PLACES-164 §13 (the owner's brief): a shuttle's shadow now and then. While the beacon on the Orchard is dark it
+    // cuts low over the hives (big and dark, the hives' bees up); once it is lit (pp_beacon) the shuttles swing wide:
+    // a paler shadow along the meadow's far side, the hives left quiet. No craft drawn: the shadow is the sign.
+    const gp = R.group.position, tex = new THREE.CanvasTexture((() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), gr = x.createRadialGradient(32, 32, 4, 32, 32, 31); gr.addColorStop(0, 'rgba(0,0,0,1)'); gr.addColorStop(0.6, 'rgba(0,0,0,0.75)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = gr; x.fillRect(0, 0, 64, 64); return c; })());
+    const sm = new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: 0, depthWrite: false, color: '#20180c' });
+    const sh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-PI / 2), sm); sh.name = 'p164-shuttle-shadow'; sh.scale.set(4.2, 1, 2.2); sh.renderOrder = 2; sh.visible = false; grp.add(sh);
+    const LOW = [[6, -15.5], [42, -16.5]], WIDE = [[2, 6.5], [44, 9.5]];
+    const S = T.shadow = { mesh: sh, wide: false, t: 4, n: 0, set(on) { S.wide = !!on; },
+      step(dt, bees) {
+        S.t += dt; const per = 26, dur = 5, ph = S.t % per;
+        if (ph > dur) { sh.visible = false; S.over = false; return; }
+        const k = ph / dur, L = S.wide ? WIDE : LOW, lx = L[0][0] + (L[1][0] - L[0][0]) * k, lz = L[0][1] + (L[1][1] - L[0][1]) * k, x = o.x + lx, z = o.z + lz;
+        sh.visible = true; sh.position.set(x - gp.x, gy(x, z) + 0.06 - gp.y, z - gp.z); sh.rotation.y = Math.atan2(-(L[1][1] - L[0][1]), L[1][0] - L[0][0]);
+        const s = S.wide ? 0.8 : 1.25; sh.scale.set(4.2 * s, 1, 2.2 * s); sm.opacity = Math.min(1, Math.sin(k * PI) * 1.6) * (S.wide ? 0.22 : 0.42);
+        // (low over the hives: the bees up from the nearest hive as it passes; wide: none)
+        if (!S.wide && bees && !S.over && Math.hypot(lx - 27.3, lz + 11.4) < 6) { S.over = true; bees(o.x + 27.3, gy(o.x + 27.3, o.z - 11.4) + 1.2, o.z - 11.4); }
+      } };
   }
 }
