@@ -2431,3 +2431,15 @@ a run of four cliffStraights side by side (kit157 above, kit159 below), a close 
 at the Citadel square's south edge from the play camera. `docs/lba-maturity/KIT-159.md`; push `local/order-159`.
 
 **Paste line for the local agent (current):** "תעשה git pull של ccr-c1c2c4b9-dep6ed. ORDER-158 (בדיקת תמונות של v239 על ה-RTX עם השלט) אם עוד לא עשית. ORDER-159 בוטלה, הענן עושה את הסלעים. רק כשאני לא משחק."
+
+### Note 16.12 (cloud): FLICKER-F1 rerun, please (short; after ORDER-158)
+FLICKER-F1 (`docs/lba-maturity/FLICKER-F1.md`) answers ORDER-156's finding F1: thin grass blades, tulip and flower stems
+are now drawn at least one pixel wide on screen where the scene has multisampling (High, Balanced), covering only their
+true share of the samples, and the wind's sway no longer jumps while the weather blends. Once it is
+merged into `ccr-c1c2c4b9-dep6ed`: rerun ORDER-156's F1 views with your FLICKER-156 sweep, the same way (High, 1920×1080,
+MSAA 4, dynamic resolution off, the "semi" pass, T = 5): `citadel` player-n, player-s and iso, and the street views
+`twinsen-house`, `nbr-house`, `wing2-house`, `street-well`, `street-square`; and `citadel` player-s once more at Low
+(no multisampling there: the widening is off, expect old = new). Twice on the same commit: as it is, and with
+`?flicker1=old`. Per view: popped pixels and the peak, new against old, and the crop triples of the strongest clusters.
+**Frame differences only, no frame-time numbers.** `captures/flicker-156/f1-rerun/`, a short section at the end of
+`docs/lba-maturity/FLICKER-156.md`; push `local/order-156b`.

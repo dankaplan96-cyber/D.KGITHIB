@@ -46,6 +46,10 @@ export function warmShadowPrograms(R, target, scene, camera, at, mayCast = () =>
     // (instanced and batched meshes always: the regions' tree and rock tiles swap casting between their detailed and
     //  coarse instances with distance, kit.js setLod, both drawn with the same material)
     if (!o.castShadow && !o.isInstancedMesh && !o.isBatchedMesh && !mayCast(o)) return;
+    // (FLICKER-F1: the grass's and flowers' pools never cast, with their own material or a plain one, so no kind from
+    //  them: their materials' alpha to coverage would make a depth kind no frame draws, and a plain copy a main-pass
+    //  program no frame draws. Before, their kind fell in with others')
+    if (o.material.userData?.thin && !o.castShadow) return;
     add(o, o.material);
     // (the same caster drawn with a plain material: a region's tree tile casting through its stand-in, kit.js shadowOnly)
     if (o.isInstancedMesh || o.isBatchedMesh) add(o, plainLike(o.material));

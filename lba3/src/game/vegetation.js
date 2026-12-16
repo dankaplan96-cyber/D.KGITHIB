@@ -6,6 +6,25 @@ import * as THREE from 'three';
 import { sculptRigid } from '../engine/sculpt.js';
 import { rng } from '../engine/math.js';
 
+// FLICKER-F1 (docs/lba-maturity/FLICKER-F1.md; FLICKER-156 F1): grass blades, tulip and flower stems made for the world's
+// grass and flower pools (`thin`: world.js; the props', Zeelich's and the other kits' copies stay as they were) carry `aThin`, each
+// vertex's offset from its blade's or stem's centre line (xyz, in the geometry's space) and, for a flat blade, its side
+// (w: -1 / +1; 0 for a round stem or leaf). world.js sway() widens them on screen to at least a pixel where they are
+// thinner, so a swaying blade's sliver no longer lights a pixel for one frame and drops it the next. `?flicker1=old`: no
+// attribute, the geometry as before.
+export const FLICKER1 = typeof location === 'undefined' || !/[?&]flicker1=old\b/.test(location.search);
+// a round part's aThin: the offset of each vertex from the part's own y axis (made before the part is moved), carried
+// through the part's scale and turn (a direction: not its move)
+function roundThin(g, ...steps) {
+  const p = g.attributes.position, a = new Float32Array(p.count * 4);
+  for (let i = 0; i < p.count; i++) { a[i * 4] = p.getX(i); a[i * 4 + 2] = p.getZ(i); }
+  const v = new THREE.Vector3(), m = new THREE.Matrix3();
+  for (const M of steps) { m.setFromMatrix4(M); for (let i = 0; i < p.count; i++) { v.set(a[i * 4], a[i * 4 + 1], a[i * 4 + 2]).applyMatrix3(m); a[i * 4] = v.x; a[i * 4 + 1] = v.y; a[i * 4 + 2] = v.z; } }
+  g.setAttribute('aThin', new THREE.Float32BufferAttribute(a, 4));
+  return g;
+}
+const noThin = (g) => { g.setAttribute('aThin', new THREE.Float32BufferAttribute(new Float32Array(g.attributes.position.count * 4), 4)); return g; };
+
 const leafy = (amp, f) => (x, y, z) => (Math.sin(x * f) * Math.sin(y * f * 1.1 + 1.3) * Math.sin(z * f * 0.9 + 2.1)) * amp;
 
 function trunk(P, h, r0, r1, seed) {
@@ -141,9 +160,9 @@ export function rockGeometry(seed = 1, lod = 0) {
 }
 
 // A clump of curved, tapered grass blades (root dark, tips light) for instancing
-export function grassClumpGeometry(seed = 1, blades = 9) {
+export function grassClumpGeometry(seed = 1, blades = 9, thin = false) {
   const r = rng(seed);
-  const pos = [], col = [], idx = [];
+  const pos = [], col = [], idx = [], thinA = [], withThin = thin && FLICKER1;
   // (warm, toward the lawns' olive; R6: root and tip nearer the ground's tone, so tufts don't speckle the lawns dark
   // and light)
   const root = new THREE.Color('#527d31'), tip = new THREE.Color('#98b65a');
@@ -158,6 +177,7 @@ export function grassClumpGeometry(seed = 1, blades = 9) {
       const t = k / SEG, y = h * t, bend = lean * h * t * t, ww = w * (1 - t * 0.92);
       for (const s of [-1, 1]) {
         pos.push(ox + dx * bend + px * ww * s, y, oz + dz * bend + pz * ww * s);
+        thinA.push(px * ww * s, 0, pz * ww * s, s);   // (FLICKER-F1: from the blade's centre line, and which side)
         c.copy(root).lerp(tip, t * (0.7 + r() * 0.3));
         col.push(c.r, c.g, c.b);
       }
@@ -167,6 +187,7 @@ export function grassClumpGeometry(seed = 1, blades = 9) {
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  if (withThin) g.setAttribute('aThin', new THREE.Float32BufferAttribute(thinA, 4));
   g.setIndex(idx);
   g.computeVertexNormals();
   // grass lit like the ground beneath it rather than like thin cards
@@ -180,12 +201,14 @@ export function grassClumpGeometry(seed = 1, blades = 9) {
 // Small wild flower: a thin stem with a five-petal head
 // A tulip for the flower beds (LBA2's Citadel has dense beds of red, yellow and blue tulips): a taller
 // stem, two blade leaves and a cup of three petals, big enough to read at the game camera's distance.
-export function tulipGeometry(petal = '#e8343a') {
-  const parts = [], cols = [];
-  const stem = new THREE.CylinderGeometry(0.011, 0.014, 0.44, 4); stem.translate(0, 0.22, 0);
+export function tulipGeometry(petal = '#e8343a', thin = false) {
+  const parts = [], cols = [], withThin = thin && FLICKER1;
+  const stem = new THREE.CylinderGeometry(0.011, 0.014, 0.44, 4); if (withThin) roundThin(stem); stem.translate(0, 0.22, 0);
   parts.push([stem, '#3f7d2e']);
   for (const s of [1, -1]) {
-    const leaf = new THREE.ConeGeometry(0.035, 0.3, 3); leaf.scale(1, 1, 0.3);
+    const leaf = new THREE.ConeGeometry(0.035, 0.3, 3);
+    if (withThin) roundThin(leaf, new THREE.Matrix4().makeScale(1, 1, 0.3), new THREE.Matrix4().makeRotationZ(s * 0.35));
+    leaf.scale(1, 1, 0.3);
     leaf.rotateZ(s * 0.35); leaf.translate(s * 0.045, 0.14, 0);
     parts.push([leaf, '#4c8f34']);
   }
@@ -193,6 +216,7 @@ export function tulipGeometry(petal = '#e8343a') {
     const a = (i / 3) * Math.PI * 2;
     const pet = new THREE.SphereGeometry(0.05, 5, 3, 0, Math.PI * 2, 0, Math.PI * 0.75); pet.scale(0.75, 1.25, 0.55); // (thousands of them: few triangles)
     pet.rotateY(a); pet.translate(Math.cos(a) * 0.022, 0.48, Math.sin(a) * 0.022);
+    if (withThin) noThin(pet);   // (a petal is not thin: as it was)
     parts.push([pet, petal]);
   }
   const geos = parts.map(([g, col]) => {
@@ -210,16 +234,19 @@ export function tulipGeometry(petal = '#e8343a') {
   return merged;
 }
 
-export function flowerGeometry(petal = '#ffffff') {
-  const stem = new THREE.CylinderGeometry(0.008, 0.01, 0.36, 4); stem.translate(0, 0.18, 0);
+export function flowerGeometry(petal = '#ffffff', thin = false) {
+  const withThin = thin && FLICKER1;
+  const stem = new THREE.CylinderGeometry(0.008, 0.01, 0.36, 4); if (withThin) roundThin(stem); stem.translate(0, 0.18, 0);
   const parts = [stem];
   for (let i = 0; i < 5; i++) {
     const p = new THREE.SphereGeometry(0.035, 6, 4); p.scale(1, 0.35, 0.6);
     const a = (i / 5) * Math.PI * 2;
     p.translate(Math.cos(a) * 0.035, 0.37, Math.sin(a) * 0.035);
+    if (withThin) noThin(p);
     parts.push(p);
   }
   const heart = new THREE.SphereGeometry(0.022, 6, 4); heart.translate(0, 0.38, 0);
+  if (withThin) noThin(heart);
   parts.push(heart);
   // colours: stem green, petals white (tinted per instance), heart yellow
   const cols = [];
@@ -234,17 +261,20 @@ export function flowerGeometry(petal = '#ffffff') {
 }
 
 function mergeGeos(list) {
-  const pos = [], nor = [], idx = [];
+  const pos = [], nor = [], idx = [], thin = [];
+  const withThin = list.some((g) => g.attributes.aThin);   // (FLICKER-F1: the parts' aThin, carried)
   let off = 0;
   for (const g of list) {
     const gi = g.index ? g.index.array : [...Array(g.attributes.position.count).keys()];
     pos.push(...g.attributes.position.array); nor.push(...g.attributes.normal.array);
+    if (withThin) thin.push(...(g.attributes.aThin?.array ?? new Float32Array(g.attributes.position.count * 4)));
     for (const i of gi) idx.push(i + off);
     off += g.attributes.position.count;
   }
   const m = new THREE.BufferGeometry();
   m.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   m.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+  if (withThin) m.setAttribute('aThin', new THREE.Float32BufferAttribute(thin, 4));
   m.setIndex(idx);
   return m;
 }
