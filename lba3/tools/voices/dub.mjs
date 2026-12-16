@@ -761,7 +761,9 @@ async function dub(args, chs) {
   //  lines with no file yet, not the ones made again for a new voice or model; the order: lines with no file first,
   //  then by priority(): the main cast's story lines, the other story lines, the side lines by tier)
   const except = args.except ? new Set(String(args.except).split(',')) : new Set();
-  const todo = todoOf(L, C, M).filter((e) => (!only || only.has(e.key) || only.has(e.name) || only.has(e.speaker)) && !(e.tier > tier) && !except.has(e.speaker) && !(args.missing && hasFile(M, e)))
+  // (NBPACE-1612: --redo renders the --only lines again even when their file is current, and --nofit keeps them at the
+  //  voice's own speed: no faster retry for a film slot they overrun; for a line whose film plays it at its own length)
+  const todo = (args.redo && only ? L.filter((e) => voiceOf(C, e.speaker) && (only.has(e.key) || only.has(e.name))) : todoOf(L, C, M)).filter((e) => (!only || only.has(e.key) || only.has(e.name) || only.has(e.speaker)) && !(e.tier > tier) && !except.has(e.speaker) && !(args.missing && hasFile(M, e)))
     .map((e, i) => ({ e, i, p: priority(e, M) })).sort((a, b) => a.p - b.p || a.i - b.i).map((x) => x.e);
   const est = todo.reduce((s, e) => s + ttsText(e.words).length, 0);
   console.log(`to render: ${todo.length} lines, about ${est} characters (budget ${budget})`);
@@ -795,7 +797,7 @@ async function dub(args, chs) {
       writeFileSync(f, buf);
       meas = measure(f);
       made = speed;
-      const room = e.slot ? e.slot.room - 0.1 : Infinity;
+      const room = e.slot && !args.nofit ? e.slot.room - 0.1 : Infinity;
       if (pass === 0 && meas.e > room && speed < 1.15 && sent + words.length <= budget) { speed = Math.min(1.15, +(speed * Math.min(1.15, (meas.e / room) * 1.02)).toFixed(3)); continue; }
       break;
     }

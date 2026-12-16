@@ -29,6 +29,7 @@ import { DP4 } from './desertpolish4.js';   // (DESERT-POLISH-4: Port Ludo's two
 import { CLUTTER613 } from './clutter613.js';   // (CLUTTER-613 part 2: `?clutter613=old`)
 import { NOTCH613 } from './notch613.js';   // (NOTCH-613: a piece slid along its wall to close a slot narrower than him)
 import { ROOMS161, buildHaciendaBar } from './rooms161.js';   // (ROOMS-161: the Hacienda's bar at LBA2's size; ?rooms161=old the café below)
+import { buildKeshBar161 } from './rooms161b.js';   // (ROOMS-161b: Brosk's house, LBA2's bar by the beach at its size)
 import { buildKesh4, buildHouseS40 } from './rooms161c.js';   // (ROOMS-161c: two of Port Ludo's houses at LBA2's size)
 const PORT_LUDO_DOORS = new Set(['kesh-house0', 'kesh-house4', 'house s40']);
 
@@ -334,6 +335,7 @@ const trialKit = () => (TK ||= new Kit(new THREE.Group()));   // (a trial plan's
 // ---------------------------------------------------------------- the room
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 function build(rid, scene, physics) {
+  if (ROOMS161 && rid === 'ih_kesh_house0') return buildKeshBar161(scene, physics, { at: IHOME_AT[rid], reg: IH });   // (ROOMS-161b)
   const door = DOOR[rid], spec = IHOMES[door], seed = [...rid].reduce((s, c) => s * 31 + c.charCodeAt(0) | 0, 7) >>> 0, r = rng(seed);
   const S = styleOf(door, r), dims = SIZE[door] || { w: 5, d: 5 };
   // the room inside the building's walls: its depth runs away from the door (x), its width along the front (z)

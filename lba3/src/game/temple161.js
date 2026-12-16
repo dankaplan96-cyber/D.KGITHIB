@@ -16,8 +16,8 @@
 //   bu_craft  S114, the craft inside: consoles, seats, a suit, the crystal door; out by its stairs
 //   bu_well   S127, under Temple-Park's well: a square shaft, a pit in the middle: the pit drops into S10 (LBA2's only
 //             way out); our rope back up to the park as well
-// The walls on the camera's side are cut round his sight line (lba1room.js cutPatch: the cells near the line from his
-// body to the camera, a screen-door dither), as LBA1's and LBA2's interiors do.
+// The walls on the camera's side of him are cut down to a clean low wall under a stone top, whole cells at a time (the
+// cutaway below), as LBA2's interiors take away the bricks in front of the hero.
 //
 // CONTRACT (as temple.js's and bu70.js's: dig.js, story/bu70.js, desertlife.js, lba1places.js read these)
 //   buildTemple161(scene, physics) → { buhall, butemple, bu_ship, bu_craft, bu_well };  buildTemple161Side → the last three
@@ -31,30 +31,95 @@
 import * as THREE from 'three';
 import { RoomBuilder, glowSprite } from './interiors.js';
 import { MAT, rbox, plane, cyl, sphere, torus, lathe, canvasTex, cargoCrate, barrel, chest } from './props.js';
-import { cutPatch } from './lba1room.js';
 import { planGrid, reach, CELL, LAYER, T161_AT, T161_GRID } from './temple161plan.js';
 import { friezeTex, reliefTex } from './temple.js';
 import { paintRoomBoard, lathe2 } from './bu70.js';
 import './text/temple161.js';
 
-const WALL_UP = 2.7, YBOT = -1.5, STUB = 0.45;
+const WALL_UP = 2.7, YBOT = -1.5, KNEE = 0.45;
 
-// the foreground cut (as LBA2's interiors; the coordinator's note, 16.12): everything of the room's own stone between
-// him and the camera — on the camera's side of him, in a wedge widening toward the camera — is cut level STUB over his
-// feet, walls, raised floors, pillars and doorways alike, so the halls in front of him read as a plan of floor paths.
-// The cut section is capped: the solids draw both faces, and a back face (seen only where the front was cut away) is
-// painted the flat colour of cut stone. A screen-door dither at the wedge's edges. After lba1room.js's sight cut (its
-// uniforms uCutE: his chest, uCutC: the camera; its lba1Bayer); uLow = (on, half-width at him, widening a metre out, -)
-const LOW_FRAG = `uniform vec4 uLow;
-float t161Low() {
-  if (uLow.x < 0.5) return 0.0;
-  vec2 V = uCutC.xz - uCutE.xz; float L = length(V); if (L < 0.01) return 0.0; V /= L;
-  vec2 d = vCutW.xz - uCutE.xz; float t = dot(d, V), r = abs(d.x * V.y - d.y * V.x), R = uLow.y + uLow.z * max(t, 0.0);
-  return smoothstep(-0.2, 0.7, t) * (1.0 - smoothstep(R, R + 2.5, r)) * step(uCutE.y - 1.0 + ${STUB.toFixed(2)}, vCutW.y);
+// ---- the cutaway (the coordinator's notes, 16.12; as LBA2's interiors take away the bricks in front of the hero): every
+// cell on the camera's side of him (the camera looks from +x +z: cells whose i + j is his or more) shows its walls only
+// as a clean low wall, KNEE over the floor beside it, under a stone top. The masonry between the halls and the
+// unreachable raised blocks (the plan's wall tops) count as walls; the floors he walks on are never cut; the pillars
+// are cut KNEE over their own floor. Whole cells, so the cuts run along the cells' edges in straight lines, never
+// dithered; each cell's low height is its own (uT161K), so a wall run is cut the same along its length.
+// How: the low walls' tops and the faces between two walls cut to different heights are real geometry, built with the
+// room and shown only while their cell is cut (modes 2, 3); everything else loses what is over its cell's low height.
+// The room's own faces carry their cell (aT161: i + 1, j + 1), so a face's edge on a cell's corner is never read as the
+// cell beside it; the pieces set on them (plinths, friezes, quoins, niches) read it from where they are.
+// uT161 = (his cell's i + j, -, on, -); uT161O: the grid's corner; uT161K: per cell r = the low height / 12.75 (1:
+// never cut), g = the floor / 12.75. Modes: 0 masonry and floors, 1 pillars (over their own floor), 2 the low tops, 3
+// the faces between
+const CUT_V = ['attribute vec2 aT161; varying vec3 vT161W; varying vec3 vT161N; varying vec2 vT161A;\n', '\nvT161W = (modelMatrix * vec4(transformed, 1.0)).xyz; vT161N = normalize(mat3(modelMatrix) * normal); vT161A = aT161;'];
+const cutF = (NI, NJ, mode) => `uniform vec4 uT161; uniform vec3 uT161O; uniform sampler2D uT161K; varying vec3 vT161W; varying vec3 vT161N; varying vec2 vT161A;
+vec2 t161C(vec3 p) { return floor((p.xz - uT161O.xz) / ${CELL.toFixed(4)}); }
+vec2 t161A() { return floor(vT161A - 0.5); }   // (the face's own cell, rounded: interpolated, 0 came as -0.000001)
+bool t161In(vec2 c) { return uT161.z > 0.5 && c.x + c.y > uT161.x - 0.5; }
+float t161H(vec2 c) {
+  if (c.x < 0.0 || c.y < 0.0 || c.x > ${NI - 1}.5 || c.y > ${NJ - 1}.5 || !t161In(c)) return 1e4;
+  vec4 t = texture2D(uT161K, (c + 0.5) / vec2(${NI}.0, ${NJ}.0));
+  ${mode === 1 ? 'return t.g * 12.75 + ' + KNEE.toFixed(2) + ';' : 'return t.r > 0.998 ? 1e4 : t.r * 12.75;'}
+}
+float t161R(vec2 c) { return c.x < 0.0 || c.y < 0.0 || c.x > ${NI - 1}.5 || c.y > ${NJ - 1}.5 ? 1.0 : texture2D(uT161K, (c + 0.5) / vec2(${NI}.0, ${NJ}.0)).r; }
+// (a piece on a floor just outside a wall's cell, a quoin, a frieze or a niche proud of its face: its wall's height
+//  within 0.3 m)
+float t161P(vec3 p) {
+  vec2 c = t161C(p), f = (p.xz - uT161O.xz) / ${CELL.toFixed(4)} - c; float h = t161H(c), w = 0.3 / ${CELL.toFixed(4)};
+  ${mode === 1 ? '' : `if (h > 1e3 && t161R(c) > 0.998) {
+    vec2 s = vec2(f.x < w ? -1.0 : (f.x > 1.0 - w ? 1.0 : 0.0), f.y < w ? -1.0 : (f.y > 1.0 - w ? 1.0 : 0.0));
+    if (s.x != 0.0) h = min(h, t161H(c + vec2(s.x, 0.0))); if (s.y != 0.0) h = min(h, t161H(c + vec2(0.0, s.y))); if (s.x != 0.0 && s.y != 0.0) h = min(h, t161H(c + s));
+  }`}
+  return h;
 }
 `;
-const LOW_APPLY = '\n{ if (t161Low() > lba1Bayer(gl_FragCoord.xy + 2.0)) discard; }';
-const LOW_CAP = '\nif (!gl_FrontFacing) gl_FragColor = vec4(0.05, 0.042, 0.036, 1.0);';
+const cutDiscard = (mode) => '\n' + (mode === 2 ? 'if (!t161In(vT161A.x > 0.5 ? t161A() : t161C(vT161W))) discard;'
+  : mode === 3 ? '{ vec2 a = t161A(), b = a + floor(vT161N.xz + 0.5); float ha = t161H(a); if (!t161In(b) || vT161W.y > ha + 0.002 || ha < t161H(b) + 0.1) discard; }'
+  : mode === 1 ? 'if (vT161W.y > t161P(vT161W) + 0.002) discard;'
+  : 'if (vT161W.y > (vT161A.x > 0.5 ? t161H(t161A()) : t161P(vT161W - vT161N * 0.05)) + 0.002) discard;') + '\n';
+function cutaway(m, U, NI, NJ, mode = 0) {
+  const prev = m.onBeforeCompile, prevKey = m.customProgramCacheKey;
+  m.onBeforeCompile = (sh, r) => {
+    if (prev !== THREE.Material.prototype.onBeforeCompile) prev.call(m, sh, r);
+    Object.assign(sh.uniforms, U);
+    sh.vertexShader = CUT_V[0] + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>' + CUT_V[1]);
+    sh.fragmentShader = cutF(NI, NJ, mode) + sh.fragmentShader.replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>' + cutDiscard(mode));
+  };
+  m.customProgramCacheKey = () => `t161cut${mode}|${NI}x${NJ}|` + (prevKey !== THREE.Material.prototype.customProgramCacheKey ? prevKey.call(m) : '');
+  // (its shadow: the sun's shadow pass draws the same cut, or the walls taken away still shade the floor in front)
+  const d = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
+  d.onBeforeCompile = (sh) => {
+    Object.assign(sh.uniforms, U);
+    sh.vertexShader = CUT_V[0] + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>' + CUT_V[1]);
+    sh.fragmentShader = cutF(NI, NJ, mode) + sh.fragmentShader.replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>' + cutDiscard(mode));
+  };
+  d.customProgramCacheKey = () => `t161depth${mode}|${NI}x${NJ}`;
+  // (the low tops and the faces between cast none: a knee-high ledge's shadow is not worth a pass, and theirs showed
+  //  as hairlines)
+  if (mode >= 2) m.userData.noShadow = true; else m.userData.t161Depth = d;
+  return m;
+}
+// a value given at a mass's edge cells (-1 elsewhere) spread into the mass: first along the rows, each run between two
+// edges taking one of theirs (pick: Math.min or Math.max) whole, then along the columns, then to whatever is left; so
+// where two values meet, they meet along a row or a column (a straight line in the picture), not on a diagonal stair
+function spread(arr, ok, pick, NI, NJ) {
+  for (const [outer, inner, at] of [[NJ, NI, (r, s) => [s, r]], [NI, NJ, (r, s) => [r, s]]]) {
+    for (let r = 0; r < outer; r++) {
+      let s = 0;
+      while (s < inner) {
+        const [i, j] = at(r, s);
+        if (!ok(i, j) || arr[j * NI + i] >= 0) { s++; continue; }
+        let e = s; while (e < inner) { const [x, z] = at(r, e); if (!ok(x, z) || arr[z * NI + x] >= 0) break; e++; }
+        const vals = [];
+        for (const t of [s - 1, e]) { if (t < 0 || t >= inner) continue; const [x, z] = at(r, t); if (ok(x, z) && arr[z * NI + x] >= 0) vals.push(arr[z * NI + x]); }
+        if (vals.length) { const v = vals.reduce((p, q) => pick(p, q)); for (let t = s; t < e; t++) { const [x, z] = at(r, t); arr[z * NI + x] = v; } }
+        s = e + 1;
+      }
+    }
+  }
+  let q = []; for (let n = 0; n < NI * NJ; n++) if (arr[n] >= 0) q.push(n);
+  while (q.length) { const nq = []; for (const n of q) { const i = n % NI, j = (n / NI) | 0; for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { if (!ok(i + a, j + b)) continue; const m = (j + b) * NI + i + a; if (arr[m] < 0) { arr[m] = arr[n]; nq.push(m); } } } q = nq; }
+}
 // the cells in greedy rectangles of one key (null: none)
 function rects(NI, NJ, key) {
   const used = new Uint8Array(NI * NJ), out = [];
@@ -142,69 +207,171 @@ function gridRoom(B, room, o = {}) {
   const isF = (i, j) => { const h = v(i, j); return h >= 0 && !wall(h, i, j); };
   const Y = (i, j) => Math.max(0, v(Math.floor(i), Math.floor(j))) * LAYER;
   const W = (i, j) => ({ x: B.cx + X(i), z: B.cz + Z(j) });
-  // the sight cut's uniforms, the room's own; its materials cloned from the shared ones
-  const U = { uCutE: { value: new THREE.Vector3() }, uCutC: { value: new THREE.Vector3() }, uCutP: { value: new THREE.Vector4(0, 2.2, 3.2, -0.6) },
-    uCutO: { value: new THREE.Vector3(B.cx + X(0), 0, B.cz + Z(0)) }, uCutS: { value: new THREE.Vector2(CELL, LAYER) }, uCutRooms: { value: new Float32Array(24) },
-    uLow: { value: new THREE.Vector4(o.low === false ? 0 : 1, o.lowR ?? 2.6, o.lowW ?? 0.5, 0) } };
-  R.lowU = U.uLow;   // (the foreground cut's switch: tests and pictures may turn it off)
-  const cutM = (m) => { const c = m.clone(); delete c.userData.vcKey; cutPatch(c, U, { dither: true }); c.userData.cutK.value = 1; return c; };
-  // (the foreground cut on top of the sight cut: the parts of walls, pillars and doorways over their stubs)
-  const lowM = (m) => { const c = cutM(m), prev = c.onBeforeCompile, prevKey = c.customProgramCacheKey;
-    c.side = THREE.DoubleSide; c.shadowSide = THREE.FrontSide;
-    c.onBeforeCompile = (sh, r) => { prev.call(c, sh, r); sh.uniforms.uLow = U.uLow; sh.fragmentShader = sh.fragmentShader.replace('void main', LOW_FRAG + 'void main').replace('#include <alphatest_fragment>', '#include <alphatest_fragment>' + LOW_APPLY).replace('#include <dithering_fragment>', '#include <dithering_fragment>' + LOW_CAP); };
-    c.customProgramCacheKey = () => 't161low|' + prevKey.call(c); return c; };
-  const plainM = (m) => { const c = m.clone(); delete c.userData.vcKey; return c; };
+  // ---- which floors are walls: the blocks he can never stand on, standing well over the floor beside them (the plan's
+  // wall tops); the rest he walks or could
+  const comp = new Int32Array(NI * NJ).fill(-1), sizes = [];
+  for (let j = 0; j < NJ; j++) for (let i = 0; i < NI; i++) {
+    if (!isF(i, j) || comp[j * NI + i] >= 0) continue;
+    const id = sizes.length, q = [[i, j]]; comp[j * NI + i] = id; let n = 0;
+    while (q.length) { const [a, b] = q.pop(); n++; for (const [da, db] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const x = a + da, z = b + db; if (!isF(x, z) || comp[z * NI + x] >= 0 || Math.abs(H[z][x] - H[b][a]) > 1) continue; comp[z * NI + x] = id; q.push([x, z]); } }
+    sizes.push(n);
+  }
+  const mainC = sizes.indexOf(Math.max(...sizes));
+  const nearMain = (i, j, r) => { let m = -1; for (let b = -r; b <= r; b++) for (let a = -r; a <= r; a++) { const x = i + a, z = j + b; if (isF(x, z) && comp[z * NI + x] === mainC) m = Math.max(m, H[z][x] * LAYER); } return m; };
+  const tall = new Uint8Array(NI * NJ);
+  for (let j = 0; j < NJ; j++) for (let i = 0; i < NI; i++) if (isF(i, j) && comp[j * NI + i] !== mainC) { const m = nearMain(i, j, 2); if (m >= 0 && H[j][i] * LAYER > m + 1.2) tall[j * NI + i] = 1; }
+  const isD = (i, j) => i >= 0 && j >= 0 && i < NI && j < NJ && (v(i, j) < 0 || isW(i, j));
+  const cuts = (i, j) => isD(i, j) || (i >= 0 && j >= 0 && i < NI && j < NJ && tall[j * NI + i] === 1);
+  // each wall's low height: KNEE over the highest floor (not a wall top) beside it; spread to the cells far from one
+  const lowOf = new Float32Array(NI * NJ).fill(-1);
+  const nearF = (i, j, r) => { let m = -1; for (let b = -r; b <= r; b++) for (let a = -r; a <= r; a++) { const x = i + a, z = j + b; if (isF(x, z) && !tall[z * NI + x]) m = Math.max(m, H[z][x] * LAYER); } return m; };
+  for (let j = 0; j < NJ; j++) for (let i = 0; i < NI; i++) if (cuts(i, j)) { const m = nearF(i, j, 1); if (m >= 0) lowOf[j * NI + i] = m + KNEE; }
+  spread(lowOf, cuts, Math.min, NI, NJ);
+  const KT = new Uint8Array(NI * NJ * 4);
+  for (let n = 0; n < NI * NJ; n++) { const i = n % NI, j = (n / NI) | 0; KT[n * 4] = cuts(i, j) && lowOf[n] >= 0 ? Math.min(254, Math.round(lowOf[n] / 0.05)) : 255; KT[n * 4 + 1] = Math.min(255, Math.round(Math.max(0, v(i, j)) * LAYER / 0.05)); KT[n * 4 + 3] = 255; }
+  const ktex = new THREE.DataTexture(KT, NI, NJ, THREE.RGBAFormat); ktex.magFilter = ktex.minFilter = THREE.NearestFilter; ktex.needsUpdate = true;
+  // the cutaway's uniforms, the room's own (its materials cloned from the shared ones): see the cutaway above
+  const U = { uT161: { value: new THREE.Vector4(-1e6, 0, o.cutaway === false ? 0 : 1, 0) }, uT161O: { value: new THREE.Vector3(B.cx + X(0), 0, B.cz + Z(0)) }, uT161K: { value: ktex } };
+  // (out of the draw batches: a batch draws its pieces with a folded twin of their material, without the cut)
+  const cutM = (m, mode = 0) => { const c = m.clone(); delete c.userData.vcKey; delete c.userData.twin; delete c.userData.batchSafe; c.userData.noBatch = true; cutaway(c, U, NI, NJ, mode); return c; };
+  // (the Kit's meshes of the cut materials take their cut shadow when it flushes: before the shadow batches are made)
+  { const flush = k.flush.bind(k); k.flush = (...a) => { const r = flush(...a); B.group.traverse((o) => { if (o.isMesh && o.material?.userData?.t161Depth) o.customDepthMaterial = o.material.userData.t161Depth; }); return r; }; }
   const ft = friezeTex(); ft.wrapS = THREE.RepeatWrapping;
-  const M = { floor: lowM(o.floor || MAT.stone('grey', 3)), wall: lowM(o.wall || MAT.stone('slate', 2)), cap: lowM(o.cap || MAT.stone('sand', 1)),
-    trim: cutM(o.trim || MAT.rubble('slate')), frieze: lowM(MAT.map(ft, 0.9)), dark: lowM(MAT.flat('#07060a', 0.95)), post: lowM(o.post || MAT.stone('sand', 1)),
-    capLo: plainM(o.cap || MAT.stone('sand', 1)), pillar: lowM(MAT.rubble('slate')) };
-  // floors: a column per rectangle of one height, down into the dark; a brick each to stand on
-  for (const r of rects(NI, NJ, (i, j) => (isF(i, j) ? H[j][i] : null))) {
-    const top = r.k * LAYER, w = r.w * CELL, d = r.h * CELL, cx = X(r.i + r.w / 2), cz = Z(r.j + r.h / 2);
-    k.add(new THREE.BoxGeometry(w, top - YBOT, d), M.floor, cx, (top + YBOT) / 2, cz);
+  const stoneCap = o.cap || MAT.stone('sand', 1), capM = cutM(stoneCap);
+  const M = { floor: cutM(o.floor || MAT.stone('grey', 3)), wall: cutM(o.wall || MAT.stone('slate', 2)), cap: capM,
+    plinth: cutM(o.trim || MAT.stone('grey', 1)), trimCap: capM, frieze: cutM(MAT.map(ft, 0.9)), dark: cutM(MAT.flat('#07060a', 0.95)), lowTop: cutM(stoneCap, 2), section: cutM(o.wall || MAT.stone('slate', 2), 3), sectionF: cutM(o.floor || MAT.stone('grey', 3), 3), post: o.post ? cutM(o.post) : capM,
+    capLo: capM, pillar: cutM(o.post || stoneCap, 1), quoin: cutM(o.post || stoneCap) };
+  // floors: a column per rectangle of one height, down into the dark; a brick each to stand on (the wall tops: a stone
+  // cap round their edge)
+  for (const r of rects(NI, NJ, (i, j) => (isF(i, j) ? H[j][i] + (tall[j * NI + i] ? '|' + lowOf[j * NI + i].toFixed(2) : '') : null))) {
+    const top = parseInt(r.k) * LAYER, w = r.w * CELL, d = r.h * CELL, cx = X(r.i + r.w / 2), cz = Z(r.j + r.h / 2);
     B.col(cx, cz, w / 2 + 0.06, d / 2 + 0.06, top, { seeThrough: true });
   }
-  // walls: drawn up to WALL_UP over the highest floor within two cells (the rest is dark over them); solid to their top
+  // ---- the masonry: the walls and the solid between the halls (the plan's void) are one mass, the halls cut out of
+  // it, so the room reads as a cutaway model with no dark holes. Each cell's top: WALL_UP over the highest floor within
+  // two cells (a wall's own height if lower); cells further from any floor take their nearest neighbour's.
   const capOf = new Float32Array(NI * NJ).fill(-1);
+  const near = (i, j, r) => { let m = -1; for (let b = -r; b <= r; b++) for (let a = -r; a <= r; a++) if (isF(i + a, j + b)) m = Math.max(m, H[j + b][i + a] * LAYER); return m; };
   for (let j = 0; j < NJ; j++) for (let i = 0; i < NI; i++) {
-    if (!isW(i, j)) continue;
-    let m = -1; for (let b = -2; b <= 2; b++) for (let a = -2; a <= 2; a++) if (isF(i + a, j + b)) m = Math.max(m, H[j + b][i + a] * LAYER);
-    capOf[j * NI + i] = m < 0 ? -1 : Math.min(H[j][i] * LAYER, m + WALL_UP);
+    if (!isD(i, j)) continue;
+    const m2 = near(i, j, 2);
+    if (m2 >= 0) capOf[j * NI + i] = isW(i, j) ? Math.min(H[j][i] * LAYER, m2 + WALL_UP) : m2 + WALL_UP;
   }
+  spread(capOf, isD, Math.max, NI, NJ);
+  for (let n = 0; n < NI * NJ; n++) if (lowOf[n] > capOf[n] && isD(n % NI, (n / NI) | 0)) { lowOf[n] = capOf[n]; KT[n * 4] = Math.min(254, Math.round(capOf[n] / 0.05)); }
   const cap = (i, j) => capOf[j * NI + i];
-  for (const r of rects(NI, NJ, (i, j) => (isW(i, j) && cap(i, j) >= 0 ? cap(i, j).toFixed(2) : null))) {
-    const top = +r.k, w = r.w * CELL, d = r.h * CELL, cx = X(r.i + r.w / 2), cz = Z(r.j + r.h / 2);
-    k.add(new THREE.BoxGeometry(w, top - YBOT, d), M.wall, cx, (top + YBOT) / 2, cz);
-    k.add(new THREE.BoxGeometry(w + 0.03, 0.1, d + 0.03), M.cap, cx, top - 0.04, cz);
+  // the floors and the masonry drawn as one surface over the grid (no faces inside, none on top of another: the
+  // cutaway's back faces are the solid's own insides): the tops (floors, the masonry's stone caps), and the sides down
+  // to the lower neighbour (the masonry's: brick under a cap course; the wall tops' brick; the floors' own stone)
+  {
+    const hgt = (i, j) => (isF(i, j) ? H[j][i] * LAYER : isD(i, j) && cap(i, j) >= 0 ? cap(i, j) : YBOT);
+    const buf = new Map(), quad = (mat, p, n, i, j) => {
+      let a = buf.get(mat); if (!a) buf.set(mat, (a = { p: [], n: [], c: [] }));
+      // (each quad 4 mm wider each way along the ground: where a run's faces or tops meet on a T, no crack of light)
+      const cx = (p[0][0] + p[2][0]) / 2, cz = (p[0][2] + p[2][2]) / 2;
+      p = p.map(([x, y, z]) => [x + (n[0] ? 0 : Math.sign(x - cx) * 0.004), y, z + (n[2] ? 0 : Math.sign(z - cz) * 0.004)]);
+      const [p0, p1, p2, p3] = p, e1 = [p1[0] - p0[0], p1[1] - p0[1], p1[2] - p0[2]], e2 = [p2[0] - p0[0], p2[1] - p0[1], p2[2] - p0[2]];
+      const cr = [e1[1] * e2[2] - e1[2] * e2[1], e1[2] * e2[0] - e1[0] * e2[2], e1[0] * e2[1] - e1[1] * e2[0]], ok = cr[0] * n[0] + cr[1] * n[1] + cr[2] * n[2] > 0;
+      for (const q of ok ? [p0, p1, p2, p0, p2, p3] : [p0, p2, p1, p0, p3, p2]) { a.p.push(...q); a.n.push(...n); a.c.push(i + 1, j + 1); }
+    };
+    // the tops, a quad a cell (each knows its cell)
+    for (let j = 0; j < NJ; j++) for (let i = 0; i < NI; i++) {
+      if (!(isF(i, j) || (isD(i, j) && cap(i, j) >= 0))) continue;
+      const y = hgt(i, j), x0 = X(i), x1 = X(i + 1), z0 = Z(j), z1 = Z(j + 1);
+      quad(isF(i, j) ? M.floor : M.cap, [[x0, y, z0], [x1, y, z0], [x1, y, z1], [x0, y, z1]], [0, 1, 0], i, j);
+    }
+    for (let j = 0; j < NJ; j++) for (let i = 0; i < NI; i++) {
+      const own = isF(i, j) || (isD(i, j) && cap(i, j) >= 0); if (!own) continue;
+      const h = hgt(i, j), D = isD(i, j), side = D || tall[j * NI + i] ? M.wall : M.floor;
+      for (const [a, b, nx, nz] of [[1, 0, 1, 0], [-1, 0, -1, 0], [0, 1, 0, 1], [0, -1, 0, -1]]) {
+        const nh = hgt(i + a, j + b); if (nh >= h - 0.001) continue;
+        // the edge's two corners, on the side toward the neighbour
+        const ex = a > 0 ? X(i + 1) : a < 0 ? X(i) : null, ez = b > 0 ? Z(j + 1) : b < 0 ? Z(j) : null;
+        const c0 = ex != null ? [ex, Z(j)] : [X(i), ez], c1 = ex != null ? [ex, Z(j + 1)] : [X(i + 1), ez];
+        const band = (y0, y1, mat) => quad(mat, [[c0[0], y0, c0[1]], [c1[0], y0, c1[1]], [c1[0], y1, c1[1]], [c0[0], y1, c0[1]]], [nx, 0, nz], i, j);
+        if (D && h - nh > 0.3) { band(nh, h - 0.16, side); band(h - 0.16, h, M.cap); } else band(nh, h, side);
+      }
+      // the cutaway's own: this cell's faces toward a neighbouring wall cut lower than it stands (shown only while
+      // that wall is cut, and up to this cell's own low height while this one is too)
+      for (const [a, b, nx, nz] of [[1, 0, 1, 0], [-1, 0, -1, 0], [0, 1, 0, 1], [0, -1, 0, -1]]) {
+        if (!cuts(i + a, j + b)) continue;
+        const nlo = lowOf[(j + b) * NI + i + a], top = Math.min(h, hgt(i + a, j + b)); if (nlo < 0 || nlo >= top - 0.1) continue;
+        const ex = a > 0 ? X(i + 1) : a < 0 ? X(i) : null, ez = b > 0 ? Z(j + 1) : b < 0 ? Z(j) : null;
+        const c0 = ex != null ? [ex, Z(j)] : [X(i), ez], c1 = ex != null ? [ex, Z(j + 1)] : [X(i + 1), ez];
+        quad(D || tall[j * NI + i] ? M.section : M.sectionF, [[c0[0], nlo, c0[1]], [c1[0], nlo, c1[1]], [c1[0], top, c1[1]], [c0[0], top, c0[1]]], [nx, 0, nz], i, j);
+      }
+      // its low top (shown only while it is cut)
+      const lo = lowOf[j * NI + i];
+      if (cuts(i, j) && lo >= 0 && lo < h - 0.01) quad(M.lowTop, [[X(i), lo, Z(j)], [X(i + 1), lo, Z(j)], [X(i + 1), lo, Z(j + 1)], [X(i), lo, Z(j + 1)]], [0, 1, 0], i, j);
+    }
+    // one mesh a material, its own (not the Kit's: the cell of each face rides along), the UVs as the Kit's tiling
+    for (const [mat, a] of buf) {
+      const g = new THREE.BufferGeometry(), t = mat.userData.tile || 1, uv = [];
+      for (let q = 0; q < a.p.length; q += 3) {
+        const [x, y, z] = [a.p[q], a.p[q + 1], a.p[q + 2]], [nx, ny] = [a.n[q], a.n[q + 1]];
+        if (ny) uv.push(x / t, -z / t); else if (nx) uv.push(z / t, y / t); else uv.push(x / t, y / t);
+      }
+      g.setAttribute('position', new THREE.Float32BufferAttribute(a.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(a.n, 3));
+      g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setAttribute('aT161', new THREE.Float32BufferAttribute(a.c, 2));
+      if (mat.vertexColors) g.setAttribute('color', new THREE.Float32BufferAttribute(new Array(a.p.length).fill(1), 3));
+      const me = new THREE.Mesh(g, mat); me.castShadow = !mat.userData.noShadow; me.receiveShadow = true;
+      if (mat.userData.t161Depth) me.customDepthMaterial = mat.userData.t161Depth;
+      B.group.add(me);
+    }
   }
   for (const r of rects(NI, NJ, (i, j) => (isW(i, j) ? H[j][i] : null))) B.col(X(r.i + r.w / 2), Z(r.j + r.h / 2), r.w * CELL / 2, r.h * CELL / 2, r.k * LAYER, { noStand: true, seeThrough: true });
-  // the dark between the halls: solid, never walked into; a black floor far under it all
+  // the solid between the halls: never walked into; a black floor far under it all
   for (const r of rects(NI, NJ, (i, j) => (v(i, j) < 0 ? 1 : null))) B.col(X(r.i + r.w / 2), Z(r.j + r.h / 2), r.w * CELL / 2, r.h * CELL / 2, 40, { noStand: true, seeThrough: true, noBall: true });
   const SX = NI * CELL / 2, SZ = NJ * CELL / 2;
   for (const [x, z, hw, hd] of [[0, -SZ - 1, SX + 2, 1], [0, SZ + 1, SX + 2, 1], [-SX - 1, 0, 1, SZ + 2], [SX + 1, 0, 1, SZ + 2]]) B.col(x, z, hw, hd, 40, { noStand: true, seeThrough: true, noBall: true });
   k.add(new THREE.PlaneGeometry(NI * CELL + 30, NJ * CELL + 30), MAT.flat('#050407', 1), 0, YBOT - 0.02, 0, 0, { rx: -Math.PI / 2 });
-  // the faces the camera sees (+x, +z): the friezes' band of arches and a rough dado over the floor beside them
-  const band = (L, x, y, z, ry) => {
-    if (L < 2.0) return;
-    const g = new THREE.PlaneGeometry(L, 0.9), uv = g.attributes.uv; for (let n = 0; n < uv.count; n++) uv.setX(n, uv.getX(n) * L / 3.6); g.userData.keepUV = true;
-    k.add(g, M.frieze, x, y + 1.95, z, ry);
-    k.add(new THREE.BoxGeometry(L + 0.3, 0.55, 0.06), M.trim, x, y + 0.27, z, ry);
-  };
-  for (const [face, A, Bn] of [['s', NJ, NI], ['e', NI, NJ]]) {
-    for (let a = 0; a < A; a++) {
-      let run = null;
-      for (let b = 0; b <= Bn; b++) {
-        const [i, j, fi, fj] = face === 's' ? [b, a, b, a + 1] : [a, b, a + 1, b];
-        const ok = b < Bn && isW(i, j) && isF(fi, fj) && cap(i, j) >= H[fj][fi] * LAYER + 2.3, fv = ok ? H[fj][fi] : null;
-        if (run && fv !== run.v) {
-          const L = (b - run.b0) * CELL - 0.3, m = (run.b0 + b) / 2, y = run.v * LAYER;
-          if (face === 's') band(L, X(m), y, Z(a + 1) + 0.035, 0); else band(L, X(a + 1) + 0.035, y, Z(m), Math.PI / 2);
-          run = null;
+  // ---- the finishing on the faces the camera sees (+x, +z): a plinth course along every foot; on the tall runs the
+  // friezes' band of arches over a cap moulding, a niche every few metres; quoins up the outer corners
+  const faceRun = (test, emit) => {
+    for (const [f, A, Bn] of [['s', NJ, NI], ['e', NI, NJ]]) {
+      for (let a = 0; a < A; a++) {
+        let run = null;
+        for (let b = 0; b <= Bn; b++) {
+          const [i, j, fi, fj] = f === 's' ? [b, a, b, a + 1] : [a, b, a + 1, b];
+          const kk = b < Bn ? test(i, j, fi, fj) : null;
+          if (run && kk !== run.k) { emit(f, a, run.b0, b, run.k); run = null; }
+          if (kk != null && !run) run = { b0: b, k: kk };
         }
-        if (ok && !run) run = { b0: b, v: fv };
       }
     }
+  };
+  const along = (f, a, b0, b1, off = 0.035) => { const m = (b0 + b1) / 2; return f === 's' ? { x: X(m), z: Z(a + 1) + off, ry: 0 } : { x: X(a + 1) + off, z: Z(m), ry: Math.PI / 2 }; };
+  faceRun((i, j, fi, fj) => (isD(i, j) && isF(fi, fj) && cap(i, j) >= H[fj][fi] * LAYER + 0.4 ? H[fj][fi] : null), (f, a, b0, b1, kk) => {
+    const p = along(f, a, b0, b1, 0.05); k.add(rbox((b1 - b0) * CELL, 0.34, 0.1, 0.02), M.plinth, p.x, kk * LAYER + 0.17, p.z, p.ry);
+  });
+  faceRun((i, j, fi, fj) => (isD(i, j) && isF(fi, fj) && cap(i, j) >= H[fj][fi] * LAYER + 2.3 ? H[fj][fi] : null), (f, a, b0, b1, hh) => {
+    const y = hh * LAYER, L = (b1 - b0) * CELL - 0.3, p = along(f, a, b0, b1);
+    if (L < 1.5) return;
+    const g = new THREE.PlaneGeometry(L, 0.9), uv = g.attributes.uv; for (let n = 0; n < uv.count; n++) uv.setX(n, uv.getX(n) * L / 3.6); g.userData.keepUV = true;
+    k.add(g, M.frieze, p.x, y + 1.95, p.z, p.ry);
+    k.add(rbox(L + 0.2, 0.12, 0.1, 0.02), M.trimCap, p.x, y + 1.44, p.z, p.ry);
+  });
+  let nn = 0;
+  for (let j = 1; j < NJ - 1; j++) for (let i = 1; i < NI - 1; i++) {
+    for (const f of ['s', 'e']) {
+      const [fi, fj, si, sj] = f === 's' ? [i, j + 1, 1, 0] : [i + 1, j, 0, 1];
+      const ok = (a, b, c, d) => isD(a, b) && isF(c, d) && H[d][c] === H[fj][fi] && cap(a, b) >= H[fj][fi] * LAYER + 2.3;
+      if (!ok(i, j, fi, fj) || !ok(i - si, j - sj, fi - si, fj - sj) || !ok(i + si, j + sj, fi + si, fj + sj) || ((f === 's' ? i : j) % 6) !== 3) continue;
+      const y = H[fj][fi] * LAYER, x = f === 's' ? X(i + 0.5) : X(i + 1) + 0.04, z = f === 's' ? Z(j + 1) + 0.04 : Z(j + 0.5), ry = f === 's' ? 0 : Math.PI / 2;
+      k.at(x, y, z, ry, () => {
+        k.add(plane(0.62, 0.86), M.dark, 0, 0.9, 0.005);
+        for (const s of [-1, 1]) k.add(rbox(0.14, 1.0, 0.12, 0.02), M.trimCap, s * 0.38, 0.9, 0.04);
+        k.add(rbox(0.98, 0.14, 0.14, 0.02), M.trimCap, 0, 1.44, 0.05); k.add(rbox(0.9, 0.08, 0.2, 0.02), M.trimCap, 0, 0.44, 0.08);
+        if (nn++ % 2 === 0) k.add(lathe2(), urnM(), 0, 0.48, 0.02, 0, { sx: 0.3, sy: 0.3, sz: 0.3 });
+      });
+    }
+    // quoins at the outer corners the camera sees
+    if (isD(i, j) && isF(i + 1, j) && isF(i, j + 1)) {
+      const f0 = Math.max(H[j][i + 1], H[j + 1][i]) * LAYER, top = cap(i, j), cx = X(i + 1), cz = Z(j + 1);
+      for (let y = f0 + 0.36, n = 0; y < top - 0.25; y += 0.42, n++) { const a = n % 2 ? 0.46 : 0.3, c = n % 2 ? 0.3 : 0.46; k.add(rbox(a, 0.36, c, 0.03), M.quoin, cx - a / 2 + 0.04, y + 0.18, cz - c / 2 + 0.04); }
+    }
   }
+  R.cutU = U;   // (tests and pictures: R.cutU.uT161.value.z = 0 turns the cutaway off)
   R.bounds = [{ x0: B.cx - SX, x1: B.cx + SX, z0: B.cz - SZ, z1: B.cz + SZ }];
   R.surface = 'stone'; R.music = 'cave'; R.cave = true; R.reads = [];
 
@@ -270,7 +437,11 @@ function gridRoom(B, room, o = {}) {
       for (let j = off, row = 0; j < NJ - 2; j += step, row++) for (let i = off + (row % 2 ? Math.floor(step / 2) : 0); i < NI - 2; i += step) {
         if (!isF(i, j) || !flat(i, j, 2)) continue;
         const kind = kinds[n++ % kinds.length], x = i + 0.5, z = j + 0.5;
-        if (kind === 'pillar') { const h = Math.min(pillarH, Math.max(3.2, (o.pillarTop ?? 99) - Y(x, z))); T.put(x, z, 0, (kk) => { kk.add(pillarGeo(h), M.pillar, 0, 0, 0); }, 0.7, h); }
+        if (kind === 'pillar') {   // (in its band: cut to a drum under a cap when in front of him)
+          const h = Math.min(pillarH, Math.max(3.2, (o.pillarTop ?? 99) - Y(x, z))), y = Y(x, z);
+          k.add(pillarGeo(h), M.pillar, X(x), y, Z(z)); k.add(cyl(0.6, 0.6, 0.02, 12), M.lowTop, X(x), y + KNEE - 0.01, Z(z));
+          B.ccol(X(x), Z(z), 0.7, y + h, { noStand: true }); reserve(x, z, 0);
+        }
         else if (kind === 'mush') T.put(x, z, (n * 1.7) % 6.28, (kk) => mushroom(kk, 0.9 + (n % 3) * 0.12), 0.45, 1.9);
         else if (kind === 'urn') { T.put(x - 0.3, z, 0, (kk) => kk.add(lathe2(), urnM(), 0, 0, 0), 0.36, 1.5); T.put(x + 0.45, z + 0.35, 0, (kk) => kk.add(lathe2(), urnM(), 0, 0, 0, 0, { sx: 0.8, sy: 0.8, sz: 0.8 }), 0.3, 1.2); }
         else if (kind === 'brazier') T.brazier(x, z);
@@ -301,7 +472,7 @@ function gridRoom(B, room, o = {}) {
     x.fillStyle = bg; x.fillRect(0, 0, w, h); x.strokeStyle = ink; x.lineWidth = 6; x.strokeRect(5, 5, w - 10, h - 10);
     x.fillStyle = ink; let fs = 36; do { x.font = `bold ${fs}px sans-serif`; fs -= 2; } while (x.measureText(text).width > w - 28 && fs > 14); x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(text, w / 2, h / 2 + 2);
   }), 0.85)), SIGNS.get(text + bg));
-  const rust = MAT.flat('#6e4a32', 0.85), ropeM = MAT.flat('#a83a2a', 0.75), flagM = MAT.flat('#e8762a', 0.6), dustM = MAT.map(canvasTex(128, 128, (x, w, h) => { const g = x.createRadialGradient(w / 2, h / 2, 4, w / 2, h / 2, w / 2); g.addColorStop(0, 'rgba(176,164,140,0.55)'); g.addColorStop(1, 'rgba(176,164,140,0)'); x.fillStyle = g; x.fillRect(0, 0, w, h); for (let n = 0; n < 60; n++) { x.fillStyle = 'rgba(120,110,96,0.35)'; x.fillRect((n * 37) % w, (n * 53) % h, 2, 2); } }), 1, { transparent: true, depthWrite: false });
+  const rust = MAT.flat('#6e4a32', 0.85), ropeM = MAT.flat('#a83a2a', 0.75), flagM = MAT.flat('#e8762a', 0.6);
   Object.assign(T, {
     rust,
     // the nearest cell to (i, j), within rad, that he can walk to, flat and free r cells round, clear of the doors
@@ -343,8 +514,7 @@ function gridRoom(B, room, o = {}) {
       B.col(X(i + 0.55), Z(j + 0.55), 1.05, 1.05, Y(i, j) + 0.9, { noStand: true }); reserve(i + 0.5, j + 0.5, 2);
     },
     // the rest, read from the plan: ropes on brass posts along the drops beside the old tour paths; in the halls he
-    // cannot walk (still choked), heaps of fallen stone; in others the Project's survey stakes and strings; dust where
-    // nobody has walked (o.dust)
+    // cannot walk (still choked), heaps of fallen stone; in others the Project's survey stakes and strings; (dust dropped: its blotches read as smudges)
     years({ ropes = true, rubble = true, stakes = true, dust = 0 } = {}) {
       const s = R.spawn, main = reach(G, Math.floor((s.x - B.cx) / CELL + NI / 2), Math.floor((s.z - B.cz) / CELL + NJ / 2));
       const M2 = (i, j) => i >= 0 && j >= 0 && i < NI && j < NJ && main[j * NI + i];
@@ -378,11 +548,6 @@ function gridRoom(B, room, o = {}) {
         }
         else if (stakes) for (let p = 0; p < cells.length; p += 9) { const [a, b] = cells[p], x = X(a + 0.5), z = Z(b + 0.5), y = Y(a, b); k.add(cyl(0.025, 0.03, 0.9, 4), MAT.wood('pale'), x, y + 0.45, z); k.add(plane(0.22, 0.14), flagM, x + 0.11, y + 0.82, z); }
       }
-      // dust and a few dropped things where nobody has walked for years
-      if (dust) for (let j = 2; j < NJ - 2; j += 3) for (let i = 2 + (j % 2); i < NI - 2; i += 4) {
-        if (!M2(i, j) || busy[j * NI + i] || ((i * 31 + j * 17) % 7) > dust) continue;
-        k.add(plane(1.3 + (i % 3) * 0.3, 0.9 + (j % 2) * 0.4), dustM, X(i + 0.5), Y(i, j) + 0.012, Z(j + 0.5), (i * j) % 3, { rx: -Math.PI / 2 });
-      }
     },
   });
   // the lights: a few lamps, each frame moved to the lamp spots nearest him (a big room lit where he is)
@@ -392,8 +557,9 @@ function gridRoom(B, room, o = {}) {
   R.updaters.push((dt) => {
     const Gm = globalThis.game; if (!Gm?.hero || Gm.room !== R) return;
     const h = Gm.hero.pos, cam = Gm.camera;
-    U.uCutE.value.set(h.x, h.y + 1.0, h.z); U.uCutP.value.x = h.y + 0.1;
-    if (cam?.position) U.uCutC.value.copy(cam.position);
+    // (the cutaway: his cell's i + j, held until he is well into the next diagonal, so it does not flicker on an edge)
+    const ci = (h.x - B.cx) / CELL + NI / 2, cj = (h.z - B.cz) / CELL + NJ / 2, cu = U.uT161.value;
+    if (Math.abs(ci + cj - 1 - cu.x) > 0.75) cu.x = Math.floor(ci) + Math.floor(cj);
     if ((tl -= dt || 0.016) > 0) return;
     tl = 0.5;
     const lx = h.x - B.cx, lz = h.z - B.cz, ly = h.y;
@@ -594,7 +760,7 @@ function buildDown(scene, physics) {
   T.put(8.5, 45.5, 0, basin, 0.75, 0.6); T.reserve(8.5, 45.5, 2);
   // ---- twelve years later: shut since LBA2, reached again only by BU-70's cut; the Project's lamps on cables from the
   // cut to the relief Ilka and Dallan study and on toward the steel doors; a scaffold and tarped crates by the cut; the
-  // far halls still choked or only staked; dust where nobody has walked
+  // far halls still choked or only staked
   T.near(9.5, 4.5, (i, j) => T.sign(i, j, 0, 'KEEP TO THE LAMPS', '#e8762a', '#2a1a10'), 3);
   T.near(3.5, 5.5, (i, j) => T.crates(i, j, 4, true), 3, 2);
   T.near(12.5, 8.5, (i, j) => T.scaffold(i, j, 0), 4, 2);
@@ -655,7 +821,7 @@ function buildShipHall(scene, physics) {
   let s = 0; for (const [i, j] of [[45.5, 46.5], [46.6, 46.8], [45.8, 47.7], [58.5, 50.5], [59.5, 51.4], [40.5, 57.5], [52.5, 44.5], [47.5, 22.5], [55.5, 17.5], [56.4, 18.2]]) stack(i, j, s++);
   for (const [i, j] of [[49.5, 46.5], [50.4, 47.1], [61.5, 44.5], [61.5, 45.4], [38.5, 29.5], [39.4, 29.8]]) T.put(i, j, 0, (kk) => barrel(kk, { r: 0.36, h: 0.95, pal: 'dark' }), 0.4, 0.95);
   T.put(61.5, 61.5, -0.3, (kk) => chest(kk, { w: 1.0, d: 0.6, h: 0.7, pal: 'dark', band: MAT.iron() }), 0.6, 0.7); T.read('bu161_safe', 60.2, 60.4, 1.1);
-  // ---- twelve years later: nobody since LBA2's crew left: thick dust, a tarp over the stores, the Esmers' old tools
+  // ---- twelve years later: nobody since LBA2's crew left: a tarp over the stores, the Esmers' old tools
   // left on their rack by the pad, a spanner dropped by the bridge's foot
   T.near(50.5, 30.5, (i, j) => T.crates(i, j, 4, true), 4, 2);
   T.near(21.0, 22.0, (i, j) => T.put(i, j, Math.PI / 2, (kk) => {
@@ -700,7 +866,7 @@ function buildCraft(scene, physics) {
   T.put(14.8, 6.0, 0, (kk) => { kk.add(cyl(0.22, 0.2, 0.7, 10), MAT.steel(), 0, 0.35, 0); kk.add(cyl(0.24, 0.24, 0.05, 10), MAT.iron(), 0, 0.72, 0); }, 0.25, 0.75);
   T.put(8.0, 14.9, 0, (kk) => { kk.add(rbox(1.0, 1.2, 0.3, 0.03), MAT.wood('dark'), 0, 0.6, 0); for (let n = 0; n < 3; n++) kk.add(rbox(0.8, 0.02, 0.2, 0.005), MAT.paper('#f2ead2', '#4a4a5a', 'lines'), 0, 0.35 + n * 0.35, 0.05, 0, { rx: -0.4 }); }, 0.45, 1.2);
   for (const [i, j] of [[8, 8], [8, 12], [12, 8], [12, 12]]) T.lamp(i, j, '#d8e8ff');
-  T.years({ ropes: false, rubble: false, stakes: false, dust: 3 });   // (twelve years later: dust on the deck, the cactus dried, some of the panel's lights dead)
+  T.years({ ropes: false, rubble: false, stakes: false, dust: 3 });   // (twelve years later: the cactus dried, some of the panel's lights dead)
   T.finish();
   return B.finish();
 }
@@ -722,7 +888,7 @@ function buildWell(scene, physics) {
   T.read('bu161_pit', 4.5, 2.4, 0.9);
   // spikes round the shaft, the mushroom figures and the kash pots in the corners
   [[4.5, 2.5], [2.5, 4.5], [6.5, 4.5], [4.5, 6.5]].forEach(([i, j], n) => T.trap(i, j, n));   // (marked, half boarded since the tours)
-  // twelve years later: the old ladder fallen beside the new rope, dust
+  // twelve years later: the old ladder fallen beside the new rope
   T.at(5.0, 7.4, 0.15, (kk) => { for (const s of [-1, 1]) kk.add(rbox(2.6, 0.06, 0.06, 0.01), MAT.wood('grey'), 0, 0.05, s * 0.22); for (let n = 0; n < 5; n++) if (n !== 2) kk.add(rbox(0.06, 0.04, 0.5, 0.01), MAT.wood('grey'), -1.0 + n * 0.5, 0.08, 0); });
   for (const [i, j] of [[6.5, 1.5], [1.5, 6.5], [6.5, 6.5]]) T.put(i, j, (i + j) * 0.7, (kk) => mushroom(kk, 0.8), 0.4, 1.6);
   for (const [i, j] of [[5.4, 1.3], [1.3, 5.4], [5.6, 6.7]]) T.put(i, j, 0, (kk) => kk.add(lathe2(), urnM(), 0, 0, 0, 0, { sx: 0.6, sy: 0.6, sz: 0.6 }), 0.24, 0.9);
