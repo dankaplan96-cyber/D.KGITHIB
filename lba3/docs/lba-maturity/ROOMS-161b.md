@@ -1,7 +1,7 @@
 # ROOMS-161b: rooms under 20 % of the original, rebuilt at the original's size (ORDER-161 step 3)
 
 Source: `docs/lba-maturity/REF-160.md` and `captures/ref-160/plan_N.png`. Code: `src/game/rooms161b.js` (new); hooks of a
-line or two in `interiors.js` (office), `roomlife.js` (the office's rounds). Switch: `?rooms161=old` gives today's rooms
+line or two in `interiors.js` (office), `roomlife.js` (the office's rounds), `ihomes.js` (Brosk's house). Switch: `?rooms161=old` gives today's rooms
 exactly (shared with ROOMS-161). Our own art only: each room's existing materials and prop kit; nothing from LBA1/LBA2.
 Test: `tests/rooms161b.mjs` (short). Pictures: `captures/rooms-161/<room>/` (RTX 4060 Chromium, High, 1920 × 1080; the
 original's plan beside each sheet).
@@ -60,3 +60,50 @@ a save on the new floor loads there (tested).
 Suites that might be affected (not run: short tests only): chapter1, ch1416-polish, puzzles206, exp-throttle,
 interior-life, deadends89, doors613, stuck237, wall512-jump, world-consistency, shops, camera-doors, room-cutaway,
 playthrough 05 and 12b (the office's floor, Gilbert's and Mira's spots, the hatch and the map moved).
+
+## ih_kesh_house0: Brosk's house in Kesh (LBA2 scene 39, the bar by the beach)
+
+| | ours before | LBA2 | ours now |
+|---|---|---|---|
+| floor | 4.5 × 5.7 m | 13.0 × 18.2 m | 13.0 × 18.2 m |
+| plan | one room, five pieces by the planner | bar counter along the north wall, three booths on the far side, two long tables, crates in a corner | the same, mirrored east–west |
+
+Mirrored because every Kesh house has its door in the room's left far wall (ihomes.js) and LBA2's door is in the
+other long side: mirrored, the door stays where ours is and the counter stays on the door's side of the room, the booths
+across from it, as in the plan. The plan's full walls between the booths are low dividers here (they are nearer the
+camera than the booths behind them). Wall height 3.4 m.
+
+Doors:
+- the door in the west wall's middle ↔ Kesh (`ih_kesh_house0-out`, the house's door outside), both ways (tested)
+- inside: the way behind the counter at its east end, between it and the first booth's wall, as in the plan
+
+Concerns:
+- size: pass. The plan's floor exactly; the counter 6.7 m long, the booths 4.3 m deep; beside Twinsen a public room, not
+  a home.
+- not empty: pass. The counter (scales, the day's book, a tray of figs, jars), shelves of goods behind it, the bar's
+  bottles on the top shelf, two stools; Brosk's table, chairs, chest and lamp in the first booth; jars of dates and oil
+  on the second booth's bench and table; sacks and baskets in the third; the two long tables with the bar's stools upside
+  down and baskets of dates; crates and the tally board in the corner; water jars, a net, plants, rugs, three lamps.
+  Weak: the open floor between the door and the long tables is bare (it is bare in the plan too: the walk-in space).
+- likeness to the plan: pass (mirrored). Counter along the north from the door's wall with the strip behind it, three
+  booths with benches and a table each, the first one walled from the counter, two long tables out from the booths'
+  ends, the crate block in the corner on the door's side, windows in the north wall.
+- ways in/out: pass. Door both ways (tested); every part walked (tested); no wall nearer the camera than Twinsen stands
+  higher than 1.15 m, so nothing is cut.
+
+People: Dela (the existing keeper, `ih_dela`) behind the counter; LBA2's clerk, painter and spy are not added (no new
+characters). The room's two looks: its own (`ih_kesh_house0`, "Jars of dates and oil…") at the jars booth, its kind's
+(`ihk_sacks`) at the sacks.
+
+Twelve years later: the beach bar closed; Brosk, the island's trader, keeps his trade in it: the bar counter is his
+trade counter with Dela behind it, the bar's bottles still on the top shelf, the booths' benches hold jars and sacks,
+the drinkers' long tables are his display tables with the bar's stools upside down on one, and the BEACH BAR board is
+still over the door with BROSK — DATES · OIL · GRAIN nailed across it.
+
+Old saves: a save on the old room's open floor (its spawn) loads there; one where the old counter stood (a long table
+now) loads at the spawn (tested).
+
+Suites that might be affected (not run): desert-bar, desert-break, desert-polish4 and music-places (they name this room),
+isles-bar, clutter613, notch613-rim, isles204; playthrough segment 08 (Kesh), deadends89, stuck237, world-consistency.
+Known: desert-polish4 D1 checks the keeper within 4.5 m of the room's centre on each axis (the old room's size); Dela
+stands 7.9 m north of the centre now, behind the counter, so D1 is expected to fail there until its box follows the room.

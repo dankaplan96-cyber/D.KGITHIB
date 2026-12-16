@@ -25,7 +25,7 @@ import { RoomBuilder } from './interiors.js';
 import { ROOMS161 } from './rooms161.js';
 import { Kit, MAT, rbox, plane, cyl, sphere, torus, lathe, canvasTex } from './props.js';
 import * as P from './props.js';
-import { goodsShelf, boxStack } from './roomdress.js';
+import { goodsShelf, boxStack, sackPile, basket } from './roomdress.js';
 import { CP16 } from './ch1416polish.js';
 
 export { ROOMS161 };
@@ -461,4 +461,118 @@ export function office161Rounds(rounds, floors) {
   if (M) M.stops = [M.stops[0], { id: 'plant', ...s(26.2, 33.2, { a: Math.atan2(0.7, 0.7) }), act: 'potting', dur: [6, 9] }, { id: 'board', ...s(23.3, 22.95, { a: Math.PI }), act: 'stand', dur: [5, 8], gest: ['nod'] }];
   const [x0, z0] = loc(O.D[0] + 0.25, O.D[1] + 0.25), [x1, z1] = loc(O.E[2] - 0.25, O.E[3] - 0.25);
   floors.office = { x0, x1, z0, z1, y: 0 };
+}
+
+// ================================================================ Brosk's house in Kesh (LBA2's bar by the beach, scene 39)
+// S39's plan (REF-160 plan_39; floor 13.0 × 18.3 m): the bar counter along the north wall from the door's side, the
+// barman's strip behind it, three booths along the far side (benches against the wall, a table in each), the first one
+// closed from the counter by a wall; two big tables standing out from the booths' ends; a block of crates in the corner
+// by the door's wall; the door in the middle of the long side. Ours: the door is in the room's left far wall, as every
+// Kesh house's (ihomes.js), so the plan is mirrored east–west: the door's long side is our west wall, the booths our east
+// side (low dividers there: they are nearer the camera than the booths).
+// Twelve years on: the beach bar closed; Brosk, the island's trader, keeps his trade in it (text/ihomes.js: "Brosk keeps
+// his trade at home"). The bar counter is his trade counter (Dela behind it, the old bottles still on the top shelf), the
+// booths' benches hold jars of dates and oil and the sacks, the drinkers' big tables are his display tables (the bar's
+// stools upside down on one), his own table in the first booth; the BEACH BAR board is still over the door, the house's
+// new board nailed across it.
+//   buildKeshBar161(scene, physics, { at, reg }) → { ih_kesh_house0: R }   (ihomes.js build, with the switch on)
+export const KESHBAR161 = { W: 13.0, D: 18.2, H: 3.4, doorZ: 0 };
+export function buildKeshBar161(scene, physics, { at, reg }) {
+  const id = 'ih_kesh_house0', { W, D, H, doorZ } = KESHBAR161;
+  const B = new RoomBuilder(scene, physics, id, at.x, at.z), R = B.room, k = B.k;
+  R.view = 12; R.follow = 0.8; R.music = 'desert_in'; R.surface = 'wood';
+  const LX = -W / 2, RX = W / 2, BZ = -D / 2, FZ = D / 2;
+  const WALL = '#ecd0a8', DADO = '#2f7a9a', CAP = '#e0bc90';
+  const body = MAT.plaster(WALL), cap = MAT.paint(CAP, 0.6), low = MAT.paint(DADO, 0.55);
+  B.shell({ W, D, H, t: 0.4, floor: MAT.tiles('#d89a6a', '#c88a5a', '#8a5a3a', false, 5), slab: MAT.rubble('grey'), rimMat: cap,
+    body, low, dado: 0.95, rail: MAT.wood('dark'), cap, beam: MAT.wood('dark'), posts: body, postsAt: (L) => [0.3, L - 0.3],
+    left: [{ at: doorZ, w: 1.4, h: 2.4, y0: 0, kind: 'door', frame: MAT.paint('#7a5a3a', 0.5) }, { kind: 'window', at: -5.0, w: 1.0, h: 1.2, y0: 1.5, curtain: '#f2e2c8' }, { kind: 'window', at: 5.4, w: 1.0, h: 1.2, y0: 1.3, curtain: '#f2e2c8' }],
+    back: [{ kind: 'window', at: -2.4, w: 1.1, h: 1.0, y0: 2.0, curtain: '#f2e2c8' }, { kind: 'window', at: 4.1, w: 1.1, h: 1.3, y0: 1.4, curtain: '#f2e2c8' }] });
+  R.exits.push({ x: B.cx + LX + 0.45, z: B.cz + doorZ, r: 0.75, to: id + '-out' });
+  R.spawn = { x: B.cx + LX + 1.4, z: B.cz + doorZ, a: Math.PI / 2 };
+  reg[id] = { looks: [], npcSpots: {}, placed: [], pieces: ['jars', 'sacks', 'counter', 'table', 'crates'], extras: [], front: {} };
+  const keep = (name, x, z, hx, hz) => reg[id].placed.push({ name, x: B.cx + x, z: B.cz + z, ry: 0, hx, hz, fd: hz * 2 });
+  const lookOf = (key, ax, az, sx, sz, r = 1.5) => reg[id].looks.push({ x: B.cx + sx, z: B.cz + sz, r, key, at: { x: B.cx + ax, z: B.cz + az } });
+  const div = (x0, z0, x1, z1) => B.partition(x0, z0, x1, z1, { h: 1.15, t: 0.3, body, cap, low, dado: 0.95, rail: MAT.wood('dark') });
+  // ---- the booths: low dividers out from the east rim; the first booth closed from the counter's end by another
+  div(1.4, -1.73, RX, -1.73);
+  div(1.4, 4.32, RX, 4.32);
+  div(1.77, BZ, 1.77, -5.6);
+  // the booths' benches against the east rim (built in: a plank seat on a plastered base, a cushion)
+  const benchRun = (z0, z1, cushion) => {
+    const zc = (z0 + z1) / 2, l = z1 - z0;
+    k.add(rbox(0.55, 0.42, l, 0.04), body, RX - 0.3, 0.21, zc); k.add(rbox(0.6, 0.06, l + 0.02, 0.02), MAT.wood('honey'), RX - 0.31, 0.45, zc);
+    if (cushion) k.add(rbox(0.5, 0.08, l - 0.1, 0.04), MAT.cloth(cushion, '#e8dcc0'), RX - 0.33, 0.52, zc);
+    B.col(RX - 0.3, zc, 0.3, l / 2, 0.48, { noStand: true, seeThrough: true });
+  };
+  benchRun(BZ + 0.2, -2.0, '#c8452f'); benchRun(-1.45, 4.05, null); benchRun(4.6, FZ - 0.2, null);
+  // ---- the counter (the bar's): along the north wall from the west wall, the way behind it at its east end
+  const cz = -6.9, cx0 = LX, cx1 = 0.2;
+  B.put((cx0 + cx1) / 2, cz, 0, (kk) => P.counter(kk, { w: cx1 - cx0, d: 0.62, h: 1.08, pal: 'dark', top: MAT.wood('honey') }));
+  keep('counter', (cx0 + cx1) / 2, cz, (cx1 - cx0) / 2, 0.36);
+  // on it: the scales, the day's book, a jar of dates opened to taste, a tray of figs
+  { const x = -1.6, y = 1.08;
+    k.add(cyl(0.12, 0.15, 0.06, 14), MAT.brass(), x, y + 0.03, cz); k.add(cyl(0.015, 0.015, 0.36, 6), MAT.brass(), x, y + 0.24, cz); k.add(rbox(0.5, 0.02, 0.02, 0.005), MAT.brass(), x, y + 0.42, cz);
+    for (const s of [-1, 1]) { k.add(cyl(0.11, 0.08, 0.03, 14), MAT.brass(), x + s * 0.24, y + 0.2, cz); k.add(cyl(0.003, 0.003, 0.22, 4), MAT.flat('#6a5a3a', 0.6), x + s * 0.24, y + 0.31, cz); }
+    P.ledger(k, -3.6, y, cz + 0.05, 0.15, '#7a3a2a'); P.papers(k, -4.3, y, cz, 2, 21);
+    P.jar(k, -2.4, y, cz, 'crock', '#c86a3a', 1.1); P.jar(k, -0.6, y, cz + 0.05, 'jar', '#d8a050', 1.0);
+    k.add(rbox(0.5, 0.04, 0.34, 0.02), MAT.wood('dark'), -5.4, y + 0.02, cz); for (let i = 0; i < 9; i++) k.add(sphere(0.045, 8, 6), MAT.paint('#6a3a4a', 0.7), -5.58 + (i % 3) * 0.16, y + 0.07, cz - 0.1 + Math.floor(i / 3) * 0.1); }
+  // behind it: shelves of goods along the north wall, the bar's bottles left on the top shelf
+  for (const [x, s] of [[-5.6, 3], [-4.1, 7], [-0.8, 11]]) B.put(x, BZ + 0.23, 0, (kk) => goodsShelf(kk, { w: 1.4, h: 2.0, d: 0.4, pal: 'honey', seed: s }));
+  k.at(-2.4, 2.45, BZ + 0.15, 0, () => { P.wallShelf(k, { w: 1.6, pal: 'dark' }); const C = ['#3a6a4a', '#7a3a2a', '#c8a050', '#3a5a7a']; for (let i = 0; i < 6; i++) P.jar(k, -0.65 + i * 0.26, 0.025, 0, 'bottle', C[i % 4], 0.9); });
+  B.put(-2.45, BZ + 0.5, 0, (kk) => P.barrel(kk, { r: 0.3, h: 0.8, pal: 'dark' }));
+  reg[id].npcSpots.keeper = { x: B.cx - 3.2, z: B.cz + cz - 0.95, a: 0 };   // (Dela behind the counter, facing the room)
+  // two of the bar's stools still at the counter, for a customer
+  for (const x of [-4.8, -3.0]) B.put(x, cz + 0.85, 0, (kk) => { kk.add(lathe([[0.001, 0.72], [0.2, 0.72], [0.21, 0.76], [0.001, 0.78]], 16), MAT.wood('honey'), 0, 0, 0); for (let i = 0; i < 3; i++) kk.add(cyl(0.02, 0.025, 0.74, 6), MAT.wood('dark'), Math.sin(i * 2.09) * 0.13, 0.36, Math.cos(i * 2.09) * 0.13); return { r: 0.22, top: 0.78 }; }, {}, { noStand: true, seeThrough: true });
+  // ---- the first booth: Brosk's own table, his chest, the bench's cushion; a lamp
+  B.put(3.9, -7.0, 0, (kk) => { P.table(kk, { w: 1.6, d: 1.0, pal: 'dark' }); return { hw: 0.8, hd: 0.5, top: 0.78 }; });
+  P.ledger(k, 3.7, 0.78, -7.0, 0.3, '#2a4a6a'); P.papers(k, 4.25, 0.78, -6.9, 4, 22); k.at(3.2, 0.78, -7.2, 0, () => P.deskLamp(k, { shade: '#2f7a9a' }));
+  for (const [x, z, ry] of [[3.1, -6.2, Math.PI], [2.55, -7.6, Math.PI / 2]]) B.put(x, z, ry, (kk) => P.chair(kk, { pal: 'dark', cushion: '#2f7a9a' }), {}, { noStand: true, seeThrough: true });
+  B.put(4.0, BZ + 0.4, 0, (kk) => P.chest(kk, { w: 1.0, d: 0.55, h: 0.55, pal: 'red' }));
+  B.put(2.3, -2.4, 0, (kk) => P.pottedPlant(kk, { kind: 'spiky', s: 1.1, potColor: '#2f7a9a' }));
+  // ---- the second booth: jars of dates and oil on the bench and the floor (the room's own look)
+  for (let i = 0; i < 8; i++) k.add(cyl(0.19, 0.15, 0.5 + (i % 3) * 0.06, 12), MAT.paint(['#c86a3a', '#d8a050', '#a85030', '#c87a4a'][i % 4], 0.85), RX - 0.32, 0.48 + 0.25 + (i % 3) * 0.03, -1.2 + i * 0.66);
+  B.put(3.9, 1.3, 0, (kk) => { P.table(kk, { w: 1.4, d: 0.9, pal: 'honey' }); for (let i = 0; i < 4; i++) kk.add(cyl(0.2, 0.16, 0.5, 12), MAT.paint(['#c86a3a', '#d8a050', '#a85030', '#c87a4a'][i], 0.85), -0.5 + i * 0.33, 0.78 + 0.25, (i % 2) * 0.12 - 0.06); return { hw: 0.7, hd: 0.45, top: 1.3 }; });
+  B.put(4.2, 3.3, 0, (kk) => { for (let i = 0; i < 4; i++) kk.add(cyl(0.2, 0.16, 0.55, 12), MAT.paint(['#a85030', '#c87a4a', '#d8a050', '#c86a3a'][i], 0.85), -0.45 + i * 0.3, 0.28, (i % 2) * 0.15 - 0.07); return { hw: 0.62, hd: 0.28, top: 0.6 }; });
+  keep('jars', 3.9, 1.3, 0.7, 0.45); keep('jars', 4.2, 3.3, 0.62, 0.3);
+  lookOf('ih_kesh_house0', 3.9, 1.3, 2.6, 1.3);
+  // ---- the third booth: the sacks (grain and flour), baskets on the bench, a net from the beach days on the wall's end
+  for (const [x, z, s] of [[5.6, 5.6, 3], [5.6, 7.0, 8], [4.4, 8.3, 13]]) B.put(x, z, -Math.PI / 2, (kk) => sackPile(kk, { seed: s }));
+  B.put(3.4, 6.3, 0, (kk) => { P.table(kk, { w: 1.5, d: 0.9, pal: 'dark' }); return { hw: 0.75, hd: 0.45, top: 0.78 }; });
+  for (const [x, z, f] of [[3.0, 6.2, '#e8a030'], [3.55, 6.45, '#7a4a2a'], [3.95, 6.15, '#c8c090']]) k.at(x, 0.78, z, 0, () => basket(k, { r: 0.2, fill: f }));
+  keep('sacks', 5.4, 6.6, 0.6, 1.4); keep('table', 3.4, 6.3, 0.75, 0.45);
+  lookOf('ihk_sacks', 5.6, 5.6, 4.2, 5.4);
+  // ---- the two big tables (the drinkers' long tables): Brosk's display tables now
+  for (const [z, s] of [[-1.7, 1], [4.3, 2]]) {
+    B.put(-0.05, z, 0, (kk) => { P.table(kk, { w: 2.5, d: 1.6, pal: 'honey' }); return { hw: 1.25, hd: 0.8, top: 0.78 }; });
+    keep('table', -0.05, z, 1.25, 0.8);
+  }
+  // the first: the bar's stools upside down on it, a bolt of cloth; the second: baskets of dates and figs, a jar of oil
+  for (const [x, z] of [[-0.7, -2.0], [0.0, -1.4], [0.65, -2.0]]) k.at(x, 0.78, z, 0, () => { k.add(lathe([[0.001, 0], [0.2, 0], [0.21, 0.04], [0.001, 0.06]], 16), MAT.wood('honey'), 0, 0, 0); for (let i = 0; i < 3; i++) k.add(cyl(0.025, 0.03, 0.74, 6), MAT.wood('dark'), Math.sin(i * 2.09) * 0.15, 0.43, Math.cos(i * 2.09) * 0.15, 0, { rx: -Math.cos(i * 2.09) * 0.1, rz: Math.sin(i * 2.09) * 0.1 }); k.add(torus(0.15, 0.014, 4, 14), MAT.brass(), 0, 0.5, 0, 0, { rx: Math.PI / 2 }); });
+  k.add(cyl(0.12, 0.12, 1.1, 14), MAT.cloth('#2f7a9a', '#e8dcc0'), -0.2, 0.9, -1.15, 0, { rz: Math.PI / 2 });
+  for (const [x, dz, f] of [[-0.8, -0.3, '#7a4a2a'], [-0.2, 0.25, '#6a3a4a'], [0.45, -0.25, '#e8a030'], [0.9, 0.3, '#7a4a2a']]) k.at(x, 0.78, 4.3 + dz, 0, () => basket(k, { r: 0.22, fill: f }));
+  P.jar(k, 0.1, 0.78, 4.0, 'crock', '#c8a050', 1.3);
+  // ---- the corner block by the door's wall (S39's): crates of goods off the ferry, Dela's tally board on them
+  for (const [x, z, y, c] of [[-5.75, 8.35, 0, '#8a6a3a'], [-4.9, 8.35, 0, '#6a5a3a'], [-5.75, 7.5, 0, '#7a6a4a'], [-5.75, 8.35, 0.72, '#8a6a3a'], [-4.05, 8.35, 0, '#8a6a3a']]) B.put(x, z, 0, (kk) => P.cargoCrate(kk, { w: 0.8, h: 0.72, d: 0.8, color: c }), { y, noCol: y > 0 });
+  B.put(-4.6, 7.2, 0.3, (kk) => P.crate(kk, 0.6, { pal: 'pale' }));
+  keep('crates', -5.0, 8.0, 1.4, 1.1);
+  k.add(plane(0.5, 0.36), MAT.map(boardTex(['TALLY', 'dates 14 · oil 6'], '#3a3a3a', '#e8e0c8'), 0.8), -5.75, 1.15, 7.94);
+  // ---- the walls: the BEACH BAR board over the door, the house's own nailed across it; a net; a lamp at each end
+  { const x = LX + 0.22, z = doorZ;
+    k.add(plane(2.0, 0.5), MAT.map(boardTex(['BEACH BAR'], '#2f7a9a', '#f2e2c8'), 0.8), x, 2.9, z, Math.PI / 2);
+    k.add(plane(1.4, 0.42), MAT.map(boardTex(['BROSK', 'DATES · OIL · GRAIN'], '#7a5a3a', '#f2e2c8'), 0.8), x + 0.03, 2.86, z + 0.2, Math.PI / 2, { rz: -0.06 }); }
+  k.add(plane(1.6, 1.3), MAT.map(canvasTex(128, 104, (x, w, h) => { x.clearRect(0, 0, w, h); x.strokeStyle = '#7a6a4a'; x.lineWidth = 2; for (let i = 0; i <= 10; i++) { x.beginPath(); x.moveTo(i * w / 10, 0); x.lineTo(i * w / 10 + 8, h); x.stroke(); x.beginPath(); x.moveTo(0, i * h / 10); x.lineTo(w, i * h / 10 - 6); x.stroke(); } x.fillStyle = '#d8b060'; for (const [a, b] of [[30, 40], [80, 70], [60, 20]]) { x.beginPath(); x.arc(a, b, 6, 0, 7); x.fill(); } }), 0.9, { transparent: true, alphaTest: 0.3, side: THREE.DoubleSide }), LX + 0.22, 1.9, 7.4, Math.PI / 2);
+  k.at(0.0, 0, -4.6, 0, () => P.hangingLamp(k, H - 0.9, H, { shade: DADO }));
+  k.at(0.0, 0, 1.2, 0, () => P.hangingLamp(k, H - 0.9, H, { shade: DADO }));
+  k.at(-2.5, 0, 6.4, 0, () => P.hangingLamp(k, H - 0.9, H, { shade: DADO }));
+  B.light('#ffe0b0', 3.6, 12, -1.5, 2.6, -5.0); B.light('#ffe0b0', 3.2, 12, 0.5, 2.6, 1.5); B.light('#ffe0b0', 3.0, 11, 0.0, 2.6, 6.8);
+  // rugs: before the counter, in the first booth
+  k.at(-3.0, 0, -4.8, 0, () => P.rug(k, 3.4, 1.4, ['#2f7a9a', '#e8dcc0', '#c8452f', '#1f4a60', '#f2ead6'], 39));
+  k.at(4.0, 0, -5.4, 0, () => P.rug(k, 2.0, 1.4, ['#c8452f', '#e8dcc0', '#2f7a9a', '#7a3a2a', '#f2ead6'], 40));
+  B.put(LX + 0.5, -2.0, 0, (kk) => P.pottedPlant(kk, { kind: 'leafy', s: 1.2, potColor: '#c86a3a' }));
+  B.put(LX + 0.5, 2.0, 0, (kk) => P.barrel(kk, { r: 0.3, h: 0.8, pal: 'honey' }));
+  // by the door: the water jars (every drop carried from the oasis), a mat to wipe the sand off
+  for (const [z, c, sc] of [[1.6, '#c86a3a', 1.0], [2.4, '#a85030', 0.85], [-1.4, '#c87a4a', 0.9]]) B.put(LX + 1.1 + (z > 2 ? 0.5 : 0), z, 0, (kk) => { kk.add(lathe([[0.001, 0], [0.12, 0], [0.26, 0.25], [0.3, 0.5], [0.24, 0.8], [0.1, 0.95], [0.12, 1.05], [0.001, 1.05]].map(([r, y]) => [r * sc, y * sc]), 16), MAT.paint(c, 0.85), 0, 0, 0); return { r: 0.3 * sc, top: 1.05 * sc }; });
+  k.at(LX + 1.2, 0, doorZ, Math.PI / 2, () => P.rug(k, 1.4, 0.9, ['#c8a050', '#7a5a3a', '#e8dcc0', '#7a5a3a', '#c8a050'], 41));
+  return { [id]: B.finish() };
 }

@@ -7,6 +7,12 @@
 //           3  old saves: one where the old small office's desk stood (now outside every floor) loads at the spawn; one
 //              on the new floor stays
 //           4  ?rooms161=old: the old small office exactly (its size, its one exit)
+//   kesh    1  Brosk's house in Kesh (LBA2 scene 39, the bar by the beach): its size; out by its door to Kesh and back in;
+//              around the counter, behind it, the three booths, the display tables, the crates' corner
+//           2  Dela behind the counter on its floor; the room's two looks (the jars, the sacks)
+//           3  old saves: one on the old small room's open floor stays; one where its counter stood (a table now) loads at
+//              the spawn
+//           4  ?rooms161=old: the old small room exactly
 // SERVE=1 answers this checkout. Automated runtime only (SwiftShader).
 import { launch, open, menu, done, checker } from './lib/boot.mjs';
 const { check } = checker({ info: 'always' });
@@ -22,7 +28,8 @@ const HELP = () => {
   const G = game;
   window.HC = {
     onFloor: (p = G.hero.pos) => { const R = G.room; return !!R && G.onRoomFloor(R, { x: p.x, z: p.z }) && Math.abs(G.hero.pos.y - G.physics.groundAt(G.hero.pos.x, G.hero.pos.z, G.hero.pos.y + 1)) < 0.6; },
-    go: (dx, dz) => { const c = G.room.center, r = P.go(c.x + dx, c.z + dz, { tol: 0.5, maxT: 60 }); P.settle(); const d = Math.hypot(G.hero.pos.x - c.x - dx, G.hero.pos.z - c.z - dz); const h = G.hero; return { to: [dx, dz], r: r.r, d: +d.toFixed(2), at: [+(h.pos.x - c.x).toFixed(2), +(h.pos.z - c.z).toFixed(2)], ok: d < 0.9 && G.room?.id === 'office' && HC.onFloor() }; },
+    go: (dx, dz) => { const c = G.room.center, r = P.go(c.x + dx, c.z + dz, { tol: 0.5, maxT: 60 }); P.settle(); const d = Math.hypot(G.hero.pos.x - c.x - dx, G.hero.pos.z - c.z - dz); const h = G.hero; return { to: [dx, dz], r: r.r, d: +d.toFixed(2), at: [+(h.pos.x - c.x).toFixed(2), +(h.pos.z - c.z).toFixed(2)], ok: d < 0.9 && G.room?.id === HC.room && HC.onFloor() }; },
+    room: 'office',
     around: (spots) => spots.map(([x, z]) => HC.go(x, z)),
     look: (dx, dz, ax, az) => { HC.go(dx, dz); const c = G.room.center; P.face(c.x + ax, c.z + az); G.step(0.1); const it = G.findInteractable(); return it ? { kind: it.kind, key: it.key, id: it.id ?? it.s?.id ?? it.search?.id } : null; },
     size: () => { const bs = [].concat(G.room.bounds || []); if (!bs.length) return null; const x0 = Math.min(...bs.map((b) => b.x0)), x1 = Math.max(...bs.map((b) => b.x1)), z0 = Math.min(...bs.map((b) => b.z0)), z1 = Math.max(...bs.map((b) => b.z1)); return { w: +(x1 - x0).toFixed(2), d: +(z1 - z0).toFixed(2), parts: bs.length }; },
@@ -59,6 +66,24 @@ check('office 2: a wall between the camera and Twinsen is cut while he stands be
 r = await ev(() => { const c = game.regions.centreOf('office'); return { desk: HC.load('office', c.x - 1.6, c.z + 0.4), floor: HC.load('office', c.x + 13.5, c.z + 13.6), spawn: [+game.room.spawn.x.toFixed(2), +game.room.spawn.z.toFixed(2)], c: [c.x, c.z] }; });
 check('office 3: an old save where the old office\'s desk stood (no floor there now) loads at the spawn, on its floor', r.desk.room === 'office' && r.desk.on && Math.hypot(r.desk.x - r.spawn[0], r.desk.z - r.spawn[1]) < 0.6, r);
 check('office 3: a save on the new floor loads there', r.floor.room === 'office' && r.floor.on && Math.hypot(r.floor.x - r.c[0] - 13.5, r.floor.z - r.c[1] - 13.6) < 0.3, r.floor);
+
+// ---------------------------------------------------------------- kesh 1
+const toKesh = () => ev(() => { const G = game; G.enterRoom('ih_kesh_house0', null, true); for (let i = 0; i < 60 && (G.trans || G.state !== 'play'); i++) G.step(0.1); P.settle(); HC.room = 'ih_kesh_house0'; return { room: G.room?.id, on: HC.onFloor() }; });
+r = await toKesh();
+r = await ev(() => { const e = game.room.exits[0]; const o = P.through(e.x, e.z); const out = { r: o.r, room: game.room?.id }; const i = P.enter('ih_kesh_house0'); P.settle(); return { out, back: { r: i.r, room: game.room?.id, on: HC.onFloor() }, size: HC.size(), exits: game.room.exits.map((e) => e.room || e.to) }; });
+check('kesh 1: Brosk\'s house: out by its door to Kesh and back in by it, on its floor', r.out.room === 'desert' && r.back.room === 'ih_kesh_house0' && r.back.on, r);
+check('kesh 1: LBA2 scene 39 size (13.0 × 18.2 m of floor), one way out', r.size && r.size.w > 12.8 && r.size.d > 18.0 && r.exits.length === 1 && r.exits[0] === 'ih_kesh_house0-out', { size: r.size, exits: r.exits });
+const KROUND = [[-3.0, -5.6], [0.9, -5.4], [-3.2, -8.0], [0.9, -5.4], [3.0, -4.0], [4.8, -5.0], [2.4, -1.0], [2.4, 2.5], [2.3, 5.0], [2.3, 8.3], [-0.05, 7.2], [-2.5, 8.3], [-3.2, 5.8], [-2.5, 1.2], [-5.1, 0.0]];
+r = await ev((s) => HC.around(s), KROUND);
+check('kesh 1: walked round the counter and behind it, the three booths, the display tables, the crates\' corner, back to the door', r.every((s) => s.ok), r.filter((s) => !s.ok).length ? r.filter((s) => !s.ok) : r.length + ' spots');
+// ---------------------------------------------------------------- kesh 2
+r = await ev(() => { const G = game, n = G.npcs.find((q) => q.def.id === 'ih_dela'); return { dela: n ? { present: n.present !== false, on: G.onRoomFloor(G.room, { x: n.pos.x, z: n.pos.z }), at: [+(n.pos.x - G.room.center.x).toFixed(2), +(n.pos.z - G.room.center.z).toFixed(2)] } : null, jars: HC.look(2.6, 1.3, 3.9, 1.3), sacks: HC.look(4.2, 5.4, 5.6, 5.6) }; });
+check('kesh 2: Dela behind the counter, on the floor', r.dela?.present && r.dela.on && r.dela.at[1] < -7.2, r.dela);
+check('kesh 2: the room\'s two looks offered (the jars of dates and oil, the sacks)', r.jars?.key === 'ih_kesh_house0' && r.sacks?.key === 'ihk_sacks', { jars: r.jars, sacks: r.sacks });
+// ---------------------------------------------------------------- kesh 3
+r = await ev(() => { const c = game.regions.centreOf('ih_kesh_house0'); return { open: HC.load('ih_kesh_house0', c.x - 0.85, c.z + 1.5), counter: HC.load('ih_kesh_house0', c.x + 0.6, c.z - 1.43), spawn: [+game.room.spawn.x.toFixed(2), +game.room.spawn.z.toFixed(2)], c: [c.x, c.z] }; });
+check('kesh 3: an old save on the old room\'s open floor (its spawn) loads there', r.open.room === 'ih_kesh_house0' && r.open.on && Math.hypot(r.open.x - r.c[0] + 0.85, r.open.z - r.c[1] - 1.5) < 0.3, r.open);
+check('kesh 3: an old save where the old counter stood (a display table now) loads at the spawn', r.counter.room === 'ih_kesh_house0' && r.counter.on && Math.hypot(r.counter.x - r.spawn[0], r.counter.z - r.spawn[1]) < 0.6, r);
 await browser.close();
 
 // ---------------------------------------------------------------- office 4 ?rooms161=old
@@ -67,5 +92,8 @@ await boot('&rooms161=old');
 r = await enter();
 const old = await ev(() => ({ size: HC.size(), exits: game.room.exits.map((e) => e.room || e.to), on: HC.onFloor() }));
 check('office 4: ?rooms161=old: the old small office (about 8 × 7 m), its one exit to the street', r.room === 'office' && old.on && old.size.w < 9 && old.size.d < 8 && old.exits.length === 1 && old.exits[0] === 'outdoor-office', { r, old });
+r = await toKesh();
+const oldK = await ev(() => ({ size: HC.size(), exits: game.room.exits.map((e) => e.room || e.to), on: HC.onFloor() }));
+check('kesh 4: ?rooms161=old: the old small room (4.5 × 5.7 m), its one exit', r.room === 'ih_kesh_house0' && oldK.on && oldK.size.w < 5 && oldK.size.d < 6 && oldK.exits.length === 1, { r, oldK });
 await browser.close();
 done();
