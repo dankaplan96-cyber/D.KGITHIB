@@ -34,7 +34,8 @@ const BOX_KASHES = 20;
 // the first time she lifts a lid: "Soup?" (hs_held, the one saved flag). In the evacuation they stand open on a crate,
 // and she knows whether you held them for her; after it a little potted plant holds them open. Leaves only: no collider,
 // so nobody is ever stopped in the doorway. `?places164=old`: no door
-export const PLACES164 = typeof location === 'undefined' || !/[?&]places164=old\b/.test(location.search);
+import { PLACES164 } from '../places164.js';
+export { PLACES164 };
 
 // the hostel's state of the story (by the chapter in progress)
 export function hostelPhase(S) {
