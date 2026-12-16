@@ -190,7 +190,11 @@ vertices in all; the instances share them).
 All automated runtime only (SwiftShader), `SERVE=1`, one browser at a time, on this commit unless said.
 
 - `tests/flicker-f1.mjs` (new; the pop test above, the cost, the switch): the run above, 10/0 (functional 5/0, visual 5/0).
-- `tests/stone-1512.mjs` 10/0 · `tests/stone-1412.mjs` 9/0 (STONE-1412's ground pieces share the grass's material).
+- `tests/stone-1512.mjs` 10/0 · `tests/stone-1412.mjs` (STONE-1412's ground pieces share the grass's material) 9/0
+  before the tufts' fix and 9/0 on this commit; two runs between failed one check each, a different one each time,
+  both from boot-to-boot order or frame-to-frame counts: SOLID once (the same 5731 colliders, 18 of them at another
+  place in the list, which the check compares by index), COST once (Low, where none of the relief is drawn: 1 call
+  between two consecutive frames).
 - `tests/warm309.mjs` 27/0 (the presets' programs made before they are applied: the warm-up's change).
 - `tests/weather.mjs` 19/4: the same four checks fail on the base commit 2538dd4b4 run the same way (the Citadel light
   values the test predates, the day at 60× and the storm floor, and 2 geometries after the states: 1442 → 1444 on both).
