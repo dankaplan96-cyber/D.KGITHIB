@@ -67,6 +67,10 @@ const ROOMS = [
     walk: [[2.6, 2.4], [-4.6, 1.0], [-3.0, -3.2], [4.9, -3.0], [5.1, -0.4], [-3.2, 2.6], [0.5, 3.2], [0.05, -0.5]],
     looks: [],
     old: [[-3.0, 2.1], [2.6, -0.4]] },
+  { id: 'pharmacy', region: 'citadel', W: 10.4, D: 10.4, keeper: 'pharmacist', shop: true,
+    walk: [[0.9, 3.8], [-4.3, 0.3], [-0.3, -2.5], [3.5, -3.4], [-2.5, 3.6], [4.4, 1.2], [-4.2, -1.8]],
+    looks: [],
+    old: [[-3.0, 2.6], [-0.4, 2.0]] },
 ];
 
 const ONLY = process.env.ROOMS ? new Set(process.env.ROOMS.split(',')) : null;   // (ROOMS=a,b: only those)
@@ -102,7 +106,7 @@ await browser.close();
 // ---------------------------------------------------------------- ?rooms161=old
 ({ browser, page } = await launch());
 await boot('&rooms161=old');
-const OLD = { ih_kesh_house4: [4.2, 4.9], ih_house_s40: [6.9, 5.4], sewervault: [8.0, 6.4], ticket: [8.0, 8.0], cschool: [8.8, 7.0] };
+const OLD = { ih_kesh_house4: [4.2, 4.9], ih_house_s40: [6.9, 5.4], sewervault: [8.0, 6.4], ticket: [8.0, 8.0], cschool: [8.8, 7.0], pharmacy: [9.0, 8.25] };
 for (const R of ROOMS) {
   if (ONLY && !ONLY.has(R.id)) continue;
   const r = await ev(([id, reg]) => { const e = RC.enter(id, reg); return { ...e, size: RC.size(), exits: game.room?.exits.length }; }, [R.id, R.region]);

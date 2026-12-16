@@ -134,3 +134,24 @@ its looks and its person answer, every door out and back in, old saves made in t
   lines); the old class picture hangs beside the new one, the reading corner is new.
 - Kept: the teacher (cs_teacher) and the four pupils from CSCHOOL161 (roomlife), their lines.
 
+## pharmacy: the pharmacy (LBA2 scene 22), Bug Street
+
+| | ours before | ours now | LBA2 S22 (wall to wall) |
+|---|---|---|---|
+| floor | 9.0 x 8.25 m | 10.4 x 10.4 m | 10.4 x 10.4 m |
+
+- Size: pass. 10.4 x 10.4 m, 3.7 m high.
+- Not empty: pass. Three shelves of apothecary jars and a ladder on the west wall, four on the back wall (two of the
+  Mosquibees' honey) and a ladder, dried herbs under them, the herb drawers with a mortar on the east wall, the long
+  counter (till, flasks, glasses, mortar, scales, papers, a basket of bandages, the blue and the red bauble trees), two
+  lamps over it, the two stone planters with great plants, the rug, two red chairs, two globe lamps, the umbrella stand,
+  the sacks of dried leaves, two teal urns, the notice board, a striped cloth.
+- Like the plan: pass. S22's counter row across the middle (plan z 5.8-6.9, x 2.6-9.6), open at both ends, the till in
+  its middle (cash_register), the two vendors at its ends (the bauble trees), the shelves along the west wall (plan x
+  0.9-1.7) and the back wall, flower_pot1 in the north-west and flower_pot2 in the south-east (the planters), the
+  Umbrella by the east wall, the door in the south wall right of the middle (plan x 6-7.9). Changed: the pharmacist
+  works at the till behind the counter, not in the north-west corner (plan (1.9, 3.7)), so the shop opens across it.
+- Ways in and out: pass. One door, south: out to Bug Street by the bug2 house's door and back, both walked in the test.
+- Twelve years later: one shelf of jars holds the Mosquibees' honey from Zeelich, the prescriptions hang on a board.
+- Kept: the pharmacist (shop opens on talk) and her three stops (PHARMACY161), the door outside.
+
