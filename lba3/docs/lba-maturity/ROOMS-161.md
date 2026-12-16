@@ -139,6 +139,7 @@ Pictures are in `captures/rooms-161/temple/` (RTX 4060, High, 1920×1080, the pl
 
 **Which door goes where:**
 - **Temple-Park:** the door at desert-local (49.7, −83.8) leads into the upper temple's north-east entrance hall, 3.9 m up as in LBA2. It is a stone front facing the park's well, with a grille that is shut until chapter 4.
+  - Since the review of 17.12 it reads at play distance. It has a pale lintel with two lit lanterns, a TEMPLE OF BÙ board on two posts by the way in, and a path of flat stones from its threshold toward the well. The palm that stood between the camera and the door is moved 3 m west (desertold.js; ?rooms161=old puts it back).
 - **The ridge door:** BU-70's door, kept as a second way in (`bu70-out`). It is in the west wall.
 - **Upper temple and downstairs:** the stair "that always ended in rock" goes down to S11's south-west. It opens after chapter 4, as before.
 - **Downstairs:**
@@ -150,13 +151,15 @@ Pictures are in `captures/rooms-161/temple/` (RTX 4060, High, 1920×1080, the pl
   - This reverses the earlier "well: no descent" decision, because ORDER-161 lists S127.
 
 **The camera (after the coordinator's looks at the drafts, 16.12).** In the play camera the inner walls stood full height between the camera and Twinsen, a pile of brick. The first fix cut them in a dithered wedge with flat dark tops; the owner found that unfinished. Now the rooms read as a clean cutaway model, as LBA2's interiors take away the bricks in front of the hero:
-- Every cell on the camera's side of him (the camera looks from the south-east, so the cells whose i + j is his or more) shows its walls as a low wall, 0.45 m (knee height) over the floor beside it. Each low wall has a lit sandstone top, the same stone as the wall caps. Whole cells are cut, so the edges run straight along the walls, with no dither and no wedge. Each cell keeps one low height, so a wall run is cut the same along its length, and where two heights meet they meet along a straight line.
+- Every cell on the camera's side of him (the camera looks from the south-east, so the cells whose i + j is his or more) shows its walls as a low wall, 0.45 m (knee height) over the floor beside it. Each low wall has a lit stone top, a darker tone of the wall caps' stone (since the review of 17.12). Whole cells are cut, so the edges run straight along the walls, with no dither and no wedge. Each cell keeps one low height, so a wall run is cut the same along its length, and where two heights meet they meet along a straight line.
 - The masonry between the halls and the raised blocks he can never stand on (the plan's wall tops) count as walls. The floors he walks on are never cut. Pillars are cut 0.45 m over their own floor, under a stone disc.
 - The tops and the faces where a low wall meets a higher one are real geometry, built with the room. They show only while their cell is cut. Shadows are cut the same way, so walls taken away cast none.
 - The room is one solid: the floors and the masonry between the halls form one surface, with no dark holes between them.
+- **The thick masses (the independent review, 17.12).** The plan fills the space between the halls with solid masonry several cells deep. It was drawn as wide bright tan plateaus that filled every frame. Now only the ring of cells next to a floor is drawn as a wall with its cap. Everything further in is dark unlit rubble rock, 0.35 m under the caps round it, so the caps stand proud of it. It fades to black over its first six cells (about 5 m) from the halls. The halls read as lit rooms in the dark, as in LBA2's interiors, and the overviews read as a plan.
+- **Diagonal walls.** Where a wall steps diagonally across the 0.87 m grid (a stair of corners, each with floor on two sides), each corner is cut on the diagonal: a 45-degree face with its cap, plinth and (where tall) frieze, and a floor triangle. These runs read as straight walls, not saw teeth. Steps of the floor itself that run diagonally (the stairs) keep their steps.
 - Code: the cutaway block in `temple161.js` (`R.cutU`; `R.cutU.uT161.value.z = 0` turns it off).
 
-**The finishing (16.12).** Every wall has a stone cap course on top and a plinth course at its foot on the faces the camera sees. Tall runs carry a frieze of arches over a cap moulding, with a niche every few metres (some with an urn). The outer corners have quoins. The dust patches, which read as smudges, are gone.
+**The finishing (16.12).** Every wall has a stone cap course on top and a plinth course at its foot on the faces the camera sees. Tall runs carry a frieze of arches over a cap moulding, with a niche every few metres (some with an urn). The outer corners have quoins. Since the review of 17.12, pilasters stand every few metres between the niches, and the floors' step edges have a stone kerb. The dust patches, which read as smudges, are gone.
 
 **Twelve years later (the owner's note, 16.12; `docs/TWELVE_YEARS.md`, `story/bu70.js`).** After LBA2 the temple was a tour site (Odo's tours, the ride, the ropes along its drops), then shut. Now BU-70 digs it from below and keeps its cores up here. No new people; all our own art.
 
@@ -170,7 +173,8 @@ Pictures are in `captures/rooms-161/temple/` (RTX 4060, High, 1920×1080, the pl
 - **Twelve years later:** the tours are long shut. There are TOURS CLOSED and RIDE CLOSED boards, and the ride's rails have rusted. Brass posts and ropes run along the drops. The old spike plates are marked red and white, and half of them are boarded over. BU-70's work lamps stand on cables along the way from the park door to the stair down. There is a scaffold at the stair, a BU-70 DIG board, a second scaffold in the inner hall, and crates under a tarp by Vera's table. The halls off the way are still choked with fallen stone, or staked with survey flags.
 - **Like the plan:** pass. Its layout follows S10's grid: the halls, the ride's trench and the steps between floors.
 - **Doors, stuck spots, camera:** pass. Every door works both ways, and the test reaches spots spread over the whole floor. The foreground cut lowers the inner walls between him and the camera.
-  - Weak: where the masonry between halls is thick, the cut leaves wide sandstone tops in front of him. They are clean, but large.
+  - Weak: where he stands beside a big mass, half the frame can be dark rock (the steel doors' spot downstairs). That is the LBA2 look the review asked for, but the frame is darker than the town rooms'.
+  - Weak: Twinsen shows as the see-through ghost when he is behind a wall that is not on his cut side.
   - Weak: the overview is still dark away from where he stands (the lights follow him).
 
 ### Downstairs (S11): `butemple`
@@ -203,6 +207,7 @@ Pictures are in `captures/rooms-161/temple/` (RTX 4060, High, 1920×1080, the pl
 - **Size:** pass. 7.8 × 7.8 m (LBA2 7.9).
 - **Not empty:** pass. It holds spike plates, mushrooms, pots and the rope ladder.
 - **Twelve years later:** the spike plates are marked and half boarded since the tours. The old wooden ladder lies broken on the floor beside the new rope.
+- **The rope's top (the review, 17.12):** the rope ladder used to run up into the black. It now ends in the shaft's mouth: a stone collar on the corner's wall tops, with a disc of daylight in it.
 - **Like the plan:** pass. A square shaft with a pit in the middle.
 - **Doors, stuck spots, camera:** pass. In from the park's well and up the rope; down the pit into the upper temple.
 

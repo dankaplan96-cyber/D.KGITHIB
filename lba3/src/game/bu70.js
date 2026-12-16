@@ -201,6 +201,32 @@ export function buildBu70Places(C) {
     for (const yy of [0.4, 1.5, 2.6]) { const m = new THREE.Mesh(bbox(2.0, 0.08, 0.06, 0.01, 1), M.iron); m.position.set(x, y + yy, f + 0.14); grille.add(m); }
     { const m = new THREE.Mesh(bbox(0.14, 0.18, 0.08, 0.01, 1), M.iron); m.position.set(x + 0.1, y + 1.3, f + 0.2); grille.add(m); }
     const gcol = col({ type: 'box', x, z: f + 0.15, hw: 1.0, hd: 0.12, top: y + 2.8, noStand: true, seeThrough: true });
+    // (the review, 17.12: the door did not read at play distance) two lanterns on brackets either side of the lintel, a
+    // painted board on two posts by the way in, and a path of flat stones from the threshold north toward the well
+    const lampM = new THREE.MeshStandardMaterial({ color: '#ffe0a0', emissive: '#ffb050', emissiveIntensity: 1.6, roughness: 0.5 }); lampM.userData.keep315 = true;
+    for (const s of [-1, 1]) {
+      B.add(bbox(0.08, 0.08, 0.5, 0.01, 1), M.iron, x + s * 1.55, y + 3.0, f + 0.25);
+      B.add(cyl(0.001, 0.2, 0.16, 6, 0), M.iron, x + s * 1.55, y + 2.96, f + 0.5);
+      const l = new THREE.Mesh(cached('bu161-lantern', () => new THREE.SphereGeometry(0.13, 10, 7)), lampM); l.position.set(x + s * 1.55, y + 2.8, f + 0.5); l.castShadow = false; group.add(l);
+      const h = glowSprite('#ffc878', 1.4, 0.75); h.position.set(x + s * 1.55, y + 2.8, f + 0.55); group.add(h);
+    }
+    B.add(bbox(2.6, 0.32, 0.5, 0.04, 1.8), M.pale, x, y + 2.98, f + 0.16);   // (a pale lintel over the opening, under the lanterns)
+    {
+      const sx = x - 2.6, sz = f + 3.4, gy = C.H(sx, sz), ry = 0.45;
+      const t = canvasTex(512, 160, (g, w, h) => {
+        g.fillStyle = '#7a4434'; g.fillRect(0, 0, w, h); g.strokeStyle = 'rgba(250,236,210,0.7)'; g.lineWidth = 6; g.strokeRect(8, 8, w - 16, h - 16);
+        g.fillStyle = 'rgba(252,240,216,0.95)'; g.textAlign = 'center'; g.textBaseline = 'middle';
+        g.font = 'bold 64px sans-serif'; g.fillText('TEMPLE OF BÙ', w / 2, h / 2 - 14); g.font = 'bold 28px sans-serif'; g.fillText('▼  THE OLD WAY DOWN', w / 2, h / 2 + 44);
+      });
+      const board = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 0.6), new THREE.MeshStandardMaterial({ map: t, roughness: 0.9 }));
+      board.position.set(sx, gy + 1.55, sz); board.rotation.y = ry; board.receiveShadow = true; group.add(board);
+      B.add(bbox(2.0, 0.7, 0.06, 0.01, 1), M.darkWood, sx - Math.sin(ry) * 0.04, gy + 1.55, sz - Math.cos(ry) * 0.04, 0, ry, 0);
+      for (const s of [-1, 1]) { const px = sx + Math.cos(ry) * s * 0.85, pz = sz - Math.sin(ry) * s * 0.85; B.add(cyl(0.06, 0.07, 1.9, 6, 0), M.darkWood, px - Math.sin(ry) * 0.08, gy + 0.95, pz - Math.cos(ry) * 0.08); col({ type: 'cyl', x: px, z: pz, r: 0.1, top: gy + 1.9, noStand: true, seeThrough: true }); }
+    }
+    for (let n = 0; n < 12; n++) {
+      const pz = f + 1.85 + n * 0.82, px = x + Math.sin(n * 2.3) * 0.18, gy = C.H(px, pz);
+      B.add(bbox(1.25 - (n % 3) * 0.12, 0.12, 0.66, 0.04, 1), M.stone, px, gy + 0.01, pz, 0, Math.sin(n * 1.7) * 0.12, 0);
+    }
     out.park = W(x, dz); out.parkY = y;
     out.setParkOpen = (b) => { grille.visible = !b; gcol.enabled = !b; out.parkOpen = !!b; };
     out.setParkOpen(false);
