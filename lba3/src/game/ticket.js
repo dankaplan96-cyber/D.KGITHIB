@@ -25,6 +25,8 @@ import { RoomBuilder } from './interiors.js';
 import { MAT, M, TEX, CANV, rbox, plane, cyl, sphere, lathe, canvasTex, chair, noticeBoard, pottedPlant, hangingLamp, rug, ledger, deskBell, papers, coatStand } from './props.js';
 import { sack, boxStack, goodsShelf, hanging } from './roomdress.js';
 import { C72, paleStone, archDoor } from './citadel72.js';   // (CITADEL-72, ?citadel72=new)
+import { ROOMS161 } from './rooms161.js';
+import { buildTicket161 } from './rooms161c.js';   // (ROOMS-161c: the ticket office at LBA2's size)
 
 export const TICKET_AT = { x: 6800, z: 0 };
 // (the user 2.11, "make them bigger": the floor 1.5 times the first cut; the furniture its own size)
@@ -97,7 +99,9 @@ function umbrellaStand(k) {
 }
 
 export function buildTicketRoom(scene, physics) {
-  const B = new RoomBuilder(scene, physics, 'ticket', TICKET_AT.x, TICKET_AT.z);
+  // (ROOMS-161c: LBA2's scene 8 at its size, rooms161c.js, with this room's pieces; ?rooms161=old: the room below)
+  if (ROOMS161) return buildTicket161(scene, physics, { at: TICKET_AT, stone: C72 ? paleStone() : MAT.stone('grey'), templePoster, shipPoster, postLamp, stool, luggageBench, till, umbrellaStand });
+  const B =new RoomBuilder(scene, physics, 'ticket', TICKET_AT.x, TICKET_AT.z);
   const R = B.room, k = B.k;
   // (the user 2.11, "make them bigger": the floor 1.5 times the first cut, the camera following Twinsen; the
   //  furniture keeps its size)

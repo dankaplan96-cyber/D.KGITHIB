@@ -128,3 +128,118 @@ Connections, as in REF-160's diagram: the desert street → the bar (two street 
 - It checks that `?rooms161=old` gives the old bar exactly, and that a courtyard save still loads there.
 
 `tests/module-parse.mjs` passes.
+
+## The Temple of Bù
+
+Step 2 of ORDER-161. Code in `src/game/temple161.js`. The floor plans are in `src/game/temple161plan.js`: per room, a grid of 0.867 m cells with a height for each. That grid is our own reading of REF-160 §2 and `captures/ref-160/plan_10/11/12/114/127.png`. All art is our own: the temple's slate, sandstone caps, pink-arch friezes, urns, braziers, relief and boards (`temple.js`, `bu70.js`, `props.js`). Nothing of LBA2's is used.
+
+`?rooms161=old` gives back today's upper hall (16 × 11 m) and downstairs (22 × 14 m) exactly, with no park door and no well door. The three new rooms stay registered under the switch (regions.js group `bu161`), so a save made inside one still loads.
+
+Pictures are in `captures/rooms-161/temple/` (RTX 4060, High, 1920×1080, the play camera). Each sheet puts them beside the LBA2 plan. The rooms with a "before" were shot at the same story spot: in by the ridge door, in from the dig, at the relief.
+
+**Which door goes where:**
+- **Temple-Park:** the door at desert-local (49.7, −83.8) leads into the upper temple's north-east entrance hall, 3.9 m up as in LBA2. It is a stone front facing the park's well, with a grille that is shut until chapter 4.
+- **The ridge door:** BU-70's door, kept as a second way in (`bu70-out`). It is in the west wall.
+- **Upper temple and downstairs:** the stair "that always ended in rock" goes down to S11's south-west. It opens after chapter 4, as before.
+- **Downstairs:**
+  - It connects to the dig by the Project's cut in its north wall (`bu-out`, unchanged), and to the maze by its stair in the south-east.
+  - Its steel doors lead to the ship hall (S12). They open once the temple was opened from the dig (`c4_seals3`).
+- **The ship hall:** connects to the craft (S114) by the craft's hatch.
+- **The Hacienda:** the ship hall's water way west toward the Hacienda (S32) is shut by a grille (ORDER-162). The Hacienda's files are untouched.
+- **The well:** the park's well opens from chapter 4. The planks come off and a rope ladder hangs down into the shaft (S127). The shaft's pit drops into the upper temple's entrance hall, which is LBA2's only way out of it. The rope back up is ours, so that door works both ways.
+  - This reverses the earlier "well: no descent" decision, because ORDER-161 lists S127.
+
+**The camera (after the coordinator's look at the first draft, 16.12).** In the play camera the inner walls stood full height between the camera and Twinsen, a pile of brick. Now, as in LBA2's interiors, every piece of the room's stone on the camera's side of him (walls, raised floors, doorways, pillars) is cut level 0.45 m over his feet, in a wedge from him toward the camera (2.6 m wide at him, widening 0.5 m per metre). The cut faces show as flat dark stone, so the halls in front of him read as a plan: lit floor paths between dark wall masses. The wedge's edges are dithered. The old sight hole round him stays. Walls behind him and to the side are drawn whole. Code: `LOW_FRAG` in `temple161.js` (`R.lowU` switches it).
+
+**Twelve years later (the owner's note, 16.12; `docs/TWELVE_YEARS.md`, `story/bu70.js`).** After LBA2 the temple was a tour site (Odo's tours, the ride, the ropes along its drops), then shut. Now BU-70 digs it from below and keeps its cores up here. No new people; all our own art.
+
+### The upper temple (S10): `buhall`
+- **Size:** pass. 55.5 × 55.5 m of floor (LBA2 55.5). Today's room is 16 × 11.
+- **Not empty:** pass. It holds:
+  - Odo's booth, the tour map, the chalk board, the core racks and Vera's table (BU-70's things, moved into the bigger plan);
+  - the ride's trench with rails, a cart and switches, plus spike plates;
+  - the hero's statue, basins, urns, mushrooms and pillars, and braziers along the walls;
+  - since the coordinator's note: carved steles, more statues, brazier pairs, trap plates with their levers.
+- **Twelve years later:** the tours are long shut. There are TOURS CLOSED and RIDE CLOSED boards, and the ride's rails have rusted. Brass posts and ropes run along the drops. The old spike plates are marked red and white, and half of them are boarded over. BU-70's work lamps stand on cables along the way from the park door to the stair down. There is a scaffold at the stair, a BU-70 DIG board, a second scaffold in the inner hall, and crates under a tarp by Vera's table. The halls off the way are still choked with fallen stone, or staked with survey flags. There is a little dust.
+- **Like the plan:** pass. Its layout follows S10's grid: the halls, the ride's trench and the steps between floors.
+- **Doors, stuck spots, camera:** pass. Every door works both ways, and the test reaches spots spread over the whole floor. The foreground cut lowers the inner walls between him and the camera.
+  - Weak: the cut leaves large flat dark areas in front of him where the walls are thick. A cut pillar in front shows as a dark stump.
+  - Weak: the overview is still dark away from where he stands (the lights follow him).
+
+### Downstairs (S11): `butemple`
+- **Size:** pass. 55.5 × 55.5 m (LBA2 55.5). Today's is 22 × 14.
+- **Not empty:** pass. The relief stays on the great hall's north wall (Ilka's and Dallan's spots, the mites, the carving's search). It also holds the ride's rails and cart, the stone balls of the ball traps in the east, the snakes' court, and the altar with its brass bird.
+- **Like the plan:** pass. The great hall, the south passage, the west walk, the ball-trap ring and the court follow S11.
+- **Twelve years later:** shut since LBA2, it is reached again only by BU-70's cut. The Project's work lamps run from the cut to the relief that Ilka and Dallan study, then on toward the steel doors and the court. There is a KEEP TO THE LAMPS board, a scaffold and tarped crates by the cut, and rusted rails. The far halls are still choked or only staked. There is dust where nobody walks, and the trap plates are marked.
+- **Doors, stuck spots, camera:** pass, every door in both directions: the dig, the maze, the stair up, the steel doors.
+  - Weak: the steel doors' passage is dark even with its new lamp.
+
+### The ship hall (S12): `bu_ship`
+- **Size:** pass. 55.5 × 55.5 m (LBA2 55.5).
+- **Not empty:** pass. It holds:
+  - the old craft's hull on its pad;
+  - the stepped bridge, our own in place of LBA2's lift and electrified bridge;
+  - the bridge's switch box, the lift cage, crates, barrels and an empty safe.
+- **Twelve years later:** nobody has been here since LBA2's crew left. It has thick dust, a tarp over one stack of stores, the Esmers' old tools left on their rack by the pad, and a spanner dropped at the bridge's foot. It has no lamps of the Project's: they have not got this far.
+- **Like the plan:** pass. The upper band, the pad, the stores and the east halls follow S12.
+- **Doors, stuck spots, camera:** pass. The steel doors and the craft both work both ways, and the water way is shut. The whole floor is reachable, the upper band by the west bridge.
+
+### The craft (S114): `bu_craft`
+- **Size:** pass. 16.5 × 18.2 m (LBA2 16.5 × 18.2).
+- **Not empty:** pass. It holds consoles, seats, a terminal, a suit, the crystal door (looked at, it does not open), a translator stand, a cactus, a bin and a rack of papers.
+- **Twelve years later:** dust on the deck, the crew's cactus dried brown, and some of the panel's lights dead.
+- **Like the plan:** pass. It is one room with the hatch in the east.
+- **Doors, stuck spots, camera:** pass.
+  - Weak: inside it is far bigger than the hull in the ship hall looks. That is LBA2's own proportion.
+
+### The well's shaft (S127): `bu_well`
+- **Size:** pass. 7.8 × 7.8 m (LBA2 7.9).
+- **Not empty:** pass. It holds spike plates, mushrooms, pots and the rope ladder.
+- **Twelve years later:** the spike plates are marked and half boarded since the tours. The old wooden ladder lies broken on the floor beside the new rope. There is dust.
+- **Like the plan:** pass. A square shaft with a pit in the middle.
+- **Doors, stuck spots, camera:** pass. In from the park's well and up the rope; down the pit into the upper temple.
+
+### Tests
+`SERVE=1 node tests/rooms161-temple.mjs` runs in chapter 5 (`base-07`), by the game's own movement:
+- every room loads, at its LBA2 size;
+- every door works both ways (the list above), and the water way to the Hacienda is shut;
+- it walks to spots spread over each room's floor, along the plan's cells and round the ways out;
+- old saves at the old rooms' spawns, doors, middles and corners load on a free floor spot;
+- `?rooms161=old` gives today's two rooms and no new doors.
+
+`tests/module-parse.mjs` passes.
+
+## PEOPLE-162
+
+ORDER-162 adds the Hacienda's five people. They are keepers (`ihomes.js` KEEPERS), and each has their own spot in the
+room (`npcSpots[id]`, rooms161.js). They exist only with the rooms: under `?rooms161=old` none of them does. Their lines
+were already in `text/rooms161.js`, in English and Hebrew. There is no quest. They use the shared bodies with their own
+clothes colours and no new model.
+- **Tomas** (`ih_hctomas`): in the bar, at the drinkers' high table east of the counter, on its north-west side between
+  two stools. Farmer body (`farmerA_b`) in a grey-brown work shirt; not Brann's look.
+- **Sabi** (`ih_hcsabi`): in the bar by the west wall, by the vase (the tall jar), with her pack (bag, flap,
+  rolled teal blanket) at her feet. Desert woman (`lharWoman`) in an ochre dress with a straw hat.
+- **Old Fenn** (`ih_hcfenn`): in the courtyard, 1 m north of the dry fountain's rim, facing it. Old rabbit man
+  (`lharElder`) in a sand coat, holding a broom (new kit piece `broom`, npckit179.js) that leans so its straw is on the
+  ground in front of him.
+- **Mirra** (`ih_hcmirra`): in the women's bath, on the tiled west step between the benches, with a wooden bucket of
+  water beside her. Woman body (`lharWoman_b`) in teal; not Nima's look.
+- **Dov** (`ih_hcdov`): in the men's bath, at the west end of the repair workbench, facing it, well clear of the lift
+  plate. Fitter (`lharMan`) in an olive coat.
+
+Under the baths (`hc_secret`) stays empty, the owner stays behind his counter, and the grille stays shut.
+
+Pictures: `captures/rooms-161/people-162/` (1-bar-tomas, 2-bar-sabi, 3-courtyard-fenn, 4-womens-bath-mirra,
+5-mens-bath-dov). RTX 4060 (`ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 ... Direct3D11)`), High, 1920x1080, play camera,
+a new game, with Twinsen standing near each person. People turn to face Twinsen when he is close, so in play they face
+him rather than their furniture.
+
+Tests: `SERVE=1 node tests/people162.mjs` checks the following:
+- Each of the five is in their room, on their spot and on the floor, not inside furniture and not in a doorway.
+- Each one talks twice, giving their line for Kesh's state and then their `_2`, with English and Hebrew.
+- The room under the baths is empty.
+- Under `?rooms161=old`, none of them exists and the owner stays.
+
+`tests/rooms161-hacienda.mjs` still passes with them in the rooms. `tests/island-doors.mjs` skips the courtyard and
+bath keepers, since those rooms have no outside door; that edit is not run. Only Kesh's dry state was played. The wet
+and after lines exist but were not shown in play.

@@ -83,7 +83,7 @@ export class DesertLife extends ChapterBase {
       const early = this.phase() === 'steam' && !this.f.c5_ferryTaken && (it.id === 'board' || it.id === 'post');
       // (STORY-FIX: chapter 5 after the vent is Kesh's 'after', but the ferry is still the project's and Hesk still here)
       const noFerry = it.id === 'board' && this.phase() === 'after' && this.story.cur?.key === 'steam' && !!this.f.c5_ferryTaken;
-      const key = it.id === 'school' ? (this.f.pp_lamp ? 'dl_school_lit' : 'dl_school') : early ? `dl_${it.id}_wet` : noFerry ? 'dl_board_steam' : this.keyFor('dl_' + it.id, !!it.late);
+      const key = it.id === 'well' && this.D?.dp3?.wellOpen ? 'dl_well_open' : it.id === 'school' ? (this.f.pp_lamp ? 'dl_school_lit' : 'dl_school') : early ? `dl_${it.id}_wet` : noFerry ? 'dl_board_steam' : this.keyFor('dl_' + it.id, !!it.late);
       g.say('', [t(key)]);
       return true;
     }

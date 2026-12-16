@@ -25,6 +25,8 @@ import { friezeTex } from './temple.js';
 import { WEDGE613 } from './wedge613.js';   // (WEDGE-613: the slot behind the lean-to's board)
 import { E202, EB } from './esmer202.js';   // (ESMERBASE-202, the default; ?esmer202=old: the family lives on the top of the mesa over the Esmers' old base)
 import './text/bu70.js';
+import { ROOMS161 } from './rooms161.js';   // (ROOMS-161 step 2: the temple's way in from Temple-Park)
+import { PARK_DOOR } from './temple161plan.js';
 
 export const BU70 = (() => { try { return new URLSearchParams(globalThis.location?.search || '').get('bu70') !== 'old'; } catch { return true; } })();   // (approved 29.11: the default; ?bu70=old)
 
@@ -170,6 +172,41 @@ export function buildBu70Places(C) {
     out.reads = [{ id: 'bu_tours', ...W(bx, bz - 1.1), r: 1.1 }, { id: 'bu_plate', ...W(x + 1.8, f - 1.0), r: 0.8 }];
   }
 
+  // ---------------------------------------------------------------- ROOMS-161 step 2: the temple's way in from Temple-Park
+  // (REF-160: LBA2's at our (49.7, −83.8), 17 m south of the park's well; ?rooms161=old: none). A stone front with the
+  // hall's crest, its back in a low mound, facing north to the well; an iron grille across it until chapter 4 (the hall
+  // open: story/bu70.js setParkOpen)
+  if (ROOMS161) {
+    const { x, z: dz } = PARK_DOOR, f = dz - 0.8, y = Math.min(C.H(x, f), C.H(x - 2.5, f), C.H(x + 2.5, f)) - 0.05;
+    B.add(bbox(6.4, 5.4, 4.0, 0.08, 2.2), M.stone, x, y + 2.0, f - 2.0);                       // the body, sunk a little
+    B.add(cyl(3.5, 4.6, 2.0, 16, 2.6), M.stone, x, y + 0.6, f - 4.8);                          // the mound round its back
+    col({ type: 'cyl', x, z: f - 4.8, r: 4.5, top: y + 1.6, noStand: true });
+    B.add(bbox(4.4, 0.5, 2.6, 0.06, 1.8), M.pale, x, y + 4.95, f - 1.6);                       // the stepped crest
+    B.add(bbox(2.6, 0.4, 2.0, 0.05, 1.8), M.pale, x, y + 5.35, f - 1.6);
+    for (const s of [-1, 1]) {
+      B.add(bbox(0.8, 4.6, 0.8, 0.08, 1.8), M.pale, x + s * 2.3, y + 2.3, f + 0.2);
+      B.add(bbox(1.1, 0.3, 1.1, 0.06, 1.8), M.stone, x + s * 2.3, y + 4.7, f + 0.2);
+      col({ type: 'box', x: x + s * 2.3, z: f + 0.2, hw: 0.45, hd: 0.45, top: y + 4.9, noStand: true });
+    }
+    B.add(bbox(4.0, 0.45, 0.35, 0.04, 1.8), M.red, x, y + 3.25, f + 0.05);
+    B.add(cyl(0.6, 0.6, 0.14, 20, 1.8), M.pale, x, y + 4.15, f + 0.02, Math.PI / 2, 0, 0);
+    for (const s of [-1, 1]) B.add(bbox(0.32, 2.9, 0.45, 0.04, 1.8), M.stone, x + s * 1.12, y + 1.45, f + 0.02);
+    B.add(bbox(1.95, 2.85, 0.06, 0.01, 1), M.dark, x, y + 1.42, f + 0.01);
+    for (let k = 0; k < 3; k++) B.add(bbox(2.4, 0.16, 0.5, 0.03, 1), M.stone, x, y + 0.02 - k * 0.0, f + 0.3 + k * 0.5);   // (the threshold stones)
+    const body = col({ type: 'box', x, z: f - 2.0, hw: 3.2, hd: 2.0, top: y + 5.4, noStand: true });
+    camVol(body, 'rooms161 park temple front');
+    // the grille, its own meshes (shown until the hall is open)
+    const grille = new THREE.Group(); grille.name = 'rooms161 park grille'; group.add(grille);
+    for (let k = 0; k < 8; k++) { const m = new THREE.Mesh(cyl(0.03, 0.03, 2.8, 6, 0), M.iron); m.position.set(x - 0.88 + k * 0.25, y + 1.4, f + 0.12); grille.add(m); }
+    for (const yy of [0.4, 1.5, 2.6]) { const m = new THREE.Mesh(bbox(2.0, 0.08, 0.06, 0.01, 1), M.iron); m.position.set(x, y + yy, f + 0.14); grille.add(m); }
+    { const m = new THREE.Mesh(bbox(0.14, 0.18, 0.08, 0.01, 1), M.iron); m.position.set(x + 0.1, y + 1.3, f + 0.2); grille.add(m); }
+    const gcol = col({ type: 'box', x, z: f + 0.15, hw: 1.0, hd: 0.12, top: y + 2.8, noStand: true, seeThrough: true });
+    out.park = W(x, dz); out.parkY = y;
+    out.setParkOpen = (b) => { grille.visible = !b; gcol.enabled = !b; out.parkOpen = !!b; };
+    out.setParkOpen(false);
+    out.parkReads = [{ id: 'bu_parkgate', ...W(x - 2.6, dz + 0.6), r: 1.1 }];
+  }
+
   // ---------------------------------------------------------------- the old landing pad
   {
     const { x, z, r } = PAD, y = PAD_TOP;
@@ -236,7 +273,7 @@ export function buildBu70Places(C) {
     out.pad = W(x, z); out.padY = y;
     out.beacon = { ...W(mx, mz), y0: y + 0.9, y1: mTop + 0.35 };   // (the ball lights it striking the mast anywhere above head height: story/bu70.js)
     out.setBeacon = (on) => { lampM.emissive.set(on ? '#ffc860' : '#000000'); lampM.emissiveIntensity = on ? 2.2 : 0; lampM.color.set(on ? '#fff0c8' : '#6a5a48'); halo.visible = !!on; out.beaconOn = !!on; };
-    out.reads.push(...(E202 ? [] : [{ id: 'bu_billboard', ...W(bwx + 1.0, bwz - 1.8), r: 0.9 }]), { id: 'bu_nolanding', ...W(mx - 1.0, mz), r: 0.9 });
+    out.reads.push(...(E202 ? [] : [{ id: 'bu_billboard', ...W(bwx + 1.0, bwz - 1.8), r: 0.9 }]), { id: 'bu_nolanding', ...W(mx - 1.0, mz), r: 0.9 }, ...(out.parkReads || []));
     // spots: the mother by the mats, the boy by the beacon
     out.spots = { dunya: { ...W(x + 0.6, z - 1.6), a: 0.1 }, tobi: { ...W(mx - 1.6, mz + 1.9), a: -2.4 } };
   }
@@ -370,11 +407,11 @@ export function buildBuHall(scene, physics) {
   const lampS = glowSprite('#ffd890', 0.9, 0.5); lampS.position.set(B.cx + 2.0 - 1.05, 1.4, B.cz + 0.2 - 0.3); B.group.add(lampS);
   return { buhall: B.finish() };
 }
-function lathe2() {
+export function lathe2() {
   return cached('bu70-urn', () => new THREE.LatheGeometry([[0.001, 0], [0.18, 0.02], [0.32, 0.35], [0.36, 0.7], [0.28, 1.05], [0.12, 1.25], [0.1, 1.42], [0.16, 1.5], [0.001, 1.5]].map(([a, b]) => new THREE.Vector2(a, b)), 14));
 }
 // a room board from the shared texture's rows (its own material: rooms are separate scenes)
-function paintRoomBoard(row) {
+export function paintRoomBoard(row) {
   const t = boardsTex().clone(); t.needsUpdate = true;
   t.repeat.set(0.5, 1 / 8); t.offset.set(0, 1 - (row + 1) / 8);
   return MAT.map(t, 0.9);

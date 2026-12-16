@@ -184,6 +184,17 @@ Object.assign(PIECES, {
     part(box(0.02, m.neckY + 0.3, 0.04), '#5a3a1a', M4(x * 0.3, y * 0.2 + m.neckY * 0.3, m.chest * 0.85, 0, 0, -0.75)),
   ]; } },
 });
+// PEOPLE-162: Old Fenn's broom (the Hacienda's courtyard): held like the stick, leant forward so its straw stands on the
+// ground before him (clear of a long coat's hem); u: along the handle from the fist, down is negative
+Object.assign(PIECES, {
+  broom: { bone: 'hand', build: (m) => { const L = Math.max(0.5, m.handY - 0.02), t = 0.42, c = Math.cos(t), s = Math.sin(t), S = 0.3, up = 0.3, D = L / c - S;
+    const at = (u) => [0, u * c, 0.04 - u * s];
+    return [
+      part(cyl(0.016, 0.016, up + D, 6), '#8a6a3a', M4(...at((up - D) / 2), -t)),
+      part(new THREE.ConeGeometry(0.15, S, 8), '#c8963c', M4(...at(-D - S / 2), -t, 0, 0, 1, 1, 0.45)),
+      part(cyl(0.03, 0.03, 0.05, 8), '#8a3a2a', M4(...at(-D + 0.02), -t)),
+    ]; } },
+});
 export const KIT_PIECES = Object.keys(PIECES);
 
 const BONE = (rig, b) => (b === 'hand' ? rig.j?.armR?.hand : b === 'handL' ? rig.j?.armL?.hand : b === 'eyes' ? (rig.j?.eyes?.[0]?.parent || rig.j?.head) : rig.j?.[b]);
