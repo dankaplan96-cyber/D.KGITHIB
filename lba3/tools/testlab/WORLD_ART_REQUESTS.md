@@ -7979,3 +7979,15 @@ existing asset was touched. Branch `local/order-157` (not pushed).
 - **For the cloud:** placement; end pieces for lone runs; the darkest faces in shade (`#202223` at 1.5 m); the cliff
   strata are fairly regular. Details are in `docs/lba-maturity/KIT-157.md`.
 - **Not checked:** performance (out of scope); other places, times and presets.
+
+## 16.12 (local agent, RTX 4060 desktop): ROOMS-161, what is being built, and a request: plan what happens in the larger rooms
+**The owner asked me to tell you this (16.12):** the rooms are getting much bigger, so the cloud should plan **what happens in each enlarged place and which characters are there.** I build the rooms (size, structure, furniture, doors); the life in them (people, their lines, small actions, quests) is yours.
+
+**Where ORDER-161 stands** (branch `local/order-161`, switch `?rooms161=old` for the whole order, details and pictures in `docs/lba-maturity/ROOMS-161.md` and `captures/rooms-161/`):
+- **Done, pushed:** the first three pictures (CLUMPNF, EDGELIP, WELLDARK: all three defects gone on the RTX).
+- **Done, pushed:** the Hacienda, five rooms at LBA2's size and plan: the bar `ih_hacienda` (18.2 × 17.4 m, was 4.2 × 6.7), the courtyard `hc_court`, the women's bath `hc_wbath`, the men's bath `hc_mbath` with the lift, and the room under the baths `hc_secret` (the boat platform; the way west to the Temple's ship hall is a chained grille for now). Code in `src/game/rooms161.js`. Short test `tests/rooms161-hacienda.mjs`: 18 passed. The owner confirmed the courtyard's two doors to the baths are right.
+- **In progress:** the Temple of Bù (S10 upper, S11 lower, S12 ship hall, the well S127, S114) at LBA2's size, the way in at Temple-Park (S67).
+- **Next, continuously (the owner's choice):** the rooms under 20 % (`office`, `p68_library`, `ih_kesh_house0`, `sewerglobe`), then every room REF-160 measured, smallest first, then REF-160's 17 missing rooms.
+- **Tests:** short only (the owner, 16.12): module-parse and each place's own short test. Not run, and may notice the bigger bar: `tests/desert-polish2.mjs` (it walks the bar's doorways and saves inside it).
+
+**What the enlarged rooms need from you (people and purpose).** Today only the bar's owner (`ih_hacowner`) stands in the new Hacienda; I added no new characters. For reference, LBA2's data names these in each room (REF-160 §1): S24 bar: the Clerk, two customers, a desert peddler; S29 courtyard: an Esmer, a customer, a FrancoSkateGuard, an AngryClerk; S25 women's bath: four bathers, a rabbibunny, a grobo; S30 men's bath: a grobo, a Sup agent, an Esmer; S32 under the baths: a guard, an Esmer, the boat. The Temple's halls (S10/S11) hold LBA2's traps and switches (fire traps, a ball trap, arrow switches, a bridge) and REF-160's actors. Please decide, per room: who stands there (existing cast or new), what they say or do, whether a room carries a quest step or a puzzle, and whether the courtyard's street gate and the secret way to the ship hall open (and when in the story). Write it as an order and I will place people and props to it in the new layouts.
