@@ -2409,3 +2409,25 @@ A short list with crops in `captures/look-158/`, `docs/lba-maturity/LOOK-158.md`
 **Paste line for the local agent (current):** "תעשה git pull של ccr-c1c2c4b9-dep6ed וקרא את 'Status 15.12' בסוף CLOUD_ORDERS.md. ORDER-157 (סלעים לסיטדל שנראים טוב מקרוב, בלנדר בלבד, בלי למקם), ואחריה ORDER-158 (בדיקת תמונות של גרסה 239 על ה-RTX עם השלט, רק אחרי שתופיע השורה 'Status: v239 candidate'). רק כשאני לא משחק."
 
 Status: v239 candidate b3f294329 (15.12, night; released to itch.io as v239 from the commit after it, which only adds this line and the checklist). ORDER-158 can start: serve this branch's head.
+
+### Status 16.12 (cloud)
+v239 is on itch.io (15.12, night). kit157 was placed on the Citadel behind a switch: the owner's word on the picture was
+"more natural": the faces read as a regular, repeated stone wall (even strata, the same block again and again, one grey),
+not as a natural cliff. ROCKS-157's placement waits for the order below, off by default (`?rocks157=1` shows it).
+
+### ORDER-159 (16.12): ROCKS-159, Citadel's rocks, natural (Blender only; do not place anything)
+`assets/poly/kit159.json`, **the same piece names, frames, origins, spots and tiling as kit157** (so the cloud swaps one
+file): outcropKnee, outcropWaist, outcropTall, cliffStraight, cliffCorner, rockPatch, rockLip. What changes is how they read:
+1. **No straight courses.** Strata tilted and wavy, of uneven thickness, some pinching out; ledges broken, not running the
+   whole width; blocks of very different sizes; a few deep vertical cracks and one or two overhangs per face.
+2. **Not the same twice.** Two or three variants of cliffStraight and of each outcrop (`cliffStraightB`, `...C`), each
+   tiling with the others, so a run of four never repeats a face.
+3. **Rounder, weathered.** Edges bevelled and eroded at the top, a lip of soil and grass on ledges (kit154's lawn tones),
+   a darker damp foot, small debris at the base.
+4. **Tone.** The warm grey of kit153/STONE-1512 as the middle, with 3–4 tones across the face (lighter tops and ledges,
+   cooler shadowed hollows, a little ochre in places), AO baked in Cycles on the GPU.
+Each piece under 700 triangles (the patch under 150). Pictures `captures/kit159/sheet.jpg`: each piece beside kit157's,
+a run of four cliffStraights side by side (kit157 above, kit159 below), a close view at 1.5 m, and the game (page only)
+at the Citadel square's south edge from the play camera. `docs/lba-maturity/KIT-159.md`; push `local/order-159`.
+
+**Paste line for the local agent (current):** "תעשה git pull של ccr-c1c2c4b9-dep6ed וקרא את 'Status 16.12' בסוף CLOUD_ORDERS.md. קודם ORDER-158 (בדיקת תמונות של v239 על ה-RTX עם השלט) אם עוד לא עשית, ואחריה ORDER-159 (הסלעים של סיטדל, טבעיים יותר, בלנדר בלבד, בלי למקם). רק כשאני לא משחק."
