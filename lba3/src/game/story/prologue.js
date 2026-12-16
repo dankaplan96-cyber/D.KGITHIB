@@ -42,6 +42,7 @@ import '../text/objhead613.js';
 // MAGIC-3 (docs/lba-maturity/MAGIC-613-BUILD.md): a word from home in chapters 12, 13, 15 and 16: Zoé's and Arthur's
 // idle_<id>_<chapter> lines (text/common.js) for those chapters; `?magic613c=old`: "Hello, Twinsen." there, as before
 const MAGIC613C = typeof location === 'undefined' || !/[?&]magic613c=old\b/.test(location.search);
+const SNEAKLOOK = typeof location === 'undefined' || !/[?&]sneaklook=old\b/.test(location.search);   // (SNEAKLOOK-1612: overheard, the kids face each other)
 const HOME613 = new Set(['idle_zoe_balances', 'idle_arthur_balances', 'idle_zoe_survey', 'idle_arthur_survey', 'idle_zoe_shell', 'idle_arthur_shell', 'idle_zoe_core', 'idle_arthur_core']);
 import { DOORS613, offer613 } from '../doors613.js';   // (DOORS-613: the doors that said nothing; ?doors613=old)
 import { CP1 } from '../citadelpolish1.js';   // (CITADEL-POLISH-1: Tim and Lulu off the square's ring of steps)
@@ -1283,6 +1284,8 @@ export class Prologue extends ChapterBase {
       if (d >= 3.6) this._sneakOut = true;   // (SNEAK-613: Discreet before he is in reach)
       if (tim && d < 3.6 && (!SNEAK613 || this._sneakOut)) {
         f.overheard = true;
+        // (SNEAKLOOK-1612: overheard, the two talk to each other, not to Twinsen: each speaker faces the other)
+        if (SNEAKLOOK) { const lu = this.speaker('lulu'); if (lu) { lu.listenTo = tim; tim.listenTo = lu; } }
         this.chain([['lulu', 'pr_lulu_2'], ['tim', 'pr_tim_2a'], ['tim', 'pr_tim_2b'], ['lulu', 'pr_lulu_3']], () => g.updateObjective());
         return;
       }

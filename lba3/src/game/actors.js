@@ -1190,7 +1190,9 @@ export class NPC extends Actor {
     // conversation: nothing of him changes and nobody sees him — he waits as he is (offscene.js)
     if (!this.talking && !this.listenTo && !(this.track && this.track.cmds[this.track.pc]) && offScene(this.game, this)) return;
     const hero = this.game.hero;
-    const near = this.distTo(hero) < 3.2;
+    // (SNEAKLOOK-1612, the user 16.12: Tim and Lulu looked at Twinsen as he crept up, then told their secret: a Twinsen
+    //  in Discreet mode is not noticed — nobody turns to him for being near; spoken to, they still do. ?sneaklook=old)
+    const near = this.distTo(hero) < 3.2 && !(SNEAKLOOK && hero.behaviour === 'discreet');
     let moving = false;
     const x0 = this.pos.x, z0 = this.pos.z;
     // (busy at his work and turned to a speaker: once the talk is over he turns back to his work before he takes it up
@@ -1240,6 +1242,7 @@ export class NPC extends Actor {
 // drawing of Zzz rising from his head to show he sleeps"). LBA1's sleepers breathe out a "Z" now and then that rises and
 // fades. Three letters in turn, each a sprite: up from over the head, drifting a little aside, growing, fading in and out.
 // One shared texture and material; three sprites per sleeper while he sleeps, removed when he wakes. `?zzz=old`: none.
+const SNEAKLOOK = typeof location === 'undefined' || !/[?&]sneaklook=old\b/.test(location.search);   // (SNEAKLOOK-1612)
 const ZZZ_OLD = typeof location !== 'undefined' && /[?&]zzz=old\b/.test(location.search);
 let zTex = null, zMat = null;
 function zTexture() {
