@@ -22,6 +22,8 @@ import * as THREE from 'three';
 import { MAT, rbox, plane, cyl, sphere, torus, lathe, canvasTex, table, chair, armchair, bed, bookcase, wardrobe, nightstand, dresser,
   counter, desk, deskLamp, floorLamp, stove, kettle, rug, candle, frame, jar, plate, pot, hangingLamp, wallShelf, wallSconce,
   bookStack, chest, pottedPlant, coatStand, bench, papers, ledger, sideTable, crate, toolBoard, potStove } from './props.js';
+import * as PR from './props.js';
+import { stepMat } from '../engine/textures.js';
 import { RoomBuilder } from './interiors.js';
 import { basket, hanging, shelfGoods, sack, goodsShelf, boxStack } from './roomdress.js';
 
@@ -440,5 +442,251 @@ export function buildSchoolPractice161(scene, physics, K) {
     tally: { x: B.cx + P.tally.x, z: B.cz + P.tally.z },
     broken() { return targets.filter((t) => t.done).length; },
     reset() { for (const t of targets) t.reset(); arm.rotation.z = -arm.rotation.z; } };
+  return B.finish();
+}
+
+// ================================================================ the cellar (S1): Twinsen's cellar under the house
+// plan → ours: x = plan x − 9.15, z = plan z − 10.45. S1 is an L: a band along the north wall (plan z 0.9–7) the whole
+// width, and the west part going on south (plan x 0.9–10.4) to the south wall. Far walls north and west (full); low
+// rims on the south, the east and round the L's inner corner. The stairs up to the house where S1's "to S0" is (the
+// west wall's south end); the training target where S1's Target is, on the west wall; the radio where S1's radio
+// zone is; the old coal chute in the north wall where S1's holomap zone is (the story's boards); the gap in the old
+// foundations in the west wall by S1's Holomap (the story's nook); Funfrock's statue, a dust sheet over it, by the stairs.
+export const CELLAR161 = (() => {
+  const W = 16.5, D = 19.1, LX = -W / 2, BZ = -D / 2, RX = W / 2, FZ = D / 2;
+  const CZ = -3.45, CX = 1.25;   // (the L's inner corner: the band south to CZ; the west part east to CX)
+  return { W, D, LX, BZ, RX, FZ, CZ, CX,
+    // the story's places in the cellar (story/arsenal.js, story/kit2.js read R.spots161 before their own)
+    spots: { cellarNook: { x: LX + 0.08, z: -1.3, a: Math.PI / 2 }, boards: { x: -0.05, z: BZ + 0.08, a: 0 }, tin: { x: 0.45, z: 8.85 } },
+    stairs: { z: 6.45, w: 1.25, N: 6, run: 0.4 },
+    target: { z: 3.0, y: 1.55 }, dummy: { x: -5.9, z: 3.0 } };
+})();
+export function buildCellar161(scene, physics, K) {
+  const P = CELLAR161, { W, D, LX, BZ, RX, FZ, CZ, CX } = P, H = 2.8, t = 0.4, E = 0.01;
+  const B = new RoomBuilder(scene, physics, 'cellar', K.at.x, K.at.z), R = B.room, k = B.k;
+  R.view = 13.5; R.follow = 0.75;
+  const floor = MAT.tiles('#b8784a', '#a86a40', '#5a3a28', true, 6), slab = MAT.rubble('grey'), rim = MAT.stone('grey', 1.4);
+  const body = MAT.rubble('grey'), cap = MAT.wood('honey'), rail = MAT.wood('dark'), dark = MAT.wood('dark'), honey = MAT.wood('honey');
+  // ---- the L's floor, its slab, its walls and rims (RoomBuilder.shell draws one box: an L is drawn here the same way)
+  const parts = [[LX, BZ, RX, CZ], [LX, CZ, CX, FZ]];
+  (R.bounds ??= []);
+  for (const [x0, z0, x1, z1] of parts) {
+    R.bounds.push({ x0: B.cx + x0, x1: B.cx + x1, z0: B.cz + z0, z1: B.cz + z1 });
+    k.add(new THREE.BoxGeometry(x1 - x0, 0.1, z1 - z0), floor, (x0 + x1) / 2, -0.05, (z0 + z1) / 2);
+    B.col((x0 + x1) / 2, (z0 + z1) / 2, (x1 - x0) / 2, (z1 - z0) / 2, 0, { seeThrough: true, bottom: -1 });
+  }
+  for (const [x0, z0, x1, z1] of [[LX - t, BZ - t, RX + t, CZ + t], [LX - t, CZ + t, CX + t, FZ + t]]) k.add(new THREE.BoxGeometry(x1 - x0, 0.7, z1 - z0), slab, (x0 + x1) / 2, -0.45, (z0 + z1) / 2);
+  const o = { H, t, body, low: null, dado: 1.0, rail, cap, beam: dark, posts: dark, postsAt: (L) => Array.from({ length: Math.floor(L / 3.4) }, (_, i) => (i + 1) * L / (Math.floor(L / 3.4) + 1)) };
+  B.W = W; B.D = D; B.H = H; B.t = t;
+  // the north wall, and its window (a cellar light at the yard's ground level)
+  k.at(LX - t, 0, BZ, 0, () => B.wallRun(W + 2 * t - E, o, [{ kind: 'window', at: 3.1 + W / 2 + t, w: 1.1, h: 0.75, y0: 1.65, view: { tile: 'yard' }, mullion: MAT.paint('#e8dcc0', 0.5) }], t, t - E, -1));
+  // the west wall, the whole length
+  k.at(LX, 0, FZ + t - E, Math.PI / 2, () => B.wallRun(D + t - E, o, [], t - E, 0, 1));
+  B.col(0, BZ - t / 2, W / 2 + t, t / 2, H); B.col(LX - t / 2, 0, t / 2, D / 2 + t, H);
+  // the near rims: the south one, the west part's east one, the band's south one east of the corner, the band's east one
+  const rh = 0.45;
+  const rimRun = (x0, z0, x1, z1, lift = 0) => {
+    const w = x1 - x0, d = z1 - z0;
+    k.add(new THREE.BoxGeometry(w, rh, d), rim, (x0 + x1) / 2, rh / 2, (z0 + z1) / 2);
+    k.add(rbox(w + 0.1, 0.12, d + 0.1, 0.055), cap, (x0 + x1) / 2, rh + 0.04 + lift, (z0 + z1) / 2);
+    B.col((x0 + x1) / 2, (z0 + z1) / 2, w / 2, d / 2, H);
+  };
+  rimRun(LX - t, FZ, CX + t, FZ + t);
+  rimRun(CX, CZ + t, CX + t, FZ, 0.006);
+  rimRun(CX, CZ, RX + t, CZ + t);
+  rimRun(RX, BZ, RX + t, CZ, 0.006);
+  // the slab's edge trim along the near sides
+  k.add(rbox(CX - LX + 2 * t, 0.08, 0.1, 0.03), cap, (LX + CX) / 2, -0.08, FZ + t);
+  k.add(rbox(0.1, 0.08, FZ - CZ, 0.03), cap, CX + t, -0.08, (CZ + t + FZ + t) / 2);
+  k.add(rbox(RX - CX, 0.08, 0.1, 0.03), cap, (CX + t + RX + t) / 2, -0.08, CZ + t);
+  k.add(rbox(0.1, 0.08, CZ - BZ + 2 * t, 0.03), cap, RX + t, -0.08, (BZ - t + CZ + t) / 2);
+  // ---- the stairs up to the house (S1's "to S0"): along the west wall's south end, climbing west to the wall
+  const S = P.stairs;
+  for (let i = 0; i < S.N; i++) {
+    const hgt = 0.2 * (i + 1), x = LX + 0.4 + (S.N - 1 - i) * S.run + S.run / 2;
+    k.add(rbox(S.run + 0.02, hgt, S.w, 0.015), stepMat(honey), x, hgt / 2, S.z);
+    B.col(x, S.z, S.run / 2 + 0.06, S.w / 2, hgt, { stair: true });
+  }
+  k.add(rbox(0.42, 1.2, S.w, 0.015), stepMat(honey), LX + 0.2, 0.6, S.z);
+  // its rail on the south side: posts and a handrail climbing with it
+  const sx0 = LX + 0.4 + S.N * S.run;
+  for (let i = 0; i <= 3; i++) { const x = sx0 - i * (S.N * S.run / 3), y = 0.2 * Math.min(S.N, Math.round(i * S.N / 3)); k.add(rbox(0.07, 1.0, 0.07, 0.01), dark, x, y + 0.5, S.z + S.w / 2 - 0.05); k.add(sphere(0.05, 8, 6), honey, x, y + 1.02, S.z + S.w / 2 - 0.05); }
+  { const len = Math.hypot(S.N * S.run, 1.2), g = new THREE.Group(); const m = new THREE.Mesh(rbox(len, 0.06, 0.08, 0.02), dark); g.add(m); g.position.set(sx0 - S.N * S.run / 2, 0.95 + 0.6, S.z + S.w / 2 - 0.05); g.rotation.z = -Math.atan2(1.2, S.N * S.run); B.group.add(g); }
+  B.col(sx0 - S.N * S.run / 2, S.z + S.w / 2 + 0.02, S.N * S.run / 2, 0.05, 1.3, { noStand: true });
+  R.exits.push({ ...B.world(LX + 0.65, S.z), r: 0.6, room: 'house', back: true });
+  R.spawn = { ...B.world(sx0 + 0.9, S.z), a: Math.PI / 2 };
+  // Funfrock's statue in the south-west corner under a dust sheet (S1's FunfrockStatue by the stairs): nobody wanted it,
+  // nobody threw it out; the sheet slipped off his boots
+  B.put(LX + 0.9, FZ - 0.85, 0.6, (kk) => {
+    kk.add(rbox(0.8, 0.3, 0.8, 0.03), MAT.stone('grey', 1.2), 0, 0.15, 0);
+    for (const sx of [-0.12, 0.12]) kk.add(rbox(0.16, 0.2, 0.28, 0.04), MAT.paint('#5a5f66', 0.4), sx, 0.4, 0.04);
+    kk.add(lathe([[0.001, 0.48], [0.34, 0.5], [0.38, 0.9], [0.33, 1.3], [0.36, 1.48], [0.22, 1.62], [0.24, 1.8], [0.16, 1.95], [0.001, 2.0]], 12), MAT.cloth('#d8d0c0', '#b8b0a0'), 0, 0, 0);
+    for (let i = 0; i < 6; i++) { const a = i * 1.05; kk.add(rbox(0.05, 0.5, 0.12, 0.02), MAT.cloth('#d8d0c0', '#b8b0a0'), Math.sin(a) * 0.36, 0.72, Math.cos(a) * 0.36, a); }
+    return { r: 0.45, top: 2.0 };
+  });
+  // ---- the training corner on the west wall (S1's Target): the target hung on the wall, the straw dummy before it, the
+  //      mat between (as the old cellar's: the ball or a blow sets them rocking, the ball leaves a scorch)
+  const TZ = P.target.z, TY = P.target.y, DUM = P.dummy;
+  const tOuter = new THREE.Group(); tOuter.position.set(LX + 0.05, TY + 0.5, TZ); tOuter.rotation.y = Math.PI / 2; B.group.add(tOuter);
+  const tg = new THREE.Group(); tOuter.add(tg);
+  { const tk = new PR.Kit(tg);
+    for (const [r, c] of [[0.5, '#f2ead6'], [0.4, '#2a2420'], [0.3, '#f2ead6'], [0.2, '#2a2420'], [0.1, '#e03a3a']]) tk.add(r > 0.1 ? new THREE.RingGeometry(r - 0.1, r, 28) : PR.disc(r, 28), MAT.paint(c, 0.7), 0, -0.5, 0.012);
+    tk.add(torus(0.51, 0.04, 6, 28), dark, 0, -0.5, 0.02);
+    tk.add(cyl(0.012, 0.012, 0.12, 6), MAT.iron(), 0, 0.03, 0.02, 0, { rx: Math.PI / 2 });
+    tk.flush(); }
+  const marks = [0, 1, 2].map(() => { const m = new THREE.Mesh(PR.disc(0.07, 14), new THREE.MeshBasicMaterial({ color: '#2a1608', transparent: true, opacity: 0, depthWrite: false })); m.position.set(0, -0.5, 0.032); m.visible = false; tg.add(m); return m; });
+  const dg = new THREE.Group(); dg.position.set(DUM.x, 0, DUM.z); B.group.add(dg);
+  { const dk = new PR.Kit(dg), straw = MAT.flat('#d8b860', 0.95), sack = MAT.cloth('#c8b890', '#8a7a58');
+    dk.add(cyl(0.04, 0.05, 1.0, 8), dark, 0, 0.5, 0);
+    dk.add(rbox(0.6, 0.14, 0.6, 0.04), dark, 0, 0.07, 0);
+    dk.add(lathe([[0.001, 0], [0.22, 0.02], [0.26, 0.3], [0.24, 0.55], [0.12, 0.62], [0.001, 0.64]], 12), sack, 0, 0.75, 0);
+    dk.add(sphere(0.17, 12, 10), sack, 0, 1.55, 0);
+    for (const s2 of [-1, 1]) dk.add(cyl(0.06, 0.06, 0.5, 8), straw, 0, 1.15, s2 * 0.32, 0, { rx: -s2 * 1.2 });
+    dk.add(PR.disc(0.06, 12), MAT.paint('#e03a3a', 0.6), -0.17, 1.58, 0, -Math.PI / 2);
+    dk.flush(); }
+  B.ccol(DUM.x, DUM.z, 0.32, 1.7);
+  k.add(rbox(2.6, 0.03, 2.2, 0.01), MAT.cloth('#2f6f78', '#24585f'), DUM.x - 0.4, 0.015, DUM.z);
+  const rock = { t: { ax: 0, az: 0, vx: 0, vz: 0 }, d: { ax: 0, az: 0, vx: 0, vz: 0 } };
+  const knock = (St, dx, dz, kk) => { const l = Math.hypot(dx, dz) || 1; St.vx += (dz / l) * kk; St.vz -= (dx / l) * kk; };
+  let mi = 0;
+  const tw = B.world(LX + 0.05, TZ), dw = B.world(DUM.x, DUM.z), game = () => globalThis.game;
+  const hitTarget = (p) => { knock(rock.t, 0, -1, 2.2); if (p) { const m = marks[mi++ % marks.length]; m.position.x = THREE.MathUtils.clamp(-(p.z - tw.z), -0.4, 0.4); m.position.y = THREE.MathUtils.clamp(p.y - (TY + 0.5), -0.9, -0.1); m.material.opacity = 0.75; m.visible = true; } };
+  const hitDummy = (from) => { knock(rock.d, dw.x - from.x, dw.z - from.z, 3.2); };
+  R.ballTargets.push({ x: tw.x + 0.1, y: TY, z: tw.z, r: 0.55, material: 'wood', result: 'hit', onHit(p) { hitTarget(p); } });
+  R.ballTargets.push({ x: dw.x, y: 1.2, z: dw.z, r: 0.5, material: 'wood', result: 'hit', onHit() { hitDummy(game()?.hero.pos || tw); } });
+  R.meleeHit = ({ hero, inArc, hitSet }) => {
+    const g = game(); let any = false;
+    if (!hitSet.has(rock.d) && inArc(dw.x, dw.z, 0.35) && hero.pos.y < 0.8) { hitSet.add(rock.d); hitDummy(hero.pos); g?.impact(dw.x, 1.2, dw.z, 'wood', 'hit'); any = true; }
+    if (!hitSet.has(rock.t) && inArc(tw.x + 0.1, tw.z, 0.45) && hero.pos.y < 0.8) { hitSet.add(rock.t); hitTarget(null); g?.impact(tw.x + 0.1, TY, tw.z, 'wood', 'hit'); any = true; }
+    return any;
+  };
+  R.updaters.push((dt) => {
+    for (const [St, G, stiff] of [[rock.t, tg, 60], [rock.d, dg, 40]]) {
+      St.vx += (-stiff * St.ax - 3.2 * St.vx) * dt; St.vz += (-stiff * St.az - 3.2 * St.vz) * dt;
+      St.ax = THREE.MathUtils.clamp(St.ax + St.vx * dt, -0.35, 0.35); St.az = THREE.MathUtils.clamp(St.az + St.vz * dt, -0.35, 0.35);
+      if (Math.abs(St.ax) + Math.abs(St.az) + Math.abs(St.vx) + Math.abs(St.vz) < 1e-3) { St.ax = St.az = St.vx = St.vz = 0; }
+      if (G === tg) G.rotation.x = Math.min(0, -Math.abs(St.ax)); else { G.rotation.x = St.ax; G.rotation.z = St.az; }
+    }
+    for (const m of marks) if (m.visible) { m.material.opacity -= dt * 0.25; if (m.material.opacity <= 0) { m.material.opacity = 0; m.visible = false; } }
+  });
+  // his old tunic on a peg south of the target; the Dino-Fly poster north of it (S1's dino_portrait)
+  k.at(LX + 0.03, 0, 4.7, Math.PI / 2, () => {
+    k.add(cyl(0.015, 0.015, 0.12, 6), dark, 0, 1.72, 0.06, 0, { rx: Math.PI / 2 });
+    const tunic = MAT.cloth('#3a78c0', '#2a5a98');
+    k.add(lathe([[0.001, 0], [0.22, 0], [0.2, 0.45], [0.17, 0.62], [0.06, 0.7], [0.001, 0.7]], 10), tunic, 0, 0.98, 0.12, 0, { sz: 0.45 });
+    for (const s2 of [-1, 1]) k.add(cyl(0.05, 0.06, 0.34, 8), tunic, s2 * 0.2, 1.48, 0.12, 0, { rz: s2 * 0.35 });
+  });
+  k.at(LX + 0.02, 1.6, 1.0, Math.PI / 2, () => PR.frame(k, 0.8, 1.0, PR.painting('dinofly')));
+  // ---- the west wall north of the nook: S1's radio zone, the sideboard with the radio set, the cork board over it
+  //      (the old map with its route, three snapshots of the old adventures), a chair
+  B.put(LX + 0.36, -5.0, Math.PI / 2, (kk) => dresser(kk, { w: 1.6, rack: false }));
+  k.at(LX + 0.36, 0.92, -5.0, Math.PI / 2, () => PR.radio(k, { s: 1.1 }));
+  B.put(LX + 1.3, -3.9, Math.PI / 2 + 0.5, (kk) => chair(kk, { cushion: '#2f6f78' }), {}, { noStand: true, seeThrough: true });
+  k.at(LX + 0.03, 1.95, -5.0, Math.PI / 2, () => {
+    k.add(rbox(1.36, 0.84, 0.04, 0.01), dark, 0, 0, 0);
+    k.add(plane(1.26, 0.74), MAT.flat('#b8885a', 0.95), 0, 0, 0.032);
+    k.add(plane(0.56, 0.42), MAT.map(canvasTex(224, 168, (x, W2, H2) => {
+      x.fillStyle = '#e8dcb8'; x.fillRect(0, 0, W2, H2); x.fillStyle = '#8fb8c8'; x.fillRect(6, 6, W2 - 12, H2 - 12);
+      x.fillStyle = '#d8c08a'; x.beginPath(); x.ellipse(64, 70, 42, 30, 0.3, 0, 7); x.fill(); x.beginPath(); x.ellipse(168, 112, 30, 22, -0.4, 0, 7); x.fill();
+      x.fillStyle = '#6a9a58'; x.beginPath(); x.ellipse(58, 66, 18, 12, 0.3, 0, 7); x.fill();
+      x.strokeStyle = '#c0302a'; x.lineWidth = 3; x.setLineDash([6, 5]); x.beginPath(); x.moveTo(78, 82); x.quadraticCurveTo(120, 140, 152, 108); x.stroke();
+      x.setLineDash([]); x.font = 'bold 22px serif'; x.fillStyle = '#c0302a'; x.fillText('X', 160, 118);
+    }), 0.85), -0.3, 0.05, 0.042, 0, { rz: -0.04 });
+    [['#f6d27a', '#4a7aa8', 'tower'], ['#a8d8f0', '#e8e4dc', 'sail'], ['#2a3050', '#f2e8c0', 'moon']].forEach(([sky, fg, kind], i) => {
+      k.add(plane(0.24, 0.19), MAT.map(canvasTex(96, 76, (x, W2, H2) => {
+        x.fillStyle = '#f4efe2'; x.fillRect(0, 0, W2, H2); x.fillStyle = sky; x.fillRect(6, 6, W2 - 12, H2 - 12); x.fillStyle = fg;
+        if (kind === 'tower') { x.fillRect(40, 22, 14, 44); x.fillStyle = '#c0302a'; x.fillRect(38, 16, 18, 8); }
+        else if (kind === 'sail') { x.beginPath(); x.moveTo(30, 60); x.lineTo(70, 60); x.lineTo(50, 18); x.closePath(); x.fill(); x.fillStyle = '#6a4a2a'; x.fillRect(24, 60, 50, 6); }
+        else { x.beginPath(); x.arc(48, 36, 16, 0, 7); x.fill(); x.fillStyle = sky; x.beginPath(); x.arc(56, 32, 14, 0, 7); x.fill(); }
+      }), 0.85), 0.2 + (i % 2) * 0.26, 0.17 - Math.floor(i / 2) * 0.25, 0.042 + i * 0.002, 0, { rz: (i - 1) * 0.06 });
+    });
+    for (const [px, py] of [[-0.55, 0.24], [-0.05, 0.24], [0.2, 0.26], [0.46, 0.26], [0.2, 0.01]]) k.add(sphere(0.012, 6, 5), MAT.paint('#c0302a', 0.5), px, py, 0.05);
+  });
+  // ---- the north-west corner (S1's boxes): crates stacked, a candle on them
+  B.put(LX + 0.55, BZ + 0.55, 0.15, (kk) => PR.crate(kk, 0.75));
+  B.put(LX + 1.5, BZ + 0.5, -0.1, (kk) => PR.crate(kk, 0.6));
+  B.put(LX + 0.5, BZ + 1.5, 0.3, (kk) => PR.crate(kk, 0.55));
+  k.at(LX + 0.6, 0.75, BZ + 0.55, 0.4, () => PR.crate(k, 0.45));
+  candle(k, LX + 1.45, 0.6, BZ + 0.45);
+  // ---- the north wall, west to east: S1's prophecy (a framed print of the old prophecy over a chest), the bookcases
+  //      with his two cups, the boarded coal chute (the story's), the coal scuttle, the window, Zoé's preserves, the
+  //      wash tub, the house's water works in the north-east corner
+  k.at(-4.8, 1.6, BZ + 0.02, 0, () => frame(k, 1.0, 0.75, pic(1.0, 0.75, (x, w, h) => {
+    x.fillStyle = '#e8d8a8'; x.fillRect(0, 0, w, h); x.strokeStyle = '#8a5a2a'; x.lineWidth = 3; x.strokeRect(6, 6, w - 12, h - 12);
+    x.fillStyle = '#3a78c0'; x.beginPath(); x.arc(w * 0.3, h * 0.55, h * 0.18, 0, 7); x.fill();
+    x.fillStyle = '#c8a050'; for (let i = 0; i < 5; i++) { const a = -Math.PI / 2 + i * 1.2566; x.beginPath(); x.arc(w * 0.68 + Math.cos(a) * h * 0.2, h * 0.52 + Math.sin(a) * h * 0.2, 4, 0, 7); x.fill(); }
+    x.fillStyle = '#6a4a2a'; for (let r = 0; r < 4; r++) x.fillRect(w * 0.12, h * 0.14 + r * 5, w * 0.76 - (r % 2) * 20, 2);
+  }), { mat: dark }));
+  B.put(-4.8, BZ + 0.32, 0, (kk) => chest(kk, { w: 1.0, d: 0.5, h: 0.45, pal: 'honey' }));
+  for (const [x, sd] of [[-3.05, 4], [-1.9, 8]]) B.put(x, BZ + 0.22, 0, (kk) => bookcase(kk, { w: 1.1, h: 1.9, pal: 'honey', seed: sd }));
+  for (const [x, h] of [[-3.05, 0.26], [-1.9, 0.2]]) k.at(x, 1.92, BZ + 0.3, 0, () => {
+    k.add(lathe([[0.001, 0], [0.07, 0], [0.07, 0.025], [0.022, 0.04], [0.018, h * 0.45], [0.075, h * 0.62], [0.085, h], [0.07, h], [0.001, h * 0.66]], 14), MAT.brass(), 0, 0, 0);
+    for (const s2 of [-1, 1]) k.add(torus(0.035, 0.008, 5, 10), MAT.brass(), s2 * 0.085, h * 0.78, 0, 0, { rz: Math.PI / 2 });
+  });
+  B.put(1.25, BZ + 0.35, 0.2, (kk) => { kk.add(lathe([[0.001, 0], [0.2, 0], [0.24, 0.35], [0.18, 0.42], [0.001, 0.42]], 10), MAT.iron(), 0, 0, 0); for (let i = 0; i < 6; i++) kk.add(new THREE.DodecahedronGeometry(0.07), MAT.flat('#1c1c1e', 0.9), Math.sin(i * 2.4) * 0.1, 0.42 + (i % 2) * 0.04, Math.cos(i * 2.4) * 0.1); return { r: 0.26, top: 0.5 }; });
+  B.put(4.4, BZ + 0.24, 0, (kk) => goodsShelf(kk, { w: 1.5, h: 1.9, d: 0.38, rows: 4, pal: 'honey', seed: 7 }));
+  B.put(5.9, BZ + 0.5, 0, (kk) => { kk.add(cyl(0.42, 0.36, 0.5, 16), MAT.paint('#8a9aa0', 0.4), 0, 0.25, 0); kk.add(torus(0.42, 0.025, 5, 20), MAT.iron(), 0, 0.5, 0, 0, { rx: Math.PI / 2 }); kk.add(rbox(0.36, 0.5, 0.04, 0.01), honey, 0.1, 0.6, -0.25, 0, { rx: -0.25 }); return { r: 0.44, top: 0.55 }; });
+  { const cu = MAT.copper(), tx = RX - 0.6, tz = BZ + 0.6;   // (the water comes down from the house past the meter and the stopcock to the tank)
+    k.add(cyl(0.035, 0.035, H - 0.3, 8), cu, RX - 1.3, 0.3 + (H - 0.3) / 2, BZ + 0.12);
+    k.add(cyl(0.035, 0.035, 0.6, 8), cu, RX - 1.0, 0.85, BZ + 0.12, 0, { rz: Math.PI / 2 });
+    k.at(RX - 1.3, 1.35, BZ + 0.06, 0, () => { k.add(rbox(0.26, 0.26, 0.1, 0.02), MAT.iron(), 0.0, 0, 0.05); k.add(PR.disc(0.095, 20), MAT.flat('#f2ead6', 0.6), 0, 0, 0.112); k.add(rbox(0.012, 0.08, 0.004, 0), MAT.flat('#1a1a1a'), 0.01, 0.025, 0.116, 0, { rz: -0.6 }); });
+    k.add(cyl(0.07, 0.07, 0.12, 10), MAT.brass(), RX - 1.3, 1.0, BZ + 0.12);
+    k.add(torus(0.11, 0.018, 6, 16), MAT.paint('#c0302a', 0.45), RX - 1.3, 1.0, BZ + 0.24, 0, { rx: 0 });
+    k.add(cyl(0.36, 0.36, 1.3, 18), MAT.paint('#9aa8a0', 0.5), tx, 0.67, tz);
+    k.add(sphere(0.36, 18, 8), MAT.paint('#9aa8a0', 0.5), tx, 1.32, tz);
+    for (const y of [0.25, 1.05]) k.add(torus(0.365, 0.025, 5, 22), cu, tx, y, tz, 0, { rx: Math.PI / 2 });
+    k.add(cyl(0.08, 0.08, 0.03, 10), MAT.brass(), tx - 0.2, 0.9, tz + 0.29, 0, { rx: Math.PI / 2 });
+    B.ccol(tx, tz, 0.4, 1.6); }
+  // ---- the band's east part: his sitting corner (two armchairs, a low table, the floor lamp, a rug), a bench by the rim
+  k.at(4.0, 0.012, -6.2, 0, () => rug(k, 3.2, 2.4, ['#2f6f78', '#e8dcc0', '#c8a050', '#1f4a50', '#f2ead6'], 4));
+  B.put(3.0, -6.4, 0.9, (kk) => armchair(kk, {}));
+  B.put(5.0, -6.6, -0.9, (kk) => armchair(kk, { fabric: '#c8452f' }));
+  B.put(4.0, -5.6, 0, (kk) => { kk.add(rbox(0.9, 0.05, 0.55, 0.02), dark, 0, 0.42, 0); for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) kk.add(rbox(0.05, 0.4, 0.05, 0.01), dark, sx * 0.38, 0.2, sz * 0.22); return { hw: 0.46, hd: 0.28, top: 0.45 }; });
+  k.add(cyl(0.05, 0.04, 0.1, 10), MAT.paint('#f2ead6', 0.4), 3.8, 0.5, -5.55); bookStack(k, 4.2, 0.445, -5.6, 3, 0.3);
+  B.put(6.4, -7.8, 0, (kk) => floorLamp(kk, {}));
+  B.put(5.3, CZ - 0.45, 0, (kk) => bench(kk, { w: 1.6 }));
+  // ---- the west part's middle (S1's blocks there): the barrel and the crates (givers, as in the old cellar), a low
+  //      ledge of jars by the corner's rim, his bench along the rim, the darts board on its stand to the south (S1's Darts)
+  B.put(-0.15, -0.15, 0, (kk) => PR.barrel(kk, { r: 0.34, h: 0.9, pal: 'honey' }));
+  B.giver('barrel', -0.15, -0.15, ['money', 'life', 'magic'], 3, { r: 1.1, top: 1.0 });
+  for (const [x, z, sz] of [[-0.4, 3.5, 0.6], [0.2, 4.15, 0.5]]) B.put(x, z, 0.2, (kk) => PR.crate(kk, sz));
+  B.giver('crates', -0.15, 3.75, ['life', 'magic'], 2, { r: 1.2, top: 0.7 });
+  k.add(rbox(0.6, 0.5, 1.6, 0.03), MAT.stone('grey', 1.2), CX - 0.32, 0.25, 1.6); B.col(CX - 0.32, 1.6, 0.3, 0.8, 0.5, { noStand: true });
+  for (let i = 0; i < 5; i++) jar(k, CX - 0.32, 0.5, 1.0 + i * 0.3, i % 2 ? 'jar' : 'urn', ['#c8a050', '#3f8a9a', '#b8623a', '#6a8a5a', '#c8a050'][i], 0.55);
+  B.put(CX - 0.35, 6.4, -Math.PI / 2, (kk) => bench(kk, { w: 1.4 }));
+  B.put(-1.7, FZ - 0.5, 0, (kk) => {
+    for (const s2 of [-1, 1]) kk.add(rbox(0.06, 1.7, 0.06, 0.01), dark, s2 * 0.3, 0.85, 0.12, 0, { rx: -0.12 });
+    kk.add(rbox(0.06, 1.6, 0.06, 0.01), dark, 0, 0.8, -0.25, 0, { rx: 0.25 });
+    kk.add(cyl(0.3, 0.3, 0.05, 24), MAT.paint('#2a2420', 0.7), 0, 1.45, 0.2, 0, { rx: Math.PI / 2 });
+    for (const [r, c] of [[0.25, '#f2ead6'], [0.16, '#2f6f78'], [0.06, '#e03a3a']]) kk.add(cyl(r, r, 0.052 + (0.3 - r) * 0.01, 20), MAT.paint(c, 0.7), 0, 1.45, 0.2, 0, { rx: Math.PI / 2 });
+    return { hw: 0.36, hd: 0.3, top: 1.75 };
+  });
+  k.add(plane(1.0, 0.07), MAT.flat('#c8bea8', 0.95), -1.7, 0.008, FZ - 3.4, 0, { rx: -Math.PI / 2 });   // (the throwing line, chalk)
+  // the lounge of the west part (S1's lamp zone at the corner): two old armchairs, the floor lamp
+  B.put(-2.6, -2.3, 0.5, (kk) => armchair(kk, {}));
+  B.put(-1.0, -1.6, -0.4, (kk) => armchair(kk, { fabric: '#c8a050' }));
+  B.put(-1.9, -3.1, 0, (kk) => floorLamp(kk, {}));
+  // ---- Arthur's outgrown things, stored where the stairs come down (twelve years on): his rocking horse, his cradle
+  B.put(-4.5, 8.4, 0.5, (kk) => {
+    for (const s2 of [-1, 1]) { const r = new THREE.Mesh(new THREE.TorusGeometry(0.9, 0.025, 5, 16, 1.4), honey); r.rotation.set(0, Math.PI / 2, Math.PI / 2 + 0.7 + Math.PI); kk.add(r.geometry, honey, s2 * 0.17, 0.92, 0, 0, { ry: Math.PI / 2, rz: -Math.PI / 2 - 0.7 }); }
+    for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) kk.add(rbox(0.05, 0.4, 0.05, 0.01), honey, sx * 0.15, 0.28, sz * 0.3, 0, { rx: sz * 0.25 });
+    kk.add(rbox(0.26, 0.24, 0.75, 0.08), MAT.paint('#f2ead6', 0.6), 0, 0.56, 0);
+    kk.add(rbox(0.2, 0.42, 0.18, 0.06), MAT.paint('#f2ead6', 0.6), 0, 0.82, -0.36, 0, { rx: 0.35 });
+    kk.add(rbox(0.18, 0.16, 0.3, 0.05), MAT.paint('#f2ead6', 0.6), 0, 1.0, -0.52);
+    kk.add(rbox(0.06, 0.3, 0.3, 0.02), MAT.paint('#c8452f', 0.7), 0, 0.92, -0.32, 0, { rx: 0.35 });
+    kk.add(rbox(0.3, 0.04, 0.3, 0.02), MAT.paint('#2f6f78', 0.6), 0, 0.69, 0.05);
+    return { hw: 0.22, hd: 0.5, top: 1.1 };
+  });
+  B.put(-3.1, 8.75, -0.2, (kk) => {
+    for (const s2 of [-1, 1]) kk.add(new THREE.TorusGeometry(0.6, 0.03, 5, 14, 1.2), honey, 0, 0.62, s2 * 0.3, 0, { rz: -Math.PI / 2 - 0.6 });
+    kk.add(rbox(0.95, 0.38, 0.55, 0.03), honey, 0, 0.36, 0);
+    kk.add(rbox(0.85, 0.05, 0.45, 0.01), MAT.cloth('#e8dcc0', '#c8b890'), 0, 0.56, 0);
+    kk.add(rbox(0.06, 0.55, 0.55, 0.02), honey, -0.48, 0.45, 0);
+    kk.add(rbox(0.5, 0.06, 0.4, 0.02), MAT.cloth('#3a78c0', '#2a5a98'), 0.12, 0.58, 0, 0, { rz: 0.06 });
+    return { hw: 0.5, hd: 0.3, top: 0.73 };
+  });
+  // ---- the lights
+  B.light('#ffd8a0', 5, 12, -4.5, 2.2, -6.4); B.light('#ffd8a0', 4.5, 11, 3.6, 2.2, -6.6); B.light('#ffcf90', 4.5, 11, -3.6, 2.1, 1.5); B.light('#ffcf90', 4, 10, -3.6, 2.1, 6.6);
+  R.spots161 = P.spots;
   return B.finish();
 }

@@ -101,3 +101,34 @@ its person or puzzle answers, every door out and back in, old saves made in the 
 - Kept: the puzzle (R.practice: three clay targets the ball breaks, from the dais's star, the lever resets them, the
   "all three" line), the tallies (read beside the west bench: R.practice.tally, one line in desertpolish1.js), the
   pupil's two stops (storylife.js PRACTICE_ROOM: waiting on the south rug, the rack of spares), the door to the foyer.
+
+## cellar: the cellar under Twinsen's house (LBA2 scene 1)
+
+| | ours before | ours now | LBA2 S1 (wall to wall) |
+|---|---|---|---|
+| floor | 11.0 x 9.0 m | L: 16.5 x 19.1 m (band 16.5 x 6.1, west part 9.5 x 13.0) | L: 16.5 x 19.1 m |
+
+- Size: pass. S1's L at its size, 2.8 m high (a cellar).
+- Not empty: pass. The stairs with their rail; Funfrock's statue under a dust sheet; the training corner (target,
+  straw dummy, mat), his old tunic on its peg, the Dino-Fly poster; the radio on its sideboard under the cork board of
+  memories, a chair; crates and a candle in the north-west corner; the framed prophecy over a chest; two bookcases with
+  his cups; the boarded coal chute (the story's) and a coal scuttle; the cellar window; Zoé's preserves; the wash tub;
+  the water works (pipe, meter, stopcock, tank); his sitting corner (two armchairs, low table, cup, books, lamp, rug),
+  a bench; the barrel and the crates (the givers), a ledge of jars, a bench, the darts board on its stand with its
+  chalk line, two old armchairs and a lamp; Arthur's rocking horse and cradle.
+- Like the plan: pass. S1's L (band along the north wall, west part to the south), far walls north and west, rims
+  south, east and round the inner corner; the stairs where S1's "to S0" is (west wall, south end) with the statue by
+  them; S1's Target on the west wall with the dino portrait beside it; S1's radio zone on the west wall; its boxes in
+  the north-west corner, its prophecy on the north wall, the holomap zone on the north wall the coal chute; S1's
+  Holomap block in the west wall the gap in the foundations (the story's nook); the blocks in the west part's middle
+  the barrel and the crates; S1's lamp zone at the corner the old armchairs and lamp; S1's Darts in the south. Changed:
+  S1's funfrock_statue zone in the north-east holds the water works (the house's water comes in there).
+- Ways in and out: pass. One way, the stairs up to the house (walked up and back in the test; the house side is
+  unchanged). Near walls are low rims round the whole L, the inner corner included.
+- Twelve years later: Twinsen's cellar is a family cellar now: the house's water works, Zoé's preserves and wash tub,
+  Arthur's rocking horse and cradle where the stairs come down, his old tunic on a peg, his cups on the shelves, the
+  old adventures on a cork board, and Funfrock's statue under a sheet that nobody wanted and nobody threw out.
+- Kept: the target and dummy (they rock to the ball and the fist, the scorch fades), the two givers ('barrel',
+  'crates'), the story's three places (R.spots161, read first by story/arsenal.js and story/kit2.js: the nook in the
+  west wall, the coal chute's boards, the loose tile in the south-east corner), the stairs to the house. Built from
+  regions.js (the cellar's builder is chosen there: rooms161d.js imports interiors.js).

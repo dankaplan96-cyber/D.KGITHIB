@@ -72,6 +72,20 @@ const ROOMS = [
       return o;
     },
     old: [[3, 3], [0, 0]] },
+  { id: 'cellar', region: 'citadel', via: 'house', W: 16.5, D: 19.1,
+    walk: [[-5.2, 6.45], [-7.4, -8.6], [-6.6, -1.3], [-1.0, -8.4], [7.2, -5.0], [2.0, -4.5], [-6.6, 4.6], [-1.2, 7.4], [0.3, 8.6], [-3.6, -0.4], [0.6, 5.4]],
+    // (the training corner answers the ball; the givers, the story's three places are the room's; the stairs climb)
+    extra: () => {
+      const G = game, R = G.room, c = R.center, o = {};
+      o.targets = R.ballTargets.length >= 2 && typeof R.meleeHit === 'function';
+      o.givers = ['barrel', 'crates'].every((id) => R.givers.some((g) => g.id === id));
+      const S = R.spots161; o.spots = !!S?.cellarNook && !!S?.boards && !!S?.tin;
+      // the story's places are clear to reach: free floor a step in front of each
+      o.reach = !!S && [[S.cellarNook.x + 0.8, S.cellarNook.z], [S.boards.x, S.boards.z + 0.9], [S.tin.x, S.tin.z]].every(([x, z]) => G.onRoomFloor(R, { x: c.x + x, z: c.z + z }));
+      o.stairs = G.physics.groundAt(c.x - 7.5, c.z + 6.45, 5) > 1.0 && G.physics.groundAt(c.x - 5.7, c.z + 6.45, 5) < 0.45;
+      return o;
+    },
+    old: [[-1.8, 3.55], [0, 0]] },
 ];
 
 const ONLY = process.env.ROOMS ? new Set(process.env.ROOMS.split(',')) : null;   // (ROOMS=a,b: only those)
@@ -103,7 +117,7 @@ await browser.close();
 // ---------------------------------------------------------------- ?rooms161=old
 ({ browser, page } = await launch());
 await boot('&rooms161=old');
-const OLD = { nbrhouse: [9.0, 10.25, 1], nellhouse: [9.0, 10.25, 1], schoolpractice: [10.0, 9.0, 1] };
+const OLD = { nbrhouse: [9.0, 10.25, 1], nellhouse: [9.0, 10.25, 1], schoolpractice: [10.0, 9.0, 1], cellar: [11.0, 9.0, 1] };
 for (const R of ROOMS) {
   if (ONLY && !ONLY.has(R.id)) continue;
   const r = await ev(([id, reg, via]) => { const e = RC.enter(id, reg, via); return { ...e, size: RC.size(), exits: game.room?.exits.length }; }, [R.id, R.region, R.via]);

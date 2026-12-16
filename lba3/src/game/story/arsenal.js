@@ -43,7 +43,7 @@ export const PRICE = { blowgun: 15, darts: 4, penguin: 4, lantern: 10, laser: 30
 const SPOT = {
   conch: { x: 3.0, y: 0.02, z: 1.0 },              // house-local: on the rug in Arthur's toy corner, by his radio's table
   case: { dx: -1.35, dz: -0.75, a: Math.PI / 2 },    // beside Nara's place on Zeelich's street (esmer1)
-  cellarNook: { x: -5.42, z: 1.95, a: Math.PI / 2 }, // cellar-local: a gap in the old foundations, west wall
+  cellarNook: { x: -5.42, z: 1.95, a: Math.PI / 2 }, // cellar-local: a gap in the old foundations, west wall (ROOMS-161d: the room's own, R.spots161)
   boards: { x: -3.55, z: -4.42, a: 0 },             // cellar-local: the old coal chute in the north wall, boarded
   galNook: { x: -9.0, z: -7.4, a: 0.3 },            // gallery-local: a boulder by the back wall of the start-side shelf
   adit: { dx: -13, dz: -6, a: 1.14 },               // Under Celebration (isle_undergas): from the shuttle pad, its mouth toward the pad
@@ -111,7 +111,7 @@ export class Arsenal extends ChapterBase {
     // ---- the house cellar: the gap in the foundations (lantern) and the coal chute's boards (glove)
     const W = R.cellar;
     if (W && this.once('cellar')) {
-      const n = SPOT.cellarNook, grp = holder(W, n.x, 0, n.z, n.a, true), k = new Kit(grp);
+      const n = W.spots161?.cellarNook || SPOT.cellarNook, grp = holder(W, n.x, 0, n.z, n.a, true), k = new Kit(grp);
       k.add(rbox(0.8, 1.5, 0.3, 0.08), MAT.flat('#07080a', 1), 0, 0.85, 0.0);
       k.add(rbox(1.0, 0.22, 0.45, 0.06), MAT.rubble('grey'), 0, 0.11, 0.12, 0, { jit: true });
       for (const [sx, sy] of [[-0.48, 0.5], [0.47, 1.1], [-0.45, 1.45], [0.5, 0.35]]) k.add(rbox(0.32, 0.22, 0.2, 0.05), MAT.stone('grey', 1), sx, sy, 0.06, 0, { jit: true });   // loose foundation stones
@@ -120,7 +120,7 @@ export class Arsenal extends ChapterBase {
       const tin = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.16, 0.22), MAT.flat('#7a8a8a', 0.45, { metalness: 0.5 })); box.add(tin);
       const tl = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.03, 0.24), MAT.flat('#a83a2a', 0.5, { metalness: 0.3 })); tl.position.y = 0.09; box.add(tl);
       this.nooks.push({ id: 'cellar', room: 'cellar', show: box, ...pick(world(W, grp)), give: () => this.giveCache(6, 8) });
-      const b = SPOT.boards, bg = holder(W, b.x, 0, b.z, b.a, true), bk = new Kit(bg);
+      const b = W.spots161?.boards || SPOT.boards, bg = holder(W, b.x, 0, b.z, b.a, true), bk = new Kit(bg);
       bk.add(rbox(1.3, 1.5, 0.2, 0.05), MAT.flat('#050607', 1), 0, 0.85, -0.05);
       bk.add(rbox(1.5, 0.12, 0.26, 0.03), MAT.wood('dark'), 0, 1.66, -0.02);   // the chute's old lintel
       const boards = new THREE.Group(); bg.add(boards);
