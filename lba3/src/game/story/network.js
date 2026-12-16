@@ -35,6 +35,11 @@ import { dialFaceCanvas } from '../dials613.js';
 import { PLACES164 } from '../places164.js';   // (PLACES-164 §5: Arthur's slip of Zoé's marks; the signal by the dials)
 
 const STATIONS = ['mill', 'valves', 'light', 'bore', 'dome'];
+// PLACES-164 §15 (the owner's brief): each station, as it joins, answers with a sound of its own place already heard
+// there: the valve room's pressure let off, the transmitter catching, the mill's gears, the bore's air, the dome's chain
+// drawn tight (one short sound, no speech; the toast is the board's movement). When the code goes out, the station that
+// joined last answers first. ?places164=old: as before
+const NET_SND = { valves: 'tSteam', light: 'radio', mill: 'gearClack', bore: 'gust', dome: 'ropeCreak' };
 // (the lighthouse dials: 0 sun · 1 wave · 2 star) PX-612 #2: sun, wave, star, chapter 3's order, from its lamp room's own
 // dials; before, star, sun, wave ("my old warning with the star moved to the front"), still taken from a save whose Zoé
 // said so (c10_zoeAsk without px612_ask). The dials start on wave, star, sun (chapter 3's start), never already right
@@ -481,6 +486,7 @@ export class Network extends ChapterBase {
     const g = this.game, f = this.f;
     if (f['c10_' + s]) return;
     f['c10_' + s] = true;
+    if (PLACES164) { g.audio.play(NET_SND[s]); this.p164last = s; }
     this.signs();
     const n = this.done();
     this.story.refreshCast({ walk: true });
@@ -603,6 +609,7 @@ export class Network extends ChapterBase {
     const call = this.thread.on ? [['hero', 'c10_tw_p1'], ...this.thread.rollCall(), ['baldino', this.thread.line('c10_bal_p2')]] : [['baldino', 'c10_bal_p1'], ['hero', 'c10_tw_p1'], ['miraradio', 'c10_radio_mira'], ['zoeradio', 'c10_radio_zoe'], ['okuradio', 'c10_radio_oku'], ['ilkaradio', 'c10_radio_ilka'], ['pimradio', 'c10_radio_pim'], ['baldino', 'c10_bal_p2']];
     this.chain(call, () => {
       g.camRig.shake(0.8); g.audio.play('horn');
+      if (PLACES164 && this.p164last) g.audio.play(NET_SND[this.p164last]);   // (§15: the last to join answers first)
       this.game.world.station?.setSealed?.(false);   // (the blast doors over the collar draw back)
       this.game.world.station?.setActive?.(true);   // (LBA3-RUN story #2: lit and running as a load of the next chapter shows it)
       // MAGIC-LEVELS (story/magic.js): the five stations' heat comes up the open shaft: level 4, the fire ball
