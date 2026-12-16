@@ -1480,7 +1480,9 @@ export class Remarks {
     this.show(n, rec[0]);
     return true;
   }
-  show(n, [name, lines, done, , color]) {
+  // (PLACES-164: `o.away`, m: a line said to him from further off (a worker by her cart as he throws at the brake) stays
+  //  up until he is this far; REMARK_AWAY otherwise)
+  show(n, [name, lines, done, , color], o = {}) {
     const g = this.game, text = lines[0];
     this.close('next');
     if (!this.el) {
@@ -1497,7 +1499,7 @@ export class Remarks {
     const own = { talking: !n.talking, engaged: !!n.engage && !n.engaged };
     if (own.talking) n.talking = true;
     if (own.engaged) n.engage();
-    this.cur = { n, done, own, name, text, t: Math.min(7, Math.max(2.6, 1.6 + words * 0.32)) * slow, w: el.offsetWidth, hgt: el.offsetHeight };
+    this.cur = { n, done, own, name, text, away: o.away ?? REMARK_AWAY, t: Math.min(7, Math.max(2.6, 1.6 + words * 0.32)) * slow, w: el.offsetWidth, hgt: el.offsetHeight };
     // its voice, as the box's (voice.js Babble: the line's utterance planned at once; the mouth follows: driveMouth)
     const B = g.audio?.babble;
     if (B) { B.start(name); B.chars(text, 0, 1); }
@@ -1529,7 +1531,7 @@ export class Remarks {
     C.t -= dt;
     if (C.t <= 0 && g.audio?.babble?.dubbing && g.audio.babble.key === C.name) C.t = 0.4;   // (P170: a dubbed remark is heard to its end, then read for 0.4 s)
     if (C.t <= 0) { this.close('time'); return; }
-    if (!n.present || n.inside || n.away || Math.hypot(n.pos.x - h.pos.x, n.pos.z - h.pos.z) > REMARK_AWAY) { this.close('away'); return; }
+    if (!n.present || n.inside || n.away || Math.hypot(n.pos.x - h.pos.x, n.pos.z - h.pos.z) > C.away) { this.close('away'); return; }
     this.place();
   }
   // over its head, kept inside the screen (its size measured when it was shown). The head: the rig's height as the
