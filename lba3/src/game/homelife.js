@@ -53,7 +53,9 @@ const noteTex = (lines) => canvasTex(128, 96, (x, W, H) => {
   lines.forEach((l, i) => x.fillText(l, 8, 22 + i * 18));
 });
 
-export function dressHomeLife(B, R) {
+// (ROOMS-161g: S, the builder of the house's south rooms, Arthur's room and the hall, in their own frame: rooms161g.js
+//  draws them 2.4 m south of where interiors.js's house has them. Unset: B, as before)
+export function dressHomeLife(B, R, S = B) {
   const k = B.k, L = (R.life = {});
   // what changes with the story: 0 before the project's heat, 1 with it on, 2 once Zoé has seen Vesk's plan
   const stageFns = [];
@@ -90,6 +92,7 @@ export function dressHomeLife(B, R) {
   // --- Arthur's workbench in his room, against the west wall between his bed and his toy chest (in full view of
   //     the house's camera): the paddle boat he is building to beat Lulu's, plans pinned up
   {
+    const B = S, k = S.k;
     const x = -13.18, z = 7.4, ry = Math.PI / 2;   // (its front faces east, into the room; HOUSE-LBA2: z 2.2 → 7.4)
     B.put(x, z, ry, P.workbench, { w: 1.4, d: 0.6, h: 0.78 });
     k.at(x, 0, z, ry, () => {
@@ -112,6 +115,7 @@ export function dressHomeLife(B, R) {
 
   // --- the old travel trunk in the hall: faded stickers from two worlds; it holds Zoé's seed packets now
   {
+    const B = S, k = S.k;
     const x = 3.9, z = 9.1;
     B.put(x, z, -Math.PI / 2, P.chest, { w: 0.95, d: 0.55, h: 0.48, pal: 'dark', band: MAT.paint('#8a6a3a', 0.6) });
     for (const [lbl, bg, dz, dy] of [['DESERT ISLAND', '#c86a2a', -0.22, 0.22], ['ZEELICH', '#8a5ac0', 0.18, 0.3]]) {
@@ -124,6 +128,7 @@ export function dressHomeLife(B, R) {
 
   // --- by the front door: a crate of neighbours' things Twinsen has mended, waiting to go back
   {
+    const B = S, k = S.k;
     const x = 2.65, z = 10.8;
     B.put(x, z, 0.2, (kk) => P.crate(kk, 0.55, { h: 0.4, pal: 'pale' }), {});
     P.kettle(k, x - 0.1, 0.4, z - 0.05);
@@ -135,6 +140,7 @@ export function dressHomeLife(B, R) {
 
   // --- the heat line comes in through the floor by the door: a riser, a meter, Zoé's note pinned on it
   {
+    const B = S, k = S.k;
     const x = 4.15, z = 10.25;
     k.add(cyl(0.05, 0.05, 1.2, 10), MAT.copper(), x, 0.6, z);
     k.add(cyl(0.12, 0.12, 0.06, 18), MAT.brass(), x, 1.15, z + 0.07, 0, { rx: Math.PI / 2 });
@@ -149,6 +155,7 @@ export function dressHomeLife(B, R) {
 
   // --- a chair mended with a newer leg (paler wood), and an Esmer lamp that came with the trade
   {
+    const B = S, k = S.k;
     const x = -1.8, z = 9.8;
     B.put(x, z, 0.5, P.chair, { cushion: '#e9c46a' }, { noStand: true, seeThrough: true });
     k.add(rbox(0.045, 0.42, 0.045, 0.01), MAT.wood('pale'), x + 0.17, 0.21, z + 0.12);
