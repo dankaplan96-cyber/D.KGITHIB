@@ -690,6 +690,9 @@ const DM283_OLD = typeof location !== 'undefined' && /[?&]dubmap283=old\b/.test(
 // by the Dino-Fly, line by line (Babble._narrate); every other line is as before. Voice Style English only (Twinsunian
 // keeps the typing blip). ?narrator=old: as before (narration silent, Twinsen reads the signs he read)
 const NARR1412 = typeof location === 'undefined' || !/[?&]narrator=old\b/.test(location.search);
+// NARR-1612 (the owner, 16.12: "there are still lines nobody reads"): the second batch, the event narration, murals and
+// chapter openers still silent (manifest `narr: 2`; dub-lines.json `since: '1612'`). `?narr1612=old`: those stay silent
+const NARR1612 = typeof location === 'undefined' || !/[?&]narr1612=old\b/.test(location.search);
 const NARR_IDX = new Map();  // the words (dubKey's normal form) -> the Dino-Fly's entry
 const NARR_BOX = new Set(['', 'n_hero']);   // the boxes whose lines it may read: narration, and Twinsen's
 const NARR_KEY = 'n_dinofly';
@@ -730,7 +733,7 @@ function dubManifest() {
     DUB_DONE = true;
     if (m?.lines) for (const [name, e] of Object.entries(m.lines)) {
       DUB_IDX.set(dubKey(e.speaker, e.words), { ...e, name });
-      if (NARR1412 && e.narr) NARR_IDX.set(dubKey('', e.words).slice(1), DUB_IDX.get(dubKey(e.speaker, e.words)));   // (NARRATOR-1412)
+      if (NARR1412 && e.narr && (NARR1612 || e.narr !== 2)) NARR_IDX.set(dubKey('', e.words).slice(1), DUB_IDX.get(dubKey(e.speaker, e.words)));   // (NARRATOR-1412)
     }
     DUB_VOICE = (!DM283_OLD && m?.sharedVoice) || {};
     return (DUB = m);

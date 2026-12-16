@@ -331,7 +331,7 @@ export async function collect(chs, o = {}) {
     // (NARRATOR-1412: dub-lines.json `narrator`: the signs, notice boards, notes and locked-door texts the Dino-Fly reads
     //  aloud, each alone (no neighbours), marked `narr` in the manifest (voice.js narrOf); a key Twinsen also says keeps
     //  his file under its own name, for ?narrator=old)
-    for (const x of extra.narrator || []) if (x.ch === ch) found.push({ id: 'dinofly', key: x.key, at: 0, group: 'narr:' + x.key, file: 'narrator', ch, narr: true });
+    for (const x of extra.narrator || []) if (x.ch === ch) found.push({ id: 'dinofly', key: x.key, at: 0, group: 'narr:' + x.key, file: 'narrator', ch, narr: x.since === '1612' ? 2 : true });   // (NARR-1612: the second batch, narr 2: its own switch, voice.js)
     for (const x of gleb613Lines(E)) if (x.ch === ch) found.push(x);
     // (DUBALL-271: `match`: the keys a pattern names, said by one speaker, where the source decides at run time in a way
     //  the scan cannot follow (ferry.js's sailing lines by the crew member's letter, isleslife.js's looks that share a
@@ -378,7 +378,7 @@ export async function collect(chs, o = {}) {
       //  new name that another speaker's file already holds gets the '@speaker' ending, so nothing is overwritten)
       let name = had.get(x.key + '|' + k) || hadWords.get(k) || x.key + (Array.isArray(v) ? '-' + (i + 1) : '') + (users[x.key].size > 1 ? '@' + sp.id : '');
       if (!had.has(x.key + '|' + k) && !hadWords.has(k) && M0.lines[name] && M0.lines[name].speaker !== sp.id) name += '@' + sp.id;
-      const e = { name, key: x.key, i: Array.isArray(v) ? i : null, speaker: sp.id, nameKey: 'n_' + id0, radio: sp.radio, words, ch: x.ch, group: x.group + (Array.isArray(v) ? '' : ''), at: x.at + i * 0.001, slot: x.slot || null, ...(x.side ? { side: x.file, tier: x.tier } : {}), ...(x.narr ? { narr: true } : {}) };
+      const e = { name, key: x.key, i: Array.isArray(v) ? i : null, speaker: sp.id, nameKey: 'n_' + id0, radio: sp.radio, words, ch: x.ch, group: x.group + (Array.isArray(v) ? '' : ''), at: x.at + i * 0.001, slot: x.slot || null, ...(x.side ? { side: x.file, tier: x.tier } : {}), ...(x.narr ? { narr: x.narr } : {}) };
       seen.set(k, e); lines.push(e);
     });
   }
@@ -798,7 +798,7 @@ async function dub(args, chs) {
     }
     if (stop && !meas) break;   // (the first request failed: the old file and its entry are untouched)
     // (a retry at a faster speed failed: the file on disk is the first pass's, measured; keep that)
-    M.lines[e.name] = { file: e.name + '.mp3', key: e.key, i: e.i, speaker: e.speaker, voice: V.voice_id, as: V.as, ch: e.ch, words: e.words, hash: lineHash(e, V, made), speed: made, fmt: FORMAT, ...(V.model ? { model: V.model } : {}), bytes: buf.length, ...meas, ...(e.slot ? { slot: e.slot } : {}), ...(e.narr ? { narr: 1 } : {}) };
+    M.lines[e.name] = { file: e.name + '.mp3', key: e.key, i: e.i, speaker: e.speaker, voice: V.voice_id, as: V.as, ch: e.ch, words: e.words, hash: lineHash(e, V, made), speed: made, fmt: FORMAT, ...(V.model ? { model: V.model } : {}), bytes: buf.length, ...meas, ...(e.slot ? { slot: e.slot } : {}), ...(e.narr ? { narr: e.narr === 2 ? 2 : 1 } : {}) };
     n++;
     writeManifest(M);
     if (n % 10 === 0) console.log(`${n}/${todo.length} lines, ${sent} characters sent`);
