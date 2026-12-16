@@ -105,7 +105,7 @@ const lift = await ev(() => {
   W71.until(() => !W.lift && W71.ph() !== 'ret' || G.state === 'dialog', 6, false);
   const at = W71.L(), hp1 = h.hp; P.settle();
   return { went, inWater, lifts: W.lifts || 0, at, onLedge: at.x < -20.7 && Math.abs(at.y - 0.45) < 0.1, hp: [hp0, hp1], bucket: W.bucketAt, seen: !!G.flags.w71_seen, lines: window.__lines.slice(-3).map((l) => l.text.slice(0, 50)) }; });
-is('the first pull: three knocks (counted, sound muted), the water level drops, the arch opens, the bucket rides off under it', cyc, (v) => v.knocks === 3 && v.levels[0] < 0.1 && v.archShut === false && v.bucketMoved > 1);
+is('the first pull: three knocks (counted, sound muted), the water level drops, the arch opens; the bucket is already jammed in the wheel (BUCKET-1612; old: it rides off under it)', cyc, (v) => v.knocks === 3 && v.levels[0] < 0.1 && v.archShut === false && (/bucket1612=old/.test(process.env.QUERY || '') ? v.bucketMoved > 1 : v.bucketMoved === 0 && W0.bucket === 'jam' && W0.f.seen));   // (BUCKET-1612: jammed from the start)
 is('a missed crossing: he stepped into the water too late and stopped there; the return lifted him onto the ledge, no damage; the bucket stayed beyond the arch (jammed)', lift, (v) => v.inWater.x > -20.6 && v.lifts === 1 && v.onLedge && v.hp[0] === v.hp[1] && v.bucket === 'jam' && v.seen);
 // ---------------------------------------------------------------- the crossing: at the next pull, through the arch (he can go again at once)
 const cross = await ev(() => {
