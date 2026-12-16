@@ -2431,3 +2431,32 @@ a run of four cliffStraights side by side (kit157 above, kit159 below), a close 
 at the Citadel square's south edge from the play camera. `docs/lba-maturity/KIT-159.md`; push `local/order-159`.
 
 **Paste line for the local agent (current):** "תעשה git pull של ccr-c1c2c4b9-dep6ed. ORDER-158 (בדיקת תמונות של v239 על ה-RTX עם השלט) אם עוד לא עשית. ORDER-159 בוטלה, הענן עושה את הסלעים. רק כשאני לא משחק."
+
+### Status 16.12, evening (cloud)
+v240 is on itch.io (16.12, 17:21 UTC, commit 78109e25a). ORDER-158 still welcome if not done (serve the branch head).
+
+### ORDER-160 (16.12): REF-160, LBA2's places as they were (reference only, on the Acer)
+The owner, 16.12: "Hacienda: make it as in the second game, not just one room inside. Make the inner world accurate: the
+Temple of Bù and the Hacienda. Bring from the second game all these places and more." And of the Temple: "its entrance
+should be where Temple Park is" (today our way in is a cut in the ridge's north face south of the dig, bu70.js; LBA2's
+Temple-Park is the fenced area, desertpolish3.js calls it section 67, between the research post and the Hacienda).
+
+**Rule: reference, not assets.** From your local LBA2 data, take layouts, room lists, connections, sizes, where things
+stand and how puzzles work, and pictures to compare against. Commit **no** LBA2 meshes, textures, sprites, sounds, music
+or text to the repo (the itch build is ours only). Your own top-down plans, diagrams, measurements and notes are fine;
+screenshots of LBA2 only in `captures/ref-160/` at small size (for the cloud to compare; they never ship).
+
+For each place: every interior scene (its LBA2 scene number), a top-down plan with doors and stairs (in metres, our scale:
+Twinsen ≈ 1.6 m), which scene each door leads to, what stands in each room (furniture, people, chests, switches),
+the puzzles/actions there, and how the outside entrance sits on the island (where, facing what, how far from landmarks we
+have: the Hacienda, the research post, Port Ludo, the dig). Then a side-by-side with ours (page only, from the play
+camera, the branch head) and a list "ours lacks / ours differs".
+1. **The Hacienda**: all its rooms and floors (ours is one room, `ihomes.js` 'hacienda' + the guest wing).
+2. **The Temple of Bù**: Temple-Park, the real entrance, and every inner room down to the bottom (ours: `bu70.js` upper
+   hall, `temple.js` lower temple, `lba1places.js` maze).
+3. **And more**: every other LBA2 place on the islands we have (Citadel, Desert Island, the others in the game today) that
+   is enterable in LBA2 and is missing, a single room, or laid out differently in ours. A ranked list (biggest gap first).
+`docs/lba-maturity/REF-160.md` (plans as images in `captures/ref-160/`, plus a table per place); push `local/order-160`.
+The cloud builds the places from it in its own art, one place at a time, each behind a switch, pictures to the owner first.
+
+**Paste line for the local agent (current):** "תעשה git pull של ccr-c1c2c4b9-dep6ed וקרא את ORDER-160 בסוף CLOUD_ORDERS.md (על ה-Acer): מהנתונים של המשחק השני, תוכניות ומידות של ההסיאנדה (כל החדרים), מקדש בו (הכניסה בטמפל-פארק וכל החדרים פנימה) ועוד מקומות שחסרים אצלנו. רק רפרנס: לא להעלות לריפו נכסים של LBA2. דחוף ל-local/order-160."
