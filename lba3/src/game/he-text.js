@@ -1831,6 +1831,7 @@ Object.assign(STR.he, {
   ep_zoe_idle: 'ארתור רוצה להיות עכשיו מהנדס. טוב, הוא אומר. לא כמו וסק.',
   ep_j_home: 'בבית בזמן לאוכל. באיחור של כמה ימים.',
   // EPILOGUE-HOME: free roam, everyone back where they live
+  ep_ar_boat: 'היא נוטה. כל המשקל בצד אחד... הנה. ישרה.',
   ep_lighthouse: '(המיקרופון של זואי. על החוגה, בגיר של ארתור: התחנה מוכנה. אף אחד לא מחק את זה.)',
   ep_vesk_left: 'וסק מחכה בתא בבית המועצה של זיליך לפסק הדין של מועצת התאומים.',
   ep_vesk_helped: 'וסק מחכה בתא בבית המועצה של זיליך לפסק הדין של מועצת התאומים. הוא ביקש לראות את הקריאות של המגן כל יום.',
@@ -3708,6 +3709,7 @@ Object.assign(STR.he, {
 Object.assign(STR.he, {
   lf_title: 'המעבורת האחרונה',
   n_lf_ossel: 'רב החובל אוסל', n_lf_wick: 'וויק',
+  n_lf_queue: 'נוסעת', lf_q_ask: 'זה התור?', lf_q_now: 'עכשיו כן.', lf_q_wait: 'ראשונה בתור. אני לא זזה.',
   p_sail: 'להפליג', p_turn: 'לסובב', p_bell: 'לצלצל',
 
   // ---- the sailings board on the West Pier
@@ -6919,6 +6921,16 @@ Object.assign(STR.he, {
   ob_obj_set: 'לכוון את הטלסקופ לכיוון הרביעי שלו',
   ob_obj_read: 'לקרוא לאן הטלסקופ מצביע',
   ob_j_dir: 'הטלסקופ של ספה עוקב אחרי שדות השלג כשהם רועדים. בכיוון הרביעי הוא זז בשלשות והצביע למטה: מתחת לתחנה של הפרויקט ולחפירה, לכיוון סיטדל.',
+});
+
+// ---- he/places164.js
+// Hebrew for ../places164.js (HE-TEXT, docs/lba-maturity/HE-TEXT.md): same keys, same placeholders. A key missing
+// here shows the English.
+
+Object.assign(STR.he, {
+  p164_sheet: '(דף תרגול: הדרך של בית הספר לשבור את שלוש המטרות, צעד אחר צעד, בדיו מסודרת. מאחור, בעיפרון, דרך קצרה יותר.)',
+  p164_tiko_1: 'שלי הייתה מהירה יותר.',
+  p164_tiko_2: 'מהקיר השמאלי, שתיים בבת אחת. ואז האחרונה. זאת הדרך שלי. עכשיו היא על הקיר.',
 });
 
 // ---- he/principal68.js

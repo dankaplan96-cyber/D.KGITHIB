@@ -38,6 +38,7 @@ import { ASYLUM_DOOR, climbPaveDist, climbClear, climbDropRock, climbShelfRows, 
 import { BRIDGE } from './spaceport.js';
 import { HATCHES } from './sewers.js';
 import { TOWN_FLAT, PROM, PROM_H, PROM_STAIR, PROM_WALLS, PLAZA, flatClear, LAWN, lawnClear, V143_EAST, PROM_EDGE, PIPE_METER } from './citadel-layout.js';
+import { sandCue, SAND_PRE } from './sandcue.js';   // (PLACES-164 §4: sand off a stone's rim before it rises)
 const STEAM613 = typeof location === 'undefined' || !/[?&]steam613=old\b/.test(location.search);   // (STEAM-613: no bush over Bram's stop-cock)
 
 // the town's twelve-years-on places (townlife.js) keep the island's scatter out: an instance there is shrunk to
@@ -2026,7 +2027,7 @@ export function* buildWorldSteps(parentScene) {
     W.raiseStones = (instant = false) => {
       W.stonesRisen = true;
       for (const s of W.stones) s.grp.visible = true;
-      W.stones.forEach((s) => { s.c.enabled = true; s.t = instant ? 99 : -s.delay; });
+      W.stones.forEach((s) => { s.c.enabled = true; s.t = instant ? 99 : -s.delay - SAND_PRE; s.sand = 0; });   // (PLACES-164 §4: the sand first)
       // (CITADEL-POLISH-2: once risen, three pockets on the slope between two columns each held him (the stuck sweep in the
       //  chapter 8 and 14 states: 40°, 59°, 69°). Each is closed by a boulder that is seen (CITADEL-POLISH-3: they were
       //  unseen fills, an invisible wall in a visible gap): the island's own boulder (vegetation.js rockGeometry), stood
@@ -2042,6 +2043,7 @@ export function* buildWorldSteps(parentScene) {
       if (!W.stonesRisen) return;
       for (const s of W.stones) {
         s.t += dt;
+        sandCue(s, s.grp.position.x, s.ground + 0.32, s.grp.position.z, 1.15);   // (PLACES-164 §4)
         const k = smoothstep(0, 1.4, s.t);
         const y = lerp(s.ground, s.top, k);
         s.grp.position.y = y;

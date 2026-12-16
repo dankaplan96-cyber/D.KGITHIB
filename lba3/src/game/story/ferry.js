@@ -36,14 +36,15 @@ import { ChapterBase } from './base.js';
 import { Cinematic } from '../../engine/cinematic.js';
 import { buildSkyFerry, makeRoute, voyage, LF, DECK } from '../skyferry.js';
 import { handTo } from './reach.js';
+import { PLACES164 } from '../places164.js';   // (PLACES-164 §7: the first passenger at the West Pier's board)
 import { TrackRunner } from '../../engine/scripts.js';
 import { WATER_FLOOR } from '../../engine/physics.js';
 import '../text/ferry.js';
 
 const SAIL_T = 30;          // s, one sailing (film or called)
 const TEA = 2;              // kashes a cup
-const COLORS = { lf_ossel: '#8ac0e8', lf_wick: '#d8b888', lf_oshra: '#e0a8c8', hero: '#8fc2ff' };
-const NAME = { lf_ossel: 'n_lf_ossel', lf_wick: 'n_lf_wick', lf_oshra: 'n_oshra', hero: 'n_hero' };
+const COLORS = { lf_queue: '#c8d890', lf_ossel: '#8ac0e8', lf_wick: '#d8b888', lf_oshra: '#e0a8c8', hero: '#8fc2ff' };
+const NAME = { lf_queue: 'n_lf_queue', lf_ossel: 'n_lf_ossel', lf_wick: 'n_lf_wick', lf_oshra: 'n_oshra', hero: 'n_hero' };
 const ABOARD = ['lf_ossel', 'lf_oshra', 'lf_wick'];
 const SPOT = { lf_ossel: 'captain', lf_oshra: 'oshra', lf_wick: 'wick' };
 const other = (b) => (b === 'west' ? 'mill' : 'west');
@@ -100,6 +101,9 @@ export class LastFerry extends ChapterBase {
       { id: 'lf_ossel', name: 'n_lf_ossel', char: 'ztri1', color: COLORS.lf_ossel, ...at(-53.02, -1.07, Math.PI) },
       { id: 'lf_wick', name: 'n_lf_wick', char: 'zmole1_b', color: COLORS.lf_wick, ...at(LF.stage.x + 0.5, LF.stage.z0 + 1.6, Math.PI) },
       { id: 'lf_oshra', name: 'n_oshra', char: 'xil', dressOf: 'oshra', color: COLORS.lf_oshra, ...at(LF.stage.x - 0.4, LF.stage.z0 + 2.4, Math.PI) },
+      // PLACES-164 §7 (the owner's brief): once the line runs, someone waits at the West Pier's board, before the captain
+      // has even rung: a Zeelich bee-woman with a bag, at the board's east side, out of his round's way
+      ...(PLACES164 ? [{ id: 'lf_queue', name: 'n_lf_queue', char: 'zbee1_b', color: COLORS.lf_queue, ...at(-51.75, -0.6, Math.PI) }] : []),
     ];
   }
   // the captain's round while the line is closed: chalk on the board, the bell at the rail gap, a wait, back
@@ -116,6 +120,10 @@ export class LastFerry extends ChapterBase {
   }
   place(id) {
     const n = this.npc(id);
+    if (id === 'lf_queue') {   // (PLACES-164 §7: at the board while she lies at the West Pier and the line runs; not under way)
+      const f = this.f; if (!this.open || !this.S || !f.dx_lf_first || this.sail || this.firstFilm || (f.dx_lf_at || 'west') !== 'west') return null;
+      const ox = this.Z.group.position.x, oz = this.Z.group.position.z; return { x: ox - 51.75, z: oz - 0.6, a: Math.PI, track: null };
+    }
     if (id === 'oshra') {   // (the glaze trader at the spaceport's rail: on the ferry once the line runs)
       if (!n) return undefined;
       if (this.open && (this.line || this.firstFilm)) { n.away = 'lf'; return null; }
@@ -304,6 +312,10 @@ export class LastFerry extends ChapterBase {
   // ================================================================ talk
   talkFirst(npc) {
     const id = npc?.def?.id;
+    if (id === 'lf_queue' && this.open && this.here()) {   // (PLACES-164 §7: "Is this the queue?" "It is now." Then she waits)
+      if (this._queueAsked) { this.chain([['lf_queue', 'lf_q_wait']]); return true; }
+      this._queueAsked = true; this.chain([['lf_queue', 'lf_q_ask'], ['lf_ossel', 'lf_q_now']]); return true;
+    }
     if (!ABOARD.includes(id) || !this.open || !this.here()) return false;
     const g = this.game, f = this.f, ph = this.phase();
     const c = (keys, done) => { this.chain(keys, () => { done?.(); g.save(false); }); return true; };

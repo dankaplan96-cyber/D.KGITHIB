@@ -44,6 +44,7 @@ import * as THREE from 'three';
 import { tm, pm, ctex, cached, bbox, cyl, lathe, frame, rod } from './kit.js';
 import { smoothstep } from '../engine/math.js';
 import { roomOcc } from './roomocc.js';
+import { PLACES164 } from './places164.js';   // (PLACES-164 §9: the trough first, then the fountain; the bowls lifted out)
 
 // ------------------------------------------------------------------ places (desert.js's local frame, metres)
 // Port Ludo's harbour square at the top of the quay street, where the climb from the pier levels out on the old plain
@@ -202,6 +203,46 @@ export function buildPolish1(C) {
     water.position.set(F.x, g + 0.42, F.z); water.name = 'dp1 fountain water'; water.receiveShadow = true; group.add(water);
     solid({ type: 'cyl', x: F.x, z: F.z, r: F.r, top: g + 0.56, noStand: true });
     R.dp1Fountain = { ...W(F.x, F.z), y: g + 0.56, setWet(b) { water.visible = !!b; } };
+    // PLACES-164 §9 (the owner's brief): a stone trough against the basin's west side, its lip over the rim. When the pump
+    // runs again (seen happen: story/desertpolish1.js) the trough fills first and spills over into the basin (its water a
+    // film on the floor until then), and the
+    // children's bowls are gone from the dry basin. Loaded into a later phase it is simply full. In the steam chapter a
+    // clay jar waits a step back from the trough (the water is hot); after it, the jar stands on the rim, filled
+    if (PLACES164) {
+      const tx = F.x - F.r - 0.36, tz = F.z, tl = 1.1, tw = 0.5, th = 0.45, tg = g;
+      const stoneM = M.stone, rimM = M.grey;
+      B.add(bbox(tw, 0.08, tl, 0.02, 1), stoneM, tx, tg + 0.04, tz);
+      for (const s of [-1, 1]) { B.add(bbox(0.07, th, tl, 0.02, 1), rimM, tx + s * (tw / 2 - 0.035), tg + th / 2, tz); B.add(bbox(tw, th, 0.07, 0.02, 1), rimM, tx, tg + th / 2, tz + s * (tl / 2 - 0.035)); }
+      B.add(bbox(0.34, 0.05, 0.16, 0.01, 1), rimM, tx + tw / 2 + 0.1, tg + th - 0.02, tz);   // (the lip over the basin's rim)
+      solid({ type: 'box', x: tx, z: tz, hw: tw / 2, hd: tl / 2, top: tg + th, noStand: true });
+      const tWater = new THREE.Mesh(new THREE.PlaneGeometry(tw - 0.14, tl - 0.14).rotateX(-Math.PI / 2), water.material); tWater.position.set(tx, tg + 0.1, tz); tWater.visible = false; group.add(tWater);
+      const spill = new THREE.Mesh(new THREE.PlaneGeometry(0.2, 0.3), water.material); spill.position.set(tx + tw / 2 + 0.25, tg + th - 0.17, tz); spill.rotation.y = Math.PI / 2; spill.visible = false; group.add(spill);
+      // the children's bowls in the dry basin: three balls and the little jack
+      const bowls = new THREE.Group(); group.add(bowls);
+      [[0.5, 0.3, '#3a6ad8'], [-0.3, 0.55, '#d84a3a'], [0.1, -0.5, '#3a6ad8']].forEach(([dx, dz, c]) => { const b = new THREE.Mesh(new THREE.SphereGeometry(0.09, 10, 8), pm(c, 0.5)); b.position.set(F.x + dx, g + 0.29, F.z + dz); bowls.add(b); });
+      { const j = new THREE.Mesh(new THREE.SphereGeometry(0.045, 8, 6), pm('#f2e6c8', 0.6)); j.position.set(F.x + 0.25, g + 0.245, F.z - 0.1); bowls.add(j); }
+      const jar = new THREE.Mesh(cached('dp1-jug', () => lathe([[0.01, 0], [0.14, 0.02], [0.2, 0.2], [0.12, 0.42], [0.09, 0.5], [0.11, 0.55]], 10, 0)), M.clay); group.add(jar);
+      const fy = g + 0.42;
+      const T = { t: 1, run: false, ph: null,
+        set(ph, live) {
+          this.ph = ph; const wet = ph && ph !== 'dry';
+          if (wet && live && !this.run && this.t >= 1 && !water.visible) { this.t = 0; this.run = true; } else if (!this.run) this.t = 1;
+          if (!wet) { this.run = false; this.t = 1; }
+          jar.visible = ph === 'steam' || (wet && ph !== 'wet');
+          if (ph === 'steam') { jar.position.set(tx - 0.9, g, tz + 0.5); jar.scale.setScalar(0.9); } else { jar.position.set(tx, g + th, tz + tl / 2 - 0.18); jar.scale.setScalar(0.6); }
+          this.show();
+        },
+        show() {
+          const wet = this.ph && this.ph !== 'dry', a = this.run ? this.t : 1;
+          tWater.visible = wet; tWater.position.y = tg + 0.1 + (th - 0.2) * Math.min(1, a / 0.45);
+          spill.visible = wet && this.run && a > 0.4 && a < 0.98;
+          water.visible = wet; water.position.y = fy - 0.2 * (1 - Math.min(1, Math.max(0, (a - 0.45) / 0.55)));
+          bowls.visible = !wet || (this.run && a < 0.15);   // (scooped out in a hurry as the trough starts to fill)
+        },
+        step(dt) { if (!this.run) return; this.t = Math.min(1, this.t + dt / 5); if (this.t >= 1) this.run = false; this.show(); } };
+      R.dp1Fountain.p164 = T;
+      R.dp1Fountain.setWet = (b) => { water.visible = !!b; };
+    }
     reads.push({ id: 'fountain', ...W(F.x + F.r + 0.7, F.z + 0.9), r: 1.4 });
     // a chalked slate on the rim (the bowls players' score while it is dry)
     B.add(bbox(0.6, 0.04, 0.4, 0.01, 1), pm('#2a2c2a', 0.9), F.x + 0.9, g + 0.58, F.z + 1.05, 0, 0.3, 0);

@@ -12,6 +12,7 @@ import * as THREE from 'three';
 import { RoomBuilder } from './interiors.js';
 import { MAT, rbox, plane, cyl, sphere, lathe, canvasTex, bench, jar, candle, rug, M, TEX } from './props.js';
 import { SCHOOL_FOYER_AT, SCHOOL_PRACTICE_AT } from './desertpolish1.js';
+import { PLACES164 } from './places164.js';   // (PLACES-164 §8: the draught, the shutter, Tiko's practice sheet)
 
 const stoneM = () => M('dp1_stone', () => { const t = TEX.stone('grey'); const m = new THREE.MeshStandardMaterial({ map: t, color: '#dcdad6', roughness: 0.9, emissive: '#ffffff', emissiveMap: t, emissiveIntensity: 0.2 }); m.userData.tile = 2; return m; });
 const pillarG = () => lathe([[0.001, 0], [0.3, 0], [0.28, 0.15], [0.22, 0.26], [0.22, 3.6], [0.29, 3.75], [0.3, 3.9], [0.001, 3.9]], 12);
@@ -145,5 +146,65 @@ export function buildSchoolPractice(scene, physics) {
   R.practice = { targets, lever: { x: B.cx + lever.x, z: B.cz + lever.z, r: 1.2, arm }, line: { x: B.cx - 0.6, z: B.cz + LINE_Z },
     broken() { return targets.filter((t) => t.done).length; },
     reset() { for (const t of targets) t.reset(); arm.rotation.x = -arm.rotation.x; } };
+  if (PLACES164) R.p164 = buildDraught(B, R, { W, D, iron, cap });
   return B.finish();
+}
+
+// PLACES-164 §8 (the owner's brief; the owner chose the practice sheet): the west back window's shutter stands propped
+// open and the draught through it keeps a practice sheet pinned high on the back wall, lifting it each gust; a string
+// of pennants across the room shows the air's way. The shutter's cord by the wall: pulled, the shutter drops, the
+// pennants hang still, the sheet slides down to the floor. Picked up (story/desertpolish1.js): the official way to
+// break the three targets in ink, and a quicker one in pencil on the back: Tiko's. After that his chalk sketch of it
+// shows on the left wall. Nothing collides; nothing is saved (the room's own state, each visit as it was left)
+function buildDraught(B, R, { W, D, iron, cap }) {
+  const k = B.k, wx = -2.8, wz = -D / 2 + 0.31;   // (the west back window, its inner face)
+  const wood = MAT.wood('dark');
+  const shutter = new THREE.Group(); shutter.position.set(wx, 5.45, wz + 0.04); B.group.add(shutter);
+  { const p = new THREE.Mesh(rbox(1.1, 2.1, 0.05, 0.01), wood); p.position.y = -1.05; shutter.add(p);
+    for (const y of [-0.4, -1.7]) { const b = new THREE.Mesh(rbox(1.12, 0.09, 0.07, 0.01), iron); b.position.set(0, y, 0.02); shutter.add(b); } }
+  const cord = new THREE.Mesh(cyl(0.008, 0.008, 1, 4), MAT.flat('#c8b080', 0.9)); B.group.add(cord);
+  const knob = new THREE.Mesh(sphere(0.045, 8, 6), wood); B.group.add(knob);
+  const cordFoot = { x: wx + 0.62, y: 1.15, z: wz + 0.12 };
+  // the pennants: a string across the room under the windows
+  const flags = [], pm = [MAT.flat('#d84a3a', 0.8), MAT.flat('#f2d060', 0.8), MAT.flat('#3a6ad8', 0.8)];
+  const pz = -D / 2 + 1.4, py = 3.3;
+  k.add(cyl(0.006, 0.006, W - 1.2, 4), iron, 0, py, pz, 0, { rz: Math.PI / 2 });
+  const tg = new THREE.BufferGeometry(); tg.setAttribute('position', new THREE.Float32BufferAttribute([-0.11, 0, 0, 0.11, 0, 0, 0, -0.3, 0], 3)); tg.computeVertexNormals();
+  for (let i = 0; i < 11; i++) { const f = new THREE.Mesh(tg, pm[i % 3]); f.material.side = THREE.DoubleSide; f.position.set(-W / 2 + 0.9 + i * ((W - 1.8) / 10), py, pz); B.group.add(f); flags.push(f); }
+  // the sheet: ruled paper, a diagram in ink; pinned high by the draught
+  const sheetTex = canvasTex(128, 176, (c, Ww, Hh) => {
+    c.fillStyle = '#f4efe0'; c.fillRect(0, 0, Ww, Hh); c.strokeStyle = '#a8b8d0'; c.lineWidth = 1; for (let y = 24; y < Hh; y += 12) { c.beginPath(); c.moveTo(6, y); c.lineTo(Ww - 6, y); c.stroke(); }
+    c.strokeStyle = '#2a2a3a'; c.lineWidth = 2; for (const x of [28, 64, 100]) { c.beginPath(); c.arc(x, 44, 7, 0, 7); c.stroke(); }
+    c.beginPath(); c.moveTo(64, 150); c.lineTo(28, 54); c.moveTo(64, 150); c.lineTo(64, 54); c.moveTo(64, 150); c.lineTo(100, 54); c.stroke();
+  });
+  const sheet = new THREE.Mesh(plane(0.22, 0.3), MAT.map(sheetTex, 0.85)); sheet.material.side = THREE.DoubleSide; B.group.add(sheet);
+  const HI = { x: -1.7, y: 3.0, z: -D / 2 + 0.34 }, LO = { x: -1.55, y: 0.012, z: -D / 2 + 1.25 };
+  // Tiko's chalk on the left wall by the tallies: a ball off the wall into two, then the third
+  const sketch = new THREE.Mesh(plane(1.1, 0.7), new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, map: canvasTex(220, 140, (c, Ww, Hh) => {
+    c.clearRect(0, 0, Ww, Hh); c.strokeStyle = c.fillStyle = 'rgba(240,236,224,0.9)'; c.lineWidth = 4; c.lineCap = 'round';
+    for (const x of [40, 110, 180]) { c.beginPath(); c.arc(x, 24, 10, 0, 7); c.stroke(); }
+    c.beginPath(); c.moveTo(110, 130); c.lineTo(8, 70); c.lineTo(40, 34); c.lineTo(110, 34); c.stroke(); c.beginPath(); c.moveTo(110, 130); c.lineTo(180, 36); c.stroke();
+    c.font = 'bold 20px sans-serif'; c.fillText('T.', 190, 130);
+  }) }));
+  sketch.material.userData.noShadow = true;
+  sketch.position.set(-W / 2 + 0.032, 2.0, 1.2); sketch.rotation.y = Math.PI / 2; sketch.visible = false; B.group.add(sketch);
+  const S = { open: true, shut: 0, drop: 0, down: false, taken: false,
+    cord: { x: B.cx + cordFoot.x, z: B.cz + cordFoot.z, r: 1.1 }, sheetAt: { x: B.cx + LO.x, z: B.cz + LO.z, r: 1.1 }, sketch,
+    pull() { this.open = false; }, take() { this.taken = true; sheet.visible = false; sketch.visible = true; },
+    reset() { if (this.taken) return; this.open = true; this.shut = 0; this.drop = 0; this.down = false; sheet.visible = true; } };
+  R.updaters.push((dt, t) => {
+    S.shut = Math.max(0, Math.min(1, S.shut + (S.open ? -dt : dt) * 2.5));
+    shutter.rotation.x = -1.35 * (1 - S.shut);
+    const sy = 5.45 - (S.shut > 0.5 ? 2.1 : 0.6 + S.shut * 1.0);   // (the cord's top: at the shutter's foot)
+    const top = { x: wx + 0.5, y: sy, z: wz + 0.12 }, foot = { ...cordFoot, y: S.open ? cordFoot.y : cordFoot.y + 0.35 };
+    cord.position.set((top.x + foot.x) / 2, (top.y + foot.y) / 2, (top.z + foot.z) / 2); cord.scale.y = Math.max(0.1, top.y - foot.y); knob.position.set(foot.x, foot.y - 0.02, foot.z);
+    const wind = 1 - S.shut;
+    flags.forEach((f, i) => { f.rotation.x = wind * (0.9 + 0.25 * Math.sin(t * 7 + i * 1.3)); f.rotation.y = wind * 0.2 * Math.sin(t * 5 + i); });
+    if (!S.open) S.drop = Math.min(1, S.drop + dt * 0.9);
+    if (S.drop >= 1) S.down = true;
+    const e = S.drop * S.drop, gust = wind * (0.5 + 0.5 * Math.sin(t * 2.3));
+    sheet.position.set(HI.x + (LO.x - HI.x) * S.drop + Math.sin(S.drop * 9) * 0.12 * (1 - S.drop), HI.y + (LO.y - HI.y) * e + gust * 0.18, HI.z + (LO.z - HI.z) * S.drop);
+    sheet.rotation.set(S.down ? -Math.PI / 2 : -0.25 * gust - S.drop * 1.3, 0, Math.sin(t * 3) * 0.15 * wind);
+  });
+  return S;
 }

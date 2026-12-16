@@ -5,6 +5,7 @@ import { STR } from '../../i18n.js';
 Object.assign(STR.he, {
   lf_title: 'המעבורת האחרונה',
   n_lf_ossel: 'רב החובל אוסל', n_lf_wick: 'וויק',
+  n_lf_queue: 'נוסעת', lf_q_ask: 'זה התור?', lf_q_now: 'עכשיו כן.', lf_q_wait: 'ראשונה בתור. אני לא זזה.',
   p_sail: 'להפליג', p_turn: 'לסובב', p_bell: 'לצלצל',
 
   // ---- the sailings board on the West Pier

@@ -17,6 +17,7 @@ import { RoomBuilder, glowSprite } from './interiors.js';
 import { MAT, rbox, plane, cyl, sphere, torus, lathe, canvasTex } from './props.js';
 import { mergeStatic } from '../engine/merge.js';
 import { touch } from './story/reach.js';
+import { PLACES164 } from './places164.js';   // (PLACES-164 §10: the reflection before the source)
 
 // grid (local): the beam enters at (-5.5, -2) heading +x
 const START = { x: -5.5, z: -2, dx: 1, dz: 0 };
@@ -133,10 +134,16 @@ export function buildObsRoom(scene, physics) {
   for (const [x, y, z, s] of [[0, 0, 0, 0.32], [0.05, 0.42, 0.03, 0.24], [-0.04, -0.4, 0.02, 0.26], [0.1, -0.12, 0.12, 0.18], [-0.12, 0.2, 0.1, 0.16]]) {
     const c = new THREE.Mesh(new THREE.IcosahedronGeometry(s, 0), iceM); c.position.set(x, y, z); c.scale.set(1.1, 1.3, 0.7); c.castShadow = true; ice.add(c);
   }
+  // PLACES-164 §10 (the owner's brief, "see the reflection before the source"): one spot of the second sun's light caught in
+  // the ice before it is broken (the sun is out there); broken, a second spot of it on the floor by Sefa's place, where
+  // her hands are lit. Two sprites, no light added: local effects only
+  const spot1 = PLACES164 ? glowSprite('#fff0c0', 0.55, 0.7) : null, spot2 = PLACES164 ? glowSprite('#ffe6a0', 1.1, 0.0) : null;
+  if (spot1) { spot1.position.set(START2.x + 0.06, 1.55, -D / 2 + 0.36); B.group.add(spot1); spot2.position.set(-3.5 + 0.45, 1.05, 4.0 - 0.45); spot2.visible = false; B.group.add(spot2); }
   R.ice = {
-    x: B.cx + START2.x, y: 1.4, z: B.cz - D / 2 + 0.35, broken: false, onBreak: null,
-    setBroken(b) { this.broken = !!b; ice.visible = !b; slit2.material.color.set(b ? '#fff8e0' : '#9fb4c8'); slit2.material.emissiveIntensity = b ? 2.5 : 0; },
+    x: B.cx + START2.x, y: 1.4, z: B.cz - D / 2 + 0.35, broken: false, onBreak: null, spots: spot1 ? [spot1, spot2] : null,
+    setBroken(b) { this.broken = !!b; ice.visible = !b; slit2.material.color.set(b ? '#fff8e0' : '#9fb4c8'); slit2.material.emissiveIntensity = b ? 2.5 : 0; if (spot1) { spot1.visible = !b; spot2.visible = !!b; } },
   };
+  if (spot1) R.updaters.push((dt, t) => { if (spot1.visible) spot1.material.opacity = 0.55 + 0.15 * Math.sin(t * 1.3); if (spot2.visible) spot2.material.opacity = Math.min(0.8, spot2.material.opacity + dt * 0.5); });
   // (its ball target: the story's onBreak, observatory.js, breaks it; done once broken, or while no story wants it)
   R.ballTargets.push({ x: R.ice.x, y: R.ice.y, z: R.ice.z, r: 0.9, ice: true, get done() { return R.ice.broken || !R.ice.onBreak; }, onHit() { R.ice.onBreak?.(); } });
   // the floor mirrors: a brass turntable with a mirror panel on it

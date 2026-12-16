@@ -45,6 +45,7 @@ import { signCol } from './signcol.js';   // (WORLD-SENSE P229)
 import { WEDGE613 } from './wedge613.js';   // (WEDGE-613: the slot behind the survey mirror)
 import { GALLERY613C } from './px613c.js';   // (PX-613C #3: the gallery's pillars and the way back up)
 import { GALLERY613 } from './softlock613.js';   // (SOFTLOCK-VK613: a way up south of the risen stones)
+import { sandCue, SAND_PRE } from './sandcue.js';   // (PLACES-164 §4: the gallery's stones give the cliffs' sign)
 
 // ================================================================ shared kit
 const GC = new Map();
@@ -1478,8 +1479,8 @@ function buildGallery(scene, physics) {
     group: stoneGroup, sets: SETS.map((s) => s.map((j) => stones[j])), raised,
     raise(i, instant = false) {
       if (raised[i]) return; raised[i] = true;
-      SETS[i].forEach((j, n) => { const s = stones[j]; s.c.enabled = true; s.t = instant ? 99 : -n * 0.35; });
-      for (const F of FILL) if (F.need.every((k) => raised[k]) && F.s.t < 0 && !F.s.c.enabled) { F.s.c.enabled = true; F.s.t = instant ? 99 : -0.5; }
+      SETS[i].forEach((j, n) => { const s = stones[j]; s.c.enabled = true; s.t = instant ? 99 : -n * 0.35 - SAND_PRE; s.sand = 0; });   // (PLACES-164 §4: the sand first)
+      for (const F of FILL) if (F.need.every((k) => raised[k]) && F.s.t < 0 && !F.s.c.enabled) { F.s.c.enabled = true; F.s.t = instant ? 99 : -0.5 - SAND_PRE; F.s.sand = 0; }
     },
   };
   R.stonePlate = { ...B.world(SP[2][0], SP[2][1]), a: Math.PI / 2, stone: stones[2], up: () => raised[1] && stones[2].t > 1.5, mat: plateM() };
@@ -1538,6 +1539,7 @@ function buildGallery(scene, physics) {
     for (const s of ALL) {
       if (s.t < -0.5 && !s.c.enabled) continue;
       s.t += dt;
+      sandCue(s, s.g.position.x + R.group.position.x, CY + 0.05, s.g.position.z + R.group.position.z, SR + 0.1, '#bdb2cf', 8);   // (PLACES-164 §4: the gallery's, bigger)
       const kk = smoothstep(0, 1.5, s.t);
       const y = lerp(s.low, s.top, kk);
       s.g.position.y = y + (kk > 0 && kk < 1 ? Math.sin(s.t * 40) * 0.02 : 0);

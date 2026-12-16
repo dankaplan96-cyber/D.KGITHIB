@@ -515,7 +515,39 @@ function buildHouse(scene, physics) {
     k.add(rbox(0.12, 0.012, 0.035, 0.004), MAT.steel(), 0.3, 0.007, 0.08, 0.6);
     k.add(cyl(0.012, 0.012, 0.08, 6), MAT.wood('dark'), 0.25, 0.012, 0.13, 0.6, { rz: Math.PI / 2 });
   });
-  R.kitchen = { handle, stream, spout: { ...B.world(spout.x, spout.z), y: spout.y }, basin: { ...B.world(bX, skZ), y: top - 0.1 }, tray: { ...B.world(skX + 0.3, skZ), y: top + 0.1 }, tapY,
+  // PLACES-164 §3 (the owner's brief): Arthur's little sail boat left in the dry basin, beside the can. The knocking pipe
+  // rocks it (hometap.js: toyBoat.rock); four days after the end, the tap run clean fills the basin and it floats, heeled
+  // by a nut on one side until the nut slides to the middle (epilogue.js: setFill, setLevel). Nothing collides with it
+  let toyBoat = null;
+  if (PLACES164) {
+    const bt = new THREE.Group(), floorY = top - 0.1, bx0 = bX - 0.13, bz0 = skZ - 0.06;
+    bt.position.set(bx0, floorY, bz0); bt.rotation.y = 0.35; B.group.add(bt);
+    const hullM = MAT.paint('#c8452f', 0.5), deckM = MAT.wood('pale'), sailM = MAT.flat('#f4efe0', 0.8);
+    const hull = new THREE.Mesh(lathe([[0.001, 0], [0.03, 0.004], [0.042, 0.022], [0.045, 0.036], [0.001, 0.036]], 10), hullM);
+    hull.scale.set(1, 1, 2.3); bt.add(hull);
+    const deck = new THREE.Mesh(rbox(0.07, 0.006, 0.17, 0.003), deckM); deck.position.y = 0.036; bt.add(deck);
+    const mast = new THREE.Mesh(cyl(0.004, 0.004, 0.17, 5), MAT.wood('dark')); mast.position.set(0, 0.12, 0.01); bt.add(mast);
+    const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.Float32BufferAttribute([0, 0.05, 0.015, 0, 0.2, 0.015, 0, 0.05, -0.08], 3)); sg.computeVertexNormals();
+    const sail = new THREE.Mesh(sg, sailM); sail.material.side = THREE.DoubleSide; bt.add(sail);
+    const nut = new THREE.Mesh(cyl(0.012, 0.012, 0.01, 6), MAT.iron()); nut.position.set(0.024, 0.044, -0.03); bt.add(nut);
+    const waterM = new THREE.MeshStandardMaterial({ color: '#a8d4f0', roughness: 0.08, metalness: 0.05, transparent: true, opacity: 0.55 });
+    const water = new THREE.Mesh(plane(bw - 2 * wt - 0.004, bd - 2 * wt - 0.004), waterM); water.rotation.x = -Math.PI / 2; water.position.set(bX, floorY + 0.002, skZ); water.visible = false; B.group.add(water);
+    toyBoat = { g: bt, nut, water, fill: 0, fillTo: 0, level: 0, levelTo: 0, rockA: 0,
+      rock(a) { this.rockA = Math.max(this.rockA, a); },
+      setFill(b) { this.fillTo = b ? 1 : 0; }, setLevel(b) { this.levelTo = b ? 1 : 0; },
+      reset() { this.fill = this.fillTo = this.level = this.levelTo = 0; this.rockA = 0; } };
+    R.updaters.push((dt, t) => {
+      const T = toyBoat; T.fill += Math.sign(T.fillTo - T.fill) * Math.min(Math.abs(T.fillTo - T.fill), dt * 0.4); T.level += Math.sign(T.levelTo - T.level) * Math.min(Math.abs(T.levelTo - T.level), dt * 1.5);
+      const depth = T.fill * 0.11, afloat = Math.max(0, depth - 0.02);
+      T.water.visible = T.fill > 0.01; T.water.position.y = floorY + 0.002 + depth;
+      T.nut.position.x = 0.024 * (1 - T.level);
+      const heel = afloat > 0 ? 0.22 * (1 - T.level) : 0;   // (the nut's side down once it floats)
+      T.rockA = Math.max(0, T.rockA - dt * 0.9);
+      T.g.position.y = floorY + afloat + (afloat > 0 ? Math.sin(t * 2.1) * 0.003 : 0);
+      T.g.rotation.z = -heel + Math.sin(t * 31) * 0.1 * T.rockA + (afloat > 0 ? Math.sin(t * 1.7) * 0.02 : 0);
+    });
+  }
+  R.kitchen = { toyBoat, handle, stream, spout: { ...B.world(spout.x, spout.z), y: spout.y }, basin: { ...B.world(bX, skZ), y: top - 0.1 }, tray: { ...B.world(skX + 0.3, skZ), y: top + 0.1 }, tapY,
     // (NO-AIR: the two pots she is filling, the tray's near row's east end: where her palms press the soil; y: the soil)
     pots: [0.05, 0.15].map((px) => ({ ...B.world(skX + 0.3 + Math.cos(0.05) * px + Math.sin(0.05) * 0.07, skZ + 0.02 - Math.sin(0.05) * px + Math.cos(0.05) * 0.07), y: top + 0.105 })) };
   // --- the cupboard (the magic ball is in here, like LBA2's opening)

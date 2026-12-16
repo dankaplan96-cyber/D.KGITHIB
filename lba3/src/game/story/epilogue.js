@@ -7,6 +7,7 @@ import { t } from '../i18n.js';
 import { ChapterBase } from './base.js';
 const LIGHTHOUSE_DOOR = { x: -107.5, z: 94.2 };   // (as network.js: the lamp room's door on the headland)
 import '../text/ch3.js';
+import { PLACES164 } from '../places164.js';   // (PLACES-164 §3: the kitchen tap run clean, Arthur's boat afloat)
 import { sleepersScene } from './balances.js';   // (EXP-3: the Cradle Hall before the end card, the expanded campaign)
 import { playEnding, endingOn } from './ending.js';   // (#13: the ending film before the end card)
 import { Ch17Entry } from './ch17entry.js';   // (CH17-ENTRY: the flicker and the flare after the film, the envoy, the ferry; ?ch1718=old none)
@@ -119,7 +120,15 @@ export class Epilogue extends ChapterBase {
   // as the player chose. Hero.update shows it again each play frame, so until the dinner is over it is hidden again
   // after that (update() below).
   sheathe() { const m = this.game.hero.swordMesh; if (m) m.visible = false; }
-  update(dt) { if (this.on() && !this.f.ep_dinner) this.sheathe(); this.c17.update(dt); }
+  update(dt) {
+    if (this.on() && !this.f.ep_dinner) this.sheathe(); this.c17.update(dt);
+    // (PLACES-164 §3: the tap's run: Arthur's line once the boat floats, the stream off after a while)
+    const T = this.tapRun; if (T && (T.t += dt) > 0) {
+      const K = this.game.rooms.house?.kitchen;
+      if (!T.said && T.t > 3.2 && this.game.state === 'play') { T.said = true; const a = this.npc('arthur'); if (a?.present && this.game.room?.id === 'house') this.chain([['arthur', 'ep_ar_boat']]); K?.toyBoat?.setLevel(true); }
+      if (T.t > 4.5 && K) { K.stream.visible = false; K.handle.rotation.y = 0; this.tapRun = null; }
+    }
+  }
   showEnd() {
     const g = this.game;
     g.setState('ending');
@@ -208,6 +217,8 @@ export class Epilogue extends ChapterBase {
   // the lamp room after the ending: the microphone Zoé warned the island through, Arthur's chalk on the dial
   interactables(consider, dist) {
     if (this.on()) { this.c17.heat.interactables(consider, dist); this.c17.rs.interactables(consider, dist); this.c17.ev.interactables(consider, dist); }   // (CH17-RESTORE: the half-built stall)   // (CH17-HEAT: the pipe's three breaks, on the island; CH17-EVIDENCE: the books, the hook, the press)
+    // PLACES-164 §3 (the owner's brief): four days on, the same kitchen tap runs clean; Arthur's boat floats in the basin
+    if (PLACES164 && this.on() && this.f.ep_dinner && this.game.room?.id === 'house' && !this.tapRun) { const K = this.game.room.kitchen; if (K?.toyBoat) consider(dist(K.spout.x, K.spout.z), 1.25, { kind: 'epTap', label: 'p_tap' }); }
     if (!this.on() || !this.f.ep_dinner || this.game.room?.id !== 'lighttop') return;
     const mic = this.game.room.searches?.find((s) => s.id === 'mic');
     if (mic) consider(dist(mic.x, mic.z), 0.9, { kind: 'epMic', label: 'p_look' });
@@ -226,6 +237,13 @@ export class Epilogue extends ChapterBase {
   }
   interact(it) {
     if (this.c17.heat.interact(it) || this.c17.rs.interact(it) || this.c17.ev.interact(it)) return true;   // (CH17-RESTORE)   // (CH17-HEAT; CH17-EVIDENCE)
+    if (it.kind === 'epTap') {   // (PLACES-164 §3: clean water; the basin fills and the boat floats, heeled, then levels. Again: it drains)
+      const K = this.game.room?.kitchen, B = K?.toyBoat; if (!B) return true;
+      if (B.fillTo > 0) { B.setFill(false); B.setLevel(false); this.game.audio.play('select'); return true; }
+      K.handle.rotation.y = 1.2; K.stream.visible = true; K.stream.scale.set(1, 1, 1); this.game.audio.play('select');
+      B.setFill(true); this.tapRun = { t: 0, said: false };
+      return true;
+    }
     if (it.kind !== 'epMic') return false;
     this.chain([['hero', 'ep_lighthouse']]);
     return true;

@@ -7,6 +7,7 @@ import { old613 } from '../text613.js';   // (TEXT-613: ?text613=old puts the ol
 Object.assign(STR.en, {
   lf_title: 'The Last Ferry',
   n_lf_ossel: 'Captain Ossel', n_lf_wick: 'Wick',
+  n_lf_queue: 'Passenger', lf_q_ask: 'Is this the queue?', lf_q_now: 'It is now.', lf_q_wait: "First in line. I'm not moving.",   // (PLACES-164 §7)
   p_sail: 'Sail', p_turn: 'Turn', p_bell: 'Ring',
 
   // ---- the sailings board on the West Pier (read)

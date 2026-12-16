@@ -231,6 +231,7 @@ export class HomeTap {
     if (!P) return;
     const at = { x: P.spout.x, z: P.spout.z };
     P.shake = 0.9;
+    P.K.toyBoat?.rock(0.9);   // (PLACES-164 §3: Arthur's boat in the dry basin jumps with the pipe)
     for (let i = 0; i < 3; i++) (this.later ||= []).push({ t: (now ? 0.25 : 0) + i * 0.22, fn: () => { g.audio.play('pipeKnock', at); if (g.room === P.H) g.particles.burst(P.spout.x - 0.27, 1.9 + i * 0.2, P.spout.z - 0.2, '#d8cdb8', 2, 0.6); } });
   }
   rattle(which) {
