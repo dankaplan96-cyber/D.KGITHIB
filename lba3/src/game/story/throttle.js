@@ -40,6 +40,7 @@ import '../text/throttle.js';
 import { openCloseup, CLOSEUP_W2 } from '../closeup613.js';   // (CLOSEUP-613 wave 2: the branch's feed and band enlarged; ?closeup613w2=old: a prompt each)
 import { paintWheel, CTRL_W1 } from '../closeup613w1.js';
 import { paintBand } from '../closeup613w2.js';
+import { FLOW1612 } from '../hint613.js';   // (FLOW-613 wave 8: the chapter's own Hint for each step)
 
 const PERIOD = 3.2;                 // s between kicks
 const AMP = [3, 2.3, 1.6, 0.9];     // the needles' leap after 0-3 bleeds (the gauges read 0..3, green at 2)
@@ -648,6 +649,35 @@ export class Throttle extends ChapterBase {
     // (a save from after Zoé's part, or any other state: Twinsen's own body)
     if (this.isCur() && !this.zoePart() && g.hero?.body === 'zoe') { g.hero.swapBody('twinsen'); g.hero.hasBall = true; g.hero.noBehaviours = false; }
   }
+  // FLOW-1612 (FLOW-613 wave 8; the owner's rule G): every step had the generic hint; the valve room's had a solution only
+  // before the first bleed (its nudge), and its id changed with each bleed (the objective's counter). One id per step: the
+  // valve room's wheels (on the kick, three times), the register, the crate turned to the wall (look, move, open), the
+  // shelter's branch in its order (feed shut, B-7 in, feed open, the band to green: two turns from where it starts), the
+  // lever. Zoé's part is told as the journal tells it (no "he"). ?flow1612=old
+  hint() {
+    const f = this.f, g = this.game, r = this.room();
+    if (!FLOW1612 || !this.isCur() || !this.inMine() || !f.og_started) return null;
+    const K = { k: g.hud?.key?.('interact') ?? 'E' }, at = (p) => (p && Number.isFinite(p.x) ? { x: p.x, z: p.z } : null);
+    const row = (id, mark) => ({ id: 'th:' + id, dir: 'f1612_th_' + id + '_dir', place: 'f1612_th_' + id + '_pl', sol: ['f1612_th_' + id + '_sol', K], mark });
+    const out = !r && !this.onZeelich(), shelter = out ? at(FORT_F.at(2.0, 0)) : null, br = out && this.branch ? at(this.branch.P) : null;
+    if (f.th_zoeGo && !f.th_zoeDone) {
+      const door = out ? at(g.world?.station?.office?.door) : null, inO = r === 'projoffice';
+      if (f.th_b7) return row('take', shelter);
+      if (!f.th_reg) return row('reg', inO ? at(this.officeAt(OFFICE.reg)) : door);
+      return row('crate', inO ? at(this.officeAt(OFFICE.B)) : door);
+    }
+    if (f.th_zoeDone) {
+      if (f.th_push && !f.th_lever) return row('hold', br);
+      if (!f.th_set) return row('fit', br);
+      return null;
+    }
+    if (f.og_steady) return f.og_thanks ? null : row('gilbert', shelter);
+    if (f.og_room) return row('hammer', r === 'valves' ? at(this.V?.valves?.[0]) : null);
+    if (this.onZeelich()) return null;   // (the ship home follows Mira's call by itself)
+    const o = g.world?.houses?.find((x) => x.id === 'water');
+    return row('office', r === 'office' ? at(this.npc('mira')?.pos) : out ? at(o?.door) : null);
+  }
+  get hintNudges() { return FLOW1612 ? ['og_bleed'] : []; }
   objective() {
     const f = this.f;
     if (!f.og_started) return '';

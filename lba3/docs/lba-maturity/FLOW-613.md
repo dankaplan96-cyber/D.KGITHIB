@@ -342,3 +342,108 @@ turned at 3.45-3.55 s of the knock clock is not kicked back; P 3/1), chapter3 H-
 shows GG, not GR: from there a relay now sees both doors; chapter3 59/1), campaign-thread I1 twice (I 12/2). chapter6
 25/1: its "first trip" check wants "between the kicks" in the objective, which OBJ-HEAD-613 replaced (code reading; the
 old side not run).
+
+## 8. Wave 8: the rest of section 7's "left" list (FLOW-1612, `?flow1612=old`)
+
+The coordinator's order, 16.12: section 7's "left" list from the top. (1) The steps of chapters 7, 9, 10, 12 and 13 still
+on the generic hint: each its own three tiers. (2) Ch 15: the shaft's objective and the deep room's open line agree with
+the Hint (rule K). (3) Chapters 4, 5, 11 and 14 re-read against the rules; only what is clearly unclear fixed. (4) If
+time allows: the timed devices' close-ups marked "not needed"; ch 16's lock bar jolt readable at the play camera.
+Baseline: `ccr-c1c2c4b9-dep6ed` at 0741f52b2. Chapter numbers as section 7.
+
+### What was still not clear, ranked (code reading, then confirmed by the staged table of `tests/flow1612.mjs`)
+
+On the old side the table stages 70 steps of chapters 4, 5, 7, 9, 10, 11, 12, 13 and 14 (`TABLE=1`): all 70 fall to the
+generic hint, and 60 of them have no solution tier at all (the generic hint's solution is a timed nudge's line, and only
+while its stuck condition holds).
+
+1. **Ch 15, the deep room** (rule K, misleading): with the steam past, the objective's first open line was the relay
+   ("Set a relay where it sees both doors") while the headline and the Hint said the valves; the objective had no valves
+   line. **Fixed.**
+2. **Ch 4, the temple door's discs**: a cold disc shuts every open seal; the rule was only in Ilka's second word and the
+   third cold toast; the generic hint's id carried the count, so each seal reset its level. **Fixed.**
+3. **Counters in a step's id** (the level lost at each try): ch 10's valve room (bleeds; no solution after the first),
+   ch 13's rota (the warmth's %), ch 11's silt at Dunn's door. **Fixed** (one id per step).
+4. **Steps with no solution tier** (rule G): ch 5 the four valves and the hangar's hatch; ch 11 the lift, the gauges,
+   the tap, the bypass and the tap shut, the gardens' gate, the spill gate (chain, pawl, wheel), Dunn's door; ch 7 the
+   shutter, Sefa, the ridge, the keeper, the ice, the mirrors, the setting and its reading, the telescope, the drone, the
+   seal and its ring, the way home; ch 9 the archive's cabinet and key, Brum, the lane, the bench and the isolator, the
+   stop, the compare, the service door, the order, Kell, the ride; ch 10 the office, the hammer, Gilbert, the register,
+   the crates, the take, the fit, the hold; ch 12 Fennick, the book, the bench, the show, the rig, the bands; ch 13 the
+   hall, the card, the ledger, bay 2, Oren, the ring, the lever, the bell, the hands, Tessa; ch 14 the code line's joint
+   (the rest after the fourth knock). **Fixed.**
+5. **Ch 15, the shaft** (rule K): the objective listed the crew's optional test receiver. **Fixed** (the receiver still
+   answers a ball; it is optional and no longer a line).
+6. **Ch 4, the dig's gate**: the generic hint, the code only in the notebook. **Fixed**, only once the keypad is live: in a
+   game with the bore test (`dt_v`) the keypad is dark from the notebook until the carbon is torn off, and the Hint does
+   not say "press 4, 1, 7" then.
+7. **Ch 16, the lock's bar**: its jolt does not read at the play camera. **Tried and reverted** (see the fixes).
+8. Polish: `CLOSEUP-INVENTORY.he.md`, the lane's cock (ch 8) and the last act's branch and lock: a close-up adds nothing
+   to a clue that is timing against live knocks, and it would stop the world. **Marked "not needed".**
+
+Re-read and left as they are (code reading; not staged in this wave's table): ch 4's pump (wave 2) and its storm, rope
+and Ilka steps (a person or a place, the star says where); ch 5's hall, jar and shovel (P205's own ladder); ch 11's
+latches (wave 6) and its talks; ch 14's five stations and Irsa's step (wave 6, each station with a solution).
+
+### The fixes (all behind `?flow1612=old`; `FLOW1612` in `hint613.js` follows `FLOW613`)
+
+- `hint613.js`: the switch. No new saved flags: every Hint reads flags the chapters already save. No spoken line added.
+- Each Hint is `{id, dir, place, sol, mark}`, its id stable through the step (no counter), its mark on the thing when he
+  is in its room (else the step's star), its solution the action in the player's keys:
+  - ch 4 `dig.js hint1612()`: the gate (only with the keypad live: `test.gateDark()`, `test.objective4()`), the way
+    down, the seals (the first, middle and last disc: `desert.js` SLOTS seal, cold, seal, cold, seal).
+  - ch 5 `steam.js hint()`: the valves (1, 3 and 4 open, 2 shut: `GOOD`; marks the diagram unread, then the first wrong
+    valve), the hatch (the red switch over the glider). Its four nudges kept off other steps' generic hint (`hintNudges`).
+  - ch 7 `observatory.js hint()`; ch 9 `cnline.js hint1612()` through `council.js hint()`; ch 10 `throttle.js hint()`;
+    ch 12-13 `balances.js` Balances and Cradles `hint()`; ch 11 `ballastra.js hint1612()` (wave 6's latches first,
+    `latchHint()`); ch 14 `netline.js hint1612()` through `network.js hint()`.
+  - Ch 11's gardens' gate: the direction says what for (gardens and kiln both), not the positions: the game's own ladder
+    keeps "gardens open, kiln half, sea shut" for its third rung; the positions are in the solution.
+- Ch 15: `answer.js` (the shaft's receiver line off) and `answer.js` / `chapter3.js` (the deep room's objective gets
+  "Set the valves as the diagram shows" once the steam is past, before the relay's line).
+- Ch 16's lock: a 0.6 rad jolt (from 0.25) was tried in `underground.js`. Measured at the play camera with him at the
+  grip, the bar's tip moved 2.3 px on screen (0.9 px at 0.25 rad). Why so little is not established (the view along
+  the bar's swing, or the hinge's axis: `rotation.x` on a group also turned by `rotation.y`; not checked). Reverted;
+  `underground.js` is not changed. A jolt that reads needs that cause found first (left).
+- Texts: 192 `f1612_*` keys in `text/flow613.js`, Hebrew twins in `text/he/flow613.js`, `node tools/he-bundle.mjs` run.
+
+### Evidence (automated runtime only (SwiftShader); staged states, nobody has played them)
+
+`SERVE=1 node tests/flow1612.mjs` (and `QS='&flow1612=old'`; `TABLE=1` prints each staged step's objective and Hint,
+`SHOTS=1` writes the journal frames). The table stages 80 states of chapters 4, 5, 7, 9, 10, 11, 12, 13, 14 and 15
+(70 steps judged by A1-A2, three dark-keypad and bore-test states of ch 4, seven of ch 15) by their flags and room,
+and reads the objective and the Hint the journal would show. Checks: A1-A3 (no staged step on the
+generic hint; each has a direction, a place and a solution; all text resolved), A4-A5 and R1 (one id while a counter
+climbs: the bleeds, the silt, the warmth), A6 (ch 11's water: the open line and the direction agree), A7 (ch 4 with the
+bore test: no keypad Hint while it is dark), A8 (ch 14's joint), K1-K4 (ch 15: the shaft has no receiver line and the
+receiver still answers a ball; the deep room's open line names the Hint's step at every step), S1-S6 (each solution
+applied through the game's own calls does the thing: the mirrors light the crystal, the bands pass the rig, two turns
+set the band, the valves route the steam, the three crusted discs open the door, the weight in the middle and the
+latch level the lift), J1 (the journal opened by I and Tab, Space twice, "Show solution": direction, then place, then
+solution). Sheet: `captures/flow-1612/sheet.jpg` (old left, new right; frames in `captures/flow-1612/old|new/`;
+`tools/flow1612-sheet.py`).
+
+Results (the final source): flow1612 21/0; with `?flow1612=old` 7/0 (A0: all 70 staged steps of chapters 4-14 on the
+generic hint, 60 with no solution; A0b, A0c, R0: the id changes with the counter; K0: the receiver listed, the relay
+the open line while the Hint says the valves). The lock's bar (logged, not judged): -0.238 rad at a knock's peak, its
+tip 0.9 px on screen; with the tried 0.6 rad, -0.571 rad and 2.3 px. module-parse PASS, dialogue-check PASS (Hebrew
+8986 of 8986). flow1512 18/0, flow613 45/0. campaign-thread E 7/0, G 5/0, M 9/0, N 4/0 on both sides, O 8/0 (N's C21 now asks for no receiver line in the
+shaft's objective, and for it with `QUERY=flow1612=old`: `tests/campaign-thread.mjs`); wave1 25/0; chapter3 59/1 (H-1, the
+start shelf's bracket, known since wave 7); D 7/2 (D7, D8), K 10/1 (K2)
+and P 3/1 (P1): D7, D8 and K2 fail the same with `QUERY=flow1612=old` (D7 picks the keypad's old menu, which the
+keypad's close-up replaced in CLOSEUP-613 wave 1: code reading; D8 follows from it); P1 failed the same on both sides in wave 7 (section 7; not re-run with the switch here).
+feedback-guard `CHAPTERS=4,5,7,9,10,11,12,13,14,15,16` 110/1: ch09 TALKVIEW (zr_tuppa hidden by a Zeelich batch at
+2398.4, 6.5), the intermittent one this registry already holds (row 178's notes; "not attributed"): `CHAPTERS=9`
+alone passes on both sides (10/0 and, with `QUERY=flow1612=old`, 10/0). The baseline commit itself was not run.
+
+### Left (for a later wave)
+
+- Ch 4-5, the bore test (CAMPAIGN-4, `digtest.js`: the cut at the red, the second run, the carbon, the heat line, the
+  log): its steps still have the generic hint (the step's line and the star; no solution tier). The step lines say what
+  to do; the timing is in the world.
+- Ch 16's lock: the bar's jolt does not read at the play camera (above); its cause first, then the lock's geometry or a
+  camera beat.
+- Ch 3's lamp room: dial 3 not reached on foot (geometry, section 6). Ch 15's galleries: from the start shelf's bracket
+  a relay sees both doors (chapter3 H-1; geometry, `underground.js`).
+- Ch 16's fight tips stay timed (the owner's call, P258); ch 6's 3.5 s thaw timer.
+- campaign-thread D7 still picks the keypad's menu (stale since CLOSEUP-613 wave 1; the test, not the game).

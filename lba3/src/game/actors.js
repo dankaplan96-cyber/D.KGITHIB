@@ -184,8 +184,15 @@ const STEER_TAKE = 0.22;
 // a room, not over a cloud sea). `?wade=old`: stopped at 0.35 m, as before.
 const WADE1412 = typeof location === 'undefined' || !/[?&]wade=old\b/.test(location.search);
 export const WADE_FLOOR = -0.75;
+// WADE-CHECK (FEEDBACK-REGISTRY row 370): wading let a slide down a sea bank go on into the shallows (to WADE_FLOOR), up
+// to 0.4 m deeper than the old sea floor and further down the face, and SLIDE-RESCUE's hop up the bank (1.2 m, then 2.6 m)
+// fell short from there: on banks he hopped up before he was put back on the last safe spot instead (a test's last safe
+// spot 69 m off). Wading is a walk: a slide stops at the old sea floor again (WATER_FLOOR), and from under it (a slide
+// begun in the shallows) the hop reaches up from WATER_FLOOR. `?wadecheck=old`: the slide into the shallows, the hop from
+// his feet
+const WADECHECK = typeof location === 'undefined' || !/[?&]wadecheck=old\b/.test(location.search);
 export class Hero extends Actor {
-  get wadeFloor() { return WADE1412 && !this.game.room && (this.body == null || this.body === 'twinsen') ? WADE_FLOOR : undefined; }
+  get wadeFloor() { return WADE1412 && !this.slideMove && !this.game.room && (this.body == null || this.body === 'twinsen') ? WADE_FLOOR : undefined; }
   constructor(game, x, z) {
     super(game, createCharacter('twinsen'), x, z, 0.4);
     addSilhouette(this.rig);
@@ -848,6 +855,7 @@ export class Hero extends Actor {
   slideStep(steep, dt) {
     const P = this.game.physics, p = this.pos, step = 5 * dt, ox = p.x, oz = p.z;
     let dx = steep.dx, dz = steep.dz;
+    this.slideMove = WADECHECK;   // (WADE-CHECK: the slide's moves keep the old sea floor, wadeFloor)
     P.move(this, dx * step, dz * step);
     if (Math.hypot(p.x - ox, p.z - oz) < step * 0.4) {
       const s0 = this.slideSide || 1;
@@ -862,6 +870,7 @@ export class Hero extends Actor {
       p.x = bx; p.z = bz;
       if (best) this.slideSide = best;
     }
+    this.slideMove = false;
     this.vel.set(dx * 2.5, dz * 2.5);
     // progress: a slide goes down. One that has come no lower than 0.3 m under its lowest point for 0.8 s is going
     // nowhere: pressed against a rock, held at the sea's edge, or to and fro along a wall between two blockers (a
@@ -870,7 +879,8 @@ export class Hero extends Actor {
     if (!A || p.y < A.y - 0.3) this.slideAnchor = { y: p.y, t: 0 };
     else if ((A.t += dt) > 0.8) {
       this.slideAnchor = null;
-      const f = this.findFooting() || this.findFooting(2.6, 4);
+      const lift = WADECHECK && this.wadeFloor !== undefined && p.y < WATER_FLOOR && !P.groundInfo(p.x, p.z, p.y + 0.3).brick ? WATER_FLOOR - p.y : 0;   // (WADE-CHECK)
+      const f = this.findFooting(1.2 + lift) || this.findFooting(2.6 + lift, 4);
       if (f) this.hopTo(f); else this.respawnFromFall(false);
     }
   }

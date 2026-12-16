@@ -44,7 +44,7 @@ import '../text/ballastra.js';
 import '../text/stuck190.js';
 import '../text/fix195.js';
 import { gardensFlow, sharedFlow, flowMiss } from './gardensflow.js';
-import { FLOW613E, FLOW613F } from '../hint613.js';   // (FLOW-613 wave 6: the latches' stars on their gates, the latch itself by the Hint)
+import { FLOW613E, FLOW613F, FLOW1612 } from '../hint613.js';   // (FLOW-613 wave 6: the latches' stars on their gates, the latch itself by the Hint)
 export { gardensFlow };
 
 const gold = '#ffcf4a';
@@ -763,6 +763,42 @@ export class Ballastra extends ChapterBase {
   // channel and its mark; the knocks it needs from where it stands now), the one he is nearer first (hint613.js pickRow).
   // Only while they are the step (target(): the board read, the gardens' gate open); the rest of the chapter: generic
   hint() {
+    const r = this.latchHint();
+    return r || !FLOW1612 ? r : this.hint1612();
+  }
+  // FLOW-613 wave 8 (FLOW-1612): the chapter's machines, which fell to the generic hint (its solution only a timed nudge's
+  // line while it was live, and the silt's count in the step's id reset its level at each blow): each its own three
+  // tiers. The lift; the gauges, the tap found, the bypass and the tap, the gardens' gate (the latches: their own above); the spill gate; Dunn's
+  // door. The talks and walks between them keep the generic hint (a star on the person). ?flow1612=old: the generic hint
+  hint1612() {
+    const f = this.f, g = this.game, room = this.room(), key = (a, d) => g.hud?.key?.(a) ?? d;
+    if (!this.isCur() || !f.bl_arrived) return null;
+    const K = { k: key('interact', 'E'), ball: key('ball', 'F'), atk: key('attack', 'Space') };
+    const at = (p) => (p && Number.isFinite(p.x) ? { x: p.x, z: p.z } : null);
+    const row = (id, mark, sol = id) => ({ id: 'bl:' + id, dir: `f1612_bl_${id}_dir`, place: `f1612_bl_${id}_pl`, sol: [`f1612_bl_${sol}_sol`, K], mark });
+    if (!f.bl_n1) {
+      if (!f.bl_tessa1) return null;
+      const H = this.H, here = room === 'ballastra' && H;
+      return row('lift', !here ? null : !f.bl_released && (f.bl_cw ?? 2) === 1 ? at(H.craneLatch) : at(H.spots.crank));
+    }
+    if (!f.bl_tessa2) return null;
+    if (!f.bl_n2) {
+      const GD = this.GD, T = GROOMS.tunnel;
+      if (!f.bl_gauges) return row('gauges', room === 'bl_gardens' && GD ? at(!f.bl_gaugeU ? GD.spots.gaugeUpper : GD.spots.gaugeLower) : null);
+      const down = room === 'bl_gardens' && GD ? at(GD.spots.tunnelHatch) : null;   // (outside the tunnel: its hatch)
+      if (!f.bl_tapSeen) return row('where', room === 'bl_tunnel' ? at(T.tap) : down);
+      if (!f.bl_bypass || !f.bl_tapShut) return row('share', room === 'bl_tunnel' ? at(!f.bl_bypass ? T.bypass : T.tap) : down);
+      if ((f.bl_g1 ?? 0) !== 2) return row('gate', room === 'bl_tunnel' ? at(T.gate1) : down);
+      return null;
+    }
+    if (!f.bl_plan) return null;
+    const A = this.A, inPump = room === 'bl_pump' && A;
+    if (!f.bl_spill) return row('spill', !inPump ? null : at(!f.bl_chain ? A.swordTargets.spillChain : !f.bl_pawl ? A.ballTargets.spillPawl : A.spots.spillWheel), !f.bl_chain ? 'chain' : !f.bl_pawl ? 'pawl' : 'wheel');
+    if (!f.bl_dunn) return row('dunn', room === 'bl_arches' && A ? at(A.spots.dunnDoor) : null);
+    return null;
+  }
+  get hintNudges() { return FLOW1612 ? ['latch', 'bypass', 'pawl'] : []; }
+  latchHint() {
     const f = this.f, g = this.game, H = this.story.h613, B = this.GD?.ballTargets;
     if (!FLOW613F || !H || !B || !this.isCur() || f.bl_n2) return null;
     const tg = this.target();

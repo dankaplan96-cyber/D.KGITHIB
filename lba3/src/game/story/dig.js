@@ -32,7 +32,7 @@ import '../text/puzzles205.js';
 import * as THREE from 'three';
 import { revealBeat, solidAt } from './revealcam.js';
 import { LISTEN613C } from '../px613c.js';
-import { FLOW613B } from '../hint613.js';   // (FLOW-613 wave 2)   // (PX-613C #10: the Listen's camera beat on the gears, and its repeat lines)
+import { FLOW613B, FLOW1612 } from '../hint613.js';   // (FLOW-613 wave 2)   // (PX-613C #10: the Listen's camera beat on the gears, and its repeat lines)
 
 const STORM_PERIOD = 50, STORM_LEN = 28; // (CH4-STORM: the calm between storms 45 → 22 s) // seconds (game time) between storms, and how long one blows
 const CODES = ['c4_code_147', 'c4_code_417', 'c4_code_741'];   // the keypad: three orders of its worn keys (the notebook: 4-1-7)
@@ -619,10 +619,24 @@ export class Dig extends ChapterBase {
   // FLOW-613 (wave 2): the wind-pump's Hint (the gear by watching it, then the joint); the rest: the generic one
   hint() {
     const f = this.f, g = this.game, D = this.game.regions?.built('desert');
+    if (FLOW1612 && FLOW613B && D && this.isCur() && f.c4_pump) return this.hint1612(D);
     if (!FLOW613B || !D || !f.c4_started || f.c4_pump) return null;
     const K = (a) => g.hud?.key?.(a) ?? a;
     if (!f.c4_gear1) { const J = D.pump.gears?.[D.pump.jam]; return f.c4_pumpTask || f.c4_listened || f.c4_sani ? { id: 'c4:grind', dir: 'h613_c4_grind_dir', place: 'h613_c4_grind_pl', sol: ['h613_c4_grind_sol', { ball: K('ball') }], mark: J ? { x: J.x, z: J.z } : null } : null; }
     return { id: 'c4:leak', dir: 'h613_c4_leak_dir', place: 'h613_c4_leak_pl', sol: ['h613_c4_leak_sol', { k: K('interact') }], mark: { x: D.pump.joint.x, z: D.pump.joint.z } };
+  }
+  // FLOW-613 wave 8 (FLOW-1612): after the pump (its two above), the gate's keypad, the way down and the five discs each
+  // their own three tiers (the generic hint had no solution for them: the seals' was only in Ilka's second word and the
+  // third cold toast). The seals' id keeps no count, so a seal opened or shut again keeps the level. ?flow1612=old: generic
+  hint1612(D) {
+    const f = this.f, g = this.game, K = { k: g.hud?.key?.('interact') ?? 'E', ball: g.hud?.key?.('ball') ?? 'F' };
+    const at = (p) => (p && Number.isFinite(p.x) ? { x: p.x, z: p.z } : null);
+    const row = (id, mark) => ({ id: 'c4:' + id, dir: `f1612_c4_${id}_dir`, place: `f1612_c4_${id}_pl`, sol: [`f1612_c4_${id}_sol`, K], mark });
+    if (f.c4_seals3) return null;
+    if (f.c4_digOpen && f.c4_bottom) { const i = [0, 1, 2].find((k) => !f['c4_seal' + k]); return row('seals', i == null ? null : at(D.dig.seals?.[i])); }
+    if (f.c4_digOpen) return row('bottom', at(D.dig.door));
+    if (f.c4_notebook && !this.test.gateDark() && !this.test.objective4()) return row('gate', at(D.dig.gate?.keypad || D.dig.gate));   // (the bore test's dark keypad: not yet)
+    return null;
   }
   objective() {
     const f = this.f;

@@ -26,7 +26,7 @@ import { PX612 } from '../px612.js';   // (PX-612 #2: the lighthouse's one order
 import { CP16 } from '../ch1416polish.js';   // (CH1416-POLISH: the water office's hatch; the two stations' lasting signs)
 import { glowSprite } from '../interiors.js';
 import { t } from '../i18n.js';   // (OBJ-HEAD-613 O6: the nearest station's name in the headline)
-import { FLOW613, FLOW613E, FLOW613F } from '../hint613.js';   // (FLOW-613: the five stations in any order: no station picked for him)
+import { FLOW613, FLOW613E, FLOW613F, FLOW1612 } from '../hint613.js';   // (FLOW-613: the five stations in any order: no station picked for him)
 import { TEXT613 } from '../text613.js';   // (TEXT-613: the plan's question moved; ?text613=old as before)
 import { openCloseup, CLOSEUP_W3 } from '../closeup613.js';   // (CLOSEUP-613 wave 3: the valve room and the lamp room enlarged; ?closeup613w3=old: a prompt each)
 import { paintWheel, CTRL_W1 } from '../closeup613w1.js';
@@ -772,6 +772,8 @@ export class Network extends ChapterBase {
   hint() {
     if (!FLOW613) return null;
     const f = this.f;
+    // (FLOW-1612: the code line's joint, the thread's last step, had the generic hint and no solution: its own three tiers)
+    if (FLOW1612 && this.isCur() && f.c10_started && this.done() >= 5) return this.thread.hint1612?.() ?? null;
     if (!this.isCur() || !f.c10_started || this.thread.objective() || this.done() >= 5) return null;
     if (FLOW613F) return this.stationHint();
     const rows = { mill: 'c10_sub_mill', valves: 'c10_sub_valves', light: this.thread.line('c10_sub_light'), bore: 'c10_sub_bore', dome: 'c10_sub_dome' };
