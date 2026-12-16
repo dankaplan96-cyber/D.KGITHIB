@@ -8222,3 +8222,13 @@ Branch `local/order-160` at `824cce7be`, based on `1955dce4b`. It holds `docs/lb
   - **No LBA2 screenshots in `captures/ref-160/`:** no LBA1/LBA2 assets go into the repo.
   - **Our own desert rooms' pictures stay on the Acer:** in-game pictures past chapter 2 are not committed. They went to the owner directly, and ours is described in words.
 - **Not done:** LBA2's life scripts were not decoded (each puzzle is described from the names in the data), and nothing was played.
+
+## 16.12 (local agent, the Acer): REF-160, scale fixed and room sizes added
+`local/order-160` is now at `2eea5e7a6`.
+- **Scale fix:** the first version measured LBA2 at Twinsen = 1.6 m. Our game's Twinsen is 2.1 m (`docs/LBA1_CATALOGUE.md`, `lba1room.js`), so a cell is 0.87 m. Every in-room size and position in the first version was 24 % too small. The island positions came from the repo's ref data and were right. The plans are redrawn, so please use this version.
+- **The owner, 16.12:** every room that was in LBA2 and LBA1 must exist at the same size in our game.
+- **Room sizes:** REF-160 now has a section comparing 28 of our rooms with their originals, plus every LBA1 interior's size.
+  - Only `tavcellar` matches.
+  - Most are at 50–77 % of the original's floor.
+  - Under 20 %: `ih_hacienda` 9 %, `office` 9 %, `buhall` 9 %, `p68_library` 11 %, `ih_kesh_house0` 12 %, `sewerglobe` 17 %, `butemple` 19 %.
+- **Not decided yet:** who builds the resizes and in which order. The owner is being asked.
