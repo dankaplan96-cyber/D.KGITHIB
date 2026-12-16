@@ -30,13 +30,15 @@ import { RoomBuilder } from './interiors.js';
 import { MAT, M, TEX, rbox, plane, cyl, sphere, lathe, table, chair, jar, plate, counter, noticeBoard, pottedPlant, railing, barrel, hangingLamp, crate } from './props.js';
 import { hanging, sackPile } from './roomdress.js';
 import { C72, paleStone, crenels } from './citadel72.js';
+import { ROOMS161 } from './rooms161.js';
+import { TAVERN161, buildTavern161 } from './rooms161e.js';   // (ROOMS-161e: Chez Luc at LBA2's size; ?rooms161=old: the room below)
 import { WS_OLD } from './signcol.js';   // (WORLD-SENSE P233: ?worldsense=old, the jukebox where it stood)   // (CITADEL-72, ?citadel72=new: LBA2's pale rounded blocks, crenellated tops)
 
 export const TAVERN_AT = { x: 6600, z: 0 };
 // (the user 2.11, "make them bigger, it's really small": the floor 1.5 times the first cut; the furniture its own size)
 // (ROOMS-FULL, the user 3.11, "the rooms feel empty … maybe shrink a little and add detail": 1.25 times; the places
 //  first set on the 1.5 floor — the tables, the gallery's tables, the lamps — drawn in with it by S)
-export const TAVERN_PLAN = (() => {
+export const TAVERN_PLAN = ROOMS161 ? TAVERN161 : (() => {
   const F = 1.25, S = F / 1.5, W = 10 * F, D = 15 * F, LX = -W / 2, BZ = -D / 2, GZ1 = BZ + 4.5 * F, SZ1 = GZ1 + 1.6, SX0 = 1.6 * F;
   const BARX = LX + 1.6, BZ0 = 0.6 * F, BZ1 = 4.6 * F;
   return { F, S, W, D, LX, BZ, DOORZ: 6.1 * F, GZ1, SZ1, SX0, BARX, BZ0, BZ1,
@@ -84,6 +86,7 @@ function sofa(k, w = 2.0) {
 }
 
 export function buildTavernRoom(scene, physics) {
+  if (ROOMS161) return buildTavern161(scene, physics, { at: TAVERN_AT, stone: C72 ? paleStone() : M('tv_stone', () => { const t = TEX.stone('grey'), m = new THREE.MeshStandardMaterial({ map: t, color: '#e6e4ea', roughness: 0.9, emissive: '#ffffff', emissiveMap: t, emissiveIntensity: 0.32 }); m.userData.tile = 2; return m; }), C72, crenels, stool, jukebox, sofa });
   const B = new RoomBuilder(scene, physics, 'tavern', TAVERN_AT.x, TAVERN_AT.z);
   const R = B.room, k = B.k;
   // (the user 2.11, "make them bigger, it's really small": the floor 1.5 times the first cut, the hall and gallery a

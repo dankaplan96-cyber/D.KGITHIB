@@ -34,7 +34,7 @@ import { alongPoint } from './edgereach.js';
 
 const SPOT = {
   set: { x: 3.5, z: 1.95, a: -0.5 },     // house-local: on the rug in Arthur's toy corner, between his boat and the radio's table
-  tin: { x: 3.55, z: 3.45 },             // cellar-local: a loose floor tile in the south-east corner
+  tin: { x: 3.55, z: 3.45 },             // cellar-local: a loose floor tile in the south-east corner (ROOMS-161d: R.spots161)
   tube: { x: 0.05, z: 11.05 },           // house-local: in Twinsen's coat on the hall's coat stand by the front door (interiors.js)
 };
 const VALVE_COOL = 25;   // s a jet keeps the stop-cock cool enough to turn
@@ -72,7 +72,7 @@ export class Kit2 extends ChapterBase {
     }
     // ---- the cellar's loose tile, and Twinsen's old tin under it
     if (R.cellar && this.once('tin')) {
-      const s = SPOT.tin, grp = holder(R.cellar, s.x, 0, s.z, 0.12);
+      const s = R.cellar.spots161?.tin || SPOT.tin, grp = holder(R.cellar, s.x, 0, s.z, 0.12);
       const tile = new THREE.Mesh(rbox(0.5, 0.035, 0.5, 0.01), MAT.flat('#a86a40', 0.6)); tile.position.y = 0.022; tile.rotation.y = 0.05; grp.add(tile);
       const hole = new THREE.Mesh(rbox(0.44, 0.01, 0.44, 0.005), MAT.flat('#1a120c', 1)); hole.position.y = 0.006; hole.visible = false; grp.add(hole);
       const tin = new THREE.Group(); tin.position.set(0, 0.0, 0); tin.visible = false; grp.add(tin);
