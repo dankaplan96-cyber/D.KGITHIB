@@ -22,7 +22,8 @@ import { buildCliffRocks, stoneColumnGeometry, plateauStonesGeometry, ROCKS_OLD,
 import { setLod, LOD_DETAIL, setLodDetail, BATCH, LodBatch, mergeGeos } from './kit.js';
 import { ST1412, KEY154 } from './stone1412.js';   // (STONE-1412: ORDER-154's ground relief; ?stone1412=old: none)
 import { ST1512, tones1512 } from './stone1512.js';   // (STONE-1512: Citadel's gaps and the new ground's tones; ?stone1512=old)
-import { placeRocks157 } from './rocks157world.js';   // (ROCKS-157: ORDER-157's rocks by the paths; ?rocks157=old)
+import { placeRocks157 } from './rocks157world.js';   // (ROCKS-157: ORDER-157's rocks by the paths; an experiment, off: ?rocks157=1)
+import { RD1612, rockDepth, rockFoot, setRockDetail } from './rockdepth.js';   // (ROCKDEPTH-1612: the cliff rocks' texture and depth; ?rockdepth=old)
 import { setRelief1512 } from './ground1512.js';
 import { geo613 } from './props613.js';
 import { culledToo } from '../engine/viewinst.js';
@@ -877,9 +878,10 @@ export function rocksOutOfMasonry(W) {
   const dropped = (W_cliffs.mesh.userData.masonryDropped = dropRocks(W_cliffs.mesh, (x, z, y) => P.near(x, z).some((c) => c.type === 'box' && c.enabled && !c.camOnly && y > c.bottom && y < c.top - 0.1 && inBox(c, x, z) > 0.1), [-220, -130, 70, 160], 0.1));
   W_cliffs.mesh.userData.footColliders = rockFootColliders(W_cliffs.mesh, W.terrain, P);   // (FEET-66B: the rocks' toes on walkable ground, obstacles)
   if (ST1512) W.camGround = camGround1512(W.terrain, W_cliffs.mesh);
+  if (RD1612) W_cliffs.mesh.userData.rd1612Foot = rockFoot(W.root, W_cliffs.mesh.material, (x, z) => W.terrain.heightAt(x, z));   // (ROCKDEPTH-1612: the damp foot, rockdepth.js)
   // ROCKS-157 (rocks157world.js): ORDER-157's modelled rocks in place of the textured cliff rocks by the paths, drawn
   // only (the foot colliders above stay the rocks' as they stood); the camera's ground then over what is drawn: the cliff
-  // rocks left and the new pieces. (?rocks157=old, or the kit not here: nothing)
+  // rocks left and the new pieces. An experiment, off: only with ?rocks157=1 (otherwise, or the kit not here: nothing)
   const r157 = placeRocks157(W.root, (x, z) => W.terrain.heightAt(x, z), W_cliffs.mesh);
   if (r157) {
     W.rocks157 = r157;
@@ -1185,6 +1187,9 @@ export function* buildWorldSteps(parentScene) {
   //  (stone1512.js TONES1512 citadel.rock: the stone family's warm grey), their brightness kept; a material colour, folded
   //  into the batch's vertices: no draw, no texture)
   if (ST1512 && W_cliffs?.mesh) W_cliffs.mesh.material.color.setRGB(...rockHue(TX.cliff, tones1512('citadel').rock));
+  // (ROCKDEPTH-1612, the owner's pick: Citadel's own rocks with texture and depth: the tile by world position from three
+  //  axes, a close octave, deeper crevices, lighter tops, a bump, a damp foot; rockdepth.js; ?rockdepth=old: v239's)
+  if (RD1612 && W_cliffs?.mesh) rockDepth(W_cliffs.mesh.material, TX.cliff);   // (the damp foot: rocksOutOfMasonry, once all is built)
   const W = {
     terrain, physics, zones, H, POI, trapFixes: grid.trapped, givers: [],
     interactables: [], ballTargets: [], crates: [], updaters: [], lights: [], swayMats: [], TX, root: scene,
@@ -1485,7 +1490,8 @@ export function* buildWorldSteps(parentScene) {
     // (STONE-1412: the ground's relief, ORDER-154's pieces, none on Low: a preset that thins the grass draws none of it)
     for (const T of W.lodTiles) if (T.small) T.hi.count = T.hi.userData.g1412 && LOD_DETAIL.small < 1 ? 0 : Math.max(1, Math.round(T.n * LOD_DETAIL.small));
     W.terrain?.setGround1412?.(LOD_DETAIL.small >= 1);   // (STONE-1412: the ground's detail, not on Low; terrain.js)
-    setRelief1512(LOD_DETAIL.small >= 1);   // (STONE-1512: the islands' relief, not on Low; ground1512.js; the terrains' detail through the same uniform)
+    setRelief1512(LOD_DETAIL.small >= 1);
+    setRockDetail(LOD_DETAIL.small >= 1);   // (ROCKDEPTH-1612: the rocks' close octave, not on Low)   // (STONE-1512: the islands' relief, not on Low; ground1512.js; the terrains' detail through the same uniform)
     for (const P of W.smallPools) P.dirty = true;
     fillPools();
     for (const T of W.lodTiles) if (!T.small) setLod(T, T.near);

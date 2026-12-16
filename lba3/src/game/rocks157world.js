@@ -1,4 +1,4 @@
-// ROCKS-157 (rocks157.js; docs/lba-maturity/ROCKS-157.md): ORDER-157's rocks put in place of Citadel's textured cliff
+// ROCKS-157 (rocks157.js; an experiment, off: docs/lba-maturity/ROCKDEPTH-1612.md): ORDER-157's rocks put in place of Citadel's textured cliff
 // rocks where the player walks by them. Called once, at the end of Citadel's build (world.js rocksOutOfMasonry), after
 // the rocks' foot colliders were made from the rocks as they stood: those colliders stay (nothing here adds, moves or
 // removes one). The rocks a site replaces leave the cliff rocks' batch (the drawn mesh only); the kit's pieces, fitted to
@@ -40,11 +40,12 @@ export const SITES157 = [
   ] },
 ];
 
-// the kit straight's face: for each 0.25 m of its height, how far forward (local +z) its face stands at the least,
-// across its width (sampled from its triangles, once)
-let FACE = null;
+// the kit straight's face: for each 0.25 m of its height, how far forward (local +z) its face stands across its width
+// (the second least of nine 0.5 m columns: one recessed block or crack is not the face), sampled from its triangles,
+// once per piece; the fit takes the least over the variants
+const FACES = new Map();
 function faceProfile(g) {
-  if (FACE) return FACE;
+  if (FACES.has(g)) return FACES.get(g);
   const P = g.attributes.position.array, I = g.index.array, NB = 18, NX = 9, F = [];
   for (let j = 0; j < NB; j++) F.push(new Array(NX).fill(-9));
   for (let t = 0; t < I.length; t += 3) {
@@ -55,8 +56,9 @@ function faceProfile(g) {
       if (j >= 0 && j < NB && i >= 0 && i < NX && z > F[j][i]) F[j][i] = z;
     }
   }
-  FACE = F.map((row) => Math.min(...row));
-  return FACE;
+  const out = F.map((row) => [...row].sort((u, v) => u - v)[1]);
+  FACES.set(g, out);
+  return out;
 }
 // (measured on the sites: a lean past ~0.3 let the terrain's textured rock through the face's upper strata where the
 //  slope is concave; a face more than ~0.8 m out of the steep foot stood over the walked ground)
@@ -149,7 +151,7 @@ function vary(places, id) {
   const r = () => ((st = (Math.imul(st, 1664525) + 1013904223) >>> 0) / 4294967296);
   let prev = null;
   for (const p of places) {
-    const [s0, s1] = p.vary || VARY_S, cliff = p.piece === 'cliffStraight';
+    const [s0, s1] = p.vary || VARY_S, cliff = p.piece.startsWith('cliffStraight');
     let m, sc, yaw, n = 0;
     do { m = cliff ? Math.sign(p.sx) : r() < 0.5 ? -1 : 1; sc = s0 + (s1 - s0) * r(); yaw = (r() * 2 - 1) * VARY_YAW; }
     while (prev && prev.piece === p.piece && prev.m === m && Math.abs(prev.sc - sc) < 0.06 && ++n < 8);
@@ -168,6 +170,21 @@ function vary(places, id) {
     prev = p;
   }
   return places;
+}
+
+// the variants mixed: along a run no two neighbours the same piece; with variants the cliff lengths are not mirrored
+// (their strata dip one way: mirrored every other length they made a chevron)
+function pickVariants(places, id, CLIFFS, TALLS) {
+  let st = hash(id + ':v') || 1;
+  const r = () => ((st = (Math.imul(st, 1664525) + 1013904223) >>> 0) / 4294967296);
+  let prevC = null, prevT = null;
+  for (const p of places) {
+    const L = p.piece === 'cliffStraight' ? CLIFFS : p.piece === 'outcropTall' ? TALLS : null;
+    if (!L || L.length < 2) continue;
+    const prev = L === CLIFFS ? prevC : prevT, opts = L.filter((n) => n !== prev), pick = opts[Math.floor(r() * opts.length) % opts.length];
+    p.piece = pick;
+    if (L === CLIFFS) { p.sx = Math.abs(p.sx); prevC = pick; } else prevT = pick;
+  }
 }
 
 // the kit's straight leaned back: local z − k·y (its strata stay level; normals by the shear's inverse transpose)
@@ -222,14 +239,18 @@ function dropOld(mesh, gone) {
 // camera's ground) or null (off, or the kit not here: nothing changes).
 export function placeRocks157(root, H, rocks, sites = SITES157) {
   if (!R157 || !rocks) return null;
-  const straight = geo613(KEY157, 'cliffStraight', { count: false });
-  if (!straight) return null;
-  const t0 = performance.now(), F = faceProfile(straight), mat = mat613();
+  // the variants the kit has (kit159: B and C of the straight cliff and the tall outcrop; kit157: one of each)
+  const has = (n) => !!geo613(KEY157, n, { count: false });
+  const CLIFFS = ['cliffStraight', 'cliffStraightB', 'cliffStraightC'].filter(has), TALLS = ['outcropTall', 'outcropTallB', 'outcropTallC'].filter(has);
+  if (!CLIFFS.length) return null;
+  const t0 = performance.now(), mat = mat613();
+  const Fs = CLIFFS.map((n) => faceProfile(geo613(KEY157, n, { count: false }))), F = Fs[0].map((_, j) => Math.min(...Fs.map((f) => f[j])));
   const grp = new THREE.Group(); grp.name = 'rocks157';
   const st = { sites: {}, pieces: 0, tris: 0, dropped: 0, ms: 0, places: [] };
   for (const site of sites) {
     const places = [];
     for (const run of site.runs || []) places.push(...fitRun(H, run, F));
+    pickVariants(places, site.id, CLIFFS, TALLS);
     for (const o of site.pieces || []) places.push({ piece: o.piece, x: o.x, y: Math.min(...[[0, 0], [0.6, 0], [-0.6, 0], [0, 0.6], [0, -0.6]].map(([dx, dz]) => H(o.x + dx * o.s, o.z + dz * o.s))) - (o.sink ?? 0.12) * o.s, z: o.z, ry: o.ry || 0, sx: o.s, sy: o.s * (o.sy ?? 1), sz: o.s, vary: o.vary, flat: o.piece === 'rockPatch' });
     vary(places, site.id);   // (a patch keeps its height: 6–11 cm proud)
     // the old rocks: centres along a run within 2.5 m of its line (either side), or within an outcrop's reach
