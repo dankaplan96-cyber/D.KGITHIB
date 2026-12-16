@@ -8,7 +8,8 @@ only, each room's own kit (the School's grey stone, Chez Luc's pale blocks, prop
 `?rooms161=old` (ORDER-161's one switch) gives every room here back exactly as it was.
 
 Hooks in shared files (a line or two each): `schoolrooms.js` buildSchoolFoyer (hands over its stone and its two
-pictures).
+pictures); `tavern.js` (TAVERN_PLAN is TAVERN161 with the rooms, buildTavernRoom hands over its stone, stool, jukebox,
+sofa and crenels).
 
 Pictures: RTX 4060 (renderer string read in the page: `ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 ... Direct3D11)`), High,
 1920x1080, a new game (`?nocine`), the page served from this worktree. Per room in `captures/rooms-161/<room>/`:
@@ -52,3 +53,39 @@ floor, then `?rooms161=old` gives the old room). `ROOMS=a,b` runs only those roo
   the entries from the study hall and the practice room (`R.entries.school`, `.schoolpractice`).
 - Weak: a long cast shadow crosses the hall's west half from the window side (as in the old hall); the walls' top is the
   shell's cornice, not S28's tall arches.
+
+## tavern: Chez Luc (LBA2 scene 3)
+
+| | ours before | ours now | LBA2 S3 (wall to wall) |
+|---|---|---|---|
+| box | 12.5 x 18.75 m | 17.4 x 26.1 m | 17.4 x 26.1 m |
+| floor | 234 m² (and a 56 m² gallery) | 454 m² (and a 150 m² gallery) | 438 m² (its floor and gallery) |
+| height | 6.2 m, gallery 3.0 m | 7.0 m, gallery 3.2 m | |
+
+- Size: pass. S3's box exactly; the gallery 3.2 m up (S3's upper floor is about 7 layers, 3.0 m).
+- Not empty: pass. Downstairs: the bar along the west wall (8.4 m, turning into the room at its back end) with the tap
+  barrel, bottles, cups, eight red stools and a lone one, three shelves of bottles and jars behind it, the bar's name
+  cloth, Luc's old drinks cabinet at its front end; six square tables with four chairs, a lamp, plates and cups each; two
+  barrel standing tables with stools by the east wall; the harbour's barrels and a crate of bottles; the jukebox; the red
+  sofa against the stair; the timetable; sacks by the cellar door; the radiator under a striped cloth; a coat stand by the
+  door; four plants. Upstairs: four round tables with three stools and a lamp each, two red window benches, the faded
+  poster, a picture, three plants; teal railings with globe lamps on their newels.
+- Like the plan: pass. S3's upper floor along the back wall (plan z 0.9–8.7) with its landing down the west side (plan x
+  0.9–4.4, to z 11.6), the straight stair against its face climbing west (plan x 4.4–11.6), the cellar door in the face
+  at plan x 13.8 with the jukebox beside it toward the east wall (S3's Jukebox zone), the bar along the west wall's front
+  half (plan z 15.6–24, Luc behind it at plan (3.2, 21)), the dispenser at the bar's end (S3's vending machines), tables
+  in the front and the middle, the poster on the gallery's back wall (S3's twinsen_poster), plants in the corners; the
+  door where S3 starts you, in the south wall (plan x 11.2). Ours: the bar is a little longer, the gallery has no S3
+  partition blocks (tables instead).
+- Ways in and out: pass. The south door (out to the Citadel; stone posts with lamps in the low rim) and the cellar's
+  arched door, both walked out and back in by the test; the stair, the landing, the gallery's far corners, every corner
+  downstairs walked. The near walls are low rims; nothing between the camera and him is taller than the rim.
+- Twelve years later: LBA2's life and magic vending machines are gone; at the bar's end stands Luc's bottle cabinet
+  with a coin slot nobody feeds. The poster of the hero upstairs has faded. The ferry's timetable on the gallery's face,
+  the Project's heat radiator under the west windows (both as in the old room).
+- Kept: Luc, Hobb, Sanna, Fenn, Kip and Old Tim (roomlife.js places them from TAVERN_PLAN: the tables, the stools, the
+  tap, the sofa, the jukebox), Luc's talk, the jukebox's tunes (story/jukebox.js, R.jukebox), the postcard on the wall
+  behind the bar (wave4world.js: z 4.85 is behind the counter), the cellar door (`tavcellar`, its size untouched) and
+  R.entries.tavcellar.
+- Weak: the doorway in the south rim opens onto black (the room is cut there, as every room's near side is); the gallery
+  floor's back half is in shadow from the gallery lamp's angle.

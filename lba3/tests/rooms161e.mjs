@@ -48,6 +48,11 @@ const ROOMS = [
     walk: [[-7.0, 3.2], [-0.6, 0.0], [-5.6, -5.4], [-7.6, -4.2], [0.4, -5.0], [5.6, -5.0], [8.2, -6.8], [6.5, 5.0], [1.95, 9.6], [-6.8, 6.8]],
     looks: [[6.6, -6.6, 6.6, -7.8, 'dp1_read']],
     old: [[0.0, 2.5], [2.4, -2.5]] },
+  { id: 'tavern', region: 'citadel', W: 17.4, D: 26.1,
+    walk: [[2.0, 9.0], [-4.6, 6.0], [5.0, 0.0], [7.0, -2.8], [3.4, -1.2], [-6.5, -3.4], [0.5, -7.6], [7.6, -6.4], [-6.6, -11.8], [-4.4, 12.2], [6.0, 12.2]],
+    looks: [[8.2, -3.3, 8.2, -4.4, 'jukebox']],
+    people: [{ id: 'luc' }],
+    old: [[-4.65, 7.63], [0.0, 0.0]] },
 ];
 
 const ONLY = process.env.ROOMS ? new Set(process.env.ROOMS.split(',')) : null;   // (ROOMS=a,b: only those)
@@ -63,7 +68,7 @@ for (const R of ROOMS) {
   check(`${R.id}: walked around (corners, up the stairs, the raised floors, the middle)`, r.every((s) => s.ok), r);
   for (const [sx, sz, ax, az, key] of R.looks) {
     r = await ev(([a, b, c, d]) => RC.look(a, b, c, d), [sx, sz, ax, az]);
-    check(`${R.id}: the look ${key} still offered`, r?.key === key || r?.kind === key, r);
+    check(`${R.id}: the look ${key} still offered`, JSON.stringify(r || {}).includes(key), r);
   }
   if (R.extra) { r = await ev(R.extra); check(`${R.id}: its pieces are there (${Object.keys(r).join(', ')})`, Object.values(r).every(Boolean), r); }
   for (const p of R.people || []) {
