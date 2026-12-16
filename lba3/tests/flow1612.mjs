@@ -351,8 +351,8 @@ const bar = await ev(() => {
   return { act: !!sh.act(), found: !!B, rest: rest == null ? null : +rest.toFixed(3), peak: peak == null ? null : +peak.toFixed(3), at: +sh.phase().toFixed(3), tipRest: t0, tipPeak: t1, movePx: move };
 });
 console.log('BAR', JSON.stringify(bar));
-// (recorded, not judged: FLOW-1612 tried a 0.6 rad jolt and the tip moved 2.3 px on screen at the play camera, the
-//  bar turning mostly along the view; reverted. A jolt that reads needs the lock's geometry or the camera: left)
+// (recorded, not judged: FLOW-1612 tried a 0.6 rad jolt and the tip moved 2.3 px on screen at the play camera (0.25 rad:
+//  0.9 px); reverted. Why so little is not established (the view, or the hinge's axis): left)
 
 // ============================================================ the journal as a player opens it (I, Tab, Space, Space, Show solution): frames
 const J = [['a-ch04-seals', '4 seals'], ['b-ch05-valves', '5 valves-2'], ['c-ch05-hatch', '5 hatch'], ['d-ch11-spill', '11 spill-pawl'], ['0-ch07-shutter', '7 shutter'], ['1-ch09-isolator', '9 bench-iso'], ['2-ch10-hammer', '10 hammer-1'], ['3-ch12-bands', '12 bands'], ['4-ch13-bell', '13 bell'], ['5-ch15-deep-valves', '15 deep-valves'], ['6-ch15-shaft', '15 shaft']];
