@@ -28,7 +28,8 @@ for (const old of [true, false]) {
     return spot;
   }, spot).catch((e) => ({ err: String(e).slice(0, 400) }));
   if (spot?.err) { console.log('ERR', JSON.stringify(spot)); await browser.close(); process.exit(1); }
-  await page.waitForTimeout(1500);
+  await page.evaluate(() => { const C = game.camRig; if (C.override) { C.cam.position.copy(C.override.pos); C.cam.lookAt(C.override.look); C.cam.updateMatrixWorld(true); } game.renderer.render(); });
+  await page.waitForTimeout(300);
   await page.screenshot({ path: `captures/edgelip-${old ? 'old' : 'new'}.png` });
   console.log(old ? 'old' : 'new', JSON.stringify(spot));
   await browser.close();

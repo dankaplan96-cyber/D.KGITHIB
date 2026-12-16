@@ -16,7 +16,8 @@ for (const old of [true, false]) {
     for (let i = 0; i < 6; i++) G.step(0.25);
     G.camRig.cam.position.copy(G.camRig.override.pos); G.camRig.cam.lookAt(G.camRig.override.look);
   });
-  await page.waitForTimeout(1500);
+  await page.evaluate(() => { const C = game.camRig; if (C.override) { C.cam.position.copy(C.override.pos); C.cam.lookAt(C.override.look); C.cam.updateMatrixWorld(true); } game.renderer.render(); });
+  await page.waitForTimeout(300);
   await page.screenshot({ path: `captures/welldark-${old ? 'old' : 'new'}.png` });
   console.log(old ? 'old' : 'new', 'done');
   await browser.close();
