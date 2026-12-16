@@ -12,7 +12,7 @@ original rocks, with their v239 shapes and places, and to give them texture and 
 
 A shader change on the cliff rocks' one material (`src/game/rockdepth.js`, applied in `world.js` after STONE-1512's
 colour). The material is the merged batch of cliffs.js `buildCliffRocks`. It is shared with STONES-31's stepping stones
-and the plateau's ring stones, which get the same look. No geometry, collider or texture is added (draw calls: see
+and the plateau's ring stones, which get the same shader; their normals are not smoothed (see Not done). No geometry, collider or texture is added (draw calls: see
 Batching below).
 
 The owner's verdict on draft 2 ("why does it look like 2 textures that have nothing to do with each other?") set the
@@ -89,9 +89,9 @@ low: new − old summed over 8 views: calls -1, triangles 8416; frame median new
 - Draw calls: −1 to +1 a view in this run. Earlier runs had +2 at a view (the judged limit), and ±14–17 on the first
   view before the test waited for an area's batches to settle.
 - Triangles: +4.4k at most, from the rocks batched with their own material instead of folded with other pieces.
-- Frame time (SwiftShader): the summed medians differ by +3 % on Balanced and +5 % on Low in this run. The same test
-  gave +9 % to +19 % on Balanced and −6 % to +23 % on Low in four earlier runs (three of them before the unread axes
-  were skipped), so the run-to-run spread is as large as the change. No gain or loss is claimed. Not measured on a real GPU.
+- Frame time (SwiftShader): new was slower on Balanced in all five runs, summed medians +19, +15, +11, +9 and +3 %
+  (the last two after the unread axes were skipped). Low was mixed: +9, +23, +2, −6 and +5 %. This is likely a real
+  fragment cost of the extra tile reads on SwiftShader, which renders on the CPU. It is not measured on a GPU.
 - Build and load: the foot pass (the heights and the smoothed normals) takes 23–27 ms in Citadel's town build. The
   tile's stats take 8–15 ms at the material's first compile, which is moved out of the build. No new texture, file or
   fetch. Memory: no new buffer (the uv and normal attributes are rewritten in place).
@@ -99,6 +99,9 @@ low: new − old summed over 8 views: calls -1, triangles 8416; frame median new
 ## Tests
 
 Automated runtime only (SwiftShader). The branch was merged with `ccr-c1c2c4b9-dep6ed` (2538dd4b4) before these runs.
+`rockdepth-1612` ran on the final shader. stone-1512, citadel-polish1, camcitadel, solidnpc and
+feedback-guard ran on 56956f564: the same look, before the unread axes were skipped and the tile's stats moved to the
+first compile.
 
 - `tests/rockdepth-1612.mjs` PASS, 12/0. Checks: KEYS ×3; SHAPE ×5 (the same triangles, positions, colours, colliders
   and camera ground; the foot's heights; the smoothed normals); CAMERA (504 poses at the owner's spot, Near, Medium and
@@ -108,8 +111,9 @@ Automated runtime only (SwiftShader). The branch was merged with `ccr-c1c2c4b9-d
   base.
 - `stone-1412`: its SOLID check compared colliders by index. On this branch it failed 2 of 3 runs; on the integration
   head it passed 3 of 3. The sets were the same, but Dinofly's 6 perches and the plateau's stepping-stone group swapped
-  places at index 792. The check now compares sorted lists (statue plinth top within 5 cm, as before).
-  RESULT1412
+  places at index 792. The check now compares sorted lists (statue plinth top within 5 cm, as before: 3.0 cm was seen).
+  The edited test was not rerun (stopped for time). One of the failing runs also failed its COST check on Low
+  (`low:harbour-quay-south`, one relief draw call); not looked into.
 
 Collider order: nothing in the game keys on a collider's place in `physics.colliders`. Checked: saves (broken crates
 are indices into `world.crates`, built in a fixed order), physics cells (object references), the camera ground (built
@@ -130,6 +134,8 @@ no test.
 ## Not done
 
 - The terrain's own rock faces are unchanged; the rocks now match them.
+- STONES-31's stepping stones and the plateau's ring stones share the shader with their flat facet normals, so their
+  facets can switch projection at an edge (draft 2's look). Not captured.
 - The tone step between facets of different orientation (v239's flat-shaded geometry) stays.
 - The larger scale (0.14 a metre, the terrain's) is softer close up than v239's 0.32; the relief octave gives the
   sharpness back near the eye, not the colour.
