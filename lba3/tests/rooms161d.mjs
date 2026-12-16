@@ -56,6 +56,22 @@ const ROOMS = [
     // (Nell's spot at her bench, S7's north wall; Wim on his round about the room, inside it: at the bench, the parts, a chair)
     extra: () => { const R = game.room, c = R.center, s = R.npcSpots?.nell, n = P.npc('wim'); return { spot: !!s && Math.hypot(s.x - c.x + 1.15, s.z - c.z + 5.05) < 0.2, wim: !n?.present || (Math.abs(n.pos.x - c.x) < 5.4 && Math.abs(n.pos.z - c.z) < 6.25), at: n?.pos ? [+(n.pos.x - c.x).toFixed(2), +(n.pos.z - c.z).toFixed(2)] : 'none' }; },
     old: [[-3.1, 4.13], [0.5, 0.5]] },
+  { id: 'schoolpractice', region: 'desert', via: 'schoolfoyer', W: 13.9, D: 14.8,
+    walk: [[0.3, -0.75], [-5.6, -5.4], [-1.2, -6.4], [2.6, -5.2], [5.6, -5.4], [-5.4, 1.6], [-4.3, 5.0], [0.0, 6.4], [5.6, 5.6], [5.4, 2.0], [-2.8, -1.2]],
+    // (the puzzle: from the dais's star the ball breaks the three clay targets, the lever by the door sets them up
+    //  again; the tallies are read from beside the west bench; the pupil, at school hours, inside the room)
+    extra: () => {
+      const G = game, R = G.room, c = R.center, Pr = R.practice, o = {};
+      P.go(Pr.line.x, Pr.line.z, { tol: 0.3 }); P.settle(); o.onDais = G.hero.pos.y > 0.3;
+      for (const T of Pr.targets) { P.throwAt(T.x, T.z); P.settle(); }
+      o.broken3 = Pr.broken() === 3;
+      P.go(Pr.lever.x - 0.9, Pr.lever.z, { tol: 0.3 }); P.settle(); P.use(Pr.lever.x, Pr.lever.z); for (let i = 0; i < 90 && G.state === 'dialog'; i++) { G.input.taps.add('KeyE'); G.step(1 / 30); } P.settle();
+      o.leverUp = Pr.broken() === 0;
+      o.tally = !!Pr.tally && Math.hypot(Pr.tally.x - c.x + 5.95, Pr.tally.z - c.z + 3.1) < 0.2;
+      const n = P.npc('pl_pupil'); o.pupil = !n?.present || (Math.abs(n.pos.x - c.x) < 6.6 && Math.abs(n.pos.z - c.z) < 7.0);
+      return o;
+    },
+    old: [[3, 3], [0, 0]] },
 ];
 
 const ONLY = process.env.ROOMS ? new Set(process.env.ROOMS.split(',')) : null;   // (ROOMS=a,b: only those)
@@ -87,7 +103,7 @@ await browser.close();
 // ---------------------------------------------------------------- ?rooms161=old
 ({ browser, page } = await launch());
 await boot('&rooms161=old');
-const OLD = { nbrhouse: [9.0, 10.25, 1], nellhouse: [9.0, 10.25, 1] };
+const OLD = { nbrhouse: [9.0, 10.25, 1], nellhouse: [9.0, 10.25, 1], schoolpractice: [10.0, 9.0, 1] };
 for (const R of ROOMS) {
   if (ONLY && !ONLY.has(R.id)) continue;
   const r = await ev(([id, reg, via]) => { const e = RC.enter(id, reg, via); return { ...e, size: RC.size(), exits: game.room?.exits.length }; }, [R.id, R.region, R.via]);

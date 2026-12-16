@@ -74,3 +74,30 @@ its person or puzzle answers, every door out and back in, old saves made in the 
   and a harbour dinghy to caulk for money.
 - Kept: Wim (roomlife: the bench, the crate of parts, a table chair), Nell's spot at the bench, the door outside.
   An old save made on the old room's door spot (now under the bed) loads at the door.
+
+## schoolpractice: the blowgun test (LBA2 scene 33), the School of Magic's practice room
+
+| | ours before | ours now | LBA2 S33 (wall to wall) |
+|---|---|---|---|
+| floor | 10.0 x 9.0 m | 13.9 x 14.8 m | 13.9 x 14.8 m |
+
+- Size: pass. 13.9 x 14.8 m, 6 m high (a school hall of the stone school).
+- Not empty: pass. The two-step dais with the star one throws from; the ring of eight target posts (three clay
+  targets on stone posts with sand trays, five old brass plates); eight lamp stands round the dais; corner plinths with
+  an urn and palms; the pupils' bench with cushions; the examiner's table on its step with chair, ledger and candle;
+  the old blowguns on the wall over a chest; the bench under the chalk tallies; the hourglass on its block; the open
+  rack of spare clay targets and a bin of shards; the lever by the door; the pupils' corner (rug, low table with
+  slates, cushions, bench); a basket of wooden practice balls; the water jar; five high windows.
+- Like the plan: pass. S33's stepped dais in the middle (outer plan x 3.5-10.3, z 4.4-11.3; inner x 5-9.5, z
+  5.4-9.6); its eight targets in the same ring and its eight Illuminations at the dais's corners; the blocks along the
+  north wall (bench, examiner, rack) and the west wall (tally bench, Hourglass, rack of spares), the corner blocks; the
+  door in the east wall (S33's gap, plan z 4.3-7.8), the lever on S33's small block south of it. Changed: S33's way in
+  "to S27" in the middle of the floor is not ours: the room is reached from the foyer, so its door is the east gap.
+- Ways in and out: pass. One door, east: to the school's entrance hall (its west door) and back, both walked in the
+  test. Near walls are low rims; the door's posts are low.
+- Twelve years later: the blowgun test became the magic-ball practice. The ring of eight is still there, but the
+  school takes fewer pupils: only the three targets facing the windows get clay, the other five keep their old dented
+  brass plates, and the blowguns hang on the wall.
+- Kept: the puzzle (R.practice: three clay targets the ball breaks, from the dais's star, the lever resets them, the
+  "all three" line), the tallies (read beside the west bench: R.practice.tally, one line in desertpolish1.js), the
+  pupil's two stops (storylife.js PRACTICE_ROOM: waiting on the south rug, the rack of spares), the door to the foyer.

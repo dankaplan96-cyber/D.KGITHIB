@@ -286,3 +286,159 @@ export function buildNellHouse161(scene, physics, K) {
   B.light('#ffe2b8', 4.5, 13, -1.6, 2.9, -2.4); B.light('#ffd8a0', 2.5, 6, TX, 1.4, TZ); B.light('#ffe8c8', 3.2, 10, 2.8, 2.8, 3.2); B.light('#ffe2b8', 2.5, 9, -3.4, 2.6, 3.4);
   return { nellhouse: B.finish() };
 }
+
+// ================================================================ the blowgun test (S33): the practice room
+// plan → ours: x = plan x − 6.95, z = plan z − 8.25 (the wall-to-wall box 0…13.9 × 0.85…15.65). S33's shape: a stepped
+// dais in the middle where one stands to throw, eight target posts in a ring round it, eight lamps at the dais's
+// corners, stone blocks along the far walls (benches, the rack, the hourglass), the door in the east wall.
+// schoolrooms.js's own pieces handed over (`K`: its stone, its chalk tallies)
+export const PRACTICE161 = (() => {
+  const W = 13.9, D = 14.8, LX = -W / 2, BZ = -D / 2, RX = W / 2, FZ = D / 2;
+  return { W, D, LX, BZ, RX, FZ, DOORZ: -2.2,
+    mark: { x: 0.3, z: -0.75 },                                         // (S33's centre: where one stands to throw)
+    // the ring of S33's eight targets: the three to the north (Target7, Target4, Target8) carry clay; the others brass
+    live: [[-3.65, -4.15], [0.05, -5.65], [3.65, -4.15]], plates: [[-5.15, -0.45], [5.15, -0.45], [-3.65, 3.25], [3.65, 3.25], [0.05, 4.85]],
+    lamps: [[-2.15, -3.45], [2.15, -3.45], [-3.05, -2.55], [3.05, -2.55], [-3.05, 1.75], [3.05, 1.75], [-2.15, 2.65], [2.15, 2.65]],
+    outer: { x0: -3.45, x1: 3.35, z0: -3.85, z1: 3.05, h: 0.2 }, inner: { x0: -1.95, x1: 2.55, z0: -2.85, z1: 1.35, h: 0.4 },
+    lever: { x: 6.2, z: -0.3 }, tally: { x: LX + 1.0, z: -3.1 }, rack: { x: LX + 0.42, z: 2.9 },
+    // (storylife.js PRACTICE_ROOM: the room's floor and the pupil's two stops: waiting his turn, the rack)
+    floors: [{ x0: LX + 0.5, x1: RX - 0.5, z0: BZ + 0.5, z1: FZ - 0.5, y: 0 }],
+    wait: { x: -4.3, z: 5.0, tx: 0.3, tz: -0.75 }, atRack: { x: LX + 1.35, z: 2.9, tx: LX + 0.3, tz: 2.9 } };
+})();
+export function buildSchoolPractice161(scene, physics, K) {
+  const P = PRACTICE161, { W, D, LX, BZ, RX, FZ } = P, H = 6, DZ = P.DOORZ;
+  const B = new RoomBuilder(scene, physics, 'schoolpractice', K.at.x, K.at.z), R = B.room, k = B.k;
+  R.view = 13.5; R.follow = 0.75; R.music = 'school';
+  const stone = K.stone, cap = MAT.stone('grey', 1.2), iron = MAT.iron(), rough = MAT.rubble('grey'), dark = MAT.wood('dark');
+  const glass = MAT.glow('#9fe8e0', '#3fb8a8', 0.8);
+  const win = (at) => ({ kind: 'window', at, w: 1.1, h: 2.1, y0: 3.3, frame: cap, sill: cap, mullion: iron, lining: stone, glass });
+  shellOf(B, { W, D, H, t: 0.6, floor: MAT.tiles('#9a958c', '#8a857c', '#3a3a3c', false, 2), slab: rough, body: stone, dado: stone, rail: iron, cap, beam: cap,
+    back: [win(-4.6), win(-0.1), win(4.6)], left: [win(-4.6), win(4.1)], east: [{ at: DZ, w: 1.8 }], rimH: 0.5 });
+  // ---- the door (S33's gap in the east wall, plan z 4.3–7.8): out to the foyer (the rim's posts mark it, low: they
+  //      never hide him)
+  R.exits.push({ x: B.cx + RX - 0.3, z: B.cz + DZ, r: 0.9, room: 'schoolfoyer' });
+  R.spawn = { x: B.cx + RX - 1.5, z: B.cz + DZ, a: -Math.PI / 2 };
+  R.entries = { schoolfoyer: { ...R.spawn } };
+  k.at(RX - 1.0, 0.012, DZ, 0, () => rug(k, 1.4, 1.8, ['#7a2a2a', '#c8a050', '#2a5a6a', '#e8d8b0', '#3a1a14'], 5));
+  // ---- the dais (S33's middle, two steps): one stands on its star to throw
+  for (const [b, top] of [[P.outer, P.outer.h], [P.inner, P.inner.h]]) {
+    const w = b.x1 - b.x0, d = b.z1 - b.z0, x = (b.x0 + b.x1) / 2, z = (b.z0 + b.z1) / 2;
+    k.add(rbox(w, top - 0.05, d, 0.02), cap, x, (top - 0.05) / 2, z);
+    k.add(rbox(w + 0.06, 0.07, d + 0.06, 0.025), MAT.stone('grey', 0.9), x, top - 0.035, z);
+    B.col(x, z, w / 2, d / 2, top);
+  }
+  const star = canvasTex(256, 256, (x, S) => { x.clearRect(0, 0, S, S); x.strokeStyle = 'rgba(200,160,80,0.95)'; x.lineWidth = 8; x.beginPath(); x.arc(S / 2, S / 2, 112, 0, 7); x.stroke(); x.lineWidth = 6; x.beginPath(); for (let i = 0; i <= 5; i++) { const a = -Math.PI / 2 + i * Math.PI * 4 / 5; x.lineTo(S / 2 + Math.cos(a) * 104, S / 2 + Math.sin(a) * 104); } x.stroke(); });
+  k.add(plane(2.2, 2.2), MAT.map(star, 0.8, { transparent: true }), P.mark.x, P.inner.h + 0.006, P.mark.z, 0, { rx: -Math.PI / 2 });
+  // ---- S33's ring of targets: the three to the north on stone posts with clay (the ball breaks them: the room's
+  //      ballTargets, its puzzle); the five others the old brass plates on iron posts, dented, not set up any more
+  const vaseG = lathe([[0.001, 0], [0.12, 0], [0.16, 0.08], [0.22, 0.24], [0.18, 0.4], [0.1, 0.48], [0.13, 0.54], [0.001, 0.54]], 14);
+  const clay = MAT.flat('#c8703a', 0.8), clay2 = MAT.flat('#d89a50', 0.8), brass = MAT.brass();
+  const targets = [];
+  P.live.forEach(([tx, tz], i) => {
+    const top = 1.05;
+    k.add(rbox(0.6, top, 0.6, 0.04), cap, tx, top / 2, tz); k.add(rbox(0.7, 0.08, 0.7, 0.03), MAT.stone('grey', 0.9), tx, top - 0.04, tz); B.col(tx, tz, 0.34, 0.34, top, { noStand: true });
+    const v = B.mesh(vaseG, i === 1 ? clay2 : clay, tx, top, tz);
+    const shards = new THREE.Group();
+    const toMark = Math.atan2(P.mark.x - tx, P.mark.z - tz);
+    for (let s = 0; s < 5; s++) { const sh = new THREE.Mesh(new THREE.TetrahedronGeometry(0.07 + (s % 3) * 0.02), i === 1 ? clay2 : clay); const a = toMark + (s - 2) * 0.5; sh.position.set(tx + Math.sin(a) * (0.5 + (s % 2) * 0.2), 0.04, tz + Math.cos(a) * (0.5 + (s % 2) * 0.2)); sh.rotation.set(s, s * 2, 0); shards.add(sh); }
+    shards.visible = false; B.group.add(shards);
+    const T = { x: B.cx + tx, y: top + 0.3, z: B.cz + tz, r: 0.6, done: false, material: 'stone', result: 'break',
+      onHit() { if (T.done) return; T.done = true; v.visible = false; shards.visible = true; R.practice.onBreak?.(i); },
+      reset() { T.done = false; v.visible = true; shards.visible = false; } };
+    targets.push(T); R.ballTargets.push(T);
+  });
+  for (const [tx, tz] of P.plates) {
+    const ry = Math.atan2(P.mark.x - tx, P.mark.z - tz);
+    k.at(tx, 0, tz, ry, () => {
+      k.add(cyl(0.26, 0.3, 0.1, 12), cap, 0, 0.05, 0);
+      k.add(cyl(0.04, 0.05, 1.25, 8), iron, 0, 0.68, 0);
+      k.add(cyl(0.3, 0.3, 0.04, 20), brass, 0, 1.42, 0.03, 0, { rx: Math.PI / 2 });
+      k.add(cyl(0.2, 0.2, 0.045, 18), MAT.paint('#a8302a', 0.6), 0, 1.42, 0.035, 0, { rx: Math.PI / 2 });
+      k.add(cyl(0.08, 0.08, 0.05, 12), brass, 0, 1.42, 0.04, 0, { rx: Math.PI / 2 });
+      for (let d = 0; d < 3; d++) k.add(sphere(0.035, 6, 4), MAT.iron(), -0.14 + d * 0.13, 1.36 + (d % 2) * 0.14, 0.06, 0, { sz: 0.4 });   // (the dents)
+    });
+    B.ccol(tx, tz, 0.3, 1.5, { noStand: true });
+  }
+  // ---- S33's eight lamps at the dais's corners: iron stands, a glass globe each
+  const globe = MAT.glow('#ffe8c0', '#ffb860', 1.4);
+  for (const [lx, lz] of P.lamps) {
+    k.add(cyl(0.16, 0.2, 0.12, 10), iron, lx, P.outer.h + 0.06, lz);
+    k.add(cyl(0.035, 0.045, 2.2, 8), iron, lx, P.outer.h + 1.2, lz);
+    k.add(torus(0.13, 0.02, 5, 12), brass, lx, P.outer.h + 2.3, lz, 0, { rx: Math.PI / 2 });
+    k.add(sphere(0.17, 12, 10), globe, lx, P.outer.h + 2.45, lz);
+    B.ccol(lx, lz, 0.18, 2.6, { noStand: true });
+  }
+  // ---- the far walls' stone blocks (S33's): the corners plinths with urns and palms; on the north wall the pupils'
+  //      bench (plan x 3.5–6), the examiner's table on its step (plan x 7–9), the rack of the old blowguns over a chest
+  //      (plan x 9.5–12); on the west wall the bench under the chalk tallies (plan z 4–6.3), the hourglass (plan z
+  //      7.3–9), the rack of spare clay targets (plan z 10.3–12)
+  const plinth = (x, z, w, d, h) => { k.add(rbox(w, h, d, 0.03), cap, x, h / 2, z); k.add(rbox(w + 0.08, 0.08, d + 0.08, 0.03), MAT.stone('grey', 0.9), x, h - 0.04, z); B.col(x, z, w / 2 + 0.02, d / 2 + 0.02, h, { noStand: true }); };
+  plinth(LX + 0.5, BZ + 1.05, 1.0, 2.1, 0.9);
+  k.add(lathe([[0.001, 0], [0.2, 0], [0.3, 0.2], [0.32, 0.45], [0.22, 0.7], [0.25, 0.78], [0.001, 0.78]], 14), MAT.paint('#b8623a', 0.8), LX + 0.5, 0.9, BZ + 1.05);
+  plinth(RX - 0.45, BZ + 1.05, 0.9, 2.1, 0.9);
+  B.put(RX - 0.45, BZ + 1.05, 0, (kk) => pottedPlant(kk, { kind: 'palm', s: 1.2, potColor: '#b8623a' }), { y: 0.9 });
+  plinth(LX + 0.5, FZ - 0.5, 1.0, 1.0, 0.6);
+  B.put(LX + 0.5, FZ - 0.5, 0, (kk) => pottedPlant(kk, { kind: 'spiky', s: 1.1, potColor: '#3f8a8a' }), { y: 0.6 });
+  // the pupils' bench
+  plinth(-2.2, BZ + 0.55, 2.5, 0.75, 0.45);
+  for (const [x, c] of [[-3.0, '#7a2a2a'], [-2.2, '#2a5a6a'], [-1.4, '#c8a050']]) k.add(rbox(0.62, 0.08, 0.55, 0.03), MAT.cloth(c, '#e8d8b0'), x, 0.49, BZ + 0.58);
+  // the examiner's table on its step, a stool, the ledger of marks
+  k.add(rbox(2.0, 0.2, 2.0, 0.02), cap, 1.25, 0.1, BZ + 1.0); B.col(1.25, BZ + 1.0, 1.0, 1.0, 0.2);
+  B.put(1.35, BZ + 0.75, 0, (kk) => desk(kk, { w: 1.4, pal: 'dark' }), { y: 0.2 });
+  B.put(1.35, BZ + 1.55, Math.PI, (kk) => chair(kk, { pal: 'dark' }), { y: 0.2 });
+  ledger(k, 1.15, 0.98, BZ + 0.72, 0.2);
+  candle(k, 1.85, 0.98, BZ + 0.6);
+  // the old blowguns on the wall, a chest under them
+  k.add(rbox(2.3, 0.12, 0.12, 0.02), dark, 3.8, 2.35, BZ + 0.08);
+  for (let i = 0; i < 6; i++) { k.add(cyl(0.025, 0.03, 1.9, 8), MAT.wood(i % 2 ? 'honey' : 'dark'), 2.9 + i * 0.36, 1.55, BZ + 0.16, 0, { rz: 0.05 }); k.add(cyl(0.035, 0.035, 0.06, 8), brass, 2.9 + i * 0.36 + 0.04, 2.45, BZ + 0.16); }
+  B.put(3.8, BZ + 0.45, 0, (kk) => chest(kk, { w: 1.6, d: 0.6, h: 0.55, pal: 'dark' }));
+  // the bench under the tallies on the west wall (the tallies: the pupils' marks, read from P.tally)
+  plinth(LX + 0.42, -3.1, 0.75, 2.3, 0.45);
+  k.add(plane(2.4, 1.2), MAT.map(K.tallyTex(), 0.9, { transparent: true }), LX + 0.03, 1.9, -3.1, Math.PI / 2);
+  k.add(rbox(0.06, 1.4, 2.6, 0.02), dark, LX + 0.02, 1.9, -3.1);
+  k.add(plane(2.4, 1.2), MAT.map(K.tallyTex(), 0.9, { transparent: true }), LX + 0.06, 1.9, -3.1, Math.PI / 2);
+  // the hourglass on its block (S33's Hourglass): a brass frame, two glass bulbs, the sand
+  plinth(LX + 0.5, -0.1, 1.0, 1.7, 0.9);
+  k.at(LX + 0.5, 0.9, -0.1, 0, () => {
+    for (const y of [0.03, 0.97]) k.add(cyl(0.3, 0.3, 0.06, 14), brass, 0, y, 0);
+    for (let i = 0; i < 3; i++) { const a = i * 2.094; k.add(cyl(0.02, 0.02, 0.94, 6), brass, Math.sin(a) * 0.25, 0.5, Math.cos(a) * 0.25); }
+    k.add(lathe([[0.001, 0.06], [0.2, 0.08], [0.22, 0.25], [0.05, 0.47], [0.05, 0.53], [0.22, 0.75], [0.2, 0.92], [0.001, 0.94]], 16), MAT.flat('#d8f0ec', 0.2, { transparent: true, opacity: 0.4 }), 0, 0, 0);
+    k.add(lathe([[0.001, 0.07], [0.18, 0.09], [0.19, 0.2], [0.001, 0.32]], 14), MAT.flat('#e8c890', 0.9), 0, 0, 0);
+    k.add(lathe([[0.001, 0.62], [0.12, 0.72], [0.15, 0.82], [0.001, 0.82]], 14), MAT.flat('#e8c890', 0.9), 0, 0, 0);
+  });
+  // the rack of spare clay targets (the pupil's errand)
+  B.put(P.rack.x, P.rack.z, Math.PI / 2, (kk) => {   // (open: a back, two sides, the top, three shelves)
+    kk.add(rbox(1.7, 1.5, 0.04, 0.01), dark, 0, 0.75, -0.23);
+    for (const sx of [-1, 1]) kk.add(rbox(0.06, 1.5, 0.5, 0.01), dark, sx * 0.82, 0.75, 0);
+    kk.add(rbox(1.72, 0.06, 0.54, 0.02), dark, 0, 1.5, 0);
+    for (const y of [0.08, 0.5, 1.0]) kk.add(rbox(1.6, 0.04, 0.46, 0.01), MAT.wood('honey'), 0, y, 0.0);
+    return { hw: 0.86, hd: 0.27, top: 1.5 };
+  });
+  for (let i = 0; i < 3; i++) for (const y of [0.52, 1.02]) k.add(vaseG, i % 2 ? clay2 : clay, P.rack.x + 0.02, y, P.rack.z - 0.52 + i * 0.52, 0, { sx: 0.62, sy: 0.62, sz: 0.62 });
+  k.add(rbox(0.6, 0.4, 0.5, 0.03), dark, LX + 0.5, 0.2, P.rack.z + 1.35); for (let s = 0; s < 6; s++) k.add(new THREE.TetrahedronGeometry(0.06), clay, LX + 0.4 + (s % 3) * 0.1, 0.42, P.rack.z + 1.25 + Math.floor(s / 3) * 0.15, 0, { rx: s, ry: s * 2 });   // (a bin of shards)
+  B.col(LX + 0.5, P.rack.z + 1.35, 0.3, 0.25, 0.42, { noStand: true });
+  // ---- the lever by the door (S33's small block in the east wall, plan z 7.3–8.3): it stands the targets up again
+  const L = P.lever;
+  k.add(rbox(0.5, 1.0, 0.36, 0.03), cap, L.x, 0.5, L.z); B.col(L.x, L.z, 0.27, 0.2, 1.0, { noStand: true });
+  const arm = new THREE.Group(); arm.position.set(L.x, 0.95, L.z);
+  const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.7, 6), iron); rod.position.y = 0.33; arm.add(rod);
+  const knob = new THREE.Mesh(new THREE.SphereGeometry(0.07, 8, 6), MAT.flat('#a01818', 0.6)); knob.position.y = 0.7; arm.add(knob);
+  arm.rotation.z = -0.5; B.group.add(arm);
+  // ---- under each clay target a tray of sand that takes the shards
+  for (const [tx, tz] of P.live) { const a = Math.atan2(P.mark.x - tx, P.mark.z - tz); k.at(tx + Math.sin(a) * 0.55, 0, tz + Math.cos(a) * 0.55, a, () => { k.add(rbox(1.3, 0.08, 0.7, 0.02), dark, 0, 0.04, 0); k.add(rbox(1.2, 0.02, 0.6, 0.01), MAT.flat('#d8c090', 0.95), 0, 0.075, 0); }); }
+  // ---- the south: where the pupils wait their turn (the pupil waits here): a bench, a low table with their slates on
+  //      a rug and cushions; by the door a basket of wooden practice balls, the water jar
+  B.put(-2.6, FZ - 0.55, 0, (kk) => bench(kk, { w: 1.8, pal: 'dark' }));
+  k.at(-3.2, 0.012, 4.6, 0, () => rug(k, 3.0, 2.0, ['#7a2a2a', '#c8a050', '#2a5a6a', '#e8d8b0', '#3a1a14'], 8));
+  B.put(-3.0, 4.5, 0, (kk) => { kk.add(rbox(1.4, 0.06, 0.7, 0.02), dark, 0, 0.36, 0); for (const sx of [-1, 1]) kk.add(rbox(0.08, 0.33, 0.6, 0.01), dark, sx * 0.62, 0.165, 0); for (let i = 0; i < 3; i++) { kk.add(rbox(0.3, 0.02, 0.22, 0.01), MAT.paint('#2a2a2c', 0.7), -0.42 + i * 0.42, 0.4, 0.05); kk.add(rbox(0.32, 0.015, 0.24, 0.005), MAT.wood('honey'), -0.42 + i * 0.42, 0.392, 0.05); } return { hw: 0.7, hd: 0.36, top: 0.4 }; });
+  for (const [x, z, c] of [[-3.75, 3.9, '#2a5a6a'], [-2.25, 3.9, '#c8a050'], [-3.0, 5.25, '#7a2a2a']]) k.add(cyl(0.26, 0.28, 0.12, 12), MAT.cloth(c, '#e8d8b0'), x, 0.06, z);
+  B.put(5.6, 1.4, 0, (kk) => { const f = basket(kk, { r: 0.28, fill: '#8a5a2a' }); for (let i = 0; i < 7; i++) kk.add(sphere(0.07, 8, 6), MAT.wood(i % 2 ? 'honey' : 'dark'), Math.sin(i * 2.4) * 0.13, 0.3 + (i % 3) * 0.04, Math.cos(i * 2.4) * 0.13); return f; });
+  B.put(1.9, FZ - 0.5, 0, (kk) => { kk.add(lathe([[0.001, 0], [0.22, 0], [0.3, 0.3], [0.24, 0.62], [0.16, 0.7], [0.001, 0.7]], 12), MAT.paint('#c8a070', 0.8), 0, 0, 0); return { r: 0.3, top: 0.7 }; });   // (the water jar)
+  // ---- lights: the hall, the dais, the windows' daylight
+  B.light('#ffe0b0', 6, 16, 0, 4.6, -0.5); B.light('#ffd8a0', 3, 9, 0.3, 2.6, -0.75); B.light('#9ff0f0', 2.2, 12, -4.5, 3.6, -4.8);
+  R.practice = { targets, lever: { x: B.cx + L.x, z: B.cz + L.z, r: 1.2, arm }, line: { x: B.cx + P.mark.x, z: B.cz + P.mark.z },
+    tally: { x: B.cx + P.tally.x, z: B.cz + P.tally.z },
+    broken() { return targets.filter((t) => t.done).length; },
+    reset() { for (const t of targets) t.reset(); arm.rotation.z = -arm.rotation.z; } };
+  return B.finish();
+}

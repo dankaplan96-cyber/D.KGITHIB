@@ -43,6 +43,8 @@ import { Kit, MAT, rbox, cyl, sphere } from './props.js';
 import { woodpile, dryingRack, sledge, logGeo, MM } from './props-mountain.js';
 import { KIDC612 } from './sweep612.js';   // (SUITE-SWEEP-612: Lhar's child off Kroptman's elbow at the monastery camp)
 import { DP4 } from './desertpolish4.js';   // (DESERT-POLISH-4: the town's people, the practice room's pupil, the dorm master's own body)
+import { ROOMS161 } from './rooms161.js';
+import { PRACTICE161 } from './rooms161d.js';   // (ROOMS-161d: the practice room at LBA2's size: its floor, the pupil's stops)
 
 const A = (x0, z0, x1, z1) => Math.atan2(x1 - x0, z1 - z0);
 const PI = Math.PI;
@@ -555,12 +557,13 @@ export const UPPER_ROOM = {
 // DESERT-POLISH-4: the practice room (schoolrooms.js: 10 × 9 m; the line at z 1.6, read from (−0.6, 1.6); the targets
 // at z −3.2; the rack of spares on the left wall (x −4.7, z 1.6…3.2), the tallies on it at z −0.6; the lever (4.4, 2.2),
 // the way out (3.0, 4.2)): Tiko waits his turn at the line's west end, takes a spare from the rack. No talk
+const PR161 = ROOMS161 ? PRACTICE161 : null;
 export const PRACTICE_ROOM = {
-  floors: [{ x0: -4.9, x1: 4.9, z0: -4.4, z1: 4.35, y: 0 }],
+  floors: PR161 ? PR161.floors : [{ x0: -4.9, x1: 4.9, z0: -4.4, z1: 4.35, y: 0 }],
   people: DP4 ? [
     { id: 'pl_pupil', noTalk: true, stays: true, char: 'desertkid', colors: { tunic: '#2a3a8a', tunicTrim: '#f2d060' }, tint: '#ffffff', color: '#a8b8f0', speed: 1.0, start: 0, when: school, stops: [
-      L('tk_wait', -2.4, 2.5, -2.0, -3.2, 'stand', [14, 20], { gest: ['nod'] }),
-      L('tk_rack', -3.95, 2.95, -4.7, 2.95, 'draw', [5, 8]),
+      PR161 ? L('tk_wait', PR161.wait.x, PR161.wait.z, PR161.wait.tx, PR161.wait.tz, 'stand', [14, 20], { gest: ['nod'] }) : L('tk_wait', -2.4, 2.5, -2.0, -3.2, 'stand', [14, 20], { gest: ['nod'] }),
+      PR161 ? L('tk_rack', PR161.atRack.x, PR161.atRack.z, PR161.atRack.tx, PR161.atRack.tz, 'draw', [5, 8]) : L('tk_rack', -3.95, 2.95, -4.7, 2.95, 'draw', [5, 8]),
     ] },
   ] : [],
 };
