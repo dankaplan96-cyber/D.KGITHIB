@@ -85,7 +85,7 @@ import { APRON } from './spaceport.js';
 import { SCHOOL_ROOM, UPPER_ROOM, BENCH_SEAT, PRACTICE_ROOM } from './storylife.js';
 import { CSCHOOL_PLAN } from './cschool.js';   // (CITADEL-72)
 import { ROOMS161 } from './rooms161.js';
-import { TICKET161 } from './rooms161c.js';   // (ROOMS-161c)
+import { TICKET161, CSCHOOL161 } from './rooms161c.js';   // (ROOMS-161c)
 import { C72 } from './citadel72.js';
 import { VRELL612, PADRING612 } from './sweep612.js';   // (SUITE-SWEEP-612: Vrell asks at the counter off the spot Twinsen uses it from)
 import { OTRBAR_ROOM, OTRHOTEL_ROOM } from './islandlife.js';
@@ -414,7 +414,7 @@ export const ROOMS = {
   // board, among the desks and at the window counting ships; four pupils on the benches (one each, sat from the bench's
   // aisle end), each up now and then: the board, the globe, the ball basket, the drawings. Not in the evacuation
   ...(C72 ? { cschool: (() => {
-    const SP = CSCHOOL_PLAN, bz = (r, dz) => SP.rows[r] + dz;
+    const SP = ROOMS161 ? CSCHOOL161 : CSCHOOL_PLAN, bz = (r, dz) => SP.rows[r] + dz;
     // a pupil on the bench of column c, row r, at dz along it, sat from the end at side (−1 / +1): the bench faces the board
     const pupil = (id, c, r, dz, side, dur) => ({ id, x: SP.bx(c), z: SP.rows[r] + side * 1.05, a: -Math.PI / 2, act: 'stand', seat: { x: SP.bx(c), z: bz(r, dz), a: -Math.PI / 2, spec: BENCH_SEAT }, dur, stage: NOW });
     return {

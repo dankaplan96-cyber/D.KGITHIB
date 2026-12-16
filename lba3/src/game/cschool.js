@@ -26,6 +26,8 @@ import { Kit, MAT, M, rbox, plane, cyl, sphere, lathe, table, bench, chair, chal
 import { basket } from './roomdress.js';
 import { C72, paleStone, archDoor } from './citadel72.js';
 import { SWEEP318 } from '../engine/sweep318.js';
+import { ROOMS161 } from './rooms161.js';
+import { buildCSchool161 } from './rooms161c.js';   // (ROOMS-161c: the school at LBA2's size)
 
 export const CSCHOOL_AT = { x: 7400, z: 0 };
 export const CSCHOOL_PLAN = (() => {
@@ -66,7 +68,9 @@ const pinBoard = () => M('cs_board', () => MAT.map(canvasTex(512, 256, (x, W, H)
 }), 0.9));
 
 export function buildCSchoolRoom(scene, physics) {
-  const B = new RoomBuilder(scene, physics, 'cschool', CSCHOOL_AT.x, CSCHOOL_AT.z);
+  // (ROOMS-161c: LBA2's scene 37 at its size, rooms161c.js, in this room's kit; ?rooms161=old: the room below)
+  if (ROOMS161) return buildCSchool161(scene, physics, { at: CSCHOOL_AT, stone: paleStone(), pinBoard });
+  const B =new RoomBuilder(scene, physics, 'cschool', CSCHOOL_AT.x, CSCHOOL_AT.z);
   const R = B.room, k = B.k;
   const P = CSCHOOL_PLAN, { W, D, LX, BZ, DOORZ } = P, H = 3.4, t = 0.45;
   R.view = 10; R.follow = 0.6; R.music = 'village'; R.surface = 'wood';   // (the town heard through the windows; steps on the new boards)

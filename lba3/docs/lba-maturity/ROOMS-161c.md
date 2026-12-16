@@ -113,3 +113,24 @@ its looks and its person answer, every door out and back in, old saves made in t
 - Kept: Ines (shop opens on talk), Rollo's chair, counter and timetable stops (roomlife from TICKET161), the door outside.
 - Weak: the board is painted in English on canvas, as before; no new text keys.
 
+## cschool: the school (LBA2 scene 37), Citadel's upper terrace
+
+| | ours before | ours now | LBA2 S37 (wall to wall) |
+|---|---|---|---|
+| floor | 8.8 x 7.0 m | 11.3 x 7.8 m | 11.3 x 7.8 m |
+
+- Size: pass. 11.3 x 7.8 m, 3.5 m high.
+- Not empty: pass. The blackboard, the teacher's desk (register, bell, apple, slates) and her chair, the Twinsun
+  poster, six pupils' desks with benches in three columns, the drawings and class pictures between three windows, a
+  plant, a long low bookcase, the globe, the reading corner on its low stage (rug, cushions, two crates of books), the
+  coat stand, the basket of balls, a basket of paper rolls, four lamps.
+- Like the plan: pass. The teacher on the west side before the board (plan (1.7, 4.8)), the Twinsun poster north of it
+  (plan z 1.7-2.6), the kids spread over the middle and east (three columns), S37's raised block in the south-west
+  (plan x 1.7-4.4, z 6.1-8.7) as the reading stage, the band under the east window as the bookcase, the paper rolls by
+  the door, the door in the south wall right of the middle (plan x 8.5-9.5).
+- Ways in and out: pass. One door, south (S37's "to S48"): out to the terrace by the stone house's door and back, both
+  walked in the test. Near walls are low rims.
+- Twelve years later: the school stood empty after LBA2's class was taken; the town rebuilt it (the teacher's own
+  lines); the old class picture hangs beside the new one, the reading corner is new.
+- Kept: the teacher (cs_teacher) and the four pupils from CSCHOOL161 (roomlife), their lines.
+
