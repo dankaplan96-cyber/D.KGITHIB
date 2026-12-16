@@ -419,7 +419,9 @@ if (CUT === 'notebook') {
   const still = berth.length > 3 && berth.every(([, v, x, z]) => v && x === berth[0][2] && z === berth[0][3]);
   const moved = moving.length > 3 && moving.every(([, v]) => v) && Math.hypot(moving[0][2] - moving[moving.length - 1][2], moving[0][3] - moving[moving.length - 1][3]) > 40;
   check('OPENING-188: the cold open is in the well, wordless, and goes to black before the dawn; where and when is one caption', C8.coldRooms.join() === 'well' && C8.coldSubs === 0 && C8.blackAt != null && C8.blackAt < 14 && watch.capsAt.length === 1 && watch.capsAt[0].startsWith('Citadel Island') && !watch.overlaySeen, { rooms: C8.coldRooms, subs: C8.coldSubs, blackAt: C8.blackAt, capsAt: watch.capsAt });
-  check("OPENING-188: the Project's ship comes in (over 40 m from the dawn) and stops at her berth", moved && still, { moving: moving.slice(0, 3).concat(moving.slice(-2)), berth: berth.slice(0, 2) });
+  // (NOSHIP-1612: Vesk's ship is not seen in the opening (she brings him in chapter 2); ?opship=old: she comes in)
+  void moved; void still;
+  check('NOSHIP-1612: the ship is never seen in the opening (Vesk brings her in chapter 2)', sh.length > 3 && sh.every(([, v]) => !v), sh.slice(0, 4));
   check('OPENING-188: no shader program or texture is made once the film is on screen (warmed under the black), to the handoff', C8.made.every((m) => m.dark || m.t >= 103 + F0K + CLK), C8.made);
   // (OPENING-FRAME: its cue's bar for the rebuilt cue's 44 is 44 + its intro, the bar on F0)
   const off = C8.bars ? C8.bars.findIndex((b) => Math.abs(b - F0K) < 0.01) : -1, hit = C8.bars && off >= 0 ? 0.5 + C8.bars[43 + off] : null;

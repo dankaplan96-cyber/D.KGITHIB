@@ -76,6 +76,8 @@ export const OP188_LENGTH = 106.4;
 // last shots (the ball, the handoff). On the old clock the close is a hold at 81.65 s: the room is entered at 81.6 (as in
 // the rebuilt film, the first frame of the close), and nothing after it runs until the close is over.
 // NBTIME-1612: the opening's lines timed to the v4 dub's lengths (?nbtime=old: as they were)
+// NOSHIP-1612: the Project's ship is not seen in the opening (?opship=old: she comes in, as the approved OPENING-188 script)
+const NOSHIP = typeof location === 'undefined' || !/[?&]opship=old\b/.test(location.search);
 const NBTIME = typeof location === 'undefined' || !/[?&]nbtime=old\b/.test(location.search);
 export const OPF = { F0: 12.0, CLOSE: 3.0 };
 export const OPF_SEG = [
@@ -1555,7 +1557,10 @@ export function playOpening(story, cut = openingCut()) {
     const u = fu(fs(n)), p = fbez(u), q = fbez(Math.min(1, u + 0.004)), r2 = fbez(Math.max(0, u - 0.004));
     fg.position.x = p.x; fg.position.z = p.z; fg.rotation.y = n >= SHIP1 ? fYaw : Math.atan2(-(q.z - r2.z), q.x - r2.x);
   };
-  trackN(13.9, 48.0, (k, n) => { fg.visible = k < 1 && !g.room; shipAt(n); });   // (seen from the dawn to the drill; at her berth from 28.6)
+  // (NOSHIP-1612, the user 16.12: the ship "arrives before he himself arrived": the Project's ferry is Vesk's and
+  //  brings him in chapter 2 (chapter1.js startArrival), so the film no longer shows her coming in: the berth stays
+  //  empty under the Project's banner and posts. ?opship=old: she comes in as before)
+  trackN(13.9, 48.0, (k, n) => { fg.visible = !NOSHIP && k < 1 && !g.room; shipAt(n); });   // (seen from the dawn to the drill; at her berth from 28.6)
   atN(24.6, () => sfx('horn'));
   atN(28.35, () => { sfx('horn'); sfx('steam'); });
   // the quay: the banner (its words from the strings table), two heat posts glowing by its poles, the crates and the pair
@@ -1601,7 +1606,7 @@ export function playOpening(story, cut = openingCut()) {
   // (then the classic film's two shots of the exchange at the lift, the ship at her berth behind them now)
   OS(13.0, 19.6, P(PV(-79.7, 3.3, -1.75), PV(-85.1, 2.25, -3.05), 44), P(PV(-79.9, 3.2, -1.85), PV(-85.1, 2.4, -3.1), 44));
   OS(23.8, 28.62, P(PV(-80.9, 3.85, 0.3), PV(-83.8, 2.8, -3.9), 44), P(PV(-81.1, 3.8, 0.1), PV(-83.8, 2.75, -4.0), 44));
-  // (the shot: from the quay's end over the banner to the pier, the ship coming in to her berth)
+  // (the shot: from the quay's end over the banner to the pier, the ship coming in to her berth; NOSHIP-1612: the empty berth)
   SL(26.0, 29.5, () => { const k = sm((ct() - 26.0) / 3.5); return P(lerpV(V(-114.0, 3.9, 40.6), V(-114.45, 3.85, 40.95), k), lerpV(V(-127.5, 3.2, 47.5), V(-127.5, 3.1, 47.6), k), 50 - 2 * k); }, null);
 
   // ----- 4. the drill: the derrick in FunFrock's old fortress, the station working; the camera goes up and over it and looks
