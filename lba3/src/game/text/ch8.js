@@ -105,6 +105,7 @@ Object.assign(STR.en, {
   c8_j_farms: "Zoé brought the hill families and their animals up to the lighthouse cliffs.",
   c8_j_relay: "At the lighthouse Zoé found the transmitter still tuned to Zeelich's council chamber. The council heard her warning, but has decided nothing.",
   c8_j_vesk: "Vesk came on the control-room screen. He knows the vents are open, and instead of stopping he sends every watt to the bore: full depth in three days. Zoé said the council can order it reversed, so I will take a Project ship to Zeelich.",
+  c8_ar_lulu: "The chalk arrow by the street hatch? That's Lulu's. She draws better arrows than me.",   // (PLACES-164 §2)
   it_valvekey: 'Valve room key', itd_valvekey: "Mira's key to FunFrock's valve control room.",
 });
 old613();

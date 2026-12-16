@@ -103,6 +103,8 @@ export class SewerLife extends ChapterBase {
   // ---------------------------------------------------------------- the knock
   update(dt) {
     const g = this.game, here = g.room?.id ?? 'citadel';
+    const LC = SEWER.hatch?.luluChalk;
+    if (LC) { const ev = (this._evI ??= this.story.chapters.findIndex((c) => c.key === 'evacuation')); LC.visible = !!this.f.sw_chest && ev >= 0 && this.story.index >= ev; }   // (PLACES-164 §2)
     // S-2: through the gap in Luc's cellar: once he has dropped below the walkway over the hole, the scene changes
     if (here === 'tavcellar' && !this.falling && g.state === 'play' && !g.trans) {
       const D = g.room.drop, p = g.hero.pos;

@@ -44,6 +44,7 @@ import { textures, cloneTex, stepMat } from '../engine/textures.js';
 import { pumpDoors, pumpExit } from './pumproom.js';
 import { WEDGE613 } from './wedge613.js';   // (WEDGE-613: the hall's barrels, rocks and dead lamp against its walls)
 import { OW, sewersWaterMat, sewersBake } from './oldwater.js';   // (OLD-WATER: the hall's water; ?oldwater=old the painted sea texture)
+import { PLACES164 } from './places164.js';   // (PLACES-164 §2: Lulu's low chalk arrow by the street hatch, from the evacuation)
 import { S231, buildHall231, buildVault231, buildStreet231 } from './sewers231.js';   // (SEWERS-231: Fosse's sluice, on by default; ?sewers231=old: nothing of it built)
 
 export const SEWER_AT = { sewer: { x: 5800, z: 0 }, sewervault: { x: 5880, z: 0 }, sewerglobe: { x: 5960, z: 0 } };
@@ -914,6 +915,23 @@ function buildHatch(scene, physics, world, def) {
     lever: { x: x + LP.x, z: z + LP.z },
   };
   H.setOpen(false);
+  // PLACES-164 §2 (the owner's brief, the small version): on the street's, a child's chalk arrow on the pavement west of
+  // the bollards, where it is stepped onto, pointing in at the lift, a big "L" and a sun: Lulu's, beside Arthur's neat
+  // "A + L" on the rim. Shown from the evacuation on once the map is found (story/sewers.js); nothing to collide with
+  if (PLACES164 && def.rails) {
+    const tex = canvasTex(256, 128, (c, W, Hh) => {
+      c.clearRect(0, 0, W, Hh); c.strokeStyle = c.fillStyle = 'rgba(244,240,228,0.92)'; c.lineWidth = 9; c.lineCap = c.lineJoin = 'round';
+      c.beginPath(); c.moveTo(20, 70); c.quadraticCurveTo(110, 56, 196, 66); c.stroke();
+      c.beginPath(); c.moveTo(166, 36); c.lineTo(204, 66); c.lineTo(162, 96); c.stroke();
+      c.lineWidth = 7; c.beginPath(); c.moveTo(40, 92); c.lineTo(40, 120); c.lineTo(60, 120); c.stroke();   // (her L)
+      c.beginPath(); c.arc(232, 24, 10, 0, 7); c.stroke();
+      for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3; c.beginPath(); c.moveTo(232 + Math.cos(a) * 15, 24 + Math.sin(a) * 15); c.lineTo(232 + Math.cos(a) * 21, 24 + Math.sin(a) * 21); c.stroke(); }
+    });
+    const m = new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }); m.userData.noShadow = true;
+    const lx = -2.55, gy = physics.groundAt(x + lx, z) - y;
+    const a = new THREE.Mesh(plane(0.9, 0.45), m); a.rotation.x = -Math.PI / 2; a.position.set(lx, gy + 0.012, 0.15); a.visible = false; a.name = 'lulu-chalk';
+    g.add(a); H.luluChalk = a;
+  }
   return H;
 }
 

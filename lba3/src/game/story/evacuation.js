@@ -16,6 +16,7 @@ import '../text/ch8.js';
 import { buildShelter, centreForWheel, shelterFrame, addCart, addBundle, addBale } from './shelters.js';
 import { crossByShip } from '../travelfilm.js';
 import { LaneThread } from './laneline.js';
+import { PLACES164 } from '../places164.js';   // (PLACES-164 §2: Lulu's chalk arrow, Arthur knows it)
 import { PX612 } from '../px612.js';   // (PX-612 #1, #11: the next step findable; Vesk's broadcast on the screen's voice)
 import { t } from '../i18n.js';
 import { FLOW613C, FLOW613E, FLOW613F, FLOW1512 } from '../hint613.js';   // (FLOW-613 wave 3: the depot gap's own Hint; wave 6: one for each open task)
@@ -467,6 +468,8 @@ export class Evacuation extends ChapterBase {
         return c([['zoe', f.c8_zoeDone ? 'c8_zoe_done' : 'c8_zoe_wait']]);
       case 'arthur':
         if (PX612 && !f.c8_home) { const z = this.npc('zoe'); if (z?.present) return this.talk(z); }   // (PX-612 #1: at the door with her: the homecoming)
+        // (PLACES-164 §2: he told Twinsen about the map (sw_arthur): he knows Lulu's chalk by the street hatch; once a visit)
+        if (PLACES164 && f.sw_arthur && !this._p164lulu) { this._p164lulu = true; return c([['arthur', f.c8_gilbert ? 'c8_ar_after' : 'c8_ar_2'], ['arthur', 'c8_ar_lulu']]); }
         return c([['arthur', f.c8_gilbert ? 'c8_ar_after' : 'c8_ar_2']]);   // (P81: once Gilbert has told)
       case 'gilbert':
         if (f.c8_home && !f.c8_gilbert) return c([['gilbert', 'c8_gil_1'], ['hero', 'c8_tw_g1'], ['gilbert', 'c8_gil_2'], ['gilbert', 'c8_gil_3']], () => { f.c8_gilbert = true; this.story.refreshCast({ walk: true }); this.progress(); });
