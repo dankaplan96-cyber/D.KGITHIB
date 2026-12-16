@@ -65,7 +65,7 @@ async function run(old) {
       if (Math.abs(Math.hypot(...n) - 1) > 1e-3) nOff++;
       const q = at.get(k); if (!q) at.set(k, n); else { nShared++; if (Math.hypot(q[0] - n[0], q[1] - n[1], q[2] - n[2]) > 1e-3) nOff++; }
     }
-    return { tris: P.length / 9, hash: h, chash: hc, footN, footOff, footSteep, nOff, nShared, key, rd: m.userData.rd1612 || null, foot: cliff.userData.rd1612Foot ?? null, colour: m.color.toArray().map((v) => +v.toFixed(4)), colliders: PH.colliders.length, cols, cg };
+    return { tris: P.length / 9, hash: h, chash: hc, footN, footOff, footSteep, nOff, nShared, key, rd: m.userData.rd1612 || null, foot: cliff.userData.rd1612Foot ?? null, footMs: m.userData.rd1612FootMs ?? null, colour: m.color.toArray().map((v) => +v.toFixed(4)), colliders: PH.colliders.length, cols, cg };
   });
   return { browser, page, ev, base };
 }
@@ -95,6 +95,8 @@ async function cost(R, poses) {
   const views = {};
   for (const q of ['balanced', 'low']) {
     await R.ev((q) => { game.settings.quality = q; game.applySettings(); }, q);
+    // (a warm pass first, not measured: each view visited once, so what streams in on a first visit is in for both boots)
+    for (const s of VIEWS) await R.ev((s) => { const G = game; G.exitRoom({ x: s.x, z: s.z, a: s.a }, true, true); G.hero.angle = s.a; G.state = 'play'; for (let i = 0; i < 8; i++) G.step(0.25); for (let i = 0; i < 4; i++) G.frame(1 / 30, true); }, s);
     for (const s of VIEWS) {
       views[q + ':' + s.name] = await R.ev(async ({ s, FRAMES, pose }) => {
         const G = game, h = G.hero, Rr = G.renderer.renderer;
@@ -132,7 +134,7 @@ async function detailOf(R) {
 
 // ---- new
 const N = await run(false);
-console.log('INFO new booted', JSON.stringify({ tris: N.base.tris, key: N.base.key, rd: N.base.rd, foot: N.base.foot }));
+console.log('INFO new booted', JSON.stringify({ tris: N.base.tris, rd: N.base.rd, foot: N.base.foot, footMs: N.base.footMs }));
 const Ncam = await cameraSweep(N);
 await N.ev(() => { game.settings.quality = 'low'; game.applySettings(); });
 const lowDetail = await detailOf(N);
@@ -151,7 +153,7 @@ const Ocost = await cost(O, Ncost);
 await O.browser.close();
 
 // KEYS
-check('KEYS new: the rocks\' material carries ROCKDEPTH-1612 (its program key, the tile\'s stats, the damp foot)', /\|rd1612$/.test(N.base.key) && !!N.base.rd && N.base.foot > 0, { key: N.base.key, rd: N.base.rd, foot: N.base.foot });
+check('KEYS new: the rocks\' material carries ROCKDEPTH-1612 (its program key, the tile\'s stats, the damp foot)', /\|rd1612$/.test(N.base.key) && N.base.rd?.pending === false && N.base.rd.k > 0 && N.base.foot > 0, { key: N.base.key.slice(-40), rd: N.base.rd, foot: N.base.foot });
 check('KEYS old (?rockdepth=old): none of it', !/rd1612/.test(O.base.key) && !O.base.rd && O.base.foot === null, { key: O.base.key, rd: O.base.rd });
 check('KEYS the rocks\' mid tone (STONE-1512\'s material colour) the same old and new', JSON.stringify(N.base.colour) === JSON.stringify(O.base.colour), { new: N.base.colour, old: O.base.colour });
 // SHAPE
@@ -162,7 +164,10 @@ check('SHAPE new: the rocks\' normals smoothed (unit length, one per place)', N.
   // (the statue's plinth box, x -43.2 z -10.4, takes its top from its figures' height, which varies by ~1 cm from boot
   //  to boot in either mode (6.671 and 6.682 in two old boots, 6.649 against 6.679 in one run): its top compared to 6 cm)
   const statue = (a, b) => a[1] === -43.2 && a[2] === -10.4 && JSON.stringify([...a.slice(0, 3), ...a.slice(4)]) === JSON.stringify([...b.slice(0, 3), ...b.slice(4)]) && Math.abs(a[3] - b[3]) <= 0.06;
-  const diff = N.base.cols.map((c, i) => [c, O.base.cols[i]]).filter(([a, b]) => a && b && JSON.stringify(a) !== JSON.stringify(b) && !statue(a, b));
+  // (compared as sorted lists: the order colliders are added in is not fixed from boot to boot (dinofly's perches, added
+  //  as they load, came at index 792 in one boot and later in another))
+  const sorted = (L) => L.filter(Boolean).sort((a, b) => (JSON.stringify(a) < JSON.stringify(b) ? -1 : 1)), Ns = sorted(N.base.cols), Os = sorted(O.base.cols);
+  const diff = Ns.length !== Os.length ? [['still', Ns.length, Os.length]] : Ns.map((c, i) => [c, Os[i]]).filter(([a, b]) => JSON.stringify(a) !== JSON.stringify(b) && !statue(a, b));
   check('SHAPE the same colliders old and new', N.base.colliders === O.base.colliders && diff.length === 0, { n: [N.base.colliders, O.base.colliders], differ: diff.slice(0, 5) });
   const cgd = N.base.cg.filter((v, i) => v !== O.base.cg[i]).length;
   check('SHAPE the same camera ground over Citadel', cgd === 0, { samples: N.base.cg.length, differ: cgd });

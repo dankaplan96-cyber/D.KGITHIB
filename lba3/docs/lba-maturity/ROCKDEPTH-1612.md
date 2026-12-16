@@ -37,8 +37,15 @@ Batching: the main pass draws the rocks in drawbatch.js's per-cell batches, as i
 code was left out of those batches. The rocks were then drawn whole, about +10k triangles at the owner's spot.
 drawbatch.js now accepts `userData.batchSafe`, a builder's word that its shader reads world space only (a batch's
 vertices are in the area's space and its model matrix is the area's, so world space is unchanged). The rocks' material
-sets it. Since v239 they are no longer folded into the texture-array twin; they are drawn with their own material in
-their cells.
+sets it. Unlike v239, they are no longer folded with other pieces into the texture-array twin. They are drawn with
+their own material in their cells: up to +2 draw calls at a view (measured below).
+
+Shader cost: three reads of the tile (one per axis) where v239 read it once, and three more within 10 m of the eye
+(not on Low). An axis under 1 % of the blend is skipped, so most of a facet reads one or two. One program, as before
+(its key gains `|rd1612`).
+
+The smoothed normals sit in the normal attribute, which flat shading does not light. The sun's shadow normal bias
+(0.04 m) reads it too, so on the rocks it now follows the smoothed normal: no change seen in the pictures.
 
 ## Pictures
 

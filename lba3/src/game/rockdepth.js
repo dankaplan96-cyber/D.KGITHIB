@@ -71,17 +71,24 @@ vec3 rdPerturb( vec3 surf_pos, vec3 surf_norm, vec2 dHdxy, float faceDir ) {
 const MAP_F = /* glsl */`
 // (ROCKDEPTH-1612: the tile from the three axes by world position, blended by the rock's smoothed normal, so the
 //  facets of one rock share their projections and the pattern runs on across an edge)
+// (an axis under 1 % of the blend is not read: on most of a facet one or two reads, not three; explicit gradients, so
+//  the reads may sit in branches)
 vec3 rdB = pow( abs( normalize( vRdS ) ), vec3( 6.0 ) ); rdB /= rdB.x + rdB.y + rdB.z;
-vec2 rdUX = vec2( vRdW.z, vRdW.y * ${TY} ) * ${TEX}, rdUY = vRdW.xz * ${TEX}, rdUZ = vec2( vRdW.x, vRdW.y * ${TY} ) * ${TEX};
-vec3 rdT = texture2D( map, rdUX ).rgb * rdB.x + texture2D( map, rdUY ).rgb * rdB.y + texture2D( map, rdUZ ).rgb * rdB.z;
+rdB *= step( 0.01, rdB ); rdB /= rdB.x + rdB.y + rdB.z;
+vec3 rdW = vRdW * vec3( 1.0, ${TY}, 1.0 ) * ${TEX}, rdGx = dFdx( rdW ), rdGy = dFdy( rdW ), rdT = vec3( 0.0 );
+if ( rdB.x > 0.0 ) rdT += textureGrad( map, rdW.zy, rdGx.zy, rdGy.zy ).rgb * rdB.x;
+if ( rdB.y > 0.0 ) rdT += textureGrad( map, rdW.xz, rdGx.xz, rdGy.xz ).rgb * rdB.y;
+if ( rdB.z > 0.0 ) rdT += textureGrad( map, rdW.xy, rdGx.xy, rdGy.xy ).rgb * rdB.z;
 float rdL = rdLum( rdT ) / uRdMeanL;
 // the close relief: the same tile at twice the scale, as relief only (no second pattern in the colour), near the eye
 float rdFade = uRdDetail * ( 1.0 - smoothstep( 3.0, 10.0, length( vRdW - cameraPosition ) ) );
 float rdD = 1.0;
 if ( rdFade > 0.001 ) {
-  vec3 rdK = vec3( 2.0, 2.0 * ${TY}, 2.0 ), rdPx = dFdx( vRdW ) * rdK, rdPy = dFdy( vRdW ) * rdK, rdW2 = vRdW * rdK;
-  rdD = rdLum( textureGrad( map, rdW2.zy * ${TEX}, rdPx.zy * ${TEX}, rdPy.zy * ${TEX} ).rgb * rdB.x + textureGrad( map, rdW2.xz * ${TEX}, rdPx.xz * ${TEX}, rdPy.xz * ${TEX} ).rgb * rdB.y
-             + textureGrad( map, rdW2.xy * ${TEX}, rdPx.xy * ${TEX}, rdPy.xy * ${TEX} ).rgb * rdB.z ) / uRdMeanL;
+  vec3 rdT2 = vec3( 0.0 );
+  if ( rdB.x > 0.0 ) rdT2 += textureGrad( map, rdW.zy * 2.0, rdGx.zy * 2.0, rdGy.zy * 2.0 ).rgb * rdB.x;
+  if ( rdB.y > 0.0 ) rdT2 += textureGrad( map, rdW.xz * 2.0, rdGx.xz * 2.0, rdGy.xz * 2.0 ).rgb * rdB.y;
+  if ( rdB.z > 0.0 ) rdT2 += textureGrad( map, rdW.xy * 2.0, rdGx.xy * 2.0, rdGy.xy * 2.0 ).rgb * rdB.z;
+  rdD = rdLum( rdT2 ) / uRdMeanL;
 }
 // the tile's dark lines and pits a little deeper, its light planes a little lighter (uRdK keeps the tile's mean)
 vec3 rdC = rdT * ( 0.7 + 0.4 * smoothstep( 0.45, 1.1, rdL ) ) * uRdK;
@@ -96,11 +103,11 @@ normal = rdPerturb( - vViewPosition, normal, vec2( dFdx( rdH ), dFdy( rdH ) ) * 
 // The rocks' material: its shader text changed once (one program, as before: its key gains '|rd1612').
 export function rockDepth(mat, tex) {
   if (!RD1612 || !mat || !tex || mat.userData.rd1612) return false;
-  const st = tileStats(tex);
-  U.uRdK.value = st.k; U.uRdMeanL.value = st.mean;
-  const P = THREE.Material.prototype;
+  // (the tile's stats read at the first compile, not in Citadel's build: the build's timing as before)
+  const st = { pending: true }, P = THREE.Material.prototype;
   mat.onBeforeCompile = function (sh, r) {
     P.onBeforeCompile.call(this, sh, r);
+    if (st.pending) { const t0 = performance.now(); Object.assign(st, tileStats(tex), { pending: false }); st.ms = +(performance.now() - t0).toFixed(1); U.uRdK.value = st.k; U.uRdMeanL.value = st.mean; }
     Object.assign(sh.uniforms, U);
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>' + PARS_V).replace('#include <worldpos_vertex>', '#include <worldpos_vertex>' + WORLD_V);
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>' + PARS_F).replace('#include <map_fragment>', MAP_F).replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>' + BUMP_F);
@@ -118,7 +125,7 @@ export function rockDepth(mat, tex) {
 // shader blends its projections by. The light keeps the flat facets (flatShading: the normal attribute is not lit)
 export function rockFoot(root, mat, H) {
   if (!RD1612 || !mat?.userData?.rd1612) return 0;
-  let n = 0;
+  let n = 0; const t0 = performance.now();
   root.traverse((o) => {
     if (!o.isMesh || o.material !== mat) return;
     const P = o.geometry.attributes.position, UV = o.geometry.attributes.uv, N = o.geometry.attributes.normal;
@@ -144,5 +151,6 @@ export function rockFoot(root, mat, H) {
       N.needsUpdate = true;
     }
   });
+  mat.userData.rd1612FootMs = +(performance.now() - t0).toFixed(1);   // (its cost in Citadel's build)
   return n;
 }
