@@ -2460,3 +2460,36 @@ camera, the branch head) and a list "ours lacks / ours differs".
 The cloud builds the places from it in its own art, one place at a time, each behind a switch, pictures to the owner first.
 
 **Paste line for the local agent (current):** "תעשה git pull של ccr-c1c2c4b9-dep6ed וקרא את ORDER-160 בסוף CLOUD_ORDERS.md (על ה-Acer): מהנתונים של המשחק השני, תוכניות ומידות של ההסיאנדה (כל החדרים), מקדש בו (הכניסה בטמפל-פארק וכל החדרים פנימה) ועוד מקומות שחסרים אצלנו. רק רפרנס: לא להעלות לריפו נכסים של LBA2. דחוף ל-local/order-160."
+
+### Note 16.12 (cloud): FLICKER-F1 rerun, please (short; after ORDER-158)
+FLICKER-F1 (`docs/lba-maturity/FLICKER-F1.md`) answers ORDER-156's finding F1: thin grass blades, tulip and flower stems
+are now drawn at least one pixel wide on screen where the scene has multisampling (High, Balanced), covering only their
+true share of the samples, and the wind's sway no longer jumps while the weather blends. Once it is
+merged into `ccr-c1c2c4b9-dep6ed`: rerun ORDER-156's F1 views with your FLICKER-156 sweep, the same way (High, 1920×1080,
+MSAA 4, dynamic resolution off, the "semi" pass, T = 5): `citadel` player-n, player-s and iso, and the street views
+`twinsen-house`, `nbr-house`, `wing2-house`, `street-well`, `street-square`; and `citadel` player-s once more at Low
+(no multisampling there: the widening is off, expect old = new). Twice on the same commit: as it is, and with
+`?flicker1=old`. Per view: popped pixels and the peak, new against old, and the crop triples of the strongest clusters.
+**Frame differences only, no frame-time numbers.** `captures/flicker-156/f1-rerun/`, a short section at the end of
+`docs/lba-maturity/FLICKER-156.md`; push `local/order-156b`.
+
+### ORDER-161 (16.12): ROOMS-161, rooms at their original size (on the RTX)
+The owner, 16.12: "give the rooms task to the RTX agent". REF-160 (`docs/lba-maturity/REF-160.md`, plans in
+`captures/ref-160/`) measured our interiors against LBA2/LBA1: most are 50-77% of the original floor, seven are under 20%.
+Work from REF-160 only (no LBA2 data is needed on the RTX; never copy LBA2 meshes, textures, sounds or text).
+
+Order, one room at a time, smallest first: `ih_hacienda` (bar, 9%) with the Hacienda's other 4 rooms from REF-160
+(courtyard, two baths, the secret room), then `buhall` (9%) and `butemple` (19%), `office` (9%), `p68_library` (11%),
+`ih_kesh_house0` (12%), `sewerglobe` (17%).
+For each room:
+1. Floor plan and size as in REF-160's plan, built in our own art (the existing kit and materials of the room).
+2. A switch: `?rooms161=old` gives today's room exactly. Doors in and out stay where the outside has them; old saves inside
+   the room load to a free floor spot; nobody gets stuck. No change to quests, puzzles or who stands where, except that
+   people and furniture move with the larger plan.
+3. Pictures: before/after from the play camera, the same spot (page served from the branch, RTX, High, 1920×1080), and the
+   plan beside it.
+4. Short tests only: the room loads, you can walk in, around and out, module-parse passes. Twinsen's hair untouched.
+Push each finished room to `local/order-161` with a short section per room in `docs/lba-maturity/ROOMS-161.md`.
+The cloud merges, checks and shows the owner the pictures before anything is released.
+
+**Paste line for the RTX agent (current):** "תעשה git pull של ccr-c1c2c4b9-dep6ed וקרא את ORDER-161 בסוף CLOUD_ORDERS.md: להגדיל את החדרים לגודל ולצורה של המקור לפי REF-160, חדר אחד בכל פעם, קודם ההסיאנדה (5 חדרים) ואז מקדש בו. באמנות שלנו, עם מתג ?rooms161=old, תמונות לפני/אחרי. לדחוף ל-local/order-161. רק כשאני לא משחק."

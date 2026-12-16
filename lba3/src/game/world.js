@@ -13,7 +13,7 @@ import { fbm, noise2, smoothstep, lerp, rng, distToSegment } from '../engine/mat
 import { mat } from '../engine/rig.js';
 import { textures } from '../engine/textures.js';
 import { buildTown, townHeight, streetDist, bugFootDist, LAWN_FENCE, HOUSE_PADS, HOUSE_KEEP, HOUSE_FLATS, HOUSE_PADS_PRE, HOUSE_FLATS_PRE, OLD_BUG, OLD_PINK_DZ } from './town.js';
-import { treeGeometry, rockGeometry, grassClumpGeometry, flowerGeometry, tulipGeometry, palmGeometry } from './vegetation.js';
+import { treeGeometry, rockGeometry, grassClumpGeometry, flowerGeometry, tulipGeometry, palmGeometry, FLICKER1 } from './vegetation.js';
 import { buildIsland, keepClear, keepClearNew, STUMP, SHIFT, ISLET, QUAY_R, HARBOUR_PLAT, PIER_L, plateauStairAt, plateauStairGround, PLATEAU_STAIR_BOX } from './island.js';
 import { buildDinoFly, DINO_AT, dinoLane } from './dinofly.js';
 import { buildLighthouse, LH_STEPS, LH_STEP_W, LH_ANNEX } from './lighthouse.js';
@@ -1200,11 +1200,27 @@ export function* buildWorldSteps(parentScene) {
   // ---------- foliage sway shader ----------
   const swayU = { uTime: { value: 0 }, uWind: { value: 1 } };
   W.swayU = swayU;
-  const sway = (m, amount) => {
+  // FLICKER-F1 (docs/lba-maturity/FLICKER-F1.md; FLICKER-156 F1, the owner's "1-2 px flicker"): a grass blade's tip, a
+  // blade seen nearly edge-on and a far tulip or flower stem are thinner than a pixel; as the wind sways them, such a
+  // sliver crosses a pixel's sample points and lights the pixel for one frame, dark again the next (the rest of the picture
+  // still). `thin` materials widen these parts on screen to at least THIN_PX pixels, across the blade's line of sight
+  // (vegetation.js aThin: each vertex's offset from its centre line); a part already wider is not touched, so near grass
+  // looks as it did. uThinPx: the width of THIN_PX pixels at a depth of 1 m, set before each render from the camera's lens
+  // and the viewport drawn (window size, pixel ratio and the automatic resolution followed); 0 where the scene is drawn
+  // without multisampling (Low, Edges: Fast, the integrated GPUs' edges, the battery profile): there alpha to coverage
+  // cannot keep the widened part to its true share of the pixel, so it would look thicker, and the old geometry is drawn.
+  // No new draw, no new program (the same materials; their programs' source changes). `?flicker1=old`: the shader as
+  // before, byte for byte.
+  const THIN_PX = 1, thinU = { value: 0 }, _thinVp = new THREE.Vector4();
+  W.flicker1 = FLICKER1;
+  const sway = (m, amount, thin = false) => {
+    thin = thin && FLICKER1;
+    if (thin) { m.userData.thin = true; m.alphaToCoverage = true; }
     m.onBeforeCompile = (sh) => {
       sh.uniforms.uTime = swayU.uTime;
       sh.uniforms.uWind = swayU.uWind;
-      sh.vertexShader = 'uniform float uTime; uniform float uWind;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+      if (thin) sh.uniforms.uThinPx = thinU;
+      sh.vertexShader = 'uniform float uTime; uniform float uWind;\n' + (thin ? 'uniform float uThinPx; attribute vec4 aThin;\n' : '') + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
         #ifdef USE_INSTANCING
           vec3 ip = vec3(instanceMatrix[3][0], instanceMatrix[3][1], instanceMatrix[3][2]);
         #elif defined( USE_BATCHING )
@@ -1213,9 +1229,41 @@ export function* buildWorldSteps(parentScene) {
           vec3 ip = vec3(0.0);
         #endif
         float sw = sin(uTime * (1.3 + uWind) + ip.x * 0.31 + ip.z * 0.23) * ${amount.toFixed(3)} * uWind * max(position.y, 0.0);
-        transformed.x += sw; transformed.z += sw * 0.6;`);
+        transformed.x += sw; transformed.z += sw * 0.6;` + (thin ? `
+        // (FLICKER-F1: in view space, the part's centre line point, this vertex's offset from it, and the direction across
+        //  the part on screen: square to the part's up axis and to the line of sight. A flat blade's two edges go out to
+        //  half the least width each side (its side, aThin.w, and which way it faces keep the pair apart); a round stem's
+        //  offsets are scaled up until its outline is that wide)
+        #ifdef USE_INSTANCING
+          mat4 thinMV = modelViewMatrix * instanceMatrix;
+        #else
+          mat4 thinMV = modelViewMatrix;
+        #endif
+        vec3 thinD = vec3(0.0);
+        if (dot(aThin.xyz, aThin.xyz) > 0.0) {
+          vec3 thinC = (thinMV * vec4(transformed - aThin.xyz, 1.0)).xyz, thinO = mat3(thinMV) * aThin.xyz;
+          vec3 thinS = cross(mat3(thinMV) * vec3(0.0, 1.0, 0.0), thinC);
+          float thinL = length(thinS);
+          if (thinL > 1e-6 && uThinPx > 0.0) {
+            thinS /= thinL;
+            float half_ = 0.5 * uThinPx * max(-thinC.z, 0.0), pr = dot(thinO, thinS), tg;
+            if (aThin.w != 0.0) { float q = pr * aThin.w; tg = aThin.w * (q >= 0.0 ? 1.0 : -1.0) * max(abs(q), half_); vThinK = abs(q) / max(abs(q), half_); }
+            else { float rr = max(length(thinO), 1e-6); tg = pr * max(1.0, half_ / rr); vThinK = min(1.0, rr / max(half_, 1e-6)); }
+            thinD = thinS * (tg - pr);
+          }
+        }` : '')) ;
+      if (thin) {
+        sh.vertexShader = 'varying float vThinK; varying float vThinNF;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n        vThinK = 1.0; vThinNF = aThin.w > 1.5 ? 1.0 : 0.0;')
+          .replace('#include <project_vertex>', '#include <project_vertex>\n        mvPosition.xyz += thinD; gl_Position = projectionMatrix * mvPosition;');
+        // (with MSAA, the widened part covers only its true share of the samples: alpha to coverage with alpha = its true
+        //  width over the width drawn, so the grass is no thicker to the eye; without MSAA the GPU ignores it)
+        sh.fragmentShader = 'varying float vThinK; varying float vThinNF;\n' + sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n        diffuseColor.a *= vThinK;')
+        // (a part marked aThin.w = 2 — the kit's tufts below — is lit the same from both sides: three turns a double-sided
+        //  face's normal round when its back is seen, which showed the back of a tuft's blade black)
+          .replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\n        #ifdef DOUBLE_SIDED\n        if (vThinNF > 0.5) normal *= faceDirection;\n        #endif');
+      }
     };
-    m.customProgramCacheKey = () => 'sway' + amount;
+    m.customProgramCacheKey = () => 'sway' + amount + (thin ? '-thin' : '');
     return m;
   };
 
@@ -1307,6 +1355,9 @@ export function* buildWorldSteps(parentScene) {
   // same material and its sway; tiles in reach but out of the view now go to the GPU too (60–100 vertices a tuft).
   W.smallPools = [];
   const smallPool = (g, m) => {
+    // (FLICKER-F1: a geometry drawn with a thin material and no centre lines of its own — STONE-1412's lips, ruts, pebbles
+    //  and tufts on the grass's material — gets a zero aThin: nothing widened, and no stale attribute value read)
+    if (m.userData.thin && !g.attributes.aThin) g.setAttribute('aThin', new THREE.Float32BufferAttribute(new Float32Array(g.attributes.position.count * 4), 4));
     let P = W.smallPools.find((x) => x.g === g && x.m === m);
     if (!P) { P = { g, m, tiles: [], im: null, dirty: true }; W.smallPools.push(P); }
     return P;
@@ -1392,7 +1443,10 @@ export function* buildWorldSteps(parentScene) {
     if (any) fillPools();
   };
   W.setSmallView = (on) => { SMALL_VIEW.on = !!on; for (const P of W.smallPools) { if (P.im) P.im.frustumCulled = !SMALL_VIEW.on; P.dirty = true; for (const t of P.tiles) if (t.userData.view) t.userData.view.mask = t.userData.view.all; } fillPools(); };
-  { const before = parentScene.onBeforeRender; parentScene.onBeforeRender = function (r, sc, camera, ...a) { before.call(this, r, sc, camera, ...a); W.viewPools(camera); }; }
+  { const before = parentScene.onBeforeRender; parentScene.onBeforeRender = function (r, sc, camera, ...a) { before.call(this, r, sc, camera, ...a); W.viewPools(camera);
+    // (FLICKER-F1: THIN_PX pixels at 1 m in front of this camera, in the viewport being drawn; none into a target without
+    //  multisampling, or onto the canvas, which has none)
+    if (FLICKER1) { r.getCurrentViewport(_thinVp); thinU.value = camera?.isPerspectiveCamera && _thinVp.w > 0 && a[0]?.samples > 0 ? (2 * THIN_PX) / (camera.projectionMatrix.elements[5] * _thinVp.w) : 0; } }; }
   // OVERLAP-SWEEP: the grass and wild flowers a later builder's paving, plates or kerbs stand over (the scatter ran before it
   // was built): hidden once, as the scatter hides one (scaled to 1e-4), where an upward face of root's static meshes lies
   // over the tuft's foot (up to 0.5 m: a slab, a plate, a kerb, a step) or less than 5 cm under it. Placement time only
@@ -1647,7 +1701,7 @@ export function* buildWorldSteps(parentScene) {
     grass.push({ x, z, h: H(x, z) + 0.04, s: 0.8 + rand() * 0.6, ry: rand() * 6.28 });
     if (rand() < 0.15) flowers.push({ x, z, h: H(x, z), s: 0.9, ry: rand() * 6 });
   }
-  const grassMat = sway(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, side: THREE.DoubleSide }), 0.16);
+  const grassMat = sway(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, side: THREE.DoubleSide }), 0.16, true);
   // (R6: a narrower spread of brightness from tuft to tuft — the same random draws, the bright end brought down)
   const grassTint = (c) => c.setHSL(0.27 + (rand() - 0.5) * 0.04, 0.22 + rand() * 0.14, 0.8 + rand() * 0.08).lerp(new THREE.Color(1, 1, 1), 0.45);
   // R6, outdoor readability: the walking routes' edges stay calm — no tufts within 2.2 m of a path's line or 0.9 m of
@@ -1671,9 +1725,9 @@ export function* buildWorldSteps(parentScene) {
     if (C2 && Pp) { const n = Math.round(Math.sqrt(Pp.count)), ox = terrain.mesh.position.x, oz = terrain.mesh.position.z, x0 = Pp.getX(0) + ox, z0 = Pp.getZ(0) + oz, st = Pp.getX(1) - Pp.getX(0);
       const cob = (x, z) => { const i = Math.round((x - x0) / st), j = Math.round((z - z0) / st); return i < 0 || j < 0 || i >= n || j >= n ? 0 : C2.getX(j * n + i); };
       for (const t of [...grass, ...flowers]) if (!t.gone && cob(t.x, t.z) >= 0.5) { t.s = 1e-4; t.gone = true; } } }
-  for (let v = 0; v < 3; v++) mkInst(grassClumpGeometry(v + 5, 8 + v * 2), grassMat, grass.filter((g, i) => i % 3 === v), false, grassTint, null, true);
-  const flowerMat = sway(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.7 }), 0.12);
-  ['#ffd84a', '#ff6fa3', '#ffffff', '#b28cff', '#ff8a3d'].forEach((col, k) => mkInst(flowerGeometry(col), flowerMat, flowers.filter((f, i) => i % 5 === k), false, null, null, true));
+  for (let v = 0; v < 3; v++) mkInst(grassClumpGeometry(v + 5, 8 + v * 2, true), grassMat, grass.filter((g, i) => i % 3 === v), false, grassTint, null, true);
+  const flowerMat = sway(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.7 }), 0.12, true);
+  ['#ffd84a', '#ff6fa3', '#ffffff', '#b28cff', '#ff8a3d'].forEach((col, k) => mkInst(flowerGeometry(col, true), flowerMat, flowers.filter((f, i) => i % 5 === k), false, null, null, true));
 
   // STONE-1412 (the owner, 14.12: "the grass and the earth look too flat"; stone1412.js): ORDER-154's ground pieces where
   // the eye is: a lip of turf over the earth (pathEdge) wherever a path's earth meets the grass, found on the ground as
@@ -1689,6 +1743,17 @@ export function* buildWorldSteps(parentScene) {
     //  low and a tall tuft stands on the grass behind the lip instead, 2.2 m and more from the path's line, as R6 asks)
     const geoEdge = g154('pathEdge'), geoRuts = g154('cartRuts'), geoPeb = g154('pebblesA');
     const geoTuft = (() => { const a = g154('grassTuftLow'), b = g154('grassTuftTall'); return a && b ? mergeGeos([[a, new THREE.Matrix4()], [b, new THREE.Matrix4().makeRotationY(2.1).setPosition(0.22, 0, -0.12)]], true) : null; })();
+    // FLICKER-F1, the owner's photo of 16.12 (the grass bed by the wall): the kit's tufts showed black blades at their foot
+    // and inside the clump. On the grass's double-sided material a blade seen from its back had its normal turned away
+    // from the sun. Now lit as the grass clumps are, like the ground beneath (the normal drawn toward up), and the same
+    // from both sides (aThin.w = 2, the sway shader's mark; nothing widened). `?flicker1=old`: as before
+    if (geoTuft && FLICKER1) {
+      const n = geoTuft.attributes.normal;
+      for (let i = 0; i < n.count; i++) n.setXYZ(i, n.getX(i) * 0.25, 1, n.getZ(i) * 0.25);
+      geoTuft.normalizeNormals();
+      const a = new Float32Array(n.count * 4); for (let i = 0; i < n.count; i++) a[i * 4 + 3] = 2;
+      geoTuft.setAttribute('aThin', new THREE.Float32BufferAttribute(a, 4));
+    }
     const R14 = rng(1412), wS = [0, 0, 0, 0, 0];
     const earth = (x, z) => { const h = H(x, z); islandSplat(x, z, h, terrain.slopeAt(x, z), wS); const all = wS[0] + wS[1] + wS[2] + wS[3] + wS[4]; return all > 0.05 && wS[4] < 0.2 * all && wS[2] < 0.2 * all && wS[1] < 0.3 * all ? wS[3] / (wS[0] + wS[3] + 1e-6) : -1; };
     const clear = (x, z, r) => { const h = H(x, z);
@@ -1812,7 +1877,7 @@ export function* buildWorldSteps(parentScene) {
   const lifeBeds = new Set(); for (const list of beds) for (const t of list) if (lifeClear(t.x, t.z) || inNewHouse(t.x, t.z, 0.6) || newPathDist(t.x, t.z) < 1.7 || gridPaveDist(t.x, t.z) < 0.8 || flatClear(t.x, t.z, 0.6) || lawnClear(t.x, t.z, 0.3) || fenceDist(t.x, t.z) < 0.6 || streetDist(t.x, t.z) < 0.7) lifeBeds.add(t.bed);   // (the user, 16.11, a picture: yellow tulips growing out of MAP-ORIG's new paving — a bed touching any paving is left out whole; FLAT-TOWN-2: or the lawns' masonry)
   for (let k = 0; k < beds.length; k++) beds[k] = beds[k].filter((t) => !lifeBeds.has(t.bed));
   for (const list of beds) for (const t of list) if (blockDist(t.x, t.z) < 0) t.s = 1e-4;   // (TREES-1: a bed's tulips that stood in a house's floor)
-  beds.forEach((list, k) => { if (list.length) mkInst(tulipGeometry(BED_COLS[k]), flowerMat, list, false, null, null, true); });
+  beds.forEach((list, k) => { if (list.length) mkInst(tulipGeometry(BED_COLS[k], true), flowerMat, list, false, null, null, true); });
   fillPools();   // (PERF-CALLS: the small kinds' pools made now, with the rest of the island: uploaded behind the loading screen)
   W.flowerBeds = { beds: bedN, tulips: beds.reduce((a, l) => a + l.length, 0) };
 
@@ -2061,9 +2126,22 @@ export function* buildWorldSteps(parentScene) {
   //  shelf: dinofly.js DINO_AT)
   buildDinoFly(scene, W, DINO_AT.x, DINO_AT.z, DINO_AT.ry);
   W.storm = 1;
+  let swayK = null, swayOff = 0, swayT = 0;
   W.update = (dt, t) => {
-    swayU.uTime.value = t;
     swayU.uWind.value = 0.4 + W.storm * 1.2;
+    // FLICKER-F1: the sway's phase, t × (1.3 + uWind) in the shader, kept continuous when the wind's rate changes. While
+    // the weather's sway blends (20-40 s between states, 4 s into a hold) the rate changes a little each frame, and the
+    // phase jumped by the clock times that change: after half an hour's play a 4 s blend shook every blade and leaf
+    // several times a second. Each change of rate is folded into an offset (the phase at this frame as at the old rate);
+    // uTime carries it (t + offset / rate), the shader unchanged. A steady wind with no change since the clock last
+    // jumped (a load, a test setting the time) has no offset: uTime is the clock, as before. (`?flicker1=old`: the clock)
+    if (FLICKER1) {
+      const k = 1.3 + swayU.uWind.value;
+      if (swayK == null || Math.abs(t - swayT - dt) > 0.25) swayOff = 0;
+      else if (k !== swayK) swayOff += t * (swayK - k);
+      swayK = k; swayT = t;
+      swayU.uTime.value = swayOff ? t + swayOff / k : t;
+    } else swayU.uTime.value = t;
     for (const u of W.updaters) u(dt, t);
   };
   // the Esmers' shuttles: Zeelich's traffic, crossing high over the island (src/game/shuttle.js)
