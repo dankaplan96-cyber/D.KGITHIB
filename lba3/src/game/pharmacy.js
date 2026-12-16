@@ -26,6 +26,8 @@ import { RoomBuilder } from './interiors.js';
 import { MAT, M, TEX, rbox, plane, cyl, sphere, lathe, jar, chair, noticeBoard, pottedPlant, hangingLamp, rug, papers } from './props.js';
 import { sackPile, basket, hanging } from './roomdress.js';
 import { C72, paleStone, archDoor } from './citadel72.js';   // (CITADEL-72, ?citadel72=new)
+import { ROOMS161 } from './rooms161.js';
+import { buildPharmacy161 } from './rooms161c.js';   // (ROOMS-161c: the pharmacy at LBA2's size)
 
 // (the user 2.11, "make them bigger": the floor 1.5 times the first cut; the shelves, counter and jars their own size,
 //  a few more shelves on the longer walls)
@@ -98,7 +100,10 @@ function herbs(k, x, y, z) {
 }
 
 export function buildPharmacyRoom(scene, physics) {
-  const B = new RoomBuilder(scene, physics, 'pharmacy', PHARMACY_AT.x, PHARMACY_AT.z);
+  // (ROOMS-161c: LBA2's scene 22 at its size, rooms161c.js, with this room's pieces; ?rooms161=old: the room below)
+  if (ROOMS161) return buildPharmacy161(scene, physics, { at: PHARMACY_AT, stone: C72 ? paleStone() : M('tv_stone', () => { const t = TEX.stone('grey'), m = new THREE.MeshStandardMaterial({ map: t, color: '#e6e4ea', roughness: 0.9, emissive: '#ffffff', emissiveMap: t, emissiveIntensity: 0.32 }); m.userData.tile = 2; return m; }),
+    METAL, DARK, IRON, shelves, apothecary, ladder, postLamp, baubleTree, till, mortar, scales, herbs });
+  const B =new RoomBuilder(scene, physics, 'pharmacy', PHARMACY_AT.x, PHARMACY_AT.z);
   const R = B.room, k = B.k;
   // (the user 2.11, "make them bigger": the floor 1.5 times the first cut, the camera following Twinsen; the
   //  shelves, counter and jars keep their size, a few more shelves fill the longer walls)

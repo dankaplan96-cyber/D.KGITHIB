@@ -2535,3 +2535,42 @@ stand in the `hc_*` rooms (today `room` is `roomOf(door)`; the new rooms are you
 - Push to `local/order-161` (same branch) with a short PEOPLE-162 section in `ROOMS-161.md`; then go on with the Temple.
 
 **Paste line for the RTX agent (current):** "תעשה git pull של ccr-c1c2c4b9-dep6ed וקרא את ORDER-162 בסוף CLOUD_ORDERS.md: להציב את 5 הדמויות בחדרי ההסיאנדה (המשפטים כבר כתובים), תמונה לכל חדר, לדחוף ל-local/order-161, ואז להמשיך למקדש של בו. הסורג נשאר סגור. רק כשאני לא משחק."
+
+## ORDER-163 (RTX agent; 16.12): TEMPLE-163, "the last tour" in the Temple of Bù
+
+The owner's design brief (Hebrew, the owner's own document): `docs/lba-maturity/TEMPLE-163-brief.he.md`. Read it whole;
+it is the spec. The owner's choices (16.12):
+- **Who/when:** you, after ORDER-161's Temple rooms (step 2) and ORDER-162 (the Hacienda's people). Then back to ORDER-161
+  steps 3–5 (the other rooms). Phase 2 below comes after those unless the owner says otherwise.
+- **In phases:**
+  - **Phase 1:** the main path, stations א–ז (the tour station, the cart, the wrong ticket in place of the two suns (see the update below), the catacombs, the old room and
+    the Resonance Lens, the guardian, the relief model and exit), plus the save/progress contract (§4).
+  - **Phase 2:** the six side quests (§3 table), the Lens's uses outside the Temple, and the world changes.
+- **The cart: as in the brief:** a real ride, one split, a big ball target, back in about 10 s on a miss, crouch under the
+  low pass, and a way to bring the cart back on every platform.
+- **Voices:** none now. Odo's, Ilka's and Twinsen's new lines are dubbed on v4 by the cloud once, at the end.
+- **Update (16.12, the owner): no mirror puzzle in the Temple.** Station ג (the two suns) overlaps the observatory's existing
+  two-suns mirror puzzle (`observatory.js`). Replace station ג with "the wrong ticket" from
+  `docs/lba-maturity/PLACES-164-brief.he.md` §10: a route board with two layers (the painted tour route, the old line under
+  it), the punched ticket in a frame on a string (so a player who missed it at the station can still play), the frame
+  turned in quarter turns; the right turn lines up a wheel, a jar and an arch through the holes, in the order they stand in
+  the room, and the service door is in the arch behind the jar (it may also be found and opened early). Not a code to type.
+  Odo's stamp on a personal ticket changes nothing in the solution. No new bell that calls residents. The observatory's
+  part of §10 is the cloud's.
+
+House rules on top of the brief:
+- One switch, `?temple163=old`, gives today's Temple and chapter 4 exactly. Old saves load (before c4_seals3, between
+  c4_carving and c4_done, after c4_done, and inside the Temple); nobody gets stuck. Keep `readCarving()`'s chain; never
+  call nextChapter directly.
+- New English text gets a Hebrew twin in `src/game/text/he/`, then `node tools/he-bundle.mjs`; `node tests/dialogue-check.mjs`
+  must PASS (it has no night words). Our own art only: no LBA1/LBA2 assets, layouts only. Twinsen's hair untouched; no
+  character made heavier.
+- **Tests: short ones only** (the owner): module-parse, and one short test per station that plays it with normal input
+  (no teleporting as proof). The brief's acceptance table (§6) lists the cases. Run them one browser at a time.
+- **Frame-time numbers (§1.5, §6):** only if the owner says so on his computer. Otherwise write "not measured".
+- **Pictures** from the player's camera (station, the light puzzle, the guardian, the relief; one short clip of a ride if
+  you can), RTX, High, 1920×1080.
+- Push each finished station to `local/order-163` with a section in `docs/lba-maturity/TEMPLE-163.md`, in Hebrew as the
+  brief's "תוצר למסירה" asks. The cloud merges and shows the owner. Nothing is released.
+
+**Paste line for the RTX agent (after ORDER-162):** "תעשה git pull של ccr-c1c2c4b9-dep6ed וקרא את ORDER-163 בסוף CLOUD_ORDERS.md ואת docs/lba-maturity/TEMPLE-163-brief.he.md. אחרי חדרי המקדש וההסיאנדה: שלב 1 של מקדש בו (המסלול הראשי, תחנות א׳–ז׳), עם מתג ?temple163=old, בדיקות קצרות, תמונות, דחיפה ל-local/order-163 אחרי כל תחנה. בלי קולות ובלי גרסה. רק כשאני לא משחק."

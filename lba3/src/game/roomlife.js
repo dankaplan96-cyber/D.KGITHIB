@@ -84,12 +84,15 @@ import { ZTERMINAL_PLAN, ZTERMINAL, PORT312, PORT312_DZ } from './zterminal.js';
 import { APRON } from './spaceport.js';
 import { SCHOOL_ROOM, UPPER_ROOM, BENCH_SEAT, PRACTICE_ROOM } from './storylife.js';
 import { CSCHOOL_PLAN } from './cschool.js';   // (CITADEL-72)
+import { ROOMS161 } from './rooms161.js';
+import { TICKET161, CSCHOOL161, PHARMACY161, BAZOO161 } from './rooms161c.js';   // (ROOMS-161c)
 import { C72 } from './citadel72.js';
 import { VRELL612, PADRING612 } from './sweep612.js';   // (SUITE-SWEEP-612: Vrell asks at the counter off the spot Twinsen uses it from)
 import { OTRBAR_ROOM, OTRHOTEL_ROOM } from './islandlife.js';
 import { workSpot, workStep, storySig, standsAt } from './workhands.js';
 import { DBRK } from './desertbreak.js';   // (DESERT-BREAK: the step up to a stop's work keeps the feet on the ground: stepTick)
 import { HEAD613B, headSpot } from './head613.js';   // (HEAD-613 part 2: Gurt's check on the hull, GURT613B)
+import { office161Rounds } from './rooms161b.js';   // (ROOMS-161b: Gilbert's and Mira's rounds on the Water Office's larger plan)
 
 const A = (x0, z0, x1, z1) => Math.atan2(x1 - x0, z1 - z0);
 // WC-4: the spaceports' state for the chapter in progress (story/index.js Story): derived, never saved
@@ -136,7 +139,8 @@ const seatOf = (c, spec) => [c.x, c.z, c.a, spec];
 const by = (c, dx, dz) => [c.x + dx, c.z + dz];
 const hall = (P, y = 0) => ({ x0: -P.W / 2, x1: P.W / 2, z0: -P.D / 2, z1: P.D / 2, y });   // (a room's whole floor)
 
-const TV = TAVERN_PLAN, BA = BAZOO_PLAN, TK = TICKET_PLAN, PH = PHARMACY_PLAN, NB = NBRHOUSE_PLAN, NL = NELLHOUSE_PLAN, BG = BAGGAGE_PLAN;
+// (ROOMS-161c: the shop, the ticket office, the pharmacy and the school at LBA2's size, rooms161c.js: their plans)
+const TV = TAVERN_PLAN, BA = ROOMS161 ? BAZOO161 : BAZOO_PLAN, TK = ROOMS161 ? TICKET161 : TICKET_PLAN, PH = ROOMS161 ? PHARMACY161 : PHARMACY_PLAN, NB = NBRHOUSE_PLAN, NL = NELLHOUSE_PLAN, BG = BAGGAGE_PLAN;
 // the tavern: the tables (TV.tables) with their chairs (TV.chairs: in front, behind, left, right of each)
 const tvChair = (t, c) => ({ x: TV.tables[t][0] + TV.chairs[c][0], z: TV.tables[t][1] + TV.chairs[c][1], a: TV.chairs[c][2] });
 const tvStool = TV.stools.reduce((b, s) => (Math.abs(s.z - TV.luc.z) < Math.abs(b.z - TV.luc.z) ? s : b));   // (the bar stool across from Luc)
@@ -411,7 +415,7 @@ export const ROOMS = {
   // board, among the desks and at the window counting ships; four pupils on the benches (one each, sat from the bench's
   // aisle end), each up now and then: the board, the globe, the ball basket, the drawings. Not in the evacuation
   ...(C72 ? { cschool: (() => {
-    const SP = CSCHOOL_PLAN, bz = (r, dz) => SP.rows[r] + dz;
+    const SP = ROOMS161 ? CSCHOOL161 : CSCHOOL_PLAN, bz = (r, dz) => SP.rows[r] + dz;
     // a pupil on the bench of column c, row r, at dz along it, sat from the end at side (−1 / +1): the bench faces the board
     const pupil = (id, c, r, dz, side, dur) => ({ id, x: SP.bx(c), z: SP.rows[r] + side * 1.05, a: -Math.PI / 2, act: 'stand', seat: { x: SP.bx(c), z: bz(r, dz), a: -Math.PI / 2, spec: BENCH_SEAT }, dur, stage: NOW });
     return {
@@ -655,6 +659,7 @@ export const HOUSE_ROUNDS = [
 ];
 // the rooms' floors the rounds walk (the room's frame)
 export const ROUND_FLOORS = { house: { x0: -13.5, x1: 4.5, z0: -3.5, z1: 11.5, y: 0 }, office: { x0: -4, x1: 4, z0: -3.5, z1: 3.5, y: 0 } };
+office161Rounds(HOUSE_ROUNDS, ROUND_FLOORS);   // (ROOMS-161b)
 
 const FREE = 0.3;   // m: a placement within this of the mark is the mark
 // WC-2 (cast rounds, castrounds.js)

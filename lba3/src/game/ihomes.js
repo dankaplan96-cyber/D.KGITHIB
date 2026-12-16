@@ -29,6 +29,8 @@ import { DP4 } from './desertpolish4.js';   // (DESERT-POLISH-4: Port Ludo's two
 import { CLUTTER613 } from './clutter613.js';   // (CLUTTER-613 part 2: `?clutter613=old`)
 import { NOTCH613 } from './notch613.js';   // (NOTCH-613: a piece slid along its wall to close a slot narrower than him)
 import { ROOMS161, buildHaciendaBar } from './rooms161.js';   // (ROOMS-161: the Hacienda's bar at LBA2's size; ?rooms161=old the café below)
+import { buildKeshBar161 } from './rooms161b.js';   // (ROOMS-161b: Brosk's house, LBA2's bar by the beach at its size)
+import { buildKesh4, buildHouseS40 } from './rooms161c.js';   // (ROOMS-161c: two of Port Ludo's houses at LBA2's size)
 const PORT_LUDO_DOORS = new Set(['kesh-house0', 'kesh-house4', 'house s40']);
 
 // ---------------------------------------------------------------- who is behind each door
@@ -333,6 +335,7 @@ const trialKit = () => (TK ||= new Kit(new THREE.Group()));   // (a trial plan's
 // ---------------------------------------------------------------- the room
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 function build(rid, scene, physics) {
+  if (ROOMS161 && rid === 'ih_kesh_house0') return buildKeshBar161(scene, physics, { at: IHOME_AT[rid], reg: IH });   // (ROOMS-161b)
   const door = DOOR[rid], spec = IHOMES[door], seed = [...rid].reduce((s, c) => s * 31 + c.charCodeAt(0) | 0, 7) >>> 0, r = rng(seed);
   const S = styleOf(door, r), dims = SIZE[door] || { w: 5, d: 5 };
   // the room inside the building's walls: its depth runs away from the door (x), its width along the front (z)
@@ -589,7 +592,9 @@ const SIZE = {
 };
 // (ROOMS-161: the Hacienda's bar is rooms161.js's, LBA2's scene 24 at its size, with its doors to the courtyard; its looks
 //  and the owner's place are kept in IH as the planner's were)
-export const buildIHome = (rid) => (scene, physics) => (ROOMS161 && rid === 'ih_hacienda' ? buildHaciendaBar(scene, physics, { at: IHOME_AT[rid], reg: IH }) : build(rid, scene, physics));
+// (ROOMS-161c: Leone's house and the desert ticket office at LBA2's size, rooms161c.js; given the planner's pieces)
+const R161C_BUILD = { ih_kesh_house4: buildKesh4, ih_house_s40: buildHouseS40 };
+export const buildIHome = (rid) => (scene, physics) => (ROOMS161 && rid === 'ih_hacienda' ? buildHaciendaBar(scene, physics, { at: IHOME_AT[rid], reg: IH }) : ROOMS161 && R161C_BUILD[rid] ? R161C_BUILD[rid](scene, physics, { at: IHOME_AT[rid], reg: IH, pieces: P }) : build(rid, scene, physics));
 
 // ---------------------------------------------------------------- a shut door's sign (EXCEPT): a board on the door
 // with its word, a plank nailed across: it never reads as a way in. Drawn onto the region's group once (story/ihomes.js)

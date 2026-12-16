@@ -49,6 +49,12 @@ Object.assign(STR.en, {
   ],
   hs_cook_heal: 'Here. Eat it all. Hero or no hero, nobody leaves my kitchen hungry.',
   hs_cook_full: "You've eaten already. Come back when you look tired.",
+  // PLACES-164: her kitchen's back door (story/hostel.js kitchenDoor)
+  p_hs_hold: 'Hold door',
+  hs_cook_door: "That back door slams on my pots every time. If you're passing, hold it for me, love.",
+  hs_cook_soup: 'Soup?',
+  hs_cook_s_held: "I've held that door for half the island today. Your turn. Go on.",
+  hs_cook_s_door: "Go on through. Nobody's turned away from this kitchen.",
   // ---- the workers
   hs_worker1_v: [
     "Report for the foreman, sorry, in a hurry. Bzz. Late shift on the dig, early shift on the forms.",

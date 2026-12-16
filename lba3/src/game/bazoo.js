@@ -24,6 +24,8 @@ import { RoomBuilder } from './interiors.js';
 import { MAT, M, TEX, rbox, plane, cyl, sphere, lathe, jar, plate, noticeBoard, pottedPlant, barrel, wallShelf, hangingLamp, rug, ledger, deskBell, papers, wallClock, crate } from './props.js';
 import { goodsShelf, shelfGoods, sackPile, sack, boxStack, basket, hanging } from './roomdress.js';
 import { C72, paleStone, archDoor, radiator } from './citadel72.js';   // (CITADEL-72, ?citadel72=new)
+import { ROOMS161 } from './rooms161.js';
+import { buildBazoo161 } from './rooms161c.js';   // (ROOMS-161c: the shop at LBA2's size)
 
 export const BAZOO_AT = { x: 6700, z: 0 };
 // (the user 2.11, "make them bigger": the floor 1.5 times the first cut; the goods and the tables their own size.
@@ -79,7 +81,10 @@ function figure(k) {
 }
 
 export function buildBazooRoom(scene, physics) {
-  const B = new RoomBuilder(scene, physics, 'bazoo', BAZOO_AT.x, BAZOO_AT.z);
+  // (ROOMS-161c: LBA2's scene 14 at its size, rooms161c.js, with this room's pieces; ?rooms161=old: the room below)
+  if (ROOMS161) return buildBazoo161(scene, physics, { at: BAZOO_AT, stone: C72 ? paleStone() : M('tv_stone', () => { const t = TEX.stone('grey'), m = new THREE.MeshStandardMaterial({ map: t, color: '#e6e4ea', roughness: 0.9, emissive: '#ffffff', emissiveMap: t, emissiveIntensity: 0.32 }); m.userData.tile = 2; return m; }),
+    C72, archDoor, radiator, METAL, DARK, displayTable, baubleTree, till, rabbit, figure });
+  const B =new RoomBuilder(scene, physics, 'bazoo', BAZOO_AT.x, BAZOO_AT.z);
   const R = B.room, k = B.k;
   // (the user 2.11, "make them bigger": the floor 1.5 times the first cut, the camera following Twinsen; the goods and
   //  the tables keep their size)
