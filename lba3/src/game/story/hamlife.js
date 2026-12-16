@@ -27,6 +27,7 @@ import { LAST } from '../storylife.js';
 import { canvasTex, MAT, plane } from '../props.js';
 import '../text/hamlife.js';
 import { CLUTTER613 } from '../clutter613.js';   // (CLUTTER-613 part 3: `?clutter613=old`)
+import { headSpot } from '../head613.js';   // (HEAD-SPREAD: an indoor self's spot at a piece, moved where the head was in it)
 // (ROUNDNEAR-613, KNOWN-613 #3: a round's stop he can't quite reach — Tenpa held 0.58 m off his, by a piece of the room —
 //  no longer holds the round for good: a `near` goto gives up after 1.2 s without progress and the round goes on. `?roundnear613=old`)
 const ROUNDNEAR613 = typeof location === 'undefined' || !/[?&]roundnear613=old\b/.test(location.search);
@@ -79,17 +80,18 @@ export class HamalayiLife extends ChapterBase {
     const H = HR.ham_hall?.npcSpots?.monk;
     out.push({ id: 'hl_monk', name: 'n_hl_monk', char: 'lharElder', color: '#e8a040', ...(H ? { x: H.x, z: H.z, angle: H.a } : { x: 0, z: 0, angle: 0, pending: true }) });
     for (const [id, O] of Object.entries(OWNERS)) {
-      const S = this.spotIn(O.room, O.work);
+      const S = this.spotIn(O.room, O.work, id);
       // (dressOf: the same dress as the outdoor self, index.js DRESS-1; dress 0 until then)
       out.push({ id, name: 'n_' + O.of, char: O.char, tint: O.tint, color: O.color, dress: 0, dressOf: O.of, ...(S ? { x: S.x, z: S.z, angle: S.a } : { x: 0, z: 0, angle: 0, pending: true }) });
     }
     return out;
   }
   // where a person stands at a piece of the room (before it, facing it), the first that is free; null if the room is not built
-  spotIn(room, work) {
+  spotIn(room, work, who = null) {
     const id = rid(room), R = this.RG?.built(id), I = IH[id];
     if (!R || !I?.placed) return null;
     const ph = this.game.physics, out = [];
+    const fits = (x, z) => { const y = ph.groundAt(x, z, 1); return Math.abs(y) <= 0.3 && !ph.blockedAt(x, z, y + 0.3, 0.3) && (!CLUTTER613 || ihClear(id, x, z, 0.1)); };   // (HEAD-SPREAD: a moved spot passes the spot's own tests, or it stays)
     for (const name of work) {
       if (name === 'counter' && I.npcSpots?.keeper) { const k = I.npcSpots.keeper; out.push({ x: k.x, z: k.z, a: 0 }); continue; }
       const p = I.placed.find((q) => q.name === name);
@@ -98,7 +100,7 @@ export class HamalayiLife extends ChapterBase {
         const x = p.x + Math.sin(p.ry) * d, z = p.z + Math.cos(p.ry) * d, y = ph.groundAt(x, z, 1);
         if (Math.abs(y) > 0.3 || ph.blockedAt(x, z, y + 0.3, 0.3)) continue;
         if (CLUTTER613 && !ihClear(id, x, z, 0.1)) continue;   // (CLUTTER-613 part 4: not in a piece, by the plan; the room's colliders are off until he enters)
-        out.push({ x, z, a: p.ry + Math.PI }); break;
+        out.push(headSpot(who, name, { x, z, a: p.ry + Math.PI }, fits)); break;   // (HEAD-SPREAD: head613.js)
       }
     }
     if (!out.length) {
@@ -131,7 +133,7 @@ export class HamalayiLife extends ChapterBase {
   atHome() { const ph = this.phase(); return this.open() ? Object.keys(OWNERS).filter((id) => OWNERS[id].when === ph) : []; }
   // Yorna and Sefa at home (pass.js and observatory.js: chapters 8 and 9), or null while the room is not built (they wait)
   home(id) {
-    const A = AT_HOME[id], S = A && this.spotIn(A.room, A.work);
+    const A = AT_HOME[id], S = A && this.spotIn(A.room, A.work, id);
     if (!A) return undefined;
     if (!S) { this.RG?.built(rid(A.room)); return null; }   // (in a probe, the read marks the room: placed once it is built)
     return { x: S.x, z: S.z, a: S.a, anim: A.anims[0] || 'tinker', track: this.track(S.stops, A.anims) };
@@ -147,7 +149,7 @@ export class HamalayiLife extends ChapterBase {
     if (!O) return undefined;
     this.tint(id, O.tint);
     if (!this.open() || this.phase() !== O.when) return null;
-    const S = this.spotIn(O.room, O.work);
+    const S = this.spotIn(O.room, O.work, id);
     return S ? { x: S.x, z: S.z, a: S.a, anim: O.anims[0] || 'tinker', track: this.track(S.stops, O.anims) } : null;
   }
   // an indoor self takes its outdoor self's tint (walkers.js Resident does this for the residents)

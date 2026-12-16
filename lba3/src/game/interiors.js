@@ -11,6 +11,7 @@ import { dressHomeLife } from './homelife.js';
 import { mergeStatic } from '../engine/merge.js';
 import { STUCK320_OLD } from '../engine/physics.js';
 import { NOTCH613 } from './notch613.js';
+import { CP16 } from './ch1416polish.js';   // (CH1416-POLISH: the water office's hatch to the valve room; the lamp room's lit relay lamp)
 import { LS, lightPools } from '../engine/lightspec.js';
 import { crystalShell, crystalCore, growCrystal, crystalCluster } from './crystallook.js';
 import { WL, buildWellWorks, CH1291_OLD } from './wellworks.js';
@@ -1422,6 +1423,33 @@ function buildOffice(scene, physics) {
   B.light('#e8f4ff', 2.2, 4, LX + 1.0, 1.8, 1.25);
 
   R.npcSpots = { gilbert: { ...B.world(0.12, 0.35), a: Math.PI / 2 }, mira: { ...B.world(-1.2, 0.95), a: -Math.PI / 2 - 0.35 } };
+
+  // CH1416-POLISH (the coordinator, 13.12): the way down to the mains' valve room, seen. It was a scene change out of
+  // Mira's talk with nothing in the office to show for it. A trapdoor in the floor on the staff side, under the gauge
+  // board: shut and unmarked (walked over) until the story opens it (story/network.js: from Mira's word in chapter 14);
+  // open, its leaf stands against the wall over a dark well with a ladder's head, solid so he does not walk across the
+  // hole, and E there goes down. Shut again on every entry (resetCut), so no other chapter finds it open.
+  if (CP16) {
+    const hx = -0.44, hz = BZ + 1.1, s = 0.9, xw = hx - s / 2 - 0.06, xe = 0.1;   // (its frame against the mains' drop, x 0.1: 0.65 m between them was a slot that held him)
+    const g = new THREE.Group(); g.name = 'valveHatch'; g.position.set(hx, 0, hz); g.userData.keep = true; B.group.add(g);
+    const wood = MAT.wood('dark'), iron = MAT.iron(), brass = MAT.brass();
+    const put = (parent, geo, m, x, y, z, rx = 0, rz = 0) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.rotation.set(rx, 0, rz); o.castShadow = true; o.receiveShadow = true; parent.add(o); return o; };
+    for (const [x, z, w, d] of [[0, -s / 2 - 0.03, s + 0.12, 0.06], [0, s / 2 + 0.03, s + 0.12, 0.06], [-s / 2 - 0.03, 0, 0.06, s], [s / 2 + 0.03, 0, 0.06, s]]) put(g, new THREE.BoxGeometry(w, 0.03, d), iron, x, 0.015, z);
+    const leaf = new THREE.Group(); leaf.position.set(0, 0.012, -s / 2); g.add(leaf);   // (hinged on its wall side)
+    put(leaf, new THREE.BoxGeometry(s, 0.035, s), wood, 0, 0.0175, s / 2);
+    for (const x of [-0.28, 0.28]) put(leaf, new THREE.BoxGeometry(0.07, 0.012, s - 0.06), iron, x, 0.041, s / 2);
+    put(leaf, new THREE.TorusGeometry(0.06, 0.012, 5, 12), brass, 0, 0.045, s - 0.16, Math.PI / 2);
+    const well = new THREE.Group(); well.visible = false; g.add(well);
+    put(well, new THREE.PlaneGeometry(s, s), MAT.flat('#07090c', 0.95), 0, 0.006, 0, -Math.PI / 2).castShadow = false;
+    for (const x of [-0.2, 0.2]) put(well, new THREE.CylinderGeometry(0.02, 0.02, 0.8, 6), iron, x, 0.4, s / 2 - 0.1);
+    for (const y of [0.12, 0.42, 0.72]) put(well, new THREE.CylinderGeometry(0.014, 0.014, 0.4, 6), iron, 0, y, s / 2 - 0.1, 0, Math.PI / 2);
+    // (solid from the wall to its near edge: the leaf stands in the 0.65 m between the well and the wall)
+    const c = B.col((xw + xe) / 2, (BZ + hz + s / 2) / 2, (xe - xw) / 2, (hz + s / 2 - BZ) / 2, 1.0, { noStand: true, seeThrough: true }); c.enabled = false;
+    const H = { ...B.world(hx, hz), out: { ...B.world(hx, hz + 1.25), a: 0 }, open: false,
+      setOpen(on) { on = !!on; if (on === H.open) return; H.open = on; leaf.rotation.x = on ? -1.75 : 0; well.visible = on; c.enabled = on; } };
+    R.valveHatch = H;
+    const prevReset = R.resetCut; R.resetCut = () => { H.setOpen(false); prevReset?.(); };
+  }
   return B.finish();
 }
 

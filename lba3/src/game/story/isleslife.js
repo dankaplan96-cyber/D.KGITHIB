@@ -18,6 +18,7 @@ import { t } from '../i18n.js';
 import { ChapterBase } from './base.js';
 import { IH, roomOf, ihClear } from '../ihomes.js';
 import { CLUTTER613 } from '../clutter613.js';   // (CLUTTER-613 part 4: `?clutter613=old`)
+import { headSpot } from '../head613.js';   // (HEAD-SPREAD: an indoor person's spot at a piece, moved where the head was in it)
 import { ISLE_PEOPLE, ISLE_HOME, islePhase, lineState } from '../islandlife.js';
 import '../text/isleslife.js';
 
@@ -73,7 +74,9 @@ export class IslesLife extends ChapterBase {
   spotIn(I) {
     const id = roomOf(I.door), R = this.RG?.built(id), H = IH[id];
     if (!R || !H?.placed) return null;
-    const ph = this.game.physics, out = [];
+    const ph = this.game.physics, out = [], who = Object.keys(INDOOR).find((k) => INDOOR[k] === I);
+    // (HEAD-SPREAD: a moved spot passes the same tests as the spot itself, or the spot stays)
+    const fits = (x, z) => { const y = ph.groundAt(x, z, 1), F = H.frame; return Math.abs(y) <= 0.3 && !ph.blockedAt(x, z, y + 0.3, 0.3) && (!CLUTTER613 || ihClear(id, x, z, 0.1)) && !(x - F.cx < F.LX + 2.0 && Math.abs(z - F.cz - F.doorZ) < 1.0) && !(H.looks || []).some((l) => Math.hypot(l.x - x, l.z - z) < 1.6); };
     for (const name of I.work) {
       const p = H.placed.find((q) => q.name === name);
       if (!p) continue;
@@ -88,7 +91,7 @@ export class IslesLife extends ChapterBase {
         // (nor where a look's prompt is offered: a person ahead of him takes the prompt, Game.findInteractable; the room's
         //  two looks are at its first two pieces, which nobody works at)
         if ((H.looks || []).some((l) => Math.hypot(l.x - x, l.z - z) < 1.6 || Math.hypot(l.at.x - p.x, l.at.z - p.z) < 0.05)) continue;
-        out.push({ x, z, a: p.ry + Math.PI }); break;
+        out.push(headSpot(who, name, { x, z, a: p.ry + Math.PI }, fits)); break;   // (HEAD-SPREAD: head613.js)
       }
     }
     if (!out.length) {   // (a free spot of the floor, clear of the pieces, the door's way in and the looks, facing the room)
@@ -96,7 +99,7 @@ export class IslesLife extends ChapterBase {
       for (let lx = F.LX + 2.2; lx <= F.RX - 0.6 && !out.length; lx += 0.3) for (let lz = F.BZ + 0.6; lz <= F.FZ - 0.6 && !out.length; lz += 0.3) {
         const x = F.cx + lx, z = F.cz + lz;
         if (ph.blockedAt(x, z, 0.3, 0.35) || (CLUTTER613 && !ihClear(id, x, z, 0.1)) || (H.looks || []).some((l) => Math.hypot(l.x - x, l.z - z) < 1.6)) continue;
-        out.push({ x, z, a: Math.PI });
+        out.push(headSpot(who, 'floor', { x, z, a: Math.PI }, fits));   // (HEAD-SPREAD: facing the back wall 0.6 m off, a bend put the head in it: head613.js)
       }
       // (CLUTTER-613 part 4: the last resort was the room's middle, which in a small room stands in a gap between two
       //  pieces and shuts the floor behind it (Rudd, Under-gas, chapters 8-9); it is the clear floor nearest a wall, out of
@@ -116,7 +119,7 @@ export class IslesLife extends ChapterBase {
   track(stops, anims) {
     const T = [];
     stops.forEach((s, i) => {
-      const an = anims[i] || 'tinker';
+      const an = s.anim || anims[i] || 'tinker';   // (s.anim: HEAD-SPREAD's work at a moved spot)
       T.push({ op: 'call', fn: (a) => { a.forceAnim = an; } }, { op: 'goto', x: s.x, z: s.z, speed: 0.5, near: 0.12 }, { op: 'face', a: s.a }, { op: 'wait', t: 6 + i * 2 });
     });
     if (stops.length > 1) T.push({ op: 'loop' });
@@ -130,7 +133,7 @@ export class IslesLife extends ChapterBase {
     if (I.of) { const n = this.npc(id); if (n && !n._ilTint && PEOPLE_OF[I.of]?.tint) { n._ilTint = true; n.rig?.mesh?.material?.color?.set(PEOPLE_OF[I.of].tint); } }
     if (!this.home(id)) return null;
     const S = this.spotIn(I);
-    return S ? { x: S.x, z: S.z, a: S.a, anim: I.anims[0] || 'tinker', track: this.track(S.stops, I.anims) } : null;
+    return S ? { x: S.x, z: S.z, a: S.a, anim: S.anim || I.anims[0] || 'tinker', track: this.track(S.stops, I.anims) } : null;
   }
   talkFirst(npc) {
     const id = npc?.def?.id, I = INDOOR[id];

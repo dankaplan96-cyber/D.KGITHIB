@@ -56,7 +56,14 @@ export const STUCK320_OLD = STUCK301_OLD || (typeof location !== 'undefined' && 
 // STUCK-320: the gap a placed piece leaves to a wall is either closed (under WALL_SHUT) or wide enough for Twinsen (his
 // 0.4 m radius twice, plus 0.1 m): between the two he is squeezed in and held (Citadel's boulder by a house corner)
 export const WALL_SHUT = 0.1, WALL_OPEN = 0.9;
+// PHYS-GRAZE (FEEDBACK-REGISTRY row 348; on by default, `?physgraze=old` as before): overlapAt reads a box's corner as
+// round, as _push does (below, at overlapAt)
+export const PHYSGRAZE = typeof location === 'undefined' || !/[?&]physgraze=old\b/.test(location.search);
 export const WATER_FLOOR = -0.35; // deeper than this counts as sea (blocked)
+// WADE-1412 (the owner, 14.12, a photo of Citadel's clear shallows: "in shallow water like here Twinsen can and should
+// walk"): an actor may carry its own `wadeFloor` (the hero, outdoors: actors.js Hero), deeper than WATER_FLOOR; the sea
+// stops it only below that. Everyone else as before.
+const seaFloor = (actor) => actor.wadeFloor ?? WATER_FLOOR;
 export const MAX_SLOPE = 1.1;     // steepest walkable terrain (rise / run)
 export const BLOCK_LOW = 0.12;   // a `block` collider lower than this over the feet is stepped over (it is under them)
 export const STAND_SLOPE = MAX_SLOPE * 1.35;   // steepest terrain he stands on (steeper: he slides, steepAt)
@@ -697,7 +704,7 @@ export class Physics {
   // (GC-STREET: a method, not a closure made at every move; the ground asked without groundInfo's object)
   _tryMove(actor, p, nx, nz) {
     const g = this._ground(nx, nz, p.y), brick = this._brick;
-    if (g < WATER_FLOOR && !brick && !actor.canSwim) return false; // (a floor or stairs below sea level are not sea)
+    if (g < seaFloor(actor) && !brick && !actor.canSwim) return false; // (a floor or stairs below sea level are not sea)
     if (this._stairWall && !this._inStairWall(p.x, p.z, p.y)) return false;   // (STAIRBACK-613: a flight's back or side is a wall)
     const rise = g - p.y;
     if (actor.onGround) {
@@ -757,7 +764,7 @@ export class Physics {
     }
     if (deep <= 0.05) return false;
     const g = this._ground(nx, nz, p.y), brick = this._brick;
-    if ((g < WATER_FLOOR && !brick && !actor.canSwim) || g - p.y > STEP_UP) return false;
+    if ((g < seaFloor(actor) && !brick && !actor.canSwim) || g - p.y > STEP_UP) return false;
     if (this._stairWall && !this._inStairWall(p.x, p.z, p.y)) return false;   // (STAIRBACK-613)
     return !this.steepAt(nx, nz, p.y);
   }
@@ -781,12 +788,17 @@ export class Physics {
 
   // How far a circle (x, z, r) with the feet at y reaches into the bricks that stop an actor there (the same bricks
   // move() pushes him out of); 0: clear of them all. (DEPOT-CORNER: a save made where he stood wedged, game.unwedge)
+  // PHYS-GRAZE: _inside is the box widened by r, a square corner; _push takes the corner as round. In the corner of
+  // that square beyond the round one (up to 0.41 r from the box's corner, clear of it) there is no push, and that read
+  // as a whole radius in: rounding the end of the chapter-17 stall's counter Twinsen "stood 0.4 m in a brick", and
+  // PINCH-1212 (actors.js) let him through Ondine behind it. No push is no overlap: 0 there. Any real overlap as before
   overlapAt(x, z, y, r) {
     let worst = 0;
     for (let ni = 0, NL = this.near(x, z); ni < NL.length; ni++) { const c = NL[ni];
       if (!this.stops(c, y) || !this._inside(c, x, z, r)) continue;
       const push = this._push(c, x, z, r);
-      worst = Math.max(worst, push ? Math.hypot(push.x, push.z) : r);
+      if (push) worst = Math.max(worst, Math.hypot(push.x, push.z));
+      else if (!PHYSGRAZE) worst = Math.max(worst, r);
     }
     return worst;
   }

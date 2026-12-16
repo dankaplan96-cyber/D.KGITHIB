@@ -3,6 +3,7 @@
 // a shop with a striped awning and a globe sign, and the things people
 // leave around: benches, laundry, barrels, tools, a radio on a sill,
 // potted plants, fenced gardens and lamps.
+import { CP2 } from './citadelpolish2.js';
 import { CLUTTER613 } from './clutter613.js';   // (CLUTTER-613: `?clutter613=old`)
 import * as THREE from 'three';
 import { gemGeo, linkedCore, asShell } from './crystallook.js';
@@ -22,6 +23,8 @@ import { P117, geo117, tint117 } from './props117.js';   // (ORDER-117: the yard
 import { STALL_OUT612 } from './px612.js';
 import { HEAD613B } from './head613.js';   // (HEAD-613 part 2: two heat posts out from under the awning and the eave, HEAT613B below)
 import { geo613, mat613, K138 } from './props613.js';   // (PROPS-138B: ORDER-138's radio, well, pots, heat posts and awning poles; ?props138b=old: the code-built ones)   // (PX-612 #5: Pippa's stall out past the project's tape ring round the well)
+import { ST1512 } from './stone1512.js';   // (STONE-1512: the kerb stones in line, the stone family's tone; ?stone1512=old)
+import { CP1 } from './citadelpolish1.js';   // (CITADEL-POLISH-1: a heat post out of a window's flower box; the fronts' openings kept for the door plates)
 import { AWNING317, KNOB_IN, knobGeo, ringGeo, rodGeo, capH, capGeo, blockGeo, site } from './fittings.js';   // (AWNING-317: the poles' and posts' fittings)
 const AWNING304_OLD = typeof location !== 'undefined' && /[?&]awning304=old\b/.test(location.search);   // (AWNING-304: the awnings' corner poles, below)
 
@@ -534,6 +537,7 @@ function globeSign(parent, x, y, z) {
   put(g, new THREE.SphereGeometry(0.28, 20, 14), mat('#2f7fd0', 0.35), 0, 2.95, 0);
   const band = put(g, new THREE.TorusGeometry(0.285, 0.015, 6, 24), mat('#e0b030', 0.4, { metalness: 0.6 }), 0, 2.95, 0); band.rotation.x = Math.PI / 2;
 }
+const WELLDARK = typeof location === 'undefined' || !/[?&]welldark=old\b/.test(location.search);   // (WELLDARK-1612)
 function well(parent, H, physics, x, z) {
   const g = new THREE.Group(); g.position.set(x, H(x, z), z); parent.add(g);
   // (PROPS-138B: ORDER-138's well: a coursed stone ring with its coping, two posts, the shingled roof on its ridge, the
@@ -544,7 +548,10 @@ function well(parent, H, physics, x, z) {
   if (kw && kww) {
     put(g, kw, mat613(), 0, 0, 0);
     const water = put(g, kww, new THREE.MeshStandardMaterial({ color: '#1a3a4a', roughness: 0.2 }), 0, 0, 0, 0, false);
-    const wet = water.material, dry = new THREE.MeshStandardMaterial({ color: '#4a3d2e', roughness: 1 });
+    // (WELLDARK-1612, the user's photo 16.12: the dry bottom read as a shallow brown floor with the roof's shadow on it,
+    //  "turn it black, you can't see anything inside": dry, the shaft's foot is an unlit near-black, no shadow on it,
+    //  so the well reads deep. ?welldark=old: the mud bottom as before)
+    const wet = water.material, dry = WELLDARK ? new THREE.MeshBasicMaterial({ color: '#0b0908' }) : new THREE.MeshStandardMaterial({ color: '#4a3d2e', roughness: 1 });
     water.userData.keep = true;
     const setWater = (on) => { water.material = on ? wet : dry; water.position.y = on ? 0 : -0.3; water.updateMatrix(); water.updateMatrixWorld(true); };
     physics.add({ type: 'cyl', x, z, r: 1.25, top: H(x, z) + 0.8, noStand: true, seeThrough: true, p138: true });
@@ -558,7 +565,7 @@ function well(parent, H, physics, x, z) {
   water.rotation.x = -Math.PI / 2;
   // WELL-DRY (the user, 5.11: "the water hasn't come back, but water is drawn"): the town's well is dry until chapter 2's
   // valves bring the water back (chapter1.js c1_water); dry, the surface is a cracked mud bottom lower down the shaft
-  const wet = water.material, dry = new THREE.MeshStandardMaterial({ color: '#4a3d2e', roughness: 1 });
+  const wet = water.material, dry = WELLDARK ? new THREE.MeshBasicMaterial({ color: '#0b0908' }) : new THREE.MeshStandardMaterial({ color: '#4a3d2e', roughness: 1 });   // (WELLDARK-1612)
   water.userData.keep = true;   // (not merged: it changes)
   const setWater = (on) => { water.material = on ? wet : dry; water.position.y = on ? 0.45 : 0.14; water.updateMatrix(); water.updateMatrixWorld(true); };
   const wood = texMat('wood', 0.3, 2, '#b07848');
@@ -613,11 +620,16 @@ function curbs(parent, H, paved = () => 1) {
 // tall, 4 cm in the ground, its top 0.10 m over it as the streets': a short run was a small piece 6 cm sunk, OVERLAP-SWEEP c.)
 function kerbMesh(parent, pos) {
   const geo = new THREE.BoxGeometry(0.2, 0.16, 0.56, 1, 1, 1);
-  const im = new THREE.InstancedMesh(geo, mat('#b9b3a8', 0.9), pos.length);
+  // (STONE-1512, the owner's photo of the square's south edge: "separate white blocks with gaps, some sticking out": the
+  //  stones in line (no turn or tilt of their own; a grid run's stone along the ground's slope, world.js gridKerbs) and in
+  //  the stone family's warm light grey, a step darker than the paving's light courses, its tones closer; ?stone1512=old: as before)
+  const im = new THREE.InstancedMesh(geo, mat(ST1512 ? '#a69d90' : '#b9b3a8', 0.9), pos.length);
   const o = new THREE.Object3D(), c = new THREE.Color();
-  pos.forEach(([x, y, z, a, len], i) => {
-    o.position.set(x, y + (len ? 0.03 : 0.02), z); o.rotation.set(0, a + Math.sin(i * 1.7) * 0.03 * (len ? 0.4 : 1), Math.sin(i * 2.3) * 0.02); o.scale.set(1, len ? 0.875 : 1, len ? len / 0.56 : 1); o.updateMatrix(); im.setMatrixAt(i, o.matrix);
-    im.setColorAt(i, c.setRGB(1, 1, 1).multiplyScalar(0.86 + ((i * 7919) % 13) / 13 * 0.18));
+  pos.forEach(([x, y, z, a, len, pitch], i) => {
+    o.position.set(x, y + (len ? 0.03 : 0.02), z);
+    if (ST1512) o.rotation.set(-(pitch || 0), a, 0, 'YXZ'); else o.rotation.set(0, a + Math.sin(i * 1.7) * 0.03 * (len ? 0.4 : 1), Math.sin(i * 2.3) * 0.02);
+    o.scale.set(1, len ? 0.875 : 1, len ? len / 0.56 : 1); o.updateMatrix(); im.setMatrixAt(i, o.matrix);
+    im.setColorAt(i, c.setRGB(1, 1, 1).multiplyScalar(ST1512 ? 0.93 + ((i * 7919) % 13) / 13 * 0.08 : 0.86 + ((i * 7919) % 13) / 13 * 0.18));
   });
   im.receiveShadow = true; im.name = 'kerbs'; im.userData.src = 'town';
   parent.add(im);
@@ -644,6 +656,7 @@ export function buildTown(scene, W) {
     const dz = built[i].door.z, dx = built[i].door.x;
     const door = { x: hd.x + Math.sin(hd.ry) * dz + Math.cos(hd.ry) * dx, z: hd.z + Math.cos(hd.ry) * dz - Math.sin(hd.ry) * dx };
     const info = { x: hd.x, z: hd.z, ry: hd.ry, w: hd.w, d: hd.d, g, door, id: hd.id };
+    if (CP1) { info.doorLx = dx; info.front = built[i].fit.openings.filter((e) => e.side === 'front'); if (hd.awning) info.awning = { w: hd.awningW ?? 2.6, x: hd.awningX ?? 0 }; }   // (CITADEL-POLISH-1: the front's openings, in the house's own x, seen from outside)
     if (lift > 0) raised.push(info.terrace = terraceOf(H, hd, g0, g));
     const fit = lift > 0 ? { ...built[i].fit, base: g0 - TERRACE_FOOT - (g - 0.05) } : built[i].fit;   // (its terrace's foot under the street)
     fitAdd({ region: 'citadel', name: 'house ' + hd.id, x: hd.x, z: hd.z, ry: hd.ry, oy: g - 0.05, ...fit });
@@ -752,7 +765,7 @@ export function buildTown(scene, W) {
   for (const [lx, lz] of [[-6.0, 4.6], [-6.0, -1.0]]) { const p = at('twinsen', lx, lz); solid({ type: 'cyl', x: p[0], z: p[1], r: 0.1, top: gy(p) + 2.2 }); }
   { const [a, b] = LAWN_FENCE; latticeFence(scene, H, a, b); const len = Math.hypot(b[0] - a[0], b[1] - a[1]); solid({ type: 'box', x: (a[0] + b[0]) / 2, z: (a[1] + b[1]) / 2, hw: len / 2 + 0.06, hd: 0.08, rot: Math.atan2(b[0] - a[0], b[1] - a[1]) + Math.PI / 2, top: Math.min(H(a[0], a[1]), H(b[0], b[1])) + 1.1 }); }   // (CITADEL-ORIG-2)
   { const p = at('twinsen', -5.3, 0.3); solid({ type: 'box', x: p[0], z: p[1], hw: 0.62, hd: 0.2, rot: tw.ry + Math.PI / 2, top: gy(p) + 1.5 }); }
-  const bp = at('twinsen', -2.3, 4.3);
+  const bp = at('twinsen', -2.3, CP2 ? 4.42 : 4.3);   // (CITADEL-POLISH-2: 12 cm out, its back clear of the window's flower box)
   bench(dress, bp[0], gy(bp), bp[1], tw.ry);
   physics.add({ type: 'box', x: bp[0], z: bp[1], hw: 0.85, hd: 0.3, rot: tw.ry, top: gy(bp) + 0.5, noStand: true, block: true, seeThrough: true });
   W.seats.push({ x: bp[0], z: bp[1], ry: tw.ry, own: 'twinsen' });   // (Twinsen's own bench by his house: left to the family)
@@ -907,7 +920,14 @@ export function buildTown(scene, W) {
       const nx = Math.sin(hs.ry), nz = Math.cos(hs.ry), y = H(hs.door.x, hs.door.z), o = (HEAT613B[hd.id] ?? HEAT_POST_OUT) - 0.75;
       const at = (s) => [hs.door.x + nx * o - nz * s, hs.door.z + nz * o + nx * s];
       const free = ([x, z]) => !physics.near(x, z).some((c) => c.enabled && c.top > y + 0.2 && physics._inside(c, x, z, HEAT_POST_R));
-      return HEAT_POST_SIDES.map(at).find(free) ?? at(HEAT_POST_SIDES[0]);
+      // (CITADEL-POLISH-1: a window's flower box hangs 0.31 m out of the wall, 0.7-1.1 m up, and is no solid: the post,
+      //  0.45 m out, stood in it at the water office, the neighbours' and the pharmacy. A side whose post would stand
+      //  before a boxed window is not free; a post further out than the box (HEAT613B) is not asked. ?citadelpolish1=old)
+      const boxes = CP1 && o + 0.75 < 0.7 ? (hs.front || []).filter((e) => e.kind === 'window' && e.box) : [];
+      const clear = (s) => { const lx = (hs.doorLx ?? 0) - s; return !boxes.some((e) => lx + HEAT_POST_R + 0.08 > e.x0 && lx - HEAT_POST_R - 0.08 < e.x1); };
+      const pos = at(HEAT_POST_SIDES.find((s) => clear(s) && free(at(s))) ?? HEAT_POST_SIDES.find((s) => free(at(s))) ?? HEAT_POST_SIDES[0]);
+      if (CP1) hs.heat = pos;
+      return pos;
     }),
     [W.stall.x + Math.cos(W.stall.a) * 2.3, W.stall.z - Math.sin(W.stall.a) * 2.3],
   ]);

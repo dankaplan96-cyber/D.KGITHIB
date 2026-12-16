@@ -40,8 +40,11 @@ import { HQ613, gateLeaves, hqRoom } from './hq613.js';   // (HQ-613: the old he
 import { CLUTTER613 } from './clutter613.js';   // (CLUTTER-613: the old grounds' tank's collider; ?clutter613=old)
 import { BAKE68, VC68, tankGeo68, blobs68 } from './bake68.js';   // (BAKE-68: the tank on its cart, contact shadows; ?bake68=old)
 import { dressHeat17 } from './heat17.js';   // (CH17-HEAT: the copper heat line's three breaks, the row's posts and panes; ?ch1718=old none)
+import { CP18 } from './ch1718polish.js';   // (CH1718-POLISH: the Library's bed marks; ?ch1718polish=old)
 import { CH1718, CH18 } from './ch1718.js';   // (CH18-TRIAL: ?ch18=old)
 import { books17, hook17, file17 } from './evidence17.js';   // (CH17-EVIDENCE: the Library's three books, the guard's half on Tull's sentry box, the file on the council's table; ?ch1718=old none)
+import { ST1512, tones1512 } from './stone1512.js';   // (STONE-1512: the new ground in this island's tones; ?stone1512=old)
+import { relief1512, physicsClear } from './ground1512.js';
 import { stall17, list17 } from './restore17.js';   // (CH17-RESTORE: the market stall on the old grounds, the new list on the council's table; ?ch1718=old none)
 import { fest18, festLib18 } from './fest18.js';   // (CH18-FEST: the market's two more stalls and its flags, the Library warmed; ?ch18=old none)
 import { benches18 } from './trial18.js';   // (CH18-TRIAL: the hall's second row of public benches, from the trial's morning; ?ch18=old none)
@@ -168,7 +171,7 @@ export function buildP68(scene, physics) {
   const group = new THREE.Group(); group.name = 'p68'; group.visible = false; group.position.set(ox, 0, oz); scene.add(group);
   const colliders = [], col = (c) => { const k = physics.add({ ...c, x: c.x + ox, z: c.z + oz }); colliders.push(k); return k; };
   const updaters = [], TX = textures();
-  const terrain = new Terrain({ size: SIZE, segs: SEGS, heightFn: heightAt, colorFn, splatFn, textures: { ...TX, rock: TX.cliff, ...quietRock(TX.cliff, 'citadel') } });
+  const terrain = new Terrain({ size: SIZE, segs: SEGS, heightFn: heightAt, colorFn, splatFn, textures: { ...TX, rock: TX.cliff, ...quietRock(TX.cliff, 'citadel') }, ground1512: ST1512 ? tones1512('p68') : null });
   group.add(terrain.mesh); physics.terrain.addPatch(terrain, ox, oz);
   const gy = (x, z) => terrain.heightAt(x, z);
   let sea68 = null;
@@ -206,8 +209,8 @@ export function buildP68(scene, physics) {
   // (CH17-HEAT: after stage 1, whose houses stage 2's hook listed; the line's colliders join the island's)
   const HEAT = CH1718 && S2?.joint ? dressHeat17({ group, col, gy, physics, ox, oz, joint: S2.joint, rows: S2.rows }) : null;
   if (HEAT) updaters.push((dt) => HEAT.update(dt, globalThis.game?.hero));
-  const STALL = CH1718 && S2 ? stall17({ group, col, gy, ox, oz }) : null;   // (CH17-RESTORE: the stall the Esmer crews left half built)
-  const FEST = CH18 && STALL ? fest18({ group, col, physics, gy, ox, oz, stall: STALL }) : null;   // (CH18-FEST: the market extended for the celebration, hidden until then)
+  const STALL = CH1718 && S2 ? stall17({ group, col, gy, ox, oz, updaters }) : null;   // (CH17-RESTORE: the stall the Esmer crews left half built)
+  const FEST = CH18 && STALL ? fest18({ group, col, physics, gy, ox, oz, stall: STALL, updaters }) : null;   // (CH18-FEST: the market extended for the celebration, hidden until then)
   if (!P68S1) {
   // --- Port-Belooga's quays: the quay wall, the pier, bollards, crates, the harbour office, lifebuoys
   // (SWEEP-318: the quay's top 4 mm over the paving's ground and the pier's deck 8 mm over the quay where it rests on it:
@@ -356,6 +359,7 @@ export function buildP68(scene, physics) {
   R.p68 = { tavDoor: Wd(tavDoor.x, tavDoor.z), libDoor: Wd(libDoor.x, libDoor.z), lockDoor: Wd(lockDoor.x, lockDoor.z), ...(embDoor ? { embDoor: Wd(embDoor.x, embDoor.z) } : {}), ...(S2?.joint ? { break1: { ...Wd(S2.joint.x, S2.joint.z), y: S2.joint.y } } : {}), ...(HEAT ? { heat: HEAT } : {}), hqGate: Wd(GATE, FZ1), hqDoor: Wd(GATE, FZ1 + 0.6), ...(hook ? { hook17: hook } : {}), ...(STALL ? { stall17: STALL } : {}), ...(FEST ? { fest18: FEST } : {}), ...(CH18 && S2?.lanterns ? { lanterns: S2.lanterns } : {}), setGate: (on, now) => gate?.setOpen(on, now), gateOpen: () => !!gate?.open, pier: { ...P68_PIER }, setBoat: (on) => { boat.visible = !!on; } };
   S3?.people({ R, rooms, Wd, doors: { tav: tavDoor, lock: lockDoor, lib: libDoor } });   // (stage 3: the island's residents, principal68s3.js)
   R.ferry = { group: ferry, setVisible(b) { ferry.visible = !!b; } };   // (travelfilm.js vehicleOf: the craft at Port-Belooga's pier)
+  R.relief1512 = relief1512(terrain, { seed: 1668, clear: physicsClear(physics, ox, oz, terrain) });   // (STONE-1512: after every collider)
   return { p68: R, ...rooms };
 }
 
@@ -414,7 +418,12 @@ function libraryRoom(scene, physics) {
   const beds = new THREE.Group(); beds.visible = false; B.group.add(beds);
   if (P68S2) libraryS2(B, R, W, D, beds); else { const BB = new Batch(beds), cloth = [pm('#b85a4a', 0.95), pm('#5a7aa8', 0.95), pm('#c8a858', 0.95), pm('#6a8a5a', 0.95)];
     [[-4.6, 2.6], [-2.6, 3.4], [3.4, 3.2], [5.4, 2.4], [-5.2, -1.2], [0.4, 3.6]].forEach(([x, z], i) => BB.add(cached('p68roll', () => new THREE.BoxGeometry(0.8, 0.16, 1.9).translate(0, 0.08, 0)), cloth[i % 4], x, 0, z, 0, i % 2 ? 0.2 : -0.15, 0)); BB.build(); }
-  R.p68lib = { setBeds: (on) => { beds.visible = !!on; } };
+  // CH1718-POLISH: once chapter 17's new water list is written the families have gone home: where each bedroll lay,
+  // a paler patch of floor (one merged draw, no collider; story/p68.js setBeds(on, gone); ?ch1718polish=old: the bedrolls stay)
+  const marks = new THREE.Group(); marks.visible = false; B.group.add(marks);
+  if (CP18) { const MB = new Batch(marks), pale = pm('#e9dfc4', 0.95, { transparent: true, opacity: 0.34, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+    [[-4.6, 2.6], [-2.6, 3.4], [3.4, 3.2], [5.4, 2.4], [-5.2, -1.2], CLUTTER613 ? [0.4, -2.5] : [0.4, 3.6]].forEach(([x, z], i) => MB.add(cached('p68rollmark', () => new THREE.BoxGeometry(0.84, 0.004, 1.94).translate(0, 0.004, 0)), pale, x, 0, z, 0, i % 2 ? 0.2 : -0.15, 0)); MB.build(); }
+  R.p68lib = { setBeds: (on, gone = false) => { beds.visible = !!on && !(CP18 && gone); marks.visible = !!on && CP18 && !!gone; }, get state() { return { beds: beds.visible, marks: marks.visible }; } };
   if (CH1718) books17(B, R, W, D, P68S2 ? -D / 2 + 0.47 : -D / 2 + 0.65);   // (CH17-EVIDENCE: the three books FunFrock wrote in)
   if (CH18) festLib18(B, R, W, D);   // (CH18-FEST: the old headquarters' heat along the front wall, the lamps warmer; from the celebration)
   R.npcSpots = { merrow: { ...B.world(4.6, -0.6), a: 0 }, hessa: { ...B.world(-3.6, 1.8), a: 0.6 }, lio: { ...B.world(-2.4, 2.6), a: -0.4 } };

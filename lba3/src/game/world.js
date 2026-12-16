@@ -1,9 +1,11 @@
 // The island of Solmere: terrain, props, colliders, interactables.
 // Everything is generated from code (no ripped assets).
+import { CP2 } from './citadelpolish2.js';
+import { CP1 } from './citadelpolish1.js';   // (CITADEL-POLISH-1: the square's south bush stood 26° off a low box, a corner that held him)
 import * as THREE from 'three';
 import { shuttleTraffic } from './shuttle.js';
 import { Dog, addDogs } from './dogs.js';
-import { Terrain } from '../engine/terrain.js';
+import { Terrain, rockHue } from '../engine/terrain.js';
 import { quietRock } from './quietrock.js';
 import { Physics, STUCK320_OLD, WALL_OPEN } from '../engine/physics.js';
 import { ZoneSystem } from '../engine/scripts.js';
@@ -17,7 +19,13 @@ import { buildDinoFly, DINO_AT, dinoLane } from './dinofly.js';
 import { buildLighthouse, LH_STEPS, LH_STEP_W, LH_ANNEX } from './lighthouse.js';
 import { buildStatue } from './statue.js';
 import { buildCliffRocks, stoneColumnGeometry, plateauStonesGeometry, ROCKS_OLD, rockFootColliders } from './cliffs.js';
-import { setLod, LOD_DETAIL, setLodDetail, BATCH, LodBatch } from './kit.js';
+import { setLod, LOD_DETAIL, setLodDetail, BATCH, LodBatch, mergeGeos } from './kit.js';
+import { ST1412, KEY154, EDGELIP } from './stone1412.js';   // (STONE-1412: ORDER-154's ground relief; ?stone1412=old: none)
+import { ST1512, tones1512 } from './stone1512.js';   // (STONE-1512: Citadel's gaps and the new ground's tones; ?stone1512=old)
+import { placeRocks157 } from './rocks157world.js';   // (ROCKS-157: ORDER-157's rocks by the paths; an experiment, off: ?rocks157=1)
+import { RD1612, rockDepth, rockFoot, setRockDetail } from './rockdepth.js';   // (ROCKDEPTH-1612: the cliff rocks' texture and depth; ?rockdepth=old)
+import { setRelief1512 } from './ground1512.js';
+import { geo613 } from './props613.js';
 import { culledToo } from '../engine/viewinst.js';
 import { mergeStatic } from '../engine/merge.js';
 import { P206 } from './puzzles206.js';   // (PUZZLES-206, ?puzzles206=1: three old targets under the cliffs)
@@ -869,7 +877,40 @@ export function rocksOutOfMasonry(W) {
   const P = W.physics, inBox = (c, x, z) => { const dx = x - c.x, dz = z - c.z, lx = dx * c.cos + dz * c.sin, lz = -dx * c.sin + dz * c.cos; return Math.min(c.hw - Math.abs(lx), c.hd - Math.abs(lz)); };
   const dropped = (W_cliffs.mesh.userData.masonryDropped = dropRocks(W_cliffs.mesh, (x, z, y) => P.near(x, z).some((c) => c.type === 'box' && c.enabled && !c.camOnly && y > c.bottom && y < c.top - 0.1 && inBox(c, x, z) > 0.1), [-220, -130, 70, 160], 0.1));
   W_cliffs.mesh.userData.footColliders = rockFootColliders(W_cliffs.mesh, W.terrain, P);   // (FEET-66B: the rocks' toes on walkable ground, obstacles)
+  if (ST1512) W.camGround = camGround1512(W.terrain, W_cliffs.mesh);
+  if (RD1612) W_cliffs.mesh.userData.rd1612Foot = rockFoot(W.root, W_cliffs.mesh.material, (x, z) => W.terrain.heightAt(x, z));   // (ROCKDEPTH-1612: the damp foot and the smoothed normals, rockdepth.js)
+  // ROCKS-157 (rocks157world.js): ORDER-157's modelled rocks in place of the textured cliff rocks by the paths, drawn
+  // only (the foot colliders above stay the rocks' as they stood); the camera's ground then over what is drawn: the cliff
+  // rocks left and the new pieces. An experiment, off: only with ?rocks157=1 (otherwise, or the kit not here: nothing)
+  const r157 = placeRocks157(W.root, (x, z) => W.terrain.heightAt(x, z), W_cliffs.mesh);
+  if (r157) {
+    W.rocks157 = r157;
+    const a = W_cliffs.mesh.geometry.attributes.position.array, both = new Float32Array(a.length + r157.tops.length);
+    both.set(a); both.set(r157.tops, a.length);
+    W.camGround = camGround1512(W.terrain, { geometry: { attributes: { position: { array: both } } } });
+    delete r157.tops;
+  }
   return dropped;
+}
+
+// STONE-1512 (the owner's photo by the square's south edge: the follow camera stood against a cliff rock, its texture
+// filling half the screen): the ground the play camera keeps clear of is the terrain or, where a cliff rock stands
+// over it, the rock's top (the highest point of its faces over each 0.5 m cell, built once, after the masonry's rocks
+// have gone). The camera's own spot then keeps off the rocks as it does off the ground (camera.js _solidAt and the
+// ground's lift): it rises or draws in, as over a bank. Only the camera's view of the ground: Twinsen, the colliders
+// and everything else keep the terrain. (main.js: CameraRig; ?stone1512=old: the terrain alone)
+function camGround1512(T, mesh) {
+  const pos = mesh.geometry.attributes.position.array, C = 0.5, top = new Map(), K = 100003;
+  for (let t = 0; t + 8 < pos.length; t += 9) {
+    const y = Math.max(pos[t + 1], pos[t + 4], pos[t + 7]);
+    const i0 = Math.floor(Math.min(pos[t], pos[t + 3], pos[t + 6]) / C), i1 = Math.floor(Math.max(pos[t], pos[t + 3], pos[t + 6]) / C);
+    const j0 = Math.floor(Math.min(pos[t + 2], pos[t + 5], pos[t + 8]) / C), j1 = Math.floor(Math.max(pos[t + 2], pos[t + 5], pos[t + 8]) / C);
+    for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) { const k = i * K + j, o = top.get(k); if (o === undefined || y > o) top.set(k, y); }
+  }
+  const G = Object.create(T);   // (the terrain's own data and methods; heightAt with the rocks)
+  G.heightAt = (x, z) => { const h = T.heightAt(x, z), r = top.get(Math.floor(x / C) * K + Math.floor(z / C)); return r !== undefined && r > h ? r : h; };
+  G.rockCells = top.size;
+  return G;
 }
 
 // Splat weights: [grass, sand, rock, dirt, cobbles]
@@ -1119,7 +1160,7 @@ export function* buildWorldSteps(parentScene) {
   yield 'textures';
   const grid = buildHeightGrid(TERRAIN_SIZE, TERRAIN_SEGS);
   yield 'heights';
-  const terrain = new Terrain({ size: TERRAIN_SIZE, segs: TERRAIN_SEGS, cx: ISLAND.cx, cz: ISLAND.cz, heightFn: grid.at, colorFn: islandColor, splatFn: islandSplat, edgeFn: islandEdge, textures: { ...TX, rock: TX.cliff, ...quietRock(TX.cliff, 'citadel') } });   // (LAWN-EDGES: edgeFn; QUIET-ROCK: the wild ground's flat rock (WA-12) the quiet granite, in the cliff tile's colour)
+  const terrain = new Terrain({ size: TERRAIN_SIZE, segs: TERRAIN_SEGS, cx: ISLAND.cx, cz: ISLAND.cz, heightFn: grid.at, colorFn: islandColor, splatFn: islandSplat, edgeFn: islandEdge, textures: { ...TX, rock: TX.cliff, ...quietRock(TX.cliff, 'citadel') }, ground1412: ST1412, ground1512: ST1512 ? tones1512('citadel') : null });   // (STONE-1412: the soft grass/soil band and the ground's detail, terrain.js)   // (LAWN-EDGES: edgeFn; QUIET-ROCK: the wild ground's flat rock (WA-12) the quiet granite, in the cliff tile's colour)
   tintGrid = null;
   scene.add(terrain.mesh);
   const physics = new Physics(terrain);
@@ -1142,6 +1183,14 @@ export function* buildWorldSteps(parentScene) {
       [(x, z, y) => plateauStairAt(x, z, 0, y), [-90, -88, -78, -78]],   // (REVIEW-CITADEL-ART d: the steps up from the plateau's door, island.js; CAVE-STAIR: and a rock standing up through its landing)
     ],
   });
+  // (STONE-1512, the owner's gap "the violet rocks": the cliffs' fallen rocks and outcrops in the rock's hue of the terrain
+  //  (stone1512.js TONES1512 citadel.rock: the stone family's warm grey), their brightness kept; a material colour, folded
+  //  into the batch's vertices: no draw, no texture)
+  if (ST1512 && W_cliffs?.mesh) W_cliffs.mesh.material.color.setRGB(...rockHue(TX.cliff, tones1512('citadel').rock));
+  // (ROCKDEPTH-1612, the owner's pick: Citadel's own rocks with texture and depth, one surface with the rock face behind
+  //  them: the terrain rock's projection, blended by smoothed normals, a close relief, a damp foot; rockdepth.js;
+  //  ?rockdepth=old: v239's)
+  if (RD1612 && W_cliffs?.mesh) rockDepth(W_cliffs.mesh.material, TX.cliff);   // (the damp foot: rocksOutOfMasonry, once all is built)
   const W = {
     terrain, physics, zones, H, POI, trapFixes: grid.trapped, givers: [],
     interactables: [], ballTargets: [], crates: [], updaters: [], lights: [], swayMats: [], TX, root: scene,
@@ -1230,7 +1279,7 @@ export function* buildWorldSteps(parentScene) {
   for (const [x, z, kind, s] of [[-56, -21, 'round', 1.1], [-45, -21, 'fruit', 1.0], [-38, -12, 'round', 0.9], [-26, -11, 'tall', 1.0], [-51, 9.5, 'fruit', 0.95],
     [-37, 11, 'round', 1.05], [-24, 3, 'tall', 1.1], [-60, -12, 'pine', 1.0], [-59.5, 8.5, 'round', 0.9], [-34.5, -23, 'pine', 1.1]]) if (!inHouseS(x, z, 1.2) && !trees.some((t) => Math.hypot(t.x - x, t.z - z) < 2.5)) trees.push({ x, z, h: H(x, z), s: s * 0.8, kind, ry: x * 1.7 });
   const bushes = [];
-  for (const [x, z] of [[-54.6, -10.6], [-47.0, -18.9], [-41.8, -19.2], [-36.5, -6.5], [-33.0, 4.2], [-53.2, 6.8], [-48.6, 11.6], [-40.6, 13.8], [-27.6, -13.7], [-58.4, -1.8], [-26.5, 9.6]]) if (!inHouseS(x, z, 0.8)) bushes.push({ x, z, h: H(x, z), s: 0.9 + ((x * 7) % 1 + 1) % 1 * 0.4, ry: z });
+  for (const [x, z] of [[-54.6, -10.6], [-47.0, -18.9], [-41.8, -19.2], [-36.5, -6.5], [-33.0, 4.2], [-53.2, 6.8], CP1 ? [-49.5, 11.8] : [-48.6, 11.6], [-40.6, 13.8], [-27.6, -13.7], [-58.4, -1.8], [-26.5, 9.6]]) if (!inHouseS(x, z, 0.8)) bushes.push({ x, z, h: H(x, z), s: 0.9 + ((x * 7) % 1 + 1) % 1 * 0.4, ry: z });
   for (let i = 0; i < 600 && bushes.length < 120; i++) {
     const x = ISLAND.cx + (rand() - 0.5) * 190, z = ISLAND.cz + (rand() - 0.5) * 210;
     if (!okSpot(x, z, 2)) continue;
@@ -1413,8 +1462,9 @@ export function* buildWorldSteps(parentScene) {
         const im = new THREE.InstancedMesh(g, m, part.length);
         im.castShadow = shadow; im.receiveShadow = true;
         part.forEach(([t], j) => {
-          o.position.set(t.x, t.h - 0.08, t.z); o.rotation.set(0, t.ry, 0); o.scale.set(t.s * (CROWN[t.kind] ?? 1), t.s, t.s * (CROWN[t.kind] ?? 1)); o.updateMatrix();
-          im.setMatrixAt(j, o.matrix);
+          if (t.m) im.setMatrixAt(j, t.m);   // (STONE-1412: a ground piece laid on the slope, its own matrix)
+          else { o.position.set(t.x, t.h - 0.08, t.z); o.rotation.set(0, t.ry, 0); o.scale.set(t.s * (CROWN[t.kind] ?? 1), t.s, t.s * (CROWN[t.kind] ?? 1)); o.updateMatrix();
+          im.setMatrixAt(j, o.matrix); }
           if (cols) im.setColorAt(j, cols[j]);
         });
         im.computeBoundingSphere();
@@ -1438,7 +1488,11 @@ export function* buildWorldSteps(parentScene) {
     setLodDetail(q);
     W.detail = { treeNear: LOD_DETAIL.near, smallFar: LOD_DETAIL.smallFar, small: LOD_DETAIL.small };
     // fewer grass tufts and flowers: the instances are in random order, so the first part is an even thinning
-    for (const T of W.lodTiles) if (T.small) T.hi.count = Math.max(1, Math.round(T.n * LOD_DETAIL.small));
+    // (STONE-1412: the ground's relief, ORDER-154's pieces, none on Low: a preset that thins the grass draws none of it)
+    for (const T of W.lodTiles) if (T.small) T.hi.count = T.hi.userData.g1412 && LOD_DETAIL.small < 1 ? 0 : Math.max(1, Math.round(T.n * LOD_DETAIL.small));
+    W.terrain?.setGround1412?.(LOD_DETAIL.small >= 1);   // (STONE-1412: the ground's detail, not on Low; terrain.js)
+    setRelief1512(LOD_DETAIL.small >= 1);   // (STONE-1512: the islands' relief, not on Low; ground1512.js; the terrains' detail through the same uniform)
+    setRockDetail(LOD_DETAIL.small >= 1);   // (ROCKDEPTH-1612: the rocks' close relief, not on Low)
     for (const P of W.smallPools) P.dirty = true;
     fillPools();
     for (const T of W.lodTiles) if (!T.small) setLod(T, T.near);
@@ -1621,6 +1675,96 @@ export function* buildWorldSteps(parentScene) {
   const flowerMat = sway(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.7 }), 0.12);
   ['#ffd84a', '#ff6fa3', '#ffffff', '#b28cff', '#ff8a3d'].forEach((col, k) => mkInst(flowerGeometry(col), flowerMat, flowers.filter((f, i) => i % 5 === k), false, null, null, true));
 
+  // STONE-1412 (the owner, 14.12: "the grass and the earth look too flat"; stone1412.js): ORDER-154's ground pieces where
+  // the eye is: a lip of turf over the earth (pathEdge) wherever a path's earth meets the grass, found on the ground as
+  // drawn (the splat's earth share across the path, both sides), now and then a tuft clump on the grass behind it; cart
+  // ruts on the depot's cart road; pebble scatters on the paths' earth. Each kind one geometry on the kits' shared vertex-colour
+  // material, in the small pools as the grass (one draw per kind near Twinsen, its tiles only within the small-detail
+  // distance), none on Low. No collider: all of it is lower than a step. Its own random stream (the island's draws are
+  // unchanged); kept off everything the grass keeps off. W.ground1412: what was placed.
+  if (ST1412) {
+    const t1412 = performance.now();
+    const g154 = (name) => geo613(KEY154, name, { count: false });
+    // (the lip alone: R6 keeps the routes' edges calm, so the kit's grass fringe over the path is left out; a clump of a
+    //  low and a tall tuft stands on the grass behind the lip instead, 2.2 m and more from the path's line, as R6 asks)
+    const geoEdge = g154('pathEdge'), geoRuts = g154('cartRuts'), geoPeb = g154('pebblesA');
+    const geoTuft = (() => { const a = g154('grassTuftLow'), b = g154('grassTuftTall'); return a && b ? mergeGeos([[a, new THREE.Matrix4()], [b, new THREE.Matrix4().makeRotationY(2.1).setPosition(0.22, 0, -0.12)]], true) : null; })();
+    const R14 = rng(1412), wS = [0, 0, 0, 0, 0];
+    const earth = (x, z) => { const h = H(x, z); islandSplat(x, z, h, terrain.slopeAt(x, z), wS); const all = wS[0] + wS[1] + wS[2] + wS[3] + wS[4]; return all > 0.05 && wS[4] < 0.2 * all && wS[2] < 0.2 * all && wS[1] < 0.3 * all ? wS[3] / (wS[0] + wS[3] + 1e-6) : -1; };
+    const clear = (x, z, r) => { const h = H(x, z);
+      if (lifeClear(x, z) || isletClear(x, z) || zhClear(x, z, r) || blockDist(x, z) < r + 0.1 || climbClear(x, z, r) || gridPaveDist(x, z) < r + 0.3 || flatClear(x, z, r + 0.2) || lawnClear(x, z, r + 0.2) || onTownBand(x, z, h, r) || townPaveDist(x, z, h) < r + 0.2 || fenceDist(x, z) < r + 0.3) return false;
+      if (inNewHouse(x, z, r + 0.3) || isletSteep(x, z, 0.6) || keepClearNew(x, z, r - 0.6) || keepClear(x, z, r - 0.6) || doorLane(x, z, r)) return false;
+      return !physics.near(x, z).some((c) => c.enabled && c.top > h + 0.05 && physics._inside(c, x, z, r + 0.1));
+    };
+    // a piece's matrix: its x along a → b (scaled to their distance / len), laid on the ground across (`across` m either side)
+    const _X = new THREE.Vector3(), _Y = new THREE.Vector3(), _Z = new THREE.Vector3(), _P = new THREE.Vector3();
+    const lay = (ax, az, bx, bz, len, across, sy = 1) => {
+      const cx = (ax + bx) / 2, cz = (az + bz) / 2, L = Math.hypot(bx - ax, bz - az), tx = (bx - ax) / L, tz = (bz - az) / L;
+      const nx = -tz, nz = tx;   // (+z of the piece, the path's side: right of a → b seen from above, x × y)
+      _X.set(bx - ax, H(bx, bz) - H(ax, az), bz - az).normalize();
+      _Z.set(nx * 2 * across, H(cx + nx * across, cz + nz * across) - H(cx - nx * across, cz - nz * across), nz * 2 * across).normalize();
+      _Y.crossVectors(_Z, _X).normalize(); _Z.crossVectors(_X, _Y).normalize();
+      const m = new THREE.Matrix4().makeBasis(_X.multiplyScalar(L / len), _Y.multiplyScalar(sy), _Z);
+      m.setPosition(_P.set(cx, H(cx, cz) + 0.004, cz));
+      return { x: cx, z: cz, h: H(cx, cz) + 0.08, s: Math.max(1, L / len), ry: 0, m };
+    };
+    const edges = [], ruts = [], pebs = [], tufts = [], why = { edge: 0, noEdge: 0, kept: 0, ruts: 0, pebbles: 0, tufts: 0 };
+    for (const P of PATHS) for (let i = 0; i < P.length - 1; i++) {
+      const [ax, az] = P[i], [bx, bz] = P[i + 1], L = Math.hypot(bx - ax, bz - az), tx = (bx - ax) / L, tz = (bz - az) / L, nx = -tz, nz = tx;
+      // the edge's offset from the path's line at u m along, on side sd: earth inside, grass outside, a clean step between
+      const edgeAt = (u, sd) => {
+        const px = ax + tx * u, pz = az + tz * u;
+        if (earth(px, pz) < 0.6) return null;
+        for (let o = 0.3; o <= 3.4; o += 0.1) {
+          const e = earth(px + nx * sd * o, pz + nz * sd * o);
+          if (e < 0) return null;
+          if (e < 0.5) { const out = earth(px + nx * sd * (o + 0.35), pz + nz * sd * (o + 0.35)); return out >= 0 && out < 0.4 ? o - 0.05 : null; }
+        }
+        return null;
+      };
+      for (let u = 1.0; u + 0.75 <= L - 0.25; u += 1.5) for (const sd of [-1, 1]) {
+        const oA = edgeAt(u - 0.75, sd), oB = edgeAt(u + 0.75, sd);
+        if (oA == null || oB == null || Math.abs(oA - oB) > 0.8) { why.noEdge++; continue; }
+        // (the piece's ends on the edge; its +z, the path's side, toward the path: a → b runs with the path on its right)
+        const ex0 = ax + tx * (u - 0.75) + nx * sd * oA, ez0 = az + tz * (u - 0.75) + nz * sd * oA, ex1 = ax + tx * (u + 0.75) + nx * sd * oB, ez1 = az + tz * (u + 0.75) + nz * sd * oB;
+        const [qx, qz, rx, rz] = sd > 0 ? [ex1, ez1, ex0, ez0] : [ex0, ez0, ex1, ez1];
+        if (!clear((qx + rx) / 2, (qz + rz) / 2, 0.45) || !clear(qx, qz, 0.2) || !clear(rx, rz, 0.2)) { why.kept++; continue; }
+        edges.push(lay(qx, qz, rx, rz, 1.5, 0.3));
+        // (now and then a clump on the grass behind it)
+        if (R14() < 0.45) { const k = 0.6 + R14() * 0.9, w = (R14() - 0.5) * 1.2, ox = -nx * sd, oz = -nz * sd, x = (qx + rx) / 2 - ox * k + tx * w, z = (qz + rz) / 2 - oz * k + tz * w, a = R14() * 6.28;
+          if (pathDist(x, z) >= 2.2 && earth(x, z) >= 0 && earth(x, z) < 0.2 && clear(x, z, 0.3)) tufts.push(lay(x - Math.cos(a) * 0.2, z - Math.sin(a) * 0.2, x + Math.cos(a) * 0.2, z + Math.sin(a) * 0.2, 0.4, 0.25, 0.85 + R14() * 0.4)); }
+      }
+      // pebbles on the path's earth, now and then, off its middle
+      for (let u = 2 + R14() * 3; u < L - 1; u += 3.5 + R14() * 4) {
+        const o = (R14() - 0.5) * 2.2, x = ax + tx * u + nx * o, z = az + tz * u + nz * o, a = R14() * 6.28;
+        if (earth(x, z) < 0.65 || !clear(x, z, 0.3)) continue;
+        pebs.push(lay(x - Math.cos(a) * 0.2, z - Math.sin(a) * 0.2, x + Math.cos(a) * 0.2, z + Math.sin(a) * 0.2, 0.4, 0.2));
+      }
+    }
+    // the cart road through the depot (PATHS[2], the carts' way to the Wizard's lane): two ruts down its middle, in runs
+    { const P = PATHS[2];
+      for (let i = 0; i < P.length - 1; i++) {
+        const [ax, az] = P[i], [bx, bz] = P[i + 1], L = Math.hypot(bx - ax, bz - az), tx = (bx - ax) / L, tz = (bz - az) / L, nx = -tz, nz = tx;
+        for (let u = 1.2; u + 1 <= L - 0.8; u += 2) {
+          const x0 = ax + tx * (u - 1), z0 = az + tz * (u - 1), x1 = ax + tx * (u + 1), z1 = az + tz * (u + 1), cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
+          if ([[x0, z0], [x1, z1], [cx + nx * 0.8, cz + nz * 0.8], [cx - nx * 0.8, cz - nz * 0.8]].some(([x, z]) => earth(x, z) < 0.65) || !clear(cx, cz, 0.9)) continue;
+          ruts.push(lay(x0, z0, x1, z1, 2, 0.8, 0.55));   // (the berms half height: 8 cm, under a walker's ankle)
+        }
+      } }
+    // (STONE-1412: placed after OVERLAP-SWEEP's filters ran on the grass: these keep off the same places by `clear`)
+    // (the grass's own material, with a white instance colour: the pools share the grass pool's program, none more. Its
+    //  sway moves a vertex by its height above the piece's origin (max(position.y, 0)), so the tufts sway with the grass;
+    //  a lip, a rut or a stone is moved down in its geometry until no vertex is above its origin, and its matrix up by as
+    //  much: it stands where it stood, and holds still)
+    const white1412 = (c) => c.setRGB(1, 1, 1), mat1412 = grassMat, _T = new THREE.Matrix4();
+    const still = (geo, list) => { if (!geo) return geo; geo.computeBoundingBox(); const top = Math.max(0, geo.boundingBox.max.y);
+      for (const t of list) t.m.multiply(_T.makeTranslation(0, top, 0));
+      return geo.clone().translate(0, -top, 0); };
+    const put = (geo, list) => { if (!geo || !list.length) return 0; for (const im of mkInst(geo, mat1412, list, false, white1412, null, true)) im.userData.g1412 = true; return list.length; };
+    why.edge = EDGELIP ? 0 : put(still(geoEdge, edges), edges);   // (EDGELIP-1612: no lip) why.ruts = put(still(geoRuts, ruts), ruts); why.pebbles = put(still(geoPeb, pebs), pebs); why.tufts = put(geoTuft, tufts);
+    why.ms = +(performance.now() - t1412).toFixed(1);   // (its build time, for the cost table)
+    W.ground1412 = why;
+  }
   // tulip beds on the grass beside the paths and around town (dense, one colour per bed, as on LBA2's Citadel)
   const BED_COLS = ['#e8343a', '#ffd23a', '#3a6fe8', '#ff7ab0', '#f4f4f0'];
   const beds = BED_COLS.map(() => []);
@@ -1731,9 +1875,12 @@ export function* buildWorldSteps(parentScene) {
     W.lighthouse = { lampMat, beam, light, power: 0 };
     W.updaters.push((dt, t) => {
       const p = W.lighthouse.power, n = W.lighthouse.night || 0;   // (SKY-261: `night`, the lantern lit at night by sky261.js; 0 without it)
-      lampMat.emissiveIntensity = 0.05 + Math.max(p, n * 0.8) * 6;
+      // (CH1416-POLISH: `signal`, set by story/network.js once the lamp room's relay is lit: the lantern keeps the code's
+      //  count, three short flashes and a rest, seen from the yard at home. The lantern's glass and its own light only)
+      const sg = W.lighthouse.signal ? ((t % 4) < 1.8 && ((t % 4) % 0.6) < 0.34 ? 1 : 0.12) : 0;
+      lampMat.emissiveIntensity = 0.05 + Math.max(p, n * 0.8, sg * 0.9) * 6;
       beam.material.opacity = p * 0.22;
-      light.intensity = Math.max(p, n * 0.3) * 60;
+      light.intensity = Math.max(p, n * 0.3, sg * 0.3) * 60;
       beam.rotation.y = t * 0.8;
     });
     // sage's hut barrels (hidden flask)
@@ -1811,6 +1958,16 @@ export function* buildWorldSteps(parentScene) {
       W.stonesRisen = true;
       for (const s of W.stones) s.grp.visible = true;
       W.stones.forEach((s) => { s.c.enabled = true; s.t = instant ? 99 : -s.delay; });
+      // (CITADEL-POLISH-2: once risen, three pockets on the slope between two columns each held him (the stuck sweep in the
+      //  chapter 8 and 14 states: 40°, 59°, 69°). Each is closed by a boulder that is seen (CITADEL-POLISH-3: they were
+      //  unseen fills, an invisible wall in a visible gap): the island's own boulder (vegetation.js rockGeometry), stood
+      //  tall, across the two nooks' mouths, meeting the columns either side at an open angle, and a small one in the
+      //  third corner. Solid as the island's boulders are (block: not stood on). Built here, once, when the stones rise:
+      //  the columns are not solid before, and nothing stands there until then; they come up with the first stone)
+      if (CP2 && !W.stonePlugs) { const bm = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95 });
+        W.stonePlugs = [[-65.1, -25.47, 6.06, 1.0, 1], [-65.3, -28.6, 6.11, 1.1, 2], [-67.74, -24.62, 5.3, 0.42, 3]].map(([x, z, y0, r, v], i) => { const g = physics.groundAt(x, z, y0 + 0.6), y = (Number.isFinite(g) ? g : y0) - 0.18, sc = r / 1.1, h = sc * 1.7 * 0.87;
+          const m = new THREE.Mesh(rockGeometry(v), bm); m.name = 'stoneNookBoulder'; m.scale.set(sc, sc * 1.7, sc); m.rotation.y = 1.3 + i * 2.1; m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; scene.add(m);
+          const c = physics.add({ type: 'cyl', x, z, r, top: y + h, seeThrough: true, block: true, noStand: true }); c.mesh = m; c.y = y; c.h = h; return c; }); }
     };
     W.updaters.push((dt) => {
       if (!W.stonesRisen) return;
@@ -1821,6 +1978,7 @@ export function* buildWorldSteps(parentScene) {
         s.grp.position.y = y;
         s.c.top = y;
       }
+      if (W.stonePlugs && W.stones[0]) { const k = smoothstep(0, 1.4, W.stones[0].t); for (const c of W.stonePlugs) if (c.k !== k) { c.k = k; c.mesh.position.y = c.y - (1 - k) * (c.h + 0.3); } }
     });
 
     // ball target
@@ -1939,6 +2097,7 @@ function gridKerbs(W) {
   // (P149: what stopped each run, for the tests: W.kerbStops [x, z, why, collider])
   const stops = [];
   let why = '', by = null;
+  const bridgedAt = [];   // (STONE-1512: where a gap was laid through [x, z, m], for the tests)
   const ok = (x, z, nx, nz, ux = 0, uz = 0) => {
     why = ''; by = null;
     const h = H(x, z), parts = townPaveParts(x, z, h);
@@ -1965,7 +2124,10 @@ function gridKerbs(W) {
       const k = Math.max(1, Math.round(len / 0.55)), sl = len / k;
       for (let i = 0; i < k; i++) {
         const t = a * st + (i + 0.5) * sl, x = ax + ux * t, z = az + uz * t;
-        out.push([x, H(x, z), z, Math.atan2(ux, uz), sl - 0.01]);
+        // (STONE-1512, the owner's "loose, misaligned kerb stones": each stone laid along the ground's slope between its
+        //  ends and the joints closed to 2 mm, so the run reads as one kerb; ?stone1512=old: level stones, 1 cm joints)
+        if (ST1512) { const h0 = H(x - ux * sl / 2, z - uz * sl / 2), h1 = H(x + ux * sl / 2, z + uz * sl / 2); out.push([x, (h0 + h1) / 2, z, Math.atan2(ux, uz), sl - 0.002, Math.atan2(h1 - h0, sl)]); }
+        else out.push([x, H(x, z), z, Math.atan2(ux, uz), sl - 0.01]);
       }
       for (let i = a; i <= b; i++) lay(ax + ux * i * st, az + uz * i * st, ux, uz);
     };
@@ -1973,8 +2135,20 @@ function gridKerbs(W) {
     //  flush end's kerb after the street's side — is taken the last 0.1 m to it: it left a 13 cm notch in a straight kerb;
     //  not against a kerb across it, at a corner: the stones would overlap there)
     let prevWhy = '';
+    // (STONE-1512, the owner's "gaps" in the plots' kerb: a run broken for under 0.9 m where the plot beyond it dips or
+    //  pauses (not by a post, a hatch, a crossing kerb or the paving's own level) is laid on through; ?stone1512=old: the gap stays)
+    const bridged = new Set();
+    if (ST1512) {
+      let g0 = -1, soft = true, seen = false;
+      for (let i = 0; i <= n; i++) {
+        const x = ax + ux * i * st, z = az + uz * i * st, good = ok(x, z, nx, nz, ux, uz);
+        if (good) { if (g0 >= 0 && seen && soft && i - g0 <= 18) { bridgedAt.push([+(ax + ux * g0 * st).toFixed(2), +(az + uz * g0 * st).toFixed(2), +((i - g0) * st).toFixed(2)]); for (let k = g0; k < i; k++) bridged.add(k); } g0 = -1; seen = true; soft = true; continue; }
+        if (g0 < 0) g0 = i;
+        if (why || hatch(x, z) || Math.abs(H(x - nx * 0.3, z - nz * 0.3) - H(x, z)) > 0.06) soft = false;
+      }
+    }
     for (let i = 0; i <= n; i++) {
-      const good = ok(ax + ux * i * st, az + uz * i * st, nx, nz, ux, uz);
+      const good = bridged.has(i) || ok(ax + ux * i * st, az + uz * i * st, nx, nz, ux, uz);
       if (good && s0 < 0) s0 = prevWhy === 'laid' ? Math.max(0, i - 2) : i;
       if (!good && s0 >= 0) { run(s0, why === 'laid' ? Math.min(n, i + 1) : i - 1); s0 = -1; }
       if (!good && why === 'collider' && !(stops.length && stops[stops.length - 1][3] === by)) stops.push([ax + ux * i * st, az + uz * i * st, why, by]);
@@ -2009,7 +2183,8 @@ function gridKerbs(W) {
     line(B.x0 - e, B.z0 - o, 1, 0, W2, 0, -1); line(B.x0 - e, B.z1 + o, 1, 0, W2, 0, 1);
     line(B.x0 - o, B.z0 - e, 0, 1, D2, -1, 0); line(B.x1 + o, B.z0 - e, 0, 1, D2, 1, 0);
   }
-  W.lawnEdges = { ...(W.lawnEdges || {}), kerbs: out.length, streetKerbs: (W.kerbStones || []).length };
+  W.lawnEdges = { ...(W.lawnEdges || {}), kerbs: out.length, streetKerbs: (W.kerbStones || []).length, bridged1512: bridgedAt.length };
+  W.kerbBridged1512 = bridgedAt;
   W.kerbStops = stops.map(([x, z, w, c]) => ({ x: +x.toFixed(2), z: +z.toFixed(2), why: w, type: c?.type, cx: c?.x, cz: c?.z, r: c?.r ?? null, hw: c?.hw ?? null, hd: c?.hd ?? null, top: c ? +(c.top - H(x, z)).toFixed(2) : null, seeThrough: !!c?.seeThrough }));
   return out;
 }

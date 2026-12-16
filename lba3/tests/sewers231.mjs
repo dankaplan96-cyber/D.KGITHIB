@@ -83,7 +83,7 @@ const HALL = await ev(() => { const H = game.rooms.sewer.hall, Q = game.rooms.se
 r = await ev((G) => P.use(G.valve.x, G.valve.z, { near: 0.9, kind: 'swvalve' }), HALL);
 r = await ev(() => P.talk('fosse')); s = await said();
 let f = await flags();
-check("the valve eased; Fosse: the quiet day, then the job: the sluice wheel on the platform, the crank with two little pirates behind the gate, the chain and the key box on his office wall; his box key (INPUT)", f.sw_valve && f.sw_works && f.s231_job && f.s231_bkey && has(s, /quiet day/) && has(s, /railed platform/) && has(s, /two little pirates/) && has(s, /A \+ L/) && has(s, /it's chained/) && has(s, /box key/) && (await items()).includes('s231_bkey'), { f, s, items: await items() });
+check("the valve eased; Fosse: the quiet day, then the job: the sluice wheel on the platform, the crank with two little pirates behind the gate, the chain and the key box on his office wall; his box key (INPUT)", f.sw_valve && f.sw_works && f.s231_job && f.s231_bkey && has(s, /Quiet again/) && has(s, /railed platform/) && has(s, /two little pirates/) && has(s, /A \+ L/) && has(s, /it's chained/) && has(s, /box key/) && (await items()).includes('s231_bkey'), { f, s, items: await items() });
 r = await ev(() => game.story.journal?.() ?? null).catch(() => null);
 const jr = await ev(() => game.story.sewers.journal().map((l) => l.key));
 check('the journal: the job, the key box and the crank', jr.includes('s231_j_job') && jr.includes('s231_j_key') && jr.includes('s231_j_crank'), jr);
@@ -204,7 +204,7 @@ check('STAGED the latch knocked off first, before any crank or job (INPUT)', !r.
 r = await ev((C) => { P.enter('sewervault'); const u = P.use(C.x, C.z, { near: 0.8, kind: 's231crank' }); P.settle(); return { u: u.r }; }, CR); s = await said();
 check('STAGED the crank taken before Fosse gave the job: its own line, an item (INPUT)', has(s, /About right for a sluice wheel/) && (await items()).includes('s231_crank') && !(await flags()).s231_job, { r, s });
 r = await ev(() => { P.enter('sewer'); P.talk('fosse'); return P.settle(); }); s = await said();
-check('STAGED Fosse (padlock long off): the job now, no quiet-day lines again, the box key with it (INPUT)', has(s, /two little pirates/) && !has(s, /quiet day/) && has(s, /box key/) && (await flags()).s231_job && (await flags()).s231_bkey, s);
+check('STAGED Fosse (padlock long off): the job now, no quiet-day lines again, the box key with it (INPUT)', has(s, /two little pirates/) && !has(s, /Quiet again/) && has(s, /box key/) && (await flags()).s231_job && (await flags()).s231_bkey, s);
 // a save from before the key box, past the job (no box key): Fosse's next talk gives it
 await ev(() => { delete game.flags.s231_bkey; });
 r = await ev(() => { P.talk('fosse'); return P.settle(); }); s = await said();
@@ -216,7 +216,10 @@ check('STAGED the key box again (refilled from the flags): opened, the key and t
 r = await ev((H) => { P.use(H.x, H.z, { near: 1.0, kind: 'swhatch' }); P.settle(); P.go(H.x + 0.12, H.z + 0.1, { tol: 0.15 }); P.wait(0.2); P.tap('KeyE', 0.02); let k = 0; while (game.state !== 'cutscene' && k++ < 240) game.step(1 / 60); P.settle(); return game.room?.id; }, HATCH); await said();
 r = await ev((G) => { const u = P.use(G.wheel.x, G.wheel.z, { near: 0.8, kind: 's231wheel' }); P.wait(7); P.settle(); return { u: u.r, label: u.target?.label }; }, HALL); s = await said();
 check('STAGED unlocked, fitted and turned in one go, the latch already off: the water goes down (INPUT)', r.label === 'p_sw_unlock' && has(s, /chain's off/) && has(s, /It fits/) && has(s, /gate's going up/) && (await st()).low === true, { r, s });
-r = await ev((G) => { const h = game.hero; P.go(G.stairTop.x, G.stairTop.z, { tol: 0.4, maxT: 120 }); P.go(G.stairTop.x + 0.9, G.stairTop.z - 0.8, { tol: 0.3, maxT: 20 }); P.go(G.foot.x0 + 0.65, G.jet.z + 1.3, { tol: 0.3, maxT: 20 }); P.settle(); const H = game.rooms.sewer.s231; let k = 0; while (!(H.jetPhase(game.time) === 'rest' && (game.time % 4.4) < 0.3) && k++ < 600) game.step(1 / 30); P.go(G.locker.x, G.locker.z, { tol: 0.3, maxT: 20 }); P.tap('F3', 0.1); const c = h.coins; const u = P.use(G.locker.x, G.locker.z, { near: 0.5, kind: 's231locker' }); P.wait(0.8); P.settle(); P.tap('F1', 0.1); return { label: u.target?.label, kick: !!u.target?.kick, cup: !!game.flags.s231_cup, paid: h.coins - c }; }, HALL); s = await said();
+r = await ev((G) => { const h = game.hero; P.go(G.stairTop.x, G.stairTop.z, { tol: 0.4, maxT: 120 }); P.go(G.stairTop.x + 0.9, G.stairTop.z - 0.8, { tol: 0.3, maxT: 20 }); P.go(G.foot.x0 + 0.65, G.jet.z + 1.3, { tol: 0.3, maxT: 20 }); P.settle(); const H = game.rooms.sewer.s231; let k = 0; while (!(H.jetPhase(game.time) === 'rest' && (game.time % 4.4) < 0.3) && k++ < 600) { if (game.state === 'dialog') P.settle(); game.step(1 / 30); } const go = P.go(G.locker.x, G.locker.z, { tol: 0.3, maxT: 20 }).r; const atF3 = game.state; P.tap('F3', 0.1); const beh = h.behaviour; const c = h.coins; const u = P.use(G.locker.x, G.locker.z, { near: 0.5, kind: 's231locker' }); P.wait(0.8); P.settle(); P.tap('F1', 0.1); return { go, atF3, beh, label: u.target?.label, kick: !!u.target?.kick, cup: !!game.flags.s231_cup, paid: h.coins - c }; }, HALL); s = await said();
+// (CITADEL-POLISH-4: the staged save has no s231_hot, so the spurt's line opens again while he waits by it; the wait
+//  then stood still in the talk and F3 went into it (no behaviour change in a talk), and E only looked. A player reads
+//  the line first, then waits for the spurt's rest, as here; go/atF3/beh: how he got there and the state at F3)
 check('STAGED the locker by Aggressive\'s kick (F3, then E "Kick"): open, 20 kashes (INPUT)', r.label === 'p_kick' && r.cup && r.paid === 20, { r, s });
 // a save from before the chain, its crank already fitted (s231_fit, no s231_unlock): no chain, Turn offered
 r = await ev(() => { const f = game.flags; for (const n of Object.keys(f)) if (n.startsWith('s231_')) delete f[n]; Object.assign(f, { s231_job: true, s231_crank: true, s231_fit: true }); game.story.sewers.applyFlags(); return { chained: game.rooms.sewer.s231.chained, items: game.story.items().map((i) => i.id), j: game.story.sewers.journal().map((l) => l.key) }; });
@@ -269,7 +272,7 @@ r = await ev((H) => { let q = P.use(H.x, H.z, { near: 1.0, kind: 'swhatch' }); f
 check('?sewers231=old: the hall and the street have nothing of it (no R.s231, no ball target, no locker hit, no quest object, no key box)', r.room === 'sewer' && !r.s231 && r.targets === 0 && r.melee === 'undefined' && !r.q && !r.box, r);
 await said();
 r = await ev((G) => { P.use(G.valve.x, G.valve.z, { near: 0.9, kind: 'swvalve' }); P.talk('fosse'); return Object.keys(game.flags).filter((k) => k.startsWith('s231_')); }, HALL); s = await said();
-check('?sewers231=old: the valve, then Fosse\'s quiet day and padlock as before, no job, no s231_ flag', r.length === 0 && has(s, /quiet day/) && !has(s, /two little pirates/) && (await flags()).sw_works, { r, s });
+check('?sewers231=old: the valve, then Fosse\'s quiet day and padlock as before, no job, no s231_ flag', r.length === 0 && has(s, /Quiet again/) && !has(s, /two little pirates/) && (await flags()).sw_works, { r, s });
 await view('b1-hall-off');
 await views('off');
 

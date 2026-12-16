@@ -4,6 +4,13 @@ import { STR } from '../../i18n.js';
 
 Object.assign(STR.he, {
   w_sign_town: 'כיכר העיר · אי סיטדל',
+  // CITADEL-POLISH-1
+  w_plate_tavern: 'אצל לוק · פונדק',
+  w_plate_bazoo: 'החנות של מר באזו',
+  w_plate_pharmacy: 'בית המרקחת',
+  w_plate_cschool: 'בית הספר של סיטדל',
+  w_plate_ticket: 'משרד הנמל · כרטיסים למעבורת. איסוף המזוודות: רחוב הבאג, ליד הכיכר.',
+  w_plate_baggage: 'איסוף המזוודות · מטען המעבורת וחבילות מזיליך. כרטיסים: משרד הנמל ברציף.',
   w_sign_harbour: '← הנמל · מעבורת לאי המדברי',
   w_sign_quay: 'נמל סיטדל · לא לגעת ברשתות!',
   w_sign_lighthouse: '↑ המגדלור',

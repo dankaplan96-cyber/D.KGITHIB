@@ -26,6 +26,7 @@
 //     tape: show(b) the teleprinter's tape (one trace); sent(b) the SENT lamp
 //   buildSteamDrive({ group, col, W, H, updaters, x, z, tx, tz }) → R.pump's drive: { x, z, stack {x, y, z}, look {x, z},
 //     setHot(b), hot }
+import { DP3 } from './desertpolish3.js';   // (DESERT-POLISH-3: the wire box's post up to its shelf; ?desertpolish3=old)
 import * as THREE from 'three';
 import { mergeStatic } from '../engine/merge.js';
 import { touch } from './story/reach.js';
@@ -91,7 +92,9 @@ export function buildTestStand({ group, col, W, H, updaters, postY, bore }) {
   add(box(0.24, 0.13, 0.22), dark, SX - 0.33, Y + 1.07, SZ - 0.26);
   // the wire's box on its post, right of the cabinet, and its handset on the hook
   const WB = { x: SX - 0.35, z: SZ + 1.8 };   // (a step right of the cutoff: Dallan at it is not in the way of the lever)
-  add(cyl(0.04, 0.05, 0.86, 8), steel, WB.x, Y + 0.45, WB.z);
+  // (DESERT-POLISH-3: the post stopped 7.5 cm under the shelf it holds (its top Y + 0.88, the shelf's underside Y + 0.955):
+  //  the shelf hung in the air; now the post runs from inside the pad to the shelf's underside)
+  if (DP3) add(cyl(0.04, 0.05, 1.04, 8), steel, WB.x, Y + 0.44, WB.z); else add(cyl(0.04, 0.05, 0.86, 8), steel, WB.x, Y + 0.45, WB.z);
   add(box(0.6, 0.05, 0.72), steel, WB.x, Y + 0.98, WB.z);                 // (a writing shelf round it: the log, the handset; Dallan's hands rest on it)
   add(box(0.3, 0.22, 0.26), teal, WB.x + 0.1, Y + 1.11, WB.z);
   add(box(0.08, 0.06, 0.26), dark, WB.x - 0.06, Y + 1.25, WB.z, 0, 0, 0);

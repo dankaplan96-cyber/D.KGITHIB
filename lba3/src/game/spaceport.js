@@ -24,6 +24,7 @@
 //     board {x,z, read {x,z}} (the departures board on the west face; where it is read from the bridge), kiosk
 //     {x,z,ry} (on the shore), airside(x,z) (on the deck past the terminal?), saneSpot(at) (a spot of an older build
 //     inside the terminal's walls → before its door or its gate), group, ship (its Group) }
+import { CP2 } from './citadelpolish2.js';   // (CITADEL-POLISH-3: the deck's north-west lamp stands by the wall's end, its foot against the wall and 0.25 m from the rail; 0.4 m off the wall, 0.9 m short of the rail, it left a pocket that held him)
 import * as THREE from 'three';
 import * as P from './props.js';
 import { Kit, rbox, cyl, lathe, plane, torus, sphere, pipe, canvasTex, MAT, paintVC, tinted } from './props.js';
@@ -31,6 +32,7 @@ import { esmerShuttle } from './shuttle.js';
 import { occOf } from '../engine/occlude.js';
 import { mergeStatic } from '../engine/merge.js';
 import { SIGNS613 } from './signs613.js';
+import { CP1 } from './citadelpolish1.js';   // (CITADEL-POLISH-1: the trolley clear of the tool cart)
 import { armCols } from './signcol.js';   // (WORLD-SENSE P229: the signpost's arms)
 
 // the platform: east of the town over the bay (the shore is at x ≈ −26 at ground level 2.3 m)
@@ -277,7 +279,7 @@ export function buildSpaceport(root, physics, W) {
   { const m = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 1.2), new THREE.MeshStandardMaterial({ map: departuresTex(), emissive: '#ffffff', emissiveMap: departuresTex(), emissiveIntensity: 0.35, roughness: 0.75 }));
     m.position.set(fx(-1, 0.085), Y + 1.78, fz(-1, BU)); m.rotation.y = fry(-1); g.add(m); }
   const B = { x: T.x0, z: fz(-1, BU), read: { x: T.x0 - 0.55, z: BRIDGE.z - BRIDGE.hw - 0.25 } };
-  W.signs.push({ x: B.read.x, z: B.read.z, key: 'port_board' });
+  W.signs.push({ x: B.read.x, z: B.read.z, key: 'port_board', face: { x: B.x, z: B.z } });   // (face: SIGNREAD-1412, main.js)
   wall(T.x0, T.x1, T.z0, T.z1, Y + th + 0.3, { camSkip: true });
   // the play camera rises over the terminal and its dome rather than look through them, as LBA2's camera does over
   // scenery (VP-10, src/engine/occlude.js): the block to its roof slab, the dome by its lathe profile (no spire)
@@ -300,7 +302,9 @@ export function buildSpaceport(root, physics, W) {
   // --- by the pad's far side: luggage trolleys, cargo for the next flight, a hand cart and a crate stack
   put((kk) => P.luggageTrolley(kk, { seed: 1 }), 1.2, 34.6, 0.35);
   put((kk) => P.luggageTrolley(kk, { seed: 2, load: 2 }), 10.4, 34.4, -0.5);
-  put((kk) => P.luggageTrolley(kk, { seed: 5 }), 9.6, 47.6, 2.6);
+  // (CITADEL-POLISH-1: at (9.6, 47.6) it stood 0.6 m from the tool cart (PORT.tools, 8.9, 46.1), the two askew: a 58° slot
+  //  he was held in (HEAD-613's open note, 8.76, 47.07). 1.3 m further along the rail, the way between them his width and more)
+  if (CP1) put((kk) => P.luggageTrolley(kk, { seed: 5 }), 10.3, 48.7, 2.6); else put((kk) => P.luggageTrolley(kk, { seed: 5 }), 9.6, 47.6, 2.6);
   f.at(11.9, Y, 28.3, 0.1, () => { P.cargoCrate(f, { w: 1.0, h: 0.85, d: 1.0, color: '#3f6a8a' }); f.at(0, 0.85, 0, 0.2, () => P.cargoCrate(f, { w: 0.8, h: 0.7, d: 0.8, color: '#c8762f' })); });
   physics.add({ type: 'box', x: 11.9, z: 28.3, hw: 0.55, hd: 0.55, rot: 0.1, top: Y + 1.55, noStand: true });
   f.at(10.4, Y, 28.1, -0.2, () => P.crate(f, 0.7));
@@ -313,7 +317,7 @@ export function buildSpaceport(root, physics, W) {
   // --- flags on the deck's south edge, lamps along its edge (SPACEPORT-2: the two flags at the bridge's old entry
   //     onto the deck went with it: the terminal's door is the entry now)
   for (const x of [-4.5, 3.0]) put((kk) => P.flagPole(kk, { h: 4.6, color: '#7a52b0', color2: '#e8c040', len: 1.1 }), x, 53.25, 0, { low: false });
-  for (const [x, z] of [[-13.2, 32.8], [-13.2, 52.9], [-1, 53.2], [7.0, 53.2], [13.2, 32.5], [13.2, 43.8]]) put((kk) => P.globeLamp(kk, { h: 3.0 }), x, z, 0, { low: false });
+  for (const [x, z] of [CP2 ? [-13.33, 33.45] : [-13.2, 32.8], [-13.2, 52.9], [-1, 53.2], [7.0, 53.2], [13.2, 32.5], [13.2, 43.8]]) put((kk) => P.globeLamp(kk, { h: 3.0 }), x, z, 0, { low: false });
 
   // --- the sign post at the bridge's foot (SPACEPORT-2: the deck's own TOWN / SHUTTLE post went: the gate's sign says
   //     the way to town, through the terminal)

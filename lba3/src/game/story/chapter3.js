@@ -38,6 +38,7 @@ import { PX612 } from '../px612.js';   // (PX-612 #2: Zoé's signal in the light
 import { openCloseup, CLOSEUP_W2 } from '../closeup613.js';   // (CLOSEUP-613 wave 2: the three cooling valves enlarged; ?closeup613w2=old: a prompt each)
 import { paintWheel, CTRL_W1 } from '../closeup613w1.js';
 import '../closeup613w2.js';
+import { FLOW1512, FLOW1612 } from '../hint613.js';   // (FLOW-1512, FLOW-613 wave 7: the deep rooms' and the last act's Hints; ?flow1512=old; FLOW-1612: the valves' line)
 
 const ROOMS = { 'c3-shaft': 'c3shaft', 'c3-deep': 'c3deep', 'c3-gallery': 'c3gallery', 'c3-sendell': 'c3sendell', 'c3-core': 'c3core' };
 const CIRCUIT = { A: true, B: false, C: true }; // the diagram: A and C to the exchanger, B to the drain
@@ -571,6 +572,42 @@ export class Chapter3 extends ChapterBase {
     this.sh.applyRooms(); this.rl.applyRooms(); this.fd.applyRooms();
   }
 
+  // ---------------------------------------------------------------- the journal's Hint
+  // FLOW-1512 (FLOW-613 wave 7; the owner's rule G, PUZZLE-CLARITY.he.md: no room or device where the hint is empty): the
+  // deep installation's steps (the diagram, the hoisted stair, the steam over the catwalk, the three valves), the
+  // galleries' pillars and the last act's three (answer.js) had the generic hint: the open step and a star, and a
+  // solution only while a timed nudge's condition held. Each now has a reason, the place (marked), then the action. The
+  // shaft: the way on, not the crew's optional test receiver (rule K). The core's fight keeps its own (P258). ?flow1512=old
+  hint() {
+    if (!FLOW1512 || !this.isCur()) return null;
+    const f = this.f, g = this.game, room = g.room?.id, R = this.R;
+    const K = { k: g.hud?.key?.('interact') ?? 'E' }, B = { ball: g.hud?.key?.('ball') ?? 'F' };
+    const at = (p) => (p && Number.isFinite(p.x) ? { x: p.x, z: p.z } : null);
+    if (this.part === 2) return this.sh.hint1512?.() || null;
+    if (!f.c3_started || f.c3_sendell) return null;
+    if (room === 'c3shaft' && !f.c3_cooled) return { id: 'c3:shaft', dir: 'f1512_c3_shaft_dir', place: 'f1512_c3_shaft_pl', sol: null, mark: at(R.c3shaft?.exits?.find((e) => e.to === 'c3-deep')) };
+    if (room === 'c3deep' && !f.c3_cooled) {
+      const D = R.c3deep;
+      if (!f.c3_diagram) return { id: 'c3:diagram', dir: 'f1512_c3_diag_dir', place: 'f1512_c3_diag_pl', sol: ['f1512_c3_diag_sol', K], mark: at(D?.diagram) };
+      if (!f.c3_ladder) return { id: 'c3:ladder', dir: 'f1512_c3_ladder_dir', place: 'f1512_c3_ladder_pl', sol: ['f1512_c3_ladder_sol', B], mark: at(D?.ballSwitch) };
+      const sh = this.sh.hint1512?.(); if (sh) return sh;   // (the steam over the catwalk: her answer, the knocker)
+      const st = f.c3_valves || {}, wrong = (D?.valves || []).filter((v) => !!st[v.id] !== CIRCUIT[v.id]).sort((a, b) => (a.id === 'B' ? -1 : b.id === 'B' ? 1 : a.id < b.id ? -1 : 1));
+      return { id: 'c3:valves', dir: 'f1512_c3_valves_dir', place: 'f1512_c3_valves_pl', sol: ['f1512_c3_valves_sol', K], mark: at(wrong[0]) };
+    }
+    if (room === 'c3gallery' && !(f.c3_pillar0 && f.c3_pillar1 && f.c3_pillar2)) {
+      const G = R.c3gallery, direct = [0, 1].filter((i) => !f['c3_pillar' + i]);
+      if (direct.length) return { id: 'c3:pillars', dir: 'f1512_c3_pillar_dir', place: 'f1512_c3_pillar_pl', sol: ['f1512_c3_pillar_sol', B], mark: at(G?.pillars?.[direct[0]]) };
+      return { id: 'c3:mirror', dir: 'f1512_c3_mirror_dir', place: 'f1512_c3_mirror_pl', sol: ['f1512_c3_mirror_sol', B], mark: at(G?.stonePlate) };
+    }
+    // the hall's relay (relays.js H-1; its far door waits for it): once the hall's own puzzle is done, while no relay
+    // there sees both doors. The bracket is named only in the solution (no star: the brackets are the puzzle)
+    if ((room === 'c3deep' || room === 'c3gallery') && this.rl.open?.(room) && !this.rl.goodHere?.(room)) {
+      const deep = room === 'c3deep';
+      return { id: 'c3:relay:' + room, dir: 'f1512_rl_dir', place: deep ? 'f1512_rl_deep_pl' : 'f1512_rl_gal_pl', sol: [deep ? 'f1512_rl_deep_sol' : 'f1512_rl_gal_sol', K], mark: null };
+    }
+    return null;
+  }
+
   // ---------------------------------------------------------------- HUD
   objective() { const o = this.head613(this.objective0()); return o ? o + this.rl.sub() : o; }
   // OBJ-HEAD-613 O13 (The Shell): a place in each headline, and a star on the way on from the room he is in: the door
@@ -607,7 +644,7 @@ export class Chapter3 extends ChapterBase {
     if (!f.c3_started) return '';
     if (f.c3_sendell) return this.goal('c3_obj_core');
     if (f.c3_cooled) return this.goal(room === 'c3gallery' ? 'c3_obj_gallery' : 'c3_obj_deeper');
-    if (room === 'c3deep') return this.goal('c3_obj_cool') + this.sub(!!f.c3_diagram, 'c3_sub_diagram') + this.sub(!!f.c3_ladder, 'c3_sub_up');
+    if (room === 'c3deep') return this.goal('c3_obj_cool') + this.sub(!!f.c3_diagram, 'c3_sub_diagram') + this.sub(!!f.c3_ladder, 'c3_sub_up') + (FLOW1612 && f.c3_ladder ? this.sub(false, 'f1612_c3_sub_valves') : '');   // (FLOW-1612: the valves, the step the Hint names)
     return this.goal('c3_obj_shaft');
   }
   journal() {

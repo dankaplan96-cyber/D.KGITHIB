@@ -14,7 +14,8 @@ import * as THREE from 'three';
 import { ChapterBase } from './base.js';
 import '../text/ch6.js';
 import { PassThread } from './passline.js';
-import { FLOW613C } from '../hint613.js';   // (FLOW-613 wave 3)
+import { HP1 } from '../hamapolish1.js';   // (HAMA-POLISH-1: the trips' headlines name their riders; `?hamapolish1=old`)
+import { FLOW613C, FLOW1512 } from '../hint613.js';   // (FLOW-613 wave 3; wave 7, FLOW-1512: the winch's trips and the upper brake)
 
 const FIRST = ['lhar1', 'lhar2'], SECOND = ['yorna', 'pim', 'lhar3'];
 
@@ -275,6 +276,7 @@ export class Pass extends ChapterBase {
   // FLOW-613 (wave 3): the gorge's Hint (the tree, then the pole under it, then the ball); the rest: the generic one
   hint() {
     const f = this.f, g = this.game, M = this.game.regions?.built('hamalayi');
+    if (FLOW1512 && this.isCur()) { const ph = this.ps.hint1512?.(); if (ph) return ph; }
     if (!FLOW613C || !M?.gorge || !f.c6_started || f.c6_bridge) return null;
     const P = M.gorge.prop || M.gorge.tree;
     return { id: 'c6:gorge', dir: 'h613_c6_gorge_dir', place: 'h613_c6_gorge_pl', sol: ['h613_c6_gorge_sol', { ball: g.hud?.key?.('ball') ?? 'ball' }], mark: P ? { x: P.x, z: P.z } : null };
@@ -303,8 +305,10 @@ export class Pass extends ChapterBase {
     { const po = this.ps.objective6(); if (po) return po; }   // (CAMPAIGN-5: the trips between the kicks, the brake)
     if (f.c6_up) return this.goal('c6_obj_monastery');
     if (f.c6_trip2) return this.goal('c6_obj_up');
-    if (f.c6_trip1) return this.mitesLeft() > 0 ? this.goal('c6_obj_mites') : this.goal('c6_obj_trip2');
-    if (f.c6_liftReady) return f.c6_sword && !f.c6_rope ? this.goal('c6_obj_rope') : this.goal('c6_obj_trip1');
+    // (HAMA-POLISH-1: a game without the thread (a save from before it, past the first trip) named the riders nowhere; the
+    //  thread's own headlines (oh_ps_trip1/2) name them: the same riders, FIRST and SECOND above)
+    if (f.c6_trip1) return this.mitesLeft() > 0 ? this.goal('c6_obj_mites') : this.goal(HP1 ? 'hp_c6_trip2' : 'c6_obj_trip2');
+    if (f.c6_liftReady) return f.c6_sword && !f.c6_rope ? this.goal('c6_obj_rope') : this.goal(HP1 ? 'hp_c6_trip1' : 'c6_obj_trip1');
     if (f.c6_thawed) return this.goal('c6_obj_tell');
     if (f.c6_heat) return this.goal('c6_obj_thaw');
     if (f.c6_yorna) return this.goal('c6_obj_heat') + (f.c6_needFuse ? this.sub(!!f.c6_fuse, 'c6_sub_fuse') + (f.c6_kiteAsk ? this.sub(!!f.c6_kite, 'c6_sub_kite') : '') : '');

@@ -22,6 +22,7 @@ import { revealBeat, twoShot, solidAt } from './revealcam.js';
 import { PassThread } from './passline.js';
 import { VentRing, VENT_REACH } from './ventring.js';
 import { CH7_NEW } from '../ch7stage.js';
+import { FLOW1612 } from '../hint613.js';   // (FLOW-613 wave 8, FLOW-1612: the chapter's own Hint for each step)
 
 // (WC-1) the glider on the monks' slope for its departure film, from the monastery's gate, and where it is watched from
 // (on the terrace's lip east of the gate, clear of the rope lift's winch, nose south over the drop to Lhar; REV-HAM: on chapter
@@ -534,6 +535,35 @@ export class Observatory extends ChapterBase {
       for (const D of M.ventDiscs || []) if (!D.warm) D.setFree(!!(f['c7_free' + D.i] || f.c7_vent || oldReady));
     });
   }
+  // FLOW-1612 (FLOW-613 wave 8; the owner's rule G, PUZZLE-CLARITY.he.md): every step of the chapter had the generic hint,
+  // with a solution only while a timed nudge held (the ring, the discs). Each step: a reason, the place (marked), then the
+  // exact action. The mirrors: all four start the wrong way, so the solution is to turn each once. The discs' old stage
+  // (?ch7stage=old) keeps the generic hint. ?flow1612=old
+  hint() {
+    if (!FLOW1612 || !this.isCur() || !this.f.c7_started) return null;
+    const f = this.f, g = this.game, r = this.room(), M = g.regions?.built('hamalayi'), O = g.regions?.built('obsv');
+    const K = { k: g.hud?.key?.('interact') ?? 'E' }, B = { ball: g.hud?.key?.('ball') ?? 'F' };
+    const at = (p) => (p && Number.isFinite(p.x) ? { x: p.x, z: p.z } : null), out = r === 'hamalayi';
+    const row = (id, mark, vars = K) => ({ id: 'c7:' + id, dir: 'f1612_c7_' + id + '_dir', place: 'f1612_c7_' + id + '_pl', sol: ['f1612_c7_' + id + '_sol', vars], mark });
+    const R = this.roof, keeper = this.npc('keeper');
+    // (THE SECOND SHIFT: the shutter, then Sefa in to his mirrors; a save from before meets him inside)
+    if (R.outside() && f.rf_shut) return row('shutter', out ? at(M?.shutter) : null, { ...K, l: g.hud?.key?.('left') ?? '←' });
+    if (R.outside() && r === 'obsv') return row('sefa', null);   // (in the dome first: he is out at his shutter)
+    if (R.outside() || (!f.c7_keeper && r !== 'obsv' && !f.rf_roof)) return row('ridge', out ? at(M?.observatory?.door) : null);
+    if (!f.c7_keeper) return r === 'obsv' ? row('keeper', keeper?.present ? at(keeper.pos) : null) : row('in', out ? at(M?.observatory?.door) : null);
+    if (!f.c7_lit) return f.c7_ice ? row('mirrors', r === 'obsv' ? at(O?.mirrors?.[0]) : null) : row('ice', r === 'obsv' ? at(O?.ice) : null, B);
+    if (f.c7_sendell && !f.c7_scope) {
+      const inO = r === 'obsv', T = O?.telescope;
+      if (this.ps.open7) return row(this.ps.followed ? 'read' : 'set', inO ? at(T) : null);
+      return row('scope', inO ? at(T) : out ? at(M?.observatory?.door) : null);
+    }
+    if (f.c7_scope && !f.c7_droneDown) return row('drone', out ? at(M?.vent) : null, B);
+    if (f.c7_droneDown && !f.c7_vent) return CH7_NEW ? row(f.c7_sealSeen ? 'ring' : 'seal', out ? at(M?.vent) : null) : null;
+    if (f.c7_vent) return row('home', out ? at(M?.monastery?.gate) : null);
+    return null;
+  }
+  // (the nudges the Hint above gives itself: the generic hint of another step never borrows them)
+  get hintNudges() { return FLOW1612 ? ['c7r_watch', 'c7r_arrow', 'c7_steam', 'c7_ice'] : []; }
   // GUIDE: the dome, the vent, the monastery's gate on the Hamalayi's map (base.js star)
   markers() {
     const f = this.f, M = this.game.regions?.built('hamalayi');

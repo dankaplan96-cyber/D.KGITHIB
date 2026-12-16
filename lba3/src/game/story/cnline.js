@@ -29,6 +29,7 @@ import { handTo } from './reach.js';
 import '../text/cnline.js';
 import { PX612 } from '../px612.js';   // (PX-612 #4: radio or not by whether Baldino is really there)
 import { CH1718 } from '../ch1718.js';   // (CH17-ENTRY: Amaru's line after the vote)
+import { FLOW1612 } from '../hint613.js';   // (FLOW-613 wave 8: the thread's own Hint for each step)
 
 export class CouncilThread {
   constructor(ch) { this.ch = ch; this.game = ch.game; this.story = ch.story; this.busy = false; this.later = []; }
@@ -115,6 +116,41 @@ export class CouncilThread {
     if (f.c9_vote && !f.cn_stop) return ch.stars(Z.platform.console);
     if (f.c9_heard && !f.c9_plans && f.cn_closed && !f.cn_kell) return f.cn_kellAsk ? ch.stars(L.deck) : ch.stars(ch.starNpc('zl_kell') || L.spots.kell);
     if (f.c9_heard && !f.c9_plans && f.cn_kell === true && this.room() === 'zeelich') return ch.stars(L.hutFront);
+    return null;
+  }
+  // FLOW-1612 (FLOW-613 wave 8; council.js hint() asks first): the thread's steps had the generic hint (the open step, a
+  // star, no solution: rule G). Each: a reason, the place (marked where he is in its area), then the action. The archive's
+  // BORE cabinet (with the thread or without it): the key on the archivist's desk once it was found locked. Brum's trip
+  // runs by itself once shown (no step of his). ?flow1612=old
+  hint1612() {
+    const f = this.f, g = this.game, r = this.room(), ch = this.ch;
+    if (!FLOW1612 || !this.cur()) return null;
+    const K = { k: g.hud?.key?.('interact') ?? 'E' }, at = (p) => (p && Number.isFinite(p.x) ? { x: p.x, z: p.z } : null);
+    const Z = this.Z, L = Z?.lift, inZ = r === 'zeelich';
+    const row = (id, mark) => ({ id: 'cn:' + id, dir: 'f1612_cn_' + id + '_dir', place: 'f1612_cn_' + id + '_pl', sol: ['f1612_cn_' + id + '_sol', K], mark });
+    // the archive itself: the BORE cabinet, its key, the drawer (the council's own step too, without the thread)
+    if (f.c9_heard && !f.c9_plans && r === 'archive' && !f.cn_drawer) {
+      const A = g.regions?.built?.('archive');
+      if (f.c9_locked && !f.c9_key) return row('key', at(A?.keys));
+      return row('cab', at(A?.cabinets?.find((c) => c.label === 'BORE')));
+    }
+    if (!this.on) return null;
+    if (f.cn_lane && f.cn_bv && !f.cn_brumShow) return row('brum', inZ ? at(L?.handle) : null);
+    if (f.cn_iso && !f.cn_lane) return row('lane', inZ ? at(L?.isoAt) : null);
+    if (f.cn_stop && !f.cn_iso) {
+      if (!f.cn_isoGot) return row('bench', inZ ? at(Z?.workshopDoor) : null);
+      const T = r === 'workshop' ? this.Wk?.terminals : null;
+      return row('iso', at(T?.[f.cn_isoA ? 'B' : 'A']));
+    }
+    if (f.c9_vote && !f.cn_stop) return row('stop', inZ ? at(Z?.platform?.stop) : null);
+    if (f.c9_heard && !f.c9_plans) {
+      if (f.cn_drawer && !f.cn_log) return r === 'archive' ? row('compare', at(g.regions?.built?.('archive')?.drawer)) : null;
+      if (f.cn_kell === true && inZ) return row('door', at(L?.service));
+      if (f.cn_kell) return null;
+      if (!f.cn_closed) return row('order', r === 'upper' ? at(g.regions?.built?.('upper')?.order) : null);
+      if (!f.cn_kellAsk) { const n = ch.npc('zl_kell'); return row('kell', inZ ? (n?.present ? at(n.pos) : at(L?.spots?.kell)) : null); }
+      return row('ride', inZ ? at(L?.deck) : null);
+    }
     return null;
   }
   journal() {

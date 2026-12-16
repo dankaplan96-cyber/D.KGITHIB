@@ -102,3 +102,78 @@ by each vertex's lightness), Knartas below the gunwale (keepAbove 0.8). Ballastr
 teal, ochre, purple again. No model swapped.
 
 Not done: no full gar613 or stuck-sweep; no place-scan entry for the shop post's new spot; no play test.
+
+## Part 3: HEAD-SPREAD (registry 357, `?headspread=old`)
+
+The stops parts 1-2 left open, the worst ones never scanned, and the placement paths that never passed `setRound`.
+Evidence: automated runtime only (SwiftShader). No play, no visual review in a real browser.
+
+**Change.** `src/game/head613.js`: `HEADSPREAD` (on by default; `?headspread=old` gives back part 2's behaviour), a second
+table `SPREAD` in the same frame as FIX (`b` back, `s` right, `t` turned; on a stop FIX has, it comes after FIX's change),
+and two hooks for the paths that skip `setRound`: `headSpot(who, key, s, ok)` (`roomlife.js` castStops and
+StoryRounds.stops, `story/isleslife.js` and `story/hamlife.js` spotIn; `ok` is the path's own test of a place, a moved
+place that fails it is not taken) and `headMark(who, p, chapter)` (`story/index.js` refreshCast: a moved copy of the
+chapter's place, keyed `who@chapter:anim` near a point; the table `MARKS` is empty: no mark was fixed). No body, size,
+head, hair, prop, collider or head-guard threshold changed. Zett's entry also names his work at the moved spot (`reach`
+for `tinker`: `anim`, read by isleslife's track). A round's stop of the table gets `noStep`: played, a single frame
+with the thing out of reach started the walker's last step up to it (walkers.js stepTick), which the stop then kept for
+good and which put the head back where it was (Mr Bazoo, Bzzra, the second tender in the first runs); every entry kept
+is in reach as it stands, checked as the game plays it.
+
+**Measuring.** `tests/head-spread.mjs`: each named case posed at the stop the game gives (gar613's way, with its step in
+when the pose stands down), and for a round's stop also played as the game plays it (put on the stop as it arrives, the
+game stepped 4 s with the hero by), new against `?headspread=old`. Each pose is found afresh (the hands' layer's kept plans
+let go), so one case's answer does not hang on the one before. A one-off action (setDown, pickup, reachHigh) is judged in
+its middle, where its hand is on the thing (its "held" from 1 s, as gar613 has it, is its way back; the "hands 40-45 cm
+off" in part 1's table was the hand at rest after the action). `tests/gar613.mjs` takes `HEADSPREAD=old` and is the
+referee for every entry kept.
+
+**Results** (`tests/head-spread.mjs`, new against `?headspread=old`; cm the head past a drawn surface: "pose" held once
+the pose is in, "played" held from 1.5 s after the arrival, then the deepest frame; moved: the stop, m / rad).
+
+| Case | Real? | Pose held | Deepest (pose) | Played held, deepest | Moved | Kept |
+|---|---|---|---|---|---|---|
+| Mr Bazoo `baz_back` (reach, fruit table) | yes | 39.2 | 44.0 | 39.8, 44.7 | - | open: the one stop that clears it (0.30 m / 0.45) is at the edge of reach: as played he reached in one run (hand 3.8 cm) and stood down in the next |
+| Mr Bazoo `baz_goods`, `baz_pack`, `baz_crates` (setDown) | yes | 76-78, 57 (action's middle) | same | 29-42, 0, 149 | - | open: the pose |
+| Rollo `rollo_ask` (the way in) | yes | 0 -> 0 | 72.9 -> 0.0-0.9 | 0 -> 0, 65-88 -> 0.0-0.8 (two runs) | 0.50 / 0.15 | fixed |
+| Zett, the Orchard's press house | yes (60.8, not 100.7) | 60.8 -> 0.0 | 60.8 -> 0.0 | (a story track: no round) | 0.54 / 0.30 | fixed |
+| Delve `m2_mine` (kneel, the mine face) | yes | 71.5 -> 0.0 | 95.5 -> 0.0 | 75.7 -> 0.0, 97.4 -> 0.0 (the mate on its own stop) | 0.36 / 0.30 | fixed |
+| Bzzra `bz_great` (tinker, the great hive) | yes | 42.2 | 44.9 | 40.0 | - | open |
+| Bzzra `bz_hive` (kneel) | yes | 56.6 -> 0.6 | 56.6 -> 16.7 | 51.3 -> 1.5, 51.4 -> 16.4 | 0.42 / 0.45 | fixed (deepest on the way down) |
+| first tender `t1_bed` | yes | 54.4 -> 0.0 | 54.4 -> 1.0 | 42.0 -> 0.0, 42.0 -> 0.8 | 0.30 / 0.45 | fixed |
+| second tender `t2_bed` | yes | 54.7 -> 0.0 | 54.7 -> 0.0 | 54.7 -> 0.0, 54.7 -> 0.0 | 0.20 / 0.45 | fixed |
+| tenders at the hives `t1_hive`, `t2_hive`, `t2_hive2` | yes | 58.0, 56.2, 55.3 | same | same | - | open |
+| the flier `fl_stall` (setDown; found by the sweep) | yes | 44.1 | 44.1 | 9.2 | - | open: the pose |
+| Yorna at the telescope's lever (chapter 10) | yes (70-72, not 106.5) | 70-72 | 74.1 | (a story mark) | - | open |
+
+Open, and why: Mr Bazoo's reach to the fruit table (above); Mr Bazoo's and the flier's setDown bends the trunk into the table at every stop within 0.45 m and
+0.45 rad (the pose, for the animation owner); the hives: no stop within 0.75 m back, 0.45 m aside and 0.45 rad clears
+the face with the hands on the hive, or the ones that do are out of reach as played (the step up puts the face back);
+Yorna: a 1 m post stands 0.13 m before her at the lever and only a 0.85 m move clears it, on a story mark a scene
+hangs off (`MARKS` is there for it, empty). The paths `roomlife.js` castStops / StoryRounds.stops and
+`story/hamlife.js` spotIn carry the hook with no entry: none of their people was among the cases (gar613 swept states 0
+and 5 only; the wider sweep over states 7-30 was not run).
+
+Delve's case: his mate's stop at the mine face (`m1_mine`) lies 0.65 m from his once both are at arm's length from the
+face; when both are there they shove apart (walkers.js separate) and his kneel went into the slope wherever he was
+shoved. His entry stands him aside from the mate's spot; it is played with the mate put on its own stop (`pin`).
+
+**Runs** (automated runtime only, SwiftShader; new / `?headspread=old`): head-spread 57 checks, all pass with Mr Bazoo's `baz_back` left open (the table above; the moved stops also walked
+to from the round's stop before: arrived, no stuck note, no replan); gar613
+STATES=0 bazoo,ticket and STATES=5 the islands (`ONLY` those scenes), each against its `HEADSPREAD=old` run: PASS 3/3 both (pose only: no case
+deeper than old, none newly stood down; fixed there: Rollo; Delve, the two beds; Zett's goes from 60.8 to under 2 cm); walkers 38/0 / 37/1
+(the old run's one fail, "nobody pushes him", passed and failed in both modes across runs); purposes 23/0 / 23/0;
+interact-pick 22/0 / 22/0; feedback-guard CHAPTERS=1,4 20/0 / 20/0 (these four new runs before Delve's last entry and
+headSpot's noStep; guard chapter 4 rerun after them: 13/0); gar613 default (Citadel, states 0 and 2) 32/4 in both modes, the same four (Garrick's draw, Tobb's coil
+stood down); module-parse PASS; dialogue-check PASS.
+
+**Picture.** `captures/head-spread/sheet.jpg` (`tools/head-spread-sheet.py` over `SHOTS=` of the test): old left, new
+right, each fixed person at their thing (a round's stop 3 s into the played run, else the pose's middle), and two open
+ones. Whatever stands between the camera and the head or the body's middle is hidden for the picture (the first bed's
+flowers in its old frame). SwiftShader frames, looked at here; not a real browser.
+
+**Not done.** The moved stops walked to only from the round's stop before (not a whole round, not round other walkers); the
+wider gar613 sweep (states 7-30); Yorna and the setDown cases (above); the picture sheet is SwiftShader frames only, not
+seen in a real browser or played. Other island-room people standing on the floor's last-resort spot (Zett's cause) were
+not scanned beyond gar613's state 5. The named 100.7 cm (Zett) and 106.5 cm (Yorna) were not reproduced (state 5 and
+state 30 here: 60.8 and 70-72). A one-off action on an unchanged stop spreads run to run (`baz_goods` played 29-42 cm).

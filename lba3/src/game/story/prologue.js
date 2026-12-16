@@ -42,8 +42,10 @@ import '../text/objhead613.js';
 // MAGIC-3 (docs/lba-maturity/MAGIC-613-BUILD.md): a word from home in chapters 12, 13, 15 and 16: Zoé's and Arthur's
 // idle_<id>_<chapter> lines (text/common.js) for those chapters; `?magic613c=old`: "Hello, Twinsen." there, as before
 const MAGIC613C = typeof location === 'undefined' || !/[?&]magic613c=old\b/.test(location.search);
+const SNEAKLOOK = typeof location === 'undefined' || !/[?&]sneaklook=old\b/.test(location.search);   // (SNEAKLOOK-1612: overheard, the kids face each other)
 const HOME613 = new Set(['idle_zoe_balances', 'idle_arthur_balances', 'idle_zoe_survey', 'idle_arthur_survey', 'idle_zoe_shell', 'idle_arthur_shell', 'idle_zoe_core', 'idle_arthur_core']);
 import { DOORS613, offer613 } from '../doors613.js';   // (DOORS-613: the doors that said nothing; ?doors613=old)
+import { CP1 } from '../citadelpolish1.js';   // (CITADEL-POLISH-1: Tim and Lulu off the square's ring of steps)
 import { P117, geo117 } from '../props117.js';   // (ORDER-117: the bell's post and the bell rebuilt in Blender; ?props117=old: before)
 // GLEB-299 (the user, 2.12: no character falls back to Twinsunian): Doran's snore has no English file (not words), so it was
 // voiced as Twinsunian; now it is read in the box, unvoiced, as narration. `?gleb299=old`: as before
@@ -126,6 +128,10 @@ export class Prologue extends ChapterBase {
     const W = this.game.world, R = this.game.rooms;
     const well = W.well;
     const kids = { x: V.x - 7, z: V.z + 8 };
+    // (CITADEL-POLISH-1: Lulu stood 1.3 m east of Tim, on the square's lower ring step (its top 0.22 m over the street):
+    //  her feet were in the stone. She stands south-east of him now, on the street beside the ring, the two still 1.3 m
+    //  apart and face to face. ?citadelpolish1=old: as it was)
+    const lulu = CP1 ? { x: kids.x + 0.55, z: kids.z + 1.18 } : { x: kids.x + 1.3, z: kids.z }, kidsA = Math.atan2(lulu.x - kids.x, lulu.z - kids.z);
     return [
       { id: 'zoe', name: 'n_zoe', char: 'zoe', color: '#ffb0d0', ...R.house.npcSpots.zoe, angle: R.house.npcSpots.zoe.a, look: { tunic: '#3f9a6a', robe: '#3f9a6a', hair: '#8a3a1a', ponytail: true, skin: '#f0c49b' } },
       // (ARTHUR-12: twelve; his model and size are LOOKS.arthur's — `look` is only the fallback palette — and his own
@@ -136,8 +142,8 @@ export class Prologue extends ChapterBase {
       { id: 'pippa', name: 'n_pippa', char: 'pippa', color: '#ffb070', x: W.stall.x, z: W.stall.z, angle: W.stall.a, look: { tunic: '#e58a3a', pants: '#6a4a8a', ears: '#f4e9dc', apron: '#ffffff', skin: '#f4e9dc', hair: '#f4e9dc' } },
       { id: 'doran', name: 'n_doran', char: 'doran', color: '#8fd3ff', x: W.pierStart.x, z: W.pierStart.z + 2.2, angle: Math.PI, look: { tunic: '#2f8a6a', pants: '#3a4a6a', hat: '#d8b94a', trunk: true, skin: '#8fa3b8', hair: '#8fa3b8', scale: 1.15 }, anim: 'doze' },
       { id: 'xil', name: 'n_xil', char: 'xil', color: '#9fffc8', x: W.pierEnd.x + pierOff(3.1, -0.65).x, z: W.pierEnd.z + pierOff(3.1, -0.65).z, angle: pierAng(Math.PI / 2 + 0.3), look: { tunic: '#6a3a9a', robe: '#6a3a9a', skin: '#7fc8a8', hair: '#7fc8a8', scale: 1.12 } },
-      { id: 'tim', name: 'n_tim', char: 'tim', color: '#ffd27a', x: kids.x, z: kids.z, angle: Math.PI / 2, look: { tunic: '#e0c03a', pants: '#3a5a9a', scale: 0.7, hair: '#c06a2a' }, anim: 'talk' },
-      { id: 'lulu', name: 'n_lulu', char: 'lulu', color: '#ff9ad0', x: kids.x + 1.3, z: kids.z, angle: -Math.PI / 2, look: { tunic: '#e05a9a', robe: '#e05a9a', scale: 0.66, hair: '#2a1a10' } },
+      { id: 'tim', name: 'n_tim', char: 'tim', color: '#ffd27a', x: kids.x, z: kids.z, angle: kidsA, look: { tunic: '#e0c03a', pants: '#3a5a9a', scale: 0.7, hair: '#c06a2a' }, anim: 'talk' },
+      { id: 'lulu', name: 'n_lulu', char: 'lulu', color: '#ff9ad0', x: lulu.x, z: lulu.z, angle: kidsA + Math.PI, look: { tunic: '#e05a9a', robe: '#e05a9a', scale: 0.66, hair: '#2a1a10' } },
       // Joe the Elf, Twinsen's old friend from LBA2, by the square (he only chats: baseTalk's idle_joe lines)
       { id: 'joe', name: 'n_joe', char: 'joe', color: '#9fe89a', x: V.x + 6.5, z: V.z - 7.5, angle: -2.4 },
       // LBA1's Spheros, back on Citadel (looks sphero1/sphero2): Pom by the square, Madam Rondo with her poodle
@@ -1278,6 +1284,8 @@ export class Prologue extends ChapterBase {
       if (d >= 3.6) this._sneakOut = true;   // (SNEAK-613: Discreet before he is in reach)
       if (tim && d < 3.6 && (!SNEAK613 || this._sneakOut)) {
         f.overheard = true;
+        // (SNEAKLOOK-1612: overheard, the two talk to each other, not to Twinsen: each speaker faces the other)
+        if (SNEAKLOOK) { const lu = this.speaker('lulu'); if (lu) { lu.listenTo = tim; tim.listenTo = lu; } }
         this.chain([['lulu', 'pr_lulu_2'], ['tim', 'pr_tim_2a'], ['tim', 'pr_tim_2b'], ['lulu', 'pr_lulu_3']], () => g.updateObjective());
         return;
       }

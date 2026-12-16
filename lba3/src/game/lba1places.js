@@ -16,7 +16,8 @@
 //            after it are merged into it: one optional room, one chest)
 // Doors and exits are open in every chapter (src/game/story/index.js via lba1Doors / lba1Exit).
 import * as THREE from 'three';
-import { stepMat as calmStep } from '../engine/textures.js';   // (P139a: ?fortstairs=calm)
+import { stepMat as calmStep, textures } from '../engine/textures.js';
+import { ST1412, TONE1412 } from './stone1412.js';   // (STONE-1412: the climb's walls in the town's wall stone)   // (P139a: ?fortstairs=calm)
 import { buildLba1Room, hasLba1Room } from './lba1room.js';
 import { Kit, M as cachedMat } from './props.js';
 import { streetDist } from './town.js';
@@ -746,7 +747,10 @@ function asylumSteps(scene, physics) {
   const T = (x, z) => physics.terrain.heightAt(x, z);
   const g = new THREE.Group(); g.name = 'asylum-climb'; scene.add(g);
   const k = new Kit(g);
-  const M = { tread: stepMat(false), riser: stepMat(true), wall: MAT.stone('grey', 2), cap: MAT.plaster('#e2dccf'), iron: MAT.paint('#2a9a8a', 0.4) };
+  // (STONE-1412: the climb's cheeks and retaining walls in the town's one wall stone, the promenade's, lifted in shade
+  //  as it is, not the near-black grey blocks; ?stone1412=old)
+  const wall = ST1412 ? cachedMat('climbWall1412', () => { const t = textures().fortStone, m = new THREE.MeshStandardMaterial({ map: t, color: TONE1412.wall, roughness: 0.88, emissive: TONE1412.wallShade, emissiveMap: t }); m.userData.tile = 3.2; return m; }) : MAT.stone('grey', 2);
+  const M = { tread: stepMat(false), riser: stepMat(true), wall, cap: MAT.plaster('#e2dccf'), iron: MAT.paint('#2a9a8a', 0.4) };
   const yt = climbFlight(k, M, physics, T);
   climbRampWall(k, M, physics, T);
   climbShelfWall(k, M, physics, T);

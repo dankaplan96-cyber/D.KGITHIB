@@ -105,10 +105,11 @@ const stage = (flags, room) => ev(async ({ B, room }) => {
   G.save(false);
   return localStorage.getItem('lba3_save_v1');
 }, { B: flags, room });
-const reopen = async (save, q = '?nocine') => { if (save) await ev((v) => localStorage.setItem('lba3_save_v1', v), save); await open(page, q); await helpers(); const L = await load(); return L; };
+const XQ = process.env.QUERY ? '&' + process.env.QUERY : '';   // (QUERY=ch1718polish=old: an A/B of one fix's switch)
+const reopen = async (save, q = '?nocine' + XQ) => { if (save) await ev((v) => localStorage.setItem('lba3_save_v1', v), save); await open(page, q); await helpers(); const L = await load(); return L; };
 
 // ---------------------------------------------------------------- 0. the hall after the heat, no Jory
-await open(page, '?nocine');
+await open(page, '?nocine' + XQ);
 await menu(page, 'new');
 await page.waitForFunction(() => game.state === 'play' || game.state === 'dialog', null, { timeout: 300000 });
 await helpers();

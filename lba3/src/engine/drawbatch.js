@@ -102,7 +102,9 @@ function eligible(o, root) {
   if (!m || !g?.attributes?.position || m.transparent || m.depthWrite === false || m.userData?.noBatch) return false;
   // (a shader of the game's own may read the object-space position — the foliage sway does: a batch's vertices are in
   //  the area's space; merge.js's twins only move roughness/metalness into the vertices, so they may)
-  if (m.isShaderMaterial || ((m.onBeforeCompile !== THREE.Material.prototype.onBeforeCompile || m.customProgramCacheKey !== THREE.Material.prototype.customProgramCacheKey) && !m.userData?.twin)) return false;
+  //  (userData.batchSafe: a builder's word that its own shader reads world space only (modelMatrix · position), which a
+  //  batch keeps: ROCKDEPTH-1612's rocks)
+  if (m.isShaderMaterial || ((m.onBeforeCompile !== THREE.Material.prototype.onBeforeCompile || m.customProgramCacheKey !== THREE.Material.prototype.customProgramCacheKey) && !m.userData?.twin && !m.userData?.batchSafe)) return false;
   if (g.attributes.tangent || (g.morphAttributes && Object.keys(g.morphAttributes).length) || g.drawRange.start !== 0 || g.drawRange.count !== Infinity) return false;
   for (const a of Object.values(g.attributes)) if (a.isInterleavedBufferAttribute) return false;
   for (let p = o; p && p !== root; p = p.parent) if (p.userData.keep) return false;
@@ -119,7 +121,7 @@ export function explain(o, root) {
     if (Array.isArray(m)) return 'material array';
     if (m?.transparent || m?.depthWrite === false) return 'see-through';
     if (m?.isShaderMaterial) return 'shader material';
-    if (m && (m.onBeforeCompile !== THREE.Material.prototype.onBeforeCompile || m.customProgramCacheKey !== THREE.Material.prototype.customProgramCacheKey) && !m.userData?.twin) return 'own shader code (' + (m.name || m.type) + ')';
+    if (m && (m.onBeforeCompile !== THREE.Material.prototype.onBeforeCompile || m.customProgramCacheKey !== THREE.Material.prototype.customProgramCacheKey) && !m.userData?.twin && !m.userData?.batchSafe) return 'own shader code (' + (m.name || m.type) + ')';
     if (g?.attributes?.tangent) return 'tangents';
     if (g?.drawRange && (g.drawRange.start !== 0 || g.drawRange.count !== Infinity)) return 'draw range';
     if (g && Object.values(g.attributes).some((a) => a.isInterleavedBufferAttribute)) return 'interleaved';

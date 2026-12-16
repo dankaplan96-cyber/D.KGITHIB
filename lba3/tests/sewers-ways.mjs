@@ -62,9 +62,10 @@ check('from the start: two hatches (the lower town\'s, the terrace\'s), both shu
 
 // ---------------------------------------------------------------- 1. the tavern
 r = await ev(() => P.enter('tavern'));
-let t = await talkFor('fenn', /hole in Luc's cellar/);
+// (P116: between a minor resident's boxed lines E now gives a remark over the head, and E again closes it: more presses to reach the line; 7 were one short)
+let t = await talkFor('fenn', /hole in Luc's cellar/, 14);
 check('the tavern: Old Fenn warns about the hole in Luc\'s cellar (INPUT)', r.r === 'entered' && t.ok, { r, t: t.all.slice(-3) });
-t = await talkFor('luc', /guitar in that cave/);
+t = await talkFor('luc', /guitar in that cave/, 14);
 check('Luc: Raph left his guitar in the cave behind the depot (C-2\'s pointer)', t.ok, t.all.slice(-3));
 
 // ---------------------------------------------------------------- 2. S-2 the cellar's drop
@@ -95,7 +96,7 @@ check('Fosse, the sewer man: the project\'s knocking, the valve on the old winch
 r = await ev((H) => P.use(H.valve.x, H.valve.z, { near: 0.9, kind: 'swvalve' }), H);
 s = await said();
 check('the valve eased (INPUT)', (await flags()).sw_valve === true && has(s, /winch turns again/), s);
-t = await talkFor('fosse', /quiet day/, 1);
+t = await talkFor('fosse', /Quiet again/, 1);   // (TEXT-613 wave 5: sw_fo_quiet1 reads "Quiet again, like before the pipe."; it read "…a quiet day.")
 await ev(() => P.wait(1.2));
 r = await ev(() => ({ open: game.rooms.sewer.hall.doorOpen('works'), exits: game.room.exits.map((x) => x.to || x.room) }));
 check('Fosse after: the quiet, and his padlock off the lift (INPUT)', t.ok && (await flags()).sw_works === true && r.open && r.exits.includes('sewer-out'), { t: t.all, r });

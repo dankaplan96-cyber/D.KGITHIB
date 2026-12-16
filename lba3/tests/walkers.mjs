@@ -46,13 +46,14 @@ await ev(() => { window.CIT = () => game.walkers.res.filter((r) => r.stops.lengt
 // ---- the cast
 const cast = await ev(() => { const G = game, W = G.walkers; const storyIds = new Set(G.npcs.filter((n) => !n.ambient).map((n) => n.def.id));
   return { n: CIT().length, all: W.res.length, ids: CIT().map((r) => r.def.id), stops: CIT().map((r) => r.stops.length), stopIds: Object.fromEntries(CIT().filter((r) => ['brix', 'tibbo'].includes(r.def.id)).map((r) => [r.def.id, r.stops.map((q) => q.id)])), allIn: W.res.every((r) => G.npcs.includes(r)), clash: W.res.filter((r) => storyIds.has(r.def.id)).map((r) => r.def.id), present: CIT().filter((r) => r.present).length, waiting: W.res.filter((r) => r.def.pending).map((r) => r.def.id) }; });
-check('fourteen residents walk round Citadel (eleven — NPCS-179/P178: Zed and Felix of LBA2 came; the user, 29.11: Oda, Marda and Granny Ume back (Ume put in Zeelich\'s roster by mistake until a tester saw her in the clouds, itch 5.12) —, Sefa the Esmer trader at the trading house: WA-15b, and Tibbo at his Fix and Fill: DECLUTTER; six more wait, hidden, for Zeelich and Kesh to be built, and WC-3\'s 24 for Desert Island, the Hamalayi and Zeelich; ZEELICH-29\'s Yarra, Tuppa and Brask on Zeelich\'s east street: 52 in all, 38 waiting), all in the cast, none sharing an id with a story character', cast.n === 14 && cast.all === 52 && cast.waiting.length === 38 && cast.allIn && cast.clash.length === 0 && cast.present >= 10, cast);
+check('fourteen residents walk round Citadel (eleven — NPCS-179/P178: Zed and Felix of LBA2 came; the user, 29.11: Oda, Marda and Granny Ume back (Ume put in Zeelich\'s roster by mistake until a tester saw her in the clouds, itch 5.12) —, Sefa the Esmer trader at the trading house: WA-15b, and Tibbo at his Fix and Fill: DECLUTTER; six more wait, hidden, for Zeelich and Kesh to be built, and WC-3\'s 24 for Desert Island, the Hamalayi and Zeelich; ZEELICH-29\'s Yarra, Tuppa and Brask on Zeelich\'s east street, DESERT-POLISH-4\'s four Port Ludo workers: 56 in all, 42 waiting), all in the cast, none sharing an id with a story character', cast.n === 14 && cast.all === 56 && cast.waiting.length === 42 && cast.allIn && cast.clash.length === 0 && cast.present >= 10, cast);
 // (CLUTTER-203's second pass, the user 30.11: Brix's and Tibbo's stops at the well are left out; Tibbo keeps his counter
 //  and the bench beside it — a shopkeeper's two stops, a metre apart; ?clutter203=old the three of before)
 const SHOP = new Set(['tibbo']);
 check('each has a round of at least 3 stops (Tibbo, at his shop: 2)', cast.ids.every((id, i) => cast.stops[i] >= (SHOP.has(id) ? 2 : 3)), cast.stops);
 check('nobody walks to the well\'s removed stops (Brix\'s and Tibbo\'s); both keep their other stops', !Object.values(cast.stopIds).flat().some((id) => /^(brix|tibbo)_well$/.test(id)) && cast.stopIds.brix?.length >= 5 && cast.stopIds.tibbo?.length === 2, cast.stopIds);
-const texts = await ev(async () => { const { t } = await import('/src/game/i18n.js'); const W = game.walkers; return W.res.filter((r) => !/^zr_/.test(r.def.id)).map((r) => [r.def.id, t('n_' + r.def.id) !== 'n_' + r.def.id, t('rs_' + r.def.id + '_0') !== 'rs_' + r.def.id + '_0']); });
+const texts = await ev(async () => { const { t } = await import('/src/game/i18n.js'); const W = game.walkers; return W.res.filter((r) => !/^zr_/.test(r.def.id) && !r.def.noTalk).map((r) => [r.def.id, t('n_' + r.def.id) !== 'n_' + r.def.id, t('rs_' + r.def.id + '_0') !== 'rs_' + r.def.id + '_0']); });
+// (CITADEL-POLISH-4: a resident with noTalk, DESERT-POLISH-4's Port Ludo workers in storylife.js, is not spoken to and has no lines)
 check('every resident has a name and lines of their own', texts.every(([, a, b]) => a && b), texts.filter(([, a, b]) => !(a && b)));
 
 // ---- the stops: walkable, off the doors, clear of the story's people in every chapter
@@ -220,7 +221,7 @@ const after = await ev(() => { const G = game, W = G.walkers, u = CIT().find((r)
   return out; });
 check('when the talk ends she goes on with her walk', after.state === 'play' && !after.engaged && after.moved > 2, after);
 const lines = await ev(() => { const G = game, S = G.story.citizens; const out = {};
-  for (const r of G.walkers.res) { if (/^zr_/.test(r.def.id)) continue; out[r.def.id] = S.linesFor(r).length; }
+  for (const r of G.walkers.res) { if (/^zr_/.test(r.def.id) || r.def.noTalk) continue; out[r.def.id] = S.linesFor(r).length; }
   return out; });
 check('each resident has several lines to say (cycled, the first by what they are doing)', Object.values(lines).every((n) => n >= 2), lines);
 

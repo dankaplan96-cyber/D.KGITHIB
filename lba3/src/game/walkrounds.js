@@ -23,7 +23,8 @@ import { ZEELICH_SEATS } from './zeelich.js';
 import { ZED_RINGS, ZED_DOOR, CRAB_POT, FELIX_FISH, FELIX_SELL, ZED_COLORS, FELIX_COLORS } from './npcs179world.js';
 import { stopCut203 } from './clutter203.js';   // (CLUTTER-203's second pass: two stops at the well left out)
 import { DENSE512 } from './dense512.js';
-import { HEAD613B } from './head613.js';   // (HEAD-613 part 2: the shop's and the quay house's heat posts moved out, town.js HEAT613B)
+import { HEAD613B } from './head613.js';
+import { CITPOLISH4 } from './citpolish4.js';   // (CITADEL-POLISH-4: the warm stops turned round their posts, off the doorways)   // (HEAD-613 part 2: the shop's and the quay house's heat posts moved out, town.js HEAT613B)
 import { SIGNREAD612, UME612 } from './sweep612.js';   // (SUITE-SWEEP-612: Marda reads the lane's board where DENSE-512 put it)
 
 const A = (x0, z0, x1, z1) => Math.atan2(x1 - x0, z1 - z0);
@@ -34,7 +35,12 @@ const D = (id, x, z, o) => ({ id, x, z, act: 'stand', ...o });
 // (HEAD-613 part 2, row 323: the quay house's heat post 1.1 m out from its wall, town.js HEAT613B, at (-100.55, 31.9):
 //  Marda and Felix warm at it from its far side from the house, toward the bench, facing the house and the alley at a
 //  slant, the post at the right hand's reach; their ears clear the wall and the eave. It was 0.45 m out, under the eave)
-const QUAY_WARM = [-100.42, 32.76, -101.06, 32.12];
+// (CITADEL-POLISH-4, row 344: that spot was 1.79 m from the quay house's door point (-99.1, 31.55), on its doorway
+//  (tests/walkers.mjs, doorDist 0.79 of 0.8). Spot and facing turned 0.3 rad round the post, away from the door: the same
+//  0.87 m from the post, the post at the same hand, 1.99 m from the door point and 1.6 m west of the door's way out.
+//  Turned 0.4 rad or more, Marda's head (yorna, 0.78 m of it ahead of the head bone) is in something drawn to the west:
+//  tests/gar613.mjs, 46-81 cm)
+const QUAY_WARM = CITPOLISH4 ? [-100.68, 32.76, -101.10, 31.96] : [-100.42, 32.76, -101.06, 32.12];
 
 // the bench nearest a point, as { slot (where it stands to sit down), seat (where it sits), a (the way it faces seated) }
 function seatAt(W, x, z, list = W.seats) {
@@ -143,7 +149,8 @@ export function citadelRoster(game) {
     ]) },
     { id: 'brix', char: 'desertTrader', tint: '#e8e4f0', speed: 0.8, start: 0, color: '#b8d8a0', stops: ok([
       bench('brix_benchE', -35.8, 2.6, [28, 44]),
-      HEAD613B ? look('brix_warm', -34.67, -0.21, -33.77, 0.02, [10, 16], { stage: 1, act: 'warm', gest: ['sigh'] })   // (HEAD-613 part 2: the post 1.15 m out from the wall, out from under the awning; he stands on the square's side of it, toward the door, the post at his right hand's reach, his ears clear of the canvas)
+      HEAD613B && CITPOLISH4 ? look('brix_warm', -35.13, 0.14, -33.95, 0.35, [10, 16], { stage: 1, act: 'warm', gest: ['sigh'] })   // (CITADEL-POLISH-4, row 344: the spot below was 1.43 m from the shop's door point (-33.55, -1.1), on its doorway and in the door's own prompt (1.6 m). Now 2.01 m from it, on the square's side of the post, 1.2 m off it (1.14 before HEAD-613), facing it. Kept 1.26 m from Tibbo's bench stop (-34.0, 0.7): their bodies need 1.07 m (0.77 + 0.3) and Tibbo has no stage, so nearer they would push each other aside whenever he goes to his bench. The heat post is not round: turned round it rigidly, his head (desertTrader, 0.7 m of it ahead of the head bone) met its top at turns of 0.5-1.1 rad, tests/gar613.mjs)
+        : HEAD613B ? look('brix_warm', -34.67, -0.21, -33.77, 0.02, [10, 16], { stage: 1, act: 'warm', gest: ['sigh'] })   // (HEAD-613 part 2: the post 1.15 m out from the wall, out from under the awning; he stands on the square's side of it, toward the door, the post at his right hand's reach, his ears clear of the canvas)
         : look('brix_warm', -33.25, 1.25, -33.25, 0.35, [10, 16], { stage: 1, act: 'warm', gest: ['sigh'] }),   // (the shop's heat post, once it is lit; POLISH-14 b: by the shop's wall north of the door now, he stands on its far side from the door, town.js)
       !stopCut203('brix_well') && look('brix_well', -39.4, -7.6, WELL.x, WELL.z, [6, 10], { gest: ['sigh', 'shrug'] }),   // (CLUTTER-203, the user 30.11: left out; ?clutter203=old keeps it)
       bench('brix_lane', -47.8, 19.5, [28, 44]),

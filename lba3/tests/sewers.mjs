@@ -136,7 +136,7 @@ s = await said();
 check('the street lift\'s lever: padlocked, no way up yet (INPUT)', has(s, /Padlocked/) && !(await ev(() => game.room.exits.some((x) => x.to === 'sewer-out'))), { r, s });
 r = await ev(() => P.talk('fosse')); s = await said();
 await ev(() => P.wait(1.2));
-check('Fosse: a quiet day; his padlock off the lift (INPUT)', has(s, /quiet day/) && (await flags()).sw_works === true && (await ev(() => game.room.exits.some((x) => x.to === 'sewer-out'))), { r, s });
+check('Fosse: a quiet day; his padlock off the lift (INPUT)', has(s, /Quiet again/) && (await flags()).sw_works === true && (await ev(() => game.room.exits.some((x) => x.to === 'sewer-out'))), { r, s });
 // onto the lift's deck, by input; the scene changes; a moment later the deck is still rising
 r = await ev(() => { const e = game.room.exits.find((x) => x.to === 'sewer-out'); const g = P.go(e.x, e.z, { tol: 0.25, stopOnTrans: true }); let k = 0; while (game.room && k++ < 600) game.step(1 / 60); game.step(0.2); return { g: g.r, k }; });
 L = await lift();

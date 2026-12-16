@@ -66,6 +66,11 @@ const LAYOUT = {};   // (WALL-NORMALS: the layouts the wall generators drew, by 
 // themselves as before. ?mortar512=old: as before
 const MORTAR512 = (() => { try { return new URLSearchParams(globalThis.location?.search || '').get('mortar512') !== 'old'; } catch { return true; } })();
 const MO = (oldC, newC) => (MORTAR512 ? newC : oldC);
+// STONE-1512 (src/game/stone1512.js; the owner's "black-and-white river cobbles" on the houses): the houses' rubble
+// (`rubbleHouse`) in the stone family's warm tones: the same stones in the same places (the wall normals' layout), the
+// stones a little less white and varied in tone, their dome's highlight and shade halved (laid stone, not round
+// pebbles), a warm mid-grey bed instead of the near-black. ?stone1512=old (or ?stone1412=old): as before
+const ST1512 = (() => { try { const q = globalThis.location?.search || ''; return !/[?&]stone1512=old\b/.test(q) && !/[?&]stone1412=old\b/.test(q); } catch { return true; } })();
 export function makeTextures() {
   const T = {};
   const S = 256;
@@ -443,7 +448,8 @@ function islandTextures(T) {
   //  seen from the play camera in lba2remake, is pale whitish-grey stones packed close in thin dark joints, where ours
   //  read dark blue-grey on the shaded fronts. Paler stones, packed closer; the embankments and walls keep `rubble`)
   for (const [key, o] of [['rubble', { mortar: MO('#5c5550', '#6f6862'), tries: 900, max: 90, gap: 0.62, grow: 1, base: 136, span: 60, hi: 70, lo: 60 }],
-    ['rubbleHouse', { mortar: MO('#58524e', '#7a736b'), tries: 1600, max: 130, gap: 0.45, grow: 1.12, base: 212, span: 38, hi: 40, lo: 46 }]]) {
+    ['rubbleHouse', ST1512 ? { mortar: '#8f877b', tries: 1600, max: 130, gap: 0.45, grow: 1.12, base: 186, span: 52, hi: 18, lo: 22, warm: [4, 12], drop: 0.28 }
+      : { mortar: MO('#58524e', '#7a736b'), tries: 1600, max: 130, gap: 0.45, grow: 1.12, base: 212, span: 38, hi: 40, lo: 46 }]]) {
     const N = 256;
     const [c, x] = canvas(N); const r = rng(102);
     // (GFX-LOOK-2: the mortar #3e3a3a → #5c5550: with ~40 % of the tile mortar the wall averaged a dark grey, so the
@@ -461,16 +467,17 @@ function islandTextures(T) {
       }
       if (ok) stones.push([px, py, rx * o.grow, ry * o.grow, r() * 0.6 - 0.3, r()]);
     }
-    LAYOUT[key] = { kind: 'rubble', N, stones };   // (WALL-NORMALS: the same stones, for the height map)
+    LAYOUT[key] = { kind: 'rubble', N, stones, ...(o.warm ? { laid: true } : {}) };   // (WALL-NORMALS: the same stones, for the height map; STONE-1512: `laid`, below)
     for (const [px, py, rx, ry, rot, tone] of stones) {
       const base = o.base + tone * o.span;   // (GFX-LOOK-2: was 120 + 70: with the darker mortar, a black heap from afar)
       wrap(N, (ox, oy) => {
         x.save(); x.translate(px + ox, py + oy); x.rotate(rot);
-        x.fillStyle = 'rgba(20,16,16,0.5)'; x.beginPath(); x.ellipse(1.5, 2, rx, ry, 0, 0, 7); x.fill();
+        x.fillStyle = `rgba(20,16,16,${o.drop ?? 0.5})`; x.beginPath(); x.ellipse(1.5, 2, rx, ry, 0, 0, 7); x.fill();
+        const [wg, wb] = o.warm || [4, 8];   // (STONE-1512: the green and blue below the red)
         const g = x.createRadialGradient(-rx * 0.35, -ry * 0.45, 0, 0, 0, Math.max(rx, ry) * 1.1);
-        g.addColorStop(0, `rgb(${base + o.hi},${base + o.hi - 4},${base + o.hi - 8})`);
-        g.addColorStop(0.55, `rgb(${base},${base - 4},${base - 6})`);
-        g.addColorStop(1, `rgb(${base - o.lo},${base - o.lo - 4},${base - o.lo - 4})`);
+        g.addColorStop(0, `rgb(${base + o.hi},${base + o.hi - wg},${base + o.hi - wb})`);
+        g.addColorStop(0.55, `rgb(${base},${base - wg},${base - (o.warm ? wb : 6)})`);
+        g.addColorStop(1, `rgb(${base - o.lo},${base - o.lo - wg},${base - o.lo - (o.warm ? wb : 4)})`);
         x.fillStyle = g; x.beginPath(); x.ellipse(0, 0, rx, ry, 0, 0, 7); x.fill();
         x.restore();
       });
@@ -784,7 +791,9 @@ function heightCanvas(L) {
     for (const [px, py, rx, ry, rot] of L.stones) wrap(N, (ox, oy) => {
       x.save(); x.translate(px + ox, py + oy); x.rotate(rot); x.scale(rx, ry);
       const g = x.createRadialGradient(0, 0, 0, 0, 0, 1);
-      g.addColorStop(0, '#fff'); g.addColorStop(0.6, '#e0e0e0'); g.addColorStop(0.88, '#a8a8a8'); g.addColorStop(1, '#6c6c6c');
+      // (STONE-1512, `laid`: the houses' rubble a laid stone's flat face with a soft arris, not a pebble's dome)
+      if (L.laid) { g.addColorStop(0, '#fff'); g.addColorStop(0.72, '#f6f6f6'); g.addColorStop(0.92, '#cfcfcf'); g.addColorStop(1, '#9c9c9c'); }
+      else { g.addColorStop(0, '#fff'); g.addColorStop(0.6, '#e0e0e0'); g.addColorStop(0.88, '#a8a8a8'); g.addColorStop(1, '#6c6c6c'); }
       x.fillStyle = g; x.beginPath(); x.arc(0, 0, 1, 0, 7); x.fill();
       x.restore();
     });
@@ -823,7 +832,7 @@ function normalTexture(name) {
   const [c, x] = canvas(N), img = x.createImageData(N, N), D = img.data;
   // (the user's look, 23.11 pictures: about 4× the first try — readable along a sunlit face up close, quiet from the
   //  play camera, the wall's mean brightness within 2–4 % of before)
-  const k = (L.kind === 'rubble' ? 9.6 : L.kind === 'ribs' ? 3.2 : L.kind === 'blocks2' ? 6.0 : 8.0) * WALLNORM.str;   // (the dressed stone a little gentler: its many small trims, and the desert's bright walls)   // (the ribs: 16 px a rib, already steep)
+  const k = (L.laid ? 6.4 : L.kind === 'rubble' ? 9.6 : L.kind === 'ribs' ? 3.2 : L.kind === 'blocks2' ? 6.0 : 8.0) * WALLNORM.str;   // (the dressed stone a little gentler: its many small trims, and the desert's bright walls)   // (the ribs: 16 px a rib, already steep)
   for (let y = 0; y < N; y++) for (let xx = 0; xx < N; xx++) {
     const dx = (h(xx + 1, y) - h(xx - 1, y)) * 0.5 * k, dy = (h(xx, y + 1) - h(xx, y - 1)) * 0.5 * k;
     // (u along the canvas's x; v up the texture, the canvas's y downward: the normal's y is +dh/dy of the canvas)
@@ -838,7 +847,7 @@ function normalTexture(name) {
   // there and the sunlit side is as the normal map makes it. Low in the mortar, 1 on a stone's or block's face.
   {
     const [ca, xa] = canvas(N), ia = xa.createImageData(N, N), A = ia.data;
-    const aoMin = L.kind === 'blocks2' ? MO(0.7, 0.8) : MO(0.58, 0.7);   // (the dressed stone's joints: a softer shade)
+    const aoMin = L.laid ? 0.8 : L.kind === 'blocks2' ? MO(0.7, 0.8) : MO(0.58, 0.7);   // (STONE-1512: the laid rubble's joints a softer shade)   // (the dressed stone's joints: a softer shade)
     const lo = L.kind === 'rubble' ? 0.42 : L.kind === 'ribs' ? -0.4 : 0.68, hi = L.kind === 'rubble' ? 0.78 : L.kind === 'ribs' ? 0.9 : 0.86;   // (height: the mortar's, a face's; ribs: the troughs only a shade darker)
     for (let y = 0; y < N; y++) for (let xx = 0; xx < N; xx++) {
       const e = Math.min(1, Math.max(0, (h(xx, y) - lo) / (hi - lo))), v = aoMin + (1 - aoMin) * e * e * (3 - 2 * e);

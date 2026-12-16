@@ -154,6 +154,18 @@ export class PassThread {
     if (f.c6_trip1) return ch.mitesLeft?.() > 0 ? null : ch.goal(ch.oh ? 'oh_ps_trip2' : 'ps_obj_trip2') + sub;
     return ch.goal(ch.oh ? 'oh_ps_trip1' : 'ps_obj_trip1') + sub;
   }
+  // FLOW-1512 (FLOW-613 wave 7; pass.js hint() asks): the trips and the upper brake had the generic hint, with no
+  // solution (rule G). The trips: the kick that runs the drum back (a reason), the gauge by the winch (the place,
+  // marked), then the riders boarded, the green, the crank. The brake: the rest of Lhar, the old pawl by the frame, lock it
+  hint1512() {
+    const f = this.f, g = this.game, L = this.L, ch = this.ch;
+    if (!this.open6 || !L || !this.inM() || (f.c6_trip2 && !f.c6_up) || (f.c6_sword && !f.c6_rope)) return null;
+    const K = { k: g.hud?.key?.('interact') ?? 'E' }, at = (p) => (p && Number.isFinite(p.x) ? { x: p.x, z: p.z } : null);
+    if (f.c6_up) return { id: 'ps:brake', dir: 'f1512_ps_brake_dir', place: 'f1512_ps_brake_pl', sol: ['f1512_ps_brake_sol', K], mark: at(L.brake) };
+    if (f.c6_trip1 && ch.mitesLeft?.() > 0) return null;   // (the mites first: their own step)
+    const trip = f.c6_trip1 ? 2 : 1;
+    return { id: 'ps:trip' + trip, dir: 'f1512_ps_trip_dir', place: 'f1512_ps_trip_pl', sol: ['f1512_ps_trip_sol', K], mark: at(L.gauge) };
+  }
   marker6() {
     const f = this.f, L = this.L;
     if (!this.open6 || !L) return null;

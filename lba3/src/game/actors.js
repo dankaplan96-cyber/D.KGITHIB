@@ -9,6 +9,7 @@ import { angleDiff, dampAngle, clamp } from '../engine/math.js';
 import { HeroCombat, COMBAT } from './combat.js';
 import { WATER_FLOOR, GRAVITY, STUCK282_OLD, STUCK288_OLD, STUCK301_OLD, FALL613 } from '../engine/physics.js';
 import { SoftParticles } from '../engine/softfx.js';
+import { PAD1412 } from '../engine/input.js';
 import { offScene } from './offscene.js';
 import { SlashTrail } from './slashtrail.js';
 import { coinGeo, heartGeo, flaskGeo, cloverGeo, crystalModel, bonusMat } from './bonuslook.js';
@@ -17,6 +18,17 @@ import { workHands } from './workhands.js';
 import { attachKit } from './npckit179.js';
 import { ballGeo, ballMaterial, ballEmissive, ballGlowTexture, swordMeshes } from './equiplook.js';
 const PADSEARCH613 = typeof location === 'undefined' || !/[?&]padsearch613=old\b/.test(location.search);
+// LASSE-1512 (a tester, 15.12: "I am a little annoyed with the aim-lines for ball throwing and the continues jumping
+// ability"; the owner's choices). AIMLINE: the ball's guide (MagicBall.preview's dots and ring) thinner and fainter; it
+// shows only while a throw charges, as before (not while locked on), and goes on leaving play (combat.js Targeting.hide).
+// JUMPREP: one press, one jump — a take-off ends the coyote grace (a second press just after a standing take-off
+// jumped again in the air: 1.53 m, not 1.14; a held key was already one jump: Input.pressed is an edge), and after a
+// jump's landing the ground holds him JUMP_REST s before the next take-off (a press in the air or in that beat is kept and jumps when it
+// ends). Height, length and speed unchanged; the hop-pack reads the key itself (jetpack.js). `?aimline=old`,
+// `?jumprep=old`: as before.
+export const AIMLINE = typeof location === 'undefined' || !/[?&]aimline=old\b/.test(location.search);
+const JUMPREP = typeof location === 'undefined' || !/[?&]jumprep=old\b/.test(location.search);
+export const JUMP_REST = 0.2, JUMP_KEEP = 0.12;   // (JUMP_KEEP: a press kept past the rest's end, for a long frame)
 
 export const BEHAVIOURS = ['normal', 'athletic', 'aggressive', 'discreet'];
 // The jump (CONTROL-FEEL, WORKLIST #31; the user: "the jump is too high"). LBA2's jump (ANIM.HQR 71, the hero's File3D
@@ -139,6 +151,8 @@ export function contactRadius(char, scale = 1) {
 // face him (NPC.update), so in a talk the straw went through his chest. In front of such a race (within FRONT_A of its
 // facing) he is kept REACH further off, and a talk that opens with him inside it eases him back (Game: the dialog
 // state). The sides and back stay as they were. `?nose613=old`: as before.
+// PINCH-1212: Hero.keepApart, never held inside a brick by a person (?pinch1212=old: as before)
+const PINCH1212 = typeof location === 'undefined' || !/[?&]pinch1212=old\b/.test(location.search);
 export const NOSE613 = typeof location === 'undefined' || !/[?&]nose613=old\b/.test(location.search);
 const RACE_REACH = { bee: 0.38 };
 const FRONT_A0 = Math.cos(0.9), FRONT_A1 = Math.cos(0.35);
@@ -166,7 +180,19 @@ const SLIDE_POSE = 0.07;   // s of sliding before the fall pose shows (Hero.upda
 export const CLOVER_BASE = 9, CLOVER_FULL_KASHES = 10, SHOP_CLOVER_BELOW = 9;
 // STEER-HOLD: how long (s) a move must be held to take over from the game's few steps (walkTo) to a use
 const STEER_TAKE = 0.22;
+// WADE-1412 (physics.js): Twinsen wades into clear shallows up to 0.75 m deep, outdoors on an island over the sea (not in
+// a room, not over a cloud sea). `?wade=old`: stopped at 0.35 m, as before.
+const WADE1412 = typeof location === 'undefined' || !/[?&]wade=old\b/.test(location.search);
+export const WADE_FLOOR = -0.75;
+// WADE-CHECK (FEEDBACK-REGISTRY row 370): wading let a slide down a sea bank go on into the shallows (to WADE_FLOOR), up
+// to 0.4 m deeper than the old sea floor and further down the face, and SLIDE-RESCUE's hop up the bank (1.2 m, then 2.6 m)
+// fell short from there: on banks he hopped up before he was put back on the last safe spot instead (a test's last safe
+// spot 69 m off). Wading is a walk: a slide stops at the old sea floor again (WATER_FLOOR), and from under it (a slide
+// begun in the shallows) the hop reaches up from WATER_FLOOR. `?wadecheck=old`: the slide into the shallows, the hop from
+// his feet
+const WADECHECK = typeof location === 'undefined' || !/[?&]wadecheck=old\b/.test(location.search);
 export class Hero extends Actor {
+  get wadeFloor() { return WADE1412 && !this.slideMove && !this.game.room && (this.body == null || this.body === 'twinsen') ? WADE_FLOOR : undefined; }
   constructor(game, x, z) {
     super(game, createCharacter('twinsen'), x, z, 0.4);
     addSilhouette(this.rig);
@@ -262,6 +288,7 @@ export class Hero extends Actor {
     //  a magic-level moment. A throw without magic still works: the ball comes home at its first contact)
     this.coyote = this.onGround && !this.sliding ? 0.12 : Math.max(0, (this.coyote || 0) - dt);
     this.jumpBuf = Math.max(0, (this.jumpBuf || 0) - dt);
+    if (JUMPREP) this.jumpRest = Math.max(0, (this.jumpRest || 0) - dt);
 
     if (this.dead) {
       this.rig.play('dead'); this.rig.update(dt, 0); P.fall(this, dt); this.sync();
@@ -306,12 +333,13 @@ export class Hero extends Actor {
     this.wantsMove = Math.hypot(mv.x, mv.y) > 0.3;
     // the pad has no separate interact button: A talks / opens whenever something is in reach, in every behaviour
     const jet = g.gadgets?.jet;   // Baldino's hop-pack (jetpack.js): in the air on it, A and E don't talk or use
-    const padTalk = !wheel && input.padAction && input.pressed('action') && this.actT <= 0 && !this.combat.busy && !jet?.air && !!g.findInteractable();
+    // (PAD-1412: the pad has its own interact button now, B ('interact', below, as E): A is the behaviour's only)
+    const padTalk = !PAD1412 && !wheel && input.padAction && input.pressed('action') && this.actT <= 0 && !this.combat.busy && !jet?.air && !!g.findInteractable();
     // (PADSEARCH-613, the user, 6.12, a photo: "it says press ✕ to search, and Twinsen jumps": the prompt offers a
     //  container's Search — main.js, nothing else in reach and an unsearched container by him — but A only talked to
     //  findInteractable()'s things, so in Athletic it jumped and in Aggressive it struck. A on the pad now searches
     //  whenever that prompt is up, in every behaviour, as E does on the keyboard. `?padsearch613=old`: as before.)
-    const padSearch = PADSEARCH613 && !padTalk && !wheel && input.padAction && input.pressed('action') && this.actT <= 0 && !this.combat.busy && !jet?.air && this.onGround && !g.findInteractable() && !!g.giverInReach();
+    const padSearch = !PAD1412 && PADSEARCH613 && !padTalk && !wheel && input.padAction && input.pressed('action') && this.actT <= 0 && !this.combat.busy && !jet?.air && this.onGround && !g.findInteractable() && !!g.giverInReach();
     const cs = this.combat.update(dt, input, mvDir, {
       blocked: wheel || this.hiding || this.hurtT > 0.15 || this.actT > 0 || g.trans || !this.hasBall && this.noBehaviours,
       actionAttack: beh === 'aggressive' && !wheel && !padTalk && !padSearch && input.pressed('action'),
@@ -475,8 +503,10 @@ export class Hero extends Actor {
         else if (fall > 0.25) g.audio.play('landSoft');   // (ACTION-SOUND-2: a step down off a ledge: a light double tap, not silence)
         if (fall > 0.9 || vf > 6) g.particles.burst(this.pos.x, this.pos.y + 0.05, this.pos.z, '#b8a888', 8 + Math.round(6 * s), 1.2);
       }
-      if (this.jumpBuf > 0 && beh === 'athletic' && !this.sliding) this.jump();
-    }
+      // (JUMPREP: landing from a jump, the rest begins; a press kept from the air jumps when it ends, below)
+      if (JUMPREP && this.fromJump) { this.fromJump = false; this.jumpRest = JUMP_REST; if (this.jumpBuf > 0) this.jumpBuf = JUMP_REST + JUMP_KEEP; }
+      else if (this.jumpBuf > 0 && beh === 'athletic' && !this.sliding) this.jump();
+    } else if (JUMPREP && this.onGround) this.fromJump = false;
     if (this.pos.y < -3) this.respawnFromFall();
     // STUCK-SWEEP (docs/lba-maturity/STUCK-SWEEP.md): the last net. Some hollows have no way out by walking or a
     // jump: three on the Zeelich isles' rims (a dip in the slope by the brink, steep all round), dropped into from above.
@@ -523,11 +553,19 @@ export class Hero extends Actor {
     else if (padSearch) this.hop();
     else if (!wheel && input.pressed('action') && this.actT <= 0 && !this.combat.busy) {
       if (beh === 'athletic') {
-        if ((this.onGround && !this.sliding) || this.coyote > 0) this.jump(); else this.jumpBuf = 0.15;
+        if (!JUMPREP) { if ((this.onGround && !this.sliding) || this.coyote > 0) this.jump(); else this.jumpBuf = 0.15; }
+        else {
+          const can = (this.onGround && !this.sliding) || this.coyote > 0;
+          if (can && this.jumpRest <= 0) this.jump(); else this.jumpBuf = can ? this.jumpRest + JUMP_KEEP : 0.15;
+        }
       } else if (beh === 'normal') {
-        if (!g.tryInteract() && this.onGround) this.hop();
+        // (PAD-1412: the pad's A in Normal is the hop alone, no talk and no search — B does those, in every behaviour)
+        if (PAD1412 && input.padAction) { if (this.onGround) this.act('action', 0.58); }
+        else if (!g.tryInteract('action') && this.onGround) this.hop();   // (SIGNREAD-1412: Space does not read a sign: main.js)
       }
     }
+    // (JUMPREP: a press kept through the landing's rest jumps as it ends)
+    if (JUMPREP && this.jumpBuf > 0 && this.jumpRest <= 0 && beh === 'athletic' && this.onGround && !this.sliding && !wheel && this.actT <= 0 && !this.combat.busy) this.jump();
     // (the interact key also searches a container in any behaviour, as LBA2's action key does: OBJECT.CPP ActionNormal)
     if (!wheel && input.pressed('interact') && this.actT <= 0 && !this.combat.busy && !jet?.air && !g.tryInteract() && (beh === 'normal' || g.giverInReach()) && this.onGround) this.hop();
 
@@ -599,6 +637,17 @@ export class Hero extends Actor {
     const pass = this.passing;
     if (pass && (!pass.present || Math.hypot(p.x - pass.pos.x, p.z - pass.pos.z) > this.radius + (pass.bodyR ?? pass.radius) + 0.1)) this.passing = null;
     if (!list.length) { this.pressT = 0; return; }
+    // PINCH-1212 (the owner's play 12.12, Brosk's stall in Kesh: Twinsen stood inside the counter, its push sent him out
+    // behind into Brosk and Brosk's body sent him back in, every frame; no key moved him): standing inside a brick that
+    // stops him (over 5 cm in), he is never held in it by a person. The person the push would take him into is passed through
+    // (as the squeeze past a person in a doorway), so the brick's push takes him out; once clear of them they are solid
+    // again. Pets and enemies are not passed. ?pinch1212=old: as before
+    // (where he stood as the frame began — his own move has pushed him out of it by now —, and the person within the depth
+    //  of that push: the one it takes him into)
+    if (PINCH1212 && !this.passing) {
+      const deep = Math.max(P.overlapAt(q.x, q.z, q.y, this.radius), P.overlapAt(p.x, p.z, p.y, this.radius));
+      if (deep > 0.05) for (const b of list) if ((b.solid === 'story' || b.solid === 'resident') && Math.hypot(q.x - b.x, q.z - b.z) < this.radius + b.r + deep + 0.1) { this.passing = b.ref; break; }
+    }
     const vx = this.vel.x, vz = this.vel.y, v = Math.hypot(vx, vz);
     let pressing = null;
     for (let it = 0; it < 2; it++) {
@@ -721,6 +770,7 @@ export class Hero extends Actor {
   }
   takeOff() {
     this.vy = JUMP.vy; this.gravity = JUMP.g; this.onGround = false; this.actT = 0;
+    if (JUMPREP) { this.coyote = 0; this.jumpBuf = 0; this.fromJump = true; }
     const s = Math.min(JUMP.speed, Math.max(Math.hypot(this.vel.x, this.vel.y), this.prevRunSpeed || 0));
     this.vel.x = Math.sin(this.angle) * s;
     this.vel.y = Math.cos(this.angle) * s;
@@ -805,6 +855,7 @@ export class Hero extends Actor {
   slideStep(steep, dt) {
     const P = this.game.physics, p = this.pos, step = 5 * dt, ox = p.x, oz = p.z;
     let dx = steep.dx, dz = steep.dz;
+    this.slideMove = WADECHECK;   // (WADE-CHECK: the slide's moves keep the old sea floor, wadeFloor)
     P.move(this, dx * step, dz * step);
     if (Math.hypot(p.x - ox, p.z - oz) < step * 0.4) {
       const s0 = this.slideSide || 1;
@@ -819,6 +870,7 @@ export class Hero extends Actor {
       p.x = bx; p.z = bz;
       if (best) this.slideSide = best;
     }
+    this.slideMove = false;
     this.vel.set(dx * 2.5, dz * 2.5);
     // progress: a slide goes down. One that has come no lower than 0.3 m under its lowest point for 0.8 s is going
     // nowhere: pressed against a rock, held at the sea's edge, or to and fro along a wall between two blockers (a
@@ -827,7 +879,8 @@ export class Hero extends Actor {
     if (!A || p.y < A.y - 0.3) this.slideAnchor = { y: p.y, t: 0 };
     else if ((A.t += dt) > 0.8) {
       this.slideAnchor = null;
-      const f = this.findFooting() || this.findFooting(2.6, 4);
+      const lift = WADECHECK && this.wadeFloor !== undefined && p.y < WATER_FLOOR && !P.groundInfo(p.x, p.z, p.y + 0.3).brick ? WATER_FLOOR - p.y : 0;   // (WADE-CHECK)
+      const f = this.findFooting(1.2 + lift) || this.findFooting(2.6 + lift, 4);
       if (f) this.hopTo(f); else this.respawnFromFall(false);
     }
   }
@@ -1073,7 +1126,8 @@ export class NPC extends Actor {
     //  small pieces that tell them apart: npckit179.js)
     super(game, def.char ? createCharacter(def.char, def.colors || dressVariant(def.char, def.dress)) : createHumanoid(def.look), def.x, def.z, (def.char && LOOKS[def.char]?.radius) || 0.45);
     this.def = def;
-    if (def.kit) attachKit(this.rig, def.kit, def.char + (def.scale || ''));
+    // (POLY-RETRY: a stand-in's kit is measured on the stand-in's body: kept apart from the model's, `#s`)
+    if (def.kit) attachKit(this.rig, def.kit, def.char + (def.scale || '') + (this.rig.standIn ? '#s' : ''));
     this.name = def.name;
     this.bodyR = def.char ? contactRadius(def.char, this.rig.root.scale.x * (this.rig.girth512 || 1)) : 0.45;   // (SOLID-NPC: Hero.keepApart)
     this.track = def.track ? new TrackRunner(def.track) : null;
@@ -1084,6 +1138,32 @@ export class NPC extends Actor {
     this.present = true;
     this.rig.plantIfFits();   // (ANIM-POLISH-3: the stance foot held in the walk, two-step stops, stepping turns: Rig._plant)
     workHands(game, this);    // (NO-AIR: a working hand is put on what stands there: workhands.js)
+  }
+  // POLY-RETRY (row 356): built in the stand-in while its model was not loaded, built again in the model once it came
+  // (Game.rebodyLate, in play only): the same look, colours and kit, in the same place, pose and facing; what it carries
+  // taken up again; the old body taken out of the scene
+  rebody() {
+    const g = this.game, old = this.rig, d = this.def;
+    if (!d.char) return false;
+    const rig = createCharacter(d.char, d.colors || dressVariant(d.char, d.dress));
+    if (rig.standIn) return false;   // (still not loaded)
+    if (d.kit) attachKit(rig, d.kit, d.char + (d.scale || ''));
+    // (a resident's own tint and size, as its constructor gives them: walkers.js Resident)
+    if (this.ambient) { if (d.tint && rig.mesh?.material?.color) rig.mesh.material.color.set(d.tint); if (d.scale) rig.root.scale.multiplyScalar(d.scale); }
+    const carry = this.carrying ?? null;
+    if (carry && this.carrySet) this.carrySet(null);
+    for (const k of ['handsFree', 'noFidget', 'lookAt', 'standFor']) if (k in old) rig[k] = old[k];
+    rig.root.visible = old.root.visible;
+    (old.root.parent || g.scene).add(rig.root); old.root.parent?.remove(old.root);
+    this.rig = rig;
+    this.bodyR = contactRadius(d.char, rig.root.scale.x * (rig.girth512 || 1));
+    rig.plantIfFits();
+    workHands(g, this);
+    if (old.anim) rig.play(old.anim);
+    if (carry && this.carrySet) this.carrySet(carry);
+    this.sync();
+    g._acWarm = true;
+    return true;
   }
   setPresent(on) {
     this.present = on;
@@ -1110,7 +1190,9 @@ export class NPC extends Actor {
     // conversation: nothing of him changes and nobody sees him — he waits as he is (offscene.js)
     if (!this.talking && !this.listenTo && !(this.track && this.track.cmds[this.track.pc]) && offScene(this.game, this)) return;
     const hero = this.game.hero;
-    const near = this.distTo(hero) < 3.2;
+    // (SNEAKLOOK-1612, the user 16.12: Tim and Lulu looked at Twinsen as he crept up, then told their secret: a Twinsen
+    //  in Discreet mode is not noticed — nobody turns to him for being near; spoken to, they still do. ?sneaklook=old)
+    const near = this.distTo(hero) < 3.2 && !(SNEAKLOOK && hero.behaviour === 'discreet');
     let moving = false;
     const x0 = this.pos.x, z0 = this.pos.z;
     // (busy at his work and turned to a speaker: once the talk is over he turns back to his work before he takes it up
@@ -1160,6 +1242,7 @@ export class NPC extends Actor {
 // drawing of Zzz rising from his head to show he sleeps"). LBA1's sleepers breathe out a "Z" now and then that rises and
 // fades. Three letters in turn, each a sprite: up from over the head, drifting a little aside, growing, fading in and out.
 // One shared texture and material; three sprites per sleeper while he sleeps, removed when he wakes. `?zzz=old`: none.
+const SNEAKLOOK = typeof location === 'undefined' || !/[?&]sneaklook=old\b/.test(location.search);   // (SNEAKLOOK-1612)
 const ZZZ_OLD = typeof location !== 'undefined' && /[?&]zzz=old\b/.test(location.search);
 let zTex = null, zMat = null;
 function zTexture() {
@@ -1647,10 +1730,10 @@ export class MagicBall {
     }
     // the aiming preview while charging: a few faint dots along the first arc
     this.dots = [];
-    const dg = new THREE.SphereGeometry(0.05, 6, 4), dm = new THREE.MeshBasicMaterial({ color: '#fff0b0', transparent: true, opacity: 0.55, depthWrite: false });
+    const dg = new THREE.SphereGeometry(AIMLINE ? 0.038 : 0.05, 6, 4), dm = new THREE.MeshBasicMaterial({ color: '#fff0b0', transparent: true, opacity: AIMLINE ? 0.42 : 0.55, depthWrite: false });   // (LASSE-1512: thinner, fainter)
     for (let i = 0; i < 9; i++) { const d = new THREE.Mesh(dg, dm); d.visible = false; game.scene.add(d); this.dots.push(d); }
     // ... ending in a small ring where it will first touch down (the dots and the ring follow the same plan as the throw)
-    this.landMark = new THREE.Mesh(new THREE.RingGeometry(0.16, 0.24, 20), new THREE.MeshBasicMaterial({ color: '#fff0b0', transparent: true, opacity: 0.7, depthWrite: false, side: THREE.DoubleSide }));
+    this.landMark = new THREE.Mesh(new THREE.RingGeometry(AIMLINE ? 0.175 : 0.16, AIMLINE ? 0.225 : 0.24, 20), new THREE.MeshBasicMaterial({ color: '#fff0b0', transparent: true, opacity: AIMLINE ? 0.5 : 0.7, depthWrite: false, side: THREE.DoubleSide }));
     this.landMark.rotation.x = -Math.PI / 2; this.landMark.visible = false; this.landMark.renderOrder = 5; game.scene.add(this.landMark);
     this.grav = BALL_THROW.normal.g;
     this.history = [];

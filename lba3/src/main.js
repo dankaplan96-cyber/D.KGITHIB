@@ -10,7 +10,7 @@ import { LS } from './engine/lightspec.js';   // (LIGHTING-SPEC: ?light=new; off
 import { C168 } from './game/chars168.js';   // (CHARS-168: ?chars168=new; off, nothing)
 import { fitRoomDepth, restoreRoomDepth } from './engine/roomdepth.js';   // (FLICKER-142)   // (DEPTH-LOOK: ?depth= candidates, off by default)
 import { loadBake } from './engine/sculpt.js';
-import { preloadCharacters } from './game/characters.js';
+import { preloadCharacters, LATE_POLYS } from './game/characters.js';
 import { Environment } from './engine/environment.js';
 import { W260 } from './engine/water260.js';   // (WATER-260, ?water260=1 only)
 import { Weather, weatherEnabled } from './game/weather.js';
@@ -44,6 +44,7 @@ const LOAD613 = typeof location === 'undefined' || !/[?&]perf613load=old\b/.test
 // AUTO-316 (the user, 3.12: "cancel Auto; I want the default to be Balanced"): Graphics has no Auto chip, a new player starts on
 // Balanced, and one time everyone still on Auto moves to Balanced (a preset picked by hand stays). `?auto316=old`: Auto as before.
 const AUTO316 = typeof location === 'undefined' || !/[?&]auto316=old\b/.test(location.search);
+const PAUSEHUSH = typeof location === 'undefined' || !/[?&]pausehush=old\b/.test(location.search);   // (PAUSE-HUSH: in setState)
 import { ShadowCull, cellFor, MIN_PX } from './engine/shadowcull.js';
 import { DrawBatch, warmLayers, runFor, LOOK613 } from './engine/drawbatch.js';
 import { hourLook } from './engine/lightlamps.js';   // (PERF-RESEARCH-613 §13: the lamps' glass by the hour before a return's batches)
@@ -52,10 +53,14 @@ import { TEXARRAY } from './engine/texarray.js';
 import { warmShadowPrograms, warmPassPrograms, syncWarm, warmMaterial } from './engine/warmup.js';
 import { PresetWarm, WARM309 } from './engine/warm309.js';   // (WARM-309: a preset's programs made before it is applied; `?warm309=old` as before)
 import { SKY261 } from './engine/sky261.js';
-import { Input, applyBindings, setKeyScheme, keyFor, keyLabel, REBINDABLE, applyPadBindings, padButtonOf, padDefaultOf, padInfo, padName, PAD_BTN, PAD_REBINDABLE } from './engine/input.js';
-import './game/text/controls90.js';   // (ORDER-90: connecting a pad, its rebinding, its test strip)
+import { Input, applyBindings, setKeyScheme, keyFor, keyLabel, REBINDABLE, applyPadBindings, padButtonOf, padDefaultOf, padInfo, padName, PAD_BTN, PAD_REBINDABLE, PAD_KNOWN, PAD1412, padRecord } from './engine/input.js';
+import './game/text/controls90.js';
+import './game/text/pad1412.js';   // (PAD-1412: the pad's new rows: B interacts, R3 locks on)   // (ORDER-90: connecting a pad, its rebinding, its test strip)
 import { CameraRig, TALK266, TALKCUT613 } from './engine/camera.js';
 const BUBBLE613_OLD = typeof location !== 'undefined' && /[?&]bubble613=old\b/.test(location.search);
+// LOAD-ROOF (FEEDBACK-REGISTRY row 350): a save keeps the floor he stood on (hero.floor), and a load puts him on it, not on
+// the highest surface over it (a roof). `?loadroof=old`: x and z only, the highest surface, as before
+const LOADROOF_OLD = typeof location !== 'undefined' && /[?&]loadroof=old\b/.test(location.search);
 import { lerp, angleDiff, dampAngle } from './engine/math.js';
 import { buildWorldSteps, POI, QUAY, rocksOutOfMasonry } from './game/world.js';
 import { streetDist } from './game/town.js';
@@ -69,6 +74,7 @@ import { buildTownLife } from './game/townlife.js';
 import { Resident, Remarks } from './game/walkers.js';
 import { TownReact613 } from './game/townreact613.js';   // (MAGIC-1: the town answers what he does; ?magic613a=old)
 import { buildCityDressing } from './game/citydress.js';
+import { buildCitadelPolish1 } from './game/citadelpolish1.js';   // (CITADEL-POLISH-1: the door plates; ?citadelpolish1=old)
 import { buildCitadelContainers, buildRegionContainers, ContainerCues } from './game/containers.js';
 import { buildRegionDress139 } from './game/dress139world.js';
 import { buildRegionNature142 } from './game/nature142world.js';
@@ -144,7 +150,7 @@ const CHILD_SCREENS = new Set(['settings', 'controls', 'confirmnew', ...SLOT_SCR
 const PLAYED = new Set(['play', 'dialog', 'shop', 'inventory', 'map', 'cutscene', 'cinematic', 'cinematicEnd', 'found']);
 // an enemy in one of these states, near him, is a fight in progress: no manual save then
 const FIGHT = new Set(['chase', 'windup', 'lunge', 'recover', 'alerted', 'stunned', 'hurt', 'strike', 'stagger', 'slam', 'bash', 'aim', 'warn', 'slidewind', 'slide', 'skid']);
-export const VERSION = '0.50.0'; // (the desktop build's version: desktop/package.json)
+export const VERSION = '0.51.0'; // (the desktop build's version: desktop/package.json)
 const TALK_ABOVE = 1.8;   // no Talk prompt for someone more than this far below Twinsen (he is on a roof or a ledge)
 // INTERACT-PICK (P115): the objective's own thing in reach and roughly faced (within ~75° of his facing, GOAL_FACE) takes
 // the interact key before people and other things; a thing counts as the goal's when it lies within GOAL_R m of one of
@@ -169,7 +175,20 @@ const REACH_FACE_274 = 0.17, REACH_MORE_274 = 0.9;
 // button held lights its action there. The list (the four behaviours as one row) opens only from Change Buttons, for
 // rebinding; Done closes it. ?ctl613=old: as before
 const CTL613 = typeof location === 'undefined' || !/[?&]ctl613=old\b/.test(location.search);
+// CH17-COUNTER: a person he is pressed against and looks at keeps the Talk prompt from the next one behind them
+// (decidePick). ?ch17counter=old: as before, the one behind answered
+const CH17COUNTER = typeof location === 'undefined' || !/[?&]ch17counter=old\b/.test(location.search);
 const REACH274 = typeof location === 'undefined' || !/[?&]reach274=old\b/.test(location.search);
+// SIGNREAD-1412 (a tester, 15.12: "I seem to catch every sign readable without intention"): a sign, a notice board, a
+// note or a locked door (READ_KIND / READ_LABEL) is read only by the interact key (E, the pad's B) while he faces it: not
+// by Normal's Space, which hopped and read whatever was in reach, and not from his side (60°, FACE_THING; the wider
+// reach of P162 / REACH-274 stays, faced). Close up (READ_NEAR m) any angle. ?signread=old: as before
+const SIGNREAD = typeof location === 'undefined' || !/[?&]signread=old\b/.test(location.search);
+const READ_LABEL = new Set(['p_read', 'p_hs_read']), READ_NEAR = 0.6;
+const READ_KIND = new Set(['sign', 'locked', 'shut', 'ihshut', 'zhshut', 'cs_shed', 'ct_kiosk', 'hs_plaque', 'hs_cell', 'w5c_door', 'w7m_backshut', 'bl_sign613']);
+// (a door that is a refusal only while it shows this prompt: unlocked or powered, the same kind does something else)
+const READ_WHEN = { hq_gate: 'p_door', swgdoor: 'p_door', hs_door: 'p_look', c6heat: 'p_look' };
+const isRead = (o) => !!o && o.kind !== 'npc' && (READ_KIND.has(o.kind) || READ_LABEL.has(o.label) || READ_WHEN[o.kind] === o.label);
 // the states whose shot frames Twinsen on purpose: no see-through silhouette (setState)
 const SIL_OFF = new Set(['dialog', 'cutscene', 'shop']);
 // AIM-PLATE (aimPlate): on a throw plate = within PLATE_R m of its middle, facing its line within PLATE_A rad
@@ -395,6 +414,14 @@ const SHOP = [
   { id: 'clover', key: 'shop_clover', price: 22 },
 ];
 
+// a pad row's name (the drawing, the test strip, the line after a change): R3's row is the switch (old) or lock-on and
+// the switch (PAD-1412)
+// PAD-1412: the pad's record this layout reads: the new layout's own (padKeys1412) once it has one, else the saved one
+// (an old layout's record, translated: input.js padRecord)
+const padRecOf = (s) => (PAD1412 && s.padKeys1412 ? s.padKeys1412 : s.padKeys || {});
+const padActName = (a) => (a === 'r3' ? (PAD1412 ? 'kb_lockon1412' : 'kb_tswitch') : 'kb_' + a);
+const R3_AGAIN = 0.35;   // s (PAD-1412, Lock-on: Hold): R3 pressed again this soon after letting go: the next target
+const R3_LETGO = 0.5;    // s (PAD-1412, Lock-on: Toggle): R3 held this long after a switch lets go of the lock
 // CONTROLS-157 (P157): each device's own camera tuning and the pad's button names (Settings → Controls → Advanced).
 // The defaults are the game's rates before: sensitivity 1, nothing inverted, the sticks' dead zone 0.18.
 const CAM_TUNE_DEFAULTS = { kbCamSens: 1, kbInvert: 'off', padCamSens: 1, padInvert: 'off', padDead: 0.18, padGlyphs: 'auto', padRumble: 'on' };   // (ORDER-90: padRumble; on by default since the user's 30.11, rumbleV below)
@@ -407,7 +434,11 @@ function checkCamTune(s) {
   if (!['off', 'on'].includes(s.padRumble)) s.padRumble = 'on';
   // (ORDER-90: the pad's rebound buttons { action: button 0..11 }; anything else is dropped)
   const pk = s.padKeys && typeof s.padKeys === 'object' && !Array.isArray(s.padKeys) ? s.padKeys : {};
-  s.padKeys = Object.fromEntries(Object.entries(pk).filter(([a, i]) => PAD_REBINDABLE.includes(a) && Number.isInteger(i) && i >= 0 && i < PAD_BTN.length));
+  // (PAD-1412: the names of both layouts are kept — a save made in one still loads in the other; each reads its own)
+  const ok = (o) => Object.fromEntries(Object.entries(o).filter(([a, i]) => PAD_KNOWN.includes(a) && Number.isInteger(i) && i >= 0 && i < PAD_BTN.length));
+  s.padKeys = ok(pk);
+  // (PAD-1412: the new layout's own record, once a button is rebound in it; the old layout reads padKeys only, untouched)
+  if (s.padKeys1412 != null) s.padKeys1412 = s.padKeys1412 && typeof s.padKeys1412 === 'object' && !Array.isArray(s.padKeys1412) ? ok(s.padKeys1412) : {};
 }
 
 class Game {
@@ -535,6 +566,7 @@ class Game {
       timed('townlife', () => buildTownLife(this.world.root, P, this.world));
       timed('containers', () => buildCitadelContainers(this.world.root, P, this.world));   // (before the dressing: it keeps clear of them)
       timed('citydress', () => buildCityDressing(this.world.root, P, this.world));
+      timed('citadelpolish1', () => buildCitadelPolish1(this.world.root, this.world));
       // (the wizard's tent and the asylum's block-house stand on Citadel; their rooms are built when needed)
       timed('wizards', () => buildWizardTent(S, P, this.world));
       timed('lba1', () => buildLba1Door(S, P));
@@ -650,7 +682,7 @@ class Game {
       addEventListener('gamepadconnected', (e) => this.padConnected(e.gamepad));
       addEventListener('gamepaddisconnected', (e) => this.padLost(e.gamepad));
     }
-    this.camRig = new CameraRig(this.camera, this.terrain, this.physics);
+    this.camRig = new CameraRig(this.camera, this.world.camGround || this.terrain, this.physics);   // (STONE-1512: the ground with Citadel's cliff rocks on it, world.js camGround1512; ?stone1512=old: the terrain)
     this.camRig.occ = () => (this.room ? (this.room.occ || null) : this.world.occ);   // the scenery volumes for the play camera: Citadel's (Game.occluders), an outdoor room's own (game/roomocc.js)
     this.camRig.relative = () => this.settings.controls !== 'classic';   // (CAM-2: camera-relative controls: the free orbit never turns by itself)
     // (CAM-FOLLOW: with a lock-on the Follow camera stands behind his shoulder on the line from the target, framing both)
@@ -1092,6 +1124,13 @@ class Game {
   // NOTCHES-275: no chamfer by a door the story offers (physics.js unfillNear: within its trigger and 0.4 m); after each
   // area's build and once the story is up
   unfillDoors() { try { this.physics.unfillNear(this.story.doors()); } catch (e) { console.warn('unfillDoors', e); } }
+  // POLY-RETRY (row 356; characters.js LATE_POLYS): models that came after their people were built in the stand-in: each
+  // such person built again in the model (NPC.rebody), between frames of play (never in a talk or a film)
+  rebodyLate() {
+    const names = new Set(LATE_POLYS.splice(0)), wait = new Set();
+    for (const n of this.npcs) if (n.rig?.standIn && names.has(n.rig.standIn)) { if (n.talking || n.listenTo) wait.add(n.rig.standIn); else n.rebody?.(); }
+    if (wait.size) setTimeout(() => LATE_POLYS.push(...wait), 1000);   // (one in a conversation: a second later)
+  }
   // the cast of an area just built: NPCs that waited for its spots go there, its enemies are made
   addActors() {
     this._acWarm = true;   // (ARM-COST: their body profiles, ahead of their first poses)
@@ -1646,12 +1685,12 @@ class Game {
       const sp = this.clearOfDoors(spawn && Number.isFinite(spawn.x) && Number.isFinite(spawn.z) ? spawn : R.spawn, R);
       const h = this.hero;
       this.resetCombat();
-      h.pos.set(sp.x, this.physics.groundAt(sp.x, sp.z), sp.z);
+      h.pos.set(sp.x, this.spotFloor(sp), sp.z);   // (LOAD-ROOF: a load's saved floor, else the highest surface)
       h.angle = sp.a ?? 0;
       h.vy = 0; h.onGround = true; h.vel?.set(0, 0);
       if (WALL512) h.resetMotion();   // (and Classic's forward speed: he arrives standing)
       h.reanchor = true;   // (CAM-DOORS: a direction held through the door keeps his way: Hero.inputYaw)
-      this.lastSafe = { x: sp.x, z: sp.z };
+      this.lastSafe = LOADROOF_OLD ? { x: sp.x, z: sp.z } : { x: sp.x, z: sp.z, y: h.pos.y };
       this.camRig.setIso(R.outdoor ? null : R);
       this.doorCool = 1;
       this.audio.setPlace?.(R.outdoor ? (id === 'zeelich' || id === 'hamalayi' || R.sky ? 'sky' : 'island') : id.startsWith('c3') || id === 'well' || id.startsWith('sewer') ? 'under' : 'interior');
@@ -1700,12 +1739,12 @@ class Game {
       const h = this.hero;
       this.resetCombat();
       to = this.clearOfDoors(to, null);
-      h.pos.set(to.x, this.physics.groundAt(to.x, to.z), to.z);
+      h.pos.set(to.x, this.spotFloor(to), to.z);   // (LOAD-ROOF)
       h.angle = to.a ?? 0;
       h.vy = 0; h.onGround = true; h.vel?.set(0, 0);
       if (WALL512) h.resetMotion();   // (and Classic's forward speed: he arrives standing)
       h.reanchor = true;
-      this.lastSafe = { x: to.x, z: to.z };
+      this.lastSafe = LOADROOF_OLD ? { x: to.x, z: to.z } : { x: to.x, z: to.z, y: h.pos.y };
       this.camRig.setIso(null);
       this.occSnap = true;   // (Nell's roof takes its faded state at once on the first frame: Game.occluders)
       this.doorCool = 1;
@@ -1745,7 +1784,7 @@ class Game {
     if (R && !R.outdoor) { trig = (R.exits || []).filter((e) => Number.isFinite(e.r)); clear = DOOR_CLEAR_IN; }
     else { const reg = R?.id; trig = this.story?.doors?.().filter((d) => (d.region || undefined) === reg && Number.isFinite(d.r)) || []; clear = DOOR_CLEAR; }
     if (!trig.length) return to;
-    const P = this.physics, g0 = P.groundAt(to.x, to.z);
+    const P = this.physics, g0 = this.spotFloor(to);   // (LOAD-ROOF: a load's saved floor, not the roof over it)
     const open = (x, z) => { const g = P.groundAt(x, z, g0 + 0.5); return Number.isFinite(g) && Math.abs(g - g0) < 0.3 && !P.blockedAt(x, z, g, 0.4); };
     const inTrig = (x, z) => trig.find((q) => Math.hypot(x - q.x, z - q.z) < q.r + clear - 1e-3);
     const stuck = (x, z) => P.blockedAt(x, z, P.groundAt(x, z, g0 + 0.5), 0.15);
@@ -1784,11 +1823,40 @@ class Game {
   onRoomFloor(R, p) {
     if (!R?.bounds?.length || !Number.isFinite(p?.x) || !Number.isFinite(p?.z)) return !!R && Number.isFinite(p?.x);
     if (!R.bounds.some((b) => p.x > b.x0 + 0.3 && p.x < b.x1 - 0.3 && p.z > b.z0 + 0.3 && p.z < b.z1 - 0.3)) return false;
-    const P = this.physics, y = P.groundAt(p.x, p.z);
+    const P = this.physics, y = this.spotFloor(p);   // (LOAD-ROOF: a load's saved floor)
     for (const c of P.near(p.x, p.z)) if (c.enabled && c.top > y + 0.45 && (c.bottom ?? -Infinity) < y + 1.5 && P._inside(c, p.x, p.z, 0.3)) return false;
     return true;
   }
 
+  // LOAD-ROOF: the floor a spot puts him on. A load's spot carries the floor saved with it (sp.loadFloor, applySave): the
+  // floor there at that height (fall()'s own query) when it is within 0.3 m of it, not the sea and he fits there; else,
+  // and for every other spot (a door's, a story's), the highest surface there, as always.
+  spotFloor(sp) {
+    const P = this.physics, fy = sp?.loadFloor;
+    if (!LOADROOF_OLD && Number.isFinite(fy)) {
+      const gi = P.groundInfo(sp.x, sp.z, fy);
+      if (Math.abs(gi.h - fy) < 0.3 && !(gi.h < WATER_FLOOR && !gi.brick) && !P.blockedAt(sp.x, sp.z, gi.h, 0)) return gi.h;
+    }
+    return P.groundAt(sp.x, sp.z);
+  }
+  // LOAD-ROOF: a region's save whose saved floor stands under something higher (a roof, a landing) where he stands clear
+  // (nothing that stops him overlaps him, 6 of 8 ways off) is the place he was in this build: kept as it is, without the
+  // region's correction of an older build's spot (saneSpot; HAMA-POLISH-1's reads the highest surface there and took him
+  // out from under the roof). Returns the spot, or null (as before).
+  savedFloorSpot(at) {
+    const fy = at.loadFloor;
+    if (LOADROOF_OLD || !Number.isFinite(fy) || !Number.isFinite(at.x + at.z)) return null;
+    const P = this.physics, g = this.spotFloor(at), r = this.hero.radius || 0.4;
+    if (Math.abs(g - fy) >= 0.3 || P.groundAt(at.x, at.z) - g < 0.3) return null;   // (not that floor, or nothing over it)
+    if (P.overlapAt(at.x, at.z, g, r) >= 0.03) return null;
+    let ways = 0;
+    for (let k = 0; k < 8; k++) {
+      const a = k * Math.PI / 4, act = { pos: new THREE.Vector3(at.x, g, at.z), radius: r, onGround: true, vy: 0 };
+      for (let i = 0; i < 4; i++) P.move(act, Math.sin(a) * 0.1, Math.cos(a) * 0.1);
+      if (Math.hypot(act.pos.x - at.x, act.pos.z - at.z) > 0.2 && Math.abs(act.pos.y - g) < 0.6) ways++;
+    }
+    return ways >= 6 ? at : null;
+  }
   // somewhere to put the hero back after a fall: level ground for a metre all round, nothing steep next to it
   // (a spot on the brink of a slope sent him straight back down it, again and again)
   stableSpot(p) {
@@ -1822,11 +1890,15 @@ class Game {
     // (LIFTS-69: on a lift's deck, riding or at rest, the landing it rests at or he boarded from: a save made mid-ride
     //  loads him there, the deck at its rest stop)
     const rs = this.rideSafe?.room === (this.room?.id ?? null) ? this.rideSafe : null;
+    // (LOAD-ROOF: the floor under the saved x and z, from what gave them: he himself, standing; the last safe spot when it
+    //  has one; a lift's landing none. Bound to that x and z: a later change of the spot (a migration) drops it)
+    const hx = rs ? rs.x : this.room && !air ? h.pos.x : this.lastSafe.x, hz = rs ? rs.z : this.room && !air ? h.pos.z : this.lastSafe.z;
+    const fy = LOADROOF_OLD || rs ? null : this.room && !air ? (h.onGround ? h.pos.y : null) : this.lastSafe?.y;
     return {
       v: SAVE_VERSION,
       order: ORDER,   // (the chapter order this build plays: a build without a key in it falls back by it, migrateSave)
       room: this.room?.id || null,
-      hero: { x: rs ? rs.x : this.room && !air ? h.pos.x : this.lastSafe.x, z: rs ? rs.z : this.room && !air ? h.pos.z : this.lastSafe.z, hp: Math.max(h.hp, 4), mp: h.mp, magicLevel: h.magicLevel, clovers: h.clovers, coins: h.coins, hasBall: h.hasBall, behaviour: h.behaviour, hasSword: h.hasSword, hasPulse: h.hasPulse, weapon: h.weapon, prevWeapon: h.prevWeapon, arms: freshArms(h.arms) },
+      hero: { x: hx, z: hz, ...(Number.isFinite(fy) ? { floor: { x: hx, z: hz, y: +fy.toFixed(3) } } : {}), hp: Math.max(h.hp, 4), mp: h.mp, magicLevel: h.magicLevel, clovers: h.clovers, coins: h.coins, hasBall: h.hasBall, behaviour: h.behaviour, hasSword: h.hasSword, hasPulse: h.hasPulse, weapon: h.weapon, prevWeapon: h.prevWeapon, arms: freshArms(h.arms) },
       flags: this.flags, killed: this.killed, collected: this.collected, searched: this.searched, crates: this.brokenCrates,
       loot: this.lootSnapshot(),
       tut: this.tutorial.snapshot(),   // (OPENING-TUT: the control tips' lessons, apart from the story's flags)
@@ -1904,11 +1976,14 @@ class Game {
     if (this.flags.target) this.hitTarget(true);
     this.story.applyFlags();
     const at = { x: s.hero.x, z: s.hero.z, a: 0 };
+    // (LOAD-ROOF: the floor saved with this very spot; a save without one, or a spot moved since: the highest surface there)
+    const fl = s.hero.floor;
+    if (!LOADROOF_OLD && !s.respawn && fl && fl.x === at.x && fl.z === at.z && Number.isFinite(fl.y)) at.loadFloor = fl.y;
     this.resetCombat('drop'); // (a bonus on the ball from before the load is nobody's)
     // (ROOMS-FULL: a spot saved in a room that has been drawn smaller since, now off its floor or inside its furniture:
     //  the room's own spawn instead; DECLUTTER: a save in a cut place lands at its region's spawn: migrateSave)
     // (P83: on Zeelich, a spot inside the spaceport terminal's walls, the old deck by the bridge's end: before its door or gate)
-    if (s.room && this.regions.has(s.room)) this.enterRoom(s.room, (R) => { const p = R.spaceport?.saneSpot?.(at) ?? R.saneSpot?.(at) ?? at;   /* (DESERT-POLISH-1: a region's own, desert.js: a spot a new building stands on now) */ return !s.respawn && this.onRoomFloor(R, p) ? p : { ...(R.spawn || p) }; }, true);
+    if (s.room && this.regions.has(s.room)) this.enterRoom(s.room, (R) => { const p = (R.outdoor && this.savedFloorSpot(at)) || (R.spaceport?.saneSpot?.(at) ?? R.saneSpot?.(at) ?? at);   /* (LOAD-ROOF: a floor under a roof, where he was) */   /* (DESERT-POLISH-1: a region's own, desert.js: a spot a new building stands on now) */ return !s.respawn && this.onRoomFloor(R, p) ? p : { ...(R.spawn || p) }; }, true);
     else if (s.room) this.exitRoom(this.lastSafe || at, true); // (a room this build doesn't have: back outdoors)
     else { const sp0 = this.world.spaceport?.saneSpot?.(at) ?? at, sp = this.world.lipSpot?.(sp0) ?? sp0; this.exitRoom(this.world.shoreSpot?.(sp) ?? sp, true); }   // (SPACEPORT-2: not inside the terminal's walls; a v143 spot on FLAT-TOWN-2's reverted east shore wall: on the town's ground; STUCK-288: in a harbour lip guard, on the deck: island.js lipGuards)
     this.unwedge();
@@ -1934,7 +2009,7 @@ class Game {
       const q = P._push(guard, p.x, p.z, r), x = p.x + q.x, z = p.z + q.z, gi = P.groundInfo(x, z, p.y + 0.3);
       if (!(gi.h < WATER_FLOOR && !gi.brick) && Math.abs(gi.h - p.y) < 0.6) {
         p.set(x, gi.h, z); h.vy = 0; h.onGround = true;
-        if (!this.room || this.room.outdoor) this.lastSafe = { x, z };
+        if (!this.room || this.room.outdoor) this.lastSafe = LOADROOF_OLD ? { x, z } : { x, z, y: gi.h };
         if (P.overlapAt(x, z, gi.h, r) < 0.03) return true;
       }
     }
@@ -1957,7 +2032,7 @@ class Game {
       if (this.room?.bounds?.length && !this.room.bounds.some((b) => x > b.x0 + 0.3 && x < b.x1 - 0.3 && z > b.z0 + 0.3 && z < b.z1 - 0.3)) continue;
       if (P.overlapAt(x, z, gi.h, r + 0.05) > 0 || !through(x, z)) continue;
       p.set(x, gi.h, z); h.vy = 0; h.onGround = true;
-      if (!this.room || this.room.outdoor) this.lastSafe = { x, z };
+      if (!this.room || this.room.outdoor) this.lastSafe = LOADROOF_OLD ? { x, z } : { x, z, y: gi.h };
       return true;
     }
     return false;
@@ -2061,6 +2136,15 @@ class Game {
     if (s !== 'play') { this.targeting?.hide(); this._swapT = -1; }   // (a swap key held into a dialogue never acts after it)
     this.hud?.busy(s !== 'play');
     this.audio?.hold?.(s === 'pause' || s === 'map' || s === 'inventory');   // (LBA3-SOUND: a fight's music waits under a menu)
+    // PAUSE-HUSH (the owner, 14.12: "P opens the menu: it should also stop the music and hold the game until I return"):
+    //  the pause menu (and the journal opened from it) holds all sound where it was, the way a film's pause does
+    //  (PAUSE-FADE: a 20 ms fade, then the context suspended); Resume brings it back from the same place. A film's own
+    //  pause keeps its own hold (cinematic.js). `?pausehush=old`: the music plays on under the menu
+    if (PAUSEHUSH && this.audio) {
+      const hush = !this.cine && (s === 'pause' || (s === 'inventory' && was === 'pause'));
+      if (hush && !this.audio.pauseHeld) { this.audio.babble?.hush?.(); this.audio.pauseHeld = true; this.audio.suspendSoftly?.(); }
+      else if (!hush && this.audio.pauseHeld) { this.audio.pauseHeld = false; this.audio.resumeSoftly?.(); }
+    }
     // (TESTER-FIXES, the desktop's 68.1 picture 06: in the talk shot with Zoé the garden fence between the lens and him drew
     //  his arm and sleeve see-through. The see-through silhouette shows him behind walls in play; a talk's, a shop's or a
     //  scene's shot frames him on purpose: off there. Its one material, shared by all his bodies; the story's own per-mesh
@@ -2197,8 +2281,8 @@ class Game {
     const pad = i.lastDevice === 'pad';
     let tab = 0;
     if (i.pressed('cycle')) tab = i.keys.has('ShiftLeft') || i.keys.has('ShiftRight') ? -1 : 1;
-    if (pad && i.pressed('swap')) tab = -1;
-    if (pad && i.pressed('focus')) tab = 1;
+    if (pad && (i.pressed('swap') || (PAD1412 && i.pressed('p_lb')))) tab = -1;
+    if (pad && (i.pressed('focus') || (PAD1412 && i.pressed('p_rb')))) tab = 1;   // (PAD-1412: the physical RB; Focus is R3's now)
     if (MENU296) tab = 0;   // (MENU-296: one page: Tab, LB and RB turn nothing)
     let dir = i.menu('right') ? 1 : i.menu('left') ? -1 : 0;
     if (dir) this._setHeld = now;
@@ -2446,7 +2530,7 @@ class Game {
       // INVENTORY-CALM: the pause menu's Journal: the inventory window on its Journal tab; it shuts back to this menu
       case 'journal': if (this.state !== 'pause' || !this.hero) break; this.hideScreens(); this.setState('inventory'); this.inventory.show(true, { tab: 'journal', from: 'pause' }); this.input.clearEdges?.(); break;
       case 'padedit': if (this._padWait) this.endPadWait(null); this._padEdit = !this._padEdit; this.buildPadMap(); this.menuSel = 0; this.focusMenu(true); break;   // (CTL613: the list of buttons, open or closed)
-      case 'resetkeys': if (this.ctab === 'pad') { this.settings.padKeys = {}; this._padNote = t('pr_reset'); } else this.settings.keys = {}; this.applySettings(); this.buildRebind(); break;   // (ORDER-90: each tab resets its own device)
+      case 'resetkeys': if (this.ctab === 'pad') { if (PAD1412) this.settings.padKeys1412 = {}; else this.settings.padKeys = {}; this._padNote = t('pr_reset'); } else this.settings.keys = {}; this.applySettings(); this.buildRebind(); break;   // (ORDER-90: each tab resets its own device)
       case 'back': this.closeChild(); break;
       case 'exitapp': window.desktop?.quit(); break; // (the desktop app only: desktop/preload.js)
       case 'resume': {
@@ -2784,7 +2868,7 @@ class Game {
       padCamSens: () => t('set_h_padsens'), padInvert: () => t('set_h_padinv'), padDead: () => t('set_h_dead'),
       padGlyphs: () => t('set_h_pg_' + (s.padGlyphs === 'xbox' || s.padGlyphs === 'ps' ? s.padGlyphs : 'auto')),
       aimAssist: () => t('set_h_aa'),
-      lockMode: () => t('set_h_lm_' + (s.lockMode === 'hold' ? 'hold' : 'toggle'), { k: this.input.lastDevice === 'pad' || this.input.lastDevice === 'touch' ? this.hud.key('focus') : `${L('focus')} / right-click` }),   // (CONTROLS-157: hud.key names the pad's RB / R1)
+      lockMode: () => t('set_h_lm_' + (s.lockMode === 'hold' ? 'hold' : 'toggle') + (PAD1412 && this.input.lastDevice === 'pad' ? '1412' : ''), { k: this.input.lastDevice === 'pad' || this.input.lastDevice === 'touch' ? this.hud.key('focus') : `${L('focus')} / right-click` }),   // (PAD-1412: on a pad R3 also switches)   // (CONTROLS-157: hud.key names the pad's RB / R1)
       visual: () => t('set_h_vis_' + (s.visual === '1997' ? '1997' : '2026')),
       hud: () => t('set_h_hud_' + (s.hud === 'lba' ? 'lba' : UI613B && this.touch ? 'modern_touch' : 'modern')),   // (UI-613 part 2: no minimap on touch)
       weather: () => t('set_h_wx_' + (s.weather === 'off' ? 'off' : 'on')),
@@ -2887,6 +2971,7 @@ class Game {
       ...(CTL613 ? [[t('ct_p_behs', { n: t('beh_normal'), a: t('beh_athletic'), g: t('beh_aggressive'), d: t('beh_discreet') }), g('dpad'), 'dpad']]
         : ['normal', 'athletic', 'aggressive', 'discreet'].map((b, i) => [t('ct_p_beh', { b: t('beh_' + b) }), g(['du', 'dr', 'dd', 'dl'][i])]))];
     const DESC = { action: 'ct_p_a', dodge: 'ct_dodge', attack: 'ct_attack', ball: 'ct_ball', swap: 'ct_swap', focus: 'ct_focus', map: 'ct_p_lt', weapons: 'ct_wheel', inventory: 'ct_inv', pause: 'ct_pause', view: 'ct_view', r3: 'ct_p_r3' };
+    if (PAD1412) Object.assign(DESC, { action: 'ct_p_a1412', interact: 'ct_interact', attack: 'ct_p_x1412', r3: 'ct_p_r31412' });   // (PAD-1412: B interacts, R3 locks on)
     const moved = (a) => padButtonOf(a) !== padDefaultOf(a);
     el.innerHTML = fixedRows.map(([d, k, pt]) => `<div class="krow"${pt ? ` data-pt="${pt}"` : ''}><span class="kdesc">${esc(d)}</span><span class="kglyph">${k}</span></div>`).join('')
       + PAD_REBINDABLE.map((a) => `<div class="krow" data-pt="${a}"><span class="kdesc">${esc(t(DESC[a]))}</span><button class="padbtn${moved(a) ? ' moved' : ''}${this._padWait?.a === a ? ' wait' : ''}" data-pact="${a}" aria-label="${esc(t(DESC[a]))}">${this._padWait?.a === a ? esc(t('pr_wait')) : g(PAD_BTN[padButtonOf(a)])}</button></div>`).join('')
@@ -2923,7 +3008,7 @@ class Game {
       if (st === 'ps') Object.assign(at, { dpad: [X + 52, 96], l3: [X + 92, 134] });
       else Object.assign(at, { dpad: [X + 92, 134] });
     }
-    const act = {}, ptOf = {}; for (const a of PAD_REBINDABLE) { act[PAD_BTN[padButtonOf(a)]] = t(a === 'r3' ? 'kb_tswitch' : 'kb_' + a); ptOf[PAD_BTN[padButtonOf(a)]] = a; }
+    const act = {}, ptOf = {}; for (const a of PAD_REBINDABLE) { act[PAD_BTN[padButtonOf(a)]] = t(padActName(a)); ptOf[PAD_BTN[padButtonOf(a)]] = a; }
     const pt = (c) => (CTL613 && ptOf[c] ? ` data-pt="${ptOf[c]}"` : '');   // (CTL613: a held button lights its label)
     // labels: the left side's controls on the left, the right side's on the right
     const L = CTL613 ? (st === 'ps' ? [['lt', 14], ['lb', 36], ['view', 62], ['dpad', 96], ['l3', 150]] : [['lt', 14], ['lb', 36], ['view', 62], ['l3', 96], ['dpad', 146]]) : [['lt', 14], ['lb', 36], ['view', 66], ['l3', 100]], R = [['rt', 14], ['rb', 36], ['menu', 58], ['y', 78], ['x', 98], ['b', 118], ['a', 138], ['r3', 164]];
@@ -2959,7 +3044,7 @@ class Game {
     const el = $('#padtest'); if (!el) return;
     const I = this.input, g = (c) => ctrlHtml(I, c), esc = (x) => String(x).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
     const chips = [['move', g('ls'), t('pt_move')], ['cam', g('rs'), t('pt_cam')], ['dpad', g('dpad'), t('pt_beh')],
-      ...PAD_REBINDABLE.map((a) => [a, g(PAD_BTN[padButtonOf(a)]), t(a === 'r3' ? 'kb_tswitch' : 'kb_' + a)])];
+      ...PAD_REBINDABLE.map((a) => [a, g(PAD_BTN[padButtonOf(a)]), t(padActName(a))])];
     el.innerHTML = `<span class="pt-title">${esc(t('pt_title'))}</span>` + chips.map(([k, gl, n]) => `<span class="pt-chip" data-pt="${k}">${gl}<span>${esc(n)}</span></span>`).join('');
   }
   padTestStep() {
@@ -2998,9 +3083,13 @@ class Game {
   endPadWait(i) {
     const W = this._padWait; this._padWait = null; this._padWaitOff?.();
     if (W && i != null) {
-      const name = (a) => t(a === 'r3' ? 'kb_tswitch' : 'kb_' + a);
-      const keys = { ...(this.settings.padKeys || {}) }; delete keys[W.a]; keys[W.a] = i;
-      this.settings.padKeys = keys; this.applySettings();
+      const name = (a) => t(padActName(a));
+      // (PAD-1412: an old record's Focus is R3's row's: written as this layout reads it, so a new choice for R3's row is not undone by it)
+      // (PAD-1412: the new layout writes its own record, begun from the saved one as it reads it — an old Focus is R3's row —
+      //  so the old layout's record stays as it was: ?pad1412=old finds the player's old buttons)
+      const keys = PAD1412 ? { ...(this.settings.padKeys1412 ?? Object.fromEntries(padRecord(this.settings.padKeys || {}))) } : { ...(this.settings.padKeys || {}) }; delete keys[W.a]; keys[W.a] = i;
+      if (PAD1412) this.settings.padKeys1412 = keys; else this.settings.padKeys = keys;
+      this.applySettings();
       const sw = (this.padSwaps || []).find(([a]) => a === W.a);
       this._padNote = sw ? t('pr_swap', { a: name(sw[0]), b: name(sw[1]) }) : t('pr_set', { a: name(W.a), k: padName(PAD_BTN[i], this.input.style()) });
       this.audio.play('select');
@@ -3030,7 +3119,7 @@ class Game {
   // Tab (Shift+Tab), or LB / RB on a pad: the other tab (two tabs: either way is the other one); true when it turned
   controlsTabNav() {
     const i = this.input, pad = i.lastDevice === 'pad';
-    if (!(i.pressed('cycle') || (pad && this.ctab !== 'pad' && (i.pressed('swap') || i.pressed('focus'))))) return false;   // (ORDER-90: on the pad's tab LB / RB are the test strip's; the tab bar, reached by the d-pad, turns it)
+    if (!(i.pressed('cycle') || (pad && this.ctab !== 'pad' && (i.pressed('swap') || i.pressed('focus') || (PAD1412 && (i.pressed('p_lb') || i.pressed('p_rb'))))))) return false;   // (ORDER-90: on the pad's tab LB / RB are the test strip's; the tab bar, reached by the d-pad, turns it)
     this.ctTab(this.ctab === 'pad' ? 'kbd' : 'pad'); this.audio.play('blip');
     this.menuSel = 0; this.focusMenu(true);
     return true;
@@ -3048,7 +3137,7 @@ class Game {
     // (MENU-296: Controls by Device's one switch written directly — by code or a test, never by the new page, which keeps
     //  it in step — still means both rows: off keeps the Movement and Camera as set, on puts both back on Auto)
     if (MENU296) syncAutoFlags(this.settings);
-    const s = this.settings, was = this._applied || {}, now = { ...s, keys: JSON.stringify(s.keys || {}), padKeys: JSON.stringify(s.padKeys || {}) };
+    const s = this.settings, was = this._applied || {}, now = { ...s, keys: JSON.stringify(s.keys || {}), padKeys: JSON.stringify(padRecOf(s)) };
     const changed = (k) => now[k] !== was[k];
     if (changed('keys') || changed('controls')) { setKeyScheme(s.controls); applyBindings(s.keys || {}); }
     // CONTROLS-157: each device's camera tuning and the pad's button names
@@ -3057,7 +3146,7 @@ class Game {
       Object.assign(this.input.tune.kbd, { sens: s.kbCamSens }, inv(s.kbInvert));
       Object.assign(this.input.tune.pad, { sens: s.padCamSens, dead: s.padDead }, inv(s.padInvert));
       this.input.padStyle = s.padGlyphs; this.input.rumbleOn = s.padRumble === 'on'; }
-    if (changed('padKeys')) this.padSwaps = applyPadBindings(s.padKeys || {});   // (ORDER-90: the pad's rebound buttons)
+    if (changed('padKeys')) this.padSwaps = applyPadBindings(padRecOf(s));   // (ORDER-90: the pad's rebound buttons)
     this.hud?.menuBtn?.();   // (MENU-BTN: the button's key after a rebind; it writes only on a change)
     if (changed('lang') || changed('keys')) {
       setLang(s.lang);
@@ -3180,10 +3269,14 @@ class Game {
     const Wd = (this._pickW ||= { o: [], s: [], x: [], z: [], n: 0 }), wideOK = this.reach274;
     Wd.n = 0;
     let bestW = null, bdW = 1e9;
-    let px = NaN, pz = NaN;
+    let px = NaN, pz = NaN, readBy = false;
     const consider = (d, max, o) => {
       const x = px, z = pz;
       px = pz = NaN;
+      // (SIGNREAD-1412: a thing to read only faced, as the comment at READ_KIND says)
+      //  (and held back, it keeps REACH-274's wider band from handing the key to a thing further off: as before, where it answered)
+      //  (a thing read from a spot before it — a plate's, a board's, a plaque's — names the thing itself, face: faced is that)
+      if (SIGNREAD && x === x && isRead(o)) { const F = o.face || o.sign?.face, dx = (F ? F.x : x) - h.pos.x, dz = (F ? F.z : z) - h.pos.z, dd = Math.hypot(dx, dz); if (dd > READ_NEAR && (dx * fx + dz * fz) / dd < FACE_THING) { if (d < max + REACH_MORE) readBy = true; return; } }
       // P162 (the user, 28.11: "interacting with crates and doors needs a very exact stance"): a thing — not a person — is in
       // reach a little further, REACH_MORE m past its own reach, when he faces it within ~70° (REACH_FACE): its point is often
       // inside its body (a door in its frame, a shed's hatch, a sign's post, a seal's ring) and his body stopped him 1.5–2 m
@@ -3233,7 +3326,7 @@ class Game {
       if (d < 2.2 && d < fd && a > 0.7) { fd = d; fa = a; faced = o; }
     }
     if (!this.room) {
-      for (const s of W.signs) consider(dist(s.x, s.z), 2.0, { kind: 'sign', sign: s, label: 'p_read' });
+      for (const s of W.signs) if (!s.door || Math.hypot(h.pos.x - s.x, h.pos.z - s.z) <= Math.hypot(h.pos.x - s.door.x, h.pos.z - s.door.z)) consider(dist(s.x, s.z), 2.0, { kind: 'sign', sign: s, label: 'p_read' });   // (STONEDOOR: a door's plate, s.door, not from nearer its door)
       for (const p of W.pets || []) consider(dist(p.x, p.z), p.r, { kind: 'pet', pet: p, label: p.label?.() || 'p_talk' });   // (BEHAVIOUR-MODES: the sleeping Dino-Fly: 'p_pet')
     }
     // the chapter's own interactions first: on a tie (same spot) they win over the generic ones
@@ -3243,9 +3336,10 @@ class Game {
     // (CONTAINERS-3: facing the house's dresser, Zoé at the sink 1.2 m to his side got "Talk" and the tap beside it
     //  "Tap" from every level place in front of it, so the dresser could not be searched while she stood there)
     // (a person he faces at least as squarely still wins)
+    this._readBy = readBy;   // (SIGNREAD-1412: for giverInReach's wider band, below)
     const res0 = this.decidePick(C, best, bd, faced, fa, aim, dist, false);
     // REACH-274: nothing at all answers here (no candidate, no container, no person he faces): the wider band's things
-    if (res0 || C.n || !Wd.n || faced || (h.onGround && this.giverInReach(false))) return res0;
+    if (res0 || C.n || !Wd.n || faced || readBy || (h.onGround && this.giverInReach(false))) return res0;
     for (let j = 0; j < Wd.n; j++) { C.o[j] = Wd.o[j]; C.s[j] = Wd.s[j]; C.x[j] = Wd.x[j]; C.z[j] = Wd.z[j]; }
     C.n = Wd.n; C.wide = true;
     return this.decidePick(C, bestW, bdW, null, 0, aim, dist, true);
@@ -3273,7 +3367,14 @@ class Game {
       // (and another person off to his side: in chapter 8 Safi, walking her round past Brosk's stall, stood 1.3 m straight
       //  ahead of him and Brosk 1.0 m off at 58°; her walker's tie-break and the side penalty gave Brosk "Talk" and E spoke
       //  to him (WORKPLAN d5). Only a clear difference counts: two people about as squarely ahead keep the ranking above)
-      if (faced && best?.kind === 'npc' && best !== faced && fa > aim(best.npc.pos.x, best.npc.pos.z) + 0.25) return faced;
+      // (CH17-COUNTER: aim() is 0 for a point within 0.5 m, "under his feet". A person that close is not: squeezed past
+      //  Ondine behind chapter 17's stall counter, 0.43 m from her and looking straight at her, she read as not faced and
+      //  Grumm, 1.2 m further along the same line, took "Talk" and answered for her. Their real bearing counts here)
+      if (faced && best?.kind === 'npc' && best !== faced) {
+        const bx = best.npc.pos.x - h.pos.x, bz = best.npc.pos.z - h.pos.z, bdd = Math.hypot(bx, bz);
+        const ba = CH17COUNTER && bdd < 0.5 && bdd > 0.1 ? Math.max(0, (bx * Math.sin(h.angle) + bz * Math.cos(h.angle)) / bdd) : aim(best.npc.pos.x, best.npc.pos.z);
+        if (fa > ba + 0.25) return faced;
+      }
       return best;
     })();
     // INTERACT-PICK (P115, the desktop's real-keys play of the opening): the thing the objective is about, in reach and
@@ -3371,12 +3472,13 @@ class Game {
   }
 
   // false when there is nothing in reach (in Normal mode Twinsen then hops: see Hero.hop)
-  tryInteract() {
+  // (via 'action': Normal's Space — SIGNREAD-1412: it does not read; it hops, as with nothing in reach)
+  tryInteract(via) {
     const it = this.findInteractable();
     // (P116: E while a resident's remark is up closes it; on that same resident, that is all the key does)
     const R = this.remarks, rn = R?.cur?.n;
     if (rn) { R.close('key'); if (!it || (it.kind === 'npc' && it.npc === rn)) return true; }
-    if (!it) return false;
+    if (!it || (SIGNREAD && via === 'action' && isRead(it))) return false;
     this.tutorial.event('interact', it.kind);
     // (G1-CAM: the one he spoke to is in the two-shot from the first line; P116: not for a remark over a resident's head)
     if (it.kind === 'npc') { const n = it.npc, box = () => (this.talkers ??= new Set()).add(n); if (R) R.talk(n, () => this.story.talk(n), box); else { box(); this.story.talk(n); } }
@@ -3426,6 +3528,9 @@ class Game {
   //  the hop ask with it on — they ask only where nothing else answered —, the pick's own container rule first without it)
   giverInReach(wide = this.reach274) {
     const h = this.hero;
+    // (SIGNREAD-1412: a sign or door held back as not faced, by findInteractable just before, answered here before: the
+    //  wider band does not hand the key to a container further off in its place)
+    if (SIGNREAD && this._readBy) wide = false;
     // (P162: a container he faces within ~70° answers up to REACH_MORE m further: a barrel behind another, a crate stack's
     //  middle; the nearest of those in reach)
     const fx = Math.sin(h.angle), fz = Math.cos(h.angle);
@@ -3926,7 +4031,7 @@ class Game {
   onZoneEnter(z) {
     const h = this.hero;
     if (z.type === 'checkpoint') {
-      this.lastSafe = { x: h.pos.x, z: h.pos.z };
+      this.lastSafe = LOADROOF_OLD ? { x: h.pos.x, z: h.pos.z } : { x: h.pos.x, z: h.pos.z, y: h.onGround ? h.pos.y : undefined };
       if (this.saveTimer <= 0) { this.save(false); this.saveTimer = 20; }   // (silent, as LBA2's own saves)
     }
     // (the cliffs' 'hint' zone says nothing: Mira's saying and the target itself are the clue, the journal keeps a nudge: HINTS-LESS)
@@ -4291,7 +4396,7 @@ class Game {
       this.occluders(dt);
     } else switch (this.state) {
       case 'title': case 'loading': this.titleCamera(dt); this.menuNav(); break;
-      case 'play': this.updatePlay(dt); break;
+      case 'play': if (LATE_POLYS.length && !this.cine) this.rebodyLate(); this.updatePlay(dt); break;
       case 'dialog':
         if (input.pressed('pause')) { this.pause(); break; }   // (P172: the menu over a talk; Resume returns to it)
         this.hud.updateDialog(dt);
@@ -4326,7 +4431,8 @@ class Game {
         this.inventory.nav(input); itemStage.tick(dt);
         // E on a gadget uses it (LBA2: select it in the inventory), as do Enter, the pad's A and its Use button;
         // otherwise E closes, as before (INVENTORY-CALM: the pad's A used nothing: it gives 'action', not 'interact')
-        if ((input.pressed('interact') || input.pressed('m_ok') || (input.lastDevice === 'pad' && input.pressed('action')) || this.inventory.useReq) && this.inventory.usable()) { const id = this.inventory.usable(); this.inventory.show(false); this.setState('play'); this.gadgets.use(id); this.hud.stats(this.hero); this.save(false); }
+        // (PAD-1412: the pad's B is 'interact' now, and in a menu B goes back: it never uses a gadget there)
+        if (((input.pressed('interact') && !(PAD1412 && input.lastDevice === 'pad')) || input.pressed('m_ok') || (input.lastDevice === 'pad' && input.pressed('action')) || this.inventory.useReq) && this.inventory.usable()) { const id = this.inventory.usable(); this.inventory.show(false); this.setState('play'); this.gadgets.use(id); this.hud.stats(this.hero); this.save(false); }
         else if (input.pressed('inventory') || input.menu('back') || input.pressed('interact') || this.inventory.closeReq) this.closeInventory();
         else this.inventory.useReq = false;
         break;
@@ -4458,6 +4564,36 @@ class Game {
     return (this._tlf ??= new THREE.Vector3()).set(p.x * (1 + k / r), p.y, p.z * (1 + k / r));
   }
 
+  // PAD-1412: R3 is lock-on and the target switch on one button (the owner's choice), one decision a press:
+  //   Toggle (Settings' Lock-on: Toggle, the default): nothing locked, a press locks on (the target aimed at, else the
+  //     nearest); with nothing to lock it recentres the camera (what R3 did with nothing in focus before). Locked, a
+  //     press switches to the next target, or lets go when there is no other; held R3_LETGO s after a switch, it lets go.
+  //   Hold: held, locked on; let go, free. A second press within R3_AGAIN s of letting go locks onto the next target
+  //     (release and click again to switch). Nothing to lock: it recentres.
+  padLock(input, T, aim, hold, dt) {
+    const R = (this._r3 ||= { held: -1, fresh: false, since: 9, last: null, was: false });
+    R.since += dt;
+    const press = input.pressed('r3'), down = input.down('r3');
+    if (hold) {
+      if (press && !T.lock) {
+        if (R.since < R3_AGAIN && R.last?.alive && this.enemies.includes(R.last)) { const s = R.last; T.lock = s; T.losT = 0; T.cycle(1); if (T.lock === s) this.audio.play('lockOn'); }
+        else T.toggleLock(aim);
+        if (!T.lock) this.camRig.recenter();
+      } else if (!down && R.was && T.lock) { R.last = T.lock; R.since = 0; T.release(); }
+      R.was = down;
+      return;
+    }
+    if (press) {
+      R.held = 0;
+      if (!T.lock) { T.toggleLock(aim); R.fresh = true; if (!T.lock) this.camRig.recenter(); }
+      else { const was = T.lock; T.cycle(1); R.fresh = false; if (T.lock === was) { T.release(); R.held = -1; } }
+    } else if (down && R.held >= 0) {
+      R.held += dt;
+      if (R.held >= R3_LETGO && T.lock && !R.fresh) { T.release(); R.held = -1; }
+    }
+    if (!down) R.held = -1;
+  }
+
   updatePlay(dt) {
     this.talkers?.clear();
     const input = this.input, h = this.hero;
@@ -4500,10 +4636,13 @@ class Game {
     // focus / lock-on (toggle or hold, per settings) and switching targets
     const T = this.targeting, lockHold = this.settings.lockMode === 'hold';
     const aim = h.combat.lastAim || { x: Math.sin(h.angle), z: Math.cos(h.angle) };
-    if (lockHold) { if (input.down('focus') && !T.lock) T.toggleLock(aim); else if (!input.down('focus') && T.lock) T.release(); }
-    else if (input.pressed('focus')) T.toggleLock(aim);
-    if (input.pressed('tswitch') && T.lock) T.cycle(input.wheelSteps < 0 ? -1 : 1);
-    if (input.pressed('recenterPad') && !T.lock) this.camRig.recenter();
+    if (PAD1412 && input.lastDevice === 'pad') this.padLock(input, T, aim, lockHold, frameDt);   // (PAD-1412: R3, below)
+    else {
+      if (lockHold) { if (input.down('focus') && !T.lock) T.toggleLock(aim); else if (!input.down('focus') && T.lock) T.release(); }
+      else if (input.pressed('focus')) T.toggleLock(aim);
+      if (input.pressed('tswitch') && T.lock) T.cycle(input.wheelSteps < 0 ? -1 : 1);
+      if (input.pressed('recenterPad') && !T.lock) this.camRig.recenter();
+    }
     // hit-stop: a few frames of near-stillness on a solid sword hit (input is still read)
     const stopped = this.hitStop > 0;
     if (stopped) { this.hitStop -= dt; dt *= 0.1; }
@@ -4537,7 +4676,7 @@ class Game {
 
     // remember a safe spot to return to after a fall
     this.safeT = (this.safeT || 0) - dt;
-    if ((!this.room || this.room.outdoor) && this.safeT <= 0 && h.onGround && !h.sliding && h.pos.y > 0.4) { if (this.stableSpot(h.pos)) { this.safeT = 1; this.lastSafe = { x: h.pos.x, z: h.pos.z }; } else this.safeT = 0.25; }
+    if ((!this.room || this.room.outdoor) && this.safeT <= 0 && h.onGround && !h.sliding && h.pos.y > 0.4) { if (this.stableSpot(h.pos)) { this.safeT = 1; this.lastSafe = LOADROOF_OLD ? { x: h.pos.x, z: h.pos.z } : { x: h.pos.x, z: h.pos.z, y: h.pos.y }; } else this.safeT = 0.25; }
 
     // outdoor music follows the area: village and harbour, the open island, the project station in the old fortress
     if (!this.room) this.audio.setOutdoorArea(h.pos, POI);

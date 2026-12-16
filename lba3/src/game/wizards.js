@@ -20,7 +20,8 @@
 import * as THREE from 'three';
 import { stepMat } from '../engine/textures.js';   // (P139a: ?fortstairs=calm)
 import { RoomBuilder, glowSprite } from './interiors.js';
-import { MAT, rbox, plane, cyl, sphere, lathe, canvasTex, table, bench, jar, plate, candle, rug, railing, barrel, M, TEX, Kit } from './props.js';
+import { MAT, rbox, plane, cyl, sphere, lathe, canvasTex, table, bench, jar, plate, candle, rug, railing, barrel, M, TEX, Kit, bookStack, ledger } from './props.js';
+import { DP4 } from './desertpolish4.js';   // (DESERT-POLISH-4: the long tables laid for study)
 import { DESERT } from './desert.js';
 import { SCHOOL_SITE, SCHOOL_DOOR } from './desertold.js';
 import { NOTCH613 } from './notch613.js';   // (NOTCH-613: the star chest against the back wall)
@@ -365,7 +366,7 @@ function buildSchoolRoom(scene, physics) {
   for (const [lx, lz] of [[52, 5], [59.5, 5], [53, 10], [58, 10]]) B.put(X(lx), Z(lz), 0, (kk) => candleStand(kk, iron), { y: DS });
   B.put(X(45.5), Z(8.7), 0, (kk) => candleStand(kk, iron), { y: WK });   // (in the walkway's back corner, off the way to the stair)
 
-  // --- the dining hall: eight long tables, two to a row, with bowls, bottles and candles
+  // --- the dining hall: eight long tables, two to a row, with bowls, bottles and candles (DESERT-POLISH-4: books, ledgers, ink, candles)
   const rows = [[19, [[48, 52], [54, 62]]], [23, [[48, 56], [58, 62]]], [27, [[48, 56], [58, 62]]], [31, [[48, 52], [54, 62]]]];
   let seed = 0;
   for (const [lz, runs] of rows) for (const [a, b] of runs) {
@@ -374,9 +375,11 @@ function buildSchoolRoom(scene, physics) {
     k.at(x, 0.8, z, 0, () => {
       for (let i = 0; i < Math.floor(w / 0.6); i++) {
         const px = -w / 2 + 0.35 + i * 0.6, kind = (i + sd) % 4;
-        if (kind === 0) plate(k, px, 0, 0.12, 0, '#c89a6a', 0.13, false);
+        // (DESERT-POLISH-4: the hall the School studies in (the owner: the study hall), its long tables laid for study:
+        //  books and open ledgers where bowls stood, the ink bottles and the candles kept. ?desertpolish4=old: bowls)
+        if (kind === 0) { if (DP4) bookStack(k, px, 0, 0.1, 2 + (i % 2), sd * 5 + i); else plate(k, px, 0, 0.12, 0, '#c89a6a', 0.13, false); }
         else if (kind === 1) jar(k, px, 0, -0.1, 'bottle', ['#3a7a8a', '#6a8a9a', '#2f6f74'][sd % 3], 1.1);
-        else if (kind === 2) plate(k, px, 0, -0.08, 0, '#a07a5a', 0.12, false);
+        else if (kind === 2) { if (DP4) ledger(k, px, 0, -0.06, ((i + sd) % 3 - 1) * 0.12, ['#7a2a22', '#2a4a6a', '#4a5a2a'][(i + sd) % 3]); else plate(k, px, 0, -0.08, 0, '#a07a5a', 0.12, false); }
         else candle(k, px, 0, 0.1);
       }
     });

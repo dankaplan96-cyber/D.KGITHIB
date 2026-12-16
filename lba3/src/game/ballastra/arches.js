@@ -70,6 +70,8 @@ import { fbm, rng, smoothstep } from '../../engine/math.js';
 import { SWEEP318, grown, FACE } from '../../engine/sweep318.js';
 import { quiet613 } from '../doors613.js';   // (DOORS-613: the drawn doors that said nothing get a prompt and a line)
 import { PLACE325_OLD } from '../place325.js';   // (PLACE-325: the south quay's goods in one group)
+import { CAMSPREAD } from '../camspread.js';   // (CAM-SPREAD: the lower row's jettied storeys and galleries as camera volumes)
+import { roomOcc } from '../roomocc.js';
 
 export { BALLASTRA };
 export const ARCHES_AT = BALLASTRA_AT.bl_arches;
@@ -104,6 +106,33 @@ const SILT_H = [1.0, 0.7, 0.38, 0];
 const HORN_DIRS = [Math.PI, -0.35 + Math.PI * 1.5, Math.PI / 2];   // the horns' yaw (local): terrace (north), lower row (west-north-west), gardens (east)
 
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+// CAM-SPREAD (rule J): the washing over the walkway (and the galleries over it) faded to a quarter while it stands between the play camera and
+// Twinsen's chest or head, or in a talk the speaker's head (desert.js AWNING-1212's rule); back up as soon as it doesn't
+const _wfRay = new THREE.Raycaster(), _wfB = new THREE.Vector3(), _wfC = new THREE.Vector3();
+function washFade(mesh, updaters, roomId) {
+  const list = Array.isArray(mesh) ? mesh : [mesh], mats = list.map((q) => q.material), F = { f: 1 };
+  mesh = list[0];
+  _wfRay.near = 0.05;
+  const cuts = (cam, x, y, z) => {
+    _wfB.set(x, y, z).sub(cam); const L = _wfB.length(); if (L < 0.2) return false;
+    _wfRay.set(cam, _wfB.multiplyScalar(1 / L)); _wfRay.far = L - 0.1;
+    return _wfRay.intersectObjects(list, false).length > 0;
+  };
+  updaters.push((dt) => {
+    const G = globalThis.game;
+    if (!G?.camera || G.room?.id !== roomId || !G.hero || !mesh.parent?.visible) return;
+    const h = G.hero.pos, cam = G.camera.position;
+    // (and the crown: a cloth's lower edge across the top of his head left it to his outline, the face under it clear)
+    const hj = G.hero.rig?.j?.head, cy = hj ? hj.getWorldPosition(_wfC).y + 0.18 : h.y + 1.85;
+    let across = cuts(cam, h.x, h.y + 1.0, h.z) || cuts(cam, h.x, h.y + 1.6, h.z) || cuts(cam, h.x, cy, h.z);
+    const sp = G.state === 'dialog' ? G.speaker : null;
+    if (!across && sp && sp !== G.hero && sp.pos) across = cuts(cam, sp.pos.x, sp.pos.y + 1.5, sp.pos.z);
+    F.f += ((across ? 0.25 : 1) - F.f) * (1 - Math.exp(-Math.min(dt, 1) * 8));
+    const see = F.f < 0.98;
+    for (const m of mats) { if (m.transparent !== see) { m.transparent = see; m.needsUpdate = true; } m.opacity = see ? F.f : 1; m.depthWrite = !see; }
+    for (const q of list) q.castShadow = true;
+  });
+}
 const ease = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
 
 // the canal's bed (local): mud in the basin, banked up along the row and the ledge; the outer sea round the district
@@ -309,6 +338,10 @@ export function* buildArchesSteps(scene, physics) {
   const UPS = [BM.teal, AM.ochreBoards, BM.brick, AM.creamBoards, AM.celadonBoards, BM.teal, AM.ochreBoards, AM.creamBoards];
   const LOWS = [AM.lime, AM.limeWarm, AM.lime, AM.lime, null, AM.limeWarm, AM.lime, AM.limeWarm];
   const houseInfo = [];
+  // (CAM-SPREAD: the galleries' own batch and materials, faded while they stand between the camera and him: washFade)
+  const galG = CAMSPREAD ? keep(new THREE.Group()) : null; if (galG) { galG.name = 'bl_galleries'; group.add(galG); }
+  const galB = galG ? new Batch(galG) : null;
+  const galM = galG ? (() => { const d = BM.deck().clone(), p = BM.post().clone(), t = BM.timber().clone(), caps = new Map(); return { deck: () => d, post: () => p, timber: () => t, cap: (i) => { if (!caps.has(UPS[i])) caps.set(UPS[i], UPS[i]().clone()); return caps.get(UPS[i]); } }; })() : null;
   ROW.forEach(([x, w], i) => {
     const dunn = i === DUNN, fy = dunn ? BOAT_STEP : FLOOR;
     const p = P(x, fy, ROW_Z, 0);
@@ -331,14 +364,18 @@ export function* buildArchesSteps(scene, physics) {
     // household lives, works and hangs its washing; nothing of value is kept below the water's old line)
     {
       const gy = FLOOR + 2.6, gz0 = ROW_Z + ROW_D / 2 + 0.45, gd = 0.8, gw = w - 0.3;
-      B.add(bbox(gw, 0.12, gd, 0.02, 2.2), BM.deck(), x, gy - 0.06, gz0 + gd / 2);
-      B.add(bbox(gw + 0.04, 0.16, 0.08, 0.02, 1), BM.post(), x, gy - 0.16, gz0 + gd - 0.03);
-      for (const a of [-1, 1]) B.add(cached('blw2galbr', () => compose([[bbox(0.1, 0.1, 0.9, 0.015), 0, -0.1, 0.4], [bbox(0.09, 0.09, 1.0, 0.015), 0, -0.45, 0.25, Math.atan2(0.7, 0.75)]])), BM.post(), x + a * (gw / 2 - 0.12), gy, gz0);
+      // (CAM-SPREAD: the gallery's boards, beam, brackets and posts in their own batch, which fades while it hides him)
+      const GB = galB || B, gm = galM || { deck: BM.deck, post: BM.post, timber: BM.timber };
+      GB.add(bbox(gw, 0.12, gd, 0.02, 2.2), gm.deck(), x, gy - 0.06, gz0 + gd / 2);
+      GB.add(bbox(gw + 0.04, 0.16, 0.08, 0.02, 1), gm.post(), x, gy - 0.16, gz0 + gd - 0.03);
+      for (const a of [-1, 1]) GB.add(cached('blw2galbr', () => compose([[bbox(0.1, 0.1, 0.9, 0.015), 0, -0.1, 0.4], [bbox(0.09, 0.09, 1.0, 0.015), 0, -0.45, 0.25, Math.atan2(0.7, 0.75)]])), gm.post(), x + a * (gw / 2 - 0.12), gy, gz0);
       const posts = Math.max(3, Math.round(gw / 0.55));
-      for (let k = 0; k <= posts; k++) B.add(cached('blw2galp', () => bbox(0.05, 0.9, 0.05, 0.01, 1)), BM.timber(), x - gw / 2 + 0.06 + k * (gw - 0.12) / posts, gy + 0.45, gz0 + gd - 0.05);
-      for (const a of [-1, 1]) B.add(cached('blw2galside', () => compose([[bbox(0.05, 0.9, 0.05, 0.01, 1), 0, 0.45, 0.4], [bbox(0.06, 0.07, gd, 0.01, 1), 0, 0.92, 0]])), BM.timber(), x + a * (gw / 2 - 0.03), gy, gz0 + gd / 2);
-      B.add(bbox(gw, 0.07, 0.09, 0.015, 1), UPS[i](), x, gy + 0.93, gz0 + gd - 0.05);
-      if (i % 3 !== 1) for (const k of [0, 1]) herbPot(P(x + (k ? 0.5 : -0.1) + w * 0.15, gy, gz0 + gd - 0.25), { kind: (i + k) % 4, s: 0.85 });
+      for (let k = 0; k <= posts; k++) GB.add(cached('blw2galp', () => bbox(0.05, 0.9, 0.05, 0.01, 1)), gm.timber(), x - gw / 2 + 0.06 + k * (gw - 0.12) / posts, gy + 0.45, gz0 + gd - 0.05);
+      for (const a of [-1, 1]) GB.add(cached('blw2galside', () => compose([[bbox(0.05, 0.9, 0.05, 0.01, 1), 0, 0.45, 0.4], [bbox(0.06, 0.07, gd, 0.01, 1), 0, 0.92, 0]])), gm.timber(), x + a * (gw / 2 - 0.03), gy, gz0 + gd / 2);
+      GB.add(bbox(gw, 0.07, 0.09, 0.015, 1), galM ? galM.cap(i) : UPS[i](), x, gy + 0.93, gz0 + gd - 0.05);
+      // (CAM-SPREAD: and the herb pots on its boards with it: under the galleries they stood between the camera and his head)
+      const GP = galB ? (px, py, pz) => new Place(galB, px, py, pz, 0) : P;
+      if (i % 3 !== 1) for (const k of [0, 1]) herbPot(GP(x + (k ? 0.5 : -0.1) + w * 0.15, gy, gz0 + gd - 0.25), { kind: (i + k) % 4, s: 0.85 });
     }
     // the door's own step (worn), the boat step at the water (a hand over the balanced level), with their colliders
     if (!dunn) {
@@ -349,6 +386,13 @@ export function* buildArchesSteps(scene, physics) {
     }
   });
   BO.build(); BC.build();
+  if (galB) {
+    const ms = galB.build();
+    // (the pots' shared materials (the kit's vertex colour) are this batch's own copies: the fade touches nothing else)
+    const own = new Set([galM.deck(), galM.post(), galM.timber(), ...UPS.map((_, i) => galM.cap(i))]);
+    for (const m of ms) if (!own.has(m.material)) m.material = m.material.clone();
+    washFade(ms, updaters, 'bl_arches');
+  }
   // the boat steps: a stone tread before each house, down from the walkway's edge (worn in the middle)
   const boatStepCols = [];
   ROW.forEach(([x], i) => {
@@ -614,7 +658,8 @@ export function* buildArchesSteps(scene, physics) {
       col({ type: 'cyl', x: hx, z: z1, r: 0.1, top: WALK_Y + 5, noStand: true });
     });
     B.add(compose(lines, true), BM.vcCloth());
-    const m = new THREE.Mesh(compose(cloths, true), BM.vcCloth()); m.castShadow = true; washG.add(m);
+    const m = new THREE.Mesh(compose(cloths, true), CAMSPREAD ? BM.vcCloth().clone() : BM.vcCloth()); m.castShadow = true; washG.add(m);
+    if (CAMSPREAD) washFade(m, updaters, 'bl_arches');   // (CAM-SPREAD: the cloths fade while they hide him, as the desert's awnings)
   }
   // the boards across the walkway's three ways in (a flood): planks nailed across between posts
   const boardsG = keep(new THREE.Group()); boardsG.name = 'bl_boards'; group.add(boardsG);
@@ -789,6 +834,26 @@ export function* buildArchesSteps(scene, physics) {
     colliders: statics,
     sample: [W(-8, 21), W(-8, 9), W(-22, -8), W(-22, -22), W(STEPS.x, STEPS.z + 1), W(22, 8), W(30, 0), W(22, -10), W(30, -26), W(-5.5, -1)],
   };
+  // (CAM-SPREAD, rule J: on the lower row's walkway, turned to the canal or walking under the galleries, the follow
+  //  camera stood inside the jettied living floors (0.45 m out past the house's collider, the roof's front eave 0.42 m
+  //  further) and looked down at him through the galleries, which no collider holds: he showed as his silhouette. The
+  //  jettied storey and the eave over it are a camera volume of each house, the slot between two houses another; the
+  //  galleries and the washing fade while they hide him (washFade). tests/cam-spread.mjs A)
+  if (CAMSPREAD) {
+    // (the narrow gaps between two houses at that height too: the eaves stand over them)
+    const occ = roomOcc(R, physics.terrain), gy = FLOOR + 2.6, zf = ROW_Z + ROW_D / 2 - 0.1, zg = ROW_Z + ROW_D / 2 + 0.45 + 0.42;
+    // (while he walks under the galleries the jettied storeys are passed through, as before: kept out of them, the camera
+    //  was pushed to within a metre of him along the walkway; the galleries fade instead)
+    const u0 = W(ROW[0][0] - 3, WALK.z0 - 0.6), u1 = W(ROW[ROW.length - 1][0] + 3, ROW_Z + ROW_D / 2 + 0.45 + 0.8), UNDER = { x0: u0.x, x1: u1.x, z0: u0.z, z1: u1.z };
+    ROW.forEach(([x, w], i) => {
+      const l = i ? (ROW[i - 1][0] + ROW[i - 1][1] / 2 + x - w / 2) / 2 : x - w / 2 - 0.45, r = i < ROW.length - 1 ? (x + w / 2 + ROW[i + 1][0] - ROW[i + 1][1] / 2) / 2 : x + w / 2 + 0.45;
+      const q = W((l + r) / 2, (zf + zg) / 2);
+      occ.add({ kind: 'box', x: q.x, z: q.z, hw: (r - l) / 2, hd: (zg - zf) / 2, y0: gy - 0.25, y1: houseInfo[i].top + w * 0.62 + 0.3, walkUnder: UNDER, name: 'bl_row jetty ' + i });
+      // (and the slot between this house and the next, the houses' depth, to the lower eaves: from a slot the camera
+      //  looked at him down a 1 m alley, through the stilts and frames at its mouth)
+      if (i < ROW.length - 1) { const a = x + w / 2, b = ROW[i + 1][0] - ROW[i + 1][1] / 2, s = W((a + b) / 2, ROW_Z); occ.add({ kind: 'box', x: s.x, z: s.z, hw: (b - a) / 2 + 0.1, hd: ROW_D / 2, y0: -1, y1: Math.min(houseInfo[i].top, houseInfo[i + 1].top), name: 'bl_row slot ' + i }); }
+    });
+  }
   // (DOORS-613 D1: the row's six other ground doors (Mags's and Dunn's are the story's), the terrace's old neighbour,
   //  the house facing the bell until the story opens it: each says it is shut)
   ROW.forEach(([x, w], i) => { if (i !== MAGS && i !== DUNN) { const q = W(x - w * 0.18, WALK.z0 - 0.25); quiet613(R, 'bl_row', q.x, q.z, WALK_Y); } });

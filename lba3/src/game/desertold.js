@@ -34,10 +34,12 @@ import { rng, smoothstep } from '../engine/math.js';
 import { SWEEP318, alt, FACE, parapetWalls } from '../engine/sweep318.js';
 import { WEDGE613 } from './wedge613.js';   // (WEDGE-613: the bar's crates against its north wall)
 import { WEDGE612 } from './wedge612.js';   // (WEDGE-612: the yard's crate square against the cart)
+import { DP4 } from './desertpolish4.js';   // (DESERT-POLISH-4: that crate out of the cart's side)
 import { geo613, mat613, K138 } from './props613.js';   // (PROPS-613: ORDER-130's jars, barrels, sacks and troughs; ?props130=old: the code-built ones. PROPS-138B: ORDER-138's crate; ?props138b=old)
 import { KEY141 } from './vehicles141.js';
 import { DP2 } from './desertpolish2.js';   // (DESERT-POLISH-2: the plain wall's collider at its face)
-import { DP1, dp1Pave } from './desertpolish1.js';   // (DESERT-POLISH-1: one stone face; ?desertpolish1=old)   // (VEHICLES-141: the hand cart by house S40; ?vehicles141=old: the code-built one)
+import { DBRK } from './desertbreak.js';   // (DESERT-BREAK: the Hacienda bar's roof deck)
+import { DP1, DP1FIX, dp1Pave } from './desertpolish1.js';   // (DESERT-POLISH-1: one stone face; ?desertpolish1=old)   // (VEHICLES-141: the hand cart by house S40; ?vehicles141=old: the code-built one)
 
 // ------------------------------------------------------------------ the places (local metres, desert.js's frame)
 // the School's mask (body 43): its centre, and the way it faces (east, +x: the hall and the plaza lie south and east of it)
@@ -186,7 +188,14 @@ export function buildOldPlaces(C) {
     if (o.stoop) { const S = SIDE[D.side], [lx, lz] = S.at(b, D.u, o.stoop / 2 + 0.1); add(bbox(o.stoop, 0.3, o.stoop, 0, 1.5), M.stone, lx, gy - 0.1, lz, S.yaw);
       const [sx, sz] = at(lx, lz); col({ type: 'box', x: sx, z: sz, hw: o.stoop / 2, hd: o.stoop / 2, rot: o.ry + S.yaw, top: gy + 0.05, seeThrough: true, deck: true }); }   // (FEET-66B: the stoop's top a floor: he walked up to 33 cm into it; deck: the residents stand on it, walknav deckAt)
     const [cx, cz] = at(0, 0);
-    col({ type: 'box', x: cx, z: cz, hw: o.w / 2, hd: o.d / 2, rot: o.ry, top: gy + o.h + 0.6 });
+    // (DESERT-BREAK, ?desertbreak=old: a roof somebody stands on (the Hacienda bar's, its old wise man) is solid to its
+    //  deck, 0.07 m over the walls' top, with its parapet's four walls standing 0.53 m over it: one box to the parapet's
+    //  top read him 0.53 m under the ground he stands on. The parapet is a step (under STEP_UP) from the deck: nobody up
+    //  there is held in the ring)
+    if (o.roofDeck && DBRK) {
+      col({ type: 'box', x: cx, z: cz, hw: o.w / 2, hd: o.d / 2, rot: o.ry, top: gy + o.h + 0.07, walkTop: true });   // (OLDSAVE-IN: walkTop, a roof somebody stands on: an old save on it stays there)
+      for (const [px, pz, pw, pd] of parapetWalls(o.w, o.d)) { const [qx, qz] = at(px, pz); col({ type: 'box', x: qx, z: qz, hw: pw / 2, hd: pd / 2, rot: o.ry, top: gy + o.h + 0.6 }); }
+    } else col({ type: 'box', x: cx, z: cz, hw: o.w / 2, hd: o.d / 2, rot: o.ry, top: gy + o.h + 0.6 });
     fitAdd({ region: 'desert', name: o.name, x: W(cx, cz).x, z: W(cx, cz).z, ry: o.ry, oy: gy, w: o.w, d: o.d, base: low - gy, plinth: 0.1, floor: 0.02, steps: 0.6,
       openings: [{ side: D.side, kind: 'door', x0: D.u - 0.75, x1: D.u + 0.75, y0: 0, y1: 2.3 }, ...(o.windows || []).map((w) => ({ side: w.side, kind: 'window', x0: w.u - 0.8, x1: w.u + 0.45, y0: (w.up ? o.h * 0.52 + 1.3 : 2.0) - 0.5, y1: (w.up ? o.h * 0.52 + 1.3 : 2.0) + 0.45 }))] });
     if (o.shut) { const S = SIDE[D.side], [lx, lz] = S.at(b, D.u, 0.05), [x, z] = at(lx, lz); shut(o.name, x, gy, z, o.ry + S.yaw); }
@@ -483,7 +492,9 @@ export function buildOldPlaces(C) {
     fitAdd({ region: 'desert', name: 'the school mask', x: W(S.x, S.z).x, z: W(S.x, S.z).z, ry: S.ry, oy: g, w: S.w, d: S.d, base: -0.4, plinth: 0.2, floor: 0, steps: 0.6, openings: [{ side: 'front', kind: 'door', x0: -1.05, x1: 1.05, y0: 0, y1: 2.6 }] });
     C.schoolSpot = { x: dx, z: dz };
     // twelve years on: the School's board at the valley's mouth, where the way up from the coast comes in
-    C.signAt('SCHOOL OF MAGIC', -7.2, -21.0, Math.PI, '#6a4a2a');   // (on the valley's west side: the floor stays clear)
+    // (DP1-BREAK: 1.6 m further south with the cemetery: its south wall stood 0.9 m behind the board, a 0.75 m slot between
+    //  them that he squeezed into and stuck in)
+    C.signAt('SCHOOL OF MAGIC', -7.2, DP1FIX ? -22.6 : -21.0, Math.PI, '#6a4a2a');   // (on the valley's west side: the floor stays clear)
   }
   // ================================================================ the pupils' yard behind the School: Tali's court (P83)
   // (COURT above: the old court's walls, moved with it. Two whitewashed blocks as the pool mask's (bodies 46, which stay
@@ -569,7 +580,8 @@ export function buildOldPlaces(C) {
   // S40: jars by its door and along its garden wall, a woodpile and crates in the yard
   for (const [x, z, c] of [[-40.6, -41.2, '#c86a3a'], [-40.6, -36.3, '#d8a050'], [-34.4, -44.2, '#a85030'], [-36.2, -44.3, '#c86a3a'], [-38.0, -44.4, '#d8a050']]) jar(x, z, c);
   // (WEDGE-612: the first crate 0.5 m from the cart, turned 17° to it, made a wedge that held him; now square against its side, the second square on it)
-  if (WEDGE612) { crate(-30.6, -41.35, 0); crate(-31.3, -40.6, 0, 0.7); }   // (the pair touching, square to each other and the cart)
+  // (DESERT-POLISH-4: 10 cm further from the cart: it stood 8 cm into the cart's side (place-scan); a 2 cm gap, no slot he fits)
+  if (WEDGE612) { crate(DP4 ? -30.7 : -30.6, -41.35, 0); crate(-31.3, -40.6, 0, 0.7); }   // (the pair touching, square to each other and the cart)
   else { crate(-31.2, -41.6, 0.3); crate(-31.3, -40.6, 0.3, 0.7); } barrel(-31.0, -36.8); sack(-33.0, -35.2, 0.4); sack(-33.85, -35.3, 1.2);   // (PLACE-3: the second 0.3 m off the house: 23 cm in its wall)
   // Hesk's berth: spare gear east of the yacht's stop (clear of its lines, the board and the poles)
   // (PLACE-3: on the ridge's gentler foot south of the sail: on its crest the crates and the barrels stood 20–65 cm over
@@ -595,7 +607,7 @@ export function buildOldPlaces(C) {
     const { bar: Hb, guest: Hg, yard: Y, well: Wl, sage } = HACIENDA;
     const guest = adobe({ name: 'hacienda guest', x: Hg.x, z: Hg.z, w: Hg.w, d: Hg.d, h: Hg.h, ry: 0, tint: '#eab496', shutter: '#c84a3a', door: { side: 'front', u: -0.8 }, shut: true,
       windows: [{ side: 'front', u: 1.8 }, { side: 'front', u: 1.8, up: true }, { side: 'front', u: -2.2, up: true }, { side: 'left', u: 1.4 }, { side: 'left', u: -1.6, up: true }, { side: 'right', u: 2.0, up: true }, { side: 'back', u: 1.2, up: true }] });
-    const bar = adobe({ name: 'hacienda', x: Hb.x, z: Hb.z, w: Hb.w, d: Hb.d, h: Hb.h, ry: 0, tint: '#eab496', shutter: '#c84a3a', door: { side: 'right', u: 1.5 }, shut: true, lived: true, domes: [],
+    const bar = adobe({ name: 'hacienda', x: Hb.x, z: Hb.z, w: Hb.w, d: Hb.d, h: Hb.h, ry: 0, tint: '#eab496', shutter: '#c84a3a', door: { side: 'right', u: 1.5 }, shut: true, lived: true, domes: [], roofDeck: true,
       windows: [{ side: 'right', u: -2.6 }, { side: 'front', u: 0.8 }, { side: 'back', u: -0.9 }] });
     // the yard walls joining the two houses (bodies 98, 99) and the well in the yard (100)
     // (ESMER-613, ?esmer613=old: both whole, the yard shut in: the south wall has its old gate's gap back, a plank leaf

@@ -6,6 +6,8 @@
 // Kit rules (docs/ART_KIT.md): bevelled edges, real thickness, painted
 // textures with world-scaled UVs, sculpted geometry for organic shapes,
 // instancing/merging for repeated parts, a collider for every solid thing.
+import { CP2 } from './citadelpolish2.js';
+import { CITPOLISH4 } from './citpolish4.js';   // (CITADEL-POLISH-4: the main's trestle by the depot's east gate stands clear of its open leaf)   // (CITADEL-POLISH-2: the barge's crate on its deck, the mooring bitt clear of the pier's crate)
 import * as THREE from 'three';
 import { mendNormals } from '../engine/degenerate.js';
 import { textures, keyJSON, wallTexture, withWallNormal, stepMat, farMat } from '../engine/textures.js';
@@ -36,7 +38,11 @@ import { STUCK282_OLD, STUCK285_OLD, STUCK288_OLD, STUCK111_OLD, STUCK320_OLD, W
 import { TOWN_FLAT, PROM, PROM_H, PROM_WALLS, PROM_STAIR, PLAZA, LAWN, PIPE_METER, PROM_EDGE } from './citadel-layout.js';
 import { SWEEP318 } from '../engine/sweep318.js';
 import { K138 } from './props613.js';   // (PROPS-138B: ORDER-138's depot fence posts and the pier's bitt; ?props138b=old: the code-built ones)
+import { CP16 } from './ch1416polish.js';   // (CH1416-POLISH: the station yard's crates against its east wall)
 import { DENSE512 } from './dense512.js';   // (DENSE-512: the harbour pictogram post's job went to the lane's HARBOUR board)
+import { ST1412, TONE1412 } from './stone1412.js';   // (STONE-1412: one stone family, one tone per role; ?stone1412=old)
+import { kitFlight1412 } from './kitsteps1412.js';
+import { ST1512 } from './stone1512.js';   // (STONE-1512: the promenade flight's sides in the walls' stone; ?stone1512=old)
 
 // ================================================================== layout
 // Everything that the vegetation scatter must keep clear of (world.js asks
@@ -193,8 +199,10 @@ function wallMat(shade = false, tint = '#cfcac8') {
   const L = WALL_LOOK && WALLS[WALL_LOOK];
   // (FLAT-TOWN-2's shade lift: the walls facing east read near black beside the sunlit sea wall; an emissive map)
   const map = L ? L.tex() : textures().rubble;
-  const m = shade ? new THREE.MeshStandardMaterial({ map, color: L ? L.color : '#d6d2d0', roughness: 0.88, emissive: L ? L.shade : '#8c8884', emissiveMap: map })
-    : new THREE.MeshStandardMaterial({ map, color: L.color, roughness: 0.88 });
+  // (STONE-1412: the fort stone's blue taken out, one warm dark tone for every wall, lit or lifted in shade; ?stone1412=old)
+  const col = ST1412 && WALL_LOOK === 'c' ? TONE1412.wall : L?.color, shd = ST1412 && WALL_LOOK === 'c' ? TONE1412.wallShade : L?.shade;
+  const m = shade ? new THREE.MeshStandardMaterial({ map, color: L ? col : '#d6d2d0', roughness: 0.88, emissive: L ? shd : '#8c8884', emissiveMap: map })
+    : new THREE.MeshStandardMaterial({ map, color: col, roughness: 0.88 });
   withWallNormal(m);   // (WALL-NORMALS: ?wallnormals)
   MC.set(key, m);
   return m;
@@ -697,7 +705,8 @@ function buildHarbour(W0, root, r) {
     const x0 = QX + 0.3, x1 = QX - plen;
     for (let x = x0; x > x1; x -= 0.3) { r(); r(); r(); r(); }
     for (let x = x0 - 0.4; x > x1 - 0.2; x -= 2.75) for (let s = 0; s < 2; s++) { r(); r(); r(); }
-    const rub = wallMat(), pave = tm('stone', { color: '#c8c2b8' }), cope = tm('stone', { color: '#e8e4dc' });
+    const rub = wallMat(), pave = ST1412 ? tm('cobble', { color: TONE1412.deck }) : tm('stone', { color: '#c8c2b8' }), cope = tm('stone', { color: '#e8e4dc' });   // (STONE-1412: the deck on the quay's own slabs)
+    const deckT = ST1412 ? 3.2 : TILE.stone;   // (STONE-1412: the paving's tile, kit.js TILE.cobble)
     const teal = pm('#2a9a8a', 0.4, { metalness: 0.5 }), post = tm('concrete', { color: '#f4f2ee', rough: 0.75 });
     const ax1 = E.x - pw / 2;   // (the arm's west end: the far side of the leg)
     // a straight run of the quay's wall section in the frame of B2 (land on the run's right), its coping, its posts and
@@ -739,7 +748,7 @@ function buildHarbour(W0, root, r) {
     wallRun(B, QX, pz - pw / 2, ax1, pz - pw / 2, deck + 0.05, [], armPosts, 2);
     wallRun(B, ax1, pz - pw / 2, ax1, pz + pw / 2, deck + 0.05, [], armPosts, 1);
     wallRun(B, E.x + pw / 2, pz + pw / 2, QX, pz + pw / 2, deck + 0.05, [[-1, 99]], armPosts);   // (the L's inner faces have no rail, as LBA2's: the barge and the boat lie there)
-    B.add(bbox(QX - ax1 + 0.1, 0.3, pw - 0.1, 0.02, TILE.stone), pave, (QX + 0.5 + ax1) / 2, deck - 0.15, pz);   // (AUDIT-FIX: its west end 0.2 m in from the end wall's face, under the coping: it stood in that face)
+    B.add(bbox(QX - ax1 + 0.1, 0.3, pw - 0.1, 0.02, deckT), pave, (QX + 0.5 + ax1) / 2, deck - 0.15, pz);   // (AUDIT-FIX: its west end 0.2 m in from the end wall's face, under the coping: it stood in that face)
     physics.add({ type: 'box', x: (QX + 0.3 + ax1) / 2, z: pz, hw: (QX + 0.3 - ax1) / 2, hd: pw / 2, rot: 0, top: deck, seeThrough: true });
     // the leg (the turned frame pc: its design x runs south, its -z side is west), from the arm's south face to the tip:
     // its west face (the ferry's side: a gap at her gangway), the tip (a gap at the ladder), the east face (inner: no rail)
@@ -747,7 +756,7 @@ function buildHarbour(W0, root, r) {
     wallRun(BL, lx0, pz - pw / 2, x1, pz - pw / 2, deck + 0.05, [[-1, lx0 - gwx + 0.95]], legPosts, 2);   // (open from the elbow to past the gangway: the opening's resident walks to 0.3 m from the edge there)
     wallRun(BL, x1, pz - pw / 2, x1, pz + pw / 2, deck + 0.05, [[0.45, pw - 0.45]], legPosts, 3);
     wallRun(BL, x1, pz + pw / 2, lx0, pz + pw / 2, deck + 0.05, [[-1, 99]], legPosts, 1);
-    BL.add(bbox(lx0 - x1 - 0.2, 0.3, pw - 0.1, 0.02, TILE.stone), pave, (lx0 + x1 + 0.2) / 2, deck - 0.15, pz);   // (AUDIT-FIX: its tip 0.2 m in from the tip wall's face)
+    BL.add(bbox(lx0 - x1 - 0.2, 0.3, pw - 0.1, 0.02, deckT), pave, (lx0 + x1 + 0.2) / 2, deck - 0.15, pz);   // (AUDIT-FIX: its tip 0.2 m in from the tip wall's face)
     Wl.physics.add({ type: 'box', x: (lx0 + x1) / 2, z: pz, hw: (lx0 - x1) / 2, hd: pw / 2, rot: 0, top: deck, seeThrough: true });
     const bollard = bollardGeo();
     instances(pc, bollard, post, legPosts);
@@ -973,7 +982,7 @@ function buildHarbour(W0, root, r) {
   }
   B.build(); BL.build();
   cargoLift(Wl, pc, r);
-  mooringLine(W, pc, -87.6, -2.55);
+  mooringLine(W, pc, CP2 ? -87.25 : -87.6, -2.55);
   // everything else on the quay is static: one mesh per material (≈335 → ≈60 draw calls with shadows)
   // (the boat and the ferry bob as a whole, so each is merged within its own group)
   W.fishingBoat.userData.keep = true; W.ferry.group.userData.keep = true;
@@ -1122,7 +1131,7 @@ function cargoLift(W, parent, r) {
     for (const s2 of [-1, 1]) { const e2 = mesh(c, new THREE.PlaneGeometry(0.3, 0.3), emblemMaterial(), 0, 0.05, s2 * 0.405, s2 > 0 ? 0 : Math.PI, { cast: false }); e2.renderOrder = 1; }
     return c;
   };
-  const second = mkCrate(barge); second.position.set(-0.6, 0.76, 0.1); second.rotation.y = 0.15;
+  const second = mkCrate(barge); second.position.set(-0.6, CP2 ? 0.8 : 0.76, 0.1); second.rotation.y = 0.15;
   const crate = mkCrate(g);
   // a puddle on the deck by the column, with two ripple rings
   const pud = new THREE.Group(); pud.position.set(-84.75, deck + 0.012, -4.2); g.add(pud);
@@ -2421,8 +2430,16 @@ function buildStation(W0, root, r) {
     }
     P.add({ type: 'cyl', x, z, r: 0.42, top: g + 7, seeThrough: true });
   }
-  crateStack(W, grp, [[58.3, 31.4, 2], [58.6, 32.6, 1], [57.2, 32.2, 1, 0.8]], r);
-  techCrates(W, grp, [[57.8, 34.6, 2, 0.95], [58.4, 36.0, 1, 0.95]], r);
+  // (CH1416-POLISH: the five stacks stood 0.4-1 m off the east wall (its face at x 59.8), each turned its own way: a strip
+  //  behind them that he squeezed into and was held in (four spots, three of them gaps narrower than him). They stand in
+  //  one row against the wall, square to it, the small crate before the row with a walking width between)
+  if (CP16) {
+    crateStack(W, grp, [[59.28, 31.4, 2, 1, 0], [59.28, 32.42, 1, 1, 0], [57.2, 32.2, 1, 0.8]], r);
+    techCrates(W, grp, [[59.3, 33.5, 2, 0.95, null, 0], [59.3, 34.56, 1, 0.95, null, 0]], r);   // (0.1 m apart: each crate of a stack is drawn a few degrees off)
+  } else {
+    crateStack(W, grp, [[58.3, 31.4, 2], [58.6, 32.6, 1], [57.2, 32.2, 1, 0.8]], r);
+    techCrates(W, grp, [[57.8, 34.6, 2, 0.95], [58.4, 36.0, 1, 0.95]], r);
+  }
   // (PLACE-2: out of the station's corner and its downpipe, which went through them; 1 m apart, not 15 cm into each other)
   // (P58's leftover: the third stood at (37.8, 40.6) and left a nook west of the main's drop, between it, the drop and
   //  the bridge's west trestle leg: there the drop stood between him and the Fixed view's eastern shots (and the leg in
@@ -2789,7 +2806,7 @@ function supportGeo() {
   return cached('psupport', () => ({ pad: boxUV(bbox(0.5, 0.18, 0.5, 0.04, 1), TILE.concrete) }));
 }
 // draw a profile as a pipe: tube, flanges, trestles; returns sampled points
-function drawPipe(W, B, prof, { r = 0.3, every = 3.2, supEvery = 4.6, avoid = () => false, from = 0, to = null, cover = () => true, vents = true, camFrames = () => false } = {}) {
+function drawPipe(W, B, prof, { r = 0.3, every = 3.2, supEvery = 4.6, avoid = () => false, legBlocked = null, from = 0, to = null, cover = () => true, vents = true, camFrames = () => false } = {}) {
   const { xs, zs, y, gr, ds } = prof;
   const i1 = to ?? prof.n - 1;
   const pts = [];
@@ -2811,14 +2828,30 @@ function drawPipe(W, B, prof, { r = 0.3, every = 3.2, supEvery = 4.6, avoid = ()
     B.addM(fl, brassM(), m); B.addM(bolt, darkSteel(), m);
   }
   // A-frame trestles
-  let last = -1e9;
-  for (let i = from + 4; i <= i1 - 4; i++) {
-    const s = (i - from) * ds;
-    if (s - last < supEvery) continue;
+  let last = -1e9, placed = -1e9;
+  // (CITADEL-POLISH-4: legBlocked(x, z) names a leg's spot that would make a corner with something beside it. Such a
+  //  trestle is set back along the run, up to 2.5 m, to where both legs are clear, and the next keeps the spacing it had:
+  //  only that one moves. None clear: it is left out)
+  const legsAt = (k) => { const tx = xs[Math.min(i1, k + 1)] - xs[k - 1], tz = zs[Math.min(i1, k + 1)] - zs[k - 1], tl = Math.hypot(tx, tz) || 1, nx = -tz / tl, nz = tx / tl;
+    return [[xs[k] + nx * 0.9, zs[k] + nz * 0.9], [xs[k] - nx * 0.9, zs[k] - nz * 0.9]]; };
+  const legsOk = (k) => !legBlocked || !legsAt(k).some(([lx, lz]) => legBlocked(lx, lz));
+  for (let i0 = from + 4; i0 <= i1 - 4; i0++) {
+    const s0 = (i0 - from) * ds;
+    if (s0 - last < supEvery) continue;
+    if (avoid(xs[i0], zs[i0])) continue;
+    if (y[i0] - gr[i0] < 1.7) continue;          // (diving into or running under the ground: no trestle)
+    last = s0;
+    let i = i0;
+    if (!legsOk(i0)) {
+      i = -1;
+      for (let k = i0 - 1; k >= Math.max(from + 4, i0 - Math.round(2.5 / ds)); k--) {
+        if ((k - from) * ds - placed < 2.0) break;
+        if (!avoid(xs[k], zs[k]) && y[k] - gr[k] >= 1.7 && legsOk(k)) { i = k; break; }
+      }
+      if (i < 0) continue;
+    }
+    placed = (i - from) * ds;
     const x = xs[i], z = zs[i];
-    if (avoid(x, z)) continue;
-    if (y[i] - gr[i] < 1.7) continue;          // (diving into or running under the ground: no trestle)
-    last = s;
     const tx = xs[Math.min(i1, i + 1)] - xs[i - 1], tz = zs[Math.min(i1, i + 1)] - zs[i - 1], tl = Math.hypot(tx, tz) || 1;
     const nx = -tz / tl, nz = tx / tl, py = y[i] - r - 0.04;
     const ga = W.H(x + nx * 0.95, z + nz * 0.95), gb = W.H(x - nx * 0.95, z - nz * 0.95);
@@ -3057,7 +3090,17 @@ function buildPipeline(W, root, r) {
     { x: ORCHARD.dx, z: ORCHARD.dz + 1, y: W.H(ORCHARD.x, ORCHARD.z) + 5.6, span: 9 }] });
   // (C66: its A-frames on the promenade's walk as the camera's own volumes, CAM-FIXTOP's way for the station's bridge)
   const onProm = (x, z) => x > PROM.xo - 0.5 && x < PROM.xi + 0.5 && z > PROM.z0 - 2.5 && z < PROM.z1;
-  pipeVolumes(W, drawPipe(W, B, prof, { avoid, camFrames: onProm }).pts, 0.3);
+  // (CITADEL-POLISH-4, row 344: the trestle east of the depot's east gate had its south leg against the gate's open north
+  //  leaf (the leaf's collider 5 cm into the leg's), an inner corner that held him against every turn up to 60°
+  //  (tests/citadel-polish3-corners.mjs, -64.33, -72.16). A leg within 1.3 m of an open leaf's line (the leg's 0.24, the
+  //  leaf's 0.1 and a clear metre) sets that trestle back. The leaves as buildDepot opens them. Here no spot within 2.5 m
+  //  is clear (the path from the gate crosses under the main just east of it), so that trestle is left out: the main
+  //  spans 10 m from the trestle at (-56.9, -69.6) to the bypass loop's drop and its block at (-66.4, -71.4), 7.3 m before)
+  const leaves = [[D.x1, D.gateE[0], 0.3, 1.75], [D.x1, D.gateE[1], -0.3, 1.75], [D.x0, D.gateW[0], Math.PI - 0.3, 2.0], [D.x0, D.gateW[1], -Math.PI + 0.3, 2.0]]
+    .map(([x, z, ry, len]) => [x, z, ...frame(x, z, ry)(len, 0)]);
+  const segDist = (px, pz, [ax, az, bx, bz]) => { const dx = bx - ax, dz = bz - az, k = Math.max(0, Math.min(1, ((px - ax) * dx + (pz - az) * dz) / (dx * dx + dz * dz))); return Math.hypot(px - ax - dx * k, pz - az - dz * k); };
+  const legBlocked = CITPOLISH4 ? (x, z) => leaves.some((l) => segDist(x, z, l) < 1.3) : null;
+  pipeVolumes(W, drawPipe(W, B, prof, { avoid, legBlocked, camFrames: onProm }).pts, 0.3);
   const valves = [];
   // depot: a bypass loop hanging under the main, valve in the middle
   {
@@ -3445,13 +3488,16 @@ function plateauStair(W, root, o) {
       if (t < S.lx1 - 0.01) gc = Math.max(gc, gAt(t, S.lz));   // (not the apron past the top, level with the top tread)
       gb = Math.max(gb, gAt(t, oS - 0.15));
     }
-    const top = Math.min(prev + 0.3, Math.max(yl + (i + 1) * rise, gc + 0.03)), bot = Math.min(lo, prev) - 0.4;
+    const top = Math.min(prev + 0.3, Math.max(yl + (i + 1) * rise, gc + 0.03)), bot = Math.min(lo, prev) - 0.4, rise1 = top - prev;
     prev = top;
     steps.push({ m, top, bot, gb });
     // the step (one stone from below the ground, 2 cm into each cheek: no face shared with it); its collider runs on
     // under the steps above it to the top (no seam between two: physics.js reads a brick 5 cm in from its edges), the
     // first one's from 15 cm back over the landing
-    const [px, pz] = f(m, S.lz); B.add(bbox(run + 0.02, top - bot, S.w + 0.04, 0.03, 1), stepMat(trimM), px, (top + bot) / 2, pz, 0, o.ry, 0);   // (P139a: ?fortstairs=calm)
+    const [px, pz] = f(m, S.lz), [fx, fz] = f(a, S.lz), [gx, gz] = f(b, S.lz);
+    // (STONE-1412: the step from ORDER-153's stone family, as the town's; its collider below as before)
+    if (!kitFlight1412(B, mat613(), { dir: [(gx - fx) / run, (gz - fz) / run], width: S.w + 0.04, bottom: bot, steps: [{ front: [fx, fz], tread: run, top, rise: rise1 }] }))
+      B.add(bbox(run + 0.02, top - bot, S.w + 0.04, 0.03, 1), stepMat(trimM), px, (top + bot) / 2, pz, 0, o.ry, 0);   // (P139a: ?fortstairs=calm)
     // (CAVE-STAIR: and 0.3 m on over the apron past the top, 2 cm under the top tread: the terrain's slope from the
     //  cut under the last tread up to the apron, one point to the next, stopped him at the tread's edge)
     { const c0 = i ? a : a - 0.15, c1 = S.lx1 + 0.3, [cx, cz] = f((c0 + c1) / 2, S.lz); P.add({ type: 'box', x: cx, z: cz, hw: (c1 - c0) / 2, hd: hw, rot: o.ry, top }); }
@@ -3529,8 +3575,11 @@ function buildFlatTown(W, root) {
       physics.add({ type: 'box', x: cx, z: cz, hw: wx / 2 + 0.02, hd: wz / 2 + 0.02, rot: 0, top: w.top, seeThrough: true });
     }
     const S = LAWN.steps, sx = (S.x0 + S.x1) / 2, sw = S.x1 - S.x0;
-    for (const [z0, z1, top] of [[S.z0, S.zm, LAWN.ring + 0.21 + 0.015], [S.zm, S.z1, LAWN.bed + 0.02]]) {
-      B.add(bbox(sw, top - foot, z1 - z0, 0.02, TILE.stone), step, sx, (top + foot) / 2, (z0 + z1) / 2);
+    // (STONE-1412: drawn from ORDER-153's step, climbing to +z, each on its own collider below as before)
+    const LS = [[S.z0, S.zm, LAWN.ring + 0.21 + 0.015], [S.zm, S.z1, LAWN.bed + 0.02]];
+    const kitLawn = kitFlight1412(B, mat613(), { dir: [0, 1], width: sw, bottom: foot, steps: LS.map(([z0, z1, top], i) => ({ front: [sx, z0], tread: z1 - z0, top, rise: top - (i ? LS[i - 1][2] : LAWN.ring) })) });
+    for (const [z0, z1, top] of LS) {
+      if (!kitLawn) B.add(bbox(sw, top - foot, z1 - z0, 0.02, TILE.stone), step, sx, (top + foot) / 2, (z0 + z1) / 2);
       physics.add({ type: 'box', x: sx, z: (z0 + z1) / 2, hw: sw / 2, hd: (z1 - z0) / 2, rot: 0, top, seeThrough: true, stair: true });   // (a stair: the residents' planner walks up it, walknav.js lowBrick)
     }
   }
@@ -3540,7 +3589,18 @@ function buildFlatTown(W, root) {
     sh.moveTo(0, 0); sh.lineTo(0, base);
     for (let i = 0; i < S.n; i++) { sh.lineTo(i * tr, base + (i + 1) * rise); sh.lineTo((i + 1) * tr, base + (i + 1) * rise); }
     sh.lineTo(L, 0); sh.lineTo(0, 0);
-    B.add(extrude(sh, depth, TILE.stone), step, S.xa, TOWN_FLAT - base, S.zS, 0, Math.PI, 0);
+    // (STONE-1412: drawn from ORDER-153's step, one long tread a step under a light nosing, climbing to -x; the colliders below as before)
+    const kitProm = kitFlight1412(B, mat613(), { dir: [-1, 0], width: depth, bottom: TOWN_FLAT - base, steps: Array.from({ length: S.n }, (_, i) => ({ front: [S.xa - i * tr, (S.zN + S.zS) / 2], tread: tr, top: TOWN_FLAT + (i + 1) * rise, rise })) });
+    if (!kitProm) B.add(extrude(sh, depth, TILE.stone), step, S.xa, TOWN_FLAT - base, S.zS, 0, Math.PI, 0);
+    // (STONE-1512, the owner's gap "the flight's dark side seen from the promenade's top": the kit's steps show their dark
+    //  bodies' flanks, one near-black stepped face in the sea wall's shadow. Each side faced, 1.2 cm out, with the walls'
+    //  own masonry (the shaded walls' material, lifted as they are) following the treads: a stair built in the wall's
+    //  stone. Drawn only, no thickness to walk into; the colliders below as before)
+    else if (ST1512) {
+      const mir = new THREE.Shape(sh.getPoints().map((p) => new THREE.Vector2(-p.x, p.y)));
+      B.add(cached('promFlankN', () => boxUV(new THREE.ShapeGeometry(sh), WALL_TILE)), rubS, S.xa, TOWN_FLAT - base, S.zN - 0.012, 0, Math.PI, 0);
+      B.add(cached('promFlankS', () => boxUV(new THREE.ShapeGeometry(mir), WALL_TILE)), rubS, S.xa, TOWN_FLAT - base, S.zS + 0.012);
+    }
     for (let i = 0; i < S.n; i++) physics.add({ type: 'box', x: S.xa - (i + 0.5) * tr, z: (S.zN + S.zS) / 2, hw: tr / 2, hd: depth / 2, rot: 0, top: TOWN_FLAT + (i + 1) * rise, seeThrough: true });
   }
   // the square's plaza: its steps, stone rings round it, each from under the street to its tread (world.js plaza walks

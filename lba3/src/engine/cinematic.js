@@ -186,7 +186,7 @@ export class Cinematic {
       // the speaker babbles the line (voice.js): the whole phrase starts with the subtitle (VOICE-PHRASE), fitted to its
       // time; the text still types out at this pace
       this._say = { s, i, typed: 0, cps: lineCps(s.text, s.d), c0: B?.count ?? 0 };
-      if (s.voice) B?.start(s.voice, { maxDur: Math.max(0.6, s.d - 0.15) });   // (VOICE-PHRASE: the line's voice fits its subtitle)
+      if (s.voice) B?.start(s.voice, { maxDur: Math.max(0.6, s.d - 0.15), rate: s.rate });   // (NBTIME-1612: a dubbed line may play a touch quicker)   // (VOICE-PHRASE: the line's voice fits its subtitle)
     }
     const S = this._say;
     if (i < 0 || !S || !S.s.voice || !B) return;

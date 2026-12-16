@@ -38,7 +38,7 @@ import { openCloseup, CLOSEUP_W1 } from '../closeup613.js';   // (CLOSEUP-613 wa
 import { paintBeatDial } from '../closeup613w1.js';
 import { ZH } from '../zhomes.js';
 import '../text/thread.js';
-import { FLOW613B } from '../hint613.js';
+import { FLOW613B, FLOW1512 } from '../hint613.js';
 
 const DIALS = ['steady', 'double', 'triple'];
 const LIFTGUIDE613 = typeof location === 'undefined' || !/[?&]liftguide=old\b/.test(location.search);
@@ -243,13 +243,16 @@ export class LiftThread {
   // test pump's kicks and Irsa's word play in the world as before
   benchCloseup(atCrank) {
     const g = this.game;
-    openCloseup(g, {
+    const cu = openCloseup(g, {
       title: 'zt_obj_bench', note: 'h613_zt_bench_dir', ctrl: 'cuw1_ctrl_', paint: paintBeatDial,
       parts: () => [{ value: this.dial, num: '', label: 'cuw1_zt_' + DIALS[this.dial] }],
       turn: () => { this.turnBench(); g.updateObjective(); return null; },
       action: { label: 'cuw1_crank', run: () => this.interact({ kind: 'zt_crank', picked: true }) },
       offer: true,
     }, atCrank ? 1 : 0);
+    // (FLOW-1512: E at the crank opened it with the dial picked (the screen keeps a pick among the parts, and Crank is
+    //  the action after them), so a second E turned the dial instead of cranking. Now Crank is picked. ?flow1512=old)
+    if (FLOW1512 && atCrank && cu) { cu.sel = cu.opened = 1; cu.draw(); }
   }
   interact(it) {
     const g = this.game, f = this.f, h = g.hero, ch = this.ch, L = this.L;

@@ -55,7 +55,8 @@ import { Z29, buildZeelich29, z29Clear, z29Paved } from './zeelich29.js';
 import { cut203 } from './clutter203.js';   // (CLUTTER-203's second pass, the user 30.11: one plaza lamp)   // (#29: on by default since the user's pick 27.11; ?zeelich29=old the street before)
 import { SWEEP318, FACE } from '../engine/sweep318.js';
 import { CLUTTER613 } from './clutter613.js';
-import { geo613, mat613, K138 } from './props613.js';   // (PROPS-613: ORDER-132's street bench; ?props132=old: the code-built one. PROPS-138B: ORDER-138's palisade planks; ?props138b=old)
+import { geo613, mat613, K138 } from './props613.js';
+import { POLY_RETRY, jsonRetry } from './fetchretry.js';   // (POLY-RETRY: the isles' file asked for again)   // (PROPS-613: ORDER-132's street bench; ?props132=old: the code-built one. PROPS-138B: ORDER-138's palisade planks; ?props138b=old)
 
 export const ZEELICH = { x: 2400, z: 0 };
 const Y0 = 6.0;              // walking level of the island
@@ -68,8 +69,13 @@ const CLOUD_Y = Y0 - 9;      // the sea of clouds
 // 5,022 triangles for the three shapes (the lathes before: 8 × 288). Fetched with the module; if it has not arrived
 // when the island is built, the old lathes. `?isles105=old`: the isles as before.
 const ISLES105 = !(typeof location !== 'undefined' && /[?&]isles105=old\b/.test(location.search));
-let ISLE_DATA = null;
-if (ISLES105 && typeof fetch !== 'undefined') fetch('assets/poly/zeelich_isles.json').then((r) => (r.ok ? r.json() : null)).then((j) => (ISLE_DATA = j)).catch(() => null);
+let ISLE_DATA = null, ISLE_LATE = null;
+// (POLY-RETRY, row 356: the file asked for again if its request fails (fetchretry.js); isles built in the old lathes
+//  because it was late are built again in the new shapes once it comes, ISLE_LATE. ?polyretry=old: one request)
+if (ISLES105 && typeof fetch !== 'undefined') {
+  if (POLY_RETRY) { const got = (j) => { if (!j || ISLE_DATA) return; ISLE_DATA = j; ISLE_LATE?.(); }; jsonRetry('assets/poly/zeelich_isles.json', { late: got }).then(got); }
+  else fetch('assets/poly/zeelich_isles.json').then((r) => (r.ok ? r.json() : null)).then((j) => (ISLE_DATA = j)).catch(() => null);
+}
 function isleGeo(v) {
   const g = new THREE.BufferGeometry(), C = new Float32Array(v.col.length), c = new THREE.Color();
   for (let i = 0; i < C.length; i += 3) { c.setRGB(v.col[i] / 255, v.col[i + 1] / 255, v.col[i + 2] / 255, THREE.SRGBColorSpace); C[i] = c.r; C[i + 1] = c.g; C[i + 2] = c.b; }
@@ -2489,7 +2495,19 @@ export function* buildZeelichSteps(scene, physics) {
   }
   function buildIslets() {
     const list = [[-110, -60, 9, 3], [-95, 70, 13, 6], [30, -95, 16, 5], [120, -50, 11, 2], [115, 60, 18, 7], [-40, 100, 10, 1], [70, 105, 8, 4], [-150, 10, 20, 8]];
-    const IB = new Batch(group, { cast: false });
+    // (POLY-RETRY: the old lathes, built while the new shapes' file is late, in a group of their own, swapped for the new
+    //  shapes when it comes)
+    let host = group;
+    if (POLY_RETRY && ISLES105 && !ISLE_DATA) {
+      host = new THREE.Group(); host.name = 'isletsLate'; group.add(host);
+      ISLE_LATE = () => {
+        ISLE_LATE = null; if (!host.parent) return;
+        host.parent.remove(host); host.traverse((o) => { if (o.isMesh || o.isInstancedMesh) o.geometry?.dispose?.(); });
+        buildIslets();
+      };
+    }
+    const IB = new Batch(host, { cast: false });
+    group.userData.isles = ISLES105 && ISLE_DATA ? 'new' : 'old';   // (which isles stand: tests/poly-retry.mjs)
     if (ISLES105 && ISLE_DATA) {
       const shape = [2, 0, 1, 2, 0, 1, 2, 1];   // (per isle in the list: 0 the mesa with a house, 1 the long isle and its fall, 2 the spire)
       const _v = new THREE.Vector3(), _e = new THREE.Euler();

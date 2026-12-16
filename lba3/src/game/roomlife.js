@@ -82,13 +82,14 @@ import { TERMINAL_PLAN, TERMINAL } from './terminal.js';
 import { BLOOP } from './npcs179world.js';
 import { ZTERMINAL_PLAN, ZTERMINAL, PORT312, PORT312_DZ } from './zterminal.js';
 import { APRON } from './spaceport.js';
-import { SCHOOL_ROOM, UPPER_ROOM, BENCH_SEAT } from './storylife.js';
+import { SCHOOL_ROOM, UPPER_ROOM, BENCH_SEAT, PRACTICE_ROOM } from './storylife.js';
 import { CSCHOOL_PLAN } from './cschool.js';   // (CITADEL-72)
 import { C72 } from './citadel72.js';
 import { VRELL612, PADRING612 } from './sweep612.js';   // (SUITE-SWEEP-612: Vrell asks at the counter off the spot Twinsen uses it from)
 import { OTRBAR_ROOM, OTRHOTEL_ROOM } from './islandlife.js';
 import { workSpot, workStep, storySig, standsAt } from './workhands.js';
-import { HEAD613B } from './head613.js';   // (HEAD-613 part 2: Gurt's check on the hull, GURT613B)
+import { DBRK } from './desertbreak.js';   // (DESERT-BREAK: the step up to a stop's work keeps the feet on the ground: stepTick)
+import { HEAD613B, headSpot } from './head613.js';   // (HEAD-613 part 2: Gurt's check on the hull, GURT613B)
 
 const A = (x0, z0, x1, z1) => Math.atan2(x1 - x0, z1 - z0);
 // WC-4: the spaceports' state for the chapter in progress (story/index.js Story): derived, never saved
@@ -443,6 +444,7 @@ export const ROOMS = {
   })() } : {}),
   // WC-3 (storylife.js): the School of Magic's classroom (from chapter 4) and the council's antechamber (chapter 9)
   school: SCHOOL_ROOM,
+  ...(PRACTICE_ROOM.people.length ? { schoolpractice: PRACTICE_ROOM } : {}),   // (DESERT-POLISH-4: the practice room's pupil; ?desertpolish4=old: nobody)
   upper: UPPER_ROOM,
   otrbar: OTRBAR_ROOM,     // (PEOPLE-1: Otringal's bar and hotel lobby, islandlife.js)
   otrhotel: OTRHOTEL_ROOM,
@@ -587,7 +589,7 @@ export function placeDefs(game) {
   const out = [], G = game.regions;
   const add = (p, place, round, extra = {}) => {
     const s0 = round ? round[p.start % round.length] : null;
-    out.push({ id: p.id, name: 'n_' + p.id, ...(p.lines ? { lines: p.lines } : {}), char: p.char, tint: p.tint, speed: p.speed, color: p.color, ...(p.colors ? { colors: p.colors, dress: 0 } : {}), ...(p.kit ? { kit: p.kit } : {}), ambient: true, indoor: true, room: place,
+    out.push({ id: p.id, name: 'n_' + p.id, ...(p.lines ? { lines: p.lines } : {}), char: p.char, tint: p.tint, speed: p.speed, color: p.color, ...(p.colors ? { colors: p.colors, dress: 0 } : {}), ...(p.kit ? { kit: p.kit } : {}), ...(p.noTalk ? { noTalk: true } : {}), ambient: true, indoor: true, room: place,
       stays: !!p.stays, when: p.when || null, start: p.start || 0, ...(round ? { x: s0.x, z: s0.z, angle: s0.a ?? 0, round } : { x: 0, z: 0, angle: 0, pending: true }), ...extra });
   };
   for (const [rid, R] of Object.entries(ROOMS)) {
@@ -684,7 +686,7 @@ export function castStops(g, D, m, nav, others = null) {
     // (nor to a stop of somebody else's round: two who use one trough from its two sides stand a body apart)
     const crowds = ws && (g.npcs.some((o) => o.def?.id !== D.id && o.present !== false && !o.dead && (near(o.pos) || near(o.placed))) || (others || []).some(by));
     if (ws && !crowds && nav.walkable(ws.x, ws.z) && !doors.some((d) => Math.hypot(d.x - ws.x, d.z - ws.z) < (d.r || 0.9) + DOOR_CLEAR) && (!nav.planSync || nav.planSync({ x, z }, { x: ws.x, z: ws.z }).ok)) { x = ws.x; z = ws.z; }
-    out.push({ ...s, x, z, a });
+    out.push(headSpot(D.id, s.id, { ...s, x, z, a }, (px, pz) => nav.walkable(px, pz) && !doors.some((d) => Math.hypot(d.x - px, d.z - pz) < (d.r || 0.9) + DOOR_CLEAR)));   // (HEAD-SPREAD: a stop whose head was in the thing, moved: head613.js)
   }
   return out;
 }
@@ -736,7 +738,7 @@ export class StoryRounds {
       if (s.mark) return { ...s, x: m.x, z: m.z, a: m.a };
       const o = { ...s, x: s.x + c.x, z: s.z + c.z }, ws = s.act && s.act !== 'stand' ? workSpot(this.game, o.x, o.z, o.a, s.act, { y: this.game.physics.groundAt(o.x, o.z, (ROUND_FLOORS[D.room]?.y ?? 0) + 0.3) }) : null;   // (NO-AIR: at an arm's length from the thing worked at)
       if (ws) { o.x = ws.x; o.z = ws.z; }
-      return o;
+      return headSpot(D.id, s.id, o);   // (HEAD-SPREAD: head613.js)
     });
   }
   update(dt) {
@@ -924,7 +926,7 @@ export class StoryRounds {
     if (!K || !(K.go || K.back)) { S.stepV = 0; return false; }
     const tx = K.back ? s.x : K.x, tz = K.back ? s.z : K.z, dx = tx - n.pos.x, dz = tz - n.pos.z, d = Math.hypot(dx, dz);
     const sp = Math.min(S.def.speed || 0.9, 1.0) * clamp(d / 0.5, 0.4, 1), step = Math.min(d, sp * dt);
-    if (d > 1e-4) { n.pos.x += dx / d * step; n.pos.z += dz / d * step; }
+    if (d > 1e-4) { n.pos.x += dx / d * step; n.pos.z += dz / d * step; if (DBRK) { const y = this.game.physics.groundAt(n.pos.x, n.pos.z, n.pos.y + 0.3); if (Math.abs(y - n.pos.y) <= 0.3) n.pos.y = clamp(n.pos.y, y - 0.04, y + 0.04); } }   // (DESERT-BREAK: as walkers.js stepFeet)
     if (d > 0.08) n.angle = dampAngle(n.angle, Math.atan2(dx, dz), 9, dt);
     S.stepV = Math.max(0.3, sp);
     n.forceAnim = null; n.rig.play('walk'); n.placeRig();

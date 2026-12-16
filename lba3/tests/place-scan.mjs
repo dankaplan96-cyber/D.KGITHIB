@@ -32,6 +32,17 @@ const lib = (f) => fileURLToPath(new URL('./lib/' + f, import.meta.url));
 // Measured and left (docs/lba-maturity/PLACE-1.md has each with its priority): [room, kind, item, why, near [x, z]
 // in the room's frame (Citadel: the world)]
 const LEFT = [
+  // CH1718-POLISH (13.12): Principal Island outdoors, scanned for chapters 17-18 (64 findings, each seen in a close
+  // picture, captures/ch1718-polish; automated runtime only): things hung on or leaning against what holds them
+  ['p68', 'inside', 'buildHouse', 'by design (8 cm): the Library\'s window boxes, hung on its wall under the windows', [-96, -43], 14],
+  ['p68', 'inside', 'more', 'by design (8 cm): signs, washing lines and bunting fixed to their poles', [-22, 27], 110],
+  ['p68', 'inside', 'bar', 'by design (7 cm): the bandstand\'s rails let into its posts', [55.8, 52.1], 3],
+  ['p68', 'float', 'stall', 'by design (64-92 cm): goods standing on a market counter, not on the ground', [3.6, 52.3], 1.5],
+  ['p68', 'float', 'stall', 'by design (88-90 cm): jars standing on the small stall\'s counter', [-15.35, 45.3], 1.5],
+  ['p68', 'float', 'flowerBox', 'by design (40 cm): window boxes hung under a house window', [-25, 38], 95],
+  ['p68', 'float', 'fence', 'left, minor (25-39 cm under one end): the east field\'s rail fence steps down a steep slope; its posts reach the ground', [99, -39], 4],
+  ['p68', 'sunk', 'fence', 'left, minor (13 cm): the same fence\'s top panel, set into the slope\'s shoulder', [99, -43.45], 1],
+  ['p68', 'float', 'pole', 'left, minor (15 cm): a mast on the west meadow; not seen at the game camera\'s distance', [-114.6, 7.4], 1],
   // EXP-2 (17.11): the Ballastra harbour's two by design (the rest of EXP-1's twelve fixed: the crate stacks spaced, the
   // sacks on the barrows' beds, the herb pot off the lantern, the pump room's crates out of the door's lane)
   ['ballastra', 'inside', 'crate', 'by design: crane A\'s load, crates hung in a cargo net (harbor.js)', [21.1, 12.85]],
@@ -84,6 +95,7 @@ const LEFT = [
   ['desert', 'inside', 'windsock', 'by design: the glider field\'s sock on its mast'],
   ['desert', 'inside', 'buildTestStand', 'by design: the drill string\'s banded drive drum (DIGTEST-ART) on its kelly, its collar under it (teststand.js)'],
   ['desert', 'inside', 'a2', 'by design: the drill string\'s kelly and collar through its drive drum (DIGTEST-ART, teststand.js)'],
+  ['desert', 'wall', 'buildTestStand', 'measured, not a contact (DESERT-POLISH-3): the derrick\'s four legs lean in from 1.5 m to 0.3 m, and the judge takes each leg\'s footprint over its whole height; at the drive drum\'s height (5.0-5.4 m) the legs stand 1.09-1.13 m from the string on each axis, 1.54-1.59 m on the diagonal, and the drum reaches 0.85 m', [3442, -18]],
   ['hamalayi', 'inside', 'windsock', 'by design: the glider field\'s sock on its mast'],
   ['hamalayi', 'inside', 'barrel', 'low (5 cm): the two barrels by house 2 touching', [4304.02, 0.22]],
   ['hamalayi', 'float', 'crate', 'low: a stack\'s top crate turned on the one under it, a corner over its edge (Lhar\'s west crates, the observatory\'s supplies)'],
@@ -106,7 +118,9 @@ const LEFT = [
   ['citadel', 'inside', 'crateStack', 'low (7–17 cm): a stack\'s crates turned against each other in the depot yard'],
   ['citadel', 'inside', 'crate', 'low (9 cm): the harbour\'s Esmer crate stack, a wooden crate against a teal one', [-81.38, 43.22]],
   ['citadel', 'inside', 'buildLid', 'by design: the dry well\'s lid and the crates\' lids resting on them (chapter 1 decoration)'],
-  ['citadel', 'inside', 'cargoLift', 'low (4 cm): the cargo lift\'s frame against its crate', [-85.3, -0.92]],
+  ['citadel', 'inside', 'cargoLift', 'by design (CITADEL-POLISH-2, measured): the barge\'s crate sits on its deck (0.39 m; crate foot 0.40) inside the hull\'s 7 cm coaming; the harbour moved since this row was written at (-85.3, -0.92)', [-122.15, 48.3]],
+  ['citadel', 'inside', 'barrels', 'by design (CITADEL-POLISH-2, measured): the depot\'s third barrel touches the other two (PLACE-325): bellies 0.82 m across, centres 0.85 m apart, 3 cm clear; the 16 cm is their square boxes\' overlap', [-74.87, -77.38]],
+  ['citadel', 'stair', 'heatPosts', 'by design (CITADEL-POLISH-2, measured and looked at): the shop\'s heat post stands on its terrace (top 2.74 m), which is the square\'s ring brick: the scan reads 32 cm and 50 cm of its drawn shaft below that top, inside the brick, unseen; its foot shows at the terrace\'s level (captures/citadel-polish2/sheet-fixes.jpg 3)', [-33.95, 0.35]],
   ['citadel', 'inside', 'windsock', 'by design: the glider field\'s sock on its mast', [-102.82, -68]],
   ['citadel', 'wall', 'meshFence', 'by design: the depot gate\'s hinge post beside the fence\'s end post', [-65, -77.3]],
   ['citadel', 'sunk', 'meshFence', 'by design: a fence post planted in the ground', [-65, -77.3]],

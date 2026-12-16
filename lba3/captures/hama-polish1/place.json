@@ -1,0 +1,415 @@
+[
+ {
+  "room": "hamalayi",
+  "kind": "inside",
+  "item": "barrel",
+  "frame": 1151,
+  "at": [
+   4304.02,
+   0.22
+  ],
+  "world": [
+   4304.02,
+   0.22
+  ],
+  "what": "barrel goes into barrels (#1150 at 4303.43, 0.09)",
+  "measure": "parts overlap 5 cm (footprint SAT and height)",
+  "maker": "Kit",
+  "depth": 0.05,
+  "other": 1150,
+  "otherItem": "barrels",
+  "left": "low (5 cm, outdoors): a barrel against its stack"
+ },
+ {
+  "room": "hamalayi",
+  "kind": "inside",
+  "item": "winch",
+  "frame": 1171,
+  "at": [
+   4326.3,
+   -21.06
+  ],
+  "world": [
+   4326.3,
+   -21.06
+  ],
+  "what": "winch goes into buildHamalayiSteps (#100014 at 4324.74, -20.99)",
+  "measure": "parts overlap 84 cm (footprint SAT and height)",
+  "maker": "Kit",
+  "depth": 0.84,
+  "other": 100014,
+  "otherItem": "buildHamalayiSteps",
+  "left": "by design (chapter 6): the frozen winch in its ice (pass.js thaws it)"
+ },
+ {
+  "room": "hamalayi",
+  "kind": "inside",
+  "item": "decorate",
+  "frame": 100199,
+  "at": [
+   4327.32,
+   -20.57
+  ],
+  "world": [
+   4327.32,
+   -20.57
+  ],
+  "what": "decorate goes into winch (#1171 at 4326.3, -21.06)",
+  "measure": "parts overlap 10 cm (footprint SAT and height)",
+  "maker": "Pass.decorate@pass.js:36 < Story.decorate@index.js:251",
+  "depth": 0.1,
+  "other": 1171,
+  "otherItem": "winch",
+  "left": "by design: the frozen mooring rope's post by the winch, the rope tied to the winch (pass.js)"
+ },
+ {
+  "room": "hamalayi",
+  "kind": "inside",
+  "item": "freight",
+  "frame": 1174,
+  "at": [
+   4330.58,
+   -22.52
+  ],
+  "world": [
+   4330.58,
+   -22.52
+  ],
+  "what": "freight goes into barrel (#1176 at 4331.52, -22.61)",
+  "measure": "parts overlap 4 cm (footprint SAT and height)",
+  "maker": "Kit",
+  "depth": 0.04,
+  "other": 1176,
+  "otherItem": "barrel",
+  "left": "low (4 cm): the freight's crate against its barrel"
+ },
+ {
+  "room": "hamalayi",
+  "kind": "inside",
+  "item": "yardCrates",
+  "frame": 1223,
+  "at": [
+   4326.72,
+   -40.26
+  ],
+  "world": [
+   4326.72,
+   -40.26
+  ],
+  "what": "yardCrates goes into barrel (#1225 at 4326.51, -39.87)",
+  "measure": "parts overlap 5 cm (footprint SAT and height)",
+  "maker": "Kit",
+  "depth": 0.05,
+  "other": 1225,
+  "otherItem": "barrel",
+  "left": "low (5 cm): the yard's crate against its barrel"
+ },
+ {
+  "room": "hamalayi",
+  "kind": "inside",
+  "item": "windsock",
+  "frame": 100198,
+  "at": [
+   4314.35,
+   88.5
+  ],
+  "world": [
+   4314.35,
+   88.5
+  ],
+  "what": "windsock goes into mk (#100197 at 4313.5, 88.5)",
+  "measure": "parts overlap 8 cm (footprint SAT and height)",
+  "maker": "windsock@travel.js:118 < travelRegion@travel.js:230",
+  "depth": 0.08,
+  "other": 100197,
+  "otherItem": "mk",
+  "left": "by design: the glider field's sock on its mast"
+ },
+ {
+  "room": "hamalayi",
+  "kind": "wall",
+  "item": "pv",
+  "frame": 1160,
+  "at": [
+   4279,
+   25.14
+  ],
+  "world": [
+   4279,
+   25.14
+  ],
+  "what": "pv goes into a building's wall",
+  "measure": "drawn parts 21 cm into a building's collider (box at 4279, 27)",
+  "maker": "Kit",
+  "depth": 0.21,
+  "left": "by design: a building's own door and window frames on its wall (hamalayi.js)"
+ },
+ {
+  "room": "hamalayi",
+  "kind": "wall",
+  "item": "pv",
+  "frame": 1161,
+  "at": [
+   4279.16,
+   28.77
+  ],
+  "world": [
+   4279.16,
+   28.77
+  ],
+  "what": "pv goes into a building's wall",
+  "measure": "drawn parts 16 cm into a building's collider (box at 4279, 27)",
+  "maker": "Kit",
+  "depth": 0.16,
+  "left": "by design: a building's own door and window frames on its wall (hamalayi.js)"
+ },
+ {
+  "room": "hamalayi",
+  "kind": "wall",
+  "item": "pv",
+  "frame": 1162,
+  "at": [
+   4276.93,
+   26.83
+  ],
+  "world": [
+   4276.93,
+   26.83
+  ],
+  "what": "pv goes into a building's wall",
+  "measure": "drawn parts 16 cm into a building's collider (box at 4279, 27)",
+  "maker": "Kit",
+  "depth": 0.16,
+  "left": "by design: a building's own door and window frames on its wall (hamalayi.js)"
+ },
+ {
+  "room": "hamalayi",
+  "kind": "wall",
+  "item": "pv",
+  "frame": 1163,
+  "at": [
+   4281.07,
+   27.12
+  ],
+  "world": [
+   4281.07,
+   27.12
+  ],
+  "what": "pv goes into a building's wall",
+  "measure": "drawn parts 16 cm into a building's collider (box at 4279, 27)",
+  "maker": "Kit",
+  "depth": 0.16,
+  "left": "by design: a building's own door and window frames on its wall (hamalayi.js)"
+ },
+ {
+  "room": "hamalayi",
+  "kind": "wall",
+  "item": "wheels",
+  "frame": 1195,
+  "at": [
+   4328.95,
+   -44.92
+  ],
+  "world": [
+   4328.95,
+   -44.92
+  ],
+  "what": "wheels goes into a building's wall",
+  "measure": "drawn parts 27 cm into a wall part",
+  "maker": "Kit",
+  "depth": 0.27,
+  "left": "by design: the prayer wheels' roof against the monastery hall's front (a lean-to row)"
+ },
+ {
+  "room": "hamalayi",
+  "kind": "wall",
+  "item": "wheels",
+  "frame": 1196,
+  "at": [
+   4339.05,
+   -44.92
+  ],
+  "world": [
+   4339.05,
+   -44.92
+  ],
+  "what": "wheels goes into a building's wall",
+  "measure": "drawn parts 27 cm into a wall part",
+  "maker": "Kit",
+  "depth": 0.27,
+  "left": "by design: the prayer wheels' roof against the monastery hall's front (a lean-to row)"
+ },
+ {
+  "room": "hamalayi",
+  "kind": "wall",
+  "item": "barrel",
+  "frame": 1271,
+  "at": [
+   4280.59,
+   -68.4
+  ],
+  "world": [
+   4280.59,
+   -68.4
+  ],
+  "what": "barrel goes into a building's wall",
+  "measure": "drawn parts 17 cm into a wall part",
+  "maker": "Kit",
+  "depth": 0.17,
+  "left": "not measurable: the observatory's round wall, its parts arcs whose boxes reach out; the barrel stands 0.5 m off its plinth"
+ },
+ {
+  "room": "hamalayi",
+  "kind": "sunk",
+  "item": "foldHay",
+  "frame": 1088,
+  "at": [
+   4277.03,
+   79.59
+  ],
+  "world": [
+   4277.03,
+   79.59
+  ],
+  "what": "foldHay sinks into the ground",
+  "measure": "9 cm under the ground everywhere under it — lowest part y 2.78; the ground at its middle and corners 2.87 / 2.87 / 2.87 / 2.87 / 2.87 / 2.87 / 2.87 / 2.87 / 2.87 / 2.87 / 2.87 (terrain, bricks, slabs, pieces under it)",
+  "maker": "Kit",
+  "gap": -0.09,
+  "left": "low (9 cm): the fold's hay rack in the snow"
+ },
+ {
+  "room": "hamalayi",
+  "kind": "float",
+  "item": "crate",
+  "frame": 1154,
+  "at": [
+   4273.76,
+   0.31
+  ],
+  "world": [
+   4273.76,
+   0.31
+  ],
+  "what": "crate stands with one side in the air (a slope)",
+  "measure": "one side 49 cm over the ground, another touching — lowest part y 12.84; the ground at its middle and corners 12.82 / 12.82 / 12.82 / 12.82 / 12.84 / 12.35 / 12.84 / 12.84 / 12.84 / 12.84 / 12.82 (terrain, bricks, slabs, pieces under it)",
+  "maker": "Kit",
+  "gap": 0.49,
+  "side": true,
+  "left": "low: a stack's top crate turned on the one under it, a corner over its edge (Lhar's west crates, the observatory's supplies)"
+ },
+ {
+  "room": "hamalayi",
+  "kind": "sunk",
+  "item": "pv",
+  "frame": 1160,
+  "at": [
+   4279,
+   25.14
+  ],
+  "world": [
+   4279,
+   25.14
+  ],
+  "what": "pv sinks into the ground",
+  "measure": "43 cm under the ground everywhere under it — lowest part y 11.73; the ground at its middle and corners 12.16 / 12.16 / 12.16 / 12.16 / 12.16 / 12.16 / 12.16 / 12.16 / 12.16 / 12.16 / 12.16 / 12.16 / 12.16 (terrain, bricks, slabs, pieces under it)",
+  "maker": "Kit",
+  "gap": -0.43,
+  "left": "by design: the door frame's foot set into the slope with its house"
+ },
+ {
+  "room": "hamalayi",
+  "kind": "sunk",
+  "item": "goatHay",
+  "frame": 1164,
+  "at": [
+   4280.19,
+   24.21
+  ],
+  "world": [
+   4280.19,
+   24.21
+  ],
+  "what": "goatHay sinks into the ground",
+  "measure": "10 cm under the ground everywhere under it — lowest part y 12.11; the ground at its middle and corners 12.21 / 12.21 / 12.21 / 12.21 / 12.21 / 12.21 / 12.21 / 12.21 / 12.21 (terrain, bricks, slabs, pieces under it)",
+  "maker": "Kit",
+  "gap": -0.1,
+  "left": "low (10 cm): the goats' hay in the snow"
+ },
+ {
+  "room": "hamalayi",
+  "kind": "float",
+  "item": "winch",
+  "frame": 1171,
+  "at": [
+   4326.3,
+   -21.06
+  ],
+  "world": [
+   4326.3,
+   -21.06
+  ],
+  "what": "winch floats over the ground",
+  "measure": "12 cm over the ground everywhere under it — lowest part y 12.21; the ground at its middle and corners 12.09 / 12.09 / 12.09 / 12.09 / 12.09 / 12.09 / 12.09 / 12.09 / 12.09 / 12.09 / 12.09 (terrain, bricks, slabs, pieces under it)",
+  "maker": "Kit",
+  "gap": 0.12,
+  "left": "not changed: the lift winch's sled 12 cm over the snow; wave 3's crank sits on its drum at this height (winchline.js): reported, not moved"
+ },
+ {
+  "room": "hamalayi",
+  "kind": "float",
+  "item": "wheels",
+  "frame": 1195,
+  "at": [
+   4328.95,
+   -44.92
+  ],
+  "world": [
+   4328.95,
+   -44.92
+  ],
+  "what": "wheels floats over the ground",
+  "measure": "18 cm over the ground everywhere under it — lowest part y 22.2; the ground at its middle and corners 22.02 / 22.02 / 22.02 / 22.02 / 22.02 (terrain, bricks, slabs, pieces under it)",
+  "maker": "Kit",
+  "gap": 0.18,
+  "left": "not measurable: the prayer wheels stand on the yard's paving, which is not recorded as ground (looked at: on the paving)"
+ },
+ {
+  "room": "hamalayi",
+  "kind": "float",
+  "item": "crate",
+  "frame": 1272,
+  "at": [
+   4280.36,
+   -68.96
+  ],
+  "world": [
+   4280.36,
+   -68.96
+  ],
+  "what": "crate stands with one side in the air (a slope)",
+  "measure": "one side 59 cm over the ground, another touching — lowest part y 30.46; the ground at its middle and corners 30.44 / 30.44 / 30.44 / 30.44 / 30.44 / 30.46 / 29.86 / 30.46 / 30.44 / 30.44 (terrain, bricks, slabs, pieces under it)",
+  "maker": "Kit",
+  "gap": 0.59,
+  "side": true,
+  "left": "low: a stack's top crate turned on the one under it, a corner over its edge (Lhar's west crates, the observatory's supplies)"
+ },
+ {
+  "room": "hamalayi",
+  "kind": "sunk",
+  "item": "custom",
+  "frame": 1285,
+  "at": [
+   4294.5,
+   58
+  ],
+  "world": [
+   4294.5,
+   58
+  ],
+  "what": "custom sinks into the ground",
+  "measure": "60 cm under the ground everywhere under it — lowest part y 2.38; the ground at its middle and corners 2.98 / 2.98 / 2.98 / 2.98 / 2.98 (terrain, bricks, slabs, pieces under it)",
+  "maker": "Kit",
+  "gap": -0.6,
+  "left": "by design: LBA1's old gate set on the lowest ground under its posts (hamalayi.js place), its foot in the snow"
+ }
+]

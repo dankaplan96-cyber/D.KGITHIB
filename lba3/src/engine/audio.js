@@ -155,7 +155,7 @@ export class AudioEngine {
   }
 
   init() {
-    if (this.ctx) { if (this.ctx.state !== 'running') this.ctx.resume().catch?.(() => {}); return; }
+    if (this.ctx) { if (this.ctx.state !== 'running' && !this.pauseHeld) this.ctx.resume().catch?.(() => {}); return; }   // (PAUSE-HUSH: a click in the pause menu doesn't wake the held sound)
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return;
     let ctx = this._pre; this._pre = null;

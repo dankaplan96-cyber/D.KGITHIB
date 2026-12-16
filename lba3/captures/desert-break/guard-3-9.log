@@ -1,0 +1,67 @@
+
+=== chapter 3 (zeelich) fixture base-05 — t+0 s
+loaded: {"key":"zeelich","n":3,"room":"zeelich","outdoor":true,"state":"play","ms":26244,"areasMs":25820,"held":""}
+INFO [props613] zeelich kit pieces placed: 310, code-built in their place (kit not there yet): {}
+PASS ch03 MENU 
+      {"st":"pause","missing":[],"bench":[],"rows":8,"back":"pause","after":"play"}
+PASS ch03 EN 
+      {"he":[],"lang":"en","n":54}
+PASS ch03 TALKSIL 
+      {"body":"twinsen","play0":true,"dialog":false,"cutscene":false,"shop":false,"play1":true}
+N/A  ch03 EPICK: no objective star's thing in reach here (1 star(s) within 260 m, 1 of them marking a way out of the area, nothing to press E on)
+PASS ch03 LAMPS 
+      {"area":"zeelich","noonLit":[],"noonGlass":[],"noonShown":[],"keptByDay":[],"otherGlows":["?#ff3020:0.766","?#ff3020:0.835","?#30c8f0:0.690","?#802010:0.078"],"lampGlass":304,"night":{"lit":73,"glass":6}}
+PASS ch03 WALK 
+      {"n":10,"near":60.3,"shake":0,"big":0,"at":[]}
+N/A  ch03 TROUGH: no brick edge with land a step up beyond it here (213 boxes)
+N/A  ch03 BANK: zeelich: no terrain
+PASS ch03 STUCK 
+      {"area":"zeelich","patches":2,"cells":[350,375],"errs":[],"trapped":[],"wedges":[],"listed":0,"capped":0}
+PASS ch03 TALKVIEW 
+      {"people":24,"judged":24,"ok":"faces clear","hid":[],"out":[],"none":0}
+PASS ch03 PEOPLES 
+      {"short":[],"strangers":[],"twinsun":{"quetch":46,"bunny":20,"grobo":18,"esmer":6,"elf":1,"sphero":6,"mole":2,"bee":2,"tri":3},"zeelich":{"esmer":18,"bunny":2,"grobo":2,"bee":2,"mole":4,"tri":4,"quetch":2,"sphero":2}}
+PASS ch03 TALKS 
+      []
+PASS ch03 SCENE 
+      {"trigger":{"r0":"ok","state":"play","mid":[null,null],"end":[1,1]},"opening":{"pre":{"live":false,"why":"scene:dialog","state":"play","trans":false,"cutscene":false,"cine":false,"log":[{"why":"scene:dialog","t":64.25,"end":65.75,"deferred":false},{"why":"scen
+
+=== chapter 9 (council) fixture base-12 — t+86 s
+INFO [props613] zeelich kit pieces placed: 515, code-built in their place (kit not there yet): {"138desert:tentSand":1,"138desert:stool":4,"138desert:sampleTray":1,"138desert:campCrate":4,"138desert:pickaxe":1,"138desert:shovel":1,"138desert:awning":2,"138desert:awningBlue":1,"138desert:tentSage":1,"138desert:lanternPost":3,"138desert:tarpHeap":1,"138desert:drumRed":2,"138desert:drumBlue":1,"138desert:oldCrate":10,"138hamalayi:pack":1}
+loaded: {"key":"council","n":9,"room":"zeelich","outdoor":true,"state":"play","ms":244,"areasMs":null,"held":""}
+INFO [props613] council kit pieces placed: 515, code-built in their place (kit not there yet): {"138desert:tentSand":1,"138desert:stool":4,"138desert:sampleTray":1,"138desert:campCrate":4,"138desert:pickaxe":1,"138desert:shovel":1,"138desert:awning":2,"138desert:awningBlue":1,"138desert:tentSage":1,"138desert:lanternPost":3,"138desert:tarpHeap":1,"138desert:drumRed":2,"138desert:drumBlue":1,"138desert:oldCrate":10,"138hamalayi:pack":1}
+PASS ch09 MENU 
+      {"st":"pause","missing":[],"bench":[],"rows":8,"back":"pause","after":"play"}
+PASS ch09 EN 
+      {"he":[],"lang":"en","n":64}
+PASS ch09 TALKSIL 
+      {"body":"twinsen","play0":true,"dialog":false,"cutscene":false,"shop":false,"play1":true}
+N/A  ch09 EPICK: no objective star's thing in reach here (1 star(s) within 260 m, 1 of them marking a way out of the area, nothing to press E on)
+PASS ch09 LAMPS 
+      {"area":"zeelich","noonLit":[],"noonGlass":[],"noonShown":[],"keptByDay":[],"otherGlows":["?#ff3020:0.766","?#ff3020:0.835","?#30c8f0:0.690","?#802010:0.078"],"lampGlass":300,"night":{"lit":73,"glass":6}}
+PASS ch09 WALK 
+      {"n":14,"near":54.1,"shake":0,"big":0,"at":[]}
+N/A  ch09 TROUGH: no brick edge with land a step up beyond it here (213 boxes)
+N/A  ch09 BANK: zeelich: no terrain
+PASS ch09 STUCK 
+      {"area":"zeelich","patches":2,"cells":[350,375],"errs":[],"trapped":[],"wedges":[],"listed":0,"capped":0}
+PASS ch09 TALKVIEW 
+      {"people":28,"judged":28,"ok":"faces clear","hid":[],"out":[],"none":0}
+PASS ch09 PEOPLES 
+      {"short":[],"strangers":[],"twinsun":{"quetch":46,"bunny":20,"grobo":18,"esmer":6,"elf":1,"sphero":6,"mole":2,"bee":2,"tri":3},"zeelich":{"esmer":20,"bunny":2,"grobo":2,"bee":2,"mole":4,"tri":5,"quetch":2,"sphero":2}}
+PASS ch09 TALKS 
+      []
+PASS ch09 SCENE 
+      {"trigger":{"r0":"ok","state":"play","mid":[null,null],"end":[1,1]},"opening":{"pre":{"live":false,"why":"scene:dialog","state":"play","trans":false,"cutscene":false,"cine":false,"log":[{"why":"scene:dialog","t":142.77,"end":144.27,"deferred":false},{"why":"sc
+
+--- FEEDBACK-GUARD per chapter (automated runtime only, SwiftShader; the defaults; 103 s) ---
+ch  key          MENU    EN      TALKSIL EPICK   LAMPS   WALK    TALKS   TROUGH  BANK    STUCK   TALKVIEWSCENE   PEOPLES 
+ 3  zeelich      PASS    PASS    PASS    N/A     PASS    PASS    PASS    N/A     N/A     PASS    PASS    PASS    PASS    
+ 9  council      PASS    PASS    PASS    N/A     PASS    PASS    PASS    N/A     N/A     PASS    PASS    PASS    PASS    
+--- verdict (tests/README.md "Reading a verdict") ---
+functional: 20 passed, 0 failed
+errors:     none
+resources:  no required file missing, 0 optional
+visual:     0 capture(s) written for review, not judged here
+VERDICT: PASS
+ALL PASSED

@@ -684,7 +684,23 @@ let DUB = null, DUB_P = null, DUB_DONE = false;
 const DUB_IDX = new Map();   // 'speaker|words' -> the manifest's entry (with its name)
 let DUB_VOICE = {};          // DUBMAP-283: speaker id -> '@<cast voice>', the shared lines' speaker (manifest `sharedVoice`)
 const DM283_OLD = typeof location !== 'undefined' && /[?&]dubmap283=old\b/.test(location.search);
-const DUBS = new Map();      // name -> { state: 'loading' | 'ready' | 'failed', buf, used, p, failedAt }
+// NARRATOR-1412 (the owner, 15.12): signs, notice boards, notes and locked-door texts are read aloud by the Dino-Fly's
+// voice. Their files are the manifest's entries marked `narr` (speaker 'dinofly'; tools/voices/dub-lines.json
+// `narrator`). A line in a box with no speaker (narration) or in Twinsen's box whose words are such an entry is spoken
+// by the Dino-Fly, line by line (Babble._narrate); every other line is as before. Voice Style English only (Twinsunian
+// keeps the typing blip). ?narrator=old: as before (narration silent, Twinsen reads the signs he read)
+const NARR1412 = typeof location === 'undefined' || !/[?&]narrator=old\b/.test(location.search);
+const NARR_IDX = new Map();  // the words (dubKey's normal form) -> the Dino-Fly's entry
+const NARR_BOX = new Set(['', 'n_hero']);   // the boxes whose lines it may read: narration, and Twinsen's
+const NARR_KEY = 'n_dinofly';
+export const narrOn = () => NARR1412;
+// the name key a box's line is spoken under: the Dino-Fly's for a sign, board, note or locked door read in a narration
+// box or Twinsen's (Voice Style English, the manifest in), else null (the box's own speaker)
+export function narrOf(nameKey, text) {
+  if (!NARR1412 || !REAL || !NARR_IDX.size || !NARR_BOX.has(nameKey ?? '') || typeof text !== 'string') return null;
+  return NARR_IDX.has(dubKey('', spoken(text)).slice(1)) ? NARR_KEY : null;
+}
+const DUBS = new Map();     // name -> { state: 'loading' | 'ready' | 'failed', buf, used, p, failedAt }
 const DUB_BYTES = new Map(); // name -> Promise<ArrayBuffer | null> (a line's own file, kept once fetched)
 const PACKS = new Map();     // pack id -> { p: Promise<ArrayBuffer>, failedAt } (kept once fetched; lines are sliced from it)
 let PACKS_ON = !(typeof window !== 'undefined' && window.LBA_VOICE_PACKS === false);
@@ -699,15 +715,23 @@ const DUB_LEVEL = 0.16;      // the files' gain into the voice bus (each file br
 // (case ignored, 28.11: "project" → "Project" sounds the same, so a case-only text change keeps its file)
 export const dubKey = (id, words) => id + '|' + String(words).replace(/\s+/g, ' ').trim().toLowerCase();
 // (tests and tools: where the dubbed files are; null: none, every line Expressive)
-export function dubFiles(url) { DUB_URL = url; DUB = null; DUB_P = null; DUB_DONE = false; DUB_IDX.clear(); DUB_VOICE = {}; SPK_PACKS = null; RANGES = null; forgetDubs(); }
+export function dubFiles(url) { DUB_URL = url; DUB = null; DUB_P = null; DUB_DONE = false; DUB_IDX.clear(); NARR_IDX.clear(); DUB_VOICE = {}; SPK_PACKS = null; RANGES = null; forgetDubs(); }
 export function forgetDubs() { DUBS.clear(); DUB_BYTES.clear(); DUB_AHEAD.clear(); PACKS.clear(); DUB_CH = null; DUB_START.clear(); PROBE.clear(); BG.q = []; BG.busy = null; BG.ch = null; BG.rank = null; }
 // (tests and dev: false, every line from its own file; true, from the packs where the manifest has them)
 export function dubPacks(on) { PACKS_ON = !!on; forgetDubs(); return PACKS_ON; }
 function dubManifest() {
   if (DUB || DUB_P || !DUB_URL || typeof fetch !== 'function') return DUB_P;
-  DUB_P = fetch(DUB_URL + 'manifest.json').then((r) => (r.ok ? r.json() : null)).catch(() => null).then((m) => {
+  const get = V1212 ? fetchWatched(DUB_URL + 'manifest.json').then(({ r, ab }) => (r.ok && ab ? JSON.parse(new TextDecoder().decode(ab)) : null))
+    : fetch(DUB_URL + 'manifest.json').then((r) => (r.ok ? r.json() : null));
+  DUB_P = get.catch(() => null).then((m) => {
+    // (VOICE-1212: no manifest (the network dropped, a stall): asked for again, VOICE_RETRY ms on; the lines meanwhile
+    //  as before without it)
+    if (V1212 && !m) { DUB_DONE = true; setTimeout(() => { if (!DUB) { DUB_P = null; dubManifest(); } }, VOICE_RETRY); return null; }
     DUB_DONE = true;
-    if (m?.lines) for (const [name, e] of Object.entries(m.lines)) DUB_IDX.set(dubKey(e.speaker, e.words), { ...e, name });
+    if (m?.lines) for (const [name, e] of Object.entries(m.lines)) {
+      DUB_IDX.set(dubKey(e.speaker, e.words), { ...e, name });
+      if (NARR1412 && e.narr) NARR_IDX.set(dubKey('', e.words).slice(1), DUB_IDX.get(dubKey(e.speaker, e.words)));   // (NARRATOR-1412)
+    }
     DUB_VOICE = (!DM283_OLD && m?.sharedVoice) || {};
     return (DUB = m);
   });
@@ -740,7 +764,8 @@ const dubSettled = () => !REAL || !DUB_URL || DUB_DONE || typeof fetch !== 'func
 function fileBytes(e) {
   let p = DUB_BYTES.get(e.name);
   if (!p) {
-    p = fetch(DUB_URL + e.file).then((r) => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); }).catch((err) => { DUB_BYTES.delete(e.name); throw err; });
+    p = (V1212 ? fetchWatched(DUB_URL + e.file).then(({ r, ab }) => { if (!r.ok || !ab) throw new Error(r.status); return ab; })
+      : fetch(DUB_URL + e.file).then((r) => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })).catch((err) => { DUB_BYTES.delete(e.name); throw err; });
     DUB_BYTES.set(e.name, p);
   }
   return p;
@@ -750,7 +775,7 @@ function packOf(e) {
   const P = PACKS_ON && DUB?.packs, at = P?.at?.[e.name], f = at && P.files?.[at.p];
   return f ? { id: at.p, file: f.file, bytes: f.bytes, o: at.o, n: at.n } : null;
 }
-const packDown = (id) => { const k = PACKS.get(id); return !!(k && k.failedAt && !(Date.now() - k.failedAt > RETRY_FAILED)); };
+const packDown = (id) => { const k = PACKS.get(id); return !!(k && k.failedAt && !(Date.now() - k.failedAt > heldFor())); };
 // TALKDELAY-268 (the user on itch, 1.12: "talks with some characters start with a delay"; PLAN-NEXT stage 1 item 2).
 // The box and its text always showed at once; the voice did not: a resident's line is in one of the chapter's later
 // packs (3-4 MB each, play order), fetched one after another in the background, so on a cold cache the line asked for
@@ -773,6 +798,47 @@ const TD_OLD = typeof location !== 'undefined' && /[?&]talkdelay268=old\b/.test(
 const V302_OLD = typeof location !== 'undefined' && /[?&]voice302=old\b/.test(location.search);
 const quietUndubbed = () => !V302_OLD && REAL && !!DUB_URL;
 export const talkDelayOld = () => TD_OLD;
+// VOICE-1212 (the owner's play 12.12: "in chapter 4 nobody speaks, text but no voices; after I refreshed the page the
+// voices came back"). Nothing here gave up on a request that never answered: a pack's fetch that stalls (a dropped
+// connection, a laptop's network waking, a host that sits on a request) stayed pending for good. Every later line of
+// that pack waited on the same promise (DUB_WAIT, then silent), the background stood on it (BG.busy) and never asked for
+// the chapter's other packs, a line counted URGENT kept the background waiting, and a failed pack or line was held
+// failed for 20 s. A new chapter's packs are all cold, so its first minutes are where a stall shows; a reload starts
+// clean. Now:
+//   - every voice request has a watchdog: no answer, or no bytes for VOICE_STALL ms, aborts it; it counts as failed
+//     and is asked for again at the next line (a failure is held VOICE_RETRY ms, not 20 s; the manifest too);
+//   - a line whose pack is still coming after its first wait asks for its own bytes (its range, then its own file)
+//     instead of waiting on the pack again;
+//   - a chapter change starts the new chapter clean: the background re-armed (a wait left from the last chapter, a
+//     stalled pack let go), the waiting count reset, the host's range answer asked again, failed and stalled entries
+//     dropped so they are asked for at once; the line's pack set is not the chapter's alone (two chapter-4 lines are in
+//     zeelich-4 and well-6): any pack a line is in is asked for.
+// ?voice1212=old: as before.
+const V1212 = !(typeof location !== 'undefined' && /[?&]voice1212=old\b/.test(location.search));
+const VOICE_STALL = 8000, VOICE_RETRY = 3000;
+const nowMs = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
+// (VOICE-1212: how long a failure is held before the next ask goes out again)
+const heldFor = () => (V1212 ? VOICE_RETRY : RETRY_FAILED);
+// VOICE-1212: fetch(url) with a watchdog (no answer, or no bytes, for VOICE_STALL ms: aborted). Resolves to
+// { r, ab } (the response and its bytes); `ctl` an AbortController of the caller's own (TALKDELAY-268's let-go) or a new one
+function fetchWatched(url, init = {}, ctl = null) {
+  ctl ??= typeof AbortController === 'function' ? new AbortController() : null;
+  let timer = null, stalled = false;
+  const arm = () => { if (!ctl) return; clearTimeout(timer); timer = setTimeout(() => { stalled = true; ctl.abort(); }, VOICE_STALL); };
+  arm();
+  const read = async (r) => {
+    const rd = r.body?.getReader?.();
+    if (!rd) return r.arrayBuffer();
+    const parts = []; let n = 0;
+    for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); n += value.byteLength; arm(); }
+    const out = new Uint8Array(n); let o = 0; for (const c of parts) { out.set(c, o); o += c.byteLength; }
+    return out.buffer;
+  };
+  return fetch(url, ctl ? { ...init, signal: ctl.signal } : init)
+    .then((r) => { arm(); return r.ok ? read(r).then((ab) => ({ r, ab })) : { r, ab: null }; })
+    .catch((err) => { throw stalled ? new Error('stalled ' + VOICE_STALL + ' ms: ' + url) : err; })
+    .finally(() => clearTimeout(timer));
+}
 let RANGES = null;            // does the host answer a byte range with 206: null (not known yet), true, false (it sent the whole pack)
 const PROBE = new Map();      // pack id -> the first ranged ask of it while the host's answer is not known (the others wait)
 let URGENT = 0;               // lines asked for (a box's, a film's) whose bytes are still coming: the background waits
@@ -781,11 +847,13 @@ let SPK_PACKS = null;         // speaker id -> Map(pack id -> lines of theirs in
 function noteRanges(r) { const a = r.headers?.get?.('accept-ranges'); if (RANGES == null && a) RANGES = /bytes/i.test(a) ? true : /none/i.test(a) ? false : null; }
 function packBytes(pk, o = {}) {
   let k = PACKS.get(pk.id);
-  if (k && k.failedAt && Date.now() - k.failedAt > RETRY_FAILED) { PACKS.delete(pk.id); k = null; }
+  if (k && k.failedAt && Date.now() - k.failedAt > heldFor()) { PACKS.delete(pk.id); k = null; }
   if (k) { if (o.line) k.bg = false; return k.p; }
   const now = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
-  k = { p: null, failedAt: 0, done: false, bg: !!o.bg, t0: now(), bytes: pk.bytes, ctl: o.bg && !TD_OLD && typeof AbortController === 'function' ? new AbortController() : null };
-  k.p = fetch(DUB_URL + pk.file, k.ctl ? { signal: k.ctl.signal } : undefined).then((r) => { if (!r.ok) throw new Error(r.status); noteRanges(r); return r.arrayBuffer(); })
+  k = { p: null, failedAt: 0, done: false, bg: !!o.bg, t0: now(), bytes: pk.bytes, ctl: (V1212 || (o.bg && !TD_OLD)) && typeof AbortController === 'function' ? new AbortController() : null };
+  const got = V1212 ? fetchWatched(DUB_URL + pk.file, {}, k.ctl).then(({ r, ab }) => { if (!r.ok || !ab) throw new Error(r.status); noteRanges(r); return ab; })
+    : fetch(DUB_URL + pk.file, k.ctl ? { signal: k.ctl.signal } : undefined).then((r) => { if (!r.ok) throw new Error(r.status); noteRanges(r); return r.arrayBuffer(); });
+  k.p = got
     .then((ab) => { if (ab.byteLength !== pk.bytes) throw new Error(`pack ${pk.id}: ${ab.byteLength} bytes, the index says ${pk.bytes}`); k.done = true; rate(ab.byteLength, now() - k.t0); return ab; })
     .catch((err) => {
       // (TALKDELAY-268: a background pack let go for a line that waits: not failed, fetched again later)
@@ -813,22 +881,29 @@ function bgYield(id) {
 function lineFromPack(pk) {
   const cut = (ab) => ab.slice(pk.o, pk.o + pk.n);
   const k = PACKS.get(pk.id);
-  if (RANGES === false || k?.done || (k && !k.failedAt && RANGES !== true)) return packBytes(pk, { line: true }).then(cut);
+  // (VOICE-1212: a pack still coming after a line's whole wait, on a host whose ranges are not known: this line asks for
+  //  its own range rather than wait on it again; a host that sends the whole pack for it gives the pack, as below)
+  const slow = V1212 && k && !k.done && !k.failedAt && RANGES !== false && nowMs() - (k.t0 ?? nowMs()) > DUB_WAIT * 1000;
+  if (RANGES === false || k?.done || (k && !k.failedAt && RANGES !== true && !slow)) return packBytes(pk, { line: true }).then(cut);
   const pr = PROBE.get(pk.id);
   if (pr && RANGES !== true) return pr.then(() => lineFromPack(pk));
   // (the pack itself still coming: the range under its own address, or the browser's cache holds it back until the
   //  whole pack is in: measured, 1.1-1.8 s)
   const url = DUB_URL + pk.file + (k && !k.failedAt ? '?line=' + pk.o : '');
-  const p = fetch(url, { headers: { Range: `bytes=${pk.o}-${pk.o + pk.n - 1}` } }).then((r) => {
+  const rangeInit = { headers: { Range: `bytes=${pk.o}-${pk.o + pk.n - 1}` } };
+  // (VOICE-1212: watched; the bytes read with the answer)
+  const ask = V1212 ? fetchWatched(url, rangeInit).then(({ r, ab }) => { r.__ab = ab; return r; }) : fetch(url, rangeInit);
+  const body = (r) => (r.__ab !== undefined ? Promise.resolve(r.__ab) : r.arrayBuffer());
+  const p = ask.then((r) => {
     if (!r.ok) throw new Error(r.status);
     if (r.status === 206) {
       RANGES = true;
-      return r.arrayBuffer().then((ab) => { if (ab.byteLength !== pk.n) throw new Error(`pack ${pk.id} range: ${ab.byteLength} bytes, the index says ${pk.n}`); return ab; });
+      return body(r).then((ab) => { if (ab.byteLength !== pk.n) throw new Error(`pack ${pk.id} range: ${ab.byteLength} bytes, the index says ${pk.n}`); return ab; });
     }
     // (the host sent the whole pack: kept as the pack, as packBytes would have)
     RANGES = false;
     const w = { p: null, failedAt: 0, done: false, bg: false };
-    w.p = r.arrayBuffer().then((ab) => { if (ab.byteLength !== pk.bytes) throw new Error(`pack ${pk.id}: ${ab.byteLength} bytes, the index says ${pk.bytes}`); w.done = true; return ab; })
+    w.p = body(r).then((ab) => { if (ab.byteLength !== pk.bytes) throw new Error(`pack ${pk.id}: ${ab.byteLength} bytes, the index says ${pk.bytes}`); w.done = true; return ab; })
       .catch((err) => { w.failedAt = Date.now(); throw err; });
     w.p.catch(() => {});
     if (!PACKS.get(pk.id) || PACKS.get(pk.id).failedAt) PACKS.set(pk.id, w);
@@ -874,10 +949,23 @@ const idle = () => new Promise((r) => (typeof requestIdleCallback === 'function'
 // the chapter being played: its start now, then its other packs one after another, each when the page is idle
 export function dubChapter(chapter) {
   if (!packsOn() || !chapter || chapter === DUB_CH) return;
+  const was = DUB_CH;
   DUB_CH = chapter;
+  if (V1212 && was) freshChapter();
   dubStart(chapter);
   if (!TD_OLD) { BG.ch = chapter; BG.q = chapterPacks(chapter); BG.rank = null; bgNext(); return; }
   for (const pk of chapterPacks(chapter)) DUB_CHAIN = DUB_CHAIN.then(() => (PACKS.has(pk.id) || DUB_CH !== chapter ? null : idle().then(() => packBytes(pk)).catch(() => null)));
+}
+// VOICE-1212: a new chapter (not the first one played): nothing left over from the last holds its voices back
+function freshChapter() {
+  const t = nowMs(), stale = VOICE_STALL * 2;
+  URGENT = 0; PROBE.clear(); RANGES = null;
+  for (const [id, k] of [...PACKS]) {
+    if (k.failedAt) PACKS.delete(id);
+    else if (!k.done && t - (k.t0 ?? t) > stale) { k.aborted = true; k.ctl?.abort?.(); PACKS.delete(id); }
+  }
+  for (const [name, d] of [...DUBS]) if (d.state === 'failed' || (d.state === 'loading' && t - (d.t0 ?? t) > stale)) DUBS.delete(name);
+  BG.busy = null; BG.rank = null;
 }
 // TALKDELAY-268: the background, one pack at a time when the page is idle and no line is waiting for its bytes: the
 // packs with the most lines of the people near Twinsen first (BG.rank), then the chapter's in play order
@@ -886,7 +974,7 @@ function bgNext() {
   BG.busy = 'idle';
   const ch = BG.ch;
   idle().then(() => {
-    if (BG.busy !== 'idle' || BG.ch !== ch) return;
+    if (BG.busy !== 'idle' || BG.ch !== ch) { if (V1212 && BG.busy === 'idle') { BG.busy = null; bgNext(); } return; }   // (VOICE-1212: the chapter changed while it waited: on with the new one's, not stuck on 'idle')
     BG.busy = null;
     if (URGENT > 0) return;   // (called again when the line is in)
     const left = BG.q.filter((pk) => !PACKS.has(pk.id) && !PROBE.has(pk.id));   // (a pack a line's range is asking for on a host not known yet: it may come whole)
@@ -904,7 +992,7 @@ export function dubNear(near, around = []) {
     SPK_PACKS = new Map();
     for (const [, e] of DUB_IDX) {
       const at = DUB.packs.at?.[e.name];
-      if (!at) continue;
+      if (!at || e.narr) continue;   // (NARRATOR-1412: the signs the Dino-Fly reads are not the pet's own lines: no weight for it being near)
       let m = SPK_PACKS.get(e.speaker); if (!m) SPK_PACKS.set(e.speaker, (m = new Map()));
       m.set(at.p, (m.get(at.p) || 0) + 1);
     }
@@ -934,9 +1022,10 @@ export function dubPrefetch(game) {
 }
 function loadDub(e, sr = 48000) {
   let d = DUBS.get(e.name);
-  if (d && d.state === 'failed' && Date.now() - d.failedAt > RETRY_FAILED) { DUBS.delete(e.name); d = null; }
+  if (d && d.state === 'failed' && Date.now() - d.failedAt > heldFor()) { DUBS.delete(e.name); d = null; }
+  if (V1212 && d && d.state === 'loading' && nowMs() - (d.t0 ?? nowMs()) > VOICE_STALL * 2) { DUBS.delete(e.name); d = null; }   // (VOICE-1212: a load that never settled: asked again)
   if (d) { d.used = Date.now(); return d.p; }
-  d = { state: 'loading', buf: null, used: Date.now() };
+  d = { state: 'loading', buf: null, used: Date.now(), t0: nowMs() };
   d.p = dubBytes(e).then((ab) => {
     let D = DECODERS.get(sr);
     if (!D) DECODERS.set(sr, (D = new OfflineAudioContext(1, 1, sr)));
@@ -958,7 +1047,7 @@ export function dubAhead(chapter, keys) {
   const ids = new Set(keys.map((k) => voiceFor(k)?.id).filter(Boolean));
   for (const id of [...ids]) if (DUB_VOICE[id]) ids.add(DUB_VOICE[id]);   // (DUBMAP-283: their shared lines too)
   for (const [, e] of DUB_IDX) {
-    if (!ids.has(e.speaker) || (chapter && e.ch && e.ch !== chapter) || DUB_AHEAD.has(e.name) || DUB_BYTES.has(e.name)) continue;
+    if (!ids.has(e.speaker) || e.narr || (chapter && e.ch && e.ch !== chapter) || DUB_AHEAD.has(e.name) || DUB_BYTES.has(e.name)) continue;   // (NARRATOR-1412: a sign's file comes with its box, prepareLines)
     // (VOICE-PACKS: a packed line comes with its chapter's packs, dubPrefetch: in play, not from the title screen)
     const pk = packOf(e);
     if (pk && !packDown(pk.id)) continue;
@@ -1132,6 +1221,7 @@ export class Babble {
   start(nameKey, opts = {}) {
     this.hush();
     this.key = nameKey;
+    this.base = nameKey; this.narr = false; this._nt = null;   // (NARRATOR-1412: the box's own speaker; a line may be the Dino-Fly's)
     this.v = voiceFor(nameKey);
     this.text = null; this.opts = opts;
     this.audio.duck?.(!!this.v);
@@ -1143,14 +1233,15 @@ export class Babble {
   stop(o = {}) {
     // (the speaker kept: the mouth goes on with the words; when the file ends, the speaker goes and the music comes back)
     if (o.ring && this.dubbing) { this.waiting = null; this.utt.ring = true; return; }
-    this.hush(); this.v = null; this.audio.duck?.(false);
+    this.hush(); this.v = null; this.narr = false; this.audio.duck?.(false);
   }
   // P170: the dubbed files of a dialogue box's or a film's lines, fetched and decoded now (the box opens with its first)
   // (returns a promise for the tools' offline renders: resolved once those files are decoded)
   prepareLines(nameKey, texts) {
     if (!REAL) return Promise.resolve();
     const v = voiceFor(nameKey), sr = this.audio.ctx?.sampleRate ?? this.audio._pre?.sampleRate;
-    const go = () => Promise.all([].concat(texts).map((t) => { const D = dubOf(v, t); return D ? loadDub(D, sr) : null; }));
+    // (NARRATOR-1412: a sign, board, note or locked door among them: the Dino-Fly's file)
+    const go = () => Promise.all([].concat(texts).map((t) => { const n = narrOf(nameKey, t), D = dubOf(n ? voiceFor(n) : v, t); return D ? loadDub(D, sr) : null; }));
     return DUB ? go() : (dubManifest()?.then(go) ?? Promise.resolve());
   }
   // P170, second pass (the user, 28.11): a call over a speaker's head with no dialogue box (Zoé across the yard,
@@ -1190,10 +1281,23 @@ export class Babble {
   // line revealed at once, or typed on, is never voiced again).
   // Returns true when this speaker has a voice (the plain typing blip is then not needed).
   chars(text, from, to) {
+    if (NARR1412 && (from === 0 || text !== this._nt)) this._narrate(text);
     if (!this.v) return false;
     // (HE-TEXT: the voice is planned from the line's English source; this.said: what was voiced, for the tests)
     if (text !== this.text || from === 0) { this.text = text; this.said = spoken(text); this._line(this.said); }
     return true;
+  }
+  // NARRATOR-1412: a new line of the box: spoken by the Dino-Fly when it is a sign, board, note or locked door read in
+  // a narration box or Twinsen's (narrOf), else by the box's own speaker. A change of voice releases the last line's
+  // (hush, as a new line does) and ducks the music while a voice speaks, as start() does
+  _narrate(text) {
+    this._nt = text;
+    const n = narrOf(this.base, text), key = n || this.base;
+    this.narr = !!n;
+    if (key === this.key) return;
+    this.hush();
+    this.key = key; this.v = voiceFor(key); this.text = null;
+    this.audio.duck?.(!!this.v);
   }
   // called every frame while a line is up: a line waiting for its manifest or bank starts as soon as it is ready
   // (BANK_WAIT at most; then it stays silent)
@@ -1283,7 +1387,7 @@ export class Babble {
       if (D) {
         const d = DUBS.get(D.name);
         if (d?.state === 'ready') { this._speakDub(text, D, d.buf, 0); return; }
-        if (!(d?.state === 'failed' && !(Date.now() - d.failedAt > RETRY_FAILED))) { loadDub(D, this.audio.ctx.sampleRate); this.waiting = { text, t, dub: D }; return; }
+        if (!(d?.state === 'failed' && !(Date.now() - d.failedAt > heldFor()))) { loadDub(D, this.audio.ctx.sampleRate); this.waiting = { text, t, dub: D }; return; }
         // (its file failed lately: the Expressive voice, below; a call is only read)
         if (this.opts.dubOnly) { this._note(text, 'silent', 'failed'); return; }
       }
@@ -1353,11 +1457,12 @@ export class Babble {
     if (sp && Math.abs(sp.pan) > 0.04 && ctx.createStereoPanner) { const pn = ctx.createStereoPanner(); pn.pan.value = sp.pan; dest.connect(pn); dest = pn; nodes.push(pn); }
     dest.connect(this.audio.voiceBus);
     const s = ctx.createBufferSource(); s.buffer = buf;
+    const rt = this.opts.rate || 1; if (rt !== 1) s.playbackRate.value = rt;   // (NBTIME-1612: a film's line a touch quicker)
     s.connect(out);
     s.start(T0, off);
     // (end: where its words end (the manifest's e) and a short tail, not the file's trailing silence: the box's
     //  auto-advance, a film's ring and a remark wait for the words only)
-    const utt = { gain: out, srcs: [s], released: false, end: T0 + (Math.min(buf.duration, (D.e ?? buf.duration) + 0.15) - off), nodes, dub: D.name };
+    const utt = { gain: out, srcs: [s], released: false, end: T0 + (Math.min(buf.duration, (D.e ?? buf.duration) + 0.15) - off) / rt, nodes, dub: D.name };
     this.clips.add(s);
     s.onended = () => {
       s.disconnect(); this.clips.delete(s); for (const n of utt.nodes) n.disconnect();
@@ -1367,15 +1472,15 @@ export class Babble {
     this.played.push('el:' + D.name); if (this.played.length > 128) this.played.shift();
     this._note(text, 'real', null, D.name);
     this.count += sylCount(D.words);
-    this._dubMouth(D, this.mt + (T0 - now), off);
+    this._dubMouth(D, this.mt + (T0 - now), off, rt);
   }
   // the mouth from the file's envelope (50 ms frames): open as loud as the voice is, shut in its pauses
-  _dubMouth(D, wall, off = 0) {
+  _dubMouth(D, wall, off = 0, rt = 1) {
     const env = D.env || '', m = this.v.mouth ?? 1;
     for (let i = Math.floor(off / 0.05); i < env.length; i++) {
       const k = parseInt(env[i], 36);
       if (k < 12) continue;
-      this.mev.push({ a: wall + i * 0.05 - off - 0.025, d: 0.12, o: Math.pow((k - 10) / 25, 1.1) * m * 0.9, r: 0.15 });
+      this.mev.push({ a: wall + (i * 0.05 - off) / rt - 0.025, d: 0.12 / rt, o: Math.pow((k - 10) / 25, 1.1) * m * 0.9, r: 0.15 });
     }
   }
   // the talking mouth: one open-and-close per syllable, as far as its vowel opens it, lips shut on m b p v w
@@ -1457,7 +1562,8 @@ export function driveMouth(game) {
     dubAhead(game.story?.cur?.key, keys);   // (P170: their dubbed lines in this chapter, fetched ahead)
     dubNear(near, around);   // (TALKDELAY-268: the packs of the people within 15 m first, then within 40 m)
   }
-  if (!v || v.radio || !B.mev.length) return;
+  // (NARRATOR-1412: the Dino-Fly reading a sign in Twinsen's box moves nobody's mouth: the reader is not on screen)
+  if (!v || v.radio || B.narr || !B.mev.length) return;
   const { o, r } = B.mouth();
   let a = game.state === 'dialog' ? game.speaker : null;
   // (OPEN-FILM: a scene's own cast, who are not the world's NPCs — the opening's harbour worker and resident — are named by

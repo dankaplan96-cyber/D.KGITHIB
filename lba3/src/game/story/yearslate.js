@@ -32,6 +32,7 @@
 import * as THREE from 'three';
 import { t, STR } from '../i18n.js';
 import { keyHtml } from '../padglyph.js';   // (CONTROLS-157)
+import { PAD1412 } from '../../engine/input.js';
 import { ChapterBase } from './base.js';
 import { buildYearsLate, capture, spotWorld, SPOTS, SPOT_IDS, NARA } from '../yearslate.js';
 import { zhomeDoors, zhomeExit, ZH } from '../zhomes.js';
@@ -413,8 +414,10 @@ export class TwelveYears extends ChapterBase {
     this.heroShown(false);
     const sw = spotWorld(g, V.id);
     if (g.camera.fov !== sw.fov) { g.camera.fov = sw.fov; g.camera.updateProjectionMatrix(); }
-    if (I.pressed('pause') || I.menu?.('back') || I.pressed('action')) { this.closeAlbum(false); return; }
-    if (I.pressed('interact')) { V.then = !V.then; g.audio.play('tClick'); this.albumOverlay(); }
+    // (PAD-1412: on a pad B is both interact and Back: Back closes, and A — closing before — turns then / now)
+    const padA = PAD1412 && I.lastDevice === 'pad';
+    if (I.pressed('pause') || I.menu?.('back') || (!padA && I.pressed('action'))) { this.closeAlbum(false); return; }
+    if (padA ? I.pressed('action') : I.pressed('interact')) { V.then = !V.then; g.audio.play('tClick'); this.albumOverlay(); }
   }
   albumOverlay() {
     const V = this.view, g = this.game;
@@ -433,7 +436,7 @@ export class TwelveYears extends ChapterBase {
     c.style.opacity = V.then && V.pic ? '1' : '0';
     el.querySelector('.tyltag').textContent = t(V.then ? 'tyl_then' : 'tyl_now');
     const I = g.input, kb = (a) => keyHtml(I, a);   // (CONTROLS-157: a pad's button as its glyph)
-    el.querySelector('.tylcap').innerHTML = `<div style="color:#ffe8b0;font-style:italic">${esc(t('tyl_cap_' + V.id))}</div><div style="opacity:0.85;font-size:0.9em;margin-top:3px">${t('tyl_album_keys', { e: kb('interact'), b: kb('pause') })}</div>`;
+    el.querySelector('.tylcap').innerHTML = `<div style="color:#ffe8b0;font-style:italic">${esc(t('tyl_cap_' + V.id))}</div><div style="opacity:0.85;font-size:0.9em;margin-top:3px">${t('tyl_album_keys', { e: kb(PAD1412 && I.lastDevice === 'pad' ? 'action' : 'interact'), b: kb('pause') })}</div>`;
     el.style.display = 'block';
   }
   closeAlbum(quiet) {

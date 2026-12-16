@@ -66,6 +66,8 @@ Object.assign(STR.en, {
   c6_obj_trip1: 'Winch the first villagers up the cliff',
   c6_obj_mites: 'Drive off the ice mites',
   c6_obj_trip2: 'Winch the rest of the villagers up',
+  hp_c6_trip1: 'Winch Tashi and Dawa up the cliff',
+  hp_c6_trip2: 'Winch Yorna, Pim and Old Norbu up',
   c6_obj_up: 'Ride the platform up',
   c6_obj_monastery: 'Go to the monastery',
   c6_j_land: "The glider came down hard in the Hamalayi foothills. Hesk stayed to dig it out while I went to find the vent.",

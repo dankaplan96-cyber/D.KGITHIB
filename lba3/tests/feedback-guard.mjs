@@ -7,6 +7,7 @@
 // Chapters (the expanded campaign's numbers, story/index.js NUMBER) and where each starts here:
 //   1 well, 2 project, 3 zeelich, 4 dig, 5 steam, 6 pass, 7 observatory, 8 evacuation, 9 council, 14 network,
 //   15 shell, 16 core: the campaign fixtures (tests/fixtures/campaign/base-*.save.json; base-15 is chapter 16);
+//   17, 18 (the epilogue's chapter 'home', Principal Island): the staged fixtures staged-c17-mid, staged-c18-morning;
 //   10 throttle, 11 ballastra, 12 balances, 13 survey: no fixture exists; STAGED by flags as tests/exp-*.mjs stage them
 //   (their BASE/TH/BL/BH flag sets are read from tests/exp-survey.mjs), saved, then loaded like a fixture.
 // Each chapter's save is loaded into ONE running page (the title's Continue path, game.startContinue, areas built
@@ -104,6 +105,12 @@ const CH = [
   { n: 12, key: 'balances', stage: { flags: { ...BASE, ...TH, ...BL, bh_started: true, bh_go: true }, room: 'bl_arches' } },
   { n: 13, key: 'survey', stage: { flags: { ...BASE, ...TH, ...BL, ...BH, wk_started: true }, room: 'bl_gardens' } },
   { n: 14, key: 'network', fx: 'base-13' }, { n: 15, key: 'shell', fx: 'base-14' }, { n: 16, key: 'core', fx: 'base-15' },
+  // (CH1718-POLISH: chapters 17 and 18 play inside the epilogue's chapter ('home') on Principal Island; no campaign save
+  //  reaches them: the staged fixtures of tests/ch1718-fixtures.mjs, flags over new-15-last, Twinsen at the ferry landing.
+  //  17: the council open, the harbour row warm, the water list under way; 18: the hearing's morning)
+  //  SCENE (b): 'home' is opened by chapter 16's end: its lines, then the game's end card (state 'ending'), which waits for
+  //  the player; chapters 17 and 18 start inside it by their own flags, with no nextChapter of their own)
+  { n: 17, key: 'home', fx: 'staged-c17-mid', rest: 'ending' }, { n: 18, key: 'home', fx: 'staged-c18-morning', rest: 'ending' },
 ];
 const WANT = process.env.CHAPTERS ? process.env.CHAPTERS.split(',').map(Number) : CH.map((c) => c.n);
 const fixtureSave = (name) => JSON.parse(fs.readFileSync(path.join(FIX, name + '.save.json'), 'utf8')).origins.flatMap((o) => o.localStorage).find((kv) => kv.name === 'lba3_save_v1').value;
@@ -356,11 +363,12 @@ const cTalkView = (only = null) => ev(async (only) => {
   const ray = new THREE.Raycaster(), V = THREE.Vector3;
   const vis = (o) => { for (let q = o; q; q = q.parent) if (!q.visible) return false; return true; };
   const meshes = []; G.scene.traverse((o) => { if ((o.isMesh || o.isInstancedMesh || o.isBatchedMesh) && !isChar(o) && !o.isSprite) { const m = Array.isArray(o.material) ? o.material[0] : o.material; if (m && !m.transparent && m.opacity !== 0 && m.colorWrite !== false && vis(o)) meshes.push(o); } });
-  const res = { people: 0, judged: 0, hid: [], out: [], none: [] };
+  const res = { clock: +G.time.toFixed(1), people: 0, judged: 0, hid: [], out: [], none: [] };
   // (TVPIN=id:x,z — a walker held where an earlier run found its face hidden, to see it again)
   if (window.__tvPin) for (const n of G.npcs) if (n.def?.id === window.__tvPin.id) { n.pos.x = window.__tvPin.x; n.pos.z = window.__tvPin.z; n.pos.y = G.physics.groundAt(n.pos.x, n.pos.z, n.pos.y + 1); n.walkFrozen = true; n.__fgHold = true; }
   try {
-    const ppl = G.npcs.filter((n) => n.present !== false && n.pos && n.rig?.root?.visible && n.rig?.j?.head && Math.hypot(n.pos.x - here.x, n.pos.z - here.z) < 60 && (!only || n.def?.id === only));
+    // (DESERT-POLISH-4: who can be talked to: not a person the game never talks with, def.noTalk, main.js; their places are read)
+    const ppl = G.npcs.filter((n) => n.present !== false && n.pos && n.rig?.root?.visible && n.rig?.j?.head && !n.def?.noTalk && Math.hypot(n.pos.x - here.x, n.pos.z - here.z) < 60 && (!only || n.def?.id === only));
     res.people = ppl.length;
     for (const n of ppl) {
       const id = n.def?.id || '?';
@@ -432,7 +440,7 @@ const cWalk = (secs) => ev((secs) => {
     }
   }
   const all = [...q.values()];
-  return { n: q.size, near: +all.reduce((a, s) => a + s.near, 0).toFixed(1), shake: all.reduce((a, s) => a + s.shake, 0), big: all.reduce((a, s) => a + s.big, 0), at: all.flatMap((s) => s.at).slice(0, 4) };
+  return { clock: +G.time.toFixed(1), n: q.size, near: +all.reduce((a, s) => a + s.near, 0).toFixed(1), shake: all.reduce((a, s) => a + s.shake, 0), big: all.reduce((a, s) => a + s.big, 0), at: all.flatMap((s) => s.at).slice(0, 4) };
 }, secs);
 const cTrough = () => ev(() => {
   const G = game, PH = G.physics, H = G.hero, STEP = 0.55;
@@ -652,7 +660,7 @@ for (const c of CH.filter((c) => WANT.includes(c.n))) {
       const o = await cOpen();
       // (the save holds the chapter before, marked: a load starts the chapter again, whatever memory a reload clears;
       //  then, in this page, the opening played again and play back in this chapter)
-      const replay = !o.notPlay && (o.na || !o.opening || (o.saved.key === o.prev && o.saved.mark && o.said > 0 && o.key === c.key && o.state === 'play' && !o.live));
+      const replay = !o.notPlay && (o.na || !o.opening || (o.saved.key === o.prev && o.saved.mark && o.said > 0 && o.key === c.key && o.state === (c.rest || 'play') && !o.live));   // (c.rest: where this chapter's opening comes to rest when it is not play; 17/18's chapter 'home' opens with the game's end card)
       const info = { trigger: t, opening: o.na || (o.notPlay ? { 'not in play before the chapter start (the suite\'s own leftover)': o.notPlay } : !o.opening ? 'no opening scene (prev ' + o.prev + ')' : o) };
       row(c, 'SCENE', trig && replay ? 'PASS' : 'FAIL', info);
     } catch (e) { row(c, 'SCENE', 'FAIL', 'error: ' + String(e.message || e).slice(0, 300)); }
