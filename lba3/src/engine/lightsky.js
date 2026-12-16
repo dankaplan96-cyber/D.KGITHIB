@@ -21,6 +21,7 @@
 // does it in play (a story moment); LSKY.pin(null) lets go.
 import * as THREE from 'three';
 import { ISLES204 } from './isles204.js';
+const LAMPS1612 = typeof location === 'undefined' || !/[?&]lamps1612=old\b/.test(location.search);
 
 const Q = typeof location !== 'undefined' ? location.search : '';
 const arg = (k) => (new RegExp(`[?&]${k}=([\\w.-]+)`).exec(Q) || [])[1];
@@ -346,7 +347,9 @@ LSKY.apply = (G, env, world, place, dome, dt) => {
   B[8] = mc.r; B[9] = mc.g; B[10] = mc.b; B[11] = T.stars * eve;
   B[12] = env.time; B[13] = 0.25 + 0.35 * m;
   // the lamps and the glow
-  const lit = out ? T.lamps : inside && (world === 'twinsun' || world === 'ballastra') ? 1 + 0.3 * LSKY.night : 1;
+  // LAMPS-1612 (the owner, 16.12, a night photo of Citadel's street: "dim the street lamps a little"): the light the
+  // outdoor lamps cast is three quarters of what it was; their globes' glow is as it was. `?lamps1612=old`: as before
+  const lit = out ? T.lamps * (LAMPS1612 ? 0.75 : 1) : inside && (world === 'twinsun' || world === 'ballastra') ? 1 + 0.3 * LSKY.night : 1;
   if (G.lightPool) G.lightPool.gain = lit;
   SKYU.lsGlow.value[0] = out || inside ? T.glow * (out ? 1 : 0.5) : 0;
   // wet ground: where it rains (Citadel), drying slowly after
