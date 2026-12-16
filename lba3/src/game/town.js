@@ -537,6 +537,7 @@ function globeSign(parent, x, y, z) {
   put(g, new THREE.SphereGeometry(0.28, 20, 14), mat('#2f7fd0', 0.35), 0, 2.95, 0);
   const band = put(g, new THREE.TorusGeometry(0.285, 0.015, 6, 24), mat('#e0b030', 0.4, { metalness: 0.6 }), 0, 2.95, 0); band.rotation.x = Math.PI / 2;
 }
+const WELLDARK = typeof location === 'undefined' || !/[?&]welldark=old\b/.test(location.search);   // (WELLDARK-1612)
 function well(parent, H, physics, x, z) {
   const g = new THREE.Group(); g.position.set(x, H(x, z), z); parent.add(g);
   // (PROPS-138B: ORDER-138's well: a coursed stone ring with its coping, two posts, the shingled roof on its ridge, the
@@ -547,7 +548,10 @@ function well(parent, H, physics, x, z) {
   if (kw && kww) {
     put(g, kw, mat613(), 0, 0, 0);
     const water = put(g, kww, new THREE.MeshStandardMaterial({ color: '#1a3a4a', roughness: 0.2 }), 0, 0, 0, 0, false);
-    const wet = water.material, dry = new THREE.MeshStandardMaterial({ color: '#4a3d2e', roughness: 1 });
+    // (WELLDARK-1612, the user's photo 16.12: the dry bottom read as a shallow brown floor with the roof's shadow on it,
+    //  "turn it black, you can't see anything inside": dry, the shaft's foot is an unlit near-black, no shadow on it,
+    //  so the well reads deep. ?welldark=old: the mud bottom as before)
+    const wet = water.material, dry = WELLDARK ? new THREE.MeshBasicMaterial({ color: '#0b0908' }) : new THREE.MeshStandardMaterial({ color: '#4a3d2e', roughness: 1 });
     water.userData.keep = true;
     const setWater = (on) => { water.material = on ? wet : dry; water.position.y = on ? 0 : -0.3; water.updateMatrix(); water.updateMatrixWorld(true); };
     physics.add({ type: 'cyl', x, z, r: 1.25, top: H(x, z) + 0.8, noStand: true, seeThrough: true, p138: true });
@@ -561,7 +565,7 @@ function well(parent, H, physics, x, z) {
   water.rotation.x = -Math.PI / 2;
   // WELL-DRY (the user, 5.11: "the water hasn't come back, but water is drawn"): the town's well is dry until chapter 2's
   // valves bring the water back (chapter1.js c1_water); dry, the surface is a cracked mud bottom lower down the shaft
-  const wet = water.material, dry = new THREE.MeshStandardMaterial({ color: '#4a3d2e', roughness: 1 });
+  const wet = water.material, dry = WELLDARK ? new THREE.MeshBasicMaterial({ color: '#0b0908' }) : new THREE.MeshStandardMaterial({ color: '#4a3d2e', roughness: 1 });   // (WELLDARK-1612)
   water.userData.keep = true;   // (not merged: it changes)
   const setWater = (on) => { water.material = on ? wet : dry; water.position.y = on ? 0.45 : 0.14; water.updateMatrix(); water.updateMatrixWorld(true); };
   const wood = texMat('wood', 0.3, 2, '#b07848');
