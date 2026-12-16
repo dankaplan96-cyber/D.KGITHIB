@@ -68,6 +68,7 @@ import { seaSetup, setBedShape } from './sea.js';
 import { buildGardenRooms, GROOMS } from './gardenrooms.js';
 import { BALLASTRA, BALLASTRA_AT } from './common.js';
 import { Gulls } from '../gulls.js';
+import { PLACES164 } from '../places164.js';   // (PLACES-164 §14: Wenna's line on basin A's float rod)
 import { WATER_FLOOR } from '../../engine/physics.js';
 import { fbm, rng } from '../../engine/math.js';
 import { SWEEP318, alt, LILY, grown, FACE } from '../../engine/sweep318.js';
@@ -647,6 +648,15 @@ export function* buildGardensSteps(scene, physics) {
     const wm = waterMat(0.3); rigW.push(waterPlane(r.x - h, r.z - h, r.x + h, r.z + h, RIG_FLOOR + 0.02, wm, 'bl_rigWater' + i));
     // its float on a guide rod in the north-west corner
     B.add(cached('blw3rrod', () => cyl(0.025, 0.025, 1.1, 6)), BM.bronze(), r.x - h + 0.45, RIG_FLOOR + 0.55, r.z - h + 0.45);
+    // PLACES-164 §14 (the owner's brief): on basin A's rod, where its float must come for Wenna's rafts (the high band), a
+    // painted collar and a little tag: in the first run (every lamp green, the water at the middle band) the float stops
+    // a hand short of it, seen before anyone says so; set right, it comes up to it. ?places164=old: no collar
+    if (PLACES164 && i === 0) {
+      const y = RIG_FLOOR + 0.05 + 0.95 * (RIG_FULL - RIG_FLOOR), lm = pm('#e8a030', 0.5), cg = new THREE.Group(); cg.name = 'p164-rafts-line';
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(0.045, 0.02, 6, 14).rotateX(Math.PI / 2), lm); cg.add(ring);
+      const tag = new THREE.Mesh(bbox(0.16, 0.09, 0.012, 0.004), lm); tag.position.set(0.1, 0.02, 0); cg.add(tag);
+      cg.position.set(r.x - h + 0.45, y + 0.13, r.z - h + 0.45); group.add(keep(cg));
+    }
     const fl = keep(new THREE.Mesh(cached('blw3rfloat', () => lathe([[0.001, -0.12], [0.16, -0.08], [0.2, 0], [0.16, 0.08], [0.001, 0.12]], 10)), BM.celadon())); fl.position.set(r.x - h + 0.45, RIG_FLOOR + 0.05, r.z - h + 0.45); fl.castShadow = true; rigG.add(fl); rigFloat.push(fl);
     // the lamp on a post at its north-east corner
     B.add(cached('blw3rlpost', () => compose([[bbox(0.14, 2.0, 0.14, 0.02), 0, 1.0, 0], [lathe([[0.001, 0], [0.2, 0], [0.16, 0.14], [0.001, 0.16]], 10), 0, 2.32, 0]])), BM.post(), r.x + h + 0.15, MID, r.z - h - 0.15);
