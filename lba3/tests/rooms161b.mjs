@@ -18,6 +18,14 @@
 //           2  the story's two things offered: the bleed cock (shut it) and the globe (look)
 //           3  old saves: one on the old room's floor (now the dais) stays; one where the globe stands now loads at the spawn
 //           4  ?rooms161=old: the old small room exactly
+//   library 1  Principal Island's Library (LBA1 scene 10): its size; out by the street door to the island and back in;
+//              around the long hall (the lobby, the stacks, the display), up the stair onto the gallery and down, the
+//              old reading hall, the back room and back into the hall by its door
+//           2  the story's things in the old reading hall where they stood: Merrow's mark, the catalogue card and the
+//              three books (chapter 17), the families' bedrolls' switch; a wall between the camera and Twinsen is cut
+//              while he stands behind it on the gallery
+//           3  old saves: the old room's spawn, its old doorway and its floor stay where they were
+//           4  ?rooms161=old: the old room exactly (one exit, no gallery)
 // SERVE=1 answers this checkout. Automated runtime only (SwiftShader).
 import { launch, open, menu, done, checker } from './lib/boot.mjs';
 const { check } = checker({ info: 'always' });
@@ -35,7 +43,12 @@ const HELP = () => {
     onFloor: (p = G.hero.pos) => { const R = G.room; return !!R && G.onRoomFloor(R, { x: p.x, z: p.z }) && Math.abs(G.hero.pos.y - G.physics.groundAt(G.hero.pos.x, G.hero.pos.z, G.hero.pos.y + 1)) < 0.6; },
     go: (dx, dz) => { const c = G.room.center, r = P.go(c.x + dx, c.z + dz, { tol: 0.5, maxT: 60 }); P.settle(); const d = Math.hypot(G.hero.pos.x - c.x - dx, G.hero.pos.z - c.z - dz); const h = G.hero; return { to: [dx, dz], r: r.r, d: +d.toFixed(2), at: [+(h.pos.x - c.x).toFixed(2), +(h.pos.z - c.z).toFixed(2)], ok: d < 0.9 && G.room?.id === HC.room && HC.onFloor() }; },
     room: 'office',
-    around: (spots) => spots.map(([x, z]) => HC.go(x, z)),
+    around: (spots) => spots.map(([x, z, w]) => (w ? HC.walk(x, z) : HC.go(x, z))),
+    // (straight ahead by the keys, for a stair: the harness's planner walks the floor it stands on, not up steps)
+    walk: (dx, dz) => { const c = G.room.center, tx = c.x + dx, tz = c.z + dz, K = G.input.keys; let r = 'stuck';
+      for (let i = 0; i < 120; i++) { if (Math.hypot(G.hero.pos.x - tx, G.hero.pos.z - tz) < 0.3) { r = 'arrived'; break; } P.face(tx, tz, 0.5); K.add('ArrowUp'); G.step(0.1); K.delete('ArrowUp'); }
+      K.delete('ArrowUp'); P.settle(); const d = Math.hypot(G.hero.pos.x - tx, G.hero.pos.z - tz), h = G.hero;
+      return { to: [dx, dz], r, d: +d.toFixed(2), at: [+(h.pos.x - c.x).toFixed(2), +(h.pos.z - c.z).toFixed(2)], y: +h.pos.y.toFixed(2), ok: d < 0.9 && G.room?.id === HC.room && HC.onFloor() }; },
     look: (dx, dz, ax, az) => { HC.go(dx, dz); const c = G.room.center; P.face(c.x + ax, c.z + az); G.step(0.1); const it = G.findInteractable(); return it ? { kind: it.kind, key: it.key, id: it.id ?? it.s?.id ?? it.search?.id } : null; },
     size: () => { const bs = [].concat(G.room.bounds || []); if (!bs.length) return null; const x0 = Math.min(...bs.map((b) => b.x0)), x1 = Math.max(...bs.map((b) => b.x1)), z0 = Math.min(...bs.map((b) => b.z0)), z1 = Math.max(...bs.map((b) => b.z1)); return { w: +(x1 - x0).toFixed(2), d: +(z1 - z0).toFixed(2), parts: bs.length }; },
     load: (room, x, z) => { G.save(false); const s = JSON.parse(localStorage.getItem('lba3_save_v1')); s.room = room; s.hero.x = x; s.hero.z = z; delete s.hero.floor; localStorage.setItem('lba3_save_v1', JSON.stringify(s)); G.startContinue(); for (let i = 0; i < 900 && (G.trans || G.state !== 'play'); i++) { if (G.state === 'dialog') G.input.taps.add('KeyE'); G.step(1 / 30); } P.settle(); const h = G.hero; return { room: G.room?.id, x: +h.pos.x.toFixed(2), z: +h.pos.z.toFixed(2), on: HC.onFloor() }; },
@@ -109,6 +122,31 @@ check('globe 2: the bleed cock (shut it) and the globe (look) offered from their
 r = await ev(() => { const c = game.regions.centreOf('sewerglobe'); return { old: HC.load('sewerglobe', c.x, c.z + 1.35), globe: HC.load('sewerglobe', c.x + 1.2, c.z + 0.15), spawn: [+game.room.spawn.x.toFixed(2), +game.room.spawn.z.toFixed(2)], c: [c.x, c.z] }; });
 check('globe 3: an old save on the old room\'s floor (its spawn; the dais now) loads there', r.old.room === 'sewerglobe' && r.old.on && Math.hypot(r.old.x - r.c[0], r.old.z - r.c[1] - 1.35) < 0.3, r.old);
 check('globe 3: an old save where the globe stands now loads at the spawn', r.globe.room === 'sewerglobe' && r.globe.on && Math.hypot(r.globe.x - r.spawn[0], r.globe.z - r.spawn[1]) < 0.6, r);
+
+// ---------------------------------------------------------------- library 1
+const toLib = () => ev(() => { const G = game; G.enterRoom('p68_library', null, true, true); for (let i = 0; i < 60 && (G.trans || G.state !== 'play'); i++) G.step(0.1); P.settle(); HC.room = 'p68_library'; return { room: G.room?.id, on: HC.onFloor() }; });
+r = await toLib();
+r = await ev(() => { const G = game, e = G.room.exits[0]; const o = P.through(e.x, e.z); const out = { r: o.r, room: G.room?.id };
+  const ge = G.room.exits.find((q) => q.room === 'p68_library'); const i = ge ? P.through(ge.x, ge.z) : { r: 'no door' }; P.settle(); return { out, back: { r: i.r, room: G.room?.id, on: HC.onFloor() }, size: HC.size(), exits: G.room.exits.map((q) => q.room || q.to) }; });
+check('library 1: out by the street door to the island, and back in by it, on its floor', r.out.room === 'p68' && r.back.room === 'p68_library' && r.back.on, r);
+check('library 1: LBA1 scene 10 size (54.6 × 32.9 m wall to wall), one way out', r.size && r.size.w > 54 && r.size.d > 32.4 && r.exits.length === 1 && r.exits[0] === 'p68', { size: r.size, exits: r.exits });
+// (the stair: up and down by its middle, by the keys: its foot, the landing, onto the gallery)
+const UP = [[-11.4, 6.2], [-19.4, 6.2, 1], [-19.4, 4.2, 1]], DOWN = [[-19.4, 4.2], [-19.4, 6.2, 1], [-11.4, 6.2, 1]];
+const LROUND = [[0, 24.5], [-9.0, 21.0], [-25.3, 20.0], [-25.3, 9.0], [-18.0, 15.0], [-13.0, 8.4], ...UP, [-16.0, 3.6], [-25.5, 3.8], [-10.5, 3.8], ...DOWN, [-13.0, 8.4], [-4.5, 7.5],
+  [0, 3.7], [-4.5, -2.5], [9.0, 2.0], [12.0, 3.6], [20.5, -2.5], [17.5, 7.5], [25.6, 15.0], [14.4, 22.0], [7.4, 21.4], [0, 26.3]];
+r = await ev((s) => HC.around(s), LROUND);
+check('library 1: walked the lobby, the stacks, up the stair onto the gallery and down, the reading hall, the back room, the east stacks, the display, back to the door', r.every((s) => s.ok), r.filter((s) => !s.ok).length ? r.filter((s) => !s.ok) : r.length + ' spots');
+r = await ev((up) => { const s = game.room.spawn, c = game.room.center; HC.go(-13.0, 8.4); const way = HC.around(up); return { way: way.map((q) => q.r + ' ' + q.y), gallery: HC.walk(-16.0, 3.6), y: +game.hero.pos.y.toFixed(2), spawn: [+(s.x - c.x).toFixed(2), +(s.z - c.z).toFixed(2)] }; }, UP);
+check('library 1: the gallery is the upper floor (2.6 m up)', r.gallery.ok && Math.abs(r.y - 2.6) < 0.15, r);
+// ---------------------------------------------------------------- library 2
+r = await ev(() => { const G = game, R = G.room, c = R.center, rel = (p) => p && [+(p.x - c.x).toFixed(2), +(p.z - c.z).toFixed(2)];
+  return { merrow: rel(R.npcSpots?.merrow), hessa: rel(R.npcSpots?.hessa), card: rel(R.ev17lib?.card), books: (R.ev17lib?.books || []).map(rel), beds: !!R.p68lib?.setBeds, fest: !!R.fest18lib }; });
+check('library 2: Merrow\'s mark, the families\' marks, the catalogue card and the three books where they were in the old room', JSON.stringify(r.merrow) === '[4.6,-0.6]' && JSON.stringify(r.hessa) === '[-3.6,1.8]' && (!r.card || JSON.stringify(r.card) === '[6.05,-3.2]') && r.beds, r);
+r = await ev(([up, down]) => { HC.go(-13.0, 8.4); HC.around(up); HC.walk(-8.6, 2.0); game.step(0.2); const cut = (game.room.cut161 || []).filter((w) => w.cut).length; HC.walk(-19.4, 4.2); HC.around(down); HC.go(-4.5, 7.5); HC.go(0, 3.7); game.step(0.2); const cut2 = (game.room.cut161 || []).filter((w) => w.cut).length; return { behind: cut, open: cut2, walls: (game.room.cut161 || []).length }; }, [UP, DOWN]);
+check('library 2: on the gallery behind the reading hall\'s west wall it is cut; in the hall it stands', r.behind === 1 && r.open === 0 && r.walls === 1, r);
+// ---------------------------------------------------------------- library 3
+r = await ev(() => { const c = game.regions.centreOf('p68_library'); const o = (dx, dz) => { const q = HC.load('p68_library', c.x + dx, c.z + dz); return { ...q, d: +Math.hypot(q.x - c.x - dx, q.z - c.z - dz).toFixed(2) }; }; return { spawn: o(0, 3.7), door: o(0, 4.8), floor: o(-5.0, -3.0) }; });
+check('library 3: old saves in the old room (its spawn, its doorway, its floor) load where they were', ['spawn', 'door', 'floor'].every((k) => r[k].room === 'p68_library' && r[k].on && r[k].d < 0.3), r);
 await browser.close();
 
 // ---------------------------------------------------------------- office 4 ?rooms161=old
@@ -123,5 +161,8 @@ check('kesh 4: ?rooms161=old: the old small room (4.5 × 5.7 m), its one exit', 
 r = await toGlobe();
 const oldG = await ev(() => ({ size: HC.size(), exits: game.room.exits.map((e) => e.room || e.to), on: HC.onFloor() }));
 check('globe 4: ?rooms161=old: the old small room (6.4 × 5.4 m), its one exit to the hall', r.room === 'sewerglobe' && oldG.on && oldG.size.w < 7 && oldG.size.d < 6 && oldG.exits.length === 1 && oldG.exits[0] === 'sewer', { r, oldG });
+r = await toLib();
+const oldL = await ev(() => { const R = game.room, c = R.center; return { bounds: (R.bounds || []).length, exits: R.exits.map((e) => e.room || e.to), spawn: [+(R.spawn.x - c.x).toFixed(2), +(R.spawn.z - c.z).toFixed(2)], cut: !!R.cut161 }; });
+check('library 4: ?rooms161=old: the old room (14 × 10 m: its spawn by its one door, no gallery, no cut walls)', r.room === 'p68_library' && oldL.exits.length === 1 && oldL.exits[0] === 'p68' && JSON.stringify(oldL.spawn) === '[0,3.7]' && !oldL.cut && !oldL.bounds, { r, oldL });
 await browser.close();
 done();

@@ -27,6 +27,10 @@ import { Kit, MAT, M, rbox, plane, cyl, sphere, torus, lathe, canvasTex, softMat
 import * as P from './props.js';
 import { goodsShelf, boxStack, sackPile, basket } from './roomdress.js';
 import { CP16 } from './ch1416polish.js';
+import { loadKit122, kit122 } from './kit122.js';   // (the Library's own kit, principal68s2.js's: shelves, reading tables, the catalogue)
+import { loadKit126, kit126 } from './kit126.js';
+import { KCOL } from './principal68s2cols.js';
+import { mergeStatic } from '../engine/merge.js';
 
 export { ROOMS161 };
 
@@ -711,4 +715,211 @@ export function buildGlobe161(scene, physics, { at, stoneM, rubbleM, capM, vault
     get clear() { return S_.clear && S_.t >= 1; },
   };
   return B.finish();
+}
+
+// ================================================================ Principal Island's Library (LBA1 scene 10)
+// LBA1's library: 32.9 × 54.6 m wall to wall, its walkable floor 1259 m² on two levels (REF-160; the user's LBA1 reduced
+// to numbers in tools/testlab/ref-principal.json: "reading halls on two floors, bookshelves, desks, a roped-off display",
+// its levels 0.4 m and 3.0–4.3 m). No plan of it is in the repo (REF-160's pictures are LBA2's), so its parts are laid
+// out from those numbers: the long hall 54.6 m across the front, 32.9 m deep; the upper floor a gallery along the back
+// (the west part, 2.6 m up, its stair along its front); the old reading hall (our 14 × 10 m room, kept as it was: every
+// story thing in it stays where it stood) in the middle of the back; the librarian's back room east of it with the back
+// door; the stacks and the reading tables in the long hall; the roped-off display by the street door.
+// Twelve years on: the Library open again after FunFrock; the oldest books under glass behind the rope, the returns desk
+// by the door, the gallery the quiet room upstairs; the back room binds the worn books; the back door (Brannoc's, "it
+// sticks") the families' way in chapter 17.
+// The hook (principal68.js libraryRoom): library161() makes the room and its new parts, then the old room's own code
+// dresses the reading hall at its old place (its shelves, tables, beds, books, the festival's pipes, the spots);
+// library161End() puts the street door in the long hall's front and finishes the cut walls.
+export const LIB161 = { X0: -27.5, X1: 27.5, Z0: -5.2, Z1: 28.1, H: 5.6, GH: 2.6, t: 0.4,
+  RH: [-7.2, -5.2, 7.15, 5.15], G: [-27.5, -5.2, -7.2, 5.15], BR: [7.15, -5.2, 27.5, 5.15], MH: [-27.5, 5.15, 27.5, 28.1],
+  gal: { x0: -27.3, x1: -7.4, z0: -5.0, z1: 5.3 }, stair: { x: -12.0, run: 0.45, n: 13, z0: 5.3, z1: 7.1, land: -20.5 }, door: 0 };
+// the Library's kit pieces (kit122/kit126) placed as principal68s2.js's placer does: their colliders now, the meshes
+// once the kits are fetched (one merge)
+function libKit(B) {
+  const list = [];
+  const place = (name, x, z, ry = 0, o = {}) => {
+    const K = KCOL[name], y = o.y || 0, cs = Math.cos(ry), sn = Math.sin(ry);
+    list.push({ name, x, y, z, ry, kit: K.k });
+    const at = (lx, lz) => [x + cs * lx + sn * lz, z - sn * lx + cs * lz];
+    if (o.col !== false) for (const [cx, cy, cz, w, h, d, cr] of K.c) { if (cy >= 1.6 || cy + h < 0.25) continue; const [wx, wz] = at(cx, cz); B.col(wx, wz, w / 2, d / 2, y + cy + h, { rot: ry + cr, noStand: true }); }
+    return { spot: (n) => { const s = K.s[n], [wx, wz] = at(s[0], s[2]); return [wx, y + s[1], wz]; } };
+  };
+  const done = () => Promise.all([loadKit122(), loadKit126()]).then(() => {
+    const G = new THREE.Group(); G.name = 'lib161kit'; B.group.add(G);
+    for (const p of list) { const m = (p.kit === 122 ? kit122 : kit126)(p.name); if (!m) continue; m.position.set(p.x, p.y, p.z); m.rotation.set(0, p.ry, 0, 'YXZ'); G.add(m); }
+    mergeStatic(G, {});
+  }).catch(() => {});
+  return { place, done, list };
+}
+
+// the island's old map, our own drawing: parchment, the coast, the hill, the town's terraces, a compass
+const islandMap = () => canvasTex(256, 112, (x, W, H) => {
+  x.fillStyle = '#e8d8b0'; x.fillRect(0, 0, W, H); x.fillStyle = '#9ab8c0'; x.fillRect(4, 4, W - 8, H - 8);
+  x.fillStyle = '#d8c48a'; x.beginPath(); x.moveTo(40, 60); x.bezierCurveTo(50, 14, 150, 8, 200, 30); x.bezierCurveTo(240, 50, 220, 96, 160, 98); x.bezierCurveTo(100, 104, 34, 96, 40, 60); x.fill();
+  x.strokeStyle = '#5a4a2a'; x.lineWidth = 2; x.stroke();
+  x.fillStyle = '#8a9a5a'; x.beginPath(); x.arc(170, 46, 16, 0, 7); x.fill(); x.fillStyle = '#7a5a3a'; for (let i = 0; i < 6; i++) x.fillRect(80 + i * 12, 70 - (i % 2) * 6, 8, 6);
+  x.strokeStyle = '#7a2a22'; x.lineWidth = 2; x.beginPath(); x.moveTo(226, 16); x.lineTo(226, 36); x.moveTo(218, 26); x.lineTo(234, 26); x.stroke();
+  x.strokeStyle = 'rgba(80,60,40,0.6)'; x.lineWidth = 6; x.strokeRect(0, 0, W, H);
+});
+export function library161(scene, physics, C) {
+  const O = LIB161, B = new RoomBuilder(scene, physics, 'p68_library', C.x, C.z), R = B.room, k = B.k, H = O.H, GH = O.GH;
+  const rail = MAT.wood('dark');
+  const wall = { body: MAT.plaster('#ece4d2'), low: MAT.wainscot('dark'), dado: 1.1, rail, cap: rail, beam: rail, posts: rail, postsAt: (L) => (L > 3 ? [0.48, L - 0.48] : []) };
+  const floor = MAT.planks('honey'), slab = MAT.stone('sand', 2);
+  const pr = planRoom(B, { OX: 0, OZ: 0, H, t: O.t, floor, slab, wall, rim: 0.75 });
+  const K = libKit(B);
+  // (the old room's own floor and walls are not drawn: the hook's next line calls them; these are the hall's)
+  B.floor = () => {}; B.walls = () => {};
+  // ---- floors and walls
+  pr.area(...O.RH, 'es'); pr.area(...O.G, 's'); pr.area(...O.BR, 'ws'); pr.area(...O.MH, 'n');
+  const hi = (at, w = 1.3) => ({ kind: 'window', at, w, h: 1.7, y0: 3.0, curtain: '#6a3a2a', view: { tile: 'yard' } });
+  pr.far('n', O.Z0, O.X0, O.X1, [hi(-4.2), hi(4.2), hi(11.2), hi(18.6)]);
+  pr.far('w', O.X0, O.Z0, O.Z1, [hi(10.6), hi(16.6), hi(22.6)]);
+  const kRW = pr.far('w', O.RH[0], O.Z0, O.RH[3], [], { cut: true });   // (the reading hall's west wall: the gallery lies behind it)
+  pr.near('s', O.Z1, O.X0, O.X1, [{ at: O.door, w: 1.8 }]);
+  pr.near('e', O.X1, O.Z0, O.Z1);
+  pr.divider(O.RH[0], O.RH[3], O.RH[2], O.RH[3], [{ at: 0, w: 2.2 }]);            // the reading hall's front, its old door
+  pr.divider(O.RH[2], O.Z0 + 0.2, O.RH[2], O.RH[3], [{ at: 2.0, w: 1.6 }]);         // to the back room
+  pr.divider(O.RH[2], O.BR[3], O.X1 - 0.2, O.BR[3], [{ at: 17.5, w: 2.0 }]);        // the back room's front
+  R.exits.length = 0;
+
+  // ---- the upper floor: the gallery along the back (west part), 2.6 m up; its stair along its front, climbing west
+  const g = O.gal, S = O.stair, stoneF = MAT.stone('sand', 2), dark = MAT.wood('dark');
+  k.add(new THREE.BoxGeometry(g.x1 - g.x0, GH - 0.06, g.z1 - g.z0), wall.body, (g.x0 + g.x1) / 2, (GH - 0.06) / 2, (g.z0 + g.z1) / 2);
+  k.add(new THREE.BoxGeometry(g.x1 - g.x0, 0.06, g.z1 - g.z0), floor, (g.x0 + g.x1) / 2, GH - 0.03, (g.z0 + g.z1) / 2);
+  k.add(rbox(g.x1 - g.x0, 0.22, 0.12, 0.03), dark, (g.x0 + g.x1) / 2, GH - 0.11, g.z1 + 0.04);   // the floor's edge beam
+  k.add(rbox(g.x1 - g.x0, 0.8, 0.04, 0.01), wall.low, (g.x0 + g.x1) / 2, 0.4, g.z1 + 0.02);       // its wainscot
+  B.col((g.x0 + g.x1) / 2, (g.z0 + g.z1) / 2, (g.x1 - g.x0) / 2, (g.z1 - g.z0) / 2, GH);
+  const r = GH / S.n, xEnd = S.x - S.n * S.run;
+  for (let i = 1; i <= S.n; i++) {
+    const xa = S.x - (i - 1) * S.run, xb = xa - S.run, cx = (xa + xb) / 2, h = i * r;
+    k.add(new THREE.BoxGeometry(S.run, h, S.z1 - S.z0), stoneF, cx, h / 2, (S.z0 + S.z1) / 2);
+    k.add(rbox(S.run + 0.02, 0.05, S.z1 - S.z0 + 0.04, 0.015), dark, cx, h - 0.02, (S.z0 + S.z1) / 2);
+    B.col(cx, (S.z0 + S.z1) / 2, S.run / 2 + 0.06, (S.z1 - S.z0) / 2, h, { stair: true });   // (0.2 m steps, overlapping: as the house's stairs)
+  }
+  { const cx = (xEnd + S.land) / 2, w = xEnd - S.land;   // the landing at the top, onto the gallery
+    k.add(new THREE.BoxGeometry(w, GH, S.z1 - S.z0), stoneF, cx, GH / 2, (S.z0 + S.z1) / 2);
+    k.add(rbox(w + 0.02, 0.05, S.z1 - S.z0 + 0.04, 0.015), floor, cx, GH - 0.02, (S.z0 + S.z1) / 2);
+    B.col(cx, (S.z0 + S.z1) / 2, w / 2, (S.z1 - S.z0) / 2, GH); }
+  // balustrades: the gallery's front (a gap where the stair's top meets it), the stair's open side and the landing's end
+  const balu = (x0, z0, x1, z1, y0, y1) => {
+    const l = Math.hypot(x1 - x0, z1 - z0), n = Math.max(1, Math.round(l / 0.55));
+    for (let i = 0; i <= n; i++) { const f = i / n, y = y0 + (y1 - y0) * f; k.add(cyl(0.03, 0.035, 0.9, 6), dark, x0 + (x1 - x0) * f, y + 0.45, z0 + (z1 - z0) * f); }
+    const a = Math.atan2(x1 - x0, z1 - z0), slope = Math.atan2(y1 - y0, l);
+    k.add(rbox(0.07, 0.06, l + 0.08, 0.02), dark, (x0 + x1) / 2, (y0 + y1) / 2 + 0.93, (z0 + z1) / 2, a, { rx: -slope });
+  };
+  const gz = g.z1 - 0.06;
+  balu(g.x0 + 0.05, gz, S.land, gz, GH, GH); balu(xEnd + S.run, gz, g.x1, gz, GH, GH);
+  B.col((g.x0 + S.land) / 2, gz, (S.land - g.x0) / 2, 0.06, GH + 1.0, { noStand: true }); B.col((xEnd + S.run + g.x1) / 2, gz, (g.x1 - xEnd - S.run) / 2, 0.06, GH + 1.0, { noStand: true });
+  balu(S.land, S.z1 - 0.05, xEnd, S.z1 - 0.05, GH, GH); balu(xEnd, S.z1 - 0.05, S.x, S.z1 - 0.05, GH, r);
+  for (let i = 1; i <= S.n; i++) { const xa = S.x - (i - 1) * S.run; B.col(xa - S.run / 2, S.z1 - 0.05, S.run / 2, 0.06, i * r + 0.95, { noStand: true }); }
+  B.col((S.land + xEnd) / 2, S.z1 - 0.05, (xEnd - S.land) / 2, 0.06, GH + 1.0, { noStand: true });
+  balu(S.land + 0.05, S.z0, S.land + 0.05, S.z1, GH, GH); B.col(S.land + 0.05, (S.z0 + S.z1) / 2, 0.06, (S.z1 - S.z0) / 2, GH + 1.0, { noStand: true });
+  // under the gallery's front: built-in shelves either side of the stair
+  for (const x of [-26.4, -24.7, -23.0, -21.3, -11.15, -9.45]) K.place('shelf160', x, g.z1 + 0.24);
+  K.place('shelf90', -8.15, g.z1 + 0.24);
+  // on the gallery: the quiet reading room upstairs — shelves along its back and west walls, three reading tables
+  // under their lamps, a lectern with the island's chronicle open, the ladder
+  for (let i = 0; i < 11; i++) K.place('shelf160', -26.4 + i * 1.7, g.z0 + 0.24, 0, { y: GH });
+  K.place('shelf90', -8.15, g.z0 + 0.24, 0, { y: GH });
+  for (const z of [-2.6, -0.9, 0.8]) K.place('shelf160', g.x0 + 0.24, z, Math.PI / 2, { y: GH });
+  K.place('ladder', -15.9, g.z0 + 0.5, 0, { y: GH });
+  for (const [x, lit] of [[-23.4, true], [-18.6, false], [-13.8, true]]) {
+    const tb = K.place('readingTable', x, 0.6, 0, { y: GH }), f = tb.spot('lampFlame');
+    if (lit) B.light('#ffc878', 0.8, 6, f[0], f[1] + 0.2, f[2]);
+    K.place('readingChair', x - 0.35, 1.4, Math.PI, { y: GH }); K.place('readingChair', x + 0.35, -0.2, 0, { y: GH });
+  }
+  K.place('lectern', -9.6, -1.6, Math.PI / 2, { y: GH });
+  P.bookStack(k, -18.2, GH + 0.76, 0.7, 4, 21); P.bookStack(k, -23.0, GH + 0.76, 0.45, 3, 22);
+  k.at(-14.5, GH, 3.6, 0, () => P.rug(k, 9.5, 1.6, ['#5a2a2a', '#c8a060', '#2a3a5a', '#e8d8b0', '#1a1a20'], 31));
+
+  // ---- the back room east of the reading hall: Merrow's bindery, the returned books, the back door
+  for (let i = 0; i < 4; i++) K.place('shelf160', 8.4 + i * 1.7, O.Z0 + 0.44);
+  K.place('ladder', 12.7, O.Z0 + 0.7);
+  { const hx = 21.6, z = O.Z0 + O.t / 2 + 0.03;   // the back door: its leaf, frame and board; an oil can by it
+    K.place('officeDoor', hx, z, 0, { col: false });
+    k.add(rbox(0.12, 2.3, 0.1, 0.02), dark, hx - 0.06, 1.15, z + 0.02); k.add(rbox(0.12, 2.3, 0.1, 0.02), dark, hx + 1.01, 1.15, z + 0.02); k.add(rbox(1.2, 0.14, 0.1, 0.02), dark, hx + 0.475, 2.27, z + 0.02);
+    k.add(plane(1.2, 0.42), MAT.map(boardTex(['BACK DOOR', 'KEEP IT CLEAR'], '#4a3a2a', '#ecdcb8'), 0.8), hx + 0.475, 2.7, z + 0.03);
+    k.at(hx + 1.5, 0, z + 0.35, 0.4, () => { k.add(cyl(0.08, 0.09, 0.2, 12), MAT.copper(), 0, 0.1, 0); k.add(cyl(0.012, 0.02, 0.22, 6), MAT.copper(), 0.09, 0.26, 0, 0, { rz: -0.9 }); k.add(torus(0.05, 0.01, 4, 10, Math.PI), MAT.iron(), -0.02, 0.22, 0, 0, { rz: 0 }); }); }
+  B.put(13.2, -1.0, 0, P.desk, { w: 2.2, d: 0.9, pal: 'honey', leather: '#5a3a22' });
+  P.bookStack(k, 12.5, 0.78, -1.1, 5, 41); P.bookStack(k, 13.0, 0.78, -0.9, 3, 42); P.papers(k, 13.7, 0.78, -0.95, 3, 43);
+  { const x = 13.9, z = -1.15;   // a book press on the desk: two boards, the screw and its bar
+    k.add(rbox(0.4, 0.05, 0.3, 0.01), MAT.wood('dark'), x, 0.81, z); k.add(rbox(0.4, 0.05, 0.3, 0.01), MAT.wood('dark'), x, 0.95, z);
+    for (const s of [-1, 1]) k.add(cyl(0.015, 0.015, 0.34, 6), MAT.iron(), x + s * 0.17, 0.95, z); k.add(cyl(0.02, 0.02, 0.2, 8), MAT.iron(), x, 1.07, z); k.add(cyl(0.012, 0.012, 0.3, 6), MAT.iron(), x, 1.16, z, 0, { rz: Math.PI / 2 }); }
+  B.put(13.2, 0.15, Math.PI, P.chair, { pal: 'dark', cushion: '#6a3a2a' }, { noStand: true });
+  B.put(18.2, -1.0, 0, P.desk, { w: 1.8, d: 0.8, pal: 'dark', leather: '#2f4a3a' });
+  P.bookStack(k, 17.7, 0.78, -1.0, 6, 44); P.bookStack(k, 18.5, 0.78, -1.1, 4, 45);
+  // the sorting table: the books come back here from the returns desk, in piles by shelf; a trolley of them beside
+  { const x = 18.0, z = 2.2, w = 3.4, d = 1.0; k.add(rbox(w, 0.06, d, 0.02), MAT.wood('honey'), x, 0.8, z);
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) k.add(rbox(0.08, 0.77, 0.08, 0.01), MAT.wood('dark'), x + sx * (w / 2 - 0.1), 0.385, z + sz * (d / 2 - 0.1));
+    for (let i = 0; i < 7; i++) P.bookStack(k, x - 1.4 + i * 0.47, 0.83, z + (i % 2 ? 0.2 : -0.18), 2 + (i * 5) % 5, 80 + i);
+    B.col(x, z, w / 2, d / 2, 0.83, { noStand: true });
+    for (const sx of [-0.9, 0.9]) B.put(x + sx, z + 0.85, Math.PI, P.chair, { pal: 'honey', cushion: '#6a3a2a' }, { noStand: true }); }
+  { const x = 22.4, z = 0.6;   // the trolley: two shelves on four small wheels, full
+    for (const y of [0.25, 0.75]) { k.add(rbox(1.1, 0.04, 0.5, 0.01), MAT.wood('dark'), x, y, z); P.books(k, x - 0.5, x + 0.5, y + 0.02, z - 0.2, 0.36, 90 + y * 10); }
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) { k.add(rbox(0.04, 0.95, 0.04, 0.01), MAT.wood('dark'), x + sx * 0.52, 0.5, z + sz * 0.22); k.add(cyl(0.05, 0.05, 0.03, 10), MAT.iron(), x + sx * 0.5, 0.05, z + sz * 0.22, 0, { rz: Math.PI / 2 }); }
+    k.add(cyl(0.02, 0.02, 0.5, 6), MAT.brass(), x + 0.6, 0.95, z, 0, { rx: Math.PI / 2 });
+    B.col(x, z, 0.6, 0.3, 1.0, { noStand: true }); }
+  K.place('crateStack', 25.9, -3.9, -0.2); K.place('crates', 25.9, -1.4, -Math.PI / 2);
+  P.bookStack(k, 25.6, 0.55, -1.3, 3, 47);
+  P.bookStack(k, 25.6, 1.08, -3.9, 4, 46);
+  K.place('bench', 26.6, 2.6, -Math.PI / 2);
+  B.put(22.6, 3.6, 0, P.pottedPlant, { s: 1.1 });
+  B.light('#ffe0b0', 1.0, 11, 17.5, 3.6, 0.0);
+
+  // ---- the long hall: the stacks west and east, the reading tables either side of the aisle, the lobby by the door
+  const row = (x, z0, n) => { for (let j = 0; j < n; j++) { const z = z0 + j * 1.68; K.place('shelf160', x - 0.24, z, -Math.PI / 2); K.place('shelf160', x + 0.24, z, Math.PI / 2); } };
+  for (const x of [-23.4, -19.8, -16.2]) row(x, 10.4, 6);
+  for (const x of [12.6, 16.2, 19.8, 23.4]) row(x, 10.4, 6);
+  for (let i = 0; i < 10; i++) K.place('shelf160', O.X0 + 0.44, 8.6 + i * 1.7, Math.PI / 2);   // along the west wall
+  K.place('ladder', -25.9, 13.0, Math.PI / 2);
+  for (const [x, z, lit] of [[-5.0, 9.6, true], [5.0, 9.6, false], [-5.0, 13.8, false], [5.0, 13.8, true], [-5.0, 18.0, true], [5.0, 18.0, false]]) {
+    const tb = K.place('readingTable', x, z), f = tb.spot('lampFlame');
+    if (lit) B.light('#ffc878', 0.7, 6, f[0], f[1] + 0.2, f[2]);
+    K.place('readingChair', x - 0.35, z + 0.8, Math.PI); K.place('readingChair', x + 0.35, z - 0.8, 0);
+  }
+  P.bookStack(k, -5.3, 0.76, 9.7, 3, 51); P.bookStack(k, 4.6, 0.76, 18.1, 4, 52);
+  k.at(0, 0, 11.5, 0, () => P.rug(k, 1.6, 11.0, ['#6a2a22', '#d8b070', '#2a4a5a', '#efe2c0', '#1a1a20'], 61));
+  k.at(0, 0, 22.4, 0, () => P.rug(k, 1.6, 9.0, ['#6a2a22', '#d8b070', '#2a4a5a', '#efe2c0', '#1a1a20'], 62));
+  // the returns desk west of the door: its bell, the ledger of loans, the books come back; its board on a post
+  B.put(-5.2, 24.6, Math.PI, P.desk, { w: 2.2, d: 0.85, pal: 'dark', leather: '#2f4a3a' });
+  P.deskBell(k, -4.5, 0.78, 25.0); P.ledger(k, -5.4, 0.78, 24.9, 0.15, '#2a4a7a'); P.bookStack(k, -6.0, 0.78, 24.7, 5, 71);
+  B.put(-5.2, 23.4, 0, P.chair, { pal: 'dark', cushion: '#2f4a3a' }, { noStand: true });
+  const board = (x, z, lines, ry = 0, w = 1.1) => { k.add(cyl(0.035, 0.04, 1.6, 8), dark, x, 0.8, z); k.at(x, 1.72, z, ry, () => { k.add(rbox(w + 0.06, 0.44, 0.05, 0.015), dark, 0, 0, 0); k.add(plane(w, 0.38), MAT.map(boardTex(lines, '#2f4a3a', '#ecdcb8'), 0.8), 0, 0, 0.03); }); B.ccol(x, z, 0.08, 1.9, { noStand: true }); };
+  board(-3.4, 25.9, ['RETURNS', 'BOOKS BACK HERE, PLEASE']);
+  board(1.9, 6.1, ['READING HALL', 'QUIET, PLEASE']);
+  board(-11.2, 7.9, ['UPSTAIRS', 'THE QUIET ROOM'], -0.3);
+  // the roped-off display east of the door: the Library's oldest books and the island's old map under glass
+  const cases = [[5.2, 24.0], [7.4, 24.0], [9.6, 24.0]];
+  cases.forEach(([x, z], i) => {
+    k.at(x, 0, z, 0, () => glassCase(k, { w: 1.6, d: 0.7, pal: 'dark', inside: (kk) => {
+      if (i === 1) { kk.add(plane(1.2, 0.5), MAT.map(islandMap(), 0.85), 0, 0.012, 0, 0, { rx: -Math.PI / 2 }); return; }
+      for (const s of [-1, 1]) kk.add(rbox(0.36, 0.035, 0.46, 0.01), MAT.cloth(i ? '#6a2a22' : '#2a3a5a', '#000'), s * 0.36, 0.02, 0, 0, { rz: s * 0.06 });
+      for (const s of [-1, 1]) kk.add(plane(0.32, 0.42), MAT.flat('#efe4c8', 0.9), s * 0.17, 0.045, 0, 0, { rx: -Math.PI / 2, rz: s * 0.05 });
+    } }));
+    B.col(x, z, 0.83, 0.38, 1.5, { noStand: true }); });
+  { const q = [[3.9, 22.7], [10.9, 22.7], [10.9, 25.3], [3.9, 25.3]];
+    for (const [x, z] of q) ropePost(k, x, z);
+    for (let i = 0; i < 3; i++) rope(k, q[i][0], q[i][1], q[i + 1][0], q[i + 1][1]);
+    for (let i = 0; i < 3; i++) { const [a, b] = q[i], [c, d] = q[i + 1]; B.col((a + c) / 2, (b + d) / 2, Math.abs(c - a) / 2 + 0.1, Math.abs(d - b) / 2 + 0.1, 1.0, { noStand: true, seeThrough: true }); } }
+  board(7.4, 22.4, ['THE OLDEST BOOKS', 'PLEASE DO NOT TOUCH'], 0, 1.2);
+  // the lobby: benches along the front, plants by the door and at the stacks' ends
+  for (const x of [-16.5, -11.0, 15.0, 20.5]) K.place('bench', x, O.Z1 - 0.62, Math.PI);
+  for (const x of [-1.7, 1.7]) B.put(x, O.Z1 - 0.7, 0, P.pottedPlant, { kind: 'spiky', s: 1.15, potColor: '#3a6a8a' });
+  for (const [x, z] of [[-26.6, 27.2], [26.6, 27.2], [26.6, 6.0], [-6.6, 6.0]]) B.put(x, z, 0, P.pottedPlant, { s: 1.1 });
+  // the long hall's light (no ceiling lamps: the reading tables' lamps and the high windows' daylight)
+  for (const [x, z, i] of [[0, 12.0, 1.3], [0, 22.0, 1.2], [-19.0, 15.0, 1.1], [18.0, 15.0, 1.1], [-17.0, 0.0, 1.0]]) B.light('#fff0d0', i, 14, x, x === -17.0 ? GH + 2.6 : 4.4, z);
+  B._lib161 = { pr, K, kRW };
+  return B;
+}
+export function library161End(B) {
+  const O = LIB161, R = B.room, { pr, K } = B._lib161;
+  delete B.floor; delete B.walls;
+  R.exits.length = 0;
+  R.exits.push({ ...B.world(O.door, O.Z1 - 0.45), r: 0.8, room: 'p68' });
+  R.spawn = { ...B.world(O.door, O.Z1 - 1.75), a: Math.PI };
+  R.entries = { p68: R.spawn };
+  R.view = 13; R.follow = 0.8;
+  pr.cutWalls(); K.done();
 }

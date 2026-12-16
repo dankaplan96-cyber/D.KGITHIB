@@ -1,7 +1,7 @@
 # ROOMS-161b: rooms under 20 % of the original, rebuilt at the original's size (ORDER-161 step 3)
 
 Source: `docs/lba-maturity/REF-160.md` and `captures/ref-160/plan_N.png`. Code: `src/game/rooms161b.js` (new); hooks of a
-line or two in `interiors.js` (office), `roomlife.js` (the office's rounds), `ihomes.js` (Brosk's house), `sewers.js` (the globe's room). Switch: `?rooms161=old` gives today's rooms
+line or two in `interiors.js` (office), `roomlife.js` (the office's rounds), `ihomes.js` (Brosk's house), `sewers.js` (the globe's room), `principal68.js` (the Library). Switch: `?rooms161=old` gives today's rooms
 exactly (shared with ROOMS-161). Our own art only: each room's existing materials and prop kit; nothing from LBA1/LBA2.
 Test: `tests/rooms161b.mjs` (short). Pictures: `captures/rooms-161/<room>/` (RTX 4060 Chromium, High, 1920 × 1080; the
 original's plan beside each sheet).
@@ -146,3 +146,54 @@ at the spawn (tested; the pedestal is no longer a place to stand on).
 
 Suites that might be affected (not run): sewers, sewers231, sewers-ways, doors-lba2, overlaps and overlap-sweep (they
 name or enter this room; the cock and globe spots moved), deadends89, stuck237, world-consistency.
+
+## p68_library: Principal Island's Library (LBA1 scene 10)
+
+Pictures: `captures/rooms-161/later/p68_library/` (the island is behind `?principal68=1`, so these are "later").
+
+| | ours before | LBA1 | ours now |
+|---|---|---|---|
+| wall to wall | 14 × 10 m | 32.9 × 54.6 m, floor 1259 m² | 54.6 × 32.9 m (the long side along the front) |
+| plan | one reading room | reading halls on two floors (levels 0.4 m and 3.0–4.3 m), bookshelves, desks, a roped-off display | the long hall; the gallery 2.6 m up along the back; the old reading hall; the back room |
+
+**No plan of LBA1 scene 10 is in the repo** (REF-160's plans are LBA2's), so the likeness rests on the numbers in
+`tools/testlab/ref-principal.json` (from the owner's LBA1): its size, its two floors, "reading halls on two floors,
+bookshelves, desks, a roped-off display". The layout inside is ours.
+
+The old 14 × 10 m room is kept whole in the middle of the back, at its old place in the room's own metres: the old
+code still dresses it (its shelves, Merrow's table, the reading tables, the catalogue, chapter 17's three books, the
+families' bedrolls and their marks, the festival's heat pipe along its front), and every npc mark in it (Merrow, Ondine,
+Lio) is where it was. The hook in `principal68.js` is three lines: the room is made by `library161()` and finished by
+`library161End()` (the street door, the cut wall).
+
+Doors:
+- the street door in the long hall's south front ↔ the island (the Library's door), both ways (tested)
+- the stair: 13 steps of 0.2 m (as the house's stairs, `stair` colliders) along the gallery's front, a landing at the
+  top; the test walks it by the keys (the test harness's planner does not plan up steps)
+- inside: the long hall ↔ the old reading hall (its old doorway, 2.2 m), the reading hall ↔ the back room, the back
+  room ↔ the long hall; the stair up to the gallery and down (walked, tested)
+- the back door in the back room's north wall is drawn closed (Brannoc's "it sticks"); not a way out
+
+Concerns:
+- size: pass (54.6 × 32.9 m by the floor's bounds, tested).
+- not empty: pass. Seven double rows of stacks and the shelves along the walls, 9 reading tables with lamps (three on the
+  gallery), the returns desk, the roped-off display (three glass cases: two old books and the island's old map), the
+  lectern, the back room's desks, sorting table, trolley, crates; boards (RETURNS, READING HALL · QUIET, PLEASE,
+  UPSTAIRS, THE OLDEST BOOKS, BACK DOOR).
+- likeness to the plan: not judgeable against a plan (none in the repo); it follows the numbers: the size, two floors,
+  the entry on the long side, shelves, desks and the roped display.
+- ways in/out: pass. The only wall between the camera and a floor behind it, the reading hall's west wall (the gallery
+  lies behind it), is cut while Twinsen is on the gallery near it (tested); every other inner wall is a low divider.
+  Between the stacks the shelves (2.2 m) hide him; the game's silhouette draws him through them (picture 05).
+
+Twelve years later: the Library open again after FunFrock, quiet ("twelve thousand books, three readers"): the old
+reading hall as it was with Merrow at his table, the oldest books and the island's old map under glass behind a rope by
+the door, a returns desk, the gallery upstairs the quiet room, the back room binding the worn books; its back door
+marked KEEP IT CLEAR, the families' way in chapter 17.
+
+Old saves: the old room is unchanged and inside the new one, so a save anywhere on its floor loads there (tested: its
+spawn, its old doorway, its floor).
+
+Suites that might be affected (not run): ch1718-polish, ch1718-scan, ch17evidence, ch17council, ch17entry, ch18fest,
+clutter613, p68-saves, p68-s3/s4/s5/s7/s7b, cam-spread, island-faces, path-ends, travel (they enter the Library or the
+island; the Library's spawn and door moved to the long hall's front).
