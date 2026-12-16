@@ -382,14 +382,14 @@ if (INVLOOK) Object.assign(LOOKS, {
     return g;
   },
   clapper: () => {
-    const g = new THREE.Group(), iron = M('#4a4a4e', { metalness: 0.6, roughness: 0.45 });
+    const g = new THREE.Group(), iron = M('#8a8a90', { metalness: 0.55, roughness: 0.4 });
     put(g, new THREE.CylinderGeometry(0.014, 0.018, 0.28, 10), iron, 0, 0.02);
     put(g, new THREE.SphereGeometry(0.055, 16, 12), iron, 0, -0.14);
     put(g, new THREE.TorusGeometry(0.03, 0.009, 6, 16), iron, 0, 0.18);
     g.rotation.z = 0.5; return g;
   },
   s231_crank: () => {
-    const g = new THREE.Group(), iron = M('#5a5a60', { metalness: 0.6, roughness: 0.4 }), wood = M('#8a5a30', { roughness: 0.8 });
+    const g = new THREE.Group(), iron = M('#8a8a90', { metalness: 0.55, roughness: 0.4 }), wood = M('#8a5a30', { roughness: 0.8 });
     put(g, new THREE.BoxGeometry(0.04, 0.04, 0.08), iron, -0.1, 0.06, 0);   // (the square socket)
     put(g, new THREE.BoxGeometry(0.22, 0.028, 0.03), iron, 0, 0.06, 0);   // (the arm)
     put(g, new THREE.CylinderGeometry(0.012, 0.012, 0.06, 8), iron, 0.1, 0.06, 0.04, Math.PI / 2);
@@ -427,10 +427,11 @@ if (INVLOOK) Object.assign(LOOKS, {
     put(g, new THREE.CylinderGeometry(0.06, 0.06, 0.02, 20), b, 0, 0.13, 0, Math.PI / 2);   // (the gauge)
     put(g, new THREE.CylinderGeometry(0.05, 0.05, 0.003, 20), M('#f4f0e0'), 0, 0.13, 0.011, Math.PI / 2);
     put(g, new THREE.BoxGeometry(0.004, 0.04, 0.002), M('#c8202a'), 0.01, 0.135, 0.014, 0, 0, -0.6);
+    put(g, new THREE.BoxGeometry(0.11, 0.018, 0.018), M('#c8302a', { roughness: 0.45 }), 0.05, 0.03, 0.07, 0, 0.5, 0.3);   // (its line: "a red hand lever")
     return g;
   },
   spanner: () => {
-    const g = new THREE.Group(), st = steel();
+    const g = new THREE.Group(), st = M('#c8d0d8', { metalness: 0.6, roughness: 0.28 });
     put(g, new THREE.BoxGeometry(0.03, 0.26, 0.014), st);
     for (const [y, s] of [[0.15, 1], [-0.15, -1]]) { const h = put(g, new THREE.TorusGeometry(0.035, 0.014, 6, 16, Math.PI * 1.4), st, 0, y, 0, 0, 0, s > 0 ? -Math.PI * 0.2 : Math.PI * 0.8); h.scale.z = 0.6; }
     g.rotation.z = 0.7; return g;
@@ -443,16 +444,19 @@ if (INVLOOK) Object.assign(LOOKS, {
     put(g, new THREE.BoxGeometry(0.1, 0.06, 0.004), M('#2f5a9a'), 0, -0.02, 0.098);   // (the post's blue patch)
     return g;
   },
+  // (its line: "an old guitar case with RAPH burned into the lid")
   w4r_case: () => {
-    const g = new THREE.Group(), lea = M('#7a4a2a', { roughness: 0.7 }), b = brass();
-    put(g, new THREE.BoxGeometry(0.3, 0.2, 0.08), lea);
-    put(g, new THREE.BoxGeometry(0.302, 0.012, 0.082), M('#4a2a1a'), 0, 0.03);
-    put(g, new THREE.TorusGeometry(0.035, 0.009, 6, 14, Math.PI), M('#3a2418'), 0, 0.1, 0);   // (the handle)
-    for (const x of [-0.1, 0.1]) put(g, new THREE.BoxGeometry(0.03, 0.025, 0.01), b, x, 0.06, 0.042);
-    return g;
+    const g = new THREE.Group(), lea = M('#5a3a22', { roughness: 0.7 }), dark = M('#3a2418', { roughness: 0.8 });
+    const lo = put(g, new THREE.CylinderGeometry(0.11, 0.11, 0.07, 22), lea, 0, -0.09, 0, Math.PI / 2); lo.scale.x = 0.95;
+    put(g, new THREE.CylinderGeometry(0.085, 0.085, 0.07, 22), lea, 0, 0.04, 0, Math.PI / 2);
+    put(g, new THREE.BoxGeometry(0.06, 0.16, 0.06), lea, 0, 0.18, 0);   // (the neck)
+    put(g, new THREE.BoxGeometry(0.08, 0.06, 0.062), lea, 0, 0.28, 0);   // (the head)
+    put(g, new THREE.TorusGeometry(0.11, 0.006, 4, 24), dark, 0, -0.09, 0.036); put(g, new THREE.TorusGeometry(0.085, 0.006, 4, 24), dark, 0, 0.04, 0.036);
+    put(g, new THREE.TorusGeometry(0.025, 0.007, 6, 12, Math.PI), dark, 0.11, -0.02, 0, 0, 0, -Math.PI / 2);   // (the handle)
+    g.rotation.z = -0.35; return g;
   },
   w5t_tins: () => {
-    const g = new THREE.Group(), tin = steel(), lab = ['#c8452f', '#2f7a9a', '#e8b04c'];
+    const g = new THREE.Group(), tin = steel(), lab = ['#b08ad8', '#c8a8e8', '#9a74c8'];   // (its line: "lilac tins")
     [[-0.07, 0, 0], [0.07, 0, 0.02], [0, 0.1, 0.01]].forEach(([x, y, z], i) => {
       put(g, new THREE.CylinderGeometry(0.06, 0.06, 0.09, 18), tin, x, y - 0.05, z);
       put(g, new THREE.CylinderGeometry(0.061, 0.061, 0.05, 18), M(lab[i], { roughness: 0.6 }), x, y - 0.05, z); });
@@ -465,7 +469,7 @@ if (INVLOOK) Object.assign(LOOKS, {
     for (const y of [-0.06, 0.06]) put(g, new THREE.TorusGeometry(0.06, 0.006, 6, 20), c, 0, y, 0, Math.PI / 2);
     g.rotation.x = 0.5; return g;
   },
-  t6_medal: () => LOOKS.medallion(),
+  t6_medal: () => { const g = LOOKS.medallion(); g.traverse((o) => { if (o.isMesh && o.geometry.type === 'CylinderGeometry') o.material = M('#3ac8b8', { metalness: 0.5, roughness: 0.3 }); }); return g; },   // (its line: "the turquoise medallion")
 });
 const TILT = { lance: 1.0, pocketset: -0.2, fork: 0.5, line: 0.7, heatflask: 0.3, ticket: -0.2, sword: 0.9, shovel: 0.8, pulse: 0.7, blowgun: 1.0, blowtron: 1.0, laser: 1.2, darts: 0.6, permit: -0.25, pipemap: -0.25, leaflet: -0.2, plan: -0.25, key: 0.5, pliers: 0.4 };
 // an item's look: its own when it has one, otherwise its painted icon's (inventory.js icon kinds)
