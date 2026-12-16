@@ -82,7 +82,10 @@ const NOSHIP = typeof location === 'undefined' || !/[?&]opship=old\b/.test(locat
 // render, re-recorded on eleven_v4; the worker's subtitle as long as his new line. `?opv1612=old`: the old subtitle length
 const OPV1612 = typeof location === 'undefined' || !/[?&]opv1612=old\b/.test(location.search);
 const NBTIME = typeof location === 'undefined' || !/[?&]nbtime=old\b/.test(location.search);
-export const OPF = { F0: 12.0, CLOSE: 3.0 };
+// NBPACE-1612 (the owner, 16.12, of the opening's pace): Arthur's notebook lines at their own speed, not 1.1x; the notebook
+// 1.5 s longer for them (its page turn, its dip and the music's start 1.5 s later with it). `?nbpace=old`: 12.0 s at 1.1x
+const NBPACE = typeof location === 'undefined' || !/[?&]nbpace=old\b/.test(location.search);
+export const OPF = { F0: NBPACE ? 13.5 : 12.0, CLOSE: 3.0 };
 export const OPF_SEG = [
   ...OP188_SEG.slice(0, -1).map((s) => ({ ...s, n0: s.n0 + OPF.F0 })),
   { o0: 81.6, o1: 81.65, n0: 101.0 + OPF.F0, what: 'inside again (the close: the old clock holds at 81.65 while Arthur shuts the book)' },
@@ -102,7 +105,7 @@ export function cutClock(cut) {
       for (const x of SEG) if (n >= x.n0) s = x;
       return n < S0.n0 ? S0.o0 - (S0.n0 - n) : s.o0 + Math.min(n - s.n0, s.o1 - s.o0 + (s.run || 0));
     };
-    return { cut, NB: 0, D2: 0, NB_END: F0, F0, CLOSE: CL, CLOSE_AT: FR ? 101.0 + F0 : null, OLD_END: 87.0, LENGTH: OP188_LENGTH + F0 + CL, MUSIC_AT: 0.5,
+    return { cut, NB: 0, D2: 0, NB_END: F0, F0, CLOSE: CL, CLOSE_AT: FR ? 101.0 + F0 : null, OLD_END: 87.0, LENGTH: OP188_LENGTH + F0 + CL, MUSIC_AT: FR && NBPACE ? 2.0 : 0.5,
       MUSIC: FR ? 'opening_frame' : 'opening188', SEG, newOf, oldOf, newEnd, newStart };
   }
   if (cut !== 'notebook') {
@@ -1349,7 +1352,7 @@ export function playOpening(story, cut = openingCut()) {
   const coverU = (u) => thetaOf(u) / Math.PI;   // (as a leaf goes over: a slow lift, then down)
   const setCover = (open) => { hinge.rotation.z = -Math.PI * (1 - open); };
   const COVER_OPEN = [0.3, 1.3], COVER_SHUT = [CL0 + 1.75, CL0 + 2.7];
-  const TURNS = [[8.25, leafA], [CL0 + 0.35, leafB]], TT = 0.85;
+  const TURNS = [[NBPACE ? 9.75 : 8.25, leafA], [CL0 + 0.35, leafB]], TT = 0.85;   // (NBPACE-1612: after "set Twinsun free")
   trackN(0, F0, (k, n) => {
     setCover(coverU((n - COVER_OPEN[0]) / (COVER_OPEN[1] - COVER_OPEN[0])));
     leafA.set(Math.min(1, Math.max(0, (n - TURNS[0][0]) / TT)));
@@ -1361,7 +1364,7 @@ export function playOpening(story, cut = openingCut()) {
   atN(TURNS[0][0], bakeTrail);
   // (the open ends on a slow dip to black as his third line's voice ends; the book is put away under it: the rebuilt film's
   //  cold open comes up out of this black, at F0 — X188's first event)
-  atN(11.35, () => fade(true, false));
+  atN(F0 - 0.65, () => fade(true, false));   // (NBPACE-1612: F0 - 0.65; it was 11.35)
   atN(F0 - 0.05, () => { book.visible = false; });
   // the close: the book as the open left it (open at the second spread), back under the title's dip; the last leaf turns to
   // the island, the cover shuts over it (the leaves go with it: they lie on the left now), the cut to the ball
@@ -1727,12 +1730,14 @@ export function playOpening(story, cut = openingCut()) {
     //  longer than the room they were timed for (op_nb_1's words to 5.3 s, op_nb_2's to 4.4 s), and a line's start cuts
     //  the one before it. Each now starts as the last one's words end, at 1.1x so the three end before the cold open
     //  (12.0 s), and its subtitle stays up while it's said. ?nbtime=old: the old times)
-    if (NBTIME) {
+    if (NBPACE) {   // (NBPACE-1612: at 1.0x; words end 5.40, 10.49, 13.35; all off by 13.5, F0)
+      nbF(0.25, 'op_nb_1', 5.3); nbF(5.5, 'op_nb_2', 5.05); nbF(10.6, 'op_nb_4', 2.85);
+    } else if (NBTIME) {
       const nbR = (tt, key, d) => { nbF(tt, key, d); subs[subs.length - 1].rate = 1.1; };
       nbR(0.25, 'op_nb_1', 4.9); nbR(5.25, 'op_nb_2', 4.0); nbR(9.4, 'op_nb_4', 2.45);   // (words end 5.09, 9.24, 11.94; all off by 12.0: the cold open is wordless)
     } else { nbF(0.4, 'op_nb_1', 4.25); nbF(4.7, 'op_nb_2', 3.85); nbF(8.75, 'op_nb_4', 2.75); }
-    nb(113.55, 'op_nb_end', 2.15);   // (its voice must end by the cut to the ball, 116.05 s: about 2.4 s at most)
-    if (Math.abs(113.55 - (CK.CLOSE_AT + 0.55)) > 1e-6) console.warn('opening: the close line is off its close', CK.CLOSE_AT);
+    nb(NBPACE ? 115.05 : 113.55, 'op_nb_end', 2.15);   // (its voice must end by the cut to the ball, 116.05 s (NBPACE-1612: 117.55): about 2.4 s at most)
+    if (Math.abs((NBPACE ? 115.05 : 113.55) - (CK.CLOSE_AT + 0.55)) > 1e-6) console.warn('opening: the close line is off its close', CK.CLOSE_AT);
   }
   say(14.6, 'resident', 'op_res_1', 2.3, resident, { at: 0.35, d: 1.2, o: { shR: [-0.55, 0, -0.3], elR: [-2.0], head: [0.03, 0, 0.07] } });   // (NO-AIR: a thumb back over his shoulder at the harbour row; it was both forearms held up in front of him, as if he carried something)
   say(C188 ? 16.75 : 16.95, 'worker', 'op_wk_1', OPV1612 ? 4.4 : 2.6, worker);   // (OPV-1612: re-recorded on v4, 4.3 s: the subtitle stays while it is said)   // (OPENING-188: 0.2 s sooner, so "Vesk promised." ends before the next question)   // (his hand stays on the lift's control; ends with the cut to the drill at 19.6)
