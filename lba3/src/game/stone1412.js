@@ -19,6 +19,11 @@
 // (constants only, no imports: props613.js reads the switch and the kits' names here; the steps' builder that draws from the
 //  kit is kitsteps1412.js)
 export const ST1412 = typeof location === 'undefined' || !/[?&]stone1412=old\b/.test(location.search);
+// EDGELIP-1612 (the user's photo, 16.12, a grass bed by the Citadel wall: "what are these lines, it looks very bad",
+// then "the join looks very bad, the whole rectangle"): the turf lip (kit154 pathEdge), a raised green-topped strip
+// with an earth face and root twigs, laid in straight runs round the grass, is not laid; the tufts and pebbles stay.
+// ?edgelip=old: the lips as before
+export const EDGELIP = typeof location === 'undefined' || !/[?&]edgelip=old\b/.test(location.search);
 export const KEY153 = '153', KEY154 = '154';
 export const KIT153_URL = 'assets/poly/kit153.json', KIT154_URL = 'assets/poly/kit154.json';
 

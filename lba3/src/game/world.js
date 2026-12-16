@@ -20,7 +20,7 @@ import { buildLighthouse, LH_STEPS, LH_STEP_W, LH_ANNEX } from './lighthouse.js'
 import { buildStatue } from './statue.js';
 import { buildCliffRocks, stoneColumnGeometry, plateauStonesGeometry, ROCKS_OLD, rockFootColliders } from './cliffs.js';
 import { setLod, LOD_DETAIL, setLodDetail, BATCH, LodBatch, mergeGeos } from './kit.js';
-import { ST1412, KEY154 } from './stone1412.js';   // (STONE-1412: ORDER-154's ground relief; ?stone1412=old: none)
+import { ST1412, KEY154, EDGELIP } from './stone1412.js';   // (STONE-1412: ORDER-154's ground relief; ?stone1412=old: none)
 import { ST1512, tones1512 } from './stone1512.js';   // (STONE-1512: Citadel's gaps and the new ground's tones; ?stone1512=old)
 import { placeRocks157 } from './rocks157world.js';   // (ROCKS-157: ORDER-157's rocks by the paths; an experiment, off: ?rocks157=1)
 import { RD1612, rockDepth, rockFoot, setRockDetail } from './rockdepth.js';   // (ROCKDEPTH-1612: the cliff rocks' texture and depth; ?rockdepth=old)
@@ -1761,7 +1761,7 @@ export function* buildWorldSteps(parentScene) {
       for (const t of list) t.m.multiply(_T.makeTranslation(0, top, 0));
       return geo.clone().translate(0, -top, 0); };
     const put = (geo, list) => { if (!geo || !list.length) return 0; for (const im of mkInst(geo, mat1412, list, false, white1412, null, true)) im.userData.g1412 = true; return list.length; };
-    why.edge = put(still(geoEdge, edges), edges); why.ruts = put(still(geoRuts, ruts), ruts); why.pebbles = put(still(geoPeb, pebs), pebs); why.tufts = put(geoTuft, tufts);
+    why.edge = EDGELIP ? 0 : put(still(geoEdge, edges), edges);   // (EDGELIP-1612: no lip) why.ruts = put(still(geoRuts, ruts), ruts); why.pebbles = put(still(geoPeb, pebs), pebs); why.tufts = put(geoTuft, tufts);
     why.ms = +(performance.now() - t1412).toFixed(1);   // (its build time, for the cost table)
     W.ground1412 = why;
   }

@@ -1457,11 +1457,12 @@ export class Babble {
     if (sp && Math.abs(sp.pan) > 0.04 && ctx.createStereoPanner) { const pn = ctx.createStereoPanner(); pn.pan.value = sp.pan; dest.connect(pn); dest = pn; nodes.push(pn); }
     dest.connect(this.audio.voiceBus);
     const s = ctx.createBufferSource(); s.buffer = buf;
+    const rt = this.opts.rate || 1; if (rt !== 1) s.playbackRate.value = rt;   // (NBTIME-1612: a film's line a touch quicker)
     s.connect(out);
     s.start(T0, off);
     // (end: where its words end (the manifest's e) and a short tail, not the file's trailing silence: the box's
     //  auto-advance, a film's ring and a remark wait for the words only)
-    const utt = { gain: out, srcs: [s], released: false, end: T0 + (Math.min(buf.duration, (D.e ?? buf.duration) + 0.15) - off), nodes, dub: D.name };
+    const utt = { gain: out, srcs: [s], released: false, end: T0 + (Math.min(buf.duration, (D.e ?? buf.duration) + 0.15) - off) / rt, nodes, dub: D.name };
     this.clips.add(s);
     s.onended = () => {
       s.disconnect(); this.clips.delete(s); for (const n of utt.nodes) n.disconnect();
@@ -1471,15 +1472,15 @@ export class Babble {
     this.played.push('el:' + D.name); if (this.played.length > 128) this.played.shift();
     this._note(text, 'real', null, D.name);
     this.count += sylCount(D.words);
-    this._dubMouth(D, this.mt + (T0 - now), off);
+    this._dubMouth(D, this.mt + (T0 - now), off, rt);
   }
   // the mouth from the file's envelope (50 ms frames): open as loud as the voice is, shut in its pauses
-  _dubMouth(D, wall, off = 0) {
+  _dubMouth(D, wall, off = 0, rt = 1) {
     const env = D.env || '', m = this.v.mouth ?? 1;
     for (let i = Math.floor(off / 0.05); i < env.length; i++) {
       const k = parseInt(env[i], 36);
       if (k < 12) continue;
-      this.mev.push({ a: wall + i * 0.05 - off - 0.025, d: 0.12, o: Math.pow((k - 10) / 25, 1.1) * m * 0.9, r: 0.15 });
+      this.mev.push({ a: wall + (i * 0.05 - off) / rt - 0.025, d: 0.12 / rt, o: Math.pow((k - 10) / 25, 1.1) * m * 0.9, r: 0.15 });
     }
   }
   // the talking mouth: one open-and-close per syllable, as far as its vowel opens it, lips shut on m b p v w

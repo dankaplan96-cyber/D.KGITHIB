@@ -6,7 +6,7 @@
 // step. Its own random stream: nothing else on the island moves.
 import * as THREE from 'three';
 import { geo613, mat613 } from './props613.js';
-import { KEY154 } from './stone1412.js';
+import { KEY154, EDGELIP } from './stone1412.js';
 import { ST1512 } from './stone1512.js';
 import { rng } from '../engine/math.js';
 import { texMean } from '../engine/terrain.js';
@@ -108,7 +108,7 @@ export function relief1512(terrain, { seed = 1512, clear = () => true, n = {}, t
   // one geometry: every piece's triangles in place, its colours as above
   const parts = [];
   const tuftG = G.tuftL && G.tuftT ? [G.tuftL, G.tuftT] : [];
-  for (const m of lipM) parts.push([G.edge, m]);
+  if (!EDGELIP) for (const m of lipM) parts.push([G.edge, m]);   // (EDGELIP-1612: no lip; ?edgelip=old)
   tuftM.forEach((m, i) => { if (tuftG.length) parts.push([tuftG[i % 2], m]); });
   pebM.forEach((L, k) => { for (const m of L) if (G.peb[k]) parts.push([G.peb[k], m]); });
   if (!parts.length) return { ...why, ms: +(performance.now() - t0).toFixed(1), tris: 0 };

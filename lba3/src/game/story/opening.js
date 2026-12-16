@@ -75,6 +75,8 @@ export const OP188_LENGTH = 106.4;
 // later; after its title the close goes in (CLOSE s: inside, the last page turned, the book shut, his last line), then its
 // last shots (the ball, the handoff). On the old clock the close is a hold at 81.65 s: the room is entered at 81.6 (as in
 // the rebuilt film, the first frame of the close), and nothing after it runs until the close is over.
+// NBTIME-1612: the opening's lines timed to the v4 dub's lengths (?nbtime=old: as they were)
+const NBTIME = typeof location === 'undefined' || !/[?&]nbtime=old\b/.test(location.search);
 export const OPF = { F0: 12.0, CLOSE: 3.0 };
 export const OPF_SEG = [
   ...OP188_SEG.slice(0, -1).map((s) => ({ ...s, n0: s.n0 + OPF.F0 })),
@@ -1713,23 +1715,31 @@ export function playOpening(story, cut = openingCut()) {
   // which dub.mjs does not read: their files are the notebook cut's, and read twice the scan gave them its own times' room)
   if (FR) {
     const nbF = nb;
-    nbF(0.4, 'op_nb_1', 4.25); nbF(4.7, 'op_nb_2', 3.85); nbF(8.75, 'op_nb_4', 2.75);
+    // (NBTIME-1612, the user: "Arthur's reading in the opening is cut at the end of the sentence": the v4 dub's lines are
+    //  longer than the room they were timed for (op_nb_1's words to 5.3 s, op_nb_2's to 4.4 s), and a line's start cuts
+    //  the one before it. Each now starts as the last one's words end, at 1.06x so the three still end by the cold open
+    //  (12.5 s), and its subtitle stays up while it's said. ?nbtime=old: the old times)
+    if (NBTIME) {
+      const nbR = (tt, key, d) => { nbF(tt, key, d); subs[subs.length - 1].rate = 1.06; };
+      nbR(0.3, 'op_nb_1', 5.1); nbR(5.5, 'op_nb_2', 4.2); nbR(9.85, 'op_nb_4', 2.6);
+    } else { nbF(0.4, 'op_nb_1', 4.25); nbF(4.7, 'op_nb_2', 3.85); nbF(8.75, 'op_nb_4', 2.75); }
     nb(113.55, 'op_nb_end', 2.15);   // (its voice must end by the cut to the ball, 116.05 s: about 2.4 s at most)
     if (Math.abs(113.55 - (CK.CLOSE_AT + 0.55)) > 1e-6) console.warn('opening: the close line is off its close', CK.CLOSE_AT);
   }
   say(14.6, 'resident', 'op_res_1', 2.3, resident, { at: 0.35, d: 1.2, o: { shR: [-0.55, 0, -0.3], elR: [-2.0], head: [0.03, 0, 0.07] } });   // (NO-AIR: a thumb back over his shoulder at the harbour row; it was both forearms held up in front of him, as if he carried something)
   say(C188 ? 16.75 : 16.95, 'worker', 'op_wk_1', 2.6, worker);   // (OPENING-188: 0.2 s sooner, so "Vesk promised." ends before the next question)   // (his hand stays on the lift's control; ends with the cut to the drill at 19.6)
   say(C188 ? 24.15 : 24.0, 'resident', 'op_res_2', 1.7, resident, { at: 0.1, d: 1.1, o: { shL: [-0.62, 0, 0.22], elL: [-0.45], head: [-0.08, 0, 0.06] } });   // (an open hand up, toward the hum)
-  say(25.8, 'worker', 'op_wk_2', 2.4, worker);
-  say(31.3, 'arthur', 'op_ar_1', 1.8, ar);
-  say(33.2, 'hero', 'op_tw_0', 1.9, tw, { at: 0.55, d: 0.95, o: { shR: [-0.62, 0, -0.08], elR: [0.12] } });   // ("Now the sail.": the screwdriver at the boat)
+  say(25.8, 'worker', 'op_wk_2', NBTIME ? 3.2 : 2.4, worker);   // (NBTIME-1612: the subtitle stays while it's said)
+  say(31.3, 'arthur', 'op_ar_1', NBTIME ? 2.05 : 1.8, ar);
+  say(NBTIME ? 33.45 : 33.2, 'hero', 'op_tw_0', 1.9, tw,   // (NBTIME-1612: after "The mast fits!" ends, not over it)
+    { at: 0.55, d: 0.95, o: { shR: [-0.62, 0, -0.08], elR: [0.12] } });   // ("Now the sail.": the screwdriver at the boat)
   say(45.4, 'zoe', 'op_zoe_1', 2.5, zo, { at: 0.75, d: 0.95, o: { shL: [0.32, 0, 0.22], elL: [-0.75], head: [0, 0, -0.06] } });   // ("The tap's stopped": a hand back at it, and a glance)
   at(46.1, () => look(zo, tapAt()));
   at(46.8, () => look(zo, head(tw)));
   say(48.3, 'hero', 'op_tw_1', 2.4, tw, { at: 0.2, d: 1.6, o: { shR: [-0.5, 0, -0.1], elR: [-0.55] } });   // (the screwdriver's hand, toward the tap)
   say(51.0, 'zoe', 'op_zoe_2', 1.8, zo, { at: 0.15, d: 0.85, o: { shL: [-0.4, 0, 0.16], elL: [-0.75], head: [0.04, 0, 0.08] } });   // (one open hand, dry)
   say(54.8, 'arthur', 'op_ar_2', 3.8, ar);   // (70 characters: 18 a second, readable; it runs on over the cut to the tap)
-  say(60.4, 'zoe', 'op_zoe_3', 2.0, zo);   // (as her hand feels it; it was 60.6 for 1.8 s and its voice ran on 0.2 s after the text)
+  say(60.4, 'zoe', 'op_zoe_3', NBTIME ? 2.55 : 2.0, zo);   // (as her hand feels it; it was 60.6 for 1.8 s and its voice ran on 0.2 s after the text)
   say(67.9, 'hero', 'op_tw_2', 1.7, tw);   // (decided: a nod, no hands)
   at(68.0, () => tw.rig.doGesture('nod'));
   say(69.6, 'zoe', 'op_zoe_4', 1.7, zo);
