@@ -1730,8 +1730,8 @@ export function playOpening(story, cut = openingCut()) {
     //  longer than the room they were timed for (op_nb_1's words to 5.3 s, op_nb_2's to 4.4 s), and a line's start cuts
     //  the one before it. Each now starts as the last one's words end, at 1.1x so the three end before the cold open
     //  (12.0 s), and its subtitle stays up while it's said. ?nbtime=old: the old times)
-    if (NBPACE) {   // (NBPACE-1612: at 1.0x; words end 5.40, 10.49, 13.35; all off by 13.5, F0)
-      nbF(0.25, 'op_nb_1', 5.3); nbF(5.5, 'op_nb_2', 5.05); nbF(10.6, 'op_nb_4', 2.85);
+    if (NBPACE) {   // (NBPACE-1612: at 1.0x, op_nb_1/2 rendered again at the voice's own speed; words end 5.40, 9.80, 13.35; all off by 13.5, F0)
+      nbF(0.25, 'op_nb_1', 5.3); nbF(5.5, 'op_nb_2', 4.45); nbF(10.6, 'op_nb_4', 2.85);
     } else if (NBTIME) {
       const nbR = (tt, key, d) => { nbF(tt, key, d); subs[subs.length - 1].rate = 1.1; };
       nbR(0.25, 'op_nb_1', 4.9); nbR(5.25, 'op_nb_2', 4.0); nbR(9.4, 'op_nb_4', 2.45);   // (words end 5.09, 9.24, 11.94; all off by 12.0: the cold open is wordless)
