@@ -34,6 +34,7 @@ import { FLOW613E, DIAL_WORDS } from '../hint613.js';
 import { DIALS613, dialFaceCanvas, windowCanvas, logRowCanvas, drawLogPage } from '../dials613.js';   // (DIALS-613: the lamp room readable; ?dials613=old)
 import { openCloseup, CLOSEUP_W1 } from '../closeup613.js';   // (CLOSEUP-613: the dials enlarged)
 import { t } from '../i18n.js';   // (FLOW-613 wave 6: the lamp room's own Hint)
+import { PLACES164 } from '../places164.js';   // (PLACES-164 §5: each dial set right steadies part of the signal)
 const CAMSCENE = typeof location === 'undefined' || !/[?&]camscene613=old\b/.test(location.search);   // (CAMSCENE-613: Baldino walks up to talk after the descent)
 const VESKWATCH = typeof location === 'undefined' || !/[?&]veskwatch613=old\b/.test(location.search);   // (VESKWATCH-613: Twinsen watches Vesk go down)
 // CONSOLE-1212 (the owner's play 12.12, the end of chapter 3): the console scene was said by people who were not there —
@@ -503,6 +504,7 @@ export class Chapter2 extends ChapterBase {
     this._p207t = 0; this._p207turns = 0; this._p207gt = 0;
     g.rooms.lighttop.dials?.forEach((d, i) => d.set?.(this.dials[i]));
     g.rooms.lighttop.transmitter?.setOn?.(false);
+    if (PLACES164) g.rooms.lighttop.transmitter?.setPartial?.(this.dials.filter((v, i) => v === SOLUTION[i]).length);
     g.startTransition(() => {
       h.swapBody('zoe');
       h.hasBall = false; h.noBehaviours = true; h.behaviour = 'normal';
@@ -520,6 +522,7 @@ export class Chapter2 extends ChapterBase {
   endZoe() {
     const g = this.game, f = this.f, h = g.hero;
     f.c2_broadcast = true;
+    g.rooms?.lighttop?.transmitter?.setPartial?.(0);
     g.startTransition(() => {
       h.swapBody('twinsen');
       h.hasBall = true; h.noBehaviours = false;
@@ -538,6 +541,7 @@ export class Chapter2 extends ChapterBase {
     d[i] = (d[i] + 1) % 3;
     g.room?.dials?.[i]?.set?.(d[i]);
     g.audio.play('select');
+    if (PLACES164) g.room?.transmitter?.setPartial?.(d.filter((v, k) => v === SOLUTION[k]).length);
     if (DIALS613) g.updateObjective?.();
     return d;
   }

@@ -10,6 +10,7 @@ import * as P from './props.js';
 import { dressHomeLife } from './homelife.js';
 import { mergeStatic } from '../engine/merge.js';
 import { STUCK320_OLD } from '../engine/physics.js';
+import { PLACES164 } from './places164.js';   // (PLACES-164 §5: the lamp room's signal by the dials, Arthur's slip)
 import { NOTCH613 } from './notch613.js';
 import { CP16 } from './ch1416polish.js';   // (CH1416-POLISH: the water office's hatch to the valve room; the lamp room's lit relay lamp)
 import { LS, lightPools } from '../engine/lightspec.js';
@@ -2068,8 +2069,30 @@ function buildLightTop(scene, physics) {
     return d;
   });
   R.dials = dialSet;
+  // PLACES-164 §5 (the owner's brief): while it is off, each dial set right steadies part of the signal: the valves' glows
+  // come up a share at a time (setPartial(n): n of the three right), a flicker that settles as more are right. And the
+  // paper slip Arthur tapes over the dial bank in the network chapter, Zoé's three marks from chapter 2 in pencil
+  // (R.noteSlip: shown by network.js)
+  if (PLACES164) {
+    const slipTex = canvasTex(160, 200, (x, W, H) => {
+      x.fillStyle = '#f2e8c8'; x.fillRect(0, 0, W, H);
+      x.fillStyle = 'rgba(220,200,120,0.55)'; x.fillRect(W * 0.3, 0, W * 0.4, 18);   // (the tape)
+      x.strokeStyle = '#3a3a44'; x.lineWidth = 4; x.lineCap = 'round';
+      const cy = [55, 105, 155];
+      x.beginPath(); x.arc(52, cy[0], 13, 0, 7); x.stroke();   // (the sun)
+      for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; x.beginPath(); x.moveTo(52 + Math.cos(a) * 18, cy[0] + Math.sin(a) * 18); x.lineTo(52 + Math.cos(a) * 25, cy[0] + Math.sin(a) * 25); x.stroke(); }
+      x.beginPath(); for (let i = 0; i <= 40; i++) { const xx = 26 + i * 1.3, yy = cy[1] + Math.sin(i / 40 * Math.PI * 3) * 8; i ? x.lineTo(xx, yy) : x.moveTo(xx, yy); } x.stroke();   // (the wave)
+      x.beginPath(); for (let i = 0; i <= 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? 9 : 22; const xx = 52 + Math.cos(a) * r, yy = cy[2] + Math.sin(a) * r; i ? x.lineTo(xx, yy) : x.moveTo(xx, yy); } x.stroke();   // (the star)
+      x.font = 'bold 30px Georgia, serif'; x.fillStyle = '#3a3a44'; x.textAlign = 'center'; x.textBaseline = 'middle';
+      cy.forEach((y, i) => x.fillText(String(i + 1), 120, y));
+    });
+    const slip = new THREE.Mesh(plane(0.15, 0.19), MAT.map(slipTex, 0.8));
+    const [x, z] = loc(cX, cZ, cRy, 0.3, 0.52 / 2 + 0.014); slip.position.set(x, 1.63, z); slip.rotation.set(0, cRy, 0.07);
+    slip.visible = false; B.group.add(slip); R.noteSlip = slip;
+  }
   R.transmitter = {
-    on: false,
+    on: false, partial: 0, glows: txGlows,
+    setPartial(n) { this.partial = Math.max(0, Math.min(3, n | 0)); },
     setOn(b) { this.on = !!b; tc.tubeMat.emissiveIntensity = b ? 3.2 : 0.05; tc.lampMat.emissiveIntensity = b ? 3 : 0; tc.faceMat.emissiveIntensity = b ? 1.6 : 0; txLight.intensity = b ? 3 : 0; txGlows.forEach((g) => { g.visible = !!b; }); },
   };
   tc.dx.forEach((dx, i) => { const [x, z] = loc(cX, cZ, cRy, dx, tc.shelfZ + 0.62); R.searches.push({ id: 'dial' + (i + 1), ...B.world(x, z), r: 0.45 }); });
@@ -2158,6 +2181,11 @@ function buildLightTop(scene, physics) {
     lampLight.intensity = lampLight.userData.base * p; lens.glowMat.emissiveIntensity = 3 * p; glow.material.opacity = 0.7 * p;
     for (const d of R.dials) { const e = d.target - d.mesh.rotation.z; d.mesh.rotation.z += Math.abs(e) < 0.002 ? e : e * Math.min(1, dt * 10); }
     if (R.transmitter.on) { const b = 0.75 + 0.25 * Math.sin(tt * 6); tc.lampMat.emissiveIntensity = 3 * b; txLight.intensity = 3 * b; txGlows[5].material.opacity = 0.9 * b; }
+    else if (PLACES164) {   // (PLACES-164 §5: n of three right: that share of the valves lit, flickering less as more are right)
+      const n = R.transmitter.partial, lit = Math.round(n * 5 / 3), jit = (3 - n) * 0.12;
+      for (let i = 0; i < 5; i++) { const gl = txGlows[i]; gl.visible = i < lit; if (gl.visible) gl.material.opacity = 0.55 + 0.25 * Math.max(-1, Math.min(1, Math.sin(tt * (9 + i * 3.7)) * (1 + jit * 6))) * (0.2 + jit * 2.5); }
+      tc.faceMat.emissiveIntensity = n * 0.35;
+    }
   });
   return B.finish();
 }

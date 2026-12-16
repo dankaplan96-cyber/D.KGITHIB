@@ -32,6 +32,7 @@ import { openCloseup, CLOSEUP_W3 } from '../closeup613.js';   // (CLOSEUP-613 wa
 import { paintWheel, CTRL_W1 } from '../closeup613w1.js';
 import { gaugeCanvas } from '../closeup613w3.js';
 import { dialFaceCanvas } from '../dials613.js';
+import { PLACES164 } from '../places164.js';   // (PLACES-164 §5: Arthur's slip of Zoé's marks; the signal by the dials)
 
 const STATIONS = ['mill', 'valves', 'light', 'bore', 'dome'];
 // (the lighthouse dials: 0 sun · 1 wave · 2 star) PX-612 #2: sun, wave, star, chapter 3's order, from its lamp room's own
@@ -434,6 +435,7 @@ export class Network extends ChapterBase {
     d.set(d.value + 1); (f.c10_dials ||= [...LIGHT_START])[i] = d.value; g.audio.play('select');
     const oldOk = PX612 && f.c10_zoeAsk && !f.px612_ask;   // (PX-612 #2: she told this save the old order)
     const right = Math.max(f.c10_dials.filter((v, k) => v === LIGHT_CODE[k]).length, oldOk ? f.c10_dials.filter((v, k) => v === LIGHT_OLD[k]).length : 0);
+    if (PLACES164) this.R.lighttop.transmitter?.setPartial?.(right);
     if (right === 3 && PX612 && f.c10_dials.every((v, k) => v === LIGHT_CODE[k])) f.px612_dial = true;   // (the order chapter 16's box then asks)
     return right;
   }
@@ -561,7 +563,7 @@ export class Network extends ChapterBase {
         if (!f.c10_valves && this.room() !== 'valves') return c([['mira', 'c10_mira_1x'], ['mira', 'c10_mira_2']], () => { g.startTransition(() => { g.enterRoom('valves', null, true); ok(); if (!this.thread.valvesIn()) this.chain([['narrator', 'c10_valves_in'], ['hero', 'c10_valve_hint']]); }); });
         return c([['mira', f.c10_valves ? 'c10_mira_3' : 'c10_mira_2']]);
       case 'zoe':
-        if (!f.c10_zoeAsk) return c([['zoe', 'c10_zoe_1'], ['arthur', 'c10_ar_1'], ['zoe', PX612 ? 'c10_zoe_2_612' : 'c10_zoe_2']], () => { f.c10_zoeAsk = true; if (PX612) f.px612_ask = true; ok(); });
+        if (!f.c10_zoeAsk) return c([['zoe', 'c10_zoe_1'], ['arthur', 'c10_ar_1'], ['zoe', PX612 ? 'c10_zoe_2_612' : 'c10_zoe_2']], () => { f.c10_zoeAsk = true; if (PLACES164 && this.R.lighttop?.noteSlip) this.R.lighttop.noteSlip.visible = true; if (PX612) f.px612_ask = true; ok(); });
         return c([['zoe', f.c10_light ? 'c10_zoe_after' : PX612 ? 'c10_zoe_again_612' : 'c10_zoe_again']]);   // (asked again: the channel plainly)
       case 'arthur':
         if (!f.c10_zoeAsk) return this.talk(this.npc('zoe'));
@@ -617,7 +619,11 @@ export class Network extends ChapterBase {
     const f = this.f, r = this.room();
     if (!this.isCur()) return;
     if (r === 'valves') { const V = this.R.valves; for (const v of V.valves) v.setOpen(!!f.c10_valveSet?.[v.i]); V.gauges.set(this.gaugeLevels()); }
-    if (r === 'lighttop') { const d = f.c10_dials || LIGHT_START; this.R.lighttop.dials?.forEach((x, i) => x.set?.(d[i])); this.R.lighttop.transmitter?.setOn?.(!!f.c10_light); }
+    if (r === 'lighttop') {
+      const d = f.c10_dials || LIGHT_START, L = this.R.lighttop; L.dials?.forEach((x, i) => x.set?.(d[i])); L.transmitter?.setOn?.(!!f.c10_light);
+      // (PLACES-164 §5: the valves by how many are right, as chapter 2's; Arthur's slip taped over the bank once Zoé has asked)
+      if (PLACES164) { L.transmitter?.setPartial?.(f.c10_light ? 0 : d.filter((v, k) => v === LIGHT_CODE[k]).length); if (L.noteSlip) L.noteSlip.visible = !!f.c10_zoeAsk; }
+    }
   }
   // wave 2 of the bore fight: the last drone is down. A heart and a flask pop out beside him, Ilka says so, the guards
   // come out of the cabins, and the save is made here (a Retry starts the second wave, not the first)
