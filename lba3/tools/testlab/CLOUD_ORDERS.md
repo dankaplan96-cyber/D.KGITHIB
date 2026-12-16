@@ -2473,23 +2473,37 @@ MSAA 4, dynamic resolution off, the "semi" pass, T = 5): `citadel` player-n, pla
 **Frame differences only, no frame-time numbers.** `captures/flicker-156/f1-rerun/`, a short section at the end of
 `docs/lba-maturity/FLICKER-156.md`; push `local/order-156b`.
 
-### ORDER-161 (16.12): ROOMS-161, rooms at their original size (on the RTX)
-The owner, 16.12: "give the rooms task to the RTX agent". REF-160 (`docs/lba-maturity/REF-160.md`, plans in
-`captures/ref-160/`) measured our interiors against LBA2/LBA1: most are 50-77% of the original floor, seven are under 20%.
-Work from REF-160 only (no LBA2 data is needed on the RTX; never copy LBA2 meshes, textures, sounds or text).
+### ORDER-161 (16.12): ROOMS-161, all the room building (on the RTX)
+The owner, 16.12: "give the rooms task to the RTX agent", then "pass all the room building to the RTX agent". So every
+interior job is yours; the cloud builds none of them. Source: REF-160 (`docs/lba-maturity/REF-160.md`, plans in
+`captures/ref-160/`). **Sizes go by LBA2** (the owner, 16.12); LBA1's only for rooms LBA2 does not have. Never copy LBA2
+meshes, textures, sounds or text: layouts only, in our own art (the room's existing kit and materials).
 
-Order, one room at a time, smallest first: `ih_hacienda` (bar, 9%) with the Hacienda's other 4 rooms from REF-160
-(courtyard, two baths, the secret room), then `buhall` (9%) and `butemple` (19%), `office` (9%), `p68_library` (11%),
-`ih_kesh_house0` (12%), `sewerglobe` (17%).
-For each room:
-1. Floor plan and size as in REF-160's plan, built in our own art (the existing kit and materials of the room).
-2. A switch: `?rooms161=old` gives today's room exactly. Doors in and out stay where the outside has them; old saves inside
-   the room load to a free floor spot; nobody gets stuck. No change to quests, puzzles or who stands where, except that
-   people and furniture move with the larger plan.
-3. Pictures: before/after from the play camera, the same spot (page served from the branch, RTX, High, 1920×1080), and the
-   plan beside it.
-4. Short tests only: the room loads, you can walk in, around and out, module-parse passes. Twinsen's hair untouched.
-Push each finished room to `local/order-161` with a short section per room in `docs/lba-maturity/ROOMS-161.md`.
-The cloud merges, checks and shows the owner the pictures before anything is released.
+**First, three quick pictures** (the cloud's SwiftShader frames could not show them): the RTX, High, from the play
+camera, each as it is and with `?clumpnf=old&edgelip=old&welldark=old`: (a) the grass bed by the Citadel square's south
+wall, close (the black centres of the grass clumps, CLUMPNF-1612, should be gone); (b) the edge of that bed where the grass
+meets the paving (the turf lip, EDGELIP-1612, should be gone); (c) the dry well with its lid open, looking in (the bottom
+should be black, WELLDARK-1612). `captures/order-161/check-*.png`, pushed to `local/order-161` before the rooms.
 
-**Paste line for the RTX agent (current):** "תעשה git pull של ccr-c1c2c4b9-dep6ed וקרא את ORDER-161 בסוף CLOUD_ORDERS.md: להגדיל את החדרים לגודל ולצורה של המקור לפי REF-160, חדר אחד בכל פעם, קודם ההסיאנדה (5 חדרים) ואז מקדש בו. באמנות שלנו, עם מתג ?rooms161=old, תמונות לפני/אחרי. לדחוף ל-local/order-161. רק כשאני לא משחק."
+Order, one room or place at a time:
+1. **The Hacienda, all 5 rooms** (bar S24, courtyard S29, women's bath S25, men's bath S30 with the lift, the secret room
+   S32 toward the Temple's ship hall S12). Today `ih_hacienda` is one room at 9%.
+2. **The Temple of Bù**: `buhall` (9%) and `butemple` (19%) at size, the rooms REF-160 lists between them, and the way in
+   at Temple-Park (S67; ours is ~140 m away, `bu70.js`). The old way in may stay as a second door if removing it would
+   strand a save.
+3. The other rooms under 20%: `office`, `p68_library`, `ih_kesh_house0`, `sewerglobe`.
+4. Then every other room REF-160 measured, smallest first, to LBA2's size.
+5. Then REF-160's missing rooms (Citadel and Desert first: S6, S16, S19, S20, S51, S12, S25, S29, S30, S32, S36, S38,
+   S113, S114, S127, S183, S184), each with a door where LBA2 has it.
+
+For each:
+- A switch: `?rooms161=old` gives today's rooms exactly (one switch for the whole order). Doors in and out stay where the
+  outside has them; an old save inside a room loads to a free floor spot; nobody gets stuck. Quests, puzzles and who is
+  there stay; people and furniture move with the larger plan.
+- Pictures: before/after from the play camera at the same spot (page served from the branch, RTX, High, 1920×1080), the
+  plan beside it.
+- Short tests only: the room loads, walk in, around and out, module-parse passes. Twinsen's hair untouched.
+- Push each finished room to `local/order-161`, a short section per room in `docs/lba-maturity/ROOMS-161.md`. The cloud
+  merges and shows the owner the pictures; nothing is released without the owner's word.
+
+**Paste line for the RTX agent (current):** "תעשה git pull של ccr-c1c2c4b9-dep6ed וקרא את ORDER-161 בסוף CLOUD_ORDERS.md: כל בניית החדרים אצלך. לפי REF-160, בגודל של המשחק השני. קודם ההסיאנדה (5 חדרים), אחר כך מקדש בו עם הכניסה בפארק של בו, ואז שאר החדרים והחדרים החסרים. באמנות שלנו, עם מתג ?rooms161=old, תמונות לפני/אחרי לכל חדר. לדחוף ל-local/order-161 אחרי כל חדר. רק כשאני לא משחק."

@@ -1213,6 +1213,10 @@ export function* buildWorldSteps(parentScene) {
   // before, byte for byte.
   const THIN_PX = 1, thinU = { value: 0 }, _thinVp = new THREE.Vector4();
   W.flicker1 = FLICKER1;
+  // CLUMPNF-1612 (the owner, 16.12, yes to FLICKER-F1's question): the world's grass clumps (aThin.w = ±1, their blade sides)
+  // are lit the same from both sides too, like the kit's tufts, so a clump's centre is no longer black; the lawns read
+  // about a quarter brighter. `?clumpnf=old`: as FLICKER-F1 left them
+  const CLUMPNF = typeof location === 'undefined' || !/[?&]clumpnf=old\b/.test(location.search);
   const sway = (m, amount, thin = false) => {
     thin = thin && FLICKER1;
     if (thin) { m.userData.thin = true; m.alphaToCoverage = true; }
@@ -1253,7 +1257,7 @@ export function* buildWorldSteps(parentScene) {
           }
         }` : '')) ;
       if (thin) {
-        sh.vertexShader = 'varying float vThinK; varying float vThinNF;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n        vThinK = 1.0; vThinNF = aThin.w > 1.5 ? 1.0 : 0.0;')
+        sh.vertexShader = 'varying float vThinK; varying float vThinNF;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n        vThinK = 1.0; vThinNF = ' + (CLUMPNF ? 'abs(aThin.w) > 0.5' : 'aThin.w > 1.5') + ' ? 1.0 : 0.0;')
           .replace('#include <project_vertex>', '#include <project_vertex>\n        mvPosition.xyz += thinD; gl_Position = projectionMatrix * mvPosition;');
         // (with MSAA, the widened part covers only its true share of the samples: alpha to coverage with alpha = its true
         //  width over the width drawn, so the grass is no thicker to the eye; without MSAA the GPU ignores it)
