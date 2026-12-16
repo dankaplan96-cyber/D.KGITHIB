@@ -24,6 +24,8 @@ import * as THREE from 'three';
 import { RoomBuilder } from './interiors.js';
 import { MAT, TEX, rbox, plane, cyl, sphere, table, chair, armchair, bed, bookcase, counter, desk, deskLamp, floorLamp, stove, kettle, rug, candle, frame, jar, plate, pot, hangingLamp, wallShelf, bookStack, chest, pottedPlant } from './props.js';
 import { sack, basket, hanging, shelfGoods } from './roomdress.js';
+import { ROOMS161 } from './rooms161.js';
+import { buildNbrHouse161 } from './rooms161d.js';   // (ROOMS-161d: the house at LBA2's size)
 
 export const NBRHOUSE_AT = { x: 7600, z: 0 };
 // (the user 2.11, "make them bigger": the floor 1.5 times the first cut; the furniture its own size)
@@ -38,6 +40,8 @@ export const NBRHOUSE_PLAN = (() => {
 })();
 
 export function buildNbrHouseRoom(scene, physics) {
+  // (ROOMS-161d: LBA2's scene 9 at its size, rooms161d.js; ?rooms161=old: the room below)
+  if (ROOMS161) return buildNbrHouse161(scene, physics, { at: NBRHOUSE_AT });
   const B = new RoomBuilder(scene, physics, 'nbrhouse', NBRHOUSE_AT.x, NBRHOUSE_AT.z);
   const R = B.room, k = B.k;
   // (the user 2.11, "make them bigger": the floor 1.5 times the first cut, the camera following Twinsen as in his own
