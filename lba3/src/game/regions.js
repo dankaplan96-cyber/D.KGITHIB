@@ -22,6 +22,7 @@
 //   regions.whenBuilt(id, fn)  fn(room) now if built, else right after its group is built (cleared by clearWaits)
 //   regions.summary()          which groups were built at startup, which later (and why), which are not built
 import { INTERIOR_BUILDERS } from './interiors.js';
+import { buildCellar161 } from './rooms161d.js';   // (ROOMS-161d: the cellar at LBA2's size; ?rooms161=old: interiors.js's)
 import { buildZeelichSteps } from './zeelich.js';
 import { buildUnderground } from './underground.js';
 import { buildDesertSteps } from './desert.js';
@@ -141,7 +142,7 @@ function groupDefs() {
   const add = (id, rooms, build, steps = null) => G.push({ id, rooms, build, steps, ref: REF[id] ?? (id.startsWith('isle_') ? REF.isle : id.startsWith('ih_') ? 70 : 200) });
   const whole = (gen) => (S, P) => { const it = gen(S, P); let r = it.next(); while (!r.done) r = it.next(); return r.value; };
   const one = (id, gen) => function* (S, P) { return { [id]: yield* gen(S, P) }; };
-  for (const [id, fn] of Object.entries(INTERIOR_BUILDERS)) add(id, [id], (S, P) => ({ [id]: fn(S, P) }));
+  for (const [id, fn0] of Object.entries(INTERIOR_BUILDERS)) { const fn = ROOMS161 && id === 'cellar' ? (S, P) => buildCellar161(S, P, { at: { x: 1700, z: 0 } }) : fn0; add(id, [id], (S, P) => ({ [id]: fn(S, P) })); }
   { const st = one('zeelich', buildZeelichSteps); add('zeelich', ['zeelich'], whole(st), st); }
   add('underground', ['c3shaft', 'c3deep', 'c3gallery', 'c3sendell', 'c3core'], buildUnderground);
   { const st = one('desert', buildDesertSteps); add('desert', ['desert'], whole(st), st); }

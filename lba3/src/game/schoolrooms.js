@@ -14,6 +14,7 @@ import { MAT, rbox, plane, cyl, sphere, lathe, canvasTex, bench, jar, candle, ru
 import { SCHOOL_FOYER_AT, SCHOOL_PRACTICE_AT } from './desertpolish1.js';
 import { ROOMS161 } from './rooms161.js';
 import { buildFoyer161 } from './rooms161e.js';   // (ROOMS-161e: the entrance hall at LBA2's size)
+import { buildSchoolPractice161 } from './rooms161d.js';   // (ROOMS-161d: the practice room at LBA2's size)
 
 const stoneM = () => M('dp1_stone', () => { const t = TEX.stone('grey'); const m = new THREE.MeshStandardMaterial({ map: t, color: '#dcdad6', roughness: 0.9, emissive: '#ffffff', emissiveMap: t, emissiveIntensity: 0.2 }); m.userData.tile = 2; return m; });
 const pillarG = () => lathe([[0.001, 0], [0.3, 0], [0.28, 0.15], [0.22, 0.26], [0.22, 3.6], [0.29, 3.75], [0.3, 3.9], [0.001, 3.9]], 12);
@@ -98,6 +99,8 @@ export function buildSchoolFoyer(scene, physics) {
 
 // ------------------------------------------------------------------ the practice room
 export function buildSchoolPractice(scene, physics) {
+  // (ROOMS-161d: LBA2's scene 33 at its size, rooms161d.js, with this room's stone and tallies; ?rooms161=old: below)
+  if (ROOMS161) return buildSchoolPractice161(scene, physics, { at: SCHOOL_PRACTICE_AT, stone: stoneM(), tallyTex });
   const B = new RoomBuilder(scene, physics, 'schoolpractice', SCHOOL_PRACTICE_AT.x, SCHOOL_PRACTICE_AT.z);
   const R = B.room, k = B.k;
   const W = 10, D = 9, H = 6, stone = stoneM(), cap = MAT.stone('grey', 1.2), iron = MAT.iron(), rough = MAT.rubble('grey');
