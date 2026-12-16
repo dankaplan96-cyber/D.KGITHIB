@@ -60,6 +60,11 @@ export const FLOW613F = FLOW613E && (typeof location === 'undefined' || !/[?&]fl
 //  three tiers: chapter 8's culvert cock, chapter 15's cooling, knocker and galleries, chapter 16's last act; and
 //  the last act's lock and cock show the knocks they wait out (rule A: the cue seen, not only heard). ?flow1512=old)
 export const FLOW1512 = FLOW613 && (typeof location === 'undefined' || !/[?&]flow1512=old\b/.test(location.search));
+// (FLOW-613 wave 8, FLOW-1612, the same goal: the steps of chapters 7, 9, 10, 12 and 13 still on the generic hint get their
+//  own three tiers (one id per step, kept while a counter in the objective climbs: the bleeds, the warmth); chapter 15's
+//  shaft no longer lists the crew's optional test receiver (rule K), and its deep room lists the valves the Hint names.
+//  ?flow1612=old)
+export const FLOW1612 = FLOW613 && (typeof location === 'undefined' || !/[?&]flow1612=old\b/.test(location.search));
 const NUDGE_E = ['lid', 'bell', 'w71ball'];
 export function nudgePolicy(id) {
   if (FLOW613E && NUDGE_E.includes(id)) return 'quiet';

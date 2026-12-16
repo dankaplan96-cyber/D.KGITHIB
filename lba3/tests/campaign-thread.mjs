@@ -864,9 +864,11 @@ const SW_INSTALL = () => ev(() => { window.SWAIT = (max = 400, until = null) => 
   window.STRY = (p, lo, hi) => { const G = game, h = G.hero, sh = G.story._sh, fx = p.x - Math.sin(p.a) * 0.55 + Math.cos(p.a) * 0.38, fz = p.z - Math.cos(p.a) * 0.55 - Math.sin(p.a) * 0.38; P.go(fx, fz, { tol: 0.15, maxT: 8, fight: false }); P.face(p.x, p.z); for (let w = 0; w < 400 && !(sh.phase() >= lo && sh.phase() < hi); w++) G.step(1 / 60); P.tap('KeyE', 0.05); for (let w = 0; w < 80 && (h.steer || h.actT > 0); w++) G.step(0.05); }; });
 if (!ONLY || ONLY === 'N' || ONLY === 'C') {
   await start('base-14');
-  is('C21 a save from before, chapter 11 at its start (the shaft): loads; the thread is on, nothing of it past; the crew\'s test receiver unlit, its plate and the objective\'s line there', await ev(() => {
+  // (FLOW-1612, rule K: the receiver is optional and no longer an objective line; ?flow1612=old: the line there)
+  const recLine = /flow1612=old/.test(process.env.QUERY || '');
+  is('C21 a save from before, chapter 11 at its start (the shaft): loads; the thread is on, nothing of it past; the crew\'s test receiver unlit, its plate there' + (recLine ? ', and the objective\'s line' : ' (no objective line: it is optional)'), await ev(() => {
     const G = game, f = G.flags, S = G.room?.teach; return [f.chapterKey, G.room?.id, f.sh_v, f.sh_bank ?? null, f.sh_knock ?? null, !!S && !S.lit, /test receiver/.test(G.story.cur.objective())];
-  }), (v) => v[0] === 'shell' && v[1] === 'c3shaft' && v[2] === 1 && v[3] === null && v[4] === null && v[5] && v[6]);
+  }), (v) => v[0] === 'shell' && v[1] === 'c3shaft' && v[2] === 1 && v[3] === null && v[4] === null && v[5] && v[6] === recLine);
   await browser.close();
   await start('base-14-deep');
   await SW_INSTALL();

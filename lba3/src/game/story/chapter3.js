@@ -38,7 +38,7 @@ import { PX612 } from '../px612.js';   // (PX-612 #2: Zoé's signal in the light
 import { openCloseup, CLOSEUP_W2 } from '../closeup613.js';   // (CLOSEUP-613 wave 2: the three cooling valves enlarged; ?closeup613w2=old: a prompt each)
 import { paintWheel, CTRL_W1 } from '../closeup613w1.js';
 import '../closeup613w2.js';
-import { FLOW1512 } from '../hint613.js';   // (FLOW-1512, FLOW-613 wave 7: the deep rooms' and the last act's Hints; ?flow1512=old)
+import { FLOW1512, FLOW1612 } from '../hint613.js';   // (FLOW-1512, FLOW-613 wave 7: the deep rooms' and the last act's Hints; ?flow1512=old; FLOW-1612: the valves' line)
 
 const ROOMS = { 'c3-shaft': 'c3shaft', 'c3-deep': 'c3deep', 'c3-gallery': 'c3gallery', 'c3-sendell': 'c3sendell', 'c3-core': 'c3core' };
 const CIRCUIT = { A: true, B: false, C: true }; // the diagram: A and C to the exchanger, B to the drain
@@ -644,7 +644,7 @@ export class Chapter3 extends ChapterBase {
     if (!f.c3_started) return '';
     if (f.c3_sendell) return this.goal('c3_obj_core');
     if (f.c3_cooled) return this.goal(room === 'c3gallery' ? 'c3_obj_gallery' : 'c3_obj_deeper');
-    if (room === 'c3deep') return this.goal('c3_obj_cool') + this.sub(!!f.c3_diagram, 'c3_sub_diagram') + this.sub(!!f.c3_ladder, 'c3_sub_up');
+    if (room === 'c3deep') return this.goal('c3_obj_cool') + this.sub(!!f.c3_diagram, 'c3_sub_diagram') + this.sub(!!f.c3_ladder, 'c3_sub_up') + (FLOW1612 && f.c3_ladder ? this.sub(false, 'f1612_c3_sub_valves') : '');   // (FLOW-1612: the valves, the step the Hint names)
     return this.goal('c3_obj_shaft');
   }
   journal() {
