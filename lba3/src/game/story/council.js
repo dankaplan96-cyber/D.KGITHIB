@@ -201,9 +201,9 @@ export class Council extends ChapterBase {
         const g = this.game, first = this.millsFree() === 0;
         f['c9_free_' + m.id] = true; m.setSpinning(true);
         g.audio.play('chest'); g.particles.burst(m.brake.x, m.brake.y, m.brake.z, '#ffe8a0', 16, 3);
-        // (PLACES-164 §6: no box after each hit; Dusa's sack on the old mill, dust off the others' sails; the count as
-        //  chapter 3 shows it. ?places164=old: the hero's line in a box)
-        if (PLACES164) { g.hud.toast('c2_toast_free', { n: this.millsFree() }); this.story.zlife?.mw?.released(m, first); g.updateObjective(); g.save(false); return true; }
+        // (PLACES-164 §6: no box after each hit; Dusa's sack on the old mill, dust off the others' sails; the objective's
+        //  row counts them. ?places164=old: the hero's line in a box)
+        if (PLACES164) { this.story.zlife?.mw?.released(m, first); g.updateObjective(); g.save(false); return true; }
         this.chain([['hero', 'c9_mill_free']], () => { g.updateObjective(); g.save(false); });
         return true;
       }

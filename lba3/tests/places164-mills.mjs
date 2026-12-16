@@ -25,7 +25,7 @@ const helpers = () => ev(() => {
     mw() { const W = G.story.zlife.mw, P = W.P, n = T.npc('zm_dusa'), Z = G.rooms.zeelich, F = W.frame(), foot = W.at(4.45, 4.75), cw = P && new THREE_V(P.C), sk = P && new THREE_V(P.S);
       return { st: W.state(), mode: P?.mode, sack: !!P?.S.visible, sackR: sk ? +Math.hypot(sk.x - F.x, sk.z - F.z).toFixed(2) : null, sackY: sk ? +(sk.y - F.y).toFixed(2) : null,
         cartFoot: cw ? +Math.hypot(cw.x - foot.x, cw.z - foot.z).toFixed(2) : null, here: !!n?.present, anim: n?.forceAnim ?? null, pinY: n?.pinY != null ? +(n.pinY - F.y).toFixed(2) : null,
-        free: !!n && !G.physics.blockedAt(n.pos.x, n.pos.z, n.pos.y + 0.3, 0.3), log: W.log.slice(-3), remark: G.remarks?.cur?.text ?? null, state: G.state, spin: Z.mills.map((m) => m.spinning).join(',') }; },
+        free: !!n && !G.physics.blockedAt(n.pos.x, n.pos.z, n.pos.y + 0.3, 0.3), seen: [n && n.pos.clone().setY(n.pos.y + 1.0), cw && n.pos.clone().set(cw.x, cw.y + 0.6, cw.z)].map((v) => { if (!v) return false; v.project(G.camera); return v.z < 1 && Math.abs(v.x) < 1 && Math.abs(v.y) < 1; }), log: W.log.slice(-3), remark: G.remarks?.cur?.text ?? null, state: G.state, spin: Z.mills.map((m) => m.spinning).join(',') }; },
   };
   window.THREE_V = function (o) { o.updateMatrixWorld(true); const e = o.matrixWorld.elements; return { x: e[12], y: e[13], z: e[14] }; };
 });
@@ -48,6 +48,15 @@ const a = await ev(() => {
 check('chapter 3: the belt runs and Dusa stands at her cart on the hoist\'s landing', a.run.st === 'work' && a.run.here && a.run.moved && a.run.cartFoot < 0.2 && a.run.free, a.run);
 check('braked by a throw: the sack hangs over the belt\'s lip, she sits on the chair under the awning', a.t.ok && a.brk.st === 'sit' && a.brk.mode === 'hang' && a.brk.sack && a.brk.sackR > 4.2 && a.brk.anim === 'sit' && a.brk.pinY > 0.1 && a.brk.pinY < 0.6, a);
 
+// ---- save → Continue with hers braked: she is still on the chair, the sack still over the lip
+await ev(() => game.save(false));
+await open(page, '?nocine');
+await menu(page, 'continue');
+await helpers();
+const l = await ev(() => { const G = game; G.step(0.5); T.talkAll(); const F = G.story.zlife.mw.frame(); T.tp(F.x - 6, F.z + 3); for (let i = 0; i < 40; i++) G.step(0.05);
+  let groups = 0; G.rooms.zeelich.group.traverse((o) => { if (o.name === 'zm_millwork') groups++; }); return { key: G.flags.chapterKey, ...T.mw(), groups, dusa: G.npcs.filter((x) => x.def.id === 'zm_dusa').length }; });
+check('save → Continue: she is on the chair, the sack over the lip; one set of props, one Dusa', l.key === 'zeelich' && l.st === 'sit' && l.anim === 'sit' && l.pinY > 0.1 && l.pinY < 0.6 && l.mode === 'hang' && l.groups === 1 && l.dusa === 1, l);
+
 // ---- the shield open: she waits at the cart; hers let go first
 const b = await ev(() => {
   const G = game, m = G.rooms.zeelich.mills[0]; T.talkAll();
@@ -59,6 +68,7 @@ const b = await ev(() => {
 });
 check('the shield open: she stands at the cart, the sack still hanging', b.wait.st === 'wait' && b.wait.here && b.wait.anim !== 'sit' && b.wait.mode === 'hang', b.wait);
 check('hers let go first: the sack drops on the cart, "Could\'ve warned me." over her head; no box after the hit', b.t.ok && !b.t.box && b.after.log.some((l) => l.said === 'mw_warned') && b.after.st === 'work' && !b.said.some((s) => /springs loose/.test(s)), b);
+check('seen from where he threw: her head and the cart inside the frame (a projection, not occlusion)', b.after.seen.every(Boolean), b.after.seen);
 
 // ---- the council, east let go in chapter 3 (and hers not): hers is not the first; south's dust, no words
 const c = await ev(() => {
