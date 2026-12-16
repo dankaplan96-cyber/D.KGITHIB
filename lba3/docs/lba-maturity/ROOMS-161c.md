@@ -155,3 +155,25 @@ its looks and its person answer, every door out and back in, old saves made in t
 - Twelve years later: one shelf of jars holds the Mosquibees' honey from Zeelich, the prescriptions hang on a board.
 - Kept: the pharmacist (shop opens on talk) and her three stops (PHARMACY161), the door outside.
 
+## bazoo: Mr Bazoo's shop (LBA2 scene 14), by the harbour path
+
+| | ours before | ours now | LBA2 S14 (wall to wall) |
+|---|---|---|---|
+| floor | 10.5 x 7.5 m | 12.2 x 8.7 m | 12.2 x 8.7 m |
+
+- Size: pass. 12.2 x 8.7 m, 3.6 m high.
+- Not empty: pass. The L counter (till, holomap, ledger, bell, receipts, a basket of fruit, the two bauble trees),
+  a goods shelf and a crate inside it, six display tables with their goods (the rabbit and the figure, vases, fruit and
+  candle, the green bottle, the Zeelich jars and lamp), four wall shelves of goods, the planter with the great plant,
+  the darts board, the price board, the radiator, the clock, the rug, two barrels, a crate of goods, parcels, sacks, a
+  crate with a basket, a sack, a striped cloth; Miss Bloop's case and bust with the tunic on its frame.
+- Like the plan: pass. S14's counter as an L: its long arm north-south (plan x 6.1-7.8, z 3.5-7), the short arm along
+  the front with the cash register; Mr Bazoo inside it (plan (4.5, 4.1)); the holomap on it (plan (7.4, 6.2)); the
+  flower pot in the north-west corner (planter), the darts on the back wall (plan (4, 1.3)), the two raised bands along
+  the back wall (the tables and shelves), the raised blocks in the south-east (stock), the door in the west wall's south
+  end (plan z 7-8) where it was.
+- Ways in and out: pass. One door, west: out to the harbour path by the museum's door and back, both walked in the test.
+- Twelve years later: Zeelich goods have a table of their own; Miss Bloop rents the corner by the door for the Hero's
+  museum (NPCS-179), her tunic now hung on an open frame (it hung on nothing over the rim before).
+- Kept: Mr Bazoo (shop opens on talk), Pell and Miss Bloop with all their stops (BAZOO161), BLOOP's case and bust at
+  their old spots (npcs179world.js unchanged), the door outside.

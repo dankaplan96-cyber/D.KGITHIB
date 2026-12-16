@@ -85,7 +85,7 @@ import { APRON } from './spaceport.js';
 import { SCHOOL_ROOM, UPPER_ROOM, BENCH_SEAT, PRACTICE_ROOM } from './storylife.js';
 import { CSCHOOL_PLAN } from './cschool.js';   // (CITADEL-72)
 import { ROOMS161 } from './rooms161.js';
-import { TICKET161, CSCHOOL161, PHARMACY161 } from './rooms161c.js';   // (ROOMS-161c)
+import { TICKET161, CSCHOOL161, PHARMACY161, BAZOO161 } from './rooms161c.js';   // (ROOMS-161c)
 import { C72 } from './citadel72.js';
 import { VRELL612, PADRING612 } from './sweep612.js';   // (SUITE-SWEEP-612: Vrell asks at the counter off the spot Twinsen uses it from)
 import { OTRBAR_ROOM, OTRHOTEL_ROOM } from './islandlife.js';
@@ -139,7 +139,7 @@ const by = (c, dx, dz) => [c.x + dx, c.z + dz];
 const hall = (P, y = 0) => ({ x0: -P.W / 2, x1: P.W / 2, z0: -P.D / 2, z1: P.D / 2, y });   // (a room's whole floor)
 
 // (ROOMS-161c: the shop, the ticket office, the pharmacy and the school at LBA2's size, rooms161c.js: their plans)
-const TV = TAVERN_PLAN, BA = BAZOO_PLAN, TK = ROOMS161 ? TICKET161 : TICKET_PLAN, PH = ROOMS161 ? PHARMACY161 : PHARMACY_PLAN, NB = NBRHOUSE_PLAN, NL = NELLHOUSE_PLAN, BG = BAGGAGE_PLAN;
+const TV = TAVERN_PLAN, BA = ROOMS161 ? BAZOO161 : BAZOO_PLAN, TK = ROOMS161 ? TICKET161 : TICKET_PLAN, PH = ROOMS161 ? PHARMACY161 : PHARMACY_PLAN, NB = NBRHOUSE_PLAN, NL = NELLHOUSE_PLAN, BG = BAGGAGE_PLAN;
 // the tavern: the tables (TV.tables) with their chairs (TV.chairs: in front, behind, left, right of each)
 const tvChair = (t, c) => ({ x: TV.tables[t][0] + TV.chairs[c][0], z: TV.tables[t][1] + TV.chairs[c][1], a: TV.chairs[c][2] });
 const tvStool = TV.stools.reduce((b, s) => (Math.abs(s.z - TV.luc.z) < Math.abs(b.z - TV.luc.z) ? s : b));   // (the bar stool across from Luc)
