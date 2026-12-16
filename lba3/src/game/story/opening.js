@@ -1722,11 +1722,11 @@ export function playOpening(story, cut = openingCut()) {
     const nbF = nb;
     // (NBTIME-1612, the user: "Arthur's reading in the opening is cut at the end of the sentence": the v4 dub's lines are
     //  longer than the room they were timed for (op_nb_1's words to 5.3 s, op_nb_2's to 4.4 s), and a line's start cuts
-    //  the one before it. Each now starts as the last one's words end, at 1.06x so the three still end by the cold open
-    //  (12.5 s), and its subtitle stays up while it's said. ?nbtime=old: the old times)
+    //  the one before it. Each now starts as the last one's words end, at 1.1x so the three end before the cold open
+    //  (12.0 s), and its subtitle stays up while it's said. ?nbtime=old: the old times)
     if (NBTIME) {
-      const nbR = (tt, key, d) => { nbF(tt, key, d); subs[subs.length - 1].rate = 1.06; };
-      nbR(0.3, 'op_nb_1', 5.1); nbR(5.5, 'op_nb_2', 4.2); nbR(9.85, 'op_nb_4', 2.6);
+      const nbR = (tt, key, d) => { nbF(tt, key, d); subs[subs.length - 1].rate = 1.1; };
+      nbR(0.25, 'op_nb_1', 4.9); nbR(5.25, 'op_nb_2', 4.0); nbR(9.4, 'op_nb_4', 2.45);   // (words end 5.09, 9.24, 11.94; all off by 12.0: the cold open is wordless)
     } else { nbF(0.4, 'op_nb_1', 4.25); nbF(4.7, 'op_nb_2', 3.85); nbF(8.75, 'op_nb_4', 2.75); }
     nb(113.55, 'op_nb_end', 2.15);   // (its voice must end by the cut to the ball, 116.05 s: about 2.4 s at most)
     if (Math.abs(113.55 - (CK.CLOSE_AT + 0.55)) > 1e-6) console.warn('opening: the close line is off its close', CK.CLOSE_AT);
