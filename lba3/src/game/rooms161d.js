@@ -24,7 +24,7 @@ import { MAT, rbox, plane, cyl, sphere, torus, lathe, canvasTex, table, chair, a
   bookStack, chest, pottedPlant, coatStand, bench, papers, ledger, sideTable, crate, toolBoard, potStove } from './props.js';
 import * as PR from './props.js';
 import { stepMat } from '../engine/textures.js';
-import { RoomBuilder } from './interiors.js';
+import { RoomBuilder, glowSprite } from './interiors.js';
 import { basket, hanging, shelfGoods, sack, goodsShelf, boxStack } from './roomdress.js';
 
 export const R161D = {
@@ -688,5 +688,194 @@ export function buildCellar161(scene, physics, K) {
   // ---- the lights
   B.light('#ffd8a0', 5, 12, -4.5, 2.2, -6.4); B.light('#ffd8a0', 4.5, 11, 3.6, 2.2, -6.6); B.light('#ffcf90', 4.5, 11, -3.6, 2.1, 1.5); B.light('#ffcf90', 4, 10, -3.6, 2.1, 6.6);
   R.spots161 = P.spots;
+  return B.finish();
+}
+
+// ================================================================ the wizard's tent (S21): Bersimon's
+// plan → ours: x = plan x − 8.3, z = plan z − 7.9. S21 is a stone hall (plan x 0.9–15.7, z 0.9–14.9 to the walls'
+// outsides) with its way in down a long passage on the south (plan z 14.9–23.5). Far walls north and west (full); the
+// passage's sides low (they never hide Twinsen); rims on the south and the east. Inside, as S21: the hearth and its
+// pot in the north-west, Bersimon by it, the diploma and the gate on the west wall, the long table in the middle-west,
+// the raised weather table east of it, the way to the sewers in the north (our trapdoor), a cabinet in the south-west.
+// wizards.js's own pieces handed over (`K`: its star plaque)
+export const WTENT161 = (() => {
+  const HX = 7.4, HZ = 7.0, CX0 = 1.8, CX1 = 4.4, CZ1 = 15.6;   // (the hall's half sizes; the passage x CX0…CX1, to z CZ1)
+  return { HX, HZ, CX0, CX1, CZ1, W: 2 * HX, D: CZ1 + HZ,
+    trap: { x: 0.45, z: -5.6, s: 0.95 }, bersimon: { x: -2.1, z: -4.3, a: 0.6 },
+    dais: { x0: -1.3, x1: 4.7, z0: -3.5, z1: 0.3, h: 0.3 }, hearth: { x: -5.6, z: -5.9 } };
+})();
+export function buildTent161(scene, physics, K) {
+  const P = WTENT161, { HX, HZ, CX0, CX1, CZ1 } = P, H = 4.6, t = 0.55, E = 0.01;
+  const B = new RoomBuilder(scene, physics, 'wtent', K.at.x, K.at.z), R = B.room, k = B.k;
+  R.view = 14; R.follow = 0.75; R.music = 'school';
+  const stone = MAT.stone('grey', 2), rough = MAT.rubble('grey'), floor = MAT.planks('honey'), iron = MAT.iron(), brass = MAT.brass(), dark = MAT.wood('dark');
+  // ---- the hall and its passage: floors, slab, the two far walls, the low passage walls, the rims
+  const parts = [[-HX, -HZ, HX, HZ], [CX0, HZ, CX1, CZ1]];
+  (R.bounds ??= []);
+  for (const [x0, z0, x1, z1] of parts) {
+    R.bounds.push({ x0: B.cx + x0, x1: B.cx + x1, z0: B.cz + z0, z1: B.cz + z1 });
+    k.add(new THREE.BoxGeometry(x1 - x0, 0.1, z1 - z0), floor, (x0 + x1) / 2, -0.05, (z0 + z1) / 2);
+    B.col((x0 + x1) / 2, (z0 + z1) / 2, (x1 - x0) / 2, (z1 - z0) / 2, 0, { seeThrough: true, bottom: -1 });
+  }
+  for (const [x0, z0, x1, z1] of [[-HX - t, -HZ - t, HX + t, HZ + t], [CX0 - 0.4, HZ + t, CX1 + 0.4, CZ1 + 0.4]]) k.add(new THREE.BoxGeometry(x1 - x0, 0.7, z1 - z0), rough, (x0 + x1) / 2, -0.45, (z0 + z1) / 2);
+  const o = { H, t, body: stone, low: rough, dado: 1.0, rail: brass, cap: iron, beam: iron };
+  B.W = 2 * HX; B.D = 2 * HZ; B.H = H; B.t = t;
+  k.at(-HX - t, 0, -HZ, 0, () => B.wallRun(2 * HX + 2 * t - E, o, [], t, t - E, -1));
+  k.at(-HX, 0, HZ + t - E, Math.PI / 2, () => B.wallRun(2 * HZ + t - E, o, [], t - E, 0, 1));
+  B.col(0, -HZ - t / 2, HX + t, t / 2, H); B.col(-HX - t / 2, 0, t / 2, HZ + t, H);
+  const rh = 0.5;
+  const low = (x0, z0, x1, z1, h, lift = 0) => {
+    const w = x1 - x0, d = z1 - z0;
+    k.add(new THREE.BoxGeometry(w, h, d), rough, (x0 + x1) / 2, h / 2, (z0 + z1) / 2);
+    k.add(rbox(w + 0.1, 0.12, d + 0.1, 0.055), MAT.stone('grey', 1.2), (x0 + x1) / 2, h + 0.04 + lift, (z0 + z1) / 2);
+    B.col((x0 + x1) / 2, (z0 + z1) / 2, w / 2, d / 2, H);
+  };
+  low(-HX - t, HZ, CX0 - 0.4, HZ + t, rh);            // the hall's south rim, west of the passage
+  low(CX1 + 0.4, HZ, HX + t, HZ + t, rh);             // … east of it
+  low(HX, -HZ, HX + t, HZ, rh, 0.006);                // the hall's east rim
+  low(CX0 - 0.4, HZ, CX0, CZ1, 1.1, 0.006);           // the passage's sides: low walls, capped
+  low(CX1, HZ, CX1 + 0.4, CZ1, 1.1, 0.006);
+  const DW = 1.6, DX = (CX0 + CX1) / 2;
+  low(CX0 - 0.4, CZ1, DX - DW / 2, CZ1 + 0.4, rh);    // the passage's end, the door between
+  low(DX + DW / 2, CZ1, CX1 + 0.4, CZ1 + 0.4, rh);
+  for (const s2 of [-1, 1]) { k.add(rbox(0.3, 0.95, 0.5, 0.04), rough, DX + s2 * (DW / 2 + 0.15), 0.475, CZ1 + 0.2); k.add(rbox(0.38, 0.08, 0.58, 0.03), brass, DX + s2 * (DW / 2 + 0.15), 0.99, CZ1 + 0.2); }
+  k.add(rbox(DW, 0.04, 0.4, 0.01), MAT.stone('grey', 1.2), DX, 0.02, CZ1 + 0.2);
+  R.exits.push({ x: B.cx + DX, z: B.cz + CZ1 - 0.35, r: 0.85, to: 'wtent-out' });
+  R.spawn = { x: B.cx + DX, z: B.cz + CZ1 - 1.6, a: Math.PI };
+  // the passage: a runner, lamps on its low walls
+  k.at(DX, 0.012, (HZ + CZ1) / 2 + 0.3, 0, () => rug(k, 1.5, CZ1 - HZ - 1.4, ['#7a2a2a', '#c8a050', '#2a3a6a', '#e8d8b0', '#3a1a14'], 13));
+  const plq = MAT.map(K.starPlaque(), 0.6, { transparent: true });
+  for (const z of [HZ + 2.2, HZ + 5.2, HZ + 8.0]) for (const [x, ry] of [[CX0 - 0.2, Math.PI / 2], [CX1 + 0.2, -Math.PI / 2]]) {
+    k.add(cyl(0.08, 0.1, 0.1, 8), iron, x, 1.2, z); k.add(cyl(0.03, 0.03, 0.4, 6), iron, x, 1.45, z);
+    k.add(sphere(0.11, 10, 8), MAT.glow('#ffd890', '#ffb050', 1.4), x, 1.72, z);
+  }
+  // ---- the hearth in the north-west (S21's pot): a stone platform, the great teal cauldron over its fire, a sparkle
+  const Hh = P.hearth;
+  k.add(rbox(2.6, 0.5, 2.0, 0.05), rough, Hh.x, 0.25, Hh.z); B.col(Hh.x, Hh.z, 1.3, 1.0, 0.5, { stair: true });
+  k.add(rbox(2.8, 0.1, 2.2, 0.04), iron, Hh.x, 0.52, Hh.z);
+  k.add(rbox(2.4, 1.2, 0.5, 0.05), stone, Hh.x, 0.6, -HZ + 0.25); B.col(Hh.x, -HZ + 0.25, 1.2, 0.25, 1.2, { block: true });
+  k.add(rbox(1.0, 0.25, 0.7, 0.03), rough, Hh.x + 1.7, 0.125, Hh.z + 0.6); B.col(Hh.x + 1.7, Hh.z + 0.6, 0.5, 0.35, 0.25, { stair: true });   // (its step)
+  const caul = lathe([[0.001, 0], [0.42, 0.04], [0.68, 0.3], [0.74, 0.62], [0.66, 0.9], [0.7, 0.96], [0.6, 0.98]], 16);
+  k.add(caul, MAT.flat('#2a6a72', 0.5, { metalness: 0.3 }), Hh.x, 0.62, Hh.z + 0.1);
+  k.add(new THREE.CircleGeometry(0.6, 18).rotateX(-Math.PI / 2), MAT.glow('#7ff0e0', '#30c0b0', 1.4), Hh.x, 1.56, Hh.z + 0.1);
+  for (let i = 0; i < 3; i++) k.add(cyl(0.06, 0.06, 0.9, 6), dark, Hh.x + (i - 1) * 0.35, 0.56, Hh.z + 0.1 + (i % 2 ? 0.2 : -0.2), 0, { rz: Math.PI / 2 });
+  const fire = B.light('#ff9a4a', 3, 4, Hh.x, 0.8, Hh.z + 0.1);
+  const sparkle = glowSprite('#bff8ff', 0.9, 0.6); B.group.add(sparkle); sparkle.position.set(Hh.x, 1.9, Hh.z + 0.1);
+  B.ccol(Hh.x, Hh.z + 0.1, 0.75, 1.6, { noStand: true });
+  R.updaters.push((dt, tt) => { sparkle.material.opacity = 0.4 + Math.sin(tt * 3) * 0.2; sparkle.position.y = 1.85 + Math.sin(tt * 1.7) * 0.12; if (fire) fire.intensity = 2.6 + Math.sin(tt * 9) * 0.4 + Math.sin(tt * 13) * 0.3; });
+  // a rack of ladles and herbs drying over it on the wall; logs stacked by it
+  k.add(rbox(2.0, 0.08, 0.1, 0.02), dark, Hh.x, 2.35, -HZ + 0.06);
+  for (let i = 0; i < 6; i++) { const x = Hh.x - 0.85 + i * 0.34; k.add(cyl(0.008, 0.008, 0.3, 4), MAT.cloth('#c8b890', '#8a7a58'), x, 2.17, -HZ + 0.1); k.add(new THREE.ConeGeometry(0.07, 0.28, 6), MAT.flat(['#6a8a4a', '#8a7a3a', '#5a7a5a'][i % 3], 0.9), x, 1.92, -HZ + 0.1, 0, { rx: Math.PI }); }
+  B.put(-HX + 0.45, Hh.z + 1.6, 0, (kk) => { for (let r = 0; r < 3; r++) for (let i = 0; i < 4 - r; i++) kk.add(cyl(0.09, 0.09, 0.7, 8), MAT.wood('honey'), 0, 0.09 + r * 0.16, -0.27 + i * 0.18 + r * 0.09, 0, { rz: Math.PI / 2 }); return { hw: 0.36, hd: 0.4, top: 0.5 }; });
+  // ---- the west wall: Bersimon's diploma (S21's bersimon_diplo), the gate (S21's Gate): his weather instruments on lit
+  //      shelves in a niche behind iron bars; a star plaque
+  k.at(-HX + 0.02, 2.0, -1.8, Math.PI / 2, () => frame(k, 1.0, 0.75, pic(1.0, 0.75, (x, w, h) => {
+    x.fillStyle = '#efe2c0'; x.fillRect(0, 0, w, h); x.strokeStyle = '#a8802a'; x.lineWidth = 4; x.strokeRect(8, 8, w - 16, h - 16);
+    x.fillStyle = '#6a4a2a'; x.font = 'bold 18px serif'; x.textAlign = 'center'; x.fillText('WEATHER', w / 2, h * 0.32); x.font = '12px serif'; x.fillText('MAGISTER', w / 2, h * 0.46);
+    for (let r = 0; r < 3; r++) x.fillRect(w * 0.22, h * 0.56 + r * 8, w * 0.56, 2);
+    x.fillStyle = '#b03030'; x.beginPath(); x.arc(w * 0.78, h * 0.8, 12, 0, 7); x.fill();
+  }), { mat: brass }));
+  { const gz = 0.4, gw = 2.0, gh = 2.3;
+    k.add(rbox(0.5, gh, gw, 0.03), MAT.paint('#2a2830', 0.9), -HX + 0.2, gh / 2, gz);          // (the niche's back, dark stone)
+    for (const y of [0.55, 1.25, 1.9]) k.add(rbox(0.36, 0.05, gw - 0.2, 0.01), MAT.wood('honey'), -HX + 0.3, y, gz);
+    const glowShelf = MAT.glow('#ffe2a8', '#ffb050', 0.5);
+    k.add(rbox(0.02, gh - 0.3, gw - 0.3, 0.005), glowShelf, -HX + 0.46, gh / 2, gz);
+    // the instruments: a brass barometer, a glass with a storm in it, a wind gauge's cups, a rain jar, a thermometer
+    k.add(cyl(0.12, 0.12, 0.04, 16), brass, -HX + 0.3, 0.75, gz - 0.55, 0, { rz: Math.PI / 2 });
+    k.add(sphere(0.12, 12, 10), MAT.flat('#a8c8e8', 0.2, { transparent: true, opacity: 0.6 }), -HX + 0.3, 0.7, gz + 0.1); k.add(sphere(0.06, 8, 6), MAT.flat('#4a5a6a', 0.9), -HX + 0.3, 0.7, gz + 0.1);
+    for (let i = 0; i < 3; i++) { const a = i * 2.09; k.add(sphere(0.04, 8, 6), brass, -HX + 0.3 + Math.sin(a) * 0.12, 1.45, gz + 0.5 + Math.cos(a) * 0.12); } k.add(cyl(0.01, 0.01, 0.2, 4), brass, -HX + 0.3, 1.37, gz + 0.5);
+    jar(k, -HX + 0.3, 1.28, gz - 0.4, 'jar', '#8ab8c8', 0.8); k.add(cyl(0.015, 0.015, 0.45, 6), MAT.flat('#e8eef2', 0.3), -HX + 0.3, 2.15, gz - 0.2); k.add(sphere(0.03, 6, 5), MAT.paint('#c0302a', 0.4), -HX + 0.3, 1.94, gz - 0.2);
+    jar(k, -HX + 0.3, 1.93, gz + 0.45, 'bottle', '#3a7a8a', 0.9);
+    for (let i = 0; i < 8; i++) k.add(cyl(0.02, 0.02, gh, 6), iron, -HX + 0.5, gh / 2, gz - gw / 2 + 0.12 + i * (gw - 0.24) / 7);
+    for (const y of [0.15, gh - 0.1]) k.add(rbox(0.06, 0.08, gw, 0.01), iron, -HX + 0.5, y, gz);
+    k.add(rbox(0.12, 0.3, gw + 0.3, 0.03), stone, -HX + 0.08, gh + 0.15, gz);
+    B.col(-HX + 0.27, gz, 0.27, gw / 2, gh); }
+  k.add(plane(1.0, 1.0), plq, -HX + 0.03, 2.4, 3.6, Math.PI / 2);
+  // ---- the north wall: the star plaques, the shelf of bottles (the giver), a scroll; the trapdoor before it (S21's
+  //      gap to the sewers) under its rug
+  k.add(plane(1.1, 1.1), plq, -2.2, 2.4, -HZ + 0.03);
+  k.add(plane(1.1, 1.1), plq, 6.0, 2.4, -HZ + 0.03);
+  k.add(rbox(2.4, 0.06, 0.3, 0.02), dark, 3.6, 1.9, -HZ + 0.18);
+  k.add(rbox(2.4, 0.06, 0.3, 0.02), dark, 3.6, 1.2, -HZ + 0.18);
+  for (let i = 0; i < 6; i++) { jar(k, 2.6 + i * 0.4, 1.93, -HZ + 0.18, i % 2 ? 'bottle' : 'jar', ['#3a7a8a', '#c8a050', '#7a4a8a', '#2a5a6a', '#8a5a3a', '#4a8a5a'][i], 0.8); jar(k, 2.7 + i * 0.38, 1.23, -HZ + 0.18, i % 2 ? 'jar' : 'bottle', ['#8a5a3a', '#3a7a8a', '#c8a050', '#7a4a8a', '#2a5a6a', '#c8a050'][i], 0.75); }
+  k.add(plane(0.8, 1.0), MAT.paper('#efe2c0', '#6a4a2a', 'star'), 3.6, 3.0, -HZ + 0.03);
+  B.giver('wt_shelf', 3.6, -HZ + 0.9, ['magic', 'magic', 'money'], 1, { r: 1.1 });
+  const TD = P.trap;
+  const rugG = new THREE.Group(); rugG.position.set(TD.x, 0.01, TD.z); rugG.rotation.y = 0.15; B.group.add(rugG);
+  { const rk = new PR.Kit(rugG); rug(rk, 2.0, 1.3, ['#c89a4a', '#3a2a1a', '#d8a040', '#f0d890', '#2a1a0a'], 7); rk.flush(); }
+  const rolled = new THREE.Mesh(cyl(0.11, 0.11, 1.3, 10), MAT.paint('#b08840', 0.9)); rolled.rotation.x = Math.PI / 2; rolled.position.set(TD.x + 0.85, 0.11, TD.z); rolled.visible = false; B.group.add(rolled);
+  const hole = new THREE.Mesh(plane(TD.s, TD.s), MAT.flat('#0c0a08', 1)); hole.rotation.x = -Math.PI / 2; hole.position.set(TD.x, 0.006, TD.z); hole.visible = false; B.group.add(hole);
+  const hatch = new THREE.Group(); hatch.position.set(TD.x, 0.004, TD.z - TD.s / 2); B.group.add(hatch);
+  { const hk = new PR.Kit(hatch); hk.add(rbox(TD.s, 0.05, TD.s, 0.01), MAT.planks('honey'), 0, 0.025, TD.s / 2); for (const z of [0.15, TD.s - 0.15]) hk.add(rbox(TD.s + 0.02, 0.03, 0.07, 0.005), iron, 0, 0.055, z); hk.add(cyl(0.05, 0.05, 0.02, 10), brass, 0, 0.06, TD.s - 0.3); hk.flush(); }
+  const trapExit = { x: B.cx + TD.x, z: B.cz + TD.z, r: 0.45, room: 'sewer' };
+  R.entries = { sewer: { x: B.cx + TD.x, z: B.cz + TD.z + 1.35, a: 0 } };
+  R.trap = { at: { x: B.cx + TD.x, z: B.cz + TD.z },
+    setOpen(b) { rugG.visible = !b; rolled.visible = b; hole.visible = b; hatch.rotation.x = b ? -1.9 : 0; const i = R.exits.indexOf(trapExit); if (b && i < 0) R.exits.push(trapExit); else if (!b && i >= 0) R.exits.splice(i, 1); } };
+  // ---- the raised weather table east of the middle (S21's dais with its Note and Pointer): a low stone dais, a round
+  //      table with a weather map of the islands, a brass orrery of clouds, his notes, a stool
+  const Dd = P.dais, dw = Dd.x1 - Dd.x0, dd = Dd.z1 - Dd.z0, dcx = (Dd.x0 + Dd.x1) / 2, dcz = (Dd.z0 + Dd.z1) / 2;
+  k.add(rbox(dw, Dd.h - 0.04, dd, 0.03), rough, dcx, (Dd.h - 0.04) / 2, dcz);
+  k.add(rbox(dw + 0.08, 0.06, dd + 0.08, 0.025), iron, dcx, Dd.h - 0.03, dcz);
+  B.col(dcx, dcz, dw / 2, dd / 2, Dd.h);
+  k.at(dcx, Dd.h + 0.005, dcz, 0, () => rug(k, dw - 0.8, dd - 0.8, ['#2a3a6a', '#c8a050', '#7a2a2a', '#e8d8b0', '#1a2440'], 21));
+  B.put(2.3, -1.6, 0, (kk) => {
+    kk.add(cyl(0.95, 0.95, 0.06, 24), dark, 0, 0.8, 0); kk.add(cyl(0.12, 0.2, 0.77, 10), dark, 0, 0.385, 0); kk.add(cyl(0.5, 0.55, 0.06, 14), dark, 0, 0.03, 0);
+    kk.add(new THREE.CircleGeometry(0.85, 28).rotateX(-Math.PI / 2), MAT.map(canvasTex(256, 256, (x, S) => {
+      x.fillStyle = '#d8e8f0'; x.fillRect(0, 0, S, S); x.fillStyle = '#8fb8d0'; x.beginPath(); x.arc(S / 2, S / 2, S / 2 - 6, 0, 7); x.fill();
+      x.fillStyle = '#d8c08a'; for (const [cx, cy, rx, ry] of [[90, 100, 34, 22], [170, 80, 22, 16], [150, 170, 30, 18], [80, 180, 16, 12]]) { x.beginPath(); x.ellipse(cx, cy, rx, ry, 0.4, 0, 7); x.fill(); }
+      x.strokeStyle = '#3a5a8a'; x.lineWidth = 2; for (let i = 0; i < 4; i++) { x.beginPath(); x.arc(S / 2 + 20, S / 2 - 10, 30 + i * 22, 0.4, 2.6); x.stroke(); }
+      x.fillStyle = '#f4f4f4'; for (const [cx, cy] of [[120, 120], [190, 130]]) { x.beginPath(); x.arc(cx, cy, 14, 0, 7); x.arc(cx + 14, cy + 4, 10, 0, 7); x.fill(); }
+    }), 0.7), 0, 0.835, 0);
+    kk.add(cyl(0.02, 0.02, 0.6, 6), brass, 0.4, 1.13, -0.3); kk.add(torus(0.22, 0.012, 5, 18), brass, 0.4, 1.4, -0.3, 0, { rx: 1.2 });
+    for (let i = 0; i < 3; i++) { const a = i * 2.1; kk.add(sphere(0.07, 8, 6), MAT.flat('#f4f4f4', 0.6), 0.4 + Math.cos(a) * 0.22, 1.4 + Math.sin(a) * 0.08, -0.3 + Math.sin(a) * 0.2); }
+    return { r: 0.95, top: 0.86 };
+  }, { y: Dd.h });
+  papers(k, 1.8, Dd.h + 0.86, -1.3, 3, 4);
+  B.put(3.4, -0.6, -0.8, (kk) => chair(kk, { pal: 'dark', cushion: '#2a3a6a' }), { y: Dd.h });
+  B.put(4.1, -3.0, 0, (kk) => { kk.add(rbox(0.9, 1.6, 0.45, 0.03), dark, 0, 0.8, 0); kk.add(rbox(0.8, 0.04, 0.4, 0.01), MAT.wood('honey'), 0, 0.6, 0.02); for (let i = 0; i < 4; i++) kk.add(cyl(0.05, 0.05, 0.4, 8), MAT.cloth('#efe2c0', '#d8c8a0'), -0.27 + i * 0.18, 0.67 + (i % 2) * 0.05, 0.1, 0, { rz: Math.PI / 2 }); return { hw: 0.45, hd: 0.23, top: 1.6 }; }, { y: Dd.h });
+  // ---- the long table (S21's table, north–south through the middle-west): bottles, bowls, candles, benches both sides
+  const TX = -2.2, TZ = 1.7;
+  B.put(TX, TZ, Math.PI / 2, (kk) => { table(kk, { w: 4.4, d: 1.15, pal: 'dark' }); return { hw: 2.2, hd: 0.58, top: 0.8 }; });
+  for (const s2 of [-1, 1]) B.put(TX + s2 * 1.05, TZ, Math.PI / 2, (kk) => { bench(kk, { w: 3.8, pal: 'dark' }); return { hw: 1.9, hd: 0.2, top: 0.45 }; });
+  k.at(TX, 0.8, TZ, Math.PI / 2, () => {
+    jar(k, -1.7, 0, -0.2, 'bottle', '#3a7a8a', 1.3); jar(k, -1.3, 0, 0.25, 'jar', '#c8a050'); jar(k, 1.5, 0, -0.15, 'bottle', '#2a5a6a', 1.1); jar(k, 1.85, 0, 0.2, 'jar', '#8a5a3a', 0.9);
+    plate(k, -0.6, 0, 0.2, 0, '#c89a6a', 0.14, false); plate(k, 0.05, 0, -0.25, 0, '#a07a5a', 0.13, false); plate(k, 0.7, 0, 0.25, 0, '#c89a6a', 0.11, false);
+    candle(k, -0.25, 0, -0.05); candle(k, 1.0, 0, 0.0); bookStack(k, 0.35, 0, 0.15, 3, 5);
+  });
+  // ---- the south-west cabinet (S21's block there) of his jars and books, a star chest; the iron candle stands
+  B.put(-5.2, HZ - 0.3, 0, (kk) => goodsShelf(kk, { w: 1.8, h: 2.0, d: 0.42, rows: 4, pal: 'dark', seed: 21 }));
+  B.put(-HX + 0.3, 5.6, Math.PI / 2, (kk) => bookcase(kk, { w: 1.1, h: 2.0, pal: 'dark', seed: 17 }));
+  B.put(-3.4, HZ - 0.4, 0, (kk) => chest(kk, { w: 1.0, d: 0.5, h: 0.48, pal: 'dark' }));
+  for (const [x, z] of [[-HX + 1.0, -2.8], [1.6, -HZ + 1.0], [-HX + 1.0, 2.6], [6.4, 3.2], [-0.4, 5.6], [6.4, -5.8]]) {
+    k.add(cyl(0.04, 0.05, 1.5, 6), iron, x, 0.75, z); k.add(cyl(0.18, 0.12, 0.08, 8), iron, x, 0.06, z); k.add(cyl(0.12, 0.08, 0.06, 8), iron, x, 1.5, z);
+    candle(k, x, 1.53, z); const sp = glowSprite('#ffd890', 0.7, 0.6); sp.position.set(x, 1.85, z); B.group.add(sp);
+    B.ccol(x, z, 0.2, 1.6, { noStand: true });
+  }
+  // the east side by the rim: a low bench of cushions under nothing (the rim is low), a globe on its stand, a basket
+  B.put(HX - 0.4, 4.6, -Math.PI / 2, (kk) => bench(kk, { w: 1.8, pal: 'dark' }));
+  for (const [z, c] of [[4.1, '#7a2a2a'], [4.6, '#2a3a6a'], [5.1, '#c8a050']]) k.add(rbox(0.32, 0.08, 0.42, 0.03), MAT.cloth(c, '#e8d8b0'), HX - 0.4, 0.49, z);
+  B.put(5.6, 1.6, 0, (kk) => { kk.add(cyl(0.2, 0.26, 0.06, 12), dark, 0, 0.03, 0); kk.add(cyl(0.03, 0.03, 0.8, 6), dark, 0, 0.45, 0); kk.add(torus(0.32, 0.015, 5, 20), brass, 0, 1.15, 0, 0, { rx: 0.4 }); kk.add(sphere(0.3, 18, 14), MAT.map(canvasTex(128, 64, (x, w, h) => { x.fillStyle = '#4a7aa8'; x.fillRect(0, 0, w, h); x.fillStyle = '#d8c08a'; for (let i = 0; i < 6; i++) { x.beginPath(); x.ellipse((i * 37) % w, 14 + (i * 19) % (h - 28), 10, 6, i, 0, 7); x.fill(); } }), 0.6), 0, 1.15, 0); return { r: 0.32, top: 1.45 }; });
+  B.put(HX - 0.5, -1.0, 0, (kk) => basket(kk, { r: 0.26, fill: '#6a8a4a' }));
+  // ---- twelve years on, his work: in the hall's south-east a rain-maker (a copper drum on legs, a funnel, a crank, a
+  //      small cloud over it that drifts and swells), a tub catching what it drips, a rug under it
+  k.at(4.4, 0.012, 4.4, 0.3, () => rug(k, 2.8, 2.4, ['#2a5a6a', '#e8d8b0', '#c8a050', '#1a3a4a', '#f2ead6'], 23));
+  B.put(4.3, 4.3, 0.3, (kk) => {
+    for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) kk.add(cyl(0.035, 0.045, 0.9, 6), iron, sx * 0.4, 0.45, sz * 0.4, 0, { rx: sz * 0.12, rz: -sx * 0.12 });
+    kk.add(cyl(0.48, 0.48, 0.8, 18), MAT.copper(), 0, 1.25, 0);
+    for (const y of [0.9, 1.6]) kk.add(torus(0.485, 0.03, 5, 22), brass, 0, y, 0, 0, { rx: Math.PI / 2 });
+    kk.add(lathe([[0.001, 0], [0.48, 0], [0.2, 0.35], [0.12, 0.5], [0.16, 0.6], [0.001, 0.6]], 16), brass, 0, 1.65, 0);
+    kk.add(cyl(0.03, 0.03, 0.5, 6), iron, 0.6, 1.25, 0, 0, { rz: Math.PI / 2 }); kk.add(rbox(0.06, 0.35, 0.06, 0.01), iron, 0.85, 1.1, 0); kk.add(cyl(0.04, 0.04, 0.16, 8), dark, 0.85, 0.92, 0.08, 0, { rx: Math.PI / 2 });
+    kk.add(cyl(0.07, 0.07, 0.06, 10), MAT.glow('#9fe8f0', '#30c0d0', 0.8), 0, 1.25, 0.48, 0, { rx: Math.PI / 2 });
+    kk.add(cyl(0.025, 0.025, 0.35, 6), brass, -0.35, 0.6, 0.35, 0, { rx: 0.6 });
+    kk.add(cyl(0.22, 0.18, 0.2, 14), dark, -0.5, 0.1, 0.55);
+    kk.add(new THREE.CircleGeometry(0.18, 14).rotateX(-Math.PI / 2), MAT.flat('#5a8aa8', 0.2), -0.5, 0.18, 0.55);
+    return { r: 0.6, top: 2.3 };
+  });
+  const cloud = new THREE.Group(); cloud.position.set(4.3, 2.75, 4.3); B.group.add(cloud);
+  { const cm = MAT.flat('#f2f4f6', 0.95); for (const [x, y, z, r] of [[0, 0, 0, 0.3], [0.28, -0.05, 0.05, 0.22], [-0.26, -0.04, -0.03, 0.24], [0.08, 0.14, -0.1, 0.2], [-0.1, -0.06, 0.2, 0.18]]) { const m = new THREE.Mesh(new THREE.SphereGeometry(r, 12, 10), cm); m.position.set(x, y, z); cloud.add(m); } }
+  R.updaters.push((dt, tt) => { cloud.position.y = 2.75 + Math.sin(tt * 0.7) * 0.08; cloud.rotation.y = tt * 0.15; const s3 = 1 + Math.sin(tt * 0.5) * 0.08; cloud.scale.set(s3, s3, s3); });
+  // ---- the lights
+  B.light('#ffd8a0', 4, 11, -3, 3.4, 1.5); B.light('#ffd8a0', 4, 11, 3.5, 3.4, -2.5); B.light('#ffd8a0', 3, 9, 3.1, 2.4, 11.0); B.light('#c8e8ff', 2, 9, -3.5, 3.2, -5);
+  R.npcSpots = { bersimon: { x: B.cx + P.bersimon.x, z: B.cz + P.bersimon.z, a: P.bersimon.a } };
   return B.finish();
 }

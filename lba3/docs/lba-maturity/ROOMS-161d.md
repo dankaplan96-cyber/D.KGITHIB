@@ -132,3 +132,54 @@ its person or puzzle answers, every door out and back in, old saves made in the 
   'crates'), the story's three places (R.spots161, read first by story/arsenal.js and story/kit2.js: the nook in the
   west wall, the coal chute's boards, the loose tile in the south-east corner), the stairs to the house. Built from
   regions.js (the cellar's builder is chosen there: rooms161d.js imports interiors.js).
+
+## wtent: the wizard's tent (LBA2 scene 21), Bersimon's
+
+| | ours before | ours now | LBA2 S21 (wall to wall) |
+|---|---|---|---|
+| floor | 13.0 x 9.5 m | hall 14.8 x 14.0 m and its passage 2.6 x 8.6 m: 14.8 x 22.6 m | 16.5 x 22.6 m |
+
+(S21's 16.5 m in REF-160 counts the light strip outside its east wall; its hall is 14.8 m to the walls' outsides.)
+
+- Size: pass. The hall 14.8 x 14.0 m, 4.6 m high, its passage 8.6 m long to the south as S21's.
+- Not empty: pass. The hearth platform with its step, the teal cauldron over the fire, its sparkle, herbs and ladles
+  drying over it, a log stack; Bersimon's diploma; the gate: his weather instruments (barometer, storm glass, wind
+  cups, rain jar, thermometer) on lit shelves behind iron bars; star plaques; the shelves of bottles (the giver) and
+  the star scroll; the trapdoor under its rug; the raised weather table (a round table painted with the islands'
+  weather, a brass cloud orrery, his notes, a chair, a cabinet of rolled charts) on a rug; the long table with
+  bottles, bowls, candles and books, benches both sides; the south-west cabinet of jars, a bookcase, a chest; six
+  iron candle stands; a bench of cushions, a globe, a basket; the rain-maker with its own small cloud over it; the
+  passage's runner and six lamps on its low walls.
+- Like the plan: pass. S21's hall and its long south passage; the pot in the north-west corner on its dark raised
+  block, Bersimon (WeatherWizard) beside it; bersimon_diplo and the Gate on the west wall; the table zone north-south
+  through the middle-west; the raised blocks east of the middle (TabataPusher, Note, Pointer1) the weather table on
+  its dais; S21's gap_to_sewers in the north the trapdoor; the block in the south-west the cabinet. Changed: the way
+  in is at the passage's south end (S21's entrance side), not S21's "to S17" door in the north wall (our sewers are
+  reached by the trapdoor there, as before); S21's Switch and gate_opener are not built (nothing for them to open).
+- Ways in and out: pass. The passage's door to the plateau and back (walked in the test); the trapdoor to the sewers
+  opens and shuts with the story (R.trap.setOpen; tested by setting it, not by walking down). The passage's sides are
+  1.1 m walls; near walls elsewhere are low rims.
+- Twelve years later: Bersimon kept the Weather Wizard's hall as it was and made it a workshop for his trade: the gate
+  holds his instruments now, the raised table carries a weather map of the islands, and in the south-east a copper
+  rain-maker keeps a small cloud of its own.
+- Kept: Bersimon (his spot by the hearth; prologue.js places him there; he answers), the trapdoor and the sewers' way
+  (R.trap, R.entries.sewer), the shelf giver ('wt_shelf'), the door out ('wtent-out').
+
+## Tests (this checkout, SERVE=1)
+
+- `tests/module-parse.mjs`: PASS (694 files).
+- `tests/rooms161d.mjs`: PASS, 40 checks (each room: in by its door, its size, walked around, its own pieces, its
+  person answers, every door out and back, two old saves; then the five old rooms under `?rooms161=old`).
+- Long suites that may be affected (not run here): interior-life.mjs (Hedda's and Wim's stops), desert-polish1.mjs,
+  desert-polish1-break.mjs, desert-polish4.mjs (the practice room, the pupil, the tallies), the arsenal and kit2 suites
+  (the cellar's nook, boards, tin), the sewers suites (the tent's trapdoor), lazyregions.mjs, door-sweep and
+  place-scan, home-cellar tests.
+
+## Weak (left)
+
+- nbrhouse/nellhouse: the wall lamps (nellhouse.js's) read as small white blobs; nellhouse's dinghy is a simple
+  half-shell.
+- schoolpractice: the five brass plates seen edge-on from the play camera read as thin sticks.
+- cellar: the rocking horse's rockers are thin; the story's nook draws its own dark opening on the west wall (its art,
+  unchanged).
+- wtent: the rain-maker's legs and crank are thin dark lines from far off.

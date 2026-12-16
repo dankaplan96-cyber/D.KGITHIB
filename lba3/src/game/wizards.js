@@ -28,7 +28,9 @@ import { NOTCH613 } from './notch613.js';   // (NOTCH-613: the star chest agains
 import { WEDGE613 } from './wedge613.js';   // (WEDGE-613: the hearth's back stone is solid)
 import { SCHOOLPIT613 } from './softlock613.js';
 import { DP1 } from './desertpolish1.js';   // (DESERT-POLISH-1: the School's entrance hall and practice room; ?desertpolish1=old)
-import { buildSchoolFoyer, buildSchoolPractice } from './schoolrooms.js';   // (SOFTLOCK-VK613: the School's pit closed off, and a way out of it)
+import { buildSchoolFoyer, buildSchoolPractice } from './schoolrooms.js';
+import { ROOMS161 } from './rooms161.js';
+import { buildTent161 } from './rooms161d.js';   // (ROOMS-161d: the tent's room at LBA2's size)   // (SOFTLOCK-VK613: the School's pit closed off, and a way out of it)
 
 // (the School's face stands at the original's place on Desert Island, WORLD-80 step 3: desertold.js builds it with the
 //  island; its door's spot is known before the island is built, so the story's door list has it from the start)
@@ -104,6 +106,8 @@ function buildTentOutside(scene, physics) {
 
 // ---------------------------------------------------------------- inside the tent
 function buildTentRoom(scene, physics) {
+  // (ROOMS-161d: LBA2's scene 21 at its size, rooms161d.js, with this room's star plaque; ?rooms161=old: the room below)
+  if (ROOMS161) return buildTent161(scene, physics, { at: TENT_IN, starPlaque });
   const B = new RoomBuilder(scene, physics, 'wtent', TENT_IN.x, TENT_IN.z);
   const R = B.room, k = B.k;
   const W = 13, D = 9.5, H = 4.6;

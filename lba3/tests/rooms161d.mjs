@@ -86,6 +86,20 @@ const ROOMS = [
       return o;
     },
     old: [[-1.8, 3.55], [0, 0]] },
+  // (the hall's width is S21's 14.8 m to its walls' outsides as drawn in REF-160's box; the 16.5 there counts the strip
+  //  outside its east wall)
+  { id: 'wtent', region: 'citadel', W: 14.8, D: 22.6, keeper: 'bersimon',
+    walk: [[3.1, 13.6], [3.1, 8.2], [-0.6, -2.8], [-6.4, -3.6], [-0.6, -4.3], [5.8, -6.2], [6.6, 6.2], [-6.2, 4.3], [-4.5, 1.0], [0.3, 4.0], [-5.6, -5.0]],
+    // (the trapdoor opens the way to the sewers and shuts it again; Bersimon's spot is free floor)
+    extra: () => {
+      const G = game, R = G.room, c = R.center, o = {};
+      R.trap.setOpen(true); o.trapOpens = R.exits.some((e) => e.room === 'sewer') && G.onRoomFloor(R, R.entries.sewer);
+      R.trap.setOpen(false); o.trapShuts = !R.exits.some((e) => e.room === 'sewer');
+      const b = R.npcSpots?.bersimon; o.bersimonSpot = !!b && G.onRoomFloor(R, b);
+      o.giver = R.givers.some((gv) => gv.id === 'wt_shelf');
+      return o;
+    },
+    old: [[-5, -2.95], [0.2, -2.15]] },
 ];
 
 const ONLY = process.env.ROOMS ? new Set(process.env.ROOMS.split(',')) : null;   // (ROOMS=a,b: only those)
@@ -117,7 +131,7 @@ await browser.close();
 // ---------------------------------------------------------------- ?rooms161=old
 ({ browser, page } = await launch());
 await boot('&rooms161=old');
-const OLD = { nbrhouse: [9.0, 10.25, 1], nellhouse: [9.0, 10.25, 1], schoolpractice: [10.0, 9.0, 1], cellar: [11.0, 9.0, 1] };
+const OLD = { nbrhouse: [9.0, 10.25, 1], nellhouse: [9.0, 10.25, 1], schoolpractice: [10.0, 9.0, 1], cellar: [11.0, 9.0, 1], wtent: [13.0, 9.5, 1] };
 for (const R of ROOMS) {
   if (ONLY && !ONLY.has(R.id)) continue;
   const r = await ev(([id, reg, via]) => { const e = RC.enter(id, reg, via); return { ...e, size: RC.size(), exits: game.room?.exits.length }; }, [R.id, R.region, R.via]);
