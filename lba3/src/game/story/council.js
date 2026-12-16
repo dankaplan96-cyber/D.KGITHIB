@@ -27,7 +27,7 @@ import { P207 } from '../puzzles207.js';   // (PUZZLES-207, ?puzzles207=1: Nara 
 import '../text/puzzles207.js';
 import { PX612 } from '../px612.js';   // (PX-612 #4: Baldino's line at the first hearing on his radio while he is away)
 import { CH1718 } from '../ch1718.js';
-import { FLOW613E, FLOW613F } from '../hint613.js';   // (FLOW-613 wave 6: a Hint for each stamp)   // (CH17-ENTRY: Amaru's line after the vote)
+import { FLOW613E, FLOW613F, FLOW1612 } from '../hint613.js';   // (FLOW-613 wave 6: a Hint for each stamp)   // (CH17-ENTRY: Amaru's line after the vote)
 const TUNNELS613 = typeof location === 'undefined' || !/[?&]tunnels613=old\b/.test(location.search);   // (DEADENDS-613 C9: only Citadel's tunnels can be visited; ?tunnels613=old: "on every island")
 
 export class Council extends ChapterBase {
@@ -389,6 +389,7 @@ export class Council extends ChapterBase {
   // braked one marked. ?flow613e=old: the generic Hint (the first open row)
   // (wave 6f: the rows' places are on Zeelich's street (atRoom), so the one he stands near is the one the Hint picks)
   hint() {
+    if (FLOW1612 && this.isCur()) { const th = this.thread.hint1612?.(); if (th) return th; }   // (FLOW-1612: the thread's steps, the archive's cabinet; cnline.js)
     const f = this.f, g = this.game, Z = this.Z, H = this.story.h613;
     if (!FLOW613F || !H || !Z || !this.isCur() || !f.c9_form || f.c9_clerk || this.stamps() >= 2 || this.thread.objective()) return null;
     const K = { k: g.hud?.key?.('interact') ?? 'E' }, at = (p) => (p && Number.isFinite(p.x) ? { x: p.x, z: p.z } : null), inZ = g.room?.id === 'zeelich';

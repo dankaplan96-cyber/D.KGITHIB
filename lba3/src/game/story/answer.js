@@ -29,7 +29,7 @@ import { t } from '../i18n.js';
 import { handTo, touch, standFor } from './reach.js';
 import '../text/answer.js';
 import { PX612 } from '../px612.js';   // (PX-612 #2: Zoé's signal in the lighthouse's one order)
-import { FLOW1512 } from '../hint613.js';   // (FLOW-1512, FLOW-613 wave 7: the last act's knocks seen on the cock and the lock)
+import { FLOW1512, FLOW1612 } from '../hint613.js';   // (FLOW-1512, FLOW-613 wave 7: the last act's knocks seen on the cock and the lock; FLOW-1612, wave 8: the shaft's and the deep room's objective lines)
 
 // the knocking under the shell: the shell's three, her two (softer), a rest
 export const ANSWER = { cycle: 3.6, three: [0, 0.25, 0.5], two: [1.25, 1.5], len: 0.18, lift: [1.75, 3.45] };
@@ -103,8 +103,11 @@ export class ShellThread {
   objective() {
     const f = this.f, ch = this.ch, r = this.room();
     if (this.shell()) {
-      if (r === 'c3shaft' && !f.c3_cooled && f.sh_bank !== 'past') return ch.goal('c3_obj_shaft') + ch.sub(!!f.sh_bank, 'sh_sub_bank');
-      if (r === 'c3deep' && !f.c3_cooled) return ch.goal('c3_obj_cool') + ch.sub(!!f.c3_diagram, 'c3_sub_diagram') + ch.sub(!!f.c3_ladder, 'c3_sub_up') + (f.c3_ladder ? ch.sub(!!f.sh_reply, 'sh_sub_steam') : '');
+      // (FLOW-1612: the crew's test receiver is optional, so it is not a line of the objective (rule K); the receiver still
+      //  answers a ball and Baldino still says so. The deep room's valves get their line once the steam is past, ahead of
+      //  the hall's relay, so the first open line is the step the Hint names)
+      if (r === 'c3shaft' && !f.c3_cooled && f.sh_bank !== 'past' && !FLOW1612) return ch.goal('c3_obj_shaft') + ch.sub(!!f.sh_bank, 'sh_sub_bank');
+      if (r === 'c3deep' && !f.c3_cooled) return ch.goal('c3_obj_cool') + ch.sub(!!f.c3_diagram, 'c3_sub_diagram') + ch.sub(!!f.c3_ladder, 'c3_sub_up') + (f.c3_ladder ? ch.sub(!!f.sh_reply, 'sh_sub_steam') : '') + (FLOW1612 && f.sh_reply ? ch.sub(false, 'f1612_c3_sub_valves') : '');
       return null;
     }
     if (this.act()) {

@@ -46,6 +46,7 @@ import { SEAT } from '../roomlife.js';
 import { stepWalk } from './zeelift.js';
 import '../text/ballastra.js';
 import { BPOLISH } from '../ballastra/bpolish.js';
+import { FLOW1612 } from '../hint613.js';   // (FLOW-613 wave 8: each chapter's own Hint for each step)
 
 const gold = '#ffcf4a';
 const NEED = [2, 1, 0];                 // the rig's basins: A Wenna's rafts high, B Corvin's wheel middle, C Mags's row low
@@ -309,6 +310,29 @@ export class Balances extends BlChapter {
     this.after(again ? 2.4 : 2.0, () => { for (let i = 0; i < 3; i++) R?.setLamp(i, 'off'); if (again) { this.run = { t: 0, n, done: false }; R?.setSluice(true); } });
   }
 
+  // FLOW-1612 (FLOW-613 wave 8; the owner's rule G): the House's four lines and the rig had the generic hint, a solution
+  // only while a timed nudge held (the turn; the bands, as a "set them to match" with no setting). Each step: a reason, the
+  // place (marked: the thing in the hall, else the House's door from the gardens), the action. The bands' solution names
+  // each basin's setting (its neighbour's need). ?flow1612=old
+  hint() {
+    const f = this.f, g = this.game, r = this.room();
+    if (!FLOW1612 || !this.isCur() || !this.inMine() || !f.bh_go) return null;
+    const K = { k: g.hud?.key?.('interact') ?? 'E' }, at = (p) => (p && Number.isFinite(p.x) ? { x: p.x, z: p.z } : null);
+    const row = (id, mark) => ({ id: 'bh:' + id, dir: 'f1612_bh_' + id + '_dir', place: 'f1612_bh_' + id + '_pl', sol: ['f1612_bh_' + id + '_sol', K], mark });
+    const GD = this.GD, hs = this.house(), inH = r === 'bl_house', door = r === 'bl_gardens' ? at(GD?.exits?.toHouse) : null;
+    if (!f.bh_fig) {
+      const id = !f.bh_fen1 ? 'fen' : !f.bh_book ? 'book' : !f.bh_bench ? 'bench' : 'show';
+      return row(id, inH ? at(id === 'book' ? hs?.book : id === 'bench' ? hs?.bench : hs?.fennick) : door);
+    }
+    const rig = r === 'bl_gardens';
+    if (!f.bh_rig1) return row('rig', rig ? at(this.npc('tessa')?.present ? this.npc('tessa').pos : GD?.stands?.tessa_rig) : null);
+    if (!f.bh_test) {
+      const wrong = [0, 1, 2].find((i) => this.band(i) !== NEED[i]);
+      return row('bands', rig ? at(wrong == null ? (this.npc('tessa')?.present ? this.npc('tessa').pos : GD?.stands?.tessa_rig) : GD?.spots?.['rigRange' + wrong]) : null);
+    }
+    return null;
+  }
+  get hintNudges() { return FLOW1612 ? ['bh_turn', 'bh_bands'] : []; }
   objective() {
     const f = this.f;
     if (!this.inMine() || !f.bh_started) return '';
@@ -742,6 +766,29 @@ export class Cradles extends BlChapter {
     return true;
   }
 
+  // FLOW-1612 (FLOW-613 wave 8; the owner's rule G): the hall's steps had the generic hint, and while the row warmed J-17 its
+  // id changed with the warmth in the headline (the Hint started again from nothing every second). One id per step: the
+  // hall, the card, the ledger, the plaque, Oren at the Rings, the ring, the lever alone, the bell (untie, ring), the hands
+  // (between Oren's strokes), Tessa. ?flow1612=old
+  hint() {
+    const f = this.f, g = this.game, r = this.room();
+    if (!FLOW1612 || !this.isCur() || !this.inMine() || !f.wk_started) return null;
+    const K = { k: g.hud?.key?.('interact') ?? 'E' }, at = (p) => (p && Number.isFinite(p.x) ? { x: p.x, z: p.z } : null);
+    const row = (id, mark) => ({ id: 'wk:' + id, dir: 'f1612_wk_' + id + '_dir', place: 'f1612_wk_' + id + '_pl', sol: ['f1612_wk_' + id + '_sol', K], mark });
+    const A = this.A, H = r === 'bl_cradles' ? ROOMS.cradles : null, door = r === 'bl_arches' ? at(A?.exits?.toCradles) : null;
+    if (this.rota && !this.rota.solo) return row('hands', at(H?.lever));
+    if (!f.wk_door) return row('hall', door);
+    if (!f.wk_ask) {
+      const id = !f.wk_card ? 'card' : !f.wk_ledger ? 'ledger' : !f.wk_bay2 ? 'bay2' : 'oren';
+      return row(id, H ? at({ card: H.card, ledger: H.ledger, bay2: H.plaque, oren: H.rings }[id]) : door);
+    }
+    if (!f.wk_solo) return row(f.wk_ring ? 'lever' : 'ring', H ? at(f.wk_ring ? H.lever : H.ring) : door);
+    if (!f.wk_rung) return row('bell', r === 'bl_arches' ? at(A?.spots?.bellPull) : null);
+    if (!f.wk_awake) return row('hands', H ? at(H.lever) : door);
+    if (!f.wk_done) { const n = this.npc('tessa'); return row('tessa', H && n?.present ? at(n.pos) : door); }
+    return null;
+  }
+  get hintNudges() { return FLOW1612 ? ['wk_card', 'wk_bell'] : []; }
   objective() {
     const f = this.f;
     if (!this.inMine() || !f.wk_started) return '';

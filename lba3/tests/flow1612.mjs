@@ -1,0 +1,267 @@
+// FLOW-1612 (FLOW-613 wave 8, docs/lba-maturity/FLOW-613.md section 8): the steps of chapters 7, 9, 10, 12 and 13 that
+// still had only the generic Hint (the objective's open step, a star, a solution only while a timed nudge held: the
+// owner's rule G) get their own three tiers; chapter 15's shaft no longer lists the crew's optional test receiver
+// (rule K) and the deep room's objective gets the valves' line the Hint already names; chapters 4, 5, 11 and 14 are
+// read by the same table.
+// Each state: a fresh set of flags (the first frame's, the campaign's flags up to that chapter, the step's), the
+// chapter jumped to by its key, the room entered by G.enterRoom (or the open air at a place), then the Hint as the
+// journal holds it (its id and keys) and the objective's first open line. TABLE=1 prints every row.
+// Run: SERVE=1 node tests/flow1612.mjs   (QS='&flow1612=old': the same states, as before)
+// Automated runtime only (SwiftShader): staged states, nobody has played them. SHOTS=1 writes before/after frames of the
+// journal to captures/flow-1612/old|new/.
+import { launch, open, checker } from './lib/boot.mjs';
+import { mkdirSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+const { check, done } = checker({ info: 'always' });
+const QS = process.env.QS || '';
+const OLD = /flow1612=old/.test(QS);
+const CAP = fileURLToPath(new URL('../captures/flow-1612/' + (OLD ? 'old/' : 'new/'), import.meta.url));
+if (process.env.SHOTS) mkdirSync(CAP, { recursive: true });
+const { browser, page } = await launch({ width: 1280, height: 720 });
+page.setDefaultTimeout(1800000);
+const errs = []; page.on('pageerror', (e) => errs.push(String(e.message || e)));
+const ev = (f, a) => page.evaluate(f, a);
+const pic = async (n) => { if (!process.env.SHOTS) return; await ev(() => game.renderer.render()); await page.screenshot({ path: CAP + n + '.jpg', type: 'jpeg', quality: 84, timeout: 180000 }); };
+await open(page, '?nocine' + QS);
+await page.click('[data-act="new"]');
+if (await page.evaluate(() => game.screen === 'confirmnew')) await page.click('#confirmnew [data-act="newyes"]');
+await page.waitForFunction(() => game.state === 'play' && game.room?.id === 'house', null, { timeout: 600000 });
+
+// the campaign's flags up to each chapter (as tests/camscene613w2.mjs stages the expanded campaign)
+const B = { c1_started: true, c1_water: true, c1_done: true, c1_plan: true, c2_shield: true, c2_mill_north: true, c2_mill_east: true, c2_mill_south: true,
+  c5_dallanOK: true, c5_relief: true, c5_vent: true, c6_up: true, c6_sword: true, c6_trip2: true, c6_thawed: true, c7_vent: true, c8_home: true, c8_gilbert: true, c8_mira: true, c8_fort: true, c8_depot: true, c8_pippa: true, c8_zoeDone: true, c8_done: true };
+const C9 = { c9_started: true, c9_form: true, c9_nara: true, c9_oku: true, c9_clerk: true, c9_heard: true, cn_v: 1 };
+const C9D = { ...C9, c9_plans: true, c9_vote: true, ml_2: true, ml_3: true, cn_closed: true, cn_kell: true, cn_log: true, cn_stop: true, cn_isoGot: true, cn_isoA: true, cn_isoB: true, cn_iso: true, cn_lane: true };
+const TH = { og_started: true, og_home: true, og_arrived: true, og_room: true, og_bleed: 3, og_steady: true, og_thanks: true, th_zoeGo: true, th_met: true, th_reg: true, th_cA: true, th_cC: true, th_cB: 2, th_b7: true,
+  th_zoeDone: true, th_fitted: true, th_band: 3, th_set: true, th_push: true, th_lever: true, th_vesk: true, th_done: true };
+const BL = { bl_cw: 1, bl_g1: 2, bl_g2: 1, bl_g3: 0, bl_silt: 3 }; for (const k of 'started arrived quHail quWeighed sign tessa1 crank hobb released n1 tessa2 seenArches maHail wenna1 gaugeU gaugeL gauges tapSeen tapShut bypassSeen bypass n2 n2seen float rafts2 plan compare chain chainSeen pawlSeen pawl spill dunn n3'.split(' ')) BL['bl_' + k] = true;
+const BH = { bh_band0: 2, bh_band1: 1, bh_band2: 0 }; for (const k of 'started go fen1 book bench oren crates def fig rig1 test done'.split(' ')) BH['bh_' + k] = true;
+const EXP = { exp: 1 };
+
+await ev(() => {
+  const G = game; G.testFreeze = true;
+  Object.assign(G.flags, { hasBall: true, wellSeen: true }); G.hero.hasBall = true;
+  G.exitRoom?.(G.world.houses[0].door, true); for (let i = 0; i < 20; i++) G.step(0.05);
+  window.F0 = { ...G.flags };
+  const strip = (s) => s.replace(/<[^>]*>/g, '').replace(/^[\s◆•·-]+/, '').trim();
+  window.U = {
+    // a state: the flags from scratch, the chapter by its key, the room (null: the open air; at: a place there)
+    stage(key, flags, room, at) {
+      const f = G.flags;
+      for (const k of Object.keys(f)) delete f[k];
+      Object.assign(f, window.F0, { prologueDone: true, intro: true, chapterKey: key, chapter: G.story.chapters.findIndex((c) => c.key === key) }, flags);
+      if (flags.exp) delete f.exp_base;
+      G.hero.hasBall = true; G.hero.hasSword = true; P.settle();
+      if (G.state === 'inventory') P.tap('KeyI', 0.2);
+      G.story.applyFlags(); G.step(0.2); P.settle();
+      if (room) { G.regions.ensure?.(room, 'test'); G.enterRoom(room, null, true, true); for (let i = 0; i < 10; i++) G.step(0.1); P.settle(); }
+      else if (G.room) { G.exitRoom?.(G.world.houses[0].door, true); for (let i = 0; i < 6; i++) G.step(0.1); P.settle(); }
+      G.story.cur?.applyRooms?.(); G.story.applyFlags(); Object.assign(f, flags); G.story.refreshCast?.();
+      if (at) { const h = G.hero; h.pos.set(at.x, G.physics.groundAt(at.x, at.z), at.z); h.reanchor = true; }
+      for (let i = 0; i < 6; i++) G.step(0.1); P.settle();
+      const H = G.story.h613; H.rowSel.clear(); H.rowStick.clear(); H.rowLv.clear(); H.id = null; H.lv = 0;
+      G.updateObjective(); G.step(0.1); P.settle();
+      return U.read();
+    },
+    // the objective's headline and first open line, and the Hint (its keys and mark)
+    read() {
+      const html = G.story.objective?.() || '', goal = strip((html.match(/<b>([\s\S]*?)<\/b>/) || [])[1] || '');
+      const spans = [...html.matchAll(/<span class="s( [^"]*)?">([\s\S]*?)<\/span>/g)], open = spans.find((m) => !/\bok\b/.test(m[1] || ''));
+      const H = G.story.h613; H.sync(); const h = H.h, k = (l) => (l == null ? null : [].concat(l)[0]);
+      return { cur: G.story.cur?.key, room: G.room?.id ?? null, goal, step: open ? strip(open[2]) : '', subs: spans.map((m) => (/\bok\b/.test(m[1] || '') ? '+' : '-') + strip(m[2])),
+        id: h?.id ?? null, dir: k(h?.dir), place: k(h?.place ?? h?.places), sol: k(h?.sol), mark: h?.mark ? [+h.mark.x.toFixed(1), +h.mark.z.toFixed(1)] : null,
+        // (the three tiers as the journal would print them: the level raised for the read only)
+        text: (() => { const lv = H.lv; H.lv = 3; const x = H.html().replace(/<\/li>/g, ' | ').replace(/<[^>]*>/g, ''); H.lv = lv; return x; })() };
+    },
+    // the journal by I and Tab; Space for the direction and the place; "Show solution" clicked; its lines
+    journal(keep) {
+      const lines = () => [...document.querySelectorAll('#inventory .h613 li')].map((e) => e.textContent);
+      P.settle(); P.tap('KeyI', 0.2); if (G.inventory.tab !== 'journal') P.tap('Tab', 0.2);
+      const out = { open: G.state === 'inventory' };
+      P.tap('Space', 0.2); out.l1 = lines(); P.tap('Space', 0.2); out.l2 = lines();
+      const sb = document.querySelector('#inventory .h613-sol'); out.solBtn = !!sb; sb?.click(); out.l3 = lines();
+      if (!keep) U.shut();
+      return out;
+    },
+    shut() { if (G.state === 'inventory') P.tap('KeyI', 0.2); P.settle(); G.step(0.1); },
+    run(s) { for (let i = 0; i < s * 20; i++) { G.step(0.05); if (G.state === 'dialog') P.settle(); } },
+  };
+});
+
+// ============================================================ the table: every staged step of the chapters read
+const C7 = { ...B, c7_vent: false, c7_started: true, rf_v: 1, ob_v: 1, ps_v: 1 };
+const C7K = { ...C7, rf_shut: true, rf_roof: true, c7_keeper: true };
+const C7S = { ...C7K, c7_ice: true, c7_lit: true, c7_sendell: true };
+const T10 = { ...B, ...C9D, ...EXP, og_started: true, og_home: true, og_arrived: true };
+const B12 = { ...B, ...C9D, ...TH, ...BL, ...EXP, bh_started: true, bh_go: true };
+const W13 = { ...B, ...C9D, ...TH, ...BL, ...BH, ...EXP, wk_started: true };
+const S15 = { c3_started: true, c3_deepSeen: true };
+const FORT = { x: -50 + 2.0 * Math.cos(0.3), z: -71 - 2.0 * Math.sin(0.3) };   // (near the fortress shelter's door)
+const ROWS = [
+  ['7 ridge', 'observatory', C7, 'hamalayi'],
+  ['7 shutter', 'observatory', { ...C7, rf_shut: true }, 'hamalayi'],
+  ['7 in', 'observatory', { ...C7, rf_shut: true, rf_roof: true }, 'hamalayi'],
+  ['7 mirrors', 'observatory', C7K, 'obsv'],
+  ['7 mirrors-ice', 'observatory', { ...C7K, c7_ice: true }, 'obsv'],
+  ['7 setting', 'observatory', C7S, 'obsv'],
+  ['7 read', 'observatory', { ...C7S, ob_follow: true }, 'obsv'],
+  ['7 scope', 'observatory', { ...C7S, ob_follow: true, ob_dir: true }, 'obsv'],
+  ['7 drone', 'observatory', { ...C7S, ob_follow: true, ob_dir: true, c7_scope: true }, 'hamalayi'],
+  ['7 seal', 'observatory', { ...C7S, ob_follow: true, ob_dir: true, c7_scope: true, c7_droneDown: true }, 'hamalayi'],
+  ['7 ring', 'observatory', { ...C7S, ob_follow: true, ob_dir: true, c7_scope: true, c7_droneDown: true, c7_sealSeen: true }, 'hamalayi'],
+  ['9 order', 'council', { ...B, ...C9 }, 'upper'],
+  ['9 kell', 'council', { ...B, ...C9, cn_closed: true }, 'zeelich'],
+  ['9 ride', 'council', { ...B, ...C9, cn_closed: true, cn_kellAsk: true }, 'zeelich'],
+  ['9 door', 'council', { ...B, ...C9, cn_closed: true, cn_kellAsk: true, cn_kell: true }, 'zeelich'],
+  ['9 cabinet', 'council', { ...B, ...C9, cn_closed: true, cn_kellAsk: true, cn_kell: true }, 'archive'],
+  ['9 compare', 'council', { ...B, ...C9, cn_closed: true, cn_kellAsk: true, cn_kell: true, cn_drawer: true, dt_strip: true }, 'archive'],
+  ['9 stop', 'council', { ...B, ...C9, cn_closed: true, cn_kell: true, cn_drawer: true, cn_log: true, c9_plans: true, c9_vote: true }, 'zeelich'],
+  ['9 bench', 'council', { ...B, ...C9, cn_closed: true, cn_kell: true, cn_log: true, c9_plans: true, c9_vote: true, cn_stop: true }, 'workshop'],
+  ['9 bench-iso', 'council', { ...B, ...C9, cn_closed: true, cn_kell: true, cn_log: true, c9_plans: true, c9_vote: true, cn_stop: true, cn_isoGot: true }, 'workshop'],
+  ['9 bench-iso-a', 'council', { ...B, ...C9, cn_closed: true, cn_kell: true, cn_log: true, c9_plans: true, c9_vote: true, cn_stop: true, cn_isoGot: true, cn_isoA: true }, 'workshop'],
+  ['9 lane', 'council', { ...B, ...C9, cn_closed: true, cn_kell: true, cn_log: true, c9_plans: true, c9_vote: true, cn_stop: true, cn_isoGot: true, cn_isoA: true, cn_isoB: true, cn_iso: true }, 'zeelich'],
+  ['9 brum', 'council', { ...B, ...C9D, cn_bv: true }, 'zeelich'],
+  ['10 office', 'throttle', T10, null],
+  ['10 hammer', 'throttle', { ...T10, og_room: true }, 'valves'],
+  ['10 hammer-1', 'throttle', { ...T10, og_room: true, og_bleed: 1 }, 'valves'],
+  ['10 gilbert', 'throttle', { ...T10, og_room: true, og_bleed: 3, og_steady: true }, null],
+  ['10 register', 'throttle', { ...T10, og_room: true, og_bleed: 3, og_steady: true, og_thanks: true, th_zoeGo: true, th_met: true }, 'projoffice'],
+  ['10 crate', 'throttle', { ...T10, og_room: true, og_bleed: 3, og_steady: true, og_thanks: true, th_zoeGo: true, th_met: true, th_reg: true }, 'projoffice'],
+  ['10 crate-B1', 'throttle', { ...T10, og_room: true, og_bleed: 3, og_steady: true, og_thanks: true, th_zoeGo: true, th_met: true, th_reg: true, th_cB: 1 }, 'projoffice'],
+  ['10 crate-B2', 'throttle', { ...T10, og_room: true, og_bleed: 3, og_steady: true, og_thanks: true, th_zoeGo: true, th_met: true, th_reg: true, th_cB: 2 }, 'projoffice'],
+  ['10 take', 'throttle', { ...T10, og_room: true, og_bleed: 3, og_steady: true, og_thanks: true, th_zoeGo: true, th_met: true, th_reg: true, th_cB: 2, th_b7: true }, null],
+  ['10 feed', 'throttle', { ...T10, ...TH, th_fitted: false, th_band: 0, th_set: false, th_push: false, th_lever: false, th_vesk: false, th_done: false }, null, FORT],
+  ['10 fit', 'throttle', { ...T10, ...TH, th_feedShut: true, th_fitted: false, th_band: 0, th_set: false, th_push: false, th_lever: false, th_vesk: false, th_done: false }, null, FORT],
+  ['10 open', 'throttle', { ...T10, ...TH, th_feedShut: true, th_band: 5, th_set: false, th_push: false, th_lever: false, th_vesk: false, th_done: false }, null, FORT],
+  ['10 band', 'throttle', { ...T10, ...TH, th_band: 5, th_set: false, th_push: false, th_lever: false, th_vesk: false, th_done: false }, null, FORT],
+  ['10 hold', 'throttle', { ...T10, ...TH, th_lever: false, th_vesk: false, th_done: false }, null, FORT],
+  ['12 gardens', 'balances', B12, 'bl_gardens'],
+  ['12 fennick', 'balances', B12, 'bl_house'],
+  ['12 book', 'balances', { ...B12, bh_fen1: true }, 'bl_house'],
+  ['12 bench', 'balances', { ...B12, bh_fen1: true, bh_book: true }, 'bl_house'],
+  ['12 show', 'balances', { ...B12, bh_fen1: true, bh_book: true, bh_bench: true }, 'bl_house'],
+  ['12 rig', 'balances', { ...B12, bh_fen1: true, bh_book: true, bh_bench: true, bh_fig: true }, 'bl_gardens'],
+  ['12 bands', 'balances', { ...B12, bh_fen1: true, bh_book: true, bh_bench: true, bh_fig: true, bh_rig1: true }, 'bl_gardens'],
+  ['13 hall', 'survey', W13, 'bl_arches'],
+  ['13 card', 'survey', { ...W13, wk_in: true, wk_door: true }, 'bl_cradles'],
+  ['13 ledger', 'survey', { ...W13, wk_in: true, wk_door: true, wk_card: true }, 'bl_cradles'],
+  ['13 oren', 'survey', { ...W13, wk_in: true, wk_door: true, wk_card: true, wk_ledger: true, wk_bay2: true }, 'bl_cradles'],
+  ['13 ring', 'survey', { ...W13, wk_in: true, wk_door: true, wk_card: true, wk_ledger: true, wk_bay2: true, wk_ask: true }, 'bl_cradles'],
+  ['13 lever', 'survey', { ...W13, wk_in: true, wk_door: true, wk_card: true, wk_ledger: true, wk_bay2: true, wk_ask: true, wk_ring: true }, 'bl_cradles'],
+  ['13 bell', 'survey', { ...W13, wk_in: true, wk_door: true, wk_card: true, wk_ledger: true, wk_bay2: true, wk_ask: true, wk_ring: true, wk_solo: true }, 'bl_arches'],
+  ['13 ring-bell', 'survey', { ...W13, wk_in: true, wk_door: true, wk_card: true, wk_ledger: true, wk_bay2: true, wk_ask: true, wk_ring: true, wk_solo: true, wk_bell: true }, 'bl_arches'],
+  ['13 hands', 'survey', { ...W13, wk_in: true, wk_door: true, wk_card: true, wk_ledger: true, wk_bay2: true, wk_ask: true, wk_ring: true, wk_solo: true, wk_bell: true, wk_rung: true }, 'bl_cradles'],
+  ['15 shaft', 'shell', { c3_started: true }, 'c3shaft'],
+  ['15 deep-diagram', 'shell', S15, 'c3deep'],
+  ['15 deep-stair', 'shell', { ...S15, c3_diagram: true }, 'c3deep'],
+  ['15 deep-listen', 'shell', { ...S15, c3_diagram: true, c3_ladder: true }, 'c3deep'],
+  ['15 deep-knock', 'shell', { ...S15, c3_diagram: true, c3_ladder: true, sh_knock: true }, 'c3deep'],
+  ['15 deep-valves', 'shell', { ...S15, c3_diagram: true, c3_ladder: true, sh_knock: true, sh_reply: true }, 'c3deep'],
+  ['15 deep-relay', 'shell', { ...S15, c3_diagram: true, c3_ladder: true, sh_knock: true, sh_reply: true, c3_cooled: true }, 'c3deep'],
+];
+const T = {};
+for (const [name, key, flags, room, at] of ROWS) {
+  T[name] = await ev(({ key, flags, room, at }) => U.stage(key, flags, room, at), { key, flags, room, at });
+  if (process.env.TABLE) console.log('ROW', name.padEnd(16), JSON.stringify(T[name]));
+}
+const gen = (r) => !r?.id || /^gen:/.test(r.id);
+const names = (re) => Object.keys(T).filter((n) => re.test(n));
+const inCh = (n, key) => T[n].cur === key;
+check('T0 every staged state reached its chapter (and its room where one was asked)', ROWS.every(([n, key, , room]) => T[n].cur === key && (room == null || T[n].room === room)),
+  ROWS.filter(([n, key, , room]) => !(T[n].cur === key && (room == null || T[n].room === room))).map(([n]) => [n, T[n].cur, T[n].room]));
+void inCh;
+
+const W = names(/^(7|9|10|12|13) /);
+if (!OLD) {
+  check('A1 chapters 7, 9, 10, 12 and 13: no staged step falls to the generic Hint', W.every((n) => !gen(T[n])), W.filter((n) => gen(T[n])).map((n) => [n, T[n].id]));
+  check('A2 ... and each has a direction, a place and a solution', W.every((n) => T[n].dir && T[n].place && T[n].sol), W.filter((n) => !(T[n].dir && T[n].place && T[n].sol)).map((n) => [n, T[n].id]));
+} else {
+  const g = W.filter((n) => gen(T[n]));
+  check('A0 old: the generic Hint on these chapters\' steps (as before; counted)', g.length > 0, { generic: g.length, of: W.length, list: g });
+}
+
+if (!OLD) check('A3 every one of them prints as text (no key left unresolved, in English)', W.every((n) => !/f1612_|h613_/.test(T[n].text)), W.filter((n) => /f1612_|h613_/.test(T[n].text)).map((n) => [n, T[n].text]));
+// a step's Hint stays the same while a counter in its objective climbs (the valve room's bleeds)
+if (!OLD) check('A4 chapter 10, the valve room: one Hint before and after the first bleed (its level is kept)', T['10 hammer'].id === 'th:hammer' && T['10 hammer-1'].id === 'th:hammer' && /three kicks/.test(T['10 hammer'].text), [T['10 hammer'].id, T['10 hammer-1'].id]);
+else check('A0b old: the valve room\'s Hint changes with the bleed counter, and has no solution after the first', T['10 hammer'].id !== T['10 hammer-1'].id && T['10 hammer-1'].sol == null, [T['10 hammer'].id, T['10 hammer-1'].sol]);
+
+// ============================================================ chapter 15: the shaft (rule K) and the deep room's valves
+const sh = T['15 shaft'], dv = T['15 deep-valves'];
+if (!OLD) {
+  check('K1 chapter 15, the shaft: the objective no longer lists the crew\'s optional test receiver (no sub-line); the Hint is the way on', sh.subs.length === 0 && !/receiver/.test(sh.goal) && sh.id === 'c3:shaft', sh);
+  check('K2 the deep room, the steam past: the first open line is the valves, as the Hint (and the relay\'s line after it)', dv.id === 'c3:valves' && dv.step === 'Set the valves as the diagram shows' && /relay/.test(dv.subs[dv.subs.length - 1]), dv);
+} else {
+  check('K0 old: the shaft lists the test receiver; the deep room\'s first open line is the relay while the Hint says the valves', /receiver/.test(sh.step) && dv.id === 'c3:valves' && /relay/.test(dv.step), { sh: sh.subs, dv: [dv.step, dv.id] });
+}
+// every deep step: the objective's first open line and the Hint agree on the step
+const agree = { 'c3:diagram': /diagram/, 'c3:ladder': /catwalk/, 'sh:listen': /steam/, 'sh:knock': /steam/, 'c3:valves': /valves/, 'c3:relay:c3deep': /relay/ };
+const deep = names(/^15 deep/);
+if (!OLD) check('K3 the deep room, every step: the first open line names the step the Hint is about', deep.every((n) => agree[T[n].id]?.test(T[n].step)), deep.map((n) => [n, T[n].id, T[n].step]));
+// the receiver still answers a ball (it is optional, not gone): the ball's hit through the chapter's own ballHit
+const rc = await ev(() => {
+  const G = game; U.stage('shell', { c3_started: true, sh_v: 1 }, 'c3shaft');
+  const tg = (G.room?.ballTargets || []).find((t) => t.teach);
+  const hit = tg ? G.story.cur.ballHit({ x: tg.x, y: tg.y, z: tg.z }) : null;
+  for (let i = 0; i < 30; i++) { G.step(0.1); P.settle(); }
+  G.updateObjective(); return { found: !!tg, hit, bank: G.flags.sh_bank, read: U.read() };
+});
+check('K4 the shaft\'s test receiver still answers a ball (sh_bank set by the chapter\'s own ballHit)' + (OLD ? ' (old: and its line ticks)' : '; the objective stays the way on'), rc.found && rc.hit === true && rc.bank === true && (OLD ? /^\+.*receiver/.test(rc.read.subs[0] || '') : rc.read.subs.length === 0), rc);
+
+// ============================================================ chapter 13: the hands at the lever; the Hint holds while J-17 warms
+const ro = await ev((F) => {
+  const G = game, C = () => G.story.cur; U.stage('survey', F, 'bl_cradles');
+  C().startRota(false); G.updateObjective();
+  const ids = [], heads = [];
+  for (let i = 0; i < 6; i++) { U.run(1.3); G.updateObjective(); const r = U.read(); ids.push(r.id); heads.push(r.goal); }
+  const H = G.story.h613; H.sync(); const lv0 = H.lv; H.press('next'); const lv1 = H.lv; U.run(2.6); G.updateObjective(); H.sync(); const lv2 = H.lv;
+  C().rota = null; G.updateObjective();
+  return { ids, heads, lv: [lv0, lv1, lv2] };
+}, { ...W13, wk_in: true, wk_door: true, wk_card: true, wk_ledger: true, wk_bay2: true, wk_ask: true, wk_ring: true, wk_solo: true, wk_bell: true, wk_rung: true });
+if (!OLD) check('R1 chapter 13, hand to hand at J-17: the headline\'s warmth climbs, the Hint stays one step (its level kept)', new Set(ro.heads).size > 1 && ro.ids.every((x) => x === 'wk:hands') && ro.lv[1] === 1 && ro.lv[2] === 1, ro);
+else check('R0 old: the Hint\'s id changes with the warmth (its level lost)', new Set(ro.ids).size > 1 && ro.lv[2] === 0, ro);
+
+// ============================================================ the solutions, done through the chapters' own interact (new side)
+if (!OLD) {
+  // chapter 7: each floor mirror turned once (the ice broken): the crystal lit
+  const mi = await ev((F) => {
+    const G = game; U.stage('observatory', F, 'obsv');
+    const O = G.regions.built('obsv'), C = G.story.cur;
+    for (const m of O.mirrors) { C.interact({ kind: 'c7mirror', mirror: m }); for (let i = 0; i < 12; i++) { G.step(0.1); P.settle(); } }
+    for (let i = 0; i < 40; i++) { G.step(0.1); P.settle(); }
+    return { lit: !!G.flags.c7_lit, types: O.mirrors.map((m) => m.type) };
+  }, { ...C7K, c7_ice: true });
+  check('S1 chapter 7, the mirrors\' solution (each turned once) lights the crystal', mi.lit, mi);
+  // chapter 12: the bands set as the solution says (each dial pressed until it reads so), the sluice opened: it repeats
+  const bd = await ev((F) => {
+    const G = game; U.stage('balances', F, 'bl_gardens');
+    const C = G.story.cur, f = G.flags, want = [2, 1, 0];
+    for (let i = 0; i < 3; i++) for (let k = 0; k < 3 && C.band(i) !== want[i]; k++) { C.interact({ kind: 'bh_dial', i }); for (let q = 0; q < 10; q++) { G.step(0.1); P.settle(); } }
+    const bands = [0, 1, 2].map((i) => C.band(i));
+    C.startRun(); for (let q = 0; q < 300 && !f.bh_test; q++) { G.step(0.1); P.settle(); }
+    return { bands, test: !!f.bh_test };
+  }, { ...B12, bh_fen1: true, bh_book: true, bh_bench: true, bh_fig: true, bh_rig1: true });
+  check('S2 chapter 12, the bands\' solution (A high, B mid, C low) passes the rig twice', bd.bands.join() === '2,1,0' && bd.test, bd);
+  // chapter 10: the band, two turns from where it starts: on green
+  const bn = await ev((F) => {
+    const G = game; U.stage('throttle', F, null, F.at); const C = G.story.cur, f = G.flags;
+    f.th_band = 5; const said = [C.turnBand(), C.turnBand()];
+    return { said, set: !!f.th_set, band: f.th_band };
+  }, { ...T10, ...TH, th_band: 5, th_set: false, th_push: false, th_lever: false, th_vesk: false, th_done: false, at: FORT });
+  check('S3 chapter 10, the band: two turns from where it starts sit the needle on green', bn.set && bn.band === 3 && bn.said[1] === 'th_gil_right', bn);
+}
+
+// ============================================================ the journal as a player opens it (I, Tab, Space, Space, Show solution): frames
+const J = [['0-ch07-shutter', '7 shutter'], ['1-ch09-isolator', '9 bench-iso'], ['2-ch10-hammer', '10 hammer-1'], ['3-ch12-bands', '12 bands'], ['4-ch13-bell', '13 bell'], ['5-ch15-deep-valves', '15 deep-valves'], ['6-ch15-shaft', '15 shaft']];
+const JR = {};
+for (const [shot, n] of J) {
+  const [, key, flags, room, at] = ROWS.find((r) => r[0] === n);
+  JR[n] = await ev(({ key, flags, room, at }) => { U.stage(key, flags, room, at); return U.journal(true); }, { key, flags, room, at });
+  await pic(shot);
+  await ev(() => U.shut());
+}
+if (!OLD) check('J1 the journal, as opened: direction, then place (marked where the thing is in the room), then "Show solution"; for each frame', J.every(([, n]) => JR[n].open && JR[n].l1.length >= 1 && JR[n].l2.length > JR[n].l1.length && (n === '15 shaft' || (JR[n].solBtn && JR[n].l3.length > JR[n].l2.length))),
+  Object.fromEntries(J.map(([, n]) => [n, JR[n]])));
+
+await browser.close();
+if (errs.length) check('no page errors', false, errs.slice(0, 5));
+done();
