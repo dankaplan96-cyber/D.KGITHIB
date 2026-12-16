@@ -8,6 +8,7 @@
 //                 corner up its own wide stair, a stone balustrade between the two; the waiting bench along the west
 //                 wall broken by the practice room's door; the way in from the face's chin as a walled passage in the
 //                 south wall, as S28's is
+//   school        the School's study hall (S27), 36.5 x 34.7 m (25.8 x 24.6): the old hall on LBA2's cell
 //   tavern        Chez Luc (S3), 17.4 × 26.1 m (12.5 × 18.8): the gallery along the back wall with its landing on the west
 //                 and the straight stair climbing west against its face, the cellar's arched door and the jukebox in that
 //                 face, the bar along the west wall's front half, the tables in front; the door in the south wall
@@ -21,15 +22,18 @@
 //   TAVERN161, buildTavern161(scene, physics, K) → { tavern }   (tavern.js; K: { at, stone, C72, crenels, stool, jukebox, sofa })
 //     exits: 'tavern-out' (the south wall's door), room 'tavcellar' (the arched door); R.entries.tavcellar, R.npcSpots.luc,
 //     R.jukebox as tavern.js's
+//   buildSchool161(scene, physics, K) → the study hall   (wizards.js buildSchoolRoom; K: its textures and pieces, the flags)
+//     R.npcSpots magus, keraooc; the giver 'sm_remedies'; exit room 'schoolfoyer' (DP1) or 'school-out'; R.entries.schoolfoyer
 //   R161E: each room's frame and doors in its own (local) metres, for the tests
 import * as THREE from 'three';
 import { stepMat } from '../engine/textures.js';
-import { MAT, rbox, plane, cyl, sphere, lathe, torus, canvasTex, bench, candle, rug, railing, pottedPlant, noticeBoard, jar, table, chair, plate, counter, barrel, crate, hangingLamp, coatStand } from './props.js';
+import { MAT, rbox, plane, cyl, sphere, lathe, torus, canvasTex, bench, candle, rug, railing, pottedPlant, noticeBoard, jar, table, chair, plate, counter, barrel, crate, hangingLamp, coatStand, bookStack, ledger, M, TEX } from './props.js';
 import { hanging, sackPile } from './roomdress.js';
 import { RoomBuilder } from './interiors.js';
 
 export const R161E = {
   schoolfoyer: { W: 18.0, D: 15.6, H: 7.5, porch: { x0: 0.6, x1: 3.3, z1: 12.2 }, hall: { x: 3.4 }, prac: { z: 1.8 } },
+  school: { s: 0.89, W: 41 * 0.89, D: 39 * 0.89 },
 };
 
 // ---------------------------------------------------------------- shared
@@ -427,3 +431,252 @@ const heroPoster = () => canvasTex(176, 248, (x, w, h) => {
   x.strokeStyle = '#8a5a2a'; x.lineWidth = 6; x.beginPath(); x.moveTo(w / 2 + 6, 90); x.quadraticCurveTo(w / 2 + 30, 84, w / 2 + 24, 112); x.stroke();
   x.fillStyle = 'rgba(240,232,214,0.4)'; x.fillRect(0, 0, w, h);
 });
+
+// ================================================================ the School's study hall (S27)
+// wizards.js's own hall, drawn on LBA2's cell (0.87 m; ours 0.89, S27 36.5 x 34.7 m wall to wall; it was drawn on
+// 0.63): every piece at the same cells as before, so the pupils' benches, Hougo's dais, Ker'aooc's corner and the
+// remedies' giver move with it (storylife.js SCHOOL_ROOM scales with R161E.school.s); the heights (LBA2's layers, 0.4 m)
+// kept. Its pieces handed over by wizards.js (K). New: a bench along each side of the long tables, three more lights;
+// the star chest against the back wall at the new cell size (NOTCH-613's rule)
+export function buildSchool161(scene, physics, K) {
+  const { latticeTex, starFloorTex, gargoylePost, starChest, candleStand, boardTex, starPlaque, DP1, DP4, SCHOOLPIT613 } = K;
+  const B = new RoomBuilder(scene, physics, 'school', K.at.x, K.at.z);
+  const R = B.room, k = B.k;
+  const s = R161E.school.s, L = 0.4, W = 41 * s, D = 39 * s, H = 9.5;   // (LBA2's cell 0.87 m: 0.89, S27's 36.5 x 34.7; the layers kept, 0.4 m)
+  const X = (lx) => (lx - 22) * s - W / 2, Z = (lz) => (lz - 3) * s - D / 2;   // (the original's cell → the room's frame)
+  const CL = 8 * L, CD = 10 * L, WK = 5 * L, DS = 3 * L;   // classroom, its dais, the walkway, the hall's dais
+  R.view = 13.5; R.follow = 0.7; R.music = 'school';   // (MUSIC-BY-PLACE: its own piece, tools/music/tracks/school.py; it had the island through the walls, before that Twinsen's home theme)
+  // (the original's walls are a light grey stone: the grey stone texture lightened toward it and lit a little from
+  //  within, as Chez Luc's is, so the long wall reads as stone in the hall's dim light)
+  const stone = M('sc_stone', () => { const t = TEX.stone('grey'), m = new THREE.MeshStandardMaterial({ map: t, color: '#dcdad6', roughness: 0.9, emissive: '#ffffff', emissiveMap: t, emissiveIntensity: 0.22 }); m.userData.tile = 2; return m; });
+  const rough = MAT.rubble('grey'), cap = MAT.stone('grey', 1.2), iron = MAT.iron();
+  const flags = MAT.tiles('#8e8c88', '#827f7a', '#3a3a3c', false, 3), checks = MAT.tiles('#a29f9a', '#6f6d6a', '#3a3a3c', true, 4);
+  // (REVIEW-DESERT-ART g: the heaps' stones matte and faceted in the island's own rock tones, three of them; the rubble
+  //  texture on smooth balls read as piles of shiny black boulders)
+  const rockM = ['#9a8f80', '#8a8072', '#a89c8a'].map((c) => MAT.flat(c, 0.97, { flatShading: true }));
+  const glass = MAT.map(latticeTex(), 0.3, { emissive: '#3fb8a8', emissiveIntensity: 0.8, emissiveMap: latticeTex() });
+  const DOORX = (X(56) + X(61)) / 2, DOORW = X(61) - X(56);
+  const WINS = [35, 39, 43, 47, 51, 55, 59];
+  B.shell({ floor: flags, slab: rough, body: stone, low: stone, rail: iron, cap, H, t: 0.6, dado: 0.8, rimH: 0.5, rimMat: rough, W, D,
+    rimGaps: [{ x: DOORX, w: DOORW }],
+    back: WINS.map((lx) => ({ kind: 'window', at: X(lx), w: 1.4, h: 3.4, y0: 4.2, glass, frame: cap, sill: cap, mullion: iron, lining: stone })) });
+  // (each window's round head: teal glass in a stone arch)
+  for (const lx of WINS) {
+    k.add(new THREE.CircleGeometry(0.7, 16, 0, Math.PI), glass, X(lx), 7.6, -D / 2 + 0.02);
+    k.add(new THREE.TorusGeometry(0.76, 0.08, 5, 16, Math.PI), cap, X(lx), 7.6, -D / 2 + 0.05);
+  }
+  // a solid of cells [lx0, lx1) × [lz0, lz1) up to top, its top paved
+  // (REVIEW-DESERT-ART d: a side against the room's left, right or back wall runs 0.3 m into the wall, so its face is
+  //  not in the wall's own plane, where the two textures fought)
+  const block = (lx0, lz0, lx1, lz1, top, face, pave, extra = {}) => {
+    const x0 = X(lx0) - (lx0 === 22 ? 0.3 : 0), x1 = X(lx1) + (lx1 === 63 ? 0.3 : 0), z0 = Z(lz0) - (lz0 === 3 ? 0.3 : 0), z1 = Z(lz1), cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
+    k.add(rbox(x1 - x0, top, z1 - z0, 0.03), face, cx, top / 2, cz);
+    if (pave) k.add(rbox(x1 - x0 - 0.04, 0.02, z1 - z0 - 0.04, 0.005), pave, cx, top + 0.005, cz);
+    return B.col(cx, cz, (x1 - x0) / 2 + 0.06, (z1 - z0) / 2 + 0.06, top, extra);   // (6 cm over each edge: abutting blocks shrink 5 cm each under groundAt and left a 10 cm seam to fall into)
+  };
+  // rough rock lumps over cells [lx0, lx1) × [lz0, lz1), from y0 up to about top: they stand as one solid
+  const rocks = (lx0, lz0, lx1, lz1, y0, top, seed = 1) => {
+    let r = seed * 9301 + 49297; const rnd = () => ((r = (r * 9301 + 49297) % 233280) / 233280);
+    const x0 = X(lx0), x1 = X(lx1), z0 = Z(lz0), z1 = Z(lz1);
+    const n = Math.max(2, Math.round((x1 - x0) * (z1 - z0) / 0.9));
+    for (let i = 0; i < n; i++) {
+      const x = x0 + 0.25 + rnd() * (x1 - x0 - 0.5), z = z0 + 0.25 + rnd() * (z1 - z0 - 0.5), h = (top - y0) * (0.7 + rnd() * 0.4), w = 0.5 + rnd() * 0.5;
+      k.add(sphere(0.5, 9, 7), rockM[i % 3], x, y0 + h * 0.45, z, rnd() * 3, { sx: w * 1.4, sy: h, sz: w * 1.2 });
+    }
+    B.col((x0 + x1) / 2, (z0 + z1) / 2, (x1 - x0) / 2, (z1 - z0) / 2, top, { noStand: true });
+    // (SOFTLOCK-VK613: a heap is a solid he never stands on, so a jump that came down over it fell in, to the floor under
+    //  it: from the classroom onto the heap by the back wall and onto the one by the stair, whose push out could put him
+    //  over the edge into the pit. Over every heap an unseen block up to the pit wall's height: no jump comes down on
+    //  one. ?schoolpit613=old)
+    if (SCHOOLPIT613) B.col((x0 + x1) / 2, (z0 + z1) / 2, (x1 - x0) / 2, (z1 - z0) / 2, 6.6, { bottom: top, seeThrough: true, noStand: true, noBall: true, camSkip: true, noCamOcc: true });
+  };
+
+  // --- the classroom, 2.2 m up in the back left corner; the pit of rock in front of it (out of reach)
+  block(29, 3, 40, 18, CL, rough, checks);   // (from the dais's side on: under the dais its faces lay in the dais's own)
+  if (!SCHOOLPIT613) {
+    B.col((X(22) + X(40)) / 2, Z(18) + 0.04, (X(40) - X(22)) / 2, 0.05, CL + 1.1, { seeThrough: true, noStand: true });   // (its open edge: no fall into the pit)
+    k.add(rbox(X(42) - X(22), 0.04, Z(42) - Z(18), 0.01), MAT.rubble('slate'), (X(22) + X(42)) / 2, 0.02, (Z(18) + Z(42)) / 2);
+    rocks(22, 18, 42, 42, 0, 1.3, 3);
+  } else {
+    // (SOFTLOCK-VK613, the tester Vkurbs, v229: "after falling here, there is no way back ... I ended up clipping underneath
+    //  the hallway". The unseen rail along the edge stood 1.1 m over the classroom's floor: 0.3 m over the teacher's dais
+    //  beside it, so he walked off the dais into the pit, and a jump from the classroom or the stair's foot cleared it.
+    //  Down there the rocks were one solid never stood on: its push and the classroom's held him, and took him in under
+    //  the classroom's floor. Now:
+    //  - the rail as it was, and over it an unseen wall to 6.6 m (over the dais's highest jump), along the whole edge from
+    //    the left wall to the walkway's ridge, open only at a stair's head; the ball passes over the rail as before, and
+    //    the camera does not see the wall (camSkip);
+    //  - the pit's floor is the top of its rubble, 1.3 m up, as the rocks' top was, its boulders sunk into it;
+    //  - a rough stair of four steps climbs from it to the classroom's edge, at the classroom's right end, 1.8 m wide (the
+    //    wall's gap as wide: walked at from the classroom on a slant, he is not held at its side). ?schoolpit613=old)
+    const PY = CL - 4 * 0.47, SX = X(38.5), TOPW = 6.6, HW = 0.9;
+    const xL = X(22) - 0.3, xR = X(43), o0 = SX - HW, o1 = SX + HW;
+    for (const [a, b] of [[xL, o0], [o1, xR]]) {
+      B.col((a + b) / 2, Z(18) + 0.04, (b - a) / 2, 0.05, CL + 1.1, { seeThrough: true, noStand: true });
+      B.col((a + b) / 2, Z(18) + 0.04, (b - a) / 2, 0.05, TOPW, { bottom: CL + 1.1, seeThrough: true, noStand: true, noBall: true, camSkip: true, noCamOcc: true });
+    }
+    // (ROOMS-161e: its top paved in big slate flags, not the rubble's dots: at this size the pit read as a smudge)
+    k.add(rbox(X(42) - xL, PY, Z(42) - Z(18), 0.02), rough, (xL + X(42)) / 2, PY / 2, (Z(18) + Z(42)) / 2);
+    k.add(rbox(X(42) - xL - 0.04, 0.02, Z(42) - Z(18) - 0.04, 0.005), MAT.stone('slate', 1.6), (xL + X(42)) / 2, PY + 0.008, (Z(18) + Z(42)) / 2);
+    B.col((xL + X(42)) / 2, (Z(18) + Z(42)) / 2, (X(42) - xL) / 2 + 0.06, (Z(42) - Z(18)) / 2, PY);
+    // the boulders, as many as there were, sunk to low humps in it (at most 10 cm over it: kept off the stair)
+    {
+      let r = 3 * 9301 + 49297; const rnd = () => ((r = (r * 9301 + 49297) % 233280) / 233280);
+      // (ROOMS-161e: at this size the many low humps read as pale smudges on the floor: a few boulders standing on it
+      //  instead, in the pit wall's grey, solid; kept off the stair's foot)
+      const x0 = X(22), x1 = X(42), z0 = Z(18), z1 = Z(42), n = Math.max(2, Math.round((x1 - x0) * (z1 - z0) / 16));
+      const rockG = ['#6a665f', '#5c5852', '#76716a'].map((c) => MAT.flat(c, 0.97, { flatShading: true }));
+      for (let i = 0; i < n; i++) {
+        const x = x0 + 0.8 + rnd() * (x1 - x0 - 1.6), z = z0 + 0.8 + rnd() * (z1 - z0 - 1.6), h = 0.6 + rnd() * 0.6, w = 0.7 + rnd() * 0.6, ry = rnd() * 3;
+        if (Math.abs(x - SX) < HW + w + 0.6 && z < Z(18) + 4 * 0.62 + w + 0.8) continue;
+        k.add(sphere(0.5, 9, 7), rockG[i % 3], x, PY + h * 0.3, z, ry, { sx: w * 1.4, sy: h, sz: w * 1.2 });
+        B.ccol(x, z, w * 0.6, PY + h * 0.8, { noStand: true });
+      }
+    }
+    // the stair: four rough steps of 0.47 m out from the classroom's face, its top step level with the classroom
+    for (let i = 1; i <= 4; i++) {
+      const top = PY + i * (CL - PY) / 4, z = Z(18) + (4 - i + 0.5) * 0.62;
+      k.add(rbox(2 * HW, top, 0.64, 0.04), rough, SX, top / 2, z);
+      k.add(rbox(2 * HW + 0.06, 0.06, 0.68, 0.02), cap, SX, top - 0.025, z);
+      B.col(SX, z, HW, 0.31 + 0.06, top);
+    }
+    // (its sides closed by unseen walls as high as the edge's: the way in is down its steps, not off its side, 1.9 m from
+    //  the top one; the way out is up them from the pit's floor)
+    for (const sx of [-1, 1]) B.col(SX + sx * (HW + 0.05), Z(18) + 2 * 0.62, 0.05, 2 * 0.62, TOPW, { seeThrough: true, noStand: true, noBall: true, camSkip: true, noCamOcc: true });
+  }
+  // the teacher's dais along the left wall, one step up from the classroom in its middle
+  block(22, 3, 29, 18, CD, cap, flags);
+  block(29, 8, 30, 13, CL + L, cap, flags);
+  k.add(plane(2.2, 2.2), MAT.map(starFloorTex(), 0.8, { transparent: true }), X(25.5), CD + 0.02, Z(13.5), 0, { rx: -Math.PI / 2 });
+  B.put(X(27.5), Z(9), 0, (kk) => { table(kk, { w: 1.0, d: 0.9, h: 0.75, pal: 'dark' }); kk.add(rbox(1.1, 0.04, 1.0, 0.01), MAT.cloth('#a01818', '#7a1010'), 0, 0.76, 0); for (const sx of [-1, 1]) kk.add(rbox(0.04, 0.3, 1.0, 0.01), MAT.cloth('#a01818', '#7a1010'), sx * 0.55, 0.62, 0); return { hw: 0.55, hd: 0.5, top: 0.8 }; }, { y: CD });
+  k.at(X(27.5), CD + 0.78, Z(9), 0, () => { jar(k, 0.1, 0, 0, 'bottle', '#3a3a5a', 1.2); candle(k, -0.25, 0, 0.15); });
+  for (const lz of [5, 16]) B.put(X(22) + 0.3, Z(lz), Math.PI / 2, (kk) => bench(kk, { w: 1.3, pal: 'dark' }), { y: CD });
+  // two rows of three benches facing the dais
+  for (const lz of [5, 15.5]) for (const lx of [33.5, 35.5, 37.5]) B.put(X(lx), Z(lz), Math.PI / 2, (kk) => bench(kk, { w: 1.3, pal: 'dark' }), { y: CL });
+  // (ROOMS-161e: a writing desk before each bench, a book and an ink bottle on it: Tabata's pupils write)
+  for (const lz of [5, 15.5]) for (const [i, lx] of [33.5, 35.5, 37.5].entries()) {
+    B.put(X(lx) - 0.68, Z(lz), Math.PI / 2, (kk) => table(kk, { w: 1.3, d: 0.42, h: 0.66, pal: 'dark' }), { y: CL });
+    k.at(X(lx) - 0.68, CL + 0.66, Z(lz), Math.PI / 2, () => { bookStack(k, -0.3, 0, 0, 1, i * 3 + lz); jar(k, 0.25, 0, 0.05, 'bottle', '#2a3a5a', 0.6); });
+  }
+  // the blackboard on the back wall, over the dais's corner
+  k.add(rbox(3.4, 1.8, 0.1, 0.02), MAT.wood('dark'), X(31), CL + 2.2, -D / 2 + 0.06);
+  k.add(plane(3.2, 1.6), MAT.map(boardTex(), 0.9), X(31), CL + 2.2, -D / 2 + 0.12);
+  // the arch between two columns in the left wall, two round star windows beside it
+  const pillar = lathe([[0.001, 0], [0.32, 0], [0.3, 0.15], [0.24, 0.26], [0.24, 3.0], [0.31, 3.15], [0.32, 3.3], [0.001, 3.3]], 12);
+  for (const lz of [9, 12.5]) { k.add(pillar, cap, X(22) + 0.32, CD, Z(lz)); B.ccol(X(22) + 0.32, Z(lz), 0.3, CD + 3.3); }
+  k.add(plane(Z(12.5) - Z(9) - 0.5, 3.2), MAT.flat('#141618', 0.95), X(22) + 0.02, CD + 1.6, (Z(9) + Z(12.5)) / 2, Math.PI / 2);
+  k.add(new THREE.TorusGeometry((Z(12.5) - Z(9)) / 2, 0.18, 6, 18, Math.PI), cap, X(22) + 0.24, CD + 3.3, (Z(9) + Z(12.5)) / 2, Math.PI / 2);
+  const plq = MAT.map(starPlaque('#1a6a6a'), 0.4, { transparent: true, emissive: '#2a8a8a', emissiveIntensity: 0.7 });
+  for (const lz of [6.2, 15.3]) k.add(plane(1.4, 1.4), plq, X(22) + 0.03, CD + 2.6, Z(lz), Math.PI / 2);
+
+  // --- the stair down to the walkway, the rocks either side of it
+  for (let i = 0; i < 3; i++) {
+    const top = CL - L * (i + 1), x = X(40 + i) + s / 2, z0 = Z(8), z1 = Z(13);
+    k.add(rbox(s + 0.02, top, z1 - z0, 0.015), stepMat(cap), x, top / 2, (z0 + z1) / 2);
+    B.col(x, (z0 + z1) / 2, s / 2 + 0.12, (z1 - z0) / 2, top, { stair: true });   // (+0.12: the steps overlap each other and the floor at their top under groundAt's 5 cm shrink)
+  }
+  rocks(40, 3, 47, 8, CL - 0.3, CL + 0.6, 5);
+  rocks(40, 13, 43, 18, WK, CL + 0.6, 7);
+
+  // --- the walkway along the ridge of rock, 1.35 m up, to the front; the stair down into the hall near its end
+  block(43, 8, 46, 41, WK, stone, flags);
+  block(43, 41, 47, 42, WK + 0.9, rough, null, { noStand: true });   // (its front parapet)
+  const RIDGE = WK + 2.4;   // (the ridge of rock between the walkway and the pit)
+  k.add(rbox(X(43) - X(42) + 0.1, RIDGE, Z(42) - Z(18), 0.06), rough, (X(42) + X(43)) / 2, RIDGE / 2, (Z(18) + Z(42)) / 2);
+  B.col((X(42) + X(43)) / 2, (Z(18) + Z(42)) / 2, (X(43) - X(42)) / 2 + 0.05, (Z(42) - Z(18)) / 2, RIDGE, { noStand: true });
+  rocks(42, 18, 43, 42, RIDGE - 0.8, RIDGE + 0.6, 11);
+  // the iron fence on its open side, broken where the stair goes down
+  const FX = X(46) - 0.04, SZ0 = Z(35), SZ1 = Z(39);
+  for (const [z0, z1] of [[Z(8), SZ0], [SZ1, Z(41)]]) {
+    k.at(0, WK, 0, 0, () => railing(k, [[FX, z0], [FX, z1]], { h: 1.0, mat: iron, step: 0.35 }));
+    B.col(FX, (z0 + z1) / 2, 0.06, (z1 - z0) / 2, WK + 1.0, { seeThrough: true, noStand: true });
+  }
+  for (let i = 0; i < 4; i++) {
+    const top = WK - L * (i + 1), x = X(46 + i) + s / 2;
+    k.add(rbox(s + 0.02, top, SZ1 - SZ0, 0.015), stepMat(cap), x, top / 2, (SZ0 + SZ1) / 2);
+    B.col(x, (SZ0 + SZ1) / 2, s / 2 + 0.12, (SZ1 - SZ0) / 2, top, { stair: true });
+  }
+  for (const z of [SZ0, SZ1]) {
+    railing(k, [[X(46), z], [X(50), z]], { h: 0.9, mat: iron, step: 0.4 });
+    B.col((X(46) + X(50)) / 2, z, (X(50) - X(46)) / 2, 0.05, WK + 0.9, { seeThrough: true, noStand: true });
+  }
+  // gargoyle posts at the stair's head, globe lamps at the walkway's front end
+  for (const z of [SZ0, SZ1]) k.at(FX, WK, z, -Math.PI / 2, () => gargoylePost(k, cap, iron));
+  for (const z of [Z(39.6), Z(40.6)]) {
+    k.add(cyl(0.14, 0.18, 1.2, 10), stone, X(43) + 0.3, WK + 0.6, z);
+    k.add(sphere(0.2, 14, 10), MAT.glow('#bff4ff', '#7fd8ff', 1.3), X(43) + 0.3, WK + 1.4, z);
+    B.ccol(X(43) + 0.3, z, 0.18, WK + 1.6, { noStand: true });
+  }
+  B.put(X(44), Z(9.5), 0, (kk) => barrel(kk, { r: 0.32, h: 0.85, pal: 'dark' }), { y: WK });
+
+  // --- the hall's dais at the back, the stepped pyramid up to it, the rocks where it meets the walkway
+  block(47, 3, 63, 11, DS, stone, flags);
+  block(50, 11, 60, 16, L, cap, flags); block(51, 11, 59, 15, 2 * L, cap, flags); block(52, 11, 58, 14, DS, cap, flags);
+  rocks(47, 3, 50, 10, DS, WK + 1.4, 13);
+  // (NOTCH-613: the star chest stood 0.69 m off the back wall: a slot narrower than him behind it, held at both its ends
+  //  (5607.5, -11.9; 5608.9, -11.9). Against the wall now. ?notch613=old)
+  B.put(X(55.5), Z(3) + 0.33, 0, (kk) => starChest(kk), { y: DS });
+  for (const [lx, lz] of [[52, 5], [59.5, 5], [53, 10], [58, 10]]) B.put(X(lx), Z(lz), 0, (kk) => candleStand(kk, iron), { y: DS });
+  B.put(X(45.5), Z(8.7), 0, (kk) => candleStand(kk, iron), { y: WK });
+  // (ROOMS-161e: the masters' table on the dais, where the dining hall's high table stood: four chairs behind it facing
+  //  the hall, the term's registers, candles; off the pyramid's head and the way round to the star chest)
+  B.put(X(55), Z(7.6), 0, (kk) => table(kk, { w: 3.4, d: 0.9, h: 0.8, pal: 'dark' }), { y: DS });
+  k.add(rbox(3.5, 0.03, 1.0, 0.01), MAT.cloth('#2a4a6a', '#1a3050'), X(55), DS + 0.815, Z(7.6));
+  for (const dx of [-1.2, -0.4, 0.4, 1.2]) B.put(X(55) + dx, Z(7.6) - 0.75, 0, (kk) => chair(kk, { pal: 'dark', cushion: '#2a4a6a' }), { y: DS });
+  k.at(X(55), DS + 0.83, Z(7.6), 0, () => { ledger(k, -1.0, 0, 0.05, 0.1, '#7a2a22'); ledger(k, 0.6, 0, 0.0, -0.1, '#2a4a6a'); bookStack(k, 1.3, 0, -0.1, 3, 7); candle(k, -0.2, 0, -0.2); candle(k, 0.2, 0, -0.2); });   // (in the walkway's back corner, off the way to the stair)
+
+  // --- the dining hall: eight long tables, two to a row, with bowls, bottles and candles (DESERT-POLISH-4: books, ledgers, ink, candles)
+  const rows = [[19, [[48, 52], [54, 62]]], [23, [[48, 56], [58, 62]]], [27, [[48, 56], [58, 62]]], [31, [[48, 52], [54, 62]]]];
+  let seed = 0;
+  for (const [lz, runs] of rows) for (const [a, b] of runs) {
+    const x = (X(a) + X(b)) / 2, z = Z(lz) + s, w = X(b) - X(a) - 0.2, sd = seed;
+    B.put(x, z, 0, (kk) => table(kk, { w, d: 0.78, h: 0.8, pal: 'dark' }));
+    // (ROOMS-161e: a bench along each side, short of the ends: the long tables are sat at)
+    for (const sz of [-1, 1]) B.put(x, z + sz * 0.66, sz > 0 ? Math.PI : 0, (kk) => bench(kk, { w: w - 1.0, pal: 'dark' }));
+    k.at(x, 0.8, z, 0, () => {
+      for (let i = 0; i < Math.floor(w / 0.6); i++) {
+        const px = -w / 2 + 0.35 + i * 0.6, kind = (i + sd) % 4;
+        // (DESERT-POLISH-4: the hall the School studies in (the owner: the study hall), its long tables laid for study:
+        //  books and open ledgers where bowls stood, the ink bottles and the candles kept. ?desertpolish4=old: bowls)
+        if (kind === 0) { if (DP4) bookStack(k, px, 0, 0.1, 2 + (i % 2), sd * 5 + i); else plate(k, px, 0, 0.12, 0, '#c89a6a', 0.13, false); }
+        else if (kind === 1) jar(k, px, 0, -0.1, 'bottle', ['#3a7a8a', '#6a8a9a', '#2f6f74'][sd % 3], 1.1);
+        else if (kind === 2) { if (DP4) ledger(k, px, 0, -0.06, ((i + sd) % 3 - 1) * 0.12, ['#7a2a22', '#2a4a6a', '#4a5a2a'][(i + sd) % 3]); else plate(k, px, 0, -0.08, 0, '#a07a5a', 0.12, false); }
+        else candle(k, px, 0, 0.1);
+      }
+    });
+    seed++;
+  }
+  // Ker'aooc's corner by the door: a cot and her cabinet of remedies
+  B.put(X(61.5), Z(37.5), 0, (kk) => { kk.add(rbox(0.95, 0.45, 2.0, 0.06), MAT.wood('honey'), 0, 0.22, 0); kk.add(rbox(0.9, 0.12, 1.9, 0.05), MAT.cloth('#e8e2d0', '#c8c0a8'), 0, 0.5, 0); kk.add(rbox(0.6, 0.1, 0.36, 0.05), MAT.cloth('#f4f0e4', '#d8d0c0'), 0, 0.6, -0.72); kk.add(rbox(0.94, 0.06, 0.6, 0.03), MAT.cloth('#3a6a8a', '#2a4a6a'), 0, 0.58, 0.6); return { hw: 0.48, hd: 1.0, top: 0.56 }; });
+  // (PLACE-1: 0.3 m on along the wall: the long table's end stood 10 cm into the cabinet)
+  B.put(X(62) - 0.25, Z(33.5) + 0.3, -Math.PI / 2, (kk) => {
+    kk.add(rbox(1.6, 1.9, 0.4, 0.03), MAT.wood('dark'), 0, 0.95, 0);
+    // (ROOMS-161e: its back to the room's open side: framed and panelled, a cornice and a plinth, as a cabinet's back is)
+    kk.add(rbox(1.7, 0.1, 0.48, 0.02), MAT.wood('dark'), 0, 1.93, 0); kk.add(rbox(1.66, 0.12, 0.44, 0.02), MAT.wood('dark'), 0, 0.06, 0);
+    for (const px of [-0.4, 0.4]) kk.add(rbox(0.66, 1.5, 0.03, 0.02), MAT.wood('honey'), px, 0.98, -0.205);
+    for (const y of [0.6, 1.1, 1.6]) for (let i = 0; i < 4; i++) jar(kk, -0.55 + i * 0.37, y, 0.22, i % 2 ? 'jar' : 'bottle', ['#6ab84a', '#c8a050', '#3a7a8a', '#b85a8a'][i], 0.8);
+    return { hw: 0.8, hd: 0.2, top: 1.9 };
+  });
+  B.giver('sm_remedies', X(61.2), Z(32), ['life', 'life', 'magic'], 1, { r: 1.1 });
+  // the door's stone frame in the front
+  // (FLICKER-142: each side 1.5 cm wider into the doorway, past the rim's cut end: their faces stood 5 mm apart)
+  // (ROOMS-161e: the near wall's door as its rim is cut: two capped posts 1.2 m high with a globe lamp each, no lintel;
+  //  a frame 3.9 m high stood between the camera and him as he came in)
+  for (const sx of [-1, 1]) {
+    const x = DOORX + sx * (DOORW / 2 + 0.2625);
+    k.add(rbox(0.565, 1.2, 0.75, 0.03), cap, x, 0.6, D / 2 + 0.3); k.add(rbox(0.68, 0.1, 0.86, 0.03), cap, x, 1.25, D / 2 + 0.3);
+    k.add(cyl(0.05, 0.05, 0.25, 8), iron, x, 1.42, D / 2 + 0.3); k.add(sphere(0.16, 12, 8), MAT.glow('#bff4ff', '#7fd8ff', 1.3), x, 1.66, D / 2 + 0.3);
+    B.col(DOORX + sx * (DOORW / 2 + 0.27), D / 2 + 0.3, 0.28, 0.38, 1.3);
+  }
+  k.add(rbox(DOORW, 0.04, 0.6, 0.01), cap, DOORX, 0.02, D / 2 + 0.3);
+  R.exits.push(DP1 ? { x: B.cx + DOORX, z: B.cz + D / 2 - 0.3, r: 0.9, room: 'schoolfoyer' } : { x: B.cx + DOORX, z: B.cz + D / 2 - 0.3, r: 0.9, to: 'school-out' });   // (DESERT-POLISH-1: out into the entrance hall)
+  R.spawn = { x: B.cx + DOORX, z: B.cz + D / 2 - 1.7, a: Math.PI };
+  R.entries = { schoolfoyer: { ...R.spawn } };
+
+  B.light('#ffe0b0', 7, 24, X(55), 6.0, Z(24)); B.light('#ffe0b0', 4, 16, X(55), 5.0, Z(34)); B.light('#ffe0b0', 3, 14, X(44.5), WK + 3.0, Z(26)); B.light('#ffe0b0', 5, 16, X(31), CL + 3.2, Z(10)); B.light('#9ff0f0', 3, 18, X(48), 6.2, Z(6)); B.light('#ffd8a0', 3, 10, X(55), DS + 2.0, Z(6));
+  R.npcSpots = {
+    magus: { x: B.cx + X(26), z: B.cz + Z(11), a: Math.PI / 2 },
+    keraooc: { x: B.cx + X(60), z: B.cz + Z(35.5), a: -Math.PI / 2 },
+  };
+  return B.finish();
+}

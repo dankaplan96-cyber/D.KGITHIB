@@ -53,6 +53,11 @@ const ROOMS = [
     looks: [[8.2, -3.3, 8.2, -4.4, 'jukebox']],
     people: [{ id: 'luc' }],
     old: [[-4.65, 7.63], [0.0, 0.0]] },
+  { id: 'school', region: 'desert', W: 36.49, D: 34.71,
+    walk: [[11.2, 6.6], [7.5, 16.2], [16.5, 0.0], [14.6, -10.4], [1.8, 12.9], [1.8, -10.0], [-6.7, -11.1], [-3.0, -16.5], [-16.0, -14.0], [-10.5, -5.0]],
+    looks: [],
+    people: [{ id: 'magus' }, { id: 'keraooc' }],
+    old: [[10.08, 10.59], [0.0, 0.0]] },
 ];
 
 const ONLY = process.env.ROOMS ? new Set(process.env.ROOMS.split(',')) : null;   // (ROOMS=a,b: only those)

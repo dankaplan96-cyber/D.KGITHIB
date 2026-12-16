@@ -9,7 +9,8 @@ only, each room's own kit (the School's grey stone, Chez Luc's pale blocks, prop
 
 Hooks in shared files (a line or two each): `schoolrooms.js` buildSchoolFoyer (hands over its stone and its two
 pictures); `tavern.js` (TAVERN_PLAN is TAVERN161 with the rooms, buildTavernRoom hands over its stone, stool, jukebox,
-sofa and crenels).
+sofa and crenels); `wizards.js` buildSchoolRoom (hands over its textures, pieces and flags); `storylife.js`
+SCHOOL_ROOM (the pupils' and Tabata's spots scale with the hall's cell, 0.89 against 0.63).
 
 Pictures: RTX 4060 (renderer string read in the page: `ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 ... Direct3D11)`), High,
 1920x1080, a new game (`?nocine`), the page served from this worktree. Per room in `captures/rooms-161/<room>/`:
@@ -89,3 +90,37 @@ floor, then `?rooms161=old` gives the old room). `ROOMS=a,b` runs only those roo
   R.entries.tavcellar.
 - Weak: the doorway in the south rim opens onto black (the room is cut there, as every room's near side is); the gallery
   floor's back half is in shadow from the gallery lamp's angle.
+
+## school: the School's study hall (LBA2 scene 27)
+
+| | ours before | ours now | LBA2 S27 (wall to wall) |
+|---|---|---|---|
+| box | 25.8 x 24.6 m | 36.5 x 34.7 m | 36.5 x 34.7 m |
+| cell | 0.63 m | 0.89 m | 0.87 m |
+| height | 9.0 m | 9.5 m (the floors' heights kept: classroom 3.2, its dais 4.0, walkway 2.0, hall dais 1.2) | |
+
+- Size: pass. The old hall was already S27's plan, cell for cell, drawn on a 0.63 m cell; it is now drawn on 0.89 m,
+  so every part is LBA2's size: the classroom 9.8 x 13.4 m, the walkway 2.7 m wide and 29 m long, the study hall
+  14.2 x 22.3 m, its dais 14.2 x 7.1 m.
+- Not empty: pass. The hall: eight long tables (to 7 m) laid with books, ledgers, ink and candles, now with a bench
+  along each side; the stepped pyramid and the dais with four candle stands, the star chest and the masters' table
+  (four chairs, the registers, candles); Ker'aooc's cot (a pillow and a blanket now) and her cabinet of remedies (its
+  back panelled: it faces away from the camera). The classroom: Hougo's dais with the red table, the star and the arch,
+  the blackboard, six pupils' benches with a writing desk (a book and an ink bottle) before each. The walkway: the iron
+  fence, the gargoyle posts, the globe lamps, a barrel, a candle stand.
+- Like the plan: pass. S27's L: the classroom raised in the north-west (plan x 1–19, z 1–14) with the rector's dais on
+  its west side, the walkway along the ridge down to the front (plan x 19–23), the study hall in the east with its dais
+  and pyramid at the back and its table rows, the door in the bottom right. Ours keeps the old hall's rock pit in the
+  square S27 leaves out (south-west of the L): it is paved now, a few boulders on it, and closed off as before
+  (SOFTLOCK-VK613's rail and its stair out).
+- Ways in and out: pass. One door, to the entrance hall (both ways by the test); the classroom's stair, the walkway's
+  stair, the pyramid, the classroom's step to Hougo's dais all walked. The near door's frame was 3.9 m high and hid him
+  as he came in: it is two capped posts 1.2 m high with globe lamps now, as the near rim is cut.
+- Twelve years later: the dining hall is the study hall (DESERT-POLISH-4: books where bowls stood); its high table on
+  the dais is the masters' table, with the term's registers; Tabata's pupils have writing desks before their benches.
+- Kept: Hougo (magus) and Ker'aooc (npcSpots, at the same cells), the remedies' giver (`sm_remedies`, same cell), the
+  pupils sc_in1–3 and Tabata (storylife.js, their benches and stops scaled with the cell), Leone beside Ker'aooc
+  (npcs179.js reads her spot), the pit's way out (SCHOOLPIT613), the star chest against the back wall (NOTCH-613's
+  rule: 0.33 m from the wall at any cell), the exit to the entrance hall (DP1) and R.entries.schoolfoyer.
+- Weak: the rock heaps by the classroom stair and the hall dais are the old stretched spheres ("eggs"), larger now; the
+  pit and the classroom are dimmer than the study hall; the pit is a big closed-off area S27 does not have.
