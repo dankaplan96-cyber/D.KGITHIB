@@ -2,7 +2,7 @@
 // square's south edge at the advert column, a rock in front of the camera, its texture stretched and blurry close up.
 // The owner's pick after ROCKS-157's drafts: keep Citadel's own rocks (their shapes and places as in v239) and give
 // them texture and depth. A shader change on the cliff rocks' one material (cliffs.js buildCliffRocks; shared with
-// STONES-31's stones and the plateau's ring stones): no geometry, no collider, no texture and no draw call added.
+// STONES-31's stones and the plateau's ring stones): no geometry, no collider and no texture added.
 // The owner on draft 2: "why does it look like 2 textures that have nothing to do with each other?" (the rock drew the
 // tile at another scale than the terrain's rock face behind it). One surface, depth not required:
 //   projection   the terrain rock's own (terrain.js: the tile by world position from the three axes, 0.14 repeats a

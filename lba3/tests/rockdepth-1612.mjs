@@ -112,7 +112,11 @@ async function cost(R, poses) {
         const V = G.camera.position.constructor, cp = G.camera.position, dir = new V(); G.camera.getWorldDirection(dir);
         const own = { pos: [cp.x, cp.y, cp.z], look: [cp.x + dir.x * 10, cp.y + dir.y * 10, cp.z + dir.z * 10] }, use = pose || own;
         G.camRig.override = { pos: new V(...use.pos), look: new V(...use.look) };
-        for (let i = 0; i < 2; i++) G.frame(1 / 30, true);
+        // (settled: frames until the draw calls hold for 8 frames running, at most 90: an area's batches are built in
+        //  steps after it is first seen, and the first view's could still be on their way in one boot and not the other)
+        { const ar0 = Rr.info.autoReset; Rr.info.autoReset = false; let last = -1, same = 0;
+          for (let i = 0; i < 90 && same < 8; i++) { Rr.info.reset(); G.frame(1 / 30, true); const c = Rr.info.render.calls; same = c === last ? same + 1 : 0; last = c; }
+          Rr.info.autoReset = ar0; }
         let calls = 0, tris = 0; const ar = Rr.info.autoReset; Rr.info.autoReset = false;
         for (let i = 0; i < 4; i++) { Rr.info.reset(); G.frame(1 / 30, true); calls = Math.max(calls, Rr.info.render.calls); tris = Math.max(tris, Rr.info.render.triangles); }
         Rr.info.autoReset = ar;

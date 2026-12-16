@@ -101,7 +101,7 @@ export function kitsFor613(gid) {
   // (PROPS-138B: Citadel's build also draws the isles' kit, its Zeelich harbour's jars, harbourzeelich.js)
   // (VEHICLES-141, KEY141: Citadel's crane barge and list cart, the desert's ferry and hand cart, Ballastra's boats, raft
   //  and barrow, the isles' cloud skiffs, ore cart and gondola, Wannie's mine's ore carts)
-  if (gid === 'citadel') return [135, key139('citadel'), KEY141, K138.citadel, K138.isles, KEY147, ...(ST1412 ? [KEY153, KEY154] : []), ...(R157 ? [KEY157] : [])];   // (ROCKS-157: the rocks by the paths)   // (STONE-1412: the steps' stone and the ground's relief)
+  if (gid === 'citadel') return [135, key139('citadel'), KEY141, K138.citadel, K138.isles, KEY147, ...(ST1412 ? [KEY153, KEY154] : []), ...(R157 ? [KEY157] : [])];   // (STONE-1412: the steps' stone and the ground's relief)   // (ROCKS-157: the rocks by the paths, ?rocks157=1)
   if (gid === 'desert') return [130, 135, key139('desert'), KEY142, KEY141, K138.desert, KEY147];
   if (gid === 'hamalayi') return [131, 135, key139('hamalayi'), KEY142, K138.hamalayi, KEY147];
   if (gid === 'zeelich') return [132, 133, 135, key139('zeelich'), KEY142, K138.zeelich, K138.isles, KEY147];

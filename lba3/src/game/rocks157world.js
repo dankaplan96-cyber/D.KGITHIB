@@ -239,7 +239,7 @@ function dropOld(mesh, gone) {
 // camera's ground) or null (off, or the kit not here: nothing changes).
 export function placeRocks157(root, H, rocks, sites = SITES157) {
   if (!R157 || !rocks) return null;
-  // the variants the kit has (kit159: B and C of the straight cliff and the tall outcrop; kit157: one of each)
+  // the variants the kit has (B and C of the straight cliff and the tall outcrop, where a kit has them; kit157: one of each)
   const has = (n) => !!geo613(KEY157, n, { count: false });
   const CLIFFS = ['cliffStraight', 'cliffStraightB', 'cliffStraightC'].filter(has), TALLS = ['outcropTall', 'outcropTallB', 'outcropTallC'].filter(has);
   if (!CLIFFS.length) return null;

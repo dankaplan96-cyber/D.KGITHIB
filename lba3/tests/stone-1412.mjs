@@ -113,7 +113,11 @@ check('GROUND none of it drawn on Low; some of it drawn on Balanced', lowPools.e
 //  moves from boot to boot in either mode: new alone has given 6.657 and 6.684. Its top is compared within 5 cm)
 const statue = (a) => a && Math.abs(a[1] + 43.2) < 0.01 && Math.abs(a[2] + 10.4) < 0.01;
 const same = (a, b) => (!a && !b) || (a && b && a[0] === b[0] && a.slice(1).every((v, k) => Math.abs(v - b[k + 1]) < (k === 2 && statue(a) ? 0.05 : 0.01)));
-const colDiff = N.cols.map((c, i) => [i, c, O.cols[i]]).filter(([, a, b]) => !same(a, b));
+// (compared as sorted lists, not by index: the order colliders are added in is not fixed from boot to boot (Dinofly's
+//  perches and the plateau's stepping stones have swapped places at index 792; ROCKDEPTH-1612), and no code keys on it)
+const byPlace = (L) => L.filter(Boolean).sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0) || a[1] - b[1] || a[2] - b[2] || a[3] - b[3] || a[4] - b[4] || a[5] - b[5]);
+const Ns = byPlace(N.cols), Os = byPlace(O.cols);
+const colDiff = Ns.length !== Os.length ? [['still', Ns.length, Os.length]] : Ns.map((c, i) => [i, c, Os[i]]).filter(([, a, b]) => !same(a, b));
 console.log('SOLID colliders that differ', colDiff.length, JSON.stringify(colDiff.slice(0, 12)));
 check('SOLID the same colliders, old and new (count, and the boxes of all that stand still, within 1 cm; the statue\'s top within 5 cm)', N.colliders === O.colliders && !colDiff.length, { new: [N.colliders, N.movers], old: [O.colliders, O.movers], differ: colDiff.slice(0, 6) });
 const dh = N.heights.map((h, i) => Math.abs(h - O.heights[i])), worst = Math.max(...dh);

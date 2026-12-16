@@ -1,6 +1,6 @@
 # ROCKDEPTH-1612: Citadel's own rocks with texture and depth
 
-Registry row 371. Switch: on by default; `?rockdepth=old` gives v239's rocks exactly. `?stone1512=old` turns it off
+Registry row 372. Switch: on by default; `?rockdepth=old` gives v239's rocks exactly. `?stone1512=old` turns it off
 with the rest of STONE-1512. Evidence: automated runtime only (SwiftShader).
 
 The owner's photo from v238: by the square's south edge at the green-capped advert column, a big rock in front of the
@@ -12,7 +12,8 @@ original rocks, with their v239 shapes and places, and to give them texture and 
 
 A shader change on the cliff rocks' one material (`src/game/rockdepth.js`, applied in `world.js` after STONE-1512's
 colour). The material is the merged batch of cliffs.js `buildCliffRocks`. It is shared with STONES-31's stepping stones
-and the plateau's ring stones, which get the same look. No geometry, collider, texture or draw call is added.
+and the plateau's ring stones, which get the same look. No geometry, collider or texture is added (draw calls: see
+Batching below).
 
 The owner's verdict on draft 2 ("why does it look like 2 textures that have nothing to do with each other?") set the
 priority: one consistent surface, depth not required. A mesh pick under the close view showed that the pale plates
@@ -49,7 +50,7 @@ The smoothed normals sit in the normal attribute, which flat shading does not li
 
 ## Pictures
 
-`captures/rockdepth-1612/` (old v239 left, new right, noon, the play camera at Medium):
+`captures/rockdepth-1612/` (old v239 left, new right, noon, the follow camera at its default distance):
 
 - `owner-spot.jpg`: the owner's spot, and the same edge from the north-west
 - `garden-lighthouse.jpg`: Twinsen's garden back cliff, the lighthouse's east face
@@ -57,11 +58,64 @@ The smoothed normals sit in the normal attribute, which flat shading does not li
 
 ## Cost
 
-COSTTABLE
+`tests/rockdepth-1612.mjs`, the last run (automated runtime only, SwiftShader, which renders on the CPU: frame times
+here are not a GPU measurement). Eight fixed views. The new boot's settled play camera is held for the old boot, and each
+view renders until its draw calls hold before it is measured. Frame time is over 40 frames.
+
+| View | Calls new − old | Triangles new − old | Programs, textures | Frame median new / old (ms) | p90 new / old (ms) |
+|---|---|---|---|---|---|
+| balanced owner-spot-north | +1 | +4,380 | +0, +0 | 5.7 / 4.9 | 9 / 7.8 |
+| balanced owner-spot-nw | +0 | +1,386 | +0, +0 | 3.2 / 3.9 | 3.7 / 4.7 |
+| balanced square | +0 | +1,386 | +0, +0 | 7.2 / 6.5 | 14 / 8.3 |
+| balanced promenade-steps | +0 | +1,386 | +0, +0 | 3.8 / 5 | 5.1 / 10.9 |
+| balanced twinsen-garden | +1 | -864 | +0, +0 | 3.8 / 4 | 4.2 / 4.4 |
+| balanced lighthouse-foot | -1 | +737 | +0, +0 | 6.8 / 7.1 | 8.1 / 9.6 |
+| balanced lighthouse-east | -1 | -941 | +0, +0 | 4 / 3 | 4.8 / 3.8 |
+| balanced harbour-quay | -1 | +966 | +0, +0 | 5.2 / 4.1 | 6.5 / 5 |
+| low owner-spot-north | +1 | +4,380 | +0, +0 | 3.7 / 2.7 | 4.5 / 5.3 |
+| low owner-spot-nw | +0 | +1,386 | +0, +0 | 3.7 / 3.1 | 4.3 / 3.7 |
+| low square | +0 | +1,386 | +0, +0 | 5.1 / 5.1 | 5.8 / 6.3 |
+| low promenade-steps | +0 | +1,366 | +0, +0 | 4.4 / 4.4 | 5.1 / 5.4 |
+| low twinsen-garden | +1 | -864 | +0, +0 | 3.8 / 3.8 | 4.5 / 4.5 |
+| low lighthouse-foot | -1 | +737 | +0, +0 | 7.1 / 6.4 | 8 / 7.7 |
+| low lighthouse-east | -1 | -941 | +0, +0 | 2.8 / 3.5 | 3.4 / 4.2 |
+| low harbour-quay | -1 | +966 | +0, +0 | 3.7 / 3.8 | 4.2 / 4.3 |
+
+balanced: new − old summed over 8 views: calls -1, triangles 8436; frame median new/old summed 39.7 / 38.5 ms; p90 55.4 / 54.5 ms
+
+low: new − old summed over 8 views: calls -1, triangles 8416; frame median new/old summed 34.3 / 32.8 ms; p90 39.8 / 41.4 ms
+
+- Programs and textures: none added at any view, on Balanced or Low.
+- Draw calls: −1 to +1 a view in this run. Earlier runs had +2 at a view (the judged limit), and ±14–17 on the first
+  view before the test waited for an area's batches to settle.
+- Triangles: +4.4k at most, from the rocks batched with their own material instead of folded with other pieces.
+- Frame time (SwiftShader): the summed medians differ by +3 % on Balanced and +5 % on Low in this run. The same test
+  gave +9 % to +19 % on Balanced and −6 % to +23 % on Low in four earlier runs (three of them before the unread axes
+  were skipped), so the run-to-run spread is as large as the change. No gain or loss is claimed. Not measured on a real GPU.
+- Build and load: the foot pass (the heights and the smoothed normals) takes 23–27 ms in Citadel's town build. The
+  tile's stats take 8–15 ms at the material's first compile, which is moved out of the build. No new texture, file or
+  fetch. Memory: no new buffer (the uv and normal attributes are rewritten in place).
 
 ## Tests
 
-TESTS
+Automated runtime only (SwiftShader). The branch was merged with `ccr-c1c2c4b9-dep6ed` (2538dd4b4) before these runs.
+
+- `tests/rockdepth-1612.mjs` PASS, 12/0. Checks: KEYS ×3; SHAPE ×5 (the same triangles, positions, colours, colliders
+  and camera ground; the foot's heights; the smoothed normals); CAMERA (504 poses at the owner's spot, Near, Medium and
+  Far, to 1 cm); LOW; COST ×2.
+- `stone-1512` PASS. `citadel-polish1` PASS. `feedback-guard` (GUARD-319) PASS, 190/0.
+- `camcitadel` 120/1 (house alley 3.17 s) and `solidnpc` 54/1 (the bridge foot's litter bin): the same FAILs as the
+  base.
+- `stone-1412`: its SOLID check compared colliders by index. On this branch it failed 2 of 3 runs; on the integration
+  head it passed 3 of 3. The sets were the same, but Dinofly's 6 perches and the plateau's stepping-stone group swapped
+  places at index 792. The check now compares sorted lists (statue plinth top within 5 cm, as before).
+  RESULT1412
+
+Collider order: nothing in the game keys on a collider's place in `physics.colliders`. Checked: saves (broken crates
+are indices into `world.crates`, built in a fixed order), physics cells (object references), the camera ground (built
+from the rock mesh), `regions.js` (a region's own colliders, the slice added while it builds), and `notchesGen` (pairs
+by cell). In `notchesGen` the order of the pairs only matters between solids that share a cell; the two groups that
+swap are 110 m apart. This change adds, removes and moves no collider: the colliders compare equal, old and new.
 
 ## The ROCKS-157 experiment (off)
 
@@ -82,4 +136,5 @@ no test.
 - The foot is per corner, so on a long facet the darkening follows its corners' heights, not the ground's bumps
   between them.
 - The bump is screen-space: at a distance it is weak on purpose, because a stronger one sparkles.
+- Collider order varies from boot to boot (see Tests). The cause in the build was not found.
 - Played: not. Real GPU: not measured (SwiftShader only).
