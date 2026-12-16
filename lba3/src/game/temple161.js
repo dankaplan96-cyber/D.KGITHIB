@@ -37,8 +37,24 @@ import { friezeTex, reliefTex } from './temple.js';
 import { paintRoomBoard, lathe2 } from './bu70.js';
 import './text/temple161.js';
 
-const WALL_UP = 2.7, YBOT = -1.5;
+const WALL_UP = 2.7, YBOT = -1.5, STUB = 0.45;
 
+// the foreground cut (as LBA2's interiors; the coordinator's note, 16.12): everything of the room's own stone between
+// him and the camera — on the camera's side of him, in a wedge widening toward the camera — is cut level STUB over his
+// feet, walls, raised floors, pillars and doorways alike, so the halls in front of him read as a plan of floor paths.
+// The cut section is capped: the solids draw both faces, and a back face (seen only where the front was cut away) is
+// painted the flat colour of cut stone. A screen-door dither at the wedge's edges. After lba1room.js's sight cut (its
+// uniforms uCutE: his chest, uCutC: the camera; its lba1Bayer); uLow = (on, half-width at him, widening a metre out, -)
+const LOW_FRAG = `uniform vec4 uLow;
+float t161Low() {
+  if (uLow.x < 0.5) return 0.0;
+  vec2 V = uCutC.xz - uCutE.xz; float L = length(V); if (L < 0.01) return 0.0; V /= L;
+  vec2 d = vCutW.xz - uCutE.xz; float t = dot(d, V), r = abs(d.x * V.y - d.y * V.x), R = uLow.y + uLow.z * max(t, 0.0);
+  return smoothstep(-0.2, 0.7, t) * (1.0 - smoothstep(R, R + 2.5, r)) * step(uCutE.y - 1.0 + ${STUB.toFixed(2)}, vCutW.y);
+}
+`;
+const LOW_APPLY = '\n{ if (t161Low() > lba1Bayer(gl_FragCoord.xy + 2.0)) discard; }';
+const LOW_CAP = '\nif (!gl_FrontFacing) gl_FragColor = vec4(0.05, 0.042, 0.036, 1.0);';
 // the cells in greedy rectangles of one key (null: none)
 function rects(NI, NJ, key) {
   const used = new Uint8Array(NI * NJ), out = [];
@@ -128,11 +144,20 @@ function gridRoom(B, room, o = {}) {
   const W = (i, j) => ({ x: B.cx + X(i), z: B.cz + Z(j) });
   // the sight cut's uniforms, the room's own; its materials cloned from the shared ones
   const U = { uCutE: { value: new THREE.Vector3() }, uCutC: { value: new THREE.Vector3() }, uCutP: { value: new THREE.Vector4(0, 2.2, 3.2, -0.6) },
-    uCutO: { value: new THREE.Vector3(B.cx + X(0), 0, B.cz + Z(0)) }, uCutS: { value: new THREE.Vector2(CELL, LAYER) }, uCutRooms: { value: new Float32Array(24) } };
+    uCutO: { value: new THREE.Vector3(B.cx + X(0), 0, B.cz + Z(0)) }, uCutS: { value: new THREE.Vector2(CELL, LAYER) }, uCutRooms: { value: new Float32Array(24) },
+    uLow: { value: new THREE.Vector4(o.low === false ? 0 : 1, o.lowR ?? 2.6, o.lowW ?? 0.5, 0) } };
+  R.lowU = U.uLow;   // (the foreground cut's switch: tests and pictures may turn it off)
   const cutM = (m) => { const c = m.clone(); delete c.userData.vcKey; cutPatch(c, U, { dither: true }); c.userData.cutK.value = 1; return c; };
+  // (the foreground cut on top of the sight cut: the parts of walls, pillars and doorways over their stubs)
+  const lowM = (m) => { const c = cutM(m), prev = c.onBeforeCompile, prevKey = c.customProgramCacheKey;
+    c.side = THREE.DoubleSide; c.shadowSide = THREE.FrontSide;
+    c.onBeforeCompile = (sh, r) => { prev.call(c, sh, r); sh.uniforms.uLow = U.uLow; sh.fragmentShader = sh.fragmentShader.replace('void main', LOW_FRAG + 'void main').replace('#include <alphatest_fragment>', '#include <alphatest_fragment>' + LOW_APPLY).replace('#include <dithering_fragment>', '#include <dithering_fragment>' + LOW_CAP); };
+    c.customProgramCacheKey = () => 't161low|' + prevKey.call(c); return c; };
+  const plainM = (m) => { const c = m.clone(); delete c.userData.vcKey; return c; };
   const ft = friezeTex(); ft.wrapS = THREE.RepeatWrapping;
-  const M = { floor: cutM(o.floor || MAT.stone('grey', 3)), wall: cutM(o.wall || MAT.stone('slate', 2)), cap: cutM(o.cap || MAT.stone('sand', 1)),
-    trim: cutM(o.trim || MAT.rubble('slate')), frieze: cutM(MAT.map(ft, 0.9)), dark: cutM(MAT.flat('#07060a', 0.95)), post: cutM(o.post || MAT.stone('sand', 1)) };
+  const M = { floor: lowM(o.floor || MAT.stone('grey', 3)), wall: lowM(o.wall || MAT.stone('slate', 2)), cap: lowM(o.cap || MAT.stone('sand', 1)),
+    trim: cutM(o.trim || MAT.rubble('slate')), frieze: lowM(MAT.map(ft, 0.9)), dark: lowM(MAT.flat('#07060a', 0.95)), post: lowM(o.post || MAT.stone('sand', 1)),
+    capLo: plainM(o.cap || MAT.stone('sand', 1)), pillar: lowM(MAT.rubble('slate')) };
   // floors: a column per rectangle of one height, down into the dark; a brick each to stand on
   for (const r of rects(NI, NJ, (i, j) => (isF(i, j) ? H[j][i] : null))) {
     const top = r.k * LAYER, w = r.w * CELL, d = r.h * CELL, cx = X(r.i + r.w / 2), cz = Z(r.j + r.h / 2);
@@ -187,6 +212,7 @@ function gridRoom(B, room, o = {}) {
   const busy = new Uint8Array(NI * NJ);
   const reserve = (i, j, r = 1) => { for (let b = -r; b <= r; b++) for (let a = -r; a <= r; a++) { const x = Math.floor(i) + a, z = Math.floor(j) + b; if (x >= 0 && z >= 0 && x < NI && z < NJ) busy[z * NI + x] = 1; } };
   const lamps = [];
+  let steleMat = null; const steleM = () => (steleMat ??= MAT.map(reliefTex(), 0.9));
   const T = {
     G, X, Z, Y, W, M, U, isF, isW, v, reserve, lamps,
     at: (i, j, ry, fn, y) => k.at(X(i), y ?? Y(i, j), Z(j), ry || 0, () => fn(k)),
@@ -204,7 +230,7 @@ function gridRoom(B, room, o = {}) {
         for (const s of [-1, 1]) k.add(rbox(0.5, h + 0.2, 0.6, 0.05), M.post, s * (w / 2 + 0.25), (h + 0.2) / 2, 0);
         k.add(rbox(w + 1.2, 0.5, 0.7, 0.06), M.post, 0, h + 0.4, 0);
         k.add(plane(w, h), M.dark, 0, h / 2, -0.25);
-        k.add(rbox(w, 0.06, 0.6, 0.02), M.cap, 0, 0.03, 0);
+        k.add(rbox(w, 0.06, 0.6, 0.02), M.capLo, 0, 0.03, 0);
       });
     },
     // rubble across a way (shut until the story opens it): a group to hide, a brick to switch off
@@ -227,7 +253,7 @@ function gridRoom(B, room, o = {}) {
       return { g, c, open: false, setOpen(b) { this.open = !!b; g.visible = !b; c.enabled = !b; } };
     },
     rails(cells, cartAt = -1) {   // rails on sleepers along a list of cells [[i, j], …] (each a step of one cell)
-      const iron = MAT.iron(), sl = MAT.wood('dark');
+      const iron = T.railM || MAT.iron(), sl = MAT.wood('dark');
       for (let n = 0; n < cells.length; n++) {
         const [i, j] = cells[n], [pi, pj] = cells[Math.max(0, n - 1)], [ni, nj] = cells[Math.min(cells.length - 1, n + 1)];
         const along = Math.abs(ni - pi) >= Math.abs(nj - pj), y = Y(i + 0.5, j + 0.5), x = X(i + 0.5), z = Z(j + 0.5);
@@ -244,10 +270,15 @@ function gridRoom(B, room, o = {}) {
       for (let j = off, row = 0; j < NJ - 2; j += step, row++) for (let i = off + (row % 2 ? Math.floor(step / 2) : 0); i < NI - 2; i += step) {
         if (!isF(i, j) || !flat(i, j, 2)) continue;
         const kind = kinds[n++ % kinds.length], x = i + 0.5, z = j + 0.5;
-        if (kind === 'pillar') { const h = Math.min(pillarH, Math.max(3.2, (o.pillarTop ?? 99) - Y(x, z))); T.put(x, z, 0, (kk) => kk.add(pillarGeo(h), MAT.rubble('slate'), 0, 0, 0), 0.7, h); }
+        if (kind === 'pillar') { const h = Math.min(pillarH, Math.max(3.2, (o.pillarTop ?? 99) - Y(x, z))); T.put(x, z, 0, (kk) => { kk.add(pillarGeo(h), M.pillar, 0, 0, 0); }, 0.7, h); }
         else if (kind === 'mush') T.put(x, z, (n * 1.7) % 6.28, (kk) => mushroom(kk, 0.9 + (n % 3) * 0.12), 0.45, 1.9);
         else if (kind === 'urn') { T.put(x - 0.3, z, 0, (kk) => kk.add(lathe2(), urnM(), 0, 0, 0), 0.36, 1.5); T.put(x + 0.45, z + 0.35, 0, (kk) => kk.add(lathe2(), urnM(), 0, 0, 0, 0, { sx: 0.8, sy: 0.8, sz: 0.8 }), 0.3, 1.2); }
         else if (kind === 'brazier') T.brazier(x, z);
+        // (16.12, the coordinator: the halls were bare: the temple's own things on the lattice as well)
+        else if (kind === 'statue') { T.put(x, z, -Math.PI / 4, statue, 0.7, 2.6); T.lamp(x, z, '#cfe6ff'); }
+        else if (kind === 'stele') { T.put(x, z, (n % 2) * Math.PI / 2, (kk) => { kk.add(rbox(1.7, 2.3, 0.4, 0.05), MAT.stone('sand', 1), 0, 1.15, 0); for (const s of [1, -1]) kk.add(plane(1.4, 1.1), steleM(), 0, 1.3, s * 0.205, s > 0 ? 0 : Math.PI); kk.add(rbox(2.0, 0.25, 0.6, 0.04), MAT.stone('grey', 1), 0, 0.12, 0); }, 0.9, 2.3); }
+        else if (kind === 'spikes') { T.trap(x, z, n); T.at(x + 1.4, z - 1.0, 0, lever); B.col(X(x + 1.4), Z(z - 1.0), 0.12, 0.12, Y(x, z) + 1.3, { noStand: true }); }
+        else if (kind === 'brazpair') { T.brazier(x - 0.9, z); T.brazier(x + 0.9, z); }
         reserve(i, j, 2);
       }
       // braziers on the floor along the walls the camera faces away from (north and west faces: never in front of him)
@@ -262,6 +293,98 @@ function gridRoom(B, room, o = {}) {
       }
     },
   };
+  // ---- twelve years later (the owner's note, 16.12; docs/TWELVE_YEARS.md, story/bu70.js): after LBA2 the temple was a
+  // tour site (Odo's tours, the ride, ropes along its drops, arrows), then shut; now the Project digs it from below and
+  // keeps its cores up here. Our own art only.
+  const SIGNS = new Map();
+  const signM = (text, bg = '#e8dcc0', ink = '#3a2a1e') => SIGNS.get(text + bg) ?? (SIGNS.set(text + bg, MAT.map(canvasTex(256, 96, (x, w, h) => {
+    x.fillStyle = bg; x.fillRect(0, 0, w, h); x.strokeStyle = ink; x.lineWidth = 6; x.strokeRect(5, 5, w - 10, h - 10);
+    x.fillStyle = ink; let fs = 36; do { x.font = `bold ${fs}px sans-serif`; fs -= 2; } while (x.measureText(text).width > w - 28 && fs > 14); x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(text, w / 2, h / 2 + 2);
+  }), 0.85)), SIGNS.get(text + bg));
+  const rust = MAT.flat('#6e4a32', 0.85), ropeM = MAT.flat('#a83a2a', 0.75), flagM = MAT.flat('#e8762a', 0.6), dustM = MAT.map(canvasTex(128, 128, (x, w, h) => { const g = x.createRadialGradient(w / 2, h / 2, 4, w / 2, h / 2, w / 2); g.addColorStop(0, 'rgba(176,164,140,0.55)'); g.addColorStop(1, 'rgba(176,164,140,0)'); x.fillStyle = g; x.fillRect(0, 0, w, h); for (let n = 0; n < 60; n++) { x.fillStyle = 'rgba(120,110,96,0.35)'; x.fillRect((n * 37) % w, (n * 53) % h, 2, 2); } }), 1, { transparent: true, depthWrite: false });
+  Object.assign(T, {
+    rust,
+    // the nearest cell to (i, j), within rad, that he can walk to, flat and free r cells round, clear of the doors
+    find(i, j, rad = 4, r = 1) {
+      const s = R.spawn, main = T._main ??= reach(G, Math.floor((s.x - B.cx) / CELL + NI / 2), Math.floor((s.z - B.cz) / CELL + NJ / 2));
+      let best = null;
+      for (let b = -rad; b <= rad; b++) for (let a = -rad; a <= rad; a++) {
+        const x = Math.floor(i) + a, z = Math.floor(j) + b, h = v(x, z); if (h < 0 || isW(x, z) || !main[z * NI + x]) continue;
+        let ok = true; for (let q = -r; q <= r && ok; q++) for (let p = -r; p <= r; p++) { if (v(x + p, z + q) !== h || isW(x + p, z + q) || busy[(z + q) * NI + x + p]) { ok = false; break; } }
+        if (!ok || R.exits.some((e) => Math.hypot(e.x - X(x + 0.5), e.z - Z(z + 0.5)) < e.r + 2.2)) continue;
+        const d = Math.hypot(a, b); if (!best || d < best[0]) best = [d, x + 0.5, z + 0.5];
+      }
+      return best && [best[1], best[2]];
+    },
+    // place fn at the nearest free cell to (i, j) (or skip it): fn(i, j)
+    near(i, j, fn, rad = 4, r = 1) { const p = T.find(i, j, rad, r); if (p) fn(p[0], p[1]); return p; },
+    // a board on a post (its face toward +z turned by ry)
+    sign(i, j, ry, text, bg, ink) { T.put(i, j, ry, (kk) => { kk.add(cyl(0.04, 0.05, 1.7, 6), MAT.wood('dark'), 0, 0.85, 0); kk.add(plane(1.0, 0.38), signM(text, bg, ink), 0, 1.55, 0.05); kk.add(rbox(1.06, 0.44, 0.04, 0.01), MAT.wood('dark'), 0, 1.55, 0.01); }, 0.12, 1.8); },
+    // a spike plate of the old traps: marked in red and white since the tours, the near half boarded over (disarmed)
+    trap(i, j, n = 0) {
+      T.at(i, j, 0, spikes);
+      T.at(i, j, 0, (kk) => { for (const [a, b, w, d] of [[0, -0.46, 1.0, 0.06], [0, 0.46, 1.0, 0.06], [-0.46, 0, 0.06, 1.0], [0.46, 0, 0.06, 1.0]]) kk.add(rbox(w, 0.03, d, 0.005), (Math.round((a + b) * 10) % 2) ? MAT.flat('#e8e0d0', 0.7) : MAT.flat('#c8302a', 0.7), a, 0.015, b); });
+      if (n % 2 === 0) T.at(i, j, 0.1, (kk) => { for (let p = 0; p < 3; p++) kk.add(rbox(1.0, 0.05, 0.26, 0.01), MAT.planks('honey'), 0, 0.17, (p - 1) * 0.3); });
+    },
+    // a tripod work lamp of the Project's, its cable along the floor
+    worklamp(i, j, ry = 0) { T.put(i, j, ry, (kk) => { for (let n = 0; n < 3; n++) { const a = n * 2.094; kk.add(cyl(0.02, 0.02, 1.7, 4), MAT.steel(), Math.sin(a) * 0.22, 0.8, Math.cos(a) * 0.22, 0, { rx: Math.cos(a) * 0.14, rz: -Math.sin(a) * 0.14 }); } kk.add(rbox(0.3, 0.22, 0.2, 0.03), MAT.flat('#d8b030', 0.6), 0, 1.68, 0.05); kk.add(plane(0.24, 0.16), MAT.glow('#fff2c8', '#ffd890', 2.4), 0, 1.68, 0.16); kk.add(rbox(0.04, 0.02, 1.6, 0.005), MAT.flat('#1a1a1a', 0.9), 0.1, 0.01, 0.9); }, 0.3, 1.8); lamps.push({ x: X(i), y: Y(i, j) + 2.0, z: Z(j), c: '#fff0d0' }); },
+    // the Project's scaffold of poles and planks (a frame w × d, h tall)
+    scaffold(i, j, ry, w = 2.4, d = 1.2, h = 3.0) {
+      T.at(i, j, ry, (kk) => {
+        for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) kk.add(cyl(0.05, 0.05, h, 6), MAT.wood('pale'), a * w / 2, h / 2, b * d / 2);
+        for (const y of [h * 0.5, h]) { kk.add(rbox(w + 0.2, 0.06, d, 0.01), MAT.planks('honey'), 0, y, 0); for (const b of [-1, 1]) kk.add(cyl(0.035, 0.035, w, 5), MAT.wood('pale'), 0, y - 0.25, b * d / 2, 0, { rz: Math.PI / 2 }); }
+        kk.add(cyl(0.03, 0.03, Math.hypot(w, h * 0.5), 5), MAT.wood('pale'), 0, h * 0.25, d / 2, 0, { rz: Math.atan2(w, h * 0.5) });
+      });
+      B.col(X(i), Z(j), (Math.abs(Math.cos(ry)) * w + Math.abs(Math.sin(ry)) * d) / 2 + 0.1, (Math.abs(Math.sin(ry)) * w + Math.abs(Math.cos(ry)) * d) / 2 + 0.1, Y(i, j) + h, { noStand: true }); reserve(i, j, 2);
+    },
+    crates(i, j, n = 3, tarp = false) {
+      for (let s = 0; s < n; s++) T.at(i + (s % 2) * 1.1, j + Math.floor(s / 2) * 1.1, s * 0.15, (kk) => cargoCrate(kk, { w: 0.9, h: 0.8, d: 0.9, color: ['#8a6a3a', '#4a6e62', '#7a5a3a'][s % 3] }));
+      if (tarp) T.at(i + 0.55, j + 0.55, 0.05, (kk) => { kk.add(rbox(2.1, 0.06, 2.1, 0.03), MAT.flat('#5a6a52', 0.95), 0, 0.86, 0); for (const s of [-1, 1]) kk.add(rbox(2.1, 0.7, 0.04, 0.02), MAT.flat('#5a6a52', 0.95), 0, 0.5, s * 1.04, 0, { rx: s * 0.12 }); });
+      B.col(X(i + 0.55), Z(j + 0.55), 1.05, 1.05, Y(i, j) + 0.9, { noStand: true }); reserve(i + 0.5, j + 0.5, 2);
+    },
+    // the rest, read from the plan: ropes on brass posts along the drops beside the old tour paths; in the halls he
+    // cannot walk (still choked), heaps of fallen stone; in others the Project's survey stakes and strings; dust where
+    // nobody has walked (o.dust)
+    years({ ropes = true, rubble = true, stakes = true, dust = 0 } = {}) {
+      const s = R.spawn, main = reach(G, Math.floor((s.x - B.cx) / CELL + NI / 2), Math.floor((s.z - B.cz) / CELL + NJ / 2));
+      const M2 = (i, j) => i >= 0 && j >= 0 && i < NI && j < NJ && main[j * NI + i];
+      let n = 0;
+      if (ropes) for (let j = 1; j < NJ - 1; j++) for (let i = 1; i < NI - 1; i++) {
+        if (!M2(i, j) || busy[j * NI + i]) continue;
+        for (const [a, b] of [[1, 0], [0, 1], [-1, 0], [0, -1]]) {
+          const h = v(i + a, j + b); if (!(h >= 0 && !isW(i + a, j + b) && H[j][i] - h >= 3)) continue;
+          if (((i * 7 + j * 3) % 3) !== 0) continue;
+          const x = X(i + 0.5 + a * 0.42), z = Z(j + 0.5 + b * 0.42), y = Y(i, j);
+          k.add(cyl(0.035, 0.045, 0.95, 6), MAT.brass(), x, y + 0.47, z); k.add(sphere(0.06, 6, 4), MAT.brass(), x, y + 0.97, z);
+          // (the rope to the next post along the edge, sagging)
+          k.add(cyl(0.018, 0.018, CELL * 3, 4), ropeM, x + b * CELL * 1.5, y + 0.82, z + a * CELL * 1.5, 0, { rx: a ? Math.PI / 2 : 0, rz: b ? Math.PI / 2 : 0 });
+          if (++n > 90) break;
+        }
+      }
+      // the halls he cannot reach: by their pieces of floor, heaps or stakes
+      const seen = new Uint8Array(NI * NJ); let c = 0;
+      for (let j = 1; j < NJ - 1; j++) for (let i = 1; i < NI - 1; i++) {
+        if (seen[j * NI + i] || !isF(i, j) || M2(i, j)) continue;
+        const cells = [], q = [[i, j]]; seen[j * NI + i] = 1;
+        while (q.length) { const [a, b] = q.pop(); cells.push([a, b]); for (const [da, db] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const x = a + da, z = b + db; if (x < 0 || z < 0 || x >= NI || z >= NJ || seen[z * NI + x] || !isF(x, z) || M2(x, z) || Math.abs(H[z][x] - H[b][a]) > 1) continue; seen[z * NI + x] = 1; q.push([x, z]); } }
+        // (halls only: not the ledges along the wall tops)
+        const xs = cells.map((p) => p[0]), zs = cells.map((p) => p[1]), bw = Math.max(...xs) - Math.min(...xs) + 1, bh = Math.max(...zs) - Math.min(...zs) + 1;
+        if (cells.length < 12 || bw < 4 || bh < 4 || cells.length < bw * bh * 0.45) continue;
+        c++;
+        if (rubble && c % 2) for (let p = 0; p < cells.length; p += 4) {
+          const [a, b] = cells[p], q = (a * 13 + b * 7) % 5, x = X(a + 0.5), z = Z(b + 0.5), y = Y(a, b);
+          k.add(sphere(0.75 + q * 0.1, 9, 6), MAT.rubble('grey'), x, y, z, q, { sy: 0.5 });
+          for (let s = 0; s < 3; s++) k.add(rbox(0.36 + s * 0.08, 0.22, 0.3, 0.05), MAT.stone('sand', 1), x + Math.sin(q + s * 2.1) * 0.6, y + 0.12 + (s === 0 ? 0.25 : 0), z + Math.cos(q + s * 2.1) * 0.6, q + s, { rx: 0.2 * (s - 1) });
+        }
+        else if (stakes) for (let p = 0; p < cells.length; p += 9) { const [a, b] = cells[p], x = X(a + 0.5), z = Z(b + 0.5), y = Y(a, b); k.add(cyl(0.025, 0.03, 0.9, 4), MAT.wood('pale'), x, y + 0.45, z); k.add(plane(0.22, 0.14), flagM, x + 0.11, y + 0.82, z); }
+      }
+      // dust and a few dropped things where nobody has walked for years
+      if (dust) for (let j = 2; j < NJ - 2; j += 3) for (let i = 2 + (j % 2); i < NI - 2; i += 4) {
+        if (!M2(i, j) || busy[j * NI + i] || ((i * 31 + j * 17) % 7) > dust) continue;
+        k.add(plane(1.3 + (i % 3) * 0.3, 0.9 + (j % 2) * 0.4), dustM, X(i + 0.5), Y(i, j) + 0.012, Z(j + 0.5), (i * j) % 3, { rx: -Math.PI / 2 });
+      }
+    },
+  });
   // the lights: a few lamps, each frame moved to the lamp spots nearest him (a big room lit where he is)
   const LN = o.lights ?? 6, lights = [];
   for (let n = 0; n < LN; n++) lights.push(B.light('#ffb070', o.li ?? 6, o.ld ?? 13, 0, -60, 0));
@@ -302,7 +425,8 @@ function gridRoom(B, room, o = {}) {
 function buildUpper(scene, physics) {
   const A = T161_AT.buhall, B = new RoomBuilder(scene, physics, 'buhall', A.x, A.z), R = B.room, k = B.k;
   R.view = 14; R.follow = 0.85;
-  const T = gridRoom(B, 'buhall', { lights: 7 }), { X, Z, Y, W } = T;
+  const T = gridRoom(B, 'buhall', { lights: 8 }), { X, Z, Y, W } = T;
+  T.railM = T.rust;   // (twelve years later: the tour ride's rails rusted)
   // ---- the doors
   // the ridge's way in (BU-70's front by the dig), in the west wall: R.spawn, as before
   T.portal(0.05, 57.5, Math.PI / 2, 2.4, 3.0);
@@ -384,7 +508,7 @@ function buildUpper(scene, physics) {
   T.rails(lane(42, 11, 39)); T.rails(lane(48, 14, 40), 18); T.rails(lane(53, 16, 37)); T.rails(row(21, 36, 55)); T.rails(row(40, 41, 55));
   for (const [i, j] of [[41.2, 21.5], [47.2, 21.5], [52.2, 21.5], [41.2, 39.5], [47.2, 40.5]]) { T.put(i, j, 0, lever, 0.15, 1.2); }
   T.read('bu161_switch', 47.0, 22.6, 1.0);
-  for (const [i, j] of [[42.5, 28.5], [48.5, 33.5], [53.5, 29.5], [38.5, 21.5], [44.5, 40.5], [42.5, 15.5], [48.5, 16.5], [53.5, 18.5]]) T.at(i, j, 0, spikes);
+  [[42.5, 28.5], [48.5, 33.5], [53.5, 29.5], [38.5, 21.5], [44.5, 40.5], [42.5, 15.5], [48.5, 16.5], [53.5, 18.5]].forEach(([i, j], n) => T.trap(i, j, n));
   // the hero's statue on the inner hall's floor, its bonus (LBA2's statue with a bonus)
   T.put(24.5, 15.5, -0.6, statue, 0.7, 2.9); T.reserve(24.5, 15.5, 2);
   B.giver('bu161_statue', X(24.5), Z(17.0), ['money', 'magic'], 2, { r: 1.0 });
@@ -394,7 +518,20 @@ function buildUpper(scene, physics) {
   // clay vases by the bottom hall's wall
   for (const [i, j] of [[24.6, 44.8], [25.4, 45.2], [36.6, 52.6]]) T.put(i, j, 0, (kk) => kk.add(lathe2(), urnM(), 0, 0, 0), 0.36, 1.5);
   T.reserve(5.5, 57.5, 3); T.lamp(4.0, 55.6, '#ffb070');   // (the ridge door's landing kept clear and lit: a pillar stood in its view)
-  T.dress({ step: 7, kinds: ['pillar', 'mush', 'urn', 'mush'], wallEvery: 7 });
+  // ---- twelve years later: the tours shut long ago (the booth's board, the ride's sign, ropes along the drops, the
+  // traps marked and half boarded over); BU-70 works it now: work lamps on cables along the way from the park's door
+  // to the stair down, a scaffold at the stair, crates under a tarp by the sorting table; the halls off the way still
+  // choked with fallen stone, the others staked for survey
+  T.reserve(53.5, 3.3, 1);
+  T.near(55.8, 4.6, (i, j) => T.sign(i, j, 0, 'TOURS CLOSED'), 3);
+  T.near(45.5, 23.0, (i, j) => T.sign(i, j, 0, 'RIDE CLOSED', '#c8302a', '#f4eadc'), 3);
+  T.near(16.5, 18.0, (i, j) => T.sign(i, j, Math.PI / 2, 'BU-70 DIG', '#e8762a', '#2a1a10'), 3);
+  T.near(56.5, 13.0, (i, j) => T.crates(i, j, 3, true), 3, 2);
+  T.near(14.5, 24.0, (i, j) => T.scaffold(i, j, 0), 4, 2);
+  T.near(30.0, 9.0, (i, j) => T.scaffold(i, j, Math.PI / 2, 2.4, 1.2, 3.6), 4, 2);
+  for (const [i, j] of [[50.5, 12.5], [37.5, 12.5], [27.5, 19.5], [18.5, 21.5], [8.5, 40.5], [8.5, 52.5], [33.5, 42.5]]) T.near(i, j, (a, b) => T.worklamp(a, b, (a + b) % 3), 3);
+  T.dress({ step: 6, kinds: ['pillar', 'stele', 'brazpair', 'mush', 'statue', 'spikes', 'urn', 'pillar', 'brazpair'], wallEvery: 4 });
+  T.years({ dust: 1 });
   T.finish();
   return B.finish();
 }
@@ -403,7 +540,8 @@ function buildUpper(scene, physics) {
 function buildDown(scene, physics) {
   const A = T161_AT.butemple, B = new RoomBuilder(scene, physics, 'butemple', A.x, A.z), R = B.room, k = B.k;
   R.view = 14; R.follow = 0.85;
-  const T = gridRoom(B, 'butemple', { lights: 7 }), { X, Z, Y, W } = T;
+  const T = gridRoom(B, 'butemple', { lights: 8 }), { X, Z, Y, W } = T;
+  T.railM = T.rust;
   // the Project's cut from the dig, in the great hall's north wall: dig.js 'bu-out', the spawn as before
   T.portal(6.5, 0.05, 0, 2.4, 3.0);
   T.exit(6.5, 0.4, 0.9, { to: 'bu-out' });
@@ -454,7 +592,15 @@ function buildDown(scene, physics) {
   T.read('bu161_altar', 35.5, 52.6, 1.3);
   T.lamp(35.5, 49.8, '#ffd890');
   T.put(8.5, 45.5, 0, basin, 0.75, 0.6); T.reserve(8.5, 45.5, 2);
-  T.dress({ step: 7, kinds: ['pillar', 'urn', 'mush', 'pillar'], wallEvery: 7 });
+  // ---- twelve years later: shut since LBA2, reached again only by BU-70's cut; the Project's lamps on cables from the
+  // cut to the relief Ilka and Dallan study and on toward the steel doors; a scaffold and tarped crates by the cut; the
+  // far halls still choked or only staked; dust where nobody has walked
+  T.near(9.5, 4.5, (i, j) => T.sign(i, j, 0, 'KEEP TO THE LAMPS', '#e8762a', '#2a1a10'), 3);
+  T.near(3.5, 5.5, (i, j) => T.crates(i, j, 4, true), 3, 2);
+  T.near(12.5, 8.5, (i, j) => T.scaffold(i, j, 0), 4, 2);
+  for (const [i, j] of [[10.5, 5.5], [24.5, 6.5], [14.5, 12.5], [8.5, 24.5], [18.5, 30.5], [30.5, 20.5], [34.5, 44.5]]) T.near(i, j, (a, b) => T.worklamp(a, b, (a + b) % 3), 3);
+  T.dress({ step: 6, kinds: ['pillar', 'brazpair', 'stele', 'urn', 'spikes', 'mush', 'statue', 'brazpair'], wallEvery: 4 });
+  T.years({ ropes: false, dust: 2 });
   T.finish();
   return B.finish();
 }
@@ -509,7 +655,17 @@ function buildShipHall(scene, physics) {
   let s = 0; for (const [i, j] of [[45.5, 46.5], [46.6, 46.8], [45.8, 47.7], [58.5, 50.5], [59.5, 51.4], [40.5, 57.5], [52.5, 44.5], [47.5, 22.5], [55.5, 17.5], [56.4, 18.2]]) stack(i, j, s++);
   for (const [i, j] of [[49.5, 46.5], [50.4, 47.1], [61.5, 44.5], [61.5, 45.4], [38.5, 29.5], [39.4, 29.8]]) T.put(i, j, 0, (kk) => barrel(kk, { r: 0.36, h: 0.95, pal: 'dark' }), 0.4, 0.95);
   T.put(61.5, 61.5, -0.3, (kk) => chest(kk, { w: 1.0, d: 0.6, h: 0.7, pal: 'dark', band: MAT.iron() }), 0.6, 0.7); T.read('bu161_safe', 60.2, 60.4, 1.1);
-  T.dress({ step: 8, kinds: ['pillar', 'brazier', 'urn'], wallEvery: 7 });
+  // ---- twelve years later: nobody since LBA2's crew left: thick dust, a tarp over the stores, the Esmers' old tools
+  // left on their rack by the pad, a spanner dropped by the bridge's foot
+  T.near(50.5, 30.5, (i, j) => T.crates(i, j, 4, true), 4, 2);
+  T.near(21.0, 22.0, (i, j) => T.put(i, j, Math.PI / 2, (kk) => {
+    kk.add(rbox(2.0, 0.08, 0.4, 0.02), MAT.plates('#5a5c64', 1), 0, 1.7, 0); for (const s of [-1, 1]) kk.add(rbox(0.08, 1.7, 0.4, 0.02), MAT.plates('#5a5c64', 1), s * 0.96, 0.85, 0);
+    for (let n = 0; n < 5; n++) { const x = -0.7 + n * 0.35; kk.add(cyl(0.025, 0.025, 1.2, 5), MAT.steel(), x, 1.0, 0.1); kk.add(n % 2 ? torus(0.08, 0.025, 4, 10) : rbox(0.18, 0.12, 0.06, 0.02), n % 2 ? MAT.steel() : MAT.flat('#7a8a92', 0.5), x, 0.38, 0.1); }
+    kk.add(rbox(2.1, 0.02, 0.5, 0.005), MAT.flat('#8f877a', 1), 0, 1.75, 0);
+  }, 0.5, 1.8), 4, 1);
+  T.at(5.5, 27.5, 0.7, (kk) => { kk.add(cyl(0.03, 0.03, 0.6, 5), MAT.steel(), 0, 0.03, 0, 0, { rz: Math.PI / 2 }); kk.add(torus(0.07, 0.022, 4, 10), MAT.steel(), 0.32, 0.03, 0, 0, { rx: Math.PI / 2 }); });
+  T.dress({ step: 7, kinds: ['pillar', 'brazpair', 'urn', 'stele', 'brazier'], wallEvery: 5 });
+  T.years({ ropes: false, rubble: false, stakes: false, dust: 5 });
   T.finish();
   return B.finish();
 }
@@ -526,7 +682,7 @@ function buildCraft(scene, physics) {
   T.at(3.6, 9.5, Math.PI / 2, (kk) => {
     kk.add(rbox(3.2, 0.9, 0.7, 0.05), MAT.plates('#3a4248', 1), 0, 0.45, 0);
     kk.add(rbox(3.2, 0.08, 0.8, 0.02), MAT.flat('#2a3036'), 0, 0.92, 0.05, 0, { rx: -0.3 });
-    for (let n = 0; n < 9; n++) kk.add(sphere(0.04, 5, 4), MAT.glow(['#ff6a4a', '#9fe0ff', '#c8ff8a'][n % 3], ['#ff3010', '#40b0ff', '#60e020'][n % 3], 1.8), -1.2 + n * 0.3, 0.98, 0.1);
+    for (let n = 0; n < 9; n++) if (n % 4 !== 1) kk.add(sphere(0.04, 5, 4), MAT.glow(['#ff6a4a', '#9fe0ff', '#c8ff8a'][n % 3], ['#ff3010', '#40b0ff', '#60e020'][n % 3], 1.8), -1.2 + n * 0.3, 0.98, 0.1);
     for (const s of [-1, 1]) kk.add(plane(1.2, 0.7), MAT.glow('#6ac8e8', '#2a7aa8', 0.9), s * 0.8, 1.7, -0.3);
   });
   T.box(3.6, 9.5, 0.4, 1.65, 1.0);
@@ -540,10 +696,11 @@ function buildCraft(scene, physics) {
   T.read('bu161_crystal', 4.4, 14.0, 1.1);
   T.put(12.5, 14.6, 0, (kk) => { kk.add(cyl(0.06, 0.2, 1.0, 8), MAT.iron(), 0, 0.5, 0); kk.add(torus(0.18, 0.04, 6, 14), MAT.brass(), 0, 1.15, 0, 0, { rx: Math.PI / 2 }); kk.add(sphere(0.1, 8, 6), MAT.glow('#c8ff8a', '#60e020', 1.4), 0, 1.15, 0); }, 0.25, 1.3);
   // what the disguised crew left: a cactus in its pot, a bin, a rack of old papers
-  T.put(14.8, 13.8, 0, (kk) => { kk.add(cyl(0.22, 0.18, 0.35, 10), MAT.flat('#b8603a', 0.8), 0, 0.17, 0); kk.add(cyl(0.12, 0.14, 0.7, 8), MAT.flat('#5a8a4a', 0.8), 0, 0.7, 0); kk.add(cyl(0.06, 0.07, 0.3, 6), MAT.flat('#5a8a4a', 0.8), 0.15, 0.75, 0, 0, { rz: -1.2 }); }, 0.25, 1.0);
+  T.put(14.8, 13.8, 0, (kk) => { kk.add(cyl(0.22, 0.18, 0.35, 10), MAT.flat('#b8603a', 0.8), 0, 0.17, 0); kk.add(cyl(0.12, 0.14, 0.7, 8), MAT.flat('#8a7a4a', 0.9), 0, 0.7, 0); kk.add(cyl(0.06, 0.07, 0.3, 6), MAT.flat('#8a7a4a', 0.9), 0.15, 0.75, 0, 0, { rz: -1.2 }); }, 0.25, 1.0);
   T.put(14.8, 6.0, 0, (kk) => { kk.add(cyl(0.22, 0.2, 0.7, 10), MAT.steel(), 0, 0.35, 0); kk.add(cyl(0.24, 0.24, 0.05, 10), MAT.iron(), 0, 0.72, 0); }, 0.25, 0.75);
   T.put(8.0, 14.9, 0, (kk) => { kk.add(rbox(1.0, 1.2, 0.3, 0.03), MAT.wood('dark'), 0, 0.6, 0); for (let n = 0; n < 3; n++) kk.add(rbox(0.8, 0.02, 0.2, 0.005), MAT.paper('#f2ead2', '#4a4a5a', 'lines'), 0, 0.35 + n * 0.35, 0.05, 0, { rx: -0.4 }); }, 0.45, 1.2);
   for (const [i, j] of [[8, 8], [8, 12], [12, 8], [12, 12]]) T.lamp(i, j, '#d8e8ff');
+  T.years({ ropes: false, rubble: false, stakes: false, dust: 3 });   // (twelve years later: dust on the deck, the cactus dried, some of the panel's lights dead)
   T.finish();
   return B.finish();
 }
@@ -564,11 +721,14 @@ function buildWell(scene, physics) {
   R.exits.push({ ...T.W(4.5, 4.5), r: 1.0, room: 'buhall' });
   T.read('bu161_pit', 4.5, 2.4, 0.9);
   // spikes round the shaft, the mushroom figures and the kash pots in the corners
-  for (const [i, j] of [[4.5, 2.5], [2.5, 4.5], [6.5, 4.5], [4.5, 6.5]]) T.at(i, j, 0, spikes);
+  [[4.5, 2.5], [2.5, 4.5], [6.5, 4.5], [4.5, 6.5]].forEach(([i, j], n) => T.trap(i, j, n));   // (marked, half boarded since the tours)
+  // twelve years later: the old ladder fallen beside the new rope, dust
+  T.at(5.0, 7.4, 0.15, (kk) => { for (const s of [-1, 1]) kk.add(rbox(2.6, 0.06, 0.06, 0.01), MAT.wood('grey'), 0, 0.05, s * 0.22); for (let n = 0; n < 5; n++) if (n !== 2) kk.add(rbox(0.06, 0.04, 0.5, 0.01), MAT.wood('grey'), -1.0 + n * 0.5, 0.08, 0); });
   for (const [i, j] of [[6.5, 1.5], [1.5, 6.5], [6.5, 6.5]]) T.put(i, j, (i + j) * 0.7, (kk) => mushroom(kk, 0.8), 0.4, 1.6);
   for (const [i, j] of [[5.4, 1.3], [1.3, 5.4], [5.6, 6.7]]) T.put(i, j, 0, (kk) => kk.add(lathe2(), urnM(), 0, 0, 0, 0, { sx: 0.6, sy: 0.6, sz: 0.6 }), 0.24, 0.9);
   B.giver('bu161_well', X(6.0), Z(6.0), ['money'], 4, { r: 1.0 });
   T.lamp(1.5, 1.5, '#d8e8ff'); T.lamp(6.5, 6.5, '#ffb070'); T.lamp(4.5, 4.5, '#9fc8ff');
+  T.years({ ropes: false, rubble: false, stakes: false, dust: 2 });
   T.finish();
   return B.finish();
 }

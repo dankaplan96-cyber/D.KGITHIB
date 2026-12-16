@@ -149,21 +149,28 @@ Pictures are in `captures/rooms-161/temple/` (RTX 4060, High, 1920×1080, the pl
 - **The well:** the park's well opens from chapter 4. The planks come off and a rope ladder hangs down into the shaft (S127). The shaft's pit drops into the upper temple's entrance hall, which is LBA2's only way out of it. The rope back up is ours, so that door works both ways.
   - This reverses the earlier "well: no descent" decision, because ORDER-161 lists S127.
 
+**The camera (after the coordinator's look at the first draft, 16.12).** In the play camera the inner walls stood full height between the camera and Twinsen, a pile of brick. Now, as in LBA2's interiors, every piece of the room's stone on the camera's side of him (walls, raised floors, doorways, pillars) is cut level 0.45 m over his feet, in a wedge from him toward the camera (2.6 m wide at him, widening 0.5 m per metre). The cut faces show as flat dark stone, so the halls in front of him read as a plan: lit floor paths between dark wall masses. The wedge's edges are dithered. The old sight hole round him stays. Walls behind him and to the side are drawn whole. Code: `LOW_FRAG` in `temple161.js` (`R.lowU` switches it).
+
+**Twelve years later (the owner's note, 16.12; `docs/TWELVE_YEARS.md`, `story/bu70.js`).** After LBA2 the temple was a tour site (Odo's tours, the ride, the ropes along its drops), then shut. Now BU-70 digs it from below and keeps its cores up here. No new people; all our own art.
+
 ### The upper temple (S10): `buhall`
 - **Size:** pass. 55.5 × 55.5 m of floor (LBA2 55.5). Today's room is 16 × 11.
 - **Not empty:** pass. It holds:
   - Odo's booth, the tour map, the chalk board, the core racks and Vera's table (BU-70's things, moved into the bigger plan);
   - the ride's trench with rails, a cart and switches, plus spike plates;
-  - the hero's statue, basins, urns, mushrooms and pillars, and braziers along the walls.
+  - the hero's statue, basins, urns, mushrooms and pillars, and braziers along the walls;
+  - since the coordinator's note: carved steles, more statues, brazier pairs, trap plates with their levers.
+- **Twelve years later:** the tours are long shut. There are TOURS CLOSED and RIDE CLOSED boards, and the ride's rails have rusted. Brass posts and ropes run along the drops. The old spike plates are marked red and white, and half of them are boarded over. BU-70's work lamps stand on cables along the way from the park door to the stair down. There is a scaffold at the stair, a BU-70 DIG board, a second scaffold in the inner hall, and crates under a tarp by Vera's table. The halls off the way are still choked with fallen stone, or staked with survey flags. There is a little dust.
 - **Like the plan:** pass. Its layout follows S10's grid: the halls, the ride's trench and the steps between floors.
-  - Weak: the low inner walls read as a maze in the play camera, more than LBA2's open halls do.
-- **Doors, stuck spots, camera:** pass. Every door works both ways, the test reaches spots spread over the whole floor, and the walls on the camera's side are cut round his sight line.
-  - Weak: the far corners are dim away from the braziers.
+- **Doors, stuck spots, camera:** pass. Every door works both ways, and the test reaches spots spread over the whole floor. The foreground cut lowers the inner walls between him and the camera.
+  - Weak: the cut leaves large flat dark areas in front of him where the walls are thick. A cut pillar in front shows as a dark stump.
+  - Weak: the overview is still dark away from where he stands (the lights follow him).
 
 ### Downstairs (S11): `butemple`
 - **Size:** pass. 55.5 × 55.5 m (LBA2 55.5). Today's is 22 × 14.
 - **Not empty:** pass. The relief stays on the great hall's north wall (Ilka's and Dallan's spots, the mites, the carving's search). It also holds the ride's rails and cart, the stone balls of the ball traps in the east, the snakes' court, and the altar with its brass bird.
 - **Like the plan:** pass. The great hall, the south passage, the west walk, the ball-trap ring and the court follow S11.
+- **Twelve years later:** shut since LBA2, it is reached again only by BU-70's cut. The Project's work lamps run from the cut to the relief that Ilka and Dallan study, then on toward the steel doors and the court. There is a KEEP TO THE LAMPS board, a scaffold and tarped crates by the cut, and rusted rails. The far halls are still choked or only staked. There is dust where nobody walks, and the trap plates are marked.
 - **Doors, stuck spots, camera:** pass, every door in both directions: the dig, the maze, the stair up, the steel doors.
   - Weak: the steel doors' passage is dark even with its new lamp.
 
@@ -173,12 +180,14 @@ Pictures are in `captures/rooms-161/temple/` (RTX 4060, High, 1920×1080, the pl
   - the old craft's hull on its pad;
   - the stepped bridge, our own in place of LBA2's lift and electrified bridge;
   - the bridge's switch box, the lift cage, crates, barrels and an empty safe.
+- **Twelve years later:** nobody has been here since LBA2's crew left. It has thick dust, a tarp over one stack of stores, the Esmers' old tools left on their rack by the pad, and a spanner dropped at the bridge's foot. It has no lamps of the Project's: they have not got this far.
 - **Like the plan:** pass. The upper band, the pad, the stores and the east halls follow S12.
 - **Doors, stuck spots, camera:** pass. The steel doors and the craft both work both ways, and the water way is shut. The whole floor is reachable, the upper band by the west bridge.
 
 ### The craft (S114): `bu_craft`
 - **Size:** pass. 16.5 × 18.2 m (LBA2 16.5 × 18.2).
 - **Not empty:** pass. It holds consoles, seats, a terminal, a suit, the crystal door (looked at, it does not open), a translator stand, a cactus, a bin and a rack of papers.
+- **Twelve years later:** dust on the deck, the crew's cactus dried brown, and some of the panel's lights dead.
 - **Like the plan:** pass. It is one room with the hatch in the east.
 - **Doors, stuck spots, camera:** pass.
   - Weak: inside it is far bigger than the hull in the ship hall looks. That is LBA2's own proportion.
@@ -186,6 +195,7 @@ Pictures are in `captures/rooms-161/temple/` (RTX 4060, High, 1920×1080, the pl
 ### The well's shaft (S127): `bu_well`
 - **Size:** pass. 7.8 × 7.8 m (LBA2 7.9).
 - **Not empty:** pass. It holds spike plates, mushrooms, pots and the rope ladder.
+- **Twelve years later:** the spike plates are marked and half boarded since the tours. The old wooden ladder lies broken on the floor beside the new rope. There is dust.
 - **Like the plan:** pass. A square shaft with a pit in the middle.
 - **Doors, stuck spots, camera:** pass. In from the park's well and up the rope; down the pit into the upper temple.
 
