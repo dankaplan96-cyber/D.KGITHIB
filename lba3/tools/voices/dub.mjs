@@ -246,7 +246,10 @@ export function scan(entry, E) {
   while ((m = S.exec(src))) for (const k of m[2].matchAll(/t\('([a-z][a-zA-Z0-9_]*)'\)/g)) push(m[1], k[1], m.index, file + ':s' + m.index);
   // the films: say(at, 'id', 'key', d, ...), nb(at, 'key', d): one film is one group, in time order
   const film = [];
-  for (const x of src.matchAll(/\bsay\(\s*([\d.]+)\s*,\s*'([a-z0-9_]+)'\s*,\s*'([a-z][a-zA-Z0-9_]*)'\s*,\s*([\d.]+)/g)) film.push({ t: +x[1], id: x[2], key: x[3], d: +x[4], at: x.index });
+  // (a time or length written as a switch's choice, `C188 ? 16.75 : 16.95`, counts as its first value, the one the game
+  //  plays by default; before 16.12 such a line was not collected at all: op_wk_1, op_res_2 stayed on their pilot render)
+  const NUM = String.raw`((?:[A-Za-z_$][\w$]*\s*\?\s*)?[\d.]+(?:\s*:\s*[\d.]+)?)`, num = (v) => +String(v).replace(/^[^?]*\?\s*/, '').split(':')[0];
+  for (const x of src.matchAll(new RegExp(String.raw`\bsay\(\s*` + NUM + String.raw`\s*,\s*'([a-z0-9_]+)'\s*,\s*'([a-z][a-zA-Z0-9_]*)'\s*,\s*` + NUM, 'g'))) film.push({ t: num(x[1]), id: x[2], key: x[3], d: num(x[4]), at: x.index });
   for (const x of src.matchAll(/\bnb\(\s*([\d.]+)\s*,\s*'([a-z][a-zA-Z0-9_]*)'\s*,\s*([\d.]+)/g)) film.push({ t: +x[1], id: 'arthur', key: x[2], d: +x[3], at: x.index, nb: true });
   // (the notebook's lines run on the film's new clock from 0, the rest on the classic clock: two groups)
   for (const grp of [film.filter((x) => x.nb), film.filter((x) => !x.nb)]) {

@@ -78,6 +78,9 @@ export const OP188_LENGTH = 106.4;
 // NBTIME-1612: the opening's lines timed to the v4 dub's lengths (?nbtime=old: as they were)
 // NOSHIP-1612: the Project's ship is not seen in the opening (?opship=old: she comes in, as the approved OPENING-188 script)
 const NOSHIP = typeof location === 'undefined' || !/[?&]opship=old\b/.test(location.search);
+// OPV-1612 (the owner, 16.12, of the opening: "the old voices"): op_wk_1 and op_res_2, the last two lines on the pilot
+// render, re-recorded on eleven_v4; the worker's subtitle as long as his new line. `?opv1612=old`: the old subtitle length
+const OPV1612 = typeof location === 'undefined' || !/[?&]opv1612=old\b/.test(location.search);
 const NBTIME = typeof location === 'undefined' || !/[?&]nbtime=old\b/.test(location.search);
 export const OPF = { F0: 12.0, CLOSE: 3.0 };
 export const OPF_SEG = [
@@ -1732,7 +1735,7 @@ export function playOpening(story, cut = openingCut()) {
     if (Math.abs(113.55 - (CK.CLOSE_AT + 0.55)) > 1e-6) console.warn('opening: the close line is off its close', CK.CLOSE_AT);
   }
   say(14.6, 'resident', 'op_res_1', 2.3, resident, { at: 0.35, d: 1.2, o: { shR: [-0.55, 0, -0.3], elR: [-2.0], head: [0.03, 0, 0.07] } });   // (NO-AIR: a thumb back over his shoulder at the harbour row; it was both forearms held up in front of him, as if he carried something)
-  say(C188 ? 16.75 : 16.95, 'worker', 'op_wk_1', 2.6, worker);   // (OPENING-188: 0.2 s sooner, so "Vesk promised." ends before the next question)   // (his hand stays on the lift's control; ends with the cut to the drill at 19.6)
+  say(C188 ? 16.75 : 16.95, 'worker', 'op_wk_1', OPV1612 ? 4.4 : 2.6, worker);   // (OPV-1612: re-recorded on v4, 4.3 s: the subtitle stays while it is said)   // (OPENING-188: 0.2 s sooner, so "Vesk promised." ends before the next question)   // (his hand stays on the lift's control; ends with the cut to the drill at 19.6)
   say(C188 ? 24.15 : 24.0, 'resident', 'op_res_2', 1.7, resident, { at: 0.1, d: 1.1, o: { shL: [-0.62, 0, 0.22], elL: [-0.45], head: [-0.08, 0, 0.06] } });   // (an open hand up, toward the hum)
   say(25.8, 'worker', 'op_wk_2', NBTIME ? 3.2 : 2.4, worker);   // (NBTIME-1612: the subtitle stays while it's said)
   say(31.3, 'arthur', 'op_ar_1', NBTIME ? 2.05 : 1.8, ar);
