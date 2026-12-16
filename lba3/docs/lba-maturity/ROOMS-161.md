@@ -81,7 +81,13 @@ Connections, as in REF-160's diagram: the desert street → the bar (two street 
   - Palms grow in raised beds in the north-west and north-east corners, where S29's blocks are, and stepped jars stand in the south-west (S29's stepped block).
   - Pilasters line the north wall.
   - Also: flower tubs at the fountain's corners, a table in the shade, a hand cart, water jars, a trough, and benches.
-- **Doors:** the bar door is in the east rim (S29's (16.9, 14.7)). The men's bath door is in the west wall at z 6.0 and the women's at z 13.9, each signed. The street gate in the south rim is barred, because the guest wing outside is shut.
+- **Doors:**
+  - The bar door is in the east rim (S29's (16.9, 14.7)).
+  - The baths' doors are both in the west wall, as in S29:
+    - the men's bath door to the north (S29's z 6.0), which leads to `hc_mbath`;
+    - the women's bath door to the south (S29's z 13.9), which leads to `hc_wbath`.
+  - Each bath door has a painted sign over it ("MEN'S BATH", "WOMEN'S BATH") and a tiled mat before it, and there is a look at each doorway (`hc_mdoor`, `hc_wdoor`). In the play camera the women's door is the nearer one, lower left, and the men's the farther one, upper right.
+  - The street gate in the south rim is barred, because the guest wing outside is shut.
 
 ### The women's bath (S25): `hc_wbath`
 - **Size:** 9.6 × 8.7 m. LBA2 is 11.3 × 10.4.
@@ -89,7 +95,7 @@ Connections, as in REF-160's diagram: the desert street → the bar (two street 
   - A tiled step runs along the west and north walls, with the benches, plants, towel shelf and a folding screen on it.
   - The pool sits in the middle of the floor and is still filled, with a low rim and its water at floor level.
   - Also: jars on the rim, a bucket, a chest, and flower tubs.
-- **Door:** in the east wall, to the courtyard.
+- **Door:** in the east side (the low near rim), back to the courtyard's women's door. A mat lies inside it, with a "TO THE COURTYARD" board on a post beside it.
 
 ### The men's bath (S30): `hc_mbath`
 - **Size:** 9.6 × 8.7 m, the same frame as the women's bath.
@@ -97,7 +103,7 @@ Connections, as in REF-160's diagram: the desert street → the bar (two street 
   - The same step runs along the west and north walls, with benches, lockers, and a repair workbench with a tool board.
   - The pool in the middle has been drained. You step over its rim.
   - In the pool's dry floor, at S30's elevator spot, is the lift: an iron plate with a rail and a lever. A ladder, a bucket and a lamp are left from the repair. Walking onto the plate takes him down.
-- **Door:** in the east wall, to the courtyard.
+- **Door:** in the east side, back to the courtyard's men's door, marked the same way.
 
 ### Under the baths (S32): `hc_secret`
 - **Size:** 18.2 × 20.0 m, 6 m high. LBA2 is 19.9 × 21.7.
@@ -117,7 +123,7 @@ Connections, as in REF-160's diagram: the desert street → the bar (two street 
 ### Tests
 `SERVE=1 node tests/rooms161-hacienda.mjs`, by the game's own movement:
 - It enters each room by its door and walks to its corners and furniture, and through every door both ways: the bar's two street doors, the courtyard, both baths, down the lift and back up.
-- It checks the looks, and that the water stops him.
+- It checks the looks (the fountain, both baths' doorways, the pools, the boat, the grille), and that the water stops him.
 - It checks old saves inside the old bar and a save under the baths.
 - It checks that `?rooms161=old` gives the old bar exactly, and that a courtyard save still loads there.
 

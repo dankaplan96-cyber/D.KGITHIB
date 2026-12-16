@@ -250,8 +250,13 @@ function court(scene, physics, reg) {
     back: [{ kind: 'window', at: -4.2, w: 1.0, h: 1.2, y0: 1.6, curtain: '#f2e2c8' }, { kind: 'window', at: 3.4, w: 1.0, h: 1.2, y0: 1.6, curtain: '#f2e2c8' }],
     east: [{ at: P.bar.z, w: 1.6 }], south: [{ at: P.gate.x, w: 2.0 }] });
   reg0(reg, id);
-  // the doors' signs: which bath is which (painted tiles over each door)
-  for (const [z, w] of [[P.mbath.z, 'MEN'], [P.wbath.z, 'WOMEN']]) k.add(plane(0.9, 0.34), MAT.map(signTex([w], '#2f7a9a', '#f2ead6', 192, 72), 0.7), LX + 0.03, 2.85, z, Math.PI / 2);
+  // the baths' doors (S29's two in the west wall, the men's north, the women's south): a painted sign over each, a tiled
+  // mat before it, a look at the doorway (ROOMS-161: the owner remembers them; they read as bath doors from play)
+  for (const [z, w, key, mat] of [[P.mbath.z, "MEN'S BATH", 'hc_mdoor', '#2f6a7a'], [P.wbath.z, "WOMEN'S BATH", 'hc_wdoor', '#3a8a9a']]) {
+    k.add(plane(1.7, 0.5), MAT.map(signTex([w, '~ ~ ~'], mat, '#f2ead6', 320, 96), 0.7), LX + 0.03, 2.9, z, Math.PI / 2);
+    k.at(LX + 1.0, 0, z, Math.PI / 2, () => rug(k, 1.4, 1.1, [mat, '#f2ead6', '#e8b84a', mat, '#f2ead6'], key === 'hc_mdoor' ? 11 : 12));
+    lookOf(B, reg, id, key, LX + 0.1, z, LX + 1.9, z, 2.2);
+  }
   // the pilasters along the back wall (S29's north wall posts)
   for (const x of [-6.46, -1.86, 0.54, 6.14]) { k.add(rbox(0.55, H - 0.1, 0.3, 0.04), body, x, (H - 0.1) / 2, BZ + 0.15); B.col(x, BZ + 0.15, 0.28, 0.16, H, { noStand: true }); }
   // ---- the fountain in the middle (S29's raised square basin, 5.2 m): dry, sand in it to the first step
@@ -333,6 +338,10 @@ function bathShell(B, id, reg, { wall, dado }) {
     k.add(rbox(x1 - x0, BAND, z1 - z0, 0.02), band, (x0 + x1) / 2, BAND / 2, (z0 + z1) / 2);
     B.col((x0 + x1) / 2, (z0 + z1) / 2, (x1 - x0) / 2 + 0.03, (z1 - z0) / 2 + 0.03, BAND);
   }
+  // the way back: a mat inside the door and a board on a post beside it, toward the camera (the door is in the low near rim)
+  k.at(RX - 1.1, 0, P.door.z, Math.PI / 2, () => rug(k, 1.4, 1.1, [dado, '#f2ead6', '#e8b84a', dado, '#f2ead6'], 13));
+  k.at(RX - 0.35, 0, P.door.z - 1.15, 0, () => { k.add(cyl(0.04, 0.05, 1.7, 6), MAT.wood('dark'), 0, 0.85, 0); k.add(rbox(1.1, 0.36, 0.04, 0.01), MAT.wood('dark'), -0.3, 1.5, 0.03); k.add(plane(1.0, 0.28), MAT.map(signTex(['TO THE COURTYARD'], dado, '#f2ead6', 288, 80), 0.7), -0.3, 1.5, 0.055); });
+  B.col(RX - 0.35, P.door.z - 1.15, 0.06, 0.06, 1.7, { noStand: true });
   const R = B.room;
   R.view = 12; R.follow = 0.7; R.music = 'desert_in'; R.surface = 'stone';
   R.exits.push({ x: B.cx + RX - 0.45, z: B.cz + P.door.z, r: 0.85, room: 'hc_court' });

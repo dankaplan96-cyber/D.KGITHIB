@@ -11,6 +11,8 @@ Object.assign(STR.en, {
 
   hc_hatch: 'The hatch to the roof. Bolted from above.',
   hc_fountain: 'The fountain is dry. Sand has filled the basin up to the first step.',
+  hc_mdoor: "The men's bath. Its pool was drained for a repair.",
+  hc_wdoor: "The women's bath. Somebody still keeps its pool filled.",
   hc_gate: 'The gate to the street, barred from this side. New planks are stacked by it.',
   hc_wpool: 'Still water. Somebody carries it up by the bucket to keep one bath filled.',
   hc_mpool: 'The pool is drained. In the middle of the dry floor, an iron plate with a rail round it. That is no drain.',

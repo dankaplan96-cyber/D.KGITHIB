@@ -55,8 +55,8 @@ r = await ev(() => { const i = P.enter('ih_hacienda'); return { i: i.r, room: ga
 check('2 the guest book on the counter still offered (ih_hacienda look)', r.room === 'ih_hacienda' && r.look?.kind === 'ihlook' && r.look.key === 'ih_hacienda', r);
 r = await ev(() => HC.to('hc_court'));
 check('2 the bar → the courtyard, on its floor', r.room === 'hc_court' && r.on, r);
-r = await ev(() => ({ size: HC.size(), walk: HC.around([[4.5, 0.6], [-0.2, 4.2], [-4.0, 0.6], [-0.2, -3.0], [-7.6, -5.8], [-7.6, 1.2], [6.0, 5.5], [-6.0, 6.0], [8.0, -4.5]]), look: HC.look(3.2, 1.6, -0.21, 0.59) }));
-check('2 the courtyard: 18.2 × 15.6 m; walked round the fountain, the west walk between the baths, the corners; the fountain looked at', r.size && r.size.w > 17.5 && r.walk.every((s) => s.ok) && r.look?.key === 'hc_fountain', r);
+r = await ev(() => ({ size: HC.size(), walk: HC.around([[4.5, 0.6], [-0.2, 4.2], [-4.0, 0.6], [-0.2, -3.0], [-7.6, -5.8], [-7.6, 1.2], [6.0, 5.5], [-6.0, 6.0], [8.0, -4.5]]), look: HC.look(3.2, 1.6, -0.21, 0.59), mdoor: HC.look(-7.2, -2.66, -9.1, -2.66), wdoor: HC.look(-7.2, 5.24, -9.1, 5.24) }));
+check('2 the courtyard: 18.2 × 15.6 m; walked round the fountain, the west walk between the baths, the corners; the fountain and both baths\' doorways looked at', r.size && r.size.w > 17.5 && r.walk.every((s) => s.ok) && r.look?.key === 'hc_fountain' && r.mdoor?.key === 'hc_mdoor' && r.wdoor?.key === 'hc_wdoor', r);
 r = await ev(() => { const a = HC.to('hc_wbath'); const walk = HC.around([[0.4, -2.8], [3.0, -3.0], [-3.9, -2.9], [-3.5, 3.0], [3.0, 3.4]]); const look = HC.look(2.8, -1.0, 0.4, 0.0); const b = HC.to('hc_court'); return { a, walk, look, b, size: null }; });
 check("2 the women's bath: in from the courtyard, walked round its pool, the pool looked at, back out", r.a.room === 'hc_wbath' && r.a.on && r.walk.every((s) => s.ok) && r.look?.key === 'hc_wpool' && r.b.room === 'hc_court' && r.b.on, r);
 r = await ev(() => { const a = HC.to('hc_mbath'); const walk = HC.around([[3.0, -3.0], [-3.9, -2.9], [-3.5, 3.0], [3.0, 3.4], [-1.0, -1.0]]); const look = HC.look(0.96, 1.4, -0.34, 0.9); return { a, walk, look }; });
