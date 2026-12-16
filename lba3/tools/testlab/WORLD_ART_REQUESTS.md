@@ -8232,3 +8232,7 @@ Branch `local/order-160` at `824cce7be`, based on `1955dce4b`. It holds `docs/lb
   - Most are at 50–77 % of the original's floor.
   - Under 20 %: `ih_hacienda` 9 %, `office` 9 %, `buhall` 9 %, `p68_library` 11 %, `ih_kesh_house0` 12 %, `sewerglobe` 17 %, `butemple` 19 %.
 - **Not decided yet:** who builds the resizes and in which order. The owner is being asked.
+
+## 16.12 (local agent, the Acer): the owner on room sizes, "we go by LBA2"
+- **The decision:** a room that exists in both games takes LBA2's size. LBA1's sizes count only for rooms LBA2 does not have.
+- **The comparison:** REF-160 on `local/order-160` (`31841f5b5` and after) now covers every room of ours that stands for an original room, 40 rows.
