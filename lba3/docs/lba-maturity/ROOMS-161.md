@@ -128,3 +128,73 @@ Connections, as in REF-160's diagram: the desert street → the bar (two street 
 - It checks that `?rooms161=old` gives the old bar exactly, and that a courtyard save still loads there.
 
 `tests/module-parse.mjs` passes.
+
+## The Temple of Bù
+
+Step 2 of ORDER-161. Code in `src/game/temple161.js`. The floor plans are in `src/game/temple161plan.js`: per room, a grid of 0.867 m cells with a height for each. That grid is our own reading of REF-160 §2 and `captures/ref-160/plan_10/11/12/114/127.png`. All art is our own: the temple's slate, sandstone caps, pink-arch friezes, urns, braziers, relief and boards (`temple.js`, `bu70.js`, `props.js`). Nothing of LBA2's is used.
+
+`?rooms161=old` gives back today's upper hall (16 × 11 m) and downstairs (22 × 14 m) exactly, with no park door and no well door. The three new rooms stay registered under the switch (regions.js group `bu161`), so a save made inside one still loads.
+
+Pictures are in `captures/rooms-161/temple/` (RTX 4060, High, 1920×1080, the play camera). Each sheet puts them beside the LBA2 plan. The rooms with a "before" were shot at the same story spot: in by the ridge door, in from the dig, at the relief.
+
+**Which door goes where:**
+- **Temple-Park:** the door at desert-local (49.7, −83.8) leads into the upper temple's north-east entrance hall, 3.9 m up as in LBA2. It is a stone front facing the park's well, with a grille that is shut until chapter 4.
+- **The ridge door:** BU-70's door, kept as a second way in (`bu70-out`). It is in the west wall.
+- **Upper temple and downstairs:** the stair "that always ended in rock" goes down to S11's south-west. It opens after chapter 4, as before.
+- **Downstairs:**
+  - It connects to the dig by the Project's cut in its north wall (`bu-out`, unchanged), and to the maze by its stair in the south-east.
+  - Its steel doors lead to the ship hall (S12). They open once the temple was opened from the dig (`c4_seals3`).
+- **The ship hall:** connects to the craft (S114) by the craft's hatch.
+- **The Hacienda:** the ship hall's water way west toward the Hacienda (S32) is shut by a grille (ORDER-162). The Hacienda's files are untouched.
+- **The well:** the park's well opens from chapter 4. The planks come off and a rope ladder hangs down into the shaft (S127). The shaft's pit drops into the upper temple's entrance hall, which is LBA2's only way out of it. The rope back up is ours, so that door works both ways.
+  - This reverses the earlier "well: no descent" decision, because ORDER-161 lists S127.
+
+### The upper temple (S10): `buhall`
+- **Size:** pass. 55.5 × 55.5 m of floor (LBA2 55.5). Today's room is 16 × 11.
+- **Not empty:** pass. It holds:
+  - Odo's booth, the tour map, the chalk board, the core racks and Vera's table (BU-70's things, moved into the bigger plan);
+  - the ride's trench with rails, a cart and switches, plus spike plates;
+  - the hero's statue, basins, urns, mushrooms and pillars, and braziers along the walls.
+- **Like the plan:** pass. Its layout follows S10's grid: the halls, the ride's trench and the steps between floors.
+  - Weak: the low inner walls read as a maze in the play camera, more than LBA2's open halls do.
+- **Doors, stuck spots, camera:** pass. Every door works both ways, the test reaches spots spread over the whole floor, and the walls on the camera's side are cut round his sight line.
+  - Weak: the far corners are dim away from the braziers.
+
+### Downstairs (S11): `butemple`
+- **Size:** pass. 55.5 × 55.5 m (LBA2 55.5). Today's is 22 × 14.
+- **Not empty:** pass. The relief stays on the great hall's north wall (Ilka's and Dallan's spots, the mites, the carving's search). It also holds the ride's rails and cart, the stone balls of the ball traps in the east, the snakes' court, and the altar with its brass bird.
+- **Like the plan:** pass. The great hall, the south passage, the west walk, the ball-trap ring and the court follow S11.
+- **Doors, stuck spots, camera:** pass, every door in both directions: the dig, the maze, the stair up, the steel doors.
+  - Weak: the steel doors' passage is dark even with its new lamp.
+
+### The ship hall (S12): `bu_ship`
+- **Size:** pass. 55.5 × 55.5 m (LBA2 55.5).
+- **Not empty:** pass. It holds:
+  - the old craft's hull on its pad;
+  - the stepped bridge, our own in place of LBA2's lift and electrified bridge;
+  - the bridge's switch box, the lift cage, crates, barrels and an empty safe.
+- **Like the plan:** pass. The upper band, the pad, the stores and the east halls follow S12.
+- **Doors, stuck spots, camera:** pass. The steel doors and the craft both work both ways, and the water way is shut. The whole floor is reachable, the upper band by the west bridge.
+
+### The craft (S114): `bu_craft`
+- **Size:** pass. 16.5 × 18.2 m (LBA2 16.5 × 18.2).
+- **Not empty:** pass. It holds consoles, seats, a terminal, a suit, the crystal door (looked at, it does not open), a translator stand, a cactus, a bin and a rack of papers.
+- **Like the plan:** pass. It is one room with the hatch in the east.
+- **Doors, stuck spots, camera:** pass.
+  - Weak: inside it is far bigger than the hull in the ship hall looks. That is LBA2's own proportion.
+
+### The well's shaft (S127): `bu_well`
+- **Size:** pass. 7.8 × 7.8 m (LBA2 7.9).
+- **Not empty:** pass. It holds spike plates, mushrooms, pots and the rope ladder.
+- **Like the plan:** pass. A square shaft with a pit in the middle.
+- **Doors, stuck spots, camera:** pass. In from the park's well and up the rope; down the pit into the upper temple.
+
+### Tests
+`SERVE=1 node tests/rooms161-temple.mjs` runs in chapter 5 (`base-07`), by the game's own movement:
+- every room loads, at its LBA2 size;
+- every door works both ways (the list above), and the water way to the Hacienda is shut;
+- it walks to spots spread over each room's floor, along the plan's cells and round the ways out;
+- old saves at the old rooms' spawns, doors, middles and corners load on a free floor spot;
+- `?rooms161=old` gives today's two rooms and no new doors.
+
+`tests/module-parse.mjs` passes.

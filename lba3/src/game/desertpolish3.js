@@ -22,6 +22,16 @@ import * as THREE from 'three';
 import { tm, pm, ctex, cached, bbox, cyl, rod } from './kit.js';
 import './text/desertpolish3.js';
 import { IHOMES } from './ihomes.js';
+import { ROOMS161 } from './rooms161.js';   // (ROOMS-161 step 2: the park's well opens into the temple's shaft)
+
+// a batch-like adder (kit.js's B.add / addM) whose pieces are meshes in one group (shown and hidden together)
+function groupBatch(g) {
+  const mk = (geo, mat) => { const m = new THREE.Mesh(geo, mat); m.castShadow = true; m.receiveShadow = true; g.add(m); return m; };
+  return {
+    add(geo, mat, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) { const m = mk(geo, mat); m.position.set(x, y, z); m.rotation.set(rx, ry, rz, 'YXZ'); return this; },
+    addM(geo, mat, M4) { const m = mk(geo, mat); M4.decompose(m.position, m.quaternion, m.scale); return this; },
+  };
+}
 
 export const DP3 = (() => { try { return new URLSearchParams(globalThis.location?.search || '').get('desertpolish3') !== 'old'; } catch { return true; } })();
 // the Hacienda's guest wing read as it looks since DESERT-POLISH-2 (a ladder at its window, new planks, lime): its rooms
@@ -127,9 +137,23 @@ export function buildPolish3(C) {
   { const { x, z } = PARK_WELL, g = H(x, z);
     B.add(cyl(0.88, 0.95, 0.8, 14), M.stone, x, g + 0.3, z);
     B.add(cyl(0.95, 0.95, 0.08, 14), M.grey, x, g + 0.72, z);
-    for (let k = -1; k <= 1; k++) B.add(bbox(2.0, 0.06, 0.34, 0.01, 1), M.plank, x, g + 0.79 + (k === 0 ? 0.02 : 0), z + k * 0.36, 0, 0.12 * k, 0);
-    for (const s of [-1, 1]) { rod(B, [x - 0.95, g + 0.84, z + s * 0.55], [x + 0.95, g + 0.84, z - s * 0.55], 0.025, M.iron); rod(B, [x + s * 0.96, g + 0.84, z + 0.55 * -s], [x + s * 0.96, g + 0.2, z + 0.55 * -s], 0.025, M.iron); }
-    B.add(bbox(0.12, 0.14, 0.06, 0.01, 1), M.iron, x, g + 0.86, z);   // (the padlock where the chains cross)
+    // (ROOMS-161 step 2: the planks, chains and padlock their own meshes, taken off once chapter 4 opens the temple, a
+    //  rope ladder over the rim then: story/bu70.js setWellOpen, the door down into the shaft (temple161.js bu_well).
+    //  ?rooms161=old: in the island's batch as before)
+    const shut = ROOMS161 ? new THREE.Group() : null, SB = shut ? groupBatch(shut) : B;
+    for (let k = -1; k <= 1; k++) SB.add(bbox(2.0, 0.06, 0.34, 0.01, 1), M.plank, x, g + 0.79 + (k === 0 ? 0.02 : 0), z + k * 0.36, 0, 0.12 * k, 0);
+    for (const s of [-1, 1]) { rod(SB, [x - 0.95, g + 0.84, z + s * 0.55], [x + 0.95, g + 0.84, z - s * 0.55], 0.025, M.iron); rod(SB, [x + s * 0.96, g + 0.84, z + 0.55 * -s], [x + s * 0.96, g + 0.2, z + 0.55 * -s], 0.025, M.iron); }
+    SB.add(bbox(0.12, 0.14, 0.06, 0.01, 1), M.iron, x, g + 0.86, z);   // (the padlock where the chains cross)
+    if (shut) {
+      shut.name = 'dp3 well shut'; group.add(shut);
+      const open = new THREE.Group(); open.name = 'dp3 well open'; group.add(open); const OB = groupBatch(open);
+      OB.add(cyl(0.8, 0.8, 0.02, 14), pm('#0c0a08', 1), x, g + 0.775, z);   // (the dark of the shaft)
+      for (let k = 0; k < 2; k++) OB.add(bbox(2.0, 0.06, 0.34, 0.01, 1), M.plank, x - 1.5 - k * 0.12, g + 0.05 + k * 0.07, z - 0.6 + k * 0.4, 0, 0.4 + k * 0.3, 0);
+      for (const s of [-1, 1]) rod(OB, [x + s * 0.25, g + 0.86, z + 0.95], [x + s * 0.25, g + 0.1, z + 0.2], 0.02, M.wood);
+      for (let k = 0; k < 3; k++) OB.add(bbox(0.56, 0.04, 0.06, 0.01, 1), M.dark, x, g + 0.75 - k * 0.24, z + 0.82 - k * 0.22, 0.75, 0, 0);
+      R.dp3well = { setOpen(b) { shut.visible = !b; open.visible = !!b; } };
+      R.dp3well.setOpen(false);
+    }
     spots.push([x, g + 0.56, z + 0.97, 0, 0.8, 2]);   // (the tin plate on the ring's south face)
     solid({ type: 'cyl', x, z, r: 0.95, top: g + 0.86, noStand: true });
     reads.push({ id: 'well', ...W(x, z + 1.55), r: 1.2 });
@@ -235,4 +259,10 @@ export function buildPolish3(C) {
   boards(group, spots);
   R.reads.push(...reads);
   R.dp3 = { solids, opens, reads, well: reads.find((q) => q.id === 'well'), gate: W(53.55, -54.3), kiosk: W(PARK_KIOSK.x, PARK_KIOSK.z) };
+  // (ROOMS-161 step 2: the well open from chapter 4: its door is the rope over the south rim; the read says so)
+  if (R.dp3well) {
+    const D3 = R.dp3, wd = { ...W(PARK_WELL.x, PARK_WELL.z + 1.2), r: 0.6 };
+    D3.setWellOpen = (b) => { R.dp3well.setOpen(b); D3.wellOpen = !!b; D3.wellDoor = b ? wd : null; };
+    D3.setWellOpen(false);
+  }
 }

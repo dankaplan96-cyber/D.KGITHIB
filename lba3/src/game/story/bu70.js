@@ -18,6 +18,8 @@ import { t } from '../i18n.js';
 import { whereOf } from '../journal613.js';   // (JOURNAL-613: where each section takes place)
 import { ChapterBase } from './base.js';
 import { BU70, BUT_DOOR } from '../bu70.js';
+import { ROOMS161 } from '../rooms161.js';   // (ROOMS-161 step 2: the temple at LBA2's size, temple161.js)
+import { T161_ROOMS, PARK_DOOR, spotOf } from '../temple161plan.js';
 
 export const BU70_PAY = 10;
 const CAST = [
@@ -34,6 +36,9 @@ export class Bu70 extends ChapterBase {
   get open() { return BU70 && this.at('dig'); }
   // the stair between the hall and the lower temple: once chapter 4 is behind us and the lower temple was opened
   get down() { return this.open && this.story.index > this.ix('dig') && !!this.f.c4_seals3; }
+  // (ROOMS-161 step 2) the steel doors between downstairs and the ship hall: open once the temple was opened from the dig
+  // (the temple is only reachable after that; kept on the flag should the Hacienda's water way open later: ORDER-162)
+  get steel() { return BU70 && !!this.f.c4_seals3; }
   get D() { return this.game.regions?.built?.('desert') || null; }
   get P() { return this.D?.bu70 || null; }
   built(id) { return this.game.regions?.built?.(id) || null; }
@@ -73,10 +78,12 @@ export class Bu70 extends ChapterBase {
     this.built('buhall')?.down?.setOpen(d);
     this.built('butemple')?.up?.setOpen(d);
     this._down = d;
+    const s = this.steel; this.built('butemple')?.steel?.setOpen(s); this.built('bu_ship')?.steel?.setOpen(s); this._steel = s;
+    const o = ROOMS161 && this.open; P?.setParkOpen?.(o); this.D?.dp3?.setWellOpen?.(o); this._park = o;
   }
   update() {
     if (!BU70) return;
-    if (this.down !== this._down) this.apply();   // (the chapter moved on while he was here)
+    if (this.down !== this._down || this.steel !== this._steel || (ROOMS161 && this.open) !== this._park) this.apply();   // (the chapter moved on while he was here)
   }
   // the beacon's mast as the ball's mark: struck anywhere from head height to the lamp (a tall cylinder, as Tali's bell)
   target() {
@@ -104,10 +111,19 @@ export class Bu70 extends ChapterBase {
   doors() {
     if (!this.open) return [];
     const P = this.P; if (!P?.door) return [];
-    return [{ region: 'desert', x: P.door.x, z: P.door.z, r: BUT_DOOR.r, room: 'buhall' }];
+    const out = [{ region: 'desert', x: P.door.x, z: P.door.z, r: BUT_DOOR.r, room: 'buhall' }];
+    // (ROOMS-161 step 2: the way in from Temple-Park, and the park's well down into the shaft under it)
+    if (ROOMS161 && P.park) out.push({ region: 'desert', x: P.park.x, z: P.park.z, r: PARK_DOOR.r, room: 'buhall', spawn: spotOf('park') });
+    const wd = this.D?.dp3?.wellDoor; if (ROOMS161 && wd) out.push({ region: 'desert', x: wd.x, z: wd.z, r: wd.r, room: 'bu_well' });
+    return out;
   }
   // (answered with or without the switch: a save made in the hall comes out before its front)
   exitTo(to) {
+    if (to === 'bu161-park' || to === 'bu161-well') {   // (ROOMS-161 step 2: out by the park's door, up the well's rope)
+      const o = this.game.rooms.desert.group.position, w = this.game.rooms.desert.dp3?.well;
+      const park = { room: 'desert', x: o.x + PARK_DOOR.x, z: o.z + PARK_DOOR.z + 1.8, a: 0 };
+      return to === 'bu161-well' && w ? { room: 'desert', x: w.x, z: w.z + 0.5, a: 0 } : park;
+    }
     if (to !== 'bu70-out') return null;
     // (as dig.js's bu-out: read through game.rooms, so a load in a chapter that does not build the island has it built
     //  behind the exit's black first: main.js checkDoors probe)
@@ -118,9 +134,10 @@ export class Bu70 extends ChapterBase {
   // ================================================================ reads in the hall
   interactables(consider, dist) {
     const g = this.game;
-    if (!this.open || g.room?.id !== 'buhall' || !this.able()) return;
+    if (!this.open || !(g.room?.id === 'buhall' || (ROOMS161 && T161_ROOMS.includes(g.room?.id))) || !this.able()) return;
     for (const r of g.room.reads || []) {
       if (r.id === 'bu_table' && this.crew()) continue;   // (her note, only once she has gone)
+      if (r.y != null && Math.abs(g.hero.pos.y - r.y) > 1.2) continue;   // (ROOMS-161: a read on another of the temple's levels)
       consider(dist(r.x, r.z), r.r, { kind: 'bu70_read', id: r.id, x: r.x, z: r.z, label: 'p_read' });
     }
   }
@@ -128,7 +145,7 @@ export class Bu70 extends ChapterBase {
     if (it?.kind !== 'bu70_read') return false;
     const g = this.game;
     g.audio.play('paper');
-    const key = it.id === 'bu_stair' ? (this.down ? 'bu_stair_open' : 'bu_stair') : it.id;
+    const key = it.id === 'bu_stair' ? (this.down ? 'bu_stair_open' : 'bu_stair') : it.id === 'bu161_steel' && this.steel ? 'bu161_steel_open' : it.id;
     g.say('', [t(key)]);
     return true;
   }
