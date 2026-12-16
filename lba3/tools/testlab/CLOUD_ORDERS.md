@@ -2415,7 +2415,7 @@ v239 is on itch.io (15.12, night). kit157 was placed on the Citadel behind a swi
 "more natural": the faces read as a regular, repeated stone wall (even strata, the same block again and again, one grey),
 not as a natural cliff. ROCKS-157's placement waits for the order below, off by default (`?rocks157=1` shows it).
 
-### ORDER-159 (16.12): ROCKS-159, Citadel's rocks, natural (Blender only; do not place anything)
+### ORDER-159 (16.12): ROCKS-159 — **CANCELLED 16.12: the owner asked the cloud to build these itself. Do not start it.**
 `assets/poly/kit159.json`, **the same piece names, frames, origins, spots and tiling as kit157** (so the cloud swaps one
 file): outcropKnee, outcropWaist, outcropTall, cliffStraight, cliffCorner, rockPatch, rockLip. What changes is how they read:
 1. **No straight courses.** Strata tilted and wavy, of uneven thickness, some pinching out; ledges broken, not running the
@@ -2430,4 +2430,4 @@ Each piece under 700 triangles (the patch under 150). Pictures `captures/kit159/
 a run of four cliffStraights side by side (kit157 above, kit159 below), a close view at 1.5 m, and the game (page only)
 at the Citadel square's south edge from the play camera. `docs/lba-maturity/KIT-159.md`; push `local/order-159`.
 
-**Paste line for the local agent (current):** "תעשה git pull של ccr-c1c2c4b9-dep6ed וקרא את 'Status 16.12' בסוף CLOUD_ORDERS.md. קודם ORDER-158 (בדיקת תמונות של v239 על ה-RTX עם השלט) אם עוד לא עשית, ואחריה ORDER-159 (הסלעים של סיטדל, טבעיים יותר, בלנדר בלבד, בלי למקם). רק כשאני לא משחק."
+**Paste line for the local agent (current):** "תעשה git pull של ccr-c1c2c4b9-dep6ed. ORDER-158 (בדיקת תמונות של v239 על ה-RTX עם השלט) אם עוד לא עשית. ORDER-159 בוטלה, הענן עושה את הסלעים. רק כשאני לא משחק."
