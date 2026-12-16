@@ -2543,7 +2543,7 @@ it is the spec. The owner's choices (16.12):
 - **Who/when:** you, after ORDER-161's Temple rooms (step 2) and ORDER-162 (the Hacienda's people). Then back to ORDER-161
   steps 3–5 (the other rooms). Phase 2 below comes after those unless the owner says otherwise.
 - **In phases:**
-  - **Phase 1:** the main path, stations א–ז (the tour station, the cart, the two suns, the catacombs, the old room and
+  - **Phase 1:** the main path, stations א–ז (the tour station, the cart, the wrong ticket in place of the two suns (see the update below), the catacombs, the old room and
     the Resonance Lens, the guardian, the relief model and exit), plus the save/progress contract (§4).
   - **Phase 2:** the six side quests (§3 table), the Lens's uses outside the Temple, and the world changes.
 - **The cart: as in the brief:** a real ride, one split, a big ball target, back in about 10 s on a miss, crouch under the
