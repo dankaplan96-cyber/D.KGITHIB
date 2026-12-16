@@ -1,0 +1,464 @@
+// ROOMS-161b (ORDER-161 step 3, the owner 16.12: "every room that was in LBA2 at the same size"; REF-160's "Room sizes"):
+// the rooms under 20 % of the original, at the original's size and plan. Layouts from REF-160 (captures/ref-160/plan_N.png,
+// measured in our scale: a grid square 0.87 m, Twinsen 2.1 m); our own geometry and each room's existing kit and
+// materials (props.js, roomdress.js); nothing of LBA1's or LBA2's meshes, pictures, sounds or words.
+//   office   the Water Office in LBA2's museum (scene 15), 37.8 × 33.6 m wall to wall (LBA2 38.2 × 33.9; ours was 8 × 7):
+//            the museum's five rooms on one floor, as its plan: the reception by the street door (Gilbert's counter where
+//            the museum's clerk stood), the south hall (Mira's desk where Miss Bloop's office was, the pipe map on its
+//            west wall), the long west hall of the old exhibits, the corridor, and the old strongroom in the north-west
+//            corner, now the mains room (the valve hatch, CH1416-POLISH, the gauges where the museum's switches were).
+//            Twelve years on: FunFrock's museum closed with him; the town's water works took the building. The plinths
+//            and glass cases of the exhibits hold pipe fittings, gauges and the first water register now; the museum's
+//            plaque is still on the wall under the office's board.
+// Walls, as LBA2's cut-away view: a room's far walls (north, west) stand full height where nothing of the floor lies
+// behind them; every wall nearer the camera than a floor (the south and east rims, and the walls between two rooms) is a
+// low rim or a low divider, so nothing nearer the camera hides Twinsen.
+//
+// `?rooms161=old` (ORDER-161's one switch, rooms161.js ROOMS161): every room here is as it was.
+//
+// CONTRACT
+//   buildOffice161(scene, physics) → R   (interiors.js buildOffice, with the switch on)
+//   OFFICE161: { W, D, OX, OZ, regions, … } the office's plan in its own metres, for the tests
+//   office161Rounds(HOUSE_ROUNDS, ROUND_FLOORS): Gilbert's and Mira's rounds on the larger plan (roomlife.js)
+import * as THREE from 'three';
+import { RoomBuilder } from './interiors.js';
+import { ROOMS161 } from './rooms161.js';
+import { Kit, MAT, rbox, plane, cyl, sphere, torus, lathe, canvasTex } from './props.js';
+import * as P from './props.js';
+import { goodsShelf, boxStack } from './roomdress.js';
+import { CP16 } from './ch1416polish.js';
+
+export { ROOMS161 };
+
+// ================================================================ shared: a room laid out as LBA2's plan
+// The plan's rooms are rectangles [x0, z0, x1, z1] in the plan's metres (x east, z south, as REF-160's pictures); a wall
+// line is the wall's centre. pl(x, z) → the room's own metres (from its centre).
+function planRoom(B, { OX, OZ, H, t = 0.4, floor, slab, wall, rim = 0.45 }) {
+  const k = B.k, R = B.room;
+  const L = (x, z) => [x - OX, z - OZ];
+  R.bounds = [];
+  // a floor rectangle: tiles to its lines (and t/2 past the walled ones, under the wall), its slab, its collider; `open`
+  // the sides that meet another floor ('n','s','w','e': nothing drawn past them, no seam doubled)
+  const area = (x0, z0, x1, z1, open = '') => {
+    const e = (s) => (open.includes(s) ? 0 : t / 2);
+    const [a0, b0] = L(x0 - e('w'), z0 - e('n')), [a1, b1] = L(x1 + e('e'), z1 + e('s'));
+    k.add(new THREE.BoxGeometry(a1 - a0, 0.1, b1 - b0), floor, (a0 + a1) / 2, -0.05, (b0 + b1) / 2);
+    k.add(new THREE.BoxGeometry(a1 - a0, 0.7, b1 - b0), slab, (a0 + a1) / 2, -0.45, (b0 + b1) / 2);
+    const [c0, d0] = L(x0, z0), [c1, d1] = L(x1, z1);
+    B.col((c0 + c1) / 2, (d0 + d1) / 2, (c1 - c0) / 2 + 0.05, (d1 - d0) / 2 + 0.05, 0, { seeThrough: true, bottom: -1 });
+    R.bounds.push({ x0: B.cx + c0 + (open.includes('w') ? 0 : t / 2), x1: B.cx + c1 - (open.includes('e') ? 0 : t / 2), z0: B.cz + d0 + (open.includes('n') ? 0 : t / 2), z1: B.cz + d1 - (open.includes('s') ? 0 : t / 2) });
+  };
+  // a far wall, full height (north: along x, its face to +z; west: along z, its face to +x); openings [{ kind, at, w,
+  // h, y0, … }] with `at` the plan's coordinate along the wall. `cut`: a floor of the plan lies behind it, so from there
+  // it would stand between Twinsen and the camera: it is drawn on its own (its kit returned, for what hangs on it) and
+  // cut down to a low rim while he is behind it (LBA2's cut-away; cutWalls below)
+  const cuts = [];
+  const far = (side, c, a0, a1, openings = [], { cut = false } = {}) => {
+    let kk = k, g = null;
+    if (cut) { g = new THREE.Group(); g.userData.keep = true; B.group.add(g); kk = new Kit(g); }
+    const k0 = B.k; B.k = kk;
+    if (side === 'n') {
+      const [x, z] = L(a0, c);
+      kk.at(x, 0, z + t / 2, 0, () => B.wallRun(a1 - a0, { ...wall, H, t }, openings.map((p) => ({ ...p, at: p.at - a0 })), 0, 0, -1));
+      const [m0, mz] = L((a0 + a1) / 2, c); B.col(m0, mz, (a1 - a0) / 2 + t / 2, t / 2, H);
+    } else {
+      const [x, z] = L(c, a1);
+      kk.at(x + t / 2, 0, z, Math.PI / 2, () => B.wallRun(a1 - a0, { ...wall, H, t }, openings.map((p) => ({ ...p, at: a1 - p.at })), 0, 0, 1));
+      const [mx, m1] = L(c, (a0 + a1) / 2); B.col(mx, m1, t / 2, (a1 - a0) / 2 + t / 2, H);
+    }
+    B.k = k0;
+    if (!cut) return k;
+    // the stub left standing while it is cut: a low rim and its cap, as the near rims
+    const stub = new THREE.Group(); stub.userData.keep = true; stub.visible = false; B.group.add(stub);
+    const sk = new Kit(stub), [x0, z0] = side === 'n' ? L(a0, c) : L(c, a0), [x1, z1] = side === 'n' ? L(a1, c) : L(c, a1);
+    const [w, d] = side === 'n' ? [x1 - x0 + t, t] : [t, z1 - z0 + t];
+    sk.add(new THREE.BoxGeometry(w, rim, d), slab, (x0 + x1) / 2, rim / 2, (z0 + z1) / 2);
+    sk.add(rbox(w + 0.1, 0.12, d + 0.1, 0.05), wall.cap, (x0 + x1) / 2, rim + 0.04, (z0 + z1) / 2);
+    cuts.push({ side, at: side === 'n' ? B.cz + z0 : B.cx + x0, a0: side === 'n' ? B.cx + x0 : B.cz + z0, a1: side === 'n' ? B.cx + x1 : B.cz + z1, g, stub, kit: kk, sk, cut: false });
+    return kk;
+  };
+  // the cut walls drawn, and cut while Twinsen stands behind one: the camera's line of sight to him (from his feet, level)
+  // crosses the wall within REACH m (nearer than that the wall hides him; farther, the camera's height clears it)
+  const REACH = 8;
+  const cutWalls = () => {
+    for (const w of cuts) { w.kit.flush(); w.sk.flush(); }
+    if (!cuts.length) return;
+    const set = (w, on) => { if (on === w.cut) return; w.cut = on; w.g.visible = !on; w.stub.visible = on; };
+    R.updaters.push(() => {
+      const G = globalThis.game; if (!G || G.room !== R || !G.camera) return;
+      const h = G.hero.pos, cp = G.camera.position; let dx = cp.x - h.x, dz = cp.z - h.z; const n = Math.hypot(dx, dz) || 1; dx /= n; dz /= n;
+      for (const w of cuts) {
+        let on = false;
+        if (w.side === 'n') { if (h.z < w.at && dz > 0.05) { const s = (w.at - h.z) / dz, x = h.x + dx * s; on = s < REACH && x > w.a0 - 0.6 && x < w.a1 + 0.6; } }
+        else if (h.x < w.at && dx > 0.05) { const s = (w.at - h.x) / dx, z = h.z + dz * s; on = s < REACH && z > w.a0 - 0.6 && z < w.a1 + 0.6; }
+        set(w, on);
+      }
+    });
+    const prev = R.resetCut; R.resetCut = () => { for (const w of cuts) set(w, false); prev?.(); };
+    R.cut161 = cuts;   // (tests/rooms161b.mjs reads which wall is cut)
+  };
+  // a near rim (low, as the shell's south and east rims), solid to full height; gaps [{ at, w }] for doors
+  const near = (side, c, a0, a1, gaps = []) => {
+    const runs = []; let a = a0;
+    for (const g of [...gaps].sort((p, q) => p.at - q.at)) { runs.push([a, g.at - g.w / 2]); a = g.at + g.w / 2; }
+    runs.push([a, a1]);
+    for (const [s0, s1] of runs) {
+      if (s1 - s0 < 0.02) continue;
+      const m = (s0 + s1) / 2, l = s1 - s0 + t;
+      const [x, z] = side === 's' ? L(m, c) : L(c, m);
+      const [w, d] = side === 's' ? [l, t] : [t, l];
+      k.add(new THREE.BoxGeometry(w, rim, d), slab, x, rim / 2, z);
+      k.add(rbox(w + 0.1, 0.12, d + 0.1, 0.05), wall.cap, x, rim + 0.04 + (side === 's' ? 0 : 0.006), z);
+      B.col(x, z, w / 2, d / 2, H);
+    }
+    // a door through a rim: a sill and two capped posts, so the gap reads as the way out
+    for (const g of gaps) {
+      const [x, z] = side === 's' ? L(g.at, c) : L(c, g.at);
+      const along = side === 's' ? [1, 0] : [0, 1];
+      k.add(rbox(side === 's' ? g.w + 0.1 : t + 0.1, 0.04, side === 's' ? t + 0.1 : g.w + 0.1, 0.01), MAT.stone('sand', 1), x, 0.012, z);
+      for (const s of [-1, 1]) {
+        const px = x + along[0] * s * (g.w / 2 + 0.16), pz = z + along[1] * s * (g.w / 2 + 0.16);
+        k.add(rbox(side === 's' ? 0.32 : t + 0.06, 0.95, side === 's' ? t + 0.06 : 0.32, 0.04), wall.body, px, 0.475, pz);
+        k.add(rbox(side === 's' ? 0.4 : t + 0.14, 0.1, side === 's' ? t + 0.14 : 0.4, 0.04), wall.cap, px, 0.99, pz);
+      }
+    }
+  };
+  // a low divider between two rooms of the plan (LBA2's walls between rooms, cut down: B.partition), doors [{ at, w }]
+  const divider = (x0, z0, x1, z1, doors = [], h = 1.15) => {
+    const [a, b] = L(x0, z0), [c, d] = L(x1, z1);
+    const along = Math.abs(x1 - x0) > Math.abs(z1 - z0);
+    B.partition(a, b, c, d, { h, t: 0.3, body: wall.body, cap: wall.cap, rail: wall.rail, low: wall.low, dado: 0.7, doors: doors.map((g) => ({ at: along ? g.at - x0 : g.at - z0, w: g.w })) });
+  };
+  return { L, area, far, near, divider, cutWalls, cuts };
+}
+
+// a glass case on a stand (the museum's: kept, the water works' things in it now); returns its footprint
+function glassCase(k, { w = 1.4, d = 0.6, h = 0.9, gh = 0.55, pal = 'dark', inside = null }) {
+  const wood = MAT.wood(pal), br = MAT.brass();
+  k.add(rbox(w, h, d, 0.02), wood, 0, h / 2, 0);
+  k.add(rbox(w + 0.06, 0.05, d + 0.06, 0.015), wood, 0, h + 0.025, 0);
+  k.add(rbox(w - 0.06, 0.012, d - 0.06, 0.004), MAT.cloth('#2f4a3a', '#1f3a2a'), 0, h + 0.056, 0);
+  if (inside) k.at(0, h + 0.06, 0, 0, () => inside(k));
+  k.add(new THREE.BoxGeometry(w - 0.04, gh, d - 0.04), MAT.glass('#d8f0ff', 0.2), 0, h + 0.05 + gh / 2, 0);
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) k.add(rbox(0.025, gh, 0.025, 0.006), br, sx * (w / 2 - 0.02), h + 0.05 + gh / 2, sz * (d / 2 - 0.02));
+  for (const sz of [-1, 1]) k.add(rbox(w, 0.025, 0.025, 0.006), br, 0, h + 0.05 + gh, sz * (d / 2 - 0.02));
+  for (const sx of [-1, 1]) k.add(rbox(0.025, 0.025, d, 0.006), br, sx * (w / 2 - 0.02), h + 0.05 + gh, 0);
+  return { hw: w / 2 + 0.03, hd: d / 2 + 0.03, top: h + gh + 0.06 };
+}
+// a rope barrier's post (brass, a round foot) and the rope between two
+const ropePost = (k, x, z) => { const br = MAT.brass(); k.add(lathe([[0.001, 0], [0.14, 0], [0.15, 0.03], [0.05, 0.06], [0.03, 0.1], [0.001, 0.1]], 14), br, x, 0, z); k.add(cyl(0.022, 0.022, 0.86, 8), br, x, 0.5, z); k.add(sphere(0.045, 10, 8), br, x, 0.95, z); };
+const rope = (k, x0, z0, x1, z1) => { const l = Math.hypot(x1 - x0, z1 - z0), a = Math.atan2(x1 - x0, z1 - z0); k.add(cyl(0.02, 0.02, l, 6), MAT.cloth('#8a2a22', '#5a1a14'), (x0 + x1) / 2, 0.84, (z0 + z1) / 2, a, { rx: Math.PI / 2 }); };
+// a picture of the water works, our own: the old tower and its pipes (kind 0), the first pump (kind 1)
+const worksPicture = (kind) => canvasTex(256, 192, (x, W, H) => {
+  x.fillStyle = kind ? '#e8dcc0' : '#d8e4e8'; x.fillRect(0, 0, W, H);
+  x.strokeStyle = '#3a3428'; x.fillStyle = '#3a3428'; x.lineWidth = 3;
+  if (!kind) {
+    x.fillStyle = '#7a8a90'; x.fillRect(96, 40, 64, 46); x.fillStyle = '#5a6a70'; x.fillRect(96, 36, 64, 8);
+    x.lineWidth = 5; for (const s of [104, 152]) { x.beginPath(); x.moveTo(s, 86); x.lineTo(s - (s < 128 ? 14 : -14), 170); x.stroke(); }
+    x.lineWidth = 2; x.beginPath(); x.moveTo(100, 120); x.lineTo(156, 120); x.moveTo(94, 150); x.lineTo(162, 150); x.stroke();
+    x.strokeStyle = '#2f6a8a'; x.lineWidth = 4; x.beginPath(); x.moveTo(128, 86); x.lineTo(128, 176); x.lineTo(240, 176); x.stroke();
+    x.fillStyle = '#4f7a50'; x.fillRect(0, 176, W, 16);
+  } else {
+    x.fillStyle = '#8a6a3a'; x.fillRect(70, 120, 120, 40); x.fillStyle = '#b8302a'; x.beginPath(); x.arc(110, 100, 26, 0, 7); x.fill();
+    x.fillStyle = '#e8dcc0'; x.beginPath(); x.arc(110, 100, 18, 0, 7); x.fill();
+    x.strokeStyle = '#b8302a'; x.lineWidth = 4; for (let i = 0; i < 4; i++) { const a = i * Math.PI / 4; x.beginPath(); x.moveTo(110 - Math.cos(a) * 26, 100 - Math.sin(a) * 26); x.lineTo(110 + Math.cos(a) * 26, 100 + Math.sin(a) * 26); x.stroke(); }
+    x.strokeStyle = '#c87a3a'; x.lineWidth = 7; x.beginPath(); x.moveTo(190, 140); x.lineTo(236, 140); x.lineTo(236, 30); x.stroke();
+    x.fillStyle = '#3a3428'; x.fillRect(0, 160, W, 32);
+  }
+  x.strokeStyle = 'rgba(80,60,40,0.5)'; x.lineWidth = 8; x.strokeRect(0, 0, W, H);
+});
+// a painted board (the office's), our words: the room's existing English sign style
+const boardTex = (lines, bg = '#2f5a4a', ink = '#f2ead6') => canvasTex(320, 112, (x, W, H) => {
+  x.fillStyle = bg; x.fillRect(0, 0, W, H); x.strokeStyle = ink; x.lineWidth = 4; x.strokeRect(6, 6, W - 12, H - 12);
+  x.fillStyle = ink; x.textAlign = 'center'; x.textBaseline = 'middle';
+  lines.forEach((l, i) => { x.font = `bold ${i ? 18 : 30}px serif`; x.fillText(l, W / 2, H * (lines.length > 1 ? 0.38 + i * 0.32 : 0.52)); });
+});
+
+// ================================================================ the Water Office (LBA2's museum, scene 15)
+// The plan's rooms (plan metres, wall centre lines; REF-160 plan_15):
+//   A  the old strongroom (Switch1, Switch2 on its west wall, the open window north): the mains room now
+//   B  the corridor east of it (B1) and down into the hall (B2); the museum's locked door in its north wall
+//   C  the long west hall (the Twinsen portraits, the Book of Bù, the tunic and medallion): the old exhibits' hall
+//   D  the south hall (Miss Bloop, the strongbox on its north wall): Mira's side, the pipe map on its west wall
+//   E  the reception (the Grobo clerk at the counter, the cash register; the street door in its south wall): Gilbert's
+export const OFFICE161 = (() => {
+  const A = [0.43, 0.43, 9.13, 9.13], B1 = [9.13, 6.53, 16.95, 9.13], B2 = [12.6, 9.13, 16.95, 12.6], C = [3.05, 12.6, 16.95, 27.4], D = [16.95, 21.3, 27.4, 34.4], E = [27.4, 21.3, 38.6, 34.4];
+  const OX = (0.43 + 38.6) / 2, OZ = (0.43 + 34.4) / 2;
+  return { OX, OZ, W: 38.6 - 0.43 - 0.4, D: 34.4 - 0.43 - 0.4, H: 3.6, A, B1, B2, C, D, E,
+    street: { x: 33.0, z: 34.4 }, door1: { x: 27.4, z: 27.0 }, door2: { x: 9.13, z: 7.83 }, lockedDoor: { x: 12.0, z: 6.53 },
+    map: { x: 16.95, z: 30.2 }, hatch: { x: 5.2, z: 1.75 } };
+})();
+const O = OFFICE161;
+const loc = (x, z) => [x - O.OX, z - O.OZ];
+
+export function buildOffice161(scene, physics) {
+  const B = new RoomBuilder(scene, physics, 'office', 1200, 0);
+  const R = B.room, k = B.k, H = O.H;
+  R.view = 13.5; R.follow = 0.8;
+  const rail = MAT.wood('dark');
+  const wall = { body: MAT.paper('#dde4cc', '#3f6f62', 'diamond'), low: MAT.wainscot('dark'), dado: 1.1, rail, cap: rail, beam: rail, posts: rail, postsAt: (L) => (L > 3 ? [0.48, L - 0.48] : []) };
+  const floor = MAT.tiles('#b8643c', '#e6d6ae', '#7a5a40', true, 4), slab = MAT.rubble('grey');
+  const pr = planRoom(B, { OX: O.OX, OZ: O.OZ, H, floor, slab, wall });
+  const L = loc;
+  // where a thing goes, in plan metres: put(px, pz, ry, fn, opts) / at(px, y, pz, ry, fn) / col(px, pz, hw, hd, top)
+  const put = (px, pz, ry, fn, opts = {}, ce) => B.put(px - O.OX, pz - O.OZ, ry, fn, opts, ce);
+  const at = (px, y, pz, ry, fn) => k.at(px - O.OX, y, pz - O.OZ, ry, fn);
+  const col = (px, pz, hw, hd, top, extra) => B.col(px - O.OX, pz - O.OZ, hw, hd, top, extra);
+
+  // ---- floors (the plan's five rooms) and walls
+  pr.area(...O.A); pr.area(...O.B1, 's'); pr.area(...O.B2, 'ns'); pr.area(...O.C, 'ne'); pr.area(...O.D, 'w'); pr.area(...O.E);
+  // (B1's south side is open only where B2 meets it: the rest has the rim below; C's north is open only under B2, its
+  //  east only by D; the rims and walls drawn over those edges cover the floor's seams)
+  const vStreet = { tile: 'street' }, vYard = { tile: 'yard' };
+  pr.far('n', O.A[1], O.A[0], O.A[2], [{ kind: 'window', at: 6.6, w: 1.5, h: 1.2, y0: 1.4, curtain: '#3f6f8a', view: vYard }]);
+  pr.far('w', O.A[0], O.A[1], O.A[3]);
+  const kB1 = pr.far('n', O.B1[1], O.B1[0], O.B1[2], [{ kind: 'door', at: O.lockedDoor.x, w: 1.1, h: 2.2, y0: 0, view: MAT.flat('#1a1612', 0.95) }], { cut: true });
+  const kB2 = pr.far('w', O.B2[0], O.B2[1], O.B2[3], [], { cut: true });
+  const kC = pr.far('n', O.C[1], O.C[0], O.B2[0], [], { cut: true });
+  pr.far('w', O.C[0], O.C[1], O.C[3], [{ kind: 'window', at: 19.0, w: 1.1, h: 1.2, y0: 1.3, curtain: '#3f6f8a', view: vStreet }]);
+  const kDn = pr.far('n', O.D[1], O.D[0], O.E[0], [], { cut: true });
+  pr.far('n', O.E[1], O.E[0], O.E[2], [{ kind: 'window', at: 30.4, w: 1.1, h: 1.2, y0: 1.4, curtain: '#3f6f8a', view: vStreet }, { kind: 'window', at: 37.2, w: 1.1, h: 1.2, y0: 1.4, curtain: '#3f6f8a', view: vStreet }]);
+  const kDw = pr.far('w', O.D[0], O.C[3], O.D[3], [], { cut: true });
+  // the near rims: A's south and east (void beyond), B1's south to B2, the hall's east side, C's south, the south rim
+  // with the street door, E's east side
+  pr.near('s', O.A[3], O.A[0], O.B2[0]);
+  pr.near('e', O.A[2], O.A[1], O.B1[1]);
+  pr.near('e', O.B1[2], O.B1[1], O.D[1]);
+  pr.near('s', O.C[3], O.C[0], O.D[0]);
+  pr.near('s', O.D[3], O.D[0], O.E[2], [{ at: O.street.x, w: 1.6 }]);
+  pr.near('e', O.E[2], O.E[1], O.E[3]);
+  // the dividers: the strongroom's door into the corridor (Door2), the hall's door into the reception (Door1)
+  pr.divider(O.A[2], O.B1[1], O.A[2], O.A[3], [{ at: O.door2.z, w: 1.4 }]);
+  pr.divider(O.E[0], O.E[1], O.E[0], O.E[3], [{ at: O.door1.z, w: 1.6 }]);
+  // the street door: out to the town
+  R.exits.push({ ...B.world(...L(O.street.x, O.street.z - 0.45)), r: 0.75, to: 'outdoor-office' });
+  R.spawn = { ...B.world(...L(O.street.x, O.street.z - 1.75)), a: Math.PI };
+
+  // ================================ E: the reception (Gilbert's counter where the museum's clerk stood)
+  // the counter: an L, its long arm north–south (the plan's block at x 31–33), its short arm across the south end where
+  // the public stands (the cash register's place)
+  put(31.45, 26.0, Math.PI / 2, P.counter, { w: 3.9, pal: 'honey', top: MAT.wood('dark') });
+  put(32.9, 28.4, 0, P.counter, { w: 2.6, pal: 'honey', top: MAT.wood('dark') });
+  const cy = 1.05;
+  P.deskBell(k, ...[L(32.4, 28.4)].map(([x, z]) => [x, cy, z]).flat());
+  P.ledger(k, ...L(33.5, 28.42).reduce((a, v, i) => (i ? [...a, cy, v] : [v]), []), 0.1, '#2a4a7a');
+  P.papers(k, ...L(31.48, 25.2).reduce((a, v, i) => (i ? [...a, cy, v] : [v]), []), 3, 4);
+  at(31.5, cy, 26.9, Math.PI / 2 + 0.4, () => P.telephone(k));
+  { const [x, z] = L(32.0, 28.45); k.add(lathe([[0.001, 0], [0.035, 0], [0.04, 0.03], [0.02, 0.05], [0.022, 0.06], [0.001, 0.06]], 10), MAT.glass('#1a2a5a', 0.85), x, cy, z); k.add(cyl(0.004, 0.002, 0.24, 4), MAT.flat('#f4efe2', 0.7), x + 0.02, cy + 0.12, z, 0, { rz: -0.35 }); }
+  // the cash register on the short arm (S15's cash_register), a stamp
+  at(33.0, cy, 28.38, 0, () => { k.add(rbox(0.42, 0.22, 0.36, 0.03), MAT.paint('#5a6a62', 0.5), 0, 0.11, 0); k.add(rbox(0.4, 0.12, 0.2, 0.02), MAT.paint('#3a4a42', 0.5), 0, 0.28, -0.06, 0, { rx: -0.4 }); for (let i = 0; i < 6; i++) k.add(cyl(0.022, 0.022, 0.02, 8), MAT.paint('#f2ead6', 0.4), -0.14 + (i % 3) * 0.14, 0.33, -0.08 + Math.floor(i / 3) * 0.07, 0, { rx: -0.4 }); k.add(rbox(0.36, 0.05, 0.38, 0.01), MAT.brass(), 0, 0.025, 0.02); });
+  at(32.9, 2.35, 28.4, 0, () => P.hangingSign(k, 1.1, 0.28, P.CANV.sign('WATER'), H - 2.35));
+  // Gilbert's stool behind the short arm
+  at(33.6, 0, 27.55, 0, () => { k.add(lathe([[0.001, 0.66], [0.19, 0.66], [0.2, 0.7], [0.001, 0.72]], 16), MAT.wood('honey'), 0, 0, 0); for (let i = 0; i < 3; i++) k.add(cyl(0.02, 0.025, 0.68, 6), MAT.wood('dark'), Math.sin(i * 2.09) * 0.12, 0.33, Math.cos(i * 2.09) * 0.12, 0, { rx: Math.cos(i * 2.09) * 0.12, rz: -Math.sin(i * 2.09) * 0.12 }); k.add(torus(0.12, 0.01, 4, 14), MAT.brass(), 0, 0.25, 0, 0, { rx: Math.PI / 2 }); });
+  B.ccol(...L(33.6, 27.55), 0.2, 0.72, { noStand: true, seeThrough: true });
+  // the filing wall behind the counter, on the north wall (the plan's blocks there): cabinets, box files, rolled plans
+  for (let i = 0; i < 4; i++) put(34.2 + i * 0.5, 21.83, 0, P.filingCabinet, { color: ['#6f7f6a', '#6a7a70'][i % 2], open: i === 2 ? 1 : -1 });
+  for (let i = 0; i < 8; i++) at(34.05 + i * 0.09, 1.335, 21.83, 0, () => k.add(rbox(0.07, 0.3, 0.26, 0.008), MAT.cloth(['#7a2a22', '#2a4a7a', '#2f5e3a', '#8a6a2a'][i % 4], '#000'), 0, 0.15, 0, 0, { rz: i === 7 ? -0.25 : 0 }));
+  for (let i = 0; i < 4; i++) at(35.6 + (i % 2) * 0.08, 1.375 + Math.floor(i / 2) * 0.07, 21.85, 0.2, () => k.add(cyl(0.035, 0.035, 0.55, 10), MAT.flat(['#efe6cc', '#e2d4a8'][i % 2], 0.9), 0, 0, 0, 0, { rz: Math.PI / 2 }));
+  put(36.9, 21.92, 0, (kk) => goodsShelf(kk, { w: 1.4, h: 2.0, d: 0.36, rows: 4, pal: 'dark', seed: 7 }));
+  put(38.2, 22.1, 0, P.pottedPlant, { kind: 'spiky', s: 1.1, potColor: '#3a6fb0' });
+  at(35.0, 2.3, 21.5, 0, () => P.wallClock(k, 0.2));
+  // the public side: the water cooler (the room's giver), the notice board and a bench on the north wall; plants;
+  // the umbrella stand by the street door; a runner from the door to the counter
+  put(28.0, 21.8, 0, P.waterCooler, { empty: true });
+  B.giver('cooler', ...L(28.0, 21.8), ['life'], 1, { r: 1.0, top: 1.2 });
+  at(29.6, 1.72, 21.5, 0, () => P.noticeBoard(k, 0.9, 0.6, 3));
+  put(29.8, 21.85, 0, P.bench, { w: 1.6 });
+  put(31.0, 21.85, 0, P.pottedPlant, { s: 1.05 });
+  put(28.0, 33.9, 0, P.pottedPlant, { kind: 'spiky', s: 1.15, potColor: '#3a6fb0' });
+  put(38.15, 33.9, 0, P.pottedPlant, { s: 1.1 });
+  at(34.25, 0, 33.75, 0, () => {
+    k.add(lathe([[0.001, 0], [0.14, 0], [0.15, 0.04], [0.13, 0.5], [0.15, 0.52], [0.13, 0.53], [0.12, 0.06], [0.001, 0.06]], 14), MAT.brass(), 0, 0, 0);
+    for (const [a, c] of [[0.2, '#2a2a3a'], [-0.25, '#8a2a22']]) { k.add(lathe([[0.001, 0], [0.06, 0.25], [0.035, 0.6], [0.001, 0.7]], 8), MAT.cloth(c, '#000'), Math.sin(a) * 0.05, 0.25, Math.cos(a) * 0.05, 0, { rz: a }); k.add(torus(0.04, 0.008, 4, 10, Math.PI), MAT.wood('dark'), Math.sin(a) * 0.3, 1.0, 0, 0, { rz: a }); }
+  });
+  B.ccol(...L(34.25, 33.75), 0.17, 0.6, { noStand: true });
+  at(33.0, 0, 31.4, 0, () => P.rug(k, 1.3, 4.6, ['#2a5a6a', '#8a3a2a', '#e0b050', '#f0e0b8', '#1a2a30'], 11));
+  put(36.6, 33.9, 0, P.bench, { w: 1.5 });
+  // (the reception's back corner: a low cupboard for the forms under the east rim)
+  put(38.2, 25.4, -Math.PI / 2, P.chest, { w: 1.0, pal: 'dark' });
+  // Gilbert's work desk behind the counter: the meter book, a meter taken apart; new meters in crates by it
+  put(36.1, 25.4, Math.PI, P.desk, { w: 1.6, d: 0.75, pal: 'honey', leather: '#2f5a3a' });
+  { const [x, z] = L(36.1, 25.4); P.ledger(k, x + 0.3, 0.78, z, 0.2, '#2f5e3a'); P.papers(k, x - 0.3, 0.78, z + 0.05, 3, 12);
+    k.add(cyl(0.12, 0.12, 0.09, 14), MAT.brass(), x - 0.55, 0.83, z - 0.15); k.add(cyl(0.095, 0.095, 0.01, 14), MAT.flat('#f2ead2', 0.6), x - 0.55, 0.88, z - 0.15); }
+  put(36.1, 24.45, 0, P.officeChair, { color: '#2e4a48' }, { noStand: true, seeThrough: true });
+  for (const [px, pz, y, c] of [[37.9, 26.6, 0, '#4a6e62'], [37.9, 27.45, 0, '#8a6a3a'], [37.9, 26.6, 0.7, '#3f6a8a']]) put(px, pz, 0, (kk) => P.cargoCrate(kk, { w: 0.7, h: 0.7, d: 0.75, color: c }), { y, noCol: y > 0 });
+  // the queue to the counter: the museum's brass rope posts, reused (twelve years: the same posts, a new purpose)
+  { const q = [[30.9, 29.2], [30.9, 31.2], [30.9, 33.0]].map(([x, z]) => L(x, z)); for (const [x, z] of q) ropePost(k, x, z); for (let i = 0; i < q.length - 1; i++) rope(k, q[i][0], q[i][1], q[i + 1][0], q[i + 1][1]); for (const [x, z] of q) B.ccol(x, z, 0.16, 1.0, { noStand: true, seeThrough: true }); }
+  // chairs for waiting along the divider to the hall, a stand of leaflets (connections, the meter, the water's price)
+  for (const pz of [29.6, 30.5, 31.4]) put(27.85, pz, Math.PI / 2, (kk) => P.chair(kk, { pal: 'dark', cushion: '#2f6a7a' }));
+  put(29.0, 28.6, 0.3, (kk) => P.infoStand(kk, { color: '#2f5a4a' }));
+  // the museum's old sign by the door into the hall, under the office's own board (twelve years: the building changed hands)
+  { const [x, z] = L(28.0, 21.5); k.add(plane(1.0, 0.36), MAT.map(boardTex(['CITADEL MUSEUM'], '#6a5a3a', '#e8d8b0'), 0.8), x + 1.6, 3.05, z + 0.02); k.add(plane(1.7, 0.6), MAT.map(boardTex(['WATER OFFICE', 'CONNECTIONS · METERS · REPAIRS']), 0.7), x + 4.6, 2.9, z + 0.02); }
+
+  // ================================ D: the south hall, Mira's side (Miss Bloop's office in the plan)
+  // the pipe map on the west wall, its picture lamp; the reading place in front of it
+  { const [x, z] = L(O.map.x, O.map.z), k = kDw;
+    k.at(x + 0.2, 1.88, z, Math.PI / 2, () => {
+      P.frame(k, 2.5, 1.55, P.CANV.pipemap(), { mat: MAT.wood('dark'), prof: 0.08 });
+      for (const [px, py] of [[-1.13, 0.66], [1.13, 0.66], [-1.13, -0.66], [1.13, -0.66]]) k.add(sphere(0.022, 8, 6), MAT.brass(), px, py, 0.06);
+      k.add(rbox(0.5, 0.08, 0.015, 0.006), MAT.brass(), 0, -0.86, 0.045);
+      k.add(rbox(0.62, 0.07, 0.12, 0.03), MAT.brass(), 0, 0.99, 0.32, 0, { rx: 0.4 });
+      k.add(rbox(0.56, 0.02, 0.05, 0.006), MAT.glow('#fff4d8', '#ffd890', 2.2), 0, 0.95, 0.32);
+    });
+    R.searches.push({ id: 'pipemap', ...B.world(x + 1.25, z), r: 1.3 });
+  }
+  // Mira's desk (the plan's block at x 19.5–23.5, z 29.5–31), her chair on its south side, the bookcase on the west wall
+  const dX = 21.6, dZ = 30.3;
+  put(dX, dZ, 0, P.desk, { w: 1.8, d: 0.8, pal: 'dark', leather: '#2f5a3a' });
+  at(dX - 0.6, 0.78, dZ - 0.15, 0.3, () => P.deskLamp(k));
+  P.ledger(k, ...L(dX + 0.2, dZ + 0.05).reduce((a, v, i) => (i ? [...a, 0.78, v] : [v]), []), -0.15, '#7a2a22');
+  P.bookStack(k, ...L(dX + 0.7, dZ - 0.2).reduce((a, v, i) => (i ? [...a, 0.78, v] : [v]), []), 3, 8);
+  P.papers(k, ...L(dX - 0.2, dZ + 0.1).reduce((a, v, i) => (i ? [...a, 0.78, v] : [v]), []), 4, 9);
+  put(dX + 0.95, dZ + 0.85, Math.PI - 0.6, P.officeChair, { color: '#7a2a22' }, { noStand: true, seeThrough: true });   // (pushed back: she stands at the desk)
+  put(17.35, 33.2, Math.PI / 2, P.bookcase, { w: 1.1, h: 2.0, pal: 'dark', seed: 3 });
+  B.giver('bookcase', ...L(17.35, 33.2), ['money', 'life', 'magic'], 3, { r: 1.2, top: 1.6 });
+  at(23.2, 0, 31.4, 0, () => k.add(lathe([[0.001, 0], [0.13, 0], [0.17, 0.34], [0.18, 0.35], [0.16, 0.35], [0.12, 0.02], [0.001, 0.02]], 14), MAT.wood('pale'), 0, 0, 0));
+  B.ccol(...L(23.2, 31.4), 0.18, 0.4, { noStand: true, seeThrough: true });
+  at(dX, 0, dZ + 0.4, 0, () => P.rug(k, 3.4, 2.6, ['#2a5a6a', '#e0b050', '#8a3a2a', '#1a2a30', '#f0e0b8'], 5));
+  put(26.9, 33.9, 0, P.pottedPlant, { kind: 'leafy', s: 1.2 });
+  // Mira's tea corner against the divider: a low cupboard, the kettle and cups on it; her coat on a stand by the desk
+  put(26.95, 30.4, -Math.PI / 2, (kk) => { const fp = P.chest(kk, { w: 1.3, d: 0.5, h: 0.7, pal: 'dark' }); return fp; });
+  { const [x, z] = L(26.95, 30.4); P.kettle(k, x, 0.89, z - 0.25); for (let i = 0; i < 3; i++) k.add(cyl(0.045, 0.04, 0.1, 8), MAT.paint(['#f2ead6', '#2f6a7a', '#c86a3a'][i], 0.4), x - 0.05, 0.94, z + 0.1 + i * 0.16); }
+  put(19.3, 31.9, 0, (kk) => { P.coatStand(kk); return { r: 0.25, top: 1.8 }; });
+  put(19.0, 28.3, 0, P.floorLamp, {});
+  put(17.4, 27.9, 0, P.pottedPlant, { kind: 'spiky', s: 1.1, potColor: '#c8a040' });
+  // the strongbox on the north wall (S15's): the office's safe now, the takings
+  at(23.3, 0, 21.85, 0, () => { const ir = MAT.iron(); k.add(rbox(0.9, 1.1, 0.7, 0.04), MAT.paint('#3a4a44', 0.45), 0, 0.55, 0); k.add(rbox(0.7, 0.85, 0.02, 0.02), ir, 0, 0.58, 0.355); k.add(cyl(0.09, 0.09, 0.04, 16), MAT.brass(), 0.12, 0.7, 0.37, 0, { rx: Math.PI / 2 }); k.add(rbox(0.04, 0.24, 0.04, 0.01), MAT.brass(), -0.2, 0.6, 0.38); });
+  col(23.3, 21.85, 0.46, 0.36, 1.1, { noStand: true });
+  // the north wall's long case (the museum's, the plan's block at x 17.4–20): old meters and fittings in it now
+  put(18.8, 21.85, 0, (kk) => glassCase(kk, { w: 2.2, d: 0.6, h: 0.85, inside: (q) => {
+    for (let i = 0; i < 3; i++) q.at(-0.7 + i * 0.7, 0.02, 0, 0, () => { q.add(cyl(0.12, 0.12, 0.1, 14), MAT.brass(), 0, 0.06, 0); q.add(cyl(0.09, 0.09, 0.01, 14), MAT.flat('#f2ead2', 0.6), 0, 0.115, 0); });
+    q.add(cyl(0.05, 0.05, 0.6, 8), MAT.copper(), 0.35, 0.06, 0.12, 0, { rz: Math.PI / 2 });
+  } }));
+  put(25.7, 21.8, 0, P.bench, { w: 1.6 });
+  // the plan table in the middle of the hall (where the museum's visitors stood): the town's connections laid out on it
+  put(22.4, 25.2, 0, (kk) => { const fp = P.mapTable(kk, { w: 2.0, d: 1.1, h: 0.9 }); kk.add(plane(1.7, 0.85), MAT.map(P.CANV.blueprint(), 0.8), 0, 0.915, 0, 0.05, { rx: -Math.PI / 2 }); kk.add(cyl(0.04, 0.04, 0.8, 10), MAT.flat('#efe6cc', 0.9), 0.55, 0.95, 0.42, 0, { rz: Math.PI / 2 }); return fp; });
+  for (const [px, ry] of [[21.6, 0], [23.3, 0.3]]) put(px, 26.25, ry, (kk) => P.chair(kk, { pal: 'dark' }));
+  // an exhibit's plinth kept: a big district meter on it now, its dial readable from the hall
+  put(26.2, 27.6, 0, (kk) => { kk.add(rbox(0.8, 0.8, 0.8, 0.04), MAT.stone('sand', 1), 0, 0.4, 0); kk.add(cyl(0.3, 0.3, 0.22, 18), MAT.brass(), 0, 0.92, 0, 0, { rx: Math.PI / 2 }); kk.at(0, 0.92, 0.12, 0, () => P.gauge(kk, { r: 0.24, v: 0.35, zone: '#3a6fb0', stem: false })); return { hw: 0.42, hd: 0.42, top: 1.25 }; });
+  { const [x, z] = L(25.7, O.D[1] + 0.2); kDn.at(x, 1.7, z, 0, () => P.frame(kDn, 1.2, 0.9, worksPicture(1), { mat: MAT.wood('dark') })); }
+
+  // ================================ C: the long west hall (the museum's exhibits; the works' things in them now)
+  // the two portraits on the west wall (S15's Twinsen portraits): pictures of the works now
+  for (const [z, kind] of [[14.6, 0], [16.6, 1]]) { const [x, zz] = L(O.C[0], z); k.at(x + 0.22, 1.85, zz, Math.PI / 2, () => P.frame(k, 1.1, 0.85, worksPicture(kind), { mat: MAT.wood('dark') })); }
+  // the lectern where the Book of Bù lay (S15's west wall): the first water register under a glass hood
+  put(3.85, 23.5, Math.PI / 2, (kk) => glassCase(kk, { w: 0.9, d: 0.6, h: 1.0, gh: 0.32, inside: (q) => { q.add(rbox(0.5, 0.06, 0.36, 0.01), MAT.cloth('#7a2a22', '#4a1a14'), 0, 0.04, 0, 0.1); q.add(rbox(0.46, 0.012, 0.32, 0.004), MAT.flat('#f2ead6', 0.9), 0, 0.075, 0, 0.1); } }));
+  // the north wall's case (the tunic and medallion's): the first valve wheel and the works' medal
+  put(7.6, 13.15, 0, (kk) => glassCase(kk, { w: 1.6, d: 0.6, h: 0.9, inside: (q) => { q.at(-0.3, 0.2, 0, 0, () => { q.add(torus(0.16, 0.025, 6, 20), MAT.paint('#b8302a', 0.5), 0, 0, 0); for (let i = 0; i < 3; i++) q.add(rbox(0.32, 0.02, 0.02, 0.005), MAT.paint('#b8302a', 0.5), 0, 0, 0, 0, { rz: i * Math.PI / 3 }); }); q.add(cyl(0.08, 0.08, 0.015, 16), MAT.brass(), 0.35, 0.02, 0); q.add(rbox(0.04, 0.12, 0.01, 0.003), MAT.cloth('#2a4a7a', '#1a2a5a'), 0.35, 0.03, -0.12, 0, { rx: -Math.PI / 2 }); } }));
+  // the centre plinth (the plan's raised block): a model of the island's water tower in a case, a rope round it
+  { const px = 10.4, pz = 20.2;
+    put(px, pz, 0, (kk) => { kk.add(rbox(1.7, 0.3, 1.7, 0.04), MAT.stone('sand', 1), 0, 0.15, 0); const fp = (() => { let r; kk.at(0, 0.3, 0, 0, () => { r = glassCase(kk, { w: 1.2, d: 1.2, h: 0.6, gh: 1.0, inside: (q) => {
+      q.add(cyl(0.3, 0.3, 0.34, 18), MAT.paint('#7a8a90', 0.5), 0, 0.72, 0); q.add(cyl(0.32, 0.32, 0.04, 18), MAT.paint('#5a6a70', 0.5), 0, 0.9, 0);
+      for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) q.add(cyl(0.02, 0.02, 0.56, 6), MAT.iron(), sx * 0.2, 0.28, sz * 0.2);
+      q.add(cyl(0.025, 0.025, 0.56, 8), MAT.copper(), 0, 0.28, 0); q.add(rbox(1.0, 0.02, 1.0, 0.01), MAT.flat('#7a9a6a', 0.9), 0, 0.01, 0);
+    } }); }); return r; })(); return { hw: 0.88, hd: 0.88, top: fp.top + 0.3 }; });
+    for (const [sx, sz] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) ropePost(k, ...L(px + sx * 1.35, pz + sz * 1.35).reduce((a, v, i) => (i ? [...a, v] : [v]), []));
+    const c4 = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([sx, sz]) => L(px + sx * 1.35, pz + sz * 1.35));
+    for (let i = 0; i < 4; i++) rope(k, c4[i][0], c4[i][1], c4[(i + 1) % 4][0], c4[(i + 1) % 4][1]);
+    col(px, pz, 1.4, 1.4, 1.0, { noStand: true, seeThrough: true });
+  }
+  // the low tables along the south rim (the plan's blocks there): pipe sections, a cut-open meter
+  for (const [px, seed] of [[6.5, 1], [11.3, 2]]) put(px, 26.75, 0, (kk) => { const fp = P.mapTable(kk, { w: 1.6, d: 0.8, h: 0.8 }); kk.add(cyl(0.08, 0.08, 1.1, 10), MAT.copper(), 0, 0.88, 0.1 * seed - 0.15, 0, { rz: Math.PI / 2 }); kk.add(cyl(0.12, 0.12, 0.08, 14), MAT.brass(), 0.4, 0.86, -0.15); return fp; });
+  // a bench for visitors on the east side (the plan's block by the east wall), a runner down the hall, plants, lamps
+  put(16.5, 18.6, -Math.PI / 2, P.bench, { w: 1.8 });
+  at(14.8, 0, 19.8, 0, () => P.rug(k, 1.3, 11.5, ['#8a3a2a', '#e0b050', '#2a5a6a', '#f0e0b8', '#1a2a30'], 3));
+  // benches facing the tower model, and a cut length of the old main on a stand (the first pipe, the label beside it)
+  put(10.4, 17.6, 0, P.bench, { w: 1.8 });
+  put(6.2, 19.6, 0, (kk) => { kk.add(rbox(0.9, 0.5, 0.5, 0.03), MAT.wood('dark'), 0, 0.25, 0); for (const s of [-1, 1]) kk.add(rbox(0.08, 0.3, 0.3, 0.02), MAT.iron(), s * 0.3, 0.62, 0); kk.add(cyl(0.22, 0.22, 1.3, 16, true), MAT.paint('#6a5a4a', 0.7), 0, 0.92, 0, 0, { rz: Math.PI / 2 }); kk.add(cyl(0.17, 0.17, 1.31, 16), MAT.flat('#2a2420', 0.9), 0, 0.92, 0, 0, { rz: Math.PI / 2 }); return { hw: 0.66, hd: 0.3, top: 1.15 }; });
+  put(6.2, 20.6, 0, (kk) => P.infoStand(kk, { color: '#6a5a3a' }));
+  put(13.6, 22.6, -0.4, (kk) => P.infoStand(kk, { color: '#6a5a3a' }));
+  put(3.5, 13.05, 0, P.pottedPlant, { kind: 'leafy', s: 1.3 });
+  put(3.5, 26.95, 0, P.pottedPlant, { kind: 'spiky', s: 1.1, potColor: '#c8a040' });
+  // the museum's plaque on the west wall, the office's board pinned over half of it
+  { const [x, z] = L(O.C[0], 21.6); k.add(plane(1.3, 0.42), MAT.map(boardTex(['CITADEL MUSEUM', 'OPEN DAILY'], '#6a5a3a', '#e8d8b0'), 0.8), x + 0.21, 2.6, z, Math.PI / 2); k.at(x + 0.23, 2.45, z + 0.35, Math.PI / 2, () => P.noticeBoard(k, 0.7, 0.5, 5)); }
+  // the mains: a copper pipe along the hall's north wall, through the corridor into the strongroom
+  //  (each run on its own wall, so a cut wall takes its pipe with it; it drops to the floor by the strongroom's door: the
+  //  mains go down there, under the building)
+  { const pt = (x, z, y = 2.9) => { const [a, b] = L(x, z); return [a, y, b]; }, cz = O.C[1] + 0.33, bx = O.B2[0] + 0.33, bz = O.B1[1] + 0.33;
+    P.pipeline(kC, [pt(O.C[0] + 0.3, cz), pt(bx, cz)], 0.07, MAT.copper());
+    P.pipeline(kB2, [pt(bx, cz), pt(bx, bz)], 0.07, MAT.copper());
+    P.pipeline(kB1, [pt(bx, bz), pt(O.A[2] + 0.45, bz)], 0.07, MAT.copper());
+    const last = pt(O.A[2] + 0.45, bz);
+    P.pipeline(k, [last, [last[0], 0, last[2]]], 0.07, MAT.copper());
+    k.add(lathe([[0.16, 0], [0.16, 0.04], [0.1, 0.07], [0.09, 0.09]], 14), MAT.brass(), last[0], 0, last[2]);
+    k.at(last[0] + 0.09, 1.2, last[2], Math.PI / 2, () => P.valveWheel(k, { r: 0.16 }));
+    B.col(last[0], last[2], 0.12, 0.12, 2.9, { noStand: true }); }
+
+  // ================================ B: the corridor (the museum's locked door in its north wall)
+  { const [x, z] = L(O.lockedDoor.x, O.B1[1]); kB1.add(rbox(1.06, 2.16, 0.06, 0.015), MAT.wood('honey'), x, 1.08, z + 0.05); kB1.add(sphere(0.035, 8, 6), MAT.brass(), x + 0.38, 1.05, z + 0.1); kB1.add(rbox(0.5, 0.14, 0.012, 0.004), MAT.map(boardTex(['STAFF'], '#3a3a3a', '#e8e0c8'), 0.7), x, 1.75, z + 0.085); }
+  at(14.8, 0, 7.85, Math.PI / 2, () => P.rug(k, 1.1, 3.6, ['#2a5a6a', '#8a3a2a', '#e0b050', '#f0e0b8', '#1a2a30'], 7));
+  put(16.3, 7.05, 0, P.coatStand ? (kk) => { P.coatStand(kk); return { r: 0.25, top: 1.8 }; } : P.pottedPlant, {});
+  put(13.3, 12.2, 0, P.pottedPlant, { kind: 'leafy', s: 1.1 });
+  for (const px of [10.6, 15.0]) { const [x, z] = L(px, O.B1[1] + 0.2); kB1.at(x, 2.2, z, 0, () => P.wallSconce(kB1)); }
+
+  // ================================ A: the old strongroom (S15's switches, its open window): the mains room
+  // the valve wheels on the west wall where the museum's two switches were, each with its gauge; the gauge board north
+  for (const [z, v, zone] of [[2.1, 0.12, '#c8452f'], [4.3, 0.15, '#3a6fb0']]) {
+    const [x, zz] = L(O.A[0], z);
+    P.pipeline(k, [[x + 0.33, 2.9, zz], [x + 0.33, 0.0, zz]], 0.065, MAT.copper());
+    k.add(lathe([[0.15, 0], [0.15, 0.04], [0.09, 0.07], [0.08, 0.09]], 14), MAT.brass(), x + 0.33, 0, zz);
+    k.at(x + 0.42, 1.15, zz, Math.PI / 2, () => P.valveWheel(k, { r: 0.2 }));
+    k.at(x + 0.22, 1.75, zz + 0.45, Math.PI / 2, () => P.gauge(k, { r: 0.13, v, zone, stem: false }));
+    B.col(x + 0.33, zz, 0.12, 0.12, 2.9, { noStand: true });
+  }
+  { const [x, z] = L(2.8, O.A[1]); k.add(rbox(1.6, 0.7, 0.04, 0.02), MAT.wood('dark'), x, 1.7, z + 0.22); [[-0.5, 0.2], [0, 0.4], [0.5, 0.1]].forEach(([dx, v]) => k.at(x + dx, 1.72, z + 0.24, 0, () => P.gauge(k, { r: 0.13, v, zone: '#c8452f', stem: false }))); }
+  // the tank (the plan's green block on the east side) and the spares shelves
+  put(7.6, 3.4, Math.PI / 2, (kk) => P.pressureTank(kk, { l: 2.0, r: 0.5, color: '#3f8a86' }));
+  put(1.0, 7.4, Math.PI / 2, (kk) => goodsShelf(kk, { w: 1.6, h: 2.0, d: 0.38, rows: 4, pal: 'dark', seed: 11 }));
+  put(4.0, 8.6, 0, (kk) => boxStack(kk, { n: 3, seed: 2, w: 0.55 }) || { hw: 0.32, hd: 0.32, top: 1.2 });
+  put(8.4, 1.1, 0, P.barrel, { r: 0.32, h: 0.85, pal: 'dark' });
+  put(3.0, 8.5, 0, P.workbench, { w: 1.8, d: 0.7, h: 0.9 });
+  { const [x, z] = L(3.0, 8.5); k.add(cyl(0.12, 0.12, 0.08, 14), MAT.brass(), x - 0.5, 0.94, z); k.add(rbox(0.3, 0.05, 0.12, 0.01), MAT.iron(), x + 0.2, 0.93, z + 0.05); k.add(new THREE.TorusGeometry(0.22, 0.05, 6, 16), MAT.flat('#2a2a2a', 0.8), x + 0.55, 0.95, z, 0, { rx: Math.PI / 2 }); }
+  at(6.6, 0, 1.2, 0, () => P.rug(k, 1.0, 0.7, ['#3a3a3a', '#5a5a5a', '#3a3a3a', '#5a5a5a', '#3a3a3a'], 2));
+  // the hatch down to the valve room (CH1416-POLISH, story/network.js: shut and unmarked until Mira's word in chapter
+  // 14; open, the leaf stands against the north wall over the dark well with a ladder's head; E there goes down)
+  if (CP16) {
+    const [hx, hz] = L(O.hatch.x, O.hatch.z), s = 0.9, wz = L(0, O.A[1] + 0.2)[1], xw = hx - s / 2 - 0.06, xe = hx + s / 2 + 0.06;
+    const g = new THREE.Group(); g.name = 'valveHatch'; g.position.set(hx, 0, hz); g.userData.keep = true; B.group.add(g);
+    const wood = MAT.wood('dark'), iron = MAT.iron(), brass = MAT.brass();
+    const add = (parent, geo, m, x, y, z, rx = 0, rz = 0) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.rotation.set(rx, 0, rz); o.castShadow = true; o.receiveShadow = true; parent.add(o); return o; };
+    for (const [x, z, w, d] of [[0, -s / 2 - 0.03, s + 0.12, 0.06], [0, s / 2 + 0.03, s + 0.12, 0.06], [-s / 2 - 0.03, 0, 0.06, s], [s / 2 + 0.03, 0, 0.06, s]]) add(g, new THREE.BoxGeometry(w, 0.03, d), iron, x, 0.015, z);
+    const leaf = new THREE.Group(); leaf.position.set(0, 0.012, -s / 2); g.add(leaf);
+    add(leaf, new THREE.BoxGeometry(s, 0.035, s), wood, 0, 0.0175, s / 2);
+    for (const x of [-0.28, 0.28]) add(leaf, new THREE.BoxGeometry(0.07, 0.012, s - 0.06), iron, x, 0.041, s / 2);
+    add(leaf, new THREE.TorusGeometry(0.06, 0.012, 5, 12), brass, 0, 0.045, s - 0.16, Math.PI / 2);
+    const well = new THREE.Group(); well.visible = false; g.add(well);
+    add(well, new THREE.PlaneGeometry(s, s), MAT.flat('#07090c', 0.95), 0, 0.006, 0, -Math.PI / 2).castShadow = false;
+    for (const x of [-0.2, 0.2]) add(well, new THREE.CylinderGeometry(0.02, 0.02, 0.8, 6), iron, x, 0.4, s / 2 - 0.1);
+    for (const y of [0.12, 0.42, 0.72]) add(well, new THREE.CylinderGeometry(0.014, 0.014, 0.4, 6), iron, 0, y, s / 2 - 0.1, 0, Math.PI / 2);
+    const c = B.col((xw + xe) / 2, (wz + hz + s / 2) / 2, (xe - xw) / 2, (hz + s / 2 - wz) / 2, 1.0, { noStand: true, seeThrough: true }); c.enabled = false;
+    const Hh = { ...B.world(hx, hz), out: { ...B.world(hx, hz + 1.25), a: 0 }, open: false,
+      setOpen(on) { on = !!on; if (on === Hh.open) return; Hh.open = on; leaf.rotation.x = on ? -1.75 : 0; well.visible = on; c.enabled = on; } };
+    R.valveHatch = Hh;
+    const prevReset = R.resetCut; R.resetCut = () => { Hh.setOpen(false); prevReset?.(); };
+  }
+
+  // ---- lamps and light (a hanging lamp over each room's middle; the lights where people work and read)
+  for (const [px, pz] of [[33.0, 30.5], [33.0, 25.0], [21.6, 26.0], [10.0, 16.5], [10.0, 24.0], [4.8, 4.8]]) at(px, 0, pz, 0, () => P.hangingLamp(k, 2.6, H + 0.2, { shade: '#3f6f62' }));
+  const lt = (c, i, d, px, y, pz) => B.light(c, i, d, ...[px - O.OX, y, pz - O.OZ]);
+  lt('#ffd6a0', 6, 12, 33.0, 2.4, 27.5);
+  lt('#ffe2b0', 4, 11, 21.6, 2.4, 28.5);
+  lt('#ffe8c0', 3.2, 5, 18.2, 2.6, 30.2);
+  lt('#ffd6a0', 5, 12, 10.0, 2.4, 17.0);
+  lt('#ffd6a0', 4.5, 11, 10.0, 2.4, 24.5);
+  lt('#ffe2b0', 3, 9, 13.5, 2.2, 8.5);
+  lt('#ffe0b0', 4.5, 9, 4.8, 2.4, 4.8);
+  lt('#e8f4ff', 2.6, 6, 33.0, 1.6, 33.0);
+
+  // ---- the people's places (story/chapter1.js, throttle.js: npcSpots; roomlife.js: their rounds, office161Rounds)
+  pr.cutWalls();
+  R.npcSpots = { gilbert: { ...B.world(...L(32.9, 27.25)), a: 0 }, mira: { ...B.world(...L(dX - 0.2, dZ + 0.85)), a: Math.PI + 0.15 } };
+  return B.finish();
+}
+
+// Gilbert's and Mira's rounds on the larger plan (roomlife.js HOUSE_ROUNDS; stops in the room's frame), and the floor
+// the rounds walk: the reception and the south hall (D and E)
+export function office161Rounds(rounds, floors) {
+  if (!ROOMS161) return;
+  const s = (x, z, extra) => { const [lx, lz] = loc(x, z); return { x: +lx.toFixed(2), z: +lz.toFixed(2), ...extra }; };
+  const G = rounds.find((r) => r.id === 'gilbert'), M = rounds.find((r) => r.id === 'mira');
+  if (G) G.stops = [G.stops[0], { id: 'pipes', ...s(35.0, 22.75, { a: Math.PI }), act: 'stand', dur: [5, 8], gest: ['shrug'] }, { id: 'counterEnd', ...s(32.35, 24.6, { a: -Math.PI / 2 }), act: 'browse', dur: [6, 9] }];
+  if (M) M.stops = [M.stops[0], { id: 'plant', ...s(26.2, 33.2, { a: Math.atan2(0.7, 0.7) }), act: 'potting', dur: [6, 9] }, { id: 'board', ...s(23.3, 22.95, { a: Math.PI }), act: 'stand', dur: [5, 8], gest: ['nod'] }];
+  const [x0, z0] = loc(O.D[0] + 0.25, O.D[1] + 0.25), [x1, z1] = loc(O.E[2] - 0.25, O.E[3] - 0.25);
+  floors.office = { x0, x1, z0, z1, y: 0 };
+}

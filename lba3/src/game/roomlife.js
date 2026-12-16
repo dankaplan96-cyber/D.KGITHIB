@@ -90,6 +90,7 @@ import { OTRBAR_ROOM, OTRHOTEL_ROOM } from './islandlife.js';
 import { workSpot, workStep, storySig, standsAt } from './workhands.js';
 import { DBRK } from './desertbreak.js';   // (DESERT-BREAK: the step up to a stop's work keeps the feet on the ground: stepTick)
 import { HEAD613B, headSpot } from './head613.js';   // (HEAD-613 part 2: Gurt's check on the hull, GURT613B)
+import { office161Rounds } from './rooms161b.js';   // (ROOMS-161b: Gilbert's and Mira's rounds on the Water Office's larger plan)
 
 const A = (x0, z0, x1, z1) => Math.atan2(x1 - x0, z1 - z0);
 // WC-4: the spaceports' state for the chapter in progress (story/index.js Story): derived, never saved
@@ -655,6 +656,7 @@ export const HOUSE_ROUNDS = [
 ];
 // the rooms' floors the rounds walk (the room's frame)
 export const ROUND_FLOORS = { house: { x0: -13.5, x1: 4.5, z0: -3.5, z1: 11.5, y: 0 }, office: { x0: -4, x1: 4, z0: -3.5, z1: 3.5, y: 0 } };
+office161Rounds(HOUSE_ROUNDS, ROUND_FLOORS);   // (ROOMS-161b)
 
 const FREE = 0.3;   // m: a placement within this of the mark is the mark
 // WC-2 (cast rounds, castrounds.js)

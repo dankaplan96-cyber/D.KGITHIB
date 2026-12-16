@@ -1,0 +1,71 @@
+// ROOMS-161b (ORDER-161 step 3; src/game/rooms161b.js): rooms under 20 % of the original, at the original's size. Short,
+// by the game's own movement (the player harness steers with the keys):
+//   office  1  in from Citadel by the street door; LBA2 scene 15's size; around all five rooms (reception, Mira's hall,
+//              the museum hall, the corridor, the mains room), through both inner doorways each way; out and back in
+//           2  the story's things: Gilbert and Mira at their marks on the floor, the pipe map offered, the valve hatch's
+//              way out on free floor; a wall between the camera and Twinsen is cut while he stands behind it
+//           3  old saves: one where the old small office's desk stood (now outside every floor) loads at the spawn; one
+//              on the new floor stays
+//           4  ?rooms161=old: the old small office exactly (its size, its one exit)
+// SERVE=1 answers this checkout. Automated runtime only (SwiftShader).
+import { launch, open, menu, done, checker } from './lib/boot.mjs';
+const { check } = checker({ info: 'always' });
+let { browser, page } = await launch();
+const ev = (f, a) => page.evaluate(f, a);
+const CH2 = () => { const G = game; P.settle();
+  Object.assign(G.flags, { prologueDone: true, intro: true });
+  for (let i = 0; i < 6 && G.flags.chapterKey !== 'project'; i++) { G.story.nextChapter(); P.settle(); G.step(0.5); }
+  G.flags.c1_task = true; if (G.story.cur) G.story.cur.morning = false;
+  for (let i = 0; i < 40; i++) { if (G.state === 'dialog') G.input.taps.add('KeyE'); G.step(0.25); }
+  G.story.refreshCast?.(); P.settle(); return G.flags.chapterKey; };
+const HELP = () => {
+  const G = game;
+  window.HC = {
+    onFloor: (p = G.hero.pos) => { const R = G.room; return !!R && G.onRoomFloor(R, { x: p.x, z: p.z }) && Math.abs(G.hero.pos.y - G.physics.groundAt(G.hero.pos.x, G.hero.pos.z, G.hero.pos.y + 1)) < 0.6; },
+    go: (dx, dz) => { const c = G.room.center, r = P.go(c.x + dx, c.z + dz, { tol: 0.5, maxT: 60 }); P.settle(); const d = Math.hypot(G.hero.pos.x - c.x - dx, G.hero.pos.z - c.z - dz); const h = G.hero; return { to: [dx, dz], r: r.r, d: +d.toFixed(2), at: [+(h.pos.x - c.x).toFixed(2), +(h.pos.z - c.z).toFixed(2)], ok: d < 0.9 && G.room?.id === 'office' && HC.onFloor() }; },
+    around: (spots) => spots.map(([x, z]) => HC.go(x, z)),
+    look: (dx, dz, ax, az) => { HC.go(dx, dz); const c = G.room.center; P.face(c.x + ax, c.z + az); G.step(0.1); const it = G.findInteractable(); return it ? { kind: it.kind, key: it.key, id: it.id ?? it.s?.id ?? it.search?.id } : null; },
+    size: () => { const bs = [].concat(G.room.bounds || []); if (!bs.length) return null; const x0 = Math.min(...bs.map((b) => b.x0)), x1 = Math.max(...bs.map((b) => b.x1)), z0 = Math.min(...bs.map((b) => b.z0)), z1 = Math.max(...bs.map((b) => b.z1)); return { w: +(x1 - x0).toFixed(2), d: +(z1 - z0).toFixed(2), parts: bs.length }; },
+    load: (room, x, z) => { G.save(false); const s = JSON.parse(localStorage.getItem('lba3_save_v1')); s.room = room; s.hero.x = x; s.hero.z = z; delete s.hero.floor; localStorage.setItem('lba3_save_v1', JSON.stringify(s)); G.startContinue(); for (let i = 0; i < 900 && (G.trans || G.state !== 'play'); i++) { if (G.state === 'dialog') G.input.taps.add('KeyE'); G.step(1 / 30); } P.settle(); const h = G.hero; return { room: G.room?.id, x: +h.pos.x.toFixed(2), z: +h.pos.z.toFixed(2), on: HC.onFloor() }; },
+  };
+};
+const boot = async (q) => { await open(page, '?nocine' + q); await menu(page, 'new'); const k = await ev(CH2); await ev(HELP); return k; };
+const enter = () => ev(() => { const r = P.enter('office'); for (let i = 0; i < 40; i++) { if (game.state === 'dialog') game.input.taps.add('KeyE'); game.step(0.25); } P.settle(); return { r: r.r, room: game.room?.id, on: HC.onFloor() }; });
+
+// ---------------------------------------------------------------- office 1
+const key = await boot('');
+let r = await enter();
+check('office 1: in from Citadel by the street door, on its floor (chapter ' + key + ')', r.room === 'office' && r.on, r);
+r = await ev(() => ({ size: HC.size(), exits: game.room.exits.map((e) => e.room || e.to) }));
+check('office 1: LBA2 scene 15 size (about 38 × 34 m wall to wall), one way out to the street', r.size && r.size.w > 36 && r.size.d > 32 && r.exits.length === 1 && r.exits[0] === 'outdoor-office', r);
+// reception → Mira's hall (door 1) → the museum hall → the corridor → the mains room (door 2), and back the same way
+const ROUND = [[13.5, 13.6], [9.5, 6.6], [15.0, 7.2], [7.0, 15.6], [0.5, 15.6], [-1.5, 6.6], [5.5, 6.1], [-5.5, 9.1], [-14.5, 8.6], [-14.5, -3.4], [-4.0, -3.4], [-4.7, -6.6], [-8.5, -9.6], [-11.9, -11.4], [-16.5, -14.4], [-15.5, -9.9],
+  [-8.5, -9.6], [-4.7, -6.6], [-13.5, 0.0], [-1.5, 10.0], [7.0, 15.6], [13.5, 13.6]];
+r = await ev((s) => HC.around(s), ROUND);
+check('office 1: walked round all five rooms and through both inner doorways each way (reception ↔ Mira\'s hall ↔ the museum hall ↔ the corridor ↔ the mains room)', r.every((s) => s.ok), r.filter((s) => !s.ok).length ? r.filter((s) => !s.ok) : r.length + ' spots');
+r = await ev(() => { const e = game.room.exits[0]; const o = P.through(e.x, e.z); const out = { r: o.r, room: game.room?.id ?? 'citadel' }; const i = P.enter('office'); P.settle(); return { out, back: { r: i.r, room: game.room?.id, on: HC.onFloor() } }; });
+check('office 1: out by the street door to Citadel, and back in', r.out.room !== 'office' && r.back.room === 'office' && r.back.on, r);
+
+// ---------------------------------------------------------------- office 2
+r = await ev(() => { const G = game, R = G.room, at = (id) => { const n = G.story.npc?.(id) || G.npcs.find((q) => q.def.id === id); return n ? { present: n.present !== false, on: G.onRoomFloor(R, { x: n.pos.x, z: n.pos.z }), d: +Math.hypot(n.pos.x - R.npcSpots[id].x, n.pos.z - R.npcSpots[id].z).toFixed(2) } : null; };
+  const h = R.valveHatch; return { gilbert: at('gilbert'), mira: at('mira'), hatch: h ? { out: G.onRoomFloor(R, { x: h.out.x, z: h.out.z }) } : null, map: HC.look(-0.8, 12.8, -3.3, 12.8) }; });
+check('office 2: Gilbert and Mira in the office at their marks, on its floor', r.gilbert?.on && r.mira?.on && r.gilbert.d < 1.5 && r.mira.d < 1.5, r);
+check('office 2: the pipe map offered at the hall\'s west wall', JSON.stringify(r.map || {}).includes('pipemap'), r.map);
+check('office 2: the valve hatch (CP16) is there, its way out on free floor', r.hatch?.out === true, r.hatch);
+r = await ev(() => { HC.go(-4.0, 8.1); game.step(0.2); const cut = (game.room.cut161 || []).filter((w) => w.cut).length; HC.go(13.5, 13.6); game.step(0.2); const cut2 = (game.room.cut161 || []).filter((w) => w.cut).length; return { behind: cut, open: cut2, walls: (game.room.cut161 || []).length }; });
+check('office 2: a wall between the camera and Twinsen is cut while he stands behind it, and stands again when he leaves', r.walls > 0 && r.behind > 0 && r.open === 0, r);
+
+// ---------------------------------------------------------------- office 3
+r = await ev(() => { const c = game.regions.centreOf('office'); return { desk: HC.load('office', c.x - 1.6, c.z + 0.4), floor: HC.load('office', c.x + 13.5, c.z + 13.6), spawn: [+game.room.spawn.x.toFixed(2), +game.room.spawn.z.toFixed(2)], c: [c.x, c.z] }; });
+check('office 3: an old save where the old office\'s desk stood (no floor there now) loads at the spawn, on its floor', r.desk.room === 'office' && r.desk.on && Math.hypot(r.desk.x - r.spawn[0], r.desk.z - r.spawn[1]) < 0.6, r);
+check('office 3: a save on the new floor loads there', r.floor.room === 'office' && r.floor.on && Math.hypot(r.floor.x - r.c[0] - 13.5, r.floor.z - r.c[1] - 13.6) < 0.3, r.floor);
+await browser.close();
+
+// ---------------------------------------------------------------- office 4 ?rooms161=old
+({ browser, page } = await launch());
+await boot('&rooms161=old');
+r = await enter();
+const old = await ev(() => ({ size: HC.size(), exits: game.room.exits.map((e) => e.room || e.to), on: HC.onFloor() }));
+check('office 4: ?rooms161=old: the old small office (about 8 × 7 m), its one exit to the street', r.room === 'office' && old.on && old.size.w < 9 && old.size.d < 8 && old.exits.length === 1 && old.exits[0] === 'outdoor-office', { r, old });
+await browser.close();
+done();
