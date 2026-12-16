@@ -15,6 +15,7 @@ import '../text/stuck190.js';
 import { storyJourney } from '../travelfilm.js';
 import { TestThread } from './digtest.js';
 import { alongPoint } from './edgereach.js';
+import { FLOW1612 } from '../hint613.js';
 import { P205 } from '../puzzles205.js';   // (PUZZLES-205, ?puzzles205=1: Brosk wants cool water; the pond is warm from underneath)
 import '../text/puzzles205.js';
 import { openCloseup, CLOSEUP_W1 } from '../closeup613.js';   // (CLOSEUP-613 wave 1: the four valves enlarged; ?closeup613w1=old: one valve a prompt)
@@ -478,6 +479,25 @@ export class Steam extends ChapterBase {
     if (f.c5_needShovel || f.c5_jar) return this.stars(this.starNpc('dtrader'));
     return this.stars(D.ruins.door);
   }
+  // FLOW-613 wave 8 (FLOW-1612): the hall's four valves and the hangar's roof hatch had the generic hint, its solution only
+  // the timed nudge's line while it was live (none at all before 45 s, or once a valve was turned). Each now its own
+  // three tiers; the nudges stay for the generic hint of no other step (hintNudges). ?flow1612=old: the generic hint
+  hint() {
+    const f = this.f, g = this.game;
+    if (!FLOW1612 || !this.isCur() || !f.c5_planned) return null;
+    const K = { k: g.hud?.key?.('interact') ?? 'E', ball: g.hud?.key?.('ball') ?? 'F' }, room = this.room();
+    const at = (p) => (p && Number.isFinite(p.x) ? { x: p.x, z: p.z } : null);
+    const row = (id, mark) => ({ id: 'c5:' + id, dir: `f1612_c5_${id}_dir`, place: `f1612_c5_${id}_pl`, sol: [`f1612_c5_${id}_sol`, K], mark });
+    if (f.c5_glider && !f.c5_hatch) return row('hatch', room === 'condB' ? at(this.Bh?.ballSwitch) : null);
+    if (f.c5_dug && !f.c5_routed) {
+      if (room !== 'condA') return row('valves', null);
+      const A = this.A, st = f.c5_valves || {};
+      const v = !f.c5_diagram ? A?.diagram : [...(A?.valves || [])].sort((a, b) => a.id - b.id).find((w) => !!st[w.id] !== GOOD[w.id]);
+      return row('valves', at(v));
+    }
+    return null;
+  }
+  get hintNudges() { return FLOW1612 ? ['c5_gauges', 'c5_route', 'c5_hatch1', 'c5_hatch2'] : []; }
   objective() {
     const f = this.f;
     if (!f.c5_planned) return '';

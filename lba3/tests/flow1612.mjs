@@ -97,7 +97,29 @@ const B12 = { ...B, ...C9D, ...TH, ...BL, ...EXP, bh_started: true, bh_go: true 
 const W13 = { ...B, ...C9D, ...TH, ...BL, ...BH, ...EXP, wk_started: true };
 const S15 = { c3_started: true, c3_deepSeen: true };
 const FORT = { x: -50 + 2.0 * Math.cos(0.3), z: -71 - 2.0 * Math.sin(0.3) };   // (near the fortress shelter's door)
+const B4 = Object.fromEntries(Object.entries(B).filter(([k]) => /^c[12]_/.test(k)));
+const C4 = { ...B4, c4_started: true, c4_pumpTask: true, c4_listened: true, c4_gear1: true, c4_pump: true, c4_trust: true, c4_heskAsk: true, c4_rope: true, c4_rode: true, c4_ilka: true, c4_notebook: true };
+const C5 = { ...C4, c4_digOpen: true, c4_bottom: true, c4_seal0: true, c4_seal1: true, c4_seal2: true, c4_seals3: true, c4_templeSeen: true, c4_carving: true, c4_done: true, c5_planned: true, c5_jar: true, c5_water: true, c5_shovel: true, c5_dug: true };
+const L11 = { ...B, ...C9D, ...TH, ...EXP, bl_started: true, bl_arrived: true, bl_tessa1: true, bl_sign: true, bl_cw: 2 };
+const W11 = { ...L11, bl_crank: true, bl_hobb: true, bl_released: true, bl_cw: 1, bl_n1: true, bl_tessa2: true, bl_seenArches: true, bl_g1: 0, bl_g2: 2, bl_g3: 2 };
+const T11 = { ...W11, bl_gaugeU: true, bl_gaugeL: true, bl_gauges: true, bl_tapSeen: true };
+const P11 = { ...T11, bl_bypassSeen: true, bl_bypass: true, bl_tapShut: true, fx_wl: 1, bl_g1: 2, bl_g2: 1, bl_g3: 0, bl_n2: true, bl_n2seen: true, bl_float: true, bl_plan: true, bl_compare: true };
 const ROWS = [
+  ['11 lift', 'ballastra', L11, 'ballastra'],
+  ['11 gauges', 'ballastra', W11, 'bl_gardens'],
+  ['11 tunnel', 'ballastra', T11, 'bl_tunnel'],
+  ['11 gate', 'ballastra', { ...T11, bl_bypassSeen: true, bl_bypass: true, bl_tapShut: true, fx_wl: 1 }, 'bl_tunnel'],
+  ['11 spill', 'ballastra', P11, 'bl_pump'],
+  ['11 spill-pawl', 'ballastra', { ...P11, bl_chainSeen: true, bl_chain: true }, 'bl_pump'],
+  ['11 dunn', 'ballastra', { ...P11, bl_chain: true, bl_pawlSeen: true, bl_pawl: true, bl_spill: true, bl_silt: 1 }, 'bl_arches'],
+  ['11 dunn-2', 'ballastra', { ...P11, bl_chain: true, bl_pawlSeen: true, bl_pawl: true, bl_spill: true, bl_silt: 2 }, 'bl_arches'],
+  ['4 gate', 'dig', C4, 'desert'],
+  ['4 bottom', 'dig', { ...C4, c4_digOpen: true }, 'desert'],
+  ['4 seals', 'dig', { ...C4, c4_digOpen: true, c4_bottom: true }, 'desert'],
+  ['4 seals-1', 'dig', { ...C4, c4_digOpen: true, c4_bottom: true, c4_seal0: true, c4_coldHits: 1 }, 'desert'],
+  ['5 valves', 'steam', C5, 'condA'],
+  ['5 valves-2', 'steam', { ...C5, c5_diagram: true, c5_valves: { 1: true } }, 'condA'],
+  ['5 hatch', 'steam', { ...C5, c5_diagram: true, c5_valves: { 1: true, 3: true, 4: true }, c5_routed: true, c5_dallanOK: true, c5_relief: true, c5_vent: true, c5_radio: true, c5_glider: true }, 'condB'],
   ['7 ridge', 'observatory', C7, 'hamalayi'],
   ['7 shutter', 'observatory', { ...C7, rf_shut: true }, 'hamalayi'],
   ['7 in', 'observatory', { ...C7, rf_shut: true, rf_roof: true }, 'hamalayi'],
@@ -171,9 +193,9 @@ check('T0 every staged state reached its chapter (and its room where one was ask
   ROWS.filter(([n, key, , room]) => !(T[n].cur === key && (room == null || T[n].room === room))).map(([n]) => [n, T[n].cur, T[n].room]));
 void inCh;
 
-const W = names(/^(7|9|10|12|13) /);
+const W = names(/^(4|5|7|9|10|11|12|13) /);
 if (!OLD) {
-  check('A1 chapters 7, 9, 10, 12 and 13: no staged step falls to the generic Hint', W.every((n) => !gen(T[n])), W.filter((n) => gen(T[n])).map((n) => [n, T[n].id]));
+  check('A1 chapters 4, 5, 7, 9, 10, 11, 12 and 13: no staged step falls to the generic Hint', W.every((n) => !gen(T[n])), W.filter((n) => gen(T[n])).map((n) => [n, T[n].id]));
   check('A2 ... and each has a direction, a place and a solution', W.every((n) => T[n].dir && T[n].place && T[n].sol), W.filter((n) => !(T[n].dir && T[n].place && T[n].sol)).map((n) => [n, T[n].id]));
 } else {
   const g = W.filter((n) => gen(T[n]));
@@ -184,6 +206,9 @@ if (!OLD) check('A3 every one of them prints as text (no key left unresolved, in
 // a step's Hint stays the same while a counter in its objective climbs (the valve room's bleeds)
 if (!OLD) check('A4 chapter 10, the valve room: one Hint before and after the first bleed (its level is kept)', T['10 hammer'].id === 'th:hammer' && T['10 hammer-1'].id === 'th:hammer' && /three kicks/.test(T['10 hammer'].text), [T['10 hammer'].id, T['10 hammer-1'].id]);
 else check('A0b old: the valve room\'s Hint changes with the bleed counter, and has no solution after the first', T['10 hammer'].id !== T['10 hammer-1'].id && T['10 hammer-1'].sol == null, [T['10 hammer'].id, T['10 hammer-1'].sol]);
+
+if (!OLD) check('A5 chapter 11, Dunn\'s door: one Hint while the silt\'s count climbs (its level is kept)', T['11 dunn'].id === 'bl:dunn' && T['11 dunn-2'].id === 'bl:dunn', [T['11 dunn'].id, T['11 dunn-2'].id]);
+else check('A0c old: Dunn\'s door: the generic Hint changes with the silt\'s count', T['11 dunn'].id !== T['11 dunn-2'].id, [T['11 dunn'].id, T['11 dunn-2'].id]);
 
 // ============================================================ chapter 15: the shaft (rule K) and the deep room's valves
 const sh = T['15 shaft'], dv = T['15 deep-valves'];
@@ -248,10 +273,40 @@ if (!OLD) {
     return { said, set: !!f.th_set, band: f.th_band };
   }, { ...T10, ...TH, th_band: 5, th_set: false, th_push: false, th_lever: false, th_vesk: false, th_done: false, at: FORT });
   check('S3 chapter 10, the band: two turns from where it starts sit the needle on green', bn.set && bn.band === 3 && bn.said[1] === 'th_gil_right', bn);
+  // chapter 11: the lift as the solution says (the counterweight cranked to the middle, the ball on crane B's latch): level
+  const li = await ev((F) => {
+    const G = game; U.stage('ballastra', F, 'ballastra');
+    const C = G.story.cur, H = C.H, f = G.flags;
+    for (let k = 0; k < 4 && (f.bl_cw ?? 2) !== 1; k++) { C.crank(); for (let q = 0; q < 10; q++) { G.step(0.1); P.settle(); } }
+    const cw = f.bl_cw, L = H.craneLatch, hit = C.ballHit({ x: L.x, y: L.y, z: L.z });
+    for (let q = 0; q < 60; q++) { G.step(0.1); P.settle(); }
+    return { cw, hit, n1: !!f.bl_n1 };
+  }, ROWS.find((r) => r[0] === '11 lift')[2]);
+  check('S6 chapter 11, the lift\'s solution (the weight in the middle, then the latch) brings the deck level', li.cw === 1 && li.hit && li.n1, li);
+  // chapter 5: the valves as the solution says (1, 3 and 4 opened, 2 left shut), each by the hall's own turn: routed
+  const va = await ev((F) => {
+    const G = game; U.stage('steam', F, 'condA');
+    const C = G.story.cur, A = C.A;
+    for (const id of [1, 3, 4]) { const v = A.valves.find((w) => w.id === id); if (!v.open) C.turnValve(v); for (let q = 0; q < 6; q++) { G.step(0.1); P.settle(); } }
+    C.checkRouting(); for (let q = 0; q < 40; q++) { G.step(0.1); P.settle(); }
+    return { routed: !!G.flags.c5_routed, st: G.flags.c5_valves };
+  }, ROWS.find((r) => r[0] === '5 valves')[2]);
+  check('S4 chapter 5, the valves\' solution (1, 3 and 4 open, 2 shut) routes the steam', va.routed && !va.st[2], va);
+  // chapter 4: the discs the solution names (the first, middle and last of the five, the crusted ones) open the door;
+  // the room's own targets, left to right as built (desert.js SLOTS): seal, cold, seal, cold, seal
+  const se = await ev((F) => {
+    const G = game; U.stage('dig', F, 'desert');
+    const C = G.story.cur, D = G.regions.built('desert');
+    const T = G.room.ballTargets.filter((t) => t.seal != null || t.cold != null);
+    const kinds = T.map((t) => (t.seal != null ? 'seal' : 'cold'));
+    for (const i of [0, 1, 2]) { C.openSeal(i); for (let q = 0; q < 30; q++) { G.step(0.1); P.settle(); } }
+    return { kinds, open: !!G.flags.c4_seals3, crusted: D.dig.seals.length };
+  }, ROWS.find((r) => r[0] === '4 seals')[2]);
+  check('S5 chapter 4, the discs: the warm ones are the 1st, 3rd and 5th of the five (as the solution says), and opening them opens the door', se.kinds.join() === 'seal,cold,seal,cold,seal' && se.open, se);
 }
 
 // ============================================================ the journal as a player opens it (I, Tab, Space, Space, Show solution): frames
-const J = [['0-ch07-shutter', '7 shutter'], ['1-ch09-isolator', '9 bench-iso'], ['2-ch10-hammer', '10 hammer-1'], ['3-ch12-bands', '12 bands'], ['4-ch13-bell', '13 bell'], ['5-ch15-deep-valves', '15 deep-valves'], ['6-ch15-shaft', '15 shaft']];
+const J = [['a-ch04-seals', '4 seals'], ['b-ch05-valves', '5 valves-2'], ['c-ch05-hatch', '5 hatch'], ['d-ch11-spill', '11 spill-pawl'], ['0-ch07-shutter', '7 shutter'], ['1-ch09-isolator', '9 bench-iso'], ['2-ch10-hammer', '10 hammer-1'], ['3-ch12-bands', '12 bands'], ['4-ch13-bell', '13 bell'], ['5-ch15-deep-valves', '15 deep-valves'], ['6-ch15-shaft', '15 shaft']];
 const JR = {};
 for (const [shot, n] of J) {
   const [, key, flags, room, at] = ROWS.find((r) => r[0] === n);
