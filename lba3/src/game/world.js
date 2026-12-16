@@ -22,6 +22,7 @@ import { buildCliffRocks, stoneColumnGeometry, plateauStonesGeometry, ROCKS_OLD,
 import { setLod, LOD_DETAIL, setLodDetail, BATCH, LodBatch, mergeGeos } from './kit.js';
 import { ST1412, KEY154 } from './stone1412.js';   // (STONE-1412: ORDER-154's ground relief; ?stone1412=old: none)
 import { ST1512, tones1512 } from './stone1512.js';   // (STONE-1512: Citadel's gaps and the new ground's tones; ?stone1512=old)
+import { placeRocks157 } from './rocks157world.js';   // (ROCKS-157: ORDER-157's rocks by the paths; ?rocks157=old)
 import { setRelief1512 } from './ground1512.js';
 import { geo613 } from './props613.js';
 import { culledToo } from '../engine/viewinst.js';
@@ -876,6 +877,17 @@ export function rocksOutOfMasonry(W) {
   const dropped = (W_cliffs.mesh.userData.masonryDropped = dropRocks(W_cliffs.mesh, (x, z, y) => P.near(x, z).some((c) => c.type === 'box' && c.enabled && !c.camOnly && y > c.bottom && y < c.top - 0.1 && inBox(c, x, z) > 0.1), [-220, -130, 70, 160], 0.1));
   W_cliffs.mesh.userData.footColliders = rockFootColliders(W_cliffs.mesh, W.terrain, P);   // (FEET-66B: the rocks' toes on walkable ground, obstacles)
   if (ST1512) W.camGround = camGround1512(W.terrain, W_cliffs.mesh);
+  // ROCKS-157 (rocks157world.js): ORDER-157's modelled rocks in place of the textured cliff rocks by the paths, drawn
+  // only (the foot colliders above stay the rocks' as they stood); the camera's ground then over what is drawn: the cliff
+  // rocks left and the new pieces. (?rocks157=old, or the kit not here: nothing)
+  const r157 = placeRocks157(W.root, (x, z) => W.terrain.heightAt(x, z), W_cliffs.mesh);
+  if (r157) {
+    W.rocks157 = r157;
+    const a = W_cliffs.mesh.geometry.attributes.position.array, both = new Float32Array(a.length + r157.tops.length);
+    both.set(a); both.set(r157.tops, a.length);
+    W.camGround = camGround1512(W.terrain, { geometry: { attributes: { position: { array: both } } } });
+    delete r157.tops;
+  }
   return dropped;
 }
 

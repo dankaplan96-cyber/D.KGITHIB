@@ -34,6 +34,7 @@ import { VEHICLES141, VEHICLES141_KIT, VEHICLES141_URL, KEY141 } from './vehicle
 import { loadProps138, props138Geometry, PROPS138_REGIONS } from './props138.js';   // (PROPS-138B: ORDER-138's plain props, a kit a region; `?props138b=old`)
 import { makeKit } from './kitpack.js';
 import { ST1412, KEY153, KEY154, KIT153_URL, KIT154_URL } from './stone1412.js';   // (STONE-1412: ORDER-153's stone family and ORDER-154's ground relief in Citadel; ?stone1412=old: not fetched)
+import { R157, KEY157, KIT157_URL } from './rocks157.js';   // (ROCKS-157: ORDER-157's rocks in Citadel, ?rocks157=1; off by default: not fetched)
 
 // MAGIC-2 (MAGIC-613 proposal 2, toys613.js): ORDER-147's toys for the magic ball, fetched with the four busy hubs.
 // `?magic613b=old`: never fetched, nothing placed (the game as it was)
@@ -74,6 +75,7 @@ KITS[KEY147] = { on: MAGIC2, load: (u) => KIT147.load(u), geo: (name, kind) => K
 { const K153 = makeKit(KIT153_URL, 'kit153'), K154 = makeKit(KIT154_URL, 'kit154');
   KITS[KEY153] = { on: ST1412, load: (u) => K153.load(u), geo: (name, kind) => K153.geometry(name, kind), url: KIT153_URL };
   KITS[KEY154] = { on: ST1412, load: (u) => K154.load(u), geo: (name, kind) => K154.geometry(name, kind), url: KIT154_URL }; }
+{ const K157 = makeKit(KIT157_URL, 'kit157'); KITS[KEY157] = { on: R157, load: (u) => K157.load(u), geo: (name, kind) => K157.geometry(name, kind), url: KIT157_URL }; }
 const DATA = {};   // n → the export, once loaded
 // what was placed: { new: { 'n:name': count }, old: { 'n:name': count } } (old: ON but the kit was not there yet)
 export const STATS613 = { new: {}, old: {}, loads: [] };
@@ -99,7 +101,7 @@ export function kitsFor613(gid) {
   // (PROPS-138B: Citadel's build also draws the isles' kit, its Zeelich harbour's jars, harbourzeelich.js)
   // (VEHICLES-141, KEY141: Citadel's crane barge and list cart, the desert's ferry and hand cart, Ballastra's boats, raft
   //  and barrow, the isles' cloud skiffs, ore cart and gondola, Wannie's mine's ore carts)
-  if (gid === 'citadel') return [135, key139('citadel'), KEY141, K138.citadel, K138.isles, KEY147, ...(ST1412 ? [KEY153, KEY154] : [])];   // (STONE-1412: the steps' stone and the ground's relief)
+  if (gid === 'citadel') return [135, key139('citadel'), KEY141, K138.citadel, K138.isles, KEY147, ...(ST1412 ? [KEY153, KEY154] : []), ...(R157 ? [KEY157] : [])];   // (ROCKS-157: the rocks by the paths)   // (STONE-1412: the steps' stone and the ground's relief)
   if (gid === 'desert') return [130, 135, key139('desert'), KEY142, KEY141, K138.desert, KEY147];
   if (gid === 'hamalayi') return [131, 135, key139('hamalayi'), KEY142, K138.hamalayi, KEY147];
   if (gid === 'zeelich') return [132, 133, 135, key139('zeelich'), KEY142, K138.zeelich, K138.isles, KEY147];
