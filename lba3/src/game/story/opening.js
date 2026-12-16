@@ -1876,7 +1876,7 @@ export function playOpening(story, cut = openingCut()) {
   cine.extras = { worker, resident, ...(X188?.extras || {}) };   // (the scene-only cast, for the tests' per-frame checks)
   cine.speakers = { n_worker: worker, n_resident: resident };   // (OPEN-FILM: their mouths move with their voices: voice.js driveMouth)
   cine.notebook = NBX?.test ?? null;   // (LBA3-RUN: for the tests)
-  cine.clock = { cut: CK.cut, nb: NB, d2: CK.D2, seg: CK.SEG || null, f0: CK.F0 || 0, close: CK.CLOSE || 0, closeAt: CK.CLOSE_AT ?? null };
+  cine.clock = { cut: CK.cut, nb: NB, d2: CK.D2, seg: CK.SEG || null, f0: CK.F0 || 0, close: CK.CLOSE || 0, closeAt: CK.CLOSE_AT ?? null, musicAt: MUSIC_AT };
   return cine;
 }
 

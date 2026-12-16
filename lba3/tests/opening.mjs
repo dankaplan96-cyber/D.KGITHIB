@@ -133,7 +133,7 @@ if (process.env.SKIPS) {
 // ---------------------------------------------------------------- 1. full playback
 await boot('new');
 // (the film's old seconds on the scene's clock: opening.js newOf)
-const { nb: NBK, d2: D2K, cut: CUT_RUN, seg: SEGK, f0: F0K = 0, close: CLK = 0, closeAt: CLAT = null } = await ev(() => game.cine.clock);
+const { nb: NBK, d2: D2K, cut: CUT_RUN, seg: SEGK, f0: F0K = 0, close: CLK = 0, closeAt: CLAT = null, musicAt: MAK = 0.5 } = await ev(() => game.cine.clock);
 check(`the cut asked for plays (${CUT})`, CUT_RUN === CUT, CUT_RUN);
 // (OPENING-188: its segments, opening.js OP188_SEG; an old time between two segments is the next one's start)
 const segN = (S, o) => { for (const s of S) { if (o < s.o0) return s.n0; if (o < s.o1) return s.n0 + o - s.o0; } return null; };
@@ -424,7 +424,7 @@ if (CUT === 'notebook') {
   check('NOSHIP-1612: the ship is never seen in the opening (Vesk brings her in chapter 2)', sh.length > 3 && sh.every(([, v]) => !v), sh.slice(0, 4));
   check('OPENING-188: no shader program or texture is made once the film is on screen (warmed under the black), to the handoff', C8.made.every((m) => m.dark || m.t >= 103 + F0K + CLK), C8.made);
   // (OPENING-FRAME: its cue's bar for the rebuilt cue's 44 is 44 + its intro, the bar on F0)
-  const off = C8.bars ? C8.bars.findIndex((b) => Math.abs(b - F0K) < 0.01) : -1, hit = C8.bars && off >= 0 ? 0.5 + C8.bars[43 + off] : null;
+  const off = C8.bars ? C8.bars.findIndex((b) => Math.abs(b + MAK - 0.5 - F0K) < 0.01) : -1, hit = C8.bars && off >= 0 ? MAK + C8.bars[43 + off] : null;   // (NBPACE-1612: the cue starts at MAK, 2.0 s; its bar 7 is the film's 0 s + 0.5)
   check("OPENING-188: the title comes up on the cue's hit (bar 44, within a frame)", hit != null && C8.titleAt != null && Math.abs(C8.titleAt - hit) <= 0.05, { titleAt: C8.titleAt, hit });
   if (CUT === 'frame') {
     // OPENING-FRAME (the user 29.11): the notebook opens the film and closes it
@@ -436,7 +436,7 @@ if (CUT === 'notebook') {
     const cv = C8.cover, vals = Object.values(cv), shut = (x) => Math.abs(x + Math.PI) < 0.01, open = (x) => Math.abs(x) < 0.01;
     check('OPENING-FRAME: the cover is shut, opens by itself, and shuts again at the close; the book is seen only in its two passages', vals.length === 4 && shut(vals[0]) && open(vals[1]) && open(vals[2]) && shut(vals[3]) && C8.bookSeen.length === 0, { cover: cv, bookSeen: C8.bookSeen });
     check("OPENING-FRAME (P122): nothing of Twinsen in the book's shots; each page turns by itself, its top outer corner up first, with its two paper sounds", watch.nohands.over > 50 && watch.nohands.seen.length === 0 && watch.turn.bad.length === 0 && watch.turn.cornerFirst >= 10 && watch.turn.flatR > 200 && watch.turn.flatL > 100 && watch.paper.ok, { nohands: watch.nohands, ...watch.turn, paper: watch.paper });
-    check('OPENING-FRAME: the whole film at most 15 s longer than the rebuilt one (106.4 s)', F0K + CLK <= 15.0 + 1e-6, { f0: F0K, close: CLK, length: 106.4 + F0K + CLK });
+    check('OPENING-FRAME: the whole film at most 15 s longer than the rebuilt one (106.4 s; NBPACE-1612: 16.5 s, the notebook read at its own speed)', F0K + CLK <= (/nbpace=old/.test(process.env.QUERY || '') ? 15.0 : 16.5) + 1e-6, { f0: F0K, close: CLK, length: 106.4 + F0K + CLK });
   }
 } else check('the classic cut: where and when, then the originals in two lines; no notebook', watch.capsAt.length === 2 && watch.capsAt[0].startsWith('Citadel Island') && !watch.overlaySeen, watch.capsAt);
 // (the notebook cut: her walk outside is cut: her steps to the sink and down the hall are left, 6 or 7)
