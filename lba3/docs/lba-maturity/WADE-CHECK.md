@@ -40,8 +40,18 @@ Measured on 3 faces of that bank, each walked off and also started on the face (
 - v239 behaviour (`?wadecheck=old`): 6 of 6 put back on the last safe spot, 0 hops.
 - With the fix: 6 of 6 hop back up onto the bank (ending 0.4-4.2 m from the top, y 2.0-2.3), 0 put back, no life lost.
 
-The real deep-sea rescue is untouched: `respawnFromFall` after a fall under -3 m, and the slide's last resort when no
-footing is found at all, are as before.
+The real deep-sea rescue is untouched. Its code did not change: `respawnFromFall` after a fall under -3 m, and the slide's
+last resort when no footing is found at all, both work as before. Seen at runtime: the fall off a 5 m cliff into the sea at
+(-92.18, -47.55) is still put back on the last safe spot in both modes (slidetraps below).
+
+A wader's own walk, real frames, at the flat shore spot (-87, 102). He walked out 4 s from the sand and then back 4 s:
+- Straight out: 0 hops and 0 put-backs in both modes.
+- 45° to the right: he stays on land.
+- 45° to the left: on the way back he steps onto a bed too steep to stand on. On v239 (`?wadecheck=old`) he is put back
+  on the last safe spot. With the fix he hops out onto the sand.
+
+The Citadel scan for a wading-depth bed too steep to stand on next to one he can stand on found one, at (-72, 85.5).
+Waded onto from the standable bed, it gives one hop onto the shore in both modes, with no put-back.
 
 ## The change (`?wadecheck=old` gives v239)
 
@@ -70,11 +80,13 @@ All automated runtime only (SwiftShader), `SERVE=1`, one browser at a time.
   minus (-119.52, 34.07), a slide into the shallows that is now hopped up the bank. The full run is 9/10, as recorded
   before: the other regions are isles and rooms, where there is no wading. The bad spot (-92.18, -47.55) is a fall off a
   5 m cliff into the sea with no footing in reach. He is put back on the last safe spot in both modes.
-- `tests/slidekeys.mjs`: 2/1, the same two Citadel spots fail under `?wadecheck=old`.
+- `tests/slidekeys.mjs`: 2/1. Two Citadel spots, (-123.91, -63.53) and (-152.63, -24.84), fail the same way under
+  `?wadecheck=old`. An older registry record named only the second, so this drift predates the change.
 - `tests/jetpack.mjs` 46/2: the fence and the cost check, as recorded on base. `tests/arthur-out.mjs` 4/0.
   `tests/lasse-1512.mjs` 19/0.
-- `tests/feedback-guard.mjs` CHAPTERS=1,2: 20/0 PASS (chapter 2 outdoors on Citadel: WALK, TROUGH, BANK, STUCK). The
-  other chapters were not run.
+- `tests/feedback-guard.mjs` CHAPTERS=1,2: 20/0 PASS (chapter 2 outdoors on Citadel: WALK, TROUGH, BANK, STUCK).
+  CHAPTERS=8,10 with ONLY=STUCK,TROUGH,BANK,WALK: 7/0 PASS (ch08 WALK N/A). The other chapters were not run.
+- `tests/stuck-sweep.mjs` ONLY=citadel: 3/0 PASS, the same with `QS='&wadecheck=old'` (no trapped pocket, no wedge).
 
 ## Open
 
