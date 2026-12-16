@@ -89,3 +89,27 @@ its looks and its person answer, every door out and back in, old saves made in t
 - Kept: the star chest (`swchest`, SEWER.vault.chest/setChest), sewers231's crank and the giver barrel (`sw_vbarrel`),
   the hall's gate and its valve flag.
 
+## ticket: the ticket office (LBA2 scene 8), Citadel's harbour
+
+| | ours before | ours now | LBA2 S8 (wall to wall) |
+|---|---|---|---|
+| floor | 8.0 x 8.0 m | 9.6 x 8.7 m | 9.6 x 8.7 m |
+
+- Size: pass. 9.6 x 8.7 m, 3.7 m high.
+- Not empty: pass. The counter across the room with its ticket window (posts, glass, the TICKETS / DESERT ISLAND FERRY
+  board), the till, tickets, the ledger, papers and a bell; the filing cabinet at its west end; behind it the parcels'
+  shelf, a sack, a stack of boxes, the corner bench with luggage, a red bench, two stools, a chair, the plant on its
+  stand, the Temple poster, the ship poster and the clock; in front five red chairs, the timetable board, three globe
+  lamps, the rug, the umbrella stand and the coat stand by the door, a second luggage bench, a hanging.
+- Like the plan: pass. S8's counter band across the room (plan z 4.8-5.6) from the dark block at its west end, open at
+  its east end; the clerk behind the till (plan (6.5, 3.8)); the boxes north-west of her (plan x 4.2-5.8); the Temple
+  of Bu poster on the back wall (plan x 6-7.8); the raised blocks in the north-west (the luggage bench); the cash
+  register's queue before the till (the rug); the light blocks along the south (globe lamps); the door in the east wall
+  at the counter's line (plan z 4.3-6.1).
+- Ways in and out: pass. One door, east (S8's "to S43"): out to the harbour by the baggage house's door and back, both
+  walked in the test. A south-west spot by the front chairs is shared with Rollo, who sits there (the walk stops at him).
+- Twelve years later: the ferry to the Desert Island runs again (Ines sells its tickets; the board says so); the Temple
+  excursions poster from LBA2's day still hangs behind her, faded; the luggage waits on a bench for the boat.
+- Kept: Ines (shop opens on talk), Rollo's chair, counter and timetable stops (roomlife from TICKET161), the door outside.
+- Weak: the board is painted in English on canvas, as before; no new text keys.
+

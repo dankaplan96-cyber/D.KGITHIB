@@ -59,6 +59,10 @@ const ROOMS = [
     looks: [[0.88, -2.0, 0.88, -3.15, 'swchest']],
     extra: () => ({ crank: !!game.room.s231?.crank, giver: game.room.givers.some((g) => g.id === 'sw_vbarrel'), vault: !!game.story && !!game.rooms.sewervault.vault }),
     old: [[-2.2, 1.85], [0.0, 0.8]] },
+  { id: 'ticket', region: 'citadel', W: 9.6, D: 8.7, keeper: 'ines', shop: true,
+    walk: [[0.0, -1.3], [-3.0, -2.6], [2.4, -3.2], [-2.5, 3.0], [2.6, 3.0], [-3.5, 1.7], [0.0, 1.6]],
+    looks: [],
+    old: [[-2.6, 2.38], [0.6, 2.2]] },
 ];
 
 const ONLY = process.env.ROOMS ? new Set(process.env.ROOMS.split(',')) : null;   // (ROOMS=a,b: only those)
@@ -94,7 +98,7 @@ await browser.close();
 // ---------------------------------------------------------------- ?rooms161=old
 ({ browser, page } = await launch());
 await boot('&rooms161=old');
-const OLD = { ih_kesh_house4: [4.2, 4.9], ih_house_s40: [6.9, 5.4], sewervault: [8.0, 6.4] };
+const OLD = { ih_kesh_house4: [4.2, 4.9], ih_house_s40: [6.9, 5.4], sewervault: [8.0, 6.4], ticket: [8.0, 8.0] };
 for (const R of ROOMS) {
   if (ONLY && !ONLY.has(R.id)) continue;
   const r = await ev(([id, reg]) => { const e = RC.enter(id, reg); return { ...e, size: RC.size(), exits: game.room?.exits.length }; }, [R.id, R.region]);
