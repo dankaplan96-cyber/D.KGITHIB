@@ -21,6 +21,7 @@ import { ChapterBase } from './base.js';
 import { Watcher } from '../enemies.js';
 import { CouncilThread } from './cnline.js';
 import { KellThread } from './zeelift.js';
+import { PLACES164 } from '../places164.js';   // (PLACES-164 §6: the mills' release, story/millwork.js)
 import '../text/ch9.js';
 import { STR } from '../i18n.js';
 import { P207 } from '../puzzles207.js';   // (PUZZLES-207, ?puzzles207=1: Nara stamps for something off the drill itself)
@@ -197,9 +198,12 @@ export class Council extends ChapterBase {
     for (const m of this.Z.mills) {
       if (this.freeNow(m)) continue;
       if (Math.hypot(p.x - m.brake.x, p.y - m.brake.y, p.z - m.brake.z) < 0.9) {
-        const g = this.game;
+        const g = this.game, first = this.millsFree() === 0;
         f['c9_free_' + m.id] = true; m.setSpinning(true);
         g.audio.play('chest'); g.particles.burst(m.brake.x, m.brake.y, m.brake.z, '#ffe8a0', 16, 3);
+        // (PLACES-164 §6: no box after each hit; Dusa's sack on the old mill, dust off the others' sails; the objective's
+        //  row counts them. ?places164=old: the hero's line in a box)
+        if (PLACES164) { this.story.zlife?.mw?.released(m, first); g.updateObjective(); g.save(false); return true; }
         this.chain([['hero', 'c9_mill_free']], () => { g.updateObjective(); g.save(false); });
         return true;
       }

@@ -2034,6 +2034,7 @@ export function* buildZeelichSteps(scene, physics) {
     const dr = Rat(1.1) + 0.75;
     const api = {
       id: m.id, ...W(m.x, m.z), door: W(m.x + Math.sin(doorPhi) * dr, m.z + Math.cos(doorPhi) * dr), brake: { x: m.x + ox + bx, y: Y0 + by + 0.15, z: m.z + oz + bz }, spinning: true, speed: old ? 0.75 : 1.0, goal: null,
+      hub: { x: m.x + ox + fx * axL, y: Y0 + hubY, z: m.z + oz + fz * axL }, full: old ? 0.75 : 1.0,   // (PLACES-164: the sail wheel's hub; her full speed)
       setSpinning(b) { this.spinning = !!b; },
     };
     const full = api.speed;

@@ -27,6 +27,7 @@ import '../text/puzzles207.js';
 import '../text/dials613.js';   // (DIALS-613, CLOSEUP-613)
 import { revealBeat, twoShot, solidAt } from './revealcam.js';
 import { LiftThread } from './zeelift.js';
+import { PLACES164 } from '../places164.js';   // (PLACES-164 §6: the mills' work line, story/millwork.js; §5: each dial set right steadies part of the signal)
 import { f58, DRONE_EARLY, ZGUARD_PAUSE } from '../fight58.js';
 import { outdoorWannie } from '../characters.js';   // (CHARS-175 P177: a Wannie in Zeelich's sun wears the dark hood)
 import { PX612 } from '../px612.js';   // (PX-612 #4: Baldino on the radio unless he is really there)
@@ -34,7 +35,6 @@ import { FLOW613E, DIAL_WORDS } from '../hint613.js';
 import { DIALS613, dialFaceCanvas, windowCanvas, logRowCanvas, drawLogPage } from '../dials613.js';   // (DIALS-613: the lamp room readable; ?dials613=old)
 import { openCloseup, CLOSEUP_W1 } from '../closeup613.js';   // (CLOSEUP-613: the dials enlarged)
 import { t } from '../i18n.js';   // (FLOW-613 wave 6: the lamp room's own Hint)
-import { PLACES164 } from '../places164.js';   // (PLACES-164 §5: each dial set right steadies part of the signal)
 const CAMSCENE = typeof location === 'undefined' || !/[?&]camscene613=old\b/.test(location.search);   // (CAMSCENE-613: Baldino walks up to talk after the descent)
 const VESKWATCH = typeof location === 'undefined' || !/[?&]veskwatch613=old\b/.test(location.search);   // (VESKWATCH-613: Twinsen watches Vesk go down)
 // CONSOLE-1212 (the owner's play 12.12, the end of chapter 3): the console scene was said by people who were not there —
@@ -446,6 +446,7 @@ export class Chapter2 extends ChapterBase {
     const g = this.game, f = this.f;
     f['c2_mill_' + m.id] = true;
     m.setSpinning(false);
+    if (PLACES164) this.story.zlife?.mw?.braked(m, silent);   // (PLACES-164 §6: the old mill's belt stops; Dusa sits)
     if (silent) return;
     g.audio.play('chest');
     g.particles.burst(m.brake.x, m.brake.y, m.brake.z, '#ffe8a0', 16, 3);
@@ -459,16 +460,21 @@ export class Chapter2 extends ChapterBase {
   // MILLS: the ball knocks a braked mill's brake loose (from the shield on); the third brings the fountain back
   freeMill(m) {
     const g = this.game, f = this.f;
+    const first = !MILL_IDS.some((id) => f['c2_free_' + id]);   // (PLACES-164 §6: no mill let go before this one)
     f['c2_free_' + m.id] = true;
     m.setSpinning(true);
     g.audio.play('chest');
     g.particles.burst(m.brake.x, m.brake.y, m.brake.z, '#ffe8a0', 16, 3);
     g.hud.toast('c2_toast_free', { n: this.millsFreed() });
     const all = this.millsBack();
-    this.chain([['hero', 'c9_mill_free']], () => {
+    const then = () => {
       if (!all) { g.updateObjective(); g.save(false); return; }
       this.fountainBeat([['oku', 'c2_oku_back']], () => { g.updateObjective(); g.save(false); });
-    });
+    };
+    // (PLACES-164 §6: no box after each hit: what the mill does is the answer — Dusa's sack, the others' dust —, then the
+    //  story's own next step; ?places164=old: the hero's line in a box, as before)
+    if (PLACES164 && this.story.zlife?.mw?.released(m, first, then)) return;
+    this.chain([['hero', 'c9_mill_free']], then);
   }
   // a cut-away to the plaza fountain (Oku stands by it) while his lines are said; none with ?nocine and in the tests
   fountainBeat(lines, done) {

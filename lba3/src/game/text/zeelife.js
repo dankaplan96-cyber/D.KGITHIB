@@ -340,4 +340,15 @@ Object.assign(STR.en, {
   zd67_mid: "NO CALLERS. Fair enough. I won't call.",
   zd67_south: "Tuppa's house. Locked. She's out by her washing line most days.",
 });
+// PLACES-164 §6: Dusa, who loads the flour off the old mill's belt (story/millwork.js)
+Object.assign(STR.en, {
+  n_zm_dusa: 'Dusa',
+  mw_work: "Flour for Snuff's ovens. Mind the belt.",
+  mw_sit: "Belt's stopped. So I've stopped.",
+  mw_wait: "Oku says she'll turn again soon. I'll be ready.",
+  mw_warned: "Could've warned me.",
+  mw_ready: 'Saw the others go. Got it.',
+  mw_after: 'Still finding flour in my ears.',
+  mw_clear: "Moved my cart. Oku's hoist needs the spot.",
+});
 old613();

@@ -23,6 +23,7 @@ import '../text/zeelife.js';
 import { ZHOMES, ZH, zhomeDoors, zhomeExit } from '../zhomes.js';
 import { hintWindow } from '../ch1718.js';   // (CH17-ENTRY: the council-of-both-worlds talk, chapters 9–16)
 import { HEATBOX } from '../zeelife.js';
+import { MillWork } from './millwork.js';   // (PLACES-164 §6: the old mill's work line, Dusa and her cart)
 import { ZLiftCall } from './zliftcall.js';   // (ZPOLISH: the Cistern Rise's lift by hand between the story's beats)   // (HEAD-613 part 2: Fennick's heat box, on a stand of its own: fen_box follows it)
 // BZGROUND-613 (KNOWN-613 #10, tests/zeelich-life.mjs): Bzizz put back on his place by the story while up on the roof
 // stays there (stepBzizz); ?bzground613=old: as before (he could fly 'down' from the street into the ground under it)
@@ -49,6 +50,7 @@ export class ZeelichLife extends ChapterBase {
   // (LAZY-REGIONS: Zeelich once it is built; never builds it — the street's state goes on it as it is built)
   get Z() { return this.game.regions?.built('zeelich'); }
   get L() { return this.Z?.life; }
+  get mw() { return (this._mw ||= new MillWork(this)); }   // (PLACES-164 §6: story/millwork.js)
   idx(key) { return this.story.chapters.findIndex((c) => c.key === key); }
   get open() { const i = this.idx('zeelich'); return i >= 0 && this.story.index >= i; }
   here() { return this.game.room?.id === 'zeelich' && !!this.L; }
@@ -71,6 +73,7 @@ export class ZeelichLife extends ChapterBase {
     const at = (S) => (S ? { x: S.x, z: S.z, angle: S.a } : { x: 0, z: 0, angle: 0, pending: true });
     return [
       ...this.streetFolk(),
+      ...this.mw.npcDefs(),
       { id: 'zh_lissa', name: 'n_zh_lissa', char: 'nara', color: '#f4c0d0', ...at(ZH.zh_nara?.npcSpots?.lissa) },
       { id: 'zh_wenna', name: 'n_zh_wenna', char: 'nara_b', color: '#e8c8a0', ...at(ZH.zh_oku?.npcSpots?.wenna) },
     ];
@@ -143,6 +146,7 @@ export class ZeelichLife extends ChapterBase {
     return true;
   }
   place(id) {
+    if (id.startsWith('zm_')) return this.mw.place(id);
     if (id.startsWith('zr_')) {
       const n = this.npc(id);
       if (!n?.ambient) return undefined;
@@ -186,6 +190,7 @@ export class ZeelichLife extends ChapterBase {
     const f = this.f;
     if (f.zl_crate && !f.zl_done) f.zl_done = true;   // (a save made while it fell)
     this.applyStreet();
+    if (this.mw.build()) this.mw.apply();   // (PLACES-164 §6: the cart and the sack as the flags have them)
     this.settleOwed('zl_owe', 'coin', 5, 'zl_toast_owed');
   }
   // the watch house as the flags have it (on a load; on Zeelich's build after it)
@@ -197,7 +202,7 @@ export class ZeelichLife extends ChapterBase {
     this._ph = null; this.push();
     this.target();
   }
-  regionBuilt(ids) { if (ids.includes('zeelich')) this.applyStreet(); if (ids.some((i) => ZHOMES.includes(i))) { this._held = this._hot = null; this.applyHomes(); } }
+  regionBuilt(ids) { if (ids.includes('zeelich')) { this.applyStreet(); this.mw.build(); } if (ids.some((i) => ZHOMES.includes(i))) { this._held = this._hot = null; this.applyHomes(); } }
   // what follows the main story: Nara's crates wait by the pad only while the project grounds the shuttles (ch. 3)
   push() {
     const L = this.L; if (!L) return;
@@ -327,6 +332,7 @@ export class ZeelichLife extends ChapterBase {
   // ---------------------------------------------------------------- people (asked before the chapter)
   talkFirst(npc) {
     if (!this.open || (!this.here() && !ZHOMES.includes(this.game.room?.id))) return false;
+    if (this.mw.talk(npc)) return true;
     // (PLOT-CONSISTENCY: as ferry.js and yearslate.js, the chapters inside the shell talk as the network's: 'late''s quiet
     //  ground only once it is over, in the epilogue. Nara's and Oku's own turn below still asks the phase itself)
     const g = this.game, f = this.f, id = npc.def.id, ph0 = this.phase(), ph = ph0 === 'late' && this.story.cur?.key !== 'home' ? 'network' : ph0;
@@ -468,6 +474,7 @@ export class ZeelichLife extends ChapterBase {
   }
   update(dt) {
     this.zlift.update(dt);
+    this.mw.tick();
     this.applyHomes();
     this.story.chapters[this.idx('zeelich')]?.lift?.kellBread?.();   // (THE SECOND SHIFT, free play: Kell's loaf at the bakehouse: story/zeelift.js)
     if (!this.L) return;
