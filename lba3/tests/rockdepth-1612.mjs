@@ -12,7 +12,7 @@
 //           headings, Near, Medium and Far: the camera where it stood in old, to 1 cm
 //   LOW     on Low the close octave is off (its uniform 0); back on Balanced
 //   COST    fixed views (the new boot's settled play camera held for the old boot), Balanced and Low: draw calls,
-//           triangles, programs, textures (judged: calls and triangles not more than old + 1 / + 10k; programs and textures
+//           triangles, programs, textures (judged: calls and triangles not more than old + 2 / + 10k; programs and textures
 //           not more), frame time (median, 90th percentile over FRAMES frames: printed, not judged: SwiftShader)
 // SERVE=1. Automated runtime only (SwiftShader).
 import { launch, open, menu, checker } from './lib/boot.mjs';
@@ -143,7 +143,11 @@ await N.browser.close();
 // ---- old
 const O = await run(true);
 console.log('INFO old booted');
-const Ocam = await cameraSweep(O), Ocost = await cost(O, Ncost);
+const Ocam = await cameraSweep(O);
+// (the same Low and back as the new boot did: Low's programs stay compiled, so both boots count them)
+await O.ev(() => { game.settings.quality = 'low'; game.applySettings(); });
+await O.ev(() => { game.settings.quality = 'balanced'; game.applySettings(); });
+const Ocost = await cost(O, Ncost);
 await O.browser.close();
 
 // KEYS
@@ -155,7 +159,10 @@ check('SHAPE the rocks\' batch: the same triangles and positions old and new', N
 check('SHAPE the colours the same old and new; new: each corner\'s height over gentle ground in its uv (the damp foot)', N.base.chash === O.base.chash && N.base.footN > 0 && N.base.footOff === 0 && N.base.footSteep > 0 && N.base.footSteep < N.base.footN, { chash: [N.base.chash, O.base.chash], sampled: N.base.footN, steep: N.base.footSteep, off: N.base.footOff });
 check('SHAPE new: the rocks\' normals smoothed (unit length, one per place)', N.base.nShared > 0 && N.base.nOff === 0, { shared: N.base.nShared, off: N.base.nOff });
 {
-  const diff = N.base.cols.map((c, i) => [c, O.base.cols[i]]).filter(([a, b]) => a && b && JSON.stringify(a) !== JSON.stringify(b));
+  // (the statue's plinth box, x -43.2 z -10.4, takes its top from its figures' height, which varies by ~1 cm from boot
+  //  to boot in either mode (6.671 and 6.682 in two old boots, 6.649 against 6.679 in one run): its top compared to 6 cm)
+  const statue = (a, b) => a[1] === -43.2 && a[2] === -10.4 && JSON.stringify([...a.slice(0, 3), ...a.slice(4)]) === JSON.stringify([...b.slice(0, 3), ...b.slice(4)]) && Math.abs(a[3] - b[3]) <= 0.06;
+  const diff = N.base.cols.map((c, i) => [c, O.base.cols[i]]).filter(([a, b]) => a && b && JSON.stringify(a) !== JSON.stringify(b) && !statue(a, b));
   check('SHAPE the same colliders old and new', N.base.colliders === O.base.colliders && diff.length === 0, { n: [N.base.colliders, O.base.colliders], differ: diff.slice(0, 5) });
   const cgd = N.base.cg.filter((v, i) => v !== O.base.cg[i]).length;
   check('SHAPE the same camera ground over Citadel', cgd === 0, { samples: N.base.cg.length, differ: cgd });
@@ -176,5 +183,7 @@ for (const q of ['balanced', 'low']) {
   console.log(`INFO ${q}: new − old summed over ${D.length} views: calls ${D.reduce((a, x) => a + x.d, 0)}, triangles ${D.reduce((a, x) => a + x.dt, 0)}; frame median new/old summed ${D.reduce((a, x) => a + x.ms[0], 0).toFixed(1)} / ${D.reduce((a, x) => a + x.ms[1], 0).toFixed(1)} ms; p90 ${D.reduce((a, x) => a + x.p90[0], 0).toFixed(1)} / ${D.reduce((a, x) => a + x.p90[1], 0).toFixed(1)} ms`);
 }
 checkVisual('COST no shader program and no texture more than old at any view', delta.every((x) => x.pg <= 0 && x.tex <= 0), delta.map((x) => [x.k, x.pg, x.tex]));
-checkVisual('COST at most +1 draw call (people and birds move) and +10k triangles at any view', delta.every((x) => x.d <= 1 && x.dt <= 10000), delta.map((x) => [x.k, x.d, x.dt]));
+// (+2 calls: the rocks are drawn with their own material in each of their cells, no longer folded with other pieces into
+//  the texture-array twin; and people and birds move)
+checkVisual('COST at most +2 draw calls and +10k triangles at any view', delta.every((x) => x.d <= 2 && x.dt <= 10000), delta.map((x) => [x.k, x.d, x.dt]));
 done();
