@@ -51,6 +51,11 @@ const ROOMS = [
     // (her spot at the stove, S9's kitchen block; she is on her round about the room, on its floor)
     extra: () => { const R = game.room, c = R.center, s = R.npcSpots?.neighbour, n = P.npc('hedda'); return { spot: !!s && Math.hypot(s.x - c.x - 4.2, s.z - c.z + 3.5) < 0.2, hedda: !!n?.present && game.onRoomFloor(R, { x: n.pos.x, z: n.pos.z }) }; },
     old: [[-3.1, 3.75], [0.5, 0.5]] },
+  { id: 'nellhouse', region: 'citadel', W: 11.3, D: 13.0, keeper: 'wim',
+    walk: [[2.3, 5.0], [-1.15, -5.0], [-4.6, -5.4], [-4.4, -1.4], [-4.2, 5.6], [-0.8, 5.4], [3.9, -4.9], [4.1, 5.6], [3.2, 0.9], [-1.6, 1.6]],
+    // (Nell's spot at her bench, S7's north wall; Wim on his round about the room, inside it: at the bench, the parts, a chair)
+    extra: () => { const R = game.room, c = R.center, s = R.npcSpots?.nell, n = P.npc('wim'); return { spot: !!s && Math.hypot(s.x - c.x + 1.15, s.z - c.z + 5.05) < 0.2, wim: !n?.present || (Math.abs(n.pos.x - c.x) < 5.4 && Math.abs(n.pos.z - c.z) < 6.25), at: n?.pos ? [+(n.pos.x - c.x).toFixed(2), +(n.pos.z - c.z).toFixed(2)] : 'none' }; },
+    old: [[-3.1, 4.13], [0.5, 0.5]] },
 ];
 
 const ONLY = process.env.ROOMS ? new Set(process.env.ROOMS.split(',')) : null;   // (ROOMS=a,b: only those)
@@ -82,7 +87,7 @@ await browser.close();
 // ---------------------------------------------------------------- ?rooms161=old
 ({ browser, page } = await launch());
 await boot('&rooms161=old');
-const OLD = { nbrhouse: [9.0, 10.25, 1] };
+const OLD = { nbrhouse: [9.0, 10.25, 1], nellhouse: [9.0, 10.25, 1] };
 for (const R of ROOMS) {
   if (ONLY && !ONLY.has(R.id)) continue;
   const r = await ev(([id, reg, via]) => { const e = RC.enter(id, reg, via); return { ...e, size: RC.size(), exits: game.room?.exits.length }; }, [R.id, R.region, R.via]);

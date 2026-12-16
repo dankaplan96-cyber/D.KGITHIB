@@ -24,6 +24,8 @@ import { RoomBuilder } from './interiors.js';
 import { MAT, TEX, rbox, plane, cyl, sphere, lathe, table, chair, armchair, bed, counter, floorLamp, frame, jar, candle, rug, hangingLamp, crate } from './props.js';
 import { goodsShelf, boxStack, hanging } from './roomdress.js';
 import { C72, roundEnds } from './citadel72.js';   // (CITADEL-72, ?citadel72=new)
+import { ROOMS161 } from './rooms161.js';
+import { buildNellHouse161 } from './rooms161d.js';   // (ROOMS-161d: the house at LBA2's size)
 
 export const NELLHOUSE_AT = { x: 7800, z: 0 };
 // (the user 2.11, "make them bigger": the floor 1.5 times the first cut; the furniture its own size)
@@ -63,6 +65,8 @@ function workbench(k) {
 }
 
 export function buildNellHouseRoom(scene, physics) {
+  // (ROOMS-161d: LBA2's scene 7 at its size, rooms161d.js, with this room's pieces; ?rooms161=old: the room below)
+  if (ROOMS161) return buildNellHouse161(scene, physics, { at: NELLHOUSE_AT, sailboat, wallLamp, workbench });
   const B = new RoomBuilder(scene, physics, 'nellhouse', NELLHOUSE_AT.x, NELLHOUSE_AT.z);
   const R = B.room, k = B.k;
   // (the user 2.11, "make them bigger": the floor 1.5 times the first cut, the camera following Twinsen as in his own

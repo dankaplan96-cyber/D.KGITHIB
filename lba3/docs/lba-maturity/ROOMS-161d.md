@@ -46,3 +46,31 @@ its person or puzzle answers, every door out and back in, old saves made in the 
   chapter 1, and the basin and its tap (the island's water trouble); the project's heat came as a radiator under the
   window; the islands' map over the desk keeps S9's map.
 - Kept: Hedda (roomlife: her stove, her tap, a table chair, the desk chair; her spot at the stove), the door outside.
+
+## nellhouse: Paul's house (LBA2 scene 7), Nell's home and workshop
+
+| | ours before | ours now | LBA2 S7 (wall to wall) |
+|---|---|---|---|
+| floor | 9.0 x 10.25 m | 11.3 x 13.0 m | 11.3 x 13.0 m |
+
+- Size: pass. 11.3 x 13.0 m, 3.4 m high.
+- Not empty: pass. Paul's dresser with plates; Nell's workbench with the Esmer engine and her tool board over it; Paul's
+  sideboard with his model sailboat, two candles and the sea painting; the pot-bellied stove with its flue and the log
+  box; the parts ledge along the east side (boxed parts, a vice, wire coils, a lamp being rewired); an engine frame with
+  a brass cog on an oil cloth; the crate of spare parts; the table with flowers, plates, three chairs, lamp and rug; the
+  west sideboard with a vase and painting, a shelf of tins, the armchair and floor lamp, a striped hanging; the bed
+  with nightstand, candle, lamp, chest and rug; crates of scrap, boxes, a basket, the coat stand, a plant, a dinghy keel
+  up on trestles on its drop cloth with a pot of pitch and a stool; wall lamps.
+- Like the plan: pass. S7's tall block on the north wall (plan x 2.6-4.4) is the dresser, its long piece (plan x
+  6.1-8.7) the sideboard, the gap between them her workbench (MrPaul's spot in S7 is nearby); S7's north-east corner
+  the stove; S7's band along the east wall (plan z 2.6-13.9) the parts ledge (low, by the near rim); the two pieces on
+  the west wall (plan z 6.2-9.6) the sideboard and the shelf; S7's table with flowers in the middle; the big block in
+  the south-west (plan x 0.9-4.4, z 9.6-12.2) the bed; the door in the south wall (plan x 8.2-9.5) where S7's start
+  square is. Changed: the dinghy stands on S7's open floor in the south-east.
+- Ways in and out: pass. One door, south: out to the harbour lane by the 'wing2' door and back, both walked in the
+  test. Near walls are low rims; the ledge along the east rim is 0.55 m.
+- Twelve years later: Paul's house is Nell's. His dresser, his sideboard and his model boat stay where S7 had them;
+  her trade took the rest: the workbench between his pieces, the parts ledge along the wall, an engine on the floor
+  and a harbour dinghy to caulk for money.
+- Kept: Wim (roomlife: the bench, the crate of parts, a table chair), Nell's spot at the bench, the door outside.
+  An old save made on the old room's door spot (now under the bed) loads at the door.
