@@ -351,7 +351,6 @@ const bar = await ev(() => {
   return { act: !!sh.act(), found: !!B, rest: rest == null ? null : +rest.toFixed(3), peak: peak == null ? null : +peak.toFixed(3), at: +sh.phase().toFixed(3), tipRest: t0, tipPeak: t1, movePx: move };
 });
 console.log('BAR', JSON.stringify(bar));
-await pic('e-ch16-lock-bar-at-knock');
 // (recorded, not judged: FLOW-1612 tried a 0.6 rad jolt and the tip moved 2.3 px on screen at the play camera, the
 //  bar turning mostly along the view; reverted. A jolt that reads needs the lock's geometry or the camera: left)
 
