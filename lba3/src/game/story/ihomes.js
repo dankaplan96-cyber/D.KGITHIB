@@ -11,10 +11,12 @@ import { ChapterBase } from './base.js';
 import { IHOMES, EXCEPT, IHOME_IDS, IH, KEEPERS, roomOf, regionOf, doorOf, signShutDoor } from '../ihomes.js';
 import { lineState } from '../islandlife.js';
 import { OTRPLANK } from '../otrplank613.js';
+import { HC_ROOMS } from '../rooms161.js';
 import '../text/ihomes.js';
 
 const REGIONS = [...new Set(Object.keys(IHOMES).map(regionOf))];
 const ROOMS = new Set(IHOME_IDS);
+const LOOK_ROOMS = new Set([...IHOME_IDS, ...HC_ROOMS]);   // (ROOMS-161: the Hacienda's other four rooms keep their looks in IH too)
 // (m from the door's sill: the trigger's middle and its reach (to 1.3 m out and 0.85 m either side: a portico's columns or
 //  a step keep him that far from some sills); where he comes out, just past its reach)
 const IN = 0.45, REACH = 0.85, OUT = 1.45;
@@ -78,7 +80,7 @@ export class IsleHomes extends ChapterBase {
   interactables(consider, dist) {
     const g = this.game, rid = g.room?.id;
     if (!rid) return;
-    if (ROOMS.has(rid)) { for (const l of IH[rid]?.looks || []) consider(dist(l.at.x, l.at.z), l.r, { kind: 'ihlook', key: l.key, label: 'p_look' }); return; }
+    if (LOOK_ROOMS.has(rid)) { for (const l of IH[rid]?.looks || []) consider(dist(l.at.x, l.at.z), l.r, { kind: 'ihlook', key: l.key, label: 'p_look' }); return; }
     if (!REGIONS.includes(rid)) return;
     const y = g.hero.pos.y;
     for (const d of this.ours(rid) || []) {

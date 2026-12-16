@@ -28,6 +28,7 @@ import { D73 } from './desert73.js';   // (DESERT-73, ?desert73=new)
 import { DP4 } from './desertpolish4.js';   // (DESERT-POLISH-4: Port Ludo's two old houses keep a piece of what they were)
 import { CLUTTER613 } from './clutter613.js';   // (CLUTTER-613 part 2: `?clutter613=old`)
 import { NOTCH613 } from './notch613.js';   // (NOTCH-613: a piece slid along its wall to close a slot narrower than him)
+import { ROOMS161, buildHaciendaBar } from './rooms161.js';   // (ROOMS-161: the Hacienda's bar at LBA2's size; ?rooms161=old the café below)
 const PORT_LUDO_DOORS = new Set(['kesh-house0', 'kesh-house4', 'house s40']);
 
 // ---------------------------------------------------------------- who is behind each door
@@ -576,7 +577,9 @@ const SIZE = {
   'ham-lhar3': { w: 4.8, d: 4.0 }, 'ham-lhar4': { w: 5.2, d: 4.2 }, 'ham-obs0': { w: 3.2, d: 2.4 },
   's28': { w: 7.19, d: 2.47 }, 'hall': { w: 10.19, d: 7.02 }, 'house s40': { w: 6.08, d: 7.6 }, 'hacienda': { w: 7.43, d: 4.46 },   // (the tower's door is in its long west side; the hall's in its north)
 };
-export const buildIHome = (rid) => (scene, physics) => build(rid, scene, physics);
+// (ROOMS-161: the Hacienda's bar is rooms161.js's, LBA2's scene 24 at its size, with its doors to the courtyard; its looks
+//  and the owner's place are kept in IH as the planner's were)
+export const buildIHome = (rid) => (scene, physics) => (ROOMS161 && rid === 'ih_hacienda' ? buildHaciendaBar(scene, physics, { at: IHOME_AT[rid], reg: IH }) : build(rid, scene, physics));
 
 // ---------------------------------------------------------------- a shut door's sign (EXCEPT): a board on the door
 // with its word, a plank nailed across: it never reads as a way in. Drawn onto the region's group once (story/ihomes.js)
