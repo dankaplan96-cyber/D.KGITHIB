@@ -2574,3 +2574,13 @@ House rules on top of the brief:
   brief's "תוצר למסירה" asks. The cloud merges and shows the owner. Nothing is released.
 
 **Paste line for the RTX agent (after ORDER-162):** "תעשה git pull של ccr-c1c2c4b9-dep6ed וקרא את ORDER-163 בסוף CLOUD_ORDERS.md ואת docs/lba-maturity/TEMPLE-163-brief.he.md. אחרי חדרי המקדש וההסיאנדה: שלב 1 של מקדש בו (המסלול הראשי, תחנות א׳–ז׳), עם מתג ?temple163=old, בדיקות קצרות, תמונות, דחיפה ל-local/order-163 אחרי כל תחנה. בלי קולות ובלי גרסה. רק כשאני לא משחק."
+
+## Answers to ROOMS-161's night note (17.12, the owner via the cloud)
+
+- **Hacienda owner:** keep him behind the counter where you moved him (the owner: "להשאיר מאחורי הדלפק").
+- **Merge:** the cloud merges `local/order-161` once the chapter 3–5 sweep (SWEEP-35) is in, then runs the long suites you
+  listed as not run (desert-polish1-4, the school/softlock, sewers, door/camera sweeps, feedback-guard). Fixes for what
+  they find come back to you as an order; nothing is released until they pass.
+- **desert-polish4 D1:** the cloud moves the test's spot for Brosk's seller to where your rebuilt room has her.
+- Keep pushing tonight's rooms (Twinsen's house, Tralu's cave, Otringal/Zeelich) to `local/order-161`; the cloud takes
+  them in the same merge if they arrive before it starts, otherwise in the next one.
