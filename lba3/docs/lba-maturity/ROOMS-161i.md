@@ -107,3 +107,73 @@ runs only those rooms.
   and a lamp each side; the harbour door is dressed the same way with THE HARBOUR over it and the quay painted in the
   opening.
 - Weak: the bar's name on the back wall is the old room's.
+
+## celtemple: the Temple of the Dark Monk under Celebration (LBA2 scene 93)
+
+| | ours before | ours now | LBA2 S93 (wall to wall) |
+|---|---|---|---|
+| box | 18.0 x 15.0 m | 19.0 x 19.0 m | 20.0 x 20.0 m |
+| sides against LBA2 | 90 % x 75 % | 95 % x 95 % | |
+| floor | 270 m² | 361 m² (the portal's landing 6 m² of it, 1.2 m up) | 381 m² |
+| height | 6.0 m | 7.0 m | |
+
+- Size: pass. 19.0 x 19.0 m, 95 % of each of S93's sides.
+- Not empty: pass. Eight columns with their dark globes in gold clasps (a nave of six, two by the right corners), the
+  altar of lava on a round dais with its two white orbs, the Dark Monk's statue and the insect figure's either side,
+  three kerbed lava pools by the walls, the four prophecy murals in gilt-edged frames above the stepped bench, the
+  Wannies' carving, the lectern, two horned heads, six rosettes, eight bronze braziers with flames, pilasters and a
+  carved band dividing the far walls.
+- Like the plan (ZEELICH-1's study; no plan picture): pass as far as it can be judged. The murals above the bench on
+  the back wall with the lectern before them, the altar between the two statues in the middle, the horned heads and the
+  lava by the left wall, the sealed door up its short stair in the left wall at the back, and the way in from the
+  portal in the left wall at the front. That way in is now what the study describes, a stair coming down into the hall:
+  a landing 1.2 m up in the doorway with parapets, six steps down. The old room had a door at floor level.
+- Ways in and out: pass. The portal's door works both ways (the test walked out to Celebration's plaza and back). The
+  test also walked the landing, the stair, the sealed door's stair, the bench's front, the dais and every corner. The
+  near walls are low rims (0.55 m).
+- Twelve years later: the hall is visited now. Pilgrims' candles burn on trays at the statues' feet, with bowls of
+  Zeelich flowers beside them. The lava has dimmed to a glow, as before; the Wannies' carving is unchanged
+  (WAVE6). Nothing of the Project is here (the old file's rule).
+- Kept: `TEMPLE.murals` (four, each reading spot 2 m before its panel), `.lectern`, `.frieze`, `.sealDoor` with its
+  four sockets in the lintel, its leaf, its `back` and `setOpen` (story/temple613.js: its door faces +x as before, the
+  hero pushed off its top step on a shut door), `R.templeMurals`; the portal outside (buildCelPortal) untouched.
+- Doors: the portal door is dressed (granite jambs, a dark lintel, a lamp each side) and its opening shows the stair
+  going up to the plaza's daylight.
+- Weak: the lava's glow reads pink on the RTX 4060 (the old hall's material, kept); the hall is dark, as the old one.
+
+## terminal: Citadel Spaceport's terminal (after LBA2's departure hall, scene 78)
+
+| | ours before | ours now | LBA2 S78 (wall to wall) |
+|---|---|---|---|
+| box | 16.0 x 12.0 m | 33.0 x 14.0 m | 34.7 x 14.8 m (REF-160 writes it 14.8 x 34.7) |
+| sides against LBA2 | 46 % x 81 % | 95 % x 95 % | |
+| floor | 192 m² | 462 m² | 367 m² (REF-160) |
+| height | 5.0 m | 6.0 m | |
+
+- Size: pass. 33.0 x 14.0 m, 95 % of each of S78's sides. The study's "long back wall" decides which way round the
+  sides go: S78's 34.7 m side runs along our back wall.
+- Not empty: pass. The ticket counter, 7 m long, on its platform two steps up: printer, two bells, two cabinets of
+  forms, the two hanging TICKETS signs, plants at the platform's ends, the luggage scale. Three rows of five orange
+  seats face the departures board, with planters at their ends, and a second island of seats stands back to back in
+  the front of the hall. The café corner has its counter, coffee machine, stools, round table and chairs. There are
+  two luggage trolleys, ten fountain plants, the GROUNDED notice, the routes map and a welcome stand by the door. The
+  walls carry the glass-block band, pilasters with their plinths, and Esmer dome lamps on brass brackets.
+- Like the plan (SPACEPORT-1's study of S78; no plan picture): pass as far as it can be judged. The long back wall
+  carries the glass-block band, with the gate to the pad at its left end between the security pillars. The door from
+  the footbridge is in the near wall at the front right. The ticket counter stands on its platform at the back right,
+  the board and the notice are on the left wall, the seats face the board, and the café is on the back wall.
+- Ways in and out: see the test lines in the report. The door and the gate both lead out and back in. The test opens
+  the gate with `c1_ship`; story/islands.js still shuts it while passenger flights are grounded.
+- Twelve years later: the port is new on Citadel (as before). Now the model of the Esmers' ship, the one that took
+  LBA2's class to Zeelich and flies this line today, stands under glass in the middle of the hall, and a routes map
+  shows Twinsun–Zeelich with Zeelich's island shuttles. The Project's heat box warms the waiting seats, and the
+  GROUNDED notice is the Project's, as before.
+- Kept: `TERMINAL_PLAN` is a new plan under ORDER-161 (rooms161i.js TERMINAL161_PLAN) with every field roomlife.js
+  reads, so Ama, Tavi, Bern, Mrs Lomba, Ressa, Ollo, Ferdi, Vrell, Maun and the evacuation queue (TQ) stand on the new
+  layout. Also kept: `TERMINAL.door`, `.gate`, `.counter` (the travel menu), `.board`, `.seats` (15 now; the stories
+  use the first 8), `.npcSpots`, `.notice` (setKind / setVisible, the list sheet on the gate's pillar),
+  `R.entries.gate`, and the exits 'terminal-out' and 'terminal-gate'.
+- Doors: the gate's opening shows the pad with the ship waiting; the door from the footbridge is cut away in the near
+  wall with daylight, as before.
+- Weak: Maun's "by the seats" stop is fixed at (0.1, 1.9) in roomlife.js and now stands in the open middle of the
+  hall; the second seat island has no one of its own.

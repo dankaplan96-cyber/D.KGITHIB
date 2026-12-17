@@ -17,14 +17,15 @@ const HELP = () => {
     around: (spots) => spots.map(([x, z]) => RC.go(x, z)),
     size: () => { const b = G.room.bounds?.[0] || G.room.bounds; return b ? { w: +(b.x1 - b.x0).toFixed(2), d: +(b.z1 - b.z0).toFixed(2), boxes: (G.room.bounds || []).length } : null; },
     outside: (rid, region) => {
-      G.regions?.ensure?.(region, 'test');
-      const d = G.story.doors().find((q) => q.room === rid && q.region === region);
+      if (region !== 'citadel') G.regions?.ensure?.(region, 'test');
+      const d = G.story.doors().find((q) => q.room === rid && (q.region || 'citadel') === region);
       if (!d) return { r: 'no door' };
       const free = (x, z) => { const y = G.physics.groundAt(x, z, 50); return !G.physics.blockedAt?.(x, z, y + 0.3, 0.4); };
       let at = null;
       for (const r of [2.6, 3.4, 2.0]) for (let i = 0; i < 8 && !at; i++) { const a = i * Math.PI / 4, x = d.x + Math.sin(a) * r, z = d.z + Math.cos(a) * r; if (free(x, z)) at = { x, z, a: a + Math.PI }; }
       if (!at) at = { x: d.x + 2.6, z: d.z, a: -Math.PI / 2 };
-      G.enterRoom(region, at, true);
+      // (Citadel is the open world, no room: out of the room we are in, or walked there; rooms161c.mjs's way)
+      if (region === 'citadel') { if (G.room) G.exitRoom(at, true, true); else P.go(at.x, at.z, { tol: 0.4 }); } else G.enterRoom(region, at, true);
       G.step(0.5); P.settle();
       return { r: 'out', here: P.here() };
     },
@@ -53,6 +54,16 @@ const ROOMS = [
       [-9.0, -5.8], [-9.0, -7.6], [-12.8, -7.2], [-2.3, -10.5], [-4.2, -10.5], [0.5, -12.6], [6.2, -5.8], [8.0, -8.6], [12.0, -4.6]],
     people: ['ot_keep', 'ot_boss'], offers: [],
     old: [[-8.6, 5.9], [0.0, 0.0]], oldSize: [20.0, 14.0, 1] },
+  { id: 'celtemple', region: 'isle_celebration', W: 19.0, D: 19.0, LW: 20.0, LD: 20.0,
+    walk: [[-8.1, 6.4], [-3.8, 6.4], [0.0, 8.6], [6.0, 8.6], [8.6, 8.6], [8.6, -1.2], [7.0, -8.6], [5.7, -6.6], [-5.7, -6.6], [0.0, -5.4],
+      [-2.0, -3.0], [1.8, 2.6], [0.0, 3.0], [-6.0, 3.0], [-8.8, -5.6], [-8.6, -8.6], [-2.2, -1.2], [6.0, 4.6]],
+    people: [], offers: [],
+    old: [[-7.5, 4.4], [0.0, -3.0]], oldSize: [18.0, 15.0, 1] },
+  { id: 'terminal', region: 'citadel', W: 33.0, D: 14.0, LW: 34.7, LD: 14.8, flags: { c1_ship: true },
+    walk: [[10.6, 5.4], [15.6, 6.2], [15.6, 0.6], [10.6, -2.0], [2.0, -6.2], [-6.0, -4.0], [-13.6, -5.4], [-15.8, -6.2], [-15.6, 6.2], [-13.0, 0.0],
+      [-9.9, 0.0], [-5.0, 0.0], [0.0, 6.0], [5.0, 2.0], [-2.6, -2.2], [9.0, -5.2]],
+    people: ['ama', 'tavi'], offers: [],
+    old: [[4.6, 4.4], [0.0, 0.0]], oldSize: [16.0, 12.0, 2] },
 ];
 
 const ONLY = process.env.ROOMS ? new Set(process.env.ROOMS.split(',')) : null;
@@ -67,6 +78,7 @@ for (const R of ROOMS) {
   check(`${R.id}: LBA2's size, each side 90–100 % (${R.LW} × ${R.LD} m)`, pw >= 0.9 && pw <= 1.005 && pd >= 0.9 && pd <= 1.005, { ...r, pw, pd });
   r = await ev((s) => RC.around(s), R.walk);
   check(`${R.id}: walked around (corners, up the stairs, the raised floors, the middle)`, r.every((s) => s.ok), r.filter((s) => !s.ok).length ? r.filter((s) => !s.ok) : r.length);
+  if (R.flags) await ev((f) => { Object.assign(game.flags, f); }, R.flags);   // (the terminal: the gate open, the ship at the pad)
   r = await ev(([id, reg]) => RC.ways(id, reg), [R.id, R.region]);
   check(`${R.id}: every door out and back in (${r.map((w) => w.to).join(', ')})`, r.length >= 1 && r.every((w) => w.out !== R.id && w.in), r);
   const c = await ev((id) => RC.centre(id), R.id);

@@ -15,16 +15,44 @@
 //     exit 'otrhotel-out' (the left wall's door); HOTEL as otrhotel.js's (desk, register, machines, npcSpots) and
 //     HOTEL.deckChair (the far deck chair by the pool: story/npcs179.js sits Johnny there)
 //   HOTEL161_LIFE, relayRoom(room, life)   the lobby's floors and its people's stops (islandlife.js OTRHOTEL_ROOM)
+//   buildBar161(scene, physics, K) → { otrbar }       (otrbar.js; BAR's handles as there; BAR161_LIFE for islandlife.js)
+//   buildTemple161(scene, physics, K) → { celtemple } (celtemple.js; TEMPLE's handles as there, the sealed door facing +x)
+//   buildTerminal161(scene, physics, K) → { terminal }, TERMINAL161_PLAN (terminal.js TERMINAL_PLAN under ORDER-161:
+//     the same fields, roomlife.js places the terminal's people from it)
 //   R161I: each room's frame and doors in its own (local) metres, for the tests
 import * as THREE from 'three';
 import { stepMat } from '../engine/textures.js';
-import { MAT, M, TEX, CANV, rbox, plane, cyl, sphere, lathe, torus, canvasTex, rug, pottedPlant, bookcase, jar, counter, railing, table, chair, crate } from './props.js';
+import { MAT, M, TEX, CANV, rbox, plane, cyl, sphere, lathe, torus, canvasTex, rug, pottedPlant, bookcase, jar, counter, railing, table, chair, crate, luggageTrolley } from './props.js';
 import { RoomBuilder } from './interiors.js';
 
 export const R161I = {
   otrhotel: { W: 35.6, D: 33.0, H: 7.0, UH: 0.9, door: { side: 'left', at: 10.4 } },
   otrbar: { W: 29.0, D: 28.4, H: 6.4, UH: 0.6, door: { side: 'left', at: 12.0 } },   // (S136 32.1 × 31.3: 90 % and 91 %)
+  celtemple: { W: 19.0, D: 19.0, H: 7.0, UH: 1.2, door: { side: 'left', at: 6.4 } },   // (S93 20.0 × 20.0: 95 % and 95 %)
+  terminal: { W: 33.0, D: 14.0, H: 6.0, door: { side: 'near', at: 10.6 } },              // (S78 34.7 × 14.8, its long back wall along x: 95 % and 95 %)
 };
+
+// Citadel Spaceport's terminal at S78's size: the same plan's fields as terminal.js TERMINAL_PLAN (roomlife.js places
+// the terminal's people from it), its numbers for the long hall
+export const TERMINAL161_PLAN = (() => {
+  const { W, D, H } = R161I.terminal, LX = -W / 2, BZ = -D / 2, DOORX = R161I.terminal.door.at, GATEX = -13.6, BRDZ = -0.2;
+  const GATEZ = BZ + 0.6;
+  const PX0 = 6.0, PX1 = W / 2 - 0.3, PZ1 = BZ + 4.0, PH = 0.36, CX = DOORX, CZ = PZ1 - 0.6;
+  const KX = -6.0, KZ = BZ + 1.4;
+  const ROWS = [-11.0, -8.8, -6.6], ROWZ = 0.0, ROWN = 5, TX = KX - 2.0, TZ = BZ + 3.1;
+  return { W, D, H, LX, BZ, DOORX, GATEX, GATEZ, BRDZ, PX0, PX1, PZ1, PH, CX, CZ, KX, KZ, ROWS, ROWZ, ROWN,
+    counterW: 7.0, counterD: 0.62, cafeW: 2.4,
+    printer: { x: CX - 0.8, z: CZ }, cabinet: { x: CX + 1.2, z: BZ + 0.55, w: 1.6, d: 0.45 },
+    scale: { x: PX1 - 0.9, z: PZ1 + 0.95 }, notice: { x: LX + 0.04, z: BRDZ + 2.9 },
+    seats: ROWS.flatMap((x) => Array.from({ length: ROWN }, (_, i) => ({ x: x - 0.02, z: ROWZ - 0.6 * (ROWN - 1) / 2 + i * 0.6, a: -Math.PI / 2 }))),
+    seatDepth: 0.3,
+    plants: [[-9.9, -2.75], [-9.9, 2.75], [-7.7, -2.75], [-7.7, 2.75], [-2.9, BZ + 0.6], [4.6, BZ + 0.6], [3.2, 2.6]], trolley: { x: 6.4, z: 3.8, ry: 0.3 },
+    machine: { x: KX - 0.7, z: KZ }, shelf: { x: KX, z: BZ + 0.15, w: 1.8 },
+    stools: [-0.8, 0, 0.8].map((dx) => ({ x: KX + dx, z: KZ + 0.75 })),
+    table: { x: TX, z: TZ }, chairs: [-1.2, 1.9].map((a) => ({ x: TX + Math.sin(a) * 0.75, z: TZ + Math.cos(a) * 0.75, a: a + Math.PI })),
+    clerk: { x: CX, z: CZ - 0.75, a: 0 }, guard: { x: GATEX + 1.6, z: BZ + 1.3, a: -Math.PI / 4 }, cafe: { x: KX, z: KZ - 0.55, a: 0 },
+  };
+})();
 
 // ---------------------------------------------------------------- shared
 // a raised floor: its body, a cap course proud of its faces, a brass band under the cap, a dark plinth at its foot,
@@ -165,8 +193,8 @@ function floorLamp(k, dark, gold) {
 }
 // a doorway's dressing (ROOMS-161i: the doors were dark holes): pilasters either side with their caps, a lintel with a
 // lit sign over it, a lamp each side, and a painted view of what lies outside in the opening
-function dressDoor(B, k, { x, z, ry = Math.PI / 2, w, h, frame, pil, sign, view, lamp = '#ffe2a8' }) {
-  k.at(x, 0, z, ry, () => {
+function dressDoor(B, k, { x, z, ry = Math.PI / 2, w, h, frame, pil, sign, view, lamp = '#ffe2a8', y0 = 0 }) {
+  k.at(x, y0, z, ry, () => {
     for (const sx of [-1, 1]) {
       k.add(rbox(0.34, h + 0.1, 0.16, 0.03), pil, sx * (w / 2 + 0.28), (h + 0.1) / 2, 0.1);
       k.add(rbox(0.44, 0.12, 0.22, 0.03), frame, sx * (w / 2 + 0.28), h + 0.16, 0.1);
@@ -179,7 +207,7 @@ function dressDoor(B, k, { x, z, ry = Math.PI / 2, w, h, frame, pil, sign, view,
     if (view) k.add(plane(w + 0.2, h + 0.1), M('d161v_' + view.id, () => new THREE.MeshBasicMaterial({ map: view.tex(), toneMapped: false })), 0, (h + 0.1) / 2, -0.75);
   });
   const c = Math.cos(ry), s = Math.sin(ry), side = Math.abs(s) > 0.5;
-  for (const sx of [-1, 1]) { const lx = sx * (w / 2 + 0.28), lz = 0.12; B.col(x + lx * c + lz * s, z - lx * s + lz * c, side ? 0.1 : 0.2, side ? 0.2 : 0.1, h + 0.3, { noStand: true }); }
+  for (const sx of [-1, 1]) { const lx = sx * (w / 2 + 0.28), lz = 0.12; B.col(x + lx * c + lz * s, z - lx * s + lz * c, side ? 0.1 : 0.2, side ? 0.2 : 0.1, y0 + h + 0.3, { noStand: true }); }
 }
 // the view through a door: sky, white Zeelich houses, a palm, the paving in sun
 const plazaTex = (sea) => () => canvasTex(128, 192, (x, W, H) => {
@@ -623,6 +651,330 @@ export const BAR161_LIFE = {
   floors: [{ x0: -14.2, x1: -3.1, z0: -13.9, z1: -6.7, y: 0.6 }, { x0: -14.2, x1: 14.2, z0: -13.9, z1: 13.9, y: 0 }],
   stops: { bk_counter: [-8.6, 8.8], bk_urns: [-5.3, 8.8], bo_rail: [-5.0, -7.3], bo_corner: [-12.6, -7.3] },
 };
+
+// ================================================================ the Temple of the Dark Monk under Celebration (S93)
+// a bronze brazier on three legs, embers glowing in its bowl (the hall's light hangs on something)
+function brazier(k, h = 1.1) {
+  const br = MAT.paint('#6a4a2a', 0.45), em = MAT.glow('#8a2a10', '#c8400c', 0.9), fl = MAT.glow('#ffd070', '#ff9a30', 1.4);
+  for (let i = 0; i < 3; i++) { const a = i * Math.PI * 2 / 3; k.add(cyl(0.025, 0.035, h, 6), br, Math.sin(a) * 0.2, h / 2, Math.cos(a) * 0.2, 0, { rx: Math.cos(a) * 0.18, rz: -Math.sin(a) * 0.18 }); }
+  k.add(torus(0.16, 0.02, 6, 16), br, 0, h * 0.4, 0, 0, { rx: Math.PI / 2 });
+  k.add(lathe([[0.001, 0], [0.18, 0.02], [0.32, 0.16], [0.34, 0.2], [0.3, 0.2], [0.16, 0.06], [0.001, 0.06]], 16), br, 0, h - 0.04, 0);
+  k.add(cyl(0.29, 0.29, 0.04, 14), em, 0, h + 0.12, 0);
+  for (let i = 0; i < 5; i++) k.add(sphere(0.06, 6, 5), em, Math.sin(i * 1.3) * 0.15, h + 0.16, Math.cos(i * 1.3) * 0.15);
+  for (let i = 0; i < 3; i++) k.add(new THREE.ConeGeometry(0.07 - i * 0.012, 0.28 - i * 0.06, 7), fl, Math.sin(i * 2.1) * 0.08, h + 0.28 - i * 0.03, Math.cos(i * 2.1) * 0.08);
+  return { r: 0.36, top: h + 0.2 };
+}
+// the view up the portal's stair: grey steps rising to the plaza's daylight
+const stairUpTex = () => canvasTex(96, 160, (x, W, H) => {
+  x.fillStyle = '#1a1c20'; x.fillRect(0, 0, W, H);
+  for (let i = 0; i < 10; i++) { const y = H - i * 14, l = 40 + i * 9; x.fillStyle = 'rgb(' + l + ',' + (l + 2) + ',' + (l + 6) + ')'; x.fillRect(0, y - 14, W, 10); x.fillStyle = 'rgb(' + (l - 18) + ',' + (l - 16) + ',' + (l - 12) + ')'; x.fillRect(0, y - 4, W, 4); }
+  const g = x.createLinearGradient(0, 0, 0, 30); g.addColorStop(0, '#fff4dc'); g.addColorStop(1, '#a89a88'); x.fillStyle = g; x.fillRect(10, 0, W - 20, 26);
+});
+// a pilgrims' tray of candles on a stone foot, a bowl of flowers beside it (twelve years on: the hall is visited)
+function votive(k, gold) {
+  const st = MAT.paint('#5a6068', 0.6);
+  k.add(rbox(0.9, 0.5, 0.5, 0.04), st, 0, 0.25, 0); k.add(rbox(0.98, 0.06, 0.58, 0.02), st, 0, 0.53, 0);
+  k.add(rbox(0.8, 0.03, 0.4, 0.01), gold, 0, 0.575, 0);
+  for (let i = 0; i < 9; i++) { const x = -0.3 + (i % 5) * 0.15, z = i < 5 ? -0.08 : 0.1, h = 0.08 + (i * 37 % 7) * 0.02;
+    k.add(cyl(0.025, 0.025, h, 6), MAT.paint('#f4ecd8', 0.5), x, 0.59 + h / 2, z); k.add(sphere(0.018, 6, 4), MAT.glow('#fff0c0', '#ffb040', 1.6), x, 0.6 + h + 0.02, z); }
+  return { hw: 0.5, hd: 0.3, top: 0.62 };
+}
+function flowerBowl(k) {
+  k.add(lathe([[0.001, 0], [0.16, 0.01], [0.24, 0.12], [0.22, 0.16], [0.001, 0.12]], 14), MAT.paint('#8a6a5a', 0.5), 0, 0, 0);
+  const cols = ['#e86a9a', '#f0d040', '#8a6ae8', '#f4f0e8', '#e8702a'];
+  for (let i = 0; i < 9; i++) { const a = i * 2.4, r = (i % 3) * 0.06 + 0.04; k.add(sphere(0.05, 6, 5), MAT.flat(cols[i % 5], 0.6), Math.sin(a) * r, 0.17 + (i % 2) * 0.03, Math.cos(a) * r); }
+  return { r: 0.25, top: 0.22 };
+}
+
+export function buildTemple161(scene, physics, K) {
+  const id = 'celtemple', P = R161I[id], { W, D, H, UH } = P, t = 0.6;
+  const B = new RoomBuilder(scene, physics, id, K.at.x, K.at.z), R = B.room, k = B.k, PC = K.pieces, TEMPLE = K.TEMPLE;
+  R.view = 13; R.follow = 0.6; R.music = 'cave';
+  const g = PC.GRANITE(), LAVA = PC.LAVA, gold = MAT.brass(), dark = MAT.paint('#2a2c30', 0.5);
+  const floor = MAT.tiles('#3e4044', '#34363a', '#22242a', false, 3);
+  const LX = -W / 2, RX = W / 2, BZ = -D / 2, FZ = D / 2, DOORZ = P.door.at, SEALZ = -5.6;
+  B.shell({ floor, slab: MAT.rubble('slate'), body: g, low: g, rail: dark, cap: g, H, t, dado: 1.2, rimH: 0.55, rimMat: g, W, D,
+    left: [{ at: DOORZ, w: 1.6, h: 2.6, y0: UH, kind: 'door', frame: g }] });
+  R.exits.push({ x: B.cx + LX + 0.45, z: B.cz + DOORZ, r: 0.8, to: 'celtemple-out' });
+  R.spawn = { x: B.cx + LX + 1.4, z: B.cz + DOORZ, a: Math.PI / 2 };
+  // a carved band under the wall's cap, pilasters dividing the far walls into bays
+  for (const [x, z, ry, L] of [[0, BZ + 0.02, 0, W], [LX + 0.02, 0, Math.PI / 2, D]]) k.add(rbox(L, 0.3, 0.08, 0.02), MAT.paint('#8a6a5a', 0.6), x, H - 0.7, z, ry);
+  for (const x of [-7.6, -3.8, 3.8, 7.6]) { k.add(rbox(0.5, H - 1.2, 0.18, 0.03), g, x, (H - 1.2) / 2 + 0.3, BZ + 0.09); k.add(rbox(0.66, 0.3, 0.28, 0.03), g, x, 0.15, BZ + 0.14); k.add(rbox(0.66, 0.22, 0.28, 0.03), g, x, H - 0.85, BZ + 0.14); }
+  for (const z of [-7.6, -2.6, 2.6]) { k.add(rbox(0.18, H - 1.2, 0.5, 0.03), g, LX + 0.09, (H - 1.2) / 2 + 0.3, z); k.add(rbox(0.28, 0.3, 0.66, 0.03), g, LX + 0.14, 0.15, z); k.add(rbox(0.28, 0.22, 0.66, 0.03), g, LX + 0.14, H - 0.85, z); }
+
+  // ---- the stair from the portal: a landing in the left wall at the front, 1.2 m up, six steps down into the hall,
+  //      parapets either side of the landing
+  const L1 = LX + 2.4, LZ0 = DOORZ - 1.3, LZ1 = DOORZ + 1.3;
+  deck(B, LX - t + 0.02, LZ0, L1, LZ1, UH, { body: g, cap: g, pave: floor, plinth: dark });
+  flight(B, L1, LZ0, L1 + 2.4, LZ1, '-x', UH, 6, { body: g, cap: g });
+  for (const z of [LZ0, LZ1]) { k.add(rbox(L1 - LX, 0.55, 0.3, 0.04), g, (LX + L1) / 2, UH + 0.275, z); k.add(rbox(L1 - LX + 0.1, 0.08, 0.4, 0.03), dark, (LX + L1) / 2, UH + 0.59, z); B.col((LX + L1) / 2, z, (L1 - LX) / 2, 0.16, UH + 0.63, { noStand: true }); }
+  for (const z of [LZ0, LZ1]) B.put(L1 + 2.7, z + (z < DOORZ ? -0.35 : 0.35), 0, (kk) => brazier(kk, 1.0));
+  // the portal's door dressed: granite jambs, a lintel, a lamp each side; the stair up to the plaza's daylight beyond
+  dressDoor(B, k, { x: LX, z: DOORZ, y0: UH, w: 1.6, h: 2.6, frame: dark, pil: g, lamp: '#ffb070', view: { id: 'celstair', tex: stairUpTex } });
+  B.light('#ffb080', 2.5, 8, LX + 1.6, UH + 2.0, DOORZ);
+
+  // ---- the floor's rosettes
+  for (const [x, z] of [[-4.2, 3.2], [4.2, 3.2], [0, -4.0], [0, 5.4], [-6.6, 0.6], [6.6, 0.6]]) {
+    k.add(new THREE.CircleGeometry(1.4, 24).rotateX(-Math.PI / 2), MAT.paint('#2a2c32', 0.6), x, 0.012, z);
+    k.add(new THREE.RingGeometry(1.25, 1.36, 32).rotateX(-Math.PI / 2), MAT.paint('#8a6a5a', 0.6), x, 0.016, z);
+  }
+
+  // ---- the stepped bench along the back wall, the prophecy murals above it, the Wannies' carving, the lectern
+  const BW = 12.4;
+  k.add(rbox(BW, 0.45, 1.3, 0.04), g, 0, 0.225, BZ + 0.65); k.add(rbox(BW - 0.4, 0.45, 0.65, 0.04), g, 0, 0.675, BZ + 0.33);
+  k.add(rbox(BW + 0.1, 0.06, 1.36, 0.02), dark, 0, 0.47, BZ + 0.65);
+  B.col(0, BZ + 0.65, BW / 2, 0.68, 0.45); B.col(0, BZ + 0.33, BW / 2 - 0.2, 0.33, 0.9);
+  const murals = [];
+  for (let i = 0; i < 4; i++) {
+    const x = -5.7 + i * 3.8;
+    k.add(rbox(1.9, 2.4, 0.12, 0.03), dark, x, 3.6, BZ + 0.08);
+    k.add(rbox(2.04, 0.12, 0.2, 0.03), gold, x, 4.86, BZ + 0.12); k.add(rbox(2.04, 0.12, 0.2, 0.03), gold, x, 2.34, BZ + 0.12);
+    k.add(plane(1.64, 2.12), MAT.map(PC.muralTex(i), 0.7), x, 3.6, BZ + 0.15);
+    murals.push({ x: B.cx + x, z: B.cz + BZ + 2.0, a: Math.PI, look: { x: B.cx + x, y: 3.6, z: B.cz + BZ + 0.15 } });
+  }
+  const FX = 0, FY = 1.62, FW = 6.6, FHt = FW * 160 / 1024;
+  k.add(rbox(FW + 0.16, FHt + 0.14, 0.1, 0.02), MAT.paint('#5a3a1e', 0.6), FX, FY, BZ + 0.06);
+  k.add(plane(FW, FHt), MAT.map(PC.friezeTex(), 0.75), FX, FY, BZ + 0.12);
+  const frieze = { x: B.cx + FX - 1.6, z: B.cz + BZ + 1.75, look: { x: B.cx + FX, y: FY, z: B.cz + BZ + 0.12 } };
+  const LECX = 0, LECZ = BZ + 3.0;
+  B.put(LECX, LECZ, Math.PI, (kk) => { kk.add(rbox(0.5, 0.1, 0.5, 0.02), g, 0, 0.05, 0); kk.add(cyl(0.08, 0.12, 1.0, 8), dark, 0, 0.5, 0); kk.add(rbox(0.6, 0.05, 0.45, 0.02), MAT.wood('dark'), 0, 1.05, 0, 0, { rx: -0.35 }); kk.add(rbox(0.5, 0.02, 0.36, 0.01), MAT.paper('#f2ead6', '#3a2a1a', 'leaf'), 0, 1.09, 0.02, 0, { rx: -0.35 }); return { r: 0.3, top: 1.15 }; });
+
+  // ---- the columns: a nave of six down the middle, one by each back corner; the horned heads on the left wall
+  for (const [x, z] of [[-4.2, -5.6], [4.2, -5.6], [-4.2, -1.2], [4.2, -1.2], [-4.2, 3.2], [4.2, 3.2], [RX - 1.0, BZ + 1.8], [RX - 1.0, 5.6]]) B.put(x, z, 0, (kk) => PC.globeColumn(kk, 4.4));
+  for (const z of [0.4, 2.1]) k.at(LX + 0.35, 3.2, z, Math.PI / 2, () => PC.hornedHead(k));
+  // ---- lava set in the floor by the walls: kerbed pools, two along the right wall, one under the horned heads
+  for (const [x, z, w, d] of [[LX + 1.5, 1.3, 1.0, 2.6], [RX - 1.6, -4.4, 1.0, 2.2], [RX - 1.6, 1.6, 1.0, 2.2]]) {
+    // (a kerb of four granite stones round the lava, a dark coping on them; the lava a little under their top)
+    for (const [cx, cz, ww, dd] of [[x, z - d / 2 - 0.09, w + 0.36, 0.18], [x, z + d / 2 + 0.09, w + 0.36, 0.18], [x - w / 2 - 0.09, z, 0.18, d], [x + w / 2 + 0.09, z, 0.18, d]]) { k.add(rbox(ww, 0.18, dd, 0.03), g, cx, 0.09, cz); k.add(rbox(ww + 0.04, 0.03, dd + 0.04, 0.01), dark, cx, 0.195, cz); }
+    k.add(rbox(w, 0.08, d, 0.01), MAT.paint('#3a1a10', 0.8), x, 0.04, z);
+    k.add(plane(w, d), LAVA(), x, 0.125, z, 0, { rx: -Math.PI / 2 });
+    B.col(x, z, (w + 0.36) / 2, (d + 0.36) / 2, 0.9, { seeThrough: true, noStand: true });
+    B.light('#ff6a3a', 2.2, 7, x, 0.9, z);
+  }
+
+  // ---- the altar of lava in the middle on a round dais, two white orbs; the Dark Monk's statue and the insect figure's
+  const AZ = 0.8;
+  k.add(cyl(2.2, 2.3, 0.2, 32), g, 0, 0.1, AZ); k.add(torus(2.25, 0.04, 6, 40), dark, 0, 0.2, AZ, 0, { rx: Math.PI / 2 });
+  B.ccol(0, AZ, 2.3, 0.2, { stair: true });
+  k.add(cyl(1.0, 1.15, 0.55, 20), g, 0, 0.475, AZ); k.add(cyl(0.75, 0.75, 0.04, 20), LAVA(), 0, 0.77, AZ);
+  k.add(torus(1.02, 0.04, 6, 28), gold, 0, 0.75, AZ, 0, { rx: Math.PI / 2 });
+  for (const sx of [-1, 1]) k.add(sphere(0.16, 12, 8), MAT.glow('#ffffff', '#e8f0ff', 0.9), sx * 0.55, 0.95, AZ);
+  B.ccol(0, AZ, 1.1, 1.1, { noStand: true });
+  B.put(-2.9, AZ - 0.4, 0.3, (kk) => PC.statue(kk, 'monk')); B.put(2.9, AZ - 0.4, -0.3, (kk) => PC.statue(kk, 'insect'));
+  // (twelve years on: pilgrims' candles and flowers at the statues' feet)
+  B.put(-2.9, AZ + 0.75, 0, (kk) => votive(kk, gold)); B.put(2.9, AZ + 0.75, 0, (kk) => votive(kk, gold));
+  for (const [x, z] of [[-2.0, AZ + 1.6], [3.8, AZ + 0.4], [0.0, AZ + 2.6]]) B.put(x, z, 0, (kk) => flowerBowl(kk));
+  for (const [x, z] of [[-6.6, -3.4], [6.4, -1.4], [-1.6, 6.8], [RX - 2.2, 7.6]]) B.put(x, z, 0, (kk) => brazier(kk, 1.1));
+
+  // ---- the sealed door in the left wall at the back, up a short stair: four sockets in its lintel (TEMPLE-613)
+  const SDX = LX + 0.3;
+  for (let i = 0; i < 3; i++) { const top = 0.2 * (i + 1), x = LX + 1.6 - (i + 0.5) * 0.42; k.add(rbox(0.44, top, 2.0, 0.02), stepMat(g), x, top / 2, SEALZ); B.col(x, SEALZ, 0.22 + 0.12, 1.0, top, { stair: true }); }
+  k.add(rbox(0.12, 3.0, 2.0, 0.03), MAT.flat('#0a0b0e', 0.95), SDX - 0.18, 0.6 + 1.5, SEALZ);
+  for (const s of [-1, 1]) k.add(rbox(0.4, 3.4, 0.4, 0.04), g, SDX + 0.05, 0.6 + 1.7, SEALZ + s * 1.2);
+  k.add(rbox(0.42, 0.4, 2.82, 0.04), g, SDX + 0.05, 0.6 + 3.4, SEALZ);
+  k.add(rbox(0.5, 0.12, 3.0, 0.03), dark, SDX + 0.05, 0.6 + 3.66, SEALZ);
+  for (let i = 0; i < 4; i++) k.add(cyl(0.12, 0.12, 0.05, 12), MAT.paint('#1a1c20', 0.5), SDX + 0.27, 0.6 + 3.4, SEALZ - 0.9 + i * 0.6, 0, { rz: Math.PI / 2 });
+  for (const s of [-1, 1]) B.put(LX + 2.1, SEALZ + s * 1.6, 0, (kk) => brazier(kk, 1.0));
+  const sockets = [0, 1, 2, 3].map((i) => ({ x: B.cx + SDX + 0.3, y: 0.6 + 3.4, z: B.cz + SEALZ - 0.9 + i * 0.6 }));
+  const leaf = k.mesh(new THREE.BoxGeometry(0.16, 3.0, 2.0), g, SDX + 0.02, 0.6 + 1.5, SEALZ);
+  const sealCol = B.col(SDX + 0.3, SEALZ, 0.2, 1.0, 3.6, { noStand: true });
+  const seal = { x: B.cx + SDX + 0.6, z: B.cz + SEALZ, open: true, t: 1, sockets, back: { x: B.cx + SDX - 0.11, y: 0.6 + 1.5, z: B.cz + SEALZ, w: 2.0, h: 3.0 },
+    setOpen(b, instant) { this.open = !!b; if (instant) this.t = this.open ? 1 : 0; sealCol.enabled = !this.open; } };
+  R.updaters.push((dt) => { seal.t += ((seal.open ? 1 : 0) - seal.t) * Math.min(1, dt * 2); leaf.position.y = 0.6 + 1.5 + seal.t * 3.1; leaf.visible = seal.t < 0.98; });
+  seal.setOpen(true, true);
+
+  B.light('#ff8a5a', 4, 14, 0, 1.8, AZ); B.light('#d8e4ff', 4.5, 20, 0, 5.6, -3.0); B.light('#ffb080', 3, 12, -5.0, 2.4, 6.0);
+  B.light('#ffb080', 3, 12, 5.5, 2.4, -6.5); B.light('#ffb080', 2.5, 10, LX + 2.2, 2.4, SEALZ);
+
+  Object.assign(TEMPLE, { murals, frieze, lectern: { x: B.cx + LECX, z: B.cz + LECZ + 0.7, r: 1.0 }, sealDoor: seal });
+  R.templeMurals = murals;
+  return { celtemple: B.finish() };
+}
+
+// ================================================================ Citadel Spaceport's terminal (after S78)
+// the routes map: Twinsun and Zeelich, the ship's line between them, the island shuttles on Zeelich's side
+const routesTex = () => canvasTex(384, 256, (x, W, H) => {
+  x.fillStyle = '#18202c'; x.fillRect(0, 0, W, H); x.strokeStyle = '#e8c040'; x.lineWidth = 8; x.strokeRect(4, 4, W - 8, H - 8);
+  x.fillStyle = '#e8c040'; x.font = 'bold 24px sans-serif'; x.textAlign = 'center'; x.fillText('OUR ROUTES', W / 2, 34);
+  const g1 = x.createRadialGradient(90, 150, 6, 90, 150, 56); g1.addColorStop(0, '#9fd0ff'); g1.addColorStop(1, '#2f6a9a'); x.fillStyle = g1; x.beginPath(); x.arc(90, 150, 54, 0, 7); x.fill();
+  const g2 = x.createRadialGradient(300, 130, 6, 300, 130, 50); g2.addColorStop(0, '#f0d8a0'); g2.addColorStop(1, '#a8603a'); x.fillStyle = g2; x.beginPath(); x.arc(300, 130, 48, 0, 7); x.fill();
+  x.strokeStyle = '#ffd860'; x.lineWidth = 4; x.setLineDash([10, 8]); x.beginPath(); x.moveTo(140, 140); x.quadraticCurveTo(195, 70, 252, 126); x.stroke(); x.setLineDash([]);
+  x.fillStyle = '#f4efe2'; x.font = 'bold 16px sans-serif'; x.fillText('TWINSUN', 90, 226); x.fillText('ZEELICH', 300, 200); x.font = '13px sans-serif'; x.fillText('CITADEL', 90, 154);
+  x.fillStyle = '#9fe0ff'; for (const [a, r] of [[0.4, 30], [2.0, 26], [3.6, 32], [5.0, 22]]) { x.beginPath(); x.arc(300 + Math.cos(a) * r, 130 + Math.sin(a) * r, 4, 0, 7); x.fill(); }
+});
+const padTex = () => canvasTex(128, 192, (x, W, H) => {
+  const g = x.createLinearGradient(0, 0, 0, H * 0.6); g.addColorStop(0, '#8ac8f0'); g.addColorStop(1, '#e0f0f8'); x.fillStyle = g; x.fillRect(0, 0, W, H);
+  x.fillStyle = '#ffffff'; for (const [cx, cy, r] of [[24, 34, 12], [36, 30, 10], [100, 50, 9]]) { x.beginPath(); x.arc(cx, cy, r, 0, 7); x.fill(); }
+  x.fillStyle = '#c8c0b0'; x.fillRect(0, H * 0.62, W, H * 0.38); x.fillStyle = '#e8c040'; x.fillRect(0, H * 0.7, W, 4);
+  x.fillStyle = '#e8e4f2'; x.beginPath(); x.ellipse(70, H * 0.52, 40, 14, 0, 0, 7); x.fill(); x.fillStyle = '#4a6ab0'; x.fillRect(36, H * 0.52 - 2, 68, 4);
+  x.fillStyle = '#9fe0ff'; x.beginPath(); x.arc(70, H * 0.46, 12, Math.PI, 0); x.fill();
+});
+// the Esmers' ship as a model under glass (twelve years on: the ship that took LBA2's class to Zeelich flies the line now)
+function shipCase(k) {
+  const wood = MAT.wood('pale');
+  k.add(rbox(1.6, 0.8, 1.0, 0.04), wood, 0, 0.4, 0); k.add(rbox(1.7, 0.06, 1.1, 0.02), MAT.paint('#2f6a9a', 0.5), 0, 0.83, 0);
+  const hull = MAT.paint('#e8e4f2', 0.35), band = MAT.paint('#4a6ab0', 0.45);
+  k.add(sphere(0.3, 16, 10), hull, 0, 1.18, 0, 0, { sx: 1.9, sy: 0.55, sz: 1.0 });
+  k.add(torus(0.42, 0.03, 6, 24), band, 0, 1.18, 0, 0, { rx: Math.PI / 2, sx: 1.35 });
+  k.add(sphere(0.13, 12, 8), MAT.glow('#9fe0ff', '#5fc0e8', 0.7), 0.05, 1.3, 0, 0, { sy: 0.8 });
+  for (const sz of [-1, 1]) k.add(rbox(0.36, 0.03, 0.22, 0.01), band, -0.25, 1.12, sz * 0.36);
+  k.add(cyl(0.02, 0.02, 0.24, 6), MAT.steel(), 0, 0.98, 0);
+  k.add(rbox(1.5, 0.7, 0.9, 0.02), MAT.glass('#dff2ff', 0.18), 0, 1.21, 0);
+  for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) k.add(rbox(0.03, 0.7, 0.03, 0.005), MAT.brass(), sx * 0.75, 1.21, sz * 0.45);
+  k.add(plane(0.5, 0.14), MAT.map(K161.tSign('THE CLOUD', 'SINCE LBA2'), 0.6), 0, 0.55, 0.505);
+  return { hw: 0.85, hd: 0.55, top: 1.6 };
+}
+const K161 = { tSign: null };
+// an Esmer dome lamp on a brass bracket (faces +z)
+function wallDome(k) {
+  k.add(rbox(0.18, 0.3, 0.05, 0.02), MAT.brass(), 0, 0, 0.03); k.add(cyl(0.025, 0.025, 0.36, 6), MAT.brass(), 0, 0.05, 0.22, 0, { rx: Math.PI / 2 });
+  k.add(new THREE.SphereGeometry(0.24, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), MAT.paint('#2f6a9a', 0.4), 0, 0.05, 0.42);
+  k.add(new THREE.CircleGeometry(0.22, 16).rotateX(Math.PI / 2), MAT.glow('#fff4e0', '#ffe0a8', 1.2), 0, 0.045, 0.42);
+}
+// an Esmer dome lamp hanging from the ceiling on its cable
+function domeLamp(k, H, drop = 1.4) {
+  k.add(cyl(0.012, 0.012, drop, 4), MAT.steel(), 0, H - drop / 2, 0);
+  k.add(cyl(0.12, 0.12, 0.06, 10), MAT.brass(), 0, H - 0.03, 0);
+  k.add(new THREE.SphereGeometry(0.42, 18, 8, 0, Math.PI * 2, 0, Math.PI / 2), MAT.paint('#2f6a9a', 0.4), 0, H - drop - 0.02, 0);
+  k.add(new THREE.CircleGeometry(0.4, 18).rotateX(Math.PI / 2), MAT.glow('#fff4e0', '#ffe0a8', 1.1), 0, H - drop - 0.03, 0);
+}
+
+export function buildTerminal161(scene, physics, K) {
+  const B = new RoomBuilder(scene, physics, 'terminal', K.at.x, K.at.z);
+  const R = B.room, k = B.k, PC = K.pieces, TERMINAL = K.TERMINAL, P = TERMINAL161_PLAN;
+  const { W, D, H, LX, BZ, DOORX, GATEX, GATEZ, BRDZ, PX0, PX1, PZ1, PH, CX, CZ, KX, KZ } = P, RX = W / 2;
+  K161.tSign = PC.signTex;
+  R.view = 13; R.follow = 0.6; R.music = 'island';
+  const stone = M('tm_stone', () => { const t = TEX.stone('sand'), m = new THREE.MeshStandardMaterial({ map: t, color: '#f2e8d8', roughness: 0.9, emissive: '#ffffff', emissiveMap: t, emissiveIntensity: 0.25 }); m.userData.tile = 2; return m; });
+  const cap = MAT.stone('sand', 1.2), floor = MAT.tiles('#d8d2c4', '#c8c0b0', '#5a7a9a', false, 5), ORANGE = PC.ORANGE, BLUE = PC.BLUE;
+  B.shell({ floor, slab: MAT.rubble('grey'), body: stone, low: MAT.plaster('#f4efe2'), rail: BLUE(), cap, H, t: 0.5, dado: 1.1, rimH: 0.45, rimMat: cap, W, D,
+    rimGaps: [{ x: DOORX, w: 1.5 }],
+    back: [{ at: GATEX, w: 1.6, h: 2.5, y0: 0, kind: 'door', frame: BLUE() }] });
+  // the band of glass blocks under the back wall's cornice, pilasters dividing the long wall into bays
+  const blocks = MAT.map(PC.blocksTex(), 0.4, { emissive: '#ffffff', emissiveMap: PC.blocksTex(), emissiveIntensity: 0.55 });
+  k.add(plane(W - 1.0, 1.0), blocks, 0, H - 1.0, BZ + 0.03);
+  for (let x = LX + 0.5; x <= RX - 0.4; x += 3.75) { k.add(rbox(0.3, H - 0.4, 0.14, 0.05), cap, x, (H - 0.4) / 2, BZ + 0.07); k.add(rbox(0.42, 0.24, 0.22, 0.04), cap, x, 0.12, BZ + 0.1); }
+  // the left wall's bays too (a pilaster each side of the board)
+  for (const z of [BZ + 1.4, BRDZ - 2.6, BRDZ + 3.8]) { k.add(rbox(0.14, H - 0.4, 0.3, 0.05), cap, LX + 0.07, (H - 0.4) / 2, z); k.add(rbox(0.22, 0.24, 0.42, 0.04), cap, LX + 0.1, 0.12, z); }
+  // the door from the footbridge (the near wall's, cut away) with daylight, as terminal.js
+  for (const sx of [-1, 1]) { k.add(rbox(0.24, 0.66, 0.58, 0.04), BLUE(), DOORX + sx * 0.85, 0.33, D / 2 + 0.25); k.add(rbox(0.28, 0.1, 0.64, 0.045), cap, DOORX + sx * 0.86, 0.7, D / 2 + 0.25); }
+  k.add(rbox(1.5, 0.06, 0.56, 0.02), MAT.stone('sand', 1.0), DOORX, 0.02, D / 2 + 0.25);
+  k.add(rbox(1.7, 0.1, 0.5, 0.03), MAT.stone('sand', 1.0), DOORX, -0.06, D / 2 + 0.78);
+  const day = M('tm_dayTex', () => canvasTex(64, 128, (x, w, h) => {
+    const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, 'rgba(255,240,214,0)'); g.addColorStop(0.5, 'rgba(255,240,214,0.4)'); g.addColorStop(1, 'rgba(255,244,222,1)');
+    x.fillStyle = g; x.fillRect(0, 0, w, h); x.globalCompositeOperation = 'destination-in';
+    const s2 = x.createLinearGradient(0, 0, w, 0); s2.addColorStop(0, 'rgba(0,0,0,0)'); s2.addColorStop(0.18, 'rgba(0,0,0,1)'); s2.addColorStop(0.82, 'rgba(0,0,0,1)'); s2.addColorStop(1, 'rgba(0,0,0,0)');
+    x.fillStyle = s2; x.fillRect(0, 0, w, h);
+  }));
+  const dayM = (o) => M('tm_day' + o, () => new THREE.MeshBasicMaterial({ map: day, transparent: true, opacity: o, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
+  k.add(plane(1.4, 3.6), dayM(0.7), DOORX, 0.03, D / 2 - 1.8, 0, { rx: -Math.PI / 2 });
+  k.add(plane(1.5, 0.6), dayM(0.8), DOORX, 0.06, D / 2 + 0.25, 0, { rx: -Math.PI / 2 });
+  R.exits.push({ x: B.cx + DOORX, z: B.cz + D / 2 - 0.15, r: 0.8, to: 'terminal-out' });
+  R.exits.push({ x: B.cx + GATEX, z: B.cz + BZ + 0.45, r: 0.8, to: 'terminal-gate' });
+  R.spawn = { x: B.cx + DOORX, z: B.cz + D / 2 - 1.6, a: Math.PI };
+  R.entries = { gate: { x: B.cx + GATEX, z: B.cz + BZ + 1.6, a: 0 } };
+  // the gate: its security pillars, its sign, the pad beyond in the doorway (the ship waiting), daylight on the floor
+  for (const dx of [-1.15, 1.15]) B.put(GATEX + dx, GATEZ, Math.PI / 2, (kk) => PC.gatePillar(kk));
+  k.add(rbox(1.5, 0.45, 0.06, 0.02), BLUE(), GATEX, 2.8, BZ + 0.04); k.add(plane(1.3, 0.36), MAT.map(PC.signTex('GATE · PAD 1'), 0.6, { emissive: '#ffffff', emissiveMap: PC.signTex('GATE · PAD 1'), emissiveIntensity: 0.3 }), GATEX, 2.8, BZ + 0.075);
+  k.add(plane(1.8, 2.6), M('d161v_pad', () => new THREE.MeshBasicMaterial({ map: padTex(), toneMapped: false })), GATEX, 1.3, BZ - 0.7);
+  k.add(plane(1.3, 2.4), dayM(0.45), GATEX, 0.03, BZ + 1.2, 0, { rx: -Math.PI / 2 });
+
+  // ---- the ticket counter on its platform in the back right: two steps up, the counter across its front
+  k.add(rbox(PX1 - PX0, PH, PZ1 - BZ - 0.3, 0.03), cap, (PX0 + PX1) / 2, PH / 2, (BZ + 0.3 + PZ1) / 2);
+  k.add(rbox(PX1 - PX0 - 0.1, 0.02, PZ1 - BZ - 0.4, 0.01), MAT.tiles('#c8c0b0', '#b8b0a0', '#5a7a9a', true, 4), (PX0 + PX1) / 2, PH + 0.005, (BZ + 0.3 + PZ1) / 2);
+  B.col((PX0 + PX1) / 2, (BZ + 0.3 + PZ1) / 2, (PX1 - PX0) / 2 + 0.06, (PZ1 - BZ - 0.3) / 2 + 0.06, PH);
+  k.add(rbox(PX1 - PX0, PH / 2, 0.5, 0.02), cap, (PX0 + PX1) / 2, PH / 4, PZ1 + 0.25);
+  B.col((PX0 + PX1) / 2, PZ1 + 0.25, (PX1 - PX0) / 2 + 0.06, 0.31, PH / 2);
+  k.at(CX, PH, CZ, 0, () => counter(k, { w: P.counterW, d: P.counterD, h: 1.08, pal: 'pale', top: MAT.steel() }));
+  B.col(CX, CZ, P.counterW / 2, 0.33, PH + 1.1, { noStand: true });
+  k.add(rbox(P.counterW + 0.04, 0.12, 0.08, 0.02), ORANGE(), CX, PH + 0.6, CZ + 0.33);
+  k.add(rbox(0.36, 0.22, 0.3, 0.04), MAT.paint('#3a3a40', 0.4), P.printer.x, PH + 1.19, P.printer.z);
+  k.add(plane(0.2, 0.12), MAT.glow('#9fe0ff', '#5fc0e8', 0.8), P.printer.x, PH + 1.25, P.printer.z + 0.155);
+  for (let i = 0; i < 4; i++) k.add(rbox(0.16, 0.01, 0.08, 0.003), MAT.paint(['#f2ead6', '#e8d8a8'][i % 2], 0.7), CX + 0.4 + (i % 2) * 0.02, PH + 1.09 + i * 0.01, CZ + 0.05);
+  for (const dx of [-2.6, 1.4]) { k.add(cyl(0.07, 0.09, 0.1, 10), MAT.brass(), CX + dx, PH + 1.13, CZ); k.add(new THREE.SphereGeometry(0.1, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), MAT.glow('#ffe8c8', '#e8a060', 0.8), CX + dx, PH + 1.18, CZ); }
+  k.add(rbox(P.cabinet.w, 1.3, P.cabinet.d, 0.04), MAT.wood('pale'), P.cabinet.x, PH + 0.65, P.cabinet.z);
+  k.add(rbox(P.cabinet.w, 1.3, P.cabinet.d, 0.04), MAT.wood('pale'), P.cabinet.x - 4.0, PH + 0.65, P.cabinet.z);
+  B.col(P.cabinet.x, P.cabinet.z, P.cabinet.w / 2, P.cabinet.d / 2, PH + 1.3, { noStand: true }); B.col(P.cabinet.x - 4.0, P.cabinet.z, P.cabinet.w / 2, P.cabinet.d / 2, PH + 1.3, { noStand: true });
+  for (const dx of [-2.0, 2.0]) {
+    for (const s of [-0.5, 0.5]) k.add(cyl(0.012, 0.012, 1.4, 4), MAT.steel(), CX + dx + s, H - 0.7, CZ + 0.1);
+    k.add(plane(1.4, 0.44), MAT.map(PC.signTex('TICKETS', dx < 0 ? 'CITADEL SPACEPORT' : 'TO ZEELICH'), 0.6, { side: THREE.DoubleSide }), CX + dx, H - 1.6, CZ + 0.1);
+  }
+  B.put(P.scale.x, P.scale.z, 0, (kk) => PC.luggageScale(kk));
+  for (const x of [PX0 + 0.15, PX1 - 0.15]) { k.add(cyl(0.05, 0.06, 1.0, 8), BLUE(), x, PH + 0.5, PZ1 - 0.15); k.add(sphere(0.16, 12, 8), MAT.glow('#fff4d8', '#ffd890', 1.0), x, PH + 1.12, PZ1 - 0.15); }
+  for (const x of [PX0 + 0.6, PX1 - 0.7]) B.put(x, BZ + 0.9, 0, (kk) => PC.fountainPlant(kk), { y: PH });
+
+  // ---- the departures board on the left wall, a lamp over it; the GROUNDED notice beside it; the routes map
+  k.add(rbox(0.14, 2.2, 4.4, 0.03), MAT.paint('#2a2e36', 0.4), LX + 0.08, 2.6, BRDZ);
+  k.add(plane(4.2, 2.0), MAT.map(PC.boardTex(), 0.7, { emissive: '#ffffff', emissiveMap: PC.boardTex(), emissiveIntensity: 0.35 }), LX + 0.16, 2.6, BRDZ, Math.PI / 2);
+  for (const dz of [-1.2, 1.2]) { k.add(cyl(0.025, 0.025, 0.6, 6), MAT.steel(), LX + 0.35, 4.05, BRDZ + dz, 0, { rz: Math.PI / 2 }); k.add(cyl(0.16, 0.26, 0.22, 12, true), MAT.steel(), LX + 0.62, 3.95, BRDZ + dz, 0, { rz: -0.9 }); }
+  const notice = k.mesh(plane(0.62, 0.78), MAT.map(PC.noticeTex(), 0.8), P.notice.x, 1.75, P.notice.z, Math.PI / 2);
+  const sheet = k.mesh(plane(0.3, 0.45), MAT.map(PC.listSheetTex(), 0.8), GATEX + 1.15, 1.4, GATEZ + 0.222, 0);
+  sheet.visible = false;
+  const noticeMat = { grounded: notice.material, list: null };
+  k.add(rbox(1.7, 1.2, 0.06, 0.02), MAT.brass(), 0.9, 2.6, BZ + 0.04); k.add(plane(1.6, 1.07), MAT.map(routesTex(), 0.6, { emissive: '#ffffff', emissiveMap: routesTex(), emissiveIntensity: 0.25 }), 0.9, 2.6, BZ + 0.075);
+
+  // ---- the waiting seats: three rows of five facing the board, planters at their ends; a luggage trolley
+  const seats = [];
+  for (const x of P.ROWS) {
+    B.put(x, P.ROWZ, -Math.PI / 2, (kk) => PC.seatRow(kk, P.ROWN));
+    for (let i = 0; i < P.ROWN; i++) seats.push({ x: B.cx + x - 0.3, z: B.cz + P.ROWZ - 0.6 * (P.ROWN - 1) / 2 + i * 0.6, a: -Math.PI / 2 });
+  }
+  for (const [x, z] of P.plants) B.put(x, z, 0, (kk) => PC.fountainPlant(kk));
+  B.put(P.trolley.x, P.trolley.z, P.trolley.ry, (kk) => luggageTrolley(kk, { seed: 4, load: 3 }));
+  B.put(-13.4, 6.0, -0.4, (kk) => luggageTrolley(kk, { seed: 7, load: 2 }));
+  k.at(RX - 0.6, 0, D / 2 - 0.6, 0, () => pottedPlant(k, { kind: 'spiky', s: 1.3, potColor: '#2f6a9a' }));
+  B.ccol(RX - 0.6, D / 2 - 0.6, 0.35, 1.0);
+  // (twelve years on: the ship's model under glass in the middle of the hall; the Project's heat box by the seats)
+  B.put(0.0, -3.0, 0, (kk) => shipCase(kk));
+  B.put(-4.6, 2.2, -Math.PI / 2, (kk) => heatBox(kk));
+
+  // ---- the café corner on the back wall: a counter with the coffee machine, stools, a round table before it
+  k.at(KX, 0, KZ, 0, () => counter(k, { w: P.cafeW, d: 0.6, h: 1.02, pal: 'pale', top: MAT.paint('#d8682a', 0.4) }));
+  B.col(KX, KZ, P.cafeW / 2, 0.32, 1.05, { noStand: true });
+  k.add(rbox(0.4, 0.5, 0.36, 0.05), MAT.steel(), P.machine.x, 1.27, P.machine.z - 0.05);
+  k.add(cyl(0.03, 0.03, 0.12, 6), MAT.brass(), P.machine.x, 1.08, P.machine.z + 0.16, 0, { rx: Math.PI / 2 });
+  [-0.2, 0.15, 0.5].forEach((dx, i) => jar(k, KX + dx, 1.03, KZ, 'jar', ['#f2ead6', '#2f8a9a', '#c84a7a'][i], 0.7));
+  k.add(rbox(P.shelf.w, 0.04, 0.26, 0.01), MAT.wood('pale'), P.shelf.x, 1.7, P.shelf.z); for (let i = 0; i < 5; i++) jar(k, P.shelf.x - 0.7 + i * 0.35, 1.72, P.shelf.z, 'bottle', ['#2f8a9a', '#c8a050', '#7a3a2a'][i % 3], 0.8);
+  k.add(rbox(1.3, 0.45, 0.06, 0.02), MAT.paint('#d8682a', 0.45), KX, 2.4, BZ + 0.04); k.add(plane(1.2, 0.35), MAT.map(PC.signTex('CAFÉ'), 0.6), KX, 2.4, BZ + 0.075);
+  for (const s of P.stools) B.put(s.x, s.z, 0, (kk) => { kk.add(cyl(0.18, 0.18, 0.06, 12), ORANGE(), 0, 0.72, 0); kk.add(cyl(0.035, 0.035, 0.7, 6), MAT.steel(), 0, 0.35, 0); kk.add(cyl(0.18, 0.2, 0.03, 12), MAT.steel(), 0, 0.015, 0); return { r: 0.2, top: 0.78 }; });
+  B.put(P.table.x, P.table.z, 0, (kk) => table(kk, { w: 0.8, h: 0.76, round: true, pal: 'pale' }));
+  for (const c of P.chairs) B.put(c.x, c.z, c.a, (kk) => chair(kk, { pal: 'pale', cushion: '#d8682a' }));
+
+  // ---- the hall's dome lamps on their cables, the light
+  // (Esmer dome lamps on brass brackets on the back wall's pilasters and the left wall's; hanging ones read as standing
+  //  on the floor from this camera)
+  for (let x = LX + 0.5; x <= RX - 0.4; x += 3.75) if (Math.abs(x - GATEX) > 1.6) k.at(x, 3.3, BZ + 0.14, 0, () => wallDome(k));
+  for (const z of [BZ + 1.4, BRDZ + 3.8]) k.at(LX + 0.14, 3.3, z, Math.PI / 2, () => wallDome(k));
+  // a second island of seats back to back in the front of the hall, planters at its ends; a welcome stand by the door
+  for (const [z, ry] of [[3.3, Math.PI], [4.5, 0]]) B.put(1.0, z, ry, (kk) => PC.seatRow(kk, 5));
+  for (const x of [-1.2, 3.2]) B.put(x, 3.9, 0, (kk) => PC.fountainPlant(kk));
+  B.put(DOORX + 2.4, D / 2 - 2.0, -0.5, (kk) => { kk.add(rbox(0.5, 0.06, 0.4, 0.02), MAT.steel(), 0, 0.03, 0); kk.add(cyl(0.03, 0.03, 1.3, 6), MAT.steel(), 0, 0.68, 0);
+    kk.add(rbox(1.0, 0.7, 0.05, 0.02), BLUE(), 0, 1.6, 0); kk.add(plane(0.92, 0.6), MAT.map(PC.signTex('WELCOME', 'CITADEL SPACEPORT'), 0.6), 0, 1.6, 0.03); return { r: 0.3, top: 1.95 }; });
+  B.light('#fff0d8', 6, 16, -10.0, 4.2, 0.5); B.light('#fff0d8', 5.5, 16, 0.0, 4.2, 0.5); B.light('#fff0d8', 5, 14, CX, 4.0, BZ + 2.5);
+  B.light('#bfe6ff', 3, 14, -8, H - 1, BZ + 1); B.light('#bfe6ff', 3, 14, 8, H - 1, BZ + 1); B.light('#ffd8a0', 2.5, 7, KX, 2.4, KZ + 1); B.light('#fff0d8', 4, 14, 8.0, 3.6, 4.0);
+
+  Object.assign(TERMINAL, {
+    door: { x: B.cx + DOORX, z: B.cz + D / 2 - 0.15 },
+    gate: { x: B.cx + GATEX, z: B.cz + BZ + 0.45 },
+    counter: { x: B.cx + CX, z: B.cz + CZ + 0.85, r: 1.0 },
+    board: { x: B.cx + LX + 1.8, z: B.cz + BRDZ, r: 1.2 },
+    seats,
+    npcSpots: Object.fromEntries(['clerk', 'guard', 'cafe'].map((n) => [n, { x: B.cx + P[n].x, z: B.cz + P[n].z, a: P[n].a }])),
+    notice: {
+      setKind(kind) {
+        if (kind === 'list') notice.material = (noticeMat.list ||= MAT.map(PC.listNoticeTex(), 0.8));
+        else if (kind) notice.material = noticeMat.grounded;
+        notice.visible = !!kind; sheet.visible = kind === 'list'; this._kind = kind || null;
+      },
+      setVisible(b) { this.setKind(b ? 'grounded' : null); },
+      get visible() { return notice.visible && this._kind === 'grounded'; },
+      get kind() { return notice.visible ? this._kind : null; },
+      _kind: 'grounded',
+    },
+  });
+  R.npcSpots = TERMINAL.npcSpots;
+  return { terminal: B.finish() };
+}
 
 // the lobby's floors and its people's stops (its own frame): islandlife.js OTRHOTEL_ROOM takes them (relayRoom)
 export const HOTEL161_LIFE = {
