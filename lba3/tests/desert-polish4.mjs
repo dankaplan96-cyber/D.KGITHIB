@@ -137,7 +137,7 @@ check('C2 outside the cemetery\'s north wall: walked along it, up the dune and b
 const pr = await ev(() => { const G = game, out = {};
   out.enter = P.enter('schoolpractice').r; out.room = G.room?.id; for (let i = 0; i < 30; i++) G.step(0.1); P.settle();
   const n = G.npcs.find((q) => q.def.id === 'pl_pupil'); out.pupil = n ? { present: !!n.present, noTalk: !!n.def.noTalk, at: [+(n.pos.x - G.room.center.x).toFixed(1), +(n.pos.z - G.room.center.z).toFixed(1)], room: n.def.room } : null;
-  const c0 = G.room.center, k = window.__dp4.said.length; const T = G.room.practice?.tally || { x: c0.x - 4.3, z: c0.z - 0.6 }; const r = P.use(T.x, T.z, { near: 0.7, match: 1.5 });   // (ROOMS-161: the tallies' own spot) P.settle(); out.tally = window.__dp4.said.slice(k).join(' | ');
+  const c0 = G.room.center, k = window.__dp4.said.length; const T = G.room.practice?.tally || { x: c0.x - 4.3, z: c0.z - 0.6 }; const r = P.use(T.x, T.z, { near: 0.7, match: 1.5 }); P.settle(); out.tally = window.__dp4.said.slice(k).join(' | ');   // (ROOMS-161: the tallies' own spot)
   out.foyer = P.enter('schoolfoyer').r; out.out = P.enter('desert').r; out.back = G.room?.id;   // (the practice room opens on the foyer)
   return out; });
 console.log('INFO C3', JSON.stringify(pr));

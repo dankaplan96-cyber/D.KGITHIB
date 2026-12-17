@@ -116,14 +116,14 @@ for (const [label, key, extra] of STATES) {
       const floors = RL.ROOMS[room].floors.map((f) => ({ x0: f.x0 + c.x, x1: f.x1 + c.x, z0: f.z0 + c.z, z1: f.z1 + c.z, y: f.y }));
       const here = people(room).filter((r) => r.present && !r.away).map((r) => r.def.id);
       const a = auditSettled(room, floors);   // (one who has just arrived at a stop is still turning to it: auditSettled)
-      const spot = Object.values(R.npcSpots || {})[0];
+      const spot = Object.values(R.npcSpots || {})[0], spots = Object.fromEntries(Object.entries(R.npcSpots || {}).map(([k, v]) => [k, [+(v.x - c.x).toFixed(2), +(v.z - c.z).toFixed(2)]]));
       const keeper = people(room)[0];
-      return { here, audit: a, spot: spot ? { x: +(spot.x - c.x).toFixed(2), z: +(spot.z - c.z).toFixed(2) } : null, keeperStop0: keeper ? { x: +(keeper.stops[0].x - c.x).toFixed(2), z: +(keeper.stops[0].z - c.z).toFixed(2) } : null, logs: Object.fromEntries(people(room).map((q) => [q.def.id, q.log.filter((l) => / at |seated|chat over/.test(l)).length])) }; }, [room]);
+      return { here, spots, audit: a, spot: spot ? { x: +(spot.x - c.x).toFixed(2), z: +(spot.z - c.z).toFixed(2) } : null, keeperStop0: keeper ? { x: +(keeper.stops[0].x - c.x).toFixed(2), z: +(keeper.stops[0].z - c.z).toFixed(2) } : null, logs: Object.fromEntries(people(room).map((q) => [q.def.id, q.log.filter((l) => / at |seated|chat over/.test(l)).length])) }; }, [room]);
     const want = key === 'evacuation' ? roomInfo[room].stays : roomInfo[room].ids;
     check(`${label}, ${room}: the right people are there (${want.join(', ') || 'nobody'}) [${r.enter}]`, JSON.stringify([...live.here].sort()) === JSON.stringify([...want].sort()) && (r.room === room || !walkIn), { want, here: live.here, ...r });
     const bad = live.audit.filter((q) => q.bad.length);
     check(`${label}, ${room}: each stands on the room's floor, off the walls and the furniture, and faces sensibly`, bad.length === 0, { bad, all: live.audit });
-    if (key === 'project') check(`${room}: the keeper's round starts at the room's spot for them (R.npcSpots)`, live.spot && live.keeperStop0 && Math.hypot(live.spot.x - live.keeperStop0.x, live.spot.z - live.keeperStop0.z) < 0.1, live);
+    if (key === 'project') check(`${room}: the keeper's round starts at the room's spot for them (R.npcSpots)`, live.spot && live.keeperStop0 && Math.hypot(live.spot.x - live.keeperStop0.x, live.spot.z - live.keeperStop0.z) < 0.1, { spot: live.spot, keeperStop0: live.keeperStop0, spots: live.spots, here: live.here });
     for (const [id, n] of Object.entries(live.logs)) visits[id] = (visits[id] || 0) + n;
     if (walkIn && key === 'project') await shot(room);   // (the room with its people, the hero by the door)
     if (walkIn) {

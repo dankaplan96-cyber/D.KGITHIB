@@ -103,7 +103,7 @@ const w3 = await ev(() => { const G = game, out = {};
   return out; });
 console.log('INFO step 3 walk', JSON.stringify(w3));
 check('3b walked from the research post to the park\'s gate (arrived) and the kiosk read: closed by order of the Project, tours', w3.toGate.r === 'arrived' && /TOURS|CLOSED/i.test(w3.kiosk.said), { toGate: w3.toGate, kiosk: w3.kiosk });
-check('3c through the park\'s gate, into the well\'s pen and to the well: arrived each time; the well read as boarded, chained and unsafe (no descent); out again', w3.through.r === 'arrived' && w3.pen.every((q) => q.r === 'arrived') && /NO DESCENT/.test(w3.well.said) && w3.back.every((q) => q.r === 'arrived'), w3);
+check('3c through the park\'s gate, into the well\'s pen and to the well: arrived each time; the well read: in chapter 4 open (ROOMS-161, the owner 17.12: the planks pried off, a rope ladder down; ?rooms161=old boarded, no descent); out again', w3.through.r === 'arrived' && w3.pen.every((q) => q.r === 'arrived') && (/rooms161=old\b/.test(process.env.QUERY || '') ? /NO DESCENT/ : /rope ladder/).test(w3.well.said) && w3.back.every((q) => q.r === 'arrived'), w3);
 const tg = await ev(() => { const out = {}; dp.place(36, 21.5, 1.21); out.gate = dp.go(46.5, 25.3); out.past = dp.go(50, 27); return out; });
 check('3d the old southern gate is the track\'s gate to the dig: walked through it, no kiosk in the way', tg.gate.r === 'arrived' && tg.past.r === 'arrived', tg);
 // (each Kesh phase as story/desertlife.js keyFor picks the line: its phase() stubbed for the probe, then restored)
