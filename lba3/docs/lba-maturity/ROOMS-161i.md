@@ -62,8 +62,10 @@ runs only those rooms.
   the second desk), explorer (the lounge's second armchair; liftbelow.js stands someone beside it), manicurist (by a
   marble table on the left strip); the clerk's and the guest's rounds (islandlife.js, moved with the plan); Johnny's deck
   chair (`HOTEL.deckChair`, the front one); the door's place outside.
-- Weak: the palms are the small leafy pot plant on a brass urn (not tall palms); the plaza door is a dark opening with
-  daylight, as the old one; the lounge's lamp blocks are the old room's.
+- Polish (coordinator, 17.12): the plaza door is dressed (cream pilasters with gold caps, a gold lintel with the lit sign
+  THE PLAZA, a lamp each side, the sunny plaza painted in the opening); the old room's lamp blocks are now standard lamps
+  (a marble foot, a fluted brass column, a pleated shade lit from inside).
+- Weak: the palms are the small leafy pot plant on a brass urn (not tall palms).
 
 ## otrbar: Kingo's harbour bar (LBA2 scene 136)
 
@@ -99,5 +101,9 @@ runs only those rooms.
   `.setCurtain` (drawn, or gathered at the posts once the winch is freed: WAVE6 H-16), `.npcSpots` (boss, performer,
   bouncers either side of the back door, regulars by the bar and in a middle booth), `R.ballTargets`; the keeper's and
   the boss's rounds (islandlife.js, moved with the plan); the door's place outside (the harbour house).
-- Weak: the floor between the booths and the round tables is still wide; the bar's sign is the old room's; the back
-  door is a dark opening.
+- Polish (coordinator, 17.12): a dance floor in front of the stage (honey and dark parquet, a gold star at its heart,
+  a brass edge, a glitter ball on a chain; the stage's stair comes down onto it), two more round tables where the booths
+  end; the staff door is a shut panelled green leaf with a brass plate, dark jambs, a lintel with the lit sign STAFF ONLY
+  and a lamp each side; the harbour door is dressed the same way with THE HARBOUR over it and the quay painted in the
+  opening.
+- Weak: the bar's name on the back wall is the old room's.

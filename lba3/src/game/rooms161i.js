@@ -147,14 +147,51 @@ function palm(k, gold, s = 1.6) {
   k.at(0, 0.08 + 0.1 * s / 1.6, 0, 0, () => pottedPlant(k, { kind: 'leafy', s: s * 0.8, potColor: '#c89a4a' }));
   return { r: 0.3 * s / 1.6 + 0.05, top: 1.2 * s / 1.6 + 0.3 };
 }
-// a lamp on a pedestal block (LBA2's): the dark block with a brass cap, a stem and three white bowls
-function lampBlock(k, dark, gold, tier) {
-  k.add(rbox(0.8, 0.8, 0.8, 0.04), dark, 0, 0.4, 0);
-  k.add(rbox(0.88, 0.06, 0.88, 0.02), gold, 0, 0.82, 0);
-  k.add(rbox(0.86, 0.08, 0.86, 0.02), MAT.paint(HT.deep, 0.5), 0, 0.04, 0);
-  k.at(0, 0.85, 0, 0, () => tier(k, 0.5));
-  return { hw: 0.42, hd: 0.42, top: 1.4 };
+// a standard lamp (ROOMS-161i: in place of the old room's lamp blocks): a marble foot, a fluted brass column with
+// collars, a pleated cream shade lit from inside, a brass finial
+function floorLamp(k, dark, gold) {
+  k.add(cyl(0.26, 0.3, 0.08, 18), MAT.paint(HT.deep, 0.5), 0, 0.04, 0);
+  k.add(lathe([[0.001, 0], [0.22, 0], [0.22, 0.04], [0.12, 0.1], [0.06, 0.14], [0.001, 0.14]], 18), MAT.paint('#e8e0d2', 0.35), 0, 0.08, 0);
+  k.add(cyl(0.035, 0.045, 1.5, 10), gold, 0, 0.95, 0);
+  for (const y of [0.3, 0.9, 1.6]) k.add(cyl(0.06, 0.06, 0.05, 12), gold, 0, y, 0);
+  const shade = M('h161_shade', () => new THREE.MeshStandardMaterial({ color: '#f4e6c8', emissive: '#ffd890', emissiveIntensity: 0.55, roughness: 0.8, side: THREE.DoubleSide }));
+  const sh = [];
+  for (let i = 0; i <= 16; i++) { const a = i / 16; sh.push([0.34 - a * 0.16 + ((i % 2) ? 0.012 : 0), a * 0.36]); }
+  k.add(lathe(sh, 24), shade, 0, 1.58, 0);
+  k.add(torus(0.34, 0.012, 6, 24), gold, 0, 1.58, 0, 0, { rx: Math.PI / 2 });
+  k.add(torus(0.18, 0.01, 6, 20), gold, 0, 1.94, 0, 0, { rx: Math.PI / 2 });
+  k.add(sphere(0.035, 8, 6), gold, 0, 2.0, 0);
+  return { r: 0.3, top: 2.0 };
 }
+// a doorway's dressing (ROOMS-161i: the doors were dark holes): pilasters either side with their caps, a lintel with a
+// lit sign over it, a lamp each side, and a painted view of what lies outside in the opening
+function dressDoor(B, k, { x, z, ry = Math.PI / 2, w, h, frame, pil, sign, view, lamp = '#ffe2a8' }) {
+  k.at(x, 0, z, ry, () => {
+    for (const sx of [-1, 1]) {
+      k.add(rbox(0.34, h + 0.1, 0.16, 0.03), pil, sx * (w / 2 + 0.28), (h + 0.1) / 2, 0.1);
+      k.add(rbox(0.44, 0.12, 0.22, 0.03), frame, sx * (w / 2 + 0.28), h + 0.16, 0.1);
+      k.add(rbox(0.44, 0.14, 0.22, 0.03), frame, sx * (w / 2 + 0.28), 0.07, 0.1);
+      k.add(rbox(0.1, 0.26, 0.06, 0.02), frame, sx * (w / 2 + 0.28), h - 0.4, 0.21);
+      k.add(sphere(0.12, 12, 8), MAT.glow('#fff4e0', lamp, 1.1), sx * (w / 2 + 0.28), h - 0.18, 0.3);
+    }
+    k.add(rbox(w + 1.2, 0.14, 0.26, 0.03), frame, 0, h + 0.29, 0.12);
+    if (sign) { k.add(rbox(Math.min(w + 0.4, 2.4), 0.5, 0.08, 0.03), frame, 0, h + 0.64, 0.1); k.add(plane(Math.min(w + 0.2, 2.2), 0.38), MAT.map(sign, 0.6, { emissive: '#ffffff', emissiveMap: sign, emissiveIntensity: 0.55 }), 0, h + 0.64, 0.145); }
+    if (view) k.add(plane(w + 0.2, h + 0.1), M('d161v_' + view.id, () => new THREE.MeshBasicMaterial({ map: view.tex(), toneMapped: false })), 0, (h + 0.1) / 2, -0.75);
+  });
+  const c = Math.cos(ry), s = Math.sin(ry), side = Math.abs(s) > 0.5;
+  for (const sx of [-1, 1]) { const lx = sx * (w / 2 + 0.28), lz = 0.12; B.col(x + lx * c + lz * s, z - lx * s + lz * c, side ? 0.1 : 0.2, side ? 0.2 : 0.1, h + 0.3, { noStand: true }); }
+}
+// the view through a door: sky, white Zeelich houses, a palm, the paving in sun
+const plazaTex = (sea) => () => canvasTex(128, 192, (x, W, H) => {
+  const g = x.createLinearGradient(0, 0, 0, H * 0.6); g.addColorStop(0, '#7ec4ec'); g.addColorStop(1, '#d8eef8'); x.fillStyle = g; x.fillRect(0, 0, W, H);
+  x.fillStyle = '#ffffff'; for (const [cx, cy, r] of [[30, 30, 14], [44, 26, 12], [96, 44, 10]]) { x.beginPath(); x.arc(cx, cy, r, 0, 7); x.fill(); }
+  if (sea) { x.fillStyle = '#3a8ab8'; x.fillRect(0, H * 0.5, W, H * 0.2); x.fillStyle = '#b07a40'; x.fillRect(0, H * 0.62, W, 6); x.fillStyle = '#f4f0e8'; x.fillRect(70, H * 0.38, 40, 32); x.fillStyle = '#e0703a'; x.beginPath(); x.moveTo(66, H * 0.38); x.lineTo(90, H * 0.3); x.lineTo(114, H * 0.38); x.fill(); }
+  else { x.fillStyle = '#f2ece0'; x.fillRect(0, H * 0.34, 50, H * 0.4); x.fillRect(82, H * 0.3, 46, H * 0.44); x.fillStyle = '#c87a4a'; x.fillRect(0, H * 0.32, 52, 8); x.fillRect(80, H * 0.28, 48, 8);
+    x.fillStyle = '#3a6a8a'; for (const wx of [12, 30, 94, 112]) x.fillRect(wx, H * 0.42, 10, 16);
+    x.fillStyle = '#7a5a3a'; x.fillRect(62, H * 0.36, 5, H * 0.38); x.fillStyle = '#3a8a4a'; for (let i = 0; i < 6; i++) { x.beginPath(); x.ellipse(64 + Math.cos(i) * 14, H * 0.35 + Math.sin(i * 2) * 4, 16, 5, i * 0.6, 0, 7); x.fill(); } }
+  x.fillStyle = '#e8d4b0'; x.fillRect(0, H * 0.72, W, H * 0.28); x.strokeStyle = 'rgba(160,120,80,0.5)'; for (let i = 0; i < 8; i++) { x.beginPath(); x.moveTo(0, H * 0.72 + i * 8); x.lineTo(W, H * 0.72 + i * 8); x.stroke(); }
+});
+const signTex = (text, bg, fg) => canvasTex(256, 48, (x, W, H) => { x.fillStyle = bg; x.fillRect(0, 0, W, H); x.fillStyle = fg; x.font = 'bold 26px serif'; x.textAlign = 'center'; x.fillText(text, W / 2, 33); });
 // the porters' trolley by the door, with guests' cases (twelve years on: Twinsun's guests, Citadel's labels on them)
 function trolley(k, gold, label) {
   k.add(rbox(1.3, 0.05, 0.7, 0.02), MAT.paint('#3a2a20', 0.5), 0, 0.3, 0);
@@ -307,7 +344,7 @@ export function buildHotel161(scene, physics, K) {
   k.at(0, 0, CZ + 1.0, 0, () => rug(k, 9.0, 4.4, ['#7a2a2a', '#c89a4a', '#2a5a62', '#e8d4b0', '#3a1414'], 3));
   CH.forEach((x, i) => B.put(x, CZ, [0.2, -0.08, 0.08, -0.2][i], (kk) => PC.armchair(kk)));
   for (const x of [-2.0, 2.0]) B.put(x, CZ + 1.6, 0, (kk) => lowTable(kk, 1.2, 0.7, gold));
-  for (const [x, z] of [[-5.2, CZ], [5.2, CZ], [0.0, CZ - 2.6]]) B.put(x, z, 0, (kk) => lampBlock(kk, dark, gold, PC.tierLamp));
+  for (const [x, z] of [[-5.2, CZ], [5.2, CZ], [0.0, CZ - 2.6]]) B.put(x, z, 0, (kk) => floorLamp(kk, dark, gold));
   B.put(12.4, -2.0, 0, (kk) => banquette(kk, cream, gold, dark));
   k.add(cyl(1.08, 1.08, 0.02, 24), MAT.flat('#4a3220', 1), 12.4, 1.215, -2.0);
   for (const [dx, dz, s] of [[0, 0, 2.3], [0.55, 0.35, 1.5], [-0.5, 0.4, 1.6], [0.1, -0.6, 1.5]]) k.at(12.4 + dx, 1.1, -2.0 + dz, 0, () => pottedPlant(k, { kind: dx ? 'leafy' : 'spiky', s, potColor: '#16323a' }));
@@ -321,7 +358,7 @@ export function buildHotel161(scene, physics, K) {
     k.add(lathe([[0.001, 0], [0.5, 0], [0.46, 0.14], [0.3, 0.3], [0.001, 0.36]], 18), MAT.paint('#3f8a8e', 0.4), fx, 1.2, fz);
     k.add(sphere(0.13, 12, 8), MAT.glow('#e0f8ff', '#9fe0ff', 1.0), fx, 1.62, fz);
     B.ccol(fx, fz, r0 + 0.2, 0.6, { noStand: true }); }
-  for (const [x, z] of [[-1.6, 3.4], [-10.8, 6.9]]) B.put(x, z, 0, (kk) => lampBlock(kk, dark, gold, PC.tierLamp));
+  for (const [x, z] of [[-3.0, 3.0], [-10.8, 6.9]]) B.put(x, z, 0, (kk) => floorLamp(kk, dark, gold));
   // the way in: a runner from the door, the timetable on its stand, the porters' second trolley, two palms by the door
   k.at(-14.2, 0, DOORZ, Math.PI / 2, () => rug(k, 2.2, 6.8, ['#2a5a62', '#c89a4a', '#7a2a2a', '#e8d4b0', '#16323a'], 5));
   { const x = -14.4, z = DOORZ - 2.6;
@@ -357,7 +394,7 @@ export function buildHotel161(scene, physics, K) {
   B.put(5.0, PZ0 - 0.5, 0, (kk) => heatBox(kk));
   // palms and a lamp along the pool's back kerb; two armchairs looking at the water from the middle of the room
   for (const x of [8.8, 14.6]) B.put(x, PZ0 - 0.6, 0, (kk) => palm(kk, gold, 1.6));
-  B.put(11.7, PZ0 - 0.7, 0, (kk) => lampBlock(kk, dark, gold, PC.tierLamp));
+  B.put(11.7, PZ0 - 0.7, 0, (kk) => floorLamp(kk, dark, gold));
   for (const z of [9.0, 12.0]) B.put(-0.6, z, Math.PI / 2 + (z < 10 ? 0.25 : -0.25), (kk) => PC.armchair(kk));
   B.put(-0.4, 10.5, 0, (kk) => lowTable(kk, 0.7, 0.7, gold));
   // daylight in the plaza door (warm, fading up and to the sides)
@@ -367,6 +404,9 @@ export function buildHotel161(scene, physics, K) {
       const s2 = x.createLinearGradient(0, 0, w, 0); s2.addColorStop(0, 'rgba(0,0,0,0)'); s2.addColorStop(0.18, 'rgba(0,0,0,1)'); s2.addColorStop(0.82, 'rgba(0,0,0,1)'); s2.addColorStop(1, 'rgba(0,0,0,0)');
       x.fillStyle = s2; x.fillRect(0, 0, w, h); }), transparent: true, opacity: 0.6, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
     k.add(plane(1.9, 3.1), day, LX - t - 0.05, 1.55, DOORZ, Math.PI / 2); }
+  // the plaza door dressed: cream pilasters with gold caps, a gold lintel with the lit PLAZA sign, a lamp each side,
+  // the plaza in sun beyond
+  dressDoor(B, k, { x: LX, z: DOORZ, w: 2.0, h: 3.2, frame: gold, pil: MAT.paint(HT.cream, 0.45), sign: signTex('THE PLAZA', HT.deep, HT.gold), view: { id: 'plaza', tex: plazaTex(false) } });
 
   // ---- light: warm over the strips and the lounge, cool over the pool, the way in
   B.light('#fff0d8', 6, 20, -6.0, 5.4, -11.0); B.light('#fff0d8', 5.5, 18, 8.0, 5.4, -11.0); B.light('#ffe8c8', 5, 18, -12.5, 4.6, -2.0);
@@ -422,6 +462,7 @@ export function buildBar161(scene, physics, K) {
     left: [{ kind: 'door', at: DOORZ, w: 1.8, h: 2.8, y0: 0, frame: WOOD, sill: cap }, ...WINS.map(([z, y0]) => ({ kind: 'window', at: z, w: 1.4, h: 1.3, y0, frame: WOOD, sill: cap, mullion: WOOD, glass }))] });
   R.exits.push({ x: B.cx + LX + 0.45, z: B.cz + DOORZ, r: 0.8, to: 'otrbar-out' });
   R.spawn = { x: B.cx + LX + 1.4, z: B.cz + DOORZ, a: Math.PI / 2 };
+  dressDoor(B, k, { x: LX, z: DOORZ, w: 1.8, h: 2.8, frame: WOOD, pil: MAT.wood('dark'), sign: signTex('THE HARBOUR', '#1f2a24', '#f0ead8'), view: { id: 'harbour', tex: plazaTex(true) } });
   // the band of clouds over the dado, the bar's name high on the back wall
   const cl = M('b161_cloud', () => new THREE.MeshStandardMaterial({ map: cloudTex(), transparent: true, alphaTest: 0.4, roughness: 0.9, emissive: '#ffffff', emissiveMap: cloudTex(), emissiveIntensity: 0.25 }));
   for (let x = LX + 1.0; x < RX - 0.9; x += 2.0) k.add(plane(2.0, 0.5), cl, x, 1.6 + 0.3, BZ + 0.02);
@@ -477,9 +518,12 @@ export function buildBar161(scene, physics, K) {
   for (let i = 0; i < 6; i++) { const x = GX0 + 0.8 + i * ((GX1 - GX0 - 1.6) / 5); k.add(cyl(0.1, 0.13, 0.12, 10), MAT.iron(), x, GH + 0.06, GZ1 - 0.15); k.add(sphere(0.08, 8, 6), MAT.glow('#fff4d8', '#ffd890', 1.2), x, GH + 0.14, GZ1 - 0.12); }
   // the back door between the raised floor and the stage (staff only), crates from Twinsun stacked by it
   const OX = 0.5;
-  k.add(rbox(1.3, 2.4, 0.12, 0.02), MAT.flat('#14141a', 0.9), OX, 1.2, BZ + 0.08);
-  for (const sx of [-1, 1]) k.add(rbox(0.14, 2.5, 0.16, 0.02), WOOD, OX + sx * 0.72, 1.25, BZ + 0.1);
-  k.add(rbox(1.6, 0.16, 0.16, 0.02), WOOD, OX, 2.52, BZ + 0.1);
+  // (the staff door itself: a panelled green leaf, shut, a brass plate and handle, a kick plate)
+  k.add(rbox(1.3, 2.4, 0.08, 0.02), GREEN, OX, 1.2, BZ + 0.06);
+  for (const [y, hh] of [[0.75, 0.9], [1.8, 0.85]]) for (const sx of [-1, 1]) k.add(rbox(0.46, hh, 0.03, 0.02), MAT.paint('#2a7a62', 0.45), OX + sx * 0.3, y, BZ + 0.11);
+  k.add(rbox(1.1, 0.2, 0.02, 0.01), MAT.brass(), OX, 0.14, BZ + 0.11);
+  k.add(rbox(0.05, 0.22, 0.06, 0.01), MAT.brass(), OX + 0.5, 1.05, BZ + 0.14);
+  dressDoor(B, k, { x: OX, z: BZ, ry: 0, w: 1.3, h: 2.4, frame: WOOD, pil: MAT.wood('dark'), sign: signTex('STAFF ONLY', '#1f2a24', '#e8b84a') });
   K.quiet(R, 'otrbar_back', B.cx + OX, B.cz + BZ + 0.45);
   const stencil = MAT.map(stencilTex(), 0.8);
   for (const [x, z, y, s, ry] of [[2.9, BZ + 0.5, 0, 0.7, 0], [3.4, BZ + 1.3, 0, 0.6, 0.3], [2.9, BZ + 0.5, 0.7, 0.55, 0.15]]) {
@@ -490,8 +534,31 @@ export function buildBar161(scene, physics, K) {
   for (const x of [-9.5, -6.0, -2.5, 1.5]) { B.put(x, -2.0, 0, (kk) => PC.booth(kk, 1.8)); B.put(x, -0.85, 0, (kk) => PC.barTable(kk)); }
   for (const x of [-10.5, -7.0, -3.5]) { B.put(x, 3.0, 0, (kk) => PC.booth(kk, 1.8)); B.put(x, 4.15, 0, (kk) => PC.barTable(kk)); }
   B.put(7.0, 2.0, 0, (kk) => PC.aquarium(kk));
-  for (const [x, z] of [[LX + 0.6, 5.0], [-0.6, UZ1 + 0.7], [RX - 0.6, FZ - 0.8], [RX - 0.6, GZ1 + 1.4], [GX0 - 0.6, GZ1 + 0.6], [4.4, 2.0], [9.6, 2.0]]) B.put(x, z, 0, (kk) => PC.leafPlant(kk));
+  for (const [x, z] of [[LX + 0.6, 5.0], [-0.6, UZ1 + 0.7], [RX - 0.6, FZ - 0.8], [RX - 0.6, GZ1 + 1.4], [GX0 - 0.6, GZ1 + 0.6], [4.4, 2.0], [9.6, 2.0], [3.8, -0.4], [14.0, -0.4]]) B.put(x, z, 0, (kk) => PC.leafPlant(kk));
   // the right front: round tables with chairs (the harbour's crews)
+  // the dance floor in front of the stage (the stage's stair comes down onto it): a parquet of honey and dark squares
+  // with a star at its heart, a brass edge; a glitter ball over it on a chain from the ceiling
+  { const DX0 = 4.6, DX1 = 13.4, DZ0 = -5.2, DZ1 = -0.6, dw = DX1 - DX0, dd = DZ1 - DZ0;
+    const tex = canvasTex(512, 268, (x, W, H) => {
+      const n = 16, sq = W / n;
+      for (let i = 0; i < n; i++) for (let j = 0; j * sq < H; j++) { x.fillStyle = (i + j) % 2 ? '#b8823e' : '#6a3e1e'; x.fillRect(i * sq, j * sq, sq + 1, sq + 1); x.strokeStyle = 'rgba(30,16,6,0.35)'; x.strokeRect(i * sq, j * sq, sq, sq); }
+      x.save(); x.translate(W / 2, H / 2); x.fillStyle = '#e8b84a'; x.beginPath();
+      for (let i = 0; i < 16; i++) { const r = i % 2 ? 30 : 92, a = i * Math.PI / 8; x.lineTo(Math.cos(a) * r, Math.sin(a) * r * 0.95); } x.closePath(); x.fill();
+      x.fillStyle = '#1f6a52'; x.beginPath(); x.arc(0, 0, 24, 0, 7); x.fill(); x.restore();
+    });
+    k.add(plane(dw, dd), MAT.map(tex, 0.35), (DX0 + DX1) / 2, 0.012, (DZ0 + DZ1) / 2, 0, { rx: -Math.PI / 2 });
+    for (const [cx, cz, ww, dd2] of [[(DX0 + DX1) / 2, DZ1, dw + 0.08, 0.06], [DX0, (DZ0 + DZ1) / 2, 0.06, dd + 0.08], [DX1, (DZ0 + DZ1) / 2, 0.06, dd + 0.08]]) k.add(rbox(ww, 0.02, dd2, 0.005), MAT.brass(), cx, 0.012, cz);
+    const gx = (DX0 + DX1) / 2, gz = (DZ0 + DZ1) / 2;
+    k.add(cyl(0.012, 0.012, H - 4.1, 4), MAT.iron(), gx, 4.1 + (H - 4.1) / 2, gz);
+    k.add(sphere(0.32, 14, 10), MAT.flat('#dfe6ee', 0.15, { metalness: 0.9, emissive: '#3a3a44' }), gx, 3.8, gz);
+    B.light('#ffe0f0', 3, 9, gx, 3.2, gz);
+  }
+  // a pair more round tables where the booths end, a coat stand by the door
+  for (const [x, z] of [[-2.4, 6.8], [4.6, 4.8]]) {
+    B.put(x, z, 0, (kk) => table(kk, { w: 1.1, round: true, pal: 'dark' }));
+    jar(k, x - 0.1, 0.78, z + 0.1, 'bottle', '#c84a7a', 0.6);
+    for (let i = 0; i < 3; i++) { const a = i * Math.PI * 2 / 3 + 1.2; B.put(x + Math.sin(a) * 0.85, z + Math.cos(a) * 0.85, a + Math.PI, (kk) => chair(kk, { pal: 'dark', cushion: '#1f6a52' })); }
+  }
   for (const [x, z] of [[0.4, 7.6], [5.6, 8.4], [10.2, 7.0], [2.6, 11.4], [8.6, 11.6], [12.2, 10.6]]) {
     B.put(x, z, 0, (kk) => table(kk, { w: 1.1, round: true, pal: 'dark' }));
     jar(k, x + 0.15, 0.78, z - 0.1, 'bottle', '#3a7a8a', 0.6);
