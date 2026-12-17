@@ -41,6 +41,7 @@ import * as EP from './props-esmer.js';
 import { placeLayout, PLACES, OLDWATCH, watchAt, BUILDINGS } from './zplaces.js';
 import { fitAdd } from './worldfit.js';
 import { buildCelPortal } from './celtemple.js';
+import { CELEB166, FIG as FIG166, greatFigure, figureStaff, figSurface, templeLook, templeGate, lavaChannels } from './celeb166.js';   // (CELEB-166: Celebration nearer the original; ?celeb166=old)
 import { roomOcc, occCollider } from './roomocc.js';
 import { Occluders } from '../engine/occlude.js';
 import { W260 } from '../engine/water260.js';
@@ -575,6 +576,11 @@ function otrShape(o) {
   return s;
 }
 // (ZEELICH-2: Otringal's pale granite tile, graniteTex: quietrock.js, shared with every terrain's flat rock since QUIET-ROCK)
+// (CELEB-166 pass 2: the sun from the south-south-west, not the regions' north-west: the figure faces
+//  south, and the play camera looks north at it from the landing and the square; under the old sun its whole front was in
+//  shade and the grey granite read dark brown)
+//  (and a whiter sun and sky light: under the old warm pair the grey stone read a warm brown)
+const CEL166_ENV = { fog: '#f0ccb8', sun: '#fff0e2', hemiSky: '#eee6ea', hemiGround: '#6e6264', sunI: 2.5, hemiI: 1.3, fogRange: [80, 290], sunDir: [-0.4, 0.75, 0.55] };   // (CELEB-166)
 const STYLE = {
   otringal: {   // the Esmers' capital: a paved plaza with a fountain, market stalls, banners, the Grand Hall
     // (ZEELICH-1 item 6: LBA2's Otringal is overcast, misty and pale grey: a grey sky and fog, a softer sun, less colour)
@@ -711,17 +717,23 @@ const STYLE = {
   },
   celebration: {   // Celebration Island: the original's ground (CELEBRAT) with the great figure of its later state
     // (ZEELICH-1 item 6: the volcano's island: a warm haze, the light lava-tinted)
-    env: { fog: '#f2cbb4', sun: '#ffd8b0', hemiSky: '#ffdcc8', hemiGround: '#a05a44', sunI: 2.5, hemiI: 1.25, fogRange: [80, 290] }, gradeTint: [1.04, 0.98, 0.93], cloudTint: ['#ffe2d4', '#ffe8dc', '#fff0e4'],
+    env: CELEB166 ? CEL166_ENV : { fog: '#f2cbb4', sun: '#ffd8b0', hemiSky: '#ffdcc8', hemiGround: '#a05a44', sunI: 2.5, hemiI: 1.25, fogRange: [80, 290] }, gradeTint: CELEB166 ? [1.01, 0.99, 0.97] : [1.04, 0.98, 0.93], cloudTint: ['#ffe2d4', '#ffe8dc', '#fff0e4'],
+    // (CELEB-166: LBA2's dark volcanic rock: the cliffs a cooler, darker stone, the turf an ashier green, the light's
+    //  bounce off the ground less red, so the grey figure reads grey)
+    ...(CELEB166 ? { rock: '#a29ea8', rockHi: '#b4b0b8' } : {}),   // (pass 2: less violet, nearer the original's dark grey)
     // (CELEBRA2's new objects, kept as "risen"): twelve years on the figure still stands, its pit filled and paved
     // round its feet, and the island holds its festival there — masts round it, garlands up to the figure
-    trees: '#ffd8ec', ground: ['#e4f4b0', '#d8eca8', '#ecdcc0'], pave: 'cobble', paveAt: (x, z) => Math.hypot(x - 2, z - 1) < 10, paveSlope: 0.3,   // (REVIEW-ZEELICH-ART (e): the plaza's paving ran over the rock's slopes in sharp folds)
+    trees: '#ffd8ec', ground: CELEB166 ? ['#c2c8a0', '#b6bc96', '#d0c2b2'] : ['#e4f4b0', '#d8eca8', '#ecdcc0'], pave: 'cobble', paveAt: (x, z) => Math.hypot(x - 2, z - 1) < 10, paveSlope: 0.3,   // (REVIEW-ZEELICH-ART (e): the plaza's paving ran over the rock's slopes in sharp folds)
     walls: ['#fff0f4', '#f6dce6', '#fbf0e0'], domes: [['#c84a7a', '#ffc8dc'], ['#d89a30', '#ffe6a8']],
     // the figure's parts (CELEBRA2: 17 the body, 18 its back, 16 the head, 20 the crest, 12 + 19 + 21 a staff), set
     // on the paved plaza (9.5 m; they stood on the pit's floor at 6.5 m), numbered 800+ so they keep apart
     // (its body's box, 8.7 × 11.2 m, holds the arms and the robe's spread; our figure stands on a round base of
     // 7.2 m in the box's middle, so the plaza round it stays walkable)
     layout: (L) => ({ ...L, decor: [...L.decor, ...(L.risen || []).filter((o) => [12, 16, 17, 18, 19, 20, 21].includes(o[8]) && Math.hypot(o[0] - 2.2, o[1] - 0.6) < 9).map((o) => o[8] === 17 ? [2.2, 0.6, +(o[2] + 2.99).toFixed(2), 7.2, o[4], 7.2, o[6], o[7], 817] : [o[0], o[1], +(o[2] + 2.99).toFixed(2), o[3], o[4], o[5], o[6], o[7], 800 + o[8]])] }),
-    shape: (o) => (o.body === 817 ? 'colossus' : o.body === 812 ? 'staff' : o.body > 800 ? 'skip' : null),
+    shape: (o) => (o.body === 817 ? 'colossus' : o.body === 812 ? 'staff' : o.body > 800 ? 'skip' : CELEB166 && o.body === 1 ? 'templeGate' : null),
+    // (CELEB-166: the original's temple building in grey stone; its west door's frame round the store's door)
+    house: CELEB166 ? (o) => (o.body === 0 ? templeLook() : {}) : undefined,
+    extra: CELEB166 ? lavaChannels : undefined,   // (CELEB-166 pass 2: the original's red lava channels down the volcanic slopes)
     colossus: { x: 2.2, z: 0.6, h: 28.3, r: 3.3 },
     target: { x: 2.2, z: 0.6, word: 'THE FIGURE' }, near: 7, far: 18, D: [7, 6.5, 6, 5.5, 5], ahead: 7.5, padClear: 3.0, padSlope: 1.4, padR: 3.2,
     crates: 'wood', lines: ['#e8608a', '#f0c040', '#3fa8b8', '#f4eee0', '#9a5ac8'],
@@ -730,7 +742,9 @@ const STYLE = {
       // masts round the pit, pennants from each to the next and garlands up to the figure
       const masts = [];
       for (let k = 0; k < 6; k++) { const a = Math.PI / 6 + k * Math.PI / 3; const m = api.near('pole', C.x + Math.sin(a) * 9.5, C.z + Math.cos(a) * 9.5, 0, { h: 5.6, flag: ['#e8608a', '#f0c040', '#3fa8b8', '#9a5ac8'][k % 4] }, 3); if (m) masts.push(m); }
-      masts.forEach((m, i) => { const n = masts[(i + 1) % masts.length]; if (masts.length > 2 && Math.hypot(m.x - n.x, m.z - n.z) < 14) api.line(m, 5.4, n, 5.4, { kind: 'pennants', sag: 0.6 }); api.line(m, 5.2, { x: C.x + (m.x - C.x) * 0.42, z: C.z + (m.z - C.z) * 0.42 }, 9.5, { kind: i % 2 ? 'garland' : 'lanterns', sag: 0.4 }); });
+      // (CELEB-166: the garlands' ends tied to the festival band round the figure's knees, on its robe)
+      const end = (m) => { if (!CELEB166) return { x: C.x + (m.x - C.x) * 0.42, z: C.z + (m.z - C.z) * 0.42 }; const dx = m.x - C.x, dz = m.z - C.z, l = Math.hypot(dx, dz) || 1, r = figSurface(dx, dz, FIG166.band) + 0.22; return { x: C.x + dx / l * r, z: C.z + dz / l * r }; };
+      masts.forEach((m, i) => { const n = masts[(i + 1) % masts.length]; if (masts.length > 2 && Math.hypot(m.x - n.x, m.z - n.z) < 14) api.line(m, 5.4, n, 5.4, { kind: 'pennants', sag: 0.6 }); api.line(m, 5.2, end(m), CELEB166 ? FIG166.band : 9.5, { kind: i % 2 ? 'garland' : 'lanterns', sag: 0.4 }); });
       return pois;
     },
     dress(api) {
@@ -2050,8 +2064,19 @@ function buildIsland0(scene, physics, name, L, at) {
         break;
       }
       case 'colossus': {   // Celebration's risen figure (ours: a robed, hooded stone figure), facing the landing
+        if (CELEB166) {   // (CELEB-166: massive, grey, hooded, haloed, facing south as the original's, its right hand on the staff)
+          const P = new EP.Place(B, S.colossus.x, y0 - 0.4, S.colossus.z, 0), F = FIG166.staff;
+          greatFigure(P, { hand: { x: F.x - S.colossus.x, y: gy(F.x, F.z) + F.grip - P.y, z: F.z - S.colossus.z } });
+          for (const c of P.cols) col(c);
+          break;
+        }
         const sp = plan.spawn || pad, P = new EP.Place(B, S.colossus.x, y0 - 0.4, S.colossus.z, Math.atan2(sp.x - S.colossus.x, sp.z - S.colossus.z));
         EP.colossus(P, { h: S.colossus.h, r: S.colossus.r });
+        for (const c of P.cols) col(c);
+        break;
+      }
+      case 'templeGate': {   // (CELEB-166: the old temple door's frame on the store's west flank, the store's door inside it)
+        const P = templeGate(new EP.Place(B, o.x, y0, o.z, -Math.PI / 2), { wallZ: -o.sx / 2, h: o.sy });
         for (const c of P.cols) col(c);
         break;
       }
@@ -2063,6 +2088,7 @@ function buildIsland0(scene, physics, name, L, at) {
         break;
       }
       case 'staff': {   // the figure's staff: a brass pole with a glowing orb in a tiled collar
+        if (CELEB166) { const P = figureStaff(new EP.Place(B, o.x, y0, o.z, 0)); for (const c of P.cols) col(c); break; }   // (CELEB-166: gripped by the figure's hand)
         const P = new EP.Place(B, o.x, y0, o.z, 0), hh = o.sy + 1.2;
         P.add(cyl(0.3, 0.38, hh, 10), brass, 0, hh / 2, 0);
         P.add(cached('isle-stafforb', () => new THREE.SphereGeometry(1.2, 16, 12)), pm('#bff0ff', 0.25, { emissive: '#3ab8ff', emissiveIntensity: 0.9 }), 0, hh + 0.9, 0);
@@ -2607,6 +2633,8 @@ function buildIsland0(scene, physics, name, L, at) {
       for (let u = a0 + 2.0; u < a1 - 1.0; u += 3.4) B.add(cached('isle-mring', () => new THREE.TorusGeometry(0.16, 0.035, 5, 12)), brass, along ? u : face + n * 0.02, top - 0.55, along ? face + n * 0.02 : u, 0, along ? 0 : Math.PI / 2);
     }
   }
+  // (CELEB-166 pass 2: an island's own ground pieces after its objects, on the built terrain: Celebration's lava channels)
+  if (S.extra) S.extra({ group, gy: tgy, land, paved, pad, routes: plan.routes, items: plan.items, decor: A.decor, updaters });
   B.build();
   // (WORLD-POLISH 3: a gatehouse's passage roof fades while he stands under it — see 'gate' above —, and stays so just out
   //  of it while it still stands between the camera and him (the camera trails over the roof as he comes out: the dome
