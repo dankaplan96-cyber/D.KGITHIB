@@ -316,7 +316,7 @@ const XF_VARS = ['hipsY', 'torsoX', 'torsoY', 'torsoZ', 'headX', 'headY', 'headZ
 const newTargets = () => { const T = {}; for (const k of XF_KEYS) T[k] = undefined; return T; };
 const newFoot = () => ({ on: false, w: 0, yaw0: 0, dwell: 0, P: new THREE.Vector3(), from: new THREE.Vector3(), stepping: false, u: 0, dur: 0.1, lift: 0 });
 const wrap = (x) => Math.atan2(Math.sin(x), Math.cos(x));
-const _fp = new THREE.Vector3(), _v3 = new THREE.Vector3(), _m4 = new THREE.Matrix4(), _hp = new THREE.Vector3(), _sp = new THREE.Vector3();
+const _lift = new THREE.Vector3(), _fp = new THREE.Vector3(), _v3 = new THREE.Vector3(), _m4 = new THREE.Matrix4(), _hp = new THREE.Vector3(), _sp = new THREE.Vector3();
 // the legs' animated pose, kept apart from the bones for foot planting
 function fkLegs(j) {
   const h = (b) => ({ rotation: { x: b.rotation.x, y: b.rotation.y, z: b.rotation.z } });
@@ -953,6 +953,23 @@ export class Rig {
     //  over the last one (tests/stairs1712.mjs). Where the body's owner gives the ground under a point, `footGround` (the hero),
     //  each foot is put down on the ground under it, within 35 cm of the body's. ?stairs1712=old: as before)
     const fg = this.footGround, gy = fg ? (x, z) => { const g = fg(x, z); return g == null || !Number.isFinite(g) ? groundY : clamp(g + this._ankle * sc, groundY - 0.35, groundY + 0.35); } : null;
+    // (STAIRS-1712 b: the close-up pictures showed the planted heights alone changed nothing that could be seen. Going down, the leg
+    //  could not reach the lower tread from a pelvis held at the body's height — the knee straight, the sole in the air — so the
+    //  pelvis comes down, smoothly, by as much as the lower planted foot needs (≤ 25 cm); and a swinging foot that the walk's pose
+    //  carries through the next tread up is lifted onto it instead of through it)
+    if (fg) {
+      let need = 0;
+      for (let si = 0; si < 2; si++) {
+        const st = F[si === 0 ? 'L' : 'R'], leg = si === 0 ? j.legL : j.legR;
+        if (!st.on || !(st.w > 0) || st.P.y > groundY - 0.03) continue;   // (only a foot on a lower tread than the body's ground)
+        leg.hip.getWorldPosition(_hp);
+        const L = 0.99 * (leg.knee.position.length() + leg.foot.position.length()) * sc, dh = Math.hypot(st.P.x - _hp.x, st.P.z - _hp.z);
+        const vmax = Math.sqrt(Math.max(0, L * L - dh * dh)), hv = _hp.y - st.P.y;
+        if (hv > vmax) need = Math.max(need, hv - vmax);
+      }
+      this._dropS = damp(this._dropS || 0, Math.min(0.25, need), need > (this._dropS || 0) ? 40 : 8, dt);
+      if (this._dropS > 1e-4) { this._hipDrop = this._dropS / sc; j.hips.position.y -= this._hipDrop; this.root.updateMatrixWorld(true); }
+    }
     // (ANIM-POLISH) a stop brings the feet together at once (settle: in the 0.7 s after stopping each foot 4 cm off its stance steps
     // in once, one at a time, instead of waiting 0.4 s and shuffling)
     this._settleAge = (this._settleAge || 0) + dt; this._settleT = Math.max(0, (this._settleT || 0) - dt);
@@ -1037,7 +1054,7 @@ export class Rig {
         // other stepped, standing on neither foot for 0.1 s)
         if (stopping && this.plantLite && other.on && !other.stepping) { this._stanceAt(s, cx, cz, yaw, groundY, _sp); offSpot = Math.hypot(sx - _sp.x, sz - _sp.z) > 0.1 * sc; }
         const bothUp = stopping && this.plantLite && !other.on && !other.stepping && !hold && (upL || upR), lower = bothUp && (s === 'L' ? upL <= upR : upR < upL);
-        if (stopping && ((upNow <= 0.06 * sc && !offSpot) || (lower && upNow <= 0.11 * sc))) { st.on = true; st.w = upNow > 0.06 * sc ? 0 : Math.max(st.w, 0.5); st.locked = true; st.stepping = false; st.P.set(sx, groundY, sz); st.yaw0 = yaw; st.dwell = 0; st.waitHold = false; }
+        if (stopping && ((upNow <= 0.06 * sc && !offSpot) || (lower && upNow <= 0.11 * sc))) { st.on = true; st.w = upNow > 0.06 * sc ? 0 : Math.max(st.w, 0.5); st.locked = true; st.stepping = false; st.P.set(sx, gy ? gy(sx, sz) : groundY, sz); st.yaw0 = yaw; st.dwell = 0; st.waitHold = false; }
         else if (bothUp && !lower && (s === 'L' ? upR : upL) <= 0.11 * sc) { /* the other, lower foot is put down first (this frame or the next): then this one steps */ }
         else if (stopping && (upNow > 0.06 * sc || offSpot) && !other.stepping) {
           st.on = true; st.w = 1; st.stepping = true; st.landing = true; st.u = 0; if (hold) st.from.copy(st.P); else st.from.copy(_fp); st.yawFrom = st.yaw0 = yaw; st.lead = 0;
@@ -1050,7 +1067,7 @@ export class Rig {
           const e = st.u * st.u * (3 - 2 * st.u);
           // (to where he will stand in his standing pose, not where the blend to the stance has got to)
           this._stanceAt(s, cx, cz, yaw, groundY, _hp);
-          st.P.set(st.from.x + (_hp.x - st.from.x) * e, groundY + (st.from.y - groundY) * (1 - e) + Math.sin(Math.PI * st.u) * st.lift, st.from.z + (_hp.z - st.from.z) * e);
+          { const gT = gy ? gy(_hp.x, _hp.z) : groundY; st.P.set(st.from.x + (_hp.x - st.from.x) * e, gT + (st.from.y - gT) * (1 - e) + Math.sin(Math.PI * st.u) * st.lift, st.from.z + (_hp.z - st.from.z) * e); }
           if (st.u >= 1) { st.stepping = false; st.landing = false; st.locked = false; st.yaw0 = yaw; st.dwell = 0; }
         } else if (st.waitHold) { /* held until the other foot is down */ }
         else if (up > (st.on ? 0.05 : 0.02) * sc && !(st.locked && up < 0.12 * sc)) { st.on = false; st.stepping = false; st.locked = false; }   // the pose lifts it
@@ -1063,7 +1080,7 @@ export class Rig {
           if (st.toStance) this._stanceAt(s, cx, cz, yaw, groundY, _sp);
           let tx = st.toStance ? _sp.x : _fp.x, tz = st.toStance ? _sp.z : _fp.z;
           if (st.lead) { const c = Math.cos(st.lead), sn = Math.sin(st.lead), dx = tx - cx, dz = tz - cz; tx = cx + dx * c + dz * sn; tz = cz - dx * sn + dz * c; }
-          st.P.set(st.from.x + (tx - st.from.x) * e, groundY + Math.sin(Math.PI * st.u) * st.lift, st.from.z + (tz - st.from.z) * e);
+          { const gT = gy ? Math.max(gy(tx, tz), gy(st.from.x + (tx - st.from.x) * e, st.from.z + (tz - st.from.z) * e)) : groundY; st.P.set(st.from.x + (tx - st.from.x) * e, gT + Math.sin(Math.PI * st.u) * st.lift, st.from.z + (tz - st.from.z) * e); }
           if (st.u >= 1) { st.stepping = false; st.locked = false; st.yaw0 = yaw + (st.lead || 0); st.dwell = 0; st.lead = 0; st.toStance = false; }
         } else {
           st.dwell += dt;
@@ -1102,7 +1119,12 @@ export class Rig {
         if ((st.offT = (st.offT || 0) + dt) > 0.05) { st.on = false; st.locked = false; st.stepping = false; }
       }
       if (gait || on) st.offT = 0;
-      const w = st.w * F.w;
+      let w = st.w * F.w, T = st.P;
+      if (gy && w < 0.99 && (!st.on || st.stepping)) {   // (STAIRS-1712 b: lifted onto the tread — where the pose, eased toward its plant by w, would put it)
+        const bx = _fp.x + (T.x - _fp.x) * w, bz = _fp.z + (T.z - _fp.z) * w, by = _fp.y + (T.y - _fp.y) * w;
+        const g = Math.max(gy(bx, bz), gy(bx + Math.sin(yaw) * 0.12 * sc, bz + Math.cos(yaw) * 0.12 * sc));
+        if (by < g - 0.005) { T = _lift.set(bx, g, bz); w = 1; }
+      }
       if (w <= 0) { st.tw = 0; continue; }
       const hip = leg.hip, knee = leg.knee, foot = leg.foot, A = knee.position, B = foot.position;
       {
@@ -1114,7 +1136,7 @@ export class Rig {
       // the planted point in the hip's frame (its turn taken off first) → knee bend from its distance, hip spread (z) and swing (x)
       // from its direction
       _m4.copy(hip.parent.matrixWorld).invert();
-      _v3.copy(st.P).applyMatrix4(_m4).sub(hip.position);
+      _v3.copy(T).applyMatrix4(_m4).sub(hip.position);
       if (ty) { const c = Math.cos(ty), sn = Math.sin(ty), x = _v3.x, z = _v3.z; _v3.x = x * c - z * sn; _v3.z = x * sn + z * c; }
       const c1 = A.y * B.y + A.z * B.z, c2 = A.z * B.y - A.y * B.z;
       const K = (_v3.lengthSq() - A.lengthSq() - B.lengthSq() - 2 * A.x * B.x) / 2;
@@ -2012,8 +2034,8 @@ export class Rig {
     set(j.armL.sh, T.armL, 'x', Ru); set(j.armR.sh, T.armR, 'x', Ru);
     set(j.armL.el, T.elL, 'x', Ru); set(j.armR.el, T.elR, 'x', Ru);
     set(j.armR.sh, T.twR, 'y', Ru); set(j.armL.sh, -(T.twL ?? 0), 'y', Ru);
-    j.hips.position.y = damp(j.hips.position.y, this.hipsRest + (hipsY - 0.95) * (this.hipsRest / 0.95), R, dt);
-    this.hipsRestZ ??= j.hips.position.z;
+    j.hips.position.y = damp(j.hips.position.y + (this._hipDrop || 0), this.hipsRest + (hipsY - 0.95) * (this.hipsRest / 0.95), R, dt);
+    this._hipDrop = 0; this.hipsRestZ ??= j.hips.position.z;
     j.hips.position.z = damp(j.hips.position.z, this.hipsRestZ + hipsZ * (this.hipsRest / 0.95), R, dt);
     // (FACE-2: the expression's head and chest, standing only — idle, talk, listen; eased in and out as it stands or moves)
     this._faceW = damp(this._faceW || 0, a === 'idle' || a === 'talk' || a === 'listen' ? 1 : 0, 6, dt);

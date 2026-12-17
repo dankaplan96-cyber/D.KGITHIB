@@ -30,7 +30,7 @@ const run = async (extra) => {
       const g0 = Ph.groundAt(x0, z0, (tag === 'flat' ? h.pos.y + 1 : h.pos.y + 1.5));
       h.pos.set(x0, g0, z0); h.vy = 0; h.onGround = true; h.vel?.set?.(0, 0); h.visY = 0;
       h.angle = Math.atan2(x1 - x0, z1 - z0); G.step(0.3);
-      const m = { tag, sunk: 0, float: 0, visLo: 0, visHi: 0, n: 0, steps: 0, y0: +h.pos.y.toFixed(2) };
+      const m = { tag, sunk: 0, float: 0, swing: 0, visLo: 0, visHi: 0, n: 0, steps: 0, y0: +h.pos.y.toFixed(2) };
       keys.add('ArrowUp');
       for (let i = 0; i < 420; i++) {
         h.angle = Math.atan2(x1 - h.pos.x, z1 - h.pos.z);
@@ -39,8 +39,13 @@ const run = async (extra) => {
         const F = h.rig._feet, vy = h.rig.root.position.y - h.pos.y;
         m.visLo = Math.min(m.visLo, vy); m.visHi = Math.max(m.visHi, vy);
         if (F && h.onGround) for (const s of ['L', 'R']) {
-          if (!F[s].on || F[s].stepping || F.w < 0.9) continue;
           (s === 'L' ? h.rig.j.legL : h.rig.j.legR).foot.getWorldPosition(fp);
+          if (!F[s].on || F[s].stepping || F.w < 0.9 || F[s].w < 0.9) {   // (planted: fully down — a foot easing in over its 50 ms lands, a foot easing out lifts)
+            // a swinging foot: how deep it passes into a tread
+            if (F[s].on && !F[s].stepping) continue;   // (easing in or out of its plant: not a swing)
+            const e2 = fp.y - ank() - Ph.groundAt(fp.x, fp.z, h.pos.y + 0.45);   // (the tread it is over, not one whose edge it passes beside)
+            if (Math.abs(e2) < 1) m.swing = Math.min(m.swing, e2); continue;
+          }
           const sole = fp.y - ank(), gnd = Ph.groundAt(fp.x, fp.z, h.pos.y + 0.6), e = sole - gnd;
           if (Math.abs(e) > 1) continue;   // (off the edge of the tread map)
           m.sunk = Math.min(m.sunk, e); m.float = Math.max(m.float, e); m.n++;
@@ -49,7 +54,7 @@ const run = async (extra) => {
       }
       keys.delete('ArrowUp'); G.step(0.4);
       m.y1 = +h.pos.y.toFixed(2);
-      for (const k of ['sunk', 'float', 'visLo', 'visHi']) m[k] = +m[k].toFixed(3);
+      for (const k of ['sunk', 'float', 'swing', 'visLo', 'visHi']) m[k] = +m[k].toFixed(3);
       return m;
     };
     // a control: the same walk on flat ground (the measure itself must read ~0 there)
@@ -72,13 +77,14 @@ const NEW = await run('&stairs1712=new');
 console.log('INFO new', JSON.stringify(NEW.r));
 const OLD = await run('&stairs1712=old');
 console.log('INFO old', JSON.stringify(OLD.r));
-const worst = (R) => { let s = 0, f = 0, v = 0; for (const F of R.flights || []) for (const w of [F.up, F.down]) { s = Math.min(s, w.sunk); f = Math.max(f, w.float); v = Math.max(v, -w.visLo, w.visHi); } return { s, f, v }; };
+const worst = (R) => { let s = 0, f = 0, v = 0, sw = 0; for (const F of R.flights || []) for (const w of [F.up, F.down]) { s = Math.min(s, w.sunk); f = Math.max(f, w.float); sw = Math.min(sw, w.swing); v = Math.max(v, -w.visLo, w.visHi); } return { s, f, sw, v }; };
 const wn = worst(NEW.r), wo = worst(OLD.r);
 console.log('INFO worst new', JSON.stringify(wn), 'old', JSON.stringify(wo));
 check('outdoor stair flights found on Citadel', (NEW.r.flights || []).length >= 1, NEW.r.found);
 check('each walk climbed or came down the flight', (NEW.r.flights || []).every((F) => F.up.y1 - F.up.y0 > 0.3 && F.down.y0 - F.down.y1 > 0.3), NEW.r.flights);
 check('a planted sole never sinks more than 4 cm into the tread under it', wn.s > -0.04, wn);
 check('a planted sole never floats more than 6 cm above the tread under it', wn.f < 0.06, wn);
+check('a swinging foot never passes more than 5 cm into a tread', wn.sw > -0.05, wn);
 check('no page errors', NEW.errs.length === 0 && OLD.errs.length === 0, [...NEW.errs, ...OLD.errs].slice(0, 5));
 const fails = done();
 process.exit(fails ? 1 : 0);

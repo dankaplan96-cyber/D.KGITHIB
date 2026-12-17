@@ -32,7 +32,9 @@ for (const mode of ['new', 'old']) {
       window.__t = [tx, tz]; G.input.keys.add('ArrowUp');
     }, dir);
     for (let k = 0; k < 3; k++) {
-      await page.evaluate(() => { const G = game, h = G.hero, [tx, tz] = window.__t; for (let i = 0; i < 14; i++) { h.angle = Math.atan2(tx - h.pos.x, tz - h.pos.z); G.step(1 / 60); } });
+      await page.evaluate(() => { const G = game, h = G.hero, [tx, tz] = window.__t; for (let i = 0; i < 14; i++) { h.angle = Math.atan2(tx - h.pos.x, tz - h.pos.z); G.step(1 / 60); }
+        const a = h.angle, c = G.camera, px = h.pos.x + Math.cos(a) * 3.0 + Math.sin(a) * 0.4, pz = h.pos.z - Math.sin(a) * 3.0 + Math.cos(a) * 0.4;   // side view, legs level
+        c.position.set(px, h.pos.y + 0.55, pz); c.lookAt(h.pos.x, h.pos.y + 0.3, h.pos.z); c.updateMatrixWorld(); G.renderer.render(); });
       await page.screenshot({ path: `${OUT}${mode}-${dir}-${k}.png`, timeout: 180000 });
     }
     await page.evaluate(() => { game.input.keys.delete('ArrowUp'); game.step(0.3); });

@@ -157,7 +157,7 @@ export const NOSE613 = typeof location === 'undefined' || !/[?&]nose613=old\b/.t
 // (TRUNK-1712, the owner 17.12: "Baldino's nose goes through Twinsen": a Grobo's trunk reaches out in front of the body as a
 //  Mosquibee's straw does — Twinsen keeps out of it, walking and in a talk. ?trunk1712=old: the straw only, as before)
 const TRUNK1712 = typeof location === 'undefined' || !/[?&]trunk1712=old\b/.test(location.search);
-const STAIRS1712 = typeof location !== 'undefined' && /[?&]stairs1712=new\b/.test(location.search);   // (off until it measures right: ?stairs1712=new)   // (STAIRS-1712: each of his feet on the tread under it, rig.js _plant)
+const STAIRS1712 = typeof location === 'undefined' || !/[?&]stairs1712=old\b/.test(location.search);   // (on since STAIRS-1712 b measured right: ?stairs1712=old as before)   // (STAIRS-1712: each of his feet on the tread under it, rig.js _plant)
 const RACE_REACH = TRUNK1712 ? { bee: 0.38, grobo: 0.3 } : { bee: 0.38 };
 const FRONT_A0 = Math.cos(0.9), FRONT_A1 = Math.cos(0.35);
 export function frontReach(n, x, z) {
@@ -466,8 +466,9 @@ export class Hero extends Actor {
         this.visY = clamp((this.visY || 0) - dy, -0.6, 0.6);
         if (dy < -0.3) this.rig.land(clamp(0.3 + 0.8 * (-dy - 0.3), 0.3, 0.6));
       }
-      if (this.visY) { this.visY *= Math.exp(-dt * (this.visY < 0 ? 24 : 13)); if (Math.abs(this.visY) < 0.002) this.visY = 0; }
-      if (STAIRS1712) { const P2 = this.game.physics; this.rig.footGround = this._footG ||= (x, z) => this.onGround ? P2.groundAt(x, z, this.pos.y + 0.45) : null; }
+      if (this.visY) { this.visY *= Math.exp(-dt * (this.visY < 0 || STAIRS1712 ? 24 : 13));   // (STAIRS-1712 b: down a stair as quickly as up: drawn 22 cm over the tread, the leg could not reach it)
+      if (Math.abs(this.visY) < 0.002) this.visY = 0; }
+      if (STAIRS1712) { const P2 = this.game.physics; this.rig.footGround = this._footG ||= (x, z) => { const b = P2._brick, w = P2._stairWall, g = P2.groundAt(x, z, this.pos.y + 0.45); P2._brick = b; P2._stairWall = w; return g; }; }   // (the physics' last-ground notes left as the move set them)   // (also on the frame a step down leaves the ground: the rig plants only on the ground)
     }
     // too steep to stand on: slide down (and no jumping from here)
     const steep = this.onGround && !this.rescue ? P.steepAt(this.pos.x, this.pos.z, this.pos.y) : null;
