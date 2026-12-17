@@ -2609,3 +2609,10 @@ The owner left these to the cloud ("ואתה תחליט"). Decided:
 - **desert-polish4 D1:** the cloud updates the test's spot to where the seller stands now. Don't move her.
 - **People in the enlarged rooms:** the cloud plans who stands where and what they say after the merge. Keep building only
   the rooms; add no characters.
+
+## The owner's standing rule for every room (17.12)
+
+No needless places, no houses without meaning, no empty rooms: everything in the game must have a meaning, even a small
+one. You build the rooms; the cloud adds their people, one thing to do in each, small quests and mini-boss fights
+(LIFE-165, planned now, built after the merge). Where a room needs a spot for a person, a find or a fight arena, leave
+clear floor for it and say where in your note.
