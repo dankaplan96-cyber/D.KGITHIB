@@ -47,6 +47,9 @@ const AUTO316 = typeof location === 'undefined' || !/[?&]auto316=old\b/.test(loc
 // FREEPLAY-1712 (a player: "an open world after finishing the game, without relying on older saves"): Keep Exploring saves
 // at once, so Continue from the title goes straight back to free play after the ending
 const FREEPLAY1712 = typeof location === 'undefined' || !/[?&]freeplay1712=old\b/.test(location.search);
+// TALKAIR-1712 (the owner: talking to someone in the middle of a jump froze Twinsen in the air for the whole talk): a
+// press in the air is kept and acted on as he lands (within a second; out of reach by then, nothing). On the hop-pack as before
+const TALKAIR1712 = typeof location === 'undefined' || !/[?&]talkair1712=old\b/.test(location.search);
 const PAUSEHUSH = typeof location === 'undefined' || !/[?&]pausehush=old\b/.test(location.search);   // (PAUSE-HUSH: in setState)
 import { ShadowCull, cellFor, MIN_PX } from './engine/shadowcull.js';
 import { DrawBatch, warmLayers, runFor, LOOK613 } from './engine/drawbatch.js';
@@ -3483,6 +3486,7 @@ class Game {
     const R = this.remarks, rn = R?.cur?.n;
     if (rn) { R.close('key'); if (!it || (it.kind === 'npc' && it.npc === rn)) return true; }
     if (!it || (SIGNREAD && via === 'action' && isRead(it))) return false;
+    if (TALKAIR1712 && !this.hero.onGround && !this.gadgets?.jet?.air) { this._landAct = { via, t: 1.0 }; return true; }   // (TALKAIR-1712: on landing, below)
     this.tutorial.event('interact', it.kind);
     // (G1-CAM: the one he spoke to is in the two-shot from the first line; P116: not for a remark over a resident's head)
     if (it.kind === 'npc') { const n = it.npc, box = () => (this.talkers ??= new Set()).add(n); if (R) R.talk(n, () => this.story.talk(n), box); else { box(); this.story.talk(n); } }
@@ -4658,6 +4662,9 @@ class Game {
 
     h.update(dt, input);
     if (this.state !== 'play') return;
+    // (TALKAIR-1712: the press made in the air, once he stands; dropped after a second or if anything else took over)
+    const LA = this._landAct; if (LA && (LA.t -= dt) <= 0) this._landAct = null;
+    else if (LA && h.onGround) { this._landAct = null; this.tryInteract(LA.via); if (this.state !== 'play') return; }
     // (ACTION-FEEL: a blow that lands in this frame holds the rest of it too, so the struck enemy's reaction starts after
     // the held impact: it jumped 8 cm on the contact frame, stood 3 frames, then went on. The hold's length is unchanged)
     if (!stopped && this.hitStop > 0) { this.hitStop -= dt; dt *= 0.1; }
