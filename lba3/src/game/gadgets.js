@@ -95,7 +95,7 @@ export class Gadgets {
       case 'conch': return this.blowConch();
       case 'lantern': return this.toggleLantern();
       case 'jetpack': return this.jet.toggleWorn();
-      case 'pocketset': case 'lance': case 'fork': case 'line': case 'heatflask': return this.hold(id);
+      case 'pocketset': case 'lance': case 'fork': case 'line': case 'heatflask': case 'rlens': return this.hold(id);   // (lens: TEMPLE-163)
       // (WEAPON-SWITCH: a weapon chosen in the inventory, as in LBA2: taken in hand)
       case 'ball': case 'glove': case 'blowgun': case 'laser': case 'lightning': case 'wind': return this.hold(id);
       case 'blowtron': return this.hold('blowgun');

@@ -69,7 +69,7 @@ import { CSCHOOL_AT, buildCSchoolRoom } from './cschool.js';   // (CITADEL-72: C
 import { PUMPROOM_AT, buildPumpRoom } from './pumproom.js';
 import { BUHALL_AT, buildBuHall } from './bu70.js';   // (BU-70: the Temple of Bù's upper hall)
 import { buildTemple161, buildTemple161Side } from './temple161.js';   // (ROOMS-161 step 2: the Temple of Bù at LBA2's size)
-import { T161_AT } from './temple161plan.js';
+import { T161_AT, TEMPLE163 } from './temple161plan.js';
 import { EB as ESMER_EB, buildEsmerBase } from './esmer202.js';   // (ESMERBASE-202: the Esmers' old base under the mesa: its entrance hall, dormitory, lobby and hangar)
 import { buildBallastra, buildBallastraSteps } from './ballastra/harbor.js';   // (EXPANSION W-1: Float Harbor, Ballastra)
 import { buildArches, buildArchesSteps } from './ballastra/arches.js';   // (EXPANSION W-2: the Arch District, Ballastra)
@@ -111,6 +111,7 @@ for (const [k, v] of Object.entries(KR_AT)) AT[k] = [v.x, v.z];   // (KEYS-CLOVE
 for (const [k, v] of Object.entries(HC_AT)) AT[k] = [v.x, v.z];   // (ROOMS-161: registered with or without ?rooms161=old, so a save inside loads; only the bar's door to them needs the switch)
 REF.hacienda161 = 160;
 for (const id of ['bu_ship', 'bu_craft', 'bu_well']) AT[id] = [T161_AT[id].x, T161_AT[id].z];   // (ROOMS-161 step 2: registered with or without ?rooms161=old, so a save inside loads)
+if (TEMPLE163) for (const id of ['bu_cata', 'bu_old']) AT[id] = [T161_AT[id].x, T161_AT[id].z];   // (TEMPLE-163; with the switch off a save inside one goes back outdoors, main.js load)
 if (ROOMS161) REF.butemple = 400; REF.bu161 = 200;
 const OUT_AT = { p68: [P68_AT.x, P68_AT.z], zeelich: [2400, 0], desert: [3400, 0], hamalayi: [4300, 0], ballastra: [3000, -3000], bl_arches: [3000, -3800], bl_gardens: [3000, -4600] };   // (ballastra, bl_arches, bl_gardens: EXPANSION W-1..W-3)
 const isleAt = (id) => { const i = ISLES.includes(id.slice(5)) ? SLOTS.indexOf(id.slice(5)) : -1; return i >= 0 ? [1900 + i * 330, 1800] : null; };
@@ -152,7 +153,7 @@ function groupDefs() {
   add('condenser', ['condA', 'condB'], buildCondenser);
   // (ROOMS-161 step 2: the temple's five rooms one group, built together; ?rooms161=old: today's two rooms, and the three new
   //  ones only for a save made inside one)
-  if (ROOMS161) add('butemple', ['butemple', 'buhall', 'bu_ship', 'bu_craft', 'bu_well'], buildTemple161);
+  if (ROOMS161) add('butemple', ['butemple', 'buhall', 'bu_ship', 'bu_craft', 'bu_well', ...(TEMPLE163 ? ['bu_cata', 'bu_old'] : [])], buildTemple161);   // (TEMPLE-163: the catacombs, the old room)
   else {
     add('butemple', ['butemple'], buildTemple);
     add('buhall', ['buhall'], buildBuHall);   // (BU-70)

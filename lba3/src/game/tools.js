@@ -40,7 +40,8 @@ export const LANCE = { tank: 8, range: 6.5, push: 3, bossPush: 0.8, freeze: 2, c
 export const FORK = { cool: 5, fightR: 6, stagger: 1.5, reach: 3.6 };
 export const LINE = { range: 14, cool: 0.9, zip: 9, out: 0.16, back: 0.22, pullTo: 1.5, pullSpeed: 8, cone: 0.42 };
 export const FLASK = { keep: 90, dmg: 2, r: 2.5, ice: 2, cool: 0.7, half: 1.05 };
-export const TOOL_IDS = ['pocketset', 'lance', 'fork', 'line', 'heatflask'];
+export const TOOL_IDS = ['pocketset', 'lance', 'fork', 'line', 'heatflask', 'rlens'];   // (lens: TEMPLE-163, story/temple163.js lensFire)
+export const LENS_COOL = 1.5;
 // where his right hand is in the shooting pose ('pulse': the arm out along the aim), from his feet, in metres along the
 // aim (fwd), to his right (right) and up: measured on the rig at 0.14 s into the pose (the hand at 0.52 / 0.44 / 1.47;
 // the release no further out along the aim than before (0.55 m), so a wall he faces stops a shot as it did)
@@ -144,6 +145,20 @@ export function lineModel() {
 }
 // the heat flask: Baldino's drawing, Tashi's smithing: a squat copper flask in a leather band, a brass neck turned
 // forward, and a window onto the project heat cell inside that glows orange while it holds heat (cold: dull)
+// TEMPLE-163: Ilka's Resonance Lens (story/temple163.js): an old disc of clear crystal in a brass ring on a short
+// wooden grip, her research tag tied on. The attack key looks through it: the marks made by hand near him, in front,
+// show for a while (story.t163.lensFire); nothing else
+export function lensModel() {
+  const g = new THREE.Group();
+  const brass = M('#e0b25a', { metalness: 0.7, roughness: 0.32 }), wood = M('#8a5a36', { roughness: 0.7 });
+  part(g, new THREE.CylinderGeometry(0.016, 0.019, 0.11, 8), wood, 0, -0.06, 0);
+  part(g, new THREE.TorusGeometry(0.06, 0.009, 6, 20), brass, 0, -0.18, 0);
+  part(g, new THREE.CylinderGeometry(0.056, 0.056, 0.006, 20), M('#bff4ff', { roughness: 0.05, metalness: 0.1, transparent: true, opacity: 0.5, depthWrite: false }), 0, -0.18, 0, Math.PI / 2, 0, true);
+  part(g, new THREE.BoxGeometry(0.03, 0.018, 0.002), M('#f2ead2', { roughness: 0.9 }), 0.03, -0.1, 0.02);
+  done(g);
+  writeBodyStencil(g);
+  return g;
+}
 export function flaskModel() {
   const g = new THREE.Group();
   const copper = M('#c8743a', { metalness: 0.6, roughness: 0.38 }), brass = M('#e0b25a', { metalness: 0.7, roughness: 0.32 }), leather = M('#5a3a24', { roughness: 0.85 });
@@ -205,6 +220,7 @@ export class Tools {
     if (w === 'fork') return this.forkCool / FORK.cool;
     if (w === 'line') return this.zip || this.cord ? 1 : this.castCool / LINE.cool;
     if (w === 'heatflask') return this.blastCool / FLASK.cool;
+    if (w === 'rlens') return (this.lensCool || 0) / LENS_COOL;
     return this.jetCool / LANCE.cool;
   }
 
@@ -215,6 +231,7 @@ export class Tools {
     if (w === 'fork') return this.ring(aim);
     if (w === 'line') return this.cast(aim);
     if (w === 'heatflask') return this.blast(aim);
+    if (w === 'rlens') return this.lens(aim);
     return false;
   }
 
@@ -588,6 +605,15 @@ export class Tools {
     return true;
   }
 
+  // ---------------------------------------------------------------- TEMPLE-163: the lens held up to the eye
+  lens(aim) {
+    const g = this.game, h = this.h;
+    if ((this.lensCool || 0) > 0) return false;
+    this.lensCool = LENS_COOL;
+    if (aim) h.angle = Math.atan2(aim.x, aim.z);
+    h.rig.play('pulse'); h.rig.actionT = 0;
+    return g.story?.t163?.lensFire?.() ?? true;
+  }
   // ---------------------------------------------------------------- each frame (play only)
   update(dt) {
     const g = this.game, h = this.h;
@@ -596,6 +622,7 @@ export class Tools {
     this.forkCool = Math.max(0, this.forkCool - dt);
     this.castCool = Math.max(0, this.castCool - dt);
     this.blastCool = Math.max(0, this.blastCool - dt);
+    this.lensCool = Math.max(0, (this.lensCool || 0) - dt);
     this.stepPushes(dt);
     this.stepHauls(dt);
     this.stepCord(dt);
