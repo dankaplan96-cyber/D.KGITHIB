@@ -33,6 +33,8 @@ import * as THREE from 'three';
 import { revealBeat, solidAt } from './revealcam.js';
 import { LISTEN613C } from '../px613c.js';
 import { FLOW613B, FLOW1612 } from '../hint613.js';   // (FLOW-613 wave 2)   // (PX-613C #10: the Listen's camera beat on the gears, and its repeat lines)
+import { SWEEP35 } from '../sweep35.js';   // (SWEEP-35: Ilka at the rim while the lightning is the step; ?sweep35=old)
+import '../text/sweep35.js';
 
 const STORM_PERIOD = 50, STORM_LEN = 28; // (CH4-STORM: the calm between storms 45 → 22 s) // seconds (game time) between storms, and how long one blows
 const CODES = ['c4_code_147', 'c4_code_417', 'c4_code_741'];   // the keypad: three orders of its worn keys (the notebook: 4-1-7)
@@ -290,7 +292,9 @@ export class Dig extends ChapterBase {
         }
         if (!f.c4_notebook) return c([['ilka', 'c4_ilka_wait']]);
         // at the dig: a hint that grows with his mistakes, never more than the next step
-        if (!f.c4_digOpen) return c([['ilka', 'c4_ilka_dig']]);
+        // (SWEEP-35: while Bersimon's lightning is the step she points to it, not down; after her fork, no second "My notebook!")
+        if (!f.c4_digOpen && SWEEP35 && this.story.sp613?.c4Need?.()) return c([['ilka', f.a_pearl ? 'sw35_ilka_pearl' : 'sp_c4_ilka2']]);
+        if (!f.c4_digOpen) return c([['ilka', SWEEP35 && g.hero.arms?.fork ? 'sw35_ilka_dig' : 'c4_ilka_dig']]);
         if (!f.c4_bottom) return c([['ilka', 'c4_ilka_down']]);
         return c([['ilka', f.c4_coldHits ? 'c4_ilka_h2' : 'c4_ilka_h1']]);
       case 'guard': return c([['guard', 'c4_guard_1']]);

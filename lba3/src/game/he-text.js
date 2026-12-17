@@ -8038,6 +8038,14 @@ Object.assign(STR.he, {
   p190_break_blade: 'להב יפריד אותה: החרב, {k}',
 });
 
+// ---- he/sweep35.js
+// Hebrew for ../sweep35.js (HE-TEXT): same keys. A key missing here shows the English.
+
+Object.assign(STR.he, {
+  sw35_ilka_pearl: 'זאת הפנינה? אז לאוהל של ברסימון, על הרמה הצפונית של סיטדל. אני והקרדיות נחכה.',
+  sw35_ilka_dig: 'הקוד בעמוד האחרון. רד למטה. אני אשמור כאן למעלה מפני דאלן.',
+});
+
 // ---- he/temple613.js
 // Hebrew for ../temple613.js (HE-TEXT, docs/lba-maturity/HE-TEXT.md): same keys, same placeholders. A key missing
 // here shows the English.

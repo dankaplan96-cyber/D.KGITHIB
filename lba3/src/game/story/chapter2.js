@@ -27,6 +27,7 @@ import '../text/puzzles207.js';
 import '../text/dials613.js';   // (DIALS-613, CLOSEUP-613)
 import { revealBeat, twoShot, solidAt } from './revealcam.js';
 import { LiftThread } from './zeelift.js';
+import { SWEEP35 } from '../sweep35.js';   // (SWEEP-35: Zoé's segment resumes after a Continue; ?sweep35=old)
 import { PLACES164 } from '../places164.js';   // (PLACES-164 §6: the mills' work line, story/millwork.js; §5: each dial set right steadies part of the signal)
 import { f58, DRONE_EARLY, ZGUARD_PAUSE } from '../fight58.js';
 import { outdoorWannie } from '../characters.js';   // (CHARS-175 P177: a Wannie in Zeelich's sun wears the dark hood)
@@ -863,6 +864,12 @@ export class Chapter2 extends ChapterBase {
     }
     // a save made during Zoe's segment resumes before it (in the workshop, as Twinsen)
     if (g.room?.id === 'lighttop' && !f.c2_zoeStart && g.state === 'play' && !g.trans) g.enterRoom(g.regions.has('workshop') ? 'workshop' : 'zeelich', null, true);
+    // (SWEEP-35: ...and her segment starts again by itself. Before, nothing sent him back to Baldino: the objective and the
+    //  star were the platform console, which opened the shield without her broadcast. ?sweep35=old: as before)
+    else if (this._zoeAgain != null && g.state === 'play' && !g.trans) {
+      if (!(f.c2_key && !f.c2_broadcast && !f.c2_zoeStart && !f.c2_shield && this.isCur() && (g.hero.body ?? 'twinsen') === 'twinsen')) this._zoeAgain = null;
+      else if ((this._zoeAgain += dt) > 0.6) { this._zoeAgain = null; this.startZoe(); }
+    }
   }
   // CONSOLE-1212: the console's screen blinks (a soft burst over it every 1.6 s) from the launch until Twinsen uses it
   conTick(dt) {
@@ -900,6 +907,7 @@ export class Chapter2 extends ChapterBase {
       if (f.c2_shield) this.shieldDown(true);   // (keeps the flag set; the shield goes down)
     });
     if (f.c2_zoeStart && !f.c2_broadcast) f.c2_zoeStart = false;
+    this._zoeAgain = SWEEP35 && f.c2_key && !f.c2_broadcast && !f.c2_shield ? 0 : null;   // (SWEEP-35: a load in or just before her segment: it starts again, update)
   }
 
   // ---------------------------------------------------------------- HUD
