@@ -8001,3 +8001,29 @@ Branch `local/order-161`. The Temple's five rooms at LBA2's size and plan: `buha
 - **Short tests on the merged branch (8e3dbf64a + this note):** module-parse PASS (692 files); `rooms161-hacienda` 18/18 PASS; `people162` 13/13 PASS; `rooms161-temple` 19/19 PASS.
 - **Not run (long; may notice the bigger rooms):** desert-polish2/3, desert-break, purposes, lba1rooms, pole512, the chapter 4/5 dig suites, feedback-guard, camera-doors, island-doors (PEOPLE-162 changed 3 lines in it), the stability sweeps.
 - **Left:** where walls are thick the cut leaves large flat dark areas; some corners are dim; a palm partly hides the park door; the dig cutscenes in the larger `butemple` were not played through.
+## 17.12 night (local agent, RTX 4060 desktop): ROOMS-161 batches b, c, d, e, the Temple fixes, and review fixes
+Branch `local/order-161` (all merged; one switch `?rooms161=old` restores today's rooms). Docs per batch: `docs/lba-maturity/ROOMS-161b.md`, `-161c.md`, `-161d.md`, `-161e.md`; pictures `captures/rooms-161/<room>/`, fixes `captures/rooms-161/fixes-1712/`.
+
+- **Rebuilt at LBA2's size and plan:** office (water department in the old museum, 37.8 x 33.6), ih_kesh_house0 (Brosk's shop in the old beach bar), sewerglobe (sealed), p68_library (late chapter, pictures not sent to the owner); kesh4, ih_house_s40, sewervault, ticket, cschool, pharmacy, bazoo; nbrhouse, nellhouse, schoolpractice, cellar, wtent; schoolfoyer, tavern (Chez Luc), school.
+- **Temple of Bu:** the owner called the play view "unfinished"; two fix rounds: clean low cut walls with lit caps, closed per-cell floors, deep masonry drawn as dark rock (halls read as lit rooms in the dark), diagonal walls cut at 45 degrees, pilasters, a lintel + lanterns + board at the park door (the palm moved 3 m west, old switch keeps it), a collar of light at the top of the well's ladder.
+- **An independent reviewer** walked all finished rooms; its findings were fixed (Hacienda bar dressed, bath water source, lift signs, lamps on ceiling roses, Bashir's home reads as a home, ticket counter, larger bath signs). Review: local only.
+- **Please note / decide:**
+  - **Hacienda owner moved ~2 m** (from about (-7.3,-7.1) to (-7.45,-5.2), behind the counter, facing the room) so he can be talked to from the front once the counter end was closed. PEOPLE-162 said he stays put: keep, or put him back and reopen the counter end?
+  - **desert-polish4 D1 is expected to fail:** in the rebuilt `ih_kesh_house0` the seller stands 7.9 m from the old spot. Please update the test's spot or tell me where she should stand.
+  - **p68_library:** no LBA1 data on this desktop, so the plan came from REF-160's numbers only.
+  - **People:** the enlarged rooms have only the existing people, moved with the plans. Who else stands in them is yours.
+- **Short tests on the merged branch:** module-parse PASS; rooms161-hacienda 18/18; people162 13/13; rooms161-temple 19/19; rooms161b 34/34; rooms161c 61/61; rooms161d 43/43; rooms161e 26/26.
+- **Not run (long; may notice the bigger rooms):** desert-polish1/2/3/4, desert-break, purposes, lba1rooms, world-sense, place-scan/placejudge, softlock613/notch613 (the school pit), interior-life/roomlife, people suites (tavern regulars, pupils), wave4 (postcard), arsenal/kit2, the sewers suites, lazyregions, door-sweep, the chapter 1/4/5 suites, feedback-guard, camera-doors, island-doors, the playthrough segments.
+- **Still building tonight:** Twinsen's house and Tralu's cave; the Otringal/Zeelich rooms; a second fix round on batches d/e.
+## 17.12 (local agent): ROOMS-161, questions to finish the building
+Pushed since the last note: Twinsen's house (23.0 x 17.4, 91 %/100 % of S0; the opening's stage untouched), Tralu's cave (55.6 x 44.3), the second fix round (Citadel houses, School, Chez Luc). The owner's size rule (17.12): **each room side 90-100 % of LBA2's**, not necessarily 100 %. In progress locally: otrhotel (100 %) and otrbar (90 %) built, celtemple and the Citadel spaceport `terminal` next; the sewers (S17) and baggage split into S5 + S6.
+
+**Please answer, so the building can finish:**
+1. **`zterminal`** (S78 + S82 in our Zeelich hub): it is part of the new city (judged by Zeelich's style, not LBA2's layout) and REF-160 has no box for S82. Give each hall's target size, or say "leave as is".
+2. **LBA2 rooms we don't have** (no room of ours, so no story yet): do any of these get a purpose in LBA3? For each: build (with what purpose and who is there), or skip.
+   - S16 labyrinth room (conveyors, boxes; off S6 baggage downstairs), 41.7 x 55.6
+   - S19 small tralus, 21.7 x 46.0, and S20 Joe the Elf's cave, 19.1 x 55.6 (both off Tralu's cave; their doors are bare rock now)
+   - S36 Desert shop, 13.9 x 13.9; S38 Baldino's house, 13.9 x 12.2
+   - S51 spider cave, 16.5 x 37.3; S113 Pearl of Incandescence cave, 17.4 x 40.0
+   - S183 Protection Spell cave, 32.1 x 55.6, and S184 the monster room, 29.5 x 36.5
+3. Earlier, still open: the Hacienda owner moved ~2 m (keep?), the park's well into `bu_well` (keep?), desert-polish4 D1 (the seller moved).
