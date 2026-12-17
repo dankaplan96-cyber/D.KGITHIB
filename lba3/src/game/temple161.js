@@ -238,8 +238,13 @@ function gridRoom(B, room, o = {}) {
   { const flush = k.flush.bind(k); k.flush = (...a) => { const r = flush(...a); B.group.traverse((o) => { if (o.isMesh && o.material?.userData?.t161Depth) o.customDepthMaterial = o.material.userData.t161Depth; }); return r; }; }
   const ft = friezeTex(); ft.wrapS = THREE.RepeatWrapping;
   const stoneCap = o.cap || MAT.stone('sand', 1), capM = cutM(stoneCap);
+  // (the review, 17.12: the cut walls' tops in a darker stone than the caps; the thick masses' insides an unlit dark
+  //  rock, the halls lit rooms in the dark as LBA2's; the floors' step edges a kerb)
+  const tone = (m, s) => { const t = m.clone(); t.color = m.color.clone().multiplyScalar(s); return t; };
+  const rockSrc = MAT.rubble(o.rock || 'grey'), rockM = new THREE.MeshBasicMaterial({ map: rockSrc.map || null, color: o.rockC || '#4e443a' });
+  rockM.userData.tile = rockSrc.userData.tile; rockM.vertexColors = true; rockM.userData.t161Fade = true;
   const M = { floor: cutM(o.floor || MAT.stone('grey', 3)), wall: cutM(o.wall || MAT.stone('slate', 2)), cap: capM,
-    plinth: cutM(o.trim || MAT.stone('grey', 1)), trimCap: capM, frieze: cutM(MAT.map(ft, 0.9)), dark: cutM(MAT.flat('#07060a', 0.95)), lowTop: cutM(stoneCap, 2), section: cutM(o.wall || MAT.stone('slate', 2), 3), sectionF: cutM(o.floor || MAT.stone('grey', 3), 3), post: o.post ? cutM(o.post) : capM,
+    plinth: cutM(o.trim || MAT.stone('grey', 1)), trimCap: capM, frieze: cutM(MAT.map(ft, 0.9)), dark: cutM(MAT.flat('#07060a', 0.95)), lowTop: cutM(tone(stoneCap, 0.58), 2), kerb: cutM(tone(stoneCap, 0.8)), rock: cutM(rockM), rockLow: cutM(rockM, 2), rockSec: cutM(rockM, 3), section: cutM(o.wall || MAT.stone('slate', 2), 3), sectionF: cutM(o.floor || MAT.stone('grey', 3), 3), post: o.post ? cutM(o.post) : capM,
     capLo: capM, pillar: cutM(o.post || stoneCap, 1), quoin: cutM(o.post || stoneCap) };
   // floors: a column per rectangle of one height, down into the dark; a brick each to stand on (the wall tops: a stone
   // cap round their edge)
@@ -260,6 +265,45 @@ function gridRoom(B, room, o = {}) {
   spread(capOf, isD, Math.max, NI, NJ);
   for (let n = 0; n < NI * NJ; n++) if (lowOf[n] > capOf[n] && isD(n % NI, (n / NI) | 0)) { lowOf[n] = capOf[n]; KT[n * 4] = Math.min(254, Math.round(capOf[n] / 0.05)); }
   const cap = (i, j) => capOf[j * NI + i];
+  // ---- the thick masses (the review, 17.12): a mass cell with no floor round it (its eight neighbours) is the dark
+  // rock between the halls, not a wall: an unlit dark top; only the ring next to the floors is drawn as a wall with its cap
+  const deep = new Uint8Array(NI * NJ);
+  for (let j = 0; j < NJ; j++) for (let i = 0; i < NI; i++) {
+    if (!isD(i, j) || cap(i, j) < 0) continue;
+    let e = false; for (let b = -1; b <= 1 && !e; b++) for (let a = -1; a <= 1; a++) if ((a || b) && isF(i + a, j + b)) { e = true; break; }
+    if (!e) deep[j * NI + i] = 1;
+  }
+  const isDeep = (i, j) => i >= 0 && j >= 0 && i < NI && j < NJ && deep[j * NI + i] > 0;
+  // its top a little under the caps round it, so the caps stand proud of it as the walls' tops; the rock fades to black
+  // over its first few metres from the halls (the room stands in the dark, as LBA2's)
+  const fade = new Float32Array(NI * NJ).fill(1);
+  {
+    const dist = new Int32Array(NI * NJ).fill(-1), q = [];
+    for (let n = 0; n < NI * NJ; n++) { if (deep[n]) capOf[n] -= 0.35; else { dist[n] = 0; q.push(n); } }
+    for (let h = 0; h < q.length; h++) { const n = q[h], i = n % NI, j = (n / NI) | 0; for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const x = i + a, z = j + b; if (x < 0 || z < 0 || x >= NI || z >= NJ) continue; const m = z * NI + x; if (dist[m] < 0) { dist[m] = dist[n] + 1; q.push(m); } } }
+    for (let n = 0; n < NI * NJ; n++) if (deep[n]) fade[n] = Math.max(0, Math.min(1, 1 - (dist[n] - 1) / 6));
+  }
+  const fadeAt = (x, z) => {   // (at a cell corner: the four cells round it)
+    const ci = Math.round(x / CELL + NI / 2), cj = Math.round(z / CELL + NJ / 2); let s = 0, n = 0;
+    for (const [a, b] of [[-1, -1], [0, -1], [-1, 0], [0, 0]]) { const i = ci + a, j = cj + b; if (i >= 0 && j >= 0 && i < NI && j < NJ) { s += fade[j * NI + i]; n++; } }
+    return n ? s / n : 0;
+  };
+  // where a wall steps diagonally across the grid (a stair of corners, each with floor on two sides), each corner is
+  // cut on the diagonal: a 45-degree face, its floor half a floor; the run reads as one straight wall, not saw teeth
+  const DIRS = [[1, 1], [1, -1], [-1, 1], [-1, -1]], S2 = Math.SQRT1_2;
+  const corner = (i, j, sx, sz) => isD(i, j) && !isDeep(i, j) && cap(i, j) >= 0 && isF(i + sx, j) && isF(i, j + sz) && isF(i + sx, j + sz)
+    && !tall[j * NI + i + sx] && !tall[(j + sz) * NI + i] && H[j][i + sx] === H[j + sz][i] && H[j + sz][i + sx] === H[j][i + sx]
+    && isD(i - sx, j) && isD(i, j - sz) && cap(i, j) > H[j][i + sx] * LAYER + 0.3;
+  const cham = new Int8Array(NI * NJ);
+  for (let j = 0; j < NJ; j++) for (let i = 0; i < NI; i++) for (let d = 0; d < 4; d++) {
+    const [sx, sz] = DIRS[d];
+    if (corner(i, j, sx, sz) && (corner(i + sx, j - sz, sx, sz) || corner(i - sx, j + sz, sx, sz))) { cham[j * NI + i] = d + 1; break; }
+  }
+  const chamAt = (i, j) => i >= 0 && j >= 0 && i < NI && j < NJ && cham[j * NI + i] > 0;
+  const chamGeo = (i, j) => {
+    const [sx, sz] = DIRS[cham[j * NI + i] - 1], xa = X(sx > 0 ? i + 1 : i), xb = X(sx > 0 ? i : i + 1), za = Z(sz > 0 ? j + 1 : j), zb = Z(sz > 0 ? j : j + 1);
+    return { sx, sz, F: [xa, za], Wc: [xb, zb], P: [xa, zb], Q: [xb, za], nh: H[j][i + sx] * LAYER };
+  };
   // the floors and the masonry drawn as one surface over the grid (no faces inside, none on top of another: the
   // cutaway's back faces are the solid's own insides): the tops (floors, the masonry's stone caps), and the sides down
   // to the lower neighbour (the masonry's: brick under a cap course; the wall tops' brick; the floors' own stone)
@@ -274,46 +318,62 @@ function gridRoom(B, room, o = {}) {
       const cr = [e1[1] * e2[2] - e1[2] * e2[1], e1[2] * e2[0] - e1[0] * e2[2], e1[0] * e2[1] - e1[1] * e2[0]], ok = cr[0] * n[0] + cr[1] * n[1] + cr[2] * n[2] > 0;
       for (const q of ok ? [p0, p1, p2, p0, p2, p3] : [p0, p2, p1, p0, p3, p2]) { a.p.push(...q); a.n.push(...n); a.c.push(i + 1, j + 1); }
     };
+    const tri = (mat, [p0, p1, p2], i, j) => {   // (a top's triangle, facing up)
+      let a = buf.get(mat); if (!a) buf.set(mat, (a = { p: [], n: [], c: [] }));
+      const ok = (p1[0] - p0[0]) * (p2[2] - p0[2]) - (p1[2] - p0[2]) * (p2[0] - p0[0]) < 0;
+      for (const q of ok ? [p0, p1, p2] : [p0, p2, p1]) { a.p.push(...q); a.n.push(0, 1, 0); a.c.push(i + 1, j + 1); }
+    };
+    const at3 = (p, y) => [p[0], y, p[1]];
     // the tops, a quad a cell (each knows its cell)
     for (let j = 0; j < NJ; j++) for (let i = 0; i < NI; i++) {
       if (!(isF(i, j) || (isD(i, j) && cap(i, j) >= 0))) continue;
       const y = hgt(i, j), x0 = X(i), x1 = X(i + 1), z0 = Z(j), z1 = Z(j + 1);
-      quad(isF(i, j) ? M.floor : M.cap, [[x0, y, z0], [x1, y, z0], [x1, y, z1], [x0, y, z1]], [0, 1, 0], i, j);
+      if (chamAt(i, j)) { const g = chamGeo(i, j); tri(M.cap, [at3(g.Wc, y), at3(g.P, y), at3(g.Q, y)], i, j); tri(M.floor, [at3(g.F, g.nh), at3(g.P, g.nh), at3(g.Q, g.nh)], i, j); continue; }
+      quad(isF(i, j) ? M.floor : isDeep(i, j) ? M.rock : M.cap, [[x0, y, z0], [x1, y, z0], [x1, y, z1], [x0, y, z1]], [0, 1, 0], i, j);
     }
     for (let j = 0; j < NJ; j++) for (let i = 0; i < NI; i++) {
       const own = isF(i, j) || (isD(i, j) && cap(i, j) >= 0); if (!own) continue;
-      const h = hgt(i, j), D = isD(i, j), side = D || tall[j * NI + i] ? M.wall : M.floor;
+      const h = hgt(i, j), D = isD(i, j), dp = isDeep(i, j), side = dp ? M.rock : D || tall[j * NI + i] ? M.wall : M.floor;
+      const g = chamAt(i, j) ? chamGeo(i, j) : null, skip = (a, b) => g && ((a === g.sx && !b) || (!a && b === g.sz));
+      if (g) {   // the diagonal face
+        const n = [g.sx * S2, 0, g.sz * S2], dband = (y0, y1, mat) => quad(mat, [at3(g.P, y0), at3(g.Q, y0), at3(g.Q, y1), at3(g.P, y1)], n, i, j);
+        if (h - g.nh > 0.3) { dband(g.nh, h - 0.16, M.wall); dband(h - 0.16, h, M.cap); } else dband(g.nh, h, M.wall);
+      }
       for (const [a, b, nx, nz] of [[1, 0, 1, 0], [-1, 0, -1, 0], [0, 1, 0, 1], [0, -1, 0, -1]]) {
+        if (skip(a, b)) continue;
         const nh = hgt(i + a, j + b); if (nh >= h - 0.001) continue;
         // the edge's two corners, on the side toward the neighbour
         const ex = a > 0 ? X(i + 1) : a < 0 ? X(i) : null, ez = b > 0 ? Z(j + 1) : b < 0 ? Z(j) : null;
         const c0 = ex != null ? [ex, Z(j)] : [X(i), ez], c1 = ex != null ? [ex, Z(j + 1)] : [X(i + 1), ez];
         const band = (y0, y1, mat) => quad(mat, [[c0[0], y0, c0[1]], [c1[0], y0, c1[1]], [c1[0], y1, c1[1]], [c0[0], y1, c0[1]]], [nx, 0, nz], i, j);
-        if (D && h - nh > 0.3) { band(nh, h - 0.16, side); band(h - 0.16, h, M.cap); } else band(nh, h, side);
+        if (D && !dp && h - nh > 0.3) { band(nh, h - 0.16, side); band(h - 0.16, h, M.cap); } else band(nh, h, side);
       }
       // the cutaway's own: this cell's faces toward a neighbouring wall cut lower than it stands (shown only while
       // that wall is cut, and up to this cell's own low height while this one is too)
       for (const [a, b, nx, nz] of [[1, 0, 1, 0], [-1, 0, -1, 0], [0, 1, 0, 1], [0, -1, 0, -1]]) {
-        if (!cuts(i + a, j + b)) continue;
+        if (!cuts(i + a, j + b) || skip(a, b)) continue;
         const nlo = lowOf[(j + b) * NI + i + a], top = Math.min(h, hgt(i + a, j + b)); if (nlo < 0 || nlo >= top - 0.1) continue;
         const ex = a > 0 ? X(i + 1) : a < 0 ? X(i) : null, ez = b > 0 ? Z(j + 1) : b < 0 ? Z(j) : null;
         const c0 = ex != null ? [ex, Z(j)] : [X(i), ez], c1 = ex != null ? [ex, Z(j + 1)] : [X(i + 1), ez];
-        quad(D || tall[j * NI + i] ? M.section : M.sectionF, [[c0[0], nlo, c0[1]], [c1[0], nlo, c1[1]], [c1[0], top, c1[1]], [c0[0], top, c0[1]]], [nx, 0, nz], i, j);
+        quad(dp ? M.rockSec : D || tall[j * NI + i] ? M.section : M.sectionF, [[c0[0], nlo, c0[1]], [c1[0], nlo, c1[1]], [c1[0], top, c1[1]], [c0[0], top, c0[1]]], [nx, 0, nz], i, j);
       }
       // its low top (shown only while it is cut)
       const lo = lowOf[j * NI + i];
-      if (cuts(i, j) && lo >= 0 && lo < h - 0.01) quad(M.lowTop, [[X(i), lo, Z(j)], [X(i + 1), lo, Z(j)], [X(i + 1), lo, Z(j + 1)], [X(i), lo, Z(j + 1)]], [0, 1, 0], i, j);
+      if (cuts(i, j) && lo >= 0 && lo < h - 0.01 && g) tri(M.lowTop, [at3(g.Wc, lo), at3(g.P, lo), at3(g.Q, lo)], i, j);
+      else if (cuts(i, j) && lo >= 0 && lo < h - 0.01) quad(dp ? M.rockLow : M.lowTop, [[X(i), lo, Z(j)], [X(i + 1), lo, Z(j)], [X(i + 1), lo, Z(j + 1)], [X(i), lo, Z(j + 1)]], [0, 1, 0], i, j);
     }
     // one mesh a material, its own (not the Kit's: the cell of each face rides along), the UVs as the Kit's tiling
     for (const [mat, a] of buf) {
       const g = new THREE.BufferGeometry(), t = mat.userData.tile || 1, uv = [];
       for (let q = 0; q < a.p.length; q += 3) {
         const [x, y, z] = [a.p[q], a.p[q + 1], a.p[q + 2]], [nx, ny] = [a.n[q], a.n[q + 1]];
-        if (ny) uv.push(x / t, -z / t); else if (nx) uv.push(z / t, y / t); else uv.push(x / t, y / t);
+        const nz = a.n[q + 2];
+        if (ny) uv.push(x / t, -z / t); else if (nx && nz) uv.push((x * nz - z * nx) / t, y / t); else if (nx) uv.push(z / t, y / t); else uv.push(x / t, y / t);
       }
       g.setAttribute('position', new THREE.Float32BufferAttribute(a.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(a.n, 3));
       g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setAttribute('aT161', new THREE.Float32BufferAttribute(a.c, 2));
-      if (mat.vertexColors) g.setAttribute('color', new THREE.Float32BufferAttribute(new Array(a.p.length).fill(1), 3));
+      if (mat.userData.t161Fade) { const col = []; for (let q = 0; q < a.p.length; q += 3) { const s = fadeAt(a.p[q], a.p[q + 2]); col.push(s, s, s); } g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); }
+      else if (mat.vertexColors) g.setAttribute('color', new THREE.Float32BufferAttribute(new Array(a.p.length).fill(1), 3));
       const me = new THREE.Mesh(g, mat); me.castShadow = !mat.userData.noShadow; me.receiveShadow = true;
       if (mat.userData.t161Depth) me.customDepthMaterial = mat.userData.t161Depth;
       B.group.add(me);
@@ -341,10 +401,10 @@ function gridRoom(B, room, o = {}) {
     }
   };
   const along = (f, a, b0, b1, off = 0.035) => { const m = (b0 + b1) / 2; return f === 's' ? { x: X(m), z: Z(a + 1) + off, ry: 0 } : { x: X(a + 1) + off, z: Z(m), ry: Math.PI / 2 }; };
-  faceRun((i, j, fi, fj) => (isD(i, j) && isF(fi, fj) && cap(i, j) >= H[fj][fi] * LAYER + 0.4 ? H[fj][fi] : null), (f, a, b0, b1, kk) => {
+  faceRun((i, j, fi, fj) => (isD(i, j) && !chamAt(i, j) && isF(fi, fj) && cap(i, j) >= H[fj][fi] * LAYER + 0.4 ? H[fj][fi] : null), (f, a, b0, b1, kk) => {
     const p = along(f, a, b0, b1, 0.05); k.add(rbox((b1 - b0) * CELL, 0.34, 0.1, 0.02), M.plinth, p.x, kk * LAYER + 0.17, p.z, p.ry);
   });
-  faceRun((i, j, fi, fj) => (isD(i, j) && isF(fi, fj) && cap(i, j) >= H[fj][fi] * LAYER + 2.3 ? H[fj][fi] : null), (f, a, b0, b1, hh) => {
+  faceRun((i, j, fi, fj) => (isD(i, j) && !chamAt(i, j) && isF(fi, fj) && cap(i, j) >= H[fj][fi] * LAYER + 2.3 ? H[fj][fi] : null), (f, a, b0, b1, hh) => {
     const y = hh * LAYER, L = (b1 - b0) * CELL - 0.3, p = along(f, a, b0, b1);
     if (L < 1.5) return;
     const g = new THREE.PlaneGeometry(L, 0.9), uv = g.attributes.uv; for (let n = 0; n < uv.count; n++) uv.setX(n, uv.getX(n) * L / 3.6); g.userData.keepUV = true;
@@ -355,7 +415,15 @@ function gridRoom(B, room, o = {}) {
   for (let j = 1; j < NJ - 1; j++) for (let i = 1; i < NI - 1; i++) {
     for (const f of ['s', 'e']) {
       const [fi, fj, si, sj] = f === 's' ? [i, j + 1, 1, 0] : [i + 1, j, 0, 1];
-      const ok = (a, b, c, d) => isD(a, b) && isF(c, d) && H[d][c] === H[fj][fi] && cap(a, b) >= H[fj][fi] * LAYER + 2.3;
+      const ok = (a, b, c, d, up = 2.3) => isD(a, b) && !chamAt(a, b) && isF(c, d) && H[d][c] === H[fj][fi] && cap(a, b) >= H[fj][fi] * LAYER + up;
+      // a pilaster every few metres on the runs the camera sees (the review, 17.12: no long blank sides), between the niches
+      if (ok(i, j, fi, fj, 1.6) && ok(i - si, j - sj, fi - si, fj - sj, 1.6) && ok(i + si, j + sj, fi + si, fj + sj, 1.6) && ((f === 's' ? i : j) % 6) === 0) {
+        const y0 = H[fj][fi] * LAYER, hh = cap(i, j) - 0.16 - y0, ry = f === 's' ? 0 : Math.PI / 2;
+        k.at(f === 's' ? X(i + 0.5) : X(i + 1) + 0.08, y0, f === 's' ? Z(j + 1) + 0.08 : Z(j + 0.5), ry, () => {
+          k.add(rbox(0.5, hh - 0.1, 0.16, 0.02), M.plinth, 0, (hh - 0.1) / 2, 0);
+          k.add(rbox(0.66, 0.3, 0.22, 0.02), M.trimCap, 0, 0.15, 0.01); k.add(rbox(0.66, 0.14, 0.22, 0.02), M.trimCap, 0, hh - 0.17, 0.01);
+        });
+      }
       if (!ok(i, j, fi, fj) || !ok(i - si, j - sj, fi - si, fj - sj) || !ok(i + si, j + sj, fi + si, fj + sj) || ((f === 's' ? i : j) % 6) !== 3) continue;
       const y = H[fj][fi] * LAYER, x = f === 's' ? X(i + 0.5) : X(i + 1) + 0.04, z = f === 's' ? Z(j + 1) + 0.04 : Z(j + 0.5), ry = f === 's' ? 0 : Math.PI / 2;
       k.at(x, y, z, ry, () => {
@@ -366,9 +434,29 @@ function gridRoom(B, room, o = {}) {
       });
     }
     // quoins at the outer corners the camera sees
-    if (isD(i, j) && isF(i + 1, j) && isF(i, j + 1)) {
+    if (isD(i, j) && !chamAt(i, j) && isF(i + 1, j) && isF(i, j + 1)) {
       const f0 = Math.max(H[j][i + 1], H[j + 1][i]) * LAYER, top = cap(i, j), cx = X(i + 1), cz = Z(j + 1);
       for (let y = f0 + 0.36, n = 0; y < top - 0.25; y += 0.42, n++) { const a = n % 2 ? 0.46 : 0.3, c = n % 2 ? 0.3 : 0.46; k.add(rbox(a, 0.36, c, 0.03), M.quoin, cx - a / 2 + 0.04, y + 0.18, cz - c / 2 + 0.04); }
+    }
+  }
+  // the diagonal walls' plinth, and their frieze where tall; the floors' step edges a kerb
+  for (let j = 0; j < NJ; j++) for (let i = 0; i < NI; i++) {
+    if (chamAt(i, j)) {
+      const g = chamGeo(i, j); if (g.sx < 0 && g.sz < 0) continue;
+      const nx = g.sx * S2, nz = g.sz * S2, ry = Math.atan2(nx, nz), mx = (g.P[0] + g.Q[0]) / 2, mz = (g.P[1] + g.Q[1]) / 2, L = CELL * Math.SQRT2;
+      k.add(rbox(L + 0.02, 0.34, 0.1, 0.02), M.plinth, mx + nx * 0.05, g.nh + 0.17, mz + nz * 0.05, ry);
+      if (g.sx > 0 && g.sz > 0 && cap(i, j) >= g.nh + 2.3) {
+        const pg = new THREE.PlaneGeometry(L, 0.9), uv = pg.attributes.uv, s0 = mx * nz - mz * nx - L / 2;
+        for (let n = 0; n < uv.count; n++) uv.setX(n, (s0 + uv.getX(n) * L) / 3.6); pg.userData.keepUV = true;
+        k.add(pg, M.frieze, mx + nx * 0.035, g.nh + 1.95, mz + nz * 0.035, ry);
+        k.add(rbox(L + 0.02, 0.12, 0.1, 0.02), M.trimCap, mx + nx * 0.035, g.nh + 1.44, mz + nz * 0.035, ry);
+      }
+    }
+    if (!isF(i, j) || tall[j * NI + i]) continue;
+    for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      if (!isF(i + a, j + b) || tall[(j + b) * NI + i + a] || H[j][i] <= H[j + b][i + a]) continue;
+      const x = a ? (a > 0 ? X(i + 1) - 0.07 : X(i) + 0.07) : X(i + 0.5), z = b ? (b > 0 ? Z(j + 1) - 0.07 : Z(j) + 0.07) : Z(j + 0.5);
+      k.add(rbox(a ? 0.14 : CELL + 0.005, 0.05, a ? CELL + 0.005 : 0.14, 0.01), M.kerb, x, H[j][i] * LAYER + 0.02, z);
     }
   }
   R.cutU = U;   // (tests and pictures: R.cutU.uT161.value.z = 0 turns the cutaway off)
@@ -877,7 +965,15 @@ function buildWell(scene, physics) {
   R.view = 10; R.follow = 0.5;
   const T = gridRoom(B, 'bu_well', { lights: 3, li: 4, ld: 9 }), { X, Z, Y } = T;
   // the rope down from the park's well, in the north-west corner; back up it
-  T.at(1.5, 1.05, 0, (kk) => { for (const s of [-1, 1]) kk.add(cyl(0.025, 0.025, 6.5, 5), MAT.flat('#c8b08a', 0.9), s * 0.25, 3.25, 0); for (let n = 0; n < 12; n++) kk.add(rbox(0.56, 0.04, 0.06, 0.01), MAT.wood('dark'), 0, 0.3 + n * 0.5, 0); });
+  // (the review, 17.12: the ladder ran up into the dark; it ends in the shaft's mouth, a stone collar on the corner's
+  //  wall tops with the day's light in it)
+  T.at(1.5, 1.05, 0, (kk) => {
+    for (const s of [-1, 1]) kk.add(cyl(0.025, 0.025, 3.3, 5), MAT.flat('#c8b08a', 0.9), s * 0.25, 1.65, 0);
+    for (let n = 0; n < 6; n++) kk.add(rbox(0.56, 0.04, 0.06, 0.01), MAT.wood('dark'), 0, 0.3 + n * 0.5, 0);
+    kk.add(lathe([[0.62, 2.72], [0.92, 2.72], [0.96, 2.92], [0.9, 3.14], [0.62, 3.14], [0.6, 2.72]], 18), MAT.stone('sand', 1), 0, 0, -0.1);
+    kk.add(cyl(0.61, 0.61, 0.02, 18), MAT.glow('#f2f8ff', '#cfe4ff', 1.1), 0, 3.0, -0.1);
+  });
+  { const s = glowSprite('#dceeff', 2.4, 0.55); s.position.set(X(1.5), Y(1.5, 1.05) + 3.2, Z(1.05) - 0.1); B.group.add(s); }
   T.exit(1.5, 1.1, 0.55, { to: 'bu161-well' });
   R.spawn = T.spot(1.5, 2.7, 0);
   R.entries = {};

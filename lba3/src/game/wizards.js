@@ -30,7 +30,8 @@ import { SCHOOLPIT613 } from './softlock613.js';
 import { DP1 } from './desertpolish1.js';   // (DESERT-POLISH-1: the School's entrance hall and practice room; ?desertpolish1=old)
 import { buildSchoolFoyer, buildSchoolPractice } from './schoolrooms.js';
 import { ROOMS161 } from './rooms161.js';
-import { buildTent161 } from './rooms161d.js';   // (ROOMS-161d: the tent's room at LBA2's size)   // (SOFTLOCK-VK613: the School's pit closed off, and a way out of it)
+import { buildSchool161 } from './rooms161e.js';   // (ROOMS-161e: the study hall at LBA2's size; ?rooms161=old: the hall below)   // (SOFTLOCK-VK613: the School's pit closed off, and a way out of it)
+import { buildTent161 } from './rooms161d.js';   // (ROOMS-161d: the tent's room at LBA2's size)
 
 // (the School's face stands at the original's place on Desert Island, WORLD-80 step 3: desertold.js builds it with the
 //  island; its door's spot is known before the island is built, so the story's door list has it from the start)
@@ -202,6 +203,7 @@ function buildTentRoom(scene, physics) {
 //   - the door at the front of the hall
 // Twelve years on (ours): Ker'aooc's cot and her cabinet of remedies by the door; everything else as it was.
 function buildSchoolRoom(scene, physics) {
+  if (ROOMS161) return buildSchool161(scene, physics, { at: SCHOOL_IN, latticeTex, starFloorTex, gargoylePost, starChest, candleStand, boardTex, starPlaque, DP1, DP4, SCHOOLPIT613 });
   const B = new RoomBuilder(scene, physics, 'school', SCHOOL_IN.x, SCHOOL_IN.z);
   const R = B.room, k = B.k;
   const s = 0.63, L = 0.4, W = 41 * s, D = 39 * s, H = 9.0;
