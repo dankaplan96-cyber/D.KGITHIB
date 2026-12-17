@@ -179,3 +179,26 @@ runs only those rooms.
   wall with daylight, as before.
 - Weak: Maun's "by the seats" stop is fixed at (0.1, 1.9) in roomlife.js and now stands in the open middle of the
   hall; the second seat island has no one of its own.
+
+## Fixes after review 3 (17.12)
+
+Pictures before | after (RTX 4060, Chromium, High, 1920x1080, play camera): `captures/rooms-161/fixes-1712e/`
+otrbar-1, otrbar-2, otrhotel-1, celtemple-1..3, terminal-1..3.
+
+- otrbar: the mirror ball no longer hangs from a cord out of nothing. A black lighting truss stands over the dance
+  floor on two towers (base plates, bracing, end blocks), with stage lamp cans. The ball hangs from its middle on a
+  short chain (about 0.3 m). The ball and the truss lattice cast no shadow, so the round "hole" on the parquet is gone.
+- otrhotel: the "hairline wire" in otrhotel-3 was the dark seam between the two upper-deck pavings. The second
+  deck's paving now meets the back strip, so the seam is gone. No real wire was there.
+- terminal: the TICKETS boards hung on rods that ran up to a ceiling that is not drawn. They now hang from steel
+  arms out of the back wall, with brass wall plates. The street exit is a lit gate: two blue pillars with glow
+  globes, a lintel signed EXIT / FOOTBRIDGE · CITADEL on both sides, a paved landing with rails outside. The left
+  third has two bench rows facing the hall, a planter, a bin and a luggage trolley.
+  Clear floor left for people: x -12 to -2, z 2.6 to 5.4 (between the new benches and the old islands).
+- celtemple: the hall's fill light floor is up (R.lsArea floor 1.6 over the temples' 1.2). The stair has two bronze
+  torches on the parapet ends at its top, a warm light down the flight, and paler stone nosings on every step. The
+  three lava pools are raised fonts: a 0.42 m granite kerb with dark coping, a dark plinth, candles on each corner,
+  and this room's own lava (dark crust with amber cracks, warmer light) in place of the flat pink. The altar bowl
+  uses the same lava. PC.LAVA is not changed.
+- Cords: no other cord, cable or wire in rooms161i.js ends in nothing.
+- `?rooms161=old` is unchanged (test PASS). No story spot, door or trigger moved.

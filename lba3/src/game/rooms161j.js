@@ -84,6 +84,10 @@ export function buildSewer161(scene, physics, K) {
   const waterMesh = new THREE.Mesh(new THREE.PlaneGeometry(W, D).rotateX(-Math.PI / 2), wm);
   waterMesh.position.set(0, WY, 0); waterMesh.receiveShadow = !K.OW; waterMesh.name = 'sw_water'; B.group.add(waterMesh);
   if (!K.OW) { wm.map.repeat.set(W / 6, D / 6); R.updaters.push((dt, t) => { wm.map.offset.set(t * 0.012, t * 0.007); }); }
+  // (REVIEW-3, 17.12: the bright flat turquoise read as a swimming pool. A sewer twelve years on, kept by the Water Works:
+  //  cleaner than LBA2's, still a sewer: a darker, greener water, less sheen off it, the pale band by the walls fainter.
+  //  This hall's own material (sewersWaterMat makes one per call): the old hall, ?rooms161=old, keeps its colour)
+  if (K.OW && wm.uniforms) { const U = wm.uniforms; U.uDeep.value.set('#1f4a42'); U.uShallow.value.set('#4e7c68'); U.uBedC.value.set('#363c34'); U.uSky.value.set('#5a6a62'); U.uSunC.value.set('#c8dccc'); U.uLook.value.set(0.8, 0.16, 0.2, 0.3); }
 
   // ---- stone masses (sewers.js's: a block from under the water to `top`, paved, a coping lip) and stairs
   R.bounds = [];
@@ -218,6 +222,24 @@ export function buildSewer161(scene, physics, K) {
   k.add(rbox(0.18, 0.16, D + T, 0.04), capM(), X0 + 0.09, 3.9, 0);
   k.add(rbox(W + 2 * T + 0.1, 0.22, T + 0.16, 0.05), capM(), 0, H + 0.08, Z0 - T / 2);
   k.add(rbox(T + 0.16, 0.22, D + 2 * T + 0.1, 0.05), capM(), X0 - T / 2, H + 0.086, 0);
+  // (REVIEW-3: the far walls ended in a flat cut top over black. Now a cornice finishes them: a moulded course proud of
+  //  the face under the cap, corbels under it every 0.9 m, a second thin course below; and beyond the walls the hall's
+  //  vault goes on up into a dark blue (an unlit wash, not black), as the sewer's night air)
+  for (const [axis, L] of [['x', W + 2 * T], ['z', D + 2 * T]]) {
+    const run = (len, hh, dd, y, out, c = 0) => axis === 'x' ? k.add(rbox(len, hh, dd, 0.03), capM(), c, y, Z0 + out) : k.add(rbox(dd, hh, len, 0.03), capM(), X0 + out, y, c);
+    run(L, 0.2, 0.34, H - 0.12, 0.15); run(L, 0.07, 0.16, H - 0.62, 0.06);
+    for (let s = -L / 2 + 0.45; s < L / 2 - 0.3; s += 0.9) run(0.2, 0.26, 0.24, H - 0.35, 0.1, s);
+  }
+  // (the wash: from the floor's foot up 16 m over the walls; past the hall's open corner it runs on 4 m and fades to the
+  //  black, so no hard edge stands beside the near rims)
+  { const top = H + 16, WH2 = top - BASE, h0 = (H - BASE) / WH2, EXT = 4;
+    const wash = (end) => M('s161_wash' + end, () => { const t = canvasTex(64, 128, (c, Wd, Hh) => {
+        const g = c.createLinearGradient(0, Hh, 0, 0); g.addColorStop(0, '#263446'); g.addColorStop(h0, '#263446'); g.addColorStop(h0 + 0.22, '#17202c'); g.addColorStop(1, '#06080c'); c.fillStyle = g; c.fillRect(0, 0, Wd, Hh);
+        const f = c.createLinearGradient(0, 0, Wd, 0), a = end > 0 ? [0.88, 1] : [0.12, 0]; f.addColorStop(a[0], 'rgba(0,0,0,0)'); f.addColorStop(a[1], 'rgba(0,0,0,1)'); c.fillStyle = f; c.fillRect(0, 0, Wd, Hh); });
+      const m = new THREE.MeshBasicMaterial({ map: t, fog: false, toneMapped: false }); m.userData.noShadow = true; return m; });
+    const LN = W + 2 * T + 0.6 + EXT, LW = D + 2 * T + 0.6 + EXT;
+    k.add(plane(LN, WH2), wash(1), X0 - T - 0.6 + LN / 2, BASE + WH2 / 2, Z0 - T - 0.3);                     // (north: fades past the east)
+    k.add(plane(LW, WH2), wash(-1), X0 - T - 0.3, BASE + WH2 / 2, Z0 - T - 0.6 + LW / 2, Math.PI / 2); }   // (west: fades past the south; its plane's −x is the world's +z)
   // the corner pillars with their gargoyles (the far ones tall, the near ones short)
   const garg = K.gargoyleGeo();
   const corner = (x, z, top, face) => {
@@ -320,10 +342,24 @@ export function buildSewer161(scene, physics, K) {
     vk.flush(); }
   B.col(WN.x - 0.3, WN.z, 0.52, 0.47, ISL + 1.2);
   const G = O.gate, chainEnd = [X0 + 0.25, G.h + 0.45, G.z];
-  { const a = [WN.x - 0.1, ISL + 1.1, WN.z], b = chainEnd, n = 22, pts = [];
-    for (let i = 0; i <= n; i++) { const t = i / n; pts.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t - 0.8 * 4 * t * (1 - t), a[2] + (b[2] - a[2]) * t]); }
-    k.add(pipe(pts, 0.03, 0.12, 5), ironM(), 0, 0, 0);
-    k.add(cyl(0.12, 0.12, 0.12, 10), ironM(), b[0] + 0.05, b[1], b[2], 0, { rz: Math.PI / 2 }); }
+  // (REVIEW-3, 17.12: the chain's one long span over the water read as a stray line running out of the picture. Now it
+  //  runs winch → a pulley on a timber pile standing in the water → the pulley block bolted over the gate: two short
+  //  spans, each end on something you see)
+  const PY = { x: -14.0, z: (WN.z + G.z) / 2, top: 2.25 };
+  { const sag = (a, b, s, n = 12) => { const pts = []; for (let i = 0; i <= n; i++) { const t = i / n; pts.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t - s * 4 * t * (1 - t), a[2] + (b[2] - a[2]) * t]); } k.add(pipe(pts, 0.032, 0.12, 5), ironM(), 0, 0, 0); };
+    const top = [PY.x, PY.top + 0.18, PY.z], b = chainEnd;
+    sag([WN.x - 0.1, ISL + 1.1, WN.z], top, 0.12); sag(top, b, 0.22);
+    // the pile: a tarred post from the bed, its green waterline, an iron cap and a sheave on its top
+    k.add(cyl(0.15, 0.17, PY.top - BASE, 10), MAT.wood('dark'), PY.x, (PY.top + BASE) / 2, PY.z);
+    k.add(cyl(0.175, 0.175, 0.22, 10), MAT.paint('#3a4a2e', 0.9), PY.x, WY + 0.05, PY.z);
+    k.add(cyl(0.19, 0.19, 0.08, 10), ironM(), PY.x, PY.top + 0.02, PY.z);
+    for (const s of [-1, 1]) k.add(rbox(0.04, 0.3, 0.05, 0.01), ironM(), PY.x, PY.top + 0.17, PY.z + s * 0.08);
+    k.add(cyl(0.13, 0.13, 0.06, 14), rustM(), PY.x, PY.top + 0.18, PY.z, 0, { rx: Math.PI / 2 });
+    B.ccol(PY.x, PY.z, 0.18, PY.top + 0.3);
+    // the gate's block: an iron bracket out of the wall over the arch, the sheave in it
+    k.add(rbox(0.12, 0.34, 0.5, 0.02), ironM(), X0 + 0.06, b[1] + 0.05, b[2]);
+    k.add(rbox(0.36, 0.06, 0.06, 0.01), ironM(), X0 + 0.18, b[1] + 0.2, b[2]);
+    k.add(cyl(0.12, 0.12, 0.08, 12), rustM(), b[0] + 0.05, b[1], b[2], 0, { rx: Math.PI / 2 }); }
   // the gate: a rusted portcullis that rises when the winch turns
   const gate = new THREE.Group(); gate.position.set(X0 - 0.3, 0, G.z); gate.rotation.y = Math.PI / 2; B.group.add(gate);
   { const gk = new Kit(gate);
@@ -384,13 +420,22 @@ export function buildSewer161(scene, physics, K) {
   for (const [x, z, s, y] of [[X1 - 0.5, -14.8, 0.8, 0], [-18.3, -8.8, 1.0, 0], [3.6, 7.0, 0.9, ISL], [13.4, 17.2, 0.8, 0], [-15.0, -17.3, 0.8, U], [-15.2, 15.0, 0.9, 0], [18.3, 1.2, 0.8, 0]]) {
     k.add(blueRocks(), softMat, x, y, z, x, { sx: s, sy: s, sz: s }); B.ccol(x, z, 0.42 * s, y + 0.6 * s);
   }
-  // spiked rings along the water's edges (none where a gangway or the water stairs meet them)
-  const ring = K.spikedRing, F = O.s231.FOOT, skip = (v, a, b) => v > a - 0.4 && v < b + 0.4;
-  for (let z = -9.6; z < 1.4; z += 1.25) if (!skip(z, F.z1, F.z1 + 1.6) && !skip(z, O.gw[1], O.gw[3])) ring(k, -16.45, 0, z, z);
-  for (let x = -14.0; x < 14.4; x += 1.3) if (!skip(x, O.gs[0], O.gs[2])) ring(k, x, 0, 15.75, x);
-  for (let z = -12.2; z < 15.4; z += 1.3) if (!skip(z, O.ge[1], O.ge[3])) ring(k, 14.75, 0, z, -z);
-  for (let z = 7.8; z < 15.4; z += 1.25) if (!skip(z, O.cw[1], O.cw[3])) ring(k, -14.55, 0, z, z);
-  for (let x = -10.8; x < 4.1; x += 1.3) if (!skip(x, O.gs[0], O.gs[2])) ring(k, x, ISL, 9.45, x);
+  // mooring bollards along the water's edges (none where a gangway or the water stairs meet them). (REVIEW-3, 17.12: the
+  //  old hall's little spiked rings, every 1.3 m, read as black specks from this camera: here squat iron bollards every
+  //  ~3.9 m, a rust band and a pale cap, each with its collider)
+  const F = O.s231.FOOT, skip = (v, a, b) => v > a - 0.6 && v < b + 0.6;
+  const bol = (x, y, z) => {
+    k.add(cyl(0.17, 0.17, 0.05, 10), ironM(), x, y + 0.025, z);
+    k.add(lathe([[0.13, 0], [0.12, 0.3], [0.16, 0.34], [0.17, 0.4], [0.1, 0.47], [0.001, 0.48]], 10), ironM(), x, y + 0.05, z);
+    k.add(cyl(0.125, 0.125, 0.06, 10), rustM(), x, y + 0.2, z);
+    k.add(sphere(0.05, 8, 6), capM(), x, y + 0.52, z);
+    B.ccol(x, z, 0.17, y + 0.55);
+  };
+  for (let z = -9.2; z < 1.4; z += 3.9) if (!skip(z, F.z1, F.z1 + 1.6) && !skip(z, O.gw[1], O.gw[3]) && !skip(z, O.gate.z - 0.8, O.gate.z + 0.8)) bol(-16.85, 0, z);
+  for (let x = -12.6; x < 14.4; x += 3.9) if (!skip(x, O.gs[0], O.gs[2])) bol(x, 0, 15.85);
+  for (let z = -11.6; z < 15.4; z += 3.9) if (!skip(z, O.ge[1], O.ge[3]) && !skip(z, -8.4, -6.2)) bol(14.85, 0, z);   // (not among S17's barrels)
+  for (let z = 10.6; z < 15.4; z += 3.9) if (!skip(z, O.cw[1], O.cw[3])) bol(-14.65, 0, z);
+  for (let x = -10.4; x < 4.1; x += 3.9) if (!skip(x, O.gs[0], O.gs[2])) bol(x, ISL, 9.35);
   const pm = K.plaqueM();
   for (const [x, y, z, ry] of [[-6.5, 3.2, Z0 + 0.02, 0], [16.6, 2.4, Z0 + 0.02, 0], [X0 + 0.02, 1.9, 3.2, Math.PI / 2], [X0 + 0.02, 1.9, -5.0, Math.PI / 2]]) k.add(plane(0.62, 0.39), pm, x, y, z, ry);
 
@@ -408,7 +453,23 @@ export function buildSewer161(scene, physics, K) {
     k.add(rbox(0.3, 0.5, 0.3, 0.02), MAT.paint('#3a5a8a', 0.5), rx + 0.5, WY + 0.5, rz + 0.1);
     k.add(cyl(0.025, 0.025, 0.7, 6), ironM(), rx + 0.5, WY + 0.95, rz + 0.1, 0, { rz: 0.6 });
     for (let i = 0; i < 3; i++) k.add(torus(0.28 - i * 0.03, 0.035, 5, 16), MAT.paint('#2a2a2a', 0.8), rx + 0.4, WY + 0.27 + i * 0.07, rz + 0.65, 0, { rx: Math.PI / 2 });
-    k.add(pipe([[rx + 0.9, WY + 0.3, rz - 0.6], [rx + 0.9, U + 0.1, -15.3], [rx + 1.1, U + 0.15, -15.6]], 0.015, 0.1, 4), rope, 0, 0, 0); }
+    // (its mooring line to an iron ring let into the walkway's face, a bollard on the raft's corner: REVIEW-3, the line
+    //  had run up to nothing)
+    const fz = O.north[3], ring = [rx + 0.9, U - 0.45, fz + 0.09];
+    k.add(rbox(0.26, 0.26, 0.04, 0.02), ironM(), ring[0], ring[1] + 0.05, fz + 0.02);
+    k.add(torus(0.1, 0.022, 5, 14), ironM(), ring[0], ring[1], ring[2], 0, { rx: 0.5 });
+    k.add(cyl(0.06, 0.07, 0.26, 8), ironM(), rx + 0.9, WY + 0.4, rz - 0.62); k.add(sphere(0.075, 8, 6), ironM(), rx + 0.9, WY + 0.55, rz - 0.62);
+    { const a = [rx + 0.9, WY + 0.48, rz - 0.62], b = [ring[0], ring[1] - 0.08, ring[2]], pts = [];
+      for (let i = 0; i <= 10; i++) { const t = i / 10; pts.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t - 0.25 * 4 * t * (1 - t), a[2] + (b[2] - a[2]) * t]); }
+      k.add(pipe(pts, 0.02, 0.1, 5), rope, 0, 0, 0); } }
+  // ---- what floats (REVIEW-3: the water is a sewer's, not a pool's): a few scraps the Water Works' rakes have not had
+  //      yet — a broken plank, a crate's slat, a bottle, rafts of dark weed, a cork float — low on the surface
+  { const fy = WY + 0.025, weed = MAT.paint('#2e3e24', 0.95), weed2 = MAT.paint('#44502e', 0.95);
+    for (const [x, z, ry, l] of [[-13.8, -6.0, 0.5, 1.3], [6.6, -9.6, 1.2, 0.9], [10.2, 9.8, -0.4, 0.7]]) k.add(rbox(l, 0.05, 0.16, 0.01), MAT.wood('dark'), x, fy + 0.01, z, ry, { rz: 0.03 });
+    k.add(cyl(0.045, 0.045, 0.24, 8), MAT.glass('#5a8a4a', 0.75), 12.0, fy + 0.03, 1.0, 0.7, { rz: Math.PI / 2 - 0.15 });
+    k.add(cyl(0.11, 0.11, 0.08, 10), MAT.paint('#b08a5a', 0.8), -6.2, fy + 0.02, 12.6);
+    for (const [x, z, n, seed] of [[-14.6, 4.6, 5, 1], [9.0, 11.0, 4, 2], [-6.6, 13.0, 4, 3], [10.6, -6.6, 5, 4], [-9.0, -9.2, 3, 5], [2.8, 13.4, 3, 6]])
+      for (let i = 0; i < n; i++) { const a = seed * 1.7 + i * 2.4, r = 0.25 + (i % 3) * 0.22; k.add(new THREE.CircleGeometry(0.22 + (i % 2) * 0.12, 9).rotateX(-Math.PI / 2), i % 2 ? weed : weed2, x + Math.cos(a) * r, fy, z + Math.sin(a) * r, a, { sx: 1.5, sz: 0.8 }); } }
   // ---- S17's mushrooms (our own: pale caps in the damp corners, spread in twelve years)
   const shroom = (x, y, z, n, seed) => { for (let i = 0; i < n; i++) { const a = seed + i * 2.3, r = 0.12 + (i % 3) * 0.1, s = 0.55 + ((i * 37 + seed * 11) % 10) / 16, px = x + Math.cos(a) * r, pz = z + Math.sin(a) * r;
     k.add(cyl(0.025 * s, 0.035 * s, 0.22 * s, 6), MAT.paint('#d8d0bc', 0.8), px, y + 0.11 * s, pz);
@@ -781,6 +842,20 @@ export function buildBagdown161(scene, physics, K) {
     for (let i = 0; i < 3; i++) kk.add(rbox(0.22, 0.01, 0.3, 0.003), MAT.paint('#f2ead6', 0.7), -0.25 + i * 0.04, 0.935 + i * 0.008, -0.28);
     return { hw: 1.0, hd: 0.45, top: 1.0 }; }, { y });
   table(46.8, 10.2, 0); table(5.6, 38.6, 0.1); table(17.4, 20.0, Math.PI / 2, AY); table(30.0, 29.6, 0);  // (a crate pile that gives, LBA2's bonus crates)
+  // (REVIEW-3, 17.12: the east hall's south-west end was bare tile: a sorting table at the aisles' foot, a parcel cart, a
+  //  stack of the council's crates against the parapet, one pallet more. Clear floor kept between them, px 34–37 × py
+  //  44–49 and px 41–46 × py 47–51, for the people the depot may get)
+  table(38.6, 48.8, 0);
+  B.put(X(44.2), Z(52.6), 0.5, (kk) => {
+    kk.add(rbox(1.4, 0.08, 0.8, 0.02), MAT.wood('honey'), 0, 0.32, 0);
+    for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) kk.add(cyl(0.12, 0.12, 0.06, 12), K.DARK(), sx * 0.55, 0.12, sz * 0.34, 0, { rx: Math.PI / 2 });
+    for (const sz of [-1, 1]) kk.add(cyl(0.025, 0.025, 0.85, 6), MAT.steel(), -0.72, 0.72, sz * 0.32, 0, { rz: 0.2 });
+    kk.add(cyl(0.025, 0.025, 0.7, 6), MAT.steel(), -0.8, 1.13, 0, 0, { rx: Math.PI / 2 });
+    [[-0.35, 0, 0.55, 0.34, '#c8a070'], [0.3, 0.05, 0.5, 0.3, '#2f8a9a'], [-0.05, 0.36, 0.45, 0.26, '#b88a5a']].forEach(([x, y, w, h, c]) => kk.add(rbox(w, h, 0.45, 0.04), MAT.paint(c, 0.55), x, 0.36 + y + h / 2, 0));
+    return { hw: 0.78, hd: 0.42, top: 1.0 }; });
+  B.put(X(34.6), Z(50.6), 0.05, (kk) => { const r = K.crate(kk, 0.8, true); kk.at(0.02, 0.8, 0.0, 0.2, () => K.crate(kk, 0.6, false)); return { hw: 0.42, hd: 0.42, top: 1.4 }; });
+  B.put(X(34.7), Z(52.0), -0.1, (kk) => K.crate(kk, 0.7, false));
+  pallet(40.6, 54.0, 0.15, 52);
   R.givers.push({ id: 'bd_crates', ...B.world(X(45.0), Z(32.0)), y: 0, r: 1.5, top: 1.2, kinds: ['money', 'life'], n: 2 });
   // ---- the lamps: globes on the tall walls, the lights
   const glow = MAT.glow('#fff4e0', '#ffd890', 1.0);

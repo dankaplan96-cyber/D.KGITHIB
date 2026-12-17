@@ -108,3 +108,25 @@ New room (today there is none: S6's floor was the claim's sunken back half).
 Twelve years later: the sorting floor still runs, by hand: the belts stopped, the old lift cages chained, parcels sorted
 on tables and pallets. The west passage is bricked up with the council's plate ("SEALED BY THE COUNCIL / NO WAY
 THROUGH / CITADEL WORKS"), as in the sewers.
+## Fixes after review 3 (17.12)
+
+Pictures before | after (RTX 4060, Chromium, High, 1920x1080, play camera): `captures/rooms-161/fixes-1712e/`
+sewer-1..5, bagdown-1, bagdown-2.
+
+- sewer, cables: the gate chain ran off the picture. It now goes from the winch to a timber pile in the water (iron
+  cap, sheave) and on to a pulley block over the gate arch, sagging between them. The work raft's rope went to
+  nothing. It is now tied to an iron ring on the north walkway face and to a bollard on the raft. The wheel to culvert
+  chain (sewers231.js) was already anchored at both ends.
+- sewer, walls: the far north and west walls have a coping course on corbels along their top. Behind them is a dark
+  blue wash (blue at the wall top, darker higher up) instead of black. Past the hall's open corner it fades to
+  black, so there is no hard edge.
+- sewer, walkway edges: the small black spiked caps are gone. They are replaced by iron bollards (base plate, rust
+  band, cap) about every 3.9 m along the walkway edges, kept clear of stairs, gangways and the gate. The blue lamp
+  posts stay.
+- sewer, water (new room only): darker and greener (deep #1f4a42, shallow #4e7c68), less glint and glow. On the
+  water float three planks, a bottle, a cork float and six small weed rafts. The material is the hall's own, so
+  `?rooms161=old` and the old sewers are unchanged.
+- bagdown: the bare end the review shows is the south-west end of the east hall. The far west hall was already
+  furnished. It now has a sorting table, a parcel cart with parcels, a crate stack, a single crate and a pallet.
+  Clear floor left for people or finds: px 34 to 37 x py 44 to 49, and px 41 to 46 x py 47 to 51.
+- Cords: no other cord, cable or wire in rooms161j.js ends in nothing.
