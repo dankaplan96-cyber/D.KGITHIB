@@ -36,7 +36,7 @@ const run = async (extra) => {
   return { r, errs };
 };
 const { check, done } = checker({ info: 'always' });
-const NEW = await run('');
+const NEW = await run('&roomwarm1712=new');
 console.log('INFO new', JSON.stringify(NEW.r));
 const OLD = await run('&roomwarm1712=old');
 console.log('INFO old', JSON.stringify(OLD.r));
