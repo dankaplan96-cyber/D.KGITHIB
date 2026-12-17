@@ -162,8 +162,10 @@ runs only those rooms.
   carries the glass-block band, with the gate to the pad at its left end between the security pillars. The door from
   the footbridge is in the near wall at the front right. The ticket counter stands on its platform at the back right,
   the board and the notice are on the left wall, the seats face the board, and the café is on the back wall.
-- Ways in and out: see the test lines in the report. The door and the gate both lead out and back in. The test opens
-  the gate with `c1_ship`; story/islands.js still shuts it while passenger flights are grounded.
+- Ways in and out: pass. The door to the footbridge and the gate to the pad were both walked out and back in by the
+  test (it opens the gate with `c1_ship`; story/islands.js still shuts it while passenger flights are grounded). The
+  test also walked the platform, between the seat rows (the planters now stand 0.5 m off the rows' ends, so the aisles
+  open), the café, the gate's pillars and every corner. The near wall is a low rim with the door's gap.
 - Twelve years later: the port is new on Citadel (as before). Now the model of the Esmers' ship, the one that took
   LBA2's class to Zeelich and flies this line today, stands under glass in the middle of the hall, and a routes map
   shows Twinsun–Zeelich with Zeelich's island shuttles. The Project's heat box warms the waiting seats, and the
