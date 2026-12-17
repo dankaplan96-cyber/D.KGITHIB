@@ -135,6 +135,7 @@ export const SEAT = {
 const S = (id, slot, seat, dur, o = {}) => ({ id, x: slot[0], z: slot[1], a: seat[2], act: 'stand', seat: { x: seat[0], z: seat[1], a: seat[2], spec: seat[3] }, dur, ...o });
 const D = (id, x, z, a, act, dur, o = {}) => ({ id, x, z, a, act, dur, ...o });
 const L = (id, x, z, tx, tz, act, dur, o = {}) => ({ id, x, z, a: A(x, z, tx, tz), act, dur, ...o });
+const TEODOOR1712 = !(typeof location !== 'undefined' && /[?&]teodoor1712=old\b/.test(location.search));
 const NOW = [0, 1];          // (the town's states 0 and 1: everything but the evacuation)
 // a seat of the room's: [x, z, the way its sitter faces, its shape], and the place to stand by it (dx, dz from the seat)
 const seatOf = (c, spec) => [c.x, c.z, c.a, spec];
@@ -439,7 +440,10 @@ export const ROOMS = {
         ] },
         { id: 'cs_teo', char: 'desertkid', colors: { tunic: '#3a5a9a', tunicTrim: '#2a3a6a' }, tint: '#ffffff', color: '#a0b8f0', speed: 1.15, start: 0, stops: [
           pupil('cst_bench', 0, 1, 0.35, 1, [30, 45]),
-          L('cst_balls', SP.balls.x - 0.8, SP.balls.z, SP.balls.x, SP.balls.z, 'reach', [5, 8], { stage: NOW }),
+          // (TEODOOR-1712: in the rebuilt school the ball basket is 2.5 m from the door: standing on its west side he was in
+          //  the door's way and a step towards him took Twinsen out of the room; he plays on its north side, the desks' side;
+          //  ?teodoor1712=old)
+          (ROOMS161 && TEODOOR1712 ? L('cst_balls', SP.balls.x - 0.2, SP.balls.z - 0.8, SP.balls.x, SP.balls.z, 'reach', [5, 8], { stage: NOW }) : L('cst_balls', SP.balls.x - 0.8, SP.balls.z, SP.balls.x, SP.balls.z, 'reach', [5, 8], { stage: NOW })),
         ] },
         { id: 'cs_mina', char: 'desertkid_b', colors: { tunic: '#8a4ab0', tunicTrim: '#5a2a7a' }, tint: '#ffffff', color: '#d0a8f0', speed: 1.0, start: 0, stops: [
           pupil('csm_bench', 1, 1, -0.35, -1, [30, 45]),
