@@ -2682,3 +2682,22 @@ Please:
 - ROOMWARM-1712 (`?roomwarm1712=old`): a room's people get 0.6 s of life behind a door's black, so they are already sitting or working when it opens.
 - TRUNK-1712 (`?trunk1712=old`): Twinsen keeps out of a Grobo's trunk (Baldino), as with a Mosquibee's straw.
 - TALKAIR-1712, CONCH-1712, SITCHECK-1712, SLOWMO-1712, FREEPLAY-1712 are also in.
+
+## ORDER-163 phase 2: approved by the owner (17.12 evening)
+Phase 1 (`local/order-163`, 73bccd1d7) is merged into ccr-c1c2c4b9-dep6ed (88edd0345). The only conflict was the hook lines in story/index.js, and both sides were kept (l165 + t163). The owner approves **phase 2** now, ahead of ORDER-161 steps 3–5:
+- the six side quests in the brief's §3 table (`docs/lba-maturity/TEMPLE-163-brief.he.md`);
+- the Resonance Lens's uses outside the Temple;
+- the world changes.
+
+Rules:
+- Same as phase 1: one switch (`?temple163=old` also covers phase 2), short tests with normal keys, from saves, and old saves must load.
+- No new mirror puzzle and no new bell that calls residents. No characters heavier; Twinsen's hair untouched.
+- Voices: none. Write the new line keys in your note, and the cloud dubs them at the end.
+
+Mind LIFE-165, now merged (`src/game/story/life165.js`, `docs/lba-maturity/LIFE-165.md`):
+- its "Box Thirty-One" ideas must use phase 2's "The Broken Cart" as you recommended, with a lever in buhall rather than a ball switch, and the tipped cart off the tour's line;
+- if a side quest there touches Odo, Ilka, Dallan or the temple rooms bu_ship, bu_craft or bu_well, keep LIFE-165's lines and items working (`tests/life165.mjs` must still pass).
+
+Push to `local/order-163b` with a note here and a picture per quest.
+
+Also still open for you: EDGES-168 FIX (above). Desert Island's smoothed coast is off in v244 (`?edges168desert=new`) until it is fixed.
