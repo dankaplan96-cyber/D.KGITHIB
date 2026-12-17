@@ -45,6 +45,7 @@ import { tm, pm, ctex, cached, bbox, cyl, lathe, frame, rod } from './kit.js';
 import { smoothstep } from '../engine/math.js';
 import { roomOcc } from './roomocc.js';
 import { PLACES164 } from './places164.js';   // (PLACES-164 §9: the trough first, then the fountain; the bowls lifted out)
+import { DESFEET1712 } from './esmer202.js';   // (DESFEET-1712: the grave slabs and the path's flags hold his feet at their tops; ?desfeet1712=old)
 
 // ------------------------------------------------------------------ places (desert.js's local frame, metres)
 // Port Ludo's harbour square at the top of the quay street, where the climb from the pier levels out on the old plain
@@ -377,10 +378,11 @@ export function buildPolish1(C) {
       const lean = k === 2 ? 0.16 : k === 4 ? -0.12 : 0;
       B.add(stoneG, M.grey, x, g - 0.05, z, lean, 0, 0);
       B.add(bbox(0.7, 0.12, 1.1, 0.03, 1), k % 2 ? M.moss : M.stone, x, g + 0.03, z + 0.75);
+      if (DESFEET1712) col({ type: 'box', x, z: z + 0.75, hw: 0.35, hd: 0.55, top: g + 0.09, bottom: g - 0.1, tread: true });   // (DESFEET-1712: the slab's top, 9 cm over the floor)
       solid({ type: 'box', x, z, hw: 0.32, hd: 0.12, top: g + 0.85, noStand: true, seeThrough: true });
       k++;
     }
-    for (const x of [-7.9, -4.7]) { B.add(stoneG, M.grey, x, g - 0.05, -13.6, 0, Math.PI, 0); B.add(bbox(0.7, 0.12, 1.1, 0.03, 1), M.stone, x, g + 0.03, -14.35); solid({ type: 'box', x, z: -13.6, hw: 0.32, hd: 0.12, top: g + 0.85, noStand: true, seeThrough: true }); }
+    for (const x of [-7.9, -4.7]) { B.add(stoneG, M.grey, x, g - 0.05, -13.6, 0, Math.PI, 0); B.add(bbox(0.7, 0.12, 1.1, 0.03, 1), M.stone, x, g + 0.03, -14.35); if (DESFEET1712) col({ type: 'box', x, z: -14.35, hw: 0.35, hd: 0.55, top: g + 0.09, bottom: g - 0.1, tread: true }); solid({ type: 'box', x, z: -13.6, hw: 0.32, hd: 0.12, top: g + 0.85, noStand: true, seeThrough: true }); }
     // the two red-leaved trees by the west gate
     for (const [tx, tz, s] of [[-10.6, gz - 2.2, 1.0], [-10.4, gz + 2.3, 0.85]]) {
       const ty = (DP1FIX ? Math.min(...[[0, 0], [0.22, 0], [-0.22, 0], [0, 0.22], [0, -0.22]].map(([dx, dz]) => H(tx + dx, tz + dz))) : H(tx, tz)) - 0.1;   // (DP1-BREAK: the trunk's lowest side on the slope, not its centre)
@@ -415,7 +417,8 @@ export function buildPolish1(C) {
   {
     for (let i = 0; i < PATH.length - 1; i++) {
       const [ax, az] = PATH[i], [bx, bz] = PATH[i + 1], L = Math.hypot(bx - ax, bz - az), n = Math.floor(L / 0.9);
-      for (let k = 0; k < n; k++) { const t = (k + 0.5) / n, x = ax + (bx - ax) * t, z = az + (bz - az) * t; B.add(bbox(0.7, 0.08, 0.55, 0.03, 1), M.stone, x + ((k * 7) % 3 - 1) * 0.12, H(x, z) + 0.01, z, 0, Math.atan2(bx - ax, bz - az) + ((k * 5) % 3 - 1) * 0.15, 0); }
+      for (let k = 0; k < n; k++) { const t = (k + 0.5) / n, x = ax + (bx - ax) * t, z = az + (bz - az) * t; B.add(bbox(0.7, 0.08, 0.55, 0.03, 1), M.stone, x + ((k * 7) % 3 - 1) * 0.12, H(x, z) + 0.01, z, 0, Math.atan2(bx - ax, bz - az) + ((k * 5) % 3 - 1) * 0.15, 0);
+        if (DESFEET1712) col({ type: 'box', x: x + ((k * 7) % 3 - 1) * 0.12, z, hw: 0.35, hd: 0.275, rot: Math.atan2(bx - ax, bz - az) + ((k * 5) % 3 - 1) * 0.15, top: H(x, z) + 0.05, bottom: H(x, z) - 0.1, tread: true }); }   // (DESFEET-1712: each flag's top, 5 cm over the bed)
     }
   }
   // the great hall in the pool is the pupils' dormitory (the owner, 12.12: the one face is the School's; the hall reads as

@@ -42,6 +42,12 @@ export const E202 = (() => { try { return new URLSearchParams(globalThis.locatio
 // The default; ?esmer613=old brings back the base as before (the welded bulkhead, the console a read). Read once, at load.
 const ESMER613 = typeof location === 'undefined' || !/[?&]esmer613=old\b/.test(location.search);
 export const E613 = E202 && ESMER613;
+// DESFEET-1712 (feet-on-surface, the desert): the mesa top's concrete was drawn only, its top 2 cm over a ground that is
+// not level under all of it (the lid's 1 m drop is a slope 0.3 m wide under the concrete's edge, and the climb comes up
+// onto the top's north-west corner below it): his feet went 0.37 m into the concrete there and through the lid's steel
+// rim. The concrete, the rim and the lid's three plates now hold him at their drawn tops (nothing drawn changes). On by
+// default; ?desfeet1712=old: as before. Read once, at load.
+export const DESFEET1712 = typeof location === 'undefined' || !/[?&]desfeet1712=old\b/.test(location.search);
 // the base's state the rooms draw from (story/esmer202.js sets it from the save's flags every frame): the bulkhead's bolts
 // drawn (e613_bolt), the console's keys solved (e613_solved)
 export const SEAL = { open: false, solved: false };
@@ -175,6 +181,9 @@ export function buildEsmerPlaces(C) {
     const h = T.half, l = L.half, rw = L.rampW + 0.2, th = 0.3;
     const slab = (x0, x1, z0, z1) => B.add(bbox(x1 - x0, th, z1 - z0, 0.04, 2.6), M.concrete, cx + (x0 + x1) / 2, y - th / 2 + 0.02, cz + (z0 + z1) / 2);   // (its top 2 cm over the ground; BU-70's things on it: bu70.js PAD.y)
     slab(-h, h, -h, -l); slab(-h, -l, -l, l); slab(l, h, -l, l); slab(-h, -rw, l, h); slab(rw, h, l, h);
+    // (DESFEET-1712: each piece of the concrete holds him at its top)
+    if (DESFEET1712) for (const [x0, x1, z0, z1] of [[-h, h, -h, -l], [-h, -l, -l, l], [l, h, -l, l], [-h, -rw, l, h], [rw, h, l, h]])
+      col({ type: 'box', x: cx + (x0 + x1) / 2, z: cz + (z0 + z1) / 2, hw: (x1 - x0) / 2, hd: (z1 - z0) / 2, top: y + 0.02, bottom: y - th + 0.02 });
     // four Esmer landing posts at the corners, dark; the north-east one knocked over
     for (const [sx, sz] of [[-1, -1], [-1, 1], [1, 1], [1, -1]]) {
       const px = cx + sx * (h - 0.6), pz = cz + sz * (h - 0.6);
@@ -203,6 +212,7 @@ export function buildEsmerPlaces(C) {
     const l = L.half, ly = L.y, q = l / 2;
     for (const [sx, sz] of [[-1, -1], [-1, 1], [1, 1]]) {   // (the north-east quarter is the broken one)
       B.add(bbox(l - 0.06, 0.12, l - 0.06, 0.02, 1), M.iron, cx + sx * q, ly - 0.04, cz + sz * q);
+      if (DESFEET1712) col({ type: 'box', x: cx + sx * q, z: cz + sz * q, hw: (l - 0.06) / 2, hd: (l - 0.06) / 2, top: ly + 0.02, bottom: ly - 0.1, tread: true });   // (DESFEET-1712: the plate's top; its painted arm 2 cm over it)
       // its arm of the cross, corner to centre
       B.add(bbox(l * Math.SQRT2 - 0.3, 0.02, 0.6, 0.005, 1), M.paint, cx + sx * q, ly + 0.03, cz + sz * q, 0, sx * sz > 0 ? -Math.PI / 4 : Math.PI / 4, 0);
     }
@@ -218,6 +228,12 @@ export function buildEsmerPlaces(C) {
     const rh = SWEEP318 ? 1.046 : 1.04, ry0 = SWEEP318 ? ly + 0.503 : ly + 0.5, ri = SWEEP318 ? FACE : 0;
     for (const [ex, ez, w, d] of [[0, -l - 0.06 + ri, 2 * l + 0.24, 0.12], [-l - 0.06 + ri, 0, 0.12, 2 * l], [l + 0.06 - ri, 0, 0.12, 2 * l]]) B.add(bbox(w, rh, d, 0.02, 1), M.iron, cx + ex, ry0, cz + ez);
     for (const s of [-1, 1]) B.add(bbox(l - L.rampW - 0.2, rh, 0.12, 0.02, 1), M.iron, cx + s * (l + L.rampW + 0.2) / 2, ry0, cz + l + 0.06 - ri);
+    // (DESFEET-1712: the rim holds him at its top, the concrete's edge: from the top he steps over it and down into the lid;
+    //  from the lid it is the 1 m wall it is drawn as, the ramp the way out)
+    if (DESFEET1712) {
+      for (const [ex, ez, w, d] of [[0, -l - 0.06 + ri, 2 * l + 0.24, 0.12], [-l - 0.06 + ri, 0, 0.12, 2 * l], [l + 0.06 - ri, 0, 0.12, 2 * l]]) col({ type: 'box', x: cx + ex, z: cz + ez, hw: w / 2, hd: d / 2, top: ry0 + rh / 2, bottom: ry0 - rh / 2 });
+      for (const s of [-1, 1]) col({ type: 'box', x: cx + s * (l + L.rampW + 0.2) / 2, z: cz + l + 0.06 - ri, hw: (l - L.rampW - 0.2) / 2, hd: 0.06, top: ry0 + rh / 2, bottom: ry0 - rh / 2 });
+    }
     // the ramp's concrete (drawn: the ground holds him)
     B.add(bbox(L.rampW * 2, 0.08, Math.hypot(L.rampL, T.y - ly) + 0.1, 0.02, 1), M.concrete, cx, (ly + T.y) / 2 + 0.03, cz + l + L.rampL / 2, -Math.atan2(T.y - ly, L.rampL), 0, 0);
     out.hatch = { ...W(hx, hz), r: EB.hatch.r };

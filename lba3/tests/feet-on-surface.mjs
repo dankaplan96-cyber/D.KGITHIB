@@ -34,7 +34,7 @@ const iso = (s) => console.log('ISO  ' + s);
 const WATER = /^(hriver|hchannel|hripples|hfoam|hventwater|water|sea|ocean|bl_basinWater\d*)$/;
 // soft snow: waded through as snow (the Hamalayi's rim lips and drifts)
 const SOFT = /^(hlip-|.*drift)/;
-const SNOW = ['#f6f9ff', '#f4f6fa'];   // (FEET-66B: and the wave-5 tin stacks' snow pad)   // (and any piece in the snow's own look, MM.snow: drifts and caps in the dressing kits)
+const SNOW = ['#f6f9ff', '#f4f6fa', '#f2dcc0', '#d3ac6e'];   // (DESFEET-1712: and the desert's sand drifts and heaps, the mesa's (esmer202.js / world167t.js) and the park's (park170.js): drifts as SOFT's, merged into the island's batch with their names lost)   // (FEET-66B: and the wave-5 tin stacks' snow pad)   // (and any piece in the snow's own look, MM.snow: drifts and caps in the dressing kits)
 
 // class-A findings left for their owners (not this suite's to fix: another worker's file, or a true exception). Printed
 // as HANDED ON with the measured depth, never dropped; they do not fail the run.

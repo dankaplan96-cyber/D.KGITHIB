@@ -23,7 +23,7 @@ import { RoomBuilder, glowSprite } from './interiors.js';
 import { MAT, rbox, plane, cyl as pcyl, sphere, canvasTex } from './props.js';
 import { friezeTex } from './temple.js';
 import { WEDGE613 } from './wedge613.js';   // (WEDGE-613: the slot behind the lean-to's board)
-import { E202, EB } from './esmer202.js';   // (ESMERBASE-202, the default; ?esmer202=old: the family lives on the top of the mesa over the Esmers' old base)
+import { E202, EB, DESFEET1712 } from './esmer202.js';   // (ESMERBASE-202, the default; ?esmer202=old: the family lives on the top of the mesa over the Esmers' old base. DESFEET-1712: the mats, the plinth, the threshold and the stepping stones hold his feet at their tops; ?desfeet1712=old)
 import './text/bu70.js';
 import { ROOMS161 } from './rooms161.js';   // (ROOMS-161 step 2: the temple's way in from Temple-Park)
 import { PARK_DOOR } from './temple161plan.js';
@@ -136,6 +136,7 @@ export function buildBu70Places(C) {
     const { x, z, sill: y } = BUT, f = z;   // (the front faces −z: north, toward the dig)
     B.add(bbox(BUT.w, 7.6, 2.0, 0.08, 2.2), M.stone, x, y + 2.6, f + 1.0);                 // the body, its back in the hill
     B.add(bbox(BUT.w + 0.6, 0.35, 1.2, 0.05, 1.8), M.stone, x, y - 0.12, f - 0.1);          // the plinth
+    if (DESFEET1712) col({ type: 'box', x, z: f - 0.1, hw: BUT.w / 2 + 0.3, hd: 0.6, top: y + 0.055, bottom: y - 0.3, tread: true });   // (DESFEET-1712: its top, 5.5 cm over the sill's sand)
     B.add(bbox(5.2, 0.5, 2.3, 0.06, 1.8), M.pale, x, y + 6.55, f + 0.9);                   // the stepped crest
     B.add(bbox(3.0, 0.4, 2.0, 0.05, 1.8), M.pale, x, y + 7.0, f + 1.0);
     for (const s of [-1, 1]) {                                                               // two pillars and their caps
@@ -194,6 +195,7 @@ export function buildBu70Places(C) {
     for (const s of [-1, 1]) B.add(bbox(0.32, 2.9, 0.45, 0.04, 1.8), M.stone, x + s * 1.12, y + 1.45, f + 0.02);
     B.add(bbox(1.95, 2.85, 0.06, 0.01, 1), M.dark, x, y + 1.42, f + 0.01);
     for (let k = 0; k < 3; k++) B.add(bbox(2.4, 0.16, 0.5, 0.03, 1), M.stone, x, y + 0.02 - k * 0.0, f + 0.3 + k * 0.5);   // (the threshold stones)
+    if (DESFEET1712) col({ type: 'box', x, z: f + 0.8, hw: 1.2, hd: 0.75, top: y + 0.1, bottom: y - 0.06, tread: true });   // (DESFEET-1712: their tops, 6 cm over the swept sand)
     const body = col({ type: 'box', x, z: f - 2.0, hw: 3.2, hd: 2.0, top: y + 5.4, noStand: true });
     camVol(body, 'rooms161 park temple front');
     // the grille, its own meshes (shown until the hall is open)
@@ -226,8 +228,18 @@ export function buildBu70Places(C) {
     }
     for (let n = 0; n < 12; n++) {
       if (P170 && n < P170_SWEPT) continue;   // (PARK-170: the first ones under Odo's swept flags, park170.js; ?park170=old all twelve)
-      const pz = f + 1.85 + n * 0.82, px = x + Math.sin(n * 2.3) * 0.18, gy = C.H(px, pz);
-      B.add(bbox(1.25 - (n % 3) * 0.12, 0.12, 0.66, 0.04, 1), M.stone, px, gy + 0.01, pz, 0, Math.sin(n * 1.7) * 0.12, 0);
+      const pz = f + 1.85 + n * 0.82, px = x + Math.sin(n * 2.3) * 0.18, gy = C.H(px, pz), sw = 1.25 - (n % 3) * 0.12, ry = Math.sin(n * 1.7) * 0.12;
+      // (DESFEET-1712: past the swept flags they lie on the dune's own slope, up to 0.28 m across one: level, one end
+      //  stood in the air and the other deep in the sand. Each now laid on the sand under its four edges, tilted with it
+      //  and bedded to 2 cm proud of it)
+      if (DESFEET1712) {
+        const c = Math.cos(ry), s2 = Math.sin(ry), at = (u, v) => C.H(px + u * c + v * s2, pz - u * s2 + v * c);
+        const hW = at(-sw / 2, 0), hE = at(sw / 2, 0), hS = at(0, -0.33), hN = at(0, 0.33), g = (hW + hE + hS + hN) / 4;
+        const rx = -Math.asin(Math.max(-0.4, Math.min(0.4, (hN - hS) / 0.66))), rz = Math.asin(Math.max(-0.4, Math.min(0.4, (hE - hW) / sw)));
+        B.add(bbox(sw, 0.12, 0.66, 0.04, 1), M.stone, px, g - 0.04, pz, rx, ry, rz);
+        continue;
+      }
+      B.add(bbox(sw, 0.12, 0.66, 0.04, 1), M.stone, px, gy + 0.01, pz, 0, ry, 0);
     }
     out.park = W(x, dz); out.parkY = y;
     out.setParkOpen = (b) => { grille.visible = !b; gcol.enabled = !b; out.parkOpen = !!b; };
@@ -273,6 +285,7 @@ export function buildBu70Places(C) {
     else for (const s of [-1, 1]) B.add(cyl(0.06, 0.06, 1.9, 6, 0), M.darkWood, bwx + 1.6, y + 0.95, bwz + s * 1.4);
     B.add(bbox(2.0, 0.04, 3.2, 0.01, 1), M.roof, bwx + 0.7, y + 2.05, bwz, 0, 0, -0.2);
     B.add(bbox(1.2, 0.03, 1.9, 0.01, 1), M.red, bwx + 0.6, y + 0.02, bwz + 0.2);
+    if (DESFEET1712 && E202) col({ type: 'box', x: bwx + 0.6, z: bwz + 0.2, hw: 0.6, hd: 0.95, top: y + 0.035, bottom: y - 0.1, tread: true });
     B.add(cyl(0.22, 0.18, 0.3, 10, 0), M.iron, bwx + 0.4, y + 0.15, bwz - 1.1);
     for (const [jx, jz] of [[bwx + 0.2, bwz + 1.3], [bwx + 0.55, bwz + 1.45]]) B.add(lathe([[0.01, 0], [0.16, 0.02], [0.2, 0.22], [0.15, 0.42], [0.08, 0.46], [0.1, 0.5]], 10, 0), M.jar, jx, y, jz);
     col({ type: 'box', x: bwx - 0.3, z: bwz, hw: 0.12, hd: 1.75, top: y + 3.0, noStand: true });
@@ -286,6 +299,7 @@ export function buildBu70Places(C) {
     const mats = [[x + 0.6, z - 0.3, 0.3], [x + 1.8, z + 1.5, -0.4], [x - 0.6, z + 2.1, 0.1]];
     for (const [mx2, mz2, a] of mats) {
       B.add(bbox(1.1, 0.03, 1.6, 0.01, 1), M.plank, mx2, y + 0.016, mz2, 0, a, 0);
+      if (DESFEET1712 && E202) col({ type: 'box', x: mx2, z: mz2, hw: 0.55, hd: 0.8, rot: a, top: y + 0.031, bottom: y - 0.1, tread: true });   // (DESFEET-1712: the mat's top, 3 cm over the concrete)
       for (let k = 0; k < 26; k++) { const u = ((k * 37) % 13) / 13 - 0.5, v = ((k * 53) % 17) / 17 - 0.5, c = Math.cos(a), s = Math.sin(a); B.add(dates, M.dark, mx2 + u * 0.9 * c + v * 1.4 * s, y + 0.06, mz2 - u * 0.9 * s + v * 1.4 * c); }
     }
     // the old crowd rails along the south edge, a sun hat and a blanket over them

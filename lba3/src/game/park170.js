@@ -26,6 +26,7 @@ import { geo142b, mat613 } from './props613.js';
 import { PARK_DOOR } from './temple161plan.js';
 import { PARK_WELL, DP3 } from './desertpolish3.js';
 import { ROOMS161 } from './rooms161.js';
+import { DESFEET1712 } from './esmer202.js';   // (DESFEET-1712: the swept flags bedded 1.5 cm deeper; ?desfeet1712=old)
 import { smoothstep } from '../engine/math.js';
 import './text/park170.js';
 
@@ -91,7 +92,7 @@ export function buildPark170(C) {
         const a = x0 + cuts[k], b = x0 + cuts[k + 1], cx = (a + b) / 2, w = b - a - 0.05, d = dz - 0.05;
         const hW = H(cx - w / 2, cz), hE = H(cx + w / 2, cz), hS = H(cx, cz - d / 2), hN = H(cx, cz + d / 2), g = (hW + hE + hS + hN) / 4;
         const rx = -Math.asin(Math.max(-0.3, Math.min(0.3, (hN - hS) / d))), rz = Math.asin(Math.max(-0.3, Math.min(0.3, (hE - hW) / w)));
-        B.add(bbox(w, 0.12, d, 0.025, 1), (r + k) % 3 ? M.flag : M.flag2, cx, g - 0.03, cz, rx, ((r * 7 + k * 3) % 5 - 2) * 0.006, rz);
+        B.add(bbox(w, 0.12, d, 0.025, 1), (r + k) % 3 ? M.flag : M.flag2, cx, g - (DESFEET1712 ? 0.045 : 0.03), cz, rx, ((r * 7 + k * 3) % 5 - 2) * 0.006, rz);   // (DESFEET-1712: 3.3 cm proud of the sand where its four corners' mean lay low: now 1.5)
         rec('flag', cx, cz, g - 0.03 - 0.06);
       }
     }
