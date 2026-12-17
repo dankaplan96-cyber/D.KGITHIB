@@ -8066,3 +8066,18 @@ Everything ORDER-161 asked for is built and pushed to `local/order-161`. One swi
 - **Separate branches:**
   - `local/pic-165`: PIC-165, Celebration pictures.
   - `local/celeb-166`: Celebration closer to LBA2 (the owner's request; based on ccr-c1c2c4b9-dep6ed; `?celeb166=old`; doc `docs/lba-maturity/CELEB-166.md`). A second pass is in progress.
+
+
+## 17.12 PIC-166: pictures for the post
+Six free-camera postcards (script-set camera, no HUD or labels, 1920x1080, High, RTX 4060), in `captures/pic-166/post/` (`_sheet.jpg` is the contact sheet); extras in `captures/pic-166/extra/`. No chapter 5+ place and no plot character or event in any of them. Fog thinned at render time only (no code change). The rooms of `local/order-161` were not shot (the owner moved the order to open-world free-camera pictures).
+
+| File | Place | Chapter | Light |
+| --- | --- | --- | --- |
+| citadel-harbour-lighthouse-dusk.jpg | Citadel harbour and lighthouse, from over the water | 1 | dusk, lamps lit |
+| citadel-town-and-castle-golden.jpg | Citadel town square, castle and the plateau, from above | 1 | golden hour |
+| citadel-spaceport-golden.jpg | Citadel Spaceport deck with a saucer, tower and castle | 1 (flights from 4) | golden hour |
+| desert-island-pier-golden.jpg | Desert Island, beach, pier, lighthouse and town | 1-4 | clear day (the island's own tan haze) |
+| zeelich-spaceport-airship.jpg | Zeelich Spaceport island: airship, saucers, bridge, sea of clouds | 3-4 | golden (Zeelich's violet sky) |
+| otringal-above-the-clouds.jpg | Otringal, the hill town above the clouds | 4 | golden (Zeelich's violet sky) |
+
+Extras: citadel-harbour-lighthouse-golden, citadel-spaceport-wide-golden, citadel-town-square-cliff-golden, otringal-east-view.
