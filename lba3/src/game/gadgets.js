@@ -22,6 +22,9 @@ import { Jetpack } from './jetpack.js';
 import { Tools } from './tools.js';
 import { offScene, CALM } from './offscene.js';
 
+// CONCH-1712 (the owner: the conch "does nothing"): a line under the call says what it reached (dogs, the Dino-Fly, people,
+// or nobody near); ?conch1712=old: the call alone
+const CONCH1712 = typeof location === 'undefined' || !/[?&]conch1712=old\b/.test(location.search);
 export const GADGET = {
   penguin: { life: 7, speed: 1.3, lureR: 11, hp: 2, popR: 2.2, popDmg: 2 },
   protect: { mp: 3, dur: 15, k: 0.5 },
@@ -248,6 +251,7 @@ export class Gadgets {
     }
     this.stats.conchDogs += dogs; this.stats.conchFolk += folk;
     this.lastConch = { dogs, folk, dino };
+    if (CONCH1712) g.hud.toast(dogs ? (g.flags?.pp_call ? 'a_conch_calm' : 'a_conch_dogs') : dino ? 'a_conch_dino' : folk ? 'a_conch_folk' : 'a_conch_none');
     g.story?.purposes?.conchBlown?.();   // (Marl's yard on Zeelich listens for it)
     return true;
   }

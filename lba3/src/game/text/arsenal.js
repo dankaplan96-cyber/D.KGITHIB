@@ -17,7 +17,7 @@ Object.assign(STR.en, {
   it_lightning: 'Lightning', itd_lightning: "Strikes what you aim at, then jumps to two more nearby. Bersimon's spell, made with the pearl of incandescence. 3 magic.", o613_itd_lightning: 'Use it here (or pick it on the weapon wheel) to take it in hand, then attack to cast it. Bersimon\'s spell, made with the pearl of incandescence. Strikes what you aim at and jumps to two more nearby. 3 magic.',
   it_protect: 'Protection', itd_protect: "For fifteen seconds, blows land half as hard. Ker'aooc's ward, for when a fight gets hard. 3 magic.", o613_itd_protect: 'Use it here when a fight gets hard. Ker\'aooc\'s ward. For fifteen seconds, blows land half as hard. 3 magic.',
   it_penguin: 'Meca-Penguin', itd_penguin: 'A Nitro-Meca-Penguin: it waddles off, enemies go for it, and a few seconds later it goes bang. Set it down on level, open ground.', o613_itd_penguin: 'Use it here, standing on level, open ground, to set one down. A Nitro-Meca-Penguin: it waddles off, enemies go for it, and a few seconds later it goes bang.',
-  it_conch: 'Arthur\'s Conch', itd_conch: 'A deep call: guard dogs cower, people look round, and the Dino-Fly always answers. Arthur found it on the beach.', o613_itd_conch: 'Use it here to blow it. Arthur found it on the beach. A deep call: guard dogs cower, people look round, and the Dino-Fly always answers.',
+  it_conch: 'Arthur\'s Conch', itd_conch: 'Blow it near a guard dog and it cowers, so you can slip past. People look round, and on Citadel the Dino-Fly answers. Arthur found it on the beach.', o613_itd_conch: 'Use it here to blow it. Arthur found it on the beach. A deep call: guard dogs cower, people look round, and the Dino-Fly always answers.',
   it_lantern: 'Lantern', itd_lantern: 'A brass lantern that shows what dark corners hide. Use it again to put it out.', o613_itd_lantern: 'Use it here to light it or put it out. A brass lantern. Shows what dark corners hide.',
   it_pearl: 'Pearl of Incandescence', itd_pearl: 'From the School of Magic\'s jar. Bersimon needs it for his lightning spell.',
 
@@ -40,6 +40,12 @@ Object.assign(STR.en, {
   a_case_away: "Nara's case. A note on the lid: BACK SOON. PAY IN THE JAR.",
 
   // ---- Arthur's conch
+  // CONCH-1712 (the owner: "it says press to use and it does nothing"): what the call did, said as it sounds (gadgets.js)
+  a_conch_dogs: 'The guard dog cowers at the deep note. Slip past it now.',
+  a_conch_calm: 'The guard dog trots home and lies down.',
+  a_conch_dino: 'Far off, the Dino-Fly lifts his head and answers.',
+  a_conch_folk: 'People look round at the deep note.',
+  a_conch_none: 'A long, deep note, and nobody near to hear it. Guard dogs cower at it.',
   a_conch_look: "Arthur's conch, on the table by his radio.",
   a_ar_conch1: "That's my conch! I found it on the beach under the lighthouse.",
   a_ar_conch2: 'You can borrow it. Blow it outside. The Dino-Fly always answers.',
