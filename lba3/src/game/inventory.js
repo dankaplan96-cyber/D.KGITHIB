@@ -127,6 +127,13 @@ const DRAW = {
     x.fillStyle = '#5a3a24'; x.fillRect(14, 36, 44, 6);
     x.fillStyle = radial(x, 36, 52, 7, '#fff0c0', '#ff6a1a'); x.fillRect(30, 46, 12, 12);
   },
+  // TEMPLE-163: Ilka's Resonance Lens (a crystal disc in a brass ring, a short grip, the pulse it shows)
+  rlens(x) {
+    x.strokeStyle = 'rgba(159,232,255,0.8)'; x.lineWidth = 2; for (const r of [24, 30]) { x.beginPath(); x.arc(38, 30, r, -0.9, 0.2); x.stroke(); }
+    x.fillStyle = radial(x, 34, 26, 16, '#f4ffff', '#7fd8f0'); x.beginPath(); x.arc(38, 30, 16, 0, 7); x.fill();
+    x.strokeStyle = '#e0b25a'; x.lineWidth = 5; x.beginPath(); x.arc(38, 30, 17, 0, 7); x.stroke();
+    x.fillStyle = radial(x, 30, 58, 10, '#c08050', '#6a4426'); x.save(); x.translate(30, 56); x.rotate(0.5); x.fillRect(-5, -14, 10, 24); x.restore();
+  },
   pearl(x) { x.fillStyle = radial(x, 36, 36, 20, '#ffffff', '#ff9a3a'); x.beginPath(); x.arc(36, 36, 17, 0, 7); x.fill(); x.fillStyle = 'rgba(255,200,80,0.35)'; x.beginPath(); x.arc(36, 36, 26, 0, 7); x.fill(); },
   // SHOPS-1 (story/shops.js): honey in a glazed jar, the Esmers' spice tea, a cabin ticket, Sefa's parcel
   honey(x) { x.fillStyle = radial(x, 36, 42, 22, '#ffd070', '#c07010'); x.beginPath(); x.moveTo(20, 24); x.lineTo(52, 24); x.quadraticCurveTo(62, 46, 52, 64); x.lineTo(20, 64); x.quadraticCurveTo(10, 46, 20, 24); x.fill(); x.fillStyle = '#2f8a9a'; x.fillRect(16, 40, 40, 5); x.fillStyle = '#f2e8cc'; x.fillRect(22, 14, 28, 10); x.strokeStyle = '#8a5a30'; x.lineWidth = 2; x.strokeRect(22, 14, 28, 10); },
@@ -139,9 +146,9 @@ const DRAW = {
 export function paintIcon(kind, x) { (DRAW[kind] || DRAW.part)(x); }
 const cache = {};
 // (WEAPON-SWITCH: the weapons too, as LBA2 chose its weapon in the inventory: E takes it in hand)
-const USE = new Set(['penguin', 'protect', 'conch', 'lantern', 'jetpack', 'pocketset', 'lance', 'fork', 'line', 'heatflask', 'ball', 'glove', 'blowgun', 'blowtron', 'laser', 'lightning', 'wind']);
+const USE = new Set(['penguin', 'protect', 'conch', 'lantern', 'jetpack', 'pocketset', 'lance', 'fork', 'line', 'heatflask', 'rlens', 'ball', 'glove', 'blowgun', 'blowtron', 'laser', 'lightning', 'wind']);
 // (TEXT-613: the weapons whose cards end with the shared how-to, inv_how_wheel)
-const WHEEL613 = new Set(['blowgun', 'blowtron', 'laser', 'glove', 'lightning', 'wind', 'lance', 'fork', 'line', 'heatflask']);
+const WHEEL613 = new Set(['blowgun', 'blowtron', 'laser', 'glove', 'lightning', 'wind', 'lance', 'fork', 'line', 'heatflask', 'rlens']);
 export function itemIcon(kind) {
   if (cache[kind]) return cache[kind];
   const [c, x] = ctx();
@@ -226,6 +233,7 @@ export class Inventory {
     if (a.fork) add('fork', 'fork');   // (EQUIP-2b: E puts each in his hand)
     if (a.line) add('line', 'line');
     if (a.heatflask) add('heatflask', 'heatflask', a.heat > 0 ? `${Math.ceil(a.heat)}s` : null);
+    if (a.rlens && g.weapons?.owns('rlens')) add('rlens', 'rlens');   // (TEMPLE-163: Ilka's Resonance Lens; E puts it in his hand)
     return out;
   }
   // the counters: one small strip, each still selectable for its name and line

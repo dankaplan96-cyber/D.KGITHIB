@@ -182,6 +182,14 @@ export class Mite extends Actor {
   // (an ice mite's slide cut short — struck, frozen, rung — or done: the streak off, the spin straightened)
   endSlide() { if (this.streak) this.streak.visible = false; this.rig.parts.body.rotation.z = 0; this.rig.parts.body.rotation.y = 0; }
   alert() { if (this.alive && this.state === 'idle') this.state = 'chase'; }
+  // TEMPLE-163 (story/temple163.js, the catacombs): a noise heard (a falling stone, a bell, a rocking plank): it turns
+  // and goes to look for t seconds, head swinging, then wanders home. Only from idle (a chase goes on as it was); while
+  // it looks it notices him as ever, a little sooner close by
+  hear(p, t = 6) {
+    if (!this.alive || !(this.state === 'idle' || this.state === 'heed')) return false;
+    this.state = 'heed'; this.stateT = 0; this.heedAt = { x: p.x, z: p.z }; this.heedT = t; this.noticeT = 0;
+    return true;
+  }
   melee(D) { this.damage(D.dmg, this.game.hero.pos); return 'hit'; }
   ballHit(ball, p) { this.damage(ball.damage, p); return 'hit'; }
   // Bram's pump lance (tools.js): cold water stiffens a crystal mite where it stands for a while (a bite cut short)
@@ -263,6 +271,13 @@ export class Mite extends Actor {
       } else this.noticeT = 0;
       if (!(this.noticeT > 0)) calmMark(this, dt);
       this.rig.play('idle');
+    } else if (this.state === 'heed') {
+      // (TEMPLE-163: gone to look at a noise: there, it turns its head about; then home; he close by and seen: the chase)
+      const H = this.heedAt, dh = Math.hypot(H.x - this.pos.x, H.z - this.pos.z);
+      if (dh > 0.9 && this.stateT < this.heedT) { this.angle = dampAngle(this.angle, Math.atan2(H.x - this.pos.x, H.z - this.pos.z), 6, dt); sp = 2.0; this.rig.play('walk'); }
+      else { this.angle += Math.sin(this.stateT * 2.2) * dt * 1.6; this.rig.play('idle'); }
+      if (d < MITE_SEE * 0.6 * hero.sneak() && !hero.dead && hero.visibility() > 0.2) { this.state = 'chase'; g.audio.play('alert', this.pos); }
+      else if (this.stateT > this.heedT + 2) { this.state = 'idle'; this.wanderT = 0; }
     } else if (this.state === 'chase') {
       this.angle = dampAngle(this.angle, this.angleTo(hero), 8, dt);
       this.rig.play('walk');

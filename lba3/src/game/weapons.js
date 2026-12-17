@@ -23,7 +23,8 @@ import * as THREE from 'three';
 import { writeBodyStencil } from './characters.js';
 import { angleDiff } from '../engine/math.js';
 import { SPELLS613 } from './spells613.js';
-import { pocketSetModel, lanceModel, forkModel, lineModel, flaskModel, TOOL_IDS, HAND_OUT, handOut } from './tools.js';
+import { pocketSetModel, lanceModel, forkModel, lineModel, flaskModel, lensModel, TOOL_IDS, HAND_OUT, handOut } from './tools.js';
+import { TEMPLE163 } from './temple161plan.js';
 
 export const ARMS = {
   blowgun: { dmg: 1, speed: 24, range: 17, cool: 0.55, lock: 0.24 },
@@ -37,7 +38,7 @@ export const ARMS = {
 };
 export const RANGED = new Set(['blowgun', 'laser', 'lightning']);
 
-const KEYS = ['blowgun', 'blowtron', 'laser', 'glove', 'lightning', 'protect', 'conch', 'lantern', 'lanternOn', 'jetpack', 'jetpackOn', 'pocketset', 'lance', 'fork', 'line', 'heatflask', ...(SPELLS613 ? ['wind'] : [])];
+const KEYS = ['blowgun', 'blowtron', 'laser', 'glove', 'lightning', 'protect', 'conch', 'lantern', 'lanternOn', 'jetpack', 'jetpackOn', 'pocketset', 'lance', 'fork', 'line', 'heatflask', ...(SPELLS613 ? ['wind'] : []), 'rlens'];   // (lens: TEMPLE-163's Resonance Lens, kept in a save with or without its switch)
 // what a save holds (anything missing or odd becomes the empty default; counts are clamped)
 export function freshArms(a = {}) {
   const o = {};
@@ -203,7 +204,7 @@ export class Weapons {
   get h() { return this.game.hero; }
   get arms() { return this.h.arms || (this.h.arms = freshArms()); }
   // (not while the player is Zoé, or Twinsen in a borrowed technician's coat: chapter 9)
-  owns(w) { const a = this.arms; if (this.h.body === 'zoe' || this.h.body === 'worker') return false; return w === 'blowgun' ? a.blowgun : w === 'laser' ? a.laser : w === 'glove' ? a.glove : w === 'lightning' ? a.lightning : w === 'pocketset' ? a.pocketset : w === 'lance' ? a.lance : w === 'fork' ? a.fork : w === 'line' ? a.line : w === 'heatflask' ? a.heatflask : w === 'wind' ? SPELLS613 && a.wind : false; }
+  owns(w) { const a = this.arms; if (this.h.body === 'zoe' || this.h.body === 'worker') return false; return w === 'blowgun' ? a.blowgun : w === 'laser' ? a.laser : w === 'glove' ? a.glove : w === 'lightning' ? a.lightning : w === 'pocketset' ? a.pocketset : w === 'lance' ? a.lance : w === 'fork' ? a.fork : w === 'line' ? a.line : w === 'heatflask' ? a.heatflask : w === 'rlens' ? TEMPLE163 && a.rlens : w === 'wind' ? SPELLS613 && a.wind : false; }
   def(w) { return w === 'blowgun' ? (this.arms.blowtron ? ARMS.blowtron : ARMS.blowgun) : ARMS[w]; }
   // what a shot of `w` would cost right now, and whether it can be paid: null = fine, else a toast key
   short(w) {
@@ -347,7 +348,7 @@ export class Weapons {
     const away = !!h.sheathed && want !== 'glove';   // (the glove is worn, not held: it stays on)
     for (const [k, m] of Object.entries(this.models)) m.visible = k === want && !away;
     if (want && !this.models[want]) {
-      const m = want === 'laser' ? pistolModel() : want === 'glove' ? gloveModel() : want === 'pulse' ? pulseModel() : want === 'pocketset' ? pocketSetModel() : want === 'lance' ? lanceModel() : want === 'fork' ? forkModel() : want === 'line' ? lineModel() : want === 'heatflask' ? flaskModel() : blowgunModel(want === 'blowtron');
+      const m = want === 'laser' ? pistolModel() : want === 'glove' ? gloveModel() : want === 'pulse' ? pulseModel() : want === 'pocketset' ? pocketSetModel() : want === 'lance' ? lanceModel() : want === 'fork' ? forkModel() : want === 'line' ? lineModel() : want === 'heatflask' ? flaskModel() : want === 'rlens' ? lensModel() : blowgunModel(want === 'blowtron');
       this.models[want] = m;
     }
     const m = want && this.models[want];

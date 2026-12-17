@@ -35,6 +35,8 @@ import { LISTEN613C } from '../px613c.js';
 import { FLOW613B, FLOW1612 } from '../hint613.js';   // (FLOW-613 wave 2)   // (PX-613C #10: the Listen's camera beat on the gears, and its repeat lines)
 import { SWEEP35 } from '../sweep35.js';   // (SWEEP-35: Ilka at the rim while the lightning is the step; ?sweep35=old)
 import '../text/sweep35.js';
+import { TEMPLE163 } from '../temple161plan.js';   // (TEMPLE-163, ?temple163=old: the temple's part of the chapter in story/temple163.js)
+const T163_IN = ['butemple', 'bu_cata', 'bu_old'];
 
 const STORM_PERIOD = 50, STORM_LEN = 28; // (CH4-STORM: the calm between storms 45 → 22 s) // seconds (game time) between storms, and how long one blows
 const CODES = ['c4_code_147', 'c4_code_417', 'c4_code_741'];   // the keypad: three orders of its worn keys (the notebook: 4-1-7)
@@ -95,7 +97,9 @@ export class Dig extends ChapterBase {
     const dg = D.dig;
     [[10, 1.3], [10, 3.6], [6, 5.2]].forEach(([r, a], i) => out.push({ id: 'dmite' + i, kind: 'mite', x: dg.x + Math.cos(a) * r, z: dg.z + Math.sin(a) * r, when: (f) => this.isCur(f) && !!f.c4_digOpen }));
     // and two more got into the temple through the project's cut
-    (this.T?.mites || []).forEach((p, i) => out.push({ id: 'tmite' + i, kind: 'mite', group: 'butemple', x: p.x, z: p.z, when: (f) => this.isCur(f) && !!f.c4_seals3 && !f.c4_carving }));
+    // (TEMPLE-163: the hall's two by the carving move to the catacombs — the station hall stays a quiet place to learn the cart)
+    if (!TEMPLE163) (this.T?.mites || []).forEach((p, i) => out.push({ id: 'tmite' + i, kind: 'mite', group: 'butemple', x: p.x, z: p.z, when: (f) => this.isCur(f) && !!f.c4_seals3 && !f.c4_carving }));
+    out.push(...(this.story.t163?.enemyDefs((f) => this.isCur(f)) || []));   // (TEMPLE-163: the catacombs' two)
     return out;
   }
   place(id) {
@@ -160,7 +164,8 @@ export class Dig extends ChapterBase {
   // ---------------------------------------------------------------- interaction
   interactables(consider, dist) {
     const g = this.game, f = this.f, D = g.regions?.built('desert'), h = g.hero;   // (LAZY-REGIONS: read each frame: never builds)
-    if (this.isCur() && g.room?.id === 'butemple' && f.c4_seals3 && !f.c4_carving && this.T) {
+    // (TEMPLE-163: the relief answers through story/temple163.js — a hint before the model, then this same readCarving)
+    if (!TEMPLE163 && this.isCur() && g.room?.id === 'butemple' && f.c4_seals3 && !f.c4_carving && this.T) {
       consider(dist(this.T.carving.x, this.T.carving.z), 2.2, { kind: 'c4carve', label: 'p_carving' });
       // (STUCK-190: the relief is 6.8 m wide on its dais: it answers in front of any part of it, not only its middle)
       const p = alongPoint(g.hero.pos.x, g.hero.pos.z, this.T.carving.x, this.T.carving.z, 2.8);
@@ -525,11 +530,17 @@ export class Dig extends ChapterBase {
     this.chain([['hero', 'c4_carving_1'], ['ilka', 'c4_ilka_c1'], ['ilka', 'c4_ilka_c2'], ['hero', 'c4_tw_cold'], ['hero', 'c4_tw_c1'], ['ilka', 'c4_ilka_c3']], () => {
       f.c4_carving = true;
       this.story.refreshCast({ walk: true });
-      this.chain([['dallan', 'c4_dallan_1'], ...(f.dt_strip ? [['dallan', 'dt_dallan_dig']] : []), ['ilka', 'c4_ilka_d1'], ['dallan', 'c4_dallan_2'], ['hero', 'c4_tw_d1'], ['dallan', 'c4_dallan_3'], ['ilka', 'c4_ilka_end']], () => {
-        f.c4_done = true;
-        g.save(false);
-        g.startTransition(() => this.story.nextChapter(), this.story.nextAreas());
-      });
+      this.endTalk();
+    });
+  }
+  // Dallan comes, and the chapter ends (readCarving's second half, as it was; TEMPLE-163: also the way on for a save made
+  // between c4_carving and c4_done, from the relief)
+  endTalk() {
+    const g = this.game, f = this.f;
+    this.chain([['dallan', 'c4_dallan_1'], ...(f.dt_strip ? [['dallan', 'dt_dallan_dig']] : []), ['ilka', 'c4_ilka_d1'], ['dallan', 'c4_dallan_2'], ['hero', 'c4_tw_d1'], ['dallan', 'c4_dallan_3'], ['ilka', 'c4_ilka_end']], () => {
+      f.c4_done = true;
+      g.save(false);
+      g.startTransition(() => this.story.nextChapter(), this.story.nextAreas());
     });
   }
 
@@ -607,6 +618,7 @@ export class Dig extends ChapterBase {
   markers() {
     const f = this.f, D = this.game.regions?.built('desert');
     if (!this.isCur() || !f.c4_started || !D) return [];
+    if (f.c4_seals3 && TEMPLE163 && !f.c4_carving && T163_IN.includes(this.game.room?.id)) return this.story.t163.markers();   // (TEMPLE-163: the next step, or the way to it)
     if (f.c4_seals3) return this.stars(this.game.room?.id === 'butemple' && this.T ? this.T.carving : D.dig.door);   // (STUCK-190: inside the temple, the carving to read)
     if (f.c4_digOpen && f.c4_bottom) return this.stars(D.dig.carvings);
     if (f.c4_digOpen) return this.stars(D.dig);
@@ -623,6 +635,7 @@ export class Dig extends ChapterBase {
   // FLOW-613 (wave 2): the wind-pump's Hint (the gear by watching it, then the joint); the rest: the generic one
   hint() {
     const f = this.f, g = this.game, D = this.game.regions?.built('desert');
+    if (TEMPLE163 && this.isCur() && f.c4_seals3 && !f.c4_carving && f.c4_templeSeen) return this.story.t163.hint();   // (TEMPLE-163)
     if (FLOW1612 && FLOW613B && D && this.isCur() && f.c4_pump) return this.hint1612(D);
     if (!FLOW613B || !D || !f.c4_started || f.c4_pump) return null;
     const K = (a) => g.hud?.key?.(a) ?? a;
@@ -645,6 +658,7 @@ export class Dig extends ChapterBase {
   objective() {
     const f = this.f;
     if (!f.c4_started) return '';
+    if (f.c4_seals3 && TEMPLE163 && !f.c4_carving && (T163_IN.includes(this.game.room?.id) || f.c4_templeSeen)) return this.story.t163.objective();   // (TEMPLE-163: the temple's steps)
     if (f.c4_seals3) return this.goal(this.game.room?.id === 'butemple' || f.c4_templeSeen ? 'c4_obj_carving' : 'c4_obj_temple');
     if (f.c4_digOpen && f.c4_bottom) return this.goal('c4_obj_seals', { n: this.seals() }) + (f.c4_coldHits ? this.sub(false, 'c4_sub_warm') : '');
     if (f.c4_digOpen) return this.goal('c4_obj_bottom');

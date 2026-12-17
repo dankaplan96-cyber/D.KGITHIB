@@ -35,6 +35,7 @@ import { planGrid, reach, CELL, LAYER, T161_AT, T161_GRID } from './temple161pla
 import { friezeTex, reliefTex } from './temple.js';
 import { paintRoomBoard, lathe2 } from './bu70.js';
 import './text/temple161.js';
+import { TEMPLE163, down163, buildCata163, buildOld163 } from './temple163.js';   // (TEMPLE-163, ?temple163=old: the last tour)
 
 const WALL_UP = 2.7, YBOT = -1.5, KNEE = 0.45;
 
@@ -748,6 +749,7 @@ function gridRoom(B, room, o = {}) {
     // cannot walk (still choked), heaps of fallen stone; in others the Project's survey stakes and strings; (dust dropped: its blotches read as smudges)
     years({ ropes = true, rubble = true, stakes = true, dust = 0 } = {}) {
       const s = R.spawn, main = reach(G, Math.floor((s.x - B.cx) / CELL + NI / 2), Math.floor((s.z - B.cz) / CELL + NJ / 2));
+      for (const [a, b] of R.seeds163 || []) { const m2 = reach(G, Math.floor(a), Math.floor(b)); for (let n = 0; n < m2.length; n++) if (m2[n]) main[n] = 1; }   // (TEMPLE-163)
       const M2 = (i, j) => i >= 0 && j >= 0 && i < NI && j < NJ && main[j * NI + i];
       let n = 0;
       if (ropes) for (let j = 1; j < NJ - 1; j++) for (let i = 1; i < NI - 1; i++) {
@@ -800,6 +802,8 @@ function gridRoom(B, room, o = {}) {
   // an old save in a wall, in the dark, or cut off from the door: the nearest cell he can walk to from the spawn, free
   T.finish = () => {
     const s = R.spawn, si = Math.floor((s.x - B.cx) / CELL + NI / 2), sj = Math.floor((s.z - B.cz) / CELL + NJ / 2), main = reach(G, si, sj);
+    // (TEMPLE-163: the floors reached by the cart line and the court's stair count as his too: an old save there stays)
+    for (const [a, b] of R.seeds163 || []) { const m2 = reach(G, Math.floor(a), Math.floor(b)); for (let n = 0; n < m2.length; n++) if (m2[n]) main[n] = 1; }
     T.main = main;
     // (tests: the cells he can walk to, and whether a spot is free; tests/rooms161-temple.mjs)
     R.t161 = { NI, NJ, main, H: H.map((r) => r.slice()), cell: (a, b) => ({ ...W(a + 0.5, b + 0.5), y: H[b][a] * LAYER }), free: (x, z, y) => free(x, z, y),
@@ -965,8 +969,11 @@ function buildDown(scene, physics) {
     k.add(rbox(1.9, 0.12, 1.9, 0.03), MAT.flat('#0a0a10'), X(i), y + 0.02, Z(j));
     for (let n = 0; n < 4; n++) k.add(rbox(1.5, 0.08, 0.32, 0.02), MAT.stone('slate', 1), X(i), y + 0.05 - n * 0.02, Z(j) - 0.6 + n * 0.36);
     for (const s of [-1, 1]) { k.add(rbox(0.25, 0.5, 2.1, 0.04), MAT.rubble('slate'), X(i) + s * 1.05, y + 0.25, Z(j)); B.col(X(i) + s * 1.05, Z(j), 0.13, 1.05, y + 0.5, { noStand: true }); }
-    T.exit(i, j + 0.4, 0.7, { room: 'bumaze' });
+    // (TEMPLE-163: the stair leads down to the tour's old last room first, the maze beyond it; the maze's way back
+    //  still comes up here)
+    T.exit(i, j + 0.4, 0.7, { room: TEMPLE163 ? 'bu_old' : 'bumaze' });
     R.entries = { bumaze: T.spot(i - 2.2, j - 2.0, 0) };
+    if (TEMPLE163) R.entries.bu_old = { ...R.entries.bumaze };
   }
   // the stair up to S10 in the south-west (BU-70's; rubble in it until chapter 4 is behind us)
   const plug = T.plug(2.5, 62.0, 1.2, 0.9);
@@ -982,10 +989,12 @@ function buildDown(scene, physics) {
   R.steel.setOpen(false);
   T.read('bu161_steel', 22.2, 30.5, 1.0); T.lamp(21.6, 29.0, '#ffb070');   // (a lamp by the steel doors: they were lost in the dark)
   // the ride's rails across the great hall and its cart; the ball traps' stone balls in the east; the snakes' court
-  T.rails(Array.from({ length: 33 }, (_, n) => [8 + n, 14]), 24);
+  // (TEMPLE-163: the line rebuilt as the tour ran it, temple163.js: the station, the split, the trestle, the loop)
+  if (TEMPLE163) { down163({ B, T, k, R, pieces: { cart, lever } }); R.seeds163 = [[53.5, 14.5], [38.3, 52.5]]; }
+  else T.rails(Array.from({ length: 33 }, (_, n) => [8 + n, 14]), 24);
   for (const [i, j] of [[45.5, 18.5], [55.5, 27.5], [40.5, 31.5]]) { T.put(i, j, 0, (kk) => kk.add(sphere(0.8, 14, 10), MAT.rubble('slate'), 0, 0.8, 0), 0.8, 1.6); T.reserve(i, j, 2); }
   T.read('bu161_balls', 44.5, 19.8, 1.0);
-  for (const [i, j, a] of [[31.5, 46.5, 0.4], [41.5, 46.5, 2.4], [31.5, 55.5, -0.6], [36.5, 44.8, 1.6], [42.5, 51.5, 3.4]]) T.put(i, j, a, snake, 0.45, 1.1);
+  for (const [i, j, a] of [[31.5, 46.5, 0.4], [41.5, 46.5, 2.4], [31.5, 55.5, -0.6], [36.5, 44.8, 1.6], [42.5, 51.5, 3.4]]) if (!TEMPLE163 || (i !== 42.5 && i !== 41.5)) T.put(i, j, a, snake, 0.45, 1.1);   // (TEMPLE-163: the east rim's snake gave way to the drill's pipe; FIX-163: the one by the arch to the guardian holding it)
   // the altar on the court's raised block, the little brass bird on it
   T.put(35.5, 49.8, 0.5, penguin, 0.3, 0.9); T.reserve(35.5, 49.8, 2);
   T.read('bu161_altar', 35.5, 52.6, 1.3);
@@ -1141,7 +1150,9 @@ function buildWell(scene, physics) {
 }
 
 export function buildTemple161(scene, physics) {
-  return { buhall: buildUpper(scene, physics), butemple: buildDown(scene, physics), ...buildTemple161Side(scene, physics) };
+  const kit = { gridRoom, RoomBuilder, T161_AT, pieces: { cart, lever } };
+  return { buhall: buildUpper(scene, physics), butemple: buildDown(scene, physics), ...buildTemple161Side(scene, physics),
+    ...(TEMPLE163 ? { bu_cata: buildCata163(scene, physics, kit), bu_old: buildOld163(scene, physics, kit) } : {}) };   // (TEMPLE-163)
 }
 // (?rooms161=old: the three new rooms only, registered so a save made inside one still loads; their ways out lead to
 //  today's rooms, which have no doors to them)

@@ -273,10 +273,45 @@ const PATCH = {
     ['set', 26, 34, 26, 36, 4],          // the steel doors' opening in the east wall (on to S11)
   ],
   S127: [], S114: [] };
+// ---------------------------------------------------------------- TEMPLE-163 (ORDER-163, docs/lba-maturity/TEMPLE-163-brief.he.md)
+// "The last tour": one switch, `?temple163=old` (and with `?rooms161=old`, which has no grid temple at all): today's
+// temple and chapter 4 exactly. On: the old ramp from the great hall's east landing down to the east floor has fallen in
+// (the Project's drill: its tremors brought it down), the tour's cart line is the way down, and two small rooms join the
+// temple: the catacombs under the east floor (bu_cata) and the tour's old last room at the foot of the snakes' court's
+// stair (bu_old). No imports here (story/ reads it): the switch is read from the address as rooms161.js reads its own.
+export const TEMPLE163 = typeof location === 'undefined' || !/[?&](temple163|rooms161)=old\b/.test(location.search);
+if (TEMPLE163) PATCH.S11.push(
+  ['set', 38, 13, 56, 15, 1],          // the ramp fallen in: the east floor's level up to the landing's foot
+  ['set', 37, 13, 37, 15, 'c'],        // (the landing's lip)
+  ['set', 9, 13, 33, 16, 'c'],         // the line's bed along the great hall: one level, a step below the hall's floor
+  ['set', 34, 13, 36, 15, 'c'],        // (and across the landing to the lip)
+  ['set', 18, 12, 29, 12, 'c'],        // (the tour loop's bed beside the trench, north of the split)
+  // (FIX-163: the snakes' court's altar kept its four corner pillars until the drill's kicks: now broken to stumps at the
+  //  altar's height, so the court reads at a glance: the guardian, the buttresses, the chime, the latch, the arch)
+  ['set', 33, 48, 33, 48, 7], ['set', 37, 48, 37, 48, 7], ['set', 33, 52, 33, 52, 7], ['set', 37, 52, 37, 52, 7],
+);
+// the two rooms, by hand (each a floor of one height carved out of the dark; '.' the mass between)
+const carve = (NI, NJ, boxes) => { const g = Array.from({ length: NJ }, () => Array(NI).fill('.')); for (const [i0, j0, i1, j1, c] of boxes) for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) g[j][i] = c; return g.map((r) => r.join('')); };
+// C163, the catacombs (34.7 × 15.6 m): in at the west by the service door; the entrance (safe); the long gallery split
+// by a bone-shelf wall into the north walk (sand) and the south walk (the planks); the burial room with the bell; the
+// passage; the landing with the Project's ladder up and the door on to the old room (east)
+RAW.C163 = carve(40, 18, [
+  [0, 8, 1, 9, '2'], [1, 6, 7, 11, '2'], [8, 7, 8, 10, '2'],            // the door, the entrance
+  [9, 2, 22, 6, '2'], [9, 10, 22, 14, '2'], [9, 7, 10, 9, '2'],          // the north walk, the south walk, their meeting by the entrance
+  [23, 6, 28, 14, '2'], [22, 6, 22, 6, '2'],                             // the burial room (the bell in its south-east corner)
+  [29, 7, 31, 9, '2'], [32, 3, 38, 13, '2'], [39, 8, 39, 9, '2'],        // the passage, the landing, the door east
+]);
+// O163, the old room (17.3 × 13.9 m): in from the catacombs (west); the stair up to the snakes' court (north); the
+// door to the old halls (the maze, east)
+RAW.O163 = carve(20, 16, [
+  [1, 1, 18, 14, '2'], [0, 7, 0, 8, '2'], [9, 0, 10, 0, '2'], [19, 7, 19, 8, '2'],
+]);
+PATCH.C163 = []; PATCH.O163 = [];
 // which cells are walls (never stood on; drawn to a rim over the floor beside them): by layer, and for S12 where
 const WALL = {
   S10: (v) => v >= 17, S11: (v) => v >= 18, S127: (v) => v >= 15, S114: (v) => v >= 9,
   S12: (v, i, j) => (i >= 2 && i <= 4 && j >= 7 && j <= 26) ? v > 19 : v >= 20 || (v >= 13 && v <= 18) || (v === 19 && j > 14),   // (19 is the upper floor in the north, the walls' top in the south)
+  C163: (v) => v >= 12, O163: (v) => v >= 12,   // (TEMPLE-163)
 };
 const lv = (v) => (typeof v === 'number' ? v : v === '.' ? -1 : LAYERS.indexOf(v));
 export function planGrid(id) {
@@ -297,7 +332,11 @@ export function planGrid(id) {
 // (buhall and butemple keep their places: bu70.js BUHALL_AT, temple.js TEMPLE; the three new rooms in a free row)
 export const T161_AT = { buhall: { x: 12900, z: 0 }, butemple: { x: 3830, z: 0 }, bu_ship: { x: 12900, z: -1700 }, bu_craft: { x: 13000, z: -1700 }, bu_well: { x: 13100, z: -1700 } };
 export const T161_GRID = { buhall: 'S10', butemple: 'S11', bu_ship: 'S12', bu_craft: 'S114', bu_well: 'S127' };
-export const T161_ROOMS = Object.keys(T161_AT);
+// (TEMPLE-163: the catacombs and the old room; registered with or without the switch, so a save inside one loads)
+export const T163_AT = { bu_cata: { x: 13200, z: -1700 }, bu_old: { x: 13300, z: -1700 } };
+T161_GRID.bu_cata = 'C163'; T161_GRID.bu_old = 'O163';
+export const T161_ROOMS = Object.keys(T161_AT).concat(TEMPLE163 ? Object.keys(T163_AT) : []);
+Object.assign(T161_AT, T163_AT);
 // the temple's way in from Temple-Park (REF-160: LBA2's at our desert-local (49.7, −83.8), 17 m south of the park's well);
 // its front faces north, toward the well and the gate
 export const PARK_DOOR = { x: 49.7, z: -83.8, r: 1.0 };

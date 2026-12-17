@@ -175,6 +175,20 @@ ride's rails and cart in both halls, and "don't let anyone sell them".
    tea. That isn't in my brief." Once she has gone with the ferry (chapter 5's order), her note is extended with Twinsen
    as the reader: "BOX 31 STAYS. ODO, IT'S YOURS. KEEP IT COOL. IT WON'T."
 
+**With TEMPLE-163 (checked 17.12, `TEMPLE-163.md` "תיקונים אחרי שלב 1", item 4; nothing of this quest is built yet):**
+- The cart Box 31 rode in is **not** the downstairs tour cart. That cart stands braked at the tour station in `butemple`
+  in chapter 4, with the switch lever under its wheel, and the main path rides it. If it were tipped, the main path would
+  be blocked. Use the Project's service cart from the brief's phase-2 secret "The Broken Cart" (a side spur seen from
+  the miss loop) and chain the two quests (the brief: "if two quests use the same mechanism, chain them"). No rail runs
+  from `buhall` down to `butemple`.
+- Step 2: a ball that throws a switch is the main path's lesson (the plate at the split). In `buhall`, use a lever (E),
+  for example one of the ride's five existing levers.
+- Step 3: the "ball-trap floor" is TEMPLE-163's east floor. Keep the tipped cart and its plates off the line and the
+  trestle (row 14.5, i 28–55), the far platform and the route board (i 50–56, j 14–18), the row with the wheel, the jar
+  and the arches (i 39–53, j 30–36), the hatch (56.6, 31.2) and the ladder's foot (38.9, 17.5).
+- Odo: TEMPLE-163 takes his first talk from chapter 4 on (its five lines, then the ticket line, each once). The quest's
+  Odo lines come after those.
+
 Payoff:
 - Vera gives 10 kashes (or her tin does, after she has gone).
 - Odo's tour gains a stop: the box on his ticket window, with Odo's lines from then on:
