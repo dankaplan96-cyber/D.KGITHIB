@@ -38,7 +38,9 @@ runs only those rooms.
 - Like the plan: pass, about 80 %. S17's square basin ringed by walkways: the north one raised with a lift at each end
   (S17's two elevators), stairs down at its west end to the west walkway and at its east end to the north-east landing
   under the colonnade; the west walkway with the treasure room's door at mid-depth; the low east and south walkways; the
-  island in the middle with the raised platform in its north-east and the tower in its south-west; the causeway from the
+  island in the middle with the raised platform in its north-east and the tower in its west corner (moved back toward
+  the far wall on 17.12, the owner: "move it a bit back"; its door still faces south, the pipe still drops into its
+  shaft, the island's walk round it stays open); the causeway from the
   south-west corner where the way to the tent comes in; S17's four wooden platforms (three under the gangways, one
   moored under the north walkway). Left out: S17's dead-end bay in the north-east corner's east wall.
 - Ways in and out: pass. The treasure room's gate (west wall, opens with the valve), the tent's stair (south-west, always

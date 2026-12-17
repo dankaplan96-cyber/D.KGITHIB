@@ -39,7 +39,7 @@ export const SEWER161 = (() => {
     gw: [-16.6, 0.6, -11.4, 2.0], ge: [4.3, 3.8, 14.6, 5.2], gs: [-2.9, 9.6, -1.5, 15.6], cw: [-14.4, 7.8, -11.4, 9.4],
     gate: { z: -0.8, w: 1.6, h: 2.4 }, tent: { z: 14.0, w: 1.1, h: 2.1 },
     arches: [{ x: 7.4, w: 1.3, h: 2.0 }, { x: 9.9, w: 1.6, h: 2.4 }, { x: 12.3, w: 1.2, h: 2.0 }],
-    tower: { x0: -9.6, x1: -5.8, z0: 4.0, z1: 7.8, h: 2.5 }, winch: { x: -10.3, z: -0.35 },
+    tower: { x0: -10.1, x1: -6.3, z0: 2.8, z1: 6.6, h: 2.5 }, winch: { x: -10.3, z: -0.35 },   // (the tower: the owner 17.12, "move it a bit back": toward the island's back corner)
     lifts: { street: { x: 15.6, z: -16.2 }, terrace: { x: -16.9, z: -16.7 } },
     // SEWERS-231 on this plan (sewers231.js ctx.L): the culvert in the north walkway's face, the wheel on the platform,
     // the footing along the west walkway's face
@@ -421,7 +421,7 @@ export function buildSewer161(scene, physics, K) {
     },
     get gateOpen() { return H_.open >= 1; },
     bolt: { ...B.world(NW.x + 1.1, NW.z), y: U },
-    works: { ...B.world(NE.x - 1.1, NE.z), y: 0 },
+    works: { ...B.world(NE.x - 1.5, NE.z + 0.4), y: 0 },   // (clear of the lift foot's frame)
     gdoor: { ...B.world(whx, WH.z1 + 0.7), y: ISL },
     setDoor(id, b, instant = false) { const L = doors[id]; L.open = b; if (!b || instant) { L.t = b ? 1 : 0; L.apply(L.t); } exitOn[id](b); },
     doorOpen(id) { return doors[id].open && doors[id].t >= 1; },
