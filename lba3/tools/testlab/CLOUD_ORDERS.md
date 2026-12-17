@@ -2598,3 +2598,14 @@ House rules on top of the brief:
     the sheet (`HI.x = wx + 1.1`, `LO.x = wx + 1.25`); pass `draught: PLACES164 ? buildDraught : null` in K;
   - rooms161d.js, before `return B.finish()`: `if (K.draught) R.p164 = K.draught(B, R, { W, D, iron, cap, wx: -4.6, top: 5.4 });`
   - test: `SERVE=1 node tests/places164-school.mjs`.
+
+## ROOMS-161: the open questions, decided (17.12)
+
+The owner left these to the cloud ("ואתה תחליט"). Decided:
+- **The park's well (S127):** keep it open as you built it: from chapter 4, planks off, a rope ladder down into `bu_well`,
+  the pit drops one way into `buhall`. Make sure the way back up is clear (the halls lead out by the park door), and keep
+  `?rooms161=old` shutting it as before.
+- **The Hacienda owner:** stays behind the counter at the new spot (already answered).
+- **desert-polish4 D1:** the cloud updates the test's spot to where the seller stands now. Don't move her.
+- **People in the enlarged rooms:** the cloud plans who stands where and what they say after the merge. Keep building only
+  the rooms; add no characters.
