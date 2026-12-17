@@ -46,13 +46,16 @@ import * as THREE from 'three';
 import { RoomBuilder } from './interiors.js';
 import { MAT, M, TEX, rbox, plane, cyl, sphere, lathe, canvasTex, table, chair, counter, pottedPlant, jar, luggageTrolley } from './props.js';
 import { TERMINAL_DOOR, TERMINAL_GATE } from './spaceport.js';
+import { ROOMS161 } from './rooms161.js';
+import { TERMINAL161_PLAN, buildTerminal161 } from './rooms161i.js';   // (ROOMS-161i: the hall at S78's size)
 
 export const TERMINAL_AT = { x: 8600, z: 0 };
 export const TERMINAL = {};
 // (SPACEPORT-1 wiring: the café corner stood across the gate's way in — its stools and round table 0.4 m from the gate's
 //  pillar, the hero stuck there walking to the gate: it moves along the back wall between the second and third
 //  pilasters, its table before it; the gate's side of the hall is open floor)
-export const TERMINAL_PLAN = (() => {
+// (ROOMS-161i: under ORDER-161 the long hall's plan, rooms161i.js; ?rooms161=old: this one)
+export const TERMINAL_PLAN = ROOMS161 ? TERMINAL161_PLAN : (() => {
   // (DOORX: the door in the near wall; GATEX: the gate in the back wall, SPACEPORT-3. GATEZ: the gate's pillars' line, a
   //  pace into the hall from the back wall: the readers of the plan that stood people by it, roomlife.js, read GX/GZ)
   const W = 16, D = 12, H = 5.0, LX = -W / 2, BZ = -D / 2, DOORX = 4.6, GATEX = -6.4, BRDZ = -0.5;
@@ -169,6 +172,7 @@ function luggageScale(k) {
 }
 
 export function buildTerminalRoom(scene, physics) {
+  if (ROOMS161) return buildTerminal161(scene, physics, { at: TERMINAL_AT, TERMINAL, pieces: { seatRow, gatePillar, fountainPlant, luggageScale, signTex, boardTex, noticeTex, listNoticeTex, listSheetTex, blocksTex, ORANGE, BLUE } });
   const B = new RoomBuilder(scene, physics, 'terminal', TERMINAL_AT.x, TERMINAL_AT.z);
   const R = B.room, k = B.k;
   const P = TERMINAL_PLAN, { W, D, H, LX, BZ, DOORX, GATEX, GATEZ, BRDZ, PX0, PX1, PZ1, PH, CX, CZ, KX, KZ } = P;

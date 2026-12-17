@@ -23,6 +23,8 @@ import { stepMat } from '../engine/textures.js';   // (P139a: ?fortstairs=calm)
 import { RoomBuilder } from './interiors.js';
 import { MAT, M, TEX, rbox, plane, cyl, sphere, lathe, canvasTex, jar, railing } from './props.js';
 import { FIT } from './worldfit.js';
+import { ROOMS161 } from './rooms161.js';
+import { buildHotel161 } from './rooms161i.js';   // (ROOMS-161i: the lobby at LBA2's size)
 
 export const OTRHOTEL_AT = { x: 9400, z: 0 };
 export const HOTEL = {};
@@ -75,6 +77,8 @@ function coinMachine(k, kind) {
 }
 
 export function buildOtrHotelRoom(scene, physics) {
+  // (ROOMS-161i: LBA2's scene 81 at its size, rooms161i.js, with this room's pieces; ?rooms161=old: the room below)
+  if (ROOMS161) return buildHotel161(scene, physics, { at: OTRHOTEL_AT, HOTEL, pieces: { tierLamp, armchair, deckChair, coinMachine } });
   const B = new RoomBuilder(scene, physics, 'otrhotel', OTRHOTEL_AT.x, OTRHOTEL_AT.z);
   const R = B.room, k = B.k;
   const W = 22, D = 16, H = 5.6;
