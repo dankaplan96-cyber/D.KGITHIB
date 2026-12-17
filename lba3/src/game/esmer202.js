@@ -235,7 +235,15 @@ export function buildEsmerPlaces(C) {
       for (const s of [-1, 1]) col({ type: 'box', x: cx + s * (l + L.rampW + 0.2) / 2, z: cz + l + 0.06 - ri, hw: (l - L.rampW - 0.2) / 2, hd: 0.06, top: ry0 + rh / 2, bottom: ry0 - rh / 2 });
     }
     // the ramp's concrete (drawn: the ground holds him)
-    B.add(bbox(L.rampW * 2, 0.08, Math.hypot(L.rampL, T.y - ly) + 0.1, 0.02, 1), M.concrete, cx, (ly + T.y) / 2 + 0.03, cz + l + L.rampL / 2, -Math.atan2(T.y - ly, L.rampL), 0, 0);
+    // (DESFEET-1712: its top stood 7 cm over the ground's ramp along its middle and 16 cm at its head, where the ground's
+    //  grid rounds the cut off: he walked up it ankle-deep. It now lies 1 cm over the ramp's line, and twenty thin cells
+    //  along it hold him on that line, each within 2.3 cm of the drawn top)
+    const rampA = Math.atan2(T.y - ly, L.rampL);
+    B.add(bbox(L.rampW * 2, 0.08, Math.hypot(L.rampL, T.y - ly) + 0.1, 0.02, 1), M.concrete, cx, (ly + T.y) / 2 + (DESFEET1712 ? 0.01 - 0.04 / Math.cos(rampA) : 0.03), cz + l + L.rampL / 2, -rampA, 0, 0);
+    if (DESFEET1712) for (let i = 0, n = 20; i < n; i++) {
+      const u = (i + 0.5) / n;
+      col({ type: 'box', x: cx, z: cz + l + u * L.rampL, hw: L.rampW, hd: L.rampL / n / 2, top: ly + u * (T.y - ly) + 0.01, bottom: ly - 0.1, tread: true, rockToe: true });
+    }
     out.hatch = { ...W(hx, hz), r: EB.hatch.r };
     out.hatchOut = { x: cx + EB.hatchOut.dx, z: cz + EB.hatchOut.dz, a: EB.hatchOut.a };
     out.reads.push({ id: 'e202_lid', ...W(cx - 1.2, cz + 1.0), r: 1.2 });
