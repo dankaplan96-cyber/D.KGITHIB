@@ -311,7 +311,10 @@ export class Spells613 extends ChapterBase {
     if (this._toast && g.state === 'play' && !g.trans && !g.cutscene) { const T = this._toast; this._toast = null; g.hud.toast('sp_toast_catch', { what: T.map((k) => t('it_' + k)).join(', ') }, 4200); }
     if (g.state !== 'play' || g.trans || !this.isTwinsen()) { this.tickFort(dt); return; }
     // chapter 4: the dig's mites, the first time they are in view: how to cast it (once)
-    if (this.key === 'dig' && A.lightning && f.c4_digSeen && !f.sp_c4hint) { f.sp_c4hint = true; g.hud.toast('sp_c4_toast_mites', { r: g.hud.kref('swap'), k: g.hud.kref('attack') }, 4200); }
+    // (FIX-163: on TEMPLE-163's tour there is no mite in the great hall or the old room, only in the catacombs: there it
+    //  waits for them, as a save from before the spells, loaded on the tour, would otherwise show it with none in sight)
+    const tour = /^(butemple|bu_old)$/.test(g.room?.id || '') && !!this.story.t163?.live?.();
+    if (this.key === 'dig' && A.lightning && f.c4_digSeen && !f.sp_c4hint && !tour) { f.sp_c4hint = true; g.hud.toast('sp_c4_toast_mites', { r: g.hud.kref('swap'), k: g.hud.kref('attack') }, 4200); }
     // chapter 6: the ice mites out of the gorge, the ward his: how to cast it (once)
     if (this.key === 'pass' && A.protect && f.c6_trip1 && !f.c6_trip2 && !f.sp_c6hint && this.story.cur.mitesLeft?.() > 0) { f.sp_c6hint = true; g.hud.toast('sp_c6_toast_ward', { i: g.hud.kref('inventory') }, 4200); }
     // chapter 14: the mites on the ridge, the gust in hand: a word that it would push them off (once)

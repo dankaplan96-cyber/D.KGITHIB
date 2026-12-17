@@ -36,7 +36,9 @@ export const P163 = {
   //  wheel, the jar, the middle arch with the door; the decoys: a jar before the north arch, a wheel before the south one)
   board: [51.5, 16.95], wheel: [52.0, 33.3], jar: [45.0, 33.3], door: [39.0, 33.3], wheel2: [41.0, 35.7], jar2: [41.0, 30.9], arches: [30.9, 33.3, 35.7],
   hatch: [56.6, 31.2],
-  post: [38.6, 46.6], A: [42.45, 48.4], B: [42.45, 53.1], pipe: [42.72, 50.75], arch: [41.0, 44.5], holdAt: [42.55, 45.35],
+  // (FIX-163: the guardian half as big again: its post a little south, off the north rim; it holds the arch from the
+  //  court's side, east of the way through, its hands under the lintel)
+  post: [38.6, 47.2], A: [42.45, 48.4], B: [42.45, 53.1], pipe: [42.72, 50.75], arch: [41.0, 44.5], holdAt: [42.15, 46.1],
   model: [24.6, 2.9], modelLever: [26.5, 3.5], relief: [18.5, 2.3],
 };
 const rnd = (n) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
@@ -376,6 +378,9 @@ export function down163({ B, T, k, R, pieces }) {
   }
   // ---- ו the snakes' court: the guardian's crack, the buttresses, the pipe and its ring, the cracked arch
   const yC = Y(P.post[0], P.post[1]);
+  // (FIX-163: one glow for the court: the guardian's seams and eyes and the buttresses' cracks light together at each of
+  //  the drill's kicks, so what it answers to reads at a glance; the story pulses it)
+  const courtGlow = MAT.glow('#ffd8a0', '#ff9a40', 0.45).clone();
   {
     // the crack in the floor where it kneels, toward the pipe
     k.at(X(P.post[0]), yC + 0.012, Z(P.post[1]) + 0.6, 0.9, () => { for (let n = 0; n < 9; n++) k.add(rbox(0.06 + (n % 2) * 0.03, 0.01, 0.55, 0.003), MAT.flat('#15110e'), Math.sin(n * 1.7) * 0.12, 0, n * 0.5, n % 2 ? 0.4 : -0.35); });
@@ -389,11 +394,13 @@ export function down163({ B, T, k, R, pieces }) {
     { const m = new THREE.Mesh(rbox(0.12, 0.34, 0.22, 0.02), MAT.brass()); latch.add(m); const g2 = new THREE.Mesh(sphere(0.08, 8, 6), MAT.glow('#ffd890', '#ff9a30', 1.6)); g2.position.x = -0.07; latch.add(g2); }
     latch.visible = false;
     const buttress = (c, n) => {
-      const g = k.pivot(X(c[0]), yC, Z(c[1]), 0), m = MAT.stone('sand', 1);
+      // (FIX-163: grey stone against the court's sand, so the two read as pieces propped against the rim, not more wall;
+      //  their cracks on the south face, the one the play camera sees, lit with the guardian at each kick)
+      const g = k.pivot(X(c[0]), yC, Z(c[1]), 0), m = MAT.stone('grey', 1);
       const whole = new THREE.Mesh(rbox(0.9, 3.6, 1.5, 0.08), m); whole.position.set(0.15, 1.8, 0); whole.castShadow = whole.receiveShadow = true; g.add(whole);
-      const cap = new THREE.Mesh(rbox(1.05, 0.25, 1.7, 0.04), MAT.stone('grey', 1)); cap.position.set(0.12, 3.7, 0); g.add(cap);
+      const cap = new THREE.Mesh(rbox(1.05, 0.25, 1.7, 0.04), MAT.stone('slate', 1)); cap.position.set(0.12, 3.7, 0); g.add(cap);
       const cracks = new THREE.Group(); g.add(cracks);
-      for (let q = 0; q < 5; q++) { const c2 = new THREE.Mesh(rbox(0.02, 0.6, 0.04, 0.005), MAT.flat('#15110e')); c2.position.set(-0.31, 0.6 + q * 0.5, -0.4 + (q % 3) * 0.35); c2.rotation.x = (q % 2 ? 0.5 : -0.4); cracks.add(c2); }
+      for (let q = 0; q < 5; q++) { const c2 = new THREE.Mesh(rbox(0.05, 0.7, 0.02, 0.005), courtGlow); c2.position.set(-0.12 + (q % 3) * 0.24, 0.6 + q * 0.55, 0.76); c2.rotation.z = (q % 2 ? 0.5 : -0.4); cracks.add(c2); }
       const broken = new THREE.Group(); g.add(broken); broken.visible = false;
       for (let q = 0; q < 6; q++) { const b2 = new THREE.Mesh(rbox(0.5, 0.35, 0.45, 0.06), m); b2.position.set(-0.6 - (q % 2) * 0.4, 0.18 + (q > 3 ? 0.3 : 0), -0.5 + q * 0.2); b2.rotation.y = q; b2.castShadow = true; broken.add(b2); }
       const col = B.col(X(c[0]) + 0.35, Z(c[1]), 0.25, 0.75, yC + 3.6, { noStand: true });   // (the core that stays: the charge stops at its face)
@@ -404,28 +411,30 @@ export function down163({ B, T, k, R, pieces }) {
     // up there it shows over the court's walls): a bracket, a bronze bell
     k.add(cyl(0.045, 0.06, 0.9, 6), MAT.iron(), X(P.B[0]) + 0.42, yC + 4.27, Z(P.B[1]));
     const chime = k.pivot(X(P.B[0]) - 0.2, yC + 4.6, Z(P.B[1]), 0);
-    { const br = MAT.brass(); const arm = new THREE.Mesh(rbox(0.5, 0.05, 0.05, 0.01), MAT.iron()); arm.position.set(0.22, 0.1, 0); chime.add(arm);
+    { const br = MAT.brass(); const arm = new THREE.Mesh(rbox(0.36, 0.05, 0.05, 0.01), MAT.iron()); arm.position.set(0.155, 0.1, 0); chime.add(arm);
       const bell = new THREE.Mesh(lathe([[0.16, -0.27], [0.15, -0.2], [0.1, -0.08], [0.07, -0.02], [0.001, 0]], 14), br); bell.position.y = 0.08; chime.add(bell);
       const cl = new THREE.Mesh(sphere(0.035, 6, 5), MAT.iron()); cl.position.y = -0.14; chime.add(cl); }
-    chime.scale.setScalar(1.4);   // (a tour bell, big enough to see across the court)
+    chime.scale.setScalar(2.0);   // (a tour bell, big enough to see across the court; FIX-163: bigger again)
     Bt.chime = chime;
     out.arena = { A, B: Bt, ring, latch, pipe: { x: B.cx + px, z: B.cz + pz, y: yC }, y: yC, post: world(P.post), hold: world(P.holdAt), open: false,
       setOpen(b) { this.open = !!b; ring.rotation.z = b ? 0.5 : 0; ring.position.y = yC + (b ? 1.6 : 2.1); latch.rotation.z = b ? -1.2 : 0; } };
     out.latchTarget = { x: B.cx + px - 0.5, z: B.cz + pz, y: yC + 2.1, r: 0.75, material: 'machine', result: 'switch', t163: 'latch', done: true, onHit() {} };
     R.ballTargets.push(out.latchTarget);
     // the cracked arch over the court's way north: its lintel split and sagging, rubble under it (the plug)
-    const ax = X(P.arch[0] + 0.5), az = Z(44.9), ay = Y(41.5, 45.5);
-    k.at(ax, ay, az, 0, () => { for (const s of [-1, 1]) k.add(rbox(0.5, 3.0, 0.7, 0.05), MAT.stone('sand', 1), s * 1.55, 1.5, 0); });
-    const lintel = k.pivot(ax, ay + 2.9, az, 0);
-    for (const s of [-1, 1]) { const m = new THREE.Mesh(rbox(1.75, 0.5, 0.75, 0.05), MAT.stone('sand', 1)); m.position.set(s * 0.86, 0, 0); m.rotation.z = s * 0.12; m.castShadow = true; lintel.add(m); }
+    // (FIX-163: a gate as tall as the guardian holding it: its piers 4.6 m, the split lintel on them; held, its two halves
+    //  lift onto his hands)
+    const ax = X(P.arch[0] + 0.5), az = Z(44.9), ay = Y(41.5, 45.5), PH = 4.6;
+    k.at(ax, ay, az, 0, () => { for (const s of [-1, 1]) { k.add(rbox(0.55, PH, 0.75, 0.05), MAT.stone('sand', 1), s * 1.55, PH / 2, 0); k.add(rbox(0.75, 0.22, 0.9, 0.03), MAT.stone('grey', 1), s * 1.55, PH - 0.11, 0); } });
+    const lintel = k.pivot(ax, ay + PH - 0.25, az, 0);
+    for (const s of [-1, 1]) { const m = new THREE.Mesh(rbox(1.75, 0.5, 0.8, 0.05), MAT.stone('sand', 1)); m.position.set(s * 0.86, 0, 0); m.rotation.z = s * 0.12; m.castShadow = true; lintel.add(m); }
     const plug = T.plug(41.5, 44.6, 1.3, 0.7, ay);
-    out.archway = { lintel, plug, ...W(41.5, 45.8), y: ay, open: false, setOpen(b) { this.open = !!b; plug.set(!b); lintel.position.y = ay + (b ? 3.05 : 2.75); lintel.children.forEach((m, n) => { m.rotation.z = (n ? 1 : -1) * (b ? 0.02 : 0.12); }); } };
+    out.archway = { lintel, plug, ...W(41.5, 45.8), y: ay, open: false, setOpen(b) { this.open = !!b; plug.set(!b); lintel.position.y = ay + (b ? PH + 0.2 : PH - 0.25); lintel.children.forEach((m, n) => { m.rotation.z = (n ? 1 : -1) * (b ? 0.02 : 0.12); }); } };
     out.archway.setOpen(false);
-    out.dust.push({ ...W(41.5, 44.9), y: ay + 3.4 }, { ...world(P.post), y: yC + 5 });
+    out.dust.push({ ...W(41.5, 44.9), y: ay + PH + 0.4 }, { ...world(P.post), y: yC + 5.5 });
     T.lamp(P.post[0], P.post[1], '#ffd890'); T.lamp(P.A[0] - 1, P.A[1] + 2, '#ffb070');
     // the guardian: a figure of stone, its pieces moved by the story (story/temple163.js Guardian)
-    out.guardian = guardianModel(B, X(P.post[0]), yC, Z(P.post[1]));
-    out.guardianCol = B.ccol(X(P.post[0]), Z(P.post[1]), 0.55, yC + 2.6, { noStand: true });
+    out.guardian = guardianModel(B, X(P.post[0]), yC, Z(P.post[1]), courtGlow);
+    out.guardianCol = B.ccol(X(P.post[0]), Z(P.post[1]), 0.85, yC + 4.0, { noStand: true });
     out.moveGuardCol = (x, z) => { const c = out.guardianCol; c.x = x; c.z = z; B.physics.update(c); };   // (world x, z)
     // the lens shows: the ring bound to the pipe (a line up it), the crack in the floor to the post
     out.marks.push({ id: 'ring', ...W(P.pipe[0] - 0.4, P.pipe[1]), y: yC + 2.1, to: { ...W(P.pipe[0], P.pipe[1]), y: yC + 7.5 }, room: 'butemple' });
@@ -463,10 +472,13 @@ export function down163({ B, T, k, R, pieces }) {
 }
 
 // the stone guardian: a kneeling figure of the temple's sandstone, its seams lit at each of the drill's kicks; pieces in a
-// hierarchy the story poses (kneel, rise, charge, hold up the arch)
-function guardianModel(B, x, y, z) {
-  const st = MAT.stone('sand', 1), dk = MAT.stone('grey', 1), glow = MAT.glow('#ffd8a0', '#ff9a40', 0.25).clone();   // (its own: the story pulses it)
-  const root = new THREE.Group(); root.position.set(x, y, z); B.group.add(root);
+// hierarchy the story poses (kneel, rise, charge, hold up the arch). FIX-163: half as big again (GUARD_S, the same
+// pieces: no more meshes or materials), broad in the shoulders, heavy in the fists; its glow is the court's (the
+// buttresses' cracks light with it)
+export const GUARD_S = 1.5;
+function guardianModel(B, x, y, z, glow) {
+  const st = MAT.stone('sand', 1), dk = MAT.stone('grey', 1);   // (glow: the court's own; the story pulses it)
+  const root = new THREE.Group(); root.position.set(x, y, z); root.scale.setScalar(GUARD_S); B.group.add(root);
   const mesh = (geo, m, px, py, pz, parent, o = {}) => { const me = new THREE.Mesh(geo, m); me.position.set(px, py, pz); if (o.sx) me.scale.set(o.sx, o.sy ?? 1, o.sz ?? 1); me.castShadow = me.receiveShadow = true; parent.add(me); return me; };
   const hips = new THREE.Group(); hips.position.y = 1.0; root.add(hips);
   mesh(rbox(0.9, 0.4, 0.6, 0.08), st, 0, 0, 0, hips);
@@ -474,13 +486,13 @@ function guardianModel(B, x, y, z) {
   for (const s of [-1, 1]) { const l = new THREE.Group(); l.position.set(s * 0.28, -0.1, 0); hips.add(l); mesh(rbox(0.34, 0.95, 0.4, 0.06), dk, 0, -0.45, 0, l); mesh(rbox(0.38, 0.14, 0.6, 0.04), st, 0, -0.92, 0.08, l); legs.push(l); }
   const torso = new THREE.Group(); torso.position.y = 0.2; hips.add(torso);
   mesh(rbox(1.0, 1.0, 0.62, 0.1), st, 0, 0.5, 0, torso);
-  mesh(rbox(1.2, 0.22, 0.7, 0.06), dk, 0, 1.02, 0, torso);
+  mesh(rbox(1.45, 0.3, 0.76, 0.06), dk, 0, 1.0, 0, torso);   // (the shoulders: a broad yoke)
   const seams = []; for (const sy of [0.25, 0.6]) { const sm = mesh(rbox(1.02, 0.03, 0.64, 0.005), glow, 0, sy, 0, torso); seams.push(sm); }
-  const head = new THREE.Group(); head.position.y = 1.2; torso.add(head);
-  mesh(rbox(0.48, 0.5, 0.46, 0.1), st, 0, 0.25, 0, head);
-  const eyes = []; for (const s of [-1, 1]) eyes.push(mesh(rbox(0.12, 0.05, 0.02, 0.01), glow, s * 0.11, 0.3, 0.235, head));
+  const head = new THREE.Group(); head.position.y = 1.15; head.position.z = 0.08; torso.add(head);   // (sunk a little between them, thrust forward)
+  mesh(rbox(0.46, 0.46, 0.46, 0.1), st, 0, 0.23, 0, head);
+  const eyes = []; for (const s of [-1, 1]) eyes.push(mesh(rbox(0.13, 0.05, 0.02, 0.01), glow, s * 0.11, 0.27, 0.235, head));
   const arms = [];
-  for (const s of [-1, 1]) { const a = new THREE.Group(); a.position.set(s * 0.66, 0.92, 0); torso.add(a); mesh(rbox(0.3, 0.95, 0.32, 0.06), dk, 0, -0.45, 0, a); mesh(rbox(0.36, 0.3, 0.42, 0.06), st, 0, -1.0, 0.04, a); arms.push(a); }
+  for (const s of [-1, 1]) { const a = new THREE.Group(); a.position.set(s * 0.78, 0.92, 0); torso.add(a); mesh(rbox(0.34, 0.95, 0.36, 0.06), dk, 0, -0.45, 0, a); mesh(rbox(0.46, 0.38, 0.5, 0.06), st, 0, -1.0, 0.04, a); arms.push(a); }
   return { root, hips, torso, head, legs, arms, seams, eyes, glow };
 }
 
@@ -531,13 +543,15 @@ export function buildCata163(scene, physics, { gridRoom, RoomBuilder, T161_AT, p
   for (const [i, j, a] of [[24.2, 7.0, 0], [24.2, 13.2, 0]]) T.put(i, j, a, (kk) => { kk.add(rbox(2.0, 0.8, 0.9, 0.06), MAT.stone('sand', 1), 0, 0.4, 0); kk.add(rbox(2.1, 0.14, 1.0, 0.05), MAT.stone('grey', 1), 0, 0.86, 0); }, 0.95, 0.95);
   // the landing: the Project's ladder up to the hatch on the east floor, out of the dark; the door east
   {
-    const lx = X(35.5), lz = Z(3.2), lad = MAT.wood('pale');
-    for (const s of [-1, 1]) k.add(rbox(0.07, 4.2, 0.07, 0.01), lad, lx + s * 0.26, y0 + 2.1, lz);
-    for (let y = 0.3; y < 4.1; y += 0.34) k.add(cyl(0.025, 0.025, 0.52, 5), lad, lx, y0 + y, lz, 0, { rz: Math.PI / 2 });
-    k.add(lathe([[0.62, 3.9], [0.82, 3.9], [0.86, 4.1], [0.62, 4.1]], 14), MAT.stone('sand', 1), lx, y0, lz);
-    const light = k.pivot(lx, y0 + 4.05, lz, 0); light.add(new THREE.Mesh(cyl(0.6, 0.6, 0.02, 14), MAT.glow('#fff2d8', '#ffe0a0', 0.9)));
+    // (FIX-163: the shaft's stone ring at the walls' top, where the room's ceiling would be: higher, it hung in the air
+    //  over the cut-away room)
+    const lx = X(35.5), lz = Z(3.2), lad = MAT.wood('pale'), LT = 2.75;
+    for (const s of [-1, 1]) k.add(rbox(0.07, LT + 0.1, 0.07, 0.01), lad, lx + s * 0.26, y0 + (LT + 0.1) / 2, lz);
+    for (let y = 0.3; y < LT; y += 0.34) k.add(cyl(0.025, 0.025, 0.52, 5), lad, lx, y0 + y, lz, 0, { rz: Math.PI / 2 });
+    k.add(lathe([[0.62, LT - 0.2], [0.82, LT - 0.2], [0.86, LT], [0.62, LT]], 14), MAT.stone('sand', 1), lx, y0, lz);
+    const light = k.pivot(lx, y0 + LT - 0.05, lz, 0); light.add(new THREE.Mesh(cyl(0.6, 0.6, 0.02, 14), MAT.glow('#fff2d8', '#ffe0a0', 0.9)));
     light.visible = false;
-    const bolt = k.pivot(lx + 0.3, y0 + 3.6, lz, 0); { const m = new THREE.Mesh(rbox(0.3, 0.08, 0.08, 0.01), MAT.iron()); bolt.add(m); }
+    const bolt = k.pivot(lx + 0.3, y0 + LT - 0.45, lz, 0); { const m = new THREE.Mesh(rbox(0.3, 0.08, 0.08, 0.01), MAT.iron()); bolt.add(m); }
     out.ladder = { ...W(35.5, 4.4), y: y0, light, bolt, open: false, setOpen(b) { this.open = !!b; light.visible = !!b; bolt.position.x = lx + (b ? 0.5 : 0.3); } };
     out.ladder.stand = T.spot(35.5, 5.0, 0);   // (where he comes down: story/temple163.js climbs it)
     T.lamp(35.5, 5.0, '#ffd8a0');
@@ -583,14 +597,26 @@ export function buildOld163(scene, physics, { gridRoom, RoomBuilder, T161_AT, pi
   });
   T.put(13.0, 5.0, 0, (kk) => { kk.add(rbox(0.9, 3.0, 0.9, 0.06), MAT.stone('sand', 1), 0, 1.5, 0); kk.add(plane(0.5, 1.6), MAT.map(marksTex, 0.9), 0, 1.05, 0.46); kk.add(rbox(1.05, 0.25, 1.05, 0.04), MAT.stone('grey', 1), 0, 3.05, 0); }, 0.55, 3.1);
   out.marksPillar = W(13.0, 5.9);
-  // the fallen shelf against the south wall: older marks behind it, cut, not painted (the first visitors')
-  const shelf = k.pivot(X(6.0), y0, Z(13.9), 0);
-  { const m = new THREE.Mesh(rbox(2.2, 1.6, 0.4, 0.03), MAT.wood('dark')); m.position.y = 0.55; m.rotation.x = -0.55; m.castShadow = true; shelf.add(m); for (let n = 0; n < 3; n++) { const p = new THREE.Mesh(rbox(0.3, 0.2, 0.25, 0.02), MAT.paper('#f2ead2', '#4a4a5a', 'lines')); p.position.set(-0.7 + n * 0.6, 0.12, 0.45); shelf.add(p); } }
+  // the fallen shelf against the west wall, north of the door: older marks behind it, cut, not painted (the first
+  // visitors'). (FIX-163: it stood against the south wall, which the camera cuts away; the marks hung in the air.) Its
+  // local z is toward the wall (-x): it leans with its top on the wall, over the marks; moved, it slides south along it
+  const shX = X(1) + 0.5, shZ = Z(3.2);
+  const shelf = k.pivot(shX, y0, shZ, -Math.PI / 2);
+  { const m = new THREE.Mesh(rbox(2.2, 1.6, 0.3, 0.03), MAT.wood('dark')); m.position.set(0, 0.78, 0.2); m.rotation.x = 0.3; m.castShadow = true; shelf.add(m); for (let n = 0; n < 3; n++) { const p = new THREE.Mesh(rbox(0.3, 0.2, 0.25, 0.02), MAT.paper('#f2ead2', '#4a4a5a', 'lines')); p.position.set(-0.7 + n * 0.6, 0.1, -0.3); p.rotation.y = n * 0.4 - 0.4; shelf.add(p); } }
   const older = canvasTex(256, 128, (x, w, h) => { x.fillStyle = '#bba684'; x.fillRect(0, 0, w, h); x.strokeStyle = '#3a2a1a'; x.lineWidth = 3; for (let n = 0; n < 6; n++) { x.beginPath(); x.moveTo(20 + n * 38, 110); x.lineTo(20 + n * 38, 110 - (30 + (n * 37) % 50)); x.stroke(); x.beginPath(); x.moveTo(12 + n * 38, 110 - (30 + (n * 37) % 50)); x.lineTo(28 + n * 38, 110 - (30 + (n * 37) % 50)); x.stroke(); } x.font = 'bold 12px serif'; x.fillStyle = '#3a2a1a'; x.fillText('Ꮖ  ᛉ  ⊕', 90, 20); });
-  k.add(plane(2.0, 1.0), MAT.map(older, 0.9), X(6.0), y0 + 0.9, Z(15) + 0.02);
-  B.col(X(6.0), Z(13.9), 1.1, 0.4, y0 + 1.0, { noStand: true });
-  out.shelf = { g: shelf, ...W(6.0, 12.4), y: y0, moved: false, setMoved(b) { this.moved = !!b; shelf.position.x = X(6.0) + (b ? 2.4 : 0); shelf.rotation.y = b ? 0.25 : 0; } };
-  // Ilka's research mount in the middle: a brass tripod, a ring holding the lens, turned toward the cracked wall
+  k.add(plane(2.0, 1.0), MAT.map(older, 0.9), X(1) + 0.02, y0 + 0.9, shZ, Math.PI / 2);
+  const shCol = B.col(X(1) + 0.3, shZ, 0.3, 1.1, y0 + 1.0, { noStand: true });
+  out.shelf = { g: shelf, ...W(2.9, 3.2), y: y0, moved: false, setMoved(b) { this.moved = !!b; shelf.position.z = shZ + (b ? 2.0 : 0); shelf.rotation.y = -Math.PI / 2 + (b ? 0.25 : 0); shCol.z = B.cz + shZ + (b ? 2.0 : 0); B.physics.update(shCol); } };
+  // the cracked wall: the north wall west of the stair, which faces the play camera (FIX-163: it was the south wall, cut
+  // away by the camera, so the crack and the lens's mark hung in the air). Ilka's mount turned toward it to show it
+  const CK = [6.5, 1];
+  const crack = k.pivot(X(CK[0]), y0, Z(CK[1]) + 0.03, 0);
+  for (let n = 0; n < 8; n++) { const m = new THREE.Mesh(rbox(0.05, 0.5, 0.02, 0.005), MAT.flat('#15110e')); m.position.set(-0.8 + n * 0.22, 0.4 + n * 0.28, 0); m.rotation.z = n % 2 ? 0.6 : -0.5; crack.add(m); }
+  const pulse = new THREE.Mesh(plane(2.2, 2.8), MAT.glow('#9fe8ff', '#40c8ff', 1.4)); pulse.position.set(0, 1.4, 0.01); pulse.material = pulse.material.clone(); pulse.material.transparent = true; pulse.material.opacity = 0; pulse.material.depthWrite = false; crack.add(pulse);
+  out.crack = { g: crack, pulse, ...W(CK[0], CK[1] + 0.6), y: y0 + 1.4 };
+  out.marks.push({ id: 'crack', ...W(CK[0], CK[1] + 0.4), y: y0 + 1.4, room: 'bu_old' });
+  // Ilka's research mount in the middle: a brass tripod, a ring holding the lens; at rest turned a little off the cracked
+  // wall, the demo turns it on to it
   const mount = k.pivot(X(10.0), y0, Z(9.0), 0);
   for (let n = 0; n < 3; n++) { const a = n * 2.094, m = new THREE.Mesh(cyl(0.02, 0.02, 1.3, 5), MAT.brass()); m.position.set(Math.sin(a) * 0.2, 0.62, Math.cos(a) * 0.2); m.rotation.set(Math.cos(a) * 0.3, 0, -Math.sin(a) * 0.3); mount.add(m); }
   const head = new THREE.Group(); head.position.y = 1.3; mount.add(head);
@@ -598,13 +624,9 @@ export function buildOld163(scene, physics, { gridRoom, RoomBuilder, T161_AT, pi
   const lens = new THREE.Mesh(cyl(0.14, 0.14, 0.02, 18), MAT.glass('#bff4ff', 0.55)); lens.rotation.x = Math.PI / 2; head.add(lens);
   const tag = new THREE.Mesh(plane(0.26, 0.12), MAT.paper('#f2ead2', '#4a4a5a', 'lines')); tag.position.set(0, -0.32, 0.02); head.add(tag);
   B.ccol(X(10.0), Z(9.0), 0.28, y0 + 1.4, { noStand: true });
-  out.mount = { g: mount, head, lens, ...W(10.0, 9.9), y: y0, setTaken(b) { lens.visible = !b; } };
-  // the cracked wall (south-east): the crack the lens shows pulsing with the cart's bell
-  const crack = k.pivot(X(16.0), y0, Z(15) + 0.03, 0);
-  for (let n = 0; n < 8; n++) { const m = new THREE.Mesh(rbox(0.05, 0.5, 0.02, 0.005), MAT.flat('#15110e')); m.position.set(-0.8 + n * 0.22, 0.4 + n * 0.28, 0); m.rotation.z = n % 2 ? 0.6 : -0.5; crack.add(m); }
-  const pulse = new THREE.Mesh(plane(2.2, 2.8), MAT.glow('#9fe8ff', '#40c8ff', 1.4)); pulse.position.set(0, 1.4, 0.01); pulse.material = pulse.material.clone(); pulse.material.transparent = true; pulse.material.opacity = 0; pulse.material.depthWrite = false; crack.add(pulse);
-  out.crack = { g: crack, pulse, ...W(16.0, 14.0), y: y0 + 1.4 };
-  out.marks.push({ id: 'crack', ...W(16.0, 14.6), y: y0 + 1.4, room: 'bu_old' });
+  const demoYaw = Math.atan2(X(CK[0]) - X(10.0), Z(CK[1]) - Z(9.0)), restYaw = demoYaw + 0.8;
+  head.rotation.y = restYaw;
+  out.mount = { g: mount, head, lens, ...W(10.0, 9.9), y: y0, restYaw, demoYaw, setTaken(b) { lens.visible = !b; }, setDemo(b) { head.rotation.y = b ? demoYaw : restYaw; } };
   // the tour's last room: benches for the groups, the end board
   for (const [i, j] of [[5.0, 4.0], [5.0, 6.0]]) T.put(i, j, Math.PI / 2, (kk) => { kk.add(rbox(2.0, 0.08, 0.45, 0.02), MAT.wood('honey'), 0, 0.46, 0); for (const s of [-1, 1]) kk.add(rbox(0.08, 0.46, 0.4, 0.01), MAT.wood('dark'), s * 0.9, 0.23, 0); }, 0.3, 0.5);
   k.add(plane(1.6, 0.45), plate2('END OF THE TOUR · THANK YOU', '#2f6a7a', '#f2e6c8', 512, 128), X(10.0), y0 + 2.8, Z(1) + 0.04);

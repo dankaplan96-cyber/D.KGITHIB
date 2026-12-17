@@ -994,7 +994,7 @@ function buildDown(scene, physics) {
   else T.rails(Array.from({ length: 33 }, (_, n) => [8 + n, 14]), 24);
   for (const [i, j] of [[45.5, 18.5], [55.5, 27.5], [40.5, 31.5]]) { T.put(i, j, 0, (kk) => kk.add(sphere(0.8, 14, 10), MAT.rubble('slate'), 0, 0.8, 0), 0.8, 1.6); T.reserve(i, j, 2); }
   T.read('bu161_balls', 44.5, 19.8, 1.0);
-  for (const [i, j, a] of [[31.5, 46.5, 0.4], [41.5, 46.5, 2.4], [31.5, 55.5, -0.6], [36.5, 44.8, 1.6], [42.5, 51.5, 3.4]]) if (!TEMPLE163 || i !== 42.5) T.put(i, j, a, snake, 0.45, 1.1);   // (TEMPLE-163: the east rim's snake gave way to the drill's pipe)
+  for (const [i, j, a] of [[31.5, 46.5, 0.4], [41.5, 46.5, 2.4], [31.5, 55.5, -0.6], [36.5, 44.8, 1.6], [42.5, 51.5, 3.4]]) if (!TEMPLE163 || (i !== 42.5 && i !== 41.5)) T.put(i, j, a, snake, 0.45, 1.1);   // (TEMPLE-163: the east rim's snake gave way to the drill's pipe; FIX-163: the one by the arch to the guardian holding it)
   // the altar on the court's raised block, the little brass bird on it
   T.put(35.5, 49.8, 0.5, penguin, 0.3, 0.9); T.reserve(35.5, 49.8, 2);
   T.read('bu161_altar', 35.5, 52.6, 1.3);

@@ -98,5 +98,18 @@ await boot('base-07.save.json');
 r = await ev(() => { const G = game; G.regions?.ensure?.('butemple', 'test'); const t = G.story.t163; t.apply(); const T = t.T, O = G.rooms.bu_old?.t163;
   return { past: t.past(), ladder: T.ladder.open, door: T.service.open, hatch: T.hatch.open, arch: T.archway.open, guard: t.guard?.st, lensOnMount: O ? O.mount.lens.visible : null, has: !!G.hero.arms?.rlens }; });
 check('S a save after c4_done (chapter 5): everything open, the guardian holding the arch, the lens still on its mount', r.past && r.ladder && r.door && r.hatch && r.arch && r.guard === 'hold' && r.lensOnMount === !r.has, r);
+// (FIX-163: the lens stays on its mount after chapter 4 (the brief's §4: collected on a later visit); it is reachable:
+//  a chapter 5 save in the court, down its stair into the old room, E, E)
+r = await ev(async () => { const { cellWorld } = await import('/src/game/temple161plan.js'); const G = game; G.save(false);
+  const s = JSON.parse(localStorage.getItem('lba3_save_v1')), w = cellWorld('butemple', 38.5, 52.5);
+  s.room = 'butemple'; s.hero.x = w.x; s.hero.z = w.z; delete s.hero.floor; delete s.hero.y; if (s.hero.arms) delete s.hero.arms.rlens;
+  localStorage.setItem('lba3_save_v1', JSON.stringify(s)); G.startContinue();
+  for (let i = 0; i < 900 && (G.trans || G.state !== 'play'); i++) { if (G.state === 'dialog') G.input.taps.add('KeyE'); G.step(1 / 30); }
+  P.settle();
+  const e = G.room?.exits.find((x) => x.room === 'bu_old'); const t = e ? P.through(e.x, e.z) : { r: 'no exit' }; P.settle();
+  const m = G.rooms.bu_old?.t163?.mount; if (!m || G.room?.id !== 'bu_old') return { room: G.room?.id, through: t.r };
+  const a = P.use(m.x, m.z, { kind: 't163' }); const b = P.use(m.x, m.z, { kind: 't163' }); for (let i = 0; i < 120 && G.foundObj?.active; i++) G.step(1 / 30); P.settle();
+  return { chapter: G.story.cur?.key, room: G.room?.id, through: t.r, a: a.r, b: b.r, demo: !!G.flags.t163_demo, has: !!G.hero.arms?.rlens, taken: !m.lens.visible }; });
+check('S after c4_done (chapter 5): from the court down its stair to the old room; the lens on its mount, E shows it, E takes it', r.chapter !== 'dig' && r.room === 'bu_old' && r.demo && r.has && r.taken, r);
 await browser.close();
 done();

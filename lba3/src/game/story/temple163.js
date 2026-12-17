@@ -38,7 +38,10 @@ import * as THREE from 'three';
 const ROOMS = ['butemple', 'bu_cata', 'bu_old'];
 const CART = { v: 3.2, vDown: 3.8, acc: 2.2, brake: 2.6, mainT: 6.0, bumpT: 1.2, bumpV: 0.9, boardT: 0.5, alightT: 0.45 };
 const PULSE = { every: 16, beats: [0, 0.45, 0.9] };
-const GUARD = { hear: 9, tell: 1.2, charge: 7, back: 1.6, cool: 4, hitR: 1.05 };
+// (FIX-163: the guardian half as big again, temple163.js GUARD_S: its reach, its nose ahead of it, the noise's spot off a
+//  buttress's face and the body it keeps while holding the arch (r: kneeling and charging; rHold: under the arch, the
+//  way west of it clear))
+const GUARD = { hear: 9, tell: 1.2, charge: 7, back: 1.6, cool: 4, hitR: 1.45, nose: 0.75, breakR: 2.3, off: 1.3, r: 0.85, rHold: 0.6 };
 const LENS = { reach: 10, keep: 12 };
 // the ticket's three holes over the board (board pixels from its middle, 512 × 384), turned the right way (quarter 0)
 const HOLES = [[-128, 46], [0, -38], [128, 46]];
@@ -90,7 +93,7 @@ export class Temple163 extends ChapterBase {
       if (!this.guard) this.guardPose(free ? 'hold' : 'kneel');
     }
     if (C) C.ladder.setOpen(!!f.t163_short || past);
-    if (O) { O.mount.setTaken(!!g.hero?.arms?.rlens); O.shelf.setMoved(!!f.t163_shelf); }
+    if (O) { O.mount.setTaken(!!g.hero?.arms?.rlens); O.mount.setDemo(!!f.t163_demo); O.shelf.setMoved(!!f.t163_shelf); }
   }
   // the ball's marks: their tests and what they do
   wire() {
@@ -101,7 +104,7 @@ export class Temple163 extends ChapterBase {
     Object.defineProperty(T.latchTarget, 'done', { get: () => !me.live() || !f().t163_guardA || !f().t163_guardB || !!f().t163_guard, configurable: true });
     // the chime on the second buttress: its noise brings the guardian
     const B = T.arena.B;
-    T.chimeTarget = { x: B.x - 0.2, z: B.z, y: B.y + 4.45, r: 0.6, material: 'machine', result: 'switch', t163: 'chime', onHit: () => me.noise({ x: B.x - 0.9, z: B.z }, 'chime') };
+    T.chimeTarget = { x: B.x - 0.2, z: B.z, y: B.y + 4.45, r: 0.6, material: 'machine', result: 'switch', t163: 'chime', onHit: () => me.noise({ x: B.x - GUARD.off, z: B.z }, 'chime') };
     Object.defineProperty(T.chimeTarget, 'done', { get: () => !me.live() || !!f().t163_guardB || !f().t163_guardA, configurable: true });
     this.R('butemple').ballTargets.push(T.chimeTarget);
   }
@@ -344,7 +347,9 @@ export class Temple163 extends ChapterBase {
     const G = this.T.guardian, S = this.guard, T = this.T;
     G.root.position.set(S.x - T.cx, T.arena.y, S.z - T.cz);   // (the court's floor is flat round its rim)
     G.root.rotation.y = S.yaw;
-    if (Math.hypot(T.guardianCol.x - S.x, T.guardianCol.z - S.z) > 0.01) T.moveGuardCol(S.x, S.z);
+    const cr = S.st === 'hold' ? GUARD.rHold : GUARD.r, rc = T.guardianCol.r !== cr;
+    T.guardianCol.r = cr;
+    if (rc || Math.hypot(T.guardianCol.x - S.x, T.guardianCol.z - S.z) > 0.01) T.moveGuardCol(S.x, S.z);
     void dt;
     const st = S.st, tt = this.game.time || 0;
     // the pose: kneeling (one knee down, hands to the crack), up and leaning (the tell, the charge), arms raised (holding)
@@ -352,12 +357,12 @@ export class Temple163 extends ChapterBase {
     G.hips.position.y = 1.0 - kneel * 0.45;
     G.legs[0].rotation.x = -kneel * 1.2; G.legs[1].rotation.x = kneel * 0.4;
     G.torso.rotation.x = st === 'charge' ? 0.45 : st === 'tell' ? 0.25 : kneel * 0.5;
-    const up = st === 'hold' ? -2.9 : st === 'tell' ? -1.2 : st === 'charge' ? -0.4 : kneel * -0.9;
+    const up = st === 'hold' ? -2.45 : st === 'tell' ? -1.2 : st === 'charge' ? -0.4 : kneel * -0.9;   // (holding: forward and up, its fists under the lintel)
     G.arms[0].rotation.x = up; G.arms[1].rotation.x = up;
     if (st === 'charge') { G.legs[0].rotation.x = Math.sin(tt * 14) * 0.6; G.legs[1].rotation.x = -Math.sin(tt * 14) * 0.6; }
     if (st === 'stun') G.head.rotation.z = Math.sin(tt * 9) * 0.15; else G.head.rotation.z = 0;
-    const lit = Math.max(this._glow || 0, st === 'tell' || st === 'charge' ? 1 : 0);
-    G.glow.emissiveIntensity = 0.25 + lit * 2.4;
+    const lit = Math.max(this._glow || 0, st === 'tell' || st === 'charge' ? 1 : st === 'hold' ? 0.5 : 0);   // (holding: straining, half lit)
+    G.glow.emissiveIntensity = 0.45 + lit * 2.4;
   }
   // a noise in the court (his steps, the chime, a stone): the guardian turns to it
   noise(p, why) {
@@ -381,7 +386,7 @@ export class Temple163 extends ChapterBase {
     // the first time he is in the court: a stone falls by the first buttress, and it goes for the noise
     if (inCourt && this.live() && !f.t163_guardA && S.st === 'kneel') {
       this._courtT = (this._courtT || 0) + dt;
-      if (this._courtT > 1.4) { const A = T.arena.A; g.particles.burst(A.x - 0.6, A.y + 3.5, A.z, '#c8b89a', 18, 1.6); g.audio.play('hitStone', { x: A.x, y: A.y + 1, z: A.z }); this.noise({ x: A.x - 0.9, z: A.z }, 'stone'); this._courtT = -99; }
+      if (this._courtT > 1.4) { const A = T.arena.A; g.particles.burst(A.x - 0.6, A.y + 3.5, A.z, '#c8b89a', 18, 1.6); g.audio.play('hitStone', { x: A.x, y: A.y + 1, z: A.z }); this.noise({ x: A.x - GUARD.off, z: A.z }, 'stone'); this._courtT = -99; }
     }
     if (S.st === 'tell') {
       S.yaw = this.turn(S.yaw, Math.atan2(S.to.x - S.x, S.to.z - S.z), 6, dt);
@@ -390,7 +395,7 @@ export class Temple163 extends ChapterBase {
       const dx = S.to.x - S.x, dz = S.to.z - S.z, d = Math.hypot(dx, dz), step = GUARD.charge * dt;
       S.yaw = Math.atan2(dx, dz);
       const nx = S.x + (dx / (d || 1)) * Math.min(step, d), nz = S.z + (dz / (d || 1)) * Math.min(step, d);
-      const blocked = g.physics.blockedAt(nx + Math.sin(S.yaw) * 0.5, nz + Math.cos(S.yaw) * 0.5, T.arena.y, 0.35);
+      const blocked = g.physics.blockedAt(nx + Math.sin(S.yaw) * GUARD.nose, nz + Math.cos(S.yaw) * GUARD.nose, T.arena.y, 0.35);
       if (!blocked) { S.x = nx; S.z = nz; }
       // him in the way: one blow, then a long pause (never twice in a row)
       if (Math.hypot(h.pos.x - S.x, h.pos.z - S.z) < GUARD.hitR && !h.dead && Math.abs(h.pos.y - T.arena.y) < 1.5) {
@@ -418,7 +423,7 @@ export class Temple163 extends ChapterBase {
     g.audio.play('slam', { x: S.x, y: T.arena.y + 1, z: S.z }); g.camRig?.shake?.(0.15);
     g.particles.burst(S.x + Math.sin(S.yaw) * 0.8, T.arena.y + 1.6, S.z + Math.cos(S.yaw) * 0.8, '#c8b89a', 24, 2.4);
     for (const [k, B] of [['A', T.arena.A], ['B', T.arena.B]]) {
-      if (B.isBroken || Math.hypot(B.x - S.x, B.z - S.z) > 1.9) continue;
+      if (B.isBroken || Math.hypot(B.x - S.x, B.z - S.z) > GUARD.breakR) continue;
       B.setBroken(true); g.audio.play('break', { x: B.x, y: B.y + 1, z: B.z });
       f['t163_guard' + k] = true;
       if (k === 'B') T.arena.latch.visible = true;
@@ -682,7 +687,7 @@ export class Temple163 extends ChapterBase {
       case 'mount': {
         const O = this.O;
         if (!f.t163_demo) {
-          f.t163_demo = true; O.mount.head.rotation.y = -0.9; this._demoT = 8; this._crack = 1; g.audio.play('tRing');
+          f.t163_demo = true; O.mount.setDemo(true); this._demoT = 8; this._crack = 1; g.audio.play('tRing');
           say([['hero', 't163_tw_demo'], ...(f.t163_rem ? [['hero', 't163_tw_new']] : [])]);
           return true;
         }

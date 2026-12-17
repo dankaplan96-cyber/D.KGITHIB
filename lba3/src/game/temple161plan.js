@@ -286,6 +286,9 @@ if (TEMPLE163) PATCH.S11.push(
   ['set', 9, 13, 33, 16, 'c'],         // the line's bed along the great hall: one level, a step below the hall's floor
   ['set', 34, 13, 36, 15, 'c'],        // (and across the landing to the lip)
   ['set', 18, 12, 29, 12, 'c'],        // (the tour loop's bed beside the trench, north of the split)
+  // (FIX-163: the snakes' court's altar kept its four corner pillars until the drill's kicks: now broken to stumps at the
+  //  altar's height, so the court reads at a glance: the guardian, the buttresses, the chime, the latch, the arch)
+  ['set', 33, 48, 33, 48, 7], ['set', 37, 48, 37, 48, 7], ['set', 33, 52, 33, 52, 7], ['set', 37, 52, 37, 52, 7],
 );
 // the two rooms, by hand (each a floor of one height carved out of the dark; '.' the mass between)
 const carve = (NI, NJ, boxes) => { const g = Array.from({ length: NJ }, () => Array(NI).fill('.')); for (const [i0, j0, i1, j1, c] of boxes) for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) g[j][i] = c; return g.map((r) => r.join('')); };
