@@ -1310,7 +1310,7 @@ class Game {
     const h = this.hero.pos, near = this.npcs.filter((n) => n.present && n.pos && (n.pos.x - h.x) ** 2 + (n.pos.z - h.z) ** 2 < 4900);
     if (!near.length) return;
     const dt = 1 / 30, R = this.story?.interiors?.rounds;
-    try { for (let t = 0; t < sec && this.state === 'play'; t += dt) { if (this.room && !this.room.outdoor) R?.update(dt); for (const n of near) n.update(dt); } }
+    try { for (let t = 0; t < sec && this.state === 'play'; t += dt) { if (this.room && !this.room.outdoor) R?.update(dt); for (const n of near) { if (n.ambient) { n.rig.update(dt, 0); n.sync?.(); } else n.update(dt); } } }   // (a resident's round is left as it is: only its body settles into what it is doing; with SLOWMO-1712 a stepped round left the terminal's queue not answering, tests/interior-life.mjs)
     catch (e) { console.warn('warmPeople', e); }
   }
   warmScene(T) {
