@@ -255,3 +255,33 @@ Tests: `SERVE=1 node tests/people162.mjs` checks the following:
 `tests/rooms161-hacienda.mjs` still passes with them in the rooms. `tests/island-doors.mjs` skips the courtyard and
 bath keepers, since those rooms have no outside door; that edit is not run. Only Kesh's dry state was played. The wet
 and after lines exist but were not shown in play.
+
+## Fixes after the review (17.12)
+
+The reviewer's ORDER-161 findings outside the Temple (another agent has those). Before | after pictures, RTX 4060,
+High, 1920×1080, play camera: `captures/rooms-161/fixes-1712/<room>-<n>.jpg`. Under `?rooms161=old` the baths,
+courtyard and secret room build exactly as before; the other rooms only exist in the new set.
+
+- **Women's bath:** the pool is fed now. A copper "KESH LINE" pipe comes in through the back wall with a red valve wheel,
+  runs down the step and along a floor gutter to a brass gooseneck tap that pours into the pool. An overflow lip on the
+  south rim drains along a wet gutter to an iron grate. Twelve years later the Hacienda draws its own water from the
+  town's line.
+- **Men's bath:** the dark cage is the lift down to the cistern. It is painted teal now, with brass rails, a yellow-and-black
+  ring on the pool floor, and a sign: "LIFT / TO THE CISTERN".
+- **Secret room:** the lift has a head beam with a sheave, a teal frame, a lantern on its post and a sign: "LIFT / UP TO
+  THE BATHS". A pale plaster band runs along the back and west walls, so they no longer fall to black.
+- **Hacienda bar:** the south half has a long table with benches, two barrel tables with stools, barrels and a keg, a
+  bench and notice board on the west wall, and three standing lamps. The roof hatch opens into a cut, lit ceiling with
+  a lantern beside it. The end of the counter has a short extension and a half-door gate, so Twinsen can't walk round
+  to the owner's side. The owner stands behind the counter facing the room (he moved about 2 m from his old corner) and
+  can be talked to from the front. The guest book and the hatch still answer.
+- **Hanging lamps:** each cord now ends at a brass ceiling rose on a beam stub (`joist`, `lampRose`, `lampJoists` in
+  `rooms161.js`). This covers Kesh house 0, the school, the pharmacy, Bazoo's, the ticket office and the four rooms of
+  the office.
+- **Bashir's home (house s40):** the old ticket window is kept as a faded plaque ("Port Ludo ferry · no service"). It
+  has a curtain rod with red curtains tied back and a cloth runner on the counter.
+- **Ticket office:** the counter has wood facing, there's a FERRY TIMES board on the west wall and the floor checker
+  is softer.
+- **Courtyard:** the bath door signs are about 25 % larger.
+- **Not done:** nellhouse, the practice room and the tent (they're in builder files not on this branch), the library's
+  officeDoor (late chapter, skipped) and `rooms161d.js` (not on this branch).

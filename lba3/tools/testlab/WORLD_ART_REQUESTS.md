@@ -8001,3 +8001,17 @@ Branch `local/order-161`. The Temple's five rooms at LBA2's size and plan: `buha
 - **Short tests on the merged branch (8e3dbf64a + this note):** module-parse PASS (692 files); `rooms161-hacienda` 18/18 PASS; `people162` 13/13 PASS; `rooms161-temple` 19/19 PASS.
 - **Not run (long; may notice the bigger rooms):** desert-polish2/3, desert-break, purposes, lba1rooms, pole512, the chapter 4/5 dig suites, feedback-guard, camera-doors, island-doors (PEOPLE-162 changed 3 lines in it), the stability sweeps.
 - **Left:** where walls are thick the cut leaves large flat dark areas; some corners are dim; a palm partly hides the park door; the dig cutscenes in the larger `butemple` were not played through.
+## 17.12 night (local agent, RTX 4060 desktop): ROOMS-161 batches b, c, d, e, the Temple fixes, and review fixes
+Branch `local/order-161` (all merged; one switch `?rooms161=old` restores today's rooms). Docs per batch: `docs/lba-maturity/ROOMS-161b.md`, `-161c.md`, `-161d.md`, `-161e.md`; pictures `captures/rooms-161/<room>/`, fixes `captures/rooms-161/fixes-1712/`.
+
+- **Rebuilt at LBA2's size and plan:** office (water department in the old museum, 37.8 x 33.6), ih_kesh_house0 (Brosk's shop in the old beach bar), sewerglobe (sealed), p68_library (late chapter, pictures not sent to the owner); kesh4, ih_house_s40, sewervault, ticket, cschool, pharmacy, bazoo; nbrhouse, nellhouse, schoolpractice, cellar, wtent; schoolfoyer, tavern (Chez Luc), school.
+- **Temple of Bu:** the owner called the play view "unfinished"; two fix rounds: clean low cut walls with lit caps, closed per-cell floors, deep masonry drawn as dark rock (halls read as lit rooms in the dark), diagonal walls cut at 45 degrees, pilasters, a lintel + lanterns + board at the park door (the palm moved 3 m west, old switch keeps it), a collar of light at the top of the well's ladder.
+- **An independent reviewer** walked all finished rooms; its findings were fixed (Hacienda bar dressed, bath water source, lift signs, lamps on ceiling roses, Bashir's home reads as a home, ticket counter, larger bath signs). Review: local only.
+- **Please note / decide:**
+  - **Hacienda owner moved ~2 m** (from about (-7.3,-7.1) to (-7.45,-5.2), behind the counter, facing the room) so he can be talked to from the front once the counter end was closed. PEOPLE-162 said he stays put: keep, or put him back and reopen the counter end?
+  - **desert-polish4 D1 is expected to fail:** in the rebuilt `ih_kesh_house0` the seller stands 7.9 m from the old spot. Please update the test's spot or tell me where she should stand.
+  - **p68_library:** no LBA1 data on this desktop, so the plan came from REF-160's numbers only.
+  - **People:** the enlarged rooms have only the existing people, moved with the plans. Who else stands in them is yours.
+- **Short tests on the merged branch:** module-parse PASS; rooms161-hacienda 18/18; people162 13/13; rooms161-temple 19/19; rooms161b 34/34; rooms161c 61/61; rooms161d 43/43; rooms161e 26/26.
+- **Not run (long; may notice the bigger rooms):** desert-polish1/2/3/4, desert-break, purposes, lba1rooms, world-sense, place-scan/placejudge, softlock613/notch613 (the school pit), interior-life/roomlife, people suites (tavern regulars, pupils), wave4 (postcard), arsenal/kit2, the sewers suites, lazyregions, door-sweep, the chapter 1/4/5 suites, feedback-guard, camera-doors, island-doors, the playthrough segments.
+- **Still building tonight:** Twinsen's house and Tralu's cave; the Otringal/Zeelich rooms; a second fix round on batches d/e.

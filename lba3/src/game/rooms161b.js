@@ -22,7 +22,7 @@
 //   office161Rounds(HOUSE_ROUNDS, ROUND_FLOORS): Gilbert's and Mira's rounds on the larger plan (roomlife.js)
 import * as THREE from 'three';
 import { RoomBuilder, blueRocks, glowSprite } from './interiors.js';
-import { ROOMS161 } from './rooms161.js';
+import { ROOMS161, joist, lampRose, lampJoists } from './rooms161.js';   // (ROOMS-161 fixes 17.12: the hanging lamps' joists)
 import { Kit, MAT, M, rbox, plane, cyl, sphere, torus, lathe, canvasTex, softMat } from './props.js';
 import * as P from './props.js';
 import { goodsShelf, boxStack, sackPile, basket } from './roomdress.js';
@@ -438,7 +438,13 @@ export function buildOffice161(scene, physics) {
   }
 
   // ---- lamps and light (a hanging lamp over each room's middle; the lights where people work and read)
-  for (const [px, pz] of [[33.0, 30.5], [33.0, 25.0], [21.6, 26.0], [10.0, 16.5], [10.0, 24.0], [4.8, 4.8]]) at(px, 0, pz, 0, () => P.hangingLamp(k, 2.6, H + 0.2, { shade: '#3f6f62' }));
+  // (ROOMS-161 fixes 17.12, review161 §9: each cord up to a joist from its room's far wall, a brass rose at its top; the
+  //  south hall's on the joist from its own north wall, gone with that wall while it is cut. The cords to the joists' height)
+  for (const [px, pz] of [[33.0, 30.5], [33.0, 25.0], [21.6, 26.0], [10.0, 16.5], [10.0, 24.0], [4.8, 4.8]]) { at(px, 0, pz, 0, () => P.hangingLamp(k, 2.6, H, { shade: '#3f6f62' })); lampRose(k, ...L(px, pz), H); }
+  joist(k, 'n', L(33.0, 0)[0], L(0, O.E[1])[1], L(0, 30.8)[1], H);   // (the reception's: Gilbert's WATER board hangs from it too)
+  joist(kDn, 'n', L(21.6, 0)[0], L(0, O.D[1])[1], L(0, 26.3)[1], H);
+  for (const pz of [16.5, 24.0]) joist(k, 'w', L(0, pz)[1], L(O.C[0], 0)[0], L(10.3, 0)[0], H);
+  joist(k, 'n', L(4.8, 0)[0], L(0, O.A[1])[1], L(0, 5.1)[1], H);
   const lt = (c, i, d, px, y, pz) => B.light(c, i, d, ...[px - O.OX, y, pz - O.OZ]);
   lt('#ffd6a0', 6, 12, 33.0, 2.4, 27.5);
   lt('#ffe2b0', 4, 11, 21.6, 2.4, 28.5);
@@ -569,6 +575,7 @@ export function buildKeshBar161(scene, physics, { at, reg }) {
   k.at(0.0, 0, -4.6, 0, () => P.hangingLamp(k, H - 0.9, H, { shade: DADO }));
   k.at(0.0, 0, 1.2, 0, () => P.hangingLamp(k, H - 0.9, H, { shade: DADO }));
   k.at(-2.5, 0, 6.4, 0, () => P.hangingLamp(k, H - 0.9, H, { shade: DADO }));
+  lampJoists(k, [[0.0, -4.6], [0.0, 1.2], [-2.5, 6.4]], { top: H, BZ, LX, axis: 'w' });   // (ROOMS-161 fixes 17.12, review161 §9)
   B.light('#ffe0b0', 3.6, 12, -1.5, 2.6, -5.0); B.light('#ffe0b0', 3.2, 12, 0.5, 2.6, 1.5); B.light('#ffe0b0', 3.0, 11, 0.0, 2.6, 6.8);
   // rugs: before the counter, in the first booth
   k.at(-3.0, 0, -4.8, 0, () => P.rug(k, 3.4, 1.4, ['#2f7a9a', '#e8dcc0', '#c8452f', '#1f4a60', '#f2ead6'], 39));

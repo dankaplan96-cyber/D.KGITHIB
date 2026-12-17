@@ -25,6 +25,7 @@ import { MAT, M, rbox, plane, cyl, sphere, torus, lathe, canvasTex, table, chair
   hangingLamp, noticeBoard, coatStand, CANV, chalkboard, bench, bookcase, books, deskBell, plate } from './props.js';
 import { RoomBuilder, blueRocks } from './interiors.js';
 import { basket, hanging, goodsShelf, sack, boxStack, sackPile, shelfGoods } from './roomdress.js';
+import { lampJoists } from './rooms161.js';   // (ROOMS-161 fixes 17.12: the hanging lamps' joists)
 
 export const R161C = {
   ih_kesh_house4: { W: 8.7, D: 7.8, H: 3.2, door: { z: 2.3 } },
@@ -161,7 +162,17 @@ export function buildHouseS40(scene, physics, { at, reg, pieces: PC }) {
   k.add(rbox(cw - 0.1, 0.08, 0.09, 0.01), MAT.wood('dark'), cxm, 2.17, CZ - 0.18);
   for (const [x0, x1] of [[CX0 + 0.1, cxm - 0.04], [cxm + 0.04, CX1 - 0.16]]) k.add(plane(x1 - x0, 0.9), MAT.glass('#dff0f4', 0.22), (x0 + x1) / 2, 1.6, CZ - 0.18);
   k.add(rbox(0.5, 0.36, 0.02, 0.01), MAT.wood('honey'), cxm - 0.5, 1.25, CZ - 0.18);   // (the window's sliding hatch, up)
-  k.add(plane(1.9, 0.5), MAT.map(sign(['TICKETS', 'PORT LUDO · FERRY'], '#2f5a7a', '#f2e6c8'), 0.8), cxm, 2.52, CZ - 0.14);
+  // (ROOMS-161 fixes 17.12, review161 §10: the booth read as a working ticket office beside a bed. The board down to a
+  //  small faded plaque; curtains on the glass, tied back so Leya's game of clerk still shows; a cloth over the counter,
+  //  the family's things on it: it is Bashir's home, the booth a corner of it)
+  const faded = canvasTex(256, 80, (x, w, h) => { x.fillStyle = '#8a9ca4'; x.fillRect(0, 0, w, h); x.strokeStyle = '#e8e0d0'; x.lineWidth = 4; x.strokeRect(5, 5, w - 10, h - 10); x.fillStyle = '#eee6d4'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = 'bold 26px sans-serif'; x.fillText('TICKETS', w / 2, 30); x.font = '15px sans-serif'; x.fillText('Port Ludo ferry · no service', w / 2, 58); x.fillStyle = 'rgba(236,226,206,0.38)'; x.fillRect(0, 0, w, h); });
+  k.add(rbox(1.0, 0.33, 0.03, 0.01), MAT.wood('dark'), cxm, 2.42, CZ - 0.16);
+  k.add(plane(0.94, 0.29), MAT.map(faded, 0.9), cxm, 2.42, CZ - 0.14);
+  k.add(cyl(0.012, 0.012, cw - 0.1, 6), MAT.brass(), cxm, 2.13, CZ - 0.12, 0, { rz: Math.PI / 2 });
+  for (const s of [-1, 1]) for (let i = 0; i < 4; i++) k.add(rbox(0.13, 0.86, 0.03, 0.012), MAT.cloth(i % 2 ? '#c8452f' : '#b03a28', '#e8c088'), (s < 0 ? CX0 + 0.14 : CX1 - 0.3) + s * -0.09 * i, 1.68, CZ - 0.1 + (i % 2) * 0.03, 0, { rz: s * (0.04 + i * 0.025) });
+  for (const s of [-1, 1]) k.add(rbox(0.08, 0.06, 0.08, 0.02), MAT.cloth('#e8c088', '#c8452f'), s < 0 ? CX0 + 0.3 : CX1 - 0.46, 1.5, CZ - 0.08);
+  k.add(rbox(cw - 0.2, 0.008, 0.24, 0.003), MAT.cloth('#2f7a9a', '#e8dcc0'), cxm + 0.1, 1.066, CZ + 0.31);
+  k.add(rbox(cw - 0.2, 0.32, 0.01, 0.003), MAT.cloth('#2f7a9a', '#e8dcc0'), cxm + 0.1, 0.91, CZ + 0.425);
   keep(B, reg, id, 'counter', cxm, CZ, cw / 2, 0.32);
   B.put(3.4, BZ + 0.22, 0, (kk) => PC.pigeon.draw(kk, r));
   B.put(RX - 0.35, BZ + 0.38, 0, (kk) => filingCabinet(kk, { w: 0.5, d: 0.6, h: 1.3, n: 4, color: '#6a8a8a' }));
@@ -324,7 +335,8 @@ export function buildTicket161(scene, physics, K) {
   R.view = 10.5; R.follow = 0.6; R.music = 'office';
   const stone = K.stone, rough = MAT.rubble('grey'), cap = MAT.stone('grey', 1.4);
   const RED = () => MAT.paint('#b0302c', 0.45), METAL = () => MAT.paint('#cfcdd6', 0.35), DARK = () => MAT.paint('#7c7a86', 0.4);
-  shellOf(B, { W, D, H, t: 0.5, floor: MAT.tiles('#ecebe6', '#2c2c32', '#5a5a60', true, 8), slab: rough, body: stone, dado: stone, rail: MAT.iron(), cap, beam: null,
+  // (ROOMS-161 fixes 17.12, review161 §11: the checker floor softened, a warm grey for its black)
+  shellOf(B, { W, D, H, t: 0.5, floor: MAT.tiles('#e8e4dc', '#8a8690', '#6a6870', true, 8), slab: rough, body: stone, dado: stone, rail: MAT.iron(), cap, beam: null,
     back: [{ kind: 'window', at: -2.4, w: 0.9, h: 1.0, y0: 1.6, curtain: '#b0302c' }, { kind: 'window', at: 3.3, w: 0.9, h: 1.0, y0: 1.6, curtain: '#b0302c' }],
     left: [{ kind: 'window', at: 2.6, w: 0.9, h: 1.0, y0: 1.6, curtain: '#b0302c' }],
     east: [{ at: P.DOORZ, w: 1.4 }] });
@@ -336,6 +348,13 @@ export function buildTicket161(scene, physics, K) {
   k.add(rbox(CX1 - CX0, 1.0, 0.6, 0.12), METAL(), (CX0 + CX1) / 2, 0.5, CZ);
   k.add(rbox(CX1 - CX0 + 0.08, 0.05, 0.66, 0.02), DARK(), (CX0 + CX1) / 2, 1.02, CZ);
   B.col((CX0 + CX1) / 2, CZ, (CX1 - CX0) / 2, P.CHD, 1.05, { noStand: true });
+  // (ROOMS-161 fixes 17.12, review161 §11: the plain grey slab faced in wood on the public's side: framed panels, a
+  //  kick rail, the top's edge in honey wood)
+  { const cl = CX1 - CX0, cm = (CX0 + CX1) / 2, fz = CZ + 0.3, n = Math.max(3, Math.round(cl / 1.1)), pw = cl / n;
+    k.add(rbox(cl + 0.02, 0.86, 0.03, 0.01), MAT.wood('dark'), cm, 0.5, fz + 0.016);
+    for (let i = 0; i < n; i++) k.add(rbox(pw - 0.16, 0.58, 0.02, 0.01), MAT.wood('honey'), CX0 + (i + 0.5) * pw, 0.52, fz + 0.035);
+    k.add(rbox(cl + 0.04, 0.08, 0.05, 0.01), MAT.wood('dark'), cm, 0.04, fz + 0.03);
+    k.add(rbox(cl + 0.1, 0.035, 0.05, 0.01), MAT.wood('honey'), cm, 1.03, fz + 0.04); }
   k.add(rbox(0.75, 1.15, 0.6, 0.04), MAT.wood('honey'), LX + 0.45, 0.575, CZ);
   for (const y of [0.35, 0.85]) k.add(rbox(0.6, 0.02, 0.02, 0.005), MAT.brass(), LX + 0.45, y, CZ + 0.31);
   B.col(LX + 0.45, CZ, 0.4, 0.32, 1.2, { noStand: true });
@@ -349,6 +368,7 @@ export function buildTicket161(scene, physics, K) {
   ledger(k, -2.2, 1.045, CZ + 0.02, -0.1); papers(k, -1.0, 1.045, CZ + 0.05, 3, 4);
   k.add(cyl(0.05, 0.06, 0.06, 10), MAT.brass(), 1.45, 1.075, CZ + 0.18);   // (the bell)
   for (const dx of [-2.2, 2.05]) k.at(dx, 0, CZ, 0, () => hangingLamp(k, 2.6, H, { shade: '#b0302c' }));
+  lampJoists(k, [[-2.2, CZ], [2.05, CZ]], { top: H, BZ, LX, axis: 'w' });   // (one beam over the counter's line)   // (ROOMS-161 fixes 17.12, review161 §9)
   R.npcSpots = { clerk: { x: B.cx + P.clerk.x, z: B.cz + P.clerk.z, a: P.clerk.a } };
   // ---- the staff's side behind it: S8's boxes (plan x 4.2–5.8, z 0.9–3.5) as the parcels' shelf, a sack, the stack;
   //      the corner bench with the luggage (S8's raised blocks in the north-west), the clerk's stools and chair, the plant
@@ -371,6 +391,13 @@ export function buildTicket161(scene, physics, K) {
   //      stand by the door, a pile of luggage in the south-east
   for (const c of [...P.wallChairs, ...P.frontChairs]) B.put(c.x, c.z, c.a, (kk) => chair(kk, { pal: 'pale', cushion: '#b0302c' }));
   k.at(P.board.x, 1.5, P.board.z, Math.PI / 2, () => noticeBoard(k, 0.8, 0.6, 13));
+  // (ROOMS-161 fixes 17.12, review161 §11: the ferry's times on a painted board over the notices, read from the queue)
+  { const tt = canvasTex(256, 176, (x, w, h) => { x.fillStyle = '#23303a'; x.fillRect(0, 0, w, h); x.strokeStyle = '#e8dcc0'; x.lineWidth = 4; x.strokeRect(6, 6, w - 12, h - 12);
+      x.fillStyle = '#b0302c'; x.fillRect(6, 6, w - 12, 34); x.fillStyle = '#f2ead6'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = 'bold 22px sans-serif'; x.fillText('FERRY TIMES', w / 2, 24);
+      x.font = 'bold 17px sans-serif'; x.fillText('DESERT ISLAND', w / 2, 60); x.textAlign = 'left'; x.font = '16px monospace';
+      [['08:00', 'daily'], ['12:30', 'daily'], ['17:00', 'daily']].forEach(([t, n], i) => { x.fillStyle = '#ffd860'; x.fillText(t, 40, 86 + i * 22); x.fillStyle = '#e8dcc0'; x.fillText(n, 130, 86 + i * 22); });
+      x.textAlign = 'center'; x.fillStyle = '#c8a8a0'; x.font = 'italic 14px sans-serif'; x.fillText('Port Ludo: no service', w / 2, 152); });
+    k.at(LX + 0.03, 2.55, P.board.z, Math.PI / 2, () => { k.add(rbox(1.16, 0.82, 0.04, 0.01), MAT.wood('dark'), 0, 0, 0.02); k.add(plane(1.08, 0.74), MAT.map(tt, 0.7), 0, 0, 0.042); }); }
   for (const [x, z] of [[1.6, FZ - 0.5], [3.55, FZ - 0.5], [LX + 0.5, 3.4]]) B.put(x, z, 0, (kk) => K.postLamp(kk));
   k.at(P.till.x, 0.01, 1.4, 0, () => rug(k, 1.3, 2.6, ['#b0302c', '#e8dcc0', '#2f6f74', '#7a2a22', '#f2ead6'], 3));
   B.put(RX - 0.4, 1.75, 0.3, (kk) => K.umbrellaStand(kk));
@@ -454,6 +481,7 @@ export function buildCSchool161(scene, physics, K) {
   B.put(1.2, FZ - 0.4, 0, (kk) => { kk.add(lathe([[0.001, 0], [0.22, 0], [0.26, 0.4], [0.001, 0.4]], 14), MAT.flat('#b8884a', 0.95), 0, 0, 0); for (let i = 0; i < 6; i++) kk.add(cyl(0.035, 0.035, 0.7, 8), MAT.flat(['#f2ead6', '#e8dcc0', '#dfe8ee'][i % 3], 0.9), Math.sin(i * 1.1) * 0.1, 0.55, Math.cos(i * 1.1) * 0.1, 0, { rx: 0.15 * Math.sin(i), rz: 0.15 * Math.cos(i) }); return { r: 0.27, top: 0.9 }; });
   R.npcSpots = { teacher: { x: B.cx + P.spot.x, z: B.cz + P.spot.z, a: P.spot.a } };
   for (const z of P.rows) for (const x of [-0.3, 2.1]) k.at(x, 0, z, 0, () => hangingLamp(k, 2.6, H, { shade: '#3f9a94' }));
+  lampJoists(k, P.rows.flatMap((z) => [[-0.3, z], [2.1, z]]), { top: H, BZ, LX });   // (ROOMS-161 fixes 17.12, review161 §9)
   B.light('#fff2dc', 5, 13, -1.6, 3.2, -0.6); B.light('#fff2dc', 4.5, 12, 2.6, 3.2, 1.0);
   return { cschool: B.finish() };
 }
@@ -495,6 +523,7 @@ export function buildPharmacy161(scene, physics, K) {
   papers(k, CX + 0.8, 0.995, CZ + 0.15, 2, 9);
   k.at(CX + 2.3, 0.995, CZ - 0.05, 0, () => basket(k, { r: 0.13, fill: '#f2ead6' }));
   for (const dx of [-2.0, 2.0]) k.at(CX + dx, 0, CZ, 0, () => hangingLamp(k, 2.6, H, { shade: '#2f6f74' }));
+  lampJoists(k, [[CX - 2.0, CZ], [CX + 2.0, CZ]], { top: H, BZ, LX, axis: 'w' });   // (one beam over the counter's line)   // (ROOMS-161 fixes 17.12, review161 §9)
   R.npcSpots = { pharmacist: { x: B.cx + P.spot.x, z: B.cz + P.spot.z, a: P.spot.a } };
   // ---- the shelves of jars: the west wall (S22's dark band, plan x 0.9–1.7) and the back wall, a ladder on each; the
   //      Mosquibees' honey on the back wall's east shelves; the herb drawers on the east wall behind the counter
@@ -586,6 +615,7 @@ export function buildBazoo161(scene, physics, K) {
   ledger(k, CX + 0.85, 0.995, CZ, 0.1); deskBell(k, CX - 0.55, 0.995, CZ + 0.12); papers(k, VX, 0.995, CZ - 1.4, 3, 5);
   k.at(VX, 0.995, VZ0 + 1.05, 0, () => basket(k, { r: 0.15, fill: '#c8302a' }));
   for (const [x, z] of [[CX - 0.5, CZ - 0.1], [VX, VZ0 + 0.9]]) k.at(x, 0, z, 0, () => hangingLamp(k, 2.6, H, { shade: '#2f6f74' }));
+  lampJoists(k, [[CX - 0.5, CZ - 0.1], [VX, VZ0 + 0.9]], { top: H, BZ, LX });   // (ROOMS-161 fixes 17.12, review161 §9)
   R.npcSpots = { bazoo: { x: B.cx + P.till.x, z: B.cz + P.till.z, a: P.till.a } };
   // inside the L, his side: a goods shelf facing the till, a stool, a crate of stock
   B.put(-1.3, VZ0 - 0.2, 0, (kk) => goodsShelf(kk, { w: 1.3, h: 1.8, pal: 'dark', seed: 5 }));
