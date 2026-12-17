@@ -49,6 +49,7 @@ import { Plume } from '../engine/softfx.js';
 import { dressCamp, dressPost, tinted, tintedBatch, Wd } from './desertdress.js';
 import { buildPolish1, dp1Height, dp1Clear, dp1SaneSpot } from './desertpolish1.js';
 import { buildPolish2, dp2SaneSpot } from './desertpolish2.js';
+import { buildPark170, p170Ground } from './park170.js';   // (PARK-170: Odo's corner of Temple-Park; ?park170=old)
 import { DBRK } from './desertbreak.js';
 import { awningFade as awningFadeShared } from './awningfade.js';   // (STALL-SPREAD: AWNING-1212's fade, shared)
 const OLDSAVEIN = typeof location === 'undefined' || !/[?&]oldsavein=old\b/.test(location.search);   // (OLDSAVE-IN, row 352: below, by R.saneSpot)   // (DESERT-BREAK: the breaker's pass over the island, ?desertbreak=old)
@@ -398,7 +399,8 @@ function heightFn(x, z) {
   const floor = DOCK.deck - 0.1;
   const fin = out < floor ? out + (floor - out) * w : out;
   const fin2 = BU70 ? bu70Ground(x, z, fin) : fin;   // (BU-70: the pad's rise, the sand before the hall's front)
-  return E202 ? esmerGround(x, z, fin2) : fin2;   // (ESMERBASE-202: the climb, the pad's top; inside groundGrid's walk-back flood)
+  const fin3 = E202 ? esmerGround(x, z, fin2) : fin2;   // (ESMERBASE-202: the climb, the pad's top; inside groundGrid's walk-back flood)
+  return p170Ground(x, z, fin3, heightFn);   // (PARK-170: the swept ramp up to Temple-Park's front, park170.js; ?park170=old as before)
 }
 
 const C = (h) => new THREE.Color(h);
@@ -2078,6 +2080,7 @@ export function* buildDesertSteps(scene, physics) {
   if (E202) { buildEsmerPlaces({ R, B, col, H, W }); R.reads.push(...R.e202.reads); }   // (ESMERBASE-202, ?esmer202=old turns it off: the mesa's top, the climb, the base's ways in)
   buildPolish2({ R, B, col, H, W, group });   // (DESERT-POLISH-2, desertpolish2.js: after every other place, so nothing else moves)
   buildPolish3({ R, B, col, H, W, group });   // (DESERT-POLISH-3, desertpolish3.js: Temple Park's gate and well in section 67, the dig's gate board)
+  buildPark170({ R, B, col, H, W, group });   // (PARK-170, park170.js: the corner of Temple-Park Odo still tends; ?park170=old none)
   { const s1 = R.saneSpot; R.saneSpot = (at) => s1(at) || dp2SaneSpot(R, at, ox, oz); }
   { const s2 = R.saneSpot; R.saneSpot = (at) => s2(at) || dp3SaneSpot(R, at, ox, oz); }
   buildPolish4({ R, B, col, H, W, group });   // (DESERT-POLISH-4, desertpolish4.js: the kerb, Baldino's letter box, the hatch, the washing line, the School's graves)

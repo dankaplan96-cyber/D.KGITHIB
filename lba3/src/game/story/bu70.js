@@ -20,6 +20,7 @@ import { ChapterBase } from './base.js';
 import { BU70, BUT_DOOR } from '../bu70.js';
 import { ROOMS161 } from '../rooms161.js';   // (ROOMS-161 step 2: the temple at LBA2's size, temple161.js)
 import { T161_ROOMS, PARK_DOOR, spotOf } from '../temple161plan.js';
+import { P170 } from '../park170.js';   // (PARK-170: Odo's line about the corner he tends)
 
 export const BU70_PAY = 10;
 const CAST = [
@@ -162,7 +163,8 @@ export class Bu70 extends ChapterBase {
         if (p === 'evac') return c(['bu_od_evac']);
         if (p === 'home') return c(['bu_od_home']);
         if (p === 'net') return c(['bu_od_net']);
-        const out = ['bu_od_0', 'bu_od_1', 'bu_od_2'];
+        // (PARK-170: his corner of the park, after his tours' end; ?park170=old as before)
+        const out = P170 ? ['bu_od_0', 'bu_od_1', 'bu_od_sweep', 'bu_od_2'] : ['bu_od_0', 'bu_od_1', 'bu_od_2'];
         if (this.down) out.push('bu_od_open');
         if (f.bu70_lit) out.push('bu_od_beacon');
         if (p === 'steam' && this.crew()) return c([cyc(['bu_od_steam', ...out])]);   // (Vera's warm cores: while she is here)
