@@ -948,6 +948,11 @@ export class Rig {
     const sc = this.root.scale.y;
     this._ankle ??= this.hipsRest + j.legL.hip.position.y + j.legL.knee.position.y + j.legL.foot.position.y;
     const groundY = this.root.position.y + this._ankle * sc, settle = a === 'idle' || a === 'talk' || a === 'listen';
+    // (STAIRS-1712, the owner 17.12: "going up and down stairs there are distortions": a planted foot stood at the height of the
+    //  ground under the body, not of the tread under the foot — on a stair it sank up to 27 cm into the next tread or hung 29 cm
+    //  over the last one (tests/stairs1712.mjs). Where the body's owner gives the ground under a point, `footGround` (the hero),
+    //  each foot is put down on the ground under it, within 35 cm of the body's. ?stairs1712=old: as before)
+    const fg = this.footGround, gy = fg ? (x, z) => { const g = fg(x, z); return g == null || !Number.isFinite(g) ? groundY : clamp(g + this._ankle * sc, groundY - 0.35, groundY + 0.35); } : null;
     // (ANIM-POLISH) a stop brings the feet together at once (settle: in the 0.7 s after stopping each foot 4 cm off its stance steps
     // in once, one at a time, instead of waiting 0.4 s and shuffling)
     this._settleAge = (this._settleAge || 0) + dt; this._settleT = Math.max(0, (this._settleT || 0) - dt);
@@ -977,7 +982,7 @@ export class Rig {
     for (let si = 0; si < 2; si++) {
       const s = si === 0 ? 'L' : 'R', leg = s === 'L' ? j.legL : j.legR, st = F[s], other = F[s === 'L' ? 'R' : 'L'];
       leg.foot.getWorldPosition(_fp);
-      if (touch) { st.on = true; st.w = 1; st.locked = false; st.stepping = false; st.landing = false; st.lead = 0; st.P.set(_fp.x, groundY, _fp.z); st.yaw0 = yaw; st.dwell = 0; }
+      if (touch) { st.on = true; st.w = 1; st.locked = false; st.stepping = false; st.landing = false; st.lead = 0; st.P.set(_fp.x, gy ? gy(_fp.x, _fp.z) : groundY, _fp.z); st.yaw0 = yaw; st.dwell = 0; }
       if (gait) {
         // the walk's stance: phase 0 (the heel strikes) .. 0.5 (push-off), on the pose the joints have reached (lagPhase behind)
         const ph = ((this.phase / (Math.PI * 2) - (this._lagPhase || 0) + (s === 'L' ? 0 : 0.5)) % 1 + 1) % 1;
@@ -999,10 +1004,10 @@ export class Rig {
         leg.hip.getWorldPosition(_hp);
         const Lg = 0.98 * (leg.knee.position.length() + leg.foot.position.length()) * sc, hv = _hp.y - groundY;
         const reach = Math.hypot(_fp.x - _hp.x, _fp.z - _hp.z, hv) <= Lg || _fp.y - groundY < 0.03 * sc;
-        if (stance && !st.on && reach && ph < 0.3) { st.waited = false; st.on = true; st.locked = true; st.stepping = false; st.landing = false; st.lead = 0; st.P.set(_fp.x, groundY, _fp.z); st.yaw0 = yaw; st.dwell = 0; }
+        if (stance && !st.on && reach && ph < 0.3) { st.waited = false; st.on = true; st.locked = true; st.stepping = false; st.landing = false; st.lead = 0; st.P.set(_fp.x, gy ? gy(_fp.x, _fp.z) : groundY, _fp.z); st.yaw0 = yaw; st.dwell = 0; }
         else if (!stance && st.on) { st.on = false; st.locked = false; st.stepping = false; }
-        if (st.on && st.stepping) { st.stepping = false; st.landing = false; st.lead = 0; st.P.set(_fp.x, groundY, _fp.z); st.yaw0 = yaw; }   // (a step left over from standing: the walk takes it)
-        if (st.on && Math.hypot(_fp.x - st.P.x, _fp.z - st.P.z) > 1.2 * sc) { st.P.set(_fp.x, groundY, _fp.z); st.yaw0 = yaw; }   // (ANIM-POLISH-3: put somewhere else mid-stride: the foot comes along)
+        if (st.on && st.stepping) { st.stepping = false; st.landing = false; st.lead = 0; st.P.set(_fp.x, gy ? gy(_fp.x, _fp.z) : groundY, _fp.z); st.yaw0 = yaw; }   // (a step left over from standing: the walk takes it)
+        if (st.on && Math.hypot(_fp.x - st.P.x, _fp.z - st.P.z) > 1.2 * sc) { st.P.set(_fp.x, gy ? gy(_fp.x, _fp.z) : groundY, _fp.z); st.yaw0 = yaw; }   // (ANIM-POLISH-3: put somewhere else mid-stride: the foot comes along)
         if (st.on) st.locked = true;
         // (GAIT-CADENCE: another character's held foot is never further from its hip than 1.15 leg lengths: where the body has been carried
         // on past it — a push out of someone's way, a sharp turn, a slope — it comes along the ground, instead of the leg drawn out
@@ -1049,8 +1054,8 @@ export class Rig {
           if (st.u >= 1) { st.stepping = false; st.landing = false; st.locked = false; st.yaw0 = yaw; st.dwell = 0; }
         } else if (st.waitHold) { /* held until the other foot is down */ }
         else if (up > (st.on ? 0.05 : 0.02) * sc && !(st.locked && up < 0.12 * sc)) { st.on = false; st.stepping = false; st.locked = false; }   // the pose lifts it
-        else if (!st.on) { st.on = true; st.w = 0; st.P.set(_fp.x, groundY, _fp.z); st.yaw0 = yaw; st.dwell = 0; } // put down where the pose lands it
-        else if (st.w < 1 && !st.stepping && !st.locked) { st.P.set(_fp.x, groundY, _fp.z); st.yaw0 = yaw; }   // (still settling as it lands; a foot the walk held stays put)
+        else if (!st.on) { st.on = true; st.w = 0; st.P.set(_fp.x, gy ? gy(_fp.x, _fp.z) : groundY, _fp.z); st.yaw0 = yaw; st.dwell = 0; } // put down where the pose lands it
+        else if (st.w < 1 && !st.stepping && !st.locked) { st.P.set(_fp.x, gy ? gy(_fp.x, _fp.z) : groundY, _fp.z); st.yaw0 = yaw; }   // (still settling as it lands; a foot the walk held stays put)
         else if (st.stepping) {
           st.u = Math.min(1, st.u + dt / st.dur);
           const e = st.u * st.u * (3 - 2 * st.u);
@@ -1072,7 +1077,7 @@ export class Rig {
           const far = (st.reach || 0) > (this.plantLite && settle ? 1.03 : 1.01) && d > 0.03 * sc;   // (a straight back leg in a lunge is fine; past its length it drags; ANIM-POLISH: a step that would not move the foot is no step: a standing fidget used to tap one foot every 0.13 s)
           // (standing about, a foot left more than 5 cm off its stance for 0.4 s shuffles back into it)
           st.off = settle && d > (this.plantLite ? 0.09 : 0.05) * sc ? (st.off || 0) + dt : 0;   // (ANIM-POLISH-3: the others' stops land under the hip, a few cm off their stance's pose: 9 cm)
-          if (d > 1.2 * sc) st.P.set(ref.x, groundY, ref.z);                         // (placed somewhere else)
+          if (d > 1.2 * sc) st.P.set(ref.x, gy ? gy(ref.x, ref.z) : groundY, ref.z);                         // (placed somewhere else)
           else if (turnStep) {
             const dur = clamp(0.18 * 1.75 / Math.abs(rate), 0.13, 0.2);
             st.stepping = true; st.u = 0; st.from.copy(st.P); st.yawFrom = st.yaw0; st.dur = dur; st.lift = 0.075 * sc; st.toStance = false;
@@ -1087,7 +1092,7 @@ export class Rig {
             // leading as one; else it stepped back under the hip and then again as its turn came: the same foot twice. A foot whose turn
             // it is not waits for it unless it is far out of reach, 1.15 leg lengths: the short-legged Spheros hopped on one foot)
             if (pivot && this.plantLite && Math.abs(rate) > 0.4) { st.dur = clamp(0.18 * 1.75 / Math.abs(rate), 0.13, 0.2); st.lift = 0.075 * sc; st.lead = clamp(rate * st.dur, -0.8, 0.8); F.next = s === 'L' ? 'R' : 'L'; }
-          } else st.P.y = groundY;
+          } else st.P.y = gy ? gy(st.P.x, st.P.z) : groundY;
         }
         st.w = st.on ? Math.min(1, st.w + dt / 0.05) : st.waitHold ? 1 : Math.max(0, st.w - dt / 0.08);
       } else {
