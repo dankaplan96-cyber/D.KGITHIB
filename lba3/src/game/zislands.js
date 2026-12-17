@@ -51,6 +51,7 @@ import { KNARTAS_NEW, KNARTAS_PAL, francoHut, zeppelinMast, HUT_WALLS, HUT_DOMES
 import { CLUTTER613 } from './clutter613.js';
 import { WEDGE612 } from './wedge612.js';   // (WEDGE-612: no lamp in a gap narrower than him)
 import { ZPOLISH } from './zpolish.js';   // (WORLD-POLISH 12.12, Zeelich: ?zpolish=old)
+import { W167 } from './world167.js';   // (WORLD-167z: the isles in order against the original's layout; ?world167=old)
 // (#17: a batch that keeps nothing: esmerBuilding asked where a house's door would be, nothing drawn)
 const NO_BATCH = { add() { return this; }, addM() { return this; } };
 
@@ -92,9 +93,10 @@ export const hasIsland = (n) => !!LAYOUTS[n];
 export function planOf(name) {
   const S = STYLE[name] || {}; let L = LAYOUTS[name]; if (!L) return null;
   if (S.layout) L = S.layout(L);
+  if (W167 && S.w167?.layout) L = S.w167.layout(L);
   if (S.decks) L = deckLayout(L, S);
   const A = analyse(L, S), P = planIsland(name, L, A, true);
-  return { L, A: { w: A.w, d: A.d, main: A.main, comp: Array.from(A.comp), H: A.H, mid: A.mid }, P };
+  return { L, A: { w: A.w, d: A.d, main: A.main, comp: Array.from(A.comp), H: A.H, mid: A.mid, decor: A.decor.map((o) => ({ x: o.x, z: o.z, y: o.y, sx: o.sx, sy: o.sy, sz: o.sz, body: o.body, kind: o.kind, shape: o.shape, solid: !!o.solid, bury: o.bury, face: o.face, noDoor: o.noDoor })) }, P };
 }
 export function buildIslands(scene, physics) {
   const out = {};
@@ -308,6 +310,7 @@ function fitBuildings(decor, H, { nx, nz, cell, w, d, gx, gz, cx, cz, S, decks }
       if (sc < best - 1e-6) { best = sc; o.face = f; }
     }
     if (S.grand && Math.hypot(o.x - S.grand.x, o.z - S.grand.z) < 1) o.face = mid;   // (the Grand Hall's portico stands toward the plaza)
+    { const f = W167 && S.w167?.face?.(o); if (f) o.face = f; }   // (WORLD-167z: a door kept where it was when a neighbour is left out)
     o.noDoor = !o.face; o.face ??= mid;
     const i0 = Math.max(0, Math.floor(gx(o.x - o.sx / 2 - FIT_M))), i1 = Math.min(nx - 1, Math.ceil(gx(o.x + o.sx / 2 + FIT_M)));
     const j0 = Math.max(0, Math.floor(gz(o.z - o.sz / 2 - FIT_M))), j1 = Math.min(nz - 1, Math.ceil(gz(o.z + o.sz / 2 + FIT_M)));
@@ -575,6 +578,49 @@ function otrShape(o) {
   if (s === 'lamp') o.lampPost = true;   // (the Esmer street lamp at any height: the original's post and head are 4.8 m)
   return s;
 }
+// ---- WORLD-167z (world167.js): the styles' w167 entries' helpers. An original object (a raw decor array [x, z, y, sx, sy,
+// sz, beta, kind, body]) found by its body and place; the layout's ground at a point (the nearest cell, null off land)
+const at167 = (o, body, x, z, r = 0.1) => o[8] === body && Math.hypot(o[0] - x, o[1] - z) < r;
+const ground167 = (L, x, z) => {
+  const i = Math.round((x + ((L.nx - 1) * L.cell) / 2) / L.cell), j = Math.round((z + ((L.nz - 1) * L.cell) / 2) / L.cell);
+  const h = i >= 0 && j >= 0 && i < L.nx && j < L.nz ? L.heights[j * L.nx + i] : null;
+  return h == null ? null : h / 100;
+};
+// Otringal's high town (bodies 37 and 42 over 25 m): the original's palace drums, 3.3 m across and 8.15 m tall, drawn as
+// thin spikes so the lanes stayed open. As drums: [the original's x, z, ours x, z, across]. The one by the clerk's door
+// and the one in the clinic's lane are set against the clerk's house (39), engaged in its corners, so the clinic's
+// lane keeps 2.1 m; the two in the open corners keep their places. (The one on the big family's door stays unbuilt,
+// S.open; the one inside the clinic's hall is the hall's: not drawn, 'pdrum' below)
+const OTR_DRUMS167 = [[46.82, -47.13, 47.45, -47.85, 2.2], [50.33, -50.47, 48.75, -50.6, 2.5], [57.4, -53.98, 57.4, -53.98, 3.0], [51.96, -66.27, 51.96, -66.27, 3.2]];
+const otrLayout167 = (L) => ({ ...L, decor: L.decor.map((o) => {
+  if ((o[8] !== 37 && o[8] !== 42) || o[2] < 25) return o;
+  const d = OTR_DRUMS167.find(([x, z]) => Math.hypot(o[0] - x, o[1] - z) < 0.1);
+  return d ? [d[2], d[3], o[2], d[4], o[4], d[4], ...o.slice(6)] : o;
+}) });
+// Knartas: the harbour's seven jars, scattered over the quay east of the basin, set in one group of two rows by its
+// east end, 3 m from the edge (the quay's edge and the skiffs' tie points stay clear); boxes at the drawn size (jarMax).
+// The four sheds the original set 3 m over the slope on rock our ground does not have (bodies 62 south of the lane)
+// set down on it.
+const KNA_JARS167 = [[6, -15.42, -30.39, -13.3, -30.2], [7, -12.41, -32.52, -13.3, -29.15], [7, -14.13, -27.38, -13.3, -28.1], [8, -15.84, -25.25, -13.3, -27.05],
+  [8, -14.23, -24.93, -12.2, -29.7], [11, -12.41, -25.36, -12.2, -28.65], [12, -12.73, -22.79, -12.2, -27.6]];
+const knaLayout167 = (L) => ({ ...L, decor: L.decor.map((o) => {
+  const j = KNA_JARS167.find(([b, x, z]) => at167(o, b, x, z));
+  if (j) return [j[3], j[4], o[2], Math.min(1.0, o[3]), o[4], Math.min(1.0, o[5]), ...o.slice(6)];
+  if (o[8] === 62 && o[7] === 'building' && o[1] < -25 && o[4] < 2.5) {
+    const g = [[0, 0], [-0.4, -0.4], [0.4, -0.4], [-0.4, 0.4], [0.4, 0.4]].map(([a, b]) => ground167(L, o[0] + a * o[3], o[1] + b * o[5])).filter((v) => v != null);
+    if (g.length) return [o[0], o[1], +(g.reduce((s, v) => s + v, 0) / g.length).toFixed(2), ...o.slice(3)];
+  }
+  return o;
+}) });
+// Undergas: the gas works' big jars (bodies 1, 2) kept in one yard by the lookout, where four stand together on the flat;
+// the strays on the slopes and the hilltop left out
+const UND_DROP167 = [[1, 17.58, -15.74], [2, 10.1, -13.61], [2, 20.83, 22.92], [1, 49.32, 28.65], [1, 23.11, 1.79]];
+const undLayout167 = (L) => ({ ...L, decor: L.decor.filter((o) => !UND_DROP167.some(([b, x, z]) => at167(o, b, x, z))) });
+// Platform: the tower's two side pilasters (27, 28: they hang past its base; ours drew the hanging slivers on 6.6 m rock
+// plinths, one of them the column that narrowed the pad's lane to 2 m) and the bell tower's pieces by the chapel (87–90:
+// drawn as orange jars hanging 2–5 m in the air; our bell frame stands for it) left out
+const platLayout167 = (L) => ({ ...L, decor: L.decor.filter((o) => !(((o[8] === 27 || o[8] === 28) && o[7] === 'building' && Math.abs(o[2] - 10.68) < 0.1 && Math.abs(o[1] + 38.1) < 0.5)
+  || (o[8] >= 87 && o[8] <= 90 && o[0] > 36 && o[0] < 45 && o[1] > 33 && o[1] < 41))) });
 // (ZEELICH-2: Otringal's pale granite tile, graniteTex: quietrock.js, shared with every terrain's flat rock since QUIET-ROCK)
 // (CELEB-166 pass 2: the sun from the south-south-west, not the regions' north-west: the figure faces
 //  south, and the play camera looks north at it from the landing and the square; under the old sun its whole front was in
@@ -603,7 +649,8 @@ const STYLE = {
     //  way past each side)
     spireK: (o) => ((o.body === 37 || o.body === 42) && o.y > 25 ? 0.22 : 0.45),
     paveFlat: { R: 5, span: 7, max: 3.5 },   // (OTRINGAL-37: the high town's paving without the ground's grey peaks: paveFlat)
-    layout: otrLayout, house: otrHouse, shape: (o) => (o.body === 146 && o.kind === 'building' ? 'yardWall' : otrShape(o)), cellBatch: 48,
+    layout: otrLayout, house: otrHouse, shape: (o) => (o.body === 146 && o.kind === 'building' ? 'yardWall' : W167 && (o.body === 21 || o.body === 22) ? 'obench' : W167 && (o.body === 37 || o.body === 42) && o.y > 25 ? 'pdrum' : otrShape(o)), cellBatch: 48,
+    w167: { layout: otrLayout167 },   // (WORLD-167z: the plaza's benches, 'obench'; the high town's drums, 'pdrum')
     landmark(api) {
       const f = api.near('fountain', -5, 6.6, 0, {}, 2.5);
       const pois = [{ ...api.S.target }];
@@ -653,6 +700,9 @@ const STYLE = {
     // (#17 ?knartas=new, franco.js: the houses are the Francos' round brown huts; the dig foreman's keeps the gold dome
     //  the Francos' rhyme names, story/francos.js — the only gold one, so the riddle points at one house)
     hut: { gold: ['knartas-22-15'] },
+    // (WORLD-167z: the harbour's jars grouped, the sheds on the slope set down on it; the moored barge (the original's
+    //  14.6 × 8.9 m vessel, body 43) to 6 m: a deck 3.6 m over the water, its wheelhouse and masts up to the original's height)
+    w167: { layout: knaLayout167, hulkH: 6, pad: { x: -23.79, z: -41.79, sx: -15.65, sz: -37.95 } },
     layout: (L) => ({ ...L, decor: L.decor.map((o) => (o[8] === 27 && o[7] === 'tall' && Math.hypot(o[0] + 23.85, o[1] + 17.55) < 0.05 ? [o[0], -15.75, 2.59, ...o.slice(3)] : o)) }),
     crates: 'wood', lines: ['#f4eee0', '#3a7ac8', '#e8608a', '#f0c040'],
     landmark(api) {
@@ -774,6 +824,9 @@ const STYLE = {
     landmark(api) {
       const pois = [{ ...api.S.target, at: { x: -3.8, z: 3.3 } }];
       api.add('liftTower', -3.83, 3.33, 0, { h: 11, w: 3.4 });
+      // (WORLD-167z: the original's two steel legs either side of the tower, x -7.65 and 0, their girders; the crate by
+      //  the west leg (WEDGE-612's) and the tower's lever stay clear of its columns)
+      if (W167) api.add('liftFrame', -3.83, 2.65, 0, {});
       const c = api.add('crane', 9.4, 3.3, Math.PI / 2, { h: 7, jib: 6.5 });
       pois.push({ x: 9.4, z: 6.8, word: 'CARGO DOCK', at: c });
       return pois;
@@ -847,6 +900,7 @@ const STYLE = {
     env: { fog: '#cdb8cc', sun: '#ffe2c8', hemiSky: '#d8cce8', hemiGround: '#5a4c62', sunI: 2.0, hemiI: 1.05, fogRange: [75, 260] },
     target: { x: -15, z: -25, word: 'GAS WORKS' }, near: 16, far: 30,
     crates: 'cargo', lines: null,
+    w167: { layout: undLayout167 },   // (WORLD-167z: the jars in one yard)
     landmark(api) {
       const pois = [{ ...api.S.target }];
       const g = api.near('gasHolder', -12.5, -33, 0, { r: 2.6, h: 5.2 }, 3);
@@ -889,7 +943,11 @@ const STYLE = {
     //  ends 0.95 m short of the door's middle now; the yard keeps its other sides)
     //  (and the original's two rail lengths 1.6 m up round that house's corner, with no balcony under them, are left out:
     //  drawn, they were a wooden frame hanging across the top of its door)
-    shape: (o) => (o.y > 5.8 && Math.hypot(o.x - 37.4, o.z - 12.3) < 2.5 && Math.min(o.sx, o.sz) < 0.45 ? 'skip' : null),
+    shape: (o) => (o.y > 5.8 && Math.hypot(o.x - 37.4, o.z - 12.3) < 2.5 && Math.min(o.sx, o.sz) < 0.45 ? 'skip'
+      : W167 && [41, 42, 43].includes(o.body) && o.x < -10 && o.z > 30 && o.y < 0.5 ? 'pile' : null),   // (WORLD-167z: the piles in the gas off the west shore)
+    // (WORLD-167z: the tower's hanging slivers and the bell tower's jars left out; the tower's door stays on its south
+    //  face, toward the pad, where the slivers had kept it)
+    w167: { layout: platLayout167, pad: { x: 35.21, z: -45.79, sx: 27.71, sz: -45.96 }, face: (o) => (o.body === 21 && Math.hypot(o.x - 26.92, o.z + 38.23) < 0.3 ? [0, -1] : null) },
     layout: (L) => ({ ...L, decor: L.decor.map((o) => (Math.abs(o[0] - 39.62) < 0.05 && Math.abs(o[1] - 13.06) < 0.05 && o[5] > 3 ? [o[0], 12.48, o[2], o[3], o[4], 2.18, ...o.slice(6)] : o)) }),
     landmark(api) {
       const pois = [{ ...api.S.target }];
@@ -936,6 +994,7 @@ const FOOT = {
   // ZEELICH-1 item 5
   mineMouth: () => ({ hw: 3.0, hd: 2.0 }), bellFrame: () => ({ r: 1.0 }), boardSign: (o) => ({ hw: (o.w ?? 2.6) / 2 + 0.1, hd: 0.3 }),
   zepMast: () => ({ r: 1.45 }),   // (#17)
+  liftFrame: () => ({ hw: 4.2, hd: 3.1 }),   // (WORLD-167z)
 };
 // how tall each piece stands (for the camera's view: the big ones are kept out of a chosen view's foreground)
 const HGT = { gasHolder: (o) => (o.r ?? 2.6) > 2.2 ? (o.h ?? 5.2) + 1.2 : (o.h ?? 4.2) + 1.2, crane: (o) => o.h ?? 9, mast: (o) => o.h ?? 8, waterTank: () => 3.6, beacon: () => 5.9,
@@ -943,7 +1002,7 @@ const HGT = { gasHolder: (o) => (o.r ?? 2.6) > 2.2 ? (o.h ?? 5.2) + 1.2 : (o.h ?
   weighBeam: () => 4.6, telescope: () => 2.4, stage: () => 2.0, nectarPress: () => 2.6, fountain: () => 3.6, plinth: () => 3.2, netRack: () => 2.3, laundry: () => 2.3,
   colossus: (o) => o.h ?? 28, fallenDome: () => 2.0, hive: () => 1.3, crates: () => 1.3, barrels: () => 0.9, honey: () => 1.0, bench: () => 0.9, planter: () => 1.2,
   boxPlanter: () => 0.8, flowerBed: () => 0.6, bin: () => 1.1, jars: () => 0.8, bottles: () => 1.2, barrier: () => 1.1, brokenCol: (o) => o.h ?? 2.2, warn: () => 2.0,
-  mineMouth: () => 4.4, bellFrame: () => 3.2, boardSign: () => 2.6, zepMast: () => 8.0 };
+  mineMouth: () => 4.4, bellFrame: () => 3.2, boardSign: () => 2.6, zepMast: () => 8.0, liftFrame: () => 11.4 };
 const pieceH = (kind, o = {}) => HGT[kind]?.(o) ?? 1.0;
 const THIN_PIECES = new Set(['lamp', 'cageLamp', 'banner', 'pole', 'signpost', 'flagPole', 'bollard', 'post', 'shuttleBoard', 'skiff', 'warn']);
 const FS = 0.5;   // the plan's grid (m)
@@ -1107,6 +1166,9 @@ function planIsland(name, L, A, debug = false) {
     const V = view(c.sx, c.sz, Math.sin(c.a), Math.cos(c.a)); c.fg = V.fg; c.score -= Math.max(0, V.fg - 0.08) * 14 + V.body * 8;   // (a little clutter is a town's: only more counts)
     if (!best || c.score > best.score) best = c;
   }
+  // (WORLD-167z: where a fix moved what the landing's choice weighs, the shuttle lands where it did: S.w167.pad, the old
+  //  landing's pad and where he stands, when it is still a candidate)
+  { const W = W167 && S.w167?.pad, c = W && cands.find((c) => Math.hypot(c.x - W.x, c.z - W.z) < 0.3 && Math.hypot(c.sx - W.sx, c.sz - W.sz) < 0.3); if (c) best = c; }
   const pad = best ? { x: best.x, z: best.z, toward: best.a } : { x: A.pad.x, z: A.pad.z, toward: A.pad.toward };
   { let s = 0, n = 0; for (let a = -1.7; a <= 1.7; a += 1.7) for (let b = -1.7; b <= 1.7; b += 1.7) { const h = hAt(pad.x + a, pad.z + b); if (h != null) { s += h; n++; } } pad.y = n ? s / n : A.pad.y; }
   const spawn = best ? { x: best.sx, z: best.sz, a: best.a } : null;   // (none: beside the pad, as before)
@@ -1564,6 +1626,7 @@ function buildIsland0(scene, physics, name, L, at) {
   const ox = at.x, oz = at.z;
   const S = STYLE[name] || {}, CY = cloudYOf(S);   // (SKY-9: this island's cloud sea)
   if (S.layout) L = S.layout(L);   // (Celebration: its later state's figure)
+  if (W167 && S.w167?.layout) L = S.w167.layout(L);   // (WORLD-167z: the style's own moves of the original's objects)
   if (S.decks) L = deckLayout(L, S);   // (the Lift Dock: its decks are its ground)
   const A = analyse(L, S), { w, d, cx, cz, gx, gz } = A, H = S.paveFlat ? paveFlat(A, L, S.paveFlat) : A.H;   // (OTRINGAL-37: the street's bumps cut down)
   const plan = planIsland(name, L, A), pad = plan.pad;
@@ -2036,6 +2099,7 @@ function buildIsland0(scene, physics, name, L, at) {
   };
   for (const o of [...A.decor].sort((a, b) => a.y - b.y)) seated.set(o, seat0(o, Math.max(0.2, o.sx), Math.max(0.2, o.sz)));
   const seat = (o) => seated.get(o);
+  const piles167 = [];   // (WORLD-167z: the Platform's piles, tied to each other below)
   for (const o of A.decor) {
     const ex = Math.max(0.2, o.sx), ez = Math.max(0.2, o.sz), y0 = seat(o);
     if (y0 == null) continue;
@@ -2059,7 +2123,7 @@ function buildIsland0(scene, physics, name, L, at) {
     switch (shape) {
       case 'hulk': {   // a big object standing in the clouds by a quay: a moored barge
         const along = ez >= ex, P = new EP.Place(B, o.x, S.hulk ? S.hulk.y : CY + 0.4, o.z, along ? 0 : Math.PI / 2);
-        EP.barge(P, { len: (along ? ez : ex) * 0.95, beam: (along ? ex : ez) * 0.8, h: S.hulk ? S.hulk.h : Math.min(4, o.sy * 0.5) });
+        EP.barge(P, { len: (along ? ez : ex) * 0.95, beam: (along ? ex : ez) * 0.8, h: S.hulk ? S.hulk.h : W167 && S.w167?.hulkH ? Math.min(S.w167.hulkH, o.sy * 0.7) : Math.min(4, o.sy * 0.5) });
         for (const c of P.cols) col(c);
         break;
       }
@@ -2269,6 +2333,70 @@ function buildIsland0(scene, physics, name, L, at) {
         col({ type: 'box', x: o.x, z: o.z, hw: ex / 2, hd: ez / 2, top, bottom: top - t - 0.05 });
         break;
       }
+      // ---- WORLD-167z (world167.js) ----
+      case 'obench': {   // Otringal: the original's stone bench (body 22, the seat) with the planter trough behind it (21, its back)
+        // (both were drawn as tilted brown rocks: the plaza's two before the fountain read as a lump. Level on the seat's
+        //  ground: two stone ends and a stone middle, a plank seat (one plank newer than the others, twelve years on), the
+        //  trough a waist-high stone box with a tiled band toward the seat, its earth planted)
+        rocks[o.body % 3].push({ ...o, cut: true });   // (the rocks' colour stream as before)
+        const mate = (b) => A.decor.find((d) => d !== o && d.body === b && Math.hypot(d.x - o.x, d.z - o.z) < 1.2);
+        if (o.body === 21 && mate(22)) break;   // (drawn with its seat)
+        const back = o.body === 22 ? mate(21) : o, seatO = o.body === 22 ? o : null;
+        const u = back && seatO ? [Math.sign(Math.round((seatO.x - back.x) * 10)), Math.sign(Math.round((seatO.z - back.z) * 10))] : ex > ez ? [0, 1] : [1, 0];
+        const P = new EP.Place(B, o.x, y0, o.z, Math.atan2(u[0], u[1])), len = Math.max(ex, ez), Lh = len / 2;
+        if (seatO) {
+          for (const s of [-1, 1]) P.add(cached('o167end', () => bbox(0.32, 0.42, 0.6, 0.03, 1.8)), stoneM, s * (Lh - 0.16), 0.21, 0);
+          P.add(cached('o167mid', () => bbox(0.2, 0.38, 0.46, 0.02, 1.8)), stoneM, 0, 0.19, 0);
+          for (let k = 0; k < 4; k++) P.add(cached('o167plank' + len.toFixed(2), () => bbox(len - 0.12, 0.07, 0.13, 0.015, 1)), k === 2 ? EP.EM.wood() : plankM, 0, 0.455, -0.21 + k * 0.14);
+          col({ type: 'box', x: o.x, z: o.z, hw: ex / 2, hd: ez / 2, top: y0 + 0.49 });
+        }
+        if (back) {
+          const bx = back.x, bz = back.z, D = u[0] ? Math.max(0.2, back.sx) : Math.max(0.2, back.sz), lz = seatO ? -Math.hypot(bx - o.x, bz - o.z) : 0, lo = Math.min(y0, gy(bx, bz) ?? y0);
+          const hb = 0.78 - (lo - y0) + 0.15;
+          P.add(bbox(len, hb, D - 0.1, 0.04, 1.8), stoneM, 0, 0.78 - hb / 2, lz);
+          P.add(cached('o167band' + len.toFixed(2), () => bbox(len - 0.3, 0.14, 0.02, 0.005, 1)), EP.archTiles(), 0, 0.6, lz + (D - 0.1) / 2 + 0.011);
+          P.add(cached('o167soil' + len.toFixed(2), () => bbox(len - 0.2, 0.06, 0.6, 0.01, 1)), pm('#5a4232', 0.95), 0, 0.79, lz);
+          for (const s of [-1, 1]) {
+            P.add(cached('o167rim' + len.toFixed(2), () => bbox(len + 0.04, 0.08, 0.13, 0.02, 1.8)), stoneM, 0, 0.82, lz + s * ((D - 0.1) / 2 - 0.05));
+            P.add(cached('o167rimx' + D.toFixed(2), () => bbox(0.13, 0.08, D - 0.1, 0.02, 1.8)), stoneM, s * (Lh - 0.05), 0.82, lz);
+          }
+          [-Lh * 0.62, 0, Lh * 0.62].forEach((x, i) => P.add(cached('o167tuft', () => new THREE.SphereGeometry(1, 10, 7)), pm(i === 1 ? '#6f9a52' : '#5a8a4a', 0.9), x, 0.92, lz, 0, i, 0, 0.46, 0.3, 0.3));
+          const [cx, cz] = P.pt(0, lz);
+          col({ type: 'box', x: cx, z: cz, hw: u[0] ? D / 2 : Lh, hd: u[0] ? Lh : D / 2, top: y0 + 0.86, noStand: true });
+        }
+        break;
+      }
+      case 'pdrum': {   // Otringal's high town: the original's round palace drums (37, 42), 8.15 m: plastered, a tiled foot, a
+        // string course, small arched windows in two rows, a cornice and a domed cap in the town's colours; on a stone
+        // plinth down to the lowest ground round it (the court's paving is stepped)
+        if (A.decor.some((d) => d !== o && d.shape === 'house' && Math.abs(o.x - d.x) < d.sx / 2 && Math.abs(o.z - d.z) < d.sz / 2)) break;   // (inside the clinic's hall: the hall is its drum)
+        const lk = look(o), rr = Math.min(ex, ez) / 2, H0 = o.sy * 0.7;
+        let lo = y0; for (let q = 0; q < 8; q++) { const a = (q / 8) * Math.PI * 2, g = gy(o.x + Math.sin(a) * (rr + 0.2), o.z + Math.cos(a) * (rr + 0.2)); if (g != null) lo = Math.min(lo, g); }
+        const pb = y0 + 0.4 - lo + 0.15;
+        B.add(cyl(rr + 0.12, rr + 0.18, pb, 16, 1.8), stoneM, o.x, lo - 0.15 + pb / 2, o.z);
+        B.add(cyl(rr, rr, H0 - 0.4, 16, 2.2), lk.wall, o.x, y0 + 0.4 + (H0 - 0.4) / 2, o.z);
+        B.add(cyl(rr + 0.015, rr + 0.015, 0.5, 16, 1, true), EP.archTiles(), o.x, y0 + 0.7, o.z);
+        B.add(cyl(rr + 0.07, rr + 0.07, 0.14, 16, 1.8), stoneM, o.x, y0 + H0 * 0.52, o.z);
+        B.add(cyl(rr + 0.18, rr + 0.08, 0.26, 16, 1.8), stoneM, o.x, y0 + H0 + 0.1, o.z);
+        EP.domeStack(new EP.Place(B, o.x, y0, o.z, 0), { base: H0 + 0.23, h: o.sy, R: rr * 0.9, domeM: lk.domeM, drum: false });
+        const tw = { x: 0, y: 0, w: 0.42, h: 0.9, horse: true }, tfr = cached('isle-pdfr' + lk.trim, () => tint(frameGeo(tw, 0.08, 0.05), lk.trim));
+        for (let q = 0; q < 8; q++) {
+          const a = (q / 8) * Math.PI * 2 + (q % 2 ? 0 : Math.PI / 8), y = y0 + (q % 2 ? H0 * 0.66 : H0 * 0.26);
+          B.add(fillGeo(tw, 0.02, 0), EP.windowM(), o.x + Math.sin(a) * (rr + 0.02), y, o.z + Math.cos(a) * (rr + 0.02), 0, a);
+          B.add(tfr, EP.EM.vc(), o.x + Math.sin(a) * (rr + 0.01), y, o.z + Math.cos(a) * (rr + 0.01), 0, a);
+        }
+        col({ type: 'cyl', x: o.x, z: o.z, r: rr + 0.1, top, noStand: true });
+        break;
+      }
+      case 'pile': {   // the Platform's piles in the gas off the west shore (the original's posts at its sea's level): weathered
+        // timber driven down into the gas, an iron band and cap, roped to each other (below); out of reach, no collider
+        const bot = CY - 1.5, tp = o.y + o.sy, h = tp - bot, r = 0.15 + 0.03 * (o.body % 3);
+        B.add(cyl(r * 0.9, r, h, 8, 1.2), plankM, o.x, bot + h / 2, o.z);
+        B.add(cyl(r + 0.035, r + 0.035, 0.14, 8, 1), EP.EM.rust(), o.x, tp - 0.4, o.z);
+        B.add(cyl(r * 0.95 + 0.03, r * 0.95, 0.1, 8, 1), EP.EM.rust(), o.x, tp + 0.03, o.z);
+        piles167.push(o);
+        break;
+      }
       case 'spire': {
         const rr = Math.max(0.25, Math.min(ex, ez) * (S.spireK?.(o) ?? 0.45));
         B.add(spireGeo, pick(o, walls), o.x, y0, o.z, 0, 0, 0, rr * 2, o.sy, rr * 2);
@@ -2380,6 +2508,9 @@ function buildIsland0(scene, physics, name, L, at) {
     }
   }
   placeTag(null);
+  // (WORLD-167z: each pile roped to its nearest, a mooring line sagging between their heads)
+  { const tied = new Set(); for (const a of piles167) { let b = null, bd = 3.2; for (const c of piles167) { const d = Math.hypot(a.x - c.x, a.z - c.z); if (c !== a && d < bd) { b = c; bd = d; } }
+    const k = b && [piles167.indexOf(a), piles167.indexOf(b)].sort().join(); if (b && !tied.has(k)) { tied.add(k); EP.hangingLine(B, [a.x, a.y + a.sy - 0.45, a.z], [b.x, b.y + b.sy - 0.45, b.z], { kind: 'plain', sag: 0.35 }); } } }
   // ISLES-BAR (S.flights): a flight of dressed steps up a bank too steep to walk, from a (its foot, local x, z) to b (its
   // head), w m wide: risers of at most 0.24 m; each step's collider runs back under the higher ones to the head (no seam;
   // the height under his feet decides, as on the decks' stairs and KNARTAS-LEDGE's door steps). Where the bank's own
@@ -2436,7 +2567,8 @@ function buildIsland0(scene, physics, name, L, at) {
     shuttleBoard: (P) => EP.shuttleBoard(P, { title: 'ESMER SHUTTLE · DEPARTURES', lines: ['zeelich', ...ISLES].map((n) => BOARD_NAME[n]) }),
     weighBeam: EP.weighBeam, cloudCatcher: EP.cloudCatcher, nectarPress: EP.nectarPress, ruinedTower: EP.ruinedTower, telescope: EP.telescope,
     brokenCol: EP.brokenCol, fallenDome: EP.fallenDome, liftTower: EP.liftTower,
-    mineMouth: EP.mineMouth, bellFrame: EP.bellFrame, boardSign: EP.boardSign,   // (ZEELICH-1 item 5)
+    mineMouth: W167 ? (P) => EP.mineAdit(EP.mineMouth(P)) : EP.mineMouth, bellFrame: EP.bellFrame, boardSign: EP.boardSign,   // (ZEELICH-1 item 5; WORLD-167z: the mine's old drift on its north face)
+    liftFrame: EP.liftFrame,   // (WORLD-167z: the Lift Dock's steel legs)
     // (#17: the mooring mast and the moored zeppelin, franco.js; two mooring lines from the gondola down to the quay)
     zepMast: (P) => {
       const z = zeppelinMast(P, { mats: { stone: stoneM, wood: plankM, brass, vc: EP.EM.vc() } });
