@@ -32,7 +32,9 @@ export const P163 = {
   deck: [11.5, 16.25], fdeck: [53.5, 15.95], callS: [13.6, 16.3], callF: [55.2, 15.8], bell: [9.3, 15.9],
   box: [26.6, 16.25], gantry: [30.6, 14.5], lintel: [35.4, 14.5], lip: [37.5, 14.5], trestleEnd: [49.5, 14.5],
   ladderTop: [36.6, 17.5], ladderFoot: [38.9, 17.5], kiosk: [32.2, 5.0],
-  board: [51.5, 16.95], wheel: [51.5, 21.5], jar: [51.5, 27.5], door: [51.5, 33.15], wheel2: [46.5, 31.2], jar2: [56.0, 22.0], arches: [44.5, 51.5, 56.0],
+  // (three narrow arches against the floor's west wall, which faces the play camera; the row east to west along row 33: the
+  //  wheel, the jar, the middle arch with the door; the decoys: a jar before the north arch, a wheel before the south one)
+  board: [51.5, 16.95], wheel: [52.0, 33.3], jar: [45.0, 33.3], door: [39.0, 33.3], wheel2: [41.0, 35.7], jar2: [41.0, 30.9], arches: [30.9, 33.3, 35.7],
   hatch: [56.6, 31.2],
   post: [36.2, 46.7], A: [42.45, 48.4], B: [42.45, 53.1], pipe: [42.72, 50.75], arch: [41.0, 44.5], holdAt: [42.55, 45.35],
   model: [24.6, 2.9], modelLever: [26.5, 3.5], relief: [18.5, 2.3],
@@ -339,30 +341,38 @@ export function down163({ B, T, k, R, pieces }) {
     out.frame = { g: fr, ...W(P.board[0] + 1.1, P.board[1] + 0.6), y: yLow, quarter: 0, set(q) { this.quarter = q; fr.rotation.z = -q * Math.PI / 2; } };
     out.board = { ...W(P.board[0], P.board[1] + 0.9), y: yLow };
     T.lamp(P.board[0], P.board[1] + 1.0, '#ffd8a0');
-    // the wheel (the tours' turnstile wheel, off its post), the jar, and the arches in the south block's face
+    // the wheel (the tours' turnstile wheel, off its post), the jar, and the arches against the west wall
     const wheel = (c) => k.at(X(c[0]), yLow, Z(c[1]), 0.2, () => { k.add(torus(0.75, 0.09, 8, 24), MAT.wood('dark'), 0, 0.85, 0); for (let n = 0; n < 6; n++) k.add(cyl(0.04, 0.04, 1.5, 6), MAT.wood('dark'), 0, 0.85, 0, 0, { rz: n * Math.PI / 6 }); k.add(cyl(0.12, 0.12, 0.2, 10), MAT.iron(), 0, 0.85, 0, 0, { rx: Math.PI / 2 }); k.add(rbox(0.3, 0.12, 0.5, 0.02), MAT.stone('grey', 1), 0, 0.06, 0); });
     const jarAt = (c, s = 1) => k.at(X(c[0]), yLow, Z(c[1]), 0, () => k.add(lathe([[0.001, 0], [0.3, 0.02], [0.55, 0.5], [0.6, 0.95], [0.45, 1.4], [0.22, 1.6], [0.2, 1.75], [0.3, 1.82], [0.001, 1.82]].map(([a, b]) => [a * s, b * s]), 16), MAT.flat('#c87a4a', 0.75), 0, 0, 0));
     wheel(P.wheel); wheel(P.wheel2); jarAt(P.jar); jarAt(P.jar2, 0.85);
     B.ccol(X(P.wheel[0]), Z(P.wheel[1]), 0.3, yLow + 1.6, { noStand: true }); B.ccol(X(P.wheel2[0]), Z(P.wheel2[1]), 0.3, yLow + 1.6, { noStand: true });
     B.ccol(X(P.jar[0]), Z(P.jar[1]), 0.6, yLow + 1.8, { noStand: true }); B.ccol(X(P.jar2[0]), Z(P.jar2[1]), 0.5, yLow + 1.6, { noStand: true });
-    for (const i of P.arches) T.portal(i, 33.95, 0, 1.6, 2.2, yLow);
+    // the three arches: thin stone frames on the west wall's face, each filled with a panel painted the stone's colour (the
+    // tour's blind arches); the middle one's panel is the door, iron under the paint
+    const AW = 1.0, AH = 2.1, paint = MAT.plates('#8a7a64', 1), hole = MAT.flat('#07060a'), frame = MAT.stone('grey', 1);
+    for (const j of P.arches) k.at(X(P.door[0]), yLow, Z(j), Math.PI / 2, () => {
+      for (const s of [-1, 1]) k.add(rbox(0.28, AH + 0.15, 0.3, 0.03), frame, s * (AW / 2 + 0.14), (AH + 0.15) / 2, 0.15);
+      k.add(rbox(AW + 0.8, 0.32, 0.36, 0.04), frame, 0, AH + 0.31, 0.17); k.add(rbox(AW, 0.05, 0.3, 0.01), frame, 0, 0.025, 0.15);
+      k.add(plane(AW, AH), hole, 0, AH / 2, 0.02);
+      if (j !== P.door[1]) k.add(rbox(AW - 0.04, AH - 0.04, 0.06, 0.01), paint, 0, AH / 2, 0.1);
+    });
     // the service door in the middle arch (behind the jar): an iron door, painted over the stone's colour
-    const dz = Z(33.95) - 0.12, door = k.pivot(X(P.door[0]), yLow, dz, 0);
-    { const m = new THREE.Mesh(rbox(1.5, 2.1, 0.08, 0.02), MAT.plates('#8a7a64', 1)); m.position.y = 1.05; door.add(m); const h = new THREE.Mesh(rbox(0.06, 0.24, 0.06, 0.01), MAT.iron()); h.position.set(0.5, 1.0, 0.06); door.add(h); const pl = new THREE.Mesh(plane(0.6, 0.16), plate2('SERVICE', '#5a5c64', '#e8e2d0', 192, 52)); pl.position.set(0, 1.75, 0.045); door.add(pl); }
-    const sExit = { ...W(P.door[0], 33.55), r: 0.75, y: yLow, room: 'bu_cata' };
-    const sPlug = B.col(X(P.door[0]), dz, 0.8, 0.12, yLow + 2.2, { noStand: true });
-    out.service = { ...W(P.door[0], P.door[1] - 0.6), y: yLow, open: false, door,
-      setOpen(b) { this.open = !!b; door.rotation.y = b ? -1.3 : 0; door.position.x = X(P.door[0]) + (b ? -0.72 : 0); door.position.z = dz + (b ? 0.55 : 0); sPlug.enabled = !b; const i = R.exits.indexOf(sExit); if (b && i < 0) R.exits.push(sExit); else if (!b && i >= 0) R.exits.splice(i, 1); } };
+    const dx = X(P.door[0]) + 0.1, dz = Z(P.door[1]), door = k.pivot(dx, yLow, dz, Math.PI / 2);
+    { const m = new THREE.Mesh(rbox(AW - 0.04, AH - 0.04, 0.06, 0.01), paint); m.position.y = AH / 2; door.add(m); const pl = new THREE.Mesh(plane(0.6, 0.16), plate2('SERVICE', '#5a5c64', '#e8e2d0', 192, 52)); pl.position.set(0, 1.6, -0.035); pl.rotation.y = Math.PI; door.add(pl); }   // (its plate on the inside: the paint hid it)
+    const sExit = { ...W(P.door[0] + 0.45, P.door[1]), r: 0.7, y: yLow, room: 'bu_cata' };
+    const sPlug = B.col(dx + 0.1, dz, 0.15, 0.55, yLow + 2.2, { noStand: true });
+    out.service = { ...W(P.door[0] + 1.2, P.door[1]), y: yLow, open: false, door,
+      setOpen(b) { this.open = !!b; door.rotation.y = Math.PI / 2 - (b ? 1.3 : 0); door.position.x = dx + (b ? 0.48 : 0); door.position.z = dz + (b ? 0.37 : 0); sPlug.enabled = !b; const i = R.exits.indexOf(sExit); if (b && i < 0) R.exits.push(sExit); else if (!b && i >= 0) R.exits.splice(i, 1); } };
     out.service.setOpen(false);
-    R.entries.bu_cata = T.spot(P.door[0], 32.0, Math.PI);
-    T.lamp(P.door[0], 31.8, '#ffb070');
+    R.entries.bu_cata = T.spot(P.door[0] + 2.2, P.door[1], Math.PI / 2);
+    T.lamp(P.door[0] + 1.6, 32.1, '#ffb070');
     // the hatch of the Project's ladder down to the catacombs (bolted below until opened from there)
     const hc = P.hatch, hatch = k.pivot(X(hc[0]), yLow + 0.02, Z(hc[1]), 0);
     { const m = new THREE.Mesh(rbox(1.1, 0.06, 1.1, 0.01), MAT.planks('dark')); hatch.add(m); const r = new THREE.Mesh(torus(0.1, 0.02, 4, 10), MAT.iron()); r.rotation.x = Math.PI / 2; r.position.y = 0.05; hatch.add(r); }
     k.add(rbox(1.3, 0.05, 1.3, 0.01), MAT.flat('#07060a'), X(hc[0]), yLow + 0.005, Z(hc[1]));
     out.hatch = { ...world(hc), y: yLow, open: false, g: hatch, setOpen(b) { this.open = !!b; hatch.rotation.x = b ? -1.7 : 0; hatch.position.z = Z(hc[1]) + (b ? -0.55 : 0); hatch.position.y = yLow + (b ? 0.55 : 0.02); } };
     out.hatch.stand = T.spot(hc[0], hc[1] - 1.4, Math.PI);   // (where he comes up: story/temple163.js climbs it)
-    out.dust.push({ ...world([P.jar[0], 30]), y: yLow + 4.0 }, { ...world([P.wheel[0], 21]), y: yLow + 4.5 });
+    out.dust.push({ ...world([P.jar[0] - 1.5, P.jar[1]]), y: yLow + 4.0 }, { ...world([P.wheel[0], 21]), y: yLow + 4.5 });
   }
   // ---- ו the snakes' court: the guardian's crack, the buttresses, the pipe and its ring, the cracked arch
   const yC = Y(P.post[0], P.post[1]);

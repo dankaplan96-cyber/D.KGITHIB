@@ -594,7 +594,7 @@ export class Temple163 extends ChapterBase {
       // the route board's ticket; the service door and the other arches
       near(T.frame, 1.6, { kind: 't163', what: 'frame', label: 't163_p_frame' });
       if (!T.service.open) near(T.service, 1.5, { kind: 't163', what: 'door', label: 't163_p_door' });
-      for (const i of [P163.arches[0], P163.arches[2]]) { const w = cellWorld('butemple', i, 33.3); near({ ...w, y: T.service.y }, 1.3, { kind: 't163', what: 'arch', label: 't163_p_door' }); }
+      for (const j of [P163.arches[0], P163.arches[2]]) { const w = cellWorld('butemple', P163.door[0] + 1.2, j); near({ ...w, y: T.service.y }, 1.3, { kind: 't163', what: 'arch', label: 't163_p_door' }); }
       // the hatch down to the catacombs
       near(T.hatch, 1.2, { kind: 't163', what: 'hatch', label: T.hatch.open ? 't163_p_climbdown' : 't163_p_hatch' });
       // the model's lever; the relief (dig.js's own prompt is off while the switch is on)
