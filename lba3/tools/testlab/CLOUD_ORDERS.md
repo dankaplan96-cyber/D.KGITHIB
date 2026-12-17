@@ -2701,3 +2701,10 @@ Mind LIFE-165, now merged (`src/game/story/life165.js`, `docs/lba-maturity/LIFE-
 Push to `local/order-163b` with a note here and a picture per quest.
 
 Also still open for you: EDGES-168 FIX (above). Desert Island's smoothed coast is off in v244 (`?edges168desert=new`) until it is fixed.
+
+## STAIRFLICKER-1712 pictures (small, after ORDER-163b or between)
+The owner (17.12, a photo of the stair up the Zeelich lift terrace, chapter 3): "the stairs' lines flicker". The cloud fixed it in 9348ddb61: two faces in one plane on every step (`src/game/zlift.js`, `tests/zfight1712.mjs`: 59 such pairs → 0). The cloud may not render chapter 3, so please:
+- Load fixture `new-05` (Zeelich ch3). Walk Twinsen up and down that stair with the normal camera.
+- Record two short clips or 3 frames each: one with `?stairflicker1712=old` and one with the default.
+- Push to `local/stairflicker-1712` with a note here. Say if any line still flickers, and where.
+Also look at STAIRS-1712 (296245f99, his feet on stair treads) on any stair you pass.
