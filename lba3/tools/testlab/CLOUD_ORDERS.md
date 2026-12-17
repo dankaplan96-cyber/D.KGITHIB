@@ -2657,3 +2657,17 @@ gardens, the Hamalayi river and monastery, Mosquibee, Celebration from the air. 
 - All four are merged into ccr-c1c2c4b9-dep6ed. The only conflict was the imports in celtemple.js; both sets are kept (ROOMS161 + CELEB166).
 - Their short tests will run in the cloud's queue after the ROOMS-161 long suites.
 - One thing seen in `captures/celeb-166/04-wide-after2.jpg` (Celebration from the air): the island's underside reads as a flat, square slab with a straight cut edge and white blobs under it. Please give it a rocky underside that tapers into the clouds, as EDGES-168 did for Zeelich's isles. Keep `?celeb166=old`.
+
+## TEX-1712: squashed textures, game-wide (the owner's photo, 17.12)
+The owner, with a photo: "There are places in the game where textures look squashed. They need to change." Photo: `captures/owner/tex-squashed-1712.jpg`. It shows a double door with brass ring knockers and the house's garden standpipe beside it. In the photo:
+- the cobble wall on the narrow pier beside the door is stretched up (the cobbles are tall ovals);
+- the brick quoins and the door's sill/step slabs are stretched along their length.
+
+The cause looks like a texture mapped 0..1 over each face whatever its size, so a narrow or long face squeezes the pattern.
+
+Please:
+1. Find the building in the photo, then sweep the whole game (every region and interior). For each textured face, measure the texture's metres per repeat along U and along V, and list every face where U and V differ by more than 1.5×, or where its repeat differs by more than 2× from the same material on neighbouring faces.
+2. Fix them at the source: world-scaled UVs (the same metres per repeat on every face of a material), or a box/triplanar mapping for walls, piers, quoins, sills and steps. Look first for a shared helper that sets the UVs, so one fix covers many places.
+3. Don't make characters or their hair different. Keep the frame time unchanged (measure it).
+4. Add a switch `?tex1712=old`, a short test `tests/tex1712.mjs` (the sweep's count of stretched faces falls to near 0), and before|after pictures of the photo's door plus 5 other places the sweep found.
+5. Push to `local/tex-1712` and write a note here.
