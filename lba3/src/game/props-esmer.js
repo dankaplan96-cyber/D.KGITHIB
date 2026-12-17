@@ -1154,6 +1154,57 @@ export function mineMouth(P) {
   P.box(0, -1.4 + Z, 2.9, 1.9, 4.2); P.box(0, 2.6 + Z, 0.55, 0.75, 1.0); P.r = 3.0;
   return P;
 }
+// WORLD-167z (world167.js): the mine's other face, in the mineMouth's own frame (its -x side; on the Platform the north,
+// where one arrives from the lift): the old drift beside the main mouth, timbered and boarded up after twelve years (one
+// board newer than the rest), its lantern still lit, a stub of its rails; a vent pipe out of the mound's top
+export function mineAdit(P) {
+  const rock = tm('rock', { color: '#5a4a44', rough: 0.95 }), timber = tm('planks', { color: '#8a6040' }), fresh = tm('planks', { color: '#c49a68' });
+  const X = -3.05, Zc = 0.35;
+  P.add(cached('emound', () => new THREE.SphereGeometry(1, 12, 9)), rock, X + 0.55, 1.05, Zc, 0, 0, 0, 0.85, 1.55, 1.55);
+  P.add(cached('eaditrock2', () => new THREE.SphereGeometry(1, 10, 8)), rock, X + 0.5, 2.6, Zc - 0.4, 0, 0, 0, 0.8, 0.7, 1.1);
+  P.add(cached('eadithole', () => bbox(0.1, 1.9, 1.4, 0.02, 1)), EM.dark(), X - 0.25, 0.95, Zc);
+  for (const s of [-1, 1]) P.add(cached('eaditpost', () => bbox(0.26, 2.25, 0.26, 0.03, 1)), timber, X - 0.32, 1.12, Zc + s * 0.83);
+  P.add(cached('eaditlintel', () => bbox(0.34, 0.3, 2.06, 0.03, 1)), timber, X - 0.32, 2.36, Zc);
+  [0.45, 0.9, 1.35, 1.8].forEach((y, i) => P.add(cached('eaditboard', () => bbox(0.06, 0.24, 1.78, 0.01, 1)), i === 2 ? fresh : timber, X - 0.46, y, Zc, (i % 2 ? 0.04 : -0.05), 0, 0));
+  // (the lantern on a bracket by the drift; the rails' stub out of it, two sleepers)
+  P.add(cached('eaditbracket', () => compose([[bbox(0.06, 0.06, 0.4, 0.01), 0, 0, 0.2], [cyl(0.015, 0.015, 0.3, 4), 0, -0.15, 0.38]])), EM.rust(), X - 0.42, 2.15, Zc + 1.0);
+  P.add(cached('eminelampg', () => new THREE.SphereGeometry(0.16, 10, 8)), EM.glow(), X - 0.42, 1.86, Zc + 1.38);
+  for (const s of [-0.45, 0.45]) P.add(cached('eaditrail', () => bbox(1.3, 0.08, 0.06, 0.01)), EM.rust(), X - 0.95, 0.12, Zc + s);
+  for (const dx of [-0.6, -1.25]) P.add(cached('eslpr2', () => bbox(0.18, 0.08, 1.3, 0.01)), timber, X + dx, 0.04, Zc);
+  P.add(cached('eaditvent', () => compose([[cyl(0.12, 0.12, 1.5, 8), 0, 0.75, 0], [cyl(0.24, 0.18, 0.14, 8), 0, 1.55, 0]])), EM.rust(), 0.4, 3.85, -0.6);
+  P.box(X + 0.1, Zc, 0.5, 1.0, 2.5);
+  return P;
+}
+// WORLD-167z: the original Lift Dock's two steel lift legs (bodies 4 and 5: 1.35 × 11.33 × 7.64 m, from the upper deck)
+// and their girders, round our lift tower: each leg two riveted I-columns with ties and cross-bracing above head
+// height, a girder at the original's 10.42 m across the front, the headers the winch house sits on. Twelve years on:
+// rusted, two plates patched on, one brace replaced by a timber. Centre between the legs; legs at x = ±hw, columns at z = ±hd
+export function liftFrame(P, { hw = 3.82, hd = 2.65, h = 11.33, mid = 3.68 } = {}) {
+  const steel = EM.rust(), plate = EM.metal(), timber = EM.wood();
+  const colG = cached('eliftcol' + h, () => compose([[bbox(0.34, h, 0.06, 0.01, 1), 0, h / 2, -0.15], [bbox(0.34, h, 0.06, 0.01, 1), 0, h / 2, 0.15], [bbox(0.06, h, 0.3, 0.01, 1), 0, h / 2, 0]]));
+  for (const x of [-hw, hw]) for (const z of [-hd, hd]) {
+    P.add(colG, steel, x, 0, z);
+    P.add(cached('eliftbase', () => bbox(0.62, 0.08, 0.62, 0.01, 1)), plate, x, 0.04, z);
+    P.cyl(x, z, 0.3, h);
+  }
+  const ys = [2.4, 5.3, 8.2, h - 0.45];
+  for (const x of [-hw, hw]) {
+    for (const y of ys) P.add(cached('eliftie' + hd, () => bbox(0.16, 0.2, 2 * hd, 0.01, 1)), steel, x, y, 0);
+    for (let i = 0; i < ys.length - 1; i++) {
+      const dy = ys[i + 1] - ys[i], len = Math.hypot(2 * hd, dy), a = Math.atan2(dy, 2 * hd);
+      for (const s of [-1, 1]) {
+        const old = x < 0 && i === 1 && s === 1;   // (the brace replaced by a timber)
+        P.add(cached('elifbrace' + len.toFixed(2) + old, () => bbox(old ? 0.14 : 0.08, old ? 0.16 : 0.1, len, 0.01, 1)), old ? timber : steel, x, (ys[i] + ys[i + 1]) / 2, 0, s * a, 0, 0);
+      }
+    }
+  }
+  P.add(cached('eliftmid' + hw, () => bbox(2 * hw + 0.34, 0.5, 0.24, 0.01, 1)), steel, 0, mid, hd);
+  for (const z of [-hd, hd]) P.add(cached('elifthead' + hw, () => bbox(2 * hw + 0.4, 0.45, 0.26, 0.01, 1)), steel, 0, h - 0.225, z);
+  for (const x of [-hw, hw]) P.add(cached('eliftheadx' + hd, () => bbox(0.26, 0.45, 2 * hd, 0.01, 1)), steel, x, h - 0.225, 0);
+  for (const [x, y, z] of [[hw, 4.1, -hd - 0.18], [-hw, 7.0, hd + 0.18], [0.9, mid, hd + 0.13]]) P.add(cached('eliftpatch', () => bbox(0.42, 0.42, 0.02, 0.005, 1)), plate, x, y, z);
+  P.r = hw + 0.5;
+  return P;
+}
 // the chapel's bell: a timber frame with a little roof and a bronze bell, set before the chapel's door
 export function bellFrame(P) {
   // (PROPS-613: ORDER-133's frame: posts on stone feet, knee braces, a plank gable roof, the bell on its headstock, its rope)
