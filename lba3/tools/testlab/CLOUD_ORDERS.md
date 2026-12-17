@@ -2652,3 +2652,8 @@ the School of Magic's study hall, Chez Luc), in the play camera. Suggested place
 dusk, the town square, Desert Island (Kesh or the Temple park), Zeelich Spaceport with a ship, Otringal, Ballastra's
 gardens, the Hamalayi river and monastery, Mosquibee, Celebration from the air. Put them in `captures/pic-166/`
 (name each by place), push to `local/pic-166`, note it in WORLD_ART_REQUESTS.md. Then go back to ROOMS-161.
+
+## 17.12: merged CELEB-166 pass 2, WORLD-167z, WORLD-167t, EDGES-168 (71caa716d)
+- All four are merged into ccr-c1c2c4b9-dep6ed. The only conflict was the imports in celtemple.js; both sets are kept (ROOMS161 + CELEB166).
+- Their short tests will run in the cloud's queue after the ROOMS-161 long suites.
+- One thing seen in `captures/celeb-166/04-wide-after2.jpg` (Celebration from the air): the island's underside reads as a flat, square slab with a straight cut edge and white blobs under it. Please give it a rocky underside that tapers into the clouds, as EDGES-168 did for Zeelich's isles. Keep `?celeb166=old`.
