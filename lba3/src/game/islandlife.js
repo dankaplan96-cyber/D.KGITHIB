@@ -32,7 +32,7 @@ import { Walkers } from './walkers.js';
 import { WATER_FLOOR } from '../engine/physics.js';
 import { otrHotelDoors, otrHotelExit } from './otrhotel.js';
 import { ROOMS161 } from './rooms161.js';
-import { HOTEL161_LIFE, relayRoom } from './rooms161i.js';   // (ROOMS-161i: the rooms at LBA2's size)
+import { HOTEL161_LIFE, BAR161_LIFE, relayRoom } from './rooms161i.js';   // (ROOMS-161i: the rooms at LBA2's size)
 import { otrBarDoors } from './otrbar.js';
 import { Kit, MAT, rbox, cyl } from './props.js';
 
@@ -365,7 +365,7 @@ export const OTRHOTEL_ROOM = {
     ] },
   ],
 };
-if (ROOMS161) relayRoom(OTRHOTEL_ROOM, HOTEL161_LIFE);   // (ROOMS-161i: the lobby's floors and stops at its new size)
+if (ROOMS161) { relayRoom(OTRHOTEL_ROOM, HOTEL161_LIFE); relayRoom(OTRBAR_ROOM, BAR161_LIFE); }   // (ROOMS-161i: the rooms' floors and stops at their new size)
 export const ISLE_ROOM_IDS =['ot_keep', 'ot_boss', 'ot_clerk', 'ot_guest'];
 
 // ================================================================== the islands' things (built once with the island)

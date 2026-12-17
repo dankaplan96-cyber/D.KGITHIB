@@ -10,8 +10,10 @@ own kit and pieces (handed over by its file). The owner's rule of 17.12: each si
 `?rooms161=old` (ORDER-161's one switch) gives every room here back exactly as it was.
 
 Hooks in shared files (a line or two each): `otrhotel.js` buildOtrHotelRoom (hands over its tier lamp, armchair, deck
-chair and coin machine); `islandlife.js` (OTRHOTEL_ROOM's floors and its people's stops moved with the plan,
-`relayRoom`); `story/npcs179.js` hotelChair (reads `HOTEL.deckChair`, the old spot as before when it is not set).
+chair and coin machine); `otrbar.js` buildOtrBarRoom (hands over its booth, bar table, slot machine, plant, aquarium,
+sign and the back door's line); `islandlife.js` (OTRHOTEL_ROOM's and OTRBAR_ROOM's floors and their people's stops
+moved with the plan, `relayRoom`); `story/npcs179.js` hotelChair (reads `HOTEL.deckChair`, the old spot as before when
+it is not set).
 
 Pictures: RTX 4060 (renderer string read in the page: `ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 ... Direct3D11)`), High,
 1920x1080, a new game (`?nocine`), the page served from this worktree. Per room in `captures/rooms-161/<room>/`:
@@ -62,3 +64,40 @@ runs only those rooms.
   chair (`HOTEL.deckChair`, the front one); the door's place outside.
 - Weak: the palms are the small leafy pot plant on a brass urn (not tall palms); the plaza door is a dark opening with
   daylight, as the old one; the lounge's lamp blocks are the old room's.
+
+## otrbar: Kingo's harbour bar (LBA2 scene 136)
+
+| | ours before | ours now | LBA2 S136 (wall to wall) |
+|---|---|---|---|
+| box | 20.0 x 14.0 m | 29.0 x 28.4 m | 32.1 x 31.3 m |
+| sides against LBA2 | 62 % x 45 % | 90 % x 91 % | |
+| floor | 280 m² | 824 m² (raised floor 87 m², stage 80 m²) | |
+| height | 5.6 m, raised floor 0.6 m, stage 0.9 m | 6.4 m, raised floor 0.6 m, stage 0.9 m | |
+
+- Size: pass. 29.0 x 28.4 m, 90 % and 91 % of S136's sides (the owner's 90–100 %; kept at the low end so the floor,
+  already near three times the old, does not go thin).
+- Not empty: pass. The raised floor: five booths with tables behind turned balusters, two slot machines along the left
+  wall (a third below it). The middle: seven booths with tables in two rows, the aquarium between plants. The front
+  right: six round tables with three chairs each and a bottle on each (the harbour's crews). The L bar: green top,
+  urns and bottles, six stools; behind the keeper a back counter with cupboard doors and urns, three shelves of bottles
+  and the slate of the night's drinks. The stage: boards, footlights, the two orange curtains in their frame, a plum
+  velvet backcloth with a gold fringe, the winch high on the frame. Globe lamps on brass brackets, the bar's name, a
+  band of clouds over the dado (as the old room), four windows, crates by the back door.
+- Like the plan (ZEELICH-1's study; no plan picture): pass as far as it can be judged. The raised floor at the back
+  left 0.6 m up with booths behind balusters and slot machines, two stairs down from it (front and right); the stage at
+  the back right 0.9 m up with its curtains, footlights and winch; the staff door in the back wall between them; the
+  booths in the middle, the aquarium; the L bar at the front left; the door in the left wall in front of the bar. Ours
+  adds the round tables at the front right to fill LBA2's size.
+- Ways in and out: pass. One door (the harbour, left wall), walked out and back in by the test; both stairs to the
+  raised floor, the stage stair, behind the bar (open at both ends), the back door, every corner walked. The near walls
+  are low rims (0.5 m); only chairs stand by them.
+- Twelve years later: the harbour trades with Twinsun now that the spaceship flies (PLANET-1): crates stencilled
+  CITADEL HARBOUR stand by the staff door, and the slate of the night's drinks offers a Citadel quetch "by spaceship"
+  beside the cloud fizz; the harbour's crews have round tables of their own at the front.
+- Kept: `BAR.stage` (where liftbelow.js puts the performer), `.office` (the back door, `quiet613` 'otrbar_back'),
+  `.counter` (the search spot behind the bar), `.winch` (the ball target, high on the frame's right post: OP-7),
+  `.setCurtain` (drawn, or gathered at the posts once the winch is freed: WAVE6 H-16), `.npcSpots` (boss, performer,
+  bouncers either side of the back door, regulars by the bar and in a middle booth), `R.ballTargets`; the keeper's and
+  the boss's rounds (islandlife.js, moved with the plan); the door's place outside (the harbour house).
+- Weak: the floor between the booths and the round tables is still wide; the bar's sign is the old room's; the back
+  door is a dark opening.

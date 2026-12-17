@@ -29,6 +29,8 @@ import { RoomBuilder } from './interiors.js';
 import { MAT, M, TEX, rbox, plane, cyl, sphere, lathe, canvasTex, table, counter, jar, pottedPlant, railing } from './props.js';
 import { FIT } from './worldfit.js';
 import { quiet613 } from './doors613.js';   // (DOORS-613: the drawn doors that said nothing get a prompt and a line)
+import { ROOMS161 } from './rooms161.js';
+import { buildBar161 } from './rooms161i.js';   // (ROOMS-161i: the bar at LBA2's size)
 
 
 export const OTRBAR_AT = { x: 9000, z: 0 };
@@ -91,6 +93,8 @@ function aquarium(k) {
 }
 
 export function buildOtrBarRoom(scene, physics) {
+  // (ROOMS-161i: LBA2's scene 136 at its size, rooms161i.js, with this room's pieces; ?rooms161=old: the room below)
+  if (ROOMS161) return buildBar161(scene, physics, { at: OTRBAR_AT, BAR, sign, quiet: quiet613, pieces: { booth, barTable, slotMachine, leafPlant, aquarium } });
   const B = new RoomBuilder(scene, physics, 'otrbar', OTRBAR_AT.x, OTRBAR_AT.z);
   const R = B.room, k = B.k;
   const W = 20, D = 14, H = 5.6;

@@ -18,11 +18,12 @@
 //   R161I: each room's frame and doors in its own (local) metres, for the tests
 import * as THREE from 'three';
 import { stepMat } from '../engine/textures.js';
-import { MAT, M, TEX, CANV, rbox, plane, cyl, sphere, lathe, torus, canvasTex, rug, pottedPlant, bookcase, jar } from './props.js';
+import { MAT, M, TEX, CANV, rbox, plane, cyl, sphere, lathe, torus, canvasTex, rug, pottedPlant, bookcase, jar, counter, railing, table, chair, crate } from './props.js';
 import { RoomBuilder } from './interiors.js';
 
 export const R161I = {
   otrhotel: { W: 35.6, D: 33.0, H: 7.0, UH: 0.9, door: { side: 'left', at: 10.4 } },
+  otrbar: { W: 29.0, D: 28.4, H: 6.4, UH: 0.6, door: { side: 'left', at: 12.0 } },   // (S136 32.1 × 31.3: 90 % and 91 %)
 };
 
 // ---------------------------------------------------------------- shared
@@ -385,6 +386,176 @@ export function buildHotel161(scene, physics, K) {
   R.npcSpots = HOTEL.npcSpots;
   return { otrhotel: B.finish() };
 }
+
+// ================================================================ Kingo's harbour bar (S136)
+// the bar's walls above the dado: sky blue, a band of white clouds along their foot (2 m pieces, the same at any length)
+const cloudTex = () => canvasTex(512, 128, (x, W, H) => {
+  x.clearRect(0, 0, W, H);
+  let s = 11; const r = () => ((s = (s * 16807) % 2147483647) / 2147483647);
+  x.fillStyle = '#f4f8fc';
+  for (let i = -1; i < 9; i++) { const cx = i * 64 + 20, cy = H - 34; for (let j = 0; j < 4; j++) { const rr = 18 + ((i * 5 + j * 3) % 4) * 5; x.beginPath(); x.arc(((cx + j * 16) % (W + 64)) - 8, cy + (j % 2) * 10 - rr * 0.3, rr, 0, 7); x.fill(); } }
+  x.fillRect(0, H - 22, W, 22);
+  x.fillStyle = 'rgba(190,215,235,0.6)'; for (let i = 0; i < 60; i++) x.fillRect(r() * W, H - 22 - r() * 30, 3, 2);
+});
+const drinksTex = () => canvasTex(256, 192, (x, W, H) => {
+  x.fillStyle = '#1e2a24'; x.fillRect(0, 0, W, H); x.strokeStyle = '#8a4a2a'; x.lineWidth = 12; x.strokeRect(6, 6, W - 12, H - 12);
+  x.fillStyle = '#f0ead8'; x.font = 'bold 26px sans-serif'; x.textAlign = 'center'; x.fillText('TONIGHT', W / 2, 42);
+  x.font = '19px sans-serif'; x.textAlign = 'left';
+  [['CLOUD FIZZ', '3'], ['NECTAR', '2'], ['CITADEL QUETCH', '5'], ['(by spaceship)', '']].forEach(([a, b], i) => { x.fillText(a, 22, 80 + i * 28); x.textAlign = 'right'; x.fillText(b, W - 22, 80 + i * 28); x.textAlign = 'left'; });
+});
+const stencilTex = () => canvasTex(128, 96, (x, W, H) => {
+  x.fillStyle = '#b07a40'; x.fillRect(0, 0, W, H); x.fillStyle = 'rgba(40,24,10,0.85)'; x.font = 'bold 18px monospace'; x.textAlign = 'center';
+  x.fillText('CITADEL', W / 2, 38); x.fillText('HARBOUR', W / 2, 60); x.font = 'bold 12px monospace'; x.fillText('THIS WAY UP', W / 2, 82);
+});
+
+export function buildBar161(scene, physics, K) {
+  const id = 'otrbar', P = R161I[id], { W, D, H, UH } = P, t = 0.5;
+  const B = new RoomBuilder(scene, physics, id, K.at.x, K.at.z), R = B.room, k = B.k, PC = K.pieces, BAR = K.BAR;
+  R.view = 13; R.follow = 0.6; R.music = 'zeelich';
+  const LX = -W / 2, RX = W / 2, BZ = -D / 2, FZ = D / 2, DOORZ = P.door.at;
+  const WOOD = MAT.paint('#8a4a2a', 0.5), GREEN = MAT.flat('#1f6a52', 0.45, { emissive: '#06140f' }), cap = MAT.paint('#3a3e44', 0.5), dark = MAT.stone('slate', 1.5);
+  const floor = MAT.tiles('#c4c6c8', '#3a8a9a', '#5a5e64', true, 6);
+  const sky = M('b161_sky', () => { const t2 = TEX.plaster('#5aa8dc'), m = new THREE.MeshStandardMaterial({ map: t2, color: '#9cd0f0', roughness: 0.85, emissive: '#ffffff', emissiveMap: t2, emissiveIntensity: 0.12 }); m.userData.tile = 2; return m; });
+  const glass = MAT.glow('#e4f2f8', '#a8d4ec', 0.7);
+  const WINS = [[-11.6, UH + 1.4], [-8.4, UH + 1.4], [1.6, 1.6], [5.4, 1.6]];
+  B.shell({ floor, slab: dark, body: sky, low: dark, rail: WOOD, cap, H, t, dado: 1.6, rimH: 0.5, rimMat: cap, W, D,
+    left: [{ kind: 'door', at: DOORZ, w: 1.8, h: 2.8, y0: 0, frame: WOOD, sill: cap }, ...WINS.map(([z, y0]) => ({ kind: 'window', at: z, w: 1.4, h: 1.3, y0, frame: WOOD, sill: cap, mullion: WOOD, glass }))] });
+  R.exits.push({ x: B.cx + LX + 0.45, z: B.cz + DOORZ, r: 0.8, to: 'otrbar-out' });
+  R.spawn = { x: B.cx + LX + 1.4, z: B.cz + DOORZ, a: Math.PI / 2 };
+  // the band of clouds over the dado, the bar's name high on the back wall
+  const cl = M('b161_cloud', () => new THREE.MeshStandardMaterial({ map: cloudTex(), transparent: true, alphaTest: 0.4, roughness: 0.9, emissive: '#ffffff', emissiveMap: cloudTex(), emissiveIntensity: 0.25 }));
+  for (let x = LX + 1.0; x < RX - 0.9; x += 2.0) k.add(plane(2.0, 0.5), cl, x, 1.6 + 0.3, BZ + 0.02);
+  for (let z = BZ + 1.0; z < FZ; z += 2.0) if ([DOORZ, ...WINS.map((w) => w[0])].every((q) => Math.abs(Math.min(z, FZ - 1.0) - q) > 1.75)) k.add(plane(2.0, 0.5), cl, LX + 0.02, 1.6 + 0.3, Math.min(z, FZ - 1.0), Math.PI / 2);
+  k.add(plane(3.4, 1.07), MAT.map(K.sign(), 0.5, { transparent: true, emissive: '#f0b830', emissiveIntensity: 0.4 }), -3.4, H - 1.3, BZ + 0.03);
+  // globe lamps on brass brackets along the walls
+  const sconce = (x, z, ry) => k.at(x, 2.7, z, ry, () => { k.add(rbox(0.16, 0.3, 0.05, 0.02), MAT.brass(), 0, 0, 0.025); k.add(cyl(0.025, 0.025, 0.24, 6), MAT.brass(), 0, 0, 0.14, 0, { rx: Math.PI / 2 }); k.add(sphere(0.17, 14, 10), MAT.glow('#fff4e0', '#ffd890', 1.0), 0, 0.08, 0.3); });
+  for (const z of [-4.6, 0.0, 3.6, 8.6]) sconce(LX, z, Math.PI / 2);
+  for (const x of [-12.2, -7.0, 2.0]) sconce(x, BZ, 0);
+
+  // ---- the raised floor at the back left with its booths, behind turned balusters; a stair down at its front and one
+  //      on its right toward the back door
+  const UX1 = -3.0, UZ1 = BZ + 7.6;
+  deck(B, LX - t + 0.02, BZ - t + 0.02, UX1, UZ1, UH, { body: dark, cap, band: WOOD, pave: floor });
+  for (const x of [-12.2, -8.8, -5.4]) { B.put(x, BZ + 0.6, 0, (kk) => PC.booth(kk, 1.8), { y: UH }); B.put(x, BZ + 1.75, 0, (kk) => PC.barTable(kk), { y: UH }); }
+  for (const x of [-11.0, -7.6]) { B.put(x, BZ + 4.2, 0, (kk) => PC.booth(kk, 1.8), { y: UH }); B.put(x, BZ + 5.35, 0, (kk) => PC.barTable(kk), { y: UH }); }
+  const S1 = { x0: -10.2, x1: -7.8 }, S2 = { z0: BZ + 2.6, z1: BZ + 4.8 };
+  flight(B, S1.x0, UZ1, S1.x1, UZ1 + 1.3, '-z', UH, 3, { body: dark, cap });
+  flight(B, UX1, S2.z0, UX1 + 1.3, S2.z1, '-x', UH, 3, { body: dark, cap });
+  const bal = (pts) => k.at(0, UH, 0, 0, () => railing(k, pts, { h: 0.9, mat: WOOD, step: 0.22 }));
+  bal([[LX + 0.2, UZ1 + 0.05], [S1.x0 - 0.05, UZ1 + 0.05]]); bal([[S1.x1 + 0.05, UZ1 + 0.05], [UX1 + 0.05, UZ1 + 0.05], [UX1 + 0.05, S2.z1 + 0.05]]); bal([[UX1 + 0.05, S2.z0 - 0.05], [UX1 + 0.05, BZ + 0.3]]);
+  fence(B, (LX + S1.x0) / 2, UZ1 + 0.05, (S1.x0 - LX) / 2, 0.06, UH - 0.05, UH + 1.0);
+  fence(B, (S1.x1 + UX1) / 2, UZ1 + 0.05, (UX1 - S1.x1) / 2, 0.06, UH - 0.05, UH + 1.0);
+  fence(B, UX1 + 0.05, (S2.z1 + UZ1) / 2, 0.06, (UZ1 - S2.z1) / 2, UH - 0.05, UH + 1.0);
+  fence(B, UX1 + 0.05, (BZ + S2.z0) / 2, 0.06, (S2.z0 - BZ) / 2, UH - 0.05, UH + 1.0);
+  for (const z of [BZ + 3.0, BZ + 6.2]) B.put(LX + 0.45, z, Math.PI / 2, (kk) => PC.slotMachine(kk), { y: UH });
+  for (const z of [UZ1 + 2.0]) B.put(LX + 0.45, z, Math.PI / 2, (kk) => PC.slotMachine(kk));
+  B.put(LX + 0.6, BZ + 0.6, 0, (kk) => PC.leafPlant(kk), { y: UH });
+
+  // ---- the stage at the back right: boards 0.9 m up, two orange curtains in its frame, footlights, the winch
+  const GX0 = 4.0, GX1 = RX - 0.4, GZ1 = BZ + 7.6, GH = 0.9, CZ = BZ + 2.6;
+  deck(B, GX0, BZ - t + 0.02, RX + t - 0.02, GZ1, GH, { body: MAT.wood('dark'), cap: WOOD, pave: MAT.planks('honey') });
+  flight(B, GX0 + 1.0, GZ1, GX0 + 3.4, GZ1 + 1.3, '-z', GH, 3, { body: MAT.wood('dark'), cap: WOOD });
+  const curtain = MAT.flat('#e0703a', 0.7, { emissive: '#3a1408' });
+  const sides = [], N = 10, SP = 0.22, CC = 1.15, MID = (GX0 + GX1) / 2;
+  for (const sx of [-1, 1]) {
+    const side = new THREE.Group(); side.position.set(MID + sx * CC, GH + 1.65, CZ); side.userData.x0 = side.position.x; side.userData.sx = sx;
+    for (let i = 0; i < N; i++) { const m = new THREE.Mesh(cyl(0.1, 0.1, 3.3, 8), curtain); m.position.set((i - (N - 1) / 2) * SP, 0, Math.sin(i) * 0.05); m.castShadow = true; m.receiveShadow = true; side.add(m); }
+    B.group.add(side); sides.push(side);
+  }
+  const gather = (GX1 - GX0) / 2 - CC - 0.75;
+  const FH = GH + 3.6;
+  for (const x of [GX0 + 0.25, GX1 - 0.25]) { k.add(rbox(0.26, FH, 0.26, 0.03), MAT.paint('#2a2a30', 0.5), x, FH / 2, CZ); B.col(x, CZ, 0.13, 0.13, FH, { noStand: true }); }
+  k.add(rbox(GX1 - GX0, 0.3, 0.26, 0.03), MAT.paint('#2a2a30', 0.5), MID, FH - 0.1, CZ);
+  k.add(rbox(GX1 - GX0 - 0.4, 0.5, 0.06, 0.02), curtain, MID, FH - 0.45, CZ + 0.12);   // (the pelmet)
+  // (the stage's backcloth: plum velvet in deep pleats, a gold fringe at its foot)
+  const velvet = MAT.flat('#6a2a44', 0.8, { emissive: '#1a0810' });
+  for (let x = GX0 + 0.55; x <= GX1 - 0.5; x += 0.3) k.add(cyl(0.16, 0.16, FH - GH - 0.4, 8), velvet, x, GH + (FH - GH - 0.4) / 2 + 0.1, BZ + 0.2);
+  k.add(rbox(GX1 - GX0 - 0.8, 0.08, 0.06, 0.02), MAT.brass(), MID, GH + 0.12, BZ + 0.38);
+  const WX = GX1 - 0.6, WY = FH - 0.5, WZ = CZ + 0.15;
+  k.add(cyl(0.16, 0.16, 0.36, 12), MAT.iron(), WX, WY, WZ, 0, { rz: Math.PI / 2 });
+  k.add(rbox(0.04, 0.3, 0.04, 0.01), MAT.brass(), WX + 0.22, WY - 0.1, WZ + 0.1);
+  for (let i = 0; i < 6; i++) { const x = GX0 + 0.8 + i * ((GX1 - GX0 - 1.6) / 5); k.add(cyl(0.1, 0.13, 0.12, 10), MAT.iron(), x, GH + 0.06, GZ1 - 0.15); k.add(sphere(0.08, 8, 6), MAT.glow('#fff4d8', '#ffd890', 1.2), x, GH + 0.14, GZ1 - 0.12); }
+  // the back door between the raised floor and the stage (staff only), crates from Twinsun stacked by it
+  const OX = 0.5;
+  k.add(rbox(1.3, 2.4, 0.12, 0.02), MAT.flat('#14141a', 0.9), OX, 1.2, BZ + 0.08);
+  for (const sx of [-1, 1]) k.add(rbox(0.14, 2.5, 0.16, 0.02), WOOD, OX + sx * 0.72, 1.25, BZ + 0.1);
+  k.add(rbox(1.6, 0.16, 0.16, 0.02), WOOD, OX, 2.52, BZ + 0.1);
+  K.quiet(R, 'otrbar_back', B.cx + OX, B.cz + BZ + 0.45);
+  const stencil = MAT.map(stencilTex(), 0.8);
+  for (const [x, z, y, s, ry] of [[2.9, BZ + 0.5, 0, 0.7, 0], [3.4, BZ + 1.3, 0, 0.6, 0.3], [2.9, BZ + 0.5, 0.7, 0.55, 0.15]]) {
+    B.put(x, z, ry, (kk) => { const fp = crate(kk, s); kk.add(plane(s * 0.7, s * 0.5), stencil, 0, s / 2, s / 2 + 0.005); return fp; }, { y, noCol: y > 0 });
+  }
+
+  // ---- the middle: two rows of booths, the aquarium, plants
+  for (const x of [-9.5, -6.0, -2.5, 1.5]) { B.put(x, -2.0, 0, (kk) => PC.booth(kk, 1.8)); B.put(x, -0.85, 0, (kk) => PC.barTable(kk)); }
+  for (const x of [-10.5, -7.0, -3.5]) { B.put(x, 3.0, 0, (kk) => PC.booth(kk, 1.8)); B.put(x, 4.15, 0, (kk) => PC.barTable(kk)); }
+  B.put(7.0, 2.0, 0, (kk) => PC.aquarium(kk));
+  for (const [x, z] of [[LX + 0.6, 5.0], [-0.6, UZ1 + 0.7], [RX - 0.6, FZ - 0.8], [RX - 0.6, GZ1 + 1.4], [GX0 - 0.6, GZ1 + 0.6], [4.4, 2.0], [9.6, 2.0]]) B.put(x, z, 0, (kk) => PC.leafPlant(kk));
+  // the right front: round tables with chairs (the harbour's crews)
+  for (const [x, z] of [[0.4, 7.6], [5.6, 8.4], [10.2, 7.0], [2.6, 11.4], [8.6, 11.6], [12.2, 10.6]]) {
+    B.put(x, z, 0, (kk) => table(kk, { w: 1.1, round: true, pal: 'dark' }));
+    jar(k, x + 0.15, 0.78, z - 0.1, 'bottle', '#3a7a8a', 0.6);
+    for (let i = 0; i < 3; i++) { const a = i * Math.PI * 2 / 3 + 0.5; B.put(x + Math.sin(a) * 0.85, z + Math.cos(a) * 0.85, a + Math.PI, (kk) => chair(kk, { pal: 'dark', cushion: '#1f6a52' })); }
+  }
+
+  // ---- the L-shaped bar at the front left: the green top, bottles and urns, stools; the bottle wall behind the keeper
+  const BX0 = -11.0, BX1 = -4.4, BZB = 9.6;
+  k.at((BX0 + BX1) / 2, 0, BZB, 0, () => counter(k, { w: BX1 - BX0, d: 0.7, h: 1.05, pal: 'dark', top: GREEN }));
+  B.col((BX0 + BX1) / 2, BZB, (BX1 - BX0) / 2, 0.36, 1.08, { noStand: true });
+  k.at(BX1 - 0.35, 0, BZB + 1.05, Math.PI / 2, () => counter(k, { w: 1.4, d: 0.7, h: 1.05, pal: 'dark', top: GREEN }));
+  B.col(BX1 - 0.35, BZB + 1.05, 0.36, 0.7, 1.08, { noStand: true });
+  [[-10.2, 'urn', '#f2ead6'], [-9.7, 'urn', '#f2ead6'], [-8.2, 'bottle', '#3a7a8a'], [-6.6, 'urn', '#f2ead6'], [-5.6, 'bottle', '#c84a7a'], [-5.2, 'bottle', '#e8b84a']].forEach(([x, kind, c]) => jar(k, x, 1.06, BZB, kind, c, 1.1));
+  for (let i = 0; i < 6; i++) B.put(BX0 + 0.6 + i * 0.9, BZB + 0.8, 0, (kk) => { kk.add(cyl(0.18, 0.18, 0.06, 12), GREEN, 0, 0.66, 0); kk.add(cyl(0.035, 0.035, 0.64, 6), MAT.steel(), 0, 0.32, 0); kk.add(cyl(0.16, 0.18, 0.03, 10), MAT.steel(), 0, 0.015, 0); return { r: 0.2, top: 0.72 }; });
+  const WZ0 = BZB - 1.75;
+  const PANEL = MAT.wood('dark'), SW = BX1 - BX0 - 1.3, SX = BX0 + SW / 2 + 0.05;
+  k.add(rbox(BX1 - BX0 + 0.4, 2.6, 0.18, 0.04), PANEL, (BX0 + BX1) / 2, 1.3, WZ0);
+  k.add(rbox(BX1 - BX0 + 0.5, 0.1, 0.26, 0.04), WOOD, (BX0 + BX1) / 2, 2.64, WZ0);
+  B.col((BX0 + BX1) / 2, WZ0 + 0.12, (BX1 - BX0) / 2 + 0.2, 0.32, 2.6, { noStand: true });
+  // (the back counter under the shelves: cupboard doors, a green top with the urns)
+  k.add(rbox(BX1 - BX0, 0.95, 0.42, 0.02), WOOD, (BX0 + BX1) / 2, 0.475, WZ0 + 0.3);
+  for (let i = 0; i < 8; i++) k.add(rbox((BX1 - BX0) / 8 - 0.12, 0.7, 0.03, 0.02), PANEL, BX0 + (i + 0.5) * (BX1 - BX0) / 8, 0.48, WZ0 + 0.52);
+  k.add(rbox(BX1 - BX0 + 0.08, 0.05, 0.48, 0.02), GREEN, (BX0 + BX1) / 2, 0.97, WZ0 + 0.3);
+  [[-10.4, 'urn', '#f2ead6'], [-9.0, 'bottle', '#c84a7a'], [-7.4, 'urn', '#e8b84a'], [-6.0, 'urn', '#f2ead6']].forEach(([x, kind, c]) => jar(k, x, 1.0, WZ0 + 0.3, kind, c, 1.0));
+  for (const y of [1.5, 1.95, 2.4]) { k.add(rbox(SW, 0.05, 0.28, 0.01), WOOD, SX, y, WZ0 + 0.15); for (let i = 0; i < 10; i++) jar(k, BX0 + 0.35 + i * 0.52, y + 0.03, WZ0 + 0.15, i % 3 ? 'bottle' : 'urn', ['#3a7a8a', '#c84a7a', '#e8b84a', '#2f8a7a'][(i + Math.round(y * 2)) % 4], 0.85); }
+  k.add(rbox(1.0, 0.76, 0.04, 0.02), MAT.map(drinksTex(), 0.7), BX1 - 0.65, 1.95, WZ0 + 0.11);   // (the slate of the night's drinks)
+  // (the bottle wall's back, toward the booths: panelled, a picture)
+  k.add(rbox(BX1 - BX0 - 0.4, 0.08, 0.04, 0.01), WOOD, (BX0 + BX1) / 2, 1.6, WZ0 - 0.1);
+  k.add(rbox(0.9, 0.7, 0.04, 0.02), MAT.brass(), (BX0 + BX1) / 2, 2.0, WZ0 - 0.11); k.add(plane(0.8, 0.6), MAT.paper('#d8e4f0', '#2a3a5a', 'star'), (BX0 + BX1) / 2, 2.0, WZ0 - 0.135, Math.PI);
+
+  // ---- light: warm over the booths and the bar, the stage lit, the aquarium's glow
+  B.light('#fff0d8', 6, 18, -8.0, 4.6, -9.0); B.light('#ffe0c0', 6, 18, MID, 4.6, BZ + 5.0); B.light('#fff0d8', 5.5, 18, -4.0, 4.4, 1.0);
+  B.light('#ffd8a0', 4, 12, -7.6, 3.0, BZB + 1.0); B.light('#bfe6ff', 2, 7, 7.0, 1.8, 2.0); B.light('#ffe0c0', 4.5, 16, 8.0, 4.4, 9.0);
+
+  Object.assign(BAR, {
+    setCurtain(open) {
+      for (const sd of sides) {
+        sd.position.x = sd.userData.x0 + (open ? sd.userData.sx * gather : 0);
+        sd.children.forEach((m, i) => { m.position.x = (i - (N - 1) / 2) * (open ? 0.07 : SP); });
+        sd.scale.x = 1;
+      }
+    },
+    stage: { x: B.cx + MID, z: B.cz + CZ + 1.4 },
+    office: { x: B.cx + OX, z: B.cz + BZ + 0.45 },
+    counter: { x: B.cx + (BX0 + BX1) / 2, z: B.cz + BZB - 0.9, r: 1.0 },
+    winch: { x: B.cx + WX, y: WY, z: B.cz + WZ, r: 0.35 },
+    npcSpots: {
+      boss: { x: B.cx - 5.4, z: B.cz + BZ + 0.75, a: 0 },                      // in the raised floor's corner booth
+      performer: { x: B.cx + MID, z: B.cz + CZ + 1.4, a: 0 },
+      bouncer1: { x: B.cx + OX - 1.1, z: B.cz + BZ + 1.0, a: 0.4 },              // either side of the back door
+      bouncer2: { x: B.cx + OX + 1.1, z: B.cz + BZ + 1.0, a: -0.4 },
+      regular1: { x: B.cx + BX0 + 1.05, z: B.cz + BZB + 1.0, a: Math.PI },       // between the bar's stools
+      regular2: { x: B.cx + BX0 + 2.85, z: B.cz + BZB + 1.0, a: Math.PI },
+      regular3: { x: B.cx + 1.5, z: B.cz - 1.9, a: 0 },                          // in the middle row's last booth
+    },
+  });
+  R.npcSpots = BAR.npcSpots;
+  R.ballTargets = R.ballTargets || [];
+  return { otrbar: B.finish() };
+}
+export const BAR161_LIFE = {
+  floors: [{ x0: -14.2, x1: -3.1, z0: -13.9, z1: -6.7, y: 0.6 }, { x0: -14.2, x1: 14.2, z0: -13.9, z1: 13.9, y: 0 }],
+  stops: { bk_counter: [-8.6, 8.8], bk_urns: [-5.3, 8.8], bo_rail: [-5.0, -7.3], bo_corner: [-12.6, -7.3] },
+};
 
 // the lobby's floors and its people's stops (its own frame): islandlife.js OTRHOTEL_ROOM takes them (relayRoom)
 export const HOTEL161_LIFE = {
