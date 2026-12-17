@@ -18,6 +18,8 @@
 // ship land in the old fort, and Zoé saw it from the lighthouse. Baldino sends Twinsen to Desert Island — chapter 4.
 import * as THREE from 'three';
 import { ChapterBase } from './base.js';
+import { TEMPLE613 } from './temple613.js';   // (CELEB-165: Baldino names the Dark Monk's prophecy once; ?temple613=old: not)
+import '../text/temple613.js';
 import { esmerShuttle } from '../shuttle.js';
 import { crossByShip } from '../travelfilm.js';
 import '../text/ch2.js';
@@ -364,7 +366,7 @@ export class Chapter2 extends ChapterBase {
       case 'baldino':
         if (!f.c2_plan) {
           // (DIALOGUE-EDIT: his entrance gag first, then Twinsen tells him what the bench showed, then the revelation)
-          return c([['baldino', 'c2_bal_1'], ...(this.lift.on ? [['hero', 'zt_tw_bench'], ['baldino', 'zt_bal_bench']] : []), ['hero', 'c2_tw_bal1'], ['baldino', 'c2_bal_2'], ['baldino', 'c2_bal_3'], ['hero', 'c2_tw_bal2'], ['baldino', 'c2_bal_4'], ['baldino', 'c2_bal_5'], ['baldino', 'c2_bal_6'], ['baldino', 'c2_bal_7']], () => {
+          return c([['baldino', 'c2_bal_1'], ...(this.lift.on ? [['hero', 'zt_tw_bench'], ['baldino', 'zt_bal_bench']] : []), ['hero', 'c2_tw_bal1'], ['baldino', 'c2_bal_2'], ...(TEMPLE613 ? [['baldino', 't6_bal_hint']] : []), ['baldino', 'c2_bal_3'], ['hero', 'c2_tw_bal2'], ['baldino', 'c2_bal_4'], ['baldino', 'c2_bal_5'], ['baldino', 'c2_bal_6'], ['baldino', 'c2_bal_7']], () => {
             f.c2_plan = true; g.updateObjective(); g.save(false);
           });
         }

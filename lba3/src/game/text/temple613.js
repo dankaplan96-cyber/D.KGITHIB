@@ -4,6 +4,8 @@ import { STR } from '../i18n.js';
 import '../he-text.js';   // (HE-TEXT: the Hebrew of these lines; a key missing there shows the English)
 
 Object.assign(STR.en, {
+  // (CELEB-165: Baldino's word in chapter 3, voiced; the one pointer to the temple from the main story)
+  t6_bal_hint: "The Wannies knew it long before me. They carved it under Celebration's summit, in the Dark Monk's temple, beside a door nobody has opened.",
   t6_p_set: 'Set the fragment',
   it_t6_frag: 'Seal Fragment', itd_t6_frag: 'A quarter of a dark stone seal, a turquoise line running through it. It belongs over a door in the Temple of the Dark Monk, on Celebration.',
   it_t6_medal: 'Fifth Medallion', itd_t6_medal: 'The turquoise medallion from the panel behind the sealed door. Warm in the hand, like a cup somebody just put down.',
