@@ -52,7 +52,7 @@ const said = () => ev(() => { if (!window._said) { window._said = []; const sv =
 const has = (lines, re) => lines.some((l) => re.test(l));
 const helpers = () => ev(async () => {
   const m = await import('/src/game/wave7world.js'); window.W7 = m.W7;
-  window.w7 = () => Object.fromEntries(Object.entries(game.flags).filter(([k]) => k.startsWith('w7')));
+  window.w7 = () => Object.fromEntries(Object.entries(game.flags).filter(([k]) => k.startsWith('w7') && !k.startsWith('w71_')));
   window.r2 = (v) => +(+v).toFixed(2);
   window.at = (id) => { const n = P.npc(id); return n?.present ? { x: r2(n.pos.x), z: r2(n.pos.z), room: P.sceneOf(n.pos.x, n.pos.z) } : null; };
   window.toCit = (x, z, a = 0) => { const G = game; if (G.room) G.exitRoom({ x, z, a }, true); else { G.hero.pos.set(x, G.physics.groundAt(x, z), z); G.hero.angle = a; } P.settle(); G.story.refreshCast(); G.step(0.3); P.settle(); };
@@ -113,7 +113,7 @@ if (ONLY.includes('A')) {
   const a6 = await ev(() => { const k = P.talk('osk'); const p = pick('Blankets'); P.settle(); return { k: k.r, p, claim: !!game.flags.w7m_claim }; });
   const a6l = await said();
   check('A: Osk again (TALK), blankets and water casks: never the station\'s; the back store downstairs opens off the old conveyor\'s lever, which only listens to a kick', a6.claim && has(a6l, /never the station's/) && has(a6l, /only listens to a kick/), { a6, a6l });
-  await ev(() => { const R = game.rooms.baggage, c = R.center; P.go(c.x - 1.2, c.z + 8.6, { tol: 0.4 }); P.face(c.x - 4, c.z + 7.4); for (let i = 0; i < 20; i++) game.step(0.05); });
+  await ev(() => { const S = W7.store; P.go(S.lever.x, S.lever.z, { tol: 0.3 }); P.face(S.leverAt.x, S.leverAt.z); for (let i = 0; i < 20; i++) game.step(0.05); });
   await shot('wave7-03-back-store-shut');
   const a7 = await ev(() => { const r = lever(); return { r, free: !!game.flags.w7m_free }; });
   const a7l = await said();
@@ -182,7 +182,7 @@ if (ONLY.includes('E')) {
   const e3 = await ev(() => { const e = P.enter('baggage'); const k = P.talk('osk'); const p = pick('Blankets'); P.settle(); return { e: e.r, k: k.r, p, claim: !!game.flags.w7m_claim }; });
   const e3l = await said();
   check('E: the baggage claim (INPUT): Osk (TALK) — Twinsen\'s ending word ("stencilled STATION over her chalk"), blankets and water casks: the back store, the kick', e3.e === 'entered' && e3.k === 'talked' && e3.claim && has(e3l, /over her chalk/) && has(e3l, /only listens to a kick/), { e3, e3l });
-  const e4 = await ev(() => { const G = game, S = W7.store; const R = G.rooms.baggage, c = R.center; P.go(c.x - 1.2, c.z + 8.6, { tol: 0.4 }); G.hero.combat.equip('fists', true); P.face(S.leverAt.x, S.leverAt.z); P.settle(); P.tap('KeyK', 0.05); G.step(0.8); P.settle(); const free = !!G.flags.w7m_free; lever(); pick('Run it out'); G.step(2.6); P.settle(); const u1 = P.use(S.pin.x, S.pin.z, { kind: 'w7m_key', near: 0.5, match: 2 }).r; P.settle(); const u2 = P.use(S.door.x, S.door.z, { kind: 'w7m_bolt', near: 0.5, match: 2 }).r; P.settle(); return { free, store: !!G.flags.w7m_store, u1, u2, key: !!G.flags.w7m_key, back: !!G.flags.w7m_back }; });
+  const e4 = await ev(() => { const G = game, S = W7.store; P.go(S.lever.x, S.lever.z, { tol: 0.3 }); G.hero.combat.equip('fists', true); P.face(S.leverAt.x, S.leverAt.z); P.settle(); P.tap('KeyK', 0.05); G.step(0.8); P.settle(); const free = !!G.flags.w7m_free; lever(); pick('Run it out'); G.step(2.6); P.settle(); const u1 = P.use(S.pin.x, S.pin.z, { kind: 'w7m_key', near: 0.5, match: 2 }).r; P.settle(); const u2 = P.use(S.door.x, S.door.z, { kind: 'w7m_bolt', near: 0.5, match: 2 }).r; P.settle(); return { free, store: !!G.flags.w7m_store, u1, u2, key: !!G.flags.w7m_key, back: !!G.flags.w7m_back }; });
   check('E: the lever kicked free (INPUT, K), Run it out (the shutter up), the lift\'s key (E), the back door unbolted (E)', e4.free && e4.store && e4.u1 === 'used' && e4.key && e4.u2 === 'used' && e4.back, e4);
   await said();
   iso('Save & quit in the ending\'s free play, then Continue');

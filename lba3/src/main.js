@@ -44,6 +44,9 @@ const LOAD613 = typeof location === 'undefined' || !/[?&]perf613load=old\b/.test
 // AUTO-316 (the user, 3.12: "cancel Auto; I want the default to be Balanced"): Graphics has no Auto chip, a new player starts on
 // Balanced, and one time everyone still on Auto moves to Balanced (a preset picked by hand stays). `?auto316=old`: Auto as before.
 const AUTO316 = typeof location === 'undefined' || !/[?&]auto316=old\b/.test(location.search);
+// FREEPLAY-1712 (a player: "an open world after finishing the game, without relying on older saves"): Keep Exploring saves
+// at once, so Continue from the title goes straight back to free play after the ending
+const FREEPLAY1712 = typeof location === 'undefined' || !/[?&]freeplay1712=old\b/.test(location.search);
 const PAUSEHUSH = typeof location === 'undefined' || !/[?&]pausehush=old\b/.test(location.search);   // (PAUSE-HUSH: in setState)
 import { ShadowCull, cellFor, MIN_PX } from './engine/shadowcull.js';
 import { DrawBatch, warmLayers, runFor, LOOK613 } from './engine/drawbatch.js';
@@ -2585,6 +2588,7 @@ class Game {
         this.hideScreens(); this.hud.show(true); this.camRig.override = null; this.setState('play');
         this.story.afterEnding();
         this.updateObjective();
+        if (FREEPLAY1712) this.save(false);
         break;
     }
   }

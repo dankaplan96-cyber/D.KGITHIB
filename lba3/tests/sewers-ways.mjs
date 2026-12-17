@@ -137,7 +137,8 @@ check('Bersimon: warm air rising under the town, his globe down there; the key (
 r = await ev(() => P.enter('sewer'));
 w = await at('wtent');
 r = { r, loc: await ev(() => [+(game.hero.pos.x - game.room.center.x).toFixed(2), +(game.hero.pos.z - game.room.center.z).toFixed(2)]) };
-check('down the trapdoor: in the hall\'s south-west, by the west wall at z ≈ 10 (INPUT)', w.room === 'sewer' && w.d < 1.0 && r.loc[0] < -11.6 && Math.abs(r.loc[1] - 10) < 1, { r, w });
+const TZ = /rooms161=old\b/.test(process.env.QUERY || '') ? 10 : 14;   // (ROOMS-161: the tent's stair at z 14 in the hall at LBA2's size)
+check(`down the trapdoor: in the hall's south-west, by the west wall at z ≈ ${TZ} (INPUT)`, w.room === 'sewer' && w.d < 1.0 && r.loc[0] < -11.6 && Math.abs(r.loc[1] - TZ) < 1, { r, w });
 
 // ---------------------------------------------------------------- 6. S-5 the globe
 r = await ev((H) => P.use(H.gdoor.x, H.gdoor.z, { near: 0.8, kind: 'swgdoor' }), H);
