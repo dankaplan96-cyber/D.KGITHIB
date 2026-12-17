@@ -150,7 +150,7 @@ const d = await ev(() => { const G = game, out = [];
     dp.place(sd.x - 3400 + Math.sin(sd.ry) * 2.5, sd.z + Math.cos(sd.ry) * 2.5, sd.ry + Math.PI);
     const e = P.enter(room); const inn = G.room?.id; for (let i = 0; i < 20; i++) G.step(0.1); P.settle();
     const k = G.npcs.find((q) => q.def.id === keeper), I = G.rooms[room];
-    const inRoom = k && I && Math.abs(k.pos.x - I.center.x) < 4.5 && Math.abs(k.pos.z - I.center.z) < 4.5;
+    const inRoom = k && I && Math.abs(k.pos.x - I.center.x) < 10 && Math.abs(k.pos.z - I.center.z) < 10;   // (ROOMS-161: Brosk's store is 13 x 18 m now, Dela 7.9 m from the old spot)
     const x = P.enter('desert'); out.push({ door, e: e.r, inn, keeper: !!k?.present && inRoom, out: x.r, back: G.room?.id, onF: dp.onFloor() });
   }
   dp.place(4.1, 2.0, Math.PI); const s1 = P.enter('schoolfoyer'); const sIn = G.room?.id; const s2 = P.enter('desert');
