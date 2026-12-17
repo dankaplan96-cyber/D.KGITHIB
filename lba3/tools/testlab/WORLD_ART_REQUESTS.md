@@ -7991,3 +7991,22 @@ existing asset was touched. Branch `local/order-157` (not pushed).
 - **Tests:** short only (the owner, 16.12): module-parse and each place's own short test. Not run, and may notice the bigger bar: `tests/desert-polish2.mjs` (it walks the bar's doorways and saves inside it).
 
 **What the enlarged rooms need from you (people and purpose).** Today only the bar's owner (`ih_hacowner`) stands in the new Hacienda; I added no new characters. For reference, LBA2's data names these in each room (REF-160 §1): S24 bar: the Clerk, two customers, a desert peddler; S29 courtyard: an Esmer, a customer, a FrancoSkateGuard, an AngryClerk; S25 women's bath: four bathers, a rabbibunny, a grobo; S30 men's bath: a grobo, a Sup agent, an Esmer; S32 under the baths: a guard, an Esmer, the boat. The Temple's halls (S10/S11) hold LBA2's traps and switches (fire traps, a ball trap, arrow switches, a bridge) and REF-160's actors. Please decide, per room: who stands there (existing cast or new), what they say or do, whether a room carries a quest step or a puzzle, and whether the courtyard's street gate and the secret way to the ship hall open (and when in the story). Write it as an order and I will place people and props to it in the new layouts.
+
+
+## 17.12 PIC-165: Celebration pictures
+
+Pictures only, no code changes. Branch `ccr-c1c2c4b9-dep6ed` served from worktree lba3-w8, real-GPU Chromium (Playwright 1.64.1, ANGLE on the NVIDIA GeForce RTX 4060), 1920x1080, High quality, by day (weather clear, noon), chapter 12 save (`base-12` fixture, an old save: the sealed door is shut), normal HUD. Play-camera shots are the game's own camera; the "wide" ones move the camera back and up (free camera, same scene) to show the whole place. In `captures/pic-165/`:
+
+- `01-landing.jpg` Celebration Island: Twinsen beside the shuttle at the landing, the departures board, signposts, the figure's base behind.
+- `01b-landing-wide.jpg` the whole island from the south-east: the figure from foot to crest, the festival plaza, the shuttle, the portal on the north edge.
+- `01c-festival-square.jpg` the festival square in the play camera: bunting, banners, the FESTIVAL and FIGURE signposts, the dancers by the house.
+- `01d-festival-square-wide.jpg` the square and the house from the south-west, the plaza's masts and garlands, the shuttle on the right.
+- `02-summit-portal.jpg` the summit plaza's north edge: Twinsen before the Dark Monk temple's portal (two dark pillars, lintel with two horned heads, the stair going down).
+- `02b-summit-wide.jpg` the summit from the west: the great figure at full height, the portal at its foot, the plaza and the house.
+- `03-temple-murals.jpg` inside the Temple of the Dark Monk (`celtemple`): the hall in the play camera, Twinsen at the prophecy murals, the lectern beside him.
+- `03a-temple-murals-close.jpg` the four prophecy panels and the carved frieze under them, close.
+- `03b-temple-lectern-door.jpg` the hall from the south-east: the lectern, the murals on the right, the sealed door's four sockets in the far corner, the statues and the lava altar.
+- `03c-temple-sealed-door.jpg` the sealed door (shut, its four sockets unlit) with Twinsen before it, the horned heads on the wall.
+- `03d-temple-hall.jpg` the whole hall in the play camera.
+
+Not reached: nothing. Notes: the rest of the temple is lit dark by design; the great figure's face and robe are only seen from the wide views.
