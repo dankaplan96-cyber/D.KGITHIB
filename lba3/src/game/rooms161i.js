@@ -57,12 +57,14 @@ export const TERMINAL161_PLAN = (() => {
 // ---------------------------------------------------------------- shared
 // a raised floor: its body, a cap course proud of its faces, a brass band under the cap, a dark plinth at its foot,
 // the room's floor on top
-function deck(B, x0, z0, x1, z1, h, { body, cap, band = null, pave = null, plinth = null }) {
+// (edge: the paving's insets [x0, z0, x1, z1] from the deck's sides; a negative one runs it on over a neighbour's cap,
+//  so two decks that meet show one floor, no dark seam: REVIEW-3)
+function deck(B, x0, z0, x1, z1, h, { body, cap, band = null, pave = null, plinth = null, edge = [0.05, 0.05, 0.05, 0.05] }) {
   const k = B.k, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, w = x1 - x0, d = z1 - z0;
   k.add(rbox(w, h - 0.03, d, 0.02), body, cx, (h - 0.03) / 2, cz);
   k.add(rbox(w + 0.08, 0.1, d + 0.08, 0.035), cap, cx, h - 0.05, cz);
   if (band) k.add(rbox(w + 0.03, 0.05, d + 0.03, 0.01), band, cx, h - 0.16, cz);
-  if (pave) k.add(rbox(w - 0.1, 0.02, d - 0.1, 0.005), pave, cx, h + 0.008, cz);
+  if (pave) k.add(rbox(w - edge[0] - edge[2], 0.02, d - edge[1] - edge[3], 0.005), pave, cx + (edge[0] - edge[2]) / 2, h + 0.008, cz + (edge[1] - edge[3]) / 2);
   if (plinth) k.add(rbox(w + 0.05, 0.14, d + 0.05, 0.02), plinth, cx, 0.07, cz);
   return B.col(cx, cz, w / 2 + 0.04, d / 2 + 0.04, h);
 }
@@ -292,7 +294,7 @@ export function buildHotel161(scene, physics, K) {
 
   // ---- the raised floor: the back strip (full width) and the left strip, 0.9 m up, brass bands, ropes on brass posts
   deck(B, LX - t + 0.02, BZ - t + 0.02, RX + t - 0.02, UZ1, UH, { body, cap, band: gold, pave: floor, plinth: cap });
-  deck(B, LX - t + 0.02, UZ1, UX1, UZ2, UH, { body, cap, band: gold, pave: floor, plinth: cap });
+  deck(B, LX - t + 0.02, UZ1, UX1, UZ2, UH, { body, cap, band: gold, pave: floor, plinth: cap, edge: [0.05, -0.05, 0.05, 0.05] });   // (its paving meets the back strip's: REVIEW-3, the hairline across the floor)
   const S1 = { x: 10.4, w: 2.6 }, S2 = { z: -0.2, w: 2.6 }, S3 = { x: -13.2, w: 2.6 };   // the three stairs down
   flight(B, S1.x - S1.w / 2, UZ1, S1.x + S1.w / 2, UZ1 + 1.5, '-z', UH, 3, { body, cap });
   flight(B, UX1, S2.z - S2.w / 2, UX1 + 1.5, S2.z + S2.w / 2, '-x', UH, 3, { body, cap });
@@ -565,7 +567,7 @@ export function buildBar161(scene, physics, K) {
   for (const [x, z] of [[LX + 0.6, 5.0], [-0.6, UZ1 + 0.7], [RX - 0.6, FZ - 0.8], [RX - 0.6, GZ1 + 1.4], [GX0 - 0.6, GZ1 + 0.6], [4.4, 2.0], [9.6, 2.0], [3.8, -0.4], [14.0, -0.4]]) B.put(x, z, 0, (kk) => PC.leafPlant(kk));
   // the right front: round tables with chairs (the harbour's crews)
   // the dance floor in front of the stage (the stage's stair comes down onto it): a parquet of honey and dark squares
-  // with a star at its heart, a brass edge; a glitter ball over it on a chain from the ceiling
+  // with a star at its heart, a brass edge; a glitter ball over it on a short chain from a lighting truss
   { const DX0 = 4.6, DX1 = 13.4, DZ0 = -5.2, DZ1 = -0.6, dw = DX1 - DX0, dd = DZ1 - DZ0;
     const tex = canvasTex(512, 268, (x, W, H) => {
       const n = 16, sq = W / n;
@@ -577,9 +579,29 @@ export function buildBar161(scene, physics, K) {
     k.add(plane(dw, dd), MAT.map(tex, 0.35), (DX0 + DX1) / 2, 0.012, (DZ0 + DZ1) / 2, 0, { rx: -Math.PI / 2 });
     for (const [cx, cz, ww, dd2] of [[(DX0 + DX1) / 2, DZ1, dw + 0.08, 0.06], [DX0, (DZ0 + DZ1) / 2, 0.06, dd + 0.08], [DX1, (DZ0 + DZ1) / 2, 0.06, dd + 0.08]]) k.add(rbox(ww, 0.02, dd2, 0.005), MAT.brass(), cx, 0.012, cz);
     const gx = (DX0 + DX1) / 2, gz = (DZ0 + DZ1) / 2;
-    k.add(cyl(0.012, 0.012, H - 4.1, 4), MAT.iron(), gx, 4.1 + (H - 4.1) / 2, gz);
-    k.add(sphere(0.32, 14, 10), MAT.flat('#dfe6ee', 0.15, { metalness: 0.9, emissive: '#3a3a44' }), gx, 3.8, gz);
-    B.light('#ffe0f0', 3, 9, gx, 3.2, gz);
+    // (REVIEW-3, 17.12: the ball hung on a hairline cord from nothing and its round shadow read as a hole in the parquet:
+    //  now a lighting truss on two lattice towers spans the dance floor, the ball on a 0.3 m chain under its middle, two
+    //  stage lamps clamped on it; the ball casts no shadow)
+    const TR = MAT.paint('#2a2a30', 0.45), TY = 4.0, TH = 0.36, TX0 = DX0 - 0.45, TX1 = DX1 + 0.45, TL = TX1 - TX0;
+    const lace = M('b161_lace', () => { const m = MAT.steel().clone(); m.userData = { ...m.userData, noShadow: true }; return m; });   // (the lattice: no striped shadow on the parquet)
+    for (const tx of [TX0, TX1]) {
+      k.add(rbox(0.7, 0.06, 0.7, 0.02), TR, tx, 0.03, gz);
+      for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) k.add(cyl(0.025, 0.025, TY + TH, 6), MAT.steel(), tx + sx * 0.16, (TY + TH) / 2, gz + sz * 0.16);
+      for (let y = 0.4; y < TY; y += 0.55) for (const s of [-1, 1]) { k.add(cyl(0.012, 0.012, 0.32, 4), lace, tx + s * 0.16, y, gz, 0, { rx: Math.PI / 2 }); k.add(cyl(0.012, 0.012, 0.32, 4), lace, tx, y, gz + s * 0.16, 0, { rz: Math.PI / 2 }); }
+      B.col(tx, gz, 0.22, 0.22, TY + TH, { noStand: true });
+    }
+    for (const y of [TY, TY + TH]) for (const s of [-1, 1]) k.add(cyl(0.025, 0.025, TL, 6), MAT.steel(), (TX0 + TX1) / 2, y, gz + s * 0.16, 0, { rz: Math.PI / 2 });
+    for (let x = TX0 + 0.3; x < TX1 - 0.2; x += 0.6) for (const s of [-1, 1]) k.add(cyl(0.012, 0.012, Math.hypot(0.6, TH), 4), lace, x, TY + TH / 2, gz + s * 0.16, 0, { rz: Math.atan2(0.6, TH) * (Math.round((x - TX0) / 0.6) % 2 ? 1 : -1) });
+    for (const x of [TX0, TX1]) k.add(rbox(0.4, TH + 0.06, 0.4, 0.02), TR, x, TY + TH / 2, gz);
+    // (the chain: eight links from a shackle on the lower chords' cross-bar, the ball under it)
+    k.add(rbox(0.06, 0.05, 0.36, 0.01), MAT.steel(), gx, TY - 0.02, gz);
+    for (let i = 0; i < 8; i++) k.add(torus(0.022, 0.006, 4, 8), MAT.iron(), gx, TY - 0.07 - i * 0.036, gz, i % 2 ? Math.PI / 2 : 0);
+    k.add(cyl(0.035, 0.05, 0.06, 8), MAT.brass(), gx, TY - 0.36, gz);
+    const ball = M('b161_ball', () => { const m = new THREE.MeshStandardMaterial({ color: '#e8eef4', roughness: 0.22, metalness: 0.45, emissive: '#6a6a78', flatShading: true }); m.userData.noShadow = true; return m; });
+    k.add(sphere(0.32, 14, 10), ball, gx, TY - 0.71, gz);
+    // (the stage lamps: a can under the lower chords tilted toward the stage, its lens facing down and back)
+    for (const dx of [-2.6, 2.6]) { k.add(cyl(0.1, 0.13, 0.26, 10), TR, gx + dx, TY - 0.16, gz - 0.1, 0, { rx: 0.6 }); k.add(new THREE.CircleGeometry(0.105, 12), MAT.glow('#fff4d8', '#ffd890', 1.1), gx + dx, TY - 0.27, gz - 0.18, 0, { rx: Math.PI - 0.97 }); }
+    B.light('#ffe0f0', 3, 9, gx, 3.0, gz);
   }
   // a pair more round tables where the booths end, a coat stand by the door
   for (const [x, z] of [[-2.4, 6.8], [4.6, 4.8]]) {
@@ -690,7 +712,7 @@ export function buildTemple161(scene, physics, K) {
   const id = 'celtemple', P = R161I[id], { W, D, H, UH } = P, t = 0.6;
   const B = new RoomBuilder(scene, physics, id, K.at.x, K.at.z), R = B.room, k = B.k, PC = K.pieces, TEMPLE = K.TEMPLE;
   R.view = 13; R.follow = 0.6; R.music = 'cave';
-  const g = PC.GRANITE(), LAVA = PC.LAVA, gold = MAT.brass(), dark = MAT.paint('#2a2c30', 0.5);
+  const g = PC.GRANITE(), gold = MAT.brass(), dark = MAT.paint('#2a2c30', 0.5);
   const floor = MAT.tiles('#3e4044', '#34363a', '#22242a', false, 3);
   const LX = -W / 2, RX = W / 2, BZ = -D / 2, FZ = D / 2, DOORZ = P.door.at, SEALZ = -5.6;
   B.shell({ floor, slab: MAT.rubble('slate'), body: g, low: g, rail: dark, cap: g, H, t, dado: 1.2, rimH: 0.55, rimMat: g, W, D,
@@ -712,6 +734,18 @@ export function buildTemple161(scene, physics, K) {
   // the portal's door dressed: granite jambs, a lintel, a lamp each side; the stair up to the plaza's daylight beyond
   dressDoor(B, k, { x: LX, z: DOORZ, y0: UH, w: 1.6, h: 2.6, frame: dark, pil: g, lamp: '#ffb070', view: { id: 'celstair', tex: stairUpTex } });
   B.light('#ffb080', 2.5, 8, LX + 1.6, UH + 2.0, DOORZ);
+  // (REVIEW-3, 17.12: the hall was very dark and its way in nearly invisible: a bronze torch on each parapet's end at
+  //  the stair's top, their light down the steps; the hall's fill a little up, R.lsArea below)
+  for (const z of [LZ0, LZ1]) k.at(L1 - 0.18, UH + 0.63, z, 0, () => {
+    k.add(cyl(0.05, 0.08, 0.4, 8), MAT.paint('#6a4a2a', 0.45), 0, 0.2, 0);
+    k.add(lathe([[0.001, 0], [0.1, 0.02], [0.16, 0.12], [0.14, 0.14], [0.001, 0.08]], 12), MAT.paint('#6a4a2a', 0.45), 0, 0.4, 0);
+    k.add(cyl(0.12, 0.12, 0.03, 10), MAT.glow('#8a2a10', '#c8400c', 0.9), 0, 0.52, 0);
+    for (let i = 0; i < 3; i++) k.add(new THREE.ConeGeometry(0.06 - i * 0.012, 0.26 - i * 0.06, 7), MAT.glow('#ffd070', '#ff9a30', 1.4), Math.sin(i * 2.1) * 0.05, 0.66 - i * 0.03, Math.cos(i * 2.1) * 0.05);
+  });
+  B.light('#ffb070', 3.2, 9, L1 + 1.0, UH + 1.6, DOORZ);
+  // (each step's nosing a paler stone, so the flight reads from the hall)
+  for (let i = 0; i < 6; i++) k.add(rbox(0.07, 0.035, LZ1 - LZ0 - 0.04, 0.01), MAT.paint('#8a8276', 0.7), L1 + 2.4 - i * 0.4 - 0.04, 0.2 * (i + 1) - 0.005, DOORZ);
+  R.lsArea = { floor: 1.6 };   // (lightspec.js: the hall's floor of fill light over the temples' 1.2; their candle tint kept)
 
   // ---- the floor's rosettes
   for (const [x, z] of [[-4.2, 3.2], [4.2, 3.2], [0, -4.0], [0, 5.4], [-6.6, 0.6], [6.6, 0.6]]) {
@@ -743,20 +777,32 @@ export function buildTemple161(scene, physics, K) {
   for (const [x, z] of [[-4.2, -5.6], [4.2, -5.6], [-4.2, -1.2], [4.2, -1.2], [-4.2, 3.2], [4.2, 3.2], [RX - 1.0, BZ + 1.8], [RX - 1.0, 5.6]]) B.put(x, z, 0, (kk) => PC.globeColumn(kk, 4.4));
   for (const z of [0.4, 2.1]) k.at(LX + 0.35, 3.2, z, Math.PI / 2, () => PC.hornedHead(k));
   // ---- lava set in the floor by the walls: kerbed pools, two along the right wall, one under the horned heads
+  // (REVIEW-3, 17.12: the three pools read as flat pink boards. Now each is a raised font: a kerb of granite 0.42 m high
+  //  with a dark coping, the lava sunk in it a crust of dark rock with amber cracks glowing through (this room's own
+  //  lava, not the old room's pink), pilgrims' candles on the coping's corners)
+  const lavaM = M('t161_lava', () => { const t = canvasTex(128, 128, (c, Wd, Hh) => {
+    c.fillStyle = '#e8700f'; c.fillRect(0, 0, Wd, Hh);
+    const g = c.createRadialGradient(64, 64, 6, 64, 64, 90); g.addColorStop(0, 'rgba(255,196,80,0.85)'); g.addColorStop(1, 'rgba(180,50,8,0.6)'); c.fillStyle = g; c.fillRect(0, 0, Wd, Hh);
+    let s = 7; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
+    for (let i = 0; i < 70; i++) { const cx = r() * Wd, cy = r() * Hh, n = 5 + Math.floor(r() * 3), rad = 9 + r() * 10; c.fillStyle = i % 3 ? '#2e160c' : '#43200f'; c.beginPath();
+      for (let j = 0; j < n; j++) { const a = (j / n) * Math.PI * 2 + r() * 0.5, q = rad * (0.7 + r() * 0.4); c.lineTo(cx + Math.cos(a) * q, cy + Math.sin(a) * q); } c.closePath(); c.fill(); } });
+    return new THREE.MeshStandardMaterial({ map: t, emissive: '#ffffff', emissiveMap: t, emissiveIntensity: 0.85, roughness: 0.85 }); });
+  const KH = 0.42, candle = (x, y, z, h) => { k.add(cyl(0.028, 0.03, h, 6), MAT.paint('#f2e6cc', 0.5), x, y + h / 2, z); k.add(sphere(0.022, 6, 4), MAT.glow('#fff0c0', '#ffb040', 1.6), x, y + h + 0.025, z, 0, { sy: 1.5 }); };
   for (const [x, z, w, d] of [[LX + 1.5, 1.3, 1.0, 2.6], [RX - 1.6, -4.4, 1.0, 2.2], [RX - 1.6, 1.6, 1.0, 2.2]]) {
-    // (a kerb of four granite stones round the lava, a dark coping on them; the lava a little under their top)
-    for (const [cx, cz, ww, dd] of [[x, z - d / 2 - 0.09, w + 0.36, 0.18], [x, z + d / 2 + 0.09, w + 0.36, 0.18], [x - w / 2 - 0.09, z, 0.18, d], [x + w / 2 + 0.09, z, 0.18, d]]) { k.add(rbox(ww, 0.18, dd, 0.03), g, cx, 0.09, cz); k.add(rbox(ww + 0.04, 0.03, dd + 0.04, 0.01), dark, cx, 0.195, cz); }
-    k.add(rbox(w, 0.08, d, 0.01), MAT.paint('#3a1a10', 0.8), x, 0.04, z);
-    k.add(plane(w, d), LAVA(), x, 0.125, z, 0, { rx: -Math.PI / 2 });
-    B.col(x, z, (w + 0.36) / 2, (d + 0.36) / 2, 0.9, { seeThrough: true, noStand: true });
-    B.light('#ff6a3a', 2.2, 7, x, 0.9, z);
+    for (const [cx, cz, ww, dd] of [[x, z - d / 2 - 0.11, w + 0.44, 0.22], [x, z + d / 2 + 0.11, w + 0.44, 0.22], [x - w / 2 - 0.11, z, 0.22, d], [x + w / 2 + 0.11, z, 0.22, d]]) { k.add(rbox(ww, KH, dd, 0.03), g, cx, KH / 2, cz); k.add(rbox(ww + 0.06, 0.05, dd + 0.06, 0.015), dark, cx, KH + 0.025, cz); }
+    k.add(rbox(w + 0.5, 0.08, d + 0.5, 0.02), dark, x, 0.04, z);   // (a dark plinth round its foot)
+    k.add(rbox(w, KH - 0.1, d, 0.01), MAT.paint('#2a140c', 0.8), x, (KH - 0.1) / 2, z);
+    k.add(plane(w, d), lavaM, x, KH - 0.08, z, 0, { rx: -Math.PI / 2 });
+    for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) for (let i = 0; i < 2; i++) candle(x + sx * (w / 2 + 0.11) + i * 0.06 * -sx, KH + 0.05, z + sz * (d / 2 + 0.11) + (i ? 0.05 * -sz : 0), 0.09 + i * 0.05);
+    B.col(x, z, (w + 0.44) / 2, (d + 0.44) / 2, 0.9, { seeThrough: true, noStand: true });
+    B.light('#ff9a48', 2.4, 7, x, 1.0, z);
   }
 
   // ---- the altar of lava in the middle on a round dais, two white orbs; the Dark Monk's statue and the insect figure's
   const AZ = 0.8;
   k.add(cyl(2.2, 2.3, 0.2, 32), g, 0, 0.1, AZ); k.add(torus(2.25, 0.04, 6, 40), dark, 0, 0.2, AZ, 0, { rx: Math.PI / 2 });
   B.ccol(0, AZ, 2.3, 0.2, { stair: true });
-  k.add(cyl(1.0, 1.15, 0.55, 20), g, 0, 0.475, AZ); k.add(cyl(0.75, 0.75, 0.04, 20), LAVA(), 0, 0.77, AZ);
+  k.add(cyl(1.0, 1.15, 0.55, 20), g, 0, 0.475, AZ); k.add(cyl(0.75, 0.75, 0.04, 20), lavaM, 0, 0.77, AZ);   // (the same amber lava as the fonts: REVIEW-3)
   k.add(torus(1.02, 0.04, 6, 28), gold, 0, 0.75, AZ, 0, { rx: Math.PI / 2 });
   for (const sx of [-1, 1]) k.add(sphere(0.16, 12, 8), MAT.glow('#ffffff', '#e8f0ff', 0.9), sx * 0.55, 0.95, AZ);
   B.ccol(0, AZ, 1.1, 1.1, { noStand: true });
@@ -869,6 +915,20 @@ export function buildTerminal161(scene, physics, K) {
   const dayM = (o) => M('tm_day' + o, () => new THREE.MeshBasicMaterial({ map: day, transparent: true, opacity: o, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
   k.add(plane(1.4, 3.6), dayM(0.7), DOORX, 0.03, D / 2 - 1.8, 0, { rx: -Math.PI / 2 });
   k.add(plane(1.5, 0.6), dayM(0.8), DOORX, 0.06, D / 2 + 0.25, 0, { rx: -Math.PI / 2 });
+  // (REVIEW-3, 17.12: the way out was a bare notch in the front kerb onto black. Now a lit gate stands on the kerb's posts:
+  //  two slim blue pillars, a lintel with the EXIT board lit both ways, a globe on each pillar; beyond the step the
+  //  footbridge's first paving and its rails go out into the daylight)
+  { const GH = 2.75, GX = 0.85, gz = D / 2 + 0.25, exitTex = PC.signTex('EXIT', 'FOOTBRIDGE · CITADEL');
+    for (const sx of [-1, 1]) {
+      k.add(rbox(0.16, GH - 0.7, 0.2, 0.03), BLUE(), DOORX + sx * GX, 0.7 + (GH - 0.7) / 2, gz);
+      k.add(cyl(0.05, 0.07, 0.12, 10), MAT.brass(), DOORX + sx * GX, GH + 0.2, gz); k.add(sphere(0.12, 12, 8), MAT.glow('#fff4d8', '#ffd890', 1.1), DOORX + sx * GX, GH + 0.34, gz);
+    }
+    k.add(rbox(2 * GX + 0.3, 0.42, 0.16, 0.03), BLUE(), DOORX, GH - 0.02, gz);
+    const exitM = MAT.map(exitTex, 0.6, { emissive: '#ffffff', emissiveMap: exitTex, emissiveIntensity: 0.6 });
+    k.add(plane(1.5, 0.36), exitM, DOORX, GH - 0.02, gz + 0.085); k.add(plane(1.5, 0.36), exitM, DOORX, GH - 0.02, gz - 0.085, Math.PI);
+    k.add(rbox(2.0, 0.1, 1.8, 0.03), MAT.stone('sand', 1.0), DOORX, -0.14, D / 2 + 1.93);
+    for (const sx of [-1, 1]) { for (const dz of [0.4, 1.2, 2.0]) k.add(cyl(0.03, 0.03, 0.95, 6), BLUE(), DOORX + sx * 0.95, -0.09 + 0.475, D / 2 + 0.75 + dz); k.add(rbox(0.06, 0.05, 1.8, 0.01), MAT.steel(), DOORX + sx * 0.95, 0.84, D / 2 + 1.95); }
+    B.light('#fff0d8', 2.2, 6, DOORX, GH - 0.4, D / 2 - 0.6); }
   R.exits.push({ x: B.cx + DOORX, z: B.cz + D / 2 - 0.15, r: 0.8, to: 'terminal-out' });
   R.exits.push({ x: B.cx + GATEX, z: B.cz + BZ + 0.45, r: 0.8, to: 'terminal-gate' });
   R.spawn = { x: B.cx + DOORX, z: B.cz + D / 2 - 1.6, a: Math.PI };
@@ -895,9 +955,16 @@ export function buildTerminal161(scene, physics, K) {
   k.add(rbox(P.cabinet.w, 1.3, P.cabinet.d, 0.04), MAT.wood('pale'), P.cabinet.x, PH + 0.65, P.cabinet.z);
   k.add(rbox(P.cabinet.w, 1.3, P.cabinet.d, 0.04), MAT.wood('pale'), P.cabinet.x - 4.0, PH + 0.65, P.cabinet.z);
   B.col(P.cabinet.x, P.cabinet.z, P.cabinet.w / 2, P.cabinet.d / 2, PH + 1.3, { noStand: true }); B.col(P.cabinet.x - 4.0, P.cabinet.z, P.cabinet.w / 2, P.cabinet.d / 2, PH + 1.3, { noStand: true });
+  // (the TICKETS boards hang from two steel arms out of the back wall, a strut under each: REVIEW-3, their rods had run
+  //  up to a ceiling the camera does not draw)
+  const SY = H - 2.0, AY = H - 1.62, AL = CZ + 0.1 - BZ;   // (the board's middle; the arm, under the glass blocks' band)
   for (const dx of [-2.0, 2.0]) {
-    for (const s of [-0.5, 0.5]) k.add(cyl(0.012, 0.012, 1.4, 4), MAT.steel(), CX + dx + s, H - 0.7, CZ + 0.1);
-    k.add(plane(1.4, 0.44), MAT.map(PC.signTex('TICKETS', dx < 0 ? 'CITADEL SPACEPORT' : 'TO ZEELICH'), 0.6, { side: THREE.DoubleSide }), CX + dx, H - 1.6, CZ + 0.1);
+    for (const s of [-0.5, 0.5]) k.add(cyl(0.012, 0.012, AY - SY - 0.22, 4), MAT.steel(), CX + dx + s, (AY + SY + 0.22) / 2, CZ + 0.1);
+    k.add(plane(1.4, 0.44), MAT.map(PC.signTex('TICKETS', dx < 0 ? 'CITADEL SPACEPORT' : 'TO ZEELICH'), 0.6, { side: THREE.DoubleSide }), CX + dx, SY, CZ + 0.1);
+    k.add(rbox(1.2, 0.07, 0.07, 0.01), MAT.steel(), CX + dx, AY + 0.03, CZ + 0.1);
+    k.add(rbox(0.07, 0.08, AL, 0.01), BLUE(), CX + dx, AY + 0.1, BZ + AL / 2);
+    k.add(rbox(0.06, 0.06, Math.hypot(AL * 0.6, 1.0), 0.01), BLUE(), CX + dx, AY - 0.4, BZ + AL * 0.3, 0, { rx: -Math.atan2(1.0, AL * 0.6) });
+    k.add(rbox(0.22, 0.3, 0.05, 0.02), MAT.brass(), CX + dx, AY + 0.05, BZ + 0.03); k.add(rbox(0.2, 0.2, 0.05, 0.02), MAT.brass(), CX + dx, AY - 0.9, BZ + 0.03);
   }
   B.put(P.scale.x, P.scale.z, 0, (kk) => PC.luggageScale(kk));
   for (const x of [PX0 + 0.15, PX1 - 0.15]) { k.add(cyl(0.05, 0.06, 1.0, 8), BLUE(), x, PH + 0.5, PZ1 - 0.15); k.add(sphere(0.16, 12, 8), MAT.glow('#fff4d8', '#ffd890', 1.0), x, PH + 1.12, PZ1 - 0.15); }
@@ -950,6 +1017,14 @@ export function buildTerminal161(scene, physics, K) {
   for (const x of [-1.2, 3.2]) B.put(x, 3.9, 0, (kk) => PC.fountainPlant(kk));
   B.put(DOORX + 2.4, D / 2 - 2.0, -0.5, (kk) => { kk.add(rbox(0.5, 0.06, 0.4, 0.02), MAT.steel(), 0, 0.03, 0); kk.add(cyl(0.03, 0.03, 1.3, 6), MAT.steel(), 0, 0.68, 0);
     kk.add(rbox(1.0, 0.7, 0.05, 0.02), BLUE(), 0, 1.6, 0); kk.add(plane(0.92, 0.6), MAT.map(PC.signTex('WELCOME', 'CITADEL SPACEPORT'), 0.6), 0, 1.6, 0.03); return { r: 0.3, top: 1.95 }; });
+  // (REVIEW-3: the front's left third was ten metres of bare tile. Twelve years on the line is busy: two benches along
+  //  the front kerb facing the hall with a planter between them, a bin, a second porters' trolley. Clear floor kept in
+  //  front of them, x −12…−2, z 2.6…5.4, for the people the cloud places)
+  B.put(-9.8, 6.3, Math.PI, (kk) => PC.seatRow(kk, 4));
+  B.put(-7.4, 6.35, 0, (kk) => PC.fountainPlant(kk));
+  B.put(-5.0, 6.3, Math.PI, (kk) => PC.seatRow(kk, 4));
+  B.put(-11.55, 6.45, 0, (kk) => { kk.add(cyl(0.2, 0.18, 0.62, 12), BLUE(), 0, 0.31, 0); kk.add(cyl(0.22, 0.22, 0.05, 12), MAT.steel(), 0, 0.64, 0); kk.add(cyl(0.12, 0.12, 0.02, 10), MAT.flat('#1a1c20', 0.9), 0, 0.665, 0); return { r: 0.22, top: 0.67 }; });
+  B.put(-2.5, 5.9, 0.5, (kk) => luggageTrolley(kk, { seed: 9, load: 2 }));
   B.light('#fff0d8', 6, 16, -10.0, 4.2, 0.5); B.light('#fff0d8', 5.5, 16, 0.0, 4.2, 0.5); B.light('#fff0d8', 5, 14, CX, 4.0, BZ + 2.5);
   B.light('#bfe6ff', 3, 14, -8, H - 1, BZ + 1); B.light('#bfe6ff', 3, 14, 8, H - 1, BZ + 1); B.light('#ffd8a0', 2.5, 7, KX, 2.4, KZ + 1); B.light('#fff0d8', 4, 14, 8.0, 3.6, 4.0);
 

@@ -32,11 +32,11 @@ const Q = typeof location !== 'undefined' ? location.search : '';
 export const S231 = !/[?&]sewers231=old\b/.test(Q);
 
 export const WLOW = -1.25;   // the water's surface once the sluice is open (it is −0.55)
-const CU = 1.2, CZ = -9.6;   // the culvert's middle (x) and the north walkway's south face (z)
-const WHEEL = { x: 1.4, z: -2.5 };
-const FOOT = { x0: -11.6, x1: -10.4, z0: -2.9, z1: 2.2, top: -0.9 };
-const LOCKER = { z: -1.7, w: 0.8, y0: -0.9, y1: -0.2 };
-const JET = { z: 0.6, y: -0.5 };
+const CU0 = 1.2, CZ0 = -9.6;   // the culvert's middle (x) and the north walkway's south face (z)
+const WHEEL0 = { x: 1.4, z: -2.5 };
+const FOOT0 = { x0: -11.6, x1: -10.4, z0: -2.9, z1: 2.2, top: -0.9 };
+const LOCKER0 = { z: -1.7, w: 0.8, y0: -0.9, y1: -0.2 };
+const JET0 = { z: 0.6, y: -0.5 };
 const ironM = () => MAT.iron();
 const rustM = () => MAT.paint('#6e4532', 0.85);
 const darkM = () => MAT.flat('#0c0f10', 1);
@@ -57,6 +57,8 @@ function sagChain(k, a, b, sag) {
 // ctx: { B, k, R, mass, stairs, water (the water mesh), PLAT, U, ISL, capM, rubbleM, paveM }
 export function buildHall231(ctx) {
   const { B, k, R, mass, stairs, water, PLAT } = ctx;
+  // (ROOMS-161j: the larger hall puts these on its own plan, ctx.L; the old hall: as above)
+  const { CU, CZ, WHEEL, FOOT, LOCKER, JET } = { CU: CU0, CZ: CZ0, WHEEL: WHEEL0, FOOT: FOOT0, LOCKER: LOCKER0, JET: JET0, ...(ctx.L || {}) };
   const g0 = B.group;
   // ---- the culvert: a dark mouth under an arch in the walkway's face, the sluice plate before it in two guides
   k.add(new THREE.BoxGeometry(1.3, 1.6, 0.02), darkM(), CU, -0.8, CZ + 0.015);

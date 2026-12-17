@@ -48,6 +48,7 @@ import { S231, buildHall231, buildVault231, buildStreet231 } from './sewers231.j
 import { ROOMS161 } from './rooms161.js';
 import { buildGlobe161 } from './rooms161b.js';   // (ROOMS-161b: the globe's room at LBA2's scene 34 size; ?rooms161=old as before)
 import { buildVault161 } from './rooms161c.js';   // (ROOMS-161c: the treasure room at LBA2's size)
+import { buildSewer161 } from './rooms161j.js';   // (ROOMS-161j: the hall at LBA2's scene 17 size)
 
 export const SEWER_AT = { sewer: { x: 5800, z: 0 }, sewervault: { x: 5880, z: 0 }, sewerglobe: { x: 5960, z: 0 } };
 // DOORS-LBA2 #1-#5: LBA2's two lift hatches (its scenes 42 and 48 → 17), in our Citadel's metres. The lower town's
@@ -202,6 +203,8 @@ function liftFoot(B, k, L, y, H, alongX) {
 }
 
 function buildHall(scene, physics) {
+  // (ROOMS-161j: LBA2's scene 17 at its size and plan, rooms161j.js, in this kit; ?rooms161=old: the hall below)
+  if (ROOMS161) return buildSewer161(scene, physics, { at: SEWER_AT.sewer, stoneM, rubbleM, capM, paveM, ironM, rustM, waterM, plaqueM, gargoyleGeo, spikedRing, globeLamp, railing, liftFoot, HATCHES, OW, sewersWaterMat, sewersBake, S231, buildHall231 });
   const { x: CX, z: CZ } = SEWER_AT.sewer;
   const B = new RoomBuilder(scene, physics, 'sewer', CX, CZ);
   const R = B.room, k = B.k;

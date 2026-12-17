@@ -139,3 +139,19 @@ play camera). `?rooms161=old` still gives the old rooms; doors, the board, giver
   walls no longer shade the classroom and yard.
 - tavern: four wall lanterns and a light along the gallery's back and west walls, the sun from overhead.
 - Left: the tavern's and the foyer's hanging lamps still hang from cords that end under the open roof.
+
+## Fixes after review 2 (17.12)
+Pictures: captures/rooms-161/fixes-1712d/<room>-<n>.jpg, before | after from the same spot (RTX 4060, High, 1920x1080,
+play camera). `?rooms161=old` still gives the old rooms; doors, the board, givers, people and the old saves work as before.
+- schoolfoyer: the four orbs on cords from nothing are globe lamps on iron wall brackets (plate, arm, brace, scroll),
+  two on the west wall by the raised floor and two on the back wall.
+- tavern: the eight red shades on cords from nothing are red-shaded table lamps on the tables, upstairs and down. Two
+  iron wall lanterns flank the cellar door.
+- school, the ridge between the walkway and the pit: its face is the walls' own stone with a cap course along the top
+  where it still stands. The heaps where it fell are its dressed blocks and broken shards, the walls' stone in three
+  greys, smaller (at most 0.6 m), with a few fallen stones on the walkway's edge. The yard's heap is the same stone.
+- school, the empty south third by the door: a pupils' reading corner. Twelve years on the School has more young pupils
+  than the classroom's benches. A rug, a stone lectern, two benches with books left on them, a low bookcase with a
+  candle, the School's banner (the star in a ring) on an iron stand and a brazier with glowing coals. It keeps clear of
+  the door, the stair's foot, the givers' way and the old saves' spots.
+- No pendant in either file hangs from nothing now.

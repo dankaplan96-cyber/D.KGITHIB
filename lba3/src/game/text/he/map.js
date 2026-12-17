@@ -100,6 +100,7 @@ Object.assign(STR.he, {
   room_cschool: 'בית הספר',
   room_pumproom: 'חדר המשאבה בסמטת הטחנה',
   room_baggage: 'איסוף המזוודות',
+  room_bagdown: 'איסוף המזוודות, הקומה התחתונה',   // (ROOMS-161j)
   room_tralucave: 'המערה של טרלו',
   room_otrbar: 'בר הנמל',
   room_otrhotel: 'המלון האימפריאלי',

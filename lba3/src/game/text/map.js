@@ -102,6 +102,7 @@ Object.assign(STR.en, {
   room_cschool: 'The school',   // (CITADEL-72)
   room_pumproom: 'Mill Lane pump room',
   room_baggage: 'Baggage claim',
+  room_bagdown: 'Baggage claim, downstairs',   // (ROOMS-161j)
   room_tralucave: "Tralu's cave",
   // Zeelich and its islands, the Hamalayi, Desert Island
   room_otrbar: 'Harbour bar',
