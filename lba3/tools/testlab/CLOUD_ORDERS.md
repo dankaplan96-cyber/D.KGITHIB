@@ -2671,3 +2671,14 @@ Please:
 3. Don't make characters or their hair different. Keep the frame time unchanged (measure it).
 4. Add a switch `?tex1712=old`, a short test `tests/tex1712.mjs` (the sweep's count of stretched faces falls to near 0), and before|after pictures of the photo's door plus 5 other places the sweep found.
 5. Push to `local/tex-1712` and write a note here.
+
+## EDGES-168 FIX: a stuck point on Desert Island (17.12, before v244, quick)
+`tests/desert-polish3.mjs` step 2f now fails on ccr-c1c2c4b9-dep6ed. With `QUERY=edges168=old` it passes, so EDGES-168 causes it.
+- Twinsen, walking round the place where the largest pool stood, gets stuck at desert (30.5, -92.8), y 5.82 (Up held, under 5 cm of progress in 0.5 s, six times). The walk's other two legs arrive.
+- The likely cause is the smoothed coast or the smoothed low banks (desert.js `coastSmoothW` / `origHE` / the `cd < 4` beach block) leaving a sheer or notched edge there. Fix the edge itself; don't drop the smoothing elsewhere.
+- Run `SERVE=1 node tests/desert-polish3.mjs` (2f and "no stuck point" must pass) and `tests/edges168.mjs`. Push to `local/edges-168b` with a note here. Wanted for the v244 release today.
+
+## 17.12 later: new in the cloud (for your pictures and tests)
+- ROOMWARM-1712 (`?roomwarm1712=old`): a room's people get 0.6 s of life behind a door's black, so they are already sitting or working when it opens.
+- TRUNK-1712 (`?trunk1712=old`): Twinsen keeps out of a Grobo's trunk (Baldino), as with a Mosquibee's straw.
+- TALKAIR-1712, CONCH-1712, SITCHECK-1712, SLOWMO-1712, FREEPLAY-1712 are also in.
