@@ -30,6 +30,7 @@ import { glowSprite } from './interiors.js';
 
 const Q = typeof location !== 'undefined' ? location.search : '';
 export const S231 = !/[?&]sewers231=old\b/.test(Q);
+const LOADFOOT1712 = !/[?&]loadfoot1712=old\b/.test(Q);
 
 export const WLOW = -1.25;   // the water's surface once the sluice is open (it is −0.55)
 const CU0 = 1.2, CZ0 = -9.6;   // the culvert's middle (x) and the north walkway's south face (z)
@@ -170,6 +171,9 @@ export function buildHall231(ctx) {
     else bub.visible = false;
   });
   const W = (x, z) => B.world(x, z);
+  // (LOADFOOT-1712: the footing is a floor of the hall's: a save made standing on it loads him there, not at the hall's
+  //  spawn — Game.onRoomFloor keeps a load's spot only inside the room's floor rectangles. ?loadfoot1712=old: as before)
+  if (LOADFOOT1712 && Array.isArray(R.bounds)) { const a0 = W(FOOT.x0 - 0.25, FOOT.z0 - 0.25), a1 = W(FOOT.x1 + 0.25, FOOT.z1 + 0.25); R.bounds.push({ x0: Math.min(a0.x, a1.x), x1: Math.max(a0.x, a1.x), z0: Math.min(a0.z, a1.z), z1: Math.max(a0.z, a1.z) }); }
   const H = {
     // where he stands for each (hall metres → world)
     wheel: { ...W(WHEEL.x, WHEEL.z + 0.85), y: PLAT, face: Math.PI },

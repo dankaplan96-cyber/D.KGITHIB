@@ -239,10 +239,18 @@ await view('a8-after-load');
 r = await ev((G) => { const h = game.hero, at = () => [+(h.pos.x - game.room.center.x).toFixed(2), +(h.pos.z - game.room.center.z).toFixed(2), +h.pos.y.toFixed(2)]; const from = at(); const g1 = P.go(G.stairTop.x, G.stairTop.z, { tol: 0.4, maxT: 60 }).r; const p1 = at(); const g2 = P.go(G.stairTop.x + 0.9, G.stairTop.z - 0.8, { tol: 0.3, maxT: 20 }).r; const p2 = at(); let best = null; const lo = Math.min(G.foot.z0, G.foot.z1), hi = Math.max(G.foot.z0, G.foot.z1);   // (ROOMS-161: the footing's own floor, clear of the spurt, nearest the stair; was a fixed offset)
   for (let x = Math.min(G.foot.x0, G.foot.x1) + 0.3; x <= Math.max(G.foot.x0, G.foot.x1) - 0.3; x += 0.2) for (let z = lo + 0.3; z <= hi - 0.3; z += 0.2) {
     const gA = (px, pz) => game.physics.groundAt(px, pz, 0.5); if (Math.abs(z - G.jet.z) < 1.0 || [[0, 0], [0.5, 0], [-0.5, 0], [0, 0.5], [0, -0.5]].some(([ox, oz]) => gA(x + ox, z + oz) > -0.8)) continue; const d = Math.hypot(x - h.pos.x, z - h.pos.z); if (!best || d < best.d) best = { x, z, d }; }   // (clear of the stair's treads by his girth)
-  const g3 = best ? P.go(best.x, best.z, { tol: 0.25, maxT: 20 }).r : 'no footing floor'; P.settle(); game.save(false); return { y: +h.pos.y.toFixed(2), how: { from, g1, p1, g2, p2, g3, end: at() } }; }, HALL);
+  const g3 = best ? P.go(best.x, best.z, { tol: 0.25, maxT: 20 }).r : 'no footing floor'; P.settle(); const sc = game.scene323, pre = { live: !!sc?.live, why: sc?.why, log: sc?.log?.slice(-3), rideSafe: game.rideSafe, snapX: +(game.snapshot().hero.x - game.room.center.x).toFixed(2), state: game.state, trans: !!game.trans }; game.save(false); return { y: +h.pos.y.toFixed(2), pre, how: { from, g1, p1, g2, p2, g3, end: at() } }; }, HALL);
 check('a save made standing on the footing', r.y < -0.8, r);
+const rawSave = await ev(() => localStorage.getItem('lba3_save_v1'));
 await boot('continue');
 S = await st();
+if (!(S.y < -0.8)) S.saved = r.pre;
+if (!(S.y < -0.8)) S.why = await ev((raw) => {   // (why not: the save's spot and each of the load's checks on it)
+  const G = game; let sv = null; try { sv = JSON.parse(raw); } catch (e) { sv = { bad: String(raw).slice(0, 80) }; }
+  const hh = sv?.hero || sv?.data?.hero || null, R = G.rooms.sewer, at = hh ? { x: hh.x, z: hh.z, a: 0, loadFloor: hh.floor?.y } : null;
+  const near = at ? G.physics.near(at.x, at.z).filter((c) => c.enabled && c.top > (hh.floor?.y ?? 0) + 0.45 && G.physics._inside(c, at.x, at.z, 0.3)).map((c) => ({ x: +c.x.toFixed(2), z: +c.z.toFixed(2), top: +c.top.toFixed(2), bottom: c.bottom, stair: !!c.stair, type: c.type, in0: G.physics._inside(c, at.x, at.z, 0) })) : null;
+  return { keys: sv ? Object.keys(sv).slice(0, 20) : null, hero: hh && { x: hh.x, z: hh.z, floor: hh.floor }, room: sv?.room, sane: at && (R.saneSpot?.(at) ?? null), onFloor: at && G.onRoomFloor(R, at), spotFloor: at && G.spotFloor(at), spawn: R.spawn, near, pos: [G.hero.pos.x, G.hero.pos.z], respawn: sv?.respawn, center: R.center && [R.center.x, R.center.z], bounds: R.bounds?.length };
+}, rawSave);
 check('loaded with the quest on: on the footing, standing', S.room === 'sewer' && S.y < -0.8 && S.y > -1.0 && S.state === 'play', S);
 const hpOn0 = S.hp;
 // death on the footing (no leaf left) → Retry: the last save again, the quest's state whole
