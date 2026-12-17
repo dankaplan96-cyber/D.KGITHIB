@@ -2616,3 +2616,19 @@ No needless places, no houses without meaning, no empty rooms: everything in the
 one. You build the rooms; the cloud adds their people, one thing to do in each, small quests and mini-boss fights
 (LIFE-165, planned now, built after the merge). Where a room needs a spot for a person, a find or a fight arena, leave
 clear floor for it and say where in your note.
+
+## ROOMS-161: answers to "questions to finish the building" (17.12)
+
+1. **`zterminal`:** leave as is (Zeelich's own city, not LBA2's layout).
+2. **LBA2 rooms we don't have** (the owner: build only what has a purpose, no empty places):
+   - **Build two, as mini-boss caves:** S51 the spider cave and S184 the monster room, each at 90–100 % of LBA2's size.
+     Each is optional, off a place the player already reaches (pick the entrance, say where, keep it shut by a plain
+     door/boulder under `?rooms161=old`), with a clear arena floor in the middle (about 14 × 14 m, no props) and a
+     reward alcove at the far end. No people, no enemies, no story: the cloud adds the fights and rewards (LIFE-165,
+     mini-bosses B6/B7). "Twelve years later" dressing only.
+   - **Skip:** S16 labyrinth, S19 small tralus, S20 Joe the Elf's cave (their doors stay bare rock), S36 Desert shop,
+     S38 Baldino's house, S113 the Pearl cave, S183 the Protection Spell cave.
+3. **Earlier, already answered above:** the Hacienda owner stays at the new spot behind the counter; the park's well into
+   `bu_well` stays open from chapter 4; desert-polish4 D1: the cloud updates the test, don't move the seller.
+
+When everything is built, write "ROOMS-161 done" in WORLD_ART_REQUESTS.md.
