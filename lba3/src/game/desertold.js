@@ -39,6 +39,7 @@ import { geo613, mat613, K138 } from './props613.js';   // (PROPS-613: ORDER-130
 import { KEY141 } from './vehicles141.js';
 import { DP2 } from './desertpolish2.js';   // (DESERT-POLISH-2: the plain wall's collider at its face)
 import { DBRK } from './desertbreak.js';
+import { W167T, courtStores167, GEAR167 } from './world167t.js';   // (WORLD-167t: the court's stores, Hesk's gear at the camp stop; ?world167=old)
 const R161 = typeof location === 'undefined' || !/[?&]rooms161=old\b/.test(location.search);   // (rooms161.js's switch, read here: no import cycle)   // (DESERT-BREAK: the Hacienda bar's roof deck)
 import { DP1, DP1FIX, dp1Pave } from './desertpolish1.js';   // (DESERT-POLISH-1: one stone face; ?desertpolish1=old)   // (VEHICLES-141: the hand cart by house S40; ?vehicles141=old: the code-built one)
 
@@ -463,8 +464,7 @@ export function buildOldPlaces(C) {
       map: ctex('w80d-lava', 64, 64, (x, Q) => { x.fillStyle = '#c4501c'; x.fillRect(0, 0, Q, Q); const r = rng(77); for (let i = 0; i < 260; i++) { x.fillStyle = ['#e07a2c', '#8e2e10', '#f0a040', '#a83a14'][i % 4]; const w = 2 + r() * 5; x.fillRect(r() * Q, r() * Q, w, w * (0.5 + r())); } }) });
     const sph = () => cached('w80d-sphere', () => new THREE.SphereGeometry(1, 18, 14));
     // (behind the mask, the ridge's rock filled in down to the hollow's floor, so no gap shows between face and slope)
-    { const [bx, bz] = f(0, -2.2), hh = S.h * 0.55; B.add(bbox(S.w + 1.6, hh, 2.8, 0.6, TILE.cliff), tm('cliff', { color: '#c4c0c8' }), bx, g - 0.4 + hh / 2, bz, 0, S.ry, 0); }   // (low: only the gap at the slope's foot, the ridge's own grey above)
-    { const [cx, cz] = f(0, -0.35); B.add(sph(), mask, cx, g + 4.3, cz, 0, S.ry, 0, S.w / 2 - 0.65, 4.0, 1.45); }
+    { const [bx, bz] = f(0, -2.2), hh = S.h * 0.55; B.add(bbox(S.w + 1.6, hh, 2.8, 0.6, TILE.cliff), tm('cliff', { color: '#c4c0c8' }), bx, g - 0.4 + hh / 2, bz, 0, S.ry, 0); }   // (low: only the gap at the slope's foot, the ridge's own grey above)    { const [cx, cz] = f(0, -0.35); B.add(sph(), mask, cx, g + 4.3, cz, 0, S.ry, 0, S.w / 2 - 0.65, 4.0, 1.45); }
     { const [cx, cz] = f(0, -0.15); B.add(sph(), mask, cx, g + 6.4, cz, 0, S.ry, 0, S.w / 2 + 0.15, 1.7, 1.3); }
     { const [cx, cz] = f(0, 0.55); B.add(bbox(2.7, 3.0, 1.6, 0.45, 1), mask, cx, g + 1.4, cz, 0, S.ry, 0); }   // the chin
     for (const s2 of [-1, 1]) {
@@ -509,6 +509,7 @@ export function buildOldPlaces(C) {
       B.add(bbox(2.95, 2.95, 3.93, 0.08, 1.5), M.white, bx, g + 1.2, bz); B.add(bbox(3.15, 0.2, 4.13, 0.04, 1), M.stone, bx, g + 2.75, bz);
       col({ type: 'box', x: bx, z: bz, hw: 1.5, hd: 2.0, top: g + 2.85 });
     }
+    if (W167T) courtStores167(B, M, [at(-74.7, -72.4), at(-78.2, -72.7)], g, R, W);   // (WORLD-167t: the pupils' stores, doors on their backs)
     { const [x0, z0] = at(-72.7, -77.345), [x1, z1] = at(-70.1, -68.055), cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;   // (the old rock wall's face on the court, x −72.7)
       B.add(bbox(x1 - x0 + 0.06, 4.0, z1 - z0, 0.2, TILE.cliff), rock, cx - 0.03, g + 1.6, cz);
       // (its top stepped and turned a little: a rock, not a box)
@@ -587,9 +588,14 @@ export function buildOldPlaces(C) {
   // Hesk's berth: spare gear east of the yacht's stop (clear of its lines, the board and the poles)
   // (PLACE-3: on the ridge's gentler foot south of the sail: on its crest the crates and the barrels stood 20–65 cm over
   //  one side)
+  // (WORLD-167t: the yacht has berthed at (−24, 11) since; its gear stood stranded in the open, the sail across a ridge.
+  //  Now stacked at its camp stop (Hesk's deliveries to Ilka's camp), the sail gone with the yacht; ?world167=old as here)
+  if (W167T) { const G = GEAR167; for (const [x, z] of G.barrels) barrel(x, z); for (const [x, z, ry, s] of G.crates) crate(x, z, ry, s); sack(...G.sack); }
+  else {
   for (const [x, z] of [[-14.0, 4.5], [-13.4, 5.1]]) barrel(x, z);
   crate(-15.7, 4.3, 0.2); crate(-15.0, 5.1, 0.2, 0.7); sack(-15.6, 5.9, 0.9);
-  { const g = H(-12.6, 0.2); B.add(cyl(0.22, 0.22, 3.6, 8, 1), tm('planks', { color: '#e8d8b8' }), -12.6, g + 0.25, 0.2, 0, 0, Math.PI / 2); col({ type: 'box', x: -12.6, z: 0.2, hw: 1.8, hd: 0.25, top: g + 0.45, seeThrough: true }); }   // (a rolled sail; all of it south of the track and the yacht's lines)
+  }
+  if (!W167T) { const g = H(-12.6, 0.2); B.add(cyl(0.22, 0.22, 3.6, 8, 1), tm('planks', { color: '#e8d8b8' }), -12.6, g + 0.25, 0.2, 0, 0, Math.PI / 2); col({ type: 'box', x: -12.6, z: 0.2, hw: 1.8, hd: 0.25, top: g + 0.45, seeThrough: true }); }   // (a rolled sail; all of it south of the track and the yacht's lines)
   // the south-west shore where the School's mesa stood: a grove of palms among rocks (the original has its trees there)
   for (const [x, z, s, ry] of [[-70.5, 38.5, 1.0, 0.4], [-66.2, 42.8, 1.1, 2.2], [-73.4, 44.6, 0.9, 1.1], [-68.0, 48.2, 1.0, 3.5], [-62.8, 38.0, 0.95, 5.0]]) C.palm(x, z, s, ry);
   // the corral: barrels and sacks by the troughs

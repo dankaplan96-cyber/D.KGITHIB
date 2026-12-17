@@ -61,6 +61,7 @@ import { buildYachtStops } from './vehicles2.js';   // (VEHICLES-2, P191: Hesk's
 import { W260 } from '../engine/water260.js';
 import { OW as OW354, oasisWater } from './oldwater.js';   // (OLD-WATER: the oasis's water; ?oldwater=old the flat disc)
 import { BU70, bu70Ground, bu70Clear, buildBu70Places } from './bu70.js';   // (BU-70, ?bu70=new: the Temple of Bù's upper hall, the old landing pad)
+import { W167T, VENT167, hall167, hallDrift167, MASK167_ROCKS } from './world167t.js';   // (WORLD-167t: the condenser hall's door and vents, the saguaros' arms; ?world167=old)
 import { E202, esmerGround, esmerClear, esmerTrack, buildEsmerPlaces } from './esmer202.js';   // (ESMERBASE-202, the default, ?esmer202=old turns it off: the mesa's climb, the top, the base's two ways in)
 // (no scatter on BU-70's places, nor on ESMERBASE-202's: each filtered after the draws, so the rest keep their places)
 const placeClear = (x, z, r = 0) => bu70Clear(x, z, r) || esmerClear(x, z, r) || dp1Clear(x, z, r) || dp4Clear(x, z, r);
@@ -1271,7 +1272,9 @@ export function* buildDesertSteps(scene, physics) {
       const more = scree.filter((r) => !inBuilding(r.x, r.z, r.s) && !courtClear(r.x, r.z, r.s) && !placeClear(r.x, r.z, r.s));
       // (P83: the boulder at Tali's court, after every other, so none of them changes its variant)
       const yard = COURT_ROCKS.map(([x, z, s, ry]) => ({ x, y: H(x, z) - 0.15 * s, z, ry, s }));
-      const all = rocks.concat(more, yard);   // (the old rocks keep their variants: the new ones come after them)
+      // (WORLD-167t: the boulders behind the School's mask, after the yard's: world167t.js MASK167_ROCKS; ?world167=old none)
+      const mask = W167T ? MASK167_ROCKS.map(([x, z, s, ry]) => ({ x, y: H(x, z) - 0.1, z, ry, s })) : [];
+      const all = rocks.concat(more, yard, mask);   // (the old rocks keep their variants: the new ones come after them)
       for (let v = 0; v < 3; v++) {
         const list = all.filter((_, i) => i % 3 === v).map((r) => ({ ...r, color: '#ece6de' }));   // (was '#e8a888', a pink)
         const hi = dryRock(v + 1), lo = dryRock(v + 1, 1);
@@ -1286,7 +1289,7 @@ export function* buildDesertSteps(scene, physics) {
         }
         B.build();
       }
-      for (const r of more.concat(yard)) col({ type: 'cyl', x: r.x, z: r.z, r: r.s * 1.0, top: r.y + r.s * 0.9, seeThrough: true, block: true });   // (FEET-66B: the scree and the yard's stones obstacles too, as the rocks above)
+      for (const r of more.concat(yard, mask)) col({ type: 'cyl', x: r.x, z: r.z, r: r.s * 1.0, top: r.y + r.s * 0.9, seeThrough: true, block: true });   // (FEET-66B: the scree and the yard's stones obstacles too, as the rocks above)
       R.rockCount = { old: rocks.length, scree: more.length };   // (for the Test Lab's measurements)
     };
   }
@@ -1353,6 +1356,7 @@ export function* buildDesertSteps(scene, physics) {
       const y = H(x, z), h = 1.6 + rr() * 1.6, keep = !keshClear(x, z) && !courtClear(x, z, 0.5) && !placeClear(x, z, 0.5);   // (the draws happen either way: the rest keep their places)
       const arms = [];
       for (const s of [-1, 1]) if (rr() < 0.7) arms.push([s, y + h * (0.4 + rr() * 0.25)]);
+      if (W167T && !arms.length) arms.push([x < 0 ? 1 : -1, y + h * 0.5]);   // (WORLD-167t: no bare pole of a saguaro: one arm, after the draws)
       if (keep && !cact613(x, y, z, h, arms.map((a) => a[0]))) {
         CB.add(cyl(0.2, 0.24, h, 8, 0), cactM, x, y + h / 2, z);
         CB.add(new THREE.SphereGeometry(0.2, 8, 6), cactM, x, y + h, z);
@@ -1367,6 +1371,7 @@ export function* buildDesertSteps(scene, physics) {
     const r4 = rng(4245);
     for (let i = 0; i < 60; i++) {
       const x = (r4() - 0.5) * 280, z = (r4() - 0.5) * 280, h = 1.6 + r4() * 1.6, arms = [r4(), r4(), r4(), r4()];
+      if (W167T && arms[0] >= 0.7 && arms[2] >= 0.7) arms[2] = 0.5;   // (WORLD-167t: one arm at least, after the draws)
       if (Math.hypot(x, z) < 78 || coastDist(x, z) < 8 || trackDist(x, z) < 3 || keepNear(x, z) < 0) continue;
       const y = H(x, z); if (y > BASE + 4 || terrain.slopeAt(x, z) > 0.5 || courtClear(x, z, 0.5) || placeClear(x, z, 0.5)) continue;
       if (!cact613(x, y, z, h, [-1, 1].filter((sd, k) => arms[k * 2] < 0.7))) {
@@ -1752,15 +1757,19 @@ export function* buildDesertSteps(scene, physics) {
   yield;   // (TITLE-LOAD: a step of the build: the loading card paints between steps, regions.js buildAsync)
 
   // ================================================================ FunFrock's buried condenser hall
+  let hall167door = null;
   {
     const gy = H(RUINS.x, RUINS.z);
     const UB = new Batch(group);
     UB.add(bbox(7, 3.6, 4, 0.3, 2.6), concrete, RUINS.x, gy + 1.2, RUINS.z - 1.0);
-    UB.add(bbox(2.6, 2.6, 0.5, 0.05, 1), pm('#1a1612', 0.95), RUINS.x, gy + 1.3, RUINS.z + 1.0);
-    UB.add(bbox(1.2, 2.4, 0.12, 0.02, 1), rust, RUINS.x - 0.6, gy + 1.2, RUINS.z + 1.3, 0, 0.6, 0);
+    if (!W167T) {   // (WORLD-167t: the door shut until the dig, the vents upright: world167t.js hall167)
+      UB.add(bbox(2.6, 2.6, 0.5, 0.05, 1), pm('#1a1612', 0.95), RUINS.x, gy + 1.3, RUINS.z + 1.0);
+      UB.add(bbox(1.2, 2.4, 0.12, 0.02, 1), rust, RUINS.x - 0.6, gy + 1.2, RUINS.z + 1.3, 0, 0.6, 0);
+    }
     UB.add(bbox(3.2, 0.4, 0.8, 0.06, 1), concrete, RUINS.x, gy + 2.75, RUINS.z + 1.1);
-    for (const s of [-1, 1]) UB.add(cyl(0.3, 0.35, 3.0, 10, 1), rust, RUINS.x + s * 4.2, gy + 0.8, RUINS.z - 2.2, 0.3, 0, s * 0.4);
+    if (!W167T) for (const s of [-1, 1]) UB.add(cyl(0.3, 0.35, 3.0, 10, 1), rust, RUINS.x + s * 4.2, gy + 0.8, RUINS.z - 2.2, 0.3, 0, s * 0.4);
     UB.build();
+    if (W167T) hall167door = hall167({ group, H, col, RU: RUINS, gy, rust });
     const hc = col({ type: 'box', x: RUINS.x, z: RUINS.z - 1.0, hw: 3.5, hd: 2.0, top: gy + 3 });
     // (CAM-ROOFEDGE, PLAYTHROUGH PT-3: the hall's shape for the play camera, the lintel slab over the door included — it
     //  stands 0.5 m proud of the collider: out of the door the camera looked over the collider's edge and the slab hid
@@ -1770,19 +1779,20 @@ export function* buildDesertSteps(scene, physics) {
     roomOcc(R, physics.terrain).add({ kind: 'box', x: ox + RUINS.x, z: oz + RUINS.z - 0.75, hw: 3.6, hd: 2.3, y0: gy - 0.7, y1: gy + 3.05, name: 'condenser hall' });
   }
   // sand drifted against the door (chapter 5 digs it out), and the plume once the steam runs through
-  const drift = mesh(group, new THREE.SphereGeometry(1.8, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2).scale(1.2, 0.75, 0.7), tm('sand', { color: '#f6deb0' }), RUINS.x, H(RUINS.x, RUINS.z + 1.6) - 0.1, RUINS.z + 1.6);
+  const drift = W167T ? hallDrift167(group, tm('sand', { color: '#f6deb0' }), RUINS, H)
+    : mesh(group, new THREE.SphereGeometry(1.8, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2).scale(1.2, 0.75, 0.7), tm('sand', { color: '#f6deb0' }), RUINS.x, H(RUINS.x, RUINS.z + 1.6) - 0.1, RUINS.z + 1.6);
   // (FX-SOFT: the two plumes were hard white open cylinders: now soft puffs that rise from the pipes' tops, swell, wander
   //  and thin out, from the game's particle system, which the room's updaters get as their third argument)
   const plumes = [-1, 1].map((sx) => ({ sx, pl: new Plume({ rate: 11, rise: 2.5, h: 9.5, w0: 0.8, w1: 3.8, a: 0.6, add: 0.08, drift: 1.1 }) }));
   let plumeLevel = 0;
   updaters.push((dt, t, fx) => {
     if (plumeLevel <= 0 || !fx) return;
-    const gy = H(RUINS.x, RUINS.z) + 2.4;
-    for (const p of plumes) p.pl.tick(fx, dt, ox + RUINS.x + p.sx * 4.2, gy, oz + RUINS.z - 2.2, plumeLevel);
+    const gy = H(RUINS.x, RUINS.z) + VENT167.top;   // (WORLD-167t: from the upright vents' tops; ?world167=old 2.4 m, 4.2 m out)
+    for (const p of plumes) p.pl.tick(fx, dt, ox + RUINS.x + p.sx * VENT167.x, gy, oz + RUINS.z - 2.2, plumeLevel);
   });
   R.ruins = {
     ...W(RUINS.x, RUINS.z), door: W(RUINS.x, RUINS.z + 1.6), stand: W(RUINS.x, RUINS.z + 3.6),
-    setDrift(b) { drift.visible = !!b; },
+    setDrift(b) { drift.visible = !!b; hall167door?.setShut(!!b); },   // (WORLD-167t: the door shut while the drift buries it; dug out, it is open)
     setPlume(v) { plumeLevel = v; },
   };
 

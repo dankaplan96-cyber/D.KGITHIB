@@ -29,6 +29,7 @@ import { tube } from './kit.js';
 import { buildAsylumFront, dressAsylum, ASYLUM_FRONT } from './asylumhostel.js';
 import { WEDGE613 } from './wedge613.js';   // (WEDGE-613: the slot at the east walk's north end)
 import { quiet613 } from './doors613.js';   // (DOORS-613: the drawn doors that said nothing get a prompt and a line)
+import { HUT167 } from './world167t.js';   // (WORLD-167t: the side door's hut clear of the fort's wall; ?world167=old)
 
 // (P239: the asylum's outer walks at their walk's height; ?asylumedge=old gives the cut ledge as before, for the A/B)
 const EDGE_OLD = (() => { try { return new URLSearchParams(globalThis.location?.search || '').get('asylumedge') === 'old'; } catch { return false; } })();
@@ -73,8 +74,10 @@ function asylumDoor(scene, physics) {
   const g = new THREE.Group(); g.position.set(x, gy, z); scene.add(g);
   const stone = MAT.stone('grey', 2), iron = MAT.iron();
   const add = (geo, m, px, py, pz, ry = 0) => { const o = new THREE.Mesh(geo, m); o.position.set(px, py, pz); o.rotation.y = ry; o.castShadow = o.receiveShadow = true; g.add(o); return o; };
-  add(rbox(3.0, 2.8, 3.6, 0.08), stone, -0.3, 1.4, 0);
-  add(rbox(3.3, 0.25, 3.9, 0.05), MAT.rubble('grey'), -0.3, 2.9, 0);
+  // (WORLD-167t: its west side HUT167 in, clear of the old fort's east wall (the block 9 cm, the roof 24 cm into it); the
+  //  door, its trigger and the collider as they were: the collider still fills the gap to the wall, no slot to stick in)
+  add(rbox(3.0 - HUT167, 2.8, 3.6, 0.08), stone, -0.3 + HUT167 / 2, 1.4, 0);
+  add(rbox(3.3 - HUT167, 0.25, 3.9, 0.05), MAT.rubble('grey'), -0.3 + HUT167 / 2, 2.9, 0);
   add(rbox(0.12, 2.0, 1.3, 0.02), iron, 1.25, 1.0, 0);
   for (const s of [-1, 1]) add(rbox(0.16, 2.2, 0.16, 0.02), MAT.paint('#5a2a2a', 0.5), 1.27, 1.1, s * 0.72);
   // FunFrock's old emblem over the door, painted out
