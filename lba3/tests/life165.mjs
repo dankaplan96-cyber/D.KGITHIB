@@ -73,11 +73,27 @@ const HELP = () => {
     },
   };
 };
-const boot = async (q) => { await open(page, '?nocine' + q); await menu(page, 'new'); const c = await ev(CH); await ev(HELP); return c; };
+// (chapter 1 first, out of the house, the prologue done: the Water Office is Citadel's then; then on, people162's way)
+const PRO = () => { game.step(0.2); P.settle(); const s = game.room?.searches?.[0]; if (s) P.use(s.x, s.z); const e = game.room?.exits.find((x) => !x.room); if (e) P.through(e.x, e.z); P.settle(); game.flags.prologueDone = true; return { chapter: game.story.cur?.key }; };
+const boot = async (q) => { await open(page, '?nocine' + q); await menu(page, 'new'); const c = await ev(PRO); await ev(HELP); return c; };
 const ok = (p, room) => p.present && p.room === room && p.here === room && p.floor && !p.inside && !p.near.length;
 
 // ---------------------------------------------------------------- on
 let r = await boot('');
+check('chapter 1, out of the house', r.chapter === 'well', r);
+// the Water Office: Marit in the queue; the tower model's gauge
+r = await ev(() => LC.enter('office', 'citadel'));
+check('office: in by its door', r.room === 'office', r);
+if (r.room === 'office') {
+  r = await ev(() => LC.person('l165_marit'));
+  check('office: Marit there, on the floor, clear of the ways', ok(r, 'office'), r);
+  r = await ev(() => LC.talk('l165_marit'));
+  check('office: Marit answers with her own line (chapter 1: dry)', r.r === 'talked' && r.keys[0] === 'l165_marit_dry', r);
+  r = await ev(() => LC.use('model'));
+  check('office: the model reads (chapter 1: empty)', r.r === 'used' && r.keys[0] === 'l165_model_dry', r);
+}
+
+r = await ev(CH);
 check('the chapter after the setup (project … observatory: the twins\' window)', ['zeelich', 'dig', 'steam', 'pass', 'observatory'].includes(r.chapter), r);
 await ev(() => LC.coins(20));
 
@@ -93,18 +109,8 @@ if (r.room === 'wtent') {
   check('wtent: talked to Lulu first, Tim still sets it up', r.r === 'talked' && r.keys[0] === 'l165_tim_1' && r.keys[1] === 'l165_lulu_1', r);
   r = await ev(() => LC.use('page'));
   check('wtent: the primer page reads', r.r === 'used' && r.kind === 'l165' && /^l165_page/.test(r.keys[0] || ''), r);
-}
-
-// the Water Office: Marit in the queue; the tower model's gauge
-r = await ev(() => LC.enter('office', 'citadel'));
-check('office: in by its door', r.room === 'office', r);
-if (r.room === 'office') {
-  r = await ev(() => LC.person('l165_marit'));
-  check('office: Marit there, on the floor, clear of the ways', ok(r, 'office'), r);
-  r = await ev(() => LC.talk('l165_marit'));
-  check('office: Marit answers with her own line', r.r === 'talked' && /^l165_marit_/.test(r.keys[0] || ''), r);
-  r = await ev(() => LC.use('model'));
-  check('office: the model reads', r.r === 'used' && /^l165_model/.test(r.keys[0] || ''), r);
+  r = await ev(() => { const e = game.room.exits.find((x) => !x.room); P.through(e.x, e.z); P.settle(); return { room: game.room?.id ?? 'citadel', tim: !!P.npc('tim')?.present, lulu: !!P.npc('lulu')?.present, twins: !!(P.npc('l165_tim')?.present || P.npc('l165_lulu')?.present) }; });
+  check('wtent: out again, Tim and Lulu are back in the street (one person, one place)', r.room === 'citadel' && r.tim && r.lulu && !r.twins, r);
 }
 
 // Chez Luc: the bottle cabinet pays 6 kashes once
@@ -172,6 +178,7 @@ await browser.close();
 // ---------------------------------------------------------------- ?life165=old
 ({ browser, page } = await launch());
 await boot('&life165=old');
+await ev(CH);
 r = await ev(() => ({ on: game.story.l165.on, ours: game.npcs.filter((n) => /^l165_/.test(n.def.id)).map((n) => n.def.id) }));
 check('?life165=old: the module is off and none of our people exist', r.on === false && !r.ours.length, r);
 r = await ev(() => LC.enter('ih_hacienda', 'desert'));

@@ -18,6 +18,6 @@ export const LIFE165_ON = LIFE165 && ROOMS161;
 export const L165_SHUT = LIFE165 ? {
   'knartas-25--20': { ex: 'l165_shut_dig', sign: 'AT THE DIG' },
   'knartas-36--20': { ex: 'l165_shut_dig', sign: 'AT THE DIG' },
-  'knartas-16--24': { ex: 'l165_shut_dig', sign: 'AT THE DIG' },
-  'knartas-38--36': { ex: 'l165_shut_fish', sign: 'GONE FISHING' },
+  'knartas-16-24': { ex: 'l165_shut_dig', sign: 'AT THE DIG' },
+  'knartas-38-36': { ex: 'l165_shut_fish', sign: 'GONE FISHING' },
 } : {};

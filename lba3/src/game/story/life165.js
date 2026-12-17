@@ -30,7 +30,7 @@ const PAY = { boot: 3, bird: 5, spanner: 10, slot: 3, cabinet: 6, tray: 2 };
 const SIP = 3;   // life back from a drink at a tap or a barrel, once per visit
 
 export class Life165 extends ChapterBase {
-  constructor(story) { super(story); this.visit = 0; this._props = {}; this._at = {}; this._n = {}; }
+  constructor(story) { super(story); this.visit = 0; this._props = {}; this._at = {}; this._n = {}; this._hid = new Set(); }
   get on() { return LIFE165_ON; }
   ix(key) { return this.story.chapters.findIndex((c) => c.key === key); }
   ck() { return this.story.cur?.key; }
@@ -64,9 +64,14 @@ export class Life165 extends ChapterBase {
   spotFor(id) {
     const P = PEOPLE[id], g = this.game;
     if (!this.on || !P || g.room?.id !== P.room || !this.open(P)) return null;
-    if (P.kind === 'twin') { const o = this.npc(P.of); if (!o || o.present) return null; }
+    if (P.kind === 'twin') { const o = this.npc(P.of); if (!o || (o.present && !(P.borrow && this.away(o)))) return null; }
     const w = this.world(P.room, P);
     return w ? { x: w.x, z: w.z, a: P.a, anim: P.anim || null, track: null } : null;
+  }
+  // (an original that may be borrowed: in another scene (offscene.js's 60 m) and in no conversation)
+  away(o) {
+    const c = this.game.room?.center; if (!c || o.talking) return false;
+    return Math.hypot(o.pos.x - c.x, o.pos.z - c.z) > 60;
   }
   // ---------------------------------------------------------------- the people
   npcDefs() {
@@ -90,11 +95,15 @@ export class Life165 extends ChapterBase {
     if (Object.keys(PEOPLE).some((id) => !g.npcs.some((n) => n.def.id === id) && (PEOPLE[id].kind === 'own' || g.npcs.some((n) => n.def.id === PEOPLE[id].of)))) g.addActors?.();
     for (const n of g.npcs) {
       if (!PEOPLE[n.def.id]) continue;
-      const p = this.spotFor(n.def.id), s = p && this.clear(p);
+      const P = PEOPLE[n.def.id], p = this.spotFor(n.def.id), s = p && this.clear(p);
       n.setPresent(!!s); n.placed = s;
       if (s) n.placeAt(s);
+      // (a borrowed original steps out of its own scene while its indoor self is here: one person in one place)
+      if (s && P.borrow) { const o = this.npc(P.of); if (o?.present) { o.setPresent(false); this._hid.add(o); } }
     }
   }
+  // (the borrowed originals back, as they were, when he leaves the room)
+  giveBack() { for (const o of this._hid) if (!o.present) o.setPresent(true); this._hid.clear(); }
   // a spot checked against the room as it stands (its colliders are on while he is in it): on its floor, not in a piece,
   // clear of the ways out; otherwise the nearest such spot round it (within 2 m), or the spot as given
   clear(p) {
@@ -119,7 +128,7 @@ export class Life165 extends ChapterBase {
     this.showProps(id);
     this.recast();
   }
-  onExitRoom() { if (this.on) { this._at = {}; this.recast(); } }
+  onExitRoom() { if (this.on) { this._at = {}; this.giveBack(); for (const n of this.game.npcs || []) if (PEOPLE[n.def.id]) n.setPresent(false); } }
   applyFlags() { if (this.on && this.game.room) { this.showProps(this.game.room.id); } }
   update() {
     const g = this.game, f = this.f;

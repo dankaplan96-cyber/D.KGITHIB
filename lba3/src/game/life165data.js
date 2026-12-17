@@ -21,8 +21,8 @@ export const PEOPLE = {
   l165_orla: { kind: 'own', room: 'ih_kesh_house4', at: [-1.6, -2.35], a: 0.2, char: 'lharWoman', color: '#f0d0a0',
     colors: { tunic: '#8a6a3a', tunicTrim: '#f2e6c8', belt: '#c8452f', pants: '#5a4a3a' }, kit: ['strawHat'], lines: 'kesh' },
   // the cast in a second room
-  l165_tim: { kind: 'twin', of: 'tim', room: 'wtent', at: [3.0, 3.0], a: Math.PI / 4, ch: ['project', 'observatory'], pair: 'l165_lulu', first: true },
-  l165_lulu: { kind: 'twin', of: 'lulu', room: 'wtent', at: [5.6, 3.0], a: -Math.PI / 4, ch: ['project', 'observatory'], pair: 'l165_tim' },
+  l165_tim: { kind: 'twin', of: 'tim', room: 'wtent', at: [3.0, 3.0], a: Math.PI / 4, ch: ['project', 'observatory'], pair: 'l165_lulu', first: true, borrow: true },
+  l165_lulu: { kind: 'twin', of: 'lulu', room: 'wtent', at: [5.6, 3.0], a: -Math.PI / 4, ch: ['project', 'observatory'], pair: 'l165_tim', borrow: true },
   l165_arthur: { kind: 'twin', of: 'arthur', room: 'cellar', at: [-3.6, 3.0], a: -Math.PI / 2, ch: ['zeelich', 'observatory'] },
   l165_ilka: { kind: 'twin', of: 'ilka', room: 'butemple', cell: [15.0, 3.2], a: 0.6, ch: ['pass', 'evacuation'] },
   l165_lulu2: { kind: 'twin', of: 'lulu', room: 'sewervault', at: [2.0, -1.2], a: Math.PI, ch: ['evacuation', null], when: 'sw_chest' },
