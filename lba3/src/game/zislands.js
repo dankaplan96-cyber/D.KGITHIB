@@ -42,7 +42,7 @@ import * as EP from './props-esmer.js';
 import { placeLayout, PLACES, OLDWATCH, watchAt, BUILDINGS } from './zplaces.js';
 import { fitAdd } from './worldfit.js';
 import { buildCelPortal } from './celtemple.js';
-import { CELEB166, FIG as FIG166, greatFigure, figureStaff, figSurface, templeLook, templeGate, lavaChannels } from './celeb166.js';   // (CELEB-166: Celebration nearer the original; ?celeb166=old)
+import { CELEB166, FIG as FIG166, greatFigure, figureStaff, figSurface, templeLook, templeGate, lavaChannels, underside } from './celeb166.js';   // (CELEB-166: Celebration nearer the original; ?celeb166=old)
 import { roomOcc, occCollider } from './roomocc.js';
 import { Occluders } from '../engine/occlude.js';
 import { W260 } from '../engine/water260.js';
@@ -1696,7 +1696,7 @@ function buildIsland0(scene, physics, name, L, at) {
   };
   const land = (x, z) => raw(x, z) != null;
   const colorFn = (x, z, h, slope, c) => {
-    if (h < -0.5) { c.copy(COL.rim); return; }
+    if (h < -0.5 || U166?.rock(x, z)) { c.copy(COL.rim); return; }   // (CELEB-166 underside: its broken rock)
     c.copy(COL.turf).lerp(COL.turf2, 0.5 + Math.sin(x * 0.31 + z * 0.17) * Math.sin(z * 0.23 - x * 0.11) * 0.5);
     if (PAL) c.lerp(COL.rock, smoothstep(0.8, 1.1, slope));   // #17b: a sharper ramp, near the shader's cut (less of the rock's lift on the turf beside it)
     else if (slope > 0.7) c.lerp(COL.rock, smoothstep(0.7, 1.4, slope));
@@ -1883,6 +1883,7 @@ function buildIsland0(scene, physics, name, L, at) {
   }
   const splatFn = (x, z, h, slope, wt) => {
     wt[0] = 1; wt[1] = 0; wt[2] = 0; wt[3] = 0; wt[4] = 0;
+    if (U166?.rock(x, z)) { wt[0] = 0; wt[2] = 1; return; }   // (CELEB-166 underside: rock)
     const rk = h < -0.5 ? 1 : smoothstep(0.65, 1.2, slope);
     wt[2] = rk; wt[0] = 1 - rk;
     if (h >= -0.5 && h < 0.8) { wt[1] = smoothstep(0.8, 0.2, h) * 0.8; }
@@ -1905,7 +1906,11 @@ function buildIsland0(scene, physics, name, L, at) {
   // (EDGES-168: the sea's points beside a cliff drawn deep under the clouds, a low shore's just under them (as walked
   //  where the clouds lie far below, the Platform's), a harbour's as walked)
   const HB168 = S.harbour, visY168 = S.decks ? null : isleVisY({ A, L, H, shore, low: (top) => top - SHORE <= MAX_SLOPE * cell * 0.75, harbour: (x, z) => !!HB168 && x > HB168.x0 - 3 && x < HB168.x1 + 3 && z > HB168.z0 - 3 && z < HB168.z1 + 3, deep: CY - 12, lowDeep: S.cloudDrop ? null : CY - 0.3 });
-  const terrain = new Terrain({ visY: visY168, size, segs, squares: BATCH.on ? 25 : 0, heightFn, colorFn, splatFn, tintKeep: PATCH ? (x, z, h, slope) => earthPatch(x, z, h, slope, true) > 0 || earthSq(x, z, slope) > 0 : null, textures: { ...TX, ...(S.turfRock || PAL?.granite ? { rock: graniteTex() } : { rock: TX.cliff, ...(name === 'knartas' ? {} : quietRock(TX.cliff, name)) }), cobble: S.pave === 'cobble' ? TX.cobble : TX.concrete }, ground1512: ST1512 ? tones1512('isle_' + name) : null });   // (ZEELICH-2: Otringal's pale granite; #17b Knartas's rock too; QUIET-ROCK: on every other isle the granite on the flat, in the cliff tile's colour; ?knartaspal=old keeps Knartas's old ground whole; STONE-1512: tones1512, the Old Watch's lilac rock warm grey)
+  // (CELEB-166 underside, 17.12: Celebration's sea round the land drawn as broken rock tapering into the clouds, its outer
+  //  points and a few of the low land's edge drawn as rock, no shore puffs; drawn only. Off under ?celeb166=old and with
+  //  EDGES-168 off)
+  const U166 = name === 'celebration' && visY168 ? underside({ A, L, H, CY, base: visY168 }) : null;
+  const terrain = new Terrain({ visY: U166 ? U166.visY : visY168, size, segs, squares: BATCH.on ? 25 : 0, heightFn, colorFn, splatFn, tintKeep: PATCH ? (x, z, h, slope) => earthPatch(x, z, h, slope, true) > 0 || earthSq(x, z, slope) > 0 : null, textures: { ...TX, ...(S.turfRock || PAL?.granite ? { rock: graniteTex() } : { rock: TX.cliff, ...(name === 'knartas' ? {} : quietRock(TX.cliff, name)) }), cobble: S.pave === 'cobble' ? TX.cobble : TX.concrete }, ground1512: ST1512 ? tones1512('isle_' + name) : null });   // (ZEELICH-2: Otringal's pale granite; #17b Knartas's rock too; QUIET-ROCK: on every other isle the granite on the flat, in the cliff tile's colour; ?knartaspal=old keeps Knartas's old ground whole; STONE-1512: tones1512, the Old Watch's lilac rock warm grey)
   group.add(terrain.mesh);
   // (P136, the path-ends scan, tests/lib/pathends.js: which paving a point of this ground is, island-local x, z — the
   //  island's designed square (paveAt), its landing pad, a WA-11 bare patch, or ground under a deck island's decks, far
@@ -2959,7 +2964,8 @@ function buildIsland0(scene, physics, name, L, at) {
       if (!near || r() < 0.4 || inHarbour(cx(i), cz(j), 3)) continue;   // (none in a harbour: its water shows)
       const s = (5 + r() * 6) * (S.puffScale || 1), y = CY + 0.6 + r() * 1.5;
       const x = cx(i) + (r() - 0.5) * 4, z = cz(j) + (r() - 0.5) * 4;
-      spots.push({ x, y, z, s, ph: r() * 6 });
+      const ph = r() * 6;   // (drawn either way: the island's random draws after the puffs stay the same)
+      if (!U166) spots.push({ x, y, z, s, ph });   // (CELEB-166 underside: none round Celebration: from the air they read as white blobs)
     }
     // (PERF-ARRIVAL: all the puffs in one draw call, engine/spritebatch.js; they were one call each)
     if (spots.length) {

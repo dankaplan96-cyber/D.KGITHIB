@@ -18,13 +18,20 @@ const read = () => ev(() => {
       pad: R.pad && [R.pad.x, R.pad.y, R.pad.z].map((v) => +v.toFixed(3)), padH: R.pad ? +T.heightAt(R.pad.x, R.pad.z).toFixed(3) : null,
       spawn: R.spawn && [+R.spawn.x.toFixed(3), +R.spawn.z.toFixed(3), +T.heightAt(R.spawn.x, R.spawn.z).toFixed(3)], hs };
   });
+  // (CELEB-166 underside: Celebration's drawn grid against its walked one: where he may stand (walked at or over the
+  //  shore, -0.5) nothing is drawn over him; the sea's points round it as low rock, none over 1.45 m above the clouds,
+  //  some over them (the foot), the outer ones well under them)
+  const CR = G.rooms.isle_celebration, CT = CR.terrain, geo = CT.mesh.userData.full, P = geo.attributes.position.array, CY = CR.cloudY;
+  let over = 0, seaMax = -99, seaMin = 99, seaUp = 0;
+  for (let k = 0; k < CT.heights.length; k++) { const h = CT.heights[k], y = P[k * 3 + 1]; if (h >= -0.5 && y > h + 1e-4) over++; if (h <= -0.5 && y > CY - 0.02) { seaMax = Math.max(seaMax, y); seaUp++; } if (h <= -0.5) seaMin = Math.min(seaMin, y); }
+  const celeb = { u166: !!CT.visY?.u166, over, seaMax: +(seaMax - CY).toFixed(2), seaUp, seaMin: +(seaMin - CY).toFixed(2) };
   const Z = G.rooms.zeelich, trees = (Z.trees168 || []).map((t) => ({ ...t, s: +t.s.toFixed(3) }));
   const DT = G.rooms.desert.terrain;   // (its heightAt in the island's own metres)
   // the Desert's places (desert.js KEEP's centres), the pier's water; and the open sea, at the patch's edge and well in
   const spots = { k1: [-50, 2], k2: [-70, -6], k3: [-40, -15], k4: [64, 28], camp: [-10, -46], ruins: [12, 50], pier: [-106, 4] };
   const dh = {}; for (const [k, [x, z]] of Object.entries(spots)) dh[k] = +DT.heightAt(x, z).toFixed(3);
   const edge = +DT.heightAt(148, -60).toFixed(2), mid = +DT.heightAt(-120, 60).toFixed(2);
-  return { isles, trees, dh, edge, mid, deckY: Z.deckY ?? null };
+  return { isles, trees, dh, edge, mid, deckY: Z.deckY ?? null, celeb };
 });
 
 await open(page, '?nocine'); await menu(page, 'new');
@@ -39,6 +46,8 @@ check('new: every island but the Lift Dock (a deck) has its sea beside the cliff
 check('old: no drawn heights, no fade', O.isles.every((i) => !i.visY && !i.look), O.isles.map((i) => [i.id, i.visY, i.look]));
 const same = N.isles.filter((i) => JSON.stringify(i.hs) === JSON.stringify(oi[i.id]?.hs) && JSON.stringify(i.pad) === JSON.stringify(oi[i.id]?.pad) && i.padH === oi[i.id]?.padH && JSON.stringify(i.spawn) === JSON.stringify(oi[i.id]?.spawn));
 check('every island\'s walked heights (its sample points), its landing pad and its spawn are the same both ways', same.length === 9, N.isles.filter((i) => !same.includes(i)).map((i) => i.id));
+check('Celebration new (CELEB-166 underside): its rocky foot drawn round it, at most 1.45 m over the clouds and down under them, never over where he may stand', N.celeb.u166 && N.celeb.over === 0 && N.celeb.seaUp > 0 && N.celeb.seaMax <= 1.45 && N.celeb.seaMin < -3, N.celeb);
+check('Celebration old (?edges168=old): no underside, as every isle', !O.celeb.u166, O.celeb);
 
 const crown = (s) => 1.75 * s;
 check('hub: the five puff trees that stand are still five, each grounded on the deck', N.trees.length === O.trees.length && N.trees.length >= 5, { n: N.trees.length, o: O.trees.length });

@@ -421,6 +421,58 @@ export function lavaChannels({ group, gy, land, paved, pad, routes = [], items =
   const tex = lavaTex(); updaters?.push((dt) => { tex.offset.y -= dt * 0.035; if (tex.offset.y < -1000) tex.offset.y += 1000; });
 }
 
+// ---------------------------------------------------------------- the underside (17.12)
+// The cloud, from the air (captures/celeb-166/04-wide-after2.jpg, taken before EDGES-168 was merged): the island's foot
+// read as a flat, square slab with a straight cut and white blobs under it. With EDGES-168 merged the pale skirt is gone,
+// but in Celebration's clear air three things still read built, not grown: every face went straight down and met the
+// cloud sea on one level line stepping with the 1.7 m grid; the low garden terrace (the original's, 0.7 m over the sea,
+// 7 × 24 m) was a flat rectangle whose edge lay on the clouds as a straight line, its outer ring drawn as turf; and the
+// shore's puffs (sprites) read from the air as white blobs pasted under the island.
+// Now, drawn only (the walked heights, colliders, the pad, the figure, the portal and every spot are as they were): the
+// sea's points round the land drawn as broken rock over three rings, each its own height (a spur here, a bay there, on a
+// slow noise and a fine one), sloping out and down into the clouds, so the island tapers into them on a line that
+// wanders off the grid; the rock takes the clouds' own colour over its last ~1.5 m (EDGES-168's shader, as on every
+// isle). The terrace's outer ring stays at or under its walked height (he may step there: his feet never sink into it).
+// Those points, and a few of the low land's edge points (so the turf's edge frays), are drawn as rock. No puffs round it.
+// underside({ A, L, H, CY, base }): base the isle's EDGES-168 visY (null: ?edges168=old, then this is off too, as on
+// every isle); null under ?celeb166=old. Returns { visY(x, z, h), rock(x, z) }.
+export function underside({ A, L, H, CY, base }) {
+  if (!CELEB166 || !base) return null;
+  const { nx, nz } = L, { gx, gz } = A, P = 4, W = nx + 2 * P;
+  const isSea = (i, j) => i < 0 || j < 0 || i >= nx || j >= nz || H[j * nx + i] == null;
+  // D: the ring (Chebyshev cells to the nearest land, 0 on land, 9 past 3); E: on land, the cells to the nearest sea (1, 2; 0 further)
+  const D = new Uint8Array(W * (nz + 2 * P)).fill(9), E = new Uint8Array(W * (nz + 2 * P));
+  for (let j = -P; j < nz + P; j++) for (let i = -P; i < nx + P; i++) {
+    let d = 9, e = 9;
+    for (let b = -3; b <= 3; b++) for (let a = -3; a <= 3; a++) { const c = Math.max(Math.abs(a), Math.abs(b)); if (!isSea(i + a, j + b)) d = Math.min(d, c); else e = Math.min(e, c); }
+    D[(j + P) * W + i + P] = d; E[(j + P) * W + i + P] = d === 0 && e <= 2 ? e : 0;
+  }
+  const at = (x, z) => { const i = Math.round(gx(x)), j = Math.round(gz(z)); return i < -P || j < -P || i >= nx + P || j >= nz + P ? -1 : (j + P) * W + i + P; };
+  const hash = (i, j) => { let s = Math.imul(i * 374761393 + j * 668265263, 1274126177) ^ 0x5bd1e995; s = Math.imul(s ^ (s >>> 13), 1274126177); return ((s ^ (s >>> 16)) >>> 0) / 4294967296; };
+  // a point's share of rock: half its own draw, half a slow noise (so neighbours rise together: spurs, not spikes)
+  const v = (i, j) => 0.3 * hash(i, j) + 0.7 * Math.max(0, Math.min(1, 0.5 + 0.6 * noise2(i * 0.38 + 3.1, j * 0.38 - 1.7)));
+  const visY = (x, z, h) => {
+    const k = at(x, z), d = k < 0 ? 9 : D[k];
+    if (d === 0 || d > 3) return base(x, z, h);
+    const i = Math.round(gx(x)), j = Math.round(gz(z)), b = base(x, z, h), r = v(i, j);
+    if (d === 1) {
+      if (b === h) return h;   // (a harbour's: as walked; Celebration has none)
+      if (b > CY - 1) return Math.min(h, CY - 0.6 + 1.4 * r);   // (a low shore's: at or under where he may stand)
+      return Math.min(h, CY + 0.2 + 1.2 * r);   // (under a face: a broken shelf just over the clouds, the face's foot; never over the walked)
+    }
+    return d === 2 ? CY - 1.6 + 2.2 * r : CY - 4.0 + 2.5 * r;   // (the next two rings slope on down into them: a spur breaks out here and there)
+  };
+  visY.dropped = base.dropped; visY.u166 = true;   // (EDGES-168's count; the tests' mark)
+  const rock = (x, z) => {
+    const k = at(x, z); if (k < 0) return false;
+    if (D[k] >= 1 && D[k] <= 3) return true;
+    if (!E[k]) return false;
+    const i = Math.round(gx(x)), j = Math.round(gz(z));
+    return E[k] === 1 && H[j * nx + i] < 2.5 && hash(j + 7, i - 3) > 0.6;   // (the low land's edge frays: ~40 % of its outer points rock)
+  };
+  return { visY, rock };
+}
+
 // ---------------------------------------------------------------- the old temple building (the lantern makers' store)
 // LBA2's building at (−8.5, 4) is grey stone with columns, the temple's door in a tall frame on its west flank (body 1,
 // 2.7 × 7 m). Twelve years on the lantern makers keep their store in it; the way down to the temple is the portal by

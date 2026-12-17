@@ -96,3 +96,40 @@ Pictures: `captures/celeb-166/*-after2.jpg`, the first pass's five spots, `06-fi
 Left: the temple's own door on the building's west flank (our portal stays, by story); the store's interior; the play
 camera at the first pass's portal spot (behind the figure, facing north) stands inside the figure (as before this
 order: the figure, drawn from outside only, is not seen from there); the rock's hue.
+
+## Underside (17.12)
+
+The cloud saw it in `04-wide-after2.jpg`: from the air the island's foot read as a flat, square slab with a straight cut
+and white blobs under it.
+
+**Cause.** EDGES-168 was not skipped. Celebration has had it since the merge. The pass 2 pictures were taken on a branch
+without EDGES-168, so they still showed the old pale skirt. With EDGES-168 on, three things still read as built in
+Celebration's clear air (Zeelich's other isles sit in haze):
+- every face went straight down to one level cut at the clouds, stepping with the 1.7 m grid;
+- the low garden terrace (the original's, 0.7 m up, 7 × 24 m) is a flat rectangle. Its outer ring was drawn as turf,
+  and its edge lay on the clouds as one straight line;
+- the shore puffs are sprites. From the air they read as white blobs pasted under the island.
+
+**Fix** (`celeb166.js` `underside`, small hooks in `zislands.js`). It changes only what is drawn. Walked heights,
+colliders, the pad, the figure, the portal and every spot are unchanged.
+- The sea points round the land are drawn as broken rock over three rings. Each point gets its own height from a slow
+  noise and a fine one, so the rock has spurs and bays. Under a face, the foot is a ragged shelf just above the clouds.
+  The next two rings slope on down into them.
+- The line where rock meets cloud now wanders off the grid. The rock takes the clouds' colour over its last ~1.5 m,
+  using EDGES-168's shader.
+- The terrace's outer ring is never drawn above its walked height. About 40 % of the low land's edge points are drawn
+  as rock, so the turf edge frays.
+- No puffs are drawn round Celebration. The random draws stay the same.
+- There is no new texture, no new pass and no extra draw call.
+- `?celeb166=old` gives the old island exactly. With `?edges168=old` this is off too, as on every isle.
+
+**Left.** From straight above, the outline still has some sharp, pale rock points where the grid's steps turn. The
+terrace keeps its straight, original outline (now with a rock rim). From the landing the play camera does not see the
+foot at all; the terrace picture shows it in play.
+
+Tests (short): `tests/module-parse.mjs` PASS; `tests/edges168.mjs` PASS (13: + Celebration's foot drawn, at most
+1.45 m over the clouds and under them further out, never over where he may stand; none under `?edges168=old`; walked
+heights, pads and spawns the same both ways); `tests/celeb166.mjs` PASS (12: + the foot on; off under `?celeb166=old`).
+Pictures: `captures/celeb-166/underside/` before | after (before: the branch as merged, EDGES-168 on), RTX 4060,
+High, 1920×1080 each half, by day, fresh profile: `1-wide` (`04-wide-after2`'s view), `2-side-north`, `3-side-west`,
+`4-top`, `5-play-landing`, `6-play-terrace`.
