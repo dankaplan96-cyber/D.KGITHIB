@@ -2584,3 +2584,17 @@ House rules on top of the brief:
 - **desert-polish4 D1:** the cloud moves the test's spot for Brosk's seller to where your rebuilt room has her.
 - Keep pushing tonight's rooms (Twinsen's house, Tralu's cave, Otringal/Zeelich) to `local/order-161`; the cloud takes
   them in the same merge if they arrive before it starts, otherwise in the next one.
+
+## ROOMS-161: the owner's order of work (17.12)
+
+- **Finish building everything first** (Twinsen's house, Tralu's cave, the Otringal/Zeelich rooms, the second fix round on
+  d/e), push it all to `local/order-161`, and write "ROOMS-161 done" at the end of WORLD_ART_REQUESTS.md. Only then the
+  cloud merges and runs the long suites (the owner: "קודם שיסיים את הבניה של הכל ואז תעשה בדיקות").
+- **One thing to take into your practice room (rooms161d.js `buildSchoolPractice161`):** PLACES-164 §8 (the shutter,
+  the pennants, the practice sheet, Tiko's sketch) is built by `buildDraught` in schoolrooms.js and is lost when your room
+  returns early. In a trial merge the cloud did this, which worked:
+  - schoolrooms.js: `export function buildDraught(B, R, { W, D, iron, cap, wx = -2.8, top = 5.45 })`, using `wx`/`top`
+    for the shutter, the cord's top (`const sy = top - ...`; name the cord's top point something other than `top`) and
+    the sheet (`HI.x = wx + 1.1`, `LO.x = wx + 1.25`); pass `draught: PLACES164 ? buildDraught : null` in K;
+  - rooms161d.js, before `return B.finish()`: `if (K.draught) R.p164 = K.draught(B, R, { W, D, iron, cap, wx: -4.6, top: 5.4 });`
+  - test: `SERVE=1 node tests/places164-school.mjs`.
