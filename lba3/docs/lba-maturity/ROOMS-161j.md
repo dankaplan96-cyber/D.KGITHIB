@@ -9,7 +9,9 @@ and lifts from `sewers.js`; props.js pieces).
 
 Hooks in shared files (a line or two each): `sewers.js` buildHall (with the switch on, hands its kit to
 `buildSewer161`); `sewers231.js` buildHall231 (its six placement constants can come from `ctx.L`; the old hall passes
-none, so it is unchanged).
+none, so it is unchanged); `baggage.js` (BAGGAGE_PLAN from `BAGGAGE161`, buildBaggageRoom hands its kit to
+`buildBaggage161` and `buildBagdown161`, `BAGDOWN_AT` 200 m south of the claim); `regions.js` (the baggage group holds
+`bagdown` too); `text/map.js` and `text/he/map.js` (`room_bagdown`, the Hebrew bundle regenerated).
 
 Pictures: RTX 4060 (renderer string read in the page: `ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 ... Direct3D11)`), High,
 1920x1080, a new game (`?nocine`), the page served from this worktree. Per room in `captures/rooms-161/<room>/`:
@@ -53,3 +55,56 @@ rafts drifted (the rafts are lashed under the decks), their gauge stands off the
 colonnade are bricked up with the council's plate (as the globe room's sealed passage: "SEALED BY THE COUNCIL · NO WAY
 THROUGH · CITADEL WORKS"), and the project's heat pipe, slung overhead from the tower's shaft, still knocks at the old
 gate winch.
+
+## baggage: the baggage claim (LBA2 scene 5)
+
+Today's claim (9.75 x 24.15 m) put LBA2's two scenes into one room: S5's hall above, S6's sorting floor as a sunken
+back half. It is two rooms again, as in LBA2: the claim hall here, and the downstairs below (next section), joined by a
+goods lift where S5's "downstairs door" is.
+
+| | ours before | ours now | LBA2 S5 (wall to wall) |
+|---|---|---|---|
+| box | 9.75 x 24.15 m (S5 + S6 in one) | 9.4 x 15.2 m | 9.6 x 15.6 m |
+| per side | | 98 %, 97 % | |
+
+- Size: pass. 9.4 x 15.2 m inside the walls, 4.6 m high; the counter, belt and benches at Twinsen's (2.1 m) scale.
+- Not empty: pass. The belt with its chute hood and parcels, Osk's counter (papers, stamp box, stool), his crates, two
+  benches back to back, floor arrows, the notice board, the porter's cart, drums, sacks, hanging cloth, the unclaimed
+  parcels' bay with its rack and Zeelich crates, wall globes.
+- Like the plan: pass, about 80 %. S5's long hall: the street door in the west wall, the belt along the north wall, the
+  clerk's desk in the north-east, the way down (S5's "downstairs door") in the north wall, the store behind its cage in
+  the south-west (wave 7's back store and its lift key), the raised bay in the south-east. Left out: S5's two narrow
+  elevator bays (one goods lift does their job).
+- Ways in and out: pass. The street door (out and back in), the goods lift down to the sorting floor and back up; the
+  back store's door keeps its place for wave 7. Near rims low; far walls with plinth, string course and cap.
+
+Twelve years later: the claim is a council desk now. Parcels come up from Zeelich by the goods lift ("GOODS LIFT /
+DOWNSTAIRS · SORTING", "INSPECTED / CITADEL WORKS"), Osk tags the ones he holds ("HELD / CLAIM HALL"), and what nobody
+fetched waits on the bay under "UNCLAIMED PARCELS".
+
+Story pieces kept (read through BAGGAGE_PLAN, unchanged code): Osk's stops (roomlife.js: the desk spot, the belt, the
+crates), wave 7's back store (story/wave7.js, wave7world.js: the cage, the back door, the lever, the lift key), the
+'bug-back' door's spawn.
+
+## bagdown: the baggage claim downstairs (LBA2 scene 6)
+
+New room (today there is none: S6's floor was the claim's sunken back half).
+
+| | ours before | ours now | LBA2 S6 (wall to wall) |
+|---|---|---|---|
+| box | (part of the claim) | 47.9 x 52.1 m | 50.4 x 55.6 m |
+| per side | | 95 %, 94 % | |
+
+- Size: pass. S6's plan at 0.95: 47.9 x 52.1 m of floor, 7 m high; deck A 3.0 m up, deck B 1.5 m up.
+- Not empty: pass. Four stopped belts with parcels, free-standing racks in aisles, wall racks, pallets of parcels,
+  sorting tables with a parcel scale, the chute and its bin, the sorting hopper and cart, four old lift cages chained
+  "OUT OF USE", two ladders, Zeelich crates, box stacks, sacks, wall globes. A crate pile gives like LBA2's.
+- Like the plan: pass, about 80 %. S6's three parts: the west hall (low), the high decks in the middle (A and B, by
+  their stairs), the east hall with the parapet and its door; the lift alcove in the north-east (S6's way up to S5);
+  the sealed door in the west wall where S6's passage went on.
+- Ways in and out: pass. The goods lift up to the claim and back down. The west passage is sealed. Every part walked
+  by the test, both decks by their stairs.
+
+Twelve years later: the sorting floor still runs, by hand: the belts stopped, the old lift cages chained, parcels sorted
+on tables and pallets. The west passage is bricked up with the council's plate ("SEALED BY THE COUNCIL / NO WAY
+THROUGH / CITADEL WORKS"), as in the sewers.

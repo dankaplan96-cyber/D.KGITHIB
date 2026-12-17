@@ -173,7 +173,7 @@ function groupDefs() {
   add('pumproom', ['pumproom'], (S, P) => ({ pumproom: buildPumpRoom(S, P) }));   // (CAMPAIGN-2: the pump room under the lane by Twinsen's home, chapter 2's wrong pipe)
   add('nellhouse', ['nellhouse'], buildNellHouseRoom);   // (LBA-CITADEL-6: Paul's house of LBA2's scene 7, now Nell's, in the 'wing2' house)
   add('tavcellar', ['tavcellar'], buildTavCellarRoom);   // (LBA-CITADEL-7: Chez Luc's cellar, LBA2's scene 4, under the tavern)
-  add('baggage', ['baggage'], buildBaggageRoom);   // (LBA-CITADEL-8: the baggage claim, LBA2's scene 5, in the 'bug' house)
+  add('baggage', ROOMS161 ? ['baggage', 'bagdown'] : ['baggage'], buildBaggageRoom);   // (ROOMS-161j: + its downstairs, LBA2's scene 6)   // (LBA-CITADEL-8: the baggage claim, LBA2's scene 5, in the 'bug' house)
   add('tralucave', ['tralucave'], buildTraluCaveRoom);
   add('cschool', ['cschool'], buildCSchoolRoom);   // (CITADEL-72: Citadel's school, LBA2's scene 37, in the 'stone' house; its door opens with ?citadel72=new)   // (LBA-CITADEL-9: Tralu's cave, LBA2's scene 2, behind the plateau's door)
   add('zcell', ['zcell'], buildZCell);   // (VESK-CELL: where Vesk waits for the Twin Council's judgement; its door is the council house's, after the ending)

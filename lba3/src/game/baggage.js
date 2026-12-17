@@ -24,13 +24,17 @@ import { MAT, M, TEX, rbox, plane, cyl, sphere, lathe, railing, noticeBoard } fr
 import { SIGNFACE512_OLD } from './signface512.js';
 import { boxStack, sackPile, hanging } from './roomdress.js';
 import { C72, paleStone } from './citadel72.js';   // (CITADEL-72, ?citadel72=new)
+import { ROOMS161 } from './rooms161.js';
+import { BAGGAGE161, buildBaggage161, buildBagdown161 } from './rooms161j.js';   // (ROOMS-161j: the claim hall and its downstairs at LBA2's size)
 
 export const BAGGAGE_AT = { x: 8200, z: 0 };
+export const BAGDOWN_AT = { x: 8200, z: 200 };   // (ROOMS-161j: the downstairs, LBA2's scene 6)
 // (the user 2.11, "make them bigger": 1.5 times as wide and a quarter longer than the first cut (it was long already),
 //  the upper level a fifth higher; the furniture its own size)
 // (ROOMS-FULL, the user 3.11, "the rooms feel empty … maybe shrink a little and add detail": 1.25 times as wide and
 //  1.15 times as long as the first cut)
-export const BAGGAGE_PLAN = (() => {
+// (ROOMS-161j: with the switch on the plan is the new claim hall's, rooms161j.js BAGGAGE161; ?rooms161=old: this one)
+export const BAGGAGE_PLAN = ROOMS161 ? BAGGAGE161 : (() => {
   const FX = 1.25, FZ = 1.15, W = 7.8 * FX, D = 21 * FZ, BZ = -D / 2, desk = { x: 0.4 * FX, z: -1.6 * FZ, a: 0.05 };
   return { FX, FZ, W, D, LX: -W / 2, BZ, UY: 1.8, UZ1: 1.0 * FZ, DOORZ: 8.6 * FZ,   // (the upper level: from the back wall to UZ1, UY up)
     belt: { x: 1.4 * FX, z: BZ + 0.8, hw: 2.0, hd: 0.5 },          // (the luggage belt along the claim hall's back wall)
@@ -75,6 +79,11 @@ function postLamp(k) {
 }
 
 export function buildBaggageRoom(scene, physics) {
+  if (ROOMS161) {   // (ROOMS-161j: LBA2's scenes 5 and 6 at their size, in this room's kit; ?rooms161=old: below)
+    const stone = C72 ? paleStone() : M('tv_stone', () => { const t = TEX.stone('grey'), m = new THREE.MeshStandardMaterial({ map: t, color: '#e6e4ea', roughness: 0.9, emissive: '#ffffff', emissiveMap: t, emissiveIntensity: 0.32 }); m.userData.tile = 2; return m; });
+    const K = { stone, rough: MAT.rubble('grey'), cap: MAT.stone('grey', 1.4), floor: MAT.tiles('#a7a5a0', '#9a9893', '#3c3c40', false, 6), RED, TEAL, METAL, DARK, bench, crate, drum, belt, postLamp, C72 };
+    return { baggage: buildBaggage161(scene, physics, { ...K, at: BAGGAGE_AT }), bagdown: buildBagdown161(scene, physics, { ...K, at: BAGDOWN_AT }) };
+  }
   const B = new RoomBuilder(scene, physics, 'baggage', BAGGAGE_AT.x, BAGGAGE_AT.z);
   const R = B.room, k = B.k;
   // (the user 2.11, "make them bigger": 1.5 times as wide and a quarter longer than the first cut (it was long

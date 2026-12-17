@@ -11,8 +11,21 @@
 //            loose rafts were (the rafts are moored under them now), their gauge pier stands off the platform, the arches
 //            behind the colonnade are bricked up with the council's plaque on them (as the globe room's passage), their
 //            work raft is moored under the north walkway; the project's heat pipe still knocks at the old gate winch.
+//   baggage  the claim hall (LBA2 scene 5, 9.6 × 15.6 m wall to wall): 9.4 × 15.2 m (98 %, 97 %; ours was 9.8 × 24.1,
+//            the claim and its downstairs in one two-level hall). S5's one floor: the street door in the long wall, the
+//            clerk's counter by the door to the lifts, the parcels' corner at the narrow end. Twelve years on: LBA2's two
+//            lifts are one goods lift behind the counter (the council's inspection tag on it), the belt brings Zeelich's
+//            parcels up from downstairs, the unclaimed ones wait on a railed bay.
+//   bagdown  the downstairs (LBA2 scene 6, 50.4 × 55.6 m): 47.9 × 52.8 m (95 %, 95 %; new). S6's plan: the high deck in
+//            the north-west, the middle deck east of it, the low floors round them (the east hall, the south-west hall),
+//            the dividing wall with its door, the pushing belts, the lifts and the door to the labyrinth (S16).
+//            Twelve years on: the depot sorts Zeelich's parcels here. Stairs replace the old lifts (left standing, chained
+//            out of use), the belts are stopped and stacked with parcels, racks line the walls, and the labyrinth's door
+//            is bricked up by the council ("SEALED BY THE COUNCIL", as the sewers' passages); LBA2's arrows still point at
+//            it. Joined as LBA2 joins them: the claim hall's lift down to the downstairs' north-east corner.
 //
-// `?rooms161=old` (ORDER-161's one switch): the hall as it was (sewers.js buildHall).
+// `?rooms161=old` (ORDER-161's one switch): the hall as it was (sewers.js buildHall), the baggage claim as it was
+// (baggage.js), no downstairs.
 //
 // CONTRACT
 //   buildSewer161(scene, physics, K) → R   (sewers.js buildHall, with the switch on; K: the sewers' kit and pieces).
@@ -20,8 +33,14 @@
 //     {sewervault, street, terrace, pink, stoneup, wtent, sewerglobe, fall}, R.npcSpots.fosse, R.givers sw_barrels,
 //     R.s231 (SEWERS-231, its pieces placed on this plan: sewers231.js buildHall231 ctx.L) as the old hall's.
 //   SEWER161 the plan in the hall's own metres, for the tests
+//   buildBaggage161(scene, physics, K) → { baggage, bagdown }   (baggage.js buildBaggageRoom, the switch on; K: its kit)
+//     baggage: exits 'baggage-out' (the street door), room 'bagdown' (the goods lift); R.entries.bagdown;
+//     R.npcSpots.clerk. bagdown: exit room 'baggage' (its lift); R.entries.baggage.
+//   BAGGAGE161 the claim hall's plan in BAGGAGE_PLAN's form (baggage.js exports it as BAGGAGE_PLAN with the switch on:
+//     roomlife.js's Osk, wave7world.js's back store and story/wave7.js read it); BAGDOWN161 the downstairs' frame
 import * as THREE from 'three';
-import { MAT, M, rbox, plane, cyl, sphere, torus, lathe, pipe, canvasTex, softMat, Kit, barrel, crate, pipeline, valveWheel } from './props.js';
+import { MAT, M, rbox, plane, cyl, sphere, torus, lathe, pipe, canvasTex, softMat, Kit, barrel, crate, pipeline, valveWheel, railing as railingP, noticeBoard } from './props.js';
+import { boxStack, sackPile, hanging, goodsShelf } from './roomdress.js';
 import { blueRocks } from './interiors.js';
 import { RoomBuilder } from './interiors.js';
 import { stepMat } from '../engine/textures.js';
@@ -430,5 +449,345 @@ export function buildSewer161(scene, physics, K) {
   for (const L of Object.values(doors)) L.apply(0);
   if (K.S231) R.s231 = K.buildHall231({ B, k, R, mass, stairs, water: waterMesh, PLAT, U, ISL, capM, L: O.s231 });
   if (K.OW) R.updaters.push(K.sewersBake(wm, owRects, [X0, Z0, X1, Z1], (x, z) => B.world(x, z), WY));
+  return B.finish();
+}
+
+// ================================================================ the baggage claim (LBA2 scene 5) and its downstairs (scene 6)
+// the claim hall's plan, in BAGGAGE_PLAN's form (the room's frame: x across, −z the back wall, the street door in the
+// left wall): one floor (UY 0, UZ1 0: roomlife.js's two floors are one), S5 mirrored so the street door is in a far wall
+export const BAGGAGE161 = (() => {
+  const W = 9.4, D = 15.2, BZ = -D / 2, desk = { x: 3.3, z: -4.2, a: 0 };
+  return { FX: 1, FZ: 1, W, D, LX: -W / 2, BZ, UY: 0, UZ1: 0, DOORZ: -1.6, H: 4.6,
+    belt: { x: -1.9, z: BZ + 0.8, hw: 2.0, hd: 0.5 },   // (along the back wall; its chute down to the sorting floor)
+    desk, spot: { x: desk.x, z: desk.z - 0.9, a: 0 },   // (the counter; the clerk behind it, by the goods lift)
+    stool: { x: 3.6, z: -3.25 },
+    crates: [[4.1, -2.3], [4.1, -1.5]].map(([x, z]) => ({ x, z, s: 0.7 })),
+    // (WAVE7 H-17: the back store against the left wall, its back door through it; the cage is wave7world.js's)
+    store: { x0: -W / 2, x1: -W / 2 + 2.0, z0: 2.6, z1: 5.5, door: { z: 4.05, w: 1.1, h: 2.2 }, sh0: 3.55, sh1: 5.15 },
+    lift: { x: 1.3, w: 1.8, h: 2.5, d: 1.8 },   // (the goods lift's door in the back wall, its cage behind)
+    bay: { x0: 1.7, x1: W / 2, z0: 4.1, z1: D / 2, y: 0.45 },   // (the unclaimed parcels' bay in the narrow end's corner)
+  };
+})();
+// the downstairs' frame: S6's plan metres → the room's (x = (px − 25.2) × 0.95, z = (py − 27.8) × 0.95)
+export const BAGDOWN161 = (() => {
+  const s = 0.95, X = (px) => +((px - 25.2) * s).toFixed(3), Z = (py) => +((py - 27.8) * s).toFixed(3);
+  const r = (a, b, c, d) => [X(a), Z(b), X(c), Z(d)];
+  return { s, X, Z, W: +(50.4 * s).toFixed(2), D: +(55.6 * s).toFixed(2), H: 7.0, A: 3.0, Bh: 1.5,
+    // the floors [x0, z0, x1, z1]: the south-west hall, the middle, the east hall (0); the high deck (A), the middle deck (B)
+    f1: r(0, 30, 21, 55.6), f2: r(21, 25, 33.5, 36), f3: r(33.5, 5.5, 50.4, 55.6), deckA: r(9.8, 0.8, 21, 30), deckB: r(21, 0.8, 33.5, 25),
+    alcove: r(42, 2.5, 47, 5.5), lift: { x: X(44.5), z: Z(3.6) }, arrive: { x: X(44.5), z: Z(7.6) },
+    sealed: { z: Z(42.5), w: 1.6, h: 2.4 }, door1: { x0: X(36.2), x1: X(38.2) },
+  };
+})();
+
+// ---- the claim hall
+export function buildBaggage161(scene, physics, K) {
+  const P = BAGGAGE161, { W, D, LX, BZ, H } = P;
+  const B = new RoomBuilder(scene, physics, 'baggage', K.at.x, K.at.z), R = B.room, k = B.k;
+  R.view = 11.5; R.follow = 0.65; R.music = 'office';
+  const { stone, rough, cap, floor } = K, iron = MAT.iron(), T = 0.55;
+  const L = P.lift, ST = P.store;
+  B.shell({ floor, slab: rough, body: stone, low: stone, rail: iron, cap, H, t: T, dado: 1.0, rimH: 0.45, rimMat: rough, W, D,
+    left: [{ at: P.DOORZ, w: 1.4, h: 2.5, y0: 0, kind: 'door' }, { kind: 'window', at: -5.6, w: 0.8, h: 0.9, y0: 2.2 },
+      { at: ST.door.z, w: ST.door.w, h: ST.door.h, y0: 0, kind: 'door' }],
+    back: [{ at: L.x, w: L.w, h: L.h, y0: 0, kind: 'door' }, { kind: 'window', at: -2.6, w: 1.0, h: 0.8, y0: 2.6 }] });
+  R.exits.push({ x: B.cx + LX + 0.45, z: B.cz + P.DOORZ, r: 0.8, to: 'baggage-out' });
+  R.spawn = { x: B.cx + LX + 1.4, z: B.cz + P.DOORZ, a: Math.PI / 2 };
+
+  // --- the goods lift behind the back wall: its shaft (dark, walled), the deck of iron grating, its guides and its
+  // folding gate pushed open, the lamp over it; the plate beside the door
+  {
+    const z0 = BZ - T, z1 = z0 - L.d, x0 = L.x - L.w / 2 - 0.25, x1 = L.x + L.w / 2 + 0.25, h = 2.7;   // (low and shallow: over the back wall the camera does not see it)
+    k.add(new THREE.BoxGeometry(x1 - x0, 0.1, L.d), rough, L.x, -0.05, (z0 + z1) / 2);
+    for (const x of [x0 - 0.1, x1 + 0.1]) k.add(new THREE.BoxGeometry(0.2, h, L.d + 0.2), stone, x, h / 2, (z0 + z1) / 2 - 0.1);
+    k.add(new THREE.BoxGeometry(x1 - x0 + 0.4, h, 0.2), stone, L.x, h / 2, z1 - 0.1);
+    k.add(new THREE.BoxGeometry(x1 - x0 + 0.4, 0.2, L.d + 0.2), rough, L.x, h + 0.1, (z0 + z1) / 2 - 0.1);
+    const dk = { x0: L.x - 0.8, x1: L.x + 0.8, z0: z1 + 0.15, z1: z0 - 0.15 };
+    k.add(rbox(dk.x1 - dk.x0, 0.08, dk.z1 - dk.z0, 0.01), MAT.paint('#3a3c42', 0.5), L.x, 0.04, (dk.z0 + dk.z1) / 2);
+    for (let x = dk.x0 + 0.1; x < dk.x1; x += 0.12) k.add(rbox(0.03, 0.02, dk.z1 - dk.z0 - 0.08, 0.005), iron, x, 0.09, (dk.z0 + dk.z1) / 2);
+    for (const x of [dk.x0, dk.x1]) for (const z of [dk.z0, dk.z1]) k.add(rbox(0.08, h, 0.08, 0.01), iron, x, h / 2, z);
+    for (const z of [dk.z0, dk.z1]) k.add(rbox(dk.x1 - dk.x0, 0.08, 0.08, 0.01), iron, L.x, 2.5, z);
+    // the folding gate, pushed to the left: its lattice of crossed bars
+    for (let i = 0; i < 6; i++) { const x = dk.x0 + 0.05 + i * 0.06; k.add(rbox(0.025, 2.2, 0.025, 0.005), K.TEAL(), x, 1.15, z0 - 0.05); }
+    for (let j = 0; j < 7; j++) k.add(rbox(0.36, 0.025, 0.02, 0.004), K.TEAL(), dk.x0 + 0.2, 0.2 + j * 0.33, z0 - 0.05, 0, { rz: j % 2 ? 0.5 : -0.5 });
+    k.add(sphere(0.13, 12, 8), MAT.glow('#fff4e0', '#ffd890', 1.0), L.x, h - 0.15, (z0 + z1) / 2);
+    k.add(rbox(0.6, 0.4, 0.3, 0.03), MAT.paint('#3a5a8a', 0.5), L.x + 0.55, 0.2, z1 + 0.35);   // (a parcel waiting on the deck)
+    // the plate beside the door, and the council's inspection tag under it
+    k.add(plane(0.66, 0.34), MAT.map(boardT(['GOODS LIFT', 'DOWNSTAIRS · SORTING'], '#e8e2d2', '#2f6f74', 256, 132), 0.6), L.x + L.w / 2 + 0.6, 1.75, BZ + 0.01);
+    k.add(plane(0.3, 0.18), MAT.map(boardT(['INSPECTED', 'CITADEL WORKS'], '#d8c890', '#4a3a1a', 160, 96), 0.6), L.x + L.w / 2 + 0.6, 1.35, BZ + 0.01);
+  }
+  R.exits.push({ x: B.cx + L.x, z: B.cz + BZ + 0.35, r: 0.6, room: 'bagdown' });
+  R.entries = { bagdown: { x: B.cx + L.x, z: B.cz + BZ + 1.3, a: 0 } };
+
+  // --- the belt along the back wall (its cases and Zeelich's parcels), its chute down through the wall at its end
+  k.at(P.belt.x, 0, P.belt.z, 0, () => { K.belt(k, P.belt.hw * 2); [[-1.4, '#7a4a2a'], [-0.6, '#2f8a9a'], [0.3, '#a8302a'], [1.1, '#2f8a9a']].forEach(([x, c]) => k.add(rbox(0.5, 0.3, 0.38, 0.04), MAT.paint(c, 0.55), x, 1.0, 0));
+    if (K.C72) { k.add(rbox(0.56, 0.34, 0.4, 0.05), MAT.paint('#8a7a66', 0.8), 1.7, 1.02, 0.02, 0.15); k.add(rbox(0.14, 0.04, 0.04, 0.01), MAT.brass(), 1.7, 1.21, 0.02, 0.15); } });
+  B.col(P.belt.x, P.belt.z, P.belt.hw, P.belt.hd, 0.9, { noStand: true });
+  k.add(rbox(0.7, 0.5, 0.9, 0.03), MAT.paint('#8a8892', 0.4), P.belt.x - P.belt.hw - 0.2, 0.55, P.belt.z);   // (the chute's hood at the belt's west end)
+  k.add(plane(0.5, 0.36), MAT.flat('#14161a', 1), P.belt.x - P.belt.hw - 0.2, 0.6, P.belt.z + 0.46);
+  // --- the counter (the clerk behind it, toward the lift), its stool, the crates by the near wall
+  B.put(P.desk.x, P.desk.z, P.desk.a, (kk) => {
+    kk.add(rbox(1.3, 0.95, 0.55, 0.02), stone, 0, 0.475, 0.12); kk.add(rbox(1.4, 0.06, 0.66, 0.02), cap, 0, 0.98, 0.1);
+    kk.add(rbox(1.3, 0.05, 0.5, 0.01), K.METAL(), 0, 0.76, -0.3);
+    for (let i = 0; i < 3; i++) kk.add(rbox(0.24, 0.01, 0.32, 0.003), MAT.paint(['#f2ead6', '#e8d8a8', '#f2ead6'][i], 0.7), -0.3 + i * 0.05, 1.02 + i * 0.01, 0.1);
+    kk.add(rbox(0.3, 0.12, 0.2, 0.02), MAT.brass(), 0.45, 1.07, 0.12);   // (the stamp box)
+    return { hw: 0.7, hd: 0.4, top: 1.0 }; });
+  B.put(P.stool.x, P.stool.z, 0, (kk) => { kk.add(lathe([[0.001, 0], [0.19, 0], [0.2, 0.04], [0.17, 0.09], [0.001, 0.1]], 14), K.RED(), 0, 0.55, 0); kk.add(cyl(0.035, 0.035, 0.55, 8), MAT.steel(), 0, 0.275, 0); return { r: 0.22, top: 0.65 }; });
+  // Osk's crates (the old room's): council green, now with a stencilled tag and rope handles (twelve years of use)
+  for (const c of P.crates) B.put(c.x, c.z, 0, (kk) => { const r = K.crate(kk, c.s); const h = c.s;
+    kk.add(plane(h * 0.5, h * 0.26), MAT.map(boardT(['HELD', 'CLAIM HALL'], '#e8e2d2', '#2c4a4c', 128, 66), 0.6), 0, h * 0.5, h / 2 + 0.012);
+    for (const s of [-1, 1]) kk.add(torus(0.07, 0.015, 4, 10, Math.PI), MAT.paint('#c8a070', 0.8), s * (h / 2 + 0.012), h * 0.62, 0, Math.PI / 2);
+    return r; });
+  R.npcSpots = { clerk: { x: B.cx + P.spot.x, z: B.cz + P.spot.z, a: P.spot.a } };
+  // --- the waiting benches back to back, the arrows from the door to the counter, the notice board by the door
+  B.put(-0.6, -0.1, Math.PI, (kk) => K.bench(kk)); B.put(-0.6, 0.55, 0, (kk) => K.bench(kk));
+  const arrow = (x, z, a) => { const s = new THREE.Shape(); s.moveTo(-0.15, -0.35); s.lineTo(0.15, -0.35); s.lineTo(0.15, 0.05); s.lineTo(0.32, 0.05); s.lineTo(0, 0.4); s.lineTo(-0.32, 0.05); s.lineTo(-0.15, 0.05); s.closePath(); k.add(new THREE.ShapeGeometry(s), MAT.paint('#26262c', 0.6), x, 0.012, z, a, { rx: -Math.PI / 2 }); };
+  arrow(-3.0, P.DOORZ, -Math.PI / 2); arrow(-1.3, P.DOORZ - 0.2, -Math.PI / 2); arrow(0.7, -2.6, 2.16 - Math.PI);   // (a: the way the arrow's tip points is (−sin a, −cos a))
+  k.at(LX + 0.06, 1.45, 0.6, Math.PI / 2, () => noticeBoard(k, 0.8, 0.55, 19));
+  // --- the unclaimed parcels' bay (S5's narrow end): a railed platform, its steps, a rack of parcels, Zeelich's crates
+  { const Y = P.bay, w = Y.x1 - Y.x0, d = Y.z1 - Y.z0, cx = (Y.x0 + Y.x1) / 2, cz = (Y.z0 + Y.z1) / 2;
+    k.add(rbox(w, Y.y - 0.02, d, 0.02), stone, cx, (Y.y - 0.02) / 2, cz); k.add(rbox(w + 0.04, 0.07, d + 0.04, 0.02), cap, cx, Y.y - 0.045, cz);
+    k.add(new THREE.BoxGeometry(w - 0.1, 0.03, d - 0.1), floor, cx, Y.y - 0.005, cz);
+    B.col(cx, cz, w / 2, d / 2, Y.y);
+    k.add(rbox(0.4, 0.22, d - 1.0, 0.02), stepMat(cap), Y.x0 - 0.2, 0.11, cz + 0.5); B.col(Y.x0 - 0.2, cz + 0.5, 0.2 + 0.08, (d - 1.0) / 2, 0.22, { stair: true });
+    k.at(0, Y.y, 0, 0, () => railingP(k, [[Y.x0 + 0.06, Y.z0 + 0.06], [Y.x0 + 0.06, Y.z0 + 1.0]], { h: 0.95, mat: K.TEAL(), step: 0.45 }));
+    B.col(Y.x0 + 0.06, Y.z0 + 0.53, 0.06, 0.47, Y.y + 1.0, { seeThrough: true, noStand: true });
+    B.put(cx + 0.3, Y.z0 + 0.25, 0, (kk) => goodsShelf(kk, { w: 2.4, h: 1.9, d: 0.42, rows: 3, pal: 'dark', goods: (g, gw, gy, row) => { for (let x = -gw / 2 + 0.2; x < gw / 2 - 0.1; x += 0.42) g.add(rbox(0.34, 0.24 + ((row + x * 7) % 3) * 0.05, 0.3, 0.02), MAT.paint(['#c8a070', '#2f8a9a', '#b88a5a', '#d8c8a0'][Math.abs(Math.round(x * 5 + row)) % 4], 0.6), x, gy + 0.14, 0); } }), { y: Y.y });
+    k.add(plane(1.0, 0.26), MAT.map(boardT(['UNCLAIMED PARCELS'], '#2f6f74', '#f0ead8', 256, 66), 0.6), cx + 0.3, Y.y + 2.12, Y.z0 + 0.48);
+    B.put(cx + 0.7, Y.z1 - 0.9, 0.2, (kk) => K.crate(kk, 0.7, true), { y: Y.y }); B.put(cx - 0.4, Y.z1 - 0.7, -0.15, (kk) => K.crate(kk, 0.6, true), { y: Y.y });
+    B.put(Y.x1 - 0.5, cz + 0.3, 0.1, (kk) => boxStack(kk, { n: 3, seed: 21, w: 0.62 }), { y: Y.y });
+    k.at(Y.x0 + 0.25, Y.y, Y.z1 - 0.3, 0, () => K.postLamp(k)); B.ccol(Y.x0 + 0.25, Y.z1 - 0.3, 0.1, Y.y + 1.2); }
+  // --- by the store and the door: the porter's cart, the drums, sacks, boxes, the striped cloth
+  B.put(-1.0, 5.6, 0.35, (kk) => {
+    kk.add(rbox(1.3, 0.08, 0.75, 0.02), MAT.wood('honey'), 0, 0.3, 0);
+    for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) kk.add(cyl(0.11, 0.11, 0.06, 12), K.DARK(), sx * 0.5, 0.11, sz * 0.32, 0, { rx: Math.PI / 2 });
+    kk.add(cyl(0.02, 0.02, 0.8, 6), MAT.steel(), -0.68, 0.7, 0, 0, { rz: 0.25 });
+    [[-0.3, 0.0, 0.55, 0.32, '#a8302a'], [0.32, 0.0, 0.5, 0.3, '#2f8a9a'], [-0.05, 0.33, 0.45, 0.26, '#7a4a2a']].forEach(([x, y, w, h, c]) => kk.add(rbox(w, h, 0.42, 0.04), MAT.paint(c, 0.55), x, 0.34 + y + h / 2, 0));
+    return { hw: 0.7, hd: 0.4, top: 1.0 }; });
+  for (const [x, z] of [[-4.0, 6.75], [-3.25, 7.0]]) B.put(x, z, 0, (kk) => K.drum(kk));
+  B.put(0.5, 3.0, 0.5, (kk) => sackPile(kk, { seed: 11 }));
+  B.put(LX + 0.45, -3.7, 0.2, (kk) => boxStack(kk, { n: 3, seed: 15, w: 0.6 }));
+  B.put(LX + 0.45, -6.7, -0.3, (kk) => boxStack(kk, { n: 2, seed: 16, w: 0.65 }));
+  k.at(LX + 0.04, 2.0, 6.6, Math.PI / 2, () => hanging(k, { w: 1.0, h: 1.2, bands: ['#b0302c', '#e8dcc0', '#2f6f74', '#e8dcc0', '#b0302c'] }));
+  for (const z of [-5.6, 0.6, 6.6]) k.add(sphere(0.15, 12, 8), MAT.glow('#fff4e0', '#ffd890', 1.0), LX + 0.12, z === 0.6 ? 2.6 : 3.3, z);
+  k.add(sphere(0.15, 12, 8), MAT.glow('#fff4e0', '#ffd890', 1.0), 3.9, 3.3, BZ + 0.12);
+  B.light('#ffe8c8', 5.5, 15, 0.5, 3.4, -4.0); B.light('#ffe8c8', 5, 14, 0.0, 3.2, 3.5);
+  return B.finish();
+}
+
+// ---- the downstairs (S6)
+export function buildBagdown161(scene, physics, K) {
+  const O = BAGDOWN161, { X, Z, H, A: AY, Bh: BY } = O;
+  const B = new RoomBuilder(scene, physics, 'bagdown', K.at.x, K.at.z), R = B.room, k = B.k;
+  R.view = 15; R.follow = 0.8; R.music = 'office';
+  const { stone, rough, cap, floor } = K, iron = MAT.iron(), teal = K.TEAL(), T = 0.6, BASE = -0.7;
+  const deck = M('bd_deck', () => MAT.planks('honey'));
+  R.bounds = [];
+  const bound = (x0, z0, x1, z1) => R.bounds.push({ x0: B.cx + x0, x1: B.cx + x1, z0: B.cz + z0, z1: B.cz + z1 });
+  // a floor or a deck: stone from below the floor to its top, a cap lip, its paving (tiles below, timber on the decks)
+  const mass = (r, top, { pave = floor, lip = true, col = true, stair = false, bnd = true } = {}) => {
+    const [x0, z0, x1, z1] = r, w = x1 - x0, d = z1 - z0, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, h = top - 0.04 - BASE;
+    const sm = stair ? stepMat : (m) => m;
+    k.add(new THREE.BoxGeometry(w, h, d), sm(stair ? cap : top > 0.1 ? stone : rough), cx, BASE + h / 2, cz);
+    if (lip && top > 0.1) k.add(rbox(w + 0.06, 0.1, d + 0.06, 0.03), sm(cap), cx, top - 0.065, cz);   // (its top 1.5 cm under the paving's)
+    k.add(new THREE.BoxGeometry(w - (top > 0.1 ? 0.06 : 0), 0.05, d - (top > 0.1 ? 0.06 : 0)), sm(pave), cx, top - 0.02, cz);
+    if (col) B.col(cx, cz, w / 2, d / 2, top, stair ? { stair: true } : {});
+    if (bnd && col) bound(x0, z0, x1, z1);
+  };
+  const stairs = (r, dir, hi, lo, n) => {
+    const [x0, z0, x1, z1] = r, alongX = dir[1] === 'x', sgn = dir[0] === '+' ? 1 : -1, L = alongX ? x1 - x0 : z1 - z0, run = L / n;
+    for (let i = 0; i < n; i++) {
+      const top = hi - ((hi - lo) * (i + 1)) / (n + 1), s0 = sgn > 0 ? i * run : L - (i + 1) * run;
+      const q = alongX ? [x0 + s0, z0, x0 + s0 + run, z1] : [x0, z0 + s0, x1, z0 + s0 + run];
+      mass(q, top, { stair: true, col: false, bnd: false, pave: cap });
+      const ox = alongX ? 0.12 : 0, oz = alongX ? 0 : 0.12;
+      B.col((q[0] + q[2]) / 2, (q[1] + q[3]) / 2, (q[2] - q[0]) / 2 + ox, (q[3] - q[1]) / 2 + oz, top, { stair: true });
+    }
+    bound(x0, z0, x1, z1);
+  };
+  const rect = (a, b, c, d) => [X(a), Z(b), X(c), Z(d)];
+  // the floors (0), the decks; the stairs between them (where S6 had lifts)
+  mass(O.f1, 0); mass(O.f2, 0); mass(O.f3, 0); mass(O.alcove, 0);
+  mass(O.deckA, AY, { pave: deck }); mass(O.deckB, BY, { pave: deck });
+  const sAB = rect(21, 12, 24.6, 14.6), sB0 = rect(23, 25, 26, 28.8), sA0 = rect(12.6, 30, 15.6, 36.6);
+  stairs(sAB, '+x', AY, BY, 5); stairs(sB0, '+z', BY, 0, 5); stairs(sA0, '+z', AY, 0, 10);
+
+  // ---- the walls: tall where they stand behind a floor (north, west), low rims and a railed parapet on the near sides
+  const wallBox = (x0, x1, z0, z1, y0, y1, m = stone) => k.add(new THREE.BoxGeometry(x1 - x0, y1 - y0, z1 - z0), m, (x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2);
+  // a tall wall along x (its room face at z, the room to +z) or along z (face at x, room to +x), from a to b, openings
+  // [{ at, w, h }] cut to the floor; y0: the floor it stands on; plinth, string course, cap, pilasters every ~7 m
+  const tall = (axis, f, a, b, y0, ops = []) => {
+    const seg = (s0, s1, ya, yb) => { if (s1 - s0 < 0.01) return; if (axis === 'x') wallBox(s0, s1, f - T, f, ya, yb); else wallBox(f - T, f, s0, s1, ya, yb); };
+    let s = a;
+    for (const o of ops) { seg(s, o.at - o.w / 2, BASE, H); seg(o.at - o.w / 2, o.at + o.w / 2, o.h, H); s = o.at + o.w / 2; }
+    seg(s, b, BASE, H);
+    const L = b - a, c = (a + b) / 2, along = (len, hh, dd, y, m = cap) => axis === 'x' ? k.add(rbox(len, hh, dd, 0.03), m, c, y, f + dd / 2 - 0.02) : k.add(rbox(dd, hh, len, 0.03), m, f + dd / 2 - 0.02, y, c);
+    along(L, 0.16, 0.14, Math.min(y0 + 3.6, H - 0.9));
+    if (axis === 'x') k.add(rbox(L + 0.04, 0.18, T + 0.14, 0.04), cap, c, H + 0.07, f - T / 2); else k.add(rbox(T + 0.14, 0.18, L + 0.04, 0.04), cap, f - T / 2, H + 0.07, c);
+    // the plinth course (broken at the openings)
+    let p = a;
+    for (const o of [...ops, { at: b + 1, w: 0 }]) { const e = Math.min(b, o.at - o.w / 2); if (e - p > 0.05) { const m = (p + e) / 2; if (axis === 'x') k.add(rbox(e - p, 0.32, 0.1, 0.02), rough, m, y0 + 0.16, f + 0.04); else k.add(rbox(0.1, 0.32, e - p, 0.02), rough, f + 0.04, y0 + 0.16, m); } p = o.at + o.w / 2; }
+    const n = Math.max(1, Math.round(L / 7));
+    for (let i = 1; i < n; i++) { const q = a + (L * i) / n; if (ops.some((o) => Math.abs(q - o.at) < o.w / 2 + 0.6)) continue; if (axis === 'x') { k.add(rbox(0.5, H - y0, 0.22, 0.04), stone, q, (H + y0) / 2, f + 0.11); B.col(q, f + 0.11, 0.25, 0.12, H); } else { k.add(rbox(0.22, H - y0, 0.5, 0.04), stone, f + 0.11, (H + y0) / 2, q); B.col(f + 0.11, q, 0.12, 0.25, H); } }
+    if (axis === 'x') { let q = a; for (const o of [...ops, { at: b + 1, w: 0 }]) { const e = Math.min(b, o.at - o.w / 2); if (e - q > 0.01) B.col((q + e) / 2, f - T / 2, (e - q) / 2, T / 2, H); q = o.at + o.w / 2; } }
+    else { let q = a; for (const o of [...ops, { at: b + 1, w: 0 }]) { const e = Math.min(b, o.at - o.w / 2); if (e - q > 0.01) B.col(f - T / 2, (q + e) / 2, T / 2, (e - q) / 2, H); q = o.at + o.w / 2; } }
+  };
+  const RIM = 0.55;
+  // a low rim along x (its room face at z, the room to −z) or along z (face at x, room to −x)
+  const rim = (axis, f, a, b, y0 = 0) => {
+    const L = b - a, c = (a + b) / 2;
+    if (axis === 'x') { wallBox(a, b, f, f + T, BASE, y0 + RIM, rough); k.add(rbox(L + 0.06, 0.12, T + 0.1, 0.05), cap, c, y0 + RIM + 0.04, f + T / 2); B.col(c, f + T / 2, L / 2, T / 2, y0 + 1.4); }
+    else { wallBox(f, f + T, a, b, BASE, y0 + RIM, rough); k.add(rbox(T + 0.1, 0.12, L + 0.06, 0.05), cap, f + T / 2, y0 + RIM + 0.046, c); B.col(f + T / 2, c, T / 2, L / 2, y0 + 1.4); }
+  };
+  // a railing on a deck's edge (and its see-through stop)
+  const rail = (x0, z0, x1, z1, y) => { k.at(0, y, 0, 0, () => railingP(k, [[x0, z0], [x1, z1]], { h: 0.95, mat: teal, step: 0.45 })); const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2; B.col(cx, cz, Math.max(0.06, Math.abs(x1 - x0) / 2), Math.max(0.06, Math.abs(z1 - z0) / 2), y + 1.0, { seeThrough: true, noStand: true }); };
+  const [f1, f2, f3, dA, dB, al] = [O.f1, O.f2, O.f3, O.deckA, O.deckB, O.alcove];
+  // north: over the high and middle decks; over the east hall (the lift's alcove in it); over the south-west hall
+  tall('x', dA[1], dA[0] - T, dA[2], AY); tall('x', dA[1], dA[2], dB[2], BY);
+  tall('x', f3[1], f3[0], f3[2] + T, 0, [{ at: (al[0] + al[2]) / 2, w: al[2] - al[0], h: 3.0 }]);
+  tall('x', f1[1], f1[0] - T, dA[0] - T, 0);
+  // west: behind the high deck; behind the south-west hall (the labyrinth's door, bricked up)
+  tall('z', dA[0], dA[1], f1[1], AY);
+  tall('z', f1[0], f1[1], f1[3] + T, 0, [{ at: O.sealed.z, w: O.sealed.w, h: O.sealed.h }]);
+  // the lift's alcove: its side walls and back
+  wallBox(al[0] - T, al[0], al[1] - T, f3[1] - T, BASE, H); wallBox(al[2], al[2] + T, al[1] - T, f3[1] - T, BASE, H);
+  wallBox(al[0] - T, al[2] + T, al[1] - T, al[1], BASE, H);
+  k.add(rbox(T + 0.14, 0.18, f3[1] - al[1] + 0.14, 0.04), cap, al[0] - T / 2, H + 0.07, (al[1] + f3[1]) / 2 - T / 2); k.add(rbox(T + 0.14, 0.18, f3[1] - al[1] + 0.14, 0.04), cap, al[2] + T / 2, H + 0.07, (al[1] + f3[1]) / 2 - T / 2); k.add(rbox(al[2] - al[0] + 2 * T + 0.14, 0.18, T + 0.14, 0.04), cap, (al[0] + al[2]) / 2, H + 0.07, al[1] - T / 2);
+  B.col(al[0] - T / 2, (al[1] + f3[1]) / 2 - T / 2, T / 2, (f3[1] - al[1]) / 2 + T / 2, H); B.col(al[2] + T / 2, (al[1] + f3[1]) / 2 - T / 2, T / 2, (f3[1] - al[1]) / 2 + T / 2, H); B.col((al[0] + al[2]) / 2, al[1] - T / 2, (al[2] - al[0]) / 2 + T, T / 2, H);
+  // near rims: east and south of the east hall; south of the middle; east and south of the south-west hall
+  rim('z', f3[2], f3[1] - T, f3[3] + T); rim('x', f3[3], f3[0], f3[2]);
+  rim('x', f2[3], f2[0] + T, f2[2]); rim('z', f1[2], f2[3], f1[3]); rim('x', f1[3], f1[0] - T, f1[2] + T);
+  // the east hall's west side over the old light well: a railed parapet (low: the camera sees over it)
+  { const x = f3[0], z0 = f2[3], z1 = f3[3]; wallBox(x - T, x, z0, z1 + T, BASE, 1.0, rough); k.add(rbox(T + 0.1, 0.12, z1 - z0 + T, 0.05), cap, x - T / 2, 1.05, (z0 + z1 + T) / 2); B.col(x - T / 2, (z0 + z1) / 2, T / 2, (z1 - z0) / 2, 1.6); }
+  // the middle deck's east edge over the void north of the east hall: its face, a railing
+  rail(dB[2] - 0.06, dB[1] + 0.2, dB[2] - 0.06, f3[1] - 0.05, BY);
+  // corner pillars
+  for (const [x, z, top] of [[dA[0] - T / 2, dA[1] - T / 2, H], [f1[0] - T / 2, f1[1] - T / 2, H], [f3[2] + T / 2, f3[1] - T / 2, H], [f1[0] - T / 2, f1[3] + T / 2, 1.3], [f3[2] + T / 2, f3[3] + T / 2, 1.3], [f1[2] + T / 2, f1[3] + T / 2, 1.3]]) {
+    k.add(cyl(0.45, 0.5, top - BASE, 10), stone, x, (top + BASE) / 2, z); k.add(cyl(0.55, 0.55, 0.16, 10), cap, x, top + 0.08, z); B.ccol(x, z, 0.5, top + 0.2);
+  }
+  // the decks' edges: railings, open at the stairs
+  rail(dA[2] - 0.06, dA[1] + 0.3, dA[2] - 0.06, sAB[1] - 0.05, AY); rail(dA[2] - 0.06, sAB[3] + 0.05, dA[2] - 0.06, dA[3] - 0.06, AY);
+  rail(dA[0] + 0.3, dA[3] - 0.06, sA0[0] - 0.05, dA[3] - 0.06, AY); rail(sA0[2] + 0.05, dA[3] - 0.06, dA[2] - 0.06, dA[3] - 0.06, AY);
+  rail(dB[0] + 0.1, dB[3] - 0.06, sB0[0] - 0.05, dB[3] - 0.06, BY); rail(sB0[2] + 0.05, dB[3] - 0.06, dB[2] - 0.06, dB[3] - 0.06, BY);
+  rail(dB[2] - 0.06, f3[1] + 0.05, dB[2] - 0.06, dB[3] - 0.1, BY);
+  // the dividing wall (S6's, with its door): cut to a parapet; the door's frame stands, its leaf long gone
+  { const z = Z(25), x0 = f3[0], x1 = X(41), d0 = O.door1.x0, d1 = O.door1.x1;
+    for (const [a, b] of [[x0, d0], [d1, x1]]) { wallBox(a, b, z - 0.15, z + 0.15, 0, 1.1); k.add(rbox(b - a + 0.08, 0.1, 0.4, 0.04), cap, (a + b) / 2, 1.13, z); B.col((a + b) / 2, z, (b - a) / 2, 0.15, 1.2); }
+    k.add(cyl(0.2, 0.2, 1.2, 12), cap, x1, 0.6, z);
+    for (const x of [d0 - 0.12, d1 + 0.12]) { k.add(rbox(0.24, 2.6, 0.36, 0.03), stone, x, 1.3, z); B.col(x, z, 0.12, 0.18, 2.6); }
+    k.add(rbox(d1 - d0 + 0.6, 0.3, 0.4, 0.04), cap, (d0 + d1) / 2, 2.75, z);
+    for (const s of [-1, 1]) k.add(rbox(0.06, 0.18, 0.08, 0.01), iron, (s < 0 ? d0 : d1) + s * 0.02, 1.0, z + 0.2); }
+
+  // ---- the labyrinth's door (S6's way to S16) bricked up by the council, its plate; LBA2's arrows still point at it
+  { const S = O.sealed, x = f1[0];
+    k.add(new THREE.BoxGeometry(0.4, S.h, S.w), M('s161_brickW', () => new THREE.MeshStandardMaterial({ map: brickT(), roughness: 0.95, emissive: '#ffffff', emissiveMap: brickT(), emissiveIntensity: 0.25 })), x - 0.3, S.h / 2, S.z);
+    k.add(torus(S.w / 2 + 0.06, 0.11, 5, 16, Math.PI), cap, x + 0.04, S.h - S.w / 2 + 0.05, S.z, Math.PI / 2);
+    for (const s of [-1, 1]) k.add(rbox(0.16, S.h - S.w / 2 + 0.05, 0.22, 0.03), cap, x + 0.04, (S.h - S.w / 2 + 0.05) / 2, S.z + s * (S.w / 2 + 0.06));
+    k.add(rbox(0.04, 0.5, 0.86, 0.01), MAT.brass(), x - 0.08, 1.2, S.z);
+    k.add(plane(0.8, 0.44), MAT.map(boardT(['SEALED BY THE COUNCIL', 'NO WAY THROUGH', 'CITADEL WORKS'], '#4a3a1a', '#f0d890'), 0.6), x - 0.055, 1.2, S.z, Math.PI / 2);
+    B.col(x - 0.3, S.z, 0.25, S.w / 2 + 0.05, S.h);
+    const arrow = (px, py, a) => { const s = new THREE.Shape(); s.moveTo(-0.2, -0.45); s.lineTo(0.2, -0.45); s.lineTo(0.2, 0.05); s.lineTo(0.42, 0.05); s.lineTo(0, 0.5); s.lineTo(-0.42, 0.05); s.lineTo(-0.2, 0.05); s.closePath(); k.add(new THREE.ShapeGeometry(s), MAT.paint('#26262c', 0.6), X(px), 0.012, Z(py), a, { rx: -Math.PI / 2 }); };
+    arrow(4.3, 44.2, Math.PI / 2); arrow(6.9, 42.6, Math.PI / 2); arrow(6.4, 45.6, Math.PI / 2 - 0.4); arrow(9.6, 44.0, Math.PI / 2); }
+
+  // ---- the goods lift's foot in the north-east alcove (where S6's way up to S5 is), its plate; the parcel chute
+  { const [x0, z0, x1, z1] = al, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
+    k.add(rbox(2.0, 0.08, 1.9, 0.01), MAT.paint('#8a9096', 0.45), cx, 0.04, cz - 0.2);   // (the cab's floor: checker plate, a brass edge)
+    for (let x = cx - 0.84; x < cx + 0.9; x += 0.24) for (let z = cz - 1.02; z < cz + 0.6; z += 0.24) k.add(rbox(0.1, 0.012, 0.03, 0.004), MAT.paint('#a8aeb2', 0.4), x, 0.085, z, 0.6);
+    k.add(rbox(2.04, 0.03, 0.1, 0.005), MAT.brass(), cx, 0.09, cz + 0.72);
+    // the cab: a teal frame round it (posts, a top rail) and its folding gate pushed to one side
+    for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) k.add(rbox(0.07, 2.3, 0.07, 0.01), K.TEAL(), cx + a * 0.97, 1.15, cz - 0.2 + b * 0.92);
+    for (const b of [-1, 1]) k.add(rbox(2.0, 0.07, 0.07, 0.01), K.TEAL(), cx, 2.3, cz - 0.2 + b * 0.92);
+    for (const a of [-1, 1]) k.add(rbox(0.07, 0.07, 1.9, 0.01), K.TEAL(), cx + a * 0.97, 2.3, cz - 0.2);
+    for (let i = 0; i < 6; i++) k.add(rbox(0.03, 2.1, 0.03, 0.005), K.TEAL(), cx + 0.62 + i * 0.06, 1.1, cz + 0.76);
+    for (const y of [0.35, 1.1, 1.85]) k.add(rbox(0.36, 0.025, 0.025, 0.004), K.TEAL(), cx + 0.77, y, cz + 0.76);
+    for (const a of [-1, 1]) B.ccol(cx + a * 0.97, cz + 0.72, 0.06, 2.3); B.ccol(cx + 0.8, cz + 0.76, 0.13, 2.1);
+    for (const x of [cx - 1.0, cx + 1.0]) { k.add(rbox(0.1, H, 0.12, 0.01), iron, x, H / 2, z0 + 0.1); B.ccol(x, z0 + 0.1, 0.08, H); }
+    k.add(rbox(2.2, 0.12, 0.14, 0.01), iron, cx, 2.6, z0 + 0.1);
+    k.add(sphere(0.14, 12, 8), MAT.glow('#fff4e0', '#ffd890', 1.0), cx, 3.2, z0 + 0.2);
+    k.add(plane(0.7, 0.36), MAT.map(boardT(['GOODS LIFT', 'UP · CLAIM HALL'], '#e8e2d2', '#2f6f74', 256, 132), 0.6), x1 + 0.75, 1.8, z1 + 0.01);
+    k.add(plane(0.9, 0.3), MAT.map(boardT(['SORTING · ZEELICH PARCELS'], '#2f6f74', '#f0ead8', 256, 80), 0.6), x0 - 1.4, 2.4, z1 + 0.01); }
+  R.exits.push({ ...B.world(O.lift.x, O.lift.z), r: 0.6, room: 'baggage' });
+  R.entries = { baggage: { ...B.world(O.arrive.x, O.arrive.z), a: 0 } };
+  R.spawn = R.entries.baggage;
+  // the chute from the claim hall's belt: down out of the north wall onto a bin
+  { const x = X(38.6), z = f3[1];
+    k.add(rbox(1.0, 0.7, 0.5, 0.04), K.METAL(), x, 2.9, z + 0.25); k.add(plane(0.7, 0.45), MAT.flat('#14161a', 1), x, 2.85, z + 0.505);
+    k.add(rbox(0.72, 0.05, 1.5, 0.01), K.METAL(), x, 2.0, z + 1.05, 0, { rx: 0.75 }); for (const s of [-1, 1]) k.add(rbox(0.04, 0.16, 1.5, 0.01), K.DARK(), x + s * 0.36, 2.05, z + 1.05, 0, { rx: 0.75 });
+    k.add(rbox(1.3, 0.8, 1.0, 0.04), K.METAL(), x, 0.4, z + 2.0); B.col(x, z + 2.0, 0.65, 0.5, 0.85, { noStand: true });
+    k.add(rbox(0.4, 0.28, 0.32, 0.03), MAT.paint('#2f8a9a', 0.55), x - 0.2, 0.92, z + 2.0); k.add(rbox(0.36, 0.24, 0.3, 0.03), MAT.paint('#c8a070', 0.6), x + 0.25, 0.9, z + 1.9, 0.3); }
+
+  // ---- S6's pushing belts: stopped, stacked with parcels (each a belt on its drums, its parcels, its collider)
+  const parcels = ['#c8a070', '#2f8a9a', '#b88a5a', '#a8302a', '#d8c8a0'];
+  const beltAt = (px, py, len, ry, y) => {
+    const x = X(px), z = Z(py);
+    k.at(x, y, z, ry, () => { K.belt(k, len); for (let i = 0; i < Math.floor(len / 0.9); i++) k.add(rbox(0.5, 0.28 + (i % 3) * 0.06, 0.4, 0.04), MAT.paint(parcels[(i + Math.round(px)) % 5], 0.55), -len / 2 + 0.5 + i * 0.9, 0.99 + (i % 3) * 0.03, 0, (i % 2) * 0.2); });
+    B.col(x, z, ry ? 0.5 : len / 2, ry ? len / 2 : 0.5, y + 0.9, { noStand: true });
+  };
+  beltAt(26.5, 8.5, 5.0, Math.PI / 2, BY); beltAt(26.5, 18.5, 5.0, Math.PI / 2, BY); beltAt(14.5, 11.5, 4.4, Math.PI / 2, AY); beltAt(29.5, 33.2, 4.4, 0, 0);
+  // S6's lifts, left standing: an iron cage on its deck, chained, OUT OF USE (the depot built the stairs beside them)
+  const oldLift = (px, py, y) => {
+    const x = X(px), z = Z(py), s = 0.85;
+    k.add(rbox(2 * s, 0.1, 2 * s, 0.01), MAT.paint('#3a3c42', 0.5), x, y + 0.05, z);
+    for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) k.add(rbox(0.08, 2.6, 0.08, 0.01), iron, x + a * s, y + 1.3, z + b * s);
+    for (const b of [-1, 1]) { k.add(rbox(2 * s, 0.07, 0.07, 0.01), iron, x, y + 2.6, z + b * s); k.add(rbox(0.07, 0.07, 2 * s, 0.01), iron, x + b * s, y + 2.6, z); }
+    for (let i = -3; i <= 3; i++) k.add(rbox(0.025, 2.4, 0.025, 0.005), teal, x + i * 0.24, y + 1.3, z + s);
+    for (let i = 0; i < 8; i++) k.add(torus(0.04, 0.01, 4, 8), iron, x - 0.5 + i * 0.13, y + 1.05 - Math.sin(i / 7 * Math.PI) * 0.12, z + s + 0.03, 0, { rx: i % 2 ? Math.PI / 2 : 0 });
+    k.add(plane(0.36, 0.2), MAT.map(boardT(['OUT OF USE'], '#b0302c', '#f0ead8', 160, 80), 0.6), x, y + 0.75, z + s + 0.05);
+    B.col(x, z, s + 0.05, s + 0.05, y + 2.7, { noStand: true });
+  };
+  oldLift(11.4, 15.5, AY); oldLift(11.2, 33.6, 0); oldLift(41.5, 13.0, 0); oldLift(23.3, 4.2, BY);
+  // ladders against the decks' faces (S6's ladders; the depot's men still use them)
+  const ladder = (x, z, ry, h) => k.at(x, 0, z, ry, () => { for (const s of [-1, 1]) k.add(rbox(0.06, h + 0.6, 0.06, 0.01), MAT.wood('dark'), s * 0.24, (h + 0.6) / 2, 0); for (let y = 0.3; y < h + 0.4; y += 0.3) k.add(rbox(0.5, 0.04, 0.04, 0.005), MAT.wood('honey'), 0, y, 0); });
+  ladder(dB[2] + 0.06, Z(15), Math.PI / 2, BY); ladder(X(18.4), dA[3] + 0.06, 0, AY);
+
+  // ---- racks of parcels along the tall walls, Zeelich's crates, box stacks, the sorting hopper, a giver of a pile
+  const parcelRow = (g, gw, gy, row) => { for (let x = -gw / 2 + 0.2; x < gw / 2 - 0.1; x += 0.42) g.add(rbox(0.34, 0.22 + ((row * 3 + Math.round(x * 5)) % 3) * 0.05, 0.3, 0.02), MAT.paint(parcels[Math.abs(Math.round(x * 5 + row)) % 5], 0.6), x, gy + 0.13, 0); };
+  const rack = (x, z, ry, y, w = 2.4) => B.put(x, z, ry, (kk) => goodsShelf(kk, { w, h: 2.2, d: 0.45, rows: 4, pal: 'dark', goods: parcelRow }), { y });
+  for (const px of [25.8, 29.0, 32.0]) rack(X(px), dB[1] + 0.3, 0, BY);
+  for (const px of [35.6, 40.6]) rack(X(px), f3[1] + 0.3, 0, 0);
+  rack(X(49.2), f3[1] + 0.3, 0, 0, 1.6);
+  for (const py of [19.5, 22.4, 25.3]) rack(dA[0] + 0.3, Z(py), Math.PI / 2, AY);
+  for (const px of [2.0, 4.8, 7.6]) rack(X(px), f1[1] + 0.3, 0, 0);
+  for (const py of [48.0, 50.8, 53.6]) rack(f1[0] + 0.3, Z(py), Math.PI / 2, 0);
+  for (const py of [39.0, 42.0]) rack(f3[0] + 0.3, Z(py), Math.PI / 2, 0, 2.2);
+  const zc = [[44.5, 31.5, 0.8], [45.6, 32.4, 0.7], [44.9, 31.9, 0.6, 0.8], [48.8, 49.5, 0.8], [48.6, 50.6, 0.7], [16.6, 47.0, 0.8], [17.6, 46.2, 0.7], [30.5, 27.5, 0.7], [37.2, 51.5, 0.8], [19.3, 26.2, 0.7, AY], [31.6, 21.0, 0.7, BY]];
+  for (const [px, py, s, y = 0] of zc) B.put(X(px), Z(py), (px * 7) % 1, (kk) => K.crate(kk, s, (px + py) % 2 < 1), { y });
+  for (const [px, py, n, seed, y = 0] of [[36.8, 54.0, 3, 31], [48.6, 22.0, 3, 32], [19.0, 52.5, 2, 33], [13.0, 22.0, 3, 34, AY], [31.4, 12.0, 2, 35, BY], [36.0, 32.5, 3, 36]]) B.put(X(px), Z(py), seed * 0.3, (kk) => boxStack(kk, { n, seed, w: 0.66 }), { y });
+  for (const [px, py] of [[2.6, 36.0], [42.0, 54.0]]) B.put(X(px), Z(py), px, (kk) => sackPile(kk, { seed: Math.round(px) }));
+  // (S6's gathering device: the sorting hopper on its legs, a chute into a cart)
+  { const x = X(7.5), z = Z(49.2);
+    k.add(lathe([[0.25, 0], [0.9, 0.9], [0.9, 1.2], [0.001, 1.2]].map(([a, b]) => [a, b]), 4), K.METAL(), x, 1.5, z, Math.PI / 4);
+    for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) k.add(rbox(0.14, 1.6, 0.14, 0.02), K.DARK(), x + a * 0.55, 0.8, z + b * 0.55);
+    k.add(rbox(1.36, 0.1, 1.36, 0.02), K.DARK(), x, 2.72, z); for (const b of [-1, 1]) k.add(rbox(1.2, 0.08, 0.08, 0.01), K.DARK(), x, 0.5, z + b * 0.55);
+    k.add(rbox(0.3, 0.06, 1.2, 0.01), K.METAL(), x, 1.0, z + 1.0, 0, { rx: -0.45 });
+    B.col(x, z, 0.7, 0.7, 2.7, { noStand: true });
+    B.put(x, z + 2.0, 0, (kk) => { kk.add(rbox(1.2, 0.5, 0.8, 0.03), MAT.wood('honey'), 0, 0.55, 0); for (const s of [-1, 1]) kk.add(cyl(0.14, 0.14, 0.06, 12), K.DARK(), s * 0.45, 0.14, 0, 0, { rx: Math.PI / 2 }); kk.add(rbox(0.4, 0.26, 0.3, 0.03), MAT.paint('#2f8a9a', 0.55), 0.2, 0.93, 0); return { hw: 0.6, hd: 0.4, top: 1.0 }; }); }
+  // free-standing racks back to back in aisles (the depot's), pallets of parcels, sorting tables
+  const aisle = (px, py, n, alongX, y = 0) => { const x = X(px), z = Z(py); for (let i = 0; i < n; i++) { const o = (i - (n - 1) / 2) * 2.42; for (const s of [-1, 1]) { if (alongX) B.put(x + o, z + s * 0.24, s > 0 ? 0 : Math.PI, (kk) => goodsShelf(kk, { w: 2.4, h: 2.2, d: 0.45, rows: 4, pal: 'dark', goods: parcelRow }), { y }); else B.put(x + s * 0.24, z + o, s > 0 ? Math.PI / 2 : -Math.PI / 2, (kk) => goodsShelf(kk, { w: 2.4, h: 2.2, d: 0.45, rows: 4, pal: 'dark', goods: parcelRow }), { y }); } } };
+  aisle(40.0, 41.6, 4, false); aisle(45.4, 41.6, 4, false); aisle(38.4, 19.2, 2, true); aisle(19.5, 39.2, 2, true); aisle(13.6, 49.0, 3, false);
+  const pallet = (px, py, ry, seed, y = 0) => B.put(X(px), Z(py), ry, (kk) => {
+    for (const s of [-0.45, 0, 0.45]) kk.add(rbox(0.12, 0.1, 1.0, 0.01), MAT.wood('dark'), s, 0.05, 0);
+    for (let i = 0; i < 5; i++) kk.add(rbox(1.2, 0.03, 0.16, 0.005), MAT.wood('honey'), 0, 0.115, -0.4 + i * 0.2);
+    kk.at(-0.28, 0.13, -0.2, 0, () => boxStack(kk, { n: 3, seed, w: 0.55 })); kk.at(0.3, 0.13, 0.22, 0.3, () => boxStack(kk, { n: 2, seed: seed + 1, w: 0.5 }));
+    kk.add(rbox(0.5, 0.36, 0.42, 0.04), MAT.paint('#2f8a9a', 0.55), 0.3, 0.31, -0.25); kk.add(rbox(0.52, 0.04, 0.44, 0.01), MAT.brass(), 0.3, 0.42, -0.25);
+    return { hw: 0.62, hd: 0.52, top: 1.2 }; }, { y });
+  pallet(36.6, 22.0, 0.1, 41); pallet(47.2, 16.8, -0.2, 42); pallet(37.0, 31.0, 0.3, 43); pallet(48.0, 36.6, 0, 44); pallet(4.2, 53.4, 0.2, 45); pallet(10.4, 54.0, -0.1, 46); pallet(19.2, 40.0 - 4.2, 0.4, 47);
+  pallet(23.6, 33.6, 0.2, 48); pallet(18.0, 4.0, -0.3, 49, AY); pallet(28.6, 14.0, 0.15, 50, BY);
+  const table = (px, py, ry, y = 0) => B.put(X(px), Z(py), ry, (kk) => {
+    kk.add(rbox(2.0, 0.06, 0.9, 0.01), K.METAL(), 0, 0.9, 0); for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) kk.add(rbox(0.06, 0.88, 0.06, 0.01), K.DARK(), a * 0.92, 0.44, b * 0.38);
+    kk.add(rbox(1.9, 0.04, 0.8, 0.01), K.DARK(), 0, 0.25, 0);
+    [[-0.6, '#c8a070', 0.3], [-0.1, '#2f8a9a', 0.24], [0.5, '#b88a5a', 0.34]].forEach(([x, c, h]) => kk.add(rbox(0.42, h, 0.36, 0.03), MAT.paint(c, 0.6), x, 0.93 + h / 2, 0.05, x));
+    kk.add(rbox(0.3, 0.06, 0.3, 0.01), MAT.brass(), 0.75, 0.96, -0.2); kk.add(cyl(0.02, 0.02, 0.3, 6), MAT.brass(), 0.86, 1.1, -0.3);   // (the parcel scale)
+    for (let i = 0; i < 3; i++) kk.add(rbox(0.22, 0.01, 0.3, 0.003), MAT.paint('#f2ead6', 0.7), -0.25 + i * 0.04, 0.935 + i * 0.008, -0.28);
+    return { hw: 1.0, hd: 0.45, top: 1.0 }; }, { y });
+  table(46.8, 10.2, 0); table(5.6, 38.6, 0.1); table(17.4, 20.0, Math.PI / 2, AY); table(30.0, 29.6, 0);  // (a crate pile that gives, LBA2's bonus crates)
+  R.givers.push({ id: 'bd_crates', ...B.world(X(45.0), Z(32.0)), y: 0, r: 1.5, top: 1.2, kinds: ['money', 'life'], n: 2 });
+  // ---- the lamps: globes on the tall walls, the lights
+  const glow = MAT.glow('#fff4e0', '#ffd890', 1.0);
+  for (const [px, py, side, y] of [[14, 0.8, 'n', AY + 2.6], [27, 0.8, 'n', BY + 2.8], [36.5, 5.5, 'n', 3.4], [49, 5.5, 'n', 3.4], [9.8, 10, 'w', AY + 2.6], [9.8, 24, 'w', AY + 2.6], [4.5, 30, 'n', 3.4], [0, 36, 'w', 3.4], [0, 50, 'w', 3.4]]) {
+    const x = side === 'w' ? X(px) + 0.14 : X(px), z = side === 'n' ? Z(py) + 0.14 : Z(py);
+    k.add(sphere(0.16, 12, 8), glow, x, y, z); k.add(rbox(0.12, 0.2, 0.12, 0.02), iron, side === 'w' ? x - 0.08 : x, y - 0.2, side === 'n' ? z - 0.08 : z);
+  }
+  for (const [px, py, y, i, d] of [[15, 12, AY + 3.2, 5, 15], [27, 12, BY + 3.4, 5, 15], [42, 15, 3.8, 5.5, 16], [42, 44, 3.8, 5.5, 16], [10, 44, 3.8, 5.5, 16], [27, 31, 3.6, 4.5, 13]]) B.light('#ffe8c8', i, d, X(px), y, Z(py));
   return B.finish();
 }
