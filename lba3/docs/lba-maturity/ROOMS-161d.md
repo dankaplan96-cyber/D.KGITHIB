@@ -197,3 +197,18 @@ play camera). `?rooms161=old` still gives the old rooms; every giver, door, spot
   handle, copper drip pipe and tub.
 - cellar: the rocking horse runs on full curved rockers with stretchers; the story's nook (its art unchanged) is framed
   as a stone doorway: jambs, lintel, sill and an iron lantern on the wall beside it.
+
+## Fixes after review 2 (17.12)
+Pictures: captures/rooms-161/fixes-1712d/<room>-<n>.jpg, before | after from the same spot (RTX 4060, High, 1920x1080,
+play camera). `?rooms161=old` still gives the old rooms; no giver, door, story spot or collider of the story moved.
+- nbrhouse, nellhouse: the diagonal beam that ended in mid air and its pendant are gone. A small brass table lamp on
+  the dining table lights the room; the stove's flue in Nell's house runs up, turns and goes into the north wall.
+- nbrhouse, nellhouse, schoolpractice: each front door is a door frame now, not two posts. Jambs, a lintel with a cap
+  moulding and an iron lantern on a bracket. The practice room's door has a board too: PRACTICE HALL.
+- schoolpractice: the eight lamp posts round the floor are short (the globe at about 1.25 m over the step), so their
+  balls no longer sit on Twinsen's head from the play camera.
+- cellar: the stairs end at a door in the west wall. A warm lit opening, dark jambs and lintel, a lantern beside it and
+  light spilling down the steps. The rail posts that ghosted Twinsen are a sloped stringer board and a newel post (the
+  rail's collider kept). The white stick on the floor is gone; three wooden practice swords stand in a rack instead.
+- wtent: the entrance passage is 0.6 m wider and its near wall is 0.5 m high. A stone arch with a star keystone and two
+  lanterns marks the way in from outside. The passage's lamp balls stand only on the far wall, clear of Twinsen.
