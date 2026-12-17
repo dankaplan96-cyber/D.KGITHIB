@@ -183,3 +183,17 @@ its person or puzzle answers, every door out and back in, old saves made in the 
 - cellar: the rocking horse's rockers are thin; the story's nook draws its own dark opening on the west wall (its art,
   unchanged).
 - wtent: the rain-maker's legs and crank are thin dark lines from far off.
+## Fixes (17.12)
+
+Pictures: captures/rooms-161/fixes-1712b/<room>-<n>.jpg, before | after from the same spot (RTX 4060, High, 1920x1080,
+play camera). `?rooms161=old` still gives the old rooms; every giver, door, spot and the nook work as before (tests/rooms161d.mjs).
+- nellhouse, nbrhouse: the white wall-lamp blobs are sconces now (brass wall plate and arm, a cloth shade lit from
+  inside, a warm glow on the wall); the hanging lamps hang from a timber beam with a ceiling rose, not from nothing.
+- nellhouse: the dinghy is a clinker boat being caulked twelve years on: teal strakes outside with two bare new planks,
+  ribs, gunwale, two thwarts, stem, transom and oarlocks, the mallet, caulking iron and oakum on the aft thwart.
+- schoolpractice: each brass target plate hangs on a framed honey board on a two-post stand with struts and a stone
+  foot, so it reads from the side too.
+- wtent: the rain-maker stands on thick copper legs with brass feet and a brace ring; brass gear, crank arm, wooden
+  handle, copper drip pipe and tub.
+- cellar: the rocking horse runs on full curved rockers with stretchers; the story's nook (its art unchanged) is framed
+  as a stone doorway: jambs, lintel, sill and an iron lantern on the wall beside it.
