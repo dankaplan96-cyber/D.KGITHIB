@@ -13,8 +13,9 @@ const r = await page.evaluate(() => {
   const G = game, h = G.hero, out = {};
   for (let i = 0; i < 80 && G.state !== 'play'; i++) { G.input.taps.add('KeyE'); G.step(0.05); }
   P.settle();
+  if (G.room) { G.exitRoom(G.story.chapters[0].exitTo('outdoor'), true); P.settle(); }   // (a new game starts in the house)
   // the nearest resident who talks, outdoors
-  const n = G.npcs.filter((q) => q.present && !q.def.noTalk && !q.away && !G.room).sort((a, b) => Math.hypot(a.pos.x - h.pos.x, a.pos.z - h.pos.z) - Math.hypot(b.pos.x - h.pos.x, b.pos.z - h.pos.z))[0];
+  const n = G.npcs.filter((q) => q.present && q.pos && !q.def.noTalk && !q.away && !q.talking).sort((a, b) => Math.hypot(a.pos.x - h.pos.x, a.pos.z - h.pos.z) - Math.hypot(b.pos.x - h.pos.x, b.pos.z - h.pos.z))[0];
   if (!n) return { none: true };
   out.who = n.def.id;
   const place = (dx) => {
