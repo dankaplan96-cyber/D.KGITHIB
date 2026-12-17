@@ -8027,3 +8027,42 @@ Pushed since the last note: Twinsen's house (23.0 x 17.4, 91 %/100 % of S0; the 
    - S51 spider cave, 16.5 x 37.3; S113 Pearl of Incandescence cave, 17.4 x 40.0
    - S183 Protection Spell cave, 32.1 x 55.6, and S184 the monster room, 29.5 x 36.5
 3. Earlier, still open: the Hacienda owner moved ~2 m (keep?), the park's well into `bu_well` (keep?), desert-polish4 D1 (the seller moved).
+## 17.12: ROOMS-161 done
+Everything ORDER-161 asked for is built and pushed to `local/order-161`. One switch, `?rooms161=old`, gives today's rooms and world exactly. Each room side is 90-100 % of LBA2's. Docs per batch: `docs/lba-maturity/ROOMS-161.md`, `-161b` to `-161e`, `-161g`, `-161i`, `-161j`, `-161m`. Pictures: `captures/rooms-161/`.
+
+- **Rooms:**
+  - Hacienda (5).
+  - Temple of Bu (5).
+  - office, ih_kesh_house0, sewerglobe, p68_library.
+  - kesh4, ih_house_s40, sewervault, ticket, cschool, pharmacy, bazoo.
+  - nbrhouse, nellhouse, schoolpractice, cellar, wtent.
+  - schoolfoyer, tavern, school.
+  - house (23.0 x 17.4, the opening's stage untouched), tralucave.
+  - otrhotel, otrbar, celtemple, terminal.
+  - sewer.
+  - baggage split into baggage (S5) and the new `bagdown` (S6).
+  - The two mini-boss caves.
+  - zterminal is left as is, as you answered.
+- **Mini-boss caves (for LIFE-165 B6/B7):** both are empty, with no people, enemies or rewards. Their spots are also in code as `room.spots161m`.
+  - **`spidercave` (S51):** mouth on Citadel's headland east of the fort (door at world (-7.41, -78.59)), open from chapter 1. Arena centre at (11000.05, 2601.50), y 1.3, 14 x 14. Alcove at (11001.0, 2583.3).
+  - **`monsterroom` (S184):** mouth in the dome rock behind the Hacienda (desert-local (29.35, -97.0)), open from chapter 4. Arena centre at (11101.7, 2591.25). Alcove at (11096.9, 2583.1).
+- **Clear floor left for people or finds:** terminal x -12 to -2, z 2.6 to 5.4. bagdown px 34-37 x py 44-49 and px 41-46 x py 47-51. Others are in each doc.
+- **Reviews:** three independent reviews walked every room, and all their findings were fixed (four fix rounds). The reports are local only.
+- **PLACES-164 section 8 in the practice room:** `buildDraught` is not on our branch, so it was not hooked in. Please apply your trial-merge change (rooms161d.js `buildSchoolPractice161`, `K.draught`) when you merge.
+- **Short tests on the final branch:**
+  - module-parse PASS.
+  - rooms161-hacienda 18/18; people162 13/13; rooms161-temple 19/19.
+  - rooms161b 34/34; rooms161c 61/61; rooms161d 43/43; rooms161e 26/26.
+  - rooms161g 25/25; rooms161i 38/38; rooms161j 24/24; rooms161m 16/16.
+- **Long suites to run at the merge** (also see each batch doc):
+  - desert-polish1-4, desert-break, purposes, lba1rooms.
+  - world-sense, place-scan/placejudge, softlock613/notch613.
+  - interior-life/roomlife, people suites, wave4, wave7, arsenal/kit2.
+  - sewers, sewers-ways, sewers231, sewer-steps.
+  - doors-lba2, door-sweep, camera-doors, island-doors.
+  - overlap sweeps, room-cutaway, occluders.
+  - chapter1/opening suites, temple613, liftbelow/npcs179, island-people, feedback-guard.
+  - Known: sewers-ways line 90 walks to (1.3, 2.6), which is now off the platform. Suites that expect a 24 m baggage room, or no `bagdown`, need the new sizes.
+- **Separate branches:**
+  - `local/pic-165`: PIC-165, Celebration pictures.
+  - `local/celeb-166`: Celebration closer to LBA2 (the owner's request; based on ccr-c1c2c4b9-dep6ed; `?celeb166=old`; doc `docs/lba-maturity/CELEB-166.md`). A second pass is in progress.
