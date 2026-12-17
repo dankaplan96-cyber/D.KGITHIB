@@ -27,7 +27,7 @@ const run = async (extra) => {
     const ank = () => (h.rig._ankle ?? 0) * h.rig.root.scale.y;
     const fp = new h.rig.root.position.constructor();
     const walk = (x0, z0, x1, z1, tag) => {
-      const g0 = Ph.groundAt(x0, z0, h.pos.y + 50);
+      const g0 = Ph.groundAt(x0, z0, (tag === 'flat' ? h.pos.y + 1 : h.pos.y + 1.5));
       h.pos.set(x0, g0, z0); h.vy = 0; h.onGround = true; h.vel?.set?.(0, 0); h.visY = 0;
       h.angle = Math.atan2(x1 - x0, z1 - z0); G.step(0.3);
       const m = { tag, sunk: 0, float: 0, visLo: 0, visHi: 0, n: 0, steps: 0, y0: +h.pos.y.toFixed(2) };
@@ -52,10 +52,13 @@ const run = async (extra) => {
       for (const k of ['sunk', 'float', 'visLo', 'visHi']) m[k] = +m[k].toFixed(3);
       return m;
     };
+    // a control: the same walk on flat ground (the measure itself must read ~0 there)
+    { const x = h.pos.x, z = h.pos.z; out.flat = walk(x, z, x + 6, z, 'flat'); }
     for (const f of used) {
       const dx = (f.b.x - f.a.x) / f.d, dz = (f.b.z - f.a.z) / f.d;
       const x0 = f.a.x - dx * 1.6, z0 = f.a.z - dz * 1.6, x1 = f.b.x + dx * 1.6, z1 = f.b.z + dz * 1.6;
       const at = [+f.a.x.toFixed(1), +f.a.z.toFixed(1)];
+      h.pos.y = f.a.top;
       out.flights.push({ at, up: walk(x0, z0, x1, z1, 'up'), down: walk(x1, z1, x0, z0, 'down') });
     }
     out.found = S.length;
