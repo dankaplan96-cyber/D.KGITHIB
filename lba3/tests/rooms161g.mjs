@@ -47,7 +47,7 @@ const start = async (q) => {
   return { start: s, cupboard: b };
 };
 
-const HOUSE = { id: 'house', region: 'citadel', W: 21.4, D: 17.4,
+const HOUSE = { id: 'house', region: 'citadel', W: 23.0, D: 17.4,
   // through the four rooms by their doorways: the hall, into the family room (its east part, the hearth), the kitchen,
   // the bedroom (its new south part), Arthur's room, back into the hall by his door, the front door
   walk: [[2.4, 12.6], [6.6, 12.8], [5.0, 9.5], [1.7, 7.0], [1.7, 4.6], [6.8, 1.5], [5.3, 0.6], [2.6, 4.3], [-1.6, -0.8], [-3.6, 1.0], [-5.6, 1.0], [-6.0, -1.0], [-11.3, 1.8],

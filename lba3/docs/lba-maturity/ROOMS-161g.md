@@ -7,13 +7,14 @@ Test: `tests/rooms161g.mjs` (short). Pictures: `captures/rooms-161/house/` (RTX 
 ## The house (`house`)
 
 - Size: LBA2 25.2 × 17.4 m wall to wall (3.8 m of that is a window niche outside the west wall); ours was 18 × 15,
-  now **21.4 × 17.4 m** (x −13.5…7.9, z −3.5…13.9 house-local), floor 372 m² against LBA2's ~352 m² inside the walls.
+  first 21.4 × 17.4 (85 % of S0's width); by the owner's 17.12 rule (each side 90–100 % of LBA2's) now **23.0 × 17.4 m**
+  (91 % × 100 %; x −13.5…9.5, z −3.5…13.9 house-local), floor 400 m² against LBA2's ~352 m² inside the walls.
 - How: the opening's stage (kitchen, table, cupboard, toy corner, Zoé's/Arthur's/Twinsen's spots, north bedroom with
-  the cellar-key nightstand) stays exactly where it was; the house grows 3.4 m east and the long divider with the
+  the cellar-key nightstand) stays exactly where it was; the house grows 5.0 m east and the long divider with the
   three south rooms (Arthur's room, bath, hall) moves 2.4 m south, as in S0 where the north rooms are the deep ones.
   The south rooms are drawn by the same code in their old frame (one set of batches); their story spots
   (homelife corners, Arthur's bench, the valve's coat stand, room rounds) move with them.
-- Size concern: Twinsen 2.1 m against doors 2.2 m and walls 3 m as before; the family room is now 11.3 × 9.4 m,
+- Size concern: Twinsen 2.1 m against doors 2.2 m and walls 3 m as before; the family room is now 12.9 × 9.4 m,
   like S0's big NE living room.
 - Not empty: the new east part has a stone hearth (fire, mantel, drawings, clock), two armchairs and a footstool on a
   rug before it, a round table with a draughts game; the hall's new east end a boot bench with three pairs of boots,
@@ -33,7 +34,7 @@ Test: `tests/rooms161g.mjs` (short). Pictures: `captures/rooms-161/house/` (RTX 
 ## Tests (short)
 
 `tests/module-parse.mjs`: PASS (697 files). `tests/rooms161g.mjs`: VERDICT PASS (new game starts in the house with
-"Take your magic ball from the cupboard"; the cupboard gives the ball; size 21.4 × 17.4; 23 spots walked; stage and
+"Take your magic ball from the cupboard"; the cupboard gives the ball; size 23.0 × 17.4; 23 spots walked; stage and
 story spots unchanged; front door and cellar both ways; five old saves load on the floor; `?rooms161=old` = 18 × 15,
 2 doors). The opening film was looked at in both houses at 70 s and 82.5 s: same frames, same stage.
 

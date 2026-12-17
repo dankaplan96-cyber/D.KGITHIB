@@ -1,15 +1,17 @@
 // ROOMS-161g (ORDER-161 step 4, the owner 16.12: "every room that was in LBA2 at the same size"; REF-160 §1): the next
 // batch of LBA2's rooms at their size and layout, from REF-160's plans (captures/ref-160/plan_N.png, a grid square
 // 0.87 m, Twinsen 2.1 m). Our own geometry, each room's own kit; nothing of LBA2's meshes, pictures, sounds or words.
-//   house  Twinsen's house (S0), 21.4 × 17.4 m wall to wall (ours was 18 × 15; S0's box is 25.2 × 17.4 counting the
-//          window niche outside its west wall, its floor 352 m², ours now 372). S0's four rooms round one long low wall
+//   house  Twinsen's house (S0), 23.0 × 17.4 m wall to wall (ours was 18 × 15; S0's box is 25.2 × 17.4 counting the
+//          window niche outside its west wall, its floor 352 m², ours now 400). S0's four rooms round one long low wall
 //          across the house and one down it: the family room north-east (the largest, with the hearth on its north
 //          wall), the parents' bedroom north-west, Arthur's room south-west (S0's nursery), the hall south-east with
 //          the front door in its south wall and a doorway to the family room at its west end. The opening's stage (the
 //          family room's west part: the kitchen corner, the table, the cupboard, Arthur's toy corner) stands exactly
-//          where it stood: the house grew east (3.4 m) and the long wall moved 2.4 m south, the south rooms with it whole
+//          where it stood: the house grew east (5.0 m) and the long wall moved 2.4 m south, the south rooms with it whole
+//   tralucave  Tralü's cave (S2), 55.6 × 44.3 m (ours was 27 × 21): S2's halls and passages on the plan, below
 //
-// `?rooms161=old` (ORDER-161's one switch): the house is interiors.js's buildHouse again, exactly
+// `?rooms161=old` (ORDER-161's one switch): the house is interiors.js's buildHouse again, the cave tralucave.js's room,
+// exactly
 //
 // CONTRACT
 //   buildHouse161(scene, physics) → the house room (interiors.js buildHouse's, with its story places: R.kitchen, R.table,
@@ -17,6 +19,10 @@
 //   HOUSE161: its frame (house metres): HX0…HX1 × HZ0…HZ1, the long wall at DZ; SH: how far the south rooms moved
 //   house161Rounds(rounds, floors): roomlife.js's household rounds on the larger plan (no-op with ?rooms161=old)
 //   R.spots161.tube: where Arthur's valve hides in Twinsen's coat (story/kit2.js reads it before its own)
+//   buildTraluCave161(scene, physics) → { tralucave } (regions.js with ?rooms161 on; tralucave.js's door and exit, its
+//     R.cache { case, egg, crate, setCase } for story/wave4.js and story/sewers.js, its gate's quiet613 line)
+//   CAVE161: the cave's plan (plan metres; L(px, pz) → the room's frame); R.spots161.cave: the hollow of shell dust
+//     (story/temple613.js reads it before its own CAVE_L)
 import * as THREE from 'three';
 import { Kit, MAT, M, rbox, plane, cyl, sphere, torus, lathe, pipe, slab, soft, softMat, canvasTex } from './props.js';
 import * as P from './props.js';
@@ -26,15 +32,19 @@ import { LS, lightPools } from '../engine/lightspec.js';
 import { RoomBuilder } from './interiors.js';
 import { dressHomeLife } from './homelife.js';
 import { ROOMS161 } from './rooms161.js';
+import { railing, table, bench, barrel, plate, jar } from './props.js';
+import { TRALUCAVE_AT, rockFace, flags, spikes, eggs, wholeEgg, globePost, candleStand, boulder, rk, fbm, vn2, hash2, blockM, capM, waterM, rustM, caveRock, caveFloor } from './tralucave.js';
+import { smoothstep } from '../engine/math.js';
+import { quiet613 } from './doors613.js';
 
 const BRIX512_IN = (() => { try { return new URLSearchParams(globalThis.location?.search || '').get('brix512') !== 'old'; } catch { return true; } })();   // (oneplace.js BRIX512, as interiors.js)
 const outsideView = (kind) => ({ tile: kind });   // (interiors.js outsideView: the house's five views are tiles of windowviews.js's atlas)
 
 export const HOUSE161 = (() => {
-  const SH = 2.4, HX0 = -13.5, HX1 = 7.9, HZ0 = -3.5, HZ1 = 13.9, OHZ1 = 11.5, DZ = 3.5 + SH, t = 0.4;
+  const SH = 2.4, HX0 = -13.5, HX1 = 9.5, HZ0 = -3.5, HZ1 = 13.9, OHZ1 = 11.5, DZ = 3.5 + SH, t = 0.4;
   return { SH, HX0, HX1, HZ0, HZ1, OHZ1, DZ, W: HX1 - HX0, D: HZ1 - HZ0,
     eastDiv: 3.2,   // (the hall | family room wall's east part, from here to the east rim: the doorway is 0.2…3.2)
-    hearth: { x: 6.2, w: 2.1 },
+    hearth: { x: 7.0, w: 2.1 },
     spots: { tube: { x: 0.05, z: 11.05 + SH } },   // (story/kit2.js: in Twinsen's coat on the stand by the front door)
     // the far walls' timber posts: at each end and where the long inside walls meet them
     postsAt: (L) => L > 20 ? [0.48, L - 0.48, -4.5 - HX0 + t] : [0.48, L - 0.48, HZ1 + t - 0.01 - DZ] };
@@ -69,7 +79,7 @@ export function buildHouse161(scene, physics) {
   // Twelve years on (HOUSE-LBA2): a kitchen corner in the living room; Arthur's room has its own door to the hall
   // too; the reading room's bookcases and Zoé's work corner are in the bedroom.
   const W = 9, D = 7, H = 3.0;
-  const { HX0, HX1, HZ0, HZ1 } = HOUSE161; // the whole house (ROOMS-161g: 21.4 × 17.4 m; it was x −13.5…4.5, z −3.5…11.5)
+  const { HX0, HX1, HZ0, HZ1 } = HOUSE161; // the whole house (ROOMS-161g: 23.0 × 17.4 m; it was x −13.5…4.5, z −3.5…11.5)
   R.view = 10.8;
   R.follow = 0.8; // (a big house: the camera keeps Twinsen in the middle)
   const doorX = 1.2; // the front door, in the hall's south wall
@@ -635,14 +645,14 @@ function dressHouse161(B, R) {
     }), 0.9, { transparent: true }), x + wu / 2 + 0.006, 1.52, z0 + du / 2, Math.PI / 2);
   }
   // ---- before the hearth: the rug, two armchairs turned to the fire, a footstool, the floor lamp
-  k.at(6.15, 0, -1.35, 0, () => P.rug(k, 2.8, 2.0, ['#a8382a', '#2a4a7a', '#e0b050', '#f0e0b8', '#3a1a12'], 6));
-  B.put(4.95, -1.25, Math.atan2(1.25, -1.65), P.armchair, {});
-  B.put(7.3, -1.05, Math.atan2(-1.1, -1.85), P.armchair, { fabric: '#c8452f' });
-  B.put(6.15, -1.6, 0, (kk) => { kk.add(rbox(0.6, 0.26, 0.42, 0.08), MAT.cloth('#2f6f78', '#24585f'), 0, 0.28, 0); for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) kk.add(cyl(0.025, 0.02, 0.16, 6), dark, sx * 0.24, 0.08, sz * 0.16); return { hw: 0.3, hd: 0.21, top: 0.42 }; });
-  B.put(7.55, 0.05, 0, P.floorLamp, {});
-  B.light('#ffcf90', 3, 5, 7.55, 1.5, 0.05);
+  k.at(6.95, 0, -1.35, 0, () => P.rug(k, 2.8, 2.0, ['#a8382a', '#2a4a7a', '#e0b050', '#f0e0b8', '#3a1a12'], 6));
+  B.put(5.75, -1.25, Math.atan2(1.25, -1.65), P.armchair, {});
+  B.put(8.1, -1.05, Math.atan2(-1.1, -1.85), P.armchair, { fabric: '#c8452f' });
+  B.put(6.95, -1.6, 0, (kk) => { kk.add(rbox(0.6, 0.26, 0.42, 0.08), MAT.cloth('#2f6f78', '#24585f'), 0, 0.28, 0); for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) kk.add(cyl(0.025, 0.02, 0.16, 6), dark, sx * 0.24, 0.08, sz * 0.16); return { hw: 0.3, hd: 0.21, top: 0.42 }; });
+  B.put(8.75, 0.05, 0, P.floorLamp, {});
+  B.light('#ffcf90', 3, 5, 8.75, 1.5, 0.05);
   // ---- by the hall's wall: the round table, two chairs, a game of draughts left mid-game, a bowl of fruit
-  { const tx = 6.0, tz = 3.1;
+  { const tx = 6.9, tz = 3.1;
     B.put(tx, tz, 0, P.table, { w: 1.1, d: 1.1, round: true }, { noStand: true, seeThrough: true });
     B.put(tx - 0.85, tz, Math.PI / 2, P.chair, { cushion: '#3b6fc4' }, { noStand: true, seeThrough: true });
     B.put(tx + 0.85, tz + 0.1, -Math.PI / 2 - 0.2, P.chair, { cushion: '#e9c46a' }, { noStand: true, seeThrough: true });
@@ -652,17 +662,17 @@ function dressHouse161(B, R) {
     k.add(lathe([[0.001, 0], [0.12, 0], [0.14, 0.05], [0.15, 0.07], [0.001, 0.05]], 14), MAT.flat('#f2ead6', 0.3), tx + 0.3, 0.78, tz - 0.25);
     for (let i = 0; i < 3; i++) k.add(sphere(0.045, 8, 6), MAT.flat(['#e03a3a', '#e8c040', '#7ab040'][i], 0.4), tx + 0.3 + Math.cos(i * 2.1) * 0.05, 0.85, tz - 0.25 + Math.sin(i * 2.1) * 0.05);
   }
-  B.light('#ffd6a0', 4, 7, 6.0, 2.3, 2.2);
+  B.light('#ffd6a0', 4, 7, 6.9, 2.3, 2.2);
   // ---- the hall's east part: the boot bench along the wall, three pairs of boots, the umbrella stand, a runner, a plant
-  { const bx = 5.55, bz = DZ + 0.36;
+  { const bx = 6.2, bz = DZ + 0.36;
     B.put(bx, bz, 0, (kk) => P.bench(kk, { w: 1.7, pal: 'dark' }));
     k.at(bx - 0.4, 0.47, bz, 0.2, () => { k.add(rbox(0.36, 0.05, 0.26, 0.02), MAT.cloth('#c8452f', '#a03826'), 0, 0.025, 0); k.add(rbox(0.32, 0.04, 0.22, 0.02), MAT.cloth('#e9c46a', '#c8a050'), 0.02, 0.07, 0, 0.2); });   // (a folded scarf, a cap)
     const boot = (x, z, s, c) => { const m = MAT.paint(c, 0.6); k.at(x, 0, z, 0.08, () => { k.add(rbox(0.11 * s, 0.05, 0.27 * s, 0.02), MAT.flat('#2a2018', 0.8), 0, 0.025, 0.02 * s); k.add(cyl(0.055 * s, 0.06 * s, 0.26 * s, 10), m, 0, 0.05 + 0.13 * s, -0.04 * s); k.add(rbox(0.1 * s, 0.07 * s, 0.14 * s, 0.03), m, 0, 0.08, 0.06 * s); }); };
-    for (const [x0, s, c] of [[4.95, 1.12, '#5a3a22'], [5.5, 0.98, '#8a3a2a'], [6.0, 0.95, '#2f5a8a']]) for (const d of [-0.07, 0.07]) boot(x0 + d * s, bz + 0.5, s, c);   // (Twinsen's, Zoé's, Arthur's: nearly hers)
+    for (const [x0, s, c] of [[5.6, 1.12, '#5a3a22'], [6.15, 0.98, '#8a3a2a'], [6.65, 0.95, '#2f5a8a']]) for (const d of [-0.07, 0.07]) boot(x0 + d * s, bz + 0.5, s, c);   // (Twinsen's, Zoé's, Arthur's: nearly hers)
     k.at(HX1 - 0.4, 0, DZ + 0.45, 0, () => { k.add(cyl(0.14, 0.12, 0.5, 14, true), MAT.paint('#3a6fb0', 0.5), 0, 0.25, 0); k.add(cyl(0.12, 0.12, 0.02, 14), MAT.paint('#3a6fb0', 0.5), 0, 0.01, 0); for (const [dx, dz, c] of [[-0.04, 0.02, '#2a2420'], [0.05, -0.03, '#c8452f']]) { k.add(cyl(0.012, 0.012, 0.85, 6), MAT.flat('#2a2420', 0.5), dx, 0.45, dz, 0, { rz: dx * 0.6 }); k.add(lathe([[0.001, 0], [0.06, 0.02], [0.03, 0.32], [0.001, 0.34]], 8), MAT.cloth(c, c), dx, 0.42, dz); } });
     B.ccol(HX1 - 0.4, DZ + 0.45, 0.15, 0.9, { noStand: true });
   }
-  k.at(5.7, 0, 11.1, Math.PI / 2, () => P.rug(k, 3.4, 1.1, ['#2a4a7a', '#a8382a', '#e9c46a', '#f2ead6', '#1a2a3a'], 8));
+  k.at(6.5, 0, 11.1, Math.PI / 2, () => P.rug(k, 4.4, 1.1, ['#2a4a7a', '#a8382a', '#e9c46a', '#f2ead6', '#1a2a3a'], 8));
   k.at(HX1 - 0.5, 0, HOUSE161.HZ1 - 0.5, 0, () => P.pottedPlant(k, { s: 1.0 })); B.ccol(HX1 - 0.5, HOUSE161.HZ1 - 0.5, 0.24, 0.9, { noStand: true });
   B.light('#ffe0b0', 3.5, 7, 5.8, 2.3, 10.4);
   // ---- the parents' bedroom's south part: their wardrobe on the west wall, Zoé's mending chair, its basket, a rug
