@@ -92,6 +92,7 @@ export class Life165 extends ChapterBase {
   recast() {
     const g = this.game;
     if (!this.on || !g.npcs) return;
+    this.giveBack();   // (any way out of the room — a trapdoor to the next room, a load, a fall — gives them back first)
     if (Object.keys(PEOPLE).some((id) => !g.npcs.some((n) => n.def.id === id) && (PEOPLE[id].kind === 'own' || g.npcs.some((n) => n.def.id === PEOPLE[id].of)))) g.addActors?.();
     for (const n of g.npcs) {
       if (!PEOPLE[n.def.id]) continue;

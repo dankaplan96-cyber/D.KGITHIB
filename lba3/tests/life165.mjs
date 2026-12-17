@@ -119,6 +119,9 @@ if (r.room === 'wtent') {
   check('wtent: the primer page reads', r.r === 'used' && r.kind === 'l165' && /^l165_page/.test(r.keys[0] || ''), r);
   r = await ev(() => { const e = game.room.exits.find((x) => !x.room); P.through(e.x, e.z); P.settle(); return { room: game.room?.id ?? 'citadel', tim: !!P.npc('tim')?.present, lulu: !!P.npc('lulu')?.present, twins: !!(P.npc('l165_tim')?.present || P.npc('l165_lulu')?.present) }; });
   check('wtent: out again, Tim and Lulu are back in the street (one person, one place)', r.room === 'citadel' && r.tim && r.lulu && !r.twins, r);
+  // (and out the other way: the trapdoor to the sewers, room to room)
+  r = await ev(() => { LC.enter('wtent', 'citadel'); const R = game.room, t0 = !!P.npc('l165_tim')?.present; R.trap.setOpen(true); const e = R.exits.find((x) => x.room === 'sewer'); if (e) P.through(e.x, e.z); P.settle(); return { t0, room: game.room?.id ?? 'citadel', tim: !!P.npc('tim')?.present, lulu: !!P.npc('lulu')?.present, twins: !!(P.npc('l165_tim')?.present || P.npc('l165_lulu')?.present) }; });
+  check('wtent: down the trapdoor instead, Tim and Lulu are given back too', r.t0 && r.room === 'sewer' && r.tim && r.lulu && !r.twins, r);
 }
 
 // Chez Luc: the bottle cabinet pays 6 kashes once
