@@ -9369,6 +9369,14 @@ Object.assign(STR.he, {
   w_door_c3_core: 'הדלת אל הליבה נשארת סגורה.',
 });
 
+// ---- he/world167t.js
+// Hebrew for ../world167t.js (HE-TEXT, docs/lba-maturity/HE-TEXT.md): same keys, same placeholders. A key missing
+// here shows the English.
+
+Object.assign(STR.he, {
+  w_door_court167: 'המחסן של התלמידים. נעול במנעול תלוי. כתוב בגיר על הדלת: מחזירים לכאן את הכדורים. טלי.',
+});
+
 // ---- he/wswitch.js
 // Hebrew for ../wswitch.js (HE-TEXT, docs/lba-maturity/HE-TEXT.md): same keys, same placeholders.
 

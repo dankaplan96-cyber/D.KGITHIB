@@ -34,6 +34,7 @@ import { MAT, rbox, plane, cyl as pcyl, sphere, torus, canvasTex } from './props
 import { esmerShuttle, SHIP102 } from './shuttle.js';
 import { CP16 } from './ch1416polish.js';
 import { quiet613 } from './doors613.js';   // (DOORS-613: the drawn doors that said nothing get a prompt and a line)
+import { W167T, mesaDrifts167 } from './world167t.js';   // (WORLD-167t: the top's sand; ?world167=old)
 
 
 export const E202 = (() => { try { return new URLSearchParams(globalThis.location?.search || '').get('esmer202') !== 'old'; } catch { return true; } })();   // (approved 29.11: the default; ?esmer202=old)
@@ -187,10 +188,13 @@ export function buildEsmerPlaces(C) {
       col({ type: 'cyl', x: px, z: pz, r: 0.28, top: y + 1.1, noStand: true });
     }
     // twelve years of sand: drifts on the old concrete, in the corners and against the lean-to, and in the lid
+    // (WORLD-167t: the five flat discs, hard-edged, one over the rim, now low drifts that run out to nothing, against what
+    //  holds sand up here: world167t.js mesaDrifts167; ?world167=old as below)
+    if (W167T) mesaDrifts167(B, M.sand, cx, cz, y, L.y, EB.family);
     const sandG = new THREE.SphereGeometry(1, 14, 7);
-    for (const [dx, dz, sx, sz, sy] of [[-6.0, 6.0, 1.8, 1.4, 0.32], [6.2, -5.6, 1.4, 1.9, 0.28], [-2.4, -6.7, 2.4, 0.9, 0.22], [6.6, 6.4, 1.2, 1.2, 0.26], [-6.6, -2.0, 0.9, 2.2, 0.24]])
+    if (!W167T) for (const [dx, dz, sx, sz, sy] of [[-6.0, 6.0, 1.8, 1.4, 0.32], [6.2, -5.6, 1.4, 1.9, 0.28], [-2.4, -6.7, 2.4, 0.9, 0.22], [6.6, 6.4, 1.2, 1.2, 0.26], [-6.6, -2.0, 0.9, 2.2, 0.24]])
       B.add(sandG, M.sand, cx + dx, y - 0.05, cz + dz, 0, 0.3, 0, sx, sy, sz);
-    for (const [dx, dz, sx, sz] of [[-2.3, -2.3, 0.9, 0.8], [2.3, 2.2, 0.8, 1.0]]) B.add(sandG, M.sand, cx + dx, L.y - 0.04, cz + dz, 0, 0.5, 0, sx, 0.2, sz);
+    if (!W167T) for (const [dx, dz, sx, sz] of [[-2.3, -2.3, 0.9, 0.8], [2.3, 2.2, 0.8, 1.0]]) B.add(sandG, M.sand, cx + dx, L.y - 0.04, cz + dz, 0, 0.5, 0, sx, 0.2, sz);
     out.pad = W(cx, cz); out.padY = y;
   }
 

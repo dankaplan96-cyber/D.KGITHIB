@@ -7,6 +7,7 @@
 // textures with world-scaled UVs, sculpted geometry for organic shapes,
 // instancing/merging for repeated parts, a collider for every solid thing.
 import { CP2 } from './citadelpolish2.js';
+import { W167T, pipeCrossing167 } from './world167t.js';   // (WORLD-167t: the main's crossing of the depot's east fence; ?world167=old)
 import { CITPOLISH4 } from './citpolish4.js';   // (CITADEL-POLISH-4: the main's trestle by the depot's east gate stands clear of its open leaf)   // (CITADEL-POLISH-2: the barge's crate on its deck, the mooring bitt clear of the pier's crate)
 import * as THREE from 'three';
 import { mendNormals } from '../engine/degenerate.js';
@@ -3101,6 +3102,9 @@ function buildPipeline(W, root, r) {
   const segDist = (px, pz, [ax, az, bx, bz]) => { const dx = bx - ax, dz = bz - az, k = Math.max(0, Math.min(1, ((px - ax) * dx + (pz - az) * dz) / (dx * dx + dz * dz))); return Math.hypot(px - ax - dx * k, pz - az - dz * k); };
   const legBlocked = CITPOLISH4 ? (x, z) => leaves.some((l) => segDist(x, z, l) < 1.3) : null;
   pipeVolumes(W, drawPipe(W, B, prof, { avoid, legBlocked, camFrames: onProm }).pts, 0.3);
+  // (WORLD-167t: where the main crosses the depot's east fence, 0.5 m over its rail with nothing under it, a framed
+  //  crossing in the fence's line carries it: world167t.js; ?world167=old none)
+  if (W167T) { const i = nearestSample(prof, D.x1, -71.4); pipeCrossing167(B, D.x1, prof.zs[i], prof.y[i], 0.3, { H: W.H, tealM, brassM }); }
   const valves = [];
   // depot: a bypass loop hanging under the main, valve in the middle
   {
