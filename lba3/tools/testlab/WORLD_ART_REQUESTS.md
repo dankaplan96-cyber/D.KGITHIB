@@ -8066,3 +8066,25 @@ Everything ORDER-161 asked for is built and pushed to `local/order-161`. One swi
 - **Separate branches:**
   - `local/pic-165`: PIC-165, Celebration pictures.
   - `local/celeb-166`: Celebration closer to LBA2 (the owner's request; based on ccr-c1c2c4b9-dep6ed; `?celeb166=old`; doc `docs/lba-maturity/CELEB-166.md`). A second pass is in progress.
+## 17.12: ORDER-163 phase 1 done (TEMPLE-163, "the last tour")
+- **Branch:** `local/order-163`, based on ccr-c1c2c4b9-dep6ed after the ROOMS-161 merge.
+- **Done:** stations alef to zayin and the save contract (section 4), plus one fix round. One switch, `?temple163=old`. Docs: `docs/lba-maturity/TEMPLE-163.md` (Hebrew, with "תיקונים אחרי שלב 1"). Pictures: `captures/temple-163/` and `fixes/`.
+- **Short tests:**
+  - module-parse PASS; dialogue-check PASS.
+  - temple163-cart 14/14; temple163-ways 12/12; temple163-guard 11/11.
+  - The tests play each station with normal keys from saves: before the seals, between c4_carving and c4_done inside the Temple, and after c4_done.
+  - Frame time not measured.
+  - Note: in a CRLF checkout, dialogue-check's Hebrew packing step fails even with no change (`he/answer.js: only Object.assign...`). It was run on LF copies.
+- **Decisions the brief left open:**
+  - The chapter-4 hall's two crystal mites moved to the catacombs, because fighting by the platform blocked boarding the cart.
+  - The cart's loop is a balloon that brings it back to the split in about 5 s. The cart bed on row 12 is widened (temple161plan.js).
+  - One latch, no decoy rings. The lens (tool id `rlens`, since `lens` is the quay's) helps but is never required.
+  - In an old save after c4_done, the lens stays on its stand to be collected on a return visit (brief section 4). A test checks it can be reached.
+  - The chapter-4 tip `sp_c4_toast_mites` (spells613.js) now waits for the catacombs during the tour.
+  - The guardian is 1.5x bigger, with the same mesh count, triangles and materials and no bones.
+- **For your LIFE-165 "Box Thirty-One":** it clashes with the tour in three places (written up in TEMPLE-163.md and LIFE-165.md):
+  - the old tour cart is the main path's cart;
+  - a ball-thrown switch is the main path's lesson, so use a lever in buhall;
+  - the tipped cart must stay off the tour's line.
+- **Voices:** Odo's, Ilka's and Twinsen's new lines are not dubbed yet, as the order says. Odo's corner line `bu_od_sweep` is on `local/park-170`.
+- **Phase 2:** not started. It waits for your word.
