@@ -3,7 +3,7 @@
 import { STR } from '../../i18n.js';
 
 Object.assign(STR.he, {
-  n_cs_teacher: 'המורה', n_cs_pim: 'פים', n_cs_rosa: 'רוזה', n_cs_teo: 'טאו', n_cs_mina: 'מינה',
+  n_cs_teacher: 'המורה', n_cs_pim: 'ג׳סה', n_cs_rosa: 'רוזה', n_cs_teo: 'טאו', n_cs_mina: 'מינה',
 
   rs_cs_teacher_dry: 'אין מים בבאר, אז התרגילים היום הם על מים. בחיסור הם ממש טובים.',
   rs_cs_teacher_home: 'כולם בבית. ספרתי. פעמיים.',
