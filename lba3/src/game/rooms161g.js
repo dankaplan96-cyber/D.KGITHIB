@@ -140,10 +140,28 @@ export function buildHouse161(scene, physics) {
     x.fillStyle = s; x.fillRect(0, 0, w, h);
   }));
   const sunM = (soft, opacity) => M('doorSun' + soft + opacity, () => new THREE.MeshBasicMaterial({ map: sunTex(soft), transparent: true, opacity, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
-  k.add(plane(1.25, 4.0), sunM(0.18, 0.8), doorX, 0.03, HZ1 - 1.95, 0, { rx: -Math.PI / 2 });          // on the floor (over the rug), far into the hall
-  k.add(plane(1.4, 0.5), sunM(0.12, 0.8), doorX, 0.06, HZ1 + 0.2, 0, { rx: -Math.PI / 2 });           // the threshold
-  k.add(plane(1.6, 0.6), sunM(0.12, 0.85), doorX, 0.0, HZ1 + 0.68, 0, { rx: -Math.PI / 2 });            // the step outside
-  k.add(plane(1.3, 1.5), sunM(0.25, 0.45), doorX, 0.75, HZ1 + 0.22);                                    // daylight in the doorway
+  // (FIXES-1712c: the long soft patch read as a blob of light from above. Now the doorway's own shape: the late sun
+  //  from the south-west throws the opening's bright parallelogram in over the threshold and the rug, straight-edged,
+  //  a little fainter toward its far end; the jambs' two shadows bound it)
+  const doorSun = M('doorSunShape', () => {
+    const t = canvasTex(64, 192, (x, w, h) => {
+      const g = x.createLinearGradient(0, 0, 0, h);
+      g.addColorStop(0, 'rgba(255,240,206,1)'); g.addColorStop(0.5, 'rgba(255,232,184,0.78)'); g.addColorStop(1, 'rgba(255,226,170,0.3)');   // (the canvas's top: the door's end)
+      x.fillStyle = g; x.fillRect(0, 0, w, h);
+      // (its long sides a little soft, as the sun's edge is: 5 px of 64 fade to nothing)
+      x.globalCompositeOperation = 'destination-out';
+      for (const s of [0, 1]) { const e = x.createLinearGradient(s ? w : 0, 0, s ? w - 6 : 6, 0); e.addColorStop(0, 'rgba(0,0,0,1)'); e.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = e; x.fillRect(s ? w - 6 : 0, 0, 6, h); }
+    });
+    return new THREE.MeshBasicMaterial({ map: t, transparent: true, opacity: 0.6, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false });
+  });
+  { const hw = 0.62, L = 2.3, sh = 0.6, z0 = HZ1 - 0.02, g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute([-hw, 0, 0, hw, 0, 0, hw + sh, 0, -L, -hw + sh, 0, -L], 3));
+    g.setAttribute('normal', new THREE.Float32BufferAttribute([0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0], 3));
+    g.setAttribute('uv', new THREE.Float32BufferAttribute([0, 1, 1, 1, 1, 0, 0, 0], 2)); g.setIndex([0, 1, 2, 0, 2, 3]); g.userData.keepUV = true;
+    k.add(g, doorSun, doorX, 0.03, z0); }
+  k.add(plane(1.3, 0.5), sunM(0.1, 0.7), doorX, 0.06, HZ1 + 0.2, 0, { rx: -Math.PI / 2 });           // the threshold
+  k.add(plane(1.5, 0.6), sunM(0.1, 0.75), doorX, 0.0, HZ1 + 0.68, 0, { rx: -Math.PI / 2 });            // the step outside
+  k.add(plane(1.3, 1.5), sunM(0.25, 0.3), doorX, 0.75, HZ1 + 0.22);                                     // daylight in the doorway
   // (LIGHTING-SPEC ?light=new: the room no longer takes the island's full sun as if it had no roof; its daylight comes in
   //  at the windows: a soft square of it on the floor before each one, the north row's and the west row's)
   if (LS.on) lightPools(B0.group, [[0.6, HZ0], [2.8, HZ0], [-10.8, HZ0]].map(([x, z]) => ({ x: x + 0.35, z: z + 1.05, w: 1.25, d: 1.35, rect: true, col: '#ffe6c0', k: 0.3 }))
@@ -464,18 +482,21 @@ function buildHouseWings161(B0, S, R, { HX0, HX1, HZ0, HZ1, LX, BZ, doorX }) {
   {
     const X0 = -8.8, X1 = LX, Z0 = 8.6, ZS = HZ1 - 0.2, DL = -5.525, DR = -4.675;
     const woodD = MAT.wood('dark'), paperM = MAT.paper('#4f6b6b', '#9cc4bc', 'diamond');
-    const div = (x0, z0, x1, z1, doors = []) => B.partition(x0, z0, x1, z1, { h: 1.15, body: paperM, cap: woodD, rail: woodD, low: MAT.wainscot('honey'), dado: 0.9, doors });
+    // (FIXES-1712c: its walls cut to a rim like the house's near rims, 0.5 m of panelling under the dark cap, its tiles and
+    //  its door leaf with them: at 1.15 m they hid him in Arthur's room north and west of it. The house's own dividers stay)
+    const BH = 0.5;
+    const div = (x0, z0, x1, z1, doors = []) => B.partition(x0, z0, x1, z1, { h: BH, body: MAT.wainscot('honey'), cap: woodD, rail: woodD, dado: 0.9, doors });
     div(X0, Z0, X1, Z0, [{ at: DL + 0.425 - X0, w: DR - DL }]);   // the north wall, its doorway at x −5.5 to −4.7
     div(X0, Z0, X0, HZ1);                                          // the west wall
     const tileM = MAT.tiles('#e9e2d2', '#d8cdb6', '#8a7a62', true, 6), white = MAT.flat('#f4f2ec', 0.3), brass = MAT.brass();
     const ix0 = X0 + 0.11, ix1 = X1 - 0.11, iz0 = Z0 + 0.11;
     k.add(plane(ix1 - ix0, ZS - iz0), tileM, (ix0 + ix1) / 2, 0.012, (iz0 + ZS) / 2, 0, { rx: -Math.PI / 2 });
     // (FLICKER-142: 1 cm off the walls, not 2 mm: they flickered with the wallpaper; still behind the wainscot, 2 cm out)
-    k.add(plane(ZS - iz0, 1.15), tileM, ix0 + 0.01, 0.575, (iz0 + ZS) / 2, Math.PI / 2);                     // tiles to the low walls' height
-    k.add(plane(DL - ix0, 1.15), tileM, (ix0 + DL) / 2, 0.575, iz0 + 0.01, 0);
+    k.add(plane(ZS - iz0, BH), tileM, ix0 + 0.01, BH / 2, (iz0 + ZS) / 2, Math.PI / 2);                     // tiles to the rims' height
+    k.add(plane(DL - ix0, BH), tileM, (ix0 + DL) / 2, BH / 2, iz0 + 0.01, 0);
     // the door: a wooden leaf as high as the walls, on a hinge at the doorway's east side, swinging in
     const pivot = new THREE.Group(); pivot.position.set(DR, 0, Z0); B.group.add(pivot);
-    const leafLo = new THREE.Mesh(rbox(DR - DL - 0.04, 1.15, 0.05, 0.01), MAT.planks('honey')); leafLo.position.set(-(DR - DL) / 2, 0.575, 0); pivot.add(leafLo);
+    const leafLo = new THREE.Mesh(rbox(DR - DL - 0.04, BH, 0.05, 0.01), MAT.planks('honey')); leafLo.position.set(-(DR - DL) / 2, BH / 2, 0); pivot.add(leafLo);
     leafLo.castShadow = false; leafLo.receiveShadow = true;   // (it moves: no shadow cache rebuilds)
     // the glass shower in the south-west corner: a tray, two glass sides in a brass frame, the riser up the corner to its head
     { const SW = 1.0, SX = ix0 + SW / 2, SZ = ZS - SW / 2, glass = MAT.glass('#cfeaf2', 0.28), cu = MAT.copper();
@@ -522,6 +543,7 @@ function buildHouseWings161(B0, S, R, { HX0, HX1, HZ0, HZ1, LX, BZ, doorX }) {
     k.add(sphere(0.12, 8, 6), blue, -5.95, 0.47, ZS - 0.25, 0, { sy: 0.5 });
     B.ccol(-5.95, ZS - 0.25, 0.23, 0.5, { noStand: true });
     k.at(-7.35, 0, iz0 + 0.05, 0, () => {
+      for (const s2 of [-1, 1]) { k.add(cyl(0.015, 0.015, 1.0, 8), brass, s2 * 0.35, 0.5, 0.02); k.add(rbox(0.05, 0.02, 0.2, 0.005), brass, s2 * 0.35, 0.01, 0.02); }   // (a brass stand now the wall is low)
       k.add(cyl(0.015, 0.015, 0.7, 8), brass, 0, 0.98, 0.02, 0, { rz: Math.PI / 2 });
       k.add(rbox(0.3, 0.6, 0.03, 0.01), red, -0.16, 0.7, 0.04);
       k.add(rbox(0.28, 0.5, 0.03, 0.01), blue, 0.16, 0.74, 0.04);
@@ -637,12 +659,24 @@ function dressHouse161(B, R) {
     { const lx = HX1 - 0.42, lz = z0 + 0.42;
       for (let r = 0; r < 3; r++) for (let i = 0; i < 4 - r; i++) k.add(cyl(0.075, 0.08, 0.55, 8), MAT.wood(i % 2 ? 'honey' : 'grey'), lx, 0.08 + r * 0.14, lz - 0.24 + (i + r / 2) * 0.16, 0, { rx: Math.PI / 2 });
       B.col(lx, lz, 0.3, 0.36, 0.5, { noStand: true }); }
-    // Arthur's heights chalked on the breast's side by the firewood, a line each birthday from six to twelve (twelve
-    // years on: the last, 1.74 m, nearly his mother's)
-    k.add(plane(0.3, 0.8), MAT.map(canvasTex(48, 128, (c, W2, H2) => {
-      c.clearRect(0, 0, W2, H2); c.strokeStyle = 'rgba(246,238,218,0.95)'; c.fillStyle = 'rgba(246,238,218,0.95)'; c.lineWidth = 4; c.font = 'bold 12px sans-serif';
-      [[6, 1.16], [7, 1.24], [8, 1.32], [9, 1.4], [10, 1.5], [11, 1.62], [12, 1.74]].forEach(([n, y]) => { const py = H2 - (y - 1.12) / 0.8 * H2; c.beginPath(); c.moveTo(3, py); c.lineTo(24, py); c.stroke(); c.fillText(String(n), 28, py + 4); });
-    }), 0.9, { transparent: true }), x + wu / 2 + 0.006, 1.52, z0 + du / 2, Math.PI / 2);
+    // Arthur's heights on a painted measuring board on the wall between the breast and the firewood, facing the room
+    // (FIXES-1712c: they were chalk on the breast's narrow side, too small at play distance): a line each birthday from
+    // six to twelve with his age by it, ARTHUR at the top (twelve years on: the last, 1.74 m, nearly his mother's)
+    { const bx = x + wu / 2 + 0.5, bw = 0.56, y0 = 0.86, y1 = 2.0, PX = 140;
+      const tex = canvasTex(Math.round(bw * PX), Math.round((y1 - y0) * PX), (c, W2, H2) => {
+        c.fillStyle = '#efe4c8'; c.fillRect(0, 0, W2, H2);
+        for (let i = 0; i < 40; i++) { c.fillStyle = `rgba(150,110,60,${0.04 + (i % 4) * 0.015})`; c.fillRect(0, (i * 37) % H2, W2, 1 + (i % 3)); }   // (the grain)
+        c.strokeStyle = '#7a5a34'; c.lineWidth = 3; c.strokeRect(1.5, 1.5, W2 - 3, H2 - 3);
+        for (let y = 0.9; y < y1; y += 0.1) { const py = H2 - (y - y0) * PX; c.fillStyle = '#9a7a52'; c.fillRect(0, py - 1, 9, 2); }   // (the decimetres)
+        c.fillStyle = '#2f5aa8'; c.font = 'bold 15px sans-serif'; c.textAlign = 'center'; c.fillText('ARTHUR', W2 / 2, 19);
+        [[6, 1.16, '#c8452f'], [7, 1.24, '#2f5aa8'], [8, 1.32, '#3a8a4a'], [9, 1.4, '#c8452f'], [10, 1.5, '#2f5aa8'], [11, 1.62, '#3a8a4a'], [12, 1.74, '#c8452f']].forEach(([n, y, cl], i) => {
+          const py = H2 - (y - y0) * PX; c.strokeStyle = cl; c.lineWidth = 5; c.beginPath(); c.moveTo(10, py); c.lineTo(i % 2 ? W2 - 30 : W2 - 10, py); c.stroke();
+          c.fillStyle = cl; c.font = 'bold 22px sans-serif'; c.textAlign = i % 2 ? 'right' : 'left'; c.fillText(String(n), i % 2 ? W2 - 4 : 14, py - 4);
+        });
+      });
+      k.add(rbox(bw + 0.05, y1 - y0 + 0.05, 0.03, 0.01), dark, bx, (y0 + y1) / 2, z0 + 0.06);   // (out past the dado rail)
+      k.add(plane(bw, y1 - y0), MAT.map(tex, 0.85), bx, (y0 + y1) / 2, z0 + 0.078);
+    }
   }
   // ---- before the hearth: the rug, two armchairs turned to the fire, a footstool, the floor lamp
   k.at(6.95, 0, -1.35, 0, () => P.rug(k, 2.8, 2.0, ['#a8382a', '#2a4a7a', '#e0b050', '#f0e0b8', '#3a1a12'], 6));
@@ -722,6 +756,70 @@ export const CAVE161 = (() => {
     spots: { cave: { ...L(16.2, 20.6), y: TY } } };   // (story/temple613.js: the hollow of shell dust, room frame)
 })();
 
+// FIXES-1712c (the reviews: the floor dark and blotched, pentagon seams like dirt smears; the low rock between the halls
+// a dark band from above): the cave's own floor (the shaft's texture stays the old cave's) and the masses' rock tops,
+// our own drawing: worn grey-buff rock in broad slabs with fine seams, lit grit; broken slabs of fallen rock, lit on
+// their upper edges, in grit
+const caveFloor161 = () => M('tc161_floor', () => {
+  let seed = 11; const r = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  const t = canvasTex(512, 512, (x, W, H) => {
+    x.fillStyle = '#958c84'; x.fillRect(0, 0, W, H);
+    const wrap = (f) => { for (const ox of [-W, 0, W]) for (const oy of [-H, 0, H]) { x.save(); x.translate(ox, oy); f(); x.restore(); } };
+    for (let i = 0; i < 40; i++) {   // (broad tones, soft: no blotches)
+      const px = r() * W, py = r() * H, rr = 60 + r() * 110, c = r() < 0.5 ? 'rgba(70,62,58,0.10)' : 'rgba(205,196,184,0.10)';
+      wrap(() => { const g = x.createRadialGradient(px, py, 0, px, py, rr); g.addColorStop(0, c); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(px - rr, py - rr, rr * 2, rr * 2); });
+    }
+    for (let i = 0; i < 26; i++) {   // (slabs: a fine dark seam, the lit lip on its upper side)
+      const px = r() * W, py = r() * H, n = 6 + Math.floor(r() * 3), rad = 34 + r() * 46, pts = [];
+      for (let j = 0; j < n; j++) { const a = (j / n) * Math.PI * 2 + r() * 0.3, rr = rad * (0.75 + r() * 0.3); pts.push([px + Math.cos(a) * rr, py + Math.sin(a) * rr * 0.85]); }
+      const tone = r() < 0.5 ? 'rgba(255,248,236,0.06)' : 'rgba(40,34,30,0.06)';
+      wrap(() => {
+        x.beginPath(); pts.forEach(([u, v], q) => (q ? x.lineTo(u, v) : x.moveTo(u, v))); x.closePath();
+        x.fillStyle = tone; x.fill(); x.strokeStyle = 'rgba(48,40,36,0.32)'; x.lineWidth = 1.3; x.stroke();
+        x.beginPath(); pts.slice(Math.floor(n / 2)).forEach(([u, v], q) => (q ? x.lineTo(u, v - 1.6) : x.moveTo(u, v - 1.6))); x.strokeStyle = 'rgba(240,230,214,0.22)'; x.lineWidth = 1.2; x.stroke();
+      });
+    }
+    for (let i = 0; i < 3200; i++) { x.fillStyle = r() < 0.55 ? 'rgba(236,228,214,0.16)' : 'rgba(40,34,30,0.2)'; const s = 1 + r() * 2; x.fillRect(r() * W, r() * H, s, s); }
+  });
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  const m = new THREE.MeshStandardMaterial({ map: t, color: '#f4f1ec', vertexColors: true, flatShading: true, roughness: 0.93 }); m.userData.tile = 4.5; m.userData.rockSet = true; return m;
+});
+const caveTop161 = () => M('tc161_rocktop', () => {
+  let seed = 29; const r = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  const t = canvasTex(256, 256, (x, S) => {
+    x.fillStyle = '#69645f'; x.fillRect(0, 0, S, S);
+    for (let n = 0; n < 900; n++) { const c = 56 + r() * 44; x.fillStyle = `rgba(${c + 6},${c + 2},${c},0.55)`; x.fillRect(r() * S, r() * S, 2 + r() * 3, 2 + r() * 2); }
+    const tones = [[124, 118, 112], [104, 100, 98], [138, 128, 114], [92, 90, 92], [116, 108, 100]];
+    for (let n = 0; n < 22; n++) {
+      const px = r() * S, py = r() * S, w = 34 + r() * 46, h = 22 + r() * 28, a = (r() - 0.5) * 1.4, tn = tones[(r() * tones.length) | 0], k = 0.85 + r() * 0.3, pts = [];
+      for (const u of [[-1, -1], [0.1, -1.1], [1, -0.9], [1.05, 1], [-0.2, 1.05], [-1, 0.8]]) pts.push([u[0] * w / 2 * (0.85 + r() * 0.2), u[1] * h / 2 * (0.85 + r() * 0.2)]);
+      for (const ox of [-S, 0, S]) for (const oy of [-S, 0, S]) {
+        if (px + ox < -40 || px + ox > S + 40 || py + oy < -40 || py + oy > S + 40) continue;
+        x.save(); x.translate(px + ox, py + oy); x.rotate(a);
+        const path = () => { x.beginPath(); pts.forEach(([u, v], q) => (q ? x.lineTo(u, v) : x.moveTo(u, v))); x.closePath(); };
+        x.fillStyle = 'rgba(16,14,14,0.35)'; x.save(); x.translate(3, 3); path(); x.fill(); x.restore();
+        x.fillStyle = `rgb(${tn[0] * k | 0},${tn[1] * k | 0},${tn[2] * k | 0})`; path(); x.fill();
+        x.strokeStyle = 'rgba(232,226,214,0.4)'; x.lineWidth = 2; x.beginPath(); x.moveTo(pts[5][0], pts[5][1]); x.lineTo(pts[0][0], pts[0][1]); x.lineTo(pts[1][0], pts[1][1]); x.lineTo(pts[2][0], pts[2][1]); x.stroke();
+        x.strokeStyle = 'rgba(20,18,18,0.6)'; x.beginPath(); x.moveTo(pts[2][0], pts[2][1]); x.lineTo(pts[3][0], pts[3][1]); x.lineTo(pts[4][0], pts[4][1]); x.stroke();
+        x.restore();
+      }
+    }
+  });
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  const m = new THREE.MeshStandardMaterial({ map: t, color: '#ffffff', vertexColors: true, roughness: 0.95 }); m.userData.tile = 4.2; m.userData.rockSet = true; return m;
+});
+// the hollow of shell dust (FIXES-1712c: the story's pale heap lay on the bare floor as a disc): the hollow scooped in
+// the floor round it, a low rim of sand and grit thrown up round the heap, shell crumbs on it
+const sand161 = () => M('tc161_sand', () => {
+  let seed = 5; const r = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  const t = canvasTex(128, 128, (x, W, H) => {
+    x.fillStyle = '#a2937e'; x.fillRect(0, 0, W, H);
+    for (let i = 0; i < 1600; i++) { const c = r(); x.fillStyle = c < 0.45 ? 'rgba(80,68,56,0.45)' : c < 0.85 ? 'rgba(232,222,204,0.35)' : 'rgba(150,190,206,0.5)'; x.fillRect(r() * W, r() * H, 1 + r() * 1.5, 1 + r() * 1.5); }
+  });
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  const m = new THREE.MeshStandardMaterial({ map: t, roughness: 1, side: THREE.DoubleSide }); m.userData.tile = 0.9; return m;
+});
+
 // a builder drawing in another frame of the same room (its kit's batches, its group, its physics)
 function framed(B, dx, dz, name) {
   const S = Object.create(B);
@@ -737,7 +835,7 @@ export function buildTraluCave161(scene, physics) {
   const R = B0.room, B = framed(B0, -OX, -OZ, 'tralucave161'), k = B.k;
   R.view = 12.5; R.follow = 0.65; R.music = 'cave';
   R.indoor = { sunDir: [0.42, 0.78, 0.46], sun: 0.6, hemi: 0.85 };
-  const block = blockM(), cap = capM(), crock = caveRock(), cfloor = caveFloor(), rail = rustM();
+  const block = blockM(), cap = capM(), crock = caveRock(), cfloor = caveFloor161(), rail = rustM(), ctop = caveTop161();
   R.bounds = Object.values(FL).map((r) => ({ x0: B.cx + r.x0, x1: B.cx + r.x1, z0: B.cz + r.z0, z1: B.cz + r.z1 }));
   const box = (x0, y0, z0, x1, y1, z1, m = crock) => k.add(new THREE.BoxGeometry(x1 - x0, y1 - y0, z1 - z0), m, (x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2);
   const grid = (x0, z0, x1, z1, y, step = 0.75) => { const g = new THREE.PlaneGeometry(x1 - x0, z1 - z0, Math.max(1, Math.round((x1 - x0) / step)), Math.max(1, Math.round((z1 - z0) / step))); g.rotateX(-Math.PI / 2); k.add(g, cfloor, (x0 + x1) / 2, y, (z0 + z1) / 2); };
@@ -806,6 +904,14 @@ export function buildTraluCave161(scene, physics) {
     const s0f = Math.max(s0, -1e9), s1f = s1;
     if (back) strip(s0f, at - T, s1f, at + 0.3, y0 + top); else strip(at - T, s0f, at + 0.3, s1f, y0 + top);
   }
+  // (FIXES-1712c: the tall walls' free ends, where the cut-away stops them (the hall's north wall over the drop, the
+  //  east hall's north wall, the cell's west wall, the pocket's west wall), were the body's flat cut: each ends in a
+  //  broken face of rock now, from the section up to its crest, a little proud of the wall's face)
+  const endOut = (seed) => (s, y) => 0.1 + 0.55 * fbm(s * 0.9, y * 0.7, seed) + 0.25 * smoothstep(1.5, H, y) * fbm(s * 0.5, y * 0.3, seed + 4);
+  for (const [kind, at, s1, top, seed] of [['back', 6.2, 19.8 + T, H, 11], ['back', 1.0, 55.9 + T, H, 19], ['left', 0.3, 38.8 + T, H, 35], ['left', 26.0, 45.3 + T, H, 46]]) {
+    const to = kind === 'back' ? (s, y, d) => [s1 + d, y, s] : (s, y, d) => [s, y, s1 + d];
+    face({ s0: at - T - 0.05, s1: at + 1.0, y0: -0.8, y1: top - 0.2, ds: 0.45, dy: 0.5, lip: 0.3, out: endOut(seed + 90), top: crest(seed + 90), to, facing: kind === 'back' ? [1, 0] : [0, 1], seed: seed + 90 });
+  }
   // the hall's east edge over the drop: a rock cliff from the section up to its low rim
   { const at = FL.A.x1 + T, ledge = (seed) => (s, y) => (0.07 + 0.34 * fbm(s * 0.7, y * 0.9, seed)) * (1 - 0.86 * smoothstep(TY - 0.4, TY, y));
     const [f] = rockFace({ s0: FL.A.z0 - T, s1: FL.A.z1, y0: -0.8, y1: TY, ds: 0.5, dy: 0.45, lip: 0, out: ledge(61), to: (s, y, d) => [at + d, y, s], facing: [1, 0], seed: 61 }); k.add(f, crock);
@@ -821,7 +927,13 @@ export function buildTraluCave161(scene, physics) {
     const g = new THREE.PlaneGeometry(m.x1 - m.x0, m.z1 - m.z0, nx, nz).toNonIndexed(); g.rotateX(-Math.PI / 2);
     const p = g.attributes.position.array;
     for (let i = 0; i < p.length; i += 3) { const x = p[i] + (m.x0 + m.x1) / 2, z = p[i + 2] + (m.z0 + m.z1) / 2, e = Math.min(x - m.x0, m.x1 - x, z - m.z0, m.z1 - z); p[i + 1] = e < 0.05 ? -0.03 : (fbm(x * 0.8, z * 0.8, ms) - 0.35) * 0.3 * smoothstep(0, 0.6, e); }
-    g.computeVertexNormals(); k.add(g, cfloor, (m.x0 + m.x1) / 2, m.top, (m.z0 + m.z1) / 2);   // (the floor's rock, baked dark: the strata texture laid flat read as wood grain)
+    // (FIXES-1712c: its top the fallen rock's own texture, not the floor's baked dark; lit along its edges where it
+    //  breaks off to the floors, a little shade in its middle, the light of the halls' lamps on it as on the floor)
+    { const C2 = new Float32Array(p.length);
+      for (let i = 0; i < p.length; i += 3) { const x = p[i] + (m.x0 + m.x1) / 2, z = p[i + 2] + (m.z0 + m.z1) / 2, e = Math.min(x - m.x0, m.x1 - x, z - m.z0, m.z1 - z);
+        const v = (0.72 + 0.45 * (1 - smoothstep(0.05, 0.7, e))) * (0.9 + 0.2 * vn2(x * 0.7, z * 0.7, ms)); C2[i] = v; C2[i + 1] = v * 0.99; C2[i + 2] = v * 0.97; }
+      g.setAttribute('color', new THREE.BufferAttribute(C2, 3)); }
+    g.computeVertexNormals(); k.add(g, ctop, (m.x0 + m.x1) / 2, m.top, (m.z0 + m.z1) / 2);
     for (let i = 0, n = Math.round((m.x1 - m.x0) * (m.z1 - m.z0) / 2.2); i < n; i++) {
       const x = m.x0 + 0.35 + hash2(i, 1, ms) * (m.x1 - m.x0 - 0.7), z = m.z0 + 0.35 + hash2(i, 2, ms) * (m.z1 - m.z0 - 0.7), s = 0.25 + hash2(i, 3, ms) ** 2 * 0.55;
       k.add(rk(Math.floor(hash2(i, 4, ms) * 30), true), crock, x, m.top - 0.08, z, hash2(i, 5, ms) * 6, { sx: s * (1 + hash2(i, 6, ms)), sy: s * 0.7, sz: s });
@@ -862,6 +974,40 @@ export function buildTraluCave161(scene, physics) {
   for (const [x, sd] of [[D0.x - D0.w / 2 - 0.25, 5], [D0.x + D0.w / 2 + 0.25, 9]]) k.add(rk(sd), crock, x, 0, D0.z + 0.35, sd, { sx: 0.42, sy: 0.9, sz: 0.42 });
   R.exits.push({ ...B.world(D0.x, D0.z - 0.45), r: 0.8, to: 'tralucave-out' });
   R.spawn = { ...B.world(D0.x, D0.z - 1.7), a: Math.PI };
+  // (FIXES-1712c: the way out read as a small brick patch at the cut edge. Now a lit gate in the rim: two dressed
+  //  posts with a lantern each, a thin iron arch over the gap with a third lantern under its crown, and a board on the
+  //  east post, the day's sun over an arrow, put up with the fork's arrow
+  //  since the plateau's door opened. The iron is thin, the board at the post's side: neither hides him on the way out)
+  { const px = D0.w / 2 + 0.42, pz = D0.z + 0.35, ph = 1.45, lampM = MAT.glow('#ffe6b0', '#ffb84a', 1.5), iron = MAT.iron();
+    for (const s of [-1, 1]) {
+      const x = D0.x + s * px;
+      k.add(rbox(0.34, ph, 0.34, 0.03), block, x, ph / 2, pz); k.add(rbox(0.42, 0.08, 0.42, 0.02), cap, x, ph + 0.04, pz);
+      k.add(cyl(0.14, 0.16, 0.06, 8), iron, x, ph + 0.11, pz); k.add(cyl(0.115, 0.115, 0.3, 8), lampM, x, ph + 0.29, pz); k.add(cyl(0.04, 0.16, 0.11, 8), iron, x, ph + 0.495, pz);
+      B.col(x, pz, 0.18, 0.18, ph + 0.4, { noStand: true });
+    }
+    k.at(D0.x, ph + 0.42, pz, 0, () => {
+      k.add(new THREE.TorusGeometry(px, 0.045, 6, 28, Math.PI), iron, 0, 0.12, 0);
+      k.add(cyl(0.01, 0.01, 0.2, 4), iron, 0, px + 0.02, 0); k.add(cyl(0.03, 0.11, 0.07, 8), iron, 0, px - 0.1, 0); k.add(cyl(0.09, 0.09, 0.22, 8), lampM, 0, px - 0.25, 0); k.add(cyl(0.1, 0.08, 0.04, 8), iron, 0, px - 0.38, 0);
+    });
+    const signTex = canvasTex(96, 72, (c, W2, H2) => {
+      c.fillStyle = '#5a4630'; c.fillRect(0, 0, W2, H2); c.fillStyle = '#e9e2cc';
+      c.beginPath(); c.arc(W2 / 2, 22, 11, 0, 7); c.fill();
+      for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; c.fillRect(W2 / 2 + Math.cos(a) * 16 - 2, 22 + Math.sin(a) * 16 - 2, 4, 4); }
+      c.beginPath(); c.moveTo(80, 50); c.lineTo(34, 50); c.lineTo(34, 42); c.lineTo(14, 55); c.lineTo(34, 68); c.lineTo(34, 60); c.lineTo(80, 60); c.closePath(); c.fill();   // (toward the gap's outer side: the plane's left is south)
+    });
+    const sx = D0.x + px + 0.17 + 0.03;   // (on the east post's outer face, the one the room's camera sees; the jamb's rock is on its other side)
+    k.add(rbox(0.04, 0.6, 0.78, 0.015), MAT.wood('grey'), sx, 0.95, pz);
+    k.add(plane(0.72, 0.54), MAT.map(signTex, 0.9), sx + 0.022, 0.95, pz, Math.PI / 2);
+    B.light('#ffd8a0', 2.4, 6, D0.x, ph + 0.5, pz - 0.6);
+  }
+  // the hollow of shell dust on the hall (story/temple613.js draws the heap, its rim and the piece; R.spots161.cave)
+  { const { x, z } = C.L(0, 0), hx = C.spots.cave.x - x, hz = C.spots.cave.z - z;
+    const prof = [[0.56, 0.0], [0.62, 0.045], [0.74, 0.1], [0.86, 0.085], [1.0, 0.04], [1.18, 0.0]];
+    const hAt = (rr) => { for (let i = 1; i < prof.length; i++) if (rr <= prof[i][0]) { const [r0, y0] = prof[i - 1], [r1, y1] = prof[i]; return y0 + (y1 - y0) * (rr - r0) / (r1 - r0); } return 0; };
+    k.add(new THREE.LatheGeometry(prof.map(([r, y]) => new THREE.Vector2(r, y)), 20), sand161(), hx, TY + 0.003, hz);
+    for (let i = 0; i < 14; i++) { const a = hash2(i, 3, 17) * Math.PI * 2, rr = 0.62 + hash2(i, 4, 17) * 0.55, s2 = 0.03 + hash2(i, 5, 17) * 0.04;
+      k.add(new THREE.CircleGeometry(s2, 5, 0, Math.PI * (0.8 + hash2(i, 6, 17) * 0.6)), i % 3 ? MAT.flat('#e6dcc6', 0.7) : MAT.flat('#6aa0c0', 0.4), hx + Math.cos(a) * rr, TY + 0.009 + hAt(rr), hz + Math.sin(a) * rr, a, { rx: -Math.PI / 2 }); }
+  }
 
   // ---------------------------------------------------------------- what is in it
   // the beast's hall: the five rocks, the brood's shells (and the one whole egg), spikes, globe posts by the flight
@@ -981,7 +1127,7 @@ export function buildTraluCave161(scene, physics) {
   // in broad patches, pools of the globes' cold light, the warm post, the pool's glow, the day at the door; the masses'
   // tops dark (thick rock, never a bright shelf)
   const glow = [];
-  for (const [x, z, y] of [[FL.ST.x0 - 0.45, FL.A.z1 - 0.6, TY], [FL.ST.x1 + 0.4, FL.A.z1 - 0.6, TY], [34.6, 26.9, 0], [40.7, 3.7, 0], [55.25, 1.75, 0], [47.0, 32.3, 0], [40.0, 44.5, 0], [PX0, PZ0, 0], [PX1, PZ0, 0], [PX0, PZ1, 0], [PX1, PZ1, 0]]) glow.push([x, y + 1.24, z, 4.8, 1.8, [0.36, 0.74, 1.0]]);
+  for (const [x, z, y] of [[FL.ST.x0 - 0.45, FL.A.z1 - 0.6, TY], [FL.ST.x1 + 0.4, FL.A.z1 - 0.6, TY], [34.6, 26.9, 0], [40.7, 3.7, 0], [55.25, 1.75, 0], [47.0, 32.3, 0], [40.0, 44.5, 0], [PX0, PZ0, 0], [PX1, PZ0, 0], [PX0, PZ1, 0], [PX1, PZ1, 0]]) glow.push([x, y + 1.24, z, 3.0, 1.15, [0.36, 0.74, 1.0]]);   // (FIXES-1712c: a smaller pool round each globe: 4.8 m, 1.8 before)
   for (const [x, z] of [[15.9, 29.3], [24.6, 34.5], [10.6, 29.3], [CR[0] + 0.2, CR[1] + 0.15]]) glow.push([x, 1.4, z, 2.8, 0.5, [1.0, 0.72, 0.4]]);
   glow.push([D0.x, 1.0, D0.z + 0.4, 3.6, 0.5, [1.0, 0.93, 0.8]]);
   const nG = glow.length, G = glow.flat(2);
@@ -1000,8 +1146,8 @@ export function buildTraluCave161(scene, physics) {
       const up = x < FL.A.x1 + 1.0 && z < FL.A.z1 + 0.2 ? TY : 0;
       let m;
       const top = MV.find((M2) => x > M2.x0 - 0.15 && x < M2.x1 + 0.15 && z > M2.z0 - 0.15 && z < M2.z1 + 0.15 && y > M2.top - 0.35);
-      if (top) m = 0.42 * (0.85 + 0.3 * vn2(x * 0.5, z * 0.5, 9));
-      else if (onFloor && y < up + 0.2 && y > up - 0.2) m = (0.66 + 0.4 * smoothstep(0, 2.6, d)) * (0.87 + 0.34 * vn2(x * 0.24, z * 0.24, 3));
+      if (top) m = 0.62 * (0.85 + 0.3 * vn2(x * 0.5, z * 0.5, 9));   // (FIXES-1712c: the stones on the masses' tops, 0.42 before)
+      else if (onFloor && y < up + 0.2 && y > up - 0.2) m = (0.8 + 0.3 * smoothstep(0, 2.6, d)) * (0.94 + 0.12 * vn2(x * 0.24, z * 0.24, 3));   // (FIXES-1712c: calmer and lighter: 0.66..1.06 × 0.87..1.21 before)
       else m = (1.12 - 0.45 * smoothstep(up + 0.6, H + 0.6, y)) * (0.82 + 0.34 * vn2(x * 0.4 + z * 0.4, y * 0.55, 5)) * (0.78 + 0.22 * smoothstep(0, 1.2, y - up));
       let r = m, g = m, b = m;
       for (let qi = 0; qi < nG * 8; qi += 8) {

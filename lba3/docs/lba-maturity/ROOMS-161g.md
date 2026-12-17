@@ -51,7 +51,7 @@ tralucave.js's own rock and pieces (one export line added there).
 - Not empty: shells and the whole egg, 28 clusters of spikes, the rocks, globe posts, flagstone patches, barrels,
   the table and bench, candle stands, a crate with a lantern, rope, Raph's straw and case, the signpost, rubble.
 - Rock, not brick: the far walls are tralucave.js's faceted rock faces with courses of rock masses and a ragged crest;
-  rock between two halls is cut low (0.9–2.0 m) with a dark uneven top and stones on it, so it never hides him on the
+  rock between two halls is cut low (0.9–2.0 m) with an uneven top of broken rock, lit along its edges, and stones on it (FIXES-1712c), so it never hides him on the
   far side; the near sides are low rock rims; the west wall of the fork's hall steps down toward the jailers' post.
 - Ways in/out: one door, as before (the plateau's door, `tralucave-out`), now in the south rim at the south-east; all
   halls joined by open passages, the flight, the cell's gate (open).
@@ -63,8 +63,7 @@ tralucave.js's own rock and pieces (one export line added there).
   is rust and the jailers' paving worn through to the rock; a painted arrow on a post at the fork shows the way out,
   put up since the plateau's door opened.
 - Visual notes left: the floors are large and the camera close (R.view 12.5 as before), so each play shot shows one
-  hall; the rock between halls is a dark cut top (owner rule), seen as a dark band from above; the dust hollow's pale
-  disc (temple613) stays as it was.
+  hall. The dust heap itself is story/temple613.js's (pale, as before); the room now scoops a sandy hollow round it.
 
 ## Tests (short)
 
@@ -83,6 +82,51 @@ cave fragment), doors613, rocksettle/place-scan.
 
 ## Visual notes left
 
-- The old front-door sunlight patch is still there (G1-QUEST feature), reads a little like a light blob from above.
-- Twinsen is partly hidden behind the bath's low wall from some spots (as before).
-- Arthur's height marks are small at play-camera distance; a detail for close looks.
+- Twinsen still shows as the see-through ghost behind the tall pieces (the cupboard, the wardrobes, the shower's glass),
+  as everywhere in the game.
+
+## Fixes after the reviews (17.12, FIXES-1712c)
+
+Before | after pictures, RTX 4060, High, 1920×1080, play camera: `captures/rooms-161/fixes-1712c/<room>-<n>.jpg`.
+`?rooms161=old` builds the old house and cave exactly as before (none of this is in them). The opening's stage
+(kitchen, table, cupboard, toy corner, family spots, north bedroom) and every story spot are unchanged.
+
+The house:
+- **Arthur's height marks (house-1).** They were chalk lines on the narrow side of the chimney breast, too small to read.
+  Now they are on a painted measuring board on the wall beside the breast, facing the room: ARTHUR at the top,
+  decimetre ticks, a coloured line for each birthday from six to twelve with his age beside it (the last at 1.74 m).
+- **The front door's light (house-2).** The long soft patch read as a blob from above. Now the doorway's own shape lies
+  on the floor: a straight-edged parallelogram of late sun over the threshold and the rug, fading toward its far end,
+  with a fainter threshold and step and less haze in the doorway.
+- **The bathroom's walls (house-3, house-4).** They were 1.15 m and hid Twinsen in Arthur's room north and west of
+  them. Now they are a 0.5 m rim of panelling under the dark cap, like the near rims; the tiles and the door leaf are cut
+  to the same height (the leaf still swings), and the towels hang on a small brass stand. The house's own dividers stay.
+- **Unreachable cells (the second review).** The two cells at about (−5, 0) and (−5, 6) from the room's centre are
+  grid points of the review's 2 m sweep at x = −4.5, exactly on the divider between the family room and the west rooms
+  (inside its collider), not floor. Walking checks from the front door to the west rooms (−11, 0), (−11, 8), (−11, 12.5),
+  the bathroom and the bedroom's north-east corner all arrive.
+- **The "pinch" beside the wardrobe at (−6.4, −3.1) (the second review).** Not moved: that wardrobe is the opening's
+  cupboard (the magic ball, the tutorial's marker), which stays where it is. There is no pinch: about 2.2 m of free floor
+  between the parents' nightstand and the divider, and a walk to that corner arrives. Twinsen shows as the ghost there
+  because the 2.15 m cupboard is between him and the camera.
+
+The cave:
+- **The floor (all).** It was dark and blotched, with hard pentagon seams like smears. It is the cave's own floor now:
+  worn grey-buff rock in broad slabs with fine seams and lit grit, and a calmer, lighter baked light. The shaft's
+  texture stays with the old cave.
+- **The rock between the halls (tralucave-1, -2, -5).** The flat dark tops read as a dark band. Now they are broken
+  rock: large slabs of fallen rock in grit (our own texture), lit along the edges where they break off to the floors,
+  a little shade in the middle, with the stones on them lighter too.
+- **The tall walls' ends (tralucave-3, -4, -6).** Where the cutaway stops a tall wall (the beast's hall over the drop,
+  the east hall, Raph's cell, the pocket by the pool), its end was the body's flat cut. Each ends in a broken rock face
+  now, from the section up to its crest.
+- **The globe posts (all).** Their pale pool on the floor is smaller (3 m instead of 4.8 m, weaker).
+- **The way out (tralucave-1).** It was a small brick patch at the cut edge. Now it is a lit gate in the rim: two dressed
+  stone posts with a lantern each, a thin iron arch over the gap with a third lantern under its crown, a warm light, and
+  a board on the east post (the day's sun over an arrow), put up with the fork's arrow since the plateau's door
+  opened. The exit's trigger and the spawn are where they were.
+- **The dust hollow (tralucave-5).** The story's pale heap lay on the bare floor as a disc. The room now scoops a sandy
+  hollow round it: a low rim of sand and grit 0.56–1.18 m from its centre, with shell crumbs. Same spot
+  (`R.spots161.cave`), same trigger (story/temple613.js's, radius 0.7, untouched).
+
+Short tests: `tests/module-parse.mjs` PASS (698 files); `tests/rooms161g.mjs` VERDICT PASS, 25 passed, 0 failed.
