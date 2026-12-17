@@ -164,7 +164,8 @@ check('chapter 6, Nara\'s case: the Blowtron (Mosquibee work), 35 kashes', t1.b 
 
 iso('the epilogue (free roam) reached by its flags: the town\'s doors are open again; back to Citadel by the shuttle\'s room switch');
 await ev(() => { const G = game; const i = G.story.chapters.findIndex((c) => c.key === 'home'); G.flags.chapter = i; G.flags.chapterKey = 'home'; G.story.applyFlags(); });
-const w5 = await ev(() => { const G = game, B = G.story.arsenal.boards, h = G.hero; G.exitRoom(G.story.chapters[0].exitTo('outdoor'), true); P.settle(); const e1 = P.enter('house').r, e2 = P.enter('cellar').r; const g5 = P.go(B.x, B.z + 1.3, { tol: 0.5 }).r;
+const w5 = await ev(() => { const G = game, B = G.story.arsenal.boards, h = G.hero; G.exitRoom(G.story.chapters[0].exitTo('outdoor'), true); P.settle(); const e1 = P.enter('house').r; { const c = G.room.center; P.go(c.x - 1.4, c.z + 6.8, { tol: 0.4, maxT: 20 }); P.go(c.x - 3.45, c.z + 6.8, { tol: 0.4, maxT: 20 }); }   // (ROOMS-161: round the stairwell's railing from the front door, as a player walks)
+  const e2 = P.enter('cellar').r; const g5 = P.go(B.x, B.z + 1.3, { tol: 0.5 }).r;
   const w = T.wheel(['ArrowDown', 'ArrowLeft']); P.face(B.x, B.z); const c0 = h.coins, k0 = h.clovers; P.tap('KeyK', 0.8); P.settle();
   return { w, broken: !!G.flags.a_boards, coins: h.coins - c0, clovers: h.clovers - k0, gloveShown: !!G.weapons.models.glove?.visible, how: { e1, e2, g5, room: G.room?.id, rel: [+(h.pos.x - B.x).toFixed(2), +(h.pos.z - B.z).toFixed(2)] } }; });
 check('the weapon wheel (hold G, down-left): the Wannie glove in hand', w5.w === 'glove' && w5.gloveShown, w5);
