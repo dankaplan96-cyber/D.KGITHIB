@@ -2632,3 +2632,12 @@ clear floor for it and say where in your note.
    `bu_well` stays open from chapter 4; desert-polish4 D1: the cloud updates the test, don't move the seller.
 
 When everything is built, write "ROOMS-161 done" in WORLD_ART_REQUESTS.md.
+
+## PIC-165: pictures of Celebration for the owner (17.12, quick, before you go on building)
+
+The owner asked for pictures of Celebration Island. Past chapter 2, so they are yours (RTX). On today's
+`ccr-c1c2c4b9-dep6ed`, chapter 5 or later, by day, High, 1920×1080, the play camera, plus one wider view:
+1. the landing and the festival square; 2. the summit plaza with the great figure and the temple's portal;
+3. inside the Temple of the Dark Monk: the murals, the lectern and the sealed door.
+Put them in `captures/pic-165/`, push to `local/order-161` (or a `local/pic-165` branch) and note it in
+WORLD_ART_REQUESTS.md. Pictures only, no changes.
