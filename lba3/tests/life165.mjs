@@ -20,7 +20,7 @@ const CH1 = () => { const G = game; P.settle(); if (G.room) { const e = G.room.e
 const CH = () => { const G = game; P.settle();
   if (G.room) { const e = G.room.exits.find((x) => !x.room); if (e) P.through(e.x, e.z); P.settle(); }
   Object.assign(G.flags, { c1_done: true });
-  G.hero.hasBall = true; if (G.story.cur?.key !== 'project') { G.story.nextChapter(); P.settle(); }
+  G.hero.hasBall = true; for (let i = 0; i < 3 && !G.story.cur?.toShell; i++) { G.story.nextChapter(); P.settle(); }
   Object.assign(G.flags, { c2_plan: true, c2_planBack: true, c2_okuOK: true, c2_cog: true, c2_cyl: true, c2_key: true, c2_broadcast: true, c2_shield: true, c2_veskDown: true });
   G.story.cur.toShell(); P.settle(); G.step(1.5); P.settle();
   return { chapter: G.story.cur?.key, index: G.story.index }; };
