@@ -13,6 +13,7 @@ import { lineState } from '../islandlife.js';
 import { OTRPLANK } from '../otrplank613.js';
 import { HC_ROOMS } from '../rooms161.js';
 import '../text/ihomes.js';
+import { L165_SHUT } from '../life165.js';   // (LIFE-165: four Knartas homes shut with their sign; ?life165=old opens them)
 
 const REGIONS = [...new Set(Object.keys(IHOMES).map(regionOf))];
 const ROOMS = new Set(IHOME_IDS);
@@ -50,7 +51,7 @@ export class IsleHomes extends ChapterBase {
     for (const reg of REGIONS) {
       if (!this.R?.has(reg) || !this.R.built(reg)) continue;
       for (const d of this.ours(reg) || []) {
-        if (EXCEPT.has(d.id) || this.shutNow(d.id) != null) continue;
+        if (EXCEPT.has(d.id) || L165_SHUT[d.id] || this.shutNow(d.id) != null) continue;
         const a = d.ry ?? 0;
         out.push({ region: reg, house: d.id, x: d.sill.x + Math.sin(a) * IN, z: d.sill.z + Math.cos(a) * IN, r: REACH, room: roomOf(d.id) });
       }
@@ -75,6 +76,7 @@ export class IsleHomes extends ChapterBase {
     for (const d of this.ours(reg) || []) {
       d.own = true;
       if (EXCEPT.has(d.id)) signShutDoor(R.group, d, IHOMES[d.id].sign);
+      else if (L165_SHUT[d.id]) signShutDoor(R.group, d, L165_SHUT[d.id].sign);
     }
   }
   interactables(consider, dist) {
@@ -86,6 +88,7 @@ export class IsleHomes extends ChapterBase {
     for (const d of this.ours(rid) || []) {
       if (FAR[d.id]) { const s = this.farSpot(g.room, d); if (s && Math.abs(y - s.y) < 2.5) consider(dist(s.x, s.z), FAR_LOOK_R, { kind: 'ihfar', key: FAR[d.id], label: 'p_look' }); }
       if (Math.abs(y - d.y) >= 1.6) continue;
+      if (L165_SHUT[d.id]) { consider(dist(d.x, d.z), 1.6, { kind: 'ihshut', key: L165_SHUT[d.id].ex, label: 'p_door' }); continue; }
       if (EXCEPT.has(d.id)) { if (!this.story.kc?.opened(d.id)) consider(dist(d.x, d.z), 1.6, { kind: 'ihshut', key: IHOMES[d.id].ex, label: 'p_door' }); }   // (KEYS-CLOVER: the pump house, once its small lock is open, is story/keysclover.js's door)
       else { const k = this.shutNow(d.id); if (k) consider(dist(d.x, d.z), 1.6, { kind: 'ihshut', key: k, label: 'p_door' }); }
     }
