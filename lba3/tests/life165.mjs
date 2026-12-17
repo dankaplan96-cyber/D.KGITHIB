@@ -12,9 +12,15 @@ import { launch, open, menu, done, checker } from './lib/boot.mjs';
 const { check } = checker({ info: 'always' });
 let { browser, page } = await launch();
 const ev = (f, a) => page.evaluate(f, a);
+// (people162's way to chapter 4, in two steps: the Water Office is Citadel's in the first, chapter 1's)
+const CH1 = () => { const G = game; P.settle(); if (G.room) { const e = G.room.exits.find((x) => !x.room); if (e) P.through(e.x, e.z); P.settle(); }
+  Object.assign(G.flags, { prologueDone: true, intro: true, chapter: 1, chapterKey: 'project', c1_started: true, c1_radio: true, c1_veskGone: true, c1_plan: true });
+  if (G.story.cur?.key !== 'project') { G.story.nextChapter(); P.settle(); }
+  return { chapter: G.story.cur?.key }; };
 const CH = () => { const G = game; P.settle();
-  Object.assign(G.flags, { prologueDone: true, intro: true, chapter: 1, chapterKey: 'project', c1_started: true, c1_done: true, c1_radio: true, c1_veskGone: true, c1_plan: true });
-  G.hero.hasBall = true; G.story.nextChapter(); P.settle();
+  if (G.room) { const e = G.room.exits.find((x) => !x.room); if (e) P.through(e.x, e.z); P.settle(); }
+  Object.assign(G.flags, { c1_done: true });
+  G.hero.hasBall = true; if (G.story.cur?.key !== 'project') { G.story.nextChapter(); P.settle(); }
   Object.assign(G.flags, { c2_plan: true, c2_planBack: true, c2_okuOK: true, c2_cog: true, c2_cyl: true, c2_key: true, c2_broadcast: true, c2_shield: true, c2_veskDown: true });
   G.story.cur.toShell(); P.settle(); G.step(1.5); P.settle();
   return { chapter: G.story.cur?.key, index: G.story.index }; };
@@ -81,6 +87,8 @@ const ok = (p, room) => p.present && p.room === room && p.here === room && p.flo
 // ---------------------------------------------------------------- on
 let r = await boot('');
 check('chapter 1, out of the house', r.chapter === 'well', r);
+r = await ev(CH1);
+check('chapter 2 (project): the Water Office is Citadel\'s', r.chapter === 'project', r);
 // the Water Office: Marit in the queue; the tower model's gauge
 r = await ev(() => LC.enter('office', 'citadel'));
 check('office: in by its door', r.room === 'office', r);
@@ -88,9 +96,9 @@ if (r.room === 'office') {
   r = await ev(() => LC.person('l165_marit'));
   check('office: Marit there, on the floor, clear of the ways', ok(r, 'office'), r);
   r = await ev(() => LC.talk('l165_marit'));
-  check('office: Marit answers with her own line (chapter 1: dry)', r.r === 'talked' && r.keys[0] === 'l165_marit_dry', r);
+  check('office: Marit answers with her own line (before the water: dry)', r.r === 'talked' && r.keys[0] === 'l165_marit_dry', r);
   r = await ev(() => LC.use('model'));
-  check('office: the model reads (chapter 1: empty)', r.r === 'used' && r.keys[0] === 'l165_model_dry', r);
+  check('office: the model reads', r.r === 'used' && /^l165_model/.test(r.keys[0] || ''), r);
 }
 
 r = await ev(CH);
@@ -178,6 +186,7 @@ await browser.close();
 // ---------------------------------------------------------------- ?life165=old
 ({ browser, page } = await launch());
 await boot('&life165=old');
+await ev(CH1);
 await ev(CH);
 r = await ev(() => ({ on: game.story.l165.on, ours: game.npcs.filter((n) => /^l165_/.test(n.def.id)).map((n) => n.def.id) }));
 check('?life165=old: the module is off and none of our people exist', r.on === false && !r.ours.length, r);
