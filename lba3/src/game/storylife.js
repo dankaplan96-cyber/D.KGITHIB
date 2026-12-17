@@ -43,6 +43,8 @@ import { Kit, MAT, rbox, cyl, sphere } from './props.js';
 import { woodpile, dryingRack, sledge, logGeo, MM } from './props-mountain.js';
 import { KIDC612 } from './sweep612.js';   // (SUITE-SWEEP-612: Lhar's child off Kroptman's elbow at the monastery camp)
 import { DP4 } from './desertpolish4.js';   // (DESERT-POLISH-4: the town's people, the practice room's pupil, the dorm master's own body)
+import { ROOMS161 } from './rooms161.js';   // (ROOMS-161e: the School's hall at LBA2's size)
+import { PRACTICE161 } from './rooms161d.js';   // (ROOMS-161d: the practice room at LBA2's size: its floor, the pupil's stops)
 
 const A = (x0, z0, x1, z1) => Math.atan2(x1 - x0, z1 - z0);
 const PI = Math.PI;
@@ -488,7 +490,9 @@ export function storyDefs(game) {
 // props.js bench: no back, its seat 0.47 m up), the blackboard on the back wall over cell 31, its open edge at cell 18.
 // Rector Hougo teaches on the dais (cells 22…29, 4 m up); the stair down to the walkway at cells 40…43 × 8…13 and the
 // way across the classroom from it to the dais's step stay clear.
-const SX = (lx) => (lx - 22) * 0.63 - 41 * 0.63 / 2, SZ = (lz) => (lz - 3) * 0.63 - 39 * 0.63 / 2;
+// (ROOMS-161e: on LBA2's cell, 0.89, unless ?rooms161=old; every spot here scales with it, SK)
+const SC = ROOMS161 ? 0.89 : 0.63, SK = SC / 0.63;
+const SX = (lx) => (lx - 22) * SC - 41 * SC / 2, SZ = (lz) => (lz - 3) * SC - 39 * SC / 2;
 export const BENCH_SEAT = { seatY: 0.47, back: -0.6, front: 0.17 };   // (props.js bench: a backless plank 0.44…0.47 m up, 0.34 m deep)
 const SEATED = (id, slot, seat, dur, o = {}) => ({ id, x: slot[0], z: slot[1], a: seat[2], act: 'stand', seat: { x: seat[0], z: seat[1], a: seat[2], spec: BENCH_SEAT }, dur, ...o });
 const B1 = [SX(33.5), SZ(5)], B2 = [SX(33.5), SZ(15.5)], B3 = [SX(35.5), SZ(5)], B4 = [SX(37.5), SZ(15.5)];
@@ -498,24 +502,24 @@ export const SCHOOL_ROOM = {
   people: [
     { id: 'sc_in1', stays: true, char: 'lulu', tint: '#fff4e4', color: '#f0c0a0', speed: 1.0, start: 0, when: school, stops: [
       SEATED('i1_bench', north(B1), [...B1, -PI / 2], [40, 60]),
-      D('i1_board', -7.0, -11.5, PI, 'stand', [6, 9], { gest: ['nod'] }),
+      D('i1_board', -7.0 * SK, -11.5 * SK, PI, 'stand', [6, 9], { gest: ['nod'] }),
     ] },
     { id: 'sc_in2', stays: true, char: 'tim', tint: '#e6f6ff', color: '#a0c8f0', speed: 1.0, start: 0, when: school, stops: [
       SEATED('i2_bench', south(B2), [...B2, -PI / 2], [40, 60]),
-      D('i2_edge', -4.6, -3.5, 0, 'stand', [6, 9], { gest: ['shrug'] }),
+      D('i2_edge', -4.6 * SK, -3.5 * SK, 0, 'stand', [6, 9], { gest: ['shrug'] }),
     ] },
     { id: 'sc_in3', stays: true, char: 'desertkid', tint: '#f6eaff', color: '#d0a8f0', speed: 1.1, start: 0, when: school, stops: [
       SEATED('i3_bench', north(B3), [...B3, -PI / 2], [30, 45]),
-      D('i3_board', -5.9, -11.5, PI, 'stand', [5, 8]),
+      D('i3_board', -5.9 * SK, -11.5 * SK, PI, 'stand', [5, 8]),
       SEATED('i3_bench2', south(B4), [...B4, -PI / 2], [30, 45]),
     ] },
     // NPCS-179: Tabata, LBA2's Quetch wizard (one of the four the Esmers' "exchange" took to Zeelich), teaches here now:
     // at the blackboard beside the pupils there, before the second group, a look out at the open edge. Off the way across
     // the classroom from the stair to the dais (its aisle, z −10…−5.4)
     { id: 'tabata', stays: true, char: 'nell', colors: { tunic: '#2a3a8a', tunicTrim: '#f2d060', belt: '#f2d060', pants: '#2a3a8a' }, kit: ['starHat'], tint: '#ffffff', color: '#a0a8f0', speed: 0.8, start: 0, when: school, stops: [
-      D('tab_board', -8.0, -11.6, PI, 'stand', [16, 24], { gest: ['nod'] }),
-      D('tab_group', -8.0, -3.7, PI / 2, 'stand', [14, 20], { gest: ['nod'] }),
-      D('tab_edge', -2.6, -3.5, 0, 'stand', [8, 12], { gest: ['sigh'] }),
+      D('tab_board', -8.0 * SK, -11.6 * SK, PI, 'stand', [16, 24], { gest: ['nod'] }),
+      D('tab_group', -8.0 * SK, -3.7 * SK, PI / 2, 'stand', [14, 20], { gest: ['nod'] }),
+      D('tab_edge', -2.6 * SK, -3.5 * SK, 0, 'stand', [8, 12], { gest: ['sigh'] }),
     ] },
   ],
 };
@@ -555,12 +559,13 @@ export const UPPER_ROOM = {
 // DESERT-POLISH-4: the practice room (schoolrooms.js: 10 × 9 m; the line at z 1.6, read from (−0.6, 1.6); the targets
 // at z −3.2; the rack of spares on the left wall (x −4.7, z 1.6…3.2), the tallies on it at z −0.6; the lever (4.4, 2.2),
 // the way out (3.0, 4.2)): Tiko waits his turn at the line's west end, takes a spare from the rack. No talk
+const PR161 = ROOMS161 ? PRACTICE161 : null;
 export const PRACTICE_ROOM = {
-  floors: [{ x0: -4.9, x1: 4.9, z0: -4.4, z1: 4.35, y: 0 }],
+  floors: PR161 ? PR161.floors : [{ x0: -4.9, x1: 4.9, z0: -4.4, z1: 4.35, y: 0 }],
   people: DP4 ? [
     { id: 'pl_pupil', noTalk: true, stays: true, char: 'desertkid', colors: { tunic: '#2a3a8a', tunicTrim: '#f2d060' }, tint: '#ffffff', color: '#a8b8f0', speed: 1.0, start: 0, when: school, stops: [
-      L('tk_wait', -2.4, 2.5, -2.0, -3.2, 'stand', [14, 20], { gest: ['nod'] }),
-      L('tk_rack', -3.95, 2.95, -4.7, 2.95, 'draw', [5, 8]),
+      PR161 ? L('tk_wait', PR161.wait.x, PR161.wait.z, PR161.wait.tx, PR161.wait.tz, 'stand', [14, 20], { gest: ['nod'] }) : L('tk_wait', -2.4, 2.5, -2.0, -3.2, 'stand', [14, 20], { gest: ['nod'] }),
+      PR161 ? L('tk_rack', PR161.atRack.x, PR161.atRack.z, PR161.atRack.tx, PR161.atRack.tz, 'draw', [5, 8]) : L('tk_rack', -3.95, 2.95, -4.7, 2.95, 'draw', [5, 8]),
     ] },
   ] : [],
 };

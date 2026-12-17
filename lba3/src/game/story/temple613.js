@@ -201,7 +201,7 @@ export class Temple613 extends ChapterBase {
   buildCave() {
     const g = this.game, R = this.built('tralucave'); if (!R || R._t6) return;
     R._t6 = true;
-    const x = TRALUCAVE_AT.x + CAVE_L.x, z = TRALUCAVE_AT.z + CAVE_L.z, y = CAVE_L.y;
+    const L = R.spots161?.cave || CAVE_L, x = TRALUCAVE_AT.x + L.x, z = TRALUCAVE_AT.z + L.z, y = L.y;   // (ROOMS-161g: the larger cave's own spot)
     const W = worldGroup(R, 't6-cave');
     const rim = new THREE.Mesh(new THREE.RingGeometry(0.42, 0.56, 16).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: '#6c6a66', roughness: 0.95 })); rim.position.set(x, y + 0.012, z); W.add(rim);
     const pit = new THREE.Mesh(new THREE.CircleGeometry(0.42, 16).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: '#3a3a3c', roughness: 1 })); pit.position.set(x, y + 0.008, z); W.add(pit);

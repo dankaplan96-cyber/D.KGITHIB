@@ -20,7 +20,7 @@ import { BU70 } from './bu70.js';   // (BU-70, ?bu70=new: the way up to the temp
 export const TEMPLE = { x: 3830, z: 0 };
 
 // the great relief: Twinsun in section, carved and painted in the temple's pink-red
-const reliefTex = () => canvasTex(768, 400, (x, W, H) => {
+export const reliefTex = () => canvasTex(768, 400, (x, W, H) => {
   x.fillStyle = '#5a3a3e'; x.fillRect(0, 0, W, H);
   // a border of arches, as on the friezes
   x.fillStyle = '#8a4a52';

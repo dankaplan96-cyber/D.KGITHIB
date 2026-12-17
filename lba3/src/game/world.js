@@ -1182,6 +1182,9 @@ export function* buildWorldSteps(parentScene) {
       // (FLAT-TOWN: the rocks of the old sea cliff and ridge under the promenade, its walls and its flight; flatClear)
       [(x, z) => (x > -77.4 && x < PROM.x1 + 0.3 && z > PROM.z0 - 0.4 && z < PROM_WALLS[1].z1 + 0.2) || flatClear(x, z, 0.4), [-78, PROM.z0 - 3, PROM_STAIR.xa + 1, 21]],
       [(x, z, y) => plateauStairAt(x, z, 0, y), [-90, -88, -78, -78]],   // (REVIEW-CITADEL-ART d: the steps up from the plateau's door, island.js; CAVE-STAIR: and a rock standing up through its landing)
+      // (ROOMS-161m: the spider cave's mouth in the headland's flank east of the fort, rooms161m.js MOUTHS.spidercave: its
+      //  way in and the ground before it; ?rooms161=old: none, today's rocks exactly)
+      ...(/[?&]rooms161=old\b/.test(globalThis.location?.search || '') ? [] : [[(x, z) => { const dx = x + 7.75, dz = z + 78.5, u = 0.2588 * dx + 0.9659 * dz, v = -0.9659 * dx + 0.2588 * dz; return u > -2.0 && u < 2.8 && v > -1.6 && v < 2.4; }, [-12, -83, -3, -74]]]),
     ],
   });
   // (STONE-1512, the owner's gap "the violet rocks": the cliffs' fallen rocks and outcrops in the rock's hue of the terrain

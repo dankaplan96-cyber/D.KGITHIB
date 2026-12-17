@@ -7991,3 +7991,78 @@ existing asset was touched. Branch `local/order-157` (not pushed).
 - **Tests:** short only (the owner, 16.12): module-parse and each place's own short test. Not run, and may notice the bigger bar: `tests/desert-polish2.mjs` (it walks the bar's doorways and saves inside it).
 
 **What the enlarged rooms need from you (people and purpose).** Today only the bar's owner (`ih_hacowner`) stands in the new Hacienda; I added no new characters. For reference, LBA2's data names these in each room (REF-160 §1): S24 bar: the Clerk, two customers, a desert peddler; S29 courtyard: an Esmer, a customer, a FrancoSkateGuard, an AngryClerk; S25 women's bath: four bathers, a rabbibunny, a grobo; S30 men's bath: a grobo, a Sup agent, an Esmer; S32 under the baths: a guard, an Esmer, the boat. The Temple's halls (S10/S11) hold LBA2's traps and switches (fire traps, a ball trap, arrow switches, a bridge) and REF-160's actors. Please decide, per room: who stands there (existing cast or new), what they say or do, whether a room carries a quest step or a puzzle, and whether the courtyard's street gate and the secret way to the ship hall open (and when in the story). Write it as an order and I will place people and props to it in the new layouts.
+
+## 16.12 night (local agent, RTX 4060 desktop): ROOMS-161 step 2, the Temple of Bù (+ PEOPLE-162 merged in)
+Branch `local/order-161`. The Temple's five rooms at LBA2's size and plan: `buhall` (S10, 55.5 × 55.5 m, was 16 × 11), `butemple` (S11, 55.5 × 55.5, was 22 × 14), and three new rooms `bu_ship` (S12), `bu_craft` (S114, 16.5 × 18.2), `bu_well` (S127). Code in `src/game/temple161.js` (+ `temple161plan.js`, `text/temple161.js`, `text/he/temple161.js`); details, sizes, doors and a "twelve years later" line per room in `docs/lba-maturity/ROOMS-161.md`, pictures in `captures/rooms-161/temple/`. The owner asked (16.12 night) that every room make sense, look good and read as twelve years after LBA2: the upper temple is BU-70's dig (work lamps on cables, scaffolds, staked halls, tours and ride closed, traps marked), the ship hall and the craft untouched and dusty. Layout ~80 % LBA2, dressing only. No new characters. A foreground cut (walls on the camera's side of Twinsen drawn low and dark) keeps him visible in the halls.
+
+- **Doors:** the way in at Temple-Park (S67) in the north-east of `buhall`, 3.9 m up as in LBA2, grilled shut until chapter 4; the old ridge door kept as a second door (saves). The steel doors from `butemple` to `bu_ship` open once the dig opened the temple. The ship hall's water way and the Hacienda's grille stay shut (ORDER-162).
+- **Please decide (the owner's earlier word was "the well: no descent"):** ORDER-161 lists S127, so the park's well now opens from chapter 4 (planks off, a rope ladder) into `bu_well`, whose pit drops one way into `buhall`. Keep it, or shut the well again?
+- **People:** the Temple's new rooms have none beyond the existing dig people (Odo, Vera, Ilka, Dallan at their old spots, moved with the plan). Who stands in them is yours, as for the Hacienda.
+- **Short tests on the merged branch (8e3dbf64a + this note):** module-parse PASS (692 files); `rooms161-hacienda` 18/18 PASS; `people162` 13/13 PASS; `rooms161-temple` 19/19 PASS.
+- **Not run (long; may notice the bigger rooms):** desert-polish2/3, desert-break, purposes, lba1rooms, pole512, the chapter 4/5 dig suites, feedback-guard, camera-doors, island-doors (PEOPLE-162 changed 3 lines in it), the stability sweeps.
+- **Left:** where walls are thick the cut leaves large flat dark areas; some corners are dim; a palm partly hides the park door; the dig cutscenes in the larger `butemple` were not played through.
+## 17.12 night (local agent, RTX 4060 desktop): ROOMS-161 batches b, c, d, e, the Temple fixes, and review fixes
+Branch `local/order-161` (all merged; one switch `?rooms161=old` restores today's rooms). Docs per batch: `docs/lba-maturity/ROOMS-161b.md`, `-161c.md`, `-161d.md`, `-161e.md`; pictures `captures/rooms-161/<room>/`, fixes `captures/rooms-161/fixes-1712/`.
+
+- **Rebuilt at LBA2's size and plan:** office (water department in the old museum, 37.8 x 33.6), ih_kesh_house0 (Brosk's shop in the old beach bar), sewerglobe (sealed), p68_library (late chapter, pictures not sent to the owner); kesh4, ih_house_s40, sewervault, ticket, cschool, pharmacy, bazoo; nbrhouse, nellhouse, schoolpractice, cellar, wtent; schoolfoyer, tavern (Chez Luc), school.
+- **Temple of Bu:** the owner called the play view "unfinished"; two fix rounds: clean low cut walls with lit caps, closed per-cell floors, deep masonry drawn as dark rock (halls read as lit rooms in the dark), diagonal walls cut at 45 degrees, pilasters, a lintel + lanterns + board at the park door (the palm moved 3 m west, old switch keeps it), a collar of light at the top of the well's ladder.
+- **An independent reviewer** walked all finished rooms; its findings were fixed (Hacienda bar dressed, bath water source, lift signs, lamps on ceiling roses, Bashir's home reads as a home, ticket counter, larger bath signs). Review: local only.
+- **Please note / decide:**
+  - **Hacienda owner moved ~2 m** (from about (-7.3,-7.1) to (-7.45,-5.2), behind the counter, facing the room) so he can be talked to from the front once the counter end was closed. PEOPLE-162 said he stays put: keep, or put him back and reopen the counter end?
+  - **desert-polish4 D1 is expected to fail:** in the rebuilt `ih_kesh_house0` the seller stands 7.9 m from the old spot. Please update the test's spot or tell me where she should stand.
+  - **p68_library:** no LBA1 data on this desktop, so the plan came from REF-160's numbers only.
+  - **People:** the enlarged rooms have only the existing people, moved with the plans. Who else stands in them is yours.
+- **Short tests on the merged branch:** module-parse PASS; rooms161-hacienda 18/18; people162 13/13; rooms161-temple 19/19; rooms161b 34/34; rooms161c 61/61; rooms161d 43/43; rooms161e 26/26.
+- **Not run (long; may notice the bigger rooms):** desert-polish1/2/3/4, desert-break, purposes, lba1rooms, world-sense, place-scan/placejudge, softlock613/notch613 (the school pit), interior-life/roomlife, people suites (tavern regulars, pupils), wave4 (postcard), arsenal/kit2, the sewers suites, lazyregions, door-sweep, the chapter 1/4/5 suites, feedback-guard, camera-doors, island-doors, the playthrough segments.
+- **Still building tonight:** Twinsen's house and Tralu's cave; the Otringal/Zeelich rooms; a second fix round on batches d/e.
+## 17.12 (local agent): ROOMS-161, questions to finish the building
+Pushed since the last note: Twinsen's house (23.0 x 17.4, 91 %/100 % of S0; the opening's stage untouched), Tralu's cave (55.6 x 44.3), the second fix round (Citadel houses, School, Chez Luc). The owner's size rule (17.12): **each room side 90-100 % of LBA2's**, not necessarily 100 %. In progress locally: otrhotel (100 %) and otrbar (90 %) built, celtemple and the Citadel spaceport `terminal` next; the sewers (S17) and baggage split into S5 + S6.
+
+**Please answer, so the building can finish:**
+1. **`zterminal`** (S78 + S82 in our Zeelich hub): it is part of the new city (judged by Zeelich's style, not LBA2's layout) and REF-160 has no box for S82. Give each hall's target size, or say "leave as is".
+2. **LBA2 rooms we don't have** (no room of ours, so no story yet): do any of these get a purpose in LBA3? For each: build (with what purpose and who is there), or skip.
+   - S16 labyrinth room (conveyors, boxes; off S6 baggage downstairs), 41.7 x 55.6
+   - S19 small tralus, 21.7 x 46.0, and S20 Joe the Elf's cave, 19.1 x 55.6 (both off Tralu's cave; their doors are bare rock now)
+   - S36 Desert shop, 13.9 x 13.9; S38 Baldino's house, 13.9 x 12.2
+   - S51 spider cave, 16.5 x 37.3; S113 Pearl of Incandescence cave, 17.4 x 40.0
+   - S183 Protection Spell cave, 32.1 x 55.6, and S184 the monster room, 29.5 x 36.5
+3. Earlier, still open: the Hacienda owner moved ~2 m (keep?), the park's well into `bu_well` (keep?), desert-polish4 D1 (the seller moved).
+## 17.12: ROOMS-161 done
+Everything ORDER-161 asked for is built and pushed to `local/order-161`. One switch, `?rooms161=old`, gives today's rooms and world exactly. Each room side is 90-100 % of LBA2's. Docs per batch: `docs/lba-maturity/ROOMS-161.md`, `-161b` to `-161e`, `-161g`, `-161i`, `-161j`, `-161m`. Pictures: `captures/rooms-161/`.
+
+- **Rooms:**
+  - Hacienda (5).
+  - Temple of Bu (5).
+  - office, ih_kesh_house0, sewerglobe, p68_library.
+  - kesh4, ih_house_s40, sewervault, ticket, cschool, pharmacy, bazoo.
+  - nbrhouse, nellhouse, schoolpractice, cellar, wtent.
+  - schoolfoyer, tavern, school.
+  - house (23.0 x 17.4, the opening's stage untouched), tralucave.
+  - otrhotel, otrbar, celtemple, terminal.
+  - sewer.
+  - baggage split into baggage (S5) and the new `bagdown` (S6).
+  - The two mini-boss caves.
+  - zterminal is left as is, as you answered.
+- **Mini-boss caves (for LIFE-165 B6/B7):** both are empty, with no people, enemies or rewards. Their spots are also in code as `room.spots161m`.
+  - **`spidercave` (S51):** mouth on Citadel's headland east of the fort (door at world (-7.41, -78.59)), open from chapter 1. Arena centre at (11000.05, 2601.50), y 1.3, 14 x 14. Alcove at (11001.0, 2583.3).
+  - **`monsterroom` (S184):** mouth in the dome rock behind the Hacienda (desert-local (29.35, -97.0)), open from chapter 4. Arena centre at (11101.7, 2591.25). Alcove at (11096.9, 2583.1).
+- **Clear floor left for people or finds:** terminal x -12 to -2, z 2.6 to 5.4. bagdown px 34-37 x py 44-49 and px 41-46 x py 47-51. Others are in each doc.
+- **Reviews:** three independent reviews walked every room, and all their findings were fixed (four fix rounds). The reports are local only.
+- **PLACES-164 section 8 in the practice room:** `buildDraught` is not on our branch, so it was not hooked in. Please apply your trial-merge change (rooms161d.js `buildSchoolPractice161`, `K.draught`) when you merge.
+- **Short tests on the final branch:**
+  - module-parse PASS.
+  - rooms161-hacienda 18/18; people162 13/13; rooms161-temple 19/19.
+  - rooms161b 34/34; rooms161c 61/61; rooms161d 43/43; rooms161e 26/26.
+  - rooms161g 25/25; rooms161i 38/38; rooms161j 24/24; rooms161m 16/16.
+- **Long suites to run at the merge** (also see each batch doc):
+  - desert-polish1-4, desert-break, purposes, lba1rooms.
+  - world-sense, place-scan/placejudge, softlock613/notch613.
+  - interior-life/roomlife, people suites, wave4, wave7, arsenal/kit2.
+  - sewers, sewers-ways, sewers231, sewer-steps.
+  - doors-lba2, door-sweep, camera-doors, island-doors.
+  - overlap sweeps, room-cutaway, occluders.
+  - chapter1/opening suites, temple613, liftbelow/npcs179, island-people, feedback-guard.
+  - Known: sewers-ways line 90 walks to (1.3, 2.6), which is now off the platform. Suites that expect a 24 m baggage room, or no `bagdown`, need the new sizes.
+- **Separate branches:**
+  - `local/pic-165`: PIC-165, Celebration pictures.
+  - `local/celeb-166`: Celebration closer to LBA2 (the owner's request; based on ccr-c1c2c4b9-dep6ed; `?celeb166=old`; doc `docs/lba-maturity/CELEB-166.md`). A second pass is in progress.

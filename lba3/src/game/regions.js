@@ -22,6 +22,9 @@
 //   regions.whenBuilt(id, fn)  fn(room) now if built, else right after its group is built (cleared by clearWaits)
 //   regions.summary()          which groups were built at startup, which later (and why), which are not built
 import { INTERIOR_BUILDERS } from './interiors.js';
+import { buildCellar161 } from './rooms161d.js';   // (ROOMS-161d: the cellar at LBA2's size; ?rooms161=old: interiors.js's)
+import { buildHouse161, buildTraluCave161 } from './rooms161g.js';
+import { buildSpiderCave161, buildMonsterRoom161, CAVE161M } from './rooms161m.js';   // (ROOMS-161m: LBA2's spider cave and monster room, optional caves)   // (ROOMS-161g: Twinsen's house at LBA2's size; ?rooms161=old: interiors.js's)
 import { buildZeelichSteps } from './zeelich.js';
 import { buildUnderground } from './underground.js';
 import { buildDesertSteps } from './desert.js';
@@ -47,7 +50,7 @@ import { rocksOutOfBuilt } from './rocksettle.js';
 import { bankMasonry } from '../engine/bank512.js';
 import { ZHOMES, ZHOME_AT, buildZHome } from './zhomes.js';
 import { IHOME_IDS, IHOME_AT, buildIHome, IH } from './ihomes.js';
-import { HC_ROOMS, HC_AT, buildHacienda161 } from './rooms161.js';   // (ROOMS-161: the Hacienda's courtyard, baths and the room under them)
+import { HC_ROOMS, HC_AT, buildHacienda161, ROOMS161 } from './rooms161.js';   // (ROOMS-161: the Hacienda's courtyard, baths and the room under them)
 import { HAM_ROOMS, HAM_AT, buildHamRoom } from './hamrooms.js';
 import { buildZTerminalRoom } from './zterminal.js';
 import { ZCELL_AT, buildZCell } from './zcell.js';   // (VESK-CELL: the council house's holding room on Zeelich, after the ending)
@@ -65,6 +68,8 @@ import { buildNellHouseRoom } from './nellhouse.js';
 import { CSCHOOL_AT, buildCSchoolRoom } from './cschool.js';   // (CITADEL-72: Citadel's school, LBA2's scene 37)
 import { PUMPROOM_AT, buildPumpRoom } from './pumproom.js';
 import { BUHALL_AT, buildBuHall } from './bu70.js';   // (BU-70: the Temple of Bù's upper hall)
+import { buildTemple161, buildTemple161Side } from './temple161.js';   // (ROOMS-161 step 2: the Temple of Bù at LBA2's size)
+import { T161_AT } from './temple161plan.js';
 import { EB as ESMER_EB, buildEsmerBase } from './esmer202.js';   // (ESMERBASE-202: the Esmers' old base under the mesa: its entrance hall, dormitory, lobby and hangar)
 import { buildBallastra, buildBallastraSteps } from './ballastra/harbor.js';   // (EXPANSION W-1: Float Harbor, Ballastra)
 import { buildArches, buildArchesSteps } from './ballastra/arches.js';   // (EXPANSION W-2: the Arch District, Ballastra)
@@ -95,6 +100,7 @@ for (const [k, v] of Object.entries(HAM_AT)) AT[k] = [v.x, v.z];   // (HAMALAYI-
 AT.pumproom = [PUMPROOM_AT.x, PUMPROOM_AT.z];
 for (const [k, v] of Object.entries(P68_ROOMS)) AT[k] = [v.x, v.z];   // (#68: the tavern and the Library, Principal Island's blockout)
 AT.cschool = [CSCHOOL_AT.x, CSCHOOL_AT.z]; REF.cschool = 70;
+for (const [k, v] of Object.entries(CAVE161M)) { AT[k] = [v.AT.x, v.AT.z]; REF[k] = 140; }   // (ROOMS-161m)
 AT.schoolfoyer = [SCHOOL_FOYER_AT.x, SCHOOL_FOYER_AT.z]; AT.schoolpractice = [SCHOOL_PRACTICE_AT.x, SCHOOL_PRACTICE_AT.z]; REF.schoolfoyer = 30; REF.schoolpractice = 30;   // (DESERT-POLISH-1: the School's entrance hall and practice room)
 AT.esmerbase = [ESMER_EB.baseAt.x, ESMER_EB.baseAt.z]; AT.esmerdorm = [ESMER_EB.dormAt.x, ESMER_EB.dormAt.z]; AT.esmerlobby = [ESMER_EB.lobbyAt.x, ESMER_EB.lobbyAt.z]; AT.esmerhangar = [ESMER_EB.hangarAt.x, ESMER_EB.hangarAt.z]; REF.esmerbase = 200;   // (ESMERBASE-202: registered with or without ?esmer202=old, so a save inside loads; only the doors need the switch on)
 AT.dome209in = [DOME_ROOM_AT.x, DOME_ROOM_AT.z]; REF.dome209in = 60;   // (DOME-209: registered with or without ?dome209=old, so a save inside loads)
@@ -104,6 +110,8 @@ for (const [k, v] of Object.entries(WM_AT)) AT[k] = [v.x, v.z];   // (WAVE6 H-16
 for (const [k, v] of Object.entries(KR_AT)) AT[k] = [v.x, v.z];   // (KEYS-CLOVER: the four rooms behind the small-key doors)
 for (const [k, v] of Object.entries(HC_AT)) AT[k] = [v.x, v.z];   // (ROOMS-161: registered with or without ?rooms161=old, so a save inside loads; only the bar's door to them needs the switch)
 REF.hacienda161 = 160;
+for (const id of ['bu_ship', 'bu_craft', 'bu_well']) AT[id] = [T161_AT[id].x, T161_AT[id].z];   // (ROOMS-161 step 2: registered with or without ?rooms161=old, so a save inside loads)
+if (ROOMS161) REF.butemple = 400; REF.bu161 = 200;
 const OUT_AT = { p68: [P68_AT.x, P68_AT.z], zeelich: [2400, 0], desert: [3400, 0], hamalayi: [4300, 0], ballastra: [3000, -3000], bl_arches: [3000, -3800], bl_gardens: [3000, -4600] };   // (ballastra, bl_arches, bl_gardens: EXPANSION W-1..W-3)
 const isleAt = (id) => { const i = ISLES.includes(id.slice(5)) ? SLOTS.indexOf(id.slice(5)) : -1; return i >= 0 ? [1900 + i * 330, 1800] : null; };
 export const CITADEL_REF = 5200;   // (Citadel's own build, the same machine)
@@ -137,13 +145,19 @@ function groupDefs() {
   const add = (id, rooms, build, steps = null) => G.push({ id, rooms, build, steps, ref: REF[id] ?? (id.startsWith('isle_') ? REF.isle : id.startsWith('ih_') ? 70 : 200) });
   const whole = (gen) => (S, P) => { const it = gen(S, P); let r = it.next(); while (!r.done) r = it.next(); return r.value; };
   const one = (id, gen) => function* (S, P) { return { [id]: yield* gen(S, P) }; };
-  for (const [id, fn] of Object.entries(INTERIOR_BUILDERS)) add(id, [id], (S, P) => ({ [id]: fn(S, P) }));
+  for (const [id, fn0] of Object.entries(INTERIOR_BUILDERS)) { const fn = ROOMS161 && id === 'cellar' ? (S, P) => buildCellar161(S, P, { at: { x: 1700, z: 0 } }) : ROOMS161 && id === 'house' ? buildHouse161 : fn0; add(id, [id], (S, P) => ({ [id]: fn(S, P) })); }
   { const st = one('zeelich', buildZeelichSteps); add('zeelich', ['zeelich'], whole(st), st); }
   add('underground', ['c3shaft', 'c3deep', 'c3gallery', 'c3sendell', 'c3core'], buildUnderground);
   { const st = one('desert', buildDesertSteps); add('desert', ['desert'], whole(st), st); }
   add('condenser', ['condA', 'condB'], buildCondenser);
-  add('butemple', ['butemple'], buildTemple);
-  add('buhall', ['buhall'], buildBuHall);   // (BU-70)
+  // (ROOMS-161 step 2: the temple's five rooms one group, built together; ?rooms161=old: today's two rooms, and the three new
+  //  ones only for a save made inside one)
+  if (ROOMS161) add('butemple', ['butemple', 'buhall', 'bu_ship', 'bu_craft', 'bu_well'], buildTemple161);
+  else {
+    add('butemple', ['butemple'], buildTemple);
+    add('buhall', ['buhall'], buildBuHall);   // (BU-70)
+    add('bu161', ['bu_ship', 'bu_craft', 'bu_well'], buildTemple161Side);
+  }
   add('esmerbase', ['esmerbase', 'esmerdorm', 'esmerlobby', 'esmerhangar'], buildEsmerBase);   // (ESMERBASE-202: its own lazy group, built when its door is used)
   for (const [id, fn] of Object.entries(WIZARD_ROOMS)) add(id, [id], (S, P) => ({ [id]: fn(S, P) }));
   if (hasLba1Room('asylum')) add('asylum', ['asylum'], buildLba1Asylum);
@@ -162,8 +176,8 @@ function groupDefs() {
   add('pumproom', ['pumproom'], (S, P) => ({ pumproom: buildPumpRoom(S, P) }));   // (CAMPAIGN-2: the pump room under the lane by Twinsen's home, chapter 2's wrong pipe)
   add('nellhouse', ['nellhouse'], buildNellHouseRoom);   // (LBA-CITADEL-6: Paul's house of LBA2's scene 7, now Nell's, in the 'wing2' house)
   add('tavcellar', ['tavcellar'], buildTavCellarRoom);   // (LBA-CITADEL-7: Chez Luc's cellar, LBA2's scene 4, under the tavern)
-  add('baggage', ['baggage'], buildBaggageRoom);   // (LBA-CITADEL-8: the baggage claim, LBA2's scene 5, in the 'bug' house)
-  add('tralucave', ['tralucave'], buildTraluCaveRoom);
+  add('baggage', ROOMS161 ? ['baggage', 'bagdown'] : ['baggage'], buildBaggageRoom);   // (ROOMS-161j: + its downstairs, LBA2's scene 6)   // (LBA-CITADEL-8: the baggage claim, LBA2's scene 5, in the 'bug' house)
+  add('tralucave', ['tralucave'], ROOMS161 ? buildTraluCave161 : buildTraluCaveRoom);   // (ROOMS-161g: LBA2's size)
   add('cschool', ['cschool'], buildCSchoolRoom);   // (CITADEL-72: Citadel's school, LBA2's scene 37, in the 'stone' house; its door opens with ?citadel72=new)   // (LBA-CITADEL-9: Tralu's cave, LBA2's scene 2, behind the plateau's door)
   add('zcell', ['zcell'], buildZCell);   // (VESK-CELL: where Vesk waits for the Twin Council's judgement; its door is the council house's, after the ending)
   add('zterminal', ['zterminal'], buildZTerminalRoom);   // (SPACEPORT-1: the terminal at Zeelich Spaceport, after LBA2's departure and arrival halls (scenes 78, 82))
@@ -181,6 +195,8 @@ function groupDefs() {
   add('otrhotel', ['otrhotel'], buildOtrHotelRoom);   // (ZEELICH-1: the Imperial Hotel's lobby at Otringal, after LBA2's scene 81)
   add('celtemple', ['celtemple'], buildCelTempleRoom);   // (ZEELICH-1: the Temple of the Dark Monk under Celebration's summit, after LBA2's scene 93)
   add('wanniemine', ['wm_landing', 'wm_gallery', 'wm_blow'], buildWannieMine);   // (WAVE6 H-16: the deep landing, the deep seam, the Blow)
+  add('spidercave', ['spidercave'], buildSpiderCave161);   // (ROOMS-161m: S51, its mouth by the fort's headland; shut with ?rooms161=old, registered so a save inside loads)
+  add('monsterroom', ['monsterroom'], buildMonsterRoom161);   // (ROOMS-161m: S184, its mouth in the dome rock behind the Hacienda)
   add('kc_tunnel', ['kc_tunnel'], buildKcTunnel);   // (KEYS-CLOVER K1: FunFrock's old passage under the fort)
   add('kc_pump', ['kc_pump'], buildKcPump);   // (KEYS-CLOVER K2: Otringal's fountain pump house)
   add('kc_goats', ['kc_goats'], buildKcGoats);   // (KEYS-CLOVER K3: Grandma's old house in Lhar)

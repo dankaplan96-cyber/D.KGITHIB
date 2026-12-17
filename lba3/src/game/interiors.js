@@ -19,6 +19,7 @@ import { WL, buildWellWorks, CH1291_OLD } from './wellworks.js';
 import { dressWorkshop } from './workshoplife.js';
 import { windowViewMaterial, windowViewPlane, viewPlaneGeo, TILES as VIEW_TILES } from './windowviews.js';
 import { P207 } from './puzzles207.js';
+import { ROOMS161, buildOffice161 } from './rooms161b.js';   // (ROOMS-161b: the Water Office in LBA2's museum, at its size; ?rooms161=old this one)
 import { DIALS613, logSpreadTexture } from './dials613.js';   // (DIALS-613: the keeper's windows readable; Zoé's spot clear of the way round)   // (PUZZLES-207, ?puzzles207=1: the old keeper's marks in the lamp room)
 const BRIX512_IN = (() => { try { return new URLSearchParams(globalThis.location?.search || '').get('brix512') !== 'old'; } catch { return true; } })();   // (oneplace.js BRIX512)
 
@@ -1343,6 +1344,7 @@ function buildWell(scene, physics) {
 
 // ------------------------------------------------------------------ Citadel's Water Office (Gilbert & Mira)
 function buildOffice(scene, physics) {
+  if (ROOMS161) return buildOffice161(scene, physics);
   const B = new RoomBuilder(scene, physics, 'office', 1200, 0);
   const R = B.room, k = B.k;
   const W = 8, D = 7, H = 3.0;

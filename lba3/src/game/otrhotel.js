@@ -24,6 +24,8 @@ import { RoomBuilder } from './interiors.js';
 import { MAT, M, TEX, rbox, plane, cyl, sphere, lathe, canvasTex, jar, railing } from './props.js';
 import { FIT } from './worldfit.js';
 import { PLACES164 } from './places164.js';   // (PLACES-164 §12: the key board full, the waiting family's cases)
+import { ROOMS161 } from './rooms161.js';
+import { buildHotel161 } from './rooms161i.js';   // (ROOMS-161i: the lobby at LBA2's size)
 
 export const OTRHOTEL_AT = { x: 9400, z: 0 };
 export const HOTEL = {};
@@ -76,6 +78,8 @@ function coinMachine(k, kind) {
 }
 
 export function buildOtrHotelRoom(scene, physics) {
+  // (ROOMS-161i: LBA2's scene 81 at its size, rooms161i.js, with this room's pieces; ?rooms161=old: the room below)
+  if (ROOMS161) return buildHotel161(scene, physics, { at: OTRHOTEL_AT, HOTEL, pieces: { tierLamp, armchair, deckChair, coinMachine }, crisis: PLACES164 ? hotelCrisis161 : null });
   const B = new RoomBuilder(scene, physics, 'otrhotel', OTRHOTEL_AT.x, OTRHOTEL_AT.z);
   const R = B.room, k = B.k;
   const W = 22, D = 16, H = 5.6;
@@ -188,4 +192,30 @@ export function otrHotelExit(to) {
   if (to !== 'otrhotel-out') return null;
   const d = plazaDoor();
   return { room: 'isle_otringal', x: d.x + Math.sin(d.ry) * 1.2, z: d.z + Math.cos(d.ry) * 1.2, a: d.ry };
+}
+
+// PLACES-164 §12 in ROOMS-161i's lobby (rooms161i.js calls it with its key rack and a spot inside the door): the FULL
+// card over the rack, a key in every empty hole, the family's cases and bundle, all shown only while the island is in
+// its crisis (story/islandpeople.js setCrisis); before and after, the rack as the room built it
+function hotelCrisis161(B, o) {
+  const brass = GOLD(), full = new THREE.Group(); full.name = 'p164-hotel-full'; B.group.add(full);
+  const keys = [];
+  for (let i = 0; i < 6; i++) for (let j = 0; j < 4; j++) {
+    if ((i * 7 + j * 3) % 5) continue;   // (the holes rooms161i.js left empty)
+    const key = new THREE.Group(); key.position.set(o.x - o.w / 2 + 0.15 + i * 0.3, o.y + 0.17 + j * 0.31, o.BZ + 0.27);
+    const bow = new THREE.Mesh(new THREE.TorusGeometry(0.025, 0.008, 4, 10), brass); bow.position.y = 0.06; key.add(bow);
+    const st = new THREE.Mesh(rbox(0.03, 0.12, 0.02, 0.005), brass); st.position.y = -0.02; key.add(st);
+    full.add(key); keys.push(key);
+  }
+  const card = new THREE.Mesh(plane(0.7, 0.24), MAT.map(canvasTex(192, 66, (c, w, h) => { c.fillStyle = '#f2e6c8'; c.fillRect(0, 0, w, h); c.strokeStyle = '#8a2a20'; c.lineWidth = 4; c.strokeRect(4, 4, w - 8, h - 8); c.fillStyle = '#8a2a20'; c.font = 'bold 40px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('FULL', w / 2, h / 2 + 2); }), 0.6));
+  card.position.set(o.x, o.y + 1.55, o.BZ + 0.27); full.add(card);
+  const sx = o.sx, sz = o.sz;
+  [[0, 0, 0.62, 0.42, 0.2, '#6a4a8a', 0.1], [0.05, 0.42, 0.5, 0.34, 0.18, '#3a6a5a', -0.15], [0.75, 0, 0.42, 0.3, 0.16, '#8a5a2a', 0.5]].forEach(([dx, dy, w, h, d, col, ry]) => {
+    const m = new THREE.Mesh(rbox(w, h, d, 0.03), MAT.paint(col, 0.6)); m.position.set(sx + dx, dy + h / 2, sz); m.rotation.y = ry; full.add(m);
+    const hd = new THREE.Mesh(new THREE.TorusGeometry(0.06, 0.012, 4, 10, Math.PI), MAT.paint('#2a1a10', 0.5)); hd.position.set(sx + dx, dy + h + 0.005, sz); hd.rotation.y = ry; full.add(hd);
+  });
+  { const b = new THREE.Mesh(sphere(0.22, 8, 6), MAT.cloth('#c8b090', '#a89070')); b.scale.set(1.2, 0.8, 1); b.position.set(sx - 0.5, 0.17, sz + 0.2); full.add(b); }
+  B.col(sx + 0.3, sz, 0.75, 0.3, 0.9, { noStand: true });
+  HOTEL.p164 = { full, keys, setCrisis(on) { full.visible = !!on; } };
+  HOTEL.p164.setCrisis(false);
 }

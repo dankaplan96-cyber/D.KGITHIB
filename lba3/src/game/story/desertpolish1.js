@@ -39,7 +39,7 @@ export class DesertPolish1 extends ChapterBase {
       const P = R.practice;
       consider(dist(P.lever.x, P.lever.z), P.lever.r, { kind: 'dp1_lever', label: 'p_lever' });
       consider(dist(P.line.x, P.line.z), 1.3, { kind: 'dp1_read', id: P.broken() >= 3 ? 'dp1_practice_done' : 'dp1_practice', label: 'p_look' });
-      if (DP4) consider(dist(P.line.x - 3.7, P.line.z - 2.2), 1.0, { kind: 'dp1_read', id: 'dl_practice4', label: 'p_read' });   // (DESERT-POLISH-4: the tallies on the left wall)
+      if (DP4) consider(P.tally ? dist(P.tally.x, P.tally.z) : dist(P.line.x - 3.7, P.line.z - 2.2), 1.0, { kind: 'dp1_read', id: 'dl_practice4', label: 'p_read' });   // (DESERT-POLISH-4: the tallies on the left wall)
       const Dr = R.p164;   // (PLACES-164 §8: the shutter's cord while it stands open; the sheet once it is down)
       if (Dr && Dr.open) consider(dist(Dr.cord.x, Dr.cord.z), Dr.cord.r, { kind: 'p164_cord', label: 'p_sw_shut' });
       if (Dr && Dr.down && !Dr.taken) consider(dist(Dr.sheetAt.x, Dr.sheetAt.z), Dr.sheetAt.r, { kind: 'p164_sheet', label: 'p_take' });

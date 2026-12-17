@@ -26,6 +26,7 @@ import { quietRock } from './quietrock.js';
 import { skyTinted } from '../engine/lightsky.js';
 import { Batch, pm, cached, lathe, cyl, bbox } from './kit.js';
 import { RoomBuilder } from './interiors.js';
+import { ROOMS161, library161, library161End } from './rooms161b.js';   // (ROOMS-161b: the Library at LBA1 scene 10's size; ?rooms161=old as before)
 import './text/principal68.js';
 import { W260 } from '../engine/water260.js';
 import { SWEEP318 } from '../engine/sweep318.js';
@@ -404,7 +405,7 @@ function tavernRoom(scene, physics) {
 }
 function libraryRoom(scene, physics) {
   const C = P68_ROOMS.p68_library, W = 14, D = 10, H = 4.2;
-  const B = new RoomBuilder(scene, physics, 'p68_library', C.x, C.z), R = B.room;
+  const B = ROOMS161 ? library161(scene, physics, C) : new RoomBuilder(scene, physics, 'p68_library', C.x, C.z), R = B.room;   // (ROOMS-161b)
   B.floor(W, D, pm('#a08a6c', 0.8)); B.walls(W, D, H, pm('#ece4d2', 0.9), pm('#7a5a3c', 0.85));
   const wood = pm('#5e4028', 0.85), paper = pm('#d8cba8', 0.9);
   if (!P68S2) {
@@ -430,6 +431,7 @@ function libraryRoom(scene, physics) {
   R.exits.push({ ...B.world(0, D / 2 - 0.2), r: 0.8, room: 'p68' });
   R.spawn = { ...B.world(0, D / 2 - 1.3), a: Math.PI };
   R.entries = { p68: R.spawn }; R.view = 11; R.music = 'home'; R.surface = 'wood';
+  if (ROOMS161) library161End(B);   // (ROOMS-161b: the street door in the long hall, the cut walls)
   return B.finish();
 }
 // #68 stage 2: the embassy's hall (Zeelich's embassy at the quay's east end; principal68s2.js embassyRoom). Its door

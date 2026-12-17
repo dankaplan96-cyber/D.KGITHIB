@@ -13,6 +13,9 @@ import { RoomBuilder } from './interiors.js';
 import { MAT, rbox, plane, cyl, sphere, lathe, canvasTex, bench, jar, candle, rug, M, TEX } from './props.js';
 import { SCHOOL_FOYER_AT, SCHOOL_PRACTICE_AT } from './desertpolish1.js';
 import { PLACES164 } from './places164.js';   // (PLACES-164 §8: the draught, the shutter, Tiko's practice sheet)
+import { ROOMS161 } from './rooms161.js';
+import { buildFoyer161 } from './rooms161e.js';   // (ROOMS-161e: the entrance hall at LBA2's size)
+import { buildSchoolPractice161 } from './rooms161d.js';   // (ROOMS-161d: the practice room at LBA2's size)
 
 const stoneM = () => M('dp1_stone', () => { const t = TEX.stone('grey'); const m = new THREE.MeshStandardMaterial({ map: t, color: '#dcdad6', roughness: 0.9, emissive: '#ffffff', emissiveMap: t, emissiveIntensity: 0.2 }); m.userData.tile = 2; return m; });
 const pillarG = () => lathe([[0.001, 0], [0.3, 0], [0.28, 0.15], [0.22, 0.26], [0.22, 3.6], [0.29, 3.75], [0.3, 3.9], [0.001, 3.9]], 12);
@@ -47,6 +50,8 @@ const starTex = () => canvasTex(256, 256, (x, W) => {
 
 // ------------------------------------------------------------------ the entrance hall
 export function buildSchoolFoyer(scene, physics) {
+  // (ROOMS-161e: LBA2's scene 28 at its size, rooms161e.js, in this room's kit; ?rooms161=old: the hall below)
+  if (ROOMS161) return buildFoyer161(scene, physics, { at: SCHOOL_FOYER_AT, stone: stoneM(), boardTex, starTex });
   const B = new RoomBuilder(scene, physics, 'schoolfoyer', SCHOOL_FOYER_AT.x, SCHOOL_FOYER_AT.z);
   const R = B.room, k = B.k;
   const W = 11, D = 8, H = 6.5, stone = stoneM(), cap = MAT.stone('grey', 1.2), iron = MAT.iron(), rough = MAT.rubble('grey');
@@ -95,6 +100,8 @@ export function buildSchoolFoyer(scene, physics) {
 
 // ------------------------------------------------------------------ the practice room
 export function buildSchoolPractice(scene, physics) {
+  // (ROOMS-161d: LBA2's scene 33 at its size, rooms161d.js, with this room's stone and tallies; ?rooms161=old: below)
+  if (ROOMS161) return buildSchoolPractice161(scene, physics, { at: SCHOOL_PRACTICE_AT, stone: stoneM(), tallyTex, draught: PLACES164 ? buildDraught : null });
   const B = new RoomBuilder(scene, physics, 'schoolpractice', SCHOOL_PRACTICE_AT.x, SCHOOL_PRACTICE_AT.z);
   const R = B.room, k = B.k;
   const W = 10, D = 9, H = 6, stone = stoneM(), cap = MAT.stone('grey', 1.2), iron = MAT.iron(), rough = MAT.rubble('grey');
@@ -156,10 +163,10 @@ export function buildSchoolPractice(scene, physics) {
 // pennants hang still, the sheet slides down to the floor. Picked up (story/desertpolish1.js): the official way to
 // break the three targets in ink, and a quicker one in pencil on the back: Tiko's. After that his chalk sketch of it
 // shows on the left wall. Nothing collides; nothing is saved (the room's own state, each visit as it was left)
-function buildDraught(B, R, { W, D, iron, cap }) {
-  const k = B.k, wx = -2.8, wz = -D / 2 + 0.31;   // (the west back window, its inner face)
+export function buildDraught(B, R, { W, D, iron, cap, wx = -2.8, top = 5.45 }) {   // (ROOMS-161d's practice room calls it too: its window and height)
+  const k = B.k, wz = -D / 2 + 0.31;   // (the west back window, its inner face)
   const wood = MAT.wood('dark');
-  const shutter = new THREE.Group(); shutter.position.set(wx, 5.45, wz + 0.04); B.group.add(shutter);
+  const shutter = new THREE.Group(); shutter.position.set(wx, top, wz + 0.04); B.group.add(shutter);
   { const p = new THREE.Mesh(rbox(1.1, 2.1, 0.05, 0.01), wood); p.position.y = -1.05; shutter.add(p);
     for (const y of [-0.4, -1.7]) { const b = new THREE.Mesh(rbox(1.12, 0.09, 0.07, 0.01), iron); b.position.set(0, y, 0.02); shutter.add(b); } }
   const cord = new THREE.Mesh(cyl(0.008, 0.008, 1, 4), MAT.flat('#c8b080', 0.9)); B.group.add(cord);
@@ -178,7 +185,7 @@ function buildDraught(B, R, { W, D, iron, cap }) {
     c.beginPath(); c.moveTo(64, 150); c.lineTo(28, 54); c.moveTo(64, 150); c.lineTo(64, 54); c.moveTo(64, 150); c.lineTo(100, 54); c.stroke();
   });
   const sheet = new THREE.Mesh(plane(0.22, 0.3), MAT.map(sheetTex, 0.85)); sheet.material.side = THREE.DoubleSide; B.group.add(sheet);
-  const HI = { x: -1.7, y: 3.0, z: -D / 2 + 0.34 }, LO = { x: -1.55, y: 0.012, z: -D / 2 + 1.25 };
+  const HI = { x: wx + 1.1, y: 3.0, z: -D / 2 + 0.34 }, LO = { x: wx + 1.25, y: 0.012, z: -D / 2 + 1.25 };
   // Tiko's chalk on the left wall by the tallies: a ball off the wall into two, then the third
   const sketch = new THREE.Mesh(plane(1.1, 0.7), new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, map: canvasTex(220, 140, (c, Ww, Hh) => {
     c.clearRect(0, 0, Ww, Hh); c.strokeStyle = c.fillStyle = 'rgba(240,236,224,0.9)'; c.lineWidth = 4; c.lineCap = 'round';
@@ -195,9 +202,9 @@ function buildDraught(B, R, { W, D, iron, cap }) {
   R.updaters.push((dt, t) => {
     S.shut = Math.max(0, Math.min(1, S.shut + (S.open ? -dt : dt) * 2.5));
     shutter.rotation.x = -1.35 * (1 - S.shut);
-    const sy = 5.45 - (S.shut > 0.5 ? 2.1 : 0.6 + S.shut * 1.0);   // (the cord's top: at the shutter's foot)
-    const top = { x: wx + 0.5, y: sy, z: wz + 0.12 }, foot = { ...cordFoot, y: S.open ? cordFoot.y : cordFoot.y + 0.35 };
-    cord.position.set((top.x + foot.x) / 2, (top.y + foot.y) / 2, (top.z + foot.z) / 2); cord.scale.y = Math.max(0.1, top.y - foot.y); knob.position.set(foot.x, foot.y - 0.02, foot.z);
+    const sy = top - (S.shut > 0.5 ? 2.1 : 0.6 + S.shut * 1.0);   // (the cord's top: at the shutter's foot)
+    const ct = { x: wx + 0.5, y: sy, z: wz + 0.12 }, foot = { ...cordFoot, y: S.open ? cordFoot.y : cordFoot.y + 0.35 };
+    cord.position.set((ct.x + foot.x) / 2, (ct.y + foot.y) / 2, (ct.z + foot.z) / 2); cord.scale.y = Math.max(0.1, ct.y - foot.y); knob.position.set(foot.x, foot.y - 0.02, foot.z);
     const wind = 1 - S.shut;
     flags.forEach((f, i) => { f.rotation.x = wind * (0.9 + 0.25 * Math.sin(t * 7 + i * 1.3)); f.rotation.y = wind * 0.2 * Math.sin(t * 5 + i); });
     if (!S.open) S.drop = Math.min(1, S.drop + dt * 0.9);

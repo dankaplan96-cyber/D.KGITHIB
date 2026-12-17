@@ -34,7 +34,7 @@ import { alongPoint } from './edgereach.js';
 
 const SPOT = {
   set: { x: 3.5, z: 1.95, a: -0.5 },     // house-local: on the rug in Arthur's toy corner, between his boat and the radio's table
-  tin: { x: 3.55, z: 3.45 },             // cellar-local: a loose floor tile in the south-east corner
+  tin: { x: 3.55, z: 3.45 },             // cellar-local: a loose floor tile in the south-east corner (ROOMS-161d: R.spots161)
   tube: { x: 0.05, z: 11.05 },           // house-local: in Twinsen's coat on the hall's coat stand by the front door (interiors.js)
 };
 const VALVE_COOL = 25;   // s a jet keeps the stop-cock cool enough to turn
@@ -62,7 +62,7 @@ export class Kit2 extends ChapterBase {
     }
     // ---- Arthur's radio valve, hidden in Twinsen's coat on the hall's stand (seen only for the moment it is found)
     if (R.house && this.once('tube')) {
-      const s = SPOT.tube, grp = holder(R.house, s.x, 1.02, s.z - 0.2, 0.4);   // (at the coat's pocket, on its north side)
+      const s = R.house.spots161?.tube || SPOT.tube, grp = holder(R.house, s.x, 1.02, s.z - 0.2, 0.4);   // (ROOMS-161g: the coat stand by the moved front door)   // (at the coat's pocket, on its north side)
       const v = new THREE.Group(); v.visible = false; grp.add(v);
       const base = new THREE.Mesh(cyl(0.035, 0.04, 0.03, 10), MAT.flat('#2a2420', 0.6)); base.position.y = 0.015; v.add(base);
       const glass = new THREE.Mesh(lathe([[0.001, 0], [0.03, 0], [0.032, 0.05], [0.026, 0.085], [0.012, 0.1], [0.001, 0.104]], 10), new THREE.MeshStandardMaterial({ color: '#d8eef0', roughness: 0.1, transparent: true, opacity: 0.55 }));
@@ -72,7 +72,7 @@ export class Kit2 extends ChapterBase {
     }
     // ---- the cellar's loose tile, and Twinsen's old tin under it
     if (R.cellar && this.once('tin')) {
-      const s = SPOT.tin, grp = holder(R.cellar, s.x, 0, s.z, 0.12);
+      const s = R.cellar.spots161?.tin || SPOT.tin, grp = holder(R.cellar, s.x, 0, s.z, 0.12);
       const tile = new THREE.Mesh(rbox(0.5, 0.035, 0.5, 0.01), MAT.flat('#a86a40', 0.6)); tile.position.y = 0.022; tile.rotation.y = 0.05; grp.add(tile);
       const hole = new THREE.Mesh(rbox(0.44, 0.01, 0.44, 0.005), MAT.flat('#1a120c', 1)); hole.position.y = 0.006; hole.visible = false; grp.add(hole);
       const tin = new THREE.Group(); tin.position.set(0, 0.0, 0); tin.visible = false; grp.add(tin);

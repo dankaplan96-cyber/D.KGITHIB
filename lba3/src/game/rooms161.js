@@ -33,7 +33,8 @@
 import * as THREE from 'three';
 import { RoomBuilder } from './interiors.js';
 import { MAT, rbox, plane, cyl, sphere, lathe, canvasTex, table, chair, counter, barrel, crate, pottedPlant,
-  rug, bench, locker, cargoCrate, plate, jar, chest, wallSconce, wallShelf, flowerTub, planterBox, handCart, workbench, toolBoard } from './props.js';
+  rug, bench, locker, cargoCrate, plate, jar, chest, wallSconce, wallShelf, flowerTub, planterBox, handCart, workbench, toolBoard,
+  noticeBoard, floorLamp, torus } from './props.js';
 import { goodsShelf, sackPile, basket, hanging, boxStack } from './roomdress.js';
 import './text/rooms161.js';
 
@@ -128,6 +129,25 @@ function palm(k, h = 2.6, s = 1) {
 }
 // a lamp on a wall at 2.3 m (the rooms have no ceiling to hang one from); ry: facing into the room
 const sconce = (k, x, z, ry, y = 2.3) => k.at(x, y, z, ry, () => wallSconce(k));
+// (ROOMS-161 fixes 17.12, review161 §9: a hanging lamp's cord ends at a joist, the cut-away rooms having no ceiling to
+//  hang it from: a dark beam out from a far wall's top to just past the lamp, a brass rose under it at each cord.
+//  joist: along z (axis 'n', from the back wall at a0) or x ('w', from the left wall) at c, its top at `top`)
+export function joist(k, axis, c, a0, a1, top, m = MAT.wood('dark')) {
+  const len = a1 - a0, mid = (a0 + a1) / 2;
+  if (axis === 'n') k.add(rbox(0.16, 0.2, len, 0.02), m, c, top - 0.04, mid); else k.add(rbox(len, 0.2, 0.16, 0.02), m, mid, top - 0.04, c);
+}
+export const lampRose = (k, x, z, top) => k.add(cyl(0.07, 0.09, 0.04, 12), MAT.brass(), x, top - 0.16, z);
+// each lamp [x, z] to the nearer of the room's back (z = BZ) and left (x = LX) walls (or to `axis`'s wall); lamps in
+// one line share one beam
+export function lampJoists(k, lamps, { top, BZ, LX, axis = null }) {
+  const lines = new Map();
+  for (const [x, z] of lamps) {
+    const n = axis ? axis === 'n' : z - BZ <= x - LX, key = n ? 'n' + x.toFixed(2) : 'w' + z.toFixed(2);
+    const L = lines.get(key) || { n, c: n ? x : z, far: -1e9 }; L.far = Math.max(L.far, n ? z : x); lines.set(key, L);
+    lampRose(k, x, z, top);
+  }
+  for (const L of lines.values()) joist(k, L.n ? 'n' : 'w', L.c, (L.n ? BZ : LX) - 0.1, L.far + 0.3, top);
+}
 // jars on a wall shelf at height y (a row of the café's crocks and bottles)
 function jarShelf(k, x, y, z, ry, w = 1.4, seed = 1) {
   k.at(x, y, z, ry, () => { wallShelf(k, { w, pal: 'dark' }); const C = ['#c86a3a', '#2f7a9a', '#e8c088', '#7a3a2a', '#4a8a6a']; for (let i = 0; i < Math.floor(w / 0.24); i++) jar(k, -w / 2 + 0.16 + i * 0.24, 0.025, 0, ['jar', 'bottle', 'crock'][(i + seed) % 3], C[(i * 3 + seed) % 5], 0.9); });
@@ -179,11 +199,42 @@ export function buildHaciendaBar(scene, physics, { at, reg }) {
   for (const s of [-1, 1]) k.add(rbox(1.7, 0.18, 0.14, 0.02), MAT.wood('dark'), LX + 0.85, H - 0.12, LZ + s * 0.62);
   k.add(rbox(0.9, 0.06, 1.1, 0.01), MAT.planks('dark'), LX + 0.6, H - 0.06, LZ);
   k.add(cyl(0.04, 0.04, 0.5, 6), MAT.iron(), LX + 0.95, H - 0.11, LZ, 0, { rx: Math.PI / 2 });
-  lookOf(B, reg, id, 'hc_hatch', LX + 0.2, LZ, LX + 1.1, LZ + 0.7, 1.3);
+  // (ROOMS-161 fixes 17.12, review161 §7: the ladder went up into the black. A piece of the ceiling's boards round the
+  //  hatch, on the joists, so the ladder ends at a ceiling; the hatch's frame, the day showing round the bolted lid, a
+  //  lantern on its hook by the ladder's top)
+  {
+    const bd = MAT.planks('honey'), x0 = LX, x1 = LX + 1.7, z0 = LZ - 0.95, z1 = LZ + 0.95, hx0 = LX + 0.12, hx1 = LX + 1.1, hz0 = LZ - 0.6, hz1 = LZ + 0.6, y = H - 0.01;
+    for (const [a, b, c, d] of [[x0, x1, z0, hz0], [x0, x1, hz1, z1], [hx1, x1, hz0, hz1], [x0, hx0, hz0, hz1]]) k.add(rbox(b - a, 0.05, d - c, 0.01), bd, (a + b) / 2, y, (c + d) / 2);
+    for (const [a, b, c, d] of [[x0, x1, z1 - 0.06, z1], [x1 - 0.06, x1, z0, z1]]) k.add(rbox(b - a, 0.16, d - c, 0.01), MAT.wood('dark'), (a + b) / 2, y - 0.04, (c + d) / 2);   // (its cut edge)
+    const fr = MAT.wood('dark'), day = MAT.glow('#fff6dc', '#ffe8b0', 1.6);
+    for (const s of [-1, 1]) { k.add(rbox(hx1 - hx0 + 0.12, 0.08, 0.06, 0.01), fr, (hx0 + hx1) / 2, y + 0.04, LZ + s * 0.63); k.add(rbox(0.06, 0.08, hz1 - hz0, 0.01), fr, s < 0 ? hx0 - 0.03 : hx1 + 0.03, y + 0.04, LZ); }
+    for (const s of [-1, 1]) { k.add(rbox(hx1 - hx0, 0.02, 0.035, 0.005), day, (hx0 + hx1) / 2, y + 0.005, LZ + s * 0.575); k.add(rbox(0.035, 0.02, hz1 - hz0 - 0.08, 0.005), day, s < 0 ? hx0 + 0.02 : hx1 - 0.02, y + 0.005, LZ); }
+    k.at(LX + 0.04, H - 0.75, LZ + 0.75, Math.PI / 2, () => { k.add(rbox(0.04, 0.22, 0.04, 0.01), MAT.iron(), 0, 0.15, 0.04); k.add(cyl(0.07, 0.08, 0.2, 8), MAT.glow('#ffe0a0', '#ffb040', 1.3), 0, -0.05, 0.16); k.add(cyl(0.09, 0.05, 0.05, 8), MAT.iron(), 0, 0.07, 0.16); });
+  }
+  // (the hatch looked at over the counter's gate, below: the way behind the counter is the owner's. A look is measured
+  //  at its `at`: there the ladder's foot behind the gate)
+  lookOf(B, reg, id, 'hc_hatch', LX + 0.5, -4.6, LX + 0.9, -3.4, 1.5);
   // the owner's place behind the counter (S24's Clerk at (2.6, 1.8)), facing the room
-  reg[id].npcSpots.keeper = { x: B.cx - 7.3, z: B.cz - 7.1, a: Math.PI * 0.25 };
+  // (ROOMS-161 fixes 17.12: the counter's end is shut by a gate, below, so he stands up at the counter's west arm, beside
+  //  the guest book, in reach of a talk across it; he stood 3 m back by the shelves, reached only from behind the counter)
+  reg[id].npcSpots.keeper = { x: B.cx - 7.45, z: B.cz - 5.2, a: 0.15 };
+  // the counter's end by the west wall: a short arm on to a half-door gate at the wall, latched (the staff's side)
+  B.put(-7.475, -4.2, 0, (kk) => counter(kk, { w: 1.05, d: 0.62, h: 1.1, pal: 'dark' }));
+  {
+    const gx0 = -8.0, gx1 = LX, gz = -4.2, m = MAT.wood('dark'), gw = gx0 - gx1 - 0.12, gc = (gx0 + gx1) / 2 + 0.02;
+    k.add(rbox(0.1, 1.15, 0.12, 0.02), m, gx1 + 0.06, 0.575, gz);
+    k.add(rbox(gw, 0.9, 0.05, 0.02), m, gc, 0.55, gz); k.add(rbox(gw - 0.16, 0.6, 0.06, 0.02), MAT.wood('honey'), gc, 0.52, gz);
+    k.add(rbox(gw + 0.04, 0.07, 0.09, 0.02), MAT.wood('honey'), gc, 1.03, gz);
+    for (const y of [0.25, 0.85]) k.add(rbox(0.2, 0.04, 0.07, 0.01), MAT.iron(), gx1 + 0.2, y, gz);
+    k.add(rbox(0.1, 0.05, 0.08, 0.01), MAT.brass(), gx0 - 0.1, 0.85, gz);
+    B.col((gx0 + gx1) / 2, gz, (gx0 - gx1) / 2, 0.12, 1.1, { noStand: true });
+    keep(B, reg, id, 'counter', (gx0 + gx1) / 2 - 0.5, gz, 1.1, 0.4);
+  }
   // ---- the drinkers' high tables east of the bar (S24's two customers at (9–10.5, 4–5))
   for (const [x, z] of [[-0.7, -5.3], [0.9, -4.2]]) { B.put(x, z, 0.4, (kk) => highTable(kk)); keep(B, reg, id, 'hightable', x, z, 0.95, 0.95); }
+  // (PEOPLE-162: Tomas at the first one, between two of its stools on its far side, facing the room: S24's Customer1.
+  //  story/ihomes.js stands each of the Hacienda's people at npcSpots[their id])
+  reg[id].npcSpots.ih_hctomas = { x: B.cx - 1.36, z: B.cz - 5.84, a: 0.885 };
   // ---- the north-east: the barrel rack (S24's 2.6 m block) and the stepped crates beside it
   {
     const x0 = 5.7, x1 = RX - 0.05, z0 = BZ + 0.05, z1 = -6.1, m = MAT.wood('dark'), xc = (x0 + x1) / 2, zc = (z0 + z1) / 2;
@@ -206,8 +257,14 @@ export function buildHaciendaBar(scene, physics, { at, reg }) {
   // south-west corner; the clay vase and a plant pot on the west wall (S24's two pick-ups)
   for (const [x, z, h] of [[-3.96, 1.73, 2.6], [LX + 0.45, FZ - 0.45, 2.4]]) { raisedBed(B, x, z, 0.9, 0.9, 0.5); k.at(x, 0.5, z, x, () => palm(k, h, 0.9)); keep(B, reg, id, 'palm', x, z, 0.45, 0.45); }
   B.put(LX + 0.42, -2.97, 0, (kk) => amphora(kk, '#c86a3a', 1.1));
+  // (PEOPLE-162: Sabi by the vase, S24's peddler; her pack against the wall at her feet, a blanket rolled on it)
+  reg[id].npcSpots.ih_hcsabi = { x: B.cx + LX + 1.2, z: B.cz - 2.45, a: 1.22 };
+  k.add(rbox(0.42, 0.36, 0.26, 0.06), MAT.cloth('#8a5a3a', '#c89a60'), LX + 0.65, 0.18, -2.38, 0.15);
+  k.add(rbox(0.44, 0.07, 0.28, 0.03), MAT.wood('dark'), LX + 0.65, 0.33, -2.38, 0.15);
+  k.add(cyl(0.08, 0.08, 0.46, 10), MAT.cloth('#2f7a84', '#e8dcc0'), LX + 0.65, 0.44, -2.38, 0.15, { rz: Math.PI / 2 });
+  B.col(LX + 0.65, -2.38, 0.24, 0.16, 0.5, { noStand: true });
   B.put(LX + 0.45, 1.63, 0, (kk) => pottedPlant(kk, { kind: 'leafy', s: 1.4, potColor: '#3a7a8a' }));
-  k.at(LX + 0.04, 1.8, 3.4, Math.PI / 2, () => hanging(k, { w: 1.1, h: 1.3, bands: [DADO, '#f2ead6', '#e8b84a', '#f2ead6', DADO] }));
+  k.at(LX + 0.04, 1.8, 6.9, Math.PI / 2, () => hanging(k, { w: 1.1, h: 1.3, bands: [DADO, '#f2ead6', '#e8b84a', '#f2ead6', DADO] }));   // (ROOMS-161 fixes 17.12: from z 3.4, the notice board there)
   // by the street doors: a bench and a water jar for the walkers up from Kesh, a runner from the east door
   B.put(RX - 0.4, 2.6, -Math.PI / 2, (kk) => bench(kk, { w: 1.6, pal: 'dark' }));
   B.put(RX - 0.45, 7.6, 0, (kk) => amphora(kk, '#a85030', 0.85));
@@ -222,6 +279,24 @@ export function buildHaciendaBar(scene, physics, { at, reg }) {
   for (const [x, w] of [[-5.6, 2.2], [-1.4, 2.2], [7.2, 1.6]]) B.put(x, FZ - 0.35, 0, (kk) => planterBox(kk, { w, d: 0.5, h: 0.42, pal: 'dark', flowers: ['#e8343a', '#f2c94c', '#ffffff'], seed: Math.round(x * 3) }));
   B.put(LX + 0.4, -1.8, 0, (kk) => flowerTub(kk, { r: 0.3, color: '#c86a3a', kind: 'tulip', seed: 4 }));
   sconce(k, -3.0, BZ, 0); sconce(k, 3.2, BZ, 0); sconce(k, LX, -1.6, Math.PI / 2); sconce(k, LX, 2.6, Math.PI / 2);
+  // (ROOMS-161 fixes 17.12, review161 §7: the south half was a field of bare tiles. Along the west wall the notice board
+  //  of the Kesh walkers (lifts down, the pump's days, a room to let) over a bench; the long table where the survey men
+  //  ate (the owner's line ih_hacowner_2), two benches at it; a barrel table to stand at, the barrels by the south rim;
+  //  standing lamps by the south rim and the east door, the room having no ceiling to hang one from)
+  k.at(LX + 0.03, 1.55, 3.4, Math.PI / 2, () => noticeBoard(k, 1.0, 0.7, 24));
+  B.put(LX + 0.36, 3.4, Math.PI / 2, (kk) => bench(kk, { w: 1.3, pal: 'dark' }));
+  B.put(-4.0, 5.75, 0, (kk) => { table(kk, { w: 2.6, d: 0.9, pal: 'honey' }); plate(kk, -0.7, 0.785, 0.1, 0, '#e8dcc0', 0.11, false); kk.add(cyl(0.045, 0.04, 0.1, 8), MAT.paint('#f2ead6', 0.4), 0.5, 0.83, -0.15); kk.add(lathe([[0.001, 0], [0.09, 0], [0.11, 0.1], [0.07, 0.22], [0.05, 0.27], [0.001, 0.27]], 12), MAT.paint('#c86a3a', 0.8), 0.95, 0.78, 0.12); return { hw: 1.3, hd: 0.45, top: 0.78 }; });
+  for (const dz of [-0.72, 0.72]) B.put(-4.0, 5.75 + dz, 0, (kk) => bench(kk, { w: 2.3, pal: 'dark' }));
+  keep(B, reg, id, 'longtable', -4.0, 5.75, 1.3, 1.0);
+  for (const [x, z] of [[0.7, 4.9], [3.3, 3.5]]) B.put(x, z, 0, (kk) => { barrel(kk, { r: 0.36, h: 0.95, pal: x > 2 ? 'honey' : 'dark' }); kk.add(cyl(0.55, 0.55, 0.05, 18), MAT.wood('honey'), 0, 0.98, 0); kk.add(cyl(0.045, 0.04, 0.1, 8), MAT.paint('#f2ead6', 0.4), 0.15, 1.06, 0.1); kk.add(cyl(0.04, 0.035, 0.12, 8), MAT.glass('#c8e8d8', 0.6), -0.18, 1.065, -0.05); return { r: 0.56, top: 1.0 }; });
+  keep(B, reg, id, 'barreltable', 3.3, 3.5, 0.9, 0.9);
+  for (const [x, z] of [[1.55, 5.55], [-0.25, 4.45], [4.05, 4.1]]) B.put(x, z, 0, (kk) => { kk.add(cyl(0.19, 0.19, 0.06, 12), MAT.cloth('#2f7a84', '#e8dcc0'), 0, 0.76, 0); for (let j = 0; j < 3; j++) { const b = j * 2.09; kk.add(cyl(0.02, 0.025, 0.74, 5), MAT.wood('dark'), Math.sin(b) * 0.13, 0.37, Math.cos(b) * 0.13); } return { r: 0.2, top: 0.79 }; });
+  keep(B, reg, id, 'barreltable', 0.7, 4.9, 1.1, 1.0);
+  for (const x of [0.15, 0.9]) B.put(x, FZ - 0.5, 0, (kk) => barrel(kk, { r: 0.34, h: 0.9, pal: x > 0.5 ? 'honey' : 'dark' }));
+  k.at(0.52, 0.9, FZ - 0.5, Math.PI / 2, () => barrel(k, { r: 0.24, h: 0.55, pal: 'dark' }));
+  keep(B, reg, id, 'barrels', 0.52, FZ - 0.5, 0.75, 0.4);
+  for (const [x, z, sh] of [[-7.3, FZ - 0.45, '#e8c88a'], [2.45, FZ - 0.45, '#f2d8a0'], [RX - 0.45, 6.55, '#e8c88a']]) B.put(x, z, 0, (kk) => floorLamp(kk, { shade: sh }));
+  B.put(5.7, FZ - 0.35, 0, (kk) => bench(kk, { w: 1.2, pal: 'dark' }));
   // light: the bar's corner, the middle, the doors' side
   B.light('#ffe0b0', 3.2, 10, -6.4, 2.8, -6.0); B.light('#ffe8c8', 3.0, 12, 0, 3.2, 0.5); B.light('#ffe0b0', 2.4, 10, 5.0, 3.0, 4.5);
   // ---- the ways: the courtyard's door (west), both street doors out to the house's one door outside
@@ -253,7 +328,9 @@ function court(scene, physics, reg) {
   // the baths' doors (S29's two in the west wall, the men's north, the women's south): a painted sign over each, a tiled
   // mat before it, a look at the doorway (ROOMS-161: the owner remembers them; they read as bath doors from play)
   for (const [z, w, key, mat] of [[P.mbath.z, "MEN'S BATH", 'hc_mdoor', '#2f6a7a'], [P.wbath.z, "WOMEN'S BATH", 'hc_wdoor', '#3a8a9a']]) {
-    k.add(plane(1.7, 0.5), MAT.map(signTex([w, '~ ~ ~'], mat, '#f2ead6', 320, 96), 0.7), LX + 0.03, 2.9, z, Math.PI / 2);
+    // (ROOMS-161 fixes 17.12, review161 §12: a quarter larger, read at play distance; `?rooms161=old` as it was)
+    const ss = ROOMS161 ? 1.25 : 1;
+    k.add(plane(1.7 * ss, 0.5 * ss), MAT.map(signTex([w, '~ ~ ~'], mat, '#f2ead6', 320, 96), 0.7), LX + 0.03, 2.9 + (ss - 1) * 0.2, z, Math.PI / 2);
     k.at(LX + 1.0, 0, z, Math.PI / 2, () => rug(k, 1.4, 1.1, [mat, '#f2ead6', '#e8b84a', mat, '#f2ead6'], key === 'hc_mdoor' ? 11 : 12));
     lookOf(B, reg, id, key, LX + 0.1, z, LX + 1.9, z, 2.2);
   }
@@ -273,6 +350,9 @@ function court(scene, physics, reg) {
   B.col(FX, FZc, 0.76, 0.76, 2.4, { noStand: true });
   lookOf(B, reg, id, 'hc_fountain', FX, FZc, FX + FS / 2 + 0.7, FZc + 1.0, 3.6);
   keep(B, reg, id, 'fountain', FX, FZc, FS / 2, FS / 2);
+  // (PEOPLE-162: Old Fenn with his broom at the basin's north rim, S29's Fountain spot, facing it and the room; out of
+  //  the fountain look's way)
+  reg[id].npcSpots.ih_hcfenn = { x: B.cx + 1.3, z: B.cz + FZc - FS / 2 - 1.0, a: -0.44 };   // (1 m off the rim: his broom clears it as he turns)
   // ---- the west walk: stone benches along the wall between the baths' doors
   for (const [z0, z1] of [[BZ + 0.5, P.mbath.z - 1.1], [P.mbath.z + 1.1, P.wbath.z - 1.1]]) {
     const z = (z0 + z1) / 2, l = z1 - z0;
@@ -386,7 +466,48 @@ function wbath(scene, physics, reg) {
   for (const [x, z, c] of [[PX - PW / 2 + 0.14, PZ - PD / 2 + 0.14, '#3a8a9a'], [PX + PW / 2 - 0.14, PZ - PD / 2 + 0.14, '#f4a0c8'], [PX - PW / 2 + 0.14, PZ + PD / 2 - 0.14, '#e8c088']]) jar(k, x, RH, z, 'jar', c, 1.1);
   keep(B, reg, id, 'pool', PX, PZ, PW / 2, PD / 2);
   lookOf(B, reg, id, 'hc_wpool', PX, PZ, PX + PW / 2 + 0.8, PZ - 0.6, 3.0);
+  if (ROOMS161) {
+    // (ROOMS-161 fixes 17.12, review161 §4: where the pool's water comes from. The Hacienda's own line, run up from
+    //  Kesh's pump since it turns again (text/desert73.js ih_hacowner_wet), comes in through the back wall: a valve wheel
+    //  and its plate; down the wall onto the step, along the floor in a tiled gutter to a brass spout on the pool's north
+    //  rim, running. The overflow leaves by a lip in the south rim, along a gutter to the drain)
+    const cu = MAT.paint('#b8743a', 0.35), br = MAT.brass(), wet = MAT.glass('#bfe8f4', 0.55), gut = MAT.tiles('#3a8aa8', '#4a9ab8', '#2a5a6a', false, 2);
+    const x = PX - 0.6, BW = -P.D / 2, zs = BW + 0.9, zr = PZ - PD / 2, Y = 1.3, rp = 0.055;
+    k.add(cyl(0.1, 0.1, 0.05, 14), br, x, Y, BW + 0.03, 0, { rx: Math.PI / 2 });
+    k.add(cyl(rp, rp, 0.14, 10), cu, x, Y, BW + 0.1, 0, { rx: Math.PI / 2 });
+    k.add(sphere(rp * 1.3, 10, 8), cu, x, Y, BW + 0.17);
+    k.add(cyl(rp, rp, Y - BAND - 0.05, 10), cu, x, (Y + BAND + 0.05) / 2, BW + 0.17);
+    k.at(x, Y - 0.35, BW + 0.17, 0, () => { k.add(cyl(0.05, 0.05, 0.12, 8), br, 0, 0, 0.06, 0, { rx: Math.PI / 2 }); k.add(torus(0.13, 0.016, 6, 18), MAT.paint('#a8302a', 0.5), 0, 0, 0.13); for (let i = 0; i < 4; i++) k.add(rbox(0.24, 0.016, 0.016, 0.004), MAT.paint('#a8302a', 0.5), 0, 0, 0.13, 0, { rz: i * Math.PI / 4 }); });
+    k.add(plane(0.5, 0.16), MAT.map(signTex(['KESH LINE'], '#2f6a7a', '#f2ead6', 192, 64), 0.7), x - 0.38, Y - 0.18, BW + 0.02);
+    // along the step, down its edge, along the floor in its gutter, up the rim's face, over it: the spout
+    k.add(cyl(rp, rp, zs - BW - 0.17, 10), cu, x, BAND + 0.05, (BW + 0.17 + zs) / 2, 0, { rx: Math.PI / 2 });
+    k.add(cyl(rp, rp, BAND + 0.02, 10), cu, x, (BAND + 0.05) / 2 + 0.02, zs + 0.03);
+    k.add(rbox(0.22, 0.012, zr - zs - 0.06, 0.004), gut, x, 0.006, (zs + zr) / 2);
+    k.add(cyl(rp, rp, zr - zs - 0.1, 10), cu, x, 0.045, (zs + zr) / 2 - 0.02, 0, { rx: Math.PI / 2 });
+    // (the copper to the rim; a brass standpipe on it, its neck bent over the water: the spout)
+    const zp = zr - 0.08, GR = 0.22, top = RH + 0.55, zm = zp + 2 * GR;
+    k.add(cyl(rp, rp, RH, 10), cu, x, RH / 2 + 0.02, zp);
+    k.add(cyl(rp * 1.5, rp * 1.5, 0.05, 12), br, x, RH + 0.02, zp);
+    k.add(cyl(rp, rp, top - RH, 10), br, x, (top + RH) / 2, zp);
+    k.add(new THREE.TorusGeometry(GR, rp, 8, 14, Math.PI), br, x, top, zp + GR, Math.PI / 2);
+    k.add(lathe([[rp, 0], [rp * 1.6, -0.04], [rp * 1.7, -0.08], [rp * 1.2, -0.09]], 12), br, x, top, zm);
+    k.add(cyl(0.03, 0.045, top - 0.24, 8), wet, x, (top - 0.09 + 0.15) / 2, zm);
+    k.add(torus(0.13, 0.014, 4, 18), wet, x, 0.153, zm, 0, { rx: Math.PI / 2 });
+    k.add(torus(0.25, 0.011, 4, 20), wet, x, 0.152, zm, 0, { rx: Math.PI / 2 });
+    // the overflow: a brass lip in the south rim, the gutter to a drain by the floor's middle
+    const zo = PZ + PD / 2, xo = PX + 0.9, zd = zo + 1.15;
+    k.add(rbox(0.22, 0.03, 0.34, 0.01), br, xo, RH - 0.03, zo - 0.12);
+    k.add(rbox(0.16, 0.01, 0.3, 0.004), wet, xo, RH - 0.01, zo - 0.12);
+    k.add(rbox(0.2, 0.012, zd - zo - 0.1, 0.004), gut, xo, 0.006, (zo + zd) / 2 - 0.05);
+    k.add(rbox(0.14, 0.006, zd - zo - 0.12, 0.002), wet, xo, 0.014, (zo + zd) / 2 - 0.05);
+    k.add(cyl(0.16, 0.16, 0.014, 16), MAT.iron(), xo, 0.008, zd);
+    for (let i = -2; i <= 2; i++) k.add(rbox(0.24 - Math.abs(i) * 0.04, 0.006, 0.02, 0.002), MAT.flat('#1a2226', 0.9), xo, 0.017, zd + i * 0.05);
+  }
   bathDress(B, reg, id, { cloth: '#f4a0c8' });
+  // (PEOPLE-162: Mirra on the west step between its benches, facing the pool, her bucket beside her)
+  reg[id].npcSpots.ih_hcmirra = { x: B.cx - P.W / 2 + 1.45, z: B.cz + 0.25, a: Math.PI / 2 };
+  k.add(cyl(0.17, 0.14, 0.28, 12, true), MAT.wood('honey'), -P.W / 2 + 1.25, BAND + 0.14, 0.88);
+  k.add(cyl(0.155, 0.155, 0.01, 12), MAT.glass('#5fb8d0', 0.7), -P.W / 2 + 1.25, BAND + 0.25, 0.88);
   for (const [x, z] of [[PX - PW / 2 - 0.5, PZ + PD / 2 + 0.5], [PX + PW / 2 + 0.5, PZ + PD / 2 + 0.5]]) B.put(x, z, 0, (kk) => flowerTub(kk, { r: 0.26, color: '#3a8a9a', kind: 'tulip', seed: Math.round(x * 5) }));
   B.put(-1.2, P.D / 2 - 0.35, 0, (kk) => chest(kk, { w: 1.0, pal: 'pale', band: MAT.paint('#3a8a9a', 0.5) }));
   jarShelf(k, 0.4, 1.7, -P.D / 2 + 0.15, 0, 1.2, 3);
@@ -406,11 +527,20 @@ function mbath(scene, physics, reg) {
   for (const [x, z, a] of [[PX + 1.0, PZ - 1.1, 0.4], [PX + 0.9, PZ + 1.3, -0.7]]) k.add(rbox(1.0, 0.004, 0.03, 0.001), MAT.flat('#3a4a4a', 0.9), x, 0.03, z, a);
   // the lift: a round iron plate, a rail on its back half, a lever post; walked onto, it goes down
   const iron = MAT.iron();
+  // (ROOMS-161 fixes 17.12, review161 §5: the guard read as a black cage, nothing. Its posts painted the baths' teal, a
+  //  brass handrail, a striped ring round the plate, the lift's plate on the rail: it is the lift's guard)
+  const post = ROOMS161 ? MAT.paint('#2f6a7a', 0.45) : iron, rail = ROOMS161 ? MAT.brass() : iron;
   k.add(cyl(0.72, 0.72, 0.06, 24), MAT.plates('#5a5c64'), L.x, 0.03, L.z);
   k.add(new THREE.TorusGeometry(0.72, 0.035, 6, 28), MAT.brass(), L.x, 0.06, L.z, 0, { rx: Math.PI / 2 });
-  for (let i = 0; i <= 6; i++) { const a = Math.PI * (0.5 + i / 6); k.add(cyl(0.025, 0.025, 0.95, 6), iron, L.x + Math.sin(a) * 0.68, 0.5, L.z + Math.cos(a) * 0.68); }
-  k.add(new THREE.TorusGeometry(0.68, 0.03, 6, 20, Math.PI), iron, L.x, 0.98, L.z, Math.PI, { rx: Math.PI / 2 });   // (the back half, over the posts)
-  k.add(cyl(0.05, 0.06, 1.0, 8), iron, L.x - 0.55, 0.5, L.z - 0.4); k.add(cyl(0.02, 0.02, 0.45, 6), iron, L.x - 0.55, 1.1, L.z - 0.32, 0, { rx: -0.6 }); k.add(sphere(0.06, 8, 6), MAT.flat('#a01818', 0.6), L.x - 0.55, 1.3, L.z - 0.2);
+  for (let i = 0; i <= 6; i++) { const a = Math.PI * (0.5 + i / 6); k.add(cyl(0.025, 0.025, 0.95, 6), post, L.x + Math.sin(a) * 0.68, 0.5, L.z + Math.cos(a) * 0.68); }
+  k.add(new THREE.TorusGeometry(0.68, 0.03, 6, 20, Math.PI), rail, L.x, 0.98, L.z, Math.PI, { rx: Math.PI / 2 });   // (the back half, over the posts)
+  if (ROOMS161) {
+    const stripes = canvasTex(128, 128, (x, w, h) => { for (let i = -8; i < 16; i++) { x.fillStyle = i % 2 ? '#e8b830' : '#2a2a2e'; x.beginPath(); x.moveTo(i * 16, 0); x.lineTo(i * 16 + 16, 0); x.lineTo(i * 16 + 16 - 128, h); x.lineTo(i * 16 - 128, h); x.closePath(); x.fill(); } });
+    k.add(new THREE.RingGeometry(0.76, 0.9, 32), MAT.map(stripes, 0.8), L.x, 0.024, L.z, 0, { rx: -Math.PI / 2 });
+    k.add(new THREE.TorusGeometry(0.68, 0.02, 6, 20, Math.PI), post, L.x, 0.55, L.z, Math.PI, { rx: Math.PI / 2 });
+    k.at(L.x + 0.04, 0.76, L.z - 0.5, 0, () => { k.add(rbox(0.84, 0.36, 0.03, 0.01), MAT.wood('dark'), 0, 0, 0); k.add(plane(0.78, 0.31), MAT.map(signTex(['LIFT', 'TO THE CISTERN'], '#2f6a7a', '#f2ead6', 256, 96), 0.7), 0, 0, 0.017); });
+  }
+  k.add(cyl(0.05, 0.06, 1.0, 8), post, L.x - 0.55, 0.5, L.z - 0.4); k.add(cyl(0.02, 0.02, 0.45, 6), rail, L.x - 0.55, 1.1, L.z - 0.32, 0, { rx: -0.6 }); k.add(sphere(0.06, 8, 6), MAT.flat('#a01818', 0.6), L.x - 0.55, 1.3, L.z - 0.2);
   B.col(L.x - 0.55, L.z - 0.4, 0.08, 0.08, 1.0, { noStand: true });
   // the repair left in the dry pool: a ladder laid flat, a bucket, a lamp on the floor
   k.add(rbox(0.5, 0.06, 2.0, 0.01), MAT.wood('honey'), PX + 1.2, 0.04, PZ - 0.2, 0.1);
@@ -421,6 +551,8 @@ function mbath(scene, physics, reg) {
   bathDress(B, reg, id, { cloth: '#3a6a8a', lockers: true });
   B.put(-1.1, -P.D / 2 + 0.42, 0, (kk) => workbench(kk, { w: 2.0, d: 0.7, h: 0.9 }), { y: BAND });
   k.at(-1.1, 1.3, -P.D / 2 + 0.03, 0, () => toolBoard(k, 1.8, 0.8));
+  // (PEOPLE-162: Dov at the bench's west end, facing it, clear of the pool and its lift plate)
+  reg[id].npcSpots.ih_hcdov = { x: B.cx - 2.45, z: B.cz - 3.1, a: 2.34 };
   B.put(1.0, -P.D / 2 + 0.5, 0.3, (kk) => boxStack(kk, { n: 3, seed: 4, w: 0.55 }) || { hw: 0.32, hd: 0.32, top: 1.2 }, { y: BAND });
   B.put(0.8, P.D / 2 - 0.35, 0, (kk) => chest(kk, { w: 1.0, pal: 'dark' }));
   R.exits.push({ x: B.cx + L.x, z: B.cz + L.z, r: 0.5, room: 'hc_secret' });
@@ -455,9 +587,26 @@ function secret(scene, physics, reg) {
   for (const x of [DX + 0.1, CX - 0.1]) for (const z of [DZ0 + 0.1, DZ1 - 0.1]) k.add(rbox(0.16, 0.3, 0.16, 0.02), MAT.wood('dark'), x, DK + 0.1, z);
   // ---- the lift: its cage on the floor north of the landing, the shaft going up into the dark (S32's elevator shaft)
   const L = P.lift, iron = MAT.iron();
+  // (ROOMS-161 fixes 17.12, review161 §8: the cage read as a thin black lattice out of the picture. Its frame painted as
+  //  the bath's guard upstairs, the head of the shaft with its sheave where the frame ends, a lamp on the landing post,
+  //  the board over the way in; the far walls a lighter course of stone at eye height, below)
+  const cage = ROOMS161 ? MAT.paint('#2f6a7a', 0.45) : iron, cw = ROOMS161 ? 0.13 : 0.1;
   k.add(cyl(0.72, 0.72, 0.06, 24), MAT.plates('#5a5c64'), L.x, Q + 0.03, L.z);
-  for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) k.add(rbox(0.1, H - Q, 0.1, 0.01), iron, L.x + sx * 0.78, Q + (H - Q) / 2, L.z + sz * 0.55);
-  for (const y of [Q + 1.1, Q + 2.4, H - 0.3]) for (const sz of [-1, 1]) k.add(rbox(1.66, 0.06, 0.06, 0.01), iron, L.x, y, L.z + sz * 0.55);
+  for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) k.add(rbox(cw, H - Q, cw, 0.01), cage, L.x + sx * 0.78, Q + (H - Q) / 2, L.z + sz * 0.55);
+  for (const y of [Q + 1.1, Q + 2.4, H - 0.3]) for (const sz of [-1, 1]) k.add(rbox(1.66, 0.06, 0.06, 0.01), cage, L.x, y, L.z + sz * 0.55);
+  if (ROOMS161) {
+    k.add(rbox(1.8, 0.22, 1.34, 0.03), MAT.wood('dark'), L.x, H - 0.11, L.z);
+    k.add(new THREE.TorusGeometry(0.3, 0.05, 8, 20), iron, L.x, H + 0.12, L.z, Math.PI / 2);
+    k.add(cyl(0.06, 0.06, 0.4, 8), MAT.brass(), L.x, H + 0.12, L.z, 0, { rz: Math.PI / 2 });
+    for (const s of [-1, 1]) k.add(rbox(0.06, 0.32, 0.5, 0.01), iron, L.x + s * 0.2, H + 0.08, L.z);
+    k.at(L.x, Q + 2.8, L.z + 0.65, 0, () => { k.add(rbox(1.34, 0.5, 0.04, 0.01), MAT.wood('dark'), 0, 0, 0); k.add(plane(1.26, 0.42), MAT.map(signTex(['LIFT', 'UP TO THE BATHS'], '#efe2c2', '#2f4a50', 288, 96), 0.7), 0, 0, 0.022); });
+    k.at(L.x + 0.78 + cw / 2, Q + 1.9, L.z + 0.55, Math.PI / 2, () => { k.add(rbox(0.04, 0.22, 0.04, 0.01), iron, 0, 0.12, 0.04); k.add(cyl(0.09, 0.1, 0.26, 8), MAT.glow('#ffe0a0', '#ffb040', 1.8), 0, -0.06, 0.17); k.add(cyl(0.12, 0.06, 0.06, 8), iron, 0, 0.1, 0.17); k.add(cyl(0.07, 0.07, 0.03, 8), iron, 0, -0.2, 0.17); });
+    const band = MAT.plaster('#e2d4b4'), y0 = Q + 0.8, bh = 1.0, z0 = P.passage.z - 1.25, z1 = P.passage.z + 1.25;
+    k.add(rbox(W, bh, 0.04, 0.01), band, 0, y0 + bh / 2, BZ + 0.02);
+    for (const [a, b] of [[BZ, z0], [z1, FZ]]) k.add(rbox(0.04, bh, b - a, 0.01), band, LX + 0.02, y0 + bh / 2, (a + b) / 2);
+    for (const [a, b] of [[BZ, z0], [z1, FZ]]) k.add(rbox(0.06, 0.06, b - a, 0.01), MAT.stone('grey', 1.2), LX + 0.03, y0 + bh + 0.03, (a + b) / 2);
+    k.add(rbox(W, 0.06, 0.06, 0.01), MAT.stone('grey', 1.2), 0, y0 + bh + 0.03, BZ + 0.03);
+  }
   k.add(cyl(0.012, 0.012, H - Q - 0.6, 4), MAT.steel(), L.x, Q + (H - Q) / 2 + 0.3, L.z);
   B.col(L.x, L.z - 0.6, 0.85, 0.06, H, { noStand: true });
   // ---- the boat at the landing (S32's Boat at the esmer platform): flat, tied up, dry

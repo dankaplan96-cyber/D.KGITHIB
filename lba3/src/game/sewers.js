@@ -46,6 +46,10 @@ import { WEDGE613 } from './wedge613.js';   // (WEDGE-613: the hall's barrels, r
 import { OW, sewersWaterMat, sewersBake } from './oldwater.js';   // (OLD-WATER: the hall's water; ?oldwater=old the painted sea texture)
 import { PLACES164 } from './places164.js';   // (PLACES-164 §2: Lulu's low chalk arrow by the street hatch, from the evacuation)
 import { S231, buildHall231, buildVault231, buildStreet231 } from './sewers231.js';   // (SEWERS-231: Fosse's sluice, on by default; ?sewers231=old: nothing of it built)
+import { ROOMS161 } from './rooms161.js';
+import { buildGlobe161 } from './rooms161b.js';   // (ROOMS-161b: the globe's room at LBA2's scene 34 size; ?rooms161=old as before)
+import { buildVault161 } from './rooms161c.js';   // (ROOMS-161c: the treasure room at LBA2's size)
+import { buildSewer161 } from './rooms161j.js';   // (ROOMS-161j: the hall at LBA2's scene 17 size)
 
 export const SEWER_AT = { sewer: { x: 5800, z: 0 }, sewervault: { x: 5880, z: 0 }, sewerglobe: { x: 5960, z: 0 } };
 // DOORS-LBA2 #1-#5: LBA2's two lift hatches (its scenes 42 and 48 → 17), in our Citadel's metres. The lower town's
@@ -200,6 +204,8 @@ function liftFoot(B, k, L, y, H, alongX) {
 }
 
 function buildHall(scene, physics) {
+  // (ROOMS-161j: LBA2's scene 17 at its size and plan, rooms161j.js, in this kit; ?rooms161=old: the hall below)
+  if (ROOMS161) return buildSewer161(scene, physics, { at: SEWER_AT.sewer, stoneM, rubbleM, capM, paveM, ironM, rustM, waterM, plaqueM, gargoyleGeo, spikedRing, globeLamp, railing, liftFoot, HATCHES, OW, sewersWaterMat, sewersBake, S231, buildHall231 });
   const { x: CX, z: CZ } = SEWER_AT.sewer;
   const B = new RoomBuilder(scene, physics, 'sewer', CX, CZ);
   const R = B.room, k = B.k;
@@ -575,6 +581,8 @@ function buildHall(scene, physics) {
 
 // ------------------------------------------------------------------ the treasure room (scene 18)
 function buildVault(scene, physics) {
+  // (ROOMS-161c: LBA2's scene 18 at its size, rooms161c.js, in this kit; ?rooms161=old: the room below)
+  if (ROOMS161) return buildVault161(scene, physics, { at: SEWER_AT.sewervault, stoneM, rubbleM, capM, vaultFloorM, starTex, chalkTex, spikedRing, glowM, ironM, S231, buildVault231 });
   const { x: CX, z: CZ } = SEWER_AT.sewervault;
   const B = new RoomBuilder(scene, physics, 'sewervault', CX, CZ);
   const R = B.room, k = B.k;
@@ -664,6 +672,7 @@ function buildVault(scene, physics) {
 // sky over Citadel as it is (src/game/weather.js): the way Bersimon reads the weather from his tent.
 const SKY = { clear: '#8fd4ff', haze: '#c4d2da', rain: '#7c90a8', wind: '#a6d6ec', storm: '#56607a' };
 function buildGlobeRoom(scene, physics) {
+  if (ROOMS161) return buildGlobe161(scene, physics, { at: SEWER_AT.sewerglobe, stoneM, rubbleM, capM, vaultFloorM, ironM, glowM, deadM, spikedRing, starTex, SKY });   // (ROOMS-161b)
   const { x: CX, z: CZ } = SEWER_AT.sewerglobe;
   const B = new RoomBuilder(scene, physics, 'sewerglobe', CX, CZ);
   const R = B.room, k = B.k;
