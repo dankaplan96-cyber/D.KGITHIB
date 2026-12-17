@@ -18,7 +18,7 @@ const run = async (extra) => {
     const still = (a) => !a || a === 'idle' || a === 'listen' || a === 'talk';
     for (const id of ids) {
       if (out.rooms.length >= 5) break;
-      if (G.room) { G.exitRoom(null, true); P.settle(); }
+      if (G.room) { G.exitRoom(G.story.chapters[0].exitTo('outdoor'), true); P.settle(); }
       G.enterRoom(id, null, false);
       let k = 0; for (; k < 600 && !G.trans; k++) G.step(1 / 60);   // (the fade starts)
       for (k = 0; k < 900 && G.trans; k++) G.step(1 / 60);          // (and ends: the room is in view)
