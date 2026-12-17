@@ -113,7 +113,7 @@ await ev(async () => {
       hero: { footPlant: G.hero.rig.footPlant, plantLite: G.hero.rig.plantLite } };
   });
   measure('bodies', r);
-  check('bodies: every look plants but Baldino and the FunFrock trooper (legs under 80 % of the hip height), which keep the unplanted walk', r.fallback.length === 2 && r.fallback.some((s) => /^baldino /.test(s)) && r.fallback.some((s) => /^fclone /.test(s)), r);
+  check('bodies: every look plants but Baldino, the FunFrock trooper (its old look too) and the canal kids (legs under 80 % of the hip height), which keep the unplanted walk', r.fallback.every((s) => /^(baldino|fclone|fcloneOld|canalKid\d) /.test(s)) && r.fallback.some((s) => /^baldino /.test(s)) && r.fallback.some((s) => /^fclone /.test(s)), r);
   check('bodies: every person and guard in the game is set up by its legs (plantLite), the hero keeps his own planting (footPlant, not plantLite)', r.wrong.length === 0 && r.planted > 40 && r.hero.footPlant === true && !r.hero.plantLite, r);
 }
 
@@ -236,18 +236,20 @@ for (const fps of [60, 30, 120]) {
   const r = await ev(() => {
     const { G, M, feet } = NF, W = G.walkers, dt = 1 / 60;
     const res = W.res.filter((q) => q.present && q.stops.length && Math.abs(q.stops[0].x) < 300);
+    const AN = G.farCull?.anim, animOn = AN?.on;
     const run = (secs, plant) => {
       for (const q of res) { q.rig.plantLite = plant ? q.rig.legReach() >= 0.8 : false; q.rig.fidgetT = 99; }
       const S = new Map(); W.force = 0;
       for (let i = 0; i < secs / dt; i++) {
+        if (AN) for (const q of res) q.rig.lodN = 0;   // (no draw here, so no cull pass to set it: the last drawn frame's rate would stay)
         G.frame(dt, false);
         const cam = G.camera.position;
-        for (const q of res) { if (!q.present || q.inside || q.away) continue; let a = S.get(q); if (!a) S.set(q, (a = [])); a.push({ t: i * dt, x: q.pos.x, z: q.pos.z, ang: q.angle, anim: q.rig.anim, cd: Math.hypot(q.pos.x - cam.x, q.pos.z - cam.z), ...feet(q.rig, q.pos.y) }); }
+        for (const q of res) { if (!q.present || q.inside || q.away) continue; let a = S.get(q); if (!a) S.set(q, (a = [])); a.push({ t: i * dt, x: q.pos.x, z: q.pos.z, ang: q.angle, anim: q.rig.anim, cd: Math.hypot(q.pos.x - cam.x, q.pos.z - cam.z), lod: q.rig.lodN | 0, ...feet(q.rig, q.pos.y) }); }
       }
       W.force = null;
       const out = {};
       for (const [q, a] of S) {
-        const near = a.filter((s) => s.cd < 28);
+        const near = a.filter((s) => s.cd < 28 && s.lod <= 1);   // (posed every frame: see animOn below)
         const c = M.contact(near);
         // stops into standing (idle / talk / listen for the next second), near the camera
         const stops = [];
@@ -256,7 +258,12 @@ for (const fps of [60, 30, 120]) {
       }
       return out;
     };
+    // (PERF-CPU poses a person out of the view every 4th frame, drawcull.js anim.off, its root moving every frame: a foot
+    //  there drifts with it, unseen. These frames are not drawn, so the view is the camera's, wherever it looks: the planting
+    //  is measured with every rig posed each frame, the rate's own rule left to the perf suites)
+    if (AN) AN.on = false;
     const on = run(24, true), off = run(12, false);
+    if (AN) AN.on = animOn;
     for (const q of res) q.rig.plantLite = q.rig.legReach() >= 0.8;
     return { on, off };
   });
@@ -347,7 +354,7 @@ for (const fps of [60, 30, 120]) {
     const gd = G.enemies.find((e) => e.constructor.name === 'Guard' && e.present && e.alive && e.rig.plantLite);
     if (gd) {
       h.pos.set(gd.pos.x + 60, h.pos.y, gd.pos.z + 60);
-      let i = 0; for (; i < 600 && gd.rig.anim !== 'walk'; i++) { gd.update(dt); } for (let k = 0; k < 20; k++) gd.update(dt);
+      let run = 0; for (let i = 0; i < 1200 && run < 20; i++) { gd.update(dt); run = gd.rig.anim === 'walk' ? run + 1 : 0; }   // (20 frames into a walk: a stop at a waypoint before them is waited out)
       const walking = gd.rig.anim === 'walk';
       gd.take(1, { x: gd.pos.x + Math.sin(gd.angle) * 2, z: gd.pos.z + Math.cos(gd.angle) * 2 });
       for (let k = 0; k < 45; k++) gd.update(dt);
