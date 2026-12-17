@@ -2641,3 +2641,14 @@ The owner asked for pictures of Celebration Island. Past chapter 2, so they are 
 3. inside the Temple of the Dark Monk: the murals, the lectern and the sealed door.
 Put them in `captures/pic-165/`, push to `local/order-161` (or a `local/pic-165` branch) and note it in
 WORLD_ART_REQUESTS.md. Pictures only, no changes.
+
+## PIC-166: epic pictures for the testers' message (17.12, quick, pictures only)
+
+The owner is writing to the original testers about how far the game has come, with "epic" pictures. Shoot about 12
+beautiful wide shots, no HUD, no labels, no before/after sheets, 1920×1080, High, golden hour or a clear day (one at dusk
+with lamps lit), framed like a postcard (Twinsen small in the frame where it fits). On today's `ccr-c1c2c4b9-dep6ed`,
+plus up to 4 from `local/order-161` of the new big rooms (the Hacienda bar or courtyard, the Temple of Bù's upper hall,
+the School of Magic's study hall, Chez Luc), in the play camera. Suggested places: Citadel's harbour and lighthouse at
+dusk, the town square, Desert Island (Kesh or the Temple park), Zeelich Spaceport with a ship, Otringal, Ballastra's
+gardens, the Hamalayi river and monastery, Mosquibee, Celebration from the air. Put them in `captures/pic-166/`
+(name each by place), push to `local/pic-166`, note it in WORLD_ART_REQUESTS.md. Then go back to ROOMS-161.
