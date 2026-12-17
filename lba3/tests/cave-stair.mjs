@@ -91,6 +91,10 @@ await shot('landing');
 
 // ---------------------------------------------------------------- 3. the flight by input
 const E = Math.PI / 2, W = -Math.PI / 2, N = Math.PI, S = 0;
+// (ROOMS-161, approved: Tralu's cave at LBA2's size, rooms161g.js CAVE161: its stair is the flight from the terrace (1.8 m)
+//  down out of the hall's south-east corner, six steps between two masses of rock, no open side; ?rooms161=old the old cave)
+const R161 = !/(^|&)rooms161=old/.test(process.env.QUERY || '');
+const SX = R161 ? -11.5 : -2.6, SUP = R161 ? 8.0 : 3.0, STOP = R161 ? -1.0 : -4.5, SFOOT = R161 ? 5.4 : 1.5;
 const flight = async (name, lx, lz, a, s, opts) => {
   const w = await ev(({ lx, lz, a, s, opts }) => { const w = walk(lx, lz, a, s, opts); const tops = treads(); const on = new Set(); for (const [x, , y, rm] of w.tr) if (rm === 'citadel' && x > 1.3 && x < 5.5) { const i = tops.findIndex((t) => Math.abs(t - y) < 0.01); if (i >= 0) on.add(i); } return { ...w, on: on.size, tr: w.tr.filter((_, i) => i % 15 === 0).map((p) => p.join(',')).join(' ') }; }, { lx, lz, a, s, opts });
   return w;
@@ -120,27 +124,32 @@ r = await ev(() => {
   const [x, z] = F(2.4, 0.85); CW.place({ x, z, a: Math.PI / 2 });
   const d = game.story.doors().find((q) => q.room === 'tralucave'), t1 = P.through(d.x, d.z);
   for (let i = 0; i < 30; i++) game.frame(1 / 60, false);
-  const h = game.hero, R = game.room, inn = { room: R?.id, d: +Math.hypot(h.pos.x - R.spawn.x, h.pos.z - R.spawn.z).toFixed(2), a: +h.angle.toFixed(2), y: +h.pos.y.toFixed(2), state: game.state };
+  const h = game.hero, R = game.room, inn = { room: R?.id, d: +Math.hypot(h.pos.x - R.spawn.x, h.pos.z - R.spawn.z).toFixed(2), a: +h.angle.toFixed(2), sa: R.spawn.a ?? Math.PI / 2, y: +h.pos.y.toFixed(2), state: game.state };
   const t2 = P.exitTo('tralucave-out');
   const [lx, lz] = L(h.pos.x, h.pos.z);
   const out = { room: game.room?.id || 'citadel', lx: +lx.toFixed(2), lz: +lz.toFixed(2), y: +h.pos.y.toFixed(2), a: +h.angle.toFixed(2), ground: h.onGround, state: game.state };
   return { t1, inn, t2, out };
 });
-check('4. in by the door: in the cave by its door, facing into the room, on its floor', r.inn.room === 'tralucave' && r.inn.d < 1.2 && Math.abs(r.inn.a - Math.PI / 2) < 0.2 && r.inn.y === 0 && r.inn.state === 'play', r.inn);
+check('4. in by the door: in the cave by its door, facing into the room, on its floor', r.inn.room === 'tralucave' && r.inn.d < 1.2 && Math.abs(Math.atan2(Math.sin(r.inn.a - r.inn.sa), Math.cos(r.inn.a - r.inn.sa))) < 0.2 && r.inn.y === 0 && r.inn.state === 'play', r.inn);
 check('4. out: on the landing or the first treads, on the flight\'s axis, facing up it, standing', r.out.room === 'citadel' && r.out.lx > 0.6 && r.out.lx < 2.6 && Math.abs(r.out.lz - 0.85) < 0.2 && Math.abs(r.out.a + Math.PI / 2) < 0.2 && r.out.ground && r.out.state === 'play', r.out);
 await shot('out-of-door');
 
 // ---------------------------------------------------------------- 5. the cave's stair
 await ev(() => { const d = game.story.doors().find((q) => q.room === 'tralucave'); P.through(d.x, d.z); P.settle(); });
 const cave = (x, z, a, s, run = false) => ev(({ x, z, a, s, run }) => { const w = walk(8400 + x, z, a, s, { room: true, run }); return { ...w, end: [+(w.end[0] - 8400).toFixed(2), w.end[1], w.end[2]], ys: [...new Set(w.tr.map((p) => p[2]))].slice(0, 20), tr: undefined }; }, { x, z, a, s, run });
-w = await cave(-2.6, 3.0, N, 4);
+w = await cave(SX, SUP, N, 4);
 check('5. up the cave\'s stair (walk): onto the terrace (1.8 m), every step', Math.abs(w.end[2] - 1.8) < 0.01 && [0.3, 0.6, 0.9, 1.2, 1.5].every((v) => w.ys.some((y) => Math.abs(y - v) < 0.01)) && w.air === 0, w);
-w = await cave(-2.6, -4.5, S, 4);
-check('5. down it (walk): onto the floor', Math.abs(w.end[2]) < 0.01 && w.end[1] > 1.5 && w.air === 0, w);
-w = await cave(-2.6, 3.0, N, 3, true);
+w = await cave(SX, STOP, S, 4);
+check('5. down it (walk): onto the floor', Math.abs(w.end[2]) < 0.01 && w.end[1] > SFOOT && w.air === 0, w);
+w = await cave(SX, SUP, N, 3, true);
 check('5. up it running: onto the terrace', Math.abs(w.end[2] - 1.8) < 0.01, w);
-w = await cave(0.5, -0.3, W, 3);
-check('5. from the floor into the stair\'s open east side: stopped at its side, not inside the steps (walked in at floor level)', w.end[0] > -1.2 && Math.abs(w.end[2]) < 0.01, w);
+if (R161) {
+  w = await cave(-5.0, 7.5, N, 3);
+  check('5. from the floor into the rock beside the stair (2 m): stopped at its face, still on the floor', w.end[1] > 5.3 && Math.abs(w.end[2]) < 0.01, w);
+} else {
+  w = await cave(0.5, -0.3, W, 3);
+  check('5. from the floor into the stair\'s open east side: stopped at its side, not inside the steps (walked in at floor level)', w.end[0] > -1.2 && Math.abs(w.end[2]) < 0.01, w);
+}
 await shot('cave-stair-side');
 
 // ---------------------------------------------------------------- 6. old saves
@@ -165,7 +174,7 @@ const oldSave = async (room, x, z) => {
   const [x, z] = await ev(() => F(-1.05, 1.0));
   r = await oldSave(null, x, z);
   check('6. an old save on the landing\'s east edge (the parapet now): loads on the landing, clear of it, free to walk', r.state === 'play' && r.ground && r.ov < 0.03 && Math.abs(r.at[2] - 12.92) < 0.05 && (r.moved === 'arrived' || r.after !== r.room), r);
-  r = await oldSave('tralucave', 8400 - 2.6, -0.3);
+  r = await oldSave('tralucave', 8400 + (R161 ? SX : -2.6), R161 ? 3.6 : -0.3);
   check('6. an old save inside the cave\'s stair (walked into at floor level): loads standing on a step, free to walk', r.room === 'tralucave' && r.state === 'play' && r.ground && r.at[2] > 0.5 && (r.moved === 'arrived' || r.after !== r.room), r);
 }
 done();
