@@ -41,7 +41,7 @@ import * as EP from './props-esmer.js';
 import { placeLayout, PLACES, OLDWATCH, watchAt, BUILDINGS } from './zplaces.js';
 import { fitAdd } from './worldfit.js';
 import { buildCelPortal } from './celtemple.js';
-import { CELEB166, FIG as FIG166, greatFigure, figureStaff, figSurface, templeLook, templeGate } from './celeb166.js';   // (CELEB-166: Celebration nearer the original; ?celeb166=old)
+import { CELEB166, FIG as FIG166, greatFigure, figureStaff, figSurface, templeLook, templeGate, lavaChannels } from './celeb166.js';   // (CELEB-166: Celebration nearer the original; ?celeb166=old)
 import { roomOcc, occCollider } from './roomocc.js';
 import { Occluders } from '../engine/occlude.js';
 import { W260 } from '../engine/water260.js';
@@ -576,7 +576,11 @@ function otrShape(o) {
   return s;
 }
 // (ZEELICH-2: Otringal's pale granite tile, graniteTex: quietrock.js, shared with every terrain's flat rock since QUIET-ROCK)
-const CEL166_ENV = { fog: '#f0ccb8', sun: '#ffe0c0', hemiSky: '#f6e0d6', hemiGround: '#6e5e60', sunI: 2.5, hemiI: 1.3, fogRange: [80, 290] };   // (CELEB-166)
+// (CELEB-166 pass 2: the sun from the south-south-west, not the regions' north-west: the figure faces
+//  south, and the play camera looks north at it from the landing and the square; under the old sun its whole front was in
+//  shade and the grey granite read dark brown)
+//  (and a whiter sun and sky light: under the old warm pair the grey stone read a warm brown)
+const CEL166_ENV = { fog: '#f0ccb8', sun: '#fff0e2', hemiSky: '#eee6ea', hemiGround: '#6e6264', sunI: 2.5, hemiI: 1.3, fogRange: [80, 290], sunDir: [-0.4, 0.75, 0.55] };   // (CELEB-166)
 const STYLE = {
   otringal: {   // the Esmers' capital: a paved plaza with a fountain, market stalls, banners, the Grand Hall
     // (ZEELICH-1 item 6: LBA2's Otringal is overcast, misty and pale grey: a grey sky and fog, a softer sun, less colour)
@@ -713,13 +717,13 @@ const STYLE = {
   },
   celebration: {   // Celebration Island: the original's ground (CELEBRAT) with the great figure of its later state
     // (ZEELICH-1 item 6: the volcano's island: a warm haze, the light lava-tinted)
-    env: CELEB166 ? CEL166_ENV : { fog: '#f2cbb4', sun: '#ffd8b0', hemiSky: '#ffdcc8', hemiGround: '#a05a44', sunI: 2.5, hemiI: 1.25, fogRange: [80, 290] }, gradeTint: CELEB166 ? [1.02, 0.985, 0.95] : [1.04, 0.98, 0.93], cloudTint: ['#ffe2d4', '#ffe8dc', '#fff0e4'],
+    env: CELEB166 ? CEL166_ENV : { fog: '#f2cbb4', sun: '#ffd8b0', hemiSky: '#ffdcc8', hemiGround: '#a05a44', sunI: 2.5, hemiI: 1.25, fogRange: [80, 290] }, gradeTint: CELEB166 ? [1.01, 0.99, 0.97] : [1.04, 0.98, 0.93], cloudTint: ['#ffe2d4', '#ffe8dc', '#fff0e4'],
     // (CELEB-166: LBA2's dark volcanic rock: the cliffs a cooler, darker stone, the turf an ashier green, the light's
     //  bounce off the ground less red, so the grey figure reads grey)
-    ...(CELEB166 ? { rock: '#aaa2b2', rockHi: '#bcb2c0' } : {}),
+    ...(CELEB166 ? { rock: '#a29ea8', rockHi: '#b4b0b8' } : {}),   // (pass 2: less violet, nearer the original's dark grey)
     // (CELEBRA2's new objects, kept as "risen"): twelve years on the figure still stands, its pit filled and paved
     // round its feet, and the island holds its festival there — masts round it, garlands up to the figure
-    trees: '#ffd8ec', ground: CELEB166 ? ['#ccd8a0', '#c0cc98', '#d6c6b4'] : ['#e4f4b0', '#d8eca8', '#ecdcc0'], pave: 'cobble', paveAt: (x, z) => Math.hypot(x - 2, z - 1) < 10, paveSlope: 0.3,   // (REVIEW-ZEELICH-ART (e): the plaza's paving ran over the rock's slopes in sharp folds)
+    trees: '#ffd8ec', ground: CELEB166 ? ['#c2c8a0', '#b6bc96', '#d0c2b2'] : ['#e4f4b0', '#d8eca8', '#ecdcc0'], pave: 'cobble', paveAt: (x, z) => Math.hypot(x - 2, z - 1) < 10, paveSlope: 0.3,   // (REVIEW-ZEELICH-ART (e): the plaza's paving ran over the rock's slopes in sharp folds)
     walls: ['#fff0f4', '#f6dce6', '#fbf0e0'], domes: [['#c84a7a', '#ffc8dc'], ['#d89a30', '#ffe6a8']],
     // the figure's parts (CELEBRA2: 17 the body, 18 its back, 16 the head, 20 the crest, 12 + 19 + 21 a staff), set
     // on the paved plaza (9.5 m; they stood on the pit's floor at 6.5 m), numbered 800+ so they keep apart
@@ -729,6 +733,7 @@ const STYLE = {
     shape: (o) => (o.body === 817 ? 'colossus' : o.body === 812 ? 'staff' : o.body > 800 ? 'skip' : CELEB166 && o.body === 1 ? 'templeGate' : null),
     // (CELEB-166: the original's temple building in grey stone; its west door's frame round the store's door)
     house: CELEB166 ? (o) => (o.body === 0 ? templeLook() : {}) : undefined,
+    extra: CELEB166 ? lavaChannels : undefined,   // (CELEB-166 pass 2: the original's red lava channels down the volcanic slopes)
     colossus: { x: 2.2, z: 0.6, h: 28.3, r: 3.3 },
     target: { x: 2.2, z: 0.6, word: 'THE FIGURE' }, near: 7, far: 18, D: [7, 6.5, 6, 5.5, 5], ahead: 7.5, padClear: 3.0, padSlope: 1.4, padR: 3.2,
     crates: 'wood', lines: ['#e8608a', '#f0c040', '#3fa8b8', '#f4eee0', '#9a5ac8'],
@@ -2628,6 +2633,8 @@ function buildIsland0(scene, physics, name, L, at) {
       for (let u = a0 + 2.0; u < a1 - 1.0; u += 3.4) B.add(cached('isle-mring', () => new THREE.TorusGeometry(0.16, 0.035, 5, 12)), brass, along ? u : face + n * 0.02, top - 0.55, along ? face + n * 0.02 : u, 0, along ? 0 : Math.PI / 2);
     }
   }
+  // (CELEB-166 pass 2: an island's own ground pieces after its objects, on the built terrain: Celebration's lava channels)
+  if (S.extra) S.extra({ group, gy: tgy, land, paved, pad, routes: plan.routes, items: plan.items, decor: A.decor, updaters });
   B.build();
   // (WORLD-POLISH 3: a gatehouse's passage roof fades while he stands under it — see 'gate' above —, and stays so just out
   //  of it while it still stands between the camera and him (the camera trails over the roof as he comes out: the dome

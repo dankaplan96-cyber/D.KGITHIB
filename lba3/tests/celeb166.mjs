@@ -4,7 +4,8 @@
 //     shuttle has its own suite). Walking, turning and the action key are by input (tests/lib/player.js);
 //   - the landing → the festival square → the summit portal walked; down into the temple by its door and back up;
 //     two of the festival's people talked to; the lantern makers' store's door (in the old temple door's frame) reached;
-//   - `?celeb166=old`: the island as it was (the old figure, the portal's dark slab on the plaza, no dais).
+//   - pass 2: the lava runs laid (and none near a route), the island's own sun;
+//   - `?celeb166=old`: the island as it was (the old figure, the portal's dark slab on the plaza, no dais, no lava).
 // QS=<query> appended. ONLY=new|old. Evidence wording: automated runtime only (SwiftShader).
 import { launch, open, checker, done as verdict } from './lib/boot.mjs';
 import fs from 'node:fs';
@@ -34,7 +35,10 @@ async function boot(old) {
     window.L = { o, W: (x, z) => ({ x: o.x + x, z: o.z + z }), PORTAL: T.PORTAL ?? { x: 2.2, z: -9.2 } };
     const gy = (x, z, m = 99) => G.physics.groundAt(o.x + x, o.z + z, m);
     const px = L.PORTAL.x, pz = L.PORTAL.z, plaza = gy(px, pz + 3.2);
-    return { room: G.room?.id, on: C.CELEB166, chapter: G.story.cur?.key, plinth: +(gy(2.2, 3.9) - gy(2.2, 6.2)).toFixed(2), step: +(gy(px, pz + 1.93) - plaza).toFixed(2), slab: +(gy(px, pz) - plaza).toFixed(2) };
+    // (pass 2: the lava runs laid, none on a route; the region's own sun)
+    const lavaOnRoute = C.LAVA.runs.filter((r) => r.route < 2).length;
+    return { room: G.room?.id, on: C.CELEB166, chapter: G.story.cur?.key, plinth: +(gy(2.2, 3.9) - gy(2.2, 6.2)).toFixed(2), step: +(gy(px, pz + 1.93) - plaza).toFixed(2), slab: +(gy(px, pz) - plaza).toFixed(2),
+      lava: C.LAVA.runs.length, lavaMesh: !!R.group.getObjectByName('c166-lava'), lavaOnRoute, sunDir: R.env.sunDir || null };
   });
   return { browser, page, ev, st };
 }
@@ -62,12 +66,13 @@ if (ONLY !== 'old') {
   iso('the island built behind its card and entered at its landing by the room switch (the shuttle: its own suite)');
   const { browser, ev, st } = await boot(false);
   check('new: the island loads at its landing; CELEB-166 on; the figure on its plinth; the portal on its dais, two steps up', st.room === 'isle_celebration' && st.on === true && st.plinth > 0.2 && st.slab > 0.4 && st.step > 0.15, st);
+  check('new (pass 2): lava runs laid on the volcanic faces, none within 2 m of a route; the island\'s own sun (from the south side)', st.lava >= 3 && st.lavaMesh && st.lavaOnRoute === 0 && st.sunDir?.[2] > 0, { lava: st.lava, mesh: st.lavaMesh, onRoute: st.lavaOnRoute, sunDir: st.sunDir });
   await walk(ev, 'new');
   await browser.close();
 }
 if (ONLY !== 'new') {
   const { browser, ev, st } = await boot(true);
-  check('?celeb166=old: the island as it was (switch off, no dais before the portal)', st.room === 'isle_celebration' && st.on === false && st.slab < 0.3, st);
+  check('?celeb166=old: the island as it was (switch off, no dais before the portal, no lava, the regions\' sun)', st.room === 'isle_celebration' && st.on === false && st.slab < 0.3 && st.lava === 0 && !st.lavaMesh && !st.sunDir, st);
   await walk(ev, 'old');
   await browser.close();
 }

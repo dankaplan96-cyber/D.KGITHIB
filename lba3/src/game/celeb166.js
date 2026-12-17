@@ -14,8 +14,9 @@
 //   greatFigure(P, { hand })       the figure into a Place (P.y = the plaza - 0.4; P.ry 0: it faces +z);
 //                                  hand {x, y, z}: the right hand's grip, local to P
 //   figureStaff(P)                 the staff (P at its foot on the ground): the pole, the grip's collar, the head
+//   lavaChannels(api), LAVA        (pass 2) the lava runs down the volcanic faces (zislands.js S.extra); LAVA.runs: laid
 import * as THREE from 'three';
-import { cached, cyl, lathe, bbox, tube, pm, tm, brassM, compose } from './kit.js';
+import { cached, cyl, lathe, bbox, tube, pm, tm, brassM, compose, ctex } from './kit.js';
 import { graniteTex } from './quietrock.js';
 import { noise2, smoothstep } from '../engine/math.js';
 
@@ -59,7 +60,11 @@ export function figSurface(dx, dz, up) { return robeR(Math.atan2(dx, dz), up + 0
 const MAT = new Map();
 const mat = (k, f) => { if (!MAT.has(k)) MAT.set(k, f()); return MAT.get(k); };
 // rough grey stone, the speckled granite with its shading in the vertices (folds, moss, streaks)
-export const figStone = () => mat('stone', () => new THREE.MeshStandardMaterial({ map: graniteTex(), color: '#aab2c6', roughness: 0.95, vertexColors: true }));
+// (pass 2: a paler, cooler tint: under the warm light the old one (#aab2c6) read a dark grey-brown; the granite tile
+//  itself is a mid grey (#bcb8b0), so this is about as light as it goes without a glow)
+// (the island's granite tile washed paler for the figure: its speckle and cracks kept, the stone lighter)
+const figTex = () => ctex('c166-figgranite', 512, 512, (x, S) => { x.drawImage(graniteTex().image, 0, 0); x.fillStyle = 'rgba(236,238,244,0.4)'; x.fillRect(0, 0, S, S); });
+export const figStone = () => mat('stone', () => new THREE.MeshStandardMaterial({ map: figTex(), color: '#dde6ff', roughness: 0.95, vertexColors: true }));
 export const paleStone = () => mat('pale', () => new THREE.MeshStandardMaterial({ map: graniteTex(), color: '#e2dcd6', roughness: 0.92 }));
 const gold = () => pm('#c09440', 0.42, { metalness: 0.7 });
 const haloM = () => pm('#a88440', 0.55, { metalness: 0.55 });
@@ -97,6 +102,75 @@ function robeGeo() {
     g.setIndex(idx); g.computeVertexNormals();
     return g;
   });
+}
+// ---------------------------------------------------------------- the cloak (pass 2: from the north the robe read as a
+// column). The original's back (CELEBRA2's body 18) is 10.4 m wide behind the body: a cloak falls from under the mantle
+// over the shoulders and the elbows, 10.4 m across at the elbows, in broad folds down to the plinth at the back, its hem
+// rising at the sides. [y in the Place, half-width, depth behind the axis]
+// The mantle (a short cape over the shoulders, to below the elbows: the shoulders' line and its hem's shadow) over the
+// cloak (from under it to the plinth, in deep folds). [y in the Place, half-width, depth behind the axis]
+const CLOAK = [[19.6, 3.6, 2.5], [18.4, 4.6, 2.95], [16.5, 4.95, 3.25], [13.0, 4.75, 3.7], [9.0, 4.55, 4.2], [4.0, 4.5, 4.7], [0.8, 4.4, 4.95]];
+const MANTLE = [[22.4, 1.4, 1.3], [21.6, 2.6, 2.3], [20.6, 4.1, 2.8], [19.4, 5.1, 3.1], [17.6, 5.45, 3.35], [15.6, 5.5, 3.55]];
+const profAt = (T, y) => {
+  let k = 0; while (k < T.length - 2 && T[k + 1][0] > y) k++;
+  const a = T[k], b = T[k + 1], t = Math.max(0, Math.min(1, (a[0] - y) / (a[0] - b[0]))), s = t * t * (3 - 2 * t);
+  return [a[1] + (b[1] - a[1]) * s, a[2] + (b[2] - a[2]) * s];
+};
+// (the folds: broad ridges with narrow, deep valleys between, as heavy cloth hangs; n: ridges across the back)
+const capeFold = (s, y, n) => { const a = Math.sin(s * Math.PI * n + 0.6 * Math.sin(s * 5) + 0.025 * y), b = Math.sin(s * Math.PI * 5 + 1.1); return 1.3 * (1 - Math.abs(a)) ** 0.5 - 0.75 + 0.3 * b; };
+const ell = (th, W, D) => 1 / Math.sqrt((Math.sin(th) / W) ** 2 + (Math.cos(th) / D) ** 2);
+// the cloak's surface (no roughness) at angle th, y in the Place: what the mantle lies on
+const cloakR = (th, y) => (y > CLOAK[0][0] ? robeR(th, y - FOOT, false) : Math.max(ell(th, ...profAt(CLOAK, y)), robeR(th, y - FOOT, false) + 0.18));
+function capeGeo() {
+  return cached('c166cape', () => merge([
+    drape(CLOAK, { E: 0.14, top: 19.6, hem: (u) => 0.82 + 2.6 * Math.abs(u) ** 2.6, n: 8, amp: (y) => 0.025 + 0.1 * smoothstep(17, 5, y), under: (th, y) => robeR(th, y - FOOT, false) }),
+    drape(MANTLE, { E: 0.42, top: 22.4, hem: (u) => 15.6 + 0.9 * Math.abs(u) ** 2, n: 5, amp: (y) => 0.02 + 0.05 * smoothstep(20, 16, y), under: (th, y) => (Math.abs(Math.atan2(Math.sin(th), Math.cos(th))) > Math.PI / 2 - 0.14 ? cloakR(th, y) : robeR(th, y - FOOT, false)), lift: 0.16 }),
+  ]));
+}
+function drape(T, { E, top, hem, n, amp: ampF, under, lift = 0.18 }) {
+  {
+    const NS = 64, NY = 56, pos = [], uv = [], cols = [], idx = [];
+    for (let j = 0; j <= NY; j++) {
+      for (let i = 0; i <= NS; i++) {
+        const s = i / NS, u = 2 * s - 1, th = Math.PI / 2 - E + (Math.PI + 2 * E) * s;
+        const yb = hem(u), y = yb + (top - yb) * (1 - j / NY);
+        const [W, D] = profAt(T, y), amp = ampF(y), f = capeFold(s, y, n);
+        let r = ell(th, W, D);
+        r *= 1 + amp * f;
+        r += 0.04 * noise2(s * 14 + n, y * 0.7) + 0.02 * noise2(s * 37 + 2, y * 2.1);
+        r = Math.max(r, under(th, y) + lift);
+        // (its front edges thin as cloth wraps round: the closing faces there a narrow lip, not a cut block)
+        const ur = under(th, y), ed = 0.25 + 0.75 * smoothstep(1, 0.8, Math.abs(u)); r = ur + Math.max(0.12, (r - ur) * ed);
+        pos.push(Math.sin(th) * r, y, Math.cos(th) * r); uv.push(s * 9.2, y / 3.2);
+        // (the folds' valleys and the hem's underside in shade, in the vertices: on the cloak's shaded north side the
+        //  light alone hardly shows a vertical fold)
+        const cav = 0.62 + 0.38 * smoothstep(-1, 0.55, f), low = 0.78 + 0.22 * smoothstep(yb, yb + 2.4, y);
+        const streak = Math.max(0, noise2(s * 23 + 4.1 + n, 0.61)) * smoothstep(19, 6, y) * 0.12;
+        const moss = smoothstep(2.8, 0.8, y) * (0.5 + 0.5 * noise2(s * 9, y)) * 0.7 + (f < -0.5 ? smoothstep(10, 2, y) * 0.22 : 0);
+        shade(cols, pos.length / 3 - 1, cav * low * (1 - streak), Math.max(0, Math.min(1, moss)));
+      }
+    }
+    for (let j = 0; j < NY; j++) for (let i = 0; i < NS; i++) { const a = j * (NS + 1) + i, b = a + NS + 1; idx.push(a, b, a + 1, b, b + 1, a + 1); }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setAttribute('color', new THREE.Float32BufferAttribute(cols, 3));
+    g.setIndex(idx); g.computeVertexNormals();
+    // a solid of stone, not a sheet: its two front edges and its raised hem closed in to what it lies on (the faces drawn
+    // only from outside: a camera that strays into the figure sees through it, as through the robe)
+    const P = (i, j) => new THREE.Vector3().fromArray(pos, (j * (NS + 1) + i) * 3);
+    const inner = (v) => { const th = Math.atan2(v.x, v.z), r = under(th, v.y) - 0.05; return new THREE.Vector3(Math.sin(th) * r, v.y, Math.cos(th) * r); };
+    const wp = [], wi = [];
+    const quad = (a, b, c, d, want) => {   // (a b c d round the quad; its normal turned to `want`)
+      const n = b.clone().sub(a).cross(c.clone().sub(a)), o = wp.length / 3; wp.push(...a.toArray(), ...b.toArray(), ...c.toArray(), ...d.toArray());
+      if (n.dot(want) >= 0) wi.push(o, o + 1, o + 2, o, o + 2, o + 3); else wi.push(o, o + 2, o + 1, o, o + 3, o + 2);
+    };
+    for (const i of [0, NS]) for (let j = 0; j < NY; j++) {
+      const a = P(i, j), b = P(i, j + 1), want = new THREE.Vector3(i ? -0.3 : 0.3, 0, 1);
+      quad(a, b, inner(b), inner(a), want);
+    }
+    for (let i = 0; i < NS; i++) { const a = P(i, NY), b = P(i + 1, NY); if (a.y < 1.0 && b.y < 1.0) continue; quad(a, b, inner(b), inner(a), new THREE.Vector3(0, -1, 0)); }
+    const w = new THREE.BufferGeometry(); w.setAttribute('position', new THREE.Float32BufferAttribute(wp, 3)); w.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(wp.length / 3 * 2), 2)); w.setIndex(wi); w.computeVertexNormals();
+    return merge([g, colored(w, 0.62)]);
+  }
 }
 // a stone limb from a to b (radii ra, rb), its geometry already in place; shaded a little darker underneath
 const _q = new THREE.Quaternion(), _up = new THREE.Vector3(0, 1, 0);
@@ -182,7 +256,8 @@ export function greatFigure(P, { hand }) {
     return colored(g, 0.78);
   };
   P.add(cached('c166stole', () => stole(0, 1.3, 19.3, 0.62)), st);
-  P.add(cached('c166tail', () => stole(Math.PI, 11.6, 19.6, 0.7, 0.9)), st);
+  // (pass 2: the cloak over its back; the hood's tail that hung down the robe's back is under it now)
+  P.add(capeGeo(), st);
   // the crack up the robe's front-left, stapled with brass (twelve years: mended, not hidden)
   const crack = cached('c166crack', () => {
     const pts = []; let th = 0.62;
@@ -201,6 +276,7 @@ export function greatFigure(P, { hand }) {
   // colliders: the plinth stood on; the robe and its train behind, not walked into
   P.cols.push({ type: 'cyl', ...pt(P, 0, FIG.plinth.dz), r: FIG.plinth.r, top: P.y + FOOT });
   P.cyl(0, -0.3, 4.3, 22); P.cyl(0, -2.4, 2.6, 22);
+  P.cyl(0, -0.75, 4.35, 22);   // (pass 2: the cloak's hem, not walked into from the plinth's back)
   P.r = 5.2;
   return P;
 }
@@ -242,6 +318,107 @@ export function figureStaff(P) {
   P.add(cached('isle-stafforb', () => new THREE.SphereGeometry(1.2, 16, 12)), pm('#bff0ff', 0.25, { emissive: '#3ab8ff', emissiveIntensity: 0.9 }), 0, S.top + 1.24, 0, 0, 0, 0, 0.78);
   P.cyl(0, 0, 0.5, S.top + 2);
   return P;
+}
+
+// ---------------------------------------------------------------- the lava channels (pass 2)
+// LBA2's Celebration is dark volcanic rock with red lava running down it. The original's numbers (celebration.json) give
+// its heights, not where its lava is drawn, so the runs are put where a volcano's would run and nobody walks: each from
+// a seed high on a steep face under the summit's rims, down its fall line (the terrain's own, read as it is drawn) to
+// where the face levels out, clear of the routes, the landing, the paved squares, every piece and the original's objects
+// (no collider: each starts on a face too steep to stand on, and the ground where it ends is off every route).
+// A run is a ribbon on the ground: a band of dark, cooled rock, the lava in its middle (crusted, its glow low, creeping
+// downhill). Twelve years on the volcano still breathes; no collider (the runs lie on faces too steep to stand on).
+// lavaChannels({ group, gy, land, paved, pad, routes, items, decor, updaters }): the island's S.extra (zislands.js)
+export const LAVA = { runs: [] };   // (what was laid: [{ x, z, len, top, foot }], island-local; tests and pictures)
+function lavaTex() {
+  return mat('lavatex', () => {
+    const c = document.createElement('canvas'); c.width = 64; c.height = 256; const x = c.getContext('2d');
+    // deep red across, hotter orange down its middle, long streaks along the flow; dark crust at its edges and in slivers
+    const g = x.createLinearGradient(0, 0, 64, 0);
+    g.addColorStop(0, '#2a2022'); g.addColorStop(0.16, '#7a1c10'); g.addColorStop(0.34, '#d8401a'); g.addColorStop(0.5, '#ff7a26'); g.addColorStop(0.66, '#d8401a'); g.addColorStop(0.84, '#7a1c10'); g.addColorStop(1, '#2a2022');
+    x.fillStyle = g; x.fillRect(0, 0, 64, 256);
+    let s = 7; const r = () => ((s = (s * 16807) % 2147483647) / 2147483647);
+    for (let i = 0; i < 40; i++) { const px = 20 + r() * 24, py = r() * 256; x.fillStyle = r() < 0.5 ? 'rgba(255,190,80,0.55)' : 'rgba(255,120,40,0.5)'; for (const oy of [-256, 0, 256]) { x.beginPath(); x.ellipse(px, py + oy, 1 + r() * 2.5, 10 + r() * 26, 0, 0, 7); x.fill(); } }
+    for (let i = 0; i < 26; i++) {
+      const px = r() < 0.7 ? (r() < 0.5 ? 6 + r() * 14 : 44 + r() * 14) : 18 + r() * 28, py = r() * 256;
+      x.fillStyle = r() < 0.5 ? 'rgba(40,30,32,0.9)' : 'rgba(70,40,34,0.8)';
+      for (const oy of [-256, 0, 256]) { x.beginPath(); x.ellipse(px, py + oy, 1.5 + r() * 3.5, 6 + r() * 14, (r() - 0.5) * 0.3, 0, 7); x.fill(); }
+    }
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; t.name = 'c166-lava';
+    return t;
+  });
+}
+const lavaM = () => mat('lava', () => new THREE.MeshStandardMaterial({ map: lavaTex(), emissiveMap: lavaTex(), color: '#ffffff', emissive: '#ff5a1e', emissiveIntensity: 0.7, roughness: 0.55, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }));
+const lavaEdgeM = () => mat('lavaedge', () => new THREE.MeshStandardMaterial({ map: graniteTex(), color: '#4a4246', roughness: 0.95, vertexColors: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
+export function lavaChannels({ group, gy, land, paved, pad, routes = [], items = [], decor = [], updaters }) {
+  const slope = (x, z, e = 0.45) => Math.hypot(gy(x + e, z) - gy(x - e, z), gy(x, z + e) - gy(x, z - e)) / (2 * e);
+  const keep = [[pad.x, pad.z, 9.5]];
+  for (const r of routes) for (let q = 0; q < r.length; q += 2) keep.push([r[q][0], r[q][1], 2.6]);
+  for (const it of items) keep.push([it.x, it.z, 2.2]);
+  for (const o of decor) keep.push([o.x, o.z, Math.max(o.sx, o.sz) / 2 + 1.4]);
+  const clear = (x, z) => land(x, z) && land(x + 1.2, z) && land(x - 1.2, z) && land(x, z + 1.2) && land(x, z - 1.2) && !paved(x, z) && keep.every(([a, b, r]) => (x - a) ** 2 + (z - b) ** 2 > r * r);
+  // the seeds: high on the steep faces (their own and the ground a metre down their fall line), the highest first, 9 m apart
+  const cand = [];
+  for (let z = -27; z <= 27; z += 0.8) for (let x = -27; x <= 27; x += 0.8) {
+    const h = gy(x, z); if (h < 5 || h > 11.5 || slope(x, z) < 1.0 || !clear(x, z)) continue;
+    const gx = gy(x + 0.4, z) - gy(x - 0.4, z), gz = gy(x, z + 0.4) - gy(x, z - 0.4), l = Math.hypot(gx, gz) || 1;
+    if (slope(x - gx / l, z - gz / l) < 0.8) continue;
+    cand.push({ x, z, h });
+  }
+  cand.sort((a, b) => b.h - a.h);
+  const seeds = [];
+  for (const c of cand) { if (seeds.length >= 6) break; if (seeds.every((s) => Math.hypot(s.x - c.x, s.z - c.z) > 9)) seeds.push(c); }
+  // each run down its fall line, a little meander; it ends where the face levels out, at the shore, or near anything kept
+  const runs = [];
+  seeds.forEach((s, si) => {
+    const pts = [[s.x, s.z]]; let x = s.x, z = s.z, flat = 0, dx0 = 0, dz0 = 0;
+    for (let k = 0; k < 140; k++) {
+      const gx = gy(x + 0.35, z) - gy(x - 0.35, z), gz = gy(x, z + 0.35) - gy(x, z - 0.35), l = Math.hypot(gx, gz);
+      if (l < 1e-4) break;
+      let dx = -gx / l, dz = -gz / l;
+      if (k) { dx = dx * 0.7 + dx0 * 0.3; dz = dz * 0.7 + dz0 * 0.3; }   // (a little inertia: no zig-zag across a crease)
+      const m = 0.35 * noise2(k * 0.12, si * 3.7), c = Math.cos(m), sn = Math.sin(m), ex = dx * c - dz * sn, ez = dx * sn + dz * c, el = Math.hypot(ex, ez) || 1;
+      dx0 = ex / el; dz0 = ez / el;
+      x += dx0 * 0.3; z += dz0 * 0.3;
+      if (gy(x, z) < 2.0 || !clear(x, z)) break;   // (not down onto the terrace or the cove's shore)
+      flat = slope(x, z) < 0.6 ? flat + 0.3 : 0; if (flat > 0.6) break;
+      pts.push([x, z]);
+    }
+    if (pts.length * 0.3 < 3.5) return;
+    runs.push(pts);
+    let route = 99; for (const r of routes) for (const [rx, rz] of r) for (const [px, pz] of pts) route = Math.min(route, Math.hypot(px - rx, pz - rz));
+    LAVA.runs.push({ x: +s.x.toFixed(1), z: +s.z.toFixed(1), len: +(pts.length * 0.3).toFixed(1), top: +s.h.toFixed(1), foot: +gy(x, z).toFixed(1), route: +route.toFixed(1), steep: +Math.min(...pts.map(([px, pz]) => slope(px, pz))).toFixed(2) });
+  });
+  if (!runs.length) return;
+  // the ribbons: the dark rock band (5 across), the lava in it (3 across), each point on the ground as drawn
+  const band = { pos: [], uv: [], col: [], idx: [] }, lava = { pos: [], uv: [], idx: [] };
+  const strip = (G, pts, across, half, lift, withCol, ri) => {
+    const n = pts.length, v0 = G.pos.length / 3; let dist = 0;
+    for (let k = 0; k < n; k++) {
+      const a = pts[Math.max(0, k - 1)], b = pts[Math.min(n - 1, k + 1)], tx = b[0] - a[0], tz = b[1] - a[1], tl = Math.hypot(tx, tz) || 1, nx = -tz / tl, nz = tx / tl;
+      if (k) dist += Math.hypot(pts[k][0] - pts[k - 1][0], pts[k][1] - pts[k - 1][1]);
+      const L = (n - 1) * 0.3, taper = smoothstep(0, 1.4, dist) * 0.6 + 0.4 * smoothstep(0, 0.6, dist), endT = smoothstep(0, 1.8, L - dist), hw = half(dist, ri) * taper * (0.45 + 0.55 * endT);
+      for (let i = 0; i < across; i++) {
+        const u = across === 1 ? 0 : -1 + (2 * i) / (across - 1), px = pts[k][0] + nx * hw * u, pz = pts[k][1] + nz * hw * u;
+        G.pos.push(px, gy(px, pz) + lift, pz); G.uv.push((u + 1) / 2, dist / 1.6);
+        if (withCol) { const kk = (0.75 + 0.25 * Math.abs(u)) * (0.9 + 0.1 * noise2(dist * 0.8, u * 3 + ri)); G.col.push(kk, kk * 0.96, kk * 0.97); }
+      }
+    }
+    for (let k = 0; k < n - 1; k++) for (let i = 0; i < across - 1; i++) { const a = v0 + k * across + i, b = a + across; G.idx.push(a, a + 1, b, a + 1, b + 1, b); }
+  };
+  runs.forEach((pts, ri) => {
+    strip(band, pts, 5, (d, r) => 0.62 + 0.18 * noise2(d * 0.5, r * 5.1), 0.05, true, ri);
+    strip(lava, pts, 3, (d, r) => 0.24 + 0.07 * noise2(d * 0.7 + 3, r * 2.3), 0.09, false, ri);
+  });
+  const mesh = (G, m) => {
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(G.pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(G.uv, 2));
+    if (G.col) g.setAttribute('color', new THREE.Float32BufferAttribute(G.col, 3));
+    g.setIndex(G.idx); g.computeVertexNormals();
+    const o = new THREE.Mesh(g, m); o.castShadow = false; o.receiveShadow = true; o.name = 'c166-lava'; group.add(o); return o;
+  };
+  mesh(band, lavaEdgeM()); mesh(lava, lavaM());
+  // (it creeps downhill: the crust's texture drifts along the runs)
+  const tex = lavaTex(); updaters?.push((dt) => { tex.offset.y -= dt * 0.035; if (tex.offset.y < -1000) tex.offset.y += 1000; });
 }
 
 // ---------------------------------------------------------------- the old temple building (the lantern makers' store)

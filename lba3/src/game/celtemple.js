@@ -194,7 +194,8 @@ export function buildCelPortal(group, physics) {
       box(4.0, top - y + 0.75, 0.42, g, x, (top + y - 0.75) / 2, z + dz);
       physics.add({ type: 'box', x: o.x + x, z: o.z + z + dz, hw: 2.0, hd: 0.21, top });
     }
-    const dark = MAT.flat('#050506', 0.98), tread = [MAT.paint('#8c8680', 0.9), MAT.paint('#5c5856', 0.92), MAT.paint('#36353a', 0.95)];
+    // (pass 2: the treads a cool pale grey, worn smooth: the warm grey ones read brown under Celebration's warm light)
+    const dark = MAT.flat('#050506', 0.98), tread = [MAT.paint('#c4cad6', 0.8), MAT.paint('#8e94a0', 0.85), MAT.paint('#545862', 0.92)];
     box(2.4, 0.12, 1.8, dark, x, y - 0.42, z - 0.2);                        // the dark below
     for (let i = 0; i < 3; i++) box(2.38, 0.36 - 0.12 * i, 0.32, tread[i], x, y - 0.1 - 0.12 * i - (0.36 - 0.12 * i) / 2, z + 0.55 - 0.3 * i);
     for (const s of [-1, 1]) box(0.06, 0.42, 1.8, MAT.paint('#2a2b30', 0.9), x + s * 1.17, y - 0.16, z - 0.2);   // the well's sides, in shade

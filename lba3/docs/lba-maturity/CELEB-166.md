@@ -59,3 +59,40 @@ figure from the south), RTX 4060, High, 1920×1080, by day.
 
 Left: the original's red lava channels (not drawn: no clean way on this terrain yet); the figure's back still reads as a
 column from the north; the store's interior is unchanged.
+
+## Pass 2 (17.12)
+
+The first pass's weak points, fixed (all behind `?celeb166=old` as before: the old island has none of this).
+
+| Weak point | Why it was so | Pass 2 |
+|---|---|---|
+| 1. The figure's front in shade, dark grey-brown | the regions' sun comes from the north-west; the figure faces south and the play camera looks north at it, so its whole front was lit by the sky alone, and the warm sun, sky and grade turned the grey stone brown | Celebration's own sun from the south-south-west (`env.sunDir`, as Citadel has its own), a whiter sun and sky light, a less warm grade; the figure's granite a washed, paler tile with a cool tint. Its lit front now reads light grey stone (no emissive, no glow) |
+| 2. From the north the back a column | one closed robe, its tail and arms hidden behind it | a cloak over its back (10.4 m across at the elbows, the original's body 18), in deep folds down to the plinth, its hem rising at the sides; over it a mantle on the shoulders to below the elbows (the shoulders' line and its hem's shadow); the hood above. Solid stone, drawn from outside only (a camera that strays inside sees through it, as through the robe). Fold valleys shaded in the vertices, so the shaded north side still shows them. A collider for the cloak's hem (the plinth's back still walkable to the portal) |
+| 3. No red lava channels | the original's numbers give heights, not where its lava is drawn | `lavaChannels` (an island hook after its objects, `S.extra`): runs seeded high on steep faces under the rims, traced down the drawn terrain's fall line to where the face levels, kept off routes (≥ 6.8 m from the nearest), the landing, paved squares, pieces and the original's objects (each
+starts on a face too steep to stand on and ends where it levels; no collider). Each a ribbon on the ground: a band of dark cooled rock, the lava in its middle, crusted, its glow low (emissive through its crust map), creeping downhill. 5 runs, 4–5 m each, on the south, west, north-east and east faces |
+| 4. The portal stair's treads brown | warm grey paint under the warm light | cool pale grey treads (`#c4cad6`, then two darker into the dark) |
+
+Also: the turf a little ashier (`#c2c8a0`), the rock a little less violet (`#a29ea8`; on screen it still reads
+purple-brown). Kept: landing, shuttle and departures board, the festival's people and signs,
+the portal and temple doors, the store's door, every story spot (CELEB-165, TEMPLE-613), travel; no new characters.
+
+Tests (short): `tests/module-parse.mjs` PASS; `tests/celeb166.mjs` PASS (new: + the lava runs laid, none within 2 m of a
+route, the island's own sun; `?celeb166=old`: no lava, the regions' sun).
+Pictures: `captures/celeb-166/*-after2.jpg`, the first pass's five spots, `06-figure-north` and `07-portal-stair`
+(RTX 4060, High, 1920×1080, by day, fresh profile).
+
+### Likeness again (scored as `resemblance-zeelich.md` §E; that review: 59)
+
+| Category | Max | §E | Now | Reason |
+|---|---:|---:|---:|---|
+| Geography/topology | 25 | 22 | 22 | unchanged (the original's ground, the pit paved) |
+| Landmarks/relationships | 20 | 10 | 15 | the figure massive, grey, hooded, haloed, its staff in hand, its back the original's width; the temple's way in stays our portal on the plaza (story, saves), the old door's frame round the store's door |
+| Architecture/silhouettes | 20 | 8 | 13 | the figure's silhouette (hood, mantle, cloak); the building grey stone with its columned door frame, but still the Esmer body and onion dome, no columns along its walls |
+| Palette/materials | 15 | 6 | 10 | grey stone, cooler dark rock, lava runs; the rock still purple-brown and the summit's turf green where the original is bare dark rock |
+| Environment | 10 | 5 | 7 | the volcano reads as one; the runs are fewer and shorter than a volcano's channels |
+| Inhabited character | 10 | 8 | 8 | the festival and its people |
+| **Total** | 100 | **59** | **75** | |
+
+Left: the temple's own door on the building's west flank (our portal stays, by story); the store's interior; the play
+camera at the first pass's portal spot (behind the figure, facing north) stands inside the figure (as before this
+order: the figure, drawn from outside only, is not seen from there); the rock's hue.
