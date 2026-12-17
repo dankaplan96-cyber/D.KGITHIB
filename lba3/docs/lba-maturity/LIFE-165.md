@@ -11,9 +11,10 @@ Built after the merge of order-161; this file is the order for that build.
   their lines in `src/game/text/` and `src/game/story/`.
 - Everything here is **code-read and planned, not played.** Nothing claims anything about LBA1/LBA2's people, ships or
   history beyond what the game already says. All of it is ours, and no asset or text is copied from the originals.
-- **"Big room" quests.** The Hacienda, the Temple of Bù, `office`, `school`, `schoolfoyer` and `schoolpractice` each get
-  one quest. Each complex's quest passes through all of its rooms, so all 14 big rooms carry a quest step. The School's
-  three rooms carry three links of one chain, and each link has its own payoff.
+- **"Big room" quests.** The list is read as six: the Hacienda and the Temple of Bù (each one quest through its rooms),
+  `office`, and the School's `school`, `schoolfoyer` and `schoolpractice` (three links of one chain, each link with its
+  own payoff). That makes four quest lines.
+  - 12 of the 14 big rooms carry a quest step. `bu_ship` and `bu_craft` carry mini-boss B2 and its reward instead.
 - **Chapters.** ORDER is well(1), project(2), zeelich(3), dig(4), steam(5), pass(6), observatory(7), evacuation(8),
   council(9), throttle–survey(10–13, the expanded campaign), network(14), shell(15), core(16), home. Lines use the keys
   that already exist:
@@ -38,9 +39,25 @@ Built after the merge of order-161; this file is the order for that build.
   - "Dov" is both the spaceport's `n_dov` and the Hacienda fitter `ih_hcdov`.
   - The Hacienda's "Mirra" sits beside the Water Office's "Mira".
   - The Citadel school's pupil "Pim" (`n_cs_pim`) shares a name with Yorna's grandson.
-- **New characters:** none. CLOUD_ORDERS of 17.12 says the rooms get no new characters. Every person below already
-  exists; where one stands in a second place, the chapters in which they do are given and checked against their story
-  spots.
+- **New characters: three** (Pava, Marit, Orla), each in one room where no existing person can stand without leaving a
+  story spot empty. CLOUD_ORDERS of 17.12 tells the room builder to add none; the people are this plan's job.
+- **One person, one place.**
+  - A keeper (`ihomes.js` KEEPERS) stays in their one room.
+  - Anyone else shown in a second room is there only in the chapters given, and their first spot is empty then.
+  - The marks "(spot: checked)" or "(spot: not checked)" say whether that was confirmed in code for this plan. Every
+    "not checked" placement needs its owner's OK at build.
+  - Checked: Dallan is on the main path all through chapter 5 (`story/steam.js`), so he is not placed in the Temple's
+    upper hall. Bram stands at his pump in every chapter (`story/life.js`), so he is not placed indoors. Tim and Lulu are
+    cast in chapter 1 (`chapter1.js`), on the quay in the evacuation (`castrounds.js`) and in the epilogue.
+- **Rooms with fewer than two people, on purpose:**
+  - the two small baths (9.6 × 8.7 m), each with its keeper and a quest step;
+  - `nbrhouse`, a widow's home;
+  - `sewervault`, a child's hideout;
+  - `sewerglobe`, a sealed hall;
+  - `bu_craft`, `bu_well` and `hc_secret`, places nobody goes.
+  Each has its thing to do instead.
+- **Rooms are entered with an autosave** (checked: `main.js` enterRoom calls `save(false)` unless a cinematic changes
+  scenes), which the bosses' "Lost" lines rely on.
 
 ---
 
@@ -55,8 +72,9 @@ fountain.
 3. **Women's bath.** Mirra admits she rides the plate to fetch cistern water while Kesh's line is dry. On her last trips
    something knocked past the grille, and the water came up warm.
 4. **Men's bath.** Dov: "Stand on the plate. It goes down. That's all it does." He keeps the lever; the lift never locks.
-5. **Under the baths.** A strainer-tick has come along the water channel under the grille and sits in the cistern's
-   outflow, so the water stands and warms (mini-boss B1). Once it is beaten, the outflow runs and the water is cool.
+5. **Under the baths.** A strainer-tick has come along the water channel under the grille. It has wedged itself in the
+   cistern basin's outflow grate, so the basin's water stands and warms while the channel beside it runs on (mini-boss
+   B1). Once it is beaten, the basin drains into the channel again and its water is cool.
 
 Payoff:
 - The owner pays 10 kashes "for the repair".
@@ -76,9 +94,10 @@ Payoff:
      - after quest: "Cold from the cistern again. Don't tell the Project. They'll want a meter on it."
    - **Tomas** at the high table (existing lines), plus the quest's line: "Warm drink, cold-drink price. I'm a miner, not a
      fool. Mostly."
-   - **Sabi** by the west wall (existing lines). She leaves for Old Hanna's lodging in the `wet` state (see `ih_kesh_house4`).
+   - **Sabi** by the west wall (existing lines; a keeper, so she stays). Quest line:
+     - "Downstairs? I sell sand-proof things. Not water-proof. Ask Mirra."
 3. Thing to do: **the notice board** on the west wall. Read, it lists the Hacienda's "lost and found": one lost item, "a
-   left boot, size: big". The boot lies under the long table in the south half. Taken to the notice board, Fenn trades
+   left boot, size: big". The boot lies under the long table in the south half. Taken to Fenn in the courtyard, he trades
    it for the right one he has kept for years ("Now I have a pair. Of what, I'll think about"), and gives 3 kashes.
 4. Quest: step 1.
 5. `?life165=old`: the owner and Tomas say only their existing lines; no boot; no quest line.
@@ -89,8 +108,10 @@ Payoff:
    - **Fenn** (Old Fennet if renamed), 1 m north of the fountain's rim, with his broom (existing lines). Quest lines:
      - dry: "The owner used to go down for ice. Twelve years, no ice. Lots of going down."
      - after: "It trickles! I'm sweeping round it now. Very carefully."
-   - **Tomas**, in Kesh's `wet` state only: he moves out to the bench by the women's door.
-     - "Water in Kesh, so I sit in the shade and listen to it not being here yet."
+   - **Pava** (new), the owner's niece, at the table in the shade folding cloths (all of Kesh's states):
+     - dry: "My uncle says the cold room is shut for repairs. My uncle says many things."
+     - wet: "Kesh has water and we have a dry fountain. Visitors find it charming. I find it sandy."
+     - after quest: "It trickles! Fenn hasn't stopped smiling. It's unsettling."
 3. Thing to do: **the barred street gate.** The new planks stacked by it are the start of the guest wing's repair. Once
    the quest is done (Kesh `after`), the owner has the planks used: the gate opens onto the street as a short way out.
    That needs the room builder's gate state; otherwise the line only.
@@ -104,8 +125,6 @@ Payoff:
      - "Fine. I ride the plate. The owner says it's a drain. Drains don't have rails."
      - "Last two trips, something knocked down there. And the water came up warm. Water down there is never warm."
      - after: "Cold again. I'll still carry it. Habit."
-   - **Sabi**, in Kesh's `steam` state only (the bar is hot): on the bench by the screen.
-     - "Peddlers bathe too. Once a season, whether we need it or not."
 3. Thing to do: **the red valve wheel on the KESH LINE.** Turned in Kesh's `wet` state or later, the brass tap pours and
    Mirra puts her bucket down: "My arms thank you. The rest of me will write." A drink at the tap restores life once per
    visit. In `dry` the wheel turns and nothing comes: "The line's as dry as Kesh."
@@ -128,8 +147,10 @@ Payoff:
 ### `hc_secret`: under the baths (18.2 × 20.0 m)
 1. Why go: the cistern, the boat and the chained grille west; the quest's end and B1; chapters 4 to the end.
 2. People: nobody before the fight; the room is the tick's.
-   - **Mirra** after it, at the landing's water edge with her bucket (only when Twinsen comes down after B1):
+   - **Mirra** after it, at the landing's water edge with her bucket, on the first visit after B1 only; her bath spot is
+     empty then (a keeper's one-off scene, needs the keepers' owner):
      - "See? It's water again. Not soup."
+     - "Cold enough to make your teeth complain. Perfect."
 3. Thing to do: **the guard's table** (nobody guards it now): the cistern key (above) and the owner's tally slate, "ICE:
    0. BUCKETS: MIRRA". After B1, the boat can be poled once along the east water to the grille: a look through it at the
    ship hall's dark (the Temple's way), "Something big passed this way. It isn't coming back. I hope."
@@ -167,9 +188,10 @@ Payoff:
    - **Odo** at his booth (existing lines, plus the quest lines above).
    - **Vera** at her table (existing lines; ch. 4–5 until the order). Quest line:
      - "Box thirty-one. Deepest of the lot. The floor shook, the cart rolled, and now I'm a box short and a cart short."
-   - **Dallan**, chapter 5 only, at the scaffold by the stair (he runs the post and is not needed on the main path in this
-     room; checked against story/steam.js spots, to confirm at build):
-     - "Pack the boxes, the order says. Nobody said which way up."
+   - **Tobi** (BU-70's boy), from chapter 6 on, at Odo's booth "learning the tour" (spot: not checked; his pad spot is
+     empty then, needs the BU-70 owner's OK):
+     - "Door, hall, friezes, stair. Odo says I say 'friezes' wrong. I say it louder."
+     - "Box thirty-one is mine to dust. It's warm. I dust it slowly." (after the quest)
 3. Thing to do: **the tour map's question mark.** With the stair cleared (after chapter 4), Odo hands Twinsen a chalk
    stub; the map's dotted line can be finished down the stair. The map's look changes, and Odo gives a free "tour
    token", which is the reward for `bu_well`'s thing.
@@ -180,8 +202,7 @@ Payoff:
 1. Why go: the relief (chapter 4's carving), the steel doors to the ship hall, the maze; chapter 4 (main path) and after.
 2. People:
    - **Ilka** and **Dallan** at the relief, as now in chapter 4.
-   - After chapter 5, **Ilka** only, at the relief, and only while she has no main-path spot elsewhere. She is at the
-     dig and the camp in chapters 9–14, so not then.
+   - In chapters 6–8, **Ilka** at the relief (spot: not checked; she must have no main-path spot then):
      - "The carving hasn't changed. I keep checking. Rocks are patient; I'm not."
      - "They lit the way to the relief and nowhere else. The rest of this hall is older than lamps."
 3. Thing to do: **the brass bird on the altar** (existing prop). With the ball-trap ring's marked plates safe (the same
@@ -218,8 +239,9 @@ Payoff:
    quick way back for quest step 4.
 2. People: none (a shaft).
 3. Thing to do: **the broken tour ladder.** With Odo's tour token (`buhall`'s thing), the token fits a slot on the old
-   ladder's post: "LADDER TOURS, ONE TOKEN". Nothing happens, and Twinsen keeps the token as a souvenir. One line:
-   "Twelve years too late for the ride." Small on purpose; an empty shaft is not a room to fill.
+   ladder's post: "LADDER TOURS, ONE TOKEN". The slot jams, and Twinsen keeps the token. Told about it, Odo pays 3
+   kashes, "for the ride you didn't get. Twelve years late; it's still a refund." Small on purpose; an empty shaft is
+   not a room to fill.
 4. Quest: the way back (step 4).
 5. `?life165=old`: as built.
 
@@ -231,9 +253,11 @@ Payoff:
 1. Why go: Gilbert and Mira, the pipe map, the CP16 hatch (expanded campaign); chapters 1–2 (main path), 4 to the end.
 2. People:
    - **Gilbert** behind the counter and **Mira** at her desk (existing lines, rounds kept).
-   - **Bram**, in the reception queue, chapters 2–7 (outside the times his pump needs him by it: story/life.js):
-     - "I queue for my pump. The pump queues for nobody."
-     - "Mira says the pump's figures don't add up. Figures have never pumped water."
+   - **Marit** (new), a harbour-row resident in the reception queue, every chapter but 8 (she is on the quay then, with
+     the queues):
+     - dry: "I queued for water. Now I queue for a form about water."
+     - hot: "Hot water at last. Also a bill for heat. I didn't order heat. I ordered water."
+     - home: "The harbour row's posts are lit. I'm only here to say thank you. Mira didn't know where to look."
    - **Zoé**, in the evacuation only, at the plan table with her register, if chapter 8's spots allow (needs the chapter 8
      owner's OK): "Every house, Mira. Not thirty percent of them."
 3. Thing to do: **the museum's water-tower model** behind its rope. Its little tank has a glass gauge reading the
@@ -259,8 +283,8 @@ Payoff:
 ### `cellar`: under Twinsen's house (L, 16.5 × 19.1 m)
 1. Why go: the target and dummy, the givers, the story's nook, chute and loose tile; every chapter.
 2. People (home's own people, never at a time they are needed upstairs):
-   - **Arthur**, chapter 3 to 7 visits (he has no main-path spot at home then: to confirm against homelife.js), throwing
-     at the target:
+   - **Arthur**, chapters 3–7, throwing at the target (spot: not checked against homelife.js; his room's spot is empty
+     then):
      - "I hit it twice. It's a dummy, it doesn't count."
      - "Don't tell Mum I'm using your old tunic as a target. It's a good target."
    - **Zoé** in the evacuation, at the preserves: "We're not leaving the jam."
@@ -274,8 +298,8 @@ Payoff:
 1. Why go: Hedda's kettle (chapter 1's proof), her tap; chapters 1 to the end.
 2. People:
    - **Hedda** on her rounds (existing lines).
-   - **Bram**, chapter 1 only, at her table with a cup, waiting for his own kettle to cool:
-     - "I came to borrow cold water. She has none either. We're having tea anyway. Warm."
+   - One person by design (her home). Her lines gain one for chapter 2 (`_hot`): "Hot from the tap, and I still boil it.
+     Habit. Also, the crystals."
 3. Thing to do: **the plan chest of paper rolls.** One roll is the lane's old pump drawing (Bram's pump, ours). Read, it
    adds a journal hint to The Old Pump: "the valve pin: pliers". It helps without solving.
 4. Quest: none.
@@ -285,8 +309,8 @@ Payoff:
 1. Why go: Nell's workbench and engine (the harbour's coupler story), Wim; chapters 1 to the end.
 2. People:
    - **Wim** (existing).
-   - **Nell** at her bench, when she is not at her harbour shop: from chapter 3 on, while the coupler story is done
-     (`TWELVE_YEARS.md`; her shop keeps her spot until then).
+   - **Nell** at her bench, from chapter 3 on once the coupler story is done (spot: not checked; her harbour shop is
+     unattended then, needs the harbour owner's OK).
      - "Paul's boat on the sideboard, my boat on the floor. His floats better. It's a model."
      - "Esmer engines: lovely. Esmer spares: three weeks. Desert spanners: apparently, any day now." (after bu_ship)
 3. Thing to do: **the dinghy on trestles.** Wim is caulking it. Hand him the pot of pitch (one interaction) and he
@@ -309,6 +333,7 @@ Payoff:
 1. Why go: Ines's ferry tickets; chapters 1 to the end.
 2. People: **Ines** and **Rollo** (existing), and **Osk** in the evacuation, on the luggage bench with lost cases.
    - "Every case in the harbour ends up on my bench. I don't know whose. I'm keeping them dry."
+   - "One case keeps ticking. I've put it at the end of the bench."
 3. Thing to do: **the timetable board.** Rollo has read it "eleven times". Read once more by Twinsen, it shows the
    ferry's times are chalked over. During chapter 5, when the Project holds the ferry, Ines chalks "NO FERRY · ASK
    HESK", the same as Hesk's yacht stop. That is one look, consistent with Desert Island.
@@ -349,7 +374,8 @@ Payoff:
 1. Why go: Bersimon (magic, the lightning in chapter 4), the trapdoor to the sewers; every chapter.
 2. People:
    - **Bersimon** at his hearth (existing; never moved: he is a giver and the chapter-4 spell).
-   - **Tim and Lulu**, chapter 2, at the rain-maker, watching its little cloud (check their chapter-2 spots at build):
+   - **Tim and Lulu**, chapters 2–7, at the rain-maker, watching its little cloud (spot: checked, they are not cast
+     outdoors in those chapters):
      - Tim: "It rained on my head. Only my head."
      - Lulu: "That's because you're the tallest. Science."
 3. Thing to do: **the rain-maker** (already built). The torn primer page (cschool's thing) lies on the long table.
@@ -361,6 +387,7 @@ Payoff:
 2. People: **Lulu**, from the evacuation on once the map is found (PLACES-164 §2 put her chalk arrow at the hatch), on
    the dais with the toy boat:
    - "It's our hideout. Arthur's and mine. You can stay if you don't tidy."
+   - "When everyone was leaving, we hid the map here. Maps are important in a crisis. Arthur said so."
 3. Thing to do: already has three (the chest, the crank, the giver).
 4. Quest: none. No fight here: it is Arthur's bedroom-sized hideout and too narrow.
 5. `?life165=old`: no Lulu.
@@ -369,6 +396,7 @@ Payoff:
 1. Why go: Bersimon's weather globe, the bleed cock (sw_globe); chapter 1 on.
 2. People: **Fosse** on his round once his job is done (`sw_works`), at the sealed passage's notice:
    - "Sealed for good, the council says. I check it anyway. 'For good' is a long time."
+   - "Bersimon lights three candles when he comes. I light none. We have an arrangement."
 3. Thing to do: already has the globe and the cock.
 4. Quest: none.
 5. `?life165=old`: no Fosse.
@@ -383,6 +411,7 @@ Payoff:
    - **Dela** behind the counter (existing).
    - **Brosk** inside only in Kesh's `after` state (his stall needs him outside before):
      - "The BEACH BAR board stays. Nobody comes for dates. They come for the bar, and leave with dates."
+     - "Dela keeps the stock. I keep the opinions. We're both very busy."
    - **Sani** in `wet`, on the upturned stools: "I'm a customer. I'm waiting to be served. Since breakfast."
 3. Thing to do: **the tally board** by the crates. It is half chalked: "SOLD TO THE HACIENDA: 2 JARS". After the
    Hacienda quest it reads "BOUGHT FROM THE HACIENDA: 2 JARS". The two places trade both ways.
@@ -393,8 +422,10 @@ Payoff:
 1. Why go: Old Hanna; Hesk's things; chapters 4 to the end.
 2. People:
    - **Old Hanna** (existing).
-   - **Sabi** from Kesh's `wet` state on, on the second mat:
-     - "Hanna lets me the ledge cheap. I sell her sand-proof hats. We're even."
+   - **Orla** (new), a caravan cook between caravans, on the second mat (all of Kesh's states):
+     - dry: "Hesk's caravan carries water now. I cook with what's left. Mostly dates."
+     - steam: "Too hot to cook. I warm things by holding them up."
+     - after: "Water, a fire, a pot. I'd forgotten cooking could be easy."
    - **Hesk** is never placed here (his yacht stop needs him); his boots stay by the door.
 3. Thing to do: **Hesk's boots.** Hanna: "He walks off in his sandals and leaves the boots for the storms." In chapter
    5's storm, the boots are gone and his harness too: the room tells where Hesk is.
@@ -407,6 +438,7 @@ Payoff:
    - **Leya** behind the booth (existing).
    - **Old Bashir**, at his ledger desk on the round's indoor stop: "Forty years of ferry tickets. Three years of none.
      I still count them."
+   - "Leya sells better than I did. Nobody buys, but she sells better."
 3. Thing to do: **buy a ticket from Leya** (1 kash). She punches it: "One ticket. To nowhere. Enjoy." The ticket shows
    in the inventory as a keepsake. In the epilogue she sells a real one "for when the ferry comes back".
 4. Quest: none.
@@ -424,9 +456,11 @@ ward), so her lines below are chapter 5 and 8 on.
 ### `schoolfoyer`: the entrance hall (18.0 × 18.0 m)
 1. Why go: the way into the School and its two inner rooms; the graduates' board; chapter 4 on.
 2. People:
-   - **Teb** (pupil `sc_in2`) on the waiting bench by the satchels, between lessons:
+   - **Teb** (pupil `sc_in2`) on the waiting bench by the satchels, between lessons (spot: not checked against
+     storylife.js; his bench is empty then):
      - "The rector bought a fighting machine. For lessons. I've stopped asking questions in class."
-   - **Tabata**, passing between the study hall and the practice room door (only when not at her study-hall stop):
+     - after link 3: "You beat the examiner. Now it examines us. Thanks. I think."
+   - **Tabata**, on a round stop by the practice room's door (spot: not checked; a stop added to her storylife.js round):
      - "Sand in its joints, the Project's note says. Sand everywhere, says the desert."
 3. Thing to do: **the graduates' board.** It has TWINSEN with a chalk star. After link 3, a second star and "AGAIN"
    beside it.
@@ -464,7 +498,8 @@ ward), so her lines below are chapter 5 and 8 on.
    - **Teb**, after link 1, on the pupils' bench: "I'm watching. From here. Here is far."
 3. Thing to do: already has two (the targets and the sheet).
 4. **Link 3, "The Examiner."**
-   1. The lever by the door (it resets the targets today) wakes the sentry on the dais's star.
+   1. The examiner's bell on the table by the north wall wakes the sentry on its step. The door's lever stays the targets'
+      reset.
    2. Its test is mini-boss B4.
    3. Hougo, from the door: "Passed. Again. Write it on the board."
 
@@ -524,13 +559,14 @@ Not used:
 
 ### B1: the cistern tick (`hc_secret`)
 - **Who, why now.** A strainer-tick like the well's in chapter 1, a crystal-age creature woken by the warmth. It came
-  along the water channel under the grille after the Project cut into the Temple (chapter 4). It sits in the cistern's
-  outflow, so the water stands and warms. That is the knocking Mirra heard.
+  along the water channel under the grille after the Project cut into the Temple (chapter 4). It wedges itself in the
+  basin's outflow grate, so the basin stands and warms; the channel along the east and south still runs. Its
+  shifting in the grate is the knocking Mirra heard.
 - **Chapter.** 4 on; its knocking is heard from the men's bath once quest step 3 is done.
 - **Pattern.**
   - It plants and charges in a straight line (tell: plants 1.1 s, its eyes lock).
-  - Sidestep so the charge ends at the water's edge: it skids in and clings to the landing's posts against the channel's
-    current, belly up, and the clasp on its back shows.
+  - Sidestep so the charge ends at the channel's edge: it skids into the running channel and clings to the landing's
+    posts against its current, belly up, and the clasp on its back shows.
   - That is the weak point: a ball or fists on the clasp while it clings (the well71 rule).
   - Three phases (hp 3): each a quicker tell; from phase 2 a second charge, and 2 then 3 mites from the outflow.
 - **Arena.** The stone floor west and middle, and the plank landing. The lift's cage north of the landing is outside the
@@ -561,16 +597,22 @@ Not used:
 - **Chapter.** 4–7 (never in chapters 1–2, when the office is on the main path; gone in chapter 8).
 - **Pattern.**
   - The drone's own: a red aim line brightens (0.75 s), it fires, and it cools down (1.6 s). It needs a clear shot.
-  - The museum's glass cases stop bolts, as railings do (substepped bolts), so they are cover.
+  - The museum hall's glass cases and the corridor's corner stop bolts (substepped bolts are stopped as by railings), so
+    they are cover.
   - The weak point is the cool-down after each shot: a ball hit staggers it. It takes three hits, with the hp of the
     first fights (`hp: 3`).
-- **Arena.** The mains room and the corridor into the museum hall. It never leaves them for the reception (leash), so the
-  street door and Gilbert's counter stay out of the fight. The CP16 hatch is not in its lanes.
+- **Arena.** The mains room, the corridor and the museum hall's north half with its cases. It never goes south of the
+  museum hall's middle (leash), so Mira's hall, the reception, the street door and Gilbert's counter stay out of the
+  fight. The CP16 hatch is not in its lanes.
 - **Reward.** The quest's reading drum.
 - **Lost.** Retry at the street door; the drone back by the mains. `?life165=old`: none.
 
 ### B4: the examiner (`schoolpractice`)
-- **Who, why now.** The surplus sentry with Hougo's pearl in it, on the dais's star.
+- **Who, why now.** The surplus sentry with Hougo's pearl in it.
+  - It stands on the step of the examiner's table by the north wall, not on the dais. The dais's star and the door's
+    lever stay the target puzzle's, untouched.
+  - The fight starts only when Twinsen rings the examiner's bell on that table (one interaction).
+  - After the fight it walks back to its step.
 - **Chapter.** 5 on.
 - **Pattern.**
   - The sentry's own: it pulls its shield back, red eye (0.7 s), and bashes. Its shield is down for 1.1 s after. Its
@@ -580,7 +622,9 @@ Not used:
   - Also: a hit in the 1.1 s opening, or the lightning, which breaks a sentry's guard.
   - Sand in its joints makes every third bash wider (a longer tell, a bigger arc), its one twist.
   - Four hits.
-- **Arena.** The ring between the dais and the eight posts. The door's gap in the east wall is outside its turn.
+- **Arena.** The ring between the dais and the eight posts, the sentry turning from the north side. The door's gap in
+  the east wall is outside its turn. The clay targets on their posts are not hit by its bash, so the puzzle's state is
+  unchanged.
 - **A friendly fight.** At one heart the sentry stops ("TIME", the hourglass turns), and Ker'aooc's remedy or Hougo puts
   him back to full. There is no Game Over here. A second try any time.
 - **Reward.** The chain's end: the board's star, the sentry staying as examiner, and Hougo's magic refill.
@@ -588,13 +632,15 @@ Not used:
 
 ### B5: the loose cloud (`wtent`)
 - **Who, why now.** In chapter 4, the spark of Bersimon making the lightning spell went into the rain-maker. Its small
-  cloud became a small storm, and on a later visit it has got out and hangs in the passage's mouth.
+  cloud became a small storm. On later visits it sulks over the rain-maker, dark and grumbling, harming nobody.
   - Bersimon: "It's my cloud. It's just having a day."
   - The weather is Bersimon's (ours), with no claim about the original's wizard.
-- **Chapter.** 5 on, on any visit after the spell was made (never on the visit that makes it, so the main path's
-  errand is never blocked).
-  - It hangs in the passage's mouth while he walks in, and drifts into the hall as he comes in.
-  - The fight is in the hall (14.8 × 14 m), not the passage (2.6 m wide, narrower than a side dodge of 2.41 m).
+- **Chapter.** 5 on, on any visit after the spell was made. Never in chapter 10 (throttle), when Bersimon is at the
+  fortress shelter.
+  - **The player starts it.** Bersimon: "Don't touch the crank." Turning the rain-maker's crank lets the storm out.
+    Until then Bersimon's magic refill, his talk and the sewer trapdoor work as always.
+  - During the fight Bersimon's refill waits ("After. I'm busy being embarrassed."), and the trapdoor stays free.
+  - The fight is in the hall (14.8 × 14 m), never the passage (2.6 m wide, narrower than a side dodge of 2.41 m).
 - **Pattern.**
   - A red ring follows Twinsen on the floor (1.0 s), stops and flashes white (0.9 s), and the cloud's bolt drops into it:
     Guardian's dive marks and timings, from the sky. Walk or dodge out once the ring stops.
@@ -602,32 +648,34 @@ Not used:
   - The lightning spell does nothing: "It eats lightning. Of course it does." That lesson costs 3 magic once.
   - Three hits shrink it back into the rain-maker.
 - **Arena.** The hall's open middle between the long table and the weather table. The hearth platform and the trapdoor
-  are outside the ring's reach, and the passage stays free as he comes in.
+  are outside the ring's reach (the ring never follows him onto them), and the passage stays free: walking out of it
+  ends the fight, and the storm sulks back over the rain-maker.
 - **Reward.** `wtent`'s thing: the rain-maker works again, its little cloud watering the herbs over the cauldron.
   Bersimon refills magic and gives one flask, his "rain jar" (found by the study hall's look).
-- **Lost.** Retry at the passage door; the cloud back at the rain-maker's lid until he enters again. `?life165=old`: none.
+- **Lost.** Retry at the passage door (the entry autosave); the storm back over the rain-maker until the crank is turned
+  again. `?life165=old`: none.
 
 ---
 
 ## Summary table
 
-People: E is existing cast in a new spot or with new lines; "none" means nobody, by design. No new characters.
+People: E is existing cast in a new spot or with new lines; "none" means nobody, by design; three are new.
 
 | Room | People | Thing to do | Quest | Boss | Effort |
 |---|---|---|---|---|---|
 | ih_hacienda | owner, Tomas, Sabi (E) | the lost boot | Who Rides the Plate, step 1 | – | M |
-| hc_court | Fenn, Tomas (E) | the gate's planks | step 2 | – | S |
-| hc_wbath | Mirra, Sabi (E) | the KESH LINE wheel | step 3 | – | S |
-| hc_mbath | Dov, owner (E) | the cistern key and locker | step 4 | – | S |
+| hc_court | Fenn (E), Pava (new) | the gate's planks | step 2 | – | S |
+| hc_wbath | Mirra (E) | the KESH LINE wheel | step 3 | – | S |
+| hc_mbath | Dov; owner once (E) | the cistern key and locker | step 4 | – | S |
 | hc_secret | Mirra after (E) | the guard's table, the boat | step 5 | B1 | L |
-| buhall | Odo, Vera, Dallan (E) | finish the tour map | Box Thirty-One, steps 1, 2, 4 | – | M |
+| buhall | Odo, Vera, Tobi (E) | finish the tour map | Box Thirty-One, steps 1, 2, 4 | – | M |
 | butemple | Ilka, Dallan (E) | the brass bird's ticket | step 3 | – | M |
 | bu_ship | Odo after (E) | the Esmer spanner, to Nell | – | B2 | M |
 | bu_craft | none | water the cactus | – | – | S |
 | bu_well | none | the tour token slot | the way back | – | S |
-| office | Gilbert, Mira, Bram, Zoé (E) | the tower model's gauge | The Refund Form | B3 | M |
+| office | Gilbert, Mira, Zoé (E); Marit (new) | the tower model's gauge | The Refund Form | B3 | M |
 | cellar | Arthur, Zoé (E) | the missing pin | – | – | S |
-| nbrhouse | Hedda, Bram (E) | the pump drawing | – | – | S |
+| nbrhouse | Hedda (E) | the pump drawing | – | – | S |
 | nellhouse | Wim, Nell (E) | the pitch for the dinghy | – | – | S |
 | tavern | six regulars (E) | the bottle cabinet | – | – | S |
 | ticket | Ines, Rollo, Osk (E) | the timetable | – | – | S |
@@ -638,7 +686,7 @@ People: E is existing cast in a new spot or with new lines; "none" means nobody,
 | sewervault | Lulu (E) | (has three) | – | – | S |
 | sewerglobe | Fosse (E) | (has the globe) | – | – | S |
 | ih_kesh_house0 | Dela, Brosk, Sani (E) | the tally board | – | – | S |
-| ih_kesh_house4 | Hanna, Sabi (E) | Hesk's boots | – | – | S |
+| ih_kesh_house4 | Hanna (E), Orla (new) | Hesk's boots | – | – | S |
 | ih_house_s40 | Leya, Bashir (E) | a ticket to nowhere | – | – | S |
 | schoolfoyer | Teb, Tabata (E) | the graduates' board | New Examiner, link 1 | – | M |
 | school | the School's seven (E) | the rain jar crate | link 2 | – | S |
@@ -649,7 +697,7 @@ Partner and owner OKs this plan needs at build time:
 - **Kesh** (keshlife.js): the Hacienda's jars.
 - **Chapter 8**: Zoé at the office, Mira's drum line, Nell's dinghy at the cliffs.
 - **homelife.js**: Arthur's cellar visits.
-- **story/steam.js**: Dallan in `buhall`.
+- **BU-70**: Tobi at Odo's booth.
 - **The room builder**: the courtyard gate's open state, `hc_secret`'s no-charge zone at the lift, `bu_ship`'s leash.
 - **The narrative owner**: the name collisions above.
 
@@ -685,7 +733,7 @@ are late chapters or post-ending, and (X) belong to the expanded campaign (imple
 | esmerbase, esmerdorm, esmerlobby, esmerhangar | Desert Island | the console puzzle (E613), the lift, the bulkhead to the Hacienda's yard |
 | school, schoolfoyer, schoolpractice, ih_hacienda + hc_court, hc_wbath, hc_mbath, hc_secret | Desert Island | above |
 | ih_s28, ih_hall, ih_house_s40, ih_kesh_house0, ih_kesh_house2, ih_kesh_house3, ih_kesh_house4 | Desert Island | Brann, Lio (the dorm and its crystal), Leya, Dela, Jorr, Nima, Hanna |
-| ih_post_cabin0, ih_post_cabin1, ih_post_cabin2 | Desert Island | the post's state looks; chapter 4's storm guard |
+| ih_post_cabin1 | Desert Island | chapter 4's storm guard (the other two cabins are thin: below) |
 | obsv, ham_hall, kc_goats, ih_ham_lhar0, ih_ham_lhar1, ih_ham_lhar2, ih_ham_lhar3, ih_ham_lhar4, ih_ham_obs0 | Hamalayi | chapter 7; Brother Tenpa and the tea; the key room; the five houses' phases and people; the keeper |
 | c3shaft, c3deep, c3gallery, c3sendell, c3core | under Citadel | chapters 15–16 |
 | bl_shed, bl_oren, bl_mags, bl_pump, bl_cradles, bl_tunnel, bl_kiln, bl_house (X) | Ballastra | chapters 11–13 |
@@ -694,7 +742,7 @@ are late chapters or post-ending, and (X) belong to the expanded campaign (imple
 
 ### The thin ones, and one meaning each
 
-These are island homes with only their two looks. There are **39 thin rooms and no empty ones**. Of the 39, 35 get a
+These are island homes with only their two looks. There are **41 thin rooms and no empty ones**. Of the 41, 37 get a
 small meaning below, and 4 get **"close its door"**. Each meaning is one look, line or find, keyed to the island's
 existing favours and people. It needs no new character unless a resident of the street already exists.
 
@@ -737,6 +785,8 @@ existing favours and people. It needs no new character unless a resident of the 
 | ih_platform_35_15 (home) | looks | a Wannie child's bell made of a tin can: the bell favour, seen at home |
 | ih_platform_30_27 (chapel) | looks | the empty clapper hook over the bell rope; rings again once the clapper is back |
 | ih_platform_50_46 (lamp mender) | looks | a shelf of mended lamps, one tagged FOR THE GAS WORKS. A look |
+| ih_post_cabin0 (the post's office) | state looks | a letter on the spike, returned: ILKA · DISMISSED · NO FORWARDING. It says, in the Project's own paper, what Ilka says of herself |
+| ih_post_cabin2 (the post's store) | looks | Vera's empty core crates, numbered 1 to 40, with the slot for 31 marked "?". It is the start of Box Thirty-One, seen from the post |
 | ih_kesh_house1 (Lumi's weaving room) | looks | the loom's spare screen, half woven. After The Wind-Catcher it is gone (fitted on the cowl) |
 | ih_ham_landing0 (landing hut) | looks | the glider harness pegs: one empty while Hesk's glider is out (chapters 6, 14) |
 
@@ -744,9 +794,10 @@ existing favours and people. It needs no new character unless a resident of the 
 - **Rooms listed: 159 interiors.** 156 are on this branch: 82 named rooms (the Hacienda's back rooms, the p68 and the
   Ballastra rooms included) and 74 island homes (IHOME_IDS, which include the Hacienda's bar). The other 3 are
   order-161's new rooms. Outdoor regions and the developers' `arena` are not counted.
-- **Thin: 39**, all island homes; 35 get a meaning, and 4 Knartas homes get "close its door".
+- **Thin: 41**, all island homes (the two post cabins have state looks only, and count); 37 get a meaning, and 4 Knartas
+  homes get "close its door".
 - **Empty: 0.**
-- The thin rooms are on Zeelich's islands, plus one Kesh room and one Hamalayi hut. No enlarged room is thin once this
+- The thin rooms are on Zeelich's islands, plus one Kesh room, the two post cabins and one Hamalayi hut. No enlarged room is thin once this
   plan is built.
 - The counts and the check that every id appears in this file are by script (a node one-off over `ihomes.js`,
   `isleslife.js` INDOOR and `regions.js` groupDefs, 17.12); re-run at build. Before this plan, from code: the enlarged
