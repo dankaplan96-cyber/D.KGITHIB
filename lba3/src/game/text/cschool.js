@@ -6,7 +6,7 @@ import { STR } from '../i18n.js';
 import '../he-text.js';   // (HE-TEXT: the Hebrew of these lines; a key missing there shows the English)
 
 Object.assign(STR.en, {
-  n_cs_teacher: 'The Teacher', n_cs_pim: 'Pim', n_cs_rosa: 'Rosa', n_cs_teo: 'Teo', n_cs_mina: 'Mina',
+  n_cs_teacher: 'The Teacher', n_cs_pim: 'Jessa', n_cs_rosa: 'Rosa', n_cs_teo: 'Teo', n_cs_mina: 'Mina',
 
   rs_cs_teacher_dry: "No water in the well, so today's sums are about water. They're very good at taking away.",
   rs_cs_teacher_home: 'Everyone is home. I counted. Twice.',
