@@ -236,7 +236,7 @@ f = await flags();
 check('Save → Continue at the end: all of it kept (the water low, no quest item, flags equal)', JSON.stringify(f) === JSON.stringify(all) && r.low === true && !r.items.some((i) => i.startsWith('s231_')) && (await st()).coins === cAll, { r, f });
 await view('a8-after-load');
 // onto the footing and a save there (the pause menu's Save does the same: game.save)
-r = await ev((G) => { P.go(G.stairTop.x, G.stairTop.z, { tol: 0.4, maxT: 60 }); P.go(G.stairTop.x + 0.9, G.stairTop.z - 0.8, { tol: 0.3, maxT: 20 }); P.go(G.foot.x0 + 0.65, G.jet.z + 1.3, { tol: 0.3, maxT: 20 }); P.settle(); game.save(false); return { y: +game.hero.pos.y.toFixed(2) }; }, HALL);
+r = await ev((G) => { const h = game.hero, at = () => [+(h.pos.x - game.room.center.x).toFixed(2), +(h.pos.z - game.room.center.z).toFixed(2), +h.pos.y.toFixed(2)]; const from = at(); const g1 = P.go(G.stairTop.x, G.stairTop.z, { tol: 0.4, maxT: 60 }).r; const p1 = at(); const g2 = P.go(G.stairTop.x + 0.9, G.stairTop.z - 0.8, { tol: 0.3, maxT: 20 }).r; const p2 = at(); const g3 = P.go(G.foot.x0 + 0.65, G.jet.z + 1.3, { tol: 0.3, maxT: 20 }).r; P.settle(); game.save(false); return { y: +h.pos.y.toFixed(2), how: { from, g1, p1, g2, p2, g3, end: at() } }; }, HALL);
 check('a save made standing on the footing', r.y < -0.8, r);
 await boot('continue');
 S = await st();
