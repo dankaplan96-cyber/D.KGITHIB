@@ -82,6 +82,7 @@ check('2 nothing of the corner in a door\'s ring; the bed south of the well (its
 // ---------------------------------------------------------------- 3 Odo's line, English and Hebrew
 r = await ev(async () => { const G = game, said = []; const say0 = G.say.bind(G); G.say = (n, l, ...a) => { said.push([n, [].concat(l).join(' ')]); return say0(n, l, ...a); };
   const I = await import('/src/game/i18n.js');
+  G.flags.t163_odo = true;   // (TEMPLE-163's first meeting at his window, once, before his cycle: its own suite's)
   const talk = () => { const k = said.length; const t = P.talk('bu_odo'); return { r: t.r, line: said.slice(k).find((s) => s[0] === 'n_bu_odo')?.[1] }; };
   const en = [talk(), talk(), talk()];
   I.setLang('he'); const he = []; for (let i = 0; i < 6; i++) { he.push(talk()); if (he[i].line === I.STR.he.bu_od_sweep) break; } I.setLang('en');
@@ -104,6 +105,7 @@ check('4 the colliders the same outside the corner (the bed\'s added; within the
 const gd = Object.keys(GROUND).filter((k) => Math.abs(GROUND[k] - old.ground[k]) > 0.0005).map((k) => k.split(',').map(Number));
 check('4 the ground the same outside the ramp (the doorway and the ramp before the front only)', gd.length > 0 && gd.every(([x, z]) => Math.abs(x - 49.7) < 3.3 && z > -86.0 && z < -76.5), { changed: gd.length, outside: gd.filter(([x, z]) => !(Math.abs(x - 49.7) < 3.3 && z > -86.0 && z < -76.5)) });
 r = await ev(() => { const said = []; const say0 = game.say.bind(game); game.say = (n, l, ...a) => { said.push([n, [].concat(l).join(' ')]); return say0(n, l, ...a); };
+  game.flags.t163_odo = true;   // (as in 3: TEMPLE-163's first meeting is its own suite's)
   const lines = []; for (let i = 0; i < 3; i++) { const k = said.length; P.talk('bu_odo'); lines.push(said.slice(k).find((s) => s[0] === 'n_bu_odo')?.[1]); }
   return { lines }; });
 check('4 ?park170=old: Odo\'s cycle as before (his third line the old one)', r.lines.length === 3 && r.lines.every(Boolean) && !r.lines.some((l) => /sweep the corner/.test(l)) && /young man in a blue tunic/.test(r.lines[2]), r);
