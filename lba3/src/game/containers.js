@@ -43,6 +43,7 @@ import { zlClear } from './zeelife.js';
 import { flatKeep } from './citadel-layout.js';
 import { PLACE325, GOODS_REACH, wallNear, shutToWall, isFace } from './place325.js';
 const GOODSFAR613 = typeof location === 'undefined' || !/[?&]goodsfar613=old\b/.test(location.search), GOODS_FAR = 9;   // (PLACE-325: a new piece by a wall or a group)
+import { giver169 } from './build169.js';   // (BUILD-169: Otringal's planters moved off a door, their giver with them)
 import { PIPPA_AT612 } from './px612.js';   // (PX-612 #5: Pippa's place with her stall moved out)
 
 const ANY = ['money', 'life', 'magic'];   // the original's Info0 112 (16 money + 32 life + 64 magic)
@@ -487,7 +488,7 @@ export function buildRegionContainers(rooms, physics) {
     const R = rooms['isle_' + name], i = ISLES.includes(name) ? SLOTS.indexOf(name) : -1;
     if (!R || i < 0) continue;
     const at = ISLE_AT(i);
-    list.forEach((c, k) => put(R, name + '-c' + k, at.x + c.x, at.z + c.z, c.kinds, c.n, k));
+    list.forEach((c, k) => { const [dx, dz] = giver169(name + '-c' + k); put(R, name + '-c' + k, at.x + c.x + dx, at.z + c.z + dz, c.kinds, c.n, k); });   // (BUILD-169: a giver goes with the piece it searches)
   }
   const D = rooms.desert;
   if (D) DESERT_AT.forEach((c, k) => put(D, c.id, DESERT.x + c.x, DESERT.z + c.z, c.kinds, c.n, k, c.kind));

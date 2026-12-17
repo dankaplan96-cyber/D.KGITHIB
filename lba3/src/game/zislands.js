@@ -48,6 +48,7 @@ import { SIGNS613, BIN_GAP } from './signs613.js';   // (SIGNS-613: one litter b
 import { DENSE512, SIGN_GAP } from './dense512.js';   // (DENSE-512: the landing's post kept off the departures board)
 import { KNARTAS_NEW, KNARTAS_PAL, francoHut, zeppelinMast, HUT_WALLS, HUT_DOMES } from './franco.js';
 import { CLUTTER613 } from './clutter613.js';
+import { move169, stairs169 } from './build169.js';   // (BUILD-169: buildings that stand in a logical way; ?build169=old)
 import { WEDGE612 } from './wedge612.js';   // (WEDGE-612: no lamp in a gap narrower than him)
 import { ZPOLISH } from './zpolish.js';   // (WORLD-POLISH 12.12, Zeelich: ?zpolish=old)
 // (#17: a batch that keeps nothing: esmerBuilding asked where a house's door would be, nothing drawn)
@@ -1574,6 +1575,7 @@ function buildIsland0(scene, physics, name, L, at) {
     otringal: [['jar', 1847.35, 1815.84, 0, -0.65]],
     mosquibee: [['jar', 2535.07, 1814.64, null, 0], ['jar', 2535.07, 1818.94, null, 0]] }[name];
   if (C613) for (const [shape, wx, wz, dx, dz] of C613) for (const o of A.decor) if (o.shape === shape && !o.c613 && Math.hypot(ox + o.x - wx, oz + o.z - wz) < 0.4) { o.c613 = true; if (dx == null) o.c613out = true; else { o.x += dx; o.z += dz; } }
+  plan.build169 = move169(name, A.decor, ox, oz);   // (BUILD-169: two pieces off Otringal's doors; ?build169=old)
   const COL = { ...COL0, ...(S.ground ? { turf: C(S.ground[0]), turf2: C(S.ground[1]), dust: C(S.ground[2]) } : {}), ...(S.rock ? { rock: C(S.rock), rockHi: C(S.rockHi || S.rock), rim: C(S.rock).multiplyScalar(0.85) } : {}), ...(S.paveCol ? { pave: C(S.paveCol) } : {}) };
   // #17b (KNA_PAL above): Knartas's ground colours; the rock and earth are linear multipliers, over 1
   const PAL = name === 'knartas' ? KNA_PAL : null, lin = (v) => new THREE.Color().setRGB(v[0], v[1], v[2]);
@@ -2184,7 +2186,7 @@ function buildIsland0(scene, physics, name, L, at) {
         // (ISLE-HOMES: what the building is, for its room (ihomes.js): its size, its role and sign; the door's own place)
         if (built.door) { const [dx, dz] = P.pt(built.door.x, built.door.z + 0.8), [sx, sz] = P.pt(built.door.x, built.door.z); (R.shutDoors ||= []).push({ id: `${name}-${o.x.toFixed(0)}-${o.z.toFixed(0)}`, x: ox + dx, y: y0, z: oz + dz, ry: P.ry, sill: { x: ox + sx, z: oz + sz }, w: +(toward[0] ? ez : ex).toFixed(2), d: +(toward[0] ? ex : ez).toFixed(2), h: +o.sy.toFixed(2), role: (hs0.role ?? lk0.role) || 'house', sign: (hs0.sign ?? lk0.sign) || null, domed: !!(lk0.domeM && (hs0.domed ?? lk0.domed) !== false && o.sy > 4.5) }); }
         // (KNARTAS-LEDGE: a door on a ledge over the lane below it gets a flight of steps down: S.doorStairs)
-        { const ds = S.doorStairs?.[`${name}-${o.x.toFixed(0)}-${o.z.toFixed(0)}`]; if (built.door && ds) doorStair(P, built.door, y0, toward, ds); }
+        { const k = `${name}-${o.x.toFixed(0)}-${o.z.toFixed(0)}`, ds = S.doorStairs?.[k] || stairs169(k); if (built.door && ds) doorStair(P, built.door, y0, toward, ds); }   // (BUILD-169: Mosquibee's HONEY cells)
         if (!hutBuilt) col({ type: 'box', x: o.x, z: o.z, hw: ex / 2 - 0.05, hd: ez / 2 - 0.05, top, noStand: true });
         break;
       }

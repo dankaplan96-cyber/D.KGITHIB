@@ -42,6 +42,7 @@ import { CP16 } from './ch1416polish.js';   // (CH1416-POLISH: the station yard'
 import { DENSE512 } from './dense512.js';   // (DENSE-512: the harbour pictogram post's job went to the lane's HARBOUR board)
 import { ST1412, TONE1412 } from './stone1412.js';   // (STONE-1412: one stone family, one tone per role; ?stone1412=old)
 import { kitFlight1412 } from './kitsteps1412.js';
+import { parapet169 } from './build169.js';   // (BUILD-169: the passage's north door, a landing with a parapet; ?build169=old)
 import { ST1512 } from './stone1512.js';   // (STONE-1512: the promenade flight's sides in the walls' stone; ?stone1512=old)
 
 // ================================================================== layout
@@ -3378,6 +3379,9 @@ function tunnelMouth(W, root, id, o) {
   // a landing slab before the door, level with the sill, and two steps down off its front; (o.balcony, CAVE-STAIR: the
   // plateau's door over the sea cliff: no steps off its front, which led down into a 1–2 m drop to the slope; the slab
   // the whole depth its collider has, 1.9 m, and as deep as the ground falls under it, its parapets plateauStair's)
+  // (BUILD-169: the passage's north door: its step off the landing's front led into a 2-4 m fall to the sea cliff; no
+  //  step, a parapet with a coping along the landing's front edge instead; it is reached from either side; build169.js)
+  const p169 = parapet169(id);
   if (o.balcony) {
     let lo = Infinity;
     for (let a = -1.3; a <= 1.31; a += 0.65) for (let b = 0.1; b <= 2.0; b += 0.475) lo = Math.min(lo, W.H(...f(a, b)));
@@ -3385,7 +3389,11 @@ function tunnelMouth(W, root, id, o) {
     B.add(bbox(2.75, D, 2.02, 0.04, 1), trimM, lx, y - 0.02 - D / 2, lz, 0, o.ry, 0);
   } else {
     { const [lx, lz] = f(0, 0.75); B.add(bbox(2.6, 1.4, 1.4, 0.04, 1), trimM, lx, y - 0.72, lz, 0, o.ry, 0); }
-    { const [lx, lz] = f(0, 1.65); B.add(bbox(2.2, 1.2, 0.5, 0.04, 1), trimM, lx, y - 0.85, lz, 0, o.ry, 0); }
+    if (p169) {
+      const [qx, qz] = f(0, 1.3);
+      B.add(bbox(2.6, 0.7, 0.26, 0.03, 1), trimM, qx, y + 0.33, qz, 0, o.ry, 0);
+      B.add(bbox(2.72, 0.08, 0.36, 0.02, 1), stoneM, qx, y + 0.72, qz, 0, o.ry, 0);
+    } else { const [lx, lz] = f(0, 1.65); B.add(bbox(2.2, 1.2, 0.5, 0.04, 1), trimM, lx, y - 0.85, lz, 0, o.ry, 0); }
   }
   B.build();
   // colliders: the vault (as far as it stands out of the slope), the landing to stand on
@@ -3396,7 +3404,8 @@ function tunnelMouth(W, root, id, o) {
   if (o.balcony) { const [lx, lz] = f(0, 0.95); P.add({ type: 'box', x: lx, z: lz, hw: 1.3, hd: 0.95, rot: o.ry, top: y - 0.02 }); }
   else {
     { const [lx, lz] = f(0, 0.725); P.add({ type: 'box', x: lx, z: lz, hw: 1.3, hd: 0.725, rot: o.ry, top: y - 0.02 }); }
-    { const [lx, lz] = f(0, 1.625); P.add({ type: 'box', x: lx, z: lz, hw: 1.1, hd: 0.275, rot: o.ry, top: y - 0.25 }); }
+    if (p169) { const [qx, qz] = f(0, 1.3); P.add({ type: 'box', x: qx, z: qz, hw: 1.36, hd: 0.18, rot: o.ry, top: y + 0.76, noStand: true }); }
+    else { const [lx, lz] = f(0, 1.625); P.add({ type: 'box', x: lx, z: lz, hw: 1.1, hd: 0.275, rot: o.ry, top: y - 0.25 }); }
   }
   addOccluder(W, { kind: 'box', x: cx, z: cz, rot: o.ry, hw: W2, hd: o.back / 2, y0: y - 2, y1: y + wall + W2, name: 'old door ' + id });
   shutDoor(W, id, o.x, y, o.z, o.ry, 1.0);
