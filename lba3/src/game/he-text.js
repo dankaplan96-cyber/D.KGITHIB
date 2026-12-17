@@ -6879,6 +6879,14 @@ Object.assign(STR.he, {
   set_h_lm_hold1412: 'נשאר נעול על מטרה כל עוד {k} לחוץ. שחרר ולחץ שוב מיד למטרה הבאה.',
 });
 
+// ---- he/park170.js
+// Hebrew for ../park170.js (HE-TEXT, docs/lba-maturity/HE-TEXT.md): same keys, same placeholders, same number of
+// entries in a list. A key missing here shows the English.
+
+Object.assign(STR.he, {
+  bu_od_sweep: 'כל בוקר אני מטאטא את הפינה ליד הדלת הישנה ומדליק את המנורה. שבו יידע שמישהו עוד בא.',
+});
+
 // ---- he/passline.js
 // Hebrew for ../passline.js (HE-TEXT, docs/lba-maturity/HE-TEXT.md): same keys, same placeholders, same number of
 // entries in a list. A key missing here shows the English.

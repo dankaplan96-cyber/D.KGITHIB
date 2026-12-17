@@ -27,6 +27,7 @@ import { E202, EB } from './esmer202.js';   // (ESMERBASE-202, the default; ?esm
 import './text/bu70.js';
 import { ROOMS161 } from './rooms161.js';   // (ROOMS-161 step 2: the temple's way in from Temple-Park)
 import { PARK_DOOR } from './temple161plan.js';
+import { P170, P170_SWEPT } from './park170.js';   // (PARK-170: Odo's swept flags before the park's front)
 
 export const BU70 = (() => { try { return new URLSearchParams(globalThis.location?.search || '').get('bu70') !== 'old'; } catch { return true; } })();   // (approved 29.11: the default; ?bu70=old)
 
@@ -224,6 +225,7 @@ export function buildBu70Places(C) {
       for (const s of [-1, 1]) { const px = sx + Math.cos(ry) * s * 0.85, pz = sz - Math.sin(ry) * s * 0.85; B.add(cyl(0.06, 0.07, 1.9, 6, 0), M.darkWood, px - Math.sin(ry) * 0.08, gy + 0.95, pz - Math.cos(ry) * 0.08); col({ type: 'cyl', x: px, z: pz, r: 0.1, top: gy + 1.9, noStand: true, seeThrough: true }); }
     }
     for (let n = 0; n < 12; n++) {
+      if (P170 && n < P170_SWEPT) continue;   // (PARK-170: the first ones under Odo's swept flags, park170.js; ?park170=old all twelve)
       const pz = f + 1.85 + n * 0.82, px = x + Math.sin(n * 2.3) * 0.18, gy = C.H(px, pz);
       B.add(bbox(1.25 - (n % 3) * 0.12, 0.12, 0.66, 0.04, 1), M.stone, px, gy + 0.01, pz, 0, Math.sin(n * 1.7) * 0.12, 0);
     }
