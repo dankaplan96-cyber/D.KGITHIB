@@ -123,7 +123,8 @@ for (const [label, key, extra] of STATES) {
     check(`${label}, ${room}: the right people are there (${want.join(', ') || 'nobody'}) [${r.enter}]`, JSON.stringify([...live.here].sort()) === JSON.stringify([...want].sort()) && (r.room === room || !walkIn), { want, here: live.here, ...r });
     const bad = live.audit.filter((q) => q.bad.length);
     check(`${label}, ${room}: each stands on the room's floor, off the walls and the furniture, and faces sensibly`, bad.length === 0, { bad, all: live.audit });
-    if (key === 'project') check(`${room}: the keeper's round starts at the room's spot for them (R.npcSpots)`, live.spot && live.keeperStop0 && Math.hypot(live.spot.x - live.keeperStop0.x, live.spot.z - live.keeperStop0.z) < 0.1, { spot: live.spot, keeperStop0: live.keeperStop0, spots: live.spots, here: live.here });
+    if (key === 'project') check(`${room}: the keeper's round starts at the room's spot for them (R.npcSpots)`, live.spot && live.keeperStop0 && Math.hypot(live.spot.x - live.keeperStop0.x, live.spot.z - live.keeperStop0.z) < 0.35,   // (ROOMS-161: within a step: the rounds keep their stops 0.15-0.3 m off a wall's face)
+ { spot: live.spot, keeperStop0: live.keeperStop0, spots: live.spots, here: live.here });
     for (const [id, n] of Object.entries(live.logs)) visits[id] = (visits[id] || 0) + n;
     if (walkIn && key === 'project') await shot(room);   // (the room with its people, the hero by the door)
     if (walkIn) {

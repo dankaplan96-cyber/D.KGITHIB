@@ -238,7 +238,7 @@ await view('a8-after-load');
 // onto the footing and a save there (the pause menu's Save does the same: game.save)
 r = await ev((G) => { const h = game.hero, at = () => [+(h.pos.x - game.room.center.x).toFixed(2), +(h.pos.z - game.room.center.z).toFixed(2), +h.pos.y.toFixed(2)]; const from = at(); const g1 = P.go(G.stairTop.x, G.stairTop.z, { tol: 0.4, maxT: 60 }).r; const p1 = at(); const g2 = P.go(G.stairTop.x + 0.9, G.stairTop.z - 0.8, { tol: 0.3, maxT: 20 }).r; const p2 = at(); let best = null; const lo = Math.min(G.foot.z0, G.foot.z1), hi = Math.max(G.foot.z0, G.foot.z1);   // (ROOMS-161: the footing's own floor, clear of the spurt, nearest the stair; was a fixed offset)
   for (let x = Math.min(G.foot.x0, G.foot.x1) + 0.3; x <= Math.max(G.foot.x0, G.foot.x1) - 0.3; x += 0.2) for (let z = lo + 0.3; z <= hi - 0.3; z += 0.2) {
-    if (Math.abs(z - G.jet.z) < 1.0 || game.physics.groundAt(x, z) > -0.8) continue; const d = Math.hypot(x - h.pos.x, z - h.pos.z); if (!best || d < best.d) best = { x, z, d }; }
+    const gA = (px, pz) => game.physics.groundAt(px, pz, 0.5); if (Math.abs(z - G.jet.z) < 1.0 || [[0, 0], [0.5, 0], [-0.5, 0], [0, 0.5], [0, -0.5]].some(([ox, oz]) => gA(x + ox, z + oz) > -0.8)) continue; const d = Math.hypot(x - h.pos.x, z - h.pos.z); if (!best || d < best.d) best = { x, z, d }; }   // (clear of the stair's treads by his girth)
   const g3 = best ? P.go(best.x, best.z, { tol: 0.25, maxT: 20 }).r : 'no footing floor'; P.settle(); game.save(false); return { y: +h.pos.y.toFixed(2), how: { from, g1, p1, g2, p2, g3, end: at() } }; }, HALL);
 check('a save made standing on the footing', r.y < -0.8, r);
 await boot('continue');
