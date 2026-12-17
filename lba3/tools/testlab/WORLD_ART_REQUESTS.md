@@ -8066,3 +8066,9 @@ Everything ORDER-161 asked for is built and pushed to `local/order-161`. One swi
 - **Separate branches:**
   - `local/pic-165`: PIC-165, Celebration pictures.
   - `local/celeb-166`: Celebration closer to LBA2 (the owner's request; based on ccr-c1c2c4b9-dep6ed; `?celeb166=old`; doc `docs/lba-maturity/CELEB-166.md`). A second pass is in progress.
+## 17.12: three more branches for the next merge
+All three are based on ccr-c1c2c4b9-dep6ed and pushed. Each has its own switch and passes its short tests (module-parse plus its own test).
+- **`local/celeb-underside`** (this branch): your request. Celebration now has a rocky, tapering underside. Cause: `04-wide-after2` was shot before EDGES-168. In Celebration's clear air, the flat cut, the terrace's turf edge and the shore puffs still read as built. Doc: CELEB-166.md "Underside". Tests: edges168 13/13, celeb166 12/12.
+- **`local/park-170`** (`?park170=old`): the owner's choice. Odo tends one corner of Temple-Park: a swept ramp to the temple door (its threshold had floated 1.4 m above the sand), a lamp, an offering, a broom, and a bed by the well. The rest stays neglected. Odo has a new line, `bu_od_sweep` (EN+HE), with **no recording yet**: please dub it with `tools/voices/dub-all.mjs`, voice "liam". Test: park170 13/13.
+- **`local/build-169`** (`?build169=old`): the owner asked that buildings stand logically (doors, columns, stairs). The survey covered 145 doors in the chapter 1-4 open world. Four fixes: stairs to Mosquibee's HONEY cells; the planters moved off Otringal's harbour-store door (its search spot moved with them); the slab over an Otringal door cut back; a parapet at the Citadel passage's cliff step. Sev-1 items are left, listed in BUILD-169.md. Tests: build169 10/10, zislands 13/13.
+- Next for the RTX agent: ORDER-163 (TEMPLE-163 phase 1).
