@@ -26,6 +26,7 @@ import { textures, cloneTex } from '../engine/textures.js';
 import { rng, smoothstep, fbm } from '../engine/math.js';
 import { SpriteBatch } from '../engine/spritebatch.js';
 import { MAX_SLOPE } from '../engine/physics.js';
+import { isleVisY, isleLook } from './edges168.js';   // (EDGES-168: the isles' edge into the cloud sea, their steep faces; ?edges168=old)
 // MOSQ-812 (a player on itch, 8.12, stuck on Mosquibee's plank bridge; the user: "at the bridge's end it isn't clear
 // where to go, it isn't a path"): the bridge's east end (the near shore) stood in a rock pocket 4-6 m under the island's
 // top with no way up: from the top he could drop onto the bridge or the honey islet and never walk back to the shuttle.
@@ -1824,7 +1825,10 @@ function buildIsland0(scene, physics, name, L, at) {
     if (PAL?.granite) wt[2] *= 0.81;
     if (S.turfRock) { wt[2] += wt[0]; wt[0] = 0; }   // (ZEELICH-2: no grass: the turf is the island's granite)
   };
-  const terrain = new Terrain({ size, segs, squares: BATCH.on ? 25 : 0, heightFn, colorFn, splatFn, tintKeep: PATCH ? (x, z, h, slope) => earthPatch(x, z, h, slope, true) > 0 || earthSq(x, z, slope) > 0 : null, textures: { ...TX, ...(S.turfRock || PAL?.granite ? { rock: graniteTex() } : { rock: TX.cliff, ...(name === 'knartas' ? {} : quietRock(TX.cliff, name)) }), cobble: S.pave === 'cobble' ? TX.cobble : TX.concrete }, ground1512: ST1512 ? tones1512('isle_' + name) : null });   // (ZEELICH-2: Otringal's pale granite; #17b Knartas's rock too; QUIET-ROCK: on every other isle the granite on the flat, in the cliff tile's colour; ?knartaspal=old keeps Knartas's old ground whole; STONE-1512: tones1512, the Old Watch's lilac rock warm grey)
+  // (EDGES-168: the sea's points beside a cliff drawn deep under the clouds, a low shore's just under them (as walked
+  //  where the clouds lie far below, the Platform's), a harbour's as walked)
+  const HB168 = S.harbour, visY168 = S.decks ? null : isleVisY({ A, L, H, shore, low: (top) => top - SHORE <= MAX_SLOPE * cell * 0.75, harbour: (x, z) => !!HB168 && x > HB168.x0 - 3 && x < HB168.x1 + 3 && z > HB168.z0 - 3 && z < HB168.z1 + 3, deep: CY - 12, lowDeep: S.cloudDrop ? null : CY - 0.3 });
+  const terrain = new Terrain({ visY: visY168, size, segs, squares: BATCH.on ? 25 : 0, heightFn, colorFn, splatFn, tintKeep: PATCH ? (x, z, h, slope) => earthPatch(x, z, h, slope, true) > 0 || earthSq(x, z, slope) > 0 : null, textures: { ...TX, ...(S.turfRock || PAL?.granite ? { rock: graniteTex() } : { rock: TX.cliff, ...(name === 'knartas' ? {} : quietRock(TX.cliff, name)) }), cobble: S.pave === 'cobble' ? TX.cobble : TX.concrete }, ground1512: ST1512 ? tones1512('isle_' + name) : null });   // (ZEELICH-2: Otringal's pale granite; #17b Knartas's rock too; QUIET-ROCK: on every other isle the granite on the flat, in the cliff tile's colour; ?knartaspal=old keeps Knartas's old ground whole; STONE-1512: tones1512, the Old Watch's lilac rock warm grey)
   group.add(terrain.mesh);
   // (P136, the path-ends scan, tests/lib/pathends.js: which paving a point of this ground is, island-local x, z — the
   //  island's designed square (paveAt), its landing pad, a WA-11 bare patch, or ground under a deck island's decks, far
@@ -2775,15 +2779,17 @@ function buildIsland0(scene, physics, name, L, at) {
       const pl = new THREE.Mesh(cached('isle-cloudpl', () => new THREE.PlaneGeometry(1400, 1400).rotateX(-Math.PI / 2)), m);
       pl.position.y = y; pl.renderOrder = transparent ? -1 : 0; group.add(pl);
       updaters.push((dt, t) => { map.offset.set(t * speed, t * speed * 0.6); });
+      return { m, op: opacity, y, map };   // (EDGES-168: the layers, for the rock's colour into them)
     };
     // (ZSTYLE-2: an island with neither its own sky nor its own sea takes the hub's pale lavender-grey sea, grey billows
     // under a lavender-grey tint; it took the old rose sea under white)
     const plain = !S.cloudTint && !S.env, grey = !!S.cloudGrey || plain;
     const ct = S.cloudTint || (plain ? ['#dcd6e8', '#e4def0', '#ece8f4'] : ['#ffffff', '#ffffff', '#fff0f6']);   // (ZEELICH-1 item 6: an island's own cloud sea: grey over Otringal, amber gas below)
     const rep = S.cloudRep || 1, op = S.cloudOp || [1, 0.9, 0.45];   // (SKY-9: an island's own billow size and layer opacities)
-    mk(cloudTex(true, grey), CY - 2.5, 14 * rep, ct[0], op[0], 0.0012, false);
-    mk(cloudTex(false, grey), CY, 10 * rep, ct[1], op[1], 0.002, true);
-    mk(cloudTex(false, grey), CY + 1.1, 6 * rep, ct[2], op[2], -0.0015, true);
+    const cl168 = [mk(cloudTex(true, grey), CY - 2.5, 14 * rep, ct[0], op[0], 0.0012, false),
+      mk(cloudTex(false, grey), CY, 10 * rep, ct[1], op[1], 0.002, true),
+      mk(cloudTex(false, grey), CY + 1.1, 6 * rep, ct[2], op[2], -0.0015, true)];
+    if (!S.decks) { const u = isleLook(terrain, { clouds: cl168.slice(0, 2), at: [ox, oz], size: 1400, y0: CY + 0.05, y1: CY + 1.5, cut: CY - 0.02 }); if (u) updaters.push(u); }   // (EDGES-168)
     const puffM = skyTinted(new THREE.SpriteMaterial({ map: puffTex(grey), color: S.cloudTint || plain ? ct[2] : '#fff4f8', transparent: true, depthWrite: false, fog: true, opacity: 0.8 }));   // (P201)
     const puffs = [], spots = [];
     for (let j = 0; j < L.nz; j += 4) for (let i = 0; i < L.nx; i += 4) {

@@ -52,6 +52,7 @@ import { buildCisternRise, liftClear } from './zlift.js';
 import { touch } from './story/reach.js';
 import { f58, COVER58 } from './fight58.js';
 import { Z29, buildZeelich29, z29Clear, z29Paved } from './zeelich29.js';
+import { rimTree } from './edges168.js';   // (EDGES-168: the puff trees off the deck's rim; ?edges168=old)
 import { cut203 } from './clutter203.js';   // (CLUTTER-203's second pass, the user 30.11: one plaza lamp)   // (#29: on by default since the user's pick 27.11; ?zeelich29=old the street before)
 import { SWEEP318, FACE } from '../engine/sweep318.js';
 import { CLUTTER613 } from './clutter613.js';
@@ -2592,14 +2593,17 @@ export function* buildZeelichSteps(scene, physics) {
   function scatter() {
     // puff trees
     const trees = [[-45, -15], [-33, -18.5], [-19.5, -16.5], [-30, 15.5], [-23, 17.5], [-46, 12], [6, -12], [12, -22], [29, -10], [30, 12], [-14, 22], [-28, 22.5], [28, 20], [8, -6.5], [-6, -24], [-38, -21]];
-    const items = [[], []];
+    const items = [[], []], rimD = (px, pz) => (insidePoly(ISL, px, pz) ? edgeDist(ISL, px, pz) : -edgeDist(ISL, px, pz));   // (EDGES-168: m to the deck's rim)
     for (const [x, z] of trees) {
       if (!onIsland(x, z, 2) || !isClear(x, z, 1)) continue;
       const v = items[0].length <= items[1].length ? 0 : 1;
       const s = 0.9 + r() * 0.35, it = { x, y: Y0 - 0.05, z, ry: r() * 6, s };
       if (zlClear(x, z, 1) || liftClear(x, z, 1) || z29Clear(x, z, 1)) continue;   // (after the draws: the island's other trees keep their places)
+      // (EDGES-168: a tree on the deck's rim, its crown over the clouds, stepped inward onto the deck; ?edges168=old)
+      [it.x, it.z] = rimTree(x, z, s, (nx, nz) => isClear(nx, nz, 1) && !zlClear(nx, nz, 1) && !liftClear(nx, nz, 1) && !z29Clear(nx, nz, 1) && !z29Paved(nx, nz, 1.2) && items.every((l) => l.every((o) => Math.hypot(o.x - nx, o.z - nz) > 4)), rimD);
       items[v].push(it);
-      col({ type: 'cyl', x, z, r: 0.3, top: Y0 + 2.6 * s, seeThrough: true });
+      (R.trees168 ||= []).push({ x: it.x, z: it.z, s, from: [x, z], rim: [+rimD(x, z).toFixed(2), +rimD(it.x, it.z).toFixed(2)] });   // (tests/edges168.mjs)
+      col({ type: 'cyl', x: it.x, z: it.z, r: 0.3, top: Y0 + 2.6 * s, seeThrough: true });
     }
     // (HEADING-LOAD-2: the trees and rocks culled per instance in each pass, kit.js cullInstances; the grass and flowers,
     //  which cast no shadow, culled to the view per 8 m square, viewinst.js: as island-wide InstancedMeshes all of them went
