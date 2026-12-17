@@ -101,7 +101,7 @@ export class Temple163 extends ChapterBase {
     Object.defineProperty(T.latchTarget, 'done', { get: () => !me.live() || !f().t163_guardA || !f().t163_guardB || !!f().t163_guard, configurable: true });
     // the chime on the second buttress: its noise brings the guardian
     const B = T.arena.B;
-    T.chimeTarget = { x: B.x - 0.5, z: B.z, y: B.y + 2.3, r: 0.6, material: 'machine', result: 'switch', t163: 'chime', onHit: () => me.noise({ x: B.x - 0.9, z: B.z }, 'chime') };
+    T.chimeTarget = { x: B.x - 0.2, z: B.z, y: B.y + 4.45, r: 0.6, material: 'machine', result: 'switch', t163: 'chime', onHit: () => me.noise({ x: B.x - 0.9, z: B.z }, 'chime') };
     Object.defineProperty(T.chimeTarget, 'done', { get: () => !me.live() || !!f().t163_guardB || !f().t163_guardA, configurable: true });
     this.R('butemple').ballTargets.push(T.chimeTarget);
   }
@@ -363,7 +363,7 @@ export class Temple163 extends ChapterBase {
   noise(p, why) {
     const S = this.guard, f = this.f;
     if (!this.live() || !S || f.t163_guard || !(S.st === 'kneel' || S.st === 'return')) return false;
-    if (why === 'chime') { this.game.audio.play('tRing', { x: p.x, y: this.T.arena.y + 2.3, z: p.z }); this._ch = 1.4; }
+    if (why === 'chime') { { const B = this.T.arena.B; this.game.audio.play('tRing', { x: B.x - 0.2, y: this.T.arena.y + 4.45, z: B.z }); } this._ch = 1.4; }
     if (Math.hypot(p.x - S.x, p.z - S.z) > GUARD.hear + 3 && why === 'step') return false;
     S.st = 'tell'; S.t = 0; S.to = { x: p.x, z: p.z }; S.why = why;
     this.game.audio.play('rumble', { x: S.x, y: this.T.arena.y + 1, z: S.z });

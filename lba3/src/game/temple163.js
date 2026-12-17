@@ -36,7 +36,7 @@ export const P163 = {
   //  wheel, the jar, the middle arch with the door; the decoys: a jar before the north arch, a wheel before the south one)
   board: [51.5, 16.95], wheel: [52.0, 33.3], jar: [45.0, 33.3], door: [39.0, 33.3], wheel2: [41.0, 35.7], jar2: [41.0, 30.9], arches: [30.9, 33.3, 35.7],
   hatch: [56.6, 31.2],
-  post: [36.2, 46.7], A: [42.45, 48.4], B: [42.45, 53.1], pipe: [42.72, 50.75], arch: [41.0, 44.5], holdAt: [42.55, 45.35],
+  post: [38.6, 46.6], A: [42.45, 48.4], B: [42.45, 53.1], pipe: [42.72, 50.75], arch: [41.0, 44.5], holdAt: [42.55, 45.35],
   model: [24.6, 2.9], modelLever: [26.5, 3.5], relief: [18.5, 2.3],
 };
 const rnd = (n) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
@@ -400,11 +400,14 @@ export function down163({ B, T, k, R, pieces }) {
       return { g, whole, broken, cracks, col, ...world(c), y: yC, isBroken: false, setBroken(b) { this.isBroken = !!b; whole.scale.x = b ? 0.55 : 1; whole.position.x = b ? 0.35 : 0.15; broken.visible = !!b; cracks.visible = !b; } };
     };
     const A = buttress(P.A, 0), Bt = buttress(P.B, 1);
-    // the tour's chime on the second buttress's face (a guide rang it to gather the group): a bracket, a bronze bell
-    const chime = k.pivot(X(P.B[0]) - 0.62, yC + 2.55, Z(P.B[1]), 0);
+    // the tour's chime on top of the second buttress, on an iron post over its cap (a guide rang it to gather the group;
+    // up there it shows over the court's walls): a bracket, a bronze bell
+    k.add(cyl(0.045, 0.06, 0.9, 6), MAT.iron(), X(P.B[0]) + 0.42, yC + 4.27, Z(P.B[1]));
+    const chime = k.pivot(X(P.B[0]) - 0.2, yC + 4.6, Z(P.B[1]), 0);
     { const br = MAT.brass(); const arm = new THREE.Mesh(rbox(0.5, 0.05, 0.05, 0.01), MAT.iron()); arm.position.set(0.22, 0.1, 0); chime.add(arm);
       const bell = new THREE.Mesh(lathe([[0.16, -0.27], [0.15, -0.2], [0.1, -0.08], [0.07, -0.02], [0.001, 0]], 14), br); bell.position.y = 0.08; chime.add(bell);
       const cl = new THREE.Mesh(sphere(0.035, 6, 5), MAT.iron()); cl.position.y = -0.14; chime.add(cl); }
+    chime.scale.setScalar(1.4);   // (a tour bell, big enough to see across the court)
     Bt.chime = chime;
     out.arena = { A, B: Bt, ring, latch, pipe: { x: B.cx + px, z: B.cz + pz, y: yC }, y: yC, post: world(P.post), hold: world(P.holdAt), open: false,
       setOpen(b) { this.open = !!b; ring.rotation.z = b ? 0.5 : 0; ring.position.y = yC + (b ? 1.6 : 2.1); latch.rotation.z = b ? -1.2 : 0; } };
@@ -454,7 +457,7 @@ export function down163({ B, T, k, R, pieces }) {
     k.add(plane(1.1, 0.3), plate2('THE SHELL · A MODEL', '#2f6a7a', '#f2e6c8', 384, 96), X(c[0]), y0 + 0.5, Z(c[1]) + 1.12);
     T.lamp(c[0], c[1] + 0.8, '#ffe0b0');
     out.model = { g, vents, vanes, crystals, fault, arm, crM, faultM, ...world(c), y: y0, lever: world(P.modelLever) };
-    R.npcSpots.ilka = T.spot(23.4, 4.9, 2.6);   // (Ilka waits by her model, a hand's reach from it: dig.js place)
+    R.npcSpots.ilka = T.spot(24.8, 5.5, 2.6);   // (Ilka waits by her model, a hand's reach from it: dig.js place)
     out.dust.push({ ...world([18.5, 1.5]), y: y0 + 5 });
   }
 }
