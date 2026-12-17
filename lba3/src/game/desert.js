@@ -33,6 +33,7 @@ import { skyTinted } from '../engine/lightsky.js';
 import * as THREE from 'three';
 import { crystalMats, gemGeo } from './crystallook.js';
 import { Terrain, ROCK_EDGE } from '../engine/terrain.js';
+import { EDGES168, blurGrid, seaDeep } from './edges168.js';   // (EDGES-168: the original's coast smoothed, the open sea's bed toward the patch's edge; ?edges168=old)
 import { quietRock } from './quietrock.js';
 import { textures, cloneTex, stepMat } from '../engine/textures.js';
 import { rng, smoothstep, distToSegment } from '../engine/math.js';
@@ -194,6 +195,7 @@ function keepMix(x, z) {
 // signed distance to the coast (m, + inland) on a 1 m grid over the patch, from the original's land plus our keeps
 const CD_STEP = 1, CD_N = SIZE / CD_STEP + 1;
 let CD = null, KD = null;
+let CDE = null, OS = null, EH = null, ES = null;   // (EDGES-168: buildCoast below)
 function buildCoast() {
   const n = CD_N, h0 = SIZE / 2, land = new Uint8Array(n * n);
   KD = new Float32Array(n * n);
@@ -225,6 +227,49 @@ function buildCoast() {
   const din = dist(1), dout = dist(0);
   CD = new Float32Array(n * n);
   for (let k = 0; k < n * n; k++) CD[k] = land[k] ? din[k] - CD_STEP / 2 : -(dout[k] - CD_STEP / 2);
+  // EDGES-168: the original's coast drawn smooth: its land/sea mask blurred (σ 1.5 m) and cut at half, which rounds the
+  // 1.71 m grid's stair steps off and keeps every inlet, pool and point wider than ~2 m; only away from our places,
+  // tracks, the pier, the cove and the rill (ES: the share, itself smoothed). The ground's own coast (CDE) follows it
+  if (EDGES168) {
+    const I = new Float32Array(n * n), W = new Float32Array(n * n);
+    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const k = j * n + i, x = -h0 + i * CD_STEP, z = -h0 + j * CD_STEP; I[k] = land[k]; W[k] = coastSmoothW(x, z, KD[k], CD[k]); }
+    const B = blurGrid(I, n, 1.5 / CD_STEP); ES = blurGrid(W, n, 1.5 / CD_STEP);
+    for (let k = 0; k < n * n; k++) land[k] = KD[k] < 0 || I[k] + (B[k] - I[k]) * ES[k] > 0.5 ? 1 : 0;
+    const di = dist(1), dd = dist(0);
+    CDE = new Float32Array(n * n);
+    for (let k = 0; k < n * n; k++) CDE[k] = land[k] ? di[k] - CD_STEP / 2 : -(dd[k] - CD_STEP / 2);
+    // and the original's low banks along it (under ~3 m: sand, not the rock), their stair-stepped edges, smoothed
+    // (σ 1.6 m) within ~6 m of that coast
+    const H0 = new Float32Array(n * n);
+    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const k = j * n + i, x = -h0 + i * CD_STEP, z = -h0 + j * CD_STEP; H0[k] = origH(x, z); W[k] = coastSmoothW(x, z, KD[k], CDE[k]) * (1 - smoothstep(4, 7, CDE[k])) * (1 - smoothstep(2, 3.5, H0[k])); }
+    OS = blurGrid(H0, n, 1.6 / CD_STEP); EH = blurGrid(W, n, 1.5 / CD_STEP);
+  }
+}
+// (EDGES-168: where the coast is smoothed: the original's own shores only; the cove and the rill as desertold.js's COVE
+//  (116.4, −122) and RILL (−63.7, −74.3) have them)
+function coastSmoothW(x, z, kd, cd) {
+  return smoothstep(RELIEF_GAP + 3, RELIEF_GAP + 9, kd) * (1 - smoothstep(7, 11, Math.abs(cd))) * smoothstep(6, 10, trackDist(x, z))
+    * smoothstep(30, 40, Math.hypot(x - DOCK.x, z - DOCK.z)) * smoothstep(16, 24, Math.hypot(x - 116.4, z + 122)) * smoothstep(10, 16, Math.hypot(x + 63.7, z + 74.3));
+}
+const gridE = (F, x, z) => {   // (bilinear on the coast's 1 m grid; off it: null)
+  const gx = (x + SIZE / 2) / CD_STEP, gz = (z + SIZE / 2) / CD_STEP;
+  if (gx < 0 || gz < 0 || gx >= CD_N - 1 || gz >= CD_N - 1) return null;
+  const i = Math.floor(gx), j = Math.floor(gz), fx = gx - i, fz = gz - j, o = j * CD_N + i;
+  return (F[o] * (1 - fx) + F[o + 1] * fx) * (1 - fz) + (F[o + CD_N] * (1 - fx) + F[o + CD_N + 1] * fx) * fz;
+};
+// the original's height, its banks by the coast smoothed as above (EDGES-168; else origH)
+function origHE(x, z) {
+  const O = origH(x, z); if (!EDGES168) return O;
+  if (!CD) buildCoast();
+  const w = gridE(EH, x, z); if (!(w > 0.001)) return O;
+  return O + (gridE(OS, x, z) - O) * w;
+}
+// the ground's coast (EDGES-168: the smoothed one; coastDist, which the dressing reads, stays the original's)
+function coastDistG(x, z) {
+  if (!EDGES168) return coastDist(x, z);
+  if (!CD) buildCoast();
+  const v = gridE(CDE, x, z);
+  return (v == null ? -40 : v) + Math.sin(x * 0.21 + z * 0.13) * Math.sin(z * 0.17 - x * 0.09) * 0.4;
 }
 function gridAt(kd, x, z, out) {
   if (!CD) buildCoast();
@@ -273,7 +318,7 @@ function digHeight(x, z) {
 // metre or two: a sand track climbs them as a slope, not a kerb); only land is averaged, so a terrace by the water
 // keeps its edge
 function origGround(x, z) {
-  const O = origH(x, z), td = Math.min(trackDist(x, z, SMOOTH_TRACKS), routeDist(x, z));
+  const O = origHE(x, z), td = Math.min(trackDist(x, z, SMOOTH_TRACKS), routeDist(x, z));
   if (td > 6 || O <= 0.05) return O;
   let s = 0, n = 0;
   for (const dx of [-3, 0, 3]) for (const dz of [-3, 0, 3]) { const v = origH(x + dx, z + dz); if (v > 0.05) { s += v; n++; } }
@@ -307,7 +352,7 @@ function heightFn(x, z) {
   const od = Math.hypot(x - OASIS.x, z - OASIS.z);
   if (od < OASIS.r + 5) ours -= 1.5 * smoothstep(OASIS.r + 5, OASIS.r - 2, od);
   // a place of ours by the sea runs down to a beach (the original's own shores keep their heights, cliffs and all)
-  const cd = coastDist(x, z);
+  const cd = coastDistG(x, z);   // (EDGES-168)
   if (kw > 0) ours = Math.min(ours, 0.35 + 0.6 * Math.max(0, cd));
   // everywhere else the ground is the original island's (WORLD-80 step 3): its terraces, its ridge, its low plain and
   // its beaches as its numbers have them; our places blend into it over RELIEF_GAP m
@@ -335,7 +380,15 @@ function heightFn(x, z) {
   // the sea: beyond the shore (the original's, or one of our places') the ground drops under the water at once and
   // the sea bed falls away, faster off a high shore
   const kn = keepNear(x, z), sl = 0.45 + 0.6 * smoothstep(6, 0, kn) + smoothstep(0, 8, kn) * 0.2 * Math.max(0, origH(x, z) - 2);
+  if (EDGES168 && cd > 0 && cd < 4) {   // (EDGES-168: a stair's notch the smooth coast fills: low sand, the beach's own;
+    //  and a low beach runs down into the water over its last metres, so the waterline is the smooth coast's, not the
+    //  1 m grid's teeth along a sudden drop; high banks keep theirs)
+    if (h < 0.3 && coastDist(x, z) < 0.5) h = Math.max(h, 0.05 + 0.25 * smoothstep(0, 2.5, cd));
+    const w = (gridE(ES, x, z) || 0) * (1 - smoothstep(1.0, 2.0, h));
+    if (w > 0) h += (Math.min(h, -0.4 + 0.45 * cd) - h) * w;
+  }
   let out = cd < 0 ? Math.max(-3.2, Math.min(h, -0.4 + sl * cd)) : h;
+  out = seaDeep(x, z, out, cd, SIZE / 2);   // (EDGES-168: the open sea deepens to the patch's edge)
   // the islet's cove floor, held just above the water (the original's door there stands at the waterline: desertold.js)
   const cv = coveAt(x, z);
   if (cv > 0) out = Math.max(out, 0.75 * cv);

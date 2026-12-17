@@ -362,7 +362,10 @@ const G1412U = { value: 1 };   // (STONE-1512: the detail's switch, shared: worl
 export class Terrain {
   // squares (HEADING-LOAD-2): > 0 draws the tiles' cells in squares of that many cells a side, all in one BatchedMesh
   // whose squares three culls one by one against the view (the caller passes it only with WEBGL_multi_draw)
-  constructor({ size, segs, heightFn, colorFn, splatFn, edgeFn = null, tintKeep = null, textures, cx = 0, cz = 0, tile = 70, squares = 0, ground1412 = false, ground1512 = null }) {
+  // visY (EDGES-168, game/edges168.js): (x, z, h) → the height the mesh draws a grid point at (h: the walked height,
+  // which heightAt keeps); none: the walked height everywhere, as before
+  constructor({ size, segs, heightFn, colorFn, splatFn, edgeFn = null, tintKeep = null, textures, cx = 0, cz = 0, tile = 70, squares = 0, ground1412 = false, ground1512 = null, visY = null }) {
+    this.visY = visY;
     this.ground1412 = ground1412 || !!ground1512;   // (STONE-1412: the soft grass/soil band and the ground's detail, G1412_PRE above)
     this.ground1512 = ground1512;   // (STONE-1512: its tones, stone1512.js TONES1512; null: STONE-1412's text or none)
     this.g1412U = G1412U;   // (STONE-1412: 1 the grass's and the earth's detail drawn, 0 not (Low); STONE-1512: one for every terrain: setGround1412)
@@ -444,7 +447,7 @@ export class Terrain {
         const k = j * n + i;
         const x = this.x0 + i * this.step, z = this.z0 + j * this.step;
         const h = this.heights[k];
-        pos[k * 3] = x; pos[k * 3 + 1] = h; pos[k * 3 + 2] = z;
+        pos[k * 3] = x; pos[k * 3 + 1] = this.visY ? this.visY(x, z, h) : h; pos[k * 3 + 2] = z;
         const slope = Math.hypot(this._h(i + 1, j) - this._h(i - 1, j), this._h(i, j + 1) - this._h(i, j - 1)) / (2 * this.step);
         if (slopes) slopes[k] = slope;
         colorFn(x, z, h, slope, c);
@@ -498,6 +501,7 @@ export class Terrain {
         const j1 = Math.min(this.segs, tj + TILE), i1 = Math.min(this.segs, ti + TILE);
         let hi = -1e9, lo = 1e9;
         for (let j = tj; j <= j1; j++) for (let i = ti; i <= i1; i++) { const h = this.heights[j * n + i]; if (h > hi) hi = h; if (h < lo) lo = h; }
+        if (this.visY) for (let j = tj; j <= j1; j++) for (let i = ti; i <= i1; i++) { const v = pos[(j * n + i) * 3 + 1]; if (v < lo) lo = v; }   // (EDGES-168: the drawn points' bounds)
         if (hi < -4) continue;
         if (this.squares > 0) { SQ.push([ti, tj, i1, j1, lo, hi]); continue; }
         group.add(this._tileMesh(geo, mat, ti, tj, i1, j1, lo, hi));
