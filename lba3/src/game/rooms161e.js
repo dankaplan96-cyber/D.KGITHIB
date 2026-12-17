@@ -3,7 +3,7 @@
 // (captures/ref-160/plan_N.png, a grid square 0.87 m, Twinsen 2.1 m). Our own geometry, each room's own kit (the School's
 // grey stone, Chez Luc's pale blocks, props.js and roomdress.js pieces); nothing of LBA2's meshes, pictures, sounds or
 // words.
-//   schoolfoyer   the entrance hall (S28), 18.0 × 15.6 m and its 4.4 m way in (ours was 11 × 8): the raised floor along
+//   schoolfoyer   the entrance hall (S28), 18.0 × 18.0 m (FIXES-1712: was 15.6 deep) and its 4.4 m way in (ours was 11 × 8): the raised floor along
 //                 the back wall with the study hall's door, its broad stair down; the higher dais in the north-west
 //                 corner up its own wide stair, a stone balustrade between the two; the waiting bench along the west
 //                 wall broken by the practice room's door; the way in from the face's chin as a walled passage in the
@@ -27,12 +27,12 @@
 //   R161E: each room's frame and doors in its own (local) metres, for the tests
 import * as THREE from 'three';
 import { stepMat } from '../engine/textures.js';
-import { MAT, rbox, plane, cyl, sphere, lathe, torus, canvasTex, bench, candle, rug, railing, pottedPlant, noticeBoard, jar, table, chair, plate, counter, barrel, crate, hangingLamp, coatStand, bookStack, ledger, M, TEX } from './props.js';
+import { MAT, rbox, plane, cyl, sphere, lathe, torus, canvasTex, bench, candle, rug, railing, pottedPlant, noticeBoard, jar, table, chair, plate, counter, barrel, crate, coatStand, bookStack, bookcase, ledger, M, TEX } from './props.js';
 import { hanging, sackPile } from './roomdress.js';
-import { RoomBuilder } from './interiors.js';
+import { RoomBuilder, glowSprite } from './interiors.js';
 
 export const R161E = {
-  schoolfoyer: { W: 18.0, D: 15.6, H: 7.5, porch: { x0: 0.6, x1: 3.3, z1: 12.2 }, hall: { x: 3.4 }, prac: { z: 1.8 } },
+  schoolfoyer: { W: 18.0, D: 18.0, H: 7.5, porch: { x0: 0.6, x1: 3.3, z1: 13.4 }, hall: { x: 3.4 }, prac: { z: 1.8 } },
   school: { s: 0.89, W: 41 * 0.89, D: 39 * 0.89 },
 };
 
@@ -76,6 +76,40 @@ function candleStand(k, iron) {
   k.add(lathe([[0.001, 0], [0.018, 0.015], [0.001, 0.06]], 6), MAT.glow('#fff0b0', '#ffb030', 3), 0, 1.5, 0);
   return { r: 0.2, top: 1.4 };
 }
+// FIXES-1712: a broken stone of the School's rock, unit size: an icosahedron whose corners are pushed in and out (the
+// same corner moved the same way on every face that shares it), flat shaded: angular, never an egg. Six of them, shared
+const stoneG = (() => { const G = []; return (i) => G[i % 6] ??= (() => {
+  const g = new THREE.IcosahedronGeometry(0.5, 0), p = g.attributes.position, h = (x, y, z) => { const v = Math.sin(x * 127.1 + y * 311.7 + z * 74.7 + (i % 6) * 19.3) * 43758.5; return v - Math.floor(v); };
+  for (let j = 0; j < p.count; j++) { const x = p.getX(j), y = p.getY(j), z = p.getZ(j), f = 0.72 + 0.5 * h(+x.toFixed(3), +y.toFixed(3), +z.toFixed(3)); p.setXYZ(j, x * f, y * f * (y < -0.2 ? 0.55 : 1), z * f); }
+  g.computeVertexNormals(); return g; })(); })();
+// FIXES-1712d (review 2, 17.12): a glass globe lamp on an iron bracket on a wall at (x, y, z), turned ry (its front +z
+// off the wall): a wall plate, the arm and its brace, a brass cup, the globe, a soft glow round it
+function globeBracket(B, x, y, z, ry, iron) {
+  const k = B.k;
+  k.at(x, y, z, ry, () => {
+    k.add(rbox(0.2, 0.36, 0.04, 0.01), iron, 0, -0.06, 0.02);
+    k.add(cyl(0.022, 0.022, 0.52, 6), iron, 0, 0.04, 0.28, 0, { rx: Math.PI / 2 });
+    k.add(rbox(0.026, 0.42, 0.026, 0.006), iron, 0, -0.1, 0.19, 0, { rx: 0.94 });
+    k.add(torus(0.05, 0.012, 5, 10), iron, 0, 0.04, 0.03, Math.PI / 2);
+    k.add(cyl(0.12, 0.07, 0.09, 12), MAT.brass(), 0, 0.06, 0.52);
+    k.add(sphere(0.21, 14, 10), MAT.glow('#ffe8c0', '#ffb860', 1.4), 0, 0.27, 0.52);
+  });
+  const s = glowSprite('#ffc880', 1.5, 0.45); s.position.set(x + Math.sin(ry) * 0.5, y + 0.27, z + Math.cos(ry) * 0.5); B.group.add(s);
+}
+// FIXES-1712d: a table lamp on a table top at y (Chez Luc's red-shaded lamps stood on 5 m cords from nothing): a brass
+// foot and stem, the bulb, a cloth shade lit from inside, its glow
+function tableLamp(B, x, y, z, { shade = '#b0302c', glow = '#ffb070' } = {}) {
+  const k = B.k, br = MAT.brass();
+  k.add(cyl(0.07, 0.085, 0.03, 14), br, x, y + 0.015, z);
+  k.add(cyl(0.015, 0.018, 0.25, 8), br, x, y + 0.15, z);
+  k.add(sphere(0.038, 10, 8), MAT.glow('#fff4d8', '#ffd890', 2.2), x, y + 0.28, z);
+  k.add(lathe([[0.15, 0], [0.155, 0.012], [0.08, 0.18], [0.075, 0.186]], 18), MAT.flat(shade, 0.55, { emissive: '#ff6a30', emissiveIntensity: 0.5, side: THREE.DoubleSide }), x, y + 0.2, z);
+  k.add(torus(0.152, 0.008, 5, 18), br, x, y + 0.2, z, 0, { rx: Math.PI / 2 });
+  const s = glowSprite(glow, 0.85, 0.36); s.position.set(x, y + 0.3, z); B.group.add(s);
+}
+// FIXES-1712d: a dressed block of the wall's, unit size (two of every three stones in a heap: the heap is the wall's
+// fallen masonry, the third a broken shard)
+const blockG = (() => { let g = null; return () => (g ??= rbox(1, 1, 1, 0.07)); })();
 // a star in a ring on a dark disc (the School's sign, ours)
 const starDisc = (bg = '#1e3a4a', ink = '#bff4ff') => canvasTex(256, 256, (x, W) => {
   x.fillStyle = '#2a2622'; x.beginPath(); x.arc(W / 2, W / 2, W / 2, 0, 7); x.fill();
@@ -105,22 +139,23 @@ export function buildFoyer161(scene, physics, K) {
     back: [{ kind: 'door', at: DOORX, w: 1.8, h: PH + 3.0, y0: 0, frame: cap, view: doorView, sill: cap },
       ...WINS.map((x) => ({ kind: 'window', at: x, w: 1.2, h: 2.4, y0: x > 5 ? 4.4 : 3.8, frame: cap, sill: cap, mullion: iron, lining: stone, glass: teal }))],
     left: [{ kind: 'door', at: PRZ, w: 1.6, h: 2.8, y0: 0, frame: cap, view: doorView, sill: cap },
-      { kind: 'window', at: -5.6, w: 1.1, h: 2.2, y0: 4.0, frame: cap, sill: cap, mullion: iron, lining: stone, glass: teal },
-      { kind: 'window', at: 5.0, w: 1.1, h: 2.2, y0: 4.0, frame: cap, sill: cap, mullion: iron, lining: stone, glass: teal }] });
+      { kind: 'window', at: -6.8, w: 1.1, h: 2.2, y0: 4.0, frame: cap, sill: cap, mullion: iron, lining: stone, glass: teal },
+      { kind: 'window', at: 6.2, w: 1.1, h: 2.2, y0: 4.0, frame: cap, sill: cap, mullion: iron, lining: stone, glass: teal }] });
   // (the windows' round heads: teal glass in a stone arch, as the study hall's)
   for (const x of WINS) { const y = (x > 5 ? 4.4 : 3.8) + 2.4; k.add(new THREE.CircleGeometry(0.6, 16, 0, Math.PI), teal, x, y, BZ + 0.02); k.add(torus(0.66, 0.07, 5, 16, Math.PI), cap, x, y, BZ + 0.05); }
-  for (const z of [-5.6, 5.0]) { k.add(new THREE.CircleGeometry(0.55, 16, 0, Math.PI), teal, LX + 0.02, 6.2, z, Math.PI / 2); k.add(torus(0.61, 0.07, 5, 16, Math.PI), cap, LX + 0.05, 6.2, z, Math.PI / 2); }
+  for (const z of [-6.8, 6.2]) { k.add(new THREE.CircleGeometry(0.55, 16, 0, Math.PI), teal, LX + 0.02, 6.2, z, Math.PI / 2); k.add(torus(0.61, 0.07, 5, 16, Math.PI), cap, LX + 0.05, 6.2, z, Math.PI / 2); }
   // (the shell's south wall is solid across; the passage goes through it: its collider split round the way in)
   { const c = R.colliders.pop(); physics.remove(c);
     const zc = FZ + t / 2; for (const [a, b] of [[LX - t, PO.x0], [PO.x1, RX + t]]) B.col((a + b) / 2, zc, (b - a) / 2, t / 2, H); }
 
   // ---- the raised floor along the back wall's east part (S28's, plan x 11–18.6, z 0.8–6.5), the study hall's door in
   //      it (plan x 12.9–14.3); its broad stair down to the hall (plan z 6.5–8.7); cut at the east rim as the room is
-  const NX0 = 1.4, NZ1 = -2.1;
+  const NX0 = 1.4, NZ1 = -3.3;   // (FIXES-1712: the hall 2.4 m deeper, 18 m as the owner's 90 % rule asks: everything along
+  //  the back wall kept its distance from it (z − 1.2), the things by the way in theirs from the south wall (z + 1.2))
   deck(B, NX0, BZ - 0.3, RX + t - 0.02, NZ1, PH, { body: stone, cap, pave, plinth: dark });
-  flight(B, 1.8, NZ1, 7.0, 0.1, '-z', PH, 4, { body: stone, cap });
+  flight(B, 1.8, NZ1, 7.0, -1.1, '-z', PH, 4, { body: stone, cap });
   // ---- the dais in the north-west corner (plan x 0.6–7, z 0.8–5.3), its wide stair climbing west (plan x 7–10.5)
-  const DX1 = -2.6, DZ1 = -3.3;
+  const DX1 = -2.6, DZ1 = -4.5;
   deck(B, LX - 0.3, BZ - 0.3, DX1, DZ1, DH, { body: stone, cap, pave, plinth: dark });
   flight(B, DX1, BZ - 0.3, 1.0, DZ1, '-x', DH, 4, { body: stone, cap });
   // the stone balustrade between the stair and the raised floor (S28's strip at plan x 10.5–11), a globe on its newel
@@ -149,7 +184,7 @@ export function buildFoyer161(scene, physics, K) {
   k.add(plane(1.5, 1.5), MAT.map(starDisc(), 0.5, { emissive: '#2a6a6a', emissiveIntensity: 0.5, transparent: true }), -5.0, DH + 2.6, BZ + 0.09);
   B.put(-4.2, DZ1 - 0.8, Math.PI, (kk) => lectern(kk, cap), { y: DH });
   for (const [x, z] of [[LX + 0.5, DZ1 - 0.5], [-3.3, BZ + 0.45]]) B.put(x, z, 0, (kk) => candleStand(kk, iron), { y: DH });
-  k.at(LX + 0.03, DH + 1.6, -4.6, Math.PI / 2, () => k.add(plane(0.9, 1.3), MAT.paper('#e8d6a8', '#2f5a8a', 'star'), 0, 0, 0));
+  k.at(LX + 0.03, DH + 1.6, -5.8, Math.PI / 2, () => k.add(plane(0.9, 1.3), MAT.paper('#e8d6a8', '#2f5a8a', 'star'), 0, 0, 0));
   // ---- on the raised floor: tall candle stands either side of the study hall's door, the graduates' board on the back
   //      wall to the east (read from before it: story/desertpolish1.js), a candle shelf under it; a bench on the east rim
   //      side; plants in its corners
@@ -160,7 +195,7 @@ export function buildFoyer161(scene, physics, K) {
   k.add(rbox(board.w, 0.06, 0.26, 0.01), cap, board.x, PH + 0.9, BZ + 0.14);
   for (const dx of [-1.0, 0, 1.0]) candle(k, board.x + dx, PH + 0.93, BZ + 0.16);
   R.dp1Board = { x: B.cx + board.x, z: B.cz + BZ + 1.1, r: 1.3 };
-  B.put(RX - 0.45, -4.7, -Math.PI / 2, (kk) => bench(kk, { w: 1.6, pal: 'dark' }), { y: PH });
+  B.put(RX - 0.45, -5.9, -Math.PI / 2, (kk) => bench(kk, { w: 1.6, pal: 'dark' }), { y: PH });
   for (const [x, z] of [[RX - 0.5, BZ + 0.5], [RX - 0.5, NZ1 - 0.5]]) { k.at(x, PH, z, 0, () => pottedPlant(k, { kind: 'leafy', s: 1.2, potColor: '#2f5a6a' })); B.ccol(x, z, 0.35, PH + 1.0, { noStand: true }); }
 
   // ---- the west wall: the waiting bench (S28's ledge at plan x 0.6–1.5) either side of the practice room's door, the
@@ -177,18 +212,20 @@ export function buildFoyer161(scene, physics, K) {
   // ---- the hall's floor: the star inlaid before the dais, a runner from the way in to the stair, a stone basin by the way
   //      in (the pupils wash the sand off), two benches along the east side, lamps
   k.add(plane(2.6, 2.6), MAT.map(K.starTex(), 0.8, { transparent: true }), -3.6, 0.015, 1.8, 0, { rx: -Math.PI / 2 });
-  k.at(2.6, 0, 4.0, 0, () => rug(k, 1.5, 7.2, ['#7a2a2a', '#c8a050', '#2a5a6a', '#e8d8b0', '#3a1a14'], 3));
-  k.add(lathe([[0.001, 0], [0.32, 0], [0.24, 0.5], [0.42, 0.8], [0.46, 0.9], [0.36, 0.92], [0.001, 0.78]], 12), cap, -1.6, 0, 6.4);
-  k.add(new THREE.CircleGeometry(0.34, 16), MAT.flat('#4a9ab0', 0.2), -1.6, 0.86, 6.4, 0, { rx: -Math.PI / 2 });
-  B.ccol(-1.6, 6.4, 0.46, 0.92, { noStand: true });
-  for (const z of [2.2, 5.4]) B.put(RX - 0.45, z, -Math.PI / 2, (kk) => bench(kk, { w: 1.8, pal: 'dark' }));
-  k.at(RX - 0.5, 0, 3.8, 0, () => pottedPlant(k, { kind: 'spiky', s: 1.1, potColor: '#4a6a6a' })); B.ccol(RX - 0.5, 3.8, 0.3, 1.0, { noStand: true });
+  k.at(2.6, 0, 4.0, 0, () => rug(k, 1.5, 9.4, ['#7a2a2a', '#c8a050', '#2a5a6a', '#e8d8b0', '#3a1a14'], 3));
+  k.add(lathe([[0.001, 0], [0.32, 0], [0.24, 0.5], [0.42, 0.8], [0.46, 0.9], [0.36, 0.92], [0.001, 0.78]], 12), cap, -1.6, 0, 7.6);
+  k.add(new THREE.CircleGeometry(0.34, 16), MAT.flat('#4a9ab0', 0.2), -1.6, 0.86, 7.6, 0, { rx: -Math.PI / 2 });
+  B.ccol(-1.6, 7.6, 0.46, 0.92, { noStand: true });
+  for (const z of [2.4, 6.4]) B.put(RX - 0.45, z, -Math.PI / 2, (kk) => bench(kk, { w: 1.8, pal: 'dark' }));
+  k.at(RX - 0.5, 0, 4.4, 0, () => pottedPlant(k, { kind: 'spiky', s: 1.1, potColor: '#4a6a6a' })); B.ccol(RX - 0.5, 4.4, 0.3, 1.0, { noStand: true });
   k.at(LX + 0.6, 0, FZ - 0.5, 0, () => pottedPlant(k, { kind: 'leafy', s: 1.3, potColor: '#2f5a6a' })); B.ccol(LX + 0.6, FZ - 0.5, 0.35, 1.0, { noStand: true });
-  for (const [x, z, y] of [[-3.0, 2.4, 5.0], [4.2, 3.6, 5.0], [-5.6, -5.6, 5.6], [5.0, -5.0, 5.4]]) { k.add(sphere(0.24, 14, 10), MAT.glow('#ffe8c0', '#ffb860', 1.4), x, y, z); k.add(cyl(0.015, 0.015, H - y - 0.2, 4), iron, x, (H + y) / 2, z); }
+  // (FIXES-1712d, review 2: the hall's globes on iron brackets on its far walls, two by the practice room's door, two on
+  //  the back wall; they hung on 2 m cords from nothing, the rooms being open at the top)
+  for (const [x, y, z, ry] of [[LX + 0.02, 3.1, PRZ - 1.55, Math.PI / 2], [LX + 0.02, 3.1, PRZ + 1.55, Math.PI / 2], [-0.5, 3.9, BZ + 0.02, 0], [8.6, 3.9, BZ + 0.02, 0]]) globeBracket(B, x, y, z, ry, iron);
   // S28's pillars in its south and east walls: low capped stubs where those walls are cut, a lamp on the way in's two
   stub(B, LX - t / 2, FZ + t / 2, 0.9, 0.9, 1.1, stone, cap);
   stub(B, RX + t / 2, FZ + t / 2, 0.9, 0.9, 1.1, stone, cap);
-  stub(B, RX + t / 2, -0.3, 0.9, 0.9, 1.1, stone, cap);
+  stub(B, RX + t / 2, -1.5, 0.9, 0.9, 1.1, stone, cap);
 
   // ---- the way in (S28's passage south, plan x 10.2–12.9, z 16.4–20.8): a paved passage between two low walls, out to the
   //      face's chin door at its end
@@ -215,7 +252,10 @@ export function buildFoyer161(scene, physics, K) {
     fence(B, POX, z1 + 0.2, POW / 2 + 0.1, 0.2, -1);
     k.at(POX, 0, zc - 0.4, 0, () => rug(k, 1.4, 2.6, ['#7a2a2a', '#c8a050', '#2a5a6a', '#e8d8b0', '#3a1a14'], 5));
   }
-  B.light('#ffe0b0', 6, 20, 0, 5.2, 2.0); B.light('#ffe0b0', 3.5, 13, 5.0, 4.4, -5.2); B.light('#9ff0f0', 2.5, 12, -5.6, 4.6, -5.4); B.light('#ffd8a0', 2, 7, POX, 2.4, 10.4); B.light('#ffe0b0', 3, 12, -5.8, 4.2, 3.0);
+  // (FIXES-1712: the long shadow over the hall's west half was the 7.5 m west wall's, cast by the island's sun from the
+  //  north-west (environment.js SUN_BASE): the sun from overhead in this room, its walls throw no band across the floor)
+  R.indoor = { sunDir: [-0.1, 1, -0.07] };
+  B.light('#ffe0b0', 6, 20, 0, 5.2, 2.0); B.light('#ffe0b0', 3.5, 13, 5.0, 4.4, -6.4); B.light('#9ff0f0', 2.5, 12, -5.6, 4.6, -6.6); B.light('#ffd8a0', 2, 7, POX, 2.4, 11.6); B.light('#ffe0b0', 3, 12, -5.8, 4.2, 3.6); B.light('#ffe0b0', 3, 12, 2.0, 4.2, 7.2);
   // ways through
   R.exits.push({ x: B.cx + POX, z: B.cz + PO.z1 - 0.35, r: 0.9, to: 'school-out' });
   R.exits.push({ x: B.cx + DOORX, z: B.cz + BZ + 0.3, r: 0.8, room: 'school' });
@@ -327,7 +367,7 @@ export function buildTavern161(scene, physics, K) {
   for (const [x, z] of P.gallery) {
     B.put(x, z, 0, (kk) => table(kk, { w: 0.85, h: 0.95, round: true, pal: 'pale' }), { y: GH });
     for (let s = 0; s < 3; s++) { const a = s * 2.1 + 0.4; B.put(x + Math.sin(a) * 0.68, z + Math.cos(a) * 0.68, 0, (kk) => K.stool(kk, 0.62), { y: GH }); }
-    k.at(x, 0, z, 0, () => hangingLamp(k, GH + 2.0, H, { shade: '#b0302c' }));
+    tableLamp(B, x - 0.14, GH + 0.95, z + 0.1);   // (FIXES-1712d: on the table; it hung on a cord from nothing)
     k.add(cyl(0.045, 0.04, 0.11, 10), MAT.paint('#e8e4d8', 0.6), x + 0.15, GH + 1.005, z - 0.1);
   }
   for (const x of [-4.0, 3.6]) B.put(x, BZ + 0.3, 0, (kk) => sofaBench(kk, RED()), { y: GH });
@@ -341,6 +381,7 @@ export function buildTavern161(scene, physics, K) {
   k.add(rbox(1.5, 0.16, 0.14, 0.02), cap, AX, 2.38, GZ1 + 0.07);
   for (const sx of [-1, 1]) k.add(rbox(0.16, 2.3, 0.14, 0.02), cap, AX + sx * 0.68, 1.15, GZ1 + 0.07);
   k.add(cyl(0.04, 0.04, 0.03, 8), MAT.iron(), AX + 0.35, 1.0, GZ1 + 0.1, 0, { rx: Math.PI / 2 });
+  for (const s of [-1, 1]) wallLantern(B, AX + s * 1.05, 2.25, GZ1 + 0.02, 0, MAT.iron());   // (FIXES-1712d: the cellar door lit)
   R.exits.push({ x: B.cx + AX, z: B.cz + GZ1 + 0.45, r: 0.6, room: 'tavcellar' });
   R.entries = { tavcellar: { x: B.cx + AX, z: B.cz + GZ1 + 1.3, a: 0 } };
   // the jukebox against the face in the corner by the east wall (story/jukebox.js: E at its front picks a tune), the
@@ -381,7 +422,7 @@ export function buildTavern161(scene, physics, K) {
   P.tables.forEach(([x, z], i) => {
     B.put(x, z, 0, (kk) => table(kk, { w: 1.2, d: 0.9, h: 0.8, pal: 'pale' }));
     for (const [dx, dz, a] of P.chairs) B.put(x + dx, z + dz, a, (kk) => chair(kk, { pal: 'pale', cushion: '#b0302c' }));
-    k.at(x, 0, z, 0, () => hangingLamp(k, 1.95, H, { shade: '#b0302c' }));
+    tableLamp(B, x + 0.34, 0.8, z + 0.2);   // (FIXES-1712d: on the table; it hung on a 5 m cord from nothing)
     plate(k, x - 0.25, 0.8, z + 0.15, 0, '#f2ead6', 0.11, false);
     for (const [dx, dz] of [[0.2, -0.15], [-0.05, 0.2 * (i % 2 ? 1 : -1)]]) k.add(cyl(0.045, 0.04, 0.11, 10), MAT.paint('#e8e4d8', 0.6), x + dx, 0.855, z + dz);
   });
@@ -399,6 +440,11 @@ export function buildTavern161(scene, physics, K) {
   for (let i = 0; i < 8; i++) k.add(rbox(0.16, 0.55, 0.05, 0.01), MAT.copper(), LX + 0.13, 0.45, -1.1 + i * 0.2);
   k.at(LX + 0.04, 2.1, -0.4, Math.PI / 2, () => hanging(k, { w: 1.4, h: 1.0 }));
   k.add(plane(0.9, 1.2), MAT.paper('#e8d6a8', '#2f6f74', 'star'), RX - 3.4, GH + 1.9, BZ + 0.03);
+  // (FIXES-1712: the gallery's back half lit: four lanterns on its walls and a light by the back wall; the island's sun
+  //  from overhead, so the 7 m back and west walls no longer shade the gallery's floor)
+  for (const [x, z, ry] of [[-1.8, BZ + 0.02, 0], [2.0, BZ + 0.02, 0], [LX + 0.02, -11.2, Math.PI / 2], [LX + 0.02, -6.4, Math.PI / 2]]) wallLantern(B, x, GH + 2.0, z, ry, MAT.iron());
+  B.light('#ffe2b8', 4, 13, 0.5, GH + 2.4, BZ + 2.2);
+  R.indoor = { sunDir: [-0.1, 1, -0.07] };
   B.light('#ffe2b8', 7, 20, -1.5, 5.6, 6.0); B.light('#ffe2b8', 6, 18, 4.5, 5.6, 2.0); B.light('#fff0d8', 4, 14, 0.0, GH + 2.6, -9.0); B.light('#ffd8a0', 3, 9, BARX + 0.6, 2.8, 6.0); B.light('#ffe2b8', 3.5, 12, 4.0, 4.6, 10.6);
   return { tavern: B.finish() };
 }
@@ -453,7 +499,10 @@ export function buildSchool161(scene, physics, K) {
   const flags = MAT.tiles('#8e8c88', '#827f7a', '#3a3a3c', false, 3), checks = MAT.tiles('#a29f9a', '#6f6d6a', '#3a3a3c', true, 4);
   // (REVIEW-DESERT-ART g: the heaps' stones matte and faceted in the island's own rock tones, three of them; the rubble
   //  texture on smooth balls read as piles of shiny black boulders)
-  const rockM = ['#9a8f80', '#8a8072', '#a89c8a'].map((c) => MAT.flat(c, 0.97, { flatShading: true }));
+  // (FIXES-1712d, review 2: the broken stones in the walls' own stone, its texture on each facet, darker than the standing
+  //  walls (no glow from within): plain grey facets read as crude untextured low-poly heaps)
+  const rockM = ['#b0aeaa', '#9c9a96', '#bcb8b2'].map((c, i) => M('sc_rubble161d' + i, () => { const m = new THREE.MeshStandardMaterial({ map: TEX.stone('grey'), color: c, roughness: 0.95, flatShading: true }); m.userData.tile = 2; return m; }));
+  const ruin = M('sc_ruin161d', () => { const m = new THREE.MeshStandardMaterial({ map: TEX.stone('grey'), color: '#b4b0aa', roughness: 0.92 }); m.userData.tile = 2; return m; });
   const glass = MAT.map(latticeTex(), 0.3, { emissive: '#3fb8a8', emissiveIntensity: 0.8, emissiveMap: latticeTex() });
   const DOORX = (X(56) + X(61)) / 2, DOORW = X(61) - X(56);
   const WINS = [35, 39, 43, 47, 51, 55, 59];
@@ -475,13 +524,29 @@ export function buildSchool161(scene, physics, K) {
     return B.col(cx, cz, (x1 - x0) / 2 + 0.06, (z1 - z0) / 2 + 0.06, top, extra);   // (6 cm over each edge: abutting blocks shrink 5 cm each under groundAt and left a 10 cm seam to fall into)
   };
   // rough rock lumps over cells [lx0, lx1) × [lz0, lz1), from y0 up to about top: they stand as one solid
-  const rocks = (lx0, lz0, lx1, lz1, y0, top, seed = 1) => {
+  const rocks = (lx0, lz0, lx1, lz1, y0, top, seed = 1, scree = '') => {
     let r = seed * 9301 + 49297; const rnd = () => ((r = (r * 9301 + 49297) % 233280) / 233280);
     const x0 = X(lx0), x1 = X(lx1), z0 = Z(lz0), z1 = Z(lz1);
-    const n = Math.max(2, Math.round((x1 - x0) * (z1 - z0) / 0.9));
-    for (let i = 0; i < n; i++) {
-      const x = x0 + 0.25 + rnd() * (x1 - x0 - 0.5), z = z0 + 0.25 + rnd() * (z1 - z0 - 0.5), h = (top - y0) * (0.7 + rnd() * 0.4), w = 0.5 + rnd() * 0.5;
-      k.add(sphere(0.5, 9, 7), rockM[i % 3], x, y0 + h * 0.45, z, rnd() * 3, { sx: w * 1.4, sy: h, sz: w * 1.2 });
+    // (FIXES-1712: a heap of broken stone: the big blocks at its foot, smaller ones up it in courses drawn in from its
+    //  edges, the top near `top`, scree round its foot; no stone taller than it is wide. Stretched balls up to 2 m tall
+    //  stood here and read as eggs)
+    // (FIXES-1712d: the stones at most 0.6 m, more of them: broken blocks of the wall, not boulders)
+    const w = x1 - x0, d = z1 - z0, Ht = top - y0, layers = Math.max(1, Math.round(Ht / 0.4)), lh = Ht / layers, sz0 = Math.min(w * d > 60 ? 1 : 0.6, (Math.min(w, d) + 0.3) / 2);   // (the old pit's floor of rock, ?schoolpit613=old, keeps its big ones)
+    for (let l = 0; l < layers; l++) {
+      const inset = Math.max(0, Math.min(l * 0.28, Math.min(w, d) / 2 - 0.35)), y = y0 + l * lh;
+      const ax = x0 + inset, aw = w - 2 * inset, az = z0 + inset, ad = d - 2 * inset;
+      const cnt = Math.max(1, Math.round(aw * ad / (0.75 * sz0 * sz0)));
+      for (let i = 0; i < cnt; i++) {
+        const s0 = sz0 * (0.75 + rnd() * 0.55 - l * 0.05), sy = Math.min(s0 * (0.55 + rnd() * 0.3), lh * 1.7);
+        const x = ax + Math.min(0.2, aw / 2) + rnd() * Math.max(0, aw - 0.4), z = az + Math.min(0.2, ad / 2) + rnd() * Math.max(0, ad - 0.4);
+        k.add(i % 3 === 1 ? stoneG(i + l * 7 + seed) : blockG(), rockM[(i + l) % 3], x, y + sy * 0.32, z, rnd() * 6.28, { rx: (rnd() - 0.5) * 0.5, rz: (rnd() - 0.5) * 0.5, sx: s0 * (1 + rnd() * 0.3), sy, sz: s0 * (0.9 + rnd() * 0.3) });
+      }
+    }
+    for (let i = 0, ns = Math.round((w + d) * 1.4); i < ns; i++) {   // (the scree, on the sides whose floor is at y0: `scree`)
+      const t = rnd() * 2 * (w + d), o = -0.05 + rnd() * 0.3, s0 = 0.22 + rnd() * 0.2;
+      const [x, z, side] = t < w ? [x0 + t, z0 - o, 'n'] : t < w + d ? [x1 + o, z0 + t - w, 'e'] : t < 2 * w + d ? [x1 - (t - w - d), z1 + o, 's'] : [x0 - o, z1 - (t - 2 * w - d), 'w'];
+      if (!scree.includes(side)) continue;
+      k.add(stoneG(i + 3), rockM[i % 3], x, y0 + s0 * 0.12, z, rnd() * 6.28, { sx: s0 * 1.2, sy: s0 * 0.6, sz: s0 });
     }
     B.col((x0 + x1) / 2, (z0 + z1) / 2, (x1 - x0) / 2, (z1 - z0) / 2, top, { noStand: true });
     // (SOFTLOCK-VK613: a heap is a solid he never stands on, so a jump that came down over it fell in, to the floor under
@@ -519,20 +584,11 @@ export function buildSchool161(scene, physics, K) {
     k.add(rbox(X(42) - xL, PY, Z(42) - Z(18), 0.02), rough, (xL + X(42)) / 2, PY / 2, (Z(18) + Z(42)) / 2);
     k.add(rbox(X(42) - xL - 0.04, 0.02, Z(42) - Z(18) - 0.04, 0.005), MAT.stone('slate', 1.6), (xL + X(42)) / 2, PY + 0.008, (Z(18) + Z(42)) / 2);
     B.col((xL + X(42)) / 2, (Z(18) + Z(42)) / 2, (X(42) - xL) / 2 + 0.06, (Z(42) - Z(18)) / 2, PY);
-    // the boulders, as many as there were, sunk to low humps in it (at most 10 cm over it: kept off the stair)
-    {
-      let r = 3 * 9301 + 49297; const rnd = () => ((r = (r * 9301 + 49297) % 233280) / 233280);
-      // (ROOMS-161e: at this size the many low humps read as pale smudges on the floor: a few boulders standing on it
-      //  instead, in the pit wall's grey, solid; kept off the stair's foot)
-      const x0 = X(22), x1 = X(42), z0 = Z(18), z1 = Z(42), n = Math.max(2, Math.round((x1 - x0) * (z1 - z0) / 16));
-      const rockG = ['#6a665f', '#5c5852', '#76716a'].map((c) => MAT.flat(c, 0.97, { flatShading: true }));
-      for (let i = 0; i < n; i++) {
-        const x = x0 + 0.8 + rnd() * (x1 - x0 - 1.6), z = z0 + 0.8 + rnd() * (z1 - z0 - 1.6), h = 0.6 + rnd() * 0.6, w = 0.7 + rnd() * 0.6, ry = rnd() * 3;
-        if (Math.abs(x - SX) < HW + w + 0.6 && z < Z(18) + 4 * 0.62 + w + 0.8) continue;
-        k.add(sphere(0.5, 9, 7), rockG[i % 3], x, PY + h * 0.3, z, ry, { sx: w * 1.4, sy: h, sz: w * 1.2 });
-        B.ccol(x, z, w * 0.6, PY + h * 0.8, { noStand: true });
-      }
-    }
+    // FIXES-1712: twelve years on the old rock pit is the School's yard for its stores (it was an empty paved square
+    //   with boulders on it): crates and barrels along the west wall, the spare desks and benches from the years it took
+    //   more pupils under the classroom's face, the slates, the term's deliveries under roped tarps, a handcart, sacks,
+    //   lantern posts and two lamps of its own. The stair's foot and a way from it kept clear
+    yard(B, { PY, x0: X(22), z0: Z(18), x1: X(42), z1: Z(42), iron, rockM });
     // the stair: four rough steps of 0.47 m out from the classroom's face, its top step level with the classroom
     for (let i = 1; i <= 4; i++) {
       const top = PY + i * (CL - PY) / 4, z = Z(18) + (4 - i + 0.5) * 0.62;
@@ -576,15 +632,22 @@ export function buildSchool161(scene, physics, K) {
     B.col(x, (z0 + z1) / 2, s / 2 + 0.12, (z1 - z0) / 2, top, { stair: true });   // (+0.12: the steps overlap each other and the floor at their top under groundAt's 5 cm shrink)
   }
   rocks(40, 3, 47, 8, CL - 0.3, CL + 0.6, 5);
-  rocks(40, 13, 43, 18, WK, CL + 0.6, 7);
+  rocks(40, 13, 43, 18, WK, CL + 0.6, 7, 'e');
 
   // --- the walkway along the ridge of rock, 1.35 m up, to the front; the stair down into the hall near its end
   block(43, 8, 46, 41, WK, stone, flags);
   block(43, 41, 47, 42, WK + 0.9, rough, null, { noStand: true });   // (its front parapet)
   const RIDGE = WK + 2.4;   // (the ridge of rock between the walkway and the pit)
-  k.add(rbox(X(43) - X(42) + 0.1, RIDGE, Z(42) - Z(18), 0.06), rough, (X(42) + X(43)) / 2, RIDGE / 2, (Z(18) + Z(42)) / 2);
+  // (FIXES-1712d: the old wall between the walkway and the yard, broken down to this height: its face in the walls'
+  //  stone (it was the black cobble), a course of dressed stones still along most of its top, the broken stones of the
+  //  rest low on it: its top was a ragged row of boulders)
+  k.add(rbox(X(43) - X(42) + 0.1, RIDGE, Z(42) - Z(18), 0.06), ruin, (X(42) + X(43)) / 2, RIDGE / 2, (Z(18) + Z(42)) / 2);
+  for (const [a, b] of [[18.4, 23.5], [26.5, 31.2], [34.0, 41.6]]) k.add(rbox(X(43) - X(42) + 0.16, 0.16, Z(b) - Z(a), 0.03), cap, (X(42) + X(43)) / 2, RIDGE + 0.06, (Z(a) + Z(b)) / 2);
   B.col((X(42) + X(43)) / 2, (Z(18) + Z(42)) / 2, (X(43) - X(42)) / 2 + 0.05, (Z(42) - Z(18)) / 2, RIDGE, { noStand: true });
-  rocks(42, 18, 43, 42, RIDGE - 0.8, RIDGE + 0.6, 11);
+  rocks(42, 23.5, 43, 26.5, RIDGE - 0.3, RIDGE + 0.35, 11);
+  rocks(42, 31.2, 43, 34.0, RIDGE - 0.3, RIDGE + 0.3, 17);
+  // (the stones that fell from it, low along its foot on the walkway's side, as the wall's; the walkway kept clear)
+  for (let i = 0; i < 9; i++) { const z = Z(19 + i * 2.6), s0 = 0.22 + (i % 3) * 0.06; k.add(stoneG(i + 2), rockM[i % 3], X(43) + 0.12, WK + s0 * 0.25, z, i * 1.7, { sx: s0 * 1.2, sy: s0 * 0.6, sz: s0 }); }
   // the iron fence on its open side, broken where the stair goes down
   const FX = X(46) - 0.04, SZ0 = Z(35), SZ1 = Z(39);
   for (const [z0, z1] of [[Z(8), SZ0], [SZ1, Z(41)]]) {
@@ -612,7 +675,7 @@ export function buildSchool161(scene, physics, K) {
   // --- the hall's dais at the back, the stepped pyramid up to it, the rocks where it meets the walkway
   block(47, 3, 63, 11, DS, stone, flags);
   block(50, 11, 60, 16, L, cap, flags); block(51, 11, 59, 15, 2 * L, cap, flags); block(52, 11, 58, 14, DS, cap, flags);
-  rocks(47, 3, 50, 10, DS, WK + 1.4, 13);
+  rocks(47, 3, 50, 10, DS, WK + 1.4, 13, 'es');
   // (NOTCH-613: the star chest stood 0.69 m off the back wall: a slot narrower than him behind it, held at both its ends
   //  (5607.5, -11.9; 5608.9, -11.9). Against the wall now. ?notch613=old)
   B.put(X(55.5), Z(3) + 0.33, 0, (kk) => starChest(kk), { y: DS });
@@ -658,6 +721,7 @@ export function buildSchool161(scene, physics, K) {
     return { hw: 0.8, hd: 0.2, top: 1.9 };
   });
   B.giver('sm_remedies', X(61.2), Z(32), ['life', 'life', 'magic'], 1, { r: 1.1 });
+  readingCorner(B, { cap, iron });
   // the door's stone frame in the front
   // (FLICKER-142: each side 1.5 cm wider into the doorway, past the rim's cut end: their faces stood 5 mm apart)
   // (ROOMS-161e: the near wall's door as its rim is cut: two capped posts 1.2 m high with a globe lamp each, no lintel;
@@ -674,9 +738,144 @@ export function buildSchool161(scene, physics, K) {
   R.entries = { schoolfoyer: { ...R.spawn } };
 
   B.light('#ffe0b0', 7, 24, X(55), 6.0, Z(24)); B.light('#ffe0b0', 4, 16, X(55), 5.0, Z(34)); B.light('#ffe0b0', 3, 14, X(44.5), WK + 3.0, Z(26)); B.light('#ffe0b0', 5, 16, X(31), CL + 3.2, Z(10)); B.light('#9ff0f0', 3, 18, X(48), 6.2, Z(6)); B.light('#ffd8a0', 3, 10, X(55), DS + 2.0, Z(6));
+  // (FIXES-1712: the classroom as light as the study hall: four lanterns on its walls and a light over its benches; the
+  //  island's sun from overhead, so the 9.5 m walls no longer throw the classroom and the yard into their shadow)
+  for (const [x, z, y, ry] of [[-7.75, -D / 2 + 0.02, CL + 2.3, 0], [-4.9, -D / 2 + 0.02, CL + 2.3, 0], [-W / 2 + 0.02, Z(4.5), CD + 2.2, Math.PI / 2], [-W / 2 + 0.02, Z(17), CD + 2.2, Math.PI / 2]]) wallLantern(B, x, y, z, ry, iron);
+  B.light('#ffe0b0', 4, 14, X(35), CL + 2.6, Z(13));
+  R.indoor = { sunDir: [-0.1, 1, -0.07] };
   R.npcSpots = {
     magus: { x: B.cx + X(26), z: B.cz + Z(11), a: Math.PI / 2 },
     keraooc: { x: B.cx + X(60), z: B.cz + Z(35.5), a: -Math.PI / 2 },
   };
   return B.finish();
+}
+// ---------------------------------------------------------------- FIXES-1712: the study hall's yard and lamps
+// the School's yard in the old rock pit (its floor at PY; the box x0…x1 × z0…z1, room metres): what each piece is and
+// where it stands; every piece solid, none on the stair's foot (x −5.4…−1.7, z < 1.2) or the way south from it
+function yard(B, { PY, x0, z0, x1, z1, iron, rockM }) {
+  const k = B.k, at = { y: PY }, W0 = x0 + 0.75;
+  const put = (x, z, ry, fn) => B.put(x, z, ry, fn, at);
+  // along the west wall: crates, two high in places, and barrels
+  for (const [z, n, s] of [[-2.4, 2, 0.75], [-1.1, 1, 0.6], [0.4, 2, 0.7], [9.4, 2, 0.75], [10.8, 1, 0.65], [12.0, 2, 0.6]]) put(W0, z, (z * 7) % 0.4 - 0.2, (kk) => { const f = crate(kk, s, { pal: 'honey' }); if (n > 1) kk.at(0.03, s, -0.02, 0.15, () => crate(kk, s * 0.85, { pal: 'pale' })); return f && { ...f, top: s * (n > 1 ? 1.85 : 1) }; });
+  for (const z of [2.3, 3.1, 15.6, 16.4]) put(W0 - 0.1, z, 0, (kk) => barrel(kk, { r: 0.34, h: 0.9, pal: 'dark' }));
+  // under the classroom's face: the spare pupils' desks, a bench upside down on each, and a stack of benches
+  for (const x of [-16.0, -14.2, -12.4, -10.6]) put(x, z0 + 0.45, 0, (kk) => storedDesk(kk));
+  put(-8.6, z0 + 0.4, 0, (kk) => { for (let i = 0; i < 4; i++) kk.at(0, i * 0.12, 0, (i % 2) * 0.06, () => { kk.add(rbox(1.4, 0.05, 0.3, 0.01), MAT.wood('dark'), 0, 0.035, 0); for (const sx of [-1, 1]) kk.add(rbox(0.05, 0.07, 0.28, 0.01), MAT.wood('dark'), sx * 0.58, 0.07, 0); }); return { hw: 0.72, hd: 0.18, top: 0.55 }; });
+  // the term's deliveries under roped tarps, the slates on a pallet, sacks, a handcart
+  put(-11.4, 3.6, 0.1, (kk) => tarpStack(kk, 3.2, 2.3, 1.3, '#7a7350'));
+  put(-8.2, 10.4, -0.15, (kk) => tarpStack(kk, 2.6, 2.0, 1.1, '#5a6a62'));
+  put(-14.6, 13.8, 0.2, (kk) => tarpStack(kk, 2.3, 1.9, 0.95, '#7a6a4a'));
+  put(-14.4, 7.4, 0.15, (kk) => slateStack(kk));
+  put(-9.6, 6.9, 0.4, (kk) => sackPile(kk, { seed: 9 }));
+  put(-3.9, 12.2, -0.3, (kk) => sackPile(kk, { seed: 12 }));
+  put(-6.4, 5.4, 0.45, (kk) => handcart(kk));
+  for (const [x, z, s] of [[-5.2, 15.9, 0.7], [-11.2, 16.0, 0.65], [-2.0, 5.2, 0.6]]) put(x, z, 0.3, (kk) => crate(kk, s, { pal: 'honey' }));
+  for (const z of [8.6, 9.4]) put(-1.5, z, 0, (kk) => barrel(kk, { r: 0.32, h: 0.85, pal: 'dark' }));
+  // the pit's old boulders, broken and swept into a heap by the south rim; a stack of planks by the desks
+  put(-8.4, 15.7, 0.2, (kk) => { for (let i = 0; i < 14; i++) { const a = i * 2.39, r = (i % 5) * 0.2, s = 0.62 - (i % 5) * 0.07; kk.add(stoneG(i), rockM[i % 3], Math.cos(a) * r * 1.4, (i % 5 === 0 ? 0.42 : 0.18) + (4 - i % 5) * 0.04, Math.sin(a) * r * 0.8, a, { sx: s * 1.2, sy: s * 0.7, sz: s }); } return { hw: 1.1, hd: 0.7, top: 0.8 }; });
+  put(-13.0, 1.4, 0.1, (kk) => { for (let i = 0; i < 6; i++) kk.add(rbox(2.4, 0.06, 0.26, 0.01), MAT.wood(i % 2 ? 'honey' : 'pale'), 0, 0.12 + i * 0.065, (i % 3 - 1) * 0.27); for (const x of [-0.9, 0, 0.9]) kk.add(rbox(0.1, 0.09, 0.9, 0.01), MAT.wood('dark'), x, 0.045, 0); return { hw: 1.2, hd: 0.45, top: 0.5 }; });
+  // its lamps: four lantern posts, two lights over it
+  for (const [x, z] of [[-6.6, 1.8], [-15.4, 4.9], [-12.6, 10.6], [-6.0, 14.2]]) put(x, z, 0, (kk) => lanternPost(kk, iron));
+  B.light('#ffd8a0', 4.5, 14, -10.5, PY + 3.4, 1.8); B.light('#ffd8a0', 4.5, 14, -9.5, PY + 3.4, 12.2);
+}
+// FIXES-1712d (review 2): the hall's south third was an empty grey floor between the door and the walkway's stair. Twelve
+// years on, the School has more young pupils than benches in the classroom: the older ones read to them here, by the
+// door. A rug, the reader's lectern, two benches facing it with books left on them, a low bookcase of the readers, the
+// School's banner on its stand, an iron brazier for the winter evenings. Clear of the door, the stair's foot and the
+// way between them (room metres)
+function readingCorner(B, { cap, iron }) {
+  const k = B.k, dark = MAT.wood('dark');
+  k.at(10.5, 0.012, 15.4, 0, () => rug(k, 4.2, 2.3, ['#2a4a6a', '#c8a050', '#7a2a2a', '#e8d8b0', '#1a2a40'], 19));
+  B.put(8.85, 15.4, Math.PI / 2, (kk) => lectern(kk, cap));
+  for (const [x, sd] of [[10.2, 5], [11.6, 9]]) {
+    B.put(x, 15.4, Math.PI / 2, (kk) => bench(kk, { w: 1.6, pal: 'dark' }));
+    bookStack(k, x, 0.47, 15.0 + (sd % 3) * 0.2, 2, sd); bookStack(k, x + 0.02, 0.47, 15.9, 1, sd + 3);
+  }
+  B.put(10.9, 13.95, 0, (kk) => bookcase(kk, { w: 1.6, h: 1.25, d: 0.36, pal: 'dark', seed: 27, shelves: 3 }));
+  k.at(10.9, 1.25, 13.95, 0, () => { bookStack(k, -0.5, 0, 0, 3, 41); candle(k, 0.55, 0, 0.02); });
+  // the School's banner on an iron stand: teal cloth, the star in a ring, a gold fringe
+  const ban = canvasTex(128, 224, (x, w, h) => {
+    x.fillStyle = '#1e4a5a'; x.fillRect(0, 0, w, h - 18); x.fillStyle = '#c8a050'; x.fillRect(0, 6, w, 5); x.fillRect(0, h - 30, w, 5);
+    for (let i = 0; i < 8; i++) { x.beginPath(); x.moveTo(i * w / 8, h - 18); x.lineTo((i + 0.5) * w / 8, h); x.lineTo((i + 1) * w / 8, h - 18); x.fill(); }
+    x.strokeStyle = '#c8a050'; x.lineWidth = 4; x.beginPath(); x.arc(w / 2, h * 0.45, 40, 0, 7); x.stroke();
+    x.fillStyle = '#bff4ff'; x.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? 12 : 32; x.lineTo(w / 2 + Math.cos(a) * r, h * 0.45 + Math.sin(a) * r); } x.closePath(); x.fill();
+  });
+  k.at(12.3, 0, 13.95, 0, () => {
+    k.add(cyl(0.2, 0.24, 0.08, 10), iron, 0, 0.04, 0);
+    k.add(cyl(0.025, 0.03, 2.7, 8), iron, 0, 1.39, 0);
+    k.add(sphere(0.05, 8, 6), MAT.brass(), 0, 2.77, 0);
+    k.add(cyl(0.018, 0.018, 0.9, 6), iron, 0, 2.55, 0.03, 0, { rz: Math.PI / 2 });
+    k.add(plane(0.8, 1.4), MAT.map(ban, 0.85, { side: THREE.DoubleSide, transparent: true }), 0, 1.84, 0.04);
+  });
+  B.ccol(12.3, 13.95, 0.25, 2.8, { noStand: true });
+  // the brazier: three iron legs, the bowl, its coals glowing
+  k.at(9.7, 0, 13.6, 0, () => {
+    for (let i = 0; i < 3; i++) { const a = i * 2.094; k.add(cyl(0.025, 0.03, 0.85, 6), iron, Math.sin(a) * 0.24, 0.42, Math.cos(a) * 0.24, 0, { rx: Math.cos(a) * 0.25, rz: -Math.sin(a) * 0.25 }); }
+    k.add(lathe([[0.001, 0], [0.2, 0.0], [0.34, 0.16], [0.37, 0.2], [0.33, 0.2], [0.001, 0.06]], 14), iron, 0, 0.78, 0);
+    k.add(torus(0.36, 0.02, 5, 16), MAT.brass(), 0, 0.98, 0, 0, { rx: Math.PI / 2 });
+    for (let i = 0; i < 9; i++) k.add(new THREE.DodecahedronGeometry(0.07), i % 3 ? MAT.glow('#8a3010', '#ff5a00', 1.3) : MAT.flat('#2a2220', 0.9), Math.sin(i * 2.4) * (0.08 + (i % 3) * 0.06), 0.92 + (i % 2) * 0.03, Math.cos(i * 2.4) * (0.08 + (i % 3) * 0.06));
+    for (let i = 0; i < 3; i++) k.add(new THREE.ConeGeometry(0.07 - i * 0.012, 0.3 - i * 0.06, 7), MAT.glow('#ffc060', '#ff9a20', 1.6), Math.sin(i * 2.1) * 0.07, 1.1 - i * 0.03, Math.cos(i * 2.1) * 0.07);
+  });
+  B.ccol(9.7, 13.6, 0.4, 1.0, { noStand: true });
+  const fs = glowSprite('#ff8a30', 1.3, 0.45); fs.position.set(9.7, 1.2, 13.6); B.group.add(fs);
+  const fire = B.light('#ff9a50', 2.4, 6, 9.7, 1.4, 13.6);
+  B.room.updaters.push((dt, tt) => { if (fire) fire.intensity = 2.2 + Math.sin(tt * 7) * 0.25 + Math.sin(tt * 11.3) * 0.2; fs.material.opacity = 0.45 + Math.sin(tt * 5) * 0.06; });
+}
+// a pupils' desk put away, a bench upside down on it
+function storedDesk(k) {
+  table(k, { w: 1.3, d: 0.42, h: 0.66, pal: 'dark' });
+  const w = MAT.wood('dark');
+  k.add(rbox(1.3, 0.05, 0.3, 0.01), w, 0, 0.69, 0);
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) k.add(rbox(0.05, 0.38, 0.05, 0.01), w, sx * 0.55, 0.9, sz * 0.1);
+  return { hw: 0.68, hd: 0.24, top: 1.1 };
+}
+// a stack under a tarp roped down, its skirt out at the foot, stones on its corners
+function tarpStack(k, w, d, h, c) {
+  const tarp = MAT.cloth(c, '#3a3a30'), rope = MAT.flat('#c8b488', 0.9);
+  k.add(rbox(w, h - 0.1, d, 0.2), tarp, 0, (h - 0.1) / 2 + 0.1, 0);
+  k.add(rbox(w + 0.16, 0.22, d + 0.16, 0.08), tarp, 0, 0.11, 0);
+  for (const f of [-0.3, 0.3]) { k.add(rbox(0.035, 0.035, d + 0.04, 0.01), rope, f * w, h + 0.005, 0); for (const s of [-1, 1]) k.add(rbox(0.035, h, 0.035, 0.01), rope, f * w, h / 2, s * (d / 2 + 0.02)); }
+  for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) k.add(rbox(0.26, 0.16, 0.22, 0.05), MAT.stone('grey', 1), sx * (w / 2 + 0.05), 0.08, sz * (d / 2 + 0.05));
+  return { hw: w / 2 + 0.12, hd: d / 2 + 0.12, top: h };
+}
+// the School's slates on a pallet: six stacks in their wooden frames
+function slateStack(k) {
+  k.add(rbox(1.1, 0.12, 0.85, 0.01), MAT.wood('honey'), 0, 0.06, 0);
+  const fr = MAT.wood('honey'), sl = MAT.flat('#2c2e30', 0.7);
+  for (let s = 0; s < 6; s++) { const x = -0.36 + (s % 3) * 0.36, z = -0.18 + Math.floor(s / 3) * 0.36, n = 7 + (s * 5) % 5; for (let i = 0; i < n; i++) { const y = 0.13 + i * 0.03; k.add(rbox(0.34, 0.024, 0.26, 0.004), fr, x, y, z, ((i * 7) % 5 - 2) * 0.03); k.add(rbox(0.28, 0.026, 0.2, 0.003), sl, x, y + 0.001, z, ((i * 7) % 5 - 2) * 0.03); } }
+  return { hw: 0.56, hd: 0.44, top: 0.5 };
+}
+// a handcart, a crate and a sack on it
+function handcart(k) {
+  const w = MAT.wood('honey'), d = MAT.wood('dark'), ir = MAT.iron();
+  k.add(rbox(0.9, 0.07, 1.1, 0.01), w, 0, 0.5, 0);
+  for (const s of [-1, 1]) { k.add(rbox(0.04, 0.22, 1.1, 0.01), w, s * 0.45, 0.63, 0); k.add(rbox(0.9, 0.22, 0.04, 0.01), w, 0, 0.63, s * 0.55); }
+  for (const s of [-1, 1]) { k.add(cyl(0.34, 0.34, 0.06, 16), d, s * 0.52, 0.34, -0.05, 0, { rz: Math.PI / 2 }); k.add(torus(0.34, 0.025, 5, 18), ir, s * 0.55, 0.34, -0.05, Math.PI / 2); k.add(rbox(0.05, 0.05, 1.0, 0.01), d, s * 0.38, 0.55, 0.95, 0, { rx: 0.12 }); }
+  k.add(cyl(0.03, 0.03, 1.1, 6), ir, 0, 0.34, -0.05, 0, { rz: Math.PI / 2 });
+  k.at(-0.15, 0.54, -0.15, 0.2, () => crate(k, 0.45, { pal: 'pale' }));
+  k.add(rbox(0.36, 0.28, 0.3, 0.1), MAT.cloth('#c8b890', '#a89870'), 0.22, 0.68, 0.25, 0.4);
+  return { hw: 0.6, hd: 1.0, top: 1.0 };
+}
+// an iron post with a lantern on its arm
+function lanternPost(k, iron) {
+  k.add(cyl(0.2, 0.24, 0.1, 10), iron, 0, 0.05, 0);
+  k.add(cyl(0.045, 0.055, 2.5, 8), iron, 0, 1.3, 0);
+  k.add(rbox(0.5, 0.05, 0.05, 0.01), iron, 0.22, 2.48, 0);
+  k.add(cyl(0.012, 0.012, 0.12, 4), iron, 0.42, 2.4, 0);
+  k.add(cyl(0.12, 0.08, 0.08, 8), iron, 0.42, 2.31, 0);
+  k.add(cyl(0.09, 0.09, 0.24, 8), MAT.glow('#ffe2a8', '#ffa040', 1.6), 0.42, 2.14, 0);
+  k.add(cyl(0.1, 0.1, 0.03, 8), iron, 0.42, 2.0, 0);
+  return { r: 0.24, top: 2.6 };
+}
+// an iron lantern on a bracket on a wall at (x, y, z), turned ry, and its warm glow on the wall
+function wallLantern(B, x, y, z, ry, iron) {
+  const k = B.k;
+  k.at(x, y, z, ry, () => {
+    k.add(rbox(0.12, 0.2, 0.03, 0.01), iron, 0, 0.12, 0.015);
+    k.add(cyl(0.016, 0.016, 0.3, 6), iron, 0, 0.18, 0.16, 0, { rx: Math.PI / 2 });
+    k.add(cyl(0.11, 0.07, 0.08, 8), iron, 0, 0.06, 0.3);
+    k.add(cyl(0.09, 0.09, 0.24, 8), MAT.glow('#ffe2a8', '#ffa040', 1.6), 0, -0.1, 0.3);
+    k.add(cyl(0.1, 0.1, 0.03, 8), iron, 0, -0.23, 0.3);
+  });
+  const s = glowSprite('#ffc070', 1.3, 0.45); s.position.set(x + Math.sin(ry) * 0.3, y - 0.05, z + Math.cos(ry) * 0.3); B.group.add(s);
 }

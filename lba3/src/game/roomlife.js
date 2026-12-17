@@ -87,6 +87,7 @@ import { CSCHOOL_PLAN } from './cschool.js';   // (CITADEL-72)
 import { ROOMS161 } from './rooms161.js';
 import { TICKET161, CSCHOOL161, PHARMACY161, BAZOO161 } from './rooms161c.js';   // (ROOMS-161c)
 import { NBRHOUSE161, NELLHOUSE161 } from './rooms161d.js';   // (ROOMS-161d)
+import { house161Rounds } from './rooms161g.js';   // (ROOMS-161g: Twinsen's house at LBA2's size)
 import { C72 } from './citadel72.js';
 import { VRELL612, PADRING612 } from './sweep612.js';   // (SUITE-SWEEP-612: Vrell asks at the counter off the spot Twinsen uses it from)
 import { OTRBAR_ROOM, OTRHOTEL_ROOM } from './islandlife.js';
@@ -661,6 +662,7 @@ export const HOUSE_ROUNDS = [
 // the rooms' floors the rounds walk (the room's frame)
 export const ROUND_FLOORS = { house: { x0: -13.5, x1: 4.5, z0: -3.5, z1: 11.5, y: 0 }, office: { x0: -4, x1: 4, z0: -3.5, z1: 3.5, y: 0 } };
 office161Rounds(HOUSE_ROUNDS, ROUND_FLOORS);   // (ROOMS-161b)
+house161Rounds(HOUSE_ROUNDS, ROUND_FLOORS);    // (ROOMS-161g: the house's south rooms 2.4 m south)
 
 const FREE = 0.3;   // m: a placement within this of the mark is the mark
 // WC-2 (cast rounds, castrounds.js)

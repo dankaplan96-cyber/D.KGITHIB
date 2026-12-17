@@ -44,9 +44,9 @@ const boot = async (q) => { await open(page, '?nocine' + q); await menu(page, 'n
 // each room: its region, LBA2's size (W × D, ±0.3 m), spots to walk to, looks [stand x, z, thing x, z, key], its people,
 // and the old room's spawn and middle (room metres) for the old saves
 const ROOMS = [
-  { id: 'schoolfoyer', region: 'desert', W: 18.0, D: 15.6,
-    walk: [[-7.0, 3.2], [-0.6, 0.0], [-5.6, -5.4], [-7.6, -4.2], [0.4, -5.0], [5.6, -5.0], [8.2, -6.8], [6.5, 5.0], [1.95, 9.6], [-6.8, 6.8]],
-    looks: [[6.6, -6.6, 6.6, -7.8, 'dp1_read']],
+  { id: 'schoolfoyer', region: 'desert', W: 18.0, D: 18.0,   // (FIXES-1712: 2.4 m deeper, the owner's 90 % rule)
+    walk: [[-7.0, 3.2], [-0.6, -0.6], [-5.6, -6.6], [-7.6, -5.4], [0.4, -6.2], [5.6, -6.2], [8.2, -8.0], [6.5, 5.0], [1.95, 10.8], [-6.8, 8.0]],
+    looks: [[6.6, -7.8, 6.6, -9.0, 'dp1_read']],
     old: [[0.0, 2.5], [2.4, -2.5]] },
   { id: 'tavern', region: 'citadel', W: 17.4, D: 26.1,
     walk: [[2.0, 9.0], [-4.6, 6.0], [5.0, 0.0], [7.0, -2.8], [3.4, -1.2], [-6.5, -3.4], [0.5, -7.6], [7.6, -6.4], [-6.6, -11.8], [-4.4, 12.2], [6.0, 12.2]],

@@ -1,8 +1,8 @@
-// ROOMS-161 (ORDER-161 step 2, REF-160 §2): the Temple of Bù at LBA2's size. Five rooms, each a floor of 0.867 m cells
+// ROOMS-161 (ORDER-161 step 2, REF-160 Â§2): the Temple of BÃ¹ at LBA2's size. Five rooms, each a floor of 0.867 m cells
 // with a height per cell (temple161plan.js: our reading of our own diagrams of LBA2's plans, captures/ref-160/plan_N.png),
 // built here in our own art: the temple's slate, its sandstone caps, its pink-arch friezes, its urns and lamps (temple.js,
 // bu70.js). Nothing of LBA2's bricks, meshes, pictures, sounds or words.
-//   buhall    S10, the upper temple (55.5 × 55.5 m): the way in from Temple-Park in the north (3.9 m up, as LBA2's); the
+//   buhall    S10, the upper temple (55.5 Ã— 55.5 m): the way in from Temple-Park in the north (3.9 m up, as LBA2's); the
 //             entrance hall with Odo's ticket window and the Project's core racks (BU-70's things, moved out to the bigger
 //             plan); the tour ride's trench with its rails, forks and switches; the inner halls; the stair down to S11
 //             (BU-70's stair "that always ended in rock", cleared once chapter 4 is behind us); the ridge's way in (BU-70's
@@ -20,7 +20,7 @@
 // cutaway below), as LBA2's interiors take away the bricks in front of the hero.
 //
 // CONTRACT (as temple.js's and bu70.js's: dig.js, story/bu70.js, desertlife.js, lba1places.js read these)
-//   buildTemple161(scene, physics) → { buhall, butemple, bu_ship, bu_craft, bu_well };  buildTemple161Side → the last three
+//   buildTemple161(scene, physics) â†’ { buhall, butemple, bu_ship, bu_craft, bu_well };  buildTemple161Side â†’ the last three
 //   buhall: R.down {open, x, z, setOpen}, R.entries {butemple, bu_well, park}, R.reads (bu_map, bu_chalk, bu_stair,
 //           bu_table + ours), R.npcSpots {odo, vera}, R.table, exits 'bu70-out' (the ridge), 'bu161-park', room butemple
 //   butemple: R.carving, R.npcSpots {ilka, dallan}, R.mites, R.searches relief, exit 'bu-out', rooms bumaze, buhall,
@@ -62,21 +62,30 @@ float t161H(vec2 c) {
   ${mode === 1 ? 'return t.g * 12.75 + ' + KNEE.toFixed(2) + ';' : 'return t.r > 0.998 ? 1e4 : t.r * 12.75;'}
 }
 float t161R(vec2 c) { return c.x < 0.0 || c.y < 0.0 || c.x > ${NI - 1}.5 || c.y > ${NJ - 1}.5 ? 1.0 : texture2D(uT161K, (c + 0.5) / vec2(${NI}.0, ${NJ}.0)).r; }
+// (FIXES-1712c: a stair's side wall is cut along the flight, not in steps: b = 128 + its low height's rise across the
+//  cell in cm, a: 1 along x, 0 along z; r its low height at the cell's middle)
+float t161HP(vec2 c, vec3 p) {
+  float h = t161H(c); ${mode === 1 ? 'return h;' : `if (h > 1e3) return h;
+  vec4 t = texture2D(uT161K, (c + 0.5) / vec2(${NI}.0, ${NJ}.0)); float d = floor(t.b * 255.0 + 0.5) - 128.0;
+  if (abs(d) < 0.5) return h;
+  float f = t.a > 0.5 ? (p.x - uT161O.x) / ${CELL.toFixed(4)} - c.x : (p.z - uT161O.z) / ${CELL.toFixed(4)} - c.y;
+  return h + d * 0.01 * (clamp(f, 0.0, 1.0) - 0.5);`}
+}
 // (a piece on a floor just outside a wall's cell, a quoin, a frieze or a niche proud of its face: its wall's height
 //  within 0.3 m)
 float t161P(vec3 p) {
-  vec2 c = t161C(p), f = (p.xz - uT161O.xz) / ${CELL.toFixed(4)} - c; float h = t161H(c), w = 0.3 / ${CELL.toFixed(4)};
+  vec2 c = t161C(p), f = (p.xz - uT161O.xz) / ${CELL.toFixed(4)} - c; float h = t161HP(c, p), w = 0.3 / ${CELL.toFixed(4)};
   ${mode === 1 ? '' : `if (h > 1e3 && t161R(c) > 0.998) {
     vec2 s = vec2(f.x < w ? -1.0 : (f.x > 1.0 - w ? 1.0 : 0.0), f.y < w ? -1.0 : (f.y > 1.0 - w ? 1.0 : 0.0));
-    if (s.x != 0.0) h = min(h, t161H(c + vec2(s.x, 0.0))); if (s.y != 0.0) h = min(h, t161H(c + vec2(0.0, s.y))); if (s.x != 0.0 && s.y != 0.0) h = min(h, t161H(c + s));
+    if (s.x != 0.0) h = min(h, t161HP(c + vec2(s.x, 0.0), p)); if (s.y != 0.0) h = min(h, t161HP(c + vec2(0.0, s.y), p)); if (s.x != 0.0 && s.y != 0.0) h = min(h, t161HP(c + s, p));
   }`}
   return h;
 }
 `;
 const cutDiscard = (mode) => '\n' + (mode === 2 ? 'if (!t161In(vT161A.x > 0.5 ? t161A() : t161C(vT161W))) discard;'
-  : mode === 3 ? '{ vec2 a = t161A(), b = a + floor(vT161N.xz + 0.5); float ha = t161H(a); if (!t161In(b) || vT161W.y > ha + 0.002 || ha < t161H(b) + 0.1) discard; }'
+  : mode === 3 ? '{ vec2 a = t161A(), b = a + floor(vT161N.xz + 0.5); float ha = t161HP(a, vT161W); if (!t161In(b) || vT161W.y > ha + 0.002 || ha < t161HP(b, vT161W) + 0.1) discard; }'
   : mode === 1 ? 'if (vT161W.y > t161P(vT161W) + 0.002) discard;'
-  : 'if (vT161W.y > (vT161A.x > 0.5 ? t161H(t161A()) : t161P(vT161W - vT161N * 0.05)) + 0.002) discard;') + '\n';
+  : 'if (vT161W.y > (vT161A.x > 0.5 ? t161HP(t161A(), vT161W) : t161P(vT161W - vT161N * 0.05)) + 0.002) discard;') + '\n';
 function cutaway(m, U, NI, NJ, mode = 0) {
   const prev = m.onBeforeCompile, prevKey = m.customProgramCacheKey;
   m.onBeforeCompile = (sh, r) => {
@@ -133,6 +142,36 @@ function rects(NI, NJ, key) {
     out.push({ i, j, w, h, k: kk });
   }
   return out;
+}
+
+// the thick masses' rock tops (FIXES-1712c): the temple's own masonry fallen in and choked with grit, a tile of 2.6 m:
+// broken blocks of slate and sandstone, lit on their upper edges, in dust and gravel (our own drawing)
+let rockTexC = null;
+function rockTex() {
+  if (rockTexC) return rockTexC;
+  let seed = 7; const r = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  rockTexC = canvasTex(256, 256, (x, S) => {
+    x.fillStyle = '#4a4239'; x.fillRect(0, 0, S, S);
+    for (let n = 0; n < 900; n++) { const c = 50 + r() * 40; x.fillStyle = `rgba(${c + 14},${c + 6},${c - 4},0.55)`; x.fillRect(r() * S, r() * S, 2 + r() * 3, 2 + r() * 2); }
+    const tones = [[112, 104, 94], [96, 90, 84], [138, 118, 90], [120, 102, 80], [84, 80, 78]];
+    for (let n = 0; n < 46; n++) {
+      const px = r() * S, py = r() * S, w = 14 + r() * 30, h = 9 + r() * 18, a = (r() - 0.5) * 1.2, t = tones[(r() * tones.length) | 0], k = 0.8 + r() * 0.35;
+      const pts = []; for (let q = 0; q < 6; q++) { const u = [[-1, -1], [0.1, -1.1], [1, -0.9], [1.05, 1], [-0.2, 1.05], [-1, 0.8]][q]; pts.push([u[0] * w / 2 * (0.85 + r() * 0.2), u[1] * h / 2 * (0.85 + r() * 0.2)]); }
+      for (const ox of [-S, 0, S]) for (const oy of [-S, 0, S]) {
+        if (px + ox < -40 || px + ox > S + 40 || py + oy < -40 || py + oy > S + 40) continue;
+        x.save(); x.translate(px + ox, py + oy); x.rotate(a);
+        const path = () => { x.beginPath(); pts.forEach(([u, v], q) => (q ? x.lineTo(u, v) : x.moveTo(u, v))); x.closePath(); };
+        x.fillStyle = 'rgba(20,16,12,0.55)'; x.save(); x.translate(3, 3); path(); x.fill(); x.restore();   // (its shadow in the grit)
+        x.fillStyle = `rgb(${t[0] * k | 0},${t[1] * k | 0},${t[2] * k | 0})`; path(); x.fill();
+        x.strokeStyle = `rgba(235,215,180,0.45)`; x.lineWidth = 2; x.beginPath(); x.moveTo(pts[5][0], pts[5][1]); x.lineTo(pts[0][0], pts[0][1]); x.lineTo(pts[1][0], pts[1][1]); x.lineTo(pts[2][0], pts[2][1]); x.stroke();
+        x.strokeStyle = 'rgba(25,20,15,0.6)'; x.beginPath(); x.moveTo(pts[2][0], pts[2][1]); x.lineTo(pts[3][0], pts[3][1]); x.lineTo(pts[4][0], pts[4][1]); x.stroke();
+        if (r() < 0.4) { x.strokeStyle = 'rgba(30,24,18,0.5)'; x.lineWidth = 1; x.beginPath(); x.moveTo(-w * 0.3, -h * 0.2); x.lineTo(w * 0.1, h * 0.1); x.lineTo(w * 0.3, h * 0.35); x.stroke(); }
+        x.restore();
+      }
+    }
+  });
+  rockTexC.wrapS = rockTexC.wrapT = THREE.RepeatWrapping; rockTexC.needsUpdate = true;
+  return rockTexC;
 }
 
 // ---------------------------------------------------------------- the pieces (a Kit at the piece's foot)
@@ -228,7 +267,7 @@ function gridRoom(B, room, o = {}) {
   for (let j = 0; j < NJ; j++) for (let i = 0; i < NI; i++) if (cuts(i, j)) { const m = nearF(i, j, 1); if (m >= 0) lowOf[j * NI + i] = m + KNEE; }
   spread(lowOf, cuts, Math.min, NI, NJ);
   const KT = new Uint8Array(NI * NJ * 4);
-  for (let n = 0; n < NI * NJ; n++) { const i = n % NI, j = (n / NI) | 0; KT[n * 4] = cuts(i, j) && lowOf[n] >= 0 ? Math.min(254, Math.round(lowOf[n] / 0.05)) : 255; KT[n * 4 + 1] = Math.min(255, Math.round(Math.max(0, v(i, j)) * LAYER / 0.05)); KT[n * 4 + 3] = 255; }
+  for (let n = 0; n < NI * NJ; n++) { const i = n % NI, j = (n / NI) | 0; KT[n * 4] = cuts(i, j) && lowOf[n] >= 0 ? Math.min(254, Math.round(lowOf[n] / 0.05)) : 255; KT[n * 4 + 1] = Math.min(255, Math.round(Math.max(0, v(i, j)) * LAYER / 0.05)); KT[n * 4 + 2] = 128; KT[n * 4 + 3] = 255; }
   const ktex = new THREE.DataTexture(KT, NI, NJ, THREE.RGBAFormat); ktex.magFilter = ktex.minFilter = THREE.NearestFilter; ktex.needsUpdate = true;
   // the cutaway's uniforms, the room's own (its materials cloned from the shared ones): see the cutaway above
   const U = { uT161: { value: new THREE.Vector4(-1e6, 0, o.cutaway === false ? 0 : 1, 0) }, uT161O: { value: new THREE.Vector3(B.cx + X(0), 0, B.cz + Z(0)) }, uT161K: { value: ktex } };
@@ -241,8 +280,10 @@ function gridRoom(B, room, o = {}) {
   // (the review, 17.12: the cut walls' tops in a darker stone than the caps; the thick masses' insides an unlit dark
   //  rock, the halls lit rooms in the dark as LBA2's; the floors' step edges a kerb)
   const tone = (m, s) => { const t = m.clone(); t.color = m.color.clone().multiplyScalar(s); return t; };
-  const rockSrc = MAT.rubble(o.rock || 'grey'), rockM = new THREE.MeshBasicMaterial({ map: rockSrc.map || null, color: o.rockC || '#4e443a' });
-  rockM.userData.tile = rockSrc.userData.tile; rockM.vertexColors = true; rockM.userData.t161Fade = true;
+  // (FIXES-1712c: the rock tops a dim fallen-stone texture of their own, a little lighter: at the steel doors half the
+  //  frame was a black hole)
+  const rockM = new THREE.MeshBasicMaterial({ map: rockTex(), color: o.rockC || '#6a5e4e' });
+  rockM.userData.tile = 2.6; rockM.vertexColors = true; rockM.userData.t161Fade = true;
   const M = { floor: cutM(o.floor || MAT.stone('grey', 3)), wall: cutM(o.wall || MAT.stone('slate', 2)), cap: capM,
     plinth: cutM(o.trim || MAT.stone('grey', 1)), trimCap: capM, frieze: cutM(MAT.map(ft, 0.9)), dark: cutM(MAT.flat('#07060a', 0.95)), lowTop: cutM(tone(stoneCap, 0.58), 2), kerb: cutM(tone(stoneCap, 0.8)), rock: cutM(rockM), rockLow: cutM(rockM, 2), rockSec: cutM(rockM, 3), section: cutM(o.wall || MAT.stone('slate', 2), 3), sectionF: cutM(o.floor || MAT.stone('grey', 3), 3), post: o.post ? cutM(o.post) : capM,
     capLo: capM, pillar: cutM(o.post || stoneCap, 1), quoin: cutM(o.post || stoneCap) };
@@ -276,17 +317,21 @@ function gridRoom(B, room, o = {}) {
   const isDeep = (i, j) => i >= 0 && j >= 0 && i < NI && j < NJ && deep[j * NI + i] > 0;
   // its top a little under the caps round it, so the caps stand proud of it as the walls' tops; the rock fades to black
   // over its first few metres from the halls (the room stands in the dark, as LBA2's)
-  const fade = new Float32Array(NI * NJ).fill(1);
+  const fade = new Float32Array(NI * NJ).fill(1), dist = new Int32Array(NI * NJ).fill(-1);
   {
-    const dist = new Int32Array(NI * NJ).fill(-1), q = [];
+    const q = [];
     for (let n = 0; n < NI * NJ; n++) { if (deep[n]) capOf[n] -= 0.35; else { dist[n] = 0; q.push(n); } }
     for (let h = 0; h < q.length; h++) { const n = q[h], i = n % NI, j = (n / NI) | 0; for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const x = i + a, z = j + b; if (x < 0 || z < 0 || x >= NI || z >= NJ) continue; const m = z * NI + x; if (dist[m] < 0) { dist[m] = dist[n] + 1; q.push(m); } } }
-    for (let n = 0; n < NI * NJ; n++) if (deep[n]) fade[n] = Math.max(0, Math.min(1, 1 - (dist[n] - 1) / 6));
+    // (FIXES-1712c: the first metres of it read as fallen stone in the halls' light, not a black hole beside them:
+    //  a lighter rock, its first metre or two clear, then fading to black over ~5 m as before)
+    for (let n = 0; n < NI * NJ; n++) if (deep[n]) fade[n] = Math.pow(Math.max(0, Math.min(1, 1 - (dist[n] - 1) / 5.5)), 1.7);
   }
   const fadeAt = (x, z) => {   // (at a cell corner: the four cells round it)
     const ci = Math.round(x / CELL + NI / 2), cj = Math.round(z / CELL + NJ / 2); let s = 0, n = 0;
-    for (const [a, b] of [[-1, -1], [0, -1], [-1, 0], [0, 0]]) { const i = ci + a, j = cj + b; if (i >= 0 && j >= 0 && i < NI && j < NJ) { s += fade[j * NI + i]; n++; } }
-    return n ? s / n : 0;
+    let rim = false;
+    for (const [a, b] of [[-1, -1], [0, -1], [-1, 0], [0, 0]]) { const i = ci + a, j = cj + b; if (i >= 0 && j >= 0 && i < NI && j < NJ) { s += fade[j * NI + i]; n++; if (!deep[j * NI + i]) rim = true; } }
+    // (FIXES-1712c: its edge along the walls' caps catches the light, a lit lip round each hall)
+    return n ? (s / n) * (rim ? 1.5 : 1) : 0;
   };
   // where a wall steps diagonally across the grid (a stair of corners, each with floor on two sides), each corner is
   // cut on the diagonal: a 45-degree face, its floor half a floor; the run reads as one straight wall, not saw teeth
@@ -304,19 +349,80 @@ function gridRoom(B, room, o = {}) {
     const [sx, sz] = DIRS[cham[j * NI + i] - 1], xa = X(sx > 0 ? i + 1 : i), xb = X(sx > 0 ? i : i + 1), za = Z(sz > 0 ? j + 1 : j), zb = Z(sz > 0 ? j : j + 1);
     return { sx, sz, F: [xa, za], Wc: [xb, zb], P: [xa, zb], Q: [xb, za], nh: H[j][i + sx] * LAYER };
   };
+  // ---- the stairs' side walls (FIXES-1712c): beside a flight (three or more steps of one layer along a row or a
+  // column) the walls' tops and their cut low tops stepped down a cell at a time with it, a saw of teeth in the play
+  // camera. Along each such side the cells between the flight's top and foot now slope as one wall, a straight stringer
+  // from the wall's height over the landing above to its height over the landing below (the walls and rock a few cells
+  // out as well, each line its own). capS / lowS: cell â†’ [axis (0 x, 1 z), height at its low edge, at its high edge]
+  const capS = new Map(), lowS = new Map();
+  {
+    const good = (i, j) => isD(i, j) && !chamAt(i, j) && cap(i, j) >= 0;
+    // a line of values along the axis (s: the cell's place, v: its height): each edge between two cells a step of up
+    // to two layers apart at their mean, so a cell runs from one edge's height to the next (a flight's side one slope,
+    // eased into the landings); a bigger step stays a step. Only the cells that slope; null if none
+    const fit = (seq) => {
+      // (a cell higher or lower than both its neighbours, a pier between two runs, stays flat: no roof or trough on it)
+      const thr = 2 * LAYER + 0.02, dv = (k, m) => (m < 0 || m >= seq.length ? 0 : seq[m].v - seq[k].v);
+      const ext = (k) => k >= 0 && k < seq.length && dv(k, k - 1) * dv(k, k + 1) > 1e-4;
+      const ed = (k) => (k <= 0 || k >= seq.length || Math.abs(seq[k].v - seq[k - 1].v) > thr || ext(k) || ext(k - 1) ? null : (seq[k].v + seq[k - 1].v) / 2);
+      const out = [];
+      for (let k = 0; k < seq.length; k++) { const y0 = ed(k) ?? seq[k].v, y1 = ed(k + 1) ?? seq[k].v; if (Math.abs(y0 - seq[k].v) > 0.005 || Math.abs(y1 - seq[k].v) > 0.005) out.push([seq[k].s, y0, y1]); }
+      return out.length ? out : null;
+    };
+    const seen = new Set();
+    for (const [ax, ux, uz] of [[0, 1, 0], [1, 0, 1]]) {
+      const fl = (a, b) => isF(a, b) && !tall[b * NI + a];
+      const rise = (a, b) => (fl(a, b) && fl(a + ux, b + uz) ? H[b + uz][a + ux] - H[b][a] : 0);
+      for (let j = 0; j < NJ; j++) for (let i = 0; i < NI; i++) {
+        const d = rise(i, j); if (Math.abs(d) !== 1 || rise(i - ux, j - uz) === d) continue;
+        let n = 0; while (rise(i + ux * n, j + uz * n) === d) n++;
+        if (n < 3) continue;
+        const s0 = ax ? j : i, s1 = s0 + n, mid = (s0 + s1) >> 1;
+        for (const side of [-1, 1]) for (let kk = 1; kk <= 4; kk++) {
+          const at = (s) => (ax ? [i + side * kk, s] : [s, j + side * kk]);
+          if (!good(...at(mid))) break;
+          const key = ax + ':' + (ax ? i + side * kk : j + side * kk) + ':' + s0; if (seen.has(key)) continue; seen.add(key);
+          // (the run of wall cells along the side, round the flight and a few cells past it)
+          let a = mid, b = mid; while (a > s0 - 4 && good(...at(a - 1))) a--; while (b < s1 + 4 && good(...at(b + 1))) b++;
+          const cells = []; for (let s = a; s <= b; s++) { const [ci, cj] = at(s); cells.push({ s, n: cj * NI + ci, i: ci, j: cj }); }
+          const tops = fit(cells.map((c) => ({ s: c.s, v: capOf[c.n] })));
+          // (never lower than a man over the floor beside it)
+          const flo = (c) => { let m = -1; for (const [p, q] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (isF(c.i + p, c.j + q)) m = Math.max(m, H[c.j + q][c.i + p] * LAYER); return m; };
+          if (tops && tops.every(([s, y0, y1]) => Math.min(y0, y1) > flo(cells[s - a]) + 1.9)) for (const [s, y0, y1] of tops) capS.set(cells[s - a].n, [ax, y0, y1]);
+          const lows = cells.every((c) => lowOf[c.n] >= 0) ? fit(cells.map((c) => ({ s: c.s, v: lowOf[c.n] }))) : null;
+          if (lows) {
+            // (the cutaway's texture: r its middle, b its rise across the cell, a its axis; the geometry the same rounded values)
+            const q = lows.map(([s, y0, y1]) => { const rq = Math.max(0, Math.min(254, Math.round((y0 + y1) / 2 / 0.05))), dq = Math.max(-127, Math.min(126, Math.round((y1 - y0) / 0.01))); return [s, rq, dq, rq * 0.05 - dq * 0.005, rq * 0.05 + dq * 0.005]; });
+            const topC = (c, e) => { const t = capS.get(c.n); return t ? t[1 + e] : capOf[c.n]; };
+            if (q.every(([s, , , y0, y1]) => { const c = cells[s - a]; return y0 <= topC(c, 0) + 0.01 && y1 <= topC(c, 1) + 0.01 && Math.min(y0, y1) > flo(c) + 0.2; })) {
+              for (const [s, rq, dq, y0, y1] of q) { const n = cells[s - a].n; lowS.set(n, [ax, y0, y1]); KT[n * 4] = rq; KT[n * 4 + 2] = 128 + dq; KT[n * 4 + 3] = ax ? 0 : 255; }
+            }
+          }
+        }
+      }
+    }
+    ktex.needsUpdate = true;
+  }
+  // a cell's top (and its cut low top) at a point on it: its slope's, or flat
+  const slopeAt = (S, n, i, j, x, z, flat) => { const s = S.get(n); if (!s) return flat; const t = Math.min(1, Math.max(0, s[0] ? (z - Z(j)) / CELL : (x - X(i)) / CELL)); return s[1] + (s[2] - s[1]) * t; };
+  const capLo = (i, j) => { const s = capS.get(j * NI + i); return s ? Math.min(s[1], s[2]) : cap(i, j); };
   // the floors and the masonry drawn as one surface over the grid (no faces inside, none on top of another: the
   // cutaway's back faces are the solid's own insides): the tops (floors, the masonry's stone caps), and the sides down
   // to the lower neighbour (the masonry's: brick under a cap course; the wall tops' brick; the floors' own stone)
   {
     const hgt = (i, j) => (isF(i, j) ? H[j][i] * LAYER : isD(i, j) && cap(i, j) >= 0 ? cap(i, j) : YBOT);
-    const buf = new Map(), quad = (mat, p, n, i, j) => {
+    // (a cell's top and its cut low top at a corner (x, z): its stair side's slope, else flat)
+    const topAt = (i, j, x, z) => slopeAt(capS, j * NI + i, i, j, x, z, hgt(i, j));
+    const lowAt = (i, j, x, z) => slopeAt(lowS, j * NI + i, i, j, x, z, lowOf[j * NI + i]);
+    const slopeN = (S, i, j) => { const s = S.get(j * NI + i); if (!s) return [0, 1, 0]; const g = (s[2] - s[1]) / CELL, l = Math.hypot(g, 1); return s[0] ? [0, 1 / l, -g / l] : [-g / l, 1 / l, 0]; };
+    const buf = new Map(), quad = (mat, p, n, i, j, nn = n) => {
       let a = buf.get(mat); if (!a) buf.set(mat, (a = { p: [], n: [], c: [] }));
       // (each quad 4 mm wider each way along the ground: where a run's faces or tops meet on a T, no crack of light)
       const cx = (p[0][0] + p[2][0]) / 2, cz = (p[0][2] + p[2][2]) / 2;
       p = p.map(([x, y, z]) => [x + (n[0] ? 0 : Math.sign(x - cx) * 0.004), y, z + (n[2] ? 0 : Math.sign(z - cz) * 0.004)]);
       const [p0, p1, p2, p3] = p, e1 = [p1[0] - p0[0], p1[1] - p0[1], p1[2] - p0[2]], e2 = [p2[0] - p0[0], p2[1] - p0[1], p2[2] - p0[2]];
       const cr = [e1[1] * e2[2] - e1[2] * e2[1], e1[2] * e2[0] - e1[0] * e2[2], e1[0] * e2[1] - e1[1] * e2[0]], ok = cr[0] * n[0] + cr[1] * n[1] + cr[2] * n[2] > 0;
-      for (const q of ok ? [p0, p1, p2, p0, p2, p3] : [p0, p2, p1, p0, p3, p2]) { a.p.push(...q); a.n.push(...n); a.c.push(i + 1, j + 1); }
+      for (const q of ok ? [p0, p1, p2, p0, p2, p3] : [p0, p2, p1, p0, p3, p2]) { a.p.push(...q); a.n.push(...nn); a.c.push(i + 1, j + 1); }
     };
     const tri = (mat, [p0, p1, p2], i, j) => {   // (a top's triangle, facing up)
       let a = buf.get(mat); if (!a) buf.set(mat, (a = { p: [], n: [], c: [] }));
@@ -329,7 +435,8 @@ function gridRoom(B, room, o = {}) {
       if (!(isF(i, j) || (isD(i, j) && cap(i, j) >= 0))) continue;
       const y = hgt(i, j), x0 = X(i), x1 = X(i + 1), z0 = Z(j), z1 = Z(j + 1);
       if (chamAt(i, j)) { const g = chamGeo(i, j); tri(M.cap, [at3(g.Wc, y), at3(g.P, y), at3(g.Q, y)], i, j); tri(M.floor, [at3(g.F, g.nh), at3(g.P, g.nh), at3(g.Q, g.nh)], i, j); continue; }
-      quad(isF(i, j) ? M.floor : isDeep(i, j) ? M.rock : M.cap, [[x0, y, z0], [x1, y, z0], [x1, y, z1], [x0, y, z1]], [0, 1, 0], i, j);
+      const T4 = (x, z) => topAt(i, j, x, z);
+      quad(isF(i, j) ? M.floor : isDeep(i, j) ? M.rock : M.cap, [[x0, T4(x0, z0), z0], [x1, T4(x1, z0), z0], [x1, T4(x1, z1), z1], [x0, T4(x0, z1), z1]], [0, 1, 0], i, j, slopeN(capS, i, j));
     }
     for (let j = 0; j < NJ; j++) for (let i = 0; i < NI; i++) {
       const own = isF(i, j) || (isD(i, j) && cap(i, j) >= 0); if (!own) continue;
@@ -341,26 +448,30 @@ function gridRoom(B, room, o = {}) {
       }
       for (const [a, b, nx, nz] of [[1, 0, 1, 0], [-1, 0, -1, 0], [0, 1, 0, 1], [0, -1, 0, -1]]) {
         if (skip(a, b)) continue;
-        const nh = hgt(i + a, j + b); if (nh >= h - 0.001) continue;
-        // the edge's two corners, on the side toward the neighbour
+        // the edge's two corners, on the side toward the neighbour; this cell's top and the neighbour's at each
         const ex = a > 0 ? X(i + 1) : a < 0 ? X(i) : null, ez = b > 0 ? Z(j + 1) : b < 0 ? Z(j) : null;
         const c0 = ex != null ? [ex, Z(j)] : [X(i), ez], c1 = ex != null ? [ex, Z(j + 1)] : [X(i + 1), ez];
-        const band = (y0, y1, mat) => quad(mat, [[c0[0], y0, c0[1]], [c1[0], y0, c1[1]], [c1[0], y1, c1[1]], [c0[0], y1, c0[1]]], [nx, 0, nz], i, j);
-        if (D && !dp && h - nh > 0.3) { band(nh, h - 0.16, side); band(h - 0.16, h, M.cap); } else band(nh, h, side);
+        const t0 = g ? h : topAt(i, j, c0[0], c0[1]), t1 = g ? h : topAt(i, j, c1[0], c1[1]);
+        const n0 = Math.min(t0, topAt(i + a, j + b, c0[0], c0[1])), n1 = Math.min(t1, topAt(i + a, j + b, c1[0], c1[1]));
+        if (t0 - n0 < 0.001 && t1 - n1 < 0.001) continue;
+        const band = (y0, y1, z0, z1, mat) => quad(mat, [[c0[0], y0, c0[1]], [c1[0], z0, c1[1]], [c1[0], z1, c1[1]], [c0[0], y1, c0[1]]], [nx, 0, nz], i, j);
+        if (D && !dp && Math.min(t0 - n0, t1 - n1) > 0.3) { band(n0, t0 - 0.16, n1, t1 - 0.16, side); band(t0 - 0.16, t0, t1 - 0.16, t1, M.cap); } else band(n0, t0, n1, t1, side);
       }
       // the cutaway's own: this cell's faces toward a neighbouring wall cut lower than it stands (shown only while
       // that wall is cut, and up to this cell's own low height while this one is too)
       for (const [a, b, nx, nz] of [[1, 0, 1, 0], [-1, 0, -1, 0], [0, 1, 0, 1], [0, -1, 0, -1]]) {
         if (!cuts(i + a, j + b) || skip(a, b)) continue;
-        const nlo = lowOf[(j + b) * NI + i + a], top = Math.min(h, hgt(i + a, j + b)); if (nlo < 0 || nlo >= top - 0.1) continue;
+        if (lowOf[(j + b) * NI + i + a] < 0) continue;
         const ex = a > 0 ? X(i + 1) : a < 0 ? X(i) : null, ez = b > 0 ? Z(j + 1) : b < 0 ? Z(j) : null;
         const c0 = ex != null ? [ex, Z(j)] : [X(i), ez], c1 = ex != null ? [ex, Z(j + 1)] : [X(i + 1), ez];
-        quad(dp ? M.rockSec : D || tall[j * NI + i] ? M.section : M.sectionF, [[c0[0], nlo, c0[1]], [c1[0], nlo, c1[1]], [c1[0], top, c1[1]], [c0[0], top, c0[1]]], [nx, 0, nz], i, j);
+        const tp0 = Math.min(g ? h : topAt(i, j, c0[0], c0[1]), topAt(i + a, j + b, c0[0], c0[1])), tp1 = Math.min(g ? h : topAt(i, j, c1[0], c1[1]), topAt(i + a, j + b, c1[0], c1[1]));
+        const l0 = lowAt(i + a, j + b, c0[0], c0[1]), l1 = lowAt(i + a, j + b, c1[0], c1[1]); if (l0 >= tp0 - 0.1 && l1 >= tp1 - 0.1) continue;
+        quad(dp ? M.rockSec : D || tall[j * NI + i] ? M.section : M.sectionF, [[c0[0], Math.min(l0, tp0), c0[1]], [c1[0], Math.min(l1, tp1), c1[1]], [c1[0], tp1, c1[1]], [c0[0], tp0, c0[1]]], [nx, 0, nz], i, j);
       }
       // its low top (shown only while it is cut)
       const lo = lowOf[j * NI + i];
       if (cuts(i, j) && lo >= 0 && lo < h - 0.01 && g) tri(M.lowTop, [at3(g.Wc, lo), at3(g.P, lo), at3(g.Q, lo)], i, j);
-      else if (cuts(i, j) && lo >= 0 && lo < h - 0.01) quad(dp ? M.rockLow : M.lowTop, [[X(i), lo, Z(j)], [X(i + 1), lo, Z(j)], [X(i + 1), lo, Z(j + 1)], [X(i), lo, Z(j + 1)]], [0, 1, 0], i, j);
+      else if (cuts(i, j) && lo >= 0 && lo < h - 0.01) { const L4 = (x, z) => lowAt(i, j, x, z); quad(dp ? M.rockLow : M.lowTop, [[X(i), L4(X(i), Z(j)), Z(j)], [X(i + 1), L4(X(i + 1), Z(j)), Z(j)], [X(i + 1), L4(X(i + 1), Z(j + 1)), Z(j + 1)], [X(i), L4(X(i), Z(j + 1)), Z(j + 1)]], [0, 1, 0], i, j, slopeN(lowS, i, j)); }
     }
     // one mesh a material, its own (not the Kit's: the cell of each face rides along), the UVs as the Kit's tiling
     for (const [mat, a] of buf) {
@@ -372,19 +483,39 @@ function gridRoom(B, room, o = {}) {
       }
       g.setAttribute('position', new THREE.Float32BufferAttribute(a.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(a.n, 3));
       g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setAttribute('aT161', new THREE.Float32BufferAttribute(a.c, 2));
-      if (mat.userData.t161Fade) { const col = []; for (let q = 0; q < a.p.length; q += 3) { const s = fadeAt(a.p[q], a.p[q + 2]); col.push(s, s, s); } g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); }
+      if (mat.userData.t161Fade) { const col = []; for (let q = 0; q < a.p.length; q += 3) { const s = fadeAt(a.p[q], a.p[q + 2]) * (a.n[q + 1] > 0.5 ? 1 : 0.45); col.push(s, s, s); } g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); }
       else if (mat.vertexColors) g.setAttribute('color', new THREE.Float32BufferAttribute(new Array(a.p.length).fill(1), 3));
       const me = new THREE.Mesh(g, mat); me.castShadow = !mat.userData.noShadow; me.receiveShadow = true;
       if (mat.userData.t161Depth) me.customDepthMaterial = mat.userData.t161Depth;
       B.group.add(me);
     }
   }
-  for (const r of rects(NI, NJ, (i, j) => (isW(i, j) ? H[j][i] : null))) B.col(X(r.i + r.w / 2), Z(r.j + r.h / 2), r.w * CELL / 2, r.h * CELL / 2, r.k * LAYER, { noStand: true, seeThrough: true });
+  for (const r of rects(NI, NJ, (i, j) => (isW(i, j) && !chamAt(i, j) ? H[j][i] : null))) B.col(X(r.i + r.w / 2), Z(r.j + r.h / 2), r.w * CELL / 2, r.h * CELL / 2, r.k * LAYER, { noStand: true, seeThrough: true });
+  // (FIXES-1712c: a corner cut on the diagonal is walked as drawn: its floor half a floor to stand on, its wall half
+  //  a box along the 45-degree face, not the whole square cell, which held him ~0.4 m off the floor triangle)
+  for (let j = 0; j < NJ; j++) for (let i = 0; i < NI; i++) {
+    if (!chamAt(i, j)) continue;
+    const g = chamGeo(i, j), d = CELL * S2, cx = X(i + 0.5) - g.sx * S2 * d / 2, cz = Z(j + 0.5) - g.sz * S2 * d / 2;
+    B.col(X(i + 0.5), Z(j + 0.5), CELL / 2 + 0.06, CELL / 2 + 0.06, g.nh, { seeThrough: true });
+    B.col(cx, cz, CELL * S2, d / 2, v(i, j) < 0 ? 40 : H[j][i] * LAYER, { noStand: true, seeThrough: true, noBall: v(i, j) < 0, rot: Math.atan2(g.sz, g.sx) });
+  }
   // the solid between the halls: never walked into; a black floor far under it all
-  for (const r of rects(NI, NJ, (i, j) => (v(i, j) < 0 ? 1 : null))) B.col(X(r.i + r.w / 2), Z(r.j + r.h / 2), r.w * CELL / 2, r.h * CELL / 2, 40, { noStand: true, seeThrough: true, noBall: true });
+  for (const r of rects(NI, NJ, (i, j) => (v(i, j) < 0 && !chamAt(i, j) ? 1 : null))) B.col(X(r.i + r.w / 2), Z(r.j + r.h / 2), r.w * CELL / 2, r.h * CELL / 2, 40, { noStand: true, seeThrough: true, noBall: true });
   const SX = NI * CELL / 2, SZ = NJ * CELL / 2;
   for (const [x, z, hw, hd] of [[0, -SZ - 1, SX + 2, 1], [0, SZ + 1, SX + 2, 1], [-SX - 1, 0, 1, SZ + 2], [SX + 1, 0, 1, SZ + 2]]) B.col(x, z, hw, hd, 40, { noStand: true, seeThrough: true, noBall: true });
   k.add(new THREE.PlaneGeometry(NI * CELL + 30, NJ * CELL + 30), MAT.flat('#050407', 1), 0, YBOT - 0.02, 0, 0, { rx: -Math.PI / 2 });
+  // (FIXES-1712c: on the rock's first metres beside the halls, fallen blocks and stones that the halls' lamps light:
+  //  ledges of the old masonry, so the dark beside a hall reads as fallen-in temple; cut away with their cell)
+  {
+    const fallen = cutM(MAT.rubble('grey')), block = cutM(tone(stoneCap, 0.75));
+    for (let j = 1; j < NJ - 1; j++) for (let i = 1; i < NI - 1; i++) {
+      const n = j * NI + i; if (!deep[n] || dist[n] > 2 || capS.has(n) || ((i * 73 + j * 37) % 7) !== 0) continue;
+      const y = capOf[n], q = (i * 13 + j * 7) % 5, x = X(i + 0.5), z = Z(j + 0.5);
+      if (q !== 2) k.add(sphere(0.34 + q * 0.06, 8, 6), fallen, x + 0.1, y, z - 0.08, q, { sy: 0.5 });
+      k.add(rbox(0.62, 0.3, 0.42, 0.05), block, x - 0.12, y + 0.12, z + 0.1, q * 0.9, { rz: q % 2 ? 0.12 : -0.08 });
+      if (q % 2) k.add(rbox(0.4, 0.22, 0.32, 0.04), block, x + 0.22, y + 0.09, z + 0.24, q * 1.7);
+    }
+  }
   // ---- the finishing on the faces the camera sees (+x, +z): a plinth course along every foot; on the tall runs the
   // friezes' band of arches over a cap moulding, a niche every few metres; quoins up the outer corners
   const faceRun = (test, emit) => {
@@ -401,10 +532,10 @@ function gridRoom(B, room, o = {}) {
     }
   };
   const along = (f, a, b0, b1, off = 0.035) => { const m = (b0 + b1) / 2; return f === 's' ? { x: X(m), z: Z(a + 1) + off, ry: 0 } : { x: X(a + 1) + off, z: Z(m), ry: Math.PI / 2 }; };
-  faceRun((i, j, fi, fj) => (isD(i, j) && !chamAt(i, j) && isF(fi, fj) && cap(i, j) >= H[fj][fi] * LAYER + 0.4 ? H[fj][fi] : null), (f, a, b0, b1, kk) => {
+  faceRun((i, j, fi, fj) => (isD(i, j) && !chamAt(i, j) && isF(fi, fj) && capLo(i, j) >= H[fj][fi] * LAYER + 0.4 ? H[fj][fi] : null), (f, a, b0, b1, kk) => {
     const p = along(f, a, b0, b1, 0.05); k.add(rbox((b1 - b0) * CELL, 0.34, 0.1, 0.02), M.plinth, p.x, kk * LAYER + 0.17, p.z, p.ry);
   });
-  faceRun((i, j, fi, fj) => (isD(i, j) && !chamAt(i, j) && isF(fi, fj) && cap(i, j) >= H[fj][fi] * LAYER + 2.3 ? H[fj][fi] : null), (f, a, b0, b1, hh) => {
+  faceRun((i, j, fi, fj) => (isD(i, j) && !chamAt(i, j) && isF(fi, fj) && capLo(i, j) >= H[fj][fi] * LAYER + 2.3 ? H[fj][fi] : null), (f, a, b0, b1, hh) => {
     const y = hh * LAYER, L = (b1 - b0) * CELL - 0.3, p = along(f, a, b0, b1);
     if (L < 1.5) return;
     const g = new THREE.PlaneGeometry(L, 0.9), uv = g.attributes.uv; for (let n = 0; n < uv.count; n++) uv.setX(n, uv.getX(n) * L / 3.6); g.userData.keepUV = true;
@@ -415,10 +546,10 @@ function gridRoom(B, room, o = {}) {
   for (let j = 1; j < NJ - 1; j++) for (let i = 1; i < NI - 1; i++) {
     for (const f of ['s', 'e']) {
       const [fi, fj, si, sj] = f === 's' ? [i, j + 1, 1, 0] : [i + 1, j, 0, 1];
-      const ok = (a, b, c, d, up = 2.3) => isD(a, b) && !chamAt(a, b) && isF(c, d) && H[d][c] === H[fj][fi] && cap(a, b) >= H[fj][fi] * LAYER + up;
+      const ok = (a, b, c, d, up = 2.3) => isD(a, b) && !chamAt(a, b) && isF(c, d) && H[d][c] === H[fj][fi] && capLo(a, b) >= H[fj][fi] * LAYER + up;
       // a pilaster every few metres on the runs the camera sees (the review, 17.12: no long blank sides), between the niches
       if (ok(i, j, fi, fj, 1.6) && ok(i - si, j - sj, fi - si, fj - sj, 1.6) && ok(i + si, j + sj, fi + si, fj + sj, 1.6) && ((f === 's' ? i : j) % 6) === 0) {
-        const y0 = H[fj][fi] * LAYER, hh = cap(i, j) - 0.16 - y0, ry = f === 's' ? 0 : Math.PI / 2;
+        const y0 = H[fj][fi] * LAYER, hh = capLo(i, j) - 0.16 - y0, ry = f === 's' ? 0 : Math.PI / 2;
         k.at(f === 's' ? X(i + 0.5) : X(i + 1) + 0.08, y0, f === 's' ? Z(j + 1) + 0.08 : Z(j + 0.5), ry, () => {
           k.add(rbox(0.5, hh - 0.1, 0.16, 0.02), M.plinth, 0, (hh - 0.1) / 2, 0);
           k.add(rbox(0.66, 0.3, 0.22, 0.02), M.trimCap, 0, 0.15, 0.01); k.add(rbox(0.66, 0.14, 0.22, 0.02), M.trimCap, 0, hh - 0.17, 0.01);
@@ -435,7 +566,7 @@ function gridRoom(B, room, o = {}) {
     }
     // quoins at the outer corners the camera sees
     if (isD(i, j) && !chamAt(i, j) && isF(i + 1, j) && isF(i, j + 1)) {
-      const f0 = Math.max(H[j][i + 1], H[j + 1][i]) * LAYER, top = cap(i, j), cx = X(i + 1), cz = Z(j + 1);
+      const f0 = Math.max(H[j][i + 1], H[j + 1][i]) * LAYER, top = capLo(i, j), cx = X(i + 1), cz = Z(j + 1);
       for (let y = f0 + 0.36, n = 0; y < top - 0.25; y += 0.42, n++) { const a = n % 2 ? 0.46 : 0.3, c = n % 2 ? 0.3 : 0.46; k.add(rbox(a, 0.36, c, 0.03), M.quoin, cx - a / 2 + 0.04, y + 0.18, cz - c / 2 + 0.04); }
     }
   }
@@ -504,10 +635,22 @@ function gridRoom(B, room, o = {}) {
       for (const s of [-1, 1]) { const m = new THREE.Mesh(rbox(w / 2 - 0.02, h, 0.16, 0.03), pm); m.position.set(s * w / 4, h / 2, 0); m.castShadow = m.receiveShadow = true; g.add(m); }
       const bar = new THREE.Mesh(rbox(w * 0.8, 0.14, 0.08, 0.02), MAT.flat('#c83a2a', 0.6)); bar.position.set(0, h * 0.55, 0.12); g.add(bar);
       k.at(X(i), yy, Z(j), ry, () => { for (const s of [-1, 1]) k.add(rbox(0.36, h + 0.3, 0.5, 0.04), MAT.iron(), s * (w / 2 + 0.18), (h + 0.3) / 2, 0); k.add(rbox(w + 0.7, 0.3, 0.5, 0.04), MAT.iron(), 0, h + 0.3, 0); });
+      // (FIXES-1712c: the frame's own lamps, the Esmers' crystal lanterns on each post, both faces: they need no oil
+      //  and still glow after twelve years, so the doors and the rock round them read from the hall)
+      const cr = MAT.glow('#d8f4ff', '#7ccfff', 1.6), cs = Math.cos(ry), sn = Math.sin(ry);
+      for (const s of [-1, 1]) for (const f of [-1, 1]) {
+        const lx = s * (w / 2 + 0.18), lz = f * 0.38, y = h * 0.78;
+        k.at(X(i) + lx * cs + lz * sn, yy, Z(j) - lx * sn + lz * cs, ry, () => {
+          k.add(rbox(0.06, 0.06, 0.16, 0.01), MAT.iron(), 0, y + 0.22, -f * 0.08);
+          k.add(cyl(0.09, 0.07, 0.26, 6), cr, 0, y, 0); k.add(cyl(0.11, 0.11, 0.04, 6), MAT.iron(), 0, y + 0.15, 0); k.add(cyl(0.08, 0.1, 0.04, 6), MAT.iron(), 0, y - 0.15, 0);
+        });
+        const gs = glowSprite('#bfe8ff', 0.9, 0.55); gs.position.set(X(i) + lx * cs + lz * sn, yy + y, Z(j) - lx * sn + lz * cs); B.group.add(gs);
+      }
+      for (const f of [-1, 1]) lamps.push({ x: X(i) + f * 1.2 * sn, y: yy + h, z: Z(j) + f * 1.2 * cs, c: '#cfe8ff' });
       const c = B.col(X(i), Z(j), Math.abs(Math.cos(ry)) * w / 2 + 0.1, Math.abs(Math.sin(ry)) * w / 2 + 0.1, yy + h, { noStand: true });
       return { g, c, open: false, setOpen(b) { this.open = !!b; g.visible = !b; c.enabled = !b; } };
     },
-    rails(cells, cartAt = -1) {   // rails on sleepers along a list of cells [[i, j], …] (each a step of one cell)
+    rails(cells, cartAt = -1) {   // rails on sleepers along a list of cells [[i, j], â€¦] (each a step of one cell)
       const iron = T.railM || MAT.iron(), sl = MAT.wood('dark');
       for (let n = 0; n < cells.length; n++) {
         const [i, j] = cells[n], [pi, pj] = cells[Math.max(0, n - 1)], [ni, nj] = cells[Math.min(cells.length - 1, n + 1)];
@@ -517,7 +660,7 @@ function gridRoom(B, room, o = {}) {
       }
       if (cartAt >= 0) { const [i, j] = cells[cartAt], [ni, nj] = cells[Math.min(cells.length - 1, cartAt + 1)]; const a = Math.abs(ni - i) > Math.abs(nj - j) ? Math.PI / 2 : 0; T.at(i + 0.5, j + 0.5, a, cart); B.col(X(i + 0.5), Z(j + 0.5), 0.55, 0.75, Y(i + 0.5, j + 0.5) + 1.0, { rot: a, noStand: true }); reserve(i + 0.5, j + 0.5, 1); }
     },
-    // fill the open floor: on a lattice, where a 5 × 5 of cells is flat, free and clear of the doors: pillars, the
+    // fill the open floor: on a lattice, where a 5 Ã— 5 of cells is flat, free and clear of the doors: pillars, the
     // mushroom figures, urns; braziers along the walls
     dress({ step = 7, kinds = ['pillar', 'mush', 'urn'], wallEvery = 9, off = 3, pillarH = 6.0 } = {}) {
       const flat = (i, j, r) => { const h = v(i, j); for (let b = -r; b <= r; b++) for (let a = -r; a <= r; a++) { if (v(i + a, j + b) !== h || isW(i + a, j + b) || busy[(j + b) * NI + i + a]) return false; } return true; };
@@ -587,7 +730,7 @@ function gridRoom(B, room, o = {}) {
     },
     // a tripod work lamp of the Project's, its cable along the floor
     worklamp(i, j, ry = 0) { T.put(i, j, ry, (kk) => { for (let n = 0; n < 3; n++) { const a = n * 2.094; kk.add(cyl(0.02, 0.02, 1.7, 4), MAT.steel(), Math.sin(a) * 0.22, 0.8, Math.cos(a) * 0.22, 0, { rx: Math.cos(a) * 0.14, rz: -Math.sin(a) * 0.14 }); } kk.add(rbox(0.3, 0.22, 0.2, 0.03), MAT.flat('#d8b030', 0.6), 0, 1.68, 0.05); kk.add(plane(0.24, 0.16), MAT.glow('#fff2c8', '#ffd890', 2.4), 0, 1.68, 0.16); kk.add(rbox(0.04, 0.02, 1.6, 0.005), MAT.flat('#1a1a1a', 0.9), 0.1, 0.01, 0.9); }, 0.3, 1.8); lamps.push({ x: X(i), y: Y(i, j) + 2.0, z: Z(j), c: '#fff0d0' }); },
-    // the Project's scaffold of poles and planks (a frame w × d, h tall)
+    // the Project's scaffold of poles and planks (a frame w Ã— d, h tall)
     scaffold(i, j, ry, w = 2.4, d = 1.2, h = 3.0) {
       T.at(i, j, ry, (kk) => {
         for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) kk.add(cyl(0.05, 0.05, h, 6), MAT.wood('pale'), a * w / 2, h / 2, b * d / 2);
@@ -659,7 +802,9 @@ function gridRoom(B, room, o = {}) {
     const s = R.spawn, si = Math.floor((s.x - B.cx) / CELL + NI / 2), sj = Math.floor((s.z - B.cz) / CELL + NJ / 2), main = reach(G, si, sj);
     T.main = main;
     // (tests: the cells he can walk to, and whether a spot is free; tests/rooms161-temple.mjs)
-    R.t161 = { NI, NJ, main, H: H.map((r) => r.slice()), cell: (a, b) => ({ ...W(a + 0.5, b + 0.5), y: H[b][a] * LAYER }), free: (x, z, y) => free(x, z, y) };
+    R.t161 = { NI, NJ, main, H: H.map((r) => r.slice()), cell: (a, b) => ({ ...W(a + 0.5, b + 0.5), y: H[b][a] * LAYER }), free: (x, z, y) => free(x, z, y),
+      // (the corners cut on the diagonal: [i, j, sx, sz, the floor's height]; FIXES-1712c)
+      cham: [...cham.keys()].filter((n) => cham[n] > 0).map((n) => { const g = chamGeo(n % NI, (n / NI) | 0); return [n % NI, (n / NI) | 0, g.sx, g.sz, g.nh]; }) };
     const free = (x, z, y) => { for (const c of physics.near(x, z)) if (c.enabled && c.top > y + 0.45 && (c.bottom ?? -Infinity) < y + 1.5 && physics._inside(c, x, z, 0.35)) return false; return true; };
     R.saneSpot = (at) => {
       if (!at || !Number.isFinite(at.x)) return null;
@@ -709,7 +854,7 @@ function buildUpper(scene, physics) {
     x.fillStyle = '#d8c8a8'; x.fillRect(0, 0, w, h);
     for (let i = 0; i < 500; i++) { x.fillStyle = `rgba(120,90,60,${(i % 6) * 0.02})`; x.fillRect((i * 97) % w, (i * 61) % h, 6, 3); }
     x.strokeStyle = '#6a4a3a'; x.lineWidth = 8; x.strokeRect(60, 60, 260, 180); x.strokeRect(320, 120, 120, 120);
-    x.fillStyle = '#6a4a3a'; x.font = 'bold 30px serif'; x.fillText('TEMPLE OF BÙ', 120, 40);
+    x.fillStyle = '#6a4a3a'; x.font = 'bold 30px serif'; x.fillText('TEMPLE OF BÃ™', 120, 40);
     x.setLineDash([12, 10]); x.strokeStyle = '#b8402a'; x.lineWidth = 6; x.beginPath(); x.moveTo(90, 220); x.lineTo(180, 150); x.lineTo(280, 200); x.lineTo(380, 180); x.stroke(); x.setLineDash([]);
     x.fillStyle = '#b8402a'; x.beginPath(); x.arc(380, 180, 12, 0, 7); x.fill();
     x.fillStyle = '#6a4a3a'; x.font = 'bold 40px serif'; x.fillText('?', 400, 300);
@@ -717,7 +862,7 @@ function buildUpper(scene, physics) {
   const chalk = MAT.map(canvasTex(512, 256, (x, w, h) => {
     x.fillStyle = '#2a3430'; x.fillRect(0, 0, w, h); x.strokeStyle = '#8a6a4a'; x.lineWidth = 12; x.strokeRect(0, 0, w, h);
     x.fillStyle = 'rgba(240,240,230,0.85)'; x.font = 'bold 34px sans-serif'; x.fillText('CORE STORE', 24, 50);
-    x.font = '22px sans-serif'; for (let i = 0; i < 6; i++) x.fillText(`BOX ${12 + i * 3}   ${40 + i * 15} m   ${['✓', '✓', '✓', '–', '✓', '?'][i]}`, 30, 90 + i * 26);
+    x.font = '22px sans-serif'; for (let i = 0; i < 6; i++) x.fillText(`BOX ${12 + i * 3}   ${40 + i * 15} m   ${['âœ“', 'âœ“', 'âœ“', 'â€“', 'âœ“', '?'][i]}`, 30, 90 + i * 26);
   }), 0.95);
   const wx = X(51) + 0.04;
   k.add(plane(2.6, 1.6), map, wx, Y(51.5, 4) + 2.3, Z(4.2), Math.PI / 2);

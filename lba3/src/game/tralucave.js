@@ -433,3 +433,5 @@ export function traluCaveExit(to) {
   const c = Math.cos(PD.ry), s = Math.sin(PD.ry), lx = 0.95, lz = PLATEAU_STAIR.lz;   // (on the steps' axis)
   return { x: PD.x + c * lx + s * lz, z: PD.z - s * lx + c * lz, a: Math.atan2(c, -s) };
 }
+// (ROOMS-161g: the cave at LBA2's size, rooms161g.js, is drawn with this room's rock and pieces)
+export { rockFace, flags, spikes, eggs, wholeEgg, globePost, candleStand, boulder, rk, fbm, vn2, hash2, blockM, capM, waterM, rustM, caveRock, caveFloor };

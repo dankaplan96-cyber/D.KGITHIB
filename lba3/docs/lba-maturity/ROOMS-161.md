@@ -156,7 +156,7 @@ Pictures are in `captures/rooms-161/temple/` (RTX 4060, High, 1920×1080, the pl
 - The tops and the faces where a low wall meets a higher one are real geometry, built with the room. They show only while their cell is cut. Shadows are cut the same way, so walls taken away cast none.
 - The room is one solid: the floors and the masonry between the halls form one surface, with no dark holes between them.
 - **The thick masses (the independent review, 17.12).** The plan fills the space between the halls with solid masonry several cells deep. It was drawn as wide bright tan plateaus that filled every frame. Now only the ring of cells next to a floor is drawn as a wall with its cap. Everything further in is dark unlit rubble rock, 0.35 m under the caps round it, so the caps stand proud of it. It fades to black over its first six cells (about 5 m) from the halls. The halls read as lit rooms in the dark, as in LBA2's interiors, and the overviews read as a plan.
-- **Diagonal walls.** Where a wall steps diagonally across the 0.87 m grid (a stair of corners, each with floor on two sides), each corner is cut on the diagonal: a 45-degree face with its cap, plinth and (where tall) frieze, and a floor triangle. These runs read as straight walls, not saw teeth. Steps of the floor itself that run diagonally (the stairs) keep their steps.
+- **Diagonal walls.** Where a wall steps diagonally across the 0.87 m grid (a stair of corners, each with floor on two sides), each corner is cut on the diagonal: a 45-degree face with its cap, plinth and (where tall) frieze, and a floor triangle. These runs read as straight walls, not saw teeth. Since FIXES-1712c the stairs' side walls run straight too: along a flight their tops and cut heights slope with the steps (see the fixes below).
 - Code: the cutaway block in `temple161.js` (`R.cutU`; `R.cutU.uT161.value.z = 0` turns it off).
 
 **The finishing (16.12).** Every wall has a stone cap course on top and a plinth course at its foot on the faces the camera sees. Tall runs carry a frieze of arches over a cap moulding, with a niche every few metres (some with an urn). The outer corners have quoins. Since the review of 17.12, pilasters stand every few metres between the niches, and the floors' step edges have a stone kerb. The dust patches, which read as smudges, are gone.
@@ -173,7 +173,7 @@ Pictures are in `captures/rooms-161/temple/` (RTX 4060, High, 1920×1080, the pl
 - **Twelve years later:** the tours are long shut. There are TOURS CLOSED and RIDE CLOSED boards, and the ride's rails have rusted. Brass posts and ropes run along the drops. The old spike plates are marked red and white, and half of them are boarded over. BU-70's work lamps stand on cables along the way from the park door to the stair down. There is a scaffold at the stair, a BU-70 DIG board, a second scaffold in the inner hall, and crates under a tarp by Vera's table. The halls off the way are still choked with fallen stone, or staked with survey flags.
 - **Like the plan:** pass. Its layout follows S10's grid: the halls, the ride's trench and the steps between floors.
 - **Doors, stuck spots, camera:** pass. Every door works both ways, and the test reaches spots spread over the whole floor. The foreground cut lowers the inner walls between him and the camera.
-  - Weak: where he stands beside a big mass, half the frame can be dark rock (the steel doors' spot downstairs). That is the LBA2 look the review asked for, but the frame is darker than the town rooms'.
+  - Weak: where he stands beside a big mass, part of the frame is rock. Since FIXES-1712c that rock is drawn as fallen stone (lit near the halls, fading to black), not a flat dark band, but the frame is still darker than the town rooms'.
   - Weak: Twinsen shows as the see-through ghost when he is behind a wall that is not on his cut side.
   - Weak: the overview is still dark away from where he stands (the lights follow him).
 
@@ -183,7 +183,7 @@ Pictures are in `captures/rooms-161/temple/` (RTX 4060, High, 1920×1080, the pl
 - **Like the plan:** pass. The great hall, the south passage, the west walk, the ball-trap ring and the court follow S11.
 - **Twelve years later:** shut since LBA2, it is reached again only by BU-70's cut. The Project's work lamps run from the cut to the relief that Ilka and Dallan study, then on toward the steel doors and the court. There is a KEEP TO THE LAMPS board, a scaffold and tarped crates by the cut, and rusted rails. The far halls are still choked or only staked, and the trap plates are marked.
 - **Doors, stuck spots, camera:** pass, every door in both directions: the dig, the maze, the stair up, the steel doors.
-  - Weak: the steel doors' passage is dark even with its new lamp.
+  - The steel doors' passage has two Esmer crystal lanterns on each post since FIXES-1712c (it was dark even with its first lamp).
 
 ### The ship hall (S12): `bu_ship`
 - **Size:** pass. 55.5 × 55.5 m (LBA2 55.5).
@@ -285,3 +285,27 @@ courtyard and secret room build exactly as before; the other rooms only exist in
 - **Courtyard:** the bath door signs are about 25 % larger.
 - **Not done:** nellhouse, the practice room and the tent (they're in builder files not on this branch), the library's
   officeDoor (late chapter, skipped) and `rooms161d.js` (not on this branch).
+
+## The Temple of Bù: fixes after the reviews (17.12, FIXES-1712c)
+
+Before | after pictures, RTX 4060, High, 1920×1080, play camera: `captures/rooms-161/fixes-1712c/temple-<n>.jpg`.
+Under `?rooms161=old` nothing here is built (the new temple rooms only exist in the new set).
+
+- **Stairs' side walls (temple-1, temple-2).** A flight that runs diagonally on screen showed the grid's steps as a
+  saw-tooth along both sides. Now the walls along a flight (three or more one-layer steps in a row, up to four cells
+  out on each side) have sloped tops: each edge between two cells takes the mean of their heights, so the cap runs as
+  a straight stringer with the steps. Peaks and troughs stay flat, so piers and landings keep their own tops. The cut
+  heights of the foreground cutaway slope the same way (the shader reads a slope per cell), so a cut wall beside a
+  flight is a straight sloped band too.
+- **The rock beside the halls (temple-3, temple-4).** The dark unlit rubble was a flat dark band that could fill half
+  the frame. Now it is our own rock texture (broken slate and sandstone blocks in grit, lit on their upper edges),
+  bright at the rim next to a hall and fading to black over about 5 m, with a few fallen blocks and rubble heaps near
+  the halls. The halls still read as the lit rooms.
+- **The steel doors (temple-3, temple-4).** Each post carries two small Esmer crystal lanterns, one on each face, with
+  a cold glow and a lamp each side of the passage. This applies to both sides (downstairs and the ship hall).
+- **45° corners (temple-5).** Where a wall is cut on the diagonal, the walk collider was still the whole square cell, so
+  Twinsen was held about 0.4 m off the floor triangle. Now the cell's floor triangle is walkable and a rotated box
+  covers only the wall's half along the 45° face (only the ship hall has such corners: four cells, all checked: floor
+  free, wall solid). In the "before" picture Twinsen was put straight on that spot: the old build has no floor there
+  and he drops into the void below; in play the square box kept him off.
+- Short tests: `tests/module-parse.mjs` PASS (698 files); `tests/rooms161-temple.mjs` VERDICT PASS, 19 passed, 0 failed.

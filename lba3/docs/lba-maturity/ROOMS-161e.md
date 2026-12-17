@@ -124,3 +124,34 @@ floor, then `?rooms161=old` gives the old room). `ROOMS=a,b` runs only those roo
   rule: 0.33 m from the wall at any cell), the exit to the entrance hall (DP1) and R.entries.schoolfoyer.
 - Weak: the rock heaps by the classroom stair and the hall dais are the old stretched spheres ("eggs"), larger now; the
   pit and the classroom are dimmer than the study hall; the pit is a big closed-off area S27 does not have.
+## Fixes (17.12)
+
+Pictures: captures/rooms-161/fixes-1712b/<room>-<n>.jpg, before | after from the same spot (RTX 4060, High, 1920x1080,
+play camera). `?rooms161=old` still gives the old rooms; doors, the board, givers and people work as before (tests/rooms161e.mjs).
+- schoolfoyer: the hall is 18.0 x 18.0 m (was 15.6 deep; the owner's rule of 17.12, each side 90-100 % of LBA2's): the
+  dais, the raised floor, its stair and the board keep their distance from the back wall, the basin, benches and plant
+  theirs from the south wall; the way in is still 4.4 m. The long shadow over the west half was the 7.5 m west wall's,
+  cast by the island's sun from the north-west: the room takes the sun from overhead (R.indoor.sunDir).
+- school: the egg-shaped heaps are broken stone now (angular faceted stones in courses, scree only where open); the
+  classroom has four wall lanterns and a light over its desks; the closed pit is the School's storage yard twelve years
+  on: tarped deliveries, spare desks with benches on them, slates on a pallet, a handcart, crates, barrels, sacks,
+  planks, the old boulders broken into a heap, four lantern posts and two lights. The sun from overhead, so the 9.5 m
+  walls no longer shade the classroom and yard.
+- tavern: four wall lanterns and a light along the gallery's back and west walls, the sun from overhead.
+- Left: the tavern's and the foyer's hanging lamps still hang from cords that end under the open roof.
+
+## Fixes after review 2 (17.12)
+Pictures: captures/rooms-161/fixes-1712d/<room>-<n>.jpg, before | after from the same spot (RTX 4060, High, 1920x1080,
+play camera). `?rooms161=old` still gives the old rooms; doors, the board, givers, people and the old saves work as before.
+- schoolfoyer: the four orbs on cords from nothing are globe lamps on iron wall brackets (plate, arm, brace, scroll),
+  two on the west wall by the raised floor and two on the back wall.
+- tavern: the eight red shades on cords from nothing are red-shaded table lamps on the tables, upstairs and down. Two
+  iron wall lanterns flank the cellar door.
+- school, the ridge between the walkway and the pit: its face is the walls' own stone with a cap course along the top
+  where it still stands. The heaps where it fell are its dressed blocks and broken shards, the walls' stone in three
+  greys, smaller (at most 0.6 m), with a few fallen stones on the walkway's edge. The yard's heap is the same stone.
+- school, the empty south third by the door: a pupils' reading corner. Twelve years on the School has more young pupils
+  than the classroom's benches. A rug, a stone lectern, two benches with books left on them, a low bookcase with a
+  candle, the School's banner (the star in a ring) on an iron stand and a brazier with glowing coals. It keeps clear of
+  the door, the stair's foot, the givers' way and the old saves' spots.
+- No pendant in either file hangs from nothing now.
