@@ -385,7 +385,8 @@
     if (G.room && !G.room.outdoor) {
       const e = G.room.exits.find((x) => x.room === id) || G.room.exits.find((x) => !x.room);
       if (!e) return { r: 'no exit' };
-      P.through(e.x, e.z, opts); if (P.here() === id) return { r: 'entered' };
+      let t = P.through(e.x, e.z, opts); if (P.here() === id) return { r: 'entered' };
+      if (t.r === 'state:dialog') { P.settle(); P.through(e.x, e.z, opts); if (P.here() === id) return { r: 'entered' }; }   // (a remark as he comes in — the epilogue's at home — stopped the walk: once more, after it)
     }
     // (the nearest of the room's doors here: SPACEPORT-2, Citadel's terminal has two, the footbridge's and the deck's gate)
     const d = G.story.doors().filter((x) => x.room === id && (x.region || 'citadel') === P.here()).sort((p, q) => Math.hypot(p.x - hero().pos.x, p.z - hero().pos.z) - Math.hypot(q.x - hero().pos.x, q.z - hero().pos.z))[0];
