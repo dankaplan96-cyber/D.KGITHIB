@@ -25,6 +25,7 @@ jobs:
       - name: Build the pilot zip
         working-directory: lba3
         run: |
+          command -v ffmpeg || (sudo apt-get update -q && sudo apt-get install -y -q ffmpeg)   # (ITCH-SIZE: music and voices re-encoded for itch's 500 MB limit)
           npm i --no-save --prefix tools rollup@4
           node tools/he-bundle.mjs
           node tools/itch-build.mjs "$GITHUB_WORKSPACE/awakening-itch.zip"
