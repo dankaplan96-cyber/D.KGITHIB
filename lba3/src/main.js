@@ -50,6 +50,11 @@ const FREEPLAY1712 = typeof location === 'undefined' || !/[?&]freeplay1712=old\b
 // TALKAIR-1712 (the owner: talking to someone in the middle of a jump froze Twinsen in the air for the whole talk): a
 // press in the air is kept and acted on as he lands (within a second; out of reach by then, nothing). On the hop-pack as before
 const TALKAIR1712 = typeof location === 'undefined' || !/[?&]talkair1712=old\b/.test(location.search);
+// (ROOMWARM-1712, the owner 17.12: "entering rooms the people stand oddly, then start what they do": the world is frozen through
+//  a door's fade, so the room's people took up their work, seat or round only once the picture was back. Now, behind the
+//  black, the people of the new scene get 0.6 s of their life first (their rounds and their bodies), so the room is seen
+//  already going on. ?roomwarm1712=old: as before)
+const ROOMWARM1712 = typeof location === 'undefined' || !/[?&]roomwarm1712=old\b/.test(location.search);
 const PAUSEHUSH = typeof location === 'undefined' || !/[?&]pausehush=old\b/.test(location.search);   // (PAUSE-HUSH: in setState)
 import { ShadowCull, cellFor, MIN_PX } from './engine/shadowcull.js';
 import { DrawBatch, warmLayers, runFor, LOOK613 } from './engine/drawbatch.js';
@@ -1273,7 +1278,7 @@ class Game {
       T.called = true;
       if (T.failed) { T.card?.hide(); T.card = null; }   // (stays where he was)
       else {
-        T.mid(); this.warmScene(T);
+        T.mid(); this.warmPeople(); this.warmScene(T);
         // PERF-SUBMIT: the settle frames below for every scene change, not only after a shader hold. Without a hold (a
         // place visited before: nothing left to compile) the new scene's first frame — its static shadow cache, its
         // geometry's first draw — came in the fade's first visible frames: the swap happens inside a catch-up step
@@ -1298,6 +1303,16 @@ class Game {
   // its program, ~70–130 ms of main-thread time on SwiftShader's CPU even when nothing is left to compile: on the
   // user's laptop the transition stalls (up to 200 ms) at every door. A state already warmed, with no program made
   // since (anything new compiled anywhere starts it over), needs nothing.
+  // (ROOMWARM-1712: the new scene's people, a little ahead, under the black: their rounds and their bodies; nobody further than
+  //  any scene reaches from where Twinsen lands. Nothing of the story's own runs here)
+  warmPeople(sec = 0.6) {
+    if (!ROOMWARM1712 || this.state !== 'play') return;
+    const h = this.hero.pos, near = this.npcs.filter((n) => n.present && n.pos && (n.pos.x - h.x) ** 2 + (n.pos.z - h.z) ** 2 < 4900);
+    if (!near.length) return;
+    const dt = 1 / 30, R = this.story?.interiors?.rounds;
+    try { for (let t = 0; t < sec && this.state === 'play'; t += dt) { if (this.room && !this.room.outdoor) R?.update(dt); for (const n of near) n.update(dt); } }
+    catch (e) { console.warn('warmPeople', e); }
+  }
   warmScene(T) {
     const R = this.renderer.renderer;
     // AUTO-QUALITY: the governor's commit knobs (shadow filter, lamps, shadows on/off) take effect here, behind the black:

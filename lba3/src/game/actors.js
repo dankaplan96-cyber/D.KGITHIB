@@ -154,7 +154,10 @@ export function contactRadius(char, scale = 1) {
 // PINCH-1212: Hero.keepApart, never held inside a brick by a person (?pinch1212=old: as before)
 const PINCH1212 = typeof location === 'undefined' || !/[?&]pinch1212=old\b/.test(location.search);
 export const NOSE613 = typeof location === 'undefined' || !/[?&]nose613=old\b/.test(location.search);
-const RACE_REACH = { bee: 0.38 };
+// (TRUNK-1712, the owner 17.12: "Baldino's nose goes through Twinsen": a Grobo's trunk reaches out in front of the body as a
+//  Mosquibee's straw does — Twinsen keeps out of it, walking and in a talk. ?trunk1712=old: the straw only, as before)
+const TRUNK1712 = typeof location === 'undefined' || !/[?&]trunk1712=old\b/.test(location.search);
+const RACE_REACH = TRUNK1712 ? { bee: 0.38, grobo: 0.3 } : { bee: 0.38 };
 const FRONT_A0 = Math.cos(0.9), FRONT_A1 = Math.cos(0.35);
 export function frontReach(n, x, z) {
   if (!NOSE613) return 0;
