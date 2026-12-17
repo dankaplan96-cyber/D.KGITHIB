@@ -282,7 +282,7 @@ export class Life165 extends ChapterBase {
         if (f.l165_token && !f.l165_slot) { f.l165_slot = true; g.audio.play('clunk'); save(); return this.read(['l165_ladder_slot', 'l165_ladder_jam']); }
         return this.read([f.l165_slot ? 'l165_ladder_jammed' : 'l165_ladder']);
       // ---- Citadel
-      case 'model': { const k = this.ck(); return this.look([k === 'well' ? 'l165_model_dry' : k === 'project' ? 'l165_model_hot' : k === 'home' ? 'l165_model_home' : 'l165_model']); }
+      case 'model': { const k = this.town(); return this.look([k === 'dry' ? 'l165_model_dry' : k === 'hot' ? 'l165_model_hot' : k === 'home' ? 'l165_model_home' : 'l165_model']); }   // (the town's water as its people have it: citizens.js)
       case 'cork': return this.look(['l165_cork', this.ck() === 'home' ? 'l165_cork_home' : 'l165_cork_gap']);
       case 'rolls': f.l165_roll = true; save(); return this.read(['l165_rolls', 'l165_rolls_pump']);
       case 'pitch': {
