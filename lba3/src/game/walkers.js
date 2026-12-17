@@ -78,6 +78,15 @@ const PROF_Z0 = -1.2, PROF_DZ = 0.01, PROF_N = 280;   // (the profile's bins alo
 // ?sharebench=old: as before
 const SPOTS = [[0, 0], [0.6, 0], [-0.6, 0], [0, 0.5], [0.6, 0.5], [-0.6, 0.5], [1.1, 0], [-1.1, 0], [1.1, 0.5], [-1.1, 0.5], [1.6, 0], [-1.6, 0], [1.6, 0.5], [-1.6, 0.5]];   // (along the bench, further out: m from the slot)
 const SHARE = (() => { try { return new URLSearchParams(globalThis.location?.search || '').get('sharebench') !== 'old'; } catch { return true; } })();
+// SITCHECK-1712 (the owner's photo in the terminal, 17.12: "fixed several times and still people sit in the air"): one rule
+// for every round, whatever moved the furniture: a stop's seat is sat on only when something solid stands at the seat's
+// height under it (a chair's, a bench's, a stool's collider); with nothing there he stands by it instead. ?sitcheck1712=old
+// SLOWMO-1712 (the owner, 17.12: "sometimes people walk in slow motion"): the walk's cycle follows the pace (GAIT-CADENCE),
+// so a resident asked for a third of its pace — the last metre to its stop, someone in its way — crept with a slow-motion
+// stride. Now a person walks or stands: under half its pace it stops and waits (and after 3 s goes round at 0.7 of it),
+// otherwise at least 0.7 of it; its last steps to a stop keep 0.7. ?slowmo1712=old: as before
+const SLOWMO = (() => { try { return new URLSearchParams(globalThis.location?.search || '').get('slowmo1712') !== 'old'; } catch { return true; } })();
+const SITCHECK = (() => { try { return new URLSearchParams(globalThis.location?.search || '').get('sitcheck1712') !== 'old'; } catch { return true; } })();
 // GAVE-512 (tests/solidnpc.mjs's shared bench, FIX-TESTS 5.12: Brix stood by his lane-top bench for good). A stop it
 // could not get to once (no route, or none in time: arrivedElsewhere) was had where it stood, and the stand-in, without
 // its bench, door or pair, took the stop's place in the round for the rest of the session: Brix never sat on that bench
@@ -463,7 +472,7 @@ export class Resident extends NPC {
     this.gestT = 1 + this.rnd() * 2;
     if (!stageOk(s, this.W.stage)) this.tmr = Math.min(this.tmr, 0.5 + this.rnd() * 3);   // (it walked here before the town changed: no point staying)
     if (s.pair) { this.st = 'pairwait'; this.waitT = 0; this.W.pair(s.pair).ready.add(this.def.id); this.note('wait for ' + s.pair); return; }
-    if (s.seat && this.canSit() && !this.benchTaken(s.seat) && !far && this.roomToSit(s)) { this.sitDown(s, instant); return; }
+    if (s.seat && this.canSit() && !this.benchTaken(s.seat) && !far && this.roomToSit(s) && this.seatThere(s)) { this.sitDown(s, instant); return; }
     if (s.door) { this.st = 'knock'; this.tmr = instant ? 0.2 : 0.9; this.angle = this.targetAngle = s.a; this.kGo = instant ? 0 : undefined; this.kIn = 1.1; return; }
     this.st = 'dwell';
     if (s.seat) this.targetAngle = s.seat.a;   // (one who cannot sit stands by the bench, looking where a sitter would)
@@ -547,6 +556,19 @@ export class Resident extends NPC {
     this.sit = { from: { x: this.pos.x, z: this.pos.z }, to: { x: to.x, z: to.z }, t: 0, dur: 0.8, a: s.a != null ? s.a : null, ya: this.pos.y, yb: y0, y: this.pos.y, down: false };
   }
   // SHAREBENCH-512: nobody where its place on the seat is, nor near the slide there from where it stands
+  // (SITCHECK-1712: a collider under the seat's middle whose top is at the seat's height or above it, and whose bottom is
+  //  below it: the chair, the bench, the stool. The floor, a rug or nothing at all: no seat, he stands by it)
+  seatThere(s) {
+    if (!SITCHECK) return true;
+    const P = this.game.physics, sp = s.seat.spec || BENCH_RED, x = s.seat.x, z = s.seat.z;
+    const y0 = P.groundAt(x, z, this.groundHint(x, z)), sy = y0 + (sp.seatY ?? 0.5);
+    for (const c of P.near(x, z)) {
+      if (!c.enabled || !P._inside(c, x, z, 0.12)) continue;
+      if (c.top >= sy - 0.15 && c.bottom <= sy - 0.05) return true;
+    }
+    if (!this._noSeat) { this._noSeat = true; this.note('no seat under ' + (s.id || 'stop')); }
+    return false;
+  }
   roomToSit(s) {
     if (!SHARE) return true;
     const p = this.seatPose(s);
@@ -1208,7 +1230,11 @@ export class Resident extends NPC {
       V.x += (vx - V.x) * k; V.z += (vz - V.z) * k;
     }
     let sp = held ? 0 : this.speed * slow * (last ? clamp(d / 1.2, 0.35, 1) : 1);
-    if (blocked) { this.waitT += dt; if (this.waitT > 3) sp = Math.max(sp, this.speed * 0.45); }   // (it eases round after a while)
+    if (SLOWMO && !held) {   // (SLOWMO-1712: walk or stand, never creep)
+      const f = slow * (last ? clamp(d / 0.6, 0.7, 1) : 1);
+      if (f < 0.5) { sp = 0; blocked = true; } else sp = this.speed * Math.max(f, 0.7);
+    }
+    if (blocked) { this.waitT += dt; if (this.waitT > 3) sp = Math.max(sp, this.speed * (SLOWMO ? 0.7 : 0.45)); }   // (it eases round after a while)
     else this.waitT = Math.max(0, this.waitT - dt);
     this.vel += (sp - this.vel) * Math.min(1, dt * 4);
     // ------------------------------------------------ move by the game's own collision rules
