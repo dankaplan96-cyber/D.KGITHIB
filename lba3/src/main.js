@@ -54,7 +54,7 @@ const TALKAIR1712 = typeof location === 'undefined' || !/[?&]talkair1712=old\b/.
 //  a door's fade, so the room's people took up their work, seat or round only once the picture was back. Now, behind the
 //  black, the people of the new scene get 0.6 s of their life first (their rounds and their bodies), so the room is seen
 //  already going on. ?roomwarm1712=old: as before)
-const ROOMWARM1712 = typeof location === 'undefined' || !/[?&]roomwarm1712=old\b/.test(location.search);   // (off for now, ?roomwarm1712=new: with SLOWMO-1712 it left the terminal's queue people not answering a talk, tests/interior-life.mjs)
+const ROOMWARM1712 = typeof location === 'undefined' || !/[?&]roomwarm1712=old\b/.test(location.search);   // (on: the residents-only settle; ?roomwarm1712=old as before)
 const PAUSEHUSH = typeof location === 'undefined' || !/[?&]pausehush=old\b/.test(location.search);   // (PAUSE-HUSH: in setState)
 import { ShadowCull, cellFor, MIN_PX } from './engine/shadowcull.js';
 import { DrawBatch, warmLayers, runFor, LOOK613 } from './engine/drawbatch.js';
