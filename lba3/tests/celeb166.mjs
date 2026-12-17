@@ -38,7 +38,7 @@ async function boot(old) {
     // (pass 2: the lava runs laid, none on a route; the region's own sun)
     const lavaOnRoute = C.LAVA.runs.filter((r) => r.route < 2).length;
     return { room: G.room?.id, on: C.CELEB166, chapter: G.story.cur?.key, plinth: +(gy(2.2, 3.9) - gy(2.2, 6.2)).toFixed(2), step: +(gy(px, pz + 1.93) - plaza).toFixed(2), slab: +(gy(px, pz) - plaza).toFixed(2),
-      lava: C.LAVA.runs.length, lavaMesh: !!R.group.getObjectByName('c166-lava'), lavaOnRoute, sunDir: R.env.sunDir || null };
+      lava: C.LAVA.runs.length, lavaMesh: !!R.group.getObjectByName('c166-lava'), lavaOnRoute, sunDir: R.env.sunDir || null, under: !!R.terrain.visY?.u166 };
   });
   return { browser, page, ev, st };
 }
@@ -67,12 +67,13 @@ if (ONLY !== 'old') {
   const { browser, ev, st } = await boot(false);
   check('new: the island loads at its landing; CELEB-166 on; the figure on its plinth; the portal on its dais, two steps up', st.room === 'isle_celebration' && st.on === true && st.plinth > 0.2 && st.slab > 0.4 && st.step > 0.15, st);
   check('new (pass 2): lava runs laid on the volcanic faces, none within 2 m of a route; the island\'s own sun (from the south side)', st.lava >= 3 && st.lavaMesh && st.lavaOnRoute === 0 && st.sunDir?.[2] > 0, { lava: st.lava, mesh: st.lavaMesh, onRoute: st.lavaOnRoute, sunDir: st.sunDir });
+  check('new (underside, 17.12): the rocky foot drawn round the island (tests/edges168.mjs checks its heights)', st.under, { under: st.under });
   await walk(ev, 'new');
   await browser.close();
 }
 if (ONLY !== 'new') {
   const { browser, ev, st } = await boot(true);
-  check('?celeb166=old: the island as it was (switch off, no dais before the portal, no lava, the regions\' sun)', st.room === 'isle_celebration' && st.on === false && st.slab < 0.3 && st.lava === 0 && !st.lavaMesh && !st.sunDir, st);
+  check('?celeb166=old: the island as it was (switch off, no dais before the portal, no lava, the regions\' sun)', st.room === 'isle_celebration' && st.on === false && st.slab < 0.3 && st.lava === 0 && !st.lavaMesh && !st.sunDir && !st.under, st);
   await walk(ev, 'old');
   await browser.close();
 }
