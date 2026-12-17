@@ -32,6 +32,10 @@ import { isleVisY, isleLook } from './edges168.js';   // (EDGES-168: the isles' 
 // top with no way up: from the top he could drop onto the bridge or the honey islet and never walk back to the shuttle.
 // A flight of dressed steps on from the bridge's line up the bank to the top. ?mosq812=old: as before
 const MOSQ812 = typeof location === 'undefined' || !/[?&]mosq812=old\b/.test(location.search);
+// DOORSTAIR-1712: a door's flight of steps (doorStair) gives each step a collider over its own tread (and 12 cm under the
+// next one up, no seam), not one from the landing out: the stacked bricks let a jump from the side land on a low one at
+// the flight's edge and ratchet up through them in place (stairback613, BUILD-169's Mosquibee flights); ?doorstair1712=old
+const DOORSTAIR1712 = typeof location === 'undefined' || !/[?&]doorstair1712=old\b/.test(location.search);
 const MOSQSTEPS = MOSQ812 && typeof location !== 'undefined' && /[?&]mosqlift=old\b/.test(location.search);   // (MOSQLIFT-812: the honey lift, lifts69.js, replaces the steps; ?mosqlift=old brings the steps back)
 import { PLACE325, GOODS_REACH, GOODS_GAP, ALONE, NEAR, wallNear, footClear, sdOf, outline, isWall, isFace } from './place325.js';   // (PLACE-325: goods against a wall or with goods)
 import { rockGeometry, treeGeometry } from './vegetation.js';
@@ -2036,6 +2040,7 @@ function buildIsland0(scene, physics, name, L, at) {
       let gl = Infinity; for (let v = va; v <= vb + 1e-6; v += 0.13) gl = Math.min(gl, low(v, ua, ua + w));
       const bot = Math.min(gl, top) - 0.3, d = vb - va + 0.02, [mx, mz] = at((va + vb + 0.02) / 2, ua + w / 2);
       B.add(bbox(tx ? d : w, top - bot, tx ? w : d, 0.02, 1.8), stoneM, mx, (top + bot) / 2, mz);
+      if (DOORSTAIR1712) vc = Math.max(vc, va - 0.12);
       const [cx, cz] = at((vc + vb) / 2, (ul + u1) / 2), cl = vb - vc, cw = u1 - ul;
       col({ type: 'box', x: cx, z: cz, hw: (tx ? cl : cw) / 2, hd: (tx ? cw : cl) / 2, top, stair: true });
     };

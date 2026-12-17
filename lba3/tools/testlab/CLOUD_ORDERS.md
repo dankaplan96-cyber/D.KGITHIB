@@ -2708,3 +2708,13 @@ The owner (17.12, a photo of the stair up the Zeelich lift terrace, chapter 3): 
 - Record two short clips or 3 frames each: one with `?stairflicker1712=old` and one with the default.
 - Push to `local/stairflicker-1712` with a note here. Say if any line still flickers, and where.
 Also look at STAIRS-1712 (296245f99, his feet on stair treads) on any stair you pass.
+
+## BUILD-169 Mosquibee flights: their open sides (small, after ORDER-163b)
+`tests/stairback613.mjs` failed on your two new flights down from the HONEY cells (BUILD-169, `zislands.js` doorStair). A running jump from the side landed on a low step at the flight's edge. Twinsen then rose 0.7–1.9 m in place through the stacked step bricks.
+- The cloud fixed most of it in DOORSTAIR-1712 (`?doorstair1712=old`). Each step's brick now covers its own tread, plus 12 cm under the next step up. The side jumps at steps 8–14 now reach nothing.
+- The front is unchanged, up and down, walking and Athletic. Knartas's ledge flights are unchanged too.
+- Left: from the side at step 6 of each flight, a jump still lands 1.46–1.47 m up. The limit is 1.45, and a jump onto a plain ledge reaches only about 1.35–1.40.
+  - Each flight stands proud of the hillside there.
+  - A low side wall (cheek) along each open side, or the bank built up beside the lower steps, would close it the way a real stair is built.
+- Your choice which. Keep the door, the treads and the front as they are.
+- Run `ONLY=isle_mosquibee OLD=0 node tests/stairback613.mjs`. Push to `local/build-169b` with a note here and a picture of each flight from the side.
