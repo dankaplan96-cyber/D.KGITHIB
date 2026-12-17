@@ -696,3 +696,322 @@ export function house161Rounds(rounds, floors) {
   for (const r of rounds) if (r.room === 'house') r.stops = r.stops.map((s) => (s.z != null && s.z > 3.5 ? { ...s, z: +(s.z + SH).toFixed(2) } : s));
   floors.house = { x0: HX0, x1: HX1, z0: HZ0, z1: HZ1, y: 0 };
 }
+
+// ================================================================ Tralü's cave (LBA2 S2), 55.6 × 44.3 m
+// REF-160's plan_2 (plan metres, x east, z south): the beast's hall north-west, raised (its floor 1.8 m up) with the five
+// rocks and the brood's shells, a flight down out of its south-east corner; Raph's cell south-west behind bars with the
+// jail gate; the jailers' post east of the cell; a corridor east past barrels to the fork; a walled pocket north of it
+// (S2's way to the raph gate) with its spikes; the gate niche at the top with the barred gate and its old switch; a
+// long hall down the east side; the fork's hall south; the spring pool in its south-west pocket; the way out south-east
+// (S2's door to S45, ours the plateau's door). S2's doors to S19 and S20 are not ours (no such caves): bare rock.
+// Built in the plan's own metres: a builder whose frame is the plan's corner (framed below), the room's centre (its
+// regions.js origin, TRALUCAVE_AT) in the middle of the plan's box.
+// Twelve years on: the shells are all broken (Tralü's brood hatched and gone, all but the one whole egg); the jail gate
+// hangs open on one hinge, Raph's guitar case still leans in his cell by his flattened straw; the jailers' post is a
+// store (a lantern, rope, a crate someone hides things in); a painted arrow on a post at the fork shows the way out,
+// put up since the plateau's door opened; the iron is rust and the jailers' paving worn through to the rock.
+export const CAVE161 = (() => {
+  const OX = 28.1, OZ = 23.15, TY = 1.8, H = 5.4;
+  const R = (x0, z0, x1, z1, y = 0) => ({ x0, z0, x1, z1, y });
+  const floors = { A: R(0.3, 6.2, 19.8, 25.0, TY), ST: R(14.2, 25.0, 19.0, 28.6, 0.9), B: R(0.3, 28.6, 12.3, 38.8), W: R(12.3, 28.6, 26.0, 35.2), D: R(26.0, 26.0, 46.0, 33.0),
+    F: R(35.2, 9.0, 42.6, 26.0), H: R(40.0, 3.0, 46.0, 9.0), G: R(46.0, 1.0, 55.9, 33.0), I: R(26.0, 33.0, 46.0, 38.6), K: R(26.0, 38.6, 33.4, 45.3), J: R(39.0, 38.6, 46.0, 45.3) };
+  // rock between two floors, cut low so it never hides him on the far one (its top dark): mass top in metres
+  const masses = { AB: { ...R(0.3, 25.0, 14.2, 28.6), top: 2.0 }, SE: { ...R(19.0, 25.0, 26.0, 28.6), top: 2.0 }, FG: { ...R(42.6, 9.0, 46.0, 26.0), top: 0.9 }, KJ: { ...R(33.4, 38.6, 39.0, 45.3), top: 0.9 } };
+  const L = (px, pz) => ({ x: +(px - OX).toFixed(3), z: +(pz - OZ).toFixed(3) });
+  return { OX, OZ, TY, H, floors, masses, L, door: { x: 43.5, z: 45.3, w: 1.7 }, gateX: 43.0,
+    spots: { cave: { ...L(16.2, 20.6), y: TY } } };   // (story/temple613.js: the hollow of shell dust, room frame)
+})();
+
+// a builder drawing in another frame of the same room (its kit's batches, its group, its physics)
+function framed(B, dx, dz, name) {
+  const S = Object.create(B);
+  const sub = new THREE.Group(); sub.name = name; sub.position.set(dx, 0, dz); B.group.add(sub);
+  S.cx = B.cx + dx; S.cz = B.cz + dz; S.group = sub;
+  S.k = new Kit(B.group); S.k.buckets = B.k.buckets; S.k.stack = [new THREE.Matrix4().makeTranslation(dx, 0, dz)];
+  return S;
+}
+
+export function buildTraluCave161(scene, physics) {
+  const C = CAVE161, { OX, OZ, TY, H } = C, FL = C.floors, MS = C.masses, T = 0.7;
+  const B0 = new RoomBuilder(scene, physics, 'tralucave', TRALUCAVE_AT.x, TRALUCAVE_AT.z);
+  const R = B0.room, B = framed(B0, -OX, -OZ, 'tralucave161'), k = B.k;
+  R.view = 12.5; R.follow = 0.65; R.music = 'cave';
+  R.indoor = { sunDir: [0.42, 0.78, 0.46], sun: 0.6, hemi: 0.85 };
+  const block = blockM(), cap = capM(), crock = caveRock(), cfloor = caveFloor(), rail = rustM();
+  R.bounds = Object.values(FL).map((r) => ({ x0: B.cx + r.x0, x1: B.cx + r.x1, z0: B.cz + r.z0, z1: B.cz + r.z1 }));
+  const box = (x0, y0, z0, x1, y1, z1, m = crock) => k.add(new THREE.BoxGeometry(x1 - x0, y1 - y0, z1 - z0), m, (x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2);
+  const grid = (x0, z0, x1, z1, y, step = 0.75) => { const g = new THREE.PlaneGeometry(x1 - x0, z1 - z0, Math.max(1, Math.round((x1 - x0) / step)), Math.max(1, Math.round((z1 - z0) / step))); g.rotateX(-Math.PI / 2); k.add(g, cfloor, (x0 + x1) / 2, y, (z0 + z1) / 2); };
+  const strip = (x0, z0, x1, z1, top, extra = {}) => B.col((x0 + x1) / 2, (z0 + z1) / 2, (x1 - x0) / 2, (z1 - z0) / 2, top, { noStand: true, ...extra });
+
+  // ---- the floors: the rock floor (its section under it, seen past the near rims), the floor to stand on
+  for (const [id, r] of Object.entries(FL)) {
+    if (id === 'ST') continue;
+    grid(r.x0, r.z0, r.x1, r.z1, r.y);
+    box(r.x0, -0.8, r.z0, r.x1, r.y - 0.02, r.z1);
+    if (r.y > 0) B.col((r.x0 + r.x1) / 2, (r.z0 + r.z1) / 2, (r.x1 - r.x0) / 2, (r.z1 - r.z0) / 2, r.y);
+    else B.col((r.x0 + r.x1) / 2, (r.z0 + r.z1) / 2, (r.x1 - r.x0) / 2, (r.z1 - r.z0) / 2, 0, { seeThrough: true, bottom: -1 });
+  }
+  // the jailers' paving, worn through in places (flagstones in ragged patches)
+  for (const [x, z, w, d, sd, y] of [[9.5, 21.6, 3.0, 1.6, 1, TY], [6.4, 33.6, 4.0, 3.0, 2, 0], [18.6, 31.4, 4.6, 2.2, 3, 0], [31.0, 29.6, 3.6, 1.8, 4, 0], [43.0, 42.4, 2.2, 2.4, 5, 0], [50.6, 28.4, 1.8, 2.6, 6, 0], [50.2, 20.4, 1.7, 3.2, 7, 0], [51.2, 11.0, 1.8, 3.0, 8, 0], [38.6, 35.8, 3.0, 1.6, 9, 0]]) k.add(flags(x, z, w, d, y, sd), cfloor);
+
+  // ---- the flight down out of the hall's south-east corner, cut between two masses of rock
+  { const ST = FL.ST, N = 6, run = (ST.z1 - ST.z0) / N, rise = TY / N;
+    for (let i = 0; i < N; i++) {
+      const top = rise * (N - i), z = ST.z0 + (i + 0.5) * run;
+      k.add(rbox(ST.x1 - ST.x0, top - 0.02, run + 0.02, 0.02), stepMat(block), (ST.x0 + ST.x1) / 2, (top - 0.02) / 2, z);
+      k.add(rbox(ST.x1 - ST.x0 + 0.04, 0.05, run + 0.04, 0.01), stepMat(cap), (ST.x0 + ST.x1) / 2, top - 0.025, z);
+      B.col((ST.x0 + ST.x1) / 2, z, (ST.x1 - ST.x0) / 2, run / 2 + 0.12, top, { stair: true });
+    } }
+
+  // ---- the faceted rock (tralucave.js's: rockFace, the courses of rock masses), the walls' lights baked below
+  const wallOut = (seed, y0, near = () => 1) => (s, y) => {
+    let d = 0.1 + 0.42 * fbm(s * 0.42, y * 0.62, seed) + 0.16 * (vn2(s * 0.16, y * 1.9, seed + 3) - 0.5);
+    d += 0.8 * smoothstep(H * 0.5, H + 0.3, y) * fbm(s * 0.27, 3.1, seed + 5);
+    if (y < y0 + 1.7) d = Math.min(d, 0.34);
+    return Math.max(0.04, d * near(s, y));
+  };
+  const crest = (seed) => (s) => -0.2 + 0.85 * fbm(s * 0.33, 7.7, seed);
+  const face = (o) => { const [f, l] = rockFace({ ds: 0.6, dy: 0.55, lip: 0.55, ...o }); k.add(f, crock); if (l) k.add(l, cfloor); };
+  const masses = (s0, s1, y0, y1, seed, to, keep = () => true, left = false) => {
+    const tiers = Math.max(1, Math.round((y1 - y0) / 1.75)), band = (y1 - y0) / tiers;
+    for (let t = 0; t < tiers; t++) {
+      const top = t === tiers - 1, foot = t === 0;
+      for (let s = s0 + (t % 2 ? 0.7 : 0.2) + hash2(t, seed, 1) * 0.5, i = 0; s < s1 - 0.2; s += 1.15 + hash2(i, t, seed) * 0.9, i++) {
+        const h = (n) => hash2(i * 7 + n, t * 13, seed);
+        const sx = 0.62 + h(1) * 0.5, sy = band * (0.42 + h(2) * 0.2) * (top ? 1.25 : 1), sz = 0.42 + h(3) * 0.3;
+        const reach = (foot ? 0.34 : top ? 0.85 : 0.6) * (0.75 + h(4) * 0.25), y = y0 + t * band * 0.94 - (t ? 0.25 : 0.02);
+        if (!keep(s, y, sx * 1.25, y + sy * 1.5)) continue;
+        const [x, , z] = to(s, y, reach - sz * 1.22);
+        k.add(rk(Math.floor(h(5) * 40)), crock, x, y, z, (h(6) - 0.5) * 0.8 + (left ? Math.PI / 2 : 0), { sx, sy, sz });
+      }
+    }
+  };
+  const G0 = C.gateX, gw = 1.8, gh = 2.7;
+  const gateFlat = (s, y) => smoothstep(0, 0.8, Math.max(Math.abs(s - G0) - (gw + 0.9) / 2, y - (gh + 0.55)));
+  const noGate = (s, y, r) => Math.abs(s - G0) - r > (gw + 0.9) / 2 + 0.1 || y > gh + 0.6;
+  // the tall far walls: [kind, at, s0, s1, floor y, seed, top (H unless lower), keep]
+  // back: a wall north of its floor along x at z = at; left: west of its floor along z at x = at
+  const FAR = [
+    ['back', 6.2, 0.3 - T, 19.8 + T, TY, 11], ['back', 26.0, 25.7, 35.2 + 0.4, 0, 13], ['back', 9.0, 35.2 - 0.3, 40.0 + 0.4, 0, 15], ['back', 3.0, 40.0 - 0.3, 46.0 + 0.4, 0, 17, H, gateFlat, noGate], ['back', 1.0, 46.0 - 0.3, 55.9 + T, 0, 19],
+    ['left', 0.3, 6.2 - T, 25.0 + 0.1, TY, 31], ['left', 0.3, 25.0, 28.6, 0, 33, H], ['left', 0.3, 28.6 - 0.1, 38.8 + T, 0, 35], ['left', 35.2, 9.0 - 0.3, 26.0 + 0.4, 0, 37], ['left', 40.0, 3.0 - 0.3, 9.0 + 0.4, 0, 39], ['left', 46.0, 1.0 - 0.3, 3.0 + 0.4, 0, 41],
+    // the fork's west wall steps down toward the jailers' post (north of it: a tall wall there hid him by the post)
+    ['left', 26.0, 35.2, 37.0, 0, 43, 1.3], ['left', 26.0, 37.0, 38.8, 0, 44, 2.5], ['left', 26.0, 38.8, 40.8, 0, 45, 3.9], ['left', 26.0, 40.8, 45.3 + T, 0, 46, H],
+  ];
+  for (const [kind, at, s0, s1, y0, seed, top = H, near, keep] of FAR) {
+    const back = kind === 'back', to = back ? (s, y, d) => [s, y, at + d] : (s, y, d) => [at + d, y, s];
+    face({ s0, s1, y0: y0 - 0.05, y1: top, out: wallOut(seed, y0, near), top: crest(seed), to, facing: back ? [0, 1] : [1, 0], seed });
+    if (back) box(s0, -0.8, at - T, s1, top - 0.25, at); else box(at - T, -0.8, s0, at, top - 0.25, s1);
+    masses(s0, s1, y0 - 0.05, top, seed + 50, to, keep, !back);
+    // its foot: he stops at the rock (a brick 0.3 m out of the wall)
+    const s0f = Math.max(s0, -1e9), s1f = s1;
+    if (back) strip(s0f, at - T, s1f, at + 0.3, y0 + top); else strip(at - T, s0f, at + 0.3, s1f, y0 + top);
+  }
+  // the hall's east edge over the drop: a rock cliff from the section up to its low rim
+  { const at = FL.A.x1 + T, ledge = (seed) => (s, y) => (0.07 + 0.34 * fbm(s * 0.7, y * 0.9, seed)) * (1 - 0.86 * smoothstep(TY - 0.4, TY, y));
+    const [f] = rockFace({ s0: FL.A.z0 - T, s1: FL.A.z1, y0: -0.8, y1: TY, ds: 0.5, dy: 0.45, lip: 0, out: ledge(61), to: (s, y, d) => [at + d, y, s], facing: [1, 0], seed: 61 }); k.add(f, crock);
+    box(FL.A.x1, -0.8, FL.A.z0 - T, at, TY - 0.02, FL.A.z1); }
+
+  // ---- the masses between the floors: a body, an uneven dark top with stones on it, rock faces on their seen sides
+  const ledgeOut = (top, seed) => (s, y) => (0.07 + 0.3 * fbm(s * 0.7, y * 0.9, seed)) * (1 - 0.86 * smoothstep(top - 0.5, top, y));
+  let ms = 70;
+  for (const m of Object.values(MS)) {
+    ms += 7;
+    box(m.x0, -0.8, m.z0, m.x1, m.top - 0.04, m.z1);
+    const nx = Math.max(2, Math.round((m.x1 - m.x0) / 0.6)), nz = Math.max(2, Math.round((m.z1 - m.z0) / 0.6));
+    const g = new THREE.PlaneGeometry(m.x1 - m.x0, m.z1 - m.z0, nx, nz).toNonIndexed(); g.rotateX(-Math.PI / 2);
+    const p = g.attributes.position.array;
+    for (let i = 0; i < p.length; i += 3) { const x = p[i] + (m.x0 + m.x1) / 2, z = p[i + 2] + (m.z0 + m.z1) / 2, e = Math.min(x - m.x0, m.x1 - x, z - m.z0, m.z1 - z); p[i + 1] = e < 0.05 ? -0.03 : (fbm(x * 0.8, z * 0.8, ms) - 0.35) * 0.3 * smoothstep(0, 0.6, e); }
+    g.computeVertexNormals(); k.add(g, cfloor, (m.x0 + m.x1) / 2, m.top, (m.z0 + m.z1) / 2);   // (the floor's rock, baked dark: the strata texture laid flat read as wood grain)
+    for (let i = 0, n = Math.round((m.x1 - m.x0) * (m.z1 - m.z0) / 2.2); i < n; i++) {
+      const x = m.x0 + 0.35 + hash2(i, 1, ms) * (m.x1 - m.x0 - 0.7), z = m.z0 + 0.35 + hash2(i, 2, ms) * (m.z1 - m.z0 - 0.7), s = 0.25 + hash2(i, 3, ms) ** 2 * 0.55;
+      k.add(rk(Math.floor(hash2(i, 4, ms) * 30), true), crock, x, m.top - 0.08, z, hash2(i, 5, ms) * 6, { sx: s * (1 + hash2(i, 6, ms)), sy: s * 0.7, sz: s });
+    }
+    const y0 = m.z1 > 45 ? -0.8 : 0;   // (the pocket's mass: its south side over the cut-away's edge)
+    face({ s0: m.x0, s1: m.x1, y0, y1: m.top, ds: 0.5, dy: 0.45, lip: 0, out: ledgeOut(m.top, ms), to: (s, y, d) => [s, y, m.z1 + d], facing: [0, 1], seed: ms });
+    face({ s0: m.z0, s1: m.z1, y0: m === MS.SE ? -0.8 : 0, y1: m.top, ds: 0.5, dy: 0.45, lip: 0, out: ledgeOut(m.top, ms + 1), to: (s, y, d) => [m.x1 + d, y, s], facing: [1, 0], seed: ms + 1 });
+    B.col((m.x0 + m.x1) / 2, (m.z0 + m.z1) / 2, (m.x1 - m.x0) / 2 + 0.35, (m.z1 - m.z0) / 2 + 0.35, m.top + 0.4, { noStand: true });
+  }
+  // the hall's south edge over the masses and the flight: a rusted rail
+  k.at(0, TY, 0, 0, () => railing(k, [[0.7, FL.A.z1 - 0.12], [FL.ST.x0 - 0.1, FL.A.z1 - 0.12]], { h: 0.95, mat: rail, step: 0.42 }));
+
+  // ---- the near rims: low rock with stones along them (the cut-away's edge); the way out in the south one
+  const D0 = C.door;
+  const rimS = (z, x0, x1, y, gaps = []) => {
+    let a = x0;
+    for (const [g0, g1] of [...gaps, [x1, x1]]) {
+      if (g0 - a > 0.02) {
+        box(a, y - 0.8, z, g0, y + 0.5, z + T, cfloor); strip(a, z, g0, z + T, y + 1.2);
+        for (let x = a + 0.35, i = 0; x < g0 - 0.2; x += 0.9 + hash2(i, z, 77) * 0.7, i++) k.add(rk(i, true), crock, x, y + 0.05, z + T * 0.45, hash2(i + 50, z, 77) * 6, { sx: 0.45 + hash2(i + 9, z, 77) * 0.3, sy: 0.3 + hash2(i + 19, z, 77) * 0.25, sz: T * 0.62 });
+      }
+      a = g1;
+    }
+  };
+  const rimE = (x, z0, z1, y) => {
+    box(x, y - 0.8, z0, x + T, y + 0.5, z1, cfloor); strip(x, z0, x + T, z1, y + 1.2);
+    for (let z = z0 + 0.35, i = 0; z < z1 - 0.2; z += 0.9 + hash2(i + 3, x, 77) * 0.7, i++) k.add(rk(i + 7, true), crock, x + T * 0.45, y + 0.05, z, hash2(i + 60, x, 77) * 6, { sx: T * 0.62, sy: 0.3 + hash2(i + 29, x, 77) * 0.25, sz: 0.45 + hash2(i + 39, x, 77) * 0.3 });
+  };
+  rimE(FL.A.x1, FL.A.z0 - T, FL.A.z1, TY);
+  rimS(FL.B.z1, FL.B.x0 - T, FL.B.x1 + T, 0); rimE(FL.B.x1, FL.W.z1, FL.B.z1 + T, 0);
+  rimS(FL.W.z1, FL.W.x0 + T, FL.W.x1, 0);
+  rimS(FL.K.z1, FL.K.x0, FL.K.x1, 0);
+  rimS(FL.J.z1, FL.J.x0, FL.J.x1 + T, 0, [[D0.x - D0.w / 2, D0.x + D0.w / 2]]);
+  rimE(FL.J.x1, FL.I.z0, FL.J.z1, 0);
+  rimS(FL.G.z1, FL.G.x0 + T, FL.G.x1 + T, 0); rimE(FL.G.x1, FL.G.z0 - T, FL.G.z1, 0);
+  // the way out: a worn sill through the rim, rough jambs, the day's light on it (baked)
+  box(D0.x - D0.w / 2, -0.06, D0.z, D0.x + D0.w / 2, 0, D0.z + T + 0.9, cap);
+  for (const [x, sd] of [[D0.x - D0.w / 2 - 0.25, 5], [D0.x + D0.w / 2 + 0.25, 9]]) k.add(rk(sd), crock, x, 0, D0.z + 0.35, sd, { sx: 0.42, sy: 0.9, sz: 0.42 });
+  R.exits.push({ ...B.world(D0.x, D0.z - 0.45), r: 0.8, to: 'tralucave-out' });
+  R.spawn = { ...B.world(D0.x, D0.z - 1.7), a: Math.PI };
+
+  // ---------------------------------------------------------------- what is in it
+  // the beast's hall: the five rocks, the brood's shells (and the one whole egg), spikes, globe posts by the flight
+  for (const [x, z, s] of [[4.0, 10.2, 2.0], [14.6, 9.6, 1.8], [12.3, 17.3, 2.2], [3.6, 20.4, 1.7], [6.4, 22.6, 1.5]]) B.put(x, z, x, (kk) => boulder(kk, s), { y: TY });
+  for (const [x, z, n] of [[1.6, 9.0, 5], [8.6, 8.0, 4], [17.4, 12.6, 4], [9.0, 15.6, 3], [2.0, 15.0, 4], [17.0, 7.6, 3]]) B.put(x, z, x, (kk) => eggs(kk, n), { y: TY });
+  for (const [x, z, s] of [[7.2, 12.2, 1.0], [11.4, 7.2, 0.9], [1.4, 12.2, 1.1], [18.8, 18.0, 0.9], [8.2, 19.4, 1.0], [11.6, 23.4, 0.8]]) B.put(x, z, 0, (kk) => spikes(kk, 5, s), { y: TY });
+  const EGG = [5.6, 7.4];
+  B.put(EGG[0], EGG[1], 0, (kk) => wholeEgg(kk), { y: TY });
+  for (const x of [FL.ST.x0 - 0.45, FL.ST.x1 + 0.4]) B.put(x, FL.A.z1 - 0.6, 0, (kk) => globePost(kk), { y: TY });
+
+  // Raph's cell: the bars and the jail gate, open on one hinge; his straw, his plate and cup, his guitar case
+  { const x = FL.B.x1, g0 = 30.0, g1 = 31.6, z0 = FL.B.z0 + 0.25, z1 = FL.W.z1;
+    k.add(rbox(0.4, 0.22, z1 - z0, 0.03), block, x, 0.11, (z0 + z1) / 2);
+    for (const [a, b] of [[z0, g0 - 0.2], [g1 + 0.2, z1]]) {
+      for (let z = a + 0.1; z < b; z += 0.19) k.add(cyl(0.024, 0.024, 2.4, 6), rail, x, 1.42, z);
+      for (const y of [0.9, 2.55]) k.add(rbox(0.05, 0.06, b - a, 0.01), rail, x, y, (a + b) / 2);
+      B.col(x, (a + b) / 2, 0.14, (b - a) / 2, 2.6, { seeThrough: true, noStand: true });
+    }
+    for (const z of [g0 - 0.2, g1 + 0.2, z1 - 0.1]) { k.add(rbox(0.36, 2.75, 0.36, 0.04), block, x, 1.375, z); k.add(rbox(0.44, 0.1, 0.44, 0.03), cap, x, 2.8, z); B.col(x, z, 0.2, 0.2, 2.9, { noStand: true }); }
+    // the leaf, swung into the cell and hanging askew off its lower hinge
+    k.at(x - 0.1, 0, g0, -1.9, () => {
+      for (let i = 0; i < 7; i++) k.add(cyl(0.022, 0.022, 2.3, 6), rail, 0, 1.25 - i * 0.03, 0.15 + i * 0.2, 0, { rx: 0.04 });
+      for (const y of [0.45, 1.3, 2.3]) k.add(rbox(0.05, 0.06, 1.36, 0.01), rail, 0, y - (y > 2 ? 0.17 : 0), 0.75, 0, { rx: 0.1 });
+    });
+    B.col(x - 0.81, g0 - 0.24, 0.12, 0.7, 2.4, { rot: -1.9, seeThrough: true, noStand: true });
+    // the gate's opener on the post's other side: a rusted lever in a box (no longer worked)
+    B.put(x + 0.42, 33.4, Math.PI / 2, (kk) => { kk.add(rbox(0.36, 0.5, 0.22, 0.03), rail, 0, 1.1, 0); kk.add(cyl(0.03, 0.03, 0.55, 6), MAT.iron(), 0.05, 1.45, 0.05, 0, { rz: 0.5 }); kk.add(sphere(0.06, 8, 6), MAT.paint('#7a2a1e', 0.6), 0.19, 1.67, 0.05); kk.add(rbox(0.1, 0.85, 0.1, 0.02), rail, 0, 0.42, 0); return { hw: 0.2, hd: 0.14, top: 1.4 }; }); }
+  B.put(7.4, 29.55, 0, (kk) => { kk.add(rbox(1.9, 0.12, 0.95, 0.04), MAT.paint('#b89a5a', 0.95), 0, 0.06, 0); for (let i = 0; i < 9; i++) kk.add(rbox(0.5, 0.03, 0.04, 0.01), MAT.paint('#c8aa66', 0.95), -0.8 + hash2(i, 1, 5) * 1.6, 0.13, -0.4 + hash2(i, 2, 5) * 0.8, hash2(i, 3, 5) * 3); kk.add(cyl(0.13, 0.13, 0.8, 10), MAT.paint('#5a6a8a', 0.9), -0.55, 0.23, 0, 0, { rx: Math.PI / 2, rz: Math.PI / 2 }); return { hw: 0.95, hd: 0.48, top: 0.3 }; });
+  plate(k, 8.9, 0.01, 30.5, 0, '#9a9a94', 0.11, false); jar(k, 9.3, 0.01, 30.4, 'crock', '#8a8a86', 0.6);
+  B.put(10.6, 29.3, 0, (kk) => candleStand(kk));
+  for (const [x, z, s] of [[1.4, 37.4, 0.9], [10.8, 37.6, 0.8]]) B.put(x, z, 0, (kk) => spikes(kk, 5, s));
+  for (const [x, z, s] of [[0.95, 32.4, 0.9], [0.95, 35.6, 0.7], [5.0, 38.2, 0.6]]) B.put(x, z, x, (kk) => boulder(kk, s));
+  const caseG = new THREE.Group(); caseG.name = 'raph case'; B.group.add(caseG);
+  const CASE = [3.2, FL.B.z0 + 0.55];
+  { const ck = new Kit(caseG);
+    ck.at(CASE[0], 0, CASE[1], 0, () => {
+      const lm = MAT.paint('#4a2c1c', 0.7), br = MAT.brass();
+      ck.add(sphere(0.27, 12, 8), lm, 0, 0.32, 0, 0, { sx: 1, sy: 1.15, sz: 0.32, rx: -0.16 });
+      ck.add(sphere(0.2, 12, 8), lm, 0, 0.72, -0.06, 0, { sx: 1, sy: 1.1, sz: 0.36, rx: -0.16 });
+      ck.add(rbox(0.15, 0.48, 0.1, 0.03), lm, 0, 1.08, -0.12, 0, { rx: -0.16 });
+      for (const y of [0.3, 0.7]) ck.add(rbox(0.06, 0.04, 0.03, 0.01), br, 0.22, y, 0.08 - y * 0.16);
+    });
+    ck.flush(); }
+  const caseCol = B.ccol(CASE[0], CASE[1], 0.3, 1.3);
+
+  // the jailers' post: the table with plates and a bottle, a bench, barrels, candle stands, rope; the crate (a cache)
+  B.put(19.0, 31.4, 0, (kk) => { const r = table(kk, { w: 1.7, d: 0.85, pal: 'honey' }); plate(kk, -0.4, 0.78, 0); plate(kk, 0.35, 0.78, 0.05); jar(kk, 0, 0.78, -0.1, 'bottle', '#2f8a9a', 1.0); return r; });
+  B.put(19.0, 32.3, 0, (kk) => bench(kk, { w: 1.5, pal: 'honey' }));
+  for (const [x, z] of [[21.9, 29.3], [22.6, 29.25], [22.25, 29.9]]) B.put(x, z, x, (kk) => barrel(kk, { pal: 'honey' }));
+  for (const [x, z] of [[15.9, 29.3], [24.6, 34.5]]) B.put(x, z, 0, (kk) => candleStand(kk));
+  B.put(14.9, 34.6, 0, (kk) => { for (let i = 0; i < 4; i++) kk.add(torus(0.22 - i * 0.012, 0.03, 6, 18), MAT.paint('#a8875a', 0.95), 0, 0.03 + i * 0.05, 0, i * 0.4, { rx: Math.PI / 2 }); return { r: 0.26, top: 0.25 }; });
+  const CR = [24.7, 29.4];
+  B.put(CR[0], CR[1], 0.3, (kk) => { kk.add(rbox(0.75, 0.6, 0.6, 0.02), MAT.paint('#7a5a36', 0.8), 0, 0.3, 0); kk.add(cyl(0.2, 0.2, 0.12, 14, true), MAT.paint('#b89a6a', 0.9), 0, 0.66, 0); kk.add(rbox(0.12, 0.2, 0.12, 0.02), MAT.glow('#ffe0a0', '#ffb040', 0.9), 0.2, 0.7, 0.15); return { hw: 0.38, hd: 0.3, top: 0.75 }; });
+
+  // the corridor: S2's barrels (one by the wall, the blocking stack by the fork, its last barrel burst), spikes
+  B.put(27.6, 27.0, 0, (kk) => barrel(kk, { pal: 'honey' }));
+  for (const [x, z] of [[28.2, 31.9], [28.9, 32.0], [28.55, 32.55], [29.6, 32.3]]) B.put(x, z, x, (kk) => barrel(kk, { pal: 'honey' }));
+  B.put(30.5, 32.1, 0.6, (kk) => { for (let i = 0; i < 7; i++) kk.add(rbox(0.09, 0.025, 0.7, 0.01), MAT.wood('honey'), -0.3 + i * 0.1, 0.02, (i % 3 - 1) * 0.08, (i - 3) * 0.12); kk.add(torus(0.3, 0.02, 4, 16), MAT.iron(), 0.05, 0.03, 0.05, 0, { rx: Math.PI / 2 }); return { r: 0.4, top: 0.1 }; });
+  for (const [x, z, s] of [[31.6, 27.1, 1.0], [33.8, 32.2, 0.9], [44.6, 27.2, 1.0]]) B.put(x, z, 0, (kk) => spikes(kk, 6, s));
+  B.put(34.6, 26.9, 0, (kk) => globePost(kk));
+  B.put(30.0, 26.75, 1, (kk) => boulder(kk, 0.8));
+  // the walled pocket (S2's way to the raph gate): its field of spikes, a clutch of shells
+  for (const [x, z, s] of [[36.4, 11.2, 1.0], [41.6, 12.0, 0.9], [39.0, 14.4, 1.1], [36.4, 16.6, 0.9], [41.8, 17.4, 1.0], [36.2, 21.6, 1.0], [41.8, 22.4, 0.9], [39.4, 20.0, 0.7]]) B.put(x, z, 0, (kk) => spikes(kk, 6, s));
+  B.put(37.0, 9.9, 1, (kk) => eggs(kk, 3));
+  // the gate niche: the barred gate in the rock (shut), its old switch, a globe post
+  { const z = FL.H.z0, gx = G0;
+    k.add(rbox(gw + 0.9, gh + 0.5, 0.5, 0.05), block, gx, (gh + 0.5) / 2, z + 0.2);
+    k.add(rbox(gw, gh - gw / 2, 0.06, 0.01), MAT.flat('#141618', 0.9), gx, (gh - gw / 2) / 2, z + 0.46);
+    k.add(new THREE.CircleGeometry(gw / 2, 16, 0, Math.PI), MAT.flat('#141618', 0.9), gx, gh - gw / 2, z + 0.46);
+    k.add(new THREE.TorusGeometry(gw / 2 + 0.06, 0.1, 6, 16, Math.PI), cap, gx, gh - gw / 2, z + 0.5);
+    for (let i = 0; i < 7; i++) { const x = gx - gw / 2 + 0.15 + i * (gw - 0.3) / 6, h = gh - 0.15 - Math.max(0, Math.abs(x - gx) - 0.25) * 0.9; k.add(cyl(0.025, 0.025, h, 6), rail, x, h / 2, z + 0.52); }
+    for (const y of [0.5, 1.4]) k.add(rbox(gw - 0.1, 0.06, 0.04, 0.01), rail, gx, y, z + 0.52);
+    B.col(gx, z + 0.3, (gw + 0.9) / 2, 0.35, gh + 0.5, { noStand: true });
+    quiet613(R, 'tralu_gate', B.cx + gx, B.cz + z + 0.9, 0);
+    B.put(45.2, z + 0.7, 0, (kk) => { kk.add(rbox(0.45, 0.7, 0.3, 0.03), block, 0, 0.35, 0); kk.add(rbox(0.3, 0.3, 0.06, 0.02), rail, 0, 0.85, 0.12); kk.add(cyl(0.025, 0.025, 0.45, 6), MAT.iron(), 0.06, 0.95, 0.15, 0, { rz: -0.6 }); kk.add(sphere(0.05, 8, 6), MAT.paint('#7a2a1e', 0.6), 0.2, 1.13, 0.15); return { hw: 0.24, hd: 0.16, top: 1.15 }; });
+    B.put(40.7, z + 0.7, 0, (kk) => globePost(kk)); }
+  // the east hall: three columns of rock, spikes, globe posts
+  for (const [x, z, s] of [[50.2, 9.8, 1.0], [53.2, 19.0, 1.15], [48.8, 26.0, 0.9]]) {
+    k.add(rk(Math.floor(23 + x)), crock, x, 0, z, x, { sx: 0.95 * s, sy: 1.2 * s, sz: 0.9 * s }); k.add(rk(Math.floor(29 + z)), crock, x + 0.1, 1.0 * s, z - 0.05, z, { sx: 0.75 * s, sy: 1.0 * s, sz: 0.72 * s }); k.add(rk(Math.floor(31 + x + z)), crock, x - 0.05, 1.8 * s, z + 0.05, 1.3, { sx: 0.5 * s, sy: 0.7 * s, sz: 0.5 * s });
+    B.ccol(x, z, 0.95 * s, 2.4 * s, { noStand: true });
+  }
+  for (const [x, z, s] of [[48.0, 4.0, 1.0], [54.4, 6.4, 0.9], [47.6, 14.0, 1.0], [54.6, 13.0, 0.8], [51.0, 32.2, 0.9], [54.8, 26.0, 1.0]]) B.put(x, z, 0, (kk) => spikes(kk, 6, s));
+  for (const [x, z] of [[55.25, 1.75], [47.0, 32.3]]) B.put(x, z, 0, (kk) => globePost(kk));
+  // the fork's hall: the arrow on a post toward the way out (ours, put up since the plateau's door opened), spikes
+  B.put(40.6, 37.4, 0, (kk) => { kk.add(rbox(0.1, 1.7, 0.1, 0.02), MAT.wood('honey'), 0, 0.85, 0); kk.add(rbox(0.8, 0.26, 0.04, 0.02), MAT.wood('grey'), 0.22, 1.45, 0.07, 0, { rz: -0.05 });
+    kk.add(plane(0.66, 0.18), MAT.map(canvasTex(96, 28, (c, W2, H2) => { c.clearRect(0, 0, W2, H2); c.fillStyle = '#e9e2cc'; c.beginPath(); c.moveTo(8, 10); c.lineTo(66, 10); c.lineTo(66, 3); c.lineTo(90, 14); c.lineTo(66, 25); c.lineTo(66, 18); c.lineTo(8, 18); c.closePath(); c.fill(); }), 0.9, { transparent: true }), 0.24, 1.45, 0.095, 0, { rz: -0.05 }); return { r: 0.12, top: 1.7 }; });
+  for (const [x, z, s] of [[27.2, 34.4, 0.9], [44.8, 34.0, 0.8], [36.2, 38.0, 0.7]]) B.put(x, z, 0, (kk) => spikes(kk, 5, s));
+  // the spring pool in the south-west pocket, railed, globes on its kerb's corners
+  const PX0 = 27.4, PX1 = 31.8, PZ0 = 40.0, PZ1 = 43.8, kerb = 0.3;
+  for (const [x0, z0, x1, z1, up] of [[PX0 + 0.01, PZ0, PX1 - 0.01, PZ0 + 0.3, 0], [PX0 + 0.01, PZ1 - 0.3, PX1 - 0.01, PZ1, 0], [PX0, PZ0 + 0.01, PX0 + 0.3, PZ1 - 0.01, 0.006], [PX1 - 0.3, PZ0 + 0.01, PX1, PZ1 - 0.01, 0.006]]) k.add(rbox(x1 - x0, kerb + up, z1 - z0, 0.03), block, (x0 + x1) / 2, (kerb + up) / 2, (z0 + z1) / 2);
+  k.add(plane(PX1 - PX0 - 0.6, PZ1 - PZ0 - 0.6), waterM(), (PX0 + PX1) / 2, kerb - 0.08, (PZ0 + PZ1) / 2, 0, { rx: -Math.PI / 2 });
+  k.at(0, kerb, 0, 0, () => railing(k, [[PX0 + 0.15, PZ0 + 0.15], [PX1 - 0.15, PZ0 + 0.15], [PX1 - 0.15, PZ1 - 0.15], [PX0 + 0.15, PZ1 - 0.15], [PX0 + 0.15, PZ0 + 0.15]], { h: 0.9, mat: rail, step: 0.45 }));
+  B.col((PX0 + PX1) / 2, (PZ0 + PZ1) / 2, (PX1 - PX0) / 2, (PZ1 - PZ0) / 2, kerb + 1.0, { seeThrough: true, noStand: true });
+  for (const x of [PX0 + 0.15, PX1 - 0.15]) for (const z of [PZ0 + 0.15, PZ1 - 0.15]) k.at(x, kerb - 0.3, z, 0, () => globePost(k));
+  // the way in: boulders, a globe post by the door
+  B.put(40.0, 44.5, 0, (kk) => globePost(kk));
+  for (const [x, z, s] of [[45.4, 39.6, 0.8], [39.7, 39.6, 0.7], [45.5, 44.6, 0.6]]) B.put(x, z, x, (kk) => boulder(kk, s));
+  // rubble on the floors, off the paths (small enough to walk over)
+  for (let i = 0, n = 0; i < 900 && n < 150; i++) {
+    const x = 0.3 + hash2(i, 4, 91) * 55.6, z = 1.0 + hash2(i, 6, 91) * 44.3;
+    const r = Object.values(FL).find((q) => q !== FL.ST && x > q.x0 + 0.35 && x < q.x1 - 0.35 && z > q.z0 + 0.35 && z < q.z1 - 0.35); if (!r) continue;
+    const e = Math.min(x - r.x0, r.x1 - x, z - r.z0, r.z1 - z); if (e > 1.6 && hash2(i, 11, 91) < 0.75) continue;
+    const sz = 0.06 + hash2(i, 7, 91) ** 2 * (e < 1.6 ? 0.24 : 0.12);
+    k.add(rk(Math.floor(hash2(i, 8, 91) * 30), true), crock, x, r.y - 0.01, z, hash2(i, 9, 91) * 6, { sx: sz * (1 + hash2(i, 10, 91)), sy: sz * 0.75, sz }); n++;
+  }
+
+  R.cache = { case: { ...B.world(CASE[0], CASE[1] + 0.83) }, egg: { ...B.world(EGG[0], EGG[1]), y: TY }, crate: { ...B.world(CR[0], CR[1] + 0.95), at: B.world(CR[0], CR[1]) },
+    setCase(on) { caseG.visible = !!on; caseCol.enabled = !!on; } };
+  R.spots161 = C.spots;
+
+  // light: cold from the globes, warm at the post and in the cell, the day at the door
+  B.light('#bfe6ff', 4.5, 18, 9.0, TY + 3.0, 15.0); B.light('#ffd8a0', 4, 15, 15.0, 2.8, 31.5); B.light('#bfe6ff', 3.8, 14, 36.0, 3.0, 29.5); B.light('#bfe6ff', 4, 14, 38.9, 3.0, 16.0);
+  B.light('#bfe6ff', 4.2, 16, 50.5, 3.0, 8.0); B.light('#bfe6ff', 4.2, 16, 51.0, 3.0, 24.0); B.light('#bfe6ff', 4.5, 15, 30.5, 3.0, 39.5); B.light('#fff0d8', 3.5, 10, D0.x, 2.6, D0.z - 1.8);
+  B0.finish();
+
+  // the baked light (tralucave.js's CAVE-LOOK, on this plan): darker toward the walls' feet and up the vault, the floors
+  // in broad patches, pools of the globes' cold light, the warm post, the pool's glow, the day at the door; the masses'
+  // tops dark (thick rock, never a bright shelf)
+  const glow = [];
+  for (const [x, z, y] of [[FL.ST.x0 - 0.45, FL.A.z1 - 0.6, TY], [FL.ST.x1 + 0.4, FL.A.z1 - 0.6, TY], [34.6, 26.9, 0], [40.7, 3.7, 0], [55.25, 1.75, 0], [47.0, 32.3, 0], [40.0, 44.5, 0], [PX0, PZ0, 0], [PX1, PZ0, 0], [PX0, PZ1, 0], [PX1, PZ1, 0]]) glow.push([x, y + 1.24, z, 4.8, 1.8, [0.36, 0.74, 1.0]]);
+  for (const [x, z] of [[15.9, 29.3], [24.6, 34.5], [10.6, 29.3], [CR[0] + 0.2, CR[1] + 0.15]]) glow.push([x, 1.4, z, 2.8, 0.5, [1.0, 0.72, 0.4]]);
+  glow.push([D0.x, 1.0, D0.z + 0.4, 3.6, 0.5, [1.0, 0.93, 0.8]]);
+  const nG = glow.length, G = glow.flat(2);
+  // how far a floor point is from the rock (a 0.5 m grid of the plan, Chebyshev steps)
+  const NX = 114, NZ = 94, dist = new Float32Array(NX * NZ).fill(1e9), q = [];
+  const isFloor = (x, z) => Object.values(FL).some((r) => x > r.x0 && x < r.x1 && z > r.z0 && z < r.z1);
+  for (let j = 0; j < NZ; j++) for (let i = 0; i < NX; i++) if (!isFloor(i * 0.5 + 0.25, j * 0.5 + 0.25)) { dist[j * NX + i] = 0; q.push(j * NX + i); }
+  for (let h = 0; h < q.length; h++) { const c = q[h], i = c % NX, j = (c - i) / NX; for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) { const ii = i + di, jj = j + dj; if (ii < 0 || jj < 0 || ii >= NX || jj >= NZ) continue; const n = jj * NX + ii; if (dist[n] > dist[c] + 0.5) { dist[n] = dist[c] + 0.5; q.push(n); } } }
+  const edge = (x, z) => { const i = Math.min(NX - 1, Math.max(0, Math.floor(x / 0.5))), j = Math.min(NZ - 1, Math.max(0, Math.floor(z / 0.5))); return dist[j * NX + i]; };
+  const MV = Object.values(MS), pool = [PX0, PX1, PZ0, PZ1];
+  for (const o of B0.group.children) {
+    if (!o.isMesh || (o.material !== crock && o.material !== cfloor)) continue;
+    const Pa = o.geometry.attributes.position.array, Ca = o.geometry.attributes.color.array, onFloor = o.material !== crock;
+    for (let i = 0; i < Pa.length; i += 3) {
+      const x = Pa[i] + OX, y = Pa[i + 1], z = Pa[i + 2] + OZ, d = edge(x, z);
+      const up = x < FL.A.x1 + 1.0 && z < FL.A.z1 + 0.2 ? TY : 0;
+      let m;
+      const top = MV.find((M2) => x > M2.x0 - 0.15 && x < M2.x1 + 0.15 && z > M2.z0 - 0.15 && z < M2.z1 + 0.15 && y > M2.top - 0.35);
+      if (top) m = 0.42 * (0.85 + 0.3 * vn2(x * 0.5, z * 0.5, 9));
+      else if (onFloor && y < up + 0.2 && y > up - 0.2) m = (0.66 + 0.4 * smoothstep(0, 2.6, d)) * (0.87 + 0.34 * vn2(x * 0.24, z * 0.24, 3));
+      else m = (1.12 - 0.45 * smoothstep(up + 0.6, H + 0.6, y)) * (0.82 + 0.34 * vn2(x * 0.4 + z * 0.4, y * 0.55, 5)) * (0.78 + 0.22 * smoothstep(0, 1.2, y - up));
+      let r = m, g = m, b = m;
+      for (let qi = 0; qi < nG * 8; qi += 8) {
+        const dx = x - G[qi], dy = (y - G[qi + 1]) * 0.6, dz = z - G[qi + 2], d2 = dx * dx + dy * dy + dz * dz, RR = G[qi + 3];
+        if (d2 >= RR * RR) continue;
+        const f = (1 - Math.sqrt(d2) / RR) ** 1.5 * G[qi + 4]; r += G[qi + 5] * f; g += G[qi + 6] * f; b += G[qi + 7] * f;
+      }
+      if (y < 1.5) { const pd = Math.hypot(Math.max(pool[0] - x, 0, x - pool[1]), Math.max(pool[2] - z, 0, z - pool[3])); if (pd < 2.6) { const f = (1 - pd / 2.6) ** 1.5 * 1.3; r += 0.36 * f; g += 0.8 * f; b += 0.9 * f; } }
+      Ca[i] *= r; Ca[i + 1] *= g; Ca[i + 2] *= b;
+    }
+  }
+  return { tralucave: R };
+}

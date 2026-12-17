@@ -71,8 +71,35 @@ const HOUSE = { id: 'house', region: 'citadel', W: 23.0, D: 17.4,
   },
   old: [[1.2, 9.9], [0, 0], [-6.5, 10.0], [-9.0, 7.5], [3.0, 8.5]] };
 
+// Tralü's cave: its plan's metres (REF-160 plan_2, x east, z south; the room's centre at (28.1, 23.15) of it)
+const PC = ([x, z]) => [+(x - 28.1).toFixed(2), +(z - 23.15).toFixed(2)];
+const CAVE = { id: 'tralucave', region: 'citadel', W: 55.6, D: 44.3,
+  // from the way in: the fork's hall, round the pool, the jailers' post, into Raph's cell by its gate, up the flight into
+  // the beast's hall (its corners, the dust hollow), down again, the corridor, the walled pocket's spikes, the gate
+  // niche, the east hall end to end, back to the fork and the door
+  walk: [[43.5, 43.4], [43.0, 40.0], [40.0, 36.0], [30.0, 36.4], [26.7, 41.5], [29.6, 44.6], [32.6, 42.0], [24.0, 33.5], [13.6, 30.8], [10.0, 30.9], [2.0, 37.4], [6.0, 32.0],
+    [14.2, 30.8], [16.6, 29.6], [16.6, 23.6], [16.2, 20.6], [16.0, 14.0], [10.4, 11.4], [2.6, 7.2], [18.8, 7.2], [1.4, 23.8], [16.6, 23.6], [16.6, 29.6], [25.0, 30.0],
+    [30.4, 29.6], [39.0, 27.6], [39.0, 24.0], [38.0, 16.0], [38.0, 12.4], [41.0, 9.6], [43.0, 5.4], [45.4, 6.6], [50.0, 4.0], [55.2, 4.4], [53.0, 12.0], [49.0, 20.0], [54.0, 30.0],
+    [47.2, 30.0], [44.0, 29.6], [43.0, 36.0], [43.5, 43.4]].map(PC),
+  extra: () => {
+    const G = game, R = G.room, P0 = G.physics, o = {}, c = R.center, L = (p) => [+(p.x - c.x).toFixed(2), +(p.z - c.z).toFixed(2)];
+    const C = R.cache, clear = (p, y = 0) => !P0.blockedAt(p.x, p.z, y + 0.3, 0.25);
+    // the spots the story reads: Raph's case (by it, on the floor), the crate's front, the whole egg up in the hall
+    o.cache = !!C && G.onRoomFloor(R, C.case) && clear(C.case) && G.onRoomFloor(R, C.crate) && clear(C.crate) && Math.abs(C.egg.y - 1.8) < 0.01 && Math.abs(P0.groundAt(C.egg.x, C.egg.z, 4) - 1.8) < 0.05;
+    o.cacheAt = { case: L(C.case), crate: L(C.crate), egg: L(C.egg) };
+    // the dust hollow (story/temple613.js): on the hall's floor, 1.8 m up, clear
+    const h = R.spots161?.cave, hw = h && { x: c.x + h.x, z: c.z + h.z };
+    o.hollow = !!h && Math.abs(P0.groundAt(hw.x, hw.z, 4) - 1.8) < 0.05 && !P0.blockedAt(hw.x, hw.z, 2.1, 0.4);
+    // the case goes with Twinsen (wave4.js setCase) and comes back for an old save
+    C.setCase(false); const gone = !P0.blockedAt(c.x + 3.2 - 28.1, c.z + 29.15 - 23.15, 0.3, 0.1); C.setCase(true); o.caseGoes = gone;   // (the case's spot, plan (3.2, 29.15))
+    o.door = R.exits.length === 1 && R.exits[0].to === 'tralucave-out' && G.onRoomFloor(R, R.spawn) && clear(R.spawn);
+    return o;
+  },
+  // the old cave's spots (its frame: the door at the west, the terrace at the back left, the guard house back right)
+  old: [[-12.1, 7.2], [0, 0], [-8.4, -4.0], [8.0, -6.0], [7.5, 5.0]] };
+
 const ONLY = process.env.ROOMS ? new Set(process.env.ROOMS.split(',')) : null;
-const ROOMS = [HOUSE];
+const ROOMS = [HOUSE, CAVE];
 let r = await start('');
 check('house: a new game starts in the house with the opening\'s objective (the cupboard)', r.start.room === 'house' && r.start.state === 'play' && (r.start.shown || /cupboard|ball/i.test(r.start.obj)), r.start);
 check('house: the cupboard gives the magic ball', r.cupboard.ball, r.cupboard);
@@ -101,7 +128,7 @@ await browser.close();
 ({ browser, page } = await launch());
 r = await start('&rooms161=old');
 check('?rooms161=old: a new game starts in the house, the cupboard gives the ball', r.start.room === 'house' && r.cupboard.ball, r);
-const OLD = { house: [18.0, 15.0, 2] };
+const OLD = { house: [18.0, 15.0, 2], tralucave: [27.0, 21.0, 1] };
 for (const R of ROOMS) {
   if (ONLY && !ONLY.has(R.id)) continue;
   const q = await ev(([id, reg, via]) => { const e = RC.enter(id, reg, via); return { ...e, size: RC.size(), exits: game.room?.exits.length }; }, [R.id, R.region, R.via]);

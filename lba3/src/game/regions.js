@@ -23,7 +23,7 @@
 //   regions.summary()          which groups were built at startup, which later (and why), which are not built
 import { INTERIOR_BUILDERS } from './interiors.js';
 import { buildCellar161 } from './rooms161d.js';   // (ROOMS-161d: the cellar at LBA2's size; ?rooms161=old: interiors.js's)
-import { buildHouse161 } from './rooms161g.js';   // (ROOMS-161g: Twinsen's house at LBA2's size; ?rooms161=old: interiors.js's)
+import { buildHouse161, buildTraluCave161 } from './rooms161g.js';   // (ROOMS-161g: Twinsen's house at LBA2's size; ?rooms161=old: interiors.js's)
 import { buildZeelichSteps } from './zeelich.js';
 import { buildUnderground } from './underground.js';
 import { buildDesertSteps } from './desert.js';
@@ -175,7 +175,7 @@ function groupDefs() {
   add('nellhouse', ['nellhouse'], buildNellHouseRoom);   // (LBA-CITADEL-6: Paul's house of LBA2's scene 7, now Nell's, in the 'wing2' house)
   add('tavcellar', ['tavcellar'], buildTavCellarRoom);   // (LBA-CITADEL-7: Chez Luc's cellar, LBA2's scene 4, under the tavern)
   add('baggage', ['baggage'], buildBaggageRoom);   // (LBA-CITADEL-8: the baggage claim, LBA2's scene 5, in the 'bug' house)
-  add('tralucave', ['tralucave'], buildTraluCaveRoom);
+  add('tralucave', ['tralucave'], ROOMS161 ? buildTraluCave161 : buildTraluCaveRoom);   // (ROOMS-161g: LBA2's size)
   add('cschool', ['cschool'], buildCSchoolRoom);   // (CITADEL-72: Citadel's school, LBA2's scene 37, in the 'stone' house; its door opens with ?citadel72=new)   // (LBA-CITADEL-9: Tralu's cave, LBA2's scene 2, behind the plateau's door)
   add('zcell', ['zcell'], buildZCell);   // (VESK-CELL: where Vesk waits for the Twin Council's judgement; its door is the council house's, after the ending)
   add('zterminal', ['zterminal'], buildZTerminalRoom);   // (SPACEPORT-1: the terminal at Zeelich Spaceport, after LBA2's departure and arrival halls (scenes 78, 82))

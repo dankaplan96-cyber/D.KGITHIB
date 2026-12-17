@@ -1,8 +1,9 @@
-# ROOMS-161g: Twinsen's house at LBA2's size (ORDER-161 step 4)
+# ROOMS-161g: Twinsen's house and Tralü's cave at LBA2's size (ORDER-161 step 4)
 
 Source: `REF-160.md`, plan `captures/ref-160/plan_0.png` (LBA2 scene 0). Code: `src/game/rooms161g.js`.
-Switch: `?rooms161=old` gives today's house exactly (interiors.js `buildHouse`, untouched).
-Test: `tests/rooms161g.mjs` (short). Pictures: `captures/rooms-161/house/` (RTX 4060, ANGLE D3D11, High, 1920×1080).
+Switch: `?rooms161=old` gives today's house and cave exactly (interiors.js `buildHouse`, tralucave.js `buildTraluCaveRoom`,
+both untouched).
+Test: `tests/rooms161g.mjs` (short). Pictures: `captures/rooms-161/house/` and `captures/rooms-161/tralucave/` (RTX 4060, ANGLE D3D11, High, 1920×1080).
 
 ## The house (`house`)
 
@@ -31,16 +32,54 @@ Test: `tests/rooms161g.mjs` (short). Pictures: `captures/rooms-161/house/` (RTX 
   mantel; his boots by the door are nearly Zoé's size; his old tunic waits in Zoé's basket, let down again; a draughts
   game stands half played on the hall table.
 
+## Tralü's cave (`tralucave`)
+
+Source: plan `captures/ref-160/plan_2.png` (LBA2 scene 2). Code: `buildTraluCave161` in `src/game/rooms161g.js`, drawn with
+tralucave.js's own rock and pieces (one export line added there).
+
+- Size: LBA2 55.6 × 44.3 m; ours was 27 × 21 (49 % × 47 %), now **55.6 × 44.3 m** (100 % × 100 %), floor ~1 350 m² in
+  eleven halls and passages (the plan's grey), the rest rock.
+- Layout (plan metres): the beast's hall north-west (19.5 × 18.8, its floor 1.8 m up, S2's "Rocks ×5" as five big
+  rocks), a flight down out of its south-east corner; Raph's cell south-west behind bars with the jail gate; the
+  jailers' post east of it (the gate's opener on the bars); the corridor east with S2's barrels and the blocking stack;
+  the walled pocket north of the corridor (S2's way to the raph gate) with its field of spikes; the gate niche at the
+  top with the barred gate and the old switch; the long east hall; the fork's hall south; the spring pool in its
+  south-west pocket; the way in/out at the south-east (S2's door to S45). Likeness ~80 %.
+  Kept differences: S2's doors to S19 and S20 are bare rock (those caves are not ours); no stairs to a ledge in the east
+  hall; the pool (ours since LBA-CITADEL-9) stands in the south-west pocket.
+- Size concern: Twinsen 2.1 m against the far walls' 5.4 m rock, the flight's 0.3 m steps, the cell's bars 2.6 m.
+- Not empty: shells and the whole egg, 28 clusters of spikes, the rocks, globe posts, flagstone patches, barrels,
+  the table and bench, candle stands, a crate with a lantern, rope, Raph's straw and case, the signpost, rubble.
+- Rock, not brick: the far walls are tralucave.js's faceted rock faces with courses of rock masses and a ragged crest;
+  rock between two halls is cut low (0.9–2.0 m) with a dark uneven top and stones on it, so it never hides him on the
+  far side; the near sides are low rock rims; the west wall of the fork's hall steps down toward the jailers' post.
+- Ways in/out: one door, as before (the plateau's door, `tralucave-out`), now in the south rim at the south-east; all
+  halls joined by open passages, the flight, the cell's gate (open).
+- Story spots kept: Raph's case (`R.cache.case`, in his cell now), the crate (`R.cache.crate`, at the jailers' post), the
+  whole egg (`R.cache.egg`, 1.8 m up in the beast's hall), the gate's line (`quiet613 tralu_gate`, the barred gate in the
+  niche), the dust hollow (`R.spots161.cave`, read by story/temple613.js before its old CAVE_L).
+- Twelve years later: the brood's shells all broken (the one whole egg aside); the jail gate hangs open off one hinge and
+  Raph's case still leans in his cell by his flattened straw; the jailers' post is a store and a hiding place; the iron
+  is rust and the jailers' paving worn through to the rock; a painted arrow on a post at the fork shows the way out,
+  put up since the plateau's door opened.
+- Visual notes left: the floors are large and the camera close (R.view 12.5 as before), so each play shot shows one
+  hall; the rock between halls is a dark cut top (owner rule), seen as a dark band from above; the dust hollow's pale
+  disc (temple613) stays as it was.
+
 ## Tests (short)
 
 `tests/module-parse.mjs`: PASS (697 files). `tests/rooms161g.mjs`: VERDICT PASS (new game starts in the house with
 "Take your magic ball from the cupboard"; the cupboard gives the ball; size 23.0 × 17.4; 23 spots walked; stage and
-story spots unchanged; front door and cellar both ways; five old saves load on the floor; `?rooms161=old` = 18 × 15,
-2 doors). The opening film was looked at in both houses at 70 s and 82.5 s: same frames, same stage.
+story spots unchanged; front door and cellar both ways; five old saves load on the floor. The cave: in by the
+plateau's door; 55.6 × 44.3; 41 spots walked through every hall (up and down the flight, through the cell's gate,
+round the pool, the spikes, the east hall); the case, crate, egg and dust hollow on their floors and clear; the case
+goes with Twinsen; out and back by its door; five old saves load on the floor. `?rooms161=old`: house 18 × 15,
+2 doors; cave 27 × 21, 1 door). The opening film was looked at in both houses at 70 s and 82.5 s: same frames, same stage.
 
 Long suites possibly affected (not run, short tests only): chapter1, opening, opening-tutorial, opening-pier,
 homelife/roomlife ones, kit2/valve (tube spot), char-form, clarity, controls, action-sound, crosssystem,
-campaign-thread, place-scan, dinofly-stuck.
+campaign-thread, place-scan, dinofly-stuck; for the cave: wave4/Raph's case, sewers (the cache), temple613 (the
+cave fragment), doors613, rocksettle/place-scan.
 
 ## Visual notes left
 
