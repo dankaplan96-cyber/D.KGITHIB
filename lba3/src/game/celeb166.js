@@ -15,7 +15,7 @@
 //                                  hand {x, y, z}: the right hand's grip, local to P
 //   figureStaff(P)                 the staff (P at its foot on the ground): the pole, the grip's collar, the head
 import * as THREE from 'three';
-import { cached, cyl, lathe, bbox, tube, pm, tm, brassM } from './kit.js';
+import { cached, cyl, lathe, bbox, tube, pm, tm, brassM, compose } from './kit.js';
 import { graniteTex } from './quietrock.js';
 import { noise2, smoothstep } from '../engine/math.js';
 
@@ -123,7 +123,9 @@ function colored(g, k) {
 export function greatFigure(P, { hand }) {
   const st = figStone(), H = FIG.head;
   // the plinth: the pit filled and paved round its feet (twelve years): a round step of pale dressed stone, a tiled band
-  P.add(cached('c166plinth', () => lathe([[FIG.plinth.r + 0.08, 0], [FIG.plinth.r + 0.08, FOOT - 0.12], [FIG.plinth.r, FOOT], [0, FOOT]], 48, 1.8)), paleStone(), 0, 0, FIG.plinth.dz);
+  P.add(cached('c166plinth', () => lathe([[FIG.plinth.r + 0.08, 0], [FIG.plinth.r + 0.08, FOOT - 0.12], [FIG.plinth.r, FOOT - 0.01]], 48, 1.8)), paleStone(), 0, 0, FIG.plinth.dz);
+  // (its top a flat disc, the stone's grain laid flat across it: the lathe's top had it in streaks to the centre)
+  P.add(cached('c166plinthtop', () => { const g = new THREE.CircleGeometry(FIG.plinth.r, 48); g.rotateX(-Math.PI / 2); const uv = g.attributes.uv, p = g.attributes.position; for (let i = 0; i < uv.count; i++) uv.setXY(i, p.getX(i) / 2.4, p.getZ(i) / 2.4); return g; }), paleStone(), 0, FOOT, FIG.plinth.dz);
   P.add(cached('c166plinthband', () => cyl(FIG.plinth.r + 0.1, FIG.plinth.r + 0.1, 0.2, 48, 1.0, true)), tm('stone', { color: '#b8a8a8' }), 0, FOOT - 0.32, FIG.plinth.dz);
   P.add(robeGeo(), st);
   // the mantle over the shoulders, the hood, the neck
@@ -134,13 +136,14 @@ export function greatFigure(P, { hand }) {
   P.add(cached('c166void', () => new THREE.SphereGeometry(1, 20, 14)), voidM(), 0, H - 0.05, 1.98, 0, 0, 0, 1.0, 1.3, 0.5);
   P.add(cached('c166lip', () => colored(new THREE.TorusGeometry(1.12, 0.3, 10, 28), 0.84)), st, 0, H - 0.02, 2.16, -0.12, 0, 0, 1, 1.25, 0.9);
   for (const s of [-1, 1]) P.add(cached('c166eye', () => new THREE.SphereGeometry(1, 12, 8)), eyeM(), s * 0.36, H + 0.18, 2.4, 0, 0, s * 0.12, 0.26, 0.1, 0.1);
-  // the halo behind the head: a gold disc set against the hood's back, a rim and an inner ring; dulled, its rim bound
-  // in bronze where it broke
+  // the halo behind the head (the original's ring): an open gold ring with short rays between its rims, set on a
+  // bracket at the hood's nape; dulled, its rim bound in bronze where it broke
   const hy = H + 1.3, hz = -2.78;
-  P.add(cached('c166disc', () => cyl(2.9, 2.9, 0.1, 56)), haloM(), 0, hy, hz - 0.05, Math.PI / 2);
-  P.add(cached('c166halo', () => new THREE.TorusGeometry(2.95, 0.2, 10, 64)), gold(), 0, hy, hz);
-  P.add(cached('c166halo2', () => new THREE.TorusGeometry(1.95, 0.09, 8, 48)), gold(), 0, hy, hz + 0.02);
-  for (const a of [0.35, 2.55]) P.add(cached('c166bind', () => cyl(0.3, 0.3, 0.46, 10)), bronze(), Math.cos(a) * 2.95, hy + Math.sin(a) * 2.95, hz, 0, 0, a);
+  P.add(cached('c166halo', () => new THREE.TorusGeometry(2.9, 0.26, 10, 64)), gold(), 0, hy, hz);
+  P.add(cached('c166halo2', () => new THREE.TorusGeometry(2.05, 0.11, 8, 48)), gold(), 0, hy, hz);
+  P.add(cached('c166rays', () => compose(Array.from({ length: 16 }, (_, i) => { const a = (i + 0.5) / 16 * Math.PI * 2; return [cyl(0.07, 0.12, 0.72, 6), Math.cos(a) * 2.48, Math.sin(a) * 2.48, 0, 0, 0, a - Math.PI / 2]; }))), haloM(), 0, hy, hz);
+  P.add(cached('c166nape', () => bbox(0.7, 0.5, 0.9, 0.06, 1)), st, 0, hy - 2.9, hz + 0.42);
+  for (const a of [0.35, 2.55]) P.add(cached('c166bind', () => cyl(0.34, 0.34, 0.46, 10)), bronze(), Math.cos(a) * 2.9, hy + Math.sin(a) * 2.9, hz, 0, 0, a);
   // the arms: shoulders under the mantle; the right (its west) down to the staff's grip, the left across its chest
   const R = { sh: [-3.0, 18.9, -0.1], el: [-4.55, 15.3, 1.35] }, Lf = { sh: [3.0, 18.9, -0.1], el: [4.15, 15.4, 0.7], hd: [1.25, 16.3, 3.0] };
   const arms = cached('c166arms' + hand.x.toFixed(2) + hand.y.toFixed(2) + hand.z.toFixed(2), () => {

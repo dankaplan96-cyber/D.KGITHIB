@@ -39,4 +39,23 @@ door, its relief worn.
 
 ## What changed
 
-(filled in below as the steps land)
+All of it behind `?celeb166=old` (the island exactly as it was). Our own art; no original asset used or committed.
+
+| Feature | Before | After (CELEB-166) |
+|---|---|---|
+| The great figure | slim brown brick tower, two blue eyes | `celeb166.js`: a hooded robed figure of rough grey granite, 28 m with its halo, after the original's numbers (robe 8.6 × 8.9 m at the foot, head 23.5 m up, halo ring behind the head); facing south; its right hand on the staff at the original's staff place (−2.17, 4.99), its left hand across its chest holding a paper lantern; a pale stone plinth (r 4.65) where the old pit was. Twelve years: moss low in the folds, a crack up the robe stapled with brass, the halo's gold dulled and bound in bronze at two breaks, the festival's band round its knees holding the garlands |
+| The staff | a lamp post with a blue ball | the figure's staff: a stone pole on a pale foot, a gold collar under the hand, a gold crescent holding the blue orb |
+| The temple building | pink Esmer store, red onion dome, a beige obelisk before its west door | grey dressed stone, a lead-grey dome; the obelisk is now the old temple door's frame round the store's door: two columns on bases (one bound in bronze where it split), a lintel, a crest with the figure's ring and two horns. Still the lantern makers' store (same door, same id) |
+| Ground and light | reddish rock, bright lime turf, a red bounce light | a cooler, darker volcanic rock, an ashier turf; the ground's bounce less red, so the stone reads grey |
+| The portal | a flat black slab between the pillars | the portal on a dais two steps up from the plaza, its stairwell open: three worn steps going down into the dark (same door, same exit) |
+
+Kept: the landing and the shuttle with its departures board, the festival square's people, masts and signs, the portal's
+place, doors and exit, every story spot (CELEB-165's Baldino pointer, TEMPLE-613), the trees and the terrace, travel.
+
+Tests (short): `tests/module-parse.mjs` PASS; `tests/celeb166.mjs` (new and `?celeb166=old`: the island loads, landing →
+square → portal walked, down into the temple and back, two festival people talked to, the store's door reached) PASS.
+Pictures: `captures/celeb-166/` (before|after from pic-165's spots: landing, festival square, summit portal, wide, the
+figure from the south), RTX 4060, High, 1920×1080, by day.
+
+Left: the original's red lava channels (not drawn: no clean way on this terrain yet); the figure's back still reads as a
+column from the north; the store's interior is unchanged.
