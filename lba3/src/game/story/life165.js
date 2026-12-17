@@ -156,9 +156,12 @@ export class Life165 extends ChapterBase {
   talkFirst(npc) {
     if (!this.on || !this.able()) return false;
     const id = npc?.def?.id, P = PEOPLE[id], f = this.f;
-    if (P?.pair) { const o = this.npc(P.pair); if (o?.present) { const n = this.turn(id) % 2; this.chain([[id, `${id}_${n}`], [P.pair, `${P.pair}_${n}`]]); return true; } }
+    // (a pair: the one marked first sets it up, the other answers, whoever was addressed)
+    if (P?.pair) { const o = this.npc(P.pair); if (o?.present) { const [a, b] = P.first ? [id, P.pair] : [P.pair, id], n = this.turn(a) % 2; this.chain([[a, `${a}_${n}`], [b, `${b}_${n}`]]); return true; } }
     if (P) return this.say1(npc, this.lineOf(id, P), null);
-    // the Hacienda's owner (Kesh's dry and steam), Hedda in chapter 2: every other talk, theirs between
+    // the Hacienda's owner (Kesh's dry and steam), Hedda in chapter 2: every other talk, theirs between; the chapter's own
+    // pending talk first (TALK-ORDER)
+    if (['ih_hacowner', 'hedda', 'bersimon', 'wim'].includes(id) && this.ownFirst(npc)) return true;
     if (id === 'ih_hacowner') { const k = this.kp(); if ((k === 'dry' || k === 'steam') && this.turn(id) % 2 === 0) { this.chain([[id, 'l165_owner_' + k]]); return true; } }
     if (id === 'hedda' && this.town() === 'hot' && this.turn(id) % 2 === 0) { this.chain([[id, 'l165_hedda_hot']]); return true; }
     if (id === 'bersimon' && f.l165_rainjar && !f.l165_rainjarSaid) { this.chain([[id, 'l165_bersimon_jar']], () => { f.l165_rainjarSaid = true; this.game.save(false); }); return true; }
@@ -186,14 +189,18 @@ export class Life165 extends ChapterBase {
     const list = [];
     for (const T of THINGS[rid] || []) { const w = this.world(rid, T); if (w) list.push({ ...T, x: w.x, z: w.z }); }
     const th = THIN_OF.get(rid);
-    if (th) { const p = this.pieceOf(rid, th.pieces); if (p) list.push({ id: 'thin', key: th.key, x: p.x, z: p.z, r: Math.max(p.hx ?? 0.5, p.hz ?? 0.5) + 0.95, label: 'p_look' }); }
-    this._at = { rid, list };
+    let merge = null;
+    if (th) { const p = this.pieceOf(rid, th.pieces); if (p) list.push({ id: 'thin', key: th.key, x: p.x, z: p.z, r: Math.max(p.hx ?? 0.5, p.hz ?? 0.5) + 0.95, label: 'p_look' }); else merge = th.key; }
+    this._at = { rid, list, merge };
     return list;
   }
+  // (the piece a thin room's meaning is read at: never one of its two looks' pieces (the first two placed, ihomes.js
+  //  lookAt), whose prompt it would take; the preferred kinds first. None left: null, and the meaning follows the room's
+  //  own look instead)
   pieceOf(rid, names) {
-    const pl = IH[rid]?.placed || [];
-    for (const nm of names) { const p = pl.find((q) => q.name === nm); if (p) return p; }
-    return pl[0] || null;
+    const rest = (IH[rid]?.placed || []).slice(2);
+    for (const nm of names) { const p = rest.find((q) => q.name === nm); if (p) return p; }
+    return rest[0] || null;
   }
   interactables(consider, dist) {
     if (!this.on || !this.able()) return;
@@ -222,6 +229,8 @@ export class Life165 extends ChapterBase {
     if (!this.on) return false;
     // (BU-70's own reads in the upper hall and at the altar: the tour map's chalk and the brass bird's ticket)
     if (it?.kind === 'bu70_read') return this.temple(it);
+    // (a thin room with no third piece: its meaning after the room's own look, ihomes.js lookAt(placed[0], rid))
+    if (it?.kind === 'ihlook' && this.able() && it.key === this.game.room?.id) { this.thingsHere(); const k = this._at.merge; if (k) return this.thin(k, t(this.story.ihomes.lookKey(it.key))); }
     if (it?.kind !== 'l165') return false;
     const g = this.game, f = this.f, h = g.hero, rid = g.room?.id;
     const near = (id) => { const n = this.npc(id); return n?.present && Math.hypot(n.pos.x - h.pos.x, n.pos.z - h.pos.z) < 14 ? n : null; };
@@ -320,13 +329,13 @@ export class Life165 extends ChapterBase {
     if (it.id === 'bu161_altar' && !f.l165_bird) { f.l165_bird = true; g.save(false); return this.read(['bu161_altar', 'l165_bird_ticket']); }
     return false;
   }
-  thin(key) {
+  thin(key, pre) {
     const f = this.f, g = this.game, h = g.hero, ck = this.ck();
-    const pick = (k) => this.look([k]);
+    const pick = (k) => (pre ? (g.say('n_hero', [pre, t(k)], null, h), true) : this.look([k]));
     switch (key) {
       case 'l165_t_family': return pick(ck === 'evacuation' || ck === 'council' ? 'l165_t_family_gone' : key);
       case 'l165_t_lifts': return pick(this.from('council') ? 'l165_t_lifts_c9' : key);
-      case 'l165_t_horn': g.audio.play('horn'); return this.read(['l165_t_horn', 'l165_t_horn_ulla']);
+      case 'l165_t_horn': { g.audio.play('horn'); const r = () => this.read(['l165_t_horn', 'l165_t_horn_ulla']); if (pre) { g.say('n_hero', [pre], r, h); return true; } return r(); }
       case 'l165_t_store': return pick(this.from('dig') ? 'l165_t_store_gone' : key);
       case 'l165_t_vote': return pick(this.story.index > this.ix('council') && this.ix('council') >= 0 ? 'l165_t_vote_after' : key);
       case 'l165_t_cups': return pick(this.story.index > this.ix('council') && this.ix('council') >= 0 ? 'l165_t_cups_after' : key);
@@ -365,10 +374,9 @@ export class Life165 extends ChapterBase {
   }
   // ---------------------------------------------------------------- the small props (made on a first visit)
   props(rid) {
-    if (this._props[rid]) return;
     const R = this.game.room?.id === rid ? this.game.room : null;
-    if (!R?.group) return;
-    const P = (this._props[rid] = {}), G = R.group, gp = G.position, ph = this.game.physics;
+    if (!R?.group || this._props[rid]?._g === R.group) return;
+    const P = (this._props[rid] = { _g: R.group }), G = R.group, gp = G.position, ph = this.game.physics;
     const add = (name, wx, wz, y, build) => { const o = new THREE.Group(); o.position.set(wx - gp.x, y, wz - gp.z); build(o); o.name = 'l165_' + name; G.add(o); P[name] = o; };
     const m = (geo, mat, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) => { const me = new THREE.Mesh(geo, mat); me.position.set(x, y, z); me.rotation.set(rx, ry, rz); return me; };
     for (const T of THINGS[rid] || []) {

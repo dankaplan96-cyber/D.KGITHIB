@@ -59,6 +59,18 @@ const HELP = () => {
     },
     flags: (ks) => Object.fromEntries(ks.map((k) => [k, G.flags[k] ?? null])),
     coins: (n) => { G.hero.coins = n; return n; },
+    prop: (name) => { const o = G.room?.group?.getObjectByName('l165_' + name); return o ? o.visible : null; },
+    // the cast's originals of the indoor selves: present (somewhere in the world) or not, and where
+    originals: () => ['tim', 'lulu', 'arthur', 'ilka', 'fosse'].map((id) => { const n = P.npc(id); return { id, def: !!n, present: !!n?.present, where: n?.present ? P.sceneOf(n.pos.x, n.pos.z) : null }; }),
+    // an old save made inside a room: it loads on the room's floor, and the room's door still lets him out
+    load: (room) => {
+      G.regions.ensure(room, 'test'); const c = G.regions.centreOf(room);
+      G.save(false); const s = JSON.parse(localStorage.getItem('lba3_save_v1')); s.room = room; s.hero.x = c.x; s.hero.z = c.z; delete s.hero.floor; localStorage.setItem('lba3_save_v1', JSON.stringify(s));
+      G.startContinue(); for (let i = 0; i < 900 && (G.trans || G.state !== 'play'); i++) { if (G.state === 'dialog') G.input.taps.add('KeyE'); G.step(1 / 30); } P.settle();
+      const inRoom = G.room?.id, on = onFloor(), e = G.room?.exits?.[0];
+      if (e) P.through(e.x, e.z);
+      return { room: inRoom, on, out: G.room?.id ?? 'citadel' };
+    },
   };
 };
 const boot = async (q) => { await open(page, '?nocine' + q); await menu(page, 'new'); const c = await ev(CH); await ev(HELP); return c; };
@@ -77,6 +89,8 @@ if (r.room === 'wtent') {
   check('wtent: Tim and Lulu (indoor selves) there, on the floor, clear of the ways', r.every((p) => ok(p, 'wtent')), r);
   r = await ev(() => LC.talk('l165_tim'));
   check('wtent: Tim answers, Lulu answers him', r.r === 'talked' && r.keys[0] === 'l165_tim_0' && r.keys[1] === 'l165_lulu_0', r);
+  r = await ev(() => LC.talk('l165_lulu'));
+  check('wtent: talked to Lulu first, Tim still sets it up', r.r === 'talked' && r.keys[0] === 'l165_tim_1' && r.keys[1] === 'l165_lulu_1', r);
   r = await ev(() => LC.use('page'));
   check('wtent: the primer page reads', r.r === 'used' && r.kind === 'l165' && /^l165_page/.test(r.keys[0] || ''), r);
 }
@@ -105,8 +119,9 @@ if (r.room === 'tavern') {
 r = await ev(() => LC.enter('ih_hacienda', 'desert'));
 check('ih_hacienda: in by its door', r.room === 'ih_hacienda', r);
 if (r.room === 'ih_hacienda') {
-  r = await ev(() => [LC.use('notice'), LC.use('boot'), LC.flags(['l165_notice', 'l165_boot'])]);
-  check('ih_hacienda: the notice reads, the boot is taken', r[0].keys[0] === 'l165_notice' && r[1].keys[0] === 'l165_boot_take' && r[2].l165_boot, r);
+  const p0 = await ev(() => LC.prop('boot'));
+  r = await ev(() => [LC.use('notice'), LC.use('boot'), LC.flags(['l165_notice', 'l165_boot']), LC.prop('boot')]);
+  check('ih_hacienda: the notice reads, the boot is taken (its prop shown, then gone)', p0 === true && r[0].keys[0] === 'l165_notice' && r[1].keys[0] === 'l165_boot_take' && r[2].l165_boot && r[3] === false, { p0, r });
   r = await ev(() => LC.to('hc_court'));
   check('hc_court: in from the bar', r.room === 'hc_court', r);
   if (r.room === 'hc_court') {
@@ -145,6 +160,11 @@ const KN = ['ih_knartas_25_m20', 'ih_knartas_36_m20', 'ih_knartas_16_24', 'ih_kn
 const knDoors = () => ev((ids) => { game.regions?.ensure?.('isle_knartas', 'test'); const ds = game.story.doors(); return { knartas: ds.filter((d) => d.region === 'isle_knartas').length, shut: ids.filter((id) => !ds.some((d) => d.room === id)) }; }, KN);
 r = await knDoors();
 check('Knartas: the four empty homes are shut (no way in), the others open', r.knartas > 0 && r.shut.length === 4, r);
+// (the indoor selves' originals: where the cast has them in this chapter, for the report)
+r = await ev(() => LC.originals());
+console.log('  info  the indoor selves\' originals:', JSON.stringify(r));
+r = await ev(() => LC.load('ih_knartas_25_m20'));
+check('an old save made inside a now-shut Knartas home loads on its floor, and its door lets him out', r.room === 'ih_knartas_25_m20' && r.on && r.out === 'isle_knartas', r);
 r = await ev(() => { game.save(false); const s = JSON.parse(localStorage.getItem('lba3_save_v1')); return { boot: s.flags?.l165_bootDone, cabinet: s.flags?.l165_cabinet }; });
 check('the flags are in the save', r.boot === true && r.cabinet === true, r);
 await browser.close();
