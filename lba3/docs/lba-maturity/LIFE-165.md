@@ -802,3 +802,13 @@ existing favours and people. It needs no new character unless a resident of the 
 - The counts and the check that every id appears in this file are by script (a node one-off over `ihomes.js`,
   `isleslife.js` INDOOR and `regions.js` groupDefs, 17.12); re-run at build. Before this plan, from code: the enlarged
   rooms `bu_craft`, `bu_well` and `hc_secret` read as thin.
+
+## The owner's word (17.12)
+
+- **Approved as written:** build it all after ROOMS-161 is merged, then the long suites. The four empty Knartas homes
+  close with their signs.
+- **Small details left to the cloud, decided:** the Hacienda sweeper becomes **Old Fennet**; the Hacienda fitter
+  `ih_hcdov` becomes **Doval**; the Hacienda's Mirra becomes **Tamsin** (Mirra and Mira read the same in Hebrew); the
+  Citadel school's pupil `n_cs_pim` becomes **Jessa**. Ids stay, only the shown names change (both languages).
+- Every "(spot: not checked)" placement is checked in code at build time; a clash with a story spot moves the new
+  person, never the story person.
