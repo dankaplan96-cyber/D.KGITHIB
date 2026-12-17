@@ -48,6 +48,7 @@ const NAIL_H = 3.0, OVER = 0.4;   // (the stop mark a metre over the motor house
 const CIS = { x: -15.6, z: 22.35, r: 1.55, h: 1.9 };
 const CART0 = { x: -10.2, z: 22.8 }, PUSH = 3.0;
 const STAIR = { n: 12, x0: -11.4, tread: 0.55, z0: 26.4, w: 1.8 };
+const STAIRFLICKER1712 = typeof location === 'undefined' || !/[?&]stairflicker1712=old\b/.test(location.search);
 const WORKS = { x: -18.2, z0: 21.4, z1: 24.6 };
 const ZONE = [-21.6, 17.6, -6.6, 28.7];
 export const liftClear = (x, z, pad = 0) => x > ZONE[0] - pad && x < ZONE[2] + pad && z > ZONE[1] - pad && z < ZONE[3] + pad;
@@ -78,12 +79,14 @@ export function buildCisternRise({ group, col, W, updaters, Y0, mat }) {
   const cw = (T.x1 - T.x0), cd = (T.z1 - T.z0), cx = (T.x0 + T.x1) / 2, cz = (T.z0 + T.z1) / 2;
 
   // ---- the terrace, its coping and parapet (open at the stair's head and at the lift's bay)
-  add(box(cw, T.h, cd), stone, cx, Y0 + T.h / 2, cz);
+  { const th = T.h - (STAIRFLICKER1712 ? 0.03 : 0); add(box(cw, th, cd), stone, cx, Y0 + th / 2, cz); }   // (STAIRFLICKER-1712: its top under the coping's, not level with the stair's last cap)
   add(box(cw + 0.3, 0.14, cd + 0.3), stone, cx, TOP - 0.065, cz);
   col({ type: 'box', x: cx, z: cz, hw: cw / 2, hd: cd / 2, rot: 0, top: TOP });
   const para = (x0, z0, x1, z1) => {
     const w = Math.abs(x1 - x0) + 0.28, d = Math.abs(z1 - z0) + 0.28;
-    add(box(w, 0.62, d), cream, (x0 + x1) / 2, TOP + 0.31, (z0 + z1) / 2); add(box(w + 0.08, 0.08, d + 0.08), teal, (x0 + x1) / 2, TOP + 0.66, (z0 + z1) / 2);
+    // (STAIRFLICKER-1712: the west and east runs 1 cm under the north and south ones: at a corner two tops in one plane flickered)
+    const dy = STAIRFLICKER1712 && x0 === x1 ? -0.01 : 0;
+    add(box(w, 0.62 + dy, d), cream, (x0 + x1) / 2, TOP + (0.62 + dy) / 2, (z0 + z1) / 2); add(box(w + 0.08, 0.08, d + 0.08), teal, (x0 + x1) / 2, TOP + 0.66 + dy, (z0 + z1) / 2);
     col({ type: 'box', x: (x0 + x1) / 2, z: (z0 + z1) / 2, hw: w / 2, hd: d / 2, rot: 0, top: TOP + 1.0, bottom: TOP - 0.2, noStand: true, seeThrough: true });
   };
   const stairTopX = STAIR.x0 - STAIR.n * STAIR.tread;   // (−18.0: the stair's head; the parapet's gap there)
@@ -94,14 +97,19 @@ export function buildCisternRise({ group, col, W, updaters, Y0, mat }) {
   // ---- the stair up the south face, from the bridge's side (12 steps of 0.3 m), an outer rail
   for (let i = 0; i < STAIR.n; i++) {
     const x = STAIR.x0 - (i + 0.5) * STAIR.tread, top = Y0 + (i + 1) * (T.h / STAIR.n);
-    add(box(STAIR.tread, top - Y0, STAIR.w), stepMat(stone), x, (Y0 + top) / 2, STAIR.z0 + STAIR.w / 2);
-    add(box(STAIR.tread + 0.04, 0.06, STAIR.w + 0.06), stepMat(stone), x, top - 0.03, STAIR.z0 + STAIR.w / 2);
+    // (STAIRFLICKER-1712, the owner 17.12, Zeelich chapter 3: "the stairs' lines flicker": the step's block and its cap had one
+    //  top, two textured faces in one plane fighting over each pixel as the camera moved. The block now stops 3 cm under the
+    //  cap's top, inside the cap (6 cm deep, 2-3 cm wider each side). ?stairflicker1712=old: as before)
+    const bt = STAIRFLICKER1712 ? top - 0.03 : top;
+    add(box(STAIR.tread, bt - Y0, STAIR.w), stepMat(stone), x, (Y0 + bt) / 2, STAIR.z0 + STAIR.w / 2);
+    if (STAIRFLICKER1712 && i === STAIR.n - 1) { const xa = x + STAIR.tread / 2 + 0.02, xb = T.x0 - 0.02; add(box(xa - xb, 0.06, STAIR.w + 0.06), stepMat(stone), (xa + xb) / 2, top - 0.03, STAIR.z0 + STAIR.w / 2); }   // (and on over the head landing: one top there)
+    else add(box(STAIR.tread + 0.04, 0.06, STAIR.w + 0.06), stepMat(stone), x, top - 0.03, STAIR.z0 + STAIR.w / 2);
     // (each step's brick runs on under the ones above it, to the stair's head: no seam between two steps to drop into;
     //  stair: the height under his feet decides, step by step, and the steps ahead never push him aside)
     { const xe = STAIR.x0 - i * STAIR.tread; col({ type: 'box', x: (xe + T.x0) / 2, z: STAIR.z0 + STAIR.w / 2 - 0.075, hw: (xe - T.x0) / 2, hd: STAIR.w / 2 + 0.075, rot: 0, top, stair: true }); }   // (0.15 m into the terrace's brick: no seam at the head either, physics.js groundInfo)
   }
   { // the head landing joins the terrace (its top step runs on to the west edge)
-    const x0 = T.x0, x1 = stairTopX; add(box(x1 - x0, T.h, STAIR.w), stone, (x0 + x1) / 2, Y0 + T.h / 2, STAIR.z0 + STAIR.w / 2);
+    const x0 = T.x0, x1 = stairTopX, lh = T.h - (STAIRFLICKER1712 ? 0.03 : 0); add(box(x1 - x0, lh, STAIR.w), stone, (x0 + x1) / 2, Y0 + lh / 2, STAIR.z0 + STAIR.w / 2);   // (STAIRFLICKER-1712: under the top step's cap)
     const len = STAIR.n * STAIR.tread, ang = Math.atan2(T.h, len);
     for (let i = 0; i <= STAIR.n; i += 3) add(cyl(0.035, 0.035, 0.95, 6), teal, STAIR.x0 - i * STAIR.tread, Y0 + i * (T.h / STAIR.n) + 0.47, STAIR.z0 + STAIR.w - 0.05);
     add(cyl(0.03, 0.03, Math.hypot(len, T.h), 6), teal, STAIR.x0 - len / 2, Y0 + T.h / 2 + 0.92, STAIR.z0 + STAIR.w - 0.05, 0, 0, Math.PI / 2 - ang);
