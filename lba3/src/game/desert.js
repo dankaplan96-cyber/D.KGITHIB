@@ -33,7 +33,10 @@ import { skyTinted } from '../engine/lightsky.js';
 import * as THREE from 'three';
 import { crystalMats, gemGeo } from './crystallook.js';
 import { Terrain, ROCK_EDGE } from '../engine/terrain.js';
-import { EDGES168, blurGrid, seaDeep } from './edges168.js';   // (EDGES-168: the original's coast smoothed, the open sea's bed toward the patch's edge; ?edges168=old)
+import { EDGES168 as EDGES168_ALL, blurGrid, seaDeep } from './edges168.js';   // (EDGES-168: the original's coast smoothed, the open sea's bed toward the patch's edge; ?edges168=old)
+// (v244: Desert Island's smoothed coast held back until its stuck point at (30.5, -92.8) is fixed, tests/desert-polish3.mjs 2f;
+//  ?edges168desert=new turns it on here; the other islands keep theirs)
+const EDGES168 = EDGES168_ALL && typeof location !== 'undefined' && /[?&]edges168desert=new\b/.test(location.search);
 import { quietRock } from './quietrock.js';
 import { textures, cloneTex, stepMat } from '../engine/textures.js';
 import { rng, smoothstep, distToSegment } from '../engine/math.js';
