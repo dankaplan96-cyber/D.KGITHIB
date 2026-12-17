@@ -27,6 +27,8 @@ import * as THREE from 'three';
 import { stepMat } from '../engine/textures.js';   // (P139a: ?fortstairs=calm)
 import { RoomBuilder } from './interiors.js';
 import { MAT, M, TEX, rbox, plane, cyl, sphere, lathe, canvasTex } from './props.js';
+import { ROOMS161 } from './rooms161.js';
+import { buildTemple161 } from './rooms161i.js';   // (ROOMS-161i: the hall at LBA2's size)
 
 export const CELTEMPLE_AT = { x: 9600, z: 0 };
 export const TEMPLE = {};
@@ -106,6 +108,8 @@ function statue(k, kind) {
 }
 
 export function buildCelTempleRoom(scene, physics) {
+  // (ROOMS-161i: LBA2's scene 93 at 95 % of its sides, rooms161i.js, with this hall's pieces; ?rooms161=old: the hall below)
+  if (ROOMS161) return buildTemple161(scene, physics, { at: CELTEMPLE_AT, TEMPLE, pieces: { GRANITE, LAVA, muralTex, friezeTex, globeColumn, hornedHead, statue } });
   const B = new RoomBuilder(scene, physics, 'celtemple', CELTEMPLE_AT.x, CELTEMPLE_AT.z);
   const R = B.room, k = B.k;
   const W = 18, D = 15, H = 6.0;

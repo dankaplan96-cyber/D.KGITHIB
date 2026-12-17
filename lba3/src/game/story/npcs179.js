@@ -29,7 +29,7 @@ import { whereOf } from '../journal613.js';   // (JOURNAL-613: where each sectio
 import { ChapterBase } from './base.js';
 import { LAST } from '../storylife.js';
 import { islePhase } from '../islandlife.js';
-import { OTRHOTEL_AT } from '../otrhotel.js';
+import { OTRHOTEL_AT, HOTEL } from '../otrhotel.js';
 import { buildCitadelBits, buildBazooBits, buildKeshBits, AMOS_ROCK, PITCH, BLOOP, GLEB_SPOTS, LEONE_AT, KROPT } from '../npcs179world.js';
 import '../text/npcs179.js';
 import { STR } from '../i18n.js';
@@ -129,7 +129,7 @@ export class Npcs179 extends ChapterBase {
     const p = o('zeelich'); if (!p) return null; const s = GLEB_SPOTS.zeelich; return { x: p.x + s.x, z: s.z, a: s.a };
   }
   hotelChair() {
-    const x = OTRHOTEL_AT.x - 1.2, z = OTRHOTEL_AT.z + 6.2;
+    const { x, z } = HOTEL.deckChair || { x: OTRHOTEL_AT.x - 1.2, z: OTRHOTEL_AT.z + 6.2 };   // (ROOMS-161i: the lobby's own)
     return { x: x + 0.05, z, y: this.game.physics.groundAt(x - 0.9, z, 3), a: PI / 2 };
   }
 
