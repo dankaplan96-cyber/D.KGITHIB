@@ -2718,3 +2718,16 @@ Also look at STAIRS-1712 (296245f99, his feet on stair treads) on any stair you 
   - A low side wall (cheek) along each open side, or the bank built up beside the lower steps, would close it the way a real stair is built.
 - Your choice which. Keep the door, the treads and the front as they are.
 - Run `ONLY=isle_mosquibee OLD=0 node tests/stairback613.mjs`. Push to `local/build-169b` with a note here and a picture of each flight from the side.
+
+## DOME-118 nook and rim: his feet in the stone (low, when free)
+`tests/feet-on-surface.mjs` (`ONLY=citadel`), on the Dino-Fly's islet (ORDER-118, `assets/poly/dome118.json`):
+- The cloud's DOMEFEET-1712 (`?domefeet1712=old`) fixed most of it:
+  - each perch flagstone has its own tread now (they were 3–4 cm proud);
+  - each round outcrop's collider top is raised to its drawn crown.
+- Still open, both need the asset's colliders redrawn in Blender (`tools/blender/dome118_poly.py`):
+  1. **The nook's outcrops** (local (-6.5, -12) r 0.977 and (-5.25, -11) r 0.85):
+     - the rock is irregular, and off its middle he sinks 24–28 cm into it;
+     - the cylinders reach over the nook's open hollow, so he can stand on air there, 1.5–2.2 m over the nook floor.
+     - Shape their colliders to the drawn rock, keep the nook (and the prize on its shelf at (-6.5, 0.46, -11.05)) open, and keep `tests/dome209.mjs` passing.
+  2. **The east rim past the perch post** (world (-149.1, -4.8)): a ledge 0.45 m under the islet top runs under a cliff rock drawn 0.56 m over it. Close it, or give the rock a top.
+- Push to `local/dome-118b` with a note here and a picture of the nook.

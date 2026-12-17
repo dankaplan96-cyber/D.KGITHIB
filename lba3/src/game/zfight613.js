@@ -16,7 +16,7 @@ const TOP = 0.03, STEP = 0.004, EPS = 0.0006;
 // dome118's perch plates (dome118_poly.py `plate`: a 6-sided prism, 20 triangles: bottom fan 4, top fan 4, sides 12),
 // found by their top fans at TOP within 3.2 m of the landing; pos is the asset's local positions (non-indexed), changed
 // in place. Returns how many plates were lifted.
-export function dome118Plates(pos, landing) {
+export function dome118Plates(pos, landing, out = null) {   // (out: every plate found, { cx, cz, r, top }, for DOMEFEET-1712's treads)
   if (!ZFIGHT613 || !landing) return 0;
   const nt = pos.length / 9, y = (t, v) => pos[t * 9 + v * 3 + 1];
   const flatTop = (t) => t >= 0 && t < nt && y(t, 0) > TOP - EPS && y(t, 0) < TOP + EPS && Math.abs(y(t, 1) - y(t, 0)) < EPS && Math.abs(y(t, 2) - y(t, 0)) < EPS;
@@ -44,6 +44,7 @@ export function dome118Plates(pos, landing) {
     n++;
     for (let k = -12; k < 48; k++) { const i3 = p.t * 9 + k * 3 + 1; if (Math.abs(pos[i3] - TOP) < EPS) pos[i3] = TOP + p.lv * STEP; }
   }
+  if (out) for (const p of plates) out.push({ cx: p.cx, cz: p.cz, r: p.r, top: TOP + p.lv * STEP });
   return n;
 }
 
