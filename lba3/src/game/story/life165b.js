@@ -131,9 +131,15 @@ export class Life165B extends ChapterBase {
     }
     return this.W(best.cx, best.cz);
   }
+  // (the walls keep it to the three rooms; its one open edge is the museum hall's middle line, held 0.45 m short.
+  //  Anything else outside them, a knock-back through a doorway's jamb: the nearest point inside)
   leash() {
     const e = this.drone; if (!e?.alive) return;
-    if (this.inArena(e.pos, 0.45)) return;
+    if (this.inArena(e.pos, 0)) {
+      const [px, pz] = this.P(e.pos.x, e.pos.z), C = O.C;
+      if (px > C[0] && px < C[2] && pz > C[1] && pz > MID - 0.45) { const w = this.W(px, MID - 0.45); e.pos.z = w.z; e.kb?.set?.(0, 0); }
+      return;
+    }
     const w = this.clampXZ(e.pos.x, e.pos.z, 0.45);
     e.pos.x = w.x; e.pos.z = w.z; e.kb?.set?.(0, 0);
   }

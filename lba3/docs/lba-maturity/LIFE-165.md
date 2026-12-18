@@ -639,8 +639,10 @@ Not used:
 - **Built (18.12)**, `story/life165b.js` `MeterDrone`, with the game's own `Drone`, `DRONE_TUNE` and aim line, hp 3.
   - A ball or blow lands only in the cool-down after a shot, one hit each. At other times it glances off with a clang,
     and a toast says so once per visit. While cooling it vents steam.
-  - The leash is a hard clamp to the arena (OFFICE161 A, B1, B2, C up to its middle) through the drone's `calm` hook.
-    It does not see Twinsen outside the arena, so it never winds up at him in Mira's hall.
+  - The leash. The walls keep it to the arena (OFFICE161 A, B1, B2, and C up to its middle). A hard clamp holds the
+    hall's middle line. Through the drone's `calm` hook it does not see Twinsen outside the arena, so it never winds
+    up at him in Mira's hall. In the test it followed him into the corridor (to B2); it did not reach the hall itself.
+    Put past the middle, it was held there.
   - A boss bar shows during the fight. `?life165b=old`: none.
   - Not checked: whether the glass cases stop bolts. In the test, the drone fired from the mains room at Twinsen in the
     corridor, while his ball from the same spot hit the door frame. The fight works from inside the mains room.

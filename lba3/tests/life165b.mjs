@@ -33,9 +33,10 @@ const HELP = () => {
   const f0 = L.chain.bind(L); L.chain = (a, ...r) => { window.SAID.push(...a.map((q) => q[1])); return f0(a, ...r); };
   const l0 = L.look.bind(L); L.look = (a, ...r) => { window.SAID.push(...a); return l0(a, ...r); };
   // (every frame of ours: where the drone is, and whether it winds up while he is out of its arena)
-  window.WATCH = { out: 0, maxOut: 0, windOut: 0, frames: 0 };
+  window.WATCH = { out: 0, maxOut: 0, windOut: 0, frames: 0, outA: 0, maxZ: 0 };
   const u0 = L.update.bind(L); L.update = (dt) => { u0(dt); const e = L.drone; if (!e?.alive || !e.present) return; const W = window.WATCH; W.frames++;
-    if (!L.inArena(e.pos, 0.3)) { W.out++; const c = L.clampXZ(e.pos.x, e.pos.z, 0); W.maxOut = Math.max(W.maxOut, Math.hypot(c.x - e.pos.x, c.z - e.pos.z)); }
+    const [px, pz] = L.P(e.pos.x, e.pos.z); if (px > 9.13 || pz > 9.13) W.outA++; W.maxZ = Math.max(W.maxZ, pz);
+    if (!L.inArena(e.pos, 0)) { W.out++; const c = L.clampXZ(e.pos.x, e.pos.z, 0); W.maxOut = Math.max(W.maxOut, Math.hypot(c.x - e.pos.x, c.z - e.pos.z)); }
     if (e.state === 'windup' && !L.inArena(G.hero.pos)) W.windOut++; };
   void O;
   const door = () => G.story.doors().find((q) => q.room === 'office');
@@ -56,7 +57,7 @@ const HELP = () => {
     },
     out: () => { const e = G.room?.exits?.find((x) => !x.room); if (e) P.through(e.x, e.z); P.settle(); return { room: G.room?.id ?? 'citadel', drone: G.enemies.some((q) => q.def?.id === 'l165b_drone'), ld: !!L.drone }; },
     drone: () => { const e = L.drone; if (!e) return { here: false, listed: G.enemies.some((q) => q.def?.id === 'l165b_drone') };
-      const h = L.W(4.8, 5.2); return { here: true, listed: G.enemies.includes(e), alive: e.alive, present: e.present, hp: e.hp, state: e.state, arena: L.inArena(e.pos, 0.3), home: +Math.hypot(e.pos.x - h.x, e.pos.z - h.z).toFixed(2), at: L.P(e.pos.x, e.pos.z).map((v) => +v.toFixed(1)) }; },
+      const h = L.W(4.8, 5.2); return { here: true, listed: G.enemies.includes(e), alive: e.alive, present: e.present, hp: e.hp, state: e.state, arena: L.inArena(e.pos, 0), home: +Math.hypot(e.pos.x - h.x, e.pos.z - h.z).toFixed(2), at: L.P(e.pos.x, e.pos.z).map((v) => +v.toFixed(1)) }; },
     talk: (id) => { window.SAID.length = 0; const t = P.talk(id); P.settle(); return { r: t.r, keys: window.SAID.slice() }; },
     use: (id) => { const T = L.thingsHere().find((q) => q.id === id); if (!T) return { r: 'no thing ' + id, things: L.thingsHere().map((q) => q.id) }; window.SAID.length = 0; const u = P.use(T.x, T.z, { kind: 'l165b' }); P.settle(); return { r: u.r, kind: u.target?.kind, keys: window.SAID.slice() }; },
     things: () => L.thingsHere().map((q) => q.id),
@@ -146,6 +147,11 @@ r = await ev(() => LB.early());
 check('a ball outside its cool-down glances off: hp unchanged', r.alive && r.last.hit?.open <= 0 && r.last.hit.res === 'blocked' && r.last.hp === r.last.hp0, r);
 r = await ev(() => LB.duel(1));
 check('a ball in its cool-down after a shot lands (one hit each cool-down)', r.hits === 1 && r.alive && r.log.every((q) => q.hp === q.hp0 - 1), r);
+r = await ev(() => { const L = game.story.l165b, e = L.drone, seen = []; for (const [px, pz] of [[16.0, 7.83], [14.8, 11.0], [10.0, 16.5], [14.0, 18.5]]) { LB.go(px, pz); for (let i = 0; i < 150; i++) { game.hero.hp = game.hero.maxHp; game.step(1 / 30); } P.settle(); seen.push(L.P(e.pos.x, e.pos.z).map((v) => +v.toFixed(1))); }
+  const w = { ...window.WATCH }; const s0 = L.W(10.0, 22.5); e.pos.x = s0.x; e.pos.z = s0.z; game.step(1 / 30); const held = L.P(e.pos.x, e.pos.z)[1];   // (put past the middle: held at it)
+  return { seen, w, held: +held.toFixed(2), alive: e.alive }; });
+check('it follows him out of the mains room into the corridor, and stays in its arena', r.alive && r.w.outA > 0 && r.w.maxZ <= 20.0 && r.w.out === 0, r);
+check('put past the museum hall\'s middle, it is held at it', r.held <= 20.0 - 0.44, r);
 r = await ev(() => { const a = LB.go(21.0, 28.0); window.WATCH.windOut = 0; game.step(6); P.settle(); return { a, d: LB.drone(), w: { ...window.WATCH } }; });
 check('in Mira\'s hall (out of its arena): it never winds up at him, and stays in its leash', !r.a.arena && r.w.windOut === 0 && r.d.arena, r);
 r = await ev(() => LB.reload());
