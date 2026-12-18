@@ -8095,3 +8095,47 @@ All three are based on ccr-c1c2c4b9-dep6ed and pushed. Each has its own switch a
   - the tipped cart must stay off the tour's line.
 - **Voices:** Odo's, Ilka's and Twinsen's new lines are not dubbed yet, as the order says. Odo's corner line `bu_od_sweep` is on `local/park-170`.
 - **Phase 2:** not started. It waits for your word.
+
+## 18.12 ORDER-163b: phase 2
+
+Worktree `lba3-w4`, branch `local/order-163b` (not pushed). The switch `?temple163b=old` keeps phase 1 only. `?temple163=old` turns off both phases and gives today's game. Places are in `src/game/temple163b.js`. The story is `Side163` in `src/game/story/temple163b.js`, which phase 1 reaches as `t163.side`. The text is in `text/temple163b.js`, with its Hebrew twin in `text/he/temple163b.js`. All flags are new (`t163_bc*`, `t163_lt*`, `t163_sb*`, `t163_toy`, `t163_model*`, `t163_sky*`, `t163_ex*`, `t163_lx*`), so old saves load with everything at its start. `readCarving()` is untouched.
+
+- **Quests:**
+  - The Broken Cart: the staff hoist from the miss loop's siding up to buhall. The Project's service cart lies tipped in the pocket, off the tour's line. E rights it. A brake lever stands at the hoist's head in buhall, not a ball switch. Once both are done, the hoist is a shortcut, with a call cord on each side.
+  - The Last Tour: Odo goes down with Dunya and Tobi, both BU-70's. The tour has three stops: the map, the empty wall where the route board hung, and the station bell, which Odo rings by hand and which calls nobody. Later tours run on their own while Odo is downstairs. You can join them, leave them, or never go.
+  - The Silent Bells: three end bells in bu_old, with clappers the Project wired. The order is middle, top, bottom, as punched on the ticket and said by Odo. A wrong bell starts the try again. The tune then plays at Odo's bell stop.
+  - A Message for Arthur: the kiosk's tin cart goes to Arthur. His rail model then stands on his desk, and E runs it: the round, the switch, and off the spur.
+  - The Other Sky: on a visit after the observatory chapter, the lens on the tour map shows an engraving. Turning the shell model throws the stars on the wall. It is a journal entry only.
+  - The Missing Explorer: Vera, the BU-70 archivist, so no new character. Her note sits by a cold cup in buhall. The burial room's bell gets knocks back. The lens shows a painted hatch on the landing, which leads to the keepers' room. You open its latch from inside. Vera chalks both ways and goes up.
+- **Lens uses outside:**
+  - A Bu seal on a slab 6.6 m from Citadel's well, outside the Project's tape ring. E moves the slab, and a second E goes down the old shaft to the sewer hall's `fall` entry. The way is one-way, but the tent stair is always open.
+  - The Hamalayi heat line: cold at the post with an empty fuse box before `c6_heat`, warm after it.
+- **World changes:**
+  - The crates on the station platform are cleared after chapter 4, leaving pale squares.
+  - Aftershocks swing the station bell until `c3_done`.
+  - Arthur's model lights the grid's beads as the network returns.
+- **Not built: the tremor side way.** S11 is one connected floor except the east floor, reached by the cart or the Project's ladder, and the north-east gallery. A crack I tried, between the relief bay and the hoist pocket, saved a few steps and nothing more, so I removed it. If you want one, choose a place it should open.
+- **For you:**
+  - LIFE-165's Box Thirty-One: the lever, the hoist and the service cart are ready for it. The box itself is not built.
+  - Voices: none. The new line keys are listed below.
+  - Nothing touches office, school* or life165b/c.
+- **New line keys (90):** `t163b_p_right`, `t163b_p_brake`, `t163b_p_cord`, `t163b_p_rideup`, `t163b_p_ridedown`, `t163b_tw_bc_seen`, `t163b_tw_bc_right`, `t163b_tw_bc_right_go`, `t163b_tw_bc_slack`, `t163b_tw_bc_slack_seen`, `t163b_tw_bc_comes`, `t163b_j_title`, `t163b_j_bc`, `t163b_tw_lt_hoist`, `t163b_tw_lt_stair`, `t163b_od_lt_1`, `t163b_od_lt_2`, `t163b_od_t_hello`, `t163b_tb_wait`, `t163b_dn_wait`, `t163b_od_t_map1`, `t163b_od_t_map2`, `t163b_od_t_wall1`, `t163b_tw_t_wall`, `t163b_od_t_wall2`, `t163b_tb_t_wall`, `t163b_od_t_bell1`, `t163b_od_t_bell2`, `t163b_od_r_join`, `t163b_od_r_back`, `t163b_od_r_on`, `t163b_od_r_bell`, `t163b_od_r_map`, `t163b_od_r_far`, `t163b_tb_real`, `t163b_dn_real`, `t163b_j_lt`, `t163b_od_t_bell3`, `t163b_p_untie`, `t163b_p_bell0`, `t163b_p_bell1`, `t163b_p_bell2`, `t163b_tw_sb_free`, `t163b_tw_sb_ticket`, `t163b_tw_sb_tune`, `t163b_tw_sb_none`, `t163b_tw_sb_done`, `t163b_od_r_tune`, `t163b_j_sb`, `t163b_p_toy`, `t163b_p_model`, `it_t163toy`, `itd_t163toy`, `t163b_tw_toy`, `t163b_tw_ar_1`, `t163b_ar_1`, `t163b_ar_2`, `t163b_tw_ar_2`, `t163b_ar_3`, `t163b_tw_model`, `t163b_j_ar`, `t163b_j_ar2`, `t163b_p_align`, `t163b_tw_sky_1`, `t163b_tw_sky_2`, `t163b_tw_sky_3`, `t163b_j_sky`, `t163b_tw_seal`, `t163b_p_slab`, `t163b_p_shaft`, `t163b_tw_slab`, `t163b_tw_pipe_cold`, `t163b_tw_pipe_warm`, `t163b_p_note`, `t163b_note_vera`, `t163b_tw_ex_note`, `t163b_tw_ex_knock`, `t163b_tw_ex_lens`, `t163b_p_hatch`, `t163b_tw_ex_hatch`, `t163b_ve_1`, `t163b_tw_ex_1`, `t163b_ve_2`, `t163b_ve_3`, `t163b_p_latch`, `t163b_ve_wait`, `t163b_ve_free`, `t163b_ve_chalk`, `t163b_ve_after`, `t163b_j_ex`
+- **Tests as printed:** everything from `lba3/`, one browser at a time, at HEAD:
+  - `module-parse` PASS.
+  - `dialogue-check` PASS (with the LF reader, since the checkout is CRLF).
+  - Phase 2: `temple163b-cart` 9/9, `-tour` 8/8, `-bells` 6/6, `-arthur` 7/7, `-sky` 3/3, `-explorer` 6/6 and `-lens` 7/7, all PASS.
+  - Phase 1: `temple163-cart` 14/14, `-ways` 12/12 and `-guard` 11/11 PASS.
+  - `life165` 34/34 and `park170` 13/13 PASS.
+  - Frame time not measured.
+  - Two phase-1 tests failed on the way, and both are fixed:
+    - The siding remark at the split stop took the throw's key. It now comes after the ride.
+    - Vera's knocks fired in a save rewound to chapter 4. She is now missing only after the dig.
+- **Pictures:** `lba3/captures/temple-163b/` 20 pictures: the Broken Cart `bc1-siding`, `bc2-loop`, `bc3-righted`, `bc4-head`, `bc5-up`; the Last Tour `lt1-wait`, `lt2-wall`; the Silent Bells `sb1-bells`, `sb2-ring`; Arthur `ar1-toy`, `ar2-model`; the Other Sky `os1-engraving`, `os2-stars`; the Explorer `ex1-hatch`, `ex2-vera`, `ex3-free`; Lens outside `lx1-seal`, `lx2-open`; World `w1-crates`, `w2-cleared` (`bc1` and `lt1` show the crates best).
+  - Not taken:
+    - the Hamalayi heat line: the picture script lands him in the sea there, because the region did not stream in.
+    - the model's lit beads late in the game: the load showed the loading screen twice.
+    - Both are covered by tests (lens 1, arthur 3).
+  - Weak pictures:
+    - the seal and the open slab are small beside the bench.
+    - the engraving and the stars are faint.
+    - many pictures carry a radio line or the "Learned along the way" toast, which the picture script's reloads repeat.
