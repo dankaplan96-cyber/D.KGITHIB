@@ -8236,3 +8236,66 @@ Worktree `lba3-w4`, branch `local/order-163b` (not pushed). The switch `?temple1
   - **Desert's grey tower and horned pillars:** 3.2 m tile.
   - **Citadel plaza:** left alone.
 - **Not touched:** step flights (STAIR-1812), quoins and arch stones (TEX-1712), the Temple of Bù and LIFE-165's rooms. Colliders are identical both ways (tested).
+
+## 18.12 STAIR-1812b
+
+- **Order:** the owner's rule (18.12): no "cacophony" stairs anywhere in the game. STAIR-1812 drew Mosquibee, Otringal, Knartas and the Cistern Rise as one built stair. This order gives every other flight with a brick (or a block) per step and a busy tile the same look through `src/game/stair1812.js`. The switch is the same: `?stair1812=old` gives the old look for these flights too.
+- **How found:** every flight that `tests/lib/stairback.js` finds from the colliders was pictured in every area on the RTX 4060 (105 flights), and the step helpers were grepped (interiors included).
+- **Changed (one stair each; colliders, tread heights, doors and fronts untouched; the old blocks are only drawn with `=old`):**
+  - **Desert Island, ch4:**
+    - The School steps down into the cemetery (`desertpolish1.js`, 7 treads), one stair with cheeks. The old jagged cheek blocks are drawn only with `=old`.
+      - The coping is straight at the pitch, 0.55 m plus one rise over the nosing line. That is the average height of the old cheek blocks' tops.
+      - Trade-off, said plainly: the old cheek colliders still step every three treads, so they sit up to 0.57 m above or below the coping. A first try with the coping above all of them was 1.49 m over the nosing, a wall up to his chest in the side picture, so it was lowered.
+    - The forecourt steps over the bridge to the pupils' garden (`desertold.js`, 5 treads, no cheeks: the brick side walls and pillars stay).
+    - The plaza stair up to the rim walk by the pool (`desertold.js`, 5 treads).
+  - **Hamalayi, ch6 (pictures in `later/`):** the bank steps from the river to the bricked-up arch (`wave8world.js` bankSteps). Before, these were jittered blocks; now they are one stair in the rock's grey.
+  - **Ballastra, ch11-13 (pictures in `later/`):** every stone `stepsGeo` flight (`ballastra/look.js`): harbour 3, arches 3, gardens 4. The wooden ones are unchanged.
+  - The palette has a new `shade` option, a lightness factor (desert 0.7, Hamalayi 0.5, Ballastra 0.55). Without it a stair among darker masonry than the isles' pale cells stands out as a pale slab. Without `shade` the colours are unchanged, so STAIR-1812's flights are as they were.
+  - `stair1812.js` changes:
+    - `world` maps a flight's frame to the world for the STAIRS1812 record. The record now also keeps `fx, fz, len`, the foot's end and the flight's length.
+    - `g.userData.keepUV` is set, so a room Kit keeps the stair's metre UVs.
+- **Left as they are, already calm (checked by eye at the play camera in the survey):**
+  - Citadel's kit flights (`kitFlight1412`: town, promenade, plateau, lighthouse).
+  - Every wooden stair (Ballastra's wooden stepsGeo and garden stairs, rooms `cellar`, `kc_goats`, `celtemple`, `isle_liftdock`, `isle_platform`, `otrbar`, `otrhotel`).
+  - Zeelich's plain plaster steps by the bakery, and the Kesh house roof stair (plaster).
+  - Interiors seen at room distance: the tavern and its cellar, the Tralu cave, the sewer stairs (rubble mass with a lip), the Zeelich terminal, the monster room, the spider cave's rock.
+  - Intentionally rough, left alone: the Esmer base's rubble steps, the asylum's LBA1 block piles, and Otringal's plank walk.
+  - Not touched, as ordered: the Temple of Bu, the office and the school rooms, and `island.js`'s terrain and coping (BUSY-1812).
+  - Not judged: p68 (the survey shot showed only water), and a few rooms that render black in the harness (baggage, c3shaft, esmerbase, upper, wm_landing). Not investigated.
+- **Small fix:** `tests/stairback613.mjs` loaded its helper with `new URL().pathname`, which gives `C:\C:\...` on Windows. It now uses `fileURLToPath`.
+- **Pictures:** `captures/stair-1812b/` (ch4) and `captures/stair-1812b/later/` (ch6 and ch11-13). RTX 4060 D3D11 Chromium, High, 1920x1080, by day, fresh profile.
+  - Per flight: `<name>-<play|side>-<before|after>.png`, where before is `?stair1812=old`. `-pair.png` puts the two side by side.
+  - ch4: `desert-cemetery`, `desert-forecourt`, `desert-plaza`.
+  - later: `hamalayi-bank`, `ballastra-1..3`, `bl_arches-1..3`, `bl_gardens-1..4`.
+  - In `desert-forecourt-side` a pillar hides part of the steps.
+- **Tests:** see the commit message.
+
+## 18.12 STAIR-1812c
+
+- **Order:** the owner on STAIR-1812's side walls: "add rows of stone and an edge on top, and let it join well and make sense". Branch `local/stair-1812c` (on `local/stair-1812b`), not pushed.
+- **Switch:** `?stair1812c=old` gives STAIR-1812b's flat cheeks and sides; `?stair1812=old` still gives the old bricks. Colliders, treads, tread heights, doors and fronts are unchanged.
+- **What `src/game/stair1812.js` now draws:**
+  - **Courses:** one grid per flight. The bed joints sit at the treads' own levels, counted up from the foot tread, so a joint meets each tread where the tread meets the wall. A course is one rise high (0.23-0.34 m here; two rises where a rise is under 0.15 m). Stones are about 1.3 m long (whole runs, so the head joints sit on nosings), in a running bond.
+  - **Joints:** each stone is its own face, inset 1.1 cm at each joint, with its own patch of the map and a tone within 3 %. Behind the stones, 1.5 cm into the wall, is the same face in a darker tone (the mortar); you see it only in the joints. It is geometry and vertex colour only, in the same material: no new texture, no new pass.
+  - **Coping:** 9 cm deep, 4.5 cm over each face (it was 7 cm and 3 cm). It is cut into stones about 1.3 m long along the slope, with a lighter top, a darker underside on the overhang, and its own side colour, so the edge reads.
+  - **Newels:** a square block at the head and at the foot of each cheek, 4.5 cm over the wall on each side. Each newel has the wall's courses and a cap 3.5 cm over it all round, 10 cm deep, with a shallow hip. The coping dies into the newel 4 cm under the cap.
+  - **Feet:** the walls' and newels' feet go 12 cm under the lowest ground across their width (and under the flight's underside). No foot stands over the ground.
+  - **Open sides** (flights without cheeks, and the door landings): drawn in the same courses, one face per run, stepped with the treads.
+- **Flights with cheeks (all five have courses, coping and both newels):**
+  - Mosquibee door flights 1 and 2 (28 and 27 steps).
+    - The head newels stand at the brink, as gate posts where the steps leave the landing.
+    - I did not run a wall along the landing to the HONEY cell's wall. The ground beside the landing is the apron at the landing's level (within 4 cm), and he can walk there. A wall with no collider would be one he walks through. Adding a collider would change the colliders, which the order keeps as they are.
+    - The building's wall is 1.8 m behind the head newels, so nothing runs through it.
+  - Mosquibee deck flight: the head newels stand at the deck's edge, by the plank bridge.
+  - Otringal (21 steps): head newels on the bank, foot newels on the square.
+  - Desert School steps into the cemetery: head newels on the plateau, foot newels beside the gate's brick walls.
+    - The coping keeps 1812b's lowered height (0.55 m plus a rise over the nosings, not chest high).
+    - The newels stand 14 cm over the coping where it meets them.
+- **Flights without cheeks** (courses on their open sides; no coping or newel, because there is no wall to cap):
+  - Knartas, the Cistern Rise, the desert forecourt and plaza steps.
+  - Hamalayi bank steps; Ballastra's harbour, arches and gardens flights. At the play camera these show little change.
+- **Otringal "upper flight" (the eye check's crop `01-otringal-flight-treads.png`):** I found no flight there. Near (1893, 14, 1782-1790) there are six market stalls: brick-tiled roofs with teal gutters, on posts over brick counters, with colliders but no stair colliders. Otringal's only flight is the 21-step one at (1893, 1773.6-1778.6), which this order covers. The stall roofs are left to the other agent, as asked.
+- **Pictures:** `captures/stair-1812c/` (ch1-4) and `captures/stair-1812c/later/` (Hamalayi, Ballastra). RTX 4060 D3D11 Chromium, High, 1920x1080, fresh profile.
+  - Names: `<flight>-<side|play|own>-<before|after|pair>.png`, where before is `?stair1812c=old`.
+  - `own` views exist for flight1, flight2, mosqdeck, otringal, knartas, zeelich and desert-cemetery.
+- **Tests:** see the commit message.

@@ -45,7 +45,8 @@ import { tm, pm, ctex, cached, bbox, cyl, lathe, frame, rod } from './kit.js';
 import { smoothstep } from '../engine/math.js';
 import { roomOcc } from './roomocc.js';
 import { PLACES164 } from './places164.js';   // (PLACES-164 §9: the trough first, then the fountain; the bowls lifted out)
-import { DESFEET1712 } from './esmer202.js';   // (DESFEET-1712: the grave slabs and the path's flags hold his feet at their tops; ?desfeet1712=old)
+import { DESFEET1712 } from './esmer202.js';
+import { STAIR1812, stair1812 } from './stair1812.js';   // (STAIR-1812b: the cemetery's steps drawn as one built stair; ?stair1812=old)   // (DESFEET-1712: the grave slabs and the path's flags hold his feet at their tops; ?desfeet1712=old)
 
 // ------------------------------------------------------------------ places (desert.js's local frame, metres)
 // Port Ludo's harbour square at the top of the quay street, where the climb from the pier levels out on the old plain
@@ -398,14 +399,24 @@ export function buildPolish1(C) {
   // the worn steps down from the track's plateau to the west gate, between low cheek walls
   {
     const S = STEPS, run = S.x1 - S.x0, dep = run / S.n, low = CEMETERY.y;
+    // (STAIR-1812b, the owner 18.12: "no textures of this kind in the whole game": a brick per step in the small dressed
+    //  stone, its courses never in line, between cheeks stepped every three treads (a saw-tooth top); now one built stair,
+    //  in the cemetery's sandstone, its cheeks one wall each side under a straight coping 0.55 m and a riser over the
+    //  nosing line: the old blocks' tops on average (they stood 0.36-1.49 m over it, level over three treads each; a
+    //  coping over the highest stood 1.5 m over the treads, a wall to his chest). The colliders as they were: their tops
+    //  step every three treads, within 0.57 m of the coping either way. ?stair1812=old: the bricks)
+    const S1812 = STAIR1812 ? [] : null;
     for (let i = 0; i < S.n; i++) {
       const topY = S.top + (low - S.top) * (i + 1) / (S.n + 1), x = S.x0 + (i + 0.5) * dep, bot = Math.min(topY - 0.3, H(x, S.z) - 0.4);
-      B.add(bbox(dep + 0.04, topY - bot, S.w, 0.03, 1), M.stone, x, (topY + bot) / 2, S.z);
+      if (S1812) S1812.push({ k: i, va: i * dep, vb: (i + 1) * dep, top: topY, bot: Math.min(topY - 0.3, H(x, S.z - S.w / 2 - 0.4) - 0.4, H(x, S.z + S.w / 2 + 0.4) - 0.4, bot), ul: -S.w / 2, ur: S.w / 2 });
+      else B.add(bbox(dep + 0.04, topY - bot, S.w, 0.03, 1), M.stone, x, (topY + bot) / 2, S.z);
       col({ type: 'box', x, z: S.z, hw: dep / 2 + 0.12, hd: S.w / 2, top: topY, stair: true });
     }
+    if (S1812) { const at = (v, u) => [S.x0 + v, S.z + u];
+      stair1812(B, { at, ground: (v, u) => H(...at(v, u)), dir: [1, 0], pieces: S1812, cheek: true, landing: false, cw: 0.38, cup: 0.55 + (S.top - low) / (S.n + 1), seed: 1812, world: (x, z) => { const w = W(x, z); return [w.x, w.z]; }, island: 'desert-cemetery', stone: '#cfc2aa', shade: 0.7 }); }
     for (const s of [-1, 1]) for (let i = 0; i < S.n; i += 3) {
       const x0 = S.x0 + i * dep, x1 = Math.min(S.x1, x0 + 3 * dep), topY = S.top + (low - S.top) * (i + 0.5) / (S.n + 1) + 0.55, z = S.z + s * (S.w / 2 + 0.2), bot = Math.min(low, H((x0 + x1) / 2, z)) - 0.4;
-      B.add(bbox(x1 - x0, topY - bot, 0.36, 0.05, 1), M.grey, (x0 + x1) / 2, (topY + bot) / 2, z);
+      if (!S1812) B.add(bbox(x1 - x0, topY - bot, 0.36, 0.05, 1), M.grey, (x0 + x1) / 2, (topY + bot) / 2, z);
       // (DP1-BREAK: block: 0.36 m over the landing and the plateau beside the top flight, under a step up, it was walked
       //  through and he dropped onto the steps through a wall)
       col({ type: 'box', x: (x0 + x1) / 2, z, hw: (x1 - x0) / 2, hd: 0.18, top: topY, noStand: true, seeThrough: true, block: DP1FIX });
