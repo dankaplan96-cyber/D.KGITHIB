@@ -12,6 +12,7 @@
 // (a door or gate leaf at its hinge, a flag at its hoist, a pipe on its axis, a wall piece on the wall's face).
 import * as THREE from 'three';
 import { pm } from './kit.js';
+import { ZFIGHT1812 } from './zfight1812.js';   // (ZFIGHT-1812: a piece's twin faces drawn once; ?zfight1812=old)
 
 const ROUGH = { wood: 0.85, stone: 0.78, metal: 0.5, cloth: 0.95 };
 export const kitMaterial = (kind) => pm('#ffffff', ROUGH[kind] ?? 0.85, { vertexColors: true, ...(kind === 'metal' ? { metalness: 0.35 } : {}) });
@@ -21,7 +22,22 @@ const _c = new THREE.Color();
 
 export function makeKit(url, tag) {
   let DATA = null, LOADING = null;
-  const GEO = new Map();
+  const GEO = new Map(), TWIN = new Map();
+  // (ZFIGHT-1812) a piece's triangles that repeat one drawn before on the same three corners (in this slot or an earlier
+  // one of the piece, either winding): a solidified panel's inner face on another part's outer one. Drawn with both
+  // sides, the two fought in two colours (the Library's shelves, the mine's ore cart). Per slot: the set left out.
+  function twins(name) {
+    if (TWIN.has(name)) return TWIN.get(name);
+    const E = DATA?.pieces?.[name], out = {}, seen = new Set();
+    for (const kind of Object.keys(E?.slots || {})) {
+      const S = E.slots[kind], P = unb64(S.p, Int16Array), I = unb64(S.i, Uint16Array), drop = new Set();
+      const q = (v) => P[v * 3] + ',' + P[v * 3 + 1] + ',' + P[v * 3 + 2];
+      for (let t = 0; t < I.length; t += 3) { const k = [q(I[t]), q(I[t + 1]), q(I[t + 2])].sort().join('|'); if (seen.has(k)) drop.add(t); else seen.add(k); }
+      if (drop.size) out[kind] = drop;
+    }
+    TWIN.set(name, out);
+    return out;
+  }
   const load = (u = url) => (LOADING ||= fetch(u).then((r) => (r.ok ? r.json() : null)).then((d) => (DATA = d)));
   function geometry(name, kind) {
     const key = name + '/' + kind;
@@ -36,7 +52,8 @@ export function makeKit(url, tag) {
     g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
     g.setAttribute('normal', new THREE.BufferAttribute(nrm, 3));
     g.setAttribute('color', new THREE.BufferAttribute(col, 3));
-    g.setIndex(new THREE.BufferAttribute(I, 1));
+    const drop = ZFIGHT1812 ? twins(name)[kind] : null;
+    g.setIndex(new THREE.BufferAttribute(drop ? Uint16Array.from(I.filter((v, j) => !drop.has(j - (j % 3)))) : I, 1));
     g.computeBoundingSphere();
     GEO.set(key, g);
     return g;

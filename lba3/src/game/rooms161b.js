@@ -31,6 +31,7 @@ import { loadKit122, kit122 } from './kit122.js';   // (the Library's own kit, p
 import { loadKit126, kit126 } from './kit126.js';
 import { KCOL } from './principal68s2cols.js';
 import { mergeStatic } from '../engine/merge.js';
+import { ZFIGHT1812, roomFrameSlab, settleKit } from './zfight1812.js';
 
 export { ROOMS161 };
 
@@ -46,7 +47,8 @@ function planRoom(B, { OX, OZ, H, t = 0.4, floor, slab, wall, rim = 0.45 }) {
   const area = (x0, z0, x1, z1, open = '') => {
     const e = (s) => (open.includes(s) ? 0 : t / 2);
     const [a0, b0] = L(x0 - e('w'), z0 - e('n')), [a1, b1] = L(x1 + e('e'), z1 + e('s'));
-    k.add(new THREE.BoxGeometry(a1 - a0, 0.1, b1 - b0), floor, (a0 + a1) / 2, -0.05, (b0 + b1) / 2);
+    if (ZFIGHT1812) k.add(roomFrameSlab(new THREE.BoxGeometry(a1 - a0, 0.1, b1 - b0), (a0 + a1) / 2, (b0 + b1) / 2), floor, 0, -0.05, 0);   // (ZFIGHT-1812: the tiles counted from the room's centre: no half-tile jump at a seam)
+    else k.add(new THREE.BoxGeometry(a1 - a0, 0.1, b1 - b0), floor, (a0 + a1) / 2, -0.05, (b0 + b1) / 2);
     k.add(new THREE.BoxGeometry(a1 - a0, 0.7, b1 - b0), slab, (a0 + a1) / 2, -0.45, (b0 + b1) / 2);
     const [c0, d0] = L(x0, z0), [c1, d1] = L(x1, z1);
     B.col((c0 + c1) / 2, (d0 + d1) / 2, (c1 - c0) / 2 + 0.05, (d1 - d0) / 2 + 0.05, 0, { seeThrough: true, bottom: -1 });
@@ -85,6 +87,9 @@ function planRoom(B, { OX, OZ, H, t = 0.4, floor, slab, wall, rim = 0.45 }) {
   // crosses the wall within REACH m (nearer than that the wall hides him; farther, the camera's height clears it)
   const REACH = 8;
   const cutWalls = () => {
+    // (ZFIGHT-1812: a cut wall is its own Kit; its ends and caps lay in the main walls' and the floor's faces, which
+    //  settleKit cannot see from one Kit: settled together first, the wall with the room's pieces, its stub likewise)
+    if (ZFIGHT1812 && cuts.length) { const main = [...k.buckets]; settleKit([...main, ...cuts.flatMap((w) => [...w.kit.buckets])]); settleKit([...main, ...cuts.flatMap((w) => [...w.sk.buckets])]); }
     for (const w of cuts) { w.kit.flush(); w.sk.flush(); }
     if (!cuts.length) return;
     const set = (w, on) => { if (on === w.cut) return; w.cut = on; w.g.visible = !on; w.stub.visible = on; };

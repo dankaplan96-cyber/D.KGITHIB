@@ -8470,3 +8470,13 @@ Windows-safe file paths: every `new URL(..., import.meta.url).pathname` (and `pa
 - tools/vesk-face.mjs
 
 `tests/stairback613.mjs` and `tests/desert-polish1.mjs` are fixed on `local/stair-1812b` and `local/stair-1812c`, so they are left untouched here.
+
+## 18.12 ZFIGHT-1812
+
+Faces fighting in rooms again (Water Office chequer stair-step, School practice room blocks vs caps). Cause: rooms built since SWEEP-318 (ROOMS-161 rooms, FIXES-1712 frames and posts, house rims) put caps flush on block tops and piece ends flush in the next face, and planRoom counted each floor slab's tiles from its own centre (the office's half-tile jump). Blender kit pieces (kit122/kit126, props613) carry twin triangles.
+
+- `src/game/zfight1812.js` (new; `?zfight1812=old` = the look before): `settleKit` in `Kit.flush()` moves one of two coplanar overlapping faces (hidden: back up to 1 cm; seen: out 4 mm up / 1 cm side; planes out); planRoom floor slabs counted from the room centre; cut walls settled with the room's Kit; twin triangles dropped in kitpack.js and props613.js. Colliders untouched.
+- Scan (interior-flicker, ch4, 164 rooms): coplanar clusters >= 0.02 m2 363 (47.7 m2) -> 111 (5.5 m2).
+- Left as they were, listed in the test with ceilings: p68_library turned shelves, sewer slime decals, nellhouse bars, house panel, Bù temple shells (temple161.js, not edited).
+- Not edited: desert*.js, bu70.js, temple161.js, park170.js, life165e/f. Their Kits pass through Kit.flush(), so settleKit reaches them behind the switch.
+- Test `tests/zfight1812.mjs` (29 rooms); doc `docs/lba-maturity/ZFIGHT-1812.md`; pictures `captures/zfight-1812/`.
