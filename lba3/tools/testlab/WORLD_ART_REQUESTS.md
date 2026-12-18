@@ -8260,3 +8260,7 @@ The EYE-1812 report (what was seen, the black-room cause: the old picture script
 ## 18.12 night (local): HOLD `local/busy-1812b`, do not merge
 
 The owner saw the BUSY-1812b pictures: "I did not like the fix you just did". It went too far: the domes, plaster and rock tops became flat untextured colour. Do not merge `local/busy-1812b` until a corrected version is pushed. The other branches in the note above are unaffected.
+
+## 18.12 night (local): `local/busy-1812b` DROPPED
+
+The owner: drop the whole BUSY-1812b fix (all rows: plaster, rock tops, Otringal roofs and market, otrbar, sewers, tavcellar, chapter 5+). Do not merge `local/busy-1812b`; the game keeps today's look there. The bl_arches arch foot and the empty `p68_tavern` remarks in its note are still for the cloud to look at if it wants.
