@@ -13,8 +13,17 @@
 import * as THREE from 'three';
 import { pm } from './kit.js';
 
-const ROUGH = { wood: 0.85, stone: 0.78, metal: 0.5, cloth: 0.95 };
-export const kitMaterial = (kind) => pm('#ffffff', ROUGH[kind] ?? 0.85, { vertexColors: true, ...(kind === 'metal' ? { metalness: 0.35 } : {}) });
+const ROUGH = { wood: 0.85, stone: 0.78, metal: 0.5, cloth: 0.95, glass: 0.3 };
+// DESERT-1812 kit (docs/lba-maturity/DESERT-1812-KIT.md): a fifth slot, `glass`, a lamp's glass (assets/poly/desert1812kit.json:
+// the village lanterns, the street lamps, the lighthouses' lanterns, the torch chimneys). Its material glows warm and is
+// named userData.lamp315, so lightlamps.js puts it out by day and lights it by the hour as the street lamps (no new
+// lights). No kit before it has a glass slot: the four materials as before.
+const GLASS_KIT = () => {
+  const m = pm('#ffffff', ROUGH.glass, { vertexColors: true, emissive: '#ffd890', emissiveIntensity: 0.9 });
+  m.userData.lamp315 = true;
+  return m;
+};
+export const kitMaterial = (kind) => (kind === 'glass' ? GLASS_KIT() : pm('#ffffff', ROUGH[kind] ?? 0.85, { vertexColors: true, ...(kind === 'metal' ? { metalness: 0.35 } : {}) }));
 
 const unb64 = (s, T) => { const b = Uint8Array.from(atob(s), (c) => c.charCodeAt(0)); return new T(b.buffer, b.byteOffset, b.byteLength / T.BYTES_PER_ELEMENT); };
 const _c = new THREE.Color();

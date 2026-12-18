@@ -8507,3 +8507,20 @@ DESERT-1812 b is placed in the game, on by default. `?desert1812=old` gives the 
 - Old saves inside the new stone load on the forecourt or the terrace.
 - Against LBA2: the gate and the door line match the original. Our well is 2.9 m off and the kiosk 7.5 m off; neither is moved here.
 - Tests and pictures: see `docs/lba-maturity/DESERT-1812-TEMPLE.md` ("Placed") and `captures/desert-1812/temple/`.
+
+## 18.12 DESERT-1812 kit: missing originals for the owner's OK
+
+The owner wants Desert Island within 1–2 m of LBA2, with every missing original at its spot (DESERT-1812-AUDIT.md, decision 4). This kit builds those pieces as our own models, plus the village lamps the cloud ordered. **Nothing is placed**: each district branch places its own pieces.
+- Sheet for the owner: `captures/desert-1812/kit-sheet.jpg`. It is the game's renderer (RTX 4060, High, 1920×1080, a fresh profile, chapter 4), each piece on the desert's sand beside Twinsen, labelled with its triangles.
+- Pieces: `assets/poly/desert1812kit.json`, built by `tools/blender/desert1812kit_poly.py` (Blender 5.3; kit153's AO baked on the GPU). The doc is `docs/lba-maturity/DESERT-1812-KIT.md`, with each piece, its colliders and spots, and where each district places it at the original's coordinates.
+- 29 pieces, 10,762 triangles in all; the largest is the boat at 929:
+  - harbour: the modular dark rock breakwater (run, corner, end with the tower pad), the green/white and red/white lighthouses, quay cones, the harbour boat, the cargo crane, crates, a pallet, the yellow saucer;
+  - Kesh: the granite house S36 (keyhole door, lattice window, lattice gate), the double street lamp, teal lattice panels and pillar, a drying rack;
+  - lamps (the cloud's order): an oil lantern on a door bracket, a tall lantern post (also the crater's lantern, 56);
+  - crater: the horned statue, the mossy gateway with its rubble pillars and grille, the dead red tree, the School's stone tub, barbed wire on X posts, the skull warning sign;
+  - park: the white balustrade on its terrace (run, corner, post), the TEMPLE PARK billboard;
+  - oasis: the torch posts and log.
+- The island's language as on the temple: peach and sand stone in large calm courses, the red band, teal trim and dome caps, brass and copper. No busy brick and no blank flats.
+- The lamps' glass is a new kit slot, `glass`. `kitpack.js` gives it a warm glowing material named `userData.lamp315`, so lightlamps.js lights it by the hour. No new lights. This is the only game file touched; no earlier kit has a glass slot.
+- Tests: module-parse PASS; `tests/desert1812kit.mjs` (new) PASS, 9 checks. No measurement.
+- Not built: the racetrack pieces (decision 1), the park gate's totems (not in decision 4's list), and the containers (ours match).
