@@ -10,9 +10,9 @@
 // Colliders are boxes in the piece's frame: { type: 'box', x, y, z (the box's foot, middle), w, h, d, ry }. Spots are named
 // points: { p: [x, y, z], ... }. The frame: metres, +y up, +z the piece's front, the origin on the floor at its middle
 // (a door or gate leaf at its hinge, a flag at its hoist, a pipe on its axis, a wall piece on the wall's face).
+import { kitWater } from './oldwater.js';   // (WATER-1812: the pieces' basins laid as Citadel's still water; ?water1812=old as before)
 import * as THREE from 'three';
 import { pm } from './kit.js';
-import { kitWater } from './oldwater.js';   // (WATER-1812: the pieces' basins laid as Citadel's still water; ?water1812=old as before)
 
 const ROUGH = { wood: 0.85, stone: 0.78, metal: 0.5, cloth: 0.95 };
 export const kitMaterial = (kind) => pm('#ffffff', ROUGH[kind] ?? 0.85, { vertexColors: true, ...(kind === 'metal' ? { metalness: 0.35 } : {}) });
