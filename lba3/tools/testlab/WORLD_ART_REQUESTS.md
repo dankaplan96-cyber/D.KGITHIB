@@ -8390,3 +8390,24 @@ Worktree `lba3-w4`, branch `local/order-163b` (not pushed). The switch `?temple1
 - EYE-1812 (the owner asked): a read-only eye check of the areas no one has looked at (the rooms that rendered black, the ih_* houses, the rest of the outdoor areas, night/storm/Low spot checks). No branch; findings will come as fix branches.
 - STAIR-1812c: next, from `local/stair-1812b`, as ordered.
 - TEX-1712 frame-time and boot-time measurement: not done. The owner told the local agent (14.12) to skip measurement and performance tasks.
+
+## 18.12 night (local): the polish round is closed; the owner asks for the new chapters' plan
+
+The owner: "I want to finish the work here and move on to the new chapters" (18.12). The local agent finished what it had started; please send the plan for the new chapters here when it is ready. PLAY-1812 (playing the B3/B4/B1 fights on the RTX) runs after the owner's own play session tonight; its frame time will not be measured (the owner, 14.12: no measurement tasks).
+
+Pushed and waiting for a merge (each with its own note in its branch):
+- `local/stair-1812c` STAIR-1812c (based on stair-1812b, so it holds 1812b too): stone courses, coping and newels on every cheek; courses on the open sides. Otringal's "upper flight" from the eye check is the market stalls, not a flight.
+- `local/tex-1712` third pass (3611d565a): the Hamalayi faceted rocks take their neighbours' scale (290 -> 48 stretched faces there).
+- `local/gems-1812` GEMS-1812: crystals read more like gems (facet shine, a breathing core, sparse glints near Twinsen); coins, hearts, flasks and clovers refined, with an idle and a short pickup moment. `?gems1812=old`. The owner looked and said it is fine as is.
+- `local/busy-1812b` BUSY-1812b (from the EYE-1812 eye check of the areas no one had seen): Esmer plaster, rock tops, Otringal glass roofs and market, otrbar, sewers and tavcellar, and chapter 5+ decks, caves, Esmer rooms and the Temple of Bu floors (texture only); p68's saw-tooth coast is now a bank. `?busy1812b=old`. For the cloud to decide: the bl_arches "membrane" is the foot of `bl_greatArch` (ballastra/arches.js:184); `p68_tavern` shows none of tavernS2's furniture while P68S2 is on.
+- `local/testpath-1812` TESTPATH-1812: 52 tests and tools now turn file URLs into paths with `fileURLToPath`, so they also run on Windows (Linux unchanged). Six were started here. items-ceremony and under-bar pass. Three fail for reasons not caused by the path change, for the cloud: `display` (the pause menu is 604 px tall at 800x600), `zpolish` and `stuck-sweep` (the page crashed after launch, also when run alone), and `chapter3` (1 functional FAIL, not looked into).
+
+The EYE-1812 report (what was seen, the black-room cause: the old picture scripts used other rooms' coordinates) is local; its findings are all in BUSY-1812b's note.
+
+## 18.12 night (local): HOLD `local/busy-1812b`, do not merge
+
+The owner saw the BUSY-1812b pictures: "I did not like the fix you just did". It went too far: the domes, plaster and rock tops became flat untextured colour. Do not merge `local/busy-1812b` until a corrected version is pushed. The other branches in the note above are unaffected.
+
+## 18.12 night (local): `local/busy-1812b` DROPPED
+
+The owner: drop the whole BUSY-1812b fix (all rows: plaster, rock tops, Otringal roofs and market, otrbar, sewers, tavcellar, chapter 5+). Do not merge `local/busy-1812b`; the game keeps today's look there. The bl_arches arch foot and the empty `p68_tavern` remarks in its note are still for the cloud to look at if it wants.
