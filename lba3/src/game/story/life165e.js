@@ -37,14 +37,16 @@ export { LIFE165E_ON };
 const PAY = 10;
 const ID = 'l165e_crawler';
 // ---- where (temple161plan.js cells; i east, j south)
-// buhall: Odo's ticket window (its counter 1.07 m up, its east end) and Vera's sorting table (0.92 m up, before the crate)
-const WINDOW = { c: [54.4, 3.3], y: 1.1, ry: 0.15 }, TABLE = { c: [57.8, 11.85], y: 0.93, ry: 0.05 };
+// buhall: on the room's own furniture (temple161.js), from its own anchors: Odo's ticket counter (a cell in front of his
+// spot, 1.1 m up; the box at its east end) and Vera's sorting table (R.table, 0.92 m up; the box beside the cores' tray).
+// (x, z: metres from the anchor; the box lengthwise along the counter and the table)
+const WINDOW = { dx: 0.55, dz: 0.9 * 0.8672, y: 1.1, ry: Math.PI / 2 + 0.06 }, TABLE = { dx: -0.2, dz: 0.32, y: 0.92, ry: Math.PI / 2 - 0.04 };
 // bu_ship: the floor under the pad's south wall, from the bridge's foot east to the pillars (its middle row 27-40). The
 // nest over the dropped spanner (life165data.js, cell 5.5, 27.5); the crawler's own ground; his ground (where it sees
 // him); the mites' way out from under the pad; Odo and his lamp, later, at the bridge's foot
 const NEST = [6.2, 29.3], LEASH = { i0: 4.6, i1: 16.8, j0: 28.3, j1: 39.4 }, FLOOR = { i0: 2.0, i1: 20.2, j0: 25.6, j1: 41.2 };
 const BURROW = [[10.8, 27.8], [14.2, 27.8]];
-const ODO = { c: [7.6, 30.4], a: -2.5 }, LAMP = [8.25, 30.0];
+const ODO = { c: [7.6, 30.4], a: -2.5 }, LAMP = [8.0, 31.1];   // (the lamp at his feet on the hall's side, clear of the BÙ plinth behind him)
 const HATCH = [16.9, 18.5];
 // B2's numbers (LIFE-165 "### B2"): the Crawler's own tell (1 s, quicker after the call), slam ring and opening (1.3 s);
 // four heavy blows; the mites at two
@@ -484,8 +486,10 @@ export class Life165E extends ChapterBase {
       P.box = { g: o, wx: w.x, wz: w.z, wy: y };
     }
     if (rid === 'buhall') {
-      const mk = (spot) => { const w = cellWorld('buhall', spot.c[0], spot.c[1]); const o = coreBox(); o.rotation.y = spot.ry; return put(o, w, floor(w, 0.6) + spot.y); };
-      P.window = mk(WINDOW); P.table = mk(TABLE);
+      // (the hall's floor under each, from above: the store below it is another floor; the tops are no ground of their own)
+      const base = R.npcSpots?.odo;
+      const mk = (at, spot) => { if (!at) return null; const w = { x: at.x + spot.dx, z: at.z + spot.dz }, o = coreBox(); o.rotation.y = spot.ry; return put(o, w, floor(w, gp.y + 30) + spot.y); };
+      P.window = mk(base, WINDOW); P.table = mk(R.table, TABLE);
     }
     if (rid === 'bu_ship') {
       // Odo's lamp at his feet (a glow, no light of its own: the hall's lamps are the hall's)

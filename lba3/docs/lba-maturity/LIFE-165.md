@@ -275,6 +275,12 @@ Choices made where the plan was open:
 - **Odo.** From the order on, the box is on his ticket window. Every other talk (after TEMPLE-163's first talk, the
   ticket line and phase 2's news of a way down) he has `_net` "hot-water bottle", `_home` "the only stop", and between
   them "Vera says keep it cool. I keep it company."
+- **Where the box sits.** On the hall's own furniture, placed from its own anchors (temple161.js `R.table` and
+  `R.npcSpots.odo`): on Vera's sorting table beside the cores' tray, and on the east end of Odo's ticket counter, from
+  the hall's floor up (the core store is another floor 10 m below; the tops are not ground of their own).
+- **Open for the owner.** In chapter 5 TEMPLE-163b has Vera missing in the catacombs (her cold cup and note), while this
+  quest reads "she has gone" from BU-70's crew rule: her ferry note's P.S. and the tin pay for the box. Both notes are
+  shown; whether the P.S. should wait until she is freed is a call for the owner.
 - **Not built.** Tobi at Odo's booth (needs the BU-70 owner's OK); the tour map's chalk and the brass bird are phase A's.
 
 ### `buhall`: the upper temple (55.5 × 55.5 m)
@@ -773,10 +779,13 @@ Not used:
     toast once a visit. Four heavy blows; at the second, two mites from under the pad and its crystals turn orange. A
     hint after 30 s of fighting without a heavy blow names the charge key.
   - **Light.** A soft glow sprite over its crest, brighter in its tell; no real light.
+  - **Cover.** The hall's stone blocks stand on its floor; a ball thrown with one between stops on it (the aim assist
+    offers only what he sees). From a clear line a plain ball glances at 5.7 m and a charged one counts at 4.9 m
+    (automated runtime only, SwiftShader).
   - **After.** l165_b_crawler. From chapter 6, Odo stands at the bridge's foot with a lamp (a glow, no light). He is an
     indoor self (`l165_odo2`) of BU-70's Odo, who is hidden meanwhile. His lines: the plan's two, "I'm not going in. I'm
     a guide, not a pilot." (also said when Twinsen comes back out of the craft's hatch), and the flower line once the
-    cactus has flowered.
+    cactus has flowered. His lamp stands at his feet on the hall's side, clear of the BÙ plinth behind him.
 
 ### B3: the meter drone (`office`)
 - **Who, why now.** A Project warden drone fitted to read meters. Since the water came back hot (chapter 2) it reads

@@ -6,7 +6,8 @@
 //   3  back to Vera: logged, 10 kashes (l165_bu4 = 1), the box on her table; after the order, her note's P.S. and the box
 //      on Odo's window, his line; another way: she has gone before it was found, the note tells of it, the tin pays
 //   4  chapter 5, the ship hall: the crawler on its nest over the spanner (not offered); quiet at the steel doors; it wakes
-//      on its floor; a plain ball glances; the slam ring; the walkway out of its reach; walked out and back: on the nest
+//      on its floor; a plain ball glances; the slam ring; the walkway out of its reach; a charged ball from range counts;
+//      walked out and back: on the nest
 //      at full; a lost fight is the game's Game Over → Retry, the crawler on the nest; four heavy blows (charged throws):
 //      the mites at two, beaten at four (l165_b_crawler), the spanner offered, nothing of the fight in the save
 //   5  chapter 6: Odo with his lamp at the bridge's foot (his booth's self hidden), his lines; the hatch line
@@ -47,7 +48,7 @@ const HELP = () => {
     flags: () => Object.fromEntries(['l165_bu1', 'l165_bu2', 'l165_bu3', 'l165_bu4', 'l165_b_crawler', 't163_bcUp', 't163_bcStop'].map((k) => [k, G.flags[k] ?? null])),
     talk: (id) => { window.SAID.length = 0; const c0 = G.hero.coins; const t = P.talk(id); P.settle(); return { r: t.r, keys: window.SAID.slice(), coins: G.hero.coins - c0 }; },
     use: (x, z, kind) => { window.SAID.length = 0; const c0 = G.hero.coins; const u = P.use(x, z, { kind }); for (let i = 0; i < 60 * 8; i++) { G.step(1 / 60); if (G.state === 'dialog') P.settle(); } P.settle(); return { u: u.r || u, keys: window.SAID.slice(), coins: G.hero.coins - c0 }; },
-    props: () => { const B = L._props; return { box: B.butemple?.box?.g.visible ?? null, table: B.buhall?.table?.visible ?? null, window: B.buhall?.window?.visible ?? null, lamp: B.bu_ship?.lamp?.visible ?? null }; },
+    props: () => { const B = L._props, up = (o) => { if (!o) return null; const w = o.getWorldPosition(G.hero.pos.clone()); return +(w.y - G.physics.groundAt(w.x, w.z, w.y + 0.5)).toFixed(2); }; return { box: B.butemple?.box?.g.visible ?? null, table: B.buhall?.table?.visible ?? null, window: B.buhall?.window?.visible ?? null, lamp: B.bu_ship?.lamp?.visible ?? null, tableUp: up(B.buhall?.table), windowUp: up(B.buhall?.window) }; },
     items: () => S.items().map((i) => i.id),
     cell: (p) => L.cellOf(p || G.hero.pos).map(r2),
     E: () => { const E = L.E; return { E: !!E, alive: !!E?.alive, state: E?.state ?? null, blows: E?.blows ?? null, cell: E ? L.cellOf(E.pos).map(r2) : null, mites: G.enemies.filter((e) => /^l165e_mite/.test(e.id || '') && e.alive).length, bar: L._bar ?? null, room: G.room?.id }; },
@@ -70,7 +71,26 @@ const HELP = () => {
       }
       K.delete('KeyF'); K.delete('ArrowLeft'); K.delete('ArrowRight'); for (let i = 0; i < 20; i++) { h.hp = h.maxHp; G.step(1 / 30); if (G.state === 'dialog') P.settle(); }
       return { b0, b1: L.E?.blows ?? null, alive: !!L.E?.alive, st: L.E?.state, tr: tr.slice(-8).join(' ') }; },
-    plain: () => { const E = L.E, b0 = E.blows; P.throwAt(E.pos.x, E.pos.z); G.hero.hp = G.hero.maxHp; P.settle(); return { b0, b1: L.E?.blows, toast: document.getElementById('toast')?.innerText || '' }; },
+    // a plain ball as he would throw it: once he sees it (the hall's stone blocks stand between at times), 2.5-6 m off
+    plain: () => { const E = L.E, b0 = E.blows, h = G.hero; let gl = 0, d = null; const g0 = L.glance.bind(L); L.glance = () => { gl++; return g0(); };
+      for (let i = 0; i < 30 * 8 && d === null; i++) { h.hp = h.maxHp; const dd = Math.hypot(E.pos.x - h.pos.x, E.pos.z - h.pos.z); if (G.targeting.visible(E, 9) && dd > 2.5 && dd < 6 && G.ball.state === 'idle') { d = +dd.toFixed(2); P.throwAt(E.pos.x, E.pos.z); } else G.step(1 / 30); }
+      L.glance = g0; h.hp = h.maxHp; P.settle(); return { b0, b1: L.E?.blows, gl, d }; },
+    // a heavy blow from range: from a cell 5.6-7.2 m off its nest with the way between clear, charged as it comes, let go
+    // 4.5-6.5 m off while he sees it
+    range: () => { const ph = G.physics, E = L.E, cells = [];
+      for (let i = 4; i <= 17; i += 0.5) for (let j = 28.5; j <= 39; j += 0.5) { const w = L.at([i, j]), y = ph.groundAt(w.x, w.z, E.pos.y + 1); if (Math.abs(y - E.pos.y) > 0.2) continue; const d = Math.hypot(w.x - E.pos.x, w.z - E.pos.z); if (d < 5.6 || d > 7.2) continue;
+        let ok = true; for (let k = 0; k <= 4 && ok; k++) { const t = (k / 4) * 0.7; ok = ph.lineOfSight(w.x, y + 1.2, w.z, E.pos.x + (w.x - E.pos.x) * t, E.pos.y + 0.8, E.pos.z + (w.z - E.pos.z) * t); }
+        if (ok) cells.push([i, j, d]); }
+      const c = cells.sort((p, q) => Math.abs(p[2] - 6.6) - Math.abs(q[2] - 6.6))[0]; if (!c) return { cell: null };
+      const h = G.hero, C = h.combat, K = G.input.keys, b0 = E.blows, w = L.at([c[0], c[1]]); P.go(w.x, w.z, { tol: 0.3, fight: false, maxT: 25 }); P.settle();
+      let rel = null; const lt = G.ball.launch.bind(G.ball); G.ball.launch = (hh, b, lv, op) => { rel = { d: +Math.hypot(E.pos.x - h.pos.x, E.pos.z - h.pos.z).toFixed(2), st: E.state, charged: !!op?.charged }; return lt(hh, b, lv, op); };
+      for (let i = 0; i < 30 * 14 && !rel; i++) { h.hp = h.maxHp; h.mp = h.mpMax; if (G.state === 'dialog') P.settle();
+        const T = C.throwing, d = Math.hypot(E.pos.x - h.pos.x, E.pos.z - h.pos.z);
+        if (!T) { if (E.state === 'chase' && d <= 8.5 && G.ball.state === 'idle' && !C.busy) { P.face(E.pos.x, E.pos.z); K.add('KeyF'); G.input.taps.add('KeyF'); } }
+        else if (!T.released) { if (T.full && d >= 4.5 && d <= 6.5 && G.targeting.visible(E, 9)) K.delete('KeyF'); else K.add('KeyF'); }
+        G.step(1 / 30); }
+      K.delete('KeyF'); G.ball.launch = lt; for (let i = 0; i < 45; i++) { h.hp = h.maxHp; G.step(1 / 30); if (G.state === 'dialog') P.settle(); }
+      return { cell: c.slice(0, 2), rel, b0, b1: E.blows }; },
   };
 };
 
@@ -99,10 +119,10 @@ check('2 E on the box: taken, warm to the touch (l165_bu3), in his pocket', r.f.
 // ================================================================ 3 back to Vera; her note; Odo's window
 r = await into('base-07.save.json', 'buhall', [56.5, 10.4], { l165_bu1: true, l165_bu2: true, l165_bu3: true, t163_bcStop: true, t163_bcUp: true, t163_bcAt: 'up' }, 'dig');
 r = await ev(() => ({ t: LE.talk('bu_vera'), f: LE.flags(), p: LE.props(), items: LE.items() }));
-check('3 Vera: "a hundred and fifteen metres down, and warm as a cup of tea"; 10 kashes (l165_bu4 = 1); the box on her table', r.t.keys.includes('l165e_ve_log') && r.t.coins === 10 && r.f.l165_bu4 === 1 && r.p.table === true && r.p.window === false && !r.items.includes('l165_box31'), r);
+check('3 Vera: "a hundred and fifteen metres down, and warm as a cup of tea"; 10 kashes (l165_bu4 = 1); the box on her table', r.t.keys.includes('l165e_ve_log') && r.t.coins === 10 && r.f.l165_bu4 === 1 && r.p.table === true && Math.abs(r.p.tableUp - 0.92) < 0.1 && r.p.window === false && !r.items.includes('l165_box31'), r);
 r = await into('base-07.save.json', 'buhall', [57.0, 13.6], { l165_bu1: true, l165_bu2: true, l165_bu3: true, l165_bu4: 1, t163_bcStop: true, t163_bcUp: true, t163_odo: true, t163_odoT: true, t163_lt0: true, t163_lt: true, t163_ltCh: 4 });
 r = { ...r, ...(await ev(() => { const s = game.room.reads.find((q) => q.id === 'bu_table'); return { ...LE.use(s.x, s.z, 'bu70_read'), p: LE.props(), crew: game.story.bu.crew() }; })) };
-check('3 chapter 5 after the order (she has gone): her note, and under it "BOX 31 STAYS. ODO, IT\'S YOURS."; the box on Odo\'s window', !r.crew && r.keys.includes('bu_table') && r.keys.includes('l165e_note_stays') && r.p.window === true && r.p.table === false && r.coins === 0, r);
+check('3 chapter 5 after the order (she has gone): her note, and under it "BOX 31 STAYS. ODO, IT\'S YOURS."; the box on Odo\'s window', !r.crew && r.keys.includes('bu_table') && r.keys.includes('l165e_note_stays') && r.p.window === true && Math.abs(r.p.windowUp - 1.1) < 0.1 && r.p.table === false && r.coins === 0, r);
 r = await ev(() => { LE.go([55.0, 5.5]); const a = LE.talk('bu_odo'), b = LE.talk('bu_odo'); return { k: [...a.keys, ...b.keys], a: a.r, b: b.r }; });
 check('3 Odo, every other talk: box 31 on his window, a tour stop', r.k.includes('l165e_od_stop') && r.k.some((k) => /^bu_od_/.test(k)), r);
 r = await into('base-07.save.json', 'buhall', [57.0, 13.6], { l165_bu1: true, l165_bu3: true, t163_bcUp: true, t163_odo: true, t163_odoT: true, t163_lt0: true, t163_lt: true, t163_ltCh: 4 });
@@ -121,12 +141,14 @@ check('4 at the steel doors: it stays on its nest', r.seen.join() === 'nest' && 
 r = await ev(() => { const g = LE.go([13.5, 33.5]); return { g, w: LE.watch(3), e: LE.E(), said: window.SAID.slice() }; });
 check('4 on its floor: it wakes ("lit up like a lamp") and comes for him', ['chase', 'windup', 'slam', 'recover'].includes(r.e.state) && r.said.includes('l165e_tw_crawler'), r);
 r = await ev(() => LE.plain());
-check('4 a plain ball glances off its crest: no blow counted', r.b0 === 0 && r.b1 === 0, r);
+check('4 a plain ball glances off its crest ("It shrugs that off"): no blow counted', r.d !== null && r.gl >= 1 && r.b0 === 0 && r.b1 === 0, r);
 r = await ev(() => { const seen = []; let hurt = 0, ring = false; for (let s = 0; s < 12; s += 1 / 30) { const E = game.story.l165e.E, h = game.hero, h0 = h.hp; if (game.state === 'dialog') P.settle(); game.step(1 / 30); if (E.ring.visible) ring = true; if (h.hp < h0) hurt++; h.hp = h.maxHp; if (seen[seen.length - 1] !== E.state) seen.push(E.state); if (seen.includes('recover') && hurt) break; } P.settle(); return { seen, ring, hurt }; });
 check('4 standing in its reach: it rears, the ring spreads on the floor, it slams (he is hurt), then it is open', r.ring && r.seen.includes('windup') && r.seen.includes('slam') && r.seen.includes('recover') && r.hurt > 0, r);
 r = await ev(() => { const g = LE.go([23.2, 31.0]); return { g, w: LE.watch(8, false), e: LE.E() }; });
 check('4 on the walkway (the way between the steel doors and the hatch): out of its reach; it goes back to its nest', r.w.hurt === 0 && r.w.out <= 0.05 && ['home', 'nest'].includes(r.e.state), r);
-r = await ev(() => { LE.go([13.5, 33.5]); LE.watch(2); const h = []; for (let k = 0; k < 8 && game.story.l165e.E.blows < 2; k++) h.push(LE.heavy()); LE.watch(2); return { h, e: LE.E() }; });
+r = await ev(() => LE.range());
+check('4 a charged ball from range (5-6 m, the way clear): it reaches its crest, a heavy blow counted', !!r.cell && r.rel?.charged && r.rel.d >= 4.5 && r.b0 === 0 && r.b1 === 1, r);
+r = await ev(() => { LE.watch(1); const h = []; for (let k = 0; k < 8 && game.story.l165e.E.blows < 2; k++) h.push(LE.heavy()); LE.watch(2); return { h, e: LE.E() }; });
 check('4 two heavy blows (charged throws): staggered and counted; it calls two mites from under the pad', r.e.blows === 2 && r.e.mites >= 1, r);
 r = await ev(() => { const P0 = LE.go([23.2, 35.5]); const x = game.room.exits.find((q) => q.room === 'butemple'); const t = P.through(x.x, x.z); P.settle(); const out = { room: game.room?.id, e: LE.E(), killed: game.killed.filter((k) => /^l165e/.test(k)) };
   const y = game.room.exits.find((q) => q.room === 'bu_ship'); P.through(y.x, y.z); P.settle(); return { out, back: LE.E(), P0, t: t.r }; });
