@@ -169,14 +169,29 @@ r = await ev(() => { const G = game, h = G.hero, E = G.story.l165f.E; LF.go(3.5,
   const cast = () => { let d = 0, k = 0; for (; k < 3; k++) { LF.until('chase', 8); P.face(E.pos.x, E.pos.z, 1.5); const m0 = h.mp, s0 = E.swell; P.tap('KeyK', 0.05); const fed = E.swell > s0; LF.play(1.2); d = +(m0 - h.mp).toFixed(2); if (fed) break; } return { d, tries: k + 1 }; };
   const a = cast(); const b = cast(); const w2 = LF.wheel(['ArrowUp']); return { w, w2, a, b, hits: E.hits }; });
 check('the lightning feeds it (no hit): the first cast costs its 3 magic, the next is given back', r.w === 'lightning' && r.hits === 0 && r.a.d === 3 && r.b.d === 0, r);
-// out of the ring once it stops: no life lost; then a ball in its sag shrinks it (one a sag)
-r = await ev(() => { const E = game.story.l165f.E, h = game.hero; LF.go(1.5, 2.0); if (!LF.until('warn', 14)) return { r: 'no warn', st: LF.st() };
-  const s = E.spot, away = s.lx > 3 ? -1 : 1; h.hp = h.maxHp; h.invuln = 0; const hp0 = h.hp;
-  LF.go(s.lx + away * 3.4, s.lz, { run: true, maxT: 1.6 });
-  for (let t = 0; t < 2 && E.state !== 'stunned'; t += 1 / 30) game.step(1 / 30);
-  const lost = hp0 - h.hp, d = +Math.hypot(LF.loc(h.pos)[0] - s.lx, LF.loc(h.pos)[1] - s.lz).toFixed(2);
+// out of the ring once it stops: no life lost, walking (Normal) and running (Athletic); then a ball in its sag shrinks
+// it (one a sag). As a player does it: he stands in the open middle facing the open hall (east), the ring follows and
+// stops on him, and a quarter second later (his reaction) he walks or runs straight on, the key held, until it strikes.
+// (Not by the harness's walk to a point: started from wherever its last walk left him, its route and the time already
+// gone in the tell were the run's own, not the fight's: after the merge past v245, 2.07 m and hit)
+r = await ev(() => { const G = game, E = G.story.l165f.E, h = G.hero, I = G.input, out = [];
+  for (const [how, key] of [['walking', 'F1'], ['running', 'F2']]) {
+    LF.go(1.0, 2.0); if (E.state !== 'chase') LF.until('chase', 8);
+    if (h.behaviour !== (how === 'walking' ? 'normal' : 'athletic')) P.tap(key);
+    const e = LF.W(6.5, 2.0); P.face(e.x, e.z, 3);
+    if (E.state !== 'chase') LF.until('chase', 8);
+    if (!LF.until('warn', 14)) { out.push({ how, r: 'no warn', st: LF.st() }); continue; }
+    const s = E.spot, st0 = +E.stateT.toFixed(2), at0 = LF.loc(h.pos); h.hp = h.maxHp; h.invuln = 0; const hp0 = h.hp;
+    for (let t = 0; t < 0.25; t += 1 / 30) G.step(1 / 30);
+    I.keys.add('ArrowUp'); let atHit = null;
+    for (let t = 0; t < 2.5 && E.state !== 'stunned'; t += 1 / 30) { G.step(1 / 30); if (E.state === 'stunned') atHit = LF.loc(h.pos); }
+    I.keys.delete('ArrowUp'); G.step(0.1);
+    const d = atHit && +Math.hypot(atHit[0] - s.lx, atHit[1] - s.lz).toFixed(2);
+    out.push({ how, beh: h.behaviour, spot: [+s.lx.toFixed(2), +s.lz.toFixed(2)], st0, at0, atHit, d, lost: hp0 - h.hp });
+  }
   const b1 = E.state === 'stunned' ? LF.ball() : null, b2 = E.state === 'stunned' ? LF.ball() : null;
-  return { lost, d, b1, b2, hits: E.hits }; });
+  if (h.behaviour !== 'normal') P.tap('F1');
+  return { out, lost: out.reduce((a, q) => a + (q.lost ?? 99), 0), b1, b2, hits: E.hits }; });
 check('out of the ring once it stops (walking, then running): no life lost', r.lost === 0, r);
 check('a ball through it in its sag shrinks it (one hit a sag)', r.b1?.hits === 1 && r.hits === 1, r);
 // the draw calls mid-tell, from the same spot as the sulking and switched-off counts (the passage's mouth)

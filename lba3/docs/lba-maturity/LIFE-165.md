@@ -473,7 +473,8 @@ Payoff:
 - **Test.** `SERVE=1 node tests/life165f.mjs` (`SHOTS=dir` writes pictures). Automated runtime only (SwiftShader).
 - **Choices where the plan was open.**
   - The ring stops for 1.3 s, not the Guardian's 0.9. In the tent the ring is under him when it stops, and a run out
-    in 0.9 + 0.2 s ended 1.76 m from its middle, inside the 2 m reach. The sag is 2.6 s, not 2: he has to turn round
+    in 0.9 + 0.2 s ended 1.76 m from its middle, inside the 2 m reach. With 1.3 s, played in the test from the ring's
+    middle with a quarter second to react: walking (Normal) he is 2.44 m out when it strikes, running 4.6 m. The sag is 2.6 s, not 2: he has to turn round
     after stepping out before he throws.
   - While it waits between strikes it hangs 1.8 m beyond him (away from the camera), its middle at 2.8 m: a ball
     reaches it and puffs through, which teaches the sag. Right over him it was out of a throw's reach and hid him.
@@ -493,10 +494,11 @@ Payoff:
   - A 30 s hint toast if no hit lands.
 - **Cost.** Draw calls in the tent, Twinsen at the passage's mouth (SwiftShader, `renderer.info`, the scene rendered
   60 times before each count, the last counted; `tests/life165f.mjs` prints them):
-  - B5 on: sulking a second after he came in 146; mid-tell 63; sulking again after the fight 59.
+  - B5 on: sulking a second after he came in 146; mid-tell 150; sulking again after the fight 147.
   - `?life165f=old`: 150, and 150 again 20 s later.
-  - So the storm adds nothing measurable. Why the count falls to about 60 once a fight has been played is not
-    explained (it is not the number of renders: the same with 3 and with 60). A lead, not a cost.
+  - So sulking costs 3–4 calls fewer than the white cloud it hides, and the tell about 4 more than sulking (the ring,
+    its disc, the shadow). An earlier run of the test, before the ring check was rewritten, counted about 60 after
+    the fight; that run's path through the fight differed, and the drop was not seen again.
   - What the fight adds at most: the shared particle mesh (1 call, often already drawn for other effects), the ring
     and its disc (2), the shock ring (1, for 0.4 s), the shadow (1) and the bolt's six segments (for 0.25 s).
   - Particles alive: 35 measured while it sulks; about 50 in the fight by its rate and life (not measured), of the
