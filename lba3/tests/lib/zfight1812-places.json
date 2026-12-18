@@ -1,0 +1,26 @@
+[
+ {
+  "name": "office-corridor",
+  "room": "office",
+  "chKey": "dig",
+  "lx": -5,
+  "lz": -9,
+  "a": 0
+ },
+ {
+  "name": "office-mains",
+  "room": "office",
+  "chKey": "dig",
+  "lx": -13,
+  "lz": -11,
+  "a": 1.57
+ },
+ {
+  "name": "practice",
+  "room": "schoolpractice",
+  "chKey": "dig",
+  "lx": 3.5,
+  "lz": 4.5,
+  "a": 3.14
+ }
+]
