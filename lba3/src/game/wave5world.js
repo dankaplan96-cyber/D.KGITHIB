@@ -13,6 +13,7 @@
 //                crack behind them and a glint in it (shown by the lantern), the stones gone once the glove breaks them
 //   stake        one of Ilka's survey stakes: a numbered post with a little red tell-tale flag that lifts in warm air
 import * as THREE from 'three';
+import { W1812, stillWater, stillDisc } from './oldwater.js';   // (WATER-1812: the basin's water; ?water1812=old)
 import { MAT, M, rbox, cyl, sphere, canvasTex, plane, Kit } from './props.js';
 import { rockGeometry } from './vegetation.js';
 import { crystalMats, crystalCluster } from './crystallook.js';
@@ -141,8 +142,9 @@ export function buildCistern(parent, physics, x, y, z, ry) {
   bk.add(cyl(B.r * 0.75, B.r * 0.75, 0.05, 14), MAT.stone('grey', 1), 0, 0.02, 0);
   for (let i = 0; i < 3; i++) { const a = i * 2.094; bk.add(cyl(0.01, 0.01, 0.75, 3), chainM, Math.sin(a) * B.r * 0.55, 0.55, Math.cos(a) * B.r * 0.55, 0, { rx: Math.cos(a) * -0.5, rz: Math.sin(a) * 0.5 }); }
   bk.flush();
-  const water = new THREE.Mesh(new THREE.CircleGeometry(1, 18), new THREE.MeshStandardMaterial({ color: '#7ab8d8', roughness: 0.15, transparent: true, opacity: 0.85 }));
-  water.rotation.x = -Math.PI / 2; basin.add(water);
+  // (WATER-1812: the basin's water Citadel's still water; `?water1812=old`: the see-through disc)
+  const water = W1812 ? new THREE.Mesh(stillDisc(1, 18), stillWater('fountain')) : new THREE.Mesh(new THREE.CircleGeometry(1, 18), new THREE.MeshStandardMaterial({ color: '#7ab8d8', roughness: 0.15, transparent: true, opacity: 0.85 }));
+  if (!W1812) water.rotation.x = -Math.PI / 2; basin.add(water);
   // the solid: the head (not over the door's opening while it is open: a box for each jamb), the gallows' post, the basin
   const W = (lx, lz) => turn(x, z, ry, lx, lz);
   const jw = hw - C.door.w / 2;

@@ -16,6 +16,7 @@ import { BUSY1812, calmCap } from './busy1812.js';   // (BUSY-1812: the caps cal
 import { SWEEP318, sharedPost } from '../engine/sweep318.js';
 import { keyJSON, cloneTex } from '../engine/textures.js';
 import { tulipGeometry } from './vegetation.js';
+import { W1812, stillWater, stillDisc } from './oldwater.js';   // (WATER-1812: the fountain's and the cloud catcher's water; ?water1812=old)
 import { fitAdd } from './worldfit.js';
 import { geo613, lamp613, mat613, tint613, piece613, K138 } from './props613.js';   // (PROPS-613: ORDER-132's barrel, cage lantern and washing line; ORDER-133's island pieces; ORDER-135's signs; each kit's ?props13x=old: the code-built ones)
 import { KEY141, paint141, cloudSkiff141 } from './vehicles141.js';   // (VEHICLES-141: the cloud skiffs, the mine's ore cart; ?vehicles141=old: the code-built ones)
@@ -808,10 +809,20 @@ export function fountain(P) {
   P.add(cached('efbasin', () => lathe([[2.1, 0], [2.18, 0.06], [2.18, 0.58], [2.3, 0.66], [2.3, 0.78], [1.9, 0.78], [1.9, 0.2], [0, 0.2]], 8, 1.2)), EM.stone(), 0, 0, 0, 0, Math.PI / 8);
   P.add(cached('efband', () => cyl(2.2, 2.2, 0.3, 8, 0.6, true)), EM.tiles(), 0, 0.3, 0, 0, Math.PI / 8);
   P.add(cached('efcol', () => lathe([[0.55, 0], [0.42, 0.3], [0.3, 0.5], [0.26, 1.3], [0.32, 1.4], [1.0, 1.55], [1.05, 1.7], [0.25, 1.72], [0.16, 2.0], [0.2, 2.55], [0.55, 2.65], [0.58, 2.75], [0.12, 2.78], [0.08, 3.1], [0.16, 3.25], [0.04, 3.6], [0, 3.62]], 16)), EM.brass(), 0, 0.2, 0);
-  const water = pm('#bfeef6', 0.12, { metalness: 0.1, emissive: '#3a8aa8', emissiveIntensity: 0.35 });
-  P.add(cached('efwater', () => new THREE.CircleGeometry(1.88, 8).rotateX(-Math.PI / 2)), water, 0, 0.62, 0, 0, Math.PI / 8);
-  P.add(cached('efwater2', () => new THREE.CircleGeometry(0.98, 16).rotateX(-Math.PI / 2)), water, 0, 1.88, 0);
-  P.add(cached('efwater3', () => new THREE.CircleGeometry(0.54, 12).rotateX(-Math.PI / 2)), water, 0, 2.93, 0);
+  // (WATER-1812, the owner 18.12: "the water in the fountain doesn't look like the water in Citadel": the basin and both
+  //  bowls a flat pale disc; now Citadel's still water, the same three shapes, one material: one draw as before.
+  //  `?water1812=old`: the discs)
+  if (W1812) {
+    const still = stillWater('fountain');
+    P.add(stillDisc(1.88, 8), still, 0, 0.62, 0, 0, Math.PI / 8);
+    P.add(stillDisc(0.98, 16), still, 0, 1.88, 0);
+    P.add(stillDisc(0.54, 12), still, 0, 2.93, 0);
+  } else {
+    const water = pm('#bfeef6', 0.12, { metalness: 0.1, emissive: '#3a8aa8', emissiveIntensity: 0.35 });
+    P.add(cached('efwater', () => new THREE.CircleGeometry(1.88, 8).rotateX(-Math.PI / 2)), water, 0, 0.62, 0, 0, Math.PI / 8);
+    P.add(cached('efwater2', () => new THREE.CircleGeometry(0.98, 16).rotateX(-Math.PI / 2)), water, 0, 1.88, 0);
+    P.add(cached('efwater3', () => new THREE.CircleGeometry(0.54, 12).rotateX(-Math.PI / 2)), water, 0, 2.93, 0);
+  }
   // falling water: thin pale bells under the bowls
   const bell = pm('#e8fbff', 0.1, { transparent: true, opacity: 0.4, emissive: '#80c8e0', emissiveIntensity: 0.3, side: THREE.DoubleSide, depthWrite: false });
   P.add(cached('efbell', () => lathe([[1.04, 0], [1.08, -0.4], [1.18, -0.9], [1.3, -1.2]], 16)), bell, 0, 1.9, 0);
@@ -934,7 +945,9 @@ export function cloudCatcher(P, { r = 4.4, h = 6.8 } = {}) {
   }
   P.add(cached('ecctank', () => lathe([[1.7, 0], [1.75, 0.08], [1.75, 1.0], [1.85, 1.08], [1.85, 1.18], [1.55, 1.18], [1.55, 0.3], [0, 0.3]], 16, 1.5)), EM.stone());
   P.add(cached('ecctankband', () => cyl(1.77, 1.77, 0.26, 16, 0.6, true)), EM.tiles(), 0, 0.62, 0);
-  P.add(cached('eccwater', () => new THREE.CircleGeometry(1.56, 18).rotateX(-Math.PI / 2)), pm('#bfeef6', 0.12, { metalness: 0.1, emissive: '#3a8aa8', emissiveIntensity: 0.35 }), 0, 1.0, 0);
+  // (WATER-1812: the tank's water as the fountain's; `?water1812=old`: the pale disc)
+  if (W1812) P.add(stillDisc(1.56, 18), stillWater('fountain'), 0, 1.0, 0);
+  else P.add(cached('eccwater', () => new THREE.CircleGeometry(1.56, 18).rotateX(-Math.PI / 2)), pm('#bfeef6', 0.12, { metalness: 0.1, emissive: '#3a8aa8', emissiveIntensity: 0.35 }), 0, 1.0, 0);
   P.cyl(0, 0, 1.9, 1.2, { seeThrough: false }); P.r = r + 0.6;
   return P;
 }
