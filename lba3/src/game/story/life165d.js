@@ -339,8 +339,11 @@ export class Life165D extends ChapterBase {
         if (B.t < tell * lockK) { turn(toHero, 4); B.aim = B.a; B.len = Math.min(11, d + 2.2); B.locked = false; }
         else if (F1812 && !B.locked) {
           // (locked: a flash at its feet and the grind again; aimed at him by the channel's edge, it runs on into the water)
-          B.locked = true; const w = this.Wd(B.x, B.z); g.particles.burst(w.x, this.gy(B.x, B.z) + 0.4, w.z, '#ffffff', 16, 3.2); g.audio.play('grind', w);
-          if (Math.sin(B.aim) > 0.2 && CX - H.x < 3.2 && H.z < DZ0 + 1.15 && H.z > -9.6) B.len = 11;
+          // (PLAY-1812b: at its feet the flash was hidden by its own shell: above the shell now, larger, with a gold ring)
+          B.locked = true; const w = this.Wd(B.x, B.z), y0 = this.gy(B.x, B.z);
+          g.particles.burst(w.x, y0 + 1.7, w.z, '#ffffff', 26, 3.6); g.particles.burst(w.x, y0 + 1.2, w.z, '#ffe27a', 14, 2.4); g.audio.play('grind', w);
+          // (PLAY-1812b: it pinned only from the very edge: aimed east at him anywhere in the channel's band, it runs on in)
+          if (Math.sin(B.aim) > 0.2 && CX - H.x < 5.0 && H.z < DZ0 + 1.15 && H.z > -9.6) B.len = 11;
         }
         if (Math.random() < dt * 9) { const w = this.Wd(B.x - Math.sin(B.a), B.z - Math.cos(B.a)); g.particles.burst(w.x, this.gy(B.x, B.z) + 0.15, w.z, '#ffd27a', 2, 2.2); }
         if (safe && B.t < tell * (F1812 ? LOCK1812 : T.aimLock)) { B.state = 'guard'; B.t = 0; B.cool = 0.6; break; }   // (he stepped back to the lift)
@@ -449,11 +452,12 @@ export class Life165D extends ChapterBase {
     if (!this._toldShell) { this._toldShell = true; g.hud.toast('l165d_toast_shell'); }
     return true;
   }
-  // FIGHT-1812: a charge that ended near the channel but not in it: why, once a fight
+  // FIGHT-1812: a charge that ended short of the channel: why (PLAY-1812b: once a fight was too little, he moved off the
+  // spot after each pin; up to three times, 25 s apart, wherever it stopped)
   short1812() {
-    const B = this.B, H = this._hint;
-    if (!F1812 || !B || H.shortTold || B.x < CX - 4.5 || B.z > DZ0 + 3 || B.z < -9.6) return;
-    H.shortTold = true; this.game.hud.toast('l165d_hint_short', null, 6000);
+    const B = this.B, H = this._hint, now = this.game.time ?? performance.now() / 1000;
+    if (!F1812 || !B || (H.shortN || 0) >= 3 || now - (H.shortAt ?? -1e9) < 25) return;
+    H.shortN = (H.shortN || 0) + 1; H.shortAt = now; this.game.hud.toast('l165d_hint_short', null, 6000);
   }
   // the way told again while he struggles (well71's TICK-302): the water, then the clasp
   hints(dt) {
