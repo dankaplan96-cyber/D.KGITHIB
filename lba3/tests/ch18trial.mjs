@@ -17,7 +17,8 @@
 // Pictures (1280 x 720, deviceScaleFactor 1): captures/ch18trial/. SERVE=1 answers this checkout's files by request routing.
 import { launch, open, menu, checker } from './lib/boot.mjs';
 import { mkdirSync } from 'node:fs';
-const OUT = new URL('../captures/ch18trial/', import.meta.url).pathname;
+import { fileURLToPath } from 'node:url';
+const OUT = fileURLToPath(new URL('../captures/ch18trial/', import.meta.url));
 mkdirSync(OUT, { recursive: true });
 const { browser, page } = await launch({ width: 1280, height: 720, scale: 1 });
 page.setDefaultTimeout(1800000);

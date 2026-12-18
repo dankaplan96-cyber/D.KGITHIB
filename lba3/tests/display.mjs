@@ -3,6 +3,7 @@
 // tests/out/display-*.png for a look. (Fullscreen is the browser's / the desktop app's: not testable headless.)
 import { launch, open, menu, checker } from './lib/boot.mjs';
 import fs from 'node:fs';
+import { fileURLToPath } from 'node:url';
 const { check, done } = checker();
 const { browser, page, errs } = await launch({ width: 1280, height: 720 });
 const ev = (f, a) => page.evaluate(f, a);
@@ -25,11 +26,11 @@ for (const [w, h] of [[1920, 1080], [1366, 768], [1280, 720], [1024, 768], [800,
   await page.setViewportSize({ width: w, height: h });
   await ev(() => { dispatchEvent(new Event('resize')); game.step(0.1); game.renderer.render(); });
   const play = await measure();
-  await page.screenshot({ path: new URL(`./out/display-${w}x${h}-play.png`, import.meta.url).pathname });
+  await page.screenshot({ path: fileURLToPath(new URL(`./out/display-${w}x${h}-play.png`, import.meta.url)) });
   // a line of dialogue (the cupboard)
   await ev(() => { P.tap('KeyE', 0.1); game.step(0.6); game.renderer.render(); });
   const dlg = await measure();
-  await page.screenshot({ path: new URL(`./out/display-${w}x${h}-dialog.png`, import.meta.url).pathname });
+  await page.screenshot({ path: fileURLToPath(new URL(`./out/display-${w}x${h}-dialog.png`, import.meta.url)) });
   await ev(() => P.settle());
   // the pause menu
   await page.keyboard.press('Escape'); await ev(() => game.step(0.1));

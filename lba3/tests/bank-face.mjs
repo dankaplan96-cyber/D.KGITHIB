@@ -9,6 +9,7 @@
 //   SERVE=1 QS='&bank512=old' node tests/bank-face.mjs   (the geometry as before BANK-512: FAILs, a bank per area listed)
 //   ONLY=desert,isle_platform   N=<hits listed per area, 8>
 import { launch, open, checker, done } from './lib/boot.mjs';
+import { fileURLToPath } from 'node:url';
 const { check } = checker();
 const { browser, page } = await launch({ width: 640, height: 360 });
 const ev = (f, a) => page.evaluate(f, a);
@@ -17,7 +18,7 @@ await page.click('[data-act="new"]');
 if (await ev(() => game.screen === 'confirmnew')) await page.click('#confirmnew [data-act="newyes"]');
 await page.waitForFunction(() => game.state === 'play' && game.room?.id === 'house', null, { timeout: 600000 });
 await ev(() => { game.testFreeze = true; game.step(0.5); });
-await page.addScriptTag({ path: new URL('./lib/bankface.js', import.meta.url).pathname });
+await page.addScriptTag({ path: fileURLToPath(new URL('./lib/bankface.js', import.meta.url)) });
 const all = await ev(() => ['citadel', ...game.regions.of.keys()].filter((id) => id === 'citadel' || !!game.regions.centreOf(id)?.outdoor));
 const only = process.env.ONLY ? process.env.ONLY.split(',') : all;
 const N = +(process.env.N || 8);

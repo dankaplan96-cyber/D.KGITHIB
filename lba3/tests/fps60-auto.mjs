@@ -17,6 +17,7 @@
 // modelled CPU (not SwiftShader's own simulation time).
 //   SERVE=1 node tests/fps60-auto.mjs        (ONLY=ABCD; ONLY=S: the picture sheet's captures, no check)
 import { launch, open, checker } from './lib/boot.mjs';
+import { fileURLToPath } from 'node:url';
 const { check, done } = checker({ info: 'always' });
 const ONLY = (process.env.ONLY || 'ABCD').toUpperCase();
 const { browser, page } = await launch({ width: 960, height: 540 });
@@ -157,7 +158,7 @@ if (ONLY.includes('D')) {
 // do not show in a still.
 if (ONLY.includes('S')) {
   const fs = await import('node:fs');
-  const dir = new URL('../captures/fps60-auto/', import.meta.url).pathname; fs.mkdirSync(dir, { recursive: true });
+  const dir = fileURLToPath(new URL('../captures/fps60-auto/', import.meta.url)); fs.mkdirSync(dir, { recursive: true });
   await open(page, '?nocine', { freeze: false });
   await page.click('[data-act="new"]', { timeout: 600000 });
   await page.waitForFunction(() => game.state === 'play' || game.state === 'dialog', null, { timeout: 600000 });

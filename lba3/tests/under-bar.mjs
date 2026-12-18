@@ -19,6 +19,7 @@ import { launch, open, menu, checker, quitAndKeep } from './lib/boot.mjs';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 const { check, done } = checker();
 let { browser, context, page } = await launch();
 const ev = (f, a) => page.evaluate(f, a);
@@ -120,7 +121,7 @@ check('a death in the deep installation: Game Over', dd.state === 'gameover', dd
 await page.click('#gameover [data-act="retry"]');
 await page.waitForFunction(() => window.game && document.querySelector('#loading').classList.contains('hidden') && !window.game.preparing, null, { timeout: 600000 });
 await page.waitForFunction(() => game.state === 'play', null, { timeout: 120000 }).catch(() => {});
-await page.addScriptTag({ path: new URL('./lib/player.js', import.meta.url).pathname });
+await page.addScriptTag({ path: fileURLToPath(new URL('./lib/player.js', import.meta.url)) });
 const rt = await ev(() => { game.testFreeze = true; P.settle(); return { state: game.state, room: game.room?.id, hp: game.hero.hp, maxHp: game.hero.maxHp, chapter: game.flags.chapterKey, valves: game.room?.valves?.length }; });
 check('Retry: back in play in the deep installation, chapter 11, life full', rt.state === 'play' && rt.room === 'c3deep' && rt.chapter === 'shell' && rt.hp === rt.maxHp && rt.valves === 3, rt);
 await helpers(); await said();

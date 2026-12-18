@@ -3,6 +3,7 @@
 // Evidence: automated runtime only (SwiftShader). SERVE=1 node tools/harbour304-shots.mjs
 import { launch, open } from '../tests/lib/boot.mjs';
 import fs from 'node:fs';
+import { fileURLToPath } from 'node:url';
 const OUT = 'captures/harbour-304';
 fs.mkdirSync(OUT, { recursive: true });
 const { browser, page, context } = await launch({ width: 1280, height: 720 });
@@ -13,7 +14,7 @@ await page.click('[data-act="new"]');
 if (await ev(() => game.screen === 'confirmnew')) await page.click('#confirmnew [data-act="newyes"]');
 await page.waitForFunction(() => game.state === 'play' && game.room?.id === 'house', null, { timeout: 600000 });
 await ev(() => { game.testFreeze = true; game.step(0.5); P.settle(); P.yardFirst = false; });
-await page.addScriptTag({ path: new URL('../tests/lib/stucksweep.js', import.meta.url).pathname });
+await page.addScriptTag({ path: fileURLToPath(new URL('../tests/lib/stucksweep.js', import.meta.url)) });
 await ev(async (noover) => {
   const THREE = await import('three');
   SW.enter('citadel'); game.doorCool = 999; if (window.__cam) { game.settings.camera = window.__cam; game.applySettings?.(); }

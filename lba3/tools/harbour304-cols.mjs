@@ -1,5 +1,6 @@
 // HARBOUR-304: the colliders in a box of the harbour (AREA=x0,x1,z0,z1), with their flags. SERVE=1 node tools/harbour304-cols.mjs
 import { launch, open } from '../tests/lib/boot.mjs';
+import { fileURLToPath } from 'node:url';
 const [x0, x1, z0, z1] = (process.env.AREA || '-122,-104,46,60').split(',').map(Number);
 const { browser, page } = await launch({ width: 640, height: 360 });
 const ev = (f, a) => page.evaluate(f, a);
@@ -8,7 +9,7 @@ await page.click('[data-act="new"]');
 if (await ev(() => game.screen === 'confirmnew')) await page.click('#confirmnew [data-act="newyes"]');
 await page.waitForFunction(() => game.state === 'play' && game.room?.id === 'house', null, { timeout: 600000 });
 await ev(() => { game.testFreeze = true; game.step(0.5); P.settle(); P.yardFirst = false; });
-await page.addScriptTag({ path: new URL('../tests/lib/stucksweep.js', import.meta.url).pathname });
+await page.addScriptTag({ path: fileURLToPath(new URL('../tests/lib/stucksweep.js', import.meta.url)) });
 const r = await ev(([x0, x1, z0, z1]) => {
   SW.enter('citadel');
   const PH = game.physics;

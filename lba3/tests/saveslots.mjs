@@ -5,8 +5,9 @@
 // docs/lba3-production/reviews/SAVE-SLOTS/.
 import { launch, open, menu, checker, URL0 } from './lib/boot.mjs';
 import { mkdirSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 const { check, done } = checker({ info: 'always' });
-const OUT = new URL('../docs/lba3-production/reviews/SAVE-SLOTS/', import.meta.url).pathname;
+const OUT = fileURLToPath(new URL('../docs/lba3-production/reviews/SAVE-SLOTS/', import.meta.url));
 mkdirSync(OUT, { recursive: true });
 const { browser, context, page } = await launch();
 const ev = (f, a) => page.evaluate(f, a);

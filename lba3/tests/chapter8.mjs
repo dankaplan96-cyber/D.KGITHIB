@@ -6,6 +6,7 @@
 // Zoé, the schedule and the route on the lighthouse path's board, Bram, Hedda and Tobin brought to the landing; as Twinsen,
 // the culvert's cock in the pump room (in a kick it is kicked back; in the rest it opens), the gate, the boarding.
 import { launch, checker } from './lib/boot.mjs';
+import { fileURLToPath } from 'node:url';
 const { browser, page, errs } = await launch({ width: 960, height: 540 });
 const { check, done } = checker({ info: 'always' });
 const ev = (f, a) => page.evaluate(f, a);
@@ -17,7 +18,7 @@ const boot = async (mode) => {
   await page.goto((process.env.GAME_URL || 'http://localhost:8123/') + '?nocine', { waitUntil: 'load', timeout: 180000 });
   await page.waitForFunction(() => window.game && document.querySelector('#loading').classList.contains('hidden'), null, { timeout: 240000 });
   await page.evaluate(() => { game.testFreeze = true; });
-  await page.addScriptTag({ path: new URL('./lib/player.js', import.meta.url).pathname });   // (window.P: P.cu drives the cistern's close-up, CLOSEUP-613 wave 3)
+  await page.addScriptTag({ path: fileURLToPath(new URL('./lib/player.js', import.meta.url)) });   // (window.P: P.cu drives the cistern's close-up, CLOSEUP-613 wave 3)
   if (mode) await page.click(`[data-act="${mode}"]`, { timeout: 180000 });
   await ev(() => {
     const G = window.game; G.testFreeze = true;

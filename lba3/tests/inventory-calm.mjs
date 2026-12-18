@@ -19,6 +19,7 @@
 // SHOTS=dir writes pictures (chapter 1 only).
 import { launch, checker, open, menu } from './lib/boot.mjs';
 import { mkdirSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 const { browser, page } = await launch({ width: 1200, height: 700 });
 const { check, done } = checker({ info: 'always' });
 const ev = (f, a) => page.evaluate(f, a);
@@ -28,7 +29,7 @@ if (SHOTS) mkdirSync(SHOTS, { recursive: true });
 await open(page, '?nocine');
 await ev(() => localStorage.clear());
 await menu(page, 'new');
-await page.addScriptTag({ path: new URL('./lib/inv-state.js', import.meta.url).pathname });
+await page.addScriptTag({ path: fileURLToPath(new URL('./lib/inv-state.js', import.meta.url)) });
 await ev(() => {
   INV_CH1();
   const G = game;
@@ -269,7 +270,7 @@ await ev(() => { const G = game, s = G.snapshot(); s.v = 3; delete s.hero.arms; 
 await page.evaluate(() => game.reloadInto('continue'));
 await page.waitForEvent('load', { timeout: 600000 }).catch(() => {});
 await page.waitForFunction(() => window.game && document.querySelector('#loading').classList.contains('hidden') && !window.game.preparing && window.game.state !== 'loading', null, { timeout: +process.env.BOOT_TIMEOUT || 600000 });
-await page.addScriptTag({ path: new URL('./lib/player.js', import.meta.url).pathname });
+await page.addScriptTag({ path: fileURLToPath(new URL('./lib/player.js', import.meta.url)) });
 const os = await ev(() => {
   const G = game; G.testFreeze = true; G.step(0.5);
   P.tap('KeyI', 0.1);

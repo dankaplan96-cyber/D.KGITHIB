@@ -12,12 +12,13 @@
 // BEFORE=1 only takes the screenshots (for the before/after pair on the old build).
 import { launch, open, menu, checker } from './lib/boot.mjs';
 import fs from 'node:fs';
+import { fileURLToPath } from 'node:url';
 const { check, done } = checker();
 const W0 = +(process.env.W || 1280), H0 = +(process.env.H || 720);
 const { browser, page, errs } = await launch({ width: W0, height: H0 });
 const ev = (f, a) => page.evaluate(f, a);
 const BEFORE = !!process.env.BEFORE;
-const OUT = process.env.SHOTS || new URL('../docs/lba3-production/reviews/MAP-1/', import.meta.url).pathname;
+const OUT = process.env.SHOTS || fileURLToPath(new URL('../docs/lba3-production/reviews/MAP-1/', import.meta.url));
 fs.mkdirSync(OUT, { recursive: true });
 const tag = BEFORE ? 'before' : 'after';
 const shot = async (name, sel = '#holomap .frame') => {

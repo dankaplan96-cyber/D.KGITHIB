@@ -15,6 +15,7 @@
 import { launch, open, checker } from './lib/boot.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 const { check, done } = checker();
 const t0 = Date.now();
 const log = (s, o) => console.log(`[${((Date.now() - t0) / 1000) | 0}s] ${s}`, o === undefined ? '' : JSON.stringify(o));
@@ -76,7 +77,7 @@ if (process.env.STAGE === '10') {
   log(`staged chapter ${k}`);
 }
 await ev(() => { game.testFreeze = true; game.settings.controls = 'classic'; game.step(0.5); P.settle(); P.yardFirst = false; });
-await page.addScriptTag({ path: new URL('./lib/stucksweep.js', import.meta.url).pathname });
+await page.addScriptTag({ path: fileURLToPath(new URL('./lib/stucksweep.js', import.meta.url)) });
 if (process.env.V182) await ev(() => SW.v182());
 
 let areas = await ev(() => SW.areas());

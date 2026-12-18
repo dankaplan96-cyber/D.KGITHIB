@@ -1,6 +1,7 @@
 // Cases at the boundaries between systems (docs/lba3-production/QA.md §Cross-system), through the input harness
 // and real keyboard events. Setup that isn't the point of a check (owning the sword, an enemy in front) is ISO.
 import { launch, open, menu, checker } from './lib/boot.mjs';
+import { fileURLToPath } from 'node:url';
 const { check, done } = checker();
 const { browser, page, errs } = await launch();
 const ev = (f, a) => page.evaluate(f, a);
@@ -101,7 +102,7 @@ check('death with the ball out: game over after the fall', c7.state === 'gameove
 await page.click('#gameover [data-act="retry"]');
 await page.waitForFunction(() => window.game && document.querySelector('#loading').classList.contains('hidden') && !window.game.preparing, null, { timeout: 300000 });
 await page.waitForFunction(() => game.state === 'play', null, { timeout: 120000 }).catch(() => {});
-await page.addScriptTag({ path: new URL('./lib/player.js', import.meta.url).pathname });
+await page.addScriptTag({ path: fileURLToPath(new URL('./lib/player.js', import.meta.url)) });
 const c7b = await ev(() => { game.testFreeze = true; P.settle(); return { state: game.state, hp: game.hero.hp, maxHp: game.hero.maxHp, ball: game.ball.state, hasBall: game.hero.hasBall }; });
 check('Retry: back in play from the last autosave, his life full (the user, 8.11), the ball in hand', c7b.state === 'play' && c7b.hp === c7b.maxHp && c7b.hasBall, c7b);
 

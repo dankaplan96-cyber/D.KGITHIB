@@ -9,6 +9,7 @@
 // dialogue mid-flight are injected the way an enemy or a story trigger causes them; invalid saves are written by hand.
 // SwiftShader numbers only (renderer.info, simulation time per frame): no GPU claim.
 import { launch, open, menu, checker } from './lib/boot.mjs';
+import { fileURLToPath } from 'node:url';
 const { check, done } = checker();
 const { browser, context, page, errs } = await launch();
 const ev = (f, a) => page.evaluate(f, a);
@@ -86,7 +87,7 @@ async function reboot(trigger) {
   await trigger(); await loaded;
   await page.waitForFunction(() => window.game && document.querySelector('#loading').classList.contains('hidden') && !window.game.preparing, null, { timeout: 900000 });
   await page.evaluate(() => { game.testFreeze = true; });
-  await page.addScriptTag({ path: new URL('./lib/player.js', import.meta.url).pathname });
+  await page.addScriptTag({ path: fileURLToPath(new URL('./lib/player.js', import.meta.url)) });
 }
 await open(page, '?nocine'); await menu(page, 'new');
 await helpers(); await said();

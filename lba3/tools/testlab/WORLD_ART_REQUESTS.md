@@ -8411,3 +8411,62 @@ The owner saw the BUSY-1812b pictures: "I did not like the fix you just did". It
 ## 18.12 night (local): `local/busy-1812b` DROPPED
 
 The owner: drop the whole BUSY-1812b fix (all rows: plaster, rock tops, Otringal roofs and market, otrbar, sewers, tavcellar, chapter 5+). Do not merge `local/busy-1812b`; the game keeps today's look there. The bl_arches arch foot and the empty `p68_tavern` remarks in its note are still for the cloud to look at if it wants.
+
+## 18.12 TESTPATH-1812
+
+Windows-safe file paths: every `new URL(..., import.meta.url).pathname` (and `path.dirname(new URL(import.meta.url).pathname)`) in `tests/` and `tools/` now goes through `fileURLToPath` from `node:url` (so `/C:/...` no longer becomes `C:\C:\...`; Linux unchanged). 52 files fixed, none other changed in logic:
+
+- tests/autoquality-game.mjs
+- tests/bank-face.mjs
+- tests/ch17council.mjs
+- tests/ch17entry.mjs
+- tests/ch17evidence.mjs
+- tests/ch17heat.mjs
+- tests/ch17restore.mjs
+- tests/ch18fest.mjs
+- tests/ch18trial.mjs
+- tests/chapter3.mjs
+- tests/chapter8.mjs
+- tests/controls.mjs
+- tests/crosssystem.mjs
+- tests/desert-polish2.mjs
+- tests/desert-polish4.mjs
+- tests/display.mjs
+- tests/dynres.mjs
+- tests/esmer613.mjs
+- tests/fps60-auto.mjs
+- tests/hamalayi-life.mjs
+- tests/holomap.mjs
+- tests/inventory-calm.mjs
+- tests/isles-bar.mjs
+- tests/items-ceremony.mjs
+- tests/jetpack.mjs
+- tests/lasse-1512.mjs
+- tests/menus.mjs
+- tests/pier-pocket.mjs
+- tests/project-intro.mjs
+- tests/saveslots.mjs
+- tests/stuck-sweep.mjs
+- tests/under-bar.mjs
+- tests/zfight1712.mjs
+- tests/zpolish-probe.mjs
+- tests/zpolish.mjs
+- tools/awning304-walk.mjs
+- tools/awning317-shots.mjs
+- tools/bu70-probe.mjs
+- tools/ch7-stage-shots.mjs
+- tools/easel304-probe.mjs
+- tools/esmer202-probe.mjs
+- tools/eyes304-probe.mjs
+- tools/harbour304-cols.mjs
+- tools/harbour304-fixes-shots.mjs
+- tools/harbour304-shots.mjs
+- tools/harbour304-walk.mjs
+- tools/harbour306-shots.mjs
+- tools/map-orig/ours.mjs
+- tools/p127-shots.mjs
+- tools/pier-pocket-probe.mjs
+- tools/rocks-masonry-shots.mjs
+- tools/vesk-face.mjs
+
+`tests/stairback613.mjs` and `tests/desert-polish1.mjs` are fixed on `local/stair-1812b` and `local/stair-1812c`, so they are left untouched here.
