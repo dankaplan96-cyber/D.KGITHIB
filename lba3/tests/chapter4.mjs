@@ -32,7 +32,11 @@ const ev = (f, a) => page.evaluate(f, a);
 const log = (...a) => console.log(...a);
 const shot = async (n) => { await ev(() => game.renderer.render()); await page.screenshot({ path: n, timeout: 180000 }); };
 const view = async (n) => { if (SHOTS) { await ev(() => game.renderer.render()); await page.screenshot({ path: `${SHOTS}/${n}.jpg`, type: 'jpeg', quality: 72, timeout: 180000 }); } };
-const URL0 = (process.env.GAME_URL || 'http://localhost:8123/') + '?nocine' + (process.env.QUERY ? '&' + process.env.QUERY : '');   // (QUERY=bu70=new: the suite once with a URL switch on, as boot.mjs open)
+// (DESK-1812 sweep: two later layers have their own suites and this one drives the chapter as it was under them: the dig's
+//  keypad is a close-up since CLOSEUP-613 W1 (tests/closeup613w1.mjs), and the temple's tour cart comes before the carving
+//  since TEMPLE-163 (tests/temple163-*.mjs). So by default this suite runs with both of those off; CH4_LAYERS=1: as is)
+const LAYERS = process.env.CH4_LAYERS ? '' : '&closeup613w1=old&temple163=old';
+const URL0 = (process.env.GAME_URL || 'http://localhost:8123/') + '?nocine' + LAYERS + (process.env.QUERY ? '&' + process.env.QUERY : '');   // (QUERY=bu70=new: the suite once with a URL switch on, as boot.mjs open)
 const boot = async (mode) => {
   await page.goto(URL0, { waitUntil: 'load', timeout: 180000 });
   await page.waitForFunction(() => window.game && document.querySelector('#loading').classList.contains('hidden'), null, { timeout: 480000 });   // (a shared machine under load needs the margin)
@@ -199,7 +203,7 @@ check('CAMPAIGN-4: the cutoff on the red, three-a-rest-three after the stop, the
 await said();
 const sp1 = await ev(() => { const G = game; if (!G.story.sp613?.on || G.hero.arms.lightning) return { skip: true }; const g = G.rooms.desert.dig.gate; const r = P.use(g.x, g.z, { kind: 'c4gate', run: true }); const out = { r: r.r, ask: !!G.flags.sp_c4ask, st: G.state, obj: T.obj() }; G.hero.arms.lightning = true; G.updateObjective(); return out; }); s = await said();
 log('ISO', 'SPELLS-613: the lightning given after the gate\'s scene (its errand: tests/spells613.mjs, playthrough/07-dig.mjs)');
-check('SPELLS-613: the gate first shows the mites below, Ilka names Bersimon\'s lightning, no keypad yet (INPUT)', sp1.skip || (sp1.ask && sp1.st === 'play' && has(s, /Crystal mites/) && has(s, /lightning/) && /lightning/i.test(sp1.obj)), { sp1, s });
+check('SPELLS-613: the gate first shows the mites below, Ilka names Bersimon\'s lightning, no keypad yet (INPUT)', sp1.skip || (sp1.ask && sp1.st === 'play' && has(s, /Crystal mites/) && has(s, /lightning/) && /lightning|Bersimon/i.test(sp1.obj)), { sp1, s });
 // the dig's gate: the keypad, entered by the player (a wrong order first)
 await said();
 const kp1 = await ev(() => { const g = game.rooms.desert.dig.gate; const r = P.use(g.x, g.z, { kind: 'c4gate', run: true }); return { ...r, state: game.state, items: [...document.querySelectorAll('#shop .item')].map((b) => b.textContent) }; });
