@@ -8095,3 +8095,14 @@ All three are based on ccr-c1c2c4b9-dep6ed and pushed. Each has its own switch a
   - the tipped cart must stay off the tour's line.
 - **Voices:** Odo's, Ilka's and Twinsen's new lines are not dubbed yet, as the order says. Odo's corner line `bu_od_sweep` is on `local/park-170`.
 - **Phase 2:** not started. It waits for your word.
+
+## 18.12 STAIRFLICKER-1712 + MOSQCHEEK pictures
+RTX 4060 (ANGLE D3D11), High, 1920x1080, fresh profile, fixture `new-05` (Zeelich ch3), the normal follow camera, Twinsen walked with real held ArrowUp (up from 3.5 m before the foot, down from the head). Pictures in `captures/stairflicker-1712/` and `captures/mosqcheek-1712/` (`old-*` = the switch `=old`, `default-*` = the fix).
+STAIRFLICKER-1712 (the stair up the lift terrace):
+- up 1-4 and down 1-4 per mode, `crop-*` the stair at x3. Result: I could NOT make any line flicker on this GPU, with the fix or without it. The old build's stills and walking frames look as clean as the default's. The old coplanar tops are real (tests/zfight1712.mjs 59 pairs -> 0), but on a 4060 at 24-bit depth the tie resolves the same way every pixel.
+- Also a camera nudged 4 mm per frame (14 frames, camera x1, x3, x6 farther back), changed-pixel counts on the stair, old vs default: the same numbers within noise (e.g. x1: ~1150 vs ~1150 pixels over a 25 luma step; x3: 26-46 vs 21-43). So no line still flickers in the default, and no difference was visible before either. The owner's photo came from another GPU, so only he can say if it is gone; `flick-*` are two frames of that nudge, per mode.
+STAIRS-1712 (his feet on the treads), `default-side-1..6` and `old-side-*` (frozen, camera beside him, he climbs the same flight):
+- On each frame the planted foot's sole lies on the tread, and the lifted foot is mid-stride above it. No sole sunk into a tread and none floating while planted. Body drawn on the steps. (A pale blue silhouette over him is the game's cover outline: the rail and the terrace face hide him from that side camera.)
+MOSQCHEEK-1712 (Mosquibee's two flights from the HONEY cells, 2 m wide, 12 steps):
+- `old-flight1-b`, `old-flight2-a`: the open side, each tread's brick showing as a plain stair. `default-flight1-b`, `default-flight2-a` (+ `-close`, and `flight1-a` from the other side): a stone cheek stands along each open side, its top rising 0.35 m over each tread in a saw-tooth that follows the flight. It reads as a low stair wall, same stone and colour as the steps, the door and treads unchanged.
+- Flight 2 from its west side is inside the cell's wall (a camera cannot stand there), so it is shown from the east only.
