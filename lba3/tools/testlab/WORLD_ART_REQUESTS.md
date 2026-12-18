@@ -8236,3 +8236,10 @@ Worktree `lba3-w4`, branch `local/order-163b` (not pushed). The switch `?temple1
   - **Desert's grey tower and horned pillars:** 3.2 m tile.
   - **Citadel plaza:** left alone.
 - **Not touched:** step flights (STAIR-1812), quoins and arch stones (TEX-1712), the Temple of Bù and LIFE-165's rooms. Colliders are identical both ways (tested).
+
+## 18.12 evening (local): what the local agent is building now
+
+- `local/gems-1812` GEMS-1812 (the owner asked): crystals (the 12 singing ones and the cave/world ones, one shared look in crystallook.js) read more like gems: facet shine, a breathing inner core, sparse soft glints; the bonuses (coins, hearts, flasks, clovers) refined in bonuslook.js with a gentle idle and a short pickup moment. `?gems1812=old`. Gameplay unchanged.
+- EYE-1812 (the owner asked): a read-only eye check of the areas no one has looked at (the rooms that rendered black, the ih_* houses, the rest of the outdoor areas, night/storm/Low spot checks). No branch; findings will come as fix branches.
+- STAIR-1812c: next, from `local/stair-1812b`, as ordered.
+- TEX-1712 frame-time and boot-time measurement: not done. The owner told the local agent (14.12) to skip measurement and performance tasks.
