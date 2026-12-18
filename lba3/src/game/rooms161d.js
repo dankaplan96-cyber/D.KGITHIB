@@ -1103,7 +1103,7 @@ export function buildTent161(scene, physics, K) {
     kk.add(new THREE.CircleGeometry(0.18, 14).rotateX(-Math.PI / 2), MAT.flat('#5a8aa8', 0.2), -0.5, 0.18, 0.55);
     return { r: 0.6, top: 2.3 };
   });
-  const cloud = new THREE.Group(); cloud.position.set(4.3, 2.75, 4.3); B.group.add(cloud);
+  const cloud = new THREE.Group(); cloud.position.set(4.3, 2.75, 4.3); B.group.add(cloud); R.rainCloud = cloud;   // (LIFE-165 B5, story/life165f.js: hidden while the storm sulks; over the herbs once it is beaten)
   { const cm = MAT.flat('#f2f4f6', 0.95); for (const [x, y, z, r] of [[0, 0, 0, 0.3], [0.28, -0.05, 0.05, 0.22], [-0.26, -0.04, -0.03, 0.24], [0.08, 0.14, -0.1, 0.2], [-0.1, -0.06, 0.2, 0.18]]) { const m = new THREE.Mesh(new THREE.SphereGeometry(r, 12, 10), cm); m.position.set(x, y, z); cloud.add(m); } }
   R.updaters.push((dt, tt) => { cloud.position.y = 2.75 + Math.sin(tt * 0.7) * 0.08; cloud.rotation.y = tt * 0.15; const s3 = 1 + Math.sin(tt * 0.5) * 0.08; cloud.scale.set(s3, s3, s3); });
   // ---- the lights

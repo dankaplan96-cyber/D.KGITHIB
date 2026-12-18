@@ -1,4 +1,4 @@
-# LIFE-165: life in the enlarged rooms (a plan; phase A built, and from phase B the Water Office's quest and B3, the Hacienda's quest and B1)
+# LIFE-165: life in the enlarged rooms (a plan; phase A built, and from phase B the Water Office's quest and B3, the Hacienda's quest and B1, and B5 in Bersimon's tent)
 
 The owner (17.12): the rooms rebuilt at LBA2/LBA1 size (ORDER-161, branch `origin/local/order-161`, docs ROOMS-161 to
 ROOMS-161e) must not feel empty. His choice: **people + one thing to do**. In every enlarged room, 2–3 people whose lines
@@ -456,6 +456,54 @@ Payoff:
 3. Thing to do: **the rain-maker** (already built). The torn primer page (cschool's thing) lies on the long table.
 4. Mini-boss B5 lives here.
 5. `?life165=old`: Bersimon only; no page, no kids, no cloud.
+
+### Built (phase B, 18.12): B5, the loose cloud
+- **Where.** `src/game/story/life165f.js` (lines in `text/life165f.js`, Hebrew in `text/he/life165f.js`). `index.js`
+  only makes it next to phase A, and it chains onto phase A's hooks as `life165c.js` does. `rooms161d.js` only gives
+  the rain-maker's white cloud a handle (`R.rainCloud`); with the switch off nothing moves it.
+- **Switch.** On by default. `?life165f=old` (or `?life165=old`): the tent as before, the white cloud over the
+  rain-maker, no crank, none of its lines, nothing chained.
+- **Flags.** `l165_wt1` (Bersimon's "Don't touch the crank." heard), `l165_wt2` (his thanks given), `l165_b_cloud`
+  (beaten). Nothing on the main path reads them. A fight is never saved: a load puts the storm back over the rain-maker.
+- **The cloud.** The game's `Drone` (its flight, hit band and the ball's aim at its middle), with its hull and aim line
+  taken out. Its body is the game's soft particles: dark puffs about a second long, drawn from a room updater (so they
+  move in a dialog too), plus rain in its sag. Slate blue, lighter on top, so it reads against the warm floor (the
+  first pictures, small short dark puffs, read as a wisp of steam). The ring is the Guardian's `createSlamMarks`, made
+  once. No new mesh, material or render pass.
+- **Test.** `SERVE=1 node tests/life165f.mjs` (`SHOTS=dir` writes pictures). Automated runtime only (SwiftShader).
+- **Choices where the plan was open.**
+  - The ring stops for 1.3 s, not the Guardian's 0.9. In the tent the ring is under him when it stops, and a run out
+    in 0.9 + 0.2 s ended 1.76 m from its middle, inside the 2 m reach. The sag is 2.6 s, not 2: he has to turn round
+    after stepping out before he throws.
+  - While it waits between strikes it hangs 1.8 m beyond him (away from the camera), its middle at 2.8 m: a ball
+    reaches it and puffs through, which teaches the sag. Right over him it was out of a throw's reach and hid him.
+  - The ring's middle is kept to x −0.6…6.8, z −2.8…5.2 of the hall, and it only starts a strike while he stands in
+    x −1.4…7.4, z −3.4…7.0. Its 2 m reach ends 2.8 m from the trapdoor, 5.9 m from the hearth's platform, 2.1 m from
+    Bersimon, and at the passage's mouth (z 7.2).
+  - Walking past z 8.0 (a metre into the passage) ends the fight; the storm drifts back over the rain-maker.
+  - The crank stands on the rain-maker's east side. Pressed before Bersimon's warning, it gives the warning instead.
+  - The ball outside the sag, a fist and the lightning do nothing, each with one toast a visit. The lightning's 3 magic
+    is kept the first time in a visit and given back after that.
+  - Tim and Lulu walk round the long table's south end and wait behind its west bench while it storms, then walk back.
+    Their storm line and their "after" line come every other talk, with phase A's lines between.
+  - Beaten: it shrinks into the rain-maker's funnel, Bersimon says his line, refills magic and pops one flask out (its
+    words name the rain jar if `l165_rainjar` is set). The white cloud then drifts over the herbs by the hearth and
+    drizzles, on every later visit too. Every other talk after that, Bersimon on the wet herbs, with his refill.
+  - Chapter 10: the storm still sulks, but no crank is offered (Bersimon is at the fortress shelter).
+  - A 30 s hint toast if no hit lands.
+- **Cost.** Draw calls in the tent, Twinsen at the passage's mouth (SwiftShader, `renderer.info`, the scene rendered
+  three times, the last counted; `tests/life165f.mjs` prints them):
+  - B5 on: sulking a second after he came in 146; mid-tell 63; sulking again later in the visit 59.
+  - `?life165f=old`: 150, and 150 again 20 s later.
+  - So the storm adds nothing measurable. The drop from 146 to about 60 later in the visit is probably the static
+    shadow cache settling (`engine/shadowcache.js`) once the rain-maker's animated white cloud is hidden; with the
+    white cloud shown it stays at 150. Not verified.
+  - What the fight adds at most: the shared particle mesh (1 call, often already drawn for other effects), the ring
+    and its disc (2), the shock ring (1, for 0.4 s), the shadow (1) and the bolt's six segments (for 0.25 s).
+  - Particles alive: 35 measured while it sulks; about 50 in the fight by its rate and life (not measured), of the
+    shared 900.
+- **Not checked.** Real hardware, a person playing it, the Hebrew lines spoken, and the look against the owner's
+  eye: the pictures are the test's SwiftShader captures.
 
 ### `sewervault`: Arthur's hideout (6.9 × 10.4 m)
 1. Why go: the star chest (Arthur's map), the sluice crank; chapter 1 on.
