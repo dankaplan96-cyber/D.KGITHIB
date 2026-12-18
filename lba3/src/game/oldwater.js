@@ -266,14 +266,13 @@ export function basinWater(c, r, y, { depth = 0.45 } = {}) {
 // rim). The drift from the clock, in the material's own onBeforeRender (once a frame whoever draws it; nothing to wire).
 //   fountain   outdoors, a fountain's clean water (basinWater's colours; its light from the sky's haze, as the pond's)
 //   dark       outdoors, a well's, a trough's or a barrel's shaded water
-//   room       indoors, clean (a fixed light, as the sewers')
-//   pool       indoors, over blue-green tiles (a hotel's, a bath's)
+//   pool       indoors, over blue-green tiles (a hotel's, a bath's): see-through, its tiles show under it
 //   roomDark   indoors, a sump's or a cistern's
 const KINDS = {
   fountain: { deep: '#2a7f92', shallow: '#86ccd0', bed: '#7c8a86', sky: '#b8dce4', look: [-1, 0.8, 0.5, 0.45], form: [0.42, 1, 0, 0.42], flat: [0.4, 0, 0, 1] },
   dark: { deep: '#163e4a', shallow: '#3f7a80', bed: '#4a4a42', sky: '#9ab8c0', look: [-1, 0.6, 0.42, 0.35], form: [0.5, 1, 0, 0.5], flat: [0.55, 0, 0, 1] },
-  room: { deep: '#2a7f92', shallow: '#86ccd0', bed: '#7c8a86', sky: '#a8c8cc', sunC: '#f2f8ff', look: [0.9, 0.35, 0.32, 0.45], form: [0.42, 1, 0, 0.42], flat: [0.4, 0, 0, 1], sunDir: [0.3, 0.9, 0.25] },
-  pool: { deep: '#2a86a0', shallow: '#6cc4d4', bed: '#4a98b4', sky: '#b0d4dc', sunC: '#f2f8ff', look: [0.95, 0.35, 0.32, 0.3], form: [0.6, 1, 0, 0.42], flat: [0.6, 0, 0, 1], sunDir: [0.3, 0.9, 0.25] },
+  // (see-through, the oasis's way: the pool's own tiles show, not a bed colour; one more program, shared by all pools)
+  pool: { deep: '#156a84', shallow: '#3ea2ba', bed: '#2f7c98', sky: '#9cc4d0', sunC: '#f2f8ff', look: [0.95, 0.45, 0.16, 0.3], form: [1.5, 0, 0, 0.42], flat: [0.6, 0, 0, 1], sunDir: [0.3, 0.9, 0.25], rk: [0.26, 0.35, 0.22], transparent: true },
   roomDark: { deep: '#1f4a52', shallow: '#4a7f84', bed: '#3e403a', sky: '#8aa4a8', sunC: '#e6fbff', look: [0.8, 0.3, 0.3, 0.35], form: [0.5, 1, 0, 0.5], flat: [0.5, 0, 0, 1], sunDir: [0.3, 0.9, 0.25] },
 };
 const STILL = new Map();

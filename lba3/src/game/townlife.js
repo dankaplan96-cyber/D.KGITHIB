@@ -85,8 +85,8 @@ export function buildTownLife(root, physics, W) {
     // the trough: a stone basin east of the pump, water inside when it runs
     const tx = x + 1.3, tz = z;
     k.add(rbox(1.2, 0.45, 0.6, 0.05), MAT.stone('grey', 1), tx, y + 0.22, tz);
-    // (WATER-1812: running, the trough holds Citadel's still water; stopped, the old thin film low in it. `?water1812=old`:
-    //  the film at both levels as before)
+    // (WATER-1812: running, the trough holds Citadel's still water, flush on the stone's top (the old film's 0.4 lay inside
+    //  the solid block, never seen); stopped, the old thin film low in it. `?water1812=old`: the film at both levels as before)
     const film = new THREE.MeshStandardMaterial({ color: '#7ab8e0', roughness: 0.1, metalness: 0.1, transparent: true, opacity: 0.85 });
     const water = W1812 ? new THREE.Mesh(stillRect(1.0, 0.42), film) : new THREE.Mesh(new THREE.PlaneGeometry(1.0, 0.42), film);
     if (!W1812) water.rotation.x = -Math.PI / 2;
@@ -131,7 +131,7 @@ export function buildTownLife(root, physics, W) {
     L.pump = {
       x, z, running: false, use: { x: x - USE_D, z, a: Math.PI / 2 },
       pipe: { x: px, z0: z - 7, z1: z + 7, gap: [gz0, gz1] }, sign: { x: sx, z: sz }, valve: { x: px, z: vz },
-      setRunning(b) { this.running = b; stream.visible = b; if (W1812) water.material = b ? stillWater('fountain') : film; film.opacity = b ? 0.9 : 0.25; water.position.y = y + (b ? 0.4 : 0.26); if (b) rest = 0; handle.rotation.z = rest; },
+      setRunning(b) { this.running = b; stream.visible = b; if (W1812) water.material = b ? stillWater('fountain') : film; film.opacity = b ? 0.9 : 0.25; water.position.y = y + (b ? (W1812 ? 0.452 : 0.4) : 0.26); if (b) rest = 0; handle.rotation.z = rest; },
       setFree(b) { rest = b || this.running ? 0 : SEIZED; if (pumpT <= 0) handle.rotation.z = rest; },   // (the valve pin out: the handle drops level)
       // handsAt(): where the hands are now (world), or none for a stroke on its own
       stroke(handsAt = null, dur = 0.6) { pumpT = dur; hands = handsAt; },
