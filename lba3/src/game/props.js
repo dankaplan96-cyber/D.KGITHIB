@@ -9,6 +9,7 @@ import { rng } from '../engine/math.js';
 import { settleRockRanges } from './rocksettle.js';
 import { sculptRigid } from '../engine/sculpt.js';
 import { SWEEP318 } from '../engine/sweep318.js';
+import { settleKit } from './zfight1812.js';   // (ZFIGHT-1812: faces of one Kit's pieces in one plane moved apart; ?zfight1812=old)
 import { SIGNFACE512_OLD } from './signface512.js';
 import { DIALS613, dialFaceTexture, numeralTexture } from './dials613.js';   // (DIALS-613: the lamp room's dial faces; ?dials613=old)
 import { geo613, piece613, mat613, tint613 } from './props613.js';   // (PROPS-613: ORDER-135's fingerpost and hanging shop sign; ?props135=old: the code-built ones)   // (SIGNFACE-512: a street notice board on its posts reads from both sides)
@@ -32,6 +33,7 @@ export function rbox(w, h, d, r = 0.03) {
     s.lineTo(-iw, -ih + c); s.quadraticCurveTo(-iw, -ih, -iw + c, -ih);
     const g = new THREE.ExtrudeGeometry(s, { depth: Math.max(d - 2 * r, 0.001), bevelEnabled: true, bevelThickness: r, bevelSize: r, bevelSegments: 2, curveSegments: 2 });
     g.translate(0, 0, -Math.max(d - 2 * r, 0.001) / 2);
+    g.userData.rbox = true;   // (ZFIGHT-1812: settleKit reads it as a box)
     return g;
   });
 }
@@ -138,6 +140,7 @@ export class Kit {
         this.buckets.delete(mat);
       }
     }
+    settleKit(this.buckets);   // (ZFIGHT-1812)
     const geos = [];
     for (const [mat, list] of this.buckets) {
       const geo = mergeEntries(list, mat.userData.tile || 0, !!mat.vertexColors);

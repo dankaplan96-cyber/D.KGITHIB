@@ -28,6 +28,7 @@ import { loadProps134, props134Geometry } from './props134.js';
 import { loadProps135, props135Geometry } from './props135.js';
 import { VC } from './kit.js';
 import { kitSlot613 } from './zfight613.js';   // (ZFIGHT-613: a kit piece's faces apart where two were in one plane; ?zfight613=old)
+import { dropTwinFaces } from './zfight1812.js';   // (ZFIGHT-1812: a kit piece's twin faces once; ?zfight1812=old)
 import { D139, DRESS139_REGIONS, DRESS139_KITS, key139 } from './dress139.js';   // (DRESS-139: ORDER-139's set dressing, a kit a region; `?dress139=old`)
 import { N142, N142B, NATURE142_KIT, NATURE142_URL, KEY142 } from './nature142.js';   // (NATURE-142: ORDER-142's nature props, one kit; `?nature142=old`)
 import { VEHICLES141, VEHICLES141_KIT, VEHICLES141_URL, KEY141 } from './vehicles141.js';   // (VEHICLES-141: ORDER-141's boats, carts and gondola, one kit; `?vehicles141=old`)
@@ -136,7 +137,7 @@ function merged(n, name, only = null) {
   g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
   g.setAttribute('normal', new THREE.BufferAttribute(nrm, 3));
   g.setAttribute('color', new THREE.BufferAttribute(col, 3));
-  g.setIndex(new THREE.BufferAttribute(idx, 1));
+  g.setIndex(new THREE.BufferAttribute(dropTwinFaces(pos, idx), 1));   // (ZFIGHT-1812: a face twice, wound both ways, once)
   g.computeBoundingSphere(); g.computeBoundingBox();
   g.userData.keepUV = true; g.userData.kit613 = key;
   ONE.set(key, g);

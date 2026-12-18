@@ -92,7 +92,7 @@ class Examiner extends Sentry {
     const g = this.game, a = this.angle, x = this.pos.x + Math.sin(a) * 0.6, z = this.pos.z + Math.cos(a) * 0.6;
     g.audio.play('clang', this.pos); g.particles.burst(x, this.pos.y + 1.0, z, '#ffe8a0', 12, 3);
     // (the brass plates catch the light: a way round the shield)
-    for (const b of g.room?.bankPlates || []) g.particles.burst(b.x, b.y, b.z, '#ffd75a', 6, 1.2);
+    for (const b of g.room?.bankPlates || []) { g.particles.burst(b.x, b.y, b.z, '#ffd75a', 16, 2.2); g.particles.burst(b.x, b.y + 0.35, b.z, '#ffffff', 6, 1.4); }   // (PLAY-1812b: not seen at 6: brighter, larger)
     if (!this.mod._shieldTold) { this.mod._shieldTold = true; g.hud.toast('l165c_toast_shield', null, 6500); }
   }
   // one hit, whatever it was: four of them and the test is passed (never a death, never a knock-out)
@@ -126,7 +126,11 @@ class Examiner extends Sentry {
       case 'chase':
         face = this.angleTo(hero); this.rig.play('walk');
         sp = d > 1.9 ? 1.7 : 0;
-        if (d < 2.4 && this.coolT <= 0 && this.stateT > 0.4 && (g.combatDir?.canAttack(this) ?? true)) {
+        // (PLAY-1812b: held at its ring's edge with him just out of reach it stood still for 45 s and more, like a hang; stuck
+        // 1.2 s with him within 4.5 m, it swings the wide bash from where it is, and stands open after it as always)
+        if (((d < 2.4) || (F1812 && this.stuckT > 1.2 && d < 4.5)) && this.coolT <= 0 && this.stateT > 0.4 && (g.combatDir?.canAttack(this) ?? true)) {
+          if (F1812 && d >= 2.4) this.bashes += (5 - (this.bashes % 3)) % 3;   // (the next one, below, is the wide bash)
+          this.stuckT = 0;
           this.state = 'windup'; this.stateT = 0; this.bashes++; this.wide = this.bashes % 3 === 0;
           g.audio.play(this.wide ? 'grind' : 'alert', this.pos);
           if (this.wide) g.particles.burst(this.pos.x, this.pos.y + 1.0, this.pos.z, '#d8c090', 14, 1.6);   // (the sand in its joints)
@@ -168,7 +172,16 @@ class Examiner extends Sentry {
         const dx = this.home.x - this.pos.x, dz = this.home.z - this.pos.z;
         this.rig.play('walk');
         if (Math.hypot(dx, dz) < 0.3) { this.state = 'rest'; this.stateT = 0; this.pos.x = this.home.x; this.pos.z = this.home.z; this.mod.atHome(this); }
-        else { face = Math.atan2(dx, dz); sp = 1.5; }
+        else {
+          face = Math.atan2(dx, dz); sp = 1.5;
+          // (PLAY-1812b: caught on Hougo's desk at (−3.4, −3.2) it walked on the spot: stuck, it steps round it, turned
+          // aside 0.9 s (the other side the next time); still not home after 9 s, it is put on its step)
+          if (F1812) {
+            if (this.stuckT > 0.6 && !(this.detourT > 0)) { this.detourT = 0.9; this.detourS = -(this.detourS || -1); }
+            if (this.detourT > 0) { this.detourT -= dt; face += 1.35 * this.detourS; this.angle = face; }
+            if (this.stateT > 9) { this.pos.x = this.home.x; this.pos.z = this.home.z; }
+          }
+        }
         break;
       }
     }
@@ -178,6 +191,9 @@ class Examiner extends Sentry {
     if (sp) P.move(this, Math.sin(this.angle) * sp * dt, Math.cos(this.angle) * sp * dt);
     this.applyKnockback(dt);
     if (this.on) { const g0 = this.gap(ox, oz), g1 = this.gap(this.pos.x, this.pos.z); if (g1 > 1e-3 && g1 > g0 - 1e-4) { this.pos.x = ox; this.pos.z = oz; } }
+    // (PLAY-1812b: the plates read as easels: through the fight one of them catches the light now and then, a gold glint)
+    if (F1812 && this.on && Math.random() < dt * 0.6) { const L = g.room?.bankPlates || []; const b = L[Math.floor(Math.random() * L.length)]; if (b) g.particles.burst(b.x, b.y, b.z, '#ffd75a', 7, 1.4); }
+    if (F1812) this.stuckT = (this.state === 'chase' || this.state === 'home') && sp > 0 && Math.hypot(this.pos.x - ox, this.pos.z - oz) < sp * dt * 0.3 ? (this.stuckT || 0) + dt : 0;
     if (this.state !== 'rest') this.keepOffHero(dt);
     P.fall(this, dt);
     this.rig.update(dt, sp);

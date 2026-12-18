@@ -25,6 +25,18 @@ import { offScene, CALM } from './offscene.js';
 // CONCH-1712 (the owner: the conch "does nothing"): a line under the call says what it reached (dogs, the Dino-Fly, people,
 // or nobody near); ?conch1712=old: the call alone
 const CONCH1712 = typeof location === 'undefined' || !/[?&]conch1712=old\b/.test(location.search);
+const CONCH1812 = typeof location === 'undefined' || !/[?&]conch1812=old\b/.test(location.search);
+// the shell held in the hand bone's frame (its -y the forearm's line): the mouth toward the ear (fitted, tests/conch1812.mjs)
+export const CONCH_HELD = { x: 0, y: -0.09, z: 0.03, rx: 0, ry: 0, rz: 0, s: 1 };
+function conchModel() {
+  const g = new THREE.Group(); g.name = 'conchHeld';
+  const shell = new THREE.MeshStandardMaterial({ color: '#f4dcc8', roughness: 0.55 }), lip = new THREE.MeshStandardMaterial({ color: '#e89a86', roughness: 0.45 });
+  const body = new THREE.Mesh(new THREE.ConeGeometry(0.045, 0.13, 9), shell); body.rotation.z = Math.PI / 2; body.position.x = -0.02; g.add(body);
+  const whorl = new THREE.Mesh(new THREE.TorusGeometry(0.035, 0.016, 6, 12), shell); whorl.rotation.y = Math.PI / 2; whorl.position.x = 0.03; g.add(whorl);
+  const mouth = new THREE.Mesh(new THREE.CircleGeometry(0.03, 10), lip); mouth.rotation.y = Math.PI / 2; mouth.position.x = 0.047; g.add(mouth);
+  g.traverse((o) => { if (o.isMesh) { o.castShadow = false; o.material.userData.noShadow = true; } });
+  return g;
+}
 export const GADGET = {
   penguin: { life: 7, speed: 1.3, lureR: 11, hp: 2, popR: 2.2, popDmg: 2 },
   protect: { mp: 3, dur: 15, k: 0.5 },
@@ -221,7 +233,9 @@ export class Gadgets {
     if (this.conchCool > 0) { g.audio.play('notReady'); return false; }
     this.conchCool = C.cool;
     this.sound('conch');
-    h.act('use', 0.9);
+    // CONCH-1812 (the owner, 18.12: "he does something odd with his hands and doesn't hold the conch to his ear"): the
+    // shell in his right hand, held to his ear (rig.js 'conch'); `?conch1812=old`: the two-handed crank as before
+    if (CONCH1812) { h.act('conch', 1.6); this.conchT = 1.6; } else h.act('use', 0.9);
     let dogs = 0, folk = 0;
     for (const e of g.enemies) {
       if (!e.alive || !e.present || e.def?.kind !== 'gdog' || !e.pulse) continue;
@@ -265,6 +279,17 @@ export class Gadgets {
   }
   lanternLit() { return !!(this.arms?.lantern && this.arms.lanternOn) && this.h.body !== 'zoe' && this.h.body !== 'worker'; }
 
+  // CONCH-1812: the shell in his right hand while he listens to it (made on first use; hidden the rest of the time)
+  updateConchHeld(dt) {
+    if (!this.conchT && !this.conchShell?.visible) return;
+    this.conchT = Math.max(0, (this.conchT || 0) - dt);
+    const hand = this.h.rig?.j?.armR?.hand, on = this.conchT > 0.05 && this.h.actAnim === 'conch' && this.h.actT > 0;
+    if (on && !this.conchShell && hand) this.conchShell = conchModel();
+    const S = this.conchShell; if (!S) return;
+    if (hand && S.parent !== hand) { hand.add(S); const q = CONCH_HELD; S.position.set(q.x, q.y, q.z); S.rotation.set(q.rx, q.ry, q.rz); S.scale.setScalar(q.s / (this.h.rig.root.scale.x || 1)); }
+    S.visible = on;
+  }
+
   updateLantern() {
     const h = this.h, on = this.lanternLit(), L = this.light;
     L.intensity = on ? GADGET.lantern.intensity * (0.94 + Math.sin(this.game.time * 13) * 0.03 + Math.sin(this.game.time * 5.3) * 0.03) : 0;
@@ -281,6 +306,7 @@ export class Gadgets {
   update(dt) {
     const g = this.game, h = this.h;
     this.conchCool = Math.max(0, this.conchCool - dt);
+    this.updateConchHeld(dt);
     this.stepPenguin(dt);
     // the shell: a slow pulse, fading over its last two seconds
     if (this.protectT > 0) {

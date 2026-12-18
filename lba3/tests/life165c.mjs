@@ -140,6 +140,14 @@ r = await ev(() => { const E = S.l165c.E, h = G.hero; h.hp = h.maxHp; E.state = 
   out.wide = E.wide; out.bashes = E.bashes; for (let k = 0; k < 240 && E.state === 'windup'; k++) { G.step(1 / 60); out.tell += 1 / 60; }
   out.tell = +out.tell.toFixed(2); return out; });
 check('every third bash is wider, with a longer tell (over the 0.7 s)', r.wide === true && r.bashes === 3 && r.tell > 0.9, r);
+// PLAY-1812b: held at its ring's edge with him just out of reach, it no longer stands still: the wide bash from there, then open
+if (!/fight1812=old/.test(process.env.Q || '')) {
+  r = await ev(() => { const E = S.l165c.E, h = G.hero, c = E.mod.c; h.hp = h.maxHp; h.invuln = 99;
+    E.pos.x = c.x - 4.55; E.pos.z = c.z - 1.0; E.state = 'chase'; E.stateT = 1; E.coolT = 0; E.stuckT = 0; const seen = new Set(); let wide = null;
+    for (let k = 0; k < 240; k++) { h.pos.x = E.pos.x - 2.9; h.pos.z = E.pos.z; h.vel?.set?.(0, 0, 0); G.step(1 / 60); seen.add(E.state); if (E.state === 'windup' && wide == null) wide = E.wide; }
+    h.invuln = 0; return { seen: [...seen], wide, d: +Math.hypot(h.pos.x - E.pos.x, h.pos.z - E.pos.z).toFixed(2) }; });
+  check('stuck at its ring\'s edge with him 2.9 m out: within 4 s the wide bash, then it stands open (no hang)', r.seen.includes('windup') && r.wide === true && r.seen.includes('open'), r);
+}
 // at one heart: TIME
 r = await ev(() => { const E = S.l165c.E, h = G.hero; h.hp = 4; h.invuln = 0; E.state = 'chase'; E.coolT = 0; let minHp = h.hp, over = false; LC.clear();
   for (let k = 0; k < 900 && S.l165c.fight; k++) { h.pos.x = E.pos.x + Math.sin(E.angle) * 1.4; h.pos.z = E.pos.z + Math.cos(E.angle) * 1.4; G.step(1 / 60); minHp = Math.min(minHp, h.hp); if (G.state === 'gameover') over = true; }
