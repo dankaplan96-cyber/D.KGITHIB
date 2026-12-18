@@ -1,12 +1,13 @@
 # DESERT-1812 kit: the missing originals and the village lamps (design sheet, not placed)
 
-18.12. Our own models for the pieces LBA2's Desert Island has and ours lacks, plus the village lamps the cloud ordered. **Nothing is placed in the world.** Each district branch of the audit's plan (DESERT-1812-AUDIT.md sections 7 and 8) places its own pieces.
+18.12. **The owner approved the kit on 18.12** ("yes, the rest is fine"), after the saucer was taken out (below). Our own models for the pieces LBA2's Desert Island has and ours lacks, plus the village lamps the cloud ordered. **Nothing is placed in the world.** Each district branch of the audit's plan (DESERT-1812-AUDIT.md sections 7 and 8) places its own pieces.
 
 - **Sheet:** `captures/desert-1812/kit-sheet.jpg`.
   - It was rendered by the game's renderer: RTX 4060 (ANGLE D3D11), quality High, 1920×1080, a fresh profile, in chapter 4 (base-07-dig).
   - The pieces stand on open sand in the island's bare east half, at desert-local (91, 3), with Twinsen beside each.
   - The tool is `tools/desert1812kit_sheet.mjs`. It adds the pieces to the desert's group from the test page only, so there is no loader hook to revert. The pieces' own box colliders are added for the shots only, so that Twinsen can stand on the breakwater.
   - The lamps' glass is shown out, as the game shows it by day. Tile 9 shows the door lantern's glass lit, as at night.
+  - Tile 5 is the game's own shuttle at the saucer's spot, not a kit piece (see "The game's own pieces" below). Tile 4's crates are the desert's `oldCrate`.
 - **Pieces:** `assets/poly/desert1812kit.json`, built by `tools/blender/desert1812kit_poly.py` in Blender 5.3. The soft AO is kit153's Cycles bake on the GPU (OptiX, RTX 4060).
   - `blender -b --factory-startup -P tools/blender/desert1812kit_poly.py -- assets/poly/desert1812kit.json`
 - **Reader:** `src/game/kitpack.js` (`makeKit`, `kitMaterial`), as for every kit.
@@ -27,7 +28,7 @@
 - **Frame:** metres, +y up, +z the piece's front, the origin on the ground at its middle. Two exceptions:
   - the door lantern's origin is on the wall's face at its bracket;
   - the breakwater's origin is on its axis at sea level (its top is at 2.7).
-- **Budget:** about 600–1,500 triangles, 4,000 at most for the biggest. The largest is the boat at 929. The 29 pieces total 10,762.
+- **Budget:** about 600–1,500 triangles, 4,000 at most for the biggest. The largest is the boat at 929. The 27 pieces total 10,212.
 
 ## The pieces
 
@@ -41,9 +42,7 @@
 | | `quayCone`: red cone, white band, 1.0 × 1.2 m | 106 | 1 | top |
 | | `harbourBoat`: launch, 6.6 × 10 m, mast 6.7 m | 929 | 2 (deck tread, cabin) | board, helm, bow, lamp, top |
 | | `cargoCrane`: teal crane on a stone base, 7.0 × 3.4 × 8.6 m | 496 | 1 | hook, cab, top |
-| | `harbourCrate` (1.66 m) | 52 | 1 | top |
 | | `harbourPallet` (with sacks) | 188 | 1 | top |
-| | `saucer`: yellow saucer, 7.4 × 4.8 m | 498 | 1 | hatch, top |
 | kesh | `graniteHouse` (S36): 8.1 × 4.9 × 3.8 m | 877 | 1 | door, doorFace, lantern, sign, gate, top |
 | | `streetLampDouble`: 4.3 m, two lanterns | 526 | 2 | lampW, lampE, top |
 | | `latticePanel`: 2.1 × 0.3 × 2.0 m | 128 | 1 | anchor |
@@ -112,9 +111,9 @@ Positions are desert-local x, z from the study's `objects.csv` (`ours = R(275°)
 | quayCone ×4 | 35 | (−70.52, −21.33), (−75.71, −20.92), (−80.12, −19.59), (−83.76, −17.33) | 0.0 |
 | harbourBoat | 48 | (−67.85, −61.73), in the basin, its length along the basin | 0.0 (water) |
 | cargoCrane | 43 | (−69.11, −72.75), the jib over the water | 1.28 |
-| harbourCrate ×3 | 45 | (−71.57, −75.56), (−68.22, −76.99), (−69.79, −78.73) | 1.28 |
+| crates ×3: the desert `oldCrate`, not a kit piece | 45 | (−71.57, −75.56), (−68.22, −76.99), (−69.79, −78.73) | 1.28 |
 | harbourPallet | 47 | (−68.78, −65.86) | 1.77 |
-| saucer | 49 | (−47.82, −76.92) | 0.28 |
+| the saucer: the game's shuttle, `esmerShuttle({ landed: true })` (src/game/shuttle.js), not a kit piece | 49 | (−47.82, −76.92) | 0.28 |
 | streetLampDouble | 32 | (−67.03, −90.63) | 1.28 |
 
 ### D2, Kesh town (`local/desert-1812-kesh`)
@@ -196,6 +195,20 @@ These spots are in no district's list yet. D1 or D2 should take them with the oa
 
 Section 7 of the audit plans no branch for the Hacienda. Whichever branch takes the pillars out places these.
 
+## The game's own pieces (18.12, the owner)
+
+The owner on the first sheet's saucer: the spaceships must be like everywhere else in the game, not special. So the kit has no saucer, and the reuse check below takes out what the game already has.
+
+- **The saucer (49): D5 places `esmerShuttle({ landed: true })`** from `src/game/shuttle.js` at the original saucer's spot, (−47.82, −76.92), bottom y 0.28. It is the same shuttle as at the spaceport and the ports (ORDER-102's model). Use its `scale` option to about the saucer's 7.6 m across; the sheet scales it by 7.6 m over its own bounding width. Its running lights are its own (`keep315`).
+- **The harbour crates (45): ORDER-138's desert `oldCrate`** (`geo613(K138.desert, 'oldCrate')`, 256 triangles, 0.8 m), scaled to the original's 1.66 m as `desertold.js`'s `crate(x, z, ry, s)` does (`s / 0.8`). The kit's own `harbourCrate` is gone.
+- **Checked and kept**, as nothing in the game does the same job in the island's look:
+  - `harbourPallet`: the game has sacks (ORDER-130's `sack`) but no pallet.
+  - `quayCone`: the game has no road cone.
+  - `doorLantern`, `lanternPost`, `streetLampDouble`: the cloud ordered new desert lamps. The game's are the snow islands' (`props-mountain.js` `lanternPost`, lamp613 131), ORDER-130's hanging `lantern` (no wall arm), and ORDER-138's 2.2 m camp `lanternPost` (the camp's poles in `desertdress.js`). If the cloud prefers, the village's tall posts can be that camp post instead.
+  - `hornedStatue`: the island's horned pillars (`desertold.js` `hornedPillar`) are pillars, not figures, and the audit puts them on the double street lamps' spots.
+  - `warnSign`: `props-esmer.js` `warnSign` is Zeelich's yellow-and-black word board. The original's is a skull triangle.
+  - `cargoCrane`, `harbourBoat`, the lighthouses: the game's crane is Zeelich's (`props-esmer.js` `crane`). `island.js` `fishingBoat` is a 5.4 m rowing boat against the original's 10 m launch. `lighthouse.js` is the main island's landmark tower, not a breakwater beacon.
+
 ## Not built, and why
 
 - **The racetrack's pieces**: the gantry, kerbs and arch. Decision 1 keeps our dig; the track is not restored.
@@ -205,8 +218,8 @@ Section 7 of the audit plans no branch for the Hacienda. Whichever branch takes 
 
 ## Tests (short, the RTX 4060 desktop, 18.12)
 
-- module-parse: PASS (746 files).
-- `tests/desert1812kit.mjs` (new): PASS, 9 checks.
-  - Part 1, the export: the 29 pieces; budgets; packing bounds; box colliders; the breakwater and the deck walkable; every named spot; the breakwater modules meet.
+- module-parse: PASS (746 files), run again after the saucer and crate came out.
+- `tests/desert1812kit.mjs` (new): PASS, 9 checks, run again with the 27 pieces.
+  - Part 1, the export: the 27 pieces; budgets; packing bounds; box colliders; the breakwater and the deck walkable; every named spot; the breakwater modules meet.
   - Part 2, in the page through `kitpack.js`: every piece builds, and the lamps' glass is its own mesh on the glowing `lamp315` material, with no stray glass.
 - No frame-time measurement.

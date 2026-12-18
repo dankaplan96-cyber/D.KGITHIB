@@ -5,7 +5,9 @@
 # brass and copper for the lamps. Each piece at the original's footprint and height (about 10 % either way), from the
 # study's objects.csv; the shapes are ours. Nothing is placed in the world here: the district branches place them.
 #   harbour   bwRun (6 m), bwCorner, bwEnd (the tip with the tower's pad): the dark rock L-breakwater, modular;
-#             lighthouseGreen, lighthouseRed; quayCone; harbourBoat; cargoCrane; harbourCrate; harbourPallet; saucer
+#             lighthouseGreen, lighthouseRed; quayCone; harbourBoat; cargoCrane; harbourPallet
+#             (not here, 18.12 the owner: the harbour's saucer is the game's own shuttle, shuttle.js esmerShuttle; its crates
+#             are ORDER-138's desert `oldCrate`, as desertold.js's crate() scales it)
 #   kesh      graniteHouse (S36); streetLampDouble; latticePanel; latticePillar; dryingRack
 #   lamps     doorLantern (an oil lantern on a bracket beside a door); lanternPost (also the crater's lantern, 56)
 #   crater    hornedStatue; cryptGate (the mossy gateway with its rubble pillars and grille); deadRedTree; stoneTub;
@@ -52,7 +54,6 @@ OLD, OLD_D = '#c9b79c', '#ad9c84'                         # the crater's weather
 MOSS, MOSS_L = '#6f7f45', '#879558'
 GLASS = '#f6e7bf'                                         # a lamp's glass by day (lit: kitpack's emissive)
 WATER = '#3d7480'
-YELLOW, YELLOW_D = '#e8c25a', '#cfa744'
 ORANGE = '#e8956a'
 REDTREE, REDTREE_L = '#8a3426', '#a84a35'
 CLOTHS = ['#c4584a', '#e8956a', '#3f7e8a', '#efe3c9']
@@ -505,21 +506,6 @@ def k_crane():
     return P
 
 
-def k_crate():
-    """A wooden crate (1.67 m): planks in calm tones, top and bottom bands, the shipper's red mark."""
-    P = KP('harbourCrate')
-    W = P.wood
-    rng = random.Random(45)
-    h = 0.83
-    bx(W, -h, h, 0, 2 * h, -h, h, WOOD, drop='-y', rng=rng, bu=None, bv=0.42, k=0.05, top=WOOD_L)
-    for (y0, y1) in ((0.0, 0.16), (2 * h - 0.16, 2 * h)):
-        bx(W, -h - 0.03, h + 0.03, y0, y1, -h - 0.03, h + 0.03, WOOD_D, drop='-y +y')
-    poly(W, [(-0.3, 0.7, h + 0.004), (0.3, 0.7, h + 0.004), (0.3, 1.0, h + 0.004), (-0.3, 1.0, h + 0.004)], STRIPE_RED, (0, 0, 1))
-    P.col(0, 0, 0, 2 * h, 2 * h, 2 * h)
-    P.spot('top', (0.0, 2 * h, 0.0))
-    return P
-
-
 def k_pallet():
     """A plank pallet (0.85 x 1.71) with three sacks on it, 0.51 m."""
     P = KP('harbourPallet')
@@ -533,48 +519,6 @@ def k_pallet():
         rock(C, 0.0, 0.3, z, 0.34, 0.2, 0.22, c, rng, nu=6, nv=4, k=0.05, flat=0.75)
     P.col(0, 0, 0, 0.85, 0.5, 1.71)
     P.spot('top', (0.0, 0.5, 0.0))
-    return P
-
-
-# ---------------------------------------------------------------- the yellow saucer (7.5 x 7.7 x 4.6)
-def k_saucer():
-    P = KP('saucer')
-    S, M = P.stone, P.metal
-    # the hull: twelve sides, the underside, the red rim band, the upper body
-    prof = [(0.0, 1.25), (1.4, 1.3), (2.9, 1.75), (3.72, 2.2), (3.72, 2.42), (3.45, 2.62), (2.4, 3.05), (1.55, 3.2)]
-    cols = {0: YELLOW_D, 1: YELLOW_D, 2: YELLOW, 3: STRIPE_RED, 4: YELLOW, 5: YELLOW, 6: PALE, 7: PALE}
-    lathe(M, prof, 12, 0, 0, 0, lambda j: cols[j], cap_top=False)
-    # portholes round the upper body
-    for k in range(8):
-        a = 2 * PI * k / 8 + PI / 12
-        r = 2.95
-        c = Vector((r * math.sin(a), 2.82, r * math.cos(a)))
-        n = Vector((math.sin(a), 0.75, math.cos(a))).normalized()
-        u = Vector((math.cos(a), 0, -math.sin(a))) * 0.2
-        v = n.cross(u).normalized() * 0.14
-        poly(M, [c - u - v, c + u - v, c + u + v, c - u + v], '#2c4a52', n)
-    # the dome (teal glass-like stone) and its finial
-    lathe(S, [(1.55, 3.2), (1.5, 3.3)], 12, 0, 0, 0, lambda j: TEAL, cap_top=False)
-    dome(S, 0, 3.3, 0, 1.4, 12, 3, TEAL_L, finial=0.0)
-    lathe(M, [(0.07, 4.55), (0.07, 4.72), (0.0, 4.8)], 6, 0, 0, 0, lambda j: BRASS, cap_top=False)
-    # three legs with pads, and the hatch's ladder
-    for k in range(3):
-        a = 2 * PI * k / 3 + PI / 3
-        top = Vector((2.1 * math.sin(a), 1.6, 2.1 * math.cos(a)))
-        foot = Vector((3.2 * math.sin(a), 0.12, 3.2 * math.cos(a)))
-        rod(M, tuple(top), tuple(foot), 0.11, '#8f8f87', n=6)
-        lathe(M, [(0.42, 0.0), (0.42, 0.12), (0.2, 0.16)], 8, foot.x, 0, foot.z, lambda j: '#7f7f78', cap_top=True)
-    # the hatch (underside, front) and a short ladder down to the sand
-    poly(M, [(-0.45, 1.29, 0.5), (0.45, 1.29, 0.5), (0.45, 1.36, 1.3), (-0.45, 1.36, 1.3)], '#2c2c2c', (0, -1, 0))
-    for s in (-1, 1):
-        rod(M, (s * 0.3, 1.3, 1.25), (s * 0.3, 0.0, 1.9), 0.03, IRON)
-    for i in range(1, 4):
-        t = i / 4
-        rod(M, (-0.3, 1.3 - 1.3 * t, 1.25 + 0.65 * t), (0.3, 1.3 - 1.3 * t, 1.25 + 0.65 * t), 0.022, IRON, caps=False)
-    P.col(0, 0, 0, 5.4, 3.3, 5.4)
-    P.colliders[-1]['noStand'] = True
-    P.spot('hatch', (0.0, 0.0, 2.1), a=0.0, note='the foot of its ladder')
-    P.spot('top', (0.0, 4.6, 0.0))
     return P
 
 
@@ -1201,7 +1145,7 @@ def k_torch_gate():
 # ================================================================ the export
 PIECES = [
     ('harbour', [k_bw_run, k_bw_corner, k_bw_end, lambda: k_lighthouse('lighthouseGreen', GREEN), lambda: k_lighthouse('lighthouseRed', STRIPE_RED),
-                 k_cone, k_boat, k_crane, k_crate, k_pallet, k_saucer]),
+                 k_cone, k_boat, k_crane, k_pallet]),
     ('kesh', [k_granite_house, k_street_lamp_double, k_lattice_panel, k_lattice_pillar, k_drying_rack]),
     ('lamps', [k_door_lantern, k_lantern_post]),
     ('crater', [k_horned_statue, k_crypt_gate, k_dead_tree, k_stone_tub, k_wire_run, k_warn_sign]),
@@ -1209,7 +1153,7 @@ PIECES = [
     ('oasis', [k_torch_gate]),
 ]
 LIMIT, LIMIT_BIG = 1500, 4000
-BIG = {'harbourBoat', 'cargoCrane', 'graniteHouse', 'saucer', 'bwEnd', 'bwCorner'}
+BIG = {'harbourBoat', 'cargoCrane', 'graniteHouse', 'bwEnd', 'bwCorner'}
 GLASSED = {'doorLantern', 'lanternPost', 'streetLampDouble', 'lighthouseGreen', 'lighthouseRed', 'torchGate', 'harbourBoat'}
 
 

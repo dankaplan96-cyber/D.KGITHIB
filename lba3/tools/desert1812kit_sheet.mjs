@@ -48,6 +48,21 @@ try {
     const kit = makeKit('assets/poly/desert1812kit.json', 'desert1812kit');
     const D = await kit.load();
     window.__kit = kit;
+    // (18.12 the owner: not kit pieces. The harbour's saucer is the game's own shuttle, as everywhere else, scaled to
+    //  the original saucer's 7.6 m across; the harbour's crates are ORDER-138's desert oldCrate at 1.66 m, as
+    //  desertold.js's crate() scales it)
+    const { esmerShuttle, SHIP102 } = await import('/src/game/shuttle.js');
+    const P613 = await import('/src/game/props613.js');
+    await P613.load613(P613.K138.desert);
+    for (let k = 0; k < 200 && SHIP102.on && !(SHIP102.M.landed && SHIP102.M.flying); k++) await new Promise((r) => setTimeout(r, 50));
+    const THREE = await import('three');
+    const probe = esmerShuttle({ landed: true }), bb = new THREE.Box3().setFromObject(probe), sz = bb.getSize(new THREE.Vector3());
+    const shScale = 7.6 / Math.max(sz.x, sz.z);
+    window.__shuttleInfo = { ship102: !!SHIP102.M.landed, size1: [sz.x, sz.y, sz.z].map((v) => +v.toFixed(2)), scale: +shScale.toFixed(2) };
+    window.__extra = {
+      '@shuttle': () => { const g = esmerShuttle({ landed: true, scale: shScale }); g.userData.colliders = []; return g; },
+      '@oldCrate': () => { const m = new THREE.Mesh(P613.geo613(P613.K138.desert, 'oldCrate', { count: false }), P613.mat613()); m.scale.setScalar(1.66 / 0.8); m.userData.colliders = []; return m; },
+    };
     const G = game, R = G.rooms.desert, o = R.group.position;
     // the site: open level sand, nothing standing within 22 m (a scan of candidates in the desert's local frame)
     const cands = [];
@@ -64,9 +79,9 @@ try {
       if (!best || score < best.score) best = { x, z, score, spread: hi - lo, near, h0 };
     }
     window.__site = best;
-    return { pieces: Object.fromEntries(Object.entries(D.pieces).map(([k, e]) => [k, e.tris])), site: best };
+    return { pieces: Object.fromEntries(Object.entries(D.pieces).map(([k, e]) => [k, e.tris])), site: best, shuttle: window.__shuttleInfo };
   });
-  console.log('SITE', JSON.stringify(res.site));
+  console.log('SITE', JSON.stringify(res.site), 'SHUTTLE', JSON.stringify(res.shuttle));
   const T = res.pieces;
   // tiles: pieces [name, x, z, ry, (y)] relative to the site; hero [x, z, a]; camera { p: [x, y, z], l: [x, y, z], fov }
   const Q = Math.PI / 2;
@@ -74,8 +89,8 @@ try {
     { title: 'Breakwater (L, modular) + green lighthouse', pieces: [['bwRun', 9.0, 0, 0, 0], ['bwRun', 3.0, 0, 0, 0], ['bwCorner', -5, 0, -Q, 0], ['bwEnd', -5, -5, Q, 0], ['lighthouseGreen', -5, -12.9, 0, 2.88]], hero: [3.0, 1.2, 0.6], heroY: 2.72, cam: { p: [16, 13, 15], l: [-1, 1.5, -4], fov: 40 }, label: ['bwRun', 'bwCorner', 'bwEnd', 'lighthouseGreen'] },
     { title: 'Red lighthouse on the quay corner, quay cones', pieces: [['lighthouseRed', 0, 0, 0], ['quayCone', 2.6, 1.8, 0], ['quayCone', 4.4, 1.4, 0], ['quayCone', 6.2, 1.0, 0]], hero: [-1.8, 2.0, 0.5], cam: { p: [5, 4.2, 11], l: [1.6, 2.2, 0], fov: 40 }, label: ['lighthouseRed', 'quayCone'] },
     { title: 'Harbour boat', pieces: [['harbourBoat', 0, 0, 0, 0.9]], hero: [5.2, 1.6, -0.9], cam: { p: [13, 7.5, 11], l: [0.5, 2.4, 0], fov: 40 }, label: ['harbourBoat'] },
-    { title: 'Cargo crane, crates, pallet', pieces: [['cargoCrane', 0, 0, 0], ['harbourCrate', -2.4, 3.0, 0.3], ['harbourCrate', -0.6, 3.6, -0.2], ['harbourPallet', 1.6, 3.4, 0.4]], hero: [3.4, 3.4, 0.4], cam: { p: [7.5, 6.5, 15], l: [1.6, 3.6, 0], fov: 42 }, label: ['cargoCrane', 'harbourCrate', 'harbourPallet'] },
-    { title: 'Yellow saucer', pieces: [['saucer', 0, 0, 0]], hero: [3.0, 3.6, 0.5], cam: { p: [8, 5.5, 12], l: [0, 2.2, 0], fov: 40 }, label: ['saucer'] },
+    { title: 'Cargo crane, crates, pallet', pieces: [['cargoCrane', 0, 0, 0], ['@oldCrate', -2.4, 3.0, 0.3], ['@oldCrate', -0.6, 3.6, -0.2], ['harbourPallet', 1.6, 3.4, 0.4]], hero: [3.4, 3.4, 0.4], cam: { p: [7.5, 6.5, 15], l: [1.6, 3.6, 0], fov: 42 }, label: ['cargoCrane', 'harbourPallet', 'crates: the desert oldCrate (reused)'] },
+    { title: 'The harbour saucer\'s spot: the game shuttle', pieces: [['@shuttle', 0, 0, 0]], hero: [3.6, 4.4, 0.5], cam: { p: [9, 6, 14], l: [0, 2.2, 0], fov: 40 }, label: ['game shuttle (esmerShuttle), not a kit piece'] },
     { title: 'Granite house S36, its keyhole door, a door lantern', pieces: [['graniteHouse', 0, 0, 0], ['doorLantern', 2.9 - 1.15, 2.45, 0, 2.05]], hero: [2.9, 3.4, 0.3], cam: { p: [5.5, 4.6, 14], l: [0.4, 2.0, 0], fov: 40 }, label: ['graniteHouse', 'doorLantern'] },
     { title: 'Granite house: the west end and its lattice gate', pieces: [['graniteHouse', 0, 0, 0]], hero: [-5.4, 0.8, -1.2], cam: { p: [-12, 4.2, 6], l: [-2, 1.7, 0], fov: 40 }, label: ['graniteHouse'] },
     { title: 'Double street lamp, tall lantern post', pieces: [['streetLampDouble', -1.2, 0, 0], ['lanternPost', 1.6, 0.2, 0]], hero: [0.3, 1.4, 0.2], cam: { p: [1.4, 2.8, 8.5], l: [0.2, 2.0, 0], fov: 40 }, label: ['streetLampDouble', 'lanternPost'] },
@@ -99,7 +114,7 @@ try {
       const gy = (x, z) => G.physics.groundAt(o.x + s.x + x, o.z + s.z + z, 40) - o.y;
       const base = gy(0, 0);
       for (const [name, x, z, ry, y] of t.pieces) {
-        const g = kit.piece(name);
+        const g = window.__extra[name] ? window.__extra[name]() : kit.piece(name);
         g.position.set(s.x + x, (y != null ? base + y : gy(x, z)), s.z + z);
         g.rotation.y = ry || 0;
         R.group.add(g); window.__shown.push(g);
@@ -143,7 +158,7 @@ try {
       const cx = (i % 4) * 480, cy = Math.floor(i / 4) * 270;
       x.drawImage(img, cx, cy, 480, 270);
       const t = tiles[i];
-      const l1 = t.title, l2 = t.label.map((n) => `${n} ${T[n].toLocaleString('en-US')}`).join('  ·  ') + '  (triangles)';
+      const l1 = t.title, l2 = t.label.map((n) => (T[n] != null ? `${n} ${T[n].toLocaleString('en-US')}` : n)).join('  ·  ') + (t.label.some((n) => T[n] != null) ? '  (triangles)' : '');
       x.fillStyle = 'rgba(20,16,12,0.72)'; x.fillRect(cx, cy + 270 - 42, 480, 42);
       x.fillStyle = '#f3ead8'; x.font = '600 14px "Segoe UI", Arial'; x.fillText(l1, cx + 8, cy + 270 - 25);
       x.fillStyle = '#e6c98a'; x.font = '12px "Segoe UI", Arial'; x.fillText(l2, cx + 8, cy + 270 - 8);
