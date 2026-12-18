@@ -519,6 +519,14 @@ const TROUGH287 = [[-62.7, -59.4, -83.5, -82.5]], WALL287 = 1.9;
 // here the pocket's floor too (a cell more than PIT111 under that ground: no floor walled in), so he walks along the rim
 // and never drops in. A save made in it loads him onto the floor round it (outAnyFloor). ?stuck111=old: open
 const RAVINE111 = [[-122.8, -119.85, -64.95, -62.7]], PIT111 = 3.0;
+// DOME-118b (tests/feet-on-surface.mjs, citadel): on the Dino-Fly's islet (its top at 13.2), past the perch post on the east
+// rim (-149.1, -4.8), a cliff rock's crown stands 0.56 m proud of the rim over a steep ledge 0.45 m under the islet's top;
+// the ledge being too steep for a toe cell, he stood on it with the rock's crown over his feet. There the rock gets its
+// top: in this rect a cell over steep ground is rock too, at the rock's highest point drawn over it, where that crown is
+// within a step of the islet's top (the rock's face lower down the cliff stays as it was). [x0, x1, z0, z1], world metres;
+// RIM118_Y the lowest such crown. ?dome118b=old: as before
+const DOME118B_OLD = typeof location !== 'undefined' && /[?&]dome118b=old\b/.test(location.search);
+const RIM118 = [[-149.6, -148.6, -6.0, -3.5]], RIM118_Y = 13.2 - STEP_UP;
 // FEET-66B: the cliff rocks stand out onto walkable ground at a cliff's foot and its rim (a toe, a crag proud of the
 // rim); with no collider he walked into them, up to 0.6 m of rock over his feet. Every 0.33 m cell of walkable ground
 // (terrain not steeper than the walk allows, physics.js steepAt's limit; no floor of a brick over the rock there) with
@@ -558,12 +566,17 @@ export function rockFootColliders(mesh, terrain, physics, { cell = 0.33, slope =
     return Math.max(top.get(k) ?? -Infinity, cellMax.get(k) ?? -Infinity, corner.get(k) ?? -Infinity, corner.get(k + K) ?? -Infinity, corner.get(k + 1) ?? -Infinity, corner.get(k + K + 1) ?? -Infinity);
   };
   const H = (x, z) => terrain.heightAt(x, z), e = 0.25, rows = new Map();
-  for (const [k, y] of top) {
+  for (let [k, y] of top) {
     const i = Math.round(k / K), j = k - i * K, px = (i + 0.5) * cell, pz = (j + 0.5) * cell;
     if (physics.groundAt(px, pz, y + 0.3) >= y - 0.03) continue;   // (under a floor, or flush with the ground)
     const fl = physics.groundAt(px, pz, H(px, pz) + 0.05), brick = physics._brick;
     if (y - fl <= 0.03) continue;
-    if (!brick && Math.hypot(H(px + e, pz) - H(px - e, pz), H(px, pz + e) - H(px, pz - e)) / (2 * e) > slope) continue;   // (steep: not walked)
+    if (!brick && Math.hypot(H(px + e, pz) - H(px - e, pz), H(px, pz + e) - H(px, pz - e)) / (2 * e) > slope) {   // (steep: not walked)
+      // (DOME-118b: the islet's east rim, a rock's crown over a steep ledge: the rock's own top)
+      const crown = DOME118B_OLD ? -Infinity : drawnMax(k);
+      if (!(crown >= RIM118_Y && RIM118.some(([x0, x1, z0, z1]) => px >= x0 && px <= x1 && pz >= z0 && pz <= z1))) continue;
+      y = crown;
+    }
     if (!rows.has(j)) rows.set(j, []);
     rows.get(j).push([i, y]);   // (STUCK-ROCKS: the rock's own height: he stands on it)
   }

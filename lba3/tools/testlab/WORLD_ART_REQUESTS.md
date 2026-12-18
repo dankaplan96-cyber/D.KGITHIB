@@ -8095,3 +8095,63 @@ All three are based on ccr-c1c2c4b9-dep6ed and pushed. Each has its own switch a
   - the tipped cart must stay off the tour's line.
 - **Voices:** Odo's, Ilka's and Twinsen's new lines are not dubbed yet, as the order says. Odo's corner line `bu_od_sweep` is on `local/park-170`.
 - **Phase 2:** not started. It waits for your word.
+
+## 18.12 EDGES-168b
+- **Branch:** `local/edges-168b`, from ccr-c1c2c4b9-dep6ed (86bb3bebd). Not pushed.
+- **Cause of the 2f stuck point:** no edge there. The ground at (30.5, -92.8) is the same with the smoothing on or off (the original's rock mass east of the pool, 6.8 m, steeper than MAX_SLOPE). The smoothing closes a narrow water link, so the 491-point pool at (3, -103) splits into 101 + 328 points. The test then picks (19, -92) as the largest pool, and its "+12, -2" leg ends at (31, -94), up that rock face. With the smoothing off, the same leg from the same start sticks at the same place.
+- **The edges the smoothing did make (found while looking):**
+  - The smoothed beach (desert.js `cd < 4` block) lowers sand at the foot of low banks.
+  - The smoothed low banks (`origHE`) pull beach points next to a bank up toward it.
+  - Together they left about 220 dry points with a step he cannot walk up, where the original had none.
+  - On the shore east of the ruins (x 28..44, z 71), they cut the beach off from the island's walk. groundGrid's walk-back flood then raised the beach and the slope behind it into a ramp ending in a 4 m wall over the water. The flood lifted 103 points with the smoothing off, and 186 with only the beach half of this fix.
+- **Fix (`?edges168b=old` gives the smoothing without it):**
+  - heightFn records how much the beach lowered each point and the banks raised it.
+  - groundGrid closes each unwalkable step from that change only: the lower point gets back what the beach took, else the higher point gives back what the banks added. Nothing goes past its unsmoothed height.
+  - The smoothing is unchanged everywhere else.
+  - After the fix, the flood lifts 3 points, and the shore east of the ruins is a beach again.
+  - The remaining steep points are mostly the original's own slopes that the old flood had ramped.
+- **Default:** the Desert's smoothed coast is ON again. `?edges168desert=old` turns it off on the Desert alone; `?edges168=old` still turns all of EDGES-168 off. DESFEET-1712 files untouched.
+- **Test change (please check):** `tests/desert-polish3.mjs` 2f draws each leg's end back toward the pool, a tenth at a time, while its ground is over 2 m. Unchanged pools keep their legs as before (with the smoothing off, all three ends are under 1 m).
+- **Picture:** `captures/edges-168b/shore-east-before-after.jpg` (RTX 4060, High, 1920x1080, fresh profile, fixture base-07-dig).
+- **Short tests (SERVE=1, smoothing on by default):**
+  - module-parse: PASS (727 files).
+  - desert-polish3: 25 passed, 0 failed, VERDICT PASS (2f PASS, "no stuck point" PASS).
+  - edges168: 13 passed, 0 failed, VERDICT PASS.
+  - ONLY=desert feet-on-surface: 2 passed, 0 failed, VERDICT PASS. It printed "walked 0 of 0 candidates" for the desert.
+- Frame time not measured.
+
+## 18.12 DOME-118b
+- **Branch:** `local/dome-118b`, based on ccr-c1c2c4b9-dep6ed. Not pushed. One switch, `?dome118b=old`: today's colliders exactly (the asset's three nook columns, the rim as it was).
+- **Done in code, not in Blender.** The asset `assets/poly/dome118.json` and its look are untouched. Why:
+  - the drawn rock is already in the asset's mesh, so the colliders are read from it at load and always match it;
+  - no new export of the mesh and its AO copy;
+  - the old switch stays exact.
+- **1. The nook** (`src/game/dome118.js`, `nookCells`):
+  - Cause: the capstone over the three stacks is drawn at 2.2-2.3 m. The DOMEFEET-1712 crown read only the stacks' own tops (~2.0), because the capstone has corners at its rim and none near a column's middle. So he stood 24-28 cm down in its moss and slate. The round columns also reached past the stacks over the low toes round them, so he stood on air up to 2.2 m over the floor.
+  - Fix: the three nook columns go (all three stacks, the two the order names and the west one at (-7.8, -10.9)). The stacks and the capstone become a height field of 0.15 m boxes, each at the drawn top over its middle, with the cells of a row at one height merged: 269 boxes.
+  - Where the capstone roofs the hollow, its box is a slab whose bottom is the drawn underside (1.74 m or higher). He walks in under it from the nook's mouth as before. The shelf and the stacks' lower plates under the roof have their own boxes.
+  - The coffer and the prize spot are unchanged.
+  - New: the stacks' outer plates are now real steps. With a jump (or the hop-pack, as before) he can get onto the capstone and stand on its moss.
+- **2. The east rim** (`src/game/cliffs.js`, `RIM118`): the rock now has a top. In a small rect past the perch post, a rock cell over steep ground is a floor at the rock's highest drawn point there, but only where that crown is within a step of the islet's top. Where the ledge was, he now stands on the rock's crown (13.39); before, he stood 0.56 m under it. The rock's face lower down the cliff is as it was.
+- **Short tests:**
+  - module-parse PASS (730 files).
+  - `ONLY=citadel feet-on-surface` PASS: class A 1 walked, 0 FAIL, 1 handed on (the roof eave, as before). Before this change it had 4 FAIL: the nook float -2.156, the nook sinks 0.276 and 0.24, and the rim sink 0.559.
+  - dome209 PASS, all sections A-G.
+  - New `tests/dome118b.mjs` 6/6. It checks: no nook columns; a walk from the mouth to the shelf's front on the floor; the toe's floor at 0.29 (it was 2.16); the capstone's floor at 2.25 (it was 2.0); the rim at 13.39 (it was 12.49); and `?dome118b=old` restoring all of it.
+- **Pictures** in `captures/dome-118b/`. Taken on the RTX 4060 (ANGLE D3D11), High, 1920x1080, with a fresh profile for each side. Each has a `-before-after.png` and full-size `-old`/`-new` copies:
+  - `nook-in`: in the nook's mouth under the capstone, the same before and after (the nook stays open);
+  - `nook-toe`: before, on air on a column at 2.16 m over the east toe; after, on the toe;
+  - `nook-capstone`: before, his feet in the moss; after, on it;
+  - `rim`: before, half inside the rock; after, on its crown.
+  - Frame time not measured.
+
+## 18.12 STAIRFLICKER-1712 + MOSQCHEEK pictures
+RTX 4060 (ANGLE D3D11), High, 1920x1080, fresh profile, fixture `new-05` (Zeelich ch3), the normal follow camera, Twinsen walked with real held ArrowUp (up from 3.5 m before the foot, down from the head). Pictures in `captures/stairflicker-1712/` and `captures/mosqcheek-1712/` (`old-*` = the switch `=old`, `default-*` = the fix).
+STAIRFLICKER-1712 (the stair up the lift terrace):
+- up 1-4 and down 1-4 per mode, `crop-*` the stair at x3. Result: I could NOT make any line flicker on this GPU, with the fix or without it. The old build's stills and walking frames look as clean as the default's. The old coplanar tops are real (tests/zfight1712.mjs 59 pairs -> 0), but on this 4060 the fight did not show (I did not find out why).
+- Also a camera nudged 4 mm per frame (14 frames, camera x1, x3, x6 farther back), changed-pixel counts on the stair, old vs default: the same numbers within noise (e.g. x1: ~1150 vs ~1150 pixels over a 25 luma step; x3: 26-46 vs 21-43). So no line still flickers in the default, and no difference was visible before either. The owner's photo came from another GPU, so only he can say if it is gone; `flick-*` are two frames of that nudge, per mode.
+STAIRS-1712 (his feet on the treads), `default-side-1..6` and `old-side-*` (frozen, camera beside him, he climbs the same flight):
+- On each frame the planted foot's sole lies on the tread, and the lifted foot is mid-stride above it. No sole sunk into a tread and none floating while planted. Body drawn on the steps. (A pale blue silhouette over him is the game's cover outline: the rail and the terrace face hide him from that side camera.)
+MOSQCHEEK-1712 (Mosquibee's two flights from the HONEY cells, 1.5 m wide):
+- `old-flight1-b`, `old-flight2-a`: the open side, each tread's brick showing as a plain stair. `default-flight1-b`, `default-flight2-a` (+ `-close`, and `flight1-a` from the other side): a stone cheek stands along each open side, its top rising 0.35 m over each tread in a saw-tooth that follows the flight. It reads as a low stair wall, same stone and colour as the steps, the door and treads unchanged.
+- Flight 2 from its west side is inside the cell's wall (a camera cannot stand there), so it is shown from the east only.
