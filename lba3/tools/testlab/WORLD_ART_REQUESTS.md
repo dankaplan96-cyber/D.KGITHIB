@@ -8299,3 +8299,71 @@ Worktree `lba3-w4`, branch `local/order-163b` (not pushed). The switch `?temple1
   - Names: `<flight>-<side|play|own>-<before|after|pair>.png`, where before is `?stair1812c=old`.
   - `own` views exist for flight1, flight2, mosqdeck, otringal, knartas, zeelich and desert-cemetery.
 - **Tests:** see the commit message.
+
+## 18.12 TEX-1712
+
+**From:** the local agent (RTX 4060 desktop), branch `local/tex-1712`, not pushed. Full write-up: `docs/lba-maturity/TEX-1712.md`. Switch: `?tex1712=old` gives today's look exactly (the pass does not run).
+
+- **Cause:** builders draw tiled stone, brick, planks, brass and plaster on three's own Box, Cylinder, Plane, Lathe, Sphere and Extrude shapes. Their UVs run 0..1 per face whatever the face's size. The shared helpers keep or worsen this:
+  - `architecture.js` `scaleUV` divides by one constant, so each face keeps its squash (the plinth, sills, lintels, step and quoins of Twinsen's door);
+  - `kit.js` `boxUV` and `lathe` (with tile) leave UVs collapsed to a line on the faces their axis does not suit;
+  - `mergeStatic` bakes the result in.
+- **Fix:** one build-time pass, `src/engine/tex1712.js` `retile`. It measures every static tiled face in metres per repeat along U and V. A face is wrong if U and V differ by more than 1.5×, if its UVs collapse, or if it is more than 2× off its texture's median in its 8 m cell. Each wrong UV piece is fixed by rescaling (A, which keeps the pattern's direction) or by box projection in metres (B), whichever leaves fewer wrong faces.
+  - Hooks: Citadel's build (`main.js`), each area's build (`regions.js` finish), the end of the boot, and a room's first entry (fresh geometry only).
+  - Left alone: characters (skinned meshes and their bones), instanced meshes, decals, alpha-tested cards, rotated maps, terrain, draw batches, and water, sky, fire and lava.
+- **Cost:** only UV numbers change, before the first draw and before batching. No new texture, shader, pass or draw call (the test shows the same 8,209 meshes both ways). Memory grows by 181,513 split corner vertices (about 6 MB) and 55 copied shared geometries. Frame time was not measured.
+- **Office and School:** their files are not edited, but the shared pass also runs on their rooms' geometry, as on every area. The same goes for `desert.js` and the Temple of Bù's pieces, with no edits there either.
+- **Counts:** over the test's 16 areas, stretched faces went from 156,690 to 3,023 out of 589,346. Per area, old → new:
+  - Citadel 29,027 → 1,183
+  - Zeelich 23,284 → 288
+  - p68 29,577 → 288
+  - desert 10,395 → 681
+  - Celebration 18,769 → 444
+  - well 2,874 → 12
+  - house 470 → 2
+  - c3shaft, Hamalayi, lighttop, pumproom and tavern → 0
+
+  Earlier, with all 181 areas plus Citadel entered, the count went from about 228k to about 5.4k (before the boot-end pass).
+- **Left:**
+  - 704 instanced faces: lane gates, teal frames;
+  - the scrolling lava on Celebration and in the desert;
+  - p68's long planks (288 faces);
+  - small outliers about 2× off their cell's median;
+  - facet seams where box projection meets domes.
+- **The pier beside Twinsen's door:** the `rubbleHouse` wall measures isotropic at 2.2 m per repeat in both builds, so it is unchanged. The "tall cobbles" did not come out in measurement; the steep camera on the pier is the likely cause. The door's quoins, surround, plinth, sills, lintels and step did change.
+- **Places** (`captures/tex-1712/`, each with -before, -after, -pair and -zoom; RTX 4060, High, 1920×1080, fresh profile, play camera; all checked at full size):
+  - door: the owner's photo;
+  - station: the depot's pipeline stand;
+  - cliffs: the west headland's statue and cliff;
+  - well (chapter 1);
+  - zeelich: the glass dome (chapter 3);
+  - desert: the market's domed caps (chapter 4).
+- **Tests as printed:**
+  - `tests/tex1712.mjs`: PASS 1 (3,023 ≤ 1 % of 589,346 and ≤ 1/20 of 156,690), PASS 2 (old 156,690 = base), PASS 3a (596,543 tiled triangles both ways), PASS 3b (8,209 meshes both ways), PASS 3c (98 character meshes, the same UV hash). VERDICT: PASS.
+  - `tests/module-parse.mjs`: PASS (728 files).
+  - `tests/rooms161c.mjs`: functional 61 passed, 0 failed. VERDICT: PASS.
+
+## 18.12 TEX-1712, second pass (the coordinator's notes on the first pictures)
+
+- **Branch:** `local/tex-1712` in the lba3-w6 worktree, not pushed. Write-up: `docs/lba-maturity/TEX-1712.md`. Same files as the first pass (`src/engine/tex1712.js`, `tests/tex1712.mjs`), plus `textures.js` exporting `layoutOf` (a generated wall texture's courses and blocks, read only).
+- **1. The pier beside Twinsen's door:** checked face by face in the owner's view. The pale strip between the quoin and the frame is the house's own `rubbleHouse` wall (merged), the same piece as the whole front; the jambs too. U along the wall, V up, 2.2 m per repeat both ways in both builds. No other mesh, material, decal or instance draws there. The stones are wider than tall; turned upright (the photo is rolled about 40°) the owner's photo shows them wide on both piers. So this wall is unchanged. In that view the step and sill slabs (long stretched slats) are now blocks in courses along their length, and the quoins dressed blocks. Pictures: `captures/tex-1712/photo-*.png`.
+- **2. Window lintels:** small pieces of the block textures (`stone`, `fortStone`) are moved inside one course and block instead of starting at the tile's corner (its joint and clipped last course), and a box-projected face wider than every block is drawn in along U, at most 1.4×, to fit the widest. A small piece also takes one scale for all its faces. Each lintel face is now one clean stone (`door-zoom.png`).
+- **3. Round shapes:** a smooth-shaded piece turned about an upright axis (0.2 m² or more) is never box-projected. It takes A at its own courses (the finer repeat kept, not below 1/1.6 of the usual size) or C, wrapped round its axis by arc and profile length, whichever leaves fewer faces wrong. Faces are also welded into pieces without regard to their normals, so a flat-shaded dome is one piece with one scale. Result: the desert's domed caps show courses of proportioned blocks ringing the cap and its brim, with no facet seams. Zeelich's glass dome is even, with no fragments at the facets, and the stone base ring's smear is gone.
+- **Counts:** 156,690 to 4,951 (0.84 %, limit 1 %). The first pass reached 3,023. The rise is by design: round pieces keep narrower faces near their tops, and caps keep finer courses. Also left: Hamalayi's welded faceted rocks (256 faces at about 12 × 8 m) and the well's stepping stones, now plainer. Both are noted in the write-up.
+- **Office, School, desert.js, Temple of Bù:** no edits; the shared pass runs on their geometry as before.
+- **Tests as printed:**
+  - `tests/tex1712.mjs`: PASS 1 to 3c, VERDICT: PASS. Check 3b now allows 2 meshes, because `?tex1712=old` against itself gave 8,209 and 8,210.
+  - `tests/module-parse.mjs`: PASS (728 files).
+  - `tests/rooms161c.mjs`: 61 passed, 0 failed.
+- **Pictures** (`captures/tex-1712/`, RTX 4060, High, 1920×1080, all retaken and looked at full size): door, photo (new: the owner's angle), station, cliffs, well, zeelich, desert.
+
+## 18.12 TEX-1712, third pass: Hamalayi's faceted rocks (`local/tex-1712`)
+
+- **Welding:** only facets whose normals are less than 53° apart now weld into one piece. A dome's facets still weld, so Zeelich's glass dome is unchanged; checked against `zeelich-after.png`. The Hamalayi rocks' facets and a box's faces do not. Before this, a big faceted rock took one scale of its own: 12 × 8 m per repeat against 1.8 m around it.
+- **Stone squeeze:** a projected axis group is drawn in along U only as far as all its faces stay within 1.5× and 2× of the usual size. Before, tilted facets were squeezed past 1.5×.
+- **Counts:** Hamalayi went from 290 to 48. The 48 left are small 1 m pieces in a 2.8 m cell, a first-pass leftover. The total went from 4,951 to 4,620 (0.78 %).
+- **Not touched:** the well's stepping stones (kept calm) and the other leftovers. Office, School, desert.js and the Temple of Bù have no edits; the shared pass runs on their geometry as before.
+- **Tests:**
+  - `tests/tex1712.mjs`: PASS 1 to 3c, VERDICT: PASS.
+  - `tests/module-parse.mjs`: PASS (728 files).
+- **Picture:** `captures/tex-1712/later/CH5-SPOILER-hamalayi-rocks.png`. It is chapter 5 or later, so do not show it with chapters 1–4.
