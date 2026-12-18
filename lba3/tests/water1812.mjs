@@ -7,8 +7,8 @@
 //   KITS     the kit pieces' water triangles out of their slots (kit126 fountain 16 + 10, tap 10; kit146 fountain
 //            14 + 10, well 12; props130 trough 2; the well's water piece 16, piece only): KIT_STATS, and the slot's
 //            index shorter by that much than the old build's
-//   COST     at each place's spot, the follow camera settled: draw calls (shadow pass included) and programs, new
-//            within +2 of old
+//   COST     at each place's spot, the follow camera settled: draw calls (shadow pass included; the least of six
+//            frames) and programs, new within +2 of old
 //   SOLIDS   the colliders and the ground on a grid round each spot: the same in both builds
 //   SHOTS    (unless NOSHOTS) the follow camera and a near held view, each place and build, into OUT
 //            (default /tmp/water1812-shots/)
@@ -69,8 +69,10 @@ async function session(old, spots) {
       G.state = 'play'; G.camRig.override = null; G.camRig.snap(); if (G.camRig.ch) G.camRig.ch.init = false;
       for (let i = 0; i < 12; i++) G.step(0.25); for (let i = 0; i < 20; i++) G.frame(1 / 30, false);
       const R = G.renderer, WR = R.renderer || R;
-      G.frame(1 / 30, true); WR.info.reset(); G.frame(1 / 30, true);
-      const calls = WR.info.render.calls, tris = WR.info.render.triangles, programs = WR.info.programs?.length ?? null;
+      // (the least of six frames a quarter second apart: birds, sparks and passers-by come and go between boots)
+      let calls = Infinity, tris = 0;
+      for (let i = 0; i < 6; i++) { G.step(0.25); G.frame(1 / 30, true); WR.info.reset(); G.frame(1 / 30, true); if (WR.info.render.calls < calls) { calls = WR.info.render.calls; tris = WR.info.render.triangles; } }
+      const programs = WR.info.programs?.length ?? null;
       // the solids and the ground round the spot
       let hs = 2166136261 >>> 0; const add = (v) => { hs ^= Math.round(v * 1000) | 0; hs = Math.imul(hs, 16777619) >>> 0; };
       const seen = new Set(); for (let x = -8; x <= 8; x += 2) for (let z = -8; z <= 8; z += 2) for (const c of PH.near(at.x + x, at.z + z)) seen.add(c);

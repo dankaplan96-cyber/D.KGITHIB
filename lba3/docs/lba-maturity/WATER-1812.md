@@ -87,4 +87,33 @@ scan of `assets/poly/*.json` (up-facing blue triangles; pieces listed above, the
 
 ## Results
 
-See the end of this file once the pass is done (tests, draw calls and programs, pictures).
+Automated runtime only (SwiftShader): nobody played or looked at a GPU; the frame's cost on real hardware is not measured.
+
+`SERVE=1 node tests/water1812.mjs`: a new game, the switch on, then a new game with `?water1812=old`, each walked to the
+same nine places in the same order; Balanced, 960 × 540, the follow camera settled at the water (the spot recorded in
+the new build and reused in the old). Draw calls are one frame's, the shadow pass included; programs are the session's
+total so far (so a program first compiled at one place counts at every later place). 55 PASS, 0 FAIL.
+
+| Place | Room | Draw calls old → new | Programs old → new | Triangles old → new |
+|---|---|---|---|---|
+| Zeelich plaza fountain | zeelich | 149 → 149 | 110 → 110 | 297831 → 297819 |
+| Zeelich standpipe trough | zeelich | 204 → 205 | 110 → 110 | 382652 → 382650 |
+| Otringal plaza fountain | isle_otringal | 44 → 45 | 111 → 111 | 331443 → 331443 |
+| Imperial Hotel pool | otrhotel | 34 → 33 | 112 → 113 | 198638 → 198646 |
+| Principal Island (kits, well) | p68 | 132 → 133 | 118 → 119 | 402671 → 402625 |
+| Desert Kesh fountain | desert | 71 → 71 | 124 → 125 | 156845 → 156853 |
+| Hacienda women's bath | hc_wbath | 28 → 27 | 124 → 125 | 61576 → 61512 |
+| Hacienda courtyard trough | hc_court | 42 → 42 | 124 → 125 | 174123 → 174123 |
+| Citadel lane trough (running) | Citadel | 330 → 331 | 124 → 125 | 1008903 → 1008911 |
+
+The opaque kinds add no program (run 1, before the pool went see-through: +0 at every place); the +1 from the hotel on
+is the see-through `pool` kind's one program. Colliders and the ground on a 16 m grid round each spot hash the same in
+both builds. Kits: the water triangles cut are kit126 fountain 16 + 10, kit146 greenFountain 14 + 10, drinkingWell 12,
+props138 wellWater 16 (piece only); kit126 fountain's stone slot index 1410 → 1332. With the switch off nothing is cut
+and no still-water material exists anywhere in the scene.
+
+Pictures (SwiftShader, not judged by the test): `<place>-{old,new}-{play,near}.png` and side-by-side `cmp-<place>-*.png`
+in the run's OUT folder.
+
+Not verified: the look on a GPU; the toy boat (row 21, open); every placement of every kit piece (the test visits
+Principal Island's and the desert's; the cut is in `piece()` and `geometry()`, which every placement goes through).
