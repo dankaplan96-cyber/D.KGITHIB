@@ -230,3 +230,20 @@ export function pondWater(c, r, y) {
   setBake(mat, tex, [c.x - R, c.z - R, 2 * R, 2 * R], h0, range);
   return { mat, update: drifter(mat, 1.2) };
 }
+
+// ---- WATER-1812 (the owner, 18.12, a photo of Zeelich's plaza fountain in chapter 3: "the water in the fountain doesn't
+// look like the water in Citadel"; "make sure the water is fixed in the whole game"): a fountain's or a basin's still
+// water, the pond's kind (the same program: only uniforms differ), paler and clearer as a fountain's clean water.
+// c: its middle (world), r: the water's radius, y: its surface (world). `?water1812=old`: the old surface, nothing here.
+export const W1812 = typeof location === 'undefined' || !/[?&]water1812=old\b/.test(location.search);
+export function basinWater(c, r, y, { depth = 0.45 } = {}) {
+  const mat = waterMat({ kind: 'basin', deep: '#2a7f92', shallow: '#86ccd0', bed: '#7c8a86', sky: '#b8dce4',
+    look: [-1, 0.8, 0.5, 0.45], form: [0.42, 1, 0, 0.42], rk: [0.26, 0.35, 0.45], sunDir: [-0.5, 0.8, -0.35] });
+  const R = r + 0.1, n = 32, h0 = y - depth - 0.15, range = depth + 0.3;
+  const tex = bake('basin', [c.x - R, c.z - R, 2 * R, 2 * R], n, n, h0, range, (x, z) => {
+    const d = Math.hypot(x - c.x, z - c.z), e = r - d;
+    return [y - 0.04 - (depth - 0.04) * sst(0.05, r * 0.7, e), 1 - sst(0, Math.min(0.5, r * 0.4), e)];
+  });
+  setBake(mat, tex, [c.x - R, c.z - R, 2 * R, 2 * R], h0, range);
+  return { mat, update: drifter(mat, 1.2) };
+}

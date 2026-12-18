@@ -49,6 +49,7 @@ import { buildZeelichLife, zlClear } from './zeelife.js';
 import { roomOcc } from './roomocc.js';
 import { AWNING317, blockGeo, site } from './fittings.js';   // (AWNING-317: the plaza stall's post heads)
 import { buildCisternRise, liftClear } from './zlift.js';
+import { W1812, basinWater } from './oldwater.js';   // (WATER-1812: the plaza fountain's water; ?water1812=old)
 import { touch } from './story/reach.js';
 import { f58, COVER58 } from './fight58.js';
 import { Z29, buildZeelich29, z29Clear, z29Paved } from './zeelich29.js';
@@ -1736,10 +1737,14 @@ export function* buildZeelichSteps(scene, physics) {
     B.add(lathe([[1.9, 0], [1.95, 0.05], [1.95, 0.55], [2.05, 0.62], [2.05, 0.72], [1.7, 0.72], [1.7, 0.2], [0, 0.2]], 8, 1.2), stone, x, Y0, z, 0, Math.PI / 8, 0);
     B.add(cyl(1.97, 1.97, 0.3, 8, 1, true), glassM(), x, Y0 + 0.36, z, 0, Math.PI / 8, 0);
     B.add(lathe([[0.4, 0], [0.32, 0.6], [0.26, 1.2], [0.3, 1.3], [0.9, 1.45], [0.95, 1.6], [0.2, 1.62], [0.12, 1.9], [0.2, 2.1], [0.05, 2.5], [0, 2.55]], 16), brassM(), x, Y0 + 0.2, z);
-    const water = mesh(group, cached('wdisc', () => new THREE.CircleGeometry(1.72, 8).rotateX(-Math.PI / 2)), tm('sea', { color: '#c8f0f8', rough: 0.15, metal: 0.1, emissive: '#204860', ei: 0.4 }), x, Y0 + 0.55, z, Math.PI / 8, { cast: false });
-    water.material.map = cloneTex(water.material.map); water.material.map.repeat.set(0.6, 0.6);
-    const bowl = mesh(group, cached('bwater', () => new THREE.CircleGeometry(0.86, 16).rotateX(-Math.PI / 2)), water.material, x, Y0 + 1.75, z, 0, { cast: false });
-    void bowl;
+    // WATER-1812 (the owner, 18.12, a photo of this fountain: "the water doesn't look like the water in Citadel"): the
+    // basin and the bowl hold the still water of oldwater.js (the garden pond's kind), not the old painted sea texture.
+    // `?water1812=old`: as it was
+    const BW = W1812 ? [basinWater(W(x, z), 1.72, Y0 + 0.55, { depth: 0.35 }), basinWater(W(x, z), 0.86, Y0 + 1.75, { depth: 0.12 })] : null;
+    const water = mesh(group, cached('wdisc', () => new THREE.CircleGeometry(1.72, 8).rotateX(-Math.PI / 2)), BW ? BW[0].mat : tm('sea', { color: '#c8f0f8', rough: 0.15, metal: 0.1, emissive: '#204860', ei: 0.4 }), x, Y0 + 0.55, z, Math.PI / 8, { cast: false });
+    if (!BW) { water.material.map = cloneTex(water.material.map); water.material.map.repeat.set(0.6, 0.6); }
+    const bowl = mesh(group, cached('bwater', () => new THREE.CircleGeometry(0.86, 16).rotateX(-Math.PI / 2)), BW ? BW[1].mat : water.material, x, Y0 + 1.75, z, 0, { cast: false });
+    water.name = 'fountain water'; bowl.name = 'fountain bowl water';
     // falling water: a thin translucent bell
     const bell = mesh(group, cached('wbell', () => lathe([[0.95, 0], [0.97, -0.3], [1.05, -0.8], [1.15, -1.18]], 16)), pm('#e0f8ff', 0.1, { transparent: true, opacity: 0.45, side: THREE.DoubleSide, depthWrite: false, emissive: '#80c0e0', emissiveIntensity: 0.3 }), x, Y0 + 1.73, z, 0, { cast: false });
     bell.castShadow = false;
@@ -1752,7 +1757,7 @@ export function* buildZeelichSteps(scene, physics) {
       const on = !R.mills || R.mills.every((m) => m.spinning);
       flow = on ? Math.min(1, flow + dt * 0.9) : Math.max(0, flow - dt * 0.6);
       rip += dt * (0.15 + 0.85 * flow);
-      water.material.map.offset.set(rip * 0.03, rip * 0.02);
+      if (BW) { const k = dt * (0.15 + 0.85 * flow); BW[0].update(k); BW[1].update(k); } else water.material.map.offset.set(rip * 0.03, rip * 0.02);
       const v = flow > 0.03, sy = +(0.08 + 0.92 * flow).toFixed(3);
       if (bell.visible !== v) bell.visible = v;
       if (bell.scale.y !== sy) bell.scale.y = sy;

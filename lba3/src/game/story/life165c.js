@@ -31,6 +31,11 @@ import '../text/life165c.js';
 
 export const L165C = typeof location === 'undefined' || !/[?&]life165c=old\b/.test(location.search);
 export const L165C_ON = LIFE165_ON && L165C;
+// FIGHT-1812 (PLAY-1812, the local agent's play: "front throws are blocked silently; the red eye and the opening are too
+// small to read; nothing points to the brass plates"): a ball on its shield clangs and sparks, and the first one says
+// how to get round it; the red eye glows hot through its tell; the opening flashes; the plates glint after a block.
+// ?fight1812=old as before
+const F1812 = typeof location === 'undefined' || !/[?&]fight1812=old\b/.test(location.search);
 
 const PI = Math.PI;
 // ---- where (each room's own metres from its centre; rooms161e.js / rooms161d.js)
@@ -81,6 +86,15 @@ class Examiner extends Sentry {
     this.damage(1, p); return 'hit';
   }
   pulse(C) { if (this.on) super.pulse(C); }
+  blocked(p) {
+    super.blocked(p);
+    if (!F1812 || !this.on) return;
+    const g = this.game, a = this.angle, x = this.pos.x + Math.sin(a) * 0.6, z = this.pos.z + Math.cos(a) * 0.6;
+    g.audio.play('clang', this.pos); g.particles.burst(x, this.pos.y + 1.0, z, '#ffe8a0', 12, 3);
+    // (the brass plates catch the light: a way round the shield)
+    for (const b of g.room?.bankPlates || []) g.particles.burst(b.x, b.y, b.z, '#ffd75a', 6, 1.2);
+    if (!this.mod._shieldTold) { this.mod._shieldTold = true; g.hud.toast('l165c_toast_shield', null, 6500); }
+  }
   // one hit, whatever it was: four of them and the test is passed (never a death, never a knock-out)
   damage(n, from) {
     if (!this.on) return;
@@ -120,6 +134,7 @@ class Examiner extends Sentry {
         break;
       case 'windup':
         face = this.angleTo(hero); this.rig.play('windup');
+        if (F1812 && this.on && Math.random() < dt * 22) { const a = this.angle; g.particles.burst(this.pos.x + Math.sin(a) * 0.35, this.pos.y + 1.55, this.pos.z + Math.cos(a) * 0.35, '#ff2a12', 2, 0.6); }   // (the red eye, hot)
         if (this.wide && Math.random() < dt * 12) g.particles.burst(this.pos.x, this.pos.y + 0.9, this.pos.z, '#d8c090', 2, 1.2);
         if (this.stateT > B4.tell * (this.wide ? B4.wideTell : 1) * DF.windup) { this.state = 'bash'; this.stateT = 0; this.hitDone = false; }
         break;
@@ -128,12 +143,15 @@ class Examiner extends Sentry {
         const R = this.wide ? B4.wideReach : B4.reach, A = this.wide ? B4.wideArc : B4.arc;
         if (!this.hitDone && d < R && Math.abs(this.pos.y - hero.pos.y) < 1.6 && Math.abs(angleDiff(this.angle, this.angleTo(hero))) < A) { this.hitDone = true; this.mod.bashHit(this); g.audio.play('clang', this.pos); }
         if (this.wide && this.stateT < dt * 1.5) for (let i = -2; i <= 2; i++) { const a = this.angle + i * 0.35; g.particles.burst(this.pos.x + Math.sin(a) * 1.6, this.pos.y + 0.2, this.pos.z + Math.cos(a) * 1.6, '#d8c090', 3, 1.4); }
-        if (this.stateT > (this.wide ? 0.36 : 0.28)) { this.state = 'open'; this.stateT = 0; g.combatDir?.done(this); }
+        if (this.stateT > (this.wide ? 0.36 : 0.28)) {
+          this.state = 'open'; this.stateT = 0; g.combatDir?.done(this);
+          if (F1812 && this.on) { g.audio.play('steam', this.pos); g.particles.burst(this.pos.x, this.pos.y + 1.3, this.pos.z, '#fff4c0', 18, 2.6); }   // (its shield down: now)
+        }
         break;
       }
       case 'open':
         this.rig.play('open');
-        if (Math.random() < dt * 6) g.particles.burst(this.pos.x, this.pos.y + 1.5, this.pos.z, '#e8e8e8', 1, 1);
+        if (Math.random() < dt * (F1812 && this.on ? 18 : 6)) g.particles.burst(this.pos.x, this.pos.y + 1.5, this.pos.z, F1812 && this.on ? '#fff4c0' : '#e8e8e8', F1812 && this.on ? 2 : 1, 1);
         if (this.stateT > (this.openFor || 1.1)) { this.state = 'chase'; this.stateT = 0; this.coolT = 1.4 * DF.cool; this.openFor = 0; this.rung = false; }
         break;
       case 'stagger':
