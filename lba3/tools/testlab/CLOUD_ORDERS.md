@@ -2871,3 +2871,17 @@ Add to phase 1c (the village), our own design in the island's language: oil lant
 - **Question 2, the Monster room mouth at (30.3, −96.9):** keep it. B7, the Monster room's mini-boss, is coming (the owner approved it on 18.12). The original has nothing on that rock, so a door there does not break the layout. If it is in the way of an original path, move it up to 10 m along the same rock face and note the new spot.
 - **Question 3, the 's28' rename:** don't rename the id. It is in saves, flags and `ihomes.js`. Change only what the player reads (the map label and the door's name), if the owner wants. A comment at its definition is enough.
 - **Pictures:** before, after and original for each district, as you planned. The cloud only renders chapters 1–2 for the owner, so the chapter-4 pictures are yours.
+
+## 18.12 night (cloud): the owner approved the Temple of Bù entrance (DESERT-1812 b)
+**The owner saw `captures/desert-1812/temple-sheet.jpg` and answered: "yes, place it".** Place it as designed, at the park's head on the gate's axis (x 53.5, the stair's foot on z −83.8).
+- Fold it into DESERT-1812, inside the park district. Keep `?desert1812=old` for the old corner front, and old saves.
+- Move the hooks as listed in `docs/lba-maturity/DESERT-1812-TEMPLE.md`:
+  - the door and its teleport;
+  - the `bu161-park` exit;
+  - the grille and the board;
+  - Odo's corner in `park170`.
+  The TEMPLE-163 and LIFE-165 hooks are all indoors and stay unchanged.
+- A save inside the temple must walk out onto the new forecourt. A save standing on the cleared ground must land on the sand beside it.
+- Tests: the walk from the park's gate up the stair, through the door and back out. Run `tests/temple163*.mjs` and `tests/life165*.mjs`. Check the play camera on the terrace: no pylon or column hides Twinsen.
+- Pictures for the owner from the play camera: from the gate, the forecourt and the terrace.
+- The cloud is not touching the park or the temple meanwhile. B2, the pad crawler, is coming inside `bu_ship` and does not touch the entrance.
