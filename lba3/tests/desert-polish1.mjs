@@ -15,6 +15,7 @@ import { launch, open, menu, done, checker, quitAndKeep } from './lib/boot.mjs';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';   // (new URL().pathname gave C:\C:\... on Windows)
 const { check } = checker();
 const TMP = fs.mkdtempSync(path.join(process.env.TMPDIR || os.tmpdir(), 'dp1-'));
 let { browser, context, page } = await launch();
@@ -165,7 +166,7 @@ const reloaded = page.waitForEvent('load', { timeout: 300000 });
 await page.click('#gameover [data-act="retry"]', { timeout: 60000 }); await reloaded;
 await page.waitForFunction(() => window.game && document.querySelector('#loading').classList.contains('hidden') && !window.game.preparing && window.game.state === 'play', null, { timeout: 300000 });
 await page.evaluate(() => { game.testFreeze = true; });
-await page.addScriptTag({ path: new URL('./lib/player.js', import.meta.url).pathname });   // (the harness, as open() installs it)
+await page.addScriptTag({ path: fileURLToPath(new URL('./lib/player.js', import.meta.url)) });   // (the harness, as open() installs it)
 await ev(HELP);
 const r7 = await ev(() => { const G = game; P.settle(); const h = G.hero; return { dead: h.dead, room: G.room?.id, at: [+(h.pos.x - 3400).toFixed(1), +h.pos.z.toFixed(1)], onF: dp.onFloor(), hp: h.hp, walk: dp.go(-78.0, 3.0).r }; });
 check('death in the square, then Retry: back on the island at the save, alive, walking', dead === 'gameover' && r7.room === 'desert' && !r7.dead && r7.onF && r7.walk === 'arrived', { dead, r7 });
