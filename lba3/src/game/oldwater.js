@@ -282,6 +282,7 @@ export function stillWater(kind = 'fountain') {
   const K = KINDS[kind] || KINDS.fountain;
   mat = waterMat({ kind: 'still:' + kind, rk: [0.26, 0.35, 0.45], sunDir: [-0.5, 0.8, -0.35], ...K });
   mat.name = 'still water ' + kind;
+  mat.userData.oneCell = true;   // (mergeStatic: an area's surfaces of a kind one mesh, not one per cell: one draw a kind)
   const S = mat.uniforms.uScroll.value, k = 1.2;
   mat.onBeforeRender = () => { const t = performance.now() / 1000; S.set((t * 0.011 * k) % 1, (t * 0.007 * k) % 1, 1 - ((t * 0.008 * k) % 1), (t * 0.013 * k) % 1); };
   STILL.set(kind, mat);

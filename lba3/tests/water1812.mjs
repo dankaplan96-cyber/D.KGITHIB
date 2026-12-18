@@ -12,7 +12,8 @@
 //   SOLIDS   the colliders and the ground on a grid round each spot: the same in both builds
 //   SHOTS    (unless NOSHOTS) the follow camera and a near held view, each place and build, into OUT
 //            (default /tmp/water1812-shots/)
-// ONLY=id,id limits the places. Automated runtime only (SwiftShader): neither the look nor a GPU's frame cost is checked.
+// Each area is built as the game's loader builds it (regions.buildAsync: its Blender kits fetched first; a build on the
+// spot draws the old pieces). ONLY=id,id limits the places. Automated runtime only (SwiftShader): neither the look nor a GPU's frame cost is checked.
 import { launch, open, menu, done, checker } from './lib/boot.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -45,6 +46,8 @@ const PLACES = [
   { id: 'hcourt', room: 'hc_court', at: 'still', kinds: { 'still:roomDark': 1 }, old: { color: '5fb8d0' }, near: [-2.2, 2.0, -1.8] },
   { id: 'citadel', room: null, at: "(() => { let m = null; G.scene.traverse((o) => { if (o.name === 'lane trough water') m = o; }); return m && m.getWorldPosition(new m.position.constructor()); })()", kinds: { 'still:fountain': 1, 'still:dark': 1 }, named: 'lane trough water',
     prep: 'G.world.life?.pump?.setRunning(true); G.world.well?.setWater?.(true);' },
+  // (Zeelich again, after Citadel: the room built a second time has the same surfaces, none piled up)
+  { id: 'zplaza2', room: 'zeelich', at: 'G.room.fountain', kinds: { basin: 2 }, old: { name: 'fountain water', map: true }, again: 'zplaza' },
 ].filter((p) => !ONLY || ONLY.has(p.id));
 
 async function session(old, spots) {
@@ -57,7 +60,7 @@ async function session(old, spots) {
   for (const p of PLACES) {
     const r = await ev(async ([p, spot]) => {
       const G = game, h = G.hero, PH = G.physics, V = h.pos.constructor;
-      if (p.room && G.room?.id !== p.room) { G.regions?.ensure?.(p.room, 'water1812'); G.enterRoom(p.room, null, true, true); for (let i = 0; i < 60 && (G.trans || G.state !== 'play'); i++) { if (G.state === 'dialog') G.input.taps.add('KeyE'); G.step(0.1); } }
+      if (p.room && G.room?.id !== p.room) { await G.regions?.buildAsync?.([p.room], 'water1812'); G.regions?.ensure?.(p.room, 'water1812'); G.enterRoom(p.room, null, true, true); for (let i = 0; i < 60 && (G.trans || G.state !== 'play'); i++) { if (G.state === 'dialog') G.input.taps.add('KeyE'); G.step(0.1); } }
       if (!p.room && G.room) { G.exitRoom({ x: -40, z: 60, a: 0 }, true, true); for (let i = 0; i < 20; i++) G.step(0.1); }
       // (Principal Island's kits come on a promise)
       if (p.kits) for (let i = 0; i < 120; i++) { let k = null; G.room.group.traverse((o) => { if (o.name === 'p68kits') k = o; }); if (k) break; await new Promise((res) => setTimeout(res, 250)); }
@@ -95,7 +98,9 @@ async function session(old, spots) {
       let kits = null;
       {
         const OWm = await import('/src/game/oldwater.js'), K126 = await import('/src/game/kit126.js');
-        kits = { stats: { ...OWm.KIT_STATS }, fountainIdx: K126.kit126Geometry('fountain', 'stone')?.index?.count ?? null, tapIdx: K126.kit126Geometry('tapHot', 'stone')?.index?.count ?? null };
+        const P613 = await import('/src/game/props613.js');
+        if (p.id === 'desert') { const P130m = await import('/src/game/props130.js'); await P130m.loadProps130(); P130m.props130Geometry('trough', 'wood'); }
+        kits = { s613: { kit: P613.STATS613.new['130:trough'] || 0, old: P613.STATS613.old['130:trough'] || 0 }, stats: { ...OWm.KIT_STATS }, fountainIdx: K126.kit126Geometry('fountain', 'stone')?.index?.count ?? null, tapIdx: K126.kit126Geometry('tapHot', 'stone')?.index?.count ?? null };
       }
       return { id: p.id, room: G.room?.id ?? 'citadel', state: G.state, at, still, where: where.slice(0, 6), anyStill, oldFound, named, calls, tris, programs, solids: list.length, hash: hs.toString(16), kits };
     }, [p, spots[p.id] || null]);
@@ -125,6 +130,7 @@ for (const p of PLACES) {
   check(`${p.id} OLD: no still water anywhere${p.old ? ', the old material there' : ''}`, o.anyStill === 0 && (!p.old || o.oldFound > 0), { still: o.anyStill, old: o.oldFound });
   check(`${p.id}: draw calls ${o.calls} → ${n.calls}, programs ${o.programs} → ${n.programs} (each within +2)`, n.calls <= o.calls + 2 && n.programs <= o.programs + 2, { calls: [o.calls, n.calls], programs: [o.programs, n.programs], tris: [o.tris, n.tris] });
   check(`${p.id}: the solids and the ground round the water the same in both builds`, n.hash === o.hash && n.solids === o.solids, { n: [n.solids, n.hash], o: [o.solids, o.hash] });
+  if (p.again) check(`${p.id}: entered again, the same still surfaces as the first visit`, JSON.stringify(n.still) === JSON.stringify(NEW[p.again].still) && n.where.length === NEW[p.again].where.length, { first: NEW[p.again].still, again: n.still });
   if (p.kits) {
     const S = n.kits.stats, want = { 'kit126:fountain@0.4': 16, 'kit126:fountain@1.19': 10, 'kit146:greenFountain@0.46': 14, 'kit146:greenFountain@1.19': 10, 'kit146:drinkingWell@0.2': 12 };
     check('p68 KITS NEW: the water triangles found and cut (kit126 fountain 16 + 10, kit146 fountain 14 + 10, well 12)', Object.entries(want).every(([k, c]) => S[k] === c), S);
@@ -132,6 +138,6 @@ for (const p of PLACES) {
     check('p68 KITS: kit126 tapHot\'s stone slot 10 triangles shorter than the old build\'s', n.kits.tapIdx === o.kits.tapIdx - 30, { n: n.kits.tapIdx, o: o.kits.tapIdx });
     check('p68 KITS OLD: nothing cut', Object.keys(o.kits.stats).length === 0, o.kits.stats);
   }
-  if (p.id === 'desert') check('desert KITS: props130 trough\'s two water triangles cut (new), none (old)', n.kits.stats['props130:trough@0.88'] === 2 && !o.kits.stats['props130:trough@0.88'], { n: n.kits.stats['props130:trough@0.88'], o: o.kits.stats['props130:trough@0.88'] });
+  if (p.id === 'desert') check(`desert KITS: props130 trough's two water triangles cut (new), none (old); the desert's troughs drawn as the kit's ${n.kits.s613.kit}, as the old pieces ${n.kits.s613.old}`, n.kits.stats['props130:trough@0.88'] === 2 && !o.kits.stats['props130:trough@0.88'], { n: n.kits.stats['props130:trough@0.88'], o: o.kits.stats['props130:trough@0.88'] });
 }
 done();
