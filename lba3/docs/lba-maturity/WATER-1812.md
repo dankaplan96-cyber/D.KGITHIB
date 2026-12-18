@@ -93,33 +93,49 @@ scan of `assets/poly/*.json` (up-facing blue triangles; pieces listed above, the
 Automated runtime only (SwiftShader): nobody played or looked at a GPU; the frame's cost on real hardware is not measured.
 
 `SERVE=1 node tests/water1812.mjs`: a new game, the switch on, then a new game with `?water1812=old`, each walked to the
-same nine places in the same order; Balanced, 960 × 540, the follow camera settled at the water (the spot recorded in
-the new build and reused in the old). Draw calls are the least of six frames a quarter second apart, the shadow pass included; programs are the session's
-total so far (so a program first compiled at one place counts at every later place). 55 PASS, 0 FAIL.
+same twelve places in the same order (each area built as the game's loader builds it, `regions.buildAsync`); Balanced,
+960 × 540, the follow camera settled at the water (the spot recorded in the new build and reused in the old). Draw calls
+are the least of six frames a quarter second apart, the shadow pass included; programs are the session's total so far
+(a program first compiled at one place counts at every later place). 74 PASS, 0 FAIL.
 
 | Place | Room | Draw calls old → new | Programs old → new | Triangles old → new |
 |---|---|---|---|---|
-| Zeelich plaza fountain | zeelich | 143 → 144 | 110 → 110 | 297143 → 297171 |
-| Zeelich standpipe trough | zeelich | 205 → 205 | 110 → 110 | 382672 → 382650 |
-| Otringal plaza fountain | isle_otringal | 44 → 45 | 111 → 111 | 331443 → 331443 |
+| Zeelich plaza fountain | zeelich | 144 → 144 | 110 → 110 | 302525 → 302513 |
+| Zeelich standpipe trough | zeelich | 203 → 202 | 110 → 110 | 382168 → 382126 |
+| Otringal plaza fountain | isle_otringal | 44 → 45 | 111 → 111 | 327105 → 327105 |
 | Imperial Hotel pool | otrhotel | 34 → 33 | 112 → 113 | 198638 → 198646 |
-| Principal Island (kits, well) | p68 | 117 → 118 | 118 → 119 | 364719 → 364707 |
+| Principal Island well | p68 | 215 → 217 | 118 → 119 | 631545 → 631545 |
+| Principal Island kit126 fountain | p68 | 218 → 220 | 118 → 119 | 642041 → 642041 |
+| Principal Island kit146 green fountain | p68 | 206 → 208 | 118 → 119 | 585970 → 585996 |
 | Desert Kesh fountain | desert | 70 → 70 | 124 → 125 | 153673 → 153681 |
 | Hacienda women's bath | hc_wbath | 27 → 26 | 124 → 125 | 59776 → 59712 |
 | Hacienda courtyard trough | hc_court | 42 → 42 | 124 → 125 | 174123 → 174123 |
-| Citadel lane trough (running) | Citadel | 337 → 338 | 124 → 125 | 1016229 → 1016237 |
+| Citadel lane trough (running) | Citadel | 340 → 341 | 124 → 125 | 1020063 → 1020071 |
+| Zeelich plaza, entered again | zeelich | 150 → 150 | 124 → 125 | 287147 → 287135 |
 
-The opaque kinds add no program (run 1, before the pool went see-through: +0 at every place); the +1 from the hotel on
-is the see-through `pool` kind's one program. Colliders and the ground on a 16 m grid round each spot hash the same in
-both builds. Kits: the water triangles cut are kit126 fountain 16 + 10, kit146 greenFountain 14 + 10, drinkingWell 12,
-props138 wellWater 16 (piece only); kit126 fountain's stone slot index 1410 → 1332. With the switch off nothing is cut
-and no still-water material exists anywhere in the scene.
+The opaque kinds add no program; the +1 from the hotel on is the see-through `pool` kind's one program. On Principal
+Island the kit merge splits by 56 m cell: the still-water materials ask `mergeStatic` for one bucket
+(`userData.oneCell`, `src/engine/merge.js`), so each kind is one mesh for the island (a few hundred points) and costs at
+most one draw (before that, the green fountain's spot was +3). Colliders and the ground on a 16 m grid round each spot hash
+the same in both builds. Kits: the water triangles cut are kit126 fountain 16 + 10 (stone slot index 1410 → 1332),
+tapHot 10 (330 → 300), kit146 greenFountain 14 + 10, drinkingWell 12, props130 trough 2 (checked by building it
+directly), props138 wellWater 16 (piece only). With the switch off nothing is cut and no still-water material exists
+anywhere. Zeelich entered a second time has the same surfaces, none piled up. ZFIGHT-1812 (`origin/local/zfight-1812`):
+`git merge-tree` clean; none of the cut pieces has a twin face, so its filter leaves these counts as they are.
 
 Pictures (SwiftShader, not judged by the test): `<place>-{old,new}-{play,near}.png` in the run's OUT folder.
 
 Also run: `tests/old-water.mjs` 18/0 (the pond, sewers and oasis as before), `tests/water260.mjs` 29/0,
-`tests/dialogue-check.mjs` PASS, `tests/module-parse.mjs` PASS, `tests/feedback-guard.mjs` all chapters 190 PASS, 0 FAIL.
+`tests/dialogue-check.mjs` PASS, `tests/module-parse.mjs` PASS, `tests/feedback-guard.mjs` all chapters 190 PASS, 0 FAIL;
+after the `oneCell` merge change, old-water 18/0 again and the guard's chapters 17-18 (Principal Island) 25 PASS, 0 FAIL.
 
-Not verified: the look on a GPU; the courtyard trough's picture (the room's held camera draws black in both builds,
-the room's own camera does not frame it); the toy boat (row 21, open); every placement of every kit piece (the test visits
-Principal Island's and the desert's; the cut is in `piece()` and `geometry()`, which every placement goes through).
+Not verified: the look on a GPU, and any quality but Balanced; the courtyard trough's picture (the room's held camera
+draws black in both builds, its own camera does not frame it); the toy boat (row 21, open); the desert's kit troughs in
+play (in a new game the desert is built before kit 130 arrives and draws the old plank troughs, 3 of 3, in both builds;
+the cut itself is checked); no check or picture of the cloud catcher, the pump room's sump, the Fort cistern's rise, the
+valve basin, wave 5's basin, the desert barrels, Citadel's well or the workshop barrel (built, on the same material; not
+visited).
+
+Changes beyond the brief's letter: the see-through `pool` kind is one more program (shared by every pool); the Citadel
+lane trough's running water is at 0.452 (its old 0.4 lay inside the solid block, never seen); `mergeStatic` reads the
+material's `oneCell`.
