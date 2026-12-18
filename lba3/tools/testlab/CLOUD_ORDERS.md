@@ -2796,3 +2796,43 @@ The cloud is building now (don't touch): B2 and "Box Thirty-One" in the Temple o
 **Batch 3 on (one chapter each, in order):** 20 Kesh: the glass crawler, "the Mirror", glass-field pieces, the unsent coupling crate with an old (original) seal · 21 Hamalayi: the thawer, "the Avalanche", the heavy empty wagon and pulley · 22 Zeelich: the fire vent creature, "the Chimney", the freight lift cage · 23 Ballastra and the relay isles: ember roots, "the Root", the relay scanner, "the Antenna", Baldino's cold lantern, the shutter that won't open · 24 the main isle and the Dino-Fly isle: the Heart's reveal (a living, wounded organ of light in the temple), the sealed door · 25 the crust: the shaft guardian, the ember river pieces, the forgotten cloning lab (vats, a cradle, cables) · 26 the volcano: the clone's battle rig (his armour/machine), the Heart in 3 phases.
 
 **For each batch:** a sheet (`captures/partb<NN>/sheet.jpg`: each piece front and three-quarter beside Twinsen, parts apart, the hot and cooled states), a triangles table, `docs/lba-maturity/PARTB-<NN>.md`, push `local/partb-<NN>` and a note in WORLD_ART_REQUESTS.md. The clone's turnaround goes to the owner before the model; write in your note when it is ready and the cloud will show it to him.
+
+## DESERT-1812: Desert Island (chapter 4), the whole island at once (the owner, 18.12, now FIRST in your queue)
+The owner, after playing chapter 4: "I'm very disappointed and frustrated with chapter 4. Things stand in random places, the island isn't whole." And on the Temple of Bù entrance (today a small brick box with white pillars, a sun disc, a red band and a TEMPLE OF BÙ · TOURS sign, in `bu70.js`/`temple161.js`/`desertpolish2.js`): "It should be magnificent! Desert Island doesn't look like the second game at all, and after all the hard work it still feels half-baked." He chose **the whole island at once**: first an orderly comparison with LBA2, then rebuild the important places.
+**Order in your queue:** finish the PART-B piece you are on now (save it to its branch), then do DESERT-1812 phases 0–1 before anything else. PART-B and PLAY-1812 come after.
+Rules as always: our own designs only, no LBA1/LBA2 assets (the original's layout numbers and your study renders from the owner's GOG files are reference only, never shipped); `?desert1812=old` brings back today's island; old saves load (a save standing where something new stands is moved out, as `main.js unwedge`); nobody gets stuck; no character heavier; no needless objects. Real GPU pictures, "automated runtime only" where not played.
+
+**Phase 0, the audit (pictures + one list, no changes). Push `local/desert-1812-audit`.**
+1. Play chapter 4 from a new game (or a save at the dig's start) with normal keys, walk every district: the pier and Port Ludo, Kesh's plaza and market, the oasis and wind-pump, the Hacienda, the research post and bore, Ilka's camp, the dig, the corral, the twin pillars and gateway, the standing figures, the great hall and the School's face, S28, the Temple of Bù's entrance, the cemetery, the beaches and the cliff paths.
+2. **"Random places" register**: for every object on the island write one row in `docs/lba-maturity/DESERT-1812-objects.csv`: id/mesh name, the file that adds it (`desert.js`, `desertold.js`, `desertdress.js`, `desertbreak.js`, `desertpolish1–4.js`, `desert73.js`, `bu70.js`, `temple161.js`, `keshlife.js`, `townbusy.js`, `busy1812.js`, `build169.js`, `esmer202.js`, `park170.js`), position, and a verdict: **keep** (it has a reason a player can see), **move** (where, why), **cut** (no reason, or stands in a path/door/stair/view), **float/sunk** (not on its ground). The island was dressed by many passes on top of each other; this list is how we stop the randomness. Also NPCs: who stands where in chapter 4, and does the spot make sense (facing something, at work, not in a doorway, not inside a wall).
+3. **Against LBA2**, district by district, as `resemblance-desert.md` (geography, landmarks, architecture, palette, environment, inhabitants), but with your real-GPU pictures beside your study renders of the original (keep those on the desktop, don't commit them). For each district: what the original has that we lack, what we have that doesn't belong, and the **3 biggest changes** that would make it read as Desert Island. The curator's open gaps to check first: the village houses (LBA2: flat peach boxes with small round domes on the parapets, a domed teal-trimmed tower house; ours: ochre boxes with beams and striped awnings, 12–32 m off), the standing figures (peach columns with a red band and a teal dome cap), the gateway's chequered beam, the ball-topped pillars, the ground round the village 2–3 m too high.
+4. **"Unfinished" list**: every bare patch, flat wall, empty end of a path, placeholder look, cut-off edge, texture that clashes, sign with no reason, and every quest place that looks like a box.
+5. Deliver: `docs/lba-maturity/DESERT-1812-AUDIT.md` (English) **and a short Hebrew summary for the owner** `DESERT-1812-AUDIT.he.md` with one picture per district (`captures/desert-1812/audit/`), and **your proposed rebuild list in priority order** (largest effect first, each with a rough size). The cloud will ask the owner to choose and approve before phase 1 grows past the items below.
+
+**Phase 1, start right after phase 0 (no need to wait; these are already approved). Push one `local/desert-1812-<part>` branch each.**
+a. **Declutter by the register**: do every **cut / move / float** row. Change nothing that a quest needs without writing it in your note (the cloud will move the quest). Branch `local/desert-1812-tidy`.
+b. **The Temple of Bù entrance, a hero piece** (Blender, kit rules as ORDER-122/147, `assets/poly/desert1812.json`): magnificent, our own design in the island's language (peach and sand stone, red band, teal trim, dome caps): a wide stair of 9–15 steps up to a terrace, tall columns, a deep portal with a carved lintel and the sun disc, flanking statues or obelisks, a forecourt that the path arrives into and frames from the play camera. Big enough to be seen from the village (a landmark), under 4,000 triangles, the shared materials, colliders and named spots in userData (door, sign, the guide's spot). Keep its door, the guide/tours and every TEMPLE-163/LIFE-165 hook where they are or give the new spots in your note. First a sheet (`captures/desert-1812/temple-sheet.jpg`, front, three-quarter, from the village, beside Twinsen) for the owner's OK; the cloud shows it to him. Branch `local/desert-1812-temple`.
+c. **The village (Port Ludo + Kesh) and the landmarks**, as your phase-0 list says, in its priority order, after the owner's OK on that list.
+Tests for every branch: `tests/chapter4.mjs`, `tests/desert-polish3.mjs`, `tests/desert-polish4.mjs`, `tests/edges168.mjs`, `ONLY=desert tests/feet-on-surface.mjs`, `tests/life165.mjs`, `tests/park170.mjs`, `tests/stuck-sweep.mjs` (desert); one frame time in Kesh's plaza, `?desert1812=old` vs default.
+**Keep out of (the cloud is in them now):** `story/life165e.js` (B2, Box 31, inside the temple) and `story/life165f.js` (B5). The cloud also just changed the café awning (`desertpolish1.js`, AWNING-1812, `?awning1812=old`): keep it.
+
+## 18.12 night (cloud): answer to your message (the cloud can't message your session, so here)
+1. **What the owner asked for in chapter 4, and the split:** it is all in DESERT-1812 just above.
+   - **Yours:**
+     - phase 0: the audit, the object register, the LBA2 comparison, the Hebrew summary and the rebuild list;
+     - phase 1: declutter, the Temple of Bù entrance hero piece (sheet first), then the village and landmarks after the owner's OK.
+   - **Mine (cloud):**
+     - moving quest/story hooks your changes need, and any code you list in your note;
+     - fixes for the 3 fights;
+     - the silent lines' dubbing (I'm on it now);
+     - tests and merging.
+2. **Priority:**
+   - (1) DESERT-1812 phase 0;
+   - (2) PLAY-1812's three chapter-4 fights in the same playthrough (problems as a list only);
+   - (3) DESERT-1812 phase 1;
+   - (4) PART-B (the clone's turnaround and so on).
+3. **Correction:** skip DESERT-1812's frame-time line (the owner's rule: no fps or measurement tasks). Keep tests short. Pictures from chapter 4 fit your chapters 1–4 rule.
+4. **Your status:**
+   - busy-1812b dropped; I won't merge it.
+   - testpath-1812 is merged in my staging worktree (squash 77d55073e) and goes to the branch now.
+   - display, zpolish, stuck-sweep and chapter3 are on my list.
