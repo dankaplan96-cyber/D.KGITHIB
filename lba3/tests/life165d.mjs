@@ -10,7 +10,8 @@
 //     strainer on the post;
 //   - the payoff: the owner's 10 kashes (l165_hc5 = 2), a cold drink once per visit, the after-lines; the save holds only
 //     l165_hc1..5 and l165_b_tick; in Kesh's "after" the courtyard fountain trickles;
-// then ?life165d=old: no quest lines, no tick, and a save made under the baths loads and the lift takes him up.
+// then ?life165d=old: no quest lines, no tick, and a save made under the baths loads and the lift takes him up;
+// and ?life165=old: the quest off too.
 // SERVE=1 answers this checkout. Automated runtime only (SwiftShader).
 import { fileURLToPath } from 'node:url';
 import { launch, open, menu, done, checker } from './lib/boot.mjs';
@@ -222,5 +223,14 @@ r = await ev(() => { LD.enter('ih_hacienda', 'desert'); return LD.talk('ih_hctom
 check('?life165d=old: Tomas has only his own lines', r.r === 'talked' && !r.keys.some((k) => /^l165d_/.test(k)), r);
 r = await ev(() => LD.loadInside('hc_secret'));
 check('?life165d=old: a save made under the baths loads on its floor, no tick, and the lift takes him up', r.room === 'hc_secret' && r.on && !r.tick && r.out === 'hc_mbath', r);
+await browser.close();
+
+// ---------------------------------------------------------------- ?life165=old (all of LIFE-165 off: this too)
+({ browser, page } = await launch());
+await boot('&life165=old');
+await ev(CH1);
+await ev(CH);
+r = await ev(() => { LD.enter('ih_hacienda', 'desert'); return { chapter: game.story.cur?.key, on: game.story.l165d.on, t: LD.talk('ih_hctomas') }; });
+check('?life165=old: chapter 4, the Hacienda quest off too; Tomas has only his own lines', r.chapter === 'dig' && !r.on && !r.t.keys.some((k) => /^l165d_/.test(k)), r);
 await browser.close();
 done();

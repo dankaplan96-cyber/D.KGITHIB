@@ -85,7 +85,7 @@ export class Life165D extends ChapterBase {
           if (h.hp < h.maxHp && this._sip !== this.visit + ':' + rid) {
             if (this.ownFirst(npc)) return true;
             this._sip = this.visit + ':' + rid; h.hp = Math.min(h.maxHp, h.hp + SIP); g.audio.play('heal'); g.hud.stats?.(h);
-            return say([['ih_hacowner', 'l165d_owner_drink']]);
+            this.chain([['ih_hacowner', 'l165d_owner_drink']]); return true;
           }
           if (this.turn(id) % 2 === 0) return say([['ih_hacowner', 'l165d_owner_after']]);
           return false;
