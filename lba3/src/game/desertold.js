@@ -42,6 +42,7 @@ import { DBRK } from './desertbreak.js';
 import { W167T, courtStores167, GEAR167 } from './world167t.js';   // (WORLD-167t: the court's stores, Hesk's gear at the camp stop; ?world167=old)
 const R161 = typeof location === 'undefined' || !/[?&]rooms161=old\b/.test(location.search);   // (rooms161.js's switch, read here: no import cycle)   // (DESERT-BREAK: the Hacienda bar's roof deck)
 import { DP1, DP1FIX, dp1Pave } from './desertpolish1.js';   // (DESERT-POLISH-1: one stone face; ?desertpolish1=old)   // (VEHICLES-141: the hand cart by house S40; ?vehicles141=old: the code-built one)
+import { BUSY1812, B18 } from './busy1812.js';   // (BUSY-1812: the grey tower's and horned pillars' larger bricks; ?busy1812=old)
 
 // ------------------------------------------------------------------ the places (local metres, desert.js's frame)
 // the School's mask (body 43): its centre, and the way it faces (east, +x: the hall and the plaza lie south and east of it)
@@ -243,9 +244,9 @@ export function buildOldPlaces(C) {
   };
   const hornedPillar = (x, z, ry, h) => {
     const fg = H(x, z), w = 0.3 + h * 0.12;
-    B.add(bbox(w + 0.5, 0.5, w + 0.5, 0.04, 1), M.grey, x, fg + 0.1, z, 0, ry, 0);
+    B.add(bbox(w + 0.5, 0.5, w + 0.5, 0.04, BUSY1812 ? B18.desertTile : 1), M.grey, x, fg + 0.1, z, 0, ry, 0);   // (BUSY-1812: larger bricks)
     col({ type: 'box', x, z, hw: (w + 0.5) / 2, hd: (w + 0.5) / 2, rot: ry, top: fg + 0.35, seeThrough: true });   // (FEET-66B: the plinth's top a floor, a step round the shaft: he walked through its corners)
-    B.add(lathe([[0, 0], [w / 2, 0], [w / 2 * 0.78, h - 1.1], [w / 2 * 0.95, h - 0.95], [w / 2 * 0.95, h - 0.7], [0, h - 0.7]], 4, TILE.stone), M.stone, x, fg + 0.3, z, 0, ry + Math.PI / 4, 0);
+    B.add(lathe([[0, 0], [w / 2, 0], [w / 2 * 0.78, h - 1.1], [w / 2 * 0.95, h - 0.95], [w / 2 * 0.95, h - 0.7], [0, h - 0.7]], 4, BUSY1812 ? B18.desertTile : TILE.stone), M.stone, x, fg + 0.3, z, 0, ry + Math.PI / 4, 0);
     const f = frame(x, z, ry);
     for (const s of [-1, 1]) { const [hx, hz] = f(s * w * 0.42, 0); B.add(cached('w80d-horn', () => new THREE.ConeGeometry(0.17, 1.1, 7)), M.stone, hx, fg + h - 0.25, hz, 0, 0, -s * 0.55); }
     col({ type: 'cyl', x, z, r: w / 2 + 0.15, top: fg + h, seeThrough: true });
@@ -422,9 +423,10 @@ export function buildOldPlaces(C) {
     let gy = -Infinity; for (const o of [0.1, 0.3, 0.5, 0.7, 0.9]) for (const dz of [-0.8, 0, 0.8]) gy = Math.max(gy, H(T.x - T.w / 2 - o, T.z - 1.5 + dz));
     let low = gy - 0.6; for (const sx of [-1, 0, 1]) for (const sz of [-1, -0.5, 0, 0.5, 1]) low = Math.min(low, H(T.x + sx * (T.w / 2 + 0.3), T.z + sz * (T.d / 2 + 0.3)) - 0.15);   // (its foot under the lowest ground round it, now it stands on the door's)
     // (DESERT-ART 2: the tower is the island's grey stone; it was stone under adobe. Its face is gone: FACE-OFF below)
-    B.add(bbox(T.w, gy + T.h * 0.55 - low, T.d, 0.1, TILE.stone), M.grey, T.x, (gy + T.h * 0.55 + low) / 2, T.z);
-    B.add(bbox(T.w - 0.2, T.h * 0.45, T.d - 0.2, 0.1, TILE.stone), M.grey, T.x, gy + T.h * 0.55 + T.h * 0.225, T.z);
-    B.add(bbox(T.w + 0.2, 0.25, T.d + 0.2, 0.04, 1), M.grey, T.x, gy + T.h * 0.55 + 0.05, T.z);
+    const TT = BUSY1812 ? B18.desertTile : TILE.stone;   // (BUSY-1812: fewer, larger bricks; ?busy1812=old the dressed brick's own size)
+    B.add(bbox(T.w, gy + T.h * 0.55 - low, T.d, 0.1, TT), M.grey, T.x, (gy + T.h * 0.55 + low) / 2, T.z);
+    B.add(bbox(T.w - 0.2, T.h * 0.45, T.d - 0.2, 0.1, TT), M.grey, T.x, gy + T.h * 0.55 + T.h * 0.225, T.z);
+    B.add(bbox(T.w + 0.2, 0.25, T.d + 0.2, 0.04, BUSY1812 ? TT : 1), M.grey, T.x, gy + T.h * 0.55 + 0.05, T.z);
     for (let i = 0; i < 4; i++) for (const s of [-1, 1]) { B.add(bbox(0.5, 0.6, 0.3, 0.04, 1), M.stone, T.x + s * (T.w / 2 - 0.2), gy + T.h + 0.1, T.z - T.d / 2 + 0.6 + i * (T.d - 1.2) / 3); }
     for (const s of [-1, 1]) B.add(bbox(0.5, 0.6, 0.3, 0.04, 1), M.stone, T.x, gy + T.h + 0.1, T.z + s * (T.d / 2 - 0.2));
     B.add(bbox(T.w - 0.5, 0.1, T.d - 0.5, 0, 2), M.roof, T.x, gy + T.h - 0.15, T.z);

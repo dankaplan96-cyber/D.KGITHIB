@@ -45,6 +45,7 @@ import { ST1412, TONE1412 } from './stone1412.js';   // (STONE-1412: one stone f
 import { kitFlight1412 } from './kitsteps1412.js';
 import { parapet169 } from './build169.js';   // (BUILD-169: the passage's north door, a landing with a parapet; ?build169=old)
 import { ST1512 } from './stone1512.js';   // (STONE-1512: the promenade flight's sides in the walls' stone; ?stone1512=old)
+import { BUSY1812, B18, copeStones, COPE18 } from './busy1812.js';   // (BUSY-1812: the copings calm and straight; ?busy1812=old)
 
 // ================================================================== layout
 // Everything that the vegetation scatter must keep clear of (world.js asks
@@ -169,6 +170,14 @@ function pm(color, rough = 0.8, extra = {}) {
   return m;
 }
 const VC = () => pm('#ffffff', 0.85, { vertexColors: true });
+// BUSY-1812 (busy1812.js): the copings (the quay's, the pier's and platform's, the promenade's and the lawns') one straight
+// run of pale dressed stone, UVs in metres, a thin joint every ~2.4 m; ?busy1812=old the dressed brick tile as before
+const copeMat = () => (BUSY1812 ? tm(B18.cope.tex, { color: B18.cope.color }) : tm('stone', { color: '#e8e4dc' }));
+// a coping slab w across, h high, L along its local z: add(geo, dz) for each stone (dz its centre along z from the slab's)
+function copeAdd(w, h, L, r, add) {
+  if (!BUSY1812) return add(bbox(w, h, L, r, TILE.stone), 0);
+  for (const st of copeStones(L)) { const g = bbox(w, h, st.len, r, B18.cope.tile); g.userData.len18 = st.len; add(g, st.off); }
+}
 // WALL-LOOK (22.11): candidate faces for the town's built walls, for the user to choose from (?wall=a|b|c; none: the
 // quay's rubble as before, the default until the user picks). The walls that take it: the promenade's (sea, south,
 // inland behind the stair), the lawns' kerbs and bed walls, the east shore's, and the harbour's pier and platform walls
@@ -658,7 +667,16 @@ function buildHarbour(W0, root, r) {
       const p = onArc(c, QR - 0.32, ((k + 0.5) / 3) * (Math.PI / 2));
       cope.push({ x: p.x, y: QH - 0.2 + (SWEEP318 ? (k === 1 ? 0.006 : 0.003) : 0), z: p.z, ry: Math.atan2(Math.cos(p.phi), -Math.sin(p.phi)) + (r() - 0.5) * 0.03, sx: 1, sy: 1, sz: 1, color: new THREE.Color().setScalar(0.85 + r() * 0.2) });
     }
-    instances(g, cached('cope', () => bbox(0.9, 0.24, 0.88, 0.04, TILE.stone).translate(0, 0.12, 0)), tm('stone', { color: '#e8e4dc' }), cope);
+    if (!BUSY1812) instances(g, cached('cope', () => bbox(0.9, 0.24, 0.88, 0.04, TILE.stone).translate(0, 0.12, 0)), tm('stone', { color: '#e8e4dc' }), cope);
+    else {   // (BUSY-1812: the straight run one line of dressed stones along the face, each corner three chords; tops as the blocks')
+      const cm = copeMat(), L = zB - zA;
+      copeAdd(0.88, 0.24, L, 0.04, (geo, dz) => { B.add(geo, cm, QX + 0.32, QH - 0.2 + 0.12, (zA + zB) / 2 + dz); COPE18.push({ run: 'quay', x: QX + 0.32 + d.x, z: (zA + zB) / 2 + dz + d.z, top: QH + 0.04, ry: 0, len: geo.userData.len18 }); });
+      for (const c of corners) for (let k = 0; k < 3; k++) {
+        const a = onArc(c, QR - 0.32, (k / 3) * (Math.PI / 2)), b = onArc(c, QR - 0.32, ((k + 1) / 3) * (Math.PI / 2));
+        const len = Math.hypot(b.x - a.x, b.z - a.z) + 0.3, ry = Math.atan2(b.x - a.x, b.z - a.z);
+        B.add(bbox(0.88, 0.24, len, 0.04, B18.cope.tile), cm, (a.x + b.x) / 2, QH - 0.2 + 0.12 + (k === 1 ? 0.006 : 0.003), (a.z + b.z) / 2, 0, ry, 0);
+      }
+    }
     physics.add({ type: 'box', x: QX + 0.6, z: (zA + zB) / 2, hw: 0.6, hd: (zB - zA) / 2, rot: 0, top: QH + 0.04, seeThrough: true });
     // (the walkable lip round each corner: chords of the arc, a little over their ends so they meet)
     for (const c of corners) for (let k = 0; k < 3; k++) {
@@ -707,7 +725,7 @@ function buildHarbour(W0, root, r) {
     const x0 = QX + 0.3, x1 = QX - plen;
     for (let x = x0; x > x1; x -= 0.3) { r(); r(); r(); r(); }
     for (let x = x0 - 0.4; x > x1 - 0.2; x -= 2.75) for (let s = 0; s < 2; s++) { r(); r(); r(); }
-    const rub = wallMat(), pave = ST1412 ? tm('cobble', { color: TONE1412.deck }) : tm('stone', { color: '#c8c2b8' }), cope = tm('stone', { color: '#e8e4dc' });   // (STONE-1412: the deck on the quay's own slabs)
+    const rub = wallMat(), pave = ST1412 ? tm('cobble', { color: TONE1412.deck }) : tm('stone', { color: '#c8c2b8' }), cope = copeMat();   // (STONE-1412: the deck on the quay's own slabs; BUSY-1812: copeMat)
     const deckT = ST1412 ? 3.2 : TILE.stone;   // (STONE-1412: the paving's tile, kit.js TILE.cobble)
     const teal = pm('#2a9a8a', 0.4, { metalness: 0.5 }), post = tm('concrete', { color: '#f4f2ee', rough: 0.75 });
     const ax1 = E.x - pw / 2;   // (the arm's west end: the far side of the leg)
@@ -727,7 +745,7 @@ function buildHarbour(W0, root, r) {
       const sh = new THREE.Shape(), wt = top - 0.18 - (j & 1 ? 0.006 : 0), c0 = j & 1 ? 0.62 : 0;
       sh.moveTo(-0.2 - vo, -3.6); sh.lineTo(1.0, -3.6); sh.lineTo(1.0, wt); sh.lineTo(0.18 - vo, wt); sh.lineTo(-0.2 - vo, -3.6);
       B2.add(WALL_LOOK ? boxUV(extrude(sh, len + ve, 1), WALL_TILE) : extrude(sh, len + ve, TILE.rubble), rub, ax, 0, az, 0, ry, 0);
-      B2.add(bbox(0.62 + vo, 0.22, len - c0, 0.03, TILE.stone), cope, (ax + bx) / 2 + Math.cos(ry) * (0.3 - vo / 2) + Math.sin(ry) * c0 / 2, top - 0.09, (az + bz) / 2 - Math.sin(ry) * (0.3 - vo / 2) + Math.cos(ry) * c0 / 2, 0, ry, 0);   // (bbox is cached: placed by its middle, never translated)
+      copeAdd(0.62 + vo, 0.22, len - c0, 0.03, (geo, dz) => B2.add(geo, cope, (ax + bx) / 2 + Math.cos(ry) * (0.3 - vo / 2) + Math.sin(ry) * (c0 / 2 + dz), top - 0.09, (az + bz) / 2 - Math.sin(ry) * (0.3 - vo / 2) + Math.cos(ry) * (c0 / 2 + dz), 0, ry, 0));   // (bbox is cached: placed by its middle, never translated)
       // (FEET-66B: the coping's top a floor, 0.1 m out past the face as HARBOUR-BRINK's lip: on the pier the deck's floor
       //  held him 7 cm under it)
       (B2 === BL ? Wl.physics : physics).add({ type: 'box', x: (ax + bx) / 2 + Math.cos(ry) * 0.26, z: (az + bz) / 2 - Math.sin(ry) * 0.26, hw: 0.36, hd: len / 2 + 0.1, rot: ry, top: top + 0.02, seeThrough: true });
@@ -899,7 +917,7 @@ function buildHarbour(W0, root, r) {
     //  ground from 0.6 m behind its back wall, and its back stood 0.21 m over that slope)
     const sx = -67.2, sz = 3.95, ry = Math.PI;
     // (WORLD-FIX: h 2.65, was 2.5: the door's surround ran into the eave beam)
-    const shed = buildHouse({ w: 4.8, d: 3.6, h: 2.65, pitch: 0.5, overhang: 0.3, wall: 'rubbleHouse', tint: '#e8e4e8', roof: 'planks', door: { x: 1.1, arch: false }, doorColor: '#7a5a3a', shutters: '#2a8a7a', chimney: false, seed: 41,
+    const shed = buildHouse({ w: 4.8, d: 3.6, h: 2.65, pitch: 0.5, overhang: 0.3, wall: BUSY1812 ? B18.shedWall : 'rubbleHouse', tint: BUSY1812 ? (ST1412 ? TONE1412.wall : '#e6eaf2') : '#e8e4e8', roof: 'planks', door: { x: 1.1, arch: false }, doorColor: '#7a5a3a', shutters: '#2a8a7a', chimney: false, seed: 41,
       windows: [{ side: 'front', x: -1.0, y: 1.2, w: 0.7, h: 0.75 }, { side: 'right', x: 0, y: 1.25, w: 0.6, h: 0.6 }] });
     const y = H(sx, sz);
     shed.group.position.set(sx, y - 0.05, sz); shed.group.rotation.y = ry;
@@ -3562,7 +3580,7 @@ function buildFlatTown(W, root) {
   const { physics } = W;
   const grp = new THREE.Group(); grp.name = 'flat-town'; root.add(grp);
   const B = new Batch(grp);
-  const rub = wallMat(), cope = tm('stone', { color: '#e8e4dc' }), step = stepMat(tm('stone', { color: '#d4cec4' }));   // (P139a: the lawn steps, the promenade's flight, the plaza's rings: ?fortstairs=calm)
+  const rub = wallMat(), cope = copeMat(), step = stepMat(tm('stone', { color: '#d4cec4' }));   // (P139a: the lawn steps, the promenade's flight, the plaza's rings: ?fortstairs=calm)
   // FLAT-TOWN-2: the walls that face east, away from the sun (the inland wall behind the water office, the lawns'),
   // read near black in their shade beside the sunlit sea wall: the same rubble, lifted by its own texture as light
   // (colour only: an emissive map, ~a third of the stones' own tone)
@@ -3571,7 +3589,9 @@ function buildFlatTown(W, root) {
     const wx = w.x1 - w.x0, wz = w.z1 - w.z0, top = PROM_H - 0.18, cx = (w.x0 + w.x1) / 2, cz = (w.z0 + w.z1) / 2;
     B.add(wallBox(wx, top - w.foot, wz, 0.04), w.id === 'inland' ? rubS : rub, cx, (top + w.foot) / 2, cz);
     const kx0 = w.joinW ? w.x0 + 0.03 : w.x0 - 0.03, kx1 = w.x1 + 0.03;   // (joinW: flush with the sea coping's edge, no overlap)
-    B.add(bbox(kx1 - kx0, 0.22, wz + 0.06, 0.03, TILE.stone), cope, (kx0 + kx1) / 2, PROM_H + 0.02 - 0.11, cz);
+    const log = (x, z, ry, geo) => BUSY1812 && COPE18.push({ run: 'prom-' + w.id, x, z, top: PROM_H + 0.02, ry, len: geo.userData.len18 });
+    if (!BUSY1812 || wz + 0.06 >= kx1 - kx0) copeAdd(kx1 - kx0, 0.22, wz + 0.06, 0.03, (geo, dz) => { B.add(geo, cope, (kx0 + kx1) / 2, PROM_H + 0.02 - 0.11, cz + dz); log((kx0 + kx1) / 2, cz + dz, 0, geo); });
+    else copeAdd(wz + 0.06, 0.22, kx1 - kx0, 0.03, (geo, dz) => { B.add(geo, cope, (kx0 + kx1) / 2 + dz, PROM_H + 0.02 - 0.11, cz, 0, Math.PI / 2, 0); log((kx0 + kx1) / 2 + dz, cz, Math.PI / 2, geo); });   // (BUSY-1812: copeAdd; old: the one slab as before)
     physics.add({ type: 'box', x: cx, z: cz, hw: wx / 2 + 0.03, hd: wz / 2 + 0.03, rot: 0, top: PROM_H + 0.02, seeThrough: true });
   }
   // FLAT-TOWN-2: the south block's lawns (LAWN): the kerbs and the bed's walls, rubble under the coping (on a kerb, 0.23 m,
@@ -3584,7 +3604,8 @@ function buildFlatTown(W, root) {
       const has = (c) => w.out.includes(c), x0 = w.x0 - (has('w') ? o : 0), x1 = w.x1 + (has('e') ? o : 0), z0 = w.z0 - (has('n') ? o : 0), z1 = w.z1 + (has('s') ? o : 0);
       const wx = w.x1 - w.x0, wz = w.z1 - w.z0, cx = (w.x0 + w.x1) / 2, cz = (w.z0 + w.z1) / 2, rt = w.top - 0.2;
       B.add(wallBox(wx, rt - foot, wz, 0.03), rubS, cx, (rt + foot) / 2, cz);
-      B.add(bbox(x1 - x0, 0.22, z1 - z0, 0.03, TILE.stone), cope, (x0 + x1) / 2, w.top - 0.11, (z0 + z1) / 2);
+      if (!BUSY1812 || z1 - z0 >= x1 - x0) copeAdd(x1 - x0, 0.22, z1 - z0, 0.03, (geo, dz) => B.add(geo, cope, (x0 + x1) / 2, w.top - 0.11, (z0 + z1) / 2 + dz));
+      else copeAdd(z1 - z0, 0.22, x1 - x0, 0.03, (geo, dz) => B.add(geo, cope, (x0 + x1) / 2 + dz, w.top - 0.11, (z0 + z1) / 2, 0, Math.PI / 2, 0));
       physics.add({ type: 'box', x: cx, z: cz, hw: wx / 2 + 0.02, hd: wz / 2 + 0.02, rot: 0, top: w.top, seeThrough: true });
     }
     const S = LAWN.steps, sx = (S.x0 + S.x1) / 2, sw = S.x1 - S.x0;

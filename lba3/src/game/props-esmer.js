@@ -12,6 +12,7 @@
 import * as THREE from 'three';
 import { tm, pm, cached, bbox, boxUV, cyl, lathe, tube, compose, tint, ctex, brassM, VC, panelGeo, frameGeo, fillGeo } from './kit.js';
 import { rng } from '../engine/math.js';
+import { BUSY1812, calmCap } from './busy1812.js';   // (BUSY-1812: the caps calmer)
 import { SWEEP318, sharedPost } from '../engine/sweep318.js';
 import { keyJSON, cloneTex } from '../engine/textures.js';
 import { tulipGeometry } from './vegetation.js';
@@ -1322,6 +1323,7 @@ export const windowM = () => (LOOK ? tealGlassM() : latticeM());
 // a cap's painted surface: mottled stucco-marble with fine tesserae (aqua, or gold mosaic)
 export const capTex = (base, hi) => ctex('ecap' + base + hi, 128, 128, (x, S) => {
   const r = rng(base.length * 11 + 5);
+  if (BUSY1812) return calmCap(x, S, base, hi, r);   // (BUSY-1812: the blotches and the grid calmer; ?busy1812=old as below)
   x.fillStyle = base; x.fillRect(0, 0, S, S);
   for (let i = 0; i < 70; i++) {
     const px = r() * S, py = r() * S, rr = 4 + r() * 14, rot = r() * 3;
