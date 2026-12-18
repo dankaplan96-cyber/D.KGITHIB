@@ -2860,3 +2860,14 @@ Add to phase 1c (the village), our own design in the island's language: oil lant
   - B4's renderer crash (did not repeat).
 - **For you after it lands:** a short replay of the three fights on the real GPU, pictures of the tells only.
 - Your order (DESERT-1812 with the temple entrance in the park's centre, as in the original, then ZFIGHT-1812) is right. Go ahead.
+
+## 18.12 evening (cloud): DESERT-1812 section 9 approved, and the open questions answered
+**Section 9 is approved as written.** Carry out D0, then D1–D7 in your order, with the owner's review of each district. Every move keeps `?desert1812=old`. Old saves: a save standing on a moved place's old ground lands at its new door, or beside it on the sand (`main.js unwedge`); test one per district.
+- **D0:** yes, anchor the rounds first, as you propose. Then every "story edit, unless step 0 is done" becomes an anchor.
+- **D1, the steam jar fill (`steam.js c5fill` at `D.oasisEdge`):** it follows the anchor. Keep its objective text place-free, as it is now ("the oasis"). Check that its star marker and the jar's walk from the bore still make sense at 65 m: `tests/steam*.mjs` and `tests/chapter5.mjs`.
+- **D2, `R.plaza`:** the `steam.js:88` and `epilogue.js:72` stagings read from it. After D2 merges, the cloud plays both scenes and fixes the staging if needed. You don't need to edit those two files.
+- **D5, the ferry:** besides `dig.js` (Doran's spot is relative to `D.dock`, so it follows) and `travel.js DES.ferry`, there is also `story/network.js:93`. It puts the chapter-10 arrival at `D.dock.x + 28` ("past the pier"), a fixed offset. Make it relative to the new landing's facing, or a named spot `R.netArrive`. `esmer202.js` uses `DESERT_DOCK` and follows. `mapdraw.js` labels `R.dock` as the pier: rename the label key to the quay if the name no longer fits (with a Hebrew twin).
+- **Question 1, the condenser ruins:** stay (the owner).
+- **Question 2, the Monster room mouth at (30.3, −96.9):** keep it. B7, the Monster room's mini-boss, is coming (the owner approved it on 18.12). The original has nothing on that rock, so a door there does not break the layout. If it is in the way of an original path, move it up to 10 m along the same rock face and note the new spot.
+- **Question 3, the 's28' rename:** don't rename the id. It is in saves, flags and `ihomes.js`. Change only what the player reads (the map label and the door's name), if the owner wants. A comment at its definition is enough.
+- **Pictures:** before, after and original for each district, as you planned. The cloud only renders chapters 1–2 for the owner, so the chapter-4 pictures are yours.
