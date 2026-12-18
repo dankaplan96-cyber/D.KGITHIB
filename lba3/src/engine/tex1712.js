@@ -236,7 +236,7 @@ function layoutFor(src) {
 }
 const JOINT = 0.03;   // (a block's joint and rounded arris, in tile units, kept clear each way together)
 // [shift along U, shift along V, U drawn in by] (shifts in texture units), for a piece covering s0..s1 (U) and t0..t1 (V)
-function stoneShift(rows, s0, s1, t0, t1, squeeze) {
+function stoneShift(rows, s0, s1, t0, t1, squeeze) {   // (squeeze: false, or the least factor allowed)
   const e = t1 - t0, es = s1 - s0;
   if (!(e < 0.9)) return null;
   const tall = rows.reduce((m, r) => Math.max(m, r.h), 0);
@@ -256,13 +256,13 @@ function stoneShift(rows, s0, s1, t0, t1, squeeze) {
   if (!(es < 0.9)) return [0, dt, 1];
   let W = null; for (const r of fit) for (const cell of r.cells) if (!W || cell[1] > W.w) W = { r, x: cell[0], w: cell[1] };
   const f = squeeze ? (W.w - JOINT) / es : 0;
-  if (f >= 1 / SQUEEZE) return [wrap(W.x + W.w / 2 - cs), wrap(W.r.v0 + W.r.h / 2 - c), f];
+  if (squeeze && f >= squeeze) return [wrap(W.x + W.w / 2 - cs), wrap(W.r.v0 + W.r.h / 2 - c), f];
   let ds = 0, bw = -1; for (const [x, w] of row.cells) if (w > bw) { bw = w; ds = wrap(x + w / 2 - cs); }
   return [ds, dt, 1];
 }
 const SQUEEZE = 1.4;
 // a piece's new UVs ([u, v] pairs, edited in place) moved inside one stone of its block texture when it is small
-// (squeeze: B's faces, true to scale both ways, may be drawn in along U to fit one block)
+// (squeeze: B's faces, true to scale both ways, may be drawn in along U to fit one block, by no more than the factor given)
 function settle(r, list) { settleIn(r, list.map((w) => [w, 0])); }
 function settleIn(r, refs, squeeze = false) {
   const rows = layoutFor(r.src); if (!rows || !r.au || !r.av) return;
@@ -321,12 +321,15 @@ function piecesOf(g) {
   const nv = pos.count, par = new Int32Array(nv); for (let i = 0; i < nv; i++) par[i] = i;
   const find = (a) => { while (par[a] !== a) { par[a] = par[par[a]]; a = par[a]; } return a; };
   const join = (a, b) => { a = find(a); b = find(b); if (a !== b) par[a] = b; };
-  // corners welded by place, UV and material (not by normal: a flat-shaded dome's facets meet with one place and UV but
-  // two normals, and are one piece — one scale for all of them, else each facet took its own and the pattern broke at
-  // every edge: Zeelich's glass dome; an indexed geometry's too, mergeStatic keeps a flat facet's corners apart)
+  // corners welded by place, UV and material, and normals less than 53° apart (a flat-shaded dome's facets meet with one
+  // place and UV but two normals a little apart, and are one piece — one scale for all of them, else each facet took its
+  // own and the pattern broke at every edge: Zeelich's glass dome; an indexed geometry's too, mergeStatic keeps a flat
+  // facet's corners apart. A coarse rock's facets, further apart, stay apart: welded, a big rock took one scale of its
+  // own, 12 m per repeat against 1.8 m round it, Hamalayi. A box's faces stay apart)
   const gid = new Int32Array(nv);
   for (const gr of g.groups || []) { const n = idx ? idx.count : nv, e = Math.min(n, gr.start + gr.count); for (let i = gr.start; i < e; i++) gid[idx ? idx.getX(i) : i] = (gr.materialIndex ?? 0) + 1; }
-  const q = (v, s) => Math.round(v * s) | 0;
+  const q = (v, s) => Math.round(v * s) | 0, nor = g.attributes.normal;
+  const near = (a, b) => !nor || nor.getX(a) * nor.getX(b) + nor.getY(a) * nor.getY(b) + nor.getZ(a) * nor.getZ(b) > 0.6 * Math.hypot(nor.getX(a), nor.getY(a), nor.getZ(a)) * Math.hypot(nor.getX(b), nor.getY(b), nor.getZ(b));
   const PA = pos.array, UA = uv.array, F = PA instanceof Float32Array && UA instanceof Float32Array && !pos.normalized && !uv.normalized;
   const key = new Map(), KQ = new Int32Array(nv * 6);
   for (let v = 0; v < nv; v++) {
@@ -337,7 +340,7 @@ function piecesOf(g) {
     const f = key.get(h);
     if (f === undefined) { key.set(h, v); continue; }
     let same = true; for (let c = 0; c < 6; c++) if (KQ[f * 6 + c] !== KQ[o6 + c]) { same = false; break; }
-    if (same) join(f, v);
+    if (same && near(f, v)) join(f, v);
   }
   if (!idx) { for (let i = 0; i + 2 < nv; i += 3) { join(i, i + 1); join(i + 1, i + 2); } }
   else {
@@ -462,8 +465,14 @@ function fixGeometry(g, it, m, T, bad, root) {
           } else if (axis === 0) { u = -z; w = y; } else if (axis === 1) { u = z; w = y; } else if (axis === 2) { if (alongZ) { u = z; w = x; } else { u = x; w = -z; } } else if (axis === 3) { if (alongZ) { u = -z; w = x; } else { u = x; w = z; } } else if (axis === 4) { u = x; w = y; } else { u = -x; w = y; }
           const uu = u / (Tk * r.rx), vv = w / (Tk * r.ry); uvs.push(uu, vv); U[j * 2] = uu; U[j * 2 + 1] = vv;
         }
-        if (m.area[k] >= MIN_A && m.mu[k] >= 0) { measure(P, U, tmp, 0); if (wrong(tmp.mu[0] / r.rx, tmp.mv[0] / r.ry, T[k])) leftB++; }
-        proj.push([k, axis, uvs]);
+        // (fl: the least the stone squeeze may draw this face in along U and leave it right — a facet tilted from its
+        //  axis is already longer one way, and squeezed past 1.5×: Hamalayi's rocks)
+        let fl = 0;
+        if (m.area[k] >= MIN_A && m.mu[k] >= 0) {
+          measure(P, U, tmp, 0); const mu = tmp.mu[0] / r.rx, mv = tmp.mv[0] / r.ry;
+          if (wrong(mu, mv, T[k])) leftB++; else fl = Math.max(mu / (ANISO * mv), T[k] > 0 ? mu * mv / (OUT * T[k]) ** 2 : 0);
+        }
+        proj.push([k, axis, uvs, fl]);
       }
     }
     if (leftA <= leftB) {
@@ -475,7 +484,7 @@ function fixGeometry(g, it, m, T, bad, root) {
       res.a += nb - leftA; res.left += leftA;
     } else {
       // (each axis's faces of the piece moved together, inside one stone when small)
-      for (let ax = 0; ax < 7; ax++) { const grp = []; for (const p of proj) if (p[1] === ax) for (let j = 0; j < 3; j++) grp.push([p[2], j * 2]); if (grp.length) settleIn(r, grp, ax !== 6); }
+      for (let ax = 0; ax < 7; ax++) { const grp = []; let fl = 1 / SQUEEZE; for (const p of proj) if (p[1] === ax) { if (p[3] > fl) fl = p[3]; for (let j = 0; j < 3; j++) grp.push([p[2], j * 2]); } if (grp.length) settleIn(r, grp, ax !== 6 && fl < 1 ? fl : false); }
       for (const [k, axis, uvs] of proj) {
         const i = m.tri[k];
         for (let j = 0; j < 3; j++) {

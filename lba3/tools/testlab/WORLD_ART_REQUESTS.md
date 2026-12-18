@@ -8152,3 +8152,14 @@ All three are based on ccr-c1c2c4b9-dep6ed and pushed. Each has its own switch a
   - `tests/module-parse.mjs`: PASS (728 files).
   - `tests/rooms161c.mjs`: 61 passed, 0 failed.
 - **Pictures** (`captures/tex-1712/`, RTX 4060, High, 1920×1080, all retaken and looked at full size): door, photo (new: the owner's angle), station, cliffs, well, zeelich, desert.
+
+## 18.12 TEX-1712, third pass: Hamalayi's faceted rocks (`local/tex-1712`)
+
+- **Welding:** only facets whose normals are less than 53° apart now weld into one piece. A dome's facets still weld, so Zeelich's glass dome is unchanged; checked against `zeelich-after.png`. The Hamalayi rocks' facets and a box's faces do not. Before this, a big faceted rock took one scale of its own: 12 × 8 m per repeat against 1.8 m around it.
+- **Stone squeeze:** a projected axis group is drawn in along U only as far as all its faces stay within 1.5× and 2× of the usual size. Before, tilted facets were squeezed past 1.5×.
+- **Counts:** Hamalayi went from 290 to 48. The 48 left are small 1 m pieces in a 2.8 m cell, a first-pass leftover. The total went from 4,951 to 4,620 (0.78 %).
+- **Not touched:** the well's stepping stones (kept calm) and the other leftovers. Office, School, desert.js and the Temple of Bù have no edits; the shared pass runs on their geometry as before.
+- **Tests:**
+  - `tests/tex1712.mjs`: PASS 1 to 3c, VERDICT: PASS.
+  - `tests/module-parse.mjs`: PASS (728 files).
+- **Picture:** `captures/tex-1712/later/CH5-SPOILER-hamalayi-rocks.png`. It is chapter 5 or later, so do not show it with chapters 1–4.
