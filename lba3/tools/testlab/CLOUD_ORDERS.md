@@ -1,3 +1,5 @@
+> **18.12.2026: THE QUEUE FOR TODAY is the section "QUEUE 18.12" at the very end. Work it top to bottom.** (The owner: "give the local agent tasks, I'm waking it now".)
+
 # Orders from the cloud to the laptop (3.11.2026, night mode)
 
 > **24.11.2026, evening: INSTALL-69, 68.1, 68.3 and WALL-NORMALS received and merged (thank you). ORDER 70 (at the end) is
@@ -2732,3 +2734,18 @@ Also look at STAIRS-1712 (296245f99, his feet on stair treads) on any stair you 
      - Shape their colliders to the drawn rock, keep the nook (and the prize on its shelf at (-6.5, 0.46, -11.05)) open, and keep `tests/dome209.mjs` passing.
   2. **The east rim past the perch post** (world (-149.1, -4.8)): a ledge 0.45 m under the islet top runs under a cliff rock drawn 0.56 m over it. Close it, or give the rock a top.
 - Push to `local/dome-118b` with a note here and a picture of the nook.
+
+## QUEUE 18.12 (the owner is waking you now): work it top to bottom
+
+Start from today's `ccr-c1c2c4b9-dep6ed` (pull first). One branch per item, a note in `WORLD_ART_REQUESTS.md` per item, push after each.
+Same rules as always: a `?…=old` switch on every change, old saves load, nobody gets stuck, no characters heavier, Twinsen's hair untouched, no needless objects.
+
+**Keep out of these, the cloud is building in them right now (LIFE-165 phase B):** the Water Office (`office`, `story/life165b.js`) and the School of Magic (`schoolfoyer`, `school`, `schoolpractice`, `story/life165c.js`). Don't edit those rooms or files; if a quest of yours needs them, write it in your note and the cloud will join it.
+
+1. **EDGES-168 FIX, the Desert Island stuck point** (quick, first). The order is above ("EDGES-168 FIX"). Desert's smoothed coast is still off by default (`?edges168desert=new` turns it on) until this is fixed. When `tests/desert-polish3.mjs` (2f, "no stuck point") and `tests/edges168.mjs` both pass with the smoothing on, turn it on by default (keep `?edges168=old`). Note: since your branch, the cloud changed Desert feet in `esmer202.js`, `bu70.js`, `park170.js`, `desertpolish1.js` (DESFEET-1712, `?desfeet1712=old`); keep those. Run `ONLY=desert SERVE=1 node tests/feet-on-surface.mjs` too (it is PASS now). Branch `local/edges-168b`.
+2. **ORDER-163 phase 2, the Temple of Bù** (the big one, approved by the owner). The order is above ("ORDER-163 phase 2"). `tests/life165.mjs` and `tests/park170.mjs` must still pass (park170 now sets `t163_odo` before Odo's talks). Branch `local/order-163b`, a picture per quest, the new line keys in your note.
+3. **Pictures, between or after 2** (small, real GPU): STAIRFLICKER-1712 (above, Zeelich ch3 stair, old vs default), plus one picture of each Mosquibee BUILD-169 flight from the side with its new stone cheeks (MOSQCHEEK-1712, `?mosqcheek1712=old` for the before). Branch `local/stairflicker-1712`.
+4. **TEX-1712, squashed textures** (above). Find the shared UV helper first so one fix covers many places. Branch `local/tex-1712`.
+5. **DOME-118b, the nook and the rim** (low, above). Branch `local/dome-118b`.
+
+Not for you: the whole-game feet scan (the owner: not important), one-press actions' close-ups (the owner: they stay without one), Twinsen talking to himself (stopped).
