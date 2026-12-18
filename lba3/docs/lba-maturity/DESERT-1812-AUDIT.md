@@ -25,7 +25,10 @@ So this audit puts positions first: where each building, landmark, path and hang
   - These stay outside the repo. Nothing original is committed. The pictures in this audit are all of our game.
   - The two position maps (`00-`, `01-`) are our island with the original's positions written on it as labels.
 
-**A correction to STUDY.md.** STUDY.md says "our Temple-Park sits round the dig (64, 28)". In the live scene it does not.
+**A correction to STUDY.md.** STUDY.md's table "Reading the original's places against ours" takes our positions from old docs (desert-anchors.py), not from the running game. It says our Temple-Park sits round the dig (64, 28), the School's mask is at the crane (−69, −73) and the kiosk is at (38.4, 29.4). The live chapter 4 scene says otherwise:
+- the mask is at (4.1, 2.9) with the School door at (4.1, −0.2);
+- the kiosk is at (49.3, −50.2);
+- the park is as follows.
 - Our park walls (29 rows, `desertold.js:545`) run at x 43.6–64.9, z −55…−85.
 - Our temple door is at (49.7, −83.8).
 - Both are within 1 m of the original's park (balustrade 78, door S10 at (49.7, −83.9)).
@@ -37,7 +40,9 @@ What stands on the original's racetrack is our **dig**, our **ridge temple door*
 - "standing figures" are two **small striped lighthouses**.
 - "twin pillars and gateway" is the **racetrack gantry (S57)**.
 - "landing pad" is the **Bald Mountain crater (S71)**, whose painted X we kept.
-- "School of Magic" is the **great mask (52)** in the cemetery crater; its door S28 is in the mask.
+- "School of Magic" is the **great mask (52)** in the cemetery crater; its door S28 is in the mask's chin.
+  - Ours already has both there: the mask at (4.1, 2.9) and the door zone at (4.1, −0.2).
+  - The "School's face" at the harbour (−69, −73) was our old mask. Since 15.11 it has been a plain dormitory wall, and it stands on the original's cargo crane (43).
 - The "ball-topped pillars" are the park gate's **totem poles**.
 - The "horned pillars" stand on the original's **double street lamps**.
 
@@ -51,8 +56,9 @@ Pictures: `captures/desert-1812/audit/00-positions-island-ours-vs-lba2.jpg` (red
 - the Hacienda (doors to 0.1 m, both houses within 1 m);
 - the two lighthouse spots;
 - the four lamp spots;
-- the crane and containers on the harbour quay;
-- the great mask;
+- the containers on the harbour quay;
+- the great mask and the School door S28 in it (0 m);
+- the Bald Mountain mesa (flat top at 9.5 m; ours ≈ 10.5);
 - the gantry spot;
 - the Pearl cave door (S113);
 - the islet door (S183);
@@ -69,9 +75,9 @@ Pictures: `captures/desert-1812/audit/00-positions-island-ours-vs-lba2.jpg` (red
 | 4 | Kesh town block, walled and paved, x −70…−35, z −45…+8 | town centre ≈ (−52, −18) | village circle centre (−50, 2), r 19 | ≈ 20 m north | Shift the town south. Its north edge is z +8; ours runs to z +21. |
 | 5 | Domed house (19), golden dome; Baldino S38 door (−44.5, −4.0) at y 3.8 | (−47.8, −4.6) | the golden dome sits on Tarra's house 2 at (−50, 16). The Baldino block at (−51.4, −8.6) has no dome | 21 m | Move the dome house south to its spot. |
 | 6 | Kesh houses 1, 2, 3 | none: open ground north of the town wall, z > 8 | (−64, 10), (−50, 16), (−36, 15) | 8–14 m outside the town edge | Re-site them inside the town (the S35, S36 and S39 spots), or cut them. |
-| 7 | Stone L-pier from the town beach to the green/white lighthouse | x −130…−95, z −30…−15 | a wooden pier at z 4 (x −118…−91); where the L-pier should run there is an L-shaped water channel, with the two towers on sand knolls | ≈ 25 m | Build the stone L-pier and make the beach and the channel as the original. Doran and the boat move with it. |
-| 8 | Ferry harbour (S65): quays round a square basin, a boat in it, a paved plaza with the yellow saucer (49) at (−47.8, −76.9) | basin x −75…−55, z −75…−45 | our pool follows the basin, but the **great hall** stands on the boat's spot (−67.8, −63.2), and the school garden and pupils stand on the saucer plaza | hall on the boat (≈ 1.5 m) | Cut or move the hall. Pave the quays. Add the saucer. Move the school group to the crater. |
-| 9 | School door S28, in the great mask | (4.1, −0.2) | in a brick tower at (2.5, −17.5); the tower has no counterpart | 17 m | Put the door in the mask; cut the tower. |
+| 7 | Dark rock L-breakwater from the town's west beach out to x ≈ −130, then north to the green/white lighthouse at its tip. The red/white tower is at the harbour's south-west quay corner. | x −130…−95, z −30…−15 | a wooden pier at z 4 (x −118…−91); where the breakwater should run there is an L-shaped water channel, with the two towers on sand knolls | ≈ 25 m | Build the breakwater and the quay corner, and make the beach and the channel as in the original. Doran and the boat move with it. |
+| 8 | Ferry harbour (S65): cobbled quays round a square basin; a boat (48) in it; a crane (43) on the quay; a plaza with the yellow saucer (49) at (−47.8, −76.9) | basin x −75…−55, z −75…−48 | our pool follows the basin. But the **great hall** stands on the boat's spot (−67.8, −63.2); our dormitory wall (the old School face, 8.5–10 m) stands on the crane's spot (−69, −73); the school garden and pupils stand on the saucer plaza | on the spot (≈ 1.5 m) | Cut or move the hall and the wall. Add the boat, the crane and the saucer. Pave the quays. |
+| 9 | Cemetery crater (S61): only graves, statues, pillars and gates inside | crater x −20…+20, z −38…+4 | our crew bunkhouse tower (interior id "s28", door (2.5, −17.5)) stands in the crater; the original has no building there. The School door itself is right, in the mask at (4.1, −0.2). | — | Re-site or cut the tower (open decision 3). |
 | 10 | Café terrace: 2 parasol tables, 4 planters and an awning at the keyhole house | (−65.5, −4) | café at (−80.8, −5) | 15 m | Move it east to the keyhole house. |
 | 11 | Flat-roofed house (21), door S35 | (−58.1, −21.1) | house 4 door (−51.9, −15.4) | 8.4 m | Move it. |
 | 12 | Ticket kiosk (92) and TEMPLE PARK billboard (93) | (48.0, −42.8), (53.3, −43.6) | kiosk at (49.3, −50.2); no billboard | 7.5 m | Move the kiosk south out of the gate; add the billboard. |
@@ -82,7 +88,24 @@ Pictures: `captures/desert-1812/audit/00-positions-island-ours-vs-lba2.jpg` (red
 | 17 | Horned statues (55) ×4 and rubble pillars ×4 in the crater | (−4, −6.5), (−4.3, −2.2), (−0.8, −33.9), (4.7, −33.5); pillars (−0.7…3.5, −10.9…−29.8) | missing; our horned pair stands at the harbour rill (−60.2, −75/−70) | — | Add them in the crater. Move or cut the harbour pair. |
 | 18 | Double street lamp (42) | (−49.8, −21.0) | missing | — | Add it. |
 | 19 | Paths | pale winding sand paths: from the town north round Bald Mountain to the Hacienda and the park gate; an east-beach loop; a ring in the cemetery crater | straight brown tracks: Kesh east to the post, south to the gateway, north to the camp | (all) | Lay the original's paths. |
-| 20 | Ground height in Kesh | plaza y 1.85; houses 0.3–3.8 | ~5.0 (NPC feet) | **3 m too high** | Lower it with the town move (this confirms the curator's open gap). |
+| 20 | Ground under our flats (STUDY, sampled every 1 m) | original town paving y ≈ 1.9, Baldino terrace 3.8, orange beach ≈ 0.4 | our flats at 5.0 m | see the table below | Lower them with the town move. This confirms the curator's open gap. |
+
+**Our flats against the original ground** (from the study; ours minus the original's mean under the flat):
+
+| Our flat | Centre, r | Ours | Original mean (min–max) | Off |
+|---|---|---|---|---|
+| Kesh west (the original's orange beach and café) | (−70, −6) r 9 | 5.0 | 0.37 (0.14–2.84) | **+4.6 m** |
+| Pier road | (−84, 4) r 6 | 5.0 | 2.59 (0–6.54) | **+2.4 m** |
+| Ilka camp | (−10, −46) r 12 | 3.0 | 1.05 (0–3.67) | **+2.0 m** |
+| The dig (cuts the racetrack plateau) | (64, 28) r 24 | 5.0 | 3.26 (0–8.27) | **+1.7 m** |
+| Kesh north / oasis | (−40, −15) r 14 | 5.0 | 3.41 (1.71–7.39) | **+1.6 m** |
+| Kesh plain | (−50, 2) r 22 | 5.0 | 3.50 (0.15–7.96) | **+1.5 m** |
+| Research post pad | x 26…58, z −34…−8 | 1.6 | 2.88 (0.28–7.52) | **−1.3 m** |
+| Hesk's board | (−21.6, 15.2) r 5 | 5.0 | 5.77 | **−0.8 m** |
+| Condenser hall | (12, 50) r 12 | 1.6 | 1.93 (0–10.17) | −0.3 m, but it cuts a 10 m rock |
+| Pump, glider field | | | | +0.2 m (fine) |
+
+The flat Kesh at one level also erases the original's two-level town (paving at 1.9 m, the Baldino terrace at 3.8 m).
 
 **Ours with no counterpart in LBA2** (cut, or keep as twelve-years story pieces placed so they don't break the original's layout):
 - **Story pieces, keep:**
@@ -92,7 +115,8 @@ Pictures: `captures/desert-1812/audit/00-positions-island-ours-vs-lba2.jpg` (red
   - the cool room and the wind-pump.
 - **Cut, or re-site:**
   - Hesk's 9 flag poles;
-  - the S28 brick tower;
+  - the crew bunkhouse tower in the crater (interior id "s28");
+  - the dormitory wall on the crane's spot;
   - the great hall;
   - the condenser-hall ruins (12, 50) (the original has a teal tent (51) at (4.1, 49.6));
   - the glider field (−60, −35), inside the original town block's south-west;
@@ -106,7 +130,8 @@ Pictures: `captures/desert-1812/audit/00-positions-island-ours-vs-lba2.jpg` (red
 - the TEMPLE PARK billboard;
 - 4 horned statues and 4 rubble pillars;
 - 1 street lamp;
-- the stone L-pier;
+- the dark rock L-breakwater;
+- the boat and the cargo crane in the harbour;
 - the teal lattice panels (31) along the town's south wall (z −45) and by the park gate;
 - the barbed-wire zones (X posts, coils, skull signs) north of the town and south of the crater;
 - the drying racks (6);
@@ -114,9 +139,9 @@ Pictures: `captures/desert-1812/audit/00-positions-island-ours-vs-lba2.jpg` (red
 
 ## 2. The register (`DESERT-1812-objects.csv`)
 
-836 rows:
+840 rows:
 - 763 logical objects from the live scan;
-- 37 rows for buildings and places that the per-piece scan cannot show as one object (houses, pool, pier, hall, tower, tracks, ground);
+- 41 rows for buildings and places that the per-piece scan cannot show as one object (houses, pool, pier, hall, tower, wall, tracks, ground);
 - 36 NPCs.
 
 The columns are: id, object, kind, file, line, x, z (local; world x = x + 3400), y_bottom, ground, size_m, district, verdict, reason, basis and code_hint.
@@ -124,9 +149,9 @@ The columns are: id, object, kind, file, line, x, z (local; world x = x + 3400),
 | Verdict | Scanned objects | Buildings / places | NPCs |
 |---|---|---|---|
 | keep | 725 | 4 | 26 |
-| move | 24 | 19 | 10 |
+| move | 24 | 21 | 10 |
 | cut | 3 | 10 | — |
-| add | — | 4 | — |
+| add | — | 6 | — |
 | float/sunk | 11 | — | — |
 
 **What the counts mean.** The measured rules alone find almost nothing wrong, because pieces sit well on the ground. The owner's complaint is about **where whole places are**, and that shows up only in the building/place rows and the positions table above.
@@ -140,8 +165,8 @@ The float/sunk rows:
 2. The town fountain: move 40 m to the plaza.
 3. Kesh houses 1, 2 and 3: re-site them inside the town block (house 2 carries the dome: 21 m).
 4. The great hall: cut it (it stands on the harbour boat).
-5. The wooden pier: replace it with the stone L-pier.
-6. The S28 tower: cut it; put the door in the mask.
+5. The wooden pier: replace it with the dark rock L-breakwater.
+6. The crew bunkhouse tower in the crater and the dormitory wall on the crane's spot: cut or re-site (the School door is already in the mask).
 7. The dig rings: move them off the racetrack.
 8. Hesk's 9 flag poles: cut them.
 9. The café terrace: move it 15 m east.
@@ -153,12 +178,12 @@ Each district names the LBA2 scene section. The "shape/palette" notes come after
 
 **Pier and Port Ludo front (S60 beach)**
 - *Positions:*
-  - the pier is ~25 m north of the original's stone L-pier;
+  - the pier is ~25 m north of the original's dark rock L-breakwater, and the pier road is 2.4 m too high;
   - the café is 15 m west of its terrace;
   - the fountain is 40 m from its plaza.
-- *What the original has that we lack:* the L-pier joining the town beach to the green/white lighthouse; an orange sand beach at (−80…−55, −15…+5); red cones on the beach road; café parasols in front of a mauve keyhole house.
+- *What the original has that we lack:* the L-breakwater from the town beach to the green/white lighthouse at its tip; an orange sand beach at (−80…−55, −15…+5); red cones on the beach road; café parasols in front of a mauve keyhole house.
 - *What we have that doesn't belong:* a wooden pier at z 4; the café and fountain square at x −80.
-- **3 biggest:** (1) the L-pier; (2) the café to the keyhole house; (3) the fountain to the plaza.
+- **3 biggest:** (1) the L-breakwater; (2) the café to the keyhole house, with its ground down 4.6 m to the beach; (3) the fountain to the plaza.
 
 **Kesh town (S60)**
 - *Positions:*
@@ -168,7 +193,7 @@ Each district names the LBA2 scene section. The "shape/palette" notes come after
   - the ground is 3 m high.
 - *What the original has that we lack:* a walled, paved town block with five houses whose doors match our interiors (S35, S36, S38, S39, S40). The domed house has a golden ribbed dome over mauve walls with red-and-white striped cornices. There are teal lattice panels, keyhole arches with teal lattice frames, the fountain plaza in the south and teal-capped bollards.
 - *What we have that doesn't belong:* grey brick crenellated boxes; a large bare round plaza; mixed awnings (picture `w03`, `w04`); the oasis pool in the south half of the town.
-- **3 biggest:** (1) move the town south onto its block, with the houses on their door spots; (2) lower the ground 3 m; (3) the original's house shapes and palette.
+- **3 biggest:** (1) move the town south onto its block, with the houses on their door spots; (2) bring the ground back to the original (Kesh plain +1.5 m, west +4.6 m, north +1.6 m) with the paving at 1.9 m and the Baldino terrace at 3.8 m; (3) the original's house shapes and palette.
   - The palette is mauve stone with teal trim and a gold dome, not grey brick.
   - This settles the curator's "peach" against MAP-ORIG's "grey": the walls are mauve-pink, the trims teal, the paving grey.
 
@@ -179,20 +204,20 @@ Each district names the LBA2 scene section. The "shape/palette" notes come after
 - **3 biggest:** (1) move the pool; (2) move the pump with it (or cut it); (3) put the granite house S36 where the pool is now.
 
 **Ferry harbour (S65)**, formerly "great hall and garden"
-- *Positions:* our pool follows the basin (good). The hall stands on the boat. The school garden and pupils stand on the saucer plaza.
-- *What the original has that we lack:* grey quays all round the basin; the boat; the yellow saucer; crates; teal railings along z −45.
-- *What we have that doesn't belong:* the brick great hall, its garden and the school group.
-- **3 biggest:** (1) cut or move the hall; (2) pave the quays and add the saucer; (3) move the school group to the crater.
+- *Positions:* our pool follows the basin (good). The hall stands on the boat. The dormitory wall (our old School face, 8.5–10 m) stands on the cargo crane. The school garden and pupils stand on the saucer plaza.
+- *What the original has that we lack:* cobbled quays all round the basin, with a flat grey concrete apron to the west; the boat; the teal cargo crane (8.6 m) among the containers; the yellow saucer; crates; teal railings along z −45.
+- *What we have that doesn't belong:* the brick great hall, the dormitory wall, the garden and the school group.
+- **3 biggest:** (1) cut or move the hall and the wall; (2) pave the quays, and add the boat, the crane and the saucer; (3) move the school group to the crater.
 
 **Cemetery crater and the School mask (S61)**
-- *Positions:* the mask is right (4, 1). The S28 door is 17 m off, in an extra tower. The red trees are 7 m west.
+- *Positions:* the mask (4, 1) and its School door (4.1, −0.2) are right. Our crew bunkhouse tower stands in the crater, where the original has no building. The red trees are 7 m west.
 - *What the original has that we lack:* the door in the mask; 4 horned statues; rubble pillars with mossy rocks; mossy walls; 4 thin dead red trees; a lantern; two stone tubs in front of the mask.
-- *What we have that doesn't belong:* the S28 brick tower; two SCHOOL OF MAGIC signs at the graves wall; chunky red blob trees.
-- **3 biggest:** (1) put the door in the mask and cut the tower; (2) add the statues and pillars; (3) re-site the trees and signs.
+- *What we have that doesn't belong:* the bunkhouse tower; two SCHOOL OF MAGIC signs at the graves wall; chunky red blob trees.
+- **3 biggest:** (1) re-site or cut the bunkhouse tower; (2) add the statues and pillars; (3) re-site the trees and signs.
 - The second graves group (16–18, −14) is at the original's spot: keep it, and add its two red trees.
 
-**Bald Mountain crater (S71)**, formerly "landing pad and Esmer base"
-- *Positions:* right. The painted X is at (−13, −80).
+**Bald Mountain mesa (S71)**, formerly "landing pad and Esmer base"
+- *Positions:* right. In the original it is a flat round mesa ≈ 18–20 m across, with its top at 9.5 m and a painted orange X: it reads as a landing pad. Ours is at (−12.6, −79.9), with its top ≈ 10.5 m.
 - Our Esmer base on top is a twelve-years addition; keep it.
 - **3 biggest:** none of them positions. Bù's monks dunya and tobi on the crater top read fine.
 
@@ -216,10 +241,10 @@ Each district names the LBA2 scene section. The "shape/palette" notes come after
 - The camp sits in the original's barbed-wire zone; a few of its posts and coils could stay around it.
 - **3 biggest:** (1) keep both compact; (2) move Ilka's gear into the camp; (3) the tents float 17 cm.
 
-**Lighthouses and the L-pier (S59/S60)**, formerly "standing figures"
-- *Positions:* both towers are right (0.1 m). The pier that joins them is missing, and they stand on sand knolls across a water channel.
+**Lighthouses and the L-breakwater (S59/S60)**, formerly "standing figures"
+- *Positions:* both towers are right (0.1 m). In the original, the green/white one stands on the tip of a dark rock breakwater and the red/white one on the harbour's south-west quay corner, with red cones along the quay. Ours stand on two sand knolls across a water channel.
 - Twinsen wades to reach them: picture `x-figure-knoll`.
-- **3 biggest:** (1) the L-pier; (2) reshape them as striped lighthouses (green/white and red/white, teal cap); (3) the beach and channel as in the original.
+- **3 biggest:** (1) the breakwater and the quay corner; (2) reshape them as striped lighthouses (green/white and red/white, teal cap); (3) the beach and channel as in the original.
 
 **Hacienda (S72)**
 - *Positions:* right. The original also has the telescope on the roof (y 5.4) and a door zone there, so the wise man on the roof is right.
@@ -239,7 +264,7 @@ The original's actor positions for the exterior scenes are not in the study yet 
   - Tarra (house 2, no counterpart);
   - oni (the great hall);
   - the school master and 3 pupils (harbour plaza: they belong to the crater and the mask);
-  - Doran (the wooden pier: he moves to the L-pier);
+  - Doran (the wooden pier: he moves to the breakwater and harbour);
   - pl_cafe, pl_trader and pl_fitter (the café, 15 m off).
 - **Fine:**
   - Hesk and Tamu at the yacht;
@@ -258,7 +283,7 @@ The original's actor positions for the exterior scenes are not in the study yet 
   - the park's interior (sand where the original has grass beds);
   - the east half of the island;
   - the dunes between the camp and the post.
-- **Flat walls:** the S28 tower's front; the grey brick house boxes (one tile repeated, with no cornice band or trim).
+- **Flat walls:** the bunkhouse tower's front; the grey brick house boxes (one tile repeated, with no cornice band or trim).
 - **Path ends:** the brown tracks end in open sand at the camp, at the gateway, and at the post's east side.
 - **Placeholder looks:**
   - the "standing figures" (dome-cap columns where lighthouses belong);
@@ -271,16 +296,41 @@ The original's actor positions for the exterior scenes are not in the study yet 
   - two SCHOOL OF MAGIC signs at a graveyard;
   - a TRACK TO THE DIG sign on the racetrack gantry;
   - Hesk's lone red flags.
-- **Quest places that look like boxes:** the S28 tower (a dark brick block); the research post cabins (teal boxes; acceptable as the Project's look).
+- **Quest places that look like boxes:** the bunkhouse tower (a dark brick block); the research post cabins (teal boxes; acceptable as the Project's look).
 
-## 6. Proposed rebuild list (positions first, largest position error first)
+## 6. Open decisions (the owner is answering; not decided here)
+
+1. **The racetrack under our dig.** The original's S-shaped track, gantry and arch fill x 20…75, z 25…75. Our dig (+1.7 m flat, cutting the plateau), the temple's ridge front and the condenser ruins stand on it.
+   - *Restore the track:* the dig moves somewhere else (east beaches or the open sand north of the post). The gantry stays at our gateway spot. The ridge front is the temple agent's.
+   - *Keep the dig on the track:* the district stays ours. The racetrack is then the island's largest missing original place.
+2. **The School's door in the great mask.** Ours already sits at the original's door zone (4.1, −0.2), in a mask at the original's spot. The open points are around it:
+   - the crew bunkhouse tower in the crater (interior id "s28"), which the original lacks;
+   - the dormitory wall at the harbour (our old School face, now on the crane's spot);
+   - the school group on the harbour plaza.
+   - *Original-faithful:* the crater holds only graves, statues, pillars and gates. The pupils stand at the mask. The bunkhouse moves out or goes.
+   - *Keep:* the crater keeps a building the original doesn't have.
+3. **Our extra places: the Hacienda, the research post, Ilka's camp, the corral.**
+   - The Hacienda is in the original (S72) at the same spot: doors within 0.1 m, houses within 1 m. Only its content differs (horned pillars where lamps stand; mauve walls with teal coping).
+   - The research post (open sand in the original, its pad 1.3 m low), Ilka's camp (in the original's barbed-wire zone, its flat 2.0 m high) and the corral (the park's cross fences across the gate-well-door axis; the original has only a small walled square round the well) have no counterpart.
+   - *Keep them as story pieces:* make them compact, on the original's ground, off the original's paths and axes.
+   - *Cut or fold them in:* the island gets closer to identical, but chapter 4's story places need new homes.
+4. **The missing originals:** the lighthouses (wrong form, no breakwater), the boat, the crane, the balustrades. Also the racetrack, the saucer, the horned statues, the billboard and a lamp.
+   - *Add them all (our own models):* this is the largest step toward identical.
+   - *Add only the landmarks:* lighthouses, breakwater, boat, crane, balustrades now; the small things later.
+5. **Precision: 1–2 m or district level.**
+   - *1–2 m:* every building, door, landmark and path on the study's coordinates, and the ground back to the original's heights (offsets above). This means rebuilding Kesh, the harbour and the oasis on their spots: the XL/L items below.
+   - *District level:* each district in the right place and shape (Kesh on its block, the pool on the south shore, the harbour as a harbour), with free positions inside. About half the work, but the owner would still see things "not where they were".
+
+The rebuild list below assumes the most faithful answer to each. It changes with the owner's answers.
+
+## 7. Proposed rebuild list (positions first, largest position error first)
 
 Sizes: S ≈ half a day, M ≈ 1–2 days, L ≈ 3–5 days, XL ≈ a week or more.
 
 1. **Kesh town onto its block** (XL).
    - Shift the town ≈ 20 m south to x −70…−35, z −45…+8, with a wall and paving.
    - Put the five houses on the original's door spots (S35, S36, S38 with the gold dome, S39, S40) and re-site houses 1–3.
-   - Lower the ground 3 m.
+   - Bring the ground back to the original: Kesh plain −1.5 m, west −4.6 m, north −1.6 m, pier road −2.4 m; paving at 1.9 m, the Baldino terrace at 3.8 m.
    - The fountain goes on the plaza (−49, −28); the café terrace to the keyhole house (−65.5, −4).
    - The glider field leaves the block.
 2. **Oasis pool to the south shore** (L).
@@ -289,14 +339,15 @@ Sizes: S ≈ half a day, M ≈ 1–2 days, L ≈ 3–5 days, XL ≈ a week or mo
    - Add the S-track (x 20…75, z 25…75) and the gantry.
    - Re-site the dig and the condenser ruins off it (where the story allows).
    - The ridge door is the temple agent's call.
-4. **Stone L-pier and the lighthouses** (M).
-   - Build the pier from the beach to (−117.8, −31.9), with the red tower at (−83.3, −31.9). Remove the wooden pier at z 4.
+4. **L-breakwater and the lighthouses** (M).
+   - Build the dark rock breakwater from the beach out to x ≈ −130 and north to the tower at (−117.8, −31.9), with the red tower on the harbour quay corner at (−83.3, −31.9). Remove the wooden pier at z 4.
    - Make the channel and the knolls as in the original. Doran and the boat move.
 5. **Ferry harbour** (M).
-   - Remove the great hall from the boat's spot; quays round the basin; the boat; the saucer at (−47.8, −76.9).
+   - Remove the great hall from the boat's spot and the dormitory wall from the crane's spot.
+   - Add quays round the basin, the boat, the crane and the saucer at (−47.8, −76.9).
    - Move the school group to the crater.
 6. **Cemetery crater and the School** (M).
-   - The S28 door goes in the mask; cut the tower.
+   - The School door is already in the mask; re-site or cut the bunkhouse tower.
    - Add the 4 horned statues, 4 rubble pillars and mossy walls; move the dead red trees ~7 m east and add 2.
    - One sign at the mask.
 7. **Paths** (M). Lay the pale winding paths as the original and remove the straight brown tracks.
