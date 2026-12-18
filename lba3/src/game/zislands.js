@@ -61,6 +61,7 @@ import { DENSE512, SIGN_GAP } from './dense512.js';   // (DENSE-512: the landing
 import { KNARTAS_NEW, KNARTAS_PAL, francoHut, zeppelinMast, HUT_WALLS, HUT_DOMES } from './franco.js';
 import { CLUTTER613 } from './clutter613.js';
 import { move169, stairs169 } from './build169.js';   // (BUILD-169: buildings that stand in a logical way; ?build169=old)
+import { STAIR1812, stair1812 } from './stair1812.js';   // (STAIR-1812: a door's flight drawn as one built stair; ?stair1812=old)
 import { WEDGE612 } from './wedge612.js';   // (WEDGE-612: no lamp in a gap narrower than him)
 import { ZPOLISH } from './zpolish.js';   // (WORLD-POLISH 12.12, Zeelich: ?zpolish=old)
 import { W167 } from './world167.js';   // (WORLD-167z: the isles in order against the original's layout; ?world167=old)
@@ -2037,6 +2038,7 @@ function buildIsland0(scene, physics, name, L, at) {
     let v1 = v0; while (v1 < v0 + 6 && !(g0(v1) < y0 - 0.4 && Math.abs(g0(v1 + 0.4) - g0(v1)) < 0.06)) v1 += 0.1;
     const yt = y0 + 0.06, yf = g0(v1), n = Math.ceil((yt - yf) / 0.24), rise = (yt - yf) / n, run = 0.26;
     if (yt - yf < 0.5) return;
+    const S1812 = STAIR1812 ? [] : null;   // (STAIR-1812: the pieces, drawn as one stair after the colliders; ?stair1812=old the bricks)
     // (the steps begin where the ground across their width has fallen under the first one's tread: the terrain at the brink
     // stood over it, a slope he could not walk up onto the landing)
     { const hiG = (v) => { let m = -Infinity; for (let u = Math.min(u0, loTop); u <= u1 + 1e-6; u += 0.2) m = Math.max(m, gy(...at(v, u))); return m; }; while (v0 < v1 && hiG(v0) > yt - rise - 0.03) v0 += 0.05; }
@@ -2045,20 +2047,21 @@ function buildIsland0(scene, physics, name, L, at) {
       const ul = vb <= topTo + 1e-6 ? loTop : u0, ua = ul + (k % 2) * 0.006, w = u1 - (k % 2) * 0.006 - ua;   // (alternate sides 6 mm in: no shared planes)
       let gl = Infinity; for (let v = va; v <= vb + 1e-6; v += 0.13) gl = Math.min(gl, low(v, ua, ua + w));
       const bot = Math.min(gl, top) - 0.3, d = vb - va + 0.02, [mx, mz] = at((va + vb + 0.02) / 2, ua + w / 2);
-      B.add(bbox(tx ? d : w, top - bot, tx ? w : d, 0.02, 1.8), stoneM, mx, (top + bot) / 2, mz);
+      if (S1812) S1812.push({ k, va, vb, top, bot, ul, ur: u1 }); else B.add(bbox(tx ? d : w, top - bot, tx ? w : d, 0.02, 1.8), stoneM, mx, (top + bot) / 2, mz);
       if (DOORSTAIR1712) vc = Math.max(vc, va - 0.12);
       const [cx, cz] = at((vc + vb) / 2, (ul + u1) / 2), cl = vb - vc, cw = u1 - ul;
       col({ type: 'box', x: cx, z: cz, hw: (tx ? cl : cw) / 2, hd: (tx ? cw : cl) / 2, top, stair: true });
       // (MOSQCHEEK-1712: the cheeks beside a step, 0.2 m thick outside its edges, 0.35 m over its tread)
       if (cheek && MOSQCHEEK1712 && k > 0) for (const uc of [ul - 0.1, u1 + 0.1]) {
         const ct = top + 0.35, [hx, hz] = at((va + vb + 0.02) / 2, uc);
-        B.add(bbox(tx ? d : 0.2, ct - bot, tx ? 0.2 : d, 0.02, 1.8), stoneM, hx, (ct + bot) / 2, hz);
+        if (!S1812) B.add(bbox(tx ? d : 0.2, ct - bot, tx ? 0.2 : d, 0.02, 1.8), stoneM, hx, (ct + bot) / 2, hz);
         col({ type: 'box', x: hx, z: hz, hw: (tx ? d : 0.2) / 2, hd: (tx ? 0.2 : d) / 2, top: ct, bottom: bot, block: true, noStand: true });
       }
     };
     // the landing (6 cm over the ground's apron: never coplanar with it), then the steps
     piece(0.1, v0, 0.1, yt, 0);
     for (let i = 1; i < n; i++) piece(v0 + (i - 1) * run, v0 + i * run, v0 - 0.1, yt - i * rise, i);
+    if (S1812) stair1812(B, { at, ground: (v, u) => gy(...at(v, u)), dir: [tx, tz], pieces: S1812, cheek: cheek && MOSQCHEEK1712, seed: Math.round(sx * 3 + sz * 7), origin: [ox, oz], island: name, stone: name === 'mosquibee' ? null : BARE[name]?.stone });   // (STAIR-1812)
   };
   // (WORLD-POLISH 3: the masonry over a gatehouse passage — Knartas's two gatehouses back to back over the causeway, S.gate
   //  G — fades while he walks the passage, and the camera passes through it meanwhile (passUnder: roomocc.js walkUnder);
@@ -2554,11 +2557,14 @@ function buildIsland0(scene, physics, name, L, at) {
     const tops = []; for (let i = 0; i < n; i++) { let t = ya + (i + 1) * rise; if (F.hug) { for (let v = i * run; v <= (i + 1) * run + 1e-6; v += run / 2) t = Math.max(t, high(ax + ux * v, az + uz * v) + 0.03); t = Math.max(t, tops[i - 1] ?? -Infinity); } tops.push(t); }
     //  (and where the bank rises faster than a step, the steps before it are raised: no riser over HUG_RISE)
     if (F.hug) for (let i = n - 2; i >= 0; i--) tops[i] = Math.max(tops[i], tops[i + 1] - HUG_RISE);
+    const S1812 = STAIR1812 ? [] : null;   // (STAIR-1812: the steps and cheeks drawn as one built stair after the colliders; ?stair1812=old the bricks)
     for (let i = 0; i < n; i++) {
       const v0 = i * run, v1 = (i + 1) * run, top = tops[i], mx = ax + ux * (v0 + v1) / 2, mz = az + uz * (v0 + v1) / 2;
       let gl = Infinity; for (let v = v0; v <= v1 + 1e-6; v += run / 2) gl = Math.min(gl, low(ax + ux * v, az + uz * v));
       const bot = Math.min(gl, top) - 0.3, ry = Math.atan2(ux, uz), nw = (i % 2) * 0.012;
-      if (top > gl - 0.05) { const m = new THREE.Mesh(bbox(F.w - nw, top - bot, run + 0.02, 0.02, 1.8), stoneM); m.position.set(mx, (top + bot) / 2, mz); m.rotation.y = ry; m.castShadow = m.receiveShadow = true; group.add(m); }
+      if (S1812) { let gc = gl; for (let v = v0; v <= v1 + 1e-6; v += run / 2) for (const sd of [-1, 1]) gc = Math.min(gc, gy(ax + ux * v + lx * sd * (hw + 0.15), az + uz * v + lz * sd * (hw + 0.15)));
+        S1812.push({ k: n - 1 - i, va: len - v1, vb: len - v0, top, bot: Math.min(gc, top) - 0.3, ul: -hw, ur: hw, skip: !(top > gl - 0.05) }); }
+      else if (top > gl - 0.05) { const m = new THREE.Mesh(bbox(F.w - nw, top - bot, run + 0.02, 0.02, 1.8), stoneM); m.position.set(mx, (top + bot) / 2, mz); m.rotation.y = ry; m.castShadow = m.receiveShadow = true; group.add(m); }
       const cv = (v0 + len) / 2, cl = len - v0;
       col({ type: 'box', x: ax + ux * cv, z: az + uz * cv, hw: Math.abs(ux) > 0.5 ? cl / 2 : hw, hd: Math.abs(ux) > 0.5 ? hw : cl / 2, top, stair: true });
     }
@@ -2567,9 +2573,13 @@ function buildIsland0(scene, physics, name, L, at) {
     for (const sd of [-1, 1]) for (let i = 0; i < n; i += 2) {
       const v0 = i * run, v1 = Math.min(len, (i + 2) * run), vm = (v0 + v1) / 2, x = ax + ux * vm + lx * sd * (hw + 0.15), z = az + uz * vm + lz * sd * (hw + 0.15);
       const top = tops[Math.min(n, i + 2) - 1] + 0.6, bot = Math.min(i ? tops[i - 1] : ya, low(x, z)) - 0.3;
-      const m = new THREE.Mesh(bbox(0.3 - (i % 4 ? 0.012 : 0), top - bot, v1 - v0 + 0.02, 0.03, 1.5), stoneM); m.position.set(x, (top + bot) / 2, z); m.rotation.y = Math.atan2(ux, uz); m.castShadow = m.receiveShadow = true; group.add(m);
+      if (!S1812) { const m = new THREE.Mesh(bbox(0.3 - (i % 4 ? 0.012 : 0), top - bot, v1 - v0 + 0.02, 0.03, 1.5), stoneM); m.position.set(x, (top + bot) / 2, z); m.rotation.y = Math.atan2(ux, uz); m.castShadow = m.receiveShadow = true; group.add(m); }
       col({ type: 'box', x, z, hw: Math.abs(ux) > 0.5 ? (v1 - v0) / 2 : 0.15, hd: Math.abs(ux) > 0.5 ? 0.15 : (v1 - v0) / 2, top, noStand: true });
     }
+    // (STAIR-1812: from the head down, v out from b toward a; the coping at least the cheek colliders' tops: 0.6 m over
+    //  the higher step of each pair, so 0.6 m and a riser over the nosing line)
+    if (S1812) { let mr = 0; for (let i = 0; i < n; i++) mr = Math.max(mr, tops[i] - (i ? tops[i - 1] : ya));
+      stair1812(B, { at: (v, u) => [bx - ux * v + uz * u, bz - uz * v - ux * u], ground: (v, u) => gy(bx - ux * v + uz * u, bz - uz * v - ux * u), dir: [-ux, -uz], pieces: S1812, cheek: true, landing: false, cw: 0.3, cup: 0.6 + mr + 0.01, seed: Math.round(ax * 3 + az * 7), origin: [ox, oz], island: name, stone: name === 'mosquibee' ? null : BARE[name]?.stone }); }
   }
   // ISLES-BAR (S.hoists): a lift tower against a cliff between two walkable levels the planner keeps apart (Mosquibee's
   // meadow and its ledge): its cage rides up and down; story/isleslife.js offers the ride at its foot and at its head

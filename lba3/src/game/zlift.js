@@ -29,6 +29,7 @@
 //   liftClear(x, z, pad)   the scatter keeps off it (zeelich.js)
 import * as THREE from 'three';
 import { stepMat } from '../engine/textures.js';   // (P139a: ?fortstairs=calm)
+import { STAIR1812, stair1812 } from './stair1812.js';   // (STAIR-1812: the stair drawn as one built stair; ?stair1812=old)
 import { mergeStatic } from '../engine/merge.js';
 import { geo613, mat613 } from './props613.js';   // (PROPS-613: ORDER-132's flywheel; ?props132=old: the torus)
 import { touch } from './story/reach.js';
@@ -95,8 +96,15 @@ export function buildCisternRise({ group, col, W, updaters, Y0, mat }) {
   para(T.x0 + 2.3, T.z1, T.x1, T.z1);                             // south, from the stair's head on (a way in 1.9 m wide)
   para(T.x1, T.z0, T.x1, BAY.z0 - 0.15); para(T.x1, BAY.z1 + 0.15, T.x1, T.z1);   // east, either side of the bay
   // ---- the stair up the south face, from the bridge's side (12 steps of 0.3 m), an outer rail
+  // (STAIR-1812, the owner 18.12: "no textures of this kind in the whole game": each step a box and a cap, the stone's tile
+  //  squeezed onto every face of each, read as a heap of small slabs; now one built stair, its treads and risers in calm
+  //  stone with UVs in metres, the old outline (the caps' 3 cm overhang, the top one on over the head landing); the
+  //  colliders below unchanged. ?stair1812=old: the boxes)
+  const S1812 = STAIR1812 ? [] : null, xh = T.x0 - 0.02, uw = STAIR.w / 2 + 0.03;
   for (let i = 0; i < STAIR.n; i++) {
     const x = STAIR.x0 - (i + 0.5) * STAIR.tread, top = Y0 + (i + 1) * (T.h / STAIR.n);
+    if (S1812) S1812.push({ k: STAIR.n - 1 - i, va: i === STAIR.n - 1 ? 0 : STAIR.x0 - (i + 1) * STAIR.tread - xh, vb: STAIR.x0 - i * STAIR.tread - xh, top, bot: Y0 - 0.1, ul: -uw, ur: uw });
+    else {
     // (STAIRFLICKER-1712, the owner 17.12, Zeelich chapter 3: "the stairs' lines flicker": the step's block and its cap had one
     //  top, two textured faces in one plane fighting over each pixel as the camera moved. The block now stops 3 cm under the
     //  cap's top, inside the cap (6 cm deep, 2-3 cm wider each side). ?stairflicker1712=old: as before)
@@ -104,10 +112,12 @@ export function buildCisternRise({ group, col, W, updaters, Y0, mat }) {
     add(box(STAIR.tread, bt - Y0, STAIR.w), stepMat(stone), x, (Y0 + bt) / 2, STAIR.z0 + STAIR.w / 2);
     if (STAIRFLICKER1712 && i === STAIR.n - 1) { const xa = x + STAIR.tread / 2 + 0.02, xb = T.x0 - 0.02; add(box(xa - xb, 0.06, STAIR.w + 0.06), stepMat(stone), (xa + xb) / 2, top - 0.03, STAIR.z0 + STAIR.w / 2); }   // (and on over the head landing: one top there)
     else add(box(STAIR.tread + 0.04, 0.06, STAIR.w + 0.06), stepMat(stone), x, top - 0.03, STAIR.z0 + STAIR.w / 2);
+    }
     // (each step's brick runs on under the ones above it, to the stair's head: no seam between two steps to drop into;
     //  stair: the height under his feet decides, step by step, and the steps ahead never push him aside)
     { const xe = STAIR.x0 - i * STAIR.tread; col({ type: 'box', x: (xe + T.x0) / 2, z: STAIR.z0 + STAIR.w / 2 - 0.075, hw: (xe - T.x0) / 2, hd: STAIR.w / 2 + 0.075, rot: 0, top, stair: true }); }   // (0.15 m into the terrace's brick: no seam at the head either, physics.js groundInfo)
   }
+  if (S1812) stair1812({ add: (g, m, x, y, z) => add(g, m, x, y, z) }, { at: (v, u) => [xh + v, STAIR.z0 + STAIR.w / 2 + u], ground: () => Y0, dir: [1, 0], pieces: S1812, cheek: false, seed: 41, origin: [group.position.x, group.position.z], island: 'zeelich', stone: '#d6d2cc' });
   { // the head landing joins the terrace (its top step runs on to the west edge)
     const x0 = T.x0, x1 = stairTopX, lh = T.h - (STAIRFLICKER1712 ? 0.03 : 0); add(box(x1 - x0, lh, STAIR.w), stone, (x0 + x1) / 2, Y0 + lh / 2, STAIR.z0 + STAIR.w / 2);   // (STAIRFLICKER-1712: under the top step's cap)
     const len = STAIR.n * STAIR.tread, ang = Math.atan2(T.h, len);
