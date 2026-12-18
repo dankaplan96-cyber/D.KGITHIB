@@ -74,6 +74,7 @@ const BUBBLE613_OLD = typeof location !== 'undefined' && /[?&]bubble613=old\b/.t
 const LOADROOF_OLD = typeof location !== 'undefined' && /[?&]loadroof=old\b/.test(location.search);
 import { lerp, angleDiff, dampAngle } from './engine/math.js';
 import { buildWorldSteps, POI, QUAY, rocksOutOfMasonry } from './game/world.js';
+import { retile } from './engine/tex1712.js';   // (TEX-1712: the squashed textures; ?tex1712=old: as before)
 import { streetDist } from './game/town.js';
 import { buildWizardTent } from './game/wizards.js';
 import { buildLba1Door } from './game/lba1places.js';
@@ -584,6 +585,8 @@ class Game {
       timed('sewers', () => buildSewerHatch(S, P, this.world));   // (WA-14, DOORS-LBA2: the lower town's and the terrace's hatches)
       timed('rocks', () => rocksOutOfMasonry(this.world));   // (P121: no cliff rock left standing in the masonry built above)
       timed('bank512', () => bankMasonry(S, { area: 'citadel', batch: this.world.root }));   // (BANK-512: the grid's steep banks in front of a wall face drawn as that wall's masonry: engine/bank512.js)
+      // (TEX-1712: Citadel's textured faces at their textures' usual scale both ways, before its first draw: engine/tex1712.js)
+      timed('tex1712', () => { for (const c of S.children) if (c === this.world.root || ['wizards', 'lba1', 'sewers'].includes(c.userData.src)) retile(c, 'citadel'); });
       bar.measured(BUILD_REF.town, performance.now() - t0);
     }
     L.citadel = Math.round(performance.now() - tm);
@@ -652,6 +655,7 @@ class Game {
       this.fillsMs = Math.round(performance.now() - t); this._fillC0 = P.colliders.length; }
     this.regions = new Regions(S, P, (gid, rooms, why) => this.regionBuilt(gid, rooms, why));
     this.regions.afterBuilt = (gid, rooms) => this.regionReady(gid, rooms);
+    this.regions.citadelRoot = this.world.root;   // (TEX-1712: what an area's builder puts on Citadel: regions.js finish)
     this.regions.paint = nextPaint;   // (TITLE-LOAD: an area built in steps paints between them: regions.js buildAsync)
     this.regions.speed = Math.min(30, Math.max(0.2, L.citadel / CITADEL_REF));
     this.rooms = this.regions.rooms;
@@ -819,6 +823,9 @@ class Game {
     timed('actors', () => this.regions.peek(() => this.spawnActors()));
     this.regionNature142 = timed('regionnature142', () => this.regions.peek(() => buildRegionNature142(this.regions.rooms_, P, this.npcs)));   // (NATURE-142: the path rocks, snow rocks, driftwood and shells, off the cast's walks: after the cast; ?nature142=old)
     this.toys613 = new Toys613(this); timed('toys613', () => this.regions.peek(() => this.toys613.build(this.regions.rooms_, true)));   // (MAGIC-2: last, so nothing else moves for them)
+    // (TEX-1712: what the story, the cast's props, the dressing and the toys just put in Citadel and the areas built so far,
+    //  before anything is drawn: only what no pass has seen, at each area's scales: engine/tex1712.js)
+    timed('tex1712b', () => { retile(this.world.root, 'citadel', { fresh: true }); for (const [id, R] of Object.entries(this.regions.rooms_)) if (R?.group) retile(R.group, id, { fresh: true }); });
     // (PERF-2: actors of other areas are left out of the render; engine/drawcull.js)
     this.farCull = new FarCull(() => [this.npcs, this.enemies], this.camera, this.scene.fog);
     // (PERF-CPU: people out of the view are posed at a lower rate; never in dialogue, a story scene or a door's fade)
@@ -1696,6 +1703,9 @@ class Game {
       this.room = R;
       this.resetFaces();   // (FACE-1: a scene change: faces neutral, gazes let go)
       this.regions.activate(id);
+      // (TEX-1712: on the first entry, what the story put in the room since it was built, at the room's scales; before
+      //  its first draw: engine/tex1712.js)
+      if (!R.tex1712) R.tex1712 = retile(R.group, id, { fresh: true }) || true;
       R.group.visible = true;
       R.resetCut?.();   // (CUT-RESTORE: a room's cut-away, a porch's fade, start from where he lands: lba1room.js, zeelich.js)
       R.lights.forEach((l) => { l.intensity = l.userData.base; });
@@ -1751,6 +1761,7 @@ class Game {
       const R = this.room;
       this.regions.activate(null);
       if (R) { R.group.visible = false; R.lights.forEach((l) => { l.intensity = 0; }); }
+      retile(this.world.root, 'citadel', { fresh: true });   // (TEX-1712: what the story put on Citadel meanwhile, not drawn yet)
       this.room = null;
       this.resetFaces();   // (FACE-1: a scene change)
       this.world.root.visible = true;
