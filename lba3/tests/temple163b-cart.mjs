@@ -1,6 +1,7 @@
 // TEMPLE-163 phase 2, "The Broken Cart" (ORDER-163b; story/temple163b.js, temple163b.js). Short, played by the keys (the
 // player harness walks him and presses E; each part starts from a save, nothing teleported after the load):
-//   1  chapter 4, the tour cart round the miss loop: at the split stop he remarks on the siding (t163_bcSeen)
+//   1  chapter 4, the tour cart round the miss loop, then the ball at the plate and on to the far platform: off the cart
+//      he remarks on the siding he passed (t163_bcSeen); nothing said at the split stop, where he aims
 //   2  in the siding's pocket: E rights the service cart onto the hoist's platform (t163_bcUp); it stays down below
 //   3  the upper hall: the hoist's brake (E, a lever, not a ball): the winch brings the cart up (t163_bcStop, at 'up')
 //   4  E on the platform: down to the station's pocket; E: back up; the cord at the far end calls it
@@ -37,12 +38,16 @@ await boot('base-07.save.json');
 let r = await into('butemple', [11.5, 16.4], RODE);
 check('1 a chapter 4 save at the station, the cart at the stop: loads there', r.room === 'butemple' && r.chapter === 'dig', r);
 r = await ev(() => { const G = game, t = G.story.t163, c = t.cart; P.use(c.wx, c.wz, { kind: 't163' });
-  let line = '', loop = false;
-  for (let i = 0; i < 60 * 30 && !G.flags.t163_bcSeen; i++) { G.step(1 / 60); if (t.cart.route === 'loop') loop = true; if (G.state === 'dialog' && !G.flags.t163_bcSeen) P.settle(); }
+  let line = '', loop = false, quiet = null;
+  for (let i = 0; i < 60 * 30 && !t.ride?.wait; i++) { G.step(1 / 60); if (t.cart.route === 'loop') loop = true; if (G.state === 'dialog') P.settle(); }
+  for (let i = 0; i < 30; i++) G.step(1 / 60); quiet = G.state === 'play';
+  const said = [], H = G.hud, o = H.say; H.say = function (n, lines, ...a) { for (const x of [].concat(lines)) said.push(String(x).replace(/<[^>]+>/g, '').slice(0, 90)); return o.call(this, n, lines, ...a); };
+  P.tap('KeyF', 0.05);
+  for (let i = 0; i < 60 * 60 && !G.flags.t163_bcSeen; i++) { G.step(1 / 60); if (G.state === 'dialog' && !G.flags.t163_bcSeen) P.settle(); }
   for (let k = 0; k < 90; k++) G.step(1 / 60);
-  { const d = document.getElementById('dialog'); line = G.state === 'dialog' ? (d?.innerText || '').replace(/\s+/g, ' ').slice(0, 80) : 'state:' + G.state; }
-  P.settle(); return { loop, seen: !!G.flags.t163_bcSeen, wait: !!t.ride?.wait, line }; });
-check('1 in, no ball: round the miss loop; at the split stop he remarks on the siding and the cart on its side', r.loop && r.seen && r.wait && /siding/i.test(r.line), r);
+  H.say = o; line = said.find((x) => /siding/i.test(x)) || said.join(' | ');
+  P.settle(); return { loop, quiet, seen: !!G.flags.t163_bcSeen, off: !t.ride, line }; });
+check('1 round the miss loop (nothing said at the split stop); on to the far platform: off the cart he remarks on the siding', r.loop && r.quiet && r.seen && r.off && /siding/i.test(r.line), r);
 await ev(() => { P.tap('Space', 0.1); for (let i = 0; i < 60; i++) game.step(1 / 60); P.settle(); });
 // ---------------------------------------------------------------- 2 the cart righted in the pocket
 r = await into('butemple', [26.5, 12.8], { ...RODE, t163_bcSeen: true });

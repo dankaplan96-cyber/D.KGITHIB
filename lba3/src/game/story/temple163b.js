@@ -150,13 +150,14 @@ export class Side163 extends ChapterBase {
       if (Math.random() < dt * 3) g.audio.play('winch');
       if (H.t >= HOIST.up) { this.haul = null; f.t163_bcAt = H.to; this.apply(); H.then?.(); }
     }
-    // the siding seen from the miss loop: a line when the cart waits at the split stop
+    // the siding seen from the miss loop: a line once he is off the cart (not at the split stop, where he aims at the
+    // plate: a line there would take the throw's key)
     const r = this.t.ride, c = this.t.cart;
     if (r && c?.route === 'loop' && !f.t163_bcSeen && !f.t163_bcUp && this.D) {
       const w = this.D.world(P163B.sid[1]);
       if (Math.hypot(c.wx - w.x, c.wz - w.z) < 3.5) this._seen = true;
     }
-    if (this._seen && r?.wait && g.state === 'play' && !g.trans) { this._seen = false; f.t163_bcSeen = true; this.chain([['hero', 't163b_tw_bc_seen']], () => g.save(false)); }
+    if (this._seen && !r && g.state === 'play' && !g.trans) { this._seen = false; f.t163_bcSeen = true; this.chain([['hero', 't163b_tw_bc_seen']], () => g.save(false)); }
   }
   // room: the end he sees it at; to: where the platform ends ('up' or 'down'); h0 → h1: its height there
   startHaul(room, to, h0, h1, cart, then) {
@@ -501,7 +502,7 @@ export class Side163 extends ChapterBase {
   }
 
   // ================================================================ The Missing Explorer
-  missing() { const f = this.f; return this.on && !!f.c5_planned && !f.t163_ex; }
+  missing() { const f = this.f; return this.on && !!f.c5_planned && !f.t163_ex && this.t.past(); }   // (past the dig: a save rewound to chapter 4 keeps her above)
   veraPlace() {
     const C = this.C, f = this.f;
     if (this.missing()) { const p = C?.vera || cellWorld('bu_cata', 26.8, 3.0); return { x: p.x, z: p.z, a: Math.PI * 0.9, anim: null, track: null }; }
