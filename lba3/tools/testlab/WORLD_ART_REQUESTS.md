@@ -8507,3 +8507,13 @@ DESERT-1812 b is placed in the game, on by default. `?desert1812=old` gives the 
 - Old saves inside the new stone load on the forecourt or the terrace.
 - Against LBA2: the gate and the door line match the original. Our well is 2.9 m off and the kiosk 7.5 m off; neither is moved here.
 - Tests and pictures: see `docs/lba-maturity/DESERT-1812-TEMPLE.md` ("Placed") and `captures/desert-1812/temple/`.
+
+## 18.12 DESERT-1812 D0: district split and anchors
+
+D0 of `docs/lba-maturity/DESERT-1812-AUDIT.md` section 8, on `local/desert-1812-d0` (on top of the temple placement and the cloud's `ccr-c1c2c4b9-dep6ed`). No visible change. Nothing is pushed.
+
+- New files, plain data, one per district (`src/game/desert1812/`): `oasis.js` (D1), `kesh.js` and `glider.js` (D2), `extras.js` (D3: the post and its pieces, the camp, the corral; the dig and the condenser hall as the crew's anchors), `crater.js` (D4: the School, the bunkhouse, the dormitory, the cemetery, Tali's court), `harbour.js` (D5: the pier, the ferry's point, the pool mask and plaza, the figures, the lighthouse, the jetty), `park.js` (D6), `paths.js` (D7: the tracks, the yacht's stop, ends and routes).
+- The old modules import them and re-export the same names (`desert.js`, `desertold.js`, `desertpolish1-4.js`, `keshlife.js`, `desert73.js`, `travel.js`), so no other reader changed.
+- Anchored: storylife.js's desert rounds (the cafe, bazaar, hatch and fountain people; the washerwoman; the School group and its basin and herb bed; Oni at the dormitory; the dig crew's post legs and yard to the post, their dig legs to the dig); R.npcSpots from their places; the Port Ludo pitch and Gleb's spot from the square; travel.js's ferry point from the dock and the glider's from its field; containers.js's yacht rings from the yacht's ends. New room anchors: `R.cafe`, `R.kesh.wash`, `R.schoolYard`, `R.dorm`, `R.netArrive` (story/network.js reads it for chapter 10's landing).
+- Proof: `tests/desert1812d0.mjs` dumps every desert mesh (world vertices), collider, ground point, door, room number, round point, travel point and quest marker in chapter 4, with and without `?desert1812=old`, and diffs against a dump taken on the parent commit: max delta 0 (at 1 um), every vertex hash equal.
+- Not anchored (left for the district that needs them): walkrounds.js's Kesh roster (Safi, Tamu, Bashir; the plan keeps them in the block), storylife.js KESH_LIFE (the pebbles and Safi's jars by the old pool, D1), teststand.js and desertdress.js (the stand, the post's dressing: D3), story/depth.js DRIFT, story/wave5.js and story/wave8.js (plain world numbers, not in section 9).

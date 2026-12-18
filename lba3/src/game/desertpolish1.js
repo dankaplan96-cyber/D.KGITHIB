@@ -40,6 +40,11 @@ export const SCHOOL_FOYER_AT = { x: 5660, z: 0 };
 export const SCHOOL_PRACTICE_AT = { x: 5720, z: 0 };
 
 import { DBRK } from './desertbreak.js';
+// (DESERT-1812 D0: the square, the fountain, the café, the bazaar and the arch are desert1812/kesh.js's; the cemetery,
+//  its steps and the path to the School desert1812/crater.js's; the names here as before)
+import { SQUARE, FOUNTAIN, CAFE, BAZAAR, ARCH } from './desert1812/kesh.js';
+import { CEMETERY, STEPS_AT, CEMETERY_PATH } from './desert1812/crater.js';
+export { SQUARE, FOUNTAIN, CAFE, BAZAAR, ARCH, CEMETERY };
 import * as THREE from 'three';
 import { tm, pm, ctex, cached, bbox, cyl, lathe, frame, rod } from './kit.js';
 import { smoothstep } from '../engine/math.js';
@@ -54,18 +59,15 @@ import { STAIR1812, stair1812 } from './stair1812.js';   // (STAIR-1812b: the ce
 // (keshlife.js BANK, x −74); the ferry's board (travel.js, (−76.6, 8.2)) on the street's other side. The café's counter
 // and its terrace, the bazaar's two stalls, the fountain between them. The old arch over the street just east of it,
 // where Kesh's plaza begins.
-export const SQUARE = { x0: -82.8, x1: -75.4, z0: -6.6, z1: 1.0, y: 5.0 };
-export const FOUNTAIN = { x: -78.6, z: -1.3, r: 1.3 };
-export const CAFE = { x0: -82.6, x1: -78.9, z0: -6.4, z1: -3.6 };   // the house; its counter along z1, open to the square
-export const BAZAAR = { x0: -78.5, x1: -75.5, z0: -6.4, z1: -4.0 };   // two stalls facing south
-export const ARCH = { x: -74.5, z0: 0.0, z1: 7.2 };
+// (SQUARE, FOUNTAIN, CAFE (the house; its counter along z1, open to the square), BAZAAR (two stalls facing south),
+//  ARCH: desert1812/kesh.js)
 // the old cemetery on the School valley's floor, where the way down from the north track comes in (the valley's floor
 // lies at 0.3–0.9 m; the plateau with the track at 4.5–5.3 m): a flight of worn steps down from the plateau's edge to its
 // west gate, the graves inside a low wall, a gate on its east side and a flagged path on along the rocks to the School's
 // face (desertold.js SCHOOL_DOOR (4.1, −0.2))
-export const CEMETERY = { x0: -9.4, x1: -3.0, z0: -19.9, z1: -12.9, y: 0.45 };   // (south of it the School's old signpost, (−7.2, −21.0))
-export const STEPS = { x0: -15.4, x1: -9.4, z: -16.4, w: 1.9, top: DP1FIX ? 4.95 : 4.85, n: 11 };
-const PATH = [[-3.0, -15.2], [-2.0, -11.0], [0.8, -8.0], [2.4, -5.0], [3.6, -2.6]];
+// (CEMETERY: desert1812/crater.js; south of it the School's old signpost, (−7.2, −21.0))
+export const STEPS = { ...STEPS_AT, top: DP1FIX ? 4.95 : 4.85 };
+const PATH = CEMETERY_PATH;
 // (DP1-BREAK: the path's bed, one height per node: the cemetery's floor, the valley floor, over the hump's foot, down to
 //  the School's sill (desert.js schoolSill, 0.3); held within BED_R m of the path, blended back to the ground over BED_R
 //  more)

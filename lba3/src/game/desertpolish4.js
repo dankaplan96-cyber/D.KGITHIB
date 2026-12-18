@@ -17,6 +17,11 @@ import * as THREE from 'three';
 import { tm, pm, cached, bbox, cyl, rod } from './kit.js';
 import { smoothstep } from '../engine/math.js';
 import { BALDINO } from './desert73.js';
+// (DESERT-1812 D0: the square, the street, the kerb, the hatch and the washing line are desert1812/kesh.js's; the second
+//  graves and the cemetery's apron desert1812/crater.js's; the names here as before)
+import { SQUARE as SQUARE1, STREET, KERB, HATCH, WASH } from './desert1812/kesh.js';
+import { GRAVES2, CEMETERY_DUNE } from './desert1812/crater.js';
+export { KERB, HATCH, GRAVES2, WASH };
 import './text/desertpolish4.js';
 
 // (on only over DESERT-POLISH-1 and its breaker's pass, as desertpolish1.js's own copy: the square, the arch and the café
@@ -26,15 +31,13 @@ export const DP4 = (() => { try { const q = new URLSearchParams(globalThis.locat
 // ------------------------------------------------------------------ places (desert.js's local frame, metres)
 // the harbour square (desertpolish1.js SQUARE) and the quay street from the pier to the arch (desert.js keshPave's
 // street: (−94, 4) → (−58, 3)), the arch at x −74.5 (desertpolish1.js ARCH, its posts at z 0 and 7.2)
-const SQUARE = { x0: -82.8, x1: -75.4, z0: -6.6, z1: 1.0 };
-const STREET = { ax: -94, az: 4, bx: -58, bz: 3 };
-export const KERB = { x: -74.5, z0: 0.4, z1: 6.8 };   // (under the arch, between its posts)
-export const HATCH = { x: -80.7, z: 0.1 };   // (the fountain (−78.6, −1.3) r 1.3; the café's table (−81.65, −2.25))
+const SQUARE = SQUARE1;
+// (KERB: under the arch, between its posts. HATCH: by the fountain (−78.6, −1.3) r 1.3; the café's table (−81.65, −2.25))
 // the second group of graves: the original's bodies 59/60 east of the School's door (DESERT-ANCHORS.he.md), on the valley
 // floor between the rocks
-export const GRAVES2 = { x: 17.2, z: -13.0 };   // (the right rock mass's foot at x ~14: the ring clear of it)
+// (GRAVES2: the right rock mass's foot at x ~14, the ring clear of it)
 // the washing line by Old Hanna's lodging (desert.js HOUSES[4], (−54, −18), turned 0.5)
-export const WASH = { ax: -60.4, az: -20.6, bx: -60.4, bz: -16.4 };   // (west of its west corner (−57.5, −18.75), on open sand)
+// (WASH: west of its west corner (−57.5, −18.75), on open sand)
 
 const segT = (x, z, S) => { const dx = S.bx - S.ax, dz = S.bz - S.az; return Math.max(0, Math.min(1, ((x - S.ax) * dx + (z - S.az) * dz) / (dx * dx + dz * dz))); };
 // the warm old paving's weight (0..1): the square, and the quay street west of the arch's kerb (desert.js colorFn)
@@ -54,7 +57,7 @@ export function dp4Warm(x, z) {
 // a sand cliff over the wall (probed 13.12). Lowered only, never raised: the sand held under a slope of 0.5 from the
 // apron's edge over x −10.0…−2.4, steeper (1.2) off its ends so the steps' plateau west of x −10 keeps its height, and
 // faded out between 5 and 7 m north, where the cap stands above the dune anyway (no edge where it ends)
-const APRON = { x0: -10.0, x1: -2.4, z1: -12.3, y: 0.45 };   // (y: the cemetery's level, desertpolish1.js CEMETERY.y)
+const APRON = CEMETERY_DUNE;   // (y: the cemetery's level, desertpolish1.js CEMETERY.y)
 export function dp4Height(x, z, h) {
   if (!DP4) return h;
   const dz = z - APRON.z1;

@@ -39,6 +39,7 @@ import * as EP from './props-esmer.js';
 import { Batch, tm, pm, bbox, cyl } from './kit.js';
 import { DESERT, coastDist, trackDist } from './desert.js';
 import { routeDist, keshClear } from './keshlife.js';
+import { YACHT_ENDS } from './desert1812/paths.js';   // (DESERT-1812 D0)
 import { zlClear } from './zeelife.js';
 import { flatKeep } from './citadel-layout.js';
 import { PLACE325, GOODS_REACH, wallNear, shutToWall, isFace } from './place325.js';
@@ -445,7 +446,7 @@ export function regionKeep(R) {
     for (const k of ['dock', 'rope', 'bore', 'yacht']) add(R[k], 4.5);
     add(R.pump, 6); add(R.oasis && { x: R.oasis.x, z: R.oasis.z }, (R.oasis?.r || 7) + 3);
     add(R.ruins?.door, 4); add(R.ruins?.stand, 3); add(R.dig?.gate, 4); add(R.dig?.keypad, 3); add(R.camp, 2.5);
-    for (const [ex, ez] of [[-8, -40], [44, 25]]) add({ x: o.x + ex, z: o.z + ez }, 4.5);   // (the yacht's other stops: desert.js ENDS)
+    for (const [ex, ez] of [YACHT_ENDS.camp, YACHT_ENDS.dig]) add({ x: o.x + ex, z: o.z + ez }, 4.5);   // (the yacht's other stops: desert.js ENDS, desert1812/paths.js)
     const P = R.post, D = R.dig;
     extra = (x, z) => {
       const lx = x - o.x, lz = z - o.z;

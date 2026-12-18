@@ -73,6 +73,14 @@ import { OW as OW354, oasisWater } from './oldwater.js';   // (OLD-WATER: the oa
 import { BU70, bu70Ground, bu70Clear, buildBu70Places } from './bu70.js';
 import { D1812, d1812Clear, d1812Ground } from './desert1812plan.js';   // (DESERT-1812 b: the Temple of Bù's way in at Temple-Park's head; ?desert1812=old)
 import { buildDesert1812 } from './desert1812.js';   // (BU-70, ?bu70=new: the Temple of Bù's upper hall, the old landing pad)
+// (DESERT-1812 D0: each district's places in its own file, desert1812/*.js: the later district branches edit only theirs)
+import { DOCK, PIER_KEEP, NET_ARRIVE } from './desert1812/harbour.js';
+import { VILLAGE, KESH_KEEP, STALL, HOUSES, COOL_KEEP, BOARD_KEEP, STREET, KESH_SPOTS, CAFE_AT, WASH_AT } from './desert1812/kesh.js';
+import { OASIS, PUMP, PUMP_JAM, PIPE_J, GEAR_S, GEAR_Y, PUMP_TANK, OASIS_KEEP, PUMP_KEEP } from './desert1812/oasis.js';
+import { POST, POST_PARTS, CAMP, CAMP_Y, CAMP_KEEP, EXTRA_SPOTS, DIG, DIG_KEEP, RUINS, RUINS_Y, RUINS_KEEP } from './desert1812/extras.js';
+import { GLIDER, GLIDER_Y, GLIDER_KEEP } from './desert1812/glider.js';
+import { TRACKS, YACHT, YACHT_ENDS } from './desert1812/paths.js';
+import { VALLEY, SCHOOL_YARD, DORM } from './desert1812/crater.js';
 import { W167T, VENT167, hall167, hallDrift167, MASK167_ROCKS } from './world167t.js';   // (WORLD-167t: the condenser hall's door and vents, the saguaros' arms; ?world167=old)
 import { E202, esmerGround, esmerClear, esmerTrack, buildEsmerPlaces } from './esmer202.js';   // (ESMERBASE-202, the default, ?esmer202=old turns it off: the mesa's climb, the top, the base's two ways in)
 // (no scatter on BU-70's places, nor on ESMERBASE-202's: each filtered after the draws, so the rest keep their places)
@@ -91,13 +99,10 @@ const BASE = 5.0;
 const SEA_Y = -0.2;
 
 // ================================================================== layout (local coordinates)
-const DOCK = { x: -106, z: 4, deck: 2.0 };
+// (DESERT-1812 D0: DOCK is desert1812/harbour.js's)
 // (LAZY-REGIONS: where the ferry lands, known before the island is built: travel.js)
 export const DESERT_DOCK = { x: DESERT.x + DOCK.x - 2, z: DESERT.z + DOCK.z, a: Math.PI / 2 };
-const VILLAGE = { x: -50, z: 2, r: 19 };
-// the market stall (BALDINO-HOUSE: moved 5 m east from (−48, −2), Baldino's tall house stands on the plaza's north-west
-// corner now, desert73.js BALDINO; Brosk stands behind it, 1.4 m north of its middle)
-const STALL = { x: -43.1, z: -1.0 };
+// (DESERT-1812 D0: VILLAGE, STALL, HOUSES are desert1812/kesh.js's)
 // (STALL-1212 and AWNING-1212, the owner's play 12.12: below, at the stall)
 const STALL1212 = typeof location === 'undefined' || !/[?&]stall1212=old\b/.test(location.search);
 const AWNING1212 = typeof location === 'undefined' || !/[?&]awning1212=old\b/.test(location.search);
@@ -115,20 +120,11 @@ function baldinoOut(x, z) {
 function keshPave(x, z, m = 0) {   // (m: the paving grown by m metres, PATHS-140B: the shore's rock kept that far off it)
   const core = smoothstep(VILLAGE.r - 3 + m, VILLAGE.r - 7 + m, Math.hypot(x - VILLAGE.x, z - VILLAGE.z));
   let street = 0;
-  if (x > -94 - m && x < -54) { const ax = -94, az = 4, bx = -58, bz = 3, t = Math.max(0, Math.min(1, ((x - ax) * (bx - ax) + (z - az) * (bz - az)) / ((bx - ax) ** 2 + (bz - az) ** 2))); street = smoothstep(2.8 + m, 1.8 + m, Math.hypot(x - ax - t * (bx - ax), z - az - t * (bz - az))); }
+  if (x > STREET.ax - m && x < STREET.bx + 4) { const ax = STREET.ax, az = STREET.az, bx = STREET.bx, bz = STREET.bz, t = Math.max(0, Math.min(1, ((x - ax) * (bx - ax) + (z - az) * (bz - az)) / ((bx - ax) ** 2 + (bz - az) ** 2))); street = smoothstep(2.8 + m, 1.8 + m, Math.hypot(x - ax - t * (bx - ax), z - az - t * (bz - az))); }
   return Math.max(core, street);
 }
-const OASIS = { x: -40, z: -15, r: 7.5 };
-const PUMP = { x: -30, z: -7 };
-const PUMP_JAM = 1;   // the wind-pump's jammed gear: the middle one (ADV-2)
-const PIPE_J = { x: -32.2, z: -11.6 };   // the pipe's low joint, on walkable ground east of the oasis basin (ADV-2)
-const GEAR_S = 1.3, GEAR_Y = 1.7;   // the pump's gears: scale, and height on the tower
-const PUMP_TANK = { x: PUMP.x + 1.0, z: PUMP.z - 4.0 };   // the pump's water tank on stilts   // the pump's gears, larger than the first version's so a gust's shudder reads from the play camera
-const POST = { x0: 26, x1: 58, z0: -34, z1: -8, y: 1.6, gateZ: -21 };   // (WORLD-80 step 3: its pad a metre over the original's low ground; it stood on our old 5 m plain)
-const DIG = { x: 64, z: 28, r: 16 };
-const CAMP = { x: -10, z: -46 };
-const RUINS = { x: 12, z: 50 };
-const GLIDER = { x: -60, z: -36 };   // (travel.js DES.glider: the field on the beach terrace south-west of the village)
+// (DESERT-1812 D0: OASIS, PUMP and the pump's numbers are desert1812/oasis.js's; POST (its pad a metre over the
+//  original's low ground, WORLD-80 step 3), DIG, CAMP, RUINS desert1812/extras.js's; GLIDER desert1812/glider.js's)
 // (WORLD-80 step 3: the three invented mesas are gone — the original's ground stands there; the list stays so the
 //  rubble's random draws below fall as they did)
 const MESAS = [
@@ -138,24 +134,8 @@ const MESAS = [
   { x: -70, z: 52, rx: 13, rz: 9, h: 11, gone: true },
   { x: 92, z: 46, rx: 7, rz: 7, h: 9, gone: true },
 ];
-const TRACKS = [
-  [[-86, 4], [-70, 4], [-58, 3], [-40, 5], [-22, 7], [0, 9], [22, 6], [26, -21]],
-  [[0, 9], [18, 18], [42, 24], [50, 27]],
-  [[-22, 7], [-18, -20], [-12, -38]],
-  [[0, 9], [6, 30], [10, 44]],
-  // WORLD-80 step 3: from the plaza north past the oasis's rim, through the gap in the big house's garden wall, over
-  // the land bridge and along the pool's east rim to the School of Magic (desertold.js)
-  [[-46, -2], [-47, -26], [-45, -46], [-49, -58], [-49.5, -66.3], [-60, -67.3]],
-];
-// (KESH-ORIG, MAP-ORIG: LBA2's Kesh is grey stone (its textures; the "peach" of DESERT-ART 1 was the flat palette colour):
-//  `tint` is each house's own shade of grey stone now; the awnings and shutters keep their colours)
-const HOUSES = [
-  { x: -60, z: -8, w: 6.4, d: 5.2, h: 3.4, ry: 0.15, stair: 1, tint: '#dcd8d0', awning: '#c84a3a' },
-  { x: -64, z: 10, w: 5.4, d: 5.0, h: 3.0, ry: Math.PI / 2 + 0.1, tint: '#e4e0d8' },
-  { x: -50, z: 16, w: 7.2, d: 5.4, h: 3.8, ry: Math.PI, stair: -1, tint: '#d2cec6', awning: '#2f7a9a', tarra: true },
-  { x: -36, z: 15, w: 5.0, d: 4.6, h: 3.0, ry: Math.PI - 0.2, tint: '#e8e4dc' },
-  { x: -54, z: -18, w: 5.6, d: 4.8, h: 3.2, ry: 0.5, tint: '#d6d2c9', awning: '#e8b84a' },
-];
+// (DESERT-1812 D0: TRACKS are desert1812/paths.js's)
+// (DESERT-1812 D0: HOUSES are desert1812/kesh.js's)
 
 const rr = rng(4141);
 const angDiff = (a, b) => Math.abs(((a - b + Math.PI * 3) % (Math.PI * 2)) - Math.PI);
@@ -184,9 +164,9 @@ function origH(x, z) {
 // 5 m plain; the camp, the glider field and the condenser hall stand at the original's ground there. (The School of
 // Magic's mesa at (−70, 52) is gone: the School stands at the original's place, desertold.js.) The tracks and the
 // yacht's routes are no longer keeps: they follow the original's ground, smoothed (origGround).
-const CAMP_Y = 3.0, RUINS_Y = 1.6, GLIDER_Y = 1.8;
-const KEEP = [[-50, 2, 22, BASE], [-70, -6, 9, BASE], [-40, -15, 14, BASE], [-30, -7, 8, BASE], [64, 28, 24, BASE], [-10, -46, 12, CAMP_Y],
-  [12, 50, 12, RUINS_Y], [GLIDER.x, GLIDER.z, 11, GLIDER_Y], [-21.6, 15.2, 5, BASE], [-84, 4, 6, BASE]];
+// (DESERT-1812 D0: CAMP_Y, RUINS_Y, GLIDER_Y and each keep [x, z, r] are their district's, desert1812/*.js)
+const KEEP = [[...KESH_KEEP, BASE], [...COOL_KEEP, BASE], [...OASIS_KEEP, BASE], [...PUMP_KEEP, BASE], [...DIG_KEEP, BASE], [...CAMP_KEEP, CAMP_Y],
+  [...RUINS_KEEP, RUINS_Y], [...GLIDER_KEEP, GLIDER_Y], [...BOARD_KEEP, BASE], [...PIER_KEEP, BASE]];
 const RELIEF_GAP = 6;
 const postDist = (x, z) => Math.max(POST.x0 - 8 - x, x - POST.x1 - 8, POST.z0 - 8 - z, z - POST.z1 - 8);
 function keepDist(x, z) {   // metres outside the nearest keep (negative inside)
@@ -337,7 +317,7 @@ function origGround(x, z) {
 }
 
 // (DESERT-BREAK: the School valley's sand held under a walkable slope, groundGrid; desert-local metres)
-const VALLEY = { x0: -8.0, x1: 2.0, z0: -12.2, z1: -3.6, k: 1.05, soft: 1.5 };
+// (DESERT-1812 D0: VALLEY is desert1812/crater.js's)
 const schoolSill = { y: null, busy: false };   // (the School's sill level, worked out once: heightFn at its door zone)
 function heightFn(x, z) {
   // our places: the old plain with its dunes (long crests across the wind, from the west, with a cross ripple), flat
@@ -1521,7 +1501,7 @@ export function* buildDesertSteps(scene, physics) {
       gateParts.push({ leaf, s, c: col({ type: 'box', x: POST.x0, z: POST.gateZ + s * 1.0, hw: 0.08, hd: 1.0, top: postY + fH, noStand: true, seeThrough: true }) });
     }
     // cabins: teal prefab units with the project emblem
-    const cabins = [{ x: 34, z: -30, w: 7, d: 3.4, office: true }, { x: 50, z: -30, w: 6, d: 3.2 }, { x: 52, z: -13, w: 5, d: 3.2, ry: Math.PI }];
+    const cabins = POST_PARTS.cabins;   // (DESERT-1812 D0: the post's pieces from its fence's corner, desert1812/extras.js)
     for (const [ci, cb] of cabins.entries()) {
       // (WORLD-80: registered for tools/worldscore.mjs; the east cabin is named for the original's house at S10 / S127, 13 m off)
       fitAdd({ region: 'desert', name: 'post cabin ' + ci, x: ox + cb.x, z: oz + cb.z, ry: cb.ry || 0, oy: postY, w: cb.w, d: cb.d, base: 0.15, plinth: 0.2, floor: 0.15, steps: 0.6, openings: [{ side: 'front', kind: 'door', x0: cb.w / 2 - 1.4, x1: cb.w / 2 - 0.4, y0: 0.15, y1: 2.3 }] });
@@ -1540,11 +1520,11 @@ export function* buildDesertSteps(scene, physics) {
       gate: { ...W(POST.x0 - 0.8, POST.gateZ), isOpen: false, open() { this.isOpen = true; for (const p of gateParts) { p.leaf.position.z = POST.gateZ + p.s * 2.9; p.c.enabled = false; } }, close() { this.isOpen = false; for (const p of gateParts) { p.leaf.position.z = POST.gateZ + p.s * 1.0; p.c.enabled = true; } } },
       office: W(cabins[0].x + cabins[0].w / 2 - 0.9, cabins[0].z + cabins[0].d / 2 + 0.8),
       desk: W(cabins[0].x + cabins[0].w / 2 - 0.9, cabins[0].z + cabins[0].d / 2 + 0.8),
-      patrol: [[30, -12], [44, -12], [56, -20], [44, -24], [30, -24]].map(([x, z]) => [ox + x, oz + z]),
+      patrol: POST_PARTS.patrol.map(([x, z]) => [ox + x, oz + z]),
       cover,
     };
     // the test bore: a derrick over a capped well-head, pipes and a pressure tank (chapter 5's problem)
-    const bx = 42, bz = -18;
+    const bx = POST_PARTS.bore.x, bz = POST_PARTS.bore.z;
     const h = 11, b = 1.5;
     for (const [lx, lz] of [[-b, -b], [b, -b], [b, b], [-b, b]]) member(PB, [bx + lx, postY, bz + lz], [bx + lx * 0.2, postY + h, bz + lz * 0.2], 0.14, pm('#d8a030', 0.5, { metalness: 0.4 }));
     for (let k = 1; k < 5; k++) { const y = postY + k * 2.2, f = 1 - (k * 2.2) / h * 0.8; for (let i = 0; i < 4; i++) { const L = [[-b, -b], [b, -b], [b, b], [-b, b]]; const [ax, az] = L[i], [cx2, cz2] = L[(i + 1) % 4]; member(PB, [bx + ax * f, y, bz + az * f], [bx + cx2 * f, y, bz + cz2 * f], 0.08, pm('#d8a030', 0.5, { metalness: 0.4 })); } }
@@ -1567,15 +1547,16 @@ export function* buildDesertSteps(scene, physics) {
     PB.add(cyl(0.08, 0.08, 1.0, 8, 0), iron, bx - 0.6, postY + 1.15, bz + 0.2, 0, 0, Math.PI / 2);
     // crates, a generator, a floodlight mast
     const crateM = tm('planks', { color: '#c8a070' });
-    for (const [x, z, s] of [[30, -16, 1], [31.2, -16, 0.8], [30.5, -14.8, 0.9], [54, -26, 1], [54, -24.8, 1], [36, -10, 0.8]]) {
+    for (const [x, z, s] of POST_PARTS.crates) {
       PB.add(bbox(s, s, s, 0.04, 1), crateM, x, postY + s / 2, z);
       col({ type: 'box', x, z, hw: s / 2, hd: s / 2, top: postY + s });
       cover.push({ x: ox + x, z: oz + z, r: s * 0.7 });
     }
-    PB.add(bbox(2.0, 1.4, 1.2, 0.08, 1), pm('#c8a030', 0.5, { metalness: 0.3 }), 46, postY + 0.7, -29);
-    col({ type: 'box', x: 46, z: -29, hw: 1.0, hd: 0.6, top: postY + 1.4 });
-    PB.add(cyl(0.12, 0.16, 8, 8, 0), iron, 57, postY + 4, -9);
-    PB.add(bbox(1.1, 0.6, 0.4, 0.05, 1), pm('#fff4d0', 0.3, { emissive: '#ffe0a0', emissiveIntensity: 1.2 }), 56.6, postY + 8, -9.4, 0.4, 0.6, 0);
+    { const { gen: G, mast: M, lamp: L } = POST_PARTS;
+      PB.add(bbox(2.0, 1.4, 1.2, 0.08, 1), pm('#c8a030', 0.5, { metalness: 0.3 }), G.x, postY + 0.7, G.z);
+      col({ type: 'box', x: G.x, z: G.z, hw: 1.0, hd: 0.6, top: postY + 1.4 });
+      PB.add(cyl(0.12, 0.16, 8, 8, 0), iron, M.x, postY + 4, M.z);
+      PB.add(bbox(1.1, 0.6, 0.4, 0.05, 1), pm('#fff4d0', 0.3, { emissive: '#ffe0a0', emissiveIntensity: 1.2 }), L.x, postY + 8, L.z, 0.4, 0.6, 0); }
     PB.build();
     // a sign on the gate
     // (SIGN-BACK, release audit v75: one double-sided plane read mirrored from inside the post; two planes back to
@@ -1986,7 +1967,7 @@ export function* buildDesertSteps(scene, physics) {
     const flag = new THREE.Mesh(cached('yFlag', () => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, 0, 0, 0.3, 0, -0.75, 0.15, 0.05], 3)); g.setIndex([0, 1, 2]); g.computeVertexNormals(); return g; }), canvas('#2f7a9a'));
     flag.position.set(0.35, 5.0, 0); yacht.add(flag);
   }
-  const YACHT = { x: -24, z: 11, a: 0 };
+  // (DESERT-1812 D0: YACHT and its ends are desert1812/paths.js's)
   // (PLACE-3: parked, the yacht stands on its three wheels: tipped to the ground under them (pitch and roll in its own
   //  frame, then its heading). Set where it stops, not while it rides: at the village one rear wheel stood 26 cm in the
   //  sand slope)
@@ -2002,7 +1983,7 @@ export function* buildDesertSteps(scene, physics) {
   const yachtCol = col({ type: 'box', x: YACHT.x, z: YACHT.z, hw: 1.8, hd: 0.7, top: H(YACHT.x, YACHT.z) + 0.8, noStand: true });
   yield;   // (TITLE-LOAD: a step of the build: the loading card paints between steps, regions.js buildAsync)
   const YPATHS = YACHT_ROUTES;   // (keshlife.js: Hesk's poles keep clear of them)
-  const ENDS = { village: [YACHT.x, YACHT.z, YPATHS.toVillage], camp: [-8, -40, YPATHS.toCamp], dig: [44, 25, YPATHS.toDig] };
+  const ENDS = { village: [YACHT.x, YACHT.z, YPATHS.toVillage], camp: [...YACHT_ENDS.camp, YPATHS.toCamp], dig: [...YACHT_ENDS.dig, YPATHS.toDig] };
   R.yacht = {
     ...W(YACHT.x, YACHT.z), a: YACHT.a, riding: null,
     group: yacht,   // (VEHICLES-2, P191: Hesk's yacht line's films fly its twin and hide it meanwhile: story/vehicles2.js)
@@ -2197,19 +2178,31 @@ export function* buildDesertSteps(scene, physics) {
 
   // ================================================================ people
   const at = (x, z, a) => ({ ...W(x, z), a });
+  // (DESERT-1812 D0: each mark from its place, desert1812/kesh.js KESH_SPOTS and extras.js EXTRA_SPOTS: a mark moves with
+  //  its house, its camp or its post)
+  const spot = (s) => at(s.x, s.z, s.a);
+  const KS = KESH_SPOTS, XS = EXTRA_SPOTS;
   R.npcSpots = {
-    hesk: at(-25.5, 13.2, Math.PI * 0.9),
-    tarra: at(-49, 11.5, 0),
-    ilka: at(-7, -43, Math.PI * 0.75),
-    dallan: at(31, -19, -Math.PI / 2),
-    guard: at(24.5, -18.5, -Math.PI / 2),
-    kid: at(-44, -4, 0.6),
-    trader: at(STALL.x, STALL.z - 1.4, 0),   // (behind the stall's counter)
+    hesk: spot(KS.hesk),
+    tarra: spot(KS.tarra),
+    ilka: spot(XS.ilka),
+    dallan: spot(XS.dallan),
+    guard: spot(XS.guard),
+    kid: spot(KS.kid),
+    trader: spot(KS.trader),   // (behind the stall's counter)
     weaver: R.kesh.lumi,   // (at her loom, in the sail's shade: keshlife.js)
   };
   R.spawn = { ...R.dock };
   R.plaza = W(VILLAGE.x, VILLAGE.z);
   R.oasisEdge = W(OASIS.x + OASIS.r + 1.6, OASIS.z + 2.0);
+  // (DESERT-1812 D0: the anchors the story's rounds and landings read, each from its district's file: the café
+  //  (storylife.js pl_cafe, pl_trader, pl_fitter), the washing line (pl_wash), the School group's yard, the dormitory's
+  //  door (oni), chapter 10's landing past the pier (story/network.js))
+  R.cafe = W(CAFE_AT.x, CAFE_AT.z);
+  if (R.kesh) R.kesh.wash = W(WASH_AT.x, WASH_AT.z);
+  R.schoolYard = W(SCHOOL_YARD.x, SCHOOL_YARD.z);
+  R.dorm = W(DORM.x, DORM.z);
+  R.netArrive = { x: R.dock.x + NET_ARRIVE.dx, z: R.dock.z + NET_ARRIVE.dz, a: NET_ARRIVE.a };
   R.digTerraceY = [BASE, BASE - 1.6, BASE - 3.2, BASE - 4.8];
   return R;
 }
