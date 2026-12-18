@@ -534,6 +534,15 @@ ward), so her lines below are chapter 5 and 8 on.
   plan's `l165_sm*` names are kept. A fight is never saved: a load puts the examiner back on its step.
 - **Test.** `SERVE=1 node tests/life165c.mjs`. The back hit is tested with the ball's incoming way set, not with a
   played bank shot.
+- **Open defect: the bank shot is not playable yet.** A probe (18.12) threw real balls (`MagicBall.launch`, the game's
+  aim assist, magic on) with the examiner held still and facing him.
+  - Off the five brass plates: 0 of 12 reached its back. A plate's collider is a cylinder, and a ball that strikes it
+    flips both ways and comes straight back to the thrower. When the examiner was on that line, the aim assist took
+    the ball to its shield first (blocked).
+  - Off the north wall, aimed outside the assist's cone: 0 of 71 reached it at all.
+  - So the fight is won by the 1.1 s opening after each bash, the lightning, or a charged ball (which breaks its
+    guard), not by a bank. The fix belongs to the ball's bounce off the plates (`rooms161d.js` / `actors.js`), not to
+    this module. No probe throw touched the clay targets or the lever.
 - **Choices where the plan was open** (all checked in code against the rooms' exits, entries and spawns):
   - Teb's foyer spot is (−7.75, −1.6) by the satchels, and Tabata's is (−6.8, 0.3) by the practice room's door. Both
     are indoor selves of the study hall's `sc_in2` and `tabata`, borrowed while the original is in another room.

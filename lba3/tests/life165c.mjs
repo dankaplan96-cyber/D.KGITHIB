@@ -139,6 +139,13 @@ check('and after the second (four hits): the clay targets and the lever untouche
 check('passed, it walks back onto its step', Math.hypot(r.E.at[0] - 2.85, r.E.at[1] + 5.85) < 0.05, r.E);
 r = await ev(() => { const s = JSON.parse(localStorage.getItem('lba3_save_v1')); return { sm1: s.flags.l165_sm1, sm2: s.flags.l165_sm2, sm3: s.flags.l165_sm3, b: s.flags.l165_b_examiner }; });
 check('the chain\'s flags are in the save', r.sm1 && r.sm2 && r.sm3 && r.b, r);
+// rung once more, then out through the door mid-fight: no bar, no enemy left behind; back in, it rests on its step
+r = await ev(() => { const h = G.hero; h.hp = h.maxHp; LC.use(0.82, -6.0); G.step(1.0); const on = !!S.l165c.fight, bar0 = !document.querySelector('#bossbar').classList.contains('hidden');
+  const E0 = S.l165c.E; const e = G.room.exits.find((x) => x.room === 'schoolfoyer'); const t = P.through(e.x, e.z); P.settle();
+  const out = { on, bar0, r: t.r, room: G.room?.id, fight: !!S.l165c.fight, bar: !document.querySelector('#bossbar').classList.contains('hidden'), left: G.enemies.includes(E0) };
+  const b = G.room.exits.find((x) => x.room === 'schoolpractice'); P.through(b.x, b.z); P.settle(); G.step(0.5);
+  return { ...out, back: G.room?.id, E: LC.E() }; });
+check('left through the door mid-fight: the bar gone, the examiner out of the enemies; back in, it rests on its step', r.on && r.bar0 && r.room === 'schoolfoyer' && !r.fight && !r.bar && !r.left && r.back === 'schoolpractice' && r.E?.state === 'rest' && !r.E.inEnemies && Math.hypot(r.E.at[0] - 2.85, r.E.at[1] + 5.85) < 0.05, r);
 // the board, Teb after
 r = await ev(() => { LC.room('schoolfoyer'); const again = G.room.group.getObjectByName('l165c_again')?.visible; const R = G.room; const b = R.dp1Board; LC.clear(); const u = P.use(b.x, b.z, { kind: 'dp1_read' }); P.settle(); const said = window.SAID.slice(); return { again, said, teb: LC.talk('l165_teb') }; });
 check('the foyer\'s board: the second star and AGAIN, read with the old line; Teb: "Now it examines us."', r.again === true && r.said.includes('dp1_board') && r.said.includes('l165c_board_again') && r.teb.said.includes('l165c_teb_after'), r);
