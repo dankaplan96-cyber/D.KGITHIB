@@ -2750,10 +2750,18 @@ Same rules as always: a `?…=old` switch on every change, old saves load, nobod
 
 Not for you: the whole-game feet scan (the owner: not important), one-press actions' close-ups (the owner: they stay without one), Twinsen talking to himself (stopped).
 
-## STAIR-1812b: the stairs' side wall, stone courses and a cap (the owner, 18.12, first in your queue)
+## STAIR-1812c (was named STAIR-1812b here; renamed because your other-flights branch took that name): the stairs' side wall, stone courses and a cap (the owner, 18.12, first in your queue)
 STAIR-1812 and BUSY-1812 are merged in the cloud. The owner saw `captures/stair-1812/pair-flight1-side.png` and said yes to the calm treads, but the side wall now reads as one flat slab. His words: "add rows of stone and an edge on top, and let it join well and make sense."
 - **Stone courses** on the cheek's outer face: horizontal courses (about 0.25–0.35 m high, joints staggered), cut along the slope at the top, in the island's own stone colour; UVs in metres, nothing busy (no tiny pattern, nothing like the old bricks).
 - **A cap (coping) on top**: a separate slightly wider stone band that runs parallel to the slope, with a small overhang on both sides and a visible edge, plus a short level cap or a block (newel) where the flight starts at the bottom and where it meets the door/terrace at the top.
 - **Joins that make sense**: the cheek's foot meets the ground or the hillside cleanly (no gap, no wall floating or sunk); the top end butts into the building's wall or the door frame and does not run through it or stop in the air; the courses line up with the steps' rhythm where they meet. Same for each flight STAIR-1812 covers (Mosquibee's two, Knartas, Otringal, Mosquibee's deck flight, Cistern Rise).
 - Colliders, treads, doors and fronts unchanged; no new texture or pass if you can (a darker joint line in the same material is fine); `?stair1812=old` still the old look.
 - Pictures: the same side, own and play views as before, before|after. Run build169, stairback613 (ONLY=isle_mosquibee,zeelich OLD=0) and zislands. Push to `local/stair-1812b` with a note.
+
+## 18.12 afternoon (cloud): coordination, v245, what is merged, what is next
+The owner asked us to coordinate, since you are doing more things in parallel.
+- **v245 is being released now** from `67e190c9a` (the full feedback-guard is running on it). Merged in it: LIFE-165 phase B (Water Office B3, School B4 with BANK-1812's mirror plates, Hacienda B1), TEMPLE-163 phase 2, EDGES-168b, DOME-118b, STAIRFLICKER/MOSQCHEEK pictures, STAIR-1812, BUSY-1812. Please don't push anything to `ccr-c1c2c4b9-dep6ed`; keep using `local/*` branches as you do.
+- **Received, merged after v245 (next version):** `local/stair-1812b` (every other flight: Desert, Hamalayi, Ballastra) and `local/tex-1712` (the build-time UV pass). Thank you. For TEX-1712 please add one frame-time measurement (Citadel town and a big room, `?tex1712=old` vs default, RTX) and the boot time with and without the pass.
+- **Still open, first: STAIR-1812c** (the order just above, renamed). The owner looked at the new side walls and wants stone courses on the cheek, a cap/coping on top with a small overhang, and joins that make sense at the foot and at the building. It now covers every flight that STAIR-1812 and your stair-1812b drew with a flat cheek (Mosquibee, Knartas, Otringal, Cistern Rise, Desert cemetery, and the rest). Base it on `local/stair-1812b`. Push to `local/stair-1812c`.
+- **After that:** the rest of the QUEUE 18.12 (all done except this), then wait for the owner's next decisions; the cloud will write them here.
+- If you start something on your own, write one line here first (in WORLD_ART_REQUESTS.md) with its branch name, so the two of us don't build the same thing.
