@@ -1,4 +1,4 @@
-# LIFE-165: life in the enlarged rooms (a plan; phase A built, and from phase B the Water Office's quest and B3)
+# LIFE-165: life in the enlarged rooms (a plan; phase A built, and from phase B the Water Office's quest and B3, the Hacienda's quest and B1)
 
 The owner (17.12): the rooms rebuilt at LBA2/LBA1 size (ORDER-161, branch `origin/local/order-161`, docs ROOMS-161 to
 ROOMS-161e) must not feel empty. His choice: **people + one thing to do**. In every enlarged room, 2–3 people whose lines
@@ -156,6 +156,51 @@ Payoff:
    ship hall's dark (the Temple's way), "Something big passed this way. It isn't coming back. I hope."
 4. Quest: step 5 and B1.
 5. `?life165=old`: the room as built (empty), the grille shut, no tick.
+
+### Built (18.12, phase B): "Who Rides the Plate" and B1
+`src/game/story/life165d.js`, text `text/life165d.js` and `text/he/life165d.js`, test `tests/life165d.mjs`. On by
+default; `?life165=old` or `?life165d=old` turn it off. Window: Kesh open (chapter 4) to the end. Flags only
+`l165_hc1` (Tomas and the owner), `l165_hc2` (Fennet), `l165_hc3` (Tamsin), `l165_hc4` (Doval), `l165_hc5` (1 the
+cistern runs, 2 the owner has paid) and `l165_b_tick`. Choices made where the plan was open:
+- **Names.** The lines use the shown names: Tamsin, Doval, Old Fennet.
+- **Order.** Each talk opens the next: Tomas → Fennet → Tamsin → Doval. Sabi's line comes after step 1. The tick is
+  under the baths from chapter 4 whatever was heard, and the payoff needs only the fight. Steps 1–4 are offered until
+  the tick is beaten; after that the people have their after-lines. Hand-ins wait for the chapter's own pending talk.
+- **The basin.** The room had none. The south pocket of water (x −2.56…4.04, z 8.65…10, ROOMS-161's) is the basin. Its
+  mouth into the east channel gets an iron outflow grate, and the tick lies wedged in it. While it is there, the basin's
+  water has a dull, warm tint and steams; after the fight both are gone, and a spray shows at the grate.
+- **The post.** Only the landing's north post pins it. The boat lies beside the south post, so a charge into the
+  water there would land in the boat. A charge counts when it is stopped by the water's edge on the channel side, from
+  the floor's north-east corner to the landing's north end, heading east. The current carries it to the post. Anywhere
+  else, a stopped charge is a thump and a recover.
+- **Numbers.** These are TICK's (well71.js): tell 1.1 s × 1, 0.82, 0.75; a second charge from phase 2 (tell 0.7 s); 2,
+  then 3 mites; damage 2. The post holds it 3.4, 2.9 and 2.4 s. It plants at him from up to 9 m, and goes back to
+  the landing when he is over 12 m away.
+  - A ball or fist on the shell glances, and a toast says so once per visit.
+  - On the clasp while pinned: a third each. The game's phase hearts come between the phases.
+  - The way is told again after 30 s with no charge into the water, and once on the first pin.
+- **The lift's corner.** A circle of 1.6 m round the plate and the floor before it (the spawn). The tick does not
+  wake while he stands there. It never plants at him there, a tell already begun is dropped, and a charge does him no
+  harm there. A wider circle of 2.3 m keeps the tick out: it never rests, guards or walks deeper into it, and goes back
+  to the landing when it finds itself inside. Only a charge already running may cross it, harmlessly. So the way out is
+  always free. (A first try had the tick stay out of the whole circle, but then charges from the landing toward the
+  channel ran into it and stopped short of the water.)
+- **Lost.** The game's Game Over → Retry: the room's last autosave (a mite's kill also saves), the tick back in the
+  grate at full strength, the mites gone. Its mites never enter the save's list of the beaten.
+- **After.** The tick lets go and the current takes it down the channel. The empty strainer hangs on the post.
+- **The owner and Tamsin stay in their rooms.** Keepers keep one place, and their one-off scenes needed the keepers'
+  owner's OK. So the owner says "You went down…" in the bar, and pays 10 kashes there. From then on, a cold drink at
+  his counter gives 3 life back, once per visit, when Twinsen is hurt. Tamsin's two lines from the landing ("water
+  again, not soup", "teeth complain") are said in her bath after the fight, with "Cold again… Habit."
+- **The fountain.** It trickles once the tick is beaten and Kesh is in its "after" (the vent open, or a later chapter):
+  a thin stream from the spout and water in the bowl. Fennet and Pava each have a line about it.
+- **Not built.**
+  - The boat ride to the grille: the east water does not reach the west grille.
+  - The jars on Kesh's shelf: they need Kesh's owner.
+  - The courtyard gate's open state: it needs the room builder.
+  - The grille chain's new look.
+- **The guard's table.** It stays phase A's as it was: the slate, and the key whenever it is looked at. It stands on
+  the landing inside the arena, so a player may grab the key mid-fight. Gating it would take the key from a phase-A save.
 
 ---
 
@@ -604,6 +649,7 @@ Not used:
 - **Reward.** The quest's end (the cistern runs). The cistern key at the guard's table is reachable after it.
 - **Lost.** Retry at the lift's foot (the room's spawn), and the tick back in the outflow. `?life165=old`: no tick, and
   the room is quiet.
+- **Built (18.12)**, `story/life165d.js`; see the Hacienda's "Built" notes above.
 
 ### B2: the pad crawler (`bu_ship`)
 - **Who, why now.** A crystal crawler grown big in the warm, untouched dark under the craft's pad. It is our creature,
