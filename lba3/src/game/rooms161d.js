@@ -404,6 +404,11 @@ function nellDinghy(k, y) {
 // dais in the middle where one stands to throw, eight target posts in a ring round it, eight lamps at the dais's
 // corners, stone blocks along the far walls (benches, the rack, the hourglass), the door in the east wall.
 // schoolrooms.js's own pieces handed over (`K`: its stone, its chalk tallies)
+// BANK-1812 (LIFE-165 B4's bank shot): the five brass plates throw the magic ball back off their flat face, angle in =
+// angle out about the face's normal (MagicBall.substep reads the collider's `mirror`), and the room lists where each
+// face is (R.bankPlates: life165c.js offers them to the aim during the examiner's fight). Their round collider stays as
+// it was for him and the camera. `?bank1812=old`: the old round post that throws the ball straight back.
+export const BANK1812 = typeof location === 'undefined' || !/[?&]bank1812=old\b/.test(location.search);
 export const PRACTICE161 = (() => {
   const W = 13.9, D = 14.8, LX = -W / 2, BZ = -D / 2, RX = W / 2, FZ = D / 2;
   return { W, D, LX, BZ, RX, FZ, DOORZ: -2.2,
@@ -484,7 +489,10 @@ export function buildSchoolPractice161(scene, physics, K) {
       k.add(cyl(0.08, 0.08, 0.05, 12), brass, 0, 1.4, 0.13, 0, { rx: Math.PI / 2 });
       for (let d = 0; d < 3; d++) k.add(sphere(0.035, 6, 4), MAT.iron(), -0.14 + d * 0.13, 1.34 + (d % 2) * 0.14, 0.15, 0, { sz: 0.4 });   // (the dents)
     });
-    B.ccol(tx, tz, 0.45, 1.9, { noStand: true });
+    // (BANK-1812: the face's plane 0.16 m in front of the post's middle, the brass boss's front; 0.49 m to each side)
+    const n = { x: Math.sin(ry), z: Math.cos(ry) };
+    B.ccol(tx, tz, 0.45, 1.9, BANK1812 ? { noStand: true, mat: 'metal', mirror: { nx: n.x, nz: n.z, d: 0.16 } } : { noStand: true });
+    if (BANK1812) (R.bankPlates ??= []).push({ x: B.cx + tx + n.x * 0.16, y: 1.4, z: B.cz + tz + n.z * 0.16, nx: n.x, nz: n.z });
   }
   // ---- S33's eight lamps at the dais's corners: iron stands, a glass globe each
   // (FIXES-1712d: low stands now, the globe at 1.2 m over the step, under his shoulders: at 2.45 m the white globes stood

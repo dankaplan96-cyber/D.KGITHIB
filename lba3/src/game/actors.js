@@ -1957,6 +1957,9 @@ export class MagicBall {
     this.hits = new Set();
     this.history = [];
     this.caught = false; this.homeSnd = false;   // (ACTION-SOUND-2: this throw's catch and way home, each heard once)
+    // (BANK-1812: thrown at a plate the aim offers for a bank shot — life165c.js — the flight's assist bends it to that
+    //  plate alone, not onto an enemy standing near the line, until its first contact: MagicBall.assist)
+    this.bankT = opts.target?.bank ? opts.target : null;
     this.contacts = [];   // (U-3: what this throw has struck so far, in order — {kind: 'wall'|'ground', c: the wall's collider} — for a game that asks: story/offwall.js)
     this.mesh.visible = true;
     this.mesh.scale.setScalar(charged ? 1.3 : 1);
@@ -2163,13 +2166,16 @@ export class MagicBall {
     }
     const nx = this.pos.x + this.vel.x * h, nz = this.pos.z + this.vel.z * h;
     const y = this.pos.y;
-    if (P.solidAt(nx, nz, y, BALL_R)) {
+    const mir = P.solidAt(nx, nz, y, BALL_R) ? this.mirrorStep(P, nx, nz, y) : 'free';
+    if (mir === 'free') { this.pos.x = nx; this.pos.z = nz; }
+    else if (mir === 'bounced') this.bounce('wall', { x: nx, z: nz, y });
+    else {
       // reflect off the face it struck: test each axis on its own
       const bx = P.solidAt(nx, this.pos.z, y, BALL_R), bz = P.solidAt(this.pos.x, nz, y, BALL_R);
       if (bx || !bz) this.vel.x *= -1;
       if (bz || !bx) this.vel.z *= -1;
       this.bounce('wall', { x: nx, z: nz, y });
-    } else { this.pos.x = nx; this.pos.z = nz; }
+    }
     this.pos.y += this.vel.y * h;
     const gi = P.groundInfo(this.pos.x, this.pos.z, this.pos.y + 0.3), gy = gi.h + 0.17;
     if (this.pos.y < gy) {
@@ -2179,6 +2185,22 @@ export class MagicBall {
       this.vel.y = this.lift; // (the arc starts again from the behaviour's own Vy, as LBA2's BounceExtra does)
       this.bounce('ground');
     }
+  }
+
+  // BANK-1812: a collider with a `mirror` ({nx, nz}: its face's normal; d: the face's plane, metres in front of its middle;
+  // rooms161d.js, the practice room's brass plates) throws the ball off its flat face like a mirror, angle in = angle out.
+  // In front of the face the ball flies on to the plane (the post's round collider stands proud of it) and turns there;
+  // from beside or behind, or with anything else solid in the way, it is any wall ('wall'). Returns 'free', 'bounced' or
+  // 'wall'.
+  mirrorStep(P, nx, nz, y) {
+    const c = P.solidCollider(nx, nz, y, BALL_R), M = c?.mirror;
+    if (!M || (this.pos.x - c.x) * M.nx + (this.pos.z - c.z) * M.nz < M.d + BALL_R - 0.01) return 'wall';
+    c.enabled = false; const other = P.solidAt(nx, nz, y, BALL_R); c.enabled = true;
+    if (other) return 'wall';
+    const vn = this.vel.x * M.nx + this.vel.z * M.nz;
+    if (vn >= 0 || (nx - c.x) * M.nx + (nz - c.z) * M.nz >= M.d + BALL_R) return 'free';
+    this.vel.x -= 2 * vn * M.nx; this.vel.z -= 2 * vn * M.nz;
+    return 'bounced';
   }
 
   onHit(hit) {
@@ -2226,6 +2248,7 @@ export class MagicBall {
     let best = null, bd = 9;
     for (const t of g.ballAimTargets()) {
       if (t.enemy && this.hits.has(t.enemy)) continue;
+      if (this.bankT && t !== this.bankT) continue;
       const dx = t.x - this.pos.x, dz = t.z - this.pos.z;
       const d = Math.hypot(dx, dz);
       if (d < 0.3 || d > bd) continue;
@@ -2247,6 +2270,7 @@ export class MagicBall {
 
   bounce(kind, at = null) {
     this.bounces--;
+    this.bankT = null;
     const g = this.game;
     // (one per bounce: two contacts in one step merge. ACTION-SOUND-2: the surface's knock under the ball's chirp; with no
     //  magic the one contact is a dull knock with no chirp: it comes straight back)

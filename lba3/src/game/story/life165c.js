@@ -531,6 +531,10 @@ export class Life165C extends ChapterBase {
       bell.add(m(cyl(0.007, 0.007, 0.03, 6), br, 0, 0.085, 0), m(sphere(0.013, 8, 6), br, 0, 0.102, 0));
       G.add(bell); P.bell = bell;
       const ball = m(sphere(0.07, 8, 6), MAT.wood('honey')); ball.visible = false; ball.name = 'l165c_ball'; G.add(ball); P.ball = ball;
+      // (BANK-1812: the five brass plates' faces, rooms161d.js R.bankPlates, offered to the aim while the fight is on: a
+      //  throw squarely at one goes to it, not to the examiner by the line, and comes off it as off a mirror. Never hit
+      //  themselves: no onHit)
+      for (const b of R.bankPlates || []) { const mod = this; R.ballTargets.push({ x: b.x, y: b.y, z: b.z, bank: true, get done() { return !mod.fight; } }); }
     }
   }
   showProps() {

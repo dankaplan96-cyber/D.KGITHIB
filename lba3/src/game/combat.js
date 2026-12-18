@@ -278,6 +278,9 @@ export class Targeting {
     // the side of it (AIM-AHEAD, lba3-controls 23.11: a target 3 m dead ahead lost to an enemy 7 m off at 20°: the ball
     // curved away from what he aimed at). "Well to the side": the target at least AIM_AHEAD more squarely ahead
     if (e && best && ba + AIM_AHEAD < Math.abs(angleDiff(da, h.angleTo(e)))) return best;
+    // (BANK-1812: a plate offered for a bank shot, life165c.js, aimed at within its own face — 0.5 m to a side of its
+    //  middle — and more squarely than the enemy: the plate. B4's examiner stands near that line by design)
+    if (e && best?.bank && ba < Math.abs(angleDiff(da, h.angleTo(e))) && ba < Math.atan2(0.5, Math.hypot(best.x - h.pos.x, best.z - h.pos.z))) return best;
     return e || best;
   }
   toggleLock(dir) {
