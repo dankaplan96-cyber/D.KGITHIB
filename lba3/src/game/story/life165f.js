@@ -175,7 +175,7 @@ class LooseCloud extends Drone {
 export class Life165F extends ChapterBase {
   constructor(story) {
     super(story);
-    this.E = null; this.fight = false; this.visit = 0; this._n = {}; this._acc = 0; this._rain = 0; this._grumble = 4;
+    this.E = null; this.fight = false; this.visit = 0; this._n = {}; this._acc = 0; this._rain = 0; this._grumble = 4; this._told = {}; this._hintT = 0;
     this.body = { mode: 'none', x: 0, y: 0, z: 0, s: SULK.s, t: 0 }; this._cloud = null; this._bar = undefined; this._y0 = 0;
     if (!L165F_ON) return;
     // (phase A's hooks carry ours, as life165c.js: under the switches nothing is chained)
@@ -426,7 +426,7 @@ export class Life165F extends ChapterBase {
       const u = Math.random() * 2 * PI, v = Math.acos(2 * Math.random() - 1), r = Math.cbrt(Math.random());
       const ox = Math.sin(v) * Math.cos(u) * r * 1.05 * s, oy = Math.cos(v) * r * 0.42 * s, oz = Math.sin(v) * Math.sin(u) * r * 1.05 * s;
       const lit = 0.5 + oy / Math.max(0.1, 0.84 * s);   // (lighter on top)
-      const base = [0.09 + 0.1 * lit, 0.11 + 0.1 * lit, 0.16 + 0.12 * lit].map((q) => q * (1 + 1.4 * (1 - dark)));
+      const base = [0.02 + 0.05 * lit, 0.025 + 0.05 * lit, 0.04 + 0.07 * lit].map((q) => q * (1 + 1.4 * (1 - dark)));
       P.spawn({ x: B.x + ox, y: B.y + oy, z: B.z + oz, vx: vx * 0.9 + (Math.random() - 0.5) * 0.2, vy: (Math.random() - 0.5) * 0.1, vz: vz * 0.9 + (Math.random() - 0.5) * 0.2,
         color: base, a: 0.7 * dark + 0.15, s0: (0.7 + Math.random() * 0.3) * s + 0.1, s1: (0.95 + Math.random() * 0.35) * s + 0.12, life: 0.9 + Math.random() * 0.4, drag: 2, add: 0, cell: 1, fi: 0.2, fo: 0.6 });
     }

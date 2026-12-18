@@ -84,7 +84,8 @@ const HELP = () => {
     kids: () => ['l165_tim', 'l165_lulu'].map((id) => { const n = P.npc(id); return n?.present ? { id, at: loc(n.pos) } : { id, present: false }; }),
     // the weapon wheel (as tests/arsenal.mjs): hold G, push the arrows toward the slot, let go
     wheel: (dirs) => { const I = G.input; I.keys.add('KeyG'); G.step(0.1); for (const d of dirs) I.keys.add(d); G.step(0.15); for (const d of dirs) I.keys.delete(d); I.keys.delete('KeyG'); G.step(0.1); return G.hero.combat.weapon; },
-    calls: () => { const R = G.renderer.renderer; let c = 0; for (let i = 0; i < 3; i++) { R.info.reset(); G.renderer.render(); c = R.info.render.calls; } return c; },
+    // (the same 60 renders of the scene as it stands before every count, the last one counted: caches warmed alike)
+    calls: () => { const R = G.renderer.renderer; let c = 0; for (let i = 0; i < 60; i++) { R.info.reset(); G.renderer.render(); c = R.info.render.calls; } return c; },
     reload: () => { G.save(false); G.startContinue(); for (let i = 0; i < 900 && (G.trans || G.state !== 'play'); i++) { if (G.state === 'dialog') G.input.taps.add('KeyE'); G.step(1 / 30); } P.settle(); return { room: G.room?.id }; },
     loadInside: () => {
       G.regions.ensure('wtent', 'test'); const c = G.regions.centreOf('wtent');
@@ -203,8 +204,13 @@ await reboot();
 r = await ev(() => { LF.play(1); return { ...LF.st(), max: game.hero.maxHp }; });
 check('Retry: in the tent, the storm sulking again, the crank offered, his life full, nothing beaten', r.room === 'wtent' && r.mode === 'sulk' && !r.fight && r.crank && r.hp === r.max && !r.f.l165_b_cloud, r);
 
+// after the Retry (a load straight into the tent): a ball at it while it waits answers as before, no exception
+r = await ev(() => { const G = game, L = G.story.l165f; LF.crank(); LF.until('chase', 8); const E = L.E; let res = null, err = null;
+  try { const p = E.pos.clone(); p.y += E.hover; res = G.ballHitTest(p, { hits: new Set(), damage: 1 })?.result; } catch (e) { err = String(e); }
+  return { st: E.state, res, err, hits: E.hits, fight: L.fight }; });
+check('after the Retry: a ball at it while it waits puffs through (no hit, no error)', r.fight && r.st !== 'stunned' && r.res === 'immune' && !r.err && r.hits === 0, r);
 // the fight to its end
-r = await ev(() => { const L = game.story.l165f, h = game.hero; LF.crank(); const log = [];
+r = await ev(() => { const L = game.story.l165f, h = game.hero; const log = [];
   for (let k = 0; k < 10 && L.fight; k++) {
     LF.go(1.5 + (k % 2) * 2.5, 2.2); if (!LF.until('warn', 14)) { log.push('no warn'); continue; }
     const s = L.E.spot, away = s.lx > 3 ? -1 : 1; LF.go(s.lx + away * 3.4, s.lz, { run: true, maxT: 1.6 });
@@ -220,7 +226,8 @@ r = await ev(() => { LF.play(7); return { ...LF.st(), live: LF.live() }; });
 check('the white cloud out again, over the herbs above the cauldron (drizzling), the storm gone, no crank', r.mode === 'after' && r.cloud?.vis && r.cloud.at[0] < -5 && r.cloud.at[1] < -6 && !r.crank && r.live < 12, r);
 await ev(() => { LF.go(-3.6, -3.4); LF.play(1); });
 await shot('after');
-r = await ev(() => { LF.out(); LF.enter(); LF.play(1); const s = LF.st(); const a = LF.talk('bersimon'), b = LF.talk('bersimon'), k = LF.talk('l165_tim'); return { s, ber: [...a.keys, ...b.keys], kids: k.keys }; });
+r = await ev(() => { const has = () => game.pickups.list.some((p) => p.type === 'flask' && p.loot === 'l165f_flask'); const pre = has(); LF.out(); LF.enter(); LF.play(1); const s = LF.st(); const flask = !pre ||  game.pickups.list.some((p) => p.type === 'flask' && p.loot === 'l165f_flask'); const a = LF.talk('bersimon'), b = LF.talk('bersimon'), k = LF.talk('l165_tim'); return { s, pre, flask, ber: [...a.keys, ...b.keys], kids: k.keys }; });
+check('…his flask, if not yet taken, still on the floor after going out and in', r.flask, { pre: r.pre, flask: r.flask });
 check('the tent again: the cloud over the herbs at once, no storm, no crank', r.s.mode === 'after' && r.s.cloud.at.join() === '-5.6,-6.35' && !r.s.crank && !r.s.E?.listed, r.s);
 check('…Bersimon on wet herbs (every other talk); Tim and Lulu on it', r.ber.includes('l165f_ber_herbs') && r.kids[0] === 'l165f_tim_after', r);
 r = await ev(() => { game.save(false); const s = JSON.parse(localStorage.getItem('lba3_save_v1')); return { f: Object.fromEntries(Object.entries(s.flags).filter(([k]) => /^l165_(wt|b_cloud)/.test(k))), killed: (s.killed || []).filter((k) => /l165f/.test(k)) }; });

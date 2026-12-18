@@ -467,8 +467,8 @@ Payoff:
   (beaten). Nothing on the main path reads them. A fight is never saved: a load puts the storm back over the rain-maker.
 - **The cloud.** The game's `Drone` (its flight, hit band and the ball's aim at its middle), with its hull and aim line
   taken out. Its body is the game's soft particles: dark puffs about a second long, drawn from a room updater (so they
-  move in a dialog too), plus rain in its sag. Slate blue, lighter on top, so it reads against the warm floor (the
-  first pictures, small short dark puffs, read as a wisp of steam). The ring is the Guardian's `createSlamMarks`, made
+  move in a dialog too), plus rain in its sag. Near-black navy, a little lighter on top, with white flickers inside
+  during its tell (the first pictures, small short grey puffs, read as a wisp of steam). The ring is the Guardian's `createSlamMarks`, made
   once. No new mesh, material or render pass.
 - **Test.** `SERVE=1 node tests/life165f.mjs` (`SHOTS=dir` writes pictures). Automated runtime only (SwiftShader).
 - **Choices where the plan was open.**
@@ -492,12 +492,11 @@ Payoff:
   - Chapter 10: the storm still sulks, but no crank is offered (Bersimon is at the fortress shelter).
   - A 30 s hint toast if no hit lands.
 - **Cost.** Draw calls in the tent, Twinsen at the passage's mouth (SwiftShader, `renderer.info`, the scene rendered
-  three times, the last counted; `tests/life165f.mjs` prints them):
-  - B5 on: sulking a second after he came in 146; mid-tell 63; sulking again later in the visit 59.
+  60 times before each count, the last counted; `tests/life165f.mjs` prints them):
+  - B5 on: sulking a second after he came in 146; mid-tell 63; sulking again after the fight 59.
   - `?life165f=old`: 150, and 150 again 20 s later.
-  - So the storm adds nothing measurable. The drop from 146 to about 60 later in the visit is probably the static
-    shadow cache settling (`engine/shadowcache.js`) once the rain-maker's animated white cloud is hidden; with the
-    white cloud shown it stays at 150. Not verified.
+  - So the storm adds nothing measurable. Why the count falls to about 60 once a fight has been played is not
+    explained (it is not the number of renders: the same with 3 and with 60). A lead, not a cost.
   - What the fight adds at most: the shared particle mesh (1 call, often already drawn for other effects), the ring
     and its disc (2), the shock ring (1, for 0.4 s), the shadow (1) and the bolt's six segments (for 0.25 s).
   - Particles alive: 35 measured while it sulks; about 50 in the fight by its rate and life (not measured), of the
