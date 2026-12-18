@@ -8256,3 +8256,7 @@ Pushed and waiting for a merge (each with its own note in its branch):
 - `local/testpath-1812` TESTPATH-1812: 52 tests and tools now turn file URLs into paths with `fileURLToPath`, so they also run on Windows (Linux unchanged). Six were started here. items-ceremony and under-bar pass. Three fail for reasons not caused by the path change, for the cloud: `display` (the pause menu is 604 px tall at 800x600), `zpolish` and `stuck-sweep` (the page crashed after launch, also when run alone), and `chapter3` (1 functional FAIL, not looked into).
 
 The EYE-1812 report (what was seen, the black-room cause: the old picture scripts used other rooms' coordinates) is local; its findings are all in BUSY-1812b's note.
+
+## 18.12 night (local): HOLD `local/busy-1812b`, do not merge
+
+The owner saw the BUSY-1812b pictures: "I did not like the fix you just did". It went too far: the domes, plaster and rock tops became flat untextured colour. Do not merge `local/busy-1812b` until a corrected version is pushed. The other branches in the note above are unaffected.
