@@ -17,6 +17,7 @@
 // colours, opaque), so nothing new compiles. Glow: lower than before (they were lamps), still bright enough to find.
 import * as THREE from 'three';
 import { gemGeo, crystalShell, crystalMats, CRYSTAL_TINTS } from './crystallook.js';
+import { GEMS1812, gemsHeartGeo, gemsCloverGeo, gemsFlaskGeo, gemsCoinGeo, gemsBonusMat, joinAttrs } from './gems1812.js';   // (GEMS-1812: finer shapes, colour and gloss; ?gems1812=old: these)
 
 // ------------------------------------------------------------------ helpers
 // position + normal of several geometries (their normals as they are), as one non-indexed geometry; triangles of no
@@ -44,7 +45,7 @@ const area = (P) => { let a = 0; for (let i = 0; i < P.length; i++) { const p = 
 // An outline (x, y; closed, no repeated point; star-shaped about c) blown up into a smooth cushion `d` thick each side:
 // ring k of `rings` is the outline shrunk toward c by cos θ and raised by d·sin θ (θ from 0 at the rim to 90° at the
 // pole), with a superellipse exponent `e` (> 1: flatter faces, rounder edges). Front faces +z.
-function cushion(outline, c, d, rings = 3, e = 1.4) {
+export function cushion(outline, c, d, rings = 3, e = 1.4) {
   const P = area(outline) < 0 ? [...outline].reverse() : outline, N = P.length;
   const pos = [], idx = [];
   const sgn = (v) => Math.sign(v) * Math.abs(v) ** (1 / e);
@@ -75,7 +76,7 @@ function cushion(outline, c, d, rings = 3, e = 1.4) {
 }
 // the classic heart curve, plumped (`plump` of the side bulge from sin t), `n` points, fitted to `w` wide; its cleft at
 // the top, its point at the bottom; returns [outline, centre]
-function heartOutline(n, w, plump = 0.22) {
+export function heartOutline(n, w, plump = 0.22) {
   // the curve finely, then `n` points evenly along it (from the cleft; n even keeps the point at the bottom)
   const F = [], M = 720;
   for (let i = 0; i < M; i++) {
@@ -97,6 +98,7 @@ const once = (k, make) => GEO[k] || (GEO[k] = make());
 
 // the heart: 0.33 m wide, 0.12 m thick, centred
 export const heartGeo = () => once('heart', () => {
+  if (GEMS1812) return gemsHeartGeo();
   const [P, c] = heartOutline(30, 0.33);
   return merge([cushion(P, c, 0.06, 3, 1.5)]);
 });
@@ -104,6 +106,7 @@ export const heartGeo = () => once('heart', () => {
 // the clover: four leaflets 0.16 m long in an X (as the original's picture), each cupped a little toward the front,
 // round a small knot, and a stem curving down to the lower right; 0.33 m across the leaves.
 export const cloverGeo = () => once('clover', () => {
+  if (GEMS1812) return gemsCloverGeo();
   const parts = [];
   const [P0] = heartOutline(26, 0.17, 0.3);
   // the leaflet: the heart turned so its point (the bottom, y min) is at the origin and its cleft outward (+y)
@@ -125,6 +128,7 @@ export const cloverGeo = () => once('clover', () => {
 
 // the magic flask: a lathe, 0.24 m wide, 0.33 m tall, centred on its belly's middle
 export const flaskGeo = () => once('flask', () => {
+  if (GEMS1812) return gemsFlaskGeo();
   const pr = [[0, -0.15], [0.055, -0.15], [0.092, -0.138], [0.115, -0.108], [0.122, -0.068], [0.114, -0.028], [0.092, 0.006], [0.058, 0.03], [0.038, 0.05], [0.034, 0.088],
     [0.05, 0.1], [0.052, 0.114], [0.04, 0.12], [0.03, 0.122], [0.033, 0.15], [0.026, 0.172], [0, 0.178]];
   const g = merge([new THREE.LatheGeometry(pr.map(([r, y]) => new THREE.Vector2(r, y)), 14)]);
@@ -134,6 +138,7 @@ export const flaskGeo = () => once('flask', () => {
 
 // the Kash: 0.26 m across, 0.036 m thick at its rim, faces ±z (it stands on its edge and turns about y)
 export const coinGeo = () => once('coin', () => {
+  if (GEMS1812) return gemsCoinGeo();
   // the profile from the back face's centre out, over the edge and in to the front's centre; one lathe band per step,
   // so the rim's and the edge's corners stay crisp (smooth only round the coin)
   const pr = [[0, -0.007], [0.086, -0.007], [0.099, -0.018], [0.117, -0.018], [0.13, -0.009], [0.13, 0.009], [0.117, 0.018], [0.099, 0.018], [0.086, 0.007], [0, 0.007]];
@@ -169,14 +174,14 @@ const joinColored = (list) => {   // (the cores' parts, their colour kept: non-i
   }
   return out;
 };
-export const crystalGeo = () => once('crystal', () => merge(crystalParts(false)));
+export const crystalGeo = () => once('crystal', () => GEMS1812 ? joinAttrs(crystalParts(false), ['position', 'normal', 'uv']) : merge(crystalParts(false)));   // (GEMS-1812: the facets' uv kept)
 export const crystalCoreGeo = () => once('crystalCore', () => joinColored(crystalParts(true)));
 // the singing crystal as a model: its shell, the core a child of it (actors.js pickupModel('crystal'))
 export const crystalModel = () => { const m = new THREE.Mesh(crystalGeo(), bonusMat('crystal')); const c = new THREE.Mesh(crystalCoreGeo(), bonusMat('crystalCore')); m.add(c); return m; };
 
 // ------------------------------------------------------------------ the materials (made once, shared)
 const MATS = {};
-export const bonusMat = (k) => MATS[k] || (MATS[k] = ({
+export const bonusMat = (k) => MATS[k] || (MATS[k] = GEMS1812 && /^(heart|clover|flask|coin)$/.test(k) ? gemsBonusMat(k) : ({
   // a glossy cherry red, the original's white spot from the key light
   heart: () => new THREE.MeshStandardMaterial({ color: '#ff3448', emissive: '#b00a1e', emissiveIntensity: 0.65, roughness: 0.28 }),
   clover: () => new THREE.MeshStandardMaterial({ color: '#5ae25e', emissive: '#18982c', emissiveIntensity: 0.7, roughness: 0.45 }),
@@ -185,6 +190,6 @@ export const bonusMat = (k) => MATS[k] || (MATS[k] = ({
   // gold: a third metal, so it still reads bright gold without a reflected sky (the game has none)
   coin: () => new THREE.MeshStandardMaterial({ color: '#ffd84a', emissive: '#b88000', emissiveIntensity: 0.6, metalness: 0.35, roughness: 0.32 }),
   // (the well's cyan shell, a little brighter than the cave's: a pickup has to read from the far camera)
-  crystal: () => crystalShell(CRYSTAL_TINTS.cyan.shell, CRYSTAL_TINTS.cyan.em, 1.0, 0.8),
+  crystal: () => crystalShell(CRYSTAL_TINTS.cyan.shell, CRYSTAL_TINTS.cyan.em, GEMS1812 ? 0.7 : 1.0, 0.8),   // (GEMS-1812: a little less glow, so its deep base and bright core read)
   crystalCore: () => crystalMats('cyan').core,
 })[k]());
