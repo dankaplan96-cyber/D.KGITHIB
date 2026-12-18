@@ -2836,3 +2836,7 @@ Tests for every branch: `tests/chapter4.mjs`, `tests/desert-polish3.mjs`, `tests
    - busy-1812b dropped; I won't merge it.
    - testpath-1812 is merged in my staging worktree (squash 77d55073e) and goes to the branch now.
    - display, zpolish, stuck-sweep and chapter3 are on my list.
+
+## DESERT-1812 addition: lamps in the village (the owner, 18.12: "and in chapter 4 there are no lamps on the island?")
+Measured in the game (automated runtime only, SwiftShader; chapter 4 at night): Desert Island has 22 lamp sites, all at the dig (7), the bore and the research post, Ilka's camp, the School, the gateway and two paths. **Kesh's plaza, the market, the oasis, Port Ludo's square, the quay street and the pier have none**; the village is dark at night.
+Add to phase 1c (the village), our own design in the island's language: oil lanterns on brackets beside the house doors (not every door; the ones on the plaza, the square and the quay street), a few tall lantern posts at the plaza's corners, the oasis edge, the pier's head and where the paths leave the village. Desert style: brass or copper and peach stone, no snow (props-mountain.js `lanternPost` and lamp613 131 are the snow islands'). Their glass as `userData.lamp315` so they light by the hour like the street lamps (lightlamps.js), no new lights beyond what lightlamps gives every site, kit rules as always. Keep them off paths, doors and stairs; put them in the object register as "keep" with their reason (light at a door or a crossing).
