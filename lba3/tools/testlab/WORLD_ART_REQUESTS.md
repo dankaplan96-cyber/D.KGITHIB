@@ -8470,3 +8470,40 @@ Windows-safe file paths: every `new URL(..., import.meta.url).pathname` (and `pa
 - tools/vesk-face.mjs
 
 `tests/stairback613.mjs` and `tests/desert-polish1.mjs` are fixed on `local/stair-1812b` and `local/stair-1812c`, so they are left untouched here.
+
+## 18.12 DESERT-1812 temple: sheet for the owner
+
+DESERT-1812 b (the Temple of Bù entrance as a hero piece). The sheet is ready for the owner's OK. Placing it in the world waits for that OK. Nothing in the game changed.
+
+- Sheet: `captures/desert-1812/temple-sheet.jpg`, made with the game's renderer on the RTX 4060 at High from a chapter-4 save. It has the front, a three-quarter view and the terrace with Twinsen; views from the park's gate, the forecourt and the village at the play camera's height and distance; a plan over the park; and today's corner front from the same cameras.
+- Piece: `assets/poly/desert1812.json` (`tools/blender/desert1812_poly.py`). It has:
+  - a 12-step stair to a 2.5 m terrace;
+  - two 13.6 m battered pylons with carved suns and dome caps;
+  - four 8.6 m columns;
+  - a deep three-order portal with a carved lintel and a bronze sun;
+  - two obelisks;
+  - a 22 × 6.8 m forecourt.
+- Stone: calm peach and sand, the red band and teal trim.
+- Budget: 3,546 triangles (limit 4,000), 42 box colliders, and named spots for the door, the exit, the sign, the guide, the broom, the shelves and the camera.
+- Site: the park's head, on the gate's axis x 53.5 with the stair's foot on the original's door line z −83.8. The original has its door from Temple-Park at our (49.7, −83.8), facing down the park (high confidence; the evidence is in the doc).
+- The hooks to move (door/teleport, the `bu161-park` exit, the grille, the board, Odo's corner in park170) are listed with old and new spots in `docs/lba-maturity/DESERT-1812-TEMPLE.md`. So are the things to clear and the ground work. TEMPLE-163/LIFE-165 hooks are all indoors and unchanged.
+
+## 18.12 DESERT-1812 temple: placed (owner approved)
+
+DESERT-1812 b is placed in the game, on by default. `?desert1812=old` gives the island exactly as before. Nothing is pushed.
+
+- Code:
+  - `src/game/desert1812plan.js` (the switch, the site, the door, the clear boxes, the ground);
+  - `src/game/desert1812.js` (built last before the island's batch is merged: clears the footprint, lays the kit's pieces and colliders, and carries the old front's hooks);
+  - short, switched edits in `desert.js`, `bu70.js`, `park170.js`, `temple161plan.js` and `props613.js`.
+- Hooks:
+  - the park's door into the hall is at (53.5, −93.4) in the portal, reached from the terrace (y 3.0); out by `bu161-park` onto the terrace;
+  - the grille stays across the way in until the dig;
+  - the board and its read are on the forecourt;
+  - Odo's lamp and offering are at the east newel, his broom by the west jamb, and he has an outdoor spot on the forecourt;
+  - the swept flags, the ramp and the stepping stones are retired;
+  - TEMPLE-163/LIFE-165 are indoors and unchanged.
+- Cleared from the footprint: the corral fences' ends, the crate stack, three palms, two shrubs, and the boulders and scree. The water tank stays: moved 2 m west it blocked the way into the well's pen.
+- Old saves inside the new stone load on the forecourt or the terrace.
+- Against LBA2: the gate and the door line match the original. Our well is 2.9 m off and the kiosk 7.5 m off; neither is moved here.
+- Tests and pictures: see `docs/lba-maturity/DESERT-1812-TEMPLE.md` ("Placed") and `captures/desert-1812/temple/`.

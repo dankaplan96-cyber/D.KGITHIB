@@ -24,6 +24,7 @@ import { tm, pm, cached, bbox, cyl, lathe, rod } from './kit.js';
 import { glowSprite } from './interiors.js';
 import { geo142b, mat613 } from './props613.js';
 import { PARK_DOOR } from './temple161plan.js';
+import { D1812 } from './desert1812plan.js';   // (DESERT-1812 b: the front, its ramp and flags gone; the lamp and broom at the new temple: desert1812.js)
 import { PARK_WELL, DP3 } from './desertpolish3.js';
 import { ROOMS161 } from './rooms161.js';
 import { DESFEET1712 } from './esmer202.js';   // (DESFEET-1712: the swept flags bedded 1.5 cm deeper; ?desfeet1712=old)
@@ -49,7 +50,7 @@ const NICHE = { x: FRONT.x + 1.72 };                                            
 const BU70_ON = (() => { try { return new URLSearchParams(globalThis.location?.search || '').get('bu70') !== 'old'; } catch { return true; } })();
 let RAMP = null, busy = false;
 export function p170Ground(x, z, h, raw) {
-  if (!P170 || !ROOMS161 || !BU70_ON || busy) return h;
+  if (!P170 || !ROOMS161 || !BU70_ON || D1812 || busy) return h;
   const dx = Math.abs(x - FRONT.x), f = FRONT.f;
   if (dx >= 3.2 || z <= f - 1.2 || z >= APRON.z1 + 1.0) return h;
   if (!RAMP) { busy = true; try { RAMP = { a: Math.min(raw(FRONT.x, f), raw(FRONT.x - 2.5, f), raw(FRONT.x + 2.5, f)), b: raw(FRONT.x, APRON.z1) }; } finally { busy = false; } }

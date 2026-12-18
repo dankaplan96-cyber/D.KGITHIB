@@ -6,6 +6,7 @@
 // the specks left. Nothing of LBA2's bricks, meshes, pictures or words: a height per square, as the plans show it.
 //   chars: '.' nothing (the dark void outside the temple's halls), '0'…'9' 'a'…'p' layers 0…25
 //   planRows(id) → the patched rows; planGrid(id) → { H (rows of layers, −1 void), NI, NJ, wall(layer) }
+import { D1812, DOOR1812 } from './desert1812plan.js';   // (DESERT-1812 b: the park's door)
 export const CELL = 0.8672, LAYER = 0.4336;
 const LAYERS = '0123456789abcdefghijklmnop';
 const RAW = {  S10: [
@@ -346,7 +347,9 @@ export const T161_ROOMS = Object.keys(T161_AT).concat(TEMPLE163 ? Object.keys(T1
 Object.assign(T161_AT, T163_AT);
 // the temple's way in from Temple-Park (REF-160: LBA2's at our desert-local (49.7, −83.8), 17 m south of the park's well);
 // its front faces north, toward the well and the gate
-export const PARK_DOOR = { x: 49.7, z: -83.8, r: 1.0 };
+// (DESERT-1812 b: in the new temple front's portal at the park's head, reached from its terrace: desert1812plan.js DOOR1812;
+//  ?desert1812=old: the old front's, LBA2's own door spot)
+export const PARK_DOOR = D1812 ? { ...DOOR1812 } : { x: 49.7, z: -83.8, r: 1.0 };
 // a cell (continuous: i + 0.5 is a cell's centre) in the world
 export function cellWorld(room, i, j) {
   const r = RAW[T161_GRID[room]], A = T161_AT[room];
