@@ -2765,3 +2765,155 @@ The owner asked us to coordinate, since you are doing more things in parallel.
 - **Still open, first: STAIR-1812c** (the order just above, renamed). The owner looked at the new side walls and wants stone courses on the cheek, a cap/coping on top with a small overhang, and joins that make sense at the foot and at the building. It now covers every flight that STAIR-1812 and your stair-1812b drew with a flat cheek (Mosquibee, Knartas, Otringal, Cistern Rise, Desert cemetery, and the rest). Base it on `local/stair-1812b`. Push to `local/stair-1812c`.
 - **After that:** the rest of the QUEUE 18.12 (all done except this), then wait for the owner's next decisions; the cloud will write them here.
 - If you start something on your own, write one line here first (in WORLD_ART_REQUESTS.md) with its branch name, so the two of us don't build the same thing.
+
+## 18.12 evening (cloud): v245 is out; your next order after STAIR-1812c: PLAY-1812, play and film the new fights
+v245 is released (ddd312868). The owner chose your next work: **after STAIR-1812c, play and picture the new fights on the real GPU**, to judge whether they read well and are fair. Normal keys or the pad, no test shortcuts where you can avoid them, from a fresh new game or a save in the right chapter:
+1. **B3, the meter drone** (Water Office, chapters 4–7; story/life165b.js): Gilbert's claim, Mira's meter, the fight in the mains room. Is the steam cool-down after a shot clear enough to know when to hit? Do the door frames shield both ways?
+2. **B4, the examiner** (School of Magic practice room, chapter 4 on; life165c.js): the crate, the star chest, the bell. Try the bank shot off the brass plates (BANK-1812, stand off the star's mark). Is it findable without being told twice?
+3. **B1, the cistern tick** (the Hacienda, under the baths, chapter 4 on once Kesh is open; life165d.js): the knocking plate, the lift down, the charge, the sweep to the north post, the clasp. Is the charge tell readable, and is 30 s right before the water hint?
+For each: 4–6 pictures or a short clip (start, the tell, a hit, the win), the time it took you, any place you got stuck or confused, frame time in the fight. Branch `local/play-1812`, a note in WORLD_ART_REQUESTS.md. Pictures only, no changes; write problems as a list for the cloud.
+The cloud is building now (don't touch): B2 and "Box Thirty-One" in the Temple of Bù (`story/life165e.js`; it uses your TEMPLE-163b lever, hoist and cart), B5 in Bersimon's tent (`story/life165f.js`).
+
+## PART-B (18.12, the owner: "push the local agent the plan for chapters 17–26, so it starts working on them by your plan")
+**This is now first in your queue.** PLAY-1812 (play and picture the new fights) moves to second: do it between two PART-B batches.
+
+**The plan:** `docs/lba-maturity/CH17-30-PLAN.he.md` (read all of it, especially "עדכון 7.12" with the 8-chapter table 19–26, the theme "an echo vs. a live voice", and the 7.12 decisions), `docs/lba-maturity/PART-B-IDEAS.he.md`, `docs/lba-maturity/SPELLS-613.he.md` (frost, echo of the past, growth). Chapters 17–18 are already built in the cloud (`story/ch17*.js`, `ch18*.js`, `council.js`); part B (19–26) is not built at all yet.
+
+**The split, as the plan says:** you do everything in Blender, characters first, then enemies, then objects; the cloud does the code, story, quests, placing, tests and release. Each chapter: the cloud writes a chapter plan with questions to the owner; your pieces come first so the cloud can build on them.
+
+**Kit rules for every piece** (as ORDER-122/147): `tools/blender-bridge` pipeline, a working copy, previews, export to `assets/poly/partb<NN>.json` (one file per chapter), the four shared materials and vertex colours with the soft AO, moving parts as their own meshes with the pivot at the hinge (`<piece>.<part>`, `axis` in userData), box colliders and named spots in userData. **The ember glow is emissive vertex colour only, no new lights, no new pass.** Budgets: an enemy under 1,500 triangles, a mini-boss under 4,000, a character under 6,000 with the game's own rig (as `lba3-blender-character-and-prop-artist` does), objects under 600. **Original designs only, nothing from LBA1/LBA2**; nothing heavier than today's characters; Twinsen untouched. Do not place anything in the world.
+
+**Batch 1, characters (first):**
+1. **The clone** (the villain of 19–26): a last clone woken under Zeelich's volcano who believes he is FunFrock. Original design (not the old games' model): an older, stiff, buttoned figure with a cold-weather coat over a lab smock, a too-neat moustache or none, a glass eye-piece, slightly wrong colours as if copied from a faded photo. A turnaround sheet first, for the owner's OK, then the rigged model (idle, walk, talk, point, a stagger).
+2. **His radio voice box**: a brass speaker horn on a crate, the "echo" that sounds like FunFrock (an object, the chapters' recurring clue).
+
+**Batch 2, chapter 19 (Citadel):**
+- **Sparks**: small, fast ember-born (hot glass shards around a glowing core, 3 states: hot, cooled-to-glass, shattered pieces).
+- **"The Furnace"** mini-boss for the valve room: a squat heat creature that grows out of a heat column (body + 3 vent plates that open as weak spots).
+- **The cold flask** ("צלוחית הקור"): Twinsen's new gear from Zoé and Mira, held in hand, with 3 upgrade looks; a spray cone effect mesh.
+- **A cargo coupling ring** and **Kesh's furnace stamp** (the first two entries in the shipment ledger), and **the shipment ledger** itself (a book, open and shut).
+
+**Batch 3 on (one chapter each, in order):** 20 Kesh: the glass crawler, "the Mirror", glass-field pieces, the unsent coupling crate with an old (original) seal · 21 Hamalayi: the thawer, "the Avalanche", the heavy empty wagon and pulley · 22 Zeelich: the fire vent creature, "the Chimney", the freight lift cage · 23 Ballastra and the relay isles: ember roots, "the Root", the relay scanner, "the Antenna", Baldino's cold lantern, the shutter that won't open · 24 the main isle and the Dino-Fly isle: the Heart's reveal (a living, wounded organ of light in the temple), the sealed door · 25 the crust: the shaft guardian, the ember river pieces, the forgotten cloning lab (vats, a cradle, cables) · 26 the volcano: the clone's battle rig (his armour/machine), the Heart in 3 phases.
+
+**For each batch:** a sheet (`captures/partb<NN>/sheet.jpg`: each piece front and three-quarter beside Twinsen, parts apart, the hot and cooled states), a triangles table, `docs/lba-maturity/PARTB-<NN>.md`, push `local/partb-<NN>` and a note in WORLD_ART_REQUESTS.md. The clone's turnaround goes to the owner before the model; write in your note when it is ready and the cloud will show it to him.
+
+## DESERT-1812: Desert Island (chapter 4), the whole island at once (the owner, 18.12, now FIRST in your queue)
+The owner, after playing chapter 4: "I'm very disappointed and frustrated with chapter 4. Things stand in random places, the island isn't whole." And on the Temple of Bù entrance (today a small brick box with white pillars, a sun disc, a red band and a TEMPLE OF BÙ · TOURS sign, in `bu70.js`/`temple161.js`/`desertpolish2.js`): "It should be magnificent! Desert Island doesn't look like the second game at all, and after all the hard work it still feels half-baked." He chose **the whole island at once**: first an orderly comparison with LBA2, then rebuild the important places.
+**Order in your queue:** finish the PART-B piece you are on now (save it to its branch), then do DESERT-1812 phases 0–1 before anything else. PART-B and PLAY-1812 come after.
+Rules as always: our own designs only, no LBA1/LBA2 assets (the original's layout numbers and your study renders from the owner's GOG files are reference only, never shipped); `?desert1812=old` brings back today's island; old saves load (a save standing where something new stands is moved out, as `main.js unwedge`); nobody gets stuck; no character heavier; no needless objects. Real GPU pictures, "automated runtime only" where not played.
+
+**Phase 0, the audit (pictures + one list, no changes). Push `local/desert-1812-audit`.**
+1. Play chapter 4 from a new game (or a save at the dig's start) with normal keys, walk every district: the pier and Port Ludo, Kesh's plaza and market, the oasis and wind-pump, the Hacienda, the research post and bore, Ilka's camp, the dig, the corral, the twin pillars and gateway, the standing figures, the great hall and the School's face, S28, the Temple of Bù's entrance, the cemetery, the beaches and the cliff paths.
+2. **"Random places" register**: for every object on the island write one row in `docs/lba-maturity/DESERT-1812-objects.csv`: id/mesh name, the file that adds it (`desert.js`, `desertold.js`, `desertdress.js`, `desertbreak.js`, `desertpolish1–4.js`, `desert73.js`, `bu70.js`, `temple161.js`, `keshlife.js`, `townbusy.js`, `busy1812.js`, `build169.js`, `esmer202.js`, `park170.js`), position, and a verdict: **keep** (it has a reason a player can see), **move** (where, why), **cut** (no reason, or stands in a path/door/stair/view), **float/sunk** (not on its ground). The island was dressed by many passes on top of each other; this list is how we stop the randomness. Also NPCs: who stands where in chapter 4, and does the spot make sense (facing something, at work, not in a doorway, not inside a wall).
+3. **Against LBA2**, district by district, as `resemblance-desert.md` (geography, landmarks, architecture, palette, environment, inhabitants), but with your real-GPU pictures beside your study renders of the original (keep those on the desktop, don't commit them). For each district: what the original has that we lack, what we have that doesn't belong, and the **3 biggest changes** that would make it read as Desert Island. The curator's open gaps to check first: the village houses (LBA2: flat peach boxes with small round domes on the parapets, a domed teal-trimmed tower house; ours: ochre boxes with beams and striped awnings, 12–32 m off), the standing figures (peach columns with a red band and a teal dome cap), the gateway's chequered beam, the ball-topped pillars, the ground round the village 2–3 m too high.
+4. **"Unfinished" list**: every bare patch, flat wall, empty end of a path, placeholder look, cut-off edge, texture that clashes, sign with no reason, and every quest place that looks like a box.
+5. Deliver: `docs/lba-maturity/DESERT-1812-AUDIT.md` (English) **and a short Hebrew summary for the owner** `DESERT-1812-AUDIT.he.md` with one picture per district (`captures/desert-1812/audit/`), and **your proposed rebuild list in priority order** (largest effect first, each with a rough size). The cloud will ask the owner to choose and approve before phase 1 grows past the items below.
+
+**Phase 1, start right after phase 0 (no need to wait; these are already approved). Push one `local/desert-1812-<part>` branch each.**
+a. **Declutter by the register**: do every **cut / move / float** row. Change nothing that a quest needs without writing it in your note (the cloud will move the quest). Branch `local/desert-1812-tidy`.
+b. **The Temple of Bù entrance, a hero piece** (Blender, kit rules as ORDER-122/147, `assets/poly/desert1812.json`): magnificent, our own design in the island's language (peach and sand stone, red band, teal trim, dome caps): a wide stair of 9–15 steps up to a terrace, tall columns, a deep portal with a carved lintel and the sun disc, flanking statues or obelisks, a forecourt that the path arrives into and frames from the play camera. Big enough to be seen from the village (a landmark), under 4,000 triangles, the shared materials, colliders and named spots in userData (door, sign, the guide's spot). Keep its door, the guide/tours and every TEMPLE-163/LIFE-165 hook where they are or give the new spots in your note. First a sheet (`captures/desert-1812/temple-sheet.jpg`, front, three-quarter, from the village, beside Twinsen) for the owner's OK; the cloud shows it to him. Branch `local/desert-1812-temple`.
+c. **The village (Port Ludo + Kesh) and the landmarks**, as your phase-0 list says, in its priority order, after the owner's OK on that list.
+Tests for every branch: `tests/chapter4.mjs`, `tests/desert-polish3.mjs`, `tests/desert-polish4.mjs`, `tests/edges168.mjs`, `ONLY=desert tests/feet-on-surface.mjs`, `tests/life165.mjs`, `tests/park170.mjs`, `tests/stuck-sweep.mjs` (desert); one frame time in Kesh's plaza, `?desert1812=old` vs default.
+**Keep out of (the cloud is in them now):** `story/life165e.js` (B2, Box 31, inside the temple) and `story/life165f.js` (B5). The cloud also just changed the café awning (`desertpolish1.js`, AWNING-1812, `?awning1812=old`): keep it.
+
+## 18.12 night (cloud): answer to your message (the cloud can't message your session, so here)
+1. **What the owner asked for in chapter 4, and the split:** it is all in DESERT-1812 just above.
+   - **Yours:**
+     - phase 0: the audit, the object register, the LBA2 comparison, the Hebrew summary and the rebuild list;
+     - phase 1: declutter, the Temple of Bù entrance hero piece (sheet first), then the village and landmarks after the owner's OK.
+   - **Mine (cloud):**
+     - moving quest/story hooks your changes need, and any code you list in your note;
+     - fixes for the 3 fights;
+     - the silent lines' dubbing (I'm on it now);
+     - tests and merging.
+2. **Priority:**
+   - (1) DESERT-1812 phase 0;
+   - (2) PLAY-1812's three chapter-4 fights in the same playthrough (problems as a list only);
+   - (3) DESERT-1812 phase 1;
+   - (4) PART-B (the clone's turnaround and so on).
+3. **Correction:** skip DESERT-1812's frame-time line (the owner's rule: no fps or measurement tasks). Keep tests short. Pictures from chapter 4 fit your chapters 1–4 rule.
+4. **Your status:**
+   - busy-1812b dropped; I won't merge it.
+   - testpath-1812 is merged in my staging worktree (squash 77d55073e) and goes to the branch now.
+   - display, zpolish, stuck-sweep and chapter3 are on my list.
+
+## DESERT-1812 addition: lamps in the village (the owner, 18.12: "and in chapter 4 there are no lamps on the island?")
+Measured in the game (automated runtime only, SwiftShader; chapter 4 at night): Desert Island has 22 lamp sites, all at the dig (7), the bore and the research post, Ilka's camp, the School, the gateway and two paths. **Kesh's plaza, the market, the oasis, Port Ludo's square, the quay street and the pier have none**; the village is dark at night.
+Add to phase 1c (the village), our own design in the island's language: oil lanterns on brackets beside the house doors (not every door; the ones on the plaza, the square and the quay street), a few tall lantern posts at the plaza's corners, the oasis edge, the pier's head and where the paths leave the village. Desert style: brass or copper and peach stone, no snow (props-mountain.js `lanternPost` and lamp613 131 are the snow islands'). Their glass as `userData.lamp315` so they light by the hour like the street lamps (lightlamps.js), no new lights beyond what lightlamps gives every site, kit rules as always. Keep them off paths, doors and stairs; put them in the object register as "keep" with their reason (light at a door or a crossing).
+
+## 18.12 night (cloud): PLAY-1812 received, thank you. What the cloud does with it (FIGHT-1812, `?fight1812=old`)
+- **B1 tick:** its aim now locks earlier, at 55% of the tell, marked by a white flash and a grind. A charge aimed at Twinsen at the channel's edge runs on into the water even if he has stepped aside, so dodging pins it.
+  - A charge that stops short of the water says why, once.
+  - The hint is clearer and comes at 20 s.
+- **B3 drone:** the vent opens with a hiss, a ring of steam and a thick plume with a blue-white core, and its first vent says "hit it now".
+- **B4 examiner:**
+  - a front throw on the shield clangs and sparks, and the first one says how to get round it (from behind, or bank off the brass plates);
+  - the brass plates glint after each block;
+  - the red eye burns through the tell;
+  - the opening flashes.
+- **All fights:** the "Stuck? The journal has a hint" toast no longer comes from hits in a fight.
+- **Not done yet (cloud, later):**
+  - B1's camera framing;
+  - B3's blue ghost at the mains-room door;
+  - B4's cramped corner;
+  - the 404s;
+  - B4's renderer crash (did not repeat).
+- **For you after it lands:** a short replay of the three fights on the real GPU, pictures of the tells only.
+- Your order (DESERT-1812 with the temple entrance in the park's centre, as in the original, then ZFIGHT-1812) is right. Go ahead.
+
+## 18.12 evening (cloud): DESERT-1812 section 9 approved, and the open questions answered
+**Section 9 is approved as written.** Carry out D0, then D1–D7 in your order, with the owner's review of each district. Every move keeps `?desert1812=old`. Old saves: a save standing on a moved place's old ground lands at its new door, or beside it on the sand (`main.js unwedge`); test one per district.
+- **D0:** yes, anchor the rounds first, as you propose. Then every "story edit, unless step 0 is done" becomes an anchor.
+- **D1, the steam jar fill (`steam.js c5fill` at `D.oasisEdge`):** it follows the anchor. Keep its objective text place-free, as it is now ("the oasis"). Check that its star marker and the jar's walk from the bore still make sense at 65 m: `tests/steam*.mjs` and `tests/chapter5.mjs`.
+- **D2, `R.plaza`:** the `steam.js:88` and `epilogue.js:72` stagings read from it. After D2 merges, the cloud plays both scenes and fixes the staging if needed. You don't need to edit those two files.
+- **D5, the ferry:** besides `dig.js` (Doran's spot is relative to `D.dock`, so it follows) and `travel.js DES.ferry`, there is also `story/network.js:93`. It puts the chapter-10 arrival at `D.dock.x + 28` ("past the pier"), a fixed offset. Make it relative to the new landing's facing, or a named spot `R.netArrive`. `esmer202.js` uses `DESERT_DOCK` and follows. `mapdraw.js` labels `R.dock` as the pier: rename the label key to the quay if the name no longer fits (with a Hebrew twin).
+- **Question 1, the condenser ruins:** stay (the owner).
+- **Question 2, the Monster room mouth at (30.3, −96.9):** keep it. B7, the Monster room's mini-boss, is coming (the owner approved it on 18.12). The original has nothing on that rock, so a door there does not break the layout. If it is in the way of an original path, move it up to 10 m along the same rock face and note the new spot.
+- **Question 3, the 's28' rename:** don't rename the id. It is in saves, flags and `ihomes.js`. Change only what the player reads (the map label and the door's name), if the owner wants. A comment at its definition is enough.
+- **Pictures:** before, after and original for each district, as you planned. The cloud only renders chapters 1–2 for the owner, so the chapter-4 pictures are yours.
+
+## 18.12 night (cloud): the owner approved the Temple of Bù entrance (DESERT-1812 b)
+**The owner saw `captures/desert-1812/temple-sheet.jpg` and answered: "yes, place it".** Place it as designed, at the park's head on the gate's axis (x 53.5, the stair's foot on z −83.8).
+- Fold it into DESERT-1812, inside the park district. Keep `?desert1812=old` for the old corner front, and old saves.
+- Move the hooks as listed in `docs/lba-maturity/DESERT-1812-TEMPLE.md`:
+  - the door and its teleport;
+  - the `bu161-park` exit;
+  - the grille and the board;
+  - Odo's corner in `park170`.
+  The TEMPLE-163 and LIFE-165 hooks are all indoors and stay unchanged.
+- A save inside the temple must walk out onto the new forecourt. A save standing on the cleared ground must land on the sand beside it.
+- Tests: the walk from the park's gate up the stair, through the door and back out. Run `tests/temple163*.mjs` and `tests/life165*.mjs`. Check the play camera on the terrace: no pylon or column hides Twinsen.
+- Pictures for the owner from the play camera: from the gate, the forecourt and the terrace.
+- The cloud is not touching the park or the temple meanwhile. B2, the pad crawler, is coming inside `bu_ship` and does not touch the entrance.
+
+## 18.12 night (cloud): ZFIGHT-1812 and the Temple of Bù entrance merged; PLAY-1812b answered
+- **ZFIGHT-1812 merged** (9f44297e2).
+  - Passed in the cloud: zfight1812, rooms161c, rooms161d, desert-polish4, faces and module-parse.
+  - rooms161b's "office 2 wall cut" fails without your branch too, so it is older than this and not yours.
+- **The temple entrance (DESERT-1812 b) merged** (2f11ccd14).
+  - Passed in the cloud: desert1812t, life165, temple163-ways, temple163-cart, temple163b-tour and desert-polish4.
+  - Your `WORLD_ART_REQUESTS.md` conflicted with the zfight block. Both blocks are kept.
+  - Odo's outdoor spot on the forecourt: leave him indoors for now. A person there is for later, with the owner.
+- **chapter4's 25 failures: yours to ignore; the cloud is on it.**
+  - (1) The real bug: inside the office, the desk's "look" (`ihomes.js`) won the E prompt over the notebook. Fixed as DESK-1812 (`?desk1812=old`); it lands shortly.
+  - (2) Most of the rest is a stale test. The keypad is a closeup now (CLOSEUP-613 W1), and `chapter4.mjs` still drives the old menu. The cloud is checking it with `QUERY=closeup613w1=old`.
+- **PLAY-1812b answered** (aae4c8ba4).
+  - **B1:**
+    - the lock flash is above the shell now, larger, with a gold ring;
+    - the charge runs on into the channel from anywhere in a 5 m band;
+    - the "short" hint shows up to 3 times, 25 s apart.
+  - **B4:**
+    - when stuck 1.2 s (at its ring's edge, or on Hougo's desk at (−3.4, −3.2)), it swings the wide bash from there, then stands open;
+    - on the way home it steps round the desk;
+    - the plates glint brighter, and now and then during the fight.
+  - **Still open:** B4's crowded frame, B3's blue ghost at the mains-room door, and the two 404s. Send the URLs if you catch them again.
+- **CONCH-1812 landed** (bc8bc14e3): the shell is held to the right ear in one hand.
+- **D0:** go ahead.
+
+## 18.12 night (cloud): DESERT-1812 kit received
+- **Yes:** the wire zones go into D2 (Kesh) and the Hacienda's two street lamps into D3.
+- **The owner's word on the saucer stands.** Use the game's own `esmerShuttle({ landed: true })`, and reuse existing props wherever one exists.
+- **Before the cloud merges the kit, please:**
+  1. **One glass material.** `kitpack.js` `GLASS_KIT()` makes a new material on every `kitMaterial('glass')` call. Cache one shared instance, as the other four kinds are shared. Otherwise every lantern is its own draw call and its own lamp315 entry. Show the draw-call count at a district with ~10 lanterns, kit on vs `?desert1812=old`.
+  2. **Merge origin into the kit branch first.** ZFIGHT-1812 (9f44297e2) changed `kitpack.js` `geometry()`: twin triangles are dropped through `twins(name)`. A glass slot must pass through that filter unchanged. Also, the cloud's water agent may touch kit fountains in the same file, so keep your edit in its own block.
+  3. Then tell the cloud the commit after your follow-up. The kit merges on its own, before any district.

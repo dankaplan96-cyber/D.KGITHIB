@@ -17,6 +17,7 @@
 //           day's bill (CLOUD CRIER · NEWS) tied to the stall's post beside it
 import * as THREE from 'three';
 import { stepMat } from '../engine/textures.js';   // (P139a: ?fortstairs=calm)
+import { STAIR1812, stair1812 } from './stair1812.js';   // (STAIR-1812b: the bank's steps as one built stair; ?stair1812=old)
 import { MAT, M, rbox, cyl, sphere, canvasTex, plane, Kit } from './props.js';
 import { rockGeometry } from './vegetation.js';
 import { dogRig } from './dogs.js';
@@ -170,12 +171,18 @@ function bankSteps(parent, physics, foot, wf, stone) {
   //  stands higher sits 5 cm over the bank)
   const top0 = span(z0 - 0.2 + 0.05, 0.5).hi + 0.03, r = (top0 - ice) / n, T0 = [];
   for (let j = 0; j < n; j++) { const lz = z0 + (j + 0.5) * d; T0.push({ lz, top: Math.max(top0 - j * r, span(lz, d + 0.12).hi + 0.05) }); }
+  // (STAIR-1812b, the owner 18.12: "no textures of this kind in the whole game": each step a rounded block of the small grey
+  //  stone, each on its own UVs, set 3 cm off line and turned a little: a heap of tiles; now one built stair in the same
+  //  grey, its treads where the blocks' tops were; the colliders as they were. ?stair1812=old: the blocks)
+  const S1812 = STAIR1812 ? [] : null, head = z0 - 0.4;
   T0.forEach(({ lz, top }, j) => {
     const back = j === 0 ? 0.4 : 0, front = j === T0.length - 1 ? 0.35 : 0, dd = d + 0.12 + back + front, cz = lz + (front - back) / 2;
     const g = span(cz, dd), t = j === 0 ? Math.max(top, g.hi + 0.03) : top, bot = g.lo - 0.15, h = t - bot, p = wf(0, cz);   // (the top one over its ledge part)
-    k.add(rbox(S.w - (j % 2) * 0.06, h, dd, 0.03), stone, (j % 2 ? 0.03 : -0.03), t - h / 2 - foot.y, cz, ((j % 3) - 1) * 0.03);
+    if (S1812) S1812.push({ k: j, va: j ? lz - d / 2 - head : 0, vb: lz + d / 2 + front - head, top: t - foot.y, bot: bot - foot.y, ul: -S.w / 2, ur: S.w / 2 });
+    else k.add(rbox(S.w - (j % 2) * 0.06, h, dd, 0.03), stone, (j % 2 ? 0.03 : -0.03), t - h / 2 - foot.y, cz, ((j % 3) - 1) * 0.03);
     out.push(physics.add({ type: 'box', x: p.x, z: p.z, hw: S.w / 2, hd: dd / 2, rot: foot.ry, top: t, stair: true }));   // (stair: the height under his feet decides, as the game's stairs)
   });
+  if (S1812) { const at = (v, u) => [-u, head + v]; stair1812(k, { at, ground: (v, u) => { const p = wf(...at(v, u)); return T.heightAt(p.x, p.z) - foot.y; }, dir: [0, 1], pieces: S1812, cheek: false, landing: false, seed: 8, world: (x, z) => { const p = wf(x, z); return [p.x, p.z]; }, island: 'hamalayi-bank', stone: '#b8b4ae', shade: 0.5 }); }
   k.flush();
   return { grp, cols: out };
 }

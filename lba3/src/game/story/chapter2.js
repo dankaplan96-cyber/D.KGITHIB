@@ -48,6 +48,9 @@ const VESKWATCH = typeof location === 'undefined' || !/[?&]veskwatch613=old\b/.t
 // by the two of them in person beside him (Arthur and Zoé stay on the radio: they are on Twinsun). Whoever is still on
 // the way when Twinsen uses it is put there (a cut to black and back where the camera sees it, under "Hours later"). A
 // load after the launch has them by the console. ?console1212=old: as before
+// CON-1812 (the owner, 18.12): Baldino and Doran wait beside the console, not before it, and Baldino says plainly why
+// Twinsen goes there (c2_bal_toconsole). `?con1812=old`: as before
+const CON1812 = typeof location === 'undefined' || !/[?&]con1812=old\b/.test(location.search);
 const CONSOLE1212 = typeof location === 'undefined' || !/[?&]console1212=old\b/.test(location.search);
 //
 // MILLS (REVIEW-TASKS-19-11 task 5): the brakes have a cost. The plaza fountain and the pumps up to the east terraces run
@@ -187,7 +190,10 @@ export class Chapter2 extends ChapterBase {
         //  first lines were done, so he appeared out of nowhere beside Twinsen on the open deck)
         // (P83: beside him, facing him: 1.8 m before him is the spaceport terminal's gate now)
         if (!f.c2_planTaken && f.c1_plan) { const L = this.arrival(), F = Z.spaceport?.flank?.guard; return F ? { x: L.x + F.dx, z: L.z + F.dz, a: Math.atan2(-F.dx, -F.dz) } : { x: L.x + 1.6, z: L.z + 0.3, a: -Math.PI / 2 }; }
-        return f.c2_shield ? { x: plat.gate.x + 0.5, z: plat.gate.z + 3.2, a: -Math.PI / 2 } : S.guard;
+        // (CON-1812, the owner's photo 18.12: his spot after the shield went down was 0.8 m from the gate's north pylon's
+        //  axis, inside its 0.72 m drum: he stood in the pillar. 1.2 m further out on the island side, clear of the pylon
+        //  and the wall. ?con1812=old: as it was)
+        return f.c2_shield ? { x: plat.gate.x + (CON1812 ? -0.7 : 0.5), z: plat.gate.z + (CON1812 ? 3.6 : 3.2), a: -Math.PI / 2 } : S.guard;
       case 'zoe': return f.c2_zoeStart && !f.c2_broadcast ? null : undefined;
       case 'worker': return null;
     }
@@ -248,6 +254,15 @@ export class Chapter2 extends ChapterBase {
   // up it in view, rather than walk a straight line through the houses from his ship)
   conSpot(id) {
     const C = this.Z.platform.console, face = (x, z) => Math.atan2(C.x - x, C.z - z);
+    // CON-1812 (the owner, 18.12, a photo: "they block my way to the console"): Baldino stood 2 m straight before its
+    // knobs and Doran beside him, both on the side Twinsen works it from. Now both off its right end (the console's own
+    // frame, zeelich.js: rotation -π/2 + 0.35; its operator's side +z), the way to its front left clear.
+    // `?con1812=old`: where they stood
+    if (CON1812) {
+      const r = -Math.PI / 2 + 0.35, c0 = Math.cos(r), s0 = Math.sin(r), W = (lx, lz) => ({ x: C.x + lx * c0 + lz * s0, z: C.z - lx * s0 + lz * c0 });
+      const p = id === 'baldino' ? W(1.45, 0.55) : W(1.8, 1.7), face2 = Math.atan2(W(0, 1).x - p.x, W(0, 1).z - p.z);
+      return id === 'baldino' ? { ...p, a: face2 } : { ...p, a: face2, from: this._doranFrom ?? { x: C.x - 18, z: C.z + 4.6 } };
+    }
     if (id === 'baldino') { const x = C.x - 1.7, z = C.z + 1.3; return { x, z, a: face(x, z) }; }
     const x = C.x - 2.4, z = C.z + 2.9;
     return { x, z, a: face(x, z), from: this._doranFrom ?? { x: C.x - 18, z: C.z + 4.6 } };
@@ -648,7 +663,10 @@ export class Chapter2 extends ChapterBase {
     if (silent) return;
     g.audio.play('rumble');
     g.camRig.shake(0.4);
-    this.chain([['hero', 'c2_shield_down'], ['hero', 'c2_tw_free']], () => { g.updateObjective(); g.save(false); });
+    // (CON-1812, the owner 18.12: "I open the platform and he doesn't react, says nothing, just stands": the guard who
+    //  would not move answers the shield going down, when he is there to see it)
+    const gd = this.npc('guard'), gHere = CON1812 && gd?.present && g.speakerHere?.(gd);
+    this.chain([['hero', 'c2_shield_down'], ...(gHere ? [['guard', 'c2_guard_open']] : []), ['hero', 'c2_tw_free']], () => { g.updateObjective(); g.save(false); });
   }
   // REVEAL-CAMS: Vesk's last words in a medium two-shot with Twinsen, then (veskDescends) the low view of him on the lift
   veskBeat() {
@@ -724,7 +742,7 @@ export class Chapter2 extends ChapterBase {
         // (P81: the camera has shown the pad and the ship: nobody narrates it. Baldino says why they wait, then the plans)
         const talk = () => {
           const here = !!this.npc('baldino')?.present, bal = here ? 'baldino' : 'balradio';
-          this.chain([[bal, 'c2_ship_bal2'], [bal, here ? 'c2_after_bal' : 'c2_after_bal_r']], () => { g.updateObjective(); if (CONSOLE1212) this.toConsole(); g.save(false); });
+          this.chain([[bal, 'c2_ship_bal2'], [bal, here ? 'c2_after_bal' : 'c2_after_bal_r'], ...(CON1812 ? [[bal, here ? 'c2_bal_toconsole' : 'c2_bal_toconsole_r']] : [])], () => { g.updateObjective(); if (CONSOLE1212) this.toConsole(); g.save(false); });
         };
         // (BALWALK-613: he walks up first, and speaks once he is beside Twinsen, or after 8 s at most)
         if (this._balHold) { this._balHold = false; this.story.refreshCast({ walk: true }); this._balTalk = { t: 0, talk }; }

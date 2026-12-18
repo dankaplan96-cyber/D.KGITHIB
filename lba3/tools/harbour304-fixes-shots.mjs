@@ -7,6 +7,7 @@
 //   SERVE=1 TAG=after node tools/harbour304-fixes-shots.mjs
 import { launch, open } from '../tests/lib/boot.mjs';
 import fs from 'node:fs';
+import { fileURLToPath } from 'node:url';
 const QS = process.env.QS || '', TAG = process.env.TAG || 'after', ONLY = process.env.ONLY;   // (ONLY=awning: the awnings' pictures alone)
 const OUT = process.env.OUT || 'captures/harbour-304/fixes';
 fs.mkdirSync(OUT, { recursive: true });
@@ -18,7 +19,7 @@ await page.click('[data-act="new"]');
 if (await ev(() => game.screen === 'confirmnew')) await page.click('#confirmnew [data-act="newyes"]');
 await page.waitForFunction(() => game.state === 'play' && game.room?.id === 'house', null, { timeout: 600000 });
 await ev(() => { game.testFreeze = true; game.settings.controls = 'classic'; game.step(0.5); P.settle(); P.yardFirst = false; });
-await page.addScriptTag({ path: new URL('../tests/lib/stucksweep.js', import.meta.url).pathname });
+await page.addScriptTag({ path: fileURLToPath(new URL('../tests/lib/stucksweep.js', import.meta.url)) });
 const facts = await ev(() => {
   SW.enter('citadel'); game.doorCool = 999;
   for (let i = 0; i < 20; i++) game.step(0.05);

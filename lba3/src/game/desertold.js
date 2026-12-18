@@ -39,6 +39,7 @@ import { geo613, mat613, K138 } from './props613.js';   // (PROPS-613: ORDER-130
 import { KEY141 } from './vehicles141.js';
 import { DP2 } from './desertpolish2.js';   // (DESERT-POLISH-2: the plain wall's collider at its face)
 import { DBRK } from './desertbreak.js';
+import { STAIR1812, stair1812 } from './stair1812.js';   // (STAIR-1812b: the forecourt's and the plaza's steps as one built stair; ?stair1812=old)
 import { W167T, courtStores167, GEAR167 } from './world167t.js';   // (WORLD-167t: the court's stores, Hesk's gear at the camp stop; ?world167=old)
 const R161 = typeof location === 'undefined' || !/[?&]rooms161=old\b/.test(location.search);   // (rooms161.js's switch, read here: no import cycle)   // (DESERT-BREAK: the Hacienda bar's roof deck)
 import { DP1, DP1FIX, dp1Pave } from './desertpolish1.js';   // (DESERT-POLISH-1: one stone face; ?desertpolish1=old)   // (VEHICLES-141: the hand cart by house S40; ?vehicles141=old: the code-built one)
@@ -338,7 +339,12 @@ export function buildOldPlaces(C) {
       // (P136: the two steps stood 1 m apart, 0.52 m deep, ground between them and 0.34 m rises: from the plaza he climbed
       //  the first, dropped into the gap and met the second 0.68 m up; the bridge was one-way, down only. Now five
       //  touching steps of 0.42 m, six rises of ~0.17 m from the plaza up to the deck, between the stair's side walls)
-      for (let k = 0; k < 5; k++) { const sy = y - ((k + 1) * (y - pg)) / 6, sx = x1 + 0.1 + 0.21 + k * 0.42; B.add(bbox(0.42, sy - pg + 0.3, 2.6, 0, 1), M.stone, sx, (sy + pg - 0.3) / 2, cz); col({ type: 'box', x: sx, z: cz, hw: 0.28, hd: 1.3, top: sy }); }   // (the colliders overlap by 0.14 m: the ground under the feet is read 5 cm inside a brick's edge, and touching bricks left a crack he fell into)
+      // (STAIR-1812b, the owner 18.12: "no textures of this kind in the whole game": a brick per step in the small dressed
+      //  stone, each on its own UVs; now one built stair in the same sandstone, between the same side walls; the
+      //  colliders as they were. ?stair1812=old: the bricks)
+      const S1812 = STAIR1812 ? [] : null;
+      for (let k = 0; k < 5; k++) { const sy = y - ((k + 1) * (y - pg)) / 6, sx = x1 + 0.1 + 0.21 + k * 0.42; if (S1812) S1812.push({ k, va: 0.1 + k * 0.42, vb: 0.1 + (k + 1) * 0.42, top: sy, bot: pg - 0.3, ul: -1.3, ur: 1.3 }); else B.add(bbox(0.42, sy - pg + 0.3, 2.6, 0, 1), M.stone, sx, (sy + pg - 0.3) / 2, cz); col({ type: 'box', x: sx, z: cz, hw: 0.28, hd: 1.3, top: sy }); }
+      if (S1812) { const at = (v, u) => [x1 + v, cz + u]; stair1812(B, { at, ground: (v, u) => H(...at(v, u)), dir: [1, 0], pieces: S1812, cheek: false, landing: false, seed: 77, world: (a, b) => { const w = W(a, b); return [w.x, w.z]; }, island: 'desert-forecourt', stone: '#d6c9b2', shade: 0.7 }); }   // (the colliders overlap by 0.14 m: the ground under the feet is read 5 cm inside a brick's edge, and touching bricks left a crack he fell into)
       // (SWEEP-318: the stair's side walls had their outer faces in the deck's, the steps' and the parapets' side planes; 3 mm out)
       { const e = SWEEP318 ? FACE : 0; B.add(bbox(2.4, 0.5, 0.26, 0, 1), M.stone, x1 + 1.0, y - 0.1, cz + 1.17 + e); B.add(bbox(2.4, 0.5, 0.26, 0, 1), M.stone, x1 + 1.0, y - 0.1, cz - 1.17 - e); }
     }
@@ -349,7 +355,9 @@ export function buildOldPlaces(C) {
     // a stone stair from the plaza (0.3) up to the rim walk (2.3) at the plaza's south-east corner
     // (OVERLAP-SWEEP: each step at least 2 cm over the highest sand under its tread, never lower than the one before: on the
     //  slope's bulge the even rise left three treads up to 24 cm under the sand)
-    { const sx = -56.2, z0 = PLAZA.z1, top0 = H(sx, z0 + 2.6), bot = H(sx, z0 - 1.2), n = 5; let prev = bot; for (let k = 0; k < n; k++) { const zz = z0 - 0.3 + k * 0.5; let gm = -Infinity; for (const dx of [-1.15, 0, 1.15]) for (const dz of [-0.25, 0.25]) gm = Math.max(gm, H(sx + dx, zz + dz)); const y = prev = Math.max(prev, bot + (top0 - bot) * (k + 1) / n, gm + 0.02); B.add(bbox(2.4, y - bot + 0.4, 0.52, 0, 1), M.stone, sx, (y + bot - 0.4) / 2, zz, 0, 0, 0, alt(k, 2.4), 1, 1); col({ type: 'box', x: sx, z: zz, hw: 1.2, hd: 0.26, top: y }); } }
+    // (STAIR-1812b: one built stair, as the forecourt's; the colliders as they were. ?stair1812=old: the bricks)
+    { const sx = -56.2, z0 = PLAZA.z1, top0 = H(sx, z0 + 2.6), bot = H(sx, z0 - 1.2), n = 5, S1812 = STAIR1812 ? [] : null; let prev = bot; for (let k = 0; k < n; k++) { const zz = z0 - 0.3 + k * 0.5; let gm = -Infinity; for (const dx of [-1.15, 0, 1.15]) for (const dz of [-0.25, 0.25]) gm = Math.max(gm, H(sx + dx, zz + dz)); const y = prev = Math.max(prev, bot + (top0 - bot) * (k + 1) / n, gm + 0.02); if (S1812) S1812.push({ k: n - 1 - k, va: (n - 1 - k) * 0.5, vb: (n - k) * 0.5, top: y, bot: bot - 0.4, ul: -1.2, ur: 1.2 }); else B.add(bbox(2.4, y - bot + 0.4, 0.52, 0, 1), M.stone, sx, (y + bot - 0.4) / 2, zz, 0, 0, 0, alt(k, 2.4), 1, 1); col({ type: 'box', x: sx, z: zz, hw: 1.2, hd: 0.26, top: y }); }
+      if (S1812) { const zh = z0 - 0.3 + (n - 1) * 0.5 + 0.26, at = (v, u) => [sx + u, zh - v]; stair1812(B, { at, ground: (v, u) => H(...at(v, u)), dir: [0, -1], pieces: S1812, cheek: false, landing: false, seed: 78, world: (a, b) => { const w = W(a, b); return [w.x, w.z]; }, island: 'desert-plaza', stone: '#d6c9b2', shade: 0.7 }); } }
 
     // ---- the great hall in the pool: a stepped plinth rising out of the water, stone walls, a crenellated roof, the
     //      Moorish arched doorway on the north side opening onto the rim walk (shut), slit windows, a corner stair turret

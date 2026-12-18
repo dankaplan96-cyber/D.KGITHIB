@@ -6,6 +6,7 @@
 //   SERVE=1 TAG=after node tools/awning317-shots.mjs          (ONLY=name1,name2: those views alone)
 import { launch, open } from '../tests/lib/boot.mjs';
 import fs from 'node:fs';
+import { fileURLToPath } from 'node:url';
 const QS = process.env.QS || '', TAG = process.env.TAG || 'after', ONLY = process.env.ONLY?.split(',');
 const OUT = process.env.OUT || 'captures/awning-317/raw';
 fs.mkdirSync(OUT, { recursive: true });
@@ -43,7 +44,7 @@ await page.click('[data-act="new"]');
 if (await ev(() => game.screen === 'confirmnew')) await page.click('#confirmnew [data-act="newyes"]');
 await page.waitForFunction(() => game.state === 'play' && game.room?.id === 'house', null, { timeout: 600000 });
 await ev(() => { game.testFreeze = true; game.settings.controls = 'classic'; game.settings.camera = 'follow'; game.settings.camDist = 'far'; game.applySettings?.(); game.step(0.5); P.settle(); P.yardFirst = false; });
-await page.addScriptTag({ path: new URL('../tests/lib/stucksweep.js', import.meta.url).pathname });
+await page.addScriptTag({ path: fileURLToPath(new URL('../tests/lib/stucksweep.js', import.meta.url)) });
 for (const [name, region, kind, v] of VIEWS) {
   if (ONLY && !ONLY.includes(name)) continue;
   const info = await ev(([region, kind, v]) => {

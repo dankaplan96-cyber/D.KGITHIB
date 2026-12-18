@@ -5,6 +5,7 @@ import '../he-text.js';   // (HE-TEXT: the Hebrew of these lines; a key missing 
 
 Object.assign(STR.en, {
   l165b_boss_name: 'The meter drone',
+  l165b_toast_vent: 'Steam! It is cooling down after its shot: hit it now.',
   l165b_toast_cool: 'It shrugs that off. Hit it while it cools down after a shot.',
 
   // ---- Gilbert's claim

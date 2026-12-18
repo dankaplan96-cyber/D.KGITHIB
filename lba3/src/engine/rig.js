@@ -289,7 +289,9 @@ export function pumpAngle(t) {
   if (t < Q.lift + Q.push) return up + (dn - up) * smooth((t - Q.lift) / Q.push);
   return dn * (1 - smooth((t - Q.lift - Q.push) / Q.back));
 }
-const CRAFT = new Set(['tinker', 'lean', 'kneelWork', 'kneelLook', 'kneelShow', 'reach', 'tapTurn', 'touchWater', 'setDown', 'potting', 'wipe', 'reachHigh', 'touchPool']);   // (touchPool: FACE-ACT, the well's warm water)
+// CONCH-1812: the conch held to the right ear (the 'conch' craft pose); window.__conchPose overrides it for the fit
+export const CONCH_POSE = { arm: -2.0, el: -1.8, out: -0.65, tw: 0.35, headZ: -0.18, headX: 0.05, headY: -0.1, torsoZ: -0.04 };
+const CRAFT = new Set(['tinker', 'lean', 'kneelWork', 'kneelLook', 'kneelShow', 'reach', 'tapTurn', 'touchWater', 'setDown', 'potting', 'wipe', 'reachHigh', 'touchPool', 'conch']);   // (touchPool: FACE-ACT, the well's warm water)
 const GESTURE_LEN = { nod: 0.8, shrug: 0.9, sigh: 1.1, start: 0.6 };
 const FAST = new Set(['action', 'throw', 'throwQuick', 'punch', 'punch2', 'kick', 'slash1', 'slash2', 'slash3', 'heavy', 'dodge', 'pulse', 'charge', 'heavyCharge']);
 // the actions in which the player's character keeps his feet planted (Rig._plant)
@@ -867,6 +869,14 @@ export class Rig {
       T.armR = -1.35 * ka; T.elR = -0.55 * ke - 0.6 * Math.max(0, ka - ke); T.armL = 0.04 + 0.1 * kt; T.elL = -0.25 - 0.1 * kt;
       T.legL = -0.12 * k; T.legR = 0.08 * k; T.kneeL = 0.08; T.kneeR = 0.05;
       if (a === 'tapTurn') { const w = Math.sin(t * 9); T.elR += w * 0.12; p.torsoY = -0.06 * k + w * 0.02; }
+    } else if (a === 'conch') {
+      // CONCH-1812 (the owner, 18.12: "he does something odd with his hands and doesn't put the conch to his ear as he
+      // should"): the right hand brings the conch up to his right ear (0–0.3 s), the head leans into it and he listens,
+      // still, then lowers it (from 1.25 s). CONCH_POSE: the hold (fitted: the hand's palm at the ear, tests/conch1812.mjs)
+      const Q = CONCH_POSE, up = ease(t / 0.3) * (1 - ease((t - 1.25) / 0.3));
+      p.hipsY = 0.95 + b; p.headZ = Q.headZ * up; p.headX = Q.headX * up; p.headY = Q.headY * up; p.torsoZ = Q.torsoZ * up;
+      T.armR = Q.arm * up; T.elR = Q.el * up; T.outR = Q.out * up; T.twR = Q.tw * up;
+      T.armL = 0.04; T.elL = -0.3; T.legL = 0.02; T.legR = -0.03; T.kneeL = 0.05; T.kneeR = 0.04;
     } else if (a === 'touchWater') {
       // fingers held under the spout, looking at the water
       const k = ease(t / 0.5);

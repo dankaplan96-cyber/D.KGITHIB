@@ -70,11 +70,13 @@ import { P205 } from './puzzles205.js';   // (PUZZLES-205, ?puzzles205=1: the pu
 import { buildYachtStops } from './vehicles2.js';   // (VEHICLES-2, P191: Hesk's yacht line's posts at the hall and the stand; ?vehicles2=old: none)
 import { W260 } from '../engine/water260.js';
 import { OW as OW354, oasisWater } from './oldwater.js';   // (OLD-WATER: the oasis's water; ?oldwater=old the flat disc)
-import { BU70, bu70Ground, bu70Clear, buildBu70Places } from './bu70.js';   // (BU-70, ?bu70=new: the Temple of Bù's upper hall, the old landing pad)
+import { BU70, bu70Ground, bu70Clear, buildBu70Places } from './bu70.js';
+import { D1812, d1812Clear, d1812Ground } from './desert1812plan.js';   // (DESERT-1812 b: the Temple of Bù's way in at Temple-Park's head; ?desert1812=old)
+import { buildDesert1812 } from './desert1812.js';   // (BU-70, ?bu70=new: the Temple of Bù's upper hall, the old landing pad)
 import { W167T, VENT167, hall167, hallDrift167, MASK167_ROCKS } from './world167t.js';   // (WORLD-167t: the condenser hall's door and vents, the saguaros' arms; ?world167=old)
 import { E202, esmerGround, esmerClear, esmerTrack, buildEsmerPlaces } from './esmer202.js';   // (ESMERBASE-202, the default, ?esmer202=old turns it off: the mesa's climb, the top, the base's two ways in)
 // (no scatter on BU-70's places, nor on ESMERBASE-202's: each filtered after the draws, so the rest keep their places)
-const placeClear = (x, z, r = 0) => bu70Clear(x, z, r) || esmerClear(x, z, r) || dp1Clear(x, z, r) || dp4Clear(x, z, r);
+const placeClear = (x, z, r = 0) => bu70Clear(x, z, r) || esmerClear(x, z, r) || dp1Clear(x, z, r) || dp4Clear(x, z, r) || d1812Clear(x, z, r);
 import {
   tm, pm, ctex, cached, bbox, boxUV, cyl, lathe, tube, Batch, member, rod, mesh, instances, cullInstances, lodInstances, LodBatch, emblemMaterial, emq, mergeGeos, BATCH, brassM,
 } from './kit.js';
@@ -414,7 +416,7 @@ function heightFn(x, z) {
   const fin3 = E202 ? esmerGround(x, z, fin2) : fin2;   // (ESMERBASE-202: the climb, the pad's top; inside groundGrid's walk-back flood)
   const fin4 = p170Ground(x, z, fin3, heightFn);   // (PARK-170: the swept ramp up to Temple-Park's front, park170.js; ?park170=old as before)
   beachCut = cut; bankLift = lift;   // (EDGES-168b: after p170Ground, whose own heightFn calls would set them for their points)
-  return fin4;
+  return d1812Ground(x, z, fin4);   // (DESERT-1812 b: the temple's forecourt level, the hill cut under its terrace; ?desert1812=old as before)
 }
 
 const C = (h) => new THREE.Color(h);
@@ -2190,6 +2192,7 @@ export function* buildDesertSteps(scene, physics) {
   }
   yield;   // (TITLE-LOAD: a step of the build: the loading card paints between steps, regions.js buildAsync)
 
+  if (D1812) buildDesert1812({ R, B, col, H, W, group, physics, ox, oz });   // (DESERT-1812 b: the temple's way in from the park, last before the merge: desert1812.js)
   B.build();
 
   // ================================================================ people

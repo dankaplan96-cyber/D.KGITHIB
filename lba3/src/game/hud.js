@@ -15,6 +15,7 @@ import { splitLead } from './inventory.js';   // (ANSWERS-269: openShow's line, 
 import { TOOL_IDS } from './tools.js';
 import './text/wswitch.js';   // (WEAPON-SWITCH: the pill's key hint)
 import './text/modes.js';   // (BEHAVIOUR-MODES: the mode caption)
+import { narrOf } from '../engine/voice.js';   // (NAMETAG-1812: a sign the Dino-Fly reads in Twinsen's box shows no name)
 import { FLOW613A } from './hint613.js';   // (FLOW-613 wave 1b: the arrow and the panel's timed return off)
 import { HUD310 } from './hud310.js';   // (HUD-310: the goal panel over dark rooms: css/style.css body.hud310)
 import { UI613, UI613B, saysAlready } from './ui613.js';   // (UI-613: nothing said twice, nothing overlapping: ui613.js)
@@ -87,6 +88,8 @@ class KeyRef {
   constructor(hud, a) { this.hud = hud; this.a = a; }
   toString() { return this.hud.key(this.a); }
 }
+
+const NT1812 = typeof location === 'undefined' || !/[?&]nametag1812=old\b/.test(location.search);
 
 export class HUD {
   constructor(game) {
@@ -597,7 +600,7 @@ export class HUD {
   // ---------------- dialogue ----------------
   say(nameKey, lines, done, color = '#ffffff') {
     const D = this.dialog;
-    D.lines = lines; D.i = 0; D.done = done;
+    D.lines = lines; D.i = 0; D.done = done; D.nameKey = nameKey;
     D.name.textContent = t(nameKey);
     // speaker colour gradient, like LBA2's per-actor dialogue colours
     const c = new Color(color);
@@ -612,6 +615,10 @@ export class HUD {
   _line() {
     const D = this.dialog;
     D.full = D.lines[D.i];
+    // NAMETAG-1812 (the owner, 18.12, a door plate on Zeelich: "a line of Twinsen's but in the narrator's voice, that's odd:
+    // don't write that it's Twinsen"): a line of Twinsen's box that the Dino-Fly reads aloud (a sign, a board, a note, a
+    // locked door: voice.js narrOf) shows no name, as narration does; his own lines keep his. `?nametag1812=old`: his name
+    if (NT1812 && D.nameKey === 'n_hero') D.name.textContent = narrOf('n_hero', D.full) ? '' : t('n_hero');
     D.shown = 0; D.readT = 0;
     D.text.textContent = '';
     this.game.faceLine?.(D.full);   // (FACE-1: the speaker's face for this line)

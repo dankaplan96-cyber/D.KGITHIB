@@ -14,6 +14,7 @@ import { offScene } from './offscene.js';
 import { SlashTrail } from './slashtrail.js';
 import { coinGeo, heartGeo, flaskGeo, cloverGeo, crystalModel, bonusMat } from './bonuslook.js';
 import { gemGeo, crystalShell, crystalCore } from './crystallook.js';
+import { GEMS1812, gemsIdle, gemsSpawned, gemsTake } from './gems1812.js';   // (GEMS-1812: the pickups' idle and pickup moment)
 import { workHands } from './workhands.js';
 import { attachKit } from './npckit179.js';
 import { ballGeo, ballMaterial, ballEmissive, ballGlowTexture, swordMeshes } from './equiplook.js';
@@ -2375,6 +2376,7 @@ export class Pickups {
     if (opts.fly) p.vel.set(opts.fly.vx, opts.fly.vy, opts.fly.vz);
     p.baseY = y;
     this.list.push(p);
+    if (GEMS1812) gemsSpawned(p);   // (GEMS-1812: its points that may glint)
     return p;
   }
   clear() { for (const p of this.list) this.game.scene.remove(p.mesh); this.list = []; }
@@ -2426,10 +2428,11 @@ export class Pickups {
         const gy = g.physics.groundAt(p.pos.x, p.pos.z, p.pos.y) + 0.45;
         if (p.pos.y < gy) { p.pos.y = gy; p.vel.y = Math.abs(p.vel.y) * 0.35; p.vel.x *= 0.6; p.vel.z *= 0.6; if (Math.abs(p.vel.y) < 1) p.vel.set(0, 0, 0); }
         p.baseY = p.pos.y;
-      } else {
+      } else if (!GEMS1812) {
         p.pos.y = p.baseY + Math.sin(p.t * 2.5) * 0.12;
       }
-      p.mesh.rotation.y += dt * (p.type === 'shard' || p.type === 'crystal' ? 1.2 : 2.5);
+      if (GEMS1812) gemsIdle(p, dt, p.vel.lengthSq() <= 0.01);   // (GEMS-1812: a gentler bob and turn, the heart's beat)
+      else p.mesh.rotation.y += dt * (p.type === 'shard' || p.type === 'crystal' ? 1.2 : 2.5);
       if (p.delay > 0 || hero.dead) continue;
       const dx = hero.pos.x - p.pos.x, dz = hero.pos.z - p.pos.z;
       const d = Math.hypot(dx, dz);
@@ -2452,7 +2455,7 @@ export class Pickups {
           continue;
         }
         g.collect(p);
-        g.scene.remove(p.mesh);
+        if (!(GEMS1812 && gemsTake(g, p))) g.scene.remove(p.mesh);   // (GEMS-1812: it pops up and shrinks into him, then goes)
         this.list.splice(i, 1);
       }
     }

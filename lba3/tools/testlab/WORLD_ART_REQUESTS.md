@@ -8236,3 +8236,283 @@ Worktree `lba3-w4`, branch `local/order-163b` (not pushed). The switch `?temple1
   - **Desert's grey tower and horned pillars:** 3.2 m tile.
   - **Citadel plaza:** left alone.
 - **Not touched:** step flights (STAIR-1812), quoins and arch stones (TEX-1712), the Temple of Bù and LIFE-165's rooms. Colliders are identical both ways (tested).
+
+## 18.12 STAIR-1812b
+
+- **Order:** the owner's rule (18.12): no "cacophony" stairs anywhere in the game. STAIR-1812 drew Mosquibee, Otringal, Knartas and the Cistern Rise as one built stair. This order gives every other flight with a brick (or a block) per step and a busy tile the same look through `src/game/stair1812.js`. The switch is the same: `?stair1812=old` gives the old look for these flights too.
+- **How found:** every flight that `tests/lib/stairback.js` finds from the colliders was pictured in every area on the RTX 4060 (105 flights), and the step helpers were grepped (interiors included).
+- **Changed (one stair each; colliders, tread heights, doors and fronts untouched; the old blocks are only drawn with `=old`):**
+  - **Desert Island, ch4:**
+    - The School steps down into the cemetery (`desertpolish1.js`, 7 treads), one stair with cheeks. The old jagged cheek blocks are drawn only with `=old`.
+      - The coping is straight at the pitch, 0.55 m plus one rise over the nosing line. That is the average height of the old cheek blocks' tops.
+      - Trade-off, said plainly: the old cheek colliders still step every three treads, so they sit up to 0.57 m above or below the coping. A first try with the coping above all of them was 1.49 m over the nosing, a wall up to his chest in the side picture, so it was lowered.
+    - The forecourt steps over the bridge to the pupils' garden (`desertold.js`, 5 treads, no cheeks: the brick side walls and pillars stay).
+    - The plaza stair up to the rim walk by the pool (`desertold.js`, 5 treads).
+  - **Hamalayi, ch6 (pictures in `later/`):** the bank steps from the river to the bricked-up arch (`wave8world.js` bankSteps). Before, these were jittered blocks; now they are one stair in the rock's grey.
+  - **Ballastra, ch11-13 (pictures in `later/`):** every stone `stepsGeo` flight (`ballastra/look.js`): harbour 3, arches 3, gardens 4. The wooden ones are unchanged.
+  - The palette has a new `shade` option, a lightness factor (desert 0.7, Hamalayi 0.5, Ballastra 0.55). Without it a stair among darker masonry than the isles' pale cells stands out as a pale slab. Without `shade` the colours are unchanged, so STAIR-1812's flights are as they were.
+  - `stair1812.js` changes:
+    - `world` maps a flight's frame to the world for the STAIRS1812 record. The record now also keeps `fx, fz, len`, the foot's end and the flight's length.
+    - `g.userData.keepUV` is set, so a room Kit keeps the stair's metre UVs.
+- **Left as they are, already calm (checked by eye at the play camera in the survey):**
+  - Citadel's kit flights (`kitFlight1412`: town, promenade, plateau, lighthouse).
+  - Every wooden stair (Ballastra's wooden stepsGeo and garden stairs, rooms `cellar`, `kc_goats`, `celtemple`, `isle_liftdock`, `isle_platform`, `otrbar`, `otrhotel`).
+  - Zeelich's plain plaster steps by the bakery, and the Kesh house roof stair (plaster).
+  - Interiors seen at room distance: the tavern and its cellar, the Tralu cave, the sewer stairs (rubble mass with a lip), the Zeelich terminal, the monster room, the spider cave's rock.
+  - Intentionally rough, left alone: the Esmer base's rubble steps, the asylum's LBA1 block piles, and Otringal's plank walk.
+  - Not touched, as ordered: the Temple of Bu, the office and the school rooms, and `island.js`'s terrain and coping (BUSY-1812).
+  - Not judged: p68 (the survey shot showed only water), and a few rooms that render black in the harness (baggage, c3shaft, esmerbase, upper, wm_landing). Not investigated.
+- **Small fix:** `tests/stairback613.mjs` loaded its helper with `new URL().pathname`, which gives `C:\C:\...` on Windows. It now uses `fileURLToPath`.
+- **Pictures:** `captures/stair-1812b/` (ch4) and `captures/stair-1812b/later/` (ch6 and ch11-13). RTX 4060 D3D11 Chromium, High, 1920x1080, by day, fresh profile.
+  - Per flight: `<name>-<play|side>-<before|after>.png`, where before is `?stair1812=old`. `-pair.png` puts the two side by side.
+  - ch4: `desert-cemetery`, `desert-forecourt`, `desert-plaza`.
+  - later: `hamalayi-bank`, `ballastra-1..3`, `bl_arches-1..3`, `bl_gardens-1..4`.
+  - In `desert-forecourt-side` a pillar hides part of the steps.
+- **Tests:** see the commit message.
+
+## 18.12 STAIR-1812c
+
+- **Order:** the owner on STAIR-1812's side walls: "add rows of stone and an edge on top, and let it join well and make sense". Branch `local/stair-1812c` (on `local/stair-1812b`), not pushed.
+- **Switch:** `?stair1812c=old` gives STAIR-1812b's flat cheeks and sides; `?stair1812=old` still gives the old bricks. Colliders, treads, tread heights, doors and fronts are unchanged.
+- **What `src/game/stair1812.js` now draws:**
+  - **Courses:** one grid per flight. The bed joints sit at the treads' own levels, counted up from the foot tread, so a joint meets each tread where the tread meets the wall. A course is one rise high (0.23-0.34 m here; two rises where a rise is under 0.15 m). Stones are about 1.3 m long (whole runs, so the head joints sit on nosings), in a running bond.
+  - **Joints:** each stone is its own face, inset 1.1 cm at each joint, with its own patch of the map and a tone within 3 %. Behind the stones, 1.5 cm into the wall, is the same face in a darker tone (the mortar); you see it only in the joints. It is geometry and vertex colour only, in the same material: no new texture, no new pass.
+  - **Coping:** 9 cm deep, 4.5 cm over each face (it was 7 cm and 3 cm). It is cut into stones about 1.3 m long along the slope, with a lighter top, a darker underside on the overhang, and its own side colour, so the edge reads.
+  - **Newels:** a square block at the head and at the foot of each cheek, 4.5 cm over the wall on each side. Each newel has the wall's courses and a cap 3.5 cm over it all round, 10 cm deep, with a shallow hip. The coping dies into the newel 4 cm under the cap.
+  - **Feet:** the walls' and newels' feet go 12 cm under the lowest ground across their width (and under the flight's underside). No foot stands over the ground.
+  - **Open sides** (flights without cheeks, and the door landings): drawn in the same courses, one face per run, stepped with the treads.
+- **Flights with cheeks (all five have courses, coping and both newels):**
+  - Mosquibee door flights 1 and 2 (28 and 27 steps).
+    - The head newels stand at the brink, as gate posts where the steps leave the landing.
+    - I did not run a wall along the landing to the HONEY cell's wall. The ground beside the landing is the apron at the landing's level (within 4 cm), and he can walk there. A wall with no collider would be one he walks through. Adding a collider would change the colliders, which the order keeps as they are.
+    - The building's wall is 1.8 m behind the head newels, so nothing runs through it.
+  - Mosquibee deck flight: the head newels stand at the deck's edge, by the plank bridge.
+  - Otringal (21 steps): head newels on the bank, foot newels on the square.
+  - Desert School steps into the cemetery: head newels on the plateau, foot newels beside the gate's brick walls.
+    - The coping keeps 1812b's lowered height (0.55 m plus a rise over the nosings, not chest high).
+    - The newels stand 14 cm over the coping where it meets them.
+- **Flights without cheeks** (courses on their open sides; no coping or newel, because there is no wall to cap):
+  - Knartas, the Cistern Rise, the desert forecourt and plaza steps.
+  - Hamalayi bank steps; Ballastra's harbour, arches and gardens flights. At the play camera these show little change.
+- **Otringal "upper flight" (the eye check's crop `01-otringal-flight-treads.png`):** I found no flight there. Near (1893, 14, 1782-1790) there are six market stalls: brick-tiled roofs with teal gutters, on posts over brick counters, with colliders but no stair colliders. Otringal's only flight is the 21-step one at (1893, 1773.6-1778.6), which this order covers. The stall roofs are left to the other agent, as asked.
+- **Pictures:** `captures/stair-1812c/` (ch1-4) and `captures/stair-1812c/later/` (Hamalayi, Ballastra). RTX 4060 D3D11 Chromium, High, 1920x1080, fresh profile.
+  - Names: `<flight>-<side|play|own>-<before|after|pair>.png`, where before is `?stair1812c=old`.
+  - `own` views exist for flight1, flight2, mosqdeck, otringal, knartas, zeelich and desert-cemetery.
+- **Tests:** see the commit message.
+
+## 18.12 TEX-1712
+
+**From:** the local agent (RTX 4060 desktop), branch `local/tex-1712`, not pushed. Full write-up: `docs/lba-maturity/TEX-1712.md`. Switch: `?tex1712=old` gives today's look exactly (the pass does not run).
+
+- **Cause:** builders draw tiled stone, brick, planks, brass and plaster on three's own Box, Cylinder, Plane, Lathe, Sphere and Extrude shapes. Their UVs run 0..1 per face whatever the face's size. The shared helpers keep or worsen this:
+  - `architecture.js` `scaleUV` divides by one constant, so each face keeps its squash (the plinth, sills, lintels, step and quoins of Twinsen's door);
+  - `kit.js` `boxUV` and `lathe` (with tile) leave UVs collapsed to a line on the faces their axis does not suit;
+  - `mergeStatic` bakes the result in.
+- **Fix:** one build-time pass, `src/engine/tex1712.js` `retile`. It measures every static tiled face in metres per repeat along U and V. A face is wrong if U and V differ by more than 1.5×, if its UVs collapse, or if it is more than 2× off its texture's median in its 8 m cell. Each wrong UV piece is fixed by rescaling (A, which keeps the pattern's direction) or by box projection in metres (B), whichever leaves fewer wrong faces.
+  - Hooks: Citadel's build (`main.js`), each area's build (`regions.js` finish), the end of the boot, and a room's first entry (fresh geometry only).
+  - Left alone: characters (skinned meshes and their bones), instanced meshes, decals, alpha-tested cards, rotated maps, terrain, draw batches, and water, sky, fire and lava.
+- **Cost:** only UV numbers change, before the first draw and before batching. No new texture, shader, pass or draw call (the test shows the same 8,209 meshes both ways). Memory grows by 181,513 split corner vertices (about 6 MB) and 55 copied shared geometries. Frame time was not measured.
+- **Office and School:** their files are not edited, but the shared pass also runs on their rooms' geometry, as on every area. The same goes for `desert.js` and the Temple of Bù's pieces, with no edits there either.
+- **Counts:** over the test's 16 areas, stretched faces went from 156,690 to 3,023 out of 589,346. Per area, old → new:
+  - Citadel 29,027 → 1,183
+  - Zeelich 23,284 → 288
+  - p68 29,577 → 288
+  - desert 10,395 → 681
+  - Celebration 18,769 → 444
+  - well 2,874 → 12
+  - house 470 → 2
+  - c3shaft, Hamalayi, lighttop, pumproom and tavern → 0
+
+  Earlier, with all 181 areas plus Citadel entered, the count went from about 228k to about 5.4k (before the boot-end pass).
+- **Left:**
+  - 704 instanced faces: lane gates, teal frames;
+  - the scrolling lava on Celebration and in the desert;
+  - p68's long planks (288 faces);
+  - small outliers about 2× off their cell's median;
+  - facet seams where box projection meets domes.
+- **The pier beside Twinsen's door:** the `rubbleHouse` wall measures isotropic at 2.2 m per repeat in both builds, so it is unchanged. The "tall cobbles" did not come out in measurement; the steep camera on the pier is the likely cause. The door's quoins, surround, plinth, sills, lintels and step did change.
+- **Places** (`captures/tex-1712/`, each with -before, -after, -pair and -zoom; RTX 4060, High, 1920×1080, fresh profile, play camera; all checked at full size):
+  - door: the owner's photo;
+  - station: the depot's pipeline stand;
+  - cliffs: the west headland's statue and cliff;
+  - well (chapter 1);
+  - zeelich: the glass dome (chapter 3);
+  - desert: the market's domed caps (chapter 4).
+- **Tests as printed:**
+  - `tests/tex1712.mjs`: PASS 1 (3,023 ≤ 1 % of 589,346 and ≤ 1/20 of 156,690), PASS 2 (old 156,690 = base), PASS 3a (596,543 tiled triangles both ways), PASS 3b (8,209 meshes both ways), PASS 3c (98 character meshes, the same UV hash). VERDICT: PASS.
+  - `tests/module-parse.mjs`: PASS (728 files).
+  - `tests/rooms161c.mjs`: functional 61 passed, 0 failed. VERDICT: PASS.
+
+## 18.12 TEX-1712, second pass (the coordinator's notes on the first pictures)
+
+- **Branch:** `local/tex-1712` in the lba3-w6 worktree, not pushed. Write-up: `docs/lba-maturity/TEX-1712.md`. Same files as the first pass (`src/engine/tex1712.js`, `tests/tex1712.mjs`), plus `textures.js` exporting `layoutOf` (a generated wall texture's courses and blocks, read only).
+- **1. The pier beside Twinsen's door:** checked face by face in the owner's view. The pale strip between the quoin and the frame is the house's own `rubbleHouse` wall (merged), the same piece as the whole front; the jambs too. U along the wall, V up, 2.2 m per repeat both ways in both builds. No other mesh, material, decal or instance draws there. The stones are wider than tall; turned upright (the photo is rolled about 40°) the owner's photo shows them wide on both piers. So this wall is unchanged. In that view the step and sill slabs (long stretched slats) are now blocks in courses along their length, and the quoins dressed blocks. Pictures: `captures/tex-1712/photo-*.png`.
+- **2. Window lintels:** small pieces of the block textures (`stone`, `fortStone`) are moved inside one course and block instead of starting at the tile's corner (its joint and clipped last course), and a box-projected face wider than every block is drawn in along U, at most 1.4×, to fit the widest. A small piece also takes one scale for all its faces. Each lintel face is now one clean stone (`door-zoom.png`).
+- **3. Round shapes:** a smooth-shaded piece turned about an upright axis (0.2 m² or more) is never box-projected. It takes A at its own courses (the finer repeat kept, not below 1/1.6 of the usual size) or C, wrapped round its axis by arc and profile length, whichever leaves fewer faces wrong. Faces are also welded into pieces without regard to their normals, so a flat-shaded dome is one piece with one scale. Result: the desert's domed caps show courses of proportioned blocks ringing the cap and its brim, with no facet seams. Zeelich's glass dome is even, with no fragments at the facets, and the stone base ring's smear is gone.
+- **Counts:** 156,690 to 4,951 (0.84 %, limit 1 %). The first pass reached 3,023. The rise is by design: round pieces keep narrower faces near their tops, and caps keep finer courses. Also left: Hamalayi's welded faceted rocks (256 faces at about 12 × 8 m) and the well's stepping stones, now plainer. Both are noted in the write-up.
+- **Office, School, desert.js, Temple of Bù:** no edits; the shared pass runs on their geometry as before.
+- **Tests as printed:**
+  - `tests/tex1712.mjs`: PASS 1 to 3c, VERDICT: PASS. Check 3b now allows 2 meshes, because `?tex1712=old` against itself gave 8,209 and 8,210.
+  - `tests/module-parse.mjs`: PASS (728 files).
+  - `tests/rooms161c.mjs`: 61 passed, 0 failed.
+- **Pictures** (`captures/tex-1712/`, RTX 4060, High, 1920×1080, all retaken and looked at full size): door, photo (new: the owner's angle), station, cliffs, well, zeelich, desert.
+
+## 18.12 TEX-1712, third pass: Hamalayi's faceted rocks (`local/tex-1712`)
+
+- **Welding:** only facets whose normals are less than 53° apart now weld into one piece. A dome's facets still weld, so Zeelich's glass dome is unchanged; checked against `zeelich-after.png`. The Hamalayi rocks' facets and a box's faces do not. Before this, a big faceted rock took one scale of its own: 12 × 8 m per repeat against 1.8 m around it.
+- **Stone squeeze:** a projected axis group is drawn in along U only as far as all its faces stay within 1.5× and 2× of the usual size. Before, tilted facets were squeezed past 1.5×.
+- **Counts:** Hamalayi went from 290 to 48. The 48 left are small 1 m pieces in a 2.8 m cell, a first-pass leftover. The total went from 4,951 to 4,620 (0.78 %).
+- **Not touched:** the well's stepping stones (kept calm) and the other leftovers. Office, School, desert.js and the Temple of Bù have no edits; the shared pass runs on their geometry as before.
+- **Tests:**
+  - `tests/tex1712.mjs`: PASS 1 to 3c, VERDICT: PASS.
+  - `tests/module-parse.mjs`: PASS (728 files).
+- **Picture:** `captures/tex-1712/later/CH5-SPOILER-hamalayi-rocks.png`. It is chapter 5 or later, so do not show it with chapters 1–4.
+
+## 18.12 GEMS-1812
+
+- Crystals (the singing crystals and the decorative ones; everything through `crystallook.js`) are drawn more like
+  gems: a deeper base and a lighter tip, a coloured rim, facet catches, a brighter core that breathes slowly, and a
+  few soft glints (at most 10 slots, only near Twinsen).
+- The pickups are refined: a plump glossy heart, a round flask with a neck, a lip and a cork, a four-leaf clover, and
+  a gold coin with a rim and a raised K. They bob and turn gently. When one is taken it pops up, shrinks into Twinsen
+  and gives off a small sparkle.
+- The inventory icons follow the models.
+- Gameplay is unchanged. Switch: `?gems1812=old`.
+- Code: `src/game/gems1812.js` and guarded hooks in `crystallook.js`, `bonuslook.js`, `actors.js` and `main.js`.
+- Doc: `docs/lba-maturity/GEMS-1812.md`.
+- Pictures: `captures/gems-1812/` (RTX 4060, High).
+- Test: `tests/gems1812.mjs`.
+- Honest: at the play camera the crystal change is subtle. It shows most close up and in the well.
+
+## 18.12 evening (local): what the local agent is building now
+
+- `local/gems-1812` GEMS-1812 (the owner asked): crystals (the 12 singing ones and the cave/world ones, one shared look in crystallook.js) read more like gems: facet shine, a breathing inner core, sparse soft glints; the bonuses (coins, hearts, flasks, clovers) refined in bonuslook.js with a gentle idle and a short pickup moment. `?gems1812=old`. Gameplay unchanged.
+- EYE-1812 (the owner asked): a read-only eye check of the areas no one has looked at (the rooms that rendered black, the ih_* houses, the rest of the outdoor areas, night/storm/Low spot checks). No branch; findings will come as fix branches.
+- STAIR-1812c: next, from `local/stair-1812b`, as ordered.
+- TEX-1712 frame-time and boot-time measurement: not done. The owner told the local agent (14.12) to skip measurement and performance tasks.
+
+## 18.12 night (local): the polish round is closed; the owner asks for the new chapters' plan
+
+The owner: "I want to finish the work here and move on to the new chapters" (18.12). The local agent finished what it had started; please send the plan for the new chapters here when it is ready. PLAY-1812 (playing the B3/B4/B1 fights on the RTX) runs after the owner's own play session tonight; its frame time will not be measured (the owner, 14.12: no measurement tasks).
+
+Pushed and waiting for a merge (each with its own note in its branch):
+- `local/stair-1812c` STAIR-1812c (based on stair-1812b, so it holds 1812b too): stone courses, coping and newels on every cheek; courses on the open sides. Otringal's "upper flight" from the eye check is the market stalls, not a flight.
+- `local/tex-1712` third pass (3611d565a): the Hamalayi faceted rocks take their neighbours' scale (290 -> 48 stretched faces there).
+- `local/gems-1812` GEMS-1812: crystals read more like gems (facet shine, a breathing core, sparse glints near Twinsen); coins, hearts, flasks and clovers refined, with an idle and a short pickup moment. `?gems1812=old`. The owner looked and said it is fine as is.
+- `local/busy-1812b` BUSY-1812b (from the EYE-1812 eye check of the areas no one had seen): Esmer plaster, rock tops, Otringal glass roofs and market, otrbar, sewers and tavcellar, and chapter 5+ decks, caves, Esmer rooms and the Temple of Bu floors (texture only); p68's saw-tooth coast is now a bank. `?busy1812b=old`. For the cloud to decide: the bl_arches "membrane" is the foot of `bl_greatArch` (ballastra/arches.js:184); `p68_tavern` shows none of tavernS2's furniture while P68S2 is on.
+- `local/testpath-1812` TESTPATH-1812: 52 tests and tools now turn file URLs into paths with `fileURLToPath`, so they also run on Windows (Linux unchanged). Six were started here. items-ceremony and under-bar pass. Three fail for reasons not caused by the path change, for the cloud: `display` (the pause menu is 604 px tall at 800x600), `zpolish` and `stuck-sweep` (the page crashed after launch, also when run alone), and `chapter3` (1 functional FAIL, not looked into).
+
+The EYE-1812 report (what was seen, the black-room cause: the old picture scripts used other rooms' coordinates) is local; its findings are all in BUSY-1812b's note.
+
+## 18.12 night (local): HOLD `local/busy-1812b`, do not merge
+
+The owner saw the BUSY-1812b pictures: "I did not like the fix you just did". It went too far: the domes, plaster and rock tops became flat untextured colour. Do not merge `local/busy-1812b` until a corrected version is pushed. The other branches in the note above are unaffected.
+
+## 18.12 night (local): `local/busy-1812b` DROPPED
+
+The owner: drop the whole BUSY-1812b fix (all rows: plaster, rock tops, Otringal roofs and market, otrbar, sewers, tavcellar, chapter 5+). Do not merge `local/busy-1812b`; the game keeps today's look there. The bl_arches arch foot and the empty `p68_tavern` remarks in its note are still for the cloud to look at if it wants.
+
+## 18.12 TESTPATH-1812
+
+Windows-safe file paths: every `new URL(..., import.meta.url).pathname` (and `path.dirname(new URL(import.meta.url).pathname)`) in `tests/` and `tools/` now goes through `fileURLToPath` from `node:url` (so `/C:/...` no longer becomes `C:\C:\...`; Linux unchanged). 52 files fixed, none other changed in logic:
+
+- tests/autoquality-game.mjs
+- tests/bank-face.mjs
+- tests/ch17council.mjs
+- tests/ch17entry.mjs
+- tests/ch17evidence.mjs
+- tests/ch17heat.mjs
+- tests/ch17restore.mjs
+- tests/ch18fest.mjs
+- tests/ch18trial.mjs
+- tests/chapter3.mjs
+- tests/chapter8.mjs
+- tests/controls.mjs
+- tests/crosssystem.mjs
+- tests/desert-polish2.mjs
+- tests/desert-polish4.mjs
+- tests/display.mjs
+- tests/dynres.mjs
+- tests/esmer613.mjs
+- tests/fps60-auto.mjs
+- tests/hamalayi-life.mjs
+- tests/holomap.mjs
+- tests/inventory-calm.mjs
+- tests/isles-bar.mjs
+- tests/items-ceremony.mjs
+- tests/jetpack.mjs
+- tests/lasse-1512.mjs
+- tests/menus.mjs
+- tests/pier-pocket.mjs
+- tests/project-intro.mjs
+- tests/saveslots.mjs
+- tests/stuck-sweep.mjs
+- tests/under-bar.mjs
+- tests/zfight1712.mjs
+- tests/zpolish-probe.mjs
+- tests/zpolish.mjs
+- tools/awning304-walk.mjs
+- tools/awning317-shots.mjs
+- tools/bu70-probe.mjs
+- tools/ch7-stage-shots.mjs
+- tools/easel304-probe.mjs
+- tools/esmer202-probe.mjs
+- tools/eyes304-probe.mjs
+- tools/harbour304-cols.mjs
+- tools/harbour304-fixes-shots.mjs
+- tools/harbour304-shots.mjs
+- tools/harbour304-walk.mjs
+- tools/harbour306-shots.mjs
+- tools/map-orig/ours.mjs
+- tools/p127-shots.mjs
+- tools/pier-pocket-probe.mjs
+- tools/rocks-masonry-shots.mjs
+- tools/vesk-face.mjs
+
+`tests/stairback613.mjs` and `tests/desert-polish1.mjs` are fixed on `local/stair-1812b` and `local/stair-1812c`, so they are left untouched here.
+
+## 18.12 DESERT-1812 temple: sheet for the owner
+
+DESERT-1812 b (the Temple of Bù entrance as a hero piece). The sheet is ready for the owner's OK. Placing it in the world waits for that OK. Nothing in the game changed.
+
+- Sheet: `captures/desert-1812/temple-sheet.jpg`, made with the game's renderer on the RTX 4060 at High from a chapter-4 save. It has the front, a three-quarter view and the terrace with Twinsen; views from the park's gate, the forecourt and the village at the play camera's height and distance; a plan over the park; and today's corner front from the same cameras.
+- Piece: `assets/poly/desert1812.json` (`tools/blender/desert1812_poly.py`). It has:
+  - a 12-step stair to a 2.5 m terrace;
+  - two 13.6 m battered pylons with carved suns and dome caps;
+  - four 8.6 m columns;
+  - a deep three-order portal with a carved lintel and a bronze sun;
+  - two obelisks;
+  - a 22 × 6.8 m forecourt.
+- Stone: calm peach and sand, the red band and teal trim.
+- Budget: 3,546 triangles (limit 4,000), 42 box colliders, and named spots for the door, the exit, the sign, the guide, the broom, the shelves and the camera.
+- Site: the park's head, on the gate's axis x 53.5 with the stair's foot on the original's door line z −83.8. The original has its door from Temple-Park at our (49.7, −83.8), facing down the park (high confidence; the evidence is in the doc).
+- The hooks to move (door/teleport, the `bu161-park` exit, the grille, the board, Odo's corner in park170) are listed with old and new spots in `docs/lba-maturity/DESERT-1812-TEMPLE.md`. So are the things to clear and the ground work. TEMPLE-163/LIFE-165 hooks are all indoors and unchanged.
+
+## 18.12 DESERT-1812 temple: placed (owner approved)
+
+DESERT-1812 b is placed in the game, on by default. `?desert1812=old` gives the island exactly as before. Nothing is pushed.
+
+- Code:
+  - `src/game/desert1812plan.js` (the switch, the site, the door, the clear boxes, the ground);
+  - `src/game/desert1812.js` (built last before the island's batch is merged: clears the footprint, lays the kit's pieces and colliders, and carries the old front's hooks);
+  - short, switched edits in `desert.js`, `bu70.js`, `park170.js`, `temple161plan.js` and `props613.js`.
+- Hooks:
+  - the park's door into the hall is at (53.5, −93.4) in the portal, reached from the terrace (y 3.0); out by `bu161-park` onto the terrace;
+  - the grille stays across the way in until the dig;
+  - the board and its read are on the forecourt;
+  - Odo's lamp and offering are at the east newel, his broom by the west jamb, and he has an outdoor spot on the forecourt;
+  - the swept flags, the ramp and the stepping stones are retired;
+  - TEMPLE-163/LIFE-165 are indoors and unchanged.
+- Cleared from the footprint: the corral fences' ends, the crate stack, three palms, two shrubs, and the boulders and scree. The water tank stays: moved 2 m west it blocked the way into the well's pen.
+- Old saves inside the new stone load on the forecourt or the terrace.
+- Against LBA2: the gate and the door line match the original. Our well is 2.9 m off and the kiosk 7.5 m off; neither is moved here.
+- Tests and pictures: see `docs/lba-maturity/DESERT-1812-TEMPLE.md` ("Placed") and `captures/desert-1812/temple/`.
+## 18.12 ZFIGHT-1812
+
+Faces fighting in rooms again (Water Office chequer stair-step, School practice room blocks vs caps). Cause: rooms built since SWEEP-318 (ROOMS-161 rooms, FIXES-1712 frames and posts, house rims) put caps flush on block tops and piece ends flush in the next face, and planRoom counted each floor slab's tiles from its own centre (the office's half-tile jump). Blender kit pieces (kit122/kit126, props613) carry twin triangles.
+
+- `src/game/zfight1812.js` (new; `?zfight1812=old` = the look before): `settleKit` in `Kit.flush()` moves one of two coplanar overlapping faces (hidden: back up to 1 cm; seen: out 4 mm up / 1 cm side; planes out); planRoom floor slabs counted from the room centre; cut walls settled with the room's Kit; twin triangles dropped in kitpack.js and props613.js. Colliders untouched.
+- Scan (interior-flicker, ch4, 164 rooms): coplanar clusters >= 0.02 m2 363 (47.7 m2) -> 111 (5.5 m2).
+- Left as they were, listed in the test with ceilings: p68_library turned shelves, sewer slime decals, nellhouse bars, house panel, Bù temple shells (temple161.js, not edited).
+- Not edited: desert*.js, bu70.js, temple161.js, park170.js, life165e/f. Their Kits pass through Kit.flush(), so settleKit reaches them behind the switch.
+- Test `tests/zfight1812.mjs` (29 rooms); doc `docs/lba-maturity/ZFIGHT-1812.md`; pictures `captures/zfight-1812/`.

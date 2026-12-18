@@ -8,6 +8,7 @@
 import { chromium } from '/opt/node-tools/node_modules/playwright/index.mjs';
 import { watch, checker, skipSetup248 } from './lib/boot.mjs';
 import { serveLocal } from './lib/serve.mjs';
+import { fileURLToPath } from 'node:url';
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 const page = await browser.newPage({ viewport: { width: 960, height: 540 } });
 await skipSetup248(page);   // (SETUP-248: no Quick Setup before a fresh profile's New Game: tests/lib/boot.mjs)
@@ -160,7 +161,7 @@ check('a blocked walker stands instead of walking on the spot', gait.blocked.rea
 // come from the 2021 GPL source (OBJECT.CPP ManualRealAngle, MOVE.CPP, INTEXT.CPP CameraCenter, PERSO.CPP, FICHE.CPP
 // ThrowMagicBall, EXTRA.CPP InitFly) and the user's ANIM.HQR / RESS.HQR (the walk anims' root motion, the File3D
 // F_THROW_MAGIC records). Every number is printed (MEASURE lines) so a run records them.
-await page.addScriptTag({ path: new URL('./lib/player.js', import.meta.url).pathname });
+await page.addScriptTag({ path: fileURLToPath(new URL('./lib/player.js', import.meta.url)) });
 const LBA = {   // per behaviour: forward / back speed (m/s, H = 2.065 m), standing turn (°/s); walking turn 90°/s
   normal: { fwd: 2.0, back: 1.78, turn: 100 }, athletic: { fwd: 4.96, back: 2.36, turn: 169 },
   aggressive: { fwd: 2.52, back: 1.64, turn: 116 }, discreet: { fwd: 0.67, back: 0.67, turn: 90 },

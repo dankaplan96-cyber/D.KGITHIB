@@ -11,10 +11,11 @@
 //   4. the same through a quality change (Low ↔ Medium) and a window resize: no cleared frame on screen
 import { launch, open, menu, checker } from './lib/boot.mjs';
 import fs from 'node:fs';
+import { fileURLToPath } from 'node:url';
 const { check, done } = checker();
 const { browser, page, errs } = await launch({ width: 960, height: 540 });
 const ev = (f, a) => page.evaluate(f, a);
-const outDir = new URL('./out/', import.meta.url).pathname; fs.mkdirSync(outDir, { recursive: true });
+const outDir = fileURLToPath(new URL('./out/', import.meta.url)); fs.mkdirSync(outDir, { recursive: true });
 await open(page, '?nocine'); await menu(page, 'new');
 
 await ev(() => {

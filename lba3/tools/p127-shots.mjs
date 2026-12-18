@@ -9,10 +9,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { chromium } from '/opt/node-tools/node_modules/playwright/index.mjs';
 import { serveLocal } from '../tests/lib/serve.mjs';
+import { fileURLToPath } from 'node:url';
 const [OUT, TAG, ...ovs] = process.argv.slice(2);
 fs.mkdirSync(OUT, { recursive: true });
 const URL0 = 'http://localhost:8123/';
-const HARNESS = new URL('../tests/lib/player.js', import.meta.url).pathname;
+const HARNESS = fileURLToPath(new URL('../tests/lib/player.js', import.meta.url));
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 const newPage = async (lang = null) => {
   const p = await browser.newPage({ viewport: { width: 1280, height: 720 } });

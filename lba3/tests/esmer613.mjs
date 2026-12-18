@@ -12,6 +12,7 @@
 //   SERVE=1 node tests/esmer613.mjs        (SHOTS=<dir>: four pictures for the review sheet)
 import { launch, open, menu, checker } from './lib/boot.mjs';
 import fs from 'node:fs';
+import { fileURLToPath } from 'node:url';
 const { check, done } = checker({ info: 'always' });
 const SHOTS = process.env.SHOTS || '';
 if (SHOTS) fs.mkdirSync(SHOTS, { recursive: true });
@@ -158,7 +159,7 @@ const run = async (q) => {
 
   // ---- the yard by the stuck sweep's flood fill (tests/lib/stucksweep.js) seeded inside it: the walk reaches well
   //      beyond its walls (the gate gap), and no trapped spot in or by the yard (its posts, the plank leaf, the well)
-  await page.addScriptTag({ path: new URL('./lib/stucksweep.js', import.meta.url).pathname });
+  await page.addScriptTag({ path: fileURLToPath(new URL('./lib/stucksweep.js', import.meta.url)) });
   const F1 = await ev(() => { const G = game, o = G.rooms.desert.group.position, h = G.hero, back = [h.pos.x, h.pos.y, h.pos.z];
     const r = SW.area('desert', { at: { x: back[0], y: back[1], z: back[2] }, maxR: 16, confirm: 40 });   // (seeded where he stands: the yard's middle is its well)
     h.pos.set(...back); h.vy = 0; G.step(0.2);

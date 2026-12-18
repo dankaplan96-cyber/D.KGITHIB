@@ -45,7 +45,8 @@ import { tm, pm, ctex, cached, bbox, cyl, lathe, frame, rod } from './kit.js';
 import { smoothstep } from '../engine/math.js';
 import { roomOcc } from './roomocc.js';
 import { PLACES164 } from './places164.js';   // (PLACES-164 §9: the trough first, then the fountain; the bowls lifted out)
-import { DESFEET1712 } from './esmer202.js';   // (DESFEET-1712: the grave slabs and the path's flags hold his feet at their tops; ?desfeet1712=old)
+import { DESFEET1712 } from './esmer202.js';
+import { STAIR1812, stair1812 } from './stair1812.js';   // (STAIR-1812b: the cemetery's steps drawn as one built stair; ?stair1812=old)   // (DESFEET-1712: the grave slabs and the path's flags hold his feet at their tops; ?desfeet1712=old)
 
 // ------------------------------------------------------------------ places (desert.js's local frame, metres)
 // Port Ludo's harbour square at the top of the quay street, where the climb from the pier levels out on the old plain
@@ -134,6 +135,7 @@ export function dp1SaneSpot(R, at, ox, oz) {
 }
 
 // ------------------------------------------------------------------ painted boards (one texture, one merged mesh)
+const AW1812 = typeof location === 'undefined' || !/[?&]awning1812=old\b/.test(location.search);   // (AWNING-1812: the café's canvas on its posts)
 const BOARDS = [['#6a4a2a', '#f4e2b0', 'PORT LUDO'], ['#4a5a6a', '#e8eef2', 'KESH'], ['#7a3a2a', '#f8e8c8', 'CAFÉ'], ['#2f5a6a', '#f2ead0', 'BAZAAR'], ['#5a5248', '#ece4d4', 'IN MEMORY'], ['#2f4a6a', '#f0e8d0', 'SCHOOL OF MAGIC'], ['#3a5a7a', '#f2ecd8', "PUPILS' DORMITORY"]];
 const boardsTex = () => ctex('dp1-boards', 256, 64 * BOARDS.length, (x, W, H) => {
   const h = H / BOARDS.length;
@@ -269,7 +271,12 @@ export function buildPolish1(C) {
       //  him (C.awningFade, desert.js AWNING-1212); the camera's volume for it is walked under below)
       const tex = ctex('dp4-cafe-awning', 192, 32, (x, Wd, Ht) => { for (let i = 0; i < 6; i++) { x.fillStyle = i % 2 ? '#f2e6c8' : '#c84a3a'; x.fillRect(i * Wd / 6, 0, Wd / 6 + 1, Ht); } }, false);
       const cv = new THREE.Mesh(aw, new THREE.MeshStandardMaterial({ map: tex, roughness: 0.85, side: THREE.DoubleSide }));
-      cv.position.set(cx, g + 2.55, K.z1 + 0.8); cv.rotation.x = -Math.PI / 2 - 0.3; cv.scale.set(w, 1.7, 1); cv.castShadow = true; cv.name = 'café awning'; group.add(cv);
+      // (AWNING-1812, the owner's photo 18.12 "a strange floating awning": its slope was the wrong way round, the canvas
+      //  rising toward the square: its front edge 0.45 m over the two posts' tops (2.35 m) and its back 0.6 m under the
+      //  roof's eave, nowhere touching either. Now it hangs from under the eave down onto the posts' tops: 2.85 m at the
+      //  counter, 2.35 m over the posts. ?awning1812=old: as it was)
+      if (AW1812) { cv.position.set(cx, g + 2.6, K.z1 + 0.8); cv.rotation.x = -Math.PI / 2 + 0.3; } else { cv.position.set(cx, g + 2.55, K.z1 + 0.8); cv.rotation.x = -Math.PI / 2 - 0.3; } 
+      cv.scale.set(w, 1.7, 1); cv.castShadow = true; cv.name = 'café awning'; group.add(cv);
       if (C.awningFade) { cv.userData.keep = true; C.awningFade(cv); }
     } else for (let i = 0; i < 6; i++) B.add(aw, i % 2 ? M.cream : M.red, K.x0 + (i + 0.5) * w / 6, g + 2.55, K.z1 + 0.8, -Math.PI / 2 - 0.3, 0, 0, w / 6, 1.7, 1);
     for (const s of [-1, 1]) { const px = cx + s * (w / 2 - 0.2), pz = K.z1 + 1.55; B.add(cyl(0.06, 0.06, 2.35, 6), M.dark, px, g + 1.17, pz); solid({ type: 'cyl', x: px, z: pz, r: 0.1, top: g + 2.3, seeThrough: true, noStand: true }); }
@@ -398,14 +405,24 @@ export function buildPolish1(C) {
   // the worn steps down from the track's plateau to the west gate, between low cheek walls
   {
     const S = STEPS, run = S.x1 - S.x0, dep = run / S.n, low = CEMETERY.y;
+    // (STAIR-1812b, the owner 18.12: "no textures of this kind in the whole game": a brick per step in the small dressed
+    //  stone, its courses never in line, between cheeks stepped every three treads (a saw-tooth top); now one built stair,
+    //  in the cemetery's sandstone, its cheeks one wall each side under a straight coping 0.55 m and a riser over the
+    //  nosing line: the old blocks' tops on average (they stood 0.36-1.49 m over it, level over three treads each; a
+    //  coping over the highest stood 1.5 m over the treads, a wall to his chest). The colliders as they were: their tops
+    //  step every three treads, within 0.57 m of the coping either way. ?stair1812=old: the bricks)
+    const S1812 = STAIR1812 ? [] : null;
     for (let i = 0; i < S.n; i++) {
       const topY = S.top + (low - S.top) * (i + 1) / (S.n + 1), x = S.x0 + (i + 0.5) * dep, bot = Math.min(topY - 0.3, H(x, S.z) - 0.4);
-      B.add(bbox(dep + 0.04, topY - bot, S.w, 0.03, 1), M.stone, x, (topY + bot) / 2, S.z);
+      if (S1812) S1812.push({ k: i, va: i * dep, vb: (i + 1) * dep, top: topY, bot: Math.min(topY - 0.3, H(x, S.z - S.w / 2 - 0.4) - 0.4, H(x, S.z + S.w / 2 + 0.4) - 0.4, bot), ul: -S.w / 2, ur: S.w / 2 });
+      else B.add(bbox(dep + 0.04, topY - bot, S.w, 0.03, 1), M.stone, x, (topY + bot) / 2, S.z);
       col({ type: 'box', x, z: S.z, hw: dep / 2 + 0.12, hd: S.w / 2, top: topY, stair: true });
     }
+    if (S1812) { const at = (v, u) => [S.x0 + v, S.z + u];
+      stair1812(B, { at, ground: (v, u) => H(...at(v, u)), dir: [1, 0], pieces: S1812, cheek: true, landing: false, cw: 0.38, cup: 0.55 + (S.top - low) / (S.n + 1), seed: 1812, world: (x, z) => { const w = W(x, z); return [w.x, w.z]; }, island: 'desert-cemetery', stone: '#cfc2aa', shade: 0.7 }); }
     for (const s of [-1, 1]) for (let i = 0; i < S.n; i += 3) {
       const x0 = S.x0 + i * dep, x1 = Math.min(S.x1, x0 + 3 * dep), topY = S.top + (low - S.top) * (i + 0.5) / (S.n + 1) + 0.55, z = S.z + s * (S.w / 2 + 0.2), bot = Math.min(low, H((x0 + x1) / 2, z)) - 0.4;
-      B.add(bbox(x1 - x0, topY - bot, 0.36, 0.05, 1), M.grey, (x0 + x1) / 2, (topY + bot) / 2, z);
+      if (!S1812) B.add(bbox(x1 - x0, topY - bot, 0.36, 0.05, 1), M.grey, (x0 + x1) / 2, (topY + bot) / 2, z);
       // (DP1-BREAK: block: 0.36 m over the landing and the plateau beside the top flight, under a step up, it was walked
       //  through and he dropped onto the steps through a wall)
       col({ type: 'box', x: (x0 + x1) / 2, z, hw: (x1 - x0) / 2, hd: 0.18, top: topY, noStand: true, seeThrough: true, block: DP1FIX });

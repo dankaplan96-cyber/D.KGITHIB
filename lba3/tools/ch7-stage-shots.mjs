@@ -4,7 +4,8 @@
 //   SERVE=1 node tools/ch7-stage-shots.mjs [outdir]     (default captures/ch7-stage), then python3 tools/ch7-stage-sheet.py
 import { launch } from '../tests/lib/boot.mjs';
 import { mkdirSync } from 'node:fs';
-const OUT = process.argv[2] || new URL('../captures/ch7-stage/', import.meta.url).pathname;
+import { fileURLToPath } from 'node:url';
+const OUT = process.argv[2] || fileURLToPath(new URL('../captures/ch7-stage/', import.meta.url));
 mkdirSync(OUT, { recursive: true });
 const URL0 = process.env.GAME_URL || 'http://localhost:8123/';
 const { browser, page } = await launch({ width: 960, height: 540 });

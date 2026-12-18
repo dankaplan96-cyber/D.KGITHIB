@@ -25,6 +25,7 @@ import { rng } from '../../engine/math.js';
 import { SWEEP318, FACE } from '../../engine/sweep318.js';
 import { TEX } from '../props.js';
 import { geo613, mat613, tint613, geo142b, part613, K138 } from '../props613.js';   // (PROPS-613: ORDER-133's Ballastra pieces; ?props133=old: the code-built ones. PROPS-138B: ORDER-138's bollard, timber rail, ballast pot and basket; ?props138b=old)
+import { STAIR1812, stair1812 } from '../stair1812.js';   // (STAIR-1812b: a stone flight as one built stair; ?stair1812=old)
 import { KEY141 } from '../vehicles141.js';   // (VEHICLES-141: the hand barrow; ?vehicles141=old: the code-built one)
 // (PROPS-138B: a piece of Ballastra's ORDER-138 kit, or null: the code-built one)
 export const k138 = (name, o) => geo613(K138.ballastra, name, o);
@@ -237,18 +238,24 @@ export function railRun(B, cols, ax, az, bx, bz, y, { kind = 'timber', h = 1.0, 
   if (collide) cols.push({ type: 'box', x: mx, z: mz, hw: 0.09, hd: L / 2 + 0.05, rot: ry, top: y + 1.3, seeThrough: true, noStand: true });
 }
 // steps: n treads from hi down to lo across a w-wide stair, going down along +z from z0 to z1 (local); colliders
+// (STAIR-1812b, the owner 18.12: "no textures of this kind in the whole game": a stone flight was a slab and a block per
+//  step, the quay's small ashlar on each one's own UVs, its courses never in line; now one built stair from stair1812.js
+//  in the quay's pale limestone, its treads at the slabs' tops, its foot 0.3 m under the low level as the blocks'; the
+//  colliders as they were. The wooden ones keep their planks. ?stair1812=old: the slabs and blocks)
 export function stepsGeo(P, w, z0, z1, hi, lo, n, { mat = BM.cap(), riser = BM.stone(), wood = false } = {}) {
-  const run = (z1 - z0) / n, out = [];
+  const run = (z1 - z0) / n, out = [], S1812 = STAIR1812 && !wood ? [] : null;
   for (let i = 0; i < n; i++) {
     const top = hi - ((hi - lo) * (i + 1)) / (n + 1), z = z0 + run * (i + 0.5);
     const h = top - lo + 0.3;
     // (SWEEP-318: a wooden tread's ends were flush with the stringers' outer faces and its top in the stringers' tops;
     // it now stops 4 mm inside them and the stringers stand FACE lower, under it)
     if (wood) { P.add(bbox(SWEEP318 ? w - 0.008 : w, 0.08, run + 0.02, 0.015, 2.2), BM.deck(), 0, top - 0.04, z); for (const s of [-1, 1]) P.add(bbox(0.1, h, run + 0.04, 0.02, 1), BM.post(), s * (w / 2 - 0.05), top - h / 2 - (SWEEP318 ? FACE : 0), z); }
+    else if (S1812) S1812.push({ k: i, va: i * run, vb: (i + 1) * run, top, bot: lo - 0.3, ul: -w / 2, ur: w / 2 });
     else { P.add(bbox(w, 0.1, run + 0.04, 0.02, 1.2), mat, 0, top - 0.05, z); P.add(bbox(w - 0.04, h - 0.1, run, 0.01, 1.8), riser, 0, top - 0.1 - (h - 0.1) / 2, z); }
     const [x, zz] = P.pt(0, z);
     out.push({ type: 'box', x, z: zz, hw: w / 2, hd: run / 2 + 0.07, rot: P.ry, top: P.y + top, stair: true });   // (treads overlap: a seam under 0.1 m reads as no floor, physics.js groundInfo)
   }
+  if (S1812) stair1812(P, { at: (v, u) => [-u, z0 + v], ground: () => lo, dir: [0, 1], pieces: S1812, cheek: false, landing: false, seed: Math.round(P.x * 3 + P.z * 7), world: (x, z) => P.pt(x, z), island: 'ballastra', stone: '#e4d8be', shade: 0.55 });
   P.cols.push(...out);
   return out;
 }

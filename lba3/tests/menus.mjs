@@ -1,6 +1,7 @@
 // Menus, pause, settings and input states, through the real page: clicks on the buttons and keyboard events
 // (page.keyboard → the game's keydown/keyup listeners). Fresh browser profile (no saved settings, no save).
 import { launch, open, menu, checker } from './lib/boot.mjs';
+import { fileURLToPath } from 'node:url';
 const { check, done } = checker();
 const { browser, context, page, errs } = await launch();
 const ev = (f, a) => page.evaluate(f, a);
@@ -429,7 +430,7 @@ check('P172 rapid: the button and Esc ×12 → play, nothing left open; pause �
 // ==== MENU-BTN at 1366×768 (both HUD styles, English and Hebrew) and a phone's width; SHOTS=1: captures/menu-btn/
 await ev(() => { const G = game; if (G.room?.id !== 'house') G.enterRoom('house', null, true, true); G.step(0.5); });
 const geo = [];
-const SHOT_DIR = new URL('../captures/menu-btn/', import.meta.url).pathname;
+const SHOT_DIR = fileURLToPath(new URL('../captures/menu-btn/', import.meta.url));
 if (process.env.SHOTS) (await import('node:fs')).mkdirSync(SHOT_DIR, { recursive: true });
 for (const [lang, hud, vw, vh] of [['en', 'lba', 1366, 768], ['en', 'modern', 1366, 768], ['he', 'lba', 1366, 768], ['he', 'modern', 1366, 768], ['en', 'modern', 390, 844], ['en', 'lba', 390, 844]]) {
   await page.setViewportSize({ width: vw, height: vh });

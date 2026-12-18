@@ -64,6 +64,8 @@ export class Dig extends ChapterBase {
   }
   // the foreman's desk in the post's office (its room, once built): where he stands before it
   deskSpot() { return this.game.regions?.built(OFFICE) ? IH[OFFICE]?.front?.desk || null : null; }
+  // (DESK-1812: the desk while its notebook waits, so the office's own looks give way to it: ihomes.js)
+  deskLive() { const f = this.game.flags, d = this.deskSpot(); return this.isCur() && d && f.c4_ilka && !f.c4_notebook && this.game.room?.id === OFFICE ? d : null; }
   // where Ilka waits once she has her notebook back: outside the dig's gate, out of the keypad's way
   ilkaRim() {
     const dg = this.D.dig, g = dg.gate, dx = g.x - dg.x, dz = g.z - dg.z, a = Math.atan2(dz, dx) + 0.12, r = Math.hypot(dx, dz) + 2.4;

@@ -2,8 +2,9 @@
 // before = ?rocks=old (the masonry pass off: the rooms as they were), after = the build as it is
 import { launch, open, menu } from '../tests/lib/boot.mjs';
 import fs from 'node:fs';
+import { fileURLToPath } from 'node:url';
 const TAG = process.argv[2], ONLY = process.argv[3]?.split(',');
-const OUT = new URL('../captures/rocks-masonry', import.meta.url).pathname;
+const OUT = fileURLToPath(new URL('../captures/rocks-masonry', import.meta.url));
 fs.mkdirSync(OUT, { recursive: true });
 // place: room, the spot looked at [x, y, z], how near (a share of the room camera's distance), a turn about it (rad)
 const PLACES = [

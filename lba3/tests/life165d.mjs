@@ -77,7 +77,7 @@ const HELP = () => {
     glance: () => { const B = L.B, hp0 = B.hp, w = L.Wd(B.x, B.z); P.throwAt(w.x, w.z); P.settle(); return { hp0, hp: L.B?.hp, state: L.B?.state }; },
     // one round of the fight as a player plays it: by the channel north of the boat, facing it; at the end of its tell
     // (its aim held), a side hop; pinned, the ball at the clasp. Returns what became of the charge
-    round: (spot = [3.05, -6.6]) => {
+    round: (spot = [3.05, -6.6], hopK = 0.8) => {
       const h = G.hero, out = { st: [] };
       LD.go(...spot);
       let hopped = false, aimAt = null;
@@ -86,7 +86,7 @@ const HELP = () => {
         const B = L.B; if (!B) break;
         if (out.st[out.st.length - 1] !== B.state) out.st.push(B.state);
         if (B.state === 'guard' || B.state === 'home' || B.state === 'recover') { if (!hopped) { const w = L.Wd(B.x, B.z); const d = Math.atan2(w.x - h.pos.x, w.z - h.pos.z); if (Math.abs(Math.atan2(Math.sin(d - h.angle), Math.cos(d - h.angle))) > 0.4) { P.face(w.x, w.z, 0.6); continue; } } }
-        if (B.state === 'plant' && !hopped && B.t >= L.tellOf(B) * 0.8 + 0.03) {
+        if (B.state === 'plant' && !hopped && B.t >= L.tellOf(B) * hopK + 0.03) {
           const side = Math.sin(h.angle) < 0 ? 'ArrowRight' : 'ArrowLeft';   // (his right: -cos, sin of his facing: to the north, off the lift's corner)
           G.input.keys.add(side); G.input.keys.add('KeyX'); G.input.taps.add('KeyX'); G.step(1 / 30); G.input.keys.delete('KeyX'); G.input.keys.delete(side);
           hopped = true; aimAt = L.heroL(); continue;
@@ -167,7 +167,9 @@ check('awake, and he back at the lift\'s foot: it never plants at him or hurts h
 
 // a round: pinned at the post, the clasp struck
 let rounds = [], hit1 = null;
-for (let i = 0; i < 8 && !hit1; i++) { const q = await ev(() => LD.round()); rounds.push({ how: q.how, st: q.st, hit: q.hit, aimAt: q.aimAt }); if (q.hit && q.hit.hp < q.hit.hp0) hit1 = q; }
+// (FIGHT-1812: the side hop as a player does it, a little early: just after its flash, well before the charge)
+const HOPK = /fight1812=old/.test((process.env.QUERY || '') + (process.env.Q || '')) ? 0.8 : 0.6;
+for (let i = 0; i < 8 && !hit1; i++) { const q = await ev((k) => LD.round(undefined, k), HOPK); rounds.push({ how: q.how, st: q.st, hit: q.hit, aimAt: q.aimAt }); if (q.hit && q.hit.hp < q.hit.hp0) hit1 = q; }
 check('a charge sidestepped at the channel: the current pins it at the post, and the ball on the clasp costs it a third', !!hit1 && hit1.hit.hp === 2, rounds);
 r = await ev(() => { for (let i = 0; i < 90; i++) { game.hero.hp = game.hero.maxHp; game.step(1 / 30); } return LD.tick(); });
 check('phase 2: two mites out of the outflow', r.mites === 2 && r.hp === 2, r);

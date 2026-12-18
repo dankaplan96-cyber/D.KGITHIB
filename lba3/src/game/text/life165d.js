@@ -7,6 +7,8 @@ Object.assign(STR.en, {
   l165d_boss_name: 'The cistern tick',
   l165d_toast_shell: 'Its shell turns that. Get it into the running water.',
   l165d_hint_water: 'Stand at the channel, north of the boat, and step aside from its charge. The current will pin it to the post.',
+  l165d_hint_water2: 'Stand at the channel\'s edge, north of the boat. When it flashes and stops turning, step aside: its charge carries it into the current, and the current pins it to the post.',
+  l165d_hint_short: 'It stopped short of the water. Wait for it right at the channel\'s edge, so its charge has nowhere to go but in.',
   l165d_hint_clasp: 'The clasp on its back! Hit it now: {ball}, or your fists.',
 
   // ---- the bar

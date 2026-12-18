@@ -48,6 +48,7 @@ import { buildNbrHouseRoom } from './nbrhouse.js';
 import { occAuto } from './roomocc.js';
 import { rocksOutOfBuilt } from './rocksettle.js';
 import { bankMasonry } from '../engine/bank512.js';
+import { retile } from '../engine/tex1712.js';   // (TEX-1712: the squashed textures; ?tex1712=old: as before)
 import { ZHOMES, ZHOME_AT, buildZHome } from './zhomes.js';
 import { IHOME_IDS, IHOME_AT, buildIHome, IH } from './ihomes.js';
 import { HC_ROOMS, HC_AT, buildHacienda161, ROOMS161 } from './rooms161.js';   // (ROOMS-161: the Hacienda's courtyard, baths and the room under them)
@@ -337,6 +338,10 @@ export class Regions {
     this.log.push({ group: gid, ms: G.ms, why, phase: this.phase, at: Math.round(t0), ...(G.stepsMs ? { steps: G.stepsMs.slice(), longest: Math.max(...G.stepsMs) } : {}) });
     this.onBuilt?.(gid, rooms, why);
     G.notch613 += notch613(this.P, rooms, true).length;   // (NOTCH-613: those between set dressing the game's hook put)
+    // (TEX-1712: every textured face of the area at its texture's usual scale both ways, in the uv numbers, before the
+    //  area is first drawn: engine/tex1712.js; the dressing the game's hook just put included)
+    //  (and what the builder put on Citadel's ground beside them — a cave's crag over its door: only what no pass has seen)
+    { const t = performance.now(); G.tex1712 = Object.entries(rooms).map(([id, R]) => R?.group && retile(R.group, id)).filter(Boolean); if (this.citadelRoot) retile(this.citadelRoot, 'citadel', { fresh: true }); G.tex1712Ms = Math.round(performance.now() - t); }
     for (const id of Object.keys(rooms)) {
       const q = this.waits.get(id);
       if (q) { this.waits.delete(id); for (const fn of q) fn(rooms[id]); }

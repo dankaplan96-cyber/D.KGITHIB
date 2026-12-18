@@ -11,6 +11,7 @@
 // the middle stone's plate off the survey mirror; the arch shut behind him and Sendell's words; after the coil the last act:
 // the branch cock (kicked back in a knock, turned in the rest), Irsa, Vesk's key, the lock's bar after her two, two knocks.
 import { launch, checker } from './lib/boot.mjs';
+import { fileURLToPath } from 'node:url';
 const { browser, page, errs } = await launch({ width: 960, height: 540 });
 const { check, done } = checker({ info: 'always' });
 const ev = (f, a) => page.evaluate(f, a);
@@ -22,7 +23,7 @@ const boot = async (mode) => {
   await page.goto((process.env.GAME_URL || 'http://localhost:8123/') + '?nocine', { waitUntil: 'load', timeout: 180000 });
   await page.waitForFunction(() => window.game && document.querySelector('#loading').classList.contains('hidden'), null, { timeout: 240000 });
   await page.evaluate(() => { game.testFreeze = true; });
-  await page.addScriptTag({ path: new URL('./lib/player.js', import.meta.url).pathname });   // (window.P: P.coreFeed for H-2's boxes)
+  await page.addScriptTag({ path: fileURLToPath(new URL('./lib/player.js', import.meta.url)) });   // (window.P: P.coreFeed for H-2's boxes)
   if (mode) await page.click(`[data-act="${mode}"]`, { timeout: 180000 });
   await ev(() => {
     const G = window.game; G.testFreeze = true;

@@ -5185,6 +5185,191 @@
    "ch": "home",
    "id": "dp_tolli",
    "key": "c18_tolli_q"
+  },
+  {
+   "ch": "project",
+   "id": "hs_cook",
+   "key": "hs_cook_door"
+  },
+  {
+   "ch": "project",
+   "id": "hs_cook",
+   "key": "hs_cook_soup"
+  },
+  {
+   "ch": "project",
+   "id": "hs_cook",
+   "key": "hs_cook_s_held"
+  },
+  {
+   "ch": "project",
+   "id": "hs_cook",
+   "key": "hs_cook_s_door"
+  },
+  {
+   "ch": "well",
+   "id": "hedda",
+   "key": "l165_hedda_hot"
+  },
+  {
+   "ch": "well",
+   "id": "bersimon",
+   "key": "l165_bersimon_jar"
+  },
+  {
+   "ch": "well",
+   "id": "wim",
+   "key": "l165_wim_after"
+  },
+  {
+   "ch": "dig",
+   "id": "ih_hcfenn",
+   "key": "l165_fennet_boot1"
+  },
+  {
+   "ch": "dig",
+   "id": "ih_hcfenn",
+   "key": "l165_fennet_boot2"
+  },
+  {
+   "ch": "dig",
+   "id": "bu_odo",
+   "key": "l165_odo_refund"
+  },
+  {
+   "ch": "dig",
+   "id": "bu_odo",
+   "key": "l165_odo_slot"
+  },
+  {
+   "ch": "well",
+   "id": "nell",
+   "key": "l165_nell_spanner"
+  },
+  {
+   "ch": "well",
+   "id": "pharmacist",
+   "key": "l165_pharm_honey"
+  },
+  {
+   "ch": "dig",
+   "id": "hero",
+   "key": "l165_boot_take"
+  },
+  {
+   "ch": "dig",
+   "id": "hero",
+   "key": "l165_cactus_water"
+  },
+  {
+   "ch": "well",
+   "id": "hero",
+   "key": "l165_model_home"
+  },
+  {
+   "ch": "well",
+   "id": "hero",
+   "key": "l165_pitch_alone"
+  },
+  {
+   "ch": "well",
+   "id": "hero",
+   "key": "l165_booth_have"
+  },
+  {
+   "ch": "zeelich",
+   "id": "hero",
+   "key": "l165_t_glass"
+  },
+  {
+   "ch": "zeelich",
+   "id": "hero",
+   "key": "l165_t_glass_have"
+  },
+  {
+   "ch": "zeelich",
+   "id": "hero",
+   "key": "l165_t_glass_broke"
+  },
+  {
+   "ch": "zeelich",
+   "id": "hero",
+   "key": "l165_t_cheese"
+  },
+  {
+   "ch": "zeelich",
+   "id": "hero",
+   "key": "l165_t_smoke_drink"
+  },
+  {
+   "ch": "dig",
+   "id": "l165_teb",
+   "key": "l165c_teb_0"
+  },
+  {
+   "ch": "dig",
+   "id": "l165_teb",
+   "key": "l165c_teb_crate"
+  },
+  {
+   "ch": "dig",
+   "id": "l165_teb",
+   "key": "l165c_teb_follow"
+  },
+  {
+   "ch": "dig",
+   "id": "l165_teb",
+   "key": "l165c_teb_after"
+  },
+  {
+   "ch": "dig",
+   "id": "l165_teb2",
+   "key": "l165c_teb2_0"
+  },
+  {
+   "ch": "dig",
+   "id": "l165_tabata",
+   "key": "l165c_tabata_0"
+  },
+  {
+   "ch": "dig",
+   "id": "pl_pupil",
+   "key": "p164_tiko_1"
+  },
+  {
+   "ch": "dig",
+   "id": "pl_pupil",
+   "key": "p164_tiko_2"
+  },
+  {
+   "ch": "dig",
+   "id": "hero",
+   "key": "bu161_panel"
+  },
+  {
+   "ch": "dig",
+   "id": "hero",
+   "key": "bu161_crystal"
+  },
+  {
+   "ch": "zeelich",
+   "id": "zm_dusa",
+   "key": "mw_work"
+  },
+  {
+   "ch": "zeelich",
+   "id": "zm_dusa",
+   "key": "mw_warned"
+  },
+  {
+   "ch": "zeelich",
+   "id": "zm_dusa",
+   "key": "mw_ready"
+  },
+  {
+   "ch": "zeelich",
+   "id": "zm_dusa",
+   "key": "mw_after"
   }
  ],
  "speaker": {},
@@ -5924,7 +6109,7 @@
    "why": "MAGIC-1: any resident Twinsen creeps up behind in Discreet mode"
   }
  ],
- "narratorAbout": "NARRATOR-1412 (the owner, 15.12): narrator[] lists the signs, notice boards, notes and locked-door texts read aloud in the Dino-Fly's voice (speaker dinofly, manifest entries marked narr; voice.js narrOf plays them for a line in a narration box or in Twinsen's). Each has its chapter for the packs. Twinsen keeps his own files for the keys he read before, for ?narrator=old. The list, and what stays on Twinsen, are in docs/lba-maturity/NARRATOR-1412.md. NARR-1612 (16.12, the owner: \"there are still lines nobody reads\"): the event narration, murals and chapter openers still silent are read too (since 1612, manifest narr 2; ?narr1612=old). Lines with a placeholder filled at run time still cannot be voiced.",
+ "narratorAbout": "NARRATOR-1412 (the owner, 15.12): narrator[] lists the signs, notice boards, notes and locked-door texts read aloud in the Dino-Fly's voice (speaker dinofly, manifest entries marked narr; voice.js narrOf plays them for a line in a narration box or in Twinsen's). Each has its chapter for the packs. Twinsen keeps his own files for the keys he read before, for ?narrator=old. The list, and what stays on Twinsen, are in docs/lba-maturity/NARRATOR-1412.md. NARR-1612 (16.12, the owner: \"there are still lines nobody reads\"): the event narration, murals and chapter openers still silent are read too (since 1612, manifest narr 2; ?narr1612=old). Lines with a placeholder filled at run time still cannot be voiced. DUB-1812 (18.12, the owner: \"lines without a voice\"): the narration, signs, notes and looks added since 16.12 (LIFE-165, TEMPLE-161/163, the Hacienda rooms, the pupils' store) join the list (since 1812).",
  "narrator": [
   {
    "key": "bh_book",
@@ -7865,6 +8050,686 @@
    "key": "w_pair_ok",
    "ch": "home",
    "since": "1612"
+  },
+  {
+   "key": "l165_notice",
+   "ch": "dig",
+   "since": "1812"
+  },
+  {
+   "key": "l165_boot_take0",
+   "ch": "dig",
+   "since": "1812"
+  },
+  {
+   "key": "l165_valve_dry",
+   "ch": "dig",
+   "since": "1812"
+  },
+  {
+   "key": "l165_valve_pour",
+   "ch": "dig",
+   "since": "1812"
+  },
+  {
+   "key": "l165_valve_pour2",
+   "ch": "dig",
+   "since": "1812"
+  },
+  {
+   "key": "l165_valve_drink",
+   "ch": "dig",
+   "since": "1812"
+  },
+  {
+   "key": "l165_toolboard",
+   "ch": "dig",
+   "since": "1812"
+  },
+  {
+   "key": "l165_toolboard_done",
+   "ch": "dig",
+   "since": "1812"
+  },
+  {
+   "key": "l165_locker_open",
+   "ch": "dig",
+   "since": "1812"
+  },
+  {
+   "key": "l165_locker_note",
+   "ch": "dig",
+   "since": "1812"
+  },
+  {
+   "key": "l165_slate",
+   "ch": "dig",
+   "since": "1812"
+  },
+  {
+   "key": "l165_ckey_take",
+   "ch": "dig",
+   "since": "1812"
+  },
+  {
+   "key": "l165_spanner_take",
+   "ch": "well",
+   "since": "1812"
+  },
+  {
+   "key": "l165_cactus_wait",
+   "ch": "dig",
+   "since": "1812"
+  },
+  {
+   "key": "l165_cactus_flower",
+   "ch": "dig",
+   "since": "1812"
+  },
+  {
+   "key": "l165_ladder",
+   "ch": "dig",
+   "since": "1812"
+  },
+  {
+   "key": "l165_ladder_slot",
+   "ch": "dig",
+   "since": "1812"
+  },
+  {
+   "key": "l165_ladder_jam",
+   "ch": "dig",
+   "since": "1812"
+  },
+  {
+   "key": "l165_ladder_jammed",
+   "ch": "dig",
+   "since": "1812"
+  },
+  {
+   "key": "l165_map_drawn",
+   "ch": "dig",
+   "since": "1812"
+  },
+  {
+   "key": "l165_map_done",
+   "ch": "dig",
+   "since": "1812"
+  },
+  {
+   "key": "l165_bird_ticket",
+   "ch": "dig",
+   "since": "1812"
+  },
+  {
+   "key": "l165_model",
+   "ch": "well",
+   "since": "1812"
+  },
+  {
+   "key": "l165_model_dry",
+   "ch": "well",
+   "since": "1812"
+  },
+  {
+   "key": "l165_model_hot",
+   "ch": "well",
+   "since": "1812"
+  },
+  {
+   "key": "l165_cork",
+   "ch": "well",
+   "since": "1812"
+  },
+  {
+   "key": "l165_cork_gap",
+   "ch": "well",
+   "since": "1812"
+  },
+  {
+   "key": "l165_cork_home",
+   "ch": "well",
+   "since": "1812"
+  },
+  {
+   "key": "l165_rolls",
+   "ch": "well",
+   "since": "1812"
+  },
+  {
+   "key": "l165_rolls_pump",
+   "ch": "well",
+   "since": "1812"
+  },
+  {
+   "key": "l165_cabinet_kick",
+   "ch": "well",
+   "since": "1812"
+  },
+  {
+   "key": "l165_cabinet_done",
+   "ch": "well",
+   "since": "1812"
+  },
+  {
+   "key": "l165_timetable",
+   "ch": "well",
+   "since": "1812"
+  },
+  {
+   "key": "l165_timetable_steam",
+   "ch": "well",
+   "since": "1812"
+  },
+  {
+   "key": "l165_books",
+   "ch": "well",
+   "since": "1812"
+  },
+  {
+   "key": "l165_page",
+   "ch": "well",
+   "since": "1812"
+  },
+  {
+   "key": "l165_page_primer",
+   "ch": "well",
+   "since": "1812"
+  },
+  {
+   "key": "l165_honey",
+   "ch": "well",
+   "since": "1812"
+  },
+  {
+   "key": "l165_honey_done",
+   "ch": "well",
+   "since": "1812"
+  },
+  {
+   "key": "l165_prices",
+   "ch": "well",
+   "since": "1812"
+  },
+  {
+   "key": "l165_prices_odile",
+   "ch": "well",
+   "since": "1812"
+  },
+  {
+   "key": "l165_tally",
+   "ch": "well",
+   "since": "1812"
+  },
+  {
+   "key": "l165_boots",
+   "ch": "dig",
+   "since": "1812"
+  },
+  {
+   "key": "l165_boots_storm",
+   "ch": "dig",
+   "since": "1812"
+  },
+  {
+   "key": "l165_booth_empty",
+   "ch": "well",
+   "since": "1812"
+  },
+  {
+   "key": "l165_tarp",
+   "ch": "well",
+   "since": "1812"
+  },
+  {
+   "key": "l165_returns",
+   "ch": "well",
+   "since": "1812"
+  },
+  {
+   "key": "l165_returns_paid",
+   "ch": "well",
+   "since": "1812"
+  },
+  {
+   "key": "l165_returns_broke",
+   "ch": "well",
+   "since": "1812"
+  },
+  {
+   "key": "l165_returns_tin",
+   "ch": "well",
+   "since": "1812"
+  },
+  {
+   "key": "l165_shut_dig",
+   "ch": "dig",
+   "since": "1812"
+  },
+  {
+   "key": "l165_shut_fish",
+   "ch": "dig",
+   "since": "1812"
+  },
+  {
+   "key": "l165_t_tiles",
+   "ch": "zeelich",
+   "since": "1812"
+  },
+  {
+   "key": "l165_t_form",
+   "ch": "zeelich",
+   "since": "1812"
+  },
+  {
+   "key": "l165_t_form_again",
+   "ch": "zeelich",
+   "since": "1812"
+  },
+  {
+   "key": "l165_t_family",
+   "ch": "zeelich",
+   "since": "1812"
+  },
+  {
+   "key": "l165_t_family_gone",
+   "ch": "zeelich",
+   "since": "1812"
+  },
+  {
+   "key": "l165_t_lifts",
+   "ch": "zeelich",
+   "since": "1812"
+  },
+  {
+   "key": "l165_t_lifts_c9",
+   "ch": "zeelich",
+   "since": "1812"
+  },
+  {
+   "key": "l165_t_horn",
+   "ch": "zeelich",
+   "since": "1812"
+  },
+  {
+   "key": "l165_t_horn_ulla",
+   "ch": "zeelich",
+   "since": "1812"
+  },
+  {
+   "key": "l165_t_guide",
+   "ch": "zeelich",
+   "since": "1812"
+  },
+  {
+   "key": "l165_t_store",
+   "ch": "zeelich",
+   "since": "1812"
+  },
+  {
+   "key": "l165_t_store_gone",
+   "ch": "zeelich",
+   "since": "1812"
+  },
+  {
+   "key": "l165_t_log",
+   "ch": "zeelich",
+   "since": "1812"
+  },
+  {
+   "key": "l165_t_towel",
+   "ch": "zeelich",
+   "since": "1812"
+  },
+  {
+   "key": "l165_t_boots",
+   "ch": "zeelich",
+   "since": "1812"
+  },
+  {
+   "key": "l165_t_vote",
+   "ch": "zeelich",
+   "since": "1812"
+  },
+  {
+   "key": "l165_t_vote_after",
+   "ch": "zeelich",
+   "since": "1812"
+  },
+  {
+   "key": "l165_t_cups",
+   "ch": "zeelich",
+   "since": "1812"
+  },
+  {
+   "key": "l165_t_cups_after",
+   "ch": "zeelich",
+   "since": "1812"
+  },
+  {
+   "key": "l165_t_lens",
+   "ch": "zeelich",
+   "since": "1812"
+  },
+  {
+   "key": "l165_t_rota",
+   "ch": "zeelich",
+   "since": "1812"
+  },
+  {
+   "key": "l165_t_pick",
+   "ch": "zeelich",
+   "since": "1812"
+  },
+  {
+   "key": "l165_t_smoke",
+   "ch": "zeelich",
+   "since": "1812"
+  },
+  {
+   "key": "l165_t_rope",
+   "ch": "zeelich",
+   "since": "1812"
+  },
+  {
+   "key": "l165_t_bunk",
+   "ch": "zeelich",
+   "since": "1812"
+  },
+  {
+   "key": "l165_t_cap",
+   "ch": "zeelich",
+   "since": "1812"
+  },
+  {
+   "key": "l165_t_digmap",
+   "ch": "zeelich",
+   "since": "1812"
+  },
+  {
+   "key": "l165_t_drawing",
+   "ch": "zeelich",
+   "since": "1812"
+  },
+  {
+   "key": "l165_t_drawing_lit",
+   "ch": "zeelich",
+   "since": "1812"
+  },
+  {
+   "key": "l165_t_hall",
+   "ch": "zeelich",
+   "since": "1812"
+  },
+  {
+   "key": "l165_t_hall_done",
+   "ch": "zeelich",
+   "since": "1812"
+  },
+  {
+   "key": "l165_t_cans",
+   "ch": "zeelich",
+   "since": "1812"
+  },
+  {
+   "key": "l165_t_skiff",
+   "ch": "zeelich",
+   "since": "1812"
+  },
+  {
+   "key": "l165_t_honey",
+   "ch": "zeelich",
+   "since": "1812"
+  },
+  {
+   "key": "l165_t_lantern",
+   "ch": "zeelich",
+   "since": "1812"
+  },
+  {
+   "key": "l165_t_lamp",
+   "ch": "zeelich",
+   "since": "1812"
+  },
+  {
+   "key": "l165_t_ore",
+   "ch": "zeelich",
+   "since": "1812"
+  },
+  {
+   "key": "l165_t_tinbell",
+   "ch": "zeelich",
+   "since": "1812"
+  },
+  {
+   "key": "l165_t_chapel",
+   "ch": "zeelich",
+   "since": "1812"
+  },
+  {
+   "key": "l165_t_chapel_rung",
+   "ch": "zeelich",
+   "since": "1812"
+  },
+  {
+   "key": "l165_t_mended",
+   "ch": "zeelich",
+   "since": "1812"
+  },
+  {
+   "key": "l165_t_letter",
+   "ch": "zeelich",
+   "since": "1812"
+  },
+  {
+   "key": "l165_t_cores",
+   "ch": "zeelich",
+   "since": "1812"
+  },
+  {
+   "key": "l165_t_loom",
+   "ch": "zeelich",
+   "since": "1812"
+  },
+  {
+   "key": "l165_t_loom_gone",
+   "ch": "zeelich",
+   "since": "1812"
+  },
+  {
+   "key": "l165_t_pegs",
+   "ch": "zeelich",
+   "since": "1812"
+  },
+  {
+   "key": "l165_t_pegs_out",
+   "ch": "zeelich",
+   "since": "1812"
+  },
+  {
+   "key": "l165b_meter",
+   "ch": "well",
+   "since": "1812"
+  },
+  {
+   "key": "l165b_meter_alone",
+   "ch": "well",
+   "since": "1812"
+  },
+  {
+   "key": "l165b_meter_again",
+   "ch": "well",
+   "since": "1812"
+  },
+  {
+   "key": "l165b_drum_take",
+   "ch": "well",
+   "since": "1812"
+  },
+  {
+   "key": "l165b_exhibit",
+   "ch": "well",
+   "since": "1812"
+  },
+  {
+   "key": "l165c_crate_stencil",
+   "ch": "dig",
+   "since": "1812"
+  },
+  {
+   "key": "l165c_crate_note",
+   "ch": "dig",
+   "since": "1812"
+  },
+  {
+   "key": "l165c_board_again",
+   "ch": "dig",
+   "since": "1812"
+  },
+  {
+   "key": "l165c_chest_kick",
+   "ch": "dig",
+   "since": "1812"
+  },
+  {
+   "key": "l165c_chest_ball",
+   "ch": "dig",
+   "since": "1812"
+  },
+  {
+   "key": "l165c_chest_after",
+   "ch": "dig",
+   "since": "1812"
+  },
+  {
+   "key": "l165c_bell_cold",
+   "ch": "dig",
+   "since": "1812"
+  },
+  {
+   "key": "p164_sheet",
+   "ch": "dig",
+   "since": "1812"
+  },
+  {
+   "key": "hc_hatch",
+   "ch": "dig",
+   "since": "1812"
+  },
+  {
+   "key": "hc_fountain",
+   "ch": "dig",
+   "since": "1812"
+  },
+  {
+   "key": "hc_mdoor",
+   "ch": "dig",
+   "since": "1812"
+  },
+  {
+   "key": "hc_wdoor",
+   "ch": "dig",
+   "since": "1812"
+  },
+  {
+   "key": "hc_gate",
+   "ch": "dig",
+   "since": "1812"
+  },
+  {
+   "key": "hc_wpool",
+   "ch": "dig",
+   "since": "1812"
+  },
+  {
+   "key": "hc_mpool",
+   "ch": "dig",
+   "since": "1812"
+  },
+  {
+   "key": "hc_boat",
+   "ch": "dig",
+   "since": "1812"
+  },
+  {
+   "key": "hc_passage",
+   "ch": "dig",
+   "since": "1812"
+  },
+  {
+   "key": "dl_well_open",
+   "ch": "dig",
+   "since": "1812"
+  },
+  {
+   "key": "bu161_switch",
+   "ch": "dig",
+   "since": "1812"
+  },
+  {
+   "key": "bu161_statue",
+   "ch": "dig",
+   "since": "1812"
+  },
+  {
+   "key": "bu161_steel",
+   "ch": "dig",
+   "since": "1812"
+  },
+  {
+   "key": "bu161_steel_open",
+   "ch": "dig",
+   "since": "1812"
+  },
+  {
+   "key": "bu161_balls",
+   "ch": "dig",
+   "since": "1812"
+  },
+  {
+   "key": "bu161_altar",
+   "ch": "dig",
+   "since": "1812"
+  },
+  {
+   "key": "bu161_water",
+   "ch": "dig",
+   "since": "1812"
+  },
+  {
+   "key": "bu161_bridge",
+   "ch": "dig",
+   "since": "1812"
+  },
+  {
+   "key": "bu161_safe",
+   "ch": "dig",
+   "since": "1812"
+  },
+  {
+   "key": "bu161_rope",
+   "ch": "dig",
+   "since": "1812"
+  },
+  {
+   "key": "bu161_pit",
+   "ch": "dig",
+   "since": "1812"
+  },
+  {
+   "key": "t163_marks",
+   "ch": "dig",
+   "since": "1812"
+  },
+  {
+   "key": "t163b_note_vera",
+   "ch": "dig",
+   "since": "1812"
+  },
+  {
+   "key": "w_door_court167",
+   "ch": "dig",
+   "since": "1812"
   }
  ]
 }

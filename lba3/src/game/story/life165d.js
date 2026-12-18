@@ -30,6 +30,13 @@ import { MAT, cyl, rbox, plane } from '../props.js';
 import '../text/life165d.js';
 
 export const LIFE165D = typeof location === 'undefined' || !/[?&]life165d=old\b/.test(location.search);
+// FIGHT-1812 (PLAY-1812, the local agent's play on the real GPU: "stepping aside moves Twinsen off the line, so the charge
+// doesn't end at the channel; standing still pins it every time, at 2 life points"): its aim locks earlier in the tell
+// (a flash and a grind tell him: now step aside), and a charge aimed at him by the channel's edge runs on into the water
+// whether he is still there or not; a charge that stops short of the water says why, once; the hint says it plainly and
+// comes sooner. ?fight1812=old as before
+const F1812 = typeof location === 'undefined' || !/[?&]fight1812=old\b/.test(location.search);
+const LOCK1812 = 0.55;   // (the tell's share before the aim locks: about half a second to step aside at the start)
 
 const PAY = 10, SIP = 3;
 // hc_secret's plan, in metres from its centre (rooms161.js secret(): the floor Q high, the landing DK, the water east of
@@ -328,9 +335,18 @@ export class Life165D extends ChapterBase {
         // the tell: front legs planted, the rim dragged back over the stone (sparks), its aim held until aimLock
         anim = 'crouch';
         const tell = this.tellOf(B);
-        if (B.t < tell * T.aimLock) { turn(toHero, 4); B.aim = B.a; B.len = Math.min(11, d + 2.2); }
+        const lockK = F1812 ? LOCK1812 : T.aimLock;
+        if (B.t < tell * lockK) { turn(toHero, 4); B.aim = B.a; B.len = Math.min(11, d + 2.2); B.locked = false; }
+        else if (F1812 && !B.locked) {
+          // (locked: a flash at its feet and the grind again; aimed at him by the channel's edge, it runs on into the water)
+          // (PLAY-1812b: at its feet the flash was hidden by its own shell: above the shell now, larger, with a gold ring)
+          B.locked = true; const w = this.Wd(B.x, B.z), y0 = this.gy(B.x, B.z);
+          g.particles.burst(w.x, y0 + 1.7, w.z, '#ffffff', 26, 3.6); g.particles.burst(w.x, y0 + 1.2, w.z, '#ffe27a', 14, 2.4); g.audio.play('grind', w);
+          // (PLAY-1812b: it pinned only from the very edge: aimed east at him anywhere in the channel's band, it runs on in)
+          if (Math.sin(B.aim) > 0.2 && CX - H.x < 5.0 && H.z < DZ0 + 1.15 && H.z > -9.6) B.len = 11;
+        }
         if (Math.random() < dt * 9) { const w = this.Wd(B.x - Math.sin(B.a), B.z - Math.cos(B.a)); g.particles.burst(w.x, this.gy(B.x, B.z) + 0.15, w.z, '#ffd27a', 2, 2.2); }
-        if (safe && B.t < tell * T.aimLock) { B.state = 'guard'; B.t = 0; B.cool = 0.6; break; }   // (he stepped back to the lift)
+        if (safe && B.t < tell * (F1812 ? LOCK1812 : T.aimLock)) { B.state = 'guard'; B.t = 0; B.cool = 0.6; break; }   // (he stepped back to the lift)
         if (B.t > tell) { B.state = 'charge'; B.t = 0; B.hit = false; B.run = 0; g.audio.play('swingHeavy', this.Wd(B.x, B.z)); }
         break; }
       case 'charge': {
@@ -338,7 +354,7 @@ export class Life165D extends ChapterBase {
         if (!B.hit && d < T.reach && !h.dead && !safe) { B.hit = true; const w = this.Wd(B.x, B.z); h.damage(T.dmg, new THREE.Vector3(w.x, h.pos.y, w.z), true); }
         if (B.run >= B.len || B.t > 2.2) {
           if (T.double[ph] && !B.second && !h.dead && !safe) { B.second = true; B.state = 'plant'; B.t = 0; g.audio.play('grind', this.Wd(B.x, B.z)); }
-          else { B.second = false; B.state = 'recover'; B.t = 0; }
+          else { B.second = false; B.state = 'recover'; B.t = 0; this.short1812(); }
         }
         break; }
       case 'recover': anim = 'idle'; if (B.t > T.recover || this.inKeep(B)) { B.state = fromHome > 1.5 && (d > 7 || safe || this.inKeep(B)) ? 'home' : 'guard'; B.t = 0; B.cool = T.cool * D.cool; } break;
@@ -381,7 +397,7 @@ export class Life165D extends ChapterBase {
       B.run += moved;
       // (at the channel's edge, heading out over it: into the water, whether the edge stopped it or it slid along)
       if (this.atChannel()) { B.state = 'swept'; B.t = 0; B.second = false; g.audio.play('gurgle', w); g.particles.burst(w.x + 1, 0.4, w.z, '#d8f6ff', 14, 3); }
-      else if (moved < sp * dt * 0.3 && B.t > 0.08) { B.state = 'recover'; B.t = 0; B.second = false; g.audio.play('thump', w); g.camRig.shake(0.2); }
+      else if (moved < sp * dt * 0.3 && B.t > 0.08) { B.state = 'recover'; B.t = 0; B.second = false; g.audio.play('thump', w); g.camRig.shake(0.2); this.short1812(); }
     } else if (sp > 0) this.walk(dir, sp * dt, dt);
     this.solid(dt);
     this.pose(dt, anim, sp);
@@ -436,12 +452,19 @@ export class Life165D extends ChapterBase {
     if (!this._toldShell) { this._toldShell = true; g.hud.toast('l165d_toast_shell'); }
     return true;
   }
+  // FIGHT-1812: a charge that ended short of the channel: why (PLAY-1812b: once a fight was too little, he moved off the
+  // spot after each pin; up to three times, 25 s apart, wherever it stopped)
+  short1812() {
+    const B = this.B, H = this._hint, now = this.game.time ?? performance.now() / 1000;
+    if (!F1812 || !B || (H.shortN || 0) >= 3 || now - (H.shortAt ?? -1e9) < 25) return;
+    H.shortN = (H.shortN || 0) + 1; H.shortAt = now; this.game.hud.toast('l165d_hint_short', null, 6000);
+  }
   // the way told again while he struggles (well71's TICK-302): the water, then the clasp
   hints(dt) {
     const g = this.game, B = this.B, H = this._hint;
     if (!B || !this.fightOn() || g.hero.dead || g.state !== 'play') return;
     if (B.state === 'swept' || B.state === 'pinned') H.t = 0;
-    else if ((H.t += dt) > 30) { H.t = -60; g.hud.toast('l165d_hint_water', null, 7000); }
+    else if ((H.t += dt) > (F1812 ? 20 : 30)) { H.t = -60; g.hud.toast(F1812 ? 'l165d_hint_water2' : 'l165d_hint_water', null, F1812 ? 9000 : 7000); }
     if (B.state !== 'pinned') H.pinTold = false;
     else if (!H.pinTold && B.pinT > 1.2 && B.hp === T.hp) { H.pinTold = true; g.hud.toast('l165d_hint_clasp', { ball: g.hud.kref?.('ball') ?? 'F' }, 5000); }
   }

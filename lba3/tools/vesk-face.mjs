@@ -10,7 +10,8 @@
 //      the head looked split). Its foot is now in the skull over the crown, the fin still sweeping back behind.
 // Run: node tools/vesk-face.mjs [assets/poly/vesk.json]  (idempotent: every point is set from the design, not moved by a step)
 import fs from 'node:fs';
-const FILE = process.argv[2] || new URL('../assets/poly/vesk.json', import.meta.url).pathname;
+import { fileURLToPath } from 'node:url';
+const FILE = process.argv[2] || fileURLToPath(new URL('../assets/poly/vesk.json', import.meta.url));
 const P = JSON.parse(fs.readFileSync(FILE, 'utf8'));
 const headY = 1.68, C = [0, headY + 0.16, 0.07], R = [0.085, 0.145, 0.1];   // (build_vesk: c, the egg's radii)
 const E = (x, y, z) => ((x - C[0]) / R[0]) ** 2 + ((y - C[1]) / R[1]) ** 2 + ((z - C[2]) / R[2]) ** 2;
