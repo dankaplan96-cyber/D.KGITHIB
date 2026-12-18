@@ -279,8 +279,9 @@ export class Targeting {
     // curved away from what he aimed at). "Well to the side": the target at least AIM_AHEAD more squarely ahead
     if (e && best && ba + AIM_AHEAD < Math.abs(angleDiff(da, h.angleTo(e)))) return best;
     // (BANK-1812: a plate offered for a bank shot, life165c.js, aimed at within its own face — 0.5 m to a side of its
-    //  middle — and more squarely than the enemy: the plate. B4's examiner stands near that line by design)
-    if (e && best?.bank && ba < Math.abs(angleDiff(da, h.angleTo(e))) && ba < Math.atan2(0.5, Math.hypot(best.x - h.pos.x, best.z - h.pos.z))) return best;
+    //  middle — or within 0.12 rad (a far plate's face is narrower than a turn's precision), and more squarely than
+    //  the enemy: the plate. B4's examiner stands near that line by design)
+    if (e && best?.bank && ba < Math.abs(angleDiff(da, h.angleTo(e))) && ba < Math.max(0.12, Math.atan2(0.5, Math.hypot(best.x - h.pos.x, best.z - h.pos.z)))) return best;
     return e || best;
   }
   toggleLock(dir) {

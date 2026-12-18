@@ -2248,7 +2248,7 @@ export class MagicBall {
     let best = null, bd = 9;
     for (const t of g.ballAimTargets()) {
       if (t.enemy && this.hits.has(t.enemy)) continue;
-      if (this.bankT && t !== this.bankT) continue;
+      if ((this.bankT || t.bank) && t !== this.bankT) continue;   // (BANK-1812: a plate only for a throw aimed at it)
       const dx = t.x - this.pos.x, dz = t.z - this.pos.z;
       const d = Math.hypot(dx, dz);
       if (d < 0.3 || d > bd) continue;

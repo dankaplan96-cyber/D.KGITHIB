@@ -559,13 +559,17 @@ ward), so her lines below are chapter 5 and 8 on.
     unchanged for walking and the camera; only the ball reads the face (`rooms161d.js` tags the collider `mirror`,
     `MagicBall.mirrorStep` in `actors.js`). No other collider in the game has the tag. The bounce sounds as metal.
   - While the fight is on, the five faces are offered to the aim (`life165c.js`, aim-only `R.ballTargets` entries with
-    no `onHit`). A throw squarely at a plate (within its face, and more squarely than at the examiner) goes to the plate
-    (`Targeting.throwTarget`), and the flight's assist bends it to that plate alone until its first contact.
-  - Played in the test: he stands at a fixed spot, turns to a plate with the keys and throws with F. Near (he on the
-    dais's top step, the examiner 1.85 m off and standing) and far (he by the north-west lamp, it 6 m off by the south
-    plate, kept on its spot): both strike its back. A probe (deleted) over 8 stances and three plates: 8 of 8 back hits;
-    with `?bank1812=old` 4 of 8, all four near stances where the old post threw the ball straight back past the
-    examiner, and 0 of the 3 far ones.
+    no `onHit`). A throw squarely at a plate (within its face or 0.12 rad of its middle, and more squarely than at the
+    examiner) goes to the plate (`Targeting.throwTarget`). The flight's assist then bends it to that plate alone until
+    its first contact; a throw not aimed at a plate is never bent onto one.
+  - Played in the test: he is put at a fixed spot and the examiner at another (held off its bash; the far two kept on
+    their spot, as it walks at him from over 1.9 m); he turns to a plate with the keys and throws with F. Three stances
+    all strike its back: near (he on the dais's top step, it 1.85 m off and standing), far (6 m), and in the aim's cone
+    (it 0.25 rad off his aim and nearer than the plate). Under `?bank1812=old` the in-cone throw goes to its shield
+    (blocked), the original defect.
+  - A probe (deleted) over 11 stances and three plates: 11 of 11 back hits. With `?bank1812=old`, 5 of 11: all five
+    near stances, where the old post threw the ball straight back past the examiner and the flight's assist bent it
+    into its back; 0 of the 6 far ones (two blocked by its shield).
   - Thrown from the star's mark, a plate throws the ball straight back to the mark (the plates face it), so a bank
     needs an off-mark stance.
   - Magic is needed: with none the ball returns at its first contact (LBA2's rule), so it never banks.

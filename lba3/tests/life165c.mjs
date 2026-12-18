@@ -7,12 +7,12 @@
 //   - link 2: Hougo's line; the star chest's latch to the ball (and, once more, to a kick): the pearl, magic full;
 //   - link 3, B4: the bell starts it; a ball from the front is blocked, from behind (its incoming way set), in the
 //     opening and the lightning count; every third bash is wider and slower; at one heart TIME (no Game Over, life back
-//     to full, it walks back to its step); rung again, two real bank shots (BANK-1812: he stands at a fixed spot, turns
-//     to a brass plate with the keys and throws with F; the ball comes off the plate's face and strikes its back) and
-//     two from behind: "Passed. Again.", the flags, the board's star and AGAIN; the target puzzle's clay targets and
+//     to full, it walks back to its step); rung again, three real bank shots (BANK-1812: he is put at a fixed spot and
+//     it at another, held off its bash; he turns to a brass plate with the keys and throws with F; the ball comes off
+//     the plate's face and strikes its back) and one from behind: "Passed. Again.", the flags, the board's star and AGAIN; the target puzzle's clay targets and
 //     lever as they were; a load mid-fight puts it back;
 //   - chapter 6: the pupil throws wooden balls at it;
-// then ?life165c=old: none of it; ?bank1812=old: the far bank shot misses its back.
+// then ?life165c=old: none of it; ?bank1812=old: no mirror, and the in-cone throw is blocked by its shield.
 // SERVE=1 answers this checkout. Automated runtime only (SwiftShader).
 import { launch, open, menu, done, checker } from './lib/boot.mjs';
 const { check } = checker({ info: 'always' });
@@ -73,11 +73,12 @@ const HELP = () => {
       E.pos.set(ex, ph.groundAt(ex, ez, 5), ez); E.state = 'chase'; E.stateT = 0; E.coolT = 99; E.angle = E.angleTo(h); E.kb?.set(0, 0);
       G.step(0.3); P.face(face.x, face.z);
       let tgt = null; const L = B.launch; B.launch = function (hh, b, l, o = {}) { tgt = o.target?.bank ? 'plate' : o.target?.alive !== undefined ? 'enemy' : o.target ? 'other' : null; return L.call(this, hh, b, l, o); };
+      const res = [], HT = G.ballHitTest; G.ballHitTest = function (p, b) { const x = HT.call(this, p, b); if (x) res.push(x.result); return x; };
       const h0 = E.hits; P.tap('KeyF', 0.02);
       for (let k = 0; k < 150; k++) { if (hold) { E.pos.x = ex; E.pos.z = ez; } G.step(1 / 60); if (E.hits > h0 || (B.state !== 'fly' && k > 20)) break; }
-      B.launch = L; E.coolT = 0.6;
+      B.launch = L; G.ballHitTest = HT; E.coolT = 0.6;
       const first = B.contacts?.[0];
-      return { hit: E.hits === h0 + 1, hits: E.hits, tgt, first: first ? { kind: first.kind, mirror: !!first.c?.mirror, at: [r2(first.x - c.x), r2(first.z - c.z)] } : null, n: B.contacts?.length };
+      return { hit: E.hits === h0 + 1, hits: E.hits, tgt, res, first: first ? { kind: first.kind, mirror: !!first.c?.mirror, at: [r2(first.x - c.x), r2(first.z - c.z)] } : null, n: B.contacts?.length };
     },
   };
 };
@@ -152,18 +153,21 @@ r = await ev(() => { const pz1 = LC.puzzle(); LC.use(0.82, -6.0); G.step(0.5); c
 check('the target puzzle as it was after the first fight (its bashes, TIME): the clay targets and the lever untouched', JSON.stringify(r.pz1) === JSON.stringify(pz0), { before: pz0, after: r.pz1 });
 const pz2 = r.pz2;   // (the load entered the room again: desertpolish1.js stands the targets up and throws the lever, as on any visit)
 check('a save mid-fight loads with the examiner back on its step and no fight on', r.on && r.room === 'schoolpractice' && !r.fight && r.E?.state === 'rest' && !r.E.inEnemies, r);
-// rung again: two real bank shots off the brass plates (BANK-1812), then two from behind: passed
-// (near: he on the dais's top step, it 1.85 m off on the lower one, standing; far: he by the north-west lamp, it 6 m
-//  off by the south plate, kept there: both its back, the aim on the plate, not on it)
-const NEAR = [[-0.75, 1.25], [0.97, 1.9], 4, false], FAR = [[-2.5, -5.5], [0.41, 1.83], 1, true];
-r = await ev(([NEAR, FAR]) => { const h = G.hero; h.hp = h.maxHp; LC.use(0.82, -6.0); G.step(1.0); return { on: !!S.l165c.fight, near: LC.bank(...NEAR), far: LC.bank(...FAR), E: LC.E() }; }, [NEAR, FAR]);
-const bankOk = (b) => b.hit && b.tgt === 'plate' && b.first?.kind === 'wall' && b.first.mirror;
-check('B4\'s bank shot, played: he turns to a brass plate and throws; the ball comes off its face (angle in = angle out) and strikes the examiner\'s back, twice (near, standing; far)', r.on && bankOk(r.near) && bankOk(r.far) && r.far.hits === 2 && r.E.on, r);
+// rung again: three real bank shots off the brass plates (BANK-1812), then one from behind: passed
+// (near: he on the dais's top step, it 1.85 m off on the lower one, standing; far: he by the north-west clay target, it
+//  6 m off by the south plate; in the cone: he in the south-east corner throwing at the south plate, it 0.25 rad off
+//  his aim and nearer, where the old aim took the ball to its shield. The far ones kept on their spot: each its back,
+//  the aim on the plate, not on it)
+const NEAR = [[-0.75, 1.25], [0.97, 1.9], 4, false], FAR = [[-2.5, -5.5], [0.41, 1.83], 1, true], CONE = [[5.5, -3.5], [-1.15, 2.36], 4, true];
+r = await ev(([NEAR, FAR, CONE]) => { const h = G.hero; h.hp = h.maxHp; LC.use(0.82, -6.0); G.step(1.0);
+  return { mirrors: G.room.colliders.filter((c) => c.mirror).length, on: !!S.l165c.fight, near: LC.bank(...NEAR), far: LC.bank(...FAR), cone: LC.bank(...CONE), E: LC.E() }; }, [NEAR, FAR, CONE]);
+const bankOk = (b) => b.hit && b.tgt === 'plate' && b.first?.kind === 'wall' && b.first.mirror && !b.res.includes('blocked');
+check('B4\'s bank shot, played: he turns to a brass plate and throws; the ball comes off its face (angle in = angle out) and strikes the examiner\'s back, three times (near, standing; far; with it in the aim\'s cone, nearer than the plate)', r.mirrors === 5 && r.on && bankOk(r.near) && bankOk(r.far) && bankOk(r.cone) && r.cone.hits === 3 && r.E.on, r);
 r = await ev(() => { const h = G.hero; h.mp = 0; h.hp = h.maxHp; const E = S.l165c.E; LC.clear();
   for (let i = 0; i < 4 && S.l165c.fight; i++) { E.state = 'chase'; E.angle = E.angleTo(G.hero); LC.ball('back'); }
   const said = window.SAID.slice(); P.settle(); for (let k = 0; k < 300 && E.state !== 'rest'; k++) G.step(1 / 30);
   return { said, all: window.SAID.slice(), f: { sm3: !!G.flags.l165_sm3, b: !!G.flags.l165_b_examiner }, mp: h.mp === h.mpMax, E: LC.E(), pz: LC.puzzle() }; });
-check('then two from behind (four hits): "Passed. Again.", l165_sm3 and l165_b_examiner, magic full, back on its step', r.all.includes('l165c_hougo_passed') && r.f.sm3 && r.f.b && r.mp && r.E.state === 'rest' && !r.E.inEnemies, r);
+check('then one from behind (four hits): "Passed. Again.", l165_sm3 and l165_b_examiner, magic full, back on its step', r.all.includes('l165c_hougo_passed') && r.f.sm3 && r.f.b && r.mp && r.E.state === 'rest' && !r.E.inEnemies, r);
 check('and after the second (four hits): the clay targets and the lever untouched', JSON.stringify(r.pz) === JSON.stringify(pz2), { before: pz2, after: r.pz });
 check('passed, it walks back onto its step', Math.hypot(r.E.at[0] - 2.85, r.E.at[1] + 5.85) < 0.05, r.E);
 r = await ev(() => { const s = JSON.parse(localStorage.getItem('lba3_save_v1')); return { sm1: s.flags.l165_sm1, sm2: s.flags.l165_sm2, sm3: s.flags.l165_sm3, b: s.flags.l165_b_examiner }; });
@@ -193,8 +197,8 @@ await browser.close();
 // ---------------------------------------------------------------- ?bank1812=old
 ({ browser, page } = await launch());
 await boot('&bank1812=old');
-r = await ev((FAR) => { LC.chapter('steam'); Object.assign(G.flags, { l165_sm1: true, l165_sm2: true }); LC.room('schoolpractice'); LC.use(0.82, -6.0); G.step(1.0);
-  return { on: !!S.l165c.fight, plates: (G.room.bankPlates || []).length, far: LC.bank(...FAR) }; }, FAR);
-check('?bank1812=old: the old round posts, no plate face offered to the aim; the same far throw at the plate never strikes its back', r.on && r.plates === 0 && !r.far.hit && r.far.tgt !== 'plate' && !r.far.first?.mirror, r);
+r = await ev((CONE) => { LC.chapter('steam'); Object.assign(G.flags, { l165_sm1: true, l165_sm2: true }); LC.room('schoolpractice'); LC.use(0.82, -6.0); G.step(1.0);
+  return { on: !!S.l165c.fight, mirrors: G.room.colliders.filter((c) => c.mirror).length, plates: (G.room.bankPlates || []).length, cone: LC.bank(...CONE) }; }, CONE);
+check('?bank1812=old: the old round posts (no mirror, no plate offered to the aim); the in-cone throw at the plate goes to the examiner\'s shield (blocked), as before', r.on && r.mirrors === 0 && r.plates === 0 && !r.cone.hit && r.cone.tgt === 'enemy' && r.cone.res.includes('blocked'), r);
 await browser.close();
 done();
