@@ -13,12 +13,13 @@
 // SERVE=1. Automated runtime only (SwiftShader).
 import { launch, open, menu, checker, URL0 } from './lib/boot.mjs';
 import fs from 'node:fs';
+import { fileURLToPath } from 'node:url';
 const { check, done } = checker({ info: 'always' });
 const fixture = (n) => { const st = JSON.parse(fs.readFileSync(`tests/fixtures/campaign/${n}.save.json`, 'utf8')); for (const o of st.origins || []) o.origin = new URL(URL0).origin; return st; };
 const boot = async (qs = '') => {
   const b = await launch({ storageState: fixture('new-05') });
   await open(b.page, '?nocine' + qs); await menu(b.page, 'continue'); await b.page.evaluate(() => { P.settle(); });
-  await b.page.addScriptTag({ path: new URL('./lib/zpolish.js', import.meta.url).pathname });
+  await b.page.addScriptTag({ path: fileURLToPath(new URL('./lib/zpolish.js', import.meta.url)) });
   return b;
 };
 const DONE = { zt_seen: true, zt_brel: true, zt_kell: true, zt_hook: true, zt_bell: true, zt_feed: true, zt_ride: true, zt_shove: true, zt_water: true, zt_kellThanks: true, zt_irsa: true, zt_irsa2: true, zt_bench: true, zt_lunchCall: true, zt_lunchGo: true, zt_lunch: true };   // (the arrival and Kell's lunch done)

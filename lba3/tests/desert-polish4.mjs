@@ -217,7 +217,7 @@ const reloaded = page.waitForEvent('load', { timeout: 300000 });
 await page.click('#gameover [data-act="retry"]', { timeout: 60000 }); await reloaded;
 await page.waitForFunction(() => window.game && document.querySelector('#loading').classList.contains('hidden') && !window.game.preparing && window.game.state === 'play', null, { timeout: 300000 });
 await page.evaluate(() => { game.testFreeze = true; });
-await page.addScriptTag({ path: new URL('./lib/player.js', import.meta.url).pathname });
+await page.addScriptTag({ path: fileURLToPath(new URL('./lib/player.js', import.meta.url)) });
 await ev(HELP);
 const f3 = await ev(() => { const G = game; P.settle(); const h = G.hero; return { dead: h.dead, room: G.room?.id, onF: dp.onFloor(), walk: dp.go(-78.0, 3.0).r }; }).catch((err) => ({ err: String(err) }));
 check('F3 death in the square, then Retry: back on the island, alive, walking', dead === 'gameover' && f3.room === 'desert' && !f3.dead && f3.onF && f3.walk === 'arrived', { dead, f3 });

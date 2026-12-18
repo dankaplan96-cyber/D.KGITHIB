@@ -13,6 +13,7 @@
 //      temple by it, up again by the temple's west stair (INPUT); Vera gone, her note read
 //   F  the save made inside the hall, loaded without the switch: in the room, out to Desert Island, no page error
 import { launch, open, menu, checker, quitAndKeep } from '../tests/lib/boot.mjs';
+import { fileURLToPath } from 'node:url';
 const { check, done } = checker({ info: 'always' });
 const ON = process.env.SWITCH !== 'off';
 const { browser, context, page } = await launch();
@@ -87,7 +88,7 @@ const reloaded = page.waitForEvent('load', { timeout: 300000 }).catch(() => null
 await page.click('#gameover [data-act="retry"]', { timeout: 60000 });
 await Promise.race([reloaded, page.waitForTimeout(8000)]);
 await page.waitForFunction(() => window.game && document.querySelector('#loading').classList.contains('hidden') && !window.game.preparing && window.game.state !== 'gameover', null, { timeout: 300000 });
-await page.addScriptTag({ path: new URL('../tests/lib/player.js', import.meta.url).pathname }).catch(() => {});
+await page.addScriptTag({ path: fileURLToPath(new URL('../tests/lib/player.js', import.meta.url)) }).catch(() => {});
 await ev(() => { game.testFreeze = true; game.step(1); P.settle(); });
 const D1 = await ev(() => { const G = game, D = G.rooms.desert; return { state: G.state, room: G.room?.id, lit: !!G.flags.bu70_lit, on: D?.bu70?.beaconOn, paid: !!G.flags.bu70_paid, hp: G.hero.hp }; });
 check('death on the pad → Retry: back from the save, the lamp lit, the thanks kept', D1.state === 'play' && D1.lit && D1.on && D1.paid && D1.hp > 0, D1);

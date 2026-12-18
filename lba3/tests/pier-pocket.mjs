@@ -6,6 +6,7 @@
 //   SERVE=1 node tests/pier-pocket.mjs
 // Evidence: automated runtime only (SwiftShader).
 import { launch, open, checker, done } from './lib/boot.mjs';
+import { fileURLToPath } from 'node:url';
 const { check } = checker({ info: 'always' });
 const AT = [-127.14, 49.44];
 async function probe(QS) {
@@ -16,7 +17,7 @@ await page.click('[data-act="new"]');
 if (await ev(() => game.screen === 'confirmnew')) await page.click('#confirmnew [data-act="newyes"]');
 await page.waitForFunction(() => game.state === 'play' && game.room?.id === 'house', null, { timeout: 600000 });
 await ev(() => { game.testFreeze = true; game.settings.controls = 'classic'; game.step(0.5); P.settle(); P.yardFirst = false; });
-await page.addScriptTag({ path: new URL('./lib/stucksweep.js', import.meta.url).pathname });
+await page.addScriptTag({ path: fileURLToPath(new URL('./lib/stucksweep.js', import.meta.url)) });
 const r = await ev(([x, z]) => {
   SW.enter('citadel');
   const G = game, PH = G.physics, H = G.hero, DT = 1 / 30;

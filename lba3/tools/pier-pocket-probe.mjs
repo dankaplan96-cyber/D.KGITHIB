@@ -2,6 +2,7 @@
 // (Normal walk and an Athletic jump, 3.2 s each: past the last net's 2 s), as the local agent's pier108 probe. QS='&stuck301=old' for the A/B.
 // Evidence: automated runtime only (SwiftShader).
 import { launch, open } from '../tests/lib/boot.mjs';
+import { fileURLToPath } from 'node:url';
 const QS = process.env.QS || '';
 const AT = (process.env.AT || '-127.14,49.44').split(',').map(Number);
 const { browser, page } = await launch({ width: 640, height: 360 });
@@ -11,7 +12,7 @@ await page.click('[data-act="new"]');
 if (await ev(() => game.screen === 'confirmnew')) await page.click('#confirmnew [data-act="newyes"]');
 await page.waitForFunction(() => game.state === 'play' && game.room?.id === 'house', null, { timeout: 600000 });
 await ev(() => { game.testFreeze = true; game.settings.controls = 'classic'; game.step(0.5); P.settle(); P.yardFirst = false; });
-await page.addScriptTag({ path: new URL('../tests/lib/stucksweep.js', import.meta.url).pathname });
+await page.addScriptTag({ path: fileURLToPath(new URL('../tests/lib/stucksweep.js', import.meta.url)) });
 const r = await ev(([x, z]) => {
   SW.enter('citadel');
   const G = game, PH = G.physics, H = G.hero, DT = 1 / 30;

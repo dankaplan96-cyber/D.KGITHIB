@@ -1,6 +1,7 @@
 // HARBOUR-304: walks by the keyboard's Normal walk (fake input, Classic: Up walks where he faces) from given spots and
 // headings, for SECS s; where he ends and how far he got. WALKS='[[x,z,angle],...]'. SERVE=1 node tools/harbour304-walk.mjs
 import { launch, open } from '../tests/lib/boot.mjs';
+import { fileURLToPath } from 'node:url';
 const W = JSON.parse(process.env.WALKS || '[]'), SECS = +(process.env.SECS || 3);
 const { browser, page, context } = await launch({ width: 640, height: 360 });
 if (process.env.EXTRA) await context.addInitScript((e) => { window.__extra = JSON.parse(e); }, process.env.EXTRA);
@@ -10,7 +11,7 @@ await page.click('[data-act="new"]');
 if (await ev(() => game.screen === 'confirmnew')) await page.click('#confirmnew [data-act="newyes"]');
 await page.waitForFunction(() => game.state === 'play' && game.room?.id === 'house', null, { timeout: 600000 });
 await ev(() => { game.testFreeze = true; game.settings.controls = 'classic'; game.step(0.5); P.settle(); P.yardFirst = false; });
-await page.addScriptTag({ path: new URL('../tests/lib/stucksweep.js', import.meta.url).pathname });
+await page.addScriptTag({ path: fileURLToPath(new URL('../tests/lib/stucksweep.js', import.meta.url)) });
 const r = await ev(([W, SECS]) => {
   SW.enter('citadel');
   if (window.__extra) for (const c of window.__extra) game.physics.add(c);

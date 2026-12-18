@@ -2,7 +2,8 @@
 // stood at each spot, the camera set by camRig.override; { region } enters that area first, nofog / sea for the
 // overviews and the sea candidate. usage: GAME_URL=http://localhost:8123/ node ours.mjs <shots-ours.json> <outdir>
 import fs from 'fs';
-const ROOT = process.env.LBA3 || new URL('../..', import.meta.url).pathname.replace(/\/$/, '');   // (the game's folder, for its test boot)
+import { fileURLToPath } from 'node:url';
+const ROOT = process.env.LBA3 || fileURLToPath(new URL('../..', import.meta.url)).replace(/[\\/]$/, '');   // (the game's folder, for its test boot)
 const { launch, open, menu } = await import(ROOT + '/tests/lib/boot.mjs');
 const [file, outdir] = process.argv.slice(2);
 const shots = JSON.parse(fs.readFileSync(file, 'utf8'));

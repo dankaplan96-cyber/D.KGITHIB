@@ -11,6 +11,7 @@
 // SHOTS=dir writes review pictures (the stall, the inventory, the ball's box) there as small JPEGs.
 import { launch, checker } from './lib/boot.mjs';
 import { writeFileSync, mkdirSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 const { browser, page } = await launch({ width: 1280, height: 720 });
 const { check, done } = checker({ info: 'always' });
 const ev = (f, a) => page.evaluate(f, a);
@@ -29,7 +30,7 @@ await page.goto((process.env.GAME_URL || 'http://localhost:8123/') + '?nocine', 
 await page.waitForFunction(() => window.game && document.querySelector('#loading').classList.contains('hidden'), null, { timeout: +process.env.BOOT_TIMEOUT || 300000 });
 await ev(() => localStorage.clear());
 await page.click('[data-act="new"]', { timeout: 180000 });
-await page.addScriptTag({ path: new URL('./lib/player.js', import.meta.url).pathname });
+await page.addScriptTag({ path: fileURLToPath(new URL('./lib/player.js', import.meta.url)) });
 await ev(() => {
   const G = window.game; G.testFreeze = true;
   for (let i = 0; i < 80 && G.state !== 'play'; i++) { G.input.taps.add('KeyE'); G.step(0.05); }

@@ -203,8 +203,9 @@ if (!OLD) {
 
 // ================================================================ pictures: charging (F held) and locked (L), the play camera
 import { mkdirSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 mkdirSync(new URL('../captures/lasse-1512/', import.meta.url), { recursive: true });
-const shot = async (name) => { await ev(() => game.renderer.render()); await page.screenshot({ path: new URL(`../captures/lasse-1512/${tag}-${name}.jpg`, import.meta.url).pathname, quality: 88, timeout: 600000 }); };
+const shot = async (name) => { await ev(() => game.renderer.render()); await page.screenshot({ path: fileURLToPath(new URL(`../captures/lasse-1512/${tag}-${name}.jpg`, import.meta.url)), quality: 88, timeout: 600000 }); };
 await ev(() => { const G = game; only(['a_dummy']); put('a_dummy', 6195, 11); G.step(0.3); kbd.down('KeyF'); for (let i = 0; i < 36; i++) G.step(1 / 60); });
 await shot('charge');
 await ev(() => { const G = game; kbd.up('KeyF'); G.step(0.3); home(); only(['a_dummy']); put('a_dummy', 6195, 11); G.step(0.2); kbd.down('KeyL'); G.step(1 / 60); kbd.up('KeyL'); G.step(0.4); });

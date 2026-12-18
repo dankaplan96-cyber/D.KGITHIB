@@ -3,6 +3,7 @@
 // from which no heading gets 0.5 m away is boxed in. HP restored per start (starts on roofs fall). Automated runtime only.
 //   SERVE=1 node tools/awning304-walk.mjs ; SERVE=1 TAG=before QS='&awning304=old' node tools/awning304-walk.mjs
 import { launch, open } from '../tests/lib/boot.mjs';
+import { fileURLToPath } from 'node:url';
 const QS = process.env.QS || '', TAG = process.env.TAG || 'after';
 const { browser, page } = await launch({ width: 640, height: 360 });
 const ev = (f, a) => page.evaluate(f, a);
@@ -11,7 +12,7 @@ await page.click('[data-act="new"]');
 if (await ev(() => game.screen === 'confirmnew')) await page.click('#confirmnew [data-act="newyes"]');
 await page.waitForFunction(() => game.state === 'play' && game.room?.id === 'house', null, { timeout: 600000 });
 await ev(() => { game.testFreeze = true; game.settings.controls = 'classic'; game.step(0.5); P.settle(); P.yardFirst = false; });
-await page.addScriptTag({ path: new URL('../tests/lib/stucksweep.js', import.meta.url).pathname });
+await page.addScriptTag({ path: fileURLToPath(new URL('../tests/lib/stucksweep.js', import.meta.url)) });
 const out = await ev((REV) => {
   SW.enter('citadel'); game.doorCool = 999;
   for (let i = 0; i < 20; i++) game.step(0.05);

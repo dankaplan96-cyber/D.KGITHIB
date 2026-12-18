@@ -6,6 +6,7 @@
 // Walks and uses are by input (A* over the game's collision, the player harness steering, Classic controls, E to use),
 // except the one placement at the start: Twinsen is put at the north edge of Ilka's camp, the end of the track from Kesh.
 import { launch, open, menu, checker } from '../tests/lib/boot.mjs';
+import { fileURLToPath } from 'node:url';
 const { check, done } = checker({ info: 'always' });
 const { browser, page } = await launch();
 page.setDefaultTimeout(0);
@@ -93,7 +94,7 @@ const reloaded = page.waitForEvent('load', { timeout: 300000 }).catch(() => null
 await page.click('#gameover [data-act="retry"]', { timeout: 60000 });
 await Promise.race([reloaded, page.waitForTimeout(8000)]);
 await page.waitForFunction(() => window.game && document.querySelector('#loading').classList.contains('hidden') && !window.game.preparing && window.game.state !== 'gameover', null, { timeout: 300000 });
-await page.addScriptTag({ path: new URL('../tests/lib/player.js', import.meta.url).pathname }).catch(() => {});
+await page.addScriptTag({ path: fileURLToPath(new URL('../tests/lib/player.js', import.meta.url)) }).catch(() => {});
 await ev(() => { game.testFreeze = true; game.step(1); P.settle(); });
 const D1 = await ev(() => { const G = game, D = G.rooms.desert, o = D.group.position;
   return { state: G.state, room: G.room?.id, liftDown: !!G.flags.e202_liftDown, lit: !!G.flags.bu70_lit, on: D?.bu70?.beaconOn, paid: !!G.flags.bu70_paid, hp: G.hero.hp, at: [+(G.hero.pos.x - o.x).toFixed(1), +G.hero.pos.y.toFixed(2), +(G.hero.pos.z - o.z).toFixed(1)] }; });

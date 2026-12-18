@@ -8,8 +8,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { checker, done } from './lib/boot.mjs';
+import { fileURLToPath } from 'node:url';
 const { check } = checker({ info: 'always' });
-const ROOT = new URL('../src/', import.meta.url).pathname;
+const ROOT = fileURLToPath(new URL('../src/', import.meta.url));
 const files = []; (function walk(d) { for (const f of fs.readdirSync(d)) { const p = path.join(d, f); if (fs.statSync(p).isDirectory()) walk(p); else if (f.endsWith('.js')) files.push(p); } })(ROOT);
 const src = Object.fromEntries(files.map((p) => [p, fs.readFileSync(p, 'utf8')]));
 const isText = (p) => /\/game\/text\//.test(p) || /\/game\/(he-text|i18n)\.js$/.test(p);

@@ -2,6 +2,7 @@
 // each of ANGS. Evidence: automated runtime only (SwiftShader). SERVE=1 VIEWS=... SPOTS=... ANGS=... node tools/easel304-probe.mjs
 import { launch, open } from '../tests/lib/boot.mjs';
 import fs from 'node:fs';
+import { fileURLToPath } from 'node:url';
 const QS = process.env.QS || '';
 const OUT = process.env.OUT || '/tmp/easel-probe';
 fs.mkdirSync(OUT, { recursive: true });
@@ -12,7 +13,7 @@ await page.click('[data-act="new"]');
 if (await ev(() => game.screen === 'confirmnew')) await page.click('#confirmnew [data-act="newyes"]');
 await page.waitForFunction(() => game.state === 'play' && game.room?.id === 'house', null, { timeout: 600000 });
 await ev(() => { game.testFreeze = true; game.step(0.5); P.settle(); P.yardFirst = false; });
-await page.addScriptTag({ path: new URL('../tests/lib/stucksweep.js', import.meta.url).pathname });
+await page.addScriptTag({ path: fileURLToPath(new URL('../tests/lib/stucksweep.js', import.meta.url)) });
 await ev(() => {
   SW.enter('citadel'); game.doorCool = 999;
   const H = game.hero; H.pos.set(-100, game.physics.groundAt(-100, 38, 30), 38); H.prevPos.copy(H.pos); H.resetMotion?.();

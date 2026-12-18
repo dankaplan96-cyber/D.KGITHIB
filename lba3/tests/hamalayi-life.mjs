@@ -17,6 +17,7 @@ import { hearer, linesOf } from './lib/heard.mjs';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 const { check, done } = checker();
 let { browser, context, page } = await launch();
 const ev = (f, a) => page.evaluate(f, a);
@@ -213,7 +214,7 @@ await page.click('#gameover [data-act="retry"]', { timeout: 60000, noWaitAfter: 
 await reloaded;
 await page.waitForFunction(() => window.game && document.querySelector('#loading').classList.contains('hidden') && !window.game.preparing, null, { timeout: 600000 });
 await page.waitForFunction(() => game.state === 'play', null, { timeout: 120000 }).catch(() => {});
-await page.addScriptTag({ path: new URL('./lib/player.js', import.meta.url).pathname });
+await page.addScriptTag({ path: fileURLToPath(new URL('./lib/player.js', import.meta.url)) });
 const rt = await ev(() => { game.testFreeze = true; P.settle(); return { state: game.state, room: game.room?.id, hp: game.hero.hp, maxHp: game.hero.maxHp, chapter: game.flags.chapterKey }; });
 check('Retry: back in play in the Hamalayi, chapter 7, life full', rt.state === 'play' && rt.room === 'hamalayi' && rt.chapter === 'observatory' && rt.hp === rt.maxHp, rt);
 

@@ -12,7 +12,8 @@
 import { launch, open, menu, checker } from './lib/boot.mjs';
 import { mkdirSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
-const OUT = new URL('../captures/ch17entry/', import.meta.url).pathname;
+import { fileURLToPath } from 'node:url';
+const OUT = fileURLToPath(new URL('../captures/ch17entry/', import.meta.url));
 mkdirSync(OUT, { recursive: true });
 const { browser, page } = await launch({ width: 960, height: 540, scale: 1 });
 const { check, done } = checker({ info: 'always' });

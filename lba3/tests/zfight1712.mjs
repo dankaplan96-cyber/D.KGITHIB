@@ -5,11 +5,12 @@
 // Automated runtime only (SwiftShader). SERVE=1 node tests/zfight1712.mjs
 import { launch, open, menu, checker, URL0 } from './lib/boot.mjs';
 import fs from 'node:fs';
+import { fileURLToPath } from 'node:url';
 const fixture = (n) => { const st = JSON.parse(fs.readFileSync(`tests/fixtures/campaign/${n}.save.json`, 'utf8')); for (const o of st.origins || []) o.origin = new URL(URL0).origin; return st; };
 const scan = async (q) => {
   const b = await launch({ storageState: fixture('new-05') });
   await open(b.page, '?nocine' + q); await menu(b.page, 'continue'); await b.page.evaluate(() => { P.settle(); });
-  await b.page.addScriptTag({ path: new URL('./lib/zpolish.js', import.meta.url).pathname });
+  await b.page.addScriptTag({ path: fileURLToPath(new URL('./lib/zpolish.js', import.meta.url)) });
   const r = await b.page.evaluate(() => {
     const G = game, L = ZP.L(), a = L.spots.stairFoot, c = L.spots.stairTop;
     const box = { x0: Math.min(a.x, c.x) - 1.5, x1: Math.max(a.x, c.x) + 1.5, z0: Math.min(a.z, c.z) - 1.5, z1: Math.max(a.z, c.z) + 1.5 };
