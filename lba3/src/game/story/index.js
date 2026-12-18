@@ -64,8 +64,8 @@ import { Purposes } from './purposes.js';
 import { IslandPeople } from './islandpeople.js';
 import { CitadelStands } from './stands.js';
 import { IsleHomes } from './ihomes.js';
-import { Life165 } from './life165.js';
-import { Life165B } from './life165b.js';   // (LIFE-165 phase B: the Water Office's Refund Form and the meter drone, chapters 4–7; ?life165b=old: none)   // (LIFE-165 phase A: people and one thing to do in the enlarged rooms; ?life165=old: none)
+import { Life165 } from './life165.js';   // (LIFE-165 phase A: people and one thing to do in the enlarged rooms; ?life165=old: none)
+import { Life165B } from './life165b.js';   // (LIFE-165 phase B: the Water Office's Refund Form and the meter drone, chapters 4–7; ?life165b=old: none)
 import { HamalayiLife } from './hamlife.js';
 import { UndergroundLife } from './deeplife.js';
 import { IslesLife } from './isleslife.js';
