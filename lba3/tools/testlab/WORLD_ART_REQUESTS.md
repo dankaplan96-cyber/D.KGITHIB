@@ -8470,3 +8470,20 @@ Windows-safe file paths: every `new URL(..., import.meta.url).pathname` (and `pa
 - tools/vesk-face.mjs
 
 `tests/stairback613.mjs` and `tests/desert-polish1.mjs` are fixed on `local/stair-1812b` and `local/stair-1812c`, so they are left untouched here.
+
+## 18.12 DESERT-1812 temple: sheet for the owner
+
+DESERT-1812 b (the Temple of Bù entrance as a hero piece). The sheet is ready for the owner's OK. Placing it in the world waits for that OK. Nothing in the game changed.
+
+- Sheet: `captures/desert-1812/temple-sheet.jpg`, made with the game's renderer on the RTX 4060 at High from a chapter-4 save. It has the front, a three-quarter view and the terrace with Twinsen; views from the park's gate, the forecourt and the village at the play camera's height and distance; a plan over the park; and today's corner front from the same cameras.
+- Piece: `assets/poly/desert1812.json` (`tools/blender/desert1812_poly.py`). It has:
+  - a 12-step stair to a 2.5 m terrace;
+  - two 13.6 m battered pylons with carved suns and dome caps;
+  - four 8.6 m columns;
+  - a deep three-order portal with a carved lintel and a bronze sun;
+  - two obelisks;
+  - a 22 × 6.8 m forecourt.
+- Stone: calm peach and sand, the red band and teal trim.
+- Budget: 3,546 triangles (limit 4,000), 42 box colliders, and named spots for the door, the exit, the sign, the guide, the broom, the shelves and the camera.
+- Site: the park's head, on the gate's axis x 53.5 with the stair's foot on the original's door line z −83.8. The original has its door from Temple-Park at our (49.7, −83.8), facing down the park (high confidence; the evidence is in the doc).
+- The hooks to move (door/teleport, the `bu161-park` exit, the grille, the board, Odo's corner in park170) are listed with old and new spots in `docs/lba-maturity/DESERT-1812-TEMPLE.md`. So are the things to clear and the ground work. TEMPLE-163/LIFE-165 hooks are all indoors and unchanged.
