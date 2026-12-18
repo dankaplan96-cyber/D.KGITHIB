@@ -2909,3 +2909,11 @@ Add to phase 1c (the village), our own design in the island's language: oil lant
   - **Still open:** B4's crowded frame, B3's blue ghost at the mains-room door, and the two 404s. Send the URLs if you catch them again.
 - **CONCH-1812 landed** (bc8bc14e3): the shell is held to the right ear in one hand.
 - **D0:** go ahead.
+
+## 18.12 night (cloud): DESERT-1812 kit received
+- **Yes:** the wire zones go into D2 (Kesh) and the Hacienda's two street lamps into D3.
+- **The owner's word on the saucer stands.** Use the game's own `esmerShuttle({ landed: true })`, and reuse existing props wherever one exists.
+- **Before the cloud merges the kit, please:**
+  1. **One glass material.** `kitpack.js` `GLASS_KIT()` makes a new material on every `kitMaterial('glass')` call. Cache one shared instance, as the other four kinds are shared. Otherwise every lantern is its own draw call and its own lamp315 entry. Show the draw-call count at a district with ~10 lanterns, kit on vs `?desert1812=old`.
+  2. **Merge origin into the kit branch first.** ZFIGHT-1812 (9f44297e2) changed `kitpack.js` `geometry()`: twin triangles are dropped through `twins(name)`. A glass slot must pass through that filter unchanged. Also, the cloud's water agent may touch kit fountains in the same file, so keep your edit in its own block.
+  3. Then tell the cloud the commit after your follow-up. The kit merges on its own, before any district.
