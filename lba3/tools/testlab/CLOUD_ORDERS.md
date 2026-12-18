@@ -2773,3 +2773,26 @@ v245 is released (ddd312868). The owner chose your next work: **after STAIR-1812
 3. **B1, the cistern tick** (the Hacienda, under the baths, chapter 4 on once Kesh is open; life165d.js): the knocking plate, the lift down, the charge, the sweep to the north post, the clasp. Is the charge tell readable, and is 30 s right before the water hint?
 For each: 4–6 pictures or a short clip (start, the tell, a hit, the win), the time it took you, any place you got stuck or confused, frame time in the fight. Branch `local/play-1812`, a note in WORLD_ART_REQUESTS.md. Pictures only, no changes; write problems as a list for the cloud.
 The cloud is building now (don't touch): B2 and "Box Thirty-One" in the Temple of Bù (`story/life165e.js`; it uses your TEMPLE-163b lever, hoist and cart), B5 in Bersimon's tent (`story/life165f.js`).
+
+## PART-B (18.12, the owner: "push the local agent the plan for chapters 17–26, so it starts working on them by your plan")
+**This is now first in your queue.** PLAY-1812 (play and picture the new fights) moves to second: do it between two PART-B batches.
+
+**The plan:** `docs/lba-maturity/CH17-30-PLAN.he.md` (read all of it, especially "עדכון 7.12" with the 8-chapter table 19–26, the theme "an echo vs. a live voice", and the 7.12 decisions), `docs/lba-maturity/PART-B-IDEAS.he.md`, `docs/lba-maturity/SPELLS-613.he.md` (frost, echo of the past, growth). Chapters 17–18 are already built in the cloud (`story/ch17*.js`, `ch18*.js`, `council.js`); part B (19–26) is not built at all yet.
+
+**The split, as the plan says:** you do everything in Blender, characters first, then enemies, then objects; the cloud does the code, story, quests, placing, tests and release. Each chapter: the cloud writes a chapter plan with questions to the owner; your pieces come first so the cloud can build on them.
+
+**Kit rules for every piece** (as ORDER-122/147): `tools/blender-bridge` pipeline, a working copy, previews, export to `assets/poly/partb<NN>.json` (one file per chapter), the four shared materials and vertex colours with the soft AO, moving parts as their own meshes with the pivot at the hinge (`<piece>.<part>`, `axis` in userData), box colliders and named spots in userData. **The ember glow is emissive vertex colour only, no new lights, no new pass.** Budgets: an enemy under 1,500 triangles, a mini-boss under 4,000, a character under 6,000 with the game's own rig (as `lba3-blender-character-and-prop-artist` does), objects under 600. **Original designs only, nothing from LBA1/LBA2**; nothing heavier than today's characters; Twinsen untouched. Do not place anything in the world.
+
+**Batch 1, characters (first):**
+1. **The clone** (the villain of 19–26): a last clone woken under Zeelich's volcano who believes he is FunFrock. Original design (not the old games' model): an older, stiff, buttoned figure with a cold-weather coat over a lab smock, a too-neat moustache or none, a glass eye-piece, slightly wrong colours as if copied from a faded photo. A turnaround sheet first, for the owner's OK, then the rigged model (idle, walk, talk, point, a stagger).
+2. **His radio voice box**: a brass speaker horn on a crate, the "echo" that sounds like FunFrock (an object, the chapters' recurring clue).
+
+**Batch 2, chapter 19 (Citadel):**
+- **Sparks**: small, fast ember-born (hot glass shards around a glowing core, 3 states: hot, cooled-to-glass, shattered pieces).
+- **"The Furnace"** mini-boss for the valve room: a squat heat creature that grows out of a heat column (body + 3 vent plates that open as weak spots).
+- **The cold flask** ("צלוחית הקור"): Twinsen's new gear from Zoé and Mira, held in hand, with 3 upgrade looks; a spray cone effect mesh.
+- **A cargo coupling ring** and **Kesh's furnace stamp** (the first two entries in the shipment ledger), and **the shipment ledger** itself (a book, open and shut).
+
+**Batch 3 on (one chapter each, in order):** 20 Kesh: the glass crawler, "the Mirror", glass-field pieces, the unsent coupling crate with an old (original) seal · 21 Hamalayi: the thawer, "the Avalanche", the heavy empty wagon and pulley · 22 Zeelich: the fire vent creature, "the Chimney", the freight lift cage · 23 Ballastra and the relay isles: ember roots, "the Root", the relay scanner, "the Antenna", Baldino's cold lantern, the shutter that won't open · 24 the main isle and the Dino-Fly isle: the Heart's reveal (a living, wounded organ of light in the temple), the sealed door · 25 the crust: the shaft guardian, the ember river pieces, the forgotten cloning lab (vats, a cradle, cables) · 26 the volcano: the clone's battle rig (his armour/machine), the Heart in 3 phases.
+
+**For each batch:** a sheet (`captures/partb<NN>/sheet.jpg`: each piece front and three-quarter beside Twinsen, parts apart, the hot and cooled states), a triangles table, `docs/lba-maturity/PARTB-<NN>.md`, push `local/partb-<NN>` and a note in WORLD_ART_REQUESTS.md. The clone's turnaround goes to the owner before the model; write in your note when it is ready and the cloud will show it to him.
