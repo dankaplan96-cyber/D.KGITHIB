@@ -36,6 +36,7 @@ import { friezeTex, reliefTex } from './temple.js';
 import { paintRoomBoard, lathe2 } from './bu70.js';
 import './text/temple161.js';
 import { TEMPLE163, down163, buildCata163, buildOld163 } from './temple163.js';   // (TEMPLE-163, ?temple163=old: the last tour)
+import { TEMPLE163B, down163b, up163b } from './temple163b.js';   // (TEMPLE-163 phase 2, ?temple163b=old: phase 1 only)
 
 const WALL_UP = 2.7, YBOT = -1.5, KNEE = 0.45;
 
@@ -933,6 +934,7 @@ function buildUpper(scene, physics) {
   T.near(14.5, 24.0, (i, j) => T.scaffold(i, j, 0), 4, 2);
   T.near(30.0, 9.0, (i, j) => T.scaffold(i, j, Math.PI / 2, 2.4, 1.2, 3.6), 4, 2);
   for (const [i, j] of [[50.5, 12.5], [37.5, 12.5], [27.5, 19.5], [18.5, 21.5], [8.5, 40.5], [8.5, 52.5], [33.5, 42.5]]) T.near(i, j, (a, b) => T.worklamp(a, b, (a + b) % 3), 3);
+  if (TEMPLE163B) up163b({ B, T, k, R });   // (TEMPLE-163 phase 2: the staff hoist's head, The Broken Cart)
   T.dress({ step: 6, kinds: ['pillar', 'stele', 'brazpair', 'mush', 'statue', 'spikes', 'urn', 'pillar', 'brazpair'], wallEvery: 4 });
   T.years({ dust: 1 });
   T.finish();
@@ -990,7 +992,7 @@ function buildDown(scene, physics) {
   T.read('bu161_steel', 22.2, 30.5, 1.0); T.lamp(21.6, 29.0, '#ffb070');   // (a lamp by the steel doors: they were lost in the dark)
   // the ride's rails across the great hall and its cart; the ball traps' stone balls in the east; the snakes' court
   // (TEMPLE-163: the line rebuilt as the tour ran it, temple163.js: the station, the split, the trestle, the loop)
-  if (TEMPLE163) { down163({ B, T, k, R, pieces: { cart, lever } }); R.seeds163 = [[53.5, 14.5], [38.3, 52.5]]; }
+  if (TEMPLE163) { down163({ B, T, k, R, pieces: { cart, lever } }); R.seeds163 = [[53.5, 14.5], [38.3, 52.5]]; if (TEMPLE163B) down163b({ B, T, k, R }); }
   else T.rails(Array.from({ length: 33 }, (_, n) => [8 + n, 14]), 24);
   for (const [i, j] of [[45.5, 18.5], [55.5, 27.5], [40.5, 31.5]]) { T.put(i, j, 0, (kk) => kk.add(sphere(0.8, 14, 10), MAT.rubble('slate'), 0, 0.8, 0), 0.8, 1.6); T.reserve(i, j, 2); }
   T.read('bu161_balls', 44.5, 19.8, 1.0);

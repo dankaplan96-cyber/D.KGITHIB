@@ -33,6 +33,7 @@ import { cellWorld } from '../temple161plan.js';
 import { openCloseup } from '../closeup613.js';
 import { glowSprite } from '../interiors.js';
 import '../text/temple163.js';
+import { Side163 } from './temple163b.js';   // (TEMPLE-163 phase 2: the secrets and return visits; ?temple163b=old: none)
 import * as THREE from 'three';
 
 const ROOMS = ['butemple', 'bu_cata', 'bu_old'];
@@ -50,6 +51,7 @@ const sm = (k) => k * k * (3 - 2 * k);
 
 export class Temple163 extends ChapterBase {
   get on() { return TEMPLE163; }
+  get side() { return (this._side ??= new Side163(this)); }
   get dig() { return this.story.chapters.find((c) => c.key === 'dig'); }
   ix(key) { return this.story.chapters.findIndex((c) => c.key === key); }
   // chapter 4's temple part in hand: the temple open, the carving not yet read
@@ -70,6 +72,7 @@ export class Temple163 extends ChapterBase {
   applyFlags() { this.dropRide(); this.guard = null; this.model = null; this._q = []; this.mainT = 0; this.T?.split.setMain(false); this.apply(); }   // (a load: no beat left over from before it)
   apply() {
     if (!this.on) return;
+    this.side.apply();
     const f = this.f, past = this.past(), T = this.T, C = this.C, O = this.O, g = this.game;
     if (T && !T._wired) { T._wired = true; this.wire(); }
     if (C && !C._wired) { C._wired = true; this.wireCata(); }
@@ -111,7 +114,7 @@ export class Temple163 extends ChapterBase {
   wireCata() {
     const C = this.C;
     C.bellTarget.onHit = () => this.cataBell();
-    Object.defineProperty(C.bellTarget, 'done', { get: () => !this.live(), configurable: true });
+    Object.defineProperty(C.bellTarget, 'done', { get: () => !this.live() && !this.side.bellOpen(), configurable: true });   // (phase 2: rung for the knocks while Vera is shut in)
   }
 
   // ================================================================ the cart
@@ -448,6 +451,7 @@ export class Temple163 extends ChapterBase {
     this._bell = 1.2; g.audio.play('tRing', { x: C.bell.x, y: C.bell.y, z: C.bell.z });
     this.hearAll({ x: C.bell.x, z: C.bell.z }, 14, 8);
     if (!this.f.t163_bellRung) { this.f.t163_bellRung = true; g.save(false); }
+    this.side.onCataBell();
   }
   hearAll(p, r, t) { for (const e of this.game.enemies || []) if (/^t163m/.test(e.def?.id || '') && e.alive && e.present && Math.hypot(e.pos.x - p.x, e.pos.z - p.z) < r) e.hear?.(p, t); }
   stepCata(dt) {
@@ -519,6 +523,7 @@ export class Temple163 extends ChapterBase {
       if (d > LENS.reach || (dx * fx + dz * fz) / (d || 1) < 0.2) continue;
       this.showMark(R, m); n++;
     }
+    n += this.side.lens(R, h, fx, fz, (m) => this.showMark(R || { id: undefined }, m));   // (phase 2: the engraving; outside, the seal and the pipe)
     if (!n && !this.f.t163_lensNone) { this.f.t163_lensNone = true; g.hud.toast('t163_toast_lensnone'); }
     return true;
   }
@@ -573,6 +578,7 @@ export class Temple163 extends ChapterBase {
   interactables(consider, dist) {
     const g = this.game, f = this.f, h = g.hero;
     if (!this.on || !this.able() || g.state !== 'play') return;
+    this.side.interactables(consider, dist);
     const id = g.room?.id;
     if (this.ride) { return; }
     const live = this.live(), past = this.past(), open = live || past;
@@ -621,6 +627,7 @@ export class Temple163 extends ChapterBase {
     }
   }
   interact(it) {
+    if (it?.kind === 't163b') return this.side.interact(it);
     if (it?.kind !== 't163') return false;
     const g = this.game, f = this.f, T = this.T, h = g.hero;
     const say = (lines, done) => this.chain(lines, () => { done?.(); g.updateObjective(); g.save(false); });
@@ -778,10 +785,11 @@ export class Temple163 extends ChapterBase {
   // ================================================================ talk (the upper hall's Odo)
   talkFirst(npc) {
     const id = npc?.def?.id, f = this.f, g = this.game;
+    if (this.on && id !== 'bu_odo' && this.side.talkFirst(npc)) return true;   // (phase 2: Tobi and Dunya on Odo's tour)
     if (!this.on || id !== 'bu_odo' || !this.able() || this.story.index < this.ix('dig')) return false;
     if (!f.t163_odo) { npc.engage?.(); this.chain([['bu_odo', 't163_od_1'], ['hero', 't163_tw_od_1'], ['bu_odo', 't163_od_2'], ['hero', 't163_tw_od_2'], ['bu_odo', 't163_od_3']], () => { npc.release?.(); f.t163_odo = true; g.save(false); }); return true; }
     if (f.t163_ticket && !f.t163_odoT) { npc.engage?.(); this.chain([['bu_odo', 't163_od_ticket']], () => { npc.release?.(); f.t163_odoT = true; g.save(false); }); return true; }
-    return false;
+    return this.side.talkFirst(npc);   // (phase 2: the last tour, after his first talk)
   }
 
   // ================================================================ enemies (dig.js asks)
@@ -819,6 +827,7 @@ export class Temple163 extends ChapterBase {
     this.stepCata(dt);
     this.stepPulse(dt);
     this.stepMarks(dt);
+    this.side.update(dt);
     // the old room: a few quiet seconds, then he remembers it
     if (this.here('bu_old') && this.O) {
       const f = this.f;
@@ -826,7 +835,7 @@ export class Temple163 extends ChapterBase {
       if (!f.t163_rem && g.state === 'play') { this._remT = (this._remT || 0) + dt; if (this._remT > 3) { f.t163_rem = true; this.chain([['hero', 't163_tw_remember']], () => g.save(false)); } }
     }
   }
-  onEnterRoom(id) { if (id !== 'butemple') this.dropRide(); this._courtT = 0; }
+  onEnterRoom(id) { if (id !== 'butemple') this.dropRide(); this._courtT = 0; this.side.onEnterRoom?.(id); }
 
   // ================================================================ the objective, the star, the hint (dig.js asks)
   step() {
@@ -879,6 +888,7 @@ export class Temple163 extends ChapterBase {
     if (!this.on) return out;
     if (f.t163_lever && !f.t163_fit) out.push({ id: 't163lever', icon: 'part' });
     if (f.t163_ticket) out.push({ id: 't163ticket', icon: 'ticket' });
+    out.push(...this.side.items());   // (phase 2: the kiosk's toy, till Arthur has it)
     return out;
   }
 }
