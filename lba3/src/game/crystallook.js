@@ -15,6 +15,7 @@
 //   bakeCrystals(parts, tint)          one shell geometry + one core geometry from a list of crystals (pickups, icons)
 //   linkedCore(shellMat)               a core that follows an animated shell (its colour from the shell's, per draw)
 import * as THREE from 'three';
+import { GEMS1812, gemShell, gemCore, gemPrismUV, gemTips, gemTipsOfKit } from './gems1812.js';   // (GEMS-1812: more like a gem; ?gems1812=old: as before)
 
 // ---- faceted crystal (WELL-POLISH): a six-sided prism with a pointed cap, flat-shaded (every facet its own normal),
 // unit radius and height (the base ring at y 0, the cap's apex at y 1). Four shapes (a straight point, two cut at an
@@ -47,7 +48,8 @@ export function crystalGeo(v = 0) {
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   g.computeVertexNormals(); // (non-indexed: one normal per facet)
-  g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array((pos.length / 3) * 2), 2));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(GEMS1812 ? gemPrismUV(pos, N) : new Float32Array((pos.length / 3) * 2), 2));   // (GEMS-1812: each facet's number and height)
+  g.userData.apex = apex;
   return (_crystalGeos[v] = g);
 }
 // the prism with its colour in the vertices (for the shared core: one material for every tint)
@@ -68,12 +70,13 @@ export function crystalGeoTinted(v, color) {
 // the two materials of a crystal: a translucent faceted shell (the existing lit, transparent standard material, so no
 // new shader) and an opaque emissive core inside it, which is the "inner glow" (unlit basic, brightened and pulsed per frame)
 // (userData.crystal: the draw-call count of tests/lib/crystal-shots.mjs finds them by it)
-export const crystalShell = (c, e, kk = 0.4, op = 0.72) => { const m = new THREE.MeshStandardMaterial({ color: c, emissive: e, emissiveIntensity: kk, roughness: 0.1, metalness: 0.2, transparent: true, opacity: op, depthWrite: false }); m.userData.noShadow = true; m.userData.crystal = true; return m; };
-export const crystalCore = (c) => { const m = new THREE.MeshBasicMaterial({ color: c }); m.userData.noShadow = true; m.userData.crystal = true; m.userData.base = new THREE.Color(c); return m; };
+export const crystalShell = (c, e, kk = 0.4, op = 0.72) => { const m = new THREE.MeshStandardMaterial({ color: c, emissive: e, emissiveIntensity: kk, roughness: 0.1, metalness: 0.2, transparent: true, opacity: op, depthWrite: false }); m.userData.noShadow = true; m.userData.crystal = true; return gemShell(m); };
+export const crystalCore = (c) => { const m = new THREE.MeshBasicMaterial({ color: c }); m.userData.noShadow = true; m.userData.crystal = true; m.userData.base = new THREE.Color(c); return gemCore(m); };
 // one crystal: its shell and the core inside it, rooted at (x, y, z), leaning `tilt` towards the heading `yaw`
 export function growCrystal(k, shell, core, x, y, z, yaw, tilt, h, r, v, tips) {
   k.add(crystalGeo(v), shell, x, y, z, yaw, { rx: tilt, sx: r, sy: h, sz: r });
   k.add(coreGeoFor(core, shell, v + 1), core, x, y, z, yaw, { rx: tilt, sx: r * 0.5, sy: h * 0.84, sz: r * 0.5 });
+  if (GEMS1812 && !tips && h > 0.5) gemTipsOfKit(k, k._local(x, y, z, yaw, { rx: tilt, sx: r, sy: h, sz: r }), crystalGeo(v).userData.apex, shell.color);   // (GEMS-1812: may glint; a place with its own glints passes `tips`)
   if (tips && h > 0.7) tips.push([x + Math.sin(tilt) * Math.sin(yaw) * h, y + Math.cos(tilt) * h, z + Math.sin(tilt) * Math.cos(yaw) * h]);
 }
 // a cluster: a tall one in the middle, shorter ones fanned round it. `heading` is where it leans (towards the room),
@@ -106,6 +109,7 @@ function sharedCore(rockSet) {
   if (!m) {
     m = new THREE.MeshBasicMaterial({ color: '#ffffff', vertexColors: true });
     m.userData.noShadow = true; m.userData.crystal = true; m.userData.base = new THREE.Color('#ffffff');
+    gemCore(m);
     if (rockSet) m.userData.rockSet = true;   // (crystals growing out of rock: rocksettle.js rocksOutOfBuilt)
     _cores.set(rockSet, m);
   }
@@ -130,6 +134,7 @@ export function crystalMats(tint = 'cyan', { rockSet = false } = {}) {
 export function addCrystal(k, mats, x, y, z, ry, o, v = 0) {
   k.add(crystalGeo(v), mats.shell, x, y, z, ry, o);
   const sx = o.sx ?? 1, sy = o.sy ?? 1, sz = o.sz ?? 1;
+  if (GEMS1812 && sy > 0.5) gemTipsOfKit(k, k._local(x, y, z, ry, o), crystalGeo(v).userData.apex, mats.shell.color);   // (GEMS-1812: may glint)
   k.add(coreGeoFor(mats.core, mats.shell, v + 1), mats.core, x, y, z, ry, { rx: o.rx, rz: o.rz, sx: sx * 0.5, sy: sy * 0.84, sz: sz * 0.5 });
 }
 // a crystal of its own: a Group holding its shell and core meshes (base at the group's origin, apex at y h)
@@ -139,6 +144,7 @@ export function crystalPiece(mats, { h = 1, r = 0.3, v = 0, tilt = 0, yaw = 0 } 
   const c = new THREE.Mesh(coreGeoFor(mats.core, mats.shell, v + 1), mats.core); c.scale.set(r * 0.5, h * 0.84, r * 0.5);
   for (const m of [s, c]) { m.rotation.set(tilt, yaw, 0, 'YXZ'); m.castShadow = false; m.receiveShadow = false; g.add(m); }
   g.userData.shell = s; g.userData.core = c;
+  if (GEMS1812 && h > 0.5) { s.updateMatrix(); const a = crystalGeo(v).userData.apex, p = new THREE.Vector3(a[0], a[1], a[2]).applyMatrix4(s.matrix); gemTips(g, p.x, p.y, p.z, mats.shell.color); }   // (GEMS-1812)
   return g;
 }
 // one shell geometry and one core geometry from crystals [x, y, z, yaw, tilt, h, r, v] (with rz: [..., v, rz]):
@@ -162,7 +168,7 @@ export function bakeCrystals(parts, tint = 'cyan') {
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
     g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
-    g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array((pos.length / 3) * 2), 2));
+    g.setAttribute('uv', new THREE.Float32BufferAttribute(GEMS1812 ? parts.flatMap(([, , , , , , , v]) => [...crystalGeo(core ? v + 1 : v).attributes.uv.array]) : new Float32Array((pos.length / 3) * 2), 2));   // (GEMS-1812: facets and heights kept)
     if (core) g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
     return g;
   };
@@ -175,6 +181,7 @@ const _lc = new THREE.Color();
 export function linkedCore(shell, { lo = 0.35, hi = 1.25 } = {}) {
   const m = new THREE.MeshBasicMaterial({ color: '#ffffff' });
   m.userData.noShadow = true; m.userData.crystal = true;
+  gemCore(m);   // (GEMS-1812: brighter, breathing)
   const sync = () => {
     const k = Math.min(hi, Math.max(lo, 0.35 + 0.38 * shell.emissiveIntensity));
     _lc.copy(shell.color).lerp(shell.emissive, 0.4).multiplyScalar(k);
@@ -206,6 +213,7 @@ export function gemGeo(v, hs, rr = hs * 0.6, core = false, tint = null) {
 export function crystalGem(shell, core, { v = 0, hs = 0.1, rr = hs * 0.6 } = {}) {
   const m = new THREE.Mesh(gemGeo(v, hs, rr), shell);
   m.add(coreOfGem(shell, core, { v, hs, rr }));
+  if (GEMS1812 && hs >= 0.15) gemTips(m, 0, hs * 0.96, 0, shell.color);   // (GEMS-1812: may glint)
   return m;
 }
 // that crystal into a Kit (merged with the rest of its kind: a shell draw and a core draw for all of them)
@@ -222,5 +230,5 @@ export function coreOfGem(shell, core, { v = 0, hs = 0.1, rr = hs * 0.6 } = {}) 
 export function asShell(mat, op = 0.78) {
   mat.roughness = 0.1; mat.metalness = 0.2; mat.transparent = true; mat.opacity = op; mat.depthWrite = false; mat.flatShading = false;
   mat.userData.noShadow = true; mat.userData.crystal = true; mat.needsUpdate = true;
-  return mat;
+  return gemShell(mat);   // (GEMS-1812)
 }

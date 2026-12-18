@@ -101,6 +101,7 @@ import { updateKitLod, enableBatching, LOD_BATCHES, KIT_LOD } from './game/kit.j
 import { ShadowCache } from './engine/shadowcache.js';
 import { Power } from './engine/power.js';
 import { Hero, NPC, MagicBall, Bolts, Pickups, Particles, BEHAVIOURS, HERO_LOOK, PICK_TYPES, frontReach } from './game/actors.js';
+import { gemsTick } from './game/gems1812.js';
 import { Targeting, CombatDirector, WEAPONS, SWAP_HOLD } from './game/combat.js';
 import { Weapons, freshArms } from './game/weapons.js';
 import { Wind } from './game/spells613.js';   // (SPELLS-613: the wind gust)
@@ -4517,6 +4518,7 @@ class Game {
     if (render) this.shadowCull.update(this.room?.group || this.world.root, this.camera, focus);
     this.particles.update(dt);
     if (this.state !== 'title') this.pickups.update(this.state === 'play' ? dt : 0, this.state === 'dialog' ? dt : 0);
+    gemsTick(this, dt);   // (GEMS-1812: the crystals' clock, a pickup's moment, the glints; ?gems1812=old: nothing)
     this.cues.update(dt, this, this.state === 'play' && !this.trans);
     if (this.state !== 'play') this.behMenu.show(false);
     this.hud.updateFloats(dt, this.camera);

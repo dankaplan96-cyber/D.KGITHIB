@@ -1,0 +1,12 @@
+{
+ "old": {
+  "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 (0x00002808) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "quality": "high",
+  "auto": false
+ },
+ "new": {
+  "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 (0x00002808) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "quality": "high",
+  "auto": false
+ }
+}

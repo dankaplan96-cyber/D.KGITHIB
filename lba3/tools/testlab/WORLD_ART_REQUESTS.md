@@ -8367,3 +8367,19 @@ Worktree `lba3-w4`, branch `local/order-163b` (not pushed). The switch `?temple1
   - `tests/tex1712.mjs`: PASS 1 to 3c, VERDICT: PASS.
   - `tests/module-parse.mjs`: PASS (728 files).
 - **Picture:** `captures/tex-1712/later/CH5-SPOILER-hamalayi-rocks.png`. It is chapter 5 or later, so do not show it with chapters 1–4.
+
+## 18.12 GEMS-1812
+
+- Crystals (the singing crystals and the decorative ones; everything through `crystallook.js`) are drawn more like
+  gems: a deeper base and a lighter tip, a coloured rim, facet catches, a brighter core that breathes slowly, and a
+  few soft glints (at most 10 slots, only near Twinsen).
+- The pickups are refined: a plump glossy heart, a round flask with a neck, a lip and a cork, a four-leaf clover, and
+  a gold coin with a rim and a raised K. They bob and turn gently. When one is taken it pops up, shrinks into Twinsen
+  and gives off a small sparkle.
+- The inventory icons follow the models.
+- Gameplay is unchanged. Switch: `?gems1812=old`.
+- Code: `src/game/gems1812.js` and guarded hooks in `crystallook.js`, `bonuslook.js`, `actors.js` and `main.js`.
+- Doc: `docs/lba-maturity/GEMS-1812.md`.
+- Pictures: `captures/gems-1812/` (RTX 4060, High).
+- Test: `tests/gems1812.mjs`.
+- Honest: at the play camera the crystal change is subtle. It shows most close up and in the well.
