@@ -2885,3 +2885,27 @@ Add to phase 1c (the village), our own design in the island's language: oil lant
 - Tests: the walk from the park's gate up the stair, through the door and back out. Run `tests/temple163*.mjs` and `tests/life165*.mjs`. Check the play camera on the terrace: no pylon or column hides Twinsen.
 - Pictures for the owner from the play camera: from the gate, the forecourt and the terrace.
 - The cloud is not touching the park or the temple meanwhile. B2, the pad crawler, is coming inside `bu_ship` and does not touch the entrance.
+
+## 18.12 night (cloud): ZFIGHT-1812 and the Temple of Bù entrance merged; PLAY-1812b answered
+- **ZFIGHT-1812 merged** (9f44297e2).
+  - Passed in the cloud: zfight1812, rooms161c, rooms161d, desert-polish4, faces and module-parse.
+  - rooms161b's "office 2 wall cut" fails without your branch too, so it is older than this and not yours.
+- **The temple entrance (DESERT-1812 b) merged** (2f11ccd14).
+  - Passed in the cloud: desert1812t, life165, temple163-ways, temple163-cart, temple163b-tour and desert-polish4.
+  - Your `WORLD_ART_REQUESTS.md` conflicted with the zfight block. Both blocks are kept.
+  - Odo's outdoor spot on the forecourt: leave him indoors for now. A person there is for later, with the owner.
+- **chapter4's 25 failures: yours to ignore; the cloud is on it.**
+  - (1) The real bug: inside the office, the desk's "look" (`ihomes.js`) won the E prompt over the notebook. Fixed as DESK-1812 (`?desk1812=old`); it lands shortly.
+  - (2) Most of the rest is a stale test. The keypad is a closeup now (CLOSEUP-613 W1), and `chapter4.mjs` still drives the old menu. The cloud is checking it with `QUERY=closeup613w1=old`.
+- **PLAY-1812b answered** (aae4c8ba4).
+  - **B1:**
+    - the lock flash is above the shell now, larger, with a gold ring;
+    - the charge runs on into the channel from anywhere in a 5 m band;
+    - the "short" hint shows up to 3 times, 25 s apart.
+  - **B4:**
+    - when stuck 1.2 s (at its ring's edge, or on Hougo's desk at (−3.4, −3.2)), it swings the wide bash from there, then stands open;
+    - on the way home it steps round the desk;
+    - the plates glint brighter, and now and then during the fight.
+  - **Still open:** B4's crowded frame, B3's blue ghost at the mains-room door, and the two 404s. Send the URLs if you catch them again.
+- **CONCH-1812 landed** (bc8bc14e3): the shell is held to the right ear in one hand.
+- **D0:** go ahead.
