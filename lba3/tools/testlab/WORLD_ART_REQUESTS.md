@@ -8470,3 +8470,42 @@ Windows-safe file paths: every `new URL(..., import.meta.url).pathname` (and `pa
 - tools/vesk-face.mjs
 
 `tests/stairback613.mjs` and `tests/desert-polish1.mjs` are fixed on `local/stair-1812b` and `local/stair-1812c`, so they are left untouched here.
+
+## 18.12 PLAY-1812 (local, RTX 4060): three chapter-4 fights played, pictures only
+Setup: branch `local/play-1812` from origin/ccr-c1c2c4b9-dep6ed (0.51.0). Chromium on the RTX 4060 (ANGLE D3D11), High (picked in Settings), 1920x1080, a fresh profile per run, Classic keys (arrows turn and walk, F ball, X + arrow side hop, E use). Automated runtime only: the new game, the chapter flags and the step through the room's door (the cloud tests' own set-up; for B1 also the four talk flags and the doors down the lift). Everything after that is real key presses through Playwright keyboard, no state set mid-fight. The player is a script that reads the game state the way a player reads the screen, so "findable" below is judged from the pictures and from what the game itself told it, not from the script. Frame time and fps were NOT measured (the owner told the local agent to skip measurement). Pictures: `captures/play-1812/` (b3-*, b3n-*, b4-*, b1-*; the "n" / "naive" ones are the run that did not use the tell). Not played by hand: B3's door frames (the cloud's test covers them), B3's naive run to the first hit, and the Water Office claim/meter talks.
+
+### B3, the meter drone (Water Office)
+- Time: informed 8.2 s from its alert to its death (3 throws, 3 hits, 1 life point lost); the walk into the mains room by keys took 27 s. Naive (a throw about once a second, no dodge, no steam): 110 s, 79 throws, 2 landed.
+- Is the steam cool-down clear? The red aim line, the "!" and the boss bar make the wind-up clear (b3-02-tell.png). The steam itself is weak: a tiny white puff over the drone, easy to miss in the full frame (b3-03-steam.png, b3n-steam-zoom.png). What really teaches the rule is the toast on the first glance: "It shrugs that off. Hit it while it cools down after a shot." (b3n-toast.png). Without it a naive player wasted 79 throws.
+- Door frames both ways: not replayed by hand; the cloud's test says yes.
+- Pictures: b3-02-tell, b3-03-steam, b3-04-hit, b3-05-win, b3n-toast.
+Problems for the cloud:
+1. The steam is too small for a 1920x1080 frame; make the venting bigger or add a glow or a lamp on the drone while the cool-down is open.
+2. Before the first glance there is no hint at all; a naive player throws at a shielded drone and sees only a clang. Show the cool-down toast at the first wind-up or fight start, not only after the first glance.
+3. After the win the "Stuck? The journal (J) has a hint." toast shows after the fight (b3-05-win.png); harmless, but it says "stuck" at a won fight.
+4. At the mains-room door Twinsen turns into a blue ghost silhouette behind the roof cut-away edge (b3-02-tell.png); he is hard to follow there.
+5. The console showed two 404s in the B3 run (URLs not captured; none seen in the B4 and B1 runs).
+
+### B4, the examiner (School practice room, ring the bell)
+- Time: informed 19 s from the bell to "Passed" (9 throws, 3 hits counted, 1 bash taken, 2 life points lost). Naive (front throws only, no dodge): 15 s, ended by TIME with 6 life points lost, 13 throws, flag not set (a retry costs 15 s).
+- Fair and readable? Fair: TIME ends it before a death. The tell is the weak part: the bash wind-up and the lowered shield are hard to see in the frame (b4-informed-02-tell.png, b4-informed-03-open.png; the examiner is small and stands by the desk and Hougo, in a corner of the room). The red hurt vignette is clear.
+- Easiest route found by play: dodge the bash and throw straight at its front in the shield-down opening after it (about 1.1 s); that alone won it. The bank shot is not needed.
+- The bank shot (BANK-1812): NOT found or done by a real-key attempt. A script that aimed at a plate behind the examiner from 4-6 m only threw at a plate while the examiner stood still on its step; no hit. So I cannot say it is findable. By the pictures and play nothing points the player to the brass plates: no toast came in the naive run, and the opening hit is easier.
+Problems for the cloud:
+1. No hint at all in the naive run about the shield (front throws are blocked silently, 13 throws, no toast).
+2. The wind-up (red eye) and the opening are too small to read from the normal camera; a brighter eye or a ring on the floor would help.
+3. The fight is in the corner by the desk; Twinsen is partly under the wall and Hougo and Teb stand beside it, crowding the frame.
+4. The bank shot has no tell; if it is meant to be found, a toast after a few blocked throws or a glint on the plates is needed.
+5. The renderer of one extra bank-attempt run crashed ("Target crashed") after about 90 s of repeated throws at a plate with the examiner idle; not reproduced, noted only.
+- Pictures: b4-informed-02-tell, b4-informed-03-open, b4-informed-04-hit1, b4-informed-05-win.
+
+### B1, the cistern tick (Hacienda, under the baths)
+- Time: informed (side hop at the end of the tell) about 70 s, 3 pins; the last phase needed 8 charges before one pinned it. Naive (no hop, standing at the channel spot, a ball at the tick whenever facing it, the clasp when pinned): 36 s, 2 hits, 4 hits taken (10 to 4 life points at the worst, back to 7).
+- Is the charge tell readable? Yes: it plants and the aim is held about 0.8 s before the charge, and the pinned tick in the channel with its clasp up is clear (b1-informed-03b-pinned.png). But the side hop is a trap: it moves Twinsen off the line, and the charge then does not end at the channel edge, so no pin. Standing still pinned it every time at a cost of 2 life points per charge.
+- Is 30 s right before the water hint? The hint toast ("Stand at the channel, north of the boat, and step aside from its charge. The current will pin it to the post.") was on screen at the win in the informed run (70 s); I did not time when it first came, so I cannot confirm 30 s. In the informed run the long miss streak (about 25 s) is where a player would want it.
+Problems for the cloud:
+1. The hint says "step aside", but a real side hop spoils the line to the channel; standing still works better. Reword the hint or make the pin work after a hop too.
+2. The channel and the pinned tick sit at the bottom edge of the frame while Twinsen is at the top right (b1-informed-03b-pinned.png); the camera should keep both in view.
+3. Phase 3 needed 8 charges in a row to pin it in the informed run: the pin depends on the exact line, with no sign to the player of why a charge missed.
+4. The hint toast ends with "Stuck? The journal (J) has a hint." after the fight is won.
+- Pictures: b1-informed-02-tell, b1-informed-03b-pinned, b1-informed-04-hit1, b1-informed-05-win.
