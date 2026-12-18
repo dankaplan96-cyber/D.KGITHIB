@@ -1,0 +1,163 @@
+// LIFE-165 phase B (src/game/story/life165c.js): the School chain "The New Examiner" and mini-boss B4. Short, by the
+// game's own movement where it is a walk or a press (the player harness steers with the keys):
+//   - chapter 4: none of it (no crate, no Teb in the hall, no examiner);
+//   - chapter 5, link 1: Teb and Tabata in the entrance hall, clear of its ways; Teb's lines; three shoves from behind
+//     take the crate round the basin to beside the practice room's door, which still lets him through; its note;
+//   - the practice room: the examiner on its step, out of the fight; the bell without its heart does nothing;
+//   - link 2: Hougo's line; the star chest's latch to the ball (and, once more, to a kick): the pearl, magic full;
+//   - link 3, B4: the bell starts it; a ball from the front is blocked, from behind (its incoming way set, not a played
+//     bank shot), in the opening and the lightning count; every third bash is wider and slower; at one heart TIME (no
+//     Game Over, life back to full, it walks back to its step); rung again, four hits: "Passed. Again.", the flags, the
+//     board's star and AGAIN; the target puzzle's clay targets and lever as they were; a load mid-fight puts it back;
+//   - chapter 6: the pupil throws wooden balls at it;
+// then ?life165c=old: none of it. SERVE=1 answers this checkout. Automated runtime only (SwiftShader).
+import { launch, open, menu, done, checker } from './lib/boot.mjs';
+const { check } = checker({ info: 'always' });
+let { browser, page } = await launch();
+const ev = (f, a) => page.evaluate(f, a);
+
+const HELP = () => {
+  const G = game, S = G.story, C = S.l165c, r2 = (v) => +v.toFixed(2);
+  window.G = G; window.S = S;
+  // (what was said, as its line key where it is one of ours or the board's)
+  const KT = new Map(window.__keys.map((k) => [window.__t(k), k]));
+  window.SAID = []; const say = G.say.bind(G); G.say = (n, lines, ...x) => { for (const l of [].concat(lines)) window.SAID.push(KT.get(String(l)) ?? String(l)); return say(n, lines, ...x); };
+  window.LC = {
+    chapter: (key) => { const f = G.flags, i = S.chapters.findIndex((c) => c.key === key); Object.assign(f, { prologueDone: true, intro: true, chapterKey: key, chapter: i }); G.hero.hasBall = true; S.refreshCast?.(); P.settle(); return S.cur?.key; },
+    room: (id) => { G.enterRoom(id, null, true, false); G.frame?.(1 / 60, false); for (let k = 0; k < 20; k++) G.step(1 / 30); P.settle(); return G.room?.id; },
+    loc: (x, z) => { const c = G.room.center; return { x: c.x + x, z: c.z + z }; },
+    clear: () => { window.SAID.length = 0; },
+    person: (id) => {
+      const n = P.npc(id), R = G.room; if (!n) return { id, r: 'none' };
+      const x = n.pos.x, z = n.pos.z, y = n.pos.y, ph = G.physics;
+      const inside = (R.colliders || []).filter((c) => c.enabled !== false && c.top > y + 0.3 && (c.bottom ?? -Infinity) < y + 1.6 && ph._inside(c, x, z, 0.2)).length;
+      const near = R.exits.filter((e) => Math.hypot(e.x - x, e.z - z) < 1.4).map((e) => e.room || e.to);
+      return { id, present: !!n.present, at: [r2(x - R.center.x), r2(z - R.center.z)], floor: G.onRoomFloor(R, { x, z }), inside, near };
+    },
+    talk: (id) => { LC.clear(); const r = P.talk(id); P.settle(); return { r: r.r, said: window.SAID.slice() }; },
+    things: () => { const o = []; S.l165.interactables((d, r, it) => o.push(it.id), () => 0); return o; },
+    // a shove as a player gives it: walk behind the crate (away from where it goes), face it, E
+    shove: () => {
+      const i = C.legs(), p = C.crateAt(i), q = C.crateAt(i + 1), dx = q.x - p.x, dz = q.z - p.z, L = Math.hypot(dx, dz);
+      const bx = p.x - dx / L * 1.15, bz = p.z - dz / L * 1.15;
+      LC.clear(); const g = P.go(bx, bz, { tol: 0.3 }); P.face(p.x, p.z); const tg = P.target();
+      P.tap('KeyE', 0.1); for (let k = 0; k < 40 && (C.slide || G.state !== 'play'); k++) { P.settle(); G.step(0.1); } G.step(0.2);
+      const c = G.room.group.getObjectByName('l165c_crate').position;
+      return { go: g.r, prompt: tg?.label, legs: C.legs(), at: [r2(c.x), r2(c.z)], sm1: !!G.flags.l165_sm1 };
+    },
+    use: (lx, lz) => { LC.clear(); const w = LC.loc(lx, lz); const u = P.use(w.x, w.z, { kind: 'l165c' }); P.settle(); return { r: u.r, label: u.target?.label, said: window.SAID.slice() }; },
+    // the practice room's puzzle as it stands: the clay targets broken or not, the lever's arm
+    puzzle: () => { const Pr = G.room.practice; return { broken: Pr.targets.map((t) => t.done), lever: r2(Pr.lever.arm.rotation.z) }; },
+    E: () => { const E = C.E; return E ? { state: E.state, on: E.on, hits: E.hits, inEnemies: G.enemies.includes(E), at: [r2(E.pos.x - G.room.center.x), r2(E.pos.z - G.room.center.z)] } : null; },
+    // one hit at the examiner, its incoming way given: 'front' (from Twinsen's side), 'back' (from behind it)
+    ball: (way) => {
+      const E = C.E, h = G.hero, a = E.angle, fx = Math.sin(a), fz = Math.cos(a);
+      const p = new THREE.Vector3(E.pos.x + fx * (way === 'back' ? -0.4 : 0.4), E.pos.y + 1.0, E.pos.z + fz * (way === 'back' ? -0.4 : 0.4));
+      const v = way === 'back' ? { x: fx * 12, y: 0, z: fz * 12 } : { x: -fx * 12, y: 0, z: -fz * 12 };
+      void h; return E.ballHit({ damage: 1, vel: v, charged: false, hits: new Set() }, p);
+    },
+  };
+};
+const boot = async (q) => {
+  await open(page, '?nocine' + q); await menu(page, 'new');
+  await ev(() => { const G = game, f = G.flags; f.prologueDone = true; f.intro = true; for (let i = 0; i < 60 && G.state !== 'play'; i++) { G.step(0.6); G.input.taps.add('KeyE'); G.step(0.05); } });
+  await page.evaluate(async () => { const m = await import('./src/game/i18n.js'); window.__t = m.t; window.__keys = Object.keys(m.STR.en).filter((k) => /^l165c_|^dp1_board$/.test(k)); window.THREE = await import('three'); });
+  await ev(HELP);
+};
+
+// ---------------------------------------------------------------- on
+await boot('');
+let r = await ev(() => [LC.chapter('dig'), LC.room('schoolfoyer'), LC.things(), !!P.npc('l165_teb')?.present]);
+check('chapter 4 (dig): the entrance hall has no crate and no Teb of ours', r[0] === 'dig' && r[1] === 'schoolfoyer' && !r[2].includes('crate') && !r[3], r);
+r = await ev(() => [LC.room('schoolpractice'), LC.E()]);
+check('chapter 4: no examiner in the practice room', r[0] === 'schoolpractice' && r[1] === null, r);
+
+r = await ev(() => [LC.chapter('steam'), LC.room('schoolfoyer'), LC.person('l165_teb'), LC.person('l165_tabata')]);
+const clear = (p) => p.present && p.floor && !p.inside && !p.near.length;
+check('chapter 5: Teb on the waiting bench and Tabata by the practice room\'s door, on the floor, clear of the ways', r[0] === 'steam' && r[1] === 'schoolfoyer' && clear(r[2]) && clear(r[3]), r);
+r = await ev(() => [LC.talk('l165_teb'), LC.talk('l165_teb'), LC.talk('l165_tabata')]);
+check('Teb: the fighting machine, then where the crate goes; Tabata: the sand', r[0].said.includes('l165c_teb_0') && r[1].said.includes('l165c_teb_crate') && r[2].said.includes('l165c_tabata_0'), r);
+const legs = [];
+for (let k = 0; k < 3; k++) legs.push(await ev(() => LC.shove()));
+check('link 1: three shoves from behind take the crate round the basin to beside the practice room\'s door', legs.every((s) => s.prompt === 'p_shove') && legs[2].legs === 3 && legs[2].sm1 && Math.hypot(legs[2].at[0] + 7.9, legs[2].at[1] - 3.9) < 0.05, legs);
+r = await ev(() => { const R = G.room, c = R.center, w = { x: c.x - 7.9, z: c.z + 3.9 }, ex = R.exits.find((e) => e.room === 'schoolpractice'), en = R.entries.schoolpractice;
+  return { exit: +Math.hypot(ex.x - w.x, ex.z - w.z).toFixed(2), entry: +Math.hypot(en.x - c.x - (w.x - c.x), en.z - c.z - (w.z - c.z)).toFixed(2), note: LC.use(-7.9, 3.9) }; });
+check('the crate stands clear of the door (its exit and its way in over 1.5 m off) and reads its note', r.exit > 1.5 && r.entry > 1.5 && r.note.said.includes('l165c_crate_note'), r);
+r = await ev(() => { const e = G.room.exits.find((x) => x.room === 'schoolpractice'); const t = P.through(e.x, e.z); return { r: t.r, room: G.room?.id, E: LC.E(), teb2: LC.person('l165_teb2') }; });
+check('through the practice room\'s door past the crate; the examiner rests on its step (not in the fight), Teb watches from the bench', r.room === 'schoolpractice' && r.E?.state === 'rest' && !r.E.inEnemies && clear(r.teb2), r);
+r = await ev(() => { const b = LC.use(0.82, -6.0); return { b, E: LC.E() }; });
+check('the bell before its heart: it rings, the sentry does not stir', r.b.label === 'p_l165c_ring' && r.b.said.includes('l165c_bell_cold') && r.E.state === 'rest' && !r.E.inEnemies, r);
+
+// link 2: the study hall
+r = await ev(() => { Object.assign(G.flags, { a_pearl: true, ml_hougo: true }); LC.room('school'); return [G.room?.id, LC.talk('magus')]; });
+check('link 2: Hougo, the heartless examiner and the star chest', r[0] === 'school' && r[1].said.includes('l165c_hougo_chest'), r);
+r = await ev(() => { const C = S.l165c, L = C.latch, h = G.hero; h.mp = 0; LC.clear();
+  const hit = G.ballHitTest(new THREE.Vector3(L.x, L.y, L.z), { damage: 1, hits: new Set(), vel: new THREE.Vector3(0, 0, -10) }); P.settle();
+  return { hit: hit?.result, sm2: !!G.flags.l165_sm2, said: window.SAID.slice(), mp: h.mp === h.mpMax, latch: L.done }; });
+check('the ball on the chest\'s latch: the sand out, Hougo takes one pearl and tops up the magic', r.hit === 'switch' && r.sm2 && r.said.includes('l165c_chest_ball') && r.said.includes('l165c_hougo_pearl') && r.mp && r.latch, r);
+r = await ev(() => { delete G.flags.l165_sm2; S.l165c.showProps(); G.hero.mp = 0; const s = S.l165c.constructor; void s;
+  const CH = { x: (55.5 - 22) * 0.89 - 41 * 0.89 / 2, z: -39 * 0.89 / 2 + 0.33 }; const k = LC.use(CH.x, CH.z + 0.85); const a = LC.use(CH.x, CH.z + 0.85);
+  return { k, a, sm2: !!G.flags.l165_sm2, mp: G.hero.mp === G.hero.mpMax }; });
+check('or a kick, walked up to it on the dais: the same; then its look', r.k.label === 'p_l165_kick' && r.k.said.includes('l165c_chest_kick') && r.sm2 && r.mp && r.a.said.includes('l165c_chest_after'), r);
+
+// link 3: the examiner
+r = await ev(() => { LC.room('schoolpractice'); const pz0 = LC.puzzle(); const b = LC.use(0.82, -6.0); G.step(1.2); return { pz0, b, E: LC.E(), bar: !!document.querySelector('#bossbar:not(.hidden), #boss:not(.hidden)') }; });
+check('link 3: the bell wakes it; the fight is on', r.b.label === 'p_l165c_ring' && r.E.on && r.E.inEnemies && ['wake', 'chase', 'windup', 'bash', 'open'].includes(r.E.state), r);
+const pz0 = r.pz0;
+r = await ev(() => { const E = S.l165c.E; E.state = 'chase'; E.angle = E.angleTo(G.hero); const f = LC.ball('front'), h1 = E.hits, b = LC.ball('back'), h2 = E.hits;
+  E.state = 'open'; E.stateT = 0; const o = LC.ball('front'), h3 = E.hits;
+  E.state = 'chase'; E.angle = E.angleTo(G.hero); const fake = { damage: 2, charged: true, hits: new Set(), arsenal: true }; const l = E.ballHit(fake, E.pos.clone()), h4 = E.hits;
+  return { f, h1, b, h2, o, h3, l, h4, st: E.state }; });
+check('B4: from the front blocked; from behind a hit; in the opening a hit; the lightning breaks its guard (3 of 4)', r.f === 'blocked' && r.h1 === 0 && r.b === 'hit' && r.h2 === 1 && r.o === 'hit' && r.h3 === 2 && r.l === 'hit' && r.h4 === 3 && r.st === 'stagger', r);
+// every third bash: a longer tell
+r = await ev(() => { const E = S.l165c.E, h = G.hero; h.hp = h.maxHp; E.state = 'chase'; E.stateT = 1; E.coolT = 0; E.bashes = 2; const out = { wide: null, tell: 0 };
+  const w = { x: E.pos.x + Math.sin(E.angle) * 1.8, z: E.pos.z + Math.cos(E.angle) * 1.8 }; h.pos.x = w.x; h.pos.z = w.z;
+  for (let k = 0; k < 240 && E.state !== 'windup'; k++) G.step(1 / 60);
+  out.wide = E.wide; out.bashes = E.bashes; for (let k = 0; k < 240 && E.state === 'windup'; k++) { G.step(1 / 60); out.tell += 1 / 60; }
+  out.tell = +out.tell.toFixed(2); return out; });
+check('every third bash is wider, with a longer tell (over the 0.7 s)', r.wide === true && r.bashes === 3 && r.tell > 0.9, r);
+// at one heart: TIME
+r = await ev(() => { const E = S.l165c.E, h = G.hero; h.hp = 4; h.invuln = 0; E.state = 'chase'; E.coolT = 0; let minHp = h.hp, over = false; LC.clear();
+  for (let k = 0; k < 900 && S.l165c.fight; k++) { h.pos.x = E.pos.x + Math.sin(E.angle) * 1.4; h.pos.z = E.pos.z + Math.cos(E.angle) * 1.4; G.step(1 / 60); minHp = Math.min(minHp, h.hp); if (G.state === 'gameover') over = true; }
+  const said = window.SAID.slice(); P.settle(); for (let k = 0; k < 300 && E.state !== 'rest'; k++) G.step(1 / 30);
+  return { fight: !!S.l165c.fight, minHp: +minHp.toFixed(2), over, dead: h.dead, hp: h.hp === h.maxHp, said, E: LC.E() }; });
+check('at one heart: TIME, never under 1 life point, no Game Over; Hougo puts him back to full; it walks back to its step', !r.fight && r.minHp >= 1 && !r.over && !r.dead && r.hp && r.said.includes('l165c_hougo_time') && r.E.state === 'rest' && !r.E.inEnemies, r);
+// a load mid-fight: back on its step, out of the fight
+r = await ev(() => { const pz1 = LC.puzzle(); LC.use(0.82, -6.0); G.step(0.5); const on = !!S.l165c.fight; G.save(false);
+  G.startContinue(); for (let i = 0; i < 900 && (G.trans || G.state !== 'play'); i++) { if (G.state === 'dialog') G.input.taps.add('KeyE'); G.step(1 / 30); } P.settle(); G.step(0.2);
+  return { on, pz1, pz2: LC.puzzle(), room: G.room?.id, fight: !!S.l165c.fight, E: LC.E() }; });
+check('the target puzzle as it was after the first fight (its bashes, TIME): the clay targets and the lever untouched', JSON.stringify(r.pz1) === JSON.stringify(pz0), { before: pz0, after: r.pz1 });
+const pz2 = r.pz2;   // (the load entered the room again: desertpolish1.js stands the targets up and throws the lever, as on any visit)
+check('a save mid-fight loads with the examiner back on its step and no fight on', r.on && r.room === 'schoolpractice' && !r.fight && r.E?.state === 'rest' && !r.E.inEnemies, r);
+// rung again: four hits, passed
+r = await ev(() => { const h = G.hero; h.mp = 0; h.hp = h.maxHp; LC.use(0.82, -6.0); G.step(1.0); const E = S.l165c.E; LC.clear();
+  for (let i = 0; i < 4; i++) { E.state = 'chase'; E.angle = E.angleTo(G.hero); LC.ball('back'); }
+  const said = window.SAID.slice(); P.settle(); for (let k = 0; k < 300 && E.state !== 'rest'; k++) G.step(1 / 30);
+  return { said, all: window.SAID.slice(), f: { sm3: !!G.flags.l165_sm3, b: !!G.flags.l165_b_examiner }, mp: h.mp === h.mpMax, E: LC.E(), pz: LC.puzzle() }; });
+check('rung again, four hits from behind: "Passed. Again.", l165_sm3 and l165_b_examiner, magic full, back on its step', r.all.includes('l165c_hougo_passed') && r.f.sm3 && r.f.b && r.mp && r.E.state === 'rest' && !r.E.inEnemies, r);
+check('and after the second (four hits): the clay targets and the lever untouched', JSON.stringify(r.pz) === JSON.stringify(pz2), { before: pz2, after: r.pz });
+check('passed, it walks back onto its step', Math.hypot(r.E.at[0] - 2.85, r.E.at[1] + 5.85) < 0.05, r.E);
+r = await ev(() => { const s = JSON.parse(localStorage.getItem('lba3_save_v1')); return { sm1: s.flags.l165_sm1, sm2: s.flags.l165_sm2, sm3: s.flags.l165_sm3, b: s.flags.l165_b_examiner }; });
+check('the chain\'s flags are in the save', r.sm1 && r.sm2 && r.sm3 && r.b, r);
+// rung once more, then out through the door mid-fight: no bar, no enemy left behind; back in, it rests on its step
+r = await ev(() => { const h = G.hero; h.hp = h.maxHp; LC.use(0.82, -6.0); G.step(1.0); const on = !!S.l165c.fight, bar0 = !document.querySelector('#bossbar').classList.contains('hidden');
+  const E0 = S.l165c.E; const e = G.room.exits.find((x) => x.room === 'schoolfoyer'); const t = P.through(e.x, e.z); P.settle();
+  const out = { on, bar0, r: t.r, room: G.room?.id, fight: !!S.l165c.fight, bar: !document.querySelector('#bossbar').classList.contains('hidden'), left: G.enemies.includes(E0) };
+  const b = G.room.exits.find((x) => x.room === 'schoolpractice'); P.through(b.x, b.z); P.settle(); G.step(0.5);
+  return { ...out, back: G.room?.id, E: LC.E() }; });
+check('left through the door mid-fight: the bar gone, the examiner out of the enemies; back in, it rests on its step', r.on && r.bar0 && r.room === 'schoolfoyer' && !r.fight && !r.bar && !r.left && r.back === 'schoolpractice' && r.E?.state === 'rest' && !r.E.inEnemies && Math.hypot(r.E.at[0] - 2.85, r.E.at[1] + 5.85) < 0.05, r);
+// the board, Teb after
+r = await ev(() => { LC.room('schoolfoyer'); const again = G.room.group.getObjectByName('l165c_again')?.visible; const R = G.room; const b = R.dp1Board; LC.clear(); const u = P.use(b.x, b.z, { kind: 'dp1_read' }); P.settle(); const said = window.SAID.slice(); return { again, said, teb: LC.talk('l165_teb') }; });
+check('the foyer\'s board: the second star and AGAIN, read with the old line; Teb: "Now it examines us."', r.again === true && r.said.includes('dp1_board') && r.said.includes('l165c_board_again') && r.teb.said.includes('l165c_teb_after'), r);
+// chapter 6: the pupil's wooden balls
+r = await ev(() => { LC.chapter('pass'); LC.room('schoolpractice'); const C = S.l165c; let tosses = 0; for (let k = 0; k < 60 * 45 && tosses < 2; k++) { const was = !!C.toss; G.step(1 / 60); if (!was && C.toss) tosses++; } return { tosses, E: LC.E() }; });
+check('chapter 6: the examiner stays; the pupil throws wooden balls at it between his turns', r.tosses >= 1 && r.E?.state === 'rest', r);
+await browser.close();
+
+// ---------------------------------------------------------------- ?life165c=old
+({ browser, page } = await launch());
+await boot('&life165c=old');
+r = await ev(() => { LC.chapter('steam'); LC.room('schoolfoyer'); const f = [LC.things(), G.npcs.filter((n) => /^l165_(teb|tabata)/.test(n.def.id)).length, S.l165c.on, !!G.room.group.getObjectByName('l165c_crate')]; LC.room('schoolpractice'); return [...f, S.l165c.E, !!G.room.group.getObjectByName('l165c_bell')]; });
+check('?life165c=old: no crate, no Teb or Tabata of ours, no examiner, no bell', !r[0].includes('crate') && r[1] === 0 && r[2] === false && !r[3] && r[4] === null && !r[5], r);
+await browser.close();
+done();

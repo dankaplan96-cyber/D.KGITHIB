@@ -586,6 +586,47 @@ ward), so her lines below are chapter 5 and 8 on.
      first, the same way TWELVE_YEARS teaches the coupler before chapter 10.
 5. `?life165=old`: as now; no sentry.
 
+### Built (phase B, 18.12): the School chain and B4
+- **Where.** `src/game/story/life165c.js` (lines in `text/life165c.js`, Hebrew in `text/he/life165c.js`). `index.js`
+  only makes it next to phase A. It chains its people, talk, things, update and room hooks onto phase A's instance
+  (`story.l165`): phase A answers first, unchanged.
+- **Switch.** On by default. `?life165c=old` (or `?life165=old`, `?rooms161=old`): none of it, and nothing is chained.
+- **Flags.** `l165_smc` (the crate's shoves so far, 0–2), `l165_sm1`, `l165_sm2`, `l165_sm3`, `l165_b_examiner`. The
+  plan's `l165_sm*` names are kept. A fight is never saved: a load puts the examiner back on its step.
+- **Test.** `SERVE=1 node tests/life165c.mjs`. The back hit is tested with the ball's incoming way set, not with a
+  played bank shot.
+- **Open defect: the bank shot is not playable yet.** A probe (18.12) threw real balls (`MagicBall.launch`, the game's
+  aim assist, magic on) with the examiner held still and facing him.
+  - Off the five brass plates: 0 of 12 reached its back. A plate's collider is a cylinder, and a ball that strikes it
+    flips both ways and comes straight back to the thrower. When the examiner was on that line, the aim assist took
+    the ball to its shield first (blocked).
+  - Off the north wall, aimed outside the assist's cone: 0 of 71 reached it at all.
+  - So the fight is won by the 1.1 s opening after each bash, the lightning, or a charged ball (which breaks its
+    guard), not by a bank. The fix belongs to the ball's bounce off the plates (`rooms161d.js` / `actors.js`), not to
+    this module. No probe throw touched the clay targets or the lever.
+- **Choices where the plan was open** (all checked in code against the rooms' exits, entries and spawns):
+  - Teb's foyer spot is (−7.75, −1.6) by the satchels, and Tabata's is (−6.8, 0.3) by the practice room's door. Both
+    are indoor selves of the study hall's `sc_in2` and `tabata`, borrowed while the original is in another room.
+  - Teb is in the practice room, by the pupils' bench at (−2.2, −5.95), from link 1 to link 3. He is back in the foyer
+    after link 3.
+  - The crate starts at (0.0, 6.4), clear of the way in. Three shoves take it north of the basin to (−7.9, 3.9), south
+    of the practice room's door: 0.85 m off the door's edge, 1.65 m from the way in, and 8 cm from the bench (closed).
+    It is shoved only from behind or beside it, so it always slides away from him.
+  - The table's step holds the desk and its chair, so the sentry's step is beside it at (2.85, −5.85), facing the
+    room. The bell is on the desk's west end.
+  - The fight's ring: inside the posts (x ±4.6, z −5.3…4.3), off the dais's top step (the star), and away from the
+    door's side.
+  - "One heart" is a heart pickup's worth, 3 life points. Its bash never takes him under 1 point, so there is no death
+    and no clover spent. TIME is a toast, a burst of sand at the hourglass (the room's hourglass is merged geometry and
+    does not turn), and Hougo's voice; he gets full life back.
+  - Link 2's chest opens to a kick or to the ball on its latch. Hougo speaks from where he stands (his voice, if he is
+    not near). His chest line never takes the place of the chapter's own talk, the pearl of chapter 4 or the magic
+    level he hands on. Ker'aooc's line comes every other talk, with her heal.
+  - Hougo's magic top-up comes at link 2, and again the first time the examiner is passed. Ringing again is allowed
+    after a pass: no new reward.
+  - From chapter 6, the pupil (Tiko) throws a wooden ball at it each time he waits his turn at the line.
+  - Skipped: the storage yard's rain jar (phase A already has it).
+
 ---
 
 ## Principal Island (on by default; the ferry from chapter 8; chapters 17–18 after the epilogue)
