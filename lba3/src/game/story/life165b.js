@@ -29,6 +29,10 @@ import { MAT, rbox, cyl, plane } from '../props.js';
 import '../text/life165b.js';
 
 export const LIFE165B = typeof location === 'undefined' || !/[?&]life165b=old\b/.test(location.search);
+// FIGHT-1812 (PLAY-1812, the local agent's play: "the cool-down is a tiny white puff at 1080p; nothing teaches the rule
+// before the first wasted throw"): the vent opens with a hiss and a ring of steam, then a thick plume with a blue-white
+// core while it is open; the first vent of a visit says: now. ?fight1812=old as before
+const F1812 = typeof location === 'undefined' || !/[?&]fight1812=old\b/.test(location.search);
 
 const O = OFFICE161;
 const ID = 'l165b_drone';
@@ -49,10 +53,16 @@ class MeterDrone extends Drone {
     const was = this.state;
     super.update(dt);
     if (!this.alive || !this.present) { this.openT = 0; return; }
-    if (was === 'windup' && this.state === 'chase' && this.rig.anim === 'fire') this.openT = Math.max(0.6, this.coolT);   // (it fired: the cool-down opens)
-    else this.openT = Math.max(0, this.openT - dt);
+    if (was === 'windup' && this.state === 'chase' && this.rig.anim === 'fire') {
+      this.openT = Math.max(0.6, this.coolT);   // (it fired: the cool-down opens)
+      if (F1812) { const g = this.game, y = this.pos.y + this.hover + 0.3; g.audio.play('steam', this.pos); g.particles.burst(this.pos.x, y, this.pos.z, '#f4fbff', 22, 3.4); g.particles.burst(this.pos.x, y, this.pos.z, '#8fe0ff', 10, 2.2); this.def.onVent?.(); }
+    } else this.openT = Math.max(0, this.openT - dt);
     // (its tell: it vents while it cools, the moment to hit it)
-    if (this.openT > 0 && Math.random() < dt * 16) this.game.particles.burst(this.pos.x, this.pos.y + this.hover + 0.35, this.pos.z, '#eef2f4', 1, 1.4);
+    if (F1812 && this.openT > 0) {
+      const g = this.game, y = this.pos.y + this.hover + 0.35;
+      if (Math.random() < dt * 30) g.particles.burst(this.pos.x, y, this.pos.z, '#f4fbff', 3, 2.0);
+      if (Math.random() < dt * 14) g.particles.burst(this.pos.x, y - 0.1, this.pos.z, '#8fe0ff', 2, 1.2);
+    } else if (this.openT > 0 && Math.random() < dt * 16) this.game.particles.burst(this.pos.x, this.pos.y + this.hover + 0.35, this.pos.z, '#eef2f4', 1, 1.4);
   }
   // (fair at the doorways: the game's clearShot asks only its bolt's thin line, so from the mains room it shot him in
   //  the corridor while his ball, 0.14 m round, from the same spot struck the door frame. It fires now only where his
@@ -116,7 +126,8 @@ export class Life165B extends ChapterBase {
     if (g.killed?.includes(ID)) { this.beaten(true); return; }   // (beaten, and the flag not yet saved: kept as beaten)
     const h = this.W(...HOME);
     const def = { id: ID, kind: 'drone', x: h.x, z: h.z, hp: 3, group: 'l165b', patrol: PATROL.map(([px, pz]) => { const w = this.W(px, pz); return [w.x, w.z]; }),
-      calm: () => !this.inArena(g.hero.pos), onGlance: () => { if (this._told !== this.visit) { this._told = this.visit; g.hud.toast('l165b_toast_cool'); } } };
+      calm: () => !this.inArena(g.hero.pos), onGlance: () => { if (this._told !== this.visit) { this._told = this.visit; g.hud.toast('l165b_toast_cool'); } },
+      onVent: () => { if (this._vent !== this.visit) { this._vent = this.visit; this._told = this.visit; g.hud.toast('l165b_toast_vent', null, 4500); } } };
     const e = new MeterDrone(g, def);
     g.enemies.push(e);
     this.drone = e;

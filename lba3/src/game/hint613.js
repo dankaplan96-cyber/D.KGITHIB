@@ -59,6 +59,9 @@ export const FLOW613F = FLOW613E && (typeof location === 'undefined' || !/[?&]fl
 //  steps that fell to the generic hint with no solution (rule G: no room or device where the hint is empty) get their own
 //  three tiers: chapter 8's culvert cock, chapter 15's cooling, knocker and galleries, chapter 16's last act; and
 //  the last act's lock and cock show the knocks they wait out (rule A: the cue seen, not only heard). ?flow1512=old)
+// FIGHT-1812 (PLAY-1812, the local agent's play of the new fights: "Stuck? The journal has a hint" popped up after a
+// won fight): hits in a fight are not "the same thing tried again"; an offer earned in one is dropped. ?fight1812=old
+const FIGHT1812 = typeof location === 'undefined' || !/[?&]fight1812=old\b/.test(location.search);
 export const FLOW1512 = FLOW613 && (typeof location === 'undefined' || !/[?&]flow1512=old\b/.test(location.search));
 // (FLOW-613 wave 8, FLOW-1612, the same goal: the steps of chapters 7, 9, 10, 12 and 13 still on the generic hint get their
 //  own three tiers (one id per step, kept while a counter in the objective climbs: the bleeds, the warmth); chapter 15's
@@ -264,6 +267,7 @@ export class Hints {
   // (Story.interact / ballHit call it with the thing's identity; nothing for a talk: asking a person again is help)
   tried(key) {
     if (!FLOW613 || key == null) return;
+    if (FIGHT1812 && this.game.inFight?.()) return;
     this.sync();
     const n = (this.tries.get(key) || 0) + 1;
     this.tries.set(key, n);
@@ -278,6 +282,7 @@ export class Hints {
     if (!this.pendingOffer) return;
     const g = this.game;
     // (it waits out the dialogue box, menus, scenes and fights; the step changed meanwhile: sync() dropped it)
+    if (FIGHT1812 && g.inFight?.()) { this.pendingOffer = false; return; }
     if (g.state !== 'play' || g.cine || g.trans || g.inFight?.()) return;
     this.sync();
     if (!this.pendingOffer || !this.id) return;

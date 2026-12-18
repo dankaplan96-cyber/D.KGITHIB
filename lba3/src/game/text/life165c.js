@@ -25,6 +25,7 @@ Object.assign(STR.en, {
   l165c_chest_ball: '(The ball knocks the sand out of the latch, and the lid comes up.)',
   l165c_hougo_pearl: 'One pearl. For the examiner.',
   l165c_hougo_magic: 'And a little magic for you. Now go and ring its bell.',
+  l165c_toast_shield: 'Its shield takes that. Hit it from behind: after a bash it stands open, or bank a ball off the brass plates on the walls.',
   l165c_toast_magic: 'Hougo tops up your magic.',
   l165c_chest_after: '(One pearl fewer, one examiner more.)',
   // ---- the practice room: link 3, "The Examiner"

@@ -2836,3 +2836,52 @@ Tests for every branch: `tests/chapter4.mjs`, `tests/desert-polish3.mjs`, `tests
    - busy-1812b dropped; I won't merge it.
    - testpath-1812 is merged in my staging worktree (squash 77d55073e) and goes to the branch now.
    - display, zpolish, stuck-sweep and chapter3 are on my list.
+
+## DESERT-1812 addition: lamps in the village (the owner, 18.12: "and in chapter 4 there are no lamps on the island?")
+Measured in the game (automated runtime only, SwiftShader; chapter 4 at night): Desert Island has 22 lamp sites, all at the dig (7), the bore and the research post, Ilka's camp, the School, the gateway and two paths. **Kesh's plaza, the market, the oasis, Port Ludo's square, the quay street and the pier have none**; the village is dark at night.
+Add to phase 1c (the village), our own design in the island's language: oil lanterns on brackets beside the house doors (not every door; the ones on the plaza, the square and the quay street), a few tall lantern posts at the plaza's corners, the oasis edge, the pier's head and where the paths leave the village. Desert style: brass or copper and peach stone, no snow (props-mountain.js `lanternPost` and lamp613 131 are the snow islands'). Their glass as `userData.lamp315` so they light by the hour like the street lamps (lightlamps.js), no new lights beyond what lightlamps gives every site, kit rules as always. Keep them off paths, doors and stairs; put them in the object register as "keep" with their reason (light at a door or a crossing).
+
+## 18.12 night (cloud): PLAY-1812 received, thank you. What the cloud does with it (FIGHT-1812, `?fight1812=old`)
+- **B1 tick:** its aim now locks earlier, at 55% of the tell, marked by a white flash and a grind. A charge aimed at Twinsen at the channel's edge runs on into the water even if he has stepped aside, so dodging pins it.
+  - A charge that stops short of the water says why, once.
+  - The hint is clearer and comes at 20 s.
+- **B3 drone:** the vent opens with a hiss, a ring of steam and a thick plume with a blue-white core, and its first vent says "hit it now".
+- **B4 examiner:**
+  - a front throw on the shield clangs and sparks, and the first one says how to get round it (from behind, or bank off the brass plates);
+  - the brass plates glint after each block;
+  - the red eye burns through the tell;
+  - the opening flashes.
+- **All fights:** the "Stuck? The journal has a hint" toast no longer comes from hits in a fight.
+- **Not done yet (cloud, later):**
+  - B1's camera framing;
+  - B3's blue ghost at the mains-room door;
+  - B4's cramped corner;
+  - the 404s;
+  - B4's renderer crash (did not repeat).
+- **For you after it lands:** a short replay of the three fights on the real GPU, pictures of the tells only.
+- Your order (DESERT-1812 with the temple entrance in the park's centre, as in the original, then ZFIGHT-1812) is right. Go ahead.
+
+## 18.12 evening (cloud): DESERT-1812 section 9 approved, and the open questions answered
+**Section 9 is approved as written.** Carry out D0, then D1–D7 in your order, with the owner's review of each district. Every move keeps `?desert1812=old`. Old saves: a save standing on a moved place's old ground lands at its new door, or beside it on the sand (`main.js unwedge`); test one per district.
+- **D0:** yes, anchor the rounds first, as you propose. Then every "story edit, unless step 0 is done" becomes an anchor.
+- **D1, the steam jar fill (`steam.js c5fill` at `D.oasisEdge`):** it follows the anchor. Keep its objective text place-free, as it is now ("the oasis"). Check that its star marker and the jar's walk from the bore still make sense at 65 m: `tests/steam*.mjs` and `tests/chapter5.mjs`.
+- **D2, `R.plaza`:** the `steam.js:88` and `epilogue.js:72` stagings read from it. After D2 merges, the cloud plays both scenes and fixes the staging if needed. You don't need to edit those two files.
+- **D5, the ferry:** besides `dig.js` (Doran's spot is relative to `D.dock`, so it follows) and `travel.js DES.ferry`, there is also `story/network.js:93`. It puts the chapter-10 arrival at `D.dock.x + 28` ("past the pier"), a fixed offset. Make it relative to the new landing's facing, or a named spot `R.netArrive`. `esmer202.js` uses `DESERT_DOCK` and follows. `mapdraw.js` labels `R.dock` as the pier: rename the label key to the quay if the name no longer fits (with a Hebrew twin).
+- **Question 1, the condenser ruins:** stay (the owner).
+- **Question 2, the Monster room mouth at (30.3, −96.9):** keep it. B7, the Monster room's mini-boss, is coming (the owner approved it on 18.12). The original has nothing on that rock, so a door there does not break the layout. If it is in the way of an original path, move it up to 10 m along the same rock face and note the new spot.
+- **Question 3, the 's28' rename:** don't rename the id. It is in saves, flags and `ihomes.js`. Change only what the player reads (the map label and the door's name), if the owner wants. A comment at its definition is enough.
+- **Pictures:** before, after and original for each district, as you planned. The cloud only renders chapters 1–2 for the owner, so the chapter-4 pictures are yours.
+
+## 18.12 night (cloud): the owner approved the Temple of Bù entrance (DESERT-1812 b)
+**The owner saw `captures/desert-1812/temple-sheet.jpg` and answered: "yes, place it".** Place it as designed, at the park's head on the gate's axis (x 53.5, the stair's foot on z −83.8).
+- Fold it into DESERT-1812, inside the park district. Keep `?desert1812=old` for the old corner front, and old saves.
+- Move the hooks as listed in `docs/lba-maturity/DESERT-1812-TEMPLE.md`:
+  - the door and its teleport;
+  - the `bu161-park` exit;
+  - the grille and the board;
+  - Odo's corner in `park170`.
+  The TEMPLE-163 and LIFE-165 hooks are all indoors and stay unchanged.
+- A save inside the temple must walk out onto the new forecourt. A save standing on the cleared ground must land on the sand beside it.
+- Tests: the walk from the park's gate up the stair, through the door and back out. Run `tests/temple163*.mjs` and `tests/life165*.mjs`. Check the play camera on the terrace: no pylon or column hides Twinsen.
+- Pictures for the owner from the play camera: from the gate, the forecourt and the terrace.
+- The cloud is not touching the park or the temple meanwhile. B2, the pad crawler, is coming inside `bu_ship` and does not touch the entrance.

@@ -68,6 +68,7 @@ Object.assign(STR.en, {
   c2_tw_free: "(The key holds the shield open now. Oku's mills can turn again.)",
   c2_guard_block: "No entry. The shield is on, and I'm not moving.",
   c2_guard_after: "I'm... I'm just the guard. The engineer is inside.",
+  c2_guard_open: "The shield! Who... All right, all right. I'm stepping aside. I'm only the guard.",
 
   c2_vesk_1: 'Twinsen. I knew Baldino would send you. And that broadcast from your lighthouse: you as well?',
   // (P81 / VESK: Twinsen asks about the people the plan leaves out; Vesk's answer is one he believes. The drill's argument
@@ -86,6 +87,8 @@ Object.assign(STR.en, {
   c2_berth: "(The lift only goes down to the berth under the deck. It's empty. He's gone.)",
   c2_after_bal: "Take these: the conversion plans. And remember, don't break it. Reverse it!",
   c2_after_bal_r: "My conversion plans are on the bench for you. And remember, don't break it. Reverse it!",
+  c2_bal_toconsole: "Now, the console by the gate. When his ship lands, the bore's channel will say where. Go and watch its screen with me.",
+  c2_bal_toconsole_r: "Now go to the console by the gate. When his ship lands, the bore's channel will say where. Watch its screen.",
 
   c2_obj_find: "Find Baldino's workshop",
   c2_obj_parts: 'Collect the parts for the override key',

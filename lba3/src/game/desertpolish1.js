@@ -135,6 +135,7 @@ export function dp1SaneSpot(R, at, ox, oz) {
 }
 
 // ------------------------------------------------------------------ painted boards (one texture, one merged mesh)
+const AW1812 = typeof location === 'undefined' || !/[?&]awning1812=old\b/.test(location.search);   // (AWNING-1812: the café's canvas on its posts)
 const BOARDS = [['#6a4a2a', '#f4e2b0', 'PORT LUDO'], ['#4a5a6a', '#e8eef2', 'KESH'], ['#7a3a2a', '#f8e8c8', 'CAFÉ'], ['#2f5a6a', '#f2ead0', 'BAZAAR'], ['#5a5248', '#ece4d4', 'IN MEMORY'], ['#2f4a6a', '#f0e8d0', 'SCHOOL OF MAGIC'], ['#3a5a7a', '#f2ecd8', "PUPILS' DORMITORY"]];
 const boardsTex = () => ctex('dp1-boards', 256, 64 * BOARDS.length, (x, W, H) => {
   const h = H / BOARDS.length;
@@ -270,7 +271,12 @@ export function buildPolish1(C) {
       //  him (C.awningFade, desert.js AWNING-1212); the camera's volume for it is walked under below)
       const tex = ctex('dp4-cafe-awning', 192, 32, (x, Wd, Ht) => { for (let i = 0; i < 6; i++) { x.fillStyle = i % 2 ? '#f2e6c8' : '#c84a3a'; x.fillRect(i * Wd / 6, 0, Wd / 6 + 1, Ht); } }, false);
       const cv = new THREE.Mesh(aw, new THREE.MeshStandardMaterial({ map: tex, roughness: 0.85, side: THREE.DoubleSide }));
-      cv.position.set(cx, g + 2.55, K.z1 + 0.8); cv.rotation.x = -Math.PI / 2 - 0.3; cv.scale.set(w, 1.7, 1); cv.castShadow = true; cv.name = 'café awning'; group.add(cv);
+      // (AWNING-1812, the owner's photo 18.12 "a strange floating awning": its slope was the wrong way round, the canvas
+      //  rising toward the square: its front edge 0.45 m over the two posts' tops (2.35 m) and its back 0.6 m under the
+      //  roof's eave, nowhere touching either. Now it hangs from under the eave down onto the posts' tops: 2.85 m at the
+      //  counter, 2.35 m over the posts. ?awning1812=old: as it was)
+      if (AW1812) { cv.position.set(cx, g + 2.6, K.z1 + 0.8); cv.rotation.x = -Math.PI / 2 + 0.3; } else { cv.position.set(cx, g + 2.55, K.z1 + 0.8); cv.rotation.x = -Math.PI / 2 - 0.3; } 
+      cv.scale.set(w, 1.7, 1); cv.castShadow = true; cv.name = 'café awning'; group.add(cv);
       if (C.awningFade) { cv.userData.keep = true; C.awningFade(cv); }
     } else for (let i = 0; i < 6; i++) B.add(aw, i % 2 ? M.cream : M.red, K.x0 + (i + 0.5) * w / 6, g + 2.55, K.z1 + 0.8, -Math.PI / 2 - 0.3, 0, 0, w / 6, 1.7, 1);
     for (const s of [-1, 1]) { const px = cx + s * (w / 2 - 0.2), pz = K.z1 + 1.55; B.add(cyl(0.06, 0.06, 2.35, 6), M.dark, px, g + 1.17, pz); solid({ type: 'cyl', x: px, z: pz, r: 0.1, top: g + 2.3, seeThrough: true, noStand: true }); }
