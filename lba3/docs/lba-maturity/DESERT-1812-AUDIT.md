@@ -6,7 +6,7 @@
 - "The most important thing is that Desert Island is identical to the second game."
 - "Mainly the positions, that's what bothers me."
 
-So this audit puts positions first: where each building, landmark, path and hangout stands in LBA2, where ours stands, and the move needed. Shapes and palette come after. The one exception is the Temple of Bù entrance. Its new design at the park's head is approved and is being placed on `local/desert-1812-temple`. This audit does not design it.
+So this audit puts positions first: where each building, landmark, path and hangout stands in LBA2, where ours stands, and the move needed. Shapes and palette stay ours (the owner's decision 6, section 6). The one exception is the Temple of Bù entrance. Its new design at the park's head is approved and is being placed on `local/desert-1812-temple`. This audit does not design it.
 
 ## Method and evidence
 
@@ -77,7 +77,7 @@ Pictures: `captures/desert-1812/audit/00-positions-island-ours-vs-lba2.jpg` (red
 | 6 | Kesh houses 1, 2, 3 | none: open ground north of the town wall, z > 8 | (−64, 10), (−50, 16), (−36, 15) | 8–14 m outside the town edge | Re-site them inside the town (the S35, S36 and S39 spots), or cut them. |
 | 7 | Dark rock L-breakwater from the town's west beach out to x ≈ −130, then north to the green/white lighthouse at its tip. The red/white tower is at the harbour's south-west quay corner. | x −130…−95, z −30…−15 | a wooden pier at z 4 (x −118…−91); where the breakwater should run there is an L-shaped water channel, with the two towers on sand knolls | ≈ 25 m | Build the breakwater and the quay corner, and make the beach and the channel as in the original. Doran and the boat move with it. |
 | 8 | Ferry harbour (S65): cobbled quays round a square basin; a boat (48) in it; a crane (43) on the quay; a plaza with the yellow saucer (49) at (−47.8, −76.9) | basin x −75…−55, z −75…−48 | our pool follows the basin. But the **great hall** stands on the boat's spot (−67.8, −63.2); our dormitory wall (the old School face, 8.5–10 m) stands on the crane's spot (−69, −73); the school garden and pupils stand on the saucer plaza | on the spot (≈ 1.5 m) | Cut or move the hall and the wall. Add the boat, the crane and the saucer. Pave the quays. |
-| 9 | Cemetery crater (S61): only graves, statues, pillars and gates inside | crater x −20…+20, z −38…+4 | our crew bunkhouse tower (interior id "s28", door (2.5, −17.5)) stands in the crater; the original has no building there. The School door itself is right, in the mask at (4.1, −0.2). | — | Re-site or cut the tower (open decision 3). |
+| 9 | Cemetery crater (S61): only graves, statues, pillars and gates inside | crater x −20…+20, z −38…+4 | our crew bunkhouse tower (interior id "s28", door (2.5, −17.5)) stands in the crater; the original has no building there. The School door itself is right, in the mask at (4.1, −0.2). | — | The tower moves out to the research post's new site (decision 2, section 7 D4). |
 | 10 | Café terrace: 2 parasol tables, 4 planters and an awning at the keyhole house | (−65.5, −4) | café at (−80.8, −5) | 15 m | Move it east to the keyhole house. |
 | 11 | Flat-roofed house (21), door S35 | (−58.1, −21.1) | house 4 door (−51.9, −15.4) | 8.4 m | Move it. |
 | 12 | Ticket kiosk (92) and TEMPLE PARK billboard (93) | (48.0, −42.8), (53.3, −43.6) | kiosk at (49.3, −50.2); no billboard | 7.5 m | Move the kiosk south out of the gate; add the billboard. |
@@ -123,8 +123,7 @@ The flat Kesh at one level also erases the original's two-level town (paving at 
   - the "Monster room" mouth (30.3, −96.9), in the rock between the park and the Hacienda (no door there in LBA2).
 - **The temple agent's call:** the ridge temple door at (35, 55.3), where the original has a racetrack arch.
 
-**LBA2 pieces we lack (add):**
-- the racetrack;
+**LBA2 pieces we lack (add):** (the racetrack is not restored: the owner's decision 1, section 6)
 - the granite house (S36);
 - the yellow saucer;
 - the TEMPLE PARK billboard;
@@ -148,11 +147,13 @@ The columns are: id, object, kind, file, line, x, z (local; world x = x + 3400),
 
 | Verdict | Scanned objects | Buildings / places | NPCs |
 |---|---|---|---|
-| keep | 725 | 4 | 26 |
-| move | 24 | 21 | 10 |
-| cut | 3 | 10 | — |
-| add | — | 6 | — |
+| keep | 729 | 5 | 21 |
+| move | 20 | 20 | 15 |
+| cut | 3 | 11 | — |
+| add | — | 5 | — |
 | float/sunk | 11 | — | — |
+
+The verdicts follow the owner's decisions of 18.12 (section 6); those rows carry the basis "18.12 owner".
 
 **What the counts mean.** The measured rules alone find almost nothing wrong, because pieces sit well on the ground. The owner's complaint is about **where whole places are**, and that shows up only in the building/place rows and the positions table above.
 
@@ -298,77 +299,254 @@ The original's actor positions for the exterior scenes are not in the study yet 
   - Hesk's lone red flags.
 - **Quest places that look like boxes:** the bunkhouse tower (a dark brick block); the research post cabins (teal boxes; acceptable as the Project's look).
 
-## 6. Open decisions (the owner is answering; not decided here)
+## 6. The owner's decisions (18.12)
 
-1. **The racetrack under our dig.** The original's S-shaped track, gantry and arch fill x 20…75, z 25…75. Our dig (+1.7 m flat, cutting the plateau), the temple's ridge front and the condenser ruins stand on it.
-   - *Restore the track:* the dig moves somewhere else (east beaches or the open sand north of the post). The gantry stays at our gateway spot. The ridge front is the temple agent's.
-   - *Keep the dig on the track:* the district stays ours. The racetrack is then the island's largest missing original place.
-2. **The School's door in the great mask.** Ours already sits at the original's door zone (4.1, −0.2), in a mask at the original's spot. The open points are around it:
-   - the crew bunkhouse tower in the crater (interior id "s28"), which the original lacks;
-   - the dormitory wall at the harbour (our old School face, now on the crane's spot);
-   - the school group on the harbour plaza.
-   - *Original-faithful:* the crater holds only graves, statues, pillars and gates. The pupils stand at the mask. The bunkhouse moves out or goes.
-   - *Keep:* the crater keeps a building the original doesn't have.
-3. **Our extra places: the Hacienda, the research post, Ilka's camp, the corral.**
-   - The Hacienda is in the original (S72) at the same spot: doors within 0.1 m, houses within 1 m. Only its content differs (horned pillars where lamps stand; mauve walls with teal coping).
-   - The research post (open sand in the original, its pad 1.3 m low), Ilka's camp (in the original's barbed-wire zone, its flat 2.0 m high) and the corral (the park's cross fences across the gate-well-door axis; the original has only a small walled square round the well) have no counterpart.
-   - *Keep them as story pieces:* make them compact, on the original's ground, off the original's paths and axes.
-   - *Cut or fold them in:* the island gets closer to identical, but chapter 4's story places need new homes.
-4. **The missing originals:** the lighthouses (wrong form, no breakwater), the boat, the crane, the balustrades. Also the racetrack, the saucer, the horned statues, the billboard and a lamp.
-   - *Add them all (our own models):* this is the largest step toward identical.
-   - *Add only the landmarks:* lighthouses, breakwater, boat, crane, balustrades now; the small things later.
-5. **Precision: 1–2 m or district level.**
-   - *1–2 m:* every building, door, landmark and path on the study's coordinates, and the ground back to the original's heights (offsets above). This means rebuilding Kesh, the harbour and the oasis on their spots: the XL/L items below.
-   - *District level:* each district in the right place and shape (Kesh on its block, the pool on the south shore, the harbour as a harbour), with free positions inside. About half the work, but the owner would still see things "not where they were".
+These answers replace the open questions of the first version. Where the "Move needed" column in section 1 differs, the decisions win.
 
-The rebuild list below assumes the most faithful answer to each. It changes with the owner's answers.
+| # | Question | The owner's answer | What it means for the rebuild |
+|---|---|---|---|
+| 1 | The racetrack under our dig | **Keep as today** | The dig, the gateway and the condenser district stay. The track is not restored. |
+| 2 | The School in the great mask | **Faithful: entry through the mask** | The door at (4.1, −0.2) is already right. The bunkhouse tower leaves the crater. The pupils move from the harbour's saucer plaza to the mask. The dormitory wall on the crane's spot goes. |
+| 3 | Our extra places | **Keep those with a story role, on ground that is free in the original** | They go off the original's paths, axes and objects. Pieces with no story role are cut. |
+| 4 | The missing originals | **Add all of them, at their exact spots** | Our own models in our style: the breakwater, the boat, the crane, the saucer, the granite house S36, the statues, the pillars, the gates, the red trees, the lamp, the billboard, the cones, the lattice panels, the wire zones, the drying racks, the balustrade line. |
+| 5 | Precision | **Within 1–2 m of the original** | Every building, door, landmark and path. The ground goes back to the original heights, with Kesh's two levels: paving at 1.9 m, the Baldino terrace at 3.8 m. |
+| 6 | Shapes and palette | **Positions only** | Buildings keep our style, shapes and colours. There is no mauve or teal recolour. |
+| 7 | NPCs | **Each NPC moves with its own house or place** | The original's actor positions are not extracted. |
+| 8 | Story | **The cloud approves; the local agents carry it out** | Section 9 is the one message for the cloud. The local agents make the moves and test them. |
+| 9 | Review | **The owner sees each district before the next one starts** | Each district gets before, after and original pictures. Section 8 orders the districts and marks what can be prepared in parallel. |
 
-## 7. Proposed rebuild list (positions first, largest position error first)
+The Temple of Bù entrance at the park's head is outside this plan. It belongs to `local/desert-1812-temple`, which touches `bu70.js`, `temple161`, `park170` and the ground near the park. Nothing below edits those files.
 
-Sizes: S ≈ half a day, M ≈ 1–2 days, L ≈ 3–5 days, XL ≈ a week or more.
+## 7. Rebuild list by district (positions only, in review order)
 
-1. **Kesh town onto its block** (XL).
-   - Shift the town ≈ 20 m south to x −70…−35, z −45…+8, with a wall and paving.
-   - Put the five houses on the original's door spots (S35, S36, S38 with the gold dome, S39, S40) and re-site houses 1–3.
-   - Bring the ground back to the original: Kesh plain −1.5 m, west −4.6 m, north −1.6 m, pier road −2.4 m; paving at 1.9 m, the Baldino terrace at 3.8 m.
-   - The fountain goes on the plaza (−49, −28); the café terrace to the keyhole house (−65.5, −4).
-   - The glider field leaves the block.
-2. **Oasis pool to the south shore** (L).
-   - Move it ≈ 65 m to (−80…−55, 32…58), with its torches and log, and with the pump (or cut the pump).
-3. **Racetrack** (L).
-   - Add the S-track (x 20…75, z 25…75) and the gantry.
-   - Re-site the dig and the condenser ruins off it (where the story allows).
-   - The ridge door is the temple agent's call.
-4. **L-breakwater and the lighthouses** (M).
-   - Build the dark rock breakwater from the beach out to x ≈ −130 and north to the tower at (−117.8, −31.9), with the red tower on the harbour quay corner at (−83.3, −31.9). Remove the wooden pier at z 4.
-   - Make the channel and the knolls as in the original. Doran and the boat move.
-5. **Ferry harbour** (M).
-   - Remove the great hall from the boat's spot and the dormitory wall from the crane's spot.
-   - Add quays round the basin, the boat, the crane and the saucer at (−47.8, −76.9).
-   - Move the school group to the crater.
-6. **Cemetery crater and the School** (M).
-   - The School door is already in the mask; re-site or cut the bunkhouse tower.
-   - Add the 4 horned statues, 4 rubble pillars and mossy walls; move the dead red trees ~7 m east and add 2.
-   - One sign at the mask.
-7. **Paths** (M). Lay the pale winding paths as the original and remove the straight brown tracks.
-8. **Temple-Park details** (S; the entrance itself is the temple agent's):
-   - open the axis;
-   - kiosk 7.5 m south;
-   - billboard;
-   - well 2.8 m west;
-   - goods off the axis.
-9. **Cut what has no counterpart** (S): Hesk's poles; crates on open sand; Ilka's gear into the camp; the Monster room mouth reviewed.
-10. **Shapes and palette, after positions** (L in total):
-    - mauve stone with teal trim and striped cornices for the town and the Hacienda;
-    - lighthouses;
-    - double street lamps;
-    - totem poles;
-    - the gantry;
-    - white balustrades;
-    - grass beds in the park;
-    - thin red trees.
-    - Our own models throughout. Calm textures, never flat colour.
-11. **Measured fixes** (S): the tents float 17 cm; the yacht wheels sink 16 cm.
+Sizes: S ≈ half a day, M ≈ 1–2 days, L ≈ 3–5 days, XL ≈ a week or more. All coordinates are in our frame (section 1; `DESERT-1812-objects.csv`).
+
+**D0. Split (S, no visible change).** Move each district's position constants out of the shared builders into one small file per district, so later branches never touch the same file (section 8).
+
+**D1. Oasis to the south shore (L).**
+- Move the pool from (−40, −15) r 7.5 to the original basin: x −78…−58, z 34…58, centre ≈ (−67, 45).
+- Add the torches and the log at (−66…−64, 36).
+- The wind-pump has a story role (the steam drive, the gears sold in the bazaar). It goes with the pool to free ground on the east bank, ≈ (−54, 40). That spot is clear of the wire posts at (−45, 30…33) and the cactus at (−47.4, 38.3).
+- This frees the town block for the granite house S36.
+
+**D2. Kesh town on its block (XL).**
+- **Ground.** Paving at 1.9 m and the Baldino terrace at 3.8 m. The orange beach at ≈ 0.4 m (x −80…−55, z −15…+5). The pier road drops 2.4 m.
+- **Houses on the original doors:**
+
+  | Our house | Now (door) | To | Door |
+  |---|---|---|---|
+  | House 0, Brosk's | (−58.9, −4.6) | keyhole house (20) at (−62.8, −6.5) | S39 at (−64.0, −7.7) |
+  | House 4, Hesk's lodging | (−51.9, −15.4) | flat house (21) at (−58.2, −17.6) | S35 at (−58.1, −21.1) |
+  | House 2, Tarra's | (−50.6, 12.4) | granite house (22) at (−45.4, −16), with its lattice gate (23) and keyhole arch (42) | S36 at (−43.3, −18.9) |
+  | Baldino | (−50.7, −1.6) | domed house (19) at (−47.8, −4.6), on the 3.8 m terrace. The golden dome moves from Tarra's house to this one. | S38 at (−44.5, −4.0) |
+  | House 1, Lumi's weaving room | (−60.7, 9.1) | the open-sided building (27) at (−59.7, −6.2) | — |
+  | House 3, Safi's family (the water carriers) | (−36, 11.7) | free ground on the oasis pool's east bank, ≈ (−51, 45) (decision 3) | — |
+
+  House S40 (Bashir's home) is already right, 0.8 m off.
+- **Fountain:** from (−78.6, −1.3) to (−49.1, −28.5). Its hatch (`desertpolish4.js` HATCH (−80.7, 0.1)) moves with it.
+- **Café terrace:** from x −82.6…−78.9 to the original tables (29) at (−65.3, −2.8) and (−65.9, −5.7), with the planters (30, 37). The parasol (41) at (−79.6, −6.5) stays where it already is.
+- **Cool room** (`keshlife.js` COOL (−70, −6)): this is our piece. It moves to free beach at ≈ (−73.5, −9.5), clear of the café planters at x −67.
+- **Wash line** (`desertpolish4.js` WASH x −60.4): it stands inside the flat house, so it moves west to x ≈ −63.
+- **Glider field:** from (−60, −35), inside the town block, to free sand south-west at ≈ (−86, 26).
+- **Add:** the double lamp (42) at (−49.8, −21.0); the lattice panels (31) along x −51 and z −45; the town wall and paving edge on the block line, x −70…−35, z −45…+8.
+- **Cut:** the round plaza and the village circle north of z +8.
+
+**D3. Our extra places to free ground (M).**
+- **Research post** (x 26–58, z −34…−8): it stands on the original's park-gate path (x 38–50).
+  - It moves to the free sand east of the rock, x 72–90, z −32…−8, made compact.
+  - The test stand, the bore, the gate and the crew go with it.
+- **Ilka's camp:** trim it to x −18…−5, z −52…−41, off the north-stair path (x 0…4). Lower its flat by 2.0 m. Her gear goes into the camp.
+- **Crates by the gantry:** cut.
+- **Condenser hall** and **Monster room mouth:** see the questions at the end of section 9.
+
+**D4. Cemetery crater and the School (M).**
+- **Bunkhouse tower** (4.7, −16), door 's28' at (2.5, −17.5): it leaves the crater for the research post's new site, ≈ (85, −11), with its board and ih_brann.
+- **Dormitory** (the "great hall" at (−67.8, −61.7), door 'hall', and the crystal lamp): it leaves the boat's spot for free ground south of the mask, ≈ (−12, 19), next to Tali's court at (1.5, 25.7). Oni goes with it.
+- **School group** (the master and 3 pupils), now on the harbour plaza: it moves to the mask.
+  - They stand east of the door axis at the original stone tubs (53), at (6.6, −1.4) and (1.8, −1.9).
+  - The tubs take the place of the water basin they dip their hands in.
+- **Add in the crater:**
+  - horned statues (55) at (−4, −6.5), (−4.3, −2.2), (−0.8, −33.9) and (4.7, −33.5);
+  - rubble pillars (61/62) at (−0.7, −10.9), (−4.6, −11.2), (3.5, −29.4) and (−0.4, −29.8);
+  - mossy gates (54) at (2, −30) and (−3, −11);
+  - the lantern (56) at (−1.3, −17).
+- **Red trees:** move ours from (−10.4, −18.7) and (−10.2, −14.2) to (−3.8, −19.8) and (4.8, −17.9). Add the two at the second graves, (15.4, −10.3) and (16.7, −13.6).
+- **Signs:** one SCHOOL OF MAGIC sign, at the mask. Cut the second.
+- **Cut:** the horned pair at the harbour rill.
+
+**D5. Ferry harbour and the breakwater (L).**
+- **Remove:** the dormitory wall on the crane's spot (−69.5, −73.4); the school plaza x −62.4…−54.5, z −80.5…−68.3; the wooden pier at z 4 (x −118…−91).
+- **Add:**
+  - the cobbled quays round the basin, x −75…−55, z −75…−48, with the west arm x −86…−82 from z −68 to −32;
+  - the boat (48) at (−68, −62); the crane (43) at (−69.1, −72.7); the saucer (49) at (−47.8, −76.9);
+  - the crates (45) and the pallet (47);
+  - the dark rock breakwater from the town's west beach out to x ≈ −130 and north to z ≈ −35;
+  - the red cones (35) at (−84…−70, −21…−17).
+- **Lighthouses:** our two keep their spots, but they now stand on the breakwater's tip at (−117.8, −31.9) and on the quay corner at (−83.3, −31.9).
+- **Ferry landing:** from (−106, 4) to the basin. The proposal is the west arm's inner quay at ≈ (−83.5, −52). D5 checks it against the study before building.
+- **Doran** moves with the landing.
+- **Ground:** the pier road comes down 2.4 m.
+
+**D6. Temple-Park details (S).** These wait for the temple branch to merge.
+- The kiosk moves from (49.3, −50.2) to (48.0, −42.8), 7.5 m.
+- Add the TEMPLE PARK billboard at (53.3, −43.6).
+- The well and its door S127 move from (52.4, −66.6) to (49.6, −67.5), 2.8 m.
+- Our water tank at (49.4, −65.0) is on the spot of the original's red-leaf tree.
+- The goods move off the gate-to-door axis.
+- The balustrade line stays our model, on the original's 29 spots. Our rails already follow them, and the three cross walls are the original's own walls of the well square.
+
+**D7. Paths (M).** This comes last, after every place has its final spot.
+- Lay the original's pale paths:
+  - from the town's east gate north round Bald Mountain to the Hacienda and the park gate;
+  - from the park gate south along x 38–50, then east to the coast;
+  - from the cemetery's north stair north to the harbour.
+- Remove the straight brown tracks.
+- The sand-yacht's routes to the camp and the dig follow the new paths. Hesk's nine poles are cut (no needless objects).
+
+**Unchanged:** the racetrack district with the dig and the gateway; the Hacienda; the Bald Mountain mesa; the Pearl cave; the islet; the bell deck; the coast. Measured fixes (the tents float 17 cm; the yacht wheels sink 16 cm) go into the district that owns them.
+
+## 8. Build plan: districts in sequence, branches that don't share files
+
+**Why D0 first.** Today `desert.js` holds the Kesh houses, the oasis, the pump, the pier, the post, the camp and the tracks. `desertold.js` holds the harbour, the crater, the School and the park. Any two districts would edit the same two files.
+
+D0 is one small serial branch, `local/desert-1812-split`. It:
+- moves each district's constants and its piece of the build into `src/game/desert1812/<district>.js`;
+- leaves no visible change: the placement recorder diff must be 0 pieces moved.
+
+After D0, each district branch owns its own files:
+
+| Branch | Owns (edits only these) | Reads (no edits) |
+|---|---|---|
+| `local/desert-1812-split` (D0) | `desert.js`, `desertold.js`, `desertpolish1.js`, `desertpolish4.js`, `keshlife.js`, `travel.js` (the desert lines only); new `desert1812/*.js` | — |
+| `local/desert-1812-oasis` (D1) | `desert1812/oasis.js` (pool, pump, torches); the pool's ground | `desert.js` terrain |
+| `local/desert-1812-kesh` (D2) | `desert1812/kesh.js` (houses, Baldino, fountain, café, cool room, wash line, lamp, panels, the town wall, the town ground); `keshlife.js`; `desert1812/glider.js` | `ihomes.js` (interiors unchanged) |
+| `local/desert-1812-extras` (D3) | `desert1812/post.js` (post, stand, bore); `desertdress.js` (camp) | — |
+| `local/desert-1812-school` (D4) | `desert1812/crater.js` (crater, mask, bunkhouse, dormitory, signs, trees) | `ihomes.js` |
+| `local/desert-1812-harbour` (D5) | `desert1812/harbour.js` (quays, boat, crane, saucer, breakwater, cones, ferry landing); `travel.js` ferry line | — |
+| `local/desert-1812-park` (D6) | `desertpolish2.js` (kiosk), `desertpolish3.js` (well), `desert1812/park.js` | the temple branch's files |
+| `local/desert-1812-paths` (D7) | `desert1812/paths.js` (tracks); the yacht routes in `keshlife.js` | — |
+
+**The NPC rounds and the story files.** The desert rounds of `storylife.js` and the spots in `story/npcs179.js` hold plain coordinates.
+- If each district edited them, every branch would share those two files.
+- D0 therefore makes them offsets from new anchors, one per place: `R.cafe`, `R.schoolYard`, `R.dorm`, `R.post`, `R.kesh.wash`. After that, the NPCs follow their place with no story edit.
+- This is story code, so it is item 0 of the cloud's message.
+
+**The review sequence for the owner.** One district at a time:
+
+D0 → D1 oasis → D2 Kesh → D3 extras → D4 School and crater → D5 harbour → D6 park → D7 paths
+
+After each one the owner gets three pictures in `captures/desert-1812/<district>/`:
+- `before`;
+- `after`;
+- `overlay`: our render with the original's outlines in blue, drawn by our own script.
+
+The original's own screenshots stay in the study folder outside the repo and are shown from there. They are never committed.
+
+**What can run at the same time.** Preparation runs ahead while the owner reviews; the merge waits for the review.
+
+| Pair | In parallel? | Why |
+|---|---|---|
+| D1 with D3 | Yes | Different files, different ground. |
+| D2 prepared while D1 is reviewed | Yes | Different files. D2 places S36 where the pool was, so D2 merges after D1. |
+| D3 with D2 | Yes | Different files. |
+| D4 after D3 | Prepare in parallel, merge after | The bunkhouse goes to D3's new post site. |
+| D5 after D4 | Prepare in parallel, merge after | D5 builds the boat where D4's dormitory leaves. Also: D2 and D5 both touch `travel.js` (glider and ferry), so D5 rebases on D2. |
+| D6 | Any time after the temple branch merges | — |
+| D7 | Last | Its paths join the final places. |
+
+Each branch:
+- keeps its old layout behind a flag, `?desert1812<district>=old`;
+- runs one short test per moved hook (the door leads in, the NPC stands at its place, the quest spot answers).
+
+There is no frame-time measurement.
+
+## 9. For the cloud: one message to approve
+
+The places below move. Each hook moves with its place.
+
+A hook marked **(anchor)** reads its position from the room, so it follows with no story edit; the local agent tests it. A hook marked **(story edit)** holds a plain coordinate in a story file; the cloud approves the edit and the local agent makes it.
+
+**0. D0 (story edit).** Make the desert NPC rounds relative to their place's anchor:
+- `storylife.js`: pl_cafe, pl_trader, pl_fitter, pl_wash, sc_master, sc_pupa, sc_pupb, sc_pupc, oni, dg_*;
+- `story/npcs179.js`: the Kesh spots.
+
+No position changes in this step.
+
+**D1, oasis.**
+- `desert.js` OASIS (−40, −15) → (−67, 45). `R.oasisEdge` (−31.9, −13) → the east bank ≈ (−57, 47). (anchor)
+  - `story/steam.js`: the jar is filled at `D.oasisEdge` (`c5fill`), with its stars. The fill quest moves about 65 m south-west.
+- `R.pump` (−30.8, −7) → ≈ (−54, 40). (anchor)
+  - `story/steam.js`: `pump.setState`, the steam drive.
+  - `desertpolish1.js`: `R.dp1Gears`, the gears sold while the pump first runs.
+  - `desertpolish4.js`: `dp4.setPhase('wet')`.
+- `containers.js:446`: keep-clear rings round the pump and the pool. (anchor)
+
+**D2, Kesh.**
+- **House doors** (`R.houseDoors`, `R.shutDoors` 'kesh-house0…4'; interiors in `ihomes.js` unchanged), all (anchor):
+  - house0 (−58.9, −4.6) → S39 (−64.0, −7.7);
+  - house4 (−51.9, −15.4) → S35 (−58.1, −21.1);
+  - house2 (−50.6, 12.4) → S36 (−43.3, −18.9);
+  - house1 (−60.7, 9.1) → building 27 (−59.7, −6.2);
+  - house3 (−36, 11.7) → ≈ (−51, 45).
+- **Baldino door** (−50.7, −1.6) → S38 (−44.5, −4.0), y 3.8. (anchor)
+- **`R.npcSpots`** (desert.js):
+  - tarra (−49, 11.5) → ≈ (−43.5, −20.5), at the S36 door;
+  - kid (−44, −4) → ≈ (−46, 0.5), out of the domed house;
+  - trader at STALL (−43.1, −1.0): stays;
+  - weaver at Lumi's loom (−58.6, −0.6) → inside building 27;
+  - hesk (−25.5, 13.2): stays.
+- **The café people** pl_cafe (−80.6, −4.8), pl_trader (−77.8, −5.5), pl_fitter (−79.4, 0.1): all +15.3 m east with the café. (story edit, unless step 0 is done)
+- **pl_wash** and the WASH line, x −60.4 → x −63. (story edit, unless step 0 is done)
+- **Kesh people in `story/npcs179.js`:** safi (−68.7, −2.7), bashir (−62.6, −2), anatole (−59.4, −12.4), carlo (−53.6, −12.8), gleb (−55, −9.9) and dtrader (−43.1, −2.4) stay inside the block. Each one moves only if a new house covers its spot, by at most 3 m to the nearest paving. (story edit)
+- **`R.plaza`**: the VILLAGE centre (−50, 2) → the fountain plaza ≈ (−49, −25). (anchor)
+  - `story/steam.js:88`, `story/epilogue.js:72`: scenes that enter at the plaza and stage the people round it. The cloud checks that the staging still reads.
+- **Fountain hatch** `desertpolish4.js` HATCH (−80.7, 0.1) → beside the fountain ≈ (−51.2, −27.2). (anchor through dp4)
+- **Cool room** `keshlife.js` COOL (−70, −6) → ≈ (−73.5, −9.5): its door, tower and stair move with it.
+- **Glider field** `travel.js` DES.glider: field (−60, −35), board (−65.6, −30.6), plane (−58, −40), sock (−53.5, −31) → field ≈ (−86, 26), the rest moved with it. (story edit)
+- **Yacht stop** BOARD (−21.6, 15.2): stays; its ground is raised by 0.8 m.
+
+**D3, extras.**
+- **`R.post`, `R.postDoors`, `R.bore`, `R.stand`**: +≈ 48 m east, into x 72–90, z −32…−8. (anchor)
+  - `R.stand.spots.dallan` and the bore valve move with it.
+- **npcSpots:** guard (24.5, −18.5) → ≈ (73.5, −18.5); dallan (31, −19) → ≈ (77, −19).
+- **The dig crew's rounds** in `storylife.js` (dg_surv, dg_rod, dg_cook, dg_haul, dg_porter, dg_mech, dg_dig, dg_clerk): the post's legs move with the post; the dig's legs stay. (story edit, unless step 0 is done)
+- **`containers.js:449`**: keep-clear rings round the post. (anchor)
+- **Ilka's camp:** `R.camp` (−10, −46) → ≈ (−11.5, −46.5); ilka (−7, −43) → ≈ (−8, −45). The yacht route's camp end moves 1.5 m.
+- **Dig hooks** (`R.dig`, keypad (47.7, 18.1), `story/dig.js`): unchanged.
+
+**D4, School and crater.**
+- **Bunkhouse 's28':** door (2.5, −17.5) and `R.s28board` → the new post site ≈ (85, −11). (anchor)
+  - `story/purposes.js` (the survey board, `pp_survey`): anchors; it follows.
+  - `ihomes.js` 's28' with ih_brann: the interior stays.
+  - Question: the id 's28' was named for the original's School scene 28, which is now the mask. Rename it 'crew'? That touches saves and flags, so it is the cloud's call.
+- **Dormitory:** door 'hall' (−67.8, −66.4) and `R.studyLamp` → ≈ (−12, 19) beside Tali's court. (anchor)
+  - `story/purposes.js`: the knock on the dark door and the crystal lamp with the singing fork (`pp_lamp`, `forkHit`). The "oni is near" check is 14 m, so oni must move with it.
+- **oni** (`storylife.js:259–260`): oni_door (−69.4, −67) and oni_look (−64.9, −67.5) → at the new dormitory door. (story edit, unless step 0 is done)
+- **School group** (`storylife.js:230–255`) → at the mask's stone tubs (6.6, −1.4) and (1.8, −1.9), east of the door axis. (story edit, unless step 0 is done)
+  - Today: m_watch (−55.6, −78.2), m_water (−61.8, −76.6), m_look (−56.4, −71.4), the spell pair at (−59.6 / −57.6, −79.4), BASIN (−61.9, −78.8), HERB_BED (−56.4, −74.4), SCHOOL_PLAZA x −62.35…−54.7, z −80.45…−68.4.
+  - m_look and b_look look at the old "chin door" (−66, −72.7); they will look at the School door (4.1, −0.2).
+- **`R.school`** (4.1, 2.9) and the School door: unchanged.
+- **Tali** (`story/offwall.js`) and Tali's court (1.5, 25.7): unchanged.
+- **`desertpolish4.js` GRAVES2** (17.2, −13.0): unchanged; the two red trees are added beside it.
+
+**D5, harbour.**
+- **DOCK** (`desert.js:92`) (−106, 4), with `R.dock`, `R.spawn` and the exported `DESERT_DOCK`: the ferry arrival → the basin quay ≈ (−83.5, −52). (anchor for the room; story edit for any scene that uses the arrival)
+  - `travel.js` DES.ferry: point (−79.5, 4) and its board (−76.6, 8.2) → the quay. (story edit)
+- **Doran** (−106.8, 4.9) → at the new landing. His files: `harbourlife.js`, `story/vehicles2.js`, and the chapter scenes that stage him at the pier.
+  - BOAT-BYE already removed his boat line. The cloud lists any scene that still points at the pier.
+- **`R.ferry`** (the ferry model) → in the basin, clear of the boat at (−68, −62).
+
+**D6, park.**
+- **`R.dp3.kiosk`** (49.3, −50.2) → (48.0, −42.8). (anchor)
+- **`R.dp3.well`** and the well's door to S127 (52.4, −66.6) → (49.6, −67.5): the read and the `setOpen` door. (anchor)
+- **`R.dp3.gate`** (53.55, −54.3): unchanged.
+
+**D7, paths.** The yacht routes in `keshlife.js` and the route ends at the camp and the dig move onto the original paths. `story/vehicles2.js` rides them through the room (anchor). Hesk's poles are cut.
+
+**Questions left (one line each, for the owner or the cloud):**
+1. **The condenser hall ruins at (12, 50).** They cut the racetrack's rim rock and cover the original's teal tent (51) at (4.1, 49.6). Should they stay, as part of the racetrack district the owner keeps, or move?
+2. **The "Monster room" mouth at (30.3, −96.9).** The original has no door in that rock. Does its story need this spot?
+3. **The interior id 's28'.** Rename it now that the School is S28?
 
 ## Pictures
 
