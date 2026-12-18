@@ -8119,3 +8119,36 @@ All three are based on ccr-c1c2c4b9-dep6ed and pushed. Each has its own switch a
   - Views per flight: `own` (near the owner's angle: up the flight from the terrace, rock behind), `side`, and `play` (Twinsen mid-flight, follow camera).
   - Flights: `flight1`, `flight2`, `knartas`, `otringal`, `zeelich`, and `mosqdeck` (`play` only: the flight lies in a cleft between the rock and the house, and other cameras see only rock).
 - **Tests:** see the commit message.
+
+## 18.12 STAIR-1812b
+
+- **Order:** the owner's rule (18.12): no "cacophony" stairs anywhere in the game. STAIR-1812 drew Mosquibee, Otringal, Knartas and the Cistern Rise as one built stair. This order gives every other flight with a brick (or a block) per step and a busy tile the same look through `src/game/stair1812.js`. The switch is the same: `?stair1812=old` gives the old look for these flights too.
+- **How found:** every flight that `tests/lib/stairback.js` finds from the colliders was pictured in every area on the RTX 4060 (105 flights), and the step helpers were grepped (interiors included).
+- **Changed (one stair each; colliders, tread heights, doors and fronts untouched; the old blocks are only drawn with `=old`):**
+  - **Desert Island, ch4:**
+    - The School steps down into the cemetery (`desertpolish1.js`, 7 treads), one stair with cheeks. The old jagged cheek blocks are drawn only with `=old`.
+      - The coping is straight at the pitch, 0.55 m plus one rise over the nosing line. That is the average height of the old cheek blocks' tops.
+      - Trade-off, said plainly: the old cheek colliders still step every three treads, so they sit up to 0.57 m above or below the coping. A first try with the coping above all of them was 1.49 m over the nosing, a wall up to his chest in the side picture, so it was lowered.
+    - The forecourt steps over the bridge to the pupils' garden (`desertold.js`, 5 treads, no cheeks: the brick side walls and pillars stay).
+    - The plaza stair up to the rim walk by the pool (`desertold.js`, 5 treads).
+  - **Hamalayi, ch6 (pictures in `later/`):** the bank steps from the river to the bricked-up arch (`wave8world.js` bankSteps). Before, these were jittered blocks; now they are one stair in the rock's grey.
+  - **Ballastra, ch11-13 (pictures in `later/`):** every stone `stepsGeo` flight (`ballastra/look.js`): harbour 3, arches 3, gardens 4. The wooden ones are unchanged.
+  - The palette has a new `shade` option, a lightness factor (desert 0.7, Hamalayi 0.5, Ballastra 0.55). Without it a stair among darker masonry than the isles' pale cells stands out as a pale slab. Without `shade` the colours are unchanged, so STAIR-1812's flights are as they were.
+  - `stair1812.js` changes:
+    - `world` maps a flight's frame to the world for the STAIRS1812 record. The record now also keeps `fx, fz, len`, the foot's end and the flight's length.
+    - `g.userData.keepUV` is set, so a room Kit keeps the stair's metre UVs.
+- **Left as they are, already calm (checked by eye at the play camera in the survey):**
+  - Citadel's kit flights (`kitFlight1412`: town, promenade, plateau, lighthouse).
+  - Every wooden stair (Ballastra's wooden stepsGeo and garden stairs, rooms `cellar`, `kc_goats`, `celtemple`, `isle_liftdock`, `isle_platform`, `otrbar`, `otrhotel`).
+  - Zeelich's plain plaster steps by the bakery, and the Kesh house roof stair (plaster).
+  - Interiors seen at room distance: the tavern and its cellar, the Tralu cave, the sewer stairs (rubble mass with a lip), the Zeelich terminal, the monster room, the spider cave's rock.
+  - Intentionally rough, left alone: the Esmer base's rubble steps, the asylum's LBA1 block piles, and Otringal's plank walk.
+  - Not touched, as ordered: the Temple of Bu, the office and the school rooms, and `island.js`'s terrain and coping (BUSY-1812).
+  - Not judged: p68 (the survey shot showed only water), and a few rooms that render black in the harness (baggage, c3shaft, esmerbase, upper, wm_landing). Not investigated.
+- **Small fix:** `tests/stairback613.mjs` loaded its helper with `new URL().pathname`, which gives `C:\C:\...` on Windows. It now uses `fileURLToPath`.
+- **Pictures:** `captures/stair-1812b/` (ch4) and `captures/stair-1812b/later/` (ch6 and ch11-13). RTX 4060 D3D11 Chromium, High, 1920x1080, by day, fresh profile.
+  - Per flight: `<name>-<play|side>-<before|after>.png`, where before is `?stair1812=old`. `-pair.png` puts the two side by side.
+  - ch4: `desert-cemetery`, `desert-forecourt`, `desert-plaza`.
+  - later: `hamalayi-bank`, `ballastra-1..3`, `bl_arches-1..3`, `bl_gardens-1..4`.
+  - In `desert-forecourt-side` a pillar hides part of the steps.
+- **Tests:** see the commit message.

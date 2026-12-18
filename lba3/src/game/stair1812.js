@@ -35,14 +35,17 @@ const COL0 = {
 };
 // (an island's own stone: Mosquibee's HONEY sandstone above; elsewhere each tone moved to the hue of the island's bare
 //  stone, zislands.js BARE: Knartas's quay grey, Otringal's pale lavender-grey; its lightness kept)
+// (STAIR-1812b: shade, the tones' lightness times it (linear): a stair among darker masonry than the isles' pale cells,
+//  Ballastra's quays, the desert's bricks, the Hamalayi's rock, would stand out of it as a pale slab)
 const PAL = new Map();
-const palette = (stone) => {
-  if (!stone) return COL0;
-  if (!PAL.has(stone)) {
-    const h = hex(stone), Lh = h.r * 0.2126 + h.g * 0.7152 + h.b * 0.0722;
-    PAL.set(stone, Object.fromEntries(Object.entries(COL0).map(([k, c]) => { const L = c.r * 0.2126 + c.g * 0.7152 + c.b * 0.0722, q = h.clone().multiplyScalar(L / Lh); return [k, new THREE.Color(Math.min(1, q.r), Math.min(1, q.g), Math.min(1, q.b))]; })));
+const palette = (stone, shade = 1) => {
+  if (!stone && shade === 1) return COL0;
+  const key = (stone || '') + '/' + shade;
+  if (!PAL.has(key)) {
+    const h = stone ? hex(stone) : null, Lh = h ? h.r * 0.2126 + h.g * 0.7152 + h.b * 0.0722 : 1;
+    PAL.set(key, Object.fromEntries(Object.entries(COL0).map(([k, c]) => { const L = c.r * 0.2126 + c.g * 0.7152 + c.b * 0.0722, q = h ? h.clone().multiplyScalar(L / Lh) : c.clone(); q.multiplyScalar(shade); return [k, new THREE.Color(Math.min(1, q.r), Math.min(1, q.g), Math.min(1, q.b))]; })));
   }
-  return PAL.get(stone);
+  return PAL.get(key);
 };
 const hash = (k, s) => { const x = Math.sin(k * 127.1 + s * 311.7) * 43758.5453; return x - Math.floor(x); };
 export const STAIRS1812 = [];   // (each flight drawn: its door's point, outward direction, landing and foot heights, steps; for tests and pictures)
@@ -55,9 +58,10 @@ const fit = (span, r, t = T) => 0.01 + Math.max(0, 1 - span / t - 0.02) * r;
 // with `landing` the door's landing, drawn without cheeks; skip: a step under the ground, not drawn); at(v, u) → [x, z];
 // ground(v, u) → y; dir [tx, tz]; cheek: cheeks drawn, cw thick (their inner face on the treads' edge), their coping cup
 // over the nosing line (at least their colliders' tops); stone: the island's bare stone (none: Mosquibee's sandstone);
-// origin: the island's place in the world (for STAIRS1812 only)
-export function stair1812(B, { at, ground, dir: [tx, tz], pieces, cheek, seed = 0, origin = [0, 0], island = '', stone = null, landing = true, cw = CW, cup = CUP }) {
-  const COL = palette(stone);
+// shade: the tones' lightness times it (STAIR-1812b);
+// origin: the island's place in the world, or world(x, z) → [x, z] from B's frame (for STAIRS1812 only)
+export function stair1812(B, { at, ground, dir: [tx, tz], pieces, cheek, seed = 0, origin = [0, 0], world = null, island = '', stone = null, shade = 1, landing = true, cw = CW, cup = CUP }) {
+  const COL = palette(stone, shade);
   if (!pieces.length) return null;
   const pos = [], nor = [], uv = [], col = [];
   const lx = -tz, lz = tx;
@@ -178,8 +182,8 @@ export function stair1812(B, { at, ground, dir: [tx, tz], pieces, cheek, seed = 
   g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
   g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
   g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
-  g.userData.stair1812 = true;
-  { const [x, z] = at(0, 0); STAIRS1812.push({ x: x + origin[0], z: z + origin[1], dir: [tx, tz], top: steps[0].top, foot: steps[steps.length - 1].top, n: steps.length - 1, cheek: !!cheeks.length, landing, island, verts: pos.length / 3 }); }
+  g.userData.stair1812 = true; g.userData.keepUV = true;   // (STAIR-1812b: a room's Kit keeps these UVs, props.js mergeEntries)
+  { const W2 = (v) => { const [x, z] = at(v, 0); return world ? world(x, z) : [x + origin[0], z + origin[1]]; }, len = steps[steps.length - 1].vb, [wx, wz] = W2(0), [fx, fz] = W2(len); STAIRS1812.push({ x: wx, z: wz, dir: [tx, tz], top: steps[0].top, foot: steps[steps.length - 1].top, n: steps.length - 1, cheek: !!cheeks.length, landing, island, verts: pos.length / 3, fx, fz, len }); }   // (fx, fz: the foot's end in the world, STAIR-1812b's pictures)
   g.computeBoundingBox();   // (placed at its middle: an island merged per cell, zislands.js CellBatch, files it by that)
   const c = g.boundingBox.getCenter(new THREE.Vector3());
   g.translate(-c.x, 0, -c.z);

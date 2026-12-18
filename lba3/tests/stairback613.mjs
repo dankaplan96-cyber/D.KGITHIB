@@ -18,6 +18,7 @@
 // Evidence: automated runtime only (SwiftShader).
 import { launch, open, menu, checker } from './lib/boot.mjs';
 import fs from 'node:fs';
+import { fileURLToPath } from 'node:url';   // (STAIR-1812b: new URL().pathname gave C:\C:\... on Windows)
 const { check, done } = checker();
 const t0 = Date.now();
 const log = (s, o) => console.log(`[${((Date.now() - t0) / 1000) | 0}s] ${s}`, o === undefined ? '' : JSON.stringify(o));
@@ -35,7 +36,7 @@ const pass = async (q) => {
   await open(page, '?nocine' + q); await menu(page, 'new');
   await page.waitForFunction(() => game.state === 'play', null, { timeout: 600000 });
   await ev(() => { const G = game; G.testFreeze = true; G.settings.controls = 'classic'; P.settle(); Object.assign(G.flags, { prologueDone: true, intro: true }); G.step(0.3); P.settle(); });
-  await page.addScriptTag({ path: new URL('./lib/stairback.js', import.meta.url).pathname });
+  await page.addScriptTag({ path: fileURLToPath(new URL('./lib/stairback.js', import.meta.url)) });
   const areas = await ev(() => ['citadel', ...[...game.regions.of.keys()]]);
   // the bricks each area's build adds (Citadel and what was built at the start: the first set)
   const own = await ev((areas) => {
