@@ -85,7 +85,7 @@ const SND = {
   rummageEmpty: { group: 'rummage', gap: 0.4, vary: [0.03, 0.8] },
   wDart: { gap: 0.05, vary: [0.03, 1], rr: 3 }, wLaser: { gap: 0.05, vary: [0.015, 0.8] }, wLightning: { gap: 0.1, vary: [0.02, 0.8] },
   tPip: { pri: 1, gap: 0.04, vary: FIXED }, tSqueal: { gap: 0.2, vary: FIXED }, tJet: { gap: 0.05, vary: [0.03, 1], rr: 3 }, tDry: { gap: 0.1, vary: FIXED },
-  tFill: { gap: 0.3, vary: FIXED }, tSteam: { gap: 0.2, vary: [0.03, 1] }, tRing: { gap: 0.3, vary: FIXED }, tCast: { gap: 0.1, vary: [0.03, 1] },
+  tFill: { gap: 0.3, vary: FIXED }, tSteam: { gap: 0.2, vary: [0.03, 1] }, tRing: { gap: 0.3, vary: FIXED }, tBell0: { gap: 0.15, vary: FIXED }, tBell1: { gap: 0.15, vary: FIXED }, tBell2: { gap: 0.15, vary: FIXED }, tTune: { gap: 1.5, vary: FIXED }, tCast: { gap: 0.1, vary: [0.03, 1] },
   tReel: { gap: 0.2, vary: [0.02, 0.5] }, tTwang: { gap: 0.15, vary: [0.02, 0.5] }, tSlack: { gap: 0.1, vary: [0.03, 1] }, tBlast: { gap: 0.15, vary: [0.02, 0.8] },
   tClick: { gap: 0.1, vary: FIXED }, tDraw: { gap: 0.3, vary: FIXED }, tFizz: { gap: 0.3, vary: FIXED },
   steam: { gap: 0.3, vary: [0.03, 1] }, motor: { gap: 0.5, vary: [0.02, 0.5] }, winch: { gap: 0.4, vary: [0.02, 0.5] }, trickle: { gap: 0.4, vary: [0.03, 1] },
@@ -848,6 +848,11 @@ export class AudioEngine {
       case 'tDry': this._tone({ type: 'triangle', f0: 170, f1: 120, dur: 0.07, vol: 0.05 }); this._burst({ dur: 0.08, vol: 0.04, f: 700, type: 'bandpass', q: 3, at: 0.05 }); break;
       case 'tFill': for (let i = 0; i < 5; i++) this._tone({ f0: 210 + i * 30, f1: 320 + i * 35, dur: 0.09, vol: 0.05, at: i * 0.11 }); this._burst({ dur: 0.6, vol: 0.05, f: 900, f1: 500 }); break;
       case 'tSteam': case 'steam': this._burst({ dur: 0.7, vol: 0.08, f: 3600, f1: 2200, type: 'bandpass', q: 0.7, atk: 0.04 }); break;
+      // (TEMPLE-163 phase 2: the end bells, three hand bells of their own notes, and their tune as the tour rang it)
+      case 'tBell0': this._bell(1046.5, 0, 1.1, 0.06); break;
+      case 'tBell1': this._bell(784, 0, 1.3, 0.065); break;
+      case 'tBell2': this._bell(1318.5, 0, 0.9, 0.055); break;
+      case 'tTune': this._bell(1318.5, 0, 0.9, 0.05); this._bell(1046.5, 0.45, 1.0, 0.05); this._bell(784, 0.9, 1.4, 0.055); break;
       case 'tRing': this._tone({ type: 'triangle', f0: 2600, f1: 2400, dur: 0.04, vol: 0.03 }); this._tone({ f0: 1318, f1: 1312, dur: 1.4, vol: 0.045, at: 0.01 }); this._tone({ f0: 1976, f1: 1970, dur: 0.9, vol: 0.02, at: 0.01 }); break;
       case 'tCast': this._burst({ dur: 0.18, vol: 0.07, f: 1800, f1: 600, type: 'bandpass', q: 2 }); this._tone({ type: 'triangle', f0: 320, f1: 180, dur: 0.07, vol: 0.04 }); break;
       case 'tReel': for (let i = 0; i < 6; i++) this._tone({ type: 'triangle', f0: 900, f1: 860, dur: 0.02, vol: 0.03, at: i * 0.05 }); break;

@@ -290,6 +290,10 @@ if (TEMPLE163) PATCH.S11.push(
   //  altar's height, so the court reads at a glance: the guardian, the buttresses, the chime, the latch, the arch)
   ['set', 33, 48, 33, 48, 7], ['set', 37, 48, 37, 48, 7], ['set', 33, 52, 33, 52, 7], ['set', 37, 52, 37, 52, 7],
 );
+// TEMPLE-163 phase 2 (ORDER-163b; `?temple163b=old`: phase 1 only): the wall between the relief's south bay and the
+// hoist's pocket gets a gap in the plan, which temple163b.js fills with a block of the wall's stone till the steam
+// chapter's tremor (c5_relief) cracks it open: a side way from the relief down to the staff hoist
+export const TEMPLE163B = TEMPLE163 && (typeof location === 'undefined' || !/[?&]temple163b=old\b/.test(location.search));
 // the two rooms, by hand (each a floor of one height carved out of the dark; '.' the mass between)
 const carve = (NI, NJ, boxes) => { const g = Array.from({ length: NJ }, () => Array(NI).fill('.')); for (const [i0, j0, i1, j1, c] of boxes) for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) g[j][i] = c; return g.map((r) => r.join('')); };
 // C163, the catacombs (34.7 × 15.6 m): in at the west by the service door; the entrance (safe); the long gallery split
@@ -300,6 +304,9 @@ RAW.C163 = carve(40, 18, [
   [9, 2, 22, 6, '2'], [9, 10, 22, 14, '2'], [9, 7, 10, 9, '2'],          // the north walk, the south walk, their meeting by the entrance
   [23, 6, 28, 14, '2'], [22, 6, 22, 6, '2'],                             // the burial room (the bell in its south-east corner)
   [29, 7, 31, 9, '2'], [32, 3, 38, 13, '2'], [39, 8, 39, 9, '2'],        // the passage, the landing, the door east
+  // (TEMPLE-163 phase 2, The Missing Explorer: the keepers' little room north of the burial room, its door south into it
+  //  (it opens from inside), the service way east to the landing behind a painted-over hatch: temple163b.js)
+  ...(TEMPLE163B ? [[24, 2, 29, 4, '2'], [26, 5, 26, 5, '2'], [30, 3, 31, 3, '2']] : []),
 ]);
 // O163, the old room (17.3 × 13.9 m): in from the catacombs (west); the stair up to the snakes' court (north); the
 // door to the old halls (the maze, east)

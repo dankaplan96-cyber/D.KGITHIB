@@ -399,6 +399,7 @@ export class Story {
       if (p === undefined) p = this.lb.place(n.def.id);   // (WAVE6 H-16: the deep shift, Lys on the bar's stage, Old Haskel in the hotel)
       if (p === undefined) p = this.w4.place(n.def.id);   // (WAVE4 H-11: Raph outside Otringal's bar, at the lighthouse after the ending)
       if (p === undefined) p = this.fr.place(n.def.id);
+      if (p === undefined) p = this.t163.side.place(n.def.id);   // (TEMPLE-163 phase 2: Odo, Dunya and Tobi on the tour at the station)
       if (p === undefined) p = this.bu.place(n.def.id);
       if (p === undefined) p = this.l165.place(n.def.id);   // (LIFE-165: ours, in their room while it is the scene)
       if (p === undefined) p = this.p68.place(n.def.id);   // (#68: Principal Island's people)   // (BU-70: Odo and Sefa in the temple's upper hall, Dunya and Tobi on the old pad)
@@ -533,6 +534,7 @@ export class Story {
     out.push(...this.p68.journal());   // (#68)
     out.push(...this.n179.journal());   // (NPCS-179)   // (H-15)
     out.push(...this.t613.journal());   // (TEMPLE-613: only once the lectern is read)
+    out.push(...this.t163.side.journal());   // (TEMPLE-163 phase 2: the temple's secrets, once one is found)
     out.push(...this.w7.journal());   // (WAVE7)   // (WAVE4: one section a story)
     return out;
   }

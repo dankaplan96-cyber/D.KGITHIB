@@ -24,6 +24,7 @@ import * as THREE from 'three';
 import { MAT, rbox, plane, cyl, sphere, torus, lathe, canvasTex } from './props.js';
 import { glowSprite } from './interiors.js';
 import { CELL, TEMPLE163 } from './temple161plan.js';
+import { TEMPLE163B, old163b, cata163b } from './temple163b.js';   // (phase 2: the end bells in the last room)
 export { TEMPLE163 };
 
 // ---------------------------------------------------------------- the places, in butemple's cells (i east, j south)
@@ -98,7 +99,7 @@ export function drawSign(x, kind, cx, cy, r, ink) {
   x.restore();
 }
 // the drill's warning and the tour's boards, small signs
-function plate2(text, bg, ink, w = 256, h = 96) {
+export function plate2(text, bg, ink, w = 256, h = 96) {
   return MAT.map(tex(w, h, (x, W, H) => { x.fillStyle = bg; x.fillRect(0, 0, W, H); x.strokeStyle = ink; x.lineWidth = 5; x.strokeRect(5, 5, W - 10, H - 10); x.fillStyle = ink; let fs = 34; do { x.font = `bold ${fs}px sans-serif`; fs -= 2; } while (x.measureText(text).width > W - 26 && fs > 12); x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(text, W / 2, H / 2 + 2); }), 0.85);
 }
 
@@ -131,7 +132,7 @@ function cartGroup() {
 // ---------------------------------------------------------------- a route through cells → local points
 // pts: [[i, j, y?], …] (y given: a fixed height, the trestle's), r: corner rounding in cells. Resampled every 0.5 m;
 // the heights from the grid smoothed so a step of a layer is a gentle ramp
-function route(T, pts, r = 1.4) {
+export function route(T, pts, r = 1.4) {
   const { X, Z, Y } = T;
   // round the corners: each inner point replaced by an arc between the two lines
   const P = [];
@@ -161,7 +162,7 @@ function route(T, pts, r = 1.4) {
   return out;
 }
 // rails on sleepers along a route (local points), a short way from s0 to s1
-function rails(k, pts, rust, s0 = 0, s1 = 1e9) {
+export function rails(k, pts, rust, s0 = 0, s1 = 1e9) {
   const sl = MAT.wood('dark');
   for (let n = 1; n < pts.length; n++) {
     const a = pts[n - 1], b = pts[n]; if (b.s < s0 || a.s > s1) continue;
@@ -560,6 +561,7 @@ export function buildCata163(scene, physics, { gridRoom, RoomBuilder, T161_AT, p
   out.dust.push({ ...W(14.5, 11.5), y: y0 + 3.4 }, { ...W(26.0, 8.5), y: y0 + 3.4 }, { ...W(35.0, 8.5), y: y0 + 3.4 });
   // the lens shows the drill's line through the rock: the burial room's east wall hums with it
   out.marks.push({ id: 'cata', ...W(31.0, 5.2), y: y0 + 1.6, room: 'bu_cata' });
+  if (TEMPLE163B) cata163b({ B, T, k, R });
   T.years({ ropes: false, rubble: false, stakes: false });
   T.finish();
   return B.finish();
@@ -632,6 +634,7 @@ export function buildOld163(scene, physics, { gridRoom, RoomBuilder, T161_AT, pi
   k.add(plane(1.6, 0.45), plate2('END OF THE TOUR · THANK YOU', '#2f6a7a', '#f2e6c8', 512, 128), X(10.0), y0 + 2.8, Z(1) + 0.04);
   T.lamp(10.0, 8.0, '#ffd8a0'); T.lamp(14.0, 12.0, '#9fe8ff'); T.lamp(4.0, 8.0, '#ffb070');
   out.dust.push({ ...W(10, 6), y: y0 + 3.2 }, { ...W(16, 13), y: y0 + 3.2 });
+  if (TEMPLE163B) old163b({ B, T, k, R });
   T.years({ ropes: false, rubble: false, stakes: false });
   T.finish();
   return B.finish();

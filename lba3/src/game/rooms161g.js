@@ -435,6 +435,7 @@ function buildHouseWings161(B0, S, R, { HX0, HX1, HZ0, HZ1, LX, BZ, doorX }) {
   B.put(adX, adZ + 0.78, Math.PI, P.chair, { cushion: '#3b78d8' }, { noStand: true, seeThrough: true });
   k.at(adX - 0.5, 0.78, adZ - 0.07, 0.3, () => P.deskLamp(k, { shade: '#e0503a' }));
   k.at(adX + 0.5, 0.78, adZ - 0.02, -0.4, () => P.toyBoat(k));
+  R.artDesk163 = { ...B.world(adX, adZ), y: 0.78 };   // (TEMPLE-163 phase 2: the middle of his desk, where his rail model stands once made)
   B.put(HX0 + 0.42, 9.3, Math.PI / 2, P.chest, { w: 0.85, d: 0.5, h: 0.46, pal: 'red', band: MAT.paint('#e9c46a', 0.5) });
   B.giver('arthurchest', HX0 + 0.42, 9.3, ['money'], 15, { r: 1.2, top: 0.6 });
   k.at(-8.8, 0, 7.3, 0.1, () => P.rug(k, 2.6, 1.9, ['#3b78d8', '#e9c46a', '#e0503a', '#f8f0d8', '#1a3a6a'], 9));

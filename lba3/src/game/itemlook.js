@@ -317,6 +317,18 @@ const LOOKS = {
     return g;
   },
   ticket: () => paper('ticket', 0.36, 0.2, 0.02, '#f2e8cc'),
+  // (TEMPLE-163 phase 2: the souvenir kiosk's wind-up tour cart: a red tin tub, a brass rail round its front, four
+  //  wheels, the key in its side)
+  t163toy: () => {
+    const g = new THREE.Group(), red = M('#c8452f', { metalness: 0.4, roughness: 0.4 }), br = M('#d8b060', { metalness: 0.7, roughness: 0.3 }), ir = M('#3a3a40', { metalness: 0.6 });
+    put(g, new THREE.BoxGeometry(0.5, 0.18, 0.28), red, 0, 0.12, 0);
+    put(g, new THREE.BoxGeometry(0.52, 0.03, 0.3), M('#f2e6c8'), 0, 0.2, 0);
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) put(g, new THREE.CylinderGeometry(0.06, 0.06, 0.03, 12), ir, sx * 0.17, 0.05, sz * 0.15, Math.PI / 2);
+    put(g, new THREE.TorusGeometry(0.12, 0.012, 6, 16, Math.PI), br, 0.22, 0.24, 0, 0, Math.PI / 2);
+    put(g, new THREE.CylinderGeometry(0.012, 0.012, 0.1, 6), br, 0, 0.12, -0.19, Math.PI / 2);
+    put(g, new THREE.BoxGeometry(0.1, 0.05, 0.015), br, 0, 0.12, -0.25);
+    g.rotation.x = 0.3; return g;
+  },
   parcel: () => {
     const g = new THREE.Group(), band = brass();
     put(g, new THREE.BoxGeometry(0.26, 0.17, 0.2), M('#2f7a84', { roughness: 0.6 }));
