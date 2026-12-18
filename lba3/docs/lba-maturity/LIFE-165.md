@@ -593,17 +593,32 @@ ward), so her lines below are chapter 5 and 8 on.
 - **Switch.** On by default. `?life165c=old` (or `?life165=old`, `?rooms161=old`): none of it, and nothing is chained.
 - **Flags.** `l165_smc` (the crate's shoves so far, 0–2), `l165_sm1`, `l165_sm2`, `l165_sm3`, `l165_b_examiner`. The
   plan's `l165_sm*` names are kept. A fight is never saved: a load puts the examiner back on its step.
-- **Test.** `SERVE=1 node tests/life165c.mjs`. The back hit is tested with the ball's incoming way set, not with a
-  played bank shot.
-- **Open defect: the bank shot is not playable yet.** A probe (18.12) threw real balls (`MagicBall.launch`, the game's
-  aim assist, magic on) with the examiner held still and facing him.
-  - Off the five brass plates: 0 of 12 reached its back. A plate's collider is a cylinder, and a ball that strikes it
-    flips both ways and comes straight back to the thrower. When the examiner was on that line, the aim assist took
-    the ball to its shield first (blocked).
-  - Off the north wall, aimed outside the assist's cone: 0 of 71 reached it at all.
-  - So the fight is won by the 1.1 s opening after each bash, the lightning, or a charged ball (which breaks its
-    guard), not by a bank. The fix belongs to the ball's bounce off the plates (`rooms161d.js` / `actors.js`), not to
-    this module. No probe throw touched the clay targets or the lever.
+- **Test.** `SERVE=1 node tests/life165c.mjs`. The opening, the lightning and two of the four back hits are tested
+  with the ball's incoming way set; two back hits are played bank shots (below).
+- **The bank shot (BANK-1812, 18.12).** The probe before it (real `MagicBall.launch` throws, the game's aim assist,
+  magic on, the examiner held still and facing him) got 0 of 12 back hits off the plates: each plate's collider is a
+  cylinder, a ball that struck it flipped both ways and came straight back, and when the examiner stood on that line
+  the aim assist took the ball to its shield first.
+  - Now each brass plate throws the ball off its flat face like a mirror (angle in = angle out about the face's normal;
+    the face's plane 0.16 m in front of the post, so the ball turns at the brass). The post's round collider is
+    unchanged for walking and the camera; only the ball reads the face (`rooms161d.js` tags the collider `mirror`,
+    `MagicBall.mirrorStep` in `actors.js`). No other collider in the game has the tag. The bounce sounds as metal.
+  - While the fight is on, the five faces are offered to the aim (`life165c.js`, aim-only `R.ballTargets` entries with
+    no `onHit`). A throw squarely at a plate (within its face or 0.12 rad of its middle, and more squarely than at the
+    examiner) goes to the plate (`Targeting.throwTarget`). The flight's assist then bends it to that plate alone until
+    its first contact; a throw not aimed at a plate is never bent onto one.
+  - Played in the test: he is put at a fixed spot and the examiner at another (held off its bash; the far two kept on
+    their spot, as it walks at him from over 1.9 m); he turns to a plate with the keys and throws with F. Three stances
+    all strike its back: near (he on the dais's top step, it 1.85 m off and standing), far (6 m), and in the aim's cone
+    (it 0.25 rad off his aim and nearer than the plate). Under `?bank1812=old` the in-cone throw goes to its shield
+    (blocked), the original defect.
+  - A probe (deleted) over 11 stances and three plates: 11 of 11 back hits. With `?bank1812=old`, 5 of 11: all five
+    near stances, where the old post threw the ball straight back past the examiner and the flight's assist bent it
+    into its back; 0 of the 6 far ones (two blocked by its shield).
+  - Thrown from the star's mark, a plate throws the ball straight back to the mark (the plates face it), so a bank
+    needs an off-mark stance.
+  - Magic is needed: with none the ball returns at its first contact (LBA2's rule), so it never banks.
+  - `?bank1812=old`: the old round posts. Automated runtime only (SwiftShader).
 - **Choices where the plan was open** (all checked in code against the rooms' exits, entries and spawns):
   - Teb's foyer spot is (−7.75, −1.6) by the satchels, and Tabata's is (−6.8, 0.3) by the practice room's door. Both
     are indoor selves of the study hall's `sc_in2` and `tabata`, borrowed while the original is in another room.
