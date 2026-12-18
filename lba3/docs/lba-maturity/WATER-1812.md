@@ -1,0 +1,86 @@
+# WATER-1812 · the same water everywhere (`?water1812=old`)
+
+The owner, 18.12, a photo of a fountain: "the water in the fountain doesn't look like the water in Citadel", "make
+sure the water is fixed in the whole game", and "the water is also in chapter 3". Citadel's water is the sea of
+`src/engine/water260.js`; its still-basin version is `src/game/oldwater.js` (the sewers hall, the Desert oasis, the
+garden pond). WATER-1812 puts every other still water surface of the game on that same shader.
+
+`?water1812=old` gives exactly the old look: nothing here is built or read then (the old meshes, materials and
+geometry as they were; the shader source of the pond, sewers and oasis unchanged). No flag, no save field; no
+collider, no water level, no swim rule, no character changed.
+
+## How
+
+- `oldwater.js` `basinWater(c, r, y)` (8165cc231): a baked bowl at a known world spot, one material each. Used where
+  one surface stands alone at a known place (Zeelich's plaza fountain).
+- `oldwater.js` `stillWater(kind)` (new): the same shader with a flat-depth path chosen by a uniform (`uFlat`, no
+  define: the same program as the pond's). The surface's geometry carries how far each point is from its rim
+  (`stillDisc`, `stillRect`: uv in metres-from-the-rim over the deepening and the pale band's widths), so the depth
+  and the pale band by the rim need no bake and no world position: one shared material per kind, at any height, in any
+  number of places, merged by the batches like any other material (a basin and its bowls one draw). The drift is set
+  from the clock in the material's own `onBeforeRender` (nothing to wire, nothing allocated).
+  Kinds: `fountain` (outdoors, clean, light from the sky's haze as the pond), `dark` (outdoors, a well's or a trough's
+  shaded water), `room` (indoors, a fixed light as the sewers), `roomDark` (indoors, a sump's or a cistern's).
+- Kit pieces built in Blender (`kitpack.js` `piece()`): with the switch on, the water triangles of the pieces listed
+  in `KIT_WATER` (`oldwater.js`) are dropped from their slot's index (picked by height, radius from the water spot and
+  an up normal; the vertex arrays kept) and a `stillDisc`/`stillRect` laid at the same spot. Every placement of those
+  pieces is covered (`piece()` is the only path that builds them; `geometry()` is used by no caller for these).
+
+## Inventory
+
+Status: **new** (on `stillWater`/`basinWater`), **left** (not a still water surface, or other reason given),
+**open** (not done in this pass, reason given).
+
+| # | Place (chapter) | Piece · file | Old look | New look | Status |
+|---|---|---|---|---|---|
+| 1 | Zeelich plaza (3, 9) | fountain basin + bowl · `zeelich.js` buildZeelichSteps | painted sea texture `tm('sea')`, white streaks, scrolled | `basinWater` (8165cc231) | new (8165cc231) |
+| 2 | Zeelich, Cistern Rise (3) | standpipe trough · `zlift.js` (TAP) | dark slate slab `paint('#2f3a44')` | `stillWater('dark')` rect | new |
+| 3 | Otringal plaza (isles) | fountain basin + two bowls · `props-esmer.js` fountain() | flat pale disc `pm('#bfeef6')` emissive | `stillWater('fountain')` discs (one draw) | new |
+| 4 | isles (cloud catcher) | cistern tank · `props-esmer.js` cloudCatcher() | flat pale disc `pm('#bfeef6')` | `stillWater('fountain')` disc | new |
+| 4a | Otringal, Imperial Hotel lobby (isles) | fountain basin · `rooms161i.js` | see-through glass disc `MAT.glass('#3a8ab0')` over tiles | `stillWater('room')` disc over the tiles' colour | new |
+| 4b | Otringal, Imperial Hotel lobby (isles) | the pool · `rooms161i.js` | see-through glass plane over tiles | `stillWater('room')` rect | new |
+| 4c | Knartas harbour (isles) | `zislands.js` harbour plane / WATER-265 | painted harbour texture, Citadel's sea shader on High/Medium | unchanged: the sea's family, not a basin | left |
+| 4d | Zeelich spaceport lift shaft | `zeelich.js` bore | glowing energy disc | left: not water | left |
+| 5 | Principal Island harbour square | kit126 `fountain` (basin y 0.40, bowl y 1.19) · `principal68s2.js` place('fountain') | vertex-coloured flat triangles in the `stone` slot (#3e697a, #365b69) | triangles cut, `stillWater('fountain')` discs | new |
+| 6 | Principal Island, lawn by the tavern | kit146 `greenFountain` (basin y 0.46, bowl y 1.19) · `principal68s7.js` | vertex-coloured flat triangles (#437681, #31575f) | cut, `stillWater('fountain')` | new |
+| 7 | Principal Island, farm | kit146 `drinkingWell` (y 0.20) · `principal68s7.js` | vertex-coloured triangles (#2e5a66) | cut, `stillWater('dark')` | new |
+| 8 | wherever placed | kit126 `tapHot` (y 0.14, at z 0.3) | vertex-coloured triangles (#315461) | cut, `stillWater('dark')` | new |
+| 9 | Principal Island (stage 7 pieces) | props130 `trough` (y 0.88, `wood` slot, 3.06 × 0.66) | two dark triangles (#1c3944) | cut, `stillWater('dark')` rect | new |
+| 10 | Principal Island, mill | mill trough · `principal68s7.js` box(C('#5fa8b8')) | flat teal box | open: a coloured box inside a merged batch; the surface is 4 cm thick | open |
+| 11 | Citadel town well (1, 2) | props138 `wellWater` disc · `town.js` well() (+ the old lathe well) | flat dark `#1a3a4a`, wet/dry swapped by story | `stillWater('dark')` when wet; dry as before | new |
+| 12 | Principal Island well | props138 `wellWater` · `principal68s3.js` | same disc, own material | `stillWater('dark')` | new |
+| 13 | Citadel lane pump trough (1, 2) | `townlife.js` trough water | flat `#7ab8e0` see-through plane, shown when it runs | `stillWater('fountain')` rect, shown the same | new |
+| 14 | Citadel garden pond | `townlife.js` | OLD-WATER `pondWater` | unchanged (already this water) | left |
+| 15 | Citadel sewers hall | `sewers.js`, `rooms161j.js` | OLD-WATER `sewersWaterMat` | unchanged | left |
+| 16 | Desert oasis | `desert.js` | OLD-WATER `oasisWater` | unchanged | left |
+| 17 | Desert Kesh fountain + trough (4 on) | `desertpolish1.js` | flat `#5ab8c8` disc and plane, emissive; shared with the vertical spill | basin and trough on `stillWater('fountain')`; the spill (falling) kept | new |
+| 18 | Desert barrels | `desertdress.js` barrel() water top | `#4a95b4` disc in a batch | `stillWater('dark')` disc | new |
+| 19 | Hacienda women's bath (4 on) | `rooms161.js` pool + bucket | see-through glass plane over tiles | `stillWater('room')` rect over the tile colour | new |
+| 19a | Hacienda courtyard | the Kesh line's tiled gutter · `rooms161.js` | see-through glass strip | left: a running film in a gutter | left |
+| 19b | Temple of Bu | the sea model on the table · `temple163.js` | `#3a7a9a` disc | left: a model of the sea, not water | left |
+| 20 | Hacienda courtyard fountain | `rooms161.js` | dry by story (sand) | nothing to change | left |
+| 21 | Twinsen's house, toy boat basin | `interiors.js` toyBoat water | see-through `#a8d4f0`, its level animated by the story | open: see-through over a draining basin, level/opacity written each frame | open |
+| 22 | pump room sump | `pumproom.js` sumpWater | `#5f93ad` see-through under a grate | `stillWater('roomDark')` rect | new |
+| 23 | the lane's grate | `lanegate.js` sheet | see-through `#4a7f9c` with polygon offset, a film on a grate | left: a film on a floor, not a basin | left |
+| 24 | Fort cistern (evacuation) | `story/evacuation.js` cisternWater | flat `#3c7c9a` cylinder top, rises in three strokes | `stillWater('dark')` disc (the rise kept: position only) | new |
+| 25 | Chapter-2 valve basin | `story/kit2.js` water | see-through `#7ab8e0` disc, shown when filled | `stillWater('fountain')` disc | new |
+| 26 | Wave-5 well basin | `wave5world.js` | see-through `#7ab8d8` disc | `stillWater('fountain')` disc | new |
+| 27 | Underground pool (c3) | `underground.js` pool | painted canvas `waterTex` emissive, see-through, lit from below by the shaft | left: a glowing pool lit by its light shaft (story light), not open water | left |
+| 28 | Tralu's cave | `tralucave.js` | emissive see-through `#8ccfd8` | left: a glowing cave pool (its light) | left |
+| 29 | Hamalayi vent meltwater | `hamalayi-finish.js` | `#86c4e8` ring on the ice | left: a melt film on ice, shaped to the ground | left |
+| 30 | Hamalayi river | `hamariver.js`, `hamalayi-finish.js` | the gorge river's shader (the family of this water) | unchanged | left |
+| 31 | Citadel sea, Ballastra sea, Water Gardens' channels | `water260.js`, `ballastra/sea.js` | the sea itself | unchanged | left |
+| 32 | flow meter sight tube | `island.js` waterTex | a vertical glass tube, opacity animated | left: a gauge, not a surface | left |
+| 33 | falling water, streams, pours, spills, bells | `zeelich.js`, `props-esmer.js`, `zlift.js`, `townlife.js`, `desertpolish1.js` | see-through tubes and bells | left: falling water, not a still surface | left |
+| 34 | puddles | `story/depth.js`, `story/hometap.js` | see-through films on a floor | left: a film on a floor | left |
+| 35 | nectar puddle | `zeelife.js` | amber | left: not water | left |
+| 36 | drinking fountains | `props.js` drinkingFountain() | a stone bowl, no water surface | nothing to change | left |
+| 37 | Otringal pump house basin | `keyrooms.js` kc_pump | labelled pipe art, no water surface | nothing to change | left |
+
+Rows are checked against a runtime scan of every area (meshes with a blue or water-named material lying flat;
+automated runtime only) where it could see them: water inside vertex colours of merged kits is found only by the kit
+scan of `assets/poly/*.json` (up-facing blue triangles; pieces listed above, the rest are trims and cloth).
+
+## Results
+
+See the end of this file once the pass is done (tests, draw calls and programs, pictures).
