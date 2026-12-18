@@ -147,6 +147,43 @@ r = await ev(() => LB.early());
 check('a ball outside its cool-down glances off: hp unchanged', r.alive && r.last.hit?.open <= 0 && r.last.hit.res === 'blocked' && r.last.hp === r.last.hp0, r);
 r = await ev(() => LB.duel(1));
 check('a ball in its cool-down after a shot lands (one hit each cool-down)', r.hits === 1 && r.alive && r.log.every((q) => q.hp === q.hp0 - 1), r);
+// fair at the doorways: from the mains room it fires at him in the corridor only where his ball could come back along
+// the same line (a door frame shields both ways). The pairs where the bolt's thin line is clear but a ball's is not:
+// pinned there, it never winds up, and his ball from that spot does not reach it; on a clean line it does wind up
+r = await ev(() => {
+  const L = game.story.l165b, e = L.drone, h = game.hero, PH = game.physics, thin = Object.getPrototypeOf(Object.getPrototypeOf(e)).clearShot;
+  const put = (a, px, pz) => { const w = L.W(px, pz); a.pos.x = w.x; a.pos.z = w.z; };
+  const look = () => PH.lineOfSight(e.pos.x, e.pos.y + e.hover, e.pos.z, h.pos.x, h.pos.y + 1.2, h.pos.z) && thin.call(e, h);
+  const shielded = [], clean = [], hpWas = e.hp;
+  for (let dx = 5.0; dx <= 8.6; dx += 0.4) for (let dz = 2.0; dz <= 8.8; dz += 0.4) for (let hx = 10.0; hx <= 16.0; hx += 0.6) for (const hz of [7.0, 7.5, 8.0, 8.6]) {
+    put(e, dx, dz); put(h, hx, hz);
+    if (Math.hypot(e.pos.x - h.pos.x, e.pos.z - h.pos.z) > 7.5 || !look()) continue;
+    (e.clearShot(h) ? clean : shielded).push([dx, dz, hx, hz].map((v) => +v.toFixed(1)));
+  }
+  // pinned at a pair, chasing and cool: does it wind up within 2 s?
+  const wind = (q) => { let n = 0; e.state = 'chase'; e.stateT = 0; e.coolT = 0; e.hurtT = 0;
+    for (let i = 0; i < 60; i++) { put(e, q[0], q[1]); put(h, q[2], q[3]); h.hp = h.maxHp; game.step(1 / 30); if (e.state === 'windup') n++; }
+    game.bolts.clear(); e.state = 'chase'; e.coolT = 0; return n; };
+  const pick = (a) => a[Math.floor(a.length / 2)];
+  const S = shielded.length ? pick(shielded) : null, C = clean.length ? pick(clean) : null;
+  const wS = shielded.slice(0, 12).map(wind).reduce((a, b) => a + b, 0), wC = C ? wind(C) : 0;
+  // his ball from a spot at it (the drone pinned, not firing): does it reach it? (struck: hit or glanced)
+  const throwAt = (q) => { const s0 = e.struck; let got = 0; e.struck = function (p) { got++; return s0.call(this, p); };
+    put(e, q[0], q[1]); put(h, q[2], q[3]); e.state = 'chase'; e.coolT = 5; e.openT = 0; game.ball.reset?.(); P.face(e.pos.x, e.pos.z); P.tap('KeyF', 0.05);
+    for (let i = 0; i < 48; i++) { put(e, q[0], q[1]); e.coolT = 5; e.openT = 0; h.hp = h.maxHp; game.step(1 / 30); }   // (not cooling: a ball that gets there glances)
+    e.struck = s0; P.settle(); return got; };
+  const ball = S ? throwAt(S) : null;
+  // (the clean lines at the frame's very edge: a shielded pair's drone spot, his spot within 0.7 m of it; where it fires
+  //  from there, his ball gets there too)
+  const edge = clean.filter((c) => shielded.some((q) => q[0] === c[0] && q[1] === c[1] && Math.hypot(q[2] - c[2], q[3] - c[3]) < 0.7));
+  const pickN = (a, n) => Array.from({ length: Math.min(n, a.length) }, (_, i) => a[Math.floor((i + 0.5) * a.length / Math.min(n, a.length))]);
+  const edgeHits = pickN(edge, 6).map((q) => ({ q, got: throwAt(q) }));
+  const back = L.W(7.8, 7.6); h.pos.x = back.x; h.pos.z = back.z; put(e, 4.8, 5.2); game.bolts.clear(); e.coolT = 0; e.openT = 0; e.hp = hpWas; h.hp = h.maxHp;   // (the probe's throws counted for nothing)
+  return { shielded: shielded.length, clean: clean.length, edge: edge.length, S, C, wS, wC, ball, edgeHits, alive: e.alive };
+});
+check('fair at the doorways: where a door frame stops his ball, it never winds up at him; on a clean line it does', r.shielded > 0 && r.clean > 0 && r.wS === 0 && r.wC > 0 && r.alive, r);
+check('…and his ball from such a spot does not reach it either (the frame shields both ways)', r.ball === 0, r);
+check('…while on the clean lines at the frame\'s edge, where it may fire, his ball does reach it', r.edgeHits.length > 0 && r.edgeHits.every((q) => q.got > 0), r.edgeHits);
 r = await ev(() => { const L = game.story.l165b, e = L.drone, seen = []; for (const [px, pz] of [[16.0, 7.83], [14.8, 11.0], [10.0, 16.5], [14.0, 18.5]]) { LB.go(px, pz); for (let i = 0; i < 150; i++) { game.hero.hp = game.hero.maxHp; game.step(1 / 30); } P.settle(); seen.push(L.P(e.pos.x, e.pos.z).map((v) => +v.toFixed(1))); }
   const w = { ...window.WATCH }; const s0 = L.W(10.0, 22.5); e.pos.x = s0.x; e.pos.z = s0.z; game.step(1 / 30); const held = L.P(e.pos.x, e.pos.z)[1];   // (put past the middle: held at it)
   return { seen, w, held: +held.toFixed(2), alive: e.alive }; });

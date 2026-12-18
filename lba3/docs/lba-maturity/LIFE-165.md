@@ -644,8 +644,13 @@ Not used:
     up at him in Mira's hall. In the test it followed him into the corridor (to B2); it did not reach the hall itself.
     Put past the middle, it was held there.
   - A boss bar shows during the fight. `?life165b=old`: none.
-  - Not checked: whether the glass cases stop bolts. In the test, the drone fired from the mains room at Twinsen in the
-    corridor, while his ball from the same spot hit the door frame. The fight works from inside the mains room.
+  - Not checked: whether the glass cases stop bolts.
+  - **Fair at the doorways (18.12).** The game's `clearShot` asked only the bolt's thin line, so the drone fired from
+    the mains room at Twinsen in the corridor while his ball (0.14 m round) from the same spot struck the door frame.
+    `MeterDrone.clearShot` now also needs his ball's lane: from his hand (0.5 m out, 1.3 m up) to its hull, the ball's
+    radius clear of every solid. A frame that shields the drone shields him. The test scans the mains room × corridor
+    pairs: where only the thin line is clear, it never winds up and his ball does not reach it; on the clean lines at
+    the frame's edge it fires, and his ball reaches it.
 
 ### B4: the examiner (`schoolpractice`)
 - **Who, why now.** The surplus sentry with Hougo's pearl in it.

@@ -3,7 +3,8 @@
 //   - the claim: Gilbert's own refund claim (the Project's meter billed his hot well water as heat delivered); Mira
 //     won't stamp it without a reading. The district meter in her hall reads normal ("Figures don't lie.");
 //   - B3, the meter drone: a Project warden drone left to read the mains, in the mains room. The game's own Drone (its
-//     aim line, its shot, clearShot), hp 3. Its weak point is the cool-down after each shot: a ball or a blow lands
+//     aim line, its shot, clearShot), hp 3. It fires only where his ball could come back along the same line (a door
+//     frame shields both ways). Its weak point is the cool-down after each shot: a ball or a blow lands
 //     then (one per cool-down), and glances off at any other time. Leashed to the mains room, the corridor and the
 //     museum hall's north half (OFFICE161 A, B1, B2, C's north half); it does not see Twinsen outside them, so Mira's
 //     hall, the reception, the street door and Gilbert's counter stay out of the fight. No door shuts. A lost fight
@@ -39,6 +40,7 @@ const HOME = [4.8, 5.2], PATROL = [[3.2, 4.2], [6.2, 4.2], [6.2, 6.4], [3.2, 6.4
 const DRUM_AT = [4.4, 6.0];               // (the drum on a later visit: by the mains, on the floor)
 const METER = [26.2, 27.6];               // (the district meter's plinth in Mira's hall)
 const DESK = [21.6 + 0.55, 30.3 + 0.2];   // (Mira's desk: EXHIBIT A)
+const BALL_R = 0.14;                      // (his ball's radius: actors.js)
 
 // the meter drone: the game's warden drone, hit only in the cool-down after a shot (one hit each), three hits
 class MeterDrone extends Drone {
@@ -51,6 +53,21 @@ class MeterDrone extends Drone {
     else this.openT = Math.max(0, this.openT - dt);
     // (its tell: it vents while it cools, the moment to hit it)
     if (this.openT > 0 && Math.random() < dt * 16) this.game.particles.burst(this.pos.x, this.pos.y + this.hover + 0.35, this.pos.z, '#eef2f4', 1, 1.4);
+  }
+  // (fair at the doorways: the game's clearShot asks only its bolt's thin line, so from the mains room it shot him in
+  //  the corridor while his ball, 0.14 m round, from the same spot struck the door frame. It fires now only where his
+  //  ball could come back along the same line: a frame that shields the drone shields him too)
+  clearShot(hero) { return super.clearShot(hero) && this.lane(hero); }
+  lane(hero) {
+    const P = this.game.physics, ax = hero.pos.x, ay = hero.pos.y + 1.3, az = hero.pos.z, bx = this.pos.x, by = this.pos.y + this.hover, bz = this.pos.z;
+    const d = Math.hypot(bx - ax, bz - az), a = 0.5, b = d - (this.hitR || 0.75);   // (from his hand, 0.5 m out, to its hull)
+    if (b <= a) return true;
+    const n = Math.ceil((b - a) / 0.1);
+    for (let i = 0; i <= n; i++) {
+      const t = (a + (b - a) * (i / n)) / d;
+      if (P.solidAt(ax + (bx - ax) * t, az + (bz - az) * t, ay + (by - ay) * t, BALL_R)) return false;
+    }
+    return true;
   }
   ballHit(ball, p) { return this.struck(p); }
   melee() { return this.struck(this.game.hero.pos); }
