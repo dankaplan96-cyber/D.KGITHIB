@@ -66,6 +66,7 @@ import { CitadelStands } from './stands.js';
 import { IsleHomes } from './ihomes.js';
 import { Life165 } from './life165.js';   // (LIFE-165 phase A: people and one thing to do in the enlarged rooms; ?life165=old: none)
 import { Life165B } from './life165b.js';   // (LIFE-165 phase B: the Water Office's Refund Form and the meter drone, chapters 4–7; ?life165b=old: none)
+import { Life165C } from './life165c.js';   // (LIFE-165 phase B: the School chain and mini-boss B4, chained onto phase A's hooks; ?life165c=old: none)
 import { HamalayiLife } from './hamlife.js';
 import { UndergroundLife } from './deeplife.js';
 import { IslesLife } from './isleslife.js';
@@ -182,6 +183,7 @@ export class Story {
     this.stands = new CitadelStands(this);   // CITADEL-STANDS: the spaceport's kiosk clerk, Citadel's boards, stands, fountains, carts, sheds (stands.js)
     this.l165b = new Life165B(this);   // (LIFE-165 phase B: the Water Office's quest and its mini-boss, life165b.js)
     this.l165 = new Life165(this);   // LIFE-165: the enlarged rooms' people, their one thing to do, the island homes' small meanings (life165.js)
+    this.l165c = new Life165C(this);   // LIFE-165 phase B: the School's chain "The New Examiner" and B4 (life165c.js; it hooks itself onto this.l165)
     this.ihomes = new IsleHomes(this);   // ISLE-HOMES: the houses of Zeelich's islands and of Kesh inside, and their keepers (ihomes.js)
     this.ulife = new UndergroundLife(this);   // UNDER-BAR: the underground's things answer by phase; the shield crew after the ending (deeplife.js)
     this.hlife = new HamalayiLife(this);   // HAMALAYI-LIFE: the monastery's hall, Lhar's houses and their people by the story's phase (hamlife.js)
