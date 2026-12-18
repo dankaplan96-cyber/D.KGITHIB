@@ -34,9 +34,14 @@ import * as THREE from 'three';
 import { crystalMats, gemGeo } from './crystallook.js';
 import { Terrain, ROCK_EDGE } from '../engine/terrain.js';
 import { EDGES168 as EDGES168_ALL, blurGrid, seaDeep } from './edges168.js';   // (EDGES-168: the original's coast smoothed, the open sea's bed toward the patch's edge; ?edges168=old)
-// (v244: Desert Island's smoothed coast held back until its stuck point at (30.5, -92.8) is fixed, tests/desert-polish3.mjs 2f;
-//  ?edges168desert=new turns it on here; the other islands keep theirs)
-const EDGES168 = EDGES168_ALL && typeof location !== 'undefined' && /[?&]edges168desert=new\b/.test(location.search);
+// (v244 held Desert Island's smoothed coast back for a stuck point at (30.5, -92.8), tests/desert-polish3.mjs 2f.
+//  EDGES-168b: on again by default; ?edges168desert=old turns it off here alone, ?edges168=old everywhere)
+const EDGES168 = EDGES168_ALL && (typeof location === 'undefined' || !/[?&]edges168desert=old\b/.test(location.search));
+// (EDGES-168b: the smoothed coast leaves no step he cannot walk up where the original had none, groundGrid; ?edges168b=old
+//  as before)
+const E168B = EDGES168 && (typeof location === 'undefined' || !/[?&]edges168b=old\b/.test(location.search));
+let beachCut = 0, bankLift = 0;   // (EDGES-168b: how far the last heightFn call's smoothed beach lowered its point and its
+//  smoothed low banks raised it; groundGrid reads them)
 import { quietRock } from './quietrock.js';
 import { textures, cloneTex, stepMat } from '../engine/textures.js';
 import { rng, smoothstep, distToSegment } from '../engine/math.js';
@@ -361,6 +366,7 @@ function heightFn(x, z) {
   // everywhere else the ground is the original island's (WORLD-80 step 3): its terraces, its ridge, its low plain and
   // its beaches as its numbers have them; our places blend into it over RELIEF_GAP m
   let h = kw >= 1 ? ours : kw <= 0 ? origGround(x, z) : origGround(x, z) * (1 - kw) + ours * kw;
+  const lift = E168B && kw < 1 ? Math.max(0, origHE(x, z) - origH(x, z)) * (1 - Math.max(0, kw)) : 0;   // (EDGES-168b: what the smoothed low banks added here)
   const dg = digHeight(x, z);
   if (dg != null) h = Math.min(h, dg);
   // the School's water channel at the mask's foot (desertold.js)
@@ -384,12 +390,15 @@ function heightFn(x, z) {
   // the sea: beyond the shore (the original's, or one of our places') the ground drops under the water at once and
   // the sea bed falls away, faster off a high shore
   const kn = keepNear(x, z), sl = 0.45 + 0.6 * smoothstep(6, 0, kn) + smoothstep(0, 8, kn) * 0.2 * Math.max(0, origH(x, z) - 2);
+  let cut = 0;
   if (EDGES168 && cd > 0 && cd < 4) {   // (EDGES-168: a stair's notch the smooth coast fills: low sand, the beach's own;
     //  and a low beach runs down into the water over its last metres, so the waterline is the smooth coast's, not the
     //  1 m grid's teeth along a sudden drop; high banks keep theirs)
+    const h0 = h;
     if (h < 0.3 && coastDist(x, z) < 0.5) h = Math.max(h, 0.05 + 0.25 * smoothstep(0, 2.5, cd));
     const w = (gridE(ES, x, z) || 0) * (1 - smoothstep(1.0, 2.0, h));
     if (w > 0) h += (Math.min(h, -0.4 + 0.45 * cd) - h) * w;
+    cut = Math.max(0, h0 - h);
   }
   let out = cd < 0 ? Math.max(-3.2, Math.min(h, -0.4 + sl * cd)) : h;
   out = seaDeep(x, z, out, cd, SIZE / 2);   // (EDGES-168: the open sea deepens to the patch's edge)
@@ -403,7 +412,9 @@ function heightFn(x, z) {
   const fin = out < floor ? out + (floor - out) * w : out;
   const fin2 = BU70 ? bu70Ground(x, z, fin) : fin;   // (BU-70: the pad's rise, the sand before the hall's front)
   const fin3 = E202 ? esmerGround(x, z, fin2) : fin2;   // (ESMERBASE-202: the climb, the pad's top; inside groundGrid's walk-back flood)
-  return p170Ground(x, z, fin3, heightFn);   // (PARK-170: the swept ramp up to Temple-Park's front, park170.js; ?park170=old as before)
+  const fin4 = p170Ground(x, z, fin3, heightFn);   // (PARK-170: the swept ramp up to Temple-Park's front, park170.js; ?park170=old as before)
+  beachCut = cut; bankLift = lift;   // (EDGES-168b: after p170Ground, whose own heightFn calls would set them for their points)
+  return fin4;
 }
 
 const C = (h) => new THREE.Color(h);
@@ -520,8 +531,30 @@ function splatFn(x, z, h, slope, w) {
 // into a ramp from its rim until none is left.
 function groundGrid() {
   const n = SEGS + 1, step = SIZE / SEGS, x0 = -SIZE / 2, h = new Float32Array(n * n);
-  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) h[j * n + i] = heightFn(x0 + i * step, x0 + j * step);
+  const cut = E168B ? new Float32Array(n * n) : null, lift = E168B ? new Float32Array(n * n) : null;
+  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { h[j * n + i] = heightFn(x0 + i * step, x0 + j * step); if (cut) { cut[j * n + i] = beachCut; lift[j * n + i] = bankLift; } }
   const climb = step * 0.95, SEA = -0.35;
+  // EDGES-168b: the smoothed coast's own steps. The smoothed beach (heightFn's cd < 4 block) lowers low sand toward the
+  // water and the smoothed low banks (origHE) pull a beach point up toward a bank beside it; either could leave two
+  // neighbours a step apart he cannot walk up (MAX_SLOPE) where the original had none, and a shore strip so cut off was
+  // then raised by the walk-back flood below into a ramp ending in a cliff over the water. Each such step is closed
+  // from what the smoothing did there and no further: the lower point gets back what the beach took, else the higher
+  // gives back what the banks added, until the step is walkable (never past the point's own unsmoothed height)
+  if (cut) {
+    const lim = climb * 0.9, nb = [1, -1, n, -n];
+    for (let pass = 0, moved = 1; pass < 8 && moved; pass++) {
+      moved = 0;
+      for (let j = 1; j < n - 1; j++) for (let i = 1; i < n - 1; i++) {
+        const k = j * n + i; if (h[k] < SEA) continue;
+        for (const d of nb) {
+          const a = k + d; if (h[a] < SEA || h[a] - h[k] <= climb) continue;   // (k the lower of the two)
+          const need = h[a] - h[k] - lim;
+          const up = Math.min(cut[k], need); if (up > 0.005) { h[k] += up; cut[k] -= up; moved++; }
+          const dn = Math.min(lift[a], h[a] - h[k] - lim); if (dn > 0.005) { h[a] -= dn; lift[a] -= dn; moved++; }
+        }
+      }
+    }
+  }
   // a sliver of wet sand at the foot of a sea cliff (one point wide) goes under the water: the cliff stands in the sea
   for (let j = 1; j < n - 1; j++) for (let i = 1; i < n - 1; i++) {
     const k = j * n + i, v = h[k];

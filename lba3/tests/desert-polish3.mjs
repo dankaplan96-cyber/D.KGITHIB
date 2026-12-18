@@ -81,9 +81,14 @@ check('2d the original\'s rock masses (6.8 m and up, away from our places and tr
 check('2e loose rocks on open sand dropped and the shrubs gathered into patches (both thinned, neither gone)', s2.clean && s2.clean.looseKept < s2.clean.looseDrawn && s2.clean.looseKept > 0 && s2.clean.shrubsOut > 0 && s2.clean.shrubsKept > 100, s2.clean);
 // walked: across the biggest filled pool's place, and over the north plain
 const big = filled.slice().sort((a, b) => b[2] - a[2])[0] || [3, -103];
+// (EDGES-168b: each leg's end on the dunes round the pool, not up the original's rock: a point over 2 m is drawn back
+//  toward the pool's first point a tenth at a time. With the Desert's smoothed coast the largest pool is (19, -92), and
+//  its +12/-2 point (31, -94) stood 6.8 m up the rock mass east of it, steeper than he walks, smoothed or not)
 const w2 = await ev((big) => { const out = [];
-  dp.place(big[0], big[1] + 10, Math.PI); out.push(dp.go(big[0], big[1] - 9));
-  out.push(dp.go(big[0] + 12, big[1] - 2)); out.push(dp.go(big[0] - 10, big[1] + 6));
+  const low = (x, z) => { for (let s = 0; s < 30 && game.physics.groundAt(3400 + x, z, 40) > 2; s++) { x += (big[0] - x) * 0.1; z += (big[1] - z) * 0.1; } return [+x.toFixed(2), +z.toFixed(2)]; };
+  const go = ([x, z]) => dp.go(x, z);
+  dp.place(big[0], big[1] + 10, Math.PI); out.push(go(low(big[0], big[1] - 9)));
+  out.push(go(low(big[0] + 12, big[1] - 2))); out.push(go(low(big[0] - 10, big[1] + 6)));
   return { out, stuck: window.__dp3.stuck.slice() }; }, big);
 check('2f walked across where the largest pool stood and round it: arrived each time, on the ground', w2.out.every((q) => q.r === 'arrived' && q.at[1] > -0.1), w2);
 
