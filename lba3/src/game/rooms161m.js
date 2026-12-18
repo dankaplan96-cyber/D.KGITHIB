@@ -35,11 +35,57 @@ import * as THREE from 'three';
 import { Kit, MAT, M, rbox, plane, cyl, sphere, torus, canvasTex } from './props.js';
 import { RoomBuilder } from './interiors.js';
 import { ROOMS161 } from './rooms161.js';
+import { L165G_ON } from './life165g.js';
 import { rockFace, rk, fbm, vn2, hash2, capM, caveRock, caveFloor } from './tralucave.js';
 import { rockMat, floorTex } from './underground.js';
 import { smoothstep } from '../engine/math.js';
 
 const R_ = (x0, z0, x1, z1, y = 0) => ({ x0, z0, x1, z1, y });
+
+// LIFE-165 B6/B7 (the owner, 18.12: the monster room "a cacophony" of textures): each cave one stone family and one tone,
+// calm but not flat, as STONE-1412 did for Citadel. Its rock and its floor are the same stone (the floor the rock worn
+// smooth): the rock's texture soft bands of its own tone only (no violet band, few cracks), the floor broad soft patches
+// and grit, no outlined slabs. Our own textures, drawn once each. The same material settings as the old ones (vertex
+// colours, flat shading, the tile), so the same shader programs and the same draw calls; the monster room's statue is
+// cut from the same rock (one material fewer). `?life165g=old` (src/game/life165g.js): the stone as before.
+function calmStone(key, { rock, rockCol, floor, floorCol }) {
+  const lcg = (s) => () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296);
+  const shade = (hex, k, a) => { const c = new THREE.Color(hex).multiplyScalar(k); return `rgba(${Math.round(Math.min(1, c.r) * 255)},${Math.round(Math.min(1, c.g) * 255)},${Math.round(Math.min(1, c.b) * 255)},${a})`; };
+  const wrap = (t) => { t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; };
+  const rockTex = () => wrap(canvasTex(256, 256, (x, W, H) => {
+    const r = lcg(key.length * 31 + 7);
+    x.fillStyle = rock; x.fillRect(0, 0, W, H);
+    // soft bands of the same stone, a little lighter or darker, gently wavy (the rock's bedding)
+    for (let y = 0; y < H; y += 14 + r() * 20) {
+      x.fillStyle = r() < 0.5 ? shade(rock, 1.16, 0.2) : shade(rock, 0.8, 0.2); x.beginPath(); x.moveTo(0, y);
+      for (let xx = 0; xx <= W; xx += 16) x.lineTo(xx, y + Math.sin(xx * 0.045 + y) * 2.5);
+      const h = 4 + r() * 9; for (let xx = W; xx >= 0; xx -= 16) x.lineTo(xx, y + h + Math.sin(xx * 0.045 + y) * 2.5);
+      x.fill();
+    }
+    for (let i = 0; i < 9; i++) { const px = r() * W, py = r() * H; x.strokeStyle = shade(rock, 0.45, 0.28); x.lineWidth = 1; x.beginPath(); x.moveTo(px, py); let cx = px, cy = py; for (let j = 0; j < 4; j++) { cx += (r() - 0.5) * 18; cy += r() * 12; x.lineTo(cx, cy); } x.stroke(); }
+    for (let i = 0; i < 500; i++) { x.fillStyle = r() < 0.5 ? shade(rock, 1.35, 0.14) : shade(rock, 0.55, 0.16); x.fillRect(r() * W, r() * H, 1.5, 1.5); }
+  }));
+  const floorTex = () => wrap(canvasTex(512, 512, (x, W, H) => {
+    const r = lcg(key.length * 13 + 5);
+    x.fillStyle = floor; x.fillRect(0, 0, W, H);
+    // the floor worn smooth: broad soft patches, lighter and darker, never a dark blot
+    for (let i = 0; i < 46; i++) {
+      const px = r() * W, py = r() * H, rr = 40 + r() * 90, g = x.createRadialGradient(px, py, 0, px, py, rr);
+      g.addColorStop(0, r() < 0.5 ? shade(floor, 0.8, 0.22) : shade(floor, 1.18, 0.18)); g.addColorStop(1, shade(floor, 1, 0));
+      for (const ox of [-W, 0, W]) for (const oy of [-H, 0, H]) { x.save(); x.translate(ox, oy); x.fillStyle = g; x.fillRect(px - rr, py - rr, rr * 2, rr * 2); x.restore(); }
+    }
+    // a few faint hairline cracks, and grit
+    for (let i = 0; i < 10; i++) { const px = r() * W, py = r() * H; x.strokeStyle = shade(floor, 0.5, 0.22); x.lineWidth = 1.1; x.beginPath(); x.moveTo(px, py); let cx = px, cy = py; for (let j = 0; j < 5; j++) { cx += (r() - 0.5) * 30; cy += (r() - 0.5) * 30; x.lineTo(cx, cy); } x.stroke(); }
+    for (let i = 0; i < 2200; i++) { x.fillStyle = r() < 0.5 ? shade(floor, 1.4, 0.12) : shade(floor, 0.5, 0.14); const s = 1 + r() * 1.6; x.fillRect(r() * W, r() * H, s, s); }
+  }));
+  return {
+    rock: M('r161m_calmrock_' + key, () => { const m = new THREE.MeshStandardMaterial({ roughness: 0.93, metalness: 0, map: rockTex(), color: rockCol, vertexColors: true, flatShading: true }); m.userData.tile = 2.2; return m; }),
+    floor: M('r161m_calmfloor_' + key, () => { const m = new THREE.MeshStandardMaterial({ map: floorTex(), color: floorCol, vertexColors: true, flatShading: true, roughness: 0.93 }); m.userData.tile = 4.5; m.userData.rockSet = true; return m; }),
+  };
+}
+// the two caves' stones: the spider cave a cool grey limestone, the monster room a warm sandstone
+const STONE51 = { rock: '#8a837c', rockCol: '#c6beb4', floor: '#7d766f', floorCol: '#e8e4de' };
+const STONE184 = { rock: '#8f8474', rockCol: '#d2c6b2', floor: '#8a7b68', floorCol: '#efe8dc' };
 
 // ================================================================ the plans (plan metres: x east, z south)
 // S51 turned half round (REF-160's plan_51: x' = 16.5 − x, z' = 37.3 − z): E the entrance chamber (S51's upper room with its
@@ -86,6 +132,8 @@ const S184 = (() => {
 })();
 
 export const CAVE161M = { spidercave: S51, monsterroom: S184 };
+// (the caves' own grey web, for the weaver's lair: story/life165g.js)
+export const caveWebMat = () => webM();
 const L = (C, px, pz) => ({ x: +(px - C.OX).toFixed(3), z: +(pz - C.OZ).toFixed(3) });
 
 // a builder drawing in another frame of the same room (rooms161g.js's)
@@ -409,7 +457,7 @@ export function buildSpiderCave161(scene, physics) {
   const R = B0.room, B = framed(B0, -OX, -OZ, 'spidercave161');
   R.view = 12.5; R.follow = 0.65; R.music = 'cave';
   R.indoor = { sunDir: [0.42, 0.78, 0.46], sun: 0.5, hemi: 0.8 };
-  const look = { rock: caveRock(), floor: caveFloor() };
+  const look = L165G_ON ? calmStone('s51', STONE51) : { rock: caveRock(), floor: caveFloor() };
   const S = caveShell(B0, B, C, look), k = S.k, crock = look.rock;
   const wall = (kind, at) => S.walls.find((w) => w.kind === kind && Math.abs(w.at - at) < 0.01 && true);
   const wW = S.walls.filter((w) => w.kind === 'left' && w.at === 0.8)[0], wL = wall('left', 1.8), wN = S.walls.find((w) => w.kind === 'back' && w.at === 2.6 && w.s0 > 10);
@@ -690,12 +738,12 @@ export function buildMonsterRoom161(scene, physics) {
   const R = B0.room, B = framed(B0, -OX, -OZ, 'monsterroom161');
   R.view = 13; R.follow = 0.65; R.music = 'cave';
   R.indoor = { sunDir: [0.42, 0.78, 0.46], sun: 0.5, hemi: 0.8 };
-  const look = { rock: rockMat('#cabfae'), floor: M('r161m_floor184', () => { const m = new THREE.MeshStandardMaterial({ map: floorTex('#857664', 'rgba(60,42,26,0.4)', 'r161m184'), color: '#efe8dc', vertexColors: true, flatShading: true, roughness: 0.93 }); m.userData.tile = 4.5; m.userData.rockSet = true; return m; }) };
+  const look = L165G_ON ? calmStone('s184', STONE184) : { rock: rockMat('#cabfae'), floor: M('r161m_floor184', () => { const m = new THREE.MeshStandardMaterial({ map: floorTex('#857664', 'rgba(60,42,26,0.4)', 'r161m184'), color: '#efe8dc', vertexColors: true, flatShading: true, roughness: 0.93 }); m.userData.tile = 4.5; m.userData.rockSet = true; return m; }) };
   const S = caveShell(B0, B, C, look), k = S.k, crock = look.rock;
   const wallBy = (kind, at, s) => S.walls.find((w) => w.kind === kind && Math.abs(w.at - at) < 0.01 && s >= w.s0 && s <= w.s1);
 
   // ---- the statue in its niche: a crouched horned beast of stone on a plinth, its head broken off at its feet
-  { const st = rockMat('#d6ccbc'), x0 = 15.4, x1 = 19.0, z0 = 0.6, z1 = 2.4, cx = (x0 + x1) / 2, top = UP + 0.5;
+  { const st = L165G_ON ? crock : rockMat('#d6ccbc'), x0 = 15.4, x1 = 19.0, z0 = 0.6, z1 = 2.4, cx = (x0 + x1) / 2, top = UP + 0.5;
     S.box(x0, UP - 0.1, z0, x1, top, z1, crock); k.add(new THREE.BoxGeometry(x1 - x0 + 0.1, 0.08, z1 - z0 + 0.1), look.floor, cx, top - 0.02, (z0 + z1) / 2);
     B.col(cx, (z0 + z1) / 2, (x1 - x0) / 2, (z1 - z0) / 2 + 0.05, top + 2.6, { noStand: true });
     k.at(cx, top, 1.35, 0, () => {
@@ -749,7 +797,8 @@ export function buildMonsterRoom161(scene, physics) {
   // the cavern: bat-bones and droppings (LBA2's bats), a few bones at the rock's feet
   for (const [x, z, sd] of [[12.0, 20.0, 71], [28.4, 24.0, 73], [10.2, 28.6, 77]]) { bone(k, x, 0, z, sd, 0.34); bone(k, x + 0.25, 0, z + 0.3, sd * 2, 0.26); }
   // ---- the way in: sand blown down it in drifts along the walls, a coil of rope on an iron ring
-  const sandM = M('r161m_sand', () => { const m = new THREE.MeshStandardMaterial({ map: floorTex('#c2a67c', 'rgba(110,84,52,0.22)', 'r161msand'), color: '#bfae92', roughness: 1, flatShading: true }); m.userData.tile = 3; return m; });
+  // (the drifts: the floor's own worn stone texture under a sand tint, one family with it; ?life165g=old the old sand)
+  const sandM = L165G_ON ? M('r161m_calmsand', () => { const m = new THREE.MeshStandardMaterial({ map: look.floor.map, color: '#e9d6b0', roughness: 1, flatShading: true }); m.userData.tile = 3; return m; }) : M('r161m_sand', () => { const m = new THREE.MeshStandardMaterial({ map: floorTex('#c2a67c', 'rgba(110,84,52,0.22)', 'r161msand'), color: '#bfae92', roughness: 1, flatShading: true }); m.userData.tile = 3; return m; });
   for (const [x, z, sx, sz, h] of [[23.2, 35.0, 0.8, 2.2, 0.22], [26.8, 34.2, 0.7, 2.6, 0.2], [23.4, 31.6, 0.7, 1.6, 0.14], [25.0, 36.0, 1.6, 0.6, 0.12], [27.0, 30.9, 0.9, 1.2, 0.12]])
     k.add(new THREE.SphereGeometry(1, 14, 5, 0, Math.PI * 2, 0, Math.PI / 2), sandM, x, -0.03, z, hash2(x, z, 1) * 2, { sx, sy: h * 0.8, sz });
   { const p = S.wallPin(wS, 34.4, 1.2); k.add(torus(0.07, 0.014, 5, 10), MAT.iron(), p[0] + 0.05, p[1], p[2], Math.PI / 2);
