@@ -8095,3 +8095,27 @@ All three are based on ccr-c1c2c4b9-dep6ed and pushed. Each has its own switch a
   - the tipped cart must stay off the tour's line.
 - **Voices:** Odo's, Ilka's and Twinsen's new lines are not dubbed yet, as the order says. Odo's corner line `bu_od_sweep` is on `local/park-170`.
 - **Phase 2:** not started. It waits for your word.
+
+## 18.12 STAIR-1812
+- **The owner's photo:** Mosquibee's flight down from a HONEY cell, "the stairs' texture looks like a cacophony, very messy to the eye and ugly".
+- **Cause:** a door's flight (`zislands.js` doorStair) drew one bevelled brick per step and per MOSQCHEEK cheek block, each with the small `stone` texture at full repeat on its own local UVs. The result: a pile of tiny bricks whose courses never lined up, a saw-tooth cheek top, a stepped underside, and a dark brown that fought the pale cells.
+- **Fix (`?stair1812=old` gives today's look exactly):** a new module `src/game/stair1812.js`, plus a guarded hook in doorStair that skips the bricks and hands their pieces to the module. It draws each flight as one built stair:
+  - **Treads:** one plain dressed slab per tread, with a 3 cm nosing and a shadow line under it. The middle is worn lighter, the ends and the riser a little darker. Each slab gets its own patch of the map, with no joint across it.
+  - **Cheeks** (where MOSQCHEEK-1712 stands): a solid wall on each open side. Its straight coping follows the pitch through the nosings, 0.35 m up, so it is never under the cheek colliders' tops. The coping overhangs 3 cm on each side.
+  - **Underside:** one straight line from step to step, with no teeth over the drop.
+  - **Wear:** faces darken softly within 0.45 m of the ground.
+  - **Top and foot:** the top meets the landing at the sill as before, and the foot and the cheeks run into the ground.
+- **Material:** the island's own `concrete` (Mosquibee's paving) as the stairs' calm copy (`textures.js` stepMat). It is lifted by the material colour and vertex colours to the HONEY cells' sandstone; Knartas's ledge flight gets the quay's pale grey. UVs are set in metres, one repeat per 2.6 m, with joints kept off the treads, so TEX-1712 is not needed here.
+  - No new texture, no new pass. One material, merged into the island's batch.
+- **Unchanged:** colliders (the DOORSTAIR-1712 treads, the cheek blocks), tread heights, doors and the front.
+- **Flights covered** (the owner then widened it: no such textures anywhere in the game):
+  - doorStair: Mosquibee 37-38 and 32-26 (with cheeks), and Knartas's ledge flight `knartas--30--18` (no cheeks: plain stepped sides).
+  - The isles' `flights` builder (`zislands.js` ISLES-BAR): Otringal's 21-step flight down to the square (one dark brick per step, cheeks stepped every two steps), and Mosquibee's deck flight by the dome house. Both are now one stair with 0.3 m cheeks; the coping runs 0.6 m plus a riser over the nosing line, so it stays at or above the pair colliders' tops. Steps the ground covers are still skipped. Tread UVs stretch a little on Otringal's 3.2 m treads, so no map joint runs down the flight.
+  - Zeelich hub: the Cistern Rise stair by the water tank (`zlift.js`, 12 steps). Before, each step was a box plus a cap with the stone tile squeezed onto every face; now it is one stair in the same calm stone, with the caps' old outline (3 cm overhang, the top one running on over the head landing).
+  - Colours come from each island's bare stone (`BARE`: Otringal lavender-grey, Knartas grey; the Cistern Rise its own `#d6d2cc`); Mosquibee keeps the HONEY sandstone.
+  - No other flight comes from these helpers in the Zeelich hub. Ballastra's `stepsGeo` (`ballastra/look.js`) and Hamalayi's `bankSteps` are chapter 5+ areas and were not changed or pictured here.
+- **Pictures:** `captures/stair-1812/`, RTX 4060 D3D11, High, 1920x1080, fresh profile.
+  - `old-*` is `?stair1812=old`, `new-*` the default, `pair-*` the two side by side.
+  - Views per flight: `own` (near the owner's angle: up the flight from the terrace, rock behind), `side`, and `play` (Twinsen mid-flight, follow camera).
+  - Flights: `flight1`, `flight2`, `knartas`, `otringal`, `zeelich`, and `mosqdeck` (`play` only: the flight lies in a cleft between the rock and the house, and other cameras see only rock).
+- **Tests:** see the commit message.
