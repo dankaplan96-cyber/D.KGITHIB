@@ -8095,3 +8095,27 @@ All three are based on ccr-c1c2c4b9-dep6ed and pushed. Each has its own switch a
   - the tipped cart must stay off the tour's line.
 - **Voices:** Odo's, Ilka's and Twinsen's new lines are not dubbed yet, as the order says. Odo's corner line `bu_od_sweep` is on `local/park-170`.
 - **Phase 2:** not started. It waits for your word.
+
+## 18.12 EDGES-168b
+- **Branch:** `local/edges-168b`, from ccr-c1c2c4b9-dep6ed (86bb3bebd). Not pushed.
+- **Cause of the 2f stuck point:** no edge there. The ground at (30.5, -92.8) is the same with the smoothing on or off (the original's rock mass east of the pool, 6.8 m, steeper than MAX_SLOPE). The smoothing closes a narrow water link, so the 491-point pool at (3, -103) splits into 101 + 328 points. The test then picks (19, -92) as the largest pool, and its "+12, -2" leg ends at (31, -94), up that rock face. With the smoothing off, the same leg from the same start sticks at the same place.
+- **The edges the smoothing did make (found while looking):**
+  - The smoothed beach (desert.js `cd < 4` block) lowers sand at the foot of low banks.
+  - The smoothed low banks (`origHE`) pull beach points next to a bank up toward it.
+  - Together they left about 220 dry points with a step he cannot walk up, where the original had none.
+  - On the shore east of the ruins (x 28..44, z 71), they cut the beach off from the island's walk. groundGrid's walk-back flood then raised the beach and the slope behind it into a ramp ending in a 4 m wall over the water. The flood lifted 103 points with the smoothing off, and 186 with only the beach half of this fix.
+- **Fix (`?edges168b=old` gives the smoothing without it):**
+  - heightFn records how much the beach lowered each point and the banks raised it.
+  - groundGrid closes each unwalkable step from that change only: the lower point gets back what the beach took, else the higher point gives back what the banks added. Nothing goes past its unsmoothed height.
+  - The smoothing is unchanged everywhere else.
+  - After the fix, the flood lifts 3 points, and the shore east of the ruins is a beach again.
+  - The remaining steep points are mostly the original's own slopes that the old flood had ramped.
+- **Default:** the Desert's smoothed coast is ON again. `?edges168desert=old` turns it off on the Desert alone; `?edges168=old` still turns all of EDGES-168 off. DESFEET-1712 files untouched.
+- **Test change (please check):** `tests/desert-polish3.mjs` 2f draws each leg's end back toward the pool, a tenth at a time, while its ground is over 2 m. Unchanged pools keep their legs as before (with the smoothing off, all three ends are under 1 m).
+- **Picture:** `captures/edges-168b/shore-east-before-after.jpg` (RTX 4060, High, 1920x1080, fresh profile, fixture base-07-dig).
+- **Short tests (SERVE=1, smoothing on by default):**
+  - module-parse: PASS (727 files).
+  - desert-polish3: 25 passed, 0 failed, VERDICT PASS (2f PASS, "no stuck point" PASS).
+  - edges168: 13 passed, 0 failed, VERDICT PASS.
+  - ONLY=desert feet-on-surface: 2 passed, 0 failed, VERDICT PASS. It printed "walked 0 of 0 candidates" for the desert.
+- Frame time not measured.
