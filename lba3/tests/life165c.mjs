@@ -141,7 +141,7 @@ r = await ev(() => { const E = S.l165c.E, h = G.hero; h.hp = h.maxHp; E.state = 
   out.tell = +out.tell.toFixed(2); return out; });
 check('every third bash is wider, with a longer tell (over the 0.7 s)', r.wide === true && r.bashes === 3 && r.tell > 0.9, r);
 // PLAY-1812b: held at its ring's edge with him just out of reach, it no longer stands still: the wide bash from there, then open
-if (!/fight1812=old/.test(process.env.Q || '')) {
+if (!/fight1812=old/.test((process.env.QUERY || '') + (process.env.Q || ''))) {
   r = await ev(() => { const E = S.l165c.E, h = G.hero, c = E.mod.c; h.hp = h.maxHp; h.invuln = 99;
     E.pos.x = c.x - 4.55; E.pos.z = c.z - 1.0; E.state = 'chase'; E.stateT = 1; E.coolT = 0; E.stuckT = 0; const seen = new Set(); let wide = null;
     for (let k = 0; k < 240; k++) { h.pos.x = E.pos.x - 2.9; h.pos.z = E.pos.z; h.vel?.set?.(0, 0, 0); G.step(1 / 60); seen.add(E.state); if (E.state === 'windup' && wide == null) wide = E.wide; }

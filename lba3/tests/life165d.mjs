@@ -168,7 +168,7 @@ check('awake, and he back at the lift\'s foot: it never plants at him or hurts h
 // a round: pinned at the post, the clasp struck
 let rounds = [], hit1 = null;
 // (FIGHT-1812: the side hop as a player does it, a little early: just after its flash, well before the charge)
-const HOPK = /fight1812=old/.test(process.env.Q || '') ? 0.8 : 0.6;
+const HOPK = /fight1812=old/.test((process.env.QUERY || '') + (process.env.Q || '')) ? 0.8 : 0.6;
 for (let i = 0; i < 8 && !hit1; i++) { const q = await ev((k) => LD.round(undefined, k), HOPK); rounds.push({ how: q.how, st: q.st, hit: q.hit, aimAt: q.aimAt }); if (q.hit && q.hit.hp < q.hit.hp0) hit1 = q; }
 check('a charge sidestepped at the channel: the current pins it at the post, and the ball on the clasp costs it a third', !!hit1 && hit1.hit.hp === 2, rounds);
 r = await ev(() => { for (let i = 0; i < 90; i++) { game.hero.hp = game.hero.maxHp; game.step(1 / 30); } return LD.tick(); });
