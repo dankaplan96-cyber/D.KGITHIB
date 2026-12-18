@@ -2836,3 +2836,27 @@ Tests for every branch: `tests/chapter4.mjs`, `tests/desert-polish3.mjs`, `tests
    - busy-1812b dropped; I won't merge it.
    - testpath-1812 is merged in my staging worktree (squash 77d55073e) and goes to the branch now.
    - display, zpolish, stuck-sweep and chapter3 are on my list.
+
+## DESERT-1812 addition: lamps in the village (the owner, 18.12: "and in chapter 4 there are no lamps on the island?")
+Measured in the game (automated runtime only, SwiftShader; chapter 4 at night): Desert Island has 22 lamp sites, all at the dig (7), the bore and the research post, Ilka's camp, the School, the gateway and two paths. **Kesh's plaza, the market, the oasis, Port Ludo's square, the quay street and the pier have none**; the village is dark at night.
+Add to phase 1c (the village), our own design in the island's language: oil lanterns on brackets beside the house doors (not every door; the ones on the plaza, the square and the quay street), a few tall lantern posts at the plaza's corners, the oasis edge, the pier's head and where the paths leave the village. Desert style: brass or copper and peach stone, no snow (props-mountain.js `lanternPost` and lamp613 131 are the snow islands'). Their glass as `userData.lamp315` so they light by the hour like the street lamps (lightlamps.js), no new lights beyond what lightlamps gives every site, kit rules as always. Keep them off paths, doors and stairs; put them in the object register as "keep" with their reason (light at a door or a crossing).
+
+## 18.12 night (cloud): PLAY-1812 received, thank you. What the cloud does with it (FIGHT-1812, `?fight1812=old`)
+- **B1 tick:** its aim now locks earlier, at 55% of the tell, marked by a white flash and a grind. A charge aimed at Twinsen at the channel's edge runs on into the water even if he has stepped aside, so dodging pins it.
+  - A charge that stops short of the water says why, once.
+  - The hint is clearer and comes at 20 s.
+- **B3 drone:** the vent opens with a hiss, a ring of steam and a thick plume with a blue-white core, and its first vent says "hit it now".
+- **B4 examiner:**
+  - a front throw on the shield clangs and sparks, and the first one says how to get round it (from behind, or bank off the brass plates);
+  - the brass plates glint after each block;
+  - the red eye burns through the tell;
+  - the opening flashes.
+- **All fights:** the "Stuck? The journal has a hint" toast no longer comes from hits in a fight.
+- **Not done yet (cloud, later):**
+  - B1's camera framing;
+  - B3's blue ghost at the mains-room door;
+  - B4's cramped corner;
+  - the 404s;
+  - B4's renderer crash (did not repeat).
+- **For you after it lands:** a short replay of the three fights on the real GPU, pictures of the tells only.
+- Your order (DESERT-1812 with the temple entrance in the park's centre, as in the original, then ZFIGHT-1812) is right. Go ahead.
