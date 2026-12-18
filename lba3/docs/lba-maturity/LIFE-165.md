@@ -1,4 +1,4 @@
-# LIFE-165: life in the enlarged rooms (a plan; phase A built, and from phase B the Water Office's quest and B3, the Hacienda's quest and B1)
+# LIFE-165: life in the enlarged rooms (a plan; phase A built, and from phase B the Water Office's quest and B3, the Hacienda's quest and B1, the Temple of Bù's quest and B2)
 
 The owner (17.12): the rooms rebuilt at LBA2/LBA1 size (ORDER-161, branch `origin/local/order-161`, docs ROOMS-161 to
 ROOMS-161e) must not feel empty. His choice: **people + one thing to do**. In every enlarged room, 2–3 people whose lines
@@ -240,6 +240,42 @@ Payoff:
   - `_net`: "Box thirty-one's still warm. I tell visitors it's a hot-water bottle."
   - `_home`: "The warm stone is the most popular stop. It's the only stop."
 - Nothing feeds the main path. Ilka's carving reveal stays hers.
+
+### Built (18.12, phase B): "Box Thirty-One" and B2
+`src/game/story/life165e.js`, text `text/life165e.js` and `text/he/life165e.js`, test `tests/life165e.mjs`. On by
+default; `?life165=old` or `?life165e=old` turn it off (the switch `L165E` lives in `src/game/life165.js`). Like
+life165c it hooks itself onto phase A's instance; its talk rides on phase A's `giftFirst`, the head of the talk chain,
+so Vera and Odo hear it before BU-70 and TEMPLE-163 answer them. Flags only `l165_bu1`…`l165_bu4` and `l165_b_crawler`.
+Choices made where the plan was open:
+- **The cart and the brake are TEMPLE-163b's.** The quest reads `t163_bcStop` (the brake at the hoist's head) and
+  `t163_bcUp` (the service cart righted) and never sets them. Under `?temple163b=old` or `?temple163=old` there is no
+  lever or cart, so Vera does not tell of the box and her note has no P.S.
+- **The story.** Box 31 was on the service cart at the hoist's head when the floor shook. The rusted brake slipped, and
+  the cart ran down the shaft and tipped in the pit below. Vera: "...a box short and a cart short", then "down the staff
+  hoist... keep to the lamps" (l165_bu1).
+- **Step 2** is the brake pulled knowing of the box (l165_bu2), in either order. A line follows the hoist's own line:
+  - before the stair is open, the spec's "It went down. So will I, when the stair lets me.";
+  - after it, "...the cart must be in the pit below";
+  - if the cart was already righted and the winch brings it up, "the cart's up, but no box".
+- **Step 3: the box.** It lies under the tipped cart, on its south side (a core box of the racks' kind, "31" on its end).
+  It is seen once the cart is righted, and E takes it (l165_bu3, in the pocket as "Box 31"). Its prompt is 2 m from the
+  hoist's ride prompt. It can be taken before Vera has told of it ("somebody upstairs is a box short").
+- **Step 4.**
+  - Vera present (chapter 4, chapter 5 until the order): she logs it and pays 10 kashes (l165_bu4 = 1), and the box sits
+    on her table. The plan's "thirty-one metres down" became "a hundred and fifteen metres down": the core store's
+    chalk board shows box depths, and its last row (the one with the question mark) now reads BOX 31, 115 m (the
+    board's numbers are 16…31 under the switch, 12…27 without).
+  - She has gone: her note on the sorting table (BU-70's `bu_table`) gets a P.S. Before the box is found, it tells of
+    box 31 and the service cart, "ODO, IT'S YOURS. THE TIN IS FOR THE FINDER". This also starts the quest for a player
+    who never spoke to her. With the box, it goes on Odo's window and the tin pays 10 (l165_bu4 = 2). Once logged with
+    her, the plan's "BOX 31 STAYS. ODO, IT'S YOURS. KEEP IT COOL. IT WON'T."
+  - TEMPLE-163b's cup note ("gone down to the catacombs, back in an hour") stands at her spot, the ferry note at the
+    table's front. The two are read as her plan and her last errand. She is freed in the catacombs, goes up and is not
+    placed again, so both stay true.
+- **Odo.** From the order on, the box is on his ticket window. Every other talk (after TEMPLE-163's first talk, the
+  ticket line and phase 2's news of a way down) he has `_net` "hot-water bottle", `_home` "the only stop", and between
+  them "Vera says keep it cool. I keep it company."
+- **Not built.** Tobi at Odo's booth (needs the BU-70 owner's OK); the tour map's chalk and the brass bird are phase A's.
 
 ### `buhall`: the upper temple (55.5 × 55.5 m)
 1. Why go: BU-70's core store, Odo's booth, the stair down, the park door; chapters 4 to the end.
@@ -721,6 +757,26 @@ Not used:
   hatch and the steel doors are outside the leash.
 - **Reward.** `bu_ship`'s thing, the spanner under its nest, and Odo's new tour stop.
 - **Lost.** Retry at the steel doors; the crawler back on the pad. `?life165=old`: none.
+- **Built (18.12)**, `story/life165e.js`. Choices made where the plan was open:
+  - **The arena.** The pad's south half has about 1.5 m between the hull's collider and the drop, too little for a 3 m
+    slam ring. The crawler nests on the floor under the pad's south wall, at the bridge's foot (cells i 4.6–16.8,
+    j 28.3–39.4 hold its body). It sees him only on that floor and at its level (i 2–20, j 25.6–41.2, 1.6 m). The
+    steel doors (24.6, 35.5), the walkway (i 21–25) and the ramp to the hatch stay out of its reach. When he leaves its
+    floor for 1.5 s it walks back to the nest.
+  - **The spanner.** Phase A's spanner stood at cell (8.4, 7.4), inside the upper floor's wall, 6 m under the floor
+    (unreachable). It now lies where the hall draws its dropped spanner, cell (5.5, 27.5), under the nest. The hall's own
+    drawn copy is left out while LIFE-165 is on, so there is one spanner. It is offered from chapter 5 only once the
+    crawler is beaten (in chapter 4, before any crawler, it is free).
+  - **Numbers.** The game's Crawler, its rig at 2.6 (2.1 for the stock one), slam ring 3.2 m, tell 1.0 s (0.8 s after
+    the call), open 1.3 s, slam 2 damage. It wakes within 7.5 m. Only heavy blows count (poise 3 or more: a charged
+    ball, the lightning, the sword's finisher or heavy strike, the glove's punches). Anything else glances, with a
+    toast once a visit. Four heavy blows; at the second, two mites from under the pad and its crystals turn orange. A
+    hint after 30 s of fighting without a heavy blow names the charge key.
+  - **Light.** A soft glow sprite over its crest, brighter in its tell; no real light.
+  - **After.** l165_b_crawler. From chapter 6, Odo stands at the bridge's foot with a lamp (a glow, no light). He is an
+    indoor self (`l165_odo2`) of BU-70's Odo, who is hidden meanwhile. His lines: the plan's two, "I'm not going in. I'm
+    a guide, not a pilot." (also said when Twinsen comes back out of the craft's hatch), and the flower line once the
+    cactus has flowered.
 
 ### B3: the meter drone (`office`)
 - **Who, why now.** A Project warden drone fitted to read meters. Since the water came back hot (chapter 2) it reads
