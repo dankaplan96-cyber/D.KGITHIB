@@ -24,6 +24,7 @@ import * as THREE from 'three';
 import { stepMat } from '../engine/textures.js';
 import { MAT, M, TEX, CANV, rbox, plane, cyl, sphere, lathe, torus, canvasTex, rug, pottedPlant, bookcase, jar, counter, railing, table, chair, crate, luggageTrolley } from './props.js';
 import { RoomBuilder } from './interiors.js';
+import { BUSY1812B, B18B } from './busy1812b.js';   // (BUSY-1812b: the bar's floor in larger, softer checks)
 
 export const R161I = {
   otrhotel: { W: 35.6, D: 33.0, H: 7.0, UH: 0.9, door: { side: 'left', at: 10.4 } },
@@ -487,7 +488,8 @@ export function buildBar161(scene, physics, K) {
   R.view = 13; R.follow = 0.6; R.music = 'zeelich';
   const LX = -W / 2, RX = W / 2, BZ = -D / 2, FZ = D / 2, DOORZ = P.door.at;
   const WOOD = MAT.paint('#8a4a2a', 0.5), GREEN = MAT.flat('#1f6a52', 0.45, { emissive: '#06140f' }), cap = MAT.paint('#3a3e44', 0.5), dark = MAT.stone('slate', 1.5);
-  const floor = MAT.tiles('#c4c6c8', '#3a8a9a', '#5a5e64', true, 6);
+  // (BUSY-1812b: 0.7 m checks, the teal soft, the grout light; ?busy1812b=old the strong 0.33 m checker)
+  const F8 = B18B.otrFloor, floor = BUSY1812B ? M('b18b_otrfloor', () => { const m = new THREE.MeshStandardMaterial({ map: TEX.tiles(F8.a, F8.b, F8.grout, true, F8.n), roughness: 0.55 }); m.userData.tile = F8.tile; return m; }) : MAT.tiles('#c4c6c8', '#3a8a9a', '#5a5e64', true, 6);
   const sky = M('b161_sky', () => { const t2 = TEX.plaster('#5aa8dc'), m = new THREE.MeshStandardMaterial({ map: t2, color: '#9cd0f0', roughness: 0.85, emissive: '#ffffff', emissiveMap: t2, emissiveIntensity: 0.12 }); m.userData.tile = 2; return m; });
   const glass = MAT.glow('#e4f2f8', '#a8d4ec', 0.7);
   const WINS = [[-11.6, UH + 1.4], [-8.4, UH + 1.4], [1.6, 1.6], [5.4, 1.6]];
@@ -499,7 +501,9 @@ export function buildBar161(scene, physics, K) {
   // the band of clouds over the dado, the bar's name high on the back wall
   const cl = M('b161_cloud', () => new THREE.MeshStandardMaterial({ map: cloudTex(), transparent: true, alphaTest: 0.4, roughness: 0.9, emissive: '#ffffff', emissiveMap: cloudTex(), emissiveIntensity: 0.25 }));
   for (let x = LX + 1.0; x < RX - 0.9; x += 2.0) k.add(plane(2.0, 0.5), cl, x, 1.6 + 0.3, BZ + 0.02);
-  for (let z = BZ + 1.0; z < FZ; z += 2.0) if ([DOORZ, ...WINS.map((w) => w[0])].every((q) => Math.abs(Math.min(z, FZ - 1.0) - q) > 1.75)) k.add(plane(2.0, 0.5), cl, LX + 0.02, 1.6 + 0.3, Math.min(z, FZ - 1.0), Math.PI / 2);
+  // (BUSY-1812b: on the door wall the windows cut the band into lone 2 m pieces, white scalloped blobs between them: left
+  //  out; the back wall keeps its band whole. ?busy1812b=old: the pieces as before)
+  if (!BUSY1812B) for (let z = BZ + 1.0; z < FZ; z += 2.0) if ([DOORZ, ...WINS.map((w) => w[0])].every((q) => Math.abs(Math.min(z, FZ - 1.0) - q) > 1.75)) k.add(plane(2.0, 0.5), cl, LX + 0.02, 1.6 + 0.3, Math.min(z, FZ - 1.0), Math.PI / 2);
   k.add(plane(3.4, 1.07), MAT.map(K.sign(), 0.5, { transparent: true, emissive: '#f0b830', emissiveIntensity: 0.4 }), -3.4, H - 1.3, BZ + 0.03);
   // globe lamps on brass brackets along the walls
   const sconce = (x, z, ry) => k.at(x, 2.7, z, ry, () => { k.add(rbox(0.16, 0.3, 0.05, 0.02), MAT.brass(), 0, 0, 0.025); k.add(cyl(0.025, 0.025, 0.24, 6), MAT.brass(), 0, 0, 0.14, 0, { rx: Math.PI / 2 }); k.add(sphere(0.17, 14, 10), MAT.glow('#fff4e0', '#ffd890', 1.0), 0, 0.08, 0.3); });

@@ -8,6 +8,7 @@
 import { rng } from '../engine/math.js';
 import { tileTint } from '../engine/terrain.js';
 import { ctex } from './kit.js';
+import { BUSY1812B, B18B, calmGranite } from './busy1812b.js';   // (BUSY-1812b: the flat rock calm; ?busy1812b=old)
 
 export const QUIET_ROCK = (() => { try { return new URLSearchParams(globalThis.location?.search || '').get('quietrock') !== 'old'; } catch { return true; } })();
 
@@ -15,6 +16,7 @@ export const QUIET_ROCK = (() => { try { return new URLSearchParams(globalThis.l
 // moss grey, lit planes and cracks; used triplanar on Otringal's and Knartas's ground and cliffs)
 export const graniteTex = () => ctex('isle-granite', 512, 512, (x, S) => {
   const r = rng(77);
+  if (BUSY1812B) return calmGranite(x, S, r);   // (BUSY-1812b: no dots, two soft cracks, low blotches at the same mean; ?busy1812b=old as below)
   x.fillStyle = '#bcb8b0'; x.fillRect(0, 0, S, S);
   for (let i = 0; i < 160; i++) {
     const px = r() * S, py = r() * S, w = 18 + r() * 60, h = 10 + r() * 30, t = r();
@@ -55,7 +57,7 @@ const SCREEN = 0.9;
 const PLACE = {
   citadel: { k: [1.045, 1.04, 1.055] },
   celebration: { k: [1.19, 1.19, 1.2] },
-  undergas: { k: [1.08, 1.08, 1.08], vivid: 1.7 },
+  undergas: { k: [1.08, 1.08, 1.08], vivid: BUSY1812B ? B18B.vivid : 1.7 },   // (BUSY-1812b: its stretch milder on the calm tile)
   platform: { k: [1.27, 1.27, 1.27] },
 };
 export function quietRock(rock, place) {

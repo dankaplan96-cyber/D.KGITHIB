@@ -41,6 +41,7 @@ import { Kit, MAT, M, rbox, plane, cyl, sphere, torus, lathe, pipe, slab, canvas
 import * as P from './props.js';
 import { rng, smoothstep, lerp } from '../engine/math.js';
 import { cloneTex } from '../engine/textures.js';
+import { keyTex } from './busy1812b.js';   // (BUSY-1812b: the cave floors' keys, for the rooms it calms)
 import { signCol } from './signcol.js';   // (WORLD-SENSE P229)
 import { WEDGE613 } from './wedge613.js';   // (WEDGE-613: the slot behind the survey mirror)
 import { GALLERY613C } from './px613c.js';   // (PX-613C #3: the gallery's pillars and the way back up)
@@ -102,7 +103,7 @@ export const rockTex = () => M('ugrocktex', () => tiled(canvasTex(256, 256, (x, 
 })));
 export const rockMat = (color = '#8a90a4') => M('ugrock' + color, () => stdM({ map: rockTex(), color, vertexColors: true, roughness: 0.93, flatShading: true }, 2.2));
 // natural cave floor: pale-dark rock with soft patches, cracks and grit (1 tile = 4 m)
-export const floorTex = (base, alt, key) => M('ugfloortex' + key, () => tiled(canvasTex(512, 512, (x, W, H) => {
+export const floorTex = (base, alt, key) => M('ugfloortex' + key, () => keyTex(tiled(canvasTex(512, 512, (x, W, H) => {
   const r = rng(key.length * 13 + 5);
   x.fillStyle = base; x.fillRect(0, 0, W, H);
   for (let i = 0; i < 60; i++) {
@@ -120,7 +121,7 @@ export const floorTex = (base, alt, key) => M('ugfloortex' + key, () => tiled(ca
     x.fillStyle = `rgba(${r() < 0.5 ? '255,255,255' : '0,0,0'},0.05)`; x.fill();
   }
   for (let i = 0; i < 2600; i++) { x.fillStyle = r() < 0.5 ? 'rgba(230,230,245,0.18)' : 'rgba(10,10,20,0.28)'; const s = 1 + r() * 2; x.fillRect(r() * W, r() * H, s, s); }
-})));
+})), 'ugfloortex' + key));
 const floorMat = (base, alt, key) => M('ugfloor' + key, () => stdM({ map: floorTex(base, alt, key), roughness: 0.9 }, 4));
 
 // --- crystals: the well's species (CRYSTALS-ONE-LOOK: src/game/crystallook.js — the faceted prism, a translucent shell

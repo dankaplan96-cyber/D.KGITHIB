@@ -22,6 +22,7 @@ import * as THREE from 'three';
 import { Terrain } from '../engine/terrain.js';
 import { textures, cloneTex } from '../engine/textures.js';
 import { smoothstep, distToSegment } from '../engine/math.js';
+import { BUSY1812B, B18B } from './busy1812b.js';   // (BUSY-1812b: the terraces fade out over the last metres of land, no saw-tooth cliff)
 import { quietRock } from './quietrock.js';
 import { skyTinted } from '../engine/lightsky.js';
 import { Batch, pm, cached, lathe, cyl, bbox } from './kit.js';
@@ -112,7 +113,12 @@ function landAt1(x, z) {
   if (x > QUAY.x0 && x < QUAY.x1 && z > QUAY.z) return -3;
   const d = Math.hypot(x / (96 * K), z / (72 * K)) + 0.035 * Math.sin(x * 0.11 / K + 1) * Math.cos(z * 0.13 / K);
   let h = -3 + 4 * smoothstep(1.06, 0.94, d);
-  if (h > 0) for (const P of PLATS1) { const r = P[6] ? 2 + (P[5] - 2) * rampAt(x, z) : P[5]; h = Math.max(h, P[4] * (1 - smoothstep(0, r, rectDist(x, z, P)))); }
+  // (BUSY-1812b: where the old fort's hill (the last terrace, 10 m) runs into the coast its height fades over the last
+  //  ~8 m of land, along the coast's own curve, so the bank comes down to the beach as a slope, not a cliff cut in whole
+  //  grid cells (the saw-tooth edge); the other terraces as before. ?busy1812b=old: cut where the land ends)
+  // (from x 32 to 40 eastward: west of it the hill's bank already comes down soft, its rocks on it as before)
+  const fade = BUSY1812B ? 1 - (1 - smoothstep(0.985, 0.985 - B18B.coastFade, d)) * smoothstep(32, 40, x) : 1;
+  if (h > 0) for (const P of PLATS1) { const r = P[6] ? 2 + (P[5] - 2) * rampAt(x, z) : P[5]; h = Math.max(h, P[4] * (1 - smoothstep(0, r, rectDist(x, z, P))) * (P === PLATS1[4] ? fade : 1)); }
   return h;
 }
 let FLATS = null;

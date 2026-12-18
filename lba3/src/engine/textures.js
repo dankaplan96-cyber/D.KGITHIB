@@ -7,6 +7,7 @@ import { registerStatic } from './texarray.js';
 import { DL, nameWorldTextures, nameWorldTexture } from './depthlook.js';
 import { CRAWL322 } from './crawl322.js';
 import { BUSY1812, B18, calmCliff } from '../game/busy1812.js';
+import { BUSY1812B, B18B, calmPlaster } from '../game/busy1812b.js';   // (BUSY-1812b: the plaster wall calm; ?busy1812b=old)
 
 function canvas(size) {
   const c = document.createElement('canvas');
@@ -248,6 +249,8 @@ export function makeTextures() {
   // plaster without the stone band (exterior walls sit on a modelled plinth)
   {
     const [c, x] = canvas(S); const r = rng(26);
+    if (BUSY1812B) calmPlaster(x, S, r, { wrap, speckle, blotches });   // (BUSY-1812b: no rings, scribbles or pits; ?busy1812b=old the drawing below)
+    else {
     x.fillStyle = '#f2e8d2'; x.fillRect(0, 0, S, S);
     blotches(x, S, r, 34, ['#e8dcc2', '#fbf4e4', '#eadcbe', '#f6ead0'], 18, 60, 0.7);
     // faint trowel strokes and a few cracks
@@ -256,6 +259,7 @@ export function makeTextures() {
     x.strokeStyle = 'rgba(120,100,80,0.35)'; x.lineWidth = 1;
     for (let i = 0; i < 4; i++) { let px = r() * S, py = r() * S; x.beginPath(); x.moveTo(px, py); for (let k = 0; k < 5; k++) { px += (r() - 0.5) * 14; py += r() * 12; x.lineTo(px, py); } x.stroke(); }
     speckle(x, S, r, 260, ['#d6c8aa', '#fffaf0', '#cdbf9f'], 0.5, 0.3);
+    }
     T.plasterWall = toTex(c);
   }
   // dressed stone (plinths, quoins, sills, surrounds)
@@ -901,7 +905,7 @@ export function wallNormalCanvas(name, ao = false) { const t = normalTexture(nam
 // blocks, the rubbles), else the texture's own light and dark, softened.
 // (the rubbles' stones are already painted lit from the upper left: half; the dressed stone of steps and sills and the
 //  paving lighter, so a flight of steps does not turn busy)
-const PAINT = { plaster: 0.5, plasterWall: 0.5, stone: 0.7, brick: 1, roof: 0.9, roofBlue: 0.9, wood: 0.7, planks: 0.8, cliff: BUSY1812 ? B18.cliffPaint : 0.9, rubble: 0.5,
+const PAINT = { plaster: 0.5, plasterWall: BUSY1812B ? B18B.plasterPaint : 0.5, stone: 0.7, brick: 1, roof: 0.9, roofBlue: 0.9, wood: 0.7, planks: 0.8, cliff: BUSY1812 ? B18.cliffPaint : 0.9, rubble: 0.5,
   rubbleHouse: 0.5, thatch: 0.7, slate: 0.9, fortStone: 1, cobble: 0.5, concrete: 0.5, teal: 0.5, brass: 0.4, deck: 0.5, metal: 0.4, pipe: 0.4, rock: 0.9 };
 function paintDepth(T) {
   for (const [name, k] of Object.entries(PAINT)) {

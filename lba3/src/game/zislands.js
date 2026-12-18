@@ -21,6 +21,7 @@ import * as THREE from 'three';
 import { Terrain, ROCK_EDGE } from '../engine/terrain.js';
 import { graniteTex, quietRock } from './quietrock.js';
 import { BUSY1812, B18 } from './busy1812.js';   // (BUSY-1812: Otringal's larger setts)
+import { BUSY1812B, B18B } from './busy1812b.js';   // (BUSY-1812b: the market's canopies in one calm material)
 import { ST1512, tones1512 } from './stone1512.js';   // (STONE-1512: the new ground on the isles, each in its tones; ?stone1512=old)
 import { relief1512, physicsClear } from './ground1512.js';
 import { textures, cloneTex } from '../engine/textures.js';
@@ -2483,10 +2484,12 @@ function buildIsland0(scene, physics, name, L, at) {
       }
       case 'canopy': {   // (ZEELICH-2: a stall of the plaza's covered market: two stone piers, a sloped stone canopy, a counter)
         const al = ez >= ex, len = al ? ez : ex, dep = al ? ex : ez, P = new EP.Place(B, o.x, y0, o.z, al ? Math.PI / 2 : 0), hh = o.sy;
-        for (const u of [-len / 2 + 0.15, len / 2 - 0.15]) P.add(bbox(0.2, hh - 0.3, 0.2, 0.03, 1.8), stoneM, u, (hh - 0.3) / 2, -dep / 2 + 0.15);
-        P.add(bbox(len, 0.16, dep + 0.3, 0.04, 1.8), stoneM, 0, hh - 0.3, 0.05, 0.32);
+        // (BUSY-1812b: piers, canopy and counter in one calm stone, its tile 2.6 m; ?busy1812b=old the dressed brick at 1.8 m)
+        const cM = BUSY1812B ? tm(B18B.canopy.tex, { color: B18B.canopy.color, rough: 0.88 }) : stoneM, cT = BUSY1812B ? B18B.canopy.tile : 1.8;
+        for (const u of [-len / 2 + 0.15, len / 2 - 0.15]) P.add(bbox(0.2, hh - 0.3, 0.2, 0.03, cT), cM, u, (hh - 0.3) / 2, -dep / 2 + 0.15);
+        P.add(bbox(len, 0.16, dep + 0.3, 0.04, cT), cM, 0, hh - 0.3, 0.05, 0.32);
         P.add(bbox(len - 0.1, 0.12, 0.08, 0.02, 1), EP.archTiles(), 0, hh - 0.5, dep / 2 + 0.16);
-        P.add(bbox(len - 0.3, 0.9, 0.5, 0.03, 1.8), stoneM, 0, 0.45, -dep / 2 + 0.4);
+        P.add(bbox(len - 0.3, 0.9, 0.5, 0.03, cT), cM, 0, 0.45, -dep / 2 + 0.4);
         col({ type: 'box', x: o.x, z: o.z, hw: ex / 2, hd: ez / 2, top: y0 + 0.9, noStand: true });
         break;
       }

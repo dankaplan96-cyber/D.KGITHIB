@@ -77,6 +77,9 @@ import { buildGardens, buildGardensSteps } from './ballastra/gardens.js';
 import { notch613 } from './notch613.js';   // (NOTCH-613: the slots judged to hold him, closed when the area is built)
 import { kits613For } from './props613.js';   // (PROPS-613: the Blender kits an area's builders draw from, fetched before it is built)
 import { buildP68, P68_AT, P68_ROOMS } from './principal68.js';   // (#68, ORDER-89, ?principal68=1: Principal Island's blockout; registered always, so a save on it loads)   // (EXPANSION W-3: the Water Gardens, Ballastra)
+import * as THREE from 'three';
+import { textures } from '../engine/textures.js';
+import { calmRooms } from './busy1812b.js';   // (BUSY-1812b: the busy tiles of some rooms and of Ballastra's decks calmed after their build)
 
 // Reference build times (ms, the development container, SwiftShader, quiet machine): only the loading card's pace,
 // scaled by how fast this computer built Citadel (Regions.speed). A wrong guess only makes the bar's pace uneven.
@@ -314,6 +317,7 @@ export class Regions {
     const S = this.S;
     for (let i = n0; i < S.children.length; i++) S.children[i].userData.src ??= gid;   // (tests/drawcalls.mjs: what each builder added)
     Object.assign(this.rooms_, rooms);
+    calmRooms(rooms, textures(), THREE);   // (BUSY-1812b, busy1812b.js: a copy of their stone, rubble and floor tiles calmer; ?busy1812b=old nothing)
     // (ROCKS-MASONRY: no rock left cut by what the area built after it — a machine, a crate, a deck, a floor; P121's rule
     //  for every area: rocksettle.js rocksOutOfBuilt)
     // (BANK-512: an outdoor area's steep banks of ground in front of a wall face drawn as that wall's masonry: engine/bank512.js)

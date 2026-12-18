@@ -8236,3 +8236,18 @@ Worktree `lba3-w4`, branch `local/order-163b` (not pushed). The switch `?temple1
   - **Desert's grey tower and horned pillars:** 3.2 m tile.
   - **Citadel plaza:** left alone.
 - **Not touched:** step flights (STAIR-1812), quoins and arch stones (TEX-1712), the Temple of Bù and LIFE-165's rooms. Colliders are identical both ways (tested).
+
+## 18.12 BUSY-1812b
+- **Branch:** `local/busy-1812b`, based on ccr-c1c2c4b9-dep6ed. Not pushed. Switch `?busy1812b=old`. Doc: `docs/lba-maturity/BUSY-1812b.md`. Pictures: `captures/busy-1812b/` and `captures/busy-1812b/later/` (before on top, after below).
+- **Done (calm, same palettes):**
+  - Esmer plaster (Knartas domes, Platform and Otringal walls): calm drawing, relief 0.2 (was 0.5).
+  - Flat rock tops (granite, every isle; Undergas's purple boost 1.7 → 1.25): soft blotches and two soft cracks a 7 m tile, no dots or dashes.
+  - Otringal glass roofs: plain colour with a faint grid. Market stall roofs: one pale mauve `concrete` material, UVs in metres.
+  - otrbar floor: 4 larger tiles a 2.8 m repeat, teal and cream close in tone. The "scalloped white blob" was the cloud band cut by the door wall's windows into lone 2 m pieces: left out on that wall.
+  - Sewers, tavcellar, Esmer dorm/lobby/base/hangar, condA/B, asylum, the Bù rooms (texture and UVs only), spider cave, monster room: a calm copy of their stone, rubble, tiles and cave floors, blocks larger (the rooms' pass after their build, `regions.js finish`).
+  - Ballastra, bl_arches, bl_gardens: deck pave in large calm slabs (1.6 m); the quay's ashlar and copings the calm stone copy; the gardens' kiln chimney in calm terracotta plaster.
+  - p68: the fort hill's saw-tooth cliff now a bank down to the beach (terrain only, east of local x 32; colliders identical).
+- **Report only:**
+  - bl_arches (2987, -3838): the "tan curved membrane" is the foot of the great arch, `bl_greatArch` (`ballastra/arches.js` line 184, `archGeo(ARCH, { seg: 80, ring: 16 })`, vertex-coloured, ARCH `{ xc 0, z -10, rx 32, ry 40, foot -4 }`). Its foot comes down on the pier top (PIER, top 9 m), where seen close it reads as a thin olive-tan sheet; the dark floor patch is its shadow on the pier. Not changed.
+  - `p68_tavern`: the built room holds only its floor (`#8a6440`), four walls (`#e2d6be`, `#6a4a30`) and the lamp: 6 meshes. With `P68S2` on, the old boxes (bar, tables, shelf) are skipped and `tavernS2`'s kit pieces (bar, back bar, hearth, barrel, tables, stools, lamps) do not appear in the room's group. Not investigated further.
+- **Not mine:** the School of Magic foyer's brick is busy too (its owner's rooms); stairs (STAIR-1812c). Ballastra's steps share the copings' material, so their stone is the calm copy; their geometry is untouched.

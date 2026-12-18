@@ -9,6 +9,7 @@ import { rng } from '../engine/math.js';
 import { settleRockRanges } from './rocksettle.js';
 import { sculptRigid } from '../engine/sculpt.js';
 import { SWEEP318 } from '../engine/sweep318.js';
+import { keyTex } from './busy1812b.js';   // (BUSY-1812b: the tiles' keys)
 import { SIGNFACE512_OLD } from './signface512.js';
 import { DIALS613, dialFaceTexture, numeralTexture } from './dials613.js';   // (DIALS-613: the lamp room's dial faces; ?dials613=old)
 import { geo613, piece613, mat613, tint613 } from './props613.js';   // (PROPS-613: ORDER-135's fingerpost and hanging shop sign; ?props135=old: the code-built ones)   // (SIGNFACE-512: a street notice board on its posts reads from both sides)
@@ -272,7 +273,7 @@ function grain(x, x0, y0, w, h, r, pal, lines = 14) {
 }
 
 const TC = new Map();
-const tex = (key, make) => { let t = TC.get(key); if (!t) { t = make(); TC.set(key, t); } return t; };
+const tex = (key, make) => { let t = TC.get(key); if (!t) { t = make(); TC.set(key, t); keyTex(t, key); } return t; };   // (BUSY-1812b: each tile's key, for the rooms it calms)
 
 export const TEX = {
   // furniture wood, 1 tile = 1 m
