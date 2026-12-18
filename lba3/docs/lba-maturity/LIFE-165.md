@@ -1,4 +1,4 @@
-# LIFE-165: life in the enlarged rooms (a plan, nothing built)
+# LIFE-165: life in the enlarged rooms (a plan; phase A built, and from phase B the Water Office's quest and B3)
 
 The owner (17.12): the rooms rebuilt at LBA2/LBA1 size (ORDER-161, branch `origin/local/order-161`, docs ROOMS-161 to
 ROOMS-161e) must not feel empty. His choice: **people + one thing to do**. In every enlarged room, 2–3 people whose lines
@@ -293,6 +293,22 @@ Payoff:
    - Until chapter 8, if not done: Gilbert keeps grumbling and the drone is quietly gone from chapter 8 (the Project
      pulls its drones for the crowds). Nothing fails.
 5. `?life165=old`: Gilbert and Mira as now; no Bram, no drone, no model gauge.
+6. **Built (18.12, phase B): The Refund Form and B3** (`src/game/story/life165b.js`, text `text/life165b.js` and
+   `text/he/life165b.js`, test `tests/life165b.mjs`). On by default; `?life165=old` or `?life165b=old` turn it off.
+   Flags only `l165_of1` (claim heard), `l165_of2` (meter read), `l165_of3` (drum taken), `l165_of4` (1 stamped,
+   2 paid), `l165_b_drone`. Choices made where the plan was open:
+   - **The street door.** The office had no door in chapters 3–7 (only chapters 1–2, 8, 10–14 and the epilogue offer
+     it). Phase B opens it in chapters 4–7 only. Under the switch it stays shut as before.
+   - **Gilbert** is not moved. In chapters 4–7 the cast has him outdoors by the well, so he tells his claim and pays
+     there.
+   - **Order.** Only the stamp has a condition: the claim heard (`of1`) and the drum in hand (`of3`). The meter
+     reading (`of2`) is a step with its own lines, not a gate. The drone is there whether or not the claim was heard,
+     and a drum found first still works: Gilbert then sends Twinsen to Mira.
+   - **The drum.** It drops where the drone falls. On a later visit it lies by the mains, since only flags are saved.
+     After the stamp it sits on Mira's desk with an EXHIBIT A tag, not on a board, because her hall's walls are cut
+     away by the camera.
+   - **Hand-ins** (Mira's stamp, Gilbert's 5 kashes) still work after chapter 7, but not in the epilogue's chapter.
+     They always wait for the chapter's own pending talk. Mira's chapter 8 line about the drum is not built.
 
 ### `cellar`: under Twinsen's house (L, 16.5 × 19.1 m)
 1. Why go: the target and dummy, the givers, the story's nook, chute and loose tile; every chapter.
@@ -620,6 +636,14 @@ Not used:
   fight. The CP16 hatch is not in its lanes.
 - **Reward.** The quest's reading drum.
 - **Lost.** Retry at the street door; the drone back by the mains. `?life165=old`: none.
+- **Built (18.12)**, `story/life165b.js` `MeterDrone`, with the game's own `Drone`, `DRONE_TUNE` and aim line, hp 3.
+  - A ball or blow lands only in the cool-down after a shot, one hit each. At other times it glances off with a clang,
+    and a toast says so once per visit. While cooling it vents steam.
+  - The leash is a hard clamp to the arena (OFFICE161 A, B1, B2, C up to its middle) through the drone's `calm` hook.
+    It does not see Twinsen outside the arena, so it never winds up at him in Mira's hall.
+  - A boss bar shows during the fight. `?life165b=old`: none.
+  - Not checked: whether the glass cases stop bolts. In the test, the drone fired from the mains room at Twinsen in the
+    corridor, while his ball from the same spot hit the door frame. The fight works from inside the mains room.
 
 ### B4: the examiner (`schoolpractice`)
 - **Who, why now.** The surplus sentry with Hougo's pearl in it.
