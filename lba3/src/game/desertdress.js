@@ -20,7 +20,8 @@ import { Plume } from '../engine/softfx.js';
 import { ctex, cached, bbox, cyl, lathe, Batch, rod, frame, tint } from './kit.js';
 import { AWNING317, KNOB_IN, knobGeo, capGeo, capH, site } from './fittings.js';   // (AWNING-317: the poles' and posts' fittings)
 import { SWEEP318 } from '../engine/sweep318.js';
-import { WEDGE613 } from './wedge613.js';   // (WEDGE-613: the break corner's barrels against the fence)
+import { WEDGE613 } from './wedge613.js';
+import { W1812, stillWater, stillDisc } from './oldwater.js';   // (WATER-1812: the open barrels' water; ?water1812=old)   // (WEDGE-613: the break corner's barrels against the fence)
 import { geo613, lamp613, K138 } from './props613.js';   // (PROPS-613: ORDER-130's lantern and cable spool; ?props130=old: the code-built ones. PROPS-138B: ORDER-138's tents, crates, stools, drums, awnings, lantern posts, the tarp heap, tray and tools; ?props138b=old)
 
 // ---------------------------------------------------------------- shared vertex-coloured materials
@@ -226,7 +227,7 @@ function kit({ group, H, col, ox, oz, updaters, y0 }) {
       const y = gy(x, z);
       K.add(barrelGeo, wood, x, y, z);
       for (const [h, r] of [[0.18, 0.345], [0.46, 0.375], [0.72, 0.345]]) K.add(cyl(r, r, 0.035, 14, 0), iron, x, y + h, z);
-      if (water) K.add(cyl(0.26, 0.26, 0.02, 14, 0), '#4a95b4', x, y + 0.893, z);
+      if (water) { if (W1812) K.add(stillDisc(0.26, 14), stillWater('dark'), x, y + 0.903, z); else K.add(cyl(0.26, 0.26, 0.02, 14, 0), '#4a95b4', x, y + 0.893, z); }   // (WATER-1812: the still water, at the old disc's top)
       col({ type: 'cyl', x, z, r: 0.38, top: y + 0.92 });
     },
     crates(x, z, n, ry = 0) {

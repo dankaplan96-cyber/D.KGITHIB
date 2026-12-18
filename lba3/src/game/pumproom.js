@@ -21,6 +21,7 @@
 //   the water back and Zoé's dry tap heard — pumpWaits(flags), PUMPROOM-277 —, and every later chapter); 'pump-out'
 //   leads back up before it
 import * as THREE from 'three';
+import { W1812, stillWater, stillRect } from './oldwater.js';   // (WATER-1812: the sump's water; ?water1812=old)
 import { RoomBuilder } from './interiors.js';
 import * as P from './props.js';
 import { MAT, rbox, plane, cyl, torus, sphere, canvasTex } from './props.js';
@@ -249,8 +250,9 @@ export function buildPumpRoom(scene, physics) {
   k.add(rbox(0.86, 0.04, 0.86, 0.01), MAT.stone('slate', 1.2), SUMP.x, 0.02, SUMP.z);
   k.add(plane(0.66, 0.66), MAT.flat('#101418', 1), SUMP.x, 0.043, SUMP.z, 0, { rx: -Math.PI / 2 });
   for (let i = 0; i < 7; i++) k.add(rbox(0.025, 0.03, 0.66, 0.005), iron, SUMP.x - 0.3 + i * 0.1, 0.055, SUMP.z);
-  const sumpWater = new THREE.Mesh(new THREE.PlaneGeometry(0.64, 0.64), new THREE.MeshStandardMaterial({ color: '#5f93ad', roughness: 0.08, metalness: 0.1, transparent: true, opacity: 0.85 }));
-  sumpWater.rotation.x = -Math.PI / 2; sumpWater.position.set(SUMP.x, 0.048, SUMP.z); sumpWater.visible = false; B.group.add(sumpWater);
+  // (WATER-1812: the culvert's water Citadel's still water, a sump's dark kind; `?water1812=old`: the see-through plane)
+  const sumpWater = W1812 ? new THREE.Mesh(stillRect(0.64, 0.64), stillWater('roomDark')) : new THREE.Mesh(new THREE.PlaneGeometry(0.64, 0.64), new THREE.MeshStandardMaterial({ color: '#5f93ad', roughness: 0.08, metalness: 0.1, transparent: true, opacity: 0.85 }));
+  if (!W1812) sumpWater.rotation.x = -Math.PI / 2; sumpWater.position.set(SUMP.x, 0.048, SUMP.z); sumpWater.visible = false; B.group.add(sumpWater);
   const cvPiv = new THREE.Group(); cvPiv.position.set(CV.x, 1.2, CV.z + 0.16); B.group.add(cvPiv);
   { const bar = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.06, 0.05), MAT.paint('#b8302a', 0.4)); bar.position.x = 0.19; bar.castShadow = true; cvPiv.add(bar);
     const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.08, 10), iron); hub.rotation.x = Math.PI / 2; cvPiv.add(hub); }
