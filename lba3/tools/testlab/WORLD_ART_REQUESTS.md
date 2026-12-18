@@ -8152,3 +8152,33 @@ All three are based on ccr-c1c2c4b9-dep6ed and pushed. Each has its own switch a
   - later: `hamalayi-bank`, `ballastra-1..3`, `bl_arches-1..3`, `bl_gardens-1..4`.
   - In `desert-forecourt-side` a pillar hides part of the steps.
 - **Tests:** see the commit message.
+
+## 18.12 STAIR-1812c
+
+- **Order:** the owner on STAIR-1812's side walls: "add rows of stone and an edge on top, and let it join well and make sense". Branch `local/stair-1812c` (on `local/stair-1812b`), not pushed.
+- **Switch:** `?stair1812c=old` gives STAIR-1812b's flat cheeks and sides; `?stair1812=old` still gives the old bricks. Colliders, treads, tread heights, doors and fronts are unchanged.
+- **What `src/game/stair1812.js` now draws:**
+  - **Courses:** one grid per flight. The bed joints sit at the treads' own levels, counted up from the foot tread, so a joint meets each tread where the tread meets the wall. A course is one rise high (0.23-0.34 m here; two rises where a rise is under 0.15 m). Stones are about 1.3 m long (whole runs, so the head joints sit on nosings), in a running bond.
+  - **Joints:** each stone is its own face, inset 1.1 cm at each joint, with its own patch of the map and a tone within 3 %. Behind the stones, 1.5 cm into the wall, is the same face in a darker tone (the mortar); you see it only in the joints. It is geometry and vertex colour only, in the same material: no new texture, no new pass.
+  - **Coping:** 9 cm deep, 4.5 cm over each face (it was 7 cm and 3 cm). It is cut into stones about 1.3 m long along the slope, with a lighter top, a darker underside on the overhang, and its own side colour, so the edge reads.
+  - **Newels:** a square block at the head and at the foot of each cheek, 4.5 cm over the wall on each side. Each newel has the wall's courses and a cap 3.5 cm over it all round, 10 cm deep, with a shallow hip. The coping dies into the newel 4 cm under the cap.
+  - **Feet:** the walls' and newels' feet go 12 cm under the lowest ground across their width (and under the flight's underside). No foot stands over the ground.
+  - **Open sides** (flights without cheeks, and the door landings): drawn in the same courses, one face per run, stepped with the treads.
+- **Flights with cheeks (all five have courses, coping and both newels):**
+  - Mosquibee door flights 1 and 2 (28 and 27 steps).
+    - The head newels stand at the brink, as gate posts where the steps leave the landing.
+    - I did not run a wall along the landing to the HONEY cell's wall. The ground beside the landing is the apron at the landing's level (within 4 cm), and he can walk there. A wall with no collider would be one he walks through. Adding a collider would change the colliders, which the order keeps as they are.
+    - The building's wall is 1.8 m behind the head newels, so nothing runs through it.
+  - Mosquibee deck flight: the head newels stand at the deck's edge, by the plank bridge.
+  - Otringal (21 steps): head newels on the bank, foot newels on the square.
+  - Desert School steps into the cemetery: head newels on the plateau, foot newels beside the gate's brick walls.
+    - The coping keeps 1812b's lowered height (0.55 m plus a rise over the nosings, not chest high).
+    - The newels stand 14 cm over the coping where it meets them.
+- **Flights without cheeks** (courses on their open sides; no coping or newel, because there is no wall to cap):
+  - Knartas, the Cistern Rise, the desert forecourt and plaza steps.
+  - Hamalayi bank steps; Ballastra's harbour, arches and gardens flights. At the play camera these show little change.
+- **Otringal "upper flight" (the eye check's crop `01-otringal-flight-treads.png`):** I found no flight there. Near (1893, 14, 1782-1790) there are six market stalls: brick-tiled roofs with teal gutters, on posts over brick counters, with colliders but no stair colliders. Otringal's only flight is the 21-step one at (1893, 1773.6-1778.6), which this order covers. The stall roofs are left to the other agent, as asked.
+- **Pictures:** `captures/stair-1812c/` (ch1-4) and `captures/stair-1812c/later/` (Hamalayi, Ballastra). RTX 4060 D3D11 Chromium, High, 1920x1080, fresh profile.
+  - Names: `<flight>-<side|play|own>-<before|after|pair>.png`, where before is `?stair1812c=old`.
+  - `own` views exist for flight1, flight2, mosqdeck, otringal, knartas, zeelich and desert-cemetery.
+- **Tests:** see the commit message.
