@@ -260,8 +260,9 @@ export class Life165E extends ChapterBase {
   interact(it) {
     if (!this.on) return false;
     const g = this.game, f = this.f, h = g.hero;
-    // (Vera's note on her sorting table, once she has gone: its P.S.; the box handed in there)
-    if (it?.kind === 'bu70_read' && it.id === 'bu_table' && this.quest() && !this.crew() && this.able()) return this.note();
+    // (Vera's note on her sorting table, once she has gone: its P.S.; the box handed in there. Not while TEMPLE-163b has
+    //  her shut in the catacombs: then the table reads as BU-70 has it, and the P.S. waits until she is out)
+    if (it?.kind === 'bu70_read' && it.id === 'bu_table' && this.quest() && !this.crew() && this.able() && !this.T?.missing?.()) return this.note();
     if (it?.kind !== 'l165e') return false;
     if (it.what === 'box') {
       h.act?.('pickup', 0.8, null, 0.4); g.audio.play('put');

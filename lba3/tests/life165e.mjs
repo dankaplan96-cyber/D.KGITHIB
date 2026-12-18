@@ -120,17 +120,20 @@ check('2 E on the box: taken, warm to the touch (l165_bu3), in his pocket', r.f.
 r = await into('base-07.save.json', 'buhall', [56.5, 10.4], { l165_bu1: true, l165_bu2: true, l165_bu3: true, t163_bcStop: true, t163_bcUp: true, t163_bcAt: 'up' }, 'dig');
 r = await ev(() => ({ t: LE.talk('bu_vera'), f: LE.flags(), p: LE.props(), items: LE.items() }));
 check('3 Vera: "a hundred and fifteen metres down, and warm as a cup of tea"; 10 kashes (l165_bu4 = 1); the box on her table', r.t.keys.includes('l165e_ve_log') && r.t.coins === 10 && r.f.l165_bu4 === 1 && r.p.table === true && Math.abs(r.p.tableUp - 0.92) < 0.1 && r.p.window === false && !r.items.includes('l165_box31'), r);
-r = await into('base-07.save.json', 'buhall', [57.0, 13.6], { l165_bu1: true, l165_bu2: true, l165_bu3: true, l165_bu4: 1, t163_bcStop: true, t163_bcUp: true, t163_odo: true, t163_odoT: true, t163_lt0: true, t163_lt: true, t163_ltCh: 4 });
+r = await into('base-07.save.json', 'buhall', [57.0, 13.6], { t163_ex: true, l165_bu1: true, l165_bu2: true, l165_bu3: true, l165_bu4: 1, t163_bcStop: true, t163_bcUp: true, t163_odo: true, t163_odoT: true, t163_lt0: true, t163_lt: true, t163_ltCh: 4 });
 r = { ...r, ...(await ev(() => { const s = game.room.reads.find((q) => q.id === 'bu_table'); return { ...LE.use(s.x, s.z, 'bu70_read'), p: LE.props(), crew: game.story.bu.crew() }; })) };
 check('3 chapter 5 after the order (she has gone): her note, and under it "BOX 31 STAYS. ODO, IT\'S YOURS."; the box on Odo\'s window', !r.crew && r.keys.includes('bu_table') && r.keys.includes('l165e_note_stays') && r.p.window === true && Math.abs(r.p.windowUp - 1.1) < 0.1 && r.p.table === false && r.coins === 0, r);
 r = await ev(() => { LE.go([55.0, 5.5]); const a = LE.talk('bu_odo'), b = LE.talk('bu_odo'); return { k: [...a.keys, ...b.keys], a: a.r, b: b.r }; });
 check('3 Odo, every other talk: box 31 on his window, a tour stop', r.k.includes('l165e_od_stop') && r.k.some((k) => /^bu_od_/.test(k)), r);
-r = await into('base-07.save.json', 'buhall', [57.0, 13.6], { l165_bu1: true, l165_bu3: true, t163_bcUp: true, t163_odo: true, t163_odoT: true, t163_lt0: true, t163_lt: true, t163_ltCh: 4 });
+r = await into('base-07.save.json', 'buhall', [57.0, 13.6], { t163_ex: true, l165_bu1: true, l165_bu3: true, t163_bcUp: true, t163_odo: true, t163_odoT: true, t163_lt0: true, t163_lt: true, t163_ltCh: 4 });
 r = { ...r, ...(await ev(() => { const s = game.room.reads.find((q) => q.id === 'bu_table'); return { ...LE.use(s.x, s.z, 'bu70_read'), f: LE.flags(), p: LE.props() }; })) };
 check('3 another way: she has gone before it was found; the box set on Odo\'s window as her P.S. says, her tin pays 10 (l165_bu4 = 2)', r.keys.includes('l165e_note_ps') && r.keys.includes('l165e_tw_window') && r.coins === 10 && r.f.l165_bu4 === 2 && r.p.window === true, r);
-r = await into('base-07.save.json', 'buhall', [57.0, 13.6], { t163_odo: true, t163_odoT: true, t163_lt0: true, t163_lt: true, t163_ltCh: 4 });
+r = await into('base-07.save.json', 'buhall', [57.0, 13.6], { t163_ex: true, t163_odo: true, t163_odoT: true, t163_lt0: true, t163_lt: true, t163_ltCh: 4 });
 r = { ...r, ...(await ev(() => { const s = game.room.reads.find((q) => q.id === 'bu_table'); return { ...LE.use(s.x, s.z, 'bu70_read'), f: LE.flags() }; })) };
 check('3 never told by her: the note\'s P.S. tells of box 31 and the service cart (l165_bu1)', r.keys.includes('l165e_note_ps') && r.keys.includes('l165e_tw_note') && r.f.l165_bu1 === true && r.coins === 0, r);
+r = await into('base-07.save.json', 'buhall', [57.0, 13.6], { c5_planned: true, t163_ex: false, t163_odo: true, t163_odoT: true, t163_lt0: true, t163_lt: true, t163_ltCh: 4 });
+r = { ...r, ...(await ev(() => { const s = game.room.reads.find((q) => q.id === 'bu_table'); return { ...LE.use(s.x, s.z, 'bu70_read'), f: LE.flags(), miss: !!game.story.t163?.side?.missing?.() }; })) };
+check('3 while TEMPLE-163b has Vera shut in the catacombs: her table reads as BU-70 has it, no P.S. yet, nothing paid', r.miss && !r.keys.includes('l165e_note_ps') && !r.f.l165_bu1 && r.coins === 0, r);
 
 // ================================================================ 4 B2, the pad crawler
 r = await into('base-07.save.json', 'bu_ship', [24.6, 35.5], {});
