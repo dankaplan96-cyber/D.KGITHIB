@@ -43,8 +43,8 @@ export const giver169 = (id) => (BUILD169 && B169_GIVERS[id]) || [0, 0];
 //    faced the slope down to it, 1.6 m of level ground and then a fall the keepers could not climb. A flight of dressed
 //    steps from each door down to the terrace (zislands.js doorStair, as KNARTAS-LEDGE's): the cells are reached again.
 export const B169_STAIRS = {
-  'mosquibee-37-38': { lo: -0.75, hi: 0.75 },
-  'mosquibee-32-26': { lo: -0.75, hi: 0.75 },
+  'mosquibee-37-38': { lo: -0.75, hi: 0.75, cheek: true },   // (MOSQCHEEK-1712, zislands.js: a cheek along each open side)
+  'mosquibee-32-26': { lo: -0.75, hi: 0.75, cheek: true },
 };
 export const stairs169 = (id) => (BUILD169 ? B169_STAIRS[id] : null);
 

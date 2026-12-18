@@ -36,6 +36,12 @@ const MOSQ812 = typeof location === 'undefined' || !/[?&]mosq812=old\b/.test(loc
 // next one up, no seam), not one from the landing out: the stacked bricks let a jump from the side land on a low one at
 // the flight's edge and ratchet up through them in place (stairback613, BUILD-169's Mosquibee flights); ?doorstair1712=old
 const DOORSTAIR1712 = typeof location === 'undefined' || !/[?&]doorstair1712=old\b/.test(location.search);
+// MOSQCHEEK-1712 (BUILD-169's two flights down from Mosquibee's HONEY cells stand proud of the hillside: from the side, a
+// running jump at the sixth step still landed on the fifth's edge and walked up, 1.46-1.47 m over the ground he jumped
+// from, past a jump's reach of 1.45): a cheek along each open side, as a built stair has, a stone band 0.35 m over each
+// step, a wall he does not stand on or climb from the side; the flight is walked from its foot and its door as before.
+// Only on the flights that ask for it (build169.js B169_STAIRS cheek). On by default; ?mosqcheek1712=old: as before.
+const MOSQCHEEK1712 = typeof location === 'undefined' || !/[?&]mosqcheek1712=old\b/.test(location.search);
 const MOSQSTEPS = MOSQ812 && typeof location !== 'undefined' && /[?&]mosqlift=old\b/.test(location.search);   // (MOSQLIFT-812: the honey lift, lifts69.js, replaces the steps; ?mosqlift=old brings the steps back)
 import { PLACE325, GOODS_REACH, GOODS_GAP, ALONE, NEAR, wallNear, footClear, sdOf, outline, isWall, isFace } from './place325.js';   // (PLACE-325: goods against a wall or with goods)
 import { rockGeometry, treeGeometry } from './vegetation.js';
@@ -2024,7 +2030,7 @@ function buildIsland0(scene, physics, name, L, at) {
   // right as he comes out) from `lo` to `hi`, from `loTop` down to `topTo` m out (wider at the top, narrower where
   // something stands beside the lower steps). Each step's collider runs back under the higher ones to the brink (no seam
   // between them; the height under his feet decides, as on the decks' stairs)
-  const doorStair = (P, door, y0, [tx, tz], { lo: u0 = -0.8, hi: u1 = 0.8, loTop = u0, topTo = 0 } = {}) => {
+  const doorStair = (P, door, y0, [tx, tz], { lo: u0 = -0.8, hi: u1 = 0.8, loTop = u0, topTo = 0, cheek = false } = {}) => {
     const [sx, sz] = P.pt(door.x, door.z), lx = -tz, lz = tx, at = (v, u) => [sx + tx * v + lx * u, sz + tz * v + lz * u];
     const g0 = (v) => gy(...at(v, 0)), low = (v, ua, ub) => Math.min(gy(...at(v, ua)), gy(...at(v, (ua + ub) / 2)), gy(...at(v, ub)));
     let v0 = 0.3; while (v0 < 4 && g0(v0 + 0.1) > y0 - 0.06) v0 += 0.1;
@@ -2043,6 +2049,12 @@ function buildIsland0(scene, physics, name, L, at) {
       if (DOORSTAIR1712) vc = Math.max(vc, va - 0.12);
       const [cx, cz] = at((vc + vb) / 2, (ul + u1) / 2), cl = vb - vc, cw = u1 - ul;
       col({ type: 'box', x: cx, z: cz, hw: (tx ? cl : cw) / 2, hd: (tx ? cw : cl) / 2, top, stair: true });
+      // (MOSQCHEEK-1712: the cheeks beside a step, 0.2 m thick outside its edges, 0.35 m over its tread)
+      if (cheek && MOSQCHEEK1712 && k > 0) for (const uc of [ul - 0.1, u1 + 0.1]) {
+        const ct = top + 0.35, [hx, hz] = at((va + vb + 0.02) / 2, uc);
+        B.add(bbox(tx ? d : 0.2, ct - bot, tx ? 0.2 : d, 0.02, 1.8), stoneM, hx, (ct + bot) / 2, hz);
+        col({ type: 'box', x: hx, z: hz, hw: (tx ? d : 0.2) / 2, hd: (tx ? 0.2 : d) / 2, top: ct, bottom: bot, block: true, noStand: true });
+      }
     };
     // the landing (6 cm over the ground's apron: never coplanar with it), then the steps
     piece(0.1, v0, 0.1, yt, 0);
