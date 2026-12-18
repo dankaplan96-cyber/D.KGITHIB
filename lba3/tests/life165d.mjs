@@ -68,10 +68,10 @@ const HELP = () => {
       mites: G.enemies.filter((e) => /^l165d_mite/.test(e.def?.id || '')).length, basin: P0?.warm.visible ?? null, strainer: P0?.left.visible ?? null, room: G.room?.id, hero: G.room?.center ? loc() : null }; },
     // waits t s in play, his life topped up, and notes the tick's states and its nearest to the lift's plate
     // (rests: frames it stands, guards or plants in the lift's corner; hurt: his life lost while he is in it)
-    watch: (t) => { const seen = new Set(); let minLift = 99, safeCharge = 0, rests = 0, hurt = 0; for (let s = 0; s < t; s += 1 / 30) { G.hero.hp = G.hero.maxHp; if (G.state === 'dialog') G.input.taps.add('KeyE'); G.step(1 / 30); const B = L.B; if (!B) continue; seen.add(B.state);
+    watch: (t) => { const seen = new Set(); let minLift = 99, safeCharge = 0, rests = 0, hurt = 0, jump = 0; const F = G.camRig, f0 = new THREE.Vector3(); for (let s = 0; s < t; s += 1 / 30) { G.hero.hp = G.hero.maxHp; if (G.state === 'dialog') G.input.taps.add('KeyE'); if (F.isoFocus) f0.copy(F.isoFocus); G.step(1 / 30); if (F.isoFocus && s > 0) jump = Math.max(jump, F.isoFocus.distanceTo(f0)); window.JUMP = Math.max(window.JUMP || 0, jump); const B = L.B; if (!B) continue; seen.add(B.state);
         const inS = L.inSafe(L.heroL().x, L.heroL().z); if (inS && G.hero.hp < G.hero.maxHp) hurt++;
         if (['guard', 'plant'].includes(B.state)) { minLift = Math.min(minLift, Math.hypot(B.x - 0.9, B.z + 3.9)); if (L.inKeep(B)) rests++; } if (s > 1.5 && B.state === 'plant' && inS) safeCharge++; }
-      P.settle(); return { seen: [...seen], minLift: r2(minLift), safeCharge, rests, hurt }; },
+      P.settle(); return { seen: [...seen], minLift: r2(minLift), safeCharge, rests, hurt, jump: r2(jump) }; },
     go: (x, z) => { const w = L.Wd(x, z); const r = P.go(w.x, w.z, { tol: 0.35, fight: false }); P.settle(); return { r: r.r, at: loc() }; },
     // a ball at its shell (not pinned): it glances, its strength unchanged
     glance: () => { const B = L.B, hp0 = B.hp, w = L.Wd(B.x, B.z); P.throwAt(w.x, w.z); P.settle(); return { hp0, hp: L.B?.hp, state: L.B?.state }; },
@@ -92,6 +92,7 @@ const HELP = () => {
           hopped = true; aimAt = L.heroL(); continue;
         }
         if (B.state === 'pinned') {
+          out.frame = LD.frame();   // (FIGHT-1812c: where he and the pinned tick stand in the picture as it is pinned)
           const c = L.P.tClasp, hp0 = B.hp; P.throwAt(c.x, c.z); P.settle();
           out.hit = { hp0, hp: L.B?.hp ?? 0, state: L.B?.state ?? 'gone' }; out.how = 'pinned'; break;
         }
@@ -101,6 +102,10 @@ const HELP = () => {
       out.hopped = hopped; out.aimAt = aimAt; out.hp = L.B?.hp ?? 0; out.f = LD.flags();
       return out;
     },
+    // FIGHT-1812c: him (his chest) and the tick (its back) on the screen, -1…1 across and up; and the room view's focus
+    frame: () => { const v = new THREE.Vector3(), cam = G.camera, B = L.B, c = G.room.center, h = G.hero.pos;
+      const p = (x, y, z) => { v.set(x, y, z).project(cam); return [r2(v.x), r2(v.y)]; };
+      return { hero: p(h.x, h.y + 1.0, h.z), tick: B ? p(c.x + B.x, 0.7, c.z + B.z) : null }; },
     coins: () => G.hero.coins,
     prop: (n) => { const o = G.room?.group?.getObjectByName(n); return o ? o.visible : null; },
     // a save made inside a room (as an old save may be), loaded: on its floor, and its way up still works
@@ -114,7 +119,7 @@ const HELP = () => {
     },
   };
 };
-const boot = async (q) => { await open(page, '?nocine' + q); await menu(page, 'new'); const c = await ev(PRO); await ev(HELP); return c; };
+const boot = async (q) => { await open(page, '?nocine' + q); await menu(page, 'new'); const c = await ev(PRO); await ev(async () => { window.THREE = await import('three'); }); await ev(HELP); return c; };
 const reboot = async () => {
   await page.waitForFunction(() => window.game && document.querySelector('#loading').classList.contains('hidden') && !window.game.preparing && window.game.state !== 'gameover', null, { timeout: 300000 });
   // (the Retry reloads the page: the tests' fixed stepping on again, as boot.mjs's open() sets it, or the next door's
@@ -122,6 +127,7 @@ const reboot = async () => {
   await ev(() => { game.testFreeze = true; });
   await page.addScriptTag({ path: HARNESS });
   await ev(() => { game.step(0.3); P.settle(); });
+  await ev(async () => { window.THREE = await import('three'); });
   await ev(HELP);
 };
 
@@ -160,6 +166,9 @@ r = await ev(() => LD.watch(8));
 check('standing by the lift\'s plate: it stays in its grate (it wakes only once he steps off the lift\'s corner)', r.seen.join() === 'lump' && r.hurt === 0, r);
 r = await ev(() => { LD.go(-1.5, -6.0); return LD.watch(4); });
 check('off the lift\'s corner: it comes out of the grate, and never stands in the lift\'s corner', r.seen.some((s) => ['guard', 'plant', 'charge', 'recover', 'home'].includes(s)) && r.rests === 0, r);
+// FIGHT-1812c: as it comes out the room's view turns to frame the two of them: eased, never a cut (its focus moves under
+// 0.45 m in a 1/30 s frame)
+check('as it comes out, the room\'s view eases to frame him and the tick (no cut: its focus under 0.45 m a frame)', r.jump < 0.45, r);
 r = await ev(() => { for (let i = 0; i < 300 && game.story.l165d.B?.state !== 'guard'; i++) { game.hero.hp = game.hero.maxHp; game.step(1 / 30); } return LD.glance(); });
 check('a ball on its shell glances: its strength unchanged', r.hp0 === 3 && r.hp === 3, r);
 r = await ev(() => { LD.go(0.9, -2.5); return LD.watch(8); });
@@ -168,9 +177,13 @@ check('awake, and he back at the lift\'s foot: it never plants at him or hurts h
 // a round: pinned at the post, the clasp struck
 let rounds = [], hit1 = null;
 // (FIGHT-1812: the side hop as a player does it, a little early: just after its flash, well before the charge)
-const HOPK = /fight1812=old/.test((process.env.QUERY || '') + (process.env.Q || '')) ? 0.8 : 0.6;
-for (let i = 0; i < 8 && !hit1; i++) { const q = await ev((k) => LD.round(undefined, k), HOPK); rounds.push({ how: q.how, st: q.st, hit: q.hit, aimAt: q.aimAt }); if (q.hit && q.hit.hp < q.hit.hp0) hit1 = q; }
+const OLD1812 = /fight1812=old/.test((process.env.QUERY || '') + (process.env.Q || '')), PIC = [0.8, 0.75];
+const HOPK = OLD1812 ? 0.8 : 0.6;
+for (let i = 0; i < 8 && !hit1; i++) { const q = await ev((k) => LD.round(undefined, k), HOPK); rounds.push({ how: q.how, st: q.st, hit: q.hit, aimAt: q.aimAt, frame: q.frame }); if (q.hit && q.hit.hp < q.hit.hp0) hit1 = q; }
 check('a charge sidestepped at the channel: the current pins it at the post, and the ball on the clasp costs it a third', !!hit1 && hit1.hit.hp === 2, rounds);
+const pins = rounds.map((q) => q.frame).filter(Boolean);
+// (FIGHT-1812c, PLAY-1812b: "the channel and the pinned tick sit at the frame's bottom edge while Twinsen is top right")
+const inPic = (f) => !!f?.tick && [f.hero, f.tick].every(([x, y]) => Math.abs(x) <= PIC[0] && Math.abs(y) <= PIC[1]);
 r = await ev(() => { for (let i = 0; i < 90; i++) { game.hero.hp = game.hero.maxHp; game.step(1 / 30); } return LD.tick(); });
 check('phase 2: two mites out of the outflow', r.mites === 2 && r.hp === 2, r);
 // walked out mid-fight, and back
@@ -192,8 +205,10 @@ check('Retry: under the baths, the tick back in the grate at full strength, his 
 // the fight to its end
 rounds = [];
 let won = null;
-for (let i = 0; i < 16 && !won; i++) { const q = await ev(() => LD.round()); rounds.push({ how: q.how, hit: q.hit, hp: q.hp }); if (q.f.l165_b_tick) won = q; }
+for (let i = 0; i < 16 && !won; i++) { const q = await ev(() => LD.round()); rounds.push({ how: q.how, hit: q.hit, hp: q.hp, frame: q.frame }); pins.push(q.frame); if (q.f.l165_b_tick) won = q; }
 check('three charges into the channel, three blows on the clasp: beaten (l165_b_tick, l165_hc5 = 1)', !!won && won.f.l165_hc5 === 1, rounds);
+if (!OLD1812) check('FIGHT-1812c: at every pin he and the pinned tick are both well inside the picture (the room\'s view frames the two)', pins.length >= 4 && pins.every(inPic), pins);
+else console.log('(?fight1812=old: the pins in the picture, for the record)', JSON.stringify(pins));
 r = await ev(() => { for (let i = 0; i < 150; i++) { if (game.state === 'dialog') game.input.taps.add('KeyE'); game.step(1 / 30); } P.settle(); return { t: LD.tick(), killed: game.killed.filter((k) => /^l165d/.test(k)), bar: game.story.l165d._bar ?? null }; });
 check('after: the tick gone down the channel, no mites, the basin running (its warm tint gone), the strainer on the post, no boss bar', !r.t.B && !r.t.shown && r.t.mites === 0 && r.t.basin === false && r.t.strainer === true && r.killed.length === 0 && r.bar === null, r);
 r = await ev(() => { LD.to('hc_mbath'); LD.to('hc_secret'); return LD.tick(); });

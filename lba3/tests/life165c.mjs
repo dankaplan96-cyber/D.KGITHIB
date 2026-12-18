@@ -126,8 +126,22 @@ check('or a kick, walked up to it on the dais: the same; then its look', r.k.lab
 
 // link 3: the examiner
 r = await ev(() => { LC.room('schoolpractice'); const pz0 = LC.puzzle(); const b = LC.use(0.82, -6.0); G.step(1.2); return { pz0, b, E: LC.E(), bar: !!document.querySelector('#bossbar:not(.hidden), #boss:not(.hidden)') }; });
-check('link 3: the bell wakes it; the fight is on', r.b.label === 'p_l165c_ring' && r.E.on && r.E.inEnemies && ['wake', 'chase', 'windup', 'bash', 'open'].includes(r.E.state), r);
+check('link 3: the bell wakes it; the fight is on', r.b.label === 'p_l165c_ring' && r.E.on && r.E.inEnemies && ['wake', 'enter', 'chase', 'windup', 'bash', 'open'].includes(r.E.state), r);
 const pz0 = r.pz0;
+// FIGHT-1812c (PLAY-1812b: "the fight happens in the corner by the desk; Twinsen partly under the wall, Teb crowds the
+// frame"): rung, it walks off its step down to the dais's star and the fight is in the open middle: with him staying at
+// the bell it never comes back into the north strip (desk, bench, clay targets), it swings at him from the ring's edge
+// and stands open after; Teb steps back to the west wall, facing the middle
+const OLD1812 = /fight1812=old/.test((process.env.QUERY || '') + (process.env.Q || ''));
+if (!OLD1812) {
+  r = await ev(() => { const C = S.l165c, E = C.E, c = G.room.center, h = G.hero, seen = new Set(); let maxN = -99, mark = 99, t0 = null;
+    for (let k = 0; k < 60 * 9; k++) { h.hp = h.maxHp; G.step(1 / 60); seen.add(E.state);
+      if (E.state === 'enter' || E.state === 'wake') mark = Math.min(mark, Math.hypot(E.pos.x - c.x - 0.3, E.pos.z - c.z + 0.75));
+      else { if (t0 == null) { t0 = +(k / 60).toFixed(2); mark = Math.min(mark, Math.hypot(E.pos.x - c.x - 0.3, E.pos.z - c.z + 0.75)); } maxN = Math.max(maxN, -(E.pos.z - c.z)); } }
+    return { seen: [...seen], t0, mark: +mark.toFixed(2), north: +maxN.toFixed(2), hero: [+(h.pos.x - c.x).toFixed(2), +(h.pos.z - c.z).toFixed(2)], teb: LC.person('l165_teb2'), tebA: +S.l165c.npc('l165_teb2').angle.toFixed(2) }; });
+  check('FIGHT-1812c: rung, it walks down onto the star in the middle (within 0.4 m of its mark) and the fight is there: with him at the bell it never comes north of the ring\'s edge (z -3.6) by the desk, swings from the edge and stands open', r.seen.includes('enter') && r.t0 != null && r.t0 < 6 && r.mark < 0.4 && r.north <= 3.6 + 0.01 && r.seen.includes('windup') && r.seen.includes('open') && r.hero[1] < -5, r);
+  check('FIGHT-1812c: Teb has stepped back to the west wall (-5.5, -4.8), on the floor, clear of the ways', Math.hypot(r.teb.at[0] + 5.5, r.teb.at[1] + 4.8) < 0.3 && clear(r.teb), r.teb);
+}
 r = await ev(() => { const E = S.l165c.E; E.state = 'chase'; E.angle = E.angleTo(G.hero); const f = LC.ball('front'), h1 = E.hits, b = LC.ball('back'), h2 = E.hits;
   E.state = 'open'; E.stateT = 0; const o = LC.ball('front'), h3 = E.hits;
   E.state = 'chase'; E.angle = E.angleTo(G.hero); const fake = { damage: 2, charged: true, hits: new Set(), arsenal: true }; const l = E.ballHit(fake, E.pos.clone()), h4 = E.hits;
@@ -179,6 +193,8 @@ r = await ev(() => { const h = G.hero; h.mp = 0; h.hp = h.maxHp; const E = S.l16
 check('then one from behind (four hits): "Passed. Again.", l165_sm3 and l165_b_examiner, magic full, back on its step', r.all.includes('l165c_hougo_passed') && r.f.sm3 && r.f.b && r.mp && r.E.state === 'rest' && !r.E.inEnemies, r);
 check('and after the second (four hits): the clay targets and the lever untouched', JSON.stringify(r.pz) === JSON.stringify(pz2), { before: pz2, after: r.pz });
 check('passed, it walks back onto its step', Math.hypot(r.E.at[0] - 2.85, r.E.at[1] + 5.85) < 0.05, r.E);
+r = await ev(() => { for (let k = 0; k < 60 * 6; k++) G.step(1 / 60); return LC.person('l165_teb2'); });
+check('and Teb is back by the pupils\' bench', Math.hypot(r.at[0] + 2.2, r.at[1] + 5.95) < 0.3 && clear(r), r);
 r = await ev(() => { const s = JSON.parse(localStorage.getItem('lba3_save_v1')); return { sm1: s.flags.l165_sm1, sm2: s.flags.l165_sm2, sm3: s.flags.l165_sm3, b: s.flags.l165_b_examiner }; });
 check('the chain\'s flags are in the save', r.sm1 && r.sm2 && r.sm3 && r.b, r);
 // rung once more, then out through the door mid-fight: no bar, no enemy left behind; back in, it rests on its step

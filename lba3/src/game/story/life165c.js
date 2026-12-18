@@ -27,6 +27,7 @@ import { angleDiff, dampAngle } from '../../engine/math.js';
 import { MAT, rbox, cyl, sphere, plane, lathe, canvasTex } from '../props.js';
 import { R161E } from '../rooms161e.js';
 import { PRACTICE161 } from '../rooms161d.js';
+import { stepWalk } from './zeelift.js';
 import '../text/life165c.js';
 
 export const L165C = typeof location === 'undefined' || !/[?&]life165c=old\b/.test(location.search);
@@ -36,6 +37,10 @@ export const L165C_ON = LIFE165_ON && L165C;
 // how to get round it; the red eye glows hot through its tell; the opening flashes; the plates glint after a block.
 // ?fight1812=old as before
 const F1812 = typeof location === 'undefined' || !/[?&]fight1812=old\b/.test(location.search);
+// FIGHT-1812c (PLAY-1812b: "the fight happens in the corner by the desk; Twinsen is partly under the wall, Teb crowds
+// the frame"): the bell sends the examiner off its step down to the dais's star, the open middle, and its ring is the
+// middle (RING1812: the north strip of the desk, the pupils' bench and the clay targets out of it, the star in it); Teb
+// steps back to the west wall while it is on (TEBSIDE), and back to the bench after. Under ?fight1812=old as before
 
 const PI = Math.PI;
 // ---- where (each room's own metres from its centre; rooms161e.js / rooms161d.js)
@@ -62,6 +67,7 @@ const BELL = { x: 0.82, y: 0.982, z: -6.45, reach: [0.82, -6.0], r: 1.5 };
 const HOME = { x: 2.85, z: -5.85, a: 0 };
 const RING = { x0: -4.6, x1: 4.6, z0: -5.3, z1: 4.3 }, STAR = { x0: PR.inner.x0 - 0.45, x1: PR.inner.x1 + 0.45, z0: PR.inner.z0 - 0.45, z1: PR.inner.z1 + 0.45 };
 const HOURGLASS = { x: PR.LX + 0.5, y: 1.5, z: -0.1 };
+const RING1812 = { x0: -4.6, x1: 4.6, z0: -3.6, z1: 4.3 }, MARK1812 = { x: PR.mark.x, z: PR.mark.z }, TEBSIDE = { x: -5.5, z: -4.8 };
 // B4's numbers (LIFE-165 "### B4"): four hits; every third bash wider (a longer tell, a bigger arc); "one heart" is a heart
 // pickup's worth of life (main.js: a heart gives 3): at or under it, TIME
 const B4 = { hits: 4, tell: 0.7, wideTell: 1.6, reach: 1.5, arc: 0.9, wideReach: 2.1, wideArc: 1.5, heart: 3, dmg: 2 };
@@ -73,11 +79,11 @@ class Examiner extends Sentry {
     this.mod = mod; this.on = false; this.hits = 0; this.bashes = 0; this.wide = false;
     this.state = 'rest'; this.hp = this.maxHp = B4.hits; this.home = { x: def.x, z: def.z, a: def.angle ?? 0 }; this.look = null;
   }
-  guarding() { return this.on && (this.state === 'chase' || this.state === 'windup' || this.state === 'wake'); }
+  guarding() { return this.on && (this.state === 'chase' || this.state === 'windup' || this.state === 'wake' || this.state === 'enter'); }
   // (a ball's way in, not where Twinsen stands: a ball banked off a plate comes at its back. The arsenal's and the
   //  lightning's hits carry no velocity: from Twinsen, as the Sentry's own)
   ballHit(ball, p) {
-    if (!this.on) { this.rig.hitFlash(); return 'blocked'; }
+    if (!this.on || this.state === 'enter') { this.rig.hitFlash(); return 'blocked'; }   // (FIGHT-1812c: on its way to the star the test has not begun)
     const v = ball?.vel, from = v && Math.hypot(v.x, v.z) > 0.5 ? { x: p.x - v.x, z: p.z - v.z } : this.game.hero.pos;
     if (this.facesShield(from)) {
       if (ball?.charged) { this.breakGuard(); this.damage(1, p); return 'hit'; }
@@ -85,7 +91,10 @@ class Examiner extends Sentry {
     }
     this.damage(1, p); return 'hit';
   }
-  pulse(C) { if (this.on) super.pulse(C); }
+  pulse(C) { if (this.on && this.state !== 'enter') super.pulse(C); }
+  melee(D, h) { if (this.state === 'enter') { this.rig.hitFlash(); return 'blocked'; } return super.melee(D, h); }
+  forkRing() { return this.state !== 'enter' && super.forkRing(); }
+  yank() { return this.state !== 'enter' && super.yank(); }
   blocked(p) {
     super.blocked(p);
     if (!F1812 || !this.on) return;
@@ -107,6 +116,7 @@ class Examiner extends Sentry {
   // its ring: a move that takes it further out of it (past the posts, onto the dais's star, toward the door) is undone
   gap(x, z) {
     const c = this.mod.c, lx = x - c.x, lz = z - c.z;
+    if (F1812) return Math.max(RING1812.x0 - lx, lx - RING1812.x1, RING1812.z0 - lz, lz - RING1812.z1, 0);   // (FIGHT-1812c: the middle, the star in it)
     const out = Math.max(RING.x0 - lx, lx - RING.x1, RING.z0 - lz, lz - RING.z1, 0);
     const inStar = Math.min(lx - STAR.x0, STAR.x1 - lx, lz - STAR.z0, STAR.z1 - lz);
     return out + Math.max(0, inStar);
@@ -121,8 +131,19 @@ class Examiner extends Sentry {
       case 'stop': this.rig.play('idle'); break;
       case 'wake':
         this.rig.play('windup'); face = this.angleTo(hero);
-        if (this.stateT > 0.9) { this.state = 'chase'; this.stateT = 0; this.coolT = 0.4; }
+        if (this.stateT > 0.9) { this.state = F1812 ? 'enter' : 'chase'; this.stateT = 0; this.coolT = 0.4; }
         break;
+      case 'enter': {
+        // FIGHT-1812c: off its step, down to the star in the middle of the room, its shield up; there (or after 7 s) the
+        // fight proper. Stuck on the way, it steps round as on its way home
+        const m = this.mod.W('schoolpractice', MARK1812.x, MARK1812.z), dx = m ? m.x - this.pos.x : 0, dz = m ? m.z - this.pos.z : 0;
+        this.rig.play('walk');
+        if (!m || Math.hypot(dx, dz) < 0.35 || this.stateT > 7) { this.state = 'chase'; this.stateT = 0; this.coolT = 0.6; face = this.angleTo(hero); break; }
+        face = Math.atan2(dx, dz); sp = 1.7;
+        if (this.stuckT > 0.6 && !(this.detourT > 0)) { this.detourT = 0.9; this.detourS = -(this.detourS || -1); }
+        if (this.detourT > 0) { this.detourT -= dt; face += 1.35 * this.detourS; this.angle = face; }
+        break;
+      }
       case 'chase':
         face = this.angleTo(hero); this.rig.play('walk');
         sp = d > 1.9 ? 1.7 : 0;
@@ -190,10 +211,10 @@ class Examiner extends Sentry {
     if (this.state === 'rest') { this.rig.update(dt, 0); this.sync(); return; }
     if (sp) P.move(this, Math.sin(this.angle) * sp * dt, Math.cos(this.angle) * sp * dt);
     this.applyKnockback(dt);
-    if (this.on) { const g0 = this.gap(ox, oz), g1 = this.gap(this.pos.x, this.pos.z); if (g1 > 1e-3 && g1 > g0 - 1e-4) { this.pos.x = ox; this.pos.z = oz; } }
+    if (this.on && this.state !== 'enter') { const g0 = this.gap(ox, oz), g1 = this.gap(this.pos.x, this.pos.z); if (g1 > 1e-3 && g1 > g0 - 1e-4) { this.pos.x = ox; this.pos.z = oz; } }
     // (PLAY-1812b: the plates read as easels: through the fight one of them catches the light now and then, a gold glint)
     if (F1812 && this.on && Math.random() < dt * 0.6) { const L = g.room?.bankPlates || []; const b = L[Math.floor(Math.random() * L.length)]; if (b) g.particles.burst(b.x, b.y, b.z, '#ffd75a', 7, 1.4); }
-    if (F1812) this.stuckT = (this.state === 'chase' || this.state === 'home') && sp > 0 && Math.hypot(this.pos.x - ox, this.pos.z - oz) < sp * dt * 0.3 ? (this.stuckT || 0) + dt : 0;
+    if (F1812) this.stuckT = (this.state === 'chase' || this.state === 'home' || this.state === 'enter') && sp > 0 && Math.hypot(this.pos.x - ox, this.pos.z - oz) < sp * dt * 0.3 ? (this.stuckT || 0) + dt : 0;
     if (this.state !== 'rest') this.keepOffHero(dt);
     P.fall(this, dt);
     this.rig.update(dt, sp);
@@ -383,7 +404,20 @@ export class Life165C extends ChapterBase {
     if (!g.enemies.includes(E)) g.enemies.push(E);
     g.audio.play('alert', E.pos);
     g.hud.boss?.(1, 'l165c_b4_name');
+    this.aside(true);
   }
+  // FIGHT-1812c: Teb (on the pupils' bench, by the examiner's table) steps back to the west wall while the test is on,
+  // facing the middle, and back to his place after it. A load or a door puts him on his place (recast)
+  aside(on) {
+    const g = this.game, n = this.npc('l165_teb2');
+    if (!F1812 || !n?.present || g.room?.id !== 'schoolpractice') return;
+    const P = PEOPLE.l165_teb2, to = this.W('schoolpractice', ...(on ? [TEBSIDE.x, TEBSIDE.z] : P.at));
+    if (!to) return;
+    const c = this.c, a = on ? Math.atan2(c.x - to.x, c.z - to.z) : P.a;
+    n.controlled = true; n.talking = false; n.listenTo = null;
+    this.tebWalk = { n, pts: [{ x: to.x, z: to.z, a }], spd: 1.2, pts0a: a };
+  }
+  asideStop() { const W = this.tebWalk; this.tebWalk = null; if (W) W.n.controlled = false; }
   // its bash: never under one life point (so never a death and never a clover spent: the test stops at one heart)
   bashHit(E) {
     const g = this.game, h = g.hero, k = (g.combatDir?.diff?.dmg ?? 1) * (g.gadgets?.damageK?.() ?? 1);
@@ -402,6 +436,7 @@ export class Life165C extends ChapterBase {
     this.fight = null;
     if (E) { E.on = false; E.state = 'stop'; E.stateT = 0; const i = g.enemies.indexOf(E); if (i >= 0) g.enemies.splice(i, 1); g.combatDir?.done?.(E); }
     g.hud.boss?.(null, 'l165c_b4_name');
+    this.aside(false);
     const back = () => { if (this.E === E && E) { E.state = 'home'; E.stateT = 0; } };
     if (how === 'time') {
       g.audio.play('tRing'); g.hud.toast('l165c_time');
@@ -439,6 +474,7 @@ export class Life165C extends ChapterBase {
     if (this.col) g.physics.remove(this.col);
     this.E = null; this.col = null;
     if (this.toss) { this.toss.m.visible = false; this.toss = null; }
+    this.asideStop();
   }
 
   // ---------------------------------------------------------------- every frame (phase A's update, then ours)
@@ -448,6 +484,7 @@ export class Life165C extends ChapterBase {
     if (this.want() !== !!this.E) { if (this.E) this.dropE(); else this.makeE(); }
     if (g.state !== 'play') return;
     if (this.slide) this.slideStep(dt);
+    if (this.tebWalk && stepWalk(g, this.tebWalk, dt)) { const W = this.tebWalk; this.tebWalk = null; W.n.controlled = false; W.n.targetAngle = W.pts0a; }   // (there: his own update again, facing that way)
     if (rid === 'school' && this.latch) this.latch.done = !(this.live && this.f.l165_sm1 && !this.f.l165_sm2);
     const E = this.E; if (!E) return;
     if (!g.enemies.includes(E)) E.update(dt);   // (resting or walking back: ours to move; in the fight the game's)

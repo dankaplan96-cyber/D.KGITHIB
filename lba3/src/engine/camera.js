@@ -502,6 +502,7 @@ export const CAMSCENE613W2 = typeof location === 'undefined' || !/[?&]camscene61
 export const CAMSPREAD = typeof location === 'undefined' || !/[?&]camspread=old\b/.test(location.search);
 const CH_KT_TURN = 4.5;   // (CAM-SPREAD: rad/s, ~260 degrees a second: the eased release's turn round his pivot at most this)
 const BL_KEEP = 0.25;   // (CAMSCENE-613 w2: how long the list of merged batches is kept, s: _bl)
+const _isoP = new THREE.Vector3(), ISO_PAIR_K = [0.44, 0.4];   // (FIGHT-1812c: the room view's foe kept inside these shares of the half-width, half-height: _iso)
 const ISO_PITCH = 0.58, ISO_TALK_Q = [0.7, 0.82, 0.95, 1.08, 1.2, 1.32], _isoC = new THREE.Vector3(), _isoD = new THREE.Vector3();   // (CAMSCENE-613 w2: the room view's pitch, and the steeper ones a talk may take: _isoTalk)
 const TC_NEAR = 30;   // (TALKCUT-613: the merged meshes asked are those whose box comes within this many m of the talk)
 const SP_R = 0.35, SP_NEAR = 7, SP_PAD = 0.03, SP_BACK = 1.5, SP_BODY = 0.24;   // (SP_BODY: half a chest's width, x a body's scale)
@@ -617,6 +618,7 @@ export class CameraRig {
     this.occ = null;      // () → the scenery volumes in force (Citadel outdoors), or null (main.js)
     this.relative = false; // () → true when the controls are camera-relative (Modern): the free orbit never turns by itself (main.js)
     this.lockOn = null;    // () → the locked target's position, or null: the Follow camera frames both (main.js)
+    this.isoPair = null;   // (FIGHT-1812c) () → a second point a room's fixed view keeps in the frame with him (a boss he fights there), or null: _iso
     this.aimHold = null;   // () → true while the ball is held and aimed with the mouse cursor: the Follow camera keeps its heading (main.js)
     this.talk = null;      // () → the positions of those talking with him in a dialogue, or null: Follow frames them together (main.js)
     this.speaker = null;   // (FACE-2) () → who speaks now: 'hero', a talker's position (one of talk()'s), or null (main.js)
@@ -3095,7 +3097,11 @@ export class CameraRig {
     const dist = 90, view = R.wide ? R.view : Math.min(R.view, this.isoMax ?? ISO_MAX.far), closer = view < R.view;   // (ISO-CLOSE)
     cam.fov = (2 * Math.atan((view / 2) / dist) * 180) / Math.PI;
     cam.updateProjectionMatrix();
-    const goal = R.center.clone().lerp(hero, closer ? Math.max(R.follow ?? 0.3, 0.85) : R.follow ?? 0.3);
+    // (FIGHT-1812c: a fight in the room, isoPair: the view leans on the middle between him and his foe, eased like any
+    //  other move of the focus below, and keeps the foe inside the picture where that leaves him inside his own box)
+    const pair = this.isoPair?.() || null;
+    const fh = pair ? _isoP.set((hero.x + pair.x) / 2, hero.y, (hero.z + pair.z) / 2) : hero;
+    const goal = R.center.clone().lerp(fh, closer ? Math.max(R.follow ?? 0.3, 0.85) : R.follow ?? 0.3);
     // the view rises and falls with the floor under the hero (rooms on several levels: a gallery, a stair), not
     // with his jumps
     const gy = this.physics ? this.physics.groundAt(hero.x, hero.z, hero.y + 0.3) : R.center.y;
@@ -3112,6 +3118,13 @@ export class CameraRig {
       const half = view / 2, maxR = half * (cam.aspect || 1.78) * 0.42, maxF = (half * 0.36) / Math.sin(ISO_PITCH);
       const er = dr - clamp(dr, -maxR, maxR), ef = df - clamp(df, -maxF, maxF);
       goal.x += er * rx + ef * fx; goal.z += er * rz + ef * fz;
+      if (pair) {
+        // (the foe inside ISO_PAIR_K of the half-width / half-height; a move that would take him out of his box is not made)
+        const hr = dr - er, hf = df - ef, px = pair.x - goal.x, pz = pair.z - goal.z, pr = px * rx + pz * rz, pf = px * fx + pz * fz;
+        const PR = half * (cam.aspect || 1.78) * ISO_PAIR_K[0], PF = (half * ISO_PAIR_K[1]) / Math.sin(ISO_PITCH);
+        const sr = clamp(clamp(0, pr - PR, pr + PR), hr - maxR, hr + maxR), sf = clamp(clamp(0, pf - PF, pf + PF), hf - maxF, hf + maxF);
+        goal.x += sr * rx + sf * fx; goal.z += sr * rz + sf * fz;
+      }
     }
     if (!this.isoFocus || this.cut) this.isoFocus = goal.clone();
     else this.isoFocus.lerp(goal, 1 - Math.exp(-dt * 3));
