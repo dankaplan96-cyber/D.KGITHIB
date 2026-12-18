@@ -8095,3 +8095,28 @@ All three are based on ccr-c1c2c4b9-dep6ed and pushed. Each has its own switch a
   - the tipped cart must stay off the tour's line.
 - **Voices:** Odo's, Ilka's and Twinsen's new lines are not dubbed yet, as the order says. Odo's corner line `bu_od_sweep` is on `local/park-170`.
 - **Phase 2:** not started. It waits for your word.
+
+## 18.12 DOME-118b
+- **Branch:** `local/dome-118b`, based on ccr-c1c2c4b9-dep6ed. Not pushed. One switch, `?dome118b=old`: today's colliders exactly (the asset's three nook columns, the rim as it was).
+- **Done in code, not in Blender.** The asset `assets/poly/dome118.json` and its look are untouched. Why:
+  - the drawn rock is already in the asset's mesh, so the colliders are read from it at load and always match it;
+  - no new export of the mesh and its AO copy;
+  - the old switch stays exact.
+- **1. The nook** (`src/game/dome118.js`, `nookCells`):
+  - Cause: the capstone over the three stacks is drawn at 2.2-2.3 m. The DOMEFEET-1712 crown read only the stacks' own tops (~2.0), because the capstone has corners at its rim and none near a column's middle. So he stood 24-28 cm down in its moss and slate. The round columns also reached past the stacks over the low toes round them, so he stood on air up to 2.2 m over the floor.
+  - Fix: the three nook columns go (all three stacks, the two the order names and the west one at (-7.8, -10.9)). The stacks and the capstone become a height field of 0.15 m boxes, each at the drawn top over its middle, with the cells of a row at one height merged: 269 boxes.
+  - Where the capstone roofs the hollow, its box is a slab whose bottom is the drawn underside (1.74 m or higher). He walks in under it from the nook's mouth as before. The shelf and the stacks' lower plates under the roof have their own boxes.
+  - The coffer and the prize spot are unchanged.
+  - New: the stacks' outer plates are now real steps. With a jump (or the hop-pack, as before) he can get onto the capstone and stand on its moss.
+- **2. The east rim** (`src/game/cliffs.js`, `RIM118`): the rock now has a top. In a small rect past the perch post, a rock cell over steep ground is a floor at the rock's highest drawn point there, but only where that crown is within a step of the islet's top. Where the ledge was, he now stands on the rock's crown (13.39); before, he stood 0.56 m under it. The rock's face lower down the cliff is as it was.
+- **Short tests:**
+  - module-parse PASS (730 files).
+  - `ONLY=citadel feet-on-surface` PASS: class A 1 walked, 0 FAIL, 1 handed on (the roof eave, as before). Before this change it had 4 FAIL: the nook float -2.156, the nook sinks 0.276 and 0.24, and the rim sink 0.559.
+  - dome209 PASS, all sections A-G.
+  - New `tests/dome118b.mjs` 6/6. It checks: no nook columns; a walk from the mouth to the shelf's front on the floor; the toe's floor at 0.29 (it was 2.16); the capstone's floor at 2.25 (it was 2.0); the rim at 13.39 (it was 12.49); and `?dome118b=old` restoring all of it.
+- **Pictures** in `captures/dome-118b/`. Taken on the RTX 4060 (ANGLE D3D11), High, 1920x1080, with a fresh profile for each side. Each has a `-before-after.png` and full-size `-old`/`-new` copies:
+  - `nook-in`: in the nook's mouth under the capstone, the same before and after (the nook stays open);
+  - `nook-toe`: before, on air on a column at 2.16 m over the east toe; after, on the toe;
+  - `nook-capstone`: before, his feet in the moss; after, on it;
+  - `rim`: before, half inside the rock; after, on its crown.
+  - Frame time not measured.
