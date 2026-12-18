@@ -678,10 +678,30 @@
   "c17_envoy": "daniel",
   "c17_mayor": "bill",
   "c17_esmer": "callum",
-  "c18_guard": "eric"
+  "c18_guard": "eric",
+  "l165_tim": "teddy",
+  "l165_lulu": "emmaline",
+  "l165_lulu2": "emmaline",
+  "l165_arthur": "tilly",
+  "l165_fosse": "bill",
+  "l165_teb": "teddy",
+  "l165_teb2": "teddy",
+  "l165_tabata": "matilda",
+  "zm_dusa": "laura",
+  "ih_hcfenn": "bill",
+  "pl_pupil": "riley",
+  "l165_pava": "jessica",
+  "l165_marit": "lily",
+  "l165_orla": "alice",
+  "ih_hctomas": "roger",
+  "ih_hcsabi": "laura",
+  "ih_hcmirra": "sarah",
+  "ih_hcdov": "chris",
+  "lf_queue": "will"
  },
  "aliases": {
-  "hero": "twinsen"
+  "hero": "twinsen",
+  "l165_ilka": "ilka"
  },
  "flags": {
   "arthur": "a boy of 12: KIDVOICE-270 (1.12) re-cast on Tilly (shared library, a young female performer; multilingual v2): the user wanted a real child's voice (Valf, heard at x1.14, did not sound 12) and the library had no English boy voice at a child's pitch (its 'boy' voices are 118-135 Hz). Chosen by automated proxy from an audition of Tilly, Leela and Riley (captures/kidvoice-270/audition): no creak, steady; over all his lines median F0 328 Hz (Valf 342 as recorded, about 390 as heard). Not listened: the user to confirm by ear",
