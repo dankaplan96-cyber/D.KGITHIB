@@ -8470,3 +8470,12 @@ Windows-safe file paths: every `new URL(..., import.meta.url).pathname` (and `pa
 - tools/vesk-face.mjs
 
 `tests/stairback613.mjs` and `tests/desert-polish1.mjs` are fixed on `local/stair-1812b` and `local/stair-1812c`, so they are left untouched here.
+
+## 18.12 DESERT-1812 phase 0
+
+Audit only, no game changes (branch `local/desert-1812-audit`). Owner's rule for this island: identical to LBA2, positions first. Compared against the owner's LBA2 files via the study tables (outside the repo).
+- Docs: `docs/lba-maturity/DESERT-1812-AUDIT.md` (English), `DESERT-1812-AUDIT.he.md` (owner summary), `DESERT-1812-objects.csv` (836 rows: 763 scanned objects, 37 buildings/places, 36 NPCs). Pictures: `captures/desert-1812/audit/` (00/01 are position maps, ours red vs LBA2 blue).
+- Already within 0–3 m of the original: coast, Temple-Park walls/gate/tree/stall/door, Hacienda, lighthouse spots, lamp spots, harbour crane, the mask, the gantry spot, cave doors.
+- Largest position errors: oasis pool ≈ 65 m (it sits in the original town block); fountain 40 m; whole Kesh ≈ 20 m north with 3 houses outside the original town and the gold dome 21 m off, ground 3 m too high; racetrack missing (dig, ridge door and ruins stand on it); stone L-pier missing (wooden pier 25 m north); great hall on the harbour boat's spot; S28 door 17 m from the mask; café 15 m.
+- STUDY.md says our Temple-Park sits round the dig: it does not; our park is at the original's coordinates (within 1 m). The racetrack is what we lack.
+- Proposed rebuild order (positions first): Kesh onto its block (XL), oasis to the south shore (L), racetrack (L), L-pier and lighthouses (M), ferry harbour (M), cemetery crater and the School door in the mask (M), paths (M), park details (S), cut what has no counterpart (S), then shapes and palette (L).
