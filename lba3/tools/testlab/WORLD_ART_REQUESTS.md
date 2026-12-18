@@ -8487,3 +8487,23 @@ DESERT-1812 b (the Temple of Bù entrance as a hero piece). The sheet is ready f
 - Budget: 3,546 triangles (limit 4,000), 42 box colliders, and named spots for the door, the exit, the sign, the guide, the broom, the shelves and the camera.
 - Site: the park's head, on the gate's axis x 53.5 with the stair's foot on the original's door line z −83.8. The original has its door from Temple-Park at our (49.7, −83.8), facing down the park (high confidence; the evidence is in the doc).
 - The hooks to move (door/teleport, the `bu161-park` exit, the grille, the board, Odo's corner in park170) are listed with old and new spots in `docs/lba-maturity/DESERT-1812-TEMPLE.md`. So are the things to clear and the ground work. TEMPLE-163/LIFE-165 hooks are all indoors and unchanged.
+
+## 18.12 DESERT-1812 temple: placed (owner approved)
+
+DESERT-1812 b is placed in the game, on by default. `?desert1812=old` gives the island exactly as before. Nothing is pushed.
+
+- Code:
+  - `src/game/desert1812plan.js` (the switch, the site, the door, the clear boxes, the ground);
+  - `src/game/desert1812.js` (built last before the island's batch is merged: clears the footprint, lays the kit's pieces and colliders, and carries the old front's hooks);
+  - short, switched edits in `desert.js`, `bu70.js`, `park170.js`, `temple161plan.js` and `props613.js`.
+- Hooks:
+  - the park's door into the hall is at (53.5, −93.4) in the portal, reached from the terrace (y 3.0); out by `bu161-park` onto the terrace;
+  - the grille stays across the way in until the dig;
+  - the board and its read are on the forecourt;
+  - Odo's lamp and offering are at the east newel, his broom by the west jamb, and he has an outdoor spot on the forecourt;
+  - the swept flags, the ramp and the stepping stones are retired;
+  - TEMPLE-163/LIFE-165 are indoors and unchanged.
+- Cleared from the footprint: the corral fences' ends, the crate stack, three palms, two shrubs, and the boulders and scree. The water tank stays: moved 2 m west it blocked the way into the well's pen.
+- Old saves inside the new stone load on the forecourt or the terrace.
+- Against LBA2: the gate and the door line match the original. Our well is 2.9 m off and the kiosk 7.5 m off; neither is moved here.
+- Tests and pictures: see `docs/lba-maturity/DESERT-1812-TEMPLE.md` ("Placed") and `captures/desert-1812/temple/`.

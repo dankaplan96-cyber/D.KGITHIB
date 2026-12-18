@@ -7,6 +7,8 @@
 //   3  Odo's new line, third in his cycle, in English and in Hebrew
 //   4  ?park170=old: no corner, his old cycle, the ground and the colliders outside the corner as with it; the front
 //      where it stood (on the swept doorway its foot is a few centimetres lower)
+// Pinned to ?desert1812=old (the old front in the park's corner, where this corner was built); with the new temple at
+// the park's head, Odo's lamp, offering and broom are desert1812.js's and tests/desert1812t.mjs checks them.
 // SERVE=1 answers this checkout. Automated runtime only (SwiftShader).
 import fs from 'node:fs';
 import { launch, open, menu, done, checker } from './lib/boot.mjs';
@@ -15,6 +17,7 @@ let { browser, page } = await launch();
 const ev = (f, a) => page.evaluate(f, a);
 const fromSave = async (name, q) => {
   const v = JSON.parse(fs.readFileSync(new URL('./fixtures/campaign/' + name, import.meta.url), 'utf8')).origins.flatMap((o) => o.localStorage).find((kv) => kv.name === 'lba3_save_v1').value;
+  q = '&desert1812=old' + q;   // (DESERT-1812 b: the corner as PARK-170 built it, at the old front; at the new temple: tests/desert1812t.mjs)
   await open(page, '?nocine' + q); await ev((v) => localStorage.setItem('lba3_save_v1', v), v); await open(page, '?nocine' + q); await menu(page, 'continue');
   await ev(() => { P.settle(); game.regions?.ensure?.('desert', 'test'); game.story.bu?.apply?.();
     const G = game, D = G.rooms.desert, o = D.group.position;

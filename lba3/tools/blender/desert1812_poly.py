@@ -232,7 +232,7 @@ def k_temple():
         block(S, xa - 0.0, xb, Y + 0.62, Y + 0.78, TERR_Z0 - 0.55, TERR_Z0 + 0.08, PALE, drop='-y -x +x')
         P.col((xa + xb) / 2, 0, TERR_Z0 - 0.25, xb - xa, Y + 0.78, 0.55)
         P.colliders[-1]['noStand'] = True
-    P.col(0, 0, (TERR_Z0 + WALL_Z) / 2, 2 * PYL_X0, Y, WALL_Z - TERR_Z0)
+    P.col(0, 0, (TERR_Z0 + WALL_Z) / 2, 2 * PYL_X0, Y, TERR_Z0 - WALL_Z)   # (its depth positive: the box from the wall to the last riser)
     P.colliders[-1]['tread'] = True
 
     # ---- the pylons: from the forecourt to 13 m, battered (the top 0.2 in), a sunk panel with a carved sun on the
@@ -398,7 +398,7 @@ def k_temple():
     panel(S, (-PX, a0 + 1.5, WALL_Z), (2 * PX, 0, 0), (0, 0, PYL_Z1 - WALL_Z), (0, 1, 0), SAND)
     # the back: one wall from pylon to pylon (mostly in the hill; where the ground falls away it closes the body)
     poly(S, [(-PYL_X1, -1.5, PYL_Z1), (PYL_X1, -1.5, PYL_Z1), (PYL_X1, PYL_TOP - 1.0, PYL_Z1), (-PYL_X1, PYL_TOP - 1.0, PYL_Z1)], PEACH_D, (0, 0, -1))
-    P.col(0, -1.5, (WALL_Z + PYL_Z1) / 2 - 1.5, 2 * PX, a0 + 3.0, PYL_Z1 - WALL_Z - 3.0)
+    P.col(0, -1.5, (WALL_Z + PYL_Z1) / 2 - 1.5, 2 * PX, a0 + 3.0, abs(PYL_Z1 - (WALL_Z - 3.0)))   # (behind the portal's 3 m only: the way in stays open to the dark)
     P.colliders[-1]['noStand'] = True
     # (the wall above the porch roof, between the cornice and the roof: hidden by the cornice; no faces)
 
@@ -527,6 +527,7 @@ def run():
             b = [min(v[i] for s in P.s.values() for v in s.v) for i in range(3)] + [max(v[i] for s in P.s.values() for v in s.v) for i in range(3)]
             assert max(abs(x) for x in b) < 16.3, (P.name, b)
             e['bounds'] = [round(x, 3) for x in b]
+            assert all(c['w'] > 0 and c['h'] > 0 and c['d'] > 0 for c in P.colliders), P.name + ': a collider with no size'
             e['colliders'] = P.colliders
             if P.spots:
                 e['spots'] = P.spots

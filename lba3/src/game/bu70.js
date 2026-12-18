@@ -27,6 +27,7 @@ import { E202, EB, DESFEET1712 } from './esmer202.js';   // (ESMERBASE-202, the 
 import './text/bu70.js';
 import { ROOMS161 } from './rooms161.js';   // (ROOMS-161 step 2: the temple's way in from Temple-Park)
 import { PARK_DOOR } from './temple161plan.js';
+import { D1812 } from './desert1812plan.js';   // (DESERT-1812 b: the park's front is desert1812.js's temple now; ?desert1812=old this one)
 import { P170, P170_SWEPT } from './park170.js';   // (PARK-170: Odo's swept flags before the park's front)
 
 export const BU70 = (() => { try { return new URLSearchParams(globalThis.location?.search || '').get('bu70') !== 'old'; } catch { return true; } })();   // (approved 29.11: the default; ?bu70=old)
@@ -178,7 +179,7 @@ export function buildBu70Places(C) {
   // (REF-160: LBA2's at our (49.7, −83.8), 17 m south of the park's well; ?rooms161=old: none). A stone front with the
   // hall's crest, its back in a low mound, facing north to the well; an iron grille across it until chapter 4 (the hall
   // open: story/bu70.js setParkOpen)
-  if (ROOMS161) {
+  if (ROOMS161 && !D1812) {
     const { x, z: dz } = PARK_DOOR, f = dz - 0.8, y = Math.min(C.H(x, f), C.H(x - 2.5, f), C.H(x + 2.5, f)) - 0.05;
     B.add(bbox(6.4, 5.4, 4.0, 0.08, 2.2), M.stone, x, y + 2.0, f - 2.0);                       // the body, sunk a little
     B.add(cyl(3.5, 4.6, 2.0, 16, 2.6), M.stone, x, y + 0.6, f - 4.8);                          // the mound round its back

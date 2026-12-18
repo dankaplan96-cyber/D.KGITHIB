@@ -1,6 +1,6 @@
 # DESERT-1812 b: the Temple of Bù entrance as a hero piece (design sheet)
 
-Status, 18.12: **a design sheet for the owner's OK. Nothing is placed in the game.** Placing it waits for that OK.
+Status, 18.12: **the owner approved the sheet ("כן"), and the entrance is placed in the game**, on by default, `?desert1812=old` for the island as before. See "Placed" at the end. The sections up to it are the sheet's, as approved.
 
 - Sheet: `captures/desert-1812/temple-sheet.jpg`. It was made with the game's renderer on the RTX 4060, at quality High, from a chapter-4 save. A test-only hook mocked the piece at the site below; the hook is not shipped.
 - Piece: `assets/poly/desert1812.json`, built by `tools/blender/desert1812_poly.py`. It goes through the `tools/blender-bridge` script op: kit122 export, kit153 Cycles AO bake with OptiX.
@@ -134,3 +134,98 @@ From the gate, the corral's tall water tank at about (50.5, −66.5) stands in f
 - Retiring park170's front pieces.
 - The new grille.
 - A short walk test: gate → well → forecourt → stair → door → hall → back out.
+
+## Placed (owner approved, 18.12)
+
+The owner saw the sheet and said "כן". The entrance now stands in the game at the sheet's site. It is **on by default**, and **`?desert1812=old` gives the island exactly as before** (today's corner front, its grille, board and stepping stones, Odo's corner at it, the hill uncut).
+
+### Code
+
+- `src/game/desert1812plan.js` (new, imports only the kit reader, so it causes no import cycle) holds:
+  - the switch `D1812`, the kit and its key (fetched with the desert by `props613.js kitsFor613`);
+  - `SITE` (53.5, −83.8, sand 0.5), `TERRACE_Y` 3.0, and `DOOR1812` (53.5, −93.4, r 1.0);
+  - the clear boxes `CLEAR1812`;
+  - `d1812Clear` (desert.js `placeClear`: no rocks, scree, shrubs or cacti in the boxes);
+  - `d1812Ground` (desert.js `heightFn`, last).
+- `src/game/desert1812.js` (new) is called by `desert.js` just before the island's batch is merged. It:
+  - removes the batch parts and colliders whose centres stand in the boxes;
+  - lays the kit's pieces and their colliders (the 12-step flight as `stair` bricks, as the island's other stairs, each running 12 cm under the next);
+  - adds the camera volumes, the way-in's floor, the grille, the board and its read;
+  - places Odo's lamp, offering and broom;
+  - fills `R.bu70.park/parkY/setParkOpen/parkReads`, `R.park170.lamp/door`, and `R.d1812`;
+  - chains its own `R.saneSpot`.
+- One- or two-line edits elsewhere, each behind the switch:
+  - `desert.js` (imports, `placeClear`, `heightFn`, the build call);
+  - `bu70.js` (the old front not built);
+  - `park170.js` (its ramp off);
+  - `temple161plan.js` (`PARK_DOOR`);
+  - `props613.js` (the kit fetched with the desert);
+
+### Hooks: where they are now (desert-local)
+
+| hook | `?desert1812=old` | now |
+|---|---|---|
+| the park's door into `buhall` (`PARK_DOOR`, `story/bu70.js doors()`) | (49.7, −83.8) r 1.0 | (53.5, −93.4) r 1.0, in the portal, reached from the terrace (y 3.0) |
+| leaving the hall (`exitTo('bu161-park')`: the door + 1.8 m) | (49.7, −82.0) | (53.5, −91.6) a 0, on the terrace before the portal |
+| the grille until the dig (`setParkOpen`, `R.d1812.grille`, `gcol`) | across the old doorway | across the portal's opening at z −92.6, 3 × 4.2 m, collider on while shut |
+| the board "TEMPLE OF BÙ ▼ THE OLD WAY DOWN", read `bu_parkgate` | board (47.1, −81.2) | board (45.4, −82.0) a 0.25 on the forecourt; read 1.2 m before it (45.7, −80.8) |
+| Odo's outdoor spot | none | `R.d1812.guide` (60.9, −81.4) a −0.35, on the forecourt's flags (no one is placed there yet) |
+| camera volumes | the old body | the temple's walls, pylons, columns and entablature (noStand boxes 4 m and taller) |
+| Odo's lamp (`R.park170.lamp`, its flame and glow) | the niche in the old front (51.42, −84.47) | on the east newel's shelf (59.1, −82.07), 1.06 m up; the offering on the flags below |
+| his broom | the old west jamb | on the terrace against the portal's west jamb (51.65, −92.1) |
+| the swept flags, the sand ramp (`p170Ground`) | before the old front | retired (the forecourt is the swept floor) |
+| the 12 stepping stones | z −82.8 … −73.7 on x 49.7 | retired: the park's east side leads to the forecourt, and the stair is the way up |
+| the well and rope, the bed, the kiosk, the gate | | unchanged |
+| TEMPLE-163 / LIFE-165 | | all indoors: unchanged |
+
+### Cleared
+
+- From the island's batch, 42 parts:
+  - the corral fences' ends (west x 45.0–45.6, z −73.3 … −79.8; east x 62.2–63.1, z −75.1 … −84.9);
+  - the crate stack on posts at (60, −75.2);
+  - the palms at (56.1, −80.9), (60.4, −82.9) and (46.4, −73.6);
+  - the two dry shrubs.
+- 11 colliders of those.
+- The boulders and scree on the hill in the footprint: never placed.
+- The water tank on posts stays at (49.4, −65.0). Moved 2 m west it blocked the way into the well's pen (desert-polish3 3c stuck at (46.8, −63.3)), so that move was dropped. From the gate it hides part of the stair's west half.
+
+### Ground
+
+- The forecourt, the bays beside the stair and the ground inside the pylons are level at 0.52 (the flags' top is 0.60).
+- The sand round the forecourt is eased to that level over 3.5 m.
+- Under the flight there is a ramp 8–18 cm under each tread's nose.
+- Under the terrace the hill is cut to 2.92, and to 2.92 in the way in to the dark (the terrace's top is 3.0).
+- The way in has its own floor of shaded flags from the wall's face to the dark, a tread at 3.0, so no cut sand shows in the doorway.
+
+### Old saves
+
+A save standing inside the new stone (a pylon, the portal's walls, a column, a cheek) is put on the nearest free spot of the terrace (if it was behind the stair's top) or of the forecourt's front (`R.d1812.saneSpot`, first in `R.saneSpot`'s chain; then `main.js unwedge` as for every load). A save on the old front's spots loads where it was, on the stone of the stair.
+
+### Against the original's layout (the LBA2 study, outside the repo)
+
+- The gate is at the original's spot: the totem poles at (51.4 / 55.7, −54.3), axis x ≈ 53.5. The entrance stands on that axis.
+- The temple door: the original's cave mouth at (49.7, −83.9) faces down the park. The new stair's foot is on that line, and its 10 m width takes in x 49.7.
+- **Off by more than 2 m, not moved in this branch:**
+  - the well: ours (52.4, −66.6), the original's (49.6, −67.5), 2.9 m;
+  - the kiosk: ours (49.0, −50.2), the original's (48, −42.8), 7.5 m.
+  Moving the well means moving its `bu_well` door, its rope and Odo's bed. Moving the kiosk means moving its queue and read. Both are for a later order.
+- The original walls its park with white balustrades (body 78); ours are post-and-rail fences on the same lines.
+
+### Tests (short, the RTX 4060 desktop, 18.12)
+
+- PASS:
+  - module-parse;
+  - `tests/desert1812t.mjs` (new): the switch both ways; the walk by keys from the gate up the stair into the door and back out; Odo's spots; the grille shut before the dig and open after; four old saves inside the new stone moved clear;
+  - park170 (pinned to `?desert1812=old`: it tests the old corner's front);
+  - edges168;
+  - feet-on-surface (`ONLY=desert`);
+  - desert-polish3 (after the tank move was dropped);
+  - life165;
+  - temple163-cart, temple163-ways, temple163-guard.
+- chapter4 FAIL, 25 checks, all from older work: the same 25 checks fail with `?desert1812=old`, line for line. The first is the foreman's desk, where an interior look wins the prompt. The keypad checks and the five discs then fail after it.
+- stuck-sweep: not run.
+- No frame-time measurement.
+
+### Pictures
+
+`captures/desert-1812/temple/`: gate, forecourt, terrace and village. Each is one picture with before (`?desert1812=old`) on the left and after on the right, from the sheet's play cameras: chapter 4, RTX 4060, High, 1920×1080, a fresh profile.
