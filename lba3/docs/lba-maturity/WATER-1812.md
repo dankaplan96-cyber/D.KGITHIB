@@ -24,8 +24,11 @@ collider, no water level, no swim rule, no character changed.
   for all pools), `roomDark` (indoors, a sump's or a cistern's).
 - Kit pieces built in Blender (`kitpack.js` `piece()`): with the switch on, the water triangles of the pieces listed
   in `KIT_WATER` (`oldwater.js`) are dropped from their slot's index (picked by height, radius from the water spot and
-  an up normal; the vertex arrays kept) and a `stillDisc`/`stillRect` laid at the same spot. Every placement of those
-  pieces is covered (`piece()` is the only path that builds them; `geometry()` is used by no caller for these).
+  an up normal; the vertex arrays kept) and a `stillDisc`/`stillRect` laid at the same spot. `piece()` lays the surface
+  itself. The kit's `geometry(name, kind)` returns the cut slot too (except for `wellWater`, cut in `piece()` only); the
+  one caller that builds one of these pieces from `geometry()` is props613's `geo613(130, 'trough')` in `desertold.js`,
+  which lays the kit's surface back (`kitWater(...).surfaces()`). Checked by grep of every name in `KIT_WATER` and of
+  every `geometry(`/`Geometry(` caller (props613 `merged`, `rooms140.js`): no other caller asks for these pieces.
 
 ## Inventory
 
@@ -59,7 +62,7 @@ Status: **new** (on `stillWater`/`basinWater`), **left** (not a still water surf
 | 17a | Desert village troughs (4 on) | props130 `trough` through `geo613` · `desertold.js` trough() | the kit's two dark triangles | cut (kitpack `geometry`), the kit's surface laid on `stillWater('dark')` | new |
 | 18 | Desert barrels | `desertdress.js` barrel() water top | `#4a95b4` disc in a batch | `stillWater('dark')` disc | new |
 | 19 | Hacienda women's bath (4 on) | `rooms161.js` pool + the rim's bucket + Mirra's bucket | see-through glass plane / discs over tiles | `stillWater('pool')` rect and discs | new |
-| 19c | Hacienda courtyard trough by the gate (4 on) | `rooms161.js` | a glass slab on a stone block | `stillWater('dark')` rect flush on the stone | new |
+| 19c | Hacienda courtyard trough by the gate (4 on) | `rooms161.js` | a glass slab on a stone block | `stillWater('roomDark')` rect flush on the stone (a room: the fixed light) | new |
 | 19a | Hacienda courtyard | the Kesh line's tiled gutter · `rooms161.js` | see-through glass strip | left: a running film in a gutter | left |
 | 19b | Temple of Bu | the sea model on the table · `temple163.js` | `#3a7a9a` disc | left: a model of the sea, not water | left |
 | 20 | Hacienda courtyard fountain | `rooms161.js` | dry by story (sand) | nothing to change | left |

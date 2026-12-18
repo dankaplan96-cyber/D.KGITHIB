@@ -392,7 +392,7 @@ function court(scene, physics, reg) {
   // a stone trough by the gate's lane, a bucket on its rim (the water carried in from the well outside)
   k.add(rbox(1.8, 0.6, 0.6, 0.05), stone, 5.6, 0.3, 3.9);
   // (WATER-1812: the trough's water Citadel's still water, flush over the stone's top; `?water1812=old`: the glass slab)
-  if (W1812) k.add(stillRect(1.5, 0.32), stillWater('dark'), 5.6, 0.606, 3.9); else k.add(rbox(1.5, 0.02, 0.32, 0.01), MAT.glass('#5fb8d0', 0.8), 5.6, 0.612, 3.9);
+  if (W1812) k.add(stillRect(1.5, 0.32), stillWater('roomDark'), 5.6, 0.606, 3.9); else k.add(rbox(1.5, 0.02, 0.32, 0.01), MAT.glass('#5fb8d0', 0.8), 5.6, 0.612, 3.9);
   B.col(5.6, 3.9, 0.9, 0.3, 0.6, { block: true }); k.add(cyl(0.15, 0.12, 0.26, 12, true), MAT.wood('honey'), 6.85, 0.13, 3.75);
   for (const z of [P.mbath.z, P.wbath.z]) for (const s of [-1, 1]) sconce(k, LX, z + s * 1.25, Math.PI / 2, 2.2);
   sconce(k, -6.4, BZ, 0); sconce(k, 2.6, BZ, 0);
