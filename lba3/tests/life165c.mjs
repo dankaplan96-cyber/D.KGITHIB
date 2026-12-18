@@ -160,7 +160,8 @@ check('a save mid-fight loads with the examiner back on its step and no fight on
 //  the aim on the plate, not on it)
 const NEAR = [[-0.75, 1.25], [0.97, 1.9], 4, false], FAR = [[-2.5, -5.5], [0.41, 1.83], 1, true], CONE = [[5.5, -3.5], [-1.15, 2.36], 4, true];
 r = await ev(([NEAR, FAR, CONE]) => { const h = G.hero; h.hp = h.maxHp; LC.use(0.82, -6.0); G.step(1.0);
-  return { mirrors: G.room.colliders.filter((c) => c.mirror).length, on: !!S.l165c.fight, near: LC.bank(...NEAR), far: LC.bank(...FAR), cone: LC.bank(...CONE), E: LC.E() }; }, [NEAR, FAR, CONE]);
+  const at = h.pos.clone(), out = { mirrors: G.room.colliders.filter((c) => c.mirror).length, on: !!S.l165c.fight, near: LC.bank(...NEAR), far: LC.bank(...FAR), cone: LC.bank(...CONE), E: LC.E() };
+  h.pos.copy(at); G.step(0.2); return { ...out, room: G.room?.id }; }, [NEAR, FAR, CONE]);   // (back where he rang the bell)
 const bankOk = (b) => b.hit && b.tgt === 'plate' && b.first?.kind === 'wall' && b.first.mirror && !b.res.includes('blocked');
 check('B4\'s bank shot, played: he turns to a brass plate and throws; the ball comes off its face (angle in = angle out) and strikes the examiner\'s back, three times (near, standing; far; with it in the aim\'s cone, nearer than the plate)', r.mirrors === 5 && r.on && bankOk(r.near) && bankOk(r.far) && bankOk(r.cone) && r.cone.hits === 3 && r.E.on, r);
 r = await ev(() => { const h = G.hero; h.mp = 0; h.hp = h.maxHp; const E = S.l165c.E; LC.clear();
