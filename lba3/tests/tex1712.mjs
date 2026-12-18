@@ -59,6 +59,8 @@ console.log(`TOTAL ${f1} faces, stretched ${o} -> ${n} (${n ? inst + ' of them i
 check('1. the default: stretched faces near 0 (<= 1 % of the faces, <= 1/20 of ?tex1712=old)', n <= f1 * 0.01 && n * 20 <= o, { old: o, now: n, faces: f1 });
 if (!ALL) check('2. ?tex1712=old gives the old count (BASE, within 3 %)', BASE == null ? o > 0 : Math.abs(o - BASE) <= BASE * 0.03, { old: o, base: BASE });
 check('3a. the same textured triangles both ways (only uv numbers change: none added or lost)', t0 === t1, { old: t0, now: t1, measured: [f0, f1] });
-check('3b. the same number of meshes in the scene (no draw added)', old.meshes === now.meshes, { old: old.meshes, now: now.meshes });
+// (a mesh comes and goes with the scene's timing: ?tex1712=old against itself gave 8,209 and 8,210, 18.12; the pass adds
+//  no mesh, so within 2)
+check('3b. the same number of meshes in the scene (no draw added; within 2, the scene\'s own timing)', Math.abs(old.meshes - now.meshes) <= 2, { old: old.meshes, now: now.meshes });
 check('3c. the characters\' UVs the same (Twinsen, his hair, the people)', old.chars.hash === now.chars.hash && old.chars.meshes === now.chars.meshes, { old: old.chars, now: now.chars });
 done();

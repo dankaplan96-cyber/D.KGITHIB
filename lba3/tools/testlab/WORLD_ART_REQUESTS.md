@@ -8138,3 +8138,17 @@ All three are based on ccr-c1c2c4b9-dep6ed and pushed. Each has its own switch a
   - `tests/tex1712.mjs`: PASS 1 (3,023 ≤ 1 % of 589,346 and ≤ 1/20 of 156,690), PASS 2 (old 156,690 = base), PASS 3a (596,543 tiled triangles both ways), PASS 3b (8,209 meshes both ways), PASS 3c (98 character meshes, the same UV hash). VERDICT: PASS.
   - `tests/module-parse.mjs`: PASS (728 files).
   - `tests/rooms161c.mjs`: functional 61 passed, 0 failed. VERDICT: PASS.
+
+## 18.12 TEX-1712, second pass (the coordinator's notes on the first pictures)
+
+- **Branch:** `local/tex-1712` in the lba3-w6 worktree, not pushed. Write-up: `docs/lba-maturity/TEX-1712.md`. Same files as the first pass (`src/engine/tex1712.js`, `tests/tex1712.mjs`), plus `textures.js` exporting `layoutOf` (a generated wall texture's courses and blocks, read only).
+- **1. The pier beside Twinsen's door:** checked face by face in the owner's view. The pale strip between the quoin and the frame is the house's own `rubbleHouse` wall (merged), the same piece as the whole front; the jambs too. U along the wall, V up, 2.2 m per repeat both ways in both builds. No other mesh, material, decal or instance draws there. The stones are wider than tall; turned upright (the photo is rolled about 40°) the owner's photo shows them wide on both piers. So this wall is unchanged. In that view the step and sill slabs (long stretched slats) are now blocks in courses along their length, and the quoins dressed blocks. Pictures: `captures/tex-1712/photo-*.png`.
+- **2. Window lintels:** small pieces of the block textures (`stone`, `fortStone`) are moved inside one course and block instead of starting at the tile's corner (its joint and clipped last course), and a box-projected face wider than every block is drawn in along U, at most 1.4×, to fit the widest. A small piece also takes one scale for all its faces. Each lintel face is now one clean stone (`door-zoom.png`).
+- **3. Round shapes:** a smooth-shaded piece turned about an upright axis (0.2 m² or more) is never box-projected. It takes A at its own courses (the finer repeat kept, not below 1/1.6 of the usual size) or C, wrapped round its axis by arc and profile length, whichever leaves fewer faces wrong. Faces are also welded into pieces without regard to their normals, so a flat-shaded dome is one piece with one scale. Result: the desert's domed caps show courses of proportioned blocks ringing the cap and its brim, with no facet seams. Zeelich's glass dome is even, with no fragments at the facets, and the stone base ring's smear is gone.
+- **Counts:** 156,690 to 4,951 (0.84 %, limit 1 %). The first pass reached 3,023. The rise is by design: round pieces keep narrower faces near their tops, and caps keep finer courses. Also left: Hamalayi's welded faceted rocks (256 faces at about 12 × 8 m) and the well's stepping stones, now plainer. Both are noted in the write-up.
+- **Office, School, desert.js, Temple of Bù:** no edits; the shared pass runs on their geometry as before.
+- **Tests as printed:**
+  - `tests/tex1712.mjs`: PASS 1 to 3c, VERDICT: PASS. Check 3b now allows 2 meshes, because `?tex1712=old` against itself gave 8,209 and 8,210.
+  - `tests/module-parse.mjs`: PASS (728 files).
+  - `tests/rooms161c.mjs`: 61 passed, 0 failed.
+- **Pictures** (`captures/tex-1712/`, RTX 4060, High, 1920×1080, all retaken and looked at full size): door, photo (new: the owner's angle), station, cliffs, well, zeelich, desert.

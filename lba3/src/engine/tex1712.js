@@ -27,6 +27,7 @@
 // is already drawn keeps its batches.
 // ?tex1712=old: the pass does not run (today's look).
 import * as THREE from 'three';
+import { textures, layoutOf } from './textures.js';
 
 export const TEX1712 = { on: typeof location === 'undefined' || !/[?&]tex1712=old\b/.test(location.search), log: [] };
 const ANISO = 1.5, OUT = 2, MIN_A = 0.01, CELL = 8;
@@ -52,7 +53,7 @@ function tiledScale(m) {
   const e = t.matrix.elements;
   if (Math.abs(e[1]) > 1e-6 || Math.abs(e[3]) > 1e-6 || !(Math.abs(e[0]) > 1e-6) || !(Math.abs(e[4]) > 1e-6)) return null;
   if (SKIP_TEX.test(t.name || '') || SKIP_TEX.test(m.name || '')) return null;
-  return { src: t.source.uuid, rx: Math.abs(e[0]), ry: Math.abs(e[4]) };
+  return { src: t.source.uuid, rx: Math.abs(e[0]), ry: Math.abs(e[4]), au: e[0], bu: e[6], av: e[4], bv: e[7] };   // (the map's texture coordinate: au·u + bu, av·v + bv)
 }
 function pathSkip(o, root, named) { for (let p = named ? o.parent : o; p && p !== root; p = p.parent) if (SKIP_PATH.test(p.name || '')) return true; return false; }
 
@@ -207,32 +208,139 @@ export function retile(root, area = '', opt = {}) {
   return st;
 }
 
-// one geometry: its UV pieces (vertices joined by the triangles; a non-indexed geometry's corners welded by place, UV
-// and normal), each piece holding a wrong face fixed by A (rescale) or B (projection), whichever leaves fewer wrong
-// a geometry's UV pieces: per vertex, its piece's root (vertices joined by the triangles; a non-indexed geometry's
-// corners welded by place, UV and normal, quantised and hashed, the hash's equals checked)
+// ---- TEX-1712 (second pass, the coordinator's notes on the first pictures)
+// (a: a small piece rescaled or projected starts at the tile's corner, where a block texture has its joint and its
+//  clipped last course: a lintel's 16 cm face or its 6 cm top showed a dark joint band. For the generated block textures
+//  (textures.js layouts: `stone`, `fortStone`), a piece smaller than a course or a block is moved within the tile so it
+//  sits inside one stone — the scale is not changed, only where in the tile it falls)
+let LAYOUTS = null;
+function layoutFor(src) {
+  if (!LAYOUTS) {
+    LAYOUTS = new Map();
+    try {
+      for (const [nm, t] of Object.entries(textures())) {
+        const L = t?.isTexture && t.source ? layoutOf(nm) : null;
+        if (!L || (L.kind !== 'blocks' && L.kind !== 'blocks2') || !L.blocks?.length) continue;
+        const N = L.N, rows = new Map();
+        for (const b of L.blocks) {
+          const y = b[1], h = Math.min(b[3] ?? L.rh, N - y);
+          let row = rows.get(y);
+          if (!row) rows.set(y, (row = { v0: t.flipY === false ? y / N : 1 - (y + h) / N, h: h / N, cells: [] }));
+          row.cells.push([b[0] / N, b[2] / N]);
+        }
+        LAYOUTS.set(t.source.uuid, [...rows.values()]);
+      }
+    } catch (e) { /* (no layouts: no moving) */ }
+  }
+  return LAYOUTS.get(src);
+}
+const JOINT = 0.03;   // (a block's joint and rounded arris, in tile units, kept clear each way together)
+// [shift along U, shift along V, U drawn in by] (shifts in texture units), for a piece covering s0..s1 (U) and t0..t1 (V)
+function stoneShift(rows, s0, s1, t0, t1, squeeze) {
+  const e = t1 - t0, es = s1 - s0;
+  if (!(e < 0.9)) return null;
+  const tall = rows.reduce((m, r) => Math.max(m, r.h), 0);
+  let fit = rows.filter((r) => r.h >= e + JOINT); if (!fit.length) fit = rows.filter((r) => r.h >= tall - 1e-6);
+  const c = (t0 + t1) / 2, cs = (s0 + s1) / 2;
+  const wrap = (d) => d - Math.round(d);
+  // (the nearest course holding a block the piece fits in; else, when the piece is wider than every block, the widest
+  //  block, the piece drawn in to fit it — at most SQUEEZE, a lintel's face then one stone — or centred on it)
+  let best = null;
+  for (const r of fit) {
+    const dt = wrap(r.v0 + r.h / 2 - c);
+    if (es < 0.9) for (const [x, w] of r.cells) if (w >= es + JOINT) { const ds = wrap(x + w / 2 - cs), sc = Math.abs(dt) + Math.abs(ds); if (!best || sc < best.sc) best = { sc, ds, dt, f: 1 }; }
+  }
+  if (best) return [best.ds, best.dt, 1];
+  let row = null, dt = 0, bt = Infinity;
+  for (const r of fit) { const d = wrap(r.v0 + r.h / 2 - c); if (Math.abs(d) < bt) { bt = Math.abs(d); row = r; dt = d; } }
+  if (!(es < 0.9)) return [0, dt, 1];
+  let W = null; for (const r of fit) for (const cell of r.cells) if (!W || cell[1] > W.w) W = { r, x: cell[0], w: cell[1] };
+  const f = squeeze ? (W.w - JOINT) / es : 0;
+  if (f >= 1 / SQUEEZE) return [wrap(W.x + W.w / 2 - cs), wrap(W.r.v0 + W.r.h / 2 - c), f];
+  let ds = 0, bw = -1; for (const [x, w] of row.cells) if (w > bw) { bw = w; ds = wrap(x + w / 2 - cs); }
+  return [ds, dt, 1];
+}
+const SQUEEZE = 1.4;
+// a piece's new UVs ([u, v] pairs, edited in place) moved inside one stone of its block texture when it is small
+// (squeeze: B's faces, true to scale both ways, may be drawn in along U to fit one block)
+function settle(r, list) { settleIn(r, list.map((w) => [w, 0])); }
+function settleIn(r, refs, squeeze = false) {
+  const rows = layoutFor(r.src); if (!rows || !r.au || !r.av) return;
+  let s0 = Infinity, s1 = -Infinity, t0 = Infinity, t1 = -Infinity;
+  for (const [a, o] of refs) { const s = r.au * a[o] + r.bu, t = r.av * a[o + 1] + r.bv; if (s < s0) s0 = s; if (s > s1) s1 = s; if (t < t0) t0 = t; if (t > t1) t1 = t; }
+  const d = stoneShift(rows, s0, s1, t0, t1, squeeze); if (!d) return;
+  const du = d[0] / r.au, dv = d[1] / r.av, uc = ((s0 + s1) / 2 - r.bu) / r.au, f = d[2];
+  for (const [a, o] of refs) { a[o] = uc + (a[o] - uc) * f + du; a[o + 1] += dv; }
+}
+// (b: round shapes — domes, spheres, lathes, a cylinder's side, rocks — are not box-projected: B gives them flat facets
+//  with seams. A piece is round when its corners' normals bend a little away from its faces' (smooth shading))
+const ROUND_A = 0.2;   // m²: a round piece this big or bigger is never box-projected
+function roundPiece(g, list, m, vid) {
+  const nor = g.attributes.normal, pos = g.attributes.position;
+  let smooth = 0, all = 0;
+  for (const k of list) {
+    const i = m.tri[k], a = vid(i), b = vid(i + 1), c = vid(i + 2);
+    const ax = pos.getX(b) - pos.getX(a), ay = pos.getY(b) - pos.getY(a), az = pos.getZ(b) - pos.getZ(a);
+    const bx = pos.getX(c) - pos.getX(a), by = pos.getY(c) - pos.getY(a), bz = pos.getZ(c) - pos.getZ(a);
+    let nx = ay * bz - az * by, ny = az * bx - ax * bz, nz = ax * by - ay * bx; const l = Math.hypot(nx, ny, nz); if (!(l > 0)) continue;
+    nx /= l; ny /= l; nz /= l; all++;
+    // (a curved surface's corner normals lean 6°–32° off its faces; a welded box corner's ~55°, a flat face's 0°)
+    if (nor) for (const v of [a, b, c]) { const d = Math.abs(nx * nor.getX(v) + ny * nor.getY(v) + nz * nor.getZ(v)); if (d < 0.995 && d > 0.85) { smooth++; break; } }
+  }
+  return all > 0 && smooth / all > 0.4;
+}
+
+// (and turned about an upright axis — a dome, a cap, a lathe's vase, an upright column: in the geometry's own space each
+//  corner's normal points out from the axis through the piece's middle (an oval one's too, measured in its half-widths),
+//  or up/down; a statue or a rock does not, it chooses as any piece)
+const UPC = [0, 0];   // (upright's last axis, x and z in the geometry's space)
+function upright(g, list, m, vid) {
+  const nor = g.attributes.normal, pos = g.attributes.position; if (!nor) return false;
+  const vs = [];
+  let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
+  const step = Math.max(1, Math.floor(list.length / 300));
+  for (let i = 0; i < list.length; i += step) for (let j = 0; j < 3; j++) { const v = vid(m.tri[list[i]] + j), x = pos.getX(v), z = pos.getZ(v); vs.push(v); if (x < x0) x0 = x; if (x > x1) x1 = x; if (z < z0) z0 = z; if (z > z1) z1 = z; }
+  const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, ax = (x1 - x0) / 2, az = (z1 - z0) / 2; if (!(ax > 0 && az > 0)) return false;
+  UPC[0] = cx; UPC[1] = cz;
+  let ok = 0, all = 0;
+  for (const v of vs) {
+    const rx = (pos.getX(v) - cx) / ax, rz = (pos.getZ(v) - cz) / az, rl = Math.hypot(rx, rz);
+    const nx = nor.getX(v), ny = nor.getY(v), nz = nor.getZ(v), nl = Math.hypot(nx, ny, nz); if (!(nl > 0)) continue;
+    all++;
+    if (Math.hypot(nx, nz) / nl < 0.08 || rl < 0.04) { ok++; continue; }
+    const hx = nx * ax, hz = nz * az, hl = Math.hypot(hx, hz);
+    if (Math.abs(rx * hz - rz * hx) / (rl * hl) < 0.2 && rx * hx + rz * hz > 0) ok++;
+  }
+  return all > 0 && ok / all >= 0.85;
+}
+
+// a geometry's UV pieces: per vertex, its piece's root (vertices joined by the triangles, and corners welded by place,
+// UV and material, quantised and hashed, the hash's equals checked)
 function piecesOf(g) {
-  const pos = g.attributes.position, uv = g.attributes.uv, nor = g.attributes.normal, idx = g.index;
+  const pos = g.attributes.position, uv = g.attributes.uv, idx = g.index;
   const nv = pos.count, par = new Int32Array(nv); for (let i = 0; i < nv; i++) par[i] = i;
   const find = (a) => { while (par[a] !== a) { par[a] = par[par[a]]; a = par[a]; } return a; };
   const join = (a, b) => { a = find(a); b = find(b); if (a !== b) par[a] = b; };
-  if (!idx) {
-    const q = (v, s) => Math.round(v * s) | 0;
-    const PA = pos.array, UA = uv.array, NA = nor ? nor.array : null, F = PA instanceof Float32Array && UA instanceof Float32Array && !pos.normalized && !uv.normalized && (!NA || NA instanceof Float32Array);
-    const key = new Map(), KQ = new Int32Array(nv * 8);
-    for (let v = 0; v < nv; v++) {
-      const o8 = v * 8;
-      KQ[o8] = q(F ? PA[v * 3] : pos.getX(v), 1e4); KQ[o8 + 1] = q(F ? PA[v * 3 + 1] : pos.getY(v), 1e4); KQ[o8 + 2] = q(F ? PA[v * 3 + 2] : pos.getZ(v), 1e4);
-      KQ[o8 + 3] = q(F ? UA[v * 2] : uv.getX(v), 1e5); KQ[o8 + 4] = q(F ? UA[v * 2 + 1] : uv.getY(v), 1e5);
-      if (nor) { KQ[o8 + 5] = q(F ? NA[v * 3] : nor.getX(v), 100); KQ[o8 + 6] = q(F ? NA[v * 3 + 1] : nor.getY(v), 100); KQ[o8 + 7] = q(F ? NA[v * 3 + 2] : nor.getZ(v), 100); }
-      let h = 0; for (let c = 0; c < 8; c++) h = (Math.imul(h, 31) + KQ[o8 + c]) | 0;
-      const f = key.get(h);
-      if (f === undefined) { key.set(h, v); continue; }
-      let same = true; for (let c = 0; c < 8; c++) if (KQ[f * 8 + c] !== KQ[o8 + c]) { same = false; break; }
-      if (same) join(f, v);
-    }
-    for (let i = 0; i + 2 < nv; i += 3) { join(i, i + 1); join(i + 1, i + 2); }
-  } else {
+  // corners welded by place, UV and material (not by normal: a flat-shaded dome's facets meet with one place and UV but
+  // two normals, and are one piece — one scale for all of them, else each facet took its own and the pattern broke at
+  // every edge: Zeelich's glass dome; an indexed geometry's too, mergeStatic keeps a flat facet's corners apart)
+  const gid = new Int32Array(nv);
+  for (const gr of g.groups || []) { const n = idx ? idx.count : nv, e = Math.min(n, gr.start + gr.count); for (let i = gr.start; i < e; i++) gid[idx ? idx.getX(i) : i] = (gr.materialIndex ?? 0) + 1; }
+  const q = (v, s) => Math.round(v * s) | 0;
+  const PA = pos.array, UA = uv.array, F = PA instanceof Float32Array && UA instanceof Float32Array && !pos.normalized && !uv.normalized;
+  const key = new Map(), KQ = new Int32Array(nv * 6);
+  for (let v = 0; v < nv; v++) {
+    const o6 = v * 6;
+    KQ[o6] = q(F ? PA[v * 3] : pos.getX(v), 1e4); KQ[o6 + 1] = q(F ? PA[v * 3 + 1] : pos.getY(v), 1e4); KQ[o6 + 2] = q(F ? PA[v * 3 + 2] : pos.getZ(v), 1e4);
+    KQ[o6 + 3] = q(F ? UA[v * 2] : uv.getX(v), 1e5); KQ[o6 + 4] = q(F ? UA[v * 2 + 1] : uv.getY(v), 1e5); KQ[o6 + 5] = gid[v];
+    let h = 0; for (let c = 0; c < 6; c++) h = (Math.imul(h, 31) + KQ[o6 + c]) | 0;
+    const f = key.get(h);
+    if (f === undefined) { key.set(h, v); continue; }
+    let same = true; for (let c = 0; c < 6; c++) if (KQ[f * 6 + c] !== KQ[o6 + c]) { same = false; break; }
+    if (same) join(f, v);
+  }
+  if (!idx) { for (let i = 0; i + 2 < nv; i += 3) { join(i, i + 1); join(i + 1, i + 2); } }
+  else {
     // (every triangle of the geometry joins its corners: a vertex shared with a range of another material too)
     const I = idx.array; for (let i = 0; i + 2 < idx.count; i += 3) { join(I[i], I[i + 1]); join(I[i + 1], I[i + 2]); }
   }
@@ -265,26 +373,93 @@ function fixGeometry(g, it, m, T, bad, root) {
     // A: rescale U and V to the usual scale (the area-weighted median of what each face asks)
     const fu = [], fv = [];
     for (const k of list) { if (m.area[k] < MIN_A || m.mu[k] < 0 || !isFinite(m.mu[k]) || !(T[k] > 0)) continue; fu.push(m.mu[k] / (T[k] * r.rx), m.area[k]); fv.push(m.mv[k] / (T[k] * r.ry), m.area[k]); }
-    const FU = wmedian(fu), FV = wmedian(fv);
+    let FU = wmedian(fu), FV = wmedian(fv);
     let leftA = Infinity;
+    const fitsA = (FU, FV) => { let n = 0; for (const k of list) if (m.area[k] >= MIN_A && m.mu[k] >= 0 && wrong(m.mu[k] / FU / r.rx, m.mv[k] / FV / r.ry, T[k])) n++; return n; };
     if (FU > 0 && FV > 0 && isFinite(FU) && isFinite(FV)) { leftA = 0; for (const k of list) if (m.area[k] >= MIN_A && m.mu[k] >= 0 && wrong(m.mu[k] / FU / r.rx, m.mv[k] / FV / r.ry, T[k])) leftA++; }
-    // B: box projection in metres at the usual scale (per face: its dominant axis)
+    // B: box projection in metres at the usual scale (per face: its dominant axis). Not for a round piece (smooth-shaded,
+    // turned about an upright axis, 0.2 m² or more): C below instead. A small round piece — a chain link, a knob, a
+    // rung's end — is box-projected as before: its seams are too small to see
+    let flat = 0, pa = 0; for (const k of list) { if (!isFinite(m.mu[k]) || !isFinite(m.mv[k])) flat++; pa += m.area[k] > 0 ? m.area[k] : 0; }
+    const round = pa >= ROUND_A && roundPiece(g, list, m, vid) && upright(g, list, m, vid);
+    // (round: A at its own courses, or C below, whichever leaves fewer faces wrong)
+    if (round && !flat && isFinite(leftA)) {
+      // (rescaled along its own courses: the finer of its two repeats kept — a dome's rings of stone stay rings, as many
+      //  as before when they are not finer than 1/1.6 of the usual size — and the other made the same, so a block is not
+      //  drawn out round the dome; the usual size alone made a small cap one big course)
+      const a = [], b = [], t = [];
+      for (const k of list) { if (m.area[k] < MIN_A || m.mu[k] < 0 || !isFinite(m.mu[k]) || !(T[k] > 0)) continue; a.push(m.mu[k] / r.rx, m.area[k]); b.push(m.mv[k] / r.ry, m.area[k]); t.push(T[k], m.area[k]); }
+      const Am = wmedian(a), Bm = wmedian(b), Tm = wmedian(t), own = Math.min(Tm, Math.max(Tm / 1.6, Math.min(Am, Bm)));
+      if (own > 0 && Am > 0 && Bm > 0) { FU = Am / own; FV = Bm / own; leftA = fitsA(FU, FV); }
+    }
     let leftB = Infinity; const proj = [];
     if (leftA > 0) {
       leftB = 0;
+      // (one scale for a small piece: a lintel's face whose two triangles fall in two 8 m cells is one stone, not two
+      //  halves at two scales; a big piece follows its cells)
+      const tp = []; for (const k of list) if (T[k] > 0 && m.area[k] > 0) tp.push(T[k], m.area[k]);
+      const TP = tp.length && pa < 4 ? wmedian(tp) : NaN;
+      // C, for a round piece: wrapped round its upright axis instead of boxed — its sides by the arc round the axis (at
+      // each face's own radius) and the length up the side, its flat tops and undersides from above — so a dome's or a
+      // ring's band has no facet seams: the courses run unbroken, the joints only move between rings, as a mason's do,
+      // and where the wrap closes
+      // (a top or underside runs its courses along the piece's longer way across: a step or a sill along its length)
+      let ex0 = Infinity, ex1 = -Infinity, ez0 = Infinity, ez1 = -Infinity;
+      for (const k of list) for (let j = 0; j < 3; j++) { const v = vid(m.tri[k] + j); lin(pos.getX(v), pos.getY(v), pos.getZ(v), q); if (q[0] < ex0) ex0 = q[0]; if (q[0] > ex1) ex1 = q[0]; if (q[2] < ez0) ez0 = q[2]; if (q[2] > ez1) ez1 = q[2]; }
+      const alongZ = ez1 - ez0 > ex1 - ex0;
+      let cyl = null;
+      if (round) {
+        lin(0, 1, 0, q); const a = [q[0], q[1], q[2]], al = Math.hypot(a[0], a[1], a[2]); a[0] /= al; a[1] /= al; a[2] /= al;
+        lin(1, 0, 0, q); let d = q[0] * a[0] + q[1] * a[1] + q[2] * a[2]; const e1 = [q[0] - d * a[0], q[1] - d * a[1], q[2] - d * a[2]], el = Math.hypot(e1[0], e1[1], e1[2]); e1[0] /= el; e1[1] /= el; e1[2] /= el;
+        const e2 = [a[1] * e1[2] - a[2] * e1[1], a[2] * e1[0] - a[0] * e1[2], a[0] * e1[1] - a[1] * e1[0]];
+        lin(UPC[0], 0, UPC[1], q); const c = [q[0], q[1], q[2]];
+        // (the length up the side: the piece's corners by height, then radius, each its distance from the one below
+        //  added — the profile of a dome, a cap, a ring — so a course runs on unbroken from ring to ring)
+        const prof = new Map();
+        for (const k of list) { const i = m.tri[k]; for (let j = 0; j < 3; j++) { const v = vid(i + j); lin(pos.getX(v), pos.getY(v), pos.getZ(v), q); const dx = q[0] - c[0], dy = q[1] - c[1], dz = q[2] - c[2], h = dx * a[0] + dy * a[1] + dz * a[2], rr = Math.hypot(dx * e1[0] + dy * e1[1] + dz * e1[2], dx * e2[0] + dy * e2[1] + dz * e2[2]); prof.set(Math.round(h * 1e3) + ',' + Math.round(rr * 1e3), [h, rr]); } }
+        const pts = [...prof.entries()].sort((x, y) => x[1][0] - y[1][0] || x[1][1] - y[1][1]);
+        const S = new Map(); let sAcc = 0; for (let i = 0; i < pts.length; i++) { if (i) sAcc += Math.hypot(pts[i][1][0] - pts[i - 1][1][0], pts[i][1][1] - pts[i - 1][1][1]); S.set(pts[i][0], sAcc); }
+        // (a piece with an inside and an outside — a thick ring, a tube — zig-zags between them: its height up the side
+        //  instead, face by face)
+        let h0 = Infinity, h1 = -Infinity, r0 = Infinity, r1 = -Infinity; for (const [, [h, rr]] of pts) { h0 = Math.min(h0, h); h1 = Math.max(h1, h); r0 = Math.min(r0, rr); r1 = Math.max(r1, rr); }
+        cyl = { a, e1, e2, c, S: sAcc <= 1.5 * (h1 - h0 + r1 - r0) + 1e-6 ? S : null };
+      }
       for (const k of list) {
         const i = m.tri[k];
         for (let j = 0; j < 3; j++) { const v = vid(i + j); lin(pos.getX(v), pos.getY(v), pos.getZ(v), q); P[j * 3] = q[0]; P[j * 3 + 1] = q[1]; P[j * 3 + 2] = q[2]; }
         const ax = P[3] - P[0], ay = P[4] - P[1], az = P[5] - P[2], bx = P[6] - P[0], by = P[7] - P[1], bz = P[8] - P[2];
         const nx = ay * bz - az * by, ny = az * bx - ax * bz, nz = ax * by - ay * bx;
         const Ax = Math.abs(nx), Ay = Math.abs(ny), Az = Math.abs(nz);
-        const axis = Ay >= Ax && Ay >= Az ? (ny >= 0 ? 2 : 3) : Ax >= Az ? (nx >= 0 ? 0 : 1) : (nz >= 0 ? 4 : 5);
-        const Tk = T[k] > 0 ? T[k] : Math.sqrt(isFinite(m.mu[k]) && m.mu[k] > 0 ? (m.mu[k] / r.rx) * (m.mv[k] / r.ry) : 1);
-        const uvs = [];
+        let axis = Ay >= Ax && Ay >= Az ? (ny >= 0 ? 2 : 3) : Ax >= Az ? (nx >= 0 ? 0 : 1) : (nz >= 0 ? 4 : 5);
+        let slope = 1;   // (C: a side facing out from the axis — not up, not along the way round — wrapped)
+        if (cyl) {
+          const nl = Math.hypot(nx, ny, nz), na = (nx * cyl.a[0] + ny * cyl.a[1] + nz * cyl.a[2]) / nl;
+          const mx = (P[0] + P[3] + P[6]) / 3 - cyl.c[0], my = (P[1] + P[4] + P[7]) / 3 - cyl.c[1], mz = (P[2] + P[5] + P[8]) / 3 - cyl.c[2];
+          const p1 = mx * cyl.e1[0] + my * cyl.e1[1] + mz * cyl.e1[2], p2 = mx * cyl.e2[0] + my * cyl.e2[1] + mz * cyl.e2[2];
+          const n1 = (nx * cyl.e1[0] + ny * cyl.e1[1] + nz * cyl.e1[2]) / nl, n2 = (nx * cyl.e2[0] + ny * cyl.e2[1] + nz * cyl.e2[2]) / nl;
+          if (Math.abs(na) < 0.7 && Math.abs(p1 * n2 - p2 * n1) < 0.5 * Math.hypot(p1, p2) * Math.hypot(n1, n2)) { axis = 6; slope = Math.sqrt(1 - na * na); }
+        }
+        const Tk = TP > 0 ? TP : T[k] > 0 ? T[k] : Math.sqrt(isFinite(m.mu[k]) && m.mu[k] > 0 ? (m.mu[k] / r.rx) * (m.mv[k] / r.ry) : 1);
+        const uvs = []; let th0 = NaN, rf = 0;
+        // (C's radius for a face: the mean of its lowest and its highest corners' radii, so a quad's two triangles take the
+        //  same one and meet without a step)
+        if (axis === 6) {
+          const hh = [], rr = [];
+          for (let j = 0; j < 3; j++) { const dx = P[j * 3] - cyl.c[0], dy = P[j * 3 + 1] - cyl.c[1], dz = P[j * 3 + 2] - cyl.c[2]; hh.push(dx * cyl.a[0] + dy * cyl.a[1] + dz * cyl.a[2]); rr.push(Math.hypot(dx * cyl.e1[0] + dy * cyl.e1[1] + dz * cyl.e1[2], dx * cyl.e2[0] + dy * cyl.e2[1] + dz * cyl.e2[2])); }
+          const lo = Math.min(...hh), hi = Math.max(...hh), eps = 1e-3 + (hi - lo) * 0.01;
+          let rl = 0, nl = 0, rh = 0, nh = 0; for (let j = 0; j < 3; j++) { if (hh[j] - lo <= eps) { rl += rr[j]; nl++; } if (hi - hh[j] <= eps) { rh += rr[j]; nh++; } }
+          rf = (rl / nl + rh / nh) / 2;
+        }
         for (let j = 0; j < 3; j++) {
           const x = P[j * 3], y = P[j * 3 + 1], z = P[j * 3 + 2];
           let u, w;
-          if (axis === 0) { u = -z; w = y; } else if (axis === 1) { u = z; w = y; } else if (axis === 2) { u = x; w = -z; } else if (axis === 3) { u = x; w = z; } else if (axis === 4) { u = x; w = y; } else { u = -x; w = y; }
+          if (axis === 6) {
+            const dx = x - cyl.c[0], dy = y - cyl.c[1], dz = z - cyl.c[2];
+            let th = Math.atan2(dx * cyl.e2[0] + dy * cyl.e2[1] + dz * cyl.e2[2], dx * cyl.e1[0] + dy * cyl.e1[1] + dz * cyl.e1[2]);
+            if (j === 0) th0 = th; else { if (th - th0 > Math.PI) th -= 2 * Math.PI; else if (th0 - th > Math.PI) th += 2 * Math.PI; }
+            const h = dx * cyl.a[0] + dy * cyl.a[1] + dz * cyl.a[2], rr = Math.hypot(dx * cyl.e1[0] + dy * cyl.e1[1] + dz * cyl.e1[2], dx * cyl.e2[0] + dy * cyl.e2[1] + dz * cyl.e2[2]);
+            u = -th * rf; w = (cyl.S && cyl.S.get(Math.round(h * 1e3) + ',' + Math.round(rr * 1e3))) ?? h / slope;
+          } else if (axis === 0) { u = -z; w = y; } else if (axis === 1) { u = z; w = y; } else if (axis === 2) { if (alongZ) { u = z; w = x; } else { u = x; w = -z; } } else if (axis === 3) { if (alongZ) { u = -z; w = x; } else { u = x; w = z; } } else if (axis === 4) { u = x; w = y; } else { u = -x; w = y; }
           const uu = u / (Tk * r.rx), vv = w / (Tk * r.ry); uvs.push(uu, vv); U[j * 2] = uu; U[j * 2 + 1] = vv;
         }
         if (m.area[k] >= MIN_A && m.mu[k] >= 0) { measure(P, U, tmp, 0); if (wrong(tmp.mu[0] / r.rx, tmp.mv[0] / r.ry, T[k])) leftB++; }
@@ -293,11 +468,14 @@ function fixGeometry(g, it, m, T, bad, root) {
     }
     if (leftA <= leftB) {
       if (!isFinite(leftA)) { res.left += nb; continue; }
-      const seenV = new Set();
-      for (const k of list) for (let j = 0; j < 3; j++) { const v = vid(m.tri[k] + j); if (seenV.has(v)) continue; seenV.add(v); newUV.set(v, [uv.getX(v) * FU, uv.getY(v) * FV]); }
+      const seenV = new Set(), mine = [];
+      for (const k of list) for (let j = 0; j < 3; j++) { const v = vid(m.tri[k] + j); if (seenV.has(v)) continue; seenV.add(v); const w = [uv.getX(v) * FU, uv.getY(v) * FV]; newUV.set(v, w); mine.push(w); }
+      settle(r, mine);
       // (a vertex of the piece in a face of another range: rescaled too, it is the same corner)
       res.a += nb - leftA; res.left += leftA;
     } else {
+      // (each axis's faces of the piece moved together, inside one stone when small)
+      for (let ax = 0; ax < 7; ax++) { const grp = []; for (const p of proj) if (p[1] === ax) for (let j = 0; j < 3; j++) grp.push([p[2], j * 2]); if (grp.length) settleIn(r, grp, ax !== 6); }
       for (const [k, axis, uvs] of proj) {
         const i = m.tri[k];
         for (let j = 0; j < 3; j++) {

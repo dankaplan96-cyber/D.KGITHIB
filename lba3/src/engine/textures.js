@@ -782,6 +782,8 @@ export const WALLNORM = {
 const NORM = {}, NORM_AO = {}, NORM_COPY = new Map(), EXTRA = {};
 // a texture drawn outside makeTextures (Zeelich's painted ones, kit.js/zeelich.js ctex) with its layout: it gets its
 // normal map as the others do (idempotent: the painted textures are cached, called again and again)
+// (TEX-1712: a generated wall texture's layout by name — its courses and blocks — read by engine/tex1712.js)
+export const layoutOf = (name) => LAYOUT[name];
 export function registerWallTexture(name, tex, layout) { if (!EXTRA[name]) { EXTRA[name] = tex; LAYOUT[name] = layout; } return tex; }
 function heightCanvas(L) {
   const N = L.N, [c, x] = canvas(N);
