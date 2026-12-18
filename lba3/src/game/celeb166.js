@@ -18,6 +18,8 @@
 import * as THREE from 'three';
 import { cached, cyl, lathe, bbox, tube, pm, tm, brassM, compose, ctex } from './kit.js';
 import { graniteTex } from './quietrock.js';
+import { BUSY1812, B18 } from './busy1812.js';
+import { textures, cloneTex, withWallNormal } from '../engine/textures.js';
 import { noise2, smoothstep } from '../engine/math.js';
 
 export const CELEB166 = (() => { try { return new URLSearchParams(globalThis.location?.search || '').get('celeb166') !== 'old'; } catch { return true; } })();
@@ -477,8 +479,16 @@ export function underside({ A, L, H, CY, base }) {
 // LBA2's building at (−8.5, 4) is grey stone with columns, the temple's door in a tall frame on its west flank (body 1,
 // 2.7 × 7 m). Twelve years on the lantern makers keep their store in it; the way down to the temple is the portal by
 // the figure. Its walls grey dressed stone, its dome lead; the old door's frame round the store's door (gateway below).
+// (BUSY-1812, busy1812.js: the store's walls drew the dressed stone's small courses dark beside the paving's setts and the
+//  spire's rock; the same tile, tint and relief, its repeat 1/B18.templeK: the batches fold the repeat into the UVs)
+let TW18 = null;
+const templeWall18 = () => {
+  if (TW18) return TW18;
+  const map = cloneTex(textures().stone); map.repeat.setScalar(1 / B18.templeK);
+  return (TW18 = withWallNormal(new THREE.MeshStandardMaterial({ map, color: '#e2e2ec', roughness: 0.92 })));
+};
 export const templeLook = () => ({
-  wall: tm('stone', { color: '#e2e2ec', rough: 0.92 }),
+  wall: BUSY1812 ? templeWall18() : tm('stone', { color: '#e2e2ec', rough: 0.92 }),   // (BUSY-1812: the same stone in larger courses)
   domeM: pm('#a4b0ae', 0.5, { metalness: 0.3 }),
   trim: '#5a6070', accent: '#c8a050',
 });

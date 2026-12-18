@@ -8223,3 +8223,16 @@ Worktree `lba3-w4`, branch `local/order-163b` (not pushed). The switch `?temple1
   - Views per flight: `own` (near the owner's angle: up the flight from the terrace, rock behind), `side`, and `play` (Twinsen mid-flight, follow camera).
   - Flights: `flight1`, `flight2`, `knartas`, `otringal`, `zeelich`, and `mosqdeck` (`play` only: the flight lies in a cleft between the rock and the house, and other cameras see only rock).
 - **Tests:** see the commit message.
+
+## 18.12 BUSY-1812
+- **Branch:** `local/busy-1812`, based on ccr-c1c2c4b9-dep6ed. Not pushed. Switch `?busy1812=old`. Doc: `docs/lba-maturity/BUSY-1812.md`. Pictures: `captures/busy-1812/` (before on top, after below).
+- **The owner's rule:** no "cacophony" textures. Fixed at the shared causes:
+  - **Steep rock everywhere:** the cliff tile is drawn calm (larger, fainter plates and long hairline cracks), its painted relief is halved, and the faces read it at 0.1/m instead of 0.14 (uniform `uRockS`). Citadel's cliff rocks use the same scale. Palettes are kept, and Platform's strata are covered by the same fix.
+  - **Citadel copings** (quay, pier, platforms, promenade): one straight line of pale dressed stone, UVs in metres, a joint every ~2.4 m.
+  - **Otringal's caps:** at 35 % of their old pattern.
+  - **Celebration's old temple:** courses 1.7× larger.
+  - **Doran's harbour shed:** the town walls' dressed stone under the plank roof.
+  - **Otringal's paving:** setts 1.6× larger (`uPaveS`).
+  - **Desert's grey tower and horned pillars:** 3.2 m tile.
+  - **Citadel plaza:** left alone.
+- **Not touched:** step flights (STAIR-1812), quoins and arch stones (TEX-1712), the Temple of Bù and LIFE-165's rooms. Colliders are identical both ways (tested).

@@ -6,6 +6,7 @@ import { rng } from './math.js';
 import { registerStatic } from './texarray.js';
 import { DL, nameWorldTextures, nameWorldTexture } from './depthlook.js';
 import { CRAWL322 } from './crawl322.js';
+import { BUSY1812, B18, calmCliff } from '../game/busy1812.js';
 
 function canvas(size) {
   const c = document.createElement('canvas');
@@ -410,6 +411,8 @@ function islandTextures(T) {
   {
     const N = 512;
     const [c, x] = canvas(N); const r = rng(101);
+    if (BUSY1812) calmCliff(x, N, r, { wrap, speckle, blotches });   // (BUSY-1812: the calm tile; ?busy1812=old the drawing below)
+    else {
     x.fillStyle = '#8e8796'; x.fillRect(0, 0, N, N);
     // strata bands
     let y = 0;
@@ -440,6 +443,7 @@ function islandTextures(T) {
       wrap(N, (ox, oy) => { x.beginPath(); pts.forEach(([a, b], k) => (k ? x.lineTo(a + ox, b + oy) : x.moveTo(a + ox, b + oy))); x.stroke(); });
     }
     speckle(x, N, r, 900, ['#d8d2de', '#5c5468', '#b4adbc'], 0.5, 0.3);
+    }
     T.cliff = toTex(c);
   }
   // rubble stone (LBA2 harbour houses and embankments): rounded irregular
@@ -897,7 +901,7 @@ export function wallNormalCanvas(name, ao = false) { const t = normalTexture(nam
 // blocks, the rubbles), else the texture's own light and dark, softened.
 // (the rubbles' stones are already painted lit from the upper left: half; the dressed stone of steps and sills and the
 //  paving lighter, so a flight of steps does not turn busy)
-const PAINT = { plaster: 0.5, plasterWall: 0.5, stone: 0.7, brick: 1, roof: 0.9, roofBlue: 0.9, wood: 0.7, planks: 0.8, cliff: 0.9, rubble: 0.5,
+const PAINT = { plaster: 0.5, plasterWall: 0.5, stone: 0.7, brick: 1, roof: 0.9, roofBlue: 0.9, wood: 0.7, planks: 0.8, cliff: BUSY1812 ? B18.cliffPaint : 0.9, rubble: 0.5,
   rubbleHouse: 0.5, thatch: 0.7, slate: 0.9, fortStone: 1, cobble: 0.5, concrete: 0.5, teal: 0.5, brass: 0.4, deck: 0.5, metal: 0.4, pipe: 0.4, rock: 0.9 };
 function paintDepth(T) {
   for (const [name, k] of Object.entries(PAINT)) {

@@ -19,13 +19,14 @@
 // with the rest of STONE-1512. `?rockdepth=old` gives v239's rocks exactly.
 import * as THREE from 'three';
 import { ST1512 } from './stone1512.js';
+import { BUSY1812, B18 } from './busy1812.js';
 
 const ON = typeof location === 'undefined' || !/[?&]rockdepth=old\b/.test(location.search);
 export const RD1612 = ST1512 && ON;
 
 // the terrain's own rock (terrain.js: its cliffs' triplanar, 0.14 repeats a metre, heights × 1.25): the same scale and
 // the same axes, so a rock and the rock face behind it read as one stone, the pattern running on from one to the other
-const TEX = 0.14, TY = 1.25;
+const TEX = BUSY1812 ? B18.rockS : 0.14, TY = 1.25;   // (BUSY-1812: the faces' new scale, busy1812.js)
 // the whole look's gain: the mean of the rock regions at the play camera kept within a few per cent of v239's (measured
 // on the owner's spot, the garden and the lighthouse: captures/rockdepth-1612)
 const GAIN = 0.95;

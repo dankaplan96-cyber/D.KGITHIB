@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { dlHook } from './depthlook.js';
 import { farTex } from './textures.js';
+import { BUSY1812, B18 } from '../game/busy1812.js';
 
 // SHADE-COST: the terrain shader's switches. The game runs with the defaults; the others exist for the benchmark's GPU
 // lines (benchgpu.js: each prices one of them on the laptop) and the probes' pixel A/B. A change compiles another program
@@ -194,6 +195,9 @@ const EDGE_CUT_1512 = `
             }
           }`;
 function splatShader(S, level = 0) {
+  // (BUSY-1812: the steep faces' and the paving's repeats a metre as uniforms, uRockS and uPaveS (busy1812.js: calmer,
+  //  larger rock; Otringal's larger setts); ?busy1812=old: the literals 0.14 and 0.25, the text as before)
+  const RS = BUSY1812 ? 'uRockS' : '0.14', PS = BUSY1812 ? 'uPaveS' : '0.25';
   const nv = S.nrmVarying, G14 = level >= 1 && LAWN_EDGE && !S.diag, G15 = G14 && level >= 2;   // (STONE-1412, STONE-1512: the default path only)
   const vpre = 'attribute vec4 splat; attribute float splat2; attribute vec2 edge; varying vec4 vSplat; varying float vSplat2; varying vec3 vWPos; varying vec2 vEdge;\n'
     + (LAWN_EDGE ? 'attribute vec2 lawn; varying vec2 vLawn;\n' : '')
@@ -206,6 +210,7 @@ function splatShader(S, level = 0) {
   const fpre = 'uniform sampler2D tGrass, tSand, tRock, tRockTop, tDirt, tCobble; uniform vec3 uRockTop; varying vec4 vSplat; varying float vSplat2; varying vec3 vWPos; varying vec2 vEdge;\n'
     + (LAWN_EDGE ? 'varying vec2 vLawn;\n' : '')
     + (ROCK_EDGE ? 'uniform float uRockMid; varying vec4 vRockE;\n' : '')
+    + (BUSY1812 ? 'uniform float uRockS, uPaveS;\n' : '')
     + (nv ? 'varying vec3 vWNrm;\n' : '#ifdef FLAT_SHADED\nvarying vec3 vWNrm;\n#endif\n')
     + (G14 ? G1412_PRE : '') + (G15 ? G1512_PRE : '');
   // SHADE-COST: the world normal from the view-space one three interpolates anyway (vNormal), turned back by the view's
@@ -259,8 +264,8 @@ ${LAWN_SPLIT}${EDGE_CUT}
           vec3 rock = vec3(0.0);
           if (${ROCK_EDGE ? `vRockE.x < ${RB}) {   // (ROCK-EDGES: wherever the cut can give rock: the traced line is not the interpolated share's)` : 'sp.z > 0.229) {'}
             vec3 bw = pow(abs(${wn}), vec3(4.0)); bw /= (bw.x + bw.y + bw.z);
-            rock = ${G15 ? '(' : ''}textureGrad(tRock, vec2(vWPos.z, vWPos.y * 1.25) * 0.14, vec2(dPx.z, dPx.y * 1.25) * 0.14, vec2(dPy.z, dPy.y * 1.25) * 0.14).rgb * bw.x
-                 + textureGrad(tRock, vec2(vWPos.x, vWPos.y * 1.25) * 0.14, vec2(dPx.x, dPx.y * 1.25) * 0.14, vec2(dPy.x, dPy.y * 1.25) * 0.14).rgb * bw.z${G15 ? ') * uRockK' : ''}
+            rock = ${G15 ? '(' : ''}textureGrad(tRock, vec2(vWPos.z, vWPos.y * 1.25) * ${RS}, vec2(dPx.z, dPx.y * 1.25) * ${RS}, vec2(dPy.z, dPy.y * 1.25) * ${RS}).rgb * bw.x
+                 + textureGrad(tRock, vec2(vWPos.x, vWPos.y * 1.25) * ${RS}, vec2(dPx.x, dPx.y * 1.25) * ${RS}, vec2(dPy.x, dPy.y * 1.25) * ${RS}).rgb * bw.z${G15 ? ') * uRockK' : ''}
                  + textureGrad(tRockTop, vWPos.xz * 0.14, dPx.xz * 0.14, dPy.xz * 0.14).rgb * uRockTop * bw.y;
           }
           // crisp rock edges (the cliff rim is a hard line in LBA2, not a fade)
@@ -339,7 +344,7 @@ ${G15 ? `            dt = uDirtMean + (dt - uDirtMean) * (1.0 - uG15Patch.w);   
             tex += dt * sp.w;
           }` : `          vec3 tex = gtex * sp.x + sandT * sp.y + rock * sp.z;
           if (sp.w > 0.0) tex += textureGrad(tDirt, tuv * 1.3, gx * 1.3, gy * 1.3).rgb * sp.w;`}
-          if (sp2 > 0.0) tex += textureGrad(tCobble, vWPos.xz * 0.25, dPx.xz * 0.25, dPy.xz * 0.25).rgb * sp2;
+          if (sp2 > 0.0) tex += textureGrad(tCobble, vWPos.xz * ${PS}, dPx.xz * ${PS}, dPy.xz * ${PS}).rgb * sp2;
           diffuseColor.rgb *= tex;`;
   const R = { vpre, vert, fpre, frag };
   // (diagnostic: the splat's colour as it is, tinted by the vertex colour, without any light or shadow)
@@ -871,6 +876,7 @@ export class Terrain {
     const T = this.tex;
     // (QUIET-ROCK: T.rockTop, the rock's tile seen from above (the flat ground; the faces keep T.rock), times T.rockTopK)
     const uniforms = { uG1412: this.g1412U, tGrass: { value: T.grass }, tSand: { value: T.sand }, tRock: { value: T.rock }, tRockTop: { value: T.rockTop || T.rock }, uRockTop: { value: new THREE.Vector3(...(T.rockTopK || [1, 1, 1])) }, uRockMid: { value: this.rockMid ?? 0.3 }, tDirt: { value: T.dirt }, tCobble: { value: farTex(T.cobble) } };   // (CRAWL-322: the paving's far mip levels softer (bias; calm, off by default, their relief lighter): textures.js farTex; ?crawl322=old: T.cobble itself)
+    if (BUSY1812) Object.assign(uniforms, { uRockS: { value: T.rockS ?? B18.rockS }, uPaveS: { value: T.paveS ?? B18.paveS } });   // (BUSY-1812: an island may give its own)
     const T15 = this.ground1512;
     if (T15) {   // (STONE-1512: this island's tones; the rock's hue at its brightness (the mean of its channels, linear light))
       let mf = [0.3, 0.3, 0.3], mt = [0.3, 0.3, 0.3]; try { mf = linMeanOf(T.rock); const t = linMeanOf(T.rockTop || T.rock), K = T.rockTopK || [1, 1, 1]; mt = t.map((v, i) => v * K[i]); } catch { /* unreadable: none */ }
