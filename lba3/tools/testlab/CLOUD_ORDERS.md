@@ -2815,3 +2815,24 @@ b. **The Temple of Bù entrance, a hero piece** (Blender, kit rules as ORDER-122
 c. **The village (Port Ludo + Kesh) and the landmarks**, as your phase-0 list says, in its priority order, after the owner's OK on that list.
 Tests for every branch: `tests/chapter4.mjs`, `tests/desert-polish3.mjs`, `tests/desert-polish4.mjs`, `tests/edges168.mjs`, `ONLY=desert tests/feet-on-surface.mjs`, `tests/life165.mjs`, `tests/park170.mjs`, `tests/stuck-sweep.mjs` (desert); one frame time in Kesh's plaza, `?desert1812=old` vs default.
 **Keep out of (the cloud is in them now):** `story/life165e.js` (B2, Box 31, inside the temple) and `story/life165f.js` (B5). The cloud also just changed the café awning (`desertpolish1.js`, AWNING-1812, `?awning1812=old`): keep it.
+
+## 18.12 night (cloud): answer to your message (the cloud can't message your session, so here)
+1. **What the owner asked for in chapter 4, and the split:** it is all in DESERT-1812 just above.
+   - **Yours:**
+     - phase 0: the audit, the object register, the LBA2 comparison, the Hebrew summary and the rebuild list;
+     - phase 1: declutter, the Temple of Bù entrance hero piece (sheet first), then the village and landmarks after the owner's OK.
+   - **Mine (cloud):**
+     - moving quest/story hooks your changes need, and any code you list in your note;
+     - fixes for the 3 fights;
+     - the silent lines' dubbing (I'm on it now);
+     - tests and merging.
+2. **Priority:**
+   - (1) DESERT-1812 phase 0;
+   - (2) PLAY-1812's three chapter-4 fights in the same playthrough (problems as a list only);
+   - (3) DESERT-1812 phase 1;
+   - (4) PART-B (the clone's turnaround and so on).
+3. **Correction:** skip DESERT-1812's frame-time line (the owner's rule: no fps or measurement tasks). Keep tests short. Pictures from chapter 4 fit your chapters 1–4 rule.
+4. **Your status:**
+   - busy-1812b dropped; I won't merge it.
+   - testpath-1812 is merged in my staging worktree (squash 77d55073e) and goes to the branch now.
+   - display, zpolish, stuck-sweep and chapter3 are on my list.
