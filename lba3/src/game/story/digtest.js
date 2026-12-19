@@ -28,6 +28,8 @@ import * as THREE from 'three';
 import { revealBeat } from './revealcam.js';
 import { handTo } from './reach.js';
 import '../text/digtest.js';
+import { CLEAR4 } from '../clear4.js';   // (CLEAR-4: the stand's place in the headline; the star on the lever, then the paper)
+import '../text/clear4.js';
 import { openCloseup, CLOSEUP_W1 } from '../closeup613.js';
 import { CTRL_W1 } from '../closeup613w1.js';
 // CU-1912 (the owner, 19.12, a photo at the test stand: "I'm missing a close-up screen here"): the cutoff's prompt opens
@@ -97,8 +99,8 @@ export class TestThread {
   objective4() {
     const f = this.f, ch = this.ch;
     if (!this.open4 || !(f.dt_hail || f.dt_dark)) return null;
-    if (!f.dt_second) return ch.goal('dt_obj_test') + ch.sub(!!f.dt_cut, 'dt_sub_cut');
-    if (!f.dt_again) return ch.goal('dt_obj_again') + ch.sub(!!this.S?.cut.on, 'dt_sub_run') + ch.sub(false, 'dt_sub_red');
+    if (!f.dt_second) return ch.goal(CLEAR4 ? 'cl4_obj_test' : 'dt_obj_test') + ch.sub(!!f.dt_cut, 'dt_sub_cut');
+    if (!f.dt_again) return ch.goal(CLEAR4 ? 'cl4_obj_again' : 'dt_obj_again') + ch.sub(!!this.S?.cut.on, 'dt_sub_run') + ch.sub(false, 'dt_sub_red');
     return ch.goal('dt_obj_strip');
   }
   objective5() {
@@ -110,6 +112,11 @@ export class TestThread {
   marker() {
     const S = this.S, f = this.f;
     if (!S) return null;
+    // (CLEAR-4: once Dallan has hailed him, the thing to use: the cutoff lever while it waits, then the recorder's paper)
+    if (CLEAR4 && this.open4 && f.dt_hail && !f.dt_strip) {
+      if (f.dt_again) return S.strip;
+      if (!f.dt_cut || (f.dt_second && !f.dt_again)) return S.cut.touch();
+    }
     if (this.open4 && (f.dt_hail || f.dt_dark)) return S.board;
     if (this.open5 && f.dt_wire) return S.board;
     return null;

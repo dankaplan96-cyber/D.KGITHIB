@@ -100,7 +100,7 @@ await said();
 // ---- ADV-2: Kesh's wind-pump, by input
 const ta = await ev(() => P.talk('tarra', { run: true })); let s = await said();
 check('Tarra asks for the pump and points to Brosk and Sani, not to the answer (INPUT)', ta.r === 'talked' && (await ev(() => !!game.flags.c4_pumpTask)) && has(s, /Sani says the pump talks/) && !has(s, /ball|three gears|knock/i), { ta, s });
-check('the objective: restart the wind-pump (no count to tick off)', (await obj()) === 'Restart the wind-pump', await obj());
+check('the objective: restart the wind-pump (no count to tick off)', /^Restart (the|Kesh's) wind-pump/.test(await obj()) && !/\d\/\d/.test(await obj()), await obj());   // (CLEAR-4: "Kesh's", and the tower to listen at under it)
 const br = await ev(() => P.talk('dtrader', { run: true })); s = await said();
 check('Brosk blames the test bore\'s tremors (INPUT)', br.r === 'talked' && has(s, /test bore started shaking/) && has(s, /It's the ground/), { br, s });
 const sa = await ev(() => P.talk('dkid', { run: true })); s = await said();
@@ -130,7 +130,7 @@ const sa2 = await ev(() => P.talk('dkid', { run: true })); s = await said();
 check('Sani\'s hint grows after the mistake: the grinding one doesn\'t turn, it spits sand (INPUT)', sa2.r === 'talked' && has(s, /It spits sand/), { sa2, s });
 const w2 = await throwGear('gear', 1); s = await said(); ps = await pumpState();
 check('the jammed gear knocked loose (INPUT): the train turns, the water sprays at the joint', w2.r === 'hit' && ps.gear1 && ps.state === 'leak' && ps.spray && ps.loose && ps.target && has(s, /Sand bursts out/) && has(s, /sprays out of a pipe joint/), { w2, ps, s });
-check('the objective: stop the leak in the pipe', (await obj()).includes('Stop the leak in the pipe'), await obj());
+check('the objective: stop the leak in the pipe', /Stop the leak in the pipe|Push the spraying pipe joint back in/.test(await obj()), await obj());   // (CLEAR-4: the joint and the action)
 await ev(() => { const J = game.rooms.desert.pump.joint; P.go(J.x - 2.4, J.z + 2.2, { tol: 0.5 }); P.face(J.x, J.z); game.step(0.5); });
 await view('adv2-02-leak');
 const br2 = await ev(() => P.talk('dtrader', { run: true })); s = await said();
@@ -248,7 +248,7 @@ let F = await fl();
 const iC = s2.findIndex((l) => /Warm air from a crack/.test(l)), iB = s2.findIndex((l) => /Five stone discs on pillars/.test(l));
 check('walking down: the warm crack is remarked on first, then the five discs (INPUT)', F.crack && F.bottom && iC >= 0 && iB > iC, { down, down2, F, s2 });
 const F0 = F, n0 = F0.s.filter(Boolean).length;   // (a ball thrown at a mite on the way down may already have struck a disc: counted, not assumed)
-check('the objective counts the door\'s seals (n/3)', new RegExp('seals \\(' + n0 + '\\/3\\)').test(await obj()), { obj: await obj(), F0 });
+check('the objective counts the door\'s seals (n/3)', /seals/.test(await obj()) && new RegExp('\\(' + n0 + '\\/3\\)').test(await obj()), { obj: await obj(), F0 });   // (CLEAR-4: "seals: strike its discs with the ball (n/3)")
 await shot('C4-04-dig.png');
 const lin = await ev(() => { const c = game.rooms.desert.dig.carvings; return P.use(c.x, c.z, { kind: 'c4lintel' }); }); const s3 = await said();
 check('the carving over the door can be inspected: five vents puffing (INPUT)', has(s3, /puffing like a kettle/), { lin, s3 });
@@ -340,7 +340,7 @@ check('the objective moves on to Ilka', /Ilka/.test(await obj()), await obj());
 const k1 = saveOf('save-k1.json'); Object.assign(k1.flags, { c4_pumpTask: true, c4_gear0: true, c4_gear2: true });
 await continueFrom(k1);
 ps = await pumpState();
-check('old mid-pump save (gears 0 and 2 freed under the old rule): still jammed, objective "Restart the wind-pump"', ps.state === 'jammed' && !ps.target && (await obj()) === 'Restart the wind-pump', { ps, obj: await obj() });
+check('old mid-pump save (gears 0 and 2 freed under the old rule): still jammed, objective "Restart the wind-pump"', ps.state === 'jammed' && !ps.target && /^Restart (the|Kesh's) wind-pump/.test(await obj()), { ps, obj: await obj() });
 const o4 = await throwGear('gear', 1); ps = await pumpState();
 check('old mid-pump save: completable (the jammed gear frees, INPUT)', o4.r === 'hit' && ps.state === 'leak', { o4, ps });
 // (3) the notebook taken, the gate still shut (format 3: the gate was auto-entered then)

@@ -142,7 +142,7 @@ if (ONLY.includes('A')) {
   const a4 = await ev(() => { const R = game.rooms.desert.rope; T.tp(R.x + 2.4, R.z + 0.6, R.x, R.z); return { tug: game.flags.p205_tug, ask: !!game.flags.c4_heskAsk, rope: !!game.flags.c4_rope, doran: T.doran(), obj: T.obj() }; });
   is('A ON: save mid-puzzle → Continue: one tug counted, the rope still there, Doran still asleep against it', a4, (v) => v.tug === 1 && v.ask && !v.rope && v.doran.anim === 'doze' && v.doran.dRope < 0.8);
   const a5 = await useRope();
-  is('A ON INPUT: a second tug: Doran mumbles of the bell; Twinsen: gently, on tiptoe; the Discreet key shown (toast)', a5, (v) => !v.rope && v.tug === 2 && has(v.said, /the bell/) && has(v.said, /On tiptoe/) && v.toasts.includes('tut_discreet'));
+  is('A ON INPUT: a second tug: Doran mumbles of the bell; Twinsen: gently, on tiptoe; the Discreet key shown (toast)', a5, (v) => !v.rope && v.tug === 2 && has(v.said, /the bell/) && has(v.said, /On tiptoe/) && (v.toasts.includes('tut_discreet') || v.toasts.includes('cl4_toast_doran')));   // (CLEAR-4: its own toast, the Discreet key and the use key)
   const a6b = await ev(() => { const b = T.beh(4); const R = game.rooms.desert.rope; P.go(R.x + 1.0, R.z + 0.3, { tol: 0.4 }); P.face(R.x, R.z); return { b, tg: P.target() }; });
   await shot('a-on-2-ease');
   const a6 = await useRope();

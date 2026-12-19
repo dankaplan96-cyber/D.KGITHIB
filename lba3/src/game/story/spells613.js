@@ -35,6 +35,8 @@ import { WIZ } from '../wizards.js';
 import { shelterFrame } from './shelters.js';
 import { Plume } from '../../engine/softfx.js';
 import '../text/spells613.js';
+import { CLEAR4 } from '../clear4.js';   // (CLEAR-4: each leg of the lightning detour names the ferry, and the way back)
+import '../text/clear4.js';
 
 const ORDER_KEYS = ['well', 'project', 'zeelich', 'dig', 'steam', 'pass', 'observatory', 'evacuation', 'council', 'throttle', 'ballastra', 'balances', 'survey', 'network', 'shell', 'core', 'home'];
 const IX = (k) => ORDER_KEYS.indexOf(k);
@@ -108,7 +110,7 @@ export class Spells613 extends ChapterBase {
     if (this.c4Need() && id === 'bersimon') {
       this.refill();
       if (!f.a_pearl) return c([['bersimon', 'sp_c4_ber_ask']], () => { f.a_berAsk = true; this.saveObj(); });
-      return c([['bersimon', 'a_ber_pearl1'], ['bersimon', 'a_ber_pearl2'], ['bersimon', 'sp_c4_ber3']], () => {
+      return c([['bersimon', 'a_ber_pearl1'], ['bersimon', 'a_ber_pearl2'], ['bersimon', 'sp_c4_ber3'], ...(CLEAR4 ? [['hero', 'cl4_tw_back']] : [])], () => {
         g.audio.play('thunder'); g.camRig.shake(0.3); this.refill();
         this.story.arsenal.gain('lightning', 'it_lightning', () => this.saveObj());
         this.saveObj();
@@ -388,10 +390,24 @@ export class Spells613 extends ChapterBase {
     const f = this.f;
     // (OBJ-HEAD-613 O5: the headline is the next place; the tent's step says the north plateau, where it stands and where
     //  Hougo sends him: 'by the ferry' was 115 m and a cliff off)
+    // (CLEAR-4: on the island where the next person is not, the ferry to take, under the headline)
+    if (this.c4Need() && this.oh && CLEAR4) {
+      const des = this.onDesert(), ferry = (want) => (des === want ? '' : this.sub(false, des ? 'cl4_sub_ferry_cit' : 'cl4_sub_ferry_des'));
+      return f.a_pearl ? this.goal('oh_sp_ber') + ferry(false) + this.sub(true, 'sp_c4_sub_pearl') : this.goal('oh_sp_pearl') + ferry(true) + this.sub(false, 'oh_sp_sub_ber');
+    }
     if (this.c4Need() && this.oh) return f.a_pearl ? this.goal('oh_sp_ber') + this.sub(true, 'sp_c4_sub_pearl') : this.goal('oh_sp_pearl') + this.sub(false, 'oh_sp_sub_ber');
     if (this.c4Need()) return this.goal('sp_c4_obj') + this.sub(!!f.a_pearl, 'sp_c4_sub_pearl') + this.sub(false, 'sp_c4_sub_ber');
     if (this.c10Open() && f.sp_c10learn) return this.goal('sp_c10_obj') + this.sub(!!f.sp_c10fire, 'sp_c10_sub_fire') + this.sub(!!f.sp_c10fan, 'sp_c10_sub_fan');
     return null;
+  }
+  // CLEAR-4: on Desert Island (chapter 4's own reading, story/dig.js onDesert)
+  onDesert() { const d = this.story.chapters[IX('dig')]; return d?.onDesert ? d.onDesert() : true; }
+  // CLEAR-4: the Hint for the detour's two legs (the generic one had no solution): the pearl, then Bersimon's tent
+  hint() {
+    if (!CLEAR4 || !this.on || !this.isTwinsen() || !this.c4Need()) return null;
+    const k = { k: this.game.hud?.key?.('interact') ?? 'E' };
+    return this.f.a_pearl ? { id: 'sp:c4ber', dir: 'cl4_h_ber_dir', place: 'cl4_h_ber_pl', sol: ['cl4_h_ber_sol', k], mark: null }
+      : { id: 'sp:c4pearl', dir: 'cl4_h_pearl_dir', place: 'cl4_h_pearl_pl', sol: ['cl4_h_pearl_sol', k], mark: null };
   }
   markers() {
     if (!this.on || !this.isTwinsen()) return null;
