@@ -111,7 +111,9 @@ const HELP = () => {
       for (const r of [2.6, 3.4, 2.0]) for (let i = 0; i < 8 && !at; i++) { const a = i * Math.PI / 4, x = d.x + Math.sin(a) * r, z = d.z + Math.cos(a) * r; if (free(x, z)) at = { x, z, a: a + Math.PI }; }
       if (!at) at = { x: d.x + 2.6, z: d.z, a: -Math.PI / 2 };
       if (region === 'citadel') { if (G.room) G.exitRoom(at, true, true); else P.go(at.x, at.z, { tol: 0.4 }); } else G.enterRoom(region, at, true);
-      G.step(0.5); P.settle(); const e = P.enter(rid); P.settle(); return { r: e.r, room: G.room?.id };
+      G.step(0.5); P.settle(); let e = P.enter(rid); P.settle();
+      if (G.room?.id !== rid) { P.go(at.x, at.z, { tol: 0.4, fight: false }); P.settle(); e = P.enter(rid); P.settle(); }   // (the harness's walk in stuck once: set down again, once)
+      return { r: e.r, room: G.room?.id };
     },
     // out of a ring as a player gets out of it with the keys he has (tank controls, no time to turn round first): away
     // from the mound, walking on if it is behind him, backing off if it is in front, steering as he goes
