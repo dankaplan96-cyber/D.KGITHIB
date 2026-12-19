@@ -43,7 +43,8 @@ export class Spark extends Mite {
     this.mod = mod; this.glassT = 0;
     const k = EMBER.scale;
     this.rig.root.scale.setScalar(k); this.shadow.scale.multiplyScalar(k);
-    this.radius = 0.3; this.bodyR = 0.32; this.hitR = 0.6; this.hitH = 0.9; this.aimY = 0.3; this.markY = 0.6;
+    this.radius = 0.3; this.bodyR = 0.32; this.hitR = 0.7; this.hitH = 1.6;   // (hitH: the ball thrown from his hand at one close by still meets it; a 0.9 m cylinder let it fly over)
+    this.aimY = 0.3; this.markY = 0.6;
     const P = this.rig.parts; P.crystal.color.copy(HOT); P.crystal.emissive.copy(HOT_E); P.crystal.emissiveIntensity = 1.6;
     // (PART-B batch 2's spark, when it is in: in place of the mite's body; the stand-in is the mite recoloured)
     const art = ch19Piece('spark'); if (art) { P.body.visible = false; this.rig.root.add(art); }
