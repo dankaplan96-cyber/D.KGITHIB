@@ -36,6 +36,7 @@ import { MAT, canvasTex } from './props.js';
 import { mergeStatic } from '../engine/merge.js';
 import { smoothRoute } from './skyferry.js';
 import { signCol } from './signcol.js';   // (WORLD-SENSE P229: the stops' plates)
+import { STAND_STOP } from './desert1812/extras.js';   // (DESERT-1812 D3: the stand's stop moves with the post; ?desert1812=old)
 
 const Q = (() => { try { return new URLSearchParams(globalThis.location?.search || '').get('vehicles2') || ''; } catch { return ''; } })();
 export const VEH2 = Q !== 'old';
@@ -63,9 +64,8 @@ export const YACHT_STOPS = [
     out: [[15, 56.4], [19.5, 57.0], [22.0, 53.5], [22.5, 46], [21, 40], [17, 33], [10, 24], [2, 14]],
     landing: { x: 14.6, z: 54.0, a: -2.316 }, post: { x: 17.2, z: 53.3 } },
   { id: 'stand', name: 'yl_stand', sign: 'TEST STAND',
-    stand: [20, -15], in: [[22, 8], [21.2, -4], [20, -15]],
-    out: [[20, -15], [19.3, -21.4], [18.4, -28], [15.5, -36], [10, -44], [0, -48]],
-    landing: { x: 22.2, z: -16.6, a: 2.54 }, post: { x: 23.5, z: -14.1 } },
+    stand: [...STAND_STOP.stand], in: STAND_STOP.in.map((p) => [...p]), out: STAND_STOP.out.map((p) => [...p]),
+    landing: { ...STAND_STOP.landing }, post: { ...STAND_STOP.post } },
 ];
 // ---------------------------------------------------------------- Doran's boat (world metres)
 // The harbour's stand is the parked boat itself (island.js: in the slip between the pier's leg and the quay, her bow

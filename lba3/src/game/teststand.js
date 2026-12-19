@@ -16,7 +16,7 @@
 //     pipe under the sand toward the post): cold until the heat line is thrown over to Kesh
 //
 // CONTRACT (story/digtest.js; world points)
-//   buildTestStand({ group, col, W, H, updaters, postY, bore }) → R.stand:
+//   buildTestStand({ group, col, W, H, updaters, postY, bore, post }) → R.stand:   (post: desert1812/extras.js POST)
 //     y (the ground at the desk), board {x, z} (where its dials are read from), tape {x, z} (the teleprinter)
 //     cut, heat: levers { touch(): the touch point for the knob where it is now (story/reach.js), set(on) (cut: true =
 //       RUN, heat: true = KESH), on }; strip: touch point (the paper's end at the desk's edge)
@@ -53,9 +53,11 @@ const sign = (lines, bg, ink, w = 256, h = 64, size = 22) => canvasTex(w, h, (x)
 // the needle's angle for a dial value 0..1 (the scale runs from lower left, over the top, to lower right)
 const needleA = (v) => -(Math.PI * 0.75) + Math.PI * 1.5 * Math.min(1.05, Math.max(0, v));
 
-export function buildTestStand({ group, col, W, H, updaters, postY, bore }) {
+export function buildTestStand({ group, col, W, H, updaters, postY, bore, post = { x0: 26, gateZ: -21 } }) {
   // the desk's front edge at x = SX − 0.6; the cabinet's face at SX − 0.18; facing west (−x): the hero faces +x (a = π/2)
-  const SX = 23.6, SZ = -25.2;
+  // (DESERT-1812 D3: from the post's fence and gate, desert1812/extras.js POST: 2.4 m west of the fence, 4.2 m south of
+  //  the gate; the old post's x 23.6, z −25.2)
+  const SX = post.x0 - 2.4, SZ = post.gateZ - 4.2;
   const Y = Math.max(H(SX - 1.1, SZ), H(SX - 1.1, SZ + 0.6), H(SX, SZ), H(SX - 1.1, SZ - 0.9), H(SX - 1.0, SZ + 1.8));
   const S = new THREE.Group(); group.add(S);       // what never moves: merged at the end
   const D = new THREE.Group(); group.add(D);       // what moves or changes
@@ -100,7 +102,7 @@ export function buildTestStand({ group, col, W, H, updaters, postY, bore }) {
   add(box(0.08, 0.06, 0.26), dark, WB.x - 0.06, Y + 1.25, WB.z, 0, 0, 0);
   add(box(0.22, 0.01, 0.3), cream, WB.x - 0.14, Y + 1.01, WB.z - 0.18, 0, 0.2, 0);   // (his log sheet)
   // the cable from the cabinet's back along the sand to the fence, toward the derrick
-  { const c = new THREE.CatmullRomCurve3([[SX + 0.18, Y + 0.3, SZ], [SX + 0.6, H(SX + 0.6, SZ) + 0.03, SZ + 0.3], [SX + 1.6, H(SX + 1.6, SZ + 1.0) + 0.03, SZ + 1.4], [26.1, postY + 0.03, -22.6]].map((p) => new THREE.Vector3(...p)));
+  { const c = new THREE.CatmullRomCurve3([[SX + 0.18, Y + 0.3, SZ], [SX + 0.6, H(SX + 0.6, SZ) + 0.03, SZ + 0.3], [SX + 1.6, H(SX + 1.6, SZ + 1.0) + 0.03, SZ + 1.4], [post.x0 + 0.1, postY + 0.03, post.gateZ - 1.6]].map((p) => new THREE.Vector3(...p)));
     add(new THREE.TubeGeometry(c, 16, 0.03, 5, false), dark, 0, 0, 0); }
   col({ type: 'box', x: SX - 0.18, z: SZ, hw: 0.26, hd: 0.66, top: Y + 1.95 });     // (the cabinet and the desk to 0.44 m in front of its face: the desk's lip and the levers' knobs stand out past it)
   col({ type: 'box', x: WB.x + 0.05, z: WB.z, hw: 0.25, hd: 0.36, top: Y + 1.0, noStand: true });   // (the shelf, a little short of its front edge: Dallan stands close at it, his hands on its top)

@@ -32,26 +32,20 @@ import { smoothstep, distToSegment } from '../engine/math.js';
 import { tm, pm, ctex, bbox, cyl, lathe, Batch, mesh, rod } from './kit.js';
 import { SWEEP318 } from '../engine/sweep318.js';
 import { AWNING317, capGeo, capH, site } from './fittings.js';   // (AWNING-317: the porch poles' capitals)
+// (DESERT-1812 D0: the cool room, Lumi, the sail, the screens and the board are desert1812/kesh.js's; the drift and the
+//  yacht's routes desert1812/paths.js's; the names here as before)
+import { COOL, LUMI, SAIL, SCREENS, BOARD } from './desert1812/kesh.js';
+import { DRIFT, YACHT_ROUTES } from './desert1812/paths.js';
+import { D3 } from './desert1812/extras.js';   // (DESERT-1812 D3: Hesk's poles cut; ?desert1812=old)
+export { COOL, LUMI, SCREENS, YACHT_ROUTES };
 
 // ---- layout (desert-local coordinates)
-export const COOL = { x: -70, z: -6, w: 6.0, d: 4.6, h: 3.0 };
 const X0 = COOL.x - COOL.w / 2, X1 = COOL.x + COOL.w / 2, Z0 = COOL.z - COOL.d / 2, Z1 = COOL.z + COOL.d / 2;
 const DOOR = { x: COOL.x + 0.35, w: 1.3 };
 const TOWER = { x: COOL.x - 1.4, z: COOL.z, s: 1.6, h: 1.9 };
 const STAIR = { x: X1 + 0.55, n: 7, deep: 0.56, z0: Z1 - 0.2 };   // along the east wall, rising southward (treads deeper than his reach)
 const BANK = { x: X0 - 0.8, z: COOL.z - 1.0, rx: 3.2, rz: 4.2, h: 1.9 };   // the dune against its west side
-export const LUMI = { x: -58.6, z: -0.6, a: 1.2 };
-const SAIL = [[-60.6, -2.6, 2.9], [-56.2, -2.0, 2.6], [-57.7, 1.2, 2.7]];
-export const SCREENS = [[[-73.5, -12.5], [-65.5, -21.5]], [[-71.5, 9.0], [-71.5, 20.0]]];
-const BOARD = { x: -21.6, z: 15.2 };
-const DRIFT = { x: 9.5, z: 14.5, r: 3.2, h: 0.55 };   // a drift over the yacht's track to the dig
-// the sand-yacht's routes, out and back (desert.js rides them; Hesk's poles mark them)
-export const YACHT_ROUTES = {
-  toCamp: [[-24, 11], [-20, -6], [-17, -24], [-13, -36], [-8, -40]],
-  toDig: [[-24, 11], [-4, 10], [16, 16], [36, 22], [44, 25]],
-  toVillage: [[44, 25], [24, 18], [0, 10], [-20, 9], [-24, 11]],
-  campToVillage: [[-8, -40], [-14, -30], [-19, -12], [-22, 4], [-24, 11]],
-};
+// (the sand-yacht's routes, out and back, YACHT_ROUTES: desert1812/paths.js)
 // the poles follow the way out, on the side away from the way back (west of the camp route, north of the dig route),
 // and keep clear of every line the yacht rides (its crossbeam and wheels reach 1.6 m either side of the line)
 const MARKED = [[YACHT_ROUTES.toCamp, 1], [YACHT_ROUTES.toDig, -1]];
@@ -92,6 +86,9 @@ let _poles = null;
 function polePoints() {
   if (_poles) return _poles;
   const out = [];
+  // (DESERT-1812 D3: the nine flag poles along the yacht's lines are cut: no counterpart in the original, no story role
+  //  (no quest reads R.kesh.poles), each a lone red flag on a dune. The cool room's own rag stays)
+  if (D3) return (_poles = out);
   for (const [P, side] of MARKED) {
     let d = 6;   // (none right by the berth)
     for (let i = 0; i < P.length - 1; i++) {
