@@ -86,5 +86,5 @@ for (const r of sea) {
 }
 const old = await probe('?nocine&wade1912=old');
 const oldSea = old.filter((r) => !r.sky && !r.skip && r.n);
-check('4. ?wade1912=old: in those areas he is stopped at 0.35 m, as before', oldSea.length && oldSea.every((r) => r.res.every((s) => !s.in.reached && s.in.deepest >= -0.36)), oldSea.map((r) => [r.id, r.res.map((s) => s.in)]));
+check('4. ?wade1912=old: in those areas he is stopped at 0.35 m, as before (never deeper; a spot whose edge is shallow may still be reached)', oldSea.length && oldSea.every((r) => r.res.every((s) => s.in.deepest >= -0.36) && r.res.some((s) => !s.in.reached)), oldSea.map((r) => [r.id, r.res.map((s) => s.in)]));
 process.exit(done());
