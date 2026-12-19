@@ -1,0 +1,34 @@
+{
+ "a1-air": {
+  "calls": 626,
+  "tris": 1709599
+ },
+ "a3-door": {
+  "calls": 794,
+  "tris": 2108381
+ },
+ "a4-stones": {
+  "calls": 904,
+  "tris": 2385435
+ },
+ "a5-nook": {
+  "calls": 1009,
+  "tris": 2663092
+ },
+ "b4-two-lit": {
+  "calls": 1114,
+  "tris": 2940749
+ },
+ "c3-door-open": {
+  "calls": 1225,
+  "tris": 3217827
+ },
+ "c5-nook-unsealed": {
+  "calls": 1319,
+  "tris": 3442600
+ },
+ "d5-nook-taken": {
+  "calls": 1407,
+  "tris": 3667952
+ }
+}

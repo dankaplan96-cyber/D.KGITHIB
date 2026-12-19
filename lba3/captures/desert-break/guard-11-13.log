@@ -1,0 +1,104 @@
+
+=== chapter 11 (ballastra) STAGED by flags (no fixture) — t+0 s
+INFO [props613] ballastra kit pieces placed: 310, code-built in their place (kit not there yet): {}
+loaded: {"key":"ballastra","n":11,"room":"citadel","outdoor":true,"state":"play","ms":370,"areasMs":null,"held":""}
+INFO [props613] ballastra kit pieces placed: 514, code-built in their place (kit not there yet): {"138desert:tentSand":1,"138desert:stool":4,"138desert:sampleTray":1,"138desert:campCrate":4,"138desert:pickaxe":1,"138desert:shovel":1,"138desert:awning":2,"138desert:awningBlue":1,"138desert:tentSage":1,"138desert:lanternPost":3,"138desert:tarpHeap":1,"138desert:drumRed":2,"138desert:drumBlue":1,"138desert:oldCrate":10,"138hamalayi:pack":1}
+PASS ch11 MENU 
+      {"st":"pause","missing":[],"bench":[],"rows":8,"back":"pause","after":"play"}
+PASS ch11 EN 
+      {"he":[],"lang":"en","n":90}
+PASS ch11 TALKSIL 
+      {"body":"twinsen","play0":true,"dialog":false,"cutscene":false,"shop":false,"play1":true}
+PASS ch11 EPICK 
+      {"stars":1,"edges":1,"spots":48,"before":0,"after":0,"cases":[]}
+PASS ch11 LAMPS 
+      {"area":"citadel","noonLit":[],"noonGlass":[],"noonShown":[],"keptByDay":["light:2.5@-127.1,51.0","light:0.45@-24.5,-70.0"],"otherGlows":["merged#35d8ff:1.378","esmerShuttle#1a5a8a:0.061","?#2ab0e0:0.601","merged#56d8ff:0.712"],"lampGlass":385,"night":{"lit":6
+PASS ch11 WALK 
+      {"n":12,"near":86.2,"shake":0,"big":0,"at":[]}
+PASS ch11 TROUGH 
+      {"area":"citadel","boxes":317,"edges":6,"found":0,"list":[]}
+PASS ch11 BANK 
+      {"area":"citadel","terrains":1,"faces":28133,"banks":0,"fights":0,"holes":0,"at":[]}
+PASS ch11 STUCK 
+      {"area":"citadel","patches":2,"cells":[384,423],"errs":[],"trapped":[],"wedges":[],"listed":0,"capped":0}
+PASS ch11 TALKVIEW 
+      {"people":24,"judged":24,"ok":"faces clear","hid":[],"out":[],"none":0}
+PASS ch11 PEOPLES 
+      {"short":[],"strangers":[],"twinsun":{"quetch":46,"bunny":20,"grobo":18,"esmer":6,"elf":1,"sphero":6,"mole":2,"bee":2,"tri":3},"zeelich":{"esmer":36,"bunny":2,"grobo":2,"bee":10,"mole":14,"tri":8,"quetch":2,"sphero":2},"ballastra":{"canal":7,"arch":5,"reed":5}
+PASS ch11 TALKS 
+      []
+PASS ch11 SCENE 
+      {"trigger":{"r0":"ok","state":"play","mid":[null,null],"end":[1,1]},"opening":{"pre":{"live":false,"why":"scene:dialog","state":"play","trans":false,"cutscene":false,"cine":false,"log":[{"why":"scene:dialog","t":66.62,"end":68.12,"deferred":false},{"why":"scen
+
+=== chapter 12 (balances) STAGED by flags (no fixture) — t+93 s
+INFO [props613] ballastra kit pieces placed: 515, code-built in their place (kit not there yet): {"138desert:tentSand":1,"138desert:stool":4,"138desert:sampleTray":1,"138desert:campCrate":4,"138desert:pickaxe":1,"138desert:shovel":1,"138desert:awning":2,"138desert:awningBlue":1,"138desert:tentSage":1,"138desert:lanternPost":3,"138desert:tarpHeap":1,"138desert:drumRed":2,"138desert:drumBlue":1,"138desert:oldCrate":10,"138hamalayi:pack":1}
+loaded: {"key":"balances","n":12,"room":"bl_arches","outdoor":true,"state":"play","ms":5146,"areasMs":5075,"held":""}
+INFO [props613] balances kit pieces placed: 694, code-built in their place (kit not there yet): {"138desert:tentSand":1,"138desert:stool":4,"138desert:sampleTray":1,"138desert:campCrate":4,"138desert:pickaxe":1,"138desert:shovel":1,"138desert:awning":2,"138desert:awningBlue":1,"138desert:tentSage":1,"138desert:lanternPost":3,"138desert:tarpHeap":1,"138desert:drumRed":2,"138desert:drumBlue":1,"138desert:oldCrate":10,"138hamalayi:pack":1}
+PASS ch12 MENU 
+      {"st":"pause","missing":[],"bench":[],"rows":8,"back":"pause","after":"play"}
+PASS ch12 EN 
+      {"he":[],"lang":"en","n":199}
+PASS ch12 TALKSIL 
+      {"body":"twinsen","play0":true,"dialog":false,"cutscene":false,"shop":false,"play1":true}
+N/A  ch12 EPICK: no objective star's thing in reach here (1 star(s) within 260 m, 1 of them marking a way out of the area, nothing to press E on)
+PASS ch12 LAMPS 
+      {"area":"bl_arches","noonLit":[],"noonGlass":[],"noonShown":[],"keptByDay":[],"otherGlows":[],"lampGlass":55,"night":{"lit":11,"glass":1}}
+N/A  ch12 WALK: 0 resident(s) here
+N/A  ch12 TROUGH: no brick edge with land a step up beyond it here (133 boxes)
+N/A  ch12 BANK: bl_arches: no terrain
+PASS ch12 STUCK 
+      {"area":"bl_arches","patches":2,"cells":[295,1],"errs":[],"trapped":[],"wedges":[],"listed":0,"capped":0}
+PASS ch12 TALKVIEW 
+      {"people":5,"judged":5,"ok":"faces clear","hid":[],"out":[],"none":0}
+PASS ch12 PEOPLES 
+      {"short":[],"strangers":[],"twinsun":{"quetch":46,"bunny":20,"grobo":18,"esmer":6,"elf":1,"sphero":6,"mole":2,"bee":2,"tri":3},"zeelich":{"esmer":36,"bunny":2,"grobo":2,"bee":10,"mole":14,"tri":8,"quetch":2,"sphero":2},"ballastra":{"canal":7,"arch":5,"reed":5}
+PASS ch12 TALKS 
+      []
+TALK [talk] absent speaker tessa (elsewhere): My float's in Corvin's kiln. Now all I need is the figures.
+TALK [talk] absent speaker tessa (elsewhere): Over the causeway past Corvin's wheel. They sold every coil 
+TALK [talk] absent speaker tessa (elsewhere): I'll set up the test rig in the gardens. Bring me the B-7's 
+PASS ch12 SCENE 
+      {"trigger":{"r0":"ok","state":"play","mid":[null,null],"end":[1,1]},"opening":{"pre":{"live":false,"why":"scene:dialog","state":"play","trans":false,"cutscene":false,"cine":false,"log":[{"why":"scene:dialog","t":92.75,"end":94.25,"deferred":false},{"why":"scen
+
+=== chapter 13 (survey) STAGED by flags (no fixture) — t+102 s
+INFO [props613] balances kit pieces placed: 694, code-built in their place (kit not there yet): {"138desert:tentSand":1,"138desert:stool":4,"138desert:sampleTray":1,"138desert:campCrate":4,"138desert:pickaxe":1,"138desert:shovel":1,"138desert:awning":2,"138desert:awningBlue":1,"138desert:tentSage":1,"138desert:lanternPost":3,"138desert:tarpHeap":1,"138desert:drumRed":2,"138desert:drumBlue":1,"138desert:oldCrate":10,"138hamalayi:pack":1}
+loaded: {"key":"survey","n":13,"room":"bl_gardens","outdoor":true,"state":"play","ms":93,"areasMs":null,"held":""}
+INFO [props613] survey kit pieces placed: 694, code-built in their place (kit not there yet): {"138desert:tentSand":1,"138desert:stool":4,"138desert:sampleTray":1,"138desert:campCrate":4,"138desert:pickaxe":1,"138desert:shovel":1,"138desert:awning":2,"138desert:awningBlue":1,"138desert:tentSage":1,"138desert:lanternPost":3,"138desert:tarpHeap":1,"138desert:drumRed":2,"138desert:drumBlue":1,"138desert:oldCrate":10,"138hamalayi:pack":1}
+PASS ch13 MENU 
+      {"st":"pause","missing":[],"bench":[],"rows":8,"back":"pause","after":"play"}
+PASS ch13 EN 
+      {"he":[],"lang":"en","n":176}
+PASS ch13 TALKSIL 
+      {"body":"twinsen","play0":true,"dialog":false,"cutscene":false,"shop":false,"play1":true}
+N/A  ch13 EPICK: no objective star's thing in reach here (1 star(s) within 260 m, 1 of them marking a way out of the area, nothing to press E on)
+PASS ch13 LAMPS 
+      {"area":"bl_gardens","noonLit":[],"noonGlass":[],"noonShown":[],"keptByDay":[],"otherGlows":["bl_rig#3cc04a:0.342"],"lampGlass":46,"night":{"lit":17,"glass":2}}
+N/A  ch13 WALK: 0 resident(s) here
+N/A  ch13 TROUGH: no brick edge with land a step up beyond it here (73 boxes)
+N/A  ch13 BANK: bl_gardens: no terrain
+PASS ch13 STUCK 
+      {"area":"bl_gardens","patches":2,"cells":[385,319],"errs":[],"trapped":[],"wedges":[],"listed":0,"capped":0}
+N/A  ch13 TALKVIEW: nobody to talk to in the frame out here (0 people, 0 with no spot)
+PASS ch13 PEOPLES 
+      {"short":[],"strangers":[],"twinsun":{"quetch":46,"bunny":20,"grobo":18,"esmer":6,"elf":1,"sphero":6,"mole":2,"bee":2,"tri":3},"zeelich":{"esmer":36,"bunny":2,"grobo":2,"bee":10,"mole":14,"tri":8,"quetch":2,"sphero":2},"ballastra":{"canal":7,"arch":5,"reed":5}
+PASS ch13 TALKS 
+      []
+TALK [talk] absent speaker bl_wenna (elsewhere): Mags says Oren told you about the sleepers. One of them is m
+TALK [talk] absent speaker bl_wenna (elsewhere): Jory. He was nineteen when he went in. I was nine.
+TALK [talk] absent speaker bl_wenna (elsewhere): He left a card: 'Wake me in ten years, or when my sister ask
+PASS ch13 SCENE 
+      {"trigger":{"r0":"ok","state":"play","mid":[null,null],"end":[1,1]},"opening":{"pre":{"live":false,"why":"scene:dialog","state":"play","trans":false,"cutscene":false,"cine":false,"log":[{"why":"open:balances","t":98.12,"end":102.62,"deferred":true},{"why":"sce
+INFO [props613] survey kit pieces placed: 694, code-built in their place (kit not there yet): {"138desert:tentSand":1,"138desert:stool":4,"138desert:sampleTray":1,"138desert:campCrate":4,"138desert:pickaxe":1,"138desert:shovel":1,"138desert:awning":2,"138desert:awningBlue":1,"138desert:tentSage":1,"138desert:lanternPost":3,"138desert:tarpHeap":1,"138desert:drumRed":2,"138desert:drumBlue":1,"138desert:oldCrate":10,"138hamalayi:pack":1}
+
+--- FEEDBACK-GUARD per chapter (automated runtime only, SwiftShader; the defaults; 105 s) ---
+ch  key          MENU    EN      TALKSIL EPICK   LAMPS   WALK    TALKS   TROUGH  BANK    STUCK   TALKVIEWSCENE   PEOPLES 
+11  ballastra    PASS    PASS    PASS    PASS    PASS    PASS    PASS    PASS    PASS    PASS    PASS    PASS    PASS    
+12  balances     PASS    PASS    PASS    N/A     PASS    N/A     PASS    N/A     N/A     PASS    PASS    PASS    PASS    
+13  survey       PASS    PASS    PASS    N/A     PASS    N/A     PASS    N/A     N/A     PASS    N/A     PASS    PASS    
+--- verdict (tests/README.md "Reading a verdict") ---
+functional: 30 passed, 0 failed
+errors:     none
+resources:  no required file missing, 0 optional
+visual:     0 capture(s) written for review, not judged here
+VERDICT: PASS
+ALL PASSED

@@ -1,0 +1,24 @@
+PASS citadel: 3-5 toys placed {"placed":["cans@-60.8,-5.4","pot@-45.25,19.47","vane0@-66.75,7.23","bell@-31.59,24.8"],"skipped":[]}
+PASS citadel cans: the thrown ball makes it answer (sound and motion) and comes home {"tries":[{"beh":"F1","hit":true,"moved":true,"maxRot":0.812,"sounds":["throw","bounceWall","rattle"]}],"ball":"idle"}
+PASS citadel pot: the thrown ball makes it answer (sound and motion) and comes home {"tries":[{"beh":"F1","hit":true,"moved":true,"maxRot":0.213,"sounds":["throw","pipeKnock","clang"]}],"ball":"idle"}
+PASS citadel vane0: the thrown ball makes it answer (sound and motion) and comes home {"tries":[{"beh":"F1","hit":true,"moved":true,"maxRot":0.456,"sounds":["throw","gearClack","hitMachine"]}],"ball":"idle"}
+PASS citadel bell: the thrown ball makes it answer (sound and motion) and comes home {"tries":[{"beh":"F1","hit":true,"moved":true,"maxRot":0.115,"sounds":["throw","tRing","clang"]}],"ball":"idle"}
+PASS zeelich: 3-5 toys placed {"placed":["chimes@2369.61,-14.18","pot@2383.57,8.25","cans@2365.35,11.25","bell@2386.25,16.09"],"skipped":[]}
+PASS zeelich cans: the thrown ball makes it answer (sound and motion) and comes home {"tries":[{"beh":"F1","hit":true,"moved":true,"maxRot":0.812,"sounds":["throw","bounceWall","rattle"]}],"ball":"idle"}
+PASS desert: 3-5 toys placed {"placed":["vane1@3349.1,-9.27","pot@3334.81,6.72","potRow@3346.1,15.39","bell@3360.88,15.07"],"skipped":[]}
+PASS desert potRow: the thrown ball makes it answer (sound and motion) and comes home {"tries":[{"beh":"F1","hit":true,"moved":true,"maxRot":0.108,"sounds":["throw","bounceWall","put"]}],"ball":"idle"}
+PASS hamalayi: 3-5 toys placed {"placed":["fish@4308.66,22.54","pot@4278.07,16.95","vane0@4304.65,14","lantern@4291.31,-3.42"],"skipped":[]}
+PASS (?magic613b=old) the second load is in play, no menu over it 
+PASS citadel (?magic613b=old): no toys 
+PASS zeelich (?magic613b=old): no toys 
+PASS desert (?magic613b=old): no toys 
+PASS hamalayi (?magic613b=old): no toys 
+CALLS (Citadel, the toy's pose: old / still / one toy moving) [{"kind":"cans","still":101,"moving":121,"old":99,"deltaStill":2,"deltaMoving":22},{"kind":"pot","still":212,"moving":228,"old":209,"deltaStill":3,"deltaMoving":19},{"kind":"vane0","still":222,"moving":242,"old":221,"deltaStill":1,"deltaMoving":21},{"kind":"bell","still":127,"moving":148,"old":122,"deltaStill":5,"deltaMoving":26}]
+--- verdict (tests/README.md "Reading a verdict") ---
+functional: 15 passed, 0 failed
+errors:     none
+resources:  no required file missing, 0 optional
+visual:     38 capture(s) written for review, not judged here
+VERDICT: PASS
+ALL PASSED
+exit 0

@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hand props review</title>
+<style>html,body{margin:0;height:100%;background:#2a2f36;color:#eee;font:14px system-ui;overflow:hidden}
+.lbl{position:fixed;transform:translateX(-50%);font:12px system-ui;color:#123;background:#ffffffd8;padding:1px 6px;border-radius:8px;white-space:nowrap;text-align:center}
+#title{position:fixed;left:12px;top:8px;font:600 16px system-ui;text-shadow:0 1px 2px #000}</style>
+<script type="importmap">{ "imports": { "three": "./vendor/three/build/three.module.min.js", "three/addons/": "./vendor/three/addons/" } }</script>
+</head><body><div id="title"></div>
+<script type="module">
+// ORDER-134 (docs/lba-maturity/HANDS-134.md): the hand props (assets/poly/props134.json) in a resident's right hand, the
+// way the cloud mounts them: on the hand bone (handR), no turn, at the piece's `grip` spot's `hand` point, scaled by
+// 1 / the hand's world scale (the pieces are in metres).
+//   ?kit=props134  &p=broom,rake  (default: every piece)   &c=mira  (the resident)   &pose=idle|tinker|use|reach|...
+//   &t=0.6 (the pose's time, s)   &yaw= (deg; 0 front, 35 three-quarter)   &pitch=   &cols=   &labels=0
+import * as THREE from 'three';
+import * as CH from './src/game/characters.js';
+import { makeKit } from './src/game/kitpack.js';
+const q = new URLSearchParams(location.search);
+const KIT = (q.get('kit') || 'props134').replace(/[^\w-]/g, ''), K = makeKit(`assets/poly/${KIT}.json`, KIT);
+const D = await K.load();
+const names = q.get('p') ? q.get('p').split(',') : Object.values(D.groups).flat();
+const who = (q.get('c') || 'mira').replace(/[^\w]/g, ''), pose = q.get('pose') || 'idle', tPose = +(q.get('t') || 0.6);
+const r = new THREE.WebGLRenderer({ antialias: true });
+r.setPixelRatio(Math.min(devicePixelRatio, 2)); r.setSize(innerWidth, innerHeight); r.toneMapping = THREE.NeutralToneMapping;
+document.body.appendChild(r.domElement);
+const scene = new THREE.Scene(); scene.background = new THREE.Color('#9fc4e6');
+scene.add(new THREE.HemisphereLight('#d8ecff', '#6a7a4a', 1.2));
+const sun = new THREE.DirectionalLight('#fff3e0', 2.2); sun.position.set(-3.5, 6, 4); scene.add(sun);
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(80, 80), new THREE.MeshStandardMaterial({ color: '#8a8478', roughness: 0.95 }));
+floor.rotation.x = -Math.PI / 2; scene.add(floor);
+await CH.preloadCharacters?.([who]);
+const cols = +(q.get('cols') || 99), gap = 1.5;
+const lbls = [];
+names.forEach((n, i) => {
+  const c = CH.createCharacter(who); c.t = 0; c.blinkT = 99; c.fidgetT = 99; c.play(pose);
+  for (let k = 0; k < Math.round(tPose * 60); k++) c.update(1 / 60, 0);
+  const x = (i % cols) * gap, z = -Math.floor(i / cols) * 2.2;
+  c.root.position.set(x, 0, z); scene.add(c.root); c.root.updateMatrixWorld(true);
+  const item = K.piece(n), g = D.pieces[n].spots?.grip;
+  item.position.fromArray(g?.hand || [0.028, -0.062, 0.012]);
+  // (the hand bone carries the skeleton's scale: the piece is made in metres, so it is scaled back by the hand's world
+  //  scale and stays its own size whoever holds it)
+  const ws = new THREE.Vector3(); c.j.armR.hand.getWorldScale(ws); item.scale.setScalar(1 / ws.x);
+  c.j.armR.hand.add(item);
+  if (i === 0) console.log('hand world scale', ws.x.toFixed(3), 'root', c.root.scale.x.toFixed(3));
+  lbls.push([n + '\n' + D.pieces[n].tris + ' tris', x, z]);
+});
+scene.traverse((o) => o.updateMatrixWorld?.(true));
+const span = (Math.min(cols, names.length) - 1) * gap, rows = Math.ceil(names.length / cols);
+scene.children.forEach((c) => { if (c.isObject3D && c !== floor && !c.isLight) c.position.x -= span / 2; });
+lbls.forEach((l) => (l[1] -= span / 2));
+const yaw = (+(q.get('yaw') || 0)) * Math.PI / 180, pitch = (+(q.get('pitch') || 10)) * Math.PI / 180, fov = 24;
+const cam = new THREE.PerspectiveCamera(fov, innerWidth / innerHeight, 0.05, 300);
+const cz = -(rows - 1) * 1.1, cy = 0.95;
+const fitW = span + 1.6, fitH = 2.4 + (rows - 1) * 2.2;
+const dist = +(q.get('dist') || Math.max(fitW / 2 / Math.tan(fov * Math.PI / 360) / cam.aspect, fitH / 2 / Math.tan(fov * Math.PI / 360)) + 1.5);
+cam.position.set(Math.sin(yaw) * Math.cos(pitch) * dist, cy + Math.sin(pitch) * dist, cz + Math.cos(yaw) * Math.cos(pitch) * dist);
+cam.lookAt(0, cy, cz); cam.updateMatrixWorld();
+if (q.get('labels') !== '0') {
+  document.getElementById('title').textContent = `${D.order || KIT} · ${who} · ${pose}`;
+  for (const [lab, lx, lz] of lbls) {
+    const p = new THREE.Vector3(lx, 0, lz + 0.5).project(cam);
+    const d = document.createElement('div'); d.className = 'lbl'; d.innerText = lab;
+    d.style.left = ((p.x + 1) / 2 * innerWidth) + 'px'; d.style.top = Math.min(innerHeight - 36, (1 - p.y) / 2 * innerHeight + 6) + 'px';
+    document.body.appendChild(d);
+  }
+}
+r.render(scene, cam);
+window.kitview = { render: () => r.render(scene, cam), ready: true };
+</script></body></html>

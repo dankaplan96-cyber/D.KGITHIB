@@ -1,0 +1,24 @@
+diff --git a/lba3/src/game/characters.js b/lba3/src/game/characters.js
+index 7d4a0d891..c9eaa9845 100644
+--- a/lba3/src/game/characters.js
++++ b/lba3/src/game/characters.js
+@@ -2205,7 +2205,8 @@ function polyCharacter(L, def, P) {
+     for (const e of E2) { const dx = e.pivot[0] - cx; for (let i = 0; i < e.pos.length; i += 3) pos.push(e.pos[i] + dx, e.pos[i + 1], e.pos[i + 2]); col.push(...e.col); }
+     var irisIdx = irisOf(col), eyeW = Math.max(...E2[0].pos.filter((_, i) => i % 3 === 0)) - Math.min(...E2[0].pos.filter((_, i) => i % 3 === 0));
+     const g = new THREE.Group();
+-    g.position.set(cx - hp[0], E2[0].pivot[1] - hp[1], E2[0].pivot[2] - hp[2]);
++    const eb = def.bones[E2[0].bone]?.pos || hp;   // (EYES-BONE, ORDER-136 follow-up: an eye group on its own bone's place, as the mouth: a Sphero's face is on its torso)
++    g.position.set(cx - eb[0], E2[0].pivot[1] - eb[1], E2[0].pivot[2] - eb[2]);
+     const geo = new THREE.BufferGeometry();
+     geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+     geo.setAttribute('color', new THREE.BufferAttribute(polyColors(eyeTone(col, L.poly)), 3));   // (CHAR-SHARP: the eyes' tones; off, as they are; the gaze's iris from the model's own)
+@@ -2219,7 +2220,8 @@ function polyCharacter(L, def, P) {
+     var eyes = [g];
+   } else var eyes = P.eyes.map((e) => {
+     const g = new THREE.Group();
+-    g.position.set(e.pivot[0] - hp[0], e.pivot[1] - hp[1], e.pivot[2] - hp[2]);
++    const eb = def.bones[e.bone]?.pos || hp;   // (EYES-BONE)
++    g.position.set(e.pivot[0] - eb[0], e.pivot[1] - eb[1], e.pivot[2] - eb[2]);
+     const geo = new THREE.BufferGeometry();
+     geo.setAttribute('position', new THREE.Float32BufferAttribute(e.pos, 3));
+     geo.setAttribute('color', new THREE.BufferAttribute(polyColors(eyeTone(e.col, L.poly)), 3));   // (CHAR-SHARP: the eyes' tones; off, as they are)

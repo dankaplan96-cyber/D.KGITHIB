@@ -1,0 +1,509 @@
+{
+ "harbour": {
+  "main": 148,
+  "shadow": 35,
+  "highMain": 181,
+  "people": [
+   {
+    "id": "doran",
+    "kind": "story",
+    "at": [
+     -118,
+     45.2
+    ]
+   },
+   {
+    "id": "odile",
+    "kind": "story",
+    "at": [
+     -110.7,
+     36.3
+    ]
+   },
+   {
+    "id": "nell",
+    "kind": "story",
+    "at": [
+     -103.8,
+     34.4
+    ]
+   },
+   {
+    "id": "felix",
+    "kind": "resident",
+    "at": [
+     -113.4,
+     35
+    ]
+   },
+   {
+    "id": "marda",
+    "kind": "resident",
+    "at": [
+     -99.3,
+     33.7
+    ]
+   },
+   {
+    "id": "sefa",
+    "kind": "resident",
+    "at": [
+     -89.3,
+     39.8
+    ]
+   }
+  ],
+  "chapter": "project",
+  "room": "citadel",
+  "hero": [
+   -106.5,
+   43.5
+  ]
+ },
+ "square": {
+  "main": 152,
+  "shadow": 31,
+  "highMain": 163,
+  "people": [
+   {
+    "id": "gilbert",
+    "kind": "story",
+    "at": [
+     -39.8,
+     -2.6
+    ]
+   },
+   {
+    "id": "pippa",
+    "kind": "story",
+    "at": [
+     -46.2,
+     -0.9
+    ]
+   },
+   {
+    "id": "tim",
+    "kind": "story",
+    "at": [
+     -49,
+     4
+    ]
+   },
+   {
+    "id": "lulu",
+    "kind": "story",
+    "at": [
+     -47.7,
+     4
+    ]
+   },
+   {
+    "id": "joe",
+    "kind": "story",
+    "at": [
+     -35.5,
+     -11.5
+    ]
+   },
+   {
+    "id": "sphero1",
+    "kind": "story",
+    "at": [
+     -40,
+     6
+    ]
+   },
+   {
+    "id": "sphero2",
+    "kind": "story",
+    "at": [
+     -34,
+     -7.5
+    ]
+   },
+   {
+    "id": "brix",
+    "kind": "resident",
+    "at": [
+     -34.4,
+     -0.3
+    ]
+   },
+   {
+    "id": "garrick",
+    "kind": "resident",
+    "at": [
+     -38.4,
+     7.4
+    ]
+   },
+   {
+    "id": "tibbo",
+    "kind": "resident",
+    "at": [
+     -44.2,
+     -5.5
+    ]
+   },
+   {
+    "id": "gleb",
+    "kind": "story",
+    "at": [
+     -34.6,
+     -14.9
+    ]
+   }
+  ],
+  "chapter": "project",
+  "room": "citadel",
+  "hero": [
+   -42,
+   6
+  ]
+ },
+ "lane": {
+  "main": 196,
+  "shadow": 26,
+  "highMain": 218,
+  "people": [
+   {
+    "id": "bram",
+    "kind": "story",
+    "at": [
+     -42.3,
+     62.9
+    ]
+   },
+   {
+    "id": "zed",
+    "kind": "resident",
+    "at": [
+     -44.9,
+     35.3
+    ]
+   },
+   {
+    "id": "maro",
+    "kind": "resident",
+    "at": [
+     -48,
+     27.6
+    ]
+   },
+   {
+    "id": "tilde",
+    "kind": "resident",
+    "at": [
+     -48.3,
+     34.5
+    ]
+   },
+   {
+    "id": "pico",
+    "kind": "resident",
+    "at": [
+     -42.9,
+     21
+    ]
+   },
+   {
+    "id": "tobb",
+    "kind": "resident",
+    "at": [
+     -51.4,
+     31.2
+    ]
+   },
+   {
+    "id": "cs_corla",
+    "kind": "story",
+    "at": [
+     -35.2,
+     35.5
+    ]
+   }
+  ],
+  "chapter": "project",
+  "room": "citadel",
+  "hero": [
+   -41.5,
+   24
+  ]
+ },
+ "kesh": {
+  "main": 125,
+  "shadow": 25,
+  "highMain": 110,
+  "people": [
+   {
+    "id": "tarra",
+    "kind": "story",
+    "at": [
+     -49,
+     11.5
+    ]
+   },
+   {
+    "id": "dkid",
+    "kind": "story",
+    "at": [
+     -44,
+     -4
+    ]
+   },
+   {
+    "id": "dtrader",
+    "kind": "story",
+    "at": [
+     -43.1,
+     -2.4
+    ]
+   },
+   {
+    "id": "weaver",
+    "kind": "story",
+    "at": [
+     -58.6,
+     -0.6
+    ]
+   },
+   {
+    "id": "safi",
+    "kind": "resident",
+    "at": [
+     -54.5,
+     -1.5
+    ]
+   }
+  ],
+  "chapter": "dig",
+  "room": "desert",
+  "hero": [
+   -50,
+   2
+  ]
+ },
+ "portludo": {
+  "main": 221,
+  "shadow": 17,
+  "highMain": 112,
+  "people": [
+   {
+    "id": "tamu",
+    "kind": "resident",
+    "at": [
+     -67.6,
+     -0.6
+    ]
+   },
+   {
+    "id": "bashir",
+    "kind": "resident",
+    "at": [
+     -56.5,
+     -10.8
+    ]
+   },
+   {
+    "id": "anatole",
+    "kind": "story",
+    "at": [
+     -59.4,
+     -12.4
+    ]
+   },
+   {
+    "id": "carlo",
+    "kind": "story",
+    "at": [
+     -53.6,
+     -12.8
+    ]
+   },
+   {
+    "id": "gleb",
+    "kind": "story",
+    "at": [
+     -55,
+     -9.9
+    ]
+   }
+  ],
+  "chapter": "dig",
+  "room": "desert",
+  "hero": [
+   -72,
+   4
+  ]
+ },
+ "zeelich": {
+  "main": 215,
+  "shadow": 20,
+  "highMain": 223,
+  "people": [
+   {
+    "id": "nara",
+    "kind": "story",
+    "at": [
+     -34.5,
+     -3.2
+    ]
+   },
+   {
+    "id": "oku",
+    "kind": "story",
+    "at": [
+     -23.4,
+     5.3
+    ]
+   },
+   {
+    "id": "zbee2",
+    "kind": "story",
+    "at": [
+     -29,
+     5.6
+    ]
+   },
+   {
+    "id": "zmole1",
+    "kind": "story",
+    "at": [
+     -32.9,
+     8.3
+    ]
+   },
+   {
+    "id": "ztri1",
+    "kind": "story",
+    "at": [
+     -39,
+     -5.9
+    ]
+   },
+   {
+    "id": "ztri2",
+    "kind": "story",
+    "at": [
+     -12,
+     3
+    ]
+   },
+   {
+    "id": "ilo",
+    "kind": "resident",
+    "at": [
+     -37.1,
+     3.3
+    ]
+   },
+   {
+    "id": "aven",
+    "kind": "resident",
+    "at": [
+     -33.5,
+     -3.4
+    ]
+   },
+   {
+    "id": "kira",
+    "kind": "resident",
+    "at": [
+     -6,
+     3.7
+    ]
+   },
+   {
+    "id": "zr_fennick",
+    "kind": "resident",
+    "at": [
+     -8.4,
+     2.3
+    ]
+   },
+   {
+    "id": "zr_rezz",
+    "kind": "resident",
+    "at": [
+     -38.6,
+     3.6
+    ]
+   },
+   {
+    "id": "zr_oma",
+    "kind": "resident",
+    "at": [
+     -27.2,
+     -6.7
+    ]
+   },
+   {
+    "id": "lf_ossel",
+    "kind": "story",
+    "at": [
+     -53.1,
+     -1
+    ]
+   }
+  ],
+  "chapter": "zeelich",
+  "room": "zeelich",
+  "hero": [
+   -31.2,
+   4
+  ]
+ },
+ "ballastra": {
+  "main": 64,
+  "shadow": 39,
+  "highMain": 139,
+  "people": [
+   {
+    "id": "doran",
+    "kind": "story",
+    "at": [
+     -21.4,
+     17
+    ]
+   },
+   {
+    "id": "tessa",
+    "kind": "story",
+    "at": [
+     3.6,
+     -4.6
+    ]
+   },
+   {
+    "id": "bl_hobb",
+    "kind": "story",
+    "at": [
+     14.4,
+     2.4
+    ]
+   },
+   {
+    "id": "bl_ferro",
+    "kind": "story",
+    "at": [
+     4.4,
+     -7.2
+    ]
+   },
+   {
+    "id": "bl_quill",
+    "kind": "story",
+    "at": [
+     11.2,
+     8.7
+    ]
+   }
+  ],
+  "chapter": "ballastra",
+  "room": "ballastra",
+  "hero": [
+   12,
+   -6
+  ]
+ }
+}

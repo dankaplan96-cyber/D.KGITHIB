@@ -1,0 +1,35 @@
+[
+ {
+  "nm": "riverE",
+  "at": [
+   29.94,
+   42.86,
+   0.9
+  ],
+  "prompt": null,
+  "state": "play",
+  "room": "hamalayi"
+ },
+ {
+  "nm": "riverE2",
+  "at": [
+   34,
+   44,
+   0.31
+  ],
+  "prompt": null,
+  "state": "play",
+  "room": "hamalayi"
+ },
+ {
+  "nm": "rampW",
+  "at": [
+   43,
+   44.5,
+   1.73
+  ],
+  "prompt": null,
+  "state": "play",
+  "room": "hamalayi"
+ }
+]

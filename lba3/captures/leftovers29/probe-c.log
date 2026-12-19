@@ -1,0 +1,58 @@
+{
+ "views": [
+  {
+   "name": "fort wall, west of the square",
+   "base": {
+    "neg": 0,
+    "nan": 0,
+    "inf": 0,
+    "min": 0,
+    "at": []
+   },
+   "noPoint": null,
+   "noSun": null,
+   "noHemi": null
+  },
+  {
+   "name": "the street by the house",
+   "base": {
+    "neg": 0,
+    "nan": 0,
+    "inf": 0,
+    "min": 0,
+    "at": []
+   },
+   "noPoint": null,
+   "noSun": null,
+   "noHemi": null
+  },
+  {
+   "name": "the square",
+   "base": {
+    "neg": 0,
+    "nan": 0,
+    "inf": 0,
+    "min": 0,
+    "at": []
+   },
+   "noPoint": null,
+   "noSun": null,
+   "noHemi": null
+  },
+  {
+   "name": "the plateau",
+   "base": {
+    "neg": 0,
+    "nan": 0,
+    "inf": 0,
+    "min": 0,
+    "at": []
+   },
+   "noPoint": null,
+   "noSun": null,
+   "noHemi": null
+  }
+ ],
+ "zeroNormalTrisDrawable": 0,
+ "inMeshes": 0
+}

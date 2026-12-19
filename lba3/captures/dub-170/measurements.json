@@ -1,0 +1,133 @@
+{
+ "1-opening.mp3": {
+  "voice": {
+   "lufs": -18.4,
+   "truePeak": -2.3
+  },
+  "mix": {
+   "lufs": -18.4,
+   "truePeak": -2.3
+  },
+  "jumps": 1265,
+  "played": 18,
+  "secs": 54.8,
+  "lines": 18
+ },
+ "2-zoe-twinsen-home-ab.mp3": {
+  "A_expressive": {
+   "voice": {
+    "lufs": -16.8,
+    "truePeak": -2.3
+   },
+   "mix": {
+    "lufs": -16.9,
+    "truePeak": -2.1
+   },
+   "jumps": 0,
+   "played": 11,
+   "secs": 24.2
+  },
+  "B_real": {
+   "voice": {
+    "lufs": -17.2,
+    "truePeak": -2.3
+   },
+   "mix": {
+    "lufs": -17.2,
+    "truePeak": -2.3
+   },
+   "jumps": 792,
+   "played": 8,
+   "secs": 24.2
+  }
+ },
+ "3-vesk-arrival.mp3": {
+  "voice": {
+   "lufs": -17.4,
+   "truePeak": -2.4
+  },
+  "mix": {
+   "lufs": -17.5,
+   "truePeak": -2.2
+  },
+  "jumps": 3,
+  "played": 7,
+  "secs": 64.4,
+  "lines": 7
+ },
+ "4-radio.mp3": {
+  "voice": {
+   "lufs": -16.5,
+   "truePeak": -2
+  },
+  "mix": {
+   "lufs": -16.5,
+   "truePeak": -2
+  },
+  "jumps": 306,
+  "played": 6,
+  "secs": 50.4,
+  "lines": 6
+ },
+ "5-pump-room.mp3": {
+  "voice": {
+   "lufs": -18,
+   "truePeak": -2.4
+  },
+  "mix": {
+   "lufs": -18,
+   "truePeak": -2.1
+  },
+  "jumps": 35,
+  "played": 6,
+  "secs": 42.3,
+  "lines": 6
+ },
+ "6-sendell.mp3": {
+  "voice": {
+   "lufs": -17,
+   "truePeak": -2.7
+  },
+  "mix": {
+   "lufs": -17.2,
+   "truePeak": -2.7
+  },
+  "jumps": 162,
+  "played": 4,
+  "secs": 17.2,
+  "lines": 4
+ },
+ "7-cast-sampler.mp3": {
+  "order": [
+   "hero",
+   "zoe",
+   "arthur",
+   "baldino",
+   "vesk",
+   "sendell",
+   "gilbert",
+   "mira",
+   "doran",
+   "pippa",
+   "xil",
+   "dw_guard",
+   "zoe-concerned",
+   "zoe-relieved"
+  ],
+  "note": "each file at its loudness gain (LUFS -18), no voice bus"
+ },
+ "8-conversation-1min.mp3": {
+  "voice": {
+   "lufs": -17.2,
+   "truePeak": -2.4
+  },
+  "mix": {
+   "lufs": -17.3,
+   "truePeak": -2.3
+  },
+  "jumps": 31,
+  "played": 14,
+  "secs": 117.2,
+  "lines": 14
+ }
+}

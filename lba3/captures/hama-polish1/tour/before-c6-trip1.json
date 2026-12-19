@@ -1,0 +1,1180 @@
+{
+ "state": "c6-trip1",
+ "route": [
+  {
+   "n": "old gate",
+   "r": "arrived",
+   "at": [
+    -2.77,
+    60.7
+   ],
+   "room": "hamalayi"
+  },
+  {
+   "n": "bridge S",
+   "r": "arrived",
+   "at": [
+    -5.95,
+    50.73
+   ],
+   "room": "hamalayi"
+  },
+  {
+   "n": "bridge N",
+   "r": "arrived",
+   "at": [
+    -6.11,
+    35.7
+   ],
+   "room": "hamalayi"
+  },
+  {
+   "n": "trail foot",
+   "r": "arrived",
+   "at": [
+    15.37,
+    34.33
+   ],
+   "room": "hamalayi"
+  },
+  {
+   "n": "bend",
+   "r": "arrived",
+   "at": [
+    29.47,
+    25.46
+   ],
+   "room": "hamalayi"
+  },
+  {
+   "n": "trail top",
+   "r": "arrived",
+   "at": [
+    12.67,
+    9.24
+   ],
+   "room": "hamalayi"
+  },
+  {
+   "n": "square",
+   "r": "arrived",
+   "at": [
+    -7.32,
+    9.31
+   ],
+   "room": "hamalayi"
+  },
+  {
+   "n": "notice",
+   "r": "arrived",
+   "at": [
+    -8.17,
+    1.75
+   ],
+   "room": "hamalayi"
+  },
+  {
+   "n": "falls",
+   "r": "arrived",
+   "at": [
+    -8.71,
+    -9.31
+   ],
+   "room": "hamalayi"
+  },
+  {
+   "n": "heat post",
+   "r": "arrived",
+   "at": [
+    20.21,
+    -17.55
+   ],
+   "room": "hamalayi"
+  },
+  {
+   "n": "lift foot",
+   "r": "arrived",
+   "at": [
+    23.25,
+    -19.49
+   ],
+   "room": "hamalayi"
+  }
+ ],
+ "perim": [
+  {
+   "at": [
+    9,
+    84
+   ],
+   "type": "box",
+   "size": [
+    4.8,
+    1.4
+   ],
+   "sides": 4,
+   "walked": 4,
+   "skipped": 0,
+   "stops": []
+  },
+  {
+   "at": [
+    -12,
+    80
+   ],
+   "type": "box",
+   "size": [
+    2.4,
+    2
+   ],
+   "sides": 4,
+   "walked": 4,
+   "skipped": 0,
+   "stops": []
+  },
+  {
+   "at": [
+    -22,
+    4
+   ],
+   "type": "box",
+   "size": [
+    3,
+    2.4
+   ],
+   "sides": 4,
+   "walked": 4,
+   "skipped": 0,
+   "stops": []
+  },
+  {
+   "at": [
+    -12,
+    -4
+   ],
+   "type": "box",
+   "size": [
+    3.3,
+    2.5
+   ],
+   "sides": 4,
+   "walked": 4,
+   "skipped": 0,
+   "stops": []
+  },
+  {
+   "at": [
+    2,
+    -3
+   ],
+   "type": "box",
+   "size": [
+    2.7,
+    2.3
+   ],
+   "sides": 4,
+   "walked": 2,
+   "skipped": 2,
+   "stops": []
+  },
+  {
+   "at": [
+    -24,
+    20
+   ],
+   "type": "box",
+   "size": [
+    2.6,
+    2.2
+   ],
+   "sides": 4,
+   "walked": 4,
+   "skipped": 0,
+   "stops": []
+  },
+  {
+   "at": [
+    6,
+    18
+   ],
+   "type": "box",
+   "size": [
+    2.8,
+    2.3
+   ],
+   "sides": 4,
+   "walked": 4,
+   "skipped": 0,
+   "stops": []
+  },
+  {
+   "at": [
+    -21,
+    27
+   ],
+   "type": "box",
+   "size": [
+    2.3,
+    2
+   ],
+   "sides": 4,
+   "walked": 2,
+   "skipped": 2,
+   "stops": []
+  },
+  {
+   "at": [
+    -10,
+    -22.1
+   ],
+   "type": "box",
+   "size": [
+    2.4,
+    4.4
+   ],
+   "sides": 4,
+   "walked": 3,
+   "skipped": 0,
+   "stops": [
+    {
+     "room": "hamalayi",
+     "at": [
+      -14.6,
+      -22.2
+     ],
+     "y": 11.96,
+     "note": "perim -10,-22.1",
+     "why": {
+      "by": [
+       {
+        "type": "cyl",
+        "at": [
+         -13.6,
+         -22.61
+        ],
+        "size": [
+         0.68
+        ],
+        "top": 1.04,
+        "name": null,
+        "noStand": false,
+        "block": false
+       },
+       {
+        "type": "cyl",
+        "at": [
+         -15.1,
+         -23.16
+        ],
+        "size": [
+         0.68
+        ],
+        "top": 2.04,
+        "name": null,
+        "noStand": false,
+        "block": false
+       },
+       {
+        "type": "cyl",
+        "at": [
+         -14.18,
+         -23.36
+        ],
+        "size": [
+         0.42
+        ],
+        "top": 1.04,
+        "name": null,
+        "noStand": false,
+        "block": false
+       }
+      ],
+      "drawn": 0.24,
+      "mesh": "SkinnedMesh"
+     }
+    }
+   ]
+  },
+  {
+   "at": [
+    -10,
+    -15.5
+   ],
+   "type": "cyl",
+   "size": [
+    1.8
+   ],
+   "sides": 12,
+   "walked": 8,
+   "skipped": 4,
+   "stops": []
+  },
+  {
+   "at": [
+    38,
+    -6
+   ],
+   "type": "cyl",
+   "size": [
+    3.2
+   ],
+   "sides": 12,
+   "walked": 5,
+   "skipped": 6,
+   "stops": [
+    {
+     "room": "hamalayi",
+     "at": [
+      33.34,
+      -7.97
+     ],
+     "y": 12.15,
+     "note": "perim 38,-6",
+     "why": {
+      "none": true,
+      "dy": 0.71
+     }
+    }
+   ]
+  },
+  {
+   "at": [
+    24,
+    -26
+   ],
+   "type": "box",
+   "size": [
+    1.4,
+    2.4
+   ],
+   "sides": 4,
+   "walked": 1,
+   "skipped": 2,
+   "stops": [
+    {
+     "room": "hamalayi",
+     "at": [
+      21.2,
+      -23
+     ],
+     "y": 12.27,
+     "note": "perim 24,-26",
+     "why": {
+      "by": [
+       {
+        "type": "cyl",
+        "at": [
+         21.2,
+         -23.6
+        ],
+        "size": [
+         0.2
+        ],
+        "top": 2.57,
+        "name": null,
+        "noStand": true,
+        "block": true
+       },
+       {
+        "type": "box",
+        "at": [
+         21.74,
+         -23.69
+        ],
+        "size": [
+         0.38,
+         0.06
+        ],
+        "top": 2.57,
+        "name": null,
+        "noStand": true,
+        "block": true
+       }
+      ],
+      "drawn": 0.24,
+      "mesh": "SkinnedMesh"
+     }
+    }
+   ]
+  },
+  {
+   "at": [
+    34,
+    -50
+   ],
+   "type": "box",
+   "size": [
+    7,
+    4.5
+   ],
+   "sides": 4,
+   "walked": 1,
+   "skipped": 3,
+   "stops": []
+  },
+  {
+   "at": [
+    -14,
+    -72
+   ],
+   "type": "cyl",
+   "size": [
+    5.3
+   ],
+   "sides": 12,
+   "walked": 0,
+   "skipped": 12,
+   "stops": []
+  },
+  {
+   "at": [
+    -20.34,
+    -75.62
+   ],
+   "type": "box",
+   "size": [
+    1.8,
+    1.4
+   ],
+   "sides": 4,
+   "walked": 1,
+   "skipped": 3,
+   "stops": []
+  },
+  {
+   "at": [
+    -59.89,
+    -37.24
+   ],
+   "type": "cyl",
+   "size": [
+    1.6
+   ],
+   "sides": 12,
+   "walked": 3,
+   "skipped": 9,
+   "stops": []
+  },
+  {
+   "at": [
+    -60.58,
+    -39.8
+   ],
+   "type": "cyl",
+   "size": [
+    1.7
+   ],
+   "sides": 12,
+   "walked": 8,
+   "skipped": 4,
+   "stops": []
+  },
+  {
+   "at": [
+    -66.45,
+    -46.88
+   ],
+   "type": "cyl",
+   "size": [
+    1.8
+   ],
+   "sides": 12,
+   "walked": 12,
+   "skipped": 0,
+   "stops": []
+  },
+  {
+   "at": [
+    -37.75,
+    -36.42
+   ],
+   "type": "cyl",
+   "size": [
+    1.5
+   ],
+   "sides": 12,
+   "walked": 9,
+   "skipped": 3,
+   "stops": []
+  },
+  {
+   "at": [
+    -60.9,
+    -36.48
+   ],
+   "type": "cyl",
+   "size": [
+    1.8
+   ],
+   "sides": 12,
+   "walked": 3,
+   "skipped": 9,
+   "stops": []
+  }
+ ],
+ "doors": [
+  {
+   "room": "ih_ham_landing0",
+   "at": [
+    -11.07,
+    82.05
+   ],
+   "ways": [
+    {
+     "way": "walk",
+     "in": "ih_ham_landing0",
+     "t": 0.73,
+     "floor": true,
+     "back": "hamalayi",
+     "backFloor": true,
+     "br": "transition"
+    },
+    {
+     "way": "run",
+     "in": "ih_ham_landing0",
+     "t": 0.5,
+     "floor": true,
+     "back": "hamalayi",
+     "backFloor": true,
+     "br": "transition"
+    },
+    {
+     "way": "slant",
+     "in": "ih_ham_landing0",
+     "t": 0.97,
+     "floor": true,
+     "back": "hamalayi",
+     "backFloor": true,
+     "br": "transition"
+    },
+    {
+     "way": "jump",
+     "in": "ih_ham_landing0",
+     "t": 0.3,
+     "floor": true,
+     "back": "hamalayi",
+     "backFloor": true,
+     "br": "transition"
+    }
+   ],
+   "out": {
+    "room": "hamalayi",
+    "at": [
+     -10.28,
+     83.92
+    ],
+    "a": 0.4,
+    "floor": true,
+    "clear": 1.1855238095220226,
+    "still": true,
+    "away": true
+   }
+  },
+  {
+   "room": "ih_ham_lhar0",
+   "at": [
+    -21.26,
+    6.55
+   ],
+   "ways": [
+    {
+     "way": "walk",
+     "in": "ih_ham_lhar0",
+     "t": 0.8,
+     "floor": true,
+     "back": "hamalayi",
+     "backFloor": true,
+     "br": "transition"
+    },
+    {
+     "way": "run",
+     "in": "ih_ham_lhar0",
+     "t": 0.53,
+     "floor": true,
+     "back": "hamalayi",
+     "backFloor": true,
+     "br": "transition"
+    },
+    {
+     "way": "slant",
+     "in": "ih_ham_lhar0",
+     "t": 0.97,
+     "floor": true,
+     "back": "hamalayi",
+     "backFloor": true,
+     "br": "transition"
+    },
+    {
+     "way": "jump",
+     "in": "ih_ham_lhar0",
+     "t": 0.33,
+     "floor": true,
+     "back": "hamalayi",
+     "backFloor": true,
+     "br": "transition"
+    }
+   ],
+   "out": {
+    "room": "hamalayi",
+    "at": [
+     -20.66,
+     8.49
+    ],
+    "a": 0.3,
+    "floor": true,
+    "clear": 1.1855238095233687,
+    "still": true,
+    "away": true
+   }
+  },
+  {
+   "room": "ih_ham_lhar1",
+   "at": [
+    -12.12,
+    -1.25
+   ],
+   "ways": [
+    {
+     "way": "walk",
+     "in": "ih_ham_lhar1",
+     "t": 0.93,
+     "floor": true,
+     "back": "hamalayi",
+     "backFloor": true,
+     "br": "transition"
+    },
+    {
+     "way": "run",
+     "in": "ih_ham_lhar1",
+     "t": 0.6,
+     "floor": true,
+     "back": "hamalayi",
+     "backFloor": true,
+     "br": "transition"
+    },
+    {
+     "way": "slant",
+     "in": "ih_ham_lhar1",
+     "t": 0.97,
+     "floor": true,
+     "back": "hamalayi",
+     "backFloor": true,
+     "br": "transition"
+    },
+    {
+     "way": "jump",
+     "in": "ih_ham_lhar1",
+     "t": 0.43,
+     "floor": true,
+     "back": "hamalayi",
+     "backFloor": true,
+     "br": "transition"
+    }
+   ],
+   "out": {
+    "room": "hamalayi",
+    "at": [
+     -12.12,
+     0.79
+    ],
+    "a": 0,
+    "floor": true,
+    "clear": 1.1855238095238092,
+    "still": true,
+    "away": true
+   }
+  },
+  {
+   "room": "ih_ham_lhar2",
+   "at": [
+    1.49,
+    -0.5
+   ],
+   "ways": [
+    {
+     "way": "walk",
+     "in": "ih_ham_lhar2",
+     "t": 0.93,
+     "floor": true,
+     "back": "hamalayi",
+     "backFloor": true,
+     "br": "transition"
+    },
+    {
+     "way": "run",
+     "in": "ih_ham_lhar2",
+     "t": 0.6,
+     "floor": true,
+     "back": "hamalayi",
+     "backFloor": true,
+     "br": "transition"
+    },
+    {
+     "way": "slant",
+     "in": "ih_ham_lhar2",
+     "t": 0.97,
+     "floor": true,
+     "back": "hamalayi",
+     "backFloor": true,
+     "br": "transition"
+    },
+    {
+     "way": "jump",
+     "in": "ih_ham_lhar2",
+     "t": 0.43,
+     "floor": true,
+     "back": "hamalayi",
+     "backFloor": true,
+     "br": "transition"
+    }
+   ],
+   "out": {
+    "room": "hamalayi",
+    "at": [
+     1.09,
+     1.49
+    ],
+    "a": -0.2,
+    "floor": true,
+    "clear": 1.1855238095236724,
+    "still": true,
+    "away": true
+   }
+  },
+  {
+   "room": "ih_ham_lhar3",
+   "at": [
+    -22.81,
+    22.14
+   ],
+   "ways": [
+    {
+     "way": "walk",
+     "in": "ih_ham_lhar3",
+     "t": 0.93,
+     "floor": true,
+     "back": "hamalayi",
+     "backFloor": true,
+     "br": "transition"
+    },
+    {
+     "way": "run",
+     "in": "ih_ham_lhar3",
+     "t": 0.6,
+     "floor": true,
+     "back": "hamalayi",
+     "backFloor": true,
+     "br": "transition"
+    },
+    {
+     "way": "slant",
+     "in": "ih_ham_lhar3",
+     "t": 0.97,
+     "floor": true,
+     "back": "hamalayi",
+     "backFloor": true,
+     "br": "transition"
+    },
+    {
+     "way": "jump",
+     "in": "ih_ham_lhar3",
+     "t": 0.43,
+     "floor": true,
+     "back": "hamalayi",
+     "backFloor": true,
+     "br": "transition"
+    }
+   ],
+   "out": {
+    "room": "hamalayi",
+    "at": [
+     -21.83,
+     23.93
+    ],
+    "a": 0.5,
+    "floor": true,
+    "clear": 1.1855238095247258,
+    "still": true,
+    "away": true
+   }
+  },
+  {
+   "room": "ih_ham_lhar4",
+   "at": [
+    4.54,
+    20.09
+   ],
+   "ways": [
+    {
+     "way": "walk",
+     "in": "ih_ham_lhar4",
+     "t": 0.93,
+     "floor": true,
+     "back": "hamalayi",
+     "backFloor": true,
+     "br": "transition"
+    },
+    {
+     "way": "run",
+     "in": "ih_ham_lhar4",
+     "t": 0.6,
+     "floor": true,
+     "back": "hamalayi",
+     "backFloor": true,
+     "br": "transition"
+    },
+    {
+     "way": "slant",
+     "in": "ih_ham_lhar4",
+     "t": 0.97,
+     "floor": true,
+     "back": "hamalayi",
+     "backFloor": true,
+     "br": "transition"
+    },
+    {
+     "way": "jump",
+     "in": "ih_ham_lhar4",
+     "t": 0.43,
+     "floor": true,
+     "back": "hamalayi",
+     "backFloor": true,
+     "br": "transition"
+    }
+   ],
+   "out": {
+    "room": "hamalayi",
+    "at": [
+     3.39,
+     21.77
+    ],
+    "a": -0.6,
+    "floor": true,
+    "clear": 1.1855238095220653,
+    "still": true,
+    "away": true
+   }
+  },
+  {
+   "room": "ih_ham_obs0",
+   "at": [
+    -22.02,
+    -76.01
+   ],
+   "ways": [
+    {
+     "way": "walk",
+     "in": "ih_ham_obs0",
+     "t": 0.93,
+     "floor": true,
+     "back": "hamalayi",
+     "backFloor": true,
+     "br": "transition"
+    },
+    {
+     "way": "run",
+     "in": "ih_ham_obs0",
+     "t": 0.6,
+     "floor": true,
+     "back": "hamalayi",
+     "backFloor": true,
+     "br": "transition"
+    },
+    {
+     "way": "slant",
+     "in": "ih_ham_obs0",
+     "t": 0.97,
+     "floor": true,
+     "back": "hamalayi",
+     "backFloor": true,
+     "br": "transition"
+    },
+    {
+     "way": "jump",
+     "in": "ih_ham_obs0",
+     "t": 0.43,
+     "floor": true,
+     "back": "hamalayi",
+     "backFloor": true,
+     "br": "transition"
+    }
+   ],
+   "out": {
+    "room": "hamalayi",
+    "at": [
+     -23.79,
+     -77.02
+    ],
+    "a": -2.09,
+    "floor": true,
+    "clear": 1.185523809519093,
+    "still": true,
+    "away": true
+   }
+  },
+  {
+   "room": "ham_hall",
+   "at": [
+    34,
+    -44.95
+   ],
+   "ways": [
+    {
+     "way": "walk",
+     "in": "ham_hall",
+     "t": 1,
+     "floor": true,
+     "back": "hamalayi",
+     "backFloor": true,
+     "br": "transition"
+    },
+    {
+     "way": "run",
+     "in": "ham_hall",
+     "t": 0.6,
+     "floor": true,
+     "back": "hamalayi",
+     "backFloor": true,
+     "br": "transition"
+    },
+    {
+     "way": "slant",
+     "in": "ham_hall",
+     "t": 1.03,
+     "floor": true,
+     "back": "hamalayi",
+     "backFloor": true,
+     "br": "transition"
+    },
+    {
+     "way": "jump",
+     "in": "ham_hall",
+     "t": 0.43,
+     "floor": true,
+     "back": "hamalayi",
+     "backFloor": true,
+     "br": "transition"
+    }
+   ],
+   "out": {
+    "room": "hamalayi",
+    "at": [
+     34,
+     -43.01
+    ],
+    "a": 0,
+    "floor": true,
+    "clear": 1.1855238095238363,
+    "still": true,
+    "away": true
+   }
+  }
+ ],
+ "stuck": [
+  {
+   "room": "hamalayi",
+   "at": [
+    -6.31,
+    39.04
+   ],
+   "y": 2.8,
+   "note": "route bridge N",
+   "why": {
+    "none": true,
+    "dy": 0.09
+   }
+  },
+  {
+   "room": "hamalayi",
+   "at": [
+    -6.29,
+    39.04
+   ],
+   "y": 2.8,
+   "note": "route bridge N",
+   "why": {
+    "none": true,
+    "dy": 0.08
+   }
+  },
+  {
+   "room": "hamalayi",
+   "at": [
+    -6.27,
+    39.04
+   ],
+   "y": 2.8,
+   "note": "route bridge N",
+   "why": {
+    "none": true,
+    "dy": 0.08
+   }
+  },
+  {
+   "room": "hamalayi",
+   "at": [
+    -6.24,
+    39.04
+   ],
+   "y": 2.8,
+   "note": "route bridge N",
+   "why": {
+    "none": true,
+    "dy": 0.08
+   }
+  },
+  {
+   "room": "hamalayi",
+   "at": [
+    -6.22,
+    39.04
+   ],
+   "y": 2.8,
+   "note": "route bridge N",
+   "why": {
+    "none": true,
+    "dy": 0.08
+   }
+  },
+  {
+   "room": "hamalayi",
+   "at": [
+    -6.2,
+    39.04
+   ],
+   "y": 2.8,
+   "note": "route bridge N",
+   "why": {
+    "none": true,
+    "dy": 0.08
+   }
+  },
+  {
+   "room": "hamalayi",
+   "at": [
+    -6.18,
+    39.04
+   ],
+   "y": 2.8,
+   "note": "route bridge N",
+   "why": {
+    "none": true,
+    "dy": 0.08
+   }
+  },
+  {
+   "room": "hamalayi",
+   "at": [
+    -14.6,
+    -22.2
+   ],
+   "y": 11.96,
+   "note": "perim -10,-22.1",
+   "why": {
+    "by": [
+     {
+      "type": "cyl",
+      "at": [
+       -13.6,
+       -22.61
+      ],
+      "size": [
+       0.68
+      ],
+      "top": 1.04,
+      "name": null,
+      "noStand": false,
+      "block": false
+     },
+     {
+      "type": "cyl",
+      "at": [
+       -15.1,
+       -23.16
+      ],
+      "size": [
+       0.68
+      ],
+      "top": 2.04,
+      "name": null,
+      "noStand": false,
+      "block": false
+     },
+     {
+      "type": "cyl",
+      "at": [
+       -14.18,
+       -23.36
+      ],
+      "size": [
+       0.42
+      ],
+      "top": 1.04,
+      "name": null,
+      "noStand": false,
+      "block": false
+     }
+    ],
+    "drawn": 0.24,
+    "mesh": "SkinnedMesh"
+   }
+  },
+  {
+   "room": "hamalayi",
+   "at": [
+    33.34,
+    -7.97
+   ],
+   "y": 12.15,
+   "note": "perim 38,-6",
+   "why": {
+    "none": true,
+    "dy": 0.71
+   }
+  },
+  {
+   "room": "hamalayi",
+   "at": [
+    21.2,
+    -23
+   ],
+   "y": 12.27,
+   "note": "perim 24,-26",
+   "why": {
+    "by": [
+     {
+      "type": "cyl",
+      "at": [
+       21.2,
+       -23.6
+      ],
+      "size": [
+       0.2
+      ],
+      "top": 2.57,
+      "name": null,
+      "noStand": true,
+      "block": true
+     },
+     {
+      "type": "box",
+      "at": [
+       21.74,
+       -23.69
+      ],
+      "size": [
+       0.38,
+       0.06
+      ],
+      "top": 2.57,
+      "name": null,
+      "noStand": true,
+      "block": true
+     }
+    ],
+    "drawn": 0.24,
+    "mesh": "SkinnedMesh"
+   }
+  }
+ ]
+}

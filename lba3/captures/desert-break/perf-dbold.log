@@ -1,0 +1,9 @@
+PERF {"frames":262,"length":261,"median":616.7,"p95":833.3,"p99":916.7,"over33":262,"over50":262,"drawMedian":88,"drawMax":290,"quality":"balanced","gl":"ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"}
+PASS the route was drawn {"frames":262,"length":261,"median":616.7,"p95":833.3,"p99":916.7,"over33":262,"over50":262,"drawMedian":88,"drawMax":290,"quality":"balanced","gl":"ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"}
+--- verdict (tests/README.md "Reading a verdict") ---
+functional: 1 passed, 0 failed
+errors:     none
+resources:  no required file missing, 0 optional
+visual:     0 capture(s) written for review, not judged here
+VERDICT: PASS
+ALL PASSED

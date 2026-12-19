@@ -1,0 +1,177 @@
+areas built: zeelich, desert, hamalayi, ballastra, bl_arches, bl_gardens, isle_otringal, isle_knartas, isle_mosquibee, isle_celebration, isle_undergas, isle_platform, isle_liftdock, isle_orchard, isle_oldwatch
+ground read as: citadel traced, desert traced, hamalayi traced, isle_otringal traced, isle_knartas traced, isle_mosquibee traced, isle_celebration traced, isle_undergas traced, isle_platform traced, isle_liftdock traced, isle_orchard traced, isle_oldwatch traced
+isle WA-11 patch paving (grid points, judged since P140): isle_otringal 721, isle_celebration 1, isle_undergas 28, isle_platform 90 ; under decks, left out: isle_liftdock 26
+paved m² citadel: 2764 as drawn, 2821 by the splat's share
+paved m² desert: 2014 as drawn, 1963 by the splat's share
+paved m² hamalayi: 374 as drawn, 373 by the splat's share
+paved m² isle_otringal: 4115 as drawn, 4160 by the splat's share
+paved m² isle_knartas: 634 as drawn, 680 by the splat's share
+paved m² isle_mosquibee: 71 as drawn, 70 by the splat's share
+paved m² isle_celebration: 327 as drawn, 331 by the splat's share
+paved m² isle_undergas: 790 as drawn, 794 by the splat's share
+paved m² isle_platform: 823 as drawn, 821 by the splat's share
+paved m² isle_orchard: 72 as drawn, 73 by the splat's share
+paved m² isle_oldwatch: 65 as drawn, 67 by the splat's share
+CLOSED GAP citadel        (-27.3, -52.2) 1.89 m across 9 m of edge, closed by wall 26 m × 5.6 m at (-28, -51.8)
+CLOSED GAP citadel        (-27.2, -50.1) 2.02 m across 8.25 m of edge, closed by wall 26 m × 5.6 m at (-28, -51.8)
+CLOSED GAP citadel        (-72.4, -4.2) 5.08 m across 2.75 m of edge, closed by deck
+CLOSED GAP isle_otringal  (1947.3, 1737.3) 3.57 m across 1.75 m of edge, closed by wall 8.69 m × 8.23 m at (1952, 1739.8)
+CLOSED GAP isle_otringal  (1950.2, 1739.9) 3.75 m across 2.5 m of edge, closed by wall 8.69 m × 8.13 m at (1952, 1739.8)
+CLOSED GAP isle_otringal  (1954, 1748.9) 2 m across 2.25 m of edge, closed by wall 9.64 m × 6.18 m at (1955.4, 1753.3)
+CLOSED GAP isle_otringal  (1949, 1749.9) 5.72 m across 2.25 m of edge, closed by wall 6.84 m × 6.19 m at (1945, 1747.7)
+CLOSED GAP isle_otringal  (1906, 1847.8) 3.46 m across 1.75 m of edge, closed by wall 3.54 m × 1.18 m at (1904.3, 1849.9)
+CLOSED GAP isle_otringal  (1903.7, 1850.3) 3.84 m across 1.75 m of edge, closed by wall 3.54 m × 1.18 m at (1904.3, 1849.9)
+CLOSED GAP isle_otringal  (1903.7, 1864.4) 4.42 m across 1.5 m of edge, closed by wall 8.24 m × 4.38 m at (1902.8, 1864.6)
+CLOSED GAP isle_otringal  (1906.6, 1865.5) 3.75 m across 2.25 m of edge, closed by wall 8.24 m × 4.38 m at (1902.8, 1864.6)
+CLOSED GAP isle_otringal  (1907, 1867.4) 4.94 m across 2.5 m of edge, closed by wall 8.24 m × 4.39 m at (1902.8, 1864.6)
+CLOSED GAP isle_otringal  (1901.8, 1868) 5.18 m across 1.75 m of edge, closed by wall 8.24 m × 4.38 m at (1902.8, 1864.6)
+
+14 areas (citadel, desert, hamalayi, isle_otringal, isle_knartas, isle_mosquibee, isle_celebration, isle_undergas, isle_platform, isle_liftdock, isle_orchard, isle_oldwatch, zeelich, ballastra); 55 strip ends, 793 gap rays (12 open)
+found: 0 on paths (0 dead ends, 0 gaps), 0 accepted as deliberate; 0 on isle patches (not paths)
+ok    END citadel        (-31.6, -49.3) w 2.5 m heading (-0.992, -0.124) solid 26 m @0; deck @-2.5
+ok    END citadel        (-23.8, -43.4) w 4.41 m heading (0.53, 0.848) solid 5.01 m @0.75; deck @-4.41; prop 0.92 m @0.75
+ok    END citadel        (-32.7, -35.2) w 3.5 m heading (0, -1) solid 7.9 m @0.5; solid 7.51 m @1; solid 7.13 m @1.25
+ok    END citadel        (-73.7, -28.4) w 3 m heading (0, -1) solid 49.22 m @0; solid 1.94 m @0; solid 2.39 m @1
+ok    END citadel        (-67.4, -4.2) w 3 m heading (-1, 0) solid 3.28 m @0; solid 3.28 m @0; solid 3.28 m @0.25
+ok    END citadel        (-73.7, 18.8) w 3 m heading (0, 1) solid 4.8 m @0; face -0.47 m @0.25; solid 2.85 m @0.25
+ok    END citadel        (-32.7, 41.8) w 3 m heading (0, 1) deck @-3; prop 0.34 m @0
+ok    END citadel        (-109.7, 53.8) w 5.5 m heading (0, 1) face -0.43 m @0; solid 11.2 m @0; solid 10.2 m @0
+ok    END citadel        (-80.2, 52.1) w 2.5 m heading (0.243, 0.97) face -1.06 m @0; water @0.25; deck @-2.25
+ok    END desert         (3334.1, -76.4) w 3 m heading (0.124, -0.992) solid 1.7 m @0; solid 1.7 m @0; solid 1.7 m @0.5
+ok    END desert         (3306.4, 3.9) w 5 m heading (-1, 0) solid 29.7 m @0; solid 29 m @0; solid 29 m @0
+ok    END isle_otringal  (1913.7, 1726.8) w 6.04 m heading (-0.243, -0.97) solid 5.72 m @0; kerb @0.2
+ok    END isle_otringal  (1945.3, 1737.9) w 4.5 m heading (-0.351, 0.936) solid 2.7 m @0
+ok    END isle_otringal  (1962.2, 1737.6) w 3.21 m heading (0.447, 0.894) solid 7.3 m @0
+ok    END isle_otringal  (1948.9, 1740.0) w 5.41 m heading (-0.351, -0.936) solid 8.69 m @0
+ok    END isle_otringal  (1897.9, 1746.0) w 5 m heading (-0.8, 0.6) solid 9.93 m @0
+ok    END isle_otringal  (1960.3, 1746.8) w 2.21 m heading (-0.447, -0.894) solid 6.84 m @0
+ok    END isle_otringal  (1940.7, 1748.3) w 1.71 m heading (-0.243, -0.97) kerb @0.2
+ok    END isle_otringal  (1943.3, 1752.5) w 1.71 m heading (0.707, 0.707) kerb @0.2
+ok    END isle_otringal  (1894.0, 1753.8) w 4 m heading (0.124, -0.992) kerb @0.2
+ok    END isle_otringal  (1911.2, 1770.2) w 6 m heading (0.6, 0.8) solid 2.03 m @1.25; solid 7.56 m @0; solid 7.56 m @0.75
+ok    END isle_otringal  (1841.7, 1784.9) w 4.33 m heading (-0.848, -0.53) face -0.35 m @0; solid 1.71 m @0; solid 9.56 m @0
+ok    END isle_otringal  (1848.5, 1790.0) w 4.33 m heading (0.753, 0.659) kerb @0.2; prop 1.71 m @0
+ok    END isle_otringal  (1866.5, 1807.8) w 2.62 m heading (0.759, -0.651) kerb @0.2
+ok    END isle_otringal  (1861.9, 1810.8) w 2.62 m heading (-0.894, 0.447) kerb @0.2
+ok    END isle_otringal  (1830.4, 1815.6) w 4.04 m heading (0.868, 0.496) paving again 2.5 m on; solid 3.34 m @0.75; kerb @0.2
+ok    END isle_otringal  (1887.0, 1825.3) w 1.91 m heading (1, 0) paving again 2 m on; face -0.34 m @0
+ok    END isle_otringal  (1958.4, 1836.0) w 2.5 m heading (-0.8, -0.6) kerb @0.2
+ok    END isle_otringal  (1947.9, 1835.9) w 4.04 m heading (-0.659, -0.753) solid 5.99 m @1; kerb @0.2
+ok    END isle_otringal  (1963.0, 1839.5) w 2.5 m heading (0.753, 0.659) kerb @0.2
+ok    END isle_otringal  (1953.5, 1842.8) w 4.04 m heading (0.6, 0.8) kerb @0.2
+ok    END isle_otringal  (1959.8, 1845.0) w 5.71 m heading (-0.447, -0.894) kerb @0.2
+ok    END isle_otringal  (1915.1, 1850.1) w 6.21 m heading (0.848, 0.53) solid 2.03 m @0.25; solid 1.66 m @0; solid 1.66 m @0.25
+ok    END isle_otringal  (1949.7, 1848.0) w 2.5 m heading (0.53, -0.848) kerb @0.2; prop 0.4 m @0.5
+ok    END isle_otringal  (1917.0, 1855.5) w 4.71 m heading (0.124, -0.992) kerb @0.2; prop 0.72 m @0.75; prop 0.72 m @0
+ok    END isle_otringal  (1962.0, 1861.7) w 3.83 m heading (-0.707, 0.707) kerb @0.2; prop 0.72 m @1
+ok    END isle_otringal  (1940.7, 1862.1) w 3 m heading (-0.581, 0.814) kerb @0.2
+ok    END isle_otringal  (1952.5, 1864.4) w 6.41 m heading (0.447, 0.894) solid 5.99 m @1.25; face -0.55 m @1.25; kerb @0.2
+ok    END isle_otringal  (1888.1, 1866.7) w 3.71 m heading (-0.992, -0.124) kerb @0.2; prop 1.56 m @0
+ok    END isle_otringal  (1910.3, 1874.3) w 6.5 m heading (0, 1) kerb @0.2
+ok    END isle_undergas  (3236.9, 1754.2) w 3.5 m heading (-0.243, -0.97) kerb @0.2
+ok    END isle_undergas  (3240.8, 1759.7) w 3.5 m heading (0.848, 0.53) kerb @0.2
+ok    END isle_undergas  (3183.6, 1783.0) w 2.41 m heading (-0.447, -0.894) solid 2.7 m @0; solid 2.8 m @0; solid 2.1 m @1.25
+ok    END isle_undergas  (3185.9, 1786.7) w 2.41 m heading (0.581, 0.814) kerb @0.2
+ok    END isle_platform  (3866.6, 1768.3) w 4.5 m heading (-0.275, -0.962) kerb @0.2
+ok    END isle_platform  (3871.4, 1773.0) w 4.5 m heading (1, 0) face -0.33 m @0.25; kerb @0.2; prop 1.71 m @0
+ok    END isle_platform  (3922.4, 1807.7) w 3 m heading (0.992, 0.124) kerb @0.2; prop 1.46 m @0; prop 0.36 m @1.25
+ok    END isle_platform  (3909.9, 1815.6) w 5 m heading (-0.351, 0.936) solid 6.69 m @0; kerb @0.2; prop 1.56 m @0
+ok    END isle_platform  (3874.0, 1824.2) w 4 m heading (0.936, 0.351) kerb @0.2
+ok    END isle_platform  (3864.2, 1824.2) w 4 m heading (-0.97, 0.243) kerb @0.2
+ok    END zeelich        (2350.5, -0.1) w 7 m heading (-1, 0) mesh face -12 m @0.5; prop 0.72 m @1; prop 3.13 m @0.25
+ok    END zeelich        (2436.0, -0.1) w 6.91 m heading (1, 0) mesh solid 3.55 m @0.75; solid 5.9 m @0.75; solid 3.55 m @0.75
+ok    END zeelich        (2412.3, 9.1) w 5 m heading (0.124, 0.992) mesh solid 10 m @0; prop 0.6 m @0; prop 0.6 m @0
+ok    END ballastra      (2996.4, -2990.6) w 1 m heading (0, 1) mesh solid 6.14 m @0.25; face -5.2 m @0.5; prop 1.3 m @0.25
+ok    END ballastra      (3004.7, -2988.1) w 3.5 m heading (0, 1) mesh solid 3.6 m @0; face -1.6 m @0.25; solid 3.5 m @0
+isle patches: none
+WA-11 patch outlines (samples every 1 m): {"wall":203,"kerb":1025,"face":15,"none":2}
+ok    EDGE   citadel        (-31.9, -2.8) 4.25 m of edge, wiggle 112°; meets 100 % (wall/deck)
+ok    EDGE   citadel        (-80.4, 51.8) 2.25 m of edge, wiggle 124°; meets 100 % (wall/face)
+ok    EDGE   citadel        (-107.1, 31.3) 2 m of edge, wiggle 106°; meets 100 % (face)
+ok    EDGE   citadel        (-58.9, -11.0) 1.5 m of edge, wiggle 112°; meets 100 % (wall)
+ok    EDGE   citadel        (-32.3, 29.7) 1.25 m of edge, wiggle 136°; meets 100 % (kerb)
+ok    EDGE   citadel        (-32.5, -27.5) 1.5 m of edge, wiggle 91°; meets 100 % (face/wall)
+ok    EDGE   citadel        (-75.5, 30.0) 0.75 m of edge, wiggle 66°; meets 100 % (kerb)
+ok    EDGE   citadel        (-30.0, -47.8) 0.25 m of edge, wiggle 67°; meets 100 % (face)
+KNOWN LOT    citadel        (-81.2, -72.9) 845.5 m² of bare earth 12.4 m across, touching paving along 6.3 m on 2 side(s) — the camp's fenced work yard on the northern plateau (world.js POI.camp, a designed box of bare earth with the depot's crates and fences), outside the town on the northern plateau, not a plot between streets (P140, judged from above and from the play camera)
+KNOWN LOT    citadel        (-73.9, 34.8) 13.3 m² of bare earth 3.5 m across, touching paving along 4.8 m on 2 side(s) — the trodden way west past the baggage-claim building to the harbour (world.js PATHS[6], an NPC route) where it leaves the cross street by the harbour yard: a way, not a lot; narrowed to 2.4 m through the town's lawns, 13 m² at the junction remain (P140)
+ok    EDGE   desert         (3348.5, -52.8) 0.25 m of edge, wiggle 63°; meets 100 % (face)
+KNOWN LOT    desert         (3353.4, -17.9) 173.9 m² of bare earth 4.5 m across, touching paving along 10.8 m on 2 side(s) — the oasis's damp ring round the pond and the track beside it, natural ground by the water; P136 #7 keeps both off Kesh's paving (P140)
+KNOWN LOT    desert         (3402.4, 10.4) 637.4 m² of bare earth 8.4 m across, touching paving along 17.8 m on 2 side(s) — the desert's sand tracks (desert.js TRACKS) where they cross in the dunes: trodden ways over wild ground, far from any town; the scan joined them to paving tens of metres away (P140)
+ok    EDGE   isle_otringal  (1921.7, 1739.0) 4 m of edge, wiggle 136°; meets 100 % (kerb)
+ok    EDGE   isle_otringal  (1942.1, 1751.1) 3.25 m of edge, wiggle 192°; meets 100 % (wall)
+ok    EDGE   isle_otringal  (1958.9, 1837.0) 3.25 m of edge, wiggle 136°; meets 100 % (kerb)
+ok    EDGE   isle_otringal  (1888.2, 1765.7) 2.5 m of edge, wiggle 67°; meets 100 % (kerb)
+ok    EDGE   isle_otringal  (1960.0, 1747.8) 2.25 m of edge, wiggle 185°; meets 100 % (wall)
+ok    EDGE   isle_otringal  (1830.2, 1814.1) 1.75 m of edge, wiggle 175°; meets 100 % (kerb)
+ok    EDGE   isle_otringal  (1883.5, 1779.4) 3.5 m of edge, wiggle 116°; meets 100 % (kerb/face)
+ok    EDGE   isle_otringal  (1886.2, 1824.9) 2 m of edge, wiggle 212°; meets 75 % (face)
+ok    EDGE   isle_otringal  (1874.9, 1823.9) 3.5 m of edge, wiggle 91°; meets 100 % (face/kerb)
+ok    EDGE   isle_otringal  (1907.4, 1735.9) 1.5 m of edge, wiggle 110°; meets 100 % (kerb)
+ok    EDGE   isle_otringal  (1905.8, 1758.3) 1 m of edge, wiggle 88°; meets 100 % (kerb)
+ok    EDGE   isle_otringal  (1873.3, 1781.9) 1 m of edge, wiggle 83°; meets 0 %
+ok    EDGE   isle_otringal  (1872.3, 1797.4) 1 m of edge, wiggle 92°; meets 100 % (face)
+ok    EDGE   isle_otringal  (1902.5, 1765.0) 0.75 m of edge, wiggle 92°; meets 100 % (kerb)
+ok    EDGE   isle_otringal  (1872.9, 1818.0) 1.25 m of edge, wiggle 80°; meets 100 % (face/kerb)
+ok    EDGE   isle_otringal  (1907.5, 1825.7) 0.75 m of edge, wiggle 72°; meets 100 % (wall)
+ok    EDGE   isle_otringal  (1862.2, 1788.8) 1 m of edge, wiggle 73°; meets 100 % (kerb)
+ok    EDGE   isle_otringal  (1892.0, 1865.3) 0.75 m of edge, wiggle 66°; meets 100 % (kerb)
+ok    EDGE   isle_otringal  (1901.1, 1746.5) 0.75 m of edge, wiggle 74°; meets 100 % (wall)
+ok    EDGE   isle_otringal  (1912.2, 1768.1) 0.5 m of edge, wiggle 75°; meets 100 % (kerb)
+ok    EDGE   isle_otringal  (1918.8, 1729.6) 0.25 m of edge, wiggle 61°; meets 100 % (wall)
+ok    EDGE   isle_otringal  (1909.4, 1777.6) 0.25 m of edge, wiggle 67°; meets 100 % (wall)
+ok    EDGE   isle_otringal  (1843.4, 1788.3) 0.25 m of edge, wiggle 61°; meets 100 % (kerb)
+ok    EDGE   isle_otringal  (1902.7, 1869.3) 0.25 m of edge, wiggle 70°; meets 100 % (kerb)
+ok    EDGE   isle_otringal  (1943.5, 1860.9) 0.25 m of edge, wiggle 63°; meets 100 % (kerb)
+ok    EDGE   isle_knartas   (2222.2, 1756.0) 1.75 m of edge, wiggle 68°; meets 100 % (wall)
+ok    EDGE   isle_knartas   (2206.6, 1780.7) 2 m of edge, wiggle 73°; meets 75 % (face/wall)
+ok    EDGE   isle_knartas   (2222.2, 1777.3) 0.25 m of edge, wiggle 61°; meets 0 %
+ok    EDGE   isle_celebration (2890.8, 1791.9) 2 m of edge, wiggle 123°; meets 80 % (wall/deck)
+ok    EDGE   isle_celebration (2899.2, 1809.4) 1 m of edge, wiggle 67°; meets 100 % (face)
+ok    EDGE   isle_celebration (2900.2, 1797.4) 0.75 m of edge, wiggle 80°; meets 50 % (face)
+ok    EDGE   isle_undergas  (3239.6, 1759.6) 2.75 m of edge, wiggle 86°; meets 100 % (kerb)
+ok    EDGE   isle_undergas  (3211.5, 1779.0) 0.75 m of edge, wiggle 68°; meets 100 % (face)
+ok    EDGE   isle_undergas  (3214.7, 1764.8) 0.75 m of edge, wiggle 78°; meets 100 % (face)
+ok    EDGE   isle_platform  (3911.6, 1758.8) 3 m of edge, wiggle 104°; meets 100 % (wall)
+ok    EDGE   isle_platform  (3870.5, 1771.1) 2 m of edge, wiggle 132°; meets 100 % (kerb)
+ok    EDGE   isle_platform  (3898.8, 1758.3) 1 m of edge, wiggle 87°; meets 100 % (face)
+ok    EDGE   isle_platform  (3920.4, 1809.1) 1.25 m of edge, wiggle 77°; meets 100 % (kerb/wall)
+ok    EDGE   isle_platform  (3908.0, 1809.6) 0.25 m of edge, wiggle 82°; meets 100 % (wall)
+ok    EDGE   isle_oldwatch  (5197.4, 1800.7) 0.75 m of edge, wiggle 84°; meets 0 %
+KNOWN LOT    isle_oldwatch  (5188.4, 1801.3) 37.7 m² of bare earth 4 m across, touching paving along 10 m on 2 side(s) — the island's worn paths where they reach the landing pad's paving from three sides: the paths join the pad (P140)
+ok    EDGE   zeelich        (2415.6, 3.8) 2 m of edge, wiggle 110° (mesh paving); meets 100 % (wall)
+ok    EDGE   zeelich        (2415.5, -3.7) 1.75 m of edge, wiggle 79° (mesh paving); meets 100 % (wall)
+ok    EDGE   zeelich        (2378.4, -9.2) 0.5 m of edge, wiggle 85° (mesh paving); meets 100 % (wall)
+ok    EDGE   ballastra      (3006.6, -2989.4) 2 m of edge, wiggle 133° (mesh paving); meets 100 % (wall)
+P140: 58 found (EDGE 53, ISLAND 0, HOLE 0, PATCH 0, LOT 5); faults: EDGE 0, ISLAND 0, HOLE 0, PATCH 0, LOT 0
+ok    KERBPROP citadel        (-63.8, -2.7) a kerb's end by a cyl 0.68 m at (-62.85, -2.9); the paving's edge goes on 1.2 m past it (kerb again 1.15 m on), meeting kerb
+ok    KERBPROP citadel        (-33.4, 4.4) a kerb's end by a cyl 0.3 m at (-33.3, 4.6); the paving's edge goes on 1.2 m past it, meeting deck
+ok    KERBPROP citadel        (-63.5, -2.4) a kerb's end by a cyl 0.68 m at (-62.85, -2.9); the paving's edge goes on 1.2 m past it, meeting kerb
+ok    KERBPROP isle_otringal  (1906.9, 1745.2) a kerb's end by a cyl 0.74 m at (1908.13, 1745.64); the paving's edge goes on 1 m past it, meeting wall
+ok    KERBPROP isle_otringal  (1893.9, 1778.5) a kerb's end by a box 0.45 m at (1894.83, 1778.37); the paving's edge goes on 1.2 m past it, meeting deck
+ok    KERBPROP isle_otringal  (1842.3, 1787.8) a kerb's end by a cyl 0.7 m at (1842.21, 1788.44); the paving's edge goes on 0.65 m past it, meeting wall
+ok    KERBPROP isle_otringal  (1844.5, 1789.8) a kerb's end by a cyl 0.94 m at (1843.93, 1788.44); the paving's edge goes on 0.15 m past it
+ok    KERBPROP isle_otringal  (1891.6, 1834.3) a kerb's end by a box 1 m at (1890.64, 1834.3); the paving's edge goes on 0.3 m past it
+ok    KERBPROP isle_otringal  (1909.2, 1843.5) a kerb's end by a cyl 0.72 m at (1907.81, 1842.95); the paving's edge goes on 1.2 m past it, meeting wall
+ok    KERBPROP isle_otringal  (1891.7, 1844.3) a kerb's end by a box 0.74 m at (1891.32, 1844.73); the paving's edge goes on 0 m past it
+ok    KERBPROP isle_otringal  (1892.4, 1845.0) a kerb's end by a box 0.74 m at (1893.27, 1844.73); the paving's edge goes on 0.7 m past it, meeting wall
+ok    KERBPROP isle_otringal  (1949.8, 1847.7) a kerb's end by a cyl 0.4 m at (1950.02, 1847.57); the paving's edge goes on 0 m past it
+ok    KERBPROP isle_otringal  (1899.6, 1858.4) a kerb's end by a cyl 0.4 m at (1899.86, 1859.21); the paving's edge goes on 0.85 m past it, meeting wall
+ok    KERBPROP isle_otringal  (1910.4, 1874.5) a kerb's end by a cyl 0.72 m at (1911.31, 1873.17); the paving's edge goes on 0.25 m past it
+ok    KERBPROP isle_undergas  (3252.1, 1788.3) a kerb's end by a cyl 0.68 m at (3251.71, 1787.71); the paving's edge goes on 0.25 m past it
+ok    KERBPROP isle_platform  (3917.9, 1837.6) a kerb's end by a cyl 0.69 m at (3918.39, 1837.24); the paving's edge goes on 0.4 m past it, meeting kerb
+ok    KERBPROP isle_platform  (3917.9, 1837.8) a kerb's end by a cyl 0.69 m at (3918.39, 1837.24); the paving's edge goes on 0.1 m past it
+P149 KERBPROP: 17 kerb ends with a prop by them judged; 0 corners left open
+P140 pictures: 0 places
+PASS paths cut off: dead ends and gaps on paths (≤ 0 not accepted) []
+PASS P140 EDGE: every paving edge a clean line (no ragged stretch, paving speck by an edge or bare speck in a paving) []
+PASS P140 PATCH: every WA-11 paving patch ends at a kerb, a wall, a cliff or a deck, or joins a path []
+PASS P149 KERBPROP: no kerb stops short of a paving corner at a prop (a lamp, a sign, a bench on the corner) []
+PASS P140 LOT: no bare earth boxed in by paving []
+--- verdict (tests/README.md "Reading a verdict") ---
+functional: 5 passed, 0 failed
+errors:     none
+resources:  no required file missing, 0 optional
+visual:     0 capture(s) written for review, not judged here
+VERDICT: PASS
+ALL PASSED

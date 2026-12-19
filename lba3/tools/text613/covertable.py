@@ -1,0 +1,118 @@
+# writes the per-file coverage section of TEXT-613.md from cover.tsv and the notes below
+import sys
+cover = [l.rstrip('\n').split('\t') for l in open('/tmp/claude-0/s/888425856832/scratchpad/cover.tsv') if l.strip()]
+W = {  # waves per edited file
+}
+N = {
+ 'i18n.js': 'Menus, saves, errors: short and plain already ("Can\'t save: the browser\'s storage isn\'t available."); buttons one to four words. Open question: the title screen\'s `disclaimer` shows "[2.21]" (see Open).',
+ 'answer.js': 'Chapter 11 chains read: Arthur\'s and Zoé\'s "two" lines are alternatives (Arthur home or not), never both.',
+ 'arsenal.js': 'Wave 1: the weapon cards open with what each does; the how-to is one shared line.',
+ 'ballastra.js': 'Every chain read (Float Harbor, the House of Balances, the Cradle Hall): one person concludes per beat; the echoes are character ("Five to start", "Not yet", Twinsen\'s "three hundred and four"). Kept.',
+ 'bu70.js': 'The ticket seller\'s "Somebody has to sell the tickets": the audit\'s keeper.',
+ 'ch1.js': 'Wave 1 (Twinsen\'s morning thought, the hot water). Gilbert and then Zoé both say the engineer lands today: kept (his line sends him to the quay; hers names Vesk and the harbour).',
+ 'ch10.js': 'Wave 1: the five-stations plan named once, Twinsen\'s question before Baldino\'s answer.',
+ 'ch2.js': 'Wave 3: "He locked it behind him" after Arthur\'s "Seal it behind me" → a question.',
+ 'ch3.js': 'Wave 2: Vesk holds the console himself; wave 3: Twinsen\'s "Then we stop the drill" (said in chapter 2 and answered) → a question to Sendell. The ending card kept.',
+ 'ch4.js': 'Wave 3: a question instead of "Then I need the notebook". Tarra and Ilka both tell how Ilka was thrown out: kept (Tarra\'s is the pointer, Ilka\'s is hers, in two places).',
+ 'ch5.js': 'Wave 2: Hebrew only (the trader\'s regret mid-sentence).',
+ 'ch6.js': 'Chains read (the gorge, Yorna, the lift): one speaker per conclusion. Kept.',
+ 'ch7.js': 'Wave 2: Tashi\'s brake, his own.',
+ 'ch8.js': 'Wave 3: the control room\'s recap out; Zoé\'s radio without what the player just played as her.',
+ 'ch9.js': 'Chains read: the council\'s order and Baldino\'s "All the stations at once?" (a question that echoes on purpose). Kept.',
+ 'cnline.js': 'Wave 3: Kell wants the paper read. `cn_bal_stop2` kept (the stop/switch pivot).',
+ 'common.js': 'Wave 2: "What we know" drawn once by the journal; wave 1: the shared weapon how-to (`inv_how_wheel`).',
+ 'controls157.js': 'Controller labels and hints: short, device words. Kept.',
+ 'controls90.js': 'Controller hints: one line each. Kept.',
+ 'cschool.js': 'The teacher keeps "No water in the well" (the one plain opening of the four). Kept.',
+ 'deeplife.js': 'Kept: the second coolant loop recurs on purpose (Vesk\'s warning, then the watch on it).',
+ 'depth.js': 'Repeated runs are one object seen before and after (the pack in the ice, the tray). Kept.',
+ 'desert73.js': 'Place names and signs. Kept.',
+ 'desertlife.js': 'Wave 3: Dallan says it himself; wave 4: Jorr no longer repeats his mother\'s "Dallan says thank you".',
+ 'digtest.js': 'Chains read: the test stand\'s kicks counted by Twinsen, answered by Dallan. Kept.',
+ 'dinofly206.js': 'Wave 1: one "One more thing" fewer; wave 2: Hebrew only ("overdue").',
+ 'dome209.js': 'Six place lines. Kept.',
+ 'ending.js': 'The ending\'s own lines: not replaced (the assignment). Kept.',
+ 'esmer202.js': 'The old base\'s console and drawing in two states. Kept.',
+ 'ferry.js': 'Wave 3-4: lines on deck no longer repeat what the captain said at the gangway ("on time", "grounded", "not one sailing missed", "on every sailing", the map in ink); Wick and Oshra keep their own jokes.',
+ 'fix195.js': 'Ballastra\'s water gauges: the same channel named from two sides. Kept.',
+ 'francos.js': 'The gold dome named as a place. Kept.',
+ 'gpuhint297.js': 'One practical hint (the browser\'s graphics setting). Kept.',
+ 'hamlife.js': 'Wave 2: Grum\'s sack, his own; wave 4: Sefa logs the beam "every day", not "Somebody should". The rest are a room seen packed and unpacked.',
+ 'hostel.js': 'Wave 4: the worker writes it all down, without "Somebody should". Two views of one picture kept.',
+ 'ihomes.js': 'Wave 2: the foreman\'s map without the narrator\'s reading; wave 4: two "half X, the other half Y" jokes no longer back to back.',
+ 'interiors.js': 'Wave 2: the guard checks the guards (the audit\'s version); wave 3: Luc starts from his own trade.',
+ 'islandpeople.js': 'Wave 2-4: the sweeper, the villager\'s "heat in every house", the loader no longer quoting the hotel guest.',
+ 'islands.js': 'Travel names. Kept.',
+ 'isleslife.js': 'Wave 3: Zett\'s own reason, not Pello\'s refusal again.',
+ 'journal613.js': 'Journal headings. Kept.',
+ 'jukebox.js': 'Seven labels. Kept.',
+ 'kesh.js': 'Wave 2: the stallholder can\'t leave his stall. A line carried over from one phase to the next (dates, dyes, "best place in Kesh") is on purpose.',
+ 'keysclover.js': 'A chest seen full and empty. Kept.',
+ 'kit2.js': 'Wave 1: the lance card opens with what it does.',
+ 'kit2b.js': 'Wave 1: the fork, the line and the heat flask cards.',
+ 'laneline.js': 'Wave 4: Zoé\'s gate line no longer says "shut" twice.',
+ 'life.js': 'Arthur\'s boat box seen in its states. Kept.',
+ 'liftbelow.js': 'Chains read: Gant\'s turn (the bill, then the murals) is one person deciding. Kept.',
+ 'lifts69.js': 'Three lift words. Kept.',
+ 'magic.js': 'The ball\'s two states per beat (first time / again). Kept.',
+ 'map.js': 'Place names. Kept.',
+ 'menu296.js': 'Wave 2: the Quick Setup button says what it does.',
+ 'modes.js': 'Four behaviour hints. Kept.',
+ 'netline.js': 'Wave 1-2: the radio roll call, Mira\'s count on both paths, Arthur\'s count after the valve room.',
+ 'npcs179.js': 'Wave 2: Anatole keeps the pitch warm "for when you\'re back"; wave 3: Felix\'s crabs; wave 4: Ferdi "Last year nobody counted me at all" instead of "Somebody should". Kr\'s "Somebody has to point" (a different joke) kept.',
+ 'objhead613.js': 'Objective headings: FLOW-613\'s. Not touched.',
+ 'offwall.js': 'The court game\'s lines and its later echo ("Move the board, move the bell") are the same NPC\'s catchphrase. Kept.',
+ 'oneplace.js': 'Brix\'s visit in its states. Kept.',
+ 'opening.js': 'The yard\'s asks: Zoé\'s lines add a reason or a memory to each goal (the goals are FLOW-613\'s). Kept.',
+ 'passline.js': 'Chains read; "Then nobody has to count any more" closes the lift beat. Kept.',
+ 'principal68.js': 'The gate guard\'s order, before and after relief. Kept.',
+ 'purposes.js': 'The lighthouse door in two states. Kept.',
+ 'puzzles182.js': 'Wave 3: the tin hint says where to free it.',
+ 'puzzles205.js': 'The jar hint repeats the trader\'s place on purpose (a hint). Kept.',
+ 'puzzles206.js': 'Two target states. Kept.',
+ 'puzzles207.js': 'Nara\'s "off the drill itself" and Twinsen thinking it over: the echo is the puzzle\'s clue. Kept.',
+ 'quietchannel.js': '"Three and a rest" here is the callback the audit keeps (the beat, for those without sound). Kept.',
+ 'relays.js': 'Signal colours and Mira\'s gauge rule (said where it is needed). Kept.',
+ 'ride106.js': 'Four ride lines. Kept.',
+ 'setup248.js': 'Wave 2-3: the Quick Setup and text-size hints say what they do.',
+ 'sewers.js': "Read whole: Arthur's map under the street (Twinsen and Arthur each keep half the secret), Bersimon's globe, the sky readings. Kept.",
+ 'sewers231.js': 'The culvert latch named in each state of one puzzle (a hint for each). Kept.',
+ 'shops.js': 'Wave 4: shop cards open with what each thing does ("All your life back, drunk on the spot."; "Darts, fast and straight"), not "A weapon. Choose it and Attack".',
+ 'spells613.js': 'Wave 1: the wind card. The how toast stays (once, with the keys in use).',
+ 'stands.js': 'Market carts and Corla\'s board in two phases. Kept.',
+ 'storylife.js': 'Wave 2: Sana on Yorna\'s voice.',
+ 'stuck190.js': 'The how toasts: once each, with the keys in use. Kept.',
+ 'temple613.js': 'Each of the four fragment finds names the disc, since they can be found in any order. Kept.',
+ 'thread.js': 'Wave 2: Irsa without "Somebody ought to". Kell\'s "Somebody has to go up" is an instruction. Kept otherwise.',
+ 'throttle.js': 'Zoé quoting Gilbert\'s "sixty-one people, one bucket" is a callback. Kept.',
+ 'towncart.js': 'Ride menu: buttons of one to three words. Kept.',
+ 'vehicles2.js': "Ride menus (one to three words) and each driver's one first line. Kept.",
+ 'voicemeta.js': 'Delivery entries follow the changed sentences (waves 3-4).',
+ 'walkers.js': 'Wave 4: four townsfolk said "that light over the fortress"; Garrick now says "that flash". The rest keep their own jokes.',
+ 'wave4.js': 'Raph\'s "somebody has to sing to it" (a different joke). Kept.',
+ 'wave5.js': 'Wave 1: the lance and flask cards.',
+ 'wave7.js': 'Pippa\'s and Tim\'s hooks are alternatives (whoever you meet first). Kept.',
+ 'wave8.js': 'Wave 2: the weaver ends on her habit. Ilka\'s thanks (for a real job) kept.',
+ 'well.js': 'Wave 1: the kettle, the key, Zoé\'s reminder.',
+ 'well71.js': 'Two throw hints. Kept.',
+ 'workshop.js': 'Wave 1: Baldino\'s test pair.',
+ 'world.js': 'Doors and signs in their states. Kept.',
+ 'wswitch.js': 'Weapon-switch hints with the keys in use. Kept.',
+ 'yearslate.js': 'Wave 4: Oma\'s "somebody should" → "It\'s waited long enough". Ysel\'s postcard quest read whole; Twinsen telling Ysel where the card was is news to her. Kept otherwise.',
+ 'zeelife.js': 'Waves 3-4: Zeelich neighbours no longer open alike ("If the council stops", "The ground is quiet/still knocks", "The Project pays on time"); Wenna grinds the flour herself.',
+}
+rows = []
+for f, n, ed, keys in [c + [''] * (4 - len(c)) for c in cover]:
+    note = N.get(f, 'Kept.')
+    verdict = f'edited ({ed})' if int(ed) else ('edited' if f == 'voicemeta.js' else 'kept as is')
+    rows.append(f'| `{f}` | {n} | {verdict} | {note} |')
+missing = [f for f, *_ in cover if f not in N]
+out = '\n## Coverage: every text file\n\nEach file under `src/game/text/` (and the base UI in `i18n.js`). "Edited (n)": keys with old words kept as `o613_`. How a file was read: its scene chains in play order (`chains.mjs`, chapters 1-11, Ballastra, the threads), and detectors over all files (`detect.mjs`, `detect2.mjs`, `samefile.mjs`, `long.mjs`, `bloat.mjs`: "somebody has to", a turn repeating an earlier one, UI describing itself, closing thanks, cards opening alike, "Then/So" summaries, neighbours opening alike, two people with the same words in one file, journal copying talk, lines over 170 characters); every hit was read and judged. Not checked in play; nothing listened to.\n\n| File | Keys | Verdict | Why |\n|---|---:|---|---|\n' + '\n'.join(rows) + '\n'
+p = '/home/user/D.KGITHIB/.claude/worktrees/agent-a10eaef4373a4b696/lba3/docs/lba-maturity/TEXT-613.md'
+s = open(p).read()
+i = s.find('\n## Coverage: every text file\n')
+if i >= 0:
+    j = s.find('\n## ', i + 1)
+    s = s[:i] + (s[j:] if j >= 0 else '')
+open(p, 'w').write(s.rstrip('\n') + '\n' + out)
+print(len(rows), 'rows; no note:', missing)

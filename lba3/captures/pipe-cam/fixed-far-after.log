@@ -1,0 +1,91 @@
+settings {"cam":"lba","dist":"far","controls":"classic","state":"play"}
+79 walks from the pipe's volumes
+- along under - @-43.5,-58.1: hidden 2.25 s (run 2.25), head cut 2.27 s, cover 0.486, arm min 12.62, step 0.11°, off 6.1°, pitch max 0.46, his turn 0°, inside 0
+- across under + @-43.5,-58.1: hidden 0 s (run 0), head cut 0 s, cover 0, arm min 12.62, step 0.08°, off 1.1°, pitch max 0.46, his turn 0°, inside 0
+- beside - @-43.5,-58.1: hidden 0 s (run 0), head cut 0 s, cover 0, arm min 12.62, step 0.08°, off 1.8°, pitch max 0.46, his turn 0°, inside 0
+- stand under @-43.5,-58.1: hidden 0 s (run 0), head cut 0 s, cover 0, arm min 15.13, step 0°, off 0°, pitch max 0.46, his turn 0°, inside 0
+- along under + @-57.7,-70.1: hidden 0.82 s (run 0.55), head cut 0.92 s, cover 0.242, arm min 12.73, step 1.05°, off 77.9°, pitch max 0.53, his turn 0°, inside 0
+- along under - @-57.7,-70.1: hidden 0.9 s (run 0.9), head cut 1.28 s, cover 0.186, arm min 12.62, step 1.07°, off 76.5°, pitch max 0.46, his turn 0°, inside 0
+- across under + @-57.7,-70.1: hidden 0.23 s (run 0.23), head cut 0.62 s, cover 0.16, arm min 12.62, step 0.83°, off 0°, pitch max 0.46, his turn 0°, inside 0
+- across under - @-57.7,-70.1: hidden 0.43 s (run 0.43), head cut 0.83 s, cover 0.166, arm min 12.62, step 0.83°, off 0°, pitch max 0.46, his turn 0°, inside 0
+- beside + @-57.7,-70.1: hidden 0 s (run 0), head cut 0 s, cover 0, arm min 12.78, step 0°, off 0°, pitch max 0.56, his turn 0°, inside 0
+- beside - @-57.7,-70.1: hidden 0.88 s (run 0.78), head cut 1.17 s, cover 0.252, arm min 12.63, step 0.54°, off 15.3°, pitch max 0.46, his turn 0°, inside 0
+- stand under @-57.7,-70.1: hidden 0.3 s (run 0.3), head cut 0.6 s, cover 0.1, arm min 12.62, step 1.27°, off 0°, pitch max 0.46, his turn 0°, inside 0
+- along under + @-63.8,-71.4: hidden 0.63 s (run 0.63), head cut 1.13 s, cover 0.109, arm min 12.62, step 0.47°, off 10.2°, pitch max 0.46, his turn 0°, inside 0
+- across under + @-63.8,-71.4: hidden 0 s (run 0), head cut 0 s, cover 0, arm min 12.62, step 0.08°, off 3.2°, pitch max 0.46, his turn 0°, inside 0
+- across under - @-63.8,-71.4: hidden 0 s (run 0), head cut 0 s, cover 0, arm min 12.62, step 0.08°, off 4.2°, pitch max 0.46, his turn 0°, inside 0
+- beside + @-63.8,-71.4: hidden 0 s (run 0), head cut 0 s, cover 0, arm min 12.62, step 0.04°, off 2.3°, pitch max 0.46, his turn 0°, inside 0
+- beside - @-63.8,-71.4: hidden 0 s (run 0), head cut 0 s, cover 0, arm min 12.62, step 0°, off 0°, pitch max 0.46, his turn 0°, inside 0
+- stand under @-63.8,-71.4: hidden 0.13 s (run 0.13), head cut 0.2 s, cover 0.037, arm min 12.62, step 0.56°, off 0°, pitch max 0.46, his turn 0°, inside 0
+- along under - @-70.5,-71.3: hidden 0 s (run 0), head cut 0 s, cover 0, arm min 3.83, step 0.87°, off 0°, pitch max 0.46, his turn 0.2°, inside 0
+- across under + @-70.5,-71.3: hidden 0 s (run 0), head cut 0 s, cover 0, arm min 12.62, step 0.58°, off 7.6°, pitch max 0.46, his turn 0°, inside 0
+- across under - @-70.5,-71.3: hidden 0 s (run 0), head cut 0 s, cover 0, arm min 12.62, step 0.72°, off 4.3°, pitch max 0.46, his turn 0°, inside 0
+- beside - @-70.5,-71.3: hidden 0.58 s (run 0.58), head cut 1.48 s, cover 0.265, arm min 12.61, step 0.76°, off 19.6°, pitch max 0.46, his turn 0°, inside 0
+- stand under @-70.5,-71.3: hidden 0 s (run 0), head cut 0 s, cover 0, arm min 12.19, step 0.56°, off 0°, pitch max 0.46, his turn 0°, inside 0
+- along under + @-75.9,-68.6: hidden 0.93 s (run 0.93), head cut 1.7 s, cover 0.17, arm min 12.62, step 0.63°, off 15.5°, pitch max 0.46, his turn 0°, inside 0
+- along under - @-75.9,-68.6: hidden 0.82 s (run 0.82), head cut 1 s, cover 0.15, arm min 12.21, step 0.47°, off 11.8°, pitch max 0.46, his turn 0°, inside 0
+- across under + @-75.9,-68.6: hidden 0 s (run 0), head cut 0 s, cover 0, arm min 12.34, step 0.55°, off 3.5°, pitch max 0.46, his turn 104°, inside 0
+- across under - @-75.9,-68.6: hidden 0 s (run 0), head cut 0 s, cover 0, arm min 12.62, step 0.62°, off 4.5°, pitch max 0.46, his turn 59.5°, inside 0
+- beside + @-75.9,-68.6: hidden 0 s (run 0), head cut 0 s, cover 0, arm min 12.62, step 0.66°, off 4.6°, pitch max 0.46, his turn 0°, inside 0
+- beside - @-75.9,-68.6: hidden 0.9 s (run 0.9), head cut 1.62 s, cover 0.422, arm min 11.84, step 0.59°, off 17.6°, pitch max 0.46, his turn 0°, inside 0
+- stand under @-75.9,-68.6: hidden 0 s (run 0), head cut 0.02 s, cover 0.001, arm min 12.62, step 0.56°, off 0°, pitch max 0.46, his turn 0°, inside 0
+- along under - @-79.2,-60.8: hidden 0.47 s (run 0.47), head cut 0.55 s, cover 0.125, arm min 12.63, step 0.54°, off 15.3°, pitch max 0.46, his turn 0°, inside 0
+- across under + @-79.2,-60.8: hidden 0.48 s (run 0.48), head cut 0.95 s, cover 0.101, arm min 12.62, step 0°, off 0°, pitch max 0.46, his turn 0°, inside 0
+- across under - @-79.2,-60.8: hidden 0.45 s (run 0.45), head cut 0.97 s, cover 0.1, arm min 12.62, step 0°, off 0°, pitch max 0.46, his turn 0°, inside 0
+- beside + @-79.2,-60.8: hidden 0 s (run 0), head cut 0 s, cover 0, arm min 12.62, step 1.26°, off 0°, pitch max 0.46, his turn 0°, inside 0
+- beside - @-79.2,-60.8: hidden 0.3 s (run 0.3), head cut 0.53 s, cover 0.072, arm min 12.62, step 0.47°, off 13.3°, pitch max 0.46, his turn 0°, inside 0
+- stand under @-79.2,-60.8: hidden 0 s (run 0), head cut 0.1 s, cover 0.007, arm min 12.62, step 0.56°, off 0°, pitch max 0.46, his turn 0°, inside 0
+- along under + @-77.7,-49.8: hidden 0 s (run 0), head cut 0 s, cover 0, arm min 12.63, step 0.54°, off 15.3°, pitch max 0.51, his turn 0°, inside 0
+- along under - @-77.7,-49.8: hidden 0 s (run 0), head cut 0.3 s, cover 0.011, arm min 12.63, step 0.54°, off 15.3°, pitch max 0.46, his turn 0°, inside 0
+- across under + @-77.7,-49.8: hidden 0 s (run 0), head cut 0 s, cover 0, arm min 12.62, step 0°, off 0°, pitch max 0.46, his turn 0°, inside 0
+- across under - @-77.7,-49.8: hidden 0 s (run 0), head cut 0 s, cover 0, arm min 12.62, step 0°, off 0°, pitch max 0.46, his turn 0°, inside 0
+- beside + @-77.7,-49.8: hidden 0 s (run 0), head cut 0 s, cover 0, arm min 12.62, step 0.08°, off 0.7°, pitch max 0.46, his turn 0°, inside 0
+- beside - @-77.7,-49.8: hidden 0 s (run 0), head cut 0 s, cover 0, arm min 12.62, step 0.08°, off 4.7°, pitch max 0.46, his turn 0°, inside 0
+- stand under @-77.7,-49.8: hidden 0 s (run 0), head cut 0 s, cover 0, arm min 12.62, step 0.56°, off 0°, pitch max 0.46, his turn 0°, inside 0
+- along under + @-75.5,-43.8: hidden 0.23 s (run 0.23), head cut 0.37 s, cover 0.056, arm min 12.62, step 0.47°, off 15.1°, pitch max 0.71, his turn 0°, inside 0
+- across under + @-75.5,-43.8: hidden 0 s (run 0), head cut 0 s, cover 0, arm min 13.11, step 0.09°, off 0.5°, pitch max 0.73, his turn 0°, inside 0
+- beside + @-75.5,-43.8: hidden 0.08 s (run 0.08), head cut 0.08 s, cover 0.017, arm min 12.63, step 0.54°, off 15.3°, pitch max 0.7, his turn 0°, inside 0
+- stand under @-75.5,-43.8: hidden 0.18 s (run 0.18), head cut 0.35 s, cover 0.07, arm min 12.65, step 0.56°, off 0°, pitch max 0.75, his turn 0°, inside 0
+- along under + @-74.0,-35.5: hidden 0 s (run 0), head cut 0 s, cover 0, arm min 14.38, step 0.86°, off 61.6°, pitch max 0.84, his turn 0°, inside 0
+- along under - @-74.0,-35.5: hidden 0.25 s (run 0.1), head cut 0.37 s, cover 0.056, arm min 12.62, step 2.79°, off 18.6°, pitch max 0.67, his turn 0°, inside 0
+- across under + @-74.0,-35.5: hidden 0 s (run 0), head cut 0 s, cover 0, arm min 12.9, step 1.07°, off 17.9°, pitch max 0.69, his turn 0°, inside 0
+- beside - @-74.0,-35.5: hidden 0 s (run 0), head cut 0 s, cover 0, arm min 12.62, step 0.03°, off 0.8°, pitch max 0.46, his turn 0°, inside 0
+- stand under @-74.0,-35.5: hidden 0.08 s (run 0.08), head cut 0.08 s, cover 0.028, arm min 12.94, step 0.57°, off 0°, pitch max 0.59, his turn 0°, inside 0
+- along under - @-73.5,-29.5: hidden 0.13 s (run 0.13), head cut 0.2 s, cover 0.031, arm min 12.63, step 0.54°, off 15.3°, pitch max 0.46, his turn 0°, inside 0
+- across under + @-73.5,-29.5: hidden 0 s (run 0), head cut 0 s, cover 0, arm min 12.9, step 0.47°, off 0.5°, pitch max 0.62, his turn 0°, inside 0
+- beside - @-73.5,-29.5: hidden 0 s (run 0), head cut 0 s, cover 0, arm min 12.62, step 0.01°, off 0°, pitch max 0.46, his turn 0°, inside 0
+- stand under @-73.5,-29.5: hidden 0 s (run 0), head cut 0 s, cover 0, arm min 13.11, step 0°, off 0°, pitch max 0.46, his turn 0°, inside 0
+- along under + @-72.8,-23.1: hidden 0 s (run 0), head cut 0 s, cover 0, arm min 13.68, step 0.54°, off 15.3°, pitch max 0.46, his turn 0°, inside 0
+- along under - @-72.8,-23.1: hidden 0 s (run 0), head cut 0.3 s, cover 0.011, arm min 12.63, step 0.54°, off 15.3°, pitch max 0.46, his turn 0°, inside 0
+- across under + @-72.8,-23.1: hidden 0 s (run 0), head cut 0 s, cover 0, arm min 12.62, step 0.02°, off 0°, pitch max 0.46, his turn 0°, inside 0
+- beside - @-72.8,-23.1: hidden 0 s (run 0), head cut 0 s, cover 0, arm min 12.62, step 0°, off 0°, pitch max 0.46, his turn 0°, inside 0
+- stand under @-72.8,-23.1: hidden 0.03 s (run 0.03), head cut 0.08 s, cover 0.011, arm min 12.69, step 0.56°, off 0°, pitch max 0.46, his turn 0°, inside 0
+- along under + @-43.6,-37.2: hidden 0 s (run 0), head cut 0 s, cover 0, arm min 12.62, step 3.32°, off 3.3°, pitch max 0.46, his turn 0°, inside 0
+- along under - @-43.6,-37.2: hidden 0 s (run 0), head cut 0.62 s, cover 0.034, arm min 12.62, step 0.47°, off 10.8°, pitch max 0.46, his turn 0°, inside 0
+- across under + @-43.6,-37.2: hidden 0.8 s (run 0.8), head cut 1 s, cover 0.119, arm min 12.62, step 0.26°, off 1.6°, pitch max 0.46, his turn 0°, inside 0
+- beside + @-43.6,-37.2: hidden 0 s (run 0), head cut 0 s, cover 0, arm min 13.1, step 0.41°, off 1.8°, pitch max 0.63, his turn 0°, inside 0
+- beside - @-43.6,-37.2: hidden 0 s (run 0), head cut 0 s, cover 0, arm min 12.62, step 0°, off 0°, pitch max 0.46, his turn 0°, inside 0
+- stand under @-43.6,-37.2: hidden 0.15 s (run 0.15), head cut 0.3 s, cover 0.044, arm min 12.62, step 1.24°, off 0°, pitch max 0.46, his turn 0°, inside 0
+- along under + @-49.0,-33.7: hidden 0.52 s (run 0.52), head cut 1.3 s, cover 0.129, arm min 12.62, step 0.47°, off 14°, pitch max 0.69, his turn 0°, inside 0
+- along under - @-49.0,-33.7: hidden 0.47 s (run 0.47), head cut 0.95 s, cover 0.085, arm min 12.62, step 0.47°, off 14°, pitch max 0.46, his turn 0°, inside 0
+- across under + @-49.0,-33.7: hidden 0 s (run 0), head cut 0 s, cover 0, arm min 12.62, step 0.03°, off 0°, pitch max 0.46, his turn 0°, inside 0
+- beside - @-49.0,-33.7: hidden 0 s (run 0), head cut 0 s, cover 0, arm min 12.62, step 0°, off 0°, pitch max 0.46, his turn 0°, inside 0
+- stand under @-49.0,-33.7: hidden 0.17 s (run 0.17), head cut 0.23 s, cover 0.056, arm min 12.64, step 0.56°, off 0°, pitch max 0.46, his turn 0°, inside 0
+- along under + @-54.9,-31.9: hidden 0 s (run 0), head cut 0 s, cover 0, arm min 12.62, step 0.03°, off 0°, pitch max 0.46, his turn 0°, inside 0
+- stand under @-54.9,-31.9: hidden 0.22 s (run 0.22), head cut 1.57 s, cover 0.14, arm min 12.66, step 0.56°, off 0°, pitch max 0.46, his turn 0°, inside 0
+- along under + @-36.6,-65.5: hidden 0.15 s (run 0.15), head cut 0.17 s, cover 0.032, arm min 12.89, step 1°, off 30.1°, pitch max 0.84, his turn 0°, inside 0
+- along under - @-36.6,-65.5: hidden 0 s (run 0), head cut 0 s, cover 0, arm min 13.04, step 0.07°, off 18°, pitch max 0.64, his turn 0°, inside 0
+- across under + @-36.6,-65.5: hidden 0 s (run 0), head cut 0 s, cover 0, arm min 12.81, step 0°, off 0°, pitch max 0.46, his turn 0°, inside 0
+- across under - @-36.6,-65.5: hidden 0.22 s (run 0.22), head cut 0.32 s, cover 0.086, arm min 12.63, step 1.13°, off 61.1°, pitch max 0.84, his turn 0°, inside 0
+- beside - @-36.6,-65.5: hidden 0 s (run 0), head cut 0 s, cover 0, arm min 13, step 0.06°, off 0.3°, pitch max 0.68, his turn 0°, inside 0
+- stand under @-36.6,-65.5: hidden 0.02 s (run 0.02), head cut 0.03 s, cover 0.004, arm min 12.7, step 0.56°, off 0°, pitch max 0.63, his turn 0°, inside 0
+TOTAL: 79 walks, hidden 15.20 s in all, 22 walks hidden > 0.2 s at a stretch, longest 2.25 s (along under - @-43.5,-58.1)
+worst: along under - @-43.5,-58.1 2.25/2.25; along under + @-75.9,-68.6 0.93/0.93; along under - @-57.7,-70.1 0.9/0.9; beside - @-75.9,-68.6 0.9/0.9; along under - @-75.9,-68.6 0.82/0.82; across under + @-43.6,-37.2 0.8/0.8; beside - @-57.7,-70.1 0.78/0.88; along under + @-63.8,-71.4 0.63/0.63
+--- verdict (tests/README.md "Reading a verdict") ---
+functional: 0 passed, 0 failed
+errors:     none
+resources:  no required file missing, 0 optional
+visual:     0 capture(s) written for review, not judged here
+VERDICT: PASS
+ALL PASSED
+exit 0

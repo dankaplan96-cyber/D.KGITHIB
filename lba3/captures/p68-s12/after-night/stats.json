@@ -1,0 +1,218 @@
+{
+ "00-overview": {
+  "calls": 202,
+  "tris": 763615
+ },
+ "01-quay": {
+  "room": "p68",
+  "at": [
+   -6,
+   1,
+   70
+  ],
+  "calls": 140,
+  "tris": 647853
+ },
+ "02-quay-west": {
+  "room": "p68",
+  "at": [
+   -26,
+   1,
+   72
+  ],
+  "calls": 136,
+  "tris": 628756
+ },
+ "03-quay-east": {
+  "room": "p68",
+  "at": [
+   28,
+   1,
+   72
+  ],
+  "calls": 143,
+  "tris": 470195
+ },
+ "04-embassy": {
+  "room": "p68",
+  "at": [
+   46.5,
+   1,
+   76
+  ],
+  "calls": 119,
+  "tris": 592509
+ },
+ "05-embassy-court": {
+  "calls": 108,
+  "tris": 522501
+ },
+ "06-tavern": {
+  "room": "p68",
+  "at": [
+   3,
+   3,
+   29
+  ],
+  "calls": 180,
+  "tris": 726723
+ },
+ "07-locksmith": {
+  "room": "p68",
+  "at": [
+   -17,
+   3,
+   38
+  ],
+  "calls": 181,
+  "tris": 717223
+ },
+ "08-upper-town": {
+  "room": "p68",
+  "at": [
+   -34,
+   5,
+   0
+  ],
+  "calls": 131,
+  "tris": 586577
+ },
+ "09-library": {
+  "room": "p68",
+  "at": [
+   -94,
+   6.5,
+   -27
+  ],
+  "calls": 93,
+  "tris": 295828
+ },
+ "10-library-gardens": {
+  "calls": 75,
+  "tris": 228389
+ },
+ "11-heat-column": {
+  "calls": 67,
+  "tris": 213533
+ },
+ "12-old-grounds": {
+  "room": "p68",
+  "at": [
+   58,
+   3.5,
+   18
+  ],
+  "calls": 80,
+  "tris": 477915
+ },
+ "13-crops": {
+  "calls": 67,
+  "tris": 456662
+ },
+ "14-hq-gate": {
+  "room": "p68",
+  "at": [
+   63,
+   7.7,
+   -40
+  ],
+  "calls": 56,
+  "tris": 355287
+ },
+ "15-hq-panel": {
+  "calls": 54,
+  "tris": 329205
+ },
+ "16-harbour-front": {
+  "calls": 206,
+  "tris": 765181
+ },
+ "17-washing": {
+  "room": "p68",
+  "at": [
+   -51,
+   3,
+   44
+  ],
+  "calls": 127,
+  "tris": 381718
+ },
+ "18-shore-west": {
+  "calls": 79,
+  "tris": 200824
+ },
+ "19a-shore-east": {
+  "room": "p68",
+  "at": [
+   100,
+   1,
+   44
+  ],
+  "calls": 33,
+  "tris": 189891
+ },
+ "19b-horizon": {
+  "calls": 71,
+  "tris": 271931
+ },
+ "20-library-hall": {
+  "room": "p68_library",
+  "at": [
+   700,
+   0,
+   3.7
+  ],
+  "calls": 43,
+  "tris": 121501
+ },
+ "21-tavern-room": {
+  "room": "p68_tavern",
+  "at": [
+   600,
+   0,
+   2.3
+  ],
+  "calls": 25,
+  "tris": 25805
+ },
+ "22-locksmith-room": {
+  "room": "p68_lock",
+  "at": [
+   800,
+   0,
+   1.8
+  ],
+  "calls": 126,
+  "tris": 104965
+ },
+ "23-embassy-hall": {
+  "room": "p68_embassy",
+  "at": [
+   900,
+   0,
+   3.3
+  ],
+  "calls": 26,
+  "tris": 25577
+ },
+ "cit-square": {
+  "calls": 283,
+  "tris": 1028079
+ },
+ "cit-twinsen-street": {
+  "calls": 389,
+  "tris": 1353050
+ },
+ "cit-harbour": {
+  "calls": 371,
+  "tris": 1341590
+ },
+ "settings": {
+  "quality": "balanced",
+  "auto": false,
+  "res": "auto",
+  "w": 1280,
+  "h": 720,
+  "query": "?nocine&principal68=1&sky=night"
+ }
+}

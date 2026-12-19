@@ -1,0 +1,158 @@
+{
+ "q": "?endwarm=0",
+ "prep": {
+  "ms": 2674,
+  "programs": 0
+ },
+ "res": [
+  {
+   "name": "0–9.6 s",
+   "steps": 289,
+   "programs": 0,
+   "geometries": 7,
+   "textures": 0,
+   "drawBatches": 0,
+   "drawMs": 0,
+   "shadowBatches": 0,
+   "shadowMs": 0,
+   "shadowCache": 0,
+   "cpuMax": 225,
+   "cpuMean": 9
+  },
+  {
+   "name": "cut at 9.8 s",
+   "steps": 19,
+   "programs": 0,
+   "geometries": 0,
+   "textures": 0,
+   "drawBatches": 0,
+   "drawMs": 0,
+   "shadowBatches": 0,
+   "shadowMs": 0,
+   "shadowCache": 0,
+   "cpuMax": 2272,
+   "cpuMean": 195
+  },
+  {
+   "name": "9.8–19.2 s shot",
+   "steps": 264,
+   "programs": 0,
+   "geometries": 0,
+   "textures": 0,
+   "drawBatches": 0,
+   "drawMs": 0,
+   "shadowBatches": 0,
+   "shadowMs": 0,
+   "shadowCache": 0,
+   "cpuMax": 4181,
+   "cpuMean": 69
+  },
+  {
+   "name": "cut at 19.2 s",
+   "steps": 20,
+   "programs": 0,
+   "geometries": 5,
+   "textures": 0,
+   "drawBatches": 0,
+   "drawMs": 0,
+   "shadowBatches": 0,
+   "shadowMs": 0,
+   "shadowCache": 0,
+   "cpuMax": 268,
+   "cpuMean": 32
+  },
+  {
+   "name": "19.7 s – end",
+   "steps": 1120,
+   "programs": 0,
+   "geometries": 0,
+   "textures": 0,
+   "drawBatches": 0,
+   "drawMs": 0,
+   "shadowBatches": 0,
+   "shadowMs": 0,
+   "shadowCache": 0,
+   "cpuMax": 161,
+   "cpuMean": 2
+  }
+ ]
+}
+{
+ "q": "",
+ "prep": {
+  "ms": 2334,
+  "programs": 0
+ },
+ "res": [
+  {
+   "name": "0–9.6 s",
+   "steps": 289,
+   "programs": 0,
+   "geometries": 7,
+   "textures": 0,
+   "drawBatches": 0,
+   "drawMs": 0,
+   "shadowBatches": 0,
+   "shadowMs": 0,
+   "shadowCache": 0,
+   "cpuMax": 136,
+   "cpuMean": 4
+  },
+  {
+   "name": "cut at 9.8 s",
+   "steps": 19,
+   "programs": 0,
+   "geometries": 0,
+   "textures": 0,
+   "drawBatches": 0,
+   "drawMs": 0,
+   "shadowBatches": 0,
+   "shadowMs": 0,
+   "shadowCache": 0,
+   "cpuMax": 51,
+   "cpuMean": 15
+  },
+  {
+   "name": "9.8–19.2 s shot",
+   "steps": 264,
+   "programs": 0,
+   "geometries": 0,
+   "textures": 0,
+   "drawBatches": 0,
+   "drawMs": 0,
+   "shadowBatches": 0,
+   "shadowMs": 0,
+   "shadowCache": 0,
+   "cpuMax": 3512,
+   "cpuMean": 41
+  },
+  {
+   "name": "cut at 19.2 s",
+   "steps": 20,
+   "programs": 0,
+   "geometries": 0,
+   "textures": 0,
+   "drawBatches": 0,
+   "drawMs": 0,
+   "shadowBatches": 0,
+   "shadowMs": 0,
+   "shadowCache": 0,
+   "cpuMax": 22,
+   "cpuMean": 9
+  },
+  {
+   "name": "19.7 s – end",
+   "steps": 1120,
+   "programs": 0,
+   "geometries": 0,
+   "textures": 0,
+   "drawBatches": 0,
+   "drawMs": 0,
+   "shadowBatches": 0,
+   "shadowMs": 0,
+   "shadowCache": 0,
+   "cpuMax": 7333,
+   "cpuMean": 8
+  }
+ ]
+}

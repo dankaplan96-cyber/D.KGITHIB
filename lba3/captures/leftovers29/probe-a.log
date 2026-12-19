@@ -1,0 +1,11636 @@
+P148 {
+ "auto": [
+  "quality: Auto — High · held · governor off (automated test) · GPU timer in play: no",
+  "  runs: High: resolution 100 %, MSAA 4×, bloom, soft shadows, shadow map 4096, High's small shadows, 8 lamps, High's grass distance, full-rate animation, full far detail"
+ ],
+ "medium": [
+  "quality: medium (chosen by hand?) · governor off (automated test) · GPU timer in play: no",
+  "  runs: medium preset (by hand): pixel ratio 1 × 100 % now, MSAA 2×, no bloom, plain shadow edges, shadow map 1024, medium small shadows, 4 lamps, full-rate animation, full far detail"
+ ],
+ "low": [
+  "quality: low (chosen by hand?) · governor off (automated test) · GPU timer in play: no",
+  "  runs: low preset (by hand): pixel ratio 0.85 × 100 % now, no MSAA, no bloom, no shadows, 2 lamps, full-rate animation, full far detail"
+ ]
+}
+ISLES [
+ {
+  "what": "EDGE isle_knartas",
+  "x": 2222.2,
+  "z": 1756,
+  "gy": 2.59,
+  "kerbs": [],
+  "why": [],
+  "cols": [
+   {
+    "type": "box",
+    "x": 2218.87,
+    "z": 1752.91,
+    "hw": 0.86,
+    "hd": 0.86,
+    "top": 3.19,
+    "noStand": true,
+    "seeThrough": true,
+    "block": true,
+    "bottom": -50,
+    "enabled": true,
+    "_cam": 0,
+    "cos": 1,
+    "sin": 0,
+    "bound": 1.21,
+    "topOverGround": 0.6
+   },
+   {
+    "type": "box",
+    "x": 2220.58,
+    "z": 1752.91,
+    "hw": 0.86,
+    "hd": 0.86,
+    "top": 3.19,
+    "noStand": true,
+    "seeThrough": true,
+    "block": true,
+    "bottom": -50,
+    "enabled": true,
+    "_cam": 0,
+    "cos": 1,
+    "sin": 0,
+    "bound": 1.21,
+    "topOverGround": 0.6
+   },
+   {
+    "type": "box",
+    "x": 2222.3,
+    "z": 1752.91,
+    "hw": 0.86,
+    "hd": 0.86,
+    "top": 3.19,
+    "noStand": true,
+    "seeThrough": true,
+    "block": true,
+    "bottom": -50,
+    "enabled": true,
+    "_cam": 0,
+    "cos": 1,
+    "sin": 0,
+    "bound": 1.21,
+    "topOverGround": 0.6
+   },
+   {
+    "type": "box",
+    "x": 2224.01,
+    "z": 1752.91,
+    "hw": 0.86,
+    "hd": 0.86,
+    "top": 3.19,
+    "noStand": true,
+    "seeThrough": true,
+    "block": true,
+    "bottom": -50,
+    "enabled": true,
+    "_cam": 0,
+    "cos": 1,
+    "sin": 0,
+    "bound": 1.21,
+    "topOverGround": 0.6
+   },
+   {
+    "type": "box",
+    "x": 2224.01,
+    "z": 1754.63,
+    "hw": 0.86,
+    "hd": 0.86,
+    "top": 3.19,
+    "noStand": true,
+    "seeThrough": true,
+    "block": true,
+    "bottom": -50,
+    "enabled": true,
+    "_cam": 0,
+    "cos": 1,
+    "sin": 0,
+    "bound": 1.21,
+    "topOverGround": 0.6
+   },
+   {
+    "type": "box",
+    "x": 2224.01,
+    "z": 1756.34,
+    "hw": 0.86,
+    "hd": 0.86,
+    "top": 3.19,
+    "noStand": true,
+    "seeThrough": true,
+    "block": true,
+    "bottom": -50,
+    "enabled": true,
+    "_cam": 0,
+    "cos": 1,
+    "sin": 0,
+    "bound": 1.21,
+    "topOverGround": 0.6
+   },
+   {
+    "type": "box",
+    "x": 2224.01,
+    "z": 1758.05,
+    "hw": 0.86,
+    "hd": 0.86,
+    "top": 3.19,
+    "noStand": true,
+    "seeThrough": true,
+    "block": true,
+    "bottom": -50,
+    "enabled": true,
+    "_cam": 0,
+    "cos": 1,
+    "sin": 0,
+    "bound": 1.21,
+    "topOverGround": 0.6
+   },
+   {
+    "type": "box",
+    "x": 2224.01,
+    "z": 1759.76,
+    "hw": 0.86,
+    "hd": 0.86,
+    "top": 3.19,
+    "noStand": true,
+    "seeThrough": true,
+    "block": true,
+    "bottom": -50,
+    "enabled": true,
+    "_cam": 0,
+    "cos": 1,
+    "sin": 0,
+    "bound": 1.21,
+    "topOverGround": 0.6
+   },
+   {
+    "type": "box",
+    "x": 2224.01,
+    "z": 1761.48,
+    "hw": 0.86,
+    "hd": 0.86,
+    "top": 3.19,
+    "noStand": true,
+    "seeThrough": true,
+    "block": true,
+    "bottom": -50,
+    "enabled": true,
+    "_cam": 0,
+    "cos": 1,
+    "sin": 0,
+    "bound": 1.21,
+    "topOverGround": 0.6
+   },
+   {
+    "type": "cyl",
+    "x": 2222.04,
+    "z": 1753.84,
+    "r": 0.18,
+    "top": 4.27,
+    "noStand": true,
+    "seeThrough": true,
+    "block": true,
+    "bottom": -50,
+    "enabled": true,
+    "_cam": 0,
+    "bound": 0.18,
+    "topOverGround": 1.68
+   },
+   {
+    "type": "box",
+    "x": 2220.58,
+    "z": 1754.09,
+    "hw": 1.2,
+    "hd": 0.17,
+    "top": 3.53,
+    "noStand": true,
+    "block": true,
+    "bottom": -50,
+    "enabled": true,
+    "_cam": 0,
+    "cos": 1,
+    "sin": 0,
+    "bound": 1.21,
+    "topOverGround": 0.94
+   },
+   {
+    "type": "cyl",
+    "x": 2219.13,
+    "z": 1753.84,
+    "r": 0.18,
+    "top": 4.27,
+    "noStand": true,
+    "seeThrough": true,
+    "block": true,
+    "bottom": -50,
+    "enabled": true,
+    "_cam": 0,
+    "bound": 0.18,
+    "topOverGround": 1.68
+   },
+   {
+    "type": "box",
+    "x": 2217.67,
+    "z": 1754.09,
+    "hw": 1.2,
+    "hd": 0.17,
+    "top": 3.53,
+    "noStand": true,
+    "block": true,
+    "bottom": -50,
+    "enabled": true,
+    "_cam": 0,
+    "cos": 1,
+    "sin": 0,
+    "bound": 1.21,
+    "topOverGround": 0.94
+   },
+   {
+    "type": "cyl",
+    "x": 2222.6,
+    "z": 1754.22,
+    "r": 0.27,
+    "top": 3.64,
+    "noStand": false,
+    "bottom": -50,
+    "enabled": true,
+    "_cam": 0,
+    "bound": 0.27,
+    "topOverGround": 1.05
+   },
+   {
+    "type": "cyl",
+    "x": 2222.98,
+    "z": 1754.78,
+    "r": 0.18,
+    "top": 4.27,
+    "noStand": true,
+    "seeThrough": true,
+    "block": true,
+    "bottom": -50,
+    "enabled": true,
+    "_cam": 0,
+    "bound": 0.18,
+    "topOverGround": 1.68
+   },
+   {
+    "type": "box",
+    "x": 2222.72,
+    "z": 1756.23,
+    "hw": 0.17,
+    "hd": 1.2,
+    "top": 3.53,
+    "noStand": true,
+    "block": true,
+    "bottom": -50,
+    "enabled": true,
+    "_cam": 0,
+    "cos": 1,
+    "sin": 0,
+    "bound": 1.21,
+    "topOverGround": 0.94
+   },
+   {
+    "type": "cyl",
+    "x": 2222.98,
+    "z": 1757.69,
+    "r": 0.18,
+    "top": 4.27,
+    "noStand": true,
+    "seeThrough": true,
+    "block": true,
+    "bottom": -50,
+    "enabled": true,
+    "_cam": 0,
+    "bound": 0.18,
+    "topOverGround": 1.68
+   },
+   {
+    "type": "box",
+    "x": 2222.72,
+    "z": 1759.14,
+    "hw": 0.17,
+    "hd": 1.2,
+    "top": 3.53,
+    "noStand": true,
+    "block": true,
+    "bottom": -50,
+    "enabled": true,
+    "_cam": 0,
+    "cos": 1,
+    "sin": 0,
+    "bound": 1.21,
+    "topOverGround": 0.94
+   },
+   {
+    "type": "cyl",
+    "x": 2222.98,
+    "z": 1760.6,
+    "r": 0.18,
+    "top": 4.27,
+    "noStand": true,
+    "seeThrough": true,
+    "block": true,
+    "bottom": -50,
+    "enabled": true,
+    "_cam": 0,
+    "bound": 0.18,
+    "topOverGround": 1.68
+   },
+   {
+    "type": "cyl",
+    "x": 2220.24,
+    "z": 1755.24,
+    "r": 0.24,
+    "top": 3.49,
+    "noStand": true,
+    "seeThrough": true,
+    "block": true,
+    "bottom": -50,
+    "enabled": true,
+    "_cam": 0,
+    "bound": 0.24,
+    "topOverGround": 0.9
+   },
+   {
+    "type": "cyl",
+    "x": 2219.19,
+    "z": 1759.06,
+    "r": 0.12,
+    "top": 4.69,
+    "noStand": true,
+    "seeThrough": true,
+    "block": true,
+    "bottom": -50,
+    "enabled": true,
+    "_cam": 0,
+    "bound": 0.12,
+    "topOverGround": 2.1
+   },
+   {
+    "type": "box",
+    "x": 2218.21,
+    "z": 1758.21,
+    "hw": 1.3,
+    "hd": 0.12,
+    "rot": -0.71,
+    "top": 4.49,
+    "noStand": true,
+    "seeThrough": true,
+    "block": true,
+    "bottom": -50,
+    "enabled": true,
+    "_cam": 0,
+    "cos": 0.76,
+    "sin": -0.65,
+    "bound": 1.31,
+    "topOverGround": 1.9
+   },
+   {
+    "type": "box",
+    "x": 2218.71,
+    "z": 1756.21,
+    "hw": 0.75,
+    "hd": 0.38,
+    "rot": 0,
+    "top": 3.89,
+    "noStand": true,
+    "seeThrough": true,
+    "block": true,
+    "bottom": -50,
+    "enabled": true,
+    "_cam": 0,
+    "cos": 1,
+    "sin": 0,
+    "bound": 0.84,
+    "topOverGround": 1.3
+   }
+  ],
+  "ground": [
+   [
+    2.59,
+    2.59,
+    2.59,
+    2.59,
+    2.59
+   ],
+   [
+    2.59,
+    2.59,
+    2.59,
+    2.59,
+    2.59
+   ],
+   [
+    2.59,
+    2.59,
+    2.59,
+    2.59,
+    2.59
+   ],
+   [
+    2.5,
+    2.5,
+    2.5,
+    2.5,
+    2.5
+   ],
+   [
+    0.7,
+    0.7,
+    0.7,
+    0.7,
+    0.7
+   ]
+  ]
+ },
+ {
+  "what": "PATCH isle_platform",
+  "x": 3914.7,
+  "z": 1812.6,
+  "gy": 4.48,
+  "kerbs": [
+   [
+    3917.28,
+    1811.73
+   ],
+   [
+    3917.42,
+    1811.48
+   ],
+   [
+    3916.73,
+    1812.26
+   ],
+   [
+    3917.03,
+    1811.98
+   ],
+   [
+    3915.54,
+    1812.68
+   ],
+   [
+    3915.97,
+    1812.57
+   ],
+   [
+    3916.48,
+    1812.42
+   ],
+   [
+    3914.13,
+    1813.7
+   ],
+   [
+    3914.53,
+    1813.53
+   ],
+   [
+    3913.61,
+    1814.14
+   ],
+   [
+    3913.89,
+    1813.89
+   ],
+   [
+    3913.06,
+    1814.6
+   ],
+   [
+    3913.36,
+    1814.35
+   ],
+   [
+    3912.81,
+    1814.82
+   ]
+  ],
+  "why": [
+   [
+    3915.05,
+    1813.08,
+    "not a piece"
+   ],
+   [
+    3915.34,
+    1812.83,
+    "not a piece"
+   ],
+   [
+    3914.8,
+    1813.3,
+    "not a piece"
+   ]
+  ],
+  "cols": [
+   {
+    "type": "box",
+    "x": 3907.32,
+    "z": 1811.56,
+    "hw": 3.3,
+    "hd": 2.95,
+    "top": 10.03,
+    "noStand": true,
+    "block": true,
+    "bottom": -50,
+    "enabled": true,
+    "_cam": 0,
+    "cos": 1,
+    "sin": 0,
+    "bound": 4.42,
+    "camSkip": true,
+    "topOverGround": 5.55
+   },
+   {
+    "type": "box",
+    "x": 3914.94,
+    "z": 1814.53,
+    "hw": 3.35,
+    "hd": 3.3,
+    "top": 11.63,
+    "noStand": true,
+    "block": true,
+    "bottom": -50,
+    "enabled": true,
+    "_cam": 0,
+    "cos": 1,
+    "sin": 0,
+    "bound": 4.7,
+    "camSkip": true,
+    "topOverGround": 7.15
+   },
+   {
+    "type": "cyl",
+    "x": 3911.81,
+    "z": 1809.87,
+    "r": 0.64,
+    "top": 6.35,
+    "noStand": true,
+    "seeThrough": true,
+    "block": true,
+    "bottom": -50,
+    "enabled": true,
+    "_cam": 0,
+    "bound": 0.64,
+    "topOverGround": 1.87
+   },
+   {
+    "type": "cyl",
+    "x": 3910.21,
+    "z": 1815.71,
+    "r": 0.78,
+    "top": 5.38,
+    "noStand": true,
+    "seeThrough": true,
+    "block": true,
+    "bottom": -50,
+    "enabled": true,
+    "_cam": 0,
+    "bound": 0.78,
+    "topOverGround": 0.9
+   },
+   {
+    "type": "box",
+    "x": 3919.62,
+    "z": 1812.48,
+    "hw": 0.17,
+    "hd": 1.09,
+    "top": 5.52,
+    "noStand": true,
+    "block": true,
+    "bottom": -50,
+    "enabled": true,
+    "_cam": 0,
+    "cos": 1,
+    "sin": 0,
+    "bound": 1.1,
+    "topOverGround": 1.04
+   },
+   {
+    "type": "box",
+    "x": 3916.38,
+    "z": 1809.93,
+    "hw": 1.67,
+    "hd": 0.17,
+    "top": 5.51,
+    "noStand": true,
+    "block": true,
+    "bottom": -50,
+    "enabled": true,
+    "_cam": 0,
+    "cos": 1,
+    "sin": 0,
+    "bound": 1.68,
+    "topOverGround": 1.03
+   },
+   {
+    "type": "cyl",
+    "x": 3914.46,
+    "z": 1808.46,
+    "r": 0.36,
+    "top": 5.25,
+    "noStand": true,
+    "seeThrough": true,
+    "block": true,
+    "bottom": -50,
+    "enabled": true,
+    "_cam": 0,
+    "bound": 0.36,
+    "topOverGround": 0.77
+   },
+   {
+    "type": "cyl",
+    "x": 3913.96,
+    "z": 1807.96,
+    "r": 0.36,
+    "top": 5.25,
+    "noStand": true,
+    "seeThrough": true,
+    "block": true,
+    "bottom": -50,
+    "enabled": true,
+    "_cam": 0,
+    "bound": 0.36,
+    "topOverGround": 0.77
+   },
+   {
+    "type": "cyl",
+    "x": 3914.62,
+    "z": 1807.8,
+    "r": 0.36,
+    "top": 5.25,
+    "noStand": true,
+    "seeThrough": true,
+    "block": true,
+    "bottom": -50,
+    "enabled": true,
+    "_cam": 0,
+    "bound": 0.36,
+    "topOverGround": 0.77
+   }
+  ],
+  "ground": [
+   [
+    4.48,
+    4.48,
+    4.48,
+    4.48,
+    4.48
+   ],
+   [
+    4.48,
+    4.48,
+    4.48,
+    4.48,
+    4.48
+   ],
+   [
+    4.48,
+    4.48,
+    4.48,
+    4.48,
+    4.48
+   ],
+   [
+    4.48,
+    4.48,
+    4.48,
+    4.48,
+    4.48
+   ],
+   [
+    4.48,
+    4.48,
+    4.48,
+    4.48,
+    4.48
+   ]
+  ]
+ }
+]
+NORMALS [
+ {
+  "name": "statue figures",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 36,
+  "of": 49866,
+  "geom": "BufferGeometry",
+  "ud": [
+   "drawBatched"
+  ],
+  "pts": [
+   [
+    -43.43,
+    6.34,
+    -9.96
+   ],
+   [
+    -43.41,
+    6.34,
+    -9.96
+   ],
+   [
+    -43.43,
+    6.34,
+    -9.96
+   ],
+   [
+    -43.34,
+    6.33,
+    -10
+   ],
+   [
+    -43.34,
+    6.34,
+    -10.01
+   ],
+   [
+    -43.34,
+    6.34,
+    -10.01
+   ],
+   [
+    -42.85,
+    5.92,
+    -10.41
+   ],
+   [
+    -42.85,
+    5.92,
+    -10.41
+   ]
+  ]
+ },
+ {
+  "name": "lodBatch",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 64,
+  "of": 44455,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    2.79,
+    3.78,
+    0.35
+   ],
+   [
+    2.34,
+    3.51,
+    1.66
+   ],
+   [
+    0.74,
+    3.64,
+    2.23
+   ],
+   [
+    -0.83,
+    3.56,
+    1.16
+   ],
+   [
+    -1.4,
+    3.5,
+    -0.27
+   ],
+   [
+    -0.41,
+    3.56,
+    -2.03
+   ],
+   [
+    1.3,
+    3.53,
+    -2.12
+   ],
+   [
+    2.6,
+    3.34,
+    -0.96
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 6,
+  "of": 5952,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    -65.79,
+    2.3,
+    -2.52
+   ],
+   [
+    -66.11,
+    2.49,
+    -2.52
+   ],
+   [
+    -66.44,
+    2.68,
+    -2.52
+   ],
+   [
+    -66.44,
+    2.68,
+    -5.8
+   ],
+   [
+    -66.11,
+    2.49,
+    -5.8
+   ],
+   [
+    -65.79,
+    2.3,
+    -5.8
+   ]
+  ]
+ },
+ {
+  "name": "drawBatch",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "merged-arr 256x256|4"
+  ],
+  "count": 36,
+  "of": 78275,
+  "geom": "BufferGeometry",
+  "ud": [
+   "drawBatch"
+  ],
+  "pts": [
+   [
+    -43.43,
+    6.34,
+    -9.96
+   ],
+   [
+    -43.41,
+    6.34,
+    -9.96
+   ],
+   [
+    -43.43,
+    6.34,
+    -9.96
+   ],
+   [
+    -43.34,
+    6.33,
+    -10
+   ],
+   [
+    -43.34,
+    6.34,
+    -10.01
+   ],
+   [
+    -43.34,
+    6.34,
+    -10.01
+   ],
+   [
+    -42.85,
+    5.92,
+    -10.41
+   ],
+   [
+    -42.85,
+    5.92,
+    -10.41
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 24,
+  "of": 18162,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    -30.23,
+    12.08,
+    -42.95
+   ],
+   [
+    -30.48,
+    12.08,
+    -42.95
+   ],
+   [
+    -30.73,
+    12.08,
+    -42.96
+   ],
+   [
+    -29.23,
+    12.08,
+    -42.92
+   ],
+   [
+    -29.48,
+    12.08,
+    -42.93
+   ],
+   [
+    -29.73,
+    12.08,
+    -42.94
+   ],
+   [
+    -29.98,
+    12.08,
+    -42.94
+   ],
+   [
+    -30.23,
+    12.08,
+    -42.95
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 6,
+  "of": 48,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    1001.21,
+    1.77,
+    -1.71
+   ],
+   [
+    1001.2,
+    1.77,
+    -1.7
+   ],
+   [
+    1001.21,
+    1.77,
+    -1.71
+   ],
+   [
+    1001.22,
+    1.76,
+    -1.63
+   ],
+   [
+    1001.23,
+    1.77,
+    -1.62
+   ],
+   [
+    1001.23,
+    1.77,
+    -1.62
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 6,
+  "of": 462,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    -42.59,
+    4.13,
+    73.82
+   ],
+   [
+    -42.58,
+    4.14,
+    73.82
+   ],
+   [
+    -42.58,
+    4.14,
+    73.82
+   ],
+   [
+    -42.71,
+    4.13,
+    73.74
+   ],
+   [
+    -42.72,
+    4.14,
+    73.73
+   ],
+   [
+    -42.72,
+    4.14,
+    73.73
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 12,
+  "of": 96,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    -42.7,
+    4.05,
+    73.78
+   ],
+   [
+    -42.69,
+    4.05,
+    73.79
+   ],
+   [
+    -42.7,
+    4.05,
+    73.78
+   ],
+   [
+    -42.64,
+    4.04,
+    73.82
+   ],
+   [
+    -42.63,
+    4.05,
+    73.82
+   ],
+   [
+    -42.63,
+    4.05,
+    73.82
+   ],
+   [
+    -42.7,
+    4.05,
+    73.78
+   ],
+   [
+    -42.69,
+    4.04,
+    73.79
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 6,
+  "of": 48,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    1001.9,
+    0.96,
+    1.83
+   ],
+   [
+    1001.89,
+    0.95,
+    1.83
+   ],
+   [
+    1001.9,
+    0.96,
+    1.83
+   ],
+   [
+    1001.85,
+    0.95,
+    1.86
+   ],
+   [
+    1001.85,
+    0.96,
+    1.87
+   ],
+   [
+    1001.85,
+    0.96,
+    1.87
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 6,
+  "of": 48,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    -39.82,
+    4.39,
+    -2.26
+   ],
+   [
+    -39.82,
+    4.39,
+    -2.25
+   ],
+   [
+    -39.82,
+    4.39,
+    -2.26
+   ],
+   [
+    -39.76,
+    4.39,
+    -2.2
+   ],
+   [
+    -39.75,
+    4.39,
+    -2.2
+   ],
+   [
+    -39.75,
+    4.39,
+    -2.2
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 6,
+  "of": 48,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    -40.62,
+    4.33,
+    -1.25
+   ],
+   [
+    -40.62,
+    4.33,
+    -1.25
+   ],
+   [
+    -40.62,
+    4.33,
+    -1.25
+   ],
+   [
+    -40.67,
+    4.33,
+    -1.29
+   ],
+   [
+    -40.67,
+    4.33,
+    -1.3
+   ],
+   [
+    -40.67,
+    4.33,
+    -1.3
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 6,
+  "of": 48,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    -46.6,
+    4.13,
+    -1.17
+   ],
+   [
+    -46.6,
+    4.13,
+    -1.17
+   ],
+   [
+    -46.6,
+    4.13,
+    -1.17
+   ],
+   [
+    -46.62,
+    4.13,
+    -1.11
+   ],
+   [
+    -46.63,
+    4.13,
+    -1.1
+   ],
+   [
+    -46.63,
+    4.13,
+    -1.1
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 12,
+  "of": 96,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    -118.12,
+    2.38,
+    45.11
+   ],
+   [
+    -118.14,
+    2.39,
+    45.11
+   ],
+   [
+    -118.12,
+    2.38,
+    45.11
+   ],
+   [
+    -118.24,
+    2.42,
+    45.15
+   ],
+   [
+    -118.25,
+    2.44,
+    45.15
+   ],
+   [
+    -118.25,
+    2.44,
+    45.15
+   ],
+   [
+    -117.84,
+    2.37,
+    45.2
+   ],
+   [
+    -117.86,
+    2.37,
+    45.18
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 6,
+  "of": 48,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    -126.16,
+    3.39,
+    48.86
+   ],
+   [
+    -126.18,
+    3.39,
+    48.87
+   ],
+   [
+    -126.16,
+    3.39,
+    48.86
+   ],
+   [
+    -126.26,
+    3.38,
+    48.89
+   ],
+   [
+    -126.28,
+    3.39,
+    48.9
+   ],
+   [
+    -126.28,
+    3.39,
+    48.9
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 6,
+  "of": 48,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    -48.82,
+    3.45,
+    4.06
+   ],
+   [
+    -48.81,
+    3.45,
+    4.05
+   ],
+   [
+    -48.82,
+    3.45,
+    4.06
+   ],
+   [
+    -48.81,
+    3.45,
+    3.98
+   ],
+   [
+    -48.82,
+    3.45,
+    3.97
+   ],
+   [
+    -48.82,
+    3.45,
+    3.97
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 6,
+  "of": 48,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    -47.85,
+    3.44,
+    3.97
+   ],
+   [
+    -47.85,
+    3.44,
+    3.98
+   ],
+   [
+    -47.85,
+    3.44,
+    3.97
+   ],
+   [
+    -47.85,
+    3.44,
+    4.03
+   ],
+   [
+    -47.85,
+    3.44,
+    4.04
+   ],
+   [
+    -47.85,
+    3.44,
+    4.04
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 6,
+  "of": 48,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    -35.54,
+    3.61,
+    -11.6
+   ],
+   [
+    -35.55,
+    3.61,
+    -11.6
+   ],
+   [
+    -35.54,
+    3.61,
+    -11.6
+   ],
+   [
+    -35.59,
+    3.6,
+    -11.56
+   ],
+   [
+    -35.59,
+    3.61,
+    -11.55
+   ],
+   [
+    -35.59,
+    3.61,
+    -11.55
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 12,
+  "of": 96,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    -39.81,
+    3.18,
+    5.7
+   ],
+   [
+    -39.83,
+    3.18,
+    5.69
+   ],
+   [
+    -39.81,
+    3.18,
+    5.7
+   ],
+   [
+    -39.98,
+    3.17,
+    5.65
+   ],
+   [
+    -40,
+    3.18,
+    5.65
+   ],
+   [
+    -40,
+    3.18,
+    5.65
+   ],
+   [
+    -39.65,
+    3.17,
+    5.93
+   ],
+   [
+    -39.66,
+    3.18,
+    5.91
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 12,
+  "of": 96,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    -34.37,
+    3.48,
+    -7.45
+   ],
+   [
+    -34.37,
+    3.49,
+    -7.43
+   ],
+   [
+    -34.37,
+    3.48,
+    -7.45
+   ],
+   [
+    -34.3,
+    3.48,
+    -7.3
+   ],
+   [
+    -34.29,
+    3.48,
+    -7.27
+   ],
+   [
+    -34.29,
+    3.48,
+    -7.27
+   ],
+   [
+    -34.29,
+    3.48,
+    -7.72
+   ],
+   [
+    -34.3,
+    3.49,
+    -7.7
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 6,
+  "of": 48,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    -0.05,
+    1.97,
+    0.33
+   ],
+   [
+    -0.04,
+    1.97,
+    0.33
+   ],
+   [
+    -0.05,
+    1.97,
+    0.33
+   ],
+   [
+    0.04,
+    1.97,
+    0.33
+   ],
+   [
+    0.05,
+    1.97,
+    0.33
+   ],
+   [
+    0.05,
+    1.97,
+    0.33
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 6,
+  "of": 48,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    -0.05,
+    1.97,
+    0.33
+   ],
+   [
+    -0.04,
+    1.97,
+    0.33
+   ],
+   [
+    -0.05,
+    1.97,
+    0.33
+   ],
+   [
+    0.04,
+    1.97,
+    0.33
+   ],
+   [
+    0.05,
+    1.97,
+    0.33
+   ],
+   [
+    0.05,
+    1.97,
+    0.33
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 12,
+  "of": 96,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    0.07,
+    1.64,
+    0.44
+   ],
+   [
+    0.09,
+    1.65,
+    0.44
+   ],
+   [
+    0.07,
+    1.64,
+    0.44
+   ],
+   [
+    0.19,
+    1.63,
+    0.39
+   ],
+   [
+    0.21,
+    1.64,
+    0.37
+   ],
+   [
+    0.21,
+    1.64,
+    0.37
+   ],
+   [
+    -0.21,
+    1.64,
+    0.37
+   ],
+   [
+    -0.19,
+    1.65,
+    0.39
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 12,
+  "of": 96,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    0.05,
+    0.87,
+    0.38
+   ],
+   [
+    0.07,
+    0.87,
+    0.37
+   ],
+   [
+    0.05,
+    0.87,
+    0.38
+   ],
+   [
+    0.2,
+    0.86,
+    0.31
+   ],
+   [
+    0.22,
+    0.87,
+    0.29
+   ],
+   [
+    0.22,
+    0.87,
+    0.29
+   ],
+   [
+    -0.22,
+    0.87,
+    0.29
+   ],
+   [
+    -0.2,
+    0.87,
+    0.31
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 6,
+  "of": 48,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    -124.47,
+    3.71,
+    50.05
+   ],
+   [
+    -124.48,
+    3.72,
+    50.05
+   ],
+   [
+    -124.47,
+    3.71,
+    50.05
+   ],
+   [
+    -124.53,
+    3.71,
+    50.05
+   ],
+   [
+    -124.54,
+    3.71,
+    50.05
+   ],
+   [
+    -124.54,
+    3.71,
+    50.05
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 6,
+  "of": 48,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    -124.57,
+    3.37,
+    46.06
+   ],
+   [
+    -124.56,
+    3.37,
+    46.06
+   ],
+   [
+    -124.57,
+    3.37,
+    46.06
+   ],
+   [
+    -124.49,
+    3.37,
+    46.04
+   ],
+   [
+    -124.48,
+    3.38,
+    46.04
+   ],
+   [
+    -124.48,
+    3.38,
+    46.04
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 12,
+  "of": 96,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    -124.08,
+    3.42,
+    46.77
+   ],
+   [
+    -124.1,
+    3.43,
+    46.78
+   ],
+   [
+    -124.08,
+    3.42,
+    46.77
+   ],
+   [
+    -124.21,
+    3.41,
+    46.83
+   ],
+   [
+    -124.23,
+    3.42,
+    46.85
+   ],
+   [
+    -124.23,
+    3.42,
+    46.85
+   ],
+   [
+    -123.77,
+    3.42,
+    46.85
+   ],
+   [
+    -123.79,
+    3.43,
+    46.83
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 6,
+  "of": 48,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    -0.06,
+    1.43,
+    0.19
+   ],
+   [
+    -0.04,
+    1.43,
+    0.19
+   ],
+   [
+    -0.06,
+    1.43,
+    0.19
+   ],
+   [
+    0.04,
+    1.43,
+    0.19
+   ],
+   [
+    0.06,
+    1.43,
+    0.19
+   ],
+   [
+    0.06,
+    1.43,
+    0.19
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 6,
+  "of": 48,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    -0.05,
+    1.74,
+    0.19
+   ],
+   [
+    -0.04,
+    1.74,
+    0.2
+   ],
+   [
+    -0.05,
+    1.74,
+    0.19
+   ],
+   [
+    0.04,
+    1.73,
+    0.2
+   ],
+   [
+    0.05,
+    1.74,
+    0.19
+   ],
+   [
+    0.05,
+    1.74,
+    0.19
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 6,
+  "of": 48,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    -0.06,
+    1.55,
+    0.19
+   ],
+   [
+    -0.04,
+    1.55,
+    0.19
+   ],
+   [
+    -0.06,
+    1.55,
+    0.19
+   ],
+   [
+    0.04,
+    1.54,
+    0.19
+   ],
+   [
+    0.06,
+    1.55,
+    0.19
+   ],
+   [
+    0.06,
+    1.55,
+    0.19
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 12,
+  "of": 96,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    0.16,
+    1.42,
+    0.52
+   ],
+   [
+    0.19,
+    1.42,
+    0.51
+   ],
+   [
+    0.16,
+    1.42,
+    0.52
+   ],
+   [
+    0.35,
+    1.4,
+    0.38
+   ],
+   [
+    0.38,
+    1.42,
+    0.31
+   ],
+   [
+    0.38,
+    1.42,
+    0.31
+   ],
+   [
+    -0.38,
+    1.42,
+    0.31
+   ],
+   [
+    -0.35,
+    1.42,
+    0.38
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 6,
+  "of": 48,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    -0.06,
+    1.58,
+    0.19
+   ],
+   [
+    -0.04,
+    1.58,
+    0.2
+   ],
+   [
+    -0.06,
+    1.58,
+    0.19
+   ],
+   [
+    0.04,
+    1.57,
+    0.2
+   ],
+   [
+    0.06,
+    1.58,
+    0.19
+   ],
+   [
+    0.06,
+    1.58,
+    0.19
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 6,
+  "of": 48,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    -0.06,
+    1.38,
+    0.25
+   ],
+   [
+    -0.04,
+    1.39,
+    0.25
+   ],
+   [
+    -0.06,
+    1.38,
+    0.25
+   ],
+   [
+    0.04,
+    1.38,
+    0.25
+   ],
+   [
+    0.06,
+    1.38,
+    0.25
+   ],
+   [
+    0.06,
+    1.38,
+    0.25
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 12,
+  "of": 96,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    0.04,
+    1.48,
+    0.3
+   ],
+   [
+    0.05,
+    1.48,
+    0.3
+   ],
+   [
+    0.04,
+    1.48,
+    0.3
+   ],
+   [
+    0.13,
+    1.47,
+    0.24
+   ],
+   [
+    0.14,
+    1.48,
+    0.22
+   ],
+   [
+    0.14,
+    1.48,
+    0.22
+   ],
+   [
+    -0.14,
+    1.48,
+    0.22
+   ],
+   [
+    -0.13,
+    1.48,
+    0.24
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 12,
+  "of": 96,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    0.04,
+    1.48,
+    0.3
+   ],
+   [
+    0.05,
+    1.48,
+    0.3
+   ],
+   [
+    0.04,
+    1.48,
+    0.3
+   ],
+   [
+    0.13,
+    1.47,
+    0.24
+   ],
+   [
+    0.14,
+    1.48,
+    0.22
+   ],
+   [
+    0.14,
+    1.48,
+    0.22
+   ],
+   [
+    -0.14,
+    1.48,
+    0.22
+   ],
+   [
+    -0.13,
+    1.48,
+    0.24
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 12,
+  "of": 96,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    0.06,
+    1.75,
+    0.82
+   ],
+   [
+    0.07,
+    1.76,
+    0.75
+   ],
+   [
+    0.06,
+    1.75,
+    0.82
+   ],
+   [
+    0.11,
+    1.74,
+    0.37
+   ],
+   [
+    0.12,
+    1.75,
+    0.31
+   ],
+   [
+    0.12,
+    1.75,
+    0.31
+   ],
+   [
+    -0.12,
+    1.75,
+    0.31
+   ],
+   [
+    -0.11,
+    1.76,
+    0.37
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 12,
+  "of": 96,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    0.05,
+    1.49,
+    0.7
+   ],
+   [
+    0.06,
+    1.49,
+    0.64
+   ],
+   [
+    0.05,
+    1.49,
+    0.7
+   ],
+   [
+    0.1,
+    1.48,
+    0.31
+   ],
+   [
+    0.1,
+    1.49,
+    0.26
+   ],
+   [
+    0.1,
+    1.49,
+    0.26
+   ],
+   [
+    -0.1,
+    1.49,
+    0.26
+   ],
+   [
+    -0.1,
+    1.49,
+    0.31
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 6,
+  "of": 48,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    -0.06,
+    1.63,
+    0.28
+   ],
+   [
+    -0.04,
+    1.63,
+    0.29
+   ],
+   [
+    -0.06,
+    1.63,
+    0.28
+   ],
+   [
+    0.04,
+    1.62,
+    0.29
+   ],
+   [
+    0.06,
+    1.63,
+    0.28
+   ],
+   [
+    0.06,
+    1.63,
+    0.28
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 6,
+  "of": 48,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    -0.06,
+    1.6,
+    0.28
+   ],
+   [
+    -0.04,
+    1.6,
+    0.28
+   ],
+   [
+    -0.06,
+    1.6,
+    0.28
+   ],
+   [
+    0.04,
+    1.59,
+    0.28
+   ],
+   [
+    0.06,
+    1.6,
+    0.28
+   ],
+   [
+    0.06,
+    1.6,
+    0.28
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 12,
+  "of": 96,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    0.07,
+    1.67,
+    0.45
+   ],
+   [
+    0.09,
+    1.67,
+    0.45
+   ],
+   [
+    0.07,
+    1.67,
+    0.45
+   ],
+   [
+    0.19,
+    1.66,
+    0.39
+   ],
+   [
+    0.21,
+    1.67,
+    0.38
+   ],
+   [
+    0.21,
+    1.67,
+    0.38
+   ],
+   [
+    -0.21,
+    1.67,
+    0.38
+   ],
+   [
+    -0.19,
+    1.67,
+    0.39
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 6,
+  "of": 48,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    -0.04,
+    1.67,
+    0.29
+   ],
+   [
+    -0.03,
+    1.67,
+    0.3
+   ],
+   [
+    -0.04,
+    1.67,
+    0.29
+   ],
+   [
+    0.03,
+    1.66,
+    0.3
+   ],
+   [
+    0.04,
+    1.67,
+    0.29
+   ],
+   [
+    0.04,
+    1.67,
+    0.29
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 6,
+  "of": 48,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    -0.04,
+    1.6,
+    0.27
+   ],
+   [
+    -0.03,
+    1.61,
+    0.27
+   ],
+   [
+    -0.04,
+    1.6,
+    0.27
+   ],
+   [
+    0.03,
+    1.6,
+    0.27
+   ],
+   [
+    0.04,
+    1.6,
+    0.27
+   ],
+   [
+    0.04,
+    1.6,
+    0.27
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 6,
+  "of": 48,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    -0.05,
+    1.71,
+    0.18
+   ],
+   [
+    -0.03,
+    1.72,
+    0.19
+   ],
+   [
+    -0.05,
+    1.71,
+    0.18
+   ],
+   [
+    0.03,
+    1.71,
+    0.19
+   ],
+   [
+    0.05,
+    1.71,
+    0.18
+   ],
+   [
+    0.05,
+    1.71,
+    0.18
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 6,
+  "of": 48,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    -0.04,
+    1.12,
+    0.15
+   ],
+   [
+    -0.03,
+    1.12,
+    0.16
+   ],
+   [
+    -0.04,
+    1.12,
+    0.15
+   ],
+   [
+    0.03,
+    1.12,
+    0.16
+   ],
+   [
+    0.04,
+    1.12,
+    0.15
+   ],
+   [
+    0.04,
+    1.12,
+    0.15
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 12,
+  "of": 96,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    0.07,
+    1.61,
+    0.41
+   ],
+   [
+    0.09,
+    1.61,
+    0.41
+   ],
+   [
+    0.07,
+    1.61,
+    0.41
+   ],
+   [
+    0.19,
+    1.6,
+    0.36
+   ],
+   [
+    0.2,
+    1.61,
+    0.34
+   ],
+   [
+    0.2,
+    1.61,
+    0.34
+   ],
+   [
+    -0.2,
+    1.61,
+    0.34
+   ],
+   [
+    -0.19,
+    1.61,
+    0.36
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 6,
+  "of": 48,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    -0.04,
+    1.6,
+    0.27
+   ],
+   [
+    -0.03,
+    1.61,
+    0.27
+   ],
+   [
+    -0.04,
+    1.6,
+    0.27
+   ],
+   [
+    0.03,
+    1.6,
+    0.27
+   ],
+   [
+    0.04,
+    1.6,
+    0.27
+   ],
+   [
+    0.04,
+    1.6,
+    0.27
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 12,
+  "of": 96,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    0.07,
+    1.57,
+    0.43
+   ],
+   [
+    0.09,
+    1.58,
+    0.42
+   ],
+   [
+    0.07,
+    1.57,
+    0.43
+   ],
+   [
+    0.18,
+    1.57,
+    0.37
+   ],
+   [
+    0.2,
+    1.57,
+    0.36
+   ],
+   [
+    0.2,
+    1.57,
+    0.36
+   ],
+   [
+    -0.2,
+    1.57,
+    0.36
+   ],
+   [
+    -0.18,
+    1.58,
+    0.37
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 12,
+  "of": 96,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    0.06,
+    0.88,
+    0.32
+   ],
+   [
+    0.07,
+    0.88,
+    0.31
+   ],
+   [
+    0.06,
+    0.88,
+    0.32
+   ],
+   [
+    0.15,
+    0.87,
+    0.27
+   ],
+   [
+    0.16,
+    0.88,
+    0.26
+   ],
+   [
+    0.16,
+    0.88,
+    0.26
+   ],
+   [
+    -0.16,
+    0.88,
+    0.26
+   ],
+   [
+    -0.15,
+    0.88,
+    0.27
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 6,
+  "of": 48,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    -0.05,
+    1.75,
+    0.2
+   ],
+   [
+    -0.03,
+    1.75,
+    0.21
+   ],
+   [
+    -0.05,
+    1.75,
+    0.2
+   ],
+   [
+    0.03,
+    1.75,
+    0.21
+   ],
+   [
+    0.05,
+    1.75,
+    0.2
+   ],
+   [
+    0.05,
+    1.75,
+    0.2
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 6,
+  "of": 48,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    -0.04,
+    1.67,
+    0.19
+   ],
+   [
+    -0.03,
+    1.67,
+    0.2
+   ],
+   [
+    -0.04,
+    1.67,
+    0.19
+   ],
+   [
+    0.03,
+    1.66,
+    0.2
+   ],
+   [
+    0.04,
+    1.67,
+    0.19
+   ],
+   [
+    0.04,
+    1.67,
+    0.19
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 6,
+  "of": 48,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    -0.04,
+    1.5,
+    0.37
+   ],
+   [
+    -0.03,
+    1.51,
+    0.37
+   ],
+   [
+    -0.04,
+    1.5,
+    0.37
+   ],
+   [
+    0.03,
+    1.5,
+    0.37
+   ],
+   [
+    0.04,
+    1.5,
+    0.37
+   ],
+   [
+    0.04,
+    1.5,
+    0.37
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 6,
+  "of": 48,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    -0.06,
+    1.61,
+    0.2
+   ],
+   [
+    -0.04,
+    1.61,
+    0.2
+   ],
+   [
+    -0.06,
+    1.61,
+    0.2
+   ],
+   [
+    0.04,
+    1.6,
+    0.2
+   ],
+   [
+    0.06,
+    1.61,
+    0.2
+   ],
+   [
+    0.06,
+    1.61,
+    0.2
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 6,
+  "of": 48,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    -49.98,
+    4.06,
+    30.19
+   ],
+   [
+    -49.96,
+    4.06,
+    30.19
+   ],
+   [
+    -49.98,
+    4.06,
+    30.19
+   ],
+   [
+    -49.89,
+    4.05,
+    30.16
+   ],
+   [
+    -49.88,
+    4.06,
+    30.15
+   ],
+   [
+    -49.88,
+    4.06,
+    30.15
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 6,
+  "of": 48,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    -30.31,
+    3.9,
+    45.08
+   ],
+   [
+    -30.3,
+    3.9,
+    45.09
+   ],
+   [
+    -30.31,
+    3.9,
+    45.08
+   ],
+   [
+    -30.28,
+    3.9,
+    45.14
+   ],
+   [
+    -30.28,
+    3.9,
+    45.15
+   ],
+   [
+    -30.28,
+    3.9,
+    45.15
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 12,
+  "of": 96,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    -59.88,
+    3.96,
+    54.65
+   ],
+   [
+    -59.89,
+    3.96,
+    54.64
+   ],
+   [
+    -59.88,
+    3.96,
+    54.65
+   ],
+   [
+    -60.01,
+    3.95,
+    54.64
+   ],
+   [
+    -60.03,
+    3.96,
+    54.64
+   ],
+   [
+    -60.03,
+    3.96,
+    54.64
+   ],
+   [
+    -59.67,
+    3.96,
+    54.85
+   ],
+   [
+    -59.68,
+    3.96,
+    54.83
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 6,
+  "of": 48,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    -29.13,
+    3.95,
+    75.35
+   ],
+   [
+    -29.13,
+    3.96,
+    75.34
+   ],
+   [
+    -29.13,
+    3.95,
+    75.35
+   ],
+   [
+    -29.13,
+    3.95,
+    75.28
+   ],
+   [
+    -29.13,
+    3.95,
+    75.27
+   ],
+   [
+    -29.13,
+    3.95,
+    75.27
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 6,
+  "of": 48,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    -29.25,
+    4.11,
+    76.75
+   ],
+   [
+    -29.24,
+    4.11,
+    76.74
+   ],
+   [
+    -29.25,
+    4.11,
+    76.75
+   ],
+   [
+    -29.24,
+    4.11,
+    76.66
+   ],
+   [
+    -29.25,
+    4.11,
+    76.64
+   ],
+   [
+    -29.25,
+    4.11,
+    76.64
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 6,
+  "of": 48,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    -0.06,
+    1.49,
+    0.21
+   ],
+   [
+    -0.04,
+    1.49,
+    0.21
+   ],
+   [
+    -0.06,
+    1.49,
+    0.21
+   ],
+   [
+    0.04,
+    1.48,
+    0.21
+   ],
+   [
+    0.06,
+    1.49,
+    0.21
+   ],
+   [
+    0.06,
+    1.49,
+    0.21
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 6,
+  "of": 48,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    -0.06,
+    1.67,
+    0.21
+   ],
+   [
+    -0.05,
+    1.67,
+    0.21
+   ],
+   [
+    -0.06,
+    1.67,
+    0.21
+   ],
+   [
+    0.05,
+    1.66,
+    0.21
+   ],
+   [
+    0.06,
+    1.67,
+    0.21
+   ],
+   [
+    0.06,
+    1.67,
+    0.21
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 6,
+  "of": 48,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    -0.04,
+    1.67,
+    0.19
+   ],
+   [
+    -0.03,
+    1.67,
+    0.2
+   ],
+   [
+    -0.04,
+    1.67,
+    0.19
+   ],
+   [
+    0.03,
+    1.66,
+    0.2
+   ],
+   [
+    0.04,
+    1.67,
+    0.19
+   ],
+   [
+    0.04,
+    1.67,
+    0.19
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 12,
+  "of": 96,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    0.07,
+    1.63,
+    0.41
+   ],
+   [
+    0.09,
+    1.64,
+    0.41
+   ],
+   [
+    0.07,
+    1.63,
+    0.41
+   ],
+   [
+    0.19,
+    1.63,
+    0.35
+   ],
+   [
+    0.21,
+    1.63,
+    0.34
+   ],
+   [
+    0.21,
+    1.63,
+    0.34
+   ],
+   [
+    -0.21,
+    1.63,
+    0.34
+   ],
+   [
+    -0.19,
+    1.64,
+    0.35
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 6,
+  "of": 48,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    -0.04,
+    1.75,
+    0.2
+   ],
+   [
+    -0.03,
+    1.75,
+    0.21
+   ],
+   [
+    -0.04,
+    1.75,
+    0.2
+   ],
+   [
+    0.03,
+    1.75,
+    0.21
+   ],
+   [
+    0.04,
+    1.75,
+    0.2
+   ],
+   [
+    0.04,
+    1.75,
+    0.2
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 12,
+  "of": 96,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    -42.2,
+    3.83,
+    63.32
+   ],
+   [
+    -42.18,
+    3.83,
+    63.32
+   ],
+   [
+    -42.2,
+    3.83,
+    63.32
+   ],
+   [
+    -42.09,
+    3.82,
+    63.27
+   ],
+   [
+    -42.08,
+    3.83,
+    63.25
+   ],
+   [
+    -42.08,
+    3.83,
+    63.25
+   ],
+   [
+    -42.44,
+    3.83,
+    63.29
+   ],
+   [
+    -42.42,
+    3.84,
+    63.3
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 6,
+  "of": 48,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    -110.74,
+    3.4,
+    36.56
+   ],
+   [
+    -110.73,
+    3.4,
+    36.56
+   ],
+   [
+    -110.74,
+    3.4,
+    36.56
+   ],
+   [
+    -110.67,
+    3.4,
+    36.56
+   ],
+   [
+    -110.66,
+    3.4,
+    36.56
+   ],
+   [
+    -110.66,
+    3.4,
+    36.56
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 6,
+  "of": 48,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    -104.03,
+    3.98,
+    34.4
+   ],
+   [
+    -104.03,
+    3.98,
+    34.41
+   ],
+   [
+    -104.03,
+    3.98,
+    34.4
+   ],
+   [
+    -104.03,
+    3.97,
+    34.48
+   ],
+   [
+    -104.03,
+    3.98,
+    34.49
+   ],
+   [
+    -104.03,
+    3.98,
+    34.49
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 12,
+  "of": 96,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    -39.61,
+    3.21,
+    46.53
+   ],
+   [
+    -39.61,
+    3.22,
+    46.51
+   ],
+   [
+    -39.61,
+    3.21,
+    46.53
+   ],
+   [
+    -39.66,
+    3.24,
+    46.41
+   ],
+   [
+    -39.67,
+    3.25,
+    46.39
+   ],
+   [
+    -39.67,
+    3.25,
+    46.39
+   ],
+   [
+    -39.67,
+    3.25,
+    46.81
+   ],
+   [
+    -39.65,
+    3.25,
+    46.79
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 6,
+  "of": 48,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    -115.36,
+    3.38,
+    34.13
+   ],
+   [
+    -115.37,
+    3.38,
+    34.13
+   ],
+   [
+    -115.36,
+    3.38,
+    34.13
+   ],
+   [
+    -115.43,
+    3.37,
+    34.13
+   ],
+   [
+    -115.44,
+    3.38,
+    34.13
+   ],
+   [
+    -115.44,
+    3.38,
+    34.13
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 12,
+  "of": 96,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    -36.26,
+    4.13,
+    2.21
+   ],
+   [
+    -36.27,
+    4.13,
+    2.23
+   ],
+   [
+    -36.26,
+    4.13,
+    2.21
+   ],
+   [
+    -36.31,
+    4.13,
+    2.33
+   ],
+   [
+    -36.31,
+    4.15,
+    2.35
+   ],
+   [
+    -36.31,
+    4.15,
+    2.35
+   ],
+   [
+    -36.02,
+    4.15,
+    2.07
+   ],
+   [
+    -36.04,
+    4.14,
+    2.07
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 6,
+  "of": 48,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    -52.31,
+    4.52,
+    37.65
+   ],
+   [
+    -52.31,
+    4.53,
+    37.64
+   ],
+   [
+    -52.31,
+    4.52,
+    37.65
+   ],
+   [
+    -52.31,
+    4.52,
+    37.58
+   ],
+   [
+    -52.31,
+    4.52,
+    37.57
+   ],
+   [
+    -52.31,
+    4.52,
+    37.57
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 6,
+  "of": 48,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    -50.71,
+    4.51,
+    37.56
+   ],
+   [
+    -50.71,
+    4.52,
+    37.57
+   ],
+   [
+    -50.71,
+    4.51,
+    37.56
+   ],
+   [
+    -50.71,
+    4.51,
+    37.63
+   ],
+   [
+    -50.71,
+    4.51,
+    37.64
+   ],
+   [
+    -50.71,
+    4.51,
+    37.64
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 6,
+  "of": 48,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    -39.41,
+    3.44,
+    9.55
+   ],
+   [
+    -39.42,
+    3.43,
+    9.54
+   ],
+   [
+    -39.41,
+    3.44,
+    9.55
+   ],
+   [
+    -39.5,
+    3.43,
+    9.52
+   ],
+   [
+    -39.51,
+    3.44,
+    9.52
+   ],
+   [
+    -39.51,
+    3.44,
+    9.52
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 6,
+  "of": 48,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    -38.84,
+    3.84,
+    -9.25
+   ],
+   [
+    -38.83,
+    3.84,
+    -9.25
+   ],
+   [
+    -38.84,
+    3.84,
+    -9.25
+   ],
+   [
+    -38.77,
+    3.84,
+    -9.25
+   ],
+   [
+    -38.76,
+    3.84,
+    -9.25
+   ],
+   [
+    -38.76,
+    3.84,
+    -9.25
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 12,
+  "of": 96,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    -41.95,
+    3.53,
+    -5.46
+   ],
+   [
+    -41.94,
+    3.53,
+    -5.46
+   ],
+   [
+    -41.95,
+    3.53,
+    -5.46
+   ],
+   [
+    -41.87,
+    3.53,
+    -5.5
+   ],
+   [
+    -41.85,
+    3.54,
+    -5.51
+   ],
+   [
+    -41.85,
+    3.54,
+    -5.51
+   ],
+   [
+    -42.17,
+    3.54,
+    -5.53
+   ],
+   [
+    -42.16,
+    3.54,
+    -5.51
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 12,
+  "of": 96,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    -114.37,
+    3.44,
+    38.87
+   ],
+   [
+    -114.37,
+    3.45,
+    38.89
+   ],
+   [
+    -114.37,
+    3.44,
+    38.87
+   ],
+   [
+    -114.31,
+    3.43,
+    38.99
+   ],
+   [
+    -114.3,
+    3.44,
+    39.01
+   ],
+   [
+    -114.3,
+    3.44,
+    39.01
+   ],
+   [
+    -114.3,
+    3.44,
+    38.59
+   ],
+   [
+    -114.31,
+    3.45,
+    38.61
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 6,
+  "of": 48,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    -86.33,
+    3.88,
+    42.79
+   ],
+   [
+    -86.34,
+    3.88,
+    42.78
+   ],
+   [
+    -86.33,
+    3.88,
+    42.79
+   ],
+   [
+    -86.41,
+    3.87,
+    42.72
+   ],
+   [
+    -86.42,
+    3.88,
+    42.71
+   ],
+   [
+    -86.42,
+    3.88,
+    42.71
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 6,
+  "of": 48,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    -34.03,
+    4.5,
+    1.43
+   ],
+   [
+    -34.04,
+    4.5,
+    1.45
+   ],
+   [
+    -34.03,
+    4.5,
+    1.43
+   ],
+   [
+    -34.04,
+    4.5,
+    1.53
+   ],
+   [
+    -34.03,
+    4.5,
+    1.54
+   ],
+   [
+    -34.03,
+    4.5,
+    1.54
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 6,
+  "of": 48,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    -0.06,
+    1.61,
+    0.2
+   ],
+   [
+    -0.04,
+    1.61,
+    0.2
+   ],
+   [
+    -0.06,
+    1.61,
+    0.2
+   ],
+   [
+    0.04,
+    1.6,
+    0.2
+   ],
+   [
+    0.06,
+    1.61,
+    0.2
+   ],
+   [
+    0.06,
+    1.61,
+    0.2
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 6,
+  "of": 48,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    -0.06,
+    1.49,
+    0.21
+   ],
+   [
+    -0.04,
+    1.49,
+    0.21
+   ],
+   [
+    -0.06,
+    1.49,
+    0.21
+   ],
+   [
+    0.04,
+    1.48,
+    0.21
+   ],
+   [
+    0.06,
+    1.49,
+    0.21
+   ],
+   [
+    0.06,
+    1.49,
+    0.21
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 6,
+  "of": 48,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    -0.04,
+    1.67,
+    0.19
+   ],
+   [
+    -0.03,
+    1.67,
+    0.2
+   ],
+   [
+    -0.04,
+    1.67,
+    0.19
+   ],
+   [
+    0.03,
+    1.66,
+    0.2
+   ],
+   [
+    0.04,
+    1.67,
+    0.19
+   ],
+   [
+    0.04,
+    1.67,
+    0.19
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 6,
+  "of": 48,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    -0.03,
+    1.08,
+    0.15
+   ],
+   [
+    -0.03,
+    1.08,
+    0.16
+   ],
+   [
+    -0.03,
+    1.08,
+    0.15
+   ],
+   [
+    0.03,
+    1.08,
+    0.16
+   ],
+   [
+    0.03,
+    1.08,
+    0.15
+   ],
+   [
+    0.03,
+    1.08,
+    0.15
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 6,
+  "of": 48,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    -0.05,
+    1.16,
+    0.16
+   ],
+   [
+    -0.03,
+    1.16,
+    0.17
+   ],
+   [
+    -0.05,
+    1.16,
+    0.16
+   ],
+   [
+    0.03,
+    1.15,
+    0.17
+   ],
+   [
+    0.05,
+    1.16,
+    0.16
+   ],
+   [
+    0.05,
+    1.16,
+    0.16
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 6,
+  "of": 48,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    -0.05,
+    1.75,
+    0.2
+   ],
+   [
+    -0.03,
+    1.75,
+    0.21
+   ],
+   [
+    -0.05,
+    1.75,
+    0.2
+   ],
+   [
+    0.03,
+    1.75,
+    0.21
+   ],
+   [
+    0.05,
+    1.75,
+    0.2
+   ],
+   [
+    0.05,
+    1.75,
+    0.2
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 6,
+  "of": 48,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    -0.05,
+    1.74,
+    0.19
+   ],
+   [
+    -0.04,
+    1.74,
+    0.2
+   ],
+   [
+    -0.05,
+    1.74,
+    0.19
+   ],
+   [
+    0.04,
+    1.73,
+    0.2
+   ],
+   [
+    0.05,
+    1.74,
+    0.19
+   ],
+   [
+    0.05,
+    1.74,
+    0.19
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 6,
+  "of": 48,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    -0.05,
+    1.75,
+    0.2
+   ],
+   [
+    -0.04,
+    1.75,
+    0.21
+   ],
+   [
+    -0.05,
+    1.75,
+    0.2
+   ],
+   [
+    0.04,
+    1.75,
+    0.21
+   ],
+   [
+    0.05,
+    1.75,
+    0.2
+   ],
+   [
+    0.05,
+    1.75,
+    0.2
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 6,
+  "of": 48,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    -0.04,
+    1.6,
+    0.27
+   ],
+   [
+    -0.03,
+    1.61,
+    0.27
+   ],
+   [
+    -0.04,
+    1.6,
+    0.27
+   ],
+   [
+    0.03,
+    1.6,
+    0.27
+   ],
+   [
+    0.04,
+    1.6,
+    0.27
+   ],
+   [
+    0.04,
+    1.6,
+    0.27
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 12,
+  "of": 96,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    0.07,
+    1.64,
+    0.44
+   ],
+   [
+    0.09,
+    1.65,
+    0.44
+   ],
+   [
+    0.07,
+    1.64,
+    0.44
+   ],
+   [
+    0.19,
+    1.63,
+    0.39
+   ],
+   [
+    0.21,
+    1.64,
+    0.37
+   ],
+   [
+    0.21,
+    1.64,
+    0.37
+   ],
+   [
+    -0.21,
+    1.64,
+    0.37
+   ],
+   [
+    -0.19,
+    1.65,
+    0.39
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 6,
+  "of": 48,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    -0.04,
+    1.74,
+    0.19
+   ],
+   [
+    -0.03,
+    1.74,
+    0.2
+   ],
+   [
+    -0.04,
+    1.74,
+    0.19
+   ],
+   [
+    0.03,
+    1.74,
+    0.2
+   ],
+   [
+    0.04,
+    1.74,
+    0.19
+   ],
+   [
+    0.04,
+    1.74,
+    0.19
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 6,
+  "of": 48,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    -0.05,
+    1.75,
+    0.2
+   ],
+   [
+    -0.04,
+    1.75,
+    0.21
+   ],
+   [
+    -0.05,
+    1.75,
+    0.2
+   ],
+   [
+    0.04,
+    1.75,
+    0.21
+   ],
+   [
+    0.05,
+    1.75,
+    0.2
+   ],
+   [
+    0.05,
+    1.75,
+    0.2
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 6,
+  "of": 48,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    -0.04,
+    1.74,
+    0.19
+   ],
+   [
+    -0.03,
+    1.74,
+    0.2
+   ],
+   [
+    -0.04,
+    1.74,
+    0.19
+   ],
+   [
+    0.03,
+    1.74,
+    0.2
+   ],
+   [
+    0.04,
+    1.74,
+    0.19
+   ],
+   [
+    0.04,
+    1.74,
+    0.19
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 6,
+  "of": 48,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    -0.05,
+    1.75,
+    0.2
+   ],
+   [
+    -0.03,
+    1.75,
+    0.21
+   ],
+   [
+    -0.05,
+    1.75,
+    0.2
+   ],
+   [
+    0.03,
+    1.75,
+    0.21
+   ],
+   [
+    0.05,
+    1.75,
+    0.2
+   ],
+   [
+    0.05,
+    1.75,
+    0.2
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 6,
+  "of": 48,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    -0.05,
+    1.97,
+    0.33
+   ],
+   [
+    -0.04,
+    1.97,
+    0.33
+   ],
+   [
+    -0.05,
+    1.97,
+    0.33
+   ],
+   [
+    0.04,
+    1.97,
+    0.33
+   ],
+   [
+    0.05,
+    1.97,
+    0.33
+   ],
+   [
+    0.05,
+    1.97,
+    0.33
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 6,
+  "of": 48,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    -0.03,
+    1.08,
+    0.15
+   ],
+   [
+    -0.03,
+    1.08,
+    0.16
+   ],
+   [
+    -0.03,
+    1.08,
+    0.15
+   ],
+   [
+    0.03,
+    1.08,
+    0.16
+   ],
+   [
+    0.03,
+    1.08,
+    0.15
+   ],
+   [
+    0.03,
+    1.08,
+    0.15
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 6,
+  "of": 48,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    -0.05,
+    1.16,
+    0.16
+   ],
+   [
+    -0.03,
+    1.16,
+    0.17
+   ],
+   [
+    -0.05,
+    1.16,
+    0.16
+   ],
+   [
+    0.03,
+    1.15,
+    0.17
+   ],
+   [
+    0.05,
+    1.16,
+    0.16
+   ],
+   [
+    0.05,
+    1.16,
+    0.16
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 6,
+  "of": 48,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    -0.04,
+    1.12,
+    0.16
+   ],
+   [
+    -0.03,
+    1.12,
+    0.16
+   ],
+   [
+    -0.04,
+    1.12,
+    0.16
+   ],
+   [
+    0.03,
+    1.12,
+    0.16
+   ],
+   [
+    0.04,
+    1.12,
+    0.16
+   ],
+   [
+    0.04,
+    1.12,
+    0.16
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 6,
+  "of": 48,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    -0.04,
+    1.12,
+    0.15
+   ],
+   [
+    -0.03,
+    1.12,
+    0.16
+   ],
+   [
+    -0.04,
+    1.12,
+    0.15
+   ],
+   [
+    0.03,
+    1.12,
+    0.16
+   ],
+   [
+    0.04,
+    1.12,
+    0.15
+   ],
+   [
+    0.04,
+    1.12,
+    0.15
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 6,
+  "of": 48,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    -0.05,
+    1.75,
+    0.2
+   ],
+   [
+    -0.03,
+    1.75,
+    0.21
+   ],
+   [
+    -0.05,
+    1.75,
+    0.2
+   ],
+   [
+    0.03,
+    1.75,
+    0.21
+   ],
+   [
+    0.05,
+    1.75,
+    0.2
+   ],
+   [
+    0.05,
+    1.75,
+    0.2
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 6,
+  "of": 48,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    -0.04,
+    1.67,
+    0.19
+   ],
+   [
+    -0.03,
+    1.67,
+    0.2
+   ],
+   [
+    -0.04,
+    1.67,
+    0.19
+   ],
+   [
+    0.03,
+    1.66,
+    0.2
+   ],
+   [
+    0.04,
+    1.67,
+    0.19
+   ],
+   [
+    0.04,
+    1.67,
+    0.19
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 6,
+  "of": 48,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    -0.04,
+    1.5,
+    0.37
+   ],
+   [
+    -0.03,
+    1.51,
+    0.37
+   ],
+   [
+    -0.04,
+    1.5,
+    0.37
+   ],
+   [
+    0.03,
+    1.5,
+    0.37
+   ],
+   [
+    0.04,
+    1.5,
+    0.37
+   ],
+   [
+    0.04,
+    1.5,
+    0.37
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 6,
+  "of": 48,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    -0.05,
+    1.75,
+    0.2
+   ],
+   [
+    -0.04,
+    1.75,
+    0.21
+   ],
+   [
+    -0.05,
+    1.75,
+    0.2
+   ],
+   [
+    0.04,
+    1.75,
+    0.21
+   ],
+   [
+    0.05,
+    1.75,
+    0.2
+   ],
+   [
+    0.05,
+    1.75,
+    0.2
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 6,
+  "of": 48,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    -0.04,
+    1.12,
+    0.15
+   ],
+   [
+    -0.03,
+    1.12,
+    0.16
+   ],
+   [
+    -0.04,
+    1.12,
+    0.15
+   ],
+   [
+    0.03,
+    1.12,
+    0.16
+   ],
+   [
+    0.04,
+    1.12,
+    0.15
+   ],
+   [
+    0.04,
+    1.12,
+    0.15
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 12,
+  "of": 96,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    0.06,
+    0.88,
+    0.32
+   ],
+   [
+    0.07,
+    0.88,
+    0.31
+   ],
+   [
+    0.06,
+    0.88,
+    0.32
+   ],
+   [
+    0.15,
+    0.87,
+    0.27
+   ],
+   [
+    0.16,
+    0.88,
+    0.26
+   ],
+   [
+    0.16,
+    0.88,
+    0.26
+   ],
+   [
+    -0.16,
+    0.88,
+    0.26
+   ],
+   [
+    -0.15,
+    0.88,
+    0.27
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 6,
+  "of": 48,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    -0.04,
+    1.6,
+    0.27
+   ],
+   [
+    -0.03,
+    1.61,
+    0.27
+   ],
+   [
+    -0.04,
+    1.6,
+    0.27
+   ],
+   [
+    0.03,
+    1.6,
+    0.27
+   ],
+   [
+    0.04,
+    1.6,
+    0.27
+   ],
+   [
+    0.04,
+    1.6,
+    0.27
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 12,
+  "of": 96,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    0.07,
+    1.64,
+    0.44
+   ],
+   [
+    0.09,
+    1.65,
+    0.44
+   ],
+   [
+    0.07,
+    1.64,
+    0.44
+   ],
+   [
+    0.19,
+    1.63,
+    0.39
+   ],
+   [
+    0.21,
+    1.64,
+    0.37
+   ],
+   [
+    0.21,
+    1.64,
+    0.37
+   ],
+   [
+    -0.21,
+    1.64,
+    0.37
+   ],
+   [
+    -0.19,
+    1.65,
+    0.39
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 6,
+  "of": 48,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    -0.06,
+    1.61,
+    0.2
+   ],
+   [
+    -0.04,
+    1.61,
+    0.2
+   ],
+   [
+    -0.06,
+    1.61,
+    0.2
+   ],
+   [
+    0.04,
+    1.6,
+    0.2
+   ],
+   [
+    0.06,
+    1.61,
+    0.2
+   ],
+   [
+    0.06,
+    1.61,
+    0.2
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 6,
+  "of": 48,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    -0.06,
+    1.59,
+    0.21
+   ],
+   [
+    -0.05,
+    1.6,
+    0.22
+   ],
+   [
+    -0.06,
+    1.59,
+    0.21
+   ],
+   [
+    0.05,
+    1.59,
+    0.22
+   ],
+   [
+    0.06,
+    1.59,
+    0.21
+   ],
+   [
+    0.06,
+    1.59,
+    0.21
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 6,
+  "of": 48,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    -0.06,
+    1.49,
+    0.21
+   ],
+   [
+    -0.04,
+    1.49,
+    0.21
+   ],
+   [
+    -0.06,
+    1.49,
+    0.21
+   ],
+   [
+    0.04,
+    1.48,
+    0.21
+   ],
+   [
+    0.06,
+    1.49,
+    0.21
+   ],
+   [
+    0.06,
+    1.49,
+    0.21
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 6,
+  "of": 48,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    -0.06,
+    1.64,
+    0.2
+   ],
+   [
+    -0.05,
+    1.64,
+    0.2
+   ],
+   [
+    -0.06,
+    1.64,
+    0.2
+   ],
+   [
+    0.05,
+    1.63,
+    0.2
+   ],
+   [
+    0.06,
+    1.64,
+    0.2
+   ],
+   [
+    0.06,
+    1.64,
+    0.2
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 6,
+  "of": 48,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    -0.04,
+    1.67,
+    0.19
+   ],
+   [
+    -0.03,
+    1.67,
+    0.2
+   ],
+   [
+    -0.04,
+    1.67,
+    0.19
+   ],
+   [
+    0.03,
+    1.66,
+    0.2
+   ],
+   [
+    0.04,
+    1.67,
+    0.19
+   ],
+   [
+    0.04,
+    1.67,
+    0.19
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 6,
+  "of": 48,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    -0.05,
+    1.75,
+    0.2
+   ],
+   [
+    -0.03,
+    1.75,
+    0.21
+   ],
+   [
+    -0.05,
+    1.75,
+    0.2
+   ],
+   [
+    0.03,
+    1.75,
+    0.21
+   ],
+   [
+    0.05,
+    1.75,
+    0.2
+   ],
+   [
+    0.05,
+    1.75,
+    0.2
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 12,
+  "of": 96,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    0.07,
+    1.67,
+    0.45
+   ],
+   [
+    0.09,
+    1.67,
+    0.45
+   ],
+   [
+    0.07,
+    1.67,
+    0.45
+   ],
+   [
+    0.19,
+    1.66,
+    0.39
+   ],
+   [
+    0.21,
+    1.67,
+    0.38
+   ],
+   [
+    0.21,
+    1.67,
+    0.38
+   ],
+   [
+    -0.21,
+    1.67,
+    0.38
+   ],
+   [
+    -0.19,
+    1.67,
+    0.39
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 6,
+  "of": 48,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    -0.04,
+    1.67,
+    0.19
+   ],
+   [
+    -0.03,
+    1.67,
+    0.2
+   ],
+   [
+    -0.04,
+    1.67,
+    0.19
+   ],
+   [
+    0.03,
+    1.66,
+    0.2
+   ],
+   [
+    0.04,
+    1.67,
+    0.19
+   ],
+   [
+    0.04,
+    1.67,
+    0.19
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 6,
+  "of": 48,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    -0.04,
+    1.6,
+    0.27
+   ],
+   [
+    -0.03,
+    1.61,
+    0.27
+   ],
+   [
+    -0.04,
+    1.6,
+    0.27
+   ],
+   [
+    0.03,
+    1.6,
+    0.27
+   ],
+   [
+    0.04,
+    1.6,
+    0.27
+   ],
+   [
+    0.04,
+    1.6,
+    0.27
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 6,
+  "of": 48,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    -0.04,
+    1.75,
+    0.2
+   ],
+   [
+    -0.03,
+    1.75,
+    0.21
+   ],
+   [
+    -0.04,
+    1.75,
+    0.2
+   ],
+   [
+    0.03,
+    1.75,
+    0.21
+   ],
+   [
+    0.04,
+    1.75,
+    0.2
+   ],
+   [
+    0.04,
+    1.75,
+    0.2
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 6,
+  "of": 48,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    -0.04,
+    1.5,
+    0.37
+   ],
+   [
+    -0.03,
+    1.51,
+    0.37
+   ],
+   [
+    -0.04,
+    1.5,
+    0.37
+   ],
+   [
+    0.03,
+    1.5,
+    0.37
+   ],
+   [
+    0.04,
+    1.5,
+    0.37
+   ],
+   [
+    0.04,
+    1.5,
+    0.37
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 12,
+  "of": 96,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    0.07,
+    1.63,
+    0.41
+   ],
+   [
+    0.09,
+    1.64,
+    0.41
+   ],
+   [
+    0.07,
+    1.63,
+    0.41
+   ],
+   [
+    0.19,
+    1.63,
+    0.35
+   ],
+   [
+    0.21,
+    1.63,
+    0.34
+   ],
+   [
+    0.21,
+    1.63,
+    0.34
+   ],
+   [
+    -0.21,
+    1.63,
+    0.34
+   ],
+   [
+    -0.19,
+    1.64,
+    0.35
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 6,
+  "of": 48,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    -0.04,
+    1.67,
+    0.19
+   ],
+   [
+    -0.03,
+    1.67,
+    0.2
+   ],
+   [
+    -0.04,
+    1.67,
+    0.19
+   ],
+   [
+    0.03,
+    1.66,
+    0.2
+   ],
+   [
+    0.04,
+    1.67,
+    0.19
+   ],
+   [
+    0.04,
+    1.67,
+    0.19
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 12,
+  "of": 96,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    0.07,
+    1.57,
+    0.43
+   ],
+   [
+    0.09,
+    1.58,
+    0.42
+   ],
+   [
+    0.07,
+    1.57,
+    0.43
+   ],
+   [
+    0.18,
+    1.57,
+    0.37
+   ],
+   [
+    0.2,
+    1.57,
+    0.36
+   ],
+   [
+    0.2,
+    1.57,
+    0.36
+   ],
+   [
+    -0.2,
+    1.57,
+    0.36
+   ],
+   [
+    -0.18,
+    1.58,
+    0.37
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 6,
+  "of": 48,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    -0.04,
+    1.67,
+    0.29
+   ],
+   [
+    -0.03,
+    1.67,
+    0.3
+   ],
+   [
+    -0.04,
+    1.67,
+    0.29
+   ],
+   [
+    0.03,
+    1.66,
+    0.3
+   ],
+   [
+    0.04,
+    1.67,
+    0.29
+   ],
+   [
+    0.04,
+    1.67,
+    0.29
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 12,
+  "of": 96,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    0.07,
+    1.61,
+    0.41
+   ],
+   [
+    0.09,
+    1.61,
+    0.41
+   ],
+   [
+    0.07,
+    1.61,
+    0.41
+   ],
+   [
+    0.19,
+    1.6,
+    0.36
+   ],
+   [
+    0.2,
+    1.61,
+    0.34
+   ],
+   [
+    0.2,
+    1.61,
+    0.34
+   ],
+   [
+    -0.2,
+    1.61,
+    0.34
+   ],
+   [
+    -0.19,
+    1.61,
+    0.36
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 6,
+  "of": 48,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    -0.04,
+    1.6,
+    0.27
+   ],
+   [
+    -0.03,
+    1.61,
+    0.27
+   ],
+   [
+    -0.04,
+    1.6,
+    0.27
+   ],
+   [
+    0.03,
+    1.6,
+    0.27
+   ],
+   [
+    0.04,
+    1.6,
+    0.27
+   ],
+   [
+    0.04,
+    1.6,
+    0.27
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 6,
+  "of": 48,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    -0.04,
+    1.6,
+    0.27
+   ],
+   [
+    -0.03,
+    1.61,
+    0.27
+   ],
+   [
+    -0.04,
+    1.6,
+    0.27
+   ],
+   [
+    0.03,
+    1.6,
+    0.27
+   ],
+   [
+    0.04,
+    1.6,
+    0.27
+   ],
+   [
+    0.04,
+    1.6,
+    0.27
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 6,
+  "of": 48,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    -0.05,
+    1.75,
+    0.2
+   ],
+   [
+    -0.04,
+    1.75,
+    0.21
+   ],
+   [
+    -0.05,
+    1.75,
+    0.2
+   ],
+   [
+    0.04,
+    1.75,
+    0.21
+   ],
+   [
+    0.05,
+    1.75,
+    0.2
+   ],
+   [
+    0.05,
+    1.75,
+    0.2
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 6,
+  "of": 48,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    -0.05,
+    1.71,
+    0.18
+   ],
+   [
+    -0.03,
+    1.72,
+    0.19
+   ],
+   [
+    -0.05,
+    1.71,
+    0.18
+   ],
+   [
+    0.03,
+    1.71,
+    0.19
+   ],
+   [
+    0.05,
+    1.71,
+    0.18
+   ],
+   [
+    0.05,
+    1.71,
+    0.18
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 6,
+  "of": 48,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    -0.04,
+    1.67,
+    0.19
+   ],
+   [
+    -0.03,
+    1.67,
+    0.2
+   ],
+   [
+    -0.04,
+    1.67,
+    0.19
+   ],
+   [
+    0.03,
+    1.66,
+    0.2
+   ],
+   [
+    0.04,
+    1.67,
+    0.19
+   ],
+   [
+    0.04,
+    1.67,
+    0.19
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 6,
+  "of": 48,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    -0.04,
+    1.6,
+    0.27
+   ],
+   [
+    -0.03,
+    1.61,
+    0.27
+   ],
+   [
+    -0.04,
+    1.6,
+    0.27
+   ],
+   [
+    0.03,
+    1.6,
+    0.27
+   ],
+   [
+    0.04,
+    1.6,
+    0.27
+   ],
+   [
+    0.04,
+    1.6,
+    0.27
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 6,
+  "of": 48,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    -0.04,
+    1.75,
+    0.2
+   ],
+   [
+    -0.03,
+    1.75,
+    0.21
+   ],
+   [
+    -0.04,
+    1.75,
+    0.2
+   ],
+   [
+    0.03,
+    1.75,
+    0.21
+   ],
+   [
+    0.04,
+    1.75,
+    0.2
+   ],
+   [
+    0.04,
+    1.75,
+    0.2
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 6,
+  "of": 48,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    -0.04,
+    1.6,
+    0.27
+   ],
+   [
+    -0.03,
+    1.61,
+    0.27
+   ],
+   [
+    -0.04,
+    1.6,
+    0.27
+   ],
+   [
+    0.03,
+    1.6,
+    0.27
+   ],
+   [
+    0.04,
+    1.6,
+    0.27
+   ],
+   [
+    0.04,
+    1.6,
+    0.27
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 6,
+  "of": 48,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    -0.04,
+    1.67,
+    0.29
+   ],
+   [
+    -0.03,
+    1.67,
+    0.3
+   ],
+   [
+    -0.04,
+    1.67,
+    0.29
+   ],
+   [
+    0.03,
+    1.66,
+    0.3
+   ],
+   [
+    0.04,
+    1.67,
+    0.29
+   ],
+   [
+    0.04,
+    1.67,
+    0.29
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 6,
+  "of": 48,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    -0.05,
+    1.75,
+    0.2
+   ],
+   [
+    -0.04,
+    1.75,
+    0.21
+   ],
+   [
+    -0.05,
+    1.75,
+    0.2
+   ],
+   [
+    0.04,
+    1.75,
+    0.21
+   ],
+   [
+    0.05,
+    1.75,
+    0.2
+   ],
+   [
+    0.05,
+    1.75,
+    0.2
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 12,
+  "of": 96,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    0.07,
+    1.61,
+    0.41
+   ],
+   [
+    0.09,
+    1.61,
+    0.41
+   ],
+   [
+    0.07,
+    1.61,
+    0.41
+   ],
+   [
+    0.19,
+    1.6,
+    0.36
+   ],
+   [
+    0.2,
+    1.61,
+    0.34
+   ],
+   [
+    0.2,
+    1.61,
+    0.34
+   ],
+   [
+    -0.2,
+    1.61,
+    0.34
+   ],
+   [
+    -0.19,
+    1.61,
+    0.36
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 6,
+  "of": 48,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    -0.04,
+    1.67,
+    0.19
+   ],
+   [
+    -0.03,
+    1.67,
+    0.2
+   ],
+   [
+    -0.04,
+    1.67,
+    0.19
+   ],
+   [
+    0.03,
+    1.66,
+    0.2
+   ],
+   [
+    0.04,
+    1.67,
+    0.19
+   ],
+   [
+    0.04,
+    1.67,
+    0.19
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 12,
+  "of": 96,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    0.07,
+    1.64,
+    0.44
+   ],
+   [
+    0.09,
+    1.65,
+    0.44
+   ],
+   [
+    0.07,
+    1.64,
+    0.44
+   ],
+   [
+    0.19,
+    1.63,
+    0.39
+   ],
+   [
+    0.21,
+    1.64,
+    0.37
+   ],
+   [
+    0.21,
+    1.64,
+    0.37
+   ],
+   [
+    -0.21,
+    1.64,
+    0.37
+   ],
+   [
+    -0.19,
+    1.65,
+    0.39
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 6,
+  "of": 48,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    -0.06,
+    1.55,
+    0.19
+   ],
+   [
+    -0.04,
+    1.55,
+    0.19
+   ],
+   [
+    -0.06,
+    1.55,
+    0.19
+   ],
+   [
+    0.04,
+    1.54,
+    0.19
+   ],
+   [
+    0.06,
+    1.55,
+    0.19
+   ],
+   [
+    0.06,
+    1.55,
+    0.19
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 6,
+  "of": 48,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    -0.06,
+    1.43,
+    0.19
+   ],
+   [
+    -0.04,
+    1.43,
+    0.19
+   ],
+   [
+    -0.06,
+    1.43,
+    0.19
+   ],
+   [
+    0.04,
+    1.43,
+    0.19
+   ],
+   [
+    0.06,
+    1.43,
+    0.19
+   ],
+   [
+    0.06,
+    1.43,
+    0.19
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 6,
+  "of": 48,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    -0.06,
+    1.67,
+    0.21
+   ],
+   [
+    -0.05,
+    1.67,
+    0.21
+   ],
+   [
+    -0.06,
+    1.67,
+    0.21
+   ],
+   [
+    0.05,
+    1.66,
+    0.21
+   ],
+   [
+    0.06,
+    1.67,
+    0.21
+   ],
+   [
+    0.06,
+    1.67,
+    0.21
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 6,
+  "of": 48,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    -0.06,
+    1.43,
+    0.19
+   ],
+   [
+    -0.04,
+    1.43,
+    0.19
+   ],
+   [
+    -0.06,
+    1.43,
+    0.19
+   ],
+   [
+    0.04,
+    1.43,
+    0.19
+   ],
+   [
+    0.06,
+    1.43,
+    0.19
+   ],
+   [
+    0.06,
+    1.43,
+    0.19
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 6,
+  "of": 48,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    -0.06,
+    1.59,
+    0.21
+   ],
+   [
+    -0.05,
+    1.6,
+    0.22
+   ],
+   [
+    -0.06,
+    1.59,
+    0.21
+   ],
+   [
+    0.05,
+    1.59,
+    0.22
+   ],
+   [
+    0.06,
+    1.59,
+    0.21
+   ],
+   [
+    0.06,
+    1.59,
+    0.21
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 6,
+  "of": 48,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    -0.06,
+    1.59,
+    0.21
+   ],
+   [
+    -0.05,
+    1.6,
+    0.22
+   ],
+   [
+    -0.06,
+    1.59,
+    0.21
+   ],
+   [
+    0.05,
+    1.59,
+    0.22
+   ],
+   [
+    0.06,
+    1.59,
+    0.21
+   ],
+   [
+    0.06,
+    1.59,
+    0.21
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 6,
+  "of": 48,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    -0.03,
+    1.08,
+    0.15
+   ],
+   [
+    -0.03,
+    1.08,
+    0.16
+   ],
+   [
+    -0.03,
+    1.08,
+    0.15
+   ],
+   [
+    0.03,
+    1.08,
+    0.16
+   ],
+   [
+    0.03,
+    1.08,
+    0.15
+   ],
+   [
+    0.03,
+    1.08,
+    0.15
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 6,
+  "of": 48,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    -0.05,
+    1.16,
+    0.16
+   ],
+   [
+    -0.03,
+    1.16,
+    0.17
+   ],
+   [
+    -0.05,
+    1.16,
+    0.16
+   ],
+   [
+    0.03,
+    1.15,
+    0.17
+   ],
+   [
+    0.05,
+    1.16,
+    0.16
+   ],
+   [
+    0.05,
+    1.16,
+    0.16
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 6,
+  "of": 48,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    -0.04,
+    1.12,
+    0.15
+   ],
+   [
+    -0.03,
+    1.12,
+    0.16
+   ],
+   [
+    -0.04,
+    1.12,
+    0.15
+   ],
+   [
+    0.03,
+    1.12,
+    0.16
+   ],
+   [
+    0.04,
+    1.12,
+    0.15
+   ],
+   [
+    0.04,
+    1.12,
+    0.15
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 6,
+  "of": 48,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    -0.05,
+    1.67,
+    0.19
+   ],
+   [
+    -0.04,
+    1.67,
+    0.19
+   ],
+   [
+    -0.05,
+    1.67,
+    0.19
+   ],
+   [
+    0.04,
+    1.66,
+    0.19
+   ],
+   [
+    0.05,
+    1.67,
+    0.19
+   ],
+   [
+    0.05,
+    1.67,
+    0.19
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 6,
+  "of": 48,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    -0.06,
+    1.49,
+    0.21
+   ],
+   [
+    -0.04,
+    1.49,
+    0.21
+   ],
+   [
+    -0.06,
+    1.49,
+    0.21
+   ],
+   [
+    0.04,
+    1.48,
+    0.21
+   ],
+   [
+    0.06,
+    1.49,
+    0.21
+   ],
+   [
+    0.06,
+    1.49,
+    0.21
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 6,
+  "of": 48,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    -0.06,
+    1.64,
+    0.2
+   ],
+   [
+    -0.05,
+    1.64,
+    0.2
+   ],
+   [
+    -0.06,
+    1.64,
+    0.2
+   ],
+   [
+    0.05,
+    1.63,
+    0.2
+   ],
+   [
+    0.06,
+    1.64,
+    0.2
+   ],
+   [
+    0.06,
+    1.64,
+    0.2
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 6,
+  "of": 48,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    -0.04,
+    1.6,
+    0.27
+   ],
+   [
+    -0.03,
+    1.61,
+    0.27
+   ],
+   [
+    -0.04,
+    1.6,
+    0.27
+   ],
+   [
+    0.03,
+    1.6,
+    0.27
+   ],
+   [
+    0.04,
+    1.6,
+    0.27
+   ],
+   [
+    0.04,
+    1.6,
+    0.27
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 6,
+  "of": 48,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    -0.06,
+    1.38,
+    0.25
+   ],
+   [
+    -0.04,
+    1.39,
+    0.25
+   ],
+   [
+    -0.06,
+    1.38,
+    0.25
+   ],
+   [
+    0.04,
+    1.38,
+    0.25
+   ],
+   [
+    0.06,
+    1.38,
+    0.25
+   ],
+   [
+    0.06,
+    1.38,
+    0.25
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 6,
+  "of": 48,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    -0.06,
+    1.59,
+    0.21
+   ],
+   [
+    -0.05,
+    1.6,
+    0.22
+   ],
+   [
+    -0.06,
+    1.59,
+    0.21
+   ],
+   [
+    0.05,
+    1.59,
+    0.22
+   ],
+   [
+    0.06,
+    1.59,
+    0.21
+   ],
+   [
+    0.06,
+    1.59,
+    0.21
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 6,
+  "of": 48,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    -0.06,
+    1.5,
+    0.22
+   ],
+   [
+    -0.05,
+    1.51,
+    0.22
+   ],
+   [
+    -0.06,
+    1.5,
+    0.22
+   ],
+   [
+    0.05,
+    1.5,
+    0.22
+   ],
+   [
+    0.06,
+    1.5,
+    0.22
+   ],
+   [
+    0.06,
+    1.5,
+    0.22
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 6,
+  "of": 48,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    -0.06,
+    1.67,
+    0.21
+   ],
+   [
+    -0.05,
+    1.67,
+    0.21
+   ],
+   [
+    -0.06,
+    1.67,
+    0.21
+   ],
+   [
+    0.05,
+    1.66,
+    0.21
+   ],
+   [
+    0.06,
+    1.67,
+    0.21
+   ],
+   [
+    0.06,
+    1.67,
+    0.21
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 6,
+  "of": 48,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    -0.06,
+    1.49,
+    0.21
+   ],
+   [
+    -0.04,
+    1.49,
+    0.21
+   ],
+   [
+    -0.06,
+    1.49,
+    0.21
+   ],
+   [
+    0.04,
+    1.48,
+    0.21
+   ],
+   [
+    0.06,
+    1.49,
+    0.21
+   ],
+   [
+    0.06,
+    1.49,
+    0.21
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 12,
+  "of": 96,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    0.04,
+    1.48,
+    0.3
+   ],
+   [
+    0.05,
+    1.48,
+    0.3
+   ],
+   [
+    0.04,
+    1.48,
+    0.3
+   ],
+   [
+    0.13,
+    1.47,
+    0.24
+   ],
+   [
+    0.14,
+    1.48,
+    0.22
+   ],
+   [
+    0.14,
+    1.48,
+    0.22
+   ],
+   [
+    -0.14,
+    1.48,
+    0.22
+   ],
+   [
+    -0.13,
+    1.48,
+    0.24
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 12,
+  "of": 96,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    7.23,
+    3.84,
+    35.87
+   ],
+   [
+    7.21,
+    3.85,
+    35.88
+   ],
+   [
+    7.23,
+    3.84,
+    35.87
+   ],
+   [
+    7.11,
+    3.85,
+    35.93
+   ],
+   [
+    7.09,
+    3.86,
+    35.94
+   ],
+   [
+    7.09,
+    3.86,
+    35.94
+   ],
+   [
+    7.51,
+    3.86,
+    35.94
+   ],
+   [
+    7.49,
+    3.86,
+    35.93
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 6,
+  "of": 48,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    12.23,
+    3.82,
+    45.11
+   ],
+   [
+    12.25,
+    3.82,
+    45.1
+   ],
+   [
+    12.23,
+    3.82,
+    45.11
+   ],
+   [
+    12.32,
+    3.82,
+    45.05
+   ],
+   [
+    12.34,
+    3.82,
+    45.05
+   ],
+   [
+    12.34,
+    3.82,
+    45.05
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 6,
+  "of": 48,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    8.6,
+    3.92,
+    45.84
+   ],
+   [
+    8.61,
+    3.92,
+    45.83
+   ],
+   [
+    8.6,
+    3.92,
+    45.84
+   ],
+   [
+    8.66,
+    3.92,
+    45.79
+   ],
+   [
+    8.66,
+    3.92,
+    45.78
+   ],
+   [
+    8.66,
+    3.92,
+    45.78
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 6,
+  "of": 48,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    -0.99,
+    3.91,
+    44.45
+   ],
+   [
+    -0.99,
+    3.91,
+    44.44
+   ],
+   [
+    -0.99,
+    3.91,
+    44.45
+   ],
+   [
+    -0.99,
+    3.91,
+    44.36
+   ],
+   [
+    -0.99,
+    3.91,
+    44.35
+   ],
+   [
+    -0.99,
+    3.91,
+    44.35
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 6,
+  "of": 48,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    -2.07,
+    3.99,
+    37.19
+   ],
+   [
+    -2.06,
+    4,
+    37.18
+   ],
+   [
+    -2.07,
+    3.99,
+    37.19
+   ],
+   [
+    -2.06,
+    3.99,
+    37.12
+   ],
+   [
+    -2.07,
+    3.99,
+    37.11
+   ],
+   [
+    -2.07,
+    3.99,
+    37.11
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 6,
+  "of": 48,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    -3.11,
+    4.09,
+    37.2
+   ],
+   [
+    -3.1,
+    4.09,
+    37.19
+   ],
+   [
+    -3.11,
+    4.09,
+    37.2
+   ],
+   [
+    -3.1,
+    4.08,
+    37.11
+   ],
+   [
+    -3.11,
+    4.09,
+    37.1
+   ],
+   [
+    -3.11,
+    4.09,
+    37.1
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 6,
+  "of": 48,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    -3.6,
+    3.78,
+    35.1
+   ],
+   [
+    -3.59,
+    3.78,
+    35.1
+   ],
+   [
+    -3.6,
+    3.78,
+    35.1
+   ],
+   [
+    -3.51,
+    3.78,
+    35.1
+   ],
+   [
+    -3.5,
+    3.78,
+    35.1
+   ],
+   [
+    -3.5,
+    3.78,
+    35.1
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 6,
+  "of": 48,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    -6.05,
+    3.94,
+    43.42
+   ],
+   [
+    -6.04,
+    3.94,
+    43.42
+   ],
+   [
+    -6.05,
+    3.94,
+    43.42
+   ],
+   [
+    -5.96,
+    3.93,
+    43.38
+   ],
+   [
+    -5.95,
+    3.94,
+    43.37
+   ],
+   [
+    -5.95,
+    3.94,
+    43.37
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 12,
+  "of": 96,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    -4.37,
+    3.95,
+    36.3
+   ],
+   [
+    -4.36,
+    3.96,
+    36.3
+   ],
+   [
+    -4.37,
+    3.95,
+    36.3
+   ],
+   [
+    -4.26,
+    3.95,
+    36.24
+   ],
+   [
+    -4.24,
+    3.95,
+    36.23
+   ],
+   [
+    -4.24,
+    3.95,
+    36.23
+   ],
+   [
+    -4.65,
+    3.95,
+    36.23
+   ],
+   [
+    -4.64,
+    3.96,
+    36.24
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 12,
+  "of": 96,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    -2.69,
+    3.2,
+    34.48
+   ],
+   [
+    -2.68,
+    3.2,
+    34.49
+   ],
+   [
+    -2.69,
+    3.2,
+    34.48
+   ],
+   [
+    -2.62,
+    3.19,
+    34.54
+   ],
+   [
+    -2.61,
+    3.2,
+    34.55
+   ],
+   [
+    -2.61,
+    3.2,
+    34.55
+   ],
+   [
+    -2.72,
+    3.2,
+    34.25
+   ],
+   [
+    -2.72,
+    3.2,
+    34.27
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 6,
+  "of": 48,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    -0.06,
+    1.43,
+    0.19
+   ],
+   [
+    -0.04,
+    1.43,
+    0.19
+   ],
+   [
+    -0.06,
+    1.43,
+    0.19
+   ],
+   [
+    0.04,
+    1.43,
+    0.19
+   ],
+   [
+    0.06,
+    1.43,
+    0.19
+   ],
+   [
+    0.06,
+    1.43,
+    0.19
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 6,
+  "of": 48,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    -0.06,
+    1.64,
+    0.2
+   ],
+   [
+    -0.05,
+    1.64,
+    0.2
+   ],
+   [
+    -0.06,
+    1.64,
+    0.2
+   ],
+   [
+    0.05,
+    1.63,
+    0.2
+   ],
+   [
+    0.06,
+    1.64,
+    0.2
+   ],
+   [
+    0.06,
+    1.64,
+    0.2
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 6,
+  "of": 48,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    -0.06,
+    1.63,
+    0.28
+   ],
+   [
+    -0.04,
+    1.63,
+    0.29
+   ],
+   [
+    -0.06,
+    1.63,
+    0.28
+   ],
+   [
+    0.04,
+    1.62,
+    0.29
+   ],
+   [
+    0.06,
+    1.63,
+    0.28
+   ],
+   [
+    0.06,
+    1.63,
+    0.28
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 12,
+  "of": 96,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    0.05,
+    1.49,
+    0.7
+   ],
+   [
+    0.06,
+    1.49,
+    0.64
+   ],
+   [
+    0.05,
+    1.49,
+    0.7
+   ],
+   [
+    0.1,
+    1.48,
+    0.31
+   ],
+   [
+    0.1,
+    1.49,
+    0.26
+   ],
+   [
+    0.1,
+    1.49,
+    0.26
+   ],
+   [
+    -0.1,
+    1.49,
+    0.26
+   ],
+   [
+    -0.1,
+    1.49,
+    0.31
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 12,
+  "of": 96,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    0.04,
+    1.48,
+    0.3
+   ],
+   [
+    0.05,
+    1.48,
+    0.3
+   ],
+   [
+    0.04,
+    1.48,
+    0.3
+   ],
+   [
+    0.13,
+    1.47,
+    0.24
+   ],
+   [
+    0.14,
+    1.48,
+    0.22
+   ],
+   [
+    0.14,
+    1.48,
+    0.22
+   ],
+   [
+    -0.14,
+    1.48,
+    0.22
+   ],
+   [
+    -0.13,
+    1.48,
+    0.24
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 6,
+  "of": 48,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    -0.06,
+    1.6,
+    0.28
+   ],
+   [
+    -0.04,
+    1.6,
+    0.28
+   ],
+   [
+    -0.06,
+    1.6,
+    0.28
+   ],
+   [
+    0.04,
+    1.59,
+    0.28
+   ],
+   [
+    0.06,
+    1.6,
+    0.28
+   ],
+   [
+    0.06,
+    1.6,
+    0.28
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 12,
+  "of": 96,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    0.06,
+    1.75,
+    0.82
+   ],
+   [
+    0.07,
+    1.76,
+    0.75
+   ],
+   [
+    0.06,
+    1.75,
+    0.82
+   ],
+   [
+    0.11,
+    1.74,
+    0.37
+   ],
+   [
+    0.12,
+    1.75,
+    0.31
+   ],
+   [
+    0.12,
+    1.75,
+    0.31
+   ],
+   [
+    -0.12,
+    1.75,
+    0.31
+   ],
+   [
+    -0.11,
+    1.76,
+    0.37
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 6,
+  "of": 48,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    -0.06,
+    1.43,
+    0.19
+   ],
+   [
+    -0.04,
+    1.43,
+    0.19
+   ],
+   [
+    -0.06,
+    1.43,
+    0.19
+   ],
+   [
+    0.04,
+    1.43,
+    0.19
+   ],
+   [
+    0.06,
+    1.43,
+    0.19
+   ],
+   [
+    0.06,
+    1.43,
+    0.19
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 12,
+  "of": 96,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    0.04,
+    1.48,
+    0.3
+   ],
+   [
+    0.05,
+    1.48,
+    0.3
+   ],
+   [
+    0.04,
+    1.48,
+    0.3
+   ],
+   [
+    0.13,
+    1.47,
+    0.24
+   ],
+   [
+    0.14,
+    1.48,
+    0.22
+   ],
+   [
+    0.14,
+    1.48,
+    0.22
+   ],
+   [
+    -0.14,
+    1.48,
+    0.22
+   ],
+   [
+    -0.13,
+    1.48,
+    0.24
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 6,
+  "of": 48,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    -0.05,
+    1.74,
+    0.19
+   ],
+   [
+    -0.04,
+    1.74,
+    0.2
+   ],
+   [
+    -0.05,
+    1.74,
+    0.19
+   ],
+   [
+    0.04,
+    1.73,
+    0.2
+   ],
+   [
+    0.05,
+    1.74,
+    0.19
+   ],
+   [
+    0.05,
+    1.74,
+    0.19
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 6,
+  "of": 48,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    -0.06,
+    1.64,
+    0.2
+   ],
+   [
+    -0.05,
+    1.64,
+    0.2
+   ],
+   [
+    -0.06,
+    1.64,
+    0.2
+   ],
+   [
+    0.05,
+    1.63,
+    0.2
+   ],
+   [
+    0.06,
+    1.64,
+    0.2
+   ],
+   [
+    0.06,
+    1.64,
+    0.2
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 6,
+  "of": 48,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    -0.04,
+    1.75,
+    0.2
+   ],
+   [
+    -0.03,
+    1.75,
+    0.21
+   ],
+   [
+    -0.04,
+    1.75,
+    0.2
+   ],
+   [
+    0.03,
+    1.75,
+    0.21
+   ],
+   [
+    0.04,
+    1.75,
+    0.2
+   ],
+   [
+    0.04,
+    1.75,
+    0.2
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 6,
+  "of": 48,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    -0.06,
+    1.58,
+    0.19
+   ],
+   [
+    -0.04,
+    1.58,
+    0.2
+   ],
+   [
+    -0.06,
+    1.58,
+    0.19
+   ],
+   [
+    0.04,
+    1.57,
+    0.2
+   ],
+   [
+    0.06,
+    1.58,
+    0.19
+   ],
+   [
+    0.06,
+    1.58,
+    0.19
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 6,
+  "of": 48,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    -0.06,
+    1.55,
+    0.19
+   ],
+   [
+    -0.04,
+    1.55,
+    0.19
+   ],
+   [
+    -0.06,
+    1.55,
+    0.19
+   ],
+   [
+    0.04,
+    1.54,
+    0.19
+   ],
+   [
+    0.06,
+    1.55,
+    0.19
+   ],
+   [
+    0.06,
+    1.55,
+    0.19
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 6,
+  "of": 48,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    -35.23,
+    3.78,
+    35.79
+   ],
+   [
+    -35.22,
+    3.79,
+    35.79
+   ],
+   [
+    -35.23,
+    3.78,
+    35.79
+   ],
+   [
+    -35.14,
+    3.78,
+    35.77
+   ],
+   [
+    -35.12,
+    3.78,
+    35.77
+   ],
+   [
+    -35.12,
+    3.78,
+    35.77
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 6,
+  "of": 48,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    -0.04,
+    1.5,
+    0.37
+   ],
+   [
+    -0.03,
+    1.51,
+    0.37
+   ],
+   [
+    -0.04,
+    1.5,
+    0.37
+   ],
+   [
+    0.03,
+    1.5,
+    0.37
+   ],
+   [
+    0.04,
+    1.5,
+    0.37
+   ],
+   [
+    0.04,
+    1.5,
+    0.37
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 6,
+  "of": 48,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    -0.05,
+    1.75,
+    0.2
+   ],
+   [
+    -0.03,
+    1.75,
+    0.21
+   ],
+   [
+    -0.05,
+    1.75,
+    0.2
+   ],
+   [
+    0.03,
+    1.75,
+    0.21
+   ],
+   [
+    0.05,
+    1.75,
+    0.2
+   ],
+   [
+    0.05,
+    1.75,
+    0.2
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 6,
+  "of": 48,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    -0.04,
+    1.67,
+    0.19
+   ],
+   [
+    -0.03,
+    1.67,
+    0.2
+   ],
+   [
+    -0.04,
+    1.67,
+    0.19
+   ],
+   [
+    0.03,
+    1.66,
+    0.2
+   ],
+   [
+    0.04,
+    1.67,
+    0.19
+   ],
+   [
+    0.04,
+    1.67,
+    0.19
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 6,
+  "of": 48,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    -0.04,
+    1.6,
+    0.27
+   ],
+   [
+    -0.03,
+    1.61,
+    0.27
+   ],
+   [
+    -0.04,
+    1.6,
+    0.27
+   ],
+   [
+    0.03,
+    1.6,
+    0.27
+   ],
+   [
+    0.04,
+    1.6,
+    0.27
+   ],
+   [
+    0.04,
+    1.6,
+    0.27
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 6,
+  "of": 48,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    -0.04,
+    1.5,
+    0.37
+   ],
+   [
+    -0.03,
+    1.51,
+    0.37
+   ],
+   [
+    -0.04,
+    1.5,
+    0.37
+   ],
+   [
+    0.03,
+    1.5,
+    0.37
+   ],
+   [
+    0.04,
+    1.5,
+    0.37
+   ],
+   [
+    0.04,
+    1.5,
+    0.37
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 6,
+  "of": 48,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    -0.06,
+    1.59,
+    0.21
+   ],
+   [
+    -0.05,
+    1.6,
+    0.22
+   ],
+   [
+    -0.06,
+    1.59,
+    0.21
+   ],
+   [
+    0.05,
+    1.59,
+    0.22
+   ],
+   [
+    0.06,
+    1.59,
+    0.21
+   ],
+   [
+    0.06,
+    1.59,
+    0.21
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 6,
+  "of": 48,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    -0.05,
+    1.74,
+    0.19
+   ],
+   [
+    -0.04,
+    1.74,
+    0.2
+   ],
+   [
+    -0.05,
+    1.74,
+    0.19
+   ],
+   [
+    0.04,
+    1.73,
+    0.2
+   ],
+   [
+    0.05,
+    1.74,
+    0.19
+   ],
+   [
+    0.05,
+    1.74,
+    0.19
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 6,
+  "of": 48,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    -0.06,
+    1.55,
+    0.19
+   ],
+   [
+    -0.04,
+    1.55,
+    0.19
+   ],
+   [
+    -0.06,
+    1.55,
+    0.19
+   ],
+   [
+    0.04,
+    1.54,
+    0.19
+   ],
+   [
+    0.06,
+    1.55,
+    0.19
+   ],
+   [
+    0.06,
+    1.55,
+    0.19
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 6,
+  "of": 48,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    -0.06,
+    1.58,
+    0.19
+   ],
+   [
+    -0.04,
+    1.58,
+    0.2
+   ],
+   [
+    -0.06,
+    1.58,
+    0.19
+   ],
+   [
+    0.04,
+    1.57,
+    0.2
+   ],
+   [
+    0.06,
+    1.58,
+    0.19
+   ],
+   [
+    0.06,
+    1.58,
+    0.19
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 6,
+  "of": 48,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    -0.06,
+    1.6,
+    0.28
+   ],
+   [
+    -0.04,
+    1.6,
+    0.28
+   ],
+   [
+    -0.06,
+    1.6,
+    0.28
+   ],
+   [
+    0.04,
+    1.59,
+    0.28
+   ],
+   [
+    0.06,
+    1.6,
+    0.28
+   ],
+   [
+    0.06,
+    1.6,
+    0.28
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 6,
+  "of": 48,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    -0.06,
+    1.38,
+    0.25
+   ],
+   [
+    -0.04,
+    1.39,
+    0.25
+   ],
+   [
+    -0.06,
+    1.38,
+    0.25
+   ],
+   [
+    0.04,
+    1.38,
+    0.25
+   ],
+   [
+    0.06,
+    1.38,
+    0.25
+   ],
+   [
+    0.06,
+    1.38,
+    0.25
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 6,
+  "of": 48,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    -0.06,
+    1.55,
+    0.19
+   ],
+   [
+    -0.04,
+    1.55,
+    0.19
+   ],
+   [
+    -0.06,
+    1.55,
+    0.19
+   ],
+   [
+    0.04,
+    1.54,
+    0.19
+   ],
+   [
+    0.06,
+    1.55,
+    0.19
+   ],
+   [
+    0.06,
+    1.55,
+    0.19
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 6,
+  "of": 48,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    -0.06,
+    1.53,
+    0.21
+   ],
+   [
+    -0.05,
+    1.54,
+    0.21
+   ],
+   [
+    -0.06,
+    1.53,
+    0.21
+   ],
+   [
+    0.05,
+    1.53,
+    0.21
+   ],
+   [
+    0.06,
+    1.53,
+    0.21
+   ],
+   [
+    0.06,
+    1.53,
+    0.21
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 12,
+  "of": 96,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    0.05,
+    1.49,
+    0.7
+   ],
+   [
+    0.06,
+    1.49,
+    0.64
+   ],
+   [
+    0.05,
+    1.49,
+    0.7
+   ],
+   [
+    0.1,
+    1.48,
+    0.31
+   ],
+   [
+    0.1,
+    1.49,
+    0.26
+   ],
+   [
+    0.1,
+    1.49,
+    0.26
+   ],
+   [
+    -0.1,
+    1.49,
+    0.26
+   ],
+   [
+    -0.1,
+    1.49,
+    0.31
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 12,
+  "of": 96,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    0.05,
+    1.49,
+    0.7
+   ],
+   [
+    0.06,
+    1.49,
+    0.64
+   ],
+   [
+    0.05,
+    1.49,
+    0.7
+   ],
+   [
+    0.1,
+    1.48,
+    0.31
+   ],
+   [
+    0.1,
+    1.49,
+    0.26
+   ],
+   [
+    0.1,
+    1.49,
+    0.26
+   ],
+   [
+    -0.1,
+    1.49,
+    0.26
+   ],
+   [
+    -0.1,
+    1.49,
+    0.31
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 6,
+  "of": 48,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    -0.06,
+    1.6,
+    0.28
+   ],
+   [
+    -0.04,
+    1.6,
+    0.28
+   ],
+   [
+    -0.06,
+    1.6,
+    0.28
+   ],
+   [
+    0.04,
+    1.59,
+    0.28
+   ],
+   [
+    0.06,
+    1.6,
+    0.28
+   ],
+   [
+    0.06,
+    1.6,
+    0.28
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 6,
+  "of": 48,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    -0.06,
+    1.55,
+    0.19
+   ],
+   [
+    -0.04,
+    1.55,
+    0.19
+   ],
+   [
+    -0.06,
+    1.55,
+    0.19
+   ],
+   [
+    0.04,
+    1.54,
+    0.19
+   ],
+   [
+    0.06,
+    1.55,
+    0.19
+   ],
+   [
+    0.06,
+    1.55,
+    0.19
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 6,
+  "of": 48,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    -0.06,
+    1.61,
+    0.2
+   ],
+   [
+    -0.04,
+    1.61,
+    0.2
+   ],
+   [
+    -0.06,
+    1.61,
+    0.2
+   ],
+   [
+    0.04,
+    1.6,
+    0.2
+   ],
+   [
+    0.06,
+    1.61,
+    0.2
+   ],
+   [
+    0.06,
+    1.61,
+    0.2
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 12,
+  "of": 96,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    0.04,
+    1.48,
+    0.3
+   ],
+   [
+    0.05,
+    1.48,
+    0.3
+   ],
+   [
+    0.04,
+    1.48,
+    0.3
+   ],
+   [
+    0.13,
+    1.47,
+    0.24
+   ],
+   [
+    0.14,
+    1.48,
+    0.22
+   ],
+   [
+    0.14,
+    1.48,
+    0.22
+   ],
+   [
+    -0.14,
+    1.48,
+    0.22
+   ],
+   [
+    -0.13,
+    1.48,
+    0.24
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 12,
+  "of": 96,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    0.04,
+    1.48,
+    0.3
+   ],
+   [
+    0.05,
+    1.48,
+    0.3
+   ],
+   [
+    0.04,
+    1.48,
+    0.3
+   ],
+   [
+    0.13,
+    1.47,
+    0.24
+   ],
+   [
+    0.14,
+    1.48,
+    0.22
+   ],
+   [
+    0.14,
+    1.48,
+    0.22
+   ],
+   [
+    -0.14,
+    1.48,
+    0.22
+   ],
+   [
+    -0.13,
+    1.48,
+    0.24
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 6,
+  "of": 48,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    -0.06,
+    1.63,
+    0.28
+   ],
+   [
+    -0.04,
+    1.63,
+    0.29
+   ],
+   [
+    -0.06,
+    1.63,
+    0.28
+   ],
+   [
+    0.04,
+    1.62,
+    0.29
+   ],
+   [
+    0.06,
+    1.63,
+    0.28
+   ],
+   [
+    0.06,
+    1.63,
+    0.28
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 12,
+  "of": 96,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    0.06,
+    1.75,
+    0.82
+   ],
+   [
+    0.07,
+    1.76,
+    0.75
+   ],
+   [
+    0.06,
+    1.75,
+    0.82
+   ],
+   [
+    0.11,
+    1.74,
+    0.37
+   ],
+   [
+    0.12,
+    1.75,
+    0.31
+   ],
+   [
+    0.12,
+    1.75,
+    0.31
+   ],
+   [
+    -0.12,
+    1.75,
+    0.31
+   ],
+   [
+    -0.11,
+    1.76,
+    0.37
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 6,
+  "of": 48,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    -0.06,
+    1.64,
+    0.2
+   ],
+   [
+    -0.05,
+    1.64,
+    0.2
+   ],
+   [
+    -0.06,
+    1.64,
+    0.2
+   ],
+   [
+    0.05,
+    1.63,
+    0.2
+   ],
+   [
+    0.06,
+    1.64,
+    0.2
+   ],
+   [
+    0.06,
+    1.64,
+    0.2
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 12,
+  "of": 96,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    0.07,
+    1.61,
+    0.41
+   ],
+   [
+    0.09,
+    1.61,
+    0.41
+   ],
+   [
+    0.07,
+    1.61,
+    0.41
+   ],
+   [
+    0.19,
+    1.6,
+    0.36
+   ],
+   [
+    0.2,
+    1.61,
+    0.34
+   ],
+   [
+    0.2,
+    1.61,
+    0.34
+   ],
+   [
+    -0.2,
+    1.61,
+    0.34
+   ],
+   [
+    -0.19,
+    1.61,
+    0.36
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 6,
+  "of": 48,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    -0.03,
+    1.08,
+    0.15
+   ],
+   [
+    -0.03,
+    1.08,
+    0.16
+   ],
+   [
+    -0.03,
+    1.08,
+    0.15
+   ],
+   [
+    0.03,
+    1.08,
+    0.16
+   ],
+   [
+    0.03,
+    1.08,
+    0.15
+   ],
+   [
+    0.03,
+    1.08,
+    0.15
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 6,
+  "of": 48,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    2388.93,
+    -4.47,
+    -7.11
+   ],
+   [
+    2388.95,
+    -4.47,
+    -7.11
+   ],
+   [
+    2388.93,
+    -4.47,
+    -7.11
+   ],
+   [
+    2389.04,
+    -4.48,
+    -7.11
+   ],
+   [
+    2389.06,
+    -4.47,
+    -7.11
+   ],
+   [
+    2389.06,
+    -4.47,
+    -7.11
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 6,
+  "of": 48,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    -0.05,
+    1.74,
+    0.19
+   ],
+   [
+    -0.04,
+    1.74,
+    0.2
+   ],
+   [
+    -0.05,
+    1.74,
+    0.19
+   ],
+   [
+    0.04,
+    1.73,
+    0.2
+   ],
+   [
+    0.05,
+    1.74,
+    0.19
+   ],
+   [
+    0.05,
+    1.74,
+    0.19
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 12,
+  "of": 96,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    12005.06,
+    -4.26,
+    -4.06
+   ],
+   [
+    12005.07,
+    -4.25,
+    -4.12
+   ],
+   [
+    12005.06,
+    -4.26,
+    -4.06
+   ],
+   [
+    12005.11,
+    -4.26,
+    -4.5
+   ],
+   [
+    12005.12,
+    -4.25,
+    -4.57
+   ],
+   [
+    12005.12,
+    -4.25,
+    -4.57
+   ],
+   [
+    12004.88,
+    -4.25,
+    -4.57
+   ],
+   [
+    12004.89,
+    -4.25,
+    -4.5
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 12,
+  "of": 96,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    12006.36,
+    -4.21,
+    1.56
+   ],
+   [
+    12006.37,
+    -4.21,
+    1.49
+   ],
+   [
+    12006.36,
+    -4.21,
+    1.56
+   ],
+   [
+    12006.41,
+    -4.24,
+    1.11
+   ],
+   [
+    12006.42,
+    -4.24,
+    1.05
+   ],
+   [
+    12006.42,
+    -4.24,
+    1.05
+   ],
+   [
+    12006.17,
+    -4.24,
+    1.05
+   ],
+   [
+    12006.18,
+    -4.23,
+    1.11
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 12,
+  "of": 96,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    12002.06,
+    -4.47,
+    -4.67
+   ],
+   [
+    12002.06,
+    -4.47,
+    -4.72
+   ],
+   [
+    12002.06,
+    -4.47,
+    -4.67
+   ],
+   [
+    12002.1,
+    -4.51,
+    -5.05
+   ],
+   [
+    12002.11,
+    -4.5,
+    -5.1
+   ],
+   [
+    12002.11,
+    -4.5,
+    -5.1
+   ],
+   [
+    12001.9,
+    -4.5,
+    -5.1
+   ],
+   [
+    12001.91,
+    -4.5,
+    -5.05
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 6,
+  "of": 48,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    9005.94,
+    -4.4,
+    -4.15
+   ],
+   [
+    9005.96,
+    -4.4,
+    -4.14
+   ],
+   [
+    9005.94,
+    -4.4,
+    -4.15
+   ],
+   [
+    9006.05,
+    -4.4,
+    -4.14
+   ],
+   [
+    9006.06,
+    -4.4,
+    -4.15
+   ],
+   [
+    9006.06,
+    -4.4,
+    -4.15
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 6,
+  "of": 48,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    9398.95,
+    -4.24,
+    -0.22
+   ],
+   [
+    9398.97,
+    -4.24,
+    -0.22
+   ],
+   [
+    9398.95,
+    -4.24,
+    -0.22
+   ],
+   [
+    9399.03,
+    -4.25,
+    -0.22
+   ],
+   [
+    9399.04,
+    -4.24,
+    -0.22
+   ],
+   [
+    9399.04,
+    -4.24,
+    -0.22
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 6,
+  "of": 48,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    -0.07,
+    -4.4,
+    -39.84
+   ],
+   [
+    -0.05,
+    -4.4,
+    -39.84
+   ],
+   [
+    -0.07,
+    -4.4,
+    -39.84
+   ],
+   [
+    0.05,
+    -4.41,
+    -39.84
+   ],
+   [
+    0.06,
+    -4.4,
+    -39.84
+   ],
+   [
+    0.06,
+    -4.4,
+    -39.84
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 6,
+  "of": 48,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    2252.94,
+    -4.57,
+    1767.6
+   ],
+   [
+    2252.95,
+    -4.57,
+    1767.6
+   ],
+   [
+    2252.94,
+    -4.57,
+    1767.6
+   ],
+   [
+    2253.04,
+    -4.58,
+    1767.6
+   ],
+   [
+    2253.05,
+    -4.57,
+    1767.6
+   ],
+   [
+    2253.05,
+    -4.57,
+    1767.6
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 6,
+  "of": 48,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    2252.94,
+    -4.62,
+    1767.67
+   ],
+   [
+    2252.96,
+    -4.61,
+    1767.67
+   ],
+   [
+    2252.94,
+    -4.62,
+    1767.67
+   ],
+   [
+    2253.04,
+    -4.62,
+    1767.67
+   ],
+   [
+    2253.06,
+    -4.62,
+    1767.67
+   ],
+   [
+    2253.06,
+    -4.62,
+    1767.67
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 6,
+  "of": 48,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    2252.94,
+    -4.46,
+    1767.55
+   ],
+   [
+    2252.96,
+    -4.46,
+    1767.55
+   ],
+   [
+    2252.94,
+    -4.46,
+    1767.55
+   ],
+   [
+    2253.05,
+    -4.47,
+    1767.55
+   ],
+   [
+    2253.06,
+    -4.46,
+    1767.55
+   ],
+   [
+    2253.06,
+    -4.46,
+    1767.55
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 6,
+  "of": 48,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    2252.96,
+    -4.89,
+    1767.58
+   ],
+   [
+    2252.97,
+    -4.89,
+    1767.59
+   ],
+   [
+    2252.96,
+    -4.89,
+    1767.58
+   ],
+   [
+    2253.02,
+    -4.89,
+    1767.59
+   ],
+   [
+    2253.03,
+    -4.89,
+    1767.58
+   ],
+   [
+    2253.03,
+    -4.89,
+    1767.58
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 6,
+  "of": 48,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    -57.85,
+    20.34,
+    -41.42
+   ],
+   [
+    -57.83,
+    20.34,
+    -41.43
+   ],
+   [
+    -57.85,
+    20.34,
+    -41.42
+   ],
+   [
+    -57.79,
+    20.34,
+    -41.48
+   ],
+   [
+    -57.79,
+    20.34,
+    -41.5
+   ],
+   [
+    -57.79,
+    20.34,
+    -41.5
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 12,
+  "of": 96,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    0.04,
+    15.51,
+    -61.62
+   ],
+   [
+    0.07,
+    15.52,
+    -61.62
+   ],
+   [
+    0.04,
+    15.51,
+    -61.62
+   ],
+   [
+    0.2,
+    15.51,
+    -61.69
+   ],
+   [
+    0.22,
+    15.51,
+    -61.7
+   ],
+   [
+    0.22,
+    15.51,
+    -61.7
+   ],
+   [
+    -0.23,
+    15.51,
+    -61.7
+   ],
+   [
+    -0.2,
+    15.52,
+    -61.69
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 12,
+  "of": 96,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    0.04,
+    15.9,
+    -63.62
+   ],
+   [
+    0.07,
+    15.9,
+    -63.63
+   ],
+   [
+    0.04,
+    15.9,
+    -63.62
+   ],
+   [
+    0.2,
+    15.89,
+    -63.69
+   ],
+   [
+    0.22,
+    15.9,
+    -63.71
+   ],
+   [
+    0.22,
+    15.9,
+    -63.71
+   ],
+   [
+    -0.23,
+    15.9,
+    -63.71
+   ],
+   [
+    -0.2,
+    15.9,
+    -63.7
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 6,
+  "of": 48,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    -0.06,
+    15.69,
+    -65.76
+   ],
+   [
+    -0.04,
+    15.69,
+    -65.76
+   ],
+   [
+    -0.06,
+    15.69,
+    -65.76
+   ],
+   [
+    0.03,
+    15.69,
+    -65.76
+   ],
+   [
+    0.04,
+    15.69,
+    -65.76
+   ],
+   [
+    0.04,
+    15.69,
+    -65.76
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 6,
+  "of": 48,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    -0.06,
+    13.87,
+    -67.75
+   ],
+   [
+    -0.04,
+    13.87,
+    -67.75
+   ],
+   [
+    -0.06,
+    13.87,
+    -67.75
+   ],
+   [
+    0.05,
+    13.86,
+    -67.75
+   ],
+   [
+    0.06,
+    13.87,
+    -67.75
+   ],
+   [
+    0.06,
+    13.87,
+    -67.75
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 12,
+  "of": 96,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    0.05,
+    11.39,
+    -69.62
+   ],
+   [
+    0.07,
+    11.39,
+    -69.62
+   ],
+   [
+    0.05,
+    11.39,
+    -69.62
+   ],
+   [
+    0.2,
+    11.38,
+    -69.69
+   ],
+   [
+    0.22,
+    11.39,
+    -69.7
+   ],
+   [
+    0.22,
+    11.39,
+    -69.7
+   ],
+   [
+    -0.22,
+    11.39,
+    -69.7
+   ],
+   [
+    -0.2,
+    11.39,
+    -69.69
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 12,
+  "of": 96,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    -34.79,
+    3.14,
+    -14.55
+   ],
+   [
+    -34.77,
+    3.15,
+    -14.54
+   ],
+   [
+    -34.79,
+    3.14,
+    -14.55
+   ],
+   [
+    -34.62,
+    3.14,
+    -14.52
+   ],
+   [
+    -34.6,
+    3.14,
+    -14.51
+   ],
+   [
+    -34.6,
+    3.14,
+    -14.51
+   ],
+   [
+    -34.96,
+    3.14,
+    -14.77
+   ],
+   [
+    -34.95,
+    3.15,
+    -14.75
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 6,
+  "of": 48,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    -79.22,
+    17.83,
+    -66.29
+   ],
+   [
+    -79.21,
+    17.83,
+    -66.3
+   ],
+   [
+    -79.22,
+    17.83,
+    -66.29
+   ],
+   [
+    -79.2,
+    17.83,
+    -66.35
+   ],
+   [
+    -79.2,
+    17.83,
+    -66.36
+   ],
+   [
+    -79.2,
+    17.83,
+    -66.36
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 6,
+  "of": 48,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    -30.03,
+    22.05,
+    -74.83
+   ],
+   [
+    -30.03,
+    22.05,
+    -74.83
+   ],
+   [
+    -30.03,
+    22.05,
+    -74.83
+   ],
+   [
+    -29.97,
+    22.05,
+    -74.83
+   ],
+   [
+    -29.97,
+    22.05,
+    -74.83
+   ],
+   [
+    -29.97,
+    22.05,
+    -74.83
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 12,
+  "of": 96,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    -37.92,
+    17.45,
+    -68.52
+   ],
+   [
+    -37.9,
+    17.46,
+    -68.52
+   ],
+   [
+    -37.92,
+    17.45,
+    -68.52
+   ],
+   [
+    -37.79,
+    17.44,
+    -68.58
+   ],
+   [
+    -37.77,
+    17.45,
+    -68.59
+   ],
+   [
+    -37.77,
+    17.45,
+    -68.59
+   ],
+   [
+    -38.23,
+    17.45,
+    -68.59
+   ],
+   [
+    -38.21,
+    17.46,
+    -68.58
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 2,
+  "of": 12444,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    2257.82,
+    9.61,
+    1764.47
+   ],
+   [
+    2244.13,
+    9.01,
+    1764.47
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 6,
+  "of": 48,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    2213.09,
+    3.97,
+    1768.51
+   ],
+   [
+    2213.09,
+    3.98,
+    1768.52
+   ],
+   [
+    2213.09,
+    3.97,
+    1768.51
+   ],
+   [
+    2213.12,
+    3.97,
+    1768.6
+   ],
+   [
+    2213.12,
+    3.97,
+    1768.62
+   ],
+   [
+    2213.12,
+    3.97,
+    1768.62
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 6,
+  "of": 48,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    2201.89,
+    4.12,
+    1761.63
+   ],
+   [
+    2201.89,
+    4.13,
+    1761.65
+   ],
+   [
+    2201.89,
+    4.12,
+    1761.63
+   ],
+   [
+    2201.89,
+    4.12,
+    1761.74
+   ],
+   [
+    2201.89,
+    4.12,
+    1761.76
+   ],
+   [
+    2201.89,
+    4.12,
+    1761.76
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 6,
+  "of": 48,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    2218.1,
+    4.2,
+    1780.36
+   ],
+   [
+    2218.1,
+    4.2,
+    1780.34
+   ],
+   [
+    2218.1,
+    4.2,
+    1780.36
+   ],
+   [
+    2218.1,
+    4.19,
+    1780.26
+   ],
+   [
+    2218.1,
+    4.2,
+    1780.24
+   ],
+   [
+    2218.1,
+    4.2,
+    1780.24
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 6,
+  "of": 48,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    2220.84,
+    4.14,
+    1776.69
+   ],
+   [
+    2220.86,
+    4.14,
+    1776.69
+   ],
+   [
+    2220.84,
+    4.14,
+    1776.69
+   ],
+   [
+    2220.94,
+    4.13,
+    1776.69
+   ],
+   [
+    2220.96,
+    4.14,
+    1776.69
+   ],
+   [
+    2220.96,
+    4.14,
+    1776.69
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 6,
+  "of": 48,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    2213.55,
+    3.77,
+    1769.56
+   ],
+   [
+    2213.55,
+    3.77,
+    1769.57
+   ],
+   [
+    2213.55,
+    3.77,
+    1769.56
+   ],
+   [
+    2213.55,
+    3.77,
+    1769.63
+   ],
+   [
+    2213.55,
+    3.77,
+    1769.64
+   ],
+   [
+    2213.55,
+    3.77,
+    1769.64
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 12,
+  "of": 96,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    3909.33,
+    6.27,
+    1774.64
+   ],
+   [
+    3909.32,
+    6.27,
+    1774.71
+   ],
+   [
+    3909.33,
+    6.27,
+    1774.64
+   ],
+   [
+    3909.28,
+    6.26,
+    1775.09
+   ],
+   [
+    3909.27,
+    6.27,
+    1775.15
+   ],
+   [
+    3909.27,
+    6.27,
+    1775.15
+   ],
+   [
+    3909.51,
+    6.27,
+    1775.15
+   ],
+   [
+    3909.5,
+    6.27,
+    1775.09
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 12,
+  "of": 96,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    3904.91,
+    4.51,
+    1791.52
+   ],
+   [
+    3904.85,
+    4.52,
+    1791.54
+   ],
+   [
+    3904.91,
+    4.51,
+    1791.52
+   ],
+   [
+    3904.48,
+    4.51,
+    1791.65
+   ],
+   [
+    3904.42,
+    4.51,
+    1791.67
+   ],
+   [
+    3904.42,
+    4.51,
+    1791.67
+   ],
+   [
+    3904.52,
+    4.51,
+    1791.9
+   ],
+   [
+    3904.57,
+    4.52,
+    1791.86
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 12,
+  "of": 96,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    3911.44,
+    3.76,
+    1784.48
+   ],
+   [
+    3911.43,
+    3.77,
+    1784.55
+   ],
+   [
+    3911.44,
+    3.76,
+    1784.48
+   ],
+   [
+    3911.39,
+    3.75,
+    1784.93
+   ],
+   [
+    3911.38,
+    3.76,
+    1784.99
+   ],
+   [
+    3911.38,
+    3.76,
+    1784.99
+   ],
+   [
+    3911.62,
+    3.76,
+    1784.99
+   ],
+   [
+    3911.61,
+    3.77,
+    1784.93
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 12,
+  "of": 96,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    3912.11,
+    5.84,
+    1807.9
+   ],
+   [
+    3912.09,
+    5.84,
+    1807.85
+   ],
+   [
+    3912.11,
+    5.84,
+    1807.9
+   ],
+   [
+    3911.98,
+    5.83,
+    1807.55
+   ],
+   [
+    3911.96,
+    5.84,
+    1807.49
+   ],
+   [
+    3911.96,
+    5.84,
+    1807.49
+   ],
+   [
+    3911.77,
+    5.84,
+    1807.59
+   ],
+   [
+    3911.81,
+    5.84,
+    1807.63
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 12,
+  "of": 96,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    3923.39,
+    5.84,
+    1812.69
+   ],
+   [
+    3923.34,
+    5.84,
+    1812.69
+   ],
+   [
+    3923.39,
+    5.84,
+    1812.69
+   ],
+   [
+    3923.01,
+    5.83,
+    1812.7
+   ],
+   [
+    3922.95,
+    5.84,
+    1812.7
+   ],
+   [
+    3922.95,
+    5.84,
+    1812.7
+   ],
+   [
+    3922.98,
+    5.84,
+    1812.91
+   ],
+   [
+    3923.04,
+    5.84,
+    1812.89
+   ]
+  ]
+ },
+ {
+  "name": "",
+  "type": "Mesh",
+  "inst": false,
+  "mats": [
+   "MeshStandardMaterial"
+  ],
+  "count": 12,
+  "of": 96,
+  "geom": "BufferGeometry",
+  "ud": [],
+  "pts": [
+   [
+    3917.42,
+    6.52,
+    1827.94
+   ],
+   [
+    3917.35,
+    6.53,
+    1827.93
+   ],
+   [
+    3917.42,
+    6.52,
+    1827.94
+   ],
+   [
+    3916.97,
+    6.51,
+    1827.89
+   ],
+   [
+    3916.91,
+    6.52,
+    1827.88
+   ],
+   [
+    3916.91,
+    6.52,
+    1827.88
+   ],
+   [
+    3916.91,
+    6.52,
+    1828.12
+   ],
+   [
+    3916.97,
+    6.53,
+    1828.11
+   ]
+  ]
+ }
+]

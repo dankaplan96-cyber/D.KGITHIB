@@ -1,0 +1,13 @@
+[29s] 1 areas ["isle_otringal"]
+[32s] isle_otringal: 508 cells, 236 samples (236 tried), 0 not out fast, 0 trapped, 0 notches 1702 ms (dressed: {"dress139":4,"nature142":6}) 
+[32s] areas 1, trapped 0, new 0, notches 0 (new 0), errors 0; report /tmp/claude-0/s/888425856832/scratchpad/k613b-otrsweep-after.json 
+PASS every area swept (1): built, entered and filled 
+PASS no wedge outside the known list: a gap narrower than him with floor reached beyond it, or an inner corner sharper than 60° that a 30° turn does not free him from (v182's Dino-Fly pocket, 51°); corners of 60-75° are listed, not judged 
+PASS no trapped pocket a player can reach (walk, drop, Athletic jump) and not walk or jump out of, outside KNOWN 
+--- verdict (tests/README.md "Reading a verdict") ---
+functional: 3 passed, 0 failed
+errors:     none
+resources:  no required file missing, 0 optional
+visual:     0 capture(s) written for review, not judged here
+VERDICT: PASS
+ALL PASSED

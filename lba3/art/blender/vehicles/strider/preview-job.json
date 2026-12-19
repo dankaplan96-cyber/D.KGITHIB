@@ -1,0 +1,1 @@
+{"op": "preview", "name": "strider: the blue riding animal, views", "input": "art/blender/vehicles/strider/work/strider.blend", "output": "art/blender/vehicles/strider/previews", "options": {"resolution": 512, "modes": ["textured", "neutral"]}}

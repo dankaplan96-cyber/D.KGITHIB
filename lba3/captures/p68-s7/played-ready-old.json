@@ -1,0 +1,187 @@
+{
+ "Citadel: the square": {
+  "calls": [
+   177,
+   254,
+   401
+  ],
+  "ktris": [
+   486,
+   731,
+   1056
+  ]
+ },
+ "Citadel: Twinsen's street": {
+  "calls": [
+   112,
+   233,
+   439
+  ],
+  "ktris": [
+   397,
+   767,
+   1632
+  ]
+ },
+ "Citadel: the harbour (the ferry leaves)": {
+  "calls": [
+   137,
+   226,
+   305
+  ],
+  "ktris": [
+   376,
+   666,
+   1107
+  ]
+ },
+ "ready": {
+  "people": true,
+  "kits": true,
+  "cast": 23
+ },
+ "the island: the ferry's pier (the landing)": {
+  "calls": [
+   76,
+   169,
+   280
+  ],
+  "ktris": [
+   326,
+   632,
+   1032
+  ]
+ },
+ "the island: the quay": {
+  "calls": [
+   106,
+   186,
+   272
+  ],
+  "ktris": [
+   416,
+   673,
+   1021
+  ]
+ },
+ "the island: the street to the town": {
+  "calls": [
+   171,
+   217,
+   274
+  ],
+  "ktris": [
+   593,
+   776,
+   983
+  ]
+ },
+ "the island: the tavern's corner": {
+  "calls": [
+   154,
+   210,
+   258
+  ],
+  "ktris": [
+   526,
+   778,
+   978
+  ]
+ },
+ "the island: the west green": {
+  "calls": [
+   140,
+   204,
+   297
+  ],
+  "ktris": [
+   499,
+   736,
+   982
+  ]
+ },
+ "the island: the upper terrace": {
+  "calls": [
+   160,
+   214,
+   270
+  ],
+  "ktris": [
+   655,
+   792,
+   952
+  ]
+ },
+ "the island: the Library's gardens": {
+  "calls": [
+   93,
+   173,
+   296
+  ],
+  "ktris": [
+   402,
+   689,
+   1091
+  ]
+ },
+ "the island: the market": {
+  "calls": [
+   149,
+   203,
+   291
+  ],
+  "ktris": [
+   479,
+   726,
+   946
+  ]
+ },
+ "the island: the east houses": {
+  "calls": [
+   96,
+   170,
+   280
+  ],
+  "ktris": [
+   399,
+   652,
+   1032
+  ]
+ },
+ "the island: the windmill": {
+  "calls": [
+   83,
+   163,
+   282
+  ],
+  "ktris": [
+   369,
+   645,
+   1058
+  ]
+ },
+ "the island: the bandstand": {
+  "calls": [
+   126,
+   189,
+   261
+  ],
+  "ktris": [
+   424,
+   667,
+   917
+  ]
+ },
+ "the island: the lookout": {
+  "calls": [
+   87,
+   154,
+   285
+  ],
+  "ktris": [
+   488,
+   671,
+   1077
+  ]
+ }
+}

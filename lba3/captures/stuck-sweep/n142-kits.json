@@ -1,0 +1,568 @@
+{
+ "tag": "n142-kits",
+ "save": "new game",
+ "when": "2026-12-08T08:38:21.784Z",
+ "areas": [
+  {
+   "id": "zeelich",
+   "outdoor": true,
+   "cell": 0.5,
+   "seeds": 1,
+   "cells": 8031,
+   "samples": 2213,
+   "tried": 2213,
+   "candidates": 0,
+   "confirmed": 0,
+   "trapped": [],
+   "notches": [
+    {
+     "x": 2403.48,
+     "z": 10,
+     "y": 6,
+     "angle": 0,
+     "dir": 2,
+     "esc": 0.79,
+     "held": false,
+     "through": false,
+     "pair": [
+      "box 8.10x0.12 @2404.00,17.10 top+2.40",
+      "box 2.18x1.98 @2400.90,11.80 top+6.00"
+     ],
+     "hits": 4,
+     "local": [
+      3.48,
+      10
+     ]
+    }
+   ],
+   "capped": false,
+   "ms": {
+    "fill": 5161,
+    "fast": 21228,
+    "all": 26421
+   },
+   "dressed": {
+    "dress139": 9,
+    "nature142": 8
+   }
+  },
+  {
+   "id": "desert",
+   "outdoor": true,
+   "cell": 0.5,
+   "seeds": 15,
+   "cells": 113849,
+   "samples": 17646,
+   "tried": 6000,
+   "candidates": 0,
+   "confirmed": 0,
+   "trapped": [],
+   "notches": [
+    {
+     "x": 3438.89,
+     "z": -33.79,
+     "y": 1.6,
+     "angle": 5,
+     "dir": 0,
+     "esc": 0.12,
+     "held": true,
+     "through": true,
+     "pair": [
+      "box 1.45x0.08 @3439.09,-34.00 top+2.60",
+      "cyl r0.38 @3439.40,-33.20 top+0.92"
+     ],
+     "hits": 8,
+     "local": [
+      38.89,
+      -33.79
+     ]
+    },
+    {
+     "x": 3381.38,
+     "z": -76.54,
+     "y": 9.89,
+     "angle": 13,
+     "dir": 1,
+     "esc": 2.82,
+     "held": false,
+     "through": true,
+     "pair": [
+      "box 0.12x1.75 @3381.90,-76.70 top+3.63",
+      "box 2.30x0.95 @3380.28,-78.25 top+0.56"
+     ],
+     "hits": 1,
+     "local": [
+      -18.62,
+      -76.54
+     ]
+    },
+    {
+     "x": 3385.92,
+     "z": 5.31,
+     "y": 3.41,
+     "angle": 66,
+     "dir": 3,
+     "esc": 0,
+     "held": true,
+     "through": false,
+     "pair": [
+      "cyl r0.31 @3386.60,5.10 top+0.97",
+      "box 0.35x0.06 @3385.61,4.98 top+0.57 (chamfer)"
+     ],
+     "hits": 2,
+     "local": [
+      -14.08,
+      5.31
+     ]
+    },
+    {
+     "x": 3364.71,
+     "z": -44.48,
+     "y": 1.6,
+     "angle": 70,
+     "dir": 4,
+     "esc": 0.01,
+     "held": true,
+     "through": false,
+     "pair": [
+      "box 0.34x0.06 @3365.15,-44.65 top+0.87 (chamfer)",
+      "box 0.32x0.06 @3364.28,-44.68 top+0.88 (chamfer)"
+     ],
+     "hits": 1,
+     "local": [
+      -35.29,
+      -44.48
+     ]
+    },
+    {
+     "x": 3450.46,
+     "z": -122.64,
+     "y": 1.7,
+     "angle": 66,
+     "dir": 1,
+     "esc": 0.24,
+     "held": true,
+     "through": false,
+     "pair": [
+      "box 3.30x0.20 @3446.85,-122.20 top+2.60",
+      "box 0.52x0.16 @3450.91,-122.28 top+0.68 (chamfer)"
+     ],
+     "hits": 1,
+     "local": [
+      50.46,
+      -122.64
+     ]
+    }
+   ],
+   "capped": false,
+   "ms": {
+    "fill": 7133,
+    "fast": 23491,
+    "all": 30645
+   },
+   "dressed": {
+    "dress139": 10,
+    "nature142": 19
+   }
+  },
+  {
+   "id": "hamalayi",
+   "outdoor": true,
+   "cell": 0.5,
+   "seeds": 8,
+   "cells": 80123,
+   "samples": 11056,
+   "tried": 6000,
+   "candidates": 0,
+   "confirmed": 0,
+   "trapped": [],
+   "notches": [
+    {
+     "x": 4287.2,
+     "z": -22.91,
+     "y": 11.97,
+     "angle": 21,
+     "dir": 3,
+     "esc": 0,
+     "held": true,
+     "through": false,
+     "pair": [
+      "box 2.40x4.40 @4290.00,-22.10 top+7.78",
+      "cyl r0.68 @4286.40,-22.61 top+1.03"
+     ],
+     "hits": 3,
+     "local": [
+      -12.8,
+      -22.91
+     ]
+    },
+    {
+     "x": 4286,
+     "z": -23.25,
+     "y": 12.42,
+     "angle": 49,
+     "dir": 4,
+     "esc": 0,
+     "held": true,
+     "through": false,
+     "pair": [
+      "cyl r0.68 @4286.40,-22.61 top+0.58",
+      "cyl r0.68 @4284.90,-23.16 top+1.58"
+     ],
+     "hits": 3,
+     "local": [
+      -14,
+      -23.25
+     ]
+    },
+    {
+     "x": 4341.02,
+     "z": -36.38,
+     "y": 22.09,
+     "angle": 3,
+     "dir": 2,
+     "esc": 0.72,
+     "held": false,
+     "through": false,
+     "pair": [
+      "cyl r0.62 @4339.96,-36.33 top+0.99",
+      "box 0.40x0.30 @4341.72,-36.20 top+1.91"
+     ],
+     "hits": 2,
+     "local": [
+      41.02,
+      -36.38
+     ]
+    }
+   ],
+   "capped": false,
+   "ms": {
+    "fill": 4565,
+    "fast": 23264,
+    "all": 27847
+   },
+   "dressed": {
+    "dress139": 12,
+    "nature142": 22
+   }
+  },
+  {
+   "id": "isle_otringal",
+   "outdoor": true,
+   "cell": 0.5,
+   "seeds": 26,
+   "cells": 31857,
+   "samples": 11113,
+   "tried": 6000,
+   "candidates": 0,
+   "confirmed": 0,
+   "trapped": [],
+   "notches": [
+    {
+     "x": 1918.44,
+     "z": 1846,
+     "y": 4.41,
+     "angle": 75,
+     "dir": 1,
+     "esc": 0,
+     "held": true,
+     "through": false,
+     "pair": [
+      "box 0.86x0.86 @1919.69,1845.37 top+1.21",
+      "cyl r0.12 @1918.30,1846.50 top+2.98"
+     ],
+     "hits": 1,
+     "local": [
+      18.44,
+      46
+     ]
+    }
+   ],
+   "capped": false,
+   "ms": {
+    "fill": 3838,
+    "fast": 25972,
+    "all": 29828
+   },
+   "dressed": {
+    "dress139": 4,
+    "nature142": 6
+   }
+  },
+  {
+   "id": "isle_knartas",
+   "outdoor": true,
+   "cell": 0.5,
+   "seeds": 21,
+   "cells": 12377,
+   "samples": 4807,
+   "tried": 4807,
+   "candidates": 0,
+   "confirmed": 0,
+   "trapped": [],
+   "notches": [
+    {
+     "x": 2254.97,
+     "z": 1813.28,
+     "y": 2.9,
+     "angle": 8,
+     "dir": 0,
+     "esc": 0.02,
+     "held": true,
+     "through": true,
+     "pair": [
+      "cyl r2.71 @2252.18,1814.65 top+4.71",
+      "cyl r0.66 @2255.98,1812.95 top+0.74"
+     ],
+     "hits": 2,
+     "local": [
+      24.97,
+      13.28
+     ]
+    },
+    {
+     "x": 2259.74,
+     "z": 1825.45,
+     "y": 2.91,
+     "angle": 60,
+     "dir": 5,
+     "esc": 0.01,
+     "held": true,
+     "through": false,
+     "pair": [
+      "box 0.97x0.21 @2258.43,1825.86 top+4.70",
+      "box 0.95x0.34 @2260.21,1824.71 top+0.51"
+     ],
+     "hits": 2,
+     "local": [
+      29.74,
+      25.45
+     ]
+    }
+   ],
+   "capped": false,
+   "ms": {
+    "fill": 2510,
+    "fast": 23390,
+    "all": 25919
+   },
+   "dressed": {
+    "dress139": 4,
+    "nature142": 6
+   }
+  },
+  {
+   "id": "isle_mosquibee",
+   "outdoor": true,
+   "cell": 0.5,
+   "seeds": 3,
+   "cells": 10154,
+   "samples": 5095,
+   "tried": 5095,
+   "candidates": 0,
+   "confirmed": 0,
+   "trapped": [],
+   "notches": [
+    {
+     "x": 2563.95,
+     "z": 1829.33,
+     "y": 10.27,
+     "angle": 72,
+     "dir": 1,
+     "esc": 0,
+     "held": true,
+     "through": false,
+     "pair": [
+      "box 1.71x0.13 @2563.41,1829.86 top+2.26",
+      "box 0.06x0.73 @2565.06,1829.15 top+1.80"
+     ],
+     "hits": 2,
+     "local": [
+      3.95,
+      29.33
+     ]
+    }
+   ],
+   "capped": false,
+   "ms": {
+    "fill": 945,
+    "fast": 21700,
+    "all": 22663
+   },
+   "dressed": {
+    "dress139": 3,
+    "nature142": 4
+   }
+  },
+  {
+   "id": "isle_undergas",
+   "outdoor": true,
+   "cell": 0.5,
+   "seeds": 2,
+   "cells": 17643,
+   "samples": 4683,
+   "tried": 4683,
+   "candidates": 0,
+   "confirmed": 0,
+   "trapped": [],
+   "notches": [
+    {
+     "x": 3252.54,
+     "z": 1746.9,
+     "y": 0.9,
+     "angle": 0,
+     "dir": 4,
+     "esc": 0.23,
+     "held": true,
+     "through": false,
+     "pair": [
+      "box 0.86x0.86 @3251.68,1746.07 top+0.62",
+      "box 0.86x0.86 @3253.39,1746.07 top+0.62"
+     ],
+     "hits": 1,
+     "local": [
+      32.54,
+      -53.1
+     ]
+    }
+   ],
+   "capped": false,
+   "ms": {
+    "fill": 1176,
+    "fast": 19570,
+    "all": 20764
+   },
+   "dressed": {
+    "dress139": 1,
+    "nature142": 2
+   }
+  },
+  {
+   "id": "isle_platform",
+   "outdoor": true,
+   "cell": 0.5,
+   "seeds": 8,
+   "cells": 12685,
+   "samples": 5363,
+   "tried": 5363,
+   "candidates": 1,
+   "confirmed": 1,
+   "trapped": [],
+   "notches": [
+    {
+     "x": 3908.07,
+     "z": 1796.04,
+     "y": 3.34,
+     "angle": 75,
+     "dir": 4,
+     "esc": 0.15,
+     "held": true,
+     "through": false,
+     "pair": [
+      "box 0.21x0.85 @3908.68,1795.29 top+0.32",
+      "box 0.41x0.06 @3908.10,1795.55 top+0.32 (chamfer)"
+     ],
+     "hits": 1,
+     "local": [
+      28.07,
+      -3.96
+     ]
+    },
+    {
+     "x": 3926.33,
+     "z": 1803.35,
+     "y": 1.23,
+     "angle": 0,
+     "dir": 4,
+     "esc": 0,
+     "held": true,
+     "through": false,
+     "pair": [
+      "box 0.86x0.86 @3927.09,1802.57 top+0.71",
+      "box 0.86x0.86 @3927.09,1804.28 top+0.71"
+     ],
+     "hits": 1,
+     "local": [
+      46.33,
+      3.35
+     ]
+    },
+    {
+     "x": 3909.9,
+     "z": 1787.71,
+     "y": 2.72,
+     "angle": 58,
+     "dir": 7,
+     "esc": 0,
+     "held": true,
+     "through": false,
+     "pair": [
+      "box 2.90x1.90 @3907.60,1790.50 top+4.82",
+      "cyl r0.16 @3910.21,1788.21 top+1.70"
+     ],
+     "hits": 1,
+     "local": [
+      29.9,
+      -12.29
+     ]
+    }
+   ],
+   "capped": false,
+   "ms": {
+    "fill": 1541,
+    "fast": 23129,
+    "all": 24934
+   },
+   "dressed": {
+    "dress139": 3,
+    "nature142": 6
+   }
+  },
+  {
+   "id": "isle_orchard",
+   "outdoor": true,
+   "cell": 0.5,
+   "seeds": 2,
+   "cells": 12587,
+   "samples": 2446,
+   "tried": 2446,
+   "candidates": 0,
+   "confirmed": 0,
+   "trapped": [],
+   "notches": [],
+   "capped": false,
+   "ms": {
+    "fill": 958,
+    "fast": 10150,
+    "all": 11123
+   },
+   "dressed": {
+    "dress139": 1,
+    "nature142": 1
+   }
+  },
+  {
+   "id": "isle_oldwatch",
+   "outdoor": true,
+   "cell": 0.5,
+   "seeds": 1,
+   "cells": 4568,
+   "samples": 1364,
+   "tried": 1364,
+   "candidates": 2,
+   "confirmed": 2,
+   "trapped": [],
+   "notches": [],
+   "capped": false,
+   "ms": {
+    "fill": 528,
+    "fast": 5973,
+    "all": 6959
+   },
+   "dressed": {
+    "dress139": 0,
+    "nature142": 1
+   }
+  }
+ ]
+}

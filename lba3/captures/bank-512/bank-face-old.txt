@@ -1,0 +1,221 @@
+citadel: 26315 faces, 5413132 samples; banks 42, plain-colour 0, fights 0, holes 0; masonry null (1 s)
+   bank {"at":[-30.5,7.23,-27.96],"band":2.42,"cols":3,"out":0.3,"foot":[0.12,7.3],"n":[0,1],"path":"Buffer<asylum-climb","top":7.25}
+   bank {"at":[-32.83,6.97,-27.16],"band":1.77,"cols":4,"out":0.02,"foot":[0.62,4.71],"n":[0,1],"path":"Buffer<asylum-climb","top":6.99}
+   bank {"at":[-34,6.33,-25],"band":1.59,"cols":2,"out":0.02,"foot":[0.82,2.4],"n":[0.98,0.18],"path":"Buffer<asylum-climb","top":6.37}
+   bank {"at":[-33.91,6.35,-25.11],"band":1.1,"cols":2,"out":0.04,"foot":[1.22,2.34],"n":[0.98,-0.21],"path":"Buffer<asylum-climb","top":6.45}
+   bank {"at":[-119.82,0.73,35.52],"band":0.99,"cols":5,"out":0.02,"foot":[0.82,-3.14],"n":[-1,-0.1],"path":"Buffer<harbour<Group","top":0.79}
+   bank {"at":[-119.84,0.64,52.43],"band":0.89,"cols":5,"out":0.02,"foot":[0.82,-3.07],"n":[-1,0.1],"path":"Buffer<harbour<Group","top":0.64}
+   bank {"at":[-34.07,6.73,-25.01],"band":0.88,"cols":1,"out":0.02,"foot":[0.22,6.24],"n":[-0.18,0.98],"path":"Buffer<asylum-climb","top":6.74}
+   bank {"at":[-30.5,7.38,-28.33],"band":0.77,"cols":3,"out":0.02,"foot":[1.02,2.83],"n":[1,0],"path":"Buffer<asylum-climb","top":7.39}
+   bank {"at":[-34.1,5.88,-24.08],"band":0.74,"cols":4,"out":0.02,"foot":[0.92,2.43],"n":[0.98,0.18],"path":"Buffer<asylum-climb","top":5.94}
+   bank {"at":[-34.18,6.2,-23.63],"band":0.73,"cols":3,"out":0.02,"foot":[1.02,2.43],"n":[0.98,0.18],"path":"Buffer<asylum-climb","top":6.24}
+   bank {"at":[-76.04,3.63,-29.39],"band":0.7,"cols":1,"out":0.06,"foot":[1.12,-2.24],"n":[-0.92,-0.38],"path":"Buffer<flat-town<Group","top":3.68}
+   bank {"at":[-31.96,4.49,-27.16],"band":0.69,"cols":5,"out":0.02,"foot":[0.62,2.3],"n":[0,1],"path":"Buffer<asylum-climb","top":4.56}
+   bank {"at":[-91.24,0.25,45.2],"band":0.49,"cols":4,"out":0.02,"foot":[0.72,-5.65],"n":[-1,0],"path":"Buffer<harbour<Group","top":0.27}
+   bank {"at":[-91.24,0.25,46],"band":0.49,"cols":5,"out":0.02,"foot":[0.72,-2.49],"n":[-1,0],"path":"Buffer<harbour<Group","top":0.27}
+   bank {"at":[-91.24,0.25,47],"band":0.49,"cols":5,"out":0.02,"foot":[0.72,-2.49],"n":[-1,0],"path":"Buffer<harbour<Group","top":0.27}
+   bank {"at":[-91.24,0.25,48],"band":0.49,"cols":5,"out":0.02,"foot":[0.72,-2.49],"n":[-1,0],"path":"Buffer<harbour<Group","top":0.27}
+   bank {"at":[-91.25,0.23,49.09],"band":0.48,"cols":5,"out":0.02,"foot":[0.72,-2.49],"n":[-1,0],"path":"Buffer<harbour<Group","top":0.27}
+   bank {"at":[-119.93,0.17,47.55],"band":0.44,"cols":5,"out":0.02,"foot":[0.82,-3.19],"n":[-1,0],"path":"Buffer<harbour<Group","top":0.17}
+   bank {"at":[-119.93,0.17,48.05],"band":0.44,"cols":5,"out":0.02,"foot":[0.82,-3.19],"n":[-1,0],"path":"Buffer<harbour<Group","top":0.17}
+   bank {"at":[-119.93,0.17,49.05],"band":0.44,"cols":5,"out":0.02,"foot":[0.82,-3.19],"n":[-1,0],"path":"Buffer<harbour<Group","top":0.17}
+   bank {"at":[-119.93,0.17,50.05],"band":0.44,"cols":5,"out":0.02,"foot":[0.82,-3.19],"n":[-1,0],"path":"Buffer<harbour<Group","top":0.17}
+   bank {"at":[-119.93,0.17,51.05],"band":0.44,"cols":5,"out":0.02,"foot":[0.82,-3.19],"n":[-1,0],"path":"Buffer<harbour<Group","top":0.17}
+   bank {"at":[-119.93,0.14,46.4],"band":0.41,"cols":5,"out":0.02,"foot":[0.82,-3.19],"n":[-1,0],"path":"Buffer<harbour<Group","top":0.16}
+   bank {"at":[-119.93,0.14,36],"band":0.4,"cols":5,"out":0.02,"foot":[0.82,-3.19],"n":[-1,0],"path":"Buffer<harbour<Group","top":0.16}
+   bank {"at":[-119.93,0.14,37],"band":0.4,"cols":5,"out":0.02,"foot":[0.82,-3.19],"n":[-1,0],"path":"Buffer<harbour<Group","top":0.16}
+   bank {"at":[-119.93,0.14,38],"band":0.4,"cols":5,"out":0.02,"foot":[0.82,-3.19],"n":[-1,0],"path":"Buffer<harbour<Group","top":0.16}
+   bank {"at":[-119.93,0.14,39],"band":0.4,"cols":5,"out":0.02,"foot":[0.82,-3.19],"n":[-1,0],"path":"Buffer<harbour<Group","top":0.16}
+   bank {"at":[-119.93,0.14,40],"band":0.4,"cols":5,"out":0.02,"foot":[0.82,-3.19],"n":[-1,0],"path":"Buffer<harbour<Group","top":0.16}
+   bank {"at":[-119.93,0.14,41],"band":0.4,"cols":3,"out":0.02,"foot":[0.82,-3.19],"n":[-1,0],"path":"Buffer<harbour<Group","top":0.16}
+   bank {"at":[-119.93,0.14,42.5],"band":0.4,"cols":3,"out":0.02,"foot":[0.82,-3.19],"n":[-1,0],"path":"Buffer<harbour<Group","top":0.16}
+   bank {"at":[-119.93,0.14,43],"band":0.4,"cols":3,"out":0.02,"foot":[0.82,-3.19],"n":[-1,0],"path":"Buffer<harbour<Group","top":0.16}
+   bank {"at":[-119.93,0.14,44.6],"band":0.4,"cols":3,"out":0.02,"foot":[0.82,-3.19],"n":[-1,0],"path":"Buffer<harbour<Group","top":0.16}
+   bank {"at":[-119.93,0.14,45],"band":0.4,"cols":5,"out":0.02,"foot":[0.82,-3.19],"n":[-1,0],"path":"Buffer<harbour<Group","top":0.16}
+   bank {"at":[-119.59,0.14,34.91],"band":0.4,"cols":1,"out":0.02,"foot":[1.02,-2.59],"n":[-0.88,-0.47],"path":"Buffer<harbour<Group","top":0.2}
+   bank {"at":[-119.59,0.44,53.05],"band":0.4,"cols":1,"out":0.08,"foot":[1.22,-1.52],"n":[-0.88,0.47],"path":"Buffer<harbour<Group","top":0.63}
+   bank {"at":[-84,0.05,50.96],"band":0.34,"cols":5,"out":0.02,"foot":[1.32,-3.2],"n":[0,1],"path":"Buffer<harbour<Group","top":0.05}
+   bank {"at":[-107.07,0.05,47.01],"band":0.33,"cols":3,"out":0.02,"foot":[1.42,-3.2],"n":[1,0],"path":"Buffer<harbour<Group","top":0.08}
+   bank {"at":[-107.07,0.05,46.91],"band":0.33,"cols":5,"out":0.02,"foot":[1.42,-3.2],"n":[1,0],"path":"Buffer<harbour<Group","top":0.08}
+   bank {"at":[-107.07,0.05,45.91],"band":0.33,"cols":2,"out":0.02,"foot":[1.42,-3.2],"n":[1,0],"path":"Buffer<harbour<Group","top":0.08}
+   bank {"at":[-82.92,0.01,50.96],"band":0.31,"cols":5,"out":0.02,"foot":[1.32,-3.2],"n":[0,1],"path":"Buffer<harbour<Group","top":0.04}
+   bank {"at":[-81.92,0.01,50.96],"band":0.31,"cols":5,"out":0.02,"foot":[1.32,-3.2],"n":[0,1],"path":"Buffer<harbour<Group","top":0.04}
+   bank {"at":[-80.92,0.01,50.96],"band":0.31,"cols":3,"out":0.02,"foot":[1.32,-3.2],"n":[0,1],"path":"Buffer<harbour<Group","top":0.04}
+FAIL citadel: no bank of ground in front of a wall face [{"at":[-30.5,7.23,-27.96],"band":2.42,"cols":3,"out":0.3,"foot":[0.12,7.3],"n":[0,1],"path":"Buffer<asylum-climb","top":7.25},{"at":[-32.83,6.97,-27.16],"band":1.77,"cols":4,"out":0.02,"foot":[0.62,4.71],"n":[0,1],"path":"Buffer<asylum-climb","top":6.99},{"at":[-34,6.33,-25],"band":1.59,"cols":2,"out":0.02,"foot":[0.82,2.4],"n":[0.98,0.18],"path":"Buffer<asylum-climb","top":6.37}]
+PASS citadel: no surface lying in the drawn ground (flicker) 
+PASS citadel: no terrain triangle taken out with nothing in its place 
+PASS citadel: the masonry adds no draw call (appended, or in a draw batch) 
+zeelich: no terrain; banks 0, plain-colour 0, fights 0, holes 0; masonry null (2 s)
+PASS zeelich: no bank of ground in front of a wall face 
+PASS zeelich: no surface lying in the drawn ground (flicker) 
+PASS zeelich: no terrain triangle taken out with nothing in its place 
+PASS zeelich: the masonry adds no draw call (appended, or in a draw batch) 
+desert: 15418 faces, 1734068 samples; banks 5, plain-colour 6, fights 0, holes 0; masonry null (2 s)
+   bank {"at":[3431.3,7.55,58.3],"band":0.78,"cols":2,"out":0.02,"foot":[0.42,6.7],"n":[-1,0],"path":"Buffer<desert","top":7.63}
+   bank {"at":[3431.87,4.12,56.4],"band":0.57,"cols":2,"out":0.02,"foot":[0.42,3.3],"n":[0,-1],"path":"Buffer<desert","top":4.18}
+   bank {"at":[3432.83,4.52,56.4],"band":0.54,"cols":5,"out":0.02,"foot":[0.52,3.3],"n":[0,-1],"path":"Buffer<desert","top":4.52}
+   bank {"at":[3433.25,4.55,56.4],"band":0.5,"cols":3,"out":0.02,"foot":[0.52,3.3],"n":[0,-1],"path":"Buffer<desert","top":4.56}
+   bank {"at":[3431.3,6.48,57.93],"band":0.39,"cols":1,"out":0.02,"foot":[0.42,5.68],"n":[-1,0],"path":"Buffer<desert","top":6.64}
+   plain {"at":[3405.88,7.12,1.99],"band":2.73,"cols":3,"out":0.04,"foot":[2.22,1.11],"n":[0.3,-0.95],"path":"Buffer<desert","top":7.29}
+   plain {"at":[3401.62,5.29,2.76],"band":1.09,"cols":2,"out":0.04,"foot":[1.12,2.29],"n":[-0.68,-0.73],"path":"Buffer<desert","top":5.37}
+   plain {"at":[3434.18,4.26,56.33],"band":0.5,"cols":4,"out":0.02,"foot":[0.42,3.3],"n":[0,-1],"path":"Buffer<desert","top":4.26}
+FAIL desert: no bank of ground in front of a wall face [{"at":[3431.3,7.55,58.3],"band":0.78,"cols":2,"out":0.02,"foot":[0.42,6.7],"n":[-1,0],"path":"Buffer<desert","top":7.63},{"at":[3431.87,4.12,56.4],"band":0.57,"cols":2,"out":0.02,"foot":[0.42,3.3],"n":[0,-1],"path":"Buffer<desert","top":4.18},{"at":[3432.83,4.52,56.4],"band":0.54,"cols":5,"out":0.02,"foot":[0.52,3.3],"n":[0,-1],"path":"Buffer<desert","top":4.52}]
+PASS desert: no surface lying in the drawn ground (flicker) 
+PASS desert: no terrain triangle taken out with nothing in its place 
+PASS desert: the masonry adds no draw call (appended, or in a draw batch) 
+hamalayi: 13428 faces, 1339467 samples; banks 0, plain-colour 0, fights 0, holes 0; masonry null (2 s)
+PASS hamalayi: no bank of ground in front of a wall face 
+PASS hamalayi: no surface lying in the drawn ground (flicker) 
+PASS hamalayi: no terrain triangle taken out with nothing in its place 
+PASS hamalayi: the masonry adds no draw call (appended, or in a draw batch) 
+ballastra: no terrain; banks 0, plain-colour 0, fights 0, holes 0; masonry null (1 s)
+PASS ballastra: no bank of ground in front of a wall face 
+PASS ballastra: no surface lying in the drawn ground (flicker) 
+PASS ballastra: no terrain triangle taken out with nothing in its place 
+PASS ballastra: the masonry adds no draw call (appended, or in a draw batch) 
+bl_arches: no terrain; banks 0, plain-colour 0, fights 0, holes 0; masonry null (1 s)
+PASS bl_arches: no bank of ground in front of a wall face 
+PASS bl_arches: no surface lying in the drawn ground (flicker) 
+PASS bl_arches: no terrain triangle taken out with nothing in its place 
+PASS bl_arches: the masonry adds no draw call (appended, or in a draw batch) 
+bl_gardens: no terrain; banks 0, plain-colour 0, fights 0, holes 0; masonry null (1 s)
+PASS bl_gardens: no bank of ground in front of a wall face 
+PASS bl_gardens: no surface lying in the drawn ground (flicker) 
+PASS bl_gardens: no terrain triangle taken out with nothing in its place 
+PASS bl_gardens: the masonry adds no draw call (appended, or in a draw batch) 
+p68: 1866 faces, 1415070 samples; banks 0, plain-colour 0, fights 0, holes 0; masonry null (1 s)
+PASS p68: no bank of ground in front of a wall face 
+PASS p68: no surface lying in the drawn ground (flicker) 
+PASS p68: no terrain triangle taken out with nothing in its place 
+PASS p68: the masonry adds no draw call (appended, or in a draw batch) 
+isle_otringal: 27387 faces, 2968223 samples; banks 28, plain-colour 0, fights 0, holes 0; masonry null (2 s)
+   bank {"at":[1924.82,22.06,1743.84],"band":3.33,"cols":4,"out":0.06,"foot":[1.12,18.73],"n":[-0.31,-0.95],"path":"Buffer<isle_otringal","top":22.08}
+   bank {"at":[1924.82,22.06,1736.97],"band":1.47,"cols":3,"out":0.02,"foot":[1.22,18.73],"n":[-0.81,-0.59],"path":"Buffer<isle_otringal","top":22.08}
+   bank {"at":[1907.63,9.25,1827.55],"band":1.3,"cols":4,"out":0.02,"foot":[0.92,6.54],"n":[0,1],"path":"Buffer<isle_otringal","top":9.29}
+   bank {"at":[1924.77,21.77,1734.97],"band":1.18,"cols":3,"out":0.04,"foot":[1.12,18.73],"n":[-0.81,-0.59],"path":"Buffer<isle_otringal","top":21.85}
+   bank {"at":[1907.6,11.14,1827.06],"band":1.18,"cols":2,"out":0,"foot":[1.12,6.54],"n":[0.38,0.92],"path":"Buffer<isle_otringal","top":11.16}
+   bank {"at":[1907.6,12.53,1826.67],"band":1.18,"cols":2,"out":0.02,"foot":[1.12,9.17],"n":[1,0],"path":"Buffer<isle_otringal","top":12.57}
+   bank {"at":[1924.82,22.06,1745.96],"band":1.08,"cols":4,"out":0.02,"foot":[1.22,18.73],"n":[-0.81,-0.59],"path":"Buffer<isle_otringal","top":22.08}
+   bank {"at":[1925.06,21.28,1743.08],"band":0.88,"cols":1,"out":0.02,"foot":[0.62,18.73],"n":[-0.31,-0.95],"path":"Buffer<isle_otringal","top":21.3}
+   bank {"at":[1907.45,7.68,1828.15],"band":0.84,"cols":2,"out":0.04,"foot":[0.52,6.54],"n":[1,0],"path":"Buffer<isle_otringal","top":7.83}
+   bank {"at":[1906.9,10.66,1827.89],"band":0.75,"cols":5,"out":0.02,"foot":[1.32,6.54],"n":[0,1],"path":"Buffer<isle_otringal","top":10.72}
+   bank {"at":[1909.37,17.23,1773.03],"band":0.73,"cols":2,"out":0.02,"foot":[1.42,12.73],"n":[0,1],"path":"Buffer<isle_otringal","top":17.3}
+   bank {"at":[1900.05,11.04,1827.82],"band":0.69,"cols":5,"out":0.02,"foot":[1.42,6.54],"n":[0,1],"path":"Buffer<isle_otringal","top":11.12}
+   bank {"at":[1901.97,13.58,1773.63],"band":0.58,"cols":5,"out":0.02,"foot":[0.42,12.73],"n":[-1,0],"path":"Buffer<isle_otringal","top":13.58}
+   bank {"at":[1901.97,13.57,1774.04],"band":0.56,"cols":1,"out":0.02,"foot":[0.42,12.73],"n":[-1,0],"path":"Buffer<isle_otringal","top":13.58}
+   bank {"at":[1903.09,17.03,1773.11],"band":0.54,"cols":5,"out":0.02,"foot":[1.32,12.73],"n":[0,1],"path":"Buffer<isle_otringal","top":17.06}
+   bank {"at":[1905.99,17.03,1773.11],"band":0.54,"cols":5,"out":0.02,"foot":[1.32,12.73],"n":[0,1],"path":"Buffer<isle_otringal","top":17.06}
+   bank {"at":[1906.56,17.02,1773.11],"band":0.54,"cols":5,"out":0.02,"foot":[1.32,12.73],"n":[0,1],"path":"Buffer<isle_otringal","top":17.06}
+   bank {"at":[1907.53,17.03,1773.11],"band":0.54,"cols":5,"out":0.02,"foot":[1.32,12.73],"n":[0,1],"path":"Buffer<isle_otringal","top":17.06}
+   bank {"at":[1908.49,17.03,1773.11],"band":0.54,"cols":5,"out":0.02,"foot":[1.32,12.73],"n":[0,1],"path":"Buffer<isle_otringal","top":17.06}
+   bank {"at":[1902.62,10.85,1827.9],"band":0.54,"cols":5,"out":0.02,"foot":[1.32,6.54],"n":[0,1],"path":"Buffer<isle_otringal","top":10.87}
+   bank {"at":[1903.59,10.85,1827.9],"band":0.54,"cols":5,"out":0.02,"foot":[1.32,6.54],"n":[0,1],"path":"Buffer<isle_otringal","top":10.87}
+   bank {"at":[1905.12,10.84,1827.9],"band":0.54,"cols":5,"out":0.02,"foot":[1.32,6.54],"n":[0,1],"path":"Buffer<isle_otringal","top":10.88}
+   bank {"at":[1904.62,17.02,1773.11],"band":0.52,"cols":5,"out":0.02,"foot":[1.32,12.73],"n":[0,1],"path":"Buffer<isle_otringal","top":17.06}
+   bank {"at":[1901.65,10.85,1827.9],"band":0.51,"cols":5,"out":0.02,"foot":[1.32,6.54],"n":[0,1],"path":"Buffer<isle_otringal","top":10.87}
+   bank {"at":[1904.15,10.84,1827.9],"band":0.51,"cols":5,"out":0.02,"foot":[1.32,6.54],"n":[0,1],"path":"Buffer<isle_otringal","top":10.87}
+   bank {"at":[1909.42,18.8,1772.61],"band":0.5,"cols":1,"out":0.02,"foot":[1.82,12.73],"n":[0,1],"path":"Buffer<isle_otringal","top":18.87}
+   bank {"at":[1924.82,22.06,1735.02],"band":0.49,"cols":1,"out":0.02,"foot":[1.22,18.73],"n":[-0.81,0.59],"path":"Buffer<isle_otringal","top":22.08}
+   bank {"at":[1902.93,16.95,1773.1],"band":0.4,"cols":1,"out":0.04,"foot":[1.32,12.73],"n":[0,1],"path":"Buffer<isle_otringal","top":17.05}
+FAIL isle_otringal: no bank of ground in front of a wall face [{"at":[1924.82,22.06,1743.84],"band":3.33,"cols":4,"out":0.06,"foot":[1.12,18.73],"n":[-0.31,-0.95],"path":"Buffer<isle_otringal","top":22.08},{"at":[1924.82,22.06,1736.97],"band":1.47,"cols":3,"out":0.02,"foot":[1.22,18.73],"n":[-0.81,-0.59],"path":"Buffer<isle_otringal","top":22.08},{"at":[1907.63,9.25,1827.55],"band":1.3,"cols":4,"out":0.02,"foot":[0.92,6.54],"n":[0,1],"path":"Buffer<isle_otringal","top":9.29}]
+PASS isle_otringal: no surface lying in the drawn ground (flicker) 
+PASS isle_otringal: no terrain triangle taken out with nothing in its place 
+PASS isle_otringal: the masonry adds no draw call (appended, or in a draw batch) 
+isle_knartas: 11490 faces, 1537095 samples; banks 3, plain-colour 0, fights 0, holes 0; masonry null (1 s)
+   bank {"at":[2246.65,0.26,1842.59],"band":0.54,"cols":4,"out":0.02,"foot":[0.32,-0.38],"n":[0,1],"path":"Buffer<isle_knartas","top":0.27}
+   bank {"at":[2245.6,0.62,1842.59],"band":0.5,"cols":3,"out":0.02,"foot":[0.32,-0.02],"n":[0,1],"path":"Buffer<isle_knartas","top":0.62}
+   bank {"at":[2247,0.11,1842.59],"band":0.4,"cols":2,"out":0.02,"foot":[0.32,-0.49],"n":[0,1],"path":"Buffer<isle_knartas","top":0.15}
+FAIL isle_knartas: no bank of ground in front of a wall face [{"at":[2246.65,0.26,1842.59],"band":0.54,"cols":4,"out":0.02,"foot":[0.32,-0.38],"n":[0,1],"path":"Buffer<isle_knartas","top":0.27},{"at":[2245.6,0.62,1842.59],"band":0.5,"cols":3,"out":0.02,"foot":[0.32,-0.02],"n":[0,1],"path":"Buffer<isle_knartas","top":0.62},{"at":[2247,0.11,1842.59],"band":0.4,"cols":2,"out":0.02,"foot":[0.32,-0.49],"n":[0,1],"path":"Buffer<isle_knartas","top":0.15}]
+PASS isle_knartas: no surface lying in the drawn ground (flicker) 
+PASS isle_knartas: no terrain triangle taken out with nothing in its place 
+PASS isle_knartas: the masonry adds no draw call (appended, or in a draw batch) 
+isle_mosquibee: 3801 faces, 600366 samples; banks 8, plain-colour 0, fights 0, holes 0; masonry null (1 s)
+   bank {"at":[2579.39,13.13,1808.9],"band":1.1,"cols":1,"out":0.02,"foot":null,"n":[0.38,0.92],"path":"Buffer<isle_mosquibee","top":13.25}
+   bank {"at":[2579.4,12.93,1810.89],"band":1,"cols":2,"out":0.02,"foot":[1.42,5.23],"n":[0.92,0.38],"path":"Buffer<isle_mosquibee","top":12.96}
+   bank {"at":[2592.86,5.98,1824.27],"band":0.88,"cols":1,"out":0.02,"foot":[1.82,1.16],"n":[0.81,0.59],"path":"Buffer<isle_mosquibee","top":6.01}
+   bank {"at":[2592.85,6.46,1823.69],"band":0.78,"cols":1,"out":0.04,"foot":[1.82,1.16],"n":[0.81,-0.59],"path":"Buffer<isle_mosquibee","top":6.54}
+   bank {"at":[2592.47,6.04,1825.2],"band":0.7,"cols":3,"out":0.02,"foot":[1.92,1.15],"n":[1,0],"path":"Buffer<isle_mosquibee","top":6.13}
+   bank {"at":[2593.01,5.69,1824.09],"band":0.68,"cols":1,"out":0.02,"foot":[1.62,1.16],"n":[0.81,0.59],"path":"Buffer<isle_mosquibee","top":5.77}
+   bank {"at":[2593,5.88,1823.99],"band":0.68,"cols":2,"out":0.02,"foot":[1.32,1.16],"n":[1,0],"path":"Buffer<isle_mosquibee","top":5.91}
+   bank {"at":[2592.47,6.81,1824.66],"band":0.62,"cols":4,"out":0.04,"foot":[1.92,1.15],"n":[1,0],"path":"Buffer<isle_mosquibee","top":6.85}
+FAIL isle_mosquibee: no bank of ground in front of a wall face [{"at":[2579.39,13.13,1808.9],"band":1.1,"cols":1,"out":0.02,"foot":null,"n":[0.38,0.92],"path":"Buffer<isle_mosquibee","top":13.25},{"at":[2579.4,12.93,1810.89],"band":1,"cols":2,"out":0.02,"foot":[1.42,5.23],"n":[0.92,0.38],"path":"Buffer<isle_mosquibee","top":12.96},{"at":[2592.86,5.98,1824.27],"band":0.88,"cols":1,"out":0.02,"foot":[1.82,1.16],"n":[0.81,0.59],"path":"Buffer<isle_mosquibee","top":6.01}]
+PASS isle_mosquibee: no surface lying in the drawn ground (flicker) 
+PASS isle_mosquibee: no terrain triangle taken out with nothing in its place 
+PASS isle_mosquibee: the masonry adds no draw call (appended, or in a draw batch) 
+isle_celebration: 1548 faces, 131269 samples; banks 0, plain-colour 0, fights 0, holes 0; masonry null (1 s)
+PASS isle_celebration: no bank of ground in front of a wall face 
+PASS isle_celebration: no surface lying in the drawn ground (flicker) 
+PASS isle_celebration: no terrain triangle taken out with nothing in its place 
+PASS isle_celebration: the masonry adds no draw call (appended, or in a draw batch) 
+isle_undergas: 4871 faces, 291672 samples; banks 0, plain-colour 0, fights 0, holes 0; masonry null (1 s)
+PASS isle_undergas: no bank of ground in front of a wall face 
+PASS isle_undergas: no surface lying in the drawn ground (flicker) 
+PASS isle_undergas: no terrain triangle taken out with nothing in its place 
+PASS isle_undergas: the masonry adds no draw call (appended, or in a draw batch) 
+isle_platform: 8079 faces, 1138891 samples; banks 22, plain-colour 0, fights 0, holes 0; masonry null (1 s)
+   bank {"at":[3903.01,7.75,1764.14],"band":1.23,"cols":4,"out":0.02,"foot":[1.02,4.95],"n":[1,0],"path":"Buffer<isle_platform","top":7.8}
+   bank {"at":[3912.9,8.17,1764.39],"band":1.11,"cols":5,"out":0.02,"foot":[1.12,4.93],"n":[1,0],"path":"Buffer<isle_platform","top":8.24}
+   bank {"at":[3901.03,6.41,1765.3],"band":1.02,"cols":4,"out":0,"foot":[0.62,4.94],"n":[0,1],"path":"Buffer<isle_platform","top":6.49}
+   bank {"at":[3912.9,10.47,1763.69],"band":0.91,"cols":2,"out":0.04,"foot":[1.82,4.77],"n":[1,0],"path":"Buffer<isle_platform","top":10.67}
+   bank {"at":[3912.24,5.86,1765.45],"band":0.87,"cols":3,"out":0.3,"foot":[0.12,5.96],"n":[1,0],"path":"Buffer<isle_platform","top":5.9}
+   bank {"at":[3926.24,5.19,1839.38],"band":0.55,"cols":4,"out":0.02,"foot":[1.82,0.02],"n":[1,0],"path":"Buffer<isle_platform","top":5.21}
+   bank {"at":[3903.01,8.11,1759.14],"band":0.53,"cols":5,"out":0.02,"foot":[1.12,4.95],"n":[1,0],"path":"Buffer<isle_platform","top":8.11}
+   bank {"at":[3903.01,8.1,1761.14],"band":0.53,"cols":5,"out":0.02,"foot":[1.12,4.95],"n":[1,0],"path":"Buffer<isle_platform","top":8.11}
+   bank {"at":[3903.01,8.11,1762.43],"band":0.53,"cols":5,"out":0.02,"foot":[1.12,4.95],"n":[1,0],"path":"Buffer<isle_platform","top":8.11}
+   bank {"at":[3902.5,9.79,1757.88],"band":0.52,"cols":1,"out":0.02,"foot":[1.62,4.94],"n":[1,0],"path":"Buffer<isle_platform","top":9.83}
+   bank {"at":[3903.01,8.1,1758.51],"band":0.52,"cols":4,"out":0.02,"foot":[1.12,4.95],"n":[1,0],"path":"Buffer<isle_platform","top":8.11}
+   bank {"at":[3903.01,8.1,1760.47],"band":0.52,"cols":5,"out":0.02,"foot":[1.12,4.95],"n":[1,0],"path":"Buffer<isle_platform","top":8.11}
+   bank {"at":[3903.01,8.1,1763.13],"band":0.52,"cols":5,"out":0.02,"foot":[1.12,4.95],"n":[1,0],"path":"Buffer<isle_platform","top":8.11}
+   bank {"at":[3901.03,6.48,1760.08],"band":0.5,"cols":5,"out":0.02,"foot":[0.62,4.88],"n":[-1,0],"path":"Buffer<isle_platform","top":6.49}
+   bank {"at":[3901.03,6.48,1759.98],"band":0.5,"cols":5,"out":0.02,"foot":[0.62,4.88],"n":[-1,0],"path":"Buffer<isle_platform","top":6.49}
+   bank {"at":[3901.03,6.48,1758.98],"band":0.5,"cols":3,"out":0.02,"foot":[0.62,4.88],"n":[-1,0],"path":"Buffer<isle_platform","top":6.49}
+   bank {"at":[3926.24,5.21,1838.86],"band":0.5,"cols":5,"out":0.02,"foot":[1.82,0.02],"n":[1,0],"path":"Buffer<isle_platform","top":5.21}
+   bank {"at":[3926.24,5.2,1837.64],"band":0.45,"cols":2,"out":0.02,"foot":[1.82,0.02],"n":[1,0],"path":"Buffer<isle_platform","top":5.25}
+   bank {"at":[3901.03,6.41,1764.9],"band":0.4,"cols":5,"out":0.04,"foot":[0.62,4.88],"n":[-1,0],"path":"Buffer<isle_platform","top":6.49}
+   bank {"at":[3901.03,6.41,1763.9],"band":0.4,"cols":5,"out":0.04,"foot":[0.62,4.88],"n":[-1,0],"path":"Buffer<isle_platform","top":6.49}
+   bank {"at":[3901.03,6.41,1762.9],"band":0.4,"cols":5,"out":0.04,"foot":[0.62,4.88],"n":[-1,0],"path":"Buffer<isle_platform","top":6.49}
+   bank {"at":[3901.03,6.41,1761.9],"band":0.4,"cols":5,"out":0.04,"foot":[0.62,4.88],"n":[-1,0],"path":"Buffer<isle_platform","top":6.49}
+FAIL isle_platform: no bank of ground in front of a wall face [{"at":[3903.01,7.75,1764.14],"band":1.23,"cols":4,"out":0.02,"foot":[1.02,4.95],"n":[1,0],"path":"Buffer<isle_platform","top":7.8},{"at":[3912.9,8.17,1764.39],"band":1.11,"cols":5,"out":0.02,"foot":[1.12,4.93],"n":[1,0],"path":"Buffer<isle_platform","top":8.24},{"at":[3901.03,6.41,1765.3],"band":1.02,"cols":4,"out":0,"foot":[0.62,4.94],"n":[0,1],"path":"Buffer<isle_platform","top":6.49}]
+PASS isle_platform: no surface lying in the drawn ground (flicker) 
+PASS isle_platform: no terrain triangle taken out with nothing in its place 
+PASS isle_platform: the masonry adds no draw call (appended, or in a draw batch) 
+isle_liftdock: no face over the terrain; banks 0, plain-colour 0, fights 0, holes 0; masonry null (0 s)
+PASS isle_liftdock: no bank of ground in front of a wall face 
+PASS isle_liftdock: no surface lying in the drawn ground (flicker) 
+PASS isle_liftdock: no terrain triangle taken out with nothing in its place 
+PASS isle_liftdock: the masonry adds no draw call (appended, or in a draw batch) 
+isle_orchard: 3504 faces, 145938 samples; banks 0, plain-colour 0, fights 0, holes 0; masonry null (0 s)
+PASS isle_orchard: no bank of ground in front of a wall face 
+PASS isle_orchard: no surface lying in the drawn ground (flicker) 
+PASS isle_orchard: no terrain triangle taken out with nothing in its place 
+PASS isle_orchard: the masonry adds no draw call (appended, or in a draw batch) 
+isle_oldwatch: 1253 faces, 41030 samples; banks 0, plain-colour 0, fights 0, holes 0; masonry null (0 s)
+PASS isle_oldwatch: no bank of ground in front of a wall face 
+PASS isle_oldwatch: no surface lying in the drawn ground (flicker) 
+PASS isle_oldwatch: no terrain triangle taken out with nothing in its place 
+PASS isle_oldwatch: the masonry adds no draw call (appended, or in a draw batch) 
+--- per area: banks / fights / holes
+citadel            42 / 0 / 0
+zeelich            0 / 0 / 0
+desert             5 / 0 / 0
+hamalayi           0 / 0 / 0
+ballastra          0 / 0 / 0
+bl_arches          0 / 0 / 0
+bl_gardens         0 / 0 / 0
+p68                0 / 0 / 0
+isle_otringal      28 / 0 / 0
+isle_knartas       3 / 0 / 0
+isle_mosquibee     8 / 0 / 0
+isle_celebration   0 / 0 / 0
+isle_undergas      0 / 0 / 0
+isle_platform      22 / 0 / 0
+isle_liftdock      0 / 0 / 0
+isle_orchard       0 / 0 / 0
+isle_oldwatch      0 / 0 / 0
+--- verdict (tests/README.md "Reading a verdict") ---
+functional: 62 passed, 6 failed
+errors:     none
+resources:  no required file missing, 0 optional
+visual:     0 capture(s) written for review, not judged here
+VERDICT: FAIL (6 functional)
+6 FAILED

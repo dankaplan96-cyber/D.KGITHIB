@@ -1,0 +1,346 @@
+{
+ "00-overview": {
+  "calls": 389,
+  "tris": 1139394,
+  "people": []
+ },
+ "01-quay": {
+  "calls": 333,
+  "tris": 935935,
+  "people": [
+   "fish",
+   "shopper",
+   "marketkid"
+  ]
+ },
+ "02-fish-stall": {
+  "calls": 272,
+  "tris": 690981,
+  "people": [
+   "fish",
+   "net",
+   "shopper"
+  ]
+ },
+ "03-tavern-corner": {
+  "calls": 279,
+  "tris": 855171,
+  "people": [
+   "reg2"
+  ]
+ },
+ "04-west-green": {
+  "calls": 195,
+  "tris": 584122,
+  "people": [
+   "isolt",
+   "pip"
+  ]
+ },
+ "05-kitchen-garden": {
+  "calls": 217,
+  "tris": 585235,
+  "people": [
+   "mender"
+  ]
+ },
+ "06-back-yard-west": {
+  "calls": 200,
+  "tris": 555729,
+  "people": [
+   "wash",
+   "potter",
+   "oldman"
+  ]
+ },
+ "07-back-yard-east": {
+  "calls": 147,
+  "tris": 380169,
+  "people": []
+ },
+ "08-east-lawn": {
+  "calls": 247,
+  "tris": 752408,
+  "people": [
+   "eastkid"
+  ]
+ },
+ "09-upper-terrace": {
+  "calls": 211,
+  "tris": 654542,
+  "people": []
+ },
+ "10-library-gardens": {
+  "calls": 104,
+  "tris": 299150,
+  "people": []
+ },
+ "11-market": {
+  "calls": 235,
+  "tris": 697408,
+  "people": [
+   "milo"
+  ]
+ },
+ "12-crops": {
+  "calls": 151,
+  "tris": 548505,
+  "people": []
+ },
+ "13-west-pier": {
+  "calls": 62,
+  "tris": 202471,
+  "people": []
+ },
+ "14-west-pier-side": {
+  "calls": 57,
+  "tris": 208211,
+  "people": []
+ },
+ "15-west-pier-head": {
+  "calls": 42,
+  "tris": 152357,
+  "people": []
+ },
+ "18-windmill": {
+  "calls": 138,
+  "tris": 429700,
+  "people": [
+   "miller",
+   "millhand"
+  ]
+ },
+ "19-bandstand": {
+  "calls": 237,
+  "tris": 614201,
+  "people": [
+   "fiddler",
+   "listener"
+  ]
+ },
+ "20-beach-boat": {
+  "calls": 103,
+  "tris": 341536,
+  "people": [
+   "fisher"
+  ]
+ },
+ "21-west-meadow": {
+  "calls": 177,
+  "tris": 523202,
+  "people": []
+ },
+ "22-street-bunting": {
+  "calls": 335,
+  "tris": 993317,
+  "people": [
+   "baker",
+   "grocer",
+   "potter",
+   "oldman"
+  ]
+ },
+ "23-lookout": {
+  "calls": 110,
+  "tris": 377052,
+  "people": [
+   "walker"
+  ]
+ },
+ "24-stone-ring": {
+  "calls": 83,
+  "tris": 300726,
+  "people": []
+ },
+ "25-ruined-tower": {
+  "calls": 82,
+  "tris": 239957,
+  "people": []
+ },
+ "26-west-houses": {
+  "calls": 174,
+  "tris": 514754,
+  "people": []
+ },
+ "27-east-houses": {
+  "calls": 141,
+  "tris": 443393,
+  "people": []
+ },
+ "28-can-shy": {
+  "calls": 201,
+  "tris": 638301,
+  "people": [
+   "fiddler"
+  ]
+ },
+ "29-north-farm": {
+  "calls": 125,
+  "tris": 318963,
+  "people": [
+   "stonekid"
+  ]
+ },
+ "30-approach": {
+  "calls": 374,
+  "tris": 1074475,
+  "people": [
+   "jory"
+  ]
+ },
+ "31-tide-line": {
+  "calls": 100,
+  "tris": 334912,
+  "people": [
+   "fisher"
+  ]
+ },
+ "32-door-path": {
+  "calls": 136,
+  "tris": 395955,
+  "people": []
+ },
+ "33-pier-seaward": {
+  "calls": 58,
+  "tris": 148680,
+  "people": []
+ },
+ "34-market": {
+  "calls": 199,
+  "tris": 532833,
+  "people": [
+   "baker",
+   "grocer",
+   "marketkid"
+  ]
+ },
+ "35-west-lane": {
+  "calls": 186,
+  "tris": 536558,
+  "people": [
+   "mender",
+   "laundress"
+  ]
+ },
+ "36-mill-yard": {
+  "calls": 135,
+  "tris": 401608,
+  "people": [
+   "miller",
+   "millhand"
+  ]
+ },
+ "37-north-fields": {
+  "calls": 180,
+  "tris": 537500,
+  "people": [
+   "farmhand"
+  ]
+ },
+ "38-quay-cargo": {
+  "calls": 108,
+  "tris": 287654,
+  "people": [
+   "net",
+   "docker1"
+  ]
+ },
+ "39-fountain": {
+  "calls": 217,
+  "tris": 556766,
+  "people": [
+   "eastkid"
+  ]
+ },
+ "40-pave-east": {
+  "calls": 261,
+  "tris": 740599,
+  "people": [
+   "baker",
+   "grocer",
+   "marketkid"
+  ]
+ },
+ "41-pave-west": {
+  "calls": 300,
+  "tris": 844415,
+  "people": [
+   "wash",
+   "potter",
+   "oldman"
+  ]
+ },
+ "42-pave-fountain": {
+  "calls": 215,
+  "tris": 552782,
+  "people": [
+   "eastkid"
+  ]
+ },
+ "43-market-above": {
+  "calls": 198,
+  "tris": 501975,
+  "people": [
+   "baker",
+   "grocer",
+   "potter",
+   "marketkid"
+  ]
+ },
+ "44-pave-west-far": {
+  "calls": 272,
+  "tris": 725342,
+  "people": [
+   "wash",
+   "potter",
+   "oldman"
+  ]
+ },
+ "45-orchard": {
+  "calls": 90,
+  "tris": 200988,
+  "people": []
+ },
+ "46-bowling-green": {
+  "calls": 187,
+  "tris": 516911,
+  "people": []
+ },
+ "47-hay-meadow": {
+  "calls": 60,
+  "tris": 160392,
+  "people": []
+ },
+ "48-hedgerow": {
+  "calls": 87,
+  "tris": 194855,
+  "people": []
+ },
+ "49-above": {
+  "calls": 341,
+  "tris": 897829,
+  "people": []
+ },
+ "17-tavern-room": {
+  "room": "p68_tavern",
+  "keeper": true,
+  "calls": 27,
+  "tris": 30403
+ },
+ "16-edrin": {
+  "calls": 269,
+  "tris": 844459,
+  "people": [
+   "edrin",
+   "marketkid"
+  ]
+ },
+ "settings": {
+  "quality": "balanced",
+  "auto": false,
+  "res": "auto",
+  "w": 1280,
+  "h": 720,
+  "query": "?nocine&principal68=1&p68s7b=old"
+ }
+}

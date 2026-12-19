@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kit review (ORDER-126)</title>
+<style>html,body{margin:0;height:100%;background:#2a2f36;color:#eee;font:14px system-ui;overflow:hidden}
+.lbl{position:fixed;transform:translateX(-50%);font:12px system-ui;color:#123;background:#ffffffd8;padding:1px 6px;border-radius:8px;white-space:nowrap;text-align:center;line-height:1.25}
+#title{position:fixed;left:12px;top:8px;font:600 16px system-ui;text-shadow:0 1px 2px #000}</style>
+<script type="importmap">{ "imports": { "three": "./vendor/three/build/three.module.min.js", "three/addons/": "./vendor/three/addons/" } }</script>
+</head><body><div id="title"></div>
+<script type="module">
+// ORDER-126 kit review (docs/lba-maturity/P68-KIT-126.md): Principal Island's stage 3 props from assets/poly/kit126.json
+// (src/game/kit126.js), at one scale beside Twinsen, in lookdev.html's light (kit122.html's page, this kit's groups).
+//   ?group=embassy|link|water|lanterns|states|set   (states: the joint broken | mended, the tap dry | hot; set: the
+//                                         council table with its six chairs on its seat spots, the flag on its pole, a
+//                                         pipe run to the heat column, the hall)
+//   &p=a,b       these pieces only      &cam=34|front|side|back|top   &yaw= &pitch= &dist= &fov=
+//   &light=outdoor|neutral|indoor      &labels=0   &cols=   (pieces per row)   &mat=grey
+import * as THREE from 'three';
+import * as CH from './src/game/characters.js';
+import { loadKit126, kit126 } from './src/game/kit126.js';
+const q = new URLSearchParams(location.search);
+const D = await loadKit126();
+const group = q.get('group') || 'embassy';
+const r = new THREE.WebGLRenderer({ antialias: true });
+r.setPixelRatio(Math.min(devicePixelRatio, 2)); r.setSize(innerWidth, innerHeight);
+r.toneMapping = THREE.NeutralToneMapping;
+document.body.appendChild(r.domElement);
+const scene = new THREE.Scene();
+const L = {
+  neutral: { bg: '#8c939b', floor: '#7d8288', hemi: ['#f4f6f8', '#5c6066', 1.5], sun: ['#ffffff', 2.0, [2, 6, 6]] },
+  outdoor: { bg: '#9fc4e6', floor: '#8a8478', hemi: ['#d8ecff', '#6a7a4a', 1.2], sun: ['#fff3e0', 2.2, [-3.5, 6, 2.5]] },
+  indoor: { bg: '#3a2c24', floor: '#9a6a4a', hemi: ['#ffe2bc', '#3a2a20', 0.9], sun: ['#ffcf90', 1.5, [1.5, 3.2, 2.5]] },
+}[q.get('light') || 'outdoor'];
+scene.background = new THREE.Color(L.bg);
+scene.add(new THREE.HemisphereLight(...L.hemi));
+const sun = new THREE.DirectionalLight(L.sun[0], L.sun[1]); sun.position.set(...L.sun[2]); scene.add(sun);
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(80, 80), new THREE.MeshStandardMaterial({ color: L.floor, roughness: 0.95 }));
+floor.rotation.x = -Math.PI / 2; scene.add(floor);
+const g = new THREE.GridHelper(80, 80, '#30343a', '#5a5f66'); g.position.y = 0.002; g.material.opacity = 0.35; g.material.transparent = true; scene.add(g);
+const grey = new THREE.MeshStandardMaterial({ color: '#a4a4a4', roughness: 0.8 });
+
+// ---- what to show: a list of [label, object, width]
+const items = [];
+// (a piece much longer along z than across, a boat, is turned lengthwise for the sheet: its length across the row)
+const piece = (n) => { const o = kit126(n); const b = D.pieces[n].bounds; const w = b[3] - b[0], d = b[5] - b[2], lab = n + '\n' + D.pieces[n].tris + ' tris';
+  if (d > 1.8 * w && d > 1.5) { const g2 = new THREE.Group(); o.rotation.y = -Math.PI / 2; g2.add(o); return [lab, g2, d, [-b[5], 0, b[0], -b[2]]]; }
+  if (n === 'wallLantern') { o.position.y = 2.2; return [lab + '\n(shown with its plate 2.2 m up a wall)', o, w, b]; }   // it hangs under its origin
+  if (b[1] < -0.01) o.position.y = -b[1];   // a pipe (on its axis) or the flag (at its hoist): resting on the floor
+  return [lab, o, w, b]; };
+if (q.get('p')) for (const n of q.get('p').split(',')) items.push(piece(n));
+else if (group !== 'set' && group !== 'states') for (const n of D.groups[group]) items.push(piece(n));
+else {
+  const set = (label, parts) => { const o = new THREE.Group(); let tris = 0; for (const [n, x, y, z, ry, sx, rz] of parts) { const p = kit126(n); p.position.set(x, y, z); p.rotation.set(0, ry || 0, rz || 0); if (sx) p.scale.x = sx; o.add(p); tris += D.pieces[n].tris; } const b = new THREE.Box3().setFromObject(o); return [label + '\n' + tris + ' tris', o, b.max.x - b.min.x, [b.min.x, 0, b.min.z, b.max.x]]; };
+  if (group === 'states') {   // the two states of the joint and of the tap, each pair side by side in one frame
+    items.push(set('the joint: broken | mended', [['jointBroken', 0, 0.6, 0], ['jointMended', 1.5, 0.6, 0]]));
+    items.push(set('the tap: dry | hot', [['tapDry', 0, 0, 0], ['tapHot', 0.9, 0, 0]]));
+  } else {
+    const S = D.pieces.councilTable.spots, H = D.pieces.flagpole.spots.flagHoist.p;
+    items.push(set('the council table with its six chairs', [['councilTable', 0, 0, 0], ...[0, 1, 2, 3, 4, 5].map((i) => ['councilChair', ...S['seat' + i].p, S['seat' + i].ry])]));
+    items.push(set('the flagpole, its flag at the hoist', [['flagpole', 0, 0, 0], ['flag', ...H]]));
+    items.push(set('a pipe run (straight, tee, elbow) to the heat column', [['heatColumn', 0, 0, 0], ['pipeStraight', 1.43, 0.55, -0.1], ['pipeTee', 2.43, 0.55, -0.1], ['pipeElbow', 3.43, 0.55, -0.1]]));
+    items.push(set('the hall: lectern, benches, the stand', [['lectern', 0, 0, 0], ['bench', 0, 0, 2.0, Math.PI], ['bench', 0, 0, 2.8, Math.PI], ['sunbridgeStand', 1.8, 0, 0.6]]));
+  }
+}
+if (q.get('mat') === 'grey') items.forEach(([, o]) => o.traverse((m) => { if (m.isMesh) m.material = grey; }));
+
+// ---- Twinsen first, then the pieces in rows, 0.6 m apart
+await CH.preloadCharacters?.(['twinsen']);
+const tw = CH.createCharacter('twinsen'); tw.t = 0; tw.blinkT = 99; tw.fidgetT = 99; tw.play('idle'); tw.update(1 / 60, 0);
+const cols = +(q.get('cols') || 99);
+let x = 0, z = 0, rowW = 0, maxW = 0, row = 0, minZ = 0;
+const placed = [['Twinsen', tw.root, 0.6, [-0.3, 0, -0.3, 0.3]], ...items];
+const lbls = [];
+placed.forEach(([lab, o, w, b], i) => {
+  if (i && (i - 1) % cols === 0 && i > 1) { maxW = Math.max(maxW, x); x = 0; z -= 4.2; row++; }
+  o.position.x += x - b[0]; o.position.z += z; scene.add(o);
+  lbls.push([lab, x + w / 2, z]);
+  x += w + 0.6;
+});
+maxW = Math.max(maxW, x - 0.6);
+const span = maxW, rows = row + 1;
+scene.children.forEach((c) => { if (c !== floor && c !== g && c.isObject3D && !c.isLight) c.position.x -= span / 2; });
+lbls.forEach((l) => (l[1] -= span / 2));
+
+// ---- the camera: fit the whole layout
+const view = q.get('cam') || '34';
+const yaw = q.get('yaw') != null ? +q.get('yaw') : { '34': 0.55, front: 0, side: Math.PI / 2, back: Math.PI, top: 0 }[view];
+const pitch = (q.get('pitch') != null ? +q.get('pitch') : view === 'top' ? 70 : 16) * Math.PI / 180;
+const fov = +(q.get('fov') || 26);
+const cam = new THREE.PerspectiveCamera(fov, innerWidth / innerHeight, 0.05, 300);
+// (&fixed=1: one camera for every frame, so frames side by side are at one scale: 5.4 m across at the piece)
+const FIX = q.get('fixed') === '1';
+const cz = FIX ? 0 : -(rows - 1) * 2.1, cy = FIX ? +(q.get('cy') || 1.5) : 1.1;
+const fitW = span * Math.cos(yaw) + 2.0, fitH = 3.4 + (rows - 1) * 2.6;
+const dist = FIX ? +(q.get('dist') || 13) : +(q.get('dist') || Math.max(fitW / 2 / Math.tan(fov * Math.PI / 360) / cam.aspect, fitH / 2 / Math.tan(fov * Math.PI / 360)) + 2);
+cam.position.set(Math.sin(yaw) * Math.cos(pitch) * dist, cy + Math.sin(pitch) * dist, cz + Math.cos(yaw) * Math.cos(pitch) * dist);
+cam.lookAt(0, cy, cz); cam.updateMatrixWorld();
+if (q.get('labels') !== '0') {
+  document.getElementById('title').textContent = 'ORDER-126 · ' + (q.get('p') ? 'pieces' : group);
+  for (const [lab, lx, lz] of lbls) {
+    const p = new THREE.Vector3(lx, 0, lz + 0.9).project(cam);
+    const d = document.createElement('div'); d.className = 'lbl'; d.innerText = lab;
+    d.style.left = ((p.x + 1) / 2 * innerWidth) + 'px'; d.style.top = Math.min(innerHeight - 36, (1 - p.y) / 2 * innerHeight + 6) + 'px';
+    document.body.appendChild(d);
+  }
+}
+r.render(scene, cam);
+window.kitview = { render: () => r.render(scene, cam), ready: true };
+</script></body></html>

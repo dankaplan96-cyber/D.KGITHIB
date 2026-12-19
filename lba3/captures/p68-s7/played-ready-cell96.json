@@ -1,0 +1,187 @@
+{
+ "Citadel: the square": {
+  "calls": [
+   177,
+   256,
+   401
+  ],
+  "ktris": [
+   486,
+   731,
+   1056
+  ]
+ },
+ "Citadel: Twinsen's street": {
+  "calls": [
+   113,
+   233,
+   439
+  ],
+  "ktris": [
+   397,
+   767,
+   1632
+  ]
+ },
+ "Citadel: the harbour (the ferry leaves)": {
+  "calls": [
+   137,
+   225,
+   305
+  ],
+  "ktris": [
+   376,
+   666,
+   1106
+  ]
+ },
+ "ready": {
+  "people": true,
+  "kits": true,
+  "cast": 36
+ },
+ "the island: the ferry's pier (the landing)": {
+  "calls": [
+   76,
+   190,
+   326
+  ],
+  "ktris": [
+   261,
+   613,
+   1074
+  ]
+ },
+ "the island: the quay": {
+  "calls": [
+   115,
+   215,
+   319
+  ],
+  "ktris": [
+   431,
+   701,
+   1061
+  ]
+ },
+ "the island: the street to the town": {
+  "calls": [
+   180,
+   249,
+   314
+  ],
+  "ktris": [
+   589,
+   792,
+   1010
+  ]
+ },
+ "the island: the tavern's corner": {
+  "calls": [
+   159,
+   234,
+   293
+  ],
+  "ktris": [
+   516,
+   779,
+   1007
+  ]
+ },
+ "the island: the west green": {
+  "calls": [
+   157,
+   232,
+   353
+  ],
+  "ktris": [
+   414,
+   716,
+   1036
+  ]
+ },
+ "the island: the upper terrace": {
+  "calls": [
+   183,
+   248,
+   325
+  ],
+  "ktris": [
+   602,
+   786,
+   984
+  ]
+ },
+ "the island: the Library's gardens": {
+  "calls": [
+   94,
+   195,
+   350
+  ],
+  "ktris": [
+   269,
+   621,
+   1097
+  ]
+ },
+ "the island: the market": {
+  "calls": [
+   158,
+   228,
+   346
+  ],
+  "ktris": [
+   437,
+   720,
+   1009
+  ]
+ },
+ "the island: the east houses": {
+  "calls": [
+   104,
+   196,
+   337
+  ],
+  "ktris": [
+   356,
+   647,
+   1076
+  ]
+ },
+ "the island: the windmill": {
+  "calls": [
+   93,
+   190,
+   348
+  ],
+  "ktris": [
+   279,
+   611,
+   1123
+  ]
+ },
+ "the island: the bandstand": {
+  "calls": [
+   136,
+   213,
+   312
+  ],
+  "ktris": [
+   383,
+   663,
+   954
+  ]
+ },
+ "the island: the lookout": {
+  "calls": [
+   96,
+   180,
+   353
+  ],
+  "ktris": [
+   392,
+   618,
+   1130
+  ]
+ }
+}

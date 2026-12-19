@@ -1,0 +1,44 @@
+{
+ "tag": "signs613-landing-ch10",
+ "save": "base-13",
+ "when": "2026-12-08T14:55:26.870Z",
+ "areas": [
+  {
+   "id": "citadel",
+   "outdoor": true,
+   "cell": 0.5,
+   "seeds": 1,
+   "cells": 1430,
+   "samples": 385,
+   "tried": 385,
+   "candidates": 0,
+   "confirmed": 0,
+   "trapped": [],
+   "notches": [
+    {
+     "x": -42.93,
+     "z": 60.74,
+     "y": 2.3,
+     "angle": 72,
+     "dir": 7,
+     "esc": 0,
+     "held": true,
+     "through": false,
+     "pair": [
+      "box 0.16x3.07 @-43.50,60.95 top+0.62",
+      "box 0.32x0.06 @-42.58,61.13 top+0.60 (chamfer)"
+     ],
+     "hits": 1,
+     "local": null
+    }
+   ],
+   "capped": false,
+   "ms": {
+    "fill": 530,
+    "fast": 2223,
+    "all": 2770
+   },
+   "dressed": null
+  }
+ ]
+}

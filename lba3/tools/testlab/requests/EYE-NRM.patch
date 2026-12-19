@@ -1,0 +1,34 @@
+diff --git a/lba3/src/game/characters.js b/lba3/src/game/characters.js
+index cf6f06d7c..fb2cfeb40 100644
+--- a/lba3/src/game/characters.js
++++ b/lba3/src/game/characters.js
+@@ -944,6 +944,9 @@ export const G120_OLD = typeof location !== 'undefined' && /[?&]grobo120=old\b/.
+ // EYES-BONE (the local agent's ORDER-136 follow-up): an eye group sits on its own bone's place, as the mouth does (a Sphero's
+ // face is on its torso; Gleb's eyes sat 0.66 m low). Models whose eyes are on the head bone are unchanged. `?eyesbone=old`: as before.
+ export const EYESBONE_OLD = typeof location !== 'undefined' && /[?&]eyesbone=old\b/.test(location.search);
++// EYE-NRM (ORDER-145, 9.12): an eye part that carries its model's own normals (`nrm`, eyeparts136.py: Gleb's) is shaded with
++// them, smooth as it was on the body, not per triangle (his large eyes showed faceted). Others are as before. `?eyenrm=old`.
++export const EYENRM_OLD = typeof location !== 'undefined' && /[?&]eyenrm=old\b/.test(location.search);
+ export const ACT_OLD = typeof location !== 'undefined' && /[?&]acting=old\b/.test(location.search);
+ const ACT_SET = new Set(['zoe', 'twinsen', 'vesk']);   // (vesk: FACE-ACT-2's one-piece head, tools/blender/vesk_head_act2.py)
+ const G120_SET = new Set(['bram', 'desertTrader', 'doran', 'farmerC', 'farmerC_b', 'hesk_g', 'councilC', 'yorna', 'pim']);
+@@ -2213,7 +2216,8 @@ function polyCharacter(L, def, P) {
+     const geo = new THREE.BufferGeometry();
+     geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+     geo.setAttribute('color', new THREE.BufferAttribute(polyColors(eyeTone(col, L.poly)), 3));   // (CHAR-SHARP: the eyes' tones; off, as they are; the gaze's iris from the model's own)
+-    geo.computeVertexNormals();
++    if (!EYENRM_OLD && E2.every((e) => e.nrm)) geo.setAttribute('normal', new THREE.Float32BufferAttribute(E2.flatMap((e) => e.nrm), 3));   // (EYE-NRM)
++    else geo.computeVertexNormals();
+     g.add(new THREE.Mesh(geo, polyEyeMat));
+     bones[E2[0].bone].add(g);
+     if (irisIdx.length && irisIdx.length < pos.length / 3) {
+@@ -2228,7 +2232,8 @@ function polyCharacter(L, def, P) {
+     const geo = new THREE.BufferGeometry();
+     geo.setAttribute('position', new THREE.Float32BufferAttribute(e.pos, 3));
+     geo.setAttribute('color', new THREE.BufferAttribute(polyColors(eyeTone(e.col, L.poly)), 3));   // (CHAR-SHARP: the eyes' tones; off, as they are)
+-    geo.computeVertexNormals();
++    if (!EYENRM_OLD && e.nrm) geo.setAttribute('normal', new THREE.Float32BufferAttribute(e.nrm, 3));   // (EYE-NRM)
++    else geo.computeVertexNormals();
+     g.add(new THREE.Mesh(geo, polyEyeMat));
+     bones[e.bone].add(g);
+     const ii = irisOf(e.col), xs = e.pos.filter((_, i) => i % 3 === 0);

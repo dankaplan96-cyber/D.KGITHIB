@@ -1,0 +1,108 @@
+{
+ "tag": "after",
+ "query": "clothes177=1",
+ "switch": true,
+ "cast": [
+  "lharMan",
+  "lharMan_b",
+  "lharWoman",
+  "twinsen",
+  "lharWoman_b",
+  "kira",
+  "lharElder",
+  "farmerA#2"
+ ],
+ "res": {
+  "game-b": {
+   "calls": 227,
+   "tris": 1017316,
+   "programs": 97,
+   "geometries": 1465
+  },
+  "c-lharMan": {
+   "calls": 368,
+   "tris": 1334465,
+   "programs": 97,
+   "geometries": 1467
+  },
+  "c3-lharMan": {
+   "calls": 285,
+   "tris": 1265524,
+   "programs": 97,
+   "geometries": 1467
+  },
+  "c-lharMan_b": {
+   "calls": 368,
+   "tris": 1335293,
+   "programs": 97,
+   "geometries": 1468
+  },
+  "c3-lharMan_b": {
+   "calls": 290,
+   "tris": 1267076,
+   "programs": 97,
+   "geometries": 1468
+  },
+  "c-lharWoman": {
+   "calls": 367,
+   "tris": 1332885,
+   "programs": 97,
+   "geometries": 1469
+  },
+  "c3-lharWoman": {
+   "calls": 299,
+   "tris": 1309094,
+   "programs": 97,
+   "geometries": 1469
+  },
+  "c-lharWoman_b": {
+   "calls": 358,
+   "tris": 1326615,
+   "programs": 97,
+   "geometries": 1470
+  },
+  "c3-lharWoman_b": {
+   "calls": 306,
+   "tris": 1308428,
+   "programs": 97,
+   "geometries": 1470
+  },
+  "c-kira": {
+   "calls": 357,
+   "tris": 1325883,
+   "programs": 97,
+   "geometries": 1471
+  },
+  "c3-kira": {
+   "calls": 311,
+   "tris": 1311660,
+   "programs": 97,
+   "geometries": 1471
+  },
+  "c-lharElder": {
+   "calls": 353,
+   "tris": 1323975,
+   "programs": 97,
+   "geometries": 1472
+  },
+  "c3-lharElder": {
+   "calls": 316,
+   "tris": 1318692,
+   "programs": 97,
+   "geometries": 1472
+  },
+  "c-farmerA-2": {
+   "calls": 350,
+   "tris": 1317049,
+   "programs": 97,
+   "geometries": 1473
+  },
+  "c3-farmerA-2": {
+   "calls": 318,
+   "tris": 1323190,
+   "programs": 97,
+   "geometries": 1473
+  }
+ },
+ "errs": []
+}

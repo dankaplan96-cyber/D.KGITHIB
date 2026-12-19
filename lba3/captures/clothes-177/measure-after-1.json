@@ -1,0 +1,34 @@
+{
+ "switch": true,
+ "res": {
+  "street": {
+   "chapter": "project",
+   "area": null,
+   "calls": 169,
+   "tris": 514379,
+   "maxCalls": 276,
+   "maxTris": 917435,
+   "frames": 90,
+   "programs": 181,
+   "geometries": 1454,
+   "textures": 500,
+   "peopleWithin30m": 12,
+   "changedWithin30m": 3,
+   "people": [
+    "gilbert:gilbert/0",
+    "pippa:pippa/0",
+    "tim:tim/0",
+    "lulu:lulu/0",
+    "joe:joe/0",
+    "sphero1:sphero1/0",
+    "sphero2:sphero2/0",
+    "brix:desertTrader/1",
+    "garrick:farmerA/2",
+    "dot:pim/1",
+    "tibbo:farmerA/3",
+    "gleb:sphero2/own"
+   ]
+  }
+ },
+ "errs": []
+}

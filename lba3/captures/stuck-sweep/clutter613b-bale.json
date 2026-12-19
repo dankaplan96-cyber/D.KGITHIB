@@ -1,0 +1,27 @@
+{
+ "tag": "clutter613b-bale",
+ "save": "base-11-town",
+ "when": "2026-12-09T03:03:02.589Z",
+ "areas": [
+  {
+   "id": "citadel",
+   "outdoor": true,
+   "cell": 0.5,
+   "seeds": 1,
+   "cells": 639,
+   "samples": 224,
+   "tried": 224,
+   "candidates": 0,
+   "confirmed": 0,
+   "trapped": [],
+   "notches": [],
+   "capped": false,
+   "ms": {
+    "fill": 230,
+    "fast": 1843,
+    "all": 2121
+   },
+   "dressed": null
+  }
+ ]
+}
