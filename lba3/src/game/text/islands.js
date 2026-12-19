@@ -19,6 +19,7 @@ Object.assign(STR.en, {
   tr_citadel_harbour: 'Citadel Island: the harbour',
   tr_citadel_field: 'Citadel Island: the glider field',
   tr_desert_pier: 'Desert Island: the pier',
+  tr_desert_quay: 'Desert Island: the quay',   // (DESERT-1812 D5: the ferry lands on the harbour's inner quay)
   tr_desert_field: 'Desert Island: the glider field',
   tr_hamalayi_field: 'The Hamalayi: the foothills',
   isle_citadel: 'Twinsun: Citadel Spaceport',

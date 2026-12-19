@@ -10,13 +10,14 @@
 //   desertpolish4.js  the quay street, the arch's kerb, the fitter's hatch (by the fountain), the washing line
 //   storylife.js      the town's people (pl_cafe, pl_trader, pl_fitter at the café, the bazaar, the hatch and the
 //                     fountain; pl_wash at the line and Old Hanna's door)
-// Plain data: no imports.
+// Plain data: no imports but harbour.js (itself plain data: D5).
 //
 // DESERT-1812 D2 (docs/lba-maturity/DESERT-1812-D2.md): the town on the original's block. Each house on its original door
 // and footprint (the study's doors.csv, objects.csv: S39 the keyhole house, building 27 Lumi's, S36 the granite house
 // Tarra's, S35 the flat house Hanna's, S38 the domed house Baldino's), the fountain and Port Ludo's square on the
 // original's plaza at 1.85 m, the café on the beach before S39, the bowls on the original's sand court, the cool room
 // on free beach, Safi's family by the oasis. ?desert1812=old: every value as before (the `: ` side of each switch)
+import { D5 } from './harbour.js';   // (DESERT-1812 D5: the wooden pier is gone, its head's lantern post with it; harbour.js imports nothing)
 export const KESH_D2 = (() => { try { return new URLSearchParams(globalThis.location?.search || '').get('desert1812') !== 'old'; } catch { return true; } })();
 const D2 = KESH_D2;
 
@@ -131,7 +132,7 @@ export const KESH_LIGHTS = D2 ? {
   street: [[-49.81, -21.02, -0.09, 1.85], [-42.99, -41.26, Math.PI - 0.09, 1.85]],                       // streetLampDouble (32)
   doors: [{ house: 4, u: -2.37 }, { house: 0, u: -1.6 }, { s36: true }],   // doorLantern: u along the front from the door (clear of the awnings and windows)
   posts: [[-63.2, -23.2], [-63.0, -44.0], [-39.6, -22.8], [-40.2, -44.2],                                 // lanternPost: the plaza's corners
-    [-65.4, 47.6], [-89.0, 7.4], [-63.6, 2.9], [-43.4, -46.9], [-43.4, 5.6]],                               // the oasis's edge, the pier's head, the paths out
+    [-65.4, 47.6], ...(D5 ? [] : [[-89.0, 7.4]]), [-63.6, 2.9], [-43.4, -46.9], [-43.4, 5.6]],               // the oasis's edge, the pier's head (D5: no pier, no post), the paths out
   panels: [[-50.84, -0.63, Math.PI / 2, 3.84], [-51.03, 1.57, Math.PI / 2, 3.84], [-51.22, 3.74, Math.PI / 2, 3.84], [-51.42, 5.94, Math.PI / 2, 3.84],   // latticePanel (31): the terrace's west edge
     [-32.24, -43.56, Math.PI / 2, 1.85], [-33.38, -44.93, 0, 1.85], [-35.5, -45.12, 0, 1.85], [-37.7, -45.31, 0, 1.85], [-39.82, -45.5, 0, 1.85],     // the north edge
     [-42.02, -45.69, 0, 1.85], [-48.32, -46.24, 0, 1.85], [-50.52, -46.43, 0, 1.85]],

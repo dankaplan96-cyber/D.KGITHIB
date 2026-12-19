@@ -94,6 +94,9 @@ export class IslandShuttle {
       if (p.region !== region) continue;
       if (destinations(g, p).length) consider(dist(p.x, p.z), p.r, { kind: 'isleShuttle', point: p, label: LABEL[p.mode] });
       else if (p.id === 'citadel_port') consider(dist(p.x, p.z), p.r, { kind: 'portGrounded', label: 'p_shuttle' });
+      // (DESERT-1812 D5: the desert's ferry stop, its line shut (chapter 5: the project took the ferry): the board says
+      //  why and the other way, once the line for it is written (tr_ferry_closed_desert; until then nothing, as before))
+      else if (p.id === 'desert_ferry' && t('tr_ferry_closed_desert') !== 'tr_ferry_closed_desert') consider(dist(p.x, p.z), p.r, { kind: 'ferryClosed', label: 'p_read' });
     }
   }
   interact(it) {
@@ -102,6 +105,7 @@ export class IslandShuttle {
     if (it.kind === 'termBoard') { const k = `${it.tm.board}_${portPhase(this.story)}`; g.audio.play('paper'); g.say('', [t(t(k) !== k ? k : it.tm.board)]); return true; }
     if (it.kind === 'termCounter') return this.counter(it.tm);
     if (it.kind === 'portGrounded') { g.audio.play('deny'); g.say('', [t('port_grounded')]); return true; }
+    if (it.kind === 'ferryClosed') { g.audio.play('paper'); g.say('', [t('tr_ferry_closed_desert')]); return true; }
     if (it.kind !== 'isleShuttle') return false;
     const p = it.point, dests = destinations(g, p);
     const items = dests.map((d) => ({ key: d.point.name, id: d.point.id, point: d.point, note: '' }));

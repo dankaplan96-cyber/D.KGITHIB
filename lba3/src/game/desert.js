@@ -74,7 +74,8 @@ import { BU70, bu70Ground, bu70Clear, buildBu70Places } from './bu70.js';
 import { D1812, d1812Clear, d1812Ground } from './desert1812plan.js';   // (DESERT-1812 b: the Temple of Bù's way in at Temple-Park's head; ?desert1812=old)
 import { buildDesert1812 } from './desert1812.js';   // (BU-70, ?bu70=new: the Temple of Bù's upper hall, the old landing pad)
 // (DESERT-1812 D0: each district's places in its own file, desert1812/*.js: the later district branches edit only theirs)
-import { DOCK, PIER_KEEP, NET_ARRIVE } from './desert1812/harbour.js';
+import { DOCK, PIER_KEEP, NET_ARRIVE, D5, LANDING, FERRY_MOOR, ROPE_D5, PORT_SIGN_D5, NET_ARRIVE_D5, ARM, ARM_RY } from './desert1812/harbour.js';
+import { buildD5, d5Ground, d5Clear, d5SaneSpot } from './desertd5.js';   // (DESERT-1812 D5: the harbour and the breakwater on the original's spots; ?desert1812=old: none)
 import { VILLAGE, KESH_KEEP, STALL, HOUSES, COOL_KEEP, BOARD_KEEP, STREET, KESH_SPOTS, CAFE_AT, WASH_AT, KESH_D2 as KD2, KESH_PLAZA, KESH_BLOCK, KESH_PAVED, KESH_EARTH, KESH_COURT, HOUSES_OLD, COOL_Y } from './desert1812/kesh.js';   // (DESERT-1812 D2: the town on the original's block; ?desert1812=old as before)
 import { OASIS, PUMP, PUMP_JAM, PIPE_J, GEAR_S, GEAR_Y, PUMP_TANK, OASIS_KEEP, PUMP_KEEP, PIPE_OUT, OASIS_D1 as OD1, POOL_COL, POOL_BANK, POOL_PALMS, PUMP_PAD_Y, POOL_CUT, S36, OLD_POOL, OLD_PUMP, TORCH_GATE, poolSd, poolSdX, poolOut, poolRim } from './desert1812/oasis.js';
 import { buildOasisD1, poolGeometry, s36DoorSpots } from './desert1812/oasisd1.js';
@@ -87,7 +88,7 @@ import { buildD4, d4Clear, d4SaneSpot } from './desertd4.js';   // (DESERT-1812 
 import { W167T, VENT167, hall167, hallDrift167, MASK167_ROCKS } from './world167t.js';   // (WORLD-167t: the condenser hall's door and vents, the saguaros' arms; ?world167=old)
 import { E202, esmerGround, esmerClear, esmerTrack, buildEsmerPlaces } from './esmer202.js';   // (ESMERBASE-202, the default, ?esmer202=old turns it off: the mesa's climb, the top, the base's two ways in)
 // (no scatter on BU-70's places, nor on ESMERBASE-202's: each filtered after the draws, so the rest keep their places)
-const placeClear = (x, z, r = 0) => bu70Clear(x, z, r) || esmerClear(x, z, r) || dp1Clear(x, z, r) || dp4Clear(x, z, r) || d1812Clear(x, z, r) || d4Clear(x, z, r) || (OD1 && oasisClear(x, z, r)) || (KD2 && keshClearD2(x, z, r));
+const placeClear = (x, z, r = 0) => bu70Clear(x, z, r) || esmerClear(x, z, r) || dp1Clear(x, z, r) || dp4Clear(x, z, r) || d1812Clear(x, z, r) || d4Clear(x, z, r) || d5Clear(x, z, r) || (OD1 && oasisClear(x, z, r)) || (KD2 && keshClearD2(x, z, r));
 // (DESERT-1812 D2: nothing scattered on the town's block, its paving, lane and terrace, nor round Safi's family's house
 //  by the oasis: filtered after the draws, as D1's, so everything else on the island keeps its place)
 const inRectD2 = (R, x, z, m = 0) => x > R.x0 - m && x < R.x1 + m && z > R.z0 - m && z < R.z1 + m;
@@ -108,7 +109,8 @@ const SEA_Y = -0.2;
 // ================================================================== layout (local coordinates)
 // (DESERT-1812 D0: DOCK is desert1812/harbour.js's)
 // (LAZY-REGIONS: where the ferry lands, known before the island is built: travel.js)
-export const DESERT_DOCK = { x: DESERT.x + DOCK.x - 2, z: DESERT.z + DOCK.z, a: Math.PI / 2 };
+// (DESERT-1812 D5: on the original's inner quay, the basin's west arm; ?desert1812=old: the old pier's end)
+export const DESERT_DOCK = D5 ? { x: DESERT.x + LANDING.x, z: DESERT.z + LANDING.z, a: LANDING.a } : { x: DESERT.x + DOCK.x - 2, z: DESERT.z + DOCK.z, a: Math.PI / 2 };
 // (DESERT-1812 D0: VILLAGE, STALL, HOUSES are desert1812/kesh.js's)
 // (STALL-1212 and AWNING-1212, the owner's play 12.12: below, at the stall)
 const STALL1212 = typeof location === 'undefined' || !/[?&]stall1212=old\b/.test(location.search);
@@ -436,8 +438,8 @@ function heightFn(x, z) {
     if (schoolSill.y == null) { schoolSill.busy = true; schoolSill.y = heightFn(SCHOOL_DOOR.x, SCHOOL_DOOR.z); schoolSill.busy = false; }
     if (h > schoolSill.y) h -= (h - schoolSill.y) * sw;
   }
-  // near the pier the beach slopes gently down to the deck
-  const dd = Math.hypot(x - (DOCK.x + 8), (z - DOCK.z) * 0.8);
+  // near the pier the beach slopes gently down to the deck (DESERT-1812 D5: no pier: the original's sea and beach)
+  const dd = D5 ? Infinity : Math.hypot(x - (DOCK.x + 8), (z - DOCK.z) * 0.8);
   if (dd < 22) h = h + (DOCK.deck + 0.2 + (h - DOCK.deck - 0.2) * smoothstep(4, 22, dd) - h) * (1 - smoothstep(16, 22, dd));
   h = dp1Height(x, z, h);   // (DESERT-POLISH-1: the harbour square and the cemetery held level, the sand under the School's steps)
   h = dp4Height(x, z, h);   // (DESERT-POLISH-4: the dune north of the cemetery eased down to its wall, never raised)
@@ -461,14 +463,14 @@ function heightFn(x, z) {
   if (cv > 0) out = Math.max(out, 0.75 * cv);
   // the pier's landward end steps onto sand at the deck's height: after the shore blend, which would otherwise
   // pull the ground there down to the sea floor (below the water line: a gap nobody can walk across)
-  const ex = x - (DOCK.x + 17), w = (1 - smoothstep(3, 12, Math.abs(z - DOCK.z))) * smoothstep(-2.5, -1.0, ex) * (1 - smoothstep(4, 8, ex));
+  const ex = x - (DOCK.x + 17), w = D5 ? 0 : (1 - smoothstep(3, 12, Math.abs(z - DOCK.z))) * smoothstep(-2.5, -1.0, ex) * (1 - smoothstep(4, 8, ex));   // (DESERT-1812 D5: no pier)
   const floor = DOCK.deck - 0.1;
   const fin = out < floor ? out + (floor - out) * w : out;
   const fin2 = BU70 ? bu70Ground(x, z, fin) : fin;   // (BU-70: the pad's rise, the sand before the hall's front)
   const fin3 = E202 ? esmerGround(x, z, fin2) : fin2;   // (ESMERBASE-202: the climb, the pad's top; inside groundGrid's walk-back flood)
   const fin4 = p170Ground(x, z, fin3, heightFn);   // (PARK-170: the swept ramp up to Temple-Park's front, park170.js; ?park170=old as before)
   beachCut = cut; bankLift = lift;   // (EDGES-168b: after p170Ground, whose own heightFn calls would set them for their points)
-  return d1812Ground(x, z, fin4);   // (DESERT-1812 b: the temple's forecourt level, the hill cut under its terrace; ?desert1812=old as before)
+  return d5Ground(x, z, d1812Ground(x, z, fin4));   // (DESERT-1812 D5, last: the harbour's quay, ramp, water and the breakwater's bed, desertd5.js)   // (DESERT-1812 b: the temple's forecourt level, the hill cut under its terrace; ?desert1812=old as before)
 }
 
 const C = (h) => new THREE.Color(h);
@@ -900,7 +902,15 @@ export function* buildDesertSteps(scene, physics) {
   const dark = pm('#2a1c14', 0.95);
 
   // ================================================================ dock and pier
-  {
+  // (DESERT-1812 D5: the original has open sea here: no wooden pier. The ferry lands on the inner quay, the basin's west
+  //  arm (desertd5.js); the PORT LUDO board stands on the arm's west edge, read from the quay)
+  if (D5) {
+    const S = PORT_SIGN_D5, y = ARM.top, ry = Math.PI / 2 + ARM_RY, fx = Math.sin(ry), fz = Math.cos(ry), lx = Math.cos(ry), lz = -Math.sin(ry);
+    const sg = new THREE.Mesh(emq(), new THREE.MeshStandardMaterial({ map: D73 ? pierSignTex() : signTex('KESH'), roughness: 0.8 }));
+    sg.scale.set(1.6, 0.6, 1); sg.position.set(S.x, y + 2.1, S.z); sg.rotation.y = ry; group.add(sg);
+    for (const k of [-0.6, 0.6]) rod(B, [S.x - fx * 0.05 + lx * k, y, S.z - fz * 0.05 + lz * k], [S.x - fx * 0.05 + lx * k, y + 2.4, S.z - fz * 0.05 + lz * k], 0.05, darkWood);
+    R.reads = [{ id: D73 ? 'portludo' : 'kesh', ...W(S.x + fx * 1.1, S.z + fz * 1.1), r: 1.6 }];
+  } else {
     const y = DOCK.deck, x0 = DOCK.x - 12, x1 = DOCK.x + 17, z = DOCK.z;
     for (let x = x0; x < x1; x += 1.1) B.add(bbox(1.05, 0.12, 3.6, 0.02, 1), plank, x + 0.55, y - 0.06, z, 0, 0, 0);
     for (let x = x0 + 0.5; x < x1; x += 3.2) for (const s of [-1, 1]) B.add(cyl(0.16, 0.18, 4.5, 8, 1), darkWood, x, y - 2.2, z + s * 1.7);
@@ -917,17 +927,19 @@ export function* buildDesertSteps(scene, physics) {
     // (DESERT-BAR: the island's boards and signs are read: story/desertlife.js. Each: where to stand, how near)
     R.reads = [{ id: D73 ? 'portludo' : 'kesh', ...W(x1 + 0.9, z + 3.2), r: 1.6 }];
   }
-  R.dock = { ...W(DOCK.x - 2, DOCK.z), a: Math.PI / 2 };
+  R.dock = D5 ? { ...W(LANDING.x, LANDING.z), a: LANDING.a } : { ...W(DOCK.x - 2, DOCK.z), a: Math.PI / 2 };
   // a coil of rope on the pier (chapter 4: for Hesk's sand-yacht)
   {
-    const coil = new THREE.Group(); coil.position.set(DOCK.x + 6, DOCK.deck, DOCK.z - 1.2); group.add(coil);
+    const rx = D5 ? ROPE_D5.x : DOCK.x + 6, rz = D5 ? ROPE_D5.z : DOCK.z - 1.2;   // (DESERT-1812 D5: on the quay, south of the landing)
+    const coil = new THREE.Group(); coil.position.set(rx, D5 ? ARM.top : DOCK.deck, rz); group.add(coil);
     for (let k = 0; k < 4; k++) mesh(coil, new THREE.TorusGeometry(0.32 - k * 0.02, 0.05, 6, 18).rotateX(Math.PI / 2), rope, 0, 0.05 + k * 0.08, 0);
-    R.rope = { ...W(DOCK.x + 6, DOCK.z - 1.2), setVisible(b) { coil.visible = !!b; } };
+    R.rope = { ...W(rx, rz), setVisible(b) { coil.visible = !!b; } };
   }
   // the project ferry tied up at the pier (a simple hull; the full ferry model lives on Citadel)
   // (REVIEW-DESERT-ART b: the hull closed by its deck, sitting in the water; the cabin on the deck; the glowing disc
   //  under the hull gone — the hull was an open bowl seen as a white sliver under a floating box)
   const ferry = new THREE.Group(); ferry.position.set(DOCK.x - 6, SEA_Y - 0.5, DOCK.z - 4.2); group.add(ferry);
+  if (D5) { ferry.position.set(FERRY_MOOR.x, SEA_Y - 0.5, FERRY_MOOR.z); ferry.rotation.y = FERRY_MOOR.ry; }   // (DESERT-1812 D5: along the arm's east face, her bow south to the harbour's mouth)
   // (VEHICLES-141: ORDER-141's ferrySmall in the old hull's frame: keel at y 0, along x, the cabin in the middle; its
   //  white hull, teal strake and red boot-top, the wheelhouse, rails and life rings. ?vehicles141=old: the old hull)
   const kf = geo613(KEY141, 'ferrySmall');
@@ -2230,8 +2242,10 @@ export function* buildDesertSteps(scene, physics) {
   { const s2 = R.saneSpot; R.saneSpot = (at) => s2(at) || dp3SaneSpot(R, at, ox, oz); }
   buildPolish4({ R, B, col, H, W, group });   // (DESERT-POLISH-4, desertpolish4.js: the kerb, Baldino's letter box, the hatch, the washing line, the School's graves)
   buildD4({ R, B, col, H, W, physics });   // (DESERT-1812 D4, desertd4.js: the crater's kit pieces on the original's spots)
+  buildD5({ R, B, col, H, W, group, physics });   // (DESERT-1812 D5, desertd5.js: the quay, the breakwater, the lighthouses, the boat, the crane, the shuttle)
   { const s3 = R.saneSpot; R.saneSpot = (at) => s3(at) || dp4SaneSpot(R, at, ox, oz); }
-  { const s6 = R.saneSpot; R.saneSpot = (at) => s6(at) || d4SaneSpot(R, at, ox, oz); }   // (DESERT-1812 D4: inside a crater piece, the moved hall or tower)
+  { const s6 = R.saneSpot; R.saneSpot = (at) => s6(at) || d4SaneSpot(R, at, ox, oz); }
+  { const s7 = R.saneSpot; R.saneSpot = (at) => d5SaneSpot(R, at, ox, oz) || s7(at); }   // (DESERT-1812 D5: on the old pier (the landing now), inside a harbour piece (clear of it))   // (DESERT-1812 D4: inside a crater piece, the moved hall or tower)
   // DESERT-BREAK (FEEDBACK-REGISTRY row 343): each pass moves an old save that stands within 0.45-0.5 m of one of its
   // solids to that pass's nearest open spot, and the island has four of those for DP1: a save a metre in front of the
   // café's counter, by a table, loaded 7.2 m away in the square. A spot outside every solid's own box, on the ground
@@ -2363,7 +2377,7 @@ export function* buildDesertSteps(scene, physics) {
   if (R.kesh) R.kesh.wash = W(WASH_AT.x, WASH_AT.z);
   R.schoolYard = W(SCHOOL_YARD.x, SCHOOL_YARD.z);
   R.dorm = W(DORM.x, DORM.z);
-  R.netArrive = { x: R.dock.x + NET_ARRIVE.dx, z: R.dock.z + NET_ARRIVE.dz, a: NET_ARRIVE.a };
+  R.netArrive = D5 ? { ...W(NET_ARRIVE_D5.x, NET_ARRIVE_D5.z), a: NET_ARRIVE_D5.a } : { x: R.dock.x + NET_ARRIVE.dx, z: R.dock.z + NET_ARRIVE.dz, a: NET_ARRIVE.a };   // (DESERT-1812 D5: the apron west of the quay, below the landing)
   R.digTerraceY = [BASE, BASE - 1.6, BASE - 3.2, BASE - 4.8];
   return R;
 }

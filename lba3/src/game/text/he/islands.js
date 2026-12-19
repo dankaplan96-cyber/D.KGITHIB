@@ -18,6 +18,7 @@ Object.assign(STR.he, {
   tr_citadel_harbour: 'אי סיטדל: הנמל',
   tr_citadel_field: 'אי סיטדל: שדה הדאונים',
   tr_desert_pier: 'האי המדברי: המזח',
+  tr_desert_quay: 'האי המדברי: הרציף',
   tr_desert_field: 'האי המדברי: שדה הדאונים',
   tr_hamalayi_field: 'ההמלאיה: מרגלות ההרים',
   isle_citadel: 'טווינסאן: נמל החלל של סיטדל',

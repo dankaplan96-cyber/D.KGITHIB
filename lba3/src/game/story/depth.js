@@ -774,9 +774,13 @@ export class Depth extends ChapterBase {
     const g = this.game, P = g.physics, T = P.terrain;
     // the figures' bands (desertold.js domeFigure: an eight-sided ring 1.15 round, 0.7 high, 4.04 up; turned π/2 and 0.75π)
     const RY = [Math.PI / 2, Math.PI * 0.75];
+    // (DESERT-1812 D5: the two are the harbour's lighthouses on the original's spots, the green on the breakwater's tip,
+    //  the red on the quay's: the eyes painted on each tower's white shaft between its lower bands, F.band m over its
+    //  foot F.base, an eight-sided ring round the kit's shaft (its corners at 22.5° + k·45°), the tower's own turn F.ry)
     const figs = R.figures.slice(0, 2).map((F, i) => {
-      const fg = T.heightAt(F.x, F.z), gaze = Math.atan2(DRIFT.x - F.x, DRIFT.z - F.z);
-      const u = ((((gaze - RY[i]) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2)) / (Math.PI * 2);
+      const L = F.band != null, ry = L ? F.ry : RY[i], th0 = L ? Math.PI / 8 : 0;
+      const fg = L ? F.base + R.group.position.y : T.heightAt(F.x, F.z), gaze = Math.atan2(DRIFT.x - F.x, DRIFT.z - F.z);
+      const u = ((((gaze - ry - th0) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2)) / (Math.PI * 2);
       const W = 1536, Hh = 128, tex = canvasTex(W, Hh, (x) => {
         x.clearRect(0, 0, W, Hh);
         for (const c of [u * W - W, u * W, u * W + W]) for (const s of [-1, 1]) {
@@ -790,9 +794,10 @@ export class Depth extends ChapterBase {
           x.fillStyle = '#161c1e'; x.beginPath(); x.arc(ex, ey + 8, 17, 0, Math.PI * 2); x.fill();
         }
       });
-      const ring = new THREE.Mesh(new THREE.CylinderGeometry(1.158, 1.158, 0.6, 8, 1, true), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.85, alphaTest: 0.5 }));
-      this.holder(R, F.x, fg + 4.04, F.z, RY[i]).add(ring);
-      return { i, x: F.x, z: F.z, y: fg, gaze };
+      const geo = L ? new THREE.CylinderGeometry(0.812, 0.842, 0.5, 8, 1, true, th0) : new THREE.CylinderGeometry(1.158, 1.158, 0.6, 8, 1, true);
+      const ring = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: tex, roughness: 0.85, alphaTest: 0.5 }));
+      this.holder(R, F.x, fg + (L ? F.band : 4.04), F.z, ry).add(ring);
+      return { i, x: F.x, z: F.z, y: fg, gaze, lh: L };
     });
     // the drift: a low heap of paler, wind-rippled sand (the island's own sand, as the condenser hall's drift)
     const gy = T.heightAt(DRIFT.x, DRIFT.z), grp = this.holder(R, DRIFT.x, gy, DRIFT.z, 0.4);
@@ -849,7 +854,8 @@ export class Depth extends ChapterBase {
       if (both) f.dx_gaze_seen = true;
       // the line said (the talk shot shows the painted face), the view follows its gaze for a moment: from over its
       // head down to the sand it stares at, then back to the play camera (a camera beat: none with ?nocine or in tests)
-      this.chain([['hero', 'dx_fig_look' + F.i], ...(first ? [['hero', 'dx_fig_both']] : [])], () => {
+      const lh = F.lh ? '_lh' : '';   // (DESERT-1812 D5: the lighthouses' lines)
+      this.chain([['hero', 'dx_fig_look' + F.i + lh], ...(first ? [['hero', 'dx_fig_both' + lh]] : [])], () => {
         g.save(false);
         const beat = revealBeat(g, { in: 0.9 });
         if (!beat) return;
@@ -875,7 +881,7 @@ export class Depth extends ChapterBase {
       }, 0.6);
       return true;
     }
-    if (f.dx_gaze_open) return say(['dx_hatch_after']);
+    if (f.dx_gaze_open) return say([Z.figs[0]?.lh ? 'dx_hatch_after_lh' : 'dx_hatch_after']);
     h.angle = Math.atan2(Z.x - h.pos.x, Z.z - h.pos.z);
     h.act('use', 0.8, () => { f.dx_gaze_open = true; Z.openT = 0.7; g.audio.play('chest'); }, 0.4);
     return true;
@@ -1763,7 +1769,7 @@ export class Depth extends ChapterBase {
     if (f.dx_pack_ask || f.dx_pack_taken) { out.push({ key: 'dx_j_pack', done: !!f.dx_pack_taken }); if (f.dx_pack_taken) out.push({ key: 'dx_j_pack_give', done: !!f.dx_pack_given }); }
     if (f.dx_gaze_ask || f.dx_gaze_seen) {
       out.push({ key: 'dx_j_gaze', done: !!f.dx_gaze_open });
-      if (f.dx_gaze_seen && !f.dx_gaze_open) out.push({ key: 'dx_j_gaze_fig', done: false });
+      if (f.dx_gaze_seen && !f.dx_gaze_open) out.push({ key: this.gz?.figs[0]?.lh ? 'dx_j_gaze_fig_lh' : 'dx_j_gaze_fig', done: false });
       if (f.dx_gaze_shovel && !SHOVEL613) out.push({ key: 'dx_j_gaze_shovel', done: !!f.dx_gaze_back });
     }
     if (f.dx_src_hum || f.dx_source) out.push({ key: 'dx_j_src', done: !!f.dx_source });

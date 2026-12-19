@@ -8608,3 +8608,13 @@ Audit only, no game changes (branch `local/desert-1812-audit`). Owner's rule for
   - The wire coil and the west warning sign are left to D7 (yacht and track lanes).
   - The School board's slate, `dl_school`, now reads "DORMITORY BY THE YACHT STOP" (English and Hebrew). Its voice line still says "by the pool": the cloud should re-dub it.
 - Doc: `docs/lba-maturity/DESERT-1812-D4.md`. Test: `tests/desert1812d4.mjs`. Pictures: `captures/desert-1812/d4/` (before and after, GPU High 1920x1080). The comparison sheet with the original stays outside the repo.
+
+## 19.12 DESERT-1812 D5: harbour and breakwater
+
+- **The ferry lands on the original's inner quay** (the basin's west arm, calm dressed stone, top 2.3 m, straight copings), not on a wooden pier over open sea. The landing is (-82.4, -52.0). The ferry is moored along the arm's east face, beside the landing. The wooden pier, its rope, its lantern post and its beach slope are cut.
+- **The ferry's stop is where the way from town arrives.** Town and the plaza reach the arm by one way: along the north quay at the mask's foot. The stop is at the arm's root, (-81.0, -67.3). Its FERRY board stands just past the north quay's west end, on the sand below it, and faces down the quay toward him. The owner (v245, chapter 4) could not find the way back to Citadel; in the draft the board stood half way down the arm, side-on. The map names the stop "Ferry quay" beside its blue diamond.
+- **The breakwater** is the kit's corner, five runs and end, on the original's crest. The green lighthouse is on the end's pad and the red lighthouse on the arm's tip. The gaze quest's two "stone people" are now the lighthouses' painted shafts. The DESERT-POLISH-3 tower and the two domed figures are cut.
+- **The original's spots:** the boat, the crane, the pallet, three crates, four cones and the landed Esmer shuttle, each within 1.5 m of LBA2's.
+- **Switch:** everything is behind `?desert1812=old`, which gives the island before D5.
+- **Open item for the cloud:** one line for the shut stop in chapter 5, `tr_ferry_closed_desert`. The hook is in `story/islands.js`; until the line exists the stop says nothing.
+- Doc: `docs/lba-maturity/DESERT-1812-D5.md`. Test: `tests/desert1812d5.mjs`. Pictures: `captures/desert-1812/d5/` (before and after, GPU High 1920x1080). The comparison sheet with the original stays outside the repo.

@@ -26,7 +26,7 @@ import { ROOMS161 } from './rooms161.js';   // (ROOMS-161 step 2: the park's wel
 // (DESERT-1812 D0: the park's kiosk, gate and well are desert1812/park.js's; the lighthouse and the jetty
 //  desert1812/harbour.js's; the names here as before)
 import { PARK_KIOSK, PARK_GATE, PARK_WELL } from './desert1812/park.js';
-import { LIGHTHOUSE, JETTY } from './desert1812/harbour.js';
+import { LIGHTHOUSE, JETTY, D5, GREEN_LH } from './desert1812/harbour.js';
 export { PARK_KIOSK, PARK_GATE, PARK_WELL, LIGHTHOUSE, JETTY };
 
 // a batch-like adder (kit.js's B.add / addM) whose pieces are meshes in one group (shown and hidden together)
@@ -174,7 +174,11 @@ export function buildPolish3(C) {
   // (a white tower with two red bands, a gallery and a dark lantern; its door south toward the quay, padlocked, the
   //  keeper's card beside it. Not enterable: its line says why)
   const C4 = { white: pm('#ece6d6', 0.9), black: pm('#15120f', 1.0), glass: pm('#2a3a40', 0.25, { metalness: 0.3 }), red: pm('#b2473a', 0.85, { flatShading: true }), brass: pm('#c8a050', 0.4, { metalness: 0.6 }) };
-  { const { x, z } = LIGHTHOUSE, g = Math.min(H(x, z), H(x + 1.5, z), H(x - 1.5, z), H(x, z + 1.5), H(x, z - 1.5)), T = 8.2, r0 = 1.75, r1 = 1.2;
+  // (DESERT-1812 D5: the breakwater's own green lighthouse stands on its tip (desertd5.js, the kit's): this tower, 6 m
+  //  from it on the leg's line, goes; the keeper's card stays, on the kit tower's shaft beside its door, the read before
+  //  it (desertd5.js))
+  if (D5) { const L = GREEN_LH, a = L.ry + Math.PI / 4, r = 0.87; spots.push([L.x + Math.sin(a) * r, L.y + 1.25, L.z + Math.cos(a) * r, a, 0.66, 3]); }   // (on the shaft's face beside the door's, 0.66 m: a face is 0.7 m wide)
+  else { const { x, z } = LIGHTHOUSE, g = Math.min(H(x, z), H(x + 1.5, z), H(x - 1.5, z), H(x, z + 1.5), H(x, z - 1.5)), T = 8.2, r0 = 1.75, r1 = 1.2;
     const rAt = (y) => r0 + (r1 - r0) * (y / T);
     B.add(cyl(2.15, 2.3, 1.6, 16), M.grey, x, g - 0.3, z);   // (the footing, sunk on the spit's slope)
     B.add(cyl(r1, r0, T, 16, 1.5), C4.white, x, g + 0.5 + T / 2, z);

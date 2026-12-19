@@ -22,7 +22,7 @@ import { esmerShuttle } from './shuttle.js';
 import { buildGlider } from './valveroom.js';
 import { ISLES, BOARD_NAME, hasIsland } from './zislands.js';
 import { DESERT, DESERT_DOCK } from './desert.js';
-import { DOCK, FERRY_STOP } from './desert1812/harbour.js';   // (DESERT-1812 D0: the island's ferry and glider points from their places)
+import { DOCK, FERRY_STOP, D5, FERRY_D5 } from './desert1812/harbour.js';   // (DESERT-1812 D0: the island's ferry and glider points from their places)
 import { GLIDER, GLIDER_LINE } from './desert1812/glider.js';
 import { HAMALAYI_FIELD } from './hamalayi.js';
 import { ZEELICH } from './zeelich.js';
@@ -84,7 +84,8 @@ const CIT = { ferry: { x: -115.5, z: 43, board: [-112.2, 40.6, Math.PI / 2], lan
 const DES = (() => {
   const fx = DESERT.x + DOCK.x, fz = DESERT.z + DOCK.z, F = FERRY_STOP, gx = DESERT.x + GLIDER.x, gz = DESERT.z + GLIDER.z, G = GLIDER_LINE;
   return {
-    ferry: { x: fx + F.dx, z: fz + F.dz, board: [fx + F.board[0], fz + F.board[1], F.board[2]], land: null },
+    ferry: D5 ? { x: DESERT.x + FERRY_D5.x, z: DESERT.z + FERRY_D5.z, board: [DESERT.x + FERRY_D5.board[0], DESERT.z + FERRY_D5.board[1], FERRY_D5.board[2]], land: null }   // (DESERT-1812 D5: at the inner quay's root, where the way from town comes onto it)
+      : { x: fx + F.dx, z: fz + F.dz, board: [fx + F.board[0], fz + F.board[1], F.board[2]], land: null },
     glider: { x: gx + G.dx, z: gz + G.dz, plane: [gx + G.plane[0], gz + G.plane[1], G.plane[2]], board: [gx + G.board[0], gz + G.board[1], G.board[2]], sock: [gx + G.sock[0], gz + G.sock[1]],
       land: { x: gx + G.land.dx, z: gz + G.land.dz, a: G.land.a } },
   };
@@ -170,7 +171,7 @@ export function buildTravel(game) {
   // ferry and glider stops, Zeelich's spaceport); the rest (Zeelich's shuttle pad, the islands' pads) is read from the
   // built region, so reading it builds the region. travelRegion() dresses a region and fills its points once built.
   const later = (p) => { for (const k of ['x', 'z', 'landing']) if (!(k in p)) Object.defineProperty(p, k, { configurable: true, enumerable: true, get() { G.rooms[p.region]; return Object.getOwnPropertyDescriptor(p, k)?.get ? undefined : p[k]; } }); return p; };
-  { const f = DES.ferry; pt('desert_ferry', { region: 'desert', mode: 'ferry', x: f.x, z: f.z, r: 3.4, landing: { ...DESERT_DOCK }, name: 'tr_desert_pier' }); }
+  { const f = DES.ferry; pt('desert_ferry', { region: 'desert', mode: 'ferry', x: f.x, z: f.z, r: 3.4, landing: { ...DESERT_DOCK }, name: D5 ? 'tr_desert_quay' : 'tr_desert_pier' }); }
   { const g = DES.glider; pt('desert_glider', { region: 'desert', mode: 'glider', x: g.x, z: g.z, r: 4.0, landing: g.land, name: 'tr_desert_field' }); }
   { const F = HAMALAYI_FIELD; pt('hamalayi_glider', { region: 'hamalayi', mode: 'glider', x: F.glider.x, z: F.glider.z, r: 4.5, landing: { ...F.landing }, name: 'tr_hamalayi_field' }); }
   { const o = ZEELICH, p = ZPORT.pad; pt('zeelich_port', { region: 'zeelich', mode: 'ship', x: o.x + p.x, z: o.z + p.z, r: 6.4, landing: { x: o.x + p.x, z: o.z + ZPORT.land, a: Math.PI }, ...(ZPORT_STEPOFF ? { stepOff: ZPORT_STEPOFF } : {}), name: 'tr_zeelich_port' }); }
@@ -216,9 +217,9 @@ export function travelRegion(game, id) {
   const D = R.desert;
   if (D) {
     const f = DES.ferry, put = (obj, x, z, ry = 0) => { const l = local(D, x, z); obj.position.set(l.x, gy(x, z) - D.group.position.y, l.z); obj.rotation.y = ry; D.group.add(obj); return obj; };
-    pt('desert_ferry', { region: 'desert', mode: 'ferry', x: f.x, z: f.z, r: 3.4, landing: D.dock, name: 'tr_desert_pier' });
-    put(boardMesh(new THREE.Group(), 0, 0, 0, 0, { title: 'FERRY', lines: ['CITADEL HARBOUR', 'FROM THE PIER'], frame: '#a86a3a' }).parent, f.board[0], f.board[1], f.board[2]);
-    P.add({ type: 'box', x: f.board[0], z: f.board[1], hw: 1.1, hd: 0.15, top: gy(f.board[0], f.board[1]) + 2.7, noStand: true });
+    pt('desert_ferry', { region: 'desert', mode: 'ferry', x: f.x, z: f.z, r: 3.4, landing: D.dock, name: D5 ? 'tr_desert_quay' : 'tr_desert_pier' });
+    put(boardMesh(new THREE.Group(), 0, 0, 0, 0, { title: 'FERRY', lines: ['CITADEL HARBOUR', D5 ? 'FROM THE QUAY' : 'FROM THE PIER'], frame: '#a86a3a' }).parent, f.board[0], f.board[1], f.board[2]);
+    P.add({ type: 'box', x: f.board[0], z: f.board[1], hw: 1.1, hd: 0.15, ...(D5 ? { rot: f.board[2] } : {}), top: gy(f.board[0], f.board[1]) + 2.7, noStand: true });   // (DESERT-1812 D5: turned with the board, along the quay)
     const g = DES.glider; pt('desert_glider', { region: 'desert', mode: 'glider', x: g.x, z: g.z, r: 4.0, landing: g.land, name: 'tr_desert_field' });
     T.vehicles.desert_glider = put(buildGlider(), g.plane[0], g.plane[1], g.plane[2]);
     P.add({ type: 'box', x: g.plane[0], z: g.plane[1], hw: 0.9, hd: 2.9, rot: g.plane[2], top: gy(g.plane[0], g.plane[1]) + 1.7, noStand: true });

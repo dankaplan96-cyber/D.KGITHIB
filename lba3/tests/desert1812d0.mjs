@@ -199,7 +199,10 @@ const ALLZ = (x, z, pad = 0) => D1_ZONES(x, z, pad) || inD3pad(x, z, pad) || inD
 const inAll = (x, z) => ALLZ(x, z, 0);
 function inD4pad(x, z, pad = 0) { return typeof D4ZONES !== 'undefined' && D4ZONES.some((q) => x >= q.x0 - pad && x <= q.x1 + pad && z >= q.z0 - pad && z <= q.z1 + pad); }
 function inD5pad(x, z, pad = 0) { return typeof D5ZONES !== 'undefined' && D5ZONES.some((q) => x >= q.x0 - pad && x <= q.x1 + pad && z >= q.z0 - pad && z <= q.z1 + pad); }
-const ALLKEYS = new RegExp([D3KEYS.source].join('|'));
+// (DESERT-1812 D5: the landing on the quay and what follows it: the dock, the spawn, the rope, the ferry, the glider's
+//  arrival, the reads (the PORT LUDO board, the keeper's card), the two figures (the lighthouses now), the harbour's own)
+const D5KEYS = /^room\.(dock|spawn|rope|ferry|netArrive|figures|d5|reads)\b/;
+const ALLKEYS = new RegExp([D3KEYS.source, D5KEYS.source].join('|'));
 // (DESERT-1812 D3's compare by place, as D3 wrote it; D5a: run for `now` after the zoned compare, its areas all the
 //  districts' places, ALLZ)
 function d3Compare(A, B, k, counts) {
@@ -257,6 +260,10 @@ function d3Compare(A, B, k, counts) {
 // ---------------------------------------------------------------- DESERT-1812 D4's places (desert-local, metres)
 // the crater with its rims, the harbour where the dormitory wall stood, the dormitory's and the bunkhouse's new sites
 const D4ZONES = [{ x0: -24, x1: 24, z0: -44, z1: 8, n: 'crater' }, { x0: -80, x1: -52, z0: -84, z1: -60, n: 'harbour wall and plaza' }, { x0: -26, x1: -4, z0: 10, z1: 32, n: 'dormitory' }, { x0: 78, x1: 96, z0: -24, z1: -2, n: 'bunkhouse' }];
+// ---------------------------------------------------------------- DESERT-1812 D5's places (desert-local, metres)
+// the harbour (the quay, the basin, the breakwater, the lighthouses, the boat, the crane, the shuttle, the drift the
+// figures gaze at) and the old wooden pier with the beach it sloped (no pier in the original: open sea and beach)
+const D5ZONES = [{ x0: -126, x1: -44, z0: -84, z1: -8, n: 'harbour and breakwater' }, { x0: -122, x1: -74, z0: -24, z1: 32, n: 'the old pier and its beach' }];
 const d4Zone = (x, z) => ALLZ(x, z, 0);   // (D5a: all the districts' places, D4's among them)
 function d4Compare(A, B) {
   const X0 = 3400, out = [], inside = { ground: 0, colliders: 0, keys: 0 }, dressed = [];

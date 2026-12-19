@@ -34,6 +34,7 @@ Object.assign(STR.he, {
   mp_kesh: 'קש',
   mp_oasis: 'נווה המדבר',
   mp_pier: 'המזח',
+  mp_quay: 'רציף המעבורת',
   mp_camp: 'המחנה של אילקה',
   mp_post: 'תחנת המחקר',
   mp_dig: 'החפירה',
