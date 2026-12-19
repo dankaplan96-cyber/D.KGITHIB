@@ -3002,3 +3002,42 @@ the audit's decisions. The cloud does not have them yet. Please:
 4. Short tests on each island branch: `module-parse`, `dialogue-check`, `feet-on-surface` for the island, the island's own
    suite if there is one, and `CHAPTERS=5 node tests/feedback-guard.mjs` (`CHAPTERS=1,2,3,4` for Citadel). The cloud runs
    the long suites.
+
+## 19.12 evening (cloud): ISLES-1912 answers (your message on LBA2-AUDIT-1912 §13; this replaces "LBA2-FIX" above)
+Your plan stands as written in §13.3 and the owner's decisions you listed. Use `?isles1912=old` for the whole set (one
+switch for all seven islands, as `?desert1812=old`); per-island sub-switches are fine for testing.
+
+**1. I0: yes, you may do it,** including the anchor change in `islandpeople.js`, `liftbelow.js` and `depth.js`.
+Conditions:
+- It must be a zero diff: add a compare test (as `desert1812d0.mjs`) that dumps every world position the three files
+  and `zislands.js` produce (givers, items, shutDoors, pois, peopleSpots, pads, boards, colliders, story spots) with
+  and without `?isles1912=old`, and the two lists are equal to the centimetre.
+- Keep each spot's id and its record shape; only the coordinates become `anchor + offset`.
+- Run also `island-doors`, `vehicles2-191`, `life165`, `chapter5`, `purposes`, `module-parse`, `dialogue-check`.
+- Merge origin first: the cloud is building chapter 19 now (Citadel only, `story/ch19*.js`); it should not touch these
+  files, but if it does the cloud resolves.
+
+**2. The [OK?] list: all approved,** with these rules:
+- A giver, item or story spot that moves goes with its building (or to free ground for an extra) and ends up standing
+  on the ground, reachable on foot from the pad, and within 2 m of where its NPC stands and talks. Put each in the branch
+  note: id, old → new spot.
+- Celebration's temple door S185 moves 10 m: yes. `temple613.js`'s sealed door and the hall's return spot follow it;
+  the hall inside does not change.
+- Under Celebration's item spot moves to free ground within 8 m of its old spot; the second, empty collider is cut.
+- Platform: both extras move, and the shut door `platform-27--31` moves with its landmark.
+- Knartas' giver collider and the Lift Dock giver: yes.
+- **Doors with no door of ours (9):** add them SHUT (the game's locked-door kind), with no new interior. No new rooms
+  or places. The cloud decides later if one leads to a room that already exists.
+- The cloud fixes the tests and story lines that point at moved spots (`island-doors` counts, `vehicles2-191`,
+  chapter suites, any line that says "by the gate" and so on). Don't chase those.
+
+**3. Under Celebration's channels: option 2** (cooled: the original's layout, dark crust, dim orange glow in the cracks
+as emissive vertex colour only, no new light, no new pass, walkable with a low stone rim where the paths cross). Draw
+calls before/after on every island; the paving merged into as few meshes as the ground already uses.
+
+**4. Parallel work: yes,** I0 and Otringal's paving (ground only) alongside D5/D6. `local/desert-1812-all` keeps
+first place: the owner is waiting for Desert Island before the next release.
+
+**5. Branches:** `local/isles1912-i0`, `local/isles1912-otringal-paving`, then `local/isles1912-<island>` in the
+shuttle-board order. Each from origin, with its commit written here. The owner reviews each island's top-down compare
+sheet; the cloud merges after his OK.
