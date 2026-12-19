@@ -45,10 +45,10 @@ export function parkSplatD6(x, z, w) {
   w[3] = Math.max(w[3], 1.5 * k); w[1] *= 1 - 0.75 * k;
 }
 
-// the beds' ground cover: a 0.4 m grid over each outline, its cells with a corner in, the vertices outside it put on it;
-// laid 3 cm over the ground; the colour (times the grass tile) sun-dried olive, worn to the earth's brown at the edge
+// the beds' ground cover: a 0.25 m grid over each outline (fine enough to follow the 1 m ground within a centimetre), its cells with a corner in, the vertices outside it put on it;
+// laid 1.2 cm over the ground (the polygon offset draws it over); the colour (times the grass tile) sun-dried olive, worn to the earth's brown at the edge
 function bedsGeometry(H) {
-  const S = 0.4, pos = [], uv = [], colr = [], idx = [];
+  const S = 0.25, pos = [], uv = [], colr = [], idx = [];
   const inner = new THREE.Color('#d6c48a'), dry = new THREE.Color('#c8a86c'), worn = new THREE.Color('#9a7a52'), c = new THREE.Color();
   for (const P of BEDS) {
     const xs = P.map((p) => p[0]), zs = P.map((p) => p[1]);
@@ -60,7 +60,7 @@ function bedsGeometry(H) {
       if (!inside(P, x, z)) [x, z] = edge(P, x, z).p;
       const d = -sd(P, x, z), t = sm(0, 0.9, d), n = 0.5 + 0.5 * Math.sin(x * 1.7 + z * 0.9) * Math.sin(z * 1.3 - x * 0.6);
       c.copy(worn).lerp(dry, t).lerp(inner, t * (0.35 + 0.65 * n));
-      vid[k] = pos.length / 3; pos.push(x, H(x, z) + 0.03, z); uv.push(x / 4, z / 4); colr.push(c.r, c.g, c.b);
+      vid[k] = pos.length / 3; pos.push(x, H(x, z) + 0.012, z); uv.push(x / 4, z / 4); colr.push(c.r, c.g, c.b);
       return vid[k];
     };
     for (let j = 0; j < nz - 1; j++) for (let i = 0; i < nx - 1; i++) {
@@ -173,7 +173,7 @@ export function buildParkD6(C) {
     out.stall = { ...W(x, z), y: g }; }
 
   // ---------------------------------------------------------------- 4 the grass beds
-  { const map = textures().grass, mat = new THREE.MeshStandardMaterial({ map, vertexColors: true, roughness: 0.95, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+  { const map = textures().grass, mat = new THREE.MeshStandardMaterial({ map, vertexColors: true, roughness: 0.95, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
     const m = new THREE.Mesh(bedsGeometry(H), mat); m.name = 'park d6 beds'; m.receiveShadow = true; m.castShadow = false; group.add(m);
     out.beds = BEDS.length; }
 
