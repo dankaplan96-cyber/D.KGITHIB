@@ -8535,3 +8535,20 @@ The owner wants Desert Island within 1–2 m of LBA2, with every missing origina
 - Tests: module-parse PASS; `tests/desert1812kit.mjs` (new) PASS, 9 checks. No measurement.
 - Not built: the racetrack pieces (decision 1), the park gate's totems (not in decision 4's list), and the containers (ours match).
 - **Follow-up, 18.12 (the owner):** the spaceships must be like everywhere else in the game. The kit's saucer is gone: D5 places the game's own shuttle, `esmerShuttle({ landed: true })` from `src/game/shuttle.js`, at the original saucer's spot (-47.82, -76.92), scaled to about 7.6 m across. The reuse check also took out the kit's crate: the harbour's crates are ORDER-138's desert `oldCrate` at 1.66 m, as `desertold.js`'s crate() scales it. Kept, as the game has nothing in the island's look for the same job: pallet, quay cones, the three lamps (the cloud's order), the horned statue, the skull sign, crane, boat and lighthouses; the reasons are in DESERT-1812-KIT.md. Now 27 pieces, 10,212 triangles. The sheet's tile 5 shows the real shuttle beside Twinsen. The owner approved the rest of the kit on 18.12. Tests: module-parse PASS (746 files); `tests/desert1812kit.mjs` PASS, 9 checks.
+
+## 19.12 DESERT-1812 D4: crater and School
+
+- **The crater holds only the original's pieces now.** The approved kit's four horned statues, two crypt gates, lantern post, four dead red trees, two stone tubs and the north warning sign stand on the original's spots (`src/game/desertd4.js`). Two are off the spot. One tree is 0.75 m south, clear of our cemetery's south wall. The east tub is 0.8 m west: the original's spot is inside the valley's east bank. The tubs stand with their long side toward the valley, as the original's block before the door does. Our two red-leaved trees, the white blocks at the door and two of the three SCHOOL OF MAGIC boards are cut. One board stands at the mask.
+- **The crew's bunkhouse** (door `s28`, the crew's board) has left the crater for D3's slot at the research post's new site, (87.0, -12.4). Its door is on the west face, into the yard.
+- **The dormitory hall** (door `hall`, the study crystal, the name board, Oni) has left the harbour pool. It stands on free ground west of Tali's court at (-14.2, 21.2), turned so its door opens west onto the yacht stop's lane. It is the same building, on a footing.
+- **The School group** (the master and three pupils) stands at the mask's stone tubs (`SCHOOL_ROUND`). The harbour's saucer plaza no longer has them, nor the basin and herb bed.
+- **At the harbour:** the dormitory wall is cut, with its rock slab, its body, its three boulders, the horned pair at the rill and the dorm garden. Its ground is paving at 1.3 m, left for D5's quay.
+- **Crater floor:** the valley's slope rule never cuts more than 0.5 m under the original's ground. The floor is within 0.5 m of LBA2's, except our flagged path's bed and the cemetery's apron and dune.
+- **Switch:** everything is behind `?desert1812=old`, which gives today's island.
+- **The mask's body collider** (D3's note) now ends at the drawn crown and is never stood on. With D3's ridge back behind the mask, its flat top had held Twinsen 0.34–0.70 m above the mask. The bunkhouse reads D3's `BUNK_SLOT` from extras.js.
+- **Dressing:** the areas' dressing passes (dress139, nature142) re-flow 31 pieces elsewhere round the moved doors and the crater's pieces. The D0 test lists them; it does not fail on them.
+- **Kit wiring:** the lines are D3's own, so the two branches merge cleanly. D1 wires the kit through oasisd1.js; keep one.
+- **Open items:**
+  - The wire coil and the west warning sign are left to D7 (yacht and track lanes).
+  - The School board's slate, `dl_school`, still reads "DORMITORY BY THE POOL". It needs new text and a re-dub.
+- Doc: `docs/lba-maturity/DESERT-1812-D4.md`. Test: `tests/desert1812d4.mjs`. Pictures: `captures/desert-1812/d4/` (before and after, GPU High 1920x1080). The comparison sheet with the original stays outside the repo.

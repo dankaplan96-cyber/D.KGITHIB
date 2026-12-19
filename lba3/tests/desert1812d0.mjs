@@ -8,12 +8,15 @@
 //   D0REF=<file>   compare with a dump recorded before (the parent commit): every value within 1 mm, nothing gone;
 //                  keys only in the new dump (the new anchors R.cafe, R.schoolYard, R.dorm, R.kesh.wash, R.netArrive)
 //                  are listed, not failed
+//                  DESERT-1812 D4: the island as it is ('now') is compared by place: changes allowed only in D4's
+//                  places (d4Compare); ?desert1812=old exact
 //   (no D0REF)     record: the dump goes to D0OUT (default tests/out/desert1812d0.json) and the run passes
 // SERVE=1 answers this checkout.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { launch, open, menu, done, checker } from './lib/boot.mjs';
+import { D4 } from '../src/game/desert1812/crater.js';   // (DESERT-1812 D4: the island as it is moves D4's places)
 const { check } = checker({ info: 'always' });
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const save = (name) => JSON.parse(fs.readFileSync(path.join(HERE, 'fixtures', 'campaign', name), 'utf8')).origins.flatMap((o) => o.localStorage).find((kv) => kv.name === 'lba3_save_v1').value;
@@ -110,11 +113,65 @@ async function dumpOne(q) {
 }
 
 const VARIANTS = { now: '', old1812: '&desert1812=old' };
-const dump = {};
-for (const [k, q] of Object.entries(VARIANTS)) dump[k] = await dumpOne(q);
+// (D0DUMP=<file>: compare a dump written before by D0OUT, no browser; D0OUT with D0REF: the new dump is written too)
+const dump = process.env.D0DUMP ? JSON.parse(fs.readFileSync(process.env.D0DUMP, 'utf8')) : {};
+if (!process.env.D0DUMP) for (const [k, q] of Object.entries(VARIANTS)) dump[k] = await dumpOne(q);
+if (process.env.D0REF && process.env.D0OUT && !process.env.D0DUMP) fs.writeFileSync(process.env.D0OUT, JSON.stringify(dump));
 
 // ---------------------------------------------------------------- compare
 const REF = process.env.D0REF;
+// ---------------------------------------------------------------- DESERT-1812 D4's places (desert-local, metres)
+// the crater with its rims, the harbour where the dormitory wall stood, the dormitory's and the bunkhouse's new sites
+const D4ZONES = [{ x0: -24, x1: 24, z0: -44, z1: 8, n: 'crater' }, { x0: -80, x1: -52, z0: -84, z1: -60, n: 'harbour wall and plaza' }, { x0: -26, x1: -4, z0: 10, z1: 32, n: 'dormitory' }, { x0: 78, x1: 96, z0: -24, z1: -2, n: 'bunkhouse' }];
+const d4Zone = (x, z) => D4ZONES.find((q) => x >= q.x0 && x <= q.x1 && z >= q.z0 && z <= q.z1);
+function d4Compare(A, B) {
+  const X0 = 3400, out = [], inside = { ground: 0, colliders: 0, keys: 0 }, dressed = [];
+  // (the areas' dressing passes place after the island is built and around what stands there: dress139world.js seeds
+  //  its goods by the area's doors (the hall's and s28's moved), nature142world.js gives its rocks their variants in
+  //  order (one less in the crater shifts the rest). Their pieces, R.smallThings, may re-flow anywhere: counted, listed)
+  const small = new Set(); for (const M of [A.room, B.room]) for (const [key, v] of Object.entries(M || {})) { const m = /^smallThings\.(\d+)\.x$/.exec(key); if (m) small.add(v.toFixed(2) + ' ' + M['smallThings.' + m[1] + '.z'].toFixed(2)); }
+  const smallAt = [...small].map((q) => q.split(' ').map(Number));
+  // (and a physics fill between two of them, physics.js: gone or new with them)
+  const isSmall = (c) => small.has(c.x.toFixed(2) + ' ' + c.z.toFixed(2)) || (c.fill && smallAt.some(([x, z]) => Math.hypot(x - c.x, z - c.z) < 1.5));
+  // the ground (a 2 m grid from -150): a point moved by 1 mm or more outside D4's places fails
+  for (let i = 0; i < Math.min(A.ground.length, B.ground.length); i++) {
+    if (Math.abs(A.ground[i] - B.ground[i]) < 1e-3) continue;
+    const x = -150 + (i % 151) * 2, z = -150 + Math.floor(i / 151) * 2;
+    if (d4Zone(x, z)) inside.ground++; else out.push(`ground (${x}, ${z}): ${A.ground[i]} -> ${B.ground[i]}`);
+  }
+  // the colliders as a set (their list shifts): one gone or new outside D4's places fails
+  const sig = (c) => [c.type, ...['x', 'z', 'hw', 'hd', 'r', 'top', 'rot'].map((q) => (c[q] == null ? '' : c[q].toFixed(3)))].join(' ');
+  const bag = new Map(); for (const c of A.colliders) { const s = sig(c); bag.set(s, (bag.get(s) || []).concat([c])); }
+  const fresh = []; for (const c of B.colliders) { const L = bag.get(sig(c)); if (L && L.length) L.pop(); else fresh.push(c); }
+  for (const c of [...[...bag.values()].flat().map((c) => ['gone', c]), ...fresh.map((c) => ['new', c])]) {
+    if (d4Zone(c[1].x - X0, c[1].z)) inside.colliders++; else if (isSmall(c[1])) dressed.push(`${c[0]} ${(c[1].x - X0).toFixed(1)} ${c[1].z.toFixed(1)}`); else out.push(`collider ${c[0]}: ${sig(c[1])}`);
+  }
+  // the numbers of a structure (room, doors, rounds): grouped by their owner (the key less its last part); an owner whose
+  // x, z (before or after) lies in D4's places, or one of D4's own (the School's and the dormitory's people, R.d4,
+  // the moved anchors), may change; any other owner that changed fails
+  const own = /^(dp3Clean|rockCount|d4\b|studyLamp|s28board|schoolYard|dorm\b|dormSill|oldHomes)|storylife\.\d+\.(rounds\.school|rounds\.dorm)|\.(sc_master|sc_pup[abc]|oni)\b/;
+  // (a list of things with ids — the reads, the doors — by id, not by place in the list: one gone shifts the rest)
+  const byId = (M) => { const ids = {}, seen = {}; for (const [key, v] of Object.entries(M || {})) { const m = /^(.*)\.(\d+)\.id$/.exec(key); if (m && typeof v === 'string') { const n = (seen[m[1] + v] = (seen[m[1] + v] || 0) + 1); ids[m[1] + '.' + m[2]] = m[1] + '.[' + v + (n > 1 ? '#' + n : '') + ']'; } }
+    // (no id: a list's item with a place goes by its place)
+    for (const [key, v] of Object.entries(M || {})) { const m = /^(.*)\.(\d+)\.x$/.exec(key); if (m && !ids[m[1] + '.' + m[2]] && typeof v === 'number' && typeof M[m[1] + '.' + m[2] + '.z'] === 'number') ids[m[1] + '.' + m[2]] = m[1] + '.[@' + v.toFixed(2) + ',' + M[m[1] + '.' + m[2] + '.z'].toFixed(2) + ']'; }
+    const R = {}; for (const [key, v] of Object.entries(M || {})) { const m = /^(.*?\.\d+)(\..*)?$/.exec(key); let k = key; if (m) { for (const pre of Object.keys(ids)) if (key === pre || key.startsWith(pre + '.')) { k = ids[pre] + key.slice(pre.length); break; } } R[k] = v; } return R; };
+  const owners = (M0) => { const M = byId(M0), o = new Map(); for (const [key, v] of Object.entries(M || {})) { if (/\._\w+$/.test(key)) continue; /* (physics' own bookkeeping on a collider: _cam, _ni, _ns, not places) */ const p = key.replace(/\.[^.]*$/, ''); if (!o.has(p)) o.set(p, {}); o.get(p)[key.slice(p.length + 1)] = v; } return o; };
+  const at = (q) => { if (!q) return null; let x = q.x, z = q.z; if (Array.isArray(q['@'])) [x, , z] = q['@']; if (typeof x !== 'number' || typeof z !== 'number') return null; return [Math.abs(x) > 1000 ? x - X0 : x, z]; };
+  for (const part of ['room', 'doors', 'rounds']) {
+    const a = owners(A[part]), b = owners(B[part]);
+    for (const p of new Set([...a.keys(), ...b.keys()])) {
+      const qa = a.get(p), qb = b.get(p);
+      if (JSON.stringify(qa) === JSON.stringify(qb)) continue;
+      const pa = at(qa), pb = at(qb), parent = p.replace(/\.[^.]*$/, '');
+      if (/^smallThings\.|^dress139|^nature142/.test(p)) continue;   // (the dressing's own list: its colliders above)
+      if (own.test(p) || (pa && d4Zone(...pa)) || (pb && d4Zone(...pb)) || (!pa && !pb && [a.get(parent), b.get(parent)].some((q) => { const w = at(q); return w && d4Zone(...w); }))) { inside.keys++; continue; }
+      out.push(`${part} ${p}: ${JSON.stringify(qa)?.slice(0, 120)} -> ${JSON.stringify(qb)?.slice(0, 120)}`);
+    }
+  }
+  check(`now (DESERT-1812 D4): nothing moved outside D4's places (the crater, the harbour wall's ground, the dormitory's and the bunkhouse's sites); changed inside them: ${inside.ground} ground points, ${inside.colliders} colliders, ${inside.keys} owners of numbers`, out.length === 0, out.slice(0, 40));
+  check(`now (DESERT-1812 D4): the areas' dressing (dress139, nature142) re-flowed round the moved doors and the crater's pieces: ${dressed.length} of their colliders (listed, not failed)`, true, dressed.slice(0, 40));
+  check('now (DESERT-1812 D4): travel points and quest markers the same', JSON.stringify(A.travel) === JSON.stringify(B.travel) && JSON.stringify(A.markers) === JSON.stringify(B.markers), null);
+}
 if (!REF) {
   const OUT = process.env.D0OUT || path.join(HERE, 'out', 'desert1812d0.json');
   fs.mkdirSync(path.dirname(OUT), { recursive: true }); fs.writeFileSync(OUT, JSON.stringify(dump));
@@ -123,6 +180,9 @@ if (!REF) {
   const ref = JSON.parse(fs.readFileSync(REF, 'utf8'));
   for (const k of Object.keys(VARIANTS)) {
     const A = ref[k], B = dump[k];
+    // (DESERT-1812 D4 moves the crater's and the School's pieces on purpose: the island as it is is compared by place,
+    //  every change inside D4's places allowed (d4Compare); ?desert1812=old stays exact, as below)
+    if (k === 'now' && D4) { d4Compare(A, B); continue; }
     let max = 0, maxAt = '';
     const diffs = [], gone = [], added = [];
     const num = (a, b, at) => {
