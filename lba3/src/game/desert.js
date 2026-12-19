@@ -101,6 +101,13 @@ const STALL = { x: -43.1, z: -1.0 };
 // (STALL-1212 and AWNING-1212, the owner's play 12.12: below, at the stall)
 const STALL1212 = typeof location === 'undefined' || !/[?&]stall1212=old\b/.test(location.search);
 const AWNING1212 = typeof location === 'undefined' || !/[?&]awning1212=old\b/.test(location.search);
+// KP-1912 (the owner, 19.12, chapter 4: "the code panel is unclear, it stands crooked and strange; it should be somewhere
+// more prominent"): the dig gate's keypad post stood on the ground of the barrier's middle, not its own (on the rim's
+// slope: sunk on one side, floating on the other), and its panel was a hand's width, at the hip. Now the post stands on
+// its own ground, the panel is a big framed one at eye height (the rim rope's yellow round it, keys a finger wide, the 1-4-7
+// column worn bright), and the lamp sits on a hood over it. Same batch and materials (no new draw call but the lamp's, as
+// before). `?kp1912=old`: as before.
+const KP1912 = typeof location === 'undefined' || !/[?&]kp1912=old\b/.test(location.search);
 // AWNING-1212: the canvas `aw` faded to a quarter while it stands between the play camera and Twinsen's chest or head, or
 // in a talk the speaker's head (the line's own length: a canvas behind him never fades); back up as soon as it doesn't.
 // (STALL-SPREAD, row 355: the code is awningfade.js's now, shared with the other stalls; here exactly as before)
@@ -1615,16 +1622,30 @@ export function* buildDesertSteps(scene, physics) {
     const PB2 = new Batch(pole);
     PB2.add(bbox(0.12, 0.12, 4.2, 0.03, 0.5), tm('hazard'), 0, 0, 0);
     PB2.build();
-    DB.add(bbox(0.4, 1.2, 0.4, 0.04, 1), concrete, gx, H(gx, gz) + 0.6, gz - 2.2);
+    // (KP-1912: the post on its own ground, lowest of its four corners, so no side floats; before, the barrier's middle)
+    const kpG = KP1912 ? Math.min(...[[-0.2, -0.2], [0.2, -0.2], [-0.2, 0.2], [0.2, 0.2]].map(([dx, dz]) => H(gx + dx, gz - 2.2 + dz))) : H(gx, gz);
+    const kpPostH = KP1912 ? 1.55 : 1.2;
+    DB.add(bbox(0.4, kpPostH, 0.4, 0.04, 1), concrete, gx, kpG + kpPostH / 2, gz - 2.2);
     // the keypad on the post's outer face (ADV-2): nine keys, three of them (1, 4, 7: the left column) worn shiny; a
     // lamp over it flashes red for a wrong code and stays green once open (story/dig.js)
-    const kpY = H(gx, gz) + 1.0, kpX = gx - 0.22, kpZ = gz - 2.2;
-    DB.add(bbox(0.05, 0.36, 0.28, 0.01, 1), pm('#33302c', 0.6, { metalness: 0.4 }), kpX, kpY, kpZ);
-    for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) {
-      DB.add(bbox(0.03, 0.06, 0.06, 0.008, 1), c === 0 ? pm('#e6dcc0', 0.25, { metalness: 0.8 }) : pm('#6a645c', 0.8), kpX - 0.035, kpY + 0.09 - r * 0.085, kpZ - 0.08 + c * 0.08);
+    const kpY = kpG + (KP1912 ? 1.3 : 1.0), kpX = gx - 0.22, kpZ = gz - 2.2;
+    if (KP1912) {
+      // a yellow frame, the panel in it, big keys (the left column worn bright), a hood with the lamp on it
+      DB.add(bbox(0.04, 0.62, 0.5, 0.01, 1), pm('#e8c040', 0.7), kpX + 0.005, kpY, kpZ);   // (the rim rope's yellow: the batch's own material)
+      DB.add(bbox(0.06, 0.5, 0.38, 0.01, 1), pm('#33302c', 0.6, { metalness: 0.4 }), kpX - 0.02, kpY, kpZ);
+      for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) {
+        DB.add(bbox(0.04, 0.1, 0.1, 0.012, 1), c === 0 ? pm('#e6dcc0', 0.25, { metalness: 0.8 }) : pm('#6a645c', 0.8), kpX - 0.06, kpY + 0.13 - r * 0.13, kpZ - 0.12 + c * 0.12);
+      }
+      DB.add(bbox(0.2, 0.04, 0.5, 0.01, 1), concrete, kpX - 0.06, kpY + 0.33, kpZ);
+    } else {
+      DB.add(bbox(0.05, 0.36, 0.28, 0.01, 1), pm('#33302c', 0.6, { metalness: 0.4 }), kpX, kpY, kpZ);
+      for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) {
+        DB.add(bbox(0.03, 0.06, 0.06, 0.008, 1), c === 0 ? pm('#e6dcc0', 0.25, { metalness: 0.8 }) : pm('#6a645c', 0.8), kpX - 0.035, kpY + 0.09 - r * 0.085, kpZ - 0.08 + c * 0.08);
+      }
     }
     const kpLampM = new THREE.MeshStandardMaterial({ color: '#402020', emissive: '#000000', roughness: 0.4 });
-    mesh(group, cached('kpLamp', () => new THREE.SphereGeometry(0.035, 8, 6)), kpLampM, kpX - 0.03, kpY + 0.22, kpZ, 0, { cast: false });
+    if (KP1912) mesh(group, cached('kpLamp2', () => new THREE.SphereGeometry(0.07, 10, 8)), kpLampM, kpX - 0.06, kpY + 0.42, kpZ, 0, { cast: false });
+    else mesh(group, cached('kpLamp', () => new THREE.SphereGeometry(0.035, 8, 6)), kpLampM, kpX - 0.03, kpY + 0.22, kpZ, 0, { cast: false });
     let kpFlash = 0;
     updaters.push((dt) => { if (kpFlash > 0) { kpFlash -= dt; if (kpFlash <= 0) kpLampM.emissive.set(digGate.open ? '#30ff60' : '#000000'); } });
     digGate.lamp = (ok) => { kpLampM.emissive.set(ok ? '#30ff60' : '#ff2a1a'); kpFlash = ok ? 0 : 1.2; if (ok) digGate.open = true; };
