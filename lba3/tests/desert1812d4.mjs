@@ -54,7 +54,9 @@ let r = await ev(([V, PATH]) => { const G = game, D = G.rooms.desert, o = TT.o;
   const grp = Object.fromEntries(['sc_master', 'sc_pupa', 'sc_pupb', 'sc_pupc', 'oni'].map((k) => [k, npc(k)]));
   // every stop of the group's rounds: on the ground, nothing standing there
   const stops = []; for (const id of ['sc_master', 'sc_pupa', 'sc_pupb', 'sc_pupc']) { const q = G.npcs.find((m) => m.def.id === id); for (const s of q?.def?.rounds?.school || []) { const loc = Math.abs(s.x) < 1000, wx = loc ? s.x + o.x : s.x, wz = loc ? s.z + o.z : s.z, gy = G.physics.groundAt(wx, wz, 40); stops.push([s.id, +(wx - o.x).toFixed(2), +(wz - o.z).toFixed(2), G.physics.blockedAt(wx, wz, gy, 0.35) ? 'BLOCKED' : 'free']); } }   // (the rounds' stops desert-local, storylife.js)
-  const cols = (x, z, R) => G.physics.colliders.filter((c) => c.enabled !== false && Math.hypot(c.x - o.x - x, c.z - o.z - z) < R).length;
+  // (DESERT-1812 D5: the harbour's own pieces are D5's (desert1812d5.mjs): the crane stands on the old wall's spot)
+  const d5s = (D.d5?.solids || []).map((q) => [q.x, q.z, q.hw, q.hd]), ofD5 = (c) => d5s.some(([x, z, hw, hd]) => [0, o.x].some((ox) => Math.abs(c.x - ox - x) < 0.01) && [0, o.z].some((oz) => Math.abs(c.z - oz - z) < 0.01) && Math.abs((c.hw ?? -1) - hw) < 0.01 && Math.abs((c.hd ?? -1) - hd) < 0.01);
+  const cols = (x, z, R) => G.physics.colliders.filter((c) => c.enabled !== false && Math.hypot(c.x - o.x - x, c.z - o.z - z) < R && !ofD5(c)).length;
   let lo = Infinity, hi = -Infinity; for (let z = -76; z <= -70; z += 0.5) for (let x = -72.5; x <= -68.5; x += 0.5) { const h = H(x, z); lo = Math.min(lo, h); hi = Math.max(hi, h); }
   // the old forecourt, the bridge and the stair down to the plaza (x -67.4…-59.6): no collider left; the filled channel
   //  and the strip to the plaza level at the plaza's 0.3 m

@@ -20,6 +20,7 @@
 // A stuck point is input held with no progress for 0.5 s. Automated runtime only (SwiftShader).
 import { launch, open, menu, done, checker } from './lib/boot.mjs';
 import { D4 } from '../src/game/desert1812/crater.js';   // (DESERT-1812 D4: the harbour's channel filled with its bridge)
+import { D5, GREEN_LH } from '../src/game/desert1812/harbour.js';   // (DESERT-1812 D5: the lighthouse is the kit's green one on the breakwater's end; its read at its door)
 const { check } = checker();
 let { browser, page } = await launch();
 const ev = (f, a) => page.evaluate(f, a);
@@ -138,9 +139,10 @@ const sv = await ev(() => { const G = game, out = [];
 check('3e an old save standing inside the kiosk or the well loads on open ground nearby, its flags kept, and walks on', sv.length === 2 && sv.every((q) => q.room === 'desert' && !q.inside && q.flag === 7 && q.onF && q.walk === 'arrived'), sv);
 
 // ============================================================ step 4: the coast
-const c4 = await ev(() => { const G = game, out = {};
+const c4 = await ev(([D5, L]) => { const G = game, out = {};
   dp.place(-97, -17, -Math.PI / 2);   // (Port Ludo's north shore, where the spit joins it)
-  out.spit = [dp.go(-112, -17.5), dp.go(-119.5, -20.5)];
+  out.spit = D5 ? [dp.go(-112, -17.5), dp.go(-116.0, -19.6), dp.go(-118.3, -22.5), dp.go(L.x + Math.sin(L.ry) * 2.6, L.z + Math.cos(L.ry) * 2.6)]   // (D5: along the breakwater, up its leg to the green lighthouse's door)
+    : [dp.go(-112, -17.5), dp.go(-119.5, -20.5)];
   out.light = dp.read('lighthouse'); out.lightAt = dp.at();
   out.lightBack = dp.go(-112, -17.5);
   dp.place(-116, -63, -Math.PI / 2);
@@ -160,7 +162,7 @@ const c4 = await ev(() => { const G = game, out = {};
   out.pearlWay = dp.go(-116.8, -100.5);
   out.pearl = dp.read('pearl'); out.pearlAt = dp.at();
   out.pearlBack = dp.go(-117.5, -106);
-  return out; });
+  return out; }, [D5, GREEN_LH]);
 console.log('INFO step 4', JSON.stringify(c4));
 check('4a the lighthouse on the spit north of the quay: walked to from the quay, read (barred, the keeper\'s card: no entry), back', c4.spit.every((q) => q.r === 'arrived') && /NO ENTRY/.test(c4.light.said) && c4.lightBack.r === 'arrived', { spit: c4.spit, light: c4.light, back: c4.lightBack });
 check('4b out along the jetty from the beach to its head over the water (on the deck, 1.15 m up) and the bell read at its sea end; back to the beach', c4.board.every((q) => q.r === 'arrived') && c4.boardY > 1.0 && /end of the jetty/.test(c4.bell.said) && c4.back.every((q) => q.r === 'arrived'), { board: c4.board, y: c4.boardY, bell: c4.bell, at: c4.bellAt, back: c4.back });
@@ -170,7 +172,7 @@ check('4d the Pearl cave\'s mouth walked to along the beach and read: barred, PE
 const sl = await ev(() => { const G = game, s = G.snapshot(); s.room = 'desert'; s.hero.x = 3400 - 119.5; s.hero.z = -25.5; s.flags.dp3_marker = 8;
   G.applySave(s); G.step(0.5); P.settle(); const h = G.hero, lx = h.pos.x - 3400, lz = h.pos.z;
   return { room: G.room?.id, at: [+lx.toFixed(1), +lz.toFixed(1)], out: Math.hypot(lx + 119.5, lz + 25.5) > 2.2, flag: G.flags.dp3_marker, onF: dp.onFloor() }; });
-check('4e an old save standing where the lighthouse stands now loads outside it, on the ground, its flags kept', sl.room === 'desert' && sl.out && sl.flag === 8 && sl.onF, sl);
+check('4e an old save standing where the lighthouse stands now loads outside it, on the ground, its flags kept (D5: no tower there now, the green lighthouse\'s own save is desert1812d5\'s)', sl.room === 'desert' && (D5 || sl.out) && sl.flag === 8 && sl.onF, sl);
 
 const stuck = await ev(() => window.__dp3.stuck);
 check('no stuck point on any walk (Up held, under 5 cm of progress in 0.5 s)', stuck.length === 0, { stuck });
@@ -182,7 +184,7 @@ console.log('INFO old', JSON.stringify({ clean: o.clean, sample: o.sample }));
 const op = await ev(() => dp.parts());
 const og = await ev(async () => (await import('/src/game/ihomes.js')).IHOMES['hacienda guest']?.ex);
 check('?desertpolish3=old: the guest wing\'s old line (d73_guest)', og === 'd73_guest', { og });
-check('?desertpolish3=old: the kiosk at the track\'s gate as DESERT-POLISH-2 left it; no well, no boards, no lighthouse, bell or Pearl mouth', op.kiosk && op.kiosk[1] > 20 && op.trackSolids > 0 && !op.well && !op.dp3 && !op.boards3 && op.coast.length === 0, op);
+check('?desertpolish3=old: the kiosk at the track\'s gate as DESERT-POLISH-2 left it; no well, no boards, no lighthouse, bell or Pearl mouth', op.kiosk && op.kiosk[1] > 20 && op.trackSolids > 0 && !op.well && !op.dp3 && !op.boards3 && op.coast.filter((id) => !(D5 && id === 'lighthouse')).length === 0, op);   // (D5: the green lighthouse's read is the harbour's, not this pass's)
 check('?desertpolish3=old: no pool lifted, the grey paint on flat sand and every loose rock and shrub as before', (o.pits || []).length === 0 && o.sample.flatGrey > s2.sample.flatGrey && o.clean.looseKept === o.clean.looseDrawn && !o.clean.shrubsOut, { pits: o.pits, sample: o.sample, clean: o.clean });
 
 
