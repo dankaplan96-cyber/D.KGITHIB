@@ -39,7 +39,9 @@ export const BAL_RUNS = [
   // the east side: the gate's corner, the step out, the long side, the step in by the stall
   [208, 60.56, -55.62, 'z'], [217, 64.06, -58.56, 'z'], [218, 64.35, -61.81, 'z'], [219, 64.63, -65.06, 'z'], [221, 64.92, -68.31, 'z'],
   [223, 61.95, -71.85, 'z'], [224, 62.23, -75.10, 'z'],
-  [225, 62.52, -78.35, 'z', 'through the temple\'s east obelisk'], [226, 62.80, -81.60, 'z', 'on the temple\'s forecourt'], [227, 63.09, -84.86, 'z', 'in the temple\'s east pylon'],
+  // (225–227 stand again since the temple's front moved 3.8 m west with its door (the owner, 19.12): clear of its east
+  //  obelisk and pylon, down the forecourt's east side to the rocks, as in the original)
+  [225, 62.52, -78.35, 'z'], [226, 62.80, -81.60, 'z'], [227, 63.09, -84.86, 'z'],
   // the south side either side of the gate, its corners
   [206, 44.83, -55.04, 'x'], [205, 48.09, -54.78, 'x'], [264, 58.98, -53.69, 'x'], [209, 62.54, -56.82, 'x'], [222, 63.18, -69.87, 'x'],
   // the well's walled square: its north side (the pen's way in west of it), its east side, its south side
@@ -51,7 +53,7 @@ export const BAL_RUNS = [
 // the kit's balCorner where two runs meet at a right angle, and its balPost at a run's free end (the gate, the pen's way
 // in (the white rails' east post), the open axis, the forecourt's edge) [x, z]: the runs' end points from the list above (their midpoints, or 0.4 m on)
 export const BAL_CORNERS = [[43.34, -55.30], [60.50, -53.78], [60.82, -57.10], [64.03, -56.82], [64.93, -69.83], [61.69, -70.13], [53.66, -60.70], [44.98, -71.50]];
-export const BAL_POSTS = [[50.10, -54.60], [56.97, -53.86], [46.69, -61.40], [54.64, -70.69], [48.73, -71.06], [45.48, -78.54], [62.40, -77.11]];
+export const BAL_POSTS = [[50.10, -54.60], [56.97, -53.86], [46.69, -61.40], [54.64, -70.69], [48.73, -71.06], [45.48, -78.54], [63.23, -86.47]];
 // the white rails (body 84 at (45.65, −61.49)): the gate of the well's square, on the side toward the park's gate; shut in
 // the original, standing open now (the way into the square), its leaf back against the park's west wall from its hinge
 // on the spot's west end [x, z of the hinge, the leaf's length]

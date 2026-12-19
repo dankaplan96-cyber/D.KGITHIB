@@ -114,7 +114,9 @@ export class Bu70 extends ChapterBase {
     const P = this.P; if (!P?.door) return [];
     const out = [{ region: 'desert', x: P.door.x, z: P.door.z, r: BUT_DOOR.r, room: 'buhall' }];
     // (ROOMS-161 step 2: the way in from Temple-Park, and the park's well down into the shaft under it)
-    if (ROOMS161 && P.park) out.push({ region: 'desert', x: P.park.x, z: P.park.z, r: PARK_DOOR.r, room: 'buhall', spawn: spotOf('park') });
+    // (DESERT-1812 D6: the low door under the stair is taken from the forecourt's floor only, not from the flights or the
+    //  block's top over it: STUCK-218's rule)
+    if (ROOMS161 && P.park) out.push({ region: 'desert', x: P.park.x, z: P.park.z, r: PARK_DOOR.r, room: 'buhall', spawn: spotOf('park'), ...(PARK_DOOR.out && P.parkY != null ? { y: P.parkY, yTol: 0.8 } : {}) });
     const wd = this.D?.dp3?.wellDoor; if (ROOMS161 && wd) out.push({ region: 'desert', x: wd.x, z: wd.z, r: wd.r, room: 'bu_well' });
     return out;
   }
@@ -122,7 +124,8 @@ export class Bu70 extends ChapterBase {
   exitTo(to) {
     if (to === 'bu161-park' || to === 'bu161-well') {   // (ROOMS-161 step 2: out by the park's door, up the well's rope)
       const o = this.game.rooms.desert.group.position, w = this.game.rooms.desert.dp3?.well;
-      const park = { room: 'desert', x: o.x + PARK_DOOR.x, z: o.z + PARK_DOOR.z + 1.8, a: 0 };
+      // (DESERT-1812 D6: LBA2's landing before the low door under the stair, PARK_DOOR.out; ?desert1812=old as before)
+      const L = PARK_DOOR.out, park = L ? { room: 'desert', x: o.x + L.x, z: o.z + L.z, a: 0 } : { room: 'desert', x: o.x + PARK_DOOR.x, z: o.z + PARK_DOOR.z + 1.8, a: 0 };
       return to === 'bu161-well' && w ? { room: 'desert', x: w.x, z: w.z + 0.5, a: 0 } : park;
     }
     if (to !== 'bu70-out') return null;
