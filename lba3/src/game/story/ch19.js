@@ -118,6 +118,8 @@ export class Ch19 {
       const at = id === 'vesk' ? { x: p.x + 1.9, z: p.z + 2.9 } : { x: p.x + 3.3, z: p.z + 3.6 };
       return { x: at.x, z: at.z, a: Math.atan2(p.x - at.x, p.z - at.z), anim: null, pin: true, track: null };
     }
+    // (just after the end: Zoé, Arthur and Mira where they stood, until he leaves the office; then the epilogue's places)
+    if (f.c19_done && this._stay && ['zoe', 'arthur', 'mira'].includes(id)) { const S = this.officeSpots(); const k = id === 'arthur' ? 'arthur' : id; return S?.[k] ? { ...S[k], anim: null, pin: true, track: null } : undefined; }
     if (!this.live() || s === 0) return undefined;
     const O = (k) => { const S = this.officeSpots(); return S ? (S[k] ? { ...S[k], anim: null, pin: true, track: null } : undefined) : null; };
     if (id === 'mira') return O('mira');
@@ -158,7 +160,7 @@ export class Ch19 {
     const room = this.room(), h = g.hero.pos;
     // 0. the next walk into the house after the card (a beat in, once the room has settled)
     if (!f.c19_on) { if (room === HOUSE) { if ((this._entry += dt) > 0.8) this.opening(); } else this._entry = 0; return; }
-    if (f.c19_done) return;
+    if (f.c19_done) { if (this._stay && room !== OFFICE) { this._stay = false; this.story.refreshCast(); } return; }
     // 2. at the heat post the bubbles lead to
     if (!room && f.c19_boat && !f.c19_trail && !this.trail?.run) { const c = this.crack(); if (c && Math.hypot(h.x - c.x, h.z - c.z) < 3.4) this.sparksOut(); }
     // 4 / 5. the yard's spark and the three places, while he is near
@@ -625,7 +627,7 @@ export class Ch19 {
     this._busy = true; npc?.engage?.();
     this.epi.chain([['mira', 'c19_mi_e1'], ['hero', 'c19_tw_e1'], ['mira', 'c19_mi_e2'], ['arthur', 'c19_ar_e1'], ['hero', 'c19_tw_e2'], ['arthur', 'c19_ar_e2'], ['zoe', 'c19_zoe_e1'], ['zoe', 'c19_zoe_e2'], ['arthur', 'c19_ar_e3'], ['zoe', 'c19_zoe_e3']], () => {
       npc?.release?.();
-      f.c19_done = true; this._busy = false;
+      f.c19_done = true; this._busy = false; this._stay = true;   // (the three stay in the office until he leaves it)
       g.save(false);
       g.found('c19ledger', 'it_c19ledger', () => g.hud.toast('c19_toast_next'), { icon: 'ledger19' });
       this.look(); this.story.refreshCast({ walk: true }); g.updateObjective();

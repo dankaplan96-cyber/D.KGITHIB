@@ -10,7 +10,7 @@
 //     A spark given `fleeTo` runs there without biting and is let go (story: the first sparks, at the heat post).
 //   - Vent: one of the Furnace's three plates: a still Mite with its body hidden and a plate in its place; the Furnace
 //     tells it when to glow (the tell), fire (the jet) and rest.
-//   - Furnace: the valve room's mini-boss, grown out of a heat column: three vents in turn (tell 1.1 s, a floor wedge
+//   - Furnace: the valve room's mini-boss, grown out of a heat column: three vents in turn (tell 1.2 s, a floor wedge
 //     shows the jet; the jet 0.5 s, 2 life; rest), two sparks out of the column after each vent broken, three broken: it
 //     cools to a column again. Nothing of a fight is saved (story/ch19.js).
 //
@@ -20,7 +20,9 @@ import { Mite } from './enemies.js';
 import { ch19Piece } from './art19.js';
 
 export const EMBER = { glass: 4.0, speed: 1.25, scale: 0.62 };
-export const FURNACE = { tell: 1.1, fire: 0.5, rest: 1.25, reach: 4.4, half: 0.62, dmg: 2, sparks: 2, rise: 1.6, r: 1.05 };
+// (tuned on the bot's fight, tests/ch19.mjs: the jet's line follows him for its first 45 % only and no further than
+//  0.75 rad off its vent's face, so each vent has its own side and a step aside in the held 55 % is always enough)
+export const FURNACE = { tell: 1.2, fire: 0.5, rest: 1.6, reach: 4.2, half: 0.52, track: 0.45, swing: 0.75, dmg: 2, sparks: 2, rise: 1.6, r: 1.05 };
 const HOT = new THREE.Color('#ff7a2a'), HOT_E = new THREE.Color('#ff5a10'), GLASS = new THREE.Color('#d8f4ff'), GLASS_E = new THREE.Color('#5aa8d0');
 
 // ---------------------------------------------------------------- the rule, shared
@@ -251,11 +253,11 @@ export class Furnace {
       if (!v || !v.alive || v.glassT > 0) { this.endTurn(); return; }
       const tell = W.tell * (g.combatDir?.diff?.windup || 1), k = 1 - Math.max(0, this.phaseT) / tell;
       v.tellK = k;
-      // (the jet's line: toward him for the first 60 % of the tell, then held: a step aside is safe)
+      // (the jet's line: toward him for the first part of the tell (W.track), then held, deeper red: a step aside is safe)
       const want = Math.atan2(h.pos.x - v.pos.x, h.pos.z - v.pos.z);
-      if (k < 0.6 || this.aim == null) this.aim = clampTo(want, v.angle, 1.1);
-      const Wd = this.wedge; Wd.visible = true; Wd.position.set(v.pos.x, this.at.y + 0.04, v.pos.z); Wd.rotation.y = this.aim - Math.PI / 2;
-      Wd.material.opacity = 0.12 + 0.4 * k; Wd.material.color.set(k >= 0.6 ? '#ff4a10' : '#ffa050');
+      if (k < W.track || this.aim == null) this.aim = clampTo(want, v.angle, W.swing);
+      const Wd = this.wedge; Wd.visible = true; Wd.position.set(v.pos.x, this.at.y + 0.04, v.pos.z); Wd.rotation.y = this.aim + Math.PI;   // (the circle sector, laid flat, opens toward -z: turned so it opens along the aim, sin/cos)
+      Wd.material.opacity = 0.12 + 0.4 * k; Wd.material.color.set(k >= W.track ? '#ff4a10' : '#ffa050');
       if (this.phaseT <= 0) { this.phase = 'fire'; this.phaseT = W.fire; v.state = 'fire'; this.hit = false; g.audio.play('tBlast', v.pos); }
     } else if (this.phase === 'fire') {
       if (!v || !v.alive) { this.endTurn(); return; }

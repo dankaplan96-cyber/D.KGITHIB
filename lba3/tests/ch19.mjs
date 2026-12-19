@@ -273,10 +273,10 @@ if (run(9) || run(10)) {
     if (v) { const x = v.pos.x + Math.sin(F.aim) * 2.0, z = v.pos.z + Math.cos(F.aim) * 2.0; h.pos.x = x; h.pos.z = z; h.prevPos?.copy?.(h.pos); }
     const before = { phase: F.phase };
     // spray the vent while it tells or fires: boiled off
-    T.equip(); if (v) { P.face(v.pos.x, v.pos.z, 0.3); P.tap('KeyK', 0.05); }
+    T.equip(); let tries = 0; if (v) { const c0 = h.arms.cold; for (let k = 0; k < 4 && h.arms.cold === c0 && (F.phase === 'tell' || F.phase === 'fire'); k++) { tries++; P.face(v.pos.x, v.pos.z, 0.2); P.tap('KeyK', 0.05); } }
     const boiled = v ? !(v.glassT > 0) : null;
     for (let i = 0; i < 30 && F.phase !== 'rest'; i++) game.step(0.05);
-    return { risen, tell, hp0, hp1: h.hp, boiled, toasts: T.toasts.slice(-5), before };
+    return { risen, tell, tries, hp0, hp1: h.hp, boiled, toasts: T.toasts.slice(-5), before };
   });
   is('the Furnace rises; the tell: one vent glows and the floor wedge shows its line; standing in it, the jet hits for 2', v1, (v) => v.risen && v.tell?.wedge && v.hp0 - v.hp1 === 2);
   is('a spray at a vent that is telling or firing boils off (no glass; the toast)', v1, (v) => v.boiled === true && v.toasts.includes('c19_toast_boil'));
@@ -309,24 +309,39 @@ if (run(9) || run(10)) {
   const r2 = await ev(() => { T.run(0.5); P.settle(); const C = T.c19(); return { f: T.f(), F: !!C.F, left: C.F?.left, arms: T.arms(), said: T.said.slice(-2), hp: game.hero.hp }; });
   is('Retry: back in the valve room at the ladder, the fight again from the start (three vents), full life, a full flask', { r1, r2 }, (v) => v.r1.room === 'valves' && v.r2.F && v.r2.left === 3 && !v.r2.f.c19_furnace && v.r2.arms.cold === 6 && v.r2.hp === 10);
   const w1 = await ev(() => {
-    const C = T.c19(), F = C.F, h = game.hero, t0 = game.time; T.run(2.4);
-    let n = 0, stall = 0;
-    while (game.time - t0 < 240 && C.F && !h.dead) {
+    // as a player fights it: out of the glowing line when a vent tells; the ball at a glass vent from where he stands;
+    // a resting vent sprayed from close by; sparks near him first; the flask refilled at valve IV's cock
+    const C = T.c19(), F = C.F, h = game.hero, t0 = game.time; T.run(2.4); P.settle();
+    const w0 = T.equip();   // (after Retry the ball is in hand again, as after any load: R to the flask)
+    let n = 0, stall = 0, dodges = 0, sprays = 0;
+    const dist = (e) => Math.hypot(e.pos.x - h.pos.x, e.pos.z - h.pos.z);
+    while (game.time - t0 < 240 && C.F && C.F.state !== 'dead' && !h.dead) {
       if (game.state !== 'play') { if (game.state === 'gameover' || ++stall > 60) break; P.settle(); game.step(0.05); continue; }
-      // sparks close by first
+      const c = F.cur, tellK = c ? c.tellK || 0 : 0;
+      // (the line is held from the tell's FURNACE.track on, deeper red: that is when a step aside counts)
+      if (c && ((F.phase === 'tell' && tellK >= 0.45) || F.phase === 'fire')) {
+        const dx = h.pos.x - c.pos.x, dz = h.pos.z - c.pos.z, d = Math.hypot(dx, dz), a = Math.atan2(dx, dz) - (F.aim ?? c.angle), off = Math.abs(Math.atan2(Math.sin(a), Math.cos(a)));
+        if (d < 4.7 && off < 0.7) {
+          const A = F.aim ?? c.angle, px = Math.cos(A), pz = -Math.sin(A);
+          const far = (s) => (h.pos.x + px * s - F.at.x) ** 2 + (h.pos.z + pz * s - F.at.z) ** 2, side = far(1) > far(-1) ? 1 : -1;
+          P.go(h.pos.x + px * side * 2.4, h.pos.z + pz * side * 2.4, { tol: 0.4, maxT: 0.7, fight: false }); dodges++; continue;
+        }
+      }
       const s = T.near();
-      if (s && s.pos.distanceTo(h.pos) < 3.2) { if (s.glassT > 0.4) { P.face(s.pos.x, s.pos.z, 0.3); for (let w = 0; w < 60 && game.ball.state !== 'idle'; w++) game.step(1 / 30); P.tap('KeyF', 0.05); game.step(0.5); } else if (h.arms.cold > 0) { P.face(s.pos.x, s.pos.z, 0.3); P.tap('KeyK', 0.05); game.step(0.3); } else { T.fill({ x: 5004.2, z: -3.25 }); T.equip(); } continue; }
-      const v = F.vents.find((x) => !x.broken && x.glassT > 0.5) || F.vents.find((x) => !x.broken && x.state === 'rest' && x !== F.cur);
-      if (!v) { game.step(0.1); continue; }
-      const sx = v.pos.x + Math.sin(v.angle) * 2.2, sz = v.pos.z + Math.cos(v.angle) * 2.2;
-      if (Math.hypot(h.pos.x - sx, h.pos.z - sz) > 1.0) { P.go(sx, sz, { tol: 0.6, maxT: 2, fight: false }); continue; }
+      if (s && dist(s) < 3.0) { P.face(s.pos.x, s.pos.z, 0.2); if (s.glassT > 0.4) { for (let w = 0; w < 60 && game.ball.state !== 'idle'; w++) game.step(1 / 30); P.tap('KeyF', 0.05); game.step(0.4); } else if (h.arms.cold > 0) { P.tap('KeyK', 0.05); game.step(0.25); } else { T.fill({ x: 5004.2, z: -3.25 }); T.equip(); } continue; }
+      const gv = F.vents.filter((x) => !x.broken && x.glassT > 0.6).sort((a, b) => dist(a) - dist(b))[0];
+      if (gv) {
+        if (dist(gv) > 5.5) { P.go(gv.pos.x, gv.pos.z, { tol: 4.5, maxT: 0.8, fight: false }); continue; }
+        P.face(gv.pos.x, gv.pos.z, 0.2); for (let w = 0; w < 60 && game.ball.state !== 'idle'; w++) game.step(1 / 30); P.tap('KeyF', 0.05); game.step(0.5); n++; continue;
+      }
       if (h.arms.cold <= 0) { T.fill({ x: 5004.2, z: -3.25 }); T.equip(); continue; }
-      P.face(v.pos.x, v.pos.z, 0.4);
-      if (v.glassT > 0.5) { for (let w = 0; w < 60 && game.ball.state !== 'idle'; w++) game.step(1 / 30); P.tap('KeyF', 0.05); game.step(0.6); n++; }
-      else { P.tap('KeyK', 0.05); game.step(0.3); }
+      const up = F.vents[F.turn], rv = F.vents.filter((x) => !x.broken && x.state === 'rest' && x !== c).sort((a, b) => (a === up) - (b === up) || dist(a) - dist(b))[0];   // (not the one to tell next, if there is a choice)
+      if (!rv) { game.step(0.1); continue; }
+      if (dist(rv) > 2.4) { P.go(rv.pos.x + Math.sin(rv.angle) * 1.9, rv.pos.z + Math.cos(rv.angle) * 1.9, { tol: 0.5, maxT: 0.8, fight: false }); continue; }
+      P.face(rv.pos.x, rv.pos.z, 0.2); P.tap('KeyK', 0.05); game.step(0.25); sprays++;
     }
     T.run(2.5); P.settle();
-    return { t: +(game.time - t0).toFixed(1), f: T.f(), hp: h.hp, dead: h.dead, ring: !!game.scene.getObjectByName('c19_ring'), said: T.said.slice(-4), bar: !document.querySelector('#bossbar')?.classList.contains('hidden') };
+    return { t: +(game.time - t0).toFixed(1), w0, dodges, n, sprays, left: C.F?.left ?? 0, f: T.f(), hp: h.hp, dead: h.dead, ring: !!game.scene.getObjectByName('c19_ring'), said: T.said.slice(-4), bar: !document.querySelector('#bossbar')?.classList.contains('hidden') };
   });
   route('the Furnace, by input (spray, ball, refills at valve IV)', w1.t);
   is('the Furnace beaten: three vents broken, it cools to a column; c19_furnace saved; the ring at its foot; the bar gone', w1, (v) => v.f.c19_furnace && v.ring && !v.dead && !v.bar && v.said.includes('c19_n_v1'));
@@ -341,7 +356,7 @@ if (run(11)) {
   route('up the ladder to Mira, and the stamp', e1.t);
   is('up the ladder into the strongroom (beside the hatch); Arthur counted; Mira: Kesh\'s furnace mark; Arthur: the same chip, a copy; Zoé: the ledger, the next ferry', e1, (v) => v.room === 'office' && v.a.said.includes('c19_ar_up') && ['c19_mi_e2', 'c19_ar_e1', 'c19_tw_e2', 'c19_ar_e2', 'c19_zoe_e1', 'c19_zoe_e2', 'c19_zoe_e3'].every((k) => v.r.said.includes(k)));
   is('the end: c19_done, the Shipping Ledger and the ring carried, "Next: Kesh" (the step and the toast), the journal\'s last line', e1, (v) => v.f.c19_done && v.items.includes('c19ledger') && v.items.includes('c19ring') && /Next: Kesh/.test(v.obj) && v.j.includes('c19_j_next'));
-  const e2 = await ev(() => { const a = T.talk('arthur'), z = T.talk('zoe'); return { a: a.said, z: z.said, hatch: !!game.rooms.office.valveHatch?.open }; });
+  const e2 = await ev(() => { const a = T.talk('arthur'), z = T.talk('zoe'); return { a: a.said, z: z.said, ar: a.r, zr: z.r, hatch: !!game.rooms.office.valveHatch?.open }; });
   is('after: Arthur and Zoé have a line each about Kesh; the hatch shut again', e2, (v) => v.a.includes('c19_ar_after') && v.z.includes('c19_zoe_after') && !v.hatch);
   const done1 = await ev(() => localStorage.getItem('lba3_save_v1'));
   const e3 = await reopen(done1);
