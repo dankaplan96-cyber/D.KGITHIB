@@ -51,7 +51,7 @@ const W6 = {
   lair: { x: 5.0, z: 11.5, y: 2.0 }, drop: { x: 5.0, z: 14.4 }, young: [[3.2, 14.0], [7.2, 13.8]],
   bag: { x: 9.4, z: 0.85 }, stand: { x: 9.4, z: 1.75 },
 };
-const B6 = { hits: 6, scale: 2.3, see: 11, tell: [1.0, 0.85, 0.85], lock: 0.5, reel: 2.2, keep: [3.6, 6.6], line: 0.55, fan: 0.55, webT: 1.6, webK: 0.45, young: 2, hint: 30 };
+const B6 = { hits: 6, scale: 2.3, see: 11, tell: [1.0, 0.85, 0.85], lock: 0.5, reel: 2.2, keep: [3.6, 6.6], line: 0.3, fan: 0.55, webT: 1.6, webK: 0.45, young: 2, hint: 30 };
 // ================================================================ B7's numbers and places (S184's plan metres)
 // the monster room's floor (y 1.3); the mound's own ground (the alcove, the niche, the flights and the west steps out of
 // it); its crater in the low cavern (y 0); where it comes up in the room
@@ -150,7 +150,7 @@ class Weaver extends Mite {
         const tell = B6.tell[this.phase] * DF.windup, k = Math.min(1, this.stateT / tell), locked = this.stateT > tell - B6.lock;
         if (!locked) { this.aim = dampAngle(this.aim, this.angleTo(h), 7, dt); this.len = M.reach(this, this.aim, Math.min(10.5, Math.max(4, d + 2.5))); }
         face = this.aim; this.rig.play('windup');
-        this.fan().forEach((a, i) => { const m = this.lines[i]; m.visible = true; m.position.set(this.pos.x, this.pos.y + 0.04, this.pos.z); m.rotation.y = a; m.scale.set(0.42, 1, this.len * (0.3 + 0.7 * k)); m.material.opacity = 0.2 + 0.5 * k; m.material.color.set(locked ? '#fff4dc' : '#d8d0c0'); });
+        this.fan().forEach((a, i) => { const m = this.lines[i]; m.visible = true; m.position.set(this.pos.x, this.pos.y + 0.04, this.pos.z); m.rotation.y = a; m.scale.set(B6.line * 2, 1, this.len * (0.3 + 0.7 * k)); m.material.opacity = 0.2 + 0.5 * k; m.material.color.set(locked ? '#fff4dc' : '#d8d0c0'); });
         if (this.stateT > tell) { this.state = 'spit'; this.stateT = 0; this.caught = false; g.audio.play('whoosh', this.pos); }
         break;
       }
@@ -508,7 +508,7 @@ export class Life165G extends ChapterBase {
   onLine(E, a, len, h) {
     if (Math.abs(h.pos.y - E.pos.y) > 1.2) return false;
     const dx = h.pos.x - E.pos.x, dz = h.pos.z - E.pos.z, t = dx * Math.sin(a) + dz * Math.cos(a), n = Math.abs(dx * Math.cos(a) - dz * Math.sin(a));
-    return t > 0 && t < len + h.radius && n < B6.line + h.radius * 0.5;
+    return t > 0 && t < len + h.radius && n < B6.line + h.radius * 0.5;   // (the band drawn B6.line × 2 wide: caught when his body is on it)
   }
   // caught in the strand: a life point, and the web on his boots slows him a moment (hero.speedK: nothing else writes it,
   // and it is never saved)

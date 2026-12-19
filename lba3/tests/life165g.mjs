@@ -172,6 +172,7 @@ r = await ev(() => { window.SAID.length = 0; const w = LG.walk([[6.0, 28.0], [8.
 check('up the gallery: it drops off its shelf and comes ("That\'s not a web…"), the boss bar', ['chase', 'aim', 'spit', 'reel'].includes(r.st.E?.state) && r.st.E.y < 1.5 && r.keys.includes('l165g_tw_spider') && r.st.bar, r);
 DRAW.s51_fight = await ev(() => LG.calls());
 // the tell: the pale line from it to him, following him; standing on it once it holds: a point and the web
+if (SHOTS) { await ev(() => { LG.until('aim', 12); LG.play(0.3); }); await shot('tell'); }
 r = await ev(() => { const e = game.story.l165g.E, h = game.hero; if (!LG.until('aim', 12)) return { r: 'no aim', st: LG.st() };
   LG.play(0.3); const a = Math.atan2(h.pos.x - e.pos.x, h.pos.z - e.pos.z), diff = Math.abs(((e.aim - a + 3 * Math.PI) % (2 * Math.PI)) - Math.PI);
   const lines = LG.st().E.lines; h.hp = h.maxHp; h.invuln = 0; const hp0 = h.hp;
@@ -268,6 +269,7 @@ DRAW.s184_fight = await ev(() => LG.calls());
 r = await ev(() => { LG.until('hunt', 8); return { a: LG.direct(), t: LG.toasts() }; });
 check('a ball on the mound: it hits sand (no hit, told once)', r.a.st === 'hunt' && r.a.res === 'immune' && r.a.hits === 0 && r.t.some((q) => /only hits sand/.test(q)), r);
 // standing in its ring: 2; its head out: one ball counts
+if (SHOTS) { await ev(() => { LG.go(16.6, 9.65); LG.until('rise', 12); LG.play(0.7); }); await shot('ring'); }
 r = await ev(() => { const e = game.story.l165g.E, h = game.hero; LG.go(16.6, 9.65); if (!LG.until('rise', 12)) return { r: 'no rise', st: LG.st() };
   LG.keepHp(); const hp0 = h.hp; for (let s = 0; s < 1.6 && e.state !== 'out'; s += 1 / 30) LG.step(false); const lost = hp0 - h.hp;
   LG.play(0.6); const b = e.state === 'out' ? LG.direct() : null, c = e.state === 'out' ? LG.direct() : null; return { lost, b, c, hits: e.hits }; });
