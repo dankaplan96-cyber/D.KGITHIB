@@ -76,7 +76,9 @@ console.log('INFO step 2', JSON.stringify({ pits: s2.pits, clean: s2.clean, rock
 check('2a stray sea pools standing in the dunes (cut off from the sea by dry ground) are found and lifted to sand; the dorm pool and the dig\'s, oasis\'s and channel\'s water kept', filled.length >= 4 && (s2.pits || []).some((p) => p[3]), { pits: s2.pits });
 const pools = await ev((filled) => filled.map(([x, z]) => [x, z, +game.physics.groundAt(3400 + x, z, 30).toFixed(2)]), filled);
 check('2b the ground where each pool stood is now above the water line', pools.every((p) => p[2] > -0.1), { pools });
-check('2c no grey outcrop paint on flat open sand (the original under 3 m, slope under 0.2, outside the places another agent owns)', s2.sample.flat > 500 && s2.sample.flatGrey / s2.sample.flat < 0.01, s2.sample);
+// (DESERT-1812 D3: the research post's old pad is the original's rock and dunes again, so the island has fewer flat samples:
+//  500 with D3, more with ?desert1812=old; the guard asks for a sample of 450 or more)
+check('2c no grey outcrop paint on flat open sand (the original under 3 m, slope under 0.2, outside the places another agent owns)', s2.sample.flat >= 450 && s2.sample.flatGrey / s2.sample.flat < 0.01, s2.sample);
 check('2d the original\'s rock masses (6.8 m and up, away from our places and tracks) read as rock, not a grey ring round a sandy dome', s2.sample.mass > 50 && s2.sample.massRock / s2.sample.mass > 0.85, { mass: s2.sample.mass, rock: s2.sample.massRock });
 check('2e loose rocks on open sand dropped and the shrubs gathered into patches (both thinned, neither gone)', s2.clean && s2.clean.looseKept < s2.clean.looseDrawn && s2.clean.looseKept > 0 && s2.clean.shrubsOut > 0 && s2.clean.shrubsKept > 100, s2.clean);
 // walked: across the biggest filled pool's place, and over the north plain

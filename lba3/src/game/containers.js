@@ -40,6 +40,7 @@ import { Batch, tm, pm, bbox, cyl } from './kit.js';
 import { DESERT, coastDist, trackDist } from './desert.js';
 import { routeDist, keshClear } from './keshlife.js';
 import { YACHT_ENDS } from './desert1812/paths.js';   // (DESERT-1812 D0)
+import { D3, CAMP_GEAR } from './desert1812/extras.js';   // (DESERT-1812 D3: the camp's two with the camp; the crate by the racetrack's gantry cut)
 import { zlClear } from './zeelife.js';
 import { flatKeep } from './citadel-layout.js';
 import { PLACE325, GOODS_REACH, wallNear, shutToWall, isFace } from './place325.js';
@@ -492,7 +493,10 @@ export function buildRegionContainers(rooms, physics) {
     list.forEach((c, k) => { const [dx, dz] = giver169(name + '-c' + k); put(R, name + '-c' + k, at.x + c.x + dx, at.z + c.z + dz, c.kinds, c.n, k); });   // (BUILD-169: a giver goes with the piece it searches)
   }
   const D = rooms.desert;
-  if (D) DESERT_AT.forEach((c, k) => put(D, c.id, DESERT.x + c.x, DESERT.z + c.z, c.kinds, c.n, k, c.kind));
+  // (DESERT-1812 D3: the crate alone on open sand by the racetrack's gantry (no counterpart: the register's D0591, D0594)
+  //  is cut; Ilka's trunk and the camp's crate move with her trimmed camp. The others' order, and so their seeds, kept)
+  const CG = CAMP_GEAR, at3 = (c) => (CG && c.id === 'd-camp-trunk' ? CG.trunk : CG && c.id === 'd-camp-crate' ? CG.crate : [c.x, c.z]);
+  if (D) DESERT_AT.forEach((c, k) => { if (D3 && c.id === 'd-track-crate') return; const [x, z] = at3(c); put(D, c.id, DESERT.x + x, DESERT.z + z, c.kinds, c.n, k, c.kind); });
   for (const B of batches.values()) B.build();
   return out;
 }

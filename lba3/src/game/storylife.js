@@ -47,7 +47,7 @@ import { ROOMS161 } from './rooms161.js';   // (ROOMS-161e: the School's hall at
 import { PRACTICE161 } from './rooms161d.js';   // (ROOMS-161d: the practice room at LBA2's size: its floor, the pupil's stops)
 // (DESERT-1812 D0: the desert rounds from their places' anchors, desert1812/*.js: a district that moves its place takes
 //  its people with it, no edit here. Each stop's numbers are offsets from its anchor, the same spots as before)
-import { POST_N, DIG_AT } from './desert1812/extras.js';
+import { POST_N, DIG_AT, YARD } from './desert1812/extras.js';   // (DESERT-1812 D3: the yard's offsets from the post's north fence, YARD)
 import { CAFE_AT, BAZAAR_AT, FOUNTAIN, HATCH, WASH_AT, HANNA } from './desert1812/kesh.js';
 import { SCHOOL_YARD, DORM } from './desert1812/crater.js';
 import { PLAZA } from './desert1812/harbour.js';
@@ -74,9 +74,9 @@ const idx = (S, key) => S.chapters.findIndex((c) => c.key === key);
 //  gate, the tripod and the sieve from the dig, DIG_AT)
 const PN = (dx, dz) => ({ x: POST_N.x + dx, z: POST_N.z + dz }), DG = (dx, dz) => ({ x: DIG_AT.x + dx, z: DIG_AT.z + dz });
 export const DIG_YARD = {
-  pileA: PN(5, 4.4), pileB: DG(-26, -14),
-  fire: PN(24, 5.4), table: PN(27.6, 5.4), barrels: PN(20.6, 5.3), tripod: DG(-0.5, -20),
-  hearth: PN(22.35, 5.25), sieve: DG(-18, 6.2),   // (NO-AIR 3: the kitchen's hearth stone between the barrels and the fire; the digger's spoil sieve outside the rope at the west rim)
+  pileA: PN(...YARD.pileA), pileB: DG(-26, -14),
+  fire: PN(...YARD.fire), table: PN(...YARD.table), barrels: PN(...YARD.barrels), tripod: DG(-0.5, -20),
+  hearth: PN(...YARD.hearth), sieve: DG(-18, 6.2),   // (NO-AIR 3: the kitchen's hearth stone between the barrels and the fire; the digger's spoil sieve outside the rope at the west rim)
 };
 // (NO-AIR 3) the School's water basin on the plaza's west edge, by the channel it is filled from; Kesh's things: the
 // children's pebble game on a flat stone by the oasis, the water jars Safi fills at the shore
@@ -192,22 +192,22 @@ const DESERT_PEOPLE = [
     crew: [
       L('port_a', PA.x + 1.6, PA.z, PA.x, PA.z, 'put', [4, 6], { carry: 'crate' }),
       L('port_b', PB.x - 1.6, PB.z, PB.x, PB.z, 'put', [5, 7], { carry: null }),
-      LA('port_fence', POST_N, 14.5, 1.4, 14.5, -1, 'stand', [5, 8], { gest: ['shrug'] }),
+      LA('port_fence', POST_N, ...YARD.port, YARD.port[0], -1, 'stand', [5, 8], { gest: ['shrug'] }),
     ],
     pack: [
       L('port_b', PB.x - 1.6, PB.z, PB.x, PB.z, 'put', [4, 6], { carry: 'crate' }),
       L('port_a', PA.x + 1.6, PA.z, PA.x, PA.z, 'put', [5, 7], { carry: null }),
-      LA('port_fence', POST_N, 14.5, 1.4, 14.5, -1, 'stand', [5, 8], { gest: ['sigh'] }),
+      LA('port_fence', POST_N, ...YARD.port, YARD.port[0], -1, 'stand', [5, 8], { gest: ['sigh'] }),
     ] } },
   // the fitter: the post's fence mended from outside, the rim's rope re-staked, a look over the yard's crates
   { id: 'dg_mech', char: 'lharMan_b', tint: '#f0e2cc', speed: 0.9, color: '#c8a070', start: 0, area: 'desert', phase: crew(true), rounds: {
     crew: [
-      LA('mech_fence', POST_N, 19.2, 1.25, 19.2, 0, 'browse', [12, 18], { gest: ['shrug'] }),
+      LA('mech_fence', POST_N, ...YARD.mech, YARD.mech[0], 0, 'browse', [12, 18], { gest: ['shrug'] }),
       LA('mech_stake', DIGC, -4.6, -17.6, 0, 0, 'dip', [9, 13]),   // (NO-AIR 3: a hand on the stake's head, trying it: kneeling, his hands were under it)
       L('mech_pile', PA.x, PA.z - 1.2, PA.x, PA.z, 'browse', [5, 8]),
     ],
     pack: [
-      LA('mech_fence', POST_N, 19.2, 1.25, 19.2, 0, 'browse', [12, 18]),
+      LA('mech_fence', POST_N, ...YARD.mech, YARD.mech[0], 0, 'browse', [12, 18]),
       L('mech_tripod', TP.x - 1.1, TP.z - 0.2, TP.x, TP.z - 0.2, 'draw', [6, 9]),   // (NO-AIR 3: a hand on the instrument's box, as the surveyor's)
       L('mech_pile', PA.x, PA.z - 1.2, PA.x, PA.z, 'browse', [5, 8]),
     ] } },
@@ -224,11 +224,11 @@ const DESERT_PEOPLE = [
       L('clk_a', PA.x - 1.6, PA.z, PA.x, PA.z, 'browse', [6, 9]),
       L('clk_b', PB.x + 1.6, PB.z, PB.x, PB.z, 'tend', [6, 9]),                         // (NO-AIR 3: kneeling to the crate's label: the ground is higher on this side, its top at his knees)
       L('clk_table', TB.x + 0.4, TB.z - 1.05, TB.x + 0.4, TB.z, 'browse', [8, 12]),   // (both hands over the table: one was past its end)
-      LA('clk_post', POST_N, 9.6, 1.4, 9.6, -1, 'stand', [5, 8], { gest: ['nod'] }),
+      LA('clk_post', POST_N, ...YARD.clk, YARD.clk[0], -1, 'stand', [5, 8], { gest: ['nod'] }),
     ],
     pack: [
       L('clk_a', PA.x - 1.6, PA.z, PA.x, PA.z, 'browse', [6, 9]),
-      LA('clk_post', POST_N, 9.6, 1.4, 9.6, -1, 'stand', [6, 9], { gest: ['sigh'] }),
+      LA('clk_post', POST_N, ...YARD.clk, YARD.clk[0], -1, 'stand', [6, 9], { gest: ['sigh'] }),
       L('clk_table', TB.x + 0.4, TB.z - 1.05, TB.x + 0.4, TB.z, 'browse', [8, 12]),
     ] } },
 

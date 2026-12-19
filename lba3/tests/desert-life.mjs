@@ -50,9 +50,11 @@ const K0 = await ev(() => { const K = game.rooms.desert.kesh, C = K.cool, PH = g
     body: PH.blockedAt(C.door.x, C.door.z - 2.5, gy(C.door.x, C.door.z), 0.1),
     stair: PH.blockedAt(C.stairMid.x + 0.2, C.stairMid.z, gy(C.stairMid.x + 1.2, C.stairMid.z), 0.1),   // (its high end can't be walked under)
     loom: PH.blockedAt(K.loom.x, K.loom.z, gy(K.loom.x, K.loom.z), 0.1),
-    pole: PH.blockedAt(K.poles[0].x, K.poles[0].z, gy(K.poles[0].x, K.poles[0].z), 0.1), poles: K.poles.length,
+    pole: K.poles.length ? PH.blockedAt(K.poles[0].x, K.poles[0].z, gy(K.poles[0].x, K.poles[0].z), 0.1) : null, poles: K.poles.length,
     lumi: { anim: lumi.forceAnim, d: +Math.hypot(lumi.pos.x - K.lumi.x, lumi.pos.z - K.lumi.z).toFixed(2), present: lumi.present } }; });
-check('the cool room (and its stair, from the side), Lumi\'s loom and Hesk\'s flag poles are solid; Lumi works at her loom', K0.body && K0.stair && K0.loom && K0.pole && K0.poles >= 6 && K0.lumi.present && K0.lumi.anim === 'tinker' && K0.lumi.d < 0.3, K0);
+// (DESERT-1812 D3: Hesk's poles are cut, desert1812/extras.js; ?desert1812=old has them: then they are checked as before)
+const D3 = await ev(async () => (await import('/src/game/desert1812/extras.js')).D3);
+check('the cool room (and its stair, from the side), Lumi\'s loom and Hesk\'s flag poles are solid (none with D3); Lumi works at her loom', K0.body && K0.stair && K0.loom && (D3 ? K0.poles === 0 : K0.pole && K0.poles >= 6) && K0.lumi.present && K0.lumi.anim === 'tinker' && K0.lumi.d < 0.3, K0);
 await shot('01-arrival-coolroom', { x: -80, z: 4, a: Math.PI / 2 + 0.35 });
 // the yacht's four lines (out to the camp and the dig, and back from each) keep clear of every pole
 const P0 = await ev(async () => { const m = await import('/src/game/keshlife.js'); const D = game.rooms.desert, K = D.kesh, ox = D.plaza.x + 50, oz = D.plaza.z - 2;
@@ -64,7 +66,7 @@ const P0 = await ev(async () => { const m = await import('/src/game/keshlife.js'
   }
   const dig = D.yacht.spot('dig'), camp = D.yacht.spot('camp');
   return { min: +min.toFixed(2), at, n, clear: m.POLE_CLEAR, poles: K.poles.length, ridesShared: dig.x - ox === m.YACHT_ROUTES.toDig.at(-1)[0] && camp.z - oz === m.YACHT_ROUTES.toCamp.at(-1)[1] }; });
-check('Hesk\'s poles stand clear of all four yacht lines, out and back (more than the yacht\'s 1.6 m half-width)', P0.min >= P0.clear && P0.clear > 1.6 + 0.3 && P0.poles >= 6 && P0.ridesShared, P0);
+check('Hesk\'s poles stand clear of all four yacht lines, out and back (more than the yacht\'s 1.6 m half-width; none with D3)', (D3 ? P0.poles === 0 : P0.min >= P0.clear && P0.poles >= 6) && P0.clear > 1.6 + 0.3 && P0.ridesShared, P0);
 
 // chapter 4, before the pump: Kesh doesn't trust the ferry's people yet
 const d1 = await ev(() => { const f = game.flags; const r = P.talk('dtrader'); return { r: r.r, ask: !!f.k_ask, jars: game.rooms.desert.kesh.cool && game.story.kesh._jars }; });
