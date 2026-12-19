@@ -34,7 +34,13 @@ Code: `src/game/story/guardwalk1912.js` (the walk), `src/game/story/dig.js` (wir
   - Twinsen in the gate's way;
   - `?guardwalk=old`.
 - Also run: `tests/chapter4.mjs`, `tests/desert-bar.mjs` and `tests/residents.mjs` (the chapter-4 tests that wait for a storm or use the guard), and `module-parse`.
+- Results on 19–20.12 (RTX 4060, `SERVE=1`, on this branch with D6 and `desert-1812-all` 2a4d593b1 merged in):
+  - `guardwalk1912`: PASS, 6 / 6. The walk in takes about 9 s, the gate opens at 1.3 s, and the gate stays open for 28.0 s.
+  - `chapter4`: PASS.
+  - `module-parse`: PASS.
+  - `desert-bar`: its storm check passes ("the post's bunk cabin while a sandstorm blows"). 6 other checks fail: the boards' and signs' lines, S28's board, Safi's first line, the crystal's dormitory, chapter 8's talks and the epilogue's line. The same 6 fail on `desert-1812-all` 2a4d593b1 alone.
+  - `residents`: its STAGED storm check passes (the crew in while it blows, all eight back after). 14 other checks fail, all for the School's plaza pupils and Port Ludo's café and fitter in chapters 4–5. The same 14 fail on `desert-1812-all` 2a4d593b1 alone.
 
 ## Pictures
 
-`captures/guard-walk-1912/guardwalk-sheet.jpg`: six frames of the walk, in the game. They are: the storm starts, at the gate, in the yard, at the cabin's door, out again after the storm, and back at his post.
+`captures/guard-walk-1912/guardwalk-sheet.jpg`: six frames of the walk, in the game. RTX 4060, High; a fixed camera high over the post from the south. In frame 4 the storm's haze is at its thickest, and he is hard to make out at the cabin's door, as in play. They are: the storm starts, at the gate, in the yard, at the cabin's door, out again after the storm, and back at his post.
