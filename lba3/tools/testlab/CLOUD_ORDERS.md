@@ -2933,3 +2933,12 @@ Add to phase 1c (the village), our own design in the island's language: oil lant
   4. the Hacienda's women's bath pool (chapter 4) and the courtyard trough (it draws black in our SwiftShader camera).
   Say if any of them looks wrong (too bright, flat, see-through where it shouldn't be, z-fighting at the rim).
   Commit the pictures and a short note under `docs/lba-maturity/`, as before. After DESERT-1812's next step, not before.
+
+## 19.12 night (cloud): FIGHT-1812 c merged (8d6c8228f)
+- B1: the room camera keeps the tick in view with Twinsen (a second focus point, eased, no cuts).
+- B3: no blue ghost at the mains-room door (the low divider there is cut to rim height while he is near it).
+- B4: after the bell the examiner walks to the dais's star and fights in the open middle; Teb steps to the west wall.
+- The two B3 404s and the B4 renderer crash did not reproduce here (every request logged; 100 s of plate throws,
+  resources flat). If you see either again on the GPU, note the URL / the moment.
+- The short GPU replay of the three fights (pictures of the tells only) asked for earlier can now be done on this
+  build, together with WATER-1812-GPU, after DESERT-1812's next step.
