@@ -45,6 +45,13 @@ import { KIDC612 } from './sweep612.js';   // (SUITE-SWEEP-612: Lhar's child off
 import { DP4 } from './desertpolish4.js';   // (DESERT-POLISH-4: the town's people, the practice room's pupil, the dorm master's own body)
 import { ROOMS161 } from './rooms161.js';   // (ROOMS-161e: the School's hall at LBA2's size)
 import { PRACTICE161 } from './rooms161d.js';   // (ROOMS-161d: the practice room at LBA2's size: its floor, the pupil's stops)
+// (DESERT-1812 D0: the desert rounds from their places' anchors, desert1812/*.js: a district that moves its place takes
+//  its people with it, no edit here. Each stop's numbers are offsets from its anchor, the same spots as before)
+import { POST_N, DIG_AT } from './desert1812/extras.js';
+import { CAFE_AT, BAZAAR_AT, FOUNTAIN, HATCH, WASH_AT, HANNA, PEBBLES } from './desert1812/kesh.js';
+import { SCHOOL_YARD, DORM } from './desert1812/crater.js';
+import { PLAZA } from './desert1812/harbour.js';
+import { OASIS_D1, POOL_BANK } from './desert1812/oasis.js';   // (DESERT-1812 D1: Safi's jars at the moved pool)
 
 const A = (x0, z0, x1, z1) => Math.atan2(x1 - x0, z1 - z0);
 const PI = Math.PI;
@@ -52,6 +59,8 @@ const PI = Math.PI;
 const L = (id, x, z, tx, tz, act, dur, o = {}) => ({ id, x, z, a: A(x, z, tx, tz), act, dur, ...o });
 // a stop at (x, z) facing the way a
 const D = (id, x, z, a, act, dur, o = {}) => ({ id, x, z, a, act, dur, ...o });
+// (DESERT-1812 D0) a stop at anchor P + (dx, dz) facing P + (tx, tz)
+const LA = (id, P, dx, dz, tx, tz, act, dur, o = {}) => L(id, P.x + dx, P.z + dz, P.x + tx, P.z + tz, act, dur, o);
 // a door it goes in at: the slot in front of the door (out m along the door's outward way ry), gone `dur` s inside
 const DOOR = (id, door, ry, out, dur, o = {}) => ({ id, x: door.x + Math.sin(ry) * out, z: door.z + Math.cos(ry) * out, a: ry + PI, act: 'knock', door: { x: door.x, z: door.z }, dur, ...o });
 const idx = (S, key) => S.chapters.findIndex((c) => c.key === key);
@@ -62,16 +71,22 @@ const idx = (S, key) => S.chapters.findIndex((c) => c.key === key);
 // along x 22…26. The yard's things (built here, dressDesert): the crate pile in the yard north of the post (PILE_A),
 // the pile by the dig's gate (PILE_B, 6 m off the keypad and 8 m off the yacht's line), the field kitchen (its fire, a
 // table, two water barrels) north of the post's east half, the surveyor's tripod on the dig's north rim
+// (DESERT-1812 D0: the yard north of the post and its kitchen from the post's north fence, POST_N; the pile by the dig's
+//  gate, the tripod and the sieve from the dig, DIG_AT)
+const PN = (dx, dz) => ({ x: POST_N.x + dx, z: POST_N.z + dz }), DG = (dx, dz) => ({ x: DIG_AT.x + dx, z: DIG_AT.z + dz });
 export const DIG_YARD = {
-  pileA: { x: 31, z: -3.6 }, pileB: { x: 38, z: 14 },
-  fire: { x: 50, z: -2.6 }, table: { x: 53.6, z: -2.6 }, barrels: { x: 46.6, z: -2.7 }, tripod: { x: 63.5, z: 8.0 },
-  hearth: { x: 48.35, z: -2.75 }, sieve: { x: 46.0, z: 34.2 },   // (NO-AIR 3: the kitchen's hearth stone between the barrels and the fire; the digger's spoil sieve outside the rope at the west rim)
+  pileA: PN(5, 4.4), pileB: DG(-26, -14),
+  fire: PN(24, 5.4), table: PN(27.6, 5.4), barrels: PN(20.6, 5.3), tripod: DG(-0.5, -20),
+  hearth: PN(22.35, 5.25), sieve: DG(-18, 6.2),   // (NO-AIR 3: the kitchen's hearth stone between the barrels and the fire; the digger's spoil sieve outside the rope at the west rim)
 };
 // (NO-AIR 3) the School's water basin on the plaza's west edge, by the channel it is filled from; Kesh's things: the
 // children's pebble game on a flat stone by the oasis, the water jars Safi fills at the shore
-const BASIN = { x: -61.9, z: -78.8 };
-export const KESH_LIFE = { pebbles: { x: -45.6, z: -6.85 }, jars: { x: -43.0, z: -7.0 } };
-const Y = DIG_YARD, PA = Y.pileA, PB = Y.pileB, FI = Y.fire, TB = Y.table, BR = Y.barrels, TP = Y.tripod, DIGC = { x: 64, z: 28 };
+const SY = SCHOOL_YARD, BASIN = { x: SY.x - 3.45, z: SY.z - 4.4 };   // (DESERT-1812 D0: the School group's yard, and the basin from it)
+// (DESERT-1812 D1: the jars go with the pool to its south-east bank; the pebble game stays by Sani's mark in the plaza,
+//  where his round kneels at it, castrounds.js)
+export const KESH_LIFE = { pebbles: { x: PEBBLES.x, z: PEBBLES.z },   // (DESERT-1812 D2: by the boy's mark, kesh.js PEBBLES; old (−45.6, −6.85))
+  jars: OASIS_D1 ? { x: POOL_BANK.jars[0], z: POOL_BANK.jars[1] } : { x: -43.0, z: -7.0 } };
+const Y = DIG_YARD, PA = Y.pileA, PB = Y.pileB, FI = Y.fire, TB = Y.table, BR = Y.barrels, TP = Y.tripod, DIGC = DIG_AT;
 // (the crew's state: 'crew' at work (chapter 4, chapter 5 before the order), 'pack' (chapter 5 after it, the six who
 //  stayed); null: not here — another chapter, a sandstorm blowing (they shelter), or gone with the ferry)
 const crew = (stays) => (f, S) => {
@@ -92,38 +107,38 @@ const school = (f, S) => (S.index >= idx(S, 'dig') ? 'school' : null);
 // the washerwoman's line bare in the drought, sheets on it once there is water. From chapter 4 (Kesh open)
 // (the washerwoman by Old Hanna's lodging (desert.js HOUSES[4]) and its washing line (desertpolish4.js WASH))
 const WASH_DRY = [
-  L('sef_line', -59.2, -18.5, -60.4, -18.5, 'stand', [10, 14], { gest: ['sigh'] }),   // (the line bare: nothing to wash with)
-  L('sef_step', -49.8, -14.6, -51.9, -15.4, 'rest', [8, 12]),                          // (by Hanna's door, out of its way)
+  LA('sef_line', WASH_AT, 1.2, 0, 0, 0, 'stand', [10, 14], { gest: ['sigh'] }),   // (the line bare: nothing to wash with)
+  LA('sef_step', HANNA, 4.2, 3.4, 2.1, 2.6, 'rest', [8, 12]),                     // (by Hanna's door, out of its way)
 ];
 const WASH_WET = [
-  L('sef_sheet', -59.2, -18.7, -60.4, -18.7, 'draw', [12, 18], { carry: 'basket' }),   // (sheets pegged out; at z −19.6 the ground was off the walkers' grid: residents.mjs, chapter 5)
-  L('sef_sheet2', -59.3, -17.4, -60.4, -17.4, 'draw', [8, 12], { carry: null }),
-  L('sef_step', -49.8, -14.6, -51.9, -15.4, 'rest', [6, 9]),
+  LA('sef_sheet', WASH_AT, 1.2, -0.2, 0, -0.2, 'draw', [12, 18], { carry: 'basket' }),   // (sheets pegged out; at z −19.6 the ground was off the walkers' grid: residents.mjs, chapter 5)
+  LA('sef_sheet2', WASH_AT, 1.1, 1.1, 0, 1.1, 'draw', [8, 12], { carry: null }),
+  LA('sef_step', HANNA, 4.2, 3.4, 2.1, 2.6, 'rest', [6, 9]),
 ];
 const townPhase = (map) => (f, S) => { const K = S.kesh; if (!K?.open) return null; return map(K.lifePhase()); };
 const TOWN_PEOPLE = () => [
   { id: 'pl_cafe', noTalk: true, char: 'farmerB', colors: { tunic: '#b8463a', tunicTrim: '#f2e2c0', belt: '#6a3a1a', pants: '#5a4434' }, tint: '#fff4ea', speed: 0.8, color: '#f0b0a0', start: 0, area: 'desert',
     phase: townPhase(() => 'shop'), rounds: {
       shop: [
-        L('cafe_counter', -80.6, -4.75, -80.6, -3.9, 'put', [12, 18]),     // (cups set out on the counter)
-        L('cafe_shelf', -81.7, -5.5, -81.7, -6.2, 'draw', [6, 9]),          // (a jar off the shelves on the back wall)
-        L('cafe_jug', -79.7, -4.75, -79.7, -3.9, 'browse', [8, 12]),        // (at the jug on the counter's end)
+        LA('cafe_counter', CAFE_AT, 0.15, 0.25, 0.15, 1.1, 'put', [12, 18]),     // (cups set out on the counter)
+        LA('cafe_shelf', CAFE_AT, -0.95, -0.5, -0.95, -1.2, 'draw', [6, 9]),     // (a jar off the shelves on the back wall)
+        LA('cafe_jug', CAFE_AT, 1.05, 0.25, 1.05, 1.1, 'browse', [8, 12]),       // (at the jug on the counter's end)
       ] } },
   { id: 'pl_trader', noTalk: true, char: 'farmerC_b', colors: { tunic: '#2f6a7a', tunicTrim: '#e8d8a8', belt: '#5a3a20', pants: '#4a4038' }, tint: '#f4f8ff', speed: 0.8, color: '#90c8d8', start: 0, area: 'desert',
     phase: townPhase(() => 'stall'), rounds: {
       stall: [
-        L('baz_gears', -77.75, -5.6, -77.75, -4.6, 'browse', [12, 18]),    // (behind the first trestle: the pump's spares)
-        L('baz_pots', -76.25, -5.6, -76.25, -4.6, 'put', [8, 12]),          // (the second: jars and cloth)
+        LA('baz_gears', BAZAAR_AT, -0.75, -0.4, -0.75, 0.6, 'browse', [12, 18]),   // (behind the first trestle: the pump's spares)
+        LA('baz_pots', BAZAAR_AT, 0.75, -0.4, 0.75, 0.6, 'put', [8, 12]),          // (the second: jars and cloth)
       ] } },
   { id: 'pl_fitter', noTalk: true, char: 'lharMan_b', colors: { tunic: '#6a6450', tunicTrim: '#3a3428', belt: '#4a3020', pants: '#5a5048' }, tint: '#fff6e8', speed: 0.85, color: '#c8b890', start: 0, area: 'desert',
     phase: townPhase((p) => (p === 'dry' || p === 'steam' ? 'hatch' : 'water')), rounds: {
       hatch: [
-        L('fit_hatch', -79.4, 0.1, -80.7, 0.1, 'tend', [16, 24]),          // (kneeling at the open hatch, the pipe below)
-        L('fit_look', -78.0, 0.6, -78.6, -1.3, 'stand', [6, 9], { gest: ['shrug'] }),   // (a look at the dry basin)
+        LA('fit_hatch', HATCH, 1.3, 0, 0, 0, 'tend', [16, 24]),             // (kneeling at the open hatch, the pipe below)
+        LA('fit_look', FOUNTAIN, 0.6, 1.9, 0, 0, 'stand', [6, 9], { gest: ['shrug'] }),   // (a look at the dry basin)
       ],
       water: [
-        L('fit_terrace', -82.3, -0.9, -81.65, -2.25, 'rest', [14, 20]),     // (the work done: on the café's terrace)
-        L('fit_spout', -77.0, -2.3, -78.6, -1.3, 'dip', [6, 9]),            // (a hand in the running water)
+        LA('fit_terrace', CAFE_AT, -1.55, 4.1, -0.9, 2.75, 'rest', [14, 20]),   // (the work done: on the café's terrace, at its table)
+        LA('fit_spout', FOUNTAIN, 1.6, -1.0, 0, 0, 'dip', [6, 9]),               // (a hand in the running water)
       ] } },
   { id: 'pl_wash', noTalk: true, char: 'lharWoman', colors: { tunic: '#d89a40', tunicTrim: '#8a4a2a', belt: '#6a3a1a', pants: '#4a3a3a' }, tint: '#fff2e2', speed: 0.85, color: '#e8b870', start: 0, area: 'desert',
     phase: townPhase((p) => (p === 'dry' ? 'dry' : 'wash')), rounds: {
@@ -136,21 +151,21 @@ const DESERT_PEOPLE = [
   { id: 'dg_surv', char: 'worker_b', tint: '#fff2dc', speed: 0.95, color: '#e8c030', start: 0, area: 'desert', phase: crew(true), rounds: {
     crew: [
       L('surv_scope', TP.x + 0.2, TP.z - 0.85, TP.x + 0.2, TP.z + 4, 'draw', [14, 20], { gest: ['nod'] }),   // (NO-AIR 3: a hand on the instrument, stood half a step aside so that the hand is before it — it is a hand's width wide and head high)
-      L('surv_rim', 77.6, 15.2, DIGC.x, DIGC.z, 'stand', [6, 9], { gest: ['nod'] }),
-      L('surv_chat', 61.2, 6.2, 62.6, 5.8, 'stand', [16, 22], { pair: 'survey', mate: 'dg_rod' }),
+      LA('surv_rim', DIGC, 13.6, -12.8, 0, 0, 'stand', [6, 9], { gest: ['nod'] }),
+      LA('surv_chat', DIGC, -2.8, -21.8, -1.4, -22.2, 'stand', [16, 22], { pair: 'survey', mate: 'dg_rod' }),
       L('surv_notes', TB.x - 0.6, TB.z + 1.0, TB.x - 0.6, TB.z, 'browse', [8, 12]),
     ],
     pack: [
       L('surv_fold', TP.x + 0.2, TP.z - 0.85, TP.x + 0.2, TP.z + 4, 'draw', [10, 14]),
-      L('surv_last', 61.0, 9.4, DIGC.x, DIGC.z, 'stand', [6, 9], { gest: ['sigh'] }),
+      LA('surv_last', DIGC, -3.0, -18.6, 0, 0, 'stand', [6, 9], { gest: ['sigh'] }),
       L('surv_notes', TB.x - 0.6, TB.z + 1.0, TB.x - 0.6, TB.z, 'browse', [8, 12]),
     ] } },
   // his staff man: the far rim east, the rim west (by the dig's gate, well off it), back for a word
   { id: 'dg_rod', char: 'farmerA_b', tint: '#e6eeff', speed: 1.05, color: '#a8c0f0', start: 0, area: 'desert', phase: crew(false), rounds: {
     crew: [
-      L('rod_east', 75.6, 12.4, TP.x, TP.z, 'stand', [8, 12]),
-      L('rod_chat', 62.6, 5.8, 61.2, 6.2, 'stand', [16, 22], { pair: 'survey', mate: 'dg_surv' }),
-      L('rod_west', 45.6, 31.4, TP.x, TP.z, 'stand', [8, 12], { gest: ['shrug'] }),
+      L('rod_east', DIGC.x + 11.6, DIGC.z - 15.6, TP.x, TP.z, 'stand', [8, 12]),
+      LA('rod_chat', DIGC, -1.4, -22.2, -2.8, -21.8, 'stand', [16, 22], { pair: 'survey', mate: 'dg_surv' }),
+      L('rod_west', DIGC.x - 18.4, DIGC.z + 3.4, TP.x, TP.z, 'stand', [8, 12], { gest: ['shrug'] }),
     ] } },
   // the cook: the pot on the fire, the table, water from the barrels poured into the pot
   { id: 'dg_cook', char: 'farmerB', tint: '#fff0e6', speed: 0.9, color: '#f0a8a0', start: 0, area: 'desert', phase: crew(true), rounds: {
@@ -181,22 +196,22 @@ const DESERT_PEOPLE = [
     crew: [
       L('port_a', PA.x + 1.6, PA.z, PA.x, PA.z, 'put', [4, 6], { carry: 'crate' }),
       L('port_b', PB.x - 1.6, PB.z, PB.x, PB.z, 'put', [5, 7], { carry: null }),
-      L('port_fence', 40.5, -6.6, 40.5, -9, 'stand', [5, 8], { gest: ['shrug'] }),
+      LA('port_fence', POST_N, 14.5, 1.4, 14.5, -1, 'stand', [5, 8], { gest: ['shrug'] }),
     ],
     pack: [
       L('port_b', PB.x - 1.6, PB.z, PB.x, PB.z, 'put', [4, 6], { carry: 'crate' }),
       L('port_a', PA.x + 1.6, PA.z, PA.x, PA.z, 'put', [5, 7], { carry: null }),
-      L('port_fence', 40.5, -6.6, 40.5, -9, 'stand', [5, 8], { gest: ['sigh'] }),
+      LA('port_fence', POST_N, 14.5, 1.4, 14.5, -1, 'stand', [5, 8], { gest: ['sigh'] }),
     ] } },
   // the fitter: the post's fence mended from outside, the rim's rope re-staked, a look over the yard's crates
   { id: 'dg_mech', char: 'lharMan_b', tint: '#f0e2cc', speed: 0.9, color: '#c8a070', start: 0, area: 'desert', phase: crew(true), rounds: {
     crew: [
-      L('mech_fence', 45.2, -6.75, 45.2, -8, 'browse', [12, 18], { gest: ['shrug'] }),
-      L('mech_stake', 59.4, 10.4, DIGC.x, DIGC.z, 'dip', [9, 13]),   // (NO-AIR 3: a hand on the stake's head, trying it: kneeling, his hands were under it)
+      LA('mech_fence', POST_N, 19.2, 1.25, 19.2, 0, 'browse', [12, 18], { gest: ['shrug'] }),
+      LA('mech_stake', DIGC, -4.6, -17.6, 0, 0, 'dip', [9, 13]),   // (NO-AIR 3: a hand on the stake's head, trying it: kneeling, his hands were under it)
       L('mech_pile', PA.x, PA.z - 1.2, PA.x, PA.z, 'browse', [5, 8]),
     ],
     pack: [
-      L('mech_fence', 45.2, -6.75, 45.2, -8, 'browse', [12, 18]),
+      LA('mech_fence', POST_N, 19.2, 1.25, 19.2, 0, 'browse', [12, 18]),
       L('mech_tripod', TP.x - 1.1, TP.z - 0.2, TP.x, TP.z - 0.2, 'draw', [6, 9]),   // (NO-AIR 3: a hand on the instrument's box, as the surveyor's)
       L('mech_pile', PA.x, PA.z - 1.2, PA.x, PA.z, 'browse', [5, 8]),
     ] } },
@@ -213,11 +228,11 @@ const DESERT_PEOPLE = [
       L('clk_a', PA.x - 1.6, PA.z, PA.x, PA.z, 'browse', [6, 9]),
       L('clk_b', PB.x + 1.6, PB.z, PB.x, PB.z, 'tend', [6, 9]),                         // (NO-AIR 3: kneeling to the crate's label: the ground is higher on this side, its top at his knees)
       L('clk_table', TB.x + 0.4, TB.z - 1.05, TB.x + 0.4, TB.z, 'browse', [8, 12]),   // (both hands over the table: one was past its end)
-      L('clk_post', 35.6, -6.6, 35.6, -9, 'stand', [5, 8], { gest: ['nod'] }),
+      LA('clk_post', POST_N, 9.6, 1.4, 9.6, -1, 'stand', [5, 8], { gest: ['nod'] }),
     ],
     pack: [
       L('clk_a', PA.x - 1.6, PA.z, PA.x, PA.z, 'browse', [6, 9]),
-      L('clk_post', 35.6, -6.6, 35.6, -9, 'stand', [6, 9], { gest: ['sigh'] }),
+      LA('clk_post', POST_N, 9.6, 1.4, 9.6, -1, 'stand', [6, 9], { gest: ['sigh'] }),
       L('clk_table', TB.x + 0.4, TB.z - 1.05, TB.x + 0.4, TB.z, 'browse', [8, 12]),
     ] } },
 
@@ -229,26 +244,26 @@ const DESERT_PEOPLE = [
   //  read as one man on the plaza and in the hall. ?desertpolish4=old: Hougo's)
   { id: 'sc_master', char: DP4 ? 'lharElder' : 'magus', ...(DP4 ? { colors: { tunic: '#2a3a8a', tunicTrim: '#f2d060', belt: '#f2d060', pants: '#2a3a8a' } } : {}), tint: '#dfe8ff', speed: 0.75, color: '#9fc0ff', start: 0, area: 'desert', phase: school, rounds: {
     school: [
-      L('m_watch', -55.6, -78.2, -58.6, -79.4, 'stand', [16, 24], { gest: ['nod'] }),
-      L('m_water', -61.8, -76.6, -64, -76.6, 'stand', [6, 9], { gest: ['sigh'] }),
-      L('m_look', -56.4, -71.4, -66, -72.7, 'stand', [8, 12], { gest: ['nod'] }),   // (a look across at the chin door)
+      LA('m_watch', SY, 2.85, -3.8, -0.15, -5.0, 'stand', [16, 24], { gest: ['nod'] }),
+      LA('m_water', SY, -3.35, -2.2, -5.55, -2.2, 'stand', [6, 9], { gest: ['sigh'] }),
+      LA('m_look', SY, 2.05, 3.0, -7.55, 1.7, 'stand', [8, 12], { gest: ['nod'] }),   // (a look across at the chin door)
     ] } },
   { id: 'sc_pupa', char: 'lulu', tint: '#e6f2ff', speed: 1.2, color: '#a8d0ff', start: 0, area: 'desert', phase: school, rounds: {
     school: [
-      L('a_spell', -59.6, -79.4, -57.6, -79.4, 'stand', [18, 26], { pair: 'spell', mate: 'sc_pupb' }),
+      LA('a_spell', SY, -1.15, -5.0, 0.85, -5.0, 'stand', [18, 26], { pair: 'spell', mate: 'sc_pupb' }),
       L('a_draw', BASIN.x + 0.95, BASIN.z + 0.5, BASIN.x, BASIN.z + 0.5, 'dip', [5, 7], { carry: 'can' }),   // (NO-AIR 3: a hand into the water basin at the plaza's edge: the channel's water lies below the paving, out of reach)
-      L('a_water', -56.4, -72.9, -56.4, -74.4, 'tend', [8, 12], { carry: null }),                            // (the herbs watered kneeling at the bed's north end: the bed is ankle high)
+      LA('a_water', SY, 2.05, 1.5, 2.05, 0, 'tend', [8, 12], { carry: null }),                            // (the herbs watered kneeling at the bed's north end: the bed is ankle high)
     ] } },
   { id: 'sc_pupb', char: 'tim', tint: '#eaffea', speed: 1.3, color: '#a0e0a0', start: 0, area: 'desert', phase: school, rounds: {
     school: [
-      L('b_spell', -57.6, -79.4, -59.6, -79.4, 'stand', [18, 26], { pair: 'spell', mate: 'sc_pupa' }),
-      L('b_tend', -57.5, -76.1, -56.9, -75.2, 'tend', [9, 13]),
-      L('b_look', -57.6, -72.4, -66, -72.7, 'stand', [5, 8], { gest: ['shrug'] }),
+      LA('b_spell', SY, 0.85, -5.0, -1.15, -5.0, 'stand', [18, 26], { pair: 'spell', mate: 'sc_pupa' }),
+      LA('b_tend', SY, 0.95, -1.7, 1.55, -0.8, 'tend', [9, 13]),
+      LA('b_look', SY, 0.85, 2.0, -7.55, 1.7, 'stand', [5, 8], { gest: ['shrug'] }),
     ] } },
   { id: 'sc_pupc', char: 'desertkid_b', tint: '#fff2ec', speed: 1.4, color: '#ffc0a0', start: 1, area: 'desert', phase: school, rounds: {
     school: [
       L('c_dip', BASIN.x + 0.95, BASIN.z - 0.5, BASIN.x, BASIN.z - 0.5, 'tend', [4, 6]),   // (the smallest pupil kneels at the basin, both hands in the water)
-      L('c_pillar', -59.3, -76.0, -60.2, -75.1, 'stand', [5, 8], { gest: ['shrug'] }),
+      LA('c_pillar', SY, -0.85, -1.6, -1.75, -0.7, 'stand', [5, 8], { gest: ['shrug'] }),
     ] } },
   // PURPOSES (3.11.2026): Oni, a pupil, on the rim walk before the dormitory's door (the great hall in the pool,
   // desertold.js: its door (−67.8, −66.4), the study crystal on its bracket (−66.05, −65.5)); a look up at the crystal
@@ -256,18 +271,18 @@ const DESERT_PEOPLE = [
     school: [
       // (1 m east of where she stood: that was 1.7 m from the centre of the School wall's big boulder (desertold.js
       //  OLD_ROCKS −72.0, −68.1, its collider 2.2 m round), inside it, its top her floor)
-      L('oni_door', -69.4, -67.0, -67.8, -66.0, 'stand', [20, 30], { gest: ['sigh'] }),
-      L('oni_look', -64.9, -67.5, -66.05, -65.5, 'stand', [8, 12], { gest: ['shrug'] }),
+      LA('oni_door', DORM, -1.6, -1.79, 0, -0.79, 'stand', [20, 30], { gest: ['sigh'] }),
+      LA('oni_look', DORM, 2.9, -2.29, 1.75, -0.29, 'stand', [8, 12], { gest: ['shrug'] }),   // (a look up at the study crystal)
     ] } },
   ...(DP4 ? TOWN_PEOPLE() : []),
 ];
 // the School's herb bed (built here): long side along z, by the plaza's east wall
-const HERB_BED = { x: -56.4, z: -74.4, w: 0.9, l: 1.9 };
+const HERB_BED = { x: SCHOOL_YARD.x + 2.05, z: SCHOOL_YARD.z, w: 0.9, l: 1.9 };   // (DESERT-1812 D0: from the group's yard)
 // the plaza's paving lies at 0.3 m, under the street planner's shore line (walknav.js MIN_GROUND 0.35): it is dry land in
 // this box (walknav.js addShore). The plaza's people stay on it: the bridge to the chin door is two split steps the
 // planner does not walk (its deck stands 1.3 m over the channel), so the School's door is the pupils' inside (the
 // classroom's three, below), not a door these walk through
-const SCHOOL_PLAZA = { x0: -62.35, x1: -54.7, z0: -80.45, z1: -68.4, min: 0.2 };
+const SCHOOL_PLAZA = { x0: PLAZA.x0 + 0.05, x1: PLAZA.x1 - 0.2, z0: PLAZA.z0 + 0.05, z1: PLAZA.z1 - 0.1, min: 0.2 };   // (DESERT-1812 D0: the plaza's paving, desert1812/harbour.js PLAZA, just inside its edge)
 
 // ================================================================== the Hamalayi (hamalayi.js's frame: the area at x 4300)
 // Lhar: the square's shrine (−8, 13), the story's villagers' marks v1 (−18, 8), v2 (−14, 1), v3 (0, 2), Yorna (−6, 6),

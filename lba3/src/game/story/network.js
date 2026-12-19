@@ -90,7 +90,7 @@ export class Network extends ChapterBase {
     const Z = this.Z, D = this.D, M = this.M;
     switch (r) {
       case 'zeelich': return Z.spaceport?.landing || Z.dock;
-      case 'desert': return { x: D.dock.x + 28, z: D.dock.z, a: Math.PI / 2 }; // (past the pier)
+      case 'desert': return D.netArrive ? { ...D.netArrive } : { x: D.dock.x + 28, z: D.dock.z, a: Math.PI / 2 }; // (past the pier: DESERT-1812 D0, the room's R.netArrive, from its landing)
       // (REV-HAM: outside the gate, facing it, west of the glider's wing on the monks' slope (decorate). It was inside the
       //  yard, where chapter 6 left the villagers: he came down under the glider's wing among Yorna, Hesk and Lhar's
       //  elder, the Follow camera held at 3 m for the first 13 s, and Pim stood inside the fuselage)

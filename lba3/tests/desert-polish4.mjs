@@ -75,7 +75,11 @@ const HELP = () => {
     warm: async () => { const m = await import('/src/game/desertpolish4.js'); return { square: m.dp4Warm(-79, -3), quay: m.dp4Warm(-88, 4), west: m.dp4Warm(-75.2, 3.6), east: m.dp4Warm(-73.6, 3.6), plaza: m.dp4Warm(-55, 2) }; },
   };
 };
-const boot = async (q) => { await open(page, '?nocine' + q); await menu(page, 'new'); await ev(CH4); await ev(HELP); };
+// DESERT-1812 D2 moved Kesh's square, café, fountain, hatch and street onto the original's block; this suite's places
+// are the square's before D2, so it runs on that island (?desert1812=old, D1's, the same to 1 mm: desert1812d0.mjs).
+// D2's places of these pieces are tests/desert1812d2.mjs's (part 5). KD2=1: run it on D2's island (its numbers fail)
+const NC = '?nocine' + (process.env.KD2 === '1' ? '' : '&desert1812=old');
+const boot = async (q) => { await open(page, NC + q); await menu(page, 'new'); await ev(CH4); await ev(HELP); };
 const shot = async (name) => { fs.mkdirSync(path.join(CAP, 'run'), { recursive: true }); await page.screenshot({ path: path.join(CAP, 'run', name + '.png'), timeout: 240000 }); };
 
 // ============================================================ A: chapter 4, the pump seized
@@ -206,7 +210,7 @@ const f = await ev(() => { const G = game, R = dp.R(), out = [];
   return out; });
 check('F1 an old save inside a new solid (the open hatch, a grave, the letter box, behind the trader\'s trestles) loads on open ground nearby, its flags kept', f.length === 4 && f.every((q) => !q.missing && !q.inside && q.flag === 7 && q.onF && q.room === 'desert'), f);
 await ev(() => { dp.place(-78.0, 2.6, Math.PI); });
-await quitAndKeep(page, context, path.join(TMP, 'k.json')); await open(page, '?nocine'); await menu(page, 'continue');
+await quitAndKeep(page, context, path.join(TMP, 'k.json')); await open(page, NC); await menu(page, 'continue');
 await ev(HELP);
 const f2 = await ev(() => { const G = game; P.settle(); for (let i = 0; i < 30; i++) G.step(0.1); P.settle();
   return { room: G.room?.id, at: dp.at(), onF: dp.onFloor(), people: dp.people(), state: dp.state(), walk: dp.go(-77.0, 3.4).r }; });
@@ -228,7 +232,7 @@ await browser.close();
 // ============================================================ G: chapter 5 (the campaign fixture base-07)
 ({ browser, context, page } = await launch());
 { const v = JSON.parse(fs.readFileSync(fileURLToPath(new URL('./fixtures/campaign/base-07.save.json', import.meta.url)), 'utf8')).origins.flatMap((o) => o.localStorage).find((kv) => kv.name === 'lba3_save_v1').value;
-  await open(page, '?nocine'); await ev((v) => localStorage.setItem('lba3_save_v1', v), v); await open(page, '?nocine'); await menu(page, 'continue'); }
+  await open(page, '?nocine'); await ev((v) => localStorage.setItem('lba3_save_v1', v), v); await open(page, NC); await menu(page, 'continue'); }
 await ev(HELP);
 const g = await ev(() => { const G = game; P.settle(); if (G.room?.id !== 'desert') { G.enterRoom('desert', { x: 3400 - 100, z: 4, a: Math.PI / 2 }, true); for (let i = 0; i < 80 && G.trans; i++) G.step(0.05); }
   for (let i = 0; i < 30; i++) G.step(0.1); P.settle();

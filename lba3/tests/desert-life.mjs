@@ -55,7 +55,7 @@ const K0 = await ev(() => { const K = game.rooms.desert.kesh, C = K.cool, PH = g
 check('the cool room (and its stair, from the side), Lumi\'s loom and Hesk\'s flag poles are solid; Lumi works at her loom', K0.body && K0.stair && K0.loom && K0.pole && K0.poles >= 6 && K0.lumi.present && K0.lumi.anim === 'tinker' && K0.lumi.d < 0.3, K0);
 await shot('01-arrival-coolroom', { x: -80, z: 4, a: Math.PI / 2 + 0.35 });
 // the yacht's four lines (out to the camp and the dig, and back from each) keep clear of every pole
-const P0 = await ev(async () => { const m = await import('/src/game/keshlife.js'); const D = game.rooms.desert, K = D.kesh, ox = D.plaza.x + 50, oz = D.plaza.z - 2;
+const P0 = await ev(async () => { const m = await import('/src/game/keshlife.js'); const D = game.rooms.desert, K = D.kesh, ox = D.group.position.x, oz = D.group.position.z;   // (the room's origin: R.plaza is not (−50, 2) since DESERT-1812 D2)
   let min = Infinity, at = null, n = 0;
   for (const [key, P] of Object.entries(m.YACHT_ROUTES)) for (let i = 0; i < P.length - 1; i++) {
     const L = Math.hypot(P[i + 1][0] - P[i][0], P[i + 1][1] - P[i][1]);

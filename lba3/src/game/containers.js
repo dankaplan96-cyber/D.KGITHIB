@@ -37,8 +37,11 @@ import { ZEELICH } from './zeelich.js';
 import { ISLES, SLOTS, ISLE_AT } from './zislands.js';
 import * as EP from './props-esmer.js';
 import { Batch, tm, pm, bbox, cyl } from './kit.js';
-import { DESERT, coastDist, trackDist } from './desert.js';
+import { DESERT, coastDist, trackDist, oasisKeep1812 } from './desert.js';
+import { OASIS_D1 } from './desert1812/oasis.js';   // (DESERT-1812 D1)
+import { TRACKS } from './desert1812/paths.js';
 import { routeDist, keshClear } from './keshlife.js';
+import { YACHT_ENDS } from './desert1812/paths.js';   // (DESERT-1812 D0)
 import { zlClear } from './zeelife.js';
 import { flatKeep } from './citadel-layout.js';
 import { PLACE325, GOODS_REACH, wallNear, shutToWall, isFace } from './place325.js';
@@ -443,14 +446,18 @@ export function regionKeep(R) {
   if (R.id === 'zeelich') extra = (x, z) => (zlClear(x - o.x, z - o.z, 0.8) ? 'street life' : null);
   if (R.id === 'desert') {
     for (const k of ['dock', 'rope', 'bore', 'yacht']) add(R[k], 4.5);
-    add(R.pump, 6); add(R.oasis && { x: R.oasis.x, z: R.oasis.z }, (R.oasis?.r || 7) + 3);
+    // (DESERT-1812 D1: the goods, plants and containers keep the old pool's, pump's and path's clearances, so each of
+    //  them keeps its place across the island; the oasis's new places are kept clear besides, below)
+    if (OASIS_D1) { add({ x: o.x - 30, z: o.z - 7 }, 6); add({ x: o.x - 40, z: o.z - 15 }, 10.5); }
+    else { add(R.pump, 6); add(R.oasis && { x: R.oasis.x, z: R.oasis.z }, (R.oasis?.r || 7) + 3); }
     add(R.ruins?.door, 4); add(R.ruins?.stand, 3); add(R.dig?.gate, 4); add(R.dig?.keypad, 3); add(R.camp, 2.5);
-    for (const [ex, ez] of [[-8, -40], [44, 25]]) add({ x: o.x + ex, z: o.z + ez }, 4.5);   // (the yacht's other stops: desert.js ENDS)
+    for (const [ex, ez] of [YACHT_ENDS.camp, YACHT_ENDS.dig]) add({ x: o.x + ex, z: o.z + ez }, 4.5);   // (the yacht's other stops: desert.js ENDS, desert1812/paths.js)
     const P = R.post, D = R.dig;
     extra = (x, z) => {
       const lx = x - o.x, lz = z - o.z;
       if (coastDist(lx, lz) < 5) return 'coast';
-      if (trackDist(lx, lz) < 2.6) return 'track';
+      if (trackDist(lx, lz, OASIS_D1 ? TRACKS : undefined) < 2.6) return 'track';
+      if (OASIS_D1 && oasisKeep1812(lx, lz)) return 'oasis';
       if (routeDist(lx, lz) < 3.2) return 'yacht route';
       if (keshClear(lx, lz, 0.8)) return 'kesh';
       if (P && x > P.x0 - 3 && x < P.x1 + 3 && z > P.z0 - 3 && z < P.z1 + 3) return 'post';

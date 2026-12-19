@@ -45,28 +45,33 @@ const R161 = typeof location === 'undefined' || !/[?&]rooms161=old\b/.test(locat
 import { DP1, DP1FIX, dp1Pave } from './desertpolish1.js';   // (DESERT-POLISH-1: one stone face; ?desertpolish1=old)   // (VEHICLES-141: the hand cart by house S40; ?vehicles141=old: the code-built one)
 import { BUSY1812, B18 } from './busy1812.js';   // (BUSY-1812: the grey tower's and horned pillars' larger bricks; ?busy1812=old)
 import { W1812, kitWater, stillWater } from './oldwater.js';   // (WATER-1812: the kit trough's water; ?water1812=old)
+// (DESERT-1812 D0: the places are their districts' files now, desert1812/*.js; the names here as before)
+import { SCHOOL_SITE, SCHOOL_DOOR, SCHOOL_DOORWAY, HALL, BUNKHOUSE, COURT, COURT_YARD } from './desert1812/crater.js';
+import { MASK_SITE, POOL, RILL, FORECOURT, PLAZA, HARBOUR_FIGURES } from './desert1812/harbour.js';
+import { CORRAL } from './desert1812/extras.js';
+import { OASIS_D1 } from './desert1812/oasis.js';   // (DESERT-1812 D1: the grove where the oasis is again)
+import { PARK_PILLARS, PARK_WALLS } from './desert1812/park.js';
+export { SCHOOL_SITE, SCHOOL_DOOR, COURT };
 
 // ------------------------------------------------------------------ the places (local metres, desert.js's frame)
 // the School's mask (body 43): its centre, and the way it faces (east, +x: the hall and the plaza lie south and east of it)
 // (SCHOOL-S28, the user, 15.11: LBA2's School of Magic is the stone face at S28 (scene 28's door), in the hollow under
 //  the ridge that the original's heights make a canyon: high ground north, east and west, open to a valley south. The
 //  School moves there, facing south down the valley; the mask (body 43) by the pool stays, a mask without a door)
-export const SCHOOL_SITE = { x: 4.1, z: 2.9, ry: Math.PI, w: 6.69, d: 3.34, h: 8.64 };
-export const SCHOOL_DOOR = { x: 4.1, z: -0.2 };                    // where he stands to go in: LBA2's own door zone for scene 28 (decoded)
+// (SCHOOL_SITE; SCHOOL_DOOR: where he stands to go in, LBA2's own door zone for scene 28 (decoded): desert1812/crater.js)
 // (P113's door-level rule, the School's mask: the ground before a door is level with its sill. The valley's floor before
 //  the chin door is (1.2–3.6 m out), but a tongue of the hollow's east bank spilled into the doorway's west half, 0.2–0.5 m
 //  over the sill 0.3–0.9 m out (worldfit: "door sill under the ground by 0.25 m"; the step's corner under the sand).
 //  As every house's floor is levelled before its door (world.js houseFlats), the sand is cut back to the sill level over
 //  the door's surround and 1.8 m out (never lower: desert.js heightFn); the mask is not moved)
-const SCHOOL_DOORWAY = { x0: 2.8, x1: 5.4, z0: -0.6, z1: 1.6 };
+// (SCHOOL_DOORWAY: desert1812/crater.js)
 export function schoolDoorwayAt(x, z) { return rectW(SCHOOL_DOORWAY, x, z, 0.6); }
-const MASK_SITE = { x: -69.1, z: -72.7, ry: Math.PI / 2, w: 6.69, d: 3.34, h: 8.64 };   // (the mask by the pool: the School's place until 15.11)
-const HALL = { x: -67.8, z: -61.7, w: 10.19, d: 7.02, top: 6.69 };  // (body 48; its top 6.69 m over the pool's floor)
-const POOL = { x0: -78.5, x1: -50.6, z0: -66.0, z1: -50.5 };       // the sunken pool (the original's 0 m hollow) the hall stands in; its rim walk runs round it
+// (MASK_SITE, the mask by the pool, the School's place until 15.11; POOL, the sunken pool (the original's 0 m hollow) the
+//  hall stands in, its rim walk round it: desert1812/harbour.js. HALL (body 48; its top 6.69 m over the pool's floor):
+//  desert1812/crater.js)
 const COVE = { x0: 113.5, x1: 119.3, z0: -124.6, z1: -119.4 };        // the islet's cove, the original's 0.2 m floor before its door (kept out of the water)
-const RILL = { x0: -65.0, x1: -62.4, z0: -80.0, z1: -68.6 };        // the water channel at the mask's foot
-const FORECOURT = { x0: -67.4, x1: -65.0, z0: -76.2, z1: -69.2 };   // the stone forecourt before the chin door (1.3 m, the terrace's level)
-const PLAZA = { x0: -62.4, x1: -54.5, z0: -80.5, z1: -68.3 };       // the paved plaza east of the channel (0.3 m, the original's level)
+// (RILL, the water channel at the mask's foot; FORECOURT, the stone forecourt before the chin door (1.3 m, the terrace's
+//  level); PLAZA, the paved plaza east of the channel (0.3 m, the original's level): desert1812/harbour.js)
 
 // rocks of the old places, drawn by the island's LOD-instanced rock tiles (desert.js, with their colliders): the
 // boulders flanking the mask's rock wall, and small rocks by S40, Hesk's berth and the south-west grove
@@ -98,8 +103,8 @@ export function coveAt(x, z) { return rectW(COVE, x, z, 1.0); }
 // and the yacht's line. Everything of the court keeps its place relative to the others (the blocks, the rock on its
 // east side and the boulder at its corner are built here as they stood there), so every throw flies as it did. The
 // island's ground is held level at g over the yard (courtAt, desert.js heightFn) and kept clear of rocks and plants.
-export const COURT = { dx: 70.6, dz: 98.4, g: 4.6 };
-const YARD = { x0: -10.6, x1: 0.6, z0: 13.2, z1: 30.6 };            // the levelled yard: the court, its two blocks and the rock (local, as built)
+// (COURT; YARD, the levelled yard: the court, its two blocks and the rock (local, as built): desert1812/crater.js)
+const YARD = COURT_YARD;
 export function courtAt(x, z) { return rectW(YARD, x, z, 2.0); }
 export function courtClear(x, z, r = 0) { return inRect(YARD, x, z, r + 0.4); }
 export const COURT_ROCKS = [[-71.7 + COURT.dx, -77.7 + COURT.dz, 1.9, 0.4]];   // (the boulder at the court's south-east corner: the old court's, moved)
@@ -431,7 +436,7 @@ export function buildOldPlaces(C) {
   {
     // (P113's door sweep, tests/door-levels.mjs: its level was the ground 0.5 m before the door, and the sand rises to the
     //  wall: 0.25 m over the sill at the wall's foot, through the step. The highest ground under the step, 0.1–0.9 m out)
-    const T = { x: 4.7, z: -16.0, w: 2.47, d: 7.19, h: 8.36 };
+    const T = BUNKHOUSE;   // (DESERT-1812 D0: desert1812/crater.js)
     let gy = -Infinity; for (const o of [0.1, 0.3, 0.5, 0.7, 0.9]) for (const dz of [-0.8, 0, 0.8]) gy = Math.max(gy, H(T.x - T.w / 2 - o, T.z - 1.5 + dz));
     let low = gy - 0.6; for (const sx of [-1, 0, 1]) for (const sz of [-1, -0.5, 0, 0.5, 1]) low = Math.min(low, H(T.x + sx * (T.w / 2 + 0.3), T.z + sz * (T.d / 2 + 0.3)) - 0.15);   // (its foot under the lowest ground round it, now it stands on the door's)
     // (DESERT-ART 2: the tower is the island's grey stone; it was stone under adobe. Its face is gone: FACE-OFF below)
@@ -534,25 +539,24 @@ export function buildOldPlaces(C) {
   for (const [x, z] of [[-55.45, -73.9], [-58.1, -74.1]]) {   // (PLACE-3: the first 0.25 m east: it stood 9 cm in the planter's box)
     const g = H(x, z); B.add(lathe([[0.01, 0], [0.26, 0.05], [0.34, 0.4], [0.2, 0.75], [0.17, 0.86], [0.2, 0.92]], 12, 0), pm('#c86a3a', 0.85), x, g, z); col({ type: 'cyl', x, z, r: 0.35, top: g + 0.9, noStand: true, seeThrough: true }); }
   // the two standing figures on the knolls west of the village (bodies 0 and 33), looking out over the beach
-  domeFigure(-117.8, -31.9, Math.PI / 2, 5.18, M.red);
-  domeFigure(-83.3, -31.9, Math.PI * 0.75, 5.18, M.green);
+  { const [a, b] = HARBOUR_FIGURES; domeFigure(a[0], a[1], a[2], 5.18, M.red); domeFigure(b[0], b[1], b[2], 5.18, M.green); }   // (desert1812/harbour.js)
 
   // ================================================================ north of the post: the twin pillars and the old corral
   {
-    ballPillar(55.7, -54.1, Math.PI / 2, 5.15);
-    ballPillar(51.4, -54.5, Math.PI / 2, 5.15);
-    figure(55.7, -54.1); figure(51.4, -54.5);
-    for (const [x, z, ry] of [[55.3, -52.6, 0], [54.0, -51.4, Math.PI / 2], [51.8, -51.6, Math.PI / 2]]) lowWall(x, z, 2.12, ry, 1.4, M.stone);
+    // (DESERT-1812 D0: the park's gate, desert1812/park.js; the corral, desert1812/extras.js)
+    for (const [x, z, ry, h] of PARK_PILLARS) ballPillar(x, z, ry, h);
+    for (const [x, z] of PARK_PILLARS) figure(x, z);
+    for (const [x, z, ry] of PARK_WALLS) lowWall(x, z, 2.12, ry, 1.4, M.stone);
     // the fences (bodies 78) on the original's lines: along z (turn 0/180) and along x (90/270), the gate (84) left open
-    const NS = [[43.6, -57.0], [60.6, -55.6], [43.9, -60.3], [44.2, -63.5], [44.4, -66.8], [44.7, -70.0], [45.0, -73.3], [45.3, -76.5], [45.6, -79.8], [64.1, -58.6], [64.4, -61.8], [64.6, -65.1], [64.9, -68.3], [61.9, -71.9], [62.2, -75.1], [62.5, -78.4], [62.8, -81.6], [63.1, -84.9], [54.5, -68.7], [54.2, -65.4], [53.9, -62.2]];
-    const EW = [[44.8, -55.0], [62.5, -56.8], [63.2, -69.9], [46.7, -71.2], [50.0, -70.9], [53.2, -70.7], [51.9, -60.9], [48.7, -61.2]];
+    const NS = CORRAL.ns;
+    const EW = CORRAL.ew;
     for (const [x, z] of NS) rail(x, z, 3.24, Math.PI / 2);
     for (const [x, z] of EW) rail(x, z, 3.24, 0);
-    { const g = H(45.7, -61.5); for (const s of [-1, 1]) { B.add(cyl(0.08, 0.09, 1.5, 7), M.darkWood, 45.7, g + 0.7, -61.5 + s * 1.5); } B.add(bbox(0.08, 0.08, 2.84, 0, 1), M.wood, 45.0, g + 1.0, -61.5, 0, 0, 0.35); }   // the gate, swung open
-    trough(46.9, -54.0, 0); trough(58.8, -53.2, 0); trough(49.6, -67.5, 0, 2.6);   // (PLACE-3: the first two along the ridges they stood across: one end of each hung 0.8–1 m over the slope; the third, by the tank, as it was)
+    { const G = CORRAL.gate, g = H(G.x, G.z); for (const s of [-1, 1]) { B.add(cyl(0.08, 0.09, 1.5, 7), M.darkWood, G.x, g + 0.7, G.z + s * 1.5); } B.add(bbox(0.08, 0.08, 2.84, 0, 1), M.wood, G.x - 0.7, g + 1.0, G.z, 0, 0, 0.35); }   // the gate, swung open
+    for (const t of CORRAL.troughs) trough(...t);   // (PLACE-3: the first two along the ridges they stood across: one end of each hung 0.8–1 m over the slope; the third, by the tank, as it was)
     // the water tank on posts (body 83) and the lean-to (85–90)
-    { const x = 49.4, z = -65.0, g = H(x, z); for (const [dx, dz] of [[-0.9, -1.1], [0.9, -1.1], [0.9, 1.1], [-0.9, 1.1]]) B.add(cyl(0.09, 0.1, 3.0, 6), M.darkWood, x + dx, g + 1.5, z + dz); B.add(cyl(1.1, 1.1, 1.7, 16, 1.5, false), tm('planks', { color: '#b88a5a' }), x, g + 3.85, z); for (const y of [3.2, 4.5]) B.add(new THREE.TorusGeometry(1.12, 0.04, 6, 24).rotateX(Math.PI / 2), M.iron, x, g + y, z); col({ type: 'box', x, z, hw: 1.2, hd: 1.3, top: g + 5.0, noStand: true, seeThrough: true }); }
-    { const x = 60.0, z = -75.2, g = H(x, z); for (const [dx, dz] of [[-1.7, -1.0], [1.7, -1.0], [-1.7, 1.0], [1.7, 1.0]]) B.add(cyl(0.08, 0.09, 2.4, 6), M.darkWood, x + dx, g + 1.2, z + dz); B.add(bbox(4.1, 0.1, 2.6, 0, 1), M.plank, x, g + 2.42, z, 0.12, 0, 0); B.add(bbox(4.3, 2.3, 0.25, 0.05, 2.2), M.adobe('#e6b07e'), x, g + 1.15, z + 1.15); col({ type: 'box', x, z: z + 1.15, hw: 2.15, hd: 0.15, top: g + 2.3, noStand: true, seeThrough: true }); }
+    { const { x, z } = CORRAL.tank, g = H(x, z); for (const [dx, dz] of [[-0.9, -1.1], [0.9, -1.1], [0.9, 1.1], [-0.9, 1.1]]) B.add(cyl(0.09, 0.1, 3.0, 6), M.darkWood, x + dx, g + 1.5, z + dz); B.add(cyl(1.1, 1.1, 1.7, 16, 1.5, false), tm('planks', { color: '#b88a5a' }), x, g + 3.85, z); for (const y of [3.2, 4.5]) B.add(new THREE.TorusGeometry(1.12, 0.04, 6, 24).rotateX(Math.PI / 2), M.iron, x, g + y, z); col({ type: 'box', x, z, hw: 1.2, hd: 1.3, top: g + 5.0, noStand: true, seeThrough: true }); }
+    { const { x, z } = CORRAL.leanTo, g = H(x, z); for (const [dx, dz] of [[-1.7, -1.0], [1.7, -1.0], [-1.7, 1.0], [1.7, 1.0]]) B.add(cyl(0.08, 0.09, 2.4, 6), M.darkWood, x + dx, g + 1.2, z + dz); B.add(bbox(4.1, 0.1, 2.6, 0, 1), M.plank, x, g + 2.42, z, 0.12, 0, 0); B.add(bbox(4.3, 2.3, 0.25, 0.05, 2.2), M.adobe('#e6b07e'), x, g + 1.15, z + 1.15); col({ type: 'box', x, z: z + 1.15, hw: 2.15, hd: 0.15, top: g + 2.3, noStand: true, seeThrough: true }); }
     C.palm(56.1, -80.9, 1.0, 1.4); C.palm(60.4, -82.9, 0.9, 3.1); C.palm(R161 ? 46.4 : 49.2, R161 ? -73.6 : -74.4, 1.05, 0.2);   // (ROOMS-161, the review 17.12: off the temple door's way and the camera's line to it; ?rooms161=old where it stood)
   }
 
@@ -611,7 +615,9 @@ export function buildOldPlaces(C) {
   }
   if (!W167T) { const g = H(-12.6, 0.2); B.add(cyl(0.22, 0.22, 3.6, 8, 1), tm('planks', { color: '#e8d8b8' }), -12.6, g + 0.25, 0.2, 0, 0, Math.PI / 2); col({ type: 'box', x: -12.6, z: 0.2, hw: 1.8, hd: 0.25, top: g + 0.45, seeThrough: true }); }   // (a rolled sail; all of it south of the track and the yacht's lines)
   // the south-west shore where the School's mesa stood: a grove of palms among rocks (the original has its trees there)
-  for (const [x, z, s, ry] of [[-70.5, 38.5, 1.0, 0.4], [-66.2, 42.8, 1.1, 2.2], [-73.4, 44.6, 0.9, 1.1], [-68.0, 48.2, 1.0, 3.5], [-62.8, 38.0, 0.95, 5.0]]) C.palm(x, z, s, ry);
+  // (DESERT-1812 D1: the oasis is on that shore again, with the original's three palms on their spots, desert.js: these
+  //  five, two of them in its water now, are not planted; each still counts, so every palm after it keeps its kind)
+  for (const [x, z, s, ry] of [[-70.5, 38.5, 1.0, 0.4], [-66.2, 42.8, 1.1, 2.2], [-73.4, 44.6, 0.9, 1.1], [-68.0, 48.2, 1.0, 3.5], [-62.8, 38.0, 0.95, 5.0]]) C.palm(x, z, s, ry, OASIS_D1);
   // the corral: barrels and sacks by the troughs
   barrel(50.8, -56.6); barrel(51.6, -57.0); sack(47.2, -57.4, 0.3); sack(48.0, -58.1, 1.5); crate(57.4, -58.2, 0.4); crate(58.3, -58.2, 0.4, 0.7);
   // Kesh's south houses: jars at their corners (clear of their doors, the containers and the people's places)

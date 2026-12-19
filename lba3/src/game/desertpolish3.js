@@ -23,6 +23,11 @@ import { tm, pm, ctex, cached, bbox, cyl, rod } from './kit.js';
 import './text/desertpolish3.js';
 import { IHOMES } from './ihomes.js';
 import { ROOMS161 } from './rooms161.js';   // (ROOMS-161 step 2: the park's well opens into the temple's shaft)
+// (DESERT-1812 D0: the park's kiosk, gate and well are desert1812/park.js's; the lighthouse and the jetty
+//  desert1812/harbour.js's; the names here as before)
+import { PARK_KIOSK, PARK_GATE, PARK_WELL } from './desert1812/park.js';
+import { LIGHTHOUSE, JETTY } from './desert1812/harbour.js';
+export { PARK_KIOSK, PARK_GATE, PARK_WELL, LIGHTHOUSE, JETTY };
 
 // a batch-like adder (kit.js's B.add / addM) whose pieces are meshes in one group (shown and hidden together)
 function groupBatch(g) {
@@ -56,20 +61,18 @@ export const shrubPatch = (x, z) => Math.sin(x * 0.045 + 1.1) * Math.sin(z * 0.0
 // (the owner's answer B) the original's park is its section 67, between the research post and the Hacienda: its gate the
 // two pillars (bodies 80/81, desertold.js, at (55.7, −54.1) and (51.4, −54.5)) with the walled way in south of them, its
 // well (body 75) at (49.6, −67.5) where the corral's trough stands now. The kiosk (DESERT-POLISH-2) stands west of the way
-export const PARK_KIOSK = { x: 49.0, z: -50.2 };
-export const PARK_GATE = { x0: 51.4, x1: 55.7, z: -54.3 };
-export const PARK_WELL = { x: 52.4, z: -66.6 };
+// (PARK_KIOSK, PARK_GATE, PARK_WELL)
 
 // ------------------------------------------------------------------ step 4: the west coast and the islet
 // (DESERT-ANCHORS.he.md; the owner's answers) the original's sections 59/64/69 are our north-west shore: the lighthouse
 // on the spit north of the quay (section 59, beside the hooded figure, body 0), the board end (body 7, 3.4 × 5.8 m at 1.0)
 // a jetty with a bell at its sea end, the Pearl cave's mouth (the door to scene 113) in the rock face north of it; the islet's cave
 // (the door to scene 183) a low mouth seen from the Hacienda. Scenery with honest closures: no door that opens, no new step
-export const LIGHTHOUSE = { x: -119.5, z: -25.5 };
+// (LIGHTHOUSE)
 // (the board end: a narrow jetty from the beach at the original's body 7 out over the water, railed, its T-head 9 m
 //  out with the bell on a frame at its sea end; the first follow-up of DESERT-POLISH-3 (a flat slab on the sand, its
 //  bell up in the dunes, did not read as a walkway)
-export const JETTY = { x0: -122.6, x1: -131.6, z: -67.0, w: 1.8, top: 1.15, headW: 3.2, headL: 2.2 };
+// (JETTY)
 export const PEARL = { x: -113.6, z: -99.0 };
 export const ISLET_CAVE = { x: 118.0, z: -120.8 };
 

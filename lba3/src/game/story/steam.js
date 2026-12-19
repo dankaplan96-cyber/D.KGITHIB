@@ -122,7 +122,9 @@ export class Steam extends ChapterBase {
         const O = D.oasis, hp = g.hero?.pos;
         if (O && hp) {
           const dx = hp.x - O.x, dz = hp.z - O.z, d = Math.hypot(dx, dz) || 1, rr = O.r * (0.25 + 0.75 * (O.level || 0)) + 0.9;
-          consider(dist(O.x + (dx / d) * rr, O.z + (dz / d) * rr), 2.0, { kind: 'c5fill', label: 'p_fill' });
+          // (DESERT-1812 D1: the pool is the original's outline, its edge toward him the room's: desert.js R.oasis.rimPt)
+          const rp = O.rimPt ? O.rimPt(dx, dz, 0.3) : { x: O.x + (dx / d) * rr, z: O.z + (dz / d) * rr };
+          consider(dist(rp.x, rp.z), 2.0, { kind: 'c5fill', label: 'p_fill' });
         }
       }
       if (f.c5_dallanOK && !f.c5_relief) consider(dist(D.bore.valve.x, D.bore.valve.z), 1.6, { kind: 'c5relief', label: 'p_relief' });
@@ -522,7 +524,8 @@ export class Steam extends ChapterBase {
   // the rim's point by the pipe's end, where he stands to catch its pour (the star's place after the second warm fill):
   // 8 degrees round from the pipe toward the village side, clear of the pipe's rail and of the pump tower, whose legs
   // stand between the play camera and the rim straight under the pipe (2.3 m from the pipe's end: inside POUR_R)
-  pourSpot() { const D = this.D, O = D.oasis, P = D.oasisPipe, a = Math.atan2(P.z - O.z, P.x - O.x) - 0.14, r = O.r + 0.9; return { x: O.x + Math.cos(a) * r, z: O.z + Math.sin(a) * r }; }
+  pourSpot() { const D = this.D, O = D.oasis, P = D.oasisPipe, a = Math.atan2(P.z - O.z, P.x - O.x) - 0.14, r = O.r + 0.9; if (O.pour) return { x: O.pour.x, z: O.pour.z };   // (DESERT-1812 D1: beside the pipe's end on the bank, desert.js)
+    return { x: O.x + Math.cos(a) * r, z: O.z + Math.sin(a) * r }; }
   warmFill() {
     const g = this.game, f = this.f, n = (f.p205_warm = (f.p205_warm || 0) + 1);
     g.audio.play('trickle');
