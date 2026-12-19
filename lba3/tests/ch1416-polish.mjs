@@ -62,7 +62,9 @@ if (PARTS.includes('a')) {   // chapter 14, all five stations set, on Citadel
   const L = await load('new-13-five'); check('A: new-13-five loads, chapter 14, in play', L.key === 'network' && L.state === 'play', L);
   const s = await statics();
   check('A YARD: the four spots that held him behind the crates are under the row or open (free at his width)', s.yard.every((p) => p.crate || p.open), s.yard);
-  check('A POSTS: G1 at z -4.5, G3 at z -9.14', s.posts.G1 === -4.5 && s.posts.G3 === -9.14, s.posts);
+  // (SUITE-1912b moved G1 again, to (-10.0, -0.5): at -4.5 the start shelf saw the old arch past the pillar and its relay
+  //  opened the far door (chapter3.mjs H-1). The slot rule stays C POSTS's below; ?suite1912b=old gives -4.5)
+  check('A POSTS: G1 at z -0.5 (SUITE-1912b; -4.5 under ?suite1912b=old), G3 at z -9.14', s.posts.G1 === -0.5 && s.posts.G3 === -9.14, s.posts);
   check('A LID: Esmer\'s shaft leaves him facing away from the hole (a 0)', s.lid.a === 0 && s.lid.away > 0.5, s.lid);
   check('A SIGNS: the lighthouse signals and the dome\'s answer light shows (both stations set)', s.flags.light && s.flags.dome && s.signal === true && s.dome?.visible === true && s.dome.inScene, s);
   const o = await office();
