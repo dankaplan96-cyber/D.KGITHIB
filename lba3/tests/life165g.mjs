@@ -80,6 +80,8 @@ const HELP = () => {
         bar: !!bar && !bar.classList.contains('hidden'), f: LG.flags(), hp: G.hero.hp, speedK: G.hero.speedK ?? null, clovers: G.hero.clovers, coins: G.hero.coins }; },
     flags: () => Object.fromEntries(['l165_b_spider', 'l165_g1', 'l165_g2', 'l165_b_horn', 'l165_h1', 'l165_h2'].map((k) => [k, G.flags[k] ?? null])),
     // stepped until the boss is in `state` (his life kept full unless asked), at most t s
+    // (the start of one: a state already under way when asked, its time partly gone, is waited out first)
+    fresh: (state, t = 14, keep = true) => { for (let s = 0; s < 4 && E()?.state === state; s += 1 / 30) step(keep); return LG.until(state, t, keep); },
     until: (state, t = 12, keep = true) => { for (let s = 0; s < t; s += 1 / 30) { if (E()?.state === state) return true; if (!E()) return false; step(keep); } return E()?.state === state; },
     // a ball at it (the harness's throw: facing it, F), stepped until it lands or 1.2 s
     ball: () => { const e = E(), B = G.ball, h = G.hero, h0 = e.hits; P.face(e.pos.x, e.pos.z, 2.0); let taps = 0;
@@ -173,7 +175,7 @@ check('up the gallery: it drops off its shelf and comes ("That\'s not a web…")
 DRAW.s51_fight = await ev(() => LG.calls());
 // the tell: the pale line from it to him, following him; standing on it once it holds: a point and the web
 if (SHOTS) { await ev(() => { LG.until('aim', 12); LG.play(0.3); }); await shot('tell'); }
-r = await ev(() => { const e = game.story.l165g.E, h = game.hero; if (!LG.until('aim', 12)) return { r: 'no aim', st: LG.st() };
+r = await ev(() => { const e = game.story.l165g.E, h = game.hero; if (!LG.fresh('aim', 12)) return { r: 'no aim', st: LG.st() };
   LG.play(0.3); const a = Math.atan2(h.pos.x - e.pos.x, h.pos.z - e.pos.z), diff = Math.abs(((e.aim - a + 3 * Math.PI) % (2 * Math.PI)) - Math.PI);
   const lines = LG.st().E.lines; h.hp = h.maxHp; h.invuln = 0; const hp0 = h.hp;
   for (let s = 0; s < 1.8 && e.state !== 'reel'; s += 1 / 30) LG.step(false);
@@ -186,7 +188,7 @@ check('…the web comes off his boots after a moment', r.sk === null && r.toasts
 // stepping off the line once it holds: nothing
 r = await ev(() => { const G = game, e = G.story.l165g.E, h = G.hero, I = G.input, out = [];
   for (let k = 0; k < 2; k++) {
-    LG.go(8.4, 20.5); if (!LG.until('aim', 14)) { out.push({ r: 'no aim' }); continue; }
+    LG.go(8.4, 20.5); if (!LG.fresh('aim', 14)) { out.push({ r: 'no aim' }); continue; }
     const a = Math.atan2(h.pos.x - e.pos.x, h.pos.z - e.pos.z), s = k ? 1 : -1, px = h.pos.x + Math.cos(a) * s * 3, pz = h.pos.z - Math.sin(a) * s * 3;
     P.face(px, pz, 0.7); LG.keepHp(); const hp0 = h.hp;
     const tell = 1.3 - 0.5; for (let t = 0; t < 1.2 && e.stateT < tell && e.state === 'aim'; t += 1 / 30) LG.step(false);
