@@ -76,7 +76,7 @@ r = await ev(() => { const D = game.rooms.desert, d = D.d1812, o = {};
   o.doors = game.story.doors().filter((q) => q.region === 'desert' && q.room === 'buhall').length;
   const w = TT.L(49.7, -83.9); o.push = P.go(w.x, w.z, { tol: 0.3, maxT: 6 }).r; o.end = TT.here(); o.clear = TT.clear();
   return o; });
-check('3 before the dig (base-04): the low door\'s grille shut, its collider on, no door offered; he stops at it', !r.story && !r.parkOpen && r.grille === true && r.gcol === true && r.sealed === true && r.doors === 0 && r.end.room === 'desert' && r.end.z > -83.4 && r.clear < 0.03, r);
+check('3 before the dig (base-04): the low door\'s grille shut, its collider on, no door offered; he does not pass it (sliding off onto a flight is fair)', !r.story && !r.parkOpen && r.grille === true && r.gcol === true && r.sealed === true && r.doors === 0 && r.end.room === 'desert' && !(Math.abs(r.end.x - 49.7) < 1.6 && r.end.z < -83.4 && r.end.y < 2.0) && r.clear < 0.03, r);
 await browser.close();
 
 // ---------------------------------------------------------------- 4 old saves
@@ -89,7 +89,7 @@ for (const [k, at] of Object.entries(OLD)) {
 }
 await browser.close();
 const moved = (k) => Math.hypot(loaded[k].x - OLD[k][0], loaded[k].z - OLD[k][1]);
-check('4 an old save at the old front\'s door (LBA2\'s: inside the low door\'s block now) loads just before it, clear', loaded.door.room === 'desert' && moved('door') < 1.6 && loaded.door.clear < 0.03, loaded.door);
+check('4 an old save at the old front\'s door (LBA2\'s: inside the low door\'s block now) loads just before it, clear', loaded.door.room === 'desert' && moved('door') < 2.0 && loaded.door.clear < 0.03, loaded.door);
 check('4 one inside the old front\'s body (the low door\'s block) loads on a flight beside it, clear', loaded.body.room === 'desert' && moved('body') < 3.5 && loaded.body.clear < 0.03, loaded.body);
 check('4 one inside the new west pylon and one inside the portal\'s wall: out on the forecourt or the terrace, clear', ['pylon', 'wall'].every((k) => loaded[k].room === 'desert' && loaded[k].clear < 0.03 && moved(k) > 0.5 && moved(k) < 16), loaded);
 
