@@ -153,8 +153,10 @@ export class TestThread {
       }
       case 'dt_drive': ch.chain([['hero', this.D.pump.drive.hot ? 'dt_drive_hot' : 'dt_drive_cold']]); return true;
       case 'dt_cut': {
-        if (CU1912) { openCloseup(g, this.standCloseup(), 2); return true; }
         const p = S.cut.touch();
+        // (CU-1912: he steps up to the lever first, as before, so he stands at it when the close-up shuts again: its
+        //  prompt is his then, not Dallan's beside it)
+        if (CU1912) { this.busy = true; handTo(h, p, () => { this.busy = false; openCloseup(g, this.standCloseup(), 2); }, null, () => { this.busy = false; }); return true; }
         this.busy = true;
         handTo(h, p, () => {
           if (S.cut.on) this.cutNow();
