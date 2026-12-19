@@ -10,6 +10,11 @@ export const D1812 = (() => { try { return new URLSearchParams(globalThis.locati
 export const DESERT1812_URL = 'assets/poly/desert1812.json';
 export const KEY1812 = '1812';
 export const DESERT1812_KIT = makeKit(DESERT1812_URL, 'desert1812');
+// (DESERT-1812 D3: the island's missing originals and village lamps, assets/poly/desert1812kit.json
+//  (docs/lba-maturity/DESERT-1812-KIT.md): fetched with the desert under the switch; the Hacienda's two street lamps first)
+export const DESERT1812K_URL = 'assets/poly/desert1812kit.json';
+export const KEY1812K = '1812k';
+export const DESERT1812K_KIT = makeKit(DESERT1812K_URL, 'desert1812kit');
 
 // desert.js's local frame (metres): the pieces' origin, the stair's foot on the axis; the forecourt's sand level (the
 // park's sand under it, its median: 0.50); the piece's front is +z, toward the gate (desertpolish3.js PARK_GATE, x 53.55)

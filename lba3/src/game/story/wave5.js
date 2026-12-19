@@ -145,7 +145,8 @@ export class Wave5 extends ChapterBase {
     if (Wd?.shard1Spot && Wd.root && !W5.tins?.[1]) this.placeTin(1, Wd.root);
     const D = this.built('desert');
     if (D && !W5.tins?.[2]) this.placeTin(2, D.group);
-    if (D && !W5.stakes?.length) SPOTS.stakes.forEach((s, i) => { const p = this.freeSpot(s.cx, s.cz, 0.5); buildStake(D.group, P, i + 1, p.x, p.y, p.z); });
+    // (DESERT-1812 D1: the first stake is by the oasis, which has moved to the south shore: the room's spot by it, desert.js R.oasisStake)
+    if (D && !W5.stakes?.length) SPOTS.stakes.forEach((s, i) => { const o = i === 0 && D.oasisStake, p = this.freeSpot(o ? o.x : s.cx, o ? o.z : s.cz, 0.5); buildStake(D.group, P, i + 1, p.x, p.y, p.z); });
     const H = this.built('hamalayi');
     if (H && !W5.tins?.[3]) this.placeTin(3, H.group);
     if (H && !W5.cistern) {
