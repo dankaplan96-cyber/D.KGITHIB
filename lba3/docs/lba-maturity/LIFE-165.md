@@ -797,6 +797,13 @@ Not used:
 - **Lost.** Retry at the lift's foot (the room's spawn), and the tick back in the outflow. `?life165=old`: no tick, and
   the room is quiet.
 - **Built (18.12)**, `story/life165d.js`; see the Hacienda's "Built" notes above.
+- **Both in the picture (FIGHT-1812c, 18.12).** The room's fixed view followed only Twinsen, so with him at the
+  channel the tick rose and wandered off the frame's edge (a probe: the tick at x -1.08 of the screen, out of it, for
+  2 s of its rise). The camera now takes a second point (`camRig.isoPair`): the room's view aims between him and the
+  tick, eased as before (largest step 0.09 m a frame, no cut), and stops short of losing him. Same probe: the tick
+  within 0.71 of the centre, him within 0.42. With the tick held pinned at the post and him put on each of 48 floor
+  spots 2 m apart: before, 8 spots (all 12.8 m or more from the post) had the tick off the frame; now none (at the far
+  corner, 16.9 m off, the tick at 0.94). `?fight1812=old`: as before. Automated runtime only (SwiftShader).
 
 ### B2: the pad crawler (`bu_ship`)
 - **Who, why now.** A crystal crawler grown big in the warm, untouched dark under the craft's pad. It is our creature,
@@ -867,6 +874,15 @@ Not used:
     radius clear of every solid. A frame that shields the drone shields him. The test scans the mains room × corridor
     pairs: where only the thin line is clear, it never winds up and his ball does not reach it; on the clean lines at
     the frame's edge it fires, and his ball reaches it.
+  - **No blue ghost at the mains room's door (FIGHT-1812c, 18.12).** The divider by Door2 (1.15 m, its rounded ends
+    1.23) stood between the camera and Twinsen when he stood just inside the door, so his legs drew as the see-through
+    silhouette. It is now drawn on its own and cut down to the rim's height while he stands within 2.4 m west of it,
+    as the far walls are cut; whole again when he walks on. Rays from the camera to his feet and knees at that spot hit
+    it before, and nothing after. The silhouette itself is unchanged. `?fight1812=old`: never cut.
+  - **The two 404s (PLAY-1812b): not reproduced.** The fight run in chapter 4 with every request logged, with the
+    English voices, the Twinsunian voices and in Hebrew: no response of 400 or more. The only failed requests anywhere in
+    the probes were two voice packs ending in `net::ERR_ABORTED` (chapters 1 and 4 packs, in the other rooms' runs; why
+    they were cut off is not established), not 404s. Without the URLs, nothing was changed.
 
 ### B4: the examiner (`schoolpractice`)
 - **Who, why now.** The surplus sentry with Hougo's pearl in it.
@@ -890,6 +906,19 @@ Not used:
   him back to full. There is no Game Over here. A second try any time.
 - **Reward.** The chain's end: the board's star, the sentry staying as examiner, and Hougo's magic refill.
 - **`?life165=old`:** none.
+- **In the open middle (FIGHT-1812c, 18.12).** PLAY-1812b: the fight happened in the corner by the desk, Twinsen
+  partly under the wall, Teb crowding the frame. Rung, the sentry now walks off its step to the dais's star (shield up,
+  not to be struck on the way) and fights there: its ring is the middle (x ±4.6, z -4.2 to 4.3), the star in it, the
+  desk's step and the pupils' bench out of it. The north edge is 1.8 m short of the bell, so whoever rings and stays
+  there is still in reach of its bash (a probe: hit once in 6 s standing there).
+  North of about z -6.3, on the desk's step, he is beyond even the wide bash, as he is along the other three walls.
+  Teb walks back to the west wall (-5.5, -4.8) for the fight and back to the bench after, also after TIME or a load
+  (left mid-fight, he is not held by his walk; on coming back in he may be away, as before). Hougo is not in this room, so only Teb moves. In `tests/life165c.mjs` two older checks changed: PLAY-1812b's stuck-at-the-edge check now stands the sentry at the ring's south edge with him 2.75 m south (at the west edge he stood inside the west wall, was pushed back into its normal reach and it swung the narrow bash); and the walk out mid-fight is made without fighting on the way (`fight: false`; with the harness fighting, the walk did not get him out in the first run, cause not established).
+  `?fight1812=old`: as before.
+- **The crash after 90 s of bank throws (PLAY-1812b): not reproduced.** A probe threw at a plate for 100 s of game time
+  with the sentry idle (55 throws), and again in its fight (161 throws). Geometries, textures, programs, lights and
+  meshes stayed flat: 1658 geometries, 102 programs, 100 lights from 10 s to 100 s. The idle run again at 1920 × 1080,
+  every frame drawn (3,000 frames): the same counts. No NaN in the ball, nothing piling up. Nothing was changed. SwiftShader is not the player's GPU, so a driver-side cause is not ruled out.
 
 ### B5: the loose cloud (`wtent`)
 - **Who, why now.** In chapter 4, the spark of Bersimon making the lightning spell went into the rain-maker. Its small

@@ -128,6 +128,7 @@ export class Life165D extends ChapterBase {
   onEnterRoom(id) {
     this.leave();
     if (!this.on) return;
+    this.camPair();
     this.visit++;
     this._knockT = 4; this._toldShell = false; this._hint = { t: 0, pinTold: false };
     if (id === 'hc_court') this.fountain();
@@ -265,6 +266,20 @@ export class Life165D extends ChapterBase {
   }
   // the boss bar (the game's own) while the fight is on
   bar(v) { if (v === this._bar) return; this._bar = v; this.game.hud.boss?.(v, 'l165d_boss_name'); }
+  // FIGHT-1812c (PLAY-1812b: "the channel and the pinned tick sit at the frame's bottom edge while Twinsen is top right"):
+  // while the tick is out of its grate the room's fixed view keeps both in the frame (camera.js isoPair: it leans on the
+  // middle between them, eased). Chained after any other room's own pair; installed once
+  camPair() {
+    const cam = this.game.camRig;
+    if (!F1812 || !cam || this._pairOn) return;
+    this._pairOn = true;
+    const prev = cam.isoPair, v = new THREE.Vector3();
+    cam.isoPair = () => {
+      const B = this.B, R = this.on ? this.R() : null;
+      if (R && B && !['lump', 'gone'].includes(B.state)) return v.set(R.center.x + B.x, 0, R.center.z + B.z);
+      return prev?.() || null;
+    };
+  }
   fightOn() { const B = this.B, g = this.game; return !!B && !['lump', 'stir', 'freed', 'gone'].includes(B.state) && g.state === 'play' && !g.trans; }
   // a world move of the tick through the room's physics (walls, crates, the water's edge), its feet on the floor
   move(dx, dz) {
