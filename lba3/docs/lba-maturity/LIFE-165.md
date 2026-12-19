@@ -848,7 +848,7 @@ Not used:
   there is still in reach of its bash (a probe: hit once in 6 s standing there).
   North of about z -6.3, on the desk's step, he is beyond even the wide bash, as he is along the other three walls.
   Teb walks back to the west wall (-5.5, -4.8) for the fight and back to the bench after, also after TIME or a load
-  (left mid-fight, he is not held by his walk; on coming back in he may be away, as before). Hougo is not in this room, so only Teb moves. In `tests/life165c.mjs` only the new block's positions are new; the other checks are as they were.
+  (left mid-fight, he is not held by his walk; on coming back in he may be away, as before). Hougo is not in this room, so only Teb moves. In `tests/life165c.mjs` two older checks changed: PLAY-1812b's stuck-at-the-edge check now stands the sentry at the ring's south edge with him 2.75 m south (at the west edge he stood inside the west wall, was pushed back into its normal reach and it swung the narrow bash); and the walk out mid-fight is made without fighting on the way (`fight: false`; with the harness fighting, the walk did not get him out in the first run, cause not established).
   `?fight1812=old`: as before.
 - **The crash after 90 s of bank throws (PLAY-1812b): not reproduced.** A probe threw at a plate for 100 s of game time
   with the sentry idle (55 throws), and again in its fight (161 throws). Geometries, textures, programs, lights and

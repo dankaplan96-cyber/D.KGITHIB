@@ -138,10 +138,12 @@ r = await ev(async () => { const THREE = await import('three'); const G = game, 
       out[k] = rc.intersectObjects(ms, false).filter((x) => !x.object.isSprite && !(x.object.material?.transparent && x.object.material.opacity < 0.5)).length; }
     return out; };
   at(8.4, 7.83); const door = { cut: div?.cut ?? null, ...seen() };
-  at(5, 5); const mid = div?.cut ?? null; at(11.5, 7.8); const corr = div?.cut ?? null; h.pos.copy(p0); G.step(0.1);
-  return { div: !!div, door, mid, corr }; });
+  at(5, 5); const mid = div?.cut ?? null; at(11.5, 7.8); const corr = div?.cut ?? null;
+  at(26.7, 27.0); const door1 = seen(); at(26.7, 30.5); const hall1 = seen(); h.pos.copy(p0); G.step(0.1);
+  return { div: !!div, door, mid, corr, door1, hall1, cuts: (R.cut161 || []).filter((w) => w.reach).length }; });
 if (!OLD1812) check('FIGHT-1812c: just inside the mains room\'s door the divider is cut to the rim, nothing between the camera and his feet or knees (no blue ghost); whole again in the room\'s middle and in the corridor', r.div && r.door.cut === true && r.door.feet === 0 && r.door.knee === 0 && r.mid === false && r.corr === false, r);
 else check('?fight1812=old: the divider by the mains room\'s door is never cut, as before', !r.div, r);
+console.log('(FIGHT-1812c: the reception\'s divider by Door1, him just west of it: what hides his feet and knees)', JSON.stringify({ door1: r.door1, hall1: r.hall1 }));
 r = await ev(() => LB.out());
 check('out of the office: the drone is gone with it', r.room === 'citadel' && !r.drone && !r.ld, r);
 
