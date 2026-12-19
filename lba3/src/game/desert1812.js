@@ -70,7 +70,8 @@ export function buildDesert1812(C) {
   out.kit = !!T;
   // the way in's own floor, from the wall's face back to the dark (the kit's terrace stops at the face; the cut sand
   // under it showed in the doorway): flags in the reveal's shade, a tread he stands on to the door's ring
-  { const z0 = SITE.z - 9.0, z1 = DOOR1812.z - 2.3, zc = (z0 + z1) / 2, d = z0 - z1;
+  //  (D6: keyed to the portal, which the door was until 19.12; the door at the stair's foot made its depth negative)
+  { const z0 = SITE.z - 9.0, z1 = PORTAL1812.z - 2.3, zc = (z0 + z1) / 2, d = z0 - z1;
     B.add(bbox(3.0, 0.12, d, 0.01, 1), pm('#9c8a74', 0.9), SITE.x, TERRACE_Y - 0.06, zc);
     out.cols.push(col({ type: 'box', x: SITE.x, z: zc, hw: 1.5, hd: d / 2, top: TERRACE_Y, bottom: TERRACE_Y - 0.3, tread: true })); }
   if (!T) console.warn('desert1812: the kit did not come; the ground and the hooks are laid, the stone is not');
