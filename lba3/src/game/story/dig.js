@@ -35,7 +35,8 @@ import { LISTEN613C } from '../px613c.js';
 import { FLOW613B, FLOW1612 } from '../hint613.js';   // (FLOW-613 wave 2)   // (PX-613C #10: the Listen's camera beat on the gears, and its repeat lines)
 import { SWEEP35 } from '../sweep35.js';   // (SWEEP-35: Ilka at the rim while the lightning is the step; ?sweep35=old)
 import '../text/sweep35.js';
-import { TEMPLE163 } from '../temple161plan.js';   // (TEMPLE-163, ?temple163=old: the temple's part of the chapter in story/temple163.js)
+import { TEMPLE163 } from '../temple161plan.js';
+import { GuardWalk, GUARDWALK } from './guardwalk1912.js';   // (GUARD-WALK-1912: the gate guard walks to the bunk cabin in a storm and back; ?guardwalk=old)   // (TEMPLE-163, ?temple163=old: the temple's part of the chapter in story/temple163.js)
 const T163_IN = ['butemple', 'bu_cata', 'bu_old'];
 
 const STORM_PERIOD = 50, STORM_LEN = 28; // (CH4-STORM: the calm between storms 45 → 22 s) // seconds (game time) between storms, and how long one blows
@@ -47,6 +48,7 @@ export class Dig extends ChapterBase {
   // CAMPAIGN-4: the bore test at the post's stand, and its cost in chapter 5 (digtest.js; one thread for both chapters)
   get test() { return (this.story._dt ||= new TestThread(this.story)); }
   get T() { return this.game.rooms.butemple; }
+  get gw() { return (this._gw ||= new GuardWalk(this)); }
   inD() { return this.game.room?.id === 'desert'; }
   seals() { return [0, 1, 2].filter((i) => this.f['c4_seal' + i]).length; }
   // where Hesk waits by his parked yacht ('camp', 'dig'): off its port side, clear of the hull and the outrigger wheel,
@@ -126,7 +128,7 @@ export class Dig extends ChapterBase {
         const tp = this.test.place(id); if (tp !== undefined) return tp;   // (CAMPAIGN-4: at the test stand's wire)
         return S.dallan;
       }
-      case 'guard': return this.stormy ? null : S.guard;
+      case 'guard': return GUARDWALK ? this.gw.place(S.guard) : this.stormy ? null : S.guard;
       // (in the cool room's doorway once it draws: kesh.js; P81: once the pump runs, down at the oasis's rim, hands in the
       //  water — what Tarra hears, and the village's first change a returning player sees)
       case 'dkid': return this.story.kesh?.saniSpot() || (f.c4_pump && D.oasis ? this.saniAtOasis(D.oasis) : S.kid);
@@ -564,7 +566,8 @@ export class Dig extends ChapterBase {
     // sandstorms, once Ilka has explained them, until the notebook is out
     const storming = f.c4_ilka && !f.c4_notebook;
     if (storming && g.state === 'play') {
-      this.stormT = (this.stormT ?? 0) + dt;
+      // (GUARD-WALK-1912: the storm's clock waits while the guard is on his way to open the gate)
+      if (!(GUARDWALK && this.stormOn && this.gw.holding())) this.stormT = (this.stormT ?? 0) + dt;
       if (this.stormT > STORM_PERIOD) { this.stormT = 0; }
       const on = this.stormT > STORM_PERIOD - STORM_LEN;
       if (on && !this.stormOn && this.inD()) g.hud.toast('c4_toast_storm');
@@ -574,7 +577,11 @@ export class Dig extends ChapterBase {
     D.storm.focus = g.hero.pos;
     // the gate guard shelters, and the gate is left open, while the storm blows
     const stormy = D.storm.level > 0.5 && this.stormOn;
-    if (stormy !== !!this.stormy) {
+    // (GUARD-WALK-1912: he walks to the bunk cabin and back, opening and shutting the gate as he passes it: `stormy` is
+    //  "he is inside" from the moment he passes the cabin's door)
+    if (GUARDWALK) {
+      if (this.gw.update(dt, stormy, D)) { this.stormy = this.gw.inside; this.story.refreshCast({ walk: false }); }
+    } else if (stormy !== !!this.stormy) {
       this.stormy = stormy;
       if (stormy) D.post.gate.open(); else if (!f.c4_notebook) D.post.gate.close();
       this.story.refreshCast({ walk: true });
@@ -607,6 +614,7 @@ export class Dig extends ChapterBase {
     D.pump.setState(f.c4_pump ? 'running' : f.c4_gear1 ? 'leak' : 'jammed');
     for (const tg of D.ballTargets) if (tg.gear != null) tg.done = !!(f.c4_gear1 || f.c4_pump);
     if (f.c4_pump) D.oasis.setLevel(1);
+    if (GUARDWALK && this.isCur()) { this.gw.snap(!!(this.stormOn && D.storm.level > 0.5), D); this.stormy = this.gw.inside; }   // (GUARD-WALK-1912: a load: where the storm puts him)
     if (f.c4_rope) D.rope.setVisible(false);
     if (f.c4_yacht) D.yacht.placeAt(f.c4_yacht);
     if (f.c4_digOpen) D.dig.gate.open();
