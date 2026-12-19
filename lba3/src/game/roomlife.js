@@ -688,7 +688,8 @@ export function castStops(g, D, m, nav, others = null) {
     let x = m.x + s.dx, z = m.z + s.dz;
     if (!nav.walkable(x, z)) { const c = nav.nearest(x, z, 0.75); if (!c) continue; x = c.x; z = c.z; }
     if (doors.some((d) => Math.hypot(d.x - x, d.z - z) < (d.r || 0.9) + DOOR_CLEAR)) continue;
-    const a = s.a ?? (s.face ? Math.atan2(m.x + s.face[0] - x, m.z + s.face[1] - z) : (m.a ?? 0));
+    const fa = s.faceAt ? s.faceAt(g) : null;   // (DESERT-1812 D1: a look at a place the room carries, R.pump, R.oasis: it follows the place)
+    const a = s.a ?? (fa ? Math.atan2(fa.x - x, fa.z - z) : s.face ? Math.atan2(m.x + s.face[0] - x, m.z + s.face[1] - z) : (m.a ?? 0));
     // (NO-AIR: a stop worked at with the hands is stood at an arm's length from its thing: workhands.js)
     const ws = s.act && s.act !== 'stand' ? workSpot(g, x, z, a, s.act, { y: g.physics.groundAt(x, z, (m.y ?? g.physics.groundAt(m.x, m.z)) + 0.3) }) : null;
     // (and only where a route still ends: a place the grid calls walkable can lie in a pocket behind the thing)

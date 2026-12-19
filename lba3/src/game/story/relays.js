@@ -48,6 +48,8 @@ const FD613 = typeof location === 'undefined' || !/[?&]fd613=old\b/.test(locatio
 // TRIM-613 (the owner, 16.12: "shorten the sentences that repeat each other"): Twinsen no longer repeats Baldino's "one in
 // each hall" right after him (rl_tw_hook). `?trim613=old`: as before
 const TRIM613 = typeof location === 'undefined' || !/[?&]trim613=old\b/.test(location.search);
+// SUITE-1912b: the start shelf's survey post G1 back in the pillar's shadow (BRACKETS below). `?suite1912b=old`: as before
+const S1912B = typeof location === 'undefined' || !/[?&]suite1912b=old\b/.test(location.search);
 
 // ================================================================ H-1: the relays
 // the survey brackets, in each room's own frame (metres from the room builder's origin; y: the floor they stand on)
@@ -57,7 +59,11 @@ export const BRACKETS = [
   { id: 'D2', room: 'c3deep', x: -0.2, z: -6.2, y: 3.0, post: false },      // the catwalk's east post (the one that sees both)
   // (CH1416-POLISH: G1 stood 0.66 m from the crew's cask and G3 0.64 m from the back wall, slots narrower than him that
   //  held him (47°, 39°): G1 stands in the open south of the crates, G3 against the wall)
-  { id: 'G1', room: 'c3gallery', x: -9.8, z: CP16 ? -4.5 : -3.2, y: 3.0, post: true },    // the start shelf, by the crew's crates
+  // (SUITE-1912b: at z -4.5 the line from G1's lamps to the old arch passed 1.30 m from the pillar at (0.9, -6), r 0.81,
+  //  so the start shelf saw both doors and its relay opened the far door: the hall's puzzle gone. Before CH1416-POLISH
+  //  it passed 0.76 m off, 5 cm inside. Now G1 stands in the open north of the crates, 1.2 m and more from anything, its
+  //  line to the arch 0.26 m from the pillar's middle, clear of the walk from the tunnel to the steps)
+  { id: 'G1', room: 'c3gallery', x: CP16 && S1912B ? -10.0 : -9.8, z: CP16 ? (S1912B ? -0.5 : -4.5) : -3.2, y: 3.0, post: true },    // the start shelf, by the crew's crates
   { id: 'G2', room: 'c3gallery', x: 7.6, z: 2.6, y: 3.0, post: true },      // the far shelf, north of the stones' landing
   { id: 'G3', room: 'c3gallery', x: 10.4, z: CP16 ? -9.14 : -8.6, y: 3.0, post: true },    // the far shelf, beside the old arch (both)
 ];

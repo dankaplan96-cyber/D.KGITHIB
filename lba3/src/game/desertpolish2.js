@@ -21,13 +21,16 @@ import * as THREE from 'three';
 import { tm, pm, ctex, cached, bbox, cyl, lathe, rod } from './kit.js';
 import './text/desertpolish2.js';
 import { DP3, PARK_KIOSK } from './desertpolish3.js';   // (DESERT-POLISH-3: the kiosk and its queue at the park's gate in section 67)
+import { MASK_SITE, GARDEN } from './desert1812/harbour.js';   // (DESERT-1812 D0)
+import { D4 } from './desert1812/crater.js';   // (DESERT-1812 D4: the dorm garden goes with the dormitory wall)
 
 // ------------------------------------------------------------------ places (desert.js's local frame, metres)
 // the dorm garden: the stone shelf (desertold.js FORECOURT, its top 3 cm over the ground at the old face's centre) before
 // the plain wall that stands where the pool's face stood (desertold.js MASK_SITE (−69.1, −72.7), facing east: its face
 // 1.5 m east of that centre). The bridge (2.6 m wide, z −74.0…−71.4) lands on the shelf's east edge (x −65.0)
-const MASK = { x: -69.1, z: -72.7 };
-export const GARDEN = { x0: -67.6, x1: -65.0, z0: -76.2, z1: -69.2, face: -67.6 };
+// (DESERT-1812 D0: the mask and the garden are desert1812/harbour.js's)
+const MASK = { x: MASK_SITE.x, z: MASK_SITE.z };
+export { GARDEN };
 const BEDS = [[-76.05, -74.35], [-71.05, -69.35]];   // z ranges; each bed from the wall to x −66.45
 // the Hacienda (desert73.js HACIENDA): the outlook east of the bar, between its door's way in and the crates; the guest
 // house's front (z −115.59) and its upper west window (x 38.0)
@@ -96,7 +99,8 @@ export function buildPolish2(C) {
   const herb = cached('dp2-herb', () => new THREE.ConeGeometry(1, 1, 6).translate(0, 0.5, 0));
 
   // ================================================================ the dorm garden on the shelf behind the bridge
-  {
+  // (DESERT-1812 D4: cut with the dormitory wall it stood against; the shelf is the quay's paving, D5's)
+  if (!D4) {
     const G = GARDEN, y = H(MASK.x, MASK.z) + 0.03, xf = G.face;
     // the strip of sand between the wall's foot and the shelf (0.2 m: the shelf began at x −67.4) paved and stood on
     B.add(bbox(0.26, 0.6, G.z1 - G.z0, 0.02, 1), M.stone, xf + 0.11, y - 0.3, (G.z0 + G.z1) / 2);

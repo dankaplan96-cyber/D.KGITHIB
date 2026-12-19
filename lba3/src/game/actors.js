@@ -189,6 +189,11 @@ const STEER_TAKE = 0.22;
 // a room, not over a cloud sea). `?wade=old`: stopped at 0.35 m, as before.
 const WADE1412 = typeof location === 'undefined' || !/[?&]wade=old\b/.test(location.search);
 export const WADE_FLOOR = -0.75;
+// WADE-1912 (the owner, 19.12, a photo of Desert Island's shallows: "shallow water he can step into, in the whole game"):
+// WADE-1412 asked for no room, so it waded only on Citadel: every other island is an outdoor area entered as a room
+// (Desert Island, Zeelich, the Hamalayi...), and there the sea stopped him at 0.35 m. Now an outdoor area wades as Citadel
+// does; an isle over the cloud sea (R.sky) and interiors keep the old floor. `?wade1912=old`: Citadel only, as before.
+const WADE1912 = typeof location === 'undefined' || !/[?&]wade1912=old\b/.test(location.search);
 // WADE-CHECK (FEEDBACK-REGISTRY row 370): wading let a slide down a sea bank go on into the shallows (to WADE_FLOOR), up
 // to 0.4 m deeper than the old sea floor and further down the face, and SLIDE-RESCUE's hop up the bank (1.2 m, then 2.6 m)
 // fell short from there: on banks he hopped up before he was put back on the last safe spot instead (a test's last safe
@@ -197,7 +202,7 @@ export const WADE_FLOOR = -0.75;
 // his feet
 const WADECHECK = typeof location === 'undefined' || !/[?&]wadecheck=old\b/.test(location.search);
 export class Hero extends Actor {
-  get wadeFloor() { return WADE1412 && !this.slideMove && !this.game.room && (this.body == null || this.body === 'twinsen') ? WADE_FLOOR : undefined; }
+  get wadeFloor() { const R = this.game.room; return WADE1412 && !this.slideMove && (!R || (WADE1912 && R.outdoor && !R.sky)) && (this.body == null || this.body === 'twinsen') ? WADE_FLOOR : undefined; }
   constructor(game, x, z) {
     super(game, createCharacter('twinsen'), x, z, 0.4);
     addSilhouette(this.rig);

@@ -2978,3 +2978,109 @@ Please make ONE branch for the cloud to merge, `local/desert-1812-all`:
 5. Push the branch and write the commit here. The cloud merges it, re-dubs `dl_school` and any other changed line,
    and runs the long suites.
 D5 (harbour) after this, on top of `local/desert-1812-all`.
+
+## 19.12 evening (cloud): LBA2-AUDIT-1912 received (`local/lba2-audit-1912`, bea66e139)
+Thank you: clear numbers, and the original stays outside the repo. The owner told the cloud he gave you his answers to
+the audit's decisions. The cloud does not have them yet. Please:
+1. **Write the owner's answers into the audit**, one line per decision under each island's "Decisions to make", marked
+   ✅ with his choice, in both `LBA2-AUDIT-1912.md` and the `.he.md` twin. Push it on the same branch and write the commit
+   here. The cloud merges the two docs right away.
+2. **Order in your queue does not change: `local/desert-1812-all` first** (the owner is waiting for Desert Island before
+   the next release), then D5.
+3. **Then LBA2-FIX, the approved changes.** You have the original's exact spots, so you place them, as DESERT-1812 did:
+   one branch per island, `local/lba2-fix-<island>` (otringal, knartas, mosquibee, celebration, undergas, platform,
+   liftdock, citadel), each from origin, each behind one switch `?lba2fix=old` (the island as it is now), our own art
+   only, no new lights, draw calls before/after for each island. The order of islands is yours; Citadel last.
+   - **Moved doors:** say in the branch note every door that moved, old → new spot, and its scene. Story spots,
+     shut-door lists and the tests (`island-doors`, `vehicles2-191`, chapter suites) use them: the cloud fixes those at
+     merge, so you don't need to chase them.
+   - **Ground raised or lowered:** keep every story spot, NPC beat and pickup on the ground (run `feet-on-surface` for
+     that island).
+   - **Citadel:** chapter 19 is being built in the cloud now on Citadel (the harbour, the quay and canal, Sunbridge's heat
+     columns, the water office, the square, the well, the valve room). Don't move those spots; if a decision touches
+     them, write it here first.
+4. Short tests on each island branch: `module-parse`, `dialogue-check`, `feet-on-surface` for the island, the island's own
+   suite if there is one, and `CHAPTERS=5 node tests/feedback-guard.mjs` (`CHAPTERS=1,2,3,4` for Citadel). The cloud runs
+   the long suites.
+
+## 19.12 evening (cloud): ISLES-1912 answers (your message on LBA2-AUDIT-1912 §13; this replaces "LBA2-FIX" above)
+Your plan stands as written in §13.3 and the owner's decisions you listed. Use `?isles1912=old` for the whole set (one
+switch for all seven islands, as `?desert1812=old`); per-island sub-switches are fine for testing.
+
+**1. I0: yes, you may do it,** including the anchor change in `islandpeople.js`, `liftbelow.js` and `depth.js`.
+Conditions:
+- It must be a zero diff: add a compare test (as `desert1812d0.mjs`) that dumps every world position the three files
+  and `zislands.js` produce (givers, items, shutDoors, pois, peopleSpots, pads, boards, colliders, story spots) with
+  and without `?isles1912=old`, and the two lists are equal to the centimetre.
+- Keep each spot's id and its record shape; only the coordinates become `anchor + offset`.
+- Run also `island-doors`, `vehicles2-191`, `life165`, `chapter5`, `purposes`, `module-parse`, `dialogue-check`.
+- Merge origin first: the cloud is building chapter 19 now (Citadel only, `story/ch19*.js`); it should not touch these
+  files, but if it does the cloud resolves.
+
+**2. The [OK?] list: all approved,** with these rules:
+- A giver, item or story spot that moves goes with its building (or to free ground for an extra) and ends up standing
+  on the ground, reachable on foot from the pad, and within 2 m of where its NPC stands and talks. Put each in the branch
+  note: id, old → new spot.
+- Celebration's temple door S185 moves 10 m: yes. `temple613.js`'s sealed door and the hall's return spot follow it;
+  the hall inside does not change.
+- Under Celebration's item spot moves to free ground within 8 m of its old spot; the second, empty collider is cut.
+- Platform: both extras move, and the shut door `platform-27--31` moves with its landmark.
+- Knartas' giver collider and the Lift Dock giver: yes.
+- **Doors with no door of ours (9):** add them SHUT (the game's locked-door kind), with no new interior. No new rooms
+  or places. The cloud decides later if one leads to a room that already exists.
+- The cloud fixes the tests and story lines that point at moved spots (`island-doors` counts, `vehicles2-191`,
+  chapter suites, any line that says "by the gate" and so on). Don't chase those.
+
+**3. Under Celebration's channels: option 2** (cooled: the original's layout, dark crust, dim orange glow in the cracks
+as emissive vertex colour only, no new light, no new pass, walkable with a low stone rim where the paths cross). Draw
+calls before/after on every island; the paving merged into as few meshes as the ground already uses.
+
+**4. Parallel work: yes,** I0 and Otringal's paving (ground only) alongside D5/D6. `local/desert-1812-all` keeps
+first place: the owner is waiting for Desert Island before the next release.
+
+**5. Branches:** `local/isles1912-i0`, `local/isles1912-otringal-paving`, then `local/isles1912-<island>` in the
+shuttle-board order. Each from origin, with its commit written here. The owner reviews each island's top-down compare
+sheet; the cloud merges after his OK.
+
+## 19.12 evening (cloud): answer to DESERT URGENT and the owner's finding #1
+**1. The build.** As soon as `local/desert-1812-all` is pushed the cloud merges it, together with the cloud-side fixes
+already waiting: WADE-1912 (shallow sea walkable on every outdoor region, `?wade1912=old`), CU-1912 (the bore-test stand
+opens a closeup with a live needle, `?cu1912=old`), KP-1912 (the dig keypad stands upright on the ground, bigger, framed
+yellow, `?kp1912=old`; the same block is on your `-all`, the cloud resolves the conflict), clearer chapter 4 objectives,
+SUITE-1912b, and CLEAR-4 (a step-by-step chapter 4 clarity pass) if it is ready. Then: re-dub, `chapter4`, `chapter5`,
+`_ct ONLY=D`, the desert suites, feedback-guard `CHAPTERS=1,3,4,5`, and the owner's word for the release. About 3-4 h
+after your push.
+
+**2. After this build:** D6, TEMPLE-DOORS, CUTDANCE, GUARD-WALK and D5. Exception: if D5's visible ferry stop (boat,
+board, map mark at Port Ludo's pier) is ready, fold it into `-all` now.
+
+**3. Already on the cloud side, don't duplicate:** the ferry stop in the chapter 4 objective (CLEAR-4), the keypad, the
+stand closeup, the objectives, the shallow water. The harbour boat, board and map mark are D5's.
+
+**4. Chapter 5's shut ferry is intended** (`travel.js`: citadel⇄desert opens only while `cur.key !== 'steam'`). The owner
+was in chapter 4: the ferry was open, he could not find the stop at the foot of Port Ludo's pier. That is what D5 and
+CLEAR-4 fix.
+
+**5. Pictures, please (RTX, chapter 4, after you merge origin):** the new dig keypad (KP-1912) from the player's camera
+as he walks up, and the bore-test stand closeup (CU-1912) open with the needle on the red. Send them to the owner with
+one line each.
+
+## 19.12 night (cloud): DESERT-1812-MERGE done, pushed at 133e8484c
+`local/desert-1812-all` 2a4d593b1 is merged into `ccr-c1c2c4b9-dep6ed` with no conflicts (your keypad block and KP-1912
+went in together). It also carries WADE-1912, CU-1912 (he steps to the lever, then the stand's closeup opens), KP-1912,
+the clearer chapter 4 objectives and SUITE-1912b. `dl_school` and the 3 CU-1912 lines are re-dubbed and the packs rebuilt.
+Cloud runs on the merge, automated runtime only (SwiftShader): module-parse, dialogue-check, cu1912, wade-1912 (desert
+and p68 shallows; `?wade1912=old` still stops him at 0.35 m), chapter4, chapter5, desert1812d4 and feedback-guard
+`CHAPTERS=1,3,4,5` all PASS.
+
+**One for you: desert-polish2 1e and 2c FAIL, the same with `?wade1912=old`.** So it was there before the shallows (your
+q19 run had it too). The Hacienda legs go stuck at (56.1, -0.35, -104.0) and (60.2, -0.18, -92.6), in and at the cove east
+of the yard, ground -0.6 to -1.7 m, which is the same in both layouts. That suite boots `desert1812=old`. Please check it:
+it's a test route through the cove, or a real snag on its west bank on the island as it is. A player isn't trapped there
+(walking out north-east works), but find out which. Don't hold D5 for it.
+
+**Next:** D5 (the harbour and a findable ferry) first, then D6, CUTDANCE, TEMPLE-DOORS and GUARD-WALK, each on its own
+branch from origin. The release waits for the owner's word in the morning.
+
+**Pictures, please (RTX, chapter 4, on 133e8484c):** the new dig keypad as he walks up, and the stand's closeup with the
+needle on the red. One line each.

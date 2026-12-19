@@ -7,6 +7,16 @@ Object.assign(STR.en, {
   n_veskwire: 'Vesk (on the wire)',
   p_cutoff: 'Cut', p_runup: 'Run', p_heat: 'Throw', p_tear: 'Tear Off',
 
+  // CU-1912: the stand's board enlarged (story/digtest.js standCloseup)
+  dt_cu_title: "The bore test: cut the drill when its needle is on the red",
+  dt_cu_note: "Lever up runs the drill. Lever down cuts it.",
+  dt_cu_stopped: "STOPPED",
+  dt_cu_climb: "BITING DOWN",
+  dt_cu_down: "BIT DOWN",
+  dt_cu_quiet: "LISTENING",
+  dt_cu_lever_run: "Run the drill",
+  dt_cu_lever_cut: "Pull the cutoff",
+  dt_cu_ground_read: "(GROUND: the listening post under the pad. Quiet while the drill runs.)",
   // ------------------------------------------------------------ chapter 4: the test
   dt_board_pre: "(Two dials: DRILL, its needle on the red, and GROUND, from a listening post under the pad. A pen draws both on paper.)",
   dt_board_run: '(DRILL climbing toward the red. GROUND quiet.)',
@@ -44,7 +54,7 @@ Object.assign(STR.en, {
   dt_obj_again: 'Run the test again',
   dt_sub_run: 'Lever up: the drill runs',
   dt_sub_red: 'Cut at the red',
-  dt_obj_strip: 'Tear off the carbon',
+  dt_obj_strip: "Tear off the carbon: the recorder's paper at the front of the stand's desk",
   dt_j_test: "Dallan took me for his new technician. I pulled the cutoff on his bore test, twice: each time the drill stopped, the ground needle kicked three times, rested and kicked three more. Only when the bit was down. Vesk, on the wire, called it settling. I kept the carbon.",
   it_tstrip: "Carbon Copy of Test 14", itd_tstrip: 'From the bore test stand on Desert Island. Two traces: the drill stops, and after it the ground kicks three times, rests, and kicks three more. Twice.',
 

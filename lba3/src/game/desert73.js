@@ -14,18 +14,18 @@
 import * as THREE from 'three';
 import { ctex } from './kit.js';
 import './text/desert73.js';   // (its names, signs and people's lines)
+// (DESERT-1812 D0: Port Ludo's square, the pitch, Gleb's spot and Baldino's house are desert1812/kesh.js's)
+import { PORT_LUDO, PITCH73, GLEB73, BALDINO } from './desert1812/kesh.js';
+export { PORT_LUDO, PITCH73, GLEB73, BALDINO };
 
 export const D73 = (() => { try { return new URLSearchParams(globalThis.location?.search || '').get('desert73') !== 'old'; } catch { return true; } })();   // (approved 29.11: the default; ?desert73=old)
 
 // ------------------------------------------------------------------ Port Ludo (desert.js's local frame)
 // The original's village centre (its doors S35, S36, S38, S39 round it) is (−52.4, −12.9) in our frame, 15 m north of
 // Kesh's plaza. Its square is the flat ground between S39 (our kesh0) and S35 (our kesh4), west of the oasis basin.
-export const PORT_LUDO = { x: -56.5, z: -12.8 };
 // the bowls pitch on that square: along x, between kesh0's north wall (z ≈ −11.0) and kesh4's corner (−55.3, −14.55);
 // the two players at its ends (our layout: the original's pitch is not in the numbers)
-export const PITCH73 = { jack: { x: -56.5, z: -12.6 },
-  people: { anatole: { x: -59.4, z: -12.4, a: Math.PI / 2 - 0.1 }, carlo: { x: -53.6, z: -12.8, a: -Math.PI / 2 - 0.1 } } };
-export const GLEB73 = { x: -55.0, z: -9.9, a: -2.62 };   // (Gleb watching the bowls from the square's north-east corner, by kesh0)
+// (PITCH73; GLEB73, Gleb watching the bowls from the square's north-east corner, by kesh0)
 
 // S38, Baldino's tall house (the user's pick, 29.11: in Kesh's plaza's north-west corner; built in desert.js). The
 // original's body 19 is 6.3 m square and 7.9 m tall with a telescope on its roof, at (−47.8, −4.6) in our frame, on
@@ -34,7 +34,7 @@ export const GLEB73 = { x: -55.0, z: -9.9, a: -2.62 };   // (Gleb watching the b
 // up to 7.9 m. Its door faces the plaza and stays shut (ihomes.js EXCEPT 'kesh-baldino'): Baldino works on Zeelich.
 // To make room: the stall (and Brosk with it) 5 m east, Sani's look at the pump, Bashir's stop by the oasis 2.4 m
 // north, the oasis palm that stood on the track by its east wall left out (desert.js, castrounds.js, walkrounds.js).
-export const BALDINO = { x: -50.8, z: -5.55, w: 6.2, h: 6.3, ry: 0.03 };
+// (BALDINO)
 
 // the pier's sign: the old town's name, Kesh's under it
 export const pierSignTex = () => ctex('d73-pier', 256, 96, (x, W, H) => {

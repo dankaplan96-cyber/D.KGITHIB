@@ -40,6 +40,11 @@ export const SCHOOL_FOYER_AT = { x: 5660, z: 0 };
 export const SCHOOL_PRACTICE_AT = { x: 5720, z: 0 };
 
 import { DBRK } from './desertbreak.js';
+// (DESERT-1812 D0: the square, the fountain, the café, the bazaar and the arch are desert1812/kesh.js's; the cemetery,
+//  its steps and the path to the School desert1812/crater.js's; the names here as before)
+import { SQUARE, FOUNTAIN, CAFE, BAZAAR, ARCH } from './desert1812/kesh.js';
+import { CEMETERY, STEPS_AT, CEMETERY_PATH, D4, HALL, hallAt } from './desert1812/crater.js';
+export { SQUARE, FOUNTAIN, CAFE, BAZAAR, ARCH, CEMETERY };
 import * as THREE from 'three';
 import { tm, pm, ctex, cached, bbox, cyl, lathe, frame, rod } from './kit.js';
 import { smoothstep } from '../engine/math.js';
@@ -55,22 +60,19 @@ import { STAIR1812, stair1812 } from './stair1812.js';   // (STAIR-1812b: the ce
 // (keshlife.js BANK, x −74); the ferry's board (travel.js, (−76.6, 8.2)) on the street's other side. The café's counter
 // and its terrace, the bazaar's two stalls, the fountain between them. The old arch over the street just east of it,
 // where Kesh's plaza begins.
-export const SQUARE = { x0: -82.8, x1: -75.4, z0: -6.6, z1: 1.0, y: 5.0 };
-export const FOUNTAIN = { x: -78.6, z: -1.3, r: 1.3 };
-export const CAFE = { x0: -82.6, x1: -78.9, z0: -6.4, z1: -3.6 };   // the house; its counter along z1, open to the square
-export const BAZAAR = { x0: -78.5, x1: -75.5, z0: -6.4, z1: -4.0 };   // two stalls facing south
-export const ARCH = { x: -74.5, z0: 0.0, z1: 7.2 };
+// (SQUARE, FOUNTAIN, CAFE (the house; its counter along z1, open to the square), BAZAAR (two stalls facing south),
+//  ARCH: desert1812/kesh.js)
 // the old cemetery on the School valley's floor, where the way down from the north track comes in (the valley's floor
 // lies at 0.3–0.9 m; the plateau with the track at 4.5–5.3 m): a flight of worn steps down from the plateau's edge to its
 // west gate, the graves inside a low wall, a gate on its east side and a flagged path on along the rocks to the School's
 // face (desertold.js SCHOOL_DOOR (4.1, −0.2))
-export const CEMETERY = { x0: -9.4, x1: -3.0, z0: -19.9, z1: -12.9, y: 0.45 };   // (south of it the School's old signpost, (−7.2, −21.0))
-export const STEPS = { x0: -15.4, x1: -9.4, z: -16.4, w: 1.9, top: DP1FIX ? 4.95 : 4.85, n: 11 };
-const PATH = [[-3.0, -15.2], [-2.0, -11.0], [0.8, -8.0], [2.4, -5.0], [3.6, -2.6]];
+// (CEMETERY: desert1812/crater.js; south of it the School's old signpost, (−7.2, −21.0))
+export const STEPS = { ...STEPS_AT, top: DP1FIX ? 4.95 : 4.85 };
+const PATH = CEMETERY_PATH;
 // (DP1-BREAK: the path's bed, one height per node: the cemetery's floor, the valley floor, over the hump's foot, down to
 //  the School's sill (desert.js schoolSill, 0.3); held within BED_R m of the path, blended back to the ground over BED_R
 //  more)
-const PATH_BED = [0.45, 0.38, 0.5, 0.32, 0.3], BED_R = 0.9;
+const PATH_BED = D4 ? [0.45, 0.4, 0.42, 0.38, 0.3, 0.3] : [0.45, 0.38, 0.5, 0.32, 0.3], BED_R = 0.9;   // (DESERT-1812 D4: one per node of its route through the inner gate, the original's floor there)
 const CEMETERY_APRON = { x0: CEMETERY.x0 - 0.6, x1: CEMETERY.x1 + 0.6, z0: CEMETERY.z0 - 0.6, z1: CEMETERY.z1 + 0.6 };
 const LANDING = { x0: STEPS.x0 - 1.4, x1: STEPS.x0, z0: STEPS.z - STEPS.w / 2 - 0.6, z1: STEPS.z + STEPS.w / 2 + 0.6 };
 
@@ -257,7 +259,7 @@ export function buildPolish1(C) {
   // the café: a small plastered house in the square's north-west corner, open to the square over its counter (south);
   // a striped awning on two posts, one table with its stools on the terrace
   {
-    const K = CAFE, cx = (K.x0 + K.x1) / 2, cz = (K.z0 + K.z1) / 2, w = K.x1 - K.x0, d = K.z1 - K.z0, h = 3.1, g = y0;
+    const K = CAFE, cx = (K.x0 + K.x1) / 2, cz = (K.z0 + K.z1) / 2, w = K.x1 - K.x0, d = K.z1 - K.z0, h = 3.1, g = K.y ?? y0;   // (DESERT-1812 D2: on the beach, its own level)
     B.add(bbox(w, h, 0.3, 0.05, 2), M.plaster, cx, g + h / 2 - 0.2, K.z0 + 0.15);   // back wall
     for (const s of [-1, 1]) B.add(bbox(0.3, h, d, 0.05, 2), M.plaster, cx + s * (w / 2 - 0.15), g + h / 2 - 0.2, cz);
     B.add(bbox(w + 0.2, 0.25, d + 0.2, 0.04, 2), M.roof, cx, g + h - 0.1, cz);
@@ -312,7 +314,7 @@ export function buildPolish1(C) {
   // the bazaar: two stalls against the sand banked on the cool room, shaded, their goods on trestles: pump parts (since
   // the pump seized everyone wants spares), and pots
   {
-    const Z = BAZAAR, g = y0, n = 2, sw = (Z.x1 - Z.x0) / n, d = Z.z1 - Z.z0;
+    const Z = BAZAAR, g = Z.y ?? y0, n = 2, sw = (Z.x1 - Z.x0) / n, d = Z.z1 - Z.z0;
     B.add(bbox(Z.x1 - Z.x0, 2.2, 0.25, 0.04, 2), M.plaster, (Z.x0 + Z.x1) / 2, g + 1.0, Z.z0 + 0.12);   // the back wall
     for (let i = 0; i <= n; i++) B.add(cyl(0.07, 0.07, 2.45, 6), M.dark, Z.x0 + i * sw, g + 1.22, Z.z1 - 0.1);
     const jar = cached('dp1-jar', () => lathe([[0.01, 0], [0.1, 0.02], [0.13, 0.14], [0.08, 0.28], [0.09, 0.32]], 8, 0));
@@ -342,13 +344,18 @@ export function buildPolish1(C) {
       //  awnings: no jump lands behind it, as Brosk's stall), and the screen's and the back corner's own)
       const tz = Z.z1 - 0.6, crate = cached('dp4-stall-crate', () => bbox(0.38, 0.55, 0.5, 0.03, 1));
       B.add(crate, M.wood, Z.x0 + sw, g + 0.275, tz);                       // (between the two tables)
-      B.add(crate, M.wood, (CAFE.x1 + Z.x0) / 2 + 0.05, g + 0.275, tz);     // (between the café and the bazaar)
+      // (DESERT-1812 D2: the bazaar stands alone on the plaza, away from the café: its west end closed as its east, a
+      //  screen, not the gap to the café's wall)
+      const lone = !!Z.alone, wx = lone ? Z.x0 + 0.03 : (CAFE.x1 + Z.x0) / 2;
+      if (lone) B.add(bbox(0.06, 1.0, Z.z1 - 0.2 - (Z.z0 + 0.25), 0.01, 1), M.wood, Z.x0 + 0.03, g + 0.5, (Z.z1 - 0.2 + Z.z0 + 0.25) / 2);   // (the west end's screen)
+      else B.add(crate, M.wood, (CAFE.x1 + Z.x0) / 2 + 0.05, g + 0.275, tz);     // (between the café and the bazaar)
       B.add(bbox(0.06, 1.0, Z.z1 - 0.2 - (Z.z0 + 0.25), 0.01, 1), M.wood, Z.x1 - 0.03, g + 0.5, (Z.z1 - 0.2 + Z.z0 + 0.25) / 2);   // (the east end's screen)
-      B.add(bbox(0.36, 0.7, 0.3, 0.06, 1), M.cloth, (CAFE.x1 + Z.x0) / 2, g + 0.35, Z.z0 + 0.15);   // (sacks in the back corner)
-      const x0 = CAFE.x1 - 0.05, x1 = Z.x1 + 0.03;
+      B.add(bbox(0.36, 0.7, 0.3, 0.06, 1), M.cloth, lone ? Z.x0 + 0.3 : (CAFE.x1 + Z.x0) / 2, g + 0.35, Z.z0 + 0.15 + (lone ? 0.25 : 0));   // (sacks in the back corner)
+      const x0 = lone ? Z.x0 - 0.03 : CAFE.x1 - 0.05, x1 = Z.x1 + 0.03;
       solid({ type: 'box', x: (x0 + x1) / 2, z: tz, hw: (x1 - x0) / 2, hd: 0.42, top: g + 2.0, noStand: true, seeThrough: true, camSkip: true });
       solid({ type: 'box', x: Z.x1 - 0.03, z: (tz + Z.z0 + 0.25) / 2, hw: 0.06, hd: (tz - (Z.z0 + 0.25)) / 2, top: g + 2.0, noStand: true, seeThrough: true, camSkip: true });
-      solid({ type: 'box', x: (CAFE.x1 + Z.x0) / 2, z: Z.z0 + 0.12, hw: (Z.x0 - CAFE.x1) / 2 + 0.05, hd: 0.13, top: g + 2.1 });
+      if (lone) solid({ type: 'box', x: Z.x0 + 0.03, z: (tz + Z.z0 + 0.25) / 2, hw: 0.06, hd: (tz - (Z.z0 + 0.25)) / 2, top: g + 2.0, noStand: true, seeThrough: true, camSkip: true });
+      else solid({ type: 'box', x: wx, z: Z.z0 + 0.12, hw: (Z.x0 - CAFE.x1) / 2 + 0.05, hd: 0.13, top: g + 2.1 });
       solids.push({ x: (x0 + x1) / 2, z: (Z.z0 + tz + 0.42) / 2, hw: (x1 - x0) / 2, hd: (tz + 0.42 - Z.z0) / 2 });   // (an old save behind the trestles loads in the square: dp1SaneSpot)
     }
     solid({ type: 'box', x: (Z.x0 + Z.x1) / 2, z: Z.z0 + 0.12, hw: (Z.x1 - Z.x0) / 2, hd: 0.13, top: g + 2.1 });
@@ -395,7 +402,8 @@ export function buildPolish1(C) {
     }
     for (const x of [-7.9, -4.7]) { B.add(stoneG, M.grey, x, g - 0.05, -13.6, 0, Math.PI, 0); B.add(bbox(0.7, 0.12, 1.1, 0.03, 1), M.stone, x, g + 0.03, -14.35); if (DESFEET1712) col({ type: 'box', x, z: -14.35, hw: 0.35, hd: 0.55, top: g + 0.09, bottom: g - 0.1, tread: true }); solid({ type: 'box', x, z: -13.6, hw: 0.32, hd: 0.12, top: g + 0.85, noStand: true, seeThrough: true }); }
     // the two red-leaved trees by the west gate
-    for (const [tx, tz, s] of [[-10.6, gz - 2.2, 1.0], [-10.4, gz + 2.3, 0.85]]) {
+    // (DESERT-1812 D4: cut: the crater's red trees are the kit's dead trees on the original's four spots, desertd4.js)
+    for (const [tx, tz, s] of D4 ? [] : [[-10.6, gz - 2.2, 1.0], [-10.4, gz + 2.3, 0.85]]) {
       const ty = (DP1FIX ? Math.min(...[[0, 0], [0.22, 0], [-0.22, 0], [0, 0.22], [0, -0.22]].map(([dx, dz]) => H(tx + dx, tz + dz))) : H(tx, tz)) - 0.1;   // (DP1-BREAK: the trunk's lowest side on the slope, not its centre)
       B.add(cyl(0.12 * s, 0.2 * s, 2.6 * s, 7), M.bark, tx, ty + 1.3 * s, tz, 0.05, 0, -0.06);
       for (const [lx, ly, lz, r] of [[0, 3.0, 0, 1.0], [0.6, 2.7, 0.3, 0.75], [-0.5, 2.8, -0.3, 0.8], [0.1, 3.5, -0.2, 0.65]]) B.add(cached('dp1-crown', () => new THREE.IcosahedronGeometry(1, 0)), M.leaf, tx + lx * s, ty + ly * s, tz + lz * s, lx, ly, 0, r * s);
@@ -432,7 +440,7 @@ export function buildPolish1(C) {
       col({ type: 'box', x: (x0 + x1) / 2, z, hw: (x1 - x0) / 2, hd: 0.18, top: topY, noStand: true, seeThrough: true, block: DP1FIX });
     }
     // the School's board at the top of the steps, by the track
-    C.signAt('SCHOOL OF MAGIC', -14.6, S.z - 2.8, Math.PI / 2, '#6a4a2a');   // (2.4 m and more off the yacht's lines)
+    if (!D4) C.signAt('SCHOOL OF MAGIC', -14.6, S.z - 2.8, Math.PI / 2, '#6a4a2a');   // (2.4 m and more off the yacht's lines; DESERT-1812 D4: cut, the one board is at the mask)
   }
   // the flagged path on from the east gate along the rocks to the School's face: stones set in the sand (paving)
   {
@@ -444,8 +452,12 @@ export function buildPolish1(C) {
   }
   // the great hall in the pool is the pupils' dormitory (the owner, 12.12: the one face is the School's; the hall reads as
   // the dorms, not a second school): its painted name on the front wall, west of the shut door (desertold.js HALL)
-  { const hx = -67.8, fz = -61.7 - 7.02 / 2, sill = H(hx, fz - 1.2) + 0.05; spots.push([hx - 3.1, sill + 2.3, fz - 0.03, Math.PI, 2.4, 6]); }
+  // (DESERT-1812 D4: on the hall's door face at its new site, as before beside the door; the sill the hall's own)
+  if (D4) { const [bx, bz] = hallAt(-3.1, -HALL.d / 2 - 0.03), dg = R.dormSill ?? H(...hallAt(0, -HALL.d / 2 - 1.2)) + 0.05; spots.push([bx, dg + 2.3, bz, Math.PI + HALL.ry, 2.4, 6]); }
+  else { const hx = -67.8, fz = -61.7 - 7.02 / 2, sill = H(hx, fz - 1.2) + 0.05; spots.push([hx - 3.1, sill + 2.3, fz - 0.03, Math.PI, 2.4, 6]); }
   boards(group, spots);
-  const opens = [{ x: -77.0, z: 3.6 }, { x: -6.3, z: -16.2 }, { x: -2.0, z: -11.0 }, { x: STEPS.x0 - 1.0, z: STEPS.z }];
-  R.dp1 = { solids, opens, square: W(-78.6, 1.0), fountain: W(FOUNTAIN.x, FOUNTAIN.z), cafe: W((CAFE.x0 + CAFE.x1) / 2 + 0.3, CAFE.z1 + 0.9), bazaar: W((BAZAAR.x0 + BAZAAR.x1) / 2, BAZAAR.z1 + 1.0), arch: W(ARCH.x, (ARCH.z0 + ARCH.z1) / 2), cemetery: W(-6.3, -16.2), stepsTop: W(STEPS.x0 - 1.0, STEPS.z), stepsFoot: W(STEPS.x1 + 0.6, STEPS.z), westGate: W(CEMETERY.x0 + 0.8, STEPS.z), eastGate: W(CEMETERY.x1 + 0.9, -15.2), pathEnd: W(3.6, -2.6) };
+  // (DESERT-1812 D2: the square's open spot and its middle from the fountain, as they were from it: (−77.0, 3.6) and
+  //  (−78.6, 1.0) beside the old one)
+  const opens = [{ x: FOUNTAIN.x + 1.6, z: FOUNTAIN.z + 4.9 }, { x: -6.3, z: -16.2 }, D4 ? { x: -2.66, z: -12.6 } : { x: -2.0, z: -11.0 }, { x: STEPS.x0 - 1.0, z: STEPS.z }];   // (DESERT-1812 D4: before the inner gate's way, not on its pillar)
+  R.dp1 = { solids, opens, square: W(FOUNTAIN.x, FOUNTAIN.z + 2.3), fountain: W(FOUNTAIN.x, FOUNTAIN.z), cafe: W((CAFE.x0 + CAFE.x1) / 2 + 0.3, CAFE.z1 + 0.9), bazaar: W((BAZAAR.x0 + BAZAAR.x1) / 2, BAZAAR.z1 + 1.0), arch: W(ARCH.x, (ARCH.z0 + ARCH.z1) / 2), cemetery: W(-6.3, -16.2), stepsTop: W(STEPS.x0 - 1.0, STEPS.z), stepsFoot: W(STEPS.x1 + 0.6, STEPS.z), westGate: W(CEMETERY.x0 + 0.8, STEPS.z), eastGate: W(CEMETERY.x1 + 0.9, -15.2), pathEnd: W(...PATH[PATH.length - 1]) };
 }
