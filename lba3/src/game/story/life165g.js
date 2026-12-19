@@ -51,7 +51,7 @@ const W6 = {
   lair: { x: 5.0, z: 11.5, y: 2.0 }, drop: { x: 5.0, z: 14.4 }, young: [[3.2, 14.0], [7.2, 13.8]],
   bag: { x: 9.4, z: 0.85 }, stand: { x: 9.4, z: 1.75 },
 };
-const B6 = { hits: 6, scale: 2.3, see: 11, tell: [1.0, 0.85, 0.85], lock: 0.5, reel: 2.2, keep: [3.6, 6.6], line: 0.3, fan: 0.55, webT: 1.6, webK: 0.45, young: 2, hint: 30 };
+const B6 = { hits: 6, scale: 2.3, see: 11, tell: [1.3, 1.1, 1.1], lock: 0.5, reel: 2.2, keep: [3.6, 6.6], line: 0.3, fan: 0.55, webT: 1.6, webK: 0.45, young: 2, hint: 30 };
 // ================================================================ B7's numbers and places (S184's plan metres)
 // the monster room's floor (y 1.3); the mound's own ground (the alcove, the niche, the flights and the west steps out of
 // it); its crater in the low cavern (y 0); where it comes up in the room

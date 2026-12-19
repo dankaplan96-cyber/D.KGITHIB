@@ -1027,7 +1027,7 @@ calmed: the monster room was "a cacophony" of textures.
     - Monster room door, the sand-horn in its crater: 27 (23 in chapter 1).
     - Monster room fight: 26.
 - **Timings, as built.**
-  - B6: the line follows him and then holds for its last 0.5 s. The reel opening is 2.2 s.
+  - B6: the line follows him and then holds for its last 0.5 s (the tell 1.3 s, then 1.1 s from the second hit: time to turn sideways with tank controls). The reel opening is 2.2 s.
   - B7: the ring takes 1.3 s and the opening 3.0 s, or 2.6 s in phase 2.
   - Normal walks at 2.0 m/s and turns at 100°/s, and these timings are sized for that.
   - Backing out (1.78 m/s) clears the ring with the hole kept in view.

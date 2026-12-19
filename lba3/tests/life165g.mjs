@@ -176,7 +176,7 @@ if (SHOTS) { await ev(() => { LG.until('aim', 12); LG.play(0.3); }); await shot(
 r = await ev(() => { const e = game.story.l165g.E, h = game.hero; if (!LG.until('aim', 12)) return { r: 'no aim', st: LG.st() };
   LG.play(0.3); const a = Math.atan2(h.pos.x - e.pos.x, h.pos.z - e.pos.z), diff = Math.abs(((e.aim - a + 3 * Math.PI) % (2 * Math.PI)) - Math.PI);
   const lines = LG.st().E.lines; h.hp = h.maxHp; h.invuln = 0; const hp0 = h.hp;
-  for (let s = 0; s < 1.2 && e.state !== 'reel'; s += 1 / 30) LG.step(false);
+  for (let s = 0; s < 1.8 && e.state !== 'reel'; s += 1 / 30) LG.step(false);
   return { diff: +diff.toFixed(2), lines, lost: hp0 - h.hp, sk: h.speedK ?? null, st: e.state }; });
 check('its tell: the pale line runs from it to him, following him', r.lines === 1 && r.diff < 0.35, r);
 check('standing on the line once it holds: the strand costs a life point, and the web slows him', r.lost === 1 && r.sk === 0.45 && r.st === 'reel', r);
@@ -188,8 +188,8 @@ r = await ev(() => { const G = game, e = G.story.l165g.E, h = G.hero, I = G.inpu
   for (let k = 0; k < 2; k++) {
     LG.go(8.4, 20.5); if (!LG.until('aim', 14)) { out.push({ r: 'no aim' }); continue; }
     const a = Math.atan2(h.pos.x - e.pos.x, h.pos.z - e.pos.z), s = k ? 1 : -1, px = h.pos.x + Math.cos(a) * s * 3, pz = h.pos.z - Math.sin(a) * s * 3;
-    P.face(px, pz, 0.35); LG.keepHp(); const hp0 = h.hp;
-    const tell = 1.0 - 0.5; for (let t = 0; t < 1.2 && e.stateT < tell && e.state === 'aim'; t += 1 / 30) LG.step(false);
+    P.face(px, pz, 0.7); LG.keepHp(); const hp0 = h.hp;
+    const tell = 1.3 - 0.5; for (let t = 0; t < 1.2 && e.stateT < tell && e.state === 'aim'; t += 1 / 30) LG.step(false);
     I.keys.add('ArrowUp'); for (let t = 0; t < 1.0 && e.state !== 'reel'; t += 1 / 30) LG.step(false); I.keys.delete('ArrowUp'); LG.step(false);
     out.push({ lost: hp0 - h.hp, st: e.state });
   }
@@ -237,8 +237,8 @@ r = await ev(() => { const G = game, L = G.story.l165g, h = G.hero, I = G.input,
     if (!LG.until('aim', 14)) { log.push('no aim ' + e.state); continue; }
     fan = Math.max(fan, LG.st().E.lines);
     const a = Math.atan2(h.pos.x - e.pos.x, h.pos.z - e.pos.z), s = k % 2 ? 1 : -1;
-    P.face(h.pos.x + Math.cos(a) * s * 3, h.pos.z - Math.sin(a) * s * 3, 0.3);
-    for (let t = 0; t < 1.2 && e.state === 'aim' && e.stateT < 0.5; t += 1 / 30) { LG.step(true); fan = Math.max(fan, LG.st().E.lines); }
+    P.face(h.pos.x + Math.cos(a) * s * 3, h.pos.z - Math.sin(a) * s * 3, 0.5);
+    for (let t = 0; t < 1.6 && e.state === 'aim' && e.stateT < (e.hits >= 2 ? 1.1 : 1.3) - 0.5; t += 1 / 30) { LG.step(true); fan = Math.max(fan, LG.st().E.lines); }
     I.keys.add('ArrowUp'); for (let t = 0; t < 1.0 && e.state !== 'reel'; t += 1 / 30) LG.step(true); I.keys.delete('ArrowUp');
     if (e.state !== 'reel') { log.push('no reel'); continue; }
     const b = LG.ball(); log.push(b.hits);
