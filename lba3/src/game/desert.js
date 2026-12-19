@@ -79,7 +79,7 @@ import { VILLAGE, KESH_KEEP, STALL, HOUSES, COOL_KEEP, BOARD_KEEP, STREET, KESH_
 import { OASIS, PUMP, PUMP_JAM, PIPE_J, GEAR_S, GEAR_Y, PUMP_TANK, OASIS_KEEP, PUMP_KEEP, PIPE_OUT, OASIS_D1 as OD1, POOL_COL, POOL_BANK, POOL_PALMS, PUMP_PAD_Y, POOL_CUT, S36, OLD_POOL, OLD_PUMP, TORCH_GATE, poolSd, poolSdX, poolOut, poolRim } from './desert1812/oasis.js';
 import { buildOasisD1, poolGeometry, s36DoorSpots } from './desert1812/oasisd1.js';
 import { buildKeshD2 } from './desert1812/keshd2.js';   // (DESERT-1812 D2: Kesh's lamps, lattice and the wire, the kit's)   // (DESERT-1812 D1: the oasis on the south shore, the granite house S36; ?desert1812=old as before)
-import { POST, POST_PARTS, CAMP, CAMP_Y, CAMP_KEEP, EXTRA_SPOTS, DIG, DIG_KEEP, RUINS, RUINS_Y, RUINS_KEEP } from './desert1812/extras.js';
+import { POST, POST_PARTS, CAMP, CAMP_Y, CAMP_KEEP, EXTRA_SPOTS, DIG, DIG_KEEP, RUINS, RUINS_Y, RUINS_KEEP, D3, OLD_POST } from './desert1812/extras.js';   // (DESERT-1812 D3: the post on the free sand east of the rock, the camp trimmed; ?desert1812=old)
 import { GLIDER, GLIDER_Y, GLIDER_KEEP } from './desert1812/glider.js';
 import { TRACKS, YACHT, YACHT_ENDS } from './desert1812/paths.js';
 import { VALLEY, SCHOOL_YARD, DORM } from './desert1812/crater.js';
@@ -183,7 +183,9 @@ function origH(x, z) {
 const KEEP = [...(KESH_KEEP ? [[...KESH_KEEP, BASE]] : []), [...COOL_KEEP, COOL_Y ?? BASE], ...(OASIS_KEEP ? [[...OASIS_KEEP, BASE], [...PUMP_KEEP, BASE]] : []), [...DIG_KEEP, BASE], [...CAMP_KEEP, CAMP_Y],   // (DESERT-1812 D1: no keep for the oasis or the pump)
   [...RUINS_KEEP, RUINS_Y], [...GLIDER_KEEP, GLIDER_Y], [...BOARD_KEEP, BASE], [...PIER_KEEP, KD2 ? 2.6 : BASE]];
 const RELIEF_GAP = 6;
-const postDist = (x, z) => Math.max(POST.x0 - 8 - x, x - POST.x1 - 8, POST.z0 - 8 - z, z - POST.z1 - 8);
+// (D3: POST.margin: the compact post's pad holds its level 1 m past the fence, not 8: the rocks round it keep their ground)
+const PM = POST.margin ?? 8;
+const postDist = (x, z) => Math.max(POST.x0 - PM - x, x - POST.x1 - PM, POST.z0 - PM - z, z - POST.z1 - PM);
 function keepDist(x, z) {   // metres outside the nearest keep (negative inside)
   let d = postDist(x, z);
   for (const [kx, kz, r] of KEEP) d = Math.min(d, Math.hypot(x - kx, z - kz) - r);
@@ -395,9 +397,9 @@ function heightFn(x, z) {
   let flat = 0;
   if (!KD2) flat = Math.max(flat, smoothstep(VILLAGE.r + 8, VILLAGE.r, Math.hypot(x - VILLAGE.x, z - VILLAGE.z)));
   flat = Math.max(flat, smoothstep(5, 2, trackDist(x, z)));
-  flat = Math.max(flat, inPost(x, z, 6) ? 1 - smoothstep(0, 6, Math.max(POST.x0 - x, x - POST.x1, POST.z0 - z, z - POST.z1, 0)) : 0);
+  { const pb = POST.blend ?? 6; flat = Math.max(flat, inPost(x, z, pb) ? 1 - smoothstep(0, pb, Math.max(POST.x0 - x, x - POST.x1, POST.z0 - z, z - POST.z1, 0)) : 0); }
   flat = Math.max(flat, smoothstep(DIG.r + 8, DIG.r + 2, Math.hypot(x - DIG.x, z - DIG.z)));
-  flat = Math.max(flat, smoothstep(12, 6, Math.hypot(x - CAMP.x, z - CAMP.z)));
+  flat = Math.max(flat, smoothstep(CAMP.flat?.[0] ?? 12, CAMP.flat?.[1] ?? 6, Math.hypot(x - CAMP.x, z - CAMP.z)));
   flat = Math.max(flat, smoothstep(10, 5, Math.hypot(x - RUINS.x, z - RUINS.z)));
   flat = Math.max(flat, smoothstep(13, 7, Math.hypot(x - GLIDER.x, z - GLIDER.z)));
   flat = Math.max(flat, keshFlat(x, z));
@@ -1573,7 +1575,7 @@ export function* buildDesertSteps(scene, physics) {
 
   // ================================================================ Ilka's camp (POLISH-AUDIT #15: desertdress.js)
   dressCamp({ group, H, col, ox, oz, updaters }, CAMP);
-  R.reads.push({ id: 'survey', ...W(CAMP.x + 6.5, CAMP.z + 4.1), r: 1.4 });   // (Ilka's survey board on its easel: desertdress.js, read from its face)
+  { const e = CAMP.fit?.easel ?? [6.5, 3.0]; R.reads.push({ id: 'survey', ...W(CAMP.x + e[0], CAMP.z + e[1] + 1.1), r: 1.4 }); }   // (Ilka's survey board on its easel: desertdress.js, read from its face)
   yield;   // (TITLE-LOAD: a step of the build: the loading card paints between steps, regions.js buildAsync)
   R.camp = W(CAMP.x, CAMP.z);
 
@@ -1636,6 +1638,8 @@ export function* buildDesertSteps(scene, physics) {
       desk: W(cabins[0].x + cabins[0].w / 2 - 0.9, cabins[0].z + cabins[0].d / 2 + 0.8),
       patrol: POST_PARTS.patrol.map(([x, z]) => [ox + x, oz + z]),
       cover,
+      // (D3: chapter 10's bore fight on the compact post, story/network.js: the drones' ring and their way in, the doors)
+      ...(POST.net ? { net: { R: POST.net.R, drones: POST.net.drones.map(([x, z]) => W(x, z)), clone: W(...POST.net.clone), guard: W(...POST.net.guard) } } : {}),
     };
     // the test bore: a derrick over a capped well-head, pipes and a pressure tank (chapter 5's problem)
     const bx = POST_PARTS.bore.x, bz = POST_PARTS.bore.z;
@@ -1644,18 +1648,20 @@ export function* buildDesertSteps(scene, physics) {
     for (let k = 1; k < 5; k++) { const y = postY + k * 2.2, f = 1 - (k * 2.2) / h * 0.8; for (let i = 0; i < 4; i++) { const L = [[-b, -b], [b, -b], [b, b], [-b, b]]; const [ax, az] = L[i], [cx2, cz2] = L[(i + 1) % 4]; member(PB, [bx + ax * f, y, bz + az * f], [bx + cx2 * f, y, bz + cz2 * f], 0.08, pm('#d8a030', 0.5, { metalness: 0.4 })); } }
     PB.add(cyl(0.7, 0.9, 1.2, 16, 1), pm('#5a6066', 0.4, { metalness: 0.6 }), bx, postY + 0.6, bz);
     PB.add(cyl(0.35, 0.35, 0.5, 12, 0), pm('#c84a3a', 0.5, { metalness: 0.4 }), bx, postY + 1.45, bz);
-    PB.add(cyl(1.0, 1.0, 3.2, 18, 1), pm('#d8dde0', 0.4, { metalness: 0.5 }), bx + 5, postY + 1.6, bz + 2, 0, 0, Math.PI / 2);
-    PB.add(tube([[bx + 0.8, postY + 0.8, bz], [bx + 2.5, postY + 1.0, bz + 1], [bx + 3.4, postY + 1.6, bz + 2]], 0.12, 8, 1), iron, 0, 0, 0);
+    // (DESERT-1812 D3: the tank and the pipe to it from the bore, POST_PARTS.tank and .pipe: on the compact post along the west half of the office's front, the pipe over head height)
+    const [tdx, tdz] = POST_PARTS.tank;
+    PB.add(cyl(1.0, 1.0, 3.2, 18, 1), pm('#d8dde0', 0.4, { metalness: 0.5 }), bx + tdx, postY + 1.6, bz + tdz, 0, 0, Math.PI / 2);
+    PB.add(tube(POST_PARTS.pipe.map(([dx, dz, dy]) => [bx + dx, postY + dy, bz + dz]), 0.12, 8, 1), iron, 0, 0, 0);
     // (CAMPAIGN-8: the derrick's box stops at the relief wheel's plane, the two west legs on their own: the wheel on the
     //  well-head's west side is taken by hand from the west, story/netline.js; it stood 0.55 m inside the box)
     col({ type: 'box', x: bx + (b - 0.95) / 2, z: bz, hw: (b + 0.95) / 2, hd: b, top: postY + h, noStand: true, seeThrough: true });
     for (const s of [-1, 1]) col({ type: 'cyl', x: bx - b, z: bz + s * b, r: 0.2, top: postY + h, noStand: true, seeThrough: true });
-    col({ type: 'box', x: bx + 5, z: bz + 2, hw: 1.7, hd: 1.0, top: postY + 2.6, noStand: true });
-    cover.push({ x: ox + bx + 5, z: oz + bz + 2, r: 1.7 });
+    col({ type: 'box', x: bx + tdx, z: bz + tdz, hw: 1.7, hd: 1.0, top: postY + 2.6, noStand: true });
+    cover.push({ x: ox + bx + tdx, z: oz + bz + tdz, r: 1.7 });
     R.bore = { ...W(bx, bz), valve: W(bx - 1.9, bz + 0.2), y: postY };
     // CAMPAIGN-4: the bore's test stand outside the fence, south of the gate, and the drill string on the derrick
     // (teststand.js; story/digtest.js)
-    R.stand = buildTestStand({ group, col, W, H, updaters, postY, bore: { x: bx, z: bz } });
+    R.stand = buildTestStand({ group, col, W, H, updaters, postY, bore: { x: bx, z: bz }, post: POST });   // (DESERT-1812 D3: south of the gate, from POST)
     // the relief valve on the well-head: a big red wheel
     PB.add(new THREE.TorusGeometry(0.42, 0.06, 6, 20), pm('#c84a3a', 0.5, { metalness: 0.3 }), bx - 1.0, postY + 1.15, bz + 0.2, 0, Math.PI / 2, 0);
     PB.add(cyl(0.08, 0.08, 1.0, 8, 0), iron, bx - 0.6, postY + 1.15, bz + 0.2, 0, 0, Math.PI / 2);
@@ -2263,6 +2269,17 @@ export function* buildDesertSteps(scene, physics) {
         if (best) return best; }
       return null; };
     R.saneSpot = (at) => { const s = s5(at); if (s || at.loadFloor != null) return s; return R.oldSaveIn(at); }; }
+  // DESERT-1812 D3: a save standing on the post's old ground (its pad at 1.6 m, x 26…58, z −34…−8, 3 m round it): the
+  // post has gone east of the rock; he is put before its new gate, on the sand, facing it. A save from this build there
+  // (its floor the original's ground now, not the old pad's level) is left where it is.
+  if (D3) { const s6 = R.saneSpot, O = OLD_POST;
+    R.oldPostSpot = (at) => {
+      const lx = at.x - ox, lz = at.z - oz;
+      if (!(lx > O.x0 && lx < O.x1 && lz > O.z0 && lz < O.z1)) return null;
+      if (at.loadFloor != null && (Math.abs(at.loadFloor - O.y) > 0.06 || Math.abs(H(lx, lz) - O.y) < 0.15)) return null;
+      return { ...W(POST.x0 - 2.2, POST.gateZ - 0.4), a: Math.PI / 2 };
+    };
+    R.saneSpot = (at) => R.oldPostSpot(at) || s6(at); }
   plantShrubs();   // (TREES-1: every building registered now)
   placeRocks();   // (CLOUD_ORDERS 13: the rocks and the new scree, likewise)
   // (DOORS-1: Kesh's houses and the post's cabins say "Locked." where they lead nowhere; Tarra's door and the

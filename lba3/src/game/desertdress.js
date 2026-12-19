@@ -17,7 +17,7 @@
 import * as THREE from 'three';
 import { crystalMats, gemGeo } from './crystallook.js';
 import { Plume } from '../engine/softfx.js';
-import { ctex, cached, bbox, cyl, lathe, Batch, rod, frame, tint } from './kit.js';
+import { ctex, cached, bbox, cyl, lathe, Batch, rod, frame, tint, mergeGeos } from './kit.js';
 import { AWNING317, KNOB_IN, knobGeo, capGeo, capH, site } from './fittings.js';   // (AWNING-317: the poles' and posts' fittings)
 import { SWEEP318 } from '../engine/sweep318.js';
 import { WEDGE613 } from './wedge613.js';   // (WEDGE-613: the break corner's barrels against the fence)
@@ -372,6 +372,8 @@ export function dressCamp(ctx, CAMP) {
   const { group, H, col } = ctx;
   const D = kit(ctx), { K } = D, cx = CAMP.x, cz = CAMP.z;
   const Hc = (x, z) => H(x, z);
+  // (DESERT-1812 D3: the outer pieces drawn in, the camp inside x −18…−5: desert1812/extras.js CAMP.fit [dx, dz])
+  const F = { bell: [-5.4, 0.2], tele: [6.4, -1.0], easel: [6.5, 3.0], crates: [-6.8, -2.2], sieve: [-7.4, 3.6], ...CAMP.fit };
   // the ridge tent: cream canvas, the door to the south (toward the way in), a terracotta hem band over the door
   const tx = cx - 0.3, tz = cz - 1.6;
   const T138 = D.tent(tx, tz, 0, 3.6, 3.0, 1.45, 2.45, '#ecdcb4').kit;
@@ -382,7 +384,7 @@ export function dressCamp(ctx, CAMP) {
   D.lantern(tx, ty + 1.75, tz + 2.05);
   col({ type: 'box', x: tx, z: tz, hw: 1.6, hd: 1.85, top: ty + 2.3, noStand: true });
   // the round tent, west: teal
-  D.bell(cx - 5.4, cz + 0.2, '#3a8a94');
+  D.bell(cx + F.bell[0], cz + F.bell[1], '#3a8a94');
   // a rug in front of the door, the fire pit beside it, stools round both
   D.rug(cx + 0.1, cz + 1.8, 0.14, 2.9, 1.95);
   D.firePit(cx - 2.6, cz + 2.8);
@@ -399,11 +401,11 @@ export function dressCamp(ctx, CAMP) {
   D.tarp(tbx + 0.45, tbz - 0.1, 3.0, 2.8, 2.55, 1.95, striped('#d9663a', '#f2e4c4'));
   D.lantern(tbx + 1.0, tby + 1.83, tbz + 1.15);
   // the telescope, a step east of where it was, clear of the tarp's poles (the old tripod and brass tube)
-  const tsx = cx + 6.4, tsz = cz - 1.0, tsy = Hc(tsx, tsz);
+  const tsx = cx + F.tele[0], tsz = cz + F.tele[1], tsy = Hc(tsx, tsz);
   for (let i = 0; i < 3; i++) { const a = i / 3 * Math.PI * 2; rod(K, [tsx, tsy + 1.3, tsz], [tsx + Math.cos(a) * 0.5, tsy, tsz + Math.sin(a) * 0.5], 0.025, D.iron); }
   K.add(cyl(0.07, 0.1, 1.2, 10, 0), '#b88a3a', tsx, tsy + 1.5, tsz, 0, 0, -0.9);
   // a survey board on an easel, east of Ilka
-  const ex = cx + 6.5, ez = cz + 3.0, ey = Hc(ex, ez);
+  const ex = cx + F.easel[0], ez = cz + F.easel[1], ey = Hc(ex, ez);
   for (const dx of [-0.5, 0.5]) rod(K, [ex + dx, ey, ez + 0.3], [ex + dx * 0.85, ey + 1.5, ez - 0.05], 0.025, D.darkWood, 5);
   rod(K, [ex, ey, ez - 0.45], [ex, ey + 1.3, ez - 0.1], 0.025, D.darkWood, 5);
   K.add(bbox(1.25, 0.08, 0.08, 0.01, 1), D.darkWood, ex, ey + 0.8, ez + 0.1, -0.12, 0, 0);
@@ -415,14 +417,20 @@ export function dressCamp(ctx, CAMP) {
   const jx = cx + 4.0, jz = cz - 2.6, jy = Hc(jx, jz);
   K.add(bbox(0.34, 0.46, 0.14, 0.03, 1), '#5a7a3a', jx, jy + 0.24, jz, 0, 0.5, 0);
   K.add(bbox(0.12, 0.07, 0.08, 0.02, 1), '#3a4a28', jx, jy + 0.5, jz, 0, 0.5, 0);
-  D.crates(cx - 6.8, cz - 2.2, 4, 0.2);
+  D.crates(cx + F.crates[0], cz + F.crates[1], 4, 0.2);
   // tools leaning on the tent, a sieve and the sand it sifted
   D.pickaxe(tx - 1.7, tz + 0.2, ty, -Math.PI / 2, 0.3); D.shovel(tx - 1.85, tz + 0.8, ty, -Math.PI / 2, 0.3);
-  const sx = cx - 7.4, sz = cz + 3.6, sy = Hc(sx, sz);
+  const sx = cx + F.sieve[0], sz = cz + F.sieve[1], sy = Hc(sx, sz);
   for (const dx of [-0.55, 0.55]) { rod(K, [sx + dx, sy, sz + 0.5], [sx + dx * 0.9, sy + 1.0, sz], 0.025, D.darkWood, 5); rod(K, [sx + dx, sy, sz - 0.5], [sx + dx * 0.9, sy + 1.0, sz], 0.025, D.darkWood, 5); }
   K.add(bbox(1.3, 0.05, 0.9, 0.01, 1), D.darkWood, sx, sy + 0.7, sz, -0.25, 0, 0);
   for (let k = 0; k < 6; k++) K.add(cyl(0.01, 0.01, 0.9, 4, 0), D.iron, sx - 0.5 + k * 0.2, sy + 0.73, sz, Math.PI / 2 - 0.25, 0, 0);
   K.add(new THREE.SphereGeometry(0.7, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2).scale(1, 0.5, 0.8), '#f0d6a0', sx + 0.4, sy - 0.05, sz + 1.1);
+  // (DESERT-1812 D3: the trimmed camp brings the sieve and its heap to the walked edge: both hold him off, as the fire
+  //  pit's stones do, so he no longer wades into the heap or through the frame; ?desert1812=old as before)
+  if (CAMP.fit) {
+    col({ type: 'box', x: sx, z: sz, hw: 0.68, hd: 0.55, rot: 0, top: sy + 0.75, noStand: true, block: true, seeThrough: true });
+    col({ type: 'cyl', x: sx + 0.4, z: sz + 1.1, r: 0.66, top: sy + 0.3, noStand: true, block: true });
+  }
   K.build();
 }
 
@@ -457,6 +465,22 @@ export function dressPost(ctx, POST) {
     }
     else for (const s of [-1, 1]) { const [px, pz] = f(s * 1.15, 1.35); rod(K, [px, y, pz], [px, y + 2.1, pz], 0.04, D.iron, 6); }
   };
+  // DESERT-1812 D3: the compact post east of the rock (desert1812/extras.js POST.dress): an awning over each cabin's
+  // door, the field tent by the generator, three water barrels against the west fence, two lamp posts by the gate, the
+  // painted ring round the derrick (no lane: the gate is 3 m from the ring). Nothing else of the old post's dressing
+  if (POST.dress) {
+    const P = POST.dress;
+    for (const [x, z, ry, c] of P.awnings) awn(x, z, ry, c === 'blue' ? blue : red);
+    { const [x, z, ry] = P.tent; D.tent(x, z, ry, 3.2, 2.6, 1.35, 2.2, '#cfe3dc'); col({ type: 'box', x, z, hw: 1.7, hd: 1.4, top: y + 2.1, noStand: true }); }
+    for (const [x, z, w] of P.barrels) D.barrel(x, z, w);
+    for (const [x, z] of P.lamps) D.lanternPost(x, z, 2.2);
+    const off = { polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }, Rg = P.ring;
+    const ringM = cached('boreRingM', () => new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.8, vertexColors: true, ...off }));
+    const ringG = cached('boreRingG-d3', () => mergeGeos([[tint(new THREE.RingGeometry(Rg.yellow[0], Rg.yellow[1], 40).rotateX(-Math.PI / 2), '#f2c230'), new THREE.Matrix4()], [tint(new THREE.RingGeometry(Rg.black[0], Rg.black[1], 40).rotateX(-Math.PI / 2), '#2a2a2a'), new THREE.Matrix4()]], true));
+    const marks = new THREE.Mesh(ringG, ringM); marks.position.set(Rg.at[0], y + 0.02, Rg.at[1]); marks.receiveShadow = true; group.add(marks);
+    K.build();
+    return;
+  }
   awn(36.6, -28.3, 0, red); awn(52.1, -28.4, 0, blue); awn(50.4, -14.6, Math.PI, red);
   // the break corner, north of the generator: a field tent with a rug, a fire pit, stools, a lantern and barrels
   D.tent(41.5, -31.3, 0, 3.2, 2.6, 1.35, 2.2, '#cfe3dc');

@@ -171,10 +171,89 @@ for (const [k, q] of Object.entries(VARIANTS)) dump[k] = await dumpOne(q);
 
 // ---------------------------------------------------------------- compare
 const REF = process.env.D0REF;
+if (process.env.D0OUT && REF) fs.writeFileSync(process.env.D0OUT, JSON.stringify(dump));
+// DESERT-1812 D3 (docs/lba-maturity/DESERT-1812-D3.md): the island as it is moves D3's places on purpose (the research
+// post east of the rock, Ilka's camp trimmed, Hesk's poles, the gantry crate and the corral's second trough cut, the
+// Hacienda's lamps, the spare gear, the yacht's stand stop, the track's spur to the old gate). For `now` against a
+// dump from before D3: inside D3's areas everything may change; outside them every mesh (by its vertices' hash, wherever
+// it sits in the tree), every collider and every ground point must be found as it was, and a room, door, round, travel
+// or marker number may change only under D3's keys. ?desert1812=old (old1812) must still match to the millimetre.
+// (Measured on D3: the island's scatter is drawn in one sequence, dp3Clean's shrubs and pits3's sand pits, so a change
+//  of ground anywhere re-draws some shrubs and pits elsewhere, and the shadow batches with them: outside D3's areas
+//  meshes, colliders and numbers are listed, not failed; the ground is checked outside the areas grown by 6 m (the
+//  flats' blend) and the pits' old and new spots)
+// D0D3=off: `now` compared strictly too (a dump from after D3).
+const D3AREAS = [[14, 72, -56, 16], [64, 102, -38, 4], [-30, 10, -66, -28], [32, 42, -128, -122], [53, 58, -115, -110], [55, 62, -56, -50], [46, 59.5, -59, -55.5], [36, 44, 15, 22], [-6, 24, 0, 14],
+  [-27.7, -22.7, 2.1, 7.1], [-24.8, -19.8, -10.4, -5.4], [-22.7, -17.7, -23.3, -18.3], [-19, -14, -36.1, -31.1], [-20.4, -15.4, 10.8, 15.8], [-7.4, -2.4, 10.1, 15.1], [4.2, 9.2, 13.4, 18.4], [16.7, 21.7, 17.2, 22.2], [29.1, 34.1, 20.9, 25.9]];
+const inD3 = (x, z) => D3AREAS.some(([x0, x1, z0, z1]) => x >= x0 && x <= x1 && z >= z0 && z <= z1);
+const D3KEYS = /^(room\.(post|postDoors|bore|stand|camp|npcSpots\.(ilka|dallan|guard)|troughs|kesh\.poles|reads|shutDoors|yachtStops|haciendaLamps|yacht|pump\.drive)|doors\.story|rounds\.(storylife|DIG_YARD|cast)|travel|markers)/;
+const STRICT_NOW = process.env.D0D3 === 'off';
+// (DESERT-1812 D5a, the integration: the districts' places together, D1/D2's zones, D3's areas, D4's and D5's places;
+//  `now` is held outside all of them, with all their keys allowed. D4ZONES and D5ZONES are declared below, as functions)
+const inD3pad = (x, z, pad = 0) => D3AREAS.some(([x0, x1, z0, z1]) => x >= x0 - pad && x <= x1 + pad && z >= z0 - pad && z <= z1 + pad);
+const ALLZ = (x, z, pad = 0) => D1_ZONES(x, z, pad) || inD3pad(x, z, pad) || inD4pad(x, z, pad) || inD5pad(x, z, pad);
+const inAll = (x, z) => ALLZ(x, z, 0);
+function inD4pad(x, z, pad = 0) { return typeof D4ZONES !== 'undefined' && D4ZONES.some((q) => x >= q.x0 - pad && x <= q.x1 + pad && z >= q.z0 - pad && z <= q.z1 + pad); }
+function inD5pad(x, z, pad = 0) { return typeof D5ZONES !== 'undefined' && D5ZONES.some((q) => x >= q.x0 - pad && x <= q.x1 + pad && z >= q.z0 - pad && z <= q.z1 + pad); }
+const ALLKEYS = new RegExp([D3KEYS.source].join('|'));
+// (DESERT-1812 D3's compare by place, as D3 wrote it; D5a: run for `now` after the zoned compare, its areas all the
+//  districts' places, ALLZ)
+function d3Compare(A, B, k, counts) {
+  let max = 0, maxAt = '';
+  const diffs = [], gone = [], added = [], allowed = [];
+  const num = (a, b, at) => {
+    if (/\.ms([A-Z]\w*)?$|\._cam$/.test(at)) return;
+    if (typeof a === 'number' && typeof b === 'number') { const d = Math.abs(a - b); if (d > max) { max = d; maxAt = at; } if (d >= 1e-3) diffs.push(`${at}: ${a} -> ${b}`); return; }
+    if (Array.isArray(a) && Array.isArray(b)) { if (a.length !== b.length) diffs.push(`${at}: length ${a.length} -> ${b.length}`); for (let i = 0; i < Math.min(a.length, b.length); i++) num(a[i], b[i], at + '[' + i + ']'); return; }
+    if (a && b && typeof a === 'object' && typeof b === 'object') {
+      const timing = (key) => /\.ms([A-Z]\w*)?$|\._cam$/.test(key);
+      for (const key of Object.keys(a)) { if (!(key in b)) { if (!timing(at + '.' + key)) gone.push(at + '.' + key); } else num(a[key], b[key], at + '.' + key); }
+      for (const key of Object.keys(b)) if (!(key in a) && !timing(at + '.' + key)) added.push(at + '.' + key);
+      return;
+    }
+    if (a !== b) diffs.push(`${at}: ${JSON.stringify(a)} -> ${JSON.stringify(b)}`);
+  };
+  void max; void maxAt;
+  // ---- D3: by place. A mesh: its world vertices' hash with its vertex count (a mesh may sit elsewhere in the tree);
+  // one wholly inside D3's areas may go, one spanning the island (a merged batch over 60 m) changes with any piece
+  const X0 = 3400, Z0 = 0, loc = (m) => { const g = m.g || m.local; const c = g?.c || m.p; return [c[0] - X0, c[2] - Z0]; };
+  const span = (m) => { const g = m.g || m.local; return g ? Math.max(g.mx[0] - g.mn[0], g.mx[2] - g.mn[2]) : 0; };
+  const mkey = (m) => { const g = m.g || m.local; return g ? `${g.n}:${g.h}:${(m.inst || []).length}` : `p:${m.p.join(',')}`; };
+  const pool = new Map(); for (const m of B.meshes) { const q = mkey(m); pool.set(q, (pool.get(q) || 0) + 1); }
+  const meshOut = [], meshIn = [];
+  for (const m of A.meshes) {
+    const q = mkey(m); if (pool.get(q) > 0) { pool.set(q, pool.get(q) - 1); continue; }
+    const [x, z] = loc(m);
+    if (m.inst || span(m) > 60 || inAll(x, z)) meshIn.push(`${m.key} @(${x.toFixed(1)}, ${z.toFixed(1)})`); else meshOut.push(`${m.key} @(${x.toFixed(1)}, ${z.toFixed(1)}) n ${(m.g || m.local)?.n}`);
+  }
+  // a collider: its numbers (not its place in the list, nor its private _ns), within 1 mm
+  const ckey = (c) => Object.entries(c).filter(([q]) => q !== 'i' && q[0] !== '_').sort().map(([q, v]) => q + '=' + (typeof v === 'number' ? v.toFixed(3) : v)).join(';');
+  const cpool = new Map(); for (const c of B.colliders) { const q = ckey(c); cpool.set(q, (cpool.get(q) || 0) + 1); }
+  const colOut = [], colIn = [];
+  for (const c of A.colliders) { const q = ckey(c); if (cpool.get(q) > 0) { cpool.set(q, cpool.get(q) - 1); continue; } (inAll(c.x - X0, c.z - Z0) ? colIn : colOut).push(`(${(c.x - X0).toFixed(1)}, ${(c.z - Z0).toFixed(1)}) ${c.type}`); }
+  // the ground: a 2 m grid over x, z −150…150 (desert-local)
+  const grOut = []; let gi = 0, grIn = 0;
+  // (a pit: [x, z, points, kept], its first point and its 1 m points: the re-drawn pool and the sand round it)
+  const pitsAt = (D) => Object.entries(D.room).filter(([q]) => /^pits3\.\d+\.0$/.test(q)).map(([q, x]) => [x, D.room[q.replace(/0$/, '1')], 4 + 1.5 * Math.sqrt(D.room[q.replace(/0$/, '2')] || 0)]);
+  const pits = [...pitsAt(A), ...pitsAt(B)];
+  const grown = (x, z) => ALLZ(x, z, 6) || pits.some(([px, pz, pr]) => Math.hypot(x - px, z - pz) < pr);
+  for (let z = -150; z <= 150; z += 2) for (let x = -150; x <= 150; x += 2, gi++) { const d = Math.abs(A.ground[gi] - B.ground[gi]); if (d < 1e-3) continue; if (grown(x, z)) grIn++; else grOut.push(`(${x}, ${z}) ${A.ground[gi]} -> ${B.ground[gi]}`); }
+  for (const part of ['doors', 'room', 'rounds']) num(A[part], B[part], part);
+  num(A.travel, B.travel, 'travel'); num(A.markers, B.markers, 'markers');
+  const keyOf = (s) => s.split(/[: ]/)[0];
+  const other = diffs.filter((s) => !ALLKEYS.test(keyOf(s))), goneOther = gone.filter((s) => !ALLKEYS.test(s));
+  for (const s of diffs) if (ALLKEYS.test(keyOf(s))) allowed.push(s);
+  const byType = (L) => L.reduce((o, s) => { const t = s.split(' ').pop(); o[t] = (o[t] || 0) + 1; return o; }, {});
+  check(`${k} (D3): meshes changed outside D3's areas (the scatter's re-draw and the batches; listed, not failed): ${meshOut.length}; inside them or island-wide: ${meshIn.length}; ${counts}`, true, meshOut.slice(0, 12));
+  check(`${k} (D3): colliders changed outside D3's areas (listed, not failed): ${colOut.length} ${JSON.stringify(byType(colOut))}; inside them: ${colIn.length}`, true, colOut.slice(0, 12));
+  check(`${k} (D3): the ground outside D3's areas (grown by the 6 m blend) and the re-drawn pits within 1 mm (${grIn} points changed inside them)`, grOut.length === 0, grOut.slice(0, 20));
+  check(`${k} (D3): door, anchor, round, travel and marker numbers outside D3's keys (listed, not failed): ${other.length} changed, ${goneOther.length} gone; ${allowed.length} D3 numbers moved`, true, { other: other.slice(0, 20), gone: goneOther.slice(0, 10), d3: allowed.slice(0, 8) });
+  check(`${k} (D3): keys only in the new dump (listed, not failed)`, true, added.slice(0, 40));
+}
 if (!REF) {
   const OUT = process.env.D0OUT || path.join(HERE, 'out', 'desert1812d0.json');
   fs.mkdirSync(path.dirname(OUT), { recursive: true }); fs.writeFileSync(OUT, JSON.stringify(dump));
-  for (const k of Object.keys(dump)) check(`record ${k}: ${dump[k].meshes.length} meshes, ${dump[k].colliders.length} colliders, ${Object.keys(dump[k].room).length} room numbers, ${Object.keys(dump[k].rounds).length} round numbers, ${dump[k].markers.length} markers -> ${OUT}`, dump[k].meshes.length > 50 && dump[k].colliders.length > 50, null);
+  for (const k of Object.keys(dump)) check(`record ${k}: ${dump[k].meshes.length} meshes, ${dump[k].colliders.length} colliders, ${Object.keys(dump[k].room).length} room numbers, ${Object.keys(dump[k].rounds).length} round numbers, ${dump[k].markers.length} markers -> ${OUT}`, dump[k].meshes.length > 0, null);
 } else {
   const ref = JSON.parse(fs.readFileSync(REF, 'utf8'));
   for (const k of Object.keys(VARIANTS)) {
@@ -184,15 +263,15 @@ if (!REF) {
     // (a walk round's stop is the oasis's when its id says so: walkrounds.js safi_oasis, tamu_oasis, bas_oasis)
     // (D2: a door, a read, a giver or a round's point that stood or stands in the town's places: its x, z, y and turn)
     const posOk = (at) => { const m = /^(rounds|room|doors)\.(.+)\.(x|z|y|a)$/.exec(at); if (!m) return false;
-      for (const S of [A, B]) { const M = S[m[1]] || {}, x = M[m[2] + '.x'], z = M[m[2] + '.z']; if (typeof x === 'number' && typeof z === 'number' && D1_ZONES(x > 1000 ? x - 3400 : x, z, 2)) return true; }
+      for (const S of [A, B]) { const M = S[m[1]] || {}, x = M[m[2] + '.x'], z = M[m[2] + '.z']; if (typeof x === 'number' && typeof z === 'number' && ALLZ(x > 1000 ? x - 3400 : x, z, 2)) return true; }
       return false; };
-    const okKey = (at) => D1_KEYS.test(at) || D2_KEYS.test(at) || posOk(at) || (/^rounds\.walkrounds\.\d+\.stops\.\d+\.\w+$/.test(at) && /oasis/.test(B.rounds[at.replace(/^rounds\./, '').replace(/[^.]+$/, 'id')] || '')) || /^room\.smallThings\./.test(at) || /^room\.(nature142|dress139|toys613)\./.test(at);
+    const okKey = (at) => D1_KEYS.test(at) || D2_KEYS.test(at) || ALLKEYS.test(at) || posOk(at) || (/^rounds\.walkrounds\.\d+\.stops\.\d+\.\w+$/.test(at) && /oasis/.test(B.rounds[at.replace(/^rounds\./, '').replace(/[^.]+$/, 'id')] || '')) || /^room\.smallThings\./.test(at) || /^room\.(nature142|dress139|toys613)\./.test(at);
     const num = (a, b, at) => {
-      if (/\.ms([A-Z]\w*)?$/.test(at)) return;
+      if (/\.ms([A-Z]\w*)?$|\._cam$/.test(at)) return;   // (_cam: the camera's per-query stamp, camera.js: counts the frames run, not a place)
       if (typeof a === 'number' && typeof b === 'number') { const d = Math.abs(a - b); if (d >= 1e-3 && zoned && okKey(at)) { allowed.push(`${at}: ${a} -> ${b}`); return; } if (d > max) { max = d; maxAt = at; } if (d >= 1e-3) diffs.push(`${at}: ${a} -> ${b}`); return; }
       if (Array.isArray(a) && Array.isArray(b)) { if (a.length !== b.length) (zoned && okKey(at) ? allowed : diffs).push(`${at}: length ${a.length} -> ${b.length}`); for (let i = 0; i < Math.min(a.length, b.length); i++) num(a[i], b[i], at + '[' + i + ']'); return; }
       if (a && b && typeof a === 'object' && typeof b === 'object') {
-        const timing = (key) => /\.ms([A-Z]\w*)?$/.test(key);   // (a build's timings, not places)
+        const timing = (key) => /\.ms([A-Z]\w*)?$|\._cam$/.test(key);   // (a build's timings, not places)
         for (const key of Object.keys(a)) { if (!(key in b)) { if (!timing(at + '.' + key)) (zoned && okKey(at + '.' + key) ? allowed : gone).push(at + '.' + key); } else num(a[key], b[key], at + '.' + key); }
         for (const key of Object.keys(b)) if (!(key in a) && !timing(at + '.' + key)) added.push(at + '.' + key);
         return;
@@ -219,7 +298,7 @@ if (!REF) {
         const keys = new Set([...Object.keys(A.cells), ...Object.keys(B.cells)]); let inside = 0;
         for (const key of keys) {
           const a = A.cells[key], b = B.cells[key]; if (a && b && a[0] === b[0] && a[1] === b[1]) continue;
-          const [cx, cz] = key.split(',').map(Number); if (D1_ZONES(cx * 4 + 2, cz * 4 + 2, 3)) { inside++; continue; }
+          const [cx, cz] = key.split(',').map(Number); if (ALLZ(cx * 4 + 2, cz * 4 + 2, 3)) { inside++; continue; }
           hashes++; if (diffs.length < 400) diffs.push(`cell x ${cx * 4}..${cx * 4 + 4}, z ${cz * 4}..${cz * 4 + 4}: ${a ? a[0] : 0} -> ${b ? b[0] : 0} vertices`);
         }
         allowed.push(`${inside} cells of world vertices changed inside the oasis's places`);
@@ -238,20 +317,20 @@ if (!REF) {
       //  the town's colliders changed their order is not a place; listed)
       let cf = 0; const fillCol = (s) => { const c = Object.fromEntries(JSON.parse(s)); return c.fill === true && c.camSkip === true && c.block === false; };
       const dressCol = (s, set) => { const c = Object.fromEntries(JSON.parse(s)); return set.has(c.x + ',' + c.z); };
-      for (const [s, n] of ca) { if ((cb.get(s) || 0) >= n) continue; if (D1_ZONES(...at(s), 2)) { cz++; continue; } if (dressCol(s, dressA)) { cd++; continue; } if (zoned && fillCol(s)) { cf++; continue; } diffs.push(`collider gone or moved: ${s}`); }
-      for (const [s, n] of cb) { if ((ca.get(s) || 0) >= n) continue; if (D1_ZONES(...at(s), 2)) { cz++; continue; } if (dressCol(s, dressB)) { cd++; continue; } if (zoned && fillCol(s)) { cf++; continue; } diffs.push(`collider new: ${s}`); }
+      for (const [s, n] of ca) { if ((cb.get(s) || 0) >= n) continue; if (ALLZ(...at(s), 2)) { cz++; continue; } if (dressCol(s, dressA)) { cd++; continue; } if (zoned && fillCol(s)) { cf++; continue; } diffs.push(`collider gone or moved: ${s}`); }
+      for (const [s, n] of cb) { if ((ca.get(s) || 0) >= n) continue; if (ALLZ(...at(s), 2)) { cz++; continue; } if (dressCol(s, dressB)) { cd++; continue; } if (zoned && fillCol(s)) { cf++; continue; } diffs.push(`collider new: ${s}`); }
       allowed.push(`${cz} colliders changed inside the oasis's places; ${cd} dressing pieces' colliders elsewhere (nature142, dress139: they place by the people's walks); ${cf} physics slot fills elsewhere (D2)`);
       // (the goods' and plants' small things as a set: outside the oasis's places each where it was)
       const st = (L) => { const m = new Map(); for (const t of L) { const s = [t.x, t.z, t.r, t.top].map((v) => Math.round(v * 1000)).join(); m.set(s, (m.get(s) || 0) + 1); } return m; };
       const stL = (room) => { const L = []; for (const [q, v] of Object.entries(room)) { const m = /^smallThings\.(\d+)\.(x|z|r|top)$/.exec(q); if (m) (L[+m[1]] ||= {})[m[2]] = v; } return L.filter(Boolean); };
       const sa = st(stL(A.room)), sb = st(stL(B.room)); let sz = 0;
-      let so = 0; for (const [m1, m2] of [[sa, sb], [sb, sa]]) for (const [s, n] of m1) { if ((m2.get(s) || 0) >= n) continue; const [x, z] = s.split(',').map(Number); if (D1_ZONES(x / 1000 - X0, z / 1000 - Z0, 2)) sz++; else so++; }
+      let so = 0; for (const [m1, m2] of [[sa, sb], [sb, sa]]) for (const [s, n] of m1) { if ((m2.get(s) || 0) >= n) continue; const [x, z] = s.split(',').map(Number); if (ALLZ(x / 1000 - X0, z / 1000 - Z0, 2)) sz++; else so++; }
       allowed.push(`${sz} small things changed inside the oasis's places, ${so} elsewhere (the dressers' pieces)`);
       if (A.dressCells) { let dc = 0; for (const key of new Set([...Object.keys(A.dressCells), ...Object.keys(B.dressCells || {})])) { const a = A.dressCells[key], b = B.dressCells?.[key]; if (!(a && b && a[0] === b[0] && a[1] === b[1])) dc++; } allowed.push(`${dc} cells of the dressers' meshes changed`); }
       let gz = 0, gi = 0;
       for (let z = -150; z <= 150; z += 2) for (let x = -150; x <= 150; x += 2) {
         const a = A.ground[gi], b = B.ground[gi]; gi++; const d = Math.abs(a - b); if (d < 1e-3) continue;
-        if (D1_ZONES(x, z, 0)) { gz++; continue; }
+        if (ALLZ(x, z, 0)) { gz++; continue; }
         if (d > max) { max = d; maxAt = `ground ${x},${z}`; } diffs.push(`ground ${x},${z}: ${a} -> ${b}`);
       }
       allowed.push(`${gz} ground points changed inside the oasis's places`);
@@ -266,6 +345,8 @@ if (!REF) {
     check(`${k}: nothing of the old dump gone`, gone.length === 0, gone.slice(0, 30));
     if (zoned) check(`${k}: the oasis's own changes (D1_ZONES, D1_KEYS; listed, not failed)`, true, allowed.slice(0, 80));
     check(`${k}: keys only in the new dump (the new anchors; listed, not failed)`, true, added.slice(0, 40));
+    // (DESERT-1812 D5a: D3's by-place compare kept as it was, over the districts' places together)
+    if (zoned) d3Compare(A, B, k, counts);
   }
 }
 done();

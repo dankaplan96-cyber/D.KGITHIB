@@ -4,16 +4,16 @@
 // meshes of its outline, and an old save standing where the oasis's things stand now (R.saneSpot). desert.js builds it,
 // before the island's batch is merged; the plan's numbers are desert1812/oasis.js's. `?desert1812=old`: none of it.
 import * as THREE from 'three';
-import { makeKit, kitMaterial } from '../kitpack.js';
+import { kitMaterial } from '../kitpack.js';
 import { roomOcc, occCollider } from '../roomocc.js';
 import { quiet613 } from '../doors613.js';
 import { KESH_D2 } from './kesh.js';
 import { OASIS_D1, OASIS, POOL, poolSdX, poolOut, poolRim, TORCH_GATE, S36, PUMP, PUMP_TANK, PIPE_J, OLD_POOL } from './oasis.js';
 
 // the kit (assets/poly/desert1812kit.json, DESERT-1812-KIT.md), fetched with the desert (props613.js kitsFor613)
-export const KEY1812K = '1812k';
-export const DESERT1812KIT_URL = 'assets/poly/desert1812kit.json';
-export const DESERT1812KIT = makeKit(DESERT1812KIT_URL, 'desert1812kit');
+// (DESERT-1812 D5a: one wiring of the kit, desert1812plan.js's, as the cloud asked; these names stay for D1/D2's readers)
+export { KEY1812K, DESERT1812K_URL as DESERT1812KIT_URL, DESERT1812K_KIT as DESERT1812KIT } from '../desert1812plan.js';
+import { DESERT1812K_KIT as DESERT1812KIT } from '../desert1812plan.js';
 
 // the pool's surface (off 0: the full water) or its mud (off 0.7) as a mesh in the x-z plane round the pool's middle:
 // a 0.4 m grid inside the outline grown by off, its edge vertices put on the outline. The water's uv carries how near

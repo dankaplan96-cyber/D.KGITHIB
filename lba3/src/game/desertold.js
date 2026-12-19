@@ -47,8 +47,10 @@ import { BUSY1812, B18 } from './busy1812.js';   // (BUSY-1812: the grey tower's
 // (DESERT-1812 D0: the places are their districts' files now, desert1812/*.js; the names here as before)
 import { SCHOOL_SITE, SCHOOL_DOOR, SCHOOL_DOORWAY, HALL, BUNKHOUSE, COURT, COURT_YARD } from './desert1812/crater.js';
 import { MASK_SITE, POOL, RILL, FORECOURT, PLAZA, HARBOUR_FIGURES } from './desert1812/harbour.js';
-import { CORRAL } from './desert1812/extras.js';
+import { CORRAL, CAMP_GEAR, D3 } from './desert1812/extras.js';
 import { OASIS_D1 } from './desert1812/oasis.js';   // (DESERT-1812 D1: the grove where the oasis is again)
+import { DESERT1812K_KIT } from './desert1812plan.js';
+import { kitMaterial } from './kitpack.js';   // (DESERT-1812 D3: the spare gear in the camp, the corral's second trough cut, the Hacienda's lamps)
 import { PARK_PILLARS, PARK_WALLS } from './desert1812/park.js';
 export { SCHOOL_SITE, SCHOOL_DOOR, COURT };
 
@@ -604,7 +606,7 @@ export function buildOldPlaces(C) {
   //  one side)
   // (WORLD-167t: the yacht has berthed at (−24, 11) since; its gear stood stranded in the open, the sail across a ridge.
   //  Now stacked at its camp stop (Hesk's deliveries to Ilka's camp), the sail gone with the yacht; ?world167=old as here)
-  if (W167T) { const G = GEAR167; for (const [x, z] of G.barrels) barrel(x, z); for (const [x, z, ry, s] of G.crates) crate(x, z, ry, s); sack(...G.sack); }
+  if (W167T) { const G = CAMP_GEAR || GEAR167; for (const [x, z] of G.barrels) barrel(x, z); for (const [x, z, ry, s] of G.crates) crate(x, z, ry, s); sack(...G.sack); }
   else {
   for (const [x, z] of [[-14.0, 4.5], [-13.4, 5.1]]) barrel(x, z);
   crate(-15.7, 4.3, 0.2); crate(-15.0, 5.1, 0.2, 0.7); sack(-15.6, 5.9, 0.9);
@@ -615,7 +617,7 @@ export function buildOldPlaces(C) {
   //  five, two of them in its water now, are not planted; each still counts, so every palm after it keeps its kind)
   for (const [x, z, s, ry] of [[-70.5, 38.5, 1.0, 0.4], [-66.2, 42.8, 1.1, 2.2], [-73.4, 44.6, 0.9, 1.1], [-68.0, 48.2, 1.0, 3.5], [-62.8, 38.0, 0.95, 5.0]]) C.palm(x, z, s, ry, OASIS_D1);
   // the corral: barrels and sacks by the troughs
-  barrel(50.8, -56.6); barrel(51.6, -57.0); sack(47.2, -57.4, 0.3); sack(48.0, -58.1, 1.5); crate(57.4, -58.2, 0.4); crate(58.3, -58.2, 0.4, 0.7);
+  if (!D3) { barrel(50.8, -56.6); barrel(51.6, -57.0); sack(47.2, -57.4, 0.3); sack(48.0, -58.1, 1.5); crate(57.4, -58.2, 0.4); crate(58.3, -58.2, 0.4, 0.7); }   // (DESERT-1812 D3: on the park's main axis inside its gate, where the original has none: cut)
   // Kesh's south houses: jars at their corners (clear of their doors, the containers and the people's places)
   for (const [x, z, c] of [[-33.0, 12.4, '#d8a050'], [-32.4, 13.2, '#c86a3a'], [-39.4, 18.2, '#a85030'], [-46.6, 19.4, '#d8a050'], [-47.6, 19.15, '#c86a3a']]) jar(x, z, c, 0.9);   // (PLACE-3: the last one out of the house's back wall: 41 cm in it)
 
@@ -657,7 +659,16 @@ export function buildOldPlaces(C) {
     crate(56.4, -115.6, 0.3); crate(56.5, -114.7, 0.3, 0.7);
     for (const [x, z, c] of [[44.6, -121.4, '#c86a3a'], [45.4, -121.5, '#d8a050'], [48.8, -115.9, '#a85030'], [49.6, -116.0, '#c86a3a']]) jar(x, z, c, 0.9);
     { const [x, z] = [Hg.x + 1.8, Hg.z + Hg.d / 2 + 0.2], g = guest.gy; for (const t of [-0.22, 0.22]) B.add(bbox(1.0, 0.12, 0.06, 0, 0.6), M.plank, x, g + 2.0 + t, z, 0, 0, t * 0.7); }
-    for (const [x, z, ry] of [[36.5, -125.0, 0], [55.2, -112.6, 0]]) hornedPillar(x, z, ry, 4.25);
+    // (DESERT-1812 D3: the original's two double street lamps (body 32) on their spots, the D-1812 kit's streetLampDouble,
+    //  where the two horned pillars stood: its glass lit by the hour, lightlamps.js. Without the kit, the pillars)
+    const SL = D3 ? DESERT1812K_KIT.data()?.pieces?.streetLampDouble : null;
+    if (SL) for (const [x, z] of [[36.52, -124.97], [55.2, -112.59]]) {
+      const g = H(x, z);
+      for (const kind of Object.keys(SL.slots)) B.add(DESERT1812K_KIT.geometry('streetLampDouble', kind), kitMaterial(kind), x, g, z);
+      for (const k of SL.colliders) col({ type: 'box', x: x + k.x, z: z + k.z, hw: k.w / 2, hd: k.d / 2, rot: k.ry || 0, top: g + k.y + k.h, bottom: g + k.y, ...(k.noStand ? { noStand: true } : {}), seeThrough: true });
+      (R.haciendaLamps ||= []).push(W(x, z));
+    }
+    else for (const [x, z, ry] of [[36.5, -125.0, 0], [55.2, -112.6, 0]]) hornedPillar(x, z, ry, 4.25);
     C.palm(47.0, -126.8, 1.0, 0.9); C.palm(43.2, -112.0, 1.05, 2.0); C.palm(59.0, -122.5, 0.95, 4.1); C.palm(41.4, -127.1, 0.9, 1.6); C.palm(49.7, -108.5, 1.0, 5.0);
     R.hacienda = { door: own('hacienda'), guest: own('hacienda guest'), gy: bar.gy, roofY: bar.gy + Hb.h + 0.07, sage: W(sage.x, sage.z),
       sign: { x: Hb.x + Hb.w / 2, z: -117.6, y: bar.gy + 2.0 } };
