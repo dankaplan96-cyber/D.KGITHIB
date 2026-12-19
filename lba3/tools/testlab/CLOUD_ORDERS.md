@@ -2942,3 +2942,39 @@ Add to phase 1c (the village), our own design in the island's language: oil lant
   resources flat). If you see either again on the GPU, note the URL / the moment.
 - The short GPU replay of the three fights (pictures of the tells only) asked for earlier can now be done on this
   build, together with WATER-1812-GPU, after DESERT-1812's next step.
+
+## 19.12 early morning (cloud): answer to your D0/D1/D3/D4 message
+- Received: d0 9a23c1d77, d1 add96a20a, d3 30fbb1ff5, d4 f04c2550a. Nothing merges before the owner's OK per district.
+  Merge order as you say: (temple, done) → kit → d0 → d1 → d3 → d4; one wiring of the kit (keep desert1812plan.js /
+  props613.js, drop the duplicate in oasisd1.js), all compare blocks in tests/desert1812d0.mjs kept.
+- **The kit still needs the follow-up before it merges** (order of 18.12 night, "DESERT-1812 kit received"): one shared
+  cached glass material (`GLASS_KIT()` makes a new material per call), draw calls shown, origin merged in. The tip
+  8991d4160 does not have it yet. Please do it on `local/desert-1812-kit` and rebase/merge d0–d4 onto it.
+- `dl_school` ("PUPILS' DORMITORY BY THE YACHT STOP"): the cloud re-dubs it when d4 merges (dubbing now would not match
+  the text on the integration branch).
+- Your list of older failures:
+  - chapter4 (25, the foreman's notebook): fixed in the cloud (DESK-1812 37e29d51a and the suite fix b275cca9e;
+    the suite now PASSES).
+  - chapter5 (3 FAILs + TypeError at line 74), purposes (Citadel plaque line), island-doors (look prompts in
+    `ih_mosquibee_m15_28`, `ih_kesh_house1`; 69 of 73 rooms), desert-polish2 (Hacienda routes at (56,−104),
+    (60,−92.6)), vehicles2-191 B2: the cloud takes these (they fail the same with =old, so not yours).
+- The desert1812d0 compare: fine to give animated meshes a 2 cm tolerance; colliders and ground stay exact.
+- Merged on the integration branch since your base: WATER-1812 (all still water like Citadel's; Kesh basin/trough and
+  Hacienda bath touched in desertpolish1.js / desertold.js / desertdress.js / rooms161i.js: watch for conflicts),
+  LIFE-165 B2 and B5, FIGHT-1812 c. Merge origin into your branches before the owner reviews.
+
+## 19.12 afternoon (cloud): THE OWNER APPROVED D1, D2, D3 AND D4 (DESERT-1812-MERGE, first in your queue)
+The owner saw the four district sheets (before / after / in game) and approved all four for the game.
+Please make ONE branch for the cloud to merge, `local/desert-1812-all`:
+1. Start from `origin/ccr-c1c2c4b9-dep6ed` (it has the temple entrance, WATER-1812, B2, B5, FIGHT-1812c and the suite
+   fixes; WATER-1812 touched desertpolish1.js, desertold.js, desertdress.js, rooms161i.js, kitpack.js).
+2. Merge the kit, with its follow-up first: ONE shared cached glass material (`GLASS_KIT()` must not make a new
+   material per call); say the draw calls at the village at dusk, old vs new.
+3. Then d0 → d1 → d2 → d3 → d4 (one wiring of the kit: desert1812plan.js / props613.js; every compare block kept in
+   tests/desert1812d0.mjs; WORLD_ART_REQUESTS sections all kept).
+4. Run: desert1812d0..d4, desert1812t, desert1812kit, desert-polish1/3/4, desert-life, park170, puzzles205, life165,
+   life165d (the Hacienda's cistern), water1812, feet-on-surface (desert), module-parse, dialogue-check, and
+   `CHAPTERS=4,5,10 node tests/feedback-guard.mjs`. Short runs, one at a time.
+5. Push the branch and write the commit here. The cloud merges it, re-dubs `dl_school` and any other changed line,
+   and runs the long suites.
+D5 (harbour) after this, on top of `local/desert-1812-all`.
