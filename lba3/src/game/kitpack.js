@@ -20,10 +20,14 @@ const ROUGH = { wood: 0.85, stone: 0.78, metal: 0.5, cloth: 0.95, glass: 0.3 };
 // the village lanterns, the street lamps, the lighthouses' lanterns, the torch chimneys). Its material glows warm and is
 // named userData.lamp315, so lightlamps.js puts it out by day and lights it by the hour as the street lamps (no new
 // lights). No kit before it has a glass slot: the four materials as before.
+// (DESERT-1812 kit follow-up: ONE material for every kit's glass, made once and kept here, not through pm()'s shared
+//  cache, where another caller asking for the same numbers would get a material lightlamps.js dims by day)
+let glassKit = null;
 const GLASS_KIT = () => {
-  const m = pm('#ffffff', ROUGH.glass, { vertexColors: true, emissive: '#ffd890', emissiveIntensity: 0.9 });
-  m.userData.lamp315 = true;
-  return m;
+  if (glassKit) return glassKit;
+  glassKit = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: ROUGH.glass, vertexColors: true, emissive: '#ffd890', emissiveIntensity: 0.9 });
+  glassKit.name = 'kitGlass'; glassKit.userData.lamp315 = true;
+  return glassKit;
 };
 export const kitMaterial = (kind) => (kind === 'glass' ? GLASS_KIT() : pm('#ffffff', ROUGH[kind] ?? 0.85, { vertexColors: true, ...(kind === 'metal' ? { metalness: 0.35 } : {}) }));
 
