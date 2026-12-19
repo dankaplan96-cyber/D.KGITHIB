@@ -89,7 +89,8 @@ const t5 = await ev(() => { const G = game, H = G.world.houses.find((h) => h.id 
 const t5l = await said();
 if (C72) check('the stone house (WALK, E): its door leads into Citadel\'s school (CITADEL-72)', t5.room === 'cschool', { t5, t5l });
 else check('the stone house (WALK, E): Tibbo\'s home; its note sends him to the counter', t5l.some((l) => /Tibbo's house.*counter/.test(l)), { t5, t5l });
-const t6 = await ev(() => { const G = game, S = G.world.statue; const px = S.x + Math.sin(S.ry) * 1.7, pz = S.z + Math.cos(S.ry) * 1.7; const u = P.use(px, pz, { kind: 'pp_plaque', near: 1.0 }); P.settle(); return { u: u.r }; });
+// (since CITADEL-72 the stone house's door took him into Citadel's school: out again before the statue)
+const t6 = await ev(() => { const G = game, S = G.world.statue; const px = S.x + Math.sin(S.ry) * 1.7, pz = S.z + Math.cos(S.ry) * 1.7; if (G.room) { G.exitRoom({ x: px + 1.5, z: pz + 1.5, a: 0 }, true, true); G.step(0.3); P.settle(); } const u = P.use(px, pz, { kind: 'pp_plaque', near: 1.0 }); P.settle(); return { u: u.r }; });
 const t6l = await said();
 check("the statue's plaque (WALK, E): read; it points to FunFrock's asylum", t6l.some((l) => /asylum/.test(l)), { t6, t6l });
 
