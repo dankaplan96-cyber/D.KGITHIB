@@ -24,7 +24,8 @@ import { STALL_OUT612 } from './px612.js';
 import { HEAD613B } from './head613.js';   // (HEAD-613 part 2: two heat posts out from under the awning and the eave, HEAT613B below)
 import { geo613, mat613, K138 } from './props613.js';   // (PROPS-138B: ORDER-138's radio, well, pots, heat posts and awning poles; ?props138b=old: the code-built ones)   // (PX-612 #5: Pippa's stall out past the project's tape ring round the well)
 import { ST1512 } from './stone1512.js';   // (STONE-1512: the kerb stones in line, the stone family's tone; ?stone1512=old)
-import { CP1 } from './citadelpolish1.js';   // (CITADEL-POLISH-1: a heat post out of a window's flower box; the fronts' openings kept for the door plates)
+import { CP1 } from './citadelpolish1.js';
+import { W1812, stillWater, stillOf, stillDisc } from './oldwater.js';   // (WATER-1812: the well's water; ?water1812=old)   // (CITADEL-POLISH-1: a heat post out of a window's flower box; the fronts' openings kept for the door plates)
 import { AWNING317, KNOB_IN, knobGeo, ringGeo, rodGeo, capH, capGeo, blockGeo, site } from './fittings.js';   // (AWNING-317: the poles' and posts' fittings)
 const AWNING304_OLD = typeof location !== 'undefined' && /[?&]awning304=old\b/.test(location.search);   // (AWNING-304: the awnings' corner poles, below)
 
@@ -547,7 +548,8 @@ function well(parent, H, physics, x, z) {
   const kw = geo613(K138.citadel, 'well'), kww = kw && geo613(K138.citadel, 'wellWater');
   if (kw && kww) {
     put(g, kw, mat613(), 0, 0, 0);
-    const water = put(g, kww, new THREE.MeshStandardMaterial({ color: '#1a3a4a', roughness: 0.2 }), 0, 0, 0, 0, false);
+    // (WATER-1812: wet, Citadel's still water in the piece's own outline; `?water1812=old`: the dark flat disc)
+    const water = W1812 ? put(g, stillOf(kww), stillWater('dark'), 0, 0, 0, 0, false) : put(g, kww, new THREE.MeshStandardMaterial({ color: '#1a3a4a', roughness: 0.2 }), 0, 0, 0, 0, false);
     // (WELLDARK-1612, the user's photo 16.12: the dry bottom read as a shallow brown floor with the roof's shadow on it,
     //  "turn it black, you can't see anything inside": dry, the shaft's foot is an unlit near-black, no shadow on it,
     //  so the well reads deep. ?welldark=old: the mud bottom as before)
@@ -561,8 +563,8 @@ function well(parent, H, physics, x, z) {
   // stone ring (lathe) with a rim, water inside, a tiled little roof on two posts, crank and bucket
   const ring = [[1.0, 0], [1.08, 0.02], [1.1, 0.75], [1.18, 0.8], [1.18, 0.92], [0.9, 0.92], [0.88, 0.8], [0.88, 0.1]].map(([a, b]) => new THREE.Vector2(a, b));
   put(g, new THREE.LatheGeometry(ring, 24), texMat('stone', 3, 0.6), 0, 0, 0);
-  const water = put(g, new THREE.CircleGeometry(0.88, 24), new THREE.MeshStandardMaterial({ color: '#1a3a4a', roughness: 0.2 }), 0, 0.45, 0, 0, false);
-  water.rotation.x = -Math.PI / 2;
+  const water = W1812 ? put(g, stillDisc(0.88, 24), stillWater('dark'), 0, 0.45, 0, 0, false) : put(g, new THREE.CircleGeometry(0.88, 24), new THREE.MeshStandardMaterial({ color: '#1a3a4a', roughness: 0.2 }), 0, 0.45, 0, 0, false);   // (WATER-1812)
+  if (!W1812) water.rotation.x = -Math.PI / 2;
   // WELL-DRY (the user, 5.11: "the water hasn't come back, but water is drawn"): the town's well is dry until chapter 2's
   // valves bring the water back (chapter1.js c1_water); dry, the surface is a cracked mud bottom lower down the shaft
   const wet = water.material, dry = WELLDARK ? new THREE.MeshBasicMaterial({ color: '#0b0908' }) : new THREE.MeshStandardMaterial({ color: '#4a3d2e', roughness: 1 });   // (WELLDARK-1612)

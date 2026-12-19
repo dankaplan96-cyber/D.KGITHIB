@@ -44,7 +44,8 @@ import * as THREE from 'three';
 import { tm, pm, ctex, cached, bbox, cyl, lathe, frame, rod } from './kit.js';
 import { smoothstep } from '../engine/math.js';
 import { roomOcc } from './roomocc.js';
-import { PLACES164 } from './places164.js';   // (PLACES-164 §9: the trough first, then the fountain; the bowls lifted out)
+import { PLACES164 } from './places164.js';
+import { W1812, stillWater, stillDisc, stillRect } from './oldwater.js';   // (WATER-1812: the fountain's and the trough's water; ?water1812=old)   // (PLACES-164 §9: the trough first, then the fountain; the bowls lifted out)
 import { DESFEET1712 } from './esmer202.js';
 import { STAIR1812, stair1812 } from './stair1812.js';   // (STAIR-1812b: the cemetery's steps drawn as one built stair; ?stair1812=old)   // (DESFEET-1712: the grave slabs and the path's flags hold his feet at their tops; ?desfeet1712=old)
 
@@ -202,7 +203,10 @@ export function buildPolish1(C) {
     const F = FOUNTAIN, g = y0;
     B.add(cached('dp1-basin', () => lathe([[0.01, 0], [F.r, 0], [F.r, 0.5], [F.r - 0.22, 0.56], [F.r - 0.26, 0.2], [0.01, 0.2]], 8, 1)), M.stone, F.x, g, F.z, 0, Math.PI / 8, 0);
     B.add(cached('dp1-col', () => lathe([[0.01, 0], [0.32, 0], [0.26, 0.3], [0.2, 1.1], [0.3, 1.2], [0.75, 1.35], [0.7, 1.45], [0.2, 1.4], [0.12, 1.75], [0.01, 1.8]], 10, 1)), M.grey, F.x, g + 0.2, F.z);
-    const water = new THREE.Mesh(cached('dp1-water', () => new THREE.CircleGeometry(F.r - 0.25, 16).rotateX(-Math.PI / 2)), new THREE.MeshStandardMaterial({ color: '#5ab8c8', roughness: 0.15, metalness: 0.1, emissive: '#1a5a6a', emissiveIntensity: 0.4 }));
+    // (WATER-1812: the basin's and the trough's water Citadel's still water, the same shapes; the spill over the rim, falling,
+    //  keeps the old material. `?water1812=old`: both flat discs on that material)
+    const oldWM = new THREE.MeshStandardMaterial({ color: '#5ab8c8', roughness: 0.15, metalness: 0.1, emissive: '#1a5a6a', emissiveIntensity: 0.4 });
+    const water = W1812 ? new THREE.Mesh(stillDisc(F.r - 0.25, 16), stillWater('fountain')) : new THREE.Mesh(cached('dp1-water', () => new THREE.CircleGeometry(F.r - 0.25, 16).rotateX(-Math.PI / 2)), oldWM);
     water.position.set(F.x, g + 0.42, F.z); water.name = 'dp1 fountain water'; water.receiveShadow = true; group.add(water);
     solid({ type: 'cyl', x: F.x, z: F.z, r: F.r, top: g + 0.56, noStand: true });
     R.dp1Fountain = { ...W(F.x, F.z), y: g + 0.56, setWet(b) { water.visible = !!b; } };
@@ -218,8 +222,8 @@ export function buildPolish1(C) {
       for (const s of [-1, 1]) { B.add(bbox(0.07, th, tl, 0.02, 1), rimM, tx + s * (tw / 2 - 0.035), tg + th / 2, tz); B.add(bbox(tw, th, 0.07, 0.02, 1), rimM, tx, tg + th / 2, tz + s * (tl / 2 - 0.035)); }
       B.add(bbox(0.34, 0.05, 0.16, 0.01, 1), rimM, tx + tw / 2 + 0.1, tg + th - 0.02, tz);   // (the lip over the basin's rim)
       solid({ type: 'box', x: tx, z: tz, hw: tw / 2, hd: tl / 2, top: tg + th, noStand: true });
-      const tWater = new THREE.Mesh(new THREE.PlaneGeometry(tw - 0.14, tl - 0.14).rotateX(-Math.PI / 2), water.material); tWater.position.set(tx, tg + 0.1, tz); tWater.visible = false; group.add(tWater);
-      const spill = new THREE.Mesh(new THREE.PlaneGeometry(0.2, 0.3), water.material); spill.position.set(tx + tw / 2 + 0.25, tg + th - 0.17, tz); spill.rotation.y = Math.PI / 2; spill.visible = false; group.add(spill);
+      const tWater = W1812 ? new THREE.Mesh(stillRect(tw - 0.14, tl - 0.14), water.material) : new THREE.Mesh(new THREE.PlaneGeometry(tw - 0.14, tl - 0.14).rotateX(-Math.PI / 2), water.material); tWater.position.set(tx, tg + 0.1, tz); tWater.visible = false; tWater.name = 'dp1 trough water'; group.add(tWater);
+      const spill = new THREE.Mesh(new THREE.PlaneGeometry(0.2, 0.3), oldWM); spill.position.set(tx + tw / 2 + 0.25, tg + th - 0.17, tz); spill.rotation.y = Math.PI / 2; spill.visible = false; group.add(spill);
       // the children's bowls in the dry basin: three balls and the little jack
       const bowls = new THREE.Group(); group.add(bowls);
       [[0.5, 0.3, '#3a6ad8'], [-0.3, 0.55, '#d84a3a'], [0.1, -0.5, '#3a6ad8']].forEach(([dx, dz, c]) => { const b = new THREE.Mesh(new THREE.SphereGeometry(0.09, 10, 8), pm(c, 0.5)); b.position.set(F.x + dx, g + 0.29, F.z + dz); bowls.add(b); });

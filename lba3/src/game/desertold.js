@@ -44,6 +44,7 @@ import { W167T, courtStores167, GEAR167 } from './world167t.js';   // (WORLD-167
 const R161 = typeof location === 'undefined' || !/[?&]rooms161=old\b/.test(location.search);   // (rooms161.js's switch, read here: no import cycle)   // (DESERT-BREAK: the Hacienda bar's roof deck)
 import { DP1, DP1FIX, dp1Pave } from './desertpolish1.js';   // (DESERT-POLISH-1: one stone face; ?desertpolish1=old)   // (VEHICLES-141: the hand cart by house S40; ?vehicles141=old: the code-built one)
 import { BUSY1812, B18 } from './busy1812.js';   // (BUSY-1812: the grey tower's and horned pillars' larger bricks; ?busy1812=old)
+import { W1812, kitWater, stillWater } from './oldwater.js';   // (WATER-1812: the kit trough's water; ?water1812=old)
 
 // ------------------------------------------------------------------ the places (local metres, desert.js's frame)
 // the School's mask (body 43): its centre, and the way it faces (east, +x: the hall and the plaza lie south and east of it)
@@ -276,6 +277,9 @@ export function buildOldPlaces(C) {
     const kt = geo613(130, 'trough');
     if (kt) {
       B.add(kt, mat613(), x, g, z, 0, ry, 0, len / 3.2, 1, 1);
+      // (WATER-1812: the kit's water triangles are out of its slot (kitpack.js); its still surface laid in their place)
+      const kw = W1812 && kitWater('props130', 'trough'), wg = kw && kw.surfaces()[0]?.geometry;
+      if (wg) B.add(wg, stillWater('dark'), x, g, z, 0, ry, 0, len / 3.2, 1, 1);
       for (const [px, pz, h] of legs) if (g - h > 0.03) { const L = g - h + 0.06; B.add(cyl(0.05, 0.05, L, 6), M.darkWood, px, h + L / 2 - 0.03, pz); }
     } else {
       B.add(bbox(len, 0.5, 0.8, 0.04, 1), M.plank, x, g + 0.75, z, 0, ry, 0);

@@ -31,6 +31,7 @@ import * as THREE from 'three';
 import { stepMat } from '../engine/textures.js';   // (P139a: ?fortstairs=calm)
 import { STAIR1812, stair1812 } from './stair1812.js';   // (STAIR-1812: the stair drawn as one built stair; ?stair1812=old)
 import { mergeStatic } from '../engine/merge.js';
+import { W1812, stillRect, stillMesh } from './oldwater.js';   // (WATER-1812: the standpipe's trough; ?water1812=old)
 import { geo613, mat613 } from './props613.js';   // (PROPS-613: ORDER-132's flywheel; ?props132=old: the torus)
 import { touch } from './story/reach.js';
 import { ZPOLISH } from './zpolish.js';
@@ -141,7 +142,11 @@ export function buildCisternRise({ group, col, W, updaters, Y0, mat }) {
   add(cyl(0.05, 0.05, T.h + 0.4, 8), brass, T.x1 - 0.9, Y0 + T.h / 2 + 0.3, T.z0 - 0.1);
   const TAP = { x: T.x1 - 0.9, z: T.z0 - 0.75 };
   add(cyl(0.05, 0.05, 0.6, 8), brass, TAP.x, Y0 + 0.95, T.z0 - 0.42, 0, Math.PI / 2); add(cyl(0.035, 0.045, 0.18, 8), brass, TAP.x, Y0 + 0.86, TAP.z);
-  add(box(1.3, 0.42, 0.62), stone, TAP.x, Y0 + 0.21, TAP.z); add(box(1.08, 0.06, 0.4), paint('#2f3a44', 0.4), TAP.x, Y0 + 0.4, TAP.z);
+  add(box(1.3, 0.42, 0.62), stone, TAP.x, Y0 + 0.21, TAP.z);
+  // (WATER-1812, the owner 18.12, "the water is also in chapter 3": the trough's water was a dark slate slab; now Citadel's
+  //  still water, its face where the slab's top was. `?water1812=old`: the slab)
+  if (W1812) { const w = stillMesh(stillRect(1.08, 0.4), 'dark', 'zl trough water'); w.position.set(TAP.x, Y0 + 0.43, TAP.z); S.add(w); }
+  else add(box(1.08, 0.06, 0.4), paint('#2f3a44', 0.4), TAP.x, Y0 + 0.4, TAP.z);
   col({ type: 'box', x: TAP.x, z: TAP.z, hw: 0.66, hd: 0.32, rot: 0, top: Y0 + 0.45, noStand: true, seeThrough: true });
   // ---- the lift: two guide rails up the east face, the head frame over the bay, the landing pad, the store hatch
   for (const z of [BAY.z0 - 0.02, BAY.z1 + 0.02]) {

@@ -2917,3 +2917,48 @@ Add to phase 1c (the village), our own design in the island's language: oil lant
   1. **One glass material.** `kitpack.js` `GLASS_KIT()` makes a new material on every `kitMaterial('glass')` call. Cache one shared instance, as the other four kinds are shared. Otherwise every lantern is its own draw call and its own lamp315 entry. Show the draw-call count at a district with ~10 lanterns, kit on vs `?desert1812=old`.
   2. **Merge origin into the kit branch first.** ZFIGHT-1812 (9f44297e2) changed `kitpack.js` `geometry()`: twin triangles are dropped through `twins(name)`. A glass slot must pass through that filter unchanged. Also, the cloud's water agent may touch kit fountains in the same file, so keep your edit in its own block.
   3. Then tell the cloud the commit after your follow-up. The kit merges on its own, before any district.
+
+## 19.12 night (cloud): WATER-1812, B2 and B5 merged; one short picture order (WATER-1812-GPU)
+- **Merged on ccr-c1c2c4b9-dep6ed:**
+  - WATER-1812: every still water surface (kit fountains, wells, troughs, basins, the Hacienda's pools and buckets)
+    now uses Citadel's water shader; `?water1812=old` brings the old look back. Details:
+    `docs/lba-maturity/WATER-1812.md`.
+  - LIFE-165 B2 (Box Thirty-One + the pad crawler in `bu_ship`) and B5 (the loose cloud in Bersimon's tent), voiced.
+  - DESK-1812 (chapter 4's notebook prompt) and the chapter-4 suite fix.
+- **WATER-1812-GPU (short, pictures only, chapters 1–4, no measurements):** on the real GPU, one picture each, new and
+  `?water1812=old`, at normal play distance:
+  1. Citadel's well (chapter 1);
+  2. Citadel's lane pump trough while it runs (chapter 1–2);
+  3. the Kesh basin and trough (Desert Island, chapter 4);
+  4. the Hacienda's women's bath pool (chapter 4) and the courtyard trough (it draws black in our SwiftShader camera).
+  Say if any of them looks wrong (too bright, flat, see-through where it shouldn't be, z-fighting at the rim).
+  Commit the pictures and a short note under `docs/lba-maturity/`, as before. After DESERT-1812's next step, not before.
+
+## 19.12 night (cloud): FIGHT-1812 c merged (8d6c8228f)
+- B1: the room camera keeps the tick in view with Twinsen (a second focus point, eased, no cuts).
+- B3: no blue ghost at the mains-room door (the low divider there is cut to rim height while he is near it).
+- B4: after the bell the examiner walks to the dais's star and fights in the open middle; Teb steps to the west wall.
+- The two B3 404s and the B4 renderer crash did not reproduce here (every request logged; 100 s of plate throws,
+  resources flat). If you see either again on the GPU, note the URL / the moment.
+- The short GPU replay of the three fights (pictures of the tells only) asked for earlier can now be done on this
+  build, together with WATER-1812-GPU, after DESERT-1812's next step.
+
+## 19.12 early morning (cloud): answer to your D0/D1/D3/D4 message
+- Received: d0 9a23c1d77, d1 add96a20a, d3 30fbb1ff5, d4 f04c2550a. Nothing merges before the owner's OK per district.
+  Merge order as you say: (temple, done) → kit → d0 → d1 → d3 → d4; one wiring of the kit (keep desert1812plan.js /
+  props613.js, drop the duplicate in oasisd1.js), all compare blocks in tests/desert1812d0.mjs kept.
+- **The kit still needs the follow-up before it merges** (order of 18.12 night, "DESERT-1812 kit received"): one shared
+  cached glass material (`GLASS_KIT()` makes a new material per call), draw calls shown, origin merged in. The tip
+  8991d4160 does not have it yet. Please do it on `local/desert-1812-kit` and rebase/merge d0–d4 onto it.
+- `dl_school` ("PUPILS' DORMITORY BY THE YACHT STOP"): the cloud re-dubs it when d4 merges (dubbing now would not match
+  the text on the integration branch).
+- Your list of older failures:
+  - chapter4 (25, the foreman's notebook): fixed in the cloud (DESK-1812 37e29d51a and the suite fix b275cca9e;
+    the suite now PASSES).
+  - chapter5 (3 FAILs + TypeError at line 74), purposes (Citadel plaque line), island-doors (look prompts in
+    `ih_mosquibee_m15_28`, `ih_kesh_house1`; 69 of 73 rooms), desert-polish2 (Hacienda routes at (56,−104),
+    (60,−92.6)), vehicles2-191 B2: the cloud takes these (they fail the same with =old, so not yours).
+- The desert1812d0 compare: fine to give animated meshes a 2 cm tolerance; colliders and ground stay exact.
+- Merged on the integration branch since your base: WATER-1812 (all still water like Citadel's; Kesh basin/trough and
+  Hacienda bath touched in desertpolish1.js / desertold.js / desertdress.js / rooms161i.js: watch for conflicts),
+  LIFE-165 B2 and B5, FIGHT-1812 c. Merge origin into your branches before the owner reviews.

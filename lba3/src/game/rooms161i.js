@@ -24,6 +24,7 @@ import * as THREE from 'three';
 import { stepMat } from '../engine/textures.js';
 import { MAT, M, TEX, CANV, rbox, plane, cyl, sphere, lathe, torus, canvasTex, rug, pottedPlant, bookcase, jar, counter, railing, table, chair, crate, luggageTrolley } from './props.js';
 import { RoomBuilder } from './interiors.js';
+import { W1812, stillWater, stillDisc, stillRect } from './oldwater.js';   // (WATER-1812: the lobby's basin and pool; ?water1812=old)
 
 export const R161I = {
   otrhotel: { W: 35.6, D: 33.0, H: 7.0, UH: 0.9, door: { side: 'left', at: 10.4 } },
@@ -383,7 +384,10 @@ export function buildHotel161(scene, physics, K) {
   { const fx = -6.0, fz = 8.6, r0 = 1.5;
     k.add(cyl(r0 + 0.12, r0 + 0.18, 0.5, 32), dark, fx, 0.25, fz); k.add(torus(r0 + 0.12, 0.08, 6, 32), gold, fx, 0.52, fz, 0, { rx: Math.PI / 2 });
     k.add(new THREE.CircleGeometry(r0, 32), MAT.tiles('#5aa8c4', '#4a98b4', '#2a5a6a', false, 6), fx, 0.505, fz, 0, { rx: -Math.PI / 2 });
-    k.add(new THREE.CircleGeometry(r0, 32), MAT.glass('#3a8ab0', 0.6), fx, 0.53, fz, 0, { rx: -Math.PI / 2 });
+    // (WATER-1812, the owner 18.12, "the water is also in chapter 3": the basin's and the pool's water were see-through blue
+    //  glass over the tiles; now Citadel's still water over the tiles' colour, one material for both. `?water1812=old`: the glass)
+    if (W1812) k.add(stillDisc(r0, 32), stillWater('pool'), fx, 0.53, fz);
+    else k.add(new THREE.CircleGeometry(r0, 32), MAT.glass('#3a8ab0', 0.6), fx, 0.53, fz, 0, { rx: -Math.PI / 2 });
     k.add(cyl(0.12, 0.18, 1.2, 12), gold, fx, 0.6, fz);
     k.add(lathe([[0.001, 0], [0.5, 0], [0.46, 0.14], [0.3, 0.3], [0.001, 0.36]], 18), MAT.paint('#3f8a8e', 0.4), fx, 1.2, fz);
     k.add(sphere(0.13, 12, 8), MAT.glow('#e0f8ff', '#9fe0ff', 1.0), fx, 1.62, fz);
@@ -411,7 +415,8 @@ export function buildHotel161(scene, physics, K) {
   k.add(rbox(0.5, 0.066, PZ1 - PZ0 + 0.08, 0.02), MAT.paint('#e8e0d2', 0.4), PX0 + 0.2, KH + 0.026, (PZ0 + PZ1) / 2);
   const pw = PX1 - PX0 - 0.4, pd = PZ1 - PZ0 - 0.4, pcx = PX0 + 0.4 + pw / 2, pcz = PZ0 + 0.4 + pd / 2;
   k.add(plane(pw, pd), MAT.tiles('#5aa8c4', '#4a98b4', '#2a5a6a', false, 6), pcx, 0.02, pcz, 0, { rx: -Math.PI / 2 });
-  k.add(plane(pw, pd), MAT.glass('#3a8ab0', 0.72), pcx, KH - 0.12, pcz, 0, { rx: -Math.PI / 2 });
+  if (W1812) k.add(stillRect(pw, pd), stillWater('pool'), pcx, KH - 0.12, pcz);   // (WATER-1812: as the basin's)
+  else k.add(plane(pw, pd), MAT.glass('#3a8ab0', 0.72), pcx, KH - 0.12, pcz, 0, { rx: -Math.PI / 2 });
   // (the water's inner faces: the kerbs' insides tiled under the water line)
   k.add(plane(pw, KH - 0.12), MAT.tiles('#5aa8c4', '#4a98b4', '#2a5a6a', false, 6), pcx, (KH - 0.12) / 2, PZ0 + 0.41);
   k.add(plane(pd, KH - 0.12), MAT.tiles('#5aa8c4', '#4a98b4', '#2a5a6a', false, 6), PX0 + 0.41, (KH - 0.12) / 2, pcz, Math.PI / 2);

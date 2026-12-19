@@ -36,6 +36,7 @@ import { MAT, rbox, plane, cyl, sphere, lathe, canvasTex, table, chair, counter,
   rug, bench, locker, cargoCrate, plate, jar, chest, wallSconce, wallShelf, flowerTub, planterBox, handCart, workbench, toolBoard,
   noticeBoard, floorLamp, torus } from './props.js';
 import { goodsShelf, sackPile, basket, hanging, boxStack } from './roomdress.js';
+import { W1812, stillWater, stillDisc, stillRect } from './oldwater.js';   // (WATER-1812: the women's bath's pool; ?water1812=old)
 import './text/rooms161.js';
 
 export const ROOMS161 = typeof location === 'undefined' || !/[?&]rooms161=old\b/.test(location.search);
@@ -389,7 +390,9 @@ function court(scene, physics, reg) {
   B.put(-0.6, FZ - 0.35, 0, (kk) => planterBox(kk, { w: 1.8, d: 0.5, h: 0.42, pal: 'dark', seed: 7 }));
   B.put(RX - 0.4, 1.2, 0, (kk) => basket(kk, { r: 0.26, fill: '#e8dcc0' }) || { r: 0.28, top: 0.4 });
   // a stone trough by the gate's lane, a bucket on its rim (the water carried in from the well outside)
-  k.add(rbox(1.8, 0.6, 0.6, 0.05), stone, 5.6, 0.3, 3.9); k.add(rbox(1.5, 0.02, 0.32, 0.01), MAT.glass('#5fb8d0', 0.8), 5.6, 0.612, 3.9);
+  k.add(rbox(1.8, 0.6, 0.6, 0.05), stone, 5.6, 0.3, 3.9);
+  // (WATER-1812: the trough's water Citadel's still water, flush over the stone's top; `?water1812=old`: the glass slab)
+  if (W1812) k.add(stillRect(1.5, 0.32), stillWater('roomDark'), 5.6, 0.606, 3.9); else k.add(rbox(1.5, 0.02, 0.32, 0.01), MAT.glass('#5fb8d0', 0.8), 5.6, 0.612, 3.9);
   B.col(5.6, 3.9, 0.9, 0.3, 0.6, { block: true }); k.add(cyl(0.15, 0.12, 0.26, 12, true), MAT.wood('honey'), 6.85, 0.13, 3.75);
   for (const z of [P.mbath.z, P.wbath.z]) for (const s of [-1, 1]) sconce(k, LX, z + s * 1.25, Math.PI / 2, 2.2);
   sconce(k, -6.4, BZ, 0); sconce(k, 2.6, BZ, 0);
@@ -456,13 +459,15 @@ function wbath(scene, physics, reg) {
   const PX = 0.4, PZ = 0.0, PW = 3.6, PD = 3.8, RH = 0.22;
   poolRim(B, PX, PZ, PW, PD, RH);
   k.add(rbox(PW - 0.54, 0.02, PD - 0.54, 0.01), MAT.tiles('#3a8aa8', '#4a9ab8', '#2a5a6a', false, 4), PX, 0.01, PZ);
-  k.add(plane(PW - 0.56, PD - 0.56), MAT.glass('#5fb8d0', 0.75), PX, 0.15, PZ, 0, { rx: -Math.PI / 2 });
+  // (WATER-1812: the pool's water and the bucket's Citadel's still water over the tiles' colour; `?water1812=old`: the glass)
+  if (W1812) k.add(stillRect(PW - 0.56, PD - 0.56), stillWater('pool'), PX, 0.15, PZ);
+  else k.add(plane(PW - 0.56, PD - 0.56), MAT.glass('#5fb8d0', 0.75), PX, 0.15, PZ, 0, { rx: -Math.PI / 2 });
   B.col(PX, PZ, PW / 2 - 0.27, PD / 2 - 0.27, 0.62, { block: true, seeThrough: true });
   // the steps down into it on the east side, a brass rail; a bucket by the rim (water carried in)
   for (const s of [-1, 1]) k.add(cyl(0.025, 0.025, 0.7, 6), MAT.brass(), PX + PW / 2 - 0.14, RH + 0.3, PZ + s * 0.35);
   k.add(cyl(0.025, 0.025, 0.72, 6), MAT.brass(), PX + PW / 2 - 0.14, RH + 0.64, PZ, 0, { rx: Math.PI / 2 });
   k.add(cyl(0.18, 0.15, 0.3, 12, true), MAT.wood('honey'), PX + PW / 2 + 0.4, 0.15, PZ + 1.3);
-  k.add(cyl(0.16, 0.16, 0.01, 12), MAT.glass('#5fb8d0', 0.7), PX + PW / 2 + 0.4, 0.27, PZ + 1.3);
+  if (W1812) k.add(stillDisc(0.16, 12), stillWater('pool'), PX + PW / 2 + 0.4, 0.275, PZ + 1.3); else k.add(cyl(0.16, 0.16, 0.01, 12), MAT.glass('#5fb8d0', 0.7), PX + PW / 2 + 0.4, 0.27, PZ + 1.3);
   for (const [x, z, c] of [[PX - PW / 2 + 0.14, PZ - PD / 2 + 0.14, '#3a8a9a'], [PX + PW / 2 - 0.14, PZ - PD / 2 + 0.14, '#f4a0c8'], [PX - PW / 2 + 0.14, PZ + PD / 2 - 0.14, '#e8c088']]) jar(k, x, RH, z, 'jar', c, 1.1);
   keep(B, reg, id, 'pool', PX, PZ, PW / 2, PD / 2);
   lookOf(B, reg, id, 'hc_wpool', PX, PZ, PX + PW / 2 + 0.8, PZ - 0.6, 3.0);
@@ -507,7 +512,7 @@ function wbath(scene, physics, reg) {
   // (PEOPLE-162: Mirra on the west step between its benches, facing the pool, her bucket beside her)
   reg[id].npcSpots.ih_hcmirra = { x: B.cx - P.W / 2 + 1.45, z: B.cz + 0.25, a: Math.PI / 2 };
   k.add(cyl(0.17, 0.14, 0.28, 12, true), MAT.wood('honey'), -P.W / 2 + 1.25, BAND + 0.14, 0.88);
-  k.add(cyl(0.155, 0.155, 0.01, 12), MAT.glass('#5fb8d0', 0.7), -P.W / 2 + 1.25, BAND + 0.25, 0.88);
+  if (W1812) k.add(stillDisc(0.155, 12), stillWater('pool'), -P.W / 2 + 1.25, BAND + 0.255, 0.88); else k.add(cyl(0.155, 0.155, 0.01, 12), MAT.glass('#5fb8d0', 0.7), -P.W / 2 + 1.25, BAND + 0.25, 0.88);   // (WATER-1812)
   for (const [x, z] of [[PX - PW / 2 - 0.5, PZ + PD / 2 + 0.5], [PX + PW / 2 + 0.5, PZ + PD / 2 + 0.5]]) B.put(x, z, 0, (kk) => flowerTub(kk, { r: 0.26, color: '#3a8a9a', kind: 'tulip', seed: Math.round(x * 5) }));
   B.put(-1.2, P.D / 2 - 0.35, 0, (kk) => chest(kk, { w: 1.0, pal: 'pale', band: MAT.paint('#3a8a9a', 0.5) }));
   jarShelf(k, 0.4, 1.7, -P.D / 2 + 0.15, 0, 1.2, 3);

@@ -150,7 +150,7 @@ export class RoomBuilder {
   }
   // an inside partition from (x0, z0) to (x1, z1) (axis-aligned), h high (LBA2's interiors: low dividers with a
   // wooden cap and rounded ends, or full walls), with doorways [{ at, w }] measured from (x0, z0)
-  partition(x0, z0, x1, z1, { h = 1.15, t = 0.22, body, cap, rail, low, dado = 1.0, doors = [] } = {}) {
+  partition(x0, z0, x1, z1, { h = 1.15, t = 0.22, body, cap, rail, low, dado = 1.0, doors = [], col = true } = {}) {
     const k = this.k, L = Math.hypot(x1 - x0, z1 - z0), alongX = Math.abs(x1 - x0) > Math.abs(z1 - z0);
     const ux = (x1 - x0) / L, uz = (z1 - z0) / L;
     const ds = doors.slice().sort((a, b) => a.at - b.at);
@@ -167,7 +167,7 @@ export class RoomBuilder {
       // rounded ends where the wall stops (a doorway or a free end)
       // (FLICKER-142: their tops 1 cm under the cap's: the two lay in one plane, the grain crossing, and flickered)
       for (const e of [s0, s1]) k.add(cyl(t / 2 + 0.05, t / 2 + 0.05, h + 0.08, 14), cap, x0 + ux * e, (h + 0.08) / 2, z0 + uz * e);
-      this.col(cx, cz, sx / 2, sz / 2, h + 0.1);
+      if (col) this.col(cx, cz, sx / 2, sz / 2, h + 0.1);   // (col false: a cut-away's stub, the full wall keeps its collider)
     };
     for (const d of ds) { piece(a, d.at - d.w / 2); a = d.at + d.w / 2; }
     piece(a, L);

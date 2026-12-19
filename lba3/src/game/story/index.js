@@ -68,6 +68,7 @@ import { Life165 } from './life165.js';   // (LIFE-165 phase A: people and one t
 import { Life165B } from './life165b.js';   // (LIFE-165 phase B: the Water Office's Refund Form and the meter drone, chapters 4–7; ?life165b=old: none)
 import { Life165D } from './life165d.js';   // (LIFE-165 phase B: the Hacienda's "Who Rides the Plate" and the cistern tick, chapter 4 on; ?life165d=old: none)
 import { Life165C } from './life165c.js';   // (LIFE-165 phase B: the School chain and mini-boss B4, chained onto phase A's hooks; ?life165c=old: none)
+import { Life165E } from './life165e.js';   // (LIFE-165 phase B: the Temple of Bù's "Box Thirty-One" and mini-boss B2, chained onto phase A's hooks; ?life165e=old: none)
 import { Life165F } from './life165f.js';   // (LIFE-165 phase B: mini-boss B5 in Bersimon's tent, chained onto phase A's hooks; ?life165f=old: none)
 import { Life165G } from './life165g.js';   // (LIFE-165 phase B: mini-bosses B6 and B7 in the two caves of ROOMS-161m, chained onto phase A's hooks; ?life165g=old: none)
 import { HamalayiLife } from './hamlife.js';
@@ -188,6 +189,7 @@ export class Story {
     this.l165d = new Life165D(this);   // (LIFE-165 phase B: the Hacienda's quest and the cistern tick, life165d.js)
     this.l165 = new Life165(this);   // LIFE-165: the enlarged rooms' people, their one thing to do, the island homes' small meanings (life165.js)
     this.l165c = new Life165C(this);   // LIFE-165 phase B: the School's chain "The New Examiner" and B4 (life165c.js; it hooks itself onto this.l165)
+    this.l165e = new Life165E(this);   // LIFE-165 phase B: the Temple of Bù's quest and B2, the pad crawler (life165e.js; it hooks itself onto this.l165)
     this.l165f = new Life165F(this);   // LIFE-165 phase B: B5, the loose cloud in Bersimon's tent (life165f.js; it hooks itself onto this.l165)
     this.l165g = new Life165G(this);   // LIFE-165 phase B: B6 the old weaver (spidercave) and B7 the sand-horn (monsterroom) (life165g.js; it hooks itself onto this.l165)
     this.ihomes = new IsleHomes(this);   // ISLE-HOMES: the houses of Zeelich's islands and of Kesh inside, and their keepers (ihomes.js)

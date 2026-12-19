@@ -10,6 +10,7 @@
 // Colliders are boxes in the piece's frame: { type: 'box', x, y, z (the box's foot, middle), w, h, d, ry }. Spots are named
 // points: { p: [x, y, z], ... }. The frame: metres, +y up, +z the piece's front, the origin on the floor at its middle
 // (a door or gate leaf at its hinge, a flag at its hoist, a pipe on its axis, a wall piece on the wall's face).
+import { kitWater } from './oldwater.js';   // (WATER-1812: the pieces' basins laid as Citadel's still water; ?water1812=old as before)
 import * as THREE from 'three';
 import { pm } from './kit.js';
 import { ZFIGHT1812 } from './zfight1812.js';   // (ZFIGHT-1812: a piece's twin faces drawn once; ?zfight1812=old)
@@ -58,18 +59,27 @@ export function makeKit(url, tag) {
     GEO.set(key, g);
     return g;
   }
+  // (WATER-1812: a slot with water without the water's triangles (dropped from geometry()'s index as it is, order kept),
+  //  to every caller: piece() lays the still surface itself; a caller of the kit's geometry alone lays its own —
+  //  desertold.js's troughs. A piece that is all water (`piece` only) keeps its geometry for geometry()'s callers)
+  const wet = (name, kind, all = false) => { const g = geometry(name, kind), kw = g && kitWater(tag, name); return kw && (all || !kw.pieceOnly) ? kw.slot(kind, g) : g; };
   function piece(name) {
     const E = DATA?.pieces?.[name];
     if (!E) return null;
     const root = new THREE.Group();
     root.name = tag + ':' + name;
+    // (WATER-1812: a piece with water in a slot — kit126's fountain, kit146's fountain and well, the tap, props130's
+    //  trough —: those triangles out of the slot (wet() above), a still surface of oldwater.js laid there, one
+    //  material game-wide)
+    const kw = kitWater(tag, name);
     for (const kind of Object.keys(E.slots)) {
-      const m = new THREE.Mesh(geometry(name, kind), kitMaterial(kind));
+      const m = new THREE.Mesh(wet(name, kind, true), kitMaterial(kind));
       m.name = name + '.' + kind; m.castShadow = true; m.receiveShadow = true;
       root.add(m);
     }
+    if (kw) for (const w of kw.surfaces()) root.add(w);
     root.userData = { piece: name, colliders: E.colliders, spots: E.spots || {}, bounds: E.bounds, tris: E.tris };
     return root;
   }
-  return { load, groups: () => (DATA ? DATA.groups : null), geometry, piece, data: () => DATA };
+  return { load, groups: () => (DATA ? DATA.groups : null), geometry: wet, piece, data: () => DATA };
 }

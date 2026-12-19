@@ -25,7 +25,7 @@ import { MAT, rbox, plane, cyl, sphere, lathe, torus, canvasTex, Kit } from './p
 import * as P from './props.js';
 import { occOf } from '../engine/occlude.js';
 import { cut203 } from './clutter203.js';   // (P203 CLUTTER-203)
-import { OW, pondWater } from './oldwater.js';   // (OLD-WATER: the pond's water; ?oldwater=old the flat disc)
+import { OW, pondWater, W1812, stillWater, stillRect, stillDisc } from './oldwater.js';   // (OLD-WATER: the pond's water; ?oldwater=old the flat disc. WATER-1812: the trough's)
 
 const PUMP = { x: -42.0, z: 65.0 };
 const GARDEN = { x: -60.0, z: 83.5 };   // (west of the house, where the ground is flat)
@@ -85,8 +85,12 @@ export function buildTownLife(root, physics, W) {
     // the trough: a stone basin east of the pump, water inside when it runs
     const tx = x + 1.3, tz = z;
     k.add(rbox(1.2, 0.45, 0.6, 0.05), MAT.stone('grey', 1), tx, y + 0.22, tz);
-    const water = new THREE.Mesh(new THREE.PlaneGeometry(1.0, 0.42), new THREE.MeshStandardMaterial({ color: '#7ab8e0', roughness: 0.1, metalness: 0.1, transparent: true, opacity: 0.85 }));
-    water.rotation.x = -Math.PI / 2; water.position.set(tx, y + 0.3, tz); g.add(water);
+    // (WATER-1812: running, the trough holds Citadel's still water, flush on the stone's top (the old film's 0.4 lay inside
+    //  the solid block, never seen); stopped, the old thin film low in it. `?water1812=old`: the film at both levels as before)
+    const film = new THREE.MeshStandardMaterial({ color: '#7ab8e0', roughness: 0.1, metalness: 0.1, transparent: true, opacity: 0.85 });
+    const water = W1812 ? new THREE.Mesh(stillRect(1.0, 0.42), film) : new THREE.Mesh(new THREE.PlaneGeometry(1.0, 0.42), film);
+    if (!W1812) water.rotation.x = -Math.PI / 2;
+    water.position.set(tx, y + 0.3, tz); water.name = 'lane trough water'; g.add(water);
     const stream = new THREE.Mesh(cyl(0.02, 0.025, 0.45, 6, true), new THREE.MeshStandardMaterial({ color: '#cfe8ff', transparent: true, opacity: 0.7, roughness: 0.05 }));
     stream.position.set(x + 0.36, y + 0.55, z); stream.visible = false; g.add(stream);
     box(x, z, 0.5, 0.5, y + 1.7, { noStand: true });
@@ -127,7 +131,7 @@ export function buildTownLife(root, physics, W) {
     L.pump = {
       x, z, running: false, use: { x: x - USE_D, z, a: Math.PI / 2 },
       pipe: { x: px, z0: z - 7, z1: z + 7, gap: [gz0, gz1] }, sign: { x: sx, z: sz }, valve: { x: px, z: vz },
-      setRunning(b) { this.running = b; stream.visible = b; water.material.opacity = b ? 0.9 : 0.25; water.position.y = y + (b ? 0.4 : 0.26); if (b) rest = 0; handle.rotation.z = rest; },
+      setRunning(b) { this.running = b; stream.visible = b; if (W1812) water.material = b ? stillWater('fountain') : film; film.opacity = b ? 0.9 : 0.25; water.position.y = y + (b ? (W1812 ? 0.452 : 0.4) : 0.26); if (b) rest = 0; handle.rotation.z = rest; },
       setFree(b) { rest = b || this.running ? 0 : SEIZED; if (pumpT <= 0) handle.rotation.z = rest; },   // (the valve pin out: the handle drops level)
       // handsAt(): where the hands are now (world), or none for a stroke on its own
       stroke(handsAt = null, dur = 0.6) { pumpT = dur; hands = handsAt; },
@@ -384,7 +388,7 @@ export function buildTownLife(root, physics, W) {
     // the water barrel (open, full), beside the engine
     const wx = s.x - 2.95, wz = s.z + 0.45, wy = gy(wx, wz);
     k.at(wx, wy, wz, 0, () => P.barrel(k, { r: 0.36, h: 0.8, pal: 'honey' }));
-    const bw = new THREE.Mesh(new THREE.CircleGeometry(0.3, 16), new THREE.MeshStandardMaterial({ color: '#5a90b8', roughness: 0.1 })); bw.rotation.x = -Math.PI / 2; bw.position.set(wx, wy + 0.74, wz); g.add(bw);
+    const bw = W1812 ? new THREE.Mesh(stillDisc(0.3, 16), stillWater('dark')) : new THREE.Mesh(new THREE.CircleGeometry(0.3, 16), new THREE.MeshStandardMaterial({ color: '#5a90b8', roughness: 0.1 })); if (!W1812) bw.rotation.x = -Math.PI / 2; bw.position.set(wx, wy + 0.74, wz); g.add(bw);   // (WATER-1812)
     physics.add({ type: 'cyl', x: wx, z: wz, r: 0.38, top: wy + 0.82, noStand: true });
     const cw = toW(0.7, 0.7);
     // the coupler's heat, readable at room scale: the brass goes dull red (warming), then bright orange with a halo
