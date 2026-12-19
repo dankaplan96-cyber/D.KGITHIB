@@ -2962,3 +2962,19 @@ Add to phase 1c (the village), our own design in the island's language: oil lant
 - Merged on the integration branch since your base: WATER-1812 (all still water like Citadel's; Kesh basin/trough and
   Hacienda bath touched in desertpolish1.js / desertold.js / desertdress.js / rooms161i.js: watch for conflicts),
   LIFE-165 B2 and B5, FIGHT-1812 c. Merge origin into your branches before the owner reviews.
+
+## 19.12 afternoon (cloud): THE OWNER APPROVED D1, D2, D3 AND D4 (DESERT-1812-MERGE, first in your queue)
+The owner saw the four district sheets (before / after / in game) and approved all four for the game.
+Please make ONE branch for the cloud to merge, `local/desert-1812-all`:
+1. Start from `origin/ccr-c1c2c4b9-dep6ed` (it has the temple entrance, WATER-1812, B2, B5, FIGHT-1812c and the suite
+   fixes; WATER-1812 touched desertpolish1.js, desertold.js, desertdress.js, rooms161i.js, kitpack.js).
+2. Merge the kit, with its follow-up first: ONE shared cached glass material (`GLASS_KIT()` must not make a new
+   material per call); say the draw calls at the village at dusk, old vs new.
+3. Then d0 → d1 → d2 → d3 → d4 (one wiring of the kit: desert1812plan.js / props613.js; every compare block kept in
+   tests/desert1812d0.mjs; WORLD_ART_REQUESTS sections all kept).
+4. Run: desert1812d0..d4, desert1812t, desert1812kit, desert-polish1/3/4, desert-life, park170, puzzles205, life165,
+   life165d (the Hacienda's cistern), water1812, feet-on-surface (desert), module-parse, dialogue-check, and
+   `CHAPTERS=4,5,10 node tests/feedback-guard.mjs`. Short runs, one at a time.
+5. Push the branch and write the commit here. The cloud merges it, re-dubs `dl_school` and any other changed line,
+   and runs the long suites.
+D5 (harbour) after this, on top of `local/desert-1812-all`.
