@@ -8582,3 +8582,20 @@ Audit only, no game changes (branch `local/desert-1812-audit`). Owner's rule for
 - For D4: `BUNK_SLOT` (87.0, -12.4) kept free in the post's NE corner. The School mask's collider (crater.js SCHOOL_SITE) stands 0.34 m over its drawn top; feet-on-surface finds the float now that the ground behind the mask is the original's.
 - Tests as printed: desert1812d3 PASS (new), desert1812d0 PASS (its `_cam` stamp no longer compared; its old1812 dump is clock-sensitive, one run FAILed and the rerun PASSed), module-parse, edges168, places164-network, puzzles205 B, desert1812t, desert-polish3 (guard 450), life165, desert-life PASS; chapter4 FAIL 25 = the same 25 as `?desert1812=old`; chapter5 FAIL 3 = the same with old; feet-on-surface desert FAIL 1 (the mask, D4); vehicles2-191 FAIL 1 (B2, Doran's boat line, not D3).
 - Pictures: `captures/desert-1812/d3/` (before/after, RTX 4060 High 1080p); compare sheet with the original outside the repo (lba2study/desert/review/d3/d3-compare.jpg).
+
+## 19.12 DESERT-1812 D4: crater and School
+
+- **The crater holds only the original's pieces now.** The approved kit's four horned statues, two crypt gates, lantern post, four dead red trees, two stone tubs and the north warning sign stand on the original's spots (`src/game/desertd4.js`). Two are off the spot. One tree is 0.75 m south, clear of our cemetery's south wall. The east tub is 0.8 m west: the original's spot is inside the valley's east bank. The tubs stand with their long side toward the valley, as the original's block before the door does. Our two red-leaved trees, the white blocks at the door and two of the three SCHOOL OF MAGIC boards are cut. One board stands at the mask.
+- **The crew's bunkhouse** (door `s28`, the crew's board) has left the crater for D3's slot at the research post's new site, (87.0, -12.4). Its door is on the west face, into the yard.
+- **The dormitory hall** (door `hall`, the study crystal, the name board, Oni) has left the harbour pool. It stands on free ground west of Tali's court at (-14.2, 21.2), turned so its door opens west onto the yacht stop's lane. It is the same building, on a footing.
+- **The School group** (the master and three pupils) stands at the mask's stone tubs (`SCHOOL_ROUND`). The harbour's saucer plaza no longer has them, nor the basin and herb bed.
+- **At the harbour:** the dormitory wall is cut, with its rock slab, its body, its three boulders, the horned pair at the rill and the dorm garden. Its ground is paving at 1.3 m, left for D5's quay. The forecourt's block, the bridge over the channel and the stair down to the plaza are cut too (a stair to nowhere without the wall); the channel is filled to the original's 0.3 m and paved like the plaza.
+- **Crater floor:** the valley's slope rule never cuts more than 0.5 m under the original's ground. The floor is within 0.5 m of LBA2's, except our flagged path's bed and the cemetery's apron and dune.
+- **Switch:** everything is behind `?desert1812=old`, which gives today's island.
+- **The mask's body collider** (D3's note) now ends at the drawn crown and is never stood on. With D3's ridge back behind the mask, its flat top had held Twinsen 0.34–0.70 m above the mask. The bunkhouse reads D3's `BUNK_SLOT` from extras.js.
+- **Dressing:** the areas' dressing passes (dress139, nature142) re-flow 31 pieces elsewhere round the moved doors and the crater's pieces. The D0 test lists them; it does not fail on them.
+- **Kit wiring:** the lines are D3's own, so the two branches merge cleanly. D1 wires the kit through oasisd1.js; keep one.
+- **Open items:**
+  - The wire coil and the west warning sign are left to D7 (yacht and track lanes).
+  - The School board's slate, `dl_school`, now reads "DORMITORY BY THE YACHT STOP" (English and Hebrew). Its voice line still says "by the pool": the cloud should re-dub it.
+- Doc: `docs/lba-maturity/DESERT-1812-D4.md`. Test: `tests/desert1812d4.mjs`. Pictures: `captures/desert-1812/d4/` (before and after, GPU High 1920x1080). The comparison sheet with the original stays outside the repo.

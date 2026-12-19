@@ -49,7 +49,7 @@ import { PRACTICE161 } from './rooms161d.js';   // (ROOMS-161d: the practice roo
 //  its people with it, no edit here. Each stop's numbers are offsets from its anchor, the same spots as before)
 import { POST_N, DIG_AT, YARD } from './desert1812/extras.js';   // (DESERT-1812 D3: the yard's offsets from the post's north fence, YARD)
 import { CAFE_AT, BAZAAR_AT, FOUNTAIN, HATCH, WASH_AT, HANNA, PEBBLES } from './desert1812/kesh.js';
-import { SCHOOL_YARD, DORM } from './desert1812/crater.js';
+import { SCHOOL_YARD, DORM, SCHOOL_ROUND, SCHOOL_SHORE } from './desert1812/crater.js';   // (DESERT-1812 D4: SCHOOL_ROUND, the group's stops at the mask's tubs; SCHOOL_SHORE)
 import { PLAZA } from './desert1812/harbour.js';
 import { OASIS_D1, POOL_BANK } from './desert1812/oasis.js';   // (DESERT-1812 D1: Safi's jars at the moved pool)
 
@@ -82,6 +82,10 @@ export const DIG_YARD = {
 // (NO-AIR 3) the School's water basin on the plaza's west edge, by the channel it is filled from; Kesh's things: the
 // children's pebble game on a flat stone by the oasis, the water jars Safi fills at the shore
 const SY = SCHOOL_YARD, BASIN = { x: SY.x - 3.45, z: SY.z - 4.4 };   // (DESERT-1812 D0: the School group's yard, and the basin from it)
+// (DESERT-1812 D4: the group at the mask's stone tubs, its stops desert1812/crater.js SCHOOL_ROUND's (no basin, no herb
+//  bed: the tubs are the water); Oni's stops in the turned dormitory door's frame)
+const SCH4 = SCHOOL_ROUND, LA4 = (a) => LA(a[0], SY, ...a.slice(1));
+const LD = (id, lx, lz, tx, tz, act, dur, o) => { const p = DORM.at(lx, lz), t = DORM.at(tx, tz); return L(id, p.x, p.z, t.x, t.z, act, dur, o); };
 // (DESERT-1812 D1: the jars go with the pool to its south-east bank; the pebble game stays by Sani's mark in the plaza,
 //  where his round kneels at it, castrounds.js)
 export const KESH_LIFE = { pebbles: { x: PEBBLES.x, z: PEBBLES.z },   // (DESERT-1812 D2: by the boy's mark, kesh.js PEBBLES; old (−45.6, −6.85))
@@ -243,25 +247,25 @@ const DESERT_PEOPLE = [
   // (DESERT-POLISH-4: Orbo in an old bunny's own body, the School's blue: he wore Rector Hougo's ('magus'), and the two
   //  read as one man on the plaza and in the hall. ?desertpolish4=old: Hougo's)
   { id: 'sc_master', char: DP4 ? 'lharElder' : 'magus', ...(DP4 ? { colors: { tunic: '#2a3a8a', tunicTrim: '#f2d060', belt: '#f2d060', pants: '#2a3a8a' } } : {}), tint: '#dfe8ff', speed: 0.75, color: '#9fc0ff', start: 0, area: 'desert', phase: school, rounds: {
-    school: [
+    school: SCH4 ? SCH4.sc_master.map(LA4) : [
       LA('m_watch', SY, 2.85, -3.8, -0.15, -5.0, 'stand', [16, 24], { gest: ['nod'] }),
       LA('m_water', SY, -3.35, -2.2, -5.55, -2.2, 'stand', [6, 9], { gest: ['sigh'] }),
       LA('m_look', SY, 2.05, 3.0, -7.55, 1.7, 'stand', [8, 12], { gest: ['nod'] }),   // (a look across at the chin door)
     ] } },
   { id: 'sc_pupa', char: 'lulu', tint: '#e6f2ff', speed: 1.2, color: '#a8d0ff', start: 0, area: 'desert', phase: school, rounds: {
-    school: [
+    school: SCH4 ? SCH4.sc_pupa.map(LA4) : [
       LA('a_spell', SY, -1.15, -5.0, 0.85, -5.0, 'stand', [18, 26], { pair: 'spell', mate: 'sc_pupb' }),
       L('a_draw', BASIN.x + 0.95, BASIN.z + 0.5, BASIN.x, BASIN.z + 0.5, 'dip', [5, 7], { carry: 'can' }),   // (NO-AIR 3: a hand into the water basin at the plaza's edge: the channel's water lies below the paving, out of reach)
       LA('a_water', SY, 2.05, 1.5, 2.05, 0, 'tend', [8, 12], { carry: null }),                            // (the herbs watered kneeling at the bed's north end: the bed is ankle high)
     ] } },
   { id: 'sc_pupb', char: 'tim', tint: '#eaffea', speed: 1.3, color: '#a0e0a0', start: 0, area: 'desert', phase: school, rounds: {
-    school: [
+    school: SCH4 ? SCH4.sc_pupb.map(LA4) : [
       LA('b_spell', SY, 0.85, -5.0, -1.15, -5.0, 'stand', [18, 26], { pair: 'spell', mate: 'sc_pupa' }),
       LA('b_tend', SY, 0.95, -1.7, 1.55, -0.8, 'tend', [9, 13]),
       LA('b_look', SY, 0.85, 2.0, -7.55, 1.7, 'stand', [5, 8], { gest: ['shrug'] }),
     ] } },
   { id: 'sc_pupc', char: 'desertkid_b', tint: '#fff2ec', speed: 1.4, color: '#ffc0a0', start: 1, area: 'desert', phase: school, rounds: {
-    school: [
+    school: SCH4 ? SCH4.sc_pupc.map(LA4) : [
       L('c_dip', BASIN.x + 0.95, BASIN.z - 0.5, BASIN.x, BASIN.z - 0.5, 'tend', [4, 6]),   // (the smallest pupil kneels at the basin, both hands in the water)
       LA('c_pillar', SY, -0.85, -1.6, -1.75, -0.7, 'stand', [5, 8], { gest: ['shrug'] }),
     ] } },
@@ -271,8 +275,9 @@ const DESERT_PEOPLE = [
     school: [
       // (1 m east of where she stood: that was 1.7 m from the centre of the School wall's big boulder (desertold.js
       //  OLD_ROCKS −72.0, −68.1, its collider 2.2 m round), inside it, its top her floor)
-      LA('oni_door', DORM, -1.6, -1.79, 0, -0.79, 'stand', [20, 30], { gest: ['sigh'] }),
-      LA('oni_look', DORM, 2.9, -2.29, 1.75, -0.29, 'stand', [8, 12], { gest: ['shrug'] }),   // (a look up at the study crystal)
+      // (DESERT-1812 D4: in the door's own frame, DORM.at: the hall is turned at its new site)
+      LD('oni_door', -1.6, -1.79, 0, -0.79, 'stand', [20, 30], { gest: ['sigh'] }),
+      LD('oni_look', 2.9, -2.29, 1.75, -0.29, 'stand', [8, 12], { gest: ['shrug'] }),   // (a look up at the study crystal)
     ] } },
   ...(DP4 ? TOWN_PEOPLE() : []),
 ];
@@ -282,7 +287,7 @@ const HERB_BED = { x: SCHOOL_YARD.x + 2.05, z: SCHOOL_YARD.z, w: 0.9, l: 1.9 }; 
 // this box (walknav.js addShore). The plaza's people stay on it: the bridge to the chin door is two split steps the
 // planner does not walk (its deck stands 1.3 m over the channel), so the School's door is the pupils' inside (the
 // classroom's three, below), not a door these walk through
-const SCHOOL_PLAZA = { x0: PLAZA.x0 + 0.05, x1: PLAZA.x1 - 0.2, z0: PLAZA.z0 + 0.05, z1: PLAZA.z1 - 0.1, min: 0.2 };   // (DESERT-1812 D0: the plaza's paving, desert1812/harbour.js PLAZA, just inside its edge)
+const SCHOOL_PLAZA = SCHOOL_SHORE || { x0: PLAZA.x0 + 0.05, x1: PLAZA.x1 - 0.2, z0: PLAZA.z0 + 0.05, z1: PLAZA.z1 - 0.1, min: 0.2 };   // (DESERT-1812 D4: the crater's floor before the mask)   // (DESERT-1812 D0: the plaza's paving, desert1812/harbour.js PLAZA, just inside its edge)
 
 // ================================================================== the Hamalayi (hamalayi.js's frame: the area at x 4300)
 // Lhar: the square's shrine (−8, 13), the story's villagers' marks v1 (−18, 8), v2 (−14, 1), v3 (0, 2), Yorna (−6, 6),
@@ -744,11 +749,11 @@ export function dressStoryLife(game, area) {
       put(BR.x - 0.33, BR.z, 0, (k) => barrel1(k, 0.3, 0.82));
       put(BR.x + 0.33, BR.z - 0.1, 0, (k) => barrel1(k, 0.28, 0.78));
       put(TP.x, TP.z, 0, tripod);
-      put(HERB_BED.x, HERB_BED.z, 0, herbBed);
+      if (!SCH4) put(HERB_BED.x, HERB_BED.z, 0, herbBed);   // (DESERT-1812 D4: no herb bed at the mask)
       // (NO-AIR 3: the things the crew's, the pupils' and Kesh's hands were missing)
       put(Y.hearth.x, Y.hearth.z, 0, hearthStone);
       put(Y.sieve.x, Y.sieve.z, 0, sieve);
-      put(BASIN.x, BASIN.z, 0, basin);
+      if (!SCH4) put(BASIN.x, BASIN.z, 0, basin);   // (DESERT-1812 D4: the stone tubs are the water)
       put(KESH_LIFE.pebbles.x, KESH_LIFE.pebbles.z, 0.4, pebbleStone);
       put(KESH_LIFE.jars.x + 0.21, KESH_LIFE.jars.z + 0.06, 0, (k) => k.at(-0.21, 0, -0.06, 0, () => waterJars(k)));
     });

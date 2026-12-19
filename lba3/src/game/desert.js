@@ -82,11 +82,12 @@ import { buildKeshD2 } from './desert1812/keshd2.js';   // (DESERT-1812 D2: Kesh
 import { POST, POST_PARTS, CAMP, CAMP_Y, CAMP_KEEP, EXTRA_SPOTS, DIG, DIG_KEEP, RUINS, RUINS_Y, RUINS_KEEP, D3, OLD_POST } from './desert1812/extras.js';   // (DESERT-1812 D3: the post on the free sand east of the rock, the camp trimmed; ?desert1812=old)
 import { GLIDER, GLIDER_Y, GLIDER_KEEP } from './desert1812/glider.js';
 import { TRACKS, YACHT, YACHT_ENDS } from './desert1812/paths.js';
-import { VALLEY, SCHOOL_YARD, DORM } from './desert1812/crater.js';
+import { VALLEY, SCHOOL_YARD, DORM, CRATER_CUT } from './desert1812/crater.js';
+import { buildD4, d4Clear, d4SaneSpot } from './desertd4.js';   // (DESERT-1812 D4: the crater's kit pieces; ?desert1812=old: none)
 import { W167T, VENT167, hall167, hallDrift167, MASK167_ROCKS } from './world167t.js';   // (WORLD-167t: the condenser hall's door and vents, the saguaros' arms; ?world167=old)
 import { E202, esmerGround, esmerClear, esmerTrack, buildEsmerPlaces } from './esmer202.js';   // (ESMERBASE-202, the default, ?esmer202=old turns it off: the mesa's climb, the top, the base's two ways in)
 // (no scatter on BU-70's places, nor on ESMERBASE-202's: each filtered after the draws, so the rest keep their places)
-const placeClear = (x, z, r = 0) => bu70Clear(x, z, r) || esmerClear(x, z, r) || dp1Clear(x, z, r) || dp4Clear(x, z, r) || d1812Clear(x, z, r) || (OD1 && oasisClear(x, z, r)) || (KD2 && keshClearD2(x, z, r));
+const placeClear = (x, z, r = 0) => bu70Clear(x, z, r) || esmerClear(x, z, r) || dp1Clear(x, z, r) || dp4Clear(x, z, r) || d1812Clear(x, z, r) || d4Clear(x, z, r) || (OD1 && oasisClear(x, z, r)) || (KD2 && keshClearD2(x, z, r));
 // (DESERT-1812 D2: nothing scattered on the town's block, its paving, lane and terrace, nor round Safi's family's house
 //  by the oasis: filtered after the draws, as D1's, so everything else on the island keeps its place)
 const inRectD2 = (R, x, z, m = 0) => x > R.x0 - m && x < R.x1 + m && z > R.z0 - m && z < R.z1 + m;
@@ -669,11 +670,15 @@ function groundGrid() {
   if (DBRK) {
     const V = VALLEY, ix0 = Math.max(1, Math.floor((V.x0 - x0) / step)), ix1 = Math.min(n - 2, Math.ceil((V.x1 - x0) / step)), iz0 = Math.max(1, Math.floor((V.z0 - x0) / step)), iz1 = Math.min(n - 2, Math.ceil((V.z1 - x0) / step));
     const lim = (i, j) => { const x = x0 + i * step, z = x0 + j * step, e = Math.min(x - V.x0, V.x1 - x, z - V.z0, V.z1 - z); return e <= 0 ? Infinity : V.k * step + 6 * (1 - smoothstep(0, V.soft, e)); };
+    // (DESERT-1812 D4: never more than CRATER_CUT under the ground as it was, the original's: the crater's floor within
+    //  0.5 m of LBA2's; ?desert1812=old: no limit)
+    const h0 = CRATER_CUT < Infinity ? h.slice() : null;
     for (let pass = 0, moved = 1; pass < 30 && moved; pass++) {
       moved = 0;
       for (let j = iz0; j <= iz1; j++) for (let i = ix0; i <= ix1; i++) {
         const k = j * n + i, L = lim(i, j); if (L === Infinity) continue;
-        const m = Math.min(h[k - 1], h[k + 1], h[k - n], h[k + n]) + L;
+        let m = Math.min(h[k - 1], h[k + 1], h[k - n], h[k + n]) + L;
+        if (h0) m = Math.max(m, h0[k] - CRATER_CUT);
         if (h[k] > m + 1e-4) { h[k] = m; moved++; }
       }
     }
@@ -2224,7 +2229,9 @@ export function* buildDesertSteps(scene, physics) {
   { const s1 = R.saneSpot; R.saneSpot = (at) => s1(at) || dp2SaneSpot(R, at, ox, oz); }
   { const s2 = R.saneSpot; R.saneSpot = (at) => s2(at) || dp3SaneSpot(R, at, ox, oz); }
   buildPolish4({ R, B, col, H, W, group });   // (DESERT-POLISH-4, desertpolish4.js: the kerb, Baldino's letter box, the hatch, the washing line, the School's graves)
+  buildD4({ R, B, col, H, W, physics });   // (DESERT-1812 D4, desertd4.js: the crater's kit pieces on the original's spots)
   { const s3 = R.saneSpot; R.saneSpot = (at) => s3(at) || dp4SaneSpot(R, at, ox, oz); }
+  { const s6 = R.saneSpot; R.saneSpot = (at) => s6(at) || d4SaneSpot(R, at, ox, oz); }   // (DESERT-1812 D4: inside a crater piece, the moved hall or tower)
   // DESERT-BREAK (FEEDBACK-REGISTRY row 343): each pass moves an old save that stands within 0.45-0.5 m of one of its
   // solids to that pass's nearest open spot, and the island has four of those for DP1: a save a metre in front of the
   // café's counter, by a table, loaded 7.2 m away in the square. A spot outside every solid's own box, on the ground

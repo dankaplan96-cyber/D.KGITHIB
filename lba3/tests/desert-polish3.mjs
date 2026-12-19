@@ -19,6 +19,7 @@
 //   ?desertpolish2=old     no kiosk at all (DESERT-POLISH-2's switch still honoured); the park's gate and well still there
 // A stuck point is input held with no progress for 0.5 s. Automated runtime only (SwiftShader).
 import { launch, open, menu, done, checker } from './lib/boot.mjs';
+import { D4 } from '../src/game/desert1812/crater.js';   // (DESERT-1812 D4: the harbour's channel filled with its bridge)
 const { check } = checker();
 let { browser, page } = await launch();
 const ev = (f, a) => page.evaluate(f, a);
@@ -73,7 +74,9 @@ await boot('');
 const s2 = await ev(() => { const R = dp.R(); return { pits: R.pits3, clean: R.dp3Clean, rocks: R.rockCount, sample: dp.sample(3) }; });
 const filled = (s2.pits || []).filter((p) => !p[3]);
 console.log('INFO step 2', JSON.stringify({ pits: s2.pits, clean: s2.clean, rocks: s2.rocks, sample: s2.sample }));
-check('2a stray sea pools standing in the dunes (cut off from the sea by dry ground) are found and lifted to sand; the dorm pool and the dig\'s, oasis\'s and channel\'s water kept', filled.length >= 4 && (s2.pits || []).some((p) => p[3]), { pits: s2.pits });
+// (the channel's water was the one kept pit; under DESERT-1812 D4 the channel is filled, no pit there at all)
+const rillPit = (s2.pits || []).some((p) => p[0] >= -66 && p[0] <= -62 && p[1] >= -81 && p[1] <= -68);
+check('2a stray sea pools standing in the dunes (cut off from the sea by dry ground) are found and lifted to sand; the dorm pool and the dig\'s, oasis\'s and channel\'s water kept' + (D4 ? ' (D4: the channel filled, no pit there)' : ''), filled.length >= 4 && (D4 ? !rillPit : (s2.pits || []).some((p) => p[3])), { pits: s2.pits });
 const pools = await ev((filled) => filled.map(([x, z]) => [x, z, +game.physics.groundAt(3400 + x, z, 30).toFixed(2)]), filled);
 check('2b the ground where each pool stood is now above the water line', pools.every((p) => p[2] > -0.1), { pools });
 // (DESERT-1812 D3: the research post's old pad is the original's rock and dunes again, so the island has fewer flat samples:
