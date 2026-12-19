@@ -72,6 +72,7 @@ import * as UNDERGAS from './isles1912/undergas.js';
 import * as PLATFORM from './isles1912/platform.js';
 import * as LIFTDOCK from './isles1912/liftdock.js';
 import { MOSQ812 } from './isles1912/mosquibee.js';   // (MOSQ-812, moved there)
+import { paving1912 } from './isles1912/otringal-paving.js';   // (ISLES-1912 I1a: Otringal's town paving)
 // (#17: a batch that keeps nothing: esmerBuilding asked where a house's door would be, nothing drawn)
 const NO_BATCH = { add() { return this; }, addM() { return this; } };
 
@@ -1297,7 +1298,10 @@ function buildIsland0(scene, physics, name, L, at) {
     return smoothstep(0, cell * 0.5, (n - KP_T) / g) * smoothstep(0.88, 0.78, slope);   // (the depth inside the patch, m: the noise over its gradient)
   };
   // WA-11 (proto): [rock, pave] shares of the island's bare patches at x,z (none on the landing pad or the paved squares)
-  const BG = BARE[name] && { ...BARE[name], col: PAL ? lin(PAL.stone) : C(BARE[name].stone), tr: BARE[name].rock ? BARE_T(BARE[name].rock) : 9, tp: BARE[name].pave ? BARE_T(BARE[name].pave / (1 - BARE[name].rock)) : 9 };
+  // (ISLES-1912 I1a: Otringal's town paving is the original's plan now, paving1912 below: no WA-11 paving pieces and so no
+  //  kerb stones round them; the bare rock patches as before)
+  const BARE1912 = name === 'otringal' && OTRINGAL.NEW1912 ? { ...BARE.otringal, pave: 0 } : BARE[name];
+  const BG = BARE1912 && { ...BARE1912, col: PAL ? lin(PAL.stone) : C(BARE1912.stone), tr: BARE1912.rock ? BARE_T(BARE1912.rock) : 9, tp: BARE1912.pave ? BARE_T(BARE1912.pave / (1 - BARE1912.rock)) : 9 };
   // (P140: the ground's slope averaged over 1.5 m round a point, on the data grid's heights read bilinear (heightFn reads
   //  its nearest point), for the WA-11 paving patches: the old fade on the point's own slope drew their edge along every
   //  bump, a ragged line; the averaged slope's line is smooth)
@@ -1876,6 +1880,19 @@ function buildIsland0(scene, physics, name, L, at) {
         B.add(frameGeo(td, 0.18, 0.1), EP.archTiles(), o.x + Math.sin(da) * (rr - 0.02), y0 + 0.3, o.z + Math.cos(da) * (rr - 0.02), 0, da);
         col({ type: 'cyl', x: o.x, z: o.z, r: rr, top, noStand: true });
         fitAdd({ region: 'isle_' + name, name: `tower (${o.x.toFixed(1)}, ${o.z.toFixed(1)})`, round: true, x: o.x + ox, z: o.z + oz, ry: da, oy: y0, w: (rr + 0.12) * 2, d: (rr + 0.12) * 2, base: 0.3 - tb, plinth: 0.3, floor: 0.3, steps: 0.45 });
+        break;
+      }
+      case 'lowWall': {   // (ISLES-1912 I1a: the original's low walls (Otringal's body 19) on its lines: calm stone under a
+        // straight coping, each length closed up to the next (the original's 0.77 m on a 0.856 m pitch), on our ground
+        // (its top 0.48 m over the highest ground under it, its foot into the lowest: he steps over it, STEP_UP); a length
+        // across a step of our ground (over 0.35 m along it) is left out)
+        const al = ex >= ez, len = Math.max(al ? ex : ez, 0.87), th = al ? ez : ex;
+        const hs = [-0.5, 0, 0.5].map((f) => gy(o.x + (al ? f * len : 0), o.z + (al ? 0 : f * len))), lo = Math.min(...hs), hi = Math.max(...hs);
+        if (hi - lo > 0.35) { R.leftOut.push({ shape: 'lowWall', x: +(ox + o.x).toFixed(2), z: +(oz + o.z).toFixed(2), why: 'step' }); break; }
+        const wt = hi + o.sy, foot = lo - 0.1, dim = (l, t) => (al ? [l, t] : [t, l]), [bx, bz] = dim(len, th - 0.06), [kx, kz] = dim(len + 0.01, th + 0.04);
+        B.add(bbox(bx, wt - 0.08 - foot, bz, 0.02, 2.2), stoneM, o.x, (foot + wt - 0.08) / 2, o.z);
+        B.add(bbox(kx, 0.08, kz, 0.015, 2.2), stoneM, o.x, wt - 0.04, o.z);
+        col({ type: 'box', x: o.x, z: o.z, hw: (al ? len : th) / 2, hd: (al ? th : len) / 2, top: wt });
         break;
       }
       case 'wall': {
@@ -2565,6 +2582,8 @@ function buildIsland0(scene, physics, name, L, at) {
   }
   // (STONE-1512: ORDER-154's relief at the ways' grass edges, after every collider is in: kept off them)
   R.relief1512 = relief1512(terrain, { seed: 1512 + SLOTS.indexOf(name), clear: physicsClear(physics, ox, oz, terrain) });
+  // ISLES-1912 I1a: Otringal's town paving over the ground, on its walked height (isles1912/otringal-paving.js; ?isles1912=old: none)
+  if (name === 'otringal' && OTRINGAL.NEW1912) R.paving1912 = paving1912({ group, heightAt: (x, z) => terrain.heightAt(x, z), land, pad });
   if (name === 'celebration') R.templePortal = buildCelPortal(group, physics);   // (ZEELICH-1: the Dark Monk's temple's portal on the plaza; the hall is celtemple.js)
   // ZEELICH-1 item 5: the Wannies' island's handles (world coordinates): where the lift sets him down, the mine's mouth,
   // the chapel's door, the ore crates by the lift's foot, and six people's places

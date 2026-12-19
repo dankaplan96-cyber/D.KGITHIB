@@ -175,7 +175,9 @@ export const STYLE = {   // the Esmers' capital: a paved plaza with a fountain, 
   //  way past each side)
   spireK: (o) => ((o.body === 37 || o.body === 42) && o.y > 25 ? 0.22 : 0.45),
   paveFlat: { R: 5, span: 7, max: 3.5 },   // (OTRINGAL-37: the high town's paving without the ground's grey peaks: paveFlat)
-  layout: otrLayout, house: otrHouse, shape: (o) => (o.body === 146 && o.kind === 'building' ? 'yardWall' : W167 && (o.body === 21 || o.body === 22) ? 'obench' : W167 && (o.body === 37 || o.body === 42) && o.y > 25 ? 'pdrum' : otrShape(o)), cellBatch: 48,
+  // (ISLES-1912 I1a: the original's low walls (body 19: 96 lengths of 0.77 m, 0.48 m high, he steps over them) round the
+  //  high square and in the south terrace's garden, walls on its lines; before, the 'plant' kind, not built as walls)
+  layout: otrLayout, house: otrHouse, shape: (o) => (o.body === 146 && o.kind === 'building' ? 'yardWall' : NEW1912 && o.body === 19 ? 'lowWall' : W167 && (o.body === 21 || o.body === 22) ? 'obench' : W167 && (o.body === 37 || o.body === 42) && o.y > 25 ? 'pdrum' : otrShape(o)), cellBatch: 48,
   w167: { layout: otrLayout167 },   // (WORLD-167z: the plaza's benches, 'obench'; the high town's drums, 'pdrum')
   landmark(api) {
     const f = api.near('fountain', A.square.x, A.square.z, 0, {}, 2.5);
