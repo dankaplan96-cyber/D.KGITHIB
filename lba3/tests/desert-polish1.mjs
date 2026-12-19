@@ -16,6 +16,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';   // (new URL().pathname gave C:\C:\... on Windows)
+import { D4 } from '../src/game/desert1812/crater.js';   // (DESERT-1812 D4: the pool mask cut)
 const { check } = checker();
 const TMP = fs.mkdtempSync(path.join(process.env.TMPDIR || os.tmpdir(), 'dp1-'));
 let { browser, context, page } = await launch();
@@ -182,7 +183,9 @@ await ev(CH4);
 const r8 = await ev(() => { const G = game; G.enterRoom('desert', { x: 3400 - 50, z: 2, a: 0 }, true); G.step(0.5); P.settle();
   const d = G.story.doors().find((x) => x.region === 'desert' && (x.room === 'school' || x.room === 'schoolfoyer'));
   const R = G.rooms.desert; return { door: d?.room, faces: R.faces?.length, square: !!R.dp1 }; });
-check('?desertpolish1=old: the door leads straight into the study hall, both faces stand, no square', r8.door === 'school' && r8.faces === 2 && !r8.square, r8);
+// (DESERT-1812 D4: the harbour's dormitory wall, the pool mask, is cut on the island as it is: the School's mask the one
+//  face left; both with ?desert1812=old)
+check('?desertpolish1=old: the door leads straight into the study hall, its faces stand (both; D4: the School\'s mask, the pool mask cut), no square', r8.door === 'school' && r8.faces === (D4 ? 1 : 2) && !r8.square, r8);
 await browser.close();
 fs.rmSync(TMP, { recursive: true, force: true });
 done();
