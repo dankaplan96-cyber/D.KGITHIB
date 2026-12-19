@@ -146,7 +146,10 @@ for (const r of walkedTo) console.log('WALK ' + r.room + ' ' + JSON.stringify(r.
 // (SUITE-SWEEP-612: + the Hacienda's café on Desert Island, DESERT-73, approved 29.11 as the default (?desert73=old the island
 //  before it, 72))
 const D73OLD = /desert73=old/.test(process.env.QUERY || '');
-if (!ONLY && !process.env.REGIONS) check(`every room of ISLE-HOMES open in this state was entered (${D73OLD ? 72 : 73}: 55 on the islands, 5 Kesh houses, 3 post cabins, the crew's bunkhouse, Bashir's home, ${D73OLD ? '' : 'the Hacienda, '}7 in the Hamalayi)`, all.length === (D73OLD ? 72 : 73) && all.every((r) => r.inRoom), all.length);
+// (LIFE-165 phase A shuts four Knartas homes, their people away: three AT THE DIG, one GONE FISHING (src/game/life165.js);
+//  with ?life165=old (or ?rooms161=old) they open as before)
+const L165SHUT = /(life165|rooms161)=old/.test(process.env.QUERY || '') ? 0 : 4;
+if (!ONLY && !process.env.REGIONS) check(`every room of ISLE-HOMES open in this state was entered (${(D73OLD ? 72 : 73) - L165SHUT}: ${55 - L165SHUT} on the islands, 5 Kesh houses, 3 post cabins, the crew's bunkhouse, Bashir's home, ${D73OLD ? '' : 'the Hacienda, '}7 in the Hamalayi)`, all.length === (D73OLD ? 72 : 73) - L165SHUT && all.every((r) => r.inRoom), all.length);
 
 // the keepers behind their counters, talking
 const keep = await ev(async () => {
