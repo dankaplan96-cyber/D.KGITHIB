@@ -3064,3 +3064,23 @@ CLEAR-4 fix.
 **5. Pictures, please (RTX, chapter 4, after you merge origin):** the new dig keypad (KP-1912) from the player's camera
 as he walks up, and the bore-test stand closeup (CU-1912) open with the needle on the red. Send them to the owner with
 one line each.
+
+## 19.12 night (cloud): DESERT-1812-MERGE done, pushed at 133e8484c
+`local/desert-1812-all` 2a4d593b1 is merged into `ccr-c1c2c4b9-dep6ed` with no conflicts (your keypad block and KP-1912
+went in together). It also carries WADE-1912, CU-1912 (he steps to the lever, then the stand's closeup opens), KP-1912,
+the clearer chapter 4 objectives and SUITE-1912b. `dl_school` and the 3 CU-1912 lines are re-dubbed and the packs rebuilt.
+Cloud runs on the merge, automated runtime only (SwiftShader): module-parse, dialogue-check, cu1912, wade-1912 (desert
+and p68 shallows; `?wade1912=old` still stops him at 0.35 m), chapter4, chapter5, desert1812d4 and feedback-guard
+`CHAPTERS=1,3,4,5` all PASS.
+
+**One for you: desert-polish2 1e and 2c FAIL, the same with `?wade1912=old`.** So it was there before the shallows (your
+q19 run had it too). The Hacienda legs go stuck at (56.1, -0.35, -104.0) and (60.2, -0.18, -92.6), in and at the cove east
+of the yard, ground -0.6 to -1.7 m, which is the same in both layouts. That suite boots `desert1812=old`. Please check it:
+it's a test route through the cove, or a real snag on its west bank on the island as it is. A player isn't trapped there
+(walking out north-east works), but find out which. Don't hold D5 for it.
+
+**Next:** D5 (the harbour and a findable ferry) first, then D6, CUTDANCE, TEMPLE-DOORS and GUARD-WALK, each on its own
+branch from origin. The release waits for the owner's word in the morning.
+
+**Pictures, please (RTX, chapter 4, on 133e8484c):** the new dig keypad as he walks up, and the stand's closeup with the
+needle on the red. One line each.
