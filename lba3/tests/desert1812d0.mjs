@@ -149,20 +149,22 @@ function d4Compare(A, B) {
   // the numbers of a structure (room, doors, rounds): grouped by their owner (the key less its last part); an owner whose
   // x, z (before or after) lies in D4's places, or one of D4's own (the School's and the dormitory's people, R.d4,
   // the moved anchors), may change; any other owner that changed fails
-  const own = /^(dp3Clean|rockCount|d4\b|studyLamp|s28board|schoolYard|dorm\b|dormSill|oldHomes)|storylife\.\d+\.(rounds\.school|rounds\.dorm)|\.(sc_master|sc_pup[abc]|oni)\b/;
+  // (occAuto: a count of the island's scenery colliders, each compared by place above; one less with the harbour's forecourt block)
+  const own = /^(dp3Clean|rockCount|d4\b|studyLamp|s28board|schoolYard|dorm\b|dormSill|oldHomes|occAuto$)|storylife\.\d+\.(rounds\.school|rounds\.dorm)|\.(sc_master|sc_pup[abc]|oni)\b/;
   // (a list of things with ids — the reads, the doors — by id, not by place in the list: one gone shifts the rest)
   const byId = (M) => { const ids = {}, seen = {}; for (const [key, v] of Object.entries(M || {})) { const m = /^(.*)\.(\d+)\.id$/.exec(key); if (m && typeof v === 'string') { const n = (seen[m[1] + v] = (seen[m[1] + v] || 0) + 1); ids[m[1] + '.' + m[2]] = m[1] + '.[' + v + (n > 1 ? '#' + n : '') + ']'; } }
-    // (no id: a list's item with a place goes by its place)
+    // (no id: a list's item with a place goes by its place; the filled pits (pits3: [x, z, cells, kept]) by their first two)
+    for (const [key, v] of Object.entries(M || {})) { const m = /^(pits\d*)\.(\d+)\.0$/.exec(key); if (m && typeof v === 'number' && typeof M[m[1] + '.' + m[2] + '.1'] === 'number') ids[m[1] + '.' + m[2]] = m[1] + '.[@' + v.toFixed(2) + ',' + M[m[1] + '.' + m[2] + '.1'].toFixed(2) + ']'; }
     for (const [key, v] of Object.entries(M || {})) { const m = /^(.*)\.(\d+)\.x$/.exec(key); if (m && !ids[m[1] + '.' + m[2]] && typeof v === 'number' && typeof M[m[1] + '.' + m[2] + '.z'] === 'number') ids[m[1] + '.' + m[2]] = m[1] + '.[@' + v.toFixed(2) + ',' + M[m[1] + '.' + m[2] + '.z'].toFixed(2) + ']'; }
     const R = {}; for (const [key, v] of Object.entries(M || {})) { const m = /^(.*?\.\d+)(\..*)?$/.exec(key); let k = key; if (m) { for (const pre of Object.keys(ids)) if (key === pre || key.startsWith(pre + '.')) { k = ids[pre] + key.slice(pre.length); break; } } R[k] = v; } return R; };
   const owners = (M0) => { const M = byId(M0), o = new Map(); for (const [key, v] of Object.entries(M || {})) { if (/\._\w+$/.test(key)) continue; /* (physics' own bookkeeping on a collider: _cam, _ni, _ns, not places) */ const p = key.replace(/\.[^.]*$/, ''); if (!o.has(p)) o.set(p, {}); o.get(p)[key.slice(p.length + 1)] = v; } return o; };
-  const at = (q) => { if (!q) return null; let x = q.x, z = q.z; if (Array.isArray(q['@'])) [x, , z] = q['@']; if (typeof x !== 'number' || typeof z !== 'number') return null; return [Math.abs(x) > 1000 ? x - X0 : x, z]; };
+  const at = (q, p = '') => { if (!q) return null; let x = q.x, z = q.z; if (Array.isArray(q['@'])) [x, , z] = q['@']; if (/^pits\d*\./.test(p) && x == null) { x = q['0']; z = q['1']; } if (typeof x !== 'number' || typeof z !== 'number') return null; return [Math.abs(x) > 1000 ? x - X0 : x, z]; };
   for (const part of ['room', 'doors', 'rounds']) {
     const a = owners(A[part]), b = owners(B[part]);
     for (const p of new Set([...a.keys(), ...b.keys()])) {
       const qa = a.get(p), qb = b.get(p);
       if (JSON.stringify(qa) === JSON.stringify(qb)) continue;
-      const pa = at(qa), pb = at(qb), parent = p.replace(/\.[^.]*$/, '');
+      const pa = at(qa, p), pb = at(qb, p), parent = p.replace(/\.[^.]*$/, '');
       if (/^smallThings\.|^dress139|^nature142/.test(p)) continue;   // (the dressing's own list: its colliders above)
       if (own.test(p) || (pa && d4Zone(...pa)) || (pb && d4Zone(...pb)) || (!pa && !pb && [a.get(parent), b.get(parent)].some((q) => { const w = at(q); return w && d4Zone(...w); }))) { inside.keys++; continue; }
       out.push(`${part} ${p}: ${JSON.stringify(qa)?.slice(0, 120)} -> ${JSON.stringify(qb)?.slice(0, 120)}`);
