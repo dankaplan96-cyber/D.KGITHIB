@@ -37,7 +37,7 @@ All positions below are desert-local metres in our frame (`desert1812/harbour.js
   - the ferry is moored by the landing whenever the line runs (`R.ferry`; chapter 5 hides it once the Project has taken it, as before);
   - the board stands where the way from town arrives, facing it. The play camera shows it, face on, from the north quay's ramp top (28 m) and along the quay (19 m), with nothing in front of it;
   - the map's label sits on the stop.
-- **The shut line (chapter 5)**: the stop offers no menu and no ferry is moored. A hook in `story/islands.js` lets the stop read one line when the line is shut, `tr_ferry_closed_desert`. That line is not written; it is listed for the cloud. Until it exists the stop says nothing, as before.
+- **The shut line (chapter 5)**: the stop offers no menu and no ferry is moored. One line for the shut stop, `tr_ferry_closed_desert`, is listed for the cloud. It is not written, and no code reads it yet (dialogue-check fails on a key named in code with no text). Once it exists, `story/islands.js` can offer it at the stop when `destinations()` is empty, as `portGrounded` does at Citadel's port. Until then the stop says nothing, as before.
 - **Doran, the rope, chapter 4's rope**: these follow `R.dock` and `R.rope` onto the quay.
 - **Hesk's glider (chapter 10)**: it lands on the apron at `NET_ARRIVE_D5` (−89.5, −52.5). Its wing is clear of the drift.
 - **Old saves**: a save on the old pier's deck (over the sea now) loads on the landing. A save inside a harbour piece loads at the nearest open spot beside it (`d5SaneSpot`).

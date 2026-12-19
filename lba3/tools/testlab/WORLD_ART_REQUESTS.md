@@ -8616,5 +8616,5 @@ Audit only, no game changes (branch `local/desert-1812-audit`). Owner's rule for
 - **The breakwater** is the kit's corner, five runs and end, on the original's crest. The green lighthouse is on the end's pad and the red lighthouse on the arm's tip. The gaze quest's two "stone people" are now the lighthouses' painted shafts. The DESERT-POLISH-3 tower and the two domed figures are cut.
 - **The original's spots:** the boat, the crane, the pallet, three crates, four cones and the landed Esmer shuttle, each within 1.5 m of LBA2's.
 - **Switch:** everything is behind `?desert1812=old`, which gives the island before D5.
-- **Open item for the cloud:** one line for the shut stop in chapter 5, `tr_ferry_closed_desert`. The hook is in `story/islands.js`; until the line exists the stop says nothing.
+- **Open item for the cloud:** one line for the shut stop in chapter 5, `tr_ferry_closed_desert`. No code reads it yet. Once it is written, `story/islands.js` can offer it at the stop the way `portGrounded` works at Citadel's port. Until then the stop says nothing.
 - Doc: `docs/lba-maturity/DESERT-1812-D5.md`. Test: `tests/desert1812d5.mjs`. Pictures: `captures/desert-1812/d5/` (before and after, GPU High 1920x1080). The comparison sheet with the original stays outside the repo.

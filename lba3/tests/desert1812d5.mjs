@@ -131,7 +131,7 @@ r = await ev(async () => { const G = game, f = G.flags, D = G.rooms.desert, { t 
   const it = G.findInteractable();
   return { ch: f.chapterKey, taken: !!f.c5_ferryTaken, shown: !!D.ferry?.group?.visible, it: it && { kind: it.kind, id: it.point?.id }, closedLine: t('tr_ferry_closed_desert') !== 'tr_ferry_closed_desert' }; });
 check('2b chapter 5 (the Project took the ferry): no ferry moored at the quay, no ferry menu at the stop', r.ch === 'steam' && r.taken && !r.shown && !(r.it?.kind === 'isleShuttle'), r);
-console.log('INFO 2b the shut stop\'s line (tr_ferry_closed_desert): ' + (r.closedLine ? 'written: the board says it' : 'not written yet (listed for the cloud): the stop says nothing, as before'));
+console.log('INFO 2b the shut stop\'s line (tr_ferry_closed_desert): ' + (r.closedLine ? 'written: the board says it' : 'not written yet (listed for the cloud; story/islands.js does not read it yet): the stop says nothing, as before'));
 await browser.close();
 
 // ---------------------------------------------------------------- 4 old saves
