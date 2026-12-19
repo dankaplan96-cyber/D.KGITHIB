@@ -759,7 +759,9 @@ Not used:
   channel the tick rose and wandered off the frame's edge (a probe: the tick at x -1.08 of the screen, out of it, for
   2 s of its rise). The camera now takes a second point (`camRig.isoPair`): the room's view aims between him and the
   tick, eased as before (largest step 0.09 m a frame, no cut), and stops short of losing him. Same probe: the tick
-  within 0.71 of the centre, him within 0.42. `?fight1812=old`: as before. Automated runtime only (SwiftShader).
+  within 0.71 of the centre, him within 0.42. With the tick held pinned at the post and him put on each of 48 floor
+  spots 2 m apart: before, 8 spots (all 12.8 m or more from the post) had the tick off the frame; now none (at the far
+  corner, 16.9 m off, the tick at 0.94). `?fight1812=old`: as before. Automated runtime only (SwiftShader).
 
 ### B2: the pad crawler (`bu_ship`)
 - **Who, why now.** A crystal crawler grown big in the warm, untouched dark under the craft's pad. It is our creature,
@@ -814,8 +816,8 @@ Not used:
     it before, and nothing after. The silhouette itself is unchanged. `?fight1812=old`: never cut.
   - **The two 404s (PLAY-1812b): not reproduced.** The fight run in chapter 4 with every request logged, with the
     English voices, the Twinsunian voices and in Hebrew: no response of 400 or more. The only failed requests anywhere in
-    the probes were voice packs cancelled on purpose (`net::ERR_ABORTED`), not 404s. Without the URLs, nothing was
-    changed.
+    the probes were two voice packs ending in `net::ERR_ABORTED` (chapters 1 and 4 packs, in the other rooms' runs; why
+    they were cut off is not established), not 404s. Without the URLs, nothing was changed.
 
 ### B4: the examiner (`schoolpractice`)
 - **Who, why now.** The surplus sentry with Hougo's pearl in it.
@@ -843,13 +845,15 @@ Not used:
   partly under the wall, Teb crowding the frame. Rung, the sentry now walks off its step to the dais's star (shield up,
   not to be struck on the way) and fights there: its ring is the middle (x ±4.6, z -4.2 to 4.3), the star in it, the
   desk's step and the pupils' bench out of it. The north edge is 1.8 m short of the bell, so whoever rings and stays
-  there is still in reach of its bash. Teb walks back to the west wall (-5.5, -4.8) for the fight and back to the bench
-  after. In `tests/life165c.mjs` only the new block's positions are new; the other checks are as they were.
+  there is still in reach of its bash (a probe: hit once in 6 s standing there).
+  North of about z -6.3, on the desk's step, he is beyond even the wide bash, as he is along the other three walls.
+  Teb walks back to the west wall (-5.5, -4.8) for the fight and back to the bench after, also after TIME, a load or
+  leaving mid-fight. Hougo is not in this room, so only Teb moves. In `tests/life165c.mjs` only the new block's positions are new; the other checks are as they were.
   `?fight1812=old`: as before.
 - **The crash after 90 s of bank throws (PLAY-1812b): not reproduced.** A probe threw at a plate for 100 s of game time
   with the sentry idle (55 throws), and again in its fight (161 throws). Geometries, textures, programs, lights and
-  meshes stayed flat: 1658 geometries, 102 programs, 100 lights from 10 s to 100 s. No NaN in the ball, nothing piling
-  up. Nothing was changed. SwiftShader is not the player's GPU, so a driver-side cause is not ruled out.
+  meshes stayed flat: 1658 geometries, 102 programs, 100 lights from 10 s to 100 s. The idle run again at 1920 × 1080,
+  every frame drawn (3,000 frames): the same counts. No NaN in the ball, nothing piling up. Nothing was changed. SwiftShader is not the player's GPU, so a driver-side cause is not ruled out.
 
 ### B5: the loose cloud (`wtent`)
 - **Who, why now.** In chapter 4, the spark of Bersimon making the lightning spell went into the rain-maker. Its small

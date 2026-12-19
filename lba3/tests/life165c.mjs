@@ -157,24 +157,32 @@ check('every third bash is wider, with a longer tell (over the 0.7 s)', r.wide =
 // PLAY-1812b: held at its ring's edge with him just out of reach, it no longer stands still: the wide bash from there, then open
 if (!/fight1812=old/.test((process.env.QUERY || '') + (process.env.Q || ''))) {
   r = await ev(() => { const E = S.l165c.E, h = G.hero, c = E.mod.c; h.hp = h.maxHp; h.invuln = 99;
-    E.pos.x = c.x - 4.55; E.pos.z = c.z - 1.0; E.state = 'chase'; E.stateT = 1; E.coolT = 0; E.stuckT = 0; const seen = new Set(); let wide = null;
-    for (let k = 0; k < 240; k++) { h.pos.x = E.pos.x - 2.9; h.pos.z = E.pos.z; h.vel?.set?.(0, 0, 0); G.step(1 / 60); seen.add(E.state); if (E.state === 'windup' && wide == null) wide = E.wide; }
-    h.invuln = 0; return { seen: [...seen], wide, d: +Math.hypot(h.pos.x - E.pos.x, h.pos.z - E.pos.z).toFixed(2) }; });
-  check('stuck at its ring\'s edge with him 2.9 m out: within 4 s the wide bash, then it stands open (no hang)', r.seen.includes('windup') && r.wide === true && r.seen.includes('open'), r);
+    // (FIGHT-1812c: at the ring's south edge, him 2.75 m south of it on the floor; at its west edge, as before, he stood
+    //  in the west wall and was pushed back within its reach, and the knock of the hit before moved it)
+    E.kb?.set?.(0, 0); E.pos.x = c.x + 2.0; E.pos.z = c.z + 4.25; E.state = 'chase'; E.stateT = 1; E.coolT = 0; E.stuckT = 0; const seen = new Set(); let wide = null;
+    let at = null;
+    for (let k = 0; k < 240; k++) { h.pos.x = E.pos.x; h.pos.z = E.pos.z + 2.75; h.vel?.set?.(0, 0, 0); const s0 = E.state, d0 = Math.hypot(h.pos.x - E.pos.x, h.pos.z - E.pos.z), st0 = E.stuckT || 0, b0 = E.bashes; G.step(1 / 60); seen.add(E.state);
+      if (E.state === 'windup' && wide == null) { wide = E.wide; at = { k, s0, d0: +d0.toFixed(2), st0: +st0.toFixed(2), b0, b: E.bashes, E: [+(E.pos.x - c.x).toFixed(2), +(E.pos.z - c.z).toFixed(2)], h: [+(h.pos.x - c.x).toFixed(2), +(h.pos.z - c.z).toFixed(2)] }; } }
+    h.invuln = 0; return { seen: [...seen], wide, at, d: +Math.hypot(h.pos.x - E.pos.x, h.pos.z - E.pos.z).toFixed(2) }; });
+  check('stuck at its ring\'s edge with him 2.75 m out: within 4 s the wide bash, then it stands open (no hang)', r.seen.includes('windup') && r.wide === true && r.seen.includes('open'), r);
 }
 // at one heart: TIME
 r = await ev(() => { const E = S.l165c.E, h = G.hero; h.hp = 4; h.invuln = 0; E.state = 'chase'; E.coolT = 0; let minHp = h.hp, over = false; LC.clear();
   for (let k = 0; k < 900 && S.l165c.fight; k++) { h.pos.x = E.pos.x + Math.sin(E.angle) * 1.4; h.pos.z = E.pos.z + Math.cos(E.angle) * 1.4; G.step(1 / 60); minHp = Math.min(minHp, h.hp); if (G.state === 'gameover') over = true; }
   const said = window.SAID.slice(); P.settle(); for (let k = 0; k < 300 && E.state !== 'rest'; k++) G.step(1 / 30);
-  return { fight: !!S.l165c.fight, minHp: +minHp.toFixed(2), over, dead: h.dead, hp: h.hp === h.maxHp, said, E: LC.E() }; });
+  for (let k = 0; k < 150 && S.l165c.npc('l165_teb2')?.controlled; k++) G.step(1 / 30);
+  return { fight: !!S.l165c.fight, minHp: +minHp.toFixed(2), over, dead: h.dead, hp: h.hp === h.maxHp, said, E: LC.E(), teb: LC.person('l165_teb2'), tebC: !!S.l165c.npc('l165_teb2')?.controlled }; });
+const tebHome = (r) => !!r.teb?.at && Math.hypot(r.teb.at[0] + 2.2, r.teb.at[1] + 5.95) < 0.3 && clear(r.teb) && !r.tebC;
 check('at one heart: TIME, never under 1 life point, no Game Over; Hougo puts him back to full; it walks back to its step', !r.fight && r.minHp >= 1 && !r.over && !r.dead && r.hp && r.said.includes('l165c_hougo_time') && r.E.state === 'rest' && !r.E.inEnemies, r);
+check('FIGHT-1812c: after TIME Teb walks back to the pupils\' bench and is free again (not held by the walk)', tebHome(r), { teb: r.teb, tebC: r.tebC });
 // a load mid-fight: back on its step, out of the fight
 r = await ev(() => { const pz1 = LC.puzzle(); LC.use(0.82, -6.0); G.step(0.5); const on = !!S.l165c.fight; G.save(false);
   G.startContinue(); for (let i = 0; i < 900 && (G.trans || G.state !== 'play'); i++) { if (G.state === 'dialog') G.input.taps.add('KeyE'); G.step(1 / 30); } P.settle(); G.step(0.2);
-  return { on, pz1, pz2: LC.puzzle(), room: G.room?.id, fight: !!S.l165c.fight, E: LC.E() }; });
+  return { on, pz1, pz2: LC.puzzle(), room: G.room?.id, fight: !!S.l165c.fight, E: LC.E(), teb: LC.person('l165_teb2'), tebC: !!S.l165c.npc('l165_teb2')?.controlled }; });
 check('the target puzzle as it was after the first fight (its bashes, TIME): the clay targets and the lever untouched', JSON.stringify(r.pz1) === JSON.stringify(pz0), { before: pz0, after: r.pz1 });
 const pz2 = r.pz2;   // (the load entered the room again: desertpolish1.js stands the targets up and throws the lever, as on any visit)
 check('a save mid-fight loads with the examiner back on its step and no fight on', r.on && r.room === 'schoolpractice' && !r.fight && r.E?.state === 'rest' && !r.E.inEnemies, r);
+check('FIGHT-1812c: a save mid-fight loads with Teb by the pupils\' bench, free', tebHome(r), { teb: r.teb, tebC: r.tebC });
 // rung again: three real bank shots off the brass plates (BANK-1812), then one from behind: passed
 // (near: he on the dais's top step, it 1.85 m off on the lower one, standing; far: he by the north-west clay target, it
 //  6 m off by the south plate; in the cone: he in the south-east corner throwing at the south plate, it 0.25 rad off
@@ -199,11 +207,12 @@ r = await ev(() => { const s = JSON.parse(localStorage.getItem('lba3_save_v1'));
 check('the chain\'s flags are in the save', r.sm1 && r.sm2 && r.sm3 && r.b, r);
 // rung once more, then out through the door mid-fight: no bar, no enemy left behind; back in, it rests on its step
 r = await ev(() => { const h = G.hero; h.hp = h.maxHp; LC.use(0.82, -6.0); G.step(1.0); const on = !!S.l165c.fight, bar0 = !document.querySelector('#bossbar').classList.contains('hidden');
-  const E0 = S.l165c.E; const e = G.room.exits.find((x) => x.room === 'schoolfoyer'); const t = P.through(e.x, e.z); P.settle();
+  const E0 = S.l165c.E; const e = G.room.exits.find((x) => x.room === 'schoolfoyer'); const t = P.through(e.x, e.z, { fight: false }); P.settle();   // (walked out as one leaving it: not fought on the way)
   const out = { on, bar0, r: t.r, room: G.room?.id, fight: !!S.l165c.fight, bar: !document.querySelector('#bossbar').classList.contains('hidden'), left: G.enemies.includes(E0) };
-  const b = G.room.exits.find((x) => x.room === 'schoolpractice'); P.through(b.x, b.z); P.settle(); G.step(0.5);
-  return { ...out, back: G.room?.id, E: LC.E() }; });
+  const b = G.room?.exits.find((x) => x.room === 'schoolpractice'); if (!b) return { ...out, back: null, trace: (P.trace || []).slice(-6) }; P.through(b.x, b.z); P.settle(); G.step(0.5);
+  return { ...out, back: G.room?.id, E: LC.E(), teb: LC.person('l165_teb2'), tebC: !!S.l165c.npc('l165_teb2')?.controlled }; });
 check('left through the door mid-fight: the bar gone, the examiner out of the enemies; back in, it rests on its step', r.on && r.bar0 && r.room === 'schoolfoyer' && !r.fight && !r.bar && !r.left && r.back === 'schoolpractice' && r.E?.state === 'rest' && !r.E.inEnemies && Math.hypot(r.E.at[0] - 2.85, r.E.at[1] + 5.85) < 0.05, r);
+check('FIGHT-1812c: left mid-fight and back in, Teb is not held by the walk, and if he is in the room he is by the pupils\' bench (on coming back in he can be away, as before)', !r.tebC && (!r.teb?.present || tebHome(r)), { teb: r.teb, tebC: r.tebC });
 // the board, Teb after
 r = await ev(() => { LC.room('schoolfoyer'); const again = G.room.group.getObjectByName('l165c_again')?.visible; const R = G.room; const b = R.dp1Board; LC.clear(); const u = P.use(b.x, b.z, { kind: 'dp1_read' }); P.settle(); const said = window.SAID.slice(); return { again, said, teb: LC.talk('l165_teb') }; });
 check('the foyer\'s board: the second star and AGAIN, read with the old line; Teb: "Now it examines us."', r.again === true && r.said.includes('dp1_board') && r.said.includes('l165c_board_again') && r.teb.said.includes('l165c_teb_after'), r);
