@@ -7,6 +7,7 @@ import * as THREE from 'three';
 import { makeKit, kitMaterial } from '../kitpack.js';
 import { roomOcc, occCollider } from '../roomocc.js';
 import { quiet613 } from '../doors613.js';
+import { KESH_D2 } from './kesh.js';
 import { OASIS_D1, OASIS, POOL, poolSdX, poolOut, poolRim, TORCH_GATE, S36, PUMP, PUMP_TANK, PIPE_J, OLD_POOL } from './oasis.js';
 
 // the kit (assets/poly/desert1812kit.json, DESERT-1812-KIT.md), fetched with the desert (props613.js kitsFor613)
@@ -47,6 +48,15 @@ export function poolGeometry(off = 0, fade = true) {
 }
 
 // C: { R, B, col, H, W, group, physics, ox, oz } (desert.js's, before B.build)
+// (DESERT-1812 D2: S36 is Tarra's house now, kesh.js HOUSES[2]: desert.js lists its door with the other houses'
+//  ('kesh-house2', R.houseDoors and R.shutDoors) from the kit's door face; the quiet door 'kesh-s36' goes)
+export function s36DoorSpots() {
+  const E = DESERT1812KIT.data()?.pieces?.graniteHouse; if (!E) return null;
+  const at = (k) => { const s = E.spots?.[k]; if (!s) return null; const cs = Math.cos(S36.ry), sn = Math.sin(S36.ry), sx = s.p[0] * (S36.mirror ? -1 : 1);
+    return { x: S36.x + sx * cs + s.p[2] * sn, y: S36.y + s.p[1], z: S36.z - sx * sn + s.p[2] * cs }; };
+  const face = at('doorFace'), stand = at('door');
+  return face ? { face, stand } : null;
+}
 export function buildOasisD1(C) {
   if (!OASIS_D1) return null;
   const { R, B, col, H, W, physics, ox, oz } = C;
@@ -84,7 +94,7 @@ export function buildOasisD1(C) {
   if (face) {
     const fx = Math.sin(S36.ry), fz = Math.cos(S36.ry), dx = face.x + fx * 0.5, dz = face.z + fz * 0.5;
     out.door = { id: 'kesh-s36', ...W(dx, dz), y: S36.y, ry: S36.ry };
-    quiet613(R, out.door.id, out.door.x, out.door.z, out.door.y);
+    if (!KESH_D2) quiet613(R, out.door.id, out.door.x, out.door.z, out.door.y);   // (DESERT-1812 D2: Tarra's door, 'kesh-house2')
     out.stand = { ...W(stand.x, stand.z), a: S36.ry + Math.PI };   // (where he stands to go in, facing the leaf)
   }
   out.kit = !!(G && Hs);
@@ -104,7 +114,8 @@ export function buildOasisD1(C) {
   out.saneSpot = (at) => {
     const lx = at.x - ox, lz = at.z - oz;
     if (stand && inSolid(lx, lz, 0.45) && Math.hypot(lx - S36.x, lz - S36.z) < 6) return { ...out.stand };
-    if (Math.hypot(lx - OLD_POOL.x, lz - OLD_POOL.z) < 10.5) { const e = R.oasisEdge; return e ? { x: e.x, z: e.z, a: e.a ?? at.a } : null; }
+    const mine = KESH_D2 && Number.isFinite(at.loadFloor) && Math.abs(at.loadFloor - H(lx, lz)) <= 0.5;   // (DESERT-1812 D2: a save on the town's ground there now, kept)
+    if (!mine && Math.hypot(lx - OLD_POOL.x, lz - OLD_POOL.z) < 10.5) { const e = R.oasisEdge; return e ? { x: e.x, z: e.z, a: e.a ?? at.a } : null; }
     if (poolSdX(lx, lz) < 0.2) { const p = poolRim(Math.atan2(lz - OASIS.z, lx - OASIS.x), 0.8), q = free(p.x, p.z) ? p : near(p.x, p.z); return q ? { ...W(q.x, q.z), a: at.a } : null; }
     if (inSolid(lx, lz, 0.45) || inPump(lx, lz, 0.4)) { const q = near(lx, lz); return q ? { ...W(q.x, q.z), a: at.a } : null; }
     return null;

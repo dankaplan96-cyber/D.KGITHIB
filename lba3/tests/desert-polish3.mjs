@@ -78,7 +78,10 @@ const pools = await ev((filled) => filled.map(([x, z]) => [x, z, +game.physics.g
 check('2b the ground where each pool stood is now above the water line', pools.every((p) => p[2] > -0.1), { pools });
 check('2c no grey outcrop paint on flat open sand (the original under 3 m, slope under 0.2, outside the places another agent owns)', s2.sample.flat > 500 && s2.sample.flatGrey / s2.sample.flat < 0.01, s2.sample);
 check('2d the original\'s rock masses (6.8 m and up, away from our places and tracks) read as rock, not a grey ring round a sandy dome', s2.sample.mass > 50 && s2.sample.massRock / s2.sample.mass > 0.85, { mass: s2.sample.mass, rock: s2.sample.massRock });
-check('2e loose rocks on open sand dropped and the shrubs gathered into patches (both thinned, neither gone)', s2.clean && s2.clean.looseKept < s2.clean.looseDrawn && s2.clean.looseKept > 0 && s2.clean.shrubsOut > 0 && s2.clean.shrubsKept > 100, s2.clean);
+// (DESERT-1812 D2: Kesh's houses and paving on the original's block take the shrubs that stood there: 98 kept of 131;
+//  KD2=0 for the island before D2, held to 100 as before)
+const SHRUBS_MIN = process.env.KD2 === '0' ? 100 : 90;
+check('2e loose rocks on open sand dropped and the shrubs gathered into patches (both thinned, neither gone)', s2.clean && s2.clean.looseKept < s2.clean.looseDrawn && s2.clean.looseKept > 0 && s2.clean.shrubsOut > 0 && s2.clean.shrubsKept > SHRUBS_MIN, s2.clean);
 // walked: across the biggest filled pool's place, and over the north plain
 const big = filled.slice().sort((a, b) => b[2] - a[2])[0] || [3, -103];
 // (EDGES-168b: each leg's end on the dunes round the pool, not up the original's rock: a point over 2 m is drawn back

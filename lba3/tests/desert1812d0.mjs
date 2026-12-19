@@ -148,10 +148,24 @@ const TRACK4_D1 = [[-46, -2], [-39.8, -10], [-39.6, -20], [-44.5, -27], [-45, -4
 const segD = (x, z, a, b) => { const dx = b[0] - a[0], dz = b[1] - a[1], t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz || 1))); return Math.hypot(x - a[0] - dx * t, z - a[1] - dz * t); };
 const lineD = (x, z, L) => { let d = 1e9; for (let i = 0; i < L.length - 1; i++) d = Math.min(d, segD(x, z, L[i], L[i + 1])); return d; };
 const D1_ZONES = (x, z, pad = 0) => Math.hypot(x + 40, z + 15) < 26 + pad || Math.hypot(x + 30, z + 7) < 18 + pad
-  || (x > -94 - pad && x < -38 + pad && z > 22 - pad && z < 70 + pad) || lineD(x, z, TRACK4_OLD.slice(0, 3)) < 8 + pad || lineD(x, z, TRACK4_D1.slice(0, 5)) < 8 + pad;
+  || (x > -94 - pad && x < -38 + pad && z > 22 - pad && z < 70 + pad) || lineD(x, z, TRACK4_OLD.slice(0, 3)) < 8 + pad || lineD(x, z, TRACK4_D1.slice(0, 5)) < 8 + pad
+  || D2_ZONES(x, z, pad);
+// DESERT-1812 D2: Kesh and Port Ludo on the original's block. The town's old and new places: the block and the old round
+// plaza (its flat's blend reached 28 m), the old houses, the old square and café by the quay street, the pier's road, the
+// old glider field and Port Ludo's old pitch; the glider's new field on the west beach (its flat r 7 and the 6 m blend);
+// the wire's spots south of the oasis's
+// way (D2's second commit)
+function D2_ZONES(x, z, pad = 0) {
+  return (x > -100 - pad && x < -30 + pad && z > -62 - pad && z < 22 + pad) || Math.hypot(x + 50, z - 2) < 30 + pad
+    || Math.hypot(x + 83, z - 25) < 14 + pad
+    || [[-40.69, 20.81], [-45.07, 31.6], [-23.82, 34.32], [-44.62, 26.48], [-18.77, 25.63], [-65.4, 47.6]].some(([a, b]) => Math.hypot(x - a, z - b) < 3 + pad);
+}
 // (the pump's gears are the ball's targets; the counts of the scatter and dressing the new places turned away; a collider's
 //  own index numbers in the physics' lists, _ni/_ns/_nt/_cam/_cells, are not places)
 const D1_KEYS = /oasis|pump|Pipe|pipe|shutDoors|quiet613|kesh-s36|KESH_LIFE\.jars|ballTargets|saneSpot|d1812|oasisD1|rockCount|shrubsKept|shrubsOut|\._(ni|ns|nt|cam)$|\._cells\./;
+// (D2: the town's numbers: its doors, the plaza, the café, the square and fountain, Port Ludo, Baldino, the people's marks,
+//  the glider's field, the quay street's dressing, the walk rounds' town stops, and the lamps' sites they light)
+const D2_KEYS = /houseDoors|baldino|Baldino|plaza|portLudo|PORT_LUDO|cafe|Cafe|dp1|dp4|kesh|Kesh|KESH|npcSpots|glider|Glider|travel|lumi|Lumi|cool|Cool|hanna|tarra|pebbles|bowls|gleb|wash|arch|kerb|street|hatch|fountain|square|bazaar|sail|lamps|lights|sites|bulb|houses|steps|safi|tamu|bas_|keshD2|dome|occAuto/;
 const dump = {};
 for (const [k, q] of Object.entries(VARIANTS)) dump[k] = await dumpOne(q);
 
@@ -168,7 +182,11 @@ if (!REF) {
     let max = 0, maxAt = '';
     const diffs = [], gone = [], added = [], allowed = [];
     // (a walk round's stop is the oasis's when its id says so: walkrounds.js safi_oasis, tamu_oasis, bas_oasis)
-    const okKey = (at) => D1_KEYS.test(at) || (/^rounds\.walkrounds\.\d+\.stops\.\d+\.\w+$/.test(at) && /oasis/.test(B.rounds[at.replace(/^rounds\./, '').replace(/[^.]+$/, 'id')] || '')) || /^room\.smallThings\./.test(at) || /^room\.(nature142|dress139|toys613)\./.test(at);
+    // (D2: a door, a read, a giver or a round's point that stood or stands in the town's places: its x, z, y and turn)
+    const posOk = (at) => { const m = /^(rounds|room|doors)\.(.+)\.(x|z|y|a)$/.exec(at); if (!m) return false;
+      for (const S of [A, B]) { const M = S[m[1]] || {}, x = M[m[2] + '.x'], z = M[m[2] + '.z']; if (typeof x === 'number' && typeof z === 'number' && D1_ZONES(x > 1000 ? x - 3400 : x, z, 2)) return true; }
+      return false; };
+    const okKey = (at) => D1_KEYS.test(at) || D2_KEYS.test(at) || posOk(at) || (/^rounds\.walkrounds\.\d+\.stops\.\d+\.\w+$/.test(at) && /oasis/.test(B.rounds[at.replace(/^rounds\./, '').replace(/[^.]+$/, 'id')] || '')) || /^room\.smallThings\./.test(at) || /^room\.(nature142|dress139|toys613)\./.test(at);
     const num = (a, b, at) => {
       if (/\.ms([A-Z]\w*)?$/.test(at)) return;
       if (typeof a === 'number' && typeof b === 'number') { const d = Math.abs(a - b); if (d >= 1e-3 && zoned && okKey(at)) { allowed.push(`${at}: ${a} -> ${b}`); return; } if (d > max) { max = d; maxAt = at; } if (d >= 1e-3) diffs.push(`${at}: ${a} -> ${b}`); return; }
@@ -216,10 +234,13 @@ if (!REF) {
       // (a dressing piece's own collider: at one of its dump's small things)
       const stAt = (room) => new Set(Object.entries(room).filter(([q]) => /^smallThings\.\d+\.x$/.test(q)).map(([q, v]) => Math.round(v * 1000) + ',' + Math.round(room[q.replace(/x$/, 'z')] * 1000)));
       const dressA = stAt(A.room), dressB = stAt(B.room); let cd = 0;
+      // (D2: the physics' own slot fills, camera-skipped, made pair by pair as the colliders load: one more or less where
+      //  the town's colliders changed their order is not a place; listed)
+      let cf = 0; const fillCol = (s) => { const c = Object.fromEntries(JSON.parse(s)); return c.fill === true && c.camSkip === true && c.block === false; };
       const dressCol = (s, set) => { const c = Object.fromEntries(JSON.parse(s)); return set.has(c.x + ',' + c.z); };
-      for (const [s, n] of ca) { if ((cb.get(s) || 0) >= n) continue; if (D1_ZONES(...at(s), 2)) { cz++; continue; } if (dressCol(s, dressA)) { cd++; continue; } diffs.push(`collider gone or moved: ${s}`); }
-      for (const [s, n] of cb) { if ((ca.get(s) || 0) >= n) continue; if (D1_ZONES(...at(s), 2)) { cz++; continue; } if (dressCol(s, dressB)) { cd++; continue; } diffs.push(`collider new: ${s}`); }
-      allowed.push(`${cz} colliders changed inside the oasis's places; ${cd} dressing pieces' colliders elsewhere (nature142, dress139: they place by the people's walks)`);
+      for (const [s, n] of ca) { if ((cb.get(s) || 0) >= n) continue; if (D1_ZONES(...at(s), 2)) { cz++; continue; } if (dressCol(s, dressA)) { cd++; continue; } if (zoned && fillCol(s)) { cf++; continue; } diffs.push(`collider gone or moved: ${s}`); }
+      for (const [s, n] of cb) { if ((ca.get(s) || 0) >= n) continue; if (D1_ZONES(...at(s), 2)) { cz++; continue; } if (dressCol(s, dressB)) { cd++; continue; } if (zoned && fillCol(s)) { cf++; continue; } diffs.push(`collider new: ${s}`); }
+      allowed.push(`${cz} colliders changed inside the oasis's places; ${cd} dressing pieces' colliders elsewhere (nature142, dress139: they place by the people's walks); ${cf} physics slot fills elsewhere (D2)`);
       // (the goods' and plants' small things as a set: outside the oasis's places each where it was)
       const st = (L) => { const m = new Map(); for (const t of L) { const s = [t.x, t.z, t.r, t.top].map((v) => Math.round(v * 1000)).join(); m.set(s, (m.get(s) || 0) + 1); } return m; };
       const stL = (room) => { const L = []; for (const [q, v] of Object.entries(room)) { const m = /^smallThings\.(\d+)\.(x|z|r|top)$/.exec(q); if (m) (L[+m[1]] ||= {})[m[2]] = v; } return L.filter(Boolean); };

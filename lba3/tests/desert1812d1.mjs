@@ -17,6 +17,8 @@ let { browser, page } = await launch();
 const ev = (f, a) => page.evaluate(f, a);
 const save = (name) => JSON.parse(fs.readFileSync(new URL('./fixtures/campaign/' + name, import.meta.url), 'utf8')).origins.flatMap((o) => o.localStorage).find((kv) => kv.name === 'lba3_save_v1').value;
 // (the original's places, LBA2 scene 60 in our frame: the study's objects; the water's middle from its rows)
+// DESERT-1812 D2 (KD2=0 for D1's island before D2): S36 became Tarra's house, its door hers (kesh-house2)
+const KD2 = process.env.KD2 !== '0';
 const ORIG = { water: [-71.67, 46.24], s36: [-45.42, -15.99], s36door: [-43.3, -18.9], torchW: [-66.2, 35.77], torchE: [-64.21, 35.94], palms: [[-64.32, 44.53], [-74.21, 39.45], [-70.89, 50.73]] };
 const fromSave = async (name, q, at = null) => {
   let v = save(name);
@@ -57,7 +59,7 @@ let r = await ev(() => { const G = game, D = G.rooms.desert, o = TT.o, d = D.oas
     oldGround: { worst, at, n }, oldPump: { worst: pw, at: pat }, safi: !!SL, shut: (D.quiet613 || []).filter((q) => q.id === 'kesh-s36').map(L), inShut: (D.shutDoors || []).some((q) => q.id === 'kesh-s36') }; });
 check('1 D1 on: the kit\'s torch posts and granite house built', r.d1 && r.kit, r);
 check(`1 the pool's water within 1.5 m of the original's (its middle ${r.wc} against ${ORIG.water}: ${r.wc && dist(r.wc, ORIG.water)} m; R.oasis ${r.oasis})`, r.wc && dist(r.wc, ORIG.water) < 1.5 && dist(r.oasis, ORIG.water) < 1.5, r.wc);
-check(`1 the granite house S36 within 1.5 m of the original's (${r.house}: ${r.house && dist(r.house, ORIG.s36)} m), its door within 1.5 m of the original's door (${r.door}: ${r.door && dist(r.door, ORIG.s36door)} m)`, r.house && dist(r.house, ORIG.s36) < 1.5 && r.door && dist(r.door, ORIG.s36door) < 1.5 && r.shut.length === 1 && !r.inShut, { house: r.house, door: r.door, shut: r.shut, inShut: r.inShut });
+check(`1 the granite house S36 within 1.5 m of the original's (${r.house}: ${r.house && dist(r.house, ORIG.s36)} m), its door within 1.5 m of the original's door (${r.door}: ${r.door && dist(r.door, ORIG.s36door)} m)`, r.house && dist(r.house, ORIG.s36) < 1.5 && r.door && dist(r.door, ORIG.s36door) < 1.5 && (KD2 ? r.shut.length === 0 : r.shut.length === 1 && !r.inShut), { house: r.house, door: r.door, shut: r.shut, inShut: r.inShut });
 check(`1 the torch posts on the original's (${JSON.stringify(r.posts)})`, r.posts.length === 2 && dist(r.posts[0], ORIG.torchW) < 1.5 && dist(r.posts[1], ORIG.torchE) < 1.5, r.posts);
 check(`1 the oasis's three palms on the original's (${JSON.stringify(r.palms)})`, r.palms.length === 3 && ORIG.palms.every((p) => r.palms.some((q) => dist(p, q) < 1.5)), r.palms);
 check(`1 the pump kept by the pool (the original has none) at (-54, 40); the pour spot ${r.pour} within 3 m of the pipe's end ${r.pipe}`, dist(r.pump, [-54, 40]) < 0.05 && dist(r.pour, r.pipe) < 3.0 && dist(r.pipe, r.oasis) < 8, { pump: r.pump, pipe: r.pipe, pour: r.pour });
@@ -78,7 +80,17 @@ r = await ev(() => { const G = game, D = G.rooms.desert, d = D.oasisD1, o = {};
   if (o.target?.kind === 'shut') { G.input.taps.add('KeyE'); G.step(0.1); }
   G.say = say0; o.said = said; P.settle(); o.room = G.room?.id; return o; });
 check('2 from the plaza down the lane to S36\'s front by the keys, clear', r.walk.r === 'arrived' && r.clear < 0.03, r.walk);
-check('2 at its door E is the door\'s (kesh-s36): "Locked.", no room behind it', r.target?.kind === 'shut' && r.target?.id === 'kesh-s36' && r.said.some((s) => /Locked/i.test(s)) && r.room === 'desert', { target: r.target, said: r.said, room: r.room });
+// (DESERT-1812 D2: S36 is Tarra's house now, its door kesh-house2 as her old house's was; D1's quiet kesh-s36 is gone)
+if (KD2) {
+  // (her door is a way in, as her old house's was: no E on it; he walks through the leaf into her room, ihomes.js)
+  r = await ev(async () => { const G = game, D = G.rooms.desert, o = TT.o, d = D.houseDoors.find((q) => q.house === 2);
+    const w = TT.walk([[d.x - o.x, d.z - o.z], [d.sill.x - o.x + (d.sill.x - d.x) * 0.6, d.sill.z - o.z + (d.sill.z - d.z) * 0.6]], 0.3);
+    for (let i = 0; i < 60 && (G.trans || G.room?.id === 'desert'); i++) G.step(0.1);
+    for (let i = 0; i < 40 && G.trans; i++) G.step(0.1);
+    return { walk: w.r, room: G.room?.id || null }; });
+  check(`2 through S36's door he is in Tarra's house (room ${r.room}), her house's door as before D2`, !!r.room && r.room !== 'desert' && /house2|tarra/i.test(r.room), r);
+}
+else check('2 at its door E is the door\'s (kesh-s36): "Locked.", no room behind it', r.target?.kind === 'shut' && r.target?.id === 'kesh-s36' && r.said.some((s) => /Locked/i.test(s)) && r.room === 'desert', { target: r.target, said: r.said, room: r.room });
 
 // ---------------------------------------------------------------- 3 chapter 5: the jar to the oasis from the bore
 r = await ev(() => { const G = game, D = G.rooms.desert, o = {};

@@ -255,7 +255,7 @@ export function buildPolish1(C) {
   // the café: a small plastered house in the square's north-west corner, open to the square over its counter (south);
   // a striped awning on two posts, one table with its stools on the terrace
   {
-    const K = CAFE, cx = (K.x0 + K.x1) / 2, cz = (K.z0 + K.z1) / 2, w = K.x1 - K.x0, d = K.z1 - K.z0, h = 3.1, g = y0;
+    const K = CAFE, cx = (K.x0 + K.x1) / 2, cz = (K.z0 + K.z1) / 2, w = K.x1 - K.x0, d = K.z1 - K.z0, h = 3.1, g = K.y ?? y0;   // (DESERT-1812 D2: on the beach, its own level)
     B.add(bbox(w, h, 0.3, 0.05, 2), M.plaster, cx, g + h / 2 - 0.2, K.z0 + 0.15);   // back wall
     for (const s of [-1, 1]) B.add(bbox(0.3, h, d, 0.05, 2), M.plaster, cx + s * (w / 2 - 0.15), g + h / 2 - 0.2, cz);
     B.add(bbox(w + 0.2, 0.25, d + 0.2, 0.04, 2), M.roof, cx, g + h - 0.1, cz);
@@ -310,7 +310,7 @@ export function buildPolish1(C) {
   // the bazaar: two stalls against the sand banked on the cool room, shaded, their goods on trestles: pump parts (since
   // the pump seized everyone wants spares), and pots
   {
-    const Z = BAZAAR, g = y0, n = 2, sw = (Z.x1 - Z.x0) / n, d = Z.z1 - Z.z0;
+    const Z = BAZAAR, g = Z.y ?? y0, n = 2, sw = (Z.x1 - Z.x0) / n, d = Z.z1 - Z.z0;
     B.add(bbox(Z.x1 - Z.x0, 2.2, 0.25, 0.04, 2), M.plaster, (Z.x0 + Z.x1) / 2, g + 1.0, Z.z0 + 0.12);   // the back wall
     for (let i = 0; i <= n; i++) B.add(cyl(0.07, 0.07, 2.45, 6), M.dark, Z.x0 + i * sw, g + 1.22, Z.z1 - 0.1);
     const jar = cached('dp1-jar', () => lathe([[0.01, 0], [0.1, 0.02], [0.13, 0.14], [0.08, 0.28], [0.09, 0.32]], 8, 0));
@@ -340,13 +340,18 @@ export function buildPolish1(C) {
       //  awnings: no jump lands behind it, as Brosk's stall), and the screen's and the back corner's own)
       const tz = Z.z1 - 0.6, crate = cached('dp4-stall-crate', () => bbox(0.38, 0.55, 0.5, 0.03, 1));
       B.add(crate, M.wood, Z.x0 + sw, g + 0.275, tz);                       // (between the two tables)
-      B.add(crate, M.wood, (CAFE.x1 + Z.x0) / 2 + 0.05, g + 0.275, tz);     // (between the café and the bazaar)
+      // (DESERT-1812 D2: the bazaar stands alone on the plaza, away from the café: its west end closed as its east, a
+      //  screen, not the gap to the café's wall)
+      const lone = !!Z.alone, wx = lone ? Z.x0 + 0.03 : (CAFE.x1 + Z.x0) / 2;
+      if (lone) B.add(bbox(0.06, 1.0, Z.z1 - 0.2 - (Z.z0 + 0.25), 0.01, 1), M.wood, Z.x0 + 0.03, g + 0.5, (Z.z1 - 0.2 + Z.z0 + 0.25) / 2);   // (the west end's screen)
+      else B.add(crate, M.wood, (CAFE.x1 + Z.x0) / 2 + 0.05, g + 0.275, tz);     // (between the café and the bazaar)
       B.add(bbox(0.06, 1.0, Z.z1 - 0.2 - (Z.z0 + 0.25), 0.01, 1), M.wood, Z.x1 - 0.03, g + 0.5, (Z.z1 - 0.2 + Z.z0 + 0.25) / 2);   // (the east end's screen)
-      B.add(bbox(0.36, 0.7, 0.3, 0.06, 1), M.cloth, (CAFE.x1 + Z.x0) / 2, g + 0.35, Z.z0 + 0.15);   // (sacks in the back corner)
-      const x0 = CAFE.x1 - 0.05, x1 = Z.x1 + 0.03;
+      B.add(bbox(0.36, 0.7, 0.3, 0.06, 1), M.cloth, lone ? Z.x0 + 0.3 : (CAFE.x1 + Z.x0) / 2, g + 0.35, Z.z0 + 0.15 + (lone ? 0.25 : 0));   // (sacks in the back corner)
+      const x0 = lone ? Z.x0 - 0.03 : CAFE.x1 - 0.05, x1 = Z.x1 + 0.03;
       solid({ type: 'box', x: (x0 + x1) / 2, z: tz, hw: (x1 - x0) / 2, hd: 0.42, top: g + 2.0, noStand: true, seeThrough: true, camSkip: true });
       solid({ type: 'box', x: Z.x1 - 0.03, z: (tz + Z.z0 + 0.25) / 2, hw: 0.06, hd: (tz - (Z.z0 + 0.25)) / 2, top: g + 2.0, noStand: true, seeThrough: true, camSkip: true });
-      solid({ type: 'box', x: (CAFE.x1 + Z.x0) / 2, z: Z.z0 + 0.12, hw: (Z.x0 - CAFE.x1) / 2 + 0.05, hd: 0.13, top: g + 2.1 });
+      if (lone) solid({ type: 'box', x: Z.x0 + 0.03, z: (tz + Z.z0 + 0.25) / 2, hw: 0.06, hd: (tz - (Z.z0 + 0.25)) / 2, top: g + 2.0, noStand: true, seeThrough: true, camSkip: true });
+      else solid({ type: 'box', x: wx, z: Z.z0 + 0.12, hw: (Z.x0 - CAFE.x1) / 2 + 0.05, hd: 0.13, top: g + 2.1 });
       solids.push({ x: (x0 + x1) / 2, z: (Z.z0 + tz + 0.42) / 2, hw: (x1 - x0) / 2, hd: (tz + 0.42 - Z.z0) / 2 });   // (an old save behind the trestles loads in the square: dp1SaneSpot)
     }
     solid({ type: 'box', x: (Z.x0 + Z.x1) / 2, z: Z.z0 + 0.12, hw: (Z.x1 - Z.x0) / 2, hd: 0.13, top: g + 2.1 });
@@ -444,6 +449,8 @@ export function buildPolish1(C) {
   // the dorms, not a second school): its painted name on the front wall, west of the shut door (desertold.js HALL)
   { const hx = -67.8, fz = -61.7 - 7.02 / 2, sill = H(hx, fz - 1.2) + 0.05; spots.push([hx - 3.1, sill + 2.3, fz - 0.03, Math.PI, 2.4, 6]); }
   boards(group, spots);
-  const opens = [{ x: -77.0, z: 3.6 }, { x: -6.3, z: -16.2 }, { x: -2.0, z: -11.0 }, { x: STEPS.x0 - 1.0, z: STEPS.z }];
-  R.dp1 = { solids, opens, square: W(-78.6, 1.0), fountain: W(FOUNTAIN.x, FOUNTAIN.z), cafe: W((CAFE.x0 + CAFE.x1) / 2 + 0.3, CAFE.z1 + 0.9), bazaar: W((BAZAAR.x0 + BAZAAR.x1) / 2, BAZAAR.z1 + 1.0), arch: W(ARCH.x, (ARCH.z0 + ARCH.z1) / 2), cemetery: W(-6.3, -16.2), stepsTop: W(STEPS.x0 - 1.0, STEPS.z), stepsFoot: W(STEPS.x1 + 0.6, STEPS.z), westGate: W(CEMETERY.x0 + 0.8, STEPS.z), eastGate: W(CEMETERY.x1 + 0.9, -15.2), pathEnd: W(3.6, -2.6) };
+  // (DESERT-1812 D2: the square's open spot and its middle from the fountain, as they were from it: (−77.0, 3.6) and
+  //  (−78.6, 1.0) beside the old one)
+  const opens = [{ x: FOUNTAIN.x + 1.6, z: FOUNTAIN.z + 4.9 }, { x: -6.3, z: -16.2 }, { x: -2.0, z: -11.0 }, { x: STEPS.x0 - 1.0, z: STEPS.z }];
+  R.dp1 = { solids, opens, square: W(FOUNTAIN.x, FOUNTAIN.z + 2.3), fountain: W(FOUNTAIN.x, FOUNTAIN.z), cafe: W((CAFE.x0 + CAFE.x1) / 2 + 0.3, CAFE.z1 + 0.9), bazaar: W((BAZAAR.x0 + BAZAAR.x1) / 2, BAZAAR.z1 + 1.0), arch: W(ARCH.x, (ARCH.z0 + ARCH.z1) / 2), cemetery: W(-6.3, -16.2), stepsTop: W(STEPS.x0 - 1.0, STEPS.z), stepsFoot: W(STEPS.x1 + 0.6, STEPS.z), westGate: W(CEMETERY.x0 + 0.8, STEPS.z), eastGate: W(CEMETERY.x1 + 0.9, -15.2), pathEnd: W(3.6, -2.6) };
 }
