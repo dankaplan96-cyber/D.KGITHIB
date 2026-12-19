@@ -11,7 +11,7 @@ Object.assign(STR.en, {
   cl4_obj_tarra: 'Tell Mother Tarra the pump runs',
   // ---- Hesk, the rope, Doran asleep on it
   cl4_sub_hesk: 'Ask Hesk in Kesh for a ride on his sand-yacht',
-  cl4_sub_doran: 'Doran sleeps on it: Discreet ({k}), then ease it out',
+  cl4_sub_doran: "Doran sleeps on the pier's rope: Discreet ({k}), then ease it out",
   cl4_tw_asleep: "Doran's dozed off against Hesk's rope. Of course he has. I'll slip it out from under him, quietly.",
   cl4_toast_doran: '{k}: Discreet. Then {e} at the rope to ease it out',
   // ---- the bore test

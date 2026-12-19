@@ -706,7 +706,8 @@ export class Dig extends ChapterBase {
     if (f.c4_ilka && this.oh) return this.goal(this.game.room?.id === OFFICE && this.deskSpot() ? 'oh_c4_desk' : 'oh_c4_storm');   // (OBJ-HEAD-613 O11: the storm in the headline, not a step under it; inside, the desk)
     if (f.c4_ilka) return this.goal('c4_obj_notebook') + this.sub(false, 'c4_sub_storm');
     // (CLEAR-4: who Hesk is and where; while Doran sleeps on the rope, the way to ease it out, with the key)
-    if (f.c4_trust && CLEAR4) return this.goal('c4_obj_ilka') + this.sub(!!f.c4_rope, f.c4_heskAsk ? 'c4_sub_rope' : 'cl4_sub_hesk') + (this.doranOnRope() ? this.sub(false, 'cl4_sub_doran', { k: this.game.hud?.key?.('b4') ?? 'b4' }) : '');
+    //  (the HUD shows the first open sub-line: while he sleeps on it, that one says the way, in place of the rope's)
+    if (f.c4_trust && CLEAR4) return this.goal('c4_obj_ilka') + (this.doranOnRope() ? this.sub(false, 'cl4_sub_doran', { k: this.game.hud?.key?.('b4') ?? 'b4' }) : this.sub(!!f.c4_rope, f.c4_heskAsk ? 'c4_sub_rope' : 'cl4_sub_hesk'));
     if (f.c4_trust) return this.goal('c4_obj_ilka') + this.sub(!!f.c4_rope, f.c4_heskAsk ? 'c4_sub_rope' : 'c4_sub_hesk');
     if (f.c4_pump) return this.goal(CLEAR4 ? 'cl4_obj_tarra' : 'c4_obj_tarra');
     // (CLEAR-4: the pump's place, and its first step before a clue: listen at the tower)

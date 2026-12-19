@@ -98,7 +98,7 @@ const a2 = await talkDoran();
 await shot('on-doran-talk');
 const key4 = await ev(() => game.hud.key('b4'));
 is('A INPUT: Doran, first talk: he snores; Twinsen: dozed off against Hesk\'s rope, slip it out quietly; the toast shows Discreet\'s key and the use key', a2, (v) => v.k === 'talked' && has(v.said, /no boat\.\.\. no business/) && has(v.said, /dozed off against Hesk's rope/) && has(v.said, /slip it out from under him, quietly/) && v.toasts.includes('cl4_toast_doran'));
-is('A the objective names the rope, the pier, and Discreet with its key', { o: a2.obj, key4 }, (v) => /rope from the pier/.test(v.o) && v.o.includes('Discreet (' + v.key4 + ')'));
+is('A the objective\'s first sub-line (the one the HUD shows) names the pier\'s rope and Discreet with its key', { o: a2.obj, key4 }, (v) => /Doran sleeps on the pier's rope: Discreet \(/.test(v.o) && v.o.includes('Discreet (' + v.key4 + ')') && !/Bring Hesk the rope/.test(v.o));   // (the first sub-line: the HUD shows that one)
 is('A the Hint has the rope\'s own row (Discreet\'s key in its solution)', a2.hint, (v) => v?.id === 'c4:rope' && Array.isArray(v.sol) && v.sol[0] === 'cl4_h_rope_sol');
 const a3 = await talkDoran();
 is('A INPUT: a second talk: he snores; the thought not repeated; the key toasted again', a3, (v) => has(v.said, /no boat/) && !has(v.said, /slip it out/) && v.toasts.includes('cl4_toast_doran'));
@@ -170,7 +170,7 @@ for (const [label, fl, re] of STEPS3) { const o = await ev((fl) => { T.set(fl); 
 await boot('clear4=old');
 await toCh4();
 const e1 = await ev(() => { T.set({ c4_started: true, c4_pumpTask: true }); return T.obj(); });
-is('E OLD: the pump\'s headline as before, no sub-line', e1, (v) => v === 'Restart the wind-pump');
+is('E OLD: the pump\'s headline as before, no sub-line', e1, (v) => v === '| Restart the wind-pump |');
 await ev(() => T.set({ c4_gear1: true, c4_joint: true, c4_pump: true, c4_trust: true }));
 await talkTo('hesk', 2.2);
 await toPier();
