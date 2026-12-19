@@ -24,7 +24,7 @@ Numbers only. Nothing of the original (files, renders, screenshots, extracted ta
 | Nectar Orchard, the Old Watch | none | - | our own | wholly ours |
 | Interiors with an LBA2 counterpart (houses, shops, the School and so on) | SCENE.HQR interior scenes | by island | rooms behind our doors | **not measured**: only the exterior door spots are compared (section 12) |
 
-The per-island chapter for each Zeelich island is not mapped one by one here (the story files name them in many places); the shuttles open the islands in chapter 5.
+Chapter order is in section 13: the shuttles open ALL Zeelich islands together at chapter 4 (`travel.js`: `reached('dig')`), not chapter 5.
 
 
 ## 1. Summary
@@ -461,6 +461,92 @@ Frame: our frame = original + (-76, 16) = world. Sheet: `lba2study\citadel\citad
 - **Interiors.** The rooms behind the doors are not compared (hundreds of scenes; a separate study). Only the exterior door spots are.
 - **Body names.** Objects carry a body id and size class, not a name. Naming needs rendered contact sheets for each island (the Desert study did it for 106 bodies).
 - **Small decor** (under 0.9 m: flowers, tiles, signs): no colliders, so for ours the match is a lower bound.
-- **Chapters per island** (section 0): only "from chapter 5" is stated.
+- **Chapters per island**: answered in section 13 (all open at chapter 4).
 - **Our extras** found by the numbers (registered buildings and big colliders with nothing under them): Citadel's pink house at (-28.5, 21.6) and the unnamed collider at (-123.4, 43.0) and (-80.7, -80.5), (-32.6, -41.5); Knartas (-39.8, -40.2) (a quest giver stands next to it); Under Celebration (-13, -17.5) (an item spot) and (-30.3, -34.3); the Platform (27.6, -9.5) (item spots) and (27.3, -21.9) (a landmark and a shut door). Those with an item, giver or landmark beside them have a story role (read from the game's spots, not from the story text); the others have none found. Everything else ours-only on Citadel is a twelve-years addition (shop, spaceport, depot, asylum).
 - **Fps and performance** were not measured, as ordered.
+
+## 13. Follow-up (owner's decisions of 19.12): chapter order, Under Celebration's ending, build plan
+
+### 13.1 Chapter order
+
+There is no per-island unlock. `travel.js` links every shuttle pad to every other with one gate, `reached('dig')` (chapter 4, "The Dig"). From chapter 4 on the player can fly to all seven islands at once. The main story never sends him to any of them; it only needs the Zeelich hub. What differs is the first story hook (side stories, all optional) that gives a reason to go:
+
+| Order | Island | First hook, and its chapter |
+|---|---|---|
+| 1 | Otringal | chapter 4: key K2 (fountain pump house, `keysclover.js`), the hotel's lobby item, the bar; also wave 4 and wave 8 hooks |
+| 2 | Knartas | chapter 4: Jaspa's gem room (ISL-1, `depth.js`), the Francos' dig (`francos.js`), the quay light (`islandpeople.js`) |
+| 3 | Mosquibee | chapter 4: the honey islet and the plank bridge (`depth.js`), people (`islandpeople.js`) |
+| 4 | Celebration | chapter 4 on, optional: the temple's sealed door (`temple613.js`). Chapters 17-18's celebration is staged elsewhere, not here |
+| 5 | Under Celebration | chapter 4 on, optional: the crystal-source and weapon hooks (`depth.js` UND-1, `arsenal.js`, `wave5.js`) |
+| 6 | The Platform | chapter 4 on: the deep-seam arc (`liftbelow.js`, "open from chapter 4"), Krum and Pudd |
+| 7 | The Lift Dock | chapter 4 on: `liftbelow.js` (Vash, the crane driver) |
+
+So the build order the owner chose ("by chapter order") has no true tie-breaker in the story. It follows the shuttle board's own order, which is also the LBA2 island numbering: Otringal, Knartas, Mosquibee, Celebration, Under Celebration, Platform, Lift Dock. The Lift Dock goes last also because its score is lowest (37.7) and it is only partly comparable.
+
+### 13.2 Under Celebration and LBA2's ending
+
+**What the owner's LBA2 data holds** (read only, `SCENE.HQR` and the `.ILE` files):
+- The island has exactly one terrain file, SOUSCELB. Celebration has two, CELEBRAT and CELEBRA2 (the second has a round pit about 3.9 m deeper and a 21 m figure risen from it). There is no third file and no "ending" terrain for Under Celebration. CITABAU is a second state of Citadel, not of this island.
+- Under Celebration is scenes 129-132 and 219 (island number 11). Scene 131 and its twin 219 are the same outdoor cube with small differences: 219 drops two zones and four objects (two pairs of "284" and "16" actors near (25.9,28.4) and (13.5,25.8) are nudged by about 0.1 m, and two extra "16" actors of 131 are gone), and gains one door zone to scene 130. So the game has a second state of this island, later in the story, where one more way opens (scene 130, a small interior) and two objects are not there. The scripts and the exact trigger were not decoded; I only compared zones and objects.
+- Nothing in the data changes the heights or adds lava. The red channels exist in the island's terrain in every state.
+
+**Public descriptions of the ending.** Searches and two pages only gave the late-game outline: the last key fragments go into the temple on Celebration, the Dark Monk is revealed as an old enemy, and the player must save the children. None of the pages described the ending of the world or any change to the island under Celebration. I could not confirm any "transformation" of Under Celebration from public text, and I do not want to guess. The owner may be remembering the figure's rise on Celebration (the CELEBRA2 state). Treat this as unconfirmed.
+
+**What the island would look like twelve years later, and our build.**
+- In our world Under Celebration is the gas works: gas holder, pump engine, pipes, caged lamps, a dimmer sky (`zislands.js`, `undergas`). Celebration already has the original's red lava channels (CELEB-166, `lavaChannels`). Under Celebration has none.
+- The original's red channels (x 5..45, z -35..45) are the island's most recognisable feature. Twelve years later a cooled or tamed flow fits "gas works" well.
+
+**Options for the channels (for the cloud, not for the owner's sheets):**
+1. Lava as in the original: reuse `lavaChannels` from `celeb166.js`, same layout, with a safe stone rim. Closest to LBA2; one new ground piece.
+2. Cooled channels: the same layout, dark crust with a dim orange glow in the cracks. Reads as "twelve years later" and keeps the island calm; the gas works sits beside it.
+3. Pipe-fed channels: the same layout as shallow troughs with pipes crossing them, glowing only at the gas holder. The most inventive and the least like the original.
+My recommendation is option 2 if the cloud wants a story answer; option 1 if the owner wants pure fidelity. No door or story spot needs to move for any of them: the nearest hook (item spots at (-13,-17.5) and the pad at (-44.8,-30.8)) are outside the channel area.
+
+### 13.3 Build plan (measure only: nothing built)
+
+Rules from the owner: positions within 1-2 m of the original (as on Desert); all doors move to the original's spot; Otringal gets the full paving; ground cover stays ours; Celebration's pit stays filled; Citadel is not touched. Each island runs on its own branch behind a flag `?isle1912<name>=old`, with one short test per moved hook (door leads in, NPC stands at its place, quest spot answers). No frame measuring. Items marked **[OK?]** need the cloud's approval because they move a story spot.
+
+Common hooks to follow (positions are island-local metres; world = local + island origin, from `zislands.js`): the shuttle pad, the board, `givers` (quest givers), `items`, `shutDoors` (locked doors), `pois`, `peopleSpots`. A move of a building carries the hooks standing inside its footprint. Counts of hooks inside an original object's footprint (so they move with it): Otringal 13 (givers at (-45.8,-4.7), (-52.7,15.2), (-53.5,-11.7), (-46.9,13.8), (2.1,-48.4) and others), Knartas 12, Mosquibee 3, Celebration 6, Under Celebration 0, Platform 5, Lift Dock 11.
+
+**1. Otringal** (555 objects: 354 OK, 63 close, 31 moved; doors 6 OK, 7 close, 8 moved, 2 with none)
+- Move: the 31 moved and 63 close objects to the original's spot (largest moves are listed in section 4); the 43 moved small decor props follow their parents.
+- Add: the 57 missing small decor pieces (kit: crates, lamps, barrels, vases from `kit2`/`ihomes`); the wide pale west pier (~25x10 m at x -80..-55, z 10..20) and the wooden pier at z 0; the solid south-west islet (x -65..-35, z 35..65) in place of the rope-bridge one; the east walled courtyard in four quarters (x 35..70, z 30..65) with its causeway.
+- Paving: the avenues, walls and central square of the original, as metal paving in place of the bare rock plate and the thin dark beam. The biggest single job; it is ground, not buildings, so it can be a separate branch before the objects.
+- Doors: move all 8 moved doors (S136, S81 x2, S150, S169, S83 x2, S154) and add the 2 with no counterpart to the original's spots.
+- Extras: none found. Hooks to follow: hotel lobby item, bar, K2 pump house key door (check it stays on the fountain's pump house), the 13 hooks above, the pad at (2.8,17.8). **[OK?]** if a giver ends up more than 2 m from where the dialogue expects it.
+
+**2. Knartas** (212 OK, 37 close, 14 moved; doors 1 OK, 3 close, 5 moved, 1 none)
+- Move: the 14 moved and 37 close objects; the gatehouse (doors S144 at (-5.3,-22.3) and (5.7,-22.2), now 22 m and 10.5 m away) is the biggest item.
+- Add: the open sea notch with two airships in the harbour (ours has a basin and one airship): one more airship from the existing hull. The north-east yard keeps our grass and domes.
+- Doors: S143 (34.7,-9.8), S171 (8.9,35.5), S173 (31.3,11.5), S174 (24.4,29.1), the two gatehouse doors, and the 1 with no counterpart.
+- Extras: the collider at (-39.8,-40.2) (4.6x5 m) has a quest giver beside it: story role, moves to free ground. **[OK?]** since it is a giver spot. Hooks: Jaspa's gem room, the Francos' dig (the gully under the gold dome), the quay light, pad at (-23.8,-41.8).
+
+**3. Mosquibee** (108 OK, 25 close, 12 moved; doors 1 OK, 1 moved, 1 none)
+- Move: the 12 moved and 25 close objects; door S149 to (-35.5,25.3) (23 m) and S106 to (26.1,20.1).
+- Ground: the audit's -1.8 m at (17,17) and -1.6 m at (-3,38): lift those two spots to the original's height. Ground cover stays our meadow.
+- Add: nothing missing; one door with no counterpart is S149's partner.
+- Extras: none. Hooks: the honey islet and its plank bridge (honey spot, (2567.5,1828.4) world; bridge treads in `physics.js`), people spots; 3 hooks inside original footprints.
+
+**4. Celebration** (32 OK, 2 close, 6 moved; doors 1 OK, 1 moved)
+- Move: the 6 moved objects; the temple door S185 to (-1.2,5.5) (10 m). The temple item/board/giver hooks are inside the temple's footprint and move with it. The pit stays filled and paved. Lava channels already exist (CELEB-166).
+- Extras: none. Hooks: the temple's sealed door (`temple613.js`), pad at (9.6,4.6). **[OK?]** the temple door moves 10 m, and the hall inside is entered through it.
+
+**5. Under Celebration** (43 OK, 2 close, 6 moved; doors 1 close)
+- Move: the 6 moved objects. Lava channels per section 13.2 (the cloud picks).
+- Ground: our plaza of about 35 m sits on the original's flat tan area (x -55..-10, z -50..-15); keep it but trim it to the tan area.
+- Extras: the colliders at (-13,-17.5) 3.5x2.1 (an item spot beside it) and (-30.3,-34.3) 3.5x2.1. The first has a story role (the item), moves to free ground; the second has no hook and is cut. **[OK?]** for the item move. Hooks: the pad at (-44.8,-30.8), the crystal-source arc (UND-1), the arsenal.
+
+**6. The Platform** (131 OK, 22 close, 5 moved; doors 4 OK, 3 close, 4 moved)
+- Move: the 5 moved and 22 close objects; the doors S118 x3 at (-15.2,-19.3), (-36,-22.7), (-24.9,-40.1) (10-14 m) and S125 at (32.7,13.8).
+- Ground: the audit's -0.8..-1.0 m at about (58,38), (38,17), (17,17). The paved road stays as our green strip.
+- Extras: (27.6,-9.5) 5.8x3.8 (item spots): story role, moves; (27.3,-21.9) 3.2x3.2 (landmark and a shut door `platform-27--31`): story role, moves. **[OK?]** both. Hooks: the deep-seam arc (Krum, Pudd), the givers at (45.8,10.7) and (8.1,15.0) (inside original footprints), pad (35.2,-45.8).
+
+**7. The Lift Dock** (37 OK, 15 close, 1 moved; door S98 has none of ours)
+- Move: the 1 moved and 15 close objects; add door S98 at (-3.9,6.1).
+- Add: the second airship east of the dock (reuse the hull). Ground is not comparable (our decks are our ground).
+- Extras: none. Hooks: the giver at (-3.9,11.1) and 11 hooks are inside original footprints (they move with the buildings), the crane driver and Vash (`liftbelow.js`), pad (-17.4,14.6). **[OK?]** the giver's spot.
+
+**Order of branches.** One branch per island in the order of 13.1. Otringal's paving is split off as its own first branch (ground only). Branches share `zislands.js`, so each island's pieces go in a new file `src/game/isles1912/<island>.js` with a one-time serial split first (as D0 did on Desert). The island records of the cloud's story files (`islandpeople.js`, `liftbelow.js`, `depth.js`) hold coordinates; those need the offsets-from-anchor treatment before the first branch merges. That is story code, so it is the first item for the cloud.
+
+Numbers in this section come from the tables in section 1 and the island sections above; nothing was built or run for it.
+
