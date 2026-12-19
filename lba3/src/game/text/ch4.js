@@ -125,7 +125,7 @@ Object.assign(STR.en, {
   c4_sub_rope: 'Bring Hesk the rope from the pier',
   c4_obj_notebook: "Get Ilka's notebook from the research post",
   c4_sub_storm: 'Go in during a sandstorm',
-  c4_obj_dig: 'Open the dig and reach the bottom',
+  c4_obj_dig: "Open the dig's gate with the code from Ilka's notebook, then go down",
   c4_obj_bottom: "Go down to the temple's door",
   c4_obj_seals: "Open the temple door's seals ({n}/3)",
   c4_sub_warm: 'A cold disc shuts the others',
