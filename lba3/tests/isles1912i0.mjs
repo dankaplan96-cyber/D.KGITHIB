@@ -1,0 +1,166 @@
+// ISLES-1912 I0 (docs/lba-maturity/ISLES-1912-I0.md): the seven LBA2 islands' builder split one file per island
+// (src/game/isles1912/) and the far-side story spots anchored to their places move nothing. Chapter 4 (base-07-dig),
+// every island built, as it is and with ?isles1912=old: a dump of each island's meshes (world vertices: bounds, centroid,
+// a hash at 0.1 mm; an instanced mesh's every instance), the colliders on it, its ground (a 2 m grid), every number its
+// room carries (R.*: pad, board, givers, items, shutDoors, pois, peopleSpots, ...), the story's doors, quest markers and
+// travel points on it, and the far-side spots (story/depth.js: their davits, rocks and things are meshes and colliders
+// in the island's group).
+//   I0REF=<file>   compare with a dump recorded on the parent commit: every value within 1 mm (an animated mesh 2 cm),
+//                  every vertex hash equal, nothing gone; keys only in the new dump (the anchors) listed, not failed
+//   (no I0REF)     record: the dump goes to I0OUT (default tests/out/isles1912i0.json) and the run passes
+// Also: the switch both ways (common.js ISLES1912 on by default, off with ?isles1912=old; a sub-switch per island).
+// I0RECORD_PARENT=1: recording on the parent commit (no isles1912/ there): the switch's checks are left out.
+// SERVE=1 answers this checkout. Short: two page loads.
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { launch, open, menu, done, checker } from './lib/boot.mjs';
+const { check } = checker({ info: 'always' });
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const save = (name) => JSON.parse(fs.readFileSync(path.join(HERE, 'fixtures', 'campaign', name), 'utf8')).origins.flatMap((o) => o.localStorage).find((kv) => kv.name === 'lba3_save_v1').value;
+const ISLES = ['otringal', 'knartas', 'mosquibee', 'celebration', 'undergas', 'platform', 'liftdock'];
+
+async function dumpOne(q) {
+  const { browser, page } = await launch();
+  const v = save('base-07-dig.save.json');
+  await open(page, '?nocine' + q); await page.evaluate((v) => localStorage.setItem('lba3_save_v1', v), v); await open(page, '?nocine' + q); await menu(page, 'continue');
+  await page.evaluate((ISLES) => { P.settle(); for (const n of ISLES) game.regions?.ensure?.('isle_' + n, 'test'); }, ISLES);
+  await page.evaluate(() => { for (let i = 0; i < 4; i++) game.step(0.05); });
+  const out = await page.evaluate(async (ISLES) => {
+    const G = game, r6 = (n) => Math.round(n * 1e6) / 1e6;
+    const fnv = (h, n) => { let k = Math.round(n * 1e4) | 0; for (let i = 0; i < 4; i++) { h ^= k & 255; h = Math.imul(h, 16777619); k >>= 8; } return h; };
+    const mul = (e, x, y, z) => [e[0] * x + e[4] * y + e[8] * z + e[12], e[1] * x + e[5] * y + e[9] * z + e[13], e[2] * x + e[6] * y + e[10] * z + e[14]];
+    const mm = (a, b) => { const r = new Array(16).fill(0); for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { let s = 0; for (let k = 0; k < 4; k++) s += a[k * 4 + j] * b[i * 4 + k]; r[i * 4 + j] = s; } return r; };
+    const I4 = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
+    const geoStat = (geo, e) => {
+      const p = geo?.attributes?.position; if (!p) return null;
+      let h = 2166136261; const mn = [Infinity, Infinity, Infinity], mx = [-Infinity, -Infinity, -Infinity], c = [0, 0, 0], n = p.count;
+      for (let i = 0; i < n; i++) { const w = mul(e, p.getX(i), p.getY(i), p.getZ(i)); for (let k = 0; k < 3; k++) { if (w[k] < mn[k]) mn[k] = w[k]; if (w[k] > mx[k]) mx[k] = w[k]; c[k] += w[k]; h = fnv(h, w[k]); } }
+      return { n, h: h >>> 0, mn: mn.map(r6), mx: mx.map(r6), c: c.map((s) => r6(n ? s / n : 0)) };
+    };
+    const flat = (v, pre, into, depth = 0, seen = flat.seen) => {
+      if (v == null || /\.ms([A-Z]\w*)?$/.test(pre)) return;
+      if (typeof v === 'number') { into[pre] = r6(v); return; }
+      if (typeof v === 'boolean' || typeof v === 'string') { if (depth > 0) into[pre] = v; return; }
+      if (typeof v !== 'object' || depth > 5 || seen.has(v)) return;
+      seen.add(v);
+      if (v.isObject3D) { const e = v.matrixWorld.elements; into[pre + '@'] = [r6(e[12]), r6(e[13]), r6(e[14])]; return; }
+      if (v.isMaterial || v.isBufferGeometry || v.isTexture || v.isColor || ArrayBuffer.isView(v)) return;
+      const ents = Array.isArray(v) ? v.slice(0, 600).map((x, i) => [i, x]) : Object.entries(v);
+      for (const [k, x] of ents) flat(x, pre + '.' + k, into, depth + 1, seen);
+    };
+    const all = {};
+    for (const name of ISLES) {
+      const R = G.rooms['isle_' + name]; if (!R) { all[name] = null; continue; }
+      const o = R.group.position, X0 = o.x, Z0 = o.z, near = (x, z) => Math.abs(x - X0) < 140 && Math.abs(z - Z0) < 140;
+      const D = { meshes: [], colliders: [], ground: [], room: {}, story: {}, markers: [], travel: [] };
+      R.group.updateMatrixWorld(true);
+      let idx = 0;
+      R.group.traverse((m) => {
+        const i = idx++;
+        if (!(m.isMesh || m.isSprite || m.isPoints || m.isLine)) return;
+        const e = m.matrixWorld.elements, rec = { key: i + ' ' + (m.type || '') + ' ' + (m.name || ''), p: [r6(e[12]), r6(e[13]), r6(e[14])], vis: m.visible };
+        if (m.isInstancedMesh) {
+          rec.local = geoStat(m.geometry, I4);
+          const a = m.instanceMatrix.array, Lst = [];
+          for (let j = 0; j < m.count; j++) { const w = mm(e, Array.from(a.slice(j * 16, j * 16 + 16))); Lst.push([r6(w[12]), r6(w[13]), r6(w[14]), r6(w[0]), r6(w[2]), r6(w[5])]); }
+          rec.inst = Lst;
+        } else if (m.isBatchedMesh) {
+          const Lst = [], n = m.instanceCount ?? m._instanceInfo?.length ?? 0, tmp = new m.matrixWorld.constructor();
+          for (let j = 0; j < n; j++) { try { m.getMatrixAt(j, tmp); const w = mm(e, tmp.elements); Lst.push([r6(w[12]), r6(w[13]), r6(w[14])]); } catch { Lst.push(null); } }
+          rec.inst = Lst; rec.local = geoStat(m.geometry, I4);
+        } else if (m.geometry) rec.g = geoStat(m.geometry, e);
+        D.meshes.push(rec);
+      });
+      for (const [i, c] of G.physics.colliders.entries()) {
+        if (!near(c.x, c.z)) continue;
+        const rec = { i };
+        for (const [k, val] of Object.entries(c)) if (typeof val === 'number') rec[k] = r6(val); else if (typeof val === 'boolean' || typeof val === 'string') rec[k] = val;
+        D.colliders.push(rec);
+      }
+      for (let z = -110; z <= 110; z += 2) for (let x = -110; x <= 110; x += 2) D.ground.push(r6(G.physics.terrain.heightAt(X0 + x, Z0 + z)));
+      const skip = new Set(['group', 'terrain', 'lights', 'updaters', 'env', 'occ', 'H', 'music']);
+      flat.seen = new Set([R]); for (const [k, v] of Object.entries(R)) if (!skip.has(k) && typeof v !== 'function') flat(v, k, D.room);
+      flat.seen = new Set([R]);
+      flat((G.story.doors?.() || []).filter((d) => near(d.x, d.z)), 'doors', D.story);
+      flat((G.story.exits?.() || []).filter?.((d) => d && near(d.x, d.z)) || [], 'exits', D.story);
+      for (const p of Object.values(G.travel?.points || {})) if (p.region === 'isle_' + name) { const into = {}; flat.seen = new Set([R]); flat(p, p.id, into); D.travel.push(into); }
+      const mk = [...(G.story.markers?.() || []), ...(G.mapMarkers?.() || [])].filter((m) => near(m.x, m.z));
+      for (const m of mk) { const into = {}; flat.seen = new Set([R]); flat(m, 'm', into); D.markers.push(into); }
+      all[name] = D;
+    }
+    return JSON.stringify(all);
+  }, ISLES);
+  await browser.close();
+  return JSON.parse(out);
+}
+
+// ---------------------------------------------------------------- the switch both ways (common.js read as the page reads it)
+if (!process.env.I0RECORD_PARENT) {
+  const sw = {};
+  for (const [k, q] of Object.entries({ now: '', old: '?isles1912=old', otr: '?isles1912otringal=old' })) {
+    globalThis.location = { search: q };
+    const C = await import(new URL('../src/game/isles1912/common.js?' + k, import.meta.url).href);
+    sw[k] = { all: C.ISLES1912, otringal: C.isle1912('otringal'), knartas: C.isle1912('knartas') };
+  }
+  delete globalThis.location;
+  check('the switch: on by default (ISLES1912 true, each island on)', sw.now.all === true && sw.now.otringal === true && sw.now.knartas === true, sw.now);
+  check('the switch: ?isles1912=old turns every island off', sw.old.all === false && sw.old.otringal === false && sw.old.knartas === false, sw.old);
+  check('the switch: ?isles1912otringal=old turns Otringal off only', sw.otr.all === true && sw.otr.otringal === false && sw.otr.knartas === true, sw.otr);
+}
+
+// (two page loads: as it is and ?isles1912=old; each dump kept on disk as it is taken)
+const VARIANTS = { now: '', old1912: '&isles1912=old' };
+const dump = {};
+const PART = process.env.I0OUT || path.join(HERE, 'out', 'isles1912i0.json');
+for (const [k, q] of Object.entries(VARIANTS)) { dump[k] = await dumpOne(q); if (!process.env.I0REF) { fs.mkdirSync(path.dirname(PART), { recursive: true }); fs.writeFileSync(PART, JSON.stringify(dump)); } }
+
+// ---------------------------------------------------------------- compare
+const REF = process.env.I0REF;
+if (!REF) {
+  const OUT = PART;
+  for (const k of Object.keys(dump)) for (const n of ISLES) { const D = dump[k][n]; check(`record ${k} ${n}: ${D?.meshes.length} meshes, ${D?.colliders.length} colliders, ${Object.keys(D?.room || {}).length} room numbers -> ${OUT}`, !!D && D.meshes.length > 20, null); }
+} else {
+  const ref = JSON.parse(fs.readFileSync(REF, 'utf8'));
+  for (const k of Object.keys(VARIANTS)) for (const n of ISLES) {
+    const A = (ref[k] || ref.now)[n], B = dump[k][n];
+    let max = 0, maxAt = '', animMax = 0;
+    const diffs = [], gone = [], added = [];
+    const num = (a, b, at, tol = 1e-3) => {
+      if (typeof a === 'number' && typeof b === 'number') { const d = Math.abs(a - b); if (d > max) { max = d; maxAt = at; } if (d >= tol) diffs.push(`${at}: ${a} -> ${b}`); return; }
+      if (Array.isArray(a) && Array.isArray(b)) { if (a.length !== b.length) diffs.push(`${at}: length ${a.length} -> ${b.length}`); for (let i = 0; i < Math.min(a.length, b.length); i++) num(a[i], b[i], at + '[' + i + ']', tol); return; }
+      if (a && b && typeof a === 'object' && typeof b === 'object') {
+        for (const key of Object.keys(a)) { if (!(key in b)) gone.push(at + '.' + key); else num(a[key], b[key], at + '.' + key, tol); }
+        for (const key of Object.keys(b)) if (!(key in a)) added.push(at + '.' + key);
+        return;
+      }
+      if (a !== b) diffs.push(`${at}: ${JSON.stringify(a)} -> ${JSON.stringify(b)}`);
+    };
+    if (A.meshes.length !== B.meshes.length) diffs.push(`meshes: ${A.meshes.length} -> ${B.meshes.length}`);
+    let hashes = 0; const anim = [];
+    for (let i = 0; i < Math.min(A.meshes.length, B.meshes.length); i++) {
+      const a = A.meshes[i], b = B.meshes[i];
+      if (a.key !== b.key) { diffs.push(`mesh ${i}: ${a.key} -> ${b.key}`); continue; }
+      const ga = a.g || a.local, gb = b.g || b.local;
+      const d0 = diffs.length;
+      num({ p: a.p, vis: a.vis, n: ga?.n, mn: ga?.mn, mx: ga?.mx, c: ga?.c, inst: a.inst }, { p: b.p, vis: b.vis, n: gb?.n, mn: gb?.mn, mx: gb?.mx, c: gb?.c, inst: b.inst }, 'mesh ' + a.key);
+      const moved = diffs.length > d0, hashOff = ga && gb && ga.h !== gb.h;
+      // (an animated mesh: one that moves by itself — the shuttles' traffic, the cloud billows — 2 cm)
+      if ((moved || hashOff) && /shuttle|traffic|cloud|puff|sprite|flag|banner|water|sea/i.test(a.key + ' ' + (A.meshes[i].key))) {
+        const dd = diffs.splice(d0); let m = 0; for (const s of dd) { const mt = s.match(/: (-?[\d.e-]+) -> (-?[\d.e-]+)$/); if (mt) m = Math.max(m, Math.abs(+mt[1] - +mt[2])); else m = Infinity; }
+        animMax = Math.max(animMax, m); if (m > 0.02) diffs.push(`animated ${a.key}: off ${m}`); else anim.push(a.key);
+        continue;
+      }
+      if (hashOff) hashes++;
+    }
+    for (const part of ['colliders', 'ground']) num(A[part], B[part], part);
+    for (const part of ['room', 'story']) num(A[part], B[part], part);
+    num(A.travel, B.travel, 'travel'); num(A.markers, B.markers, 'markers');
+    const counts = `${B.meshes.length} meshes, ${B.colliders.length} colliders, ${B.ground.length} ground points, ${Object.keys(B.room).length} room numbers, ${Object.keys(B.story).length} door numbers, ${B.travel.length} travel points, ${B.markers.length} markers`;
+    check(`${k} ${n}: every mesh, collider, ground point, room number (pad, board, givers, items, shut doors, pois, people), door, travel point and marker within 1 mm (max delta ${max.toExponential(2)} m${maxAt ? ' at ' + maxAt : ''}; animated within 2 cm: ${anim.length}, max ${animMax}; ${counts})`, diffs.length === 0, diffs.slice(0, 30));
+    check(`${k} ${n}: every mesh's world vertices the same at 0.1 mm (hash)`, hashes === 0, { hashes });
+    check(`${k} ${n}: nothing of the parent's dump gone`, gone.length === 0, gone.slice(0, 30));
+    if (added.length) check(`${k} ${n}: keys only in the new dump (listed, not failed)`, true, added.slice(0, 40));
+  }
+}
+done();
