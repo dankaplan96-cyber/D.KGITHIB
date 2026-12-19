@@ -4,7 +4,7 @@
 //   - B6, the old weaver (`spidercave`, Citadel, chapter 2 on): the game's mite grown old and big in the dark, eight-legged,
 //     its lair a web funnel on the rock shelf between the gallery and the end chamber, out of his reach. It wakes when he
 //     comes up the gallery, drops off its shelf and keeps its distance. Its tell: it rears and a pale line runs over the
-//     floor from it to him (it follows him, then holds for the last 0.35 s); it spits a strand along the line. Caught, he
+//     floor from it to him (it follows him, then holds for the last 0.5 s); it spits a strand along the line. Caught, he
 //     loses a life point and the web on his boots slows him for a moment. The weak point: after each spit it crouches and
 //     reels the strand in, and the pale sac on its back glows: a ball or a blow then counts (one a reel). Any other time
 //     its forelegs knock the ball away. Six hits, three phases: from the second, two young ones out of the old egg husks
@@ -15,10 +15,10 @@
 //   - B7, the sand-horn (`monsterroom`, Desert Island, chapter 4 on): a burrowing kin of the horned beast the statue in
 //     the niche shows, its lair a sand crater in the low cavern (bones, its horn tip showing). It wakes when he climbs
 //     into the monster room, dives and comes up there as a mound of sand that hunts him. Its tell: the mound stops and a
-//     sand-coloured ring spreads round it (1.0 s); it bursts up out of it (2 life points, a heavy blow). The weak point:
-//     after the burst its head stands out of the hole, dazed, for 1.6 s: a ball or a blow on it counts (one each time).
+//     sand-coloured ring spreads round it (1.3 s); it bursts up out of it (2 life points, a heavy blow). The weak point:
+//     after the burst its head stands out of the hole, dazed, for 3 s (2.6 in phase 2): a ball or a blow on it counts (one each time).
 //     At any other time a ball only hits sand. Four hits, two phases: from the second it comes up twice, a quick feint
-//     first (a smaller ring, 1 point) and then the real one; the tell quicker. Leashed to the monster room's floor, the
+//     first (a smaller ring, 1 point) and then the real one (its full 1.3 s ring, under him). Leashed to the monster room's floor, the
 //     alcove, the niche, the flights and the west steps out of its reach; walking out sends it back to its crater.
 //     Reward: the old offering jar on the alcove's ledge (the alcove ROOMS-161m calls the spell's): a clover leaf and 15 kashes.
 //     The Hacienda's owner, once: his bottles stopped rattling.
@@ -51,7 +51,7 @@ const W6 = {
   lair: { x: 5.0, z: 11.5, y: 2.0 }, drop: { x: 5.0, z: 14.4 }, young: [[3.2, 14.0], [7.2, 13.8]],
   bag: { x: 9.4, z: 0.85 }, stand: { x: 9.4, z: 1.75 },
 };
-const B6 = { hits: 6, scale: 2.3, see: 11, tell: [1.0, 0.85, 0.85], lock: 0.35, reel: 1.5, keep: [3.6, 6.6], line: 0.55, fan: 0.55, webT: 1.6, webK: 0.45, young: 2, hint: 30 };
+const B6 = { hits: 6, scale: 2.3, see: 11, tell: [1.0, 0.85, 0.85], lock: 0.5, reel: 2.2, keep: [3.6, 6.6], line: 0.55, fan: 0.55, webT: 1.6, webK: 0.45, young: 2, hint: 30 };
 // ================================================================ B7's numbers and places (S184's plan metres)
 // the monster room's floor (y 1.3); the mound's own ground (the alcove, the niche, the flights and the west steps out of
 // it); its crater in the low cavern (y 0); where it comes up in the room
@@ -60,7 +60,7 @@ const W7 = {
   lair: { x: 13.2, z: 23.6 }, rise: { x: 18.0, z: 14.2 },
   jar: { x: 12.4, z: 0.8 }, stand: { x: 11.8, z: 1.6 },
 };
-const B7 = { hits: 4, tell: [1.0, 0.85], feint: 0.6, R: 1.7, feintR: 1.2, out: [2.2, 1.9], speed: [2.8, 3.3], close: 0.8, hunt: 4.0, hint: 30 };
+const B7 = { hits: 4, tell: [1.3, 1.3], feint: 0.8, R: 1.6, feintR: 1.1, out: [3.0, 2.6], speed: [2.8, 3.3], close: 0.8, hunt: 4.0, hint: 30 };
 
 // ---------------------------------------------------------------- the old weaver: the game's Mite, grown old (B6)
 class Weaver extends Mite {
@@ -311,7 +311,8 @@ class SandHorn extends Crawler {
         break;
       }
       case 'rise': {
-        // the tell: the mound shakes, the ring spreads round it
+        // the tell: the mound shakes, the ring spreads round it (he walked off its floor: it sinks, and goes home from its hunt)
+        if (!on) { this.ring.visible = false; this.feint = false; this.state = 'dive'; this.stateT = 0; this.quick = false; g.combatDir?.done(this); break; }
         R.play('rise');
         const tell = (this.feint ? B7.feint : B7.tell[this.phase]) * DF.windup, k = Math.min(1, this.stateT / tell), r = this.feint ? B7.feintR : B7.R;
         this.ring.visible = true; this.ring.position.set(this.pos.x, this.pos.y + 0.06, this.pos.z); this.ring.scale.setScalar(r * (0.3 + 0.7 * k)); this.ring.material.opacity = 0.3 + 0.5 * k;
@@ -343,7 +344,7 @@ class SandHorn extends Crawler {
           this.state = 'hunt'; this.stateT = 0; this.coolT = this.quick ? 0 : 0.9 * DF.cool;
           if (!this.quick) this.feinted = false;
           // (after the feint it comes up again at once under him)
-          if (this.quick) { this.pos.x = h.pos.x; this.pos.z = h.pos.z; M.leash7(this); this.rise(false); }
+          if (this.quick && on) { this.pos.x = h.pos.x; this.pos.z = h.pos.z; M.leash7(this); this.rise(false); }
         }
         break;
       case 'home': {

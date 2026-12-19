@@ -859,7 +859,7 @@ calmed: the monster room was "a cacophony" of textures.
 - **B6, chapter 2 on.** The cave's mouth is open from chapter 1. Chapter 1 stays empty: `tests/rooms161m.mjs` walks it.
   - **Lair.** A web funnel on the rock shelf between the gallery and the end chamber, out of his reach, with bones and a skull.
   - **Wake.** It drops off the shelf when he comes up the gallery.
-  - **Tell.** It rears, and a pale line runs over the floor from it to him. The line follows him, then holds for 0.35 s.
+  - **Tell.** It rears, and a pale line runs over the floor from it to him. The line follows him, then holds for its last 0.5 s.
     It spits a strand along the line.
   - **Hit.** 1 life point, and web on his boots slows him for 1.6 s.
   - **Weak point.** After each spit it crouches and reels the strand in, and the sac on its back glows.
@@ -874,10 +874,10 @@ calmed: the monster room was "a cacophony" of textures.
 - **B7, chapter 4 on.** A burrowing cousin of the statue's beast. Different from B1–B6: you cannot hit it most of the time.
   - **Lair.** A sand crater in the low cavern: a rim of drifts, bones, a shed horn tip.
   - **Hunt.** It dives when he climbs into the monster room. A mound of sand hunts him there.
-  - **Tell.** The mound stops and a sand ring spreads (1.0 s).
+  - **Tell.** The mound stops and a sand ring spreads (1.3 s).
   - **Hit.** It bursts up out of the ring: 2 life points.
   - **Weak point.** Its head then stands out of the hole, dazed: one ball or blow counts.
-    - The opening lasts 2.2 s, and 1.9 s in phase 2.
+    - The opening lasts 3.0 s, and 2.6 s in phase 2, long enough to turn and throw at Normal's turning speed.
     - At any other time the ball only hits sand.
   - **Phases.** Four hits. From the second it comes up twice: first a quick feint (a smaller ring, 1 point), then the real rise.
   - **Reward.** The old offering jar on the alcove's ledge: a clover leaf and 15 kashes.
@@ -910,7 +910,24 @@ calmed: the monster room was "a cacophony" of textures.
     room's statue now uses its rock (it had a third stone of its own). The way-in drifts use the floor's texture under
     a sand tint.
   - The shared `caveRock`/`caveFloor` used elsewhere are untouched.
-- **Cost.** Draw calls (SwiftShader, 1280×720, chapter 1, `renderer.info` after 60 renders; probe at fixed spots). See the table below.
+- **Cost.** Draw calls and triangles, measured in SwiftShader at 1280×720 in chapter 1 (no boss yet). Twinsen stood at
+  fixed spots; `renderer.info` was read after 60 renders, from the last one. The probe was deleted after the run.
+
+  | View | `?life165g=old` | on |
+  |---|---|---|
+  | spider cave, door | 35 / 74,905 | 36 / 76,497 |
+  | spider cave, arena | 18 / 44,047 | 18 / 45,207 |
+  | spider cave, end chamber | 17 / 43,999 | 19 / 45,375 |
+  | monster room, door | 23 / 84,197 | 23 / 89,469 |
+  | monster room, cavern | 18 / 50,572 | 18 / 51,900 |
+  | monster room, arena | 18 / 50,572 | 19 / 52,120 |
+
+  - The stone costs nothing: each cave still has two stone materials.
+  - The lairs go into the rooms' own merged meshes.
+  - What is added is the rewards, each its own mesh so it can be hidden once taken: the satchel and its web lump (2),
+    and the jar (1). They cast no shadow.
+  - The spider door's +1 is likely one of those two, seen down the gallery (not isolated).
+  - In a fight, add the boss (the mite rig's meshes, scaled), its three line planes, and in B6 the two young.
 - **Test.** `SERVE=1 node tests/life165g.mjs`. Automated runtime only (SwiftShader).
 - **Not checked.** Real hardware or GPU time, a person playing it, the new lines spoken (no voices recorded), and the
   look against the owner's eye.

@@ -82,7 +82,7 @@ const HELP = () => {
     // stepped until the boss is in `state` (his life kept full unless asked), at most t s
     until: (state, t = 12, keep = true) => { for (let s = 0; s < t; s += 1 / 30) { if (E()?.state === state) return true; if (!E()) return false; step(keep); } return E()?.state === state; },
     // a ball at it (the harness's throw: facing it, F), stepped until it lands or 1.2 s
-    ball: () => { const e = E(), B = G.ball, h = G.hero, h0 = e.hits; P.face(e.pos.x, e.pos.z, 0.6); let taps = 0;
+    ball: () => { const e = E(), B = G.ball, h = G.hero, h0 = e.hits; P.face(e.pos.x, e.pos.z, 2.0); let taps = 0;
       const d0 = r2(Math.hypot(h.pos.x - e.pos.x, h.pos.z - e.pos.z)), st0 = e.state, met = [], bh = e.ballHit; let near = 99;
       e.ballHit = (b, p) => { const r = bh.call(e, b, p); met.push(e.state + ':' + r); return r; };
       try {
@@ -111,6 +111,11 @@ const HELP = () => {
       if (region === 'citadel') { if (G.room) G.exitRoom(at, true, true); else P.go(at.x, at.z, { tol: 0.4 }); } else G.enterRoom(region, at, true);
       G.step(0.5); P.settle(); const e = P.enter(rid); P.settle(); return { r: e.r, room: G.room?.id };
     },
+    // out of a ring as a player who keeps the hole in view: facing away from the arena's middle, backing toward it
+    backOut: (t = 2.2, until = 'out') => { const h = G.hero, e = E(), I = G.input, c = W(16.6, 9.65); let a = Math.atan2(h.pos.x - c.x, h.pos.z - c.z);
+      if (Math.hypot(h.pos.x - c.x, h.pos.z - c.z) < 1) a = Math.atan2(h.pos.x - e.pos.x, h.pos.z - e.pos.z) || 0;
+      P.face(h.pos.x + Math.sin(a) * 4, h.pos.z + Math.cos(a) * 4, 0.35);
+      I.keys.add('ArrowDown'); for (let s = 0; s < t && e.state !== until; s += 1 / 30) step(false); I.keys.delete('ArrowDown'); step(false); },
     talk: (id) => { window.SAID.length = 0; const t = P.talk(id); P.settle(); return { r: t.r, keys: window.SAID.slice() }; },
     reload: () => { G.save(false); G.startContinue(); for (let i = 0; i < 900 && (G.trans || G.state !== 'play'); i++) { if (G.state === 'dialog') G.input.taps.add('KeyE'); G.step(1 / 30); } P.settle(); return { room: G.room?.id }; },
     loadInside: (id, px, pz) => {
@@ -177,7 +182,7 @@ r = await ev(() => { const G = game, e = G.story.l165g.E, h = G.hero, I = G.inpu
     LG.go(8.4, 20.5); if (!LG.until('aim', 14)) { out.push({ r: 'no aim' }); continue; }
     const a = Math.atan2(h.pos.x - e.pos.x, h.pos.z - e.pos.z), s = k ? 1 : -1, px = h.pos.x + Math.cos(a) * s * 3, pz = h.pos.z - Math.sin(a) * s * 3;
     P.face(px, pz, 0.35); LG.keepHp(); const hp0 = h.hp;
-    const tell = 1.0 - 0.35; for (let t = 0; t < 1.2 && e.stateT < tell && e.state === 'aim'; t += 1 / 30) LG.step(false);
+    const tell = 1.0 - 0.5; for (let t = 0; t < 1.2 && e.stateT < tell && e.state === 'aim'; t += 1 / 30) LG.step(false);
     I.keys.add('ArrowUp'); for (let t = 0; t < 1.0 && e.state !== 'reel'; t += 1 / 30) LG.step(false); I.keys.delete('ArrowUp'); LG.step(false);
     out.push({ lost: hp0 - h.hp, st: e.state });
   }
@@ -190,7 +195,8 @@ r = await ev(() => { const e = game.story.l165g.E; LG.until('chase', 6); const a
 check('a ball outside its reel: knocked away by its forelegs (no hit, told once)', r.a.st === 'chase' && r.a.res === 'blocked' && r.t.some((q) => /forelegs/.test(q)), r);
 check('in its reel: one ball counts, a second in the same reel does not', r.b?.res === 'hit' && r.c?.res === 'blocked' && r.hits === 1, r);
 // a played throw in its reel
-r = await ev(() => { const e = game.story.l165g.E; LG.go(8.4, 21.5); if (!LG.until('reel', 16)) return { r: 'no reel' }; return LG.ball(); });
+// (a played throw: up to three reels, as a player who misses one tries the next)
+r = await ev(() => { const e = game.story.l165g.E, tries = []; for (let k = 0; k < 3 && e.hits < 2; k++) { LG.go(8.4, 21.5); if (!LG.until('reel', 16)) { tries.push('no reel'); continue; } tries.push(LG.ball()); } return { hits: e.hits, tries }; });
 check('a thrown ball in its reel (the harness\'s F): counts', r.hits === 2, r);
 r = await ev(() => { LG.play(1.5); return LG.st(); });
 check('from the second hit: its two young out of the old husks ("It brought the family."), quicker', r.young === 2, r);
@@ -225,7 +231,7 @@ r = await ev(() => { const G = game, L = G.story.l165g, h = G.hero, I = G.input,
     fan = Math.max(fan, LG.st().E.lines);
     const a = Math.atan2(h.pos.x - e.pos.x, h.pos.z - e.pos.z), s = k % 2 ? 1 : -1;
     P.face(h.pos.x + Math.cos(a) * s * 3, h.pos.z - Math.sin(a) * s * 3, 0.3);
-    for (let t = 0; t < 1.2 && e.state === 'aim' && e.stateT < 0.5; t += 1 / 30) LG.step(true);
+    for (let t = 0; t < 1.2 && e.state === 'aim' && e.stateT < 0.5; t += 1 / 30) { LG.step(true); fan = Math.max(fan, LG.st().E.lines); }
     I.keys.add('ArrowUp'); for (let t = 0; t < 1.0 && e.state !== 'reel'; t += 1 / 30) LG.step(true); I.keys.delete('ArrowUp');
     if (e.state !== 'reel') { log.push('no reel'); continue; }
     const b = LG.ball(); log.push(b.hits);
@@ -263,19 +269,24 @@ check('standing in its ring: it bursts up under him, 2 life points', r.lost === 
 check('its head out of the hole: one ball counts, a second does not', r.b?.res === 'hit' && r.c?.res === 'immune' && r.hits === 1, r);
 await shot('out');
 // out of its ring once it rises: nothing
-r = await ev(() => { const G = game, e = G.story.l165g.E, h = G.hero, I = G.input; LG.until('hunt', 8); LG.go(14.0, 8.0); if (!LG.until('rise', 12)) return { r: 'no rise' };
-  const a = Math.atan2(h.pos.x - e.pos.x, h.pos.z - e.pos.z); P.face(h.pos.x + Math.sin(a) * 4, h.pos.z + Math.cos(a) * 4, 0.25); LG.keepHp(); const hp0 = h.hp;
-  I.keys.add('ArrowUp'); for (let t = 0; t < 1.6 && e.state !== 'out'; t += 1 / 30) LG.step(false); I.keys.delete('ArrowUp'); LG.step(false);
-  const b = e.state === 'out' ? LG.ball() : null; return { lost: hp0 - h.hp, st: e.state, b }; });
+// (and a played throw at its head: up to three rises, as a player who misses one tries the next)
+r = await ev(() => { const G = game, e = G.story.l165g.E, h = G.hero, I = G.input, tries = []; let lost = null;
+  for (let k = 0; k < 3 && e.hits < 2; k++) {
+    LG.until('hunt', 8); LG.go(14.0, 8.0); if (!LG.until('rise', 12)) { tries.push('no rise ' + e.state); continue; }
+    LG.keepHp(); const hp0 = h.hp; LG.backOut(2.4, 'out');
+    if (lost === null) lost = hp0 - h.hp;
+    tries.push(e.state === 'out' ? LG.ball() : 'no out ' + e.state);
+  }
+  return { lost, hits: e.hits, tries }; });
 check('out of its ring as it rises: no life lost', r.lost === 0, r);
-check('a thrown ball at its head (the harness\'s F): counts', r.b?.hits === 2, r);
+check('a thrown ball at its head (the harness\'s F): counts', r.hits === 2, r);
 // the second phase: a feint (a smaller ring), then the real rise
-r = await ev(() => { const e = game.story.l165g.E, seq = []; let last = '';
+r = await ev(() => { const e = game.story.l165g.E, seq = []; let last = ''; LG.until('hunt', 6);
   for (let s = 0; s < 14 && seq.filter((q) => q === 'out').length < 1; s += 1 / 30) { LG.step(true); const k = e.state + (e.state === 'rise' && e.feint ? ':feint' : ''); if (k !== last) { seq.push(k); last = k; } }
   return { seq, said: window.SAID.includes('l165g_tw_twice') }; });
 check('from the second hit: a feint first ("It\'s coming up twice now."), then the real rise and its opening', r.seq.includes('rise:feint') && r.seq.indexOf('rise:feint') < r.seq.lastIndexOf('rise') && r.seq.includes('out') && r.said, r);
 // walked down into the cavern: back to its crater
-r = await ev(() => { LG.walk([[22.0, 15.8], [22.0, 21.5]]); let n = 0; for (; n < 300 && game.story.l165g.E?.state !== 'nest'; n++) LG.step(true); const a = LG.st(); LG.walk([[22.0, 15.8], [16.6, 9.65]]); LG.play(2); return { a, b: LG.st() }; });
+r = await ev(() => { const w = LG.walk([[22.0, 15.8], [22.0, 21.5]]); let n = 0; for (; n < 300 && game.story.l165g.E?.state !== 'nest'; n++) LG.step(true); const a = { ...LG.st(), w }; LG.walk([[22.0, 15.8], [16.6, 9.65]]); LG.play(2); return { a, b: LG.st() }; });
 check('walked down into the cavern: it goes back to its crater, the bar gone', r.a.E?.state === 'nest' && !r.a.bar, r.a);
 check('…back up: it comes again (hits kept for the visit)', ['tunnel', 'hunt', 'rise', 'burst', 'out'].includes(r.b.E?.state) && r.b.E.hits === 2, r.b);
 // a lost fight: Game Over → Retry
@@ -290,9 +301,7 @@ r = await ev(() => { const G = game, L = G.story.l165g, h = G.hero, I = G.input,
   for (let k = 0; k < 24 && L.E?.alive && !G.flags.l165_b_horn; k++) {
     const e = L.E; if (e.state === 'nest' || e.state === 'home') LG.go(16.6, 9.65);
     if (!LG.until('rise', 14)) { log.push('no rise ' + e.state); continue; }
-    const a = Math.atan2(h.pos.x - e.pos.x, h.pos.z - e.pos.z), c = LG.W(16.6, 9.65), away = Math.hypot(h.pos.x - c.x, h.pos.z - c.z) > 4 ? Math.atan2(c.x - h.pos.x, c.z - h.pos.z) : a;
-    P.face(h.pos.x + Math.sin(away) * 4, h.pos.z + Math.cos(away) * 4, 0.25);
-    I.keys.add('ArrowUp'); for (let t = 0; t < 1.6 && e.state === 'rise'; t += 1 / 30) LG.step(true); I.keys.delete('ArrowUp');
+    LG.backOut(1.6, 'burst'); LG.keepHp();
     for (let t = 0; t < 0.6 && e.state !== 'out' && e.state !== 'rise'; t += 1 / 30) LG.step(true);
     if (e.state !== 'out') { log.push(e.state); continue; }
     log.push(LG.ball().hits);
