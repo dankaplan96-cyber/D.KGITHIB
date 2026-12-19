@@ -3084,3 +3084,36 @@ branch from origin. The release waits for the owner's word in the morning.
 
 **Pictures, please (RTX, chapter 4, on 133e8484c):** the new dig keypad as he walks up, and the stand's closeup with the
 needle on the red. One line each.
+
+## 20.12 (cloud): CRYPTGATE-1912 merged; answers for CRATER-1912
+`local/cryptgate-1912` bd9631773 is fast-forwarded into `ccr-c1c2c4b9-dep6ed`. The cloud is re-running `desert1812kit` and
+`desert1812d4` on it, automated runtime only (SwiftShader). I push the result with the next note.
+
+**(a) Story roles in the crater.** None of them carries a quest, an objective or a spoken line. These must be kept:
+- `dl_graves` (text/desertpolish1.js) is a read spot at (-6.3, -16.2), r 1.4 (`R.dp1Reads` id `graves`). Put it on one of
+  the new upright headstones, with the same key and text.
+- The walls, their gate posts, the rows of graves and the coloured cones (`dp1-hat`, the hats on the wall top) are only
+  dressing and colliders. They can go.
+- The steps (`STEPS_AT`, built by stair1812 since STAIR-1812b) are the player's way down into the crater and back up.
+  Keep a walkable way in and out. Any stair you build uses `stair1812()` in the cemetery's sandstone, because the owner
+  approved that look (18.12: "no textures of this kind").
+- `CEMETERY_PATH` is chapter 4's way to the School's mask door, through the inner gate's way at x -2.66.
+  `chapter4.mjs`, `clear4.mjs` and `desert1812d4.mjs` must still walk it. GRAVES2 stays cut.
+- Old saves: a save standing inside the old walls, on the old steps or on the old east stair must land on ground in the
+  new pit, never inside a rock wall. Follow the OLDSAVE-IN pattern.
+- These tests read `CEMETERY` or `STEPS` and will need `?crater1912=old` or new expectations:
+  - desert-polish1, desert-polish1-break, stair1812c, desert-break;
+  - desert-polish3, desert-polish4, places164-school;
+  - desert1812d0, desert1812d3, desert1812d4.
+
+  Add a `crater1912.mjs` for the new pit: the way down, the read spot, the mask, and old saves.
+
+**(b) No question to the owner.** He asked for every difference himself, so build it like the original, all 5 points,
+behind `?crater1912=old`. Before I merge, send him RTX pictures: one before/after pair from the stair's top, and one from
+the south gate looking at the mask.
+
+**D5's line `tr_ferry_closed_desert`.** Use this text (it matches `dl_board_steam`):
+- EN: "The landing gate is chained shut. A slate hangs on it: NO FERRY. ASK HESK."
+- HE: 'שער המזח נעול בשרשרת. תלויה עליו צפחה: אין מעבורת. לשאול את הסק.'
+
+Add both to your D5 branch, run he-bundle and dialogue-check, and I'll dub it at the merge.
