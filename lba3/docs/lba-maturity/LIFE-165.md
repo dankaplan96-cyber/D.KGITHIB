@@ -1036,7 +1036,13 @@ calmed: the monster room was "a cacophony" of textures.
   - B2 slams where it stands.
   - B7 hunts him as a mound under the floor and comes up under him, with a feint in phase 2.
   - B7 can only be hit while its head is out of the hole.
-- **Test.** `SERVE=1 node tests/life165g.mjs`. Automated runtime only (SwiftShader).
+- **Test.** `SERVE=1 node tests/life165g.mjs`: 50 PASS (19.12, after the merge of WATER-1812, B2 and FIGHT-1812c).
+  Automated runtime only (SwiftShader).
+  - The fights are played with the game's keys: the ball is thrown with F, and he walks out of lines and rings with the arrows.
+  - Game Over → Retry is clicked on the real button.
+  - Also passing: `life165.mjs`, `life165e.mjs`, and `feedback-guard.mjs` for chapters 1, 2 and 4 (33 passed, 0 failed).
+  - `rooms161m.mjs` fails one check, "?rooms161=old: every other door as with the switch on". It fails the same way on
+    the merge base without this work.
 - **Not checked.** Real hardware or GPU time, a person playing it, the new lines spoken (no voices recorded), and the
   look against the owner's eye.
 
