@@ -37,6 +37,7 @@ import { paintRoomBoard, lathe2 } from './bu70.js';
 import './text/temple161.js';
 import { TEMPLE163, down163, buildCata163, buildOld163 } from './temple163.js';   // (TEMPLE-163, ?temple163=old: the last tour)
 import { TEMPLE163B, down163b, up163b } from './temple163b.js';   // (TEMPLE-163 phase 2, ?temple163b=old: phase 1 only)
+import { LIFE165E_ON } from './life165.js';   // (LIFE-165 phase B, story/life165e.js: the spanner taken from the ship hall, box 31 on the board)
 
 const WALL_UP = 2.7, YBOT = -1.5, KNEE = 0.45;
 
@@ -867,7 +868,7 @@ function buildUpper(scene, physics) {
   const chalk = MAT.map(canvasTex(512, 256, (x, w, h) => {
     x.fillStyle = '#2a3430'; x.fillRect(0, 0, w, h); x.strokeStyle = '#8a6a4a'; x.lineWidth = 12; x.strokeRect(0, 0, w, h);
     x.fillStyle = 'rgba(240,240,230,0.85)'; x.font = 'bold 34px sans-serif'; x.fillText('CORE STORE', 24, 50);
-    x.font = '22px sans-serif'; for (let i = 0; i < 6; i++) x.fillText(`BOX ${12 + i * 3}   ${40 + i * 15} m   ${['âœ“', 'âœ“', 'âœ“', 'â€“', 'âœ“', '?'][i]}`, 30, 90 + i * 26);
+    x.font = '22px sans-serif'; for (let i = 0; i < 6; i++) x.fillText(`BOX ${(LIFE165E_ON ? 16 : 12) + i * 3}   ${40 + i * 15} m   ${['âœ“', 'âœ“', 'âœ“', 'â€“', 'âœ“', '?'][i]}`, 30, 90 + i * 26);
   }), 0.95);
   const wx = X(51) + 0.04;
   k.add(plane(2.6, 1.6), map, wx, Y(51.5, 4) + 2.3, Z(4.2), Math.PI / 2);
@@ -1073,7 +1074,8 @@ function buildShipHall(scene, physics) {
     for (let n = 0; n < 5; n++) { const x = -0.7 + n * 0.35; kk.add(cyl(0.025, 0.025, 1.2, 5), MAT.steel(), x, 1.0, 0.1); kk.add(n % 2 ? torus(0.08, 0.025, 4, 10) : rbox(0.18, 0.12, 0.06, 0.02), n % 2 ? MAT.steel() : MAT.flat('#7a8a92', 0.5), x, 0.38, 0.1); }
     kk.add(rbox(2.1, 0.02, 0.5, 0.005), MAT.flat('#8f877a', 1), 0, 1.75, 0);
   }, 0.5, 1.8), 4, 1);
-  T.at(5.5, 27.5, 0.7, (kk) => { kk.add(cyl(0.03, 0.03, 0.6, 5), MAT.steel(), 0, 0.03, 0, 0, { rz: Math.PI / 2 }); kk.add(torus(0.07, 0.022, 4, 10), MAT.steel(), 0.32, 0.03, 0, 0, { rx: Math.PI / 2 }); });
+  // (LIFE-165 phase B: the same spanner is phase A's to take, story/life165.js; ?life165e=old: drawn here)
+  if (!LIFE165E_ON) T.at(5.5, 27.5, 0.7, (kk) => { kk.add(cyl(0.03, 0.03, 0.6, 5), MAT.steel(), 0, 0.03, 0, 0, { rz: Math.PI / 2 }); kk.add(torus(0.07, 0.022, 4, 10), MAT.steel(), 0.32, 0.03, 0, 0, { rx: Math.PI / 2 }); });
   T.dress({ step: 7, kinds: ['pillar', 'brazpair', 'urn', 'stele', 'brazier'], wallEvery: 5 });
   T.years({ ropes: false, rubble: false, stakes: false, dust: 5 });
   T.finish();

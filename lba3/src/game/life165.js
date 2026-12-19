@@ -13,6 +13,10 @@ import { ROOMS161 } from './rooms161.js';
 export const LIFE165 = typeof location === 'undefined' || !/[?&]life165=old\b/.test(location.search);
 // (the people and the things stand on ROOMS-161's plans: under ?rooms161=old nothing here appears)
 export const LIFE165_ON = LIFE165 && ROOMS161;
+// (LIFE-165 phase B, the Temple of Bù: "Box Thirty-One" and mini-boss B2, story/life165e.js. `?life165e=old` (or
+//  `?life165=old`): none of it, and the ship hall's spanner and the core store's chalk board as they were)
+export const L165E = typeof location === 'undefined' || !/[?&]life165e=old\b/.test(location.search);
+export const LIFE165E_ON = LIFE165_ON && L165E;
 
 // "A fourth plain house adds nothing" (LIFE-165, the thin rooms): the diggers are out, the fisher is out
 export const L165_SHUT = LIFE165 ? {
