@@ -43,7 +43,7 @@ import { DBRK } from './desertbreak.js';
 // (DESERT-1812 D0: the square, the fountain, the café, the bazaar and the arch are desert1812/kesh.js's; the cemetery,
 //  its steps and the path to the School desert1812/crater.js's; the names here as before)
 import { SQUARE, FOUNTAIN, CAFE, BAZAAR, ARCH } from './desert1812/kesh.js';
-import { CEMETERY, STEPS_AT, CEMETERY_PATH } from './desert1812/crater.js';
+import { CEMETERY, STEPS_AT, CEMETERY_PATH, D4, HALL, hallAt } from './desert1812/crater.js';
 export { SQUARE, FOUNTAIN, CAFE, BAZAAR, ARCH, CEMETERY };
 import * as THREE from 'three';
 import { tm, pm, ctex, cached, bbox, cyl, lathe, frame, rod } from './kit.js';
@@ -72,7 +72,7 @@ const PATH = CEMETERY_PATH;
 // (DP1-BREAK: the path's bed, one height per node: the cemetery's floor, the valley floor, over the hump's foot, down to
 //  the School's sill (desert.js schoolSill, 0.3); held within BED_R m of the path, blended back to the ground over BED_R
 //  more)
-const PATH_BED = [0.45, 0.38, 0.5, 0.32, 0.3], BED_R = 0.9;
+const PATH_BED = D4 ? [0.45, 0.4, 0.42, 0.38, 0.3, 0.3] : [0.45, 0.38, 0.5, 0.32, 0.3], BED_R = 0.9;   // (DESERT-1812 D4: one per node of its route through the inner gate, the original's floor there)
 const CEMETERY_APRON = { x0: CEMETERY.x0 - 0.6, x1: CEMETERY.x1 + 0.6, z0: CEMETERY.z0 - 0.6, z1: CEMETERY.z1 + 0.6 };
 const LANDING = { x0: STEPS.x0 - 1.4, x1: STEPS.x0, z0: STEPS.z - STEPS.w / 2 - 0.6, z1: STEPS.z + STEPS.w / 2 + 0.6 };
 
@@ -402,7 +402,8 @@ export function buildPolish1(C) {
     }
     for (const x of [-7.9, -4.7]) { B.add(stoneG, M.grey, x, g - 0.05, -13.6, 0, Math.PI, 0); B.add(bbox(0.7, 0.12, 1.1, 0.03, 1), M.stone, x, g + 0.03, -14.35); if (DESFEET1712) col({ type: 'box', x, z: -14.35, hw: 0.35, hd: 0.55, top: g + 0.09, bottom: g - 0.1, tread: true }); solid({ type: 'box', x, z: -13.6, hw: 0.32, hd: 0.12, top: g + 0.85, noStand: true, seeThrough: true }); }
     // the two red-leaved trees by the west gate
-    for (const [tx, tz, s] of [[-10.6, gz - 2.2, 1.0], [-10.4, gz + 2.3, 0.85]]) {
+    // (DESERT-1812 D4: cut: the crater's red trees are the kit's dead trees on the original's four spots, desertd4.js)
+    for (const [tx, tz, s] of D4 ? [] : [[-10.6, gz - 2.2, 1.0], [-10.4, gz + 2.3, 0.85]]) {
       const ty = (DP1FIX ? Math.min(...[[0, 0], [0.22, 0], [-0.22, 0], [0, 0.22], [0, -0.22]].map(([dx, dz]) => H(tx + dx, tz + dz))) : H(tx, tz)) - 0.1;   // (DP1-BREAK: the trunk's lowest side on the slope, not its centre)
       B.add(cyl(0.12 * s, 0.2 * s, 2.6 * s, 7), M.bark, tx, ty + 1.3 * s, tz, 0.05, 0, -0.06);
       for (const [lx, ly, lz, r] of [[0, 3.0, 0, 1.0], [0.6, 2.7, 0.3, 0.75], [-0.5, 2.8, -0.3, 0.8], [0.1, 3.5, -0.2, 0.65]]) B.add(cached('dp1-crown', () => new THREE.IcosahedronGeometry(1, 0)), M.leaf, tx + lx * s, ty + ly * s, tz + lz * s, lx, ly, 0, r * s);
@@ -439,7 +440,7 @@ export function buildPolish1(C) {
       col({ type: 'box', x: (x0 + x1) / 2, z, hw: (x1 - x0) / 2, hd: 0.18, top: topY, noStand: true, seeThrough: true, block: DP1FIX });
     }
     // the School's board at the top of the steps, by the track
-    C.signAt('SCHOOL OF MAGIC', -14.6, S.z - 2.8, Math.PI / 2, '#6a4a2a');   // (2.4 m and more off the yacht's lines)
+    if (!D4) C.signAt('SCHOOL OF MAGIC', -14.6, S.z - 2.8, Math.PI / 2, '#6a4a2a');   // (2.4 m and more off the yacht's lines; DESERT-1812 D4: cut, the one board is at the mask)
   }
   // the flagged path on from the east gate along the rocks to the School's face: stones set in the sand (paving)
   {
@@ -451,10 +452,12 @@ export function buildPolish1(C) {
   }
   // the great hall in the pool is the pupils' dormitory (the owner, 12.12: the one face is the School's; the hall reads as
   // the dorms, not a second school): its painted name on the front wall, west of the shut door (desertold.js HALL)
-  { const hx = -67.8, fz = -61.7 - 7.02 / 2, sill = H(hx, fz - 1.2) + 0.05; spots.push([hx - 3.1, sill + 2.3, fz - 0.03, Math.PI, 2.4, 6]); }
+  // (DESERT-1812 D4: on the hall's door face at its new site, as before beside the door; the sill the hall's own)
+  if (D4) { const [bx, bz] = hallAt(-3.1, -HALL.d / 2 - 0.03), dg = R.dormSill ?? H(...hallAt(0, -HALL.d / 2 - 1.2)) + 0.05; spots.push([bx, dg + 2.3, bz, Math.PI + HALL.ry, 2.4, 6]); }
+  else { const hx = -67.8, fz = -61.7 - 7.02 / 2, sill = H(hx, fz - 1.2) + 0.05; spots.push([hx - 3.1, sill + 2.3, fz - 0.03, Math.PI, 2.4, 6]); }
   boards(group, spots);
   // (DESERT-1812 D2: the square's open spot and its middle from the fountain, as they were from it: (−77.0, 3.6) and
   //  (−78.6, 1.0) beside the old one)
-  const opens = [{ x: FOUNTAIN.x + 1.6, z: FOUNTAIN.z + 4.9 }, { x: -6.3, z: -16.2 }, { x: -2.0, z: -11.0 }, { x: STEPS.x0 - 1.0, z: STEPS.z }];
-  R.dp1 = { solids, opens, square: W(FOUNTAIN.x, FOUNTAIN.z + 2.3), fountain: W(FOUNTAIN.x, FOUNTAIN.z), cafe: W((CAFE.x0 + CAFE.x1) / 2 + 0.3, CAFE.z1 + 0.9), bazaar: W((BAZAAR.x0 + BAZAAR.x1) / 2, BAZAAR.z1 + 1.0), arch: W(ARCH.x, (ARCH.z0 + ARCH.z1) / 2), cemetery: W(-6.3, -16.2), stepsTop: W(STEPS.x0 - 1.0, STEPS.z), stepsFoot: W(STEPS.x1 + 0.6, STEPS.z), westGate: W(CEMETERY.x0 + 0.8, STEPS.z), eastGate: W(CEMETERY.x1 + 0.9, -15.2), pathEnd: W(3.6, -2.6) };
+  const opens = [{ x: FOUNTAIN.x + 1.6, z: FOUNTAIN.z + 4.9 }, { x: -6.3, z: -16.2 }, D4 ? { x: -2.66, z: -12.6 } : { x: -2.0, z: -11.0 }, { x: STEPS.x0 - 1.0, z: STEPS.z }];   // (DESERT-1812 D4: before the inner gate's way, not on its pillar)
+  R.dp1 = { solids, opens, square: W(FOUNTAIN.x, FOUNTAIN.z + 2.3), fountain: W(FOUNTAIN.x, FOUNTAIN.z), cafe: W((CAFE.x0 + CAFE.x1) / 2 + 0.3, CAFE.z1 + 0.9), bazaar: W((BAZAAR.x0 + BAZAAR.x1) / 2, BAZAAR.z1 + 1.0), arch: W(ARCH.x, (ARCH.z0 + ARCH.z1) / 2), cemetery: W(-6.3, -16.2), stepsTop: W(STEPS.x0 - 1.0, STEPS.z), stepsFoot: W(STEPS.x1 + 0.6, STEPS.z), westGate: W(CEMETERY.x0 + 0.8, STEPS.z), eastGate: W(CEMETERY.x1 + 0.9, -15.2), pathEnd: W(...PATH[PATH.length - 1]) };
 }
