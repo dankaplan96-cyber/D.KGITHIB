@@ -8516,3 +8516,21 @@ Faces fighting in rooms again (Water Office chequer stair-step, School practice 
 - Left as they were, listed in the test with ceilings: p68_library turned shelves, sewer slime decals, nellhouse bars, house panel, Bù temple shells (temple161.js, not edited).
 - Not edited: desert*.js, bu70.js, temple161.js, park170.js, life165e/f. Their Kits pass through Kit.flush(), so settleKit reaches them behind the switch.
 - Test `tests/zfight1812.mjs` (29 rooms); doc `docs/lba-maturity/ZFIGHT-1812.md`; pictures `captures/zfight-1812/`.
+
+## 18.12 DESERT-1812 kit: missing originals for the owner's OK
+
+The owner wants Desert Island within 1–2 m of LBA2, with every missing original at its spot (DESERT-1812-AUDIT.md, decision 4). This kit builds those pieces as our own models, plus the village lamps the cloud ordered. **Nothing is placed**: each district branch places its own pieces.
+- Sheet for the owner: `captures/desert-1812/kit-sheet.jpg`. It is the game's renderer (RTX 4060, High, 1920×1080, a fresh profile, chapter 4), each piece on the desert's sand beside Twinsen, labelled with its triangles.
+- Pieces: `assets/poly/desert1812kit.json`, built by `tools/blender/desert1812kit_poly.py` (Blender 5.3; kit153's AO baked on the GPU). The doc is `docs/lba-maturity/DESERT-1812-KIT.md`, with each piece, its colliders and spots, and where each district places it at the original's coordinates.
+- 29 pieces, 10,762 triangles in all; the largest is the boat at 929:
+  - harbour: the modular dark rock breakwater (run, corner, end with the tower pad), the green/white and red/white lighthouses, quay cones, the harbour boat, the cargo crane, crates, a pallet, the yellow saucer;
+  - Kesh: the granite house S36 (keyhole door, lattice window, lattice gate), the double street lamp, teal lattice panels and pillar, a drying rack;
+  - lamps (the cloud's order): an oil lantern on a door bracket, a tall lantern post (also the crater's lantern, 56);
+  - crater: the horned statue, the mossy gateway with its rubble pillars and grille, the dead red tree, the School's stone tub, barbed wire on X posts, the skull warning sign;
+  - park: the white balustrade on its terrace (run, corner, post), the TEMPLE PARK billboard;
+  - oasis: the torch posts and log.
+- The island's language as on the temple: peach and sand stone in large calm courses, the red band, teal trim and dome caps, brass and copper. No busy brick and no blank flats.
+- The lamps' glass is a new kit slot, `glass`. `kitpack.js` gives it a warm glowing material named `userData.lamp315`, so lightlamps.js lights it by the hour. No new lights. This is the only game file touched; no earlier kit has a glass slot.
+- Tests: module-parse PASS; `tests/desert1812kit.mjs` (new) PASS, 9 checks. No measurement.
+- Not built: the racetrack pieces (decision 1), the park gate's totems (not in decision 4's list), and the containers (ours match).
+- **Follow-up, 18.12 (the owner):** the spaceships must be like everywhere else in the game. The kit's saucer is gone: D5 places the game's own shuttle, `esmerShuttle({ landed: true })` from `src/game/shuttle.js`, at the original saucer's spot (-47.82, -76.92), scaled to about 7.6 m across. The reuse check also took out the kit's crate: the harbour's crates are ORDER-138's desert `oldCrate` at 1.66 m, as `desertold.js`'s crate() scales it. Kept, as the game has nothing in the island's look for the same job: pallet, quay cones, the three lamps (the cloud's order), the horned statue, the skull sign, crane, boat and lighthouses; the reasons are in DESERT-1812-KIT.md. Now 27 pieces, 10,212 triangles. The sheet's tile 5 shows the real shuttle beside Twinsen. The owner approved the rest of the kit on 18.12. Tests: module-parse PASS (746 files); `tests/desert1812kit.mjs` PASS, 9 checks.
