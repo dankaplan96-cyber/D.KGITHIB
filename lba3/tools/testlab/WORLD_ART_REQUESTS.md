@@ -8516,3 +8516,11 @@ Faces fighting in rooms again (Water Office chequer stair-step, School practice 
 - Left as they were, listed in the test with ceilings: p68_library turned shelves, sewer slime decals, nellhouse bars, house panel, Bù temple shells (temple161.js, not edited).
 - Not edited: desert*.js, bu70.js, temple161.js, park170.js, life165e/f. Their Kits pass through Kit.flush(), so settleKit reaches them behind the switch.
 - Test `tests/zfight1812.mjs` (29 rooms); doc `docs/lba-maturity/ZFIGHT-1812.md`; pictures `captures/zfight-1812/`.
+
+## 19.12 CUTDANCE-1912
+
+The owner, ch 4, Temple of Bù: "the walls go down and up and dance". Cause: temple161.js cut the walls by his own cell's diagonal (i + j), so every step or two a diagonal band of walls snapped, and the band's staircase edge left notches along the runs.
+
+- `src/game/temple161.js` (`?cutdance=old` = the old cut exactly): the floor parted once into halls and corridors (`halls1912`); the cut is the hall's (8 cells toward the camera of its own cells, and all wholly in front of it), changing only 0.6 cell past a doorway; each cell slides 0.25 s (state texture `uT161S`, the low tops ride on it); walls cut before stand again only out of the picture (22 cells); a wall between floors > 1.2 m apart is cut to knee over the lower one. All gridRoom rooms (S10, S11, S12, S114, S127, bu_cata, bu_old). rooms161d.js has no such cut; CUT-1812 untouched.
+- Test `tests/cutdance1912.mjs`: frames with a change 24 vs 289 (buhall), 9 vs 114 (butemple); cells flipped in view 561 vs 1588, 103 vs 665; flips inside one hall 0 vs 3029 / 1732; never hidden by walls.
+- Doc `docs/lba-maturity/CUTDANCE-1912.md`; pictures `captures/cutdance-1912/` (before/after at 4 places, walk-sheet.jpg).

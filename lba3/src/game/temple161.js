@@ -40,6 +40,21 @@ import { TEMPLE163B, down163b, up163b } from './temple163b.js';   // (TEMPLE-163
 import { LIFE165E_ON } from './life165.js';   // (LIFE-165 phase B, story/life165e.js: the spanner taken from the ship hall, box 31 on the board)
 
 const WALL_UP = 2.7, YBOT = -1.5, KNEE = 0.45;
+// CUTDANCE-1912 (the owner in chapter 4, in the temple: "the walls go down and up and dance"): the cut below followed
+// his own cell's diagonal (i + j), so every step or two across the diagonals a whole band of walls snapped from full
+// height to low or back, and the band's staircase edge left notches along the runs. Now the cut is the space's: the
+// plan's floor is parted once into its halls (the floor a 5 x 5 square of cells fits in, split where a hall narrows)
+// and its corridors (the rest); the walls cut are those in front of the hall he is in (every cell within CUT_K cells
+// toward the camera, +x +z, of any of its cells, so its edges run along the cells in straight lines), and the hall he
+// is in changes only once he is 0.6 of a cell into another one: walking about inside one hall, nothing moves. When the
+// cut does change (through a doorway), each wall slides down or up over CUT_T s, its stone top riding on it; a wall
+// cut before stays cut while it is within CUT_NEAR cells of him (it stands up again only out of the picture). Beside
+// him, a few cells toward the camera are cut as well (a doorway's jambs; inside a hall they are its own already).
+// Everything wholly in front of the hall (its i + j past the hall's nearest cell's) is cut too, as the masses in the
+// picture's foreground were before. A wall between floors more than 1.2 m apart is cut to KNEE over the lower one.
+// `?cutdance=old`: the diagonal cut as it was, snapping.
+export const CUTDANCE = typeof location === 'undefined' || !/[?&]cutdance=old\b/.test(location.search);
+const CUT_K = 8, CUT_T = 0.25, CUT_HYST = 0.6, CUT_NEAR = 22;
 
 // ---- the cutaway (the coordinator's notes, 16.12; as LBA2's interiors take away the bricks in front of the hero): every
 // cell on the camera's side of him (the camera looks from +x +z: cells whose i + j is his or more) shows its walls only
@@ -89,23 +104,65 @@ const cutDiscard = (mode) => '\n' + (mode === 2 ? 'if (!t161In(vT161A.x > 0.5 ? 
   : mode === 3 ? '{ vec2 a = t161A(), b = a + floor(vT161N.xz + 0.5); float ha = t161HP(a, vT161W); if (!t161In(b) || vT161W.y > ha + 0.002 || ha < t161HP(b, vT161W) + 0.1) discard; }'
   : mode === 1 ? 'if (vT161W.y > t161P(vT161W) + 0.002) discard;'
   : 'if (vT161W.y > (vT161A.x > 0.5 ? t161HP(t161A(), vT161W) : t161P(vT161W - vT161N * 0.05)) + 0.002) discard;') + '\n';
+// CUTDANCE-1912: the same cut with each cell's state its own (uT161S: r how far it is cut, 0 whole … 1 cut, eased; g
+// its full height / 0.1 m): a cell's walls stand at a height between their full one and their low one, so a wall
+// slides; the low tops (mode 2) ride on that height
+const cutF2 = (NI, NJ, mode) => `uniform vec4 uT161; uniform vec3 uT161O; uniform sampler2D uT161K; uniform sampler2D uT161S; varying vec3 vT161W; varying vec3 vT161N; varying vec2 vT161A;
+vec2 t161C(vec3 p) { return floor((p.xz - uT161O.xz) / ${CELL.toFixed(4)}); }
+vec2 t161A() { return floor(vT161A - 0.5); }
+vec2 t161U(vec2 c) { return (c + 0.5) / vec2(${NI}.0, ${NJ}.0); }
+bool t161G(vec2 c) { return c.x >= 0.0 && c.y >= 0.0 && c.x < ${NI - 1}.5 && c.y < ${NJ - 1}.5; }
+bool t161In(vec2 c) { return uT161.z > 0.5 && t161G(c) && texture2D(uT161S, t161U(c)).r > 0.002; }
+float t161E(vec2 c) { float s = texture2D(uT161S, t161U(c)).r; return s * s * (3.0 - 2.0 * s); }
+float t161H(vec2 c) {
+  if (!t161In(c)) return 1e4;
+  vec4 t = texture2D(uT161K, t161U(c));
+  ${mode === 1 ? 'float lo = t.g * 12.75 + ' + KNEE.toFixed(2) + ';' : 'if (t.r > 0.998) return 1e4; float lo = t.r * 12.75;'}
+  vec4 s = texture2D(uT161S, t161U(c)); float e = s.r * s.r * (3.0 - 2.0 * s.r);
+  return mix(max(s.g * 25.5, lo), lo, e);
+}
+float t161R(vec2 c) { return !t161G(c) ? 1.0 : texture2D(uT161K, t161U(c)).r; }
+float t161HP(vec2 c, vec3 p) {
+  float h = t161H(c); ${mode === 1 ? 'return h;' : `if (h > 1e3) return h;
+  vec4 t = texture2D(uT161K, t161U(c)); float d = floor(t.b * 255.0 + 0.5) - 128.0;
+  if (abs(d) < 0.5) return h;
+  float f = t.a > 0.5 ? (p.x - uT161O.x) / ${CELL.toFixed(4)} - c.x : (p.z - uT161O.z) / ${CELL.toFixed(4)} - c.y;
+  return h + t161E(c) * d * 0.01 * (clamp(f, 0.0, 1.0) - 0.5);`}
+}
+float t161P(vec3 p) {
+  vec2 c = t161C(p), f = (p.xz - uT161O.xz) / ${CELL.toFixed(4)} - c; float h = t161HP(c, p), w = 0.3 / ${CELL.toFixed(4)};
+  ${mode === 1 ? '' : `if (h > 1e3 && t161R(c) > 0.998) {
+    vec2 s = vec2(f.x < w ? -1.0 : (f.x > 1.0 - w ? 1.0 : 0.0), f.y < w ? -1.0 : (f.y > 1.0 - w ? 1.0 : 0.0));
+    if (s.x != 0.0) h = min(h, t161HP(c + vec2(s.x, 0.0), p)); if (s.y != 0.0) h = min(h, t161HP(c + vec2(0.0, s.y), p)); if (s.x != 0.0 && s.y != 0.0) h = min(h, t161HP(c + s, p));
+  }`}
+  return h;
+}
+`;
+// (the vertex side: the low tops lifted to their cell's height of the moment; the rest as CUT_V)
+const cutV2 = (NI, NJ, mode) => mode !== 2 ? CUT_V : ['attribute vec2 aT161; uniform vec3 uT161O; uniform sampler2D uT161S; varying vec3 vT161W; varying vec3 vT161N; varying vec2 vT161A;\n',
+  `\nvT161W = (modelMatrix * vec4(transformed, 1.0)).xyz; vT161N = normalize(mat3(modelMatrix) * normal); vT161A = aT161;
+{ vec2 c = aT161.x > 0.5 ? floor(aT161 - 0.5) : floor((vT161W.xz - uT161O.xz) / ${CELL.toFixed(4)});
+  vec4 s = texture2D(uT161S, (c + 0.5) / vec2(${NI}.0, ${NJ}.0));
+  if (s.r > 0.002 && s.r < 0.998) { float e = s.r * s.r * (3.0 - 2.0 * s.r); vT161W.y = mix(max(s.g * 25.5, vT161W.y), vT161W.y, e); mvPosition = viewMatrix * vec4(vT161W, 1.0); gl_Position = projectionMatrix * mvPosition; } }`];
 function cutaway(m, U, NI, NJ, mode = 0) {
   const prev = m.onBeforeCompile, prevKey = m.customProgramCacheKey;
+  const V = CUTDANCE ? cutV2(NI, NJ, mode) : CUT_V, FS = CUTDANCE ? cutF2 : cutF, ck = CUTDANCE ? 'cd' : '';
   m.onBeforeCompile = (sh, r) => {
     if (prev !== THREE.Material.prototype.onBeforeCompile) prev.call(m, sh, r);
     Object.assign(sh.uniforms, U);
-    sh.vertexShader = CUT_V[0] + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>' + CUT_V[1]);
-    sh.fragmentShader = cutF(NI, NJ, mode) + sh.fragmentShader.replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>' + cutDiscard(mode));
+    sh.vertexShader = V[0] + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>' + V[1]);
+    sh.fragmentShader = FS(NI, NJ, mode) + sh.fragmentShader.replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>' + cutDiscard(mode));
   };
-  m.customProgramCacheKey = () => `t161cut${mode}|${NI}x${NJ}|` + (prevKey !== THREE.Material.prototype.customProgramCacheKey ? prevKey.call(m) : '');
+  m.customProgramCacheKey = () => `t161cut${mode}${ck}|${NI}x${NJ}|` + (prevKey !== THREE.Material.prototype.customProgramCacheKey ? prevKey.call(m) : '');
+  m.userData.t161Mode = mode;   // (tests/cutdance1912.mjs: a ray's hit on this material is cut as the shader cuts it)
   // (its shadow: the sun's shadow pass draws the same cut, or the walls taken away still shade the floor in front)
   const d = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
   d.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, U);
-    sh.vertexShader = CUT_V[0] + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>' + CUT_V[1]);
-    sh.fragmentShader = cutF(NI, NJ, mode) + sh.fragmentShader.replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>' + cutDiscard(mode));
+    sh.vertexShader = V[0] + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>' + V[1]);
+    sh.fragmentShader = FS(NI, NJ, mode) + sh.fragmentShader.replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>' + cutDiscard(mode));
   };
-  d.customProgramCacheKey = () => `t161depth${mode}|${NI}x${NJ}`;
+  d.customProgramCacheKey = () => `t161depth${mode}${ck}|${NI}x${NJ}`;
   // (the low tops and the faces between cast none: a knee-high ledge's shadow is not worth a pass, and theirs showed
   //  as hairlines)
   if (mode >= 2) m.userData.noShadow = true; else m.userData.t161Depth = d;
@@ -240,6 +297,60 @@ function penguin(k) {   // the altar's little brass bird, a wind-up key in its b
 }
 const crystalM = () => MAT.glow('#bff4ff', '#58c8ff', 1.2);
 
+// CUTDANCE-1912: the plan's floor parted into its spaces, once a room. fl(i, j): a floor he walks (not a wall top).
+// The halls: the cells a 5 x 5 square of floor covers, split where a hall narrows (a watershed over each cell's
+// distance to the nearest wall: two parts stay apart where the way between them is at least 2 cells narrower than both
+// are wide), a hall under 16 cells given to its neighbour. The corridors: each run of floor left over; one of NOOK
+// cells or less (a doorway's depth, an alcove, the strip between a block and a wall) belongs to the space beside it.
+// reg: each floor cell's space (-1 none); def: the cells that set a space's cut (a hall's wide floor, a corridor's
+// own; a nook's none: it is its space's only while he is in it)
+function halls1912(NI, NJ, fl) {
+  const N = NI * NJ, R0 = 2, PERS = 2, NOOK = 12, MINH = 16, N4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+  const F = (i, j) => i >= 0 && j >= 0 && i < NI && j < NJ && fl(i, j);
+  const O = new Uint8Array(N);
+  for (let j = 0; j < NJ; j++) for (let i = 0; i < NI; i++) {
+    let ok = true; for (let b = -R0; b <= R0 && ok; b++) for (let a = -R0; a <= R0; a++) if (!F(i + a, j + b)) { ok = false; break; }
+    if (ok) for (let b = -R0; b <= R0; b++) for (let a = -R0; a <= R0; a++) O[(j + b) * NI + i + a] = 1;
+  }
+  // (each floor cell's distance to the nearest wall, the grid's edge a wall)
+  const d = new Int32Array(N).fill(-1), q = [];
+  for (let n = 0; n < N; n++) if (!F(n % NI, (n / NI) | 0)) { d[n] = 0; q.push(n); }
+  for (let n = 0; n < N; n++) { const i = n % NI, j = (n / NI) | 0; if (d[n] < 0 && (i === 0 || j === 0 || i === NI - 1 || j === NJ - 1)) { d[n] = 1; q.push(n); } }
+  for (let h = 0; h < q.length; h++) { const n = q[h], i = n % NI, j = (n / NI) | 0; for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) { const x = i + a, z = j + b; if (x < 0 || z < 0 || x >= NI || z >= NJ) continue; const m = z * NI + x; if (d[m] < 0) { d[m] = d[n] + 1; q.push(m); } } }
+  const par = new Int32Array(N).fill(-1), peak = new Int32Array(N);
+  const find = (n) => { while (par[n] !== n) { par[n] = par[par[n]]; n = par[n]; } return n; };
+  const order = []; for (let n = 0; n < N; n++) if (O[n]) order.push(n);
+  order.sort((p, r) => d[r] - d[p] || p - r);
+  for (const n of order) {
+    const i = n % NI, j = (n / NI) | 0, rs = new Set();
+    for (const [a, b] of N4) { const x = i + a, z = j + b; if (x < 0 || z < 0 || x >= NI || z >= NJ) continue; const m = z * NI + x; if (par[m] >= 0) rs.add(find(m)); }
+    if (!rs.size) { par[n] = n; peak[n] = d[n]; continue; }
+    const L = [...rs].sort((p, r) => peak[r] - peak[p] || p - r), top = L[0]; par[n] = top;
+    for (const r of L.slice(1)) if (peak[r] < d[n] + PERS) par[r] = top;
+  }
+  const reg = new Int16Array(N).fill(-1), def = new Int16Array(N).fill(-1), ids = new Map(); let nr = 0;
+  for (const n of order) { const r = find(n); if (!ids.has(r)) ids.set(r, nr++); reg[n] = ids.get(r); }
+  const count = (r) => { let c = 0; for (let n = 0; n < N; n++) if (reg[n] === r) c++; return c; };
+  // (the side a few cells share most with: their neighbour's space, in which = test on the neighbour's space)
+  const touch = (cells, which) => { const t = new Map(); for (const n of cells) { const i = n % NI, j = (n / NI) | 0; for (const [a, b] of N4) { const x = i + a, z = j + b; if (x < 0 || z < 0 || x >= NI || z >= NJ) continue; const r = reg[z * NI + x]; if (r >= 0 && !cells.includes(z * NI + x) && which(r)) t.set(r, (t.get(r) || 0) + 1); } } let best = -1, bn = 0; for (const [r, c] of t) if (c > bn || (c === bn && r < best)) { best = r; bn = c; } return best; };
+  for (let r = 0; r < nr; r++) { const c = count(r); if (c && c < MINH) { const cells = []; for (let n = 0; n < N; n++) if (reg[n] === r) cells.push(n); const to = touch(cells, (x) => x !== r); if (to >= 0) for (const n of cells) reg[n] = to; } }
+  const nh = nr;
+  for (let n = 0; n < N; n++) if (reg[n] >= 0) def[n] = reg[n];
+  // the corridors
+  const nooks = [];
+  for (let j = 0; j < NJ; j++) for (let i = 0; i < NI; i++) {
+    const n0 = j * NI + i; if (!F(i, j) || reg[n0] >= 0) continue;
+    const id = nr++, cells = [n0]; reg[n0] = id;
+    for (let h = 0; h < cells.length; h++) { const n = cells[h], a0 = n % NI, b0 = (n / NI) | 0; for (const [a, b] of N4) { const x = a0 + a, z = b0 + b; if (!F(x, z) || reg[z * NI + x] >= 0 || O[z * NI + x]) continue; reg[z * NI + x] = id; cells.push(z * NI + x); } }
+    if (cells.length <= NOOK) nooks.push([id, cells]); else for (const n of cells) def[n] = id;
+  }
+  for (const [id, cells] of nooks) {
+    let to = touch(cells, (r) => r < nh); if (to < 0) to = touch(cells, (r) => r !== id && !nooks.some((k) => k[0] === r));
+    if (to >= 0) for (const n of cells) reg[n] = to; else for (const n of cells) def[n] = id;
+  }
+  return { reg, def, n: nr, nh };
+}
+
 // ---------------------------------------------------------------- a room from its grid
 function gridRoom(B, room, o = {}) {
   const G = planGrid(T161_GRID[room]), { H, NI, NJ, wall } = G, R = B.room, k = B.k, physics = B.physics;
@@ -267,13 +378,21 @@ function gridRoom(B, room, o = {}) {
   // each wall's low height: KNEE over the highest floor (not a wall top) beside it; spread to the cells far from one
   const lowOf = new Float32Array(NI * NJ).fill(-1);
   const nearF = (i, j, r) => { let m = -1; for (let b = -r; b <= r; b++) for (let a = -r; a <= r; a++) { const x = i + a, z = j + b; if (isF(x, z) && !tall[z * NI + x]) m = Math.max(m, H[z][x] * LAYER); } return m; };
-  for (let j = 0; j < NJ; j++) for (let i = 0; i < NI; i++) if (cuts(i, j)) { const m = nearF(i, j, 1); if (m >= 0) lowOf[j * NI + i] = m + KNEE; }
+  // (CUTDANCE-1912: a wall between two floors more than 1.2 m apart is cut to KNEE over the lower one, not the higher:
+  //  cut over the higher, it stood 2 m and more over him on the lower side, his head behind it; the higher floor's edge
+  //  shows its own cut face down to it)
+  const nearFlo = (i, j, r) => { let m = 1e9; for (let b = -r; b <= r; b++) for (let a = -r; a <= r; a++) { const x = i + a, z = j + b; if (isF(x, z) && !tall[z * NI + x]) m = Math.min(m, H[z][x] * LAYER); } return m; };
+  for (let j = 0; j < NJ; j++) for (let i = 0; i < NI; i++) if (cuts(i, j)) { const m = nearF(i, j, 1); if (m >= 0) { const lo = CUTDANCE ? nearFlo(i, j, 1) : m; lowOf[j * NI + i] = (m - lo > 1.2 ? lo : m) + KNEE; } }
   spread(lowOf, cuts, Math.min, NI, NJ);
   const KT = new Uint8Array(NI * NJ * 4);
   for (let n = 0; n < NI * NJ; n++) { const i = n % NI, j = (n / NI) | 0; KT[n * 4] = cuts(i, j) && lowOf[n] >= 0 ? Math.min(254, Math.round(lowOf[n] / 0.05)) : 255; KT[n * 4 + 1] = Math.min(255, Math.round(Math.max(0, v(i, j)) * LAYER / 0.05)); KT[n * 4 + 2] = 128; KT[n * 4 + 3] = 255; }
   const ktex = new THREE.DataTexture(KT, NI, NJ, THREE.RGBAFormat); ktex.magFilter = ktex.minFilter = THREE.NearestFilter; ktex.needsUpdate = true;
   // the cutaway's uniforms, the room's own (its materials cloned from the shared ones): see the cutaway above
   const U = { uT161: { value: new THREE.Vector4(-1e6, 0, o.cutaway === false ? 0 : 1, 0) }, uT161O: { value: new THREE.Vector3(B.cx + X(0), 0, B.cz + Z(0)) }, uT161K: { value: ktex } };
+  // (CUTDANCE-1912: each cell's state, r how far it is cut, g its full height / 0.1 m; filled once the tops are known)
+  const ST = new Uint8Array(NI * NJ * 4), stex = new THREE.DataTexture(ST, NI, NJ, THREE.RGBAFormat);
+  stex.magFilter = stex.minFilter = THREE.NearestFilter; stex.needsUpdate = true;
+  if (CUTDANCE) U.uT161S = { value: stex };
   // (out of the draw batches: a batch draws its pieces with a folded twin of their material, without the cut)
   const cutM = (m, mode = 0) => { const c = m.clone(); delete c.userData.vcKey; delete c.userData.twin; delete c.userData.batchSafe; c.userData.noBatch = true; cutaway(c, U, NI, NJ, mode); return c; };
   // (the Kit's meshes of the cut materials take their cut shadow when it flushes: before the shadow batches are made)
@@ -406,6 +525,80 @@ function gridRoom(B, room, o = {}) {
     }
     ktex.needsUpdate = true;
   }
+  // (CUTDANCE-1912: each cell's full height, the height its walls slide from: a wall's top, a wall top's (a raised
+  //  block's) floor, 0.6 m over either for what stands on it; a floor's pillars at most 6 m over it)
+  for (let n = 0; n < NI * NJ; n++) {
+    const i = n % NI, j = (n / NI) | 0, sl = capS.get(n);
+    const top = isF(i, j) ? H[j][i] * LAYER + (tall[n] ? 0.6 : 6.4) : isD(i, j) && capOf[n] >= 0 ? (sl ? Math.max(sl[1], sl[2]) : capOf[n]) + 0.6 : 0;
+    ST[n * 4 + 1] = Math.max(0, Math.min(255, Math.ceil(top / 0.1)));
+  }
+  const halls = halls1912(NI, NJ, (i, j) => isF(i, j) && !tall[j * NI + i]);
+  // a cell's walls that have a low height to be cut to (the cells whose state the test counts)
+  const cuttable = new Uint8Array(NI * NJ); for (let n = 0; n < NI * NJ; n++) cuttable[n] = KT[n * 4] < 255 ? 1 : 0;
+  // a space's cut: every cell within CUT_K toward the camera of one of its def cells (a sum over the cells' squares)
+  const masks = new Map();
+  const maskOf = (r) => {
+    if (masks.has(r)) return masks.get(r);
+    const W1 = NI + 1, S = new Int32Array(W1 * (NJ + 1));
+    for (let j = 0; j < NJ; j++) for (let i = 0; i < NI; i++) S[(j + 1) * W1 + i + 1] = (halls.def[j * NI + i] === r ? 1 : 0) + S[j * W1 + i + 1] + S[(j + 1) * W1 + i] - S[j * W1 + i];
+    const m = new Uint8Array(NI * NJ);
+    // (and every cell wholly in front of the space, its i + j past the space's nearest cell's by 2 or more: the masses
+    //  in the picture's foreground, beside the line of sight, which stand in front of no floor of his)
+    let far = -1; for (let n = 0; n < NI * NJ; n++) if (halls.def[n] === r) far = Math.max(far, n % NI + ((n / NI) | 0));
+    for (let j = 0; j < NJ; j++) for (let i = 0; i < NI; i++) { const i0 = Math.max(0, i - CUT_K), j0 = Math.max(0, j - CUT_K); if (i + j >= far + 2 || S[(j + 1) * W1 + i + 1] - S[j0 * W1 + i + 1] - S[(j + 1) * W1 + i0] + S[j0 * W1 + i0] > 0) m[j * NI + i] = 1; }
+    masks.set(r, m); return m;
+  };
+  // the state: cur (his space), tgt (each cell to be cut), cs (how far each is, 0 … 1)
+  // (acc: the cut now. Into a new space its own cut is added; what was cut before stays cut while it is within CUT_NEAR
+  //  cells of him (about what the camera shows round him): a wall never stands up again in front of him, only out of
+  //  the picture, the next time he goes through a doorway)
+  const dance = { cur: -1, ci: -1e9, cj: -1e9, t: null, x: 0, z: 0, tgt: new Uint8Array(NI * NJ), cs: new Float32Array(NI * NJ), acc: new Uint8Array(NI * NJ), moving: false };
+  const regAt = (fi, fj) => { const i = Math.floor(fi), j = Math.floor(fj); return i < 0 || j < 0 || i >= NI || j >= NJ ? -1 : halls.reg[j * NI + i]; };
+  const nearestReg = (fi, fj) => { let best = -1, bd = 1e9; for (let n = 0; n < NI * NJ; n++) { if (halls.reg[n] < 0) continue; const dd = Math.hypot(n % NI + 0.5 - fi, ((n / NI) | 0) + 0.5 - fj); if (dd < bd) { bd = dd; best = halls.reg[n]; } } return best; };
+  const danceTarget = () => {
+    const t = dance.tgt; t.set(dance.acc);
+    // (beside him: the cells toward the camera his body is seen across)
+    for (let b = 0; b <= 6; b++) for (let a = 0; a <= 6; a++) { if (Math.abs(a - b) > 2) continue; const i = dance.ci + a, j = dance.cj + b; if (i >= 0 && j >= 0 && i < NI && j < NJ) t[j * NI + i] = 1; }
+    dance.moving = true;
+  };
+  const danceStep = (h, dt, time) => {
+    const fi = (h.x - B.cx) / CELL + NI / 2, fj = (h.z - B.cz) / CELL + NJ / 2;
+    const snap = dance.t == null || !(Math.abs(time - dance.t) < 0.5) || Math.hypot(h.x - dance.x, h.z - dance.z) > 2.5;
+    const step = snap ? 0 : Math.max(0, Math.min(0.1, time - dance.t)) || (dt || 1 / 60);
+    dance.t = time; dance.x = h.x; dance.z = h.z;
+    let cur = dance.cur; const here = regAt(fi, fj);
+    if (snap || cur < 0) cur = here >= 0 ? here : nearestReg(fi, fj);
+    else if (here >= 0 && here !== cur) {
+      let keep = false;
+      for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1], [1, 0], [-1, 0], [0, 1], [0, -1]]) if (regAt(fi + a * CUT_HYST, fj + b * CUT_HYST) === cur) { keep = true; break; }
+      if (!keep) cur = here;
+    }
+    const ci = Math.floor(fi), cj = Math.floor(fj);
+    if (cur !== dance.cur || snap) {
+      const m = cur >= 0 ? maskOf(cur) : null;
+      if (!m) dance.acc.fill(0); else if (snap) dance.acc.set(m);
+      else for (let n = 0; n < NI * NJ; n++) dance.acc[n] = m[n] | (dance.acc[n] && Math.hypot(n % NI + 0.5 - fi, ((n / NI) | 0) + 0.5 - fj) < CUT_NEAR ? 1 : 0);
+    }
+    if (cur !== dance.cur || ci !== dance.ci || cj !== dance.cj || snap) { dance.cur = cur; dance.ci = ci; dance.cj = cj; danceTarget(); }
+    if (!dance.moving && !snap) return;
+    const k = snap ? 1 : Math.min(1, step / CUT_T); let mv = false;
+    for (let n = 0; n < NI * NJ; n++) {
+      const g = dance.tgt[n], c = dance.cs[n]; if (c === g) continue;
+      const v2 = g > c ? Math.min(1, c + k) : Math.max(0, c - k); dance.cs[n] = v2; ST[n * 4] = Math.round(v2 * 255); if (v2 !== g) mv = true;
+    }
+    dance.moving = mv; stex.needsUpdate = true;
+  };
+  // (tests/cutdance1912.mjs: the cells cut now, as 0/1, either way; a cell's cut height now, as the shader has it)
+  const cutApi = {
+    cuttable, halls, dance, maskOf,
+    cutNow: () => { const out = new Uint8Array(NI * NJ), u = U.uT161.value; if (u.z < 0.5) return out;
+      for (let n = 0; n < NI * NJ; n++) out[n] = CUTDANCE ? dance.tgt[n] : (n % NI) + ((n / NI) | 0) > u.x - 0.5 ? 1 : 0; return out; },
+    cutH: (i, j, mode = 0) => {
+      const u = U.uT161.value; if (u.z < 0.5 || i < 0 || j < 0 || i >= NI || j >= NJ) return Infinity;
+      const n = j * NI + i, inn = CUTDANCE ? dance.cs[n] > 0.002 : i + j > u.x - 0.5; if (!inn) return Infinity;
+      const lo = mode === 1 ? KT[n * 4 + 1] * 0.05 + KNEE : KT[n * 4] === 255 ? Infinity : KT[n * 4] * 0.05; if (!CUTDANCE || lo === Infinity) return lo;
+      const s0 = dance.cs[n], e = s0 * s0 * (3 - 2 * s0); return Math.max(ST[n * 4 + 1] * 0.1, lo) * (1 - e) + lo * e; },
+  };
   // a cell's top (and its cut low top) at a point on it: its slope's, or flat
   const slopeAt = (S, n, i, j, x, z, flat) => { const s = S.get(n); if (!s) return flat; const t = Math.min(1, Math.max(0, s[0] ? (z - Z(j)) / CELL : (x - X(i)) / CELL)); return s[1] + (s[2] - s[1]) * t; };
   const capLo = (i, j) => { const s = capS.get(j * NI + i); return s ? Math.min(s[1], s[2]) : cap(i, j); };
@@ -792,9 +985,13 @@ function gridRoom(B, room, o = {}) {
   R.updaters.push((dt) => {
     const Gm = globalThis.game; if (!Gm?.hero || Gm.room !== R) return;
     const h = Gm.hero.pos, cam = Gm.camera;
-    // (the cutaway: his cell's i + j, held until he is well into the next diagonal, so it does not flicker on an edge)
-    const ci = (h.x - B.cx) / CELL + NI / 2, cj = (h.z - B.cz) / CELL + NJ / 2, cu = U.uT161.value;
-    if (Math.abs(ci + cj - 1 - cu.x) > 0.75) cu.x = Math.floor(ci) + Math.floor(cj);
+    // (the cutaway: his cell's i + j, held until he is well into the next diagonal, so it does not flicker on an edge;
+    //  CUTDANCE-1912: the hall he is in, each wall sliding to its new state)
+    if (CUTDANCE) danceStep(h, dt, Gm.time ?? 0);
+    else {
+      const ci = (h.x - B.cx) / CELL + NI / 2, cj = (h.z - B.cz) / CELL + NJ / 2, cu = U.uT161.value;
+      if (Math.abs(ci + cj - 1 - cu.x) > 0.75) cu.x = Math.floor(ci) + Math.floor(cj);
+    }
     if ((tl -= dt || 0.016) > 0) return;
     tl = 0.5;
     const lx = h.x - B.cx, lz = h.z - B.cz, ly = h.y;
@@ -808,7 +1005,7 @@ function gridRoom(B, room, o = {}) {
     for (const [a, b] of R.seeds163 || []) { const m2 = reach(G, Math.floor(a), Math.floor(b)); for (let n = 0; n < m2.length; n++) if (m2[n]) main[n] = 1; }
     T.main = main;
     // (tests: the cells he can walk to, and whether a spot is free; tests/rooms161-temple.mjs)
-    R.t161 = { NI, NJ, main, H: H.map((r) => r.slice()), cell: (a, b) => ({ ...W(a + 0.5, b + 0.5), y: H[b][a] * LAYER }), free: (x, z, y) => free(x, z, y),
+    R.t161 = { NI, NJ, main, H: H.map((r) => r.slice()), cell: (a, b) => ({ ...W(a + 0.5, b + 0.5), y: H[b][a] * LAYER }), free: (x, z, y) => free(x, z, y), ...cutApi,
       // (the corners cut on the diagonal: [i, j, sx, sz, the floor's height]; FIXES-1712c)
       cham: [...cham.keys()].filter((n) => cham[n] > 0).map((n) => { const g = chamGeo(n % NI, (n / NI) | 0); return [n % NI, (n / NI) | 0, g.sx, g.sz, g.nh]; }) };
     const free = (x, z, y) => { for (const c of physics.near(x, z)) if (c.enabled && c.top > y + 0.45 && (c.bottom ?? -Infinity) < y + 1.5 && physics._inside(c, x, z, 0.35)) return false; return true; };
