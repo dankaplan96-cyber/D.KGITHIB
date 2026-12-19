@@ -94,7 +94,9 @@ export const ARCH = D2 ? { x: -60.5, z0: -1.6, z1: 3.4 } : { x: -74.5, z0: 0.0, 
 //  house, x −63)
 export const STREET = D2 ? { ax: -94, az: 4, bx: -64, bz: 0.8 } : { ax: -94, az: 4, bx: -58, bz: 3 };
 export const KERB = D2 ? { x: ARCH.x, z0: ARCH.z0 + 0.4, z1: ARCH.z1 - 0.4 } : { x: -74.5, z0: 0.4, z1: 6.8 };
-export const HATCH = { x: FOUNTAIN.x - 2.1, z: FOUNTAIN.z + 1.4 };
+// (D2, the integration's feedback-guard, chapter 5: the open hatch's solid 0.2 m from the fountain's rim, a pocket he
+//  wedged in at (-50.0, -27.1): on the new square 1.3 m clear of the rim, a walk between them)
+export const HATCH = D2 ? { x: FOUNTAIN.x - 2.9, z: FOUNTAIN.z + 2.2 } : { x: FOUNTAIN.x - 2.1, z: FOUNTAIN.z + 1.4 };
 export const WASH = D2 ? { ax: -63.0, az: -20.6, bx: -63.0, bz: -16.4 } : { ax: -60.4, az: -20.6, bx: -60.4, bz: -16.4 };
 
 // ------------------------------------------------------------------ the people's marks (desert.js R.npcSpots) {x, z, a}

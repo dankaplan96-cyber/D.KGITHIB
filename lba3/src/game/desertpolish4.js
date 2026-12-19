@@ -20,7 +20,7 @@ import { BALDINO } from './desert73.js';
 // (DESERT-1812 D0: the square, the street, the kerb, the hatch and the washing line are desert1812/kesh.js's; the second
 //  graves and the cemetery's apron desert1812/crater.js's; the names here as before)
 import { SQUARE as SQUARE1, STREET, KERB, HATCH, WASH } from './desert1812/kesh.js';
-import { GRAVES2, CEMETERY_DUNE } from './desert1812/crater.js';
+import { GRAVES2, CEMETERY_DUNE, D4 } from './desert1812/crater.js';
 export { KERB, HATCH, GRAVES2, WASH };
 import './text/desertpolish4.js';
 
@@ -68,10 +68,14 @@ export function dp4Height(x, z, h) {
   if (h <= cap) return h;
   return h - (h - cap) * (1 - smoothstep(5, 7, dz));
 }
+// (DESERT-1812 D4b: the original's bodies 59/60 are the dead red trees (the Desert study), not graves: D4 stands the kit's
+//  red trees on them, so the ring of five stones is not built; ?desert1812=old: as before. The original's own graves,
+//  57/58, are the walled cemetery's)
+const D4B = D4;
 // the island's scatter (rocks, shrubs, cacti) kept off these places (desert.js placeClear)
 export function dp4Clear(x, z, r = 0) {
   if (!DP4) return false;
-  return Math.hypot(x - GRAVES2.x, z - GRAVES2.z) < 4.2 + r
+  return (!D4B && Math.hypot(x - GRAVES2.x, z - GRAVES2.z) < 4.2 + r)
     || (x > WASH.ax - 1.2 - r && x < WASH.ax + 1.6 + r && z > WASH.az - 1.0 - r && z < WASH.bz + 1.0 + r);
 }
 
@@ -172,7 +176,7 @@ export function buildPolish4(C) {
   // ================================================================ the old School's own graves, east of its door
   // (the original's second group: five stones in two rows on the valley floor, a ring of fieldstones round them; sage on
   //  the newest. No wall: the School's own, kept by its pupils)
-  { const { x: cx, z: cz } = GRAVES2;
+  if (!D4B) { const { x: cx, z: cz } = GRAVES2;
     const stoneG = cached('dp4-grave', () => { const s = new THREE.Shape(); s.moveTo(-0.28, 0); s.lineTo(-0.28, 0.5); s.absarc(0, 0.5, 0.28, Math.PI, 0, true); s.lineTo(0.28, 0); s.closePath(); return new THREE.ExtrudeGeometry(s, { depth: 0.13, bevelEnabled: false, curveSegments: 8 }).translate(0, 0, -0.065); });
     const spots = [[-1.2, -1.6, 0.1], [0.1, -1.7, -0.08], [1.3, -1.5, 0], [-0.6, 0.6, 0.14], [0.8, 0.7, 0]];
     spots.forEach(([dx, dz, lean], i) => {
@@ -188,7 +192,7 @@ export function buildPolish4(C) {
     opens.push({ x: cx, z: cz + 3.4 }); }
 
   R.reads.push(...reads);
-  R.dp4 = { solids, opens, reads, hatch: W(HATCH.x, HATCH.z), graves: W(GRAVES2.x, GRAVES2.z), line: W((WASH.ax + WASH.bx) / 2, (WASH.az + WASH.bz) / 2),
+  R.dp4 = { solids, opens, reads, hatch: W(HATCH.x, HATCH.z), graves: D4B ? null : W(GRAVES2.x, GRAVES2.z), line: W((WASH.ax + WASH.bx) / 2, (WASH.az + WASH.bz) / 2),
     kerb: W(KERB.x, (KERB.z0 + KERB.z1) / 2),
     // the things Kesh's water changes (story/desertpolish4.js): the hatch open while the pump is seized and in chapter
     // 5 (warm water in the pipe), shut while the water runs; the sheets on the line once there is water; the bazaar's
