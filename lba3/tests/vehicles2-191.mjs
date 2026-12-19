@@ -299,7 +299,10 @@ check('B6 the stage by input: from the cove\'s sand onto the stage (the boat off
 const sb = await ride('boat', 'light', 'harbour', { hold: { at: 'arrive', t: 1.0 } });
 check('B7 skip: holding E as the boat comes in to the harbour puts him on the pier\'s leg at once; Doran on his own place', landedOK(sb, 'citadel') && sb.parts.length === 2 && sb.parts[1].skipped, sb);
 const saveB1 = await snap();
-const addY = saveY1.flags.filter((k) => !saveY0.flags.includes(k)), addB = saveB1.flags.filter((k) => !saveB0.flags.includes(k));
+// (c17_flare is CH17-ENTRY's, not the rides': this fixture is past the ending, and an old save past the ending gets the
+//  flare the first time he is out by the harbour, which the boat brings him to)
+const NOT_RIDES = ['c17_flare'];
+const addY = saveY1.flags.filter((k) => !saveY0.flags.includes(k) && !NOT_RIDES.includes(k)), addB = saveB1.flags.filter((k) => !saveB0.flags.includes(k) && !NOT_RIDES.includes(k));
 check('B2 no new save field: the save\'s keys the same before and after each line\'s rides; the only flag the rides add is the owner\'s first line (v2_yacht, v2_boat)',
   saveY0.keys === saveY1.keys && saveB0.keys === saveB1.keys && addY.join() === 'v2_yacht' && addB.join() === 'v2_boat', { keys: saveY0.keys, addY, addB });
 
