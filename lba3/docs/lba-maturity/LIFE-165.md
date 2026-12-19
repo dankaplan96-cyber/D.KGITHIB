@@ -1036,7 +1036,11 @@ calmed: the monster room was "a cacophony" of textures.
   - B2 slams where it stands.
   - B7 hunts him as a mound under the floor and comes up under him, with a feint in phase 2.
   - B7 can only be hit while its head is out of the hole.
-- **Test.** `SERVE=1 node tests/life165g.mjs`: 50 PASS (19.12, after the merge of WATER-1812, B2 and FIGHT-1812c).
+- **Test.** `SERVE=1 node tests/life165g.mjs`: 50 checks. Results on 19.12, on the final merged tree:
+  - The last run passed 50 of 50.
+  - Two earlier runs each failed one check, "stepping off the line once it holds", on its first try. Its second try passed.
+  - The cause was not found. The check now prints the damage source, the line timing and the distance at the lock.
+  - One run failed when the harness stuck walking into Hedda's house. The walk in is now retried once.
   Automated runtime only (SwiftShader).
   - The fights are played with the game's keys: the ball is thrown with F, and he walks out of lines and rings with the arrows.
   - Game Over → Retry is clicked on the real button.

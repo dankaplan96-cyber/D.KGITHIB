@@ -194,8 +194,11 @@ r = await ev(() => { const G = game, e = G.story.l165g.E, h = G.hero, I = G.inpu
     const a = Math.atan2(h.pos.x - e.pos.x, h.pos.z - e.pos.z), s = k ? 1 : -1, px = h.pos.x + Math.cos(a) * s * 3, pz = h.pos.z - Math.sin(a) * s * 3;
     P.face(px, pz, 0.7); LG.keepHp(); const hp0 = h.hp;
     const tell = 1.3 - 0.5; for (let t = 0; t < 1.2 && e.stateT < tell && e.state === 'aim'; t += 1 / 30) LG.step(false);
-    I.keys.add('ArrowUp'); for (let t = 0; t < 1.0 && e.state !== 'reel'; t += 1 / 30) LG.step(false); I.keys.delete('ArrowUp'); LG.step(false);
-    out.push({ lost: hp0 - h.hp, st: e.state });
+    const why = [], dm = h.damage, nOf = () => { const dx = h.pos.x - e.pos.x, dz = h.pos.z - e.pos.z; return +Math.abs(dx * Math.cos(e.aim) - dz * Math.sin(e.aim)).toFixed(2); };
+    h.damage = function (...q) { why.push({ by: (new Error().stack || '').split('\n').slice(2, 4).map((l) => l.trim().replace(/\(.*\//, '(')).join(' < '), st: e.state, t: +e.stateT.toFixed(2), n: nOf() }); return dm.apply(this, q); };
+    const lock = { st: e.state, t: +e.stateT.toFixed(2), n: nOf() };
+    try { I.keys.add('ArrowUp'); for (let t = 0; t < 1.0 && e.state !== 'reel'; t += 1 / 30) LG.step(false); I.keys.delete('ArrowUp'); LG.step(false); } finally { h.damage = dm; }
+    out.push({ lost: hp0 - h.hp, st: e.state, lock, end: nOf(), why });
   }
   return out; });
 check('stepping off the line once it holds: no life lost', r.every((q) => q.lost === 0), r);
