@@ -26,7 +26,7 @@ import os
 import random
 import sys
 
-from mathutils import Vector, noise
+from mathutils import Matrix, Vector, noise
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import kit122_poly  # noqa: E402
@@ -843,9 +843,181 @@ def k_horned_statue():
 
 
 def k_crypt_gate():
-    """The crater's mossy gateway (6.0 x 0.95 x 4.0): two broad rubble pillars (2.17 m each) either side of a 1.66 m way
-    in, a lintel over it with a mossy rock, an iron grille whose two leaves stand open against the reveals."""
+    """CRYPTGATE-1912 (the owner 20.12: the first gateway was boxy and poor; ?cryptgate=old places k_crypt_gate_old): the
+    crater's gateway as the original's (body 54, the study's orig-crater.png), 6.0 x 0.95 x 4.3: ONE wall of large calm
+    stones whose top rises from low shoulders (2.95 m) in a bell curve to a round crown (4.15 m) under a straight
+    coping, moss on the low shoulders; a round-arched way through it (1.66 m wide, 3.13 m at the crown) with a proud
+    voussoir ring and keystone springing from two pilasters' imposts; a proud plinth. The two wrought-iron leaves (bars,
+    rails, two rings each, their tops following the arch) stand fully open, square to the wall in front of it, so the way
+    keeps its width."""
     P = KP('cryptGate')
+    S, M = P.stone, P.metal
+    rng = random.Random(1912)
+    D, OW, HW = 0.47, 0.83, 3.0
+    SPRING, BASE, IMP = 2.3, 0.45, 0.16
+    SH, CROWN, CAP, OV = 2.35, 4.15, 0.14, 0.06
+
+    def top(x):
+        a = abs(x)
+        if a >= SH:
+            return 2.95
+        t = (SH - a) / SH
+        return 2.95 + (CROWN - 2.95) * t * t * (3 - 2 * t)
+
+    def arch(x):
+        return SPRING + math.sqrt(max(0.0, OW * OW - x * x))
+
+    # the x samples the curves need: the arch's (by angle) and the bell's
+    xs = {-HW, HW, -OW, OW}
+    xs |= {round(OW * math.cos(PI * k / 8), 5) for k in range(9)}
+    xs |= {round(-SH + 2 * SH * k / 16, 5) for k in range(17)}
+    XS = sorted(xs)
+    # the wall's two faces, course by course, each stone one calm tone; a stone the curves cut is split into columns
+    ys = [BASE]
+    while ys[-1] < CROWN:
+        ys.append(ys[-1] + rng.uniform(0.44, 0.56))
+    for j in range(len(ys) - 1):
+        y0, y1 = ys[j], ys[j + 1]
+        cuts, x = [-HW], -HW + rng.uniform(0.2, 0.8)
+        while x < HW - 0.3:
+            cuts.append(x)
+            x += rng.uniform(0.7, 0.95)
+        cuts.append(HW)
+        for i in range(len(cuts) - 1):
+            x0, x1 = cuts[i], cuts[i + 1]
+            c = vary(rng, OLD, 0.05)
+            pts = [x0] + [v for v in XS if x0 + 1e-4 < v < x1 - 1e-4] + [x1]
+            run = None
+            cols = []
+            for a, b in zip(pts, pts[1:]):
+                inside = abs((a + b) / 2) < OW
+                la, lb = (max(y0, arch(a)), max(y0, arch(b))) if inside else (y0, y0)
+                ha, hb = min(y1, top(a)), min(y1, top(b))
+                if ha <= la + 1e-4 and hb <= lb + 1e-4:
+                    cols.append(None)
+                    continue
+                full = la == y0 and lb == y0 and ha == y1 and hb == y1
+                cols.append((a, b, la, lb, max(ha, la), max(hb, lb), full))
+            # merge runs of full columns into one quad
+            merged = []
+            for q in cols:
+                if q and q[6] and merged and merged[-1] and merged[-1][6] and abs(merged[-1][1] - q[0]) < 1e-6:
+                    merged[-1] = (merged[-1][0], q[1]) + merged[-1][2:4] + q[4:]
+                else:
+                    merged.append(q)
+            for q in merged:
+                if not q:
+                    continue
+                a, b, la, lb, ha, hb, _ = q
+                for z, o in ((D, 1), (-D, -1)):
+                    pp = [(a, la, z), (b, lb, z), (b, hb, z), (a, ha, z)]
+                    pp = [p for k_, p in enumerate(pp) if (Vector(p) - Vector(pp[k_ - 1])).length > 1e-5]
+                    if len(pp) >= 3:
+                        poly(S, pp, c, (0, 0, o))
+    # the wall's ends
+    for s in (-1, 1):
+        panel(S, (s * HW, BASE, -s * D), (0, 0, 2 * s * D), (0, 2.95 - BASE, 0), (s, 0, 0), OLD, rng, 0.95, 0.5, 0.05)
+    # the coping along the top line: proud OV on both faces and the ends, CAP thick; moss on the low shoulders
+    cx = [-HW - OV] + [v for v in XS if -HW < v < HW] + [HW + OV]
+    ty = lambda x: top(max(-HW, min(HW, x)))
+    for a, b in zip(cx, cx[1:]):
+        ya, yb = ty(a), ty(b)
+        m = abs((a + b) / 2)
+        ctop = vary(rng, MOSS if m > SH - 0.1 else (MOSS_L if rng.random() < 0.18 else OLD_D), 0.05)
+        poly(S, [(a, ya + CAP, D + OV), (b, yb + CAP, D + OV), (b, yb + CAP, -D - OV), (a, ya + CAP, -D - OV)], ctop, (0, 1, 0))
+        cc = vary(rng, OLD_D, 0.04)
+        poly(S, [(a, ya, D + OV), (b, yb, D + OV), (b, yb + CAP, D + OV), (a, ya + CAP, D + OV)], cc, (0, 0, 1))
+        poly(S, [(a, ya, -D - OV), (b, yb, -D - OV), (b, yb + CAP, -D - OV), (a, ya + CAP, -D - OV)], cc, (0, 0, -1))
+    for s in (-1, 1):
+        poly(S, [(s * (HW + OV), 2.95, -D - OV), (s * (HW + OV), 2.95, D + OV), (s * (HW + OV), 2.95 + CAP, D + OV), (s * (HW + OV), 2.95 + CAP, -D - OV)], OLD_D, (s, 0, 0))
+        # moss creeping down the shoulders' faces under the coping
+        for z in (D + 0.003, -D - 0.003):
+            ex = s * HW
+            poly(S, [(ex - s * 0.95, 2.95, z), (ex, 2.95, z), (ex, 2.6, z), (ex - s * 0.4, 2.72, z)], MOSS, (0, 0, 1 if z > 0 else -1))
+    # the plinth either side of the way, the threshold
+    for s in (-1, 1):
+        bx(S, s * OW, s * (HW + 0.08), -0.2, BASE, -D - 0.08, D + 0.08, OLD_D, drop='-y', rng=rng, bu=0.9, k=0.05)
+    bx(S, -OW, OW, -0.05, 0.06, -D, D, OLD_D, drop='-y')
+    # the jambs (the way's sides) to the imposts, the pilasters on both faces, the imposts through the wall
+    for s in (-1, 1):
+        panel(S, (s * OW, BASE, D), (0, 0, -2 * D), (0, SPRING - IMP - BASE, 0), (-s, 0, 0), OLD, rng, None, 0.5, 0.05)
+        for o in (1, -1):
+            z0, z1 = sorted((o * D, o * (D + 0.06)))
+            bx(S, s * OW, s * (OW + 0.5), BASE, SPRING - IMP, z0, z1, OLD, drop='-y ' + ('-z' if o > 0 else '+z'), rng=rng, bv=0.5, k=0.05)
+        bx(S, s * (OW - 0.04), s * (OW + 0.58), SPRING - IMP, SPRING, -D - 0.1, D + 0.1, OLD_D, drop='', rng=rng)
+    # the soffit under the arch (to the ring's proud faces), the voussoir ring and keystone on both faces
+    RP, RW = 0.05, 0.32
+    NV = 9
+    for k in range(8):
+        a0, a1 = PI * k / 8, PI * (k + 1) / 8
+        pa = (OW * math.cos(a0), SPRING + OW * math.sin(a0))
+        pb = (OW * math.cos(a1), SPRING + OW * math.sin(a1))
+        mx, my = (pa[0] + pb[0]) / 2, (pa[1] + pb[1]) / 2
+        poly(S, [(pa[0], pa[1], -D - RP), (pb[0], pb[1], -D - RP), (pb[0], pb[1], D + RP), (pa[0], pa[1], D + RP)], vary(rng, OLD_D, 0.04), (-mx, SPRING - my, 0))
+    for v in range(NV):
+        a0, a1 = PI * v / NV, PI * (v + 1) / NV
+        key = v == NV // 2
+        ro, rp = OW + RW + (0.14 if key else 0.0), RP + (0.04 if key else 0.0)
+        c = vary(rng, shade(OLD, 1.07), 0.04)
+        steps = 2
+        for o in (1, -1):
+            zf = o * (D + rp)
+            for t in range(steps):
+                b0, b1 = a0 + (a1 - a0) * t / steps, a0 + (a1 - a0) * (t + 1) / steps
+                i0 = (OW * math.cos(b0), SPRING + OW * math.sin(b0)); i1 = (OW * math.cos(b1), SPRING + OW * math.sin(b1))
+                o0 = (ro * math.cos(b0), SPRING + ro * math.sin(b0)); o1 = (ro * math.cos(b1), SPRING + ro * math.sin(b1))
+                poly(S, [(i0[0], i0[1], zf), (i1[0], i1[1], zf), (o1[0], o1[1], zf), (o0[0], o0[1], zf)], c, (0, 0, o))
+                bm = (b0 + b1) / 2
+                poly(S, [(o0[0], o0[1], o * D), (o1[0], o1[1], o * D), (o1[0], o1[1], zf), (o0[0], o0[1], zf)], c, (math.cos(bm), math.sin(bm), 0))
+            # the ring's joints show as the voussoirs' own side faces where they stand prouder (the keystone), and at
+            # the springing
+            for a_ in ((a0, a1) if key else ((a0,) if v == 0 else ((a1,) if v == NV - 1 else ()))):
+                i_ = (OW * math.cos(a_), SPRING + OW * math.sin(a_)); o_ = (ro * math.cos(a_), SPRING + ro * math.sin(a_))
+                side = -1 if a_ == a0 else 1
+                poly(S, [(i_[0], i_[1], o * D), (o_[0], o_[1], o * D), (o_[0], o_[1], zf), (i_[0], i_[1], zf)], c, (-math.sin(a_) * side, math.cos(a_) * side, 0))
+    # the two leaves: open square to the wall, in front of it (+z), hinged at the way's sides; a leaf's top the arch's
+    # line it closes under
+    lw, hz = OW - 0.08, D + 0.1
+    for s in (-1, 1):
+        hx = s * (OW - 0.05)
+        Q = lambda u, v: (hx, v, hz + u)
+        tp = lambda u: arch(OW - 0.05 - u) - 0.05
+        for i in range(6):
+            u = 0.02 + (lw - 0.04) * i / 5
+            rod(M, Q(u, 0.06), Q(u, tp(u)), 0.026 if i in (0, 5) else 0.016, IRON, n=4, caps=False)
+        for v in (0.12, 1.1, 1.95):
+            rod(M, Q(0.0, v), Q(lw, v), 0.022, IRON, n=4, caps=False)
+        rod_path = [Q(lw * k / 6, tp(lw * k / 6)) for k in range(7)]
+        sweep(M, rod_path, 0.024, 4, IRON, caps=False, rot=PI / 4)
+        for uc in (lw * 0.27, lw * 0.73):
+            T_ = Matrix.Translation(Q(uc, 1.525)) @ Matrix.Rotation(PI / 2, 4, 'Y')
+            torus(M, 0.165, 0.016, 10, 3, IRON, T_)
+        # a spear point on each bar's top
+        for i in range(1, 5):
+            u = 0.02 + (lw - 0.04) * i / 5
+            y = tp(u)
+            base = [(hx - 0.025, y, hz + u - 0.025), (hx + 0.025, y, hz + u - 0.025), (hx + 0.025, y, hz + u + 0.025), (hx - 0.025, y, hz + u + 0.025)]
+            for q in range(4):
+                a_, b_ = base[q], base[(q + 1) % 4]
+                poly(M, [a_, b_, (hx, y + 0.12, hz + u)], IRON, ((a_[0] + b_[0]) / 2 - hx, 0.2, (a_[2] + b_[2]) / 2 - hz - u))
+        P.col(hx, -0.05, hz + lw / 2, 0.08, 2.6, lw)
+        P.colliders[-1]['noStand'] = True
+    P.col(-(OW + HW) / 2, -0.2, 0, HW - OW, 4.1, 2 * D)
+    P.colliders[-1]['noStand'] = True
+    P.col((OW + HW) / 2, -0.2, 0, HW - OW, 4.1, 2 * D)
+    P.colliders[-1]['noStand'] = True
+    P.spot('way', (0.0, 0.0, 0.0), note='the way through, 1.66 m wide, 3.13 m at the arch\'s crown')
+    P.spot('pillarW', (-1.91, 0.0, 0.0))
+    P.spot('pillarE', (1.91, 0.0, 0.0))
+    P.spot('top', (0.0, CROWN + CAP, 0.0))
+    return P
+
+
+def k_crypt_gate_old():
+    """(CRYPTGATE-1912: the first gateway, placed under ?cryptgate=old.) The crater's mossy gateway (6.0 x 0.95 x 4.0):
+    two broad rubble pillars (2.17 m each) either side of a 1.66 m way in, a lintel over it with a mossy rock, an iron
+    grille whose two leaves stand open against the reveals."""
+    P = KP('cryptGateOld')
     S, M = P.stone, P.metal
     rng = random.Random(54)
     D = 0.47
@@ -1148,7 +1320,7 @@ PIECES = [
                  k_cone, k_boat, k_crane, k_pallet]),
     ('kesh', [k_granite_house, k_street_lamp_double, k_lattice_panel, k_lattice_pillar, k_drying_rack]),
     ('lamps', [k_door_lantern, k_lantern_post]),
-    ('crater', [k_horned_statue, k_crypt_gate, k_dead_tree, k_stone_tub, k_wire_run, k_warn_sign]),
+    ('crater', [k_horned_statue, k_crypt_gate, k_crypt_gate_old, k_dead_tree, k_stone_tub, k_wire_run, k_warn_sign]),
     ('park', [k_bal_run, k_bal_corner, k_bal_post, k_billboard]),
     ('oasis', [k_torch_gate]),
 ]

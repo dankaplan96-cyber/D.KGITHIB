@@ -51,7 +51,8 @@
 | lamps | `doorLantern`: oil lantern on a bracket | 264 | none (2 m up a wall) | mount, lamp |
 | | `lanternPost`: 3.25 m | 308 | 2 | lamp, top |
 | crater | `hornedStatue`: 2.5 m on its pedestal | 306 | 1 | top |
-| | `cryptGate`: mossy gateway, 6.0 × 0.95 × 4.3 m | 512 | 2 (the pillars) | way, pillarW, pillarE, top |
+| | `cryptGate` (CRYPTGATE-1912): the original's arched gateway, one wall 6.0 × 0.95 m, bell-curved top to 4.29 m under a straight coping, a round arch 1.66 m wide (3.13 m at the crown) with a voussoir ring and keystone on two pilasters, two wrought-iron leaves standing open square to the wall in front (+z, 0.75 m) | 1,394 | 4 (the wall either side of the way, the two leaves) | way, pillarW, pillarE, top |
+| | `cryptGateOld`: the first mossy gateway, 6.0 × 0.95 × 4.3 m, placed under `?cryptgate=old` | 512 | 2 (the pillars) | way, pillarW, pillarE, top |
 | | `deadRedTree`: 4.1 m | 254 | 1 | top |
 | | `stoneTub`: 3.3 × 1.9 × 1.55 m | 146 | 1 | water, standS, standN |
 | | `wireRun`: two X posts and a coil, 2.95 m | 552 | 1 | postW, postE |
@@ -223,3 +224,10 @@ The owner on the first sheet's saucer: the spaceships must be like everywhere el
   - Part 1, the export: the 27 pieces; budgets; packing bounds; box colliders; the breakwater and the deck walkable; every named spot; the breakwater modules meet.
   - Part 2, in the page through `kitpack.js`: every piece builds, and the lamps' glass is its own mesh on the glowing `lamp315` material, with no stray glass.
 - No frame-time measurement.
+
+### CRYPTGATE-1912 (20.12)
+
+The owner found the crater's gateway boxy and poor. `cryptGate` is now the original's arched wall (the study's orig-crater.png), our own model, calm large stones; the first one is `cryptGateOld`, which `?cryptgate=old` places (desertd4.js `CRYPT_OLD`). Only the gate was rebuilt and baked, the other pieces are byte for byte as they were:
+
+- `KIT_ONLY=cryptGate blender -b --factory-startup -P tools/blender/desert1812kit_only.py -- assets/poly/desert1812kit.json`
+- the leaves stand 1.3 m in front of the wall, so D4's clear footprint for the gate is 1.4 m deep (0.8 m under `=old`).
