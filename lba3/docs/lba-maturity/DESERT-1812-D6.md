@@ -12,7 +12,7 @@ The door audit decoded LBA2's park door: the Temple of Bù's outside door stands
 - **The low door under the stair** (`desert1812.js` section 3, `FOOTDOOR`): the stair's middle 3.2 m is a stone block now, and the two flights, 3.4 m wide each, go up either side of it. In the block's face is the door: a dark opening 1.6 m wide and 2.15 m high over a sill, with a pale lintel stone and jamb facings in the portal's stone. Calm concrete-like stone, no new texture. The block's top is level with the terrace.
 - **The door's ring** at (49.7, −83.5): 0.24 m before the door's face (−83.74), so he reaches it from the forecourt. That is 0.4 m from LBA2's spot. It is taken from the forecourt's floor only (`y` with STUCK-218's rule), not from the flights or the block's top.
 - **The landing** when you come out is LBA2's, (48.0, −80.1) (`DOOR1812.out`, `story/bu70.js exitTo('bu161-park')`).
-- **The portal on the terrace** stays as the front's face. Its grille is there for good now (sealed); the low door's own grille stands across it until chapter 4, as the portal's did (`setParkOpen`).
+- **The portal on the terrace** stays as the front's face. Its grille is there for good now (sealed); the low door's own grille stands across it until chapter 4, as the portal's did (`setParkOpen`). The portal's own floor in its reveal (the flags from the wall's face back to the dark) stays keyed to the portal (`PORTAL1812`), not to the door.
 - **Odo's broom** leans by the low door's west jamb, on the forecourt.
 - **Old saves**: one standing at 18.12's door ring, on the terrace, loads where it stood. One inside the low door's block is put on the flight beside it (or, if it is in the doorway, just before the door). One inside the walls is put on the forecourt or the terrace (`R.saneSpot`).
 - **Balustrade 225–227** stand again on the original's spots. With the front 3.8 m west they are clear of its east obelisk and pylon, and run down the forecourt's east side to the rocks as in the original.
@@ -76,5 +76,5 @@ The park is kept but not cared for. The beds are sun-dried at the edges and worn
 
 ## Pictures
 
-- In the game, `captures/desert-1812/d6/`, RTX 4060, High, 1920×1080, fresh profile, JPG q85: `before-*.jpg` (`local/desert-1812-all` without D6) and `after-*.jpg` (D6 merged with it). Views: kiosk, gate, well, stair (looking back), top, and `after-door.jpg` (the low door from the forecourt, the play camera). The after set is taken with the door moved.
+- In the game, `captures/desert-1812/d6/`, RTX 4060, High, 1920×1080, fresh profile, JPG q85: `before-*.jpg` (`local/desert-1812-all` without D6) and `after-*.jpg` (D6 merged with it). Views: kiosk, gate, well, stair (looking back), top, and door (the low door from the forecourt, the play camera). The before set's stair and door views are taken at the same camera spots as the after set's. The after set is taken with the door moved.
 - The original's views and the comparison sheet are outside the repo: `setup/lba2study/desert/review/d6/` (`orig-*.png`, `d6-compare.jpg`).
