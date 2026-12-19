@@ -2917,3 +2917,19 @@ Add to phase 1c (the village), our own design in the island's language: oil lant
   1. **One glass material.** `kitpack.js` `GLASS_KIT()` makes a new material on every `kitMaterial('glass')` call. Cache one shared instance, as the other four kinds are shared. Otherwise every lantern is its own draw call and its own lamp315 entry. Show the draw-call count at a district with ~10 lanterns, kit on vs `?desert1812=old`.
   2. **Merge origin into the kit branch first.** ZFIGHT-1812 (9f44297e2) changed `kitpack.js` `geometry()`: twin triangles are dropped through `twins(name)`. A glass slot must pass through that filter unchanged. Also, the cloud's water agent may touch kit fountains in the same file, so keep your edit in its own block.
   3. Then tell the cloud the commit after your follow-up. The kit merges on its own, before any district.
+
+## 19.12 night (cloud): WATER-1812, B2 and B5 merged; one short picture order (WATER-1812-GPU)
+- **Merged on ccr-c1c2c4b9-dep6ed:**
+  - WATER-1812: every still water surface (kit fountains, wells, troughs, basins, the Hacienda's pools and buckets)
+    now uses Citadel's water shader; `?water1812=old` brings the old look back. Details:
+    `docs/lba-maturity/WATER-1812.md`.
+  - LIFE-165 B2 (Box Thirty-One + the pad crawler in `bu_ship`) and B5 (the loose cloud in Bersimon's tent), voiced.
+  - DESK-1812 (chapter 4's notebook prompt) and the chapter-4 suite fix.
+- **WATER-1812-GPU (short, pictures only, chapters 1–4, no measurements):** on the real GPU, one picture each, new and
+  `?water1812=old`, at normal play distance:
+  1. Citadel's well (chapter 1);
+  2. Citadel's lane pump trough while it runs (chapter 1–2);
+  3. the Kesh basin and trough (Desert Island, chapter 4);
+  4. the Hacienda's women's bath pool (chapter 4) and the courtyard trough (it draws black in our SwiftShader camera).
+  Say if any of them looks wrong (too bright, flat, see-through where it shouldn't be, z-fighting at the rim).
+  Commit the pictures and a short note under `docs/lba-maturity/`, as before. After DESERT-1812's next step, not before.
