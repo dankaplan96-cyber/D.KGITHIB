@@ -39,7 +39,8 @@ export const L165C_ON = LIFE165_ON && L165C;
 const F1812 = typeof location === 'undefined' || !/[?&]fight1812=old\b/.test(location.search);
 // FIGHT-1812c (PLAY-1812b: "the fight happens in the corner by the desk; Twinsen is partly under the wall, Teb crowds
 // the frame"): the bell sends the examiner off its step down to the dais's star, the open middle, and its ring is the
-// middle (RING1812: the north strip of the desk, the pupils' bench and the clay targets out of it, the star in it); Teb
+// middle (RING1812: the desk's step and the pupils' bench out of it, the star in it; its north edge 1.8 m short of the
+// bell, so one who rings and stays there is still in reach of its bash, no safe corner by the desk); Teb
 // steps back to the west wall while it is on (TEBSIDE), and back to the bench after. Under ?fight1812=old as before
 
 const PI = Math.PI;
@@ -67,7 +68,7 @@ const BELL = { x: 0.82, y: 0.982, z: -6.45, reach: [0.82, -6.0], r: 1.5 };
 const HOME = { x: 2.85, z: -5.85, a: 0 };
 const RING = { x0: -4.6, x1: 4.6, z0: -5.3, z1: 4.3 }, STAR = { x0: PR.inner.x0 - 0.45, x1: PR.inner.x1 + 0.45, z0: PR.inner.z0 - 0.45, z1: PR.inner.z1 + 0.45 };
 const HOURGLASS = { x: PR.LX + 0.5, y: 1.5, z: -0.1 };
-const RING1812 = { x0: -4.6, x1: 4.6, z0: -3.6, z1: 4.3 }, MARK1812 = { x: PR.mark.x, z: PR.mark.z }, TEBSIDE = { x: -5.5, z: -4.8 };
+const RING1812 = { x0: -4.6, x1: 4.6, z0: -4.2, z1: 4.3 }, MARK1812 = { x: PR.mark.x, z: PR.mark.z }, TEBSIDE = { x: -5.5, z: -4.8 };
 // B4's numbers (LIFE-165 "### B4"): four hits; every third bash wider (a longer tell, a bigger arc); "one heart" is a heart
 // pickup's worth of life (main.js: a heart gives 3): at or under it, TIME
 const B4 = { hits: 4, tell: 0.7, wideTell: 1.6, reach: 1.5, arc: 0.9, wideReach: 2.1, wideArc: 1.5, heart: 3, dmg: 2 };

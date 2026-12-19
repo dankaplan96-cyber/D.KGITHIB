@@ -130,16 +130,16 @@ check('link 3: the bell wakes it; the fight is on', r.b.label === 'p_l165c_ring'
 const pz0 = r.pz0;
 // FIGHT-1812c (PLAY-1812b: "the fight happens in the corner by the desk; Twinsen partly under the wall, Teb crowds the
 // frame"): rung, it walks off its step down to the dais's star and the fight is in the open middle: with him staying at
-// the bell it never comes back into the north strip (desk, bench, clay targets), it swings at him from the ring's edge
-// and stands open after; Teb steps back to the west wall, facing the middle
+// the bell it never comes back into the north strip (the desk's step, the bench), yet from the ring's edge its bash
+// reaches him there (no safe spot by the bell) and it stands open after; Teb steps back to the west wall
 const OLD1812 = /fight1812=old/.test((process.env.QUERY || '') + (process.env.Q || ''));
 if (!OLD1812) {
-  r = await ev(() => { const C = S.l165c, E = C.E, c = G.room.center, h = G.hero, seen = new Set(); let maxN = -99, mark = 99, t0 = null;
-    for (let k = 0; k < 60 * 9; k++) { h.hp = h.maxHp; G.step(1 / 60); seen.add(E.state);
+  r = await ev(() => { const C = S.l165c, E = C.E, c = G.room.center, h = G.hero, seen = new Set(); let maxN = -99, mark = 99, t0 = null, hits = 0;
+    for (let k = 0; k < 60 * 9; k++) { h.hp = h.maxHp; G.step(1 / 60); seen.add(E.state); if (h.hp < h.maxHp) hits++;
       if (E.state === 'enter' || E.state === 'wake') mark = Math.min(mark, Math.hypot(E.pos.x - c.x - 0.3, E.pos.z - c.z + 0.75));
       else { if (t0 == null) { t0 = +(k / 60).toFixed(2); mark = Math.min(mark, Math.hypot(E.pos.x - c.x - 0.3, E.pos.z - c.z + 0.75)); } maxN = Math.max(maxN, -(E.pos.z - c.z)); } }
-    return { seen: [...seen], t0, mark: +mark.toFixed(2), north: +maxN.toFixed(2), hero: [+(h.pos.x - c.x).toFixed(2), +(h.pos.z - c.z).toFixed(2)], teb: LC.person('l165_teb2'), tebA: +S.l165c.npc('l165_teb2').angle.toFixed(2) }; });
-  check('FIGHT-1812c: rung, it walks down onto the star in the middle (within 0.4 m of its mark) and the fight is there: with him at the bell it never comes north of the ring\'s edge (z -3.6) by the desk, swings from the edge and stands open', r.seen.includes('enter') && r.t0 != null && r.t0 < 6 && r.mark < 0.4 && r.north <= 3.6 + 0.01 && r.seen.includes('windup') && r.seen.includes('open') && r.hero[1] < -5, r);
+    return { seen: [...seen], t0, hits, mark: +mark.toFixed(2), north: +maxN.toFixed(2), hero: [+(h.pos.x - c.x).toFixed(2), +(h.pos.z - c.z).toFixed(2)], teb: LC.person('l165_teb2'), tebA: +S.l165c.npc('l165_teb2').angle.toFixed(2) }; });
+  check('FIGHT-1812c: rung, it walks down onto the star in the middle (within 0.4 m of its mark) and the fight is there: with him at the bell it never comes north of the ring\'s edge (z -4.2, the desk\'s step out of it), yet its bash from the edge reaches him there, and it stands open', r.seen.includes('enter') && r.t0 != null && r.t0 < 6 && r.mark < 0.4 && r.north <= 4.2 + 0.01 && r.seen.includes('windup') && r.seen.includes('open') && r.hits >= 1 && r.hero[1] < -5, r);
   check('FIGHT-1812c: Teb has stepped back to the west wall (-5.5, -4.8), on the floor, clear of the ways', Math.hypot(r.teb.at[0] + 5.5, r.teb.at[1] + 4.8) < 0.3 && clear(r.teb), r.teb);
 }
 r = await ev(() => { const E = S.l165c.E; E.state = 'chase'; E.angle = E.angleTo(G.hero); const f = LC.ball('front'), h1 = E.hits, b = LC.ball('back'), h2 = E.hits;
