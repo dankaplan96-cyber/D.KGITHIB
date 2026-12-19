@@ -44,6 +44,7 @@ function planRoom(B, { OX, OZ, H, t = 0.4, floor, slab, wall, rim = 0.45 }) {
   const k = B.k, R = B.room;
   const L = (x, z) => [x - OX, z - OZ];
   R.bounds = [];
+  B.rimH = rim;   // (CUT-1812: a divider cut near him stands as high as the rims)
   // a floor rectangle: tiles to its lines (and t/2 past the walled ones, under the wall), its slab, its collider; `open`
   // the sides that meet another floor ('n','s','w','e': nothing drawn past them, no seam doubled)
   const area = (x0, z0, x1, z1, open = '') => {
@@ -148,8 +149,8 @@ function planRoom(B, { OX, OZ, H, t = 0.4, floor, slab, wall, rim = 0.45 }) {
     const k0 = B.k, g = new THREE.Group(), stub = new THREE.Group();
     g.userData.keep = true; stub.userData.keep = true; stub.visible = false; B.group.add(g, stub);
     const kk = new Kit(g), sk = new Kit(stub);
-    B.k = kk; B.partition(a, b, c, d, { h, ...o });
-    B.k = sk; B.partition(a, b, c, d, { h: rim, ...o, rail: null, col: false });
+    B.k = kk; B.partition(a, b, c, d, { h, ...o, cut: false });   // (its own cut: not CUT-1812's as well)
+    B.k = sk; B.partition(a, b, c, d, { h: rim, ...o, rail: null, col: false, cut: false });
     B.k = k0;
     cuts.push({ side: 'w', at: B.cx + a, a0: B.cz + Math.min(b, d), a1: B.cz + Math.max(b, d), g, stub, kit: kk, sk, cut: false, reach: DIV_REACH });
   };

@@ -23,6 +23,97 @@ import { ROOMS161, buildOffice161 } from './rooms161b.js';   // (ROOMS-161b: the
 import { DIALS613, logSpreadTexture } from './dials613.js';   // (DIALS-613: the keeper's windows readable; Zoé's spot clear of the way round)   // (PUZZLES-207, ?puzzles207=1: the old keeper's marks in the lamp room)
 const BRIX512_IN = (() => { try { return new URLSearchParams(globalThis.location?.search || '').get('brix512') !== 'old'; } catch { return true; } })();   // (oneplace.js BRIX512)
 
+// CUT-1812 (after FIGHT-1812c's Door2): a low piece on the camera's side — a divider (partition), a counter, a rail,
+// 0.9–1.4 m — hid his legs from the room's view where he stood just behind it, and the silhouette drew them. Such a piece
+// is drawn from the room's CutSet and cut down to the rim's height while it stands between the camera and his feet,
+// whole again when he walks on; its collider stays as it was. `?cut1812=old`: never cut, as before.
+export const CUT1812 = typeof location === 'undefined' || !/[?&]cut1812=old\b/.test(location.search);
+// One CutSet a room: every cut piece's two looks (whole, cut) in one mesh per material, the index buffer holding the look
+// each piece has now (rewritten only when one changes): a room's cut pieces cost one draw per material between them.
+class CutSet {
+  constructor(B) {
+    this.B = B; this.pieces = []; this.meshes = new Map();   // material → { mesh, ranges: [[start, count], …] by look }
+    this.g = new THREE.Group(); this.g.name = 'cut1812'; this.g.userData.keep = true; B.group.add(this.g);
+    this.acc = new Map();   // material → { pos, nor, uv, col, idx, nv, looks: Map(look → [start, count]) }
+    const R = B.room;
+    R.updaters.push(() => this.update());
+    const prev = R.resetCut; R.resetCut = () => { for (const p of this.pieces) p.cut = false; this.write(); prev?.(); };
+    R.cut1812 = this.pieces;   // (tests/cut1812.mjs, rooms161b.mjs: which piece is cut)
+  }
+  // build(kit) draws the whole piece, stub(kit) the cut one (both at the builder's current place); the box it hides from
+  // is the whole piece's (measured), its top the height the view must clear
+  add(build, stub, name = '') {
+    const B = this.B, i = this.pieces.length, top0 = B.k.top;
+    const look = (fn, n) => {
+      const grp = new THREE.Group(), kk = new Kit(grp); kk.stack = [top0.clone()];
+      const k0 = B.k; B.k = kk; try { fn(kk); } finally { B.k = k0; }
+      kk.flush();
+      for (const m of grp.children) this.merge(m, i * 2 + n);
+      return grp;
+    };
+    const full = look(build, 0); look(stub, 1);
+    const bb = new THREE.Box3().setFromObject(full);
+    this.pieces.push({ name, x0: B.cx + bb.min.x, x1: B.cx + bb.max.x, z0: B.cz + bb.min.z, z1: B.cz + bb.max.z, y0: bb.min.y, top: bb.max.y, cut: false });
+    this.write();
+  }
+  merge(mesh, look) {
+    const g = mesh.geometry, mat = mesh.material, n = g.attributes.position.count;
+    let a = this.acc.get(mat);
+    if (!a) { a = { pos: [], nor: [], uv: [], col: g.attributes.color ? [] : null, idx: [], nv: 0, looks: new Map(), cast: mesh.castShadow }; this.acc.set(mat, a); }
+    const cat = (to, from) => { for (let j = 0; j < from.length; j++) to.push(from[j]); };
+    cat(a.pos, g.attributes.position.array); cat(a.nor, g.attributes.normal.array); cat(a.uv, g.attributes.uv.array);
+    if (a.col) cat(a.col, g.attributes.color?.array || new Float32Array(n * 3).fill(1));
+    const I = g.index.array, s = a.idx.length; for (let j = 0; j < I.length; j++) a.idx.push(I[j] + a.nv);
+    a.nv += n; a.looks.set(look, [s, I.length]);
+    g.dispose();
+    // (the mesh is made again with what is in it now)
+    const old = this.meshes.get(mat); if (old) { this.g.remove(old.mesh); old.mesh.geometry.dispose(); }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(a.pos), 3));
+    geo.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(a.nor), 3));
+    geo.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(a.uv), 2));
+    if (a.col) geo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(a.col), 3));
+    geo.setIndex(new THREE.BufferAttribute(new Uint32Array(a.idx.length), 1));
+    geo.computeBoundingSphere(); geo.computeBoundingBox();
+    const m = new THREE.Mesh(geo, mat); m.castShadow = a.cast; m.receiveShadow = true; this.g.add(m);
+    m.userData.cutSet = { a, pieces: this.pieces };   // (tests/cut1812.mjs: each look's triangles, and which is drawn)
+    this.meshes.set(mat, { mesh: m, a });
+  }
+  // the index buffers: each piece's look now
+  write() {
+    for (const { mesh, a } of this.meshes.values()) {
+      const ix = mesh.geometry.index, out = ix.array; let o = 0;
+      this.pieces.forEach((p, i) => { const r = a.looks.get(i * 2 + (p.cut ? 1 : 0)); if (r) { for (let j = 0; j < r[1]; j++) out[o + j] = a.idx[r[0] + j]; o += r[1]; } });
+      ix.needsUpdate = true; mesh.geometry.setDrawRange(0, o); mesh.visible = o > 0;
+    }
+  }
+  // cut while it hides his feet: the line from his feet (0.1 m up) to the camera, over the ground, meets the piece's
+  // box (0.3 m round it; 0.6 m once cut, so it does not flicker at the edge) before it has risen above the piece's top
+  update() {
+    const G = globalThis.game, R = this.B.room; if (!G || G.room !== R || !G.camera) return;
+    const h = G.hero.pos, cp = G.camera.position, fy = h.y + 0.1;
+    let dx = cp.x - h.x, dz = cp.z - h.z; const d = Math.hypot(dx, dz) || 1; dx /= d; dz /= d;
+    const k = (cp.y - fy) / d;
+    let ch = false;
+    for (const p of this.pieces) {
+      const m = p.cut ? 0.6 : 0.3, reach = k > 0.05 ? (p.top - fy) / k + (p.cut ? 0.3 : 0) : 0;
+      let on = false;
+      if (reach > 0 && fy > p.y0 - 0.5) {
+        // (the slab test of the ground line [0, reach] against the box)
+        let t0 = 0, t1 = reach;
+        for (const [o, u, lo, hi] of [[h.x, dx, p.x0 - m, p.x1 + m], [h.z, dz, p.z0 - m, p.z1 + m]]) {
+          if (Math.abs(u) < 1e-6) { if (o < lo || o > hi) { t0 = 1; t1 = 0; } continue; }
+          let a = (lo - o) / u, b = (hi - o) / u; if (a > b) [a, b] = [b, a];
+          t0 = Math.max(t0, a); t1 = Math.min(t1, b);
+        }
+        on = t0 <= t1;
+      }
+      if (on !== p.cut) { p.cut = on; ch = true; }
+    }
+    if (ch) this.write();
+  }
+}
+
 export const texMat = (tex, rx, ry, extra = {}) => {
   const t = tex.clone(); t.needsUpdate = true; t.repeat.set(rx, ry);
   return new THREE.MeshStandardMaterial({ map: t, roughness: 0.9, ...extra });
@@ -132,6 +223,7 @@ export class RoomBuilder {
     k.at(-W / 2, 0, D / 2 + t - E, Math.PI / 2, () => this.wallRun(D + t - E, o, (o.left || []).map((p) => ({ ...p, at: D / 2 + t - E - p.at })), t - E, 0, 1));
     // near rims
     const rh = o.rimH ?? 0.45, rm = o.rimMat || o.slab;
+    this.rimH ??= rh > 0 ? rh : 0.45;   // (CUT-1812: a cut divider stands this high)
     if (rh > 0) {
       // the south rim, open where a door goes through it (o.rimGaps: [{ x, w }], x in the builder's frame)
       const gaps = (o.rimGaps || []).map((g) => [g.x - cx0 - g.w / 2, g.x - cx0 + g.w / 2]).sort((p, q) => p[0] - q[0]);
@@ -150,7 +242,24 @@ export class RoomBuilder {
   }
   // an inside partition from (x0, z0) to (x1, z1) (axis-aligned), h high (LBA2's interiors: low dividers with a
   // wooden cap and rounded ends, or full walls), with doorways [{ at, w }] measured from (x0, z0)
-  partition(x0, z0, x1, z1, { h = 1.15, t = 0.22, body, cap, rail, low, dado = 1.0, doors = [], col = true } = {}) {
+  // (CUT-1812: a divider 0.9–1.4 m high is drawn from the room's CutSet, cut to the rims' height while it hides his feet
+  //  — at most 0.45 m: the Library's 0.75 m rims, as a stub, still hid his shins where he stood against it —; `cut`
+  //  false: drawn as it always was — a cut-away's own stub, a piece the room cuts itself)
+  partition(x0, z0, x1, z1, { h = 1.15, t = 0.22, body, cap, rail, low, dado = 1.0, doors = [], col = true, cut = true, rim = this.rimH ?? 0.45 } = {}) {
+    if (CUT1812 && cut && h > 0.9 && h < 1.4 && rim < h - 0.2) {
+      const o = { t, body, cap, rail, low, dado, doors: [], cut: false };   // (each run drawn on its own: no door inside it)
+      // (each run between two doors its own piece: only the run in the way is cut)
+      const L = Math.hypot(x1 - x0, z1 - z0), ux = (x1 - x0) / L, uz = (z1 - z0) / L, ds = doors.slice().sort((a, b) => a.at - b.at);
+      const runs = []; let a = 0; for (const d of ds) { runs.push([a, d.at - d.w / 2]); a = d.at + d.w / 2; } runs.push([a, L]);
+      this.cutSet ??= new CutSet(this);
+      for (const [s0, s1] of runs) {
+        if (s1 - s0 < 0.05) continue;
+        const p0 = [x0 + ux * s0, z0 + uz * s0], p1 = [x0 + ux * s1, z0 + uz * s1];
+        this.cutSet.add(() => this.partition(...p0, ...p1, { ...o, h, col: false }), () => this.partition(...p0, ...p1, { ...o, h: Math.min(rim, 0.45), rail: null, low: null, col: false }), 'partition');
+        if (col) { const sx = Math.abs(ux) > Math.abs(uz) ? s1 - s0 : t, sz = Math.abs(ux) > Math.abs(uz) ? t : s1 - s0; this.col((p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2, sx / 2, sz / 2, h + 0.1); }
+      }
+      return;
+    }
     const k = this.k, L = Math.hypot(x1 - x0, z1 - z0), alongX = Math.abs(x1 - x0) > Math.abs(z1 - z0);
     const ux = (x1 - x0) / L, uz = (z1 - z0) / L;
     const ds = doors.slice().sort((a, b) => a.at - b.at);

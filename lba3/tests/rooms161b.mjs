@@ -77,8 +77,14 @@ r = await ev(() => { const G = game, R = G.room, at = (id) => { const n = G.stor
 check('office 2: Gilbert and Mira in the office at their marks, on its floor', r.gilbert?.on && r.mira?.on && r.gilbert.d < 1.5 && r.mira.d < 1.5, r);
 check('office 2: the pipe map offered at the hall\'s west wall', JSON.stringify(r.map || {}).includes('pipemap'), r.map);
 check('office 2: the valve hatch (CP16) is there, its way out on free floor', r.hatch?.out === true, r.hatch);
-r = await ev(() => { HC.go(-4.0, 8.1); game.step(0.2); const cut = (game.room.cut161 || []).filter((w) => w.cut).length; HC.go(13.5, 13.6); game.step(0.2); const cut2 = (game.room.cut161 || []).filter((w) => w.cut).length; return { behind: cut, open: cut2, walls: (game.room.cut161 || []).length }; });
-check('office 2: a wall between the camera and Twinsen is cut while he stands behind it, and stands again when he leaves', r.walls > 0 && r.behind > 0 && r.open === 0, r);
+// (CUT-1812: the spot was (-4.0, 8.1), on the very end of the south hall's west wall: from there the line to the camera
+//  passes 0.5 m north of the wall's end at 1 m up — no wall hides him — and only the cut's 0.6 m end margin cut it, if he
+//  stopped within 0.08 m of the spot; the harness stops him up to 0.5 m short (0.42 m: not cut). Now in the long hall's
+//  south-east corner, where that wall stands between the camera and his feet and knees: it alone is cut)
+r = await ev(() => { const R = game.room, c = R.center, Dw = (R.cut161 || []).find((w) => w.side === 'w' && !w.reach && Math.abs(w.at - c.x + 2.57) < 0.05);
+  const g = HC.go(-3.5, 9.4); game.step(0.2); const cut = (R.cut161 || []).filter((w) => w.cut); HC.go(13.5, 13.6); game.step(0.2); const cut2 = (R.cut161 || []).filter((w) => w.cut).length;
+  return { at: g.at, behind: cut.length, theWall: !!Dw && cut.length === 1 && cut[0] === Dw, open: cut2, walls: (R.cut161 || []).length }; });
+check('office 2: a wall between the camera and Twinsen is cut while he stands behind it (the south hall\'s west wall, from the long hall\'s corner), and stands again when he leaves', r.walls > 0 && r.theWall && r.open === 0, r);
 
 // ---------------------------------------------------------------- office 3
 r = await ev(() => { const c = game.regions.centreOf('office'); return { desk: HC.load('office', c.x - 1.6, c.z + 0.4), floor: HC.load('office', c.x + 13.5, c.z + 13.6), spawn: [+game.room.spawn.x.toFixed(2), +game.room.spawn.z.toFixed(2)], c: [c.x, c.z] }; });
