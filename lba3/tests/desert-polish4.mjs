@@ -25,7 +25,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { D4 } from '../src/game/desert1812/crater.js';   // (DESERT-1812 D4b: the second graves are not built on the island as it is)
+import { GRAVES2 } from '../src/game/desert1812/crater.js';   // (DESERT-1812 D4b: the second graves' spot)
 const { check } = checker();
 let { browser, context, page } = await launch();
 const ev = (f, a) => page.evaluate(f, a);
@@ -80,6 +80,7 @@ const HELP = () => {
 // are the square's before D2, so it runs on that island (?desert1812=old, D1's, the same to 1 mm: desert1812d0.mjs).
 // D2's places of these pieces are tests/desert1812d2.mjs's (part 5). KD2=1: run it on D2's island (its numbers fail)
 const NC = '?nocine' + (process.env.KD2 === '1' ? '' : '&desert1812=old');
+const D4 = process.env.KD2 === '1';   // (DESERT-1812 D4b: on the island as it is (KD2=1) the second graves are not built; here, the old island, they are)
 const boot = async (q) => { await open(page, NC + q); await menu(page, 'new'); await ev(CH4); await ev(HELP); };
 const shot = async (name) => { fs.mkdirSync(path.join(CAP, 'run'), { recursive: true }); await page.screenshot({ path: path.join(CAP, 'run', name + '.png'), timeout: 240000 }); };
 
@@ -275,4 +276,13 @@ const camR = (q) => +(q.awning.d / q.open.d).toFixed(2);
 console.log('INFO CAM', JSON.stringify({ new: b.cam, old: h.cam, ratio: { new: camR(b.cam), old: camR(h.cam) } }));
 check('I the café camera measured (Follow, facing the café from under its awning): it keeps 80% or more of its open-square distance (DP1-BREAK noted it coming in close here; in this measurement neither build pulls in, and the awning does not cut the line)', camR(b.cam) >= 0.8, { new: b.cam, old: h.cam });
 await browser.close();
+// ============================================================ D4b: the island as it is, no second graves (DESERT-1812 D4b)
+({ browser, context, page } = await launch());
+await open(page, '?nocine'); await menu(page, 'new'); await ev(CH4);
+const g4 = await ev(([gx, gz]) => { const G = game, R = G.rooms.desert, o = R.group.position;
+  return { read: R.reads.some((q) => q.id === 'graves2'), dp4: !!R.dp4, graves: R.dp4?.graves ?? null,
+    cols: G.physics.colliders.filter((c) => c.enabled !== false && Math.hypot(c.x - o.x - gx, c.z - o.z - gz) < 3.2 && c.type === 'box' && Math.abs((c.hw || 0) - 0.3) < 0.01 && Math.abs((c.hd || 0) - 0.12) < 0.01).length }; }, [GRAVES2.x, GRAVES2.z]);
+check('D4b the island as it is: the second graves (17.2, -13.0) not built: no stones\' colliders, no graves2 read (the original\'s bodies 59/60 are the red trees)', g4.dp4 && !g4.read && g4.graves === null && g4.cols === 0, g4);
+await browser.close();
+
 done();
