@@ -20,13 +20,14 @@
 //     At any other time a ball only hits sand. Four hits, two phases: from the second it comes up twice, a quick feint
 //     first (a smaller ring, 1 point) and then the real one; the tell quicker. Leashed to the monster room's floor, the
 //     alcove, the niche, the flights and the west steps out of its reach; walking out sends it back to its crater.
-//     Reward: the old offering jar on the alcove's ledge (the spell's, LBA2 kept there): a clover leaf and 15 kashes.
+//     Reward: the old offering jar on the alcove's ledge (the alcove ROOMS-161m calls the spell's): a clover leaf and 15 kashes.
 //     The Hacienda's owner, once: his bottles stopped rattling.
 // Lost: the game's Game Over → Retry (each cave's entry autosave at its door), the boss back in its lair. Nothing of a
 // fight is saved; only l165_b_spider / l165_b_horn (beaten), l165_g1 / l165_g2 (the satchel, Hedda's line) and l165_h1 /
 // l165_h2 (the jar, the owner's line). `?life165g=old`, `?life165=old` or `?rooms161=old`: none of this (life165g.js).
-// Cost: the lairs and rewards are a few pieces of the caves' own kit (webs, husks, bones, sand), made on the room's first
-// visit; the bosses and their young exist only while their room is the scene in its window.
+// Cost: the lairs are the caves' own pieces (webs, bones, a skull, sand: rooms161m.js), merged with the room's meshes;
+// the rewards a mesh or two each, made on the room's first visit; the bosses and their young exist only while their
+// room is the scene in its window.
 import * as THREE from 'three';
 import { ChapterBase } from './base.js';
 import { L165G_ON } from '../life165g.js';
@@ -34,7 +35,7 @@ import { Mite, Crawler, createEnemy } from '../enemies.js';
 import { koGone } from '../death.js';
 import { dampAngle } from '../../engine/math.js';
 import { CAVE161M, caveWebMat } from '../rooms161m.js';
-import { MAT, rbox, cyl, sphere } from '../props.js';
+import { Kit, MAT, rbox, cyl, sphere } from '../props.js';
 import '../text/life165g.js';
 
 export { L165G_ON };
@@ -50,7 +51,7 @@ const W6 = {
   lair: { x: 5.0, z: 11.5, y: 2.0 }, drop: { x: 5.0, z: 14.4 }, young: [[3.2, 14.0], [7.2, 13.8]],
   bag: { x: 9.4, z: 0.85 }, stand: { x: 9.4, z: 1.75 },
 };
-const B6 = { hits: 6, scale: 2.3, see: 9.5, tell: [1.0, 0.85, 0.85], lock: 0.35, reel: 1.5, keep: [3.6, 6.6], line: 0.55, fan: 0.55, webT: 1.6, webK: 0.45, young: 2, hint: 30 };
+const B6 = { hits: 6, scale: 2.3, see: 11, tell: [1.0, 0.85, 0.85], lock: 0.35, reel: 1.5, keep: [3.6, 6.6], line: 0.55, fan: 0.55, webT: 1.6, webK: 0.45, young: 2, hint: 30 };
 // ================================================================ B7's numbers and places (S184's plan metres)
 // the monster room's floor (y 1.3); the mound's own ground (the alcove, the niche, the flights and the west steps out of
 // it); its crater in the low cavern (y 0); where it comes up in the room
@@ -59,7 +60,7 @@ const W7 = {
   lair: { x: 13.2, z: 23.6 }, rise: { x: 18.0, z: 14.2 },
   jar: { x: 12.4, z: 0.8 }, stand: { x: 11.8, z: 1.6 },
 };
-const B7 = { hits: 4, tell: [1.0, 0.85], feint: 0.6, R: 1.7, feintR: 1.2, out: [1.6, 1.4], speed: [2.8, 3.3], close: 0.8, hunt: 4.0, hint: 30 };
+const B7 = { hits: 4, tell: [1.0, 0.85], feint: 0.6, R: 1.7, feintR: 1.2, out: [2.2, 1.9], speed: [2.8, 3.3], close: 0.8, hunt: 4.0, hint: 30 };
 
 // ---------------------------------------------------------------- the old weaver: the game's Mite, grown old (B6)
 class Weaver extends Mite {
@@ -90,6 +91,8 @@ class Weaver extends Mite {
   // a ball: only while it reels its strand in, and once a reel; any other time its forelegs knock it away
   ballHit(ball, p) { return this.struck(p, ball?.damage ?? 1); }
   melee() { return this.struck(this.game.hero.pos, 1); }
+  // (anything else that strikes it — the lightning, a tool — keeps the same rule)
+  damage(n, from) { this.struck(from); }
   struck(from) {
     if (!this.alive) return 'immune';
     if (this.state === 'nest' || this.state === 'hop') { this.mod.fended(this, 'nest'); return 'blocked'; }
@@ -488,7 +491,7 @@ export class Life165G extends ChapterBase {
     if (E instanceof SandHorn && E.hits === 2 && !this._told.twice) { this._told.twice = true; this.game.camRig.shake(0.3); this.chain([['hero', 'l165g_tw_twice']]); }
   }
   fended(E, why) {
-    if (this._told.legs) return; this._told.legs = true;
+    if (this._told[why]) return; this._told[why] = true;
     this.game.hud.toast(why === 'nest' ? 'l165g_toast_nest' : 'l165g_toast_legs', null, 4500);
   }
   sand(E, p) {
@@ -605,42 +608,32 @@ export class Life165G extends ChapterBase {
     const R = this.game.regions?.built?.(rid);
     if (!R?.group || this._props[rid]?._g === R.group) return;
     const G = R.group, gp = G.position, c = R.center || this.c, P = (this._props[rid] = { _g: G });
-    const o = new THREE.Group(); o.name = 'l165g_' + rid; G.add(o);
-    // (pieces placed in plan metres: the room's frame is its centre)
     const C = rid === 'spidercave' ? S51 : S184;
-    const at = (m, px, y, pz, ry = 0) => { m.position.set(c.x + px - C.OX - gp.x, y, c.z + pz - C.OZ - gp.z); m.rotation.y = ry; m.castShadow = true; m.receiveShadow = true; o.add(m); return m; };
-    const web = webMat(), bone = MAT.paint('#cdbfa2', 0.85);
+    // (the lairs are the rooms' own pieces: rooms161m.js. Here only the rewards, each one merged mesh of its own, to hide
+    //  it once taken; one roughness for their paint, so they share one vertex-coloured mesh; no shadows, a call fewer each)
+    const kit = (name) => { const o = new THREE.Group(); o.name = name; G.add(o); const k = new Kit(o), f0 = k.flush.bind(k);
+      k.flush = () => { f0(); o.traverse((m) => { if (m.isMesh) m.castShadow = false; }); }; return { o, k }; };
+    const lx = (px) => c.x + px - C.OX - gp.x, lz = (pz) => c.z + pz - C.OZ - gp.z;
     if (rid === 'spidercave') {
-      // the lair: a funnel of web on the shelf, its mouth to the gallery; bones and husks round it, a skein down the face
-      const L = W6.lair;
-      for (const [dx, dz, ry, s, rx, y] of [[-1.2, 0.2, 0.9, 2.2, -0.2, 0.9], [1.3, 0.2, -0.9, 2.2, -0.2, 0.9], [0, -0.7, 0, 2.6, 0.1, 1.1], [-0.4, 0.4, 0.3, 1.6, -1.2, 0.35], [0.5, 0.4, -0.3, 1.6, -1.25, 0.35], [0, 1.05, 0, 1.6, 0.25, -0.15]])
-        { const m = at(new THREE.Mesh(new THREE.PlaneGeometry(s, s), web), L.x + dx, L.y + y, L.z + dz, ry); m.rotation.x = rx; m.castShadow = false; }
-      at(new THREE.Mesh(new THREE.CircleGeometry(1.5, 12).rotateX(-PI / 2), web), L.x, L.y + 0.03, L.z).castShadow = false;
-      for (const [dx, dz, ry] of [[-1.8, 0.1, 0.4], [1.9, -0.2, 2.1], [-0.9, -0.6, 1.2]]) { const b = at(new THREE.Mesh(cyl(0.028, 0.024, 0.42, 6), bone), L.x + dx, L.y + 0.05, L.z + dz, ry); b.rotation.z = PI / 2; }
-      at(new THREE.Mesh(sphere(0.12, 10, 8), bone), L.x + 1.4, L.y + 0.1, L.z + 0.3).scale.set(0.95, 0.85, 1.15);
       // the satchel on the alcove's ledge: webbed into a lump until the weaver is beaten
-      const sh = S51.alcove.shelf, bag = new THREE.Group();
-      const canvas = MAT.paint('#3f7e8a', 0.85), strap = MAT.paint('#2a2520', 0.8);
-      bag.add(Object.assign(new THREE.Mesh(rbox(0.42, 0.28, 0.16, 0.05), canvas), { position: new THREE.Vector3(0, 0.14, 0) }));
-      bag.add(Object.assign(new THREE.Mesh(rbox(0.44, 0.1, 0.18, 0.03), canvas), { position: new THREE.Vector3(0, 0.27, 0.01) }));
-      const st = new THREE.Mesh(new THREE.TorusGeometry(0.2, 0.014, 4, 12, PI), strap); st.position.set(0, 0.28, 0); bag.add(st);
-      at(bag, W6.bag.x, sh.y, W6.bag.z + 0.05, 0.25);
-      const lump = at(new THREE.Mesh(sphere(0.36, 9, 7), web), W6.bag.x, sh.y + 0.18, W6.bag.z + 0.05); lump.scale.set(1.1, 0.8, 0.7); lump.castShadow = false;
-      P.bag = bag; P.lump = lump;
+      const sh = S51.alcove.shelf, b = kit('l165g_bag'), x = lx(W6.bag.x), z = lz(W6.bag.z + 0.05);
+      const canvas = MAT.paint('#3f7e8a', 0.85), strap = MAT.paint('#2a2520', 0.85);
+      b.k.at(x, sh.y, z, 0.25, () => {
+        b.k.add(rbox(0.42, 0.28, 0.16, 0.05), canvas, 0, 0.14, 0);
+        b.k.add(rbox(0.44, 0.1, 0.18, 0.03), canvas, 0, 0.27, 0.01);
+        b.k.add(new THREE.TorusGeometry(0.2, 0.014, 4, 12, PI), strap, 0, 0.28, 0);
+      });
+      b.k.flush(); P.bag = b.o;
+      const l = kit('l165g_lump'); l.k.add(sphere(0.36, 9, 7), webMat(), x, sh.y + 0.18, z, 0, { sx: 1.1, sy: 0.8, sz: 0.7 }); l.k.flush(); P.lump = l.o;
     } else {
-      // the lair: a sand crater in the low cavern, a rim of drifts, bones in it and a shed horn
-      const L = W7.lair, sand = MAT.paint('#c9ad84', 1);
-      for (let i = 0; i < 7; i++) { const a = i / 7 * PI * 2, r = 1.25; const m = at(new THREE.Mesh(new THREE.SphereGeometry(1, 10, 4, 0, PI * 2, 0, PI / 2), sand), L.x + Math.cos(a) * r, 0, L.z + Math.sin(a) * r, a); m.scale.set(0.55, 0.22, 0.4); }
-      at(new THREE.Mesh(new THREE.CircleGeometry(1.15, 14).rotateX(-PI / 2), MAT.paint('#8f7658', 1)), L.x, 0.015, L.z).castShadow = false;
-      for (const [dx, dz, ry] of [[-0.5, 0.3, 0.5], [0.4, -0.4, 1.9], [0.2, 0.6, 2.8]]) { const b = at(new THREE.Mesh(cyl(0.03, 0.026, 0.46, 6), bone), L.x + dx, 0.05, L.z + dz, ry); b.rotation.z = PI / 2; }
-      const shed = at(new THREE.Mesh(cyl(0.001, 0.09, 0.62, 6), MAT.paint('#e4d6bc', 0.7)), L.x + 1.9, 0.1, L.z - 0.9, 0.6); shed.rotation.z = 1.45;
       // the offering jar on the alcove's ledge
-      const sh = S184.alcove.shelf, jar = new THREE.Group(), clay = MAT.paint('#a0583a', 0.85);
-      jar.add(Object.assign(new THREE.Mesh(sphere(0.17, 10, 8), clay), { position: new THREE.Vector3(0, 0.16, 0) }));
-      jar.add(Object.assign(new THREE.Mesh(cyl(0.08, 0.1, 0.12, 10), clay), { position: new THREE.Vector3(0, 0.33, 0) }));
-      jar.add(Object.assign(new THREE.Mesh(cyl(0.09, 0.09, 0.03, 10), MAT.paint('#6b4a2e', 0.9)), { position: new THREE.Vector3(0, 0.4, 0) }));
-      at(jar, W7.jar.x, sh.y, W7.jar.z);
-      P.jar = jar;
+      const sh = S184.alcove.shelf, j = kit('l165g_jar'), clay = MAT.paint('#a0583a', 0.85);
+      j.k.at(lx(W7.jar.x), sh.y, lz(W7.jar.z), 0, () => {
+        j.k.add(sphere(0.17, 10, 8), clay, 0, 0.16, 0);
+        j.k.add(cyl(0.08, 0.1, 0.12, 10), clay, 0, 0.33, 0);
+        j.k.add(cyl(0.09, 0.09, 0.03, 10), MAT.paint('#6b4a2e', 0.85), 0, 0.4, 0);
+      });
+      j.k.flush(); P.jar = j.o;
     }
     this.showProps();
   }

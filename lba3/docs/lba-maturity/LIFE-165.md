@@ -1,4 +1,4 @@
-# LIFE-165: life in the enlarged rooms (a plan; phase A built, and from phase B the Water Office's quest and B3, the Hacienda's quest and B1, and B5 in Bersimon's tent)
+# LIFE-165: life in the enlarged rooms (a plan; phase A built, and from phase B the Water Office's quest and B3, the Hacienda's quest and B1, B5 in Bersimon's tent, and B6/B7 in the two caves)
 
 The owner (17.12): the rooms rebuilt at LBA2/LBA1 size (ORDER-161, branch `origin/local/order-161`, docs ROOMS-161 to
 ROOMS-161e) must not feel empty. His choice: **people + one thing to do**. In every enlarged room, 2–3 people whose lines
@@ -730,6 +730,8 @@ numbers), M (a class plus a scripted phase), L (a new body or behaviour).
 | B3 | the meter drone | `office` mains room, ch. 4–7 | `Drone` (DRONE_TUNE, aim line, `clearShot`) | S |
 | B4 | the examiner | `schoolpractice`, ch. 5 on | `Sentry` (shield, bash), wall bounces of the ball | M |
 | B5 | the loose cloud | `wtent` hall, ch. 5 on | `Drone` flight, `createSlamMarks` ring (Guardian's dive), new cloud body from particles | L |
+| B6 | the old weaver | `spidercave` (S51, Citadel), ch. 2 on | `Mite` rig ×2.3 (eight legs), floor aim lines, `Mite` young | M |
+| B7 | the sand-horn | `monsterroom` (S184, Desert Island), ch. 4 on | `Crawler` (slam ring), its own head rig, a sand mound | M |
 
 Not used:
 - `sewervault`: it is 6.9 m wide, and Arthur's.
@@ -850,6 +852,68 @@ Not used:
   Bersimon refills magic and gives one flask, his "rain jar" (found by the study hall's look).
 - **Lost.** Retry at the passage door (the entry autosave); the storm back over the rain-maker until the crank is turned
   again. `?life165=old`: none.
+
+### B6: the old weaver (`spidercave`) and B7: the sand-horn (`monsterroom`)
+The owner (18.12): one mini-boss in each of ROOMS-161m's two caves, each with a readable lair, and the caves' stone
+calmed: the monster room was "a cacophony" of textures.
+- **B6, chapter 2 on.** The cave's mouth is open from chapter 1. Chapter 1 stays empty: `tests/rooms161m.mjs` walks it.
+  - **Lair.** A web funnel on the rock shelf between the gallery and the end chamber, out of his reach, with bones and a skull.
+  - **Wake.** It drops off the shelf when he comes up the gallery.
+  - **Tell.** It rears, and a pale line runs over the floor from it to him. The line follows him, then holds for 0.35 s.
+    It spits a strand along the line.
+  - **Hit.** 1 life point, and web on his boots slows him for 1.6 s.
+  - **Weak point.** After each spit it crouches and reels the strand in, and the sac on its back glows.
+    - One ball or one blow counts in each reel.
+    - At any other time its forelegs knock the ball away. A toast says so once.
+  - **Phases.** Six hits.
+    - From the second hit, two young mites come out of the old husks, and the tell is quicker.
+    - From the fourth hit, three lines in a fan.
+  - **Reward.** A Project surveyor's satchel, webbed to the end chamber's ledge until the weaver is beaten. It holds a
+    clover leaf and 15 kashes.
+  - **Hedda's line, once.** "The survey boy came out of there white as milk."
+- **B7, chapter 4 on.** A burrowing cousin of the statue's beast. Different from B1–B6: you cannot hit it most of the time.
+  - **Lair.** A sand crater in the low cavern: a rim of drifts, bones, a shed horn tip.
+  - **Hunt.** It dives when he climbs into the monster room. A mound of sand hunts him there.
+  - **Tell.** The mound stops and a sand ring spreads (1.0 s).
+  - **Hit.** It bursts up out of the ring: 2 life points.
+  - **Weak point.** Its head then stands out of the hole, dazed: one ball or blow counts.
+    - The opening lasts 2.2 s, and 1.9 s in phase 2.
+    - At any other time the ball only hits sand.
+  - **Phases.** Four hits. From the second it comes up twice: first a quick feint (a smaller ring, 1 point), then the real rise.
+  - **Reward.** The old offering jar on the alcove's ledge: a clover leaf and 15 kashes.
+  - **The Hacienda's owner, once.** "My bottles stopped rattling."
+- **Both.**
+  - **Leash.** Each boss is leashed to its arena floor; the doors, flights and alcoves stay out of reach.
+  - **Walking out.** The boss goes back to its lair. Its hits are kept for the rest of the visit only.
+  - **Lost.** Game Over → Retry, at the cave's door (the entry autosave), with the boss in its lair.
+  - **Never saved.** No fight state is saved, only `l165_b_spider` and `l165_b_horn`. Its `killed` entries are dropped.
+
+### Built (phase B, 18.12): B6, B7 and the caves' stone
+- **Where.** `src/game/story/life165g.js` holds the bosses, rewards and lines (`text/life165g.js`, Hebrew in
+  `text/he/life165g.js`). `index.js` only makes it, and it chains onto phase A's hooks as `life165f.js` does.
+  `rooms161m.js` holds the stone and the two lairs. The lairs are the rooms' own pieces (webs, bones, a skull, sand
+  drifts) in the rooms' own merged meshes, so they cost no draw call.
+- **Switch.** ONE switch for both bosses, the lairs and the stone, on by default: `src/game/life165g.js`.
+  - `?life165g=old` (or `?life165=old`) gives the caves as before: the old stone, no lair, no boss, no reward, no line.
+  - Saves made inside either cave load on its floor, and its door lets him out (tested).
+- **Flags.**
+  - Spider: `l165_b_spider`, `l165_g1` (satchel), `l165_g2` (Hedda's line).
+  - Sand-horn: `l165_b_horn`, `l165_h1` (jar), `l165_h2` (the owner's line).
+  - Nothing on the main path reads them.
+  - The bosses' and young's `killed` entries are dropped. A boss killed but not flagged is set beaten on the next entry.
+  - The web's slow (`hero.speedK`, never 0) is cleared when he leaves, when the boss wins or dies, and when the boss is
+    removed. It is never saved.
+- **Stone.** Each cave has one stone family: its own rock and floor (`r161m_calmrock_*`, `r161m_calmfloor_*`).
+  - Our own canvas textures: soft bands of one hue, a few hairline cracks and grit. No outlined slabs, no dark blotches.
+  - Spider cave: grey-brown. Monster room: warm sand-grey.
+  - Still two stone materials per cave, the ones `bakeCave` tints, so the cave light works as before. The monster
+    room's statue now uses its rock (it had a third stone of its own). The way-in drifts use the floor's texture under
+    a sand tint.
+  - The shared `caveRock`/`caveFloor` used elsewhere are untouched.
+- **Cost.** Draw calls (SwiftShader, 1280×720, chapter 1, `renderer.info` after 60 renders; probe at fixed spots). See the table below.
+- **Test.** `SERVE=1 node tests/life165g.mjs`. Automated runtime only (SwiftShader).
+- **Not checked.** Real hardware or GPU time, a person playing it, the new lines spoken (no voices recorded), and the
+  look against the owner's eye.
 
 ---
 

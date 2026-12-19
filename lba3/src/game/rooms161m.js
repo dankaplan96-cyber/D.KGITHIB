@@ -79,8 +79,8 @@ function calmStone(key, { rock, rockCol, floor, floorCol }) {
     for (let i = 0; i < 2200; i++) { x.fillStyle = r() < 0.5 ? shade(floor, 1.4, 0.12) : shade(floor, 0.5, 0.14); const s = 1 + r() * 1.6; x.fillRect(r() * W, r() * H, s, s); }
   }));
   return {
-    rock: M('r161m_calmrock_' + key, () => { const m = new THREE.MeshStandardMaterial({ roughness: 0.93, metalness: 0, map: rockTex(), color: rockCol, vertexColors: true, flatShading: true }); m.userData.tile = 2.2; return m; }),
-    floor: M('r161m_calmfloor_' + key, () => { const m = new THREE.MeshStandardMaterial({ map: floorTex(), color: floorCol, vertexColors: true, flatShading: true, roughness: 0.93 }); m.userData.tile = 4.5; m.userData.rockSet = true; return m; }),
+    rock: M('r161m_calmrock_' + key, () => { const m = new THREE.MeshStandardMaterial({ roughness: 0.93, metalness: 0, map: rockTex(), color: rockCol, vertexColors: true, flatShading: true }); m.name = 'r161m_calmrock_' + key; m.userData.tile = 2.2; return m; }),
+    floor: M('r161m_calmfloor_' + key, () => { const m = new THREE.MeshStandardMaterial({ map: floorTex(), color: floorCol, vertexColors: true, flatShading: true, roughness: 0.93 }); m.name = 'r161m_calmfloor_' + key; m.userData.tile = 4.5; m.userData.rockSet = true; return m; }),
   };
 }
 // the two caves' stones: the spider cave a cool grey limestone, the monster room a warm sandstone
@@ -493,6 +493,14 @@ export function buildSpiderCave161(scene, physics) {
   for (const [x, y, z, ry, s, rx] of [[2.6, 3.2, 3.2, Math.PI / 4, 2.6, 0.15], [4.6, 3.8, 2.75, 0, 2.2, 0.05], [15.0, 3.4, 3.4, -Math.PI / 4, 2.4, 0.2], [13.0, 4.2, 2.8, 0, 2.0, 0],
     [7.0, 2.4, 2.7, 0.3, 1.4, 0], [11.8, 2.6, 2.7, -0.3, 1.4, 0], [2.0, 2.6, 8.0, Math.PI / 2, 1.8, -0.1], [9.4, 4.0, 0.6, 0, 2.0, 0.05]]) web(k, x, y, z, ry, s, rx);
   bones(k, 6.2, 0, 4.0, 31, 6, true); bones(k, 13.0, 0, 7.4, 37, 4, false);
+  // (LIFE-165 B6; ?life165g=old none) the old weaver's lair on the mass's top, out of his reach: a funnel of web, its
+  // mouth to the gallery, a sheet over it, bones and a skull round it. This room's own pieces, merged with it (story/life165g.js)
+  if (L165G_ON) { const x = 5.0, y = 2.0, z = 11.5;
+    for (const [dx, dz, ry, s, rx, dy] of [[-1.2, 0.2, 0.9, 2.2, -0.2, 0.9], [1.3, 0.2, -0.9, 2.2, -0.2, 0.9], [0, -0.7, 0, 2.6, 0.1, 1.1], [-0.4, 0.4, 0.3, 1.6, -1.2, 0.35], [0.5, 0.4, -0.3, 1.6, -1.25, 0.35], [0, 1.05, 0, 1.6, 0.25, -0.15]])
+      web(k, x + dx, y + dy, z + dz, ry, s, rx);
+    k.add(new THREE.CircleGeometry(1.5, 12).rotateX(-Math.PI / 2), webM(), x, y + 0.03, z);
+    for (const [dx, dz, ry] of [[-1.8, 0.1, 0.4], [1.9, -0.2, 2.1], [-0.9, -0.6, 1.2]]) bone(k, x + dx, y, z + dz, ry);
+    skull(k, x + 1.4, y, z + 0.3, 2.2); }
   for (const [x, z, sd] of [[2.3, 9.6, 41], [5.6, 3.1, 43], [15.4, 8.8, 47], [12.6, 3.2, 49]]) mushrooms(k, x, 0, z, sd, 6);
   // ---- the alcove: a low ledge of rock across its back (the reward's place), its floor clear
   { const A = C.alcove.shelf;
@@ -798,9 +806,16 @@ export function buildMonsterRoom161(scene, physics) {
   for (const [x, z, sd] of [[12.0, 20.0, 71], [28.4, 24.0, 73], [10.2, 28.6, 77]]) { bone(k, x, 0, z, sd, 0.34); bone(k, x + 0.25, 0, z + 0.3, sd * 2, 0.26); }
   // ---- the way in: sand blown down it in drifts along the walls, a coil of rope on an iron ring
   // (the drifts: the floor's own worn stone texture under a sand tint, one family with it; ?life165g=old the old sand)
-  const sandM = L165G_ON ? M('r161m_calmsand', () => { const m = new THREE.MeshStandardMaterial({ map: look.floor.map, color: '#e9d6b0', roughness: 1, flatShading: true }); m.userData.tile = 3; return m; }) : M('r161m_sand', () => { const m = new THREE.MeshStandardMaterial({ map: floorTex('#c2a67c', 'rgba(110,84,52,0.22)', 'r161msand'), color: '#bfae92', roughness: 1, flatShading: true }); m.userData.tile = 3; return m; });
+  const sandM = L165G_ON ? M('r161m_calmsand', () => { const m = new THREE.MeshStandardMaterial({ map: look.floor.map, color: '#e9d6b0', roughness: 1, flatShading: true }); m.name = 'r161m_calmsand'; m.userData.tile = 3; return m; }) : M('r161m_sand', () => { const m = new THREE.MeshStandardMaterial({ map: floorTex('#c2a67c', 'rgba(110,84,52,0.22)', 'r161msand'), color: '#bfae92', roughness: 1, flatShading: true }); m.userData.tile = 3; return m; });
   for (const [x, z, sx, sz, h] of [[23.2, 35.0, 0.8, 2.2, 0.22], [26.8, 34.2, 0.7, 2.6, 0.2], [23.4, 31.6, 0.7, 1.6, 0.14], [25.0, 36.0, 1.6, 0.6, 0.12], [27.0, 30.9, 0.9, 1.2, 0.12]])
     k.add(new THREE.SphereGeometry(1, 14, 5, 0, Math.PI * 2, 0, Math.PI / 2), sandM, x, -0.03, z, hash2(x, z, 1) * 2, { sx, sy: h * 0.8, sz });
+  // (LIFE-165 B7; ?life165g=old none) the sand-horn's crater in the low cavern: a rim of drifts round a dark hollow,
+  // bones in it, a shed horn tip by it. This room's own pieces, merged with it (story/life165g.js)
+  if (L165G_ON) { const x = 13.2, z = 23.6;
+    for (let i = 0; i < 7; i++) { const a = i / 7 * Math.PI * 2; k.add(new THREE.SphereGeometry(1, 14, 5, 0, Math.PI * 2, 0, Math.PI / 2), sandM, x + Math.cos(a) * 1.25, -0.03, z + Math.sin(a) * 1.25, a, { sx: 0.55, sy: 0.22, sz: 0.4 }); }
+    k.add(new THREE.CircleGeometry(1.15, 14).rotateX(-Math.PI / 2), MAT.paint('#8f7658', 0.85), x, 0.015, z);
+    for (const [dx, dz, ry] of [[-0.5, 0.3, 0.5], [0.4, -0.4, 1.9], [0.2, 0.6, 2.8]]) bone(k, x + dx, 0, z + dz, ry, 0.4);
+    k.add(cyl(0.001, 0.09, 0.62, 6), MAT.paint('#e4d6bc', 0.85), x + 1.9, 0.1, z - 0.9, 0.6, { rz: 1.45 }); }
   { const p = S.wallPin(wS, 34.4, 1.2); k.add(torus(0.07, 0.014, 5, 10), MAT.iron(), p[0] + 0.05, p[1], p[2], Math.PI / 2);
     for (let i = 0; i < 4; i++) k.add(torus(0.22 - i * 0.015, 0.025, 5, 16), MAT.paint('#a8875a', 0.95), p[0] + 0.45, 0.03 + i * 0.045, p[2] + 0.2, 0, { rx: Math.PI / 2 });
     k.add(cyl(0.022, 0.022, 1.2, 5), MAT.paint('#a8875a', 0.95), p[0] + 0.25, 0.62, p[2] + 0.1, 0, { rz: 0.35 }); }
