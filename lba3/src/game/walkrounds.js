@@ -25,7 +25,9 @@ import { stopCut203 } from './clutter203.js';   // (CLUTTER-203's second pass: t
 import { DENSE512 } from './dense512.js';
 import { HEAD613B } from './head613.js';
 import { CITPOLISH4 } from './citpolish4.js';   // (CITADEL-POLISH-4: the warm stops turned round their posts, off the doorways)   // (HEAD-613 part 2: the shop's and the quay house's heat posts moved out, town.js HEAT613B)
-import { SIGNREAD612, UME612 } from './sweep612.js';   // (SUITE-SWEEP-612: Marda reads the lane's board where DENSE-512 put it)
+import { SIGNREAD612, UME612 } from './sweep612.js';
+import { OASIS_D1, OASIS, POOL_BANK } from './desert1812/oasis.js';
+import { KESH_D2, COOL, FOUNTAIN, LUMI } from './desert1812/kesh.js';   // (DESERT-1812 D2: the cool room's, the loom's and the plaza's stops follow them)   // (DESERT-1812 D1: the oasis stops at the moved pool)   // (SUITE-SWEEP-612: Marda reads the lane's board where DENSE-512 put it)
 
 const A = (x0, z0, x1, z1) => Math.atan2(x1 - x0, z1 - z0);
 // Zeelich's benches (zeelich.js: stone ends, a plank seat at 0.5 m, a tiled back): the seat's top, the back's front face
@@ -322,27 +324,36 @@ export function desertRoster(game) {
   if (!R) return null;
   const ox = R.group?.position.x ?? 3400;
   const look = (id, x, z, tx, tz, dur, o = {}) => D(id, ox + x, z, { a: A(ox + x, z, ox + tx, tz), dur, ...o });
+  // (DESERT-1812 D1: the three oasis stops on the moved pool's banks, desert1812/oasis.js POOL_BANK: Safi at the jars on
+  //  its south-east bank, Tamu at its south end, Bashir on its west bank, each looking at the water)
+  const B = POOL_BANK, J = B.jars;
+  const oasisAt = (id, x, z, tx, tz, nx, nz, ntx, ntz, dur, o) => (OASIS_D1 ? look(id, nx, nz, ntx, ntz, dur, o) : look(id, x, z, tx, tz, dur, o));
+  // (DESERT-1812 D2: a stop by the cool room moves with it (from its old place (−70, −6)); one at the loom stands on the
+  //  lane before Lumi's house (kesh.js LUMI), one on the old plaza by the fountain; ?desert1812=old: each as it was)
+  const cx = COOL.x + 70, cz = COOL.z + 6;
+  const cool = (id, x, z, tx, tz, dur, o) => look(id, x + cx, z + cz, tx + cx, tz + cz, dur, o);
+  const d2 = (id, x, z, tx, tz, nx, nz, ntx, ntz, dur, o) => (KESH_D2 ? look(id, nx, nz, ntx, ntz, dur, o) : look(id, x, z, tx, tz, dur, o));
   return [
     // a girl who carries the village's water: from the oasis to the jars in the cool room, with a rest in the loom's shade
     { id: 'safi', char: 'lulu', tint: '#ffe8c8', speed: 1.2, start: 1, color: '#f0a0c0', stops: [
       // (NO-AIR 3: kneeling at the water jars on the shore — storylife.js KESH_LIFE.jars: the pond lies below her reach — and on
       //  the jars of the shelf by the cool room's door, keshlife.js, a step east of the doorway she used to stand before)
-      look('safi_oasis', -43.4, -6.6, -43.0, -7.0, [5, 8], { act: 'tend', carry: 'basket' }),
-      look('safi_door', -68.7, -2.4, -68.7, -3.4, [5, 7], { act: 'draw', carry: null, hold: null }),   // (GAR-613: a hand on a jar, no bucket at a shelf)
-      look('safi_sail', -62.2, -4.2, -58, -1, [7, 11], { act: 'rest' }),
+      oasisAt('safi_oasis', -43.4, -6.6, -43.0, -7.0, B.safi[0], B.safi[1], J[0], J[1], [5, 8], { act: 'tend', carry: 'basket' }),
+      cool('safi_door', -68.7, -2.4, -68.7, -3.4, [5, 7], { act: 'draw', carry: null, hold: null }),   // (GAR-613: a hand on a jar, no bucket at a shelf)
+      d2('safi_sail', -62.2, -4.2, -58, -1, LUMI.x + 2.6, LUMI.z + 1.2, LUMI.x, LUMI.z, [7, 11], { act: 'rest' }),
     ] },
     // a boy who runs between the ferry board and the cool room
     { id: 'tamu', char: 'tim', tint: '#fff0d8', speed: 1.7, start: 0, color: '#ffd080', stops: [
       look('tamu_board', -18.8, 12.6, -21.6, 15.2, [3, 5]),
-      look('tamu_oasis', -36.5, -6.4, -38, -10, [3, 5]),
-      look('tamu_cool', -67.6, -0.6, -69.7, -2.8, [3, 5]),
-      look('tamu_mid', -50.5, 4.0, -54, 0, [2, 4]),
+      oasisAt('tamu_oasis', -36.5, -6.4, -38, -10, B.tamu[0], B.tamu[1], OASIS.x, OASIS.z, [3, 5]),
+      cool('tamu_cool', -67.6, -0.6, -69.7, -2.8, [3, 5]),
+      d2('tamu_mid', -50.5, 4.0, -54, 0, FOUNTAIN.x + 1.5, FOUNTAIN.z + 3.0, FOUNTAIN.x, FOUNTAIN.z, [2, 4]),
     ] },
     // an old man who watches Lumi work, the water and the porch's shade
     { id: 'bashir', char: 'archivist_b', tint: '#f4e8c8', speed: 0.8, start: 0, color: '#d8c890', stops: [
-      look('bas_loom', -62.6, -2.0, -58.2, -0.4, [20, 30], { act: 'rest' }),
-      look('bas_oasis', -48.6, -10.6, -42, -12, [8, 12]),   // (BALDINO-HOUSE: 2.4 m north, off Baldino's house, west of the track north)
-      look('bas_porch', -72.2, -0.8, -70.5, -2.8, [12, 18]),
+      d2('bas_loom', -62.6, -2.0, -58.2, -0.4, LUMI.x + 1.4, LUMI.z + 2.2, LUMI.x + 0.85, LUMI.z, [20, 30], { act: 'rest' }),
+      oasisAt('bas_oasis', -48.6, -10.6, -42, -12, B.bashir[0], B.bashir[1], OASIS.x, OASIS.z, [8, 12]),   // (BALDINO-HOUSE: 2.4 m north, off Baldino's house, west of the track north)
+      cool('bas_porch', -72.2, -0.8, -70.5, -2.8, [12, 18]),
       look('bas_home', -42.2, -38.0, -39.4, -38.6, [14, 20]),   // (PURPOSES: his own door, the old house S40: desertold.js)
     ] },
   ];

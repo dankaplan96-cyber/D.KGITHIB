@@ -15,8 +15,21 @@ import * as THREE from 'three';
 import { pm } from './kit.js';
 import { ZFIGHT1812 } from './zfight1812.js';   // (ZFIGHT-1812: a piece's twin faces drawn once; ?zfight1812=old)
 
-const ROUGH = { wood: 0.85, stone: 0.78, metal: 0.5, cloth: 0.95 };
-export const kitMaterial = (kind) => pm('#ffffff', ROUGH[kind] ?? 0.85, { vertexColors: true, ...(kind === 'metal' ? { metalness: 0.35 } : {}) });
+const ROUGH = { wood: 0.85, stone: 0.78, metal: 0.5, cloth: 0.95, glass: 0.3 };
+// DESERT-1812 kit (docs/lba-maturity/DESERT-1812-KIT.md): a fifth slot, `glass`, a lamp's glass (assets/poly/desert1812kit.json:
+// the village lanterns, the street lamps, the lighthouses' lanterns, the torch chimneys). Its material glows warm and is
+// named userData.lamp315, so lightlamps.js puts it out by day and lights it by the hour as the street lamps (no new
+// lights). No kit before it has a glass slot: the four materials as before.
+// (DESERT-1812 kit follow-up: ONE material for every kit's glass, made once and kept here, not through pm()'s shared
+//  cache, where another caller asking for the same numbers would get a material lightlamps.js dims by day)
+let glassKit = null;
+const GLASS_KIT = () => {
+  if (glassKit) return glassKit;
+  glassKit = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: ROUGH.glass, vertexColors: true, emissive: '#ffd890', emissiveIntensity: 0.9 });
+  glassKit.name = 'kitGlass'; glassKit.userData.lamp315 = true;
+  return glassKit;
+};
+export const kitMaterial = (kind) => (kind === 'glass' ? GLASS_KIT() : pm('#ffffff', ROUGH[kind] ?? 0.85, { vertexColors: true, ...(kind === 'metal' ? { metalness: 0.35 } : {}) }));
 
 const unb64 = (s, T) => { const b = Uint8Array.from(atob(s), (c) => c.charCodeAt(0)); return new T(b.buffer, b.byteOffset, b.byteLength / T.BYTES_PER_ELEMENT); };
 const _c = new THREE.Color();

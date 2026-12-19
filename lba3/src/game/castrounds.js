@@ -27,6 +27,11 @@
 // dome's mirror chain, Oku on the mill top, Ilka and Dallan while the bore's fight is on; Baldino in his workshop (the hop-pack's peg leaves no free
 // spot) and at the shaft.
 import { CASTSTOPS612B } from './sweep612.js';
+import { OASIS_D1 } from './desert1812/oasis.js';
+// (DESERT-1812 D1: the looks at the pump and at the water turn to where the room has them now: the pump and the pool on
+//  the south shore; `face` stays the old look's, for ?desert1812=old)
+const atPump = OASIS_D1 ? { faceAt: (g) => g.regions?.built('desert')?.pump || null } : {};
+const atOasis = OASIS_D1 ? { faceAt: (g) => g.regions?.built('desert')?.oasis || null } : {};
 const M = (dur, o = {}) => ({ id: 'mark', mark: true, dur, ...o });
 const T = (id, dx, dz, face, act, dur, o = {}) => ({ id, dx, dz, face, act, dur, ...o });
 // the usual marks, read from the same spots the chapters place them on (a round runs only while the chapter's place for
@@ -73,9 +78,9 @@ export const CAST_ROUNDS = [
   // spot moves to the cool room's doorway once it draws — story/kesh.js — and there he has no round); both keep clear of
   // the pump and its gears
   { id: 'dtrader', ch: ['dig', 'steam'], room: 'desert', mark: spot('desert', 'trader'), speed: 0.8,
-    stops: [M([12, 18]), T('wares', -0.7, 0.55, [-0.7, 1.4], 'tinker', [8, 12]), T('water', 1.6, -3.1, [3.1, -12.6], 'stand', [5, 8], { gest: ['shrug'] })] },   // (BALDINO-HOUSE: the stall 5 m east now, desert.js STALL; his look across the water from beside it, at the oasis's middle still)
+    stops: [M([12, 18]), T('wares', -0.7, 0.55, [-0.7, 1.4], 'tinker', [8, 12]), T('water', 1.6, -3.1, [3.1, -12.6], 'stand', [5, 8], { gest: ['shrug'], ...atOasis })] },   // (BALDINO-HOUSE: the stall 5 m east now, desert.js STALL; his look across the water from beside it, at the oasis's middle still)
   { id: 'dkid', ch: ['dig', 'steam'], room: 'desert', mark: spot('desert', 'kid'), speed: 1.5,
-    stops: [M([6, 9]), T('pump', 4.5, 3.0, [14, -3], 'stand', [3, 5], { gest: ['nod'] }), T('pebble', -1.6, -2.0, [-1.6, -2.85], 'kneelWork', [3, 5])] },   // (NO-AIR 3: Brosk at his stall's counter from behind it; Sani kneels at the pebble game on its flat stone, storylife.js KESH_LIFE; BALDINO-HOUSE: his look at the pump 1.9 m further east, past the stall's east end: the stall stands where it was)
+    stops: [M([6, 9]), T('pump', 4.5, 3.0, [14, -3], 'stand', [3, 5], { gest: ['nod'], ...atPump }), T('pebble', -1.6, -2.0, [-1.6, -2.85], 'kneelWork', [3, 5])] },   // (NO-AIR 3: Brosk at his stall's counter from behind it; Sani kneels at the pebble game on its flat stone, storylife.js KESH_LIFE; BALDINO-HOUSE: his look at the pump 1.9 m further east, past the stall's east end: the stall stands where it was)
   // Hesk at his sand-yacht in Kesh: the runner, the sail's sheet
   { id: 'hesk', ch: ['dig', 'steam'], room: 'desert', mark: spot('desert', 'hesk'), speed: 1.0,
     when: (f, g) => (g.story.cur.key === 'dig' ? (f.c4_yacht || 'village') === 'village' : !!f.c5_planned && !f.c5_glider),
@@ -85,7 +90,7 @@ export const CAST_ROUNDS = [
   // Mother Tarra before her house: her porch, a look at the pump that matters to Kesh
   { id: 'tarra', ch: ['dig', 'steam'], room: 'desert', mark: spot('desert', 'tarra'), speed: 0.75,
     when: (f, g) => g.story.cur.key === 'dig' || !!f.c5_planned,
-    stops: [M([14, 20]), T('porch', 2.8, 0.6, [2.8, 2.2], 'wipe', [6, 9]), T('pump', 3.5, -2.5, [19, -18.5], 'stand', [6, 9], { gest: ['nod', 'sigh'] })] },
+    stops: [M([14, 20]), T('porch', 2.8, 0.6, [2.8, 2.2], 'wipe', [6, 9]), T('pump', 3.5, -2.5, [19, -18.5], 'stand', [6, 9], { gest: ['nod', 'sigh'], ...atPump })] },
   // Ilka at her camp (chapter 4 until the notebook is hers): her notes at the tent, a look toward the post
   { id: 'ilka', ch: ['dig'], room: 'desert', mark: spot('desert', 'ilka'), speed: 1.0,
     when: (f) => !f.c4_notebook,
@@ -93,10 +98,10 @@ export const CAST_ROUNDS = [
   // chapter 5, the plan made: Ilka at the plaza (a look at the pump, her bag), Dallan once the steam is through
   { id: 'ilka', ch: ['steam'], room: 'desert', mark: near(plaza, 2.2, 1.0), speed: 1.0,
     when: (f) => !!f.c5_planned,
-    stops: [M([12, 18]), T('pump', 3.0, -1.6, [17.8, -10.0], 'stand', [6, 9], { gest: ['nod'] }), T('bag', -0.6, 2.6, [-0.6, 3.6], 'stand', [6, 9], { gest: ['sigh', 'nod'] })] },   // (NO-AIR 3: no bag is drawn there: she stands a moment, thinking)
+    stops: [M([12, 18]), T('pump', 3.0, -1.6, [17.8, -10.0], 'stand', [6, 9], { gest: ['nod'], ...atPump }), T('bag', -0.6, 2.6, [-0.6, 3.6], 'stand', [6, 9], { gest: ['sigh', 'nod'] })] },   // (NO-AIR 3: no bag is drawn there: she stands a moment, thinking)
   { id: 'dallan', ch: ['steam'], room: 'desert', mark: near(plaza, -2.4, 1.6), speed: 0.95,
     when: (f) => !!f.c5_vent,
-    stops: [M([12, 18]), T('dock', -2.6, -0.8, [-50, 0], 'stand', [6, 9], { gest: ['sigh'] }), T('pump', 1.0, 2.6, [22.4, -11.6], 'stand', [5, 8], { gest: ['nod'] })] },
+    stops: [M([12, 18]), T('dock', -2.6, -0.8, [-50, 0], 'stand', [6, 9], { gest: ['sigh'] }), T('pump', 1.0, 2.6, [22.4, -11.6], 'stand', [5, 8], { gest: ['nod'], ...atPump })] },
 
   // ---------------------------------------------------------------- the Hamalayi (chapters 6 and 7)
   // (Hesk at the landing in chapter 6 has none: his mark stands inside the crashed glider's solid box, so a walk back to

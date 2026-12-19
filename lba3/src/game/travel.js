@@ -21,7 +21,9 @@ import * as THREE from 'three';
 import { esmerShuttle } from './shuttle.js';
 import { buildGlider } from './valveroom.js';
 import { ISLES, BOARD_NAME, hasIsland } from './zislands.js';
-import { DESERT_DOCK } from './desert.js';
+import { DESERT, DESERT_DOCK } from './desert.js';
+import { DOCK, FERRY_STOP } from './desert1812/harbour.js';   // (DESERT-1812 D0: the island's ferry and glider points from their places)
+import { GLIDER, GLIDER_LINE } from './desert1812/glider.js';
 import { HAMALAYI_FIELD } from './hamalayi.js';
 import { ZEELICH } from './zeelich.js';
 import { buildZTerminalOutside, ZPORT_TERMINAL, zportSaneSpot, PORT312, PORT312_DZ } from './zterminal.js';
@@ -77,7 +79,16 @@ const ZPORT_STEPOFF = PORT312 ? +(ZPORT.pad.z - ZPORT.land - 5.1).toFixed(2) : u
 // from: facing the pier, only its blank back was ever seen; same place, same collider (an unturned box))
 const CIT = { ferry: { x: -115.5, z: 43, board: [-112.2, 40.6, Math.PI / 2], land: { x: -113.6, z: 44.2, a: -Math.PI / 2 } },
   glider: { x: -107, z: -64, plane: [-111.5, -62.5, 0.2], board: [-102.6, -61.4, -2.2], sock: [-103.5, -67.5], land: { x: -105.2, z: -64.6, a: -Math.PI / 2 } } };
-const DES = { ferry: { x: 3320.5, z: 4, board: [3323.4, 8.2, Math.PI], land: null }, glider: { x: 3340, z: -35, plane: [3342, -40, 0.3], board: [3334.4, -30.6, Math.PI * 0.8], sock: [3346.5, -31], land: { x: 3337.4, z: -33.2, a: Math.PI * 0.75 } } };
+// (DESERT-1812 D0: the island's, from its places (world coordinates): the ferry's point and board from the pier's dock
+//  (desert1812/harbour.js FERRY_STOP), the glider's from its field (desert1812/glider.js GLIDER_LINE))
+const DES = (() => {
+  const fx = DESERT.x + DOCK.x, fz = DESERT.z + DOCK.z, F = FERRY_STOP, gx = DESERT.x + GLIDER.x, gz = DESERT.z + GLIDER.z, G = GLIDER_LINE;
+  return {
+    ferry: { x: fx + F.dx, z: fz + F.dz, board: [fx + F.board[0], fz + F.board[1], F.board[2]], land: null },
+    glider: { x: gx + G.dx, z: gz + G.dz, plane: [gx + G.plane[0], gz + G.plane[1], G.plane[2]], board: [gx + G.board[0], gz + G.board[1], G.board[2]], sock: [gx + G.sock[0], gz + G.sock[1]],
+      land: { x: gx + G.land.dx, z: gz + G.land.dz, a: G.land.a } },
+  };
+})();
 
 function boardMesh(parent, x, y, z, ry, { title, lines, frame = '#2f6a9a', bg = '#1e3550', ink = '#e8c040' }) {
   const key = 'tboard|' + title + '|' + lines.join('|');

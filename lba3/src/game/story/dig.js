@@ -148,6 +148,7 @@ export class Dig extends ChapterBase {
   // 0.6 m out). North, between the rounds' oasis stops (walkrounds.js: Safi's 3.4 m west, Tamu's 3.5 m east): toward his
   // own spot he took Safi's place and the two were pushed apart, 0.7 m short of it (tests/p81-revisits.mjs)
   saniAtOasis(O) {
+    if (O.sani) return { x: O.sani.x, z: O.sani.z, a: O.sani.a, anim: 'touchWater' };   // (DESERT-1812 D1: his place on the pool's north end, the room's: desert.js)
     return { x: O.x, z: O.z + O.r + 1.1, a: Math.PI, anim: 'touchWater' };
   }
 
