@@ -76,7 +76,8 @@ if (on(5)) {
     return { phase: D.dp4.phase, hatch, H0, solid, shut, open, fountain: L(D.dp1Fountain), cafe: npc('pl_cafe'), trader: npc('pl_trader'), wash: npc('pl_wash'), line: L(D.dp4.line),
       letterbox: box ? [+box.x.toFixed(2), +box.z.toFixed(2)] : null, baldinoDoor: L(D.baldino.door), C: K.CAFE, Z: K.BAZAAR, arch: K.ARCH.x, kerb: K.KERB.x, s35: K.HOUSES[4] }; });
   const inR = (p, q, pad = 0) => p && p[0] > q.x0 - pad && p[0] < q.x1 + pad && p[1] > q.z0 - pad && p[1] < q.z1 + pad;
-  check(`5 the hatch beside the fountain (${r.hatch}, ${dist(r.hatch, r.fountain)} m from it; HATCH ${r.H0}), as the pump's phase has it (${r.phase}: ${r.open ? 'open' : 'shut'}, solid ${r.solid})`, dist(r.hatch, r.H0) < 0.8 && dist(r.hatch, r.fountain) < 3 && (r.phase === 'dry' ? r.open && r.solid : r.shut && !r.solid), r);
+  // (desert-1812-all: the hatch 1.3 m clear of the fountain's rim (r 1.3), 3.6 m from its middle: feedback-guard ch05's wedge between them)
+  check(`5 the hatch beside the fountain (${r.hatch}, ${dist(r.hatch, r.fountain)} m from it; HATCH ${r.H0}), as the pump's phase has it (${r.phase}: ${r.open ? 'open' : 'shut'}, solid ${r.solid})`, dist(r.hatch, r.H0) < 0.8 && dist(r.hatch, r.fountain) < 4 && (r.phase === 'dry' ? r.open && r.solid : r.shut && !r.solid), r);
   check(`5 the café's owner behind her counter (${r.cafe}) and the trader behind his trestles (${r.trader})`, inR(r.cafe, r.C, 0.2) && inR(r.trader, r.Z, 0.4), { cafe: r.cafe, trader: r.trader, C: r.C, Z: r.Z });
   check(`5 Baldino's letter box by his door (${r.letterbox}, door ${r.baldinoDoor}); the kerb under the arch (x ${r.kerb}, the arch ${r.arch})`, !!r.letterbox && dist(r.letterbox, r.baldinoDoor) < 3.5 && r.kerb === r.arch, r);
   const s = r.s35, inS35 = (p) => p && Math.abs(p[0] - s.x) < s.w / 2 + 0.3 && Math.abs(p[1] - s.z) < s.d / 2 + 0.3;
