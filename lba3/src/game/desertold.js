@@ -48,6 +48,7 @@ import { BUSY1812, B18 } from './busy1812.js';   // (BUSY-1812: the grey tower's
 import { SCHOOL_SITE, SCHOOL_DOOR, SCHOOL_DOORWAY, HALL, BUNKHOUSE, COURT, COURT_YARD } from './desert1812/crater.js';
 import { MASK_SITE, POOL, RILL, FORECOURT, PLAZA, HARBOUR_FIGURES } from './desert1812/harbour.js';
 import { CORRAL } from './desert1812/extras.js';
+import { OASIS_D1 } from './desert1812/oasis.js';   // (DESERT-1812 D1: the grove where the oasis is again)
 import { PARK_PILLARS, PARK_WALLS } from './desert1812/park.js';
 export { SCHOOL_SITE, SCHOOL_DOOR, COURT };
 
@@ -610,7 +611,9 @@ export function buildOldPlaces(C) {
   }
   if (!W167T) { const g = H(-12.6, 0.2); B.add(cyl(0.22, 0.22, 3.6, 8, 1), tm('planks', { color: '#e8d8b8' }), -12.6, g + 0.25, 0.2, 0, 0, Math.PI / 2); col({ type: 'box', x: -12.6, z: 0.2, hw: 1.8, hd: 0.25, top: g + 0.45, seeThrough: true }); }   // (a rolled sail; all of it south of the track and the yacht's lines)
   // the south-west shore where the School's mesa stood: a grove of palms among rocks (the original has its trees there)
-  for (const [x, z, s, ry] of [[-70.5, 38.5, 1.0, 0.4], [-66.2, 42.8, 1.1, 2.2], [-73.4, 44.6, 0.9, 1.1], [-68.0, 48.2, 1.0, 3.5], [-62.8, 38.0, 0.95, 5.0]]) C.palm(x, z, s, ry);
+  // (DESERT-1812 D1: the oasis is on that shore again, with the original's three palms on their spots, desert.js: these
+  //  five, two of them in its water now, are not planted; each still counts, so every palm after it keeps its kind)
+  for (const [x, z, s, ry] of [[-70.5, 38.5, 1.0, 0.4], [-66.2, 42.8, 1.1, 2.2], [-73.4, 44.6, 0.9, 1.1], [-68.0, 48.2, 1.0, 3.5], [-62.8, 38.0, 0.95, 5.0]]) C.palm(x, z, s, ry, OASIS_D1);
   // the corral: barrels and sacks by the troughs
   barrel(50.8, -56.6); barrel(51.6, -57.0); sack(47.2, -57.4, 0.3); sack(48.0, -58.1, 1.5); crate(57.4, -58.2, 0.4); crate(58.3, -58.2, 0.4, 0.7);
   // Kesh's south houses: jars at their corners (clear of their doors, the containers and the people's places)

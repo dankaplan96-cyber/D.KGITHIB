@@ -51,6 +51,7 @@ import { POST_N, DIG_AT } from './desert1812/extras.js';
 import { CAFE_AT, BAZAAR_AT, FOUNTAIN, HATCH, WASH_AT, HANNA } from './desert1812/kesh.js';
 import { SCHOOL_YARD, DORM } from './desert1812/crater.js';
 import { PLAZA } from './desert1812/harbour.js';
+import { OASIS_D1, POOL_BANK } from './desert1812/oasis.js';   // (DESERT-1812 D1: Safi's jars at the moved pool)
 
 const A = (x0, z0, x1, z1) => Math.atan2(x1 - x0, z1 - z0);
 const PI = Math.PI;
@@ -81,7 +82,9 @@ export const DIG_YARD = {
 // (NO-AIR 3) the School's water basin on the plaza's west edge, by the channel it is filled from; Kesh's things: the
 // children's pebble game on a flat stone by the oasis, the water jars Safi fills at the shore
 const SY = SCHOOL_YARD, BASIN = { x: SY.x - 3.45, z: SY.z - 4.4 };   // (DESERT-1812 D0: the School group's yard, and the basin from it)
-export const KESH_LIFE = { pebbles: { x: -45.6, z: -6.85 }, jars: { x: -43.0, z: -7.0 } };
+// (DESERT-1812 D1: the jars go with the pool to its south-east bank; the pebble game stays by Sani's mark in the plaza,
+//  where his round kneels at it, castrounds.js)
+export const KESH_LIFE = { pebbles: { x: -45.6, z: -6.85 }, jars: OASIS_D1 ? { x: POOL_BANK.jars[0], z: POOL_BANK.jars[1] } : { x: -43.0, z: -7.0 } };
 const Y = DIG_YARD, PA = Y.pileA, PB = Y.pileB, FI = Y.fire, TB = Y.table, BR = Y.barrels, TP = Y.tripod, DIGC = DIG_AT;
 // (the crew's state: 'crew' at work (chapter 4, chapter 5 before the order), 'pack' (chapter 5 after it, the six who
 //  stayed); null: not here — another chapter, a sandstorm blowing (they shelter), or gone with the ferry)
