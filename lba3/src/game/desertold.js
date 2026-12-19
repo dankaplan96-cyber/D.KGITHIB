@@ -86,13 +86,13 @@ const rectW = (r, x, z, soft) => { const d = Math.max(r.x0 - x, x - r.x1, r.z0 -
 // how much the ground is paved here (the School's plaza and forecourt, the rim walk round the pool)
 export function pavedAt(x, z) {
   let p = Math.max(rectW(PLAZA, x, z, 0.8), rectW(FORECOURT, x, z, 0.6));
-  if (WALL_GROUND) p = Math.max(p, rectW(WALL_GROUND, x, z, 0.6));   // (DESERT-1812 D4: where the dormitory wall stood, the quay's paving)
+  if (WALL_GROUND) p = Math.max(p, rectW(WALL_GROUND, x, z, 0.6), rectW(RILL, x, z, 0.6));   // (DESERT-1812 D4: where the dormitory wall stood, the quay's paving; the filled channel, the plaza's)
   const d = Math.max(POOL.x0 - x, x - POOL.x1, POOL.z0 - z, z - POOL.z1);   // (+ outside the pool: the walk is its 2.6 m rim)
   if (d > -0.5 && d < 3.2) p = Math.max(p, 1 - smoothstep(2.4, 3.2, d));
   return DP1 ? Math.max(p, dp1Pave(x, z)) : p;   // (DESERT-POLISH-1: the harbour square, the cemetery's walks, the path to the School)
 }
 // how deep the water channel cuts here (0..1)
-export function rillAt(x, z) { return rectW(RILL, x, z, 0.7); }
+export function rillAt(x, z) { return D4 ? 0 : rectW(RILL, x, z, 0.7); }   // (DESERT-1812 D4: filled, its bridge cut)
 // the islet's cove floor (0..1; its door is cut, the cove stays): held at 0.75 m, above the water and the cliff-foot rule (desert.js groundGrid)
 export function coveAt(x, z) { return rectW(COVE, x, z, 1.0); }
 
@@ -318,7 +318,10 @@ export function buildOldPlaces(C) {
     // (SCHOOL-S28: no door in this mask's chin now: the School's door is at S28; a plain stone chin. The forecourt, the
     //  bridge and the plaza before it stay, the pool's own)
     const g0 = g;
-    { const F = FORECOURT, cx = (F.x0 + F.x1) / 2, cz = (F.z0 + F.z1) / 2; B.add(bbox(F.x1 - F.x0, 1.3, F.z1 - F.z0, 0.04, 1.5), M.stone, cx, g - 0.62, cz); col({ type: 'box', x: cx, z: cz, hw: (F.x1 - F.x0) / 2, hd: (F.z1 - F.z0) / 2, top: g + 0.03 }); }
+    // (DESERT-1812 D4: the forecourt's block, the bridge over the channel and the stair down to the plaza are cut with the
+    //  dormitory wall they led to: a stair to nowhere. The channel is filled (rillAt) and the strip between the quay's foot
+    //  and the plaza is paved at the plaza's level (pavedAt), the original's ground there)
+    if (!D4) { const F = FORECOURT, cx = (F.x0 + F.x1) / 2, cz = (F.z0 + F.z1) / 2; B.add(bbox(F.x1 - F.x0, 1.3, F.z1 - F.z0, 0.04, 1.5), M.stone, cx, g - 0.62, cz); col({ type: 'box', x: cx, z: cz, hw: (F.x1 - F.x0) / 2, hd: (F.z1 - F.z0) / 2, top: g + 0.03 }); }
     // the mask's body is solid; the forecourt is stood on
     // (DESERT-POLISH-2: with the plain wall in the face's place, its body ends at the wall's face (v 1.5) and its top:
     //  the old face's 1.7 m reached 0.5 m out past the new face, an invisible wall on the dorm garden's shelf)
@@ -335,7 +338,7 @@ export function buildOldPlaces(C) {
     hornedPillar(-67.0, -90.6, 0, 4.25);
     // the water channel at the mask's foot (the ground is cut by desert.js rillAt) and the arched stone bridge over it
     // before the door, from the forecourt (1.3 m) down two steps onto the plaza (0.3 m)
-    {
+    if (!D4) {
       const x0 = FORECOURT.x1, x1 = RILL.x1 + 0.5, cz = S.z, L = x1 - x0, y = g + 0.02;
       B.add(bbox(L + 0.2, 0.34, 2.6, 0.04, 1.5), M.stone, (x0 + x1) / 2, y - 0.17, cz);
       // the arch's barrel under the deck (FEET-66B: its top 1 cm under the deck's: at y − 0.9 it stood 0.35 m out of the

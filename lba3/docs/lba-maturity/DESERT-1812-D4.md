@@ -30,9 +30,10 @@ All positions below are desert-local metres in our frame (`desert1812/crater.js`
 - the dormitory wall (`poolWall`), its rock slab, the mask body collider and its fit entry;
 - the three boulders that flanked it;
 - the horned pair at the rill;
-- the dorm garden (`desertpolish2.js`).
+- the dorm garden (`desertpolish2.js`);
+- the forecourt's stone block (x −67.4…−65.0, z −76.2…−69.2, top 1.33 m), the arched bridge over the channel and the stair down to the plaza, with their colliders: with the wall gone they were a stair to nowhere (main session's review of the sheet, 19.12). The channel (`RILL`, x −65.0…−62.4, cut to −0.5 m) is filled back to the original's 0.3 m and paved like the plaza (`rillAt` 0, `pavedAt` under D4).
 
-Its ground (`WALL_GROUND`, x −72.9…−67.3, z −77.6…−67.8) is now paving. It stays level at 1.3 m, except its east metre, which is the old bank down to the forecourt (0.4 m). The forecourt, bridge, white blocks (body 46), fallen cubes (crates 45), the horned pillar at (−67.0, −90.6), the pool's parapets (still from the old hall's end) and the palm all stay.
+Its ground (`WALL_GROUND`, x −72.9…−67.3, z −77.6…−67.8) is now paving. It stays level at 1.3 m, except its east metre, which is the original's bank down to the plaza's level (1.3 → 0.3 m over about 2 m, paved). From there to the plaza the ground is level at 0.3 m. The white blocks (body 46), fallen cubes (crates 45), the horned pillar at (−67.0, −90.6), the pool's parapets (still from the old hall's end) and the palm all stay.
 
 **In the crater:**
 
@@ -93,7 +94,7 @@ These are all data-driven and follow the moves:
 
 The walk planner's dry land for the group is `SCHOOL_SHORE`. The new `d4Clear` keeps the island's scatter off the pieces and the moved buildings. `d4SaneSpot` moves an old save that stands inside a piece, the new hall or the tower.
 
-Open: the School board's slate text (`dl_school`, voiced) still says "PUPILS' DORMITORY BY THE POOL". The dialogue owner should change the text and re-dub it.
+The School board's slate text (`dl_school`) now reads "PUPILS' DORMITORY BY THE YACHT STOP" (English and Hebrew). Open: its voice line (`assets/voice-el`, `tools/voices/dub-lines.json`) still says "by the pool": the cloud should re-dub it.
 
 ## Merging
 
@@ -109,9 +110,10 @@ The kit is wired with exactly D3's lines in `desert1812plan.js` and `props613.js
   - the floor within 0.5 m;
   - the group's stops free;
   - the hall, crystal, Oni and tower at their sites;
-  - the harbour wall gone;
+  - the harbour wall gone; the forecourt, bridge and stair gone, the filled channel level with the plaza;
   - by the keys: through the inner gate down the valley, between the tubs, in at the mask to the School and out; in at `s28` at the post and out; from the yacht's lane to the dormitory door;
   - five old saves (in the old tower, at its door, on the wall's ground, in the new hall, in a tub);
   - the old switch.
-- `tools/desert1812d4_shots.mjs` takes the pictures: the game's renderer on the RTX 4060, High, 1920×1080, a fresh profile, chapter 4. Files: `captures/desert-1812/d4/{before,after}-{mask,crater,bunkhouse,dormitory,harbour,top}.jpg`.
+- `desert-polish2.mjs` (the dorm garden and the pool bridge, both cut) now runs on `?desert1812=old`.
+- `tools/desert1812d4_shots.mjs` (`ONLY=harbour` for one view) takes the pictures: the game's renderer on the RTX 4060, High, 1920×1080, a fresh profile, chapter 4. Files: `captures/desert-1812/d4/{before,after}-{mask,crater,bunkhouse,dormitory,harbour,top}.jpg`.
 - Original views are rendered from the same cameras by the study's own renderer. They and the comparison sheet `d4-compare.jpg` stay outside the repo, in `C:\Users\danka\dev\setup\lba2study\desert\review\d4\`.

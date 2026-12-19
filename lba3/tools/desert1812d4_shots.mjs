@@ -26,7 +26,7 @@ const VIEWS = [
   ['dormitory', -25.0, 21.2, Math.PI / 2],   // from the yacht's lane to the dormitory's door
   ['harbour', -58.5, -72.7, -Math.PI / 2],   // the harbour where the dormitory wall stood
   ['top', { top: [-4, -6, 72] }],
-];
+].filter(([n]) => !process.env.ONLY || process.env.ONLY.split(',').includes(n));   // (ONLY=harbour,top: those views only)
 const browser = await chromium.launch({ headless: false, args: ['--use-angle=d3d11', '--ignore-gpu-blocklist', `--window-size=${W + 20},${H + 140}`, '--window-position=0,0', '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows'] });
 const cams = {};
 try {
@@ -45,6 +45,7 @@ try {
   await page.goto(URL0 + Q, { waitUntil: 'load', timeout: 300000 }); await ready();
   await page.click('[data-act="continue"]', { timeout: 60000 });
   await page.evaluate(() => { game.testFreeze = true; game.step(0.2); game.regions?.ensure?.('desert', 'shots'); });
+  await page.waitForTimeout(9000);   // (the load's toasts gone before the first view)
   const info = await page.evaluate(() => {
     const G = game, gl = G.renderer.renderer.getContext(), d = gl.getExtension('WEBGL_debug_renderer_info');
     return { gpu: d ? gl.getParameter(d.UNMASKED_RENDERER_WEBGL) : '?', quality: G.settings.quality, auto: G.settings.qualityAuto, room: G.room?.id, d4: !!G.rooms.desert?.d4 };
