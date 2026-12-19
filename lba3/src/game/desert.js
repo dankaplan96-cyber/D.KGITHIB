@@ -77,7 +77,8 @@ import { buildDesert1812 } from './desert1812.js';   // (BU-70, ?bu70=new: the T
 import { DOCK, PIER_KEEP, NET_ARRIVE } from './desert1812/harbour.js';
 import { VILLAGE, KESH_KEEP, STALL, HOUSES, COOL_KEEP, BOARD_KEEP, STREET, KESH_SPOTS, CAFE_AT, WASH_AT, KESH_D2 as KD2, KESH_PLAZA, KESH_BLOCK, KESH_PAVED, KESH_EARTH, KESH_COURT, HOUSES_OLD, COOL_Y } from './desert1812/kesh.js';   // (DESERT-1812 D2: the town on the original's block; ?desert1812=old as before)
 import { OASIS, PUMP, PUMP_JAM, PIPE_J, GEAR_S, GEAR_Y, PUMP_TANK, OASIS_KEEP, PUMP_KEEP, PIPE_OUT, OASIS_D1 as OD1, POOL_COL, POOL_BANK, POOL_PALMS, PUMP_PAD_Y, POOL_CUT, S36, OLD_POOL, OLD_PUMP, TORCH_GATE, poolSd, poolSdX, poolOut, poolRim } from './desert1812/oasis.js';
-import { buildOasisD1, poolGeometry, s36DoorSpots } from './desert1812/oasisd1.js';   // (DESERT-1812 D1: the oasis on the south shore, the granite house S36; ?desert1812=old as before)
+import { buildOasisD1, poolGeometry, s36DoorSpots } from './desert1812/oasisd1.js';
+import { buildKeshD2 } from './desert1812/keshd2.js';   // (DESERT-1812 D2: Kesh's lamps, lattice and the wire, the kit's)   // (DESERT-1812 D1: the oasis on the south shore, the granite house S36; ?desert1812=old as before)
 import { POST, POST_PARTS, CAMP, CAMP_Y, CAMP_KEEP, EXTRA_SPOTS, DIG, DIG_KEEP, RUINS, RUINS_Y, RUINS_KEEP } from './desert1812/extras.js';
 import { GLIDER, GLIDER_Y, GLIDER_KEEP } from './desert1812/glider.js';
 import { TRACKS, YACHT, YACHT_ENDS } from './desert1812/paths.js';
@@ -2291,6 +2292,7 @@ export function* buildDesertSteps(scene, physics) {
   // (DESERT-1812 D1: the oasis's torch posts, the granite house S36 and its shut door, an old save where they stand now:
   //  desert1812/oasisd1.js; the island's batch merges them)
   if (OD1) { const d1 = buildOasisD1({ R, B, col, H, W, group, physics, ox, oz }); const s0 = R.saneSpot; R.saneSpot = (at) => d1.saneSpot(at) || (s0 ? s0(at) : null); }
+  if (KD2) buildKeshD2({ R, B, col, H, W });
   // (DESERT-1812 D2: a save made on the old round plaza (its floor 5 m) or in one of the five houses where they stood: the
   //  town's ground is the original's now, 1–3 m lower, or the ridge's rock: on the new plaza by the fountain, or before
   //  that house's door where it stands now. A save whose floor is this ground's (made since) stays where it is)

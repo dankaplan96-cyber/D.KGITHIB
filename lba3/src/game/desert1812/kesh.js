@@ -25,7 +25,7 @@ const D2 = KESH_D2;
 // the town stands on the original's ground, KESH_PLAZA is the new plaza by the fountain, R.plaza)
 export const VILLAGE = { x: -50, z: 2, r: 19 };
 export const KESH_KEEP = D2 ? null : [VILLAGE.x, VILLAGE.z, 22];
-export const KESH_PLAZA = D2 ? { x: -48.6, z: -24.4 } : { x: VILLAGE.x, z: VILLAGE.z };
+export const KESH_PLAZA = D2 ? { x: -49.6, z: -24.4 } : { x: VILLAGE.x, z: VILLAGE.z };
 // (D2) the original's town block (paving 1.7–1.9 m, the lane 2.8, Baldino's terrace 3.9, the beach 0.3): no rocks,
 // shrubs or cacti on it (desert.js placeClear); the paving's grey (desert.js keshPave), the lane's and terrace's earth
 export const KESH_BLOCK = { x0: -68.5, x1: -36.0, z0: -47.5, z1: 5.0 };
@@ -117,3 +117,24 @@ export const WASH_AT = { x: WASH.ax, z: (WASH.az + WASH.bz) / 2 };
 // (Old Hanna's lodging: the washerwoman's step by its door, storylife.js: anchor + (4.2, 3.4). D2: the anchor so that the
 //  step stands at the flat house's front, 2.5 m east of S35's door, out of its way)
 export const HANNA = D2 ? { x: -59.8, z: -24.6 } : HOUSES[4];
+
+// ------------------------------------------------------------------ D2: the town's lamps, its lattice, the wire (keshd2.js)
+// The kit's pieces (assets/poly/desert1812kit.json) on the original's spots (the study's objects.csv, DESERT-1812-KIT.md
+// "D2"): [x, z, ry, y] (y the original's bottom; keshd2.js sets a piece down to the ground under it where that is lower).
+// The door lanterns by the doors on the plaza (S35, S36) and on the beach by the quay street (S39), 2.1 m up; the lantern
+// posts at the plaza's four corners, the oasis's edge, the pier's head and where the paths leave the town (the arch up
+// from the beach, the School's path north, the pass south to the oasis): each off the paths, the doors and the stairs.
+// ?desert1812=old: none
+export const KESH_LIGHTS = D2 ? {
+  street: [[-49.81, -21.02, -0.09, 1.85], [-42.99, -41.26, Math.PI - 0.09, 1.85]],                       // streetLampDouble (32)
+  doors: [{ house: 4, u: -2.37 }, { house: 0, u: -1.6 }, { s36: true }],   // doorLantern: u along the front from the door (clear of the awnings and windows)
+  posts: [[-63.2, -23.2], [-63.0, -44.0], [-39.6, -22.8], [-40.2, -44.2],                                 // lanternPost: the plaza's corners
+    [-65.4, 47.6], [-89.0, 7.4], [-63.6, 2.9], [-43.4, -46.9], [-43.4, 5.6]],                               // the oasis's edge, the pier's head, the paths out
+  panels: [[-50.84, -0.63, Math.PI / 2, 3.84], [-51.03, 1.57, Math.PI / 2, 3.84], [-51.22, 3.74, Math.PI / 2, 3.84], [-51.42, 5.94, Math.PI / 2, 3.84],   // latticePanel (31): the terrace's west edge
+    [-32.24, -43.56, Math.PI / 2, 1.85], [-33.38, -44.93, 0, 1.85], [-35.5, -45.12, 0, 1.85], [-37.7, -45.31, 0, 1.85], [-39.82, -45.5, 0, 1.85],     // the north edge
+    [-42.02, -45.69, 0, 1.85], [-48.32, -46.24, 0, 1.85], [-50.52, -46.43, 0, 1.85]],
+  pillars: [[-32.12, -44.82, 0, 1.85]],                                                                     // latticePillar (44)
+  racks: [[-52.14, -30.03, -1.66, 1.85], [-41.39, -49.72, 3.05, 0.35]],                                     // dryingRack (36)
+  wire: [[-40.69, 20.81, Math.PI / 2, 2.27], [-45.07, 31.6, Math.PI / 2, 2.06], [-23.82, 34.32, 0, 1.71]],    // wireRun (16/17): the coil, its posts along z or x
+  signs: [[-44.62, 26.48, -1.66, 2.84], [-18.77, 25.63, 1.48, 4.3]],                                        // warnSign (15), facing as the original's
+} : null;

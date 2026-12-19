@@ -10,6 +10,8 @@
 //   4  ?desert1812=old: the houses' doors, the plaza, the fountain and the glider field as before
 //   5  desertpolish4's pieces at the new town: the hatch by the fountain (open and solid in the dry spell, shut after), the café's owner and the trader
 //      behind their counters, Baldino's letter box by his door, the kerb under the arch, the washing line off S35
+//   6  the town's lamps, lattice, drying racks and the wire on their spots; each lamp's glass (lamp315) at its lamp, taken
+//      by lightlamps.js as a bulb
 // SERVE=1 answers this checkout.
 import fs from 'node:fs';
 import { launch, open, menu, done, checker } from './lib/boot.mjs';
@@ -42,7 +44,7 @@ const dist = (a, b) => +Math.hypot(a[0] - b[0], a[1] - b[1]).toFixed(2);
 
 // ---------------------------------------------------------------- 1 the places, chapter 4
 let r;
-if (on(1) || on(2) || on(5)) {
+if (on(1) || on(2) || on(5) || on(6)) {
 await fromSave('base-07-dig.save.json', '');
 r = await ev(() => { const G = game, D = G.rooms.desert, L = TT.loc, o = TT.o;
   const door = (k) => { const d = D.houseDoors.find((q) => q.house === k); return d && { at: L(d), sill: L(d.sill) }; };
@@ -80,11 +82,29 @@ if (on(5)) {
   const s = r.s35, inS35 = (p) => p && Math.abs(p[0] - s.x) < s.w / 2 + 0.3 && Math.abs(p[1] - s.z) < s.d / 2 + 0.3;
   check(`5 the washing line (${r.line}) and the washerwoman (${r.wash}) outside the flat house S35`, !inS35(r.line) && !inS35(r.wash), { line: r.line, wash: r.wash, s35: s });
 }
+// ---------------------------------------------------------------- 6 the town's lamps, its lattice and the wire (chapter 4)
+// (the kit's pieces on the original's spots, keshd2.js; each lamp's glass the kit's `glass` slot, userData.lamp315, taken
+//  by lightlamps.js as a bulb (marked look613): out by day, lit by the hour)
+if (on(6)) {
+  r = await ev(async () => { const G = game, D = G.rooms.desert, o = TT.o, K = D.keshD2;
+    if (!K) return { none: true };
+    const glass = [], V = new (G.camera.position.constructor)();
+    D.group.traverse((m) => { if (!m.isMesh) return; const ms = Array.isArray(m.material) ? m.material : [m.material]; if (!ms.some((q) => q?.userData?.lamp315)) return;
+      const P = m.geometry.attributes.position, st = Math.max(1, Math.floor(P.count / 4000));
+      for (let i = 0; i < P.count; i += st) { V.fromBufferAttribute(P, i).applyMatrix4(m.matrixWorld); glass.push([V.x, V.y, V.z]); } });
+    const lit = []; D.group.traverse((m) => { if (!m.isMesh) return; for (const q of (Array.isArray(m.material) ? m.material : [m.material])) if (q?.userData?.lamp315) lit.push(!!q.userData.look613); });
+    const lamps = K.lamps.map((l) => { let d = Infinity; for (const g of glass) d = Math.min(d, Math.hypot(g[0] - l.x, g[1] - l.y, g[2] - l.z)); return { name: l.name, at: [+(l.x - o.x).toFixed(2), +(l.z - o.z).toFixed(2)], d: +d.toFixed(2) }; });
+    const n = (k) => K.pieces.filter((p) => p.name === k).length;
+    const pieces = Object.fromEntries(['streetLampDouble', 'lanternPost', 'doorLantern', 'latticePanel', 'latticePillar', 'dryingRack', 'wireRun', 'warnSign'].map((k) => [k, n(k)]));
+    return { pieces, lamps, far: lamps.filter((l) => l.d > 0.6), bulbs: lit.length, marked: lit.filter(Boolean).length }; });
+  check(`6 the pieces on their spots: ${JSON.stringify(r.pieces)}`, !r.none && r.pieces.streetLampDouble === 2 && r.pieces.lanternPost === 9 && r.pieces.doorLantern === 3 && r.pieces.latticePanel === 12 && r.pieces.latticePillar === 1 && r.pieces.dryingRack === 2 && r.pieces.wireRun === 3 && r.pieces.warnSign === 2, r.pieces);
+  check(`6 each of the ${r.lamps?.length} lamps has its glass (lamp315) at its lamp spot, and lightlamps takes that glass as a bulb (${r.marked}/${r.bulbs} glass materials marked)`, r.lamps?.length === 16 && !r.far.length && r.bulbs > 0 && r.marked === r.bulbs, { far: r.far, bulbs: r.bulbs, marked: r.marked });
+}
 // ---------------------------------------------------------------- 2 by the keys
 if (on(2)) {
 const LEGS = [
-  ['the oasis\'s bank up to the plaza', null, [[-50, 34], [-48, 26], [-44, 17], [-41.5, 12], [-41, 8], [-40.6, 2], [-40.8, -4], [-45, -9], [-51, -12], [-51.5, -20], [-48.6, -24.4]]],
-  ['the plaza to Port Ludo\'s bowls', [-48.6, -24.4], [[-54, -30], [-57, -33.5], [-61.5, -38.8]]],
+  ['the oasis\'s bank up to the plaza', null, [[-50, 34], [-48, 26], [-44, 17], [-41.5, 12], [-41, 8], [-40.6, 2], [-40.8, -4], [-45, -9], [-51, -12], [-51.5, -18], [-52, -22.5], [-49.6, -24.4]]],
+  ['the plaza to Port Ludo\'s bowls', [-49.6, -24.4], [[-54, -30], [-57, -33.5], [-61.5, -38.8]]],
   ['Port Ludo\'s bowls to the School\'s path', [-61.5, -38.8], [[-52, -41], [-45, -44], [-45.5, -48], [-49, -57]]],
   ['the School\'s path back across the plaza and down to the harbour', [-49, -57], [[-45, -46], [-46, -32], [-55, -24], [-61.5, -22.2], [-63.8, -16.5], [-67.5, -10], [-68.5, -1], [-78, 1.5], [-88, 3.5], [-100, 4]]],
 ];

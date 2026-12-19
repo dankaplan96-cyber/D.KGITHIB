@@ -42,7 +42,7 @@ Checked by eye (chapter 4, `base-07-dig`): no one overlaps a collider; the neare
 All follow `kesh.js`'s anchors; `?desert1812=old` reads the old ones.
 
 - `desert.js`: `R.plaza`, `R.portLudo`, `R.cafe`, `R.houseDoors` (S36's from the kit's `doorFace`/`door` spots, `oasisd1.js s36DoorSpots`), `R.shutDoors` (`kesh-house0…4`, `kesh-baldino`: the dress and plants seed from them), `R.baldino`, `R.npcSpots`, `R.kesh` (wash, kerb, street, hatch); `placeClear` keeps the scatter off the block and house 3 (`keshClearD2`); the houses take a floor height, a door offset along the front and their own window list (`hd.y`, `hd.du`, `hd.win`).
-- **`R.plaza` is now desert-local (−48.6, −24.4)** (world x 3351.4, z −24.4): between the fountain and S36. Its readers: `story/steam.js:64` (the chapter 5 ring round it, r 3.2: every point clear of the fountain), `story/steam.js:88` (the entry spot), `story/epilogue.js:72` (Ilka and Dallan), `castrounds.js` (Ilka's and Dallan's chapter 5 marks), `mapdraw.js` (the map's Kesh label). None edited.
+- **`R.plaza` is now desert-local (−49.6, −24.4)** (world x 3350.4, z −24.4): between the fountain and S36 (commit 1 had (−48.6, −24.4); commit 2 set it 1 m west, so the chapter 5 ring stays 1.5 m off the street lamp at (−49.81, −21.02) and 1.7 m off the fountain). Its readers: `story/steam.js:64` (the chapter 5 ring round it, r 3.2: every point clear of the fountain), `story/steam.js:88` (the entry spot), `story/epilogue.js:72` (Ilka and Dallan), `castrounds.js` (Ilka's and Dallan's chapter 5 marks), `mapdraw.js` (the map's Kesh label). None edited.
 - `desertpolish1.js`: the café and the bazaar at their own floor height; the bazaar alone; the square's openings from the fountain (`R.dp1.square`).
 - `desertpolish4.js`, `keshlife.js`, `castrounds.js`: follow KERB, STREET, HATCH, WASH, BALDINO, COOL, LUMI, SAIL and the marks (no edit).
 - `storylife.js`: KESH_LIFE.pebbles at PEBBLES.
@@ -68,7 +68,20 @@ Run on the RTX 4060 desktop, `SERVE=1`, this checkout (other agents' runs alongs
 - `tests/chapter5.mjs`: the jar, the warm fill, the oasis fill, the shovel, the ruins' door, the hall, the diagram, the trooper: PASS; then the 3 known FAIL (the valves, the hangar, the glider) and the TypeError at its line 74. Nothing new.
 - Not run, as asked: stuck-sweep, fps or frame time.
 
+## Lamps, lattice and the wire (commit 2)
+
+The kit's pieces (`assets/poly/desert1812kit.json`, DESERT-1812-KIT) on the original's spots, `src/game/desert1812/keshd2.js` from `KESH_LIGHTS` in `kesh.js` (null with `?desert1812=old`), built in `desert.js` next to `buildOasisD1`. Each piece is set on the ground under it where that is lower than the original's bottom; colliders as in oasisd1 (feet, posts, panels, racks).
+
+- `streetLampDouble` ×2 at (−49.81, −21.02) and (−42.99, −41.26), bottom 1.85.
+- `doorLantern` ×3: S35 and S36 on the plaza, S39 by the quay street (beside each door, clear of the awnings and the windows). Not on every door.
+- `lanternPost` ×9: the plaza's corners (−63.2, −23.2), (−63.0, −44.0), (−39.6, −22.8), (−40.2, −44.2); the oasis's edge (−65.4, 47.6); the pier's head (−89.0, 7.4); where the paths leave the village (−63.6, 2.9), (−43.4, −46.9), (−43.4, 5.6).
+- `wireRun` ×3 at (−40.69, 20.81) and (−45.07, 31.60) along z, (−23.82, 34.32) along x; `warnSign` ×2 at (−44.62, 26.48) and (−18.77, 25.63).
+- `latticePanel` ×12: the south edge (−50.84, −0.63) … (−51.42, 5.94) along z at 3.84; the north edge (−32.24, −43.56) … (−50.52, −46.43) at 1.85; `latticePillar` at (−32.12, −44.82); `dryingRack` at (−52.14, −30.03) and (−41.39, −49.72).
+- 16 lamps; each lamp's glass is the kit's own lamp material (`userData.lamp315`), which `lightlamps.js` takes as a bulb: out by day, lit at night (the night picture).
+- All four key walks stay clear of them (`desert1812d2` part 2; one waypoint moved 2.5 m round the street lamp).
+- Tests after commit 2 (as printed): `desert1812d2` **VERDICT: PASS**, 22 passed (parts 1–6; part 6: the pieces' counts, and each of the 16 lamps has its lamp315 glass at its lamp spot, taken by lightlamps as a bulb); `desert1812d0` **PASS** (9); `ONLY=desert feet-on-surface` **PASS** (2); `desert-life` **PASS** (30); `desert-polish1` **PASS** (21); `desert1812t` **PASS** (12); `edges168` **PASS** (13); `desert1812d1` **PASS** (15); `module-parse` **PASS**.
+
 ## Pictures
 
-- Before (D1's island, add96a20a's files over this checkout) and after, RTX 4060, quality High, 1920×1080, a fresh profile, chapter 4 (base-07-dig), the play camera: `captures/desert-1812/d2/` (`before-*.jpg`, `after-*.jpg`: plaza, portludo, fountain, cafe, s36, glider, top-district, night-lamps).
+- Before (D1's island, add96a20a's files over this checkout) and after, RTX 4060, quality High, 1920×1080, a fresh profile, chapter 4 (base-07-dig), the play camera: `captures/desert-1812/d2/` (`before-*.jpg`, `after-*.jpg`: plaza, portludo, fountain, cafe, s36, glider, top-district, night-lamps; plaza, fountain and night-lamps retaken after commit 2's lamps).
 - The original's views and the comparison sheet are outside the repo: `setup/lba2study/desert/review/d2/` (`d2-compare.jpg`: before, after, original).
