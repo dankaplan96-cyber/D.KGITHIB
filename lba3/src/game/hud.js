@@ -266,7 +266,7 @@ export class HUD {
     // ammunition: darts, the pistol's crystal charge (or its magic cost), the spell's magic cost
     const a = h.arms || {};
     // (EQUIP-2b: the heat flask's carried heat, the seconds it has left; '—' cold)
-    const ammo = w === 'blowgun' ? `${a.darts}` : w === 'laser' ? (a.charge > 0 ? `◆${a.charge}` : '✦2') : w === 'lightning' ? '✦3' : w === 'wind' ? '✦2' : w === 'lance' ? `${a.water}/8` : w === 'heatflask' ? (a.heat > 0 ? `${Math.ceil(a.heat)}s` : '—') : '';
+    const ammo = w === 'blowgun' ? `${a.darts}` : w === 'laser' ? (a.charge > 0 ? `◆${a.charge}` : '✦2') : w === 'lightning' ? '✦3' : w === 'wind' ? '✦2' : w === 'lance' ? `${a.water}/8` : w === 'heatflask' ? (a.heat > 0 ? `${Math.ceil(a.heat)}s` : '—') : w === 'coldflask' ? `${a.cold}/6` : '';
     let ae = el.querySelector('.ammo');
     if (!ae) { ae = document.createElement('span'); ae.className = 'ammo'; ae.style.cssText = 'font-weight:800;color:#ffe35a;font-size:13px;min-width:1ch'; el.querySelector('.name').after(ae); }
     if (this._ammo !== ammo) { this._ammo = ammo; ae.textContent = ammo; ae.style.display = ammo ? '' : 'none'; }

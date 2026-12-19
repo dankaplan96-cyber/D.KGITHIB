@@ -4,6 +4,7 @@
 // `?ch1718=old`: the game as it was (no flicker, no flare, no envoy, no hints, no scaffolding; the flags below are
 // neither read nor written, so a save made with it on loads cleanly with it off).
 import './text/ch17entry.js';
+import './text/ch19.js';
 
 export const CH1718 = typeof location === 'undefined' || !/[?&]ch1718=old\b/.test(location.search);
 
@@ -34,3 +35,9 @@ export function verdictOf(f, plea) {
 }
 // the hook for part 2: the verdict once the trial is done ('repair' | 'prison' | 'partial'), else null
 export const c18Verdict = (f) => (CH18 && f?.c18_done && ['repair', 'prison', 'partial'].includes(f.c18_verdict) ? f.c18_verdict : null);
+
+// CH19 (docs/lba-maturity/CH19.md): chapter 19, "The Boat That Comes Back" (Arthur's toy boat, the sparks, the Cold
+// Flask, the Furnace in the valve room, the coupling ring). After chapter 18's card, in free play. `?ch19=old` turns it
+// off whole (and `?ch18=old` / `?ch1718=old` with it): no c19_ flag is read or written, the flask is not offered (a save
+// that has it keeps it, unused), nothing of the chapter is built.
+export const CH19 = CH18 && (typeof location === 'undefined' || !/[?&]ch19=old\b/.test(location.search));

@@ -18,7 +18,7 @@ import { ballLookMesh, swordMeshes } from './equiplook.js';
 import { blowgunModel, pistolModel, gloveModel, pulseModel } from './weapons.js';
 import { penguinModel, lanternModel } from './gadgets.js';
 import { jetpackModel } from './jetpack.js';
-import { pocketSetModel, lanceModel, forkModel, lineModel, flaskModel, lensModel } from './tools.js';
+import { pocketSetModel, lanceModel, forkModel, lineModel, flaskModel, lensModel, coldFlaskModel } from './tools.js';
 import { clockModel } from './francosworld.js';
 import { paintIcon } from './inventory.js';
 
@@ -230,7 +230,8 @@ const LOOKS = {
   pocketset: () => pocketSetModel(),   // (EQUIP-2a: tools.js)
   lance: () => lanceModel(),
   fork: () => forkModel(), line: () => lineModel(), heatflask: () => flaskModel(),   // (EQUIP-2b: tools.js)
-  rlens: () => lensModel(),   // (TEMPLE-163: tools.js)
+  rlens: () => lensModel(),
+  coldflask: () => coldFlaskModel(),   // (CH19: tools.js, art19.js)   // (TEMPLE-163: tools.js)
   darts: () => {
     const g = new THREE.Group();
     for (let i = -1; i <= 1; i++) {
@@ -484,7 +485,7 @@ if (INVLOOK) Object.assign(LOOKS, {
   },
   t6_medal: () => { const g = LOOKS.medallion(); g.traverse((o) => { if (o.isMesh && o.geometry.type === 'CylinderGeometry') o.material = M('#3ac8b8', { metalness: 0.5, roughness: 0.3 }); }); return g; },   // (its line: "the turquoise medallion")
 });
-const TILT = { lance: 1.0, pocketset: -0.2, fork: 0.5, line: 0.7, heatflask: 0.3, ticket: -0.2, sword: 0.9, shovel: 0.8, pulse: 0.7, blowgun: 1.0, blowtron: 1.0, laser: 1.2, darts: 0.6, permit: -0.25, pipemap: -0.25, leaflet: -0.2, plan: -0.25, key: 0.5, pliers: 0.4 };
+const TILT = { lance: 1.0, pocketset: -0.2, fork: 0.5, line: 0.7, heatflask: 0.3, coldflask: 0.3, ticket: -0.2, sword: 0.9, shovel: 0.8, pulse: 0.7, blowgun: 1.0, blowtron: 1.0, laser: 1.2, darts: 0.6, permit: -0.25, pipemap: -0.25, leaflet: -0.2, plan: -0.25, key: 0.5, pliers: 0.4 };
 // an item's look: its own when it has one, otherwise its painted icon's (inventory.js icon kinds)
 const BY_ID = { pstrip: 'strip', tstrip: 'strip', lidkey: 'key', okey: 'key', valvekey: 'key', stamp: 'permit', evacplan: 'plan', plans: 'plan', petition: 'permit', notebook: 'leaflet',
   kashes: 'coin', clovers: 'clover', crystals: 'crystal', kscreen: 'cloth', relay: 'cog', survey: 'pipemap', pcell: 'crystal', darts10: 'darts', t163ticket: 'ticket' };   // (darts10: the gadget shop's ten darts; without it the cog, a tester 5.12)
