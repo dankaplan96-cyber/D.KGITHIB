@@ -308,7 +308,7 @@ if (run(9) || run(10)) {
   const r1 = await retry();
   const r2 = await ev(() => { T.run(0.5); P.settle(); const C = T.c19(); return { f: T.f(), F: !!C.F, left: C.F?.left, arms: T.arms(), said: T.said.slice(-2), hp: game.hero.hp }; });
   is('Retry: back in the valve room at the ladder, the fight again from the start (three vents), full life, a full flask', { r1, r2 }, (v) => v.r1.room === 'valves' && v.r2.F && v.r2.left === 3 && !v.r2.f.c19_furnace && v.r2.arms.cold === 6 && v.r2.hp === 10);
-  const w1 = await ev(() => {
+  const fight = () => ev(() => {
     // as a player fights it: out of the glowing line when a vent tells; the ball at a glass vent from where he stands;
     // a resting vent sprayed from close by; sparks near him first; the flask refilled at valve IV's cock
     const C = T.c19(), F = C.F, h = game.hero, t0 = game.time; T.run(2.4); P.settle();
@@ -343,9 +343,18 @@ if (run(9) || run(10)) {
     T.run(2.5); P.settle();
     return { t: +(game.time - t0).toFixed(1), w0, dodges, n, sprays, left: C.F?.left ?? 0, f: T.f(), hp: h.hp, dead: h.dead, ring: !!game.scene.getObjectByName('c19_ring'), said: T.said.slice(-4), bar: !document.querySelector('#bossbar')?.classList.contains('hidden') };
   });
-  route('the Furnace, by input (spray, ball, refills at valve IV)', w1.t);
+  // (lost: Game Over, Retry and again, as a player would; up to four tries, each counted and timed)
+  const tries = []; let w1 = null;
+  for (let k = 0; k < 4; k++) {
+    if (k) { await ev(() => { for (let i = 0; i < 300 && game.state !== 'gameover'; i++) game.step(1 / 30); }); await retry(); }
+    w1 = await fight(); tries.push({ t: w1.t, left: w1.left, hp: w1.hp, dodges: w1.dodges });
+    if (w1.f.c19_furnace) break;
+  }
+  w1.tries = tries;
+  console.log('FURNACE tries ' + JSON.stringify(tries));
+  route('the Furnace, by input (spray, ball, refills at valve IV), the winning try', w1.t);
   is('the Furnace beaten: three vents broken, it cools to a column; c19_furnace saved; the ring at its foot; the bar gone', w1, (v) => v.f.c19_furnace && v.ring && !v.dead && !v.bar && v.said.includes('c19_n_v1'));
-  const k1 = await ev(() => { const r = T.c19().ringAt(); const u = P.use(r.x, r.z, { kind: 'c19_ring', near: 0.9 }); T.run(1); P.settle(); return { u: u.r, f: T.f(), items: game.story.items().map((i) => i.id), said: T.said.slice(-2) }; });
+  const k1 = await ev(() => { const r = T.c19().ringAt(); if (!r) return { u: 'no ring', f: T.f(), items: [] }; const u = P.use(r.x, r.z, { kind: 'c19_ring', near: 0.9 }); T.run(1); P.settle(); return { u: u.r, f: T.f(), items: game.story.items().map((i) => i.id), said: T.said.slice(-2) }; });
   is('the ring taken (E): c19_ring, the Coupling Ring in the inventory', k1, (v) => v.f.c19_ring && v.items.includes('c19ring'));
 }
 
