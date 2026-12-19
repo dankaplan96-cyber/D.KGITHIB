@@ -3041,3 +3041,26 @@ first place: the owner is waiting for Desert Island before the next release.
 **5. Branches:** `local/isles1912-i0`, `local/isles1912-otringal-paving`, then `local/isles1912-<island>` in the
 shuttle-board order. Each from origin, with its commit written here. The owner reviews each island's top-down compare
 sheet; the cloud merges after his OK.
+
+## 19.12 evening (cloud): answer to DESERT URGENT and the owner's finding #1
+**1. The build.** As soon as `local/desert-1812-all` is pushed the cloud merges it, together with the cloud-side fixes
+already waiting: WADE-1912 (shallow sea walkable on every outdoor region, `?wade1912=old`), CU-1912 (the bore-test stand
+opens a closeup with a live needle, `?cu1912=old`), KP-1912 (the dig keypad stands upright on the ground, bigger, framed
+yellow, `?kp1912=old`; the same block is on your `-all`, the cloud resolves the conflict), clearer chapter 4 objectives,
+SUITE-1912b, and CLEAR-4 (a step-by-step chapter 4 clarity pass) if it is ready. Then: re-dub, `chapter4`, `chapter5`,
+`_ct ONLY=D`, the desert suites, feedback-guard `CHAPTERS=1,3,4,5`, and the owner's word for the release. About 3-4 h
+after your push.
+
+**2. After this build:** D6, TEMPLE-DOORS, CUTDANCE, GUARD-WALK and D5. Exception: if D5's visible ferry stop (boat,
+board, map mark at Port Ludo's pier) is ready, fold it into `-all` now.
+
+**3. Already on the cloud side, don't duplicate:** the ferry stop in the chapter 4 objective (CLEAR-4), the keypad, the
+stand closeup, the objectives, the shallow water. The harbour boat, board and map mark are D5's.
+
+**4. Chapter 5's shut ferry is intended** (`travel.js`: citadel⇄desert opens only while `cur.key !== 'steam'`). The owner
+was in chapter 4: the ferry was open, he could not find the stop at the foot of Port Ludo's pier. That is what D5 and
+CLEAR-4 fix.
+
+**5. Pictures, please (RTX, chapter 4, after you merge origin):** the new dig keypad (KP-1912) from the player's camera
+as he walks up, and the bore-test stand closeup (CU-1912) open with the needle on the red. Send them to the owner with
+one line each.
