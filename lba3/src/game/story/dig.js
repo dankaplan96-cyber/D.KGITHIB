@@ -281,7 +281,7 @@ export class Dig extends ChapterBase {
         // (PUZZLES-205: asleep against the rope he only snores; after the rope he dreams, or grumbles if he was woken)
         if (this.doranOnRope() && CLEAR4) {
           // (CLEAR-4: the first talk says the way, in Twinsen's thought; the key toasts at every talk until he is Discreet)
-          const first = !f.p205_tug && !this._cl4Asleep; this._cl4Asleep = true;
+          const first = !this._cl4Asleep; this._cl4Asleep = true;   // (a tug first, then a talk: the way is still said once)
           return c([['doran', 'p205_doran_snore'], ...(first ? [['hero', 'cl4_tw_asleep']] : [])], () => this.doranKey());
         }
         if (this.doranOnRope()) return c([['doran', 'p205_doran_snore'], ...(f.p205_tug ? [] : [['hero', 'p205_tw_asleep']])]);
@@ -676,6 +676,15 @@ export class Dig extends ChapterBase {
     const f = this.f, g = this.game, D = g.regions?.built('desert'), K = (a, d) => g.hud?.key?.(a) ?? d;
     if (!f.c4_started || f.c4_digOpen) return null;
     if (!this.onDesert()) return { id: 'c4:back', dir: 'cl4_h_back_dir', place: 'cl4_h_back_pl', sol: ['cl4_h_back_sol', { k: K('interact', 'E') }], mark: null };
+    // (the post in a storm, the desk; the bore test's three steps: the generic Hint had no solution for them)
+    if (f.c4_ilka && !f.c4_notebook) return { id: 'c4:post', dir: 'cl4_h_post_dir', place: 'cl4_h_post_pl', sol: ['cl4_h_post_sol', { k: K('interact', 'E') }], mark: null };
+    const T = this.test, S = T.S;
+    if (f.c4_notebook && T.objective4() && S && f.dt_hail && !f.dt_strip) {
+      const k = { k: K('interact', 'E') };
+      if (f.dt_again) return { id: 'c4:strip', dir: 'cl4_h_strip_dir', place: 'cl4_h_strip_pl', sol: ['cl4_h_strip_sol', k], mark: { x: S.strip.x, z: S.strip.z } };
+      const c = S.cut.touch();
+      return { id: f.dt_second ? 'c4:test2' : 'c4:test', dir: 'cl4_h_test_dir', place: 'cl4_h_test_pl', sol: ['cl4_h_test_sol', k], mark: { x: c.x, z: c.z } };
+    }
     if (this.doranOnRope() && D?.rope) return { id: 'c4:rope', dir: 'cl4_h_rope_dir', place: 'cl4_h_rope_pl', sol: ['cl4_h_rope_sol', { b: K('b4', 'b4'), k: K('interact', 'E') }], mark: { x: D.rope.x, z: D.rope.z } };
     return null;
   }

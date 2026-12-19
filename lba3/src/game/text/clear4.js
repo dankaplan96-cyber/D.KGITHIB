@@ -40,4 +40,13 @@ Object.assign(STR.en, {
   cl4_h_back_dir: 'The lightning is yours. The dig is on Desert Island.',
   cl4_h_back_pl: "The ferry back leaves from Citadel's harbour.",
   cl4_h_back_sol: "Board the ferry at the harbour ({k}), then go to the dig's gate and enter Ilka's code.",
+  cl4_h_post_dir: "Ilka's notebook is on the foreman's desk, inside the research post.",
+  cl4_h_post_pl: 'The post is east of Kesh. In a sandstorm the drones go blind and the gate guard goes indoors.',
+  cl4_h_post_sol: "Wait by the post's gate for a sandstorm, walk in through the open gate to the office, and Search the desk ({k}).",
+  cl4_h_test_dir: "Dallan wants his bore test run at the stand by the post.",
+  cl4_h_test_pl: "The cutoff lever is on the stand's board, beside the DRILL dial.",
+  cl4_h_test_sol: 'At the lever ({k}): lever up runs the drill. Watch the DRILL needle and cut when it touches the red.',
+  cl4_h_strip_dir: 'Dallan wants the carbon copy of the test.',
+  cl4_h_strip_pl: "The recorder's paper sticks out at the front of the stand's desk.",
+  cl4_h_strip_sol: 'Tear Off the paper ({k}).',
 });

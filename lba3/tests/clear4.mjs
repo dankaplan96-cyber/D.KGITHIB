@@ -3,7 +3,8 @@
 //      shows the Discreet key and the use key; the objective's sub-line names Discreet with its key; a second talk does
 //      not repeat the thought; a first tug (Normal) already shows the key; in Discreet the prompt is Ease Out and the
 //      rope comes out; the Hint's row for the step names Discreet's key
-//   B  every objective of the chapter (staged by its flags, one state after another) names a place and an action
+//   B  each objective of the chapter up to the temple's door (staged by its flags, one state after another) names a place
+//      and an action (the temple's own steps: TEMPLE-163's suites); the Hint's rows for the post and the bore test
 //   C  the lightning detour, leg by leg: the pearl (Rector Hougo, the School of Magic); Bersimon's tent (Citadel's north
 //      plateau) with the ferry from Desert Island's pier under it, and a star on that pier; on Citadel the ferry line
 //      is gone; Bersimon's lightning ends with Twinsen's way back; on Citadel the headline is the ferry back, with a star
@@ -109,6 +110,15 @@ const b4 = await ev(() => { P.tap('Digit4', 0.1); return game.hero.behaviour; })
 const a5 = await useRope();
 is('A INPUT: Discreet (key 4): the prompt is Ease Out; the rope comes out from under him', { b4, a5 }, (v) => v.b4 === 'discreet' && v.a5.label === 'p205_p_ease' && v.a5.rope && v.a5.sneak);
 await ev(() => P.tap('Digit1', 0.1));
+// a tug first, then a talk: the way is still said (staged back: the rope under him again, the talk not yet had)
+await ev(() => { const G = game; Object.assign(G.flags, { c4_rope: false, p205_sneak: false, p205_woke: false, p205_tug: 0 }); G.rooms.desert.rope.setVisible(true); G.story.cur._cl4Asleep = false; G.story.refreshCast(); G.step(0.3); P.settle(); });
+iso('the rope put back under the sleeping Doran by its flags, the talk not had');
+await toPier();
+const a6 = await useRope();
+const a7 = await talkDoran();
+is('A INPUT: a tug first (no talk yet), then a talk: Twinsen still says the way once', { a6, a7 }, (v) => v.a6.tug === 1 && !v.a6.rope && has(v.a7.said, /slip it out from under him, quietly/));
+await ev(() => { P.tap('Digit4', 0.1); }); const a8 = await useRope(); await ev(() => P.tap('Digit1', 0.1));
+is('A INPUT: then Discreet: the rope out', a8, (v) => v.rope && v.sneak);
 
 // ---------------------------------------------------------------- D: Ilka at her camp
 const d1 = await ev(() => { T.set({ c4_yacht: 'camp', c4_rode: true }); const n = P.npc('ilka'); return { stars: T.stars(), ilka: n ? { x: +n.pos.x.toFixed(1), z: +n.pos.z.toFixed(1) } : null }; });
@@ -119,18 +129,21 @@ const STEPS2 = [
   ['Ilka: the research post in a sandstorm', { c4_ilka: true }, /research post.*sandstorm|sandstorm.*research post/],
   ['the notebook: the dig\'s gate, the code from Ilka\'s notebook', { c4_notebook: true, c4_yacht: 'village' }, /dig's gate.*code from Ilka's notebook/],
 ];
+const h0 = await ev(() => { T.set({ c4_ilka: true }); return T.hint(); });
+is('the Hint has the post\'s own row (the storm, the desk)', h0, (v) => v?.id === 'c4:post' && v.sol[0] === 'cl4_h_post_sol');
 for (const [label, fl, re] of STEPS2) { const o = await ev((fl) => { T.set(fl); return T.obj(); }, fl); is('B objective, ' + label, o, (v) => re.test(v)); }
 const t1 = await ev(() => {
   T.set({ dt_hail: true });
   const S = game.regions.built('desert').stand, c = S.cut.touch(), o = T.obj(), st = T.stars();
   const near = (p) => st.some((s) => !s.way && Math.hypot(s.x - p.x, s.z - p.z) < 0.3);
-  const r = { o, lever: near(c), board: near(S.board) };
-  T.set({ dt_cut: true, dt_second: true }); r.o2 = T.obj(); r.lever2 = near(S.cut.touch()) || T.stars().some((s) => Math.hypot(s.x - S.cut.touch().x, s.z - S.cut.touch().z) < 0.3);
-  T.set({ dt_again: true }); r.o3 = T.obj(); r.strip = T.stars().some((s) => Math.hypot(s.x - S.strip.x, s.z - S.strip.z) < 0.3);
+  const r = { o, lever: near(c), board: near(S.board), h1: T.hint()?.id };
+  T.set({ dt_cut: true, dt_second: true }); r.o2 = T.obj(); r.h2 = T.hint()?.id; r.lever2 = near(S.cut.touch()) || T.stars().some((s) => Math.hypot(s.x - S.cut.touch().x, s.z - S.cut.touch().z) < 0.3);
+  T.set({ dt_again: true }); r.o3 = T.obj(); r.h3 = T.hint()?.id; r.strip = T.stars().some((s) => Math.hypot(s.x - S.strip.x, s.z - S.strip.z) < 0.3);
   return r;
 });
 is('B+D the bore test: the post\'s test stand and the cutoff; the star on the lever', t1, (v) => /post's test stand/.test(v.o) && /cutoff/.test(v.o) && v.lever);
 is('B+D the second run: the stand\'s lever; the star on the lever', t1, (v) => /again at the stand's lever/.test(v.o2) && v.lever2);
+is('the Hint has the bore test\'s rows: the lever, the second run, the paper', t1, (v) => v.h1 === 'c4:test' && v.h2 === 'c4:test2' && v.h3 === 'c4:strip');
 is('B+D the carbon: the recorder\'s paper at the front of the stand\'s desk; the star on the paper', t1, (v) => /recorder's paper.*stand's desk/.test(v.o3) && v.strip);
 
 // ---------------------------------------------------------------- C: the lightning detour
