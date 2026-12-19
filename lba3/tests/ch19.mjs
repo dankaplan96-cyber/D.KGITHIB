@@ -69,9 +69,9 @@ const helpers = () => ev(async () => {
       while (G.time - t0 < maxT && !h.dead) {
         if (G.state !== 'play') { if (++blocked > 40) { if (T.log) T.log.push(['stuck', G.state, G.dialog?.open ?? null]); break; } P.settle(); G.step(0.05); continue; }
         const s = T.near(); if (!s) { if (T.c19().sparks.some((x) => x.alive)) { G.step(0.2); continue; } break; }
-        if (G.hero.arms.cold <= 0 && fill) { T.fill(fill); T.equip(); continue; }
+        if (G.hero.arms.cold <= 0 && fill) { const fr = T.fill(fill); if (T.log) T.log.push(['fill', fr, h.hp, G.room?.id ?? '-', +h.pos.x.toFixed(1), +h.pos.z.toFixed(1), T.c19().spot, T.c19().sparks.length]); T.equip(); continue; }
         const d = Math.hypot(s.pos.x - h.pos.x, s.pos.z - h.pos.z);
-        if (T.log && T.log.length < 60) T.log.push([+(G.time - t0).toFixed(1), s.id, s.state, +s.pos.x.toFixed(1), +s.pos.y.toFixed(1), +s.pos.z.toFixed(1), +h.pos.x.toFixed(1), +h.pos.z.toFixed(1), +s.glassT.toFixed(1), h.arms.cold, G.hero.combat?.weapon]);
+        if (T.log && T.log.length < 60) T.log.push([+(G.time - t0).toFixed(1), s.id, s.state, +s.pos.x.toFixed(1), +s.pos.y.toFixed(1), +s.pos.z.toFixed(1), +h.pos.x.toFixed(1), +h.pos.z.toFixed(1), +s.glassT.toFixed(1), h.arms.cold, G.hero.combat?.weapon, h.hp, G.room?.id ?? '-', T.c19().spot]);
         if (d > 2.4) { P.go(s.pos.x, s.pos.z, { tol: 1.8, maxT: 2, fight: false }); continue; }
         P.face(s.pos.x, s.pos.z, 0.6);
         if (s.glassT > 0.4) { for (let w = 0; w < 60 && G.ball.state !== 'idle'; w++) G.step(1 / 30); P.tap('KeyF', 0.05); balls++; G.step(0.7); }
@@ -210,14 +210,14 @@ if (run(5) || run(6) || run(7) || run(8)) {
     const toastSteam = T.toasts.includes('c19_toast_steam');
     const n0 = T.said.length; const u0 = P.use(g0.x, g0.z, { kind: 'c19_winch', near: 1.6 }); const winchHot = T.said.slice(n0);
     // spray the grate
-    P.go(g0.x + 2.2, g0.z, { tol: 0.5, fight: false, maxT: 6 }); T.equip(); P.face(g0.x, g0.z, 0.6); P.tap('KeyK', 0.05); game.step(0.3);
+    P.go(g0.x + 2.2, g0.z, { tol: 0.5, fight: false, maxT: 6 }); T.equip(); let tries = 0; for (let k = 0; k < 4 && !C._ventCool; k++) { tries++; P.settle(); P.face(g0.x, g0.z, 0.6); P.tap('KeyK', 0.05); game.step(0.5); }
     const cool = C._ventCool;
     const u1 = P.use(g0.x, g0.z, { kind: 'c19_winch', near: 1.4 }); T.run(1.5);
     const sp = T.sparks().length;
     const b = T.breakAll(60);
     const n1 = T.said.length; T.run(2); P.settle();
     const cold0 = game.hero.arms.cold; const fill = T.fill(game.world.well);
-    return { go: r.r, dHot, toastSteam, winchHot, cool, sp, b, said: T.said.slice(n1), f: T.f(), cold0, fill, t: +(T.t() - t0).toFixed(1) };
+    return { go: r.r, tries, dHot, toastSteam, winchHot, cool, sp, b, said: T.said.slice(n1), f: T.f(), cold0, fill, t: +(T.t() - t0).toFixed(1) };
   });
   route('the yard to the well, and the well', w1.t);
   is('the well: the grate\'s steam pushes him back while hot (the toast); the winch refused hot; sprayed, it cools; the winch: two sparks from the bucket; broken; Arthur: the well water is cold; c19_wl', w1, (v) => v.dHot > 1.2 && v.toastSteam && v.winchHot.includes('c19_tw_steam') && v.cool && v.sp === 2 && v.b.left === 0 && v.said.includes('c19_ar_w2') && v.f.c19_wl);
@@ -227,11 +227,11 @@ if (run(5) || run(6) || run(7) || run(8)) {
 if (run(8)) {
   const mid = await ev(() => localStorage.getItem('lba3_save_v1'));
   const m1 = await reopen(mid);
-  const m2 = await ev(() => ({ f: T.f(), arms: T.arms(), obj: T.obj(), arthur: T.pos('arthur'), stars: T.stars().length, j: T.journal() }));
-  is('mid-chapter save (after the well) reloaded: the flags, the flask and its sprays, the step (the well done), Arthur at the quay, two stars', { m1, m2 }, (v) => v.m1.state === 'play' && v.m2.f.c19_wl && !v.m2.f.c19_qy && v.m2.arms.has && v.m2.arms.cold === 6 && v.m2.stars === 2 && v.m2.arthur && Math.hypot(v.m2.arthur.x + 104.6, v.m2.arthur.z - 42.4) < 2 && v.m2.j.includes('c19_j_wl'));
+  const m2 = await ev(() => ({ f: T.f(), arms: T.arms(), obj: T.obj(), arthur: T.pos('arthur'), aw: T.c19().watch(T.c19().nextSpot()), next: T.c19().nextSpot(), stars: T.stars().length, j: T.journal() }));
+  is('mid-chapter save (after the well) reloaded: the flags, the flask and its sprays, the step (the well done), Arthur at the next place, two stars', { m1, m2 }, (v) => v.m1.state === 'play' && v.m2.f.c19_wl && !v.m2.f.c19_qy && v.m2.arms.has && v.m2.arms.cold === 6 && v.m2.stars === 2 && v.m2.arthur && v.m2.aw && Math.hypot(v.m2.arthur.x - v.m2.aw.x, v.m2.arthur.z - v.m2.aw.z) < 2 && v.m2.j.includes('c19_j_wl'));
 }
 if (run(7) || run(8) || run('Q')) {
-  if (ONLY && ONLY.has('Q')) await reopen(await stage({ ...CARD, c19_on: true, c19_boat: true, c19_trail: true, c19_flask: true, c19_yard: true, c19_wl: true, c19_sq: true }, null, { x: -101, z: 41 }, 6));
+  if (ONLY && ONLY.has('Q')) await reopen(await stage({ ...CARD, c19_on: true, c19_boat: true, c19_trail: true, c19_flask: true, c19_yard: true, c19_wl: true }, null, { x: -101, z: 41 }, 6));
   const q1 = await ev(() => {
     const t0 = T.t(), Q = { x: -100.2, z: 43.3 };
     P.go(Q.x, Q.z, { tol: 1.2, fight: false }); T.run(1);
@@ -246,10 +246,10 @@ if (run(7) || run(8) || run('Q')) {
     P.go(p.x + 2.4, p.z + 1.2, { tol: 0.6, fight: false }); T.run(0.5);
     const n0 = T.said.length; P.use(p.x, p.z, { kind: 'c19_pipe', near: 1.3 }); const look = T.said.slice(n0);
     if (game.hero.arms.cold < 2) T.fill(game.world.well);
-    P.go(p.x + 2.2, p.z + 0.8, { tol: 0.5, fight: false, maxT: 8 }); T.equip(); P.face(p.x, p.z, 0.6); P.tap('KeyK', 0.05); game.step(0.3); const cool = C._pipeCool; T.run(1.5);
-    const sp = T.sparks().length; const b = T.breakAll(60, game.world.well);
+    P.go(p.x + 0.5, p.z - 2.3, { tol: 0.5, fight: false, maxT: 8 }); T.equip(); let tries = 0; for (let k = 0; k < 4 && !C._pipeCool; k++) { tries++; P.settle(); P.face(p.x, p.z, 0.6); P.tap('KeyK', 0.05); game.step(0.5); } const cool = C._pipeCool; const at = { tries, st: game.hero.behaviour, act: game.hero.acting ?? null, x: +game.hero.pos.x.toFixed(1), z: +game.hero.pos.z.toFixed(1), spot: C.spot, w: game.hero.combat?.weapon, cold: game.hero.arms.cold, last: game.gadgets?.tools?.lastSpray }; T.run(1.5);
+    const sp = T.sparks().length; T.log = []; const b = T.breakAll(60, game.world.well); b.log = T.log; T.log = null;
     const n1 = T.said.length; T.run(2); P.settle();
-    return { look, cool, sp, b, said: T.said.slice(n1), f: T.f(), t: +(T.t() - t0).toFixed(1), obj: T.obj(), toasts: T.toasts.slice(-4) };
+    return { look, cool, at, sp, b, said: T.said.slice(n1), f: T.f(), t: +(T.t() - t0).toFixed(1), obj: T.obj(), toasts: T.toasts.slice(-4) };
   });
   route('the quay to the square, and the square', s1.t);
   is('the square: the post too hot to touch (his line); sprayed, the pipe quiet; two sparks drop out; broken; Arthur: the stall man\'s lunch; c19_sq; all three: the toast, back to Zoé', s1, (v) => v.look.includes('c19_tw_pipe') && v.cool && v.sp === 2 && v.b.left === 0 && v.said.includes('c19_ar_s2') && v.f.c19_sq && /Back to Zoé/.test(v.obj));
@@ -284,9 +284,9 @@ if (run(9) || run(10)) {
   const v2 = await ev(() => {
     const C = T.c19(), F = C.F, h = game.hero;
     const breakVent = (maxT = 30) => {
-      const t0 = game.time;
+      const t0 = game.time; let stall = 0;
       while (game.time - t0 < maxT && F.left > 0 && !h.dead) {
-        if (game.state !== 'play') { P.settle(); continue; }
+        if (game.state !== 'play') { if (game.state === 'gameover' || ++stall > 60) break; P.settle(); game.step(0.05); continue; }
         const v = F.vents.find((x) => !x.broken && x.glassT > 0.5) || F.vents.find((x) => !x.broken && x.state === 'rest' && x !== F.cur);
         if (!v) { game.step(0.1); continue; }
         const sx = v.pos.x + Math.sin(v.angle) * 2.2, sz = v.pos.z + Math.cos(v.angle) * 2.2;
@@ -310,9 +310,9 @@ if (run(9) || run(10)) {
   is('Retry: back in the valve room at the ladder, the fight again from the start (three vents), full life, a full flask', { r1, r2 }, (v) => v.r1.room === 'valves' && v.r2.F && v.r2.left === 3 && !v.r2.f.c19_furnace && v.r2.arms.cold === 6 && v.r2.hp === 10);
   const w1 = await ev(() => {
     const C = T.c19(), F = C.F, h = game.hero, t0 = game.time; T.run(2.4);
-    let n = 0;
+    let n = 0, stall = 0;
     while (game.time - t0 < 240 && C.F && !h.dead) {
-      if (game.state !== 'play') { P.settle(); continue; }
+      if (game.state !== 'play') { if (game.state === 'gameover' || ++stall > 60) break; P.settle(); game.step(0.05); continue; }
       // sparks close by first
       const s = T.near();
       if (s && s.pos.distanceTo(h.pos) < 3.2) { if (s.glassT > 0.4) { P.face(s.pos.x, s.pos.z, 0.3); for (let w = 0; w < 60 && game.ball.state !== 'idle'; w++) game.step(1 / 30); P.tap('KeyF', 0.05); game.step(0.5); } else if (h.arms.cold > 0) { P.face(s.pos.x, s.pos.z, 0.3); P.tap('KeyK', 0.05); game.step(0.3); } else { T.fill({ x: 5004.2, z: -3.25 }); T.equip(); } continue; }
@@ -370,6 +370,26 @@ if (run(13)) {
   await reopen(await stage({ ...VAL }, 'office', null, 4), '?nocine&ch19=old');
   const o3 = await ev(() => { T.run(2); const f = T.f(); return { f, zoe: T.pos('zoe'), arthur: T.pos('arthur'), obj: T.obj(), cycle: game.weapons.owns('coldflask') }; });
   is('?ch19=old on a mid-chapter save: its c19_ flags kept untouched, nobody placed by it, the flask not usable', o3, (v) => v.f.c19_qy && !/Back to Zoé/.test(v.obj) && !v.cycle);
+}
+
+// ---------------------------------------------------------------- DC (ONLY=DC only): draw calls, default and ?ch19=old
+// (the same frame drawn three times, the last count kept: the harbour with the boat on the water, the water office
+//  with Zoé, Mira and Arthur, the valve room mid-fight)
+if (ONLY && ONLY.has('DC')) {
+  const dc = () => ev(async () => { const G = game; for (let i = 0; i < 30; i++) G.step(1 / 30); const R = G.renderer.renderer; let c = 0, tr = 0; for (let i = 0; i < 3; i++) { R.info.reset(); G.renderer.render(); c = R.info.render.calls; tr = R.info.render.triangles; } return { calls: c, tris: tr, room: G.room?.id ?? 'citadel', F: !!T.c19()?.F, boat: !!G.scene.getObjectByName('c19_boat') }; });
+  const out = {};
+  const HB = { ...CARD, c19_on: true, c19_boat: true }, OF = { ...CARD, c19_on: true, c19_boat: true, c19_trail: true }, VD = { ...VAL, c19_down: true };
+  for (const [k, q] of [['old', '?nocine&ch19=old'], ['new', '?nocine']]) {
+    await reopen(await stage(HB, null, { x: -102.5, z: 42.6 }), q);
+    await ev(() => { game.hero.angle = 0.6; });
+    out[k + '_harbour'] = await dc();
+    await reopen(await stage(OF, 'office', null), q);
+    out[k + '_office'] = await dc();
+    await reopen(await stage(VD, 'valves', null, 6), q);
+    await ev(() => { P.settle(); for (let i = 0; i < 60; i++) game.step(1 / 20); P.settle(); });
+    out[k + '_valves'] = await dc();
+  }
+  console.log('DRAWCALLS ' + JSON.stringify(out));
 }
 
 done();

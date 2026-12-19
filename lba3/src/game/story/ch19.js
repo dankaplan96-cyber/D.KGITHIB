@@ -90,7 +90,7 @@ export class Ch19 {
     let best = null, bd = 1e9; for (const p of P) { const d = Math.hypot(p.x - S.x, p.z - S.z); if (d < bd) { bd = d; best = p; } }
     return best && bd < 5 ? best : null;
   }
-  grate() { const w = this.W()?.well; return w ? { x: w.x, z: w.z + 1.7 } : null; }
+  grate() { const w = this.W()?.well; return w ? { x: w.x + 1.75, z: w.z } : null; }   // (the well's crank side, where one stands to wind it: town.js well, the crank at +1.18 m east; the well's ring is 1.25 m)
   officeDoor() { return this.W()?.houses?.find((h) => h.id === 'water')?.door || null; }
   yard() { const d = this.officeDoor(); return d ? { x: d.x + 3.6, z: d.z + 1.0 } : null; }
   ground(x, z, y = 30) { return this.game.physics.groundAt(x, z, y); }
@@ -136,7 +136,7 @@ export class Ch19 {
   }
   watch(k) {
     if (k === 'sq') { const p = this.squarePost(); return p && { x: p.x + 2.2, z: p.z + 2.6 }; }
-    if (k === 'wl') { const g = this.grate(); return g && { x: g.x + 2.4, z: g.z + 1.2 }; }
+    if (k === 'wl') { const g = this.grate(); return g && { x: g.x + 1.6, z: g.z + 2.4 }; }
     if (k === 'qy') return { x: QUAY.x - 1.6, z: QUAY.z - 1.6 };
     return null;
   }
@@ -407,7 +407,7 @@ export class Ch19 {
       const blow = Math.sin(g.time * 2.4) > -0.3;
       if (blow && Math.random() < dt * 22) g.particles.spawn({ x: p.x + (Math.random() - 0.5) * 0.6, y: y + 0.1, z: p.z + (Math.random() - 0.5) * 0.6, vy: 2.6 + Math.random(), color: '#f6f8ff', a: 0.5, s0: 0.2, s1: 1.1, life: 1.0, add: 0.3, cell: 0, fi: 0.05, fo: 0.5, drift: 0.2 });
       const dx = h.pos.x - p.x, dz = h.pos.z - p.z, d = Math.hypot(dx, dz);
-      if (blow && d < 1.35 && !h.dead) {
+      if (d < 1.35 && !h.dead) {   // (the push all the time it is hot: the pulses are only its look)
         const k = (1.45 - d) / (d || 1);
         g.physics.move(h, dx * k * Math.min(1, dt * 10), dz * k * Math.min(1, dt * 10));
         if (!this._told.steam) { this._told.steam = true; g.hud.toast('c19_toast_steam'); g.audio.play('tSteam', h.pos); }
@@ -530,7 +530,7 @@ export class Ch19 {
   interact(it) {
     const g = this.game, f = this.f;
     switch (it.kind) {
-      case 'c19_fill': { const T = g.gadgets?.tools; if (T?.coldFill()) g.hud.toast('c19_toast_filled'); T?.fill?.(); return true; }   // (the lance too, if he carries it)
+      case 'c19_fill': { const T = g.gadgets?.tools; if (T?.coldFill()) { g.hud.toast('c19_toast_filled'); if (!this.F) g.save(false); } T?.fill?.(); return true; }   // (the lance too, if he carries it)
       case 'c19_pipe': this.epi.chain([['hero', 'c19_tw_pipe']]); return true;
       case 'c19_winch':
         if (!this._ventCool) { this.epi.chain([['hero', 'c19_tw_steam']]); return true; }
