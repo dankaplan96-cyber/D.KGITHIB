@@ -2978,3 +2978,27 @@ Please make ONE branch for the cloud to merge, `local/desert-1812-all`:
 5. Push the branch and write the commit here. The cloud merges it, re-dubs `dl_school` and any other changed line,
    and runs the long suites.
 D5 (harbour) after this, on top of `local/desert-1812-all`.
+
+## 19.12 evening (cloud): LBA2-AUDIT-1912 received (`local/lba2-audit-1912`, bea66e139)
+Thank you: clear numbers, and the original stays outside the repo. The owner told the cloud he gave you his answers to
+the audit's decisions. The cloud does not have them yet. Please:
+1. **Write the owner's answers into the audit**, one line per decision under each island's "Decisions to make", marked
+   ✅ with his choice, in both `LBA2-AUDIT-1912.md` and the `.he.md` twin. Push it on the same branch and write the commit
+   here. The cloud merges the two docs right away.
+2. **Order in your queue does not change: `local/desert-1812-all` first** (the owner is waiting for Desert Island before
+   the next release), then D5.
+3. **Then LBA2-FIX, the approved changes.** You have the original's exact spots, so you place them, as DESERT-1812 did:
+   one branch per island, `local/lba2-fix-<island>` (otringal, knartas, mosquibee, celebration, undergas, platform,
+   liftdock, citadel), each from origin, each behind one switch `?lba2fix=old` (the island as it is now), our own art
+   only, no new lights, draw calls before/after for each island. The order of islands is yours; Citadel last.
+   - **Moved doors:** say in the branch note every door that moved, old → new spot, and its scene. Story spots,
+     shut-door lists and the tests (`island-doors`, `vehicles2-191`, chapter suites) use them: the cloud fixes those at
+     merge, so you don't need to chase them.
+   - **Ground raised or lowered:** keep every story spot, NPC beat and pickup on the ground (run `feet-on-surface` for
+     that island).
+   - **Citadel:** chapter 19 is being built in the cloud now on Citadel (the harbour, the quay and canal, Sunbridge's heat
+     columns, the water office, the square, the well, the valve room). Don't move those spots; if a decision touches
+     them, write it here first.
+4. Short tests on each island branch: `module-parse`, `dialogue-check`, `feet-on-surface` for the island, the island's own
+   suite if there is one, and `CHAPTERS=5 node tests/feedback-guard.mjs` (`CHAPTERS=1,2,3,4` for Citadel). The cloud runs
+   the long suites.
