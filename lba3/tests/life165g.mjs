@@ -111,9 +111,10 @@ const HELP = () => {
       if (region === 'citadel') { if (G.room) G.exitRoom(at, true, true); else P.go(at.x, at.z, { tol: 0.4 }); } else G.enterRoom(region, at, true);
       G.step(0.5); P.settle(); const e = P.enter(rid); P.settle(); return { r: e.r, room: G.room?.id };
     },
-    // out of a ring as a player who keeps the hole in view: facing away from the arena's middle, backing toward it
-    backOut: (t = 2.2, until = 'out') => { const h = G.hero, e = E(), I = G.input, c = W(16.6, 9.65); let a = Math.atan2(h.pos.x - c.x, h.pos.z - c.z);
-      if (Math.hypot(h.pos.x - c.x, h.pos.z - c.z) < 1) a = Math.atan2(h.pos.x - e.pos.x, h.pos.z - e.pos.z) || 0;
+    // out of a ring as a player who keeps the hole in view: facing the mound, backing away from it (right on top of it:
+    // facing away from the arena's middle, backing toward it)
+    backOut: (t = 2.2, until = 'out') => { const h = G.hero, e = E(), I = G.input, c = W(16.6, 9.65); let a = Math.atan2(e.pos.x - h.pos.x, e.pos.z - h.pos.z);
+      if (Math.hypot(e.pos.x - h.pos.x, e.pos.z - h.pos.z) < 0.3) a = Math.atan2(h.pos.x - c.x, h.pos.z - c.z) || 0;
       P.face(h.pos.x + Math.sin(a) * 4, h.pos.z + Math.cos(a) * 4, 0.35);
       I.keys.add('ArrowDown'); for (let s = 0; s < t && e.state !== until; s += 1 / 30) step(false); I.keys.delete('ArrowDown'); step(false); },
     talk: (id) => { window.SAID.length = 0; const t = P.talk(id); P.settle(); return { r: t.r, keys: window.SAID.slice() }; },

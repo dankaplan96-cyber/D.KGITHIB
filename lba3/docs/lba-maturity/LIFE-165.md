@@ -1021,7 +1021,21 @@ calmed: the monster room was "a cacophony" of textures.
   - What is added is the rewards, each its own mesh so it can be hidden once taken: the satchel and its web lump (2),
     and the jar (1). They cast no shadow.
   - The spider door's +1 is likely one of those two, seen down the gallery (not isolated).
-  - In a fight, add the boss (the mite rig's meshes, scaled), its three line planes, and in B6 the two young.
+  - From the boss's chapter on, the boss itself is drawn too. Counts from `tests/life165g.mjs`, same method:
+    - Spider cave door: 36 in chapter 1, 50 with the weaver on its shelf in chapter 2.
+    - Spider cave fight, with its two young: 61. The eight-legged rig is many small meshes, each with its shadow.
+    - Monster room door, the sand-horn in its crater: 27 (23 in chapter 1).
+    - Monster room fight: 26.
+- **Timings, as built.**
+  - B6: the line follows him and then holds for its last 0.5 s. The reel opening is 2.2 s.
+  - B7: the ring takes 1.3 s and the opening 3.0 s, or 2.6 s in phase 2.
+  - Normal walks at 2.0 m/s and turns at 100°/s, and these timings are sized for that.
+  - Backing out (1.78 m/s) clears the ring with the hole kept in view.
+  - Shorter openings let the test's throws miss while he was still turning.
+- **B7 and B2.** Both use the `Crawler` ring as their tell, but the fights differ.
+  - B2 slams where it stands.
+  - B7 hunts him as a mound under the floor and comes up under him, with a feint in phase 2.
+  - B7 can only be hit while its head is out of the hole.
 - **Test.** `SERVE=1 node tests/life165g.mjs`. Automated runtime only (SwiftShader).
 - **Not checked.** Real hardware or GPU time, a person playing it, the new lines spoken (no voices recorded), and the
   look against the owner's eye.
