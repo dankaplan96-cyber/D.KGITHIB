@@ -43,9 +43,9 @@ let r = await ev(() => { const G = game, D = G.rooms.desert, o = TT.o, d = D.d18
   const guide = d?.guide, blocked = guide ? G.physics.blockedAt(guide.x, guide.z, gr(guide), 0.45) : null;
   const glow = D.group.children.filter((m) => /^park170 (flame|glow)$/.test(m.name)).length;
   const broom = d?.pieces.find((p) => p.name === 'broom'), lamp = d?.pieces.find((p) => p.name === 'lamp');
-  return { d: !!d, kit: d?.kit, cleared: d?.cleared, cols: d?.cols.length, doors, read: L(read), lamp: lamp && { ...lamp, rel: [+(lamp.x - 53.5).toFixed(2), +(lamp.y - 0.5).toFixed(2)] }, glow,
+  return { d: !!d, d6: !!D.parkD6, kit: d?.kit, cleared: d?.cleared, cols: d?.cols.length, doors, read: L(read), lamp: lamp && { ...lamp, rel: [+(lamp.x - 53.5).toFixed(2), +(lamp.y - 0.5).toFixed(2)] }, glow,
     broom: broom && { y: broom.y, ground: gr(TT.L(broom.x, broom.z)) }, guide: L(guide), guideY: guide && gr(guide), blocked, open: !!D.bu70.parkOpen, grille: d?.grille.visible, gcol: d?.gcol.enabled, parkY: D.bu70.parkY }; });
-check('1 the temple, forecourt and obelisks built from the kit; what stood there cleared (batch parts and colliders)', r.d && r.kit && r.cols >= 40 && r.cleared.parts > 10 && r.cleared.colliders > 3, r);
+check('1 the temple, forecourt and obelisks built from the kit; what stood there cleared (batch parts and colliders)', r.d && r.kit && r.cols >= 40 && r.cleared.parts > (r.d6 ? 4 : 10) && r.cleared.colliders > (r.d6 ? 1 : 3), r);   // (DESERT-1812 D6: the corral's fences, tank and lean-to are not built, so fewer to clear)
 check('1 the park\'s door in the portal (53.5, -93.4), the board\'s read on the forecourt', r.doors.some((q) => Math.abs(q.x - 53.5) < 0.05 && Math.abs(q.z + 93.4) < 0.05) && r.read && Math.abs(r.read.z + 80.8) < 1.5, { doors: r.doors, read: r.read });
 check('1 Odo\'s lamp on the east newel\'s shelf (lit), his broom on the terrace, his spot outdoors on the forecourt and free', r.lamp && Math.abs(r.lamp.rel[0] - 5.6) < 0.05 && Math.abs(r.lamp.rel[1] - 1.06) < 0.05 && r.glow === 2 && r.broom && Math.abs(r.broom.ground - r.parkY) < 0.05 && r.guide && Math.abs(r.guideY - 0.6) < 0.1 && !r.blocked, r);
 check('1 chapter 4: the grille open (hidden, its collider off)', r.open && r.grille === false && r.gcol === false, r);
