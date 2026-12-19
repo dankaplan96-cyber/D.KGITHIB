@@ -84,3 +84,12 @@ thing to use (the lever, the paper, Ilka), 1 key toast moved to the first talk a
 - Steps 27-28 (the temple's "Find the way on from the east floor", "Look round the old room"): TEMPLE-163 owns them, with
   their own sub-lines, stars and Hint tiers; rewording them needs that suite run and its puzzle's clues kept. Next step.
 - No timed hint: the owner's rule of 10.12 (see above). The Hint offer after three tries covers the tugs and the keypad.
+
+## Tests (automated runtime only, SwiftShader; after merging the branch's CU-1912 lever walk)
+
+- `tests/clear4.mjs` 35/35; `tests/chapter4.mjs` 61/61 (three regexes widened to the new headlines, their intent kept);
+  `tests/puzzles205.mjs` 29/29 (the second tug's toast: `tut_discreet` or CLEAR-4's own); `tests/cu1912.mjs` PASS;
+  `tests/dialogue-check.mjs` and `tests/module-parse.mjs` PASS.
+- `tests/_ct.mjs ONLY=D`: 7/9, the same two FAILs (D7, D8) with `?clear4=old` and with `?cu1912=old`: the local copy of
+  that untracked suite dates from 10.12 and expects the keypad's old menu at the dig's gate, where the gate now runs the
+  mites scene (SPELLS-613) and the close-up (CLOSEUP-613). Not CLEAR-4's; the suite needs updating by its owner.
