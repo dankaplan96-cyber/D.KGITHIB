@@ -87,7 +87,8 @@ export function mergeStatic(group, { minParts = 2, recolor = false, cell = 0, re
     if (re && !vcIn) names.push('color'), names.sort();
     if (re) { o.userData._mergeColor = o.material.color; o.userData._mergeRM = [o.material.roughness, o.material.metalness]; }
     if (tex) { const t = o.material.map; if (t.matrixAutoUpdate) t.updateMatrix(); o.userData._mergeUV = t.matrix; }
-    const where = cell ? (_wp.setFromMatrixPosition(o.matrixWorld), Math.floor(_wp.x / cell) + ',' + Math.floor(_wp.z / cell)) : '';
+    // (WATER-1812: a material that asks for one bucket (the still water's: a few hundred points an area) is not split by cell)
+    const where = cell && !mat.userData.oneCell ? (_wp.setFromMatrixPosition(o.matrixWorld), Math.floor(_wp.x / cell) + ',' + Math.floor(_wp.z / cell)) : '';
     const key = [mat.uuid, names.join(','), !!g.index, o.castShadow, o.receiveShadow, o.renderOrder, where].join('|');
     if (!buckets.has(key)) buckets.set(key, { mat, list: [] });
     buckets.get(key).list.push(o);

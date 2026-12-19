@@ -14,7 +14,9 @@ const is = (label, v, ok) => { check(label, !!ok(v), v); return v; };
 const shot = async (n) => { await ev(() => game.renderer.render()); await page.screenshot({ path: n, timeout: 180000 }); };
 const boot = async (mode) => {
   // (QUERY=puzzles205=1: the suite once with a URL switch on)
-  await page.goto((process.env.GAME_URL || 'http://localhost:8123/') + '?nocine' + (process.env.QUERY ? '&' + process.env.QUERY : ''), { waitUntil: 'load', timeout: 180000 });
+  // (the condenser valves are a close-up since CLOSEUP-613 W1 (tests/closeup613w1.mjs); this suite drives the chapter as it
+  //  was before it, so by default with that layer off; CH5_LAYERS=1: as is)
+  await page.goto((process.env.GAME_URL || 'http://localhost:8123/') + '?nocine' + (process.env.CH5_LAYERS ? '' : '&closeup613w1=old') + (process.env.QUERY ? '&' + process.env.QUERY : ''), { waitUntil: 'load', timeout: 180000 });
   await page.waitForFunction(() => window.game && document.querySelector('#loading').classList.contains('hidden'), null, { timeout: 240000 });
   await page.evaluate(() => { game.testFreeze = true; });
   if (mode) await page.click(`[data-act="${mode}"]`, { timeout: 180000 });

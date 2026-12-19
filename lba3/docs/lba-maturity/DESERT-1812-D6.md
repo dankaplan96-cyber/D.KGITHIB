@@ -23,7 +23,7 @@ The grass beds follow the original's top view: by the gate (west), the middle (e
 
 - Balustrade 216 (on the forecourt), 225 (through the east obelisk), 226 (on the forecourt) and 227 (in the east pylon): the temple's approved stone is there.
 - 232 and 233, the cross fence at z −71 on the gate–well–door axis (the order). So the well's square is open toward the temple, and the gate looks straight up to the stair.
-- The corral, which stood in for the park until now: its post-and-rail fences, its gate, the water tank on posts (it hid the temple's west side from the gate), the lean-to and the barrels, sacks and crates on the axis. Two of its three troughs stay outside the gate's fence line, (47.6, −52.1) and (59.3, −51.4), because the troughs are the lance's only water in the desert (`story/kit2.js waterNear`).
+- The corral, which stood in for the park until now: its post-and-rail fences, its gate, the water tank on posts (it hid the temple's west side from the gate), the lean-to and the barrels, sacks and crates on the axis (D3 already cut the goods and the second trough). One trough stays, moved out of the gate's fence line to (47.6, −52.1), because the troughs are the lance's only water in the desert (`story/kit2.js waterNear`); the third was the well's stand-in.
 - Not built: the two dry palms (on the forecourt now), the teal lattice panels by the gate (our low walls stand on those spots), the striped bin (265) and other loose props. Calm and no clutter.
 
 ## Ground
@@ -35,7 +35,7 @@ Our ground inside the park is within 0.17 m of the original's on average. The po
 - The kiosk: `R.dp2.kiosk`, `R.dp3.kiosk` and the read `kiosk3` (now at (49.23, −42.76)), its queue (relative to the kiosk now), and its lines for each Kesh phase (unchanged).
 - The well: `R.dp3.well`, `setWellOpen`, `wellDoor` → `bu_well` (story/bu70.js), the read 'well' (the rope ladder in chapter 4), and the exit `bu161-well` landing on the square's sand.
 - Odo's bed (`park170.js BED`) moves with the well, and 0.6 m east of where the well alone would put it, clear of the square's south post. Odo's outdoor spot (60.9, −81.4) is left empty.
-- `R.troughs`: two now.
+- `R.troughs`: one now.
 - `placeClear` keeps rocks and shrubs out of the park and the kiosk's patch (`parkClearD6`). `splatFn` paints the park's floor (`parkSplatD6`).
 - Old saves: a save standing inside a balustrade, the rails, the tree or the stall is moved to the nearest free ground (`R.saneSpot`). Saves on the old well's spot and the old kiosk's spot are open ground now and load where they stood.
 

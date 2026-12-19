@@ -4,8 +4,11 @@
 // drift over the dig's track), containers.js (the rings round the yacht's stops). Plain data: no imports.
 
 // the sand tracks: the first four are smoothed into the original's ground (desert.js SMOOTH_TRACKS)
+// (DESERT-1812 D3: the research post has gone east of the rock: the first track's spur to its old gate, over the
+//  original's park-gate path, ends at the fork (0, 9). ?desert1812=old: as before. Read inline: no imports)
+const D3 = (() => { try { return new URLSearchParams(globalThis.location?.search || '').get('desert1812') !== 'old'; } catch { return true; } })();
 export const TRACKS = [
-  [[-86, 4], [-70, 4], [-58, 3], [-40, 5], [-22, 7], [0, 9], [22, 6], [26, -21]],
+  [[-86, 4], [-70, 4], [-58, 3], [-40, 5], [-22, 7], [0, 9], ...(D3 ? [] : [[22, 6], [26, -21]])],
   [[0, 9], [18, 18], [42, 24], [50, 27]],
   [[-22, 7], [-18, -20], [-12, -38]],
   [[0, 9], [6, 30], [10, 44]],

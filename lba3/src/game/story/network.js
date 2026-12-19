@@ -163,16 +163,17 @@ export class Network extends ChapterBase {
     // The station is done when all of them are down.
     const live = (f) => this.isCur(f) && !!f.c10_boreRelay && !f.c10_bore;
     if (D?.bore) {
-      const b = D.bore, post = D.post, R = 7, ring = [0, 1, 2, 3, 4, 5].map((k) => { const a = (k / 6) * Math.PI * 2; return [b.x + Math.cos(a) * R, b.z + Math.sin(a) * R]; });
+      // (DESERT-1812 D3: the compact post east of the rock gives its own ring, the drones' way in and the two doors: R.post.net)
+      const b = D.bore, post = D.post, NT = post?.net, R = NT?.R ?? 7, ring = [0, 1, 2, 3, 4, 5].map((k) => { const a = (k / 6) * Math.PI * 2; return [b.x + Math.cos(a) * R, b.z + Math.sin(a) * R]; });
       // (the three come over the east fence, 3 m inside it; spread along it, never inside a cabin or the tank)
       const xe = Math.min(b.x + 14, (post?.x1 ?? b.x + 16) - 2.5);
-      [[xe, b.z - 1.0], [xe - 1.0, b.z - 7.0], [xe - 1.0, b.z + 9.0]].forEach(([x, z], i) => {
+      (NT ? NT.drones.map((p) => [p.x, p.z]) : [[xe, b.z - 1.0], [xe - 1.0, b.z - 7.0], [xe - 1.0, b.z + 9.0]]).forEach(([x, z], i) => {
         const P = i === 1 ? [...ring].reverse() : ring, wp = P.reduce((best, p, k) => (Math.hypot(p[0] - x, p[1] - z) < Math.hypot(P[best][0] - x, P[best][1] - z) ? k : best), 0);
         out.push({ id: 'ndrone' + i, kind: 'drone', group: 'nbore', x, z, patrol: P, wp, when: (f) => live(f) && !f.c10_boreW2 && (this.boreWant ?? 1) > i });
       });
       // a Grobo guard of Vesk's and a clone come out of the two north cabins (doors on the pad's side, 1 m clear of them)
       const face = (x, z) => Math.atan2(b.x - x, b.z - z);
-      const cl = { x: b.x - 5.4, z: b.z - 9.3 }, gd = { x: b.x + 10.1, z: b.z - 9.4 };
+      const cl = NT ? { ...NT.clone } : { x: b.x - 5.4, z: b.z - 9.3 }, gd = NT ? { ...NT.guard } : { x: b.x + 10.1, z: b.z - 9.4 };
       out.push({ id: 'nclone', kind: 'fclone', group: 'nbore', x: cl.x, z: cl.z, angle: face(cl.x, cl.z), hp: 4, armour: 1, when: (f) => live(f) && !!f.c10_boreW2 });
       // (STAND-DOWN: the guard is a man of Dallan's old roster. When he comes out, Dallan, at the bore, orders him to stand
       //  down under the council's order, and he walks back to his cabin: the clone and the sentry are FunFrock's machines,

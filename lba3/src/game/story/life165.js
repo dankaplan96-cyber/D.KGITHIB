@@ -25,6 +25,7 @@ import { IH } from '../ihomes.js';
 import { MAT, rbox, cyl, torus, sphere } from '../props.js';
 import '../text/life165.js';
 
+const THIN1912 = typeof location === 'undefined' || !/[?&]thin1912=old\b/.test(location.search);
 const THIN_OF = new Map(THIN.map(([room, pieces, key]) => [room, { pieces, key }]));
 const PAY = { boot: 3, bird: 5, spanner: 10, slot: 3, cabinet: 6, tray: 2 };
 const SIP = 3;   // life back from a drink at a tap or a barrel, once per visit
@@ -207,8 +208,12 @@ export class Life165 extends ChapterBase {
   // (the piece a thin room's meaning is read at: never one of its two looks' pieces (the first two placed, ihomes.js
   //  lookAt), whose prompt it would take; the preferred kinds first. None left: null, and the meaning follows the room's
   //  own look instead)
+  // (SUITE-1912, `?thin1912=old`: nor a piece so near a look's standing spot that its wider ring takes that look's prompt,
+  //  as it did in ih_mosquibee_m15_28 and ih_kesh_house1)
   pieceOf(rid, names) {
-    const rest = (IH[rid]?.placed || []).slice(2);
+    const looks = THIN1912 ? IH[rid]?.looks || [] : [];
+    const clear = (q) => looks.every((l) => Math.hypot((q.x ?? 0) - l.x, (q.z ?? 0) - l.z) > 2.2);
+    const rest = (IH[rid]?.placed || []).slice(2).filter(clear);
     for (const nm of names) { const p = rest.find((q) => q.name === nm); if (p) return p; }
     return rest[0] || null;
   }

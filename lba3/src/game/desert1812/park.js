@@ -65,9 +65,10 @@ export const PARK_TREE = { x: 48.75, z: -64.6, s: 1.2, ry: 0.6 };
 export const PARK_PALM = { x: 48.6, z: -74.6, s: 0.95, ry: 0.2 };
 // the stall (bodies 82, 85–90 round (60.2, −75.2)): our lean-to, its back wall on the east side, open to the park
 export const PARK_STALL = { x: 60.0, z: -75.2 };
-// the two troughs the corral kept water in (desertold.js R.troughs: the lance fills there, story/kit2.js waterNear),
-// out of the gate's fence line (bodies 77/91 stand where they stood) onto the sand outside it [x, z, turn]
-export const PARK_TROUGHS = [[47.6, -52.1, -0.0875], [59.3, -51.4, -0.0875]];
+// the corral's one trough left (D3 cut the second; the third was the well's stand-in): desertold.js R.troughs, where the
+// lance fills (story/kit2.js waterNear), the island's only water for it. Out of the gate's fence line (body 77 stands
+// where it stood) onto the sand outside it [x, z, turn]
+export const PARK_TROUGHS = [[47.6, -52.1, -0.0875]];
 // the grass beds (the original's top view, in our frame), each an outline [x, z, ...]; the fourth, under the temple's
 // forecourt, is the forecourt now
 export const PARK_BEDS = [

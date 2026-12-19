@@ -10,18 +10,24 @@
 // Colliders are boxes in the piece's frame: { type: 'box', x, y, z (the box's foot, middle), w, h, d, ry }. Spots are named
 // points: { p: [x, y, z], ... }. The frame: metres, +y up, +z the piece's front, the origin on the floor at its middle
 // (a door or gate leaf at its hinge, a flag at its hoist, a pipe on its axis, a wall piece on the wall's face).
+import { kitWater } from './oldwater.js';   // (WATER-1812: the pieces' basins laid as Citadel's still water; ?water1812=old as before)
 import * as THREE from 'three';
 import { pm } from './kit.js';
+import { ZFIGHT1812 } from './zfight1812.js';   // (ZFIGHT-1812: a piece's twin faces drawn once; ?zfight1812=old)
 
 const ROUGH = { wood: 0.85, stone: 0.78, metal: 0.5, cloth: 0.95, glass: 0.3 };
 // DESERT-1812 kit (docs/lba-maturity/DESERT-1812-KIT.md): a fifth slot, `glass`, a lamp's glass (assets/poly/desert1812kit.json:
 // the village lanterns, the street lamps, the lighthouses' lanterns, the torch chimneys). Its material glows warm and is
 // named userData.lamp315, so lightlamps.js puts it out by day and lights it by the hour as the street lamps (no new
 // lights). No kit before it has a glass slot: the four materials as before.
+// (DESERT-1812 kit follow-up: ONE material for every kit's glass, made once and kept here, not through pm()'s shared
+//  cache, where another caller asking for the same numbers would get a material lightlamps.js dims by day)
+let glassKit = null;
 const GLASS_KIT = () => {
-  const m = pm('#ffffff', ROUGH.glass, { vertexColors: true, emissive: '#ffd890', emissiveIntensity: 0.9 });
-  m.userData.lamp315 = true;
-  return m;
+  if (glassKit) return glassKit;
+  glassKit = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: ROUGH.glass, vertexColors: true, emissive: '#ffd890', emissiveIntensity: 0.9 });
+  glassKit.name = 'kitGlass'; glassKit.userData.lamp315 = true;
+  return glassKit;
 };
 export const kitMaterial = (kind) => (kind === 'glass' ? GLASS_KIT() : pm('#ffffff', ROUGH[kind] ?? 0.85, { vertexColors: true, ...(kind === 'metal' ? { metalness: 0.35 } : {}) }));
 
@@ -30,7 +36,22 @@ const _c = new THREE.Color();
 
 export function makeKit(url, tag) {
   let DATA = null, LOADING = null;
-  const GEO = new Map();
+  const GEO = new Map(), TWIN = new Map();
+  // (ZFIGHT-1812) a piece's triangles that repeat one drawn before on the same three corners (in this slot or an earlier
+  // one of the piece, either winding): a solidified panel's inner face on another part's outer one. Drawn with both
+  // sides, the two fought in two colours (the Library's shelves, the mine's ore cart). Per slot: the set left out.
+  function twins(name) {
+    if (TWIN.has(name)) return TWIN.get(name);
+    const E = DATA?.pieces?.[name], out = {}, seen = new Set();
+    for (const kind of Object.keys(E?.slots || {})) {
+      const S = E.slots[kind], P = unb64(S.p, Int16Array), I = unb64(S.i, Uint16Array), drop = new Set();
+      const q = (v) => P[v * 3] + ',' + P[v * 3 + 1] + ',' + P[v * 3 + 2];
+      for (let t = 0; t < I.length; t += 3) { const k = [q(I[t]), q(I[t + 1]), q(I[t + 2])].sort().join('|'); if (seen.has(k)) drop.add(t); else seen.add(k); }
+      if (drop.size) out[kind] = drop;
+    }
+    TWIN.set(name, out);
+    return out;
+  }
   const load = (u = url) => (LOADING ||= fetch(u).then((r) => (r.ok ? r.json() : null)).then((d) => (DATA = d)));
   function geometry(name, kind) {
     const key = name + '/' + kind;
@@ -45,23 +66,33 @@ export function makeKit(url, tag) {
     g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
     g.setAttribute('normal', new THREE.BufferAttribute(nrm, 3));
     g.setAttribute('color', new THREE.BufferAttribute(col, 3));
-    g.setIndex(new THREE.BufferAttribute(I, 1));
+    const drop = ZFIGHT1812 ? twins(name)[kind] : null;
+    g.setIndex(new THREE.BufferAttribute(drop ? Uint16Array.from(I.filter((v, j) => !drop.has(j - (j % 3)))) : I, 1));
     g.computeBoundingSphere();
     GEO.set(key, g);
     return g;
   }
+  // (WATER-1812: a slot with water without the water's triangles (dropped from geometry()'s index as it is, order kept),
+  //  to every caller: piece() lays the still surface itself; a caller of the kit's geometry alone lays its own —
+  //  desertold.js's troughs. A piece that is all water (`piece` only) keeps its geometry for geometry()'s callers)
+  const wet = (name, kind, all = false) => { const g = geometry(name, kind), kw = g && kitWater(tag, name); return kw && (all || !kw.pieceOnly) ? kw.slot(kind, g) : g; };
   function piece(name) {
     const E = DATA?.pieces?.[name];
     if (!E) return null;
     const root = new THREE.Group();
     root.name = tag + ':' + name;
+    // (WATER-1812: a piece with water in a slot — kit126's fountain, kit146's fountain and well, the tap, props130's
+    //  trough —: those triangles out of the slot (wet() above), a still surface of oldwater.js laid there, one
+    //  material game-wide)
+    const kw = kitWater(tag, name);
     for (const kind of Object.keys(E.slots)) {
-      const m = new THREE.Mesh(geometry(name, kind), kitMaterial(kind));
+      const m = new THREE.Mesh(wet(name, kind, true), kitMaterial(kind));
       m.name = name + '.' + kind; m.castShadow = true; m.receiveShadow = true;
       root.add(m);
     }
+    if (kw) for (const w of kw.surfaces()) root.add(w);
     root.userData = { piece: name, colliders: E.colliders, spots: E.spots || {}, bounds: E.bounds, tris: E.tris };
     return root;
   }
-  return { load, groups: () => (DATA ? DATA.groups : null), geometry, piece, data: () => DATA };
+  return { load, groups: () => (DATA ? DATA.groups : null), geometry: wet, piece, data: () => DATA };
 }

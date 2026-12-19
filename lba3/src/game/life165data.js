@@ -29,6 +29,8 @@ export const PEOPLE = {
   l165_fosse: { kind: 'twin', of: 'fosse', room: 'sewerglobe', at: [-5.8, 3.4], a: -Math.PI / 2, ch: ['well', null], when: 'sw_works' },
 };
 
+// (LIFE-165 phase B, story/life165e.js: its switch, read here as the address has it, this file being pure data)
+const L165E = typeof location === 'undefined' || !/[?&]life165e=old\b/.test(location.search);
 export const THINGS = {
   // ---- the Hacienda
   ih_hacienda: [
@@ -39,7 +41,9 @@ export const THINGS = {
   hc_mbath: [{ id: 'toolboard', at: [-1.1, -4.2], r: 1.7, label: 'p_look' }],
   hc_secret: [{ id: 'guardtable', at: [2.1, 2.6], r: 1.6, label: 'p_look', prop: 'ckey' }],
   // ---- the Temple of Bù (the hall's tour map and the altar answer through BU-70's own reads: story/life165.js)
-  bu_ship: [{ id: 'spanner', cell: [8.4, 7.4], r: 1.4, label: 'p_take', prop: 'spanner' }],
+  // (LIFE-165 phase B, B2: the spanner the room drops at the bridge's foot, under the crawler's nest; it stood inside the
+  //  upper floor's wall, out of reach. ?life165e=old: there again)
+  bu_ship: [{ id: 'spanner', cell: L165E ? [5.5, 27.5] : [8.4, 7.4], r: 1.4, label: 'p_take', prop: 'spanner' }],
   bu_craft: [{ id: 'cactus', cell: [14.8, 13.8], r: 1.4, label: 'p_l165_water', prop: 'flower' }],
   bu_well: [{ id: 'ladder', cell: [5.0, 7.4], r: 1.6, label: 'p_look' }],
   // ---- Citadel

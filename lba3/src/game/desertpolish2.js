@@ -23,6 +23,7 @@ import './text/desertpolish2.js';
 import { DP3, PARK_KIOSK } from './desertpolish3.js';   // (DESERT-POLISH-3: the kiosk and its queue at the park's gate in section 67)
 import { PARK_QUEUE } from './desert1812/park.js';   // (DESERT-1812 D6: the kiosk on the original's spot, its queue with it)
 import { MASK_SITE, GARDEN } from './desert1812/harbour.js';   // (DESERT-1812 D0)
+import { D4 } from './desert1812/crater.js';   // (DESERT-1812 D4: the dorm garden goes with the dormitory wall)
 
 // ------------------------------------------------------------------ places (desert.js's local frame, metres)
 // the dorm garden: the stone shelf (desertold.js FORECOURT, its top 3 cm over the ground at the old face's centre) before
@@ -99,7 +100,8 @@ export function buildPolish2(C) {
   const herb = cached('dp2-herb', () => new THREE.ConeGeometry(1, 1, 6).translate(0, 0.5, 0));
 
   // ================================================================ the dorm garden on the shelf behind the bridge
-  {
+  // (DESERT-1812 D4: cut with the dormitory wall it stood against; the shelf is the quay's paving, D5's)
+  if (!D4) {
     const G = GARDEN, y = H(MASK.x, MASK.z) + 0.03, xf = G.face;
     // the strip of sand between the wall's foot and the shelf (0.2 m: the shelf began at x −67.4) paved and stood on
     B.add(bbox(0.26, 0.6, G.z1 - G.z0, 0.02, 1), M.stone, xf + 0.11, y - 0.3, (G.z0 + G.z1) / 2);

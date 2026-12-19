@@ -17,6 +17,7 @@ import { L165_SHUT } from '../life165.js';   // (LIFE-165: four Knartas homes sh
 
 const REGIONS = [...new Set(Object.keys(IHOMES).map(regionOf))];
 const ROOMS = new Set(IHOME_IDS);
+const DESK1812 = typeof location === 'undefined' || !/[?&]desk1812=old\b/.test(location.search);
 const LOOK_ROOMS = new Set([...IHOME_IDS, ...HC_ROOMS]);   // (ROOMS-161: the Hacienda's other four rooms keep their looks in IH too)
 // (m from the door's sill: the trigger's middle and its reach (to 1.3 m out and 0.85 m either side: a portico's columns or
 //  a step keep him that far from some sills); where he comes out, just past its reach)
@@ -82,7 +83,13 @@ export class IsleHomes extends ChapterBase {
   interactables(consider, dist) {
     const g = this.game, rid = g.room?.id;
     if (!rid) return;
-    if (LOOK_ROOMS.has(rid)) { for (const l of IH[rid]?.looks || []) consider(dist(l.at.x, l.at.z), l.r, { kind: 'ihlook', key: l.key, label: 'p_look' }); return; }
+    if (LOOK_ROOMS.has(rid)) {
+      // (DESK-1812: chapter 4's notebook on the foreman's desk: the office's look on the same desk won the prompt, so E read
+      //  the desk's look and never the notebook; while the notebook waits, no look within 1.8 m of the desk. ?desk1812=old)
+      const desk = DESK1812 ? this.story.cur?.deskLive?.() : null;
+      for (const l of IH[rid]?.looks || []) { if (desk && Math.hypot(l.at.x - desk.x, l.at.z - desk.z) < 1.8) continue; consider(dist(l.at.x, l.at.z), l.r, { kind: 'ihlook', key: l.key, label: 'p_look' }); }
+      return;
+    }
     if (!REGIONS.includes(rid)) return;
     const y = g.hero.pos.y;
     for (const d of this.ours(rid) || []) {

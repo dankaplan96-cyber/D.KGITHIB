@@ -1,4 +1,4 @@
-# LIFE-165: life in the enlarged rooms (a plan; phase A built, and from phase B the Water Office's quest and B3, the Hacienda's quest and B1)
+# LIFE-165: life in the enlarged rooms (a plan; phase A built, and from phase B the Water Office's quest and B3, the Hacienda's quest and B1, the Temple of Bù's quest and B2, and B5 in Bersimon's tent)
 
 The owner (17.12): the rooms rebuilt at LBA2/LBA1 size (ORDER-161, branch `origin/local/order-161`, docs ROOMS-161 to
 ROOMS-161e) must not feel empty. His choice: **people + one thing to do**. In every enlarged room, 2–3 people whose lines
@@ -241,6 +241,48 @@ Payoff:
   - `_home`: "The warm stone is the most popular stop. It's the only stop."
 - Nothing feeds the main path. Ilka's carving reveal stays hers.
 
+### Built (18.12, phase B): "Box Thirty-One" and B2
+`src/game/story/life165e.js`, text `text/life165e.js` and `text/he/life165e.js`, test `tests/life165e.mjs`. On by
+default; `?life165=old` or `?life165e=old` turn it off (the switch `L165E` lives in `src/game/life165.js`). Like
+life165c it hooks itself onto phase A's instance; its talk rides on phase A's `giftFirst`, the head of the talk chain,
+so Vera and Odo hear it before BU-70 and TEMPLE-163 answer them. Flags only `l165_bu1`…`l165_bu4` and `l165_b_crawler`.
+Choices made where the plan was open:
+- **The cart and the brake are TEMPLE-163b's.** The quest reads `t163_bcStop` (the brake at the hoist's head) and
+  `t163_bcUp` (the service cart righted) and never sets them. Under `?temple163b=old` or `?temple163=old` there is no
+  lever or cart, so Vera does not tell of the box and her note has no P.S.
+- **The story.** Box 31 was on the service cart at the hoist's head when the floor shook. The rusted brake slipped, and
+  the cart ran down the shaft and tipped in the pit below. Vera: "...a box short and a cart short", then "down the staff
+  hoist... keep to the lamps" (l165_bu1).
+- **Step 2** is the brake pulled knowing of the box (l165_bu2), in either order. A line follows the hoist's own line:
+  - before the stair is open, the spec's "It went down. So will I, when the stair lets me.";
+  - after it, "...the cart must be in the pit below";
+  - if the cart was already righted and the winch brings it up, "the cart's up, but no box".
+- **Step 3: the box.** It lies under the tipped cart, on its south side (a core box of the racks' kind, "31" on its end).
+  It is seen once the cart is righted, and E takes it (l165_bu3, in the pocket as "Box 31"). Its prompt is 2 m from the
+  hoist's ride prompt. It can be taken before Vera has told of it ("somebody upstairs is a box short").
+- **Step 4.**
+  - Vera present (chapter 4, chapter 5 until the order): she logs it and pays 10 kashes (l165_bu4 = 1), and the box sits
+    on her table. The plan's "thirty-one metres down" became "a hundred and fifteen metres down": the core store's
+    chalk board shows box depths, and its last row (the one with the question mark) now reads BOX 31, 115 m (the
+    board's numbers are 16…31 under the switch, 12…27 without).
+  - She has gone: her note on the sorting table (BU-70's `bu_table`) gets a P.S. Before the box is found, it tells of
+    box 31 and the service cart, "ODO, IT'S YOURS. THE TIN IS FOR THE FINDER". This also starts the quest for a player
+    who never spoke to her. With the box, it goes on Odo's window and the tin pays 10 (l165_bu4 = 2). Once logged with
+    her, the plan's "BOX 31 STAYS. ODO, IT'S YOURS. KEEP IT COOL. IT WON'T."
+  - TEMPLE-163b's cup note ("gone down to the catacombs, back in an hour") stands at her spot, the ferry note at the
+    table's front. The two are read as her plan and her last errand. She is freed in the catacombs, goes up and is not
+    placed again, so both stay true.
+- **Odo.** From the order on, the box is on his ticket window. Every other talk (after TEMPLE-163's first talk, the
+  ticket line and phase 2's news of a way down) he has `_net` "hot-water bottle", `_home` "the only stop", and between
+  them "Vera says keep it cool. I keep it company."
+- **Where the box sits.** On the hall's own furniture, placed from its own anchors (temple161.js `R.table` and
+  `R.npcSpots.odo`): on Vera's sorting table beside the cores' tray, and on the east end of Odo's ticket counter, from
+  the hall's floor up (the core store is another floor 10 m below; the tops are not ground of their own).
+- **Open for the owner.** In chapter 5 TEMPLE-163b has Vera missing in the catacombs (her cold cup and note), while this
+  quest reads "she has gone" from BU-70's crew rule: her ferry note's P.S. and the tin pay for the box. Both notes are
+  shown; whether the P.S. should wait until she is freed is a call for the owner.
+- **Not built.** Tobi at Odo's booth (needs the BU-70 owner's OK); the tour map's chalk and the brass bird are phase A's.
+
 ### `buhall`: the upper temple (55.5 × 55.5 m)
 1. Why go: BU-70's core store, Odo's booth, the stair down, the park door; chapters 4 to the end.
 2. People:
@@ -456,6 +498,55 @@ Payoff:
 3. Thing to do: **the rain-maker** (already built). The torn primer page (cschool's thing) lies on the long table.
 4. Mini-boss B5 lives here.
 5. `?life165=old`: Bersimon only; no page, no kids, no cloud.
+
+### Built (phase B, 18.12): B5, the loose cloud
+- **Where.** `src/game/story/life165f.js` (lines in `text/life165f.js`, Hebrew in `text/he/life165f.js`). `index.js`
+  only makes it next to phase A, and it chains onto phase A's hooks as `life165c.js` does. `rooms161d.js` only gives
+  the rain-maker's white cloud a handle (`R.rainCloud`); with the switch off nothing moves it.
+- **Switch.** On by default. `?life165f=old` (or `?life165=old`): the tent as before, the white cloud over the
+  rain-maker, no crank, none of its lines, nothing chained.
+- **Flags.** `l165_wt1` (Bersimon's "Don't touch the crank." heard), `l165_wt2` (his thanks given), `l165_b_cloud`
+  (beaten). Nothing on the main path reads them. A fight is never saved: a load puts the storm back over the rain-maker.
+- **The cloud.** The game's `Drone` (its flight, hit band and the ball's aim at its middle), with its hull and aim line
+  taken out. Its body is the game's soft particles: dark puffs about a second long, drawn from a room updater (so they
+  move in a dialog too), plus rain in its sag. Near-black navy, a little lighter on top, with white flickers inside
+  during its tell (the first pictures, small short grey puffs, read as a wisp of steam). The ring is the Guardian's `createSlamMarks`, made
+  once. No new mesh, material or render pass.
+- **Test.** `SERVE=1 node tests/life165f.mjs` (`SHOTS=dir` writes pictures). Automated runtime only (SwiftShader).
+- **Choices where the plan was open.**
+  - The ring stops for 1.3 s, not the Guardian's 0.9. In the tent the ring is under him when it stops, and a run out
+    in 0.9 + 0.2 s ended 1.76 m from its middle, inside the 2 m reach. With 1.3 s, played in the test from the ring's
+    middle with a quarter second to react: walking (Normal) he is 2.44 m out when it strikes, running 4.6 m. The sag is 2.6 s, not 2: he has to turn round
+    after stepping out before he throws.
+  - While it waits between strikes it hangs 1.8 m beyond him (away from the camera), its middle at 2.8 m: a ball
+    reaches it and puffs through, which teaches the sag. Right over him it was out of a throw's reach and hid him.
+  - The ring's middle is kept to x −0.6…6.8, z −2.8…5.2 of the hall, and it only starts a strike while he stands in
+    x −1.4…7.4, z −3.4…7.0. Its 2 m reach ends 2.8 m from the trapdoor, 5.9 m from the hearth's platform, 2.1 m from
+    Bersimon, and at the passage's mouth (z 7.2).
+  - Walking past z 8.0 (a metre into the passage) ends the fight; the storm drifts back over the rain-maker.
+  - The crank stands on the rain-maker's east side. Pressed before Bersimon's warning, it gives the warning instead.
+  - The ball outside the sag, a fist and the lightning do nothing, each with one toast a visit. The lightning's 3 magic
+    is kept the first time in a visit and given back after that.
+  - Tim and Lulu walk round the long table's south end and wait behind its west bench while it storms, then walk back.
+    Their storm line and their "after" line come every other talk, with phase A's lines between.
+  - Beaten: it shrinks into the rain-maker's funnel, Bersimon says his line, refills magic and pops one flask out (its
+    words name the rain jar if `l165_rainjar` is set). The white cloud then drifts over the herbs by the hearth and
+    drizzles, on every later visit too. Every other talk after that, Bersimon on the wet herbs, with his refill.
+  - Chapter 10: the storm still sulks, but no crank is offered (Bersimon is at the fortress shelter).
+  - A 30 s hint toast if no hit lands.
+- **Cost.** Draw calls in the tent, Twinsen at the passage's mouth (SwiftShader, `renderer.info`, the scene rendered
+  60 times before each count, the last counted; `tests/life165f.mjs` prints them):
+  - B5 on: sulking a second after he came in 146; mid-tell 150; sulking again after the fight 147.
+  - `?life165f=old`: 150, and 150 again 20 s later.
+  - So sulking costs 3–4 calls fewer than the white cloud it hides, and the tell about 4 more than sulking (the ring,
+    its disc, the shadow). An earlier run of the test, before the ring check was rewritten, counted about 60 after
+    the fight; that run's path through the fight differed, and the drop was not seen again.
+  - What the fight adds at most: the shared particle mesh (1 call, often already drawn for other effects), the ring
+    and its disc (2), the shock ring (1, for 0.4 s), the shadow (1) and the bolt's six segments (for 0.25 s).
+  - Particles alive: 35 measured while it sulks; about 50 in the fight by its rate and life (not measured), of the
+    shared 900.
+- **Not checked.** Real hardware, a person playing it, the Hebrew lines spoken, and the look against the owner's
+  eye: the pictures are the test's SwiftShader captures.
 
 ### `sewervault`: Arthur's hideout (6.9 × 10.4 m)
 1. Why go: the star chest (Arthur's map), the sluice crank; chapter 1 on.
@@ -706,6 +797,13 @@ Not used:
 - **Lost.** Retry at the lift's foot (the room's spawn), and the tick back in the outflow. `?life165=old`: no tick, and
   the room is quiet.
 - **Built (18.12)**, `story/life165d.js`; see the Hacienda's "Built" notes above.
+- **Both in the picture (FIGHT-1812c, 18.12).** The room's fixed view followed only Twinsen, so with him at the
+  channel the tick rose and wandered off the frame's edge (a probe: the tick at x -1.08 of the screen, out of it, for
+  2 s of its rise). The camera now takes a second point (`camRig.isoPair`): the room's view aims between him and the
+  tick, eased as before (largest step 0.09 m a frame, no cut), and stops short of losing him. Same probe: the tick
+  within 0.71 of the centre, him within 0.42. With the tick held pinned at the post and him put on each of 48 floor
+  spots 2 m apart: before, 8 spots (all 12.8 m or more from the post) had the tick off the frame; now none (at the far
+  corner, 16.9 m off, the tick at 0.94). `?fight1812=old`: as before. Automated runtime only (SwiftShader).
 
 ### B2: the pad crawler (`bu_ship`)
 - **Who, why now.** A crystal crawler grown big in the warm, untouched dark under the craft's pad. It is our creature,
@@ -721,6 +819,29 @@ Not used:
   hatch and the steel doors are outside the leash.
 - **Reward.** `bu_ship`'s thing, the spanner under its nest, and Odo's new tour stop.
 - **Lost.** Retry at the steel doors; the crawler back on the pad. `?life165=old`: none.
+- **Built (18.12)**, `story/life165e.js`. Choices made where the plan was open:
+  - **The arena.** The pad's south half has about 1.5 m between the hull's collider and the drop, too little for a 3 m
+    slam ring. The crawler nests on the floor under the pad's south wall, at the bridge's foot (cells i 4.6–16.8,
+    j 28.3–39.4 hold its body). It sees him only on that floor and at its level (i 2–20, j 25.6–41.2, 1.6 m). The
+    steel doors (24.6, 35.5), the walkway (i 21–25) and the ramp to the hatch stay out of its reach. When he leaves its
+    floor for 1.5 s it walks back to the nest.
+  - **The spanner.** Phase A's spanner stood at cell (8.4, 7.4), inside the upper floor's wall, 6 m under the floor
+    (unreachable). It now lies where the hall draws its dropped spanner, cell (5.5, 27.5), under the nest. The hall's own
+    drawn copy is left out while LIFE-165 is on, so there is one spanner. It is offered from chapter 5 only once the
+    crawler is beaten (in chapter 4, before any crawler, it is free).
+  - **Numbers.** The game's Crawler, its rig at 2.6 (2.1 for the stock one), slam ring 3.2 m, tell 1.0 s (0.8 s after
+    the call), open 1.3 s, slam 2 damage. It wakes within 7.5 m. Only heavy blows count (poise 3 or more: a charged
+    ball, the lightning, the sword's finisher or heavy strike, the glove's punches). Anything else glances, with a
+    toast once a visit. Four heavy blows; at the second, two mites from under the pad and its crystals turn orange. A
+    hint after 30 s of fighting without a heavy blow names the charge key.
+  - **Light.** A soft glow sprite over its crest, brighter in its tell; no real light.
+  - **Cover.** The hall's stone blocks stand on its floor; a ball thrown with one between stops on it (the aim assist
+    offers only what he sees). From a clear line a plain ball glances at 5.7 m and a charged one counts at 4.9 m
+    (automated runtime only, SwiftShader).
+  - **After.** l165_b_crawler. From chapter 6, Odo stands at the bridge's foot with a lamp (a glow, no light). He is an
+    indoor self (`l165_odo2`) of BU-70's Odo, who is hidden meanwhile. His lines: the plan's two, "I'm not going in. I'm
+    a guide, not a pilot." (also said when Twinsen comes back out of the craft's hatch), and the flower line once the
+    cactus has flowered. His lamp stands at his feet on the hall's side, clear of the BÙ plinth behind him.
 
 ### B3: the meter drone (`office`)
 - **Who, why now.** A Project warden drone fitted to read meters. Since the water came back hot (chapter 2) it reads
@@ -753,6 +874,15 @@ Not used:
     radius clear of every solid. A frame that shields the drone shields him. The test scans the mains room × corridor
     pairs: where only the thin line is clear, it never winds up and his ball does not reach it; on the clean lines at
     the frame's edge it fires, and his ball reaches it.
+  - **No blue ghost at the mains room's door (FIGHT-1812c, 18.12).** The divider by Door2 (1.15 m, its rounded ends
+    1.23) stood between the camera and Twinsen when he stood just inside the door, so his legs drew as the see-through
+    silhouette. It is now drawn on its own and cut down to the rim's height while he stands within 2.4 m west of it,
+    as the far walls are cut; whole again when he walks on. Rays from the camera to his feet and knees at that spot hit
+    it before, and nothing after. The silhouette itself is unchanged. `?fight1812=old`: never cut.
+  - **The two 404s (PLAY-1812b): not reproduced.** The fight run in chapter 4 with every request logged, with the
+    English voices, the Twinsunian voices and in Hebrew: no response of 400 or more. The only failed requests anywhere in
+    the probes were two voice packs ending in `net::ERR_ABORTED` (chapters 1 and 4 packs, in the other rooms' runs; why
+    they were cut off is not established), not 404s. Without the URLs, nothing was changed.
 
 ### B4: the examiner (`schoolpractice`)
 - **Who, why now.** The surplus sentry with Hougo's pearl in it.
@@ -776,6 +906,19 @@ Not used:
   him back to full. There is no Game Over here. A second try any time.
 - **Reward.** The chain's end: the board's star, the sentry staying as examiner, and Hougo's magic refill.
 - **`?life165=old`:** none.
+- **In the open middle (FIGHT-1812c, 18.12).** PLAY-1812b: the fight happened in the corner by the desk, Twinsen
+  partly under the wall, Teb crowding the frame. Rung, the sentry now walks off its step to the dais's star (shield up,
+  not to be struck on the way) and fights there: its ring is the middle (x ±4.6, z -4.2 to 4.3), the star in it, the
+  desk's step and the pupils' bench out of it. The north edge is 1.8 m short of the bell, so whoever rings and stays
+  there is still in reach of its bash (a probe: hit once in 6 s standing there).
+  North of about z -6.3, on the desk's step, he is beyond even the wide bash, as he is along the other three walls.
+  Teb walks back to the west wall (-5.5, -4.8) for the fight and back to the bench after, also after TIME or a load
+  (left mid-fight, he is not held by his walk; on coming back in he may be away, as before). Hougo is not in this room, so only Teb moves. In `tests/life165c.mjs` two older checks changed: PLAY-1812b's stuck-at-the-edge check now stands the sentry at the ring's south edge with him 2.75 m south (at the west edge he stood inside the west wall, was pushed back into its normal reach and it swung the narrow bash); and the walk out mid-fight is made without fighting on the way (`fight: false`; with the harness fighting, the walk did not get him out in the first run, cause not established).
+  `?fight1812=old`: as before.
+- **The crash after 90 s of bank throws (PLAY-1812b): not reproduced.** A probe threw at a plate for 100 s of game time
+  with the sentry idle (55 throws), and again in its fight (161 throws). Geometries, textures, programs, lights and
+  meshes stayed flat: 1658 geometries, 102 programs, 100 lights from 10 s to 100 s. The idle run again at 1920 × 1080,
+  every frame drawn (3,000 frames): the same counts. No NaN in the ball, nothing piling up. Nothing was changed. SwiftShader is not the player's GPU, so a driver-side cause is not ruled out.
 
 ### B5: the loose cloud (`wtent`)
 - **Who, why now.** In chapter 4, the spark of Bersimon making the lightning spell went into the rain-maker. Its small

@@ -2,7 +2,7 @@
 // the original's spots. Short, by the game's own movement (the player harness steers with the keys):
 //   1  chapter 4 (base-07-dig): the balustrade on the original's lines (each kept spot within 1.5 m), the cut ones cut; the
 //      kiosk, the billboard, the well, the red-leaf tree, the palm and the stall within 1.5 m of the original's; the
-//      corral's fences, gate, tank and lean-to gone, two troughs left (the lance's water)
+//      corral's fences, gate, tank and lean-to gone, one trough left (the lance's water; D3 cut the second)
 //   2  by the keys: from the kiosk through the gate, up the park past the well's square, into the forecourt, up the stair
 //      to the door, and back down to the kiosk
 //   3  into the well's square by its way in (its white rails standing open), to the well; its read (the rope ladder) and down the rope into the shaft;
@@ -56,7 +56,7 @@ const runAt = (id) => r.runs?.find((q) => q.id === id);
 const off = ORIG_BAL.map(([id, x, z]) => ({ id, d: runAt(id) ? +Math.hypot(runAt(id).p[0] - x, runAt(id).p[1] - z).toFixed(2) : null })).filter((q) => q.d === null || q.d > 1.5);
 check('1 the balustrade from the kit on the original\'s ' + ORIG_BAL.length + ' kept spots (each within 1.5 m), the ' + ORIG_CUT.length + ' on the temple\'s stone or across the axis cut', !r.none && r.kit && off.length === 0 && r.runs.length === ORIG_BAL.length && ORIG_CUT.every((id) => r.cut.includes(id) && !runAt(id)), { off, n: r.runs?.length, cut: r.cut });
 check('1 the kiosk (its read on its window), the billboard, the well, the square\'s white rails (their hinge), the red-leaf tree (in leaf), the palm and the stall within 1.5 m of the original\'s', near(r.kiosk, ORIG.kiosk) && near(r.kioskRead, [ORIG.kiosk[0] + 1.25, ORIG.kiosk[1]], 0.3) && near(r.billboard, ORIG.billboard) && near(r.well, ORIG.well) && near(r.tree, ORIG.tree) && r.leaves >= 8 && near(r.palm, ORIG.palm) && near(r.stall, ORIG.stall) && near(r.sqGate, ORIG.sqGate) && r.beds === 4, r);
-check('1 the corral\'s rails, tank and lean-to gone; two troughs left by the gate (the lance\'s water)', !r.tank && !r.leanTo && r.rails === 0 && r.troughs === 2, { tank: r.tank, leanTo: r.leanTo, rails: r.rails, troughs: r.troughs });
+check('1 the corral\'s rails, tank and lean-to gone; one trough left outside the gate (the lance\'s water; D3 cut the second)', !r.tank && !r.leanTo && r.rails === 0 && r.troughs === 1, { tank: r.tank, leanTo: r.leanTo, rails: r.rails, troughs: r.troughs });
 
 // ---------------------------------------------------------------- 2 the way up, by the keys
 r = await ev(() => { const o = {};
@@ -125,6 +125,6 @@ r = await ev(() => { const G = game, D = G.rooms.desert, o = TT.o, L = (p) => p 
     tank: cols.some((c) => Math.abs(c.x - o.x - 49.4) < 0.15 && Math.abs(c.z - o.z + 65.0) < 0.15 && c.hw > 1.1),
     rails: cols.filter((c) => Math.abs(c.hw - 1.62) < 0.01 && Math.abs(c.hd - 0.24) < 0.01).length,
     bb: !!D.group.getObjectByName('park d6 beds') }; });
-check('6 ?desert1812=old: no D6 park; the kiosk at (49.0, -50.2), the well at (52.4, -66.6), the corral\'s rails, tank and three troughs as before', !r.p6 && near(r.kiosk, [49.0, -50.2], 0.05) && near(r.wellRead, [52.4, -65.05], 0.05) && r.tank && r.rails > 10 && r.troughs === 3 && !r.bb, r);
+check('6 ?desert1812=old: no D6 park; the kiosk at (49.0, -50.2), the well at (52.4, -66.6), the corral\'s rails, tank and troughs as before (three; two under D3)', !r.p6 && near(r.kiosk, [49.0, -50.2], 0.05) && near(r.wellRead, [52.4, -65.05], 0.05) && r.tank && r.rails > 10 && r.troughs >= 2 && !r.bb, r);
 await browser.close();
 done();

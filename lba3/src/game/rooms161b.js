@@ -31,8 +31,11 @@ import { loadKit122, kit122 } from './kit122.js';   // (the Library's own kit, p
 import { loadKit126, kit126 } from './kit126.js';
 import { KCOL } from './principal68s2cols.js';
 import { mergeStatic } from '../engine/merge.js';
+import { ZFIGHT1812, roomFrameSlab, settleKit } from './zfight1812.js';
 
 export { ROOMS161 };
+// (FIGHT-1812c) ?fight1812=old: the mains room's divider at Door2 never cut, as before
+const F1812 = typeof location === 'undefined' || !/[?&]fight1812=old\b/.test(location.search);
 
 // ================================================================ shared: a room laid out as LBA2's plan
 // The plan's rooms are rectangles [x0, z0, x1, z1] in the plan's metres (x east, z south, as REF-160's pictures); a wall
@@ -41,12 +44,14 @@ function planRoom(B, { OX, OZ, H, t = 0.4, floor, slab, wall, rim = 0.45 }) {
   const k = B.k, R = B.room;
   const L = (x, z) => [x - OX, z - OZ];
   R.bounds = [];
+  B.rimH = rim;   // (CUT-1812: a divider cut near him stands as high as the rims)
   // a floor rectangle: tiles to its lines (and t/2 past the walled ones, under the wall), its slab, its collider; `open`
   // the sides that meet another floor ('n','s','w','e': nothing drawn past them, no seam doubled)
   const area = (x0, z0, x1, z1, open = '') => {
     const e = (s) => (open.includes(s) ? 0 : t / 2);
     const [a0, b0] = L(x0 - e('w'), z0 - e('n')), [a1, b1] = L(x1 + e('e'), z1 + e('s'));
-    k.add(new THREE.BoxGeometry(a1 - a0, 0.1, b1 - b0), floor, (a0 + a1) / 2, -0.05, (b0 + b1) / 2);
+    if (ZFIGHT1812) k.add(roomFrameSlab(new THREE.BoxGeometry(a1 - a0, 0.1, b1 - b0), (a0 + a1) / 2, (b0 + b1) / 2), floor, 0, -0.05, 0);   // (ZFIGHT-1812: the tiles counted from the room's centre: no half-tile jump at a seam)
+    else k.add(new THREE.BoxGeometry(a1 - a0, 0.1, b1 - b0), floor, (a0 + a1) / 2, -0.05, (b0 + b1) / 2);
     k.add(new THREE.BoxGeometry(a1 - a0, 0.7, b1 - b0), slab, (a0 + a1) / 2, -0.45, (b0 + b1) / 2);
     const [c0, d0] = L(x0, z0), [c1, d1] = L(x1, z1);
     B.col((c0 + c1) / 2, (d0 + d1) / 2, (c1 - c0) / 2 + 0.05, (d1 - d0) / 2 + 0.05, 0, { seeThrough: true, bottom: -1 });
@@ -83,8 +88,11 @@ function planRoom(B, { OX, OZ, H, t = 0.4, floor, slab, wall, rim = 0.45 }) {
   };
   // the cut walls drawn, and cut while Twinsen stands behind one: the camera's line of sight to him (from his feet, level)
   // crosses the wall within REACH m (nearer than that the wall hides him; farther, the camera's height clears it)
-  const REACH = 8;
+  const REACH = 8, DIV_REACH = 2.4;
   const cutWalls = () => {
+    // (ZFIGHT-1812: a cut wall is its own Kit; its ends and caps lay in the main walls' and the floor's faces, which
+    //  settleKit cannot see from one Kit: settled together first, the wall with the room's pieces, its stub likewise)
+    if (ZFIGHT1812 && cuts.length) { const main = [...k.buckets]; settleKit([...main, ...cuts.flatMap((w) => [...w.kit.buckets])]); settleKit([...main, ...cuts.flatMap((w) => [...w.sk.buckets])]); }
     for (const w of cuts) { w.kit.flush(); w.sk.flush(); }
     if (!cuts.length) return;
     const set = (w, on) => { if (on === w.cut) return; w.cut = on; w.g.visible = !on; w.stub.visible = on; };
@@ -93,8 +101,9 @@ function planRoom(B, { OX, OZ, H, t = 0.4, floor, slab, wall, rim = 0.45 }) {
       const h = G.hero.pos, cp = G.camera.position; let dx = cp.x - h.x, dz = cp.z - h.z; const n = Math.hypot(dx, dz) || 1; dx /= n; dz /= n;
       for (const w of cuts) {
         let on = false;
-        if (w.side === 'n') { if (h.z < w.at && dz > 0.05) { const s = (w.at - h.z) / dz, x = h.x + dx * s; on = s < REACH && x > w.a0 - 0.6 && x < w.a1 + 0.6; } }
-        else if (h.x < w.at && dx > 0.05) { const s = (w.at - h.x) / dx, z = h.z + dz * s; on = s < REACH && z > w.a0 - 0.6 && z < w.a1 + 0.6; }
+        const reach = w.reach ?? REACH;
+        if (w.side === 'n') { if (h.z < w.at && dz > 0.05) { const s = (w.at - h.z) / dz, x = h.x + dx * s; on = s < reach && x > w.a0 - 0.6 && x < w.a1 + 0.6; } }
+        else if (h.x < w.at && dx > 0.05) { const s = (w.at - h.x) / dx, z = h.z + dz * s; on = s < reach && z > w.a0 - 0.6 && z < w.a1 + 0.6; }
         set(w, on);
       }
     });
@@ -128,10 +137,22 @@ function planRoom(B, { OX, OZ, H, t = 0.4, floor, slab, wall, rim = 0.45 }) {
     }
   };
   // a low divider between two rooms of the plan (LBA2's walls between rooms, cut down: B.partition), doors [{ at, w }]
-  const divider = (x0, z0, x1, z1, doors = [], h = 1.15) => {
+  // `cut` (FIGHT-1812c, a divider running north–south only): drawn on its own and cut down to the rim's height while
+  // Twinsen stands just west of it, as the far walls are: at 1.15 m with its rounded ends it hid him to the hips from
+  // the camera (the see-through silhouette) when he stood at its doorway; nearer than DIV_REACH m only, farther the
+  // camera's height clears it
+  const divider = (x0, z0, x1, z1, doors = [], h = 1.15, { cut = false } = {}) => {
     const [a, b] = L(x0, z0), [c, d] = L(x1, z1);
     const along = Math.abs(x1 - x0) > Math.abs(z1 - z0);
-    B.partition(a, b, c, d, { h, t: 0.3, body: wall.body, cap: wall.cap, rail: wall.rail, low: wall.low, dado: 0.7, doors: doors.map((g) => ({ at: along ? g.at - x0 : g.at - z0, w: g.w })) });
+    const o = { t: 0.3, body: wall.body, cap: wall.cap, rail: wall.rail, low: wall.low, dado: 0.7, doors: doors.map((g) => ({ at: along ? g.at - x0 : g.at - z0, w: g.w })) };
+    if (!cut || along) { B.partition(a, b, c, d, { h, ...o }); return; }
+    const k0 = B.k, g = new THREE.Group(), stub = new THREE.Group();
+    g.userData.keep = true; stub.userData.keep = true; stub.visible = false; B.group.add(g, stub);
+    const kk = new Kit(g), sk = new Kit(stub);
+    B.k = kk; B.partition(a, b, c, d, { h, ...o, cut: false });   // (its own cut: not CUT-1812's as well)
+    B.k = sk; B.partition(a, b, c, d, { h: rim, ...o, rail: null, col: false, cut: false });
+    B.k = k0;
+    cuts.push({ side: 'w', at: B.cx + a, a0: B.cz + Math.min(b, d), a1: B.cz + Math.max(b, d), g, stub, kit: kk, sk, cut: false, reach: DIV_REACH });
   };
   return { L, area, far, near, divider, cutWalls, cuts };
 }
@@ -232,7 +253,7 @@ export function buildOffice161(scene, physics) {
   pr.near('s', O.D[3], O.D[0], O.E[2], [{ at: O.street.x, w: 1.6 }]);
   pr.near('e', O.E[2], O.E[1], O.E[3]);
   // the dividers: the strongroom's door into the corridor (Door2), the hall's door into the reception (Door1)
-  pr.divider(O.A[2], O.B1[1], O.A[2], O.A[3], [{ at: O.door2.z, w: 1.4 }]);
+  pr.divider(O.A[2], O.B1[1], O.A[2], O.A[3], [{ at: O.door2.z, w: 1.4 }], 1.15, { cut: F1812 });   // (FIGHT-1812c: cut while he stands at Door2)
   pr.divider(O.E[0], O.E[1], O.E[0], O.E[3], [{ at: O.door1.z, w: 1.6 }]);
   // the street door: out to the town
   R.exits.push({ ...B.world(...L(O.street.x, O.street.z - 0.45)), r: 0.75, to: 'outdoor-office' });

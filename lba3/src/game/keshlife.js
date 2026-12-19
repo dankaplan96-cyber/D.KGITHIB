@@ -36,6 +36,7 @@ import { AWNING317, capGeo, capH, site } from './fittings.js';   // (AWNING-317:
 //  yacht's routes desert1812/paths.js's; the names here as before)
 import { COOL, LUMI, SAIL, SCREENS, BOARD } from './desert1812/kesh.js';
 import { DRIFT, YACHT_ROUTES } from './desert1812/paths.js';
+import { D3 } from './desert1812/extras.js';   // (DESERT-1812 D3: Hesk's poles cut; ?desert1812=old)
 export { COOL, LUMI, SCREENS, YACHT_ROUTES };
 
 // ---- layout (desert-local coordinates)
@@ -85,6 +86,9 @@ let _poles = null;
 function polePoints() {
   if (_poles) return _poles;
   const out = [];
+  // (DESERT-1812 D3: the nine flag poles along the yacht's lines are cut: no counterpart in the original, no story role
+  //  (no quest reads R.kesh.poles), each a lone red flag on a dune. The cool room's own rag stays)
+  if (D3) return (_poles = out);
   for (const [P, side] of MARKED) {
     let d = 6;   // (none right by the berth)
     for (let i = 0; i < P.length - 1; i++) {

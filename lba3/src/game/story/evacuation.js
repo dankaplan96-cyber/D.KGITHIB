@@ -10,6 +10,7 @@
 // room Vesk announces three days to full depth. Twinsen boards a project ship at Citadel Spaceport for Zeelich
 // (the planets are joined by spaceship only, PLANET-1). → chapter 9.
 import * as THREE from 'three';
+import { W1812, stillWater, stillDisc } from '../oldwater.js';   // (WATER-1812: the cistern's water; ?water1812=old)
 import { ChapterBase } from './base.js';
 import { tm, pm, bbox, cyl, mesh, Batch } from '../kit.js';
 import '../text/ch8.js';
@@ -176,9 +177,10 @@ export class Evacuation extends ChapterBase {
     //  lever opens the door, and the cistern drains with it)
     const CX = FORT.lever.x + 1.6, CZ = FORT.lever.z;
     mesh(grp, cyl(1.08, 1.08, 0.02, 16, 0), pm('#3a3026', 0.95), CX, ly + 0.12, CZ, 0, { cast: false });
-    this.cisternWater = mesh(grp, cyl(1.1, 1.1, 0.02, 16, 0), pm('#3c7c9a', 0.15, { metalness: 0.1 }), CX, ly + 0.14, CZ, 0, { cast: false });
+    // (WATER-1812: the cistern's water Citadel's still water, its face where the old disc's top was; `?water1812=old`: the disc)
+    this.cisternWater = W1812 ? mesh(grp, stillDisc(1.1, 16), stillWater('dark'), CX, ly + 0.15, CZ, 0, { cast: false }) : mesh(grp, cyl(1.1, 1.1, 0.02, 16, 0), pm('#3c7c9a', 0.15, { metalness: 0.1 }), CX, ly + 0.14, CZ, 0, { cast: false });
     this.cisternWater.visible = false;
-    this.cisternY = (n) => { this.cisternWater.visible = n > 0; this.cisternWater.position.y = ly + 0.14 + Math.min(3, n) * 0.2; };
+    this.cisternY = (n) => { this.cisternWater.visible = n > 0; this.cisternWater.position.y = ly + (W1812 ? 0.15 : 0.14) + Math.min(3, n) * 0.2; };
     this.pumpAt = { x: CX, z: CZ + 1.75 };
     const py = H(this.pumpAt.x, this.pumpAt.z);
     mesh(grp, cyl(0.09, 0.11, 1.05, 8, 0), iron, this.pumpAt.x, py + 0.52, this.pumpAt.z);

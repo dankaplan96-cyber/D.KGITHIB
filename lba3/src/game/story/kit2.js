@@ -24,6 +24,7 @@
 // Nothing on the main path needs either tool; both stay optional where the old arsenal is (the ball still does the
 // fighting: the squeal and the jet do no damage).
 import * as THREE from 'three';
+import { W1812, stillWater, stillDisc } from '../oldwater.js';   // (WATER-1812: the valve basin's water; ?water1812=old)
 import { ChapterBase } from './base.js';
 import { MAT, rbox, cyl, lathe, torus, Kit } from '../props.js';
 import { pocketSetModel, LANCE } from '../tools.js';
@@ -107,7 +108,8 @@ export class Kit2 extends ChapterBase {
       for (let i = 0; i < 3; i++) { const sp = new THREE.Mesh(cyl(0.011, 0.011, 0.26, 5), wm); sp.rotation.set(Math.PI / 2, (i * Math.PI) / 3, 0, 'YXZ'); wheel.add(sp); }
       const hub = new THREE.Mesh(cyl(0.03, 0.03, 0.04, 8), wm); wheel.add(hub);
       for (const o of wheel.children) o.castShadow = true;
-      const water = new THREE.Mesh(new THREE.CircleGeometry(0.37, 18).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: '#7ab8e0', roughness: 0.1, metalness: 0.1, transparent: true, opacity: 0.85 }));
+      // (WATER-1812: the basin's water Citadel's still water; `?water1812=old`: the see-through disc)
+      const water = W1812 ? new THREE.Mesh(stillDisc(0.37, 18), stillWater('fountain')) : new THREE.Mesh(new THREE.CircleGeometry(0.37, 18).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: '#7ab8e0', roughness: 0.1, metalness: 0.1, transparent: true, opacity: 0.85 }));
       water.position.set(bs.x, bs.y + 0.54, bs.z); water.visible = false; root.add(water);
       P.add({ type: 'cyl', x: sc.x, z: sc.z, r: 0.16, top: sc.y + 0.9, noStand: true, seeThrough: true });
       P.add({ type: 'cyl', x: bs.x, z: bs.z, r: 0.42, top: bs.y + 0.6, noStand: true });

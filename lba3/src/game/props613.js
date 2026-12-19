@@ -28,6 +28,7 @@ import { loadProps134, props134Geometry } from './props134.js';
 import { loadProps135, props135Geometry } from './props135.js';
 import { VC } from './kit.js';
 import { kitSlot613 } from './zfight613.js';   // (ZFIGHT-613: a kit piece's faces apart where two were in one plane; ?zfight613=old)
+import { dropTwinFaces } from './zfight1812.js';   // (ZFIGHT-1812: a kit piece's twin faces once; ?zfight1812=old)
 import { D139, DRESS139_REGIONS, DRESS139_KITS, key139 } from './dress139.js';   // (DRESS-139: ORDER-139's set dressing, a kit a region; `?dress139=old`)
 import { N142, N142B, NATURE142_KIT, NATURE142_URL, KEY142 } from './nature142.js';   // (NATURE-142: ORDER-142's nature props, one kit; `?nature142=old`)
 import { VEHICLES141, VEHICLES141_KIT, VEHICLES141_URL, KEY141 } from './vehicles141.js';   // (VEHICLES-141: ORDER-141's boats, carts and gondola, one kit; `?vehicles141=old`)
@@ -35,9 +36,7 @@ import { loadProps138, props138Geometry, PROPS138_REGIONS } from './props138.js'
 import { makeKit } from './kitpack.js';
 import { ST1412, KEY153, KEY154, KIT153_URL, KIT154_URL } from './stone1412.js';   // (STONE-1412: ORDER-153's stone family and ORDER-154's ground relief in Citadel; ?stone1412=old: not fetched)
 import { R157, KEY157, KIT157_URL } from './rocks157.js';   // (ROCKS-157: ORDER-157's rocks in Citadel, ?rocks157=1; off by default: not fetched)
-import { D1812, KEY1812, DESERT1812_KIT, DESERT1812_URL } from './desert1812plan.js';
-import { OASIS_D1 } from './desert1812/oasis.js';   // (DESERT-1812 D1: the oasis's torch posts and the granite house S36, from the kit)
-import { KEY1812K, DESERT1812KIT, DESERT1812KIT_URL } from './desert1812/oasisd1.js';   // (DESERT-1812 b: the temple's way in from Temple-Park, fetched with the desert)
+import { D1812, KEY1812, DESERT1812_KIT, DESERT1812_URL, KEY1812K, DESERT1812K_KIT, DESERT1812K_URL } from './desert1812plan.js';   // (DESERT-1812 b: the temple's way in from Temple-Park, fetched with the desert)
 
 // MAGIC-2 (MAGIC-613 proposal 2, toys613.js): ORDER-147's toys for the magic ball, fetched with the four busy hubs.
 // `?magic613b=old`: never fetched, nothing placed (the game as it was)
@@ -78,8 +77,8 @@ KITS[KEY147] = { on: MAGIC2, load: (u) => KIT147.load(u), geo: (name, kind) => K
 { const K153 = makeKit(KIT153_URL, 'kit153'), K154 = makeKit(KIT154_URL, 'kit154');
   KITS[KEY153] = { on: ST1412, load: (u) => K153.load(u), geo: (name, kind) => K153.geometry(name, kind), url: KIT153_URL };
   KITS[KEY154] = { on: ST1412, load: (u) => K154.load(u), geo: (name, kind) => K154.geometry(name, kind), url: KIT154_URL }; }
-KITS[KEY1812] = { on: D1812, load: (u) => DESERT1812_KIT.load(u), geo: (name, kind) => DESERT1812_KIT.geometry(name, kind), url: DESERT1812_URL };   // (DESERT-1812 b: the temple's way in from the park)
-KITS[KEY1812K] = { on: OASIS_D1, load: (u) => DESERT1812KIT.load(u), geo: (name, kind) => DESERT1812KIT.geometry(name, kind), url: DESERT1812KIT_URL };   // (DESERT-1812 D1: assets/poly/desert1812kit.json)
+KITS[KEY1812] = { on: D1812, load: (u) => DESERT1812_KIT.load(u), geo: (name, kind) => DESERT1812_KIT.geometry(name, kind), url: DESERT1812_URL };
+KITS[KEY1812K] = { on: D1812, load: (u) => DESERT1812K_KIT.load(u), geo: (name, kind) => DESERT1812K_KIT.geometry(name, kind), url: DESERT1812K_URL };   // (DESERT-1812 D3: the D-1812 kit, the Hacienda's street lamps)   // (DESERT-1812 b: the temple's way in from the park)
 { const K157 = makeKit(KIT157_URL, 'kit157'); KITS[KEY157] = { on: R157, load: (u) => K157.load(u), geo: (name, kind) => K157.geometry(name, kind), url: KIT157_URL }; }
 const DATA = {};   // n → the export, once loaded
 // what was placed: { new: { 'n:name': count }, old: { 'n:name': count } } (old: ON but the kit was not there yet)
@@ -107,7 +106,7 @@ export function kitsFor613(gid) {
   // (VEHICLES-141, KEY141: Citadel's crane barge and list cart, the desert's ferry and hand cart, Ballastra's boats, raft
   //  and barrow, the isles' cloud skiffs, ore cart and gondola, Wannie's mine's ore carts)
   if (gid === 'citadel') return [135, key139('citadel'), KEY141, K138.citadel, K138.isles, KEY147, ...(ST1412 ? [KEY153, KEY154] : []), ...(R157 ? [KEY157] : [])];   // (STONE-1412: the steps' stone and the ground's relief)   // (ROCKS-157: the rocks by the paths, ?rocks157=1)
-  if (gid === 'desert') return [130, 135, key139('desert'), KEY142, KEY141, K138.desert, KEY147, ...(D1812 ? [KEY1812] : []), ...(OASIS_D1 ? [KEY1812K] : [])];
+  if (gid === 'desert') return [130, 135, key139('desert'), KEY142, KEY141, K138.desert, KEY147, ...(D1812 ? [KEY1812, KEY1812K] : [])];
   if (gid === 'hamalayi') return [131, 135, key139('hamalayi'), KEY142, K138.hamalayi, KEY147];
   if (gid === 'zeelich') return [132, 133, 135, key139('zeelich'), KEY142, K138.zeelich, K138.isles, KEY147];
   if (gid.startsWith('isle_')) return [132, 133, 135, key139('isles'), KEY142, KEY141, K138.isles];
@@ -139,7 +138,7 @@ function merged(n, name, only = null) {
   g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
   g.setAttribute('normal', new THREE.BufferAttribute(nrm, 3));
   g.setAttribute('color', new THREE.BufferAttribute(col, 3));
-  g.setIndex(new THREE.BufferAttribute(idx, 1));
+  g.setIndex(new THREE.BufferAttribute(dropTwinFaces(pos, idx), 1));   // (ZFIGHT-1812: a face twice, wound both ways, once)
   g.computeBoundingSphere(); g.computeBoundingBox();
   g.userData.keepUV = true; g.userData.kit613 = key;
   ONE.set(key, g);
