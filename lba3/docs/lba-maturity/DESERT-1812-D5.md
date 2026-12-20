@@ -116,3 +116,19 @@ The test also finds every drawn paved patch on the island (where the paving is o
 - Kesh's square;
 - the plaza;
 - the quay street.
+
+## BREAKWATER-2012: the breakwater's paving (20.12)
+
+The owner approved HARBOURFLAT except the breakwater: its slabs read as bricks. He then said it may stay flat ("but not the way you did"), and asked to keep it simple: a different paving, same slabs. On by default; `?breakwater2012=old` gives HARBOURFLAT's flagstones. `src/game/breakwater2012.js` holds it; `desertd5.js` put uses it.
+
+**What changed**
+- **The slabs stay.** Same boxes on the same colliders (`desertflat.js` hfSlabs, 2.64 m, the pad 2.88 m), so his feet stay right. Their edges are now square, so no line shows where two slabs of a run meet.
+- **The paving.** One canvas texture, 512 px for the slabs' 6 m repeat (85 px a metre): large irregular stones of an old harbour mole, about 0.6 to 1.3 m across, set close in a sandy joint. The stones are cells of a wrapped Voronoi diagram with jittered, rounded edges, so no joint runs straight and there is no grid. Eight close tones, a soft worn middle, a few fine cracks, low-contrast weathering. A run's slabs join seamlessly; the corner's and the end's slabs, turned, meet the runs along a joint.
+- **The rubble.** The kit's crest pieces (as hfCrest leaves them under the slabs) take the island's calm cliff texture over their baked colours, world box UVs at 4.5 m, their colours divided by the texture's mean so the tone stays. One material for the rubble, one for the paving: two draws at most, folded into the texture arrays by the draw batches.
+
+**Tests** (Automated runtime, headless Chromium; nobody played it):
+- `tests/breakwater2012.mjs`: the slabs drawn in the paving, none in `stone`, the rubble in `bwRock`; the paving's longest straight joint run under a third of the tile; the drawn top within 3 cm of the colliders at every point 0.3 m inside them; by the keys from the beach along the crest, round the corner to the green lighthouse's door (its read offered) and back, on the top all the way; `?breakwater2012=old` gives the flagstones.
+- Rerun: `harbourflat2012`, `desert1812d5`.
+
+**Pictures**, by the game's renderer (headed Chromium, this machine's RTX 4060, High, 1920x1080), `tools/breakwater2012_shots.mjs`: `captures/breakwater-2012/before-quay.jpg` (`?breakwater2012=old`) and `after-quay.jpg` from one fixed camera on the arm, `stack-quay.jpg` (old over new), and `after-crest.jpg` with Twinsen on the crest.
+
