@@ -102,9 +102,9 @@ export const SCHOOL_ROUND = D4 ? {
     ['a_draw', -2.32, -2.5, -2.32, -1.0, 'dip', [5, 7], { carry: 'can' }],
     ['a_water', 1.2, -2.2, 1.7, -0.9, 'tend', [8, 12], { carry: null }]],
   sc_pupb: [['b_spell', -0.7, -3.6, -0.6, -4.8, 'stand', [18, 26], { pair: 'spell', mate: 'sc_pupa' }],
-    ['b_tend', -2.55, -1.6, -2.32, -0.3, 'tend', [9, 13]],   // (at the west tub's south side, 1.8 m from the board's read: at its far (west) side it was 0.75 m, residents.mjs)
+    ['b_tend', -2.9, -2.4, -2.32, -0.9, 'tend', [9, 13]],   // (at the west tub's south end (the tub 1.9 × 3.3 m, its long side along z), 1.9 m from the board's read: at its far (west) side it was 0.75 m, residents.mjs)
     ['b_look', -1.5, -3.0, 0.0, 2.2, 'stand', [5, 8], { gest: ['shrug'] }]],
-  sc_pupc: [['c_dip', 0.6, -0.6, 1.7, -0.9, 'tend', [4, 6]],   // (at the east tub, 2.1 m from the door (residents.mjs: 1.4 m))
+  sc_pupc: [['c_dip', 0.3, -0.7, 1.7, -0.9, 'tend', [4, 6]],   // (at the east tub's lane side, 0.45 m off it, 2.1 m from the door (residents.mjs: 1.4 m))
     ['c_pillar', -2.85, -4.0, -8.35, -0.63, 'stand', [5, 8], { gest: ['shrug'] }]],   // (a look up at the horned statue on the ledge, from the flagged path's side: by the board's read it was 0.4 m from it)
 } : null;
 export const SCHOOL_SHORE = D4 ? { x0: -0.3, x1: 5.7, z0: -5.8, z1: -1.1, min: 0.05 } : null;
