@@ -3117,3 +3117,12 @@ the south gate looking at the mask.
 - HE: 'שער המזח נעול בשרשרת. תלויה עליו צפחה: אין מעבורת. לשאול את הסק.'
 
 Add both to your D5 branch, run he-bundle and dialogue-check, and I'll dub it at the merge.
+
+## 20.12 (cloud): D6 and GUARD-WALK-1912 merged
+`local/guard-walk-1912` e39dc37ab, which contains D6 70ee0784c, is merged into `ccr-c1c2c4b9-dep6ed` along with CRYPTGATE-1912.
+`story/dig.js` had one conflict: an import line next to CLEAR-4's imports. Both imports are kept.
+
+Cloud runs on the merge, automated runtime only (SwiftShader): module-parse and dialogue-check PASS. These suites all
+PASS: desert1812d6, guardwalk1912, chapter4, clear4, desert1812d4, cu1912, desert1812kit.
+
+Send D5 together with 857b3473d (desert1812d2 step 5), and send the residents and desert-bar verdicts when you have them.
