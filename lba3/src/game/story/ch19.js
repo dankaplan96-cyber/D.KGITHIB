@@ -4,8 +4,8 @@
 //
 //   0  HOME (c19_on): the next walk into the house after the card: the chapter's card; Arthur has mended his boat's
 //      mast and wants the harbour; Zoé goes to the water office, Mira's needles read the harbour water warm.
-//   1  THE BOAT (c19_boat): Arthur at the quay steps east of the ferry. Talked to, he lets the boat go: it sails out with
-//      the current, turns, and comes back against it to the steps. The water is warm from underneath; Arthur sees the
+//   1  THE BOAT (c19_boat): Arthur on the quay east of the ferry. Talked to, he lets the boat go: it sails out with
+//      the current, turns, and comes back against it to the quay wall. The water is warm from underneath; Arthur sees the
 //      bubbles going up the street (a line of steam from the drain seams, to the nearest heat post).
 //   2  THE HEAT POST (c19_trail): at the post the steam comes from, three sparks crawl out of a crack at its foot and run
 //      for the drain (a ball hisses off them: hot, nothing hurts them). Arthur: they all ran toward the water office.
@@ -37,8 +37,8 @@ import '../text/ch19.js';
 
 const VALVES = 'valves', OFFICE = 'office', HOUSE = 'house';
 // the places (Citadel's own, read at runtime where the world has them; probed in tests/ch19.mjs)
-const QUAY = { x: -103.0, z: 44.0 };       // the quay steps east of the ferry: Arthur lets the boat go here (the sea is south)
-const BEACH = { x: -99.2, z: 45.3 };       // where the boat comes back to, against the current (on the water, by the steps)
+const QUAY = { x: -103.0, z: 44.0 };       // the quay east of the ferry (a railed wall 2.3 m over the sea, no steps): Arthur lets the boat down on its string here
+const BEACH = { x: -99.2, z: 45.3 };       // where the boat comes back to, against the current (on the water, under the quay wall)
 const DRAIN = { x: -96.8, z: 36.4 };       // where the first sparks run to (the street's drain, toward the water office)
 const FURNACE_AT = { x: 5002.4, z: 0.4, face: -Math.PI / 2 };   // (the valve room's floor east of the middle, facing the ladder)
 const COCK = { x: 5004.2, z: -3.25 };      // valve IV's drain cock (valveroom.js: its wheel at 5004.2, -3)
@@ -79,7 +79,7 @@ export class Ch19 {
 
   // ---------------------------------------------------------------- the places, from the world
   post() {
-    // (the heat post nearest the quay steps: the wing's door post, town.js heatPosts)
+    // (the heat post nearest the quay: the wing's door post, town.js heatPosts)
     const P = this.W()?.heatPosts?.posts || []; let best = null, bd = 1e9;
     for (const p of P) { const d = Math.hypot(p.x - QUAY.x, p.z - QUAY.z); if (d < bd) { bd = d; best = p; } }
     return best;
@@ -175,7 +175,7 @@ export class Ch19 {
     const O = g.regions?.built?.(OFFICE)?.valveHatch, hatch = on && !!f.c19_down && !f.c19_done;
     if (O && hatch && !O.open) { O.setOpen(true); this._hatchMine = true; }
     if (O && !hatch && this._hatchMine) { O.setOpen(false); this._hatchMine = false; }
-    // the harbour's boat: on the quay before it sails, by the steps after, gone once Arthur has it back
+    // the harbour's boat: on the quay before it sails, under the quay wall after, gone once Arthur has it back
     const want = on && !f.c19_qy && !g.room;
     if (want && !this.boat) {
       this.boat = ch19Piece('toyBoat19'); this.boat.name = 'c19_boat'; this.boat.scale.setScalar(1.5); g.scene.add(this.boat);
@@ -216,7 +216,7 @@ export class Ch19 {
       npc?.release?.();
       if (!this.boat) this.look();
       const B = this.boat;
-      // out with the current (south, away from the steps), a slow turn, then back against it, along the quay to the steps
+      // out with the current (south, away from the quay), a slow turn, then back against it, along the quay to under the wall
       const a = { x: QUAY.x + 0.2, z: QUAY.z + 1.4 }, b = { x: QUAY.x + 0.6, z: QUAY.z + 6.2 }, c = { x: BEACH.x - 1.2, z: QUAY.z + 4.0 };
       this.boatAnim = { t: 0, pts: [a, b, c, BEACH], T: [1.0, 3.2, 2.8, 2.6] };
       if (B) { B.position.set(a.x, 0.02, a.z); }
@@ -248,7 +248,7 @@ export class Ch19 {
   }
 
   // ---------------------------------------------------------------- 2. the bubbles up the street; the first sparks
-  // (the steam out of the drain seams between the steps and the post, from the boat's return until the post's sparks
+  // (the steam out of the drain seams between the quay and the post, from the boat's return until the post's sparks
   //  have run; faint after: the old main is still warm until the valve room)
   stepTrail(dt) {
     const g = this.game, f = this.f;
@@ -516,7 +516,7 @@ export class Ch19 {
   interactables(consider, dist) {
     if (!this.live() || !this.able()) return;
     const g = this.game, f = this.f, room = this.room(), A = g.hero.arms || {};
-    // the flask filled: at any water kit2.js knows, and at the chapter's own (the quay steps, the strongroom's tank,
+    // the flask filled: at any water kit2.js knows, and at the chapter's own (the quay, the strongroom's tank,
     // valve IV's drain cock)
     if (A.coldflask && A.cold < COLD.tank) {
       const w = this.story.kit2?.waterNear?.();
