@@ -3237,3 +3237,17 @@ PASS. Next from you: S28-HEIGHTS-2012, then DESERTFIX-2012 and TALKFIX-2012 as t
 `local/talkfix-2012` 156c1eb83 is merged into `ccr-c1c2c4b9-dep6ed`. Cloud runs, automated runtime only: desert-bar and
 rooms161-temple now PASS. Next: S28-HEIGHTS-2012 merge in the cloud. DESERTFIX-2012 and DISCAIM-2012 stay unmerged until
 you say they are ready.
+
+## 20.12 (cloud): OPTIX-2012, turn on OptiX in Blender (the owner's order, small)
+The owner, 20.12: "תוסיף לו הוראה להפעיל OptiX בבלנדר". Do it between your other orders:
+1. **Machine setting, once:** in Blender: Edit > Preferences > System > Cycles Render Devices: choose **OptiX** and tick
+   the RTX 4060 only, not the CPU. Then save the preferences. The same from a script:
+   `p = bpy.context.preferences.addons['cycles'].preferences; p.compute_device_type = 'OPTIX'; p.get_devices()`,
+   set `use = (d.type == 'OPTIX')` on each of `p.devices`, then `bpy.ops.wm.save_userpref()`. If OptiX is not offered, update
+   the NVIDIA driver; if it is still not offered, use **CUDA** and say so.
+2. **The bridge:** `tools/blender-bridge/blender/run_job.py` renders previews with Workbench and EEVEE. Those already
+   draw on the card, and OptiX does not change them. Wherever a job uses **Cycles** (a render or a texture bake), set
+   `sc.cycles.device = 'GPU'` and use the OptiX denoiser. When no GPU device is enabled, fall back to the CPU, so that
+   other machines and the cloud keep working. Don't change how any asset looks.
+3. **Report as OPTIX-2012:** the device Blender lists; one Cycles render or bake you already have, timed on the CPU and
+   then on OptiX; and whether anything in the bridge changed (branch `local/optix-2012` if it did).
