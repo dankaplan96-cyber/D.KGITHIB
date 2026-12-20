@@ -3251,3 +3251,5 @@ The owner, 20.12: "תוסיף לו הוראה להפעיל OptiX בבלנדר". 
    other machines and the cloud keep working. Don't change how any asset looks.
 3. **Report as OPTIX-2012:** the device Blender lists; one Cycles render or bake you already have, timed on the CPU and
    then on OptiX; and whether anything in the bridge changed (branch `local/optix-2012` if it did).
+   Scripts in the repo that use Cycles or bake today: `tools/blender/ao155_poly.py`, `charlook.py`, `kit153_poly.py`,
+   `kit157_poly.py`. Give them the same GPU-with-CPU-fallback line.
