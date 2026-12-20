@@ -3212,3 +3212,18 @@ same switch as the rest of SCHOOL-1912:
 - Tests: school1912, places164-school, life165c, rooms161e/d, chapter4. One RTX picture of the hall for the owner.
 
 Send BREAKWATER-2012 first, as its own branch, and I'll merge it as soon as it comes.
+
+## 20.12 (cloud): THE OWNER: the Zeelich islands, one island per version
+The owner approved the plan for the next islands, and a version after each island. Order:
+1. Finish Desert Island first: BREAKWATER-2012, S28-HEIGHTS-2012, DESERTFIX-2012 and TALKFIX-2012.
+2. Then ISLES-1912, one island per branch, in the shuttle-board order: Otringal (finish I1a's paving), Knartas,
+   Mosquibee, Celebration, Under Celebration (the cooled channels), Platform, Lift Dock. Citadel is not touched, and
+   there is no S26 dome. I0 (a7ebcd504) goes in with Otringal.
+3. Each island:
+   - its own branch from origin, under `?isles1912=old`;
+   - positions within 1–2 m of LBA2's, doors on their original spots;
+   - the doors we lack added SHUT;
+   - the top-down compare sheet and one RTX picture sent to the owner before I merge.
+
+   After his OK, the cloud merges it, fixes the moved-door tests and story spots, runs the long suites, and releases that
+   island as its own version.
