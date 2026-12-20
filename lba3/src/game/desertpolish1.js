@@ -43,7 +43,7 @@ import { DBRK } from './desertbreak.js';
 // (DESERT-1812 D0: the square, the fountain, the café, the bazaar and the arch are desert1812/kesh.js's; the cemetery,
 //  its steps and the path to the School desert1812/crater.js's; the names here as before)
 import { SQUARE, FOUNTAIN, CAFE, BAZAAR, ARCH } from './desert1812/kesh.js';
-import { CEMETERY, STEPS_AT, CEMETERY_PATH, D4, HALL, hallAt } from './desert1812/crater.js';
+import { CEMETERY, STEPS_AT, CEMETERY_PATH, D4, HALL, hallAt, C19, CRATER_STONES, CRATER_GRAVES_READ, CRATER_FLIGHT } from './desert1812/crater.js';   // (CRATER-1912: C19, the crater as the original's: none of the cemetery's walls, rows, steps or path; its four stones, the flight's kerbs)
 export { SQUARE, FOUNTAIN, CAFE, BAZAAR, ARCH, CEMETERY };
 import * as THREE from 'three';
 import { tm, pm, ctex, cached, bbox, cyl, lathe, frame, rod } from './kit.js';
@@ -91,6 +91,7 @@ export function dp1Square(x, z) { return DP1 ? rectW(SQUARE, x, z, 0.8) : 0; }
 // paved here (desertold.js pavedAt): the square, the cemetery's paths and the flagged way on to the School
 export function dp1Pave(x, z) {
   if (!DP1) return 0;
+  if (C19) return rectW(SQUARE, x, z, 0.8);   // (CRATER-1912: no cemetery walk nor flagged path: the crater's cobbles are crater1912.js's)
   return Math.max(rectW(SQUARE, x, z, 0.8), 0.85 * (1 - smoothstep(0.7, 1.3, pathD(x, z))), 0.85 * (1 - smoothstep(0.6, 1.1, Math.abs(z - (CEMETERY.z0 + CEMETERY.z1) / 2))) * rectW(CEMETERY, x, z, 0));
 }
 // the ground (desert.js heightFn, after everything else): the square level, the cemetery's floor level, the steps' cut
@@ -98,6 +99,7 @@ export function dp1Height(x, z, h) {
   if (!DP1) return h;
   const sq = rectW(SQUARE, x, z, 1.5);
   if (sq > 0) h += (SQUARE.y - h) * sq;
+  if (C19) return h;   // (CRATER-1912: the crater's ground is the original's: no level floor, steps' cut, landing or path bed)
   const cm = DP1FIX ? rectW(CEMETERY_APRON, x, z, 1.5) : rectW(CEMETERY, x, z, 1.5);   // (DP1-BREAK: level 0.6 m past the walls: the dune banked on the north wall left 0.25 m of it standing, the west's slope buried it. North of it the
   //  dune stays a steep bank 0.6 m off the wall: the hollow is dug into it; a longer blend (2.4 m) left a stuck corner at
   //  the north-west instead)
@@ -122,6 +124,7 @@ export function dp1Height(x, z, h) {
 // the island's scatter (rocks, shrubs, cacti) kept off these places (desert.js placeClear)
 export function dp1Clear(x, z, r = 0) {
   if (!DP1) return false;
+  if (C19) return inRect(SQUARE, x, z, r + 0.6);   // (CRATER-1912: the crater's floor is crater1912.js craterClear's)
   return inRect(SQUARE, x, z, r + 0.6) || inRect(CEMETERY, x, z, r + 1.0) || pathD(x, z) < r + 1.4
     || (Math.abs(z - STEPS.z) < STEPS.w / 2 + r + 0.8 && x > STEPS.x0 - 1.5 - r && x < STEPS.x1 + 0.5 + r);
 }
@@ -377,7 +380,31 @@ export function buildPolish1(C) {
   }
 
   // ================================================================ the old cemetery and the School's side path
-  {
+  // CRATER-1912: the original's cemetery, an open sandy floor with four pale stones (three tall slabs, one low), no wall;
+  // the grave read before the first (the same line: the pupils keep the stones); the flight's four stone kerbs across the
+  // cobbles below the south gate (level ground, as the original's: its step lines). The stones are the cemetery's own
+  // round-topped headstone (dp1-grave) at the original's sizes
+  if (C19) {
+    // (the tall three round-topped at their own size, not the small headstone scaled: a scaled batch piece keeps its
+    //  normals unscaled and reads dark; the low one a plain slab)
+    const tallG = (w, h, t) => cached(`c19-stone-${w}-${h}-${t}`, () => { const r = w / 2, s = new THREE.Shape(); s.moveTo(-r, 0); s.lineTo(-r, h - r * 0.5); s.quadraticCurveTo(-r, h, 0, h); s.quadraticCurveTo(r, h, r, h - r * 0.5); s.lineTo(r, 0); s.closePath();
+      return new THREE.ExtrudeGeometry(s, { depth: t, bevelEnabled: true, bevelThickness: 0.03, bevelSize: 0.03, bevelSegments: 1, curveSegments: 6 }).translate(0, 0, -t / 2); });
+    const calm = tm('concrete', { color: '#f4f0ea' });   // (calm pale stone, no block courses: the original's stones are plain pale slabs)
+    for (const [x, z, ry, w, h, t] of CRATER_STONES) {
+      const c = Math.cos(ry), s = Math.sin(ry); let g = Infinity;
+      for (const u of [-0.5, 0, 0.5]) for (const v of [-0.5, 0.5]) g = Math.min(g, H(x + c * u * w + s * v * t, z - s * u * w + c * v * t));
+      if (h > 1) B.add(tallG(w, h + 0.1, t), calm, x, g - 0.1, z, 0, ry, 0);
+      else B.add(bbox(w, h + 0.1, t, 0.04, 1), calm, x, g - 0.1 + (h + 0.1) / 2, z, 0, ry, 0);   // (bbox: centred)
+      const ac = Math.abs(c), as = Math.abs(s);   // (the stones stand square to the grid: their box unturned)
+      solid({ type: 'box', x, z, hw: ac * w / 2 + as * t / 2 + 0.04, hd: as * w / 2 + ac * t / 2 + 0.04, top: g + h, noStand: h > 1, seeThrough: true, block: true });
+    }
+    reads.push({ id: 'graves', ...W(CRATER_GRAVES_READ.x, CRATER_GRAVES_READ.z), r: CRATER_GRAVES_READ.r });
+    const F = CRATER_FLIGHT;
+    for (const kz of F.kerbs) { const x = (F.x0 + F.x1) / 2, L = F.x1 - F.x0 - 0.2, g = Math.min(H(F.x0 + 0.3, kz), H(x, kz), H(F.x1 - 0.3, kz));
+      B.add(bbox(L, 0.16, 0.32, 0.03, 1), calm, x, g + 0.01, kz);
+      col({ type: 'box', x, z: kz, hw: L / 2, hd: 0.16, top: g + 0.09, bottom: g - 0.1, tread: true }); }
+  }
+  if (!C19) {
     const K = CEMETERY, g = K.y, wallH = 0.8;
     const wallRun = (x0, z0, x1, z1) => { const L = Math.hypot(x1 - x0, z1 - z0), cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, alongX = Math.abs(x1 - x0) > Math.abs(z1 - z0);
       if (L < 0.1) return; B.add(bbox(alongX ? L : 0.4, wallH, alongX ? 0.4 : L, 0.08, 1.2), M.grey, cx, g + wallH / 2 - 0.05, cz); solid({ type: 'box', x: cx, z: cz, hw: alongX ? L / 2 : 0.2, hd: alongX ? 0.2 : L / 2, top: g + wallH, noStand: true, seeThrough: true, block: DP1FIX }); };   // (DP1-BREAK: block: from outside, on ground 0.3–0.45 m higher, the 0.8 m wall was under a step up and walked through)
@@ -415,7 +442,8 @@ export function buildPolish1(C) {
     reads.push({ id: 'graves', ...W(-6.3, -16.2), r: 1.4 });
   }
   // the worn steps down from the track's plateau to the west gate, between low cheek walls
-  {
+  // (CRATER-1912: none: the original's crater has its ledge path along the west wall, crater1912.js)
+  if (!C19) {
     const S = STEPS, run = S.x1 - S.x0, dep = run / S.n, low = CEMETERY.y;
     // (STAIR-1812b, the owner 18.12: "no textures of this kind in the whole game": a brick per step in the small dressed
     //  stone, its courses never in line, between cheeks stepped every three treads (a saw-tooth top); now one built stair,
@@ -443,7 +471,8 @@ export function buildPolish1(C) {
     if (!D4) C.signAt('SCHOOL OF MAGIC', -14.6, S.z - 2.8, Math.PI / 2, '#6a4a2a');   // (2.4 m and more off the yacht's lines; DESERT-1812 D4: cut, the one board is at the mask)
   }
   // the flagged path on from the east gate along the rocks to the School's face: stones set in the sand (paving)
-  {
+  // (CRATER-1912: none: the original's cobbled lane from the inner gate to the mask, crater1912.js)
+  if (!C19) {
     for (let i = 0; i < PATH.length - 1; i++) {
       const [ax, az] = PATH[i], [bx, bz] = PATH[i + 1], L = Math.hypot(bx - ax, bz - az), n = Math.floor(L / 0.9);
       for (let k = 0; k < n; k++) { const t = (k + 0.5) / n, x = ax + (bx - ax) * t, z = az + (bz - az) * t; B.add(bbox(0.7, 0.08, 0.55, 0.03, 1), M.stone, x + ((k * 7) % 3 - 1) * 0.12, H(x, z) + 0.01, z, 0, Math.atan2(bx - ax, bz - az) + ((k * 5) % 3 - 1) * 0.15, 0);
@@ -459,5 +488,9 @@ export function buildPolish1(C) {
   // (DESERT-1812 D2: the square's open spot and its middle from the fountain, as they were from it: (−77.0, 3.6) and
   //  (−78.6, 1.0) beside the old one)
   const opens = [{ x: FOUNTAIN.x + 1.6, z: FOUNTAIN.z + 4.9 }, { x: -6.3, z: -16.2 }, D4 ? { x: -2.66, z: -12.6 } : { x: -2.0, z: -11.0 }, { x: STEPS.x0 - 1.0, z: STEPS.z }];   // (DESERT-1812 D4: before the inner gate's way, not on its pillar)
-  R.dp1 = { solids, opens, square: W(FOUNTAIN.x, FOUNTAIN.z + 2.3), fountain: W(FOUNTAIN.x, FOUNTAIN.z), cafe: W((CAFE.x0 + CAFE.x1) / 2 + 0.3, CAFE.z1 + 0.9), bazaar: W((BAZAAR.x0 + BAZAAR.x1) / 2, BAZAAR.z1 + 1.0), arch: W(ARCH.x, (ARCH.z0 + ARCH.z1) / 2), cemetery: W(-6.3, -16.2), stepsTop: W(STEPS.x0 - 1.0, STEPS.z), stepsFoot: W(STEPS.x1 + 0.6, STEPS.z), westGate: W(CEMETERY.x0 + 0.8, STEPS.z), eastGate: W(CEMETERY.x1 + 0.9, -15.2), pathEnd: W(...PATH[PATH.length - 1]) };
+  R.dp1 = { solids, opens, square: W(FOUNTAIN.x, FOUNTAIN.z + 2.3), fountain: W(FOUNTAIN.x, FOUNTAIN.z), cafe: W((CAFE.x0 + CAFE.x1) / 2 + 0.3, CAFE.z1 + 0.9), bazaar: W((BAZAAR.x0 + BAZAAR.x1) / 2, BAZAAR.z1 + 1.0), arch: W(ARCH.x, (ARCH.z0 + ARCH.z1) / 2), cemetery: W(-6.3, -16.2), ...(C19 ? {
+    // (CRATER-1912: the way in as the original's: from the dunes up the cobbled flight, through the south gate, over the
+    //  cemetery's floor, through the inner gate's rock gap and down the lane to the mask's door)
+    route: [[1.9, -37.5], [1.9, -32.0], [1.7, -27.6], [-1.0, -22.5], [-2.66, -13.4], [-2.66, -9.6], [1.0, -7.0], [3.6, -3.4]].map(([x, z]) => W(x, z)) }
+    : { stepsTop: W(STEPS.x0 - 1.0, STEPS.z), stepsFoot: W(STEPS.x1 + 0.6, STEPS.z), westGate: W(CEMETERY.x0 + 0.8, STEPS.z), eastGate: W(CEMETERY.x1 + 0.9, -15.2), pathEnd: W(...PATH[PATH.length - 1]) }) };
 }

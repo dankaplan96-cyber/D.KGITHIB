@@ -83,11 +83,13 @@ import { POST, POST_PARTS, CAMP, CAMP_Y, CAMP_KEEP, EXTRA_SPOTS, DIG, DIG_KEEP, 
 import { GLIDER, GLIDER_Y, GLIDER_KEEP } from './desert1812/glider.js';
 import { TRACKS, YACHT, YACHT_ENDS } from './desert1812/paths.js';
 import { VALLEY, SCHOOL_YARD, DORM, CRATER_CUT } from './desert1812/crater.js';
-import { buildD4, d4Clear, d4SaneSpot } from './desertd4.js';   // (DESERT-1812 D4: the crater's kit pieces; ?desert1812=old: none)
+import { buildD4, d4Clear, d4SaneSpot } from './desertd4.js';
+import { CRATER1912, craterSurf, craterClear, crater1912SaneSpot } from './crater1912.js';   // (CRATER-1912: the crater as the original's; ?crater1912=old)
+import { CELL as FC, I0 as FI0, J0 as FJ0, NI as FNI, NJ as FNJ, UNIT as FU, WINDOW as FWIN, HEIGHTS as FHEIGHTS } from './desert1812/craterfine.js';   // (DESERT-1812 D4: the crater's kit pieces; ?desert1812=old: none)
 import { W167T, VENT167, hall167, hallDrift167, MASK167_ROCKS } from './world167t.js';   // (WORLD-167t: the condenser hall's door and vents, the saguaros' arms; ?world167=old)
 import { E202, esmerGround, esmerClear, esmerTrack, buildEsmerPlaces } from './esmer202.js';   // (ESMERBASE-202, the default, ?esmer202=old turns it off: the mesa's climb, the top, the base's two ways in)
 // (no scatter on BU-70's places, nor on ESMERBASE-202's: each filtered after the draws, so the rest keep their places)
-const placeClear = (x, z, r = 0) => bu70Clear(x, z, r) || esmerClear(x, z, r) || dp1Clear(x, z, r) || dp4Clear(x, z, r) || d1812Clear(x, z, r) || d4Clear(x, z, r) || (OD1 && oasisClear(x, z, r)) || (KD2 && keshClearD2(x, z, r));
+const placeClear = (x, z, r = 0) => (CRATER1912 && craterClear(x, z, origH(x, z), r)) || bu70Clear(x, z, r) || esmerClear(x, z, r) || dp1Clear(x, z, r) || dp4Clear(x, z, r) || d1812Clear(x, z, r) || d4Clear(x, z, r) || (OD1 && oasisClear(x, z, r)) || (KD2 && keshClearD2(x, z, r));
 // (DESERT-1812 D2: nothing scattered on the town's block, its paving, lane and terrace, nor round Safi's family's house
 //  by the oasis: filtered after the draws, as D1's, so everything else on the island keeps its place)
 const inRectD2 = (R, x, z, m = 0) => x > R.x0 - m && x < R.x1 + m && z > R.z0 - m && z < R.z1 + m;
@@ -177,7 +179,22 @@ function origH(x, z) {
   const gx = (FIT_C * qx + FIT_S * qz + OW / 2) / OC, gz = (-FIT_S * qx + FIT_C * qz + OD / 2) / OC;
   if (gx < 0 || gz < 0 || gx >= ONX - 1 || gz >= ONZ - 1) return 0;
   const i = Math.floor(gx), j = Math.floor(gz), fx = gx - i, fz = gz - j, o = j * ONX + i;
-  return ((OG[o] * (1 - fx) + OG[o + 1] * fx) * (1 - fz) + (OG[o + ONX] * (1 - fx) + OG[o + ONX + 1] * fx) * fz) * OU;
+  const h = ((OG[o] * (1 - fx) + OG[o + 1] * fx) * (1 - fz) + (OG[o + ONX] * (1 - fx) + OG[o + ONX + 1] * fx) * fz) * OU;
+  return CRATER1912 ? origFine(x, z, qx, qz, h) : h;
+}
+// CRATER-1912: over the cemetery crater's window the original's every point (desert1812/craterfine.js, ≈ 0.86 m; the grid
+// above is every 2nd, ≈ 1.71 m, which blurred its sheer walls into slopes and its narrow gaps shut), blended into the
+// grid above over the window's outer 3 m
+let FG = null;
+function origFine(x, z, qx, qz, h) {
+  const e = Math.min(x - FWIN.x0, FWIN.x1 - x, z - FWIN.z0, FWIN.z1 - z);
+  if (e <= 0) return h;
+  FG ??= Uint8Array.from(atob(FHEIGHTS), (c) => c.charCodeAt(0));
+  const gx = (FIT_C * qx + FIT_S * qz + OW / 2) / FC - FI0, gz = (-FIT_S * qx + FIT_C * qz + OD / 2) / FC - FJ0;
+  if (gx < 0 || gz < 0 || gx >= FNI - 1 || gz >= FNJ - 1) return h;
+  const i = Math.floor(gx), j = Math.floor(gz), fx = gx - i, fz = gz - j, o = j * FNI + i;
+  const f = ((FG[o] * (1 - fx) + FG[o + 1] * fx) * (1 - fz) + (FG[o + FNI] * (1 - fx) + FG[o + FNI + 1] * fx) * fz) * FU;
+  return h + (f - h) * smoothstep(0, 3, e);
 }
 // our places (WORLD-80 step 3): [x, z, r, level] — each stays flat at its own level within r and blends into the
 // original's ground over RELIEF_GAP m beyond it; the land mask keeps land at least r round it (the coast gives way
@@ -482,7 +499,7 @@ const C = (h) => new THREE.Color(h);
 // (CLOUD_ORDERS 13: COL.rock tints the grey-violet cliff texture (TX.cliff, shared with Citadel's cliffs) to the
 //  original's pale warm stone grey, #8c8782 from above; '#e0a080' made it a reddish brown. A shade over white, in the
 //  linear values the vertex colours hold: the texture alone is darker than the original's stone under this light)
-const COL = { sand: C('#fff2dc'), sandDark: C('#ead0a8'), rock: new THREE.Color().setRGB(1.06, 1.1, 0.94), rockTop: C('#ecc0a0'), dirt: C('#d8b090'), pad: C('#d8d0c4'), pave: C('#e6dac6'), keshPave: C('#b8b4ac'), oldPave: C('#e8c49c'), grass: C('#c8d890'), wet: C('#a88a60'), sandCrest: C('#fff8ec'), sandLee: C('#e2b888'), sandRed: C('#e8b48c') };
+const COL = { cobble: C('#d4d6de'), trench: C('#ecd8d4'), sand: C('#fff2dc'), sandDark: C('#ead0a8'), rock: new THREE.Color().setRGB(1.06, 1.1, 0.94), rockTop: C('#ecc0a0'), dirt: C('#d8b090'), pad: C('#d8d0c4'), pave: C('#e6dac6'), keshPave: C('#b8b4ac'), oldPave: C('#e8c49c'), grass: C('#c8d890'), wet: C('#a88a60'), sandCrest: C('#fff8ec'), sandLee: C('#e2b888'), sandRed: C('#e8b48c') };
 // CLOUD_ORDERS 13 (WA-10's open point): grey rock outcrops. LBA2's Desert Island from above is about 20 % grey rock
 // ground (23.5 % grey with its paving and track), a pale stony grey (k-means #c1b6b1, #8d8682, #605c57), on the steep
 // faces (about 30 % of the ground steeper than 1.0) and spread over the high ground (15 % of the land under 2 m, 22 %
@@ -513,7 +530,14 @@ function dryRock(seed, lo = 0) {
 function clearW(x, z, h, unpaved) {
   return smoothstep(0, 6, keepNear(x, z)) * smoothstep(3, 7, trackDist(x, z)) * smoothstep(0.6, 1.4, h) * unpaved * (1 - courtAt(x, z)) * (E202 ? 1 - esmerTrack(x, z) : 1);   // (P83: Tali's court is sand; ESMERBASE-202: nor outcrops on the climb)
 }
+// CRATER-1912: in the cemetery crater the original's paint (crater1912.js craterSurf: rock on the whole ring, sand on
+// its floor, cobbles, the ledge path's earth), blended into the rule below over its zone's edge
+const craterAt = (x, z) => (CRATER1912 ? craterSurf(x, z, origH(x, z), trackDist(x, z)) : null);
 function rockAt(x, z, h, slope) {
+  const cs = craterAt(x, z), r0 = cs && cs.w >= 1 ? 0 : rockAt0(x, z, h, slope);
+  return cs ? r0 + (cs.rock - r0) * cs.w : r0;
+}
+function rockAt0(x, z, h, slope) {
   const old = smoothstep(0.75, 1.3, slope) + (h > 10.5 ? 0.45 : 0);
   const unpaved = 1 - smoothstep(0, 0.2, Math.max(pavedAt(x, z), keshPave(x, z)));
   if (h < 0.6) return ROCK_EDGE ? old * (1 - smoothstep(0, 0.2, Math.max(pavedAt(x, z), keshPave(x, z, 1)))) : old;   // (PATHS-140B: by the water too, no slope's rock on the paving, nor within 1 m of it, as no outcrop: on the traced edge the shore's rock cut notches into the pier road's corners; ?rockedge=old as before)
@@ -565,6 +589,7 @@ function colorFn(x, z, h, slope, c) {
   else if (rk > 0.3) c.lerp(COL.rock, smoothstep(0.3, 0.5, rk));   // (a short ramp: the texture's own edge is crisp, at ~0.45)
   const pv = pavedAt(x, z);
   if (pv > 0) c.lerp(COL.pave, pv * 0.85);   // (the School's plaza and rim walk, the compound's yard)
+  { const cs = craterAt(x, z); if (cs) { if (cs.pave > 0) c.lerp(COL.cobble, cs.pave * cs.w * 0.85); if (cs.dirt > 0) c.lerp(COL.trench, cs.dirt * cs.w * 0.85); } }   // (CRATER-1912: the crater's grey cobbles, the ledge path's dark earth)
   const kp = keshPave(x, z);
   if (kp > 0) c.lerp(COL.keshPave, kp * 0.9);   // (KESH-ORIG: Kesh's grey stone paving)
   if (DP4) { const wm = dp4Warm(x, z); if (wm > 0) c.lerp(COL.oldPave, wm * 0.9); }   // (DESERT-POLISH-4: Port Ludo's warm old paving, the square and the quay street up to the arch's kerb)
@@ -575,7 +600,8 @@ function splatFn(x, z, h, slope, w) {
   w[0] = 0; w[1] = 1; w[2] = 0; w[3] = 0; w[4] = 0;
   const rk = rockAt(x, z, h, slope);   // (CLOUD_ORDERS 13)
   w[2] = rk; w[1] = Math.max(0, 1 - rk);
-  const pv = Math.max(pavedAt(x, z), keshPave(x, z));
+  const cs = craterAt(x, z), cpv = cs ? cs.pave * cs.w : 0;   // (CRATER-1912: the crater's cobbles; the ledge path's earth below)
+  const pv = Math.max(pavedAt(x, z), keshPave(x, z), cpv);
   if (pv > 0) { w[4] = 2 * pv; w[1] *= 1 - pv; }
   const td = trackDist(x, z);
   if (td < 2.4) { const dr = 1 - keshDrift(x, z); w[3] = smoothstep(2.4, 1.2, td) * 1.6 * dr * (1 - pv); w[1] *= 0.5 + 0.5 * (1 - dr); }   // (the drift covers the track; P136: the paving wins over the track: it crossed Kesh's plaza as a dirt band)
@@ -584,6 +610,7 @@ function splatFn(x, z, h, slope, w) {
   const od = Math.hypot(x - OASIS.x, z - OASIS.z), psd = OD1 ? poolSd(x, z) : 0;   // (DESERT-1812 D1: the wet ring round the pool's outline)
   if (OD1 ? psd > -1.8 && psd < 3.2 : od > OASIS.r - 1 && od < OASIS.r + 4) w[0] = 0.7 * (OD1 ? smoothstep(3.2, 0.2, psd) : smoothstep(OASIS.r + 4, OASIS.r + 1, od)) * (1 - pv);   // (P136: nor its wet ring over Kesh's paving: a bare tongue cut into the plaza by the palms)
   if (inPost(x, z)) { w[4] = 2; w[1] = 0; w[3] = 0; }
+  if (cs && cs.dirt > 0) { const d = cs.dirt * cs.w; w[3] = Math.max(w[3], 1.2 * d); w[2] = Math.max(w[2] * (1 - d), 0.9 * d); w[1] *= 1 - d; }   // (the earth over grey rock: the original's ledge path is a dull mauve-grey)
   if (E202) { const et = esmerTrack(x, z); if (et > 0) { w[3] = Math.max(w[3], 1.6 * et); w[1] *= 1 - 0.5 * et; w[2] *= 1 - et; } }   // (ESMERBASE-202: the climb's trodden dirt)
 }
 
@@ -2308,6 +2335,9 @@ export function* buildDesertSteps(scene, physics) {
       return { ...W(POST.x0 - 2.2, POST.gateZ - 0.4), a: Math.PI / 2 };
     };
     R.saneSpot = (at) => R.oldPostSpot(at) || s6(at); }
+  // CRATER-1912: a save left standing where the crater's ground now rises too steeply to stand on (the old cemetery steps'
+  // cut, the dune cut by the inner gate): the nearest level open ground; last, so no pass above keeps it there
+  if (CRATER1912) { const s7 = R.saneSpot; R.saneSpot = (at) => s7(at) || crater1912SaneSpot(R, at, ox, oz); }
   plantShrubs();   // (TREES-1: every building registered now)
   placeRocks();   // (CLOUD_ORDERS 13: the rocks and the new scree, likewise)
   // (DOORS-1: Kesh's houses and the post's cabins say "Locked." where they lead nowhere; Tarra's door and the

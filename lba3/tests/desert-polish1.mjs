@@ -16,7 +16,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';   // (new URL().pathname gave C:\C:\... on Windows)
-import { D4 } from '../src/game/desert1812/crater.js';   // (DESERT-1812 D4: the pool mask cut)
+import { D4, C19 } from '../src/game/desert1812/crater.js';   // (DESERT-1812 D4: the pool mask cut; CRATER-1912 C19: the crater as the original's, no steps, walls or flagged path: route 1e/1g is the original's way in, R.dp1.route; the perimeter round the cemetery's four stones)
 const { check } = checker();
 const TMP = fs.mkdtempSync(path.join(process.env.TMPDIR || os.tmpdir(), 'dp1-'));
 let { browser, context, page } = await launch();
@@ -72,11 +72,18 @@ check("1d on under the arch to Baldino's door in Kesh's plaza, and back down to 
 
 const r2 = await ev(() => { const G = game, out = {}, R = dp.R(), D = R.dp1;
   out.square = dp.go(-78.0, 3.0);
+  if (D.route) {   // (CRATER-1912: the dunes, the flight, the south gate, the floor, the graves, the inner gate, the lane)
+    const [a, b, c, d, ...rest] = D.route.map((q) => [q.x - 3400, q.z]);
+    out.stepsTop = dp.go(...a, { tol: 0.8, maxT: 400 }); out.stepsFoot = dp.go(...b, { tol: 0.6 }); out.eastGate = dp.go(...c, { tol: 0.6 }); dp.go(...d, { tol: 0.6 });
+    const g = R.dp1Reads.find((q) => q.id === 'graves'); out.graves = dp.read(g.x, g.z, 'graves');
+    for (const q of rest) { out.pathEnd = dp.go(...q, { tol: 0.6 }); if (out.pathEnd.r !== 'arrived') break; }
+  } else {
   out.stepsTop = dp.go(D.stepsTop.x - 3400, D.stepsTop.z, { tol: 0.8 });
   out.stepsFoot = dp.go(D.stepsFoot.x - 3400, D.stepsFoot.z, { tol: 0.6 });
   const g = R.dp1Reads.find((q) => q.id === 'graves'); out.graves = dp.read(g.x, g.z, 'graves');
   out.eastGate = dp.go(D.eastGate.x - 3400, D.eastGate.z);
   out.pathEnd = dp.go(D.pathEnd.x - 3400, D.pathEnd.z);
+  }
   out.foyer = P.enter('schoolfoyer'); out.inFoyer = G.room?.id; out.floor1 = dp.onFloor();
   const B = G.room.dp1Board; out.board = B ? dp.read(B.x, B.z, 'board') : null;
   out.hall = P.enter('school'); out.inHall = G.room?.id;
@@ -89,9 +96,9 @@ const r2 = await ev(() => { const G = game, out = {}, R = dp.R(), D = R.dp1;
   out.back2 = P.enter('schoolfoyer'); out.out = P.enter('desert'); out.outRoom = G.room?.id; out.outAt = [+(G.hero.pos.x - 3400).toFixed(1), +G.hero.pos.z.toFixed(1)];
   out.home = dp.go(-78.0, 3.0, { maxT: 400 });
   return out; });
-check('1e the square to the top of the School steps, down them and through the cemetery', r2.stepsTop.r === 'arrived' && r2.stepsFoot.r === 'arrived' && r2.stepsFoot.at[1] < 1.6 && r2.eastGate.r === 'arrived', r2);
+check(C19 ? '1e the square to the crater\'s cobbled flight, up it and through the south gate onto the cemetery\'s floor (CRATER-1912)' : '1e the square to the top of the School steps, down them and through the cemetery', r2.stepsTop.r === 'arrived' && r2.stepsFoot.r === 'arrived' && r2.stepsFoot.at[1] < 1.6 && r2.eastGate.r === 'arrived', r2);
 check('1f the graves read', /first families/.test(r2.graves.said), r2.graves);
-check("1g on along the flagged path to the School's door and into the entrance hall", r2.pathEnd.r === 'arrived' && r2.inFoyer === 'schoolfoyer' && r2.floor1, r2);
+check(C19 ? "1g on through the inner gate and down the lane to the mask's door, and into the entrance hall" : "1g on along the flagged path to the School's door and into the entrance hall", r2.pathEnd.r === 'arrived' && r2.inFoyer === 'schoolfoyer' && r2.floor1, r2);
 check("1h the graduates' board read: TWINSEN, a chalk star", /TWINSEN/.test(r2.board?.said || ''), r2.board);
 check('1i through the hall into the study hall; the rector gives the pearl', r2.inHall === 'school' && !r2.pearl0 && r2.pearl, { hall: r2.hall, talk: r2.talk, pearl: r2.pearl });
 check('1j back to the hall and into the practice room; three targets broken with the ball, the lever sets them up again', r2.inPrac === 'schoolpractice' && r2.nBroken === 3 && r2.afterLever === 0, { broken: r2.broken, n: r2.nBroken, lever: r2.lever, after: r2.afterLever, line: r2.doneLine });
@@ -100,10 +107,13 @@ check('1k out through the hall onto the island by the School, and walked back to
 // ---------------------------------------------------------------- 2 perimeter
 const r3 = await ev(() => { const out = [];
   for (const [x, z] of [[-82.0, 0.6], [-82.0, -2.4], [-76.2, -3.4], [-75.8, 0.4], [-77.0, 5.6], [-82.5, 5.0], [-78.0, 3.0]]) out.push(dp.go(x, z, { tol: 0.6 }));
-  const D = dp.R().dp1; out.push(dp.go(D.westGate.x - 3400, D.westGate.z));
-  for (const [x, z] of [[-8.6, -18.8], [-3.8, -19.2], [-3.8, -14.0], [-8.6, -14.4], [-6.3, -16.2]]) out.push(dp.go(x, z, { tol: 0.6 }));
+  const D = dp.R().dp1;
+  if (D.route) { out.push(dp.go(D.route[2].x - 3400, D.route[2].z, { maxT: 400 }));   // (CRATER-1912: round the cemetery's four stones on its open floor)
+    for (const [x, z] of [[-6.0, -23.6], [-8.0, -20.4], [-6.0, -17.2], [-4.9, -13.6], [-1.6, -19.2], [-5.0, -19.2]]) out.push(dp.go(x, z, { tol: 0.6 })); }
+  else { out.push(dp.go(D.westGate.x - 3400, D.westGate.z));
+  for (const [x, z] of [[-8.6, -18.8], [-3.8, -19.2], [-3.8, -14.0], [-8.6, -14.4], [-6.3, -16.2]]) out.push(dp.go(x, z, { tol: 0.6 })); }
   return out; });
-check('2 round the square and round the inside of the cemetery wall, every corner reached', r3.every((q) => q.r === 'arrived'), r3);
+check(C19 ? '2 round the square and round the cemetery\'s four stones, every corner reached' : '2 round the square and round the inside of the cemetery wall, every corner reached', r3.every((q) => q.r === 'arrived'), r3);
 
 // ---------------------------------------------------------------- 3 doorways, straight and on a slant; the faces stay one
 const r4 = await ev(() => { const G = game, out = [], R = dp.R();
