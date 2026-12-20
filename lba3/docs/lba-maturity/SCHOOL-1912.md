@@ -61,8 +61,8 @@ The foyer's notice board (decor, nothing to read) moved 3.6 m to S28's board on 
   (`text/life165c.js`, `l165c_teb_crate` and the goal; the comment in `story/life165c.js`).
 - Tabata is placed "by the practice room's door" (life165c's comment and the life165c test's wording). She stands
   where she stood, by the west wall.
-- S28's heights: the original's raised floor is about 1.7 m above the hall and its dais about 4 m. Ours are 0.8 m and
-  1.6 m, unchanged here.
+- S28's heights: the original's raised floor is about 1.7 m above the hall and its dais about 4 m. Ours were 0.8 m and
+  1.6 m. Done in S28-HEIGHTS-2012, below.
 
 ## Tests
 
@@ -112,3 +112,92 @@ original stays in the private study folder.
 בשתי כניסות המקום המקורי צמוד לקיר, ולכן הן רחוקות ממנו 1.0 ו-1.1 מטר.
 
 **איך מחזירים את המצב הקודם:** `?school1912=old` מחזיר את החדרים בדיוק כמו שהיו.
+
+## S28-HEIGHTS-2012: the raised floor and the dais at LBA2's heights
+
+The cloud's order of 20.12, the one thing SCHOOL-1912 left open. Switch: `?s28heights=old` (and `?school1912=old`) gives
+the old 0.8 m and 1.6 m and their stairs exactly.
+
+**Measured.** S28's grid (the private study's dump, `setup/lba2study/school1912/grid_28.txt`) and its arrivals
+(`links_orig.csv`). The hall's floor is at layer 4: the arrival from the valley stands there. The raised floor is at
+layer 8: the arrival from S27 stands there. The dais is at layer 13. A layer is 256 of LBA2's units, half a 512-unit
+cell, so 0.4335 m in our 0.867 m cells.
+
+| level | LBA2 | before | now |
+|---|---|---|---|
+| raised floor | 4 layers, 1.73 m | 0.80 m | 1.73 m |
+| dais | 9 layers, 3.90 m | 1.60 m | 3.90 m |
+
+**Built at S28's spots** (`rooms161e.js` `buildFoyer161`, cells by `S28()`):
+- The raised floor runs from cell 54 to the east wall, back to row 7. Before, it went from x 1.4 to row 7.5: its west
+  edge moved 0.27 m east, its front 0.43 m north.
+- The raised floor's stair is S28's: rows 7–9, down to the hall at row 10, as wide as the raised floor (cells 54–61, up
+  to the east wall). Before, it had 4 steps of 0.2 m, 5.2 m wide. Now it has 9 steps of 0.19 m on 0.33 m treads.
+- The dais runs from the west wall to cell 50, 0.8 m further east than before. Its stair climbs west from the raised
+  floor over cells 50–53, as S28's does, with 11 steps of 0.20 m on 0.35 m treads. Before, it climbed from the hall
+  with 4 steps of 0.4 m.
+- S28's 0.43 m bricks would be knee-high steps, so the steps are the game's (STAIR-1812's calm treads).
+- On each open side is a stone cheek with a straight coping along the pitch, 0.9 m over it (STAIR-1812). One runs on
+  the dais stair's south side, over a drop of 1.7–3.9 m. One runs on the hall stair's west side, where S28 has its
+  wall at cell 53. Newels with caps stand at the cheeks' corner, at the dais's iron rail and at the hall stair's foot.
+- The old balustrade's globe now stands on the corner newel, 1.4 m from where it was.
+
+**What moved with them.**
+- Everything on the raised floor and the dais rose with it, on its floor: the bench, the candle stand, the graduates'
+  board (its middle 2.8 → 3.73 m; `story/life165c.js`'s chalk over it follows), the candle shelf and the plants; the
+  blowgun case, the lectern, the two candle stands, the star and the paper.
+- Windows and lights were moved to stay above the new floors:
+  - The back wall's three windows: sills from 3.8/4.4 m to 4.85 m, 1.75 m tall.
+  - The west wall's window over the dais: sill from 4.0 m to 4.8 m, 1.4 m tall. Its round head is where it was.
+  - The star: from 4.2 m to 6.1 m.
+  - The back wall's globes: from 3.9 m to 5.6 m (over the dais stair) and 4.1 m (over the raised floor).
+  - The cyan light over the dais: from 4.6 m to 6.2 m.
+- Moved sideways:
+  - the raised floor's front plant, 0.63 m north, off the stair's head;
+  - the planter's east end, 0.65 m east, to the dais's longer face.
+- Story spots: none moved. Teb, Tabata, the crate's way, the notice board, the waiting bench, the east benches and the
+  basin are on the hall's floor as before. The graduates' board's read spot and the candle stand are on the raised
+  floor. No line was changed, and nobody was added. No story text names these heights.
+- Saves:
+  - an old save standing on the old raised floor, dais or stairs loads on the new surface there, free (LOAD-ROOF: the
+    saved floor no longer matches, so he gets the highest surface);
+  - a save made on the new dais loads on the dais.
+
+**Tests.** `tests/s28heights2012.mjs` checks:
+- the levels against LBA2's;
+- the steps' rise and tread;
+- a walk by the keys: in by the mask's door, up to the dais, through the S27 door, back, up again, down, and out;
+  with no fall and the arrivals at SCHOOL-1912's distances (0.41 m and 1.01 m);
+- every story spot on its floor;
+- old and new saves;
+- the switch.
+
+Results on the final code (RTX 4060 desktop, SERVE=1, SwiftShader pages), all PASS:
+- s28heights2012: 15/15;
+- school1912: 14;
+- rooms161e (ROOMS=schoolfoyer,school): 17;
+- rooms161d (ROOMS=schoolpractice): 8;
+- life165c: 34;
+- places164-school: 4;
+- residents: 204;
+- chapter4: 61;
+- module-parse: 782 files;
+- feedback-guard (CHAPTERS=4,5): 24, no FAIL.
+
+**Pictures** (`captures/s28heights-2012/`, RTX 4060, High, 1920×1080, tool `tests/lib/s28heights-shots.mjs`): the hall
+from the mask's door and the dais, each `-before` (today's levels) and `-after`. The compare sheet with LBA2's grid stays
+in the private study folder (`doors/s28-heights-2012.jpg`).
+
+### בעברית
+
+**מה תוקן:** הרצפה המוגבהת והבמה באולם הכניסה של בית הספר לקסמים בנויות עכשיו בגובה של המשחק המקורי.
+
+- הרצפה המוגבהת עלתה מ-0.8 מטר ל-1.73 מטר.
+- הבמה עלתה מ-1.6 מטר ל-3.9 מטר.
+- המדרגות עומדות במקום של המקור:
+  - מדרגות רחבות יורדות מהרצפה המוגבהת אל האולם;
+  - לבמה עולים מהרצפה המוגבהת, ולא מהאולם.
+- כל מדרגה בגובה של כ-20 סנטימטר. בצד הפתוח יש קיר אבן נמוך.
+- הדלתות, הכניסות, הדמויות והחפצים של הסיפור נשארו במקומם.
+
+**איך מחזירים את המצב הקודם:** `?s28heights=old` מחזיר את הגבהים הקודמים.

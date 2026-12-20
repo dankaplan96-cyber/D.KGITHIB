@@ -58,8 +58,9 @@ const PEOPLE = {
   l165_teb2: { of: 'sc_in2', room: 'schoolpractice', at: [-2.2, -5.95], a: 0 },
   l165_tabata: { of: 'tabata', room: 'schoolfoyer', at: foyer1912(-6.8, 0.3), a: PI / 2 },
 };
-// the graduates' board (rooms161e.js: 2.8 × 1.75 m, its face 0.12 m off the back wall, 2.8 m up)
-const FZ = R161E.schoolfoyer, BOARD = { x: FZ.board.x, y: 0.8 + 2.0, z: -FZ.D / 2 + 0.12 + 0.013, w: 2.8, h: 1.75 };
+// the graduates' board (rooms161e.js: 2.8 × 1.75 m, its face 0.12 m off the back wall, 2 m over the raised floor: 2.8 m up;
+// S28-HEIGHTS-2012: 3.73 m)
+const FZ = R161E.schoolfoyer, BOARD = { x: FZ.board.x, y: FZ.PH + 2.0, z: -FZ.D / 2 + 0.12 + 0.013, w: 2.8, h: 1.75 };
 // the star chest on the hall's dais (rooms161e.js buildSchool161: cell (55.5, 3) + 0.33, the dais 1.2 m up)
 const SS = R161E.school.s, CHEST = { x: (55.5 - 22) * SS - 41 * SS / 2, z: (3 - 3) * SS - 39 * SS / 2 + 0.33, y: 1.2 };
 // the practice room (rooms161d.js PRACTICE161): the bell on the examiner's desk (on its step, the desk's top 0.98 m up);
