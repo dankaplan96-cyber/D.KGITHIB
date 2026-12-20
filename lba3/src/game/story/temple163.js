@@ -33,6 +33,8 @@ import { cellWorld } from '../temple161plan.js';
 import { openCloseup } from '../closeup613.js';
 import { glowSprite } from '../interiors.js';
 import '../text/temple163.js';
+import { CLEAR4B } from '../clear4.js';   // (CLEAR-4b, ?clear4b=old: steps 27-28 say where and what; the star on the ticket's frame)
+import '../text/clear4.js';
 import { Side163 } from './temple163b.js';   // (TEMPLE-163 phase 2: the secrets and return visits; ?temple163b=old: none)
 import * as THREE from 'three';
 
@@ -835,7 +837,7 @@ export class Temple163 extends ChapterBase {
       if (!f.t163_rem && g.state === 'play') { this._remT = (this._remT || 0) + dt; if (this._remT > 3) { f.t163_rem = true; this.chain([['hero', 't163_tw_remember']], () => g.save(false)); } }
     }
   }
-  onEnterRoom(id) { if (id !== 'butemple') this.dropRide(); this._courtT = 0; this.side.onEnterRoom?.(id); }
+  onEnterRoom(id) { if (id !== 'butemple') this.dropRide(); this._courtT = 0; this.side.onEnterRoom?.(id); if (CLEAR4B && this.live()) this.game.updateObjective(); }   // (CLEAR-4b: the catacombs' sub-line is the room's own)
 
   // ================================================================ the objective, the star, the hint (dig.js asks)
   step() {
@@ -851,12 +853,24 @@ export class Temple163 extends ChapterBase {
   }
   objective() {
     const s = this.step(), f = this.f;
+    const b = CLEAR4B ? this.objective4b(s) : null; if (b) return b;
     const sub = s === 'fit' ? this.sub(!!f.t163_brake, 't163_sub_brake') + this.sub(!!f.t163_lever, 't163_sub_lever')
       : s === 'ride' ? this.sub(!!f.t163_plate, 't163_sub_plate')
       : s === 'door' ? this.sub(!!f.t163_read, 't163_sub_board')
       : s === 'guard' ? this.sub(!!f.t163_guardA && !!f.t163_guardB, 't163_sub_buttress')
       : '';
     return this.goal('t163_obj_' + s) + sub;
+  }
+  // CLEAR-4b: the east floor's hidden door, the catacombs and the lens each name the place and the action; the sub-line
+  // the HUD shows ("Next:") is the next thing to do (the arch only once the board has been read: before, it would give
+  // the ticket's answer away), in the catacombs the threat and the quiet way over the planks (the sand walk's east end
+  // does not reach the burial room: CLEAR-4.md, steps 27-28)
+  objective4b(s) {
+    const f = this.f, inCata = this.here('bu_cata');
+    if (s === 'door') return this.goal('cl4b_obj_door') + this.sub(!!f.t163_read, 'cl4b_sub_ticket') + (f.t163_read ? this.sub(false, 'cl4b_sub_arch') : '');
+    if (s === 'cata') return this.goal('cl4b_obj_cata') + (inCata ? this.sub(false, 'cl4b_sub_quiet', { d: this.key('b4') }) : this.sub(false, 'cl4b_sub_in'));
+    if (s === 'lens') return this.goal('cl4b_obj_lens') + this.sub(!!f.t163_demo, 'cl4b_sub_turn');
+    return null;
   }
   // the star: the next thing, or the way toward it from where he is
   mark() {
@@ -871,7 +885,7 @@ export class Temple163 extends ChapterBase {
     switch (s) {
       case 'fit': return !f.t163_brake ? cartP : !f.t163_lever ? { x: T.cx + T.leverLying.position.x, z: T.cz + T.leverLying.position.z } : T.split.box;
       case 'ride': return z === 'low' ? null : cartP;
-      case 'door': return z === 'low' ? (f.t163_read ? T.service : T.board) : z === 'court' ? null : toLow();
+      case 'door': return z === 'low' ? (f.t163_read ? T.service : CLEAR4B ? T.frame : T.board) : z === 'court' ? null : toLow();   // (CLEAR-4b: on the ticket's frame, where its prompt is)
       case 'cata': case 'lens': return z === 'low' ? T.service : z === 'court' ? this.R('butemple').exits.find((e) => e.room === 'bu_old') : toLow();
       case 'guard': return z === 'court' ? (f.t163_guardA && f.t163_guardB ? T.arena.pipe : T.arena.B) : z === 'low' ? T.service : toLow();
       case 'model': case 'relief': return z === 'hall' ? (s === 'model' ? T.model.lever : this.R('butemple').carving) : z === 'low' ? toHall() : T.archway;
@@ -880,7 +894,8 @@ export class Temple163 extends ChapterBase {
   }
   markers() { const m = this.mark(); return m ? this.stars(m) : []; }
   hint() {
-    const s = this.step(), K = { k: this.key('interact'), ball: this.key('ball'), b: this.key('action') }, m = this.mark();
+    const s = this.step(), K = { k: this.key('interact'), ball: this.key('ball'), b: this.key('action'), d: this.key('b4') }, m = this.mark();
+    if (CLEAR4B && (s === 'door' || s === 'cata')) return { id: 't163:' + s, dir: `cl4b_h_${s}_dir`, place: `cl4b_h_${s}_pl`, sol: [`cl4b_h_${s}_sol`, K], mark: m ? { x: m.x, z: m.z } : null };   // (CLEAR-4b: the keys; the same id, so a level asked is kept)
     return { id: 't163:' + s, dir: `t163_h_${s}_dir`, place: `t163_h_${s}_pl`, sol: [`t163_h_${s}_sol`, K], mark: m ? { x: m.x, z: m.z } : null };
   }
   items() {
