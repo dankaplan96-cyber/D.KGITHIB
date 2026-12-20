@@ -550,7 +550,8 @@ def gpu_setup(scene):
     scene.render.engine = 'CYCLES'
     prefs = bpy.context.preferences.addons['cycles'].preferences
     used = None
-    for kind in ('OPTIX', 'CUDA'):
+    # (OPTIX-2012: LBA3_CYCLES_DEVICE=CPU forces the CPU, for timing; a machine with no OptiX or CUDA falls back to it)
+    for kind in (() if os.environ.get('LBA3_CYCLES_DEVICE', '').upper() == 'CPU' else ('OPTIX', 'CUDA')):
         try:
             prefs.compute_device_type = kind
         except TypeError:
@@ -562,9 +563,12 @@ def gpu_setup(scene):
                 d.use = d.type == kind
             used = (kind, [d.name for d in devs])
             break
-    if not used:
-        raise RuntimeError('kit157: no OptiX or CUDA device in Cycles: the AO must be baked on the GPU')
-    scene.cycles.device = 'GPU'
+    if used:
+        scene.cycles.device = 'GPU'
+    else:   # (OPTIX-2012: no OptiX or CUDA here, or the CPU asked for: the same bake on the CPU, only slower)
+        scene.cycles.device = 'CPU'
+        used = ('CPU', [])
+        print('kit157 CYCLES: no OptiX or CUDA device in use, baking on the CPU')
     print('%s CYCLES compute_device_type=%s scene.cycles.device=%s devices in use: %s' % (TAG, prefs.compute_device_type, scene.cycles.device, ['%s (%s)' % (d.name, d.type) for d in prefs.devices if d.use]))
     print('%s CYCLES every device seen: %s' % (TAG, ['%s (%s) use=%s' % (d.name, d.type, d.use) for d in prefs.devices]))
     return used
