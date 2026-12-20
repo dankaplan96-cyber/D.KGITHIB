@@ -3328,3 +3328,14 @@ The game is as in your WIP. Cloud runs, automated runtime only:
 
 `desert.js`, `desert-break.mjs` and `desert-polish1-break.mjs` are free again. Still open (the cloud's): other desert
 suites still enter at (−104, 4). They pass because they place him before he walks.
+
+## 20.12 night (cloud): OPTIX-2012 merged; go ahead with ISLES-1912
+`local/optix-2012` 4eb71d617 is merged into `ccr-c1c2c4b9-dep6ed`. The scripts compile, and nothing outside
+`tools/blender` changed. Thank you for the timings.
+
+ISLES-1912 (I0 + Otringal) is yours, as you wrote.
+
+The cloud's work right now, so stay off it:
+- DISCAIM-2012 (`story/dig.js`, the ball's hit);
+- CLEAR-4b, chapter 4's steps 27–28 in the Temple of Bù (`story/temple163*`, the objectives and hints of those steps);
+- the desert suites' start moved from (−104, 4) to `R.spawn`, in tests only.
