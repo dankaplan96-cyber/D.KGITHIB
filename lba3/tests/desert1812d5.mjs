@@ -75,7 +75,7 @@ r = await ev(async ([G0, VIEWS, FB]) => { const o = {}, G = game, D = G.rooms.de
   const bb = D.group.children.find((q) => Math.hypot(q.position.x + D.group.position.x - (TT.o.x + TT.bx), q.position.z + D.group.position.z - (TT.o.z + TT.bz)) < 0.05);
   TT.boardObj = bb || null; TT.board = { x: TT.o.x + TT.bx, z: TT.o.z + TT.bz, ry: TT.bry };
   TT.put(-46.5, -31.5, Math.PI);   // (Kesh's plaza, by the fountain)
-  o.town = TT.walk([[-45, -40], [-45, -47], [-45, -55], [-52, -70], [-60, -69.3], [-66, -68.7]]); o.tat = TT.here();
+  o.town = TT.walk([[-45, -40], [-45, -47], [-45, -55], [-52, -70], [-60, -69.3], [-66, -68.7], [-68.5, -68.7]]); o.tat = TT.here();   // (HARBOURFLAT-2012: the ramp's top is at x -68 on the levelled bank; at -66 he stands half way up it)
   o.view1 = VIEW();   // (on the north quay's ramp top, where the way from town comes onto it)
   o.quay = TT.walk([[-75, -68.8]]); o.view2 = VIEW();
   o.stop = TT.walk([[-80.2, -68.6]]); o.sat = TT.here(); o.sclear = TT.clear();

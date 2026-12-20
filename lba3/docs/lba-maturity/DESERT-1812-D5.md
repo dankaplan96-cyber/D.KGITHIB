@@ -49,3 +49,70 @@ All positions below are desert-local metres in our frame (`desert1812/harbour.js
 ## Pictures
 
 `captures/desert-1812/d5/`, before and after (GPU High 1920x1080, `tools/desert1812d5_shots.mjs`). The comparison sheet with the original stays outside the repo.
+
+## HARBOURFLAT-2012: level ground and level paving (20.12)
+
+The owner, 20.12: "level the ground in the harbour and around it", then "wherever there is paving it should be level". On by default; `?harbourflat=old` gives back the ground and the breakwater as they were. `src/game/desertflat.js` holds it all. `desert.js` heightFn calls `hfGround` last, after every other rule. `desertd5.js` lays the breakwater's slabs.
+
+**What changed**
+
+- **Paving is level, or one straight ramp.** Each paved area has one design height or one plane. Its edges blend into the sand round it. Two ramps meet bilinearly in one corner only (quay-west), and their ends lie on the ground grid's 1 m lines, so no cell folds. Nothing stands in a new place: no piece, door, stop or board moved.
+- **The sand in the harbour is level too.** The apron round the arm's ramp sits at 0.5 m, the north beach at 1.3 m, and the board's corner at 1.3 m. The arm's sand ramp is now one straight slope from the apron. Sand away from the harbour keeps its dunes.
+- **The quay street (D2)** is four straight pieces along its line: level at 2.6 m, down to 0.75 m by the café, level, and up to 1.9 m at the town's edge.
+- **The breakwater.** Each collider he walks on has a flat stone slab drawn on it, the collider's own size and top: 2.64 m, and 2.88 m on the end's pad. The slabs are large calm flags of the arm's stone. A slab's free edges sit 5 cm in from its collider's, where physics stands him. The kit's body (crest and flanks) is kept under the slabs and under the 2.35 m bed. Each loose rock round it is sunk whole, its shape kept, until it is under the beach or the shallows he wades (to 0.75 m deep). What he sees is what he walks on. The rocks out in deeper water keep their shapes.
+- **The pallet on the rim** (−68.8, −66.9) stands on the paved rim at 2.3 m now, within his reach. Its load is 0.18–0.36 m under its collider's top, so nobody stands on it. He walks round it.
+- **The boat's hollow** stays inside the basin's wall. The rim walk behind the wall is paved.
+
+**Paved areas, before → after** (Automated runtime: `tests/harbourflat2012.mjs`, the drawn terrain on a 0.5 m grid, 1 m in from the edges. Level areas give the spread; ramps give the worst residual from their best plane; all values in m.)
+
+| area | design | before | after |
+|---|---|---|---|
+| town (Kesh's paved block, x −64.5 … −39, z −46 … −15) | level 1.85 | spread 2.48 | 0 |
+| yard (the crane's quay) | level 1.3 | 0.15 | 0 |
+| yard-edge (yard to plaza) | ramp 1.3 → 0.3 | 0.48 | plane 0 |
+| plaza (the harbour plaza) | level 0.3 | 0.77 | 0 |
+| rim-east (the basin's east rim) | level 2.3 | 0.71 | 0 |
+| rim-south (the basin's south rim) | level 2.3 | 1.16 | 0 |
+| town-step (rim to town) | ramp 2.3 → 1.85 | 0.68 | plane 0 |
+| quay-north (to the stop) | level 2.3 | 0.90 | 0 |
+| yard-rise (yard to quay-north) | ramp 1.3 → 2.3 | 0.31 | plane 0 |
+| rim-walk (the basin's north rim) | level 2.3 | 1.98 | 0 |
+| north-bank (the plaza stair's bank) | revetment and ramp | plane 0.98 | 0 per part |
+| street (D2, the quay street) | four straight pieces | plane 0.56 | ≤ 0.001 per piece |
+| sand: apron / apron-west / north-beach | level 0.5 / 0.5 / 1.3 | 2.39 / 1.66 / 0.86 | 0.001 / 0 / 0 |
+| sand: quay-west (to the board) | two ramps meeting | on its design ±0.03 | |
+
+The test also finds every drawn paved patch on the island (where the paving is over half), with its spread and best-plane residual:
+- the harbour (composite: plaza, rims, banks);
+- Kesh: 3.27 / 1.82 → 0.08 / 0.08, its edge blends included;
+- the post: 0 → 0;
+- the quay street with its banks.
+
+**Not done, handed on.** The paved path at (−1.4, −10.1), by the cemetery, has spread 0.65 and plane residual 0.51, unchanged. It is in the crater agent's area (the W10 worktree), so it was left to them.
+
+**Steep banks kept.** These banks are steep but not paved, and each was already a bank before:
+- the yard's west edge at the hill's foot;
+- the town's east edge at the rock's foot (x −38), where the old paving climbed the hill;
+- the basin's inner quay edges;
+- the street's north cut bank (z 5–7);
+- the south-west rim corner at the channel.
+
+**Tests** (Automated runtime, SwiftShader; nobody played it, no visual judgement from the test):
+- `tests/harbourflat2012.mjs` checks:
+  - every area level or straight, and on its design;
+  - the breakwater's drawn top on its colliders within 3 cm at every point 0.3 m inside them;
+  - the stop and the board, and the walk by the keys from Kesh's fountain to the stop with the ferry's menu offered;
+  - the walk by the keys up the breakwater, ending on its top at 2.64 m;
+  - `?harbourflat=old` back.
+- `feet-on-surface ONLY=desert` passes. Nothing on the breakwater is reported now; before this task it reported 7 floats and 2 sinks there. The 3 class B rows left (the bazaar's two awnings, a rock at (99.995, −22.34)) are elsewhere and older.
+- `desert1812d5`, `desert1812d2`, `desert-polish3`, `residents`, `chapter4` and `CHAPTERS=4 feedback-guard` pass.
+- `desert1812d5` change: its walk from town now ends at the ramp's top, (−68.5, −68.7). On the levelled bank, its old last point (−66, −68.7) is half way up the ramp. From that point, at one heading, the crane's jib stood in front of the board. From the top, the board is in view and nothing blocks it.
+
+**Pictures**, by the game's renderer (headed Chromium, this machine's GPU, High, 1440x810): `captures/harbourflat-2012/before-*.jpg` and `after-*.jpg`, made by `tools/harbourflat2012_shots.mjs`. The views:
+- the harbour from above;
+- along the north rim;
+- the strip by the arm;
+- on the breakwater;
+- Kesh's square;
+- the plaza;
+- the quay street.
