@@ -73,7 +73,8 @@ const talkTo = (id, d = 2.0) => ev(([id, d]) => { const G = game, n = P.npc(id);
 const talkDoran = () => ev(() => { const G = game, d = P.npc('doran'); T.tp(d.pos.x - 2.0, d.pos.z + 0.4, d.pos.x, d.pos.z); T.said(); T.toasts(); const k = P.talk('doran'); P.settle(); return { k: k.r, said: T.said(), toasts: T.toasts(), obj: T.obj(), hint: T.hint() }; });
 const useRope = () => ev(() => { const G = game, R = G.rooms.desert.rope; T.said(); T.toasts(); const u = P.use(R.x, R.z, { kind: 'c4rope', near: 1.0 }); for (let i = 0; i < 20 && G.state === 'play' && G.hero.actT > 0; i++) G.step(0.1); P.settle();
   return { u: u.r, label: u.target?.label, rope: !!G.flags.c4_rope, tug: G.flags.p205_tug || 0, sneak: !!G.flags.p205_sneak, said: T.said(), toasts: T.toasts() }; });
-const toPier = () => ev(() => { const R = game.rooms.desert.rope; T.tp(R.x + 2.4, R.z + 0.6, R.x, R.z); });
+// (DESERT-1812 D5: the rope is on the new quay's arm by the landing: set down on the landing, walked to it from there)
+const toPier = () => ev(() => { const D = game.rooms.desert, R = D.rope; if (D.d5 && D.dock) T.tp(D.dock.x, D.dock.z, R.x, R.z); else T.tp(R.x + 2.4, R.z + 0.6, R.x, R.z); });
 
 // ================================================================ ON
 await boot('');

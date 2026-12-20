@@ -25,6 +25,9 @@ import { t } from '../i18n.js';
 import { portPhase } from '../roomlife.js';
 import '../text/islands.js';
 import { alongPoint } from './edgereach.js';
+// (FERRYCLOSED-2012, the owner 20.12: the ferry stop must never be a dead prop. In chapter 5 the Project has taken the
+//  desert's ferry (no route): the stop reads its chained gate instead of offering nothing. ?ferryclosed=old: silent)
+const FERRYCLOSED = typeof location === 'undefined' || !/[?&]ferryclosed=old\b/.test(location.search);
 
 // each terminal: its handle, the travel point outside, its gate's exit, its clerk, what the clerk says while grounded,
 // its board's text
@@ -93,6 +96,7 @@ export class IslandShuttle {
     for (const p of Object.values(T.points)) {
       if (p.region !== region) continue;
       if (destinations(g, p).length) consider(dist(p.x, p.z), p.r, { kind: 'isleShuttle', point: p, label: LABEL[p.mode] });
+      else if (FERRYCLOSED && p.id === 'desert_ferry' && (g.flags.c5_ferryTaken || g.flags.chapterKey === 'steam')) consider(dist(p.x, p.z), p.r, { kind: 'ferryClosed', label: 'p_read' });
       else if (p.id === 'citadel_port') consider(dist(p.x, p.z), p.r, { kind: 'portGrounded', label: 'p_shuttle' });
     }
   }
@@ -101,6 +105,7 @@ export class IslandShuttle {
     // (WC-4: a board reads the port's state when it has a line for it: the evacuation's, the council's checks)
     if (it.kind === 'termBoard') { const k = `${it.tm.board}_${portPhase(this.story)}`; g.audio.play('paper'); g.say('', [t(t(k) !== k ? k : it.tm.board)]); return true; }
     if (it.kind === 'termCounter') return this.counter(it.tm);
+    if (it.kind === 'ferryClosed') { g.audio.play('deny'); g.say('', [t('tr_ferry_closed_desert')]); return true; }
     if (it.kind === 'portGrounded') { g.audio.play('deny'); g.say('', [t('port_grounded')]); return true; }
     if (it.kind !== 'isleShuttle') return false;
     const p = it.point, dests = destinations(g, p);

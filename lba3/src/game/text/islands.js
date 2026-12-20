@@ -47,6 +47,7 @@ Object.assign(STR.en, {
   map_to_zeelich: 'spaceship to Zeelich',
   map_to_twinsun: 'spaceship to Twinsun',
   port_board: 'CITADEL SPACEPORT · Departures: Zeelich Spaceport, by spaceship. For Zeelich\'s islands, change there to an Esmer shuttle.',
+  tr_ferry_closed_desert: 'The landing gate is chained shut. A slate hangs on it: NO FERRY. ASK HESK.',   // (FERRYCLOSED-2012: the desert's stop in chapter 5)
   port_grounded: 'A note on the ship\'s hatch: "All passenger flights grounded by order of the Sunbridge Project. Project crews only."',
   // SPACEPORT-1: the terminals' counters and boards
   p_tickets: 'Tickets',
