@@ -18,6 +18,7 @@ import { GEMS1812, gemsIdle, gemsSpawned, gemsTake } from './gems1812.js';   // 
 import { workHands } from './workhands.js';
 import { attachKit } from './npckit179.js';
 import { ballGeo, ballMaterial, ballEmissive, ballGlowTexture, swordMeshes } from './equiplook.js';
+import { DISCAIM, isDigDisc } from './discaim2012.js';   // (DISCAIM-2012: a throw at one of the dig's discs is answered by that disc)
 const PADSEARCH613 = typeof location === 'undefined' || !/[?&]padsearch613=old\b/.test(location.search);
 // LASSE-1512 (a tester, 15.12: "I am a little annoyed with the aim-lines for ball throwing and the continues jumping
 // ability"; the owner's choices). AIMLINE: the ball's guide (MagicBall.preview's dots and ring) thinner and fainter; it
@@ -1966,6 +1967,10 @@ export class MagicBall {
     // (BANK-1812: thrown at a plate the aim offers for a bank shot — life165c.js — the flight's assist bends it to that
     //  plate alone, not onto an enemy standing near the line, until its first contact: MagicBall.assist)
     this.bankT = opts.target?.bank ? opts.target : null;
+    // (DISCAIM-2012: what the game aimed this throw at, read by the dig's discs while it flies — story/dig.js ballHit; a
+    //  throw at one of them is bent to that disc alone, for the whole flight: assist below)
+    this.aimT = opts.target || null;
+    this.discT = DISCAIM && isDigDisc(opts.target) ? opts.target : null;
     this.contacts = [];   // (U-3: what this throw has struck so far, in order — {kind: 'wall'|'ground', c: the wall's collider} — for a game that asks: story/offwall.js)
     this.mesh.visible = true;
     this.mesh.scale.setScalar(charged ? 1.3 : 1);
@@ -2255,6 +2260,7 @@ export class MagicBall {
     for (const t of g.ballAimTargets()) {
       if (t.enemy && this.hits.has(t.enemy)) continue;
       if ((this.bankT || t.bank) && t !== this.bankT) continue;   // (BANK-1812: a plate only for a throw aimed at it)
+      if (this.discT && t !== this.discT) continue;   // (DISCAIM-2012: thrown at a disc, only that disc)
       const dx = t.x - this.pos.x, dz = t.z - this.pos.z;
       const d = Math.hypot(dx, dz);
       if (d < 0.3 || d > bd) continue;

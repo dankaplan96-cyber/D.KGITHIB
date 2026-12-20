@@ -38,6 +38,7 @@ import '../text/sweep35.js';
 import { TEMPLE163 } from '../temple161plan.js';
 import { CLEAR4 } from '../clear4.js';   // (CLEAR-4, ?clear4=old: every step says where and what; Doran's way on the first talk)
 import '../text/clear4.js';
+import { DISCAIM, isDigDisc } from '../discaim2012.js';   // (DISCAIM-2012: a throw at a disc is answered by that disc; ?discaim2012=old)
 import { regionOf } from '../travel.js';   // (TEMPLE-163, ?temple163=old: the temple's part of the chapter in story/temple163.js)
 import { GuardWalk, GUARDWALK } from './guardwalk1912.js';   // (GUARD-WALK-1912: the gate guard walks to the bunk cabin in a storm and back; ?guardwalk=old)
 const T163_IN = ['butemple', 'bu_cata', 'bu_old'];
@@ -417,8 +418,18 @@ export class Dig extends ChapterBase {
       if (tg?.gear != null) { tg.done = true; this.freeGear(); return true; }
       if (tg) { this.soundGear(tg); return true; }
     }
+    // (DISCAIM-2012: what the flying ball was thrown at. A throw at a disc is answered by that disc alone, one at a mite
+    //  by none, so a ball passing a cold disc on its way, or bent onto it, no longer shuts the open ones. A throw with
+    //  no target is as before: src/game/discaim2012.js)
+    const B = g.ball, aimed = DISCAIM && B?.state === 'fly' ? B.aimT : null;
+    const answers = (tg) => {
+      if (!aimed || (tg.seal == null && tg.cold == null)) return true;
+      if (isDigDisc(aimed)) return tg === aimed;
+      return !aimed.pos;   // (an enemy has a pos: no disc answers a throw at one)
+    };
     for (const tg of g.room.ballTargets) {
       if (tg.done || tg.gear != null || tg.gearOk != null || Math.hypot(p.x - tg.x, p.y - tg.y, p.z - tg.z) > (tg.r || 0.8) + 0.15) continue;
+      if (!answers(tg)) continue;
       // (the discs answer once he is down there and has seen them: a ball thrown at a mite on the terraces above
       // mustn't count a cold disc he hasn't met yet)
       // (a disc is struck on its carved face, from the floor's side, not by a ball grazing past it from behind)

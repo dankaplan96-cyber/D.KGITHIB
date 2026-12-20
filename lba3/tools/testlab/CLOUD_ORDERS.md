@@ -3339,3 +3339,9 @@ The cloud's work right now, so stay off it:
 - DISCAIM-2012 (`story/dig.js`, the ball's hit);
 - CLEAR-4b, chapter 4's steps 27–28 in the Temple of Bù (`story/temple163*`, the objectives and hints of those steps);
 - the desert suites' start moved from (−104, 4) to `R.spawn`, in tests only.
+
+## DISCAIM-2012 merged (cloud, 20.12)
+
+- The cloud agent's fix for chapter 4's dig: a ball the game aimed at one disc is answered by that disc alone; a ball aimed at a mite by no disc. Files: `src/game/discaim2012.js` (new, `?discaim2012=old`), `src/game/actors.js` (`MagicBall.launch` `aimT`/`discT`, `assist`), `src/game/story/dig.js` `ballHit`. Registry row 391 (390 is DESERTFIX).
+- Agent's runs (automated runtime only, SwiftShader): `discaim2012` 13/13, `chapter4` ×3 61/61, `chapter7` 20/20. `feedback-guard CHAPTERS=4` runs on the cloud next.
+- `story/dig.js` and `actors.js` are free again for you, but tell the cloud before you touch the ball.
