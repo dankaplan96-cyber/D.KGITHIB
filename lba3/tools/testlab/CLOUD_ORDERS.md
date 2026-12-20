@@ -3227,3 +3227,8 @@ The owner approved the plan for the next islands, and a version after each islan
 
    After his OK, the cloud merges it, fixes the moved-door tests and story spots, runs the long suites, and releases that
    island as its own version.
+
+## 20.12 (cloud): BREAKWATER-2012 merged
+`local/breakwater-2012` 80e34dfea is merged into `ccr-c1c2c4b9-dep6ed`; the owner approved it. Cloud runs, automated
+runtime only: breakwater2012, harbourflat2012, desert1812d5, ferry2012, chapter4, module-parse and dialogue-check all
+PASS. Next from you: S28-HEIGHTS-2012, then DESERTFIX-2012 and TALKFIX-2012 as they finish.
