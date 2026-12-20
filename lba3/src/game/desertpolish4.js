@@ -20,7 +20,7 @@ import { BALDINO } from './desert73.js';
 // (DESERT-1812 D0: the square, the street, the kerb, the hatch and the washing line are desert1812/kesh.js's; the second
 //  graves and the cemetery's apron desert1812/crater.js's; the names here as before)
 import { SQUARE as SQUARE1, STREET, KERB, HATCH, WASH } from './desert1812/kesh.js';
-import { GRAVES2, CEMETERY_DUNE, D4 } from './desert1812/crater.js';
+import { GRAVES2, CEMETERY_DUNE, D4, C19 } from './desert1812/crater.js';
 export { KERB, HATCH, GRAVES2, WASH };
 import './text/desertpolish4.js';
 
@@ -59,7 +59,7 @@ export function dp4Warm(x, z) {
 // faded out between 5 and 7 m north, where the cap stands above the dune anyway (no edge where it ends)
 const APRON = CEMETERY_DUNE;   // (y: the cemetery's level, desertpolish1.js CEMETERY.y)
 export function dp4Height(x, z, h) {
-  if (!DP4) return h;
+  if (!DP4 || C19) return h;   // (CRATER-1912: no cemetery wall to ease the dune down to: the original's ground)
   const dz = z - APRON.z1;
   if (dz <= 0 || dz >= 7) return h;
   const out = Math.max(0, APRON.x0 - x, x - APRON.x1);

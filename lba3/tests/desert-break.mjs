@@ -24,6 +24,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { C19 } from '../src/game/desert1812/crater.js';   // (CRATER-1912: the valley is the original's rock gap and lane: its sheer rock left out of B's faces, walked up the lane)
 const { check } = checker();
 let { browser, context, page } = await launch();
 const ev = (f, a) => page.evaluate(f, a);
@@ -68,8 +69,8 @@ const HELP = () => {
       return { settled: +settled.toFixed(2), min: +min.toFixed(2), under: +(under / n).toFixed(2), fadeMin: aws.length ? +fadeMin.toFixed(2) : null }; },
     // the steepest rise between neighbouring points of the terrain's 1 m grid over a rect (desert-local)
     // (the terrain's slope over half a metre along x and z: inside a 1 m cell its triangles are steeper than the grid's nodes say)
-    steep: (x0, x1, z0, z1, st = 0.5) => { const T = G.physics.terrain; let m = 0, at = null;
-      for (let x = x0; x <= x1 + 1e-6; x += st) for (let z = z0; z <= z1 + 1e-6; z += st) { const h = T.heightAt(O + x, z); for (const [dx, dz] of [[st, 0], [0, st]]) { const s = Math.abs(T.heightAt(O + x + dx, z + dz) - h) / st; if (s > m) { m = s; at = [+x.toFixed(2), +z.toFixed(2), dx ? 'x' : 'z']; } } }
+    steep: (x0, x1, z0, z1, st = 0.5, sandOnly = false) => { const T = G.physics.terrain; let m = 0, at = null;
+      for (let x = x0; x <= x1 + 1e-6; x += st) for (let z = z0; z <= z1 + 1e-6; z += st) { const h = T.heightAt(O + x, z); for (const [dx, dz] of [[st, 0], [0, st]]) { if (sandOnly && Math.max(G.rooms.desert.rockWeight(O + x, z), G.rooms.desert.rockWeight(O + x + dx, z + dz)) > 0.3) continue; const s = Math.abs(T.heightAt(O + x + dx, z + dz) - h) / st; if (s > m) { m = s; at = [+x.toFixed(2), +z.toFixed(2), dx ? 'x' : 'z']; } } }
       return { max: +m.toFixed(2), at }; },
     feet: () => { const out = [];
       for (const n of G.npcs) { if (!n.present || !n.pos || Math.abs(n.pos.x - O) > 160 || Math.abs(n.pos.z) > 160) continue;
@@ -99,16 +100,17 @@ const a = await ev(() => { const G = game, O = 3400, w = G.npcs.find((n) => n.de
 check('A the Hacienda bar\'s old wise man stands on the roof\'s deck (his feet on the support under him), the parapet its own walls a step over the deck; talked to from the path below', a.present && Math.abs(a.feet) < 0.05 && a.roofCols.filter((v) => Math.abs(v) < 0.02).length === 1 && a.roofCols.filter((v) => v > 0.45 && v < 0.55).length === 4 && a.talk === 'talked' && a.heroY < 1, a);
 
 // ============================================================ B: the School valley north of the cemetery
-const b = await ev(() => { const G = game, out = {};
-  out.strip = db.steep(-6, -1, -11, -6);     // (the low strip and the bank over it, west of the path)
+const b = await ev((C19) => { const G = game, out = {};
+  out.strip = db.steep(-6, -1, -11, -6, 0.5, C19);     // (the low strip and the bank over it, west of the path; CRATER-1912: its sand only, the original's rock walls are cliffs)
   out.east = db.steep(-0.5, 3, -13, -9);    // (INFO: the rock mass under the S28 tower, east of the path: left as it was)
-  out.face = db.steep(-5.5, -2.5, -9.5, -7.5);
+  out.face = db.steep(-5.5, -2.5, -9.5, -7.5, 0.5, C19);
   // walked up the bank from the strip, north, by held keys; then from the bank back down south to the path
-  db.place(-4.0, -9.6, 0); const n0 = window.__db.stuck.length;
+  // (CRATER-1912: up the lane from the inner gate's way)
+  db.place(C19 ? -2.66 : -4.0, C19 ? -10.6 : -9.6, 0); const n0 = window.__db.stuck.length;
   G.input.keys.add('ArrowUp'); G.step(2.5); G.input.keys.delete('ArrowUp'); G.step(0.3); out.up = db.at();
   G.hero.angle = Math.PI; G.input.keys.add('ArrowUp'); G.step(2.5); G.input.keys.delete('ArrowUp'); G.step(0.3); out.down = db.at();
   out.stuck = window.__db.stuck.slice(n0);
-  return out; });
+  return out; }, C19);
 // (this frame's +z is the School's north (desertpolish1.js); "up the bank" is toward +z from the strip at z -9.6)
 check('B the School valley north of the cemetery: no sand face over the walkable slope (1.1) on the strip and the bank over it; walked up the bank from the strip and back down by held keys, no stuck point', b.strip.max <= 1.1 && b.face.max <= 1.1 && b.up[2] > -8.6 && b.down[2] < b.up[2] - 1 && b.stuck.length === 0, b);
 
@@ -172,7 +174,7 @@ const e3 = await ev(() => { const G = game, O = 3400, R = db.R(), P_ = G.physics
   return { solids: sol.length, kept, bad }; });
 check('E3 a save beside a new solid that the island now keeps where it was saved: on the floor there, and he walks off it', e3.solids > 10 && e3.bad.length === 0, e3);
 const e2 = [];
-for (const [x, z, a] of [[-4.0, -8.0, Math.PI], [-80.7, -2.6, Math.PI]]) {
+for (const [x, z, a] of [C19 ? [-1.0, -7.0, Math.PI] : [-4.0, -8.0, Math.PI], [-80.7, -2.6, Math.PI]]) {   // (CRATER-1912: no eased bank: the original's lane below the inner gate)
   await ev(([x, z, a]) => db.place(x, z, a), [x, z, a]);
   await quitAndKeep(page, context, path.join(TMP, 'k.json')); await open(page, '?nocine'); await menu(page, 'continue'); await ev(HELP);
   e2.push(await ev(([x, z]) => { const G = game; P.settle(); for (let i = 0; i < 20; i++) G.step(0.1); P.settle(); const at = db.at();

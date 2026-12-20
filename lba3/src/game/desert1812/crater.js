@@ -17,6 +17,11 @@ import { BUNK_SLOT as BUNK_D3 } from './extras.js';   // (DESERT-1812 D4: D3's B
 // court, the School group stands at the mask's stone tubs, the kit's crater pieces stand on the original's spots.
 // `?desert1812=old`: the island before it exactly (the same switch as desert1812plan.js D1812, read here: no imports).
 export const D4 = (() => { try { return new URLSearchParams(globalThis.location?.search || '').get('desert1812') !== 'old'; } catch { return true; } })();
+// CRATER-1912 (docs/lba-maturity/CRATER-1912.md; the owner, 20.12: deal with all the differences from the original's
+// crater): the crater's ground at the original's full resolution, its walls and rim rock all round, the original's
+// cobbled flight, forecourt and mask lane, the dark ledge path along its west wall, the cemetery an open sandy floor with
+// the original's four stones (no walls, rows, hats, steps or flagged path). On over D4; `?crater1912=old`: D4 as it was
+export const C19 = D4 && (() => { try { return new URLSearchParams(globalThis.location?.search || '').get('crater1912') !== 'old'; } catch { return true; } })();
 
 // the School's mask at S28 (body 43), facing south down the valley; where he stands to go in (LBA2's own door zone for
 // scene 28); the doorway's box where the sand is cut back to the sill
@@ -64,8 +69,9 @@ export const CRATER_KIT = D4 ? [
   ['hornedStatue', -0.83, -33.94, Math.PI], ['hornedStatue', 4.71, -33.45, Math.PI],
   ['cryptGate', -2.66, -11.06, 0], ['cryptGate', 1.54, -29.60, 0],
   ['lanternPost', -1.29, -16.99, 0],
-  // (the first: the original's (−3.85, −19.81) is on our cemetery's south wall (z −19.9): 0.75 m south, over the wall)
-  ['deadRedTree', -3.85, -20.56, Math.PI], ['deadRedTree', 4.79, -17.95, -Math.PI / 2], ['deadRedTree', 15.44, -10.28, Math.PI / 2], ['deadRedTree', 16.66, -13.61, Math.PI],
+  // (the first: the original's (−3.85, −19.81) is on our cemetery's south wall (z −19.9): 0.75 m south, over the wall;
+  //  CRATER-1912: no wall, on its spot)
+  ['deadRedTree', -3.85, C19 ? -19.81 : -20.56, Math.PI], ['deadRedTree', 4.79, -17.95, -Math.PI / 2], ['deadRedTree', 15.44, -10.28, Math.PI / 2], ['deadRedTree', 16.66, -13.61, Math.PI],
   ['stoneTub', 5.8, -1.44, Math.PI / 2], ['stoneTub', 1.78, -1.86, Math.PI / 2],
   ['warnSign', -17.63, -36.47, 0],
 ] : [];
@@ -114,3 +120,27 @@ export const SCHOOL_SHORE = D4 ? { x0: -0.3, x1: 5.7, z0: -5.8, z1: -1.1, min: 0
 const DOOR_AT = hallAt(0, -HALL.d / 2);
 export const DORM = { x: DOOR_AT[0], z: DOOR_AT[1] };
 Object.defineProperty(DORM, 'at', { enumerable: false, value: (lx, lz) => { const r = HALL.ry || 0, c = Math.cos(r), s = Math.sin(r); return { x: DORM.x + c * lx + s * lz, z: DORM.z - s * lx + c * lz }; } });
+
+// ------------------------------------------------------------------ CRATER-1912: the crater as the original's
+// (all in this file's frame, metres; measured on the study's top view of the original and its full-resolution ground,
+//  docs/lba-maturity/CRATER-1912.md). The ground itself is the original's (desert1812/craterfine.js, desert.js origH).
+// the ring: inside this box (blended over 1.5 m at its edges) the ground is painted as the original's: rock wherever it
+// stands over ~0.75 m (walls, rim, the floor's low mounds), sand on the floor, cobbles and the dark ledge path below
+export const CRATER_ZONE = { x0: -22.5, x1: 15.5, z0: -36.0, z1: 2.5 };
+// sand, not rock, though high: the dunes outside the cobbled flight (z < −33.6, x > −9.6), the east plateau (x > 11.5,
+// under 4.7 m, z < −7.5) and the gully down from it to the floor's north-east corner (box, under 3 m)
+export const CRATER_SAND = { flightOut: { z: -33.6, x: -9.6 }, plateau: { x: 11.5, h: 4.7, z: -7.5 }, gully: { x0: 6.5, x1: 22, z0: -13.5, z1: -3, h: 3.0 } };
+// the cobbles (paved where the ground is under 1.3 m): the flight from the horned statues up to the south gate (four
+// stone kerbs across it, as the original's step lines; the ground is level, 0.3 m, as the original's), the forecourt
+// inside the gate, and the lane from the inner gate to the mask's door
+export const CRATER_FLIGHT = { x0: -1.1, x1: 4.9, z0: -34.6, z1: -30.1, kerbs: [-34.3, -33.2, -32.1, -31.0] };
+export const CRATER_FORECOURT = { x0: -7.5, x1: 5.5, z0: -29.3, z1: -24.9 };
+export const CRATER_LANE = [[-5.4, -11.8], [0.6, -11.8], [2.4, -9.6], [3.2, -7.4], [6.4, -4.6], [6.6, -0.4], [-1.6, -0.4], [-1.6, -4.4], [-2.6, -7.6], [-5.4, -10.2]];
+// the dark earth ledge path along the inside of the west wall, from the floor's north-west corner up to the horned
+// statues' ledge over the mask's lane (the original's: 2–3 m up, 2.5 m wide)
+export const CRATER_TRENCH = { w: 1.25, soft: 0.5, pts: [[-7.4, -28.4], [-8.4, -27.0], [-9.7, -25.0], [-10.3, -23.0], [-10.8, -20.0], [-11.0, -16.0], [-11.3, -12.5], [-10.6, -10.2], [-9.3, -8.8], [-8.6, -7.4], [-7.2, -6.1], [-5.5, -5.2], [-3.4, -4.4]] };
+// the cemetery's stones, the original's four (bodies 58, 57): [x, z, ry (their face's turn), w, h, t]: three tall pale
+// slabs and one low one; the grave read ('graves') before the first
+export const CRATER_STONES = [[-7.14, -18.9, Math.PI / 2, 1.18, 1.71, 0.39], [-4.92, -14.73, Math.PI, 1.18, 1.71, 0.39],
+  [-1.84, -20.48, 0, 1.18, 1.71, 0.39], [-6.9, -22.85, Math.PI / 2, 1.65, 0.41, 0.74]];
+export const CRATER_GRAVES_READ = { x: -6.25, z: -18.9, r: 1.4 };
