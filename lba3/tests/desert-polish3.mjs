@@ -24,7 +24,9 @@ import { D5, GREEN_LH } from '../src/game/desert1812/harbour.js';   // (DESERT-1
 const { check } = checker();
 let { browser, page } = await launch();
 const ev = (f, a) => page.evaluate(f, a);
-const CH4 = () => { const G = game; P.settle();
+// (DESERT-1812 D5: the desert's Blender kits fetched first, as regions.js does before a build: G.rooms.desert built on the
+//  spot draws without them, and the breakwater, its lighthouses and the green one's read are the kit's (desertd5.js put))
+const CH4 = async () => { await (await import('/src/game/props613.js')).kits613For('desert'); const G = game; P.settle();
   Object.assign(G.flags, { prologueDone: true, intro: true, chapter: 1, chapterKey: 'project', c1_started: true, c1_done: true, c1_radio: true, c1_veskGone: true, c1_plan: true });
   G.hero.hasBall = true; G.story.nextChapter(); P.settle();
   Object.assign(G.flags, { c2_plan: true, c2_planBack: true, c2_okuOK: true, c2_cog: true, c2_cyl: true, c2_key: true, c2_broadcast: true, c2_shield: true, c2_veskDown: true });
@@ -144,7 +146,7 @@ const c4 = await ev(([D5, L]) => { const G = game, out = {};
   out.spit = D5 ? [dp.go(-112, -17.5), dp.go(-116.0, -19.6), dp.go(-118.3, -22.5), dp.go(L.x + Math.sin(L.ry) * 2.6, L.z + Math.cos(L.ry) * 2.6)]   // (D5: along the breakwater, up its leg to the green lighthouse's door)
     : [dp.go(-112, -17.5), dp.go(-119.5, -20.5)];
   out.light = dp.read('lighthouse'); out.lightAt = dp.at();
-  out.lightBack = dp.go(-112, -17.5);
+  out.lightBack = D5 ? (dp.go(-118.3, -22.5), dp.go(-116.0, -19.6), dp.go(-112, -17.5)) : dp.go(-112, -17.5);   // (D5: back down the breakwater's leg the way he came)
   dp.place(-116, -63, -Math.PI / 2);
   // (the jetty: out along it to its head, the bell read there; at the head, pushed at the rail toward the deep, he stays
   //  on the deck (the stuck watch's entries for that push are expected and dropped); back to the beach; off the root
