@@ -83,9 +83,9 @@ import { POST, POST_PARTS, CAMP, CAMP_Y, CAMP_KEEP, EXTRA_SPOTS, DIG, DIG_KEEP, 
 import { GLIDER, GLIDER_Y, GLIDER_KEEP } from './desert1812/glider.js';
 import { TRACKS, YACHT, YACHT_ENDS } from './desert1812/paths.js';
 import { VALLEY, SCHOOL_YARD, DORM, CRATER_CUT } from './desert1812/crater.js';
-import { buildD4, d4Clear, d4SaneSpot } from './desertd4.js';
+import { buildD4, d4Clear, d4SaneSpot } from './desertd4.js';   // (DESERT-1812 D4: the crater's kit pieces; ?desert1812=old: none)
 import { CRATER1912, craterSurf, craterClear, crater1912SaneSpot } from './crater1912.js';   // (CRATER-1912: the crater as the original's; ?crater1912=old)
-import { CELL as FC, I0 as FI0, J0 as FJ0, NI as FNI, NJ as FNJ, UNIT as FU, WINDOW as FWIN, HEIGHTS as FHEIGHTS } from './desert1812/craterfine.js';   // (DESERT-1812 D4: the crater's kit pieces; ?desert1812=old: none)
+import { CELL as FC, I0 as FI0, J0 as FJ0, NI as FNI, NJ as FNJ, UNIT as FU, WINDOW as FWIN, HEIGHTS as FHEIGHTS } from './desert1812/craterfine.js';   // (CRATER-1912: the original's every height over the crater)
 import { W167T, VENT167, hall167, hallDrift167, MASK167_ROCKS } from './world167t.js';   // (WORLD-167t: the condenser hall's door and vents, the saguaros' arms; ?world167=old)
 import { E202, esmerGround, esmerClear, esmerTrack, buildEsmerPlaces } from './esmer202.js';   // (ESMERBASE-202, the default, ?esmer202=old turns it off: the mesa's climb, the top, the base's two ways in)
 // (no scatter on BU-70's places, nor on ESMERBASE-202's: each filtered after the draws, so the rest keep their places)
@@ -2335,7 +2335,7 @@ export function* buildDesertSteps(scene, physics) {
       return { ...W(POST.x0 - 2.2, POST.gateZ - 0.4), a: Math.PI / 2 };
     };
     R.saneSpot = (at) => R.oldPostSpot(at) || s6(at); }
-  // CRATER-1912: a save left standing where the crater's ground now rises too steeply to stand on (the old cemetery steps'
+  // CRATER-1912: a save left standing where the crater's ground now rises too steeply to walk (the old cemetery steps'
   // cut, the dune cut by the inner gate): the nearest level open ground; last, so no pass above keeps it there
   if (CRATER1912) { const s7 = R.saneSpot; R.saneSpot = (at) => s7(at) || crater1912SaneSpot(R, at, ox, oz); }
   plantShrubs();   // (TREES-1: every building registered now)

@@ -15,7 +15,7 @@
 //   old saves     one standing where the ground now rises steeply (the old steps' cut, the old dune cut) is moved to
 //                 the nearest level open ground (crater1912SaneSpot)
 import { smoothstep } from '../engine/math.js';
-import { STAND_SLOPE } from '../engine/physics.js';
+import { MAX_SLOPE } from '../engine/physics.js';
 import { C19, CRATER_ZONE, CRATER_SAND, CRATER_FLIGHT, CRATER_FORECOURT, CRATER_LANE, CRATER_TRENCH } from './desert1812/crater.js';
 export { C19 as CRATER1912 };
 
@@ -72,7 +72,7 @@ export function craterClear(x, z, oh, r = 0) {
   return true;   // (the original's ring, floor and lanes bare: no cactus, shrub or loose rock inside it)
 }
 
-// an old save standing where the ground now rises too steeply to stand on (physics.js STAND_SLOPE: the old cemetery
+// an old save standing where the ground now rises too steeply to walk (physics.js MAX_SLOPE: the old cemetery
 // steps' cut, the dune cut north of the old wall): the nearest level open ground (slope under 0.45, nothing standing
 // there), searched outward in rings
 export function crater1912SaneSpot(R, at, ox, oz) {
@@ -81,7 +81,7 @@ export function crater1912SaneSpot(R, at, ox, oz) {
   if (rectSd(CRATER_ZONE, x, z) > 0) return null;
   const T = R.terrain, P = R.d4?.physics;
   const slope = (px, pz) => { const e = 0.5; return Math.hypot(T.heightAt(px + e, pz) - T.heightAt(px - e, pz), T.heightAt(px, pz + e) - T.heightAt(px, pz - e)) / (2 * e); };
-  if (slope(x, z) < STAND_SLOPE * 0.95) return null;
+  if (slope(x, z) <= MAX_SLOPE) return null;
   const ok = (px, pz) => {
     if (slope(px, pz) > 0.45) return false;
     if (!P) return true;

@@ -28,7 +28,9 @@ const SHOTS = process.env.SHOTS ? fileURLToPath(new URL('../captures/desert-poli
 if (SHOTS) fs.mkdirSync(SHOTS, { recursive: true });
 const { browser, page } = await launch({ width: 1280, height: 720 });
 const ev = (f, a) => page.evaluate(f, a);
-await open(page, '?nocine' + (OLD ? '&dp1fix=old' : '') + (DP4OLD ? '&desertpolish4=old' : '')); await menu(page, 'new');
+// (CRATER-1912: this pass is over DESERT-POLISH-1's cemetery, walls, steps and flagged path, which stand only with
+//  ?crater1912=old now; tests/crater1912.mjs walks the original's crater)
+await open(page, '?nocine&crater1912=old' + (OLD ? '&dp1fix=old' : '') + (DP4OLD ? '&desertpolish4=old' : '')); await menu(page, 'new');
 await page.addScriptTag({ path: fileURLToPath(new URL('./lib/camwalk.js', import.meta.url)) });
 await ev(() => { const G = game; P.settle();
   Object.assign(G.flags, { prologueDone: true, intro: true, chapter: 1, chapterKey: 'project', c1_started: true, c1_done: true, c1_radio: true, c1_veskGone: true, c1_plan: true });

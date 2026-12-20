@@ -13,7 +13,7 @@
 //   3  old saves standing where the ground now rises (the old steps' cut, the old dune cut, the old wall) or inside a
 //      stone: each loads clear, on walkable ground
 //   4  ?crater1912=old: D4's crater (the walls, the steps, the flagged path)
-// SERVE=1 answers this checkout.
+// SERVE=1 answers this checkout. PARTS=3 (or 12, 4…) runs those parts only.
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -44,7 +44,10 @@ const fromSave = async (name, q, at = null) => {
     }; });
 };
 
+const PARTS = process.env.PARTS || '1234';
+let m1 = null;
 // ---------------------------------------------------------------- 1 the place
+if (PARTS.includes('1') || PARTS.includes('2')) {
 await fromSave('base-07-dig.save.json', '');
 // the ground against the original's (floor, ring, the rim's height out along 72 rays), the paint; ?crater1912=old too
 const measure = async () => { const G = game, D = G.rooms.desert, o = TT.o;
@@ -73,7 +76,7 @@ const measure = async () => { const G = game, D = G.rooms.desert, o = TT.o;
   return { nF: floor.length, nR: ring.length, fMax: fe[fe.length - 1], fMean, r90: re[Math.floor(re.length * 0.9)], rMean, fWorst: floor.sort((a, b) => Math.abs(b[2]) - Math.abs(a[2])).slice(0, 4), rWorst: ring.sort((a, b) => Math.abs(b[2]) - Math.abs(a[2])).slice(0, 6), rimOff, rimLane, rimGapsOurs, rimGapsOrig, paint };
 };
 let r = await ev(measure);
-const m1 = r;
+m1 = r;
 check('1 the crater\'s floor on the original\'s ground: within 0.5 m at every point', r.nF > 60 && r.fMax <= 0.5, { points: r.nF, max: r.fMax, mean: r.fMean, worst: r.fWorst });
 check('1 the ring (walls and rim) on the original\'s ground: within 1.2 m at 90 % of its points', r.nR > 150 && r.r90 <= 1.2, { points: r.nR, p90: r.r90, mean: r.rMean, worst: r.rWorst });
 check('1 the rim as the original\'s: on 72 rays out from the floor its highest ground within 1.0 m of the original\'s (but where the track or the yacht\'s lane crosses it), open (under 2.5 m) only within 5° of where the original\'s is', r.rimOff.length === 0 && r.rimGapsOurs.every((a) => r.rimGapsOrig.some((b) => Math.abs(((a - b + 540) % 360) - 180) <= 5)), { off: r.rimOff, lane: r.rimLane, ours: r.rimGapsOurs, orig: r.rimGapsOrig });
@@ -108,8 +111,10 @@ check('2 A: in at the mask\'s door to the School\'s entrance hall, and out again
 check('2 B: the ledge path along the west wall from the floor to the statues\' ledge and down into the lane, by the keys', r.B.r === 'arrived' && r.Bclear < 0.03, { walk: r.B, clear: r.Bclear });
 check('2 C: the gully from the east plateau down onto the floor, and on through the inner gate to the mask, by the keys', r.C.r === 'arrived' && r.Cclear < 0.03, { walk: r.C, clear: r.Cclear });
 await browser.close();
+}
 
 // ---------------------------------------------------------------- 3 old saves
+if (PARTS.includes('3')) {
 const OLD = { stepsCut: [-12.4, -16.4], duneCut: [-7.0, -11.5], inStone: [-7.14, -18.9] };
 const loaded = {};
 for (const [k, at] of Object.entries(OLD)) {   // (a fresh browser each)
@@ -117,9 +122,11 @@ for (const [k, at] of Object.entries(OLD)) {   // (a fresh browser each)
   loaded[k] = await ev(() => ({ ...TT.here(), clear: TT.clear(), slope: TT.slope() }));
   await browser.close();
 }
-check('3 old saves on the old steps\' cut, the old dune cut and inside a stone: each loads in the desert, clear, on ground he stands on (slope under 1.1), within 8 m', Object.entries(loaded).every(([k, q]) => q.room === 'desert' && q.clear < 0.03 && q.slope < 1.1 && Math.hypot(q.x - OLD[k][0], q.z - OLD[k][1]) < 8), loaded);
+check('3 old saves on the old steps\' cut, the old dune cut and inside a stone: each loads in the desert, clear, on ground he stands on (slope 1.1 or under, the walkable), within 8 m', Object.entries(loaded).every(([k, q]) => q.room === 'desert' && q.clear < 0.03 && q.slope <= 1.1 && Math.hypot(q.x - OLD[k][0], q.z - OLD[k][1]) < 8), loaded);
+}
 
 // ---------------------------------------------------------------- 4 ?crater1912=old
+if (PARTS.includes('4')) {
 await fromSave('base-07-dig.save.json', '&crater1912=old');
 r = await ev(() => { const G = game, D = G.rooms.desert, o = TT.o;
   const oldWall = G.physics.colliders.filter((q) => q.enabled !== false && q.type === 'box' && Math.max(q.hw || 0, q.hd || 0) > 1.2 && q.z - o.z > -20.3 && q.z - o.z < -19.5 && q.x - o.x > -9 && q.x - o.x < -3.4).length;
@@ -127,7 +134,8 @@ r = await ev(() => { const G = game, D = G.rooms.desert, o = TT.o;
 check('4 ?crater1912=old: D4\'s crater (the cemetery\'s walls and steps, no new way in)', r.d4 && r.steps && !r.route && r.oldWall > 0, r);
 // (the same measure on D4's crater, for the doc's before and after: info only)
 const m0 = await ev(measure);
-console.log('before/after', JSON.stringify({ before: { floorMax: m0.fMax, floorMean: m0.fMean, ringP90: m0.r90, ringMean: m0.rMean, rimOff: m0.rimOff.length, rimGaps: m0.rimGapsOurs, paint: m0.paint, fWorst: m0.fWorst, rWorst: m0.rWorst }, after: { floorMax: m1.fMax, floorMean: m1.fMean, ringP90: m1.r90, ringMean: m1.rMean, rimOff: m1.rimOff.length, rimGaps: m1.rimGapsOurs, paint: m1.paint }, origGaps: m1.rimGapsOrig }));
+console.log('before/after', JSON.stringify({ before: { floorMax: m0.fMax, floorMean: m0.fMean, ringP90: m0.r90, ringMean: m0.rMean, rimOff: m0.rimOff.length, rimGaps: m0.rimGapsOurs, paint: m0.paint, fWorst: m0.fWorst, rWorst: m0.rWorst }, after: m1 && { floorMax: m1.fMax, floorMean: m1.fMean, ringP90: m1.r90, ringMean: m1.rMean, rimOff: m1.rimOff.length, rimGaps: m1.rimGapsOurs, paint: m1.paint }, origGaps: m0.rimGapsOrig }));
 await browser.close();
+}
 fs.rmSync(TMP, { recursive: true, force: true });
 done();
