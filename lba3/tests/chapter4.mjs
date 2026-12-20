@@ -230,7 +230,9 @@ const throwAt = (sel) => ev((sel) => {
     for (let w = 0; w < 120 && G.ball.state !== 'idle'; w++) G.step(1 / 30);
     if (G.hero.behaviour !== 'normal') P.tap('F1');
     P.throwAt(tg.x, tg.z); P.settle();
-    if (key() !== f0) return { k, r: 'hit' };
+    // (DISCAIM-2012: where he threw from and what the game aimed the throw at, for the detail of a failed check)
+    const b = G.ball.aimT, at = [+(G.hero.pos.x - D.x).toFixed(2), +(G.hero.pos.z - D.z).toFixed(2)], aimed = !b ? null : b.pos ? 'enemy' : b.seal != null ? 'seal' + b.seal : b.cold != null ? 'cold' + b.cold : 'other';
+    if (key() !== f0) return { k, r: 'hit', at, aimed, flags: key() };
   }
   return { r: 'missed' };
 }, sel);
@@ -255,8 +257,9 @@ check('the carving over the door can be inspected: five vents puffing (INPUT)', 
 const wi = F0.s.indexOf(false), w0 = await throwAt(['seal', wi]); F = await fl();
 check('a warm disc opens and glows, counted in the objective (INPUT)', w0.r === 'hit' && F.s[wi] && F.on[wi] && new RegExp('\\(' + F.s.filter(Boolean).length + '\\/3\\)').test(await obj()), { wi, w0, F, obj: await obj() });
 await said();
-// (relative, like the later cold-count checks: a ball thrown at the warm disc can strike a cold one on its way — the
-//  base build did so in 1 of 4 runs here, LAZY-REGIONS QA — and only the first cold hit is spoken, later ones a toast)
+// (relative, like the later cold-count checks: a ball thrown at a mite on the way may strike a cold disc with
+//  ?discaim2012=old — before DISCAIM-2012 a ball aimed at a warm disc could too, 1 of 4 runs here, LAZY-REGIONS QA —
+//  and only the first cold hit is spoken, later ones a toast)
 const coldBefore = (await fl()).cold;
 const c1 = await throwAt(['cold', 0]); const s4 = await said(); F = await fl();
 const toasted = await ev(() => (game.hud.toastLog || []).some((l) => /^Cold disc/.test(l)));
@@ -265,8 +268,8 @@ check('after a cold disc the objective recalls what it does', (await obj()).incl
 const ik2 = await ev(() => P.talk('ilka', { run: true })); const s5 = await said();
 check('Ilka\'s hint after a cold disc is the stronger one (walked back up, INPUT)', ik2.r === 'talked' && has(s5, /Leave the bare ones/), { ik2, s5 });
 await ev(() => { const D = game.rooms.desert.dig; P.go(D.x, D.z, { tol: 1.0, maxT: 120 }); P.settle(); });
-await throwAt(['seal', 0]); await throwAt(['seal', 1]); F = await fl();
-check('two warm discs open (2/3) (INPUT)', F.s[0] && F.s[1] && !F.s[2], F);
+const t0 = await throwAt(['seal', 0]), t1 = await throwAt(['seal', 1]); F = await fl();
+check('two warm discs open (2/3) (INPUT)', F.s[0] && F.s[1] && !F.s[2], { F, t0, t1 });
 const cold0 = F.cold;   // (a ball thrown at a mite on the way may have struck a cold disc too: counted, not assumed)
 // Save & quit → Continue with two discs open, through the pause menu and the title screen as a player does
 await ev(() => { P.release(); P.settle(); P.tap('Escape', 0.1); });
