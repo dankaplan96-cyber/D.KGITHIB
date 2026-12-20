@@ -8608,3 +8608,39 @@ Audit only, no game changes (branch `local/desert-1812-audit`). Owner's rule for
   - The wire coil and the west warning sign are left to D7 (yacht and track lanes).
   - The School board's slate, `dl_school`, now reads "DORMITORY BY THE YACHT STOP" (English and Hebrew). Its voice line still says "by the pool": the cloud should re-dub it.
 - Doc: `docs/lba-maturity/DESERT-1812-D4.md`. Test: `tests/desert1812d4.mjs`. Pictures: `captures/desert-1812/d4/` (before and after, GPU High 1920x1080). The comparison sheet with the original stays outside the repo.
+
+## 19.12 DESERT-1812 D6: Temple Park
+
+Branch `local/desert-1812-d6`, merged with the final `origin/local/desert-1812-all` (2a4d593b1). Doc: `docs/lba-maturity/DESERT-1812-D6.md`. Test: `tests/desert1812d6.mjs`. Everything is behind `?desert1812=old`.
+
+- **Moved onto the original's spots** (error against LBA2, in our frame):
+  - kiosk (47.98, −42.76): 0.00 m (moved 7.5 m south);
+  - the TEMPLE PARK billboard (53.29, −43.58): 0.00 m (new);
+  - well (49.65, −67.53): 0.00 m (moved 2.9 m west). Its read, its `bu_well` door, its rope exit and Odo's bed follow it;
+  - 28 balustrade runs from the kit: 0 m each;
+  - the well square's white rails, standing open: the hinge is 1.15 m off;
+  - red-leaf tree 0.76 m, palm 0.87 m, stall 0.20 m;
+  - four calm grass beds on trodden earth.
+- **The Temple of Bù's outside door** (the owner, 19.12: "move to the original spot"):
+  - The front moved 3.8 m west (SITE x 53.5 → 49.7), onto the well's line.
+  - The stair's middle is now a stone block, with a flight up either side. In its face is a low door. Its ring is at (49.7, −83.5), 0.4 m from LBA2's (49.7, −83.9).
+  - The landing is at (48.0, −80.1), LBA2's spot (0.04 m).
+  - The portal on the terrace is sealed for good. The low door's grille opens in chapter 4.
+  - The door is taken only from the forecourt's floor (y/yTol). Old saves at the old ring and inside the block load clear.
+  - Balustrade runs 225–227 stand again.
+  - Fixed on the way: the portal's reveal floor had been keyed to the door. With the door at the stair's foot, its depth went negative and a 10 m slab stood over the stair's top. It is keyed to the portal now (882fff024).
+- **Cut:**
+  - balustrade 216 (on the forecourt), and 232–233 (the cross fence on the axis);
+  - the corral's rails, gate, tank, lean-to and goods;
+  - one trough is kept, at (47.6, −52.1), as the lance's water.
+- **Ground:** on average within 0.18 m of the original's. Nothing is more than 0.5 m off except the terrace-wall lines.
+- **Tests** (RTX 4060, `SERVE=1`, on the merged tree; the machine was loaded by other agents' runs, and page opens took 100–250 s):
+  - PASS: module-parse, desert1812d6, desert1812t, desert1812d0, desert1812d1, park170, desert-polish3, feet-on-surface (desert), temple163-ways, temple163-guard, life165, edges168, chapter4. Some passed only on a rerun after a menu or page-open timeout.
+  - temple163-cart: PASS on its fourth run. The first three timed out at the title menu's Continue; on this machine that click took 24–90 s against Playwright's 60 s, the same on `desert-1812-all` alone.
+  - desert1812d2: 1 FAIL, step 5 ("the hatch beside the fountain … within 3 m"). `desert-1812-all`'s 25ac7335e moved the fitter's hatch to 3.64 m from the fountain, but the test still asks for under 3 m. This is not D6's (D6 does not touch Kesh). Every other d2 check passes.
+- **Pictures:**
+  - `captures/desert-1812/d6/`: before-*.jpg (`desert-1812-all` without D6) and after-*.jpg (kiosk, gate, well, door, stair, top). High, 1920×1080, JPG q85.
+  - The original's views and `d6-compare.jpg` are outside the repo (`setup/lba2study/desert/review/d6/`).
+- **Open:**
+  - The red-leaf tree and the palm stand on their original spots, on the gate–well–door line. They hide part of the west flight from the gate's camera. The low door and the east flight are seen.
+  - The temple's interior arrival from the park belongs to another agent (`temple161*.js` not touched).
