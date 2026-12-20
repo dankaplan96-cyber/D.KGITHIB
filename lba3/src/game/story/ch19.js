@@ -38,7 +38,8 @@ import '../text/ch19.js';
 const VALVES = 'valves', OFFICE = 'office', HOUSE = 'house';
 // the places (Citadel's own, read at runtime where the world has them; probed in tests/ch19.mjs)
 const QUAY = { x: -103.0, z: 44.0 };       // the quay east of the ferry (a railed wall 2.3 m over the sea, no steps): Arthur lets the boat down on its string here
-const BEACH = { x: -99.2, z: 45.3 };       // where the boat comes back to, against the current (on the water, under the quay wall)
+const BEACH = { x: -99.2, z: 46.3 };       // where the boat comes back to, against the current (on the water, 1.5 m out from the quay wall: in view over the rail)
+const QSPOT = { x: -99.2, z: 45.3 };       // the quay's place (its sparks, its star, its fill): on the quay top above the boat
 const DRAIN = { x: -96.8, z: 36.4 };       // where the first sparks run to (the street's drain, toward the water office)
 const FURNACE_AT = { x: 5002.4, z: 0.4, face: -Math.PI / 2 };   // (the valve room's floor east of the middle, facing the ladder)
 const COCK = { x: 5004.2, z: -3.25 };      // valve IV's drain cock (valveroom.js: its wheel at 5004.2, -3)
@@ -142,7 +143,7 @@ export class Ch19 {
     if (k === 'qy') return { x: QUAY.x - 1.6, z: QUAY.z - 1.6 };
     return null;
   }
-  watchA(k) { const w = this.watch(k), at = k === 'sq' ? this.squarePost() : k === 'wl' ? this.grate() : BEACH; return w && at ? Math.atan2(at.x - w.x, at.z - w.z) : 0; }
+  watchA(k) { const w = this.watch(k), at = k === 'sq' ? this.squarePost() : k === 'wl' ? this.grate() : QSPOT; return w && at ? Math.atan2(at.x - w.x, at.z - w.z) : 0; }
 
   // ---------------------------------------------------------------- update
   update(dt) {
@@ -188,7 +189,8 @@ export class Ch19 {
     if (!this.f.c19_boat) { B.position.set(QUAY.x + 0.2, this.ground(QUAY.x + 0.2, QUAY.z + 0.1) + 0.02, QUAY.z + 0.1); B.rotation.set(0, 0.4, 0); }
     else { B.position.set(BEACH.x, 0.02, BEACH.z); B.rotation.set(0, -Math.PI / 2, 0.08); }
   }
-  applyFlags() { this.clearSparks(); this.removeFight(); this.reset(); this.placeBoat(); }
+  applyFlags() { this.dropShot(); this.clearSparks(); this.removeFight(); this.reset(); this.placeBoat(); }
+  dropShot() { const R = this.game.camRig, S = this._shot; this._shot = null; if (!R || !S || R.override !== S) return; if (!R.handBack?.(S)) R.override = null; }
   regionBuilt() {}
 
   // ---------------------------------------------------------------- 0. home: the card and the morning's plan
@@ -219,6 +221,11 @@ export class Ch19 {
       // out with the current (south, away from the quay), a slow turn, then back against it, along the quay to under the wall
       const a = { x: QUAY.x + 0.2, z: QUAY.z + 1.4 }, b = { x: QUAY.x + 0.6, z: QUAY.z + 6.2 }, c = { x: BEACH.x - 1.2, z: QUAY.z + 4.0 };
       this.boatAnim = { t: 0, pts: [a, b, c, BEACH], T: [1.0, 3.2, 2.8, 2.6] };
+      // (the shot: from behind the quay rail, down over the water where the boat goes and comes back; the game's own
+      //  camera keeps the sea under the frame from where Arthur stands. Eased back after the bubbles' talk)
+      const P0 = g.camera.position;
+      this._shot = { pos: P0.clone().set(QUAY.x - 2.0, 10.0, QUAY.z - 2.0), look: P0.clone().set(QUAY.x + 2.0, 0.1, QUAY.z + 3.5) };   // (high: the quay's 2.3 m wall and its rail would hide the water from lower down)
+      g.camRig.override = this._shot;
       if (B) { B.position.set(a.x, 0.02, a.z); }
       g.audio.play('tFill', { x: a.x, y: 0, z: a.z });
     });
@@ -232,6 +239,7 @@ export class Ch19 {
     if (i >= A.T.length) {
       this.boatAnim = null; B.position.set(BEACH.x, 0.02, BEACH.z); B.rotation.set(0, -Math.PI / 2, 0.08);
       this.epi.chain([['arthur', 'c19_ar_q2'], ['hero', 'c19_tw_q1'], ['arthur', 'c19_ar_q3'], ['hero', 'c19_tw_q2']], () => {
+        this.dropShot();
         this.f.c19_boat = true; this._busy = false;
         this.story.refreshCast({ walk: true }); g.updateObjective(); g.save(false);
       });
@@ -300,7 +308,7 @@ export class Ch19 {
     if (f.c19_down) return null;
     // (the square's post and the well's grate are 6.6 m apart: the nearer one not done within 6 m is the place; out
     //  of every reach, the place he was at stays his until he is well away from it)
-    const P = [['sq', !f.c19_sq && this.squarePost(), 6, 12], ['wl', !f.c19_wl && this.grate(), 6, 12], ['qy', !f.c19_qy && BEACH, 20, 26]];
+    const P = [['sq', !f.c19_sq && this.squarePost(), 6, 12], ['wl', !f.c19_wl && this.grate(), 6, 12], ['qy', !f.c19_qy && QSPOT, 20, 26]];
     let best = null, bd = Infinity;
     for (const [k, p, r] of P) { if (!p) continue; const d = Math.hypot(h.x - p.x, h.z - p.z); if (d < r && d < bd) { bd = d; best = k; } }
     if (best) return best;
@@ -318,7 +326,7 @@ export class Ch19 {
     if (k === 'sq') this._pipeCool = false;
     if (k === 'wl') { this._ventCool = false; this._winched = false; }
     if (k !== 'yard') this.story.refreshCast({ walk: true });   // (Arthur comes over to the place he is at)
-    if (k === 'qy') for (let i = 0; i < 3; i++) { const a = 0.6 + i * 1.3; this.spawnSpark('c19_qy' + i, BEACH.x + Math.sin(a) * 1.6 - 0.4, BEACH.z - 1.2 - Math.abs(Math.cos(a)) * 0.6, false); }
+    if (k === 'qy') for (let i = 0; i < 3; i++) { const a = 0.6 + i * 1.3; this.spawnSpark('c19_qy' + i, QSPOT.x + Math.sin(a) * 1.6 - 0.4, QSPOT.z - 1.2 - Math.abs(Math.cos(a)) * 0.6, false); }
   }
   clearSpot() { if (!this.spot) return; this.spot = null; this.clearSparks(); }
   spawnSpark(id, x, z, chase = true, delay = 0) {
@@ -520,7 +528,7 @@ export class Ch19 {
     // valve IV's drain cock)
     if (A.coldflask && A.cold < COLD.tank) {
       const w = this.story.kit2?.waterNear?.();
-      const own = room === VALVES ? COCK : room === OFFICE ? TANK : !room ? (dist(QUAY.x, QUAY.z) < dist(BEACH.x, BEACH.z) ? QUAY : { x: BEACH.x, z: BEACH.z - 1.0 }) : null;
+      const own = room === VALVES ? COCK : room === OFFICE ? TANK : !room ? (dist(QUAY.x, QUAY.z) < dist(QSPOT.x, QSPOT.z) ? QUAY : { x: QSPOT.x, z: QSPOT.z - 1.0 }) : null;
       if (w) consider(Math.max(0.05, dist(w.x, w.z) - 0.8), 1.6, { kind: 'c19_fill', label: 'p_fill' });
       else if (own) consider(dist(own.x, own.z), room === VALVES ? 1.3 : 1.5, { kind: 'c19_fill', label: 'p_fill' });
     }
@@ -666,7 +674,7 @@ export class Ch19 {
       case 4: { const sp = this.sparks.find((x) => x.alive && x.present); return !room ? e.stars(sp ? sp.pos : this.yard()) : room === OFFICE ? [] : []; }
       case 5: {
         if (room) return [];
-        const P = { sq: this.squarePost(), wl: this.grate(), qy: BEACH };
+        const P = { sq: this.squarePost(), wl: this.grate(), qy: QSPOT };
         return e.stars(...SPOTS.filter((k) => !f['c19_' + k]).map((k) => P[k]));
       }
       case 6: return inOffice('zoe');
@@ -713,7 +721,7 @@ export class Ch19 {
       case 2: return H('trail', m(this.crack()));
       case 3: return H('office', m(this.officeDoor()));
       case 4: return H('yard', m(this.yard()));
-      case 5: { const k = this.nextSpot(); return H(k, m(k === 'sq' ? this.squarePost() : k === 'wl' ? this.grate() : BEACH)); }
+      case 5: { const k = this.nextSpot(); return H(k, m(k === 'sq' ? this.squarePost() : k === 'wl' ? this.grate() : QSPOT)); }
       case 6: return H('zoe', m(this.officeDoor()));
       case 7: return H(room === VALVES ? 'fight' : 'valves', room === VALVES ? null : m(this.officeDoor()));
       case 7.5: return H('ring', null);

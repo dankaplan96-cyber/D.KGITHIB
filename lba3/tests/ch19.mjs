@@ -162,17 +162,20 @@ if (run(2) || run(3) || run(4)) {
     const THREE = await import('three'); const G = game, B = G.scene.getObjectByName('c19_boat'); if (!B) return null;
     G.renderer.render(); const C = G.camera, p = new THREE.Vector3(); B.getWorldPosition(p); p.y += 0.1;
     const n = p.clone().project(C), dir = p.clone().sub(C.position), d = dir.length(); dir.normalize();
-    const R = new THREE.Raycaster(C.position.clone(), dir, 0.1, d + 0.5); const hits = R.intersectObjects(G.scene.children, true).filter((h) => h.object.visible && !h.object.isSprite && !h.object.isPoints);
+    const R = new THREE.Raycaster(C.position.clone(), dir, 0.1, d + 0.5); R.camera = C; const hits = []; G.scene.traverseVisible((o) => { if (!o.isMesh || o.isSprite) return; try { R.intersectObject(o, false, hits); } catch {} }); hits.sort((a, b) => a.distance - b.distance);
     let first = hits[0]?.object, mine = false; for (let o = first; o; o = o.parent) if (o === B) mine = true;
     return { ndc: [+n.x.toFixed(2), +n.y.toFixed(2)], onScreen: Math.abs(n.x) < 1 && Math.abs(n.y) < 1 && n.z < 1, firstHitIsBoat: mine, first: first?.name || first?.type || null, dist: +d.toFixed(1), y: +p.y.toFixed(2) };
   });
   const b00 = await ev(() => { const t0 = T.t(), n0 = T.said.length; const r = P.talk('arthur'); const said1 = T.said.slice(n0); const boat0 = game.scene.getObjectByName('c19_boat')?.position.clone(); T.run(4.5); return { t0, n0, r: r.r, said1, boat0: boat0 && { x: +boat0.x.toFixed(1), z: +boat0.z.toFixed(1) } }; });
   const sail = await seen(); await shot('boat-sail.jpg');
-  const b0 = await ev((b) => { const t0 = b.t0, n0 = b.n0; const r = { r: b.r }; const said1 = b.said1; const boat0 = b.boat0; T.run(7.5); P.settle(); const B = game.scene.getObjectByName('c19_boat'); return { r: r.r, said1, said: T.said.slice(n0), t: +(T.t() - t0).toFixed(1), f: T.f(), boat: B ? { x: +B.position.x.toFixed(1), z: +B.position.z.toFixed(1), y: +B.position.y.toFixed(2) } : null, boat0, obj: T.obj(), stars: T.stars() }; }, b00);
-  const rest = await seen(); await shot('boat-back.jpg');
-  console.log('BOAT seen ' + JSON.stringify({ sail, rest }));
+  await ev(() => { for (let i = 0; i < 60 && game.state === 'play'; i++) game.step(0.1); });   // (to the end of the sail: the first line of the talk)
+  const back = await seen(); await shot('boat-back.jpg');
+  const b0 = await ev((b) => { const t0 = b.t0, n0 = b.n0; const r = { r: b.r }; const said1 = b.said1; const boat0 = b.boat0; P.settle(); T.run(1); const B = game.scene.getObjectByName('c19_boat'); return { r: r.r, said1, said: T.said.slice(n0), t: +(T.t() - t0).toFixed(1), f: T.f(), boat: B ? { x: +B.position.x.toFixed(1), z: +B.position.z.toFixed(1), y: +B.position.y.toFixed(2) } : null, boat0, obj: T.obj(), stars: T.stars() }; }, b00);
+  const rest = await seen();
+  console.log('BOAT seen ' + JSON.stringify({ sail, back, rest }));
   route('house to Arthur on the quay, and the boat', b0.t);
-  is('the boat: Arthur at the quay (walked to from the house), "watch", the boat out and back to the steps against the current, the lines; c19_boat', b0, (v) => v.r === 'talked' && v.said.includes('c19_ar_q1') && ['c19_ar_q2', 'c19_tw_q1', 'c19_ar_q3', 'c19_tw_q2'].every((k) => v.said.includes(k)) && v.f.c19_boat && v.boat && Math.hypot(v.boat.x + 99.2, v.boat.z - 45.3) < 0.5);
+  is('the boat seen from the game\'s own camera: on the screen and in plain view mid-sail and when it is back (the scene\'s shot)', { sail, back }, (v) => v.sail?.onScreen && v.sail.firstHitIsBoat && v.back?.onScreen && v.back.firstHitIsBoat);
+  is('the boat: Arthur at the quay (walked to from the house), "watch", the boat out and back under the quay wall against the current, the lines; c19_boat', b0, (v) => v.r === 'talked' && v.said.includes('c19_ar_q1') && ['c19_ar_q2', 'c19_tw_q1', 'c19_ar_q3', 'c19_tw_q2'].every((k) => v.said.includes(k)) && v.f.c19_boat && v.boat && Math.hypot(v.boat.x + 99.2, v.boat.z - 46.3) < 0.5);
   is('the step: follow the bubbles to the heat post; a star on the crack', b0, (v) => /Follow the bubbles/.test(v.obj) && v.stars.length === 1);
   // 4. the heat post
   const t1 = await ev(() => {
