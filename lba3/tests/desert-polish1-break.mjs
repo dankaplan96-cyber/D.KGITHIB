@@ -179,15 +179,16 @@ const D = await ev(() => { const G = game, out = [];
     const ex = G.room.exits.find((e) => e.to === 'school-out'); P.go(ex.x, ex.z - 2.5, { tol: 0.4 });
     const o = P.through(ex.x, ex.z, { run: true }); out.push({ k, in: inF, onF, out: G.room?.id, onO: B.onFloor(), r: [i.r, o.r] });
   }
-  P.enter('schoolfoyer');
-  for (const [to, back] of [['school', 'schoolfoyer'], ['schoolpractice', 'schoolfoyer']]) {
-    window.__brk.note = 'the foyer to ' + to + ' and back'; const e = G.room.exits.find((q) => q.room === to), c = G.room.center; P.go(e.x + Math.sign(c.x - e.x) * 2.4, e.z + Math.sign(c.z - e.z) * 2.4, { tol: 0.4 });
+  // (SCHOOL-1912: LBA2's chain, the practice room through the study hall; ?school1912=old: off the entrance hall)
+  const pairs = G.rooms.schoolfoyer.exits.some((q) => q.room === 'schoolpractice') ? [['school', 'schoolfoyer'], ['schoolpractice', 'schoolfoyer']] : [['school', 'schoolfoyer'], ['schoolpractice', 'school']];
+  for (const [to, back] of pairs) {
+    P.enter(back); window.__brk.note = 'the foyer to ' + to + ' and back'; const e = G.room.exits.find((q) => q.room === to), c = G.room.center; P.go(e.x + Math.sign(c.x - e.x) * 2.4, e.z + Math.sign(c.z - e.z) * 2.4, { tol: 0.4 });
     P.through(e.x, e.z, { run: true }); const inn = G.room?.id, onF = B.onFloor();
     const e2 = G.room.exits.find((q) => q.room === back), c2 = G.room.center; P.go(e2.x + Math.sign(c2.x - e2.x) * 2.2, e2.z + Math.sign(c2.z - e2.z) * 2.2, { tol: 0.4 });
-    P.through(e2.x, e2.z, { run: true }); out.push({ to, in: inn, onF, back: G.room?.id, onB: B.onFloor() });
+    P.through(e2.x, e2.z, { run: true }); out.push({ to, from: back, in: inn, onF, back: G.room?.id, onB: B.onFloor() });
   }
   return out; });
-check('D the School door and the rooms\' doors at a run, in and out: the right room each time, on its floor', D.slice(0, 2).every((q) => q.in === 'schoolfoyer' && q.out === 'desert' && q.onF && q.onO) && D.slice(2).every((q) => q.in === q.to && q.back === 'schoolfoyer' && q.onF && q.onB), D);
+check('D the School door and the rooms\' doors at a run, in and out: the right room each time, on its floor', D.slice(0, 2).every((q) => q.in === 'schoolfoyer' && q.out === 'desert' && q.onF && q.onO) && D.slice(2).every((q) => q.in === q.to && q.back === q.from && q.onF && q.onB), D);
 
 // ---------------------------------------------------------------- E second visit, rewards, old saves
 const E = await ev(() => { const G = game, out = {}; let found = 0; const f0 = G.found.bind(G); G.found = (...a) => { if (/pearl/.test(a[0])) found++; return f0(...a); };

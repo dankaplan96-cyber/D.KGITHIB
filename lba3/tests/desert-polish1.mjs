@@ -119,20 +119,22 @@ const r4 = await ev(() => { const G = game, out = [], R = dp.R();
   }
   const f1 = dp.faces();
   // the rooms' own doors: hall ↔ study hall, hall ↔ practice room, each way, straight and on a slant
-  P.enter('schoolfoyer');
-  for (const [to, back] of [['school', 'schoolfoyer'], ['schoolpractice', 'schoolfoyer']]) for (const s of [0, 1]) {
+  // (SCHOOL-1912: LBA2's chain, the practice room through the study hall; ?school1912=old: off the entrance hall)
+  const pairs = G.rooms.schoolfoyer.exits.some((q) => q.room === 'schoolpractice') ? [['school', 'schoolfoyer'], ['schoolpractice', 'schoolfoyer']] : [['school', 'schoolfoyer'], ['schoolpractice', 'school']];
+  for (const [to, back] of pairs) for (const s of [0, 1]) {
+    P.enter(back);
     const e = G.room.exits.find((q) => q.room === to), c = G.room.center, dx = Math.sign(c.x - e.x), dz = Math.sign(c.z - e.z);
     P.go(e.x + dx * 1.8 + (s ? dz * 1.2 : 0), e.z + dz * 1.8 + (s ? dx * 1.2 : 0), { tol: 0.4 });
     P.through(e.x, e.z); const inn = G.room?.id, onF = dp.onFloor();
     const e2 = G.room.exits.find((q) => q.room === back), c2 = G.room.center, ex = Math.sign(c2.x - e2.x) || 0, ez = Math.sign(c2.z - e2.z) || 0;
     P.go(e2.x + ex * 1.6 + (s ? 1.0 : 0), e2.z + ez * 1.6, { tol: 0.4 });
-    P.through(e2.x, e2.z); out.push({ to, slant: s, in: inn, onF, back: G.room?.id, onB: dp.onFloor() });
+    P.through(e2.x, e2.z); out.push({ to, from: back, slant: s, in: inn, onF, back: G.room?.id, onB: dp.onFloor() });
   }
   return { out, f0, f1 }; });
 const ways = r4.out.slice(1, 4), rooms = r4.out.slice(4);
 check('3a the School door from the valley: in and out three times, straight and on both slants', r4.out[0].door && ways.every((w) => w.in === 'schoolfoyer' && w.out === 'desert'), ways);
 check('3b one stone face, the island not built again after three ways out and in (no part added twice)', r4.f0.faces === 1 && r4.f1.faces === 1 && r4.f1.R && r4.f0.kids === r4.f1.kids && r4.f0.cols === r4.f1.cols, { f0: r4.f0, f1: r4.f1 });
-check('3c the rooms\' own doors: the hall to the study hall and to the practice room and back, straight and on a slant, landing on the floor', rooms.every((w) => w.in === w.to && w.back === 'schoolfoyer' && w.onF && w.onB), rooms);
+check('3c the rooms\' own doors: the hall to the study hall and to the practice room and back, straight and on a slant, landing on the floor', rooms.every((w) => w.in === w.to && w.back === w.from && w.onF && w.onB), rooms);
 
 // reload in each of the three rooms: Save & quit, Continue; the same room, on its floor, and its way on still walks
 const reloads = [];

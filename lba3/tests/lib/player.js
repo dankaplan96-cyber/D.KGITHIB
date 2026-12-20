@@ -383,6 +383,13 @@
   P.enter = (id, opts = {}) => {
     if (P.here() === id) return { r: 'here' };
     if (G.room && !G.room.outdoor) {
+      // (SCHOOL-1912: a room two doors away inside one building — the School's practice room from its entrance hall,
+      //  through the study hall —: through the first room of the way, breadth first over the rooms' doors)
+      if (!G.room.exits.some((x) => x.room === id)) {
+        const prev = new Map([[G.room.id, null]]), q = [G.room.id];
+        while (q.length && !prev.has(id)) { const r = q.shift(); for (const x of G.rooms[r]?.exits || []) if (x.room && !prev.has(x.room) && x.room.slice(0, 4) === id.slice(0, 4)) { G.regions?.ensure?.(x.room, 'test'); prev.set(x.room, r); q.push(x.room); } }
+        if (prev.has(id)) { let s = id; while (prev.get(s) !== G.room.id) s = prev.get(s); const r1 = P.enter(s, opts); if (P.here() !== s) return { r: 'failed via ' + s + ': ' + r1.r }; return P.enter(id, opts); }
+      }
       const e = G.room.exits.find((x) => x.room === id) || G.room.exits.find((x) => !x.room);
       if (!e) return { r: 'no exit' };
       let t = P.through(e.x, e.z, opts); if (P.here() === id) return { r: 'entered' };
@@ -393,7 +400,7 @@
     if (!d) {
       // (DESERT-POLISH-1: a room reached through another — the School's study hall through its entrance hall: in by
       //  the first room's door, then on through its way to the second)
-      const via = G.story.doors().filter((x) => x.room && x.room !== id && (x.region || 'citadel') === P.here() && x.room.slice(0, 4) === id.slice(0, 4)).find((x) => { G.regions?.ensure?.(x.room, 'test'); return G.rooms[x.room]?.exits?.some((e) => e.room === id); });
+      const via = G.story.doors().filter((x) => x.room && x.room !== id && (x.region || 'citadel') === P.here() && x.room.slice(0, 4) === id.slice(0, 4)).find((x) => { G.regions?.ensure?.(x.room, 'test'); return G.rooms[x.room]?.exits?.some((e) => e.room === id || (e.room && (G.regions?.ensure?.(e.room, 'test'), G.rooms[e.room]?.exits?.some((f) => f.room === id)))); });   // (SCHOOL-1912: or two doors on)
       if (via) { const r1 = P.enter(via.room, opts); if (P.here() !== via.room) return { r: 'failed via ' + via.room + ': ' + r1.r }; return P.enter(id, opts); }
       return { r: 'no door to ' + id + ' from ' + P.here() };
     }

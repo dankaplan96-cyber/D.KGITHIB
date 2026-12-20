@@ -8608,3 +8608,13 @@ Audit only, no game changes (branch `local/desert-1812-audit`). Owner's rule for
   - The wire coil and the west warning sign are left to D7 (yacht and track lanes).
   - The School board's slate, `dl_school`, now reads "DORMITORY BY THE YACHT STOP" (English and Hebrew). Its voice line still says "by the pool": the cloud should re-dub it.
 - Doc: `docs/lba-maturity/DESERT-1812-D4.md`. Test: `tests/desert1812d4.mjs`. Pictures: `captures/desert-1812/d4/` (before and after, GPU High 1920x1080). The comparison sheet with the original stays outside the repo.
+
+## 20.12 SCHOOL-1912: the School of Magic's rooms in LBA2's chain
+
+- **The chain is LBA2's now:** the mask's chin door leads to S28 (entrance hall), S28's back door to S27 (study hall), and S27's west door on the rector's dais to S33 (practice room). The entrance hall's west door to the practice room is gone; that wall is solid, with the notice board at S28's board.
+- **Doors and arrivals** are at the original's cells. Arrivals measured after walking through: 0.41, 0.58 and 0.07 m off; the two on a wall's face are 1.01 and 1.11 m off. All face the same way as LBA2's.
+- **The entrance hall** is back to S28's depth, 15.6 m (FIXES-1712's 18 m). Its back door is at cell 57.5, with one candle stand west of it. The graduates' board is beside the new door. The waiting bench is one bench.
+- **The study hall's** blind west arch is now the door, with a threshold. **The practice room's** door is 2.2 m wide and leads to the study hall.
+- **Story:** every function is kept and no line changed. The crate's way (life165c) ends at the waiting bench under the notice board. For the cloud: Teb's crate line and its goal still say "beside the practice room's door".
+- **Switch:** everything is behind `?school1912=old`, which restores the rooms exactly. Saves load under both settings.
+- Doc: `docs/lba-maturity/SCHOOL-1912.md`. Test: `tests/school1912.mjs`. Pictures: `captures/school-1912/`. The comparison sheet with the original stays outside the repo.
