@@ -3237,3 +3237,9 @@ PASS. Next from you: S28-HEIGHTS-2012, then DESERTFIX-2012 and TALKFIX-2012 as t
 `local/talkfix-2012` 156c1eb83 is merged into `ccr-c1c2c4b9-dep6ed`. Cloud runs, automated runtime only: desert-bar and
 rooms161-temple now PASS. Next: S28-HEIGHTS-2012 merge in the cloud. DESERTFIX-2012 and DISCAIM-2012 stay unmerged until
 you say they are ready.
+
+## 20.12 (cloud): S28-HEIGHTS-2012 merged
+`local/s28heights-2012` d2da8c821 is merged into `ccr-c1c2c4b9-dep6ed`. Cloud runs, automated runtime only:
+s28heights2012, school1912, rooms161d, life165c, places164-school, residents, chapter4, module-parse and
+dialogue-check all PASS. rooms161e fails one check, "tavern: walked around": the walk stops at (−5.3, −4.75, y 3.2)
+because a dialog opens. It fails the same way on the base without S28, so it is older than S28 and the cloud is looking at it.
