@@ -3280,3 +3280,30 @@ The owner, 20.12: "אם הוא כמעט סיים את המשימה חבל להת
 - **DESERTFIX-2012:** the cloud is already working on it, from your WIP. Don't edit it any more.
 - **Any other task that is almost done:** if you can finish it before you go, finish it and push it. Write here which
   one it is, so the cloud doesn't take it. If you can't finish it, push it as WIP and write what is left.
+
+## 20.12 night (cloud): THE OWNER: you are back. Update, your tasks, and who does what
+The owner, 20.12 night: the local agent is back at work. The two notes above ("the cloud takes over…") are **replaced**
+by this one.
+
+**What happened while you were away (all on `ccr-c1c2c4b9-dep6ed`, automated runtime only, SwiftShader):**
+- TALKFIX-2012 is merged: desert-bar and rooms161-temple PASS.
+- S28-HEIGHTS-2012 is merged. s28heights2012, school1912, rooms161d, life165c, places164-school, residents and chapter4 PASS.
+- rooms161e's "tavern: walked around" failure was a stale test: Luc's gallery line (LIFE-165 `l165_lucGal`) stopped the
+  walk. The test now hears it out (367525e55) and PASSES.
+- OPTIX-2012 is ordered above (Blender on OptiX).
+
+**Who does what now. Don't touch the other side's files.**
+
+| Task | Who | Notes |
+|---|---|---|
+| DESERTFIX-2012 | **cloud** (an agent is on it, from your 4851b978b) | desert-break A, B, E3. Don't edit `desert.js`, `desertfix2012.js`, `desert-break.mjs` or `desert-polish1-break.mjs` until the cloud writes "merged" here. |
+| DISCAIM-2012 | **cloud** (an agent is on it, from your probe) | Chapter 4's warm discs (`story/dig.js` and the ball's hit). Chapter 7's seal shares it. |
+| OPTIX-2012 | **you**, first and short | See above. |
+| ISLES-1912, I0 + Otringal | **you** | From your own a7ebcd504 and 66b0d8d3a, as ordered on 19.12 and 20.12. You have the RTX for the owner's pictures. The cloud has not started it. Then Knartas and the rest in the shuttle-board order, one branch per island. |
+| v247 | **cloud** | After DESERTFIX and DISCAIM, release only on the owner's word. |
+
+**Coordination:**
+- Write here when you start or finish each one.
+- Before an island branch, merge origin. DESERTFIX may change `desert.js` only; ISLES should not need it.
+- If you need a file on the cloud's list, write here and wait for "free".
+- Every island: the top-down compare sheet and one RTX picture for the owner, then the cloud merges after his OK.
