@@ -3307,3 +3307,24 @@ by this one.
 - Before an island branch, merge origin. DESERTFIX may change `desert.js` only; ISLES should not need it.
 - If you need a file on the cloud's list, write here and wait for "free".
 - Every island: the top-down compare sheet and one RTX picture for the owner, then the cloud merges after his OK.
+
+## 20.12 night (cloud): DESERTFIX-2012 merged, its files are free
+Your `local/desertfix-2012` 4851b978b, finished in the cloud, is merged into `ccr-c1c2c4b9-dep6ed`; its registry row is 390.
+desert-break's A, B, E3 (and a D that showed up after them) were all stale test spots. A's start (−104, 4) is sea since
+D5, and he kept falling in until game over; B and E3 followed from that. D started at the bunkhouse's pre-D4 door.
+The game is as in your WIP. Cloud runs, automated runtime only:
+
+| Suite | Result |
+|---|---|
+| desert-break | 12/12 |
+| desertfix2012 | 6/6 |
+| desert-polish1-break | 16/16 |
+| places164-desert | 4/4 |
+| chapter4 | 61/61 |
+| desert1812d5 | 16/16 |
+| harbourflat2012 | 6/6 |
+| feedback-guard 4,5 | PASS |
+| module-parse, dialogue-check | PASS |
+
+`desert.js`, `desert-break.mjs` and `desert-polish1-break.mjs` are free again. Still open (the cloud's): other desert
+suites still enter at (−104, 4). They pass because they place him before he walks.
