@@ -48,7 +48,7 @@ import { PRACTICE161 } from './rooms161d.js';   // (ROOMS-161d: the practice roo
 // (DESERT-1812 D0: the desert rounds from their places' anchors, desert1812/*.js: a district that moves its place takes
 //  its people with it, no edit here. Each stop's numbers are offsets from its anchor, the same spots as before)
 import { POST_N, DIG_AT, YARD } from './desert1812/extras.js';   // (DESERT-1812 D3: the yard's offsets from the post's north fence, YARD)
-import { CAFE_AT, BAZAAR_AT, FOUNTAIN, HATCH, WASH_AT, HANNA, PEBBLES } from './desert1812/kesh.js';
+import { CAFE_AT, BAZAAR_AT, FOUNTAIN, HATCH, WASH_AT, HANNA, PEBBLES, CAFE, ARCH } from './desert1812/kesh.js';
 import { SCHOOL_YARD, DORM, SCHOOL_ROUND, SCHOOL_SHORE } from './desert1812/crater.js';   // (DESERT-1812 D4: SCHOOL_ROUND, the group's stops at the mask's tubs; SCHOOL_SHORE)
 import { PLAZA } from './desert1812/harbour.js';
 import { OASIS_D1, POOL_BANK } from './desert1812/oasis.js';   // (DESERT-1812 D1: Safi's jars at the moved pool)
@@ -137,7 +137,7 @@ const TOWN_PEOPLE = () => [
   { id: 'pl_fitter', noTalk: true, char: 'lharMan_b', colors: { tunic: '#6a6450', tunicTrim: '#3a3428', belt: '#4a3020', pants: '#5a5048' }, tint: '#fff6e8', speed: 0.85, color: '#c8b890', start: 0, area: 'desert',
     phase: townPhase((p) => (p === 'dry' || p === 'steam' ? 'hatch' : 'water')), rounds: {
       hatch: [
-        LA('fit_hatch', HATCH, 1.3, 0, 0, 0, 'tend', [16, 24]),             // (kneeling at the open hatch, the pipe below)
+        LA('fit_hatch', HATCH, -1.25, -0.1, 0, 0, 'tend', [16, 24]),        // (kneeling at the open hatch, the pipe below; at its west end: since the hatch moved (D2) its east end is where chapter 5 sets Doran (story/steam.js), residents.mjs)
         LA('fit_look', FOUNTAIN, 0.6, 1.9, 0, 0, 'stand', [6, 9], { gest: ['shrug'] }),   // (a look at the dry basin)
       ],
       water: [
@@ -287,6 +287,10 @@ const HERB_BED = { x: SCHOOL_YARD.x + 2.05, z: SCHOOL_YARD.z, w: 0.9, l: 1.9 }; 
 // this box (walknav.js addShore). The plaza's people stay on it: the bridge to the chin door is two split steps the
 // planner does not walk (its deck stands 1.3 m over the channel), so the School's door is the pupils' inside (the
 // classroom's three, below), not a door these walk through
+// (DESERT-1812 D2: the café's house and its terrace stand on the beach at 0.3 m, under the shore line too: the owner's
+//  stops behind the counter had no ground (residents.mjs, chapters 4 and 5). Dry land from the café's back wall to the
+//  arch, where the way up from the beach starts, so the fitter's walk to the terrace has its ground as well)
+const CAFE_SHORE = CAFE.y != null ? { x0: CAFE.x0 + 0.05, x1: ARCH.x, z0: CAFE.z0 + 0.05, z1: ARCH.z1, min: 0.05 } : null;
 const SCHOOL_PLAZA = SCHOOL_SHORE || { x0: PLAZA.x0 + 0.05, x1: PLAZA.x1 - 0.2, z0: PLAZA.z0 + 0.05, z1: PLAZA.z1 - 0.1, min: 0.2 };   // (DESERT-1812 D4: the crater's floor before the mask)   // (DESERT-1812 D0: the plaza's paving, desert1812/harbour.js PLAZA, just inside its edge)
 
 // ================================================================== the Hamalayi (hamalayi.js's frame: the area at x 4300)
@@ -492,7 +496,7 @@ export function storyDefs(game) {
   for (const [area, people] of Object.entries(STORY_AREAS)) {
     const R = game.regions?.built(area), o = R?.group?.position;
     if (R && area === 'zeelich') (game.walkers ||= new Walkers(game)).nav.addLevel(o.x - 62, o.x + 66, 6.0);   // (Zeelich's floor bricks: as walkrounds.js zeelichRoster)
-    if (R && area === 'desert') { const F = SCHOOL_PLAZA; (game.walkers ||= new Walkers(game)).nav.addShore({ x0: F.x0 + o.x, x1: F.x1 + o.x, z0: F.z0 + o.z, z1: F.z1 + o.z, min: F.min }); }
+    if (R && area === 'desert') { const F = SCHOOL_PLAZA; (game.walkers ||= new Walkers(game)).nav.addShore({ x0: F.x0 + o.x, x1: F.x1 + o.x, z0: F.z0 + o.z, z1: F.z1 + o.z, min: F.min }); if (CAFE_SHORE) { const C = CAFE_SHORE; game.walkers.nav.addShore({ x0: C.x0 + o.x, x1: C.x1 + o.x, z0: C.z0 + o.z, z1: C.z1 + o.z, min: C.min }); } }
     for (const p of people) {
       const base = { id: p.id, name: 'n_' + p.id, char: p.char, tint: p.tint, speed: p.speed, color: p.color, ...(p.colors ? { colors: p.colors, dress: 0 } : {}), ...(p.dress != null ? { dress: p.dress } : {}), ...(p.kit ? { kit: p.kit } : {}), ...(p.noTalk ? { noTalk: true } : {}), ambient: true, story: true, area, start: p.start || 0, phase: p.phase };
       if (!R) { out.push({ ...base, x: 0, z: 0, angle: 0, pending: true }); continue; }
