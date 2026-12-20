@@ -132,3 +132,4 @@ The owner approved HARBOURFLAT except the breakwater: its slabs read as bricks. 
 
 **Pictures**, by the game's renderer (headed Chromium, this machine's RTX 4060, High, 1920x1080), `tools/breakwater2012_shots.mjs`: `captures/breakwater-2012/before-quay.jpg` (`?breakwater2012=old`) and `after-quay.jpg` from one fixed camera on the arm, `stack-quay.jpg` (old over new), and `after-crest.jpg` with Twinsen on the crest.
 
+The sides: BWROCK-2012 (`docs/lba-maturity/BWROCK-2012.md`) lays a rock revetment over the sand slopes; `?bwrock2012=old` gives the sand.

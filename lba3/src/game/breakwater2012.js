@@ -8,6 +8,7 @@
 //   bwPaving()      the slabs' material
 import * as THREE from 'three';
 import { HF } from './desertflat.js';
+import { BREAKWATER } from './desert1812/harbour.js';   // (BWROCK-2012: the revetment round its axis)
 
 export const BW2012 = HF && (() => { try { return new URLSearchParams(globalThis.location?.search || '').get('breakwater2012') !== 'old'; } catch { return true; } })();
 
@@ -139,4 +140,115 @@ export function bwRockMat(textures) {
   ROCK = new THREE.MeshStandardMaterial({ map: textures().cliff, color: '#ffffff', roughness: 0.92, vertexColors: true });
   ROCK.name = 'bwRock';
   return ROCK;
+}
+
+// BWROCK-2012 (docs/lba-maturity/BWROCK-2012.md). The owner, 20.12, on the breakwater: "make the sides rock, not sand".
+// Under HARBOURFLAT the kit's flanks lie under the ground (hfCrest), and the ground's slope from the crest's bed (2.35)
+// down to the water is the island's sand. Here a rock revetment is laid over that slope on every side: one strip round
+// the whole breakwater (the arm's south side from the root's sand ramp, the corner, the leg's west side, round the
+// green lighthouse's pad, the leg's east side, the corner's inner side, the arm's north side and round its east end),
+// each row from under the slabs' edge out to where the ground goes under -0.45 m (the sea -0.2), or flattens on a dry
+// beach. It follows the drawn ground (H, terrain.heightAt) 5 cm up (more where the ground bulges), with rounded boulders up to 0.18 m over it (cells of a
+// world-space Voronoi pattern, 1.4 m), flat facets, the cliff texture and the desert's dark grey-brown rock, wetter
+// tones at the waterline. The ground, the colliders and the walk stay as they were: he walks the same slope, at most
+// 0.23 m into a boulder's top. bwRockMat (the rubble's material): no new material, no new texture, no new draw.
+// ?bwrock2012=old: the sand slopes as before
+//   BWROCK              on (BREAKWATER-2012 on and not ?bwrock2012=old)
+//   bwRevetment(H)      the revetment's geometry, room-local (desertd5.js adds it to the batch with bwRockMat)
+//   BWR                 its numbers, for tests/bwrock2012.mjs
+export const BWROCK = BW2012 && (() => { try { return new URLSearchParams(globalThis.location?.search || '').get('bwrock2012') !== 'old'; } catch { return true; } })();
+export const BWR = { lift: 0.05, bump: 0.18, cell: 1.4, sea: -0.2, toe: -0.45, rays: 0, tris: 0, S0: 17 };
+const smooth = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+const hash = (i, k, n) => { let h = Math.imul(i * 374761393 + k * 668265263 + n * 2147483647, 1274126177); h = Math.imul(h ^ (h >>> 13), 1103515245); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
+// the boulders: the nearest two cells' distances (f1, f2), the nearest's tone and height
+function cellAt(x, z) {
+  const C = BWR.cell, i0 = Math.floor(x / C), k0 = Math.floor(z / C);
+  let f1 = Infinity, f2 = Infinity, id = null;
+  for (let i = i0 - 1; i <= i0 + 1; i++) for (let k = k0 - 1; k <= k0 + 1; k++) {
+    const sx = (i + 0.15 + 0.7 * hash(i, k, 1)) * C, sz = (k + 0.15 + 0.7 * hash(i, k, 2)) * C, d = Math.hypot(x - sx, z - sz);
+    if (d < f1) { f2 = f1; f1 = d; id = [i, k]; } else if (d < f2) f2 = d;
+  }
+  return { f1, f2, tone: hash(id[0], id[1], 3), hi: 0.55 + 0.45 * hash(id[0], id[1], 4) };
+}
+// the desert's dark rock (the kit's breakwater: dark grey-brown), sRGB; the joints and the wet foot darker
+const TONES = ['#6c6258', '#776b5e', '#62594f', '#807365', '#5d554c', '#71685d'].map((h) => new THREE.Color(h));
+const JOINT = new THREE.Color('#3f3832');
+// the rays round the breakwater, in order: { ox, oz, nx, nz, din (0.4 m inside the slabs' edge), max, cap (4 cm under
+// the slabs' underside: the runs' 2.64 - 0.16, the pad's 2.88 - 0.16) }
+const S_RUN = 2.44, S_PAD = 2.68;
+function rays() {
+  const { pivot: [px, pz], phi: f, runs } = BREAKWATER, c = Math.cos(f), s = Math.sin(f), L = 6 * runs, STEP = 0.4, IN = 1.9, QE = 7.9;
+  const B = [px + 5 * c, pz + 5 * s], A = [px + 5 * s, pz - 5 * c], K = [px + 5 * c + 5 * s, pz + 5 * s - 5 * c];
+  const R = [], add = (ox, oz, nx, nz, din, max = 7, pad = false, full = false) => R.push({ ox, oz, nx, nz, din, max, cap: pad ? S_PAD : S_RUN, full });
+  const along = (from, to, fn) => { const n = Math.max(1, Math.ceil(Math.abs(to - from) / STEP)); for (let k = 0; k < n; k++) fn(from + (to - from) * k / n); };
+  const arc = (t0, t1, r, fn) => { const n = Math.max(2, Math.ceil(Math.abs(t1 - t0) * r / STEP)); for (let k = 0; k < n; k++) fn(t0 + (t1 - t0) * k / n); };
+  const sq = (half, phi) => half / Math.max(Math.abs(Math.cos(phi)), Math.abs(Math.sin(phi))) - 0.4;   // (a square pad's edge along a ray, 0.4 m in)
+  const south = Math.atan2(c, -s), west = south + Math.PI / 2, north = west + Math.PI / 2, east = north + Math.PI / 2;   // (as atan2(z, x))
+  along(BWR.S0, 0, (t) => add(B[0] + c * t, B[1] + s * t, -s, c, IN, Math.min(7, 0.9 + (BWR.S0 - t) * 2.4)));       // the arm's south side, from the root's ramp west (its end a slant, not a cut)
+  arc(south, west, 10, (th) => add(K[0] + 5 * Math.cos(th), K[1] + 5 * Math.sin(th), Math.cos(th), Math.sin(th), IN));   // the corner's outer side
+  along(0, QE, (q) => add(A[0] + s * q, A[1] - c * q, -c, -s, IN, 7, q > 5.8));                                               // the leg's west side
+  arc(west, east, 7, (th) => add(A[0] + s * QE, A[1] - c * QE, Math.cos(th), Math.sin(th), sq(2.2, th - north), 7, true));  // round the green lighthouse's pad
+  along(QE, 0, (q) => add(A[0] + s * q, A[1] - c * q, c, s, IN, Math.min(7, 5.05 + q - IN), q > 5.8, q < 3));   // the leg's east side (to the inner corner's bisector)
+  arc(west, south, 5, (th) => add(K[0] + 5 * Math.cos(th), K[1] + 5 * Math.sin(th), -Math.cos(th), -Math.sin(th), IN, 4.95 - IN, false, true));   // the corner's inner side (to its centre)
+  along(0, L - 2.3, (t) => add(B[0] + c * t, B[1] + s * t, s, -c, IN, Math.min(7, 5.05 + t - IN), false, t < 3));                   // the arm's north side (from the bisector)
+  arc(north - 2 * Math.PI, east - 2 * Math.PI, 7, (th) => add(B[0] + c * (L - 2.3), B[1] + s * (L - 2.3), Math.cos(th), Math.sin(th), sq(2.3, th - east)));   // round its east end, to the root's ramp
+  { const th = east - 2 * Math.PI; add(B[0] + c * (L - 2.3), B[1] + s * (L - 2.3), Math.cos(th), Math.sin(th), sq(2.3, 0)); }
+  return R;
+}
+export function bwRevetment(H) {
+  const R = rays(), N = 12, S = BWR, col = new THREE.Color();
+  // each ray's reach: out to where the ground goes under the toe's level, or where it flattens on a dry beach
+  for (const r of R) {
+    let d = r.din + 0.6, end = r.din + r.max;
+    for (; d < r.din + r.max; d += 0.2) {
+      const h = H(r.ox + r.nx * d, r.oz + r.nz * d), hb = H(r.ox + r.nx * (d - 0.6), r.oz + r.nz * (d - 0.6));
+      if (h < S.toe) { end = d + 0.2; break; }
+      if (d > r.din + 1.2 && h > 0.15 && h < 0.7 && hb - h < 0.12) { end = d; break; }   // (a dry beach; a wet flat at the waterline is covered on to the toe)
+    }
+    r.out = r.full ? r.din + r.max : Math.min(r.din + r.max, end);   // (the inner corner whole, to its centre and the bisector: no shallow sand wedge between its sides)
+  }
+  // the toe's line smoothed along the strip (no spikes from one ray to the next), a little irregular
+  const o = R.map((r) => r.out);
+  R.forEach((r, i) => { if (r.full) return; let a = 0, w = 0; for (let k = -3; k <= 3; k++) { const q = o[i + k]; if (q != null) { a += q; w++; } } r.out = Math.max(r.din + 0.8, Math.min(r.din + r.max, Math.max(o[i], a / w) + 0.15 + 0.09 * Math.sin(i * 0.37) + 0.06 * Math.sin(i * 1.13))); });   // (never short of its own toe)
+  // the grid: P[i][j]. Its first two rows under the slabs' edge, just under their underside (the ground under the crest
+  // lies up to 0.7 m under the slabs: the sand showed through that gap), then from 0.1 m past the edge down the slope
+  // to the toe (j N-1)
+  const V = R.map((r) => { const row = [];
+    for (let j = 0; j < N; j++) {
+      const d = j === 0 ? r.din - 0.2 : j === 1 ? r.din + 0.35 : r.din + 0.5 + (r.out - r.din - 0.5) * Math.pow((j - 2) / (N - 3), 1.1);
+      const x = r.ox + r.nx * d, z = r.oz + r.nz * d, g = H(x, z), cl = cellAt(x, z);
+      const joint = smooth(0.02, 0.25, cl.f2 - cl.f1), taper = smooth(r.din + 0.5, r.din + 1.1, d);
+      // (where the drawn ground bulges between this vertex and the next ones, a ridge or a knoll on its 1 m grid, the
+      //  revetment's flat facets would cut under it: lifted by the bulge, measured half way to points 0.5 and 1 m off in eight ways)
+      let sag = 0; for (let k = 0; k < 8; k++) { const ux = Math.cos(k * Math.PI / 4), uz = Math.sin(k * Math.PI / 4); for (const e of [0.25, 0.5]) sag = Math.max(sag, H(x + ux * e, z + uz * e) - (g + H(x + ux * 2 * e, z + uz * 2 * e)) / 2); }
+      let y = g + S.lift + Math.min(0.3, sag) + S.bump * cl.hi * joint * (1 - 0.45 * (cl.f1 / S.cell) ** 2) * taper;
+      y = j < 2 ? Math.max(g + S.lift + Math.min(0.3, sag), r.cap) : Math.min(y, Math.max(r.cap, g + S.lift + Math.min(0.3, sag)));   // (under the slabs' edge: up to their underside; past it no higher)
+      col.copy(TONES[(cl.tone * TONES.length) | 0]).lerp(JOINT, (1 - joint) * 0.5);
+      const wet = 1 - smooth(S.sea - 0.05, S.sea + 0.45, y); col.multiplyScalar(1 - 0.28 * wet);
+      row.push([x, y, z, col.r / MEAN[0] * 0.92, col.g / MEAN[1] * 0.92, col.b / MEAN[2] * 0.92]);
+    }
+    return row; });
+  // flat facets (one normal a triangle), the cliff texture laid from above in world metres (TILE, as the rubble's)
+  const tris = [];
+  for (let i = 0; i + 1 < V.length; i++) for (let j = 0; j + 1 < N; j++) {
+    const a = V[i][j], b = V[i][j + 1], c = V[i + 1][j + 1], d = V[i + 1][j];
+    if ((i + j) & 1) tris.push(a, b, c, a, c, d); else tris.push(a, b, d, b, c, d);
+  }
+  const n = tris.length, pos = new Float32Array(n * 3), clr = new Float32Array(n * 3), uv = new Float32Array(n * 2);
+  tris.forEach((p, k) => { pos.set(p.slice(0, 3), k * 3); clr.set(p.slice(3, 6).map((v) => Math.min(1, v)), k * 3); uv[k * 2] = p[0] / TILE; uv[k * 2 + 1] = p[2] / TILE; });
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  g.setAttribute('color', new THREE.BufferAttribute(clr, 3));
+  g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+  // (each triangle facing up: the winding by its normal, so the strip's sides, turned either way round, all face the sky)
+  for (let k = 0; k < n; k += 3) {
+    const ax = pos[k * 3], ay = pos[k * 3 + 1], az = pos[k * 3 + 2], bx = pos[k * 3 + 3] - ax, by = pos[k * 3 + 4] - ay, bz = pos[k * 3 + 5] - az, cx = pos[k * 3 + 6] - ax, cy = pos[k * 3 + 7] - ay, cz = pos[k * 3 + 8] - az;
+    if (bz * cx - bx * cz < 0) for (const A of [pos, clr]) for (let e = 0; e < 3; e++) { const t = A[(k + 1) * 3 + e]; A[(k + 1) * 3 + e] = A[(k + 2) * 3 + e]; A[(k + 2) * 3 + e] = t; }
+    if (bz * cx - bx * cz < 0) for (let e = 0; e < 2; e++) { const t = uv[(k + 1) * 2 + e]; uv[(k + 1) * 2 + e] = uv[(k + 2) * 2 + e]; uv[(k + 2) * 2 + e] = t; }
+  }
+  g.computeVertexNormals(); g.computeBoundingSphere();
+  g.name = 'bwRevetment';
+  BWR.rays = R.length; BWR.tris = n / 3;
+  BWR.reach = R.map((r) => [+r.ox.toFixed(2), +r.oz.toFixed(2), +r.nx.toFixed(4), +r.nz.toFixed(4), +r.din.toFixed(2), +r.out.toFixed(2)]);
+  return g;
 }

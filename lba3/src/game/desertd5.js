@@ -19,7 +19,7 @@ import { esmerShuttle } from './shuttle.js';
 import { bbox, tm, TILE } from './kit.js';
 import { textures } from '../engine/textures.js';
 import { hfCrest, hfSlabs, hfNoStand } from './desertflat.js';   // (HARBOURFLAT-2012: the breakwater's walk a flat slab on each collider, the rubble under it; the pallet not stood on; ?harbourflat=old: the kit's)
-import { BW2012, bwPaving, bwRough, bwRock, bwRockMat } from './breakwater2012.js';   // (BREAKWATER-2012: the slabs paved in large irregular stones, not flagstones; ?breakwater2012=old: HARBOURFLAT's)
+import { BW2012, bwPaving, bwRough, bwRock, bwRockMat, BWROCK, bwRevetment } from './breakwater2012.js';   // (BREAKWATER-2012: the slabs paved in large irregular stones, not flagstones; ?breakwater2012=old: HARBOURFLAT's)
 import { D5, ARM, ARM_RY, ARM_RAMP, BREAKWATER, BW_PLAN, GREEN_LH, RED_LH, HARBOUR_KIT, HARBOUR_CRATES, SHUTTLE_D5, OLD_PIER, FERRY_MOOR, FERRY_D5 } from './desert1812/harbour.js';
 
 const KIT = DESERT1812K_KIT;
@@ -152,6 +152,7 @@ export function buildD5({ R, B, col, H, W, group, physics }) {
 
   // ---- the breakwater (kit), its foot at the sea's level (the kit's origin: its axis at the waterline, top 2.7 m)
   for (const [name, x, z, ry] of BW_PLAN) put(name, x, z, ry, 0);
+  if (BWROCK && D?.pieces?.bwRun) B.add(bwRevetment(H), bwRockMat(textures));   // (BWROCK-2012: its sides a rock revetment over the sand slopes, the rubble's material; ?bwrock2012=old: the sand)
   // the lighthouses: the green on bwEnd's pad, the red on the arm's south tip, each door toward the way he comes
   const green = put('lighthouseGreen', GREEN_LH.x, GREEN_LH.z, GREEN_LH.ry, GREEN_LH.y - 0.02);
   const red = put('lighthouseRed', RED_LH.x, RED_LH.z, RED_LH.ry, RED_LH.y);
