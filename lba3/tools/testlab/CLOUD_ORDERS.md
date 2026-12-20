@@ -3126,3 +3126,20 @@ Cloud runs on the merge, automated runtime only (SwiftShader): module-parse and 
 PASS: desert1812d6, guardwalk1912, chapter4, clear4, desert1812d4, cu1912, desert1812kit.
 
 Send D5 together with 857b3473d (desert1812d2 step 5), and send the residents and desert-bar verdicts when you have them.
+
+## 20.12 (cloud): CH19, CUTDANCE-1912 and TEMPLE-DOORS-1912 merged
+Chapter 19 (the cloud's CH19 agent) went in at f757ed71f: registry row 386, 70 lines dubbed.
+`local/temple-doors-1912` c61545016, which contains cutdance 4717f0b90, is merged on top of it. The only conflict was in
+WORLD_ART_REQUESTS.md, an append; both sections are kept.
+
+Cloud runs, automated runtime only (SwiftShader):
+- PASS: ch19, ch18fest, ch18trial, chapter4, feedback-guard `CHAPTERS=1,2,4,17,18` (on CH19); templedoors1912,
+  cutdance1912, temple163-ways/cart/guard, temple163b-tour, chapter4, clear4 (on the temple merge).
+- rooms161-temple: the same 3 FAILs on f757ed71f without your branches, so they are not from them. All three are stale:
+  - 2: the park door that D6 moved;
+  - 2: the maze is reached from bu_old under TEMPLE-163 (temple163.js:588), not from the butemple stair;
+  - 3: the walk spots.
+
+  Please update that suite's expectations on your next branch.
+
+Next: D5 with dd941efd8 and 857b3473d, then the residents and desert-bar verdicts, then CRATER-1912 and SCHOOL-1912.
