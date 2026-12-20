@@ -28,6 +28,27 @@ const knaLayout167 = (L) => ({ ...L, decor: L.decor.map((o) => {
   }
   return o;
 }) });
+// ISLES-1912 (docs/lba-maturity/ISLES-1912.md, Knartas): the doors on the original's spots. DOORS1912: a house of ours
+// (its middle, island-local), the wall its door is on now ([x, z] outward), how far along that wall from its middle
+// (0: the middle; the huts' fronts are round, so a door stays in the middle where that is within 2 m of the original's),
+// and the original's door (x, z, the scene it led to). The ids (the house's middle) are as before: every room, route
+// and save is as it was. The original's two doors of the gatehouse (scene 144) are our open passage's two mouths
+// (S.gate, 0.3 and 0.1 m off): no door drawn there, the passage is the only way from the harbour to the village.
+export const DOORS1912 = [
+  [36.25, -20.13, 0, -1, 0, 35.96, -22.82, 140], [33.1, -20.13, 0, -1, 0, 33.39, -22.82, 140],
+  [32.51, -13.61, 0, 1, 0.3, 34.67, -9.76, 143],
+  [34.85, 11.74, -1, 0, 0, 31.25, 11.48, 173], [9.17, 31.8, 0, 1, 0, 8.91, 35.53, 171],
+  [28.43, 29.32, -1, 0, 0, 24.4, 29.11, 174], [37.9, 36.38, -1, 0, 0, 35.13, 36.25, 175],
+];
+const face1912 = (o) => {
+  if (!NEW1912) return null;
+  const d = DOORS1912.find((q) => Math.abs(q[0] - o.x) < 0.1 && Math.abs(q[1] - o.z) < 0.1);
+  return d ? { face: [d[2], d[3]], w: d[4] } : null;
+};
+// (ISLES-1912: the bush the original's porch block by the twin houses' north ends is drawn as, before the left one's
+//  door there now)
+const skip1912 = (o) => NEW1912 && o.body === 55 && Math.hypot(o.x - 32.96, o.z + 8.99) < 0.05;
+
 export const STYLE = {   // houses and a harbour: the F-shaped quay in the clouds with boats, nets, bollards and a light
   trees: '#d8f0f8', ground: ['#e8f0b0', '#dce8a4', '#e8dcc0'], pave: 'concrete', paveAt: (x, z) => x < -7.5 && z < -6,
   walls: ['#f8f0e4', '#e6f0f4', '#f4e4d4', '#eef4e4'], domes: [['#2f8a9a', '#a8e8ee'], ['#3a6ac0', '#c8dcff'], ['#d89a30', '#ffe6a8']],
@@ -42,7 +63,7 @@ export const STYLE = {   // houses and a harbour: the F-shaped quay in the cloud
   //  the plan keeps its numbers), as the lintels are left out (bodies 26, 46 up high, 52, 53, 68, 69, 72, 80))
   // (#17 ?knartas=new: the original's four jars at the south arm's west end make room for the zeppelin's mooring mast)
   open: (o) => [26, 52, 53, 68, 69, 72, 80].includes(o.body) || (o.body === 46 && o.y > 5) || (KNARTAS_NEW && o.body >= 9 && o.body <= 12 && Math.hypot(o.x + 32.6, o.z + 40.2) < 2.2),
-  shape: (o) => (o.body === 13 && o.kind === 'tall' ? 'lamp' : (o.body === 14 && o.y > 5) || (o.body === 31 && o.y > 4.5) ? 'skip' : o.body === 38 && o.y > 5 ? 'slab' : o.body === 16 && Math.hypot(o.x + 24.31, o.z + 18.51) < 0.05 ? 'skip' : (o.body === 44 && Math.hypot(o.x - 17.98, o.z + 15.84) < 0.05) || (o.body === 45 && Math.hypot(o.x - 19.26, o.z + 15.84) < 0.05) ? 'skip' : null),   // (KNARTAS-LEDGE: not the hedge's fence end the steps pass; DOOR-SWEEP: nor the pennant fence's panel and pole across the fishing family's door, which no way led round)
+  shape: (o) => (skip1912(o) ? 'skip' : o.body === 13 && o.kind === 'tall' ? 'lamp' : (o.body === 14 && o.y > 5) || (o.body === 31 && o.y > 4.5) ? 'skip' : o.body === 38 && o.y > 5 ? 'slab' : o.body === 16 && Math.hypot(o.x + 24.31, o.z + 18.51) < 0.05 ? 'skip' : (o.body === 44 && Math.hypot(o.x - 17.98, o.z + 15.84) < 0.05) || (o.body === 45 && Math.hypot(o.x - 19.26, o.z + 15.84) < 0.05) ? 'skip' : null),   // (KNARTAS-LEDGE: not the hedge's fence end the steps pass; DOOR-SWEEP: nor the pennant fence's panel and pole across the fishing family's door, which no way led round)
   lampPosts: true, jarMax: 1.15, harbour: { x0: -42, x1: -16.2, z0: -34.6, z1: -20.1, water: -0.12, open: 'x0' },
   // (KNARTAS-LEDGE: Quill's office's door on its ledge over the middle arm: steps down to the arm, a little toward its
   // south side, clear of the hedges and their fence on the north (narrower where they stand beside it); the arm's tree that
@@ -50,7 +71,9 @@ export const STYLE = {   // houses and a harbour: the F-shaped quay in the cloud
   doorStairs: { 'knartas--30--18': { lo: -0.25, hi: 1.2, loTop: -0.8, topTo: 2.9 } },
   // (#17 ?knartas=new, franco.js: the houses are the Francos' round brown huts; the dig foreman's keeps the gold dome
   //  the Francos' rhyme names, story/francos.js — the only gold one, so the riddle points at one house)
-  hut: { gold: ['knartas-22-15'] },
+  // (ISLES-1912: a hut's door leaf before its drum's wall, where a round front hid it: franco.js leafOut)
+  hut: { gold: ['knartas-22-15'], get leaf1912() { return NEW1912; } },
+  face1912,
   // (WORLD-167z: the harbour's jars grouped, the sheds on the slope set down on it; the moored barge (the original's
   //  14.6 × 8.9 m vessel, body 43) to 6 m: a deck 3.6 m over the water, its wheelhouse and masts up to the original's height)
   w167: { layout: knaLayout167, hulkH: 6, pad: { x: -23.79, z: -41.79, sx: -15.65, sz: -37.95 } },

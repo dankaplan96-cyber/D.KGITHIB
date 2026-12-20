@@ -616,6 +616,7 @@ export function signShutDoor(group, d, word) {
   if (!d?.sill || d._signed) return;
   d._signed = true;
   const g = new THREE.Group(); g.position.set(d.sill.x - group.position.x, d.y, d.sill.z - group.position.z); g.rotation.y = d.ry ?? 0; group.add(g);
-  const board = new THREE.Mesh(plane(1.0, 0.38), signMat(word)); board.position.set(0, 1.6, 0.06); g.add(board);
-  const plank = new THREE.Mesh(rbox(1.3, 0.14, 0.05, 0.02), MAT.wood('dark')); plank.position.set(0, 0.95, 0.05); plank.rotation.z = 0.5; plank.castShadow = true; g.add(plank);
+  const zo = d.signOut || 0;   // (ISLES-1912: before a hut's leaf brought out before its round drum, zislands.js)
+  const board = new THREE.Mesh(plane(1.0, 0.38), signMat(word)); board.position.set(0, 1.6, 0.06 + zo); g.add(board);
+  const plank = new THREE.Mesh(rbox(1.3, 0.14, 0.05, 0.02), MAT.wood('dark')); plank.position.set(0, 0.95, 0.05 + zo); plank.rotation.z = 0.5; plank.castShadow = true; g.add(plank);
 }

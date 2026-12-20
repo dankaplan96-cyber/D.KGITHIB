@@ -141,7 +141,7 @@ export function francoHut(P, o) {
       const t = ((i + 0.5) / n) * per, p = stadiumAt(hx, hz, t);
       const side = Math.abs(p.nz) >= Math.abs(p.nx) ? (p.nz > 0 ? 'front' : 'back') : p.nx > 0 ? 'right' : 'left';
       if (o.blind?.includes(side)) continue;
-      if (door && Math.min(t, per - t) < 1.35) continue;
+      if (door && Math.min(Math.abs(t - door.x), per - Math.abs(t - door.x)) < 1.35) continue;   // (ISLES-1912: round a door off the front's middle as round one in it)
       ports.push(p);
       const s = 1.016, x = p.x * s + p.nx * 0.03, z = p.z * s + p.nz * 0.03, a = Math.atan2(p.nx, p.nz);
       add(ring, mats.brass, M(x, py, z, a));
@@ -155,16 +155,21 @@ export function francoHut(P, o) {
   if (door) {
     const pw = dw + 0.84, front = hz + 0.12, half = pw / 2;
     // how far in the drum's wall is behind the portal's edges (a round front curves away from it)
-    const back = (() => { let zb = hz; for (const u of [-half, half]) { const Ls = Math.abs(hx - hz), ux = hx >= hz ? Math.max(0, Math.abs(u) - Ls) : Math.abs(u); zb = Math.min(zb, (hx >= hz ? 0 : Ls) + Math.sqrt(Math.max(0, R * R - ux * ux))); } return zb - 0.12; })();
+    const back = (() => { let zb = hz; for (const u of [door.x - half, door.x + half]) { const Ls = Math.abs(hx - hz), ux = hx >= hz ? Math.max(0, Math.abs(u) - Ls) : Math.abs(u); zb = Math.min(zb, (hx >= hz ? 0 : Ls) + Math.sqrt(Math.max(0, R * R - ux * ux))); } return zb - 0.12; })();
     const t = +(front - back).toFixed(2), op = { x: 0, y: 0, w: +dw.toFixed(2), h: dh, arch: true };
     add(cached('fhut-portal' + pw.toFixed(2) + ph.toFixed(2) + t + o.wall, () => tintGeo(panelGeo(+pw.toFixed(2), +ph.toFixed(2), t, [op]), o.wall, 0.97)), wallM, M(door.x, base, back));
     // (the sill's top 1 cm over the portal's floor: level with it, the plaster of the opening's floor (the panel's hole
     //  reaches its foot) and the stone z-fought in the doorway of every hut: tests/worldfit.mjs (3))
     add(bbox(+(pw + 0.1).toFixed(2), +(base + bury + 0.01).toFixed(2), +(t + 0.08).toFixed(2), 0.03, 1.8), mats.stone, M(door.x, (base + 0.01 - bury) / 2, back + t / 2));
     add(frameGeo(op, 0.13, 0.08), mats.stone, M(door.x, base, front - 0.06));
-    add(fillGeo(op, 0.03, 0.05), mats.wood, M(door.x, base, back + 0.16));
-    add(cached('fhut-dring', () => new THREE.TorusGeometry(0.07, 0.016, 5, 10)), mats.brass, M(door.x + dw * 0.26, base + 0.95, back + 0.23));
-    portal = { x: door.x, w: pw, front, back, h: base + ph, dw, dh };
+    // (ISLES-1912, o.leafOut: on a round front the drum's wall bulges out past the leaf's place and hid it (the arch
+    //  showed plaster): the leaf's face just before the drum's widest (1.014 of the outline, at mid height), behind the
+    //  frame's face; a shut door's sign is set before it (portal.leafFront: zislands.js signOut))
+    const Lr = Math.abs(hx - hz), dz = hx >= hz ? (Math.abs(door.x) <= Lr ? hz : Math.sqrt(Math.max(0, R * R - (Math.abs(door.x) - Lr) ** 2))) : Lr + Math.sqrt(Math.max(0, R * R - door.x * door.x));
+    const leafFront = o.leafOut ? Math.max(back + 0.21, dz * 1.014 + 0.008) : back + 0.21, zl = leafFront - 0.05;
+    add(fillGeo(op, 0.03, 0.05), mats.wood, M(door.x, base, zl));
+    add(cached('fhut-dring', () => new THREE.TorusGeometry(0.07, 0.016, 5, 10)), mats.brass, M(door.x + dw * 0.26, base + 0.95, zl + 0.07));
+    portal = { x: door.x, w: pw, front, back, h: base + ph, dw, dh, leafFront };
     cols.push({ type: 'box', lx: door.x, lz: (back + front) / 2 - 0.02, hw: half, hd: (front - back) / 2 + 0.02 });
   }
   // the hut's own body for the colliders: a circle, or a stadium (a box and two circles)

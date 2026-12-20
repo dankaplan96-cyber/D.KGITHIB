@@ -8698,3 +8698,10 @@ The owner, ch 4: the way into the Temple of Bù is not the original's; check eve
 - **Switch:** `?isles1912=old` (all islands), `?isles1912otringal=old` (Otringal only); both give the parent's world (I0 compare).
 - **Open:** the high square and high town are not paved (their ground is neither level nor a straight ramp); the west quay is out of the harness's walk on both states.
 - Doc: `docs/lba-maturity/ISLES-1912.md`. Tests: `tests/isles1912i0.mjs`, `tests/isles1912i1a.mjs`. Picture: `captures/isles-1912/otringal-wide.jpg`. The compare sheet with the original stays outside the repo.
+
+## 21.12 ISLES-1912 Knartas (local, RTX 4060)
+- **Branch:** `local/isles-1912-knartas`, cut from the Otringal commit `8e6453a58`. Not pushed.
+- **Knartas:** 7 doors moved onto the original's spots (0.21–1.87 m off), every story and shut door kept with its id. Every one of the original's 10 doors now has ours within 2 m; the gatehouse's two are our open passage's mouths. So nothing is added SHUT and there is no new line. The round huts' door leaves now stand before the drum (the arch showed plaster). The harbour's jars stay grouped (WORLD-167z): on the original's spots they moved the HARBOUR sight, a giver and Quill's place. Left for the cloud.
+- **Draw calls** from the arrival: 130 before, 131 now.
+- **Switch:** `?isles1912=old` (all islands), `?isles1912knartas=old` (Knartas only).
+- Doc: `docs/lba-maturity/ISLES-1912.md` (Knartas). Test: `tests/isles1912knartas.mjs`. Picture: `captures/isles-1912/knartas-wide.jpg`. The compare sheet stays outside the repo.

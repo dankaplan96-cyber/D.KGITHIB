@@ -1,4 +1,4 @@
-# ISLES-1912: the LBA2 islands past chapter 4 as close to the original as the desert (I0 + Otringal)
+# ISLES-1912: the LBA2 islands past chapter 4 as close to the original as the desert (I0, Otringal, Knartas)
 
 20.12.2026, local agent (RTX 4060 desktop). Branch `local/isles-1912-i1a` (I0 `a7ebcd504` under it), merged with
 `origin/ccr-c1c2c4b9-dep6ed` up to `a49abce86`. The owner's answers of 19.12: positions within 1-2 m of LBA2's, every
@@ -99,6 +99,89 @@ and the WA-11 paving pieces go (164-165 before the shut doors' signs), the signs
   the original's plan (the plaza's avenues, the Grand Hall's square, the lower town's streets, the walled yard's cross);
   the high square and the high town stay unpaved, their ground neither level nor a straight ramp.
 
+## Knartas
+
+21.12.2026, branch `local/isles-1912-knartas` (cut from the Otringal commit `8e6453a58`). Switch: `?isles1912=old` or
+`?isles1912knartas=old` give Knartas as before (`tests/isles1912i0.mjs`: to the mm against the parent's dump).
+
+### Doors on the original's spots
+
+`DOORS1912` in `isles1912/knartas.js` with `face1912`, as Otringal's. Our houses on Knartas are the Francos' round huts
+(`franco.js`): their door stays in the middle of the wall the original's door is on wherever that is within 2 m of it
+(a hut's front is round, so a door off its middle would sit on the curve); only the left twin house's (scene 143) is
+0.3 m off its middle. Ids, rooms, routes and saves as before: 16 story doors and 20 shut doors, all with the same ids.
+Island-local m, the sill; the original's door; distance:
+
+| id (story room) | scene | old -> new | the original's | off |
+|---|---|---|---|---|
+| `knartas-36--20` (shut, "AT THE DIG") | 140 | (37.66, -20.13) -> (36.25, -22.65) | (35.96, -22.82) | 0.34 |
+| `knartas-33--20` (`ih_knartas_33_m20`) | 140 | (31.68, -20.13) -> (33.1, -22.65) | (33.39, -22.82) | 0.34 |
+| `knartas-33--14` (`ih_knartas_33_m14`) | 143 | (30.51, -13.61) -> (32.81, -9.93) | (34.67, -9.76) | 1.87 |
+| `knartas-35-12` (`ih_knartas_35_12`) | 173 | (38.2, 11.74) -> (31.49, 11.74) | (31.25, 11.48) | 0.35 |
+| `knartas-9-32` (`ih_knartas_9_32`) | 171 | (9.17, 28.44) -> (9.17, 35.16) | (8.91, 35.53) | 0.45 |
+| `knartas-28-29` (`ih_knartas_28_29`) | 174 | (28.43, 25.77) -> (25.07, 29.32) | (24.4, 29.11) | 0.70 |
+| `knartas-38-36` (shut) | 175 | (37.9, 32.83) -> (35.3, 36.38) | (35.13, 36.25) | 0.21 |
+| `knartas-21-19` (`ih_knartas_21_19`), not moved | 172 | (21.47, 20.62) | (21.19, 20.97) | 0.45 |
+
+- **Scene 143** is the original's upper door between the twin houses' north ends, 5.63 m up, reached by an outside stair
+  (bodies 65/66, which we draw as a bush and a jar). Our left twin's door is now on its north end, 0.3 m toward the
+  right twin, on the ground floor: 1.87 m from the original's in plan. The bush in front of it (body 55 at
+  (32.96, -8.99)) is left out, as KNARTAS-LEDGE and DOOR-SWEEP left out pieces across a door.
+- **Scene 144**, the original's gatehouse between the harbour and the village: its two doors are the two mouths of our
+  open passage (`S.gate`, 0.32 and 0.13 m off). No door is drawn there: the passage is the only way from the harbour to
+  the village, and the walk goes through it both ways.
+- **No door lacking:** with the moves, every one of the original's 10 doors has a door of ours within 2 m (or is the
+  passage), so no SHUT door is added and no new line or IHOMES entry is needed.
+- **The huts' leaves** (`franco.js` `leafOut`, Knartas's `hut.leaf1912`): on a round front the drum's wall stood before
+  the door's leaf and hid it, so the arch showed plaster. The moved doors on the twin houses' narrow round ends showed
+  this, as the round huts' doors always had. The leaf's face now stands just before the drum's widest point. A shut
+  door's sign is set 2 cm before the leaf (`signOut`, `ihomes.js` `signShutDoor`; 0 elsewhere). A door off the front's
+  middle keeps its portal and port-hole gap round itself (`door.x`; 0 on every other hut, which is unchanged).
+
+### What moved besides the doors
+
+- **Residents' places** (`R.peopleSpots`, the first 10 places 1 m before the shut doors that are clear): the one
+  before `knartas-33--14` moved with its door (28.7, -13.61) -> (32.81, -8.13). The one before `knartas-36--20`
+  (39.47, -20.13) gave way to one before `knartas-33--20` (33.1, -24.45). The story's islanders do not use these yet.
+- **Three laundry lines** in the village (dressing, `api.open`): the door ways cut before the moved doors change which
+  places are free, so the planner hangs them elsewhere. (33.21, 1.21) -> (41.71, 12.71), (21.71, -1.29) -> (21.21, 2.71),
+  (42.21, 12.71) -> (27.21, 23.21). All are reachable from the arrival.
+- **Not moved:** the shuttle's landing and his arrival, the five givers, the net racks, the signpost, the HARBOUR
+  sight, every islander's place (Quill, Nessa, Rook, Mila, Tem and the Francos), and every item but the three lines.
+
+### Kept as it is, decided
+
+- **The harbour's seven jars** stay as WORLD-167z grouped them (two rows by the quay's east end), 1.1-5.2 m from the
+  original's. I tried them on the original's spots (clamped 0.7 m in from the basin's edge). The planner then moved the
+  HARBOUR sight 5.6 m (its anchor's spot is a jar's), moved giver `knartas-c1` onto a jar's spot and Quill's and Rook's
+  places, and dropped a net rack. Left out, for the cloud to decide.
+- **The four jars at the south arm's west end** make room for the zeppelin's mooring mast (#17): story, kept.
+- **The zeppelin's base** (the study's only "ours only" piece, a 4.6 x 5 m collider at (-39.8, -40.2), 8 m from the
+  nearest giver) stays.
+- **Ground cover** stays ours (the owner, 19.12: Knartas's paved metal yard and tanks are not copied).
+
+### Paving, level
+
+Knartas's only paving is the harbour quay: the original's quay is flat at 2.59 m and so is ours. The WA-11 paving
+pieces draw nothing on Knartas, and there are no kerbs. Every 0.5 m cell more than 1 m in from the quay's edge is level
+or a straight ramp (test). The rim is listed: the quay's edge falling to the clouds, and two folds where the quay's
+edge turns a corner at (-18, -45) and (-18, -21). There the data's step from 2.59 m to the clouds runs diagonally
+across a 1.7 m cell, 0.22-0.27 m over 0.5 m. These are the same with `?isles1912knartas=old`; nothing was changed
+there.
+
+### Draw calls
+
+One frame from the arrival: 130 with `?isles1912knartas=old`; 131 now (133 on one run: the frame varies with where the
+islanders are when it is taken).
+
+### Pictures
+
+- `captures/isles-1912/knartas-wide.jpg`: the running game on the RTX 4060 (ANGLE D3D11, High, 1920x1080), from above
+  the south-east over the village toward the harbour, with the hero and the HUD hidden.
+- The top-down compare sheet (ours before | ours after | the original, 140 m, 10 m grid; red rings are the original's
+  doors, blue dots ours) is outside the repo, with the original's study:
+  `C:\Users\danka\dev\setup\lba2study\knartas\isles1912-knartas-compare.jpg`.
+
 ## The I0 compare after the merge
 
 `tests/isles1912i0.mjs` now also dumps the far-side story spots on each island (`story/depth.js` `FARS`, exported for
@@ -139,4 +222,8 @@ piece's geometry. (Also: an order-free hash `hs` lists a mesh whose same vertice
 | `world167z` | PASS 25/25 |
 | `zislands` | PASS 13/13 |
 | `module-parse` | PASS (793 files) |
+| Knartas, 21.12: `isles1912knartas` (switch, landing, doors kept and on the original's spots, the gatehouse's passage, the quay level, moved spots reachable, 15 walk legs by the keys) | PASS 9/9 |
+| Knartas: `isles1912i0` against `8e6453a58` (`I0REF`, recorded on it; `I0CHANGED=otringal,knartas`) | PASS 41/41 (old to the mm on all seven islands; Knartas listed: 101 meshes, 704 colliders, 698 before) |
+| Knartas: `island-doors` | 85 PASS, 2 FAIL: the same Kesh pair (`ih_kesh_house2`, Jorr); every Knartas door leads in and out, none left to the generic "Locked." |
+| Knartas: `vehicles2-191` 16/16 (captures restored), `chapter5` 24/24, `purposes` 23/23, `zislands` 13/13, `module-parse` (793 files) | PASS |
 | `dialogue-check` | stops at tools/he-bundle.mjs (`he/answer.js`), the same on `a49abce86` |

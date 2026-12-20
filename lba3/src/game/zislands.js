@@ -1842,16 +1842,17 @@ function buildIsland0(scene, physics, name, L, at) {
         const hopts = { w: toward[0] ? ez : ex, d: toward[0] ? ex : ez, h: o.sy, wallH, bury: o.bury, blind, ...(o.noDoor || hangs ? { door: false } : {}), ...lk0, ...hs0, ...(dW ? { doorX: toward[0] ? -toward[0] * dW : toward[1] * dW } : {}) };
         // (#17 ?knartas=new: a Franco hut on the footprint, its door where the Esmer house's would be — asked of
         //  esmerBuilding without drawing it — so every door, room, route and save is as before: franco.js)
-        let built = null;
+        let built = null, hutLeaf = null;
         if (S.hut && KNARTAS_NEW && Math.min(ex, ez) >= 2.5 && Math.max(ex, ez) / Math.min(ex, ez) <= 2.2) {
           const dry = built = EP.esmerBuilding(new EP.Place(NO_BATCH, o.x, y0, o.z, P.ry), hopts), hid = `${name}-${o.x.toFixed(0)}-${o.z.toFixed(0)}`;
           const base = Math.min(0.38, dry.top * 0.15), bury = o.bury ?? 0.6, pick4 = Math.abs(Math.round(o.x * 3 + o.z * 7));
-          const hut = francoHut(P, { w: hopts.w, d: hopts.d, h: o.sy, base, bury, door: dry.door, wall: HUT_WALLS[pick4 % HUT_WALLS.length], dome: HUT_DOMES[(pick4 >> 2) % HUT_DOMES.length], gold: S.hut.gold?.includes(hid), blind, mats: { stone: stoneM, wood: plankM, brass, vc: EP.EM.vc() } });
+          const hut = francoHut(P, { w: hopts.w, d: hopts.d, h: o.sy, base, bury, door: dry.door, wall: HUT_WALLS[pick4 % HUT_WALLS.length], dome: HUT_DOMES[(pick4 >> 2) % HUT_DOMES.length], gold: S.hut.gold?.includes(hid), blind, leafOut: !!S.hut.leaf1912, mats: { stone: stoneM, wood: plankM, brass, vc: EP.EM.vc() } });
           const [fx0, fz0] = P.pt(0, 0), W2 = hopts.w / 2 - 0.16, D2 = hopts.d / 2 - 0.16, pt = hut.portal;
           fitAdd({ region: 'isle_' + name, name: `hut (${o.x.toFixed(1)}, ${o.z.toFixed(1)})`, x: fx0 + ox, z: fz0 + oz, ry: P.ry, oy: P.y + base, w: hopts.w, d: hopts.d, base: -base - bury, plinth: 0, floor: 0, steps: base + 0.1,
             sides: { front: W2, back: W2, left: D2, right: D2 }, top: { front: hut.Hw - base, back: hut.Hw - base, left: hut.Hw - base, right: hut.Hw - base },
             openings: pt ? [{ side: 'front', kind: 'door', x0: pt.x - pt.w / 2, x1: pt.x + pt.w / 2, y0: 0, y1: pt.h - base }] : [], door: !!pt, banked: blind });
           for (const c of hut.cols) { const [cx, cz] = P.pt(c.lx, c.lz); col(c.type === 'box' ? { type: 'box', x: cx, z: cz, hw: c.hw, hd: c.hd, rot: P.ry, top, noStand: true } : { type: 'cyl', x: cx, z: cz, r: c.r, top, noStand: true }); }
+          hutLeaf = hut.portal?.leafFront ?? null;
           (R.huts ||= []).push({ id: hid, x: ox + o.x, z: oz + o.z, door: !!dry.door, gold: !!S.hut.gold?.includes(hid), ports: hut.ports });
         }
         const hutBuilt = !!built;
@@ -1860,6 +1861,8 @@ function buildIsland0(scene, physics, name, L, at) {
         // place is offered instead))
         // (ISLE-HOMES: what the building is, for its room (ihomes.js): its size, its role and sign; the door's own place)
         if (built.door) { const [dx, dz] = P.pt(built.door.x, built.door.z + 0.8), [sx, sz] = P.pt(built.door.x, built.door.z); (R.shutDoors ||= []).push({ id: `${name}-${o.x.toFixed(0)}-${o.z.toFixed(0)}`, x: ox + dx, y: y0, z: oz + dz, ry: P.ry, sill: { x: ox + sx, z: oz + sz }, w: +(toward[0] ? ez : ex).toFixed(2), d: +(toward[0] ? ex : ez).toFixed(2), h: +o.sy.toFixed(2), role: (hs0.role ?? lk0.role) || 'house', sign: (hs0.sign ?? lk0.sign) || null, domed: !!(lk0.domeM && (hs0.domed ?? lk0.domed) !== false && o.sy > 4.5) }); }
+        // (ISLES-1912: a hut's leaf brought before its round drum (franco.js leafOut): a shut door's sign 2 cm before it)
+        if (built.door && hutLeaf != null && S.hut?.leaf1912) { const e = R.shutDoors.at(-1), so = +(hutLeaf + 0.02 - (built.door.z + 0.06)).toFixed(3); if (so > 0) e.signOut = so; }
         // (KNARTAS-LEDGE: a door on a ledge over the lane below it gets a flight of steps down: S.doorStairs)
         { const k = `${name}-${o.x.toFixed(0)}-${o.z.toFixed(0)}`, ds = S.doorStairs?.[k] || stairs169(k); if (built.door && ds) doorStair(P, built.door, y0, toward, ds); }   // (BUILD-169: Mosquibee's HONEY cells)
         if (!hutBuilt) col({ type: 'box', x: o.x, z: o.z, hw: ex / 2 - 0.05, hd: ez / 2 - 0.05, top, noStand: true });
