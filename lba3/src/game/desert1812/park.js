@@ -11,6 +11,8 @@
 // well's axis, the stall on its spot facing the park, the grass beds and the trodden earth between them. Built by
 // desert1812/parkd6.js; desertold.js, desertpolish2.js and park170.js follow the numbers here. The same switch as the
 // rest of DESERT-1812: `?desert1812=old` gives the park before it exactly.
+// (DESERTFIX-2012: its switch read here as desertfix2012.js reads it, this file importing nothing)
+const DF2012 = (() => { try { return new URLSearchParams(globalThis.location?.search || '').get('desertfix2012') !== 'old'; } catch { return true; } })();
 export const PARK_D6 = (() => { try { return new URLSearchParams(globalThis.location?.search || '').get('desert1812') !== 'old'; } catch { return true; } })();
 const D6 = PARK_D6;
 
@@ -60,11 +62,16 @@ export const BAL_POSTS = [[50.10, -54.60], [56.97, -53.86], [46.69, -61.40], [54
 export const PARK_SQGATE = { x: 44.5, z: -61.45, len: 2.7 };
 // the red-leaf tree (body 83 at (49.40, −64.99)): the kit's dead red tree in leaf, 0.76 m off the spot, clear of the
 // well's rope (bu70.js puts him out of the shaft 0.5 m beyond the rope's read) [x, z, scale, turn]
-export const PARK_TREE = { x: 48.75, z: -64.6, s: 1.2, ry: 0.6 };
+// (DESERTFIX-2012, ?desertfix2012=old: (48.75, -64.6) ×1.2. Its branches 0.8-1.15 m east of the trunk stood in the gate
+//  camera's view of the temple's west flight (8 of 35 rays): 0.55 m west (1.26 m off the original's spot) and ×1.1)
+export const PARK_TREE = DF2012 ? { x: 48.2, z: -64.6, s: 1.1, ry: 0.6 } : { x: 48.75, z: -64.6, s: 1.2, ry: 0.6 };
 // the green palm on the well's axis (bodies 11/12 at (49.45, −74.4)), 0.9 m west: its trunk stood across the stair's
 // west end from the gate's camera; the two dry palms (bodies 9/10 at (56.1, −80.9),
 // (60.4, −82.9)) stand on the temple's forecourt now and are not planted
-export const PARK_PALM = { x: 48.6, z: -74.6, s: 0.95, ry: 0.2 };
+// (DESERTFIX-2012, ?desertfix2012=old: (48.6, -74.6) ×0.95 turned 0.2. Its trunk leaned east across the gate camera's
+//  line to the west flight (7 of 35 rays, a whole column of treads): on the original's axis again, 0.4 m from its spot,
+//  between the west flight's rays and the low door's, turned so it leans along the line, away from the camera; ×1.0)
+export const PARK_PALM = DF2012 ? { x: 49.85, z: -74.4, s: 1.0, ry: 1.77 } : { x: 48.6, z: -74.6, s: 0.95, ry: 0.2 };
 // the stall (bodies 82, 85–90 round (60.2, −75.2)): our lean-to, its back wall on the east side, open to the park
 export const PARK_STALL = { x: 60.0, z: -75.2 };
 // the corral's one trough left (D3 cut the second; the third was the well's stand-in): desertold.js R.troughs, where the
