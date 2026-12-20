@@ -20,6 +20,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { hearer } from './lib/heard.mjs';
 const { check, done } = checker();
 let { browser, context, page } = await launch();
 const ev = (f, a) => page.evaluate(f, a);
@@ -27,7 +28,11 @@ const iso = (s) => console.log('ISO  ' + s);
 const SHOTS = process.env.SHOTS || null;
 if (SHOTS) fs.mkdirSync(SHOTS, { recursive: true });
 const shot = async (n) => { if (!SHOTS) return; await ev(() => game.renderer.render()); await page.screenshot({ path: path.join(SHOTS, n + '.png'), timeout: 240000 }); };
-const said = () => ev(() => { if (!window._said) { window._said = []; const sv = game.say; game.say = function (n, lines, ...a) { window._said.push(...[].concat(lines)); return sv.call(this, n, lines, ...a); }; } const s = window._said.slice(); window._said.length = 0; return s; });
+// (TALKFIX-2012: every line a talk says, the box's and a minor resident's one short line over its head (P116, walkers.js
+//  Remarks, since 24.11): Remarks.talk swaps game.say for a recorder while it runs the talk, so the suite's own wrapper on
+//  game.say heard nothing from Safi, Lio and Tamu, whose lines go overhead. tests/lib/heard.mjs hears both)
+const heard = hearer(() => page);
+const said = () => heard.said();
 const has = (lines, re) => lines.some((l) => re.test(l));
 // the page's helpers: a chapter by its flags; a read or a door by input from a few metres off
 const helpers = () => ev(async () => {
