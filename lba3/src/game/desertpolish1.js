@@ -50,6 +50,7 @@ import { tm, pm, ctex, cached, bbox, cyl, lathe, frame, rod } from './kit.js';
 import { smoothstep } from '../engine/math.js';
 import { roomOcc } from './roomocc.js';
 import { PLACES164 } from './places164.js';
+import { DF2012 } from './desertfix2012.js';   // (DESERTFIX-2012: the bazaar's back wall a wall, not a floor; ?desertfix2012=old)
 import { W1812, stillWater, stillDisc, stillRect } from './oldwater.js';   // (WATER-1812: the fountain's and the trough's water; ?water1812=old)   // (PLACES-164 §9: the trough first, then the fountain; the bowls lifted out)
 import { DESFEET1712 } from './esmer202.js';
 import { STAIR1812, stair1812 } from './stair1812.js';   // (STAIR-1812b: the cemetery's steps drawn as one built stair; ?stair1812=old)   // (DESFEET-1712: the grave slabs and the path's flags hold his feet at their tops; ?desfeet1712=old)
@@ -361,7 +362,9 @@ export function buildPolish1(C) {
       else solid({ type: 'box', x: wx, z: Z.z0 + 0.12, hw: (Z.x0 - CAFE.x1) / 2 + 0.05, hd: 0.13, top: g + 2.1 });
       solids.push({ x: (x0 + x1) / 2, z: (Z.z0 + tz + 0.42) / 2, hw: (x1 - x0) / 2, hd: (tz + 0.42 - Z.z0) / 2 });   // (an old save behind the trestles loads in the square: dp1SaneSpot)
     }
-    solid({ type: 'box', x: (Z.x0 + Z.x1) / 2, z: Z.z0 + 0.12, hw: (Z.x1 - Z.x0) / 2, hd: 0.13, top: g + 2.1 });
+    // (DESERTFIX-2012, ?desertfix2012=old: a floor. The back wall's 25 cm top, 2.1 m up, was a floor under the canvases,
+    //  0.53 m under them (feet-on-surface class B, both awnings): a wall, never stood on, as the stalls' screens are)
+    solid({ type: 'box', x: (Z.x0 + Z.x1) / 2, z: Z.z0 + 0.12, hw: (Z.x1 - Z.x0) / 2, hd: 0.13, top: g + 2.1, ...(DF2012 ? { block: true } : {}) });
     occBox('bazaar wall', Z.x0, Z.x1, Z.z0, Z.z0 + 0.25, g - 0.2, g + 2.1);
     occBox('bazaar awnings', Z.x0 - 0.05, Z.x1 + 0.05, Z.z0, Z.z1 + 0.45, g + 2.0, g + 2.7, near(Z.x0 - 0.05, Z.x1 + 0.05, Z.z1 - 0.6, Z.z1 + 0.45));
     for (let i = 0; i <= n; i++) solid({ type: 'cyl', x: Z.x0 + i * sw, z: Z.z1 - 0.1, r: 0.09, top: g + 2.4, seeThrough: true, noStand: true });

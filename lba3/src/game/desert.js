@@ -59,6 +59,7 @@ import { buildPolish1, dp1Height, dp1Clear, dp1SaneSpot } from './desertpolish1.
 import { buildPolish2, dp2SaneSpot } from './desertpolish2.js';
 import { buildPark170, p170Ground } from './park170.js';   // (PARK-170: Odo's corner of Temple-Park; ?park170=old)
 import { DBRK } from './desertbreak.js';
+import { DF2012 } from './desertfix2012.js';   // (DESERTFIX-2012: the pass over the rock ridge west of the cemetery; ?desertfix2012=old)
 import { awningFade as awningFadeShared } from './awningfade.js';   // (STALL-SPREAD: AWNING-1212's fade, shared)
 const OLDSAVEIN = typeof location === 'undefined' || !/[?&]oldsavein=old\b/.test(location.search);   // (OLDSAVE-IN, row 352: below, by R.saneSpot)   // (DESERT-BREAK: the breaker's pass over the island, ?desertbreak=old)
 import { DP4, buildPolish4, dp4SaneSpot, dp4Warm, dp4Height, dp4Clear } from './desertpolish4.js';   // (DESERT-POLISH-4: the town from the quay to Kesh read as Port Ludo twelve years on; ?desertpolish4=old)
@@ -86,6 +87,8 @@ import { POST, POST_PARTS, CAMP, CAMP_Y, CAMP_KEEP, EXTRA_SPOTS, DIG, DIG_KEEP, 
 import { GLIDER, GLIDER_Y, GLIDER_KEEP } from './desert1812/glider.js';
 import { TRACKS, YACHT, YACHT_ENDS } from './desert1812/paths.js';
 import { VALLEY, SCHOOL_YARD, DORM, CRATER_CUT } from './desert1812/crater.js';
+// (DESERTFIX-2012: the crossing over the rock ridge west of the cemetery, eased as VALLEY is)
+const KESH_PASS = { x0: -38.5, x1: -28.5, z0: -20.0, z1: -13.0, k: 1.0, soft: 1.5 };
 import { buildD4, d4Clear, d4SaneSpot } from './desertd4.js';   // (DESERT-1812 D4: the crater's kit pieces; ?desert1812=old: none)
 import { CRATER1912, craterSurf, craterClear, crater1912SaneSpot } from './crater1912.js';   // (CRATER-1912: the crater as the original's; ?crater1912=old)
 import { CELL as FC, I0 as FI0, J0 as FJ0, NI as FNI, NJ as FNJ, UNIT as FU, WINDOW as FWIN, HEIGHTS as FHEIGHTS } from './desert1812/craterfine.js';   // (CRATER-1912: the original's every height over the crater)
@@ -711,6 +714,25 @@ function groundGrid() {
   // the path's own bed cut, and the hump beside it), steeper than he stands on. Points there are lowered (never raised)
   // until no neighbour is lower by more than VALLEY.k a metre, the rule easing off over VALLEY.soft m at the edges so
   // nothing outside moves; the cemetery's floor, its walls' footing, the steps and the School's sill are outside it
+  // DESERTFIX-2012 (?desertfix2012=old): the same rule over the rock ridge between the cemetery's valley and Kesh's
+  // S36, where the way west from the cemetery crosses it (desert-polish1-break's stuck points at (-31, -15.8) and (-32,
+  // -18.1): 0.5-0.7 m rock steps on the crossing he walked into). Lowered only, never more than CRATER_CUT under the
+  // original's ground, so the ridge keeps its shape and its rock
+  const ease = (V) => {
+    const ix0 = Math.max(1, Math.floor((V.x0 - x0) / step)), ix1 = Math.min(n - 2, Math.ceil((V.x1 - x0) / step)), iz0 = Math.max(1, Math.floor((V.z0 - x0) / step)), iz1 = Math.min(n - 2, Math.ceil((V.z1 - x0) / step));
+    const lim = (i, j) => { const x = x0 + i * step, z = x0 + j * step, e = Math.min(x - V.x0, V.x1 - x, z - V.z0, V.z1 - z); return e <= 0 ? Infinity : V.k * step + 6 * (1 - smoothstep(0, V.soft, e)); };
+    const h0 = CRATER_CUT < Infinity ? h.slice() : null;
+    for (let pass = 0, moved = 1; pass < 30 && moved; pass++) {
+      moved = 0;
+      for (let j = iz0; j <= iz1; j++) for (let i = ix0; i <= ix1; i++) {
+        const k = j * n + i, L = lim(i, j); if (L === Infinity) continue;
+        let m = Math.min(h[k - 1], h[k + 1], h[k - n], h[k + n]) + L;
+        if (h0) m = Math.max(m, h0[k] - CRATER_CUT);
+        if (h[k] > m + 1e-4) { h[k] = m; moved++; }
+      }
+    }
+  };
+  if (DBRK && DF2012) ease(KESH_PASS);
   if (DBRK) {
     const V = VALLEY, ix0 = Math.max(1, Math.floor((V.x0 - x0) / step)), ix1 = Math.min(n - 2, Math.ceil((V.x1 - x0) / step)), iz0 = Math.max(1, Math.floor((V.z0 - x0) / step)), iz1 = Math.min(n - 2, Math.ceil((V.z1 - x0) / step));
     const lim = (i, j) => { const x = x0 + i * step, z = x0 + j * step, e = Math.min(x - V.x0, V.x1 - x, z - V.z0, V.z1 - z); return e <= 0 ? Infinity : V.k * step + 6 * (1 - smoothstep(0, V.soft, e)); };
@@ -1581,11 +1603,16 @@ export function* buildDesertSteps(scene, physics) {
       const x = wide(), z = wide(), ry = r3() * 6, sz = r3(), c = r3();
       if (Math.hypot(x, z) < 82 || coastDist(x, z) < 5 || trackDist(x, z) < 2.5 || keepNear(x, z) < 0) continue;
       const h = H(x, z); if (h > BASE + 4) continue;
-      const it = shrubAt(i, x, h, z, ry, 0.5 + sz * 0.8, c < 0.5); if (patchy(x, z)) list.push(it); else shrubsOut++;
+      const it = shrubAt(i, x, h, z, ry, 0.5 + sz * 0.8, c < 0.5); if (patchy(x, z)) list.push(DF2012 ? { ...it, wide: h } : it); else shrubsOut++;
     }
     R.dp3Clean.shrubsKept = list.length; R.dp3Clean.shrubsOut = shrubsOut;
     // (TREES-1: drawn once every building of the island stands, below: none in a house's walls)
-    plantShrubs = () => cullInstances(group, shrubG, NS ? mat613() : pm('#ffffff', 0.95, { flatShading: true }), list.filter((t) => !inBuilding(t.x, t.z, 0.5 * t.s - 0.05) && !courtClear(t.x, t.z, 0.5 * t.s) && !placeClear(t.x, t.z, 0.5 * t.s)), { cast: true }).userData.gpuGroup = 'trees';   // (benchgpu.js; HEADING-LOAD-2: culled per instance in each pass, kit.js)
+    // (DESERTFIX-2012, ?desertfix2012=old: the shrubs on the original's land beyond the old island's (the wide draws) were
+    //  drawn with no collider, so he walked through a 0.4 m clump (feet-on-surface class B at (100.0, -22.3)): each one
+    //  planted gets the collider the island's other shrubs have (FEET-66B), once it is known to stand)
+    plantShrubs = () => { const keep = list.filter((t) => !inBuilding(t.x, t.z, 0.5 * t.s - 0.05) && !courtClear(t.x, t.z, 0.5 * t.s) && !placeClear(t.x, t.z, 0.5 * t.s));
+      cullInstances(group, shrubG, NS ? mat613() : pm('#ffffff', 0.95, { flatShading: true }), keep, { cast: true }).userData.gpuGroup = 'trees';
+      for (const t of keep) if (t.wide != null) col({ type: 'cyl', x: t.x, z: t.z, r: 0.45 * t.s, top: NS ? t.wide + 0.5 * t.s : t.y + 0.275 * t.s, seeThrough: true, block: true }); };   // (benchgpu.js; HEADING-LOAD-2: culled per instance in each pass, kit.js)
     const cactM = pm('#5a8a4a', 0.75);
     const CB = new Batch(group);
     // (PROPS-613: ORDER-130's saguaro, by its arms (none, one, two: the arm to the side the old one had), stretched to

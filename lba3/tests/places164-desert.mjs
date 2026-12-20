@@ -23,7 +23,9 @@ const run = async (q) => {
     const look = () => ({ ph: T.ph, troughFull: null });
     const out = { dry: { bowls: null } };
     let bowls = null; G.rooms.desert.group.traverse((o) => { if (o.isGroup && o.children.length === 4 && o.children.every((c) => c.geometry?.type === 'SphereGeometry')) bowls = o; });
-    const tw = () => { let m = null; G.rooms.desert.group.traverse((o) => { if (o.isMesh && o.material === fw().material && o !== fw() && o.geometry?.parameters?.width < 0.5 && o.geometry.parameters.height > 0.5) m = o; }); return m; };
+    // (DESERTFIX-2012: by its name; WATER-1812 made it a still-water ring with no PlaneGeometry parameters, so the old
+    //  shape lookup found nothing and TW.visible threw)
+    const tw = () => G.rooms.desert.group.getObjectByName('dp1 trough water');
     const TW = tw();
     out.dry = { bowls: bowls?.visible, trough: TW?.visible, water: fw().visible };
     f.c4_pump = true; const seq = [];
