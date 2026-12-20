@@ -1,6 +1,6 @@
 # DESERTFIX-2012: Desert Island faults the older tests found
 
-Status, 20.12: **in the game, on by default** (branch `local/desertfix-2012`, on v246 with the desert work merged). `?desertfix2012=old` gives the build before it exactly. Every failure below also failed on the base, so all of them predate D1–D6 and CRATER-1912.
+Status, 20.12: **in the game, on by default** (started on `local/desertfix-2012`, finished on `cloud/desertfix-2012`, on v246 with the desert work and BREAKWATER-2012 merged). `?desertfix2012=old` gives the build before it exactly. Every failure below also failed on the base, so all of them predate D1–D6 and CRATER-1912.
 
 Evidence: **Automated runtime** (SwiftShader, headless; `tests/desertfix2012.mjs` and the suites below). Not played by hand.
 
@@ -22,6 +22,9 @@ Positions are desert-local metres. "Real" means a fault in the game, fixed in th
 | 4 | `feet-on-surface`: two bazaar awnings (class B) | **Real** | The bazaar's back wall collider (25 cm wide, top 3.95 m) was a standable floor 0.535 m under both canvases. | `desertpolish1.js`: the back wall is `block` (a wall, never stood on). |
 | 4 | `feet-on-surface`: "rock" at (99.995, −22.34) (class B) | **Real** | It is a shrub, not a rock. The island's outer shrubs (`desert.js`, the 520 "wide" draws on the original's land beyond the old island) were drawn with no collider. FEET-66B gave every inner shrub one; these were missed, so he walked through a 0.4 m clump. | Every outer shrub that is planted (after the building, court and place filters) gets the inner shrubs' collider. This applies island-wide. Each planted shrub has one collider, so no invisible obstacle is added. The breakwater was not touched. |
 | 5 | Temple of Bù, the outdoor west flight hidden from the gate camera | **Real** | From the gate's play camera, 17 of 35 rays to the west flight's treads were blocked. Eight hit the red-leaf tree's branches 0.8–1.15 m east of its trunk at y ≈ 4. Seven hit the palm's trunk, which leaned east across one whole column of treads. Two more hit a balustrade post. | `desert1812/park.js`: the tree moves 0.55 m west to (48.2, −64.6), ×1.1 (was ×1.2). That is 1.26 m from the original's spot (49.40, −64.99). The palm goes back onto the original's axis at (49.85, −74.4), 0.40 m from the original's spot (49.45, −74.40) (it was 0.87 m off). It is turned so it leans along the camera's line, between the west flight's rays and the low door's. West flight 32/35 (the rest are the balustrade post and one at the flight). Door 9/9, east flight 35/35, as before. Both trees are kept. |
+| 6 | `desert-break` A: the wise man "no-dialog:stuck"; B: he did not move on the School valley's bank | **Stale** (test boot) | The suite entered the island at (−104, 4), the old pier's end. Since D5 that is sea (`harbour.js` `OLD_PIER`). Below the sea he goes back to his last safe spot (`actors.js` `respawnFromFall`), which was the same point, and loses a life each time. So A's walk to the wise man ended in a game over, and in B the held keys moved nobody (the stuck watch counts only in play). | The suite enters where the game sets him down, `R.spawn` (D5's landing on the quay). A and B pass. An old save at the old pier already goes to the landing (`desertd5.js` `d5SaneSpot`). SUITE-2012 found the same for `desert-polish1` route 1. |
+| 6 | `desert-break` E3: "db is not defined" | **Stale** (knock-on of 6) | The suite's helpers (`window.db`) were gone, most likely because the page left A's game over. Not reproduced on its own. | Nothing beyond 6. E3 passes: 44 solids, 73 save spots kept, 0 bad. |
+| 6 | `desert-break` D: the crew's bunkhouse (`ih_s28`) not entered | **Stale** | D4 moved the bunkhouse out of the crater to the research post (`crater.js` `BUNKHOUSE`). D still started at the old door in the crater, 85 m away, and the walk ended at the post's guards, east of the tower. It fails the same with `?desertfix2012=old`. | D starts at the door's own out-point (`R.shutDoors` 's28', (84.8, −13.9)). In, out and back in pass, with and without the switch. |
 
 ## Switch
 
@@ -32,9 +35,20 @@ Not touched: doors, the ferry stop, the lighthouses, the crater pieces and the b
 ## Tests
 
 - `tests/desertfix2012.mjs` (new): A the ridge by held keys and the planner's way over it; B the bazaar's wall; C the outer shrub; D the gate camera's rays and the tree's and palm's distance to LBA2's spots; E the test-side facts (the trough's name, S36 with its door once the kits are fetched); OLD the switch. On the old side every fault reproduces: stuck at (−31, −15.8) and (−32, −18.2), the wall a floor at 3.95, the shrub walked through, the west flight 17/35.
-- Updated: `places164-desert.mjs`, `desert-break.mjs` (D2 layout, kits first), `desert-polish1-break.mjs` (B1, C3, the stuck watch's people).
+- Updated: `places164-desert.mjs`, `desert-break.mjs` (D2 layout, kits first, entered at the game's landing, the bunkhouse at its moved door), `desert-polish1-break.mjs` (B1, C3, the stuck watch's people).
 
-Verdicts at the commit are in the commit message and FEEDBACK-REGISTRY row 390.
+Verdicts, 20.12, on `cloud/desertfix-2012` (automated runtime only, SwiftShader; also in FEEDBACK-REGISTRY row 390):
+
+- `desert-break`: PASS, 12/12 (A to H; A, B and E3 failed before the landing fix, D on the bunkhouse).
+- `desertfix2012`: PASS, 6/6.
+- `desert-polish1-break`: PASS, 16/16.
+- `places164-desert`: PASS, 4/4.
+- `chapter4`: PASS, 61/61.
+- `desert1812d5`: PASS, 16/16.
+- `harbourflat2012`: PASS, 6/6.
+- `feedback-guard` (`CHAPTERS=4,5`): PASS, 24 PASS and 0 FAIL (TROUGH N/A in both).
+- `module-parse`, `dialogue-check`: PASS.
+- `rooms161e` "tavern: walked around" is a Citadel failure, not this task's. It was not run here.
 
 ## Pictures
 
@@ -51,4 +65,5 @@ The café's back corner is not pictured. The stuck point was not there (see #3).
 
 - The planner's first plan does not see people, so any walk by the bot can meet Lumi in the lane. This was not changed; a player walks round her.
 - A synchronous island build without the desert kit leaves S36 out. No play path was found that builds the desert that way.
+- Other suites still enter the island at the old pier's end (−104, 4), in the sea: `desertfix2012`, `desert-polish1-break`, `desert-polish2`, `desert-polish3`, `desert-polish4`, the three scans and `world167t`. They were not changed here. `desertfix2012` and `desert-polish1-break` pass because they place him before he walks. Use `R.spawn` if one of them starts walking from there.
 - The stuck reported at (−48.6, 0.5) in part D of the base run (0.75 m from the boy's pebble stone) did not reproduce from four starts. It was probably the boy at his game.
