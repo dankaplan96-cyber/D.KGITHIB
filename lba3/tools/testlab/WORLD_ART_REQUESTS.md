@@ -8608,3 +8608,13 @@ Audit only, no game changes (branch `local/desert-1812-audit`). Owner's rule for
   - The wire coil and the west warning sign are left to D7 (yacht and track lanes).
   - The School board's slate, `dl_school`, now reads "DORMITORY BY THE YACHT STOP" (English and Hebrew). Its voice line still says "by the pool": the cloud should re-dub it.
 - Doc: `docs/lba-maturity/DESERT-1812-D4.md`. Test: `tests/desert1812d4.mjs`. Pictures: `captures/desert-1812/d4/` (before and after, GPU High 1920x1080). The comparison sheet with the original stays outside the repo.
+
+## CRATER-1912 (20.12): the cemetery crater as the original's
+
+- **Ground:** over the crater, the original's own heights at their full 0.86 m grid (`desert1812/craterfine.js`, from `tools/lba2-islands.py --desert-fine`). Our cuts over it are off: the cemetery floor, the steps' cut, the path bed and the dune cut. Floor error 0.0 m; ring error 0.5 m at the 90th percentile. The south-west rim keeps its track and yacht-lane smoothing (up to 1.9 m low).
+- **Paint:** rock on the whole ring. Sand on the floor, the outer dunes, the east plateau and its gully. Cobbles on the flight, the forecourt and the mask lane. Dark earth on the ledge path along the west wall. Nothing is scattered inside the ring.
+- **Cemetery:** an open floor with the original's four pale stones at its spots and sizes. The walls, rows, hats, stair and flagged path are not built. The graves' read (`dl_graves`) moves to the first stone. No line or character changed.
+- **Ways, walked by keys:** dunes, flight, south gate, floor, inner gate, lane, the mask's door into `schoolfoyer`. The ledge path to the statues' ledge. The east gully onto the floor. The School group's 11 stops are free.
+- **Switch:** everything is behind `?crater1912=old`. `tests/desert-polish1-break.mjs` runs with it (it tests DP1's old cemetery).
+- **Open:** the island-wide palette (dark rock, orange sand against the original's pale grey and cream) and the gate models (ours brown, the original's grey with iron). The walls are 1 m mesh slopes, not sheer faces.
+- Doc: `docs/lba-maturity/CRATER-1912.md`. Test: `tests/crater1912.mjs`. Pictures: `captures/crater-1912/`. The compare sheets with the original stay outside the repo.

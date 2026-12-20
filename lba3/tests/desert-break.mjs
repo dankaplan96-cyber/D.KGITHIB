@@ -174,7 +174,7 @@ const e3 = await ev(() => { const G = game, O = 3400, R = db.R(), P_ = G.physics
   return { solids: sol.length, kept, bad }; });
 check('E3 a save beside a new solid that the island now keeps where it was saved: on the floor there, and he walks off it', e3.solids > 10 && e3.bad.length === 0, e3);
 const e2 = [];
-for (const [x, z, a] of [[-4.0, -8.0, Math.PI], [-80.7, -2.6, Math.PI]]) {
+for (const [x, z, a] of [C19 ? [-1.0, -7.0, Math.PI] : [-4.0, -8.0, Math.PI], [-80.7, -2.6, Math.PI]]) {   // (CRATER-1912: no eased bank: the original's lane below the inner gate)
   await ev(([x, z, a]) => db.place(x, z, a), [x, z, a]);
   await quitAndKeep(page, context, path.join(TMP, 'k.json')); await open(page, '?nocine'); await menu(page, 'continue'); await ev(HELP);
   e2.push(await ev(([x, z]) => { const G = game; P.settle(); for (let i = 0; i < 20; i++) G.step(0.1); P.settle(); const at = db.at();
