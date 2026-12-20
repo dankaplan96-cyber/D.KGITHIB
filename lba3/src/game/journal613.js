@@ -72,7 +72,7 @@ export const LINE = {
   // mill lie in the world, the rest are favours on both planets)
   dx_j_crystals: ['citadel', 'zeelich'],
   dx_j_jaspa: 'knartas', dx_j_jaspa_rule: 'knartas', dx_j_way: 'hamalayi', dx_j_pack: 'hamalayi', dx_j_pack_give: 'hamalayi',
-  dx_j_gaze: 'desert', dx_j_gaze_fig: 'desert', dx_j_gaze_shovel: 'desert', dx_j_src: 'under',
+  dx_j_gaze: 'desert', dx_j_gaze_fig: 'desert', dx_j_gaze_fig_lh: 'desert', dx_j_gaze_shovel: 'desert', dx_j_src: 'under',
   dx_j_heat: 'zeelich', dx_j_heat_clue: 'zeelich', dx_j_heat_spanner: 'zeelich', dx_j_store: 'zeelich', dx_j_ledger: 'zeelich',
   dx_j_kite: ['hamalayi', 'desert'], dx_j_goat: 'hamalayi', dx_j_arch: 'hamalayi',
   dx_j_far_yard: 'otringal', dx_j_far_quay: 'otringal', dx_j_far_yard_plank: 'otringal', dx_j_far_quay_plank: 'otringal', dx_j_far_honey: 'mosquibee',

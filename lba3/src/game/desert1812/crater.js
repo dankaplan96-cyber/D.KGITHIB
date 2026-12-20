@@ -96,15 +96,16 @@ export const SCHOOL_ROUND = D4 ? {
   sc_master: [['m_watch', 0.5, -3.4, -1.7, -3.4, 'stand', [16, 24], { gest: ['nod'] }],
     ['m_water', 0.1, -2.3, 1.7, -1.0, 'stand', [6, 9], { gest: ['sigh'] }],
     ['m_look', -0.3, -0.8, 0.0, 2.2, 'stand', [8, 12], { gest: ['nod'] }]],   // (a look up at the chin door)
-  // (two pupils' spells south of the tubs; water drawn from the west tub, poured at the east one)
-  sc_pupa: [['a_spell', -2.1, -3.6, -0.7, -3.6, 'stand', [18, 26], { pair: 'spell', mate: 'sc_pupb' }],
+  // (two pupils' spells south of the tubs, east of the flagged path to the door, face to face along it (residents.mjs:
+  //  a_spell stood on its slab at (2.25, -5.43)); water drawn from the west tub, poured at the east one)
+  sc_pupa: [['a_spell', -0.6, -4.8, -0.7, -3.6, 'stand', [18, 26], { pair: 'spell', mate: 'sc_pupb' }],
     ['a_draw', -2.32, -2.5, -2.32, -1.0, 'dip', [5, 7], { carry: 'can' }],
     ['a_water', 1.2, -2.2, 1.7, -0.9, 'tend', [8, 12], { carry: null }]],
-  sc_pupb: [['b_spell', -0.7, -3.6, -2.1, -3.6, 'stand', [18, 26], { pair: 'spell', mate: 'sc_pupa' }],
-    ['b_tend', -3.75, -0.4, -2.32, -0.4, 'tend', [9, 13]],   // (at the west tub's far side: the lane stays open)
+  sc_pupb: [['b_spell', -0.7, -3.6, -0.6, -4.8, 'stand', [18, 26], { pair: 'spell', mate: 'sc_pupa' }],
+    ['b_tend', -2.9, -2.4, -2.32, -0.9, 'tend', [9, 13]],   // (at the west tub's south end (the tub 1.9 × 3.3 m, its long side along z), 1.9 m from the board's read: at its far (west) side it was 0.75 m, residents.mjs)
     ['b_look', -1.5, -3.0, 0.0, 2.2, 'stand', [5, 8], { gest: ['shrug'] }]],
-  sc_pupc: [['c_dip', 0.25, 0.0, 1.7, 0.0, 'tend', [4, 6]],
-    ['c_pillar', -3.9, -1.3, -8.35, -0.63, 'stand', [5, 8], { gest: ['shrug'] }]],   // (a look up at the horned statue on the ledge)
+  sc_pupc: [['c_dip', 0.3, -0.7, 1.7, -0.9, 'tend', [4, 6]],   // (at the east tub's lane side, 0.45 m off it, 2.1 m from the door (residents.mjs: 1.4 m))
+    ['c_pillar', -2.85, -4.0, -8.35, -0.63, 'stand', [5, 8], { gest: ['shrug'] }]],   // (a look up at the horned statue on the ledge, from the flagged path's side: by the board's read it was 0.4 m from it)
 } : null;
 export const SCHOOL_SHORE = D4 ? { x0: -0.3, x1: 5.7, z0: -5.8, z1: -1.1, min: 0.05 } : null;
 // the dormitory's door: the hall's north face on its axis (Oni's round; the door 'hall' 1.2 m out of it, desertold.js)

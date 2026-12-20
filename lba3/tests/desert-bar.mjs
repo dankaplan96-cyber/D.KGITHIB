@@ -65,7 +65,8 @@ await said();
 
 // ---------------------------------------------------------------- chapter 4, the pump seized
 const reads = {};
-for (const [id, re] of [['kesh', /KESH/], ['post', /AUTHORISED STAFF ONLY/], ['survey', /warm ground/], ['school', /KNOCK LOUDLY/], ['board', /ASK HESK/], ['dl_oasis', /ring of mud/]]) {
+for (const [id, re] of [['portludo', /KESH/],   // (DESERT-73, the default since 29.11: the pier's sign reads PORT LUDO, KESH under it: its read is 'portludo')
+  ['post', /AUTHORISED STAFF ONLY/], ['survey', /warm ground/], ['school', /KNOCK LOUDLY/], ['board', /ASK HESK/], ['dl_oasis', /ring of mud/]]) {
   const r = await ev((id) => readIt(id), id); const s = await said();
   reads[id] = { ...r, ok: r.r === 'used' && has(s, re), line: s[0] };
 }
@@ -75,7 +76,9 @@ const dela = await ev(() => { const w = walkIn('ih_kesh_house0'); const n = P.np
 const delaL = await said();
 const delaO = await ev(() => walkOut());
 check('Brosk\'s house (INPUT: in by its door, talk, out): Dela at her jars, a line of the seized pump\'s state; out on the island', dela.room === 'ih_kesh_house0' && dela.present && dela.t === 'talked' && has(delaL, /pay in water/) && delaO.to === 'desert' && delaO.ground, { dela, delaL, delaO });
-const s28 = await ev(() => { const G = game, B = G.rooms.desert.s28board; before(B.x, B.z, -1, 0, 2.5); const u = P.use(B.x, B.z, { kind: 'pp_door', near: 0.8 }); P.settle(); return { u: u.r, room: G.room?.id, survey: !!G.flags.pp_survey }; });
+// (DESERT-1812 D3/D4: the tower stands in the research post's north-east corner; 2.5 m west of its board is the bunk
+//  cabin's doorway, 0.6 m from its door: he comes to the board from the yard's side instead)
+const s28 = await ev(() => { const G = game, B = G.rooms.desert.s28board; before(B.x, B.z, -1, 1, 2.0); const u = P.use(B.x, B.z, { kind: 'pp_door', near: 0.8 }); P.settle(); return { u: u.r, room: G.room?.id, survey: !!G.flags.pp_survey }; });
 const s28L = await said();
 const s28in = await ev(() => { const w = walkIn('ih_s28'); const t = talkTo('ih_brann'); return { ...w, t }; });
 const s28inL = await said();

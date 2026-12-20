@@ -47,7 +47,7 @@ import { BUSY1812, B18 } from './busy1812.js';   // (BUSY-1812: the grey tower's
 import { W1812, kitWater, stillWater } from './oldwater.js';   // (WATER-1812: the kit trough's water; ?water1812=old)
 // (DESERT-1812 D0: the places are their districts' files now, desert1812/*.js; the names here as before)
 import { SCHOOL_SITE, SCHOOL_DOOR, SCHOOL_DOORWAY, HALL, HALL_OLD, hallAt, BUNKHOUSE, COURT, COURT_YARD, D4, WALL_GROUND, SCHOOL_SIGN } from './desert1812/crater.js';
-import { MASK_SITE, POOL, RILL, FORECOURT, PLAZA, HARBOUR_FIGURES } from './desert1812/harbour.js';
+import { MASK_SITE, POOL, RILL, FORECOURT, PLAZA, HARBOUR_FIGURES, D5, GREEN_LH, RED_LH } from './desert1812/harbour.js';
 import { CORRAL, CAMP_GEAR, D3 } from './desert1812/extras.js';
 import { OASIS_D1 } from './desert1812/oasis.js';   // (DESERT-1812 D1: the grove where the oasis is again)
 import { DESERT1812K_KIT } from './desert1812plan.js';
@@ -568,7 +568,10 @@ export function buildOldPlaces(C) {
   for (const [x, z] of [[-55.45, -73.9], [-58.1, -74.1]]) {   // (PLACE-3: the first 0.25 m east: it stood 9 cm in the planter's box)
     const g = H(x, z); B.add(lathe([[0.01, 0], [0.26, 0.05], [0.34, 0.4], [0.2, 0.75], [0.17, 0.86], [0.2, 0.92]], 12, 0), pm('#c86a3a', 0.85), x, g, z); col({ type: 'cyl', x, z, r: 0.35, top: g + 0.9, noStand: true, seeThrough: true }); }
   // the two standing figures on the knolls west of the village (bodies 0 and 33), looking out over the beach
-  { const [a, b] = HARBOUR_FIGURES; domeFigure(a[0], a[1], a[2], 5.18, M.red); domeFigure(b[0], b[1], b[2], 5.18, M.green); }   // (desert1812/harbour.js)
+  // (DESERT-1812 D5: they are the original's two lighthouses, the kit's, on the breakwater's tip and the quay's
+  //  (desertd5.js); the story's two "stone people" (story/depth.js DES-1) are those towers: their eyes on the shafts)
+  if (D5) for (const L of [GREEN_LH, RED_LH]) R.figures.push({ ...W(L.x, L.z), base: L.y, ry: L.ry, band: 2.6 });
+  else { const [a, b] = HARBOUR_FIGURES; domeFigure(a[0], a[1], a[2], 5.18, M.red); domeFigure(b[0], b[1], b[2], 5.18, M.green); }   // (desert1812/harbour.js)
 
   // ================================================================ north of the post: the twin pillars and the old corral
   {

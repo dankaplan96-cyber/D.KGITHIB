@@ -35,6 +35,7 @@ Object.assign(STR.en, {
   mp_kesh: 'Kesh',
   mp_oasis: 'Oasis',
   mp_pier: 'Pier',
+  mp_quay: 'Ferry quay',   // (DESERT-1812 D5: Desert Island's ferry stop, at the harbour's inner quay)
   mp_camp: "Ilka's camp",
   mp_post: 'Research post',
   mp_dig: 'The dig',

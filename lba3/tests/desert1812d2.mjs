@@ -15,6 +15,7 @@
 // SERVE=1 answers this checkout.
 import fs from 'node:fs';
 import { launch, open, menu, done, checker } from './lib/boot.mjs';
+import { D5 } from '../src/game/desert1812/harbour.js';   // (DESERT-1812 D5: the pier, its head's lantern post and the landing at its end are gone; the landing is the inner quay's)
 const { check } = checker({ info: 'always' });
 const ONLY = process.env.ONLY ? new Set(process.env.ONLY.split(',')) : null, on = (k) => !ONLY || ONLY.has(String(k));   // (ONLY=4: that part alone)
 let { browser, page } = await launch();
@@ -76,7 +77,8 @@ if (on(5)) {
     return { phase: D.dp4.phase, hatch, H0, solid, shut, open, fountain: L(D.dp1Fountain), cafe: npc('pl_cafe'), trader: npc('pl_trader'), wash: npc('pl_wash'), line: L(D.dp4.line),
       letterbox: box ? [+box.x.toFixed(2), +box.z.toFixed(2)] : null, baldinoDoor: L(D.baldino.door), C: K.CAFE, Z: K.BAZAAR, arch: K.ARCH.x, kerb: K.KERB.x, s35: K.HOUSES[4] }; });
   const inR = (p, q, pad = 0) => p && p[0] > q.x0 - pad && p[0] < q.x1 + pad && p[1] > q.z0 - pad && p[1] < q.z1 + pad;
-  check(`5 the hatch beside the fountain (${r.hatch}, ${dist(r.hatch, r.fountain)} m from it; HATCH ${r.H0}), as the pump's phase has it (${r.phase}: ${r.open ? 'open' : 'shut'}, solid ${r.solid})`, dist(r.hatch, r.H0) < 0.8 && dist(r.hatch, r.fountain) < 3 && (r.phase === 'dry' ? r.open && r.solid : r.shut && !r.solid), r);
+  // (desert-1812-all: the hatch 1.3 m clear of the fountain's rim (r 1.3), 3.6 m from its middle: feedback-guard ch05's wedge between them)
+  check(`5 the hatch beside the fountain (${r.hatch}, ${dist(r.hatch, r.fountain)} m from it; HATCH ${r.H0}), as the pump's phase has it (${r.phase}: ${r.open ? 'open' : 'shut'}, solid ${r.solid})`, dist(r.hatch, r.H0) < 0.8 && dist(r.hatch, r.fountain) < 4 && (r.phase === 'dry' ? r.open && r.solid : r.shut && !r.solid), r);
   check(`5 the café's owner behind her counter (${r.cafe}) and the trader behind his trestles (${r.trader})`, inR(r.cafe, r.C, 0.2) && inR(r.trader, r.Z, 0.4), { cafe: r.cafe, trader: r.trader, C: r.C, Z: r.Z });
   check(`5 Baldino's letter box by his door (${r.letterbox}, door ${r.baldinoDoor}); the kerb under the arch (x ${r.kerb}, the arch ${r.arch})`, !!r.letterbox && dist(r.letterbox, r.baldinoDoor) < 3.5 && r.kerb === r.arch, r);
   const s = r.s35, inS35 = (p) => p && Math.abs(p[0] - s.x) < s.w / 2 + 0.3 && Math.abs(p[1] - s.z) < s.d / 2 + 0.3;
@@ -97,8 +99,8 @@ if (on(6)) {
     const n = (k) => K.pieces.filter((p) => p.name === k).length;
     const pieces = Object.fromEntries(['streetLampDouble', 'lanternPost', 'doorLantern', 'latticePanel', 'latticePillar', 'dryingRack', 'wireRun', 'warnSign'].map((k) => [k, n(k)]));
     return { pieces, lamps, far: lamps.filter((l) => l.d > 0.6), bulbs: lit.length, marked: lit.filter(Boolean).length }; });
-  check(`6 the pieces on their spots: ${JSON.stringify(r.pieces)}`, !r.none && r.pieces.streetLampDouble === 2 && r.pieces.lanternPost === 9 && r.pieces.doorLantern === 3 && r.pieces.latticePanel === 12 && r.pieces.latticePillar === 1 && r.pieces.dryingRack === 2 && r.pieces.wireRun === 3 && r.pieces.warnSign === 2, r.pieces);
-  check(`6 each of the ${r.lamps?.length} lamps has its glass (lamp315) at its lamp spot, and lightlamps takes that glass as a bulb (${r.marked}/${r.bulbs} glass materials marked)`, r.lamps?.length === 16 && !r.far.length && r.bulbs > 0 && r.marked === r.bulbs, { far: r.far, bulbs: r.bulbs, marked: r.marked });
+  check(`6 the pieces on their spots: ${JSON.stringify(r.pieces)}`, !r.none && r.pieces.streetLampDouble === 2 && r.pieces.lanternPost === (D5 ? 8 : 9) && r.pieces.doorLantern === 3 && r.pieces.latticePanel === 12 && r.pieces.latticePillar === 1 && r.pieces.dryingRack === 2 && r.pieces.wireRun === 3 && r.pieces.warnSign === 2, r.pieces);
+  check(`6 each of the ${r.lamps?.length} lamps has its glass (lamp315) at its lamp spot, and lightlamps takes that glass as a bulb (${r.marked}/${r.bulbs} glass materials marked)`, r.lamps?.length === (D5 ? 15 : 16) && !r.far.length && r.bulbs > 0 && r.marked === r.bulbs, { far: r.far, bulbs: r.bulbs, marked: r.marked });
 }
 // ---------------------------------------------------------------- 2 by the keys
 if (on(2)) {
@@ -106,7 +108,9 @@ const LEGS = [
   ['the oasis\'s bank up to the plaza', null, [[-50, 34], [-48, 26], [-44, 17], [-41.5, 12], [-41, 8], [-40.6, 2], [-40.8, -4], [-45, -9], [-51, -12], [-51.5, -18], [-52, -22.5], [-49.6, -24.4]]],
   ['the plaza to Port Ludo\'s bowls', [-49.6, -24.4], [[-54, -30], [-57, -33.5], [-61.5, -38.8]]],
   ['Port Ludo\'s bowls to the School\'s path', [-61.5, -38.8], [[-52, -41], [-45, -44], [-45.5, -48], [-49, -57]]],
-  ['the School\'s path back across the plaza and down to the harbour', [-49, -57], [[-45, -46], [-46, -32], [-55, -24], [-61.5, -22.2], [-63.8, -16.5], [-67.5, -10], [-68.5, -1], [-78, 1.5], [-88, 3.5], [-100, 4]]],
+  ['the School\'s path back across the plaza and down to the harbour', [-49, -57], D5
+    ? [[-45, -46], [-45, -55], [-52, -70], [-60, -69.3], [-66, -68.7], [-75, -68.8], [-80.2, -68.6], [-81.2, -62.5], [-82.4, -57.5], [-82.4, -53]]   // (D5: the harbour's plaza, the north quay, down the arm to the landing)
+    : [[-45, -46], [-46, -32], [-55, -24], [-61.5, -22.2], [-63.8, -16.5], [-67.5, -10], [-68.5, -1], [-78, 1.5], [-88, 3.5], [-100, 4]]],
 ];
 for (const [name, from, pts] of LEGS) {
   r = await ev(({ from, pts }) => { const D = game.rooms.desert;
@@ -115,7 +119,7 @@ for (const [name, from, pts] of LEGS) {
   check(`2 ${name} by the keys, clear (from ${r.from.x}, ${r.from.z} to ${r.walk.at?.x}, ${r.walk.at?.z})`, r.walk.r === 'arrived' && r.clear < 0.03, r);
 }
 r = await ev(() => { const D = game.rooms.desert, d = D.dock; return { dock: TT.loc(d), here: TT.here() }; });
-check(`2 on the pier: ${dist([r.here.x, r.here.z], r.dock)} m from the ferry's landing (${r.dock})`, dist([r.here.x, r.here.z], r.dock) < 10, r);
+check(`2 on the ${D5 ? 'quay' : 'pier'}: ${dist([r.here.x, r.here.z], r.dock)} m from the ferry's landing (${r.dock})`, dist([r.here.x, r.here.z], r.dock) < 10, r);
 }
 await browser.close();
 
