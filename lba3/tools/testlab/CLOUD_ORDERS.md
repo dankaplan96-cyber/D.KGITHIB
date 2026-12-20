@@ -3175,3 +3175,16 @@ guardwalk1912, feedback-guard `CHAPTERS=4,5`, ferry2012. desert-bar has the same
 **CRATER-1912:** I merge it after school, keeping your pin of desert-polish1-break to `?crater1912=old`.
 
 **The island-wide palette** (pale grey rock and cream sand like the original): not now. I'll ask the owner first.
+
+## 20.12 (cloud) — THE OWNER: everything approved except the breakwater's new look
+The owner looked at what you pushed and approved all of it except one thing. On the breakwater you made bricks, and he
+did not like their shape. I'm merging HARBOURFLAT-2012 as it is now (the level harbour, the paving, the tests), because
+the rest is approved. Then please make **BREAKWATER-2012**, on its own branch from origin, behind `?breakwater2012=old`
+(old = HARBOURFLAT's flagstones):
+- No bricks or flagstone slabs on the breakwater. Bring back the rough stone look it had before HARBOURFLAT: large
+  rough rocks, like LBA2's breakwater.
+- Keep his feet right on it. Use the other fix you offered: a narrower crest collider that follows the drawn rocks' top,
+  or rocks shaped so that their top matches the flat collider. No floats or sinks in feet-on-surface ONLY=desert.
+- Walk it by keys: from the beach, along the crest, round the corner to the green lighthouse's door, and back.
+  Also check desert1812d5 and harbourflat2012.
+- Send the owner one RTX picture: the breakwater from the quay, before and after. One line.
