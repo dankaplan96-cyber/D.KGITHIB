@@ -31,7 +31,7 @@
 import * as THREE from 'three';
 import { RoomBuilder, glowSprite } from './interiors.js';
 import { MAT, rbox, plane, cyl, sphere, torus, lathe, canvasTex, cargoCrate, barrel, chest } from './props.js';
-import { planGrid, reach, CELL, LAYER, T161_AT, T161_GRID } from './temple161plan.js';
+import { planGrid, reach, CELL, LAYER, T161_AT, T161_GRID, TDOORS, T161_SPOT } from './temple161plan.js';
 import { friezeTex, reliefTex } from './temple.js';
 import { paintRoomBoard, lathe2 } from './bu70.js';
 import './text/temple161.js';
@@ -1030,17 +1030,29 @@ function buildUpper(scene, physics) {
   const T = gridRoom(B, 'buhall', { lights: 8 }), { X, Z, Y, W } = T;
   T.railM = T.rust;   // (twelve years later: the tour ride's rails rusted)
   // ---- the doors
-  // the ridge's way in (BU-70's front by the dig), in the west wall: R.spawn, as before
+  // (TEMPLE-DOORS-1912: LBA2's S10 has one door to the park, in the west wall at its south end (cells 0–1, 56–59): he
+  //  comes in at (1, 56) facing east, and the well's pit drops him beside it at (5, 54). The ridge door by the dig
+  //  (BU-70's, ours) takes the north-east door the park's left. ?templedoors=old: the ridge west, the park north-east.
+  //  In every room of the temple, an arrival spot is set 0.7 m back from LBA2's, against its facing: he takes a step in)
   T.portal(0.05, 57.5, Math.PI / 2, 2.4, 3.0);
-  T.exit(0.35, 57.5, 0.8, { to: 'bu70-out' });
-  R.spawn = T.spot(2.3, 57.5, Math.PI / 2);
-  // the way in from Temple-Park in the north wall (LBA2's door at (49.9, 0.4), 3.9 m up)
   T.portal(57.5, 0.05, 0, 2.4, 3.0);
-  T.exit(57.5, 0.35, 0.8, { to: 'bu161-park' });
-  R.entries = { park: T.spot(57.5, 2.8, 0), bu_well: T.spot(57.5, 7.0, 0) };
-  // the well's shaft over the entrance hall's sunken floor (where its fall lands: LBA2's well_falling_zone)
-  T.at(57.5, 7.0, 0, (kk) => { kk.add(torus(1.1, 0.12, 6, 22), MAT.stone('sand', 1), 0, 6.2, 0, 0, { rx: Math.PI / 2 }); kk.add(cyl(0.02, 0.02, 4.0, 4), MAT.flat('#c8b08a', 0.9), 0.6, 4.2, 0.2); });
-  T.lamp(57.5, 7.0, '#d8e8ff');
+  if (TDOORS) {
+    T.exit(0.35, 57.5, 0.8, { to: 'bu161-park' });
+    T.exit(57.5, 0.35, 0.8, { to: 'bu70-out' });
+    R.spawn = T.spot(57.5, 2.8, 0);
+    R.entries = { park: T.spot(T161_SPOT.park[1], T161_SPOT.park[2], T161_SPOT.park[3]), bu_well: T.spot(5.0, 53.45, 0) };
+  } else {
+    // the ridge's way in (BU-70's front by the dig), in the west wall: R.spawn, as before
+    T.exit(0.35, 57.5, 0.8, { to: 'bu70-out' });
+    R.spawn = T.spot(2.3, 57.5, Math.PI / 2);
+    // the way in from Temple-Park in the north wall (LBA2's door at (49.9, 0.4), 3.9 m up)
+    T.exit(57.5, 0.35, 0.8, { to: 'bu161-park' });
+    R.entries = { park: T.spot(57.5, 2.8, 0), bu_well: T.spot(57.5, 7.0, 0) };
+  }
+  // the well's shaft over the floor where its fall lands (LBA2's well_falling_zone)
+  const shaft = TDOORS ? [5.0, 54.0] : [57.5, 7.0];
+  T.at(shaft[0], shaft[1], 0, (kk) => { kk.add(torus(1.1, 0.12, 6, 22), MAT.stone('sand', 1), 0, 6.2, 0, 0, { rx: Math.PI / 2 }); kk.add(cyl(0.02, 0.02, 4.0, 4), MAT.flat('#c8b08a', 0.9), 0.6, 4.2, 0.2); });
+  T.lamp(shaft[0], shaft[1], '#d8e8ff');
   // ---- BU-70's things at the entrance: Odo's ticket window by the door, the tour map and the chalk board on the west
   // wall, the core racks along the east wall, the sorting table, urns and their giver
   const wood = MAT.wood('dark'), iron = MAT.iron(), core = MAT.stone('grey', 1), crateM = MAT.planks('honey');
@@ -1097,13 +1109,17 @@ function buildUpper(scene, physics) {
   for (const [i, j] of [[61.6, 13.4], [62.4, 14.1]]) T.put(i, j, 0, (kk) => kk.add(lathe2(), urnM(), 0, 0, 0), 0.36, 1.5);
   B.giver('bu70_urns', X(61.8), Z(13.8), ['money', 'life'], 2, { r: 1.0 });
   // ---- the stair down to S11 (BU-70's "ended in rock"; the pit west of the inner hall, its foot at the west)
-  const plug = T.plug(11.2, 20.5, 1.0, 1.2);
-  const down = T.exit(10.4, 20.5, 0.7, { room: 'butemple' }); R.exits.splice(R.exits.indexOf(down), 1);
-  R.down = { open: false, ...W(15.5, 20.5), setOpen(b) { this.open = !!b; plug.set(!b); const i = R.exits.indexOf(down); if (b && i < 0) R.exits.push(down); else if (!b && i >= 0) R.exits.splice(i, 1); } };
-  R.entries.butemple = T.spot(15.8, 20.5, Math.PI / 2);
+  // (TEMPLE-DOORS-1912: LBA2's way down is at the stair's top, cells 16–17, 19–22, the steps running down into the dark
+  //  below it; he comes up at (18, 19) facing east. The rubble lies on its top step. ?templedoors=old: at its foot)
+  const SD = TDOORS ? { plug: [17.5, 20.5, 0.42, 1.3], exit: [16.5, 20.5], at: [18.5, 20.5], entry: [17.5, 19.6], read: [18.9, 20.5], lamp: [18.0, 20.5] }
+    : { plug: [11.2, 20.5, 1.0, 1.2], exit: [10.4, 20.5], at: [15.5, 20.5], entry: [15.8, 20.5], read: [13.6, 20.5], lamp: [13.5, 20.5] };
+  const plug = T.plug(...SD.plug);
+  const down = T.exit(SD.exit[0], SD.exit[1], 0.7, { room: 'butemple' }); R.exits.splice(R.exits.indexOf(down), 1);
+  R.down = { open: false, ...W(SD.at[0], SD.at[1]), setOpen(b) { this.open = !!b; plug.set(!b); const i = R.exits.indexOf(down); if (b && i < 0) R.exits.push(down); else if (!b && i >= 0) R.exits.splice(i, 1); } };
+  R.entries.butemple = T.spot(SD.entry[0], SD.entry[1], Math.PI / 2);
   R.down.setOpen(false);
-  T.read('bu_map', 52.3, 4.2); T.read('bu_chalk', 52.3, 8.0); T.read('bu_stair', 13.6, 20.5, 1.0); T.read('bu_table', 58.5, 12.6, 0.8);
-  T.lamp(13.5, 20.5, '#9fc8ff');
+  T.read('bu_map', 52.3, 4.2); T.read('bu_chalk', 52.3, 8.0); T.read('bu_stair', SD.read[0], SD.read[1], 1.0); T.read('bu_table', 58.5, 12.6, 0.8);
+  T.lamp(SD.lamp[0], SD.lamp[1], '#9fc8ff');
   // ---- the tour ride: its rails down the trench's lanes and across, the cart stopped, the five switches
   const lane = (i, j0, j1) => Array.from({ length: j1 - j0 + 1 }, (_, n) => [i, j0 + n]);
   const row = (j, i0, i1) => Array.from({ length: i1 - i0 + 1 }, (_, n) => [i0 + n, j]);
@@ -1176,18 +1192,41 @@ function buildDown(scene, physics) {
     if (TEMPLE163) R.entries.bu_old = { ...R.entries.bumaze };
   }
   // the stair up to S10 in the south-west (BU-70's; rubble in it until chapter 4 is behind us)
-  const plug = T.plug(2.5, 62.0, 1.2, 0.9);
-  const up = T.exit(2.5, 63.4, 0.7, { room: 'buhall' }); R.exits.splice(R.exits.indexOf(up), 1);
+  // (TEMPLE-DOORS-1912: LBA2's is in the north-east corner, at the east end of the north passage (cells 63, 2–5); he
+  //  comes down at (62, 2) facing east. The south-west stair stays choked. ?templedoors=old: the south-west stair)
+  let plug, up;
+  if (TDOORS) {
+    T.plug(2.5, 62.0, 1.2, 0.9);
+    const yN = Y(62.5, 1.5);
+    T.portal(63.1, 1.5, -Math.PI / 2, 0.8, 2.4, yN);
+    plug = T.plug(60.8, 1.5, 0.4, 0.45);
+    up = T.exit(63.2, 1.6, 0.7, { room: 'buhall', y: yN });
+    // (his step in must leave him clear of the stair's trigger, or he goes straight back up)
+    R.entries.buhall = T.spot(61.3, 1.5, Math.PI / 2);
+  } else {
+    plug = T.plug(2.5, 62.0, 1.2, 0.9);
+    up = T.exit(2.5, 63.4, 0.7, { room: 'buhall' });
+    R.entries.buhall = T.spot(2.5, 59.6, Math.PI);
+  }
+  R.exits.splice(R.exits.indexOf(up), 1);
   R.up = { open: false, setOpen(b) { this.open = !!b; plug.set(!b); const i = R.exits.indexOf(up); if (b && i < 0) R.exits.push(up); else if (!b && i >= 0) R.exits.splice(i, 1); } };
-  R.entries.buhall = T.spot(2.5, 59.6, Math.PI);
   R.up.setOpen(false);
-  T.lamp(2.5, 60.5, '#9fc8ff');
+  if (TDOORS) T.lamp(61.5, 1.5, '#9fc8ff'); else T.lamp(2.5, 60.5, '#9fc8ff');
   // the steel doors on to S12 (the passage east of the south-west hall)
-  R.steel = T.steel(23.5, 30.5, Math.PI / 2, 2.6, 2.8);
-  T.exit(26.4, 30.5, 0.8, { room: 'bu_ship' });
-  R.entries.bu_ship = T.spot(20.8, 30.5, -Math.PI / 2);
+  // (TEMPLE-DOORS-1912: LBA2's stand at the passage's east end, cells 26–27, 29–33; he comes back at (25, 29) facing
+  //  west. ?templedoors=old: 3 m back along it)
+  if (TDOORS) {
+    R.steel = T.steel(25.8, 31.0, Math.PI / 2, 3.4, 2.8);
+    T.exit(26.6, 31.0, 0.6, { room: 'bu_ship' });
+    R.entries.bu_ship = T.spot(25.6, 29.6, -Math.PI / 2);
+  } else {
+    R.steel = T.steel(23.5, 30.5, Math.PI / 2, 2.6, 2.8);
+    T.exit(26.4, 30.5, 0.8, { room: 'bu_ship' });
+    R.entries.bu_ship = T.spot(20.8, 30.5, -Math.PI / 2);
+  }
   R.steel.setOpen(false);
-  T.read('bu161_steel', 22.2, 30.5, 1.0); T.lamp(21.6, 29.0, '#ffb070');   // (a lamp by the steel doors: they were lost in the dark)
+  if (TDOORS) { T.read('bu161_steel', 24.4, 31.0, 1.0); T.lamp(23.6, 29.5, '#ffb070'); }
+  else { T.read('bu161_steel', 22.2, 30.5, 1.0); T.lamp(21.6, 29.0, '#ffb070'); }   // (a lamp by the steel doors: they were lost in the dark)
   // the ride's rails across the great hall and its cart; the ball traps' stone balls in the east; the snakes' court
   // (TEMPLE-163: the line rebuilt as the tour ran it, temple163.js: the station, the split, the trestle, the loop)
   if (TEMPLE163) { down163({ B, T, k, R, pieces: { cart, lever } }); R.seeds163 = [[53.5, 14.5], [38.3, 52.5]]; if (TEMPLE163B) down163b({ B, T, k, R }); }
@@ -1219,12 +1258,21 @@ function buildShipHall(scene, physics) {
   R.view = 14; R.follow = 0.85;
   const T = gridRoom(B, 'bu_ship', { lights: 7, wall: MAT.stone('slate', 2), floor: MAT.stone('grey', 3) }), { X, Z, Y, W } = T;
   // up to S11 by the steel doors in the walkway's east wall
-  R.steel = T.steel(26.5, 35.5, Math.PI / 2, 1.8, 2.6);
-  T.exit(26.95, 35.5, 0.7, { room: 'butemple' });
-  R.entries = { butemple: T.spot(24.6, 35.5, -Math.PI / 2) };
+  // (TEMPLE-DOORS-1912: LBA2's are in the west wall of the small east room, cells 36–37, 31–35; he comes in at
+  //  (38, 31) facing east. ?templedoors=old: the walkway's east end)
+  if (TDOORS) {
+    R.steel = T.steel(37.0, 33.0, Math.PI / 2, 2.6, 2.6);
+    T.exit(36.5, 33.0, 0.6, { room: 'butemple' });
+    R.entries = { butemple: T.spot(37.5, 31.5, Math.PI / 2) };
+  } else {
+    R.steel = T.steel(26.5, 35.5, Math.PI / 2, 1.8, 2.6);
+    T.exit(26.95, 35.5, 0.7, { room: 'butemple' });
+    R.entries = { butemple: T.spot(24.6, 35.5, -Math.PI / 2) };
+  }
   R.spawn = { ...R.entries.butemple };
   R.steel.setOpen(false);
-  T.read('bu161_steel', 25.3, 35.5, 1.0); T.lamp(24.4, 34.2, '#ffb070');
+  if (TDOORS) { T.read('bu161_steel', 38.3, 33.0, 1.0); T.lamp(38.6, 34.4, '#ffb070'); }
+  else { T.read('bu161_steel', 25.3, 35.5, 1.0); T.lamp(24.4, 34.2, '#ffb070'); }
   // the water way to the Hacienda's cistern (S32), an arch in the wall, the water running in under it; a grille across it
   // (ORDER-162: the cloud keeps the Hacienda's side shut for now; no door here until that is decided)
   T.portal(25.95, 39.5, -Math.PI / 2, 2.0, 2.4);
@@ -1246,7 +1294,9 @@ function buildShipHall(scene, physics) {
     });
     B.ccol(X(i), Z(j), 3.3, y + 3.2, { noStand: true }); T.reserve(i, j, 4);
     T.exit(16.9, 18.5, 0.7, { room: 'bu_craft' });
-    R.entries.bu_craft = T.spot(18.5, 15.0, Math.PI / 2);
+    // (TEMPLE-DOORS-1912: LBA2 brings him out of the craft at (22, 21), the walkway's foot below the pad's ramp, facing
+    //  east; ?templedoors=old: north of the hatch)
+    R.entries.bu_craft = TDOORS ? T.spot(22.45, 21.0, Math.PI / 2) : T.spot(18.5, 15.0, Math.PI / 2);
     T.lamp(16.5, 15.5, '#9fd8ff');
   }
   // the stepped bridge from the upper floor (LBA2's electrified bridge and lift: rails, insulators, the switch box)
@@ -1284,8 +1334,16 @@ function buildCraft(scene, physics) {
   const A = T161_AT.bu_craft, B = new RoomBuilder(scene, physics, 'bu_craft', A.x, A.z), R = B.room;
   R.view = 12; R.follow = 0.6;
   const T = gridRoom(B, 'bu_craft', { lights: 4, li: 4.5, ld: 10, wall: MAT.plates('#7a8a92', 1), floor: MAT.plates('#4a5258', 1), cap: MAT.plates('#9aa8b0', 1), trim: MAT.plates('#3a4248', 1), post: MAT.plates('#9aa8b0', 1) }), { X, Z, Y } = T;
-  T.exit(18.5, 10.5, 0.8, { room: 'bu_ship' });
-  R.entries = { bu_ship: T.spot(14.0, 10.5, -Math.PI / 2) };
+  // (TEMPLE-DOORS-1912: LBA2's way out is in the south wall, cells 8–12, 20; he comes in at (11, 18.5) facing north and
+  //  goes round the hull to its ramp on the east. ?templedoors=old: the east side, in by the ramp)
+  if (TDOORS) {
+    T.portal(10.0, 20.95, Math.PI, 2.4, 2.6);
+    T.exit(10.0, 20.6, 0.8, { room: 'bu_ship' });
+    R.entries = { bu_ship: T.spot(11.0, 19.3, Math.PI) };
+  } else {
+    T.exit(18.5, 10.5, 0.8, { room: 'bu_ship' });
+    R.entries = { bu_ship: T.spot(14.0, 10.5, -Math.PI / 2) };
+  }
   R.spawn = { ...R.entries.bu_ship };
   // the control panel along the west wall, its screens; two seats
   T.at(3.6, 9.5, Math.PI / 2, (kk) => {
