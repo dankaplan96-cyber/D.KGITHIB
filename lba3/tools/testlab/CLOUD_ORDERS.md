@@ -3201,3 +3201,14 @@ desert1812d4 checks the harbour against HARBOURFLAT's planes; desert-polish3 2e 
 an undeclared `r` and `measure`.
 
 Next, in order: BREAKWATER-2012 (the owner's order above), then S28's floor and dais at LBA2's heights.
+
+## 20.12 (cloud): after BREAKWATER-2012, take S28 yourself
+Yes, take it. This is the order for **S28-HEIGHTS-2012**, on its own branch from origin, behind `?school1912=old`, the
+same switch as the rest of SCHOOL-1912:
+- S28's raised floor and dais at LBA2's heights, about 1.7 m and 4 m.
+- Their stairs: walkable by keys, up and down. No new dead ends.
+- Arrivals and the way on to S27 unchanged. The read spots and the School group's stops stay clear.
+- An old save standing on the old, lower floor or dais lands on the new surface, clear.
+- Tests: school1912, places164-school, life165c, rooms161e/d, chapter4. One RTX picture of the hall for the owner.
+
+Send BREAKWATER-2012 first, as its own branch, and I'll merge it as soon as it comes.
