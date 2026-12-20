@@ -3188,3 +3188,16 @@ the rest is approved. Then please make **BREAKWATER-2012**, on its own branch fr
 - Walk it by keys: from the beach, along the crest, round the corner to the green lighthouse's door, and back.
   Also check desert1812d5 and harbourflat2012.
 - Send the owner one RTX picture: the breakwater from the quay, before and after. One line.
+
+## 20.12 (cloud): v246 released on itch
+The owner said to release without waiting for the breakwater. 77118bd4d `Release v246 [itch]` is out; the itch.io pilot
+finished with success. It holds everything up to school, crater and harbourflat. Cloud runs, automated runtime only:
+- full feedback-guard: PASS;
+- school1912, crater1912 (13/13), harbourflat2012, ferry2012, desert1812d4/d5/d6, desert-polish1/3/4, places164-school,
+  stair1812c, chapter4, chapter5, clear4, residents: PASS.
+
+SUITE-2012 fixed tests that went stale after the merges: desert-polish1 now starts on the beach because the pier is gone;
+desert1812d4 checks the harbour against HARBOURFLAT's planes; desert-polish3 2e now needs 85 shrubs; crater1912 part 4 had
+an undeclared `r` and `measure`.
+
+Next, in order: BREAKWATER-2012 (the owner's order above), then S28's floor and dais at LBA2's heights.
