@@ -52,7 +52,7 @@ import { CORRAL, CAMP_GEAR, D3 } from './desert1812/extras.js';
 import { OASIS_D1 } from './desert1812/oasis.js';   // (DESERT-1812 D1: the grove where the oasis is again)
 import { DESERT1812K_KIT } from './desert1812plan.js';
 import { kitMaterial } from './kitpack.js';   // (DESERT-1812 D3: the spare gear in the camp, the corral's second trough cut, the Hacienda's lamps)
-import { PARK_PILLARS, PARK_WALLS } from './desert1812/park.js';
+import { PARK_PILLARS, PARK_WALLS, PARK_D6, PARK_TROUGHS } from './desert1812/park.js';   // (DESERT-1812 D6: the corral's fences, gate and tank not built: the balustrade and the tree on the original's spots, desert1812/parkd6.js; its two troughs out of the gate's fence line)
 export { SCHOOL_SITE, SCHOOL_DOOR, COURT };
 
 // ------------------------------------------------------------------ the places (local metres, desert.js's frame)
@@ -579,13 +579,13 @@ export function buildOldPlaces(C) {
     // the fences (bodies 78) on the original's lines: along z (turn 0/180) and along x (90/270), the gate (84) left open
     const NS = CORRAL.ns;
     const EW = CORRAL.ew;
-    for (const [x, z] of NS) rail(x, z, 3.24, Math.PI / 2);
-    for (const [x, z] of EW) rail(x, z, 3.24, 0);
-    { const G = CORRAL.gate, g = H(G.x, G.z); for (const s of [-1, 1]) { B.add(cyl(0.08, 0.09, 1.5, 7), M.darkWood, G.x, g + 0.7, G.z + s * 1.5); } B.add(bbox(0.08, 0.08, 2.84, 0, 1), M.wood, G.x - 0.7, g + 1.0, G.z, 0, 0, 0.35); }   // the gate, swung open
-    for (const t of CORRAL.troughs) trough(...t);   // (PLACE-3: the first two along the ridges they stood across: one end of each hung 0.8–1 m over the slope; the third, by the tank, as it was)
+    if (!PARK_D6) for (const [x, z] of NS) rail(x, z, 3.24, Math.PI / 2);
+    if (!PARK_D6) for (const [x, z] of EW) rail(x, z, 3.24, 0);
+    if (!PARK_D6) { const G = CORRAL.gate, g = H(G.x, G.z); for (const s of [-1, 1]) { B.add(cyl(0.08, 0.09, 1.5, 7), M.darkWood, G.x, g + 0.7, G.z + s * 1.5); } B.add(bbox(0.08, 0.08, 2.84, 0, 1), M.wood, G.x - 0.7, g + 1.0, G.z, 0, 0, 0.35); }   // the gate, swung open
+    for (const t of PARK_D6 ? PARK_TROUGHS : CORRAL.troughs) trough(...t);   // (PLACE-3: the first two along the ridges they stood across: one end of each hung 0.8–1 m over the slope; the third, by the tank, as it was)
     // the water tank on posts (body 83) and the lean-to (85–90)
-    { const { x, z } = CORRAL.tank, g = H(x, z); for (const [dx, dz] of [[-0.9, -1.1], [0.9, -1.1], [0.9, 1.1], [-0.9, 1.1]]) B.add(cyl(0.09, 0.1, 3.0, 6), M.darkWood, x + dx, g + 1.5, z + dz); B.add(cyl(1.1, 1.1, 1.7, 16, 1.5, false), tm('planks', { color: '#b88a5a' }), x, g + 3.85, z); for (const y of [3.2, 4.5]) B.add(new THREE.TorusGeometry(1.12, 0.04, 6, 24).rotateX(Math.PI / 2), M.iron, x, g + y, z); col({ type: 'box', x, z, hw: 1.2, hd: 1.3, top: g + 5.0, noStand: true, seeThrough: true }); }
-    { const { x, z } = CORRAL.leanTo, g = H(x, z); for (const [dx, dz] of [[-1.7, -1.0], [1.7, -1.0], [-1.7, 1.0], [1.7, 1.0]]) B.add(cyl(0.08, 0.09, 2.4, 6), M.darkWood, x + dx, g + 1.2, z + dz); B.add(bbox(4.1, 0.1, 2.6, 0, 1), M.plank, x, g + 2.42, z, 0.12, 0, 0); B.add(bbox(4.3, 2.3, 0.25, 0.05, 2.2), M.adobe('#e6b07e'), x, g + 1.15, z + 1.15); col({ type: 'box', x, z: z + 1.15, hw: 2.15, hd: 0.15, top: g + 2.3, noStand: true, seeThrough: true }); }
+    if (!PARK_D6) { const { x, z } = CORRAL.tank, g = H(x, z); for (const [dx, dz] of [[-0.9, -1.1], [0.9, -1.1], [0.9, 1.1], [-0.9, 1.1]]) B.add(cyl(0.09, 0.1, 3.0, 6), M.darkWood, x + dx, g + 1.5, z + dz); B.add(cyl(1.1, 1.1, 1.7, 16, 1.5, false), tm('planks', { color: '#b88a5a' }), x, g + 3.85, z); for (const y of [3.2, 4.5]) B.add(new THREE.TorusGeometry(1.12, 0.04, 6, 24).rotateX(Math.PI / 2), M.iron, x, g + y, z); col({ type: 'box', x, z, hw: 1.2, hd: 1.3, top: g + 5.0, noStand: true, seeThrough: true }); }
+    if (!PARK_D6) { const { x, z } = CORRAL.leanTo, g = H(x, z); for (const [dx, dz] of [[-1.7, -1.0], [1.7, -1.0], [-1.7, 1.0], [1.7, 1.0]]) B.add(cyl(0.08, 0.09, 2.4, 6), M.darkWood, x + dx, g + 1.2, z + dz); B.add(bbox(4.1, 0.1, 2.6, 0, 1), M.plank, x, g + 2.42, z, 0.12, 0, 0); B.add(bbox(4.3, 2.3, 0.25, 0.05, 2.2), M.adobe('#e6b07e'), x, g + 1.15, z + 1.15); col({ type: 'box', x, z: z + 1.15, hw: 2.15, hd: 0.15, top: g + 2.3, noStand: true, seeThrough: true }); }
     C.palm(56.1, -80.9, 1.0, 1.4); C.palm(60.4, -82.9, 0.9, 3.1); C.palm(R161 ? 46.4 : 49.2, R161 ? -73.6 : -74.4, 1.05, 0.2);   // (ROOMS-161, the review 17.12: off the temple door's way and the camera's line to it; ?rooms161=old where it stood)
   }
 
@@ -648,7 +648,7 @@ export function buildOldPlaces(C) {
   //  five, two of them in its water now, are not planted; each still counts, so every palm after it keeps its kind)
   for (const [x, z, s, ry] of [[-70.5, 38.5, 1.0, 0.4], [-66.2, 42.8, 1.1, 2.2], [-73.4, 44.6, 0.9, 1.1], [-68.0, 48.2, 1.0, 3.5], [-62.8, 38.0, 0.95, 5.0]]) C.palm(x, z, s, ry, OASIS_D1);
   // the corral: barrels and sacks by the troughs
-  if (!D3) { barrel(50.8, -56.6); barrel(51.6, -57.0); sack(47.2, -57.4, 0.3); sack(48.0, -58.1, 1.5); crate(57.4, -58.2, 0.4); crate(58.3, -58.2, 0.4, 0.7); }   // (DESERT-1812 D3: on the park's main axis inside its gate, where the original has none: cut)
+  if (!D3 && !PARK_D6) { barrel(50.8, -56.6); barrel(51.6, -57.0); sack(47.2, -57.4, 0.3); sack(48.0, -58.1, 1.5); crate(57.4, -58.2, 0.4); crate(58.3, -58.2, 0.4, 0.7); }   // (DESERT-1812 D3: on the park's main axis inside its gate, where the original has none: cut; D6: off the beds too)
   // Kesh's south houses: jars at their corners (clear of their doors, the containers and the people's places)
   for (const [x, z, c] of [[-33.0, 12.4, '#d8a050'], [-32.4, 13.2, '#c86a3a'], [-39.4, 18.2, '#a85030'], [-46.6, 19.4, '#d8a050'], [-47.6, 19.15, '#c86a3a']]) jar(x, z, c, 0.9);   // (PLACE-3: the last one out of the house's back wall: 41 cm in it)
 

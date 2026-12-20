@@ -21,6 +21,7 @@ import * as THREE from 'three';
 import { tm, pm, ctex, cached, bbox, cyl, lathe, rod } from './kit.js';
 import './text/desertpolish2.js';
 import { DP3, PARK_KIOSK } from './desertpolish3.js';   // (DESERT-POLISH-3: the kiosk and its queue at the park's gate in section 67)
+import { PARK_QUEUE } from './desert1812/park.js';   // (DESERT-1812 D6: the kiosk on the original's spot, its queue with it)
 import { MASK_SITE, GARDEN } from './desert1812/harbour.js';   // (DESERT-1812 D0)
 import { D4 } from './desert1812/crater.js';   // (DESERT-1812 D4: the dorm garden goes with the dormitory wall)
 
@@ -181,7 +182,8 @@ export function buildPolish2(C) {
     let K, face, readAt, ps, fallen, fu;
     if (DP3) {
       K = PARK_KIOSK; face = Math.PI / 2; readAt = [K.x + 1.25, K.z];
-      ps = [[50.4, -48.7], [50.4, -47.7], [50.4, -46.7]]; fallen = [50.5, -45.5]; fu = [0, 1];
+      if (PARK_QUEUE) { const Q = PARK_QUEUE; ps = Q.posts.map(([dx, dz]) => [K.x + dx, K.z + dz]); fallen = [K.x + Q.fallen[0], K.z + Q.fallen[1]]; fu = Q.dir; }   // (DESERT-1812 D6: toward the gate along the way's edge)
+      else { ps = [[50.4, -48.7], [50.4, -47.7], [50.4, -46.7]]; fallen = [50.5, -45.5]; fu = [0, 1]; }
     } else {
       const T = TRACK, L = Math.hypot(T.bx - T.ax, T.bz - T.az), ux = (T.bx - T.ax) / L, uz = (T.bz - T.az) / L;
       const t0 = (T.at[0] - T.ax) * ux + (T.at[1] - T.az) * uz, cx = T.ax + ux * t0, cz = T.az + uz * t0;

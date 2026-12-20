@@ -79,6 +79,7 @@ import { VILLAGE, KESH_KEEP, STALL, HOUSES, COOL_KEEP, BOARD_KEEP, STREET, KESH_
 import { OASIS, PUMP, PUMP_JAM, PIPE_J, GEAR_S, GEAR_Y, PUMP_TANK, OASIS_KEEP, PUMP_KEEP, PIPE_OUT, OASIS_D1 as OD1, POOL_COL, POOL_BANK, POOL_PALMS, PUMP_PAD_Y, POOL_CUT, S36, OLD_POOL, OLD_PUMP, TORCH_GATE, poolSd, poolSdX, poolOut, poolRim } from './desert1812/oasis.js';
 import { buildOasisD1, poolGeometry, s36DoorSpots } from './desert1812/oasisd1.js';
 import { buildKeshD2 } from './desert1812/keshd2.js';   // (DESERT-1812 D2: Kesh's lamps, lattice and the wire, the kit's)   // (DESERT-1812 D1: the oasis on the south shore, the granite house S36; ?desert1812=old as before)
+import { buildParkD6, parkClearD6, parkSplatD6 } from './desert1812/parkd6.js';   // (DESERT-1812 D6: Temple-Park's balustrade, beds, tree, stall and billboard on the original's spots; ?desert1812=old as before)
 import { POST, POST_PARTS, CAMP, CAMP_Y, CAMP_KEEP, EXTRA_SPOTS, DIG, DIG_KEEP, RUINS, RUINS_Y, RUINS_KEEP, D3, OLD_POST } from './desert1812/extras.js';   // (DESERT-1812 D3: the post on the free sand east of the rock, the camp trimmed; ?desert1812=old)
 import { GLIDER, GLIDER_Y, GLIDER_KEEP } from './desert1812/glider.js';
 import { TRACKS, YACHT, YACHT_ENDS } from './desert1812/paths.js';
@@ -87,7 +88,7 @@ import { buildD4, d4Clear, d4SaneSpot } from './desertd4.js';   // (DESERT-1812 
 import { W167T, VENT167, hall167, hallDrift167, MASK167_ROCKS } from './world167t.js';   // (WORLD-167t: the condenser hall's door and vents, the saguaros' arms; ?world167=old)
 import { E202, esmerGround, esmerClear, esmerTrack, buildEsmerPlaces } from './esmer202.js';   // (ESMERBASE-202, the default, ?esmer202=old turns it off: the mesa's climb, the top, the base's two ways in)
 // (no scatter on BU-70's places, nor on ESMERBASE-202's: each filtered after the draws, so the rest keep their places)
-const placeClear = (x, z, r = 0) => bu70Clear(x, z, r) || esmerClear(x, z, r) || dp1Clear(x, z, r) || dp4Clear(x, z, r) || d1812Clear(x, z, r) || d4Clear(x, z, r) || (OD1 && oasisClear(x, z, r)) || (KD2 && keshClearD2(x, z, r));
+const placeClear = (x, z, r = 0) => bu70Clear(x, z, r) || esmerClear(x, z, r) || dp1Clear(x, z, r) || dp4Clear(x, z, r) || d1812Clear(x, z, r) || d4Clear(x, z, r) || (OD1 && oasisClear(x, z, r)) || (KD2 && keshClearD2(x, z, r)) || parkClearD6(x, z, r);
 // (DESERT-1812 D2: nothing scattered on the town's block, its paving, lane and terrace, nor round Safi's family's house
 //  by the oasis: filtered after the draws, as D1's, so everything else on the island keeps its place)
 const inRectD2 = (R, x, z, m = 0) => x > R.x0 - m && x < R.x1 + m && z > R.z0 - m && z < R.z1 + m;
@@ -585,6 +586,7 @@ function splatFn(x, z, h, slope, w) {
   if (OD1 ? psd > -1.8 && psd < 3.2 : od > OASIS.r - 1 && od < OASIS.r + 4) w[0] = 0.7 * (OD1 ? smoothstep(3.2, 0.2, psd) : smoothstep(OASIS.r + 4, OASIS.r + 1, od)) * (1 - pv);   // (P136: nor its wet ring over Kesh's paving: a bare tongue cut into the plaza by the palms)
   if (inPost(x, z)) { w[4] = 2; w[1] = 0; w[3] = 0; }
   if (E202) { const et = esmerTrack(x, z); if (et > 0) { w[3] = Math.max(w[3], 1.6 * et); w[1] *= 1 - 0.5 * et; w[2] *= 1 - et; } }   // (ESMERBASE-202: the climb's trodden dirt)
+  parkSplatD6(x, z, w);   // (DESERT-1812 D6: Temple-Park's floor trodden earth inside its walls, the well's square sand)
 }
 
 // The ground on the terrain's own grid, checked for soft-locks as on Citadel (world.js fixTraps): every walkable
@@ -2338,6 +2340,7 @@ export function* buildDesertSteps(scene, physics) {
   //  desert1812/oasisd1.js; the island's batch merges them)
   if (OD1) { const d1 = buildOasisD1({ R, B, col, H, W, group, physics, ox, oz }); const s0 = R.saneSpot; R.saneSpot = (at) => d1.saneSpot(at) || (s0 ? s0(at) : null); }
   if (KD2) buildKeshD2({ R, B, col, H, W });
+  buildParkD6({ R, B, col, H, W, group, physics, ox, oz, palm: staticPalm });   // (DESERT-1812 D6: after the temple's clearing, desert1812/parkd6.js; ?desert1812=old none)
   // (DESERT-1812 D2: a save made on the old round plaza (its floor 5 m) or in one of the five houses where they stood: the
   //  town's ground is the original's now, 1–3 m lower, or the ridge's rock: on the new plaza by the fountain, or before
   //  that house's door where it stands now. A save whose floor is this ground's (made since) stays where it is)

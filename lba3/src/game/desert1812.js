@@ -16,7 +16,7 @@ import { kitMaterial } from './kitpack.js';
 import { roomOcc, occCollider } from './roomocc.js';
 import { glowSprite } from './interiors.js';
 import { canvasTex } from './props.js';
-import { D1812, DESERT1812_KIT, SITE, TERRACE_Y, DOOR1812, CLEAR1812, in1812 } from './desert1812plan.js';
+import { D1812, DESERT1812_KIT, SITE, TERRACE_Y, DOOR1812, PORTAL1812, FOOTDOOR, CLEAR1812, in1812 } from './desert1812plan.js';
 
 const rod = (B, a, b, r, mat, seg = 6) => {   // (a round bar from a to b, in the island's batch)
   const A = new THREE.Vector3(...a), Bv = new THREE.Vector3(...b), d = Bv.clone().sub(A), len = d.length();
@@ -52,10 +52,14 @@ export function buildDesert1812(C) {
       // (the flight's bricks, 10 m wide, a stair as the island's others are: they never push, the height under the feet
       //  decides; each runs on 12 cm under the next one up, so there is no seam under groundAt's 5 cm shrink)
       const flight = name === 'buTemple' && k.tread && Math.abs(k.w - 10) < 0.01 && k.h <= 2.5 + 1e-6, run = flight ? 0.12 : 0;
-      const c = col({ type: 'box', x: x + k.x, z: z + k.z - run / 2, hw: Math.abs(k.w) / 2, hd: Math.abs(k.d) / 2 + run / 2, rot: k.ry || 0, top: y + k.y + k.h, bottom: y + k.y,
-        ...(flight ? { stair: true } : k.tread ? { tread: true } : {}), ...(k.noStand ? { noStand: true } : {}) });
-      out.cols.push(c);
-      if (k.noStand && k.h >= 4) camVol(c, 'desert1812 ' + name);   // (the pylons, the walls, the columns, the entablature)
+      // (D6: the flight in two, west and east of the low door's block: FOOTDOOR.hw either side of the axis is stone)
+      const parts = flight ? [-1, 1].map((sg) => [sg * (FOOTDOOR.hw + Math.abs(k.w) / 2) / 2, (Math.abs(k.w) / 2 - FOOTDOOR.hw) / 2]) : [[0, Math.abs(k.w) / 2]];
+      for (const [px, hw] of parts) {
+        const c = col({ type: 'box', x: x + k.x + px, z: z + k.z - run / 2, hw, hd: Math.abs(k.d) / 2 + run / 2, rot: k.ry || 0, top: y + k.y + k.h, bottom: y + k.y,
+          ...(flight ? { stair: true } : k.tread ? { tread: true } : {}), ...(k.noStand ? { noStand: true } : {}) });
+        out.cols.push(c);
+        if (k.noStand && k.h >= 4) camVol(c, 'desert1812 ' + name);   // (the pylons, the walls, the columns, the entablature)
+      }
     }
     return E;
   };
@@ -66,7 +70,8 @@ export function buildDesert1812(C) {
   out.kit = !!T;
   // the way in's own floor, from the wall's face back to the dark (the kit's terrace stops at the face; the cut sand
   // under it showed in the doorway): flags in the reveal's shade, a tread he stands on to the door's ring
-  { const z0 = SITE.z - 9.0, z1 = DOOR1812.z - 2.3, zc = (z0 + z1) / 2, d = z0 - z1;
+  //  (D6: keyed to the portal, which the door was until 19.12; the door at the stair's foot made its depth negative)
+  { const z0 = SITE.z - 9.0, z1 = PORTAL1812.z - 2.3, zc = (z0 + z1) / 2, d = z0 - z1;
     B.add(bbox(3.0, 0.12, d, 0.01, 1), pm('#9c8a74', 0.9), SITE.x, TERRACE_Y - 0.06, zc);
     out.cols.push(col({ type: 'box', x: SITE.x, z: zc, hw: 1.5, hd: d / 2, top: TERRACE_Y, bottom: TERRACE_Y - 0.3, tread: true })); }
   if (!T) console.warn('desert1812: the kit did not come; the ground and the hooks are laid, the stone is not');
@@ -78,14 +83,39 @@ export function buildDesert1812(C) {
   };
   const bead = () => cached('p170-bead', () => new THREE.IcosahedronGeometry(1, 0));
 
-  // ---------------------------------------------------------------- 3 the grille across the way in (until chapter 4)
-  const grille = new THREE.Group(); grille.name = 'desert1812 grille'; group.add(grille);
-  const gz = DOOR1812.z + 0.8, gy = TERRACE_Y, GW = 1.5;
-  for (let k = 0; k <= 10; k++) { const m = new THREE.Mesh(cyl(0.035, 0.035, 4.2, 6, 0), M.iron); m.position.set(SITE.x - GW + 0.1 + k * (2 * GW - 0.2) / 10, gy + 2.1, gz); grille.add(m); }
-  for (const yy of [0.35, 2.0, 3.7]) { const m = new THREE.Mesh(bbox(2 * GW, 0.09, 0.07, 0.01, 1), M.iron); m.position.set(SITE.x, gy + yy, gz + 0.03); grille.add(m); }
-  { const m = new THREE.Mesh(bbox(0.16, 0.2, 0.09, 0.01, 1), M.iron); m.position.set(SITE.x + 0.15, gy + 1.3, gz + 0.08); grille.add(m); }   // (its lock)
-  grille.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
-  const gcol = col({ type: 'box', x: SITE.x, z: gz, hw: GW, hd: 0.12, top: gy + 4.2, bottom: gy - 0.1, noStand: true, seeThrough: true });
+  // ---------------------------------------------------------------- 3 the low door under the stair (D6: LBA2's door)
+  // (the owner, 19.12: the temple's outside door where LBA2 has it, at the stair's foot on the well's line. The stair's
+  //  middle is a stone block now, the flights go up either side of it, and in its face the low door into the old way
+  //  down: a dark opening over a sill, a lintel stone and two jamb facings in the portal's pale stone. The portal on the
+  //  terrace stays as the front's face, sealed by its grille.)
+  const F = FOOTDOOR, y0 = SITE.y, yT = TERRACE_Y + 0.02, sillY = SITE.y + F.sill, front = SITE.z + 0.06;
+  const MS = { body: tm('concrete', { color: '#c19a80' }), pale: tm('concrete', { color: '#eae2d4' }), dark: pm('#14110e', 1), sill: pm('#b9ab94', 0.9) };
+  const box = (x0, x1, ya, yb, z0, z1, m) => B.add(bbox(x1 - x0, yb - ya, z0 - z1, 0.02, 1), m, SITE.x + (x0 + x1) / 2, (ya + yb) / 2, (z0 + z1) / 2);
+  box(-F.hw, F.hw, y0 - 0.1, yT, front - F.od, SITE.z - 4.62, MS.body);                       // the block behind the opening
+  for (const sg of [-1, 1]) box(sg < 0 ? -F.hw : F.ow, sg < 0 ? -F.ow : F.hw, y0 - 0.1, yT, front, front - F.od - 0.02, MS.body);   // the jambs
+  box(-F.ow, F.ow, sillY + F.oh, yT, front, front - F.od - 0.02, MS.body);                     // over the opening
+  box(-F.ow, F.ow, y0 - 0.1, sillY + 0.02, front, front - F.od, MS.sill);                      // the sill (over the first tread)
+  box(-F.ow, F.ow, sillY + 0.02, sillY + F.oh, front - F.od + 0.01, front - F.od - 0.03, MS.dark);   // the dark of the way down
+  box(-F.ow - 0.42, F.ow + 0.42, sillY + F.oh, sillY + F.oh + 0.34, front + 0.14, front - 0.02, MS.pale);   // the lintel stone
+  for (const sg of [-1, 1]) box(sg * F.ow + (sg < 0 ? -0.24 : 0), sg * F.ow + (sg < 0 ? 0 : 0.24), y0 - 0.05, sillY + F.oh, front + 0.06, front - 0.02, MS.pale);   // its jamb facings
+  box(-F.hw - 0.06, F.hw + 0.06, yT - 0.02, yT + 0.06, front + 0.06, SITE.z - 4.62, MS.pale);   // the coping, at the terrace's edge level
+  const foot = col({ type: 'box', x: SITE.x, z: (front + 0.06 + SITE.z - 4.62) / 2, hw: F.hw + 0.06, hd: (front + 0.06 - (SITE.z - 4.62)) / 2, top: yT + 0.06, bottom: y0 - 0.1 });
+  out.cols.push(foot); out.foot = foot;
+
+  // ---------------------------------------------------------------- 3b the grilles: the low door's until chapter 4, the portal's for good
+  const grilleAt = (name, cx, gz, gy, GW, GH) => {
+    const g = new THREE.Group(); g.name = name; group.add(g);
+    const n = Math.max(4, Math.round(GW * 20 / 3));
+    for (let k = 0; k <= n; k++) { const m = new THREE.Mesh(cyl(0.035, 0.035, GH, 6, 0), M.iron); m.position.set(cx - GW + 0.1 + k * (2 * GW - 0.2) / n, gy + GH / 2, gz); g.add(m); }
+    for (const yy of [0.35, GH * 0.48, GH - 0.5]) { const m = new THREE.Mesh(bbox(2 * GW, 0.09, 0.07, 0.01, 1), M.iron); m.position.set(cx, gy + yy, gz + 0.03); g.add(m); }
+    { const m = new THREE.Mesh(bbox(0.16, 0.2, 0.09, 0.01, 1), M.iron); m.position.set(cx + 0.15, gy + Math.min(1.3, GH * 0.45), gz + 0.08); g.add(m); }   // (its lock)
+    g.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+    return { g, c: col({ type: 'box', x: cx, z: gz, hw: GW, hd: 0.12, top: gy + GH, bottom: gy - 0.1, noStand: true, seeThrough: true }) };
+  };
+  const sealed = grilleAt('desert1812 portal grille', PORTAL1812.x, PORTAL1812.z + 0.8, TERRACE_Y, 1.5, 4.2);
+  out.sealed = sealed.g;
+  const low = grilleAt('desert1812 grille', SITE.x, front + 0.2, sillY, F.ow + 0.12, F.oh + 0.05);
+  const grille = low.g, gcol = low.c;
 
   // ---------------------------------------------------------------- 4 the board by the way up, its read
   const S = sp('sign') || { x: SITE.x - 8.1, z: SITE.z + 1.8, a: 0.25 };
@@ -125,8 +155,8 @@ export function buildDesert1812(C) {
     B.add(bead(), M.yellow, bx + 0.07, by + 0.148, bz - 0.05, 0, 0, 0, 0.014, 0.01, 0.014);
     pieces.push({ name: 'offering', x: bx, z: bz, y: by });
   }
-  const Bm = sp('broom') || { x: SITE.x - 1.85, y: TERRACE_Y, z: SITE.z - 8.5 };
-  { const hx = Bm.x, hz = Bm.z + 0.2, g = TERRACE_Y, tx = Bm.x, tz = DOOR1812.z + 0.72, ty = g + 1.3, lean = Math.atan2(hz - tz, ty - g);   // (against the west jamb's face)
+  // (his broom against the low door's west jamb facing, on the forecourt's flags)
+  { const hx = SITE.x - F.ow - 0.5, hz = front + 0.5, g = physics.groundAt(ox + hx, oz + hz, y0 + 1.5), tx = SITE.x - F.ow - 0.45, tz = front + 0.08, ty = g + 1.3, lean = Math.atan2(hz - tz, ty - g);
     B.add(cyl(0.035, 0.11, 0.34, 8), M.straw, hx, g + 0.16, hz - 0.02, -lean, 0, 0, 1, 1, 0.55);
     for (const yy of [0.22, 0.29]) B.add(cyl(0.05, 0.06, 0.03, 8), M.cord, hx - 0.002, g + yy, hz - 0.02 - (yy - 0.16) * Math.tan(lean), -lean, 0, 0, 1, 1, 0.6);
     rod(B, [hx, g + 0.3, hz - 0.02 - 0.14 * Math.tan(lean)], [tx, ty, tz], 0.018, M.wood, 6);
@@ -136,16 +166,16 @@ export function buildDesert1812(C) {
 
   // ---------------------------------------------------------------- 6 the hooks the story reads (bu70.js's, the old front's)
   const P = (R.bu70 ||= {});
-  P.park = W(DOOR1812.x, DOOR1812.z); P.parkY = TERRACE_Y;
+  P.park = W(DOOR1812.x, DOOR1812.z); P.parkY = +physics.groundAt(ox + DOOR1812.x, oz + DOOR1812.z + 0.9, y0 + 1.5).toFixed(3);   // (D6: the forecourt before the low door)
   P.parkReads = [out.read];
   P.setParkOpen = (b) => { grille.visible = !b; gcol.enabled = !b; P.parkOpen = !!b; };
   P.setParkOpen(false);
   const G = sp('guide') || { x: SITE.x + 7.4, z: SITE.z + 2.4, a: -0.35 };
-  Object.assign(out, { site: W(SITE.x, SITE.z), siteY: SITE.y, terraceY: TERRACE_Y, door: P.park, out: sp('out') && { ...W(sp('out').x, sp('out').z), a: 0 },
+  Object.assign(out, { site: W(SITE.x, SITE.z), siteY: SITE.y, terraceY: TERRACE_Y, door: P.park, out: { ...W(DOOR1812.out.x, DOOR1812.out.z), a: 0 }, portal: W(PORTAL1812.x, PORTAL1812.z),
     guide: { ...W(G.x, G.z), a: G.a }, pieces, grille, gcol, clear: CLEAR1812 });
 
   // ---------------------------------------------------------------- 7 an old save inside the new stone
-  const solid = out.cols.filter((c) => c.noStand && c.type === 'box' && c.top > SITE.y + 1.0 && c.bottom <= TERRACE_Y + 0.1);   // (standing stone: not the lintel or the entablature over the terrace)
+  const solid = out.cols.filter((c) => (c.noStand || c === foot) && c.type === 'box' && c.top > SITE.y + 1.0 && c.bottom <= TERRACE_Y + 0.1);   // (standing stone: not the lintel or the entablature over the terrace)
   const inside = (x, z, m) => solid.some((c) => { const dx = x - c.x, dz = z - c.z, cs = Math.cos(c.rot || 0), sn = Math.sin(c.rot || 0);
     return Math.abs(dx * cs - dz * sn) < c.hw + m && Math.abs(dx * sn + dz * cs) < c.hd + m; });
   out.saneSpot = (at) => {
@@ -153,6 +183,8 @@ export function buildDesert1812(C) {
     const lx = at.x - ox, lz = at.z - oz, up = lz < SITE.z - 4.62 && Math.abs(lx - SITE.x) < 8.2;
     // (on the terrace if he was behind the stair's top, between the columns' line and the wall; else the forecourt's front)
     const cand = up ? [-4.3, -1.6, 1.6, 4.3].map((dx) => [SITE.x + dx, SITE.z - 5.6]) : [];
+    for (const dx of [0, -1, 1]) cand.push([SITE.x + dx, SITE.z + 1.0]);   // (D6: before the low door's block)
+    if (lz < SITE.z + 0.1 && lz > SITE.z - 4.62) for (const sg of [-1, 1]) cand.push([SITE.x + sg * (F.hw + 0.75), lz]);   // (inside it: onto a flight beside it)
     for (let dx = -9.5; dx <= 9.5; dx += 1.0) cand.push([SITE.x + dx, SITE.z + 5.2]);
     let best = null, bd = Infinity;
     for (const [x, z] of cand) { const w = W(x, z); if (inside(w.x, w.z, 0.55)) continue; const d = Math.hypot(w.x - at.x, w.z - at.z); if (d < bd) { bd = d; best = { ...w, a: at.a }; } }
