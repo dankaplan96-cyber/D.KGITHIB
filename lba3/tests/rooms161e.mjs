@@ -9,11 +9,12 @@ import { launch, open, menu, done, checker } from './lib/boot.mjs';
 const { check } = checker({ info: 'always' });
 let { browser, page } = await launch();
 const ev = (f, a) => page.evaluate(f, a);
+// (a remark on the way, as Luc's on the tavern's gallery, LIFE-165 l165_lucGal: heard out, then on to the spot)
 const HELP = () => {
   const G = game;
   window.RC = {
     onFloor: () => { const h = G.hero, R = G.room; return !!R && G.onRoomFloor(R, { x: h.pos.x, z: h.pos.z }) && Math.abs(h.pos.y - G.physics.groundAt(h.pos.x, h.pos.z, h.pos.y + 1)) < 0.6; },
-    go: (dx, dz) => { const c = G.room.center, r = P.go(c.x + dx, c.z + dz, { tol: 0.5, maxT: 60 }); P.settle(); const d = Math.hypot(G.hero.pos.x - c.x - dx, G.hero.pos.z - c.z - dz); const h = G.hero; return { to: [dx, dz], r: r.r, d: +d.toFixed(2), at: [+(h.pos.x - c.x).toFixed(2), +(h.pos.z - c.z).toFixed(2), +h.pos.y.toFixed(2)], ok: d < 0.9 && !!G.room?.id && RC.onFloor() }; },
+    go: (dx, dz) => { const c = G.room.center; let r = P.go(c.x + dx, c.z + dz, { tol: 0.5, maxT: 60 }); for (let k = 0; k < 2 && r.r === 'state:dialog'; k++) { P.settle(); r = P.go(c.x + dx, c.z + dz, { tol: 0.5, maxT: 60 }); } P.settle(); const d = Math.hypot(G.hero.pos.x - c.x - dx, G.hero.pos.z - c.z - dz); const h = G.hero; return { to: [dx, dz], r: r.r, d: +d.toFixed(2), at: [+(h.pos.x - c.x).toFixed(2), +(h.pos.z - c.z).toFixed(2), +h.pos.y.toFixed(2)], ok: d < 0.9 && !!G.room?.id && RC.onFloor() }; },
     around: (spots) => spots.map(([x, z]) => RC.go(x, z)),
     look: (dx, dz, ax, az) => { RC.go(dx, dz); const c = G.room.center; P.face(c.x + ax, c.z + az); G.step(0.1); const it = G.findInteractable(); return it ? { kind: it.kind, key: it.key, id: it.id } : null; },
     size: () => { const b = G.room.bounds?.[0] || G.room.bounds; return b ? { w: +(b.x1 - b.x0).toFixed(2), d: +(b.z1 - b.z0).toFixed(2), boxes: (G.room.bounds || []).length } : null; },
