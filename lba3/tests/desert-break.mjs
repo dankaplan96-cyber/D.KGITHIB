@@ -70,7 +70,7 @@ const HELP = () => {
     // the steepest rise between neighbouring points of the terrain's 1 m grid over a rect (desert-local)
     // (the terrain's slope over half a metre along x and z: inside a 1 m cell its triangles are steeper than the grid's nodes say)
     steep: (x0, x1, z0, z1, st = 0.5, sandOnly = false) => { const T = G.physics.terrain; let m = 0, at = null;
-      for (let x = x0; x <= x1 + 1e-6; x += st) for (let z = z0; z <= z1 + 1e-6; z += st) { if (sandOnly && G.rooms.desert.rockWeight(O + x, z) > 0.3) continue; const h = T.heightAt(O + x, z); for (const [dx, dz] of [[st, 0], [0, st]]) { const s = Math.abs(T.heightAt(O + x + dx, z + dz) - h) / st; if (s > m) { m = s; at = [+x.toFixed(2), +z.toFixed(2), dx ? 'x' : 'z']; } } }
+      for (let x = x0; x <= x1 + 1e-6; x += st) for (let z = z0; z <= z1 + 1e-6; z += st) { const h = T.heightAt(O + x, z); for (const [dx, dz] of [[st, 0], [0, st]]) { if (sandOnly && Math.max(G.rooms.desert.rockWeight(O + x, z), G.rooms.desert.rockWeight(O + x + dx, z + dz)) > 0.3) continue; const s = Math.abs(T.heightAt(O + x + dx, z + dz) - h) / st; if (s > m) { m = s; at = [+x.toFixed(2), +z.toFixed(2), dx ? 'x' : 'z']; } } }
       return { max: +m.toFixed(2), at }; },
     feet: () => { const out = [];
       for (const n of G.npcs) { if (!n.present || !n.pos || Math.abs(n.pos.x - O) > 160 || Math.abs(n.pos.z) > 160) continue;

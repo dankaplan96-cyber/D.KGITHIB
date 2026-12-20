@@ -94,6 +94,7 @@ const r2 = await ev(() => { const G = game, out = {}, R = dp.R(), D = R.dp1;
   out.nBroken = Pr.broken(); out.doneLine = dp.since(m0);
   out.lever = P.use(Pr.lever.x, Pr.lever.z, { near: 0.9 }).r; P.settle(); out.afterLever = Pr.broken();
   out.back2 = P.enter('schoolfoyer'); out.out = P.enter('desert'); out.outRoom = G.room?.id; out.outAt = [+(G.hero.pos.x - 3400).toFixed(1), +G.hero.pos.z.toFixed(1)];
+  if (D.route) for (const q of D.route.slice(0, -1).reverse()) dp.go(q.x - 3400, q.z, { tol: 0.6 });   // (CRATER-1912: out of the closed crater the way in, the south gate and the flight)
   out.home = dp.go(-78.0, 3.0, { maxT: 400 });
   return out; });
 check(C19 ? '1e the square to the crater\'s cobbled flight, up it and through the south gate onto the cemetery\'s floor (CRATER-1912)' : '1e the square to the top of the School steps, down them and through the cemetery', r2.stepsTop.r === 'arrived' && r2.stepsFoot.r === 'arrived' && r2.stepsFoot.at[1] < 1.6 && r2.eastGate.r === 'arrived', r2);
@@ -108,8 +109,8 @@ check('1k out through the hall onto the island by the School, and walked back to
 const r3 = await ev(() => { const out = [];
   for (const [x, z] of [[-82.0, 0.6], [-82.0, -2.4], [-76.2, -3.4], [-75.8, 0.4], [-77.0, 5.6], [-82.5, 5.0], [-78.0, 3.0]]) out.push(dp.go(x, z, { tol: 0.6 }));
   const D = dp.R().dp1;
-  if (D.route) { out.push(dp.go(D.route[2].x - 3400, D.route[2].z, { maxT: 400 }));   // (CRATER-1912: round the cemetery's four stones on its open floor)
-    for (const [x, z] of [[-6.0, -23.6], [-8.0, -20.4], [-6.0, -17.2], [-4.9, -13.6], [-1.6, -19.2], [-5.0, -19.2]]) out.push(dp.go(x, z, { tol: 0.6 })); }
+  if (D.route) { dp.go(D.route[0].x - 3400, D.route[0].z, { maxT: 400 }); dp.go(D.route[1].x - 3400, D.route[1].z); out.push(dp.go(D.route[2].x - 3400, D.route[2].z));   // (CRATER-1912: round the cemetery's four stones on its open floor)
+    for (const [x, z] of [[-6.0, -23.6], [-8.0, -20.4], [-6.0, -17.2], [-4.9, -13.6], [-1.6, -19.2], [-5.0, -19.2], [-2.66, -13.4], [-2.66, -9.6]]) out.push(dp.go(x, z, { tol: 0.6 })); }   // (and on through the inner gate: part 3 starts at the School's door)
   else { out.push(dp.go(D.westGate.x - 3400, D.westGate.z));
   for (const [x, z] of [[-8.6, -18.8], [-3.8, -19.2], [-3.8, -14.0], [-8.6, -14.4], [-6.3, -16.2]]) out.push(dp.go(x, z, { tol: 0.6 })); }
   return out; });
@@ -158,6 +159,7 @@ check('3d a reload in each of the three rooms: back in the same room, on its flo
 // ---------------------------------------------------------------- 4 second visit after a story change: Kesh's pump runs
 const r5 = await ev(() => { const G = game; P.enter('desert'); G.flags.c4_pump = true; G.step(0.5);
   const out = { wet: G.rooms.desert.group.getObjectByName('dp1 fountain water')?.visible };
+  { const D = dp.R().dp1; if (D.route) for (const q of D.route.slice(0, -1).reverse()) dp.go(q.x - 3400, q.z, { tol: 0.6 }); }   // (CRATER-1912: out of the crater by its gate)
   out.go = dp.go(-77.0, 2.2, { maxT: 400 });
   const R = dp.R(), F = R.dp1.fountain; out.fountain = dp.read(F.x + 2.0, F.z + 0.6, 'fountain');
   const baz = R.dp1Reads.find((q) => q.id === 'bazaar'); out.bazaar = dp.read(baz.x, baz.z, 'bazaar');

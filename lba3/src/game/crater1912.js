@@ -82,6 +82,7 @@ export function crater1912SaneSpot(R, at, ox, oz) {
   const T = R.terrain, P = R.d4?.physics;
   const slope = (px, pz) => { const e = 0.5; return Math.hypot(T.heightAt(px + e, pz) - T.heightAt(px - e, pz), T.heightAt(px, pz + e) - T.heightAt(px, pz - e)) / (2 * e); };
   if (slope(x, z) <= MAX_SLOPE) return null;
+  if (Number.isFinite(at.loadFloor) && Math.abs(at.loadFloor - T.heightAt(x, z)) < 0.2) return null;   // (a save made on this ground, since: left where it is)
   const ok = (px, pz) => {
     if (slope(px, pz) > 0.45) return false;
     if (!P) return true;

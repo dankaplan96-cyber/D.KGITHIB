@@ -535,7 +535,7 @@ function clearW(x, z, h, unpaved) {
 const craterAt = (x, z) => (CRATER1912 ? craterSurf(x, z, origH(x, z), trackDist(x, z)) : null);
 function rockAt(x, z, h, slope) {
   const cs = craterAt(x, z), r0 = cs && cs.w >= 1 ? 0 : rockAt0(x, z, h, slope);
-  return cs ? r0 + (cs.rock - r0) * cs.w : r0;
+  return cs ? r0 + (Math.max(cs.rock, smoothstep(0.7, 1.0, slope)) - r0) * cs.w : r0;   // (and any face near too steep to walk: rock, never sand)
 }
 function rockAt0(x, z, h, slope) {
   const old = smoothstep(0.75, 1.3, slope) + (h > 10.5 ? 0.45 : 0);
