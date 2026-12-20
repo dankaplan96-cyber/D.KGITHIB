@@ -8644,3 +8644,19 @@ Branch `local/desert-1812-d6`, merged with the final `origin/local/desert-1812-a
 - **Open:**
   - The red-leaf tree and the palm stand on their original spots, on the gate–well–door line. They hide part of the west flight from the gate's camera. The low door and the east flight are seen.
   - The temple's interior arrival from the park belongs to another agent (`temple161*.js` not touched).
+
+## 19.12 CUTDANCE-1912
+
+The owner, ch 4, Temple of Bù: "the walls go down and up and dance". Cause: temple161.js cut the walls by his own cell's diagonal (i + j), so every step or two a diagonal band of walls snapped, and the band's staircase edge left notches along the runs.
+
+- `src/game/temple161.js` (`?cutdance=old` = the old cut exactly): the floor parted once into halls and corridors (`halls1912`); the cut is the hall's (8 cells toward the camera of its own cells, and all wholly in front of it), changing only 0.6 cell past a doorway; each cell slides 0.25 s (state texture `uT161S`, the low tops ride on it); walls cut before stand again only out of the picture (22 cells); a wall between floors > 1.2 m apart is cut to knee over the lower one. All gridRoom rooms (S10, S11, S12, S114, S127, bu_cata, bu_old). rooms161d.js has no such cut; CUT-1812 untouched.
+- Test `tests/cutdance1912.mjs`: frames with a change 24 vs 289 (buhall), 9 vs 114 (butemple); cells flipped in view 561 vs 1588, 103 vs 665; flips inside one hall 0 vs 3029 / 1732; never hidden by walls.
+- Doc `docs/lba-maturity/CUTDANCE-1912.md`; pictures `captures/cutdance-1912/` (before/after at 4 places, walk-sheet.jpg).
+
+## 19.12 TEMPLE-DOORS-1912
+
+The owner, ch 4: the way into the Temple of Bù is not the original's; check every door, where it leads and where it lands. Decision: all like the original (doors audit, setup/lba2study/doors/temple-doors.jpg).
+
+- `src/game/temple161.js`, `temple161plan.js` (`?templedoors=old` = the links as they were): the park's door comes in by the upper hall's west door at its south end, facing east (LBA2 (1, 56)); the pit lands beside it (5, 54); the upper hall's way down is the stair's top (16-17, 19-22), arriving at S11's north-east corner (62, 2), S11's way up there too (63, 2-5), back at (18, 19); the steel doors at S11's passage end (26-27, 29-33, back at (25, 29)) and in S12's small east room's west wall (36-37, 31-35, in at (38, 31)); the craft's way out in its south wall (8-12, 20, in at (11, 18.5)); out of the craft at the walkway's foot by (22, 21). The ridge door (BU-70, ours) takes the north-east door. Arrivals set 0.7 m back against their facing (his step in); S11's 1.3 m, clear of the stair's trigger. The old S11 south-west stair stays choked. S11's north-east corridor (34-36, rows 9-12) now steps down to the great hall's east landing a layer a cell: the cart line's bed (TEMPLE-163) had left a 0.87 m drop at its foot, a dead end for the new landing.
+- Story spots moved > 2 m: bu_stair read 4.6 m; S12 bu161_steel read 11.5 m; S12 spawn 11.7 m; craft spawn 8.1 m. Dialogue unchanged.
+- Test `tests/templedoors1912.mjs` (every link both ways by the keys: all within 1 m and facing, the craft's way back 1.1 m, our plan has no floor at LBA2's spot); doc `docs/lba-maturity/TEMPLE-DOORS-1912.md`; pictures `captures/temple-doors-1912/` (the doors sheet remade, one shot per new arrival).

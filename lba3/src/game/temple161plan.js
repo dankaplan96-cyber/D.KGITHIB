@@ -355,8 +355,17 @@ export function cellWorld(room, i, j) {
   const r = RAW[T161_GRID[room]], A = T161_AT[room];
   return { x: A.x + (i - r[0].length / 2) * CELL, z: A.z + (j - r.length / 2) * CELL };
 }
+// TEMPLE-DOORS-1912 (?templedoors=old: the links as they were): every door of the temple leads, and lands him, where
+// LBA2's does (the doors sheet, setup/lba2study/doors/temple-doors.jpg: S10 → S11 → S12 → S114, the park, the well)
+export const TDOORS = typeof location === 'undefined' || !/[?&]templedoors=old\b/.test(location.search);
+// (downstairs' north-east corridor, where the stair from the upper hall now lands, stepped down to the great hall's
+//  east landing a layer a cell: the cart line's bed (TEMPLE-163) left its foot two layers above the landing, a drop he
+//  could not climb back up)
+if (TDOORS) PATCH.S11.push(['rampj', 34, 8, 36, 12, 17, 13]);
 // the spots read before the rooms are built (a door outdoors lands on them)
-export const T161_SPOT = { park: ['buhall', 57.5, 2.8, 0] };
+// (TEMPLE-DOORS-1912: the park's door comes in by the upper hall's west door, at its south end, facing east: LBA2's
+//  cell (1, 56), after the step he takes in; ?templedoors=old: the north-east door)
+export const T161_SPOT = { park: TDOORS ? ['buhall', 0.6, 56.4, Math.PI / 2] : ['buhall', 57.5, 2.8, 0] };
 export const spotOf = (name) => { const [room, i, j, a] = T161_SPOT[name]; return { ...cellWorld(room, i, j), a }; };
 export const planRows = (id) => planGrid(id).H.map((r) => r.map((v) => (v < 0 ? '.' : LAYERS[v])).join(''));
 // the cells he can walk to from (i, j): steps of a layer at most, no wall, no void
