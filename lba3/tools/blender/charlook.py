@@ -141,7 +141,30 @@ def look(d):
 
 
 sc = bpy.context.scene
-sc.render.engine = 'CYCLES'; sc.cycles.device = 'CPU'; sc.cycles.samples = 64
+sc.render.engine = 'CYCLES'; sc.cycles.samples = 64
+
+
+def gpu_setup(scene):
+    """OPTIX-2012: Cycles on the GPU (OptiX, else CUDA); the CPU when there is neither, or LBA3_CYCLES_DEVICE=CPU."""
+    prefs = bpy.context.preferences.addons['cycles'].preferences
+    for kind in (() if os.environ.get('LBA3_CYCLES_DEVICE', '').upper() == 'CPU' else ('OPTIX', 'CUDA')):
+        try:
+            prefs.compute_device_type = kind
+        except TypeError:
+            continue
+        (prefs.refresh_devices if hasattr(prefs, 'refresh_devices') else prefs.get_devices)()
+        if any(d.type == kind for d in prefs.devices):
+            for d in prefs.devices:
+                d.use = d.type == kind
+            scene.cycles.device = 'GPU'
+            print('charlook CYCLES on %s: %s' % (kind, [d.name for d in prefs.devices if d.use]), flush=True)
+            return kind
+    scene.cycles.device = 'CPU'
+    print('charlook CYCLES on the CPU', flush=True)
+    return 'CPU'
+
+
+gpu_setup(sc)
 if sc.world is None: sc.world = bpy.data.worlds.new('w')
 sc.world.light_settings.distance = AO_DIST
 report = {}
