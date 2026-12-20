@@ -72,8 +72,12 @@ const yard = (k) => near(r.grp[k], 4.1, -1.6, 6.5);
 check('1 the School group (the master, three pupils) at the mask\'s stone tubs, every stop of theirs free', ['sc_master', 'sc_pupa', 'sc_pupb', 'sc_pupc'].every(yard) && r.stops.length >= 11 && r.stops.every((s) => s[3] === 'free'), { grp: r.grp, stops: r.stops });
 check('1 the dormitory at the new site: its door \'hall\' at (-18.91, 21.2), the crystal beside it, Oni at the door', near(r.hall, -18.91, 21.2, 0.1) && near(r.lamp, -18.03, 19.45, 0.1) && near(r.grp.oni, -17.71, 21.2, 4.0), { hall: r.hall, lamp: r.lamp, oni: r.grp.oni });
 check('1 the crew\'s bunkhouse out of the crater: its door \'s28\' on the research post\'s new site', near(r.s28, 84.77, -13.9, 0.1), r.s28);   // (the shut door's out-point, 1 m west of the west face)
-check('1 the harbour: the dormitory wall, its body and rock slab gone, its ground level (under 0.3 m; its east metre is the old bank down to the forecourt, D5\'s)', r.wallCols === 0 && r.wallFlat < 0.3, { wallCols: r.wallCols, flat: r.wallFlat });
-check('1 the harbour: the forecourt\'s block, the bridge and its stair to the wall\'s old ground gone; the channel filled, the strip level with the plaza (0.3 m, within 0.1 m)', r.fore === 0 && r.strip[0] > 0.2 && r.strip[1] < 0.4, { fore: r.fore, strip: r.strip });
+// (HARBOURFLAT-2012, the default: the harbour's ground is desertflat.js's planes, the wall's old ground part of the crane's
+//  yard (1.3) with its straight rise to the quay and its edge down to the plaza; harbourflat2012.mjs checks those planes.
+//  Here: the wall and the forecourt's pieces gone, the ground between the plaza's 0.3 and the quay's 2.3)
+const HF = !/harbourflat=old\b/.test(process.env.QUERY || '');
+check('1 the harbour: the dormitory wall, its body and rock slab gone, its ground level (under 0.3 m; its east metre is the old bank down to the forecourt, D5\'s)' + (HF ? ' (HARBOURFLAT: the yard\'s planes)' : ''), r.wallCols === 0 && (HF ? r.wallFlat <= 2.05 : r.wallFlat < 0.3), { wallCols: r.wallCols, flat: r.wallFlat });
+check('1 the harbour: the forecourt\'s block, the bridge and its stair to the wall\'s old ground gone; the channel filled, the strip level with the plaza (0.3 m, within 0.1 m)', r.fore === 0 && r.strip[0] > 0.2 && r.strip[1] < (HF ? 1.4 : 0.4), { fore: r.fore, strip: r.strip });
 const schoolDoor = r.doors.filter((d) => near(d, 4.1, -0.2, 1.6)).sort((a, b) => Math.hypot(a.x - 4.1, a.z + 0.2) - Math.hypot(b.x - 4.1, b.z + 0.2))[0];
 const s28Door = r.doors.find((d) => near(d, 85.77, -13.9, 1.6));
 console.log('doors', JSON.stringify({ schoolDoor, s28Door }));

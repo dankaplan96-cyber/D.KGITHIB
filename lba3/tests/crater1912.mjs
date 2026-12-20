@@ -45,12 +45,12 @@ const fromSave = async (name, q, at = null) => {
 };
 
 const PARTS = process.env.PARTS || '1234';
-let m1 = null;
+let m1 = null, measure = null;   // (measure: set in part 1, used again in part 4)
 // ---------------------------------------------------------------- 1 the place
 if (PARTS.includes('1') || PARTS.includes('2')) {
 await fromSave('base-07-dig.save.json', '');
 // the ground against the original's (floor, ring, the rim's height out along 72 rays), the paint; ?crater1912=old too
-const measure = async () => { const G = game, D = G.rooms.desert, o = TT.o;
+measure = async () => { const G = game, D = G.rooms.desert, o = TT.o;
   const F = await import('/src/game/desert1812/craterfine.js'), L = await import('/src/game/desert-layout.js'), DS = await import('/src/game/desert.js');
   const bytes = Uint8Array.from(atob(F.HEIGHTS), (c) => c.charCodeAt(0)), fit = DS.DESERT_FIT, c = Math.cos(fit.deg * Math.PI / 180), s = Math.sin(fit.deg * Math.PI / 180);
   // the original's height at our (x, z), from its own grid (bilinear)
@@ -128,12 +128,13 @@ check('3 old saves on the old steps\' cut, the old dune cut and inside a stone: 
 // ---------------------------------------------------------------- 4 ?crater1912=old
 if (PARTS.includes('4')) {
 await fromSave('base-07-dig.save.json', '&crater1912=old');
-r = await ev(() => { const G = game, D = G.rooms.desert, o = TT.o;
+let r = await ev(() => { const G = game, D = G.rooms.desert, o = TT.o;
   const oldWall = G.physics.colliders.filter((q) => q.enabled !== false && q.type === 'box' && Math.max(q.hw || 0, q.hd || 0) > 1.2 && q.z - o.z > -20.3 && q.z - o.z < -19.5 && q.x - o.x > -9 && q.x - o.x < -3.4).length;
   return { steps: !!D.dp1?.stepsTop, route: !!D.dp1?.route, oldWall, d4: !!D.d4 }; });
 check('4 ?crater1912=old: D4\'s crater (the cemetery\'s walls and steps, no new way in)', r.d4 && r.steps && !r.route && r.oldWall > 0, r);
 // (the same measure on D4's crater, for the doc's before and after: info only)
-const m0 = await ev(measure);
+const m0 = measure && m1 ? await ev(measure) : null;
+if (m0)
 console.log('before/after', JSON.stringify({ before: { floorMax: m0.fMax, floorMean: m0.fMean, ringP90: m0.r90, ringMean: m0.rMean, rimOff: m0.rimOff.length, rimGaps: m0.rimGapsOurs, paint: m0.paint, fWorst: m0.fWorst, rWorst: m0.rWorst }, after: m1 && { floorMax: m1.fMax, floorMean: m1.fMean, ringP90: m1.r90, ringMean: m1.rMean, rimOff: m1.rimOff.length, rimGaps: m1.rimGapsOurs, paint: m1.paint }, origGaps: m0.rimGapsOrig }));
 await browser.close();
 }

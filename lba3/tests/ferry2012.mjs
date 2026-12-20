@@ -83,4 +83,5 @@ r = await ev(() => ({ ch: game.flags.chapterKey, shown: TT.ferryShown() }));
 check('3 chapter 13: the ferry moored at the desert\'s quay and shown', r.shown, r);
 await roundTrips('3 chapter 13:');
 
-await done(browser);
+await browser.close();
+done();

@@ -56,14 +56,19 @@ await ev(CH4); await ev(HELP);
 
 // ---------------------------------------------------------------- 1 first route: the pier, the square, Kesh, back
 const r1 = await ev(() => { const G = game, h = G.hero, out = {};
-  G.enterRoom('desert', { ...dp.L(-104, 4), a: Math.PI / 2 }, true); G.step(0.5); P.settle(); window.__dp1R = G.rooms.desert;
+  // (DESERT-1812 D5: the old wooden pier is gone (its deck over the sea now): the route starts on the beach at the
+  //  breakwater's root, D5's own start (desert1812d5.mjs 2), and comes back there)
+  const PIER = G.rooms.desert?.d5 || !G.rooms.desert ? [-86.0, -6.0] : [-104, 4];
+  G.enterRoom('desert', { ...dp.L(...PIER), a: Math.PI / 2 }, true); G.step(0.5); P.settle(); window.__dp1R = G.rooms.desert;
+  const D5PIER = !!G.rooms.desert.d5, START = D5PIER ? [-86.0, -6.0] : [-104, 4];
+  if (PIER[0] !== START[0]) { G.enterRoom('desert', { ...dp.L(...START), a: Math.PI / 2 }, true); G.step(0.5); P.settle(); }
   out.square = dp.go(-77.0, 2.2);
   const R = dp.R(), F = R.dp1.fountain; out.fountain = dp.read(F.x + 2.0, F.z + 0.6, 'fountain');
   const cafe = R.dp1Reads.find((q) => q.id === 'cafe'); out.cafe = dp.read(cafe.x, cafe.z, 'cafe');
   const baz = R.dp1Reads.find((q) => q.id === 'bazaar'); out.bazaar = dp.read(baz.x, baz.z, 'bazaar');
   out.arch = dp.go(-71.0, 3.6);
   const bd = R.baldino.door; out.baldino = dp.go(bd.x - 3400 + Math.sin(bd.ry) * 1.4, bd.z + Math.cos(bd.ry) * 1.4);
-  out.back = dp.go(-102, 4);
+  out.back = D5PIER ? dp.go(-86.0, -6.0) : dp.go(-102, 4);
   return out; });
 check('1a from the pier up the quay street to the harbour square, walked', r1.square.r === 'arrived', r1.square);
 check('1b the fountain read in the square: dry while the pump is seized', r1.fountain.r !== 'go:stuck' && /dry/i.test(r1.fountain.said), r1.fountain);

@@ -91,7 +91,8 @@ check('2c no grey outcrop paint on flat open sand (the original under 3 m, slope
 check('2d the original\'s rock masses (6.8 m and up, away from our places and tracks) read as rock, not a grey ring round a sandy dome', s2.sample.mass > 50 && s2.sample.massRock / s2.sample.mass > 0.85, { mass: s2.sample.mass, rock: s2.sample.massRock });
 // (DESERT-1812 D2: Kesh's houses and paving on the original's block take the shrubs that stood there: 98 kept of 131;
 //  KD2=0 for the island before D2, held to 100 as before)
-const SHRUBS_MIN = process.env.KD2 === '0' ? 100 : 90;
+//  CRATER-1912's crater and D5/HARBOURFLAT's harbour together clear a few more: 90 kept, held to 85)
+const SHRUBS_MIN = process.env.KD2 === '0' ? 100 : /crater1912=old\b/.test(process.env.QUERY || '') ? 90 : 85;
 check('2e loose rocks on open sand dropped and the shrubs gathered into patches (both thinned, neither gone)', s2.clean && s2.clean.looseKept < s2.clean.looseDrawn && s2.clean.looseKept > 0 && s2.clean.shrubsOut > 0 && s2.clean.shrubsKept > SHRUBS_MIN, s2.clean);
 // walked: across the biggest filled pool's place, and over the north plain
 const big = filled.slice().sort((a, b) => b[2] - a[2])[0] || [3, -103];
