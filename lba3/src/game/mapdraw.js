@@ -27,6 +27,7 @@ import { WATER_FLOOR } from '../engine/physics.js';
 import { textures } from '../engine/textures.js';
 import { ihomeName } from './ihomes.js';
 import { perch } from './dinofly206.js';
+import { D5 } from './desert1812/harbour.js';   // (DESERT-1812 D5: the desert's landing is the quay)
 const PERCH_AT = (id) => perch(id)?.at;   // (DINOFLY-206: a perch's place on the map, while the Dino-Fly flies; ?dinofly206=1 only)
 
 const PAL = {
@@ -342,7 +343,7 @@ export function regionPlaces(g, region) {
     if (g.story?.df?.open()) add(PERCH_AT('citadel'), 'mp_dfly', 2);   // (DINOFLY-206: the perches while he flies; ?dinofly206=1 only)
   } else if (region === 'desert') {
     const R = g.rooms.desert;
-    add(R.plaza, 'mp_kesh'); add(R.oasis, 'mp_oasis'); add(R.dock, 'mp_pier'); add(R.camp, 'mp_camp');
+    add(R.plaza, 'mp_kesh'); add(R.oasis, 'mp_oasis'); add(D5 ? (g.travel?.points?.desert_ferry || R.dock) : R.dock, D5 ? 'mp_quay' : 'mp_pier'); add(R.camp, 'mp_camp');   // (DESERT-1812 D5: named at the ferry's stop, the inner quay's root (its blue diamond))
     if (R.post) add({ x: (R.post.x0 + R.post.x1) / 2, z: (R.post.z0 + R.post.z1) / 2 }, 'mp_post');
     add(R.dig, 'mp_dig'); add(R.ruins, 'mp_condenser', 2);
     const VL = g.story?.lines;   // (VEHICLES-2, P191: Hesk's yacht line's three stops while it runs)

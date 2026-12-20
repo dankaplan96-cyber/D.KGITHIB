@@ -28,6 +28,16 @@ import * as THREE from 'three';
 import { revealBeat } from './revealcam.js';
 import { handTo } from './reach.js';
 import '../text/digtest.js';
+import { CLEAR4 } from '../clear4.js';   // (CLEAR-4: the stand's place in the headline; the star on the lever, then the paper)
+import '../text/clear4.js';
+import { openCloseup, CLOSEUP_W1 } from '../closeup613.js';
+import { CTRL_W1 } from '../closeup613w1.js';
+// CU-1912 (the owner, 19.12, a photo at the test stand: "I'm missing a close-up screen here"): the cutoff's prompt opens
+// the stand's board enlarged, as the other small devices do (CLOSEUP-613): the DRILL dial with its red mark, the GROUND
+// dial, and the cutoff lever. The lever runs the drill up there and then, the needle climbs live on the screen, and
+// pulled again it cuts: the close-up closes and the cut plays as before (the watch, the kicks, the lines). Nothing new is
+// saved. `?cu1912=old` (or `?closeup613w1=old`): the lever's prompt as before.
+const CU1912 = CLOSEUP_W1 && (typeof location === 'undefined' || !/[?&]cu1912=old\b/.test(location.search));
 
 const RED = 0.9;      // the load at which the bit is down (the red mark is 1)
 const CLIMB = 5.0;    // s: a standing drill to the red
@@ -89,8 +99,8 @@ export class TestThread {
   objective4() {
     const f = this.f, ch = this.ch;
     if (!this.open4 || !(f.dt_hail || f.dt_dark)) return null;
-    if (!f.dt_second) return ch.goal('dt_obj_test') + ch.sub(!!f.dt_cut, 'dt_sub_cut');
-    if (!f.dt_again) return ch.goal('dt_obj_again') + ch.sub(!!this.S?.cut.on, 'dt_sub_run') + ch.sub(false, 'dt_sub_red');
+    if (!f.dt_second) return ch.goal(CLEAR4 ? 'cl4_obj_test' : 'dt_obj_test') + ch.sub(!!f.dt_cut, 'dt_sub_cut');
+    if (!f.dt_again) return ch.goal(CLEAR4 ? 'cl4_obj_again' : 'dt_obj_again') + ch.sub(!!this.S?.cut.on, 'dt_sub_run') + ch.sub(false, 'dt_sub_red');
     return ch.goal('dt_obj_strip');
   }
   objective5() {
@@ -102,6 +112,11 @@ export class TestThread {
   marker() {
     const S = this.S, f = this.f;
     if (!S) return null;
+    // (CLEAR-4: once Dallan has hailed him, the thing to use: the cutoff lever while it waits, then the recorder's paper)
+    if (CLEAR4 && this.open4 && f.dt_hail && !f.dt_strip) {
+      if (f.dt_again) return S.strip;
+      if (!f.dt_cut || (f.dt_second && !f.dt_again)) return S.cut.touch();
+    }
     if (this.open4 && (f.dt_hail || f.dt_dark)) return S.board;
     if (this.open5 && f.dt_wire) return S.board;
     return null;
@@ -139,26 +154,13 @@ export class TestThread {
       case 'dt_drive': ch.chain([['hero', this.D.pump.drive.hot ? 'dt_drive_hot' : 'dt_drive_cold']]); return true;
       case 'dt_cut': {
         const p = S.cut.touch();
+        // (CU-1912: he steps up to the lever first, as before, so he stands at it when the close-up shuts again: its
+        //  prompt is his then, not Dallan's beside it)
+        if (CU1912) { this.busy = true; handTo(h, p, () => { this.busy = false; openCloseup(g, this.standCloseup(), 2); }, null, () => { this.busy = false; }); return true; }
         this.busy = true;
         handTo(h, p, () => {
-          g.audio.play('lever', S.board);
-          if (S.cut.on) {
-            // the cutoff: the drill winds down; was the bit down?
-            S.cut.set(false);
-            const load = this.run?.phase === 'spin' ? this.run.load : 1;
-            if (!f.dt_cut) f.dt_cut = true;
-            this.run = { phase: 'down', t: 0, load0: load, good: load >= RED, k: 0 };
-            g.audio.play('clunk', this.D.bore);
-            if (this.run.good) this.watch();
-          } else {
-            // lever up: the drill winds up from a standstill, its needle climbing to the red
-            S.cut.set(true); S.setSpin(true);
-            this.run = { phase: 'spin', t: 0, load: 0 };
-            g.audio.play('liftWinch', this.D.bore);
-            this.busy = false;
-            if (!this.ranUp) { this.ranUp = true; ch.chain([['hero', 'dt_runup']], () => g.updateObjective()); } else g.updateObjective();
-            return;
-          }
+          if (S.cut.on) this.cutNow();
+          else { this.runUp(); return; }
           this.busy = false;
         }, null, () => { this.busy = false; });
         return true;
@@ -188,6 +190,84 @@ export class TestThread {
         return true;
     }
     return false;
+  }
+  // the cutoff: the drill winds down; was the bit down?
+  cutNow() {
+    const g = this.game, f = this.f, S = this.S;
+    g.audio.play('lever', S.board);
+    S.cut.set(false);
+    const load = this.run?.phase === 'spin' ? this.run.load : 1;
+    if (!f.dt_cut) f.dt_cut = true;
+    this.run = { phase: 'down', t: 0, load0: load, good: load >= RED, k: 0 };
+    g.audio.play('clunk', this.D.bore);
+    if (this.run.good) this.watch();
+  }
+  // lever up: the drill winds up from a standstill, its needle climbing to the red (quiet: the close-up's caption says it)
+  runUp(quiet = false) {
+    const g = this.game, S = this.S, ch = this.ch;
+    g.audio.play('lever', S.board);
+    S.cut.set(true); S.setSpin(true);
+    this.run = { phase: 'spin', t: 0, load: 0 };
+    g.audio.play('liftWinch', this.D.bore);
+    this.busy = false;
+    const first = !this.ranUp; this.ranUp = true;
+    if (first && !quiet) ch.chain([['hero', 'dt_runup']], () => g.updateObjective()); else g.updateObjective();
+    return first;
+  }
+  // CU-1912: the stand's board enlarged (closeup613.js): DRILL, GROUND, the cutoff lever
+  standCloseup() {
+    const S = this.S, T = this;
+    const load = () => (T.run?.phase === 'spin' ? T.run.load : S.cut.on ? 1 : 0);
+    return {
+      title: 'dt_cu_title',
+      note: 'dt_cu_note',
+      ctrl: CTRL_W1,
+      steps: 2,
+      angle: (v) => -2.1 + 4.2 * v,   // (from the zero on the left round to the red on the right)
+      parts: () => {
+        const l = load();
+        return [
+          { value: l, num: '', kind: 'drill', label: !S.cut.on ? 'dt_cu_stopped' : l >= RED ? 'dt_cu_down' : 'dt_cu_climb', lamp: S.cut.on && l >= RED ? '#ff3a28' : null },
+          { value: 0, num: '', kind: 'ground', label: 'dt_cu_quiet' },
+          { value: S.cut.on ? 1 : 0, num: '', kind: 'lever', label: S.cut.on ? 'dt_cu_lever_cut' : 'dt_cu_lever_run' },
+        ];
+      },
+      paint: (x, p, R, ang, on) => T.paintPart(x, p, R, ang, on),
+      turn: (i) => {
+        if (i === 0) return ['hero', !S.cut.on ? 'dt_board_off' : load() >= RED ? 'dt_board_pre' : 'dt_board_run'];
+        if (i === 1) return ['hero', 'dt_cu_ground_read'];
+        if (S.cut.on) return { close: true, then: () => T.cutNow() };
+        T.runUp(true);
+        return ['hero', 'dt_runup'];
+      },
+      tick: (dt) => { if (T.run?.phase === 'spin') T.stepRun(dt); },
+    };
+  }
+  // CU-1912: a part of the board, drawn (a dial's face with its marks and needle, or the lever in its slot)
+  paintPart(x, p, R, ang, on) {
+    if (p.kind === 'lever') {
+      x.fillStyle = '#20262b'; x.beginPath(); x.roundRect?.(-R * 0.55, -R * 0.95, R * 1.1, R * 1.9, R * 0.12); x.fill();
+      x.fillStyle = '#0b0d0f'; x.fillRect(-R * 0.08, -R * 0.75, R * 0.16, R * 1.5);
+      x.fillStyle = '#e8eef0'; x.font = `800 ${Math.round(R * 0.16)}px system-ui, sans-serif`; x.textAlign = 'center';
+      x.fillText('RUN', 0, -R * 0.84); x.fillStyle = '#ff5a40'; x.fillText('CUT', 0, R * 0.86);
+      const y = p.value ? -R * 0.55 : R * 0.55;
+      x.strokeStyle = '#9aa3a8'; x.lineWidth = R * 0.12; x.beginPath(); x.moveTo(0, 0); x.lineTo(0, y); x.stroke();
+      x.fillStyle = '#d8281c'; x.beginPath(); x.arc(0, y, R * 0.2, 0, Math.PI * 2); x.fill();
+      x.fillStyle = 'rgba(255,255,255,0.35)'; x.beginPath(); x.arc(-R * 0.06, y - R * 0.06, R * 0.07, 0, Math.PI * 2); x.fill();
+      return;
+    }
+    x.fillStyle = '#2a2f33'; x.beginPath(); x.arc(0, 0, R + 6, 0, Math.PI * 2); x.fill();
+    x.fillStyle = '#f2ecdc'; x.beginPath(); x.arc(0, 0, R, 0, Math.PI * 2); x.fill();
+    const a0 = -2.1 - Math.PI / 2, a1 = 2.1 - Math.PI / 2;
+    if (p.kind === 'drill') { x.strokeStyle = '#d8281c'; x.lineWidth = R * 0.12; x.beginPath(); x.arc(0, 0, R * 0.78, a0 + (a1 - a0) * RED, a1); x.stroke(); }
+    x.strokeStyle = '#1c1c1c'; x.lineWidth = Math.max(2, R * 0.03);
+    for (let k = 0; k <= 10; k++) { const a = a0 + ((a1 - a0) * k) / 10, r0 = k % 5 ? R * 0.84 : R * 0.76; x.beginPath(); x.moveTo(Math.cos(a) * r0, Math.sin(a) * r0); x.lineTo(Math.cos(a) * R * 0.94, Math.sin(a) * R * 0.94); x.stroke(); }
+    x.fillStyle = '#1c1c1c'; x.font = `800 ${Math.round(R * 0.17)}px system-ui, sans-serif`; x.textAlign = 'center';
+    x.fillText(p.kind === 'drill' ? 'DRILL' : 'GROUND', 0, R * 0.45);
+    x.save(); x.rotate(ang);
+    x.strokeStyle = '#1c1c1c'; x.lineWidth = R * 0.06; x.beginPath(); x.moveTo(0, R * 0.12); x.lineTo(0, -R * 0.8); x.stroke();
+    x.restore();
+    x.fillStyle = '#2a2a2a'; x.beginPath(); x.arc(0, 0, R * 0.1, 0, Math.PI * 2); x.fill();
   }
   // a good cut: he stands and watches the dials while the drill stops and the ground answers (a close look at the board)
   watch() {

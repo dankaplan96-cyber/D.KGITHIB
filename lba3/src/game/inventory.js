@@ -134,6 +134,25 @@ const DRAW = {
     x.strokeStyle = '#e0b25a'; x.lineWidth = 5; x.beginPath(); x.arc(38, 30, 17, 0, 7); x.stroke();
     x.fillStyle = radial(x, 30, 58, 10, '#c08050', '#6a4426'); x.save(); x.translate(30, 56); x.rotate(0.5); x.fillRect(-5, -14, 10, 24); x.restore();
   },
+  // CH19: the Cold Flask (pale enamel, a brass pump head, its mist), the coupling ring, the shipping ledger
+  coldflask(x) {
+    x.strokeStyle = 'rgba(190,236,255,0.8)'; x.lineWidth = 2; for (const r of [7, 12]) { x.beginPath(); x.arc(52, 14, r, 2.4, 3.6); x.stroke(); }
+    x.fillStyle = '#e0b25a'; x.fillRect(31, 10, 10, 10); x.fillRect(41, 12, 12, 4);
+    x.fillStyle = radial(x, 32, 40, 26, '#f4fbff', '#8ab8c8'); x.beginPath(); x.moveTo(30, 20); x.lineTo(42, 20); x.quadraticCurveTo(60, 30, 58, 50); x.quadraticCurveTo(56, 66, 36, 66); x.quadraticCurveTo(16, 66, 14, 50); x.quadraticCurveTo(12, 30, 30, 20); x.fill();
+    x.fillStyle = '#2f7a84'; x.fillRect(14, 36, 44, 6);
+    x.fillStyle = radial(x, 36, 52, 7, '#ffffff', '#4ab8e8'); x.fillRect(30, 46, 12, 12);
+  },
+  ring19(x) {
+    x.strokeStyle = '#4a4c54'; x.lineWidth = 9; x.beginPath(); x.arc(36, 38, 20, 0, 7); x.stroke();
+    x.strokeStyle = '#7a7c84'; x.lineWidth = 2; x.beginPath(); x.arc(34, 36, 22, 3.6, 5.2); x.stroke();
+    x.fillStyle = '#c89a3c'; x.fillRect(29, 12, 14, 8); x.fillRect(29, 56, 14, 8);
+    x.fillStyle = '#6a4a1a'; for (const y of [16, 60]) { x.beginPath(); x.arc(36, y, 2.2, 0, 7); x.fill(); }
+  },
+  ledger19(x) {
+    x.fillStyle = '#7a3a2a'; x.fillRect(14, 12, 44, 52); x.fillStyle = '#f2e8cc'; x.fillRect(18, 15, 38, 46);
+    x.strokeStyle = '#8a7a5a'; x.lineWidth = 1; for (let y = 22; y < 58; y += 6) { x.beginPath(); x.moveTo(22, y); x.lineTo(52, y); x.stroke(); }
+    x.fillStyle = '#c03030'; x.beginPath(); x.arc(46, 48, 5, 0, 7); x.fill(); x.fillStyle = '#e0b25a'; x.fillRect(14, 12, 4, 52);
+  },
   pearl(x) { x.fillStyle = radial(x, 36, 36, 20, '#ffffff', '#ff9a3a'); x.beginPath(); x.arc(36, 36, 17, 0, 7); x.fill(); x.fillStyle = 'rgba(255,200,80,0.35)'; x.beginPath(); x.arc(36, 36, 26, 0, 7); x.fill(); },
   // SHOPS-1 (story/shops.js): honey in a glazed jar, the Esmers' spice tea, a cabin ticket, Sefa's parcel
   honey(x) { x.fillStyle = radial(x, 36, 42, 22, '#ffd070', '#c07010'); x.beginPath(); x.moveTo(20, 24); x.lineTo(52, 24); x.quadraticCurveTo(62, 46, 52, 64); x.lineTo(20, 64); x.quadraticCurveTo(10, 46, 20, 24); x.fill(); x.fillStyle = '#2f8a9a'; x.fillRect(16, 40, 40, 5); x.fillStyle = '#f2e8cc'; x.fillRect(22, 14, 28, 10); x.strokeStyle = '#8a5a30'; x.lineWidth = 2; x.strokeRect(22, 14, 28, 10); },
@@ -146,9 +165,9 @@ const DRAW = {
 export function paintIcon(kind, x) { (DRAW[kind] || DRAW.part)(x); }
 const cache = {};
 // (WEAPON-SWITCH: the weapons too, as LBA2 chose its weapon in the inventory: E takes it in hand)
-const USE = new Set(['penguin', 'protect', 'conch', 'lantern', 'jetpack', 'pocketset', 'lance', 'fork', 'line', 'heatflask', 'rlens', 'ball', 'glove', 'blowgun', 'blowtron', 'laser', 'lightning', 'wind']);
+const USE = new Set(['penguin', 'protect', 'conch', 'lantern', 'jetpack', 'pocketset', 'lance', 'fork', 'line', 'heatflask', 'rlens', 'coldflask', 'ball', 'glove', 'blowgun', 'blowtron', 'laser', 'lightning', 'wind']);
 // (TEXT-613: the weapons whose cards end with the shared how-to, inv_how_wheel)
-const WHEEL613 = new Set(['blowgun', 'blowtron', 'laser', 'glove', 'lightning', 'wind', 'lance', 'fork', 'line', 'heatflask', 'rlens']);
+const WHEEL613 = new Set(['blowgun', 'blowtron', 'laser', 'glove', 'lightning', 'wind', 'lance', 'fork', 'line', 'heatflask', 'rlens', 'coldflask']);
 export function itemIcon(kind) {
   if (cache[kind]) return cache[kind];
   const [c, x] = ctx();
@@ -233,7 +252,8 @@ export class Inventory {
     if (a.fork) add('fork', 'fork');   // (EQUIP-2b: E puts each in his hand)
     if (a.line) add('line', 'line');
     if (a.heatflask) add('heatflask', 'heatflask', a.heat > 0 ? `${Math.ceil(a.heat)}s` : null);
-    if (a.rlens && g.weapons?.owns('rlens')) add('rlens', 'rlens');   // (TEMPLE-163: Ilka's Resonance Lens; E puts it in his hand)
+    if (a.rlens && g.weapons?.owns('rlens')) add('rlens', 'rlens');
+    if (a.coldflask && g.weapons?.owns('coldflask')) add('coldflask', 'coldflask', `${a.cold}/6`);   // (CH19: the Cold Flask; E puts it in his hand)   // (TEMPLE-163: Ilka's Resonance Lens; E puts it in his hand)
     return out;
   }
   // the counters: one small strip, each still selectable for its name and line

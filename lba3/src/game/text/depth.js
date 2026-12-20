@@ -77,6 +77,10 @@ Object.assign(STR.en, {
   dx_fig_look0: 'An old stone figure with painted eyes. It stares across the sand, at nothing much.',
   dx_fig_look1: "Painted eyes, like the other one's. It stares down at the sand flat, at nothing much.",
   dx_fig_both: '(Both of them stare at the same patch of sand. Why paint eyes for that?)',
+  // (DESERT-1812 D5: the two figures are the harbour's lighthouses, on the original's spots)
+  dx_fig_look0_lh: 'The green lighthouse. Someone painted eyes on it. They stare across the sand, at nothing much.',
+  dx_fig_look1_lh: "Painted eyes, like the green one's. This one stares down at the sand flat, at nothing much.",
+  dx_fig_both_lh: '(Both lighthouses stare at the same patch of sand. Why paint eyes for that?)',
   dx_fig_after: 'Still staring at the hatch. They look pleased with themselves.',
   dx_brosk_1: 'You dig like a local now. My grandfather used to say: dig where the stone people look.',
   dx_brosk_2: 'He never dug, mind. He said it looked like work.',
@@ -88,8 +92,10 @@ Object.assign(STR.en, {
   dx_hatch_open: "A dry box inside, and a note in a surveyor's hand.",
   dx_hatch_note: "(The note: 'Drilling stopped. The ground SANG. Hole filled, no marker, by order.')",
   dx_hatch_after: 'Survey 7, open to the sky. The figures can stop staring now.',
+  dx_hatch_after_lh: 'Survey 7, open to the sky. The lighthouses can stop staring now.',
   dx_j_gaze: "Brosk's grandfather: dig where the stone people look.",
   dx_j_gaze_fig: 'The two painted figures west of Kesh stare at the same patch of sand.',
+  dx_j_gaze_fig_lh: 'The two lighthouses at the harbour have painted eyes. Both stare at the same patch of sand.',
   dx_j_gaze_shovel: 'Give Brosk his shovel back.',
 
   // ---- UND-1: the source (the crystal galleries; wave 2)

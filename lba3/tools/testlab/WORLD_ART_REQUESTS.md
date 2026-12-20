@@ -8516,3 +8516,177 @@ Faces fighting in rooms again (Water Office chequer stair-step, School practice 
 - Left as they were, listed in the test with ceilings: p68_library turned shelves, sewer slime decals, nellhouse bars, house panel, Bù temple shells (temple161.js, not edited).
 - Not edited: desert*.js, bu70.js, temple161.js, park170.js, life165e/f. Their Kits pass through Kit.flush(), so settleKit reaches them behind the switch.
 - Test `tests/zfight1812.mjs` (29 rooms); doc `docs/lba-maturity/ZFIGHT-1812.md`; pictures `captures/zfight-1812/`.
+
+## 18.12 DESERT-1812 D0: district split and anchors
+
+D0 of `docs/lba-maturity/DESERT-1812-AUDIT.md` section 8, on `local/desert-1812-d0` (on top of the temple placement and the cloud's `ccr-c1c2c4b9-dep6ed`). No visible change. Nothing is pushed.
+
+- New files, plain data, one per district (`src/game/desert1812/`): `oasis.js` (D1), `kesh.js` and `glider.js` (D2), `extras.js` (D3: the post and its pieces, the camp, the corral; the dig and the condenser hall as the crew's anchors), `crater.js` (D4: the School, the bunkhouse, the dormitory, the cemetery, Tali's court), `harbour.js` (D5: the pier, the ferry's point, the pool mask and plaza, the figures, the lighthouse, the jetty), `park.js` (D6), `paths.js` (D7: the tracks, the yacht's stop, ends and routes).
+- The old modules import them and re-export the same names (`desert.js`, `desertold.js`, `desertpolish1-4.js`, `keshlife.js`, `desert73.js`, `travel.js`), so no other reader changed.
+- Anchored: storylife.js's desert rounds (the cafe, bazaar, hatch and fountain people; the washerwoman; the School group and its basin and herb bed; Oni at the dormitory; the dig crew's post legs and yard to the post, their dig legs to the dig); R.npcSpots from their places; the Port Ludo pitch and Gleb's spot from the square; travel.js's ferry point from the dock and the glider's from its field; containers.js's yacht rings from the yacht's ends. New room anchors: `R.cafe`, `R.kesh.wash`, `R.schoolYard`, `R.dorm`, `R.netArrive` (story/network.js reads it for chapter 10's landing).
+- Proof: `tests/desert1812d0.mjs` dumps every desert mesh (world vertices), collider, ground point, door, room number, round point, travel point and quest marker in chapter 4, with and without `?desert1812=old`, and diffs against a dump taken on the parent commit: max delta 0 (at 1 um), every vertex hash equal.
+- Not anchored (left for the district that needs them): walkrounds.js's Kesh roster (Safi, Tamu, Bashir; the plan keeps them in the block), storylife.js KESH_LIFE (the pebbles and Safi's jars by the old pool, D1), teststand.js and desertdress.js (the stand, the post's dressing: D3), story/depth.js DRIFT, story/wave5.js and story/wave8.js (plain world numbers, not in section 9).
+
+## 18.12 DESERT-1812 kit: missing originals for the owner's OK
+
+The owner wants Desert Island within 1–2 m of LBA2, with every missing original at its spot (DESERT-1812-AUDIT.md, decision 4). This kit builds those pieces as our own models, plus the village lamps the cloud ordered. **Nothing is placed**: each district branch places its own pieces.
+- Sheet for the owner: `captures/desert-1812/kit-sheet.jpg`. It is the game's renderer (RTX 4060, High, 1920×1080, a fresh profile, chapter 4), each piece on the desert's sand beside Twinsen, labelled with its triangles.
+- Pieces: `assets/poly/desert1812kit.json`, built by `tools/blender/desert1812kit_poly.py` (Blender 5.3; kit153's AO baked on the GPU). The doc is `docs/lba-maturity/DESERT-1812-KIT.md`, with each piece, its colliders and spots, and where each district places it at the original's coordinates.
+- 29 pieces, 10,762 triangles in all; the largest is the boat at 929:
+  - harbour: the modular dark rock breakwater (run, corner, end with the tower pad), the green/white and red/white lighthouses, quay cones, the harbour boat, the cargo crane, crates, a pallet, the yellow saucer;
+  - Kesh: the granite house S36 (keyhole door, lattice window, lattice gate), the double street lamp, teal lattice panels and pillar, a drying rack;
+  - lamps (the cloud's order): an oil lantern on a door bracket, a tall lantern post (also the crater's lantern, 56);
+  - crater: the horned statue, the mossy gateway with its rubble pillars and grille, the dead red tree, the School's stone tub, barbed wire on X posts, the skull warning sign;
+  - park: the white balustrade on its terrace (run, corner, post), the TEMPLE PARK billboard;
+  - oasis: the torch posts and log.
+- The island's language as on the temple: peach and sand stone in large calm courses, the red band, teal trim and dome caps, brass and copper. No busy brick and no blank flats.
+- The lamps' glass is a new kit slot, `glass`. `kitpack.js` gives it a warm glowing material named `userData.lamp315`, so lightlamps.js lights it by the hour. No new lights. This is the only game file touched; no earlier kit has a glass slot.
+- Tests: module-parse PASS; `tests/desert1812kit.mjs` (new) PASS, 9 checks. No measurement.
+- Not built: the racetrack pieces (decision 1), the park gate's totems (not in decision 4's list), and the containers (ours match).
+- **Follow-up, 18.12 (the owner):** the spaceships must be like everywhere else in the game. The kit's saucer is gone: D5 places the game's own shuttle, `esmerShuttle({ landed: true })` from `src/game/shuttle.js`, at the original saucer's spot (-47.82, -76.92), scaled to about 7.6 m across. The reuse check also took out the kit's crate: the harbour's crates are ORDER-138's desert `oldCrate` at 1.66 m, as `desertold.js`'s crate() scales it. Kept, as the game has nothing in the island's look for the same job: pallet, quay cones, the three lamps (the cloud's order), the horned statue, the skull sign, crane, boat and lighthouses; the reasons are in DESERT-1812-KIT.md. Now 27 pieces, 10,212 triangles. The sheet's tile 5 shows the real shuttle beside Twinsen. The owner approved the rest of the kit on 18.12. Tests: module-parse PASS (746 files); `tests/desert1812kit.mjs` PASS, 9 checks.
+
+## 18.12 DESERT-1812 D1: the oasis
+
+D1 of `docs/lba-maturity/DESERT-1812-AUDIT.md` section 8, on `local/desert-1812-d1`. Everything is behind `?desert1812=old`, which still gives today's island to 1 mm (`tests/desert1812d0.mjs`). Nothing is pushed. Details: `docs/lba-maturity/DESERT-1812-D1.md`.
+
+- The pool moved from Kesh's plain (-40, -15) to the original's south-shore oasis, in the original's outline: its water's middle is 0.08 m from the original's. Its three palms are on the original's (0, 0.10 and 0.81 m), and the kit's `torchGate` stands on the original's torch posts (0.08 and 0.09 m).
+- The wind-pump: the original has none there. It is kept at the approved (-54, 40) on the pool's east bank for its story role (chapter 4's gears, chapter 5's pipe), with the pour 2.06 m from the pipe's end.
+- The granite house S36 (kit `graniteHouse`, mirrored) stands on its original spot (0 m) on the old pool's ground. Its door is in the north wall's east end, 0.78 m from the original's door zone. It is a closed door ("Locked."): there is no room behind it yet (D2). It goes through DOORS-613's list, not `R.shutDoors`, so the goods and plants keep their places.
+- Ground: the old pool's and the old pump's places are the original's again (worst -0.10 and -0.37 m). The plaza and house 4 are left for D2, so a sand bank (walked by the keys) rises from the old pool's place to the 5 m plaza. The new place is unchanged except under the water (cut by at most 0.45 m) and the pump's pad.
+- Hooks: R.oasis (rimPt, sani, pour), oasisEdge, oasisPipe, oasisDrink, oasisStake, the pump's targets; steam.js (the fill on the rim, the pour, the star), dig.js, desertlife.js, wave5.js, KESH_LIFE.jars, walkrounds' oasis stops, castrounds' pump and water looks, containers' keeps, and the old-save mover (an old save on the old pool's ground lands at the new pool's edge).
+- Tests: desert1812d1 (new) PASS, 15 checks; desert1812d0 PASS; puzzles205 B PASS; desert1812t, desert-polish3, edges168, life165 and feet-on-surface (desert) PASS; module-parse PASS. chapter5: its oasis steps pass, and its 3 later failures are the same with `?desert1812=old`. chapter4: the 25 known failures, none new.
+- Pictures: `captures/desert-1812/d1/` (before and after, RTX 4060 High 1920x1080). The comparison sheet with the original is outside the repo (`setup/lba2study/desert/review/d1/d1-compare.jpg`).
+
+## 19.12 DESERT-1812 D2: Kesh and Port Ludo
+
+D2 of `docs/lba-maturity/DESERT-1812-AUDIT.md` section 8, on `local/desert-1812-d2` (from D1). Everything is behind `?desert1812=old`, which still gives D1's island to 1 mm (`tests/desert1812d0.mjs`). The doc is `docs/lba-maturity/DESERT-1812-D2.md`.
+
+- The town is on the original's block: S39 (Brosk's keyhole house, door 0.52 m from the original's), building 27 (Lumi's room, 0.03 m), S35 (the flat house, Hesk's lodging, door 0.37 m), S38 (Baldino's, the gold dome moved onto it, door 0.72 m), and S36 is Tarra's house (her door, 0.84 m; D1's shut kit door gone). Safi's family's house moved to the oasis's east bank. Our houses keep their shapes, palette and calm stone.
+- The fountain is on the original's (0 m), its hatch with it; the café (awning with it) on the beach before S39, 0.33 m from the original's table; the bazaar alone south of the fountain; Port Ludo's bowls in the original's sand court; the cool room on the beach; the wash line off S35; the arch over the ramp from the beach; the glider field on the west beach.
+- Ground: the paving at 1.71–1.85 m and Baldino's terrace at 3.79–4.04 m (the original's 1.85 and 3.84); the old round plaza gone, the original's rock ridge back; walkable joins to the beach, the quay street, the oasis's way, Port Ludo and the School's path.
+- `R.plaza` is desert-local (−49.6, −24.4) (commit 2; commit 1 had −48.6). Old saves: inside an old house → before its new door; on the old plaza → the new plaza.
+- Tests: desert1812d2 (new) PASS; desert1812d1, desert1812d0, desert-polish3, feet-on-surface (desert), desert-polish4 (now on `?desert1812=old`), desert-life, desert1812t, edges168, life165, park170, puzzles205 B, desert-polish1, places164-desert, module-parse PASS. chapter4 (25) and chapter5 (3, TypeError) only their known failures; vehicles2-191's B2 fails the same before D2.
+- Pictures: `captures/desert-1812/d2/` (before and after, RTX 4060 High 1920x1080). The comparison sheet with the original is outside the repo (`setup/lba2study/desert/review/d2/d2-compare.jpg`).
+- Commit 2: the kit's lamps, lattice and wire on the original's spots (`keshd2.js`): 2 double street lamps, 3 door lanterns (S35, S36, S39), 9 lantern posts (the plaza's corners, the oasis's edge, the pier's head, where the paths leave), 3 wire runs, 2 warning signs, 12 lattice panels and a pillar, 2 drying racks. 16 lamps, lit by the hour (lightlamps.js).
+
+## 18.12 DESERT-1812 phase 0
+
+Audit only, no game changes (branch `local/desert-1812-audit`). Owner's rule for this island: identical to LBA2, positions first. Compared against the owner's LBA2 files via the study tables (outside the repo).
+- Docs: `docs/lba-maturity/DESERT-1812-AUDIT.md` (English), `DESERT-1812-AUDIT.he.md` (owner summary), `DESERT-1812-objects.csv` (836 rows: 763 scanned objects, 37 buildings/places, 36 NPCs). Pictures: `captures/desert-1812/audit/` (00/01 are position maps, ours red vs LBA2 blue).
+- Already within 0–3 m of the original: coast, Temple-Park walls/gate/tree/stall/door, Hacienda, lighthouse spots, lamp spots, harbour crane, the mask, the gantry spot, cave doors.
+- Largest position errors: oasis pool ≈ 65 m (it sits in the original town block); fountain 40 m; whole Kesh ≈ 20 m north with 3 houses outside the original town and the gold dome 21 m off; racetrack missing (dig, ridge door and ruins stand on it); dark rock L-breakwater missing (wooden pier 25 m north); great hall on the harbour boat's spot; the dormitory wall on the crane's spot; a crew bunkhouse tower in the cemetery crater (our School door is already in the mask, as the original); café 15 m. Flats off the original ground: Kesh +1.5/+4.6 (west)/+1.6 (north) m, pier road +2.4, camp +2.0, dig +1.7, post pad −1.3.
+- STUDY.md says our Temple-Park sits round the dig: it does not; our park is at the original's coordinates (within 1 m). The racetrack is what we lack.
+- Owner's decisions 18.12 (audit section 6): racetrack, dig and gateway as today; School entered through the mask (bunkhouse out of the crater, pupils to the mask, the wall on the crane's spot cut); our extras with a story role to ground free in the original, the rest cut; every missing original added at its spot as our own model; 1-2 m precision with the original ground (Kesh paving 1.9 m, Baldino terrace 3.8 m); positions only (our shapes and colours stay); NPCs move with their place; the cloud approves story moves, local agents make them; the owner reviews each district before the next.
+- Build plan (audit sections 7-8): D0 split each district's constants into `src/game/desert1812/<district>.js` (no visible change) so branches never share files; then, one district per owner review: D1 oasis to the south shore, D2 Kesh on its block, D3 extras (research post east of the rock, camp trimmed), D4 crater and School (bunkhouse to the new post, dormitory south of the mask), D5 harbour and breakwater (ferry landing into the basin), D6 park details after the temple branch, D7 paths. D1/D3 run in parallel; D2, D4, D5 are prepared during the previous review and merge after it.
+- For the cloud (audit section 9): one message listing every hook that moves, with file, old and new position (steam.js oasis fill and plaza, the pump, the five house doors, Tarra, the café people, the glider field, the post and its crew, the s28 board, the dormitory lamp and oni, the school group, the ferry landing and Doran, the park kiosk and well). Three questions left: the condenser ruins at (12,50), the Monster room mouth, renaming the 's28' id.
+
+## 18.12 DESERT-1812 D3: our extra places
+
+- Branch `local/desert-1812-d3` (worktree lba3-w3), not pushed. Everything behind `?desert1812=old` (gives today's island). Doc: `docs/lba-maturity/DESERT-1812-D3.md`; register: `DESERT-1812-objects.csv`, new column "done D3".
+- Research post moved about 41 m east onto the approved free ground: centre (42, -21) -> (83, -17.5), fence 32 x 26 -> 14 x 19 m (x 76-90, z -27...-8), pad 1.6 -> 0.9 m; the bore (chapter 5's jar walk start) (42, -18) -> (81, -17.4); the test stand, the yacht's stand stop, Dallan, the guard, the crew's yard rounds and the network fight anchored to `POST` / `POST_PARTS` (desert1812/extras.js). The tank lies along the office front's west half; the post's watch walks the north strip (a round past the office woke a save at its door to the drones 2 m off: chapter4's 26th failure, now gone). No original object, door, zone or path inside the new fence (study check).
+- Ilka's camp trimmed to x -18...-5, z -52...-41, flat 3.0 -> 1.8 m over r 12 -> 5 (ground bias +1.61 -> +0.31 m); her gear from the open sand into the camp.
+- Cut: Hesk's 9 flag poles (no quest reads them), the corral's second trough and its goods, the gantry crate, the old post's extras (rug, fire pit, stools, workbench, pipe rack, tarp heap, drums, spool), the track spur to the old gate. The corral's fences, gate and water tank stay.
+- Hacienda: two kit `streetLampDouble` on the original's lamp spots (0.0 m), replacing the horned pillars.
+- Ground: the old post's ground is the original's again (0.00 m mean, 0.00 abs). Old saves on the old post's ground land before the new gate (tested).
+- For D4: `BUNK_SLOT` (87.0, -12.4) kept free in the post's NE corner. The School mask's collider (crater.js SCHOOL_SITE) stands 0.34 m over its drawn top; feet-on-surface finds the float now that the ground behind the mask is the original's.
+- Tests as printed: desert1812d3 PASS (new), desert1812d0 PASS (its `_cam` stamp no longer compared; its old1812 dump is clock-sensitive, one run FAILed and the rerun PASSed), module-parse, edges168, places164-network, puzzles205 B, desert1812t, desert-polish3 (guard 450), life165, desert-life PASS; chapter4 FAIL 25 = the same 25 as `?desert1812=old`; chapter5 FAIL 3 = the same with old; feet-on-surface desert FAIL 1 (the mask, D4); vehicles2-191 FAIL 1 (B2, Doran's boat line, not D3).
+- Pictures: `captures/desert-1812/d3/` (before/after, RTX 4060 High 1080p); compare sheet with the original outside the repo (lba2study/desert/review/d3/d3-compare.jpg).
+
+## 19.12 DESERT-1812 D4: crater and School
+
+- **The crater holds only the original's pieces now.** The approved kit's four horned statues, two crypt gates, lantern post, four dead red trees, two stone tubs and the north warning sign stand on the original's spots (`src/game/desertd4.js`). Two are off the spot. One tree is 0.75 m south, clear of our cemetery's south wall. The east tub is 0.8 m west: the original's spot is inside the valley's east bank. The tubs stand with their long side toward the valley, as the original's block before the door does. Our two red-leaved trees, the white blocks at the door and two of the three SCHOOL OF MAGIC boards are cut. One board stands at the mask.
+- **The crew's bunkhouse** (door `s28`, the crew's board) has left the crater for D3's slot at the research post's new site, (87.0, -12.4). Its door is on the west face, into the yard.
+- **The dormitory hall** (door `hall`, the study crystal, the name board, Oni) has left the harbour pool. It stands on free ground west of Tali's court at (-14.2, 21.2), turned so its door opens west onto the yacht stop's lane. It is the same building, on a footing.
+- **The School group** (the master and three pupils) stands at the mask's stone tubs (`SCHOOL_ROUND`). The harbour's saucer plaza no longer has them, nor the basin and herb bed.
+- **At the harbour:** the dormitory wall is cut, with its rock slab, its body, its three boulders, the horned pair at the rill and the dorm garden. Its ground is paving at 1.3 m, left for D5's quay. The forecourt's block, the bridge over the channel and the stair down to the plaza are cut too (a stair to nowhere without the wall); the channel is filled to the original's 0.3 m and paved like the plaza.
+- **Crater floor:** the valley's slope rule never cuts more than 0.5 m under the original's ground. The floor is within 0.5 m of LBA2's, except our flagged path's bed and the cemetery's apron and dune.
+- **Switch:** everything is behind `?desert1812=old`, which gives today's island.
+- **The mask's body collider** (D3's note) now ends at the drawn crown and is never stood on. With D3's ridge back behind the mask, its flat top had held Twinsen 0.34–0.70 m above the mask. The bunkhouse reads D3's `BUNK_SLOT` from extras.js.
+- **Dressing:** the areas' dressing passes (dress139, nature142) re-flow 31 pieces elsewhere round the moved doors and the crater's pieces. The D0 test lists them; it does not fail on them.
+- **Kit wiring:** the lines are D3's own, so the two branches merge cleanly. D1 wires the kit through oasisd1.js; keep one.
+- **Open items:**
+  - The wire coil and the west warning sign are left to D7 (yacht and track lanes).
+  - The School board's slate, `dl_school`, now reads "DORMITORY BY THE YACHT STOP" (English and Hebrew). Its voice line still says "by the pool": the cloud should re-dub it.
+- Doc: `docs/lba-maturity/DESERT-1812-D4.md`. Test: `tests/desert1812d4.mjs`. Pictures: `captures/desert-1812/d4/` (before and after, GPU High 1920x1080). The comparison sheet with the original stays outside the repo.
+
+## 19.12 DESERT-1812 D6: Temple Park
+
+Branch `local/desert-1812-d6`, merged with the final `origin/local/desert-1812-all` (2a4d593b1). Doc: `docs/lba-maturity/DESERT-1812-D6.md`. Test: `tests/desert1812d6.mjs`. Everything is behind `?desert1812=old`.
+
+- **Moved onto the original's spots** (error against LBA2, in our frame):
+  - kiosk (47.98, −42.76): 0.00 m (moved 7.5 m south);
+  - the TEMPLE PARK billboard (53.29, −43.58): 0.00 m (new);
+  - well (49.65, −67.53): 0.00 m (moved 2.9 m west). Its read, its `bu_well` door, its rope exit and Odo's bed follow it;
+  - 28 balustrade runs from the kit: 0 m each;
+  - the well square's white rails, standing open: the hinge is 1.15 m off;
+  - red-leaf tree 0.76 m, palm 0.87 m, stall 0.20 m;
+  - four calm grass beds on trodden earth.
+- **The Temple of Bù's outside door** (the owner, 19.12: "move to the original spot"):
+  - The front moved 3.8 m west (SITE x 53.5 → 49.7), onto the well's line.
+  - The stair's middle is now a stone block, with a flight up either side. In its face is a low door. Its ring is at (49.7, −83.5), 0.4 m from LBA2's (49.7, −83.9).
+  - The landing is at (48.0, −80.1), LBA2's spot (0.04 m).
+  - The portal on the terrace is sealed for good. The low door's grille opens in chapter 4.
+  - The door is taken only from the forecourt's floor (y/yTol). Old saves at the old ring and inside the block load clear.
+  - Balustrade runs 225–227 stand again.
+  - Fixed on the way: the portal's reveal floor had been keyed to the door. With the door at the stair's foot, its depth went negative and a 10 m slab stood over the stair's top. It is keyed to the portal now (882fff024).
+- **Cut:**
+  - balustrade 216 (on the forecourt), and 232–233 (the cross fence on the axis);
+  - the corral's rails, gate, tank, lean-to and goods;
+  - one trough is kept, at (47.6, −52.1), as the lance's water.
+- **Ground:** on average within 0.18 m of the original's. Nothing is more than 0.5 m off except the terrace-wall lines.
+- **Tests** (RTX 4060, `SERVE=1`, on the merged tree; the machine was loaded by other agents' runs, and page opens took 100–250 s):
+  - PASS: module-parse, desert1812d6, desert1812t, desert1812d0, desert1812d1, park170, desert-polish3, feet-on-surface (desert), temple163-ways, temple163-guard, life165, edges168, chapter4. Some passed only on a rerun after a menu or page-open timeout.
+  - temple163-cart: PASS on its fourth run. The first three timed out at the title menu's Continue; on this machine that click took 24–90 s against Playwright's 60 s, the same on `desert-1812-all` alone.
+  - desert1812d2: 1 FAIL, step 5 ("the hatch beside the fountain … within 3 m"). `desert-1812-all`'s 25ac7335e moved the fitter's hatch to 3.64 m from the fountain, but the test still asks for under 3 m. This is not D6's (D6 does not touch Kesh). Every other d2 check passes.
+- **Pictures:**
+  - `captures/desert-1812/d6/`: before-*.jpg (`desert-1812-all` without D6) and after-*.jpg (kiosk, gate, well, door, stair, top). High, 1920×1080, JPG q85.
+  - The original's views and `d6-compare.jpg` are outside the repo (`setup/lba2study/desert/review/d6/`).
+- **Open:**
+  - The red-leaf tree and the palm stand on their original spots, on the gate–well–door line. They hide part of the west flight from the gate's camera. The low door and the east flight are seen.
+  - The temple's interior arrival from the park belongs to another agent (`temple161*.js` not touched).
+
+## 19.12 CUTDANCE-1912
+
+The owner, ch 4, Temple of Bù: "the walls go down and up and dance". Cause: temple161.js cut the walls by his own cell's diagonal (i + j), so every step or two a diagonal band of walls snapped, and the band's staircase edge left notches along the runs.
+
+- `src/game/temple161.js` (`?cutdance=old` = the old cut exactly): the floor parted once into halls and corridors (`halls1912`); the cut is the hall's (8 cells toward the camera of its own cells, and all wholly in front of it), changing only 0.6 cell past a doorway; each cell slides 0.25 s (state texture `uT161S`, the low tops ride on it); walls cut before stand again only out of the picture (22 cells); a wall between floors > 1.2 m apart is cut to knee over the lower one. All gridRoom rooms (S10, S11, S12, S114, S127, bu_cata, bu_old). rooms161d.js has no such cut; CUT-1812 untouched.
+- Test `tests/cutdance1912.mjs`: frames with a change 24 vs 289 (buhall), 9 vs 114 (butemple); cells flipped in view 561 vs 1588, 103 vs 665; flips inside one hall 0 vs 3029 / 1732; never hidden by walls.
+- Doc `docs/lba-maturity/CUTDANCE-1912.md`; pictures `captures/cutdance-1912/` (before/after at 4 places, walk-sheet.jpg).
+
+## 19.12 TEMPLE-DOORS-1912
+
+The owner, ch 4: the way into the Temple of Bù is not the original's; check every door, where it leads and where it lands. Decision: all like the original (doors audit, setup/lba2study/doors/temple-doors.jpg).
+
+- `src/game/temple161.js`, `temple161plan.js` (`?templedoors=old` = the links as they were): the park's door comes in by the upper hall's west door at its south end, facing east (LBA2 (1, 56)); the pit lands beside it (5, 54); the upper hall's way down is the stair's top (16-17, 19-22), arriving at S11's north-east corner (62, 2), S11's way up there too (63, 2-5), back at (18, 19); the steel doors at S11's passage end (26-27, 29-33, back at (25, 29)) and in S12's small east room's west wall (36-37, 31-35, in at (38, 31)); the craft's way out in its south wall (8-12, 20, in at (11, 18.5)); out of the craft at the walkway's foot by (22, 21). The ridge door (BU-70, ours) takes the north-east door. Arrivals set 0.7 m back against their facing (his step in); S11's 1.3 m, clear of the stair's trigger. The old S11 south-west stair stays choked. S11's north-east corridor (34-36, rows 9-12) now steps down to the great hall's east landing a layer a cell: the cart line's bed (TEMPLE-163) had left a 0.87 m drop at its foot, a dead end for the new landing.
+- Story spots moved > 2 m: bu_stair read 4.6 m; S12 bu161_steel read 11.5 m; S12 spawn 11.7 m; craft spawn 8.1 m. Dialogue unchanged.
+- Test `tests/templedoors1912.mjs` (every link both ways by the keys: all within 1 m and facing, the craft's way back 1.1 m, our plan has no floor at LBA2's spot); doc `docs/lba-maturity/TEMPLE-DOORS-1912.md`; pictures `captures/temple-doors-1912/` (the doors sheet remade, one shot per new arrival).
+
+## 19.12 DESERT-1812 D5: harbour and breakwater
+
+- **The ferry lands on the original's inner quay** (the basin's west arm, calm dressed stone, top 2.3 m, straight copings), not on a wooden pier over open sea. The landing is (-82.4, -52.0). The ferry is moored along the arm's east face, beside the landing. The wooden pier, its rope, its lantern post and its beach slope are cut.
+- **The ferry's stop is where the way from town arrives.** Town and the plaza reach the arm by one way: along the north quay at the mask's foot. The stop is at the arm's root, (-81.0, -67.3). Its FERRY board stands just past the north quay's west end, on the sand below it, and faces down the quay toward him. The owner (v245, chapter 4) could not find the way back to Citadel; in the draft the board stood half way down the arm, side-on. The map names the stop "Ferry quay" beside its blue diamond.
+- **The breakwater** is the kit's corner, five runs and end, on the original's crest. The green lighthouse is on the end's pad and the red lighthouse on the arm's tip. The gaze quest's two "stone people" are now the lighthouses' painted shafts. The DESERT-POLISH-3 tower and the two domed figures are cut.
+- **The original's spots:** the boat, the crane, the pallet, three crates, four cones and the landed Esmer shuttle, each within 1.5 m of LBA2's.
+- **Switch:** everything is behind `?desert1812=old`, which gives the island before D5.
+- **Open item for the cloud:** one line for the shut stop in chapter 5, `tr_ferry_closed_desert`. No code reads it yet. Once it is written, `story/islands.js` can offer it at the stop the way `portGrounded` works at Citadel's port. Until then the stop says nothing.
+- Doc: `docs/lba-maturity/DESERT-1812-D5.md`. Test: `tests/desert1812d5.mjs`. Pictures: `captures/desert-1812/d5/` (before and after, GPU High 1920x1080). The comparison sheet with the original stays outside the repo.
+
+## 20.12 SCHOOL-1912: the School of Magic's rooms in LBA2's chain
+
+- **The chain is LBA2's now:** the mask's chin door leads to S28 (entrance hall), S28's back door to S27 (study hall), and S27's west door on the rector's dais to S33 (practice room). The entrance hall's west door to the practice room is gone; that wall is solid, with the notice board at S28's board.
+- **Doors and arrivals** are at the original's cells. Arrivals measured after walking through: 0.41, 0.58 and 0.07 m off; the two on a wall's face are 1.01 and 1.11 m off. All face the same way as LBA2's.
+- **The entrance hall** is back to S28's depth, 15.6 m (FIXES-1712's 18 m). Its back door is at cell 57.5, with one candle stand west of it. The graduates' board is beside the new door. The waiting bench is one bench.
+- **The study hall's** blind west arch is now the door, with a threshold. **The practice room's** door is 2.2 m wide and leads to the study hall.
+- **Story:** every function is kept and no line changed. The crate's way (life165c) ends at the waiting bench under the notice board. For the cloud: Teb's crate line and its goal still say "beside the practice room's door".
+- **Switch:** everything is behind `?school1912=old`, which restores the rooms exactly. Saves load under both settings.
+- Doc: `docs/lba-maturity/SCHOOL-1912.md`. Test: `tests/school1912.mjs`. Pictures: `captures/school-1912/`. The comparison sheet with the original stays outside the repo.
+
+## CRATER-1912 (20.12): the cemetery crater as the original's
+
+- **Ground:** over the crater, the original's own heights at their full 0.86 m grid (`desert1812/craterfine.js`, from `tools/lba2-islands.py --desert-fine`). Our cuts over it are off: the cemetery floor, the steps' cut, the path bed and the dune cut. Floor error 0.0 m; ring error 0.5 m at the 90th percentile. The south-west rim keeps its track and yacht-lane smoothing (up to 1.9 m low).
+- **Paint:** rock on the whole ring. Sand on the floor, the outer dunes, the east plateau and its gully. Cobbles on the flight, the forecourt and the mask lane. Dark earth on the ledge path along the west wall. Nothing is scattered inside the ring.
+- **Cemetery:** an open floor with the original's four pale stones at its spots and sizes. The walls, rows, hats, stair and flagged path are not built. The graves' read (`dl_graves`) moves to the first stone. No line or character changed.
+- **Ways, walked by keys:** dunes, flight, south gate, floor, inner gate, lane, the mask's door into `schoolfoyer`. The ledge path to the statues' ledge. The east gully onto the floor. The School group's 11 stops are free.
+- **Switch:** everything is behind `?crater1912=old`. `tests/desert-polish1-break.mjs` runs with it (it tests DP1's old cemetery).
+- **Open:** the island-wide palette (dark rock, orange sand against the original's pale grey and cream) and the gate models (ours brown, the original's grey with iron). The walls are 1 m mesh slopes, not sheer faces.
+- Doc: `docs/lba-maturity/CRATER-1912.md`. Test: `tests/crater1912.mjs`. Pictures: `captures/crater-1912/`. The compare sheets with the original stay outside the repo.

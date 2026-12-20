@@ -119,6 +119,10 @@ export class Epilogue extends ChapterBase {
   // The sword in his hand is only drawn (Hero.showSword); the equipped weapon is left alone, so free play has it back
   // as the player chose. Hero.update shows it again each play frame, so until the dinner is over it is hidden again
   // after that (update() below).
+  // CH19: Arthur's talk waits for chapter 19 while it runs (wave4.js puts him at the pier after the ending otherwise);
+  // the Cold Flask's spray on the chapter's hot things (tools.js spray → Story.coldHit)
+  pendingTalk(id) { return this.c17.c19.pendingTalk(id); }
+  coldHit(o) { return this.on() && this.c17.c19.coldHit(o); }
   sheathe() { const m = this.game.hero.swordMesh; if (m) m.visible = false; }
   update(dt) {
     if (this.on() && !this.f.ep_dinner) this.sheathe(); this.c17.update(dt);
@@ -216,6 +220,7 @@ export class Epilogue extends ChapterBase {
   }
   // the lamp room after the ending: the microphone Zoé warned the island through, Arthur's chalk on the dial
   interactables(consider, dist) {
+    if (this.on()) this.c17.c19.interactables(consider, dist);   // (CH19: the flask's water, the square's pipe, the well's winch, the hatch, the ring)
     if (this.on()) { this.c17.heat.interactables(consider, dist); this.c17.rs.interactables(consider, dist); this.c17.ev.interactables(consider, dist); }   // (CH17-RESTORE: the half-built stall)   // (CH17-HEAT: the pipe's three breaks, on the island; CH17-EVIDENCE: the books, the hook, the press)
     // PLACES-164 §3 (the owner's brief): four days on, the same kitchen tap runs clean; Arthur's boat floats in the basin
     if (PLACES164 && this.on() && this.f.ep_dinner && this.game.room?.id === 'house' && !this.tapRun) { const K = this.game.room.kitchen; if (K?.toyBoat) consider(dist(K.spout.x, K.spout.z), 1.25, { kind: 'epTap', label: 'p_tap' }); }
@@ -228,6 +233,7 @@ export class Epilogue extends ChapterBase {
   // (VESK-CELL: out of the holding room onto Zeelich's street, before the council house's door facing the street, as
   //  council.js's 'up-down')
   exitTo(to) {
+    { const r = this.c17.c19.exitTo(to); if (r) return r; }   // (CH19: up the valve room's ladder into the strongroom)
     if (to === 'zcell-out') {
       const Z = this.game.rooms.zeelich; if (!Z) return null;
       const d = Z.councilDoor, s = Z.street, l = Math.hypot(s.x - d.x, s.z - d.z) || 1;
@@ -236,7 +242,7 @@ export class Epilogue extends ChapterBase {
     return to === 'outdoor-lighthouse' ? { x: LIGHTHOUSE_DOOR.x, z: LIGHTHOUSE_DOOR.z + 2.2, a: 0 } : null;
   }
   interact(it) {
-    if (this.c17.heat.interact(it) || this.c17.rs.interact(it) || this.c17.ev.interact(it)) return true;   // (CH17-RESTORE)   // (CH17-HEAT; CH17-EVIDENCE)
+    if (this.c17.c19.interact(it) || this.c17.heat.interact(it) || this.c17.rs.interact(it) || this.c17.ev.interact(it)) return true;   // (CH19)   // (CH17-RESTORE)   // (CH17-HEAT; CH17-EVIDENCE)
     if (it.kind === 'epTap') {   // (PLACES-164 §3: clean water; the basin fills and the boat floats, heeled, then levels. Again: it drains)
       const K = this.game.room?.kitchen, B = K?.toyBoat; if (!B) return true;
       if (B.fillTo > 0) { B.setFill(false); B.setLevel(false); this.game.audio.play('select'); return true; }
@@ -256,9 +262,10 @@ export class Epilogue extends ChapterBase {
   // (CH17-RESTORE: the restore thread is the heat, then the list, then the stall: its Hint is whichever is open; with the
   //  file in hand and the restore not done, the restore's; in the Library while Ondine is to be heard there, hers)
   hint() {
+    { const c = this.c17.c19.hint(); if (c && c.id !== 'c19:next') return c; }   // (CH19: chapter 19's step; its last word, Kesh, after everything else)
     { const c = this.c17.c18.hint(); if (c) return c; }   // (CH18-TRIAL: the hearing's Hint outranks chapter 17's coda)
     const a = this.c17.heat.hint() || this.c17.rs.hint(), b = this.c17.ev.hint();
-    if (!a || !b) return a || b || this.c17.fest.hint() || this.c17.c18.endHint();   // (CH18-TRIAL: once all is done, where Vesk is now; CH18-FEST: the market first)
+    if (!a || !b) return a || b || this.c17.fest.hint() || this.c17.c19.hint() || this.c17.c18.endHint();   // (CH18-TRIAL: once all is done, where Vesk is now; CH18-FEST: the market first)
     const room = this.game.room?.id;
     if (this.c17.ev.stepOf() === 5) return a;
     if (room === 'p68_library' && a.id === 'c17rs:o') return a;
@@ -267,7 +274,7 @@ export class Epilogue extends ChapterBase {
     const h = this.game.hero.pos, d = (m) => Math.hypot(m.x - h.x, m.z - h.z);
     return d(b.mark) < d(a.mark) ? b : a;
   }
-  items() { return [...this.c17.heat.items(), ...this.c17.rs.items(), ...this.c17.ev.items()]; }   // (CH17-RESTORE: the testimonies)   // (CH17-HEAT: the copper length in his pocket; CH17-EVIDENCE: the halves, the order, the file)
+  items() { return [...this.c17.heat.items(), ...this.c17.rs.items(), ...this.c17.ev.items(), ...this.c17.c19.items()]; }   // (CH19: the coupling ring, the shipping ledger)   // (CH17-RESTORE: the testimonies)   // (CH17-HEAT: the copper length in his pocket; CH17-EVIDENCE: the halves, the order, the file)
   journal() {
     const f = this.f, out = [{ key: 'ep_j_home', done: !!f.ep_dinner }];
     // (VESK-CELL: after the dinner, where he is held, until the visit; then what he said)

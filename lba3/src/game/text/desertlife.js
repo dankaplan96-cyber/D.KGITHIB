@@ -20,7 +20,7 @@ Object.assign(STR.en, {
   dl_survey: "Ilka's board. A new sheet: the shell's vents, drawn from the carving. The one under this island is ticked.",
   dl_survey_net: "Ilka's board. Five stations on one sheet, joined by pencil lines. The bore's is underlined.",
   dl_survey_home: "Ilka's board. Every vent on the sheet is ticked. Someone has drawn a small sun in the corner.",
-  dl_school: 'SCHOOL OF MAGIC. Under it, a slate: PUPILS\' DORMITORY BY THE POOL. KNOCK LOUDLY.',
+  dl_school: 'SCHOOL OF MAGIC. Under it, a slate: PUPILS\' DORMITORY BY THE YACHT STOP. KNOCK LOUDLY.',   // (DESERT-1812 D4: the hall moved from the pool to the yacht stop's lane; the voice still says POOL: re-dub, the cloud's)
   dl_school_lit: "SCHOOL OF MAGIC. On the slate, in chalk: 'Our lamp is lit. Thank you, Twinsen. The pupils.'",
   dl_board_dry: "Hesk's stop. CAMP · DIG · KESH, and the ferry at the pier. Chalked at the bottom: ASK HESK.",
   dl_board_wet: "Hesk's stop. CAMP · DIG · KESH, and the ferry at the pier. Chalked at the bottom: ASK HESK.",

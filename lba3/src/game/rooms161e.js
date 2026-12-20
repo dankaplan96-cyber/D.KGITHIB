@@ -25,14 +25,47 @@
 //   buildSchool161(scene, physics, K) → the study hall   (wizards.js buildSchoolRoom; K: its textures and pieces, the flags)
 //     R.npcSpots magus, keraooc; the giver 'sm_remedies'; exit room 'schoolfoyer' (DP1) or 'school-out'; R.entries.schoolfoyer
 //   R161E: each room's frame and doors in its own (local) metres, for the tests
+//
+// SCHOOL-1912 (the owner, 19.12: "Rebuild like the original"; Desert Island identical to LBA2): the School's three rooms
+// in LBA2's chain, the mask → S28 (the entrance hall) → S27 (the study hall) → S33 (the practice room). Each door at the
+// original's door zone, each arrival at its arrival spot (a step short of it: he takes a step in), facing as there:
+//   S28  the hall 15.6 m deep (S28's 14.7 m inside, its walls; with the 4.3 m way in 20.6 m, 99 % of S28's 20.8 m box:
+//        FIXES-1712's 18 m hall had measured the hall alone against that box); the way in on S28's cells 52–55; the
+//        study hall's door at S28's zone, cells 56–59 of its back wall; no door in the west wall (S28 has none: its
+//        notice board is there, and ours now); the one candle stand west of the door (S28's candle)
+//   S27  the door to the practice room in the classroom's west wall (S27's cells 21, 9–12), the arch behind the rector
+//        made its doorway; the entrance hall's door as before, the arrival from it at S27's (57, 41)
+//   S33  the door to the study hall at S33's zone (cells 15, 8–11 of its east wall); the arrival at (14, 8)
+// Frames: S28 → ours x = (i − 41) × 0.867 − 9.6, z = j × 0.867 − 8.6; S27 → buildSchool161's X(i), Z(j) (its own cell
+// numbers); S33 → x = i × 0.867 − 6.95, z = (j − 3) × 0.867 − 8.25 (rooms161d.js). `?school1912=old`: as before
+export const SCHOOL1912 = typeof location === 'undefined' || !/[?&]school1912=old\b/.test(location.search);
+export const S28 = (i, j) => [(i - 41) * 0.867 - 9.6, j * 0.867 - 8.6];
+// (an old foyer spot, FIXES-1712's 18 m hall, in the 15.6 m one: the back wall's things kept their distance from it,
+//  the way in's theirs from the south wall; the middle as it was. story/life165c.js's crate and people)
+export const foyer1912 = (x, z) => (SCHOOL1912 ? [x, z >= 3 ? z - 1.2 : z <= -3 ? z + 1.2 : z] : [x, z]);
+// S28-HEIGHTS-2012 (the cloud's order, 20.12; SCHOOL-1912 left it open): S28's raised floor and dais at LBA2's heights.
+// S28's grid (the private study's dump): the hall's floor at layer 4, the raised floor at 8 (the study hall's arrival
+// stands there, 8.0), the dais at 13; a layer is 256 of LBA2's units, half a 512-unit cell: 0.867 / 2 = 0.4335 m. So the
+// raised floor 4 layers up, 1.73 m (ours was 0.8), the dais 9 up, 3.90 m (ours 1.6). Their stairs where S28's are: the
+// raised floor's broad stair down to the hall over its cells 54–61, rows 7–9 (the foot at row 10); the dais's climbing
+// west from the raised floor, not from the hall, over cells 50–53, rows 1–5 (S28's dais is the raised floor's upper
+// step). Steps the game's: 9 risers of 0.19 m and 11 of 0.20 m (S28's 0.43 m bricks would be knee-high), each tread
+// 0.33–0.35 m. A stone cheek with a straight coping on each open side (STAIR-1812's), a newel at each end.
+// `?s28heights=old` (or ?school1912=old): today's 0.8 m and 1.6 m and their stairs exactly
+export const S28HEIGHTS = SCHOOL1912 && (typeof location === 'undefined' || !/[?&]s28heights=old\b/.test(location.search));
+export const S28LAYER = 0.867 / 2;
+export const S28LV = { hall: 4, raised: 8, dais: 13 };   // (S28's levels in layers)
 import * as THREE from 'three';
 import { stepMat } from '../engine/textures.js';
-import { MAT, rbox, plane, cyl, sphere, lathe, torus, canvasTex, bench, candle, rug, railing, pottedPlant, noticeBoard, jar, table, chair, plate, counter, barrel, crate, coatStand, bookStack, bookcase, ledger, M, TEX } from './props.js';
+import { MAT, rbox, slab, plane, cyl, sphere, lathe, torus, canvasTex, bench, candle, rug, railing, pottedPlant, noticeBoard, jar, table, chair, plate, counter, barrel, crate, coatStand, bookStack, bookcase, ledger, M, TEX } from './props.js';
 import { hanging, sackPile } from './roomdress.js';
 import { RoomBuilder, glowSprite } from './interiors.js';
 
 export const R161E = {
-  schoolfoyer: { W: 18.0, D: 18.0, H: 7.5, porch: { x0: 0.6, x1: 3.3, z1: 13.4 }, hall: { x: 3.4 }, prac: { z: 1.8 } },
+  schoolfoyer: SCHOOL1912
+    ? { W: 18.0, D: 15.6, H: 7.5, porch: { x0: S28(52, 0)[0], x1: S28(55, 0)[0], z1: S28(0, 23.5)[1] }, hall: { x: S28(57.5, 0)[0] }, prac: null, notice: 2.65, board: { x: 7.3 },
+      ...(S28HEIGHTS ? { PH: +((S28LV.raised - S28LV.hall) * S28LAYER).toFixed(2), DH: +((S28LV.dais - S28LV.hall) * S28LAYER).toFixed(2), h28: true } : { PH: 0.8, DH: 1.6 }) }
+    : { W: 18.0, D: 18.0, H: 7.5, porch: { x0: 0.6, x1: 3.3, z1: 13.4 }, hall: { x: 3.4 }, prac: { z: 1.8 }, board: { x: 6.6 }, PH: 0.8, DH: 1.6 },
   school: { s: 0.89, W: 41 * 0.89, D: 39 * 0.89 },
 };
 
@@ -48,11 +81,12 @@ function deck(B, x0, z0, x1, z1, h, { body, cap, pave = null, plinth = null, sta
 }
 // a flight of n steps over the box (x0, z0)–(x1, z1), rising toward `up` ('-x', '+x', '-z', '+z') from the floor to y1;
 // its top tread is level with what it climbs to
-function flight(B, x0, z0, x1, z1, up, y1, n, { body, cap }) {
+// (S28-HEIGHTS-2012: y0, the floor it starts from: the dais's flight climbs from the raised floor)
+function flight(B, x0, z0, x1, z1, up, y1, n, { body, cap, y0 = 0 }) {
   const k = B.k, alongX = up.endsWith('x'), sgn = up[0] === '+' ? 1 : -1;
-  const L = alongX ? x1 - x0 : z1 - z0, run = L / n, rise = y1 / n;
+  const L = alongX ? x1 - x0 : z1 - z0, run = L / n, rise = (y1 - y0) / n;
   for (let i = 0; i < n; i++) {
-    const top = rise * (i + 1), a = sgn > 0 ? (alongX ? x0 : z0) + i * run : (alongX ? x1 : z1) - (i + 1) * run, c = a + run / 2;
+    const top = y0 + rise * (i + 1), a = sgn > 0 ? (alongX ? x0 : z0) + i * run : (alongX ? x1 : z1) - (i + 1) * run, c = a + run / 2;
     const [cx, cz, w, d] = alongX ? [c, (z0 + z1) / 2, run, z1 - z0] : [(x0 + x1) / 2, c, x1 - x0, run];
     k.add(rbox(w + (alongX ? 0.02 : 0), top - 0.03, d + (alongX ? 0 : 0.02), 0.015), stepMat(body), cx, (top - 0.03) / 2, cz);
     k.add(rbox(w + 0.04, 0.07, d + 0.04, 0.012), stepMat(cap), cx, top - 0.035, cz);
@@ -130,47 +164,91 @@ export function buildFoyer161(scene, physics, K) {
   const stone = K.stone, cap = MAT.stone('grey', 1.2), iron = MAT.iron(), rough = MAT.rubble('grey'), dark = MAT.stone('slate', 1.5);
   const flags = MAT.tiles('#8e8c88', '#827f7a', '#3a3a3c', false, 3), pave = MAT.tiles('#9a968e', '#8a867e', '#3a3a3c', false, 2);
   const teal = MAT.glow('#9fe8e0', '#3fb8a8', 0.8), doorView = MAT.flat('#1a1816', 0.95);
-  const PH = 0.8, DH = 1.6;                              // the raised floor (S28's light block in the north-east), the dais (its dark one in the north-west)
+  const PH = P.PH, DH = P.DH, H28 = !!P.h28;             // the raised floor (S28's light block in the north-east), the dais (its dark one in the north-west): 0.8 and 1.6 m; S28-HEIGHTS-2012: S28's 1.73 and 3.90 m
   const PO = P.porch, POX = (PO.x0 + PO.x1) / 2, POW = PO.x1 - PO.x0;
-  const DOORX = P.hall.x, PRZ = P.prac.z;
+  const DOORX = P.hall.x, PRZ = P.prac?.z, N = SCHOOL1912;
+  // (SCHOOL-1912: FIXES-1712's 18 m hall back to S28's depth: the back wall's things 1.2 m nearer the middle (sb), the
+  //  way in's too (sf), as before FIXES-1712)
+  const sb = N ? 1.2 : 0, sf = -sb, NOTICE = P.notice;
   const WINS = [-7.6, -2.0, 6.6];
+  // (S28-HEIGHTS-2012: the back wall's windows over the dais's 3.9 m floor and the graduates' board's top, 3.7 + 0.9 m
+  //  up: their sills at 4.85 m, 1.75 m tall, the round heads under the wall's 7.5 m top; the west wall's over the dais
+  //  at 4.8 m, its head where the other's is)
+  const winY = (x) => (H28 ? 4.85 : x > 5 ? 4.4 : 3.8), winH = H28 ? 1.75 : 2.4, lwY = (z) => (H28 && z < -3 ? 4.8 : 4.0), lwH = (z) => (H28 && z < -3 ? 1.4 : 2.2);
   B.shell({ floor: flags, slab: rough, body: stone, low: stone, rail: iron, cap, beam: cap, H, t, dado: 0.8, rimH: 0.5, rimMat: rough, W, D,
     rimGaps: [{ x: POX, w: POW }],
     back: [{ kind: 'door', at: DOORX, w: 1.8, h: PH + 3.0, y0: 0, frame: cap, view: doorView, sill: cap },
-      ...WINS.map((x) => ({ kind: 'window', at: x, w: 1.2, h: 2.4, y0: x > 5 ? 4.4 : 3.8, frame: cap, sill: cap, mullion: iron, lining: stone, glass: teal }))],
-    left: [{ kind: 'door', at: PRZ, w: 1.6, h: 2.8, y0: 0, frame: cap, view: doorView, sill: cap },
-      { kind: 'window', at: -6.8, w: 1.1, h: 2.2, y0: 4.0, frame: cap, sill: cap, mullion: iron, lining: stone, glass: teal },
-      { kind: 'window', at: 6.2, w: 1.1, h: 2.2, y0: 4.0, frame: cap, sill: cap, mullion: iron, lining: stone, glass: teal }] });
+      ...WINS.map((x) => ({ kind: 'window', at: x, w: 1.2, h: winH, y0: winY(x), frame: cap, sill: cap, mullion: iron, lining: stone, glass: teal }))],
+    left: [...(N ? [] : [{ kind: 'door', at: PRZ, w: 1.6, h: 2.8, y0: 0, frame: cap, view: doorView, sill: cap }]),
+      { kind: 'window', at: -6.8 + sb, w: 1.1, h: lwH(-6.8 + sb), y0: lwY(-6.8 + sb), frame: cap, sill: cap, mullion: iron, lining: stone, glass: teal },
+      { kind: 'window', at: 6.2 + sf, w: 1.1, h: 2.2, y0: 4.0, frame: cap, sill: cap, mullion: iron, lining: stone, glass: teal }] });
   // (the windows' round heads: teal glass in a stone arch, as the study hall's)
-  for (const x of WINS) { const y = (x > 5 ? 4.4 : 3.8) + 2.4; k.add(new THREE.CircleGeometry(0.6, 16, 0, Math.PI), teal, x, y, BZ + 0.02); k.add(torus(0.66, 0.07, 5, 16, Math.PI), cap, x, y, BZ + 0.05); }
-  for (const z of [-6.8, 6.2]) { k.add(new THREE.CircleGeometry(0.55, 16, 0, Math.PI), teal, LX + 0.02, 6.2, z, Math.PI / 2); k.add(torus(0.61, 0.07, 5, 16, Math.PI), cap, LX + 0.05, 6.2, z, Math.PI / 2); }
+  for (const x of WINS) { const y = winY(x) + winH; k.add(new THREE.CircleGeometry(0.6, 16, 0, Math.PI), teal, x, y, BZ + 0.02); k.add(torus(0.66, 0.07, 5, 16, Math.PI), cap, x, y, BZ + 0.05); }
+  for (const z of [-6.8 + sb, 6.2 + sf]) { k.add(new THREE.CircleGeometry(0.55, 16, 0, Math.PI), teal, LX + 0.02, 6.2, z, Math.PI / 2); k.add(torus(0.61, 0.07, 5, 16, Math.PI), cap, LX + 0.05, 6.2, z, Math.PI / 2); }
   // (the shell's south wall is solid across; the passage goes through it: its collider split round the way in)
   { const c = R.colliders.pop(); physics.remove(c);
     const zc = FZ + t / 2; for (const [a, b] of [[LX - t, PO.x0], [PO.x1, RX + t]]) B.col((a + b) / 2, zc, (b - a) / 2, t / 2, H); }
 
   // ---- the raised floor along the back wall's east part (S28's, plan x 11–18.6, z 0.8–6.5), the study hall's door in
   //      it (plan x 12.9–14.3); its broad stair down to the hall (plan z 6.5–8.7); cut at the east rim as the room is
-  const NX0 = 1.4, NZ1 = -3.3;   // (FIXES-1712: the hall 2.4 m deeper, 18 m as the owner's 90 % rule asks: everything along
+  let NX0 = 1.4, NZ1 = -3.3 + sb;   // (FIXES-1712: the hall 2.4 m deeper, 18 m as the owner's 90 % rule asks: everything along
   //  the back wall kept its distance from it (z − 1.2), the things by the way in theirs from the south wall (z + 1.2))
-  deck(B, NX0, BZ - 0.3, RX + t - 0.02, NZ1, PH, { body: stone, cap, pave, plinth: dark });
-  flight(B, 1.8, NZ1, 7.0, -1.1, '-z', PH, 4, { body: stone, cap });
-  // ---- the dais in the north-west corner (plan x 0.6–7, z 0.8–5.3), its wide stair climbing west (plan x 7–10.5)
-  const DX1 = -2.6, DZ1 = -4.5;
-  deck(B, LX - 0.3, BZ - 0.3, DX1, DZ1, DH, { body: stone, cap, pave, plinth: dark });
-  flight(B, DX1, BZ - 0.3, 1.0, DZ1, '-x', DH, 4, { body: stone, cap });
-  // the stone balustrade between the stair and the raised floor (S28's strip at plan x 10.5–11), a globe on its newel
-  { const bx = 1.2, z0 = BZ, z1 = NZ1 + 0.1, top = PH + 0.95;
-    k.add(rbox(0.36, top, z1 - z0, 0.03), stone, bx, top / 2, (z0 + z1) / 2);
-    k.add(rbox(0.48, 0.1, z1 - z0 + 0.06, 0.04), cap, bx, top + 0.03, (z0 + z1) / 2);
-    k.add(rbox(0.44, 0.16, z1 - z0, 0.02), dark, bx, 0.08, (z0 + z1) / 2);
-    B.col(bx, (z0 + z1) / 2, 0.2, (z1 - z0) / 2, top + 0.08, { noStand: true });
-    k.add(rbox(0.5, 0.3, 0.5, 0.04), cap, bx, top + 0.2, z1 - 0.1);
-    k.add(sphere(0.2, 14, 10), MAT.glow('#ffe8c0', '#ffb860', 1.3), bx, top + 0.55, z1 - 0.1); }
+  let DX1 = -2.6; const DZ1 = -4.5 + sb;
+  if (H28) {
+    // S28-HEIGHTS-2012: S28's cells (rooms161e S28()): the raised floor from cell 54 to the east wall, to row 7; its stair
+    // over rows 7–9 to the hall at row 10, as wide as the raised floor; the dais from the west wall to cell 50, to row 6
+    // (DZ1, as SCHOOL-1912's), up its stair from the raised floor at cell 54. The tread level with each floor lies on it
+    NX0 = S28(54, 0)[0]; NZ1 = S28(0, 7)[1]; DX1 = S28(50, 0)[0];
+    const FOOT = S28(0, 10)[1], hr = (FOOT - NZ1) / 8, dr = (NX0 - DX1) / 10, C = 0.9;   // (C: the cheeks' copings over the pitch line)
+    deck(B, NX0, BZ - 0.3, RX + t - 0.02, NZ1, PH, { body: stone, cap, pave, plinth: dark });
+    flight(B, 1.6, NZ1 - hr, RX + t - 0.02, FOOT, '-z', PH, 9, { body: stone, cap });
+    deck(B, LX - 0.3, BZ - 0.3, DX1, DZ1, DH, { body: stone, cap, pave, plinth: dark });
+    flight(B, DX1 - dr, BZ - 0.3, NX0, DZ1, '-x', DH, 11, { body: stone, cap, y0: PH });
+    // the cheeks: solid stone from the hall's floor, a straight coping along each flight's pitch (STAIR-1812), C over it.
+    // The dais flight's on its open south side (a drop of 1.7–3.9 m to the hall), on the flight's last 0.32 m; the hall
+    // flight's on its west side (S28's wall at cell 53, rows 6–9), from the dais flight's foot to the hall's
+    const cz = DZ1 - 0.14, cd = 0.32, hx = 1.46, hw = 0.42, z0 = cz - cd / 2;
+    k.add(slab('s28h-dais', (sh) => { sh.moveTo(DX1, 0); sh.lineTo(NX0, 0); sh.lineTo(NX0, PH + C); sh.lineTo(DX1, DH + C); sh.closePath(); }, cd, 0.02), stone, 0, 0, cz);
+    { const a = Math.atan2(DH - PH, NX0 - DX1), L = Math.hypot(DH - PH, NX0 - DX1);
+      k.add(rbox(L + 0.1, 0.1, cd + 0.1, 0.03), cap, (NX0 + DX1) / 2, (PH + DH) / 2 + C + 0.03, cz, 0, { rz: -a }); }
+    for (let i = 0; i < 11; i++) B.col(NX0 - (i + 0.5) * dr, cz, dr / 2 + 0.02, cd / 2, PH + (DH - PH) * (i + 1) / 11 + C + 0.05, { noStand: true, seeThrough: true });
+    k.add(slab('s28h-hall', (sh) => { sh.moveTo(z0, 0); sh.lineTo(FOOT, 0); sh.lineTo(FOOT, C); sh.lineTo(NZ1, PH + C); sh.lineTo(z0, PH + C); sh.closePath(); }, hw, 0.02), stone, hx, 0, 0, -Math.PI / 2);
+    { const a = Math.atan2(PH, FOOT - NZ1), L = Math.hypot(PH, FOOT - NZ1);
+      k.at(hx, 0, 0, -Math.PI / 2, () => {
+        k.add(rbox(NZ1 - z0, 0.1, hw + 0.1, 0.03), cap, (z0 + NZ1) / 2, PH + C + 0.03, 0);
+        k.add(rbox(L + 0.05, 0.1, hw + 0.1, 0.03), cap, (NZ1 + FOOT) / 2, PH / 2 + C + 0.03, 0, 0, { rz: -a });
+      }); }
+    B.col(hx, (z0 + NZ1) / 2, hw / 2, (NZ1 - z0) / 2, PH + C + 0.05, { noStand: true, seeThrough: true });
+    for (let i = 0; i < 8; i++) B.col(hx, FOOT - (i + 0.5) * hr, hw / 2, hr / 2 + 0.02, PH * (i + 1) / 9 + C + 0.05, { noStand: true, seeThrough: true });
+    // newels with caps: where the cheeks meet (the old balustrade's globe on it), at the dais's rail, at the hall's foot
+    for (const [x, z, top, globe] of [[hx, cz, PH + C + 0.15, true], [DX1, cz, DH + C + 0.15, false], [hx, FOOT + 0.12, C + 0.15, false]]) {
+      k.add(rbox(0.5, top, 0.5, 0.03), stone, x, top / 2, z);
+      k.add(rbox(0.6, 0.12, 0.6, 0.04), cap, x, top + 0.04, z);
+      k.add(rbox(0.56, 0.16, 0.56, 0.02), dark, x, 0.08, z);
+      B.col(x, z, 0.25, 0.25, top + 0.1, { noStand: true, seeThrough: true });
+      if (globe) { k.add(rbox(0.4, 0.24, 0.4, 0.04), cap, x, top + 0.22, z); k.add(sphere(0.2, 14, 10), MAT.glow('#ffe8c0', '#ffb860', 1.3), x, top + 0.54, z); }
+    }
+    R.s28h = { NX0, NZ1, DX1, DZ1, FOOT, hr, dr, PH, DH };   // (tests/s28heights2012.mjs)
+  } else {
+    deck(B, NX0, BZ - 0.3, RX + t - 0.02, NZ1, PH, { body: stone, cap, pave, plinth: dark });
+    flight(B, 1.8, NZ1, 7.0, -1.1 + sb, '-z', PH, 4, { body: stone, cap });
+    // ---- the dais in the north-west corner (plan x 0.6–7, z 0.8–5.3), its wide stair climbing west (plan x 7–10.5)
+    deck(B, LX - 0.3, BZ - 0.3, DX1, DZ1, DH, { body: stone, cap, pave, plinth: dark });
+    flight(B, DX1, BZ - 0.3, 1.0, DZ1, '-x', DH, 4, { body: stone, cap });
+    // the stone balustrade between the stair and the raised floor (S28's strip at plan x 10.5–11), a globe on its newel
+    { const bx = 1.2, z0 = BZ, z1 = NZ1 + 0.1, top = PH + 0.95;
+      k.add(rbox(0.36, top, z1 - z0, 0.03), stone, bx, top / 2, (z0 + z1) / 2);
+      k.add(rbox(0.48, 0.1, z1 - z0 + 0.06, 0.04), cap, bx, top + 0.03, (z0 + z1) / 2);
+      k.add(rbox(0.44, 0.16, z1 - z0, 0.02), dark, bx, 0.08, (z0 + z1) / 2);
+      B.col(bx, (z0 + z1) / 2, 0.2, (z1 - z0) / 2, top + 0.08, { noStand: true });
+      k.add(rbox(0.5, 0.3, 0.5, 0.04), cap, bx, top + 0.2, z1 - 0.1);
+      k.add(sphere(0.2, 14, 10), MAT.glow('#ffe8c0', '#ffb860', 1.3), bx, top + 0.55, z1 - 0.1); }
+  }
   // an iron rail along the dais's open edge (a 1.6 m drop to the planter)
   k.at(0, DH, 0, 0, () => railing(k, [[LX + 0.2, DZ1 - 0.06], [DX1 - 0.1, DZ1 - 0.06]], { h: 0.95, mat: iron, step: 0.4 }));
   B.col((LX + DX1) / 2, DZ1 - 0.06, (DX1 - LX) / 2 - 0.1, 0.06, DH + 0.95, { bottom: DH - 0.05, seeThrough: true, noStand: true });
   // the planter along the dais's face (S28's band at plan x 3.5–7, z 5.3–6.5): spiky desert plants in a stone trough
-  { const x0 = -6.2, x1 = DX1 - 0.15, z0 = DZ1, z1 = DZ1 + 0.8, h = 0.6, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
+  { const x0 = -6.2, x1 = DX1 - (H28 ? 0.3 : 0.15), z0 = DZ1, z1 = DZ1 + 0.8, h = 0.6, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
     k.add(rbox(x1 - x0, h, z1 - z0, 0.03), stone, cx, h / 2, cz); k.add(rbox(x1 - x0 + 0.08, 0.1, z1 - z0 + 0.08, 0.04), cap, cx, h + 0.02, cz);
     k.add(rbox(x1 - x0 - 0.2, 0.02, z1 - z0 - 0.2, 0.01), MAT.flat('#6a5440', 0.95), cx, h + 0.075, cz);
     B.col(cx, cz, (x1 - x0) / 2, (z1 - z0) / 2, h + 0.1, { noStand: true });
@@ -180,52 +258,60 @@ export function buildFoyer161(scene, physics, K) {
   //      a glass case; the School's star on the back wall over it; the lectern the rector greets the new pupils from; two
   //      candle stands
   B.put(-7.4, BZ + 0.5, 0, (kk) => blowgunCase(kk, iron), { y: DH });
-  k.add(rbox(1.7, 1.7, 0.08, 0.03), cap, -5.0, DH + 2.6, BZ + 0.04);
-  k.add(plane(1.5, 1.5), MAT.map(starDisc(), 0.5, { emissive: '#2a6a6a', emissiveIntensity: 0.5, transparent: true }), -5.0, DH + 2.6, BZ + 0.09);
+  const SY = DH + (H28 ? 2.2 : 2.6);   // (S28-HEIGHTS-2012: under the 7.5 m wall's top)
+  k.add(rbox(1.7, 1.7, 0.08, 0.03), cap, -5.0, SY, BZ + 0.04);
+  k.add(plane(1.5, 1.5), MAT.map(starDisc(), 0.5, { emissive: '#2a6a6a', emissiveIntensity: 0.5, transparent: true }), -5.0, SY, BZ + 0.09);
   B.put(-4.2, DZ1 - 0.8, Math.PI, (kk) => lectern(kk, cap), { y: DH });
   for (const [x, z] of [[LX + 0.5, DZ1 - 0.5], [-3.3, BZ + 0.45]]) B.put(x, z, 0, (kk) => candleStand(kk, iron), { y: DH });
-  k.at(LX + 0.03, DH + 1.6, -5.8, Math.PI / 2, () => k.add(plane(0.9, 1.3), MAT.paper('#e8d6a8', '#2f5a8a', 'star'), 0, 0, 0));
+  k.at(LX + 0.03, DH + 1.6, -5.8 + sb, Math.PI / 2, () => k.add(plane(0.9, 1.3), MAT.paper('#e8d6a8', '#2f5a8a', 'star'), 0, 0, 0));
   // ---- on the raised floor: tall candle stands either side of the study hall's door, the graduates' board on the back
   //      wall to the east (read from before it: story/desertpolish1.js), a candle shelf under it; a bench on the east rim
   //      side; plants in its corners
-  for (const x of [DOORX - 1.3, DOORX + 1.3]) B.put(x, BZ + 0.4, 0, (kk) => candleStand(kk, iron), { y: PH });
-  const board = { x: 6.6, y: PH + 2.0, w: 2.8, h: 1.75 };
+  // (SCHOOL-1912: one, west of the door, where S28's candle stands: the board and the arrival from the study hall have
+  //  the door's east side and its west end)
+  for (const x of N ? [S28(55.2, 0)[0]] : [DOORX - 1.3, DOORX + 1.3]) B.put(x, BZ + 0.4, 0, (kk) => candleStand(kk, iron), { y: PH });
+  const board = { x: P.board.x, y: PH + 2.0, w: 2.8, h: 1.75 };   // (SCHOOL-1912: where S28's sign hangs, x 60–62)
   k.add(rbox(board.w + 0.2, board.h + 0.2, 0.1, 0.02), MAT.wood('dark'), board.x, board.y, BZ + 0.06);
   k.add(plane(board.w, board.h), MAT.map(K.boardTex(), 0.85), board.x, board.y, BZ + 0.12);
   k.add(rbox(board.w, 0.06, 0.26, 0.01), cap, board.x, PH + 0.9, BZ + 0.14);
   for (const dx of [-1.0, 0, 1.0]) candle(k, board.x + dx, PH + 0.93, BZ + 0.16);
   R.dp1Board = { x: B.cx + board.x, z: B.cz + BZ + 1.1, r: 1.3 };
-  B.put(RX - 0.45, -5.9, -Math.PI / 2, (kk) => bench(kk, { w: 1.6, pal: 'dark' }), { y: PH });
-  for (const [x, z] of [[RX - 0.5, BZ + 0.5], [RX - 0.5, NZ1 - 0.5]]) { k.at(x, PH, z, 0, () => pottedPlant(k, { kind: 'leafy', s: 1.2, potColor: '#2f5a6a' })); B.ccol(x, z, 0.35, PH + 1.0, { noStand: true }); }
+  B.put(RX - 0.45, -5.9 + sb, -Math.PI / 2, (kk) => bench(kk, { w: 1.6, pal: 'dark' }), { y: PH });
+  for (const [x, z] of [[RX - 0.5, BZ + 0.5], [RX - 0.5, NZ1 - (H28 ? 0.7 : 0.5)]]) { k.at(x, PH, z, 0, () => pottedPlant(k, { kind: 'leafy', s: 1.2, potColor: '#2f5a6a' })); B.ccol(x, z, 0.35, PH + 1.0, { noStand: true }); }
 
   // ---- the west wall: the waiting bench (S28's ledge at plan x 0.6–1.5) either side of the practice room's door, the
   //      pupils' satchels on it; the term's notice board; the hat pegs
-  for (const [z0, z1] of [[DZ1 + 0.9, PRZ - 0.95], [PRZ + 0.95, FZ - 0.8]]) {
+  // (SCHOOL-1912: one bench along the whole wall: no door in it, as in S28)
+  for (const [z0, z1] of N ? [[DZ1 + 0.9, FZ - 0.8]] : [[DZ1 + 0.9, PRZ - 0.95], [PRZ + 0.95, FZ - 0.8]]) {
     const cz = (z0 + z1) / 2, d = z1 - z0;
     k.add(rbox(0.5, 0.42, d, 0.03), stone, LX + 0.25, 0.21, cz); k.add(rbox(0.6, 0.07, d + 0.06, 0.025), cap, LX + 0.3, 0.455, cz);
     B.col(LX + 0.27, cz, 0.3, d / 2, 0.49, { noStand: true });
   }
   for (const [z, c] of [[-1.4, '#7a4a2a'], [-0.7, '#3a4a6a'], [4.1, '#6a3a3a']]) { k.add(rbox(0.3, 0.26, 0.4, 0.04), MAT.paint(c, 0.7), LX + 0.3, 0.62, z, 0.2); k.add(rbox(0.31, 0.1, 0.3, 0.03), MAT.paint(c, 0.6), LX + 0.31, 0.72, z + 0.06, 0.2); }
-  k.at(LX + 0.02, 1.75, -1.0, Math.PI / 2, () => noticeBoard(k, 1.3, 0.85, 28));
+  k.at(LX + 0.02, 1.75, N ? NOTICE : -1.0, Math.PI / 2, () => noticeBoard(k, 1.3, 0.85, 28));   // (SCHOOL-1912: at S28's notice board, cells 42, 12–14)
   k.add(rbox(0.08, 0.1, 2.4, 0.02), MAT.wood('dark'), LX + 0.06, 1.75, 5.2);
   for (let i = 0; i < 4; i++) { k.add(cyl(0.02, 0.02, 0.16, 6), iron, LX + 0.14, 1.75, 4.3 + i * 0.6, 0, { rz: Math.PI / 2 }); k.add(new THREE.ConeGeometry(0.17, 0.48, 8), MAT.flat(['#3a4a9a', '#7a3a8a', '#2a6a6a', '#7a3a8a'][i], 0.8), LX + 0.24, 1.9, 4.3 + i * 0.6, 0, { rz: -0.2 }); }
   // ---- the hall's floor: the star inlaid before the dais, a runner from the way in to the stair, a stone basin by the way
   //      in (the pupils wash the sand off), two benches along the east side, lamps
   k.add(plane(2.6, 2.6), MAT.map(K.starTex(), 0.8, { transparent: true }), -3.6, 0.015, 1.8, 0, { rx: -Math.PI / 2 });
-  k.at(2.6, 0, 4.0, 0, () => rug(k, 1.5, 9.4, ['#7a2a2a', '#c8a050', '#2a5a6a', '#e8d8b0', '#3a1a14'], 3));
-  k.add(lathe([[0.001, 0], [0.32, 0], [0.24, 0.5], [0.42, 0.8], [0.46, 0.9], [0.36, 0.92], [0.001, 0.78]], 12), cap, -1.6, 0, 7.6);
-  k.add(new THREE.CircleGeometry(0.34, 16), MAT.flat('#4a9ab0', 0.2), -1.6, 0.86, 7.6, 0, { rx: -Math.PI / 2 });
-  B.ccol(-1.6, 7.6, 0.46, 0.92, { noStand: true });
-  for (const z of [2.4, 6.4]) B.put(RX - 0.45, z, -Math.PI / 2, (kk) => bench(kk, { w: 1.8, pal: 'dark' }));
-  k.at(RX - 0.5, 0, 4.4, 0, () => pottedPlant(k, { kind: 'spiky', s: 1.1, potColor: '#4a6a6a' })); B.ccol(RX - 0.5, 4.4, 0.3, 1.0, { noStand: true });
+  k.at(2.6, 0, 4.0, 0, () => rug(k, 1.5, N ? 7.2 : 9.4, ['#7a2a2a', '#c8a050', '#2a5a6a', '#e8d8b0', '#3a1a14'], 3));
+  k.add(lathe([[0.001, 0], [0.32, 0], [0.24, 0.5], [0.42, 0.8], [0.46, 0.9], [0.36, 0.92], [0.001, 0.78]], 12), cap, -1.6, 0, 7.6 + sf);
+  k.add(new THREE.CircleGeometry(0.34, 16), MAT.flat('#4a9ab0', 0.2), -1.6, 0.86, 7.6 + sf, 0, { rx: -Math.PI / 2 });
+  B.ccol(-1.6, 7.6 + sf, 0.46, 0.92, { noStand: true });
+  for (const z of N ? [2.2, 5.4] : [2.4, 6.4]) B.put(RX - 0.45, z, -Math.PI / 2, (kk) => bench(kk, { w: 1.8, pal: 'dark' }));
+  { const pz = N ? 3.8 : 4.4; k.at(RX - 0.5, 0, pz, 0, () => pottedPlant(k, { kind: 'spiky', s: 1.1, potColor: '#4a6a6a' })); B.ccol(RX - 0.5, pz, 0.3, 1.0, { noStand: true }); }
   k.at(LX + 0.6, 0, FZ - 0.5, 0, () => pottedPlant(k, { kind: 'leafy', s: 1.3, potColor: '#2f5a6a' })); B.ccol(LX + 0.6, FZ - 0.5, 0.35, 1.0, { noStand: true });
   // (FIXES-1712d, review 2: the hall's globes on iron brackets on its far walls, two by the practice room's door, two on
   //  the back wall; they hung on 2 m cords from nothing, the rooms being open at the top)
-  for (const [x, y, z, ry] of [[LX + 0.02, 3.1, PRZ - 1.55, Math.PI / 2], [LX + 0.02, 3.1, PRZ + 1.55, Math.PI / 2], [-0.5, 3.9, BZ + 0.02, 0], [8.6, 3.9, BZ + 0.02, 0]]) globeBracket(B, x, y, z, ry, iron);
+  // (SCHOOL-1912: the west wall's two either side of the notice board; the back wall's east one west of the door, the
+  //  board under its old place)
+  const GZ = N ? NOTICE : PRZ;
+  // (S28-HEIGHTS-2012: the back wall's two over the dais's flight and the raised floor, 2.4 m over their treads)
+  for (const [x, y, z, ry] of [[LX + 0.02, 3.1, GZ - 1.55, Math.PI / 2], [LX + 0.02, 3.1, GZ + 1.55, Math.PI / 2], [-0.5, H28 ? 5.6 : 3.9, BZ + 0.02, 0], [N ? 2.3 : 8.6, H28 ? PH + 2.4 : 3.9, BZ + 0.02, 0]]) globeBracket(B, x, y, z, ry, iron);
   // S28's pillars in its south and east walls: low capped stubs where those walls are cut, a lamp on the way in's two
   stub(B, LX - t / 2, FZ + t / 2, 0.9, 0.9, 1.1, stone, cap);
   stub(B, RX + t / 2, FZ + t / 2, 0.9, 0.9, 1.1, stone, cap);
-  stub(B, RX + t / 2, -1.5, 0.9, 0.9, 1.1, stone, cap);
+  stub(B, RX + t / 2, -1.5 + sb, 0.9, 0.9, 1.1, stone, cap);
 
   // ---- the way in (S28's passage south, plan x 10.2–12.9, z 16.4–20.8): a paved passage between two low walls, out to the
   //      face's chin door at its end
@@ -255,13 +341,25 @@ export function buildFoyer161(scene, physics, K) {
   // (FIXES-1712: the long shadow over the hall's west half was the 7.5 m west wall's, cast by the island's sun from the
   //  north-west (environment.js SUN_BASE): the sun from overhead in this room, its walls throw no band across the floor)
   R.indoor = { sunDir: [-0.1, 1, -0.07] };
-  B.light('#ffe0b0', 6, 20, 0, 5.2, 2.0); B.light('#ffe0b0', 3.5, 13, 5.0, 4.4, -6.4); B.light('#9ff0f0', 2.5, 12, -5.6, 4.6, -6.6); B.light('#ffd8a0', 2, 7, POX, 2.4, 11.6); B.light('#ffe0b0', 3, 12, -5.8, 4.2, 3.6); B.light('#ffe0b0', 3, 12, 2.0, 4.2, 7.2);
+  B.light('#ffe0b0', 6, 20, 0, 5.2, 2.0); B.light('#ffe0b0', 3.5, 13, 5.0, 4.4, -6.4 + sb); B.light('#9ff0f0', 2.5, 12, -5.6, H28 ? DH + 2.3 : 4.6, -6.6 + sb); B.light('#ffd8a0', 2, 7, POX, 2.4, PO.z1 - 1.8); B.light('#ffe0b0', 3, 12, -5.8, 4.2, N ? 3.0 : 3.6); B.light('#ffe0b0', 3, 12, 2.0, 4.2, 7.2 + sf);
   // ways through
-  R.exits.push({ x: B.cx + POX, z: B.cz + PO.z1 - 0.35, r: 0.9, to: 'school-out' });
-  R.exits.push({ x: B.cx + DOORX, z: B.cz + BZ + 0.3, r: 0.8, room: 'school' });
-  R.exits.push({ x: B.cx + LX + 0.3, z: B.cz + PRZ, r: 0.8, room: 'schoolpractice' });
-  R.spawn = { x: B.cx + POX, z: B.cz + PO.z1 - 1.5, a: Math.PI };
-  R.entries = { school: { x: B.cx + DOORX, z: B.cz + BZ + 1.5, a: 0 }, schoolpractice: { x: B.cx + LX + 1.5, z: B.cz + PRZ, a: Math.PI / 2 } };
+  if (N) {
+    // (SCHOOL-1912: S28's two doors at its zones: out at (53.5, 22.5), a row short of the way in's end; the study hall's
+    //  in the back wall at (57.5, 0.5), its trigger in the wall's thickness, reached as he walks against the doorway.
+    //  Arrivals a step short of S28's spots (he takes a step in): from the valley (55, 21) facing north, from the study
+    //  hall (56, 1) facing south)
+    const [ox, oz] = S28(53.5, 22.5), [vx, vz] = S28(55, 21), [hx, hz] = S28(56, 1);
+    R.exits.push({ x: B.cx + ox, z: B.cz + oz, r: 0.75, to: 'school-out' });
+    R.exits.push({ x: B.cx + DOORX, z: B.cz + BZ - 0.4, r: 0.9, room: 'school' });
+    R.spawn = { x: B.cx + Math.min(vx, PO.x1 - 0.35), z: B.cz + vz + 0.65, a: Math.PI };
+    R.entries = { school: { x: B.cx + hx, z: B.cz + Math.max(hz, BZ + 0.33), a: 0 } };
+  } else {
+    R.exits.push({ x: B.cx + POX, z: B.cz + PO.z1 - 0.35, r: 0.9, to: 'school-out' });
+    R.exits.push({ x: B.cx + DOORX, z: B.cz + BZ + 0.3, r: 0.8, room: 'school' });
+    R.exits.push({ x: B.cx + LX + 0.3, z: B.cz + PRZ, r: 0.8, room: 'schoolpractice' });
+    R.spawn = { x: B.cx + POX, z: B.cz + PO.z1 - 1.5, a: Math.PI };
+    R.entries = { school: { x: B.cx + DOORX, z: B.cz + BZ + 1.5, a: 0 }, schoolpractice: { x: B.cx + LX + 1.5, z: B.cz + PRZ, a: Math.PI / 2 } };
+  }
   return B.finish();
 }
 // LBA2's blowgun, retired: a long tube on brackets in a glazed case on a cabinet, three darts and a brass plate
@@ -618,10 +716,14 @@ export function buildSchool161(scene, physics, K) {
   k.add(rbox(3.4, 1.8, 0.1, 0.02), MAT.wood('dark'), X(31), CL + 2.2, -D / 2 + 0.06);
   k.add(plane(3.2, 1.6), MAT.map(boardTex(), 0.9), X(31), CL + 2.2, -D / 2 + 0.12);
   // the arch between two columns in the left wall, two round star windows beside it
+  // (SCHOOL-1912: the arch is S27's door to the practice room (its zone cells 21, 9–12; LBA2's two door leaves there):
+  //  its columns a little apart, the doorway between them, his arrival from the practice room at its north end)
+  const WEST = SCHOOL1912 && DP1, A0 = WEST ? 8.5 : 9, A1 = 12.5;
   const pillar = lathe([[0.001, 0], [0.32, 0], [0.3, 0.15], [0.24, 0.26], [0.24, 3.0], [0.31, 3.15], [0.32, 3.3], [0.001, 3.3]], 12);
-  for (const lz of [9, 12.5]) { k.add(pillar, cap, X(22) + 0.32, CD, Z(lz)); B.ccol(X(22) + 0.32, Z(lz), 0.3, CD + 3.3); }
-  k.add(plane(Z(12.5) - Z(9) - 0.5, 3.2), MAT.flat('#141618', 0.95), X(22) + 0.02, CD + 1.6, (Z(9) + Z(12.5)) / 2, Math.PI / 2);
-  k.add(new THREE.TorusGeometry((Z(12.5) - Z(9)) / 2, 0.18, 6, 18, Math.PI), cap, X(22) + 0.24, CD + 3.3, (Z(9) + Z(12.5)) / 2, Math.PI / 2);
+  for (const lz of [A0, A1]) { k.add(pillar, cap, X(22) + 0.32, CD, Z(lz)); B.ccol(X(22) + 0.32, Z(lz), 0.3, CD + 3.3); }
+  k.add(plane(Z(A1) - Z(A0) - 0.5, 3.2), MAT.flat('#141618', 0.95), X(22) + 0.02, CD + 1.6, (Z(A0) + Z(A1)) / 2, Math.PI / 2);
+  k.add(new THREE.TorusGeometry((Z(A1) - Z(A0)) / 2, 0.18, 6, 18, Math.PI), cap, X(22) + 0.24, CD + 3.3, (Z(A0) + Z(A1)) / 2, Math.PI / 2);
+  if (WEST) k.add(rbox(0.6, 0.04, Z(A1) - Z(A0) - 0.6, 0.01), cap, X(22) + 0.3, CD + 0.02, (Z(A0) + Z(A1)) / 2);   // (its threshold)
   const plq = MAT.map(starPlaque('#1a6a6a'), 0.4, { transparent: true, emissive: '#2a8a8a', emissiveIntensity: 0.7 });
   for (const lz of [6.2, 15.3]) k.add(plane(1.4, 1.4), plq, X(22) + 0.03, CD + 2.6, Z(lz), Math.PI / 2);
 
@@ -733,9 +835,19 @@ export function buildSchool161(scene, physics, K) {
     B.col(DOORX + sx * (DOORW / 2 + 0.27), D / 2 + 0.3, 0.28, 0.38, 1.3);
   }
   k.add(rbox(DOORW, 0.04, 0.6, 0.01), cap, DOORX, 0.02, D / 2 + 0.3);
-  R.exits.push(DP1 ? { x: B.cx + DOORX, z: B.cz + D / 2 - 0.3, r: 0.9, room: 'schoolfoyer' } : { x: B.cx + DOORX, z: B.cz + D / 2 - 0.3, r: 0.9, to: 'school-out' });   // (DESERT-POLISH-1: out into the entrance hall)
-  R.spawn = { x: B.cx + DOORX, z: B.cz + D / 2 - 1.7, a: Math.PI };
-  R.entries = { schoolfoyer: { ...R.spawn } };
+  if (WEST) {
+    // (SCHOOL-1912: S27's doors at its zones, their triggers at the doorway's line: the entrance hall's (58.5, 42.5), the
+    //  practice room's in the west wall (21.5, 10.5; at the wall's face, where he can reach), from the rector's dais only. Arrivals a step short of S27's: from
+    //  the hall (57, 41) facing north, from the practice room (22, 9) facing east)
+    R.exits.push({ x: B.cx + DOORX, z: B.cz + D / 2 + 0.1, r: 0.7, room: 'schoolfoyer' });
+    R.exits.push({ x: B.cx + X(22) - 0.1, z: B.cz + Z(10.5), r: 0.9, y: CD, room: 'schoolpractice' });
+    R.spawn = { x: B.cx + X(57), z: B.cz + D / 2 - 0.75, a: Math.PI };
+    R.entries = { schoolfoyer: { ...R.spawn }, schoolpractice: { x: B.cx + X(22) + 0.35, z: B.cz + Z(9.2), a: Math.PI / 2 } };
+  } else {
+    R.exits.push(DP1 ? { x: B.cx + DOORX, z: B.cz + D / 2 - 0.3, r: 0.9, room: 'schoolfoyer' } : { x: B.cx + DOORX, z: B.cz + D / 2 - 0.3, r: 0.9, to: 'school-out' });   // (DESERT-POLISH-1: out into the entrance hall)
+    R.spawn = { x: B.cx + DOORX, z: B.cz + D / 2 - 1.7, a: Math.PI };
+    R.entries = { schoolfoyer: { ...R.spawn } };
+  }
 
   B.light('#ffe0b0', 7, 24, X(55), 6.0, Z(24)); B.light('#ffe0b0', 4, 16, X(55), 5.0, Z(34)); B.light('#ffe0b0', 3, 14, X(44.5), WK + 3.0, Z(26)); B.light('#ffe0b0', 5, 16, X(31), CL + 3.2, Z(10)); B.light('#9ff0f0', 3, 18, X(48), 6.2, Z(6)); B.light('#ffd8a0', 3, 10, X(55), DS + 2.0, Z(6));
   // (FIXES-1712: the classroom as light as the study hall: four lanterns on its walls and a light over its benches; the

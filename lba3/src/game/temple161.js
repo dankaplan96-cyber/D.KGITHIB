@@ -31,7 +31,7 @@
 import * as THREE from 'three';
 import { RoomBuilder, glowSprite } from './interiors.js';
 import { MAT, rbox, plane, cyl, sphere, torus, lathe, canvasTex, cargoCrate, barrel, chest } from './props.js';
-import { planGrid, reach, CELL, LAYER, T161_AT, T161_GRID } from './temple161plan.js';
+import { planGrid, reach, CELL, LAYER, T161_AT, T161_GRID, TDOORS, T161_SPOT } from './temple161plan.js';
 import { friezeTex, reliefTex } from './temple.js';
 import { paintRoomBoard, lathe2 } from './bu70.js';
 import './text/temple161.js';
@@ -40,6 +40,21 @@ import { TEMPLE163B, down163b, up163b } from './temple163b.js';   // (TEMPLE-163
 import { LIFE165E_ON } from './life165.js';   // (LIFE-165 phase B, story/life165e.js: the spanner taken from the ship hall, box 31 on the board)
 
 const WALL_UP = 2.7, YBOT = -1.5, KNEE = 0.45;
+// CUTDANCE-1912 (the owner in chapter 4, in the temple: "the walls go down and up and dance"): the cut below followed
+// his own cell's diagonal (i + j), so every step or two across the diagonals a whole band of walls snapped from full
+// height to low or back, and the band's staircase edge left notches along the runs. Now the cut is the space's: the
+// plan's floor is parted once into its halls (the floor a 5 x 5 square of cells fits in, split where a hall narrows)
+// and its corridors (the rest); the walls cut are those in front of the hall he is in (every cell within CUT_K cells
+// toward the camera, +x +z, of any of its cells, so its edges run along the cells in straight lines), and the hall he
+// is in changes only once he is 0.6 of a cell into another one: walking about inside one hall, nothing moves. When the
+// cut does change (through a doorway), each wall slides down or up over CUT_T s, its stone top riding on it; a wall
+// cut before stays cut while it is within CUT_NEAR cells of him (it stands up again only out of the picture). Beside
+// him, a few cells toward the camera are cut as well (a doorway's jambs; inside a hall they are its own already).
+// Everything wholly in front of the hall (its i + j past the hall's nearest cell's) is cut too, as the masses in the
+// picture's foreground were before. A wall between floors more than 1.2 m apart is cut to KNEE over the lower one.
+// `?cutdance=old`: the diagonal cut as it was, snapping.
+export const CUTDANCE = typeof location === 'undefined' || !/[?&]cutdance=old\b/.test(location.search);
+const CUT_K = 8, CUT_T = 0.25, CUT_HYST = 0.6, CUT_NEAR = 22;
 
 // ---- the cutaway (the coordinator's notes, 16.12; as LBA2's interiors take away the bricks in front of the hero): every
 // cell on the camera's side of him (the camera looks from +x +z: cells whose i + j is his or more) shows its walls only
@@ -89,23 +104,65 @@ const cutDiscard = (mode) => '\n' + (mode === 2 ? 'if (!t161In(vT161A.x > 0.5 ? 
   : mode === 3 ? '{ vec2 a = t161A(), b = a + floor(vT161N.xz + 0.5); float ha = t161HP(a, vT161W); if (!t161In(b) || vT161W.y > ha + 0.002 || ha < t161HP(b, vT161W) + 0.1) discard; }'
   : mode === 1 ? 'if (vT161W.y > t161P(vT161W) + 0.002) discard;'
   : 'if (vT161W.y > (vT161A.x > 0.5 ? t161HP(t161A(), vT161W) : t161P(vT161W - vT161N * 0.05)) + 0.002) discard;') + '\n';
+// CUTDANCE-1912: the same cut with each cell's state its own (uT161S: r how far it is cut, 0 whole … 1 cut, eased; g
+// its full height / 0.1 m): a cell's walls stand at a height between their full one and their low one, so a wall
+// slides; the low tops (mode 2) ride on that height
+const cutF2 = (NI, NJ, mode) => `uniform vec4 uT161; uniform vec3 uT161O; uniform sampler2D uT161K; uniform sampler2D uT161S; varying vec3 vT161W; varying vec3 vT161N; varying vec2 vT161A;
+vec2 t161C(vec3 p) { return floor((p.xz - uT161O.xz) / ${CELL.toFixed(4)}); }
+vec2 t161A() { return floor(vT161A - 0.5); }
+vec2 t161U(vec2 c) { return (c + 0.5) / vec2(${NI}.0, ${NJ}.0); }
+bool t161G(vec2 c) { return c.x >= 0.0 && c.y >= 0.0 && c.x < ${NI - 1}.5 && c.y < ${NJ - 1}.5; }
+bool t161In(vec2 c) { return uT161.z > 0.5 && t161G(c) && texture2D(uT161S, t161U(c)).r > 0.002; }
+float t161E(vec2 c) { float s = texture2D(uT161S, t161U(c)).r; return s * s * (3.0 - 2.0 * s); }
+float t161H(vec2 c) {
+  if (!t161In(c)) return 1e4;
+  vec4 t = texture2D(uT161K, t161U(c));
+  ${mode === 1 ? 'float lo = t.g * 12.75 + ' + KNEE.toFixed(2) + ';' : 'if (t.r > 0.998) return 1e4; float lo = t.r * 12.75;'}
+  vec4 s = texture2D(uT161S, t161U(c)); float e = s.r * s.r * (3.0 - 2.0 * s.r);
+  return mix(max(s.g * 25.5, lo), lo, e);
+}
+float t161R(vec2 c) { return !t161G(c) ? 1.0 : texture2D(uT161K, t161U(c)).r; }
+float t161HP(vec2 c, vec3 p) {
+  float h = t161H(c); ${mode === 1 ? 'return h;' : `if (h > 1e3) return h;
+  vec4 t = texture2D(uT161K, t161U(c)); float d = floor(t.b * 255.0 + 0.5) - 128.0;
+  if (abs(d) < 0.5) return h;
+  float f = t.a > 0.5 ? (p.x - uT161O.x) / ${CELL.toFixed(4)} - c.x : (p.z - uT161O.z) / ${CELL.toFixed(4)} - c.y;
+  return h + t161E(c) * d * 0.01 * (clamp(f, 0.0, 1.0) - 0.5);`}
+}
+float t161P(vec3 p) {
+  vec2 c = t161C(p), f = (p.xz - uT161O.xz) / ${CELL.toFixed(4)} - c; float h = t161HP(c, p), w = 0.3 / ${CELL.toFixed(4)};
+  ${mode === 1 ? '' : `if (h > 1e3 && t161R(c) > 0.998) {
+    vec2 s = vec2(f.x < w ? -1.0 : (f.x > 1.0 - w ? 1.0 : 0.0), f.y < w ? -1.0 : (f.y > 1.0 - w ? 1.0 : 0.0));
+    if (s.x != 0.0) h = min(h, t161HP(c + vec2(s.x, 0.0), p)); if (s.y != 0.0) h = min(h, t161HP(c + vec2(0.0, s.y), p)); if (s.x != 0.0 && s.y != 0.0) h = min(h, t161HP(c + s, p));
+  }`}
+  return h;
+}
+`;
+// (the vertex side: the low tops lifted to their cell's height of the moment; the rest as CUT_V)
+const cutV2 = (NI, NJ, mode) => mode !== 2 ? CUT_V : ['attribute vec2 aT161; uniform vec3 uT161O; uniform sampler2D uT161S; varying vec3 vT161W; varying vec3 vT161N; varying vec2 vT161A;\n',
+  `\nvT161W = (modelMatrix * vec4(transformed, 1.0)).xyz; vT161N = normalize(mat3(modelMatrix) * normal); vT161A = aT161;
+{ vec2 c = aT161.x > 0.5 ? floor(aT161 - 0.5) : floor((vT161W.xz - uT161O.xz) / ${CELL.toFixed(4)});
+  vec4 s = texture2D(uT161S, (c + 0.5) / vec2(${NI}.0, ${NJ}.0));
+  if (s.r > 0.002 && s.r < 0.998) { float e = s.r * s.r * (3.0 - 2.0 * s.r); vT161W.y = mix(max(s.g * 25.5, vT161W.y), vT161W.y, e); mvPosition = viewMatrix * vec4(vT161W, 1.0); gl_Position = projectionMatrix * mvPosition; } }`];
 function cutaway(m, U, NI, NJ, mode = 0) {
   const prev = m.onBeforeCompile, prevKey = m.customProgramCacheKey;
+  const V = CUTDANCE ? cutV2(NI, NJ, mode) : CUT_V, FS = CUTDANCE ? cutF2 : cutF, ck = CUTDANCE ? 'cd' : '';
   m.onBeforeCompile = (sh, r) => {
     if (prev !== THREE.Material.prototype.onBeforeCompile) prev.call(m, sh, r);
     Object.assign(sh.uniforms, U);
-    sh.vertexShader = CUT_V[0] + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>' + CUT_V[1]);
-    sh.fragmentShader = cutF(NI, NJ, mode) + sh.fragmentShader.replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>' + cutDiscard(mode));
+    sh.vertexShader = V[0] + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>' + V[1]);
+    sh.fragmentShader = FS(NI, NJ, mode) + sh.fragmentShader.replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>' + cutDiscard(mode));
   };
-  m.customProgramCacheKey = () => `t161cut${mode}|${NI}x${NJ}|` + (prevKey !== THREE.Material.prototype.customProgramCacheKey ? prevKey.call(m) : '');
+  m.customProgramCacheKey = () => `t161cut${mode}${ck}|${NI}x${NJ}|` + (prevKey !== THREE.Material.prototype.customProgramCacheKey ? prevKey.call(m) : '');
+  m.userData.t161Mode = mode;   // (tests/cutdance1912.mjs: a ray's hit on this material is cut as the shader cuts it)
   // (its shadow: the sun's shadow pass draws the same cut, or the walls taken away still shade the floor in front)
   const d = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
   d.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, U);
-    sh.vertexShader = CUT_V[0] + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>' + CUT_V[1]);
-    sh.fragmentShader = cutF(NI, NJ, mode) + sh.fragmentShader.replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>' + cutDiscard(mode));
+    sh.vertexShader = V[0] + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>' + V[1]);
+    sh.fragmentShader = FS(NI, NJ, mode) + sh.fragmentShader.replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>' + cutDiscard(mode));
   };
-  d.customProgramCacheKey = () => `t161depth${mode}|${NI}x${NJ}`;
+  d.customProgramCacheKey = () => `t161depth${mode}${ck}|${NI}x${NJ}`;
   // (the low tops and the faces between cast none: a knee-high ledge's shadow is not worth a pass, and theirs showed
   //  as hairlines)
   if (mode >= 2) m.userData.noShadow = true; else m.userData.t161Depth = d;
@@ -240,6 +297,60 @@ function penguin(k) {   // the altar's little brass bird, a wind-up key in its b
 }
 const crystalM = () => MAT.glow('#bff4ff', '#58c8ff', 1.2);
 
+// CUTDANCE-1912: the plan's floor parted into its spaces, once a room. fl(i, j): a floor he walks (not a wall top).
+// The halls: the cells a 5 x 5 square of floor covers, split where a hall narrows (a watershed over each cell's
+// distance to the nearest wall: two parts stay apart where the way between them is at least 2 cells narrower than both
+// are wide), a hall under 16 cells given to its neighbour. The corridors: each run of floor left over; one of NOOK
+// cells or less (a doorway's depth, an alcove, the strip between a block and a wall) belongs to the space beside it.
+// reg: each floor cell's space (-1 none); def: the cells that set a space's cut (a hall's wide floor, a corridor's
+// own; a nook's none: it is its space's only while he is in it)
+function halls1912(NI, NJ, fl) {
+  const N = NI * NJ, R0 = 2, PERS = 2, NOOK = 12, MINH = 16, N4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+  const F = (i, j) => i >= 0 && j >= 0 && i < NI && j < NJ && fl(i, j);
+  const O = new Uint8Array(N);
+  for (let j = 0; j < NJ; j++) for (let i = 0; i < NI; i++) {
+    let ok = true; for (let b = -R0; b <= R0 && ok; b++) for (let a = -R0; a <= R0; a++) if (!F(i + a, j + b)) { ok = false; break; }
+    if (ok) for (let b = -R0; b <= R0; b++) for (let a = -R0; a <= R0; a++) O[(j + b) * NI + i + a] = 1;
+  }
+  // (each floor cell's distance to the nearest wall, the grid's edge a wall)
+  const d = new Int32Array(N).fill(-1), q = [];
+  for (let n = 0; n < N; n++) if (!F(n % NI, (n / NI) | 0)) { d[n] = 0; q.push(n); }
+  for (let n = 0; n < N; n++) { const i = n % NI, j = (n / NI) | 0; if (d[n] < 0 && (i === 0 || j === 0 || i === NI - 1 || j === NJ - 1)) { d[n] = 1; q.push(n); } }
+  for (let h = 0; h < q.length; h++) { const n = q[h], i = n % NI, j = (n / NI) | 0; for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) { const x = i + a, z = j + b; if (x < 0 || z < 0 || x >= NI || z >= NJ) continue; const m = z * NI + x; if (d[m] < 0) { d[m] = d[n] + 1; q.push(m); } } }
+  const par = new Int32Array(N).fill(-1), peak = new Int32Array(N);
+  const find = (n) => { while (par[n] !== n) { par[n] = par[par[n]]; n = par[n]; } return n; };
+  const order = []; for (let n = 0; n < N; n++) if (O[n]) order.push(n);
+  order.sort((p, r) => d[r] - d[p] || p - r);
+  for (const n of order) {
+    const i = n % NI, j = (n / NI) | 0, rs = new Set();
+    for (const [a, b] of N4) { const x = i + a, z = j + b; if (x < 0 || z < 0 || x >= NI || z >= NJ) continue; const m = z * NI + x; if (par[m] >= 0) rs.add(find(m)); }
+    if (!rs.size) { par[n] = n; peak[n] = d[n]; continue; }
+    const L = [...rs].sort((p, r) => peak[r] - peak[p] || p - r), top = L[0]; par[n] = top;
+    for (const r of L.slice(1)) if (peak[r] < d[n] + PERS) par[r] = top;
+  }
+  const reg = new Int16Array(N).fill(-1), def = new Int16Array(N).fill(-1), ids = new Map(); let nr = 0;
+  for (const n of order) { const r = find(n); if (!ids.has(r)) ids.set(r, nr++); reg[n] = ids.get(r); }
+  const count = (r) => { let c = 0; for (let n = 0; n < N; n++) if (reg[n] === r) c++; return c; };
+  // (the side a few cells share most with: their neighbour's space, in which = test on the neighbour's space)
+  const touch = (cells, which) => { const t = new Map(); for (const n of cells) { const i = n % NI, j = (n / NI) | 0; for (const [a, b] of N4) { const x = i + a, z = j + b; if (x < 0 || z < 0 || x >= NI || z >= NJ) continue; const r = reg[z * NI + x]; if (r >= 0 && !cells.includes(z * NI + x) && which(r)) t.set(r, (t.get(r) || 0) + 1); } } let best = -1, bn = 0; for (const [r, c] of t) if (c > bn || (c === bn && r < best)) { best = r; bn = c; } return best; };
+  for (let r = 0; r < nr; r++) { const c = count(r); if (c && c < MINH) { const cells = []; for (let n = 0; n < N; n++) if (reg[n] === r) cells.push(n); const to = touch(cells, (x) => x !== r); if (to >= 0) for (const n of cells) reg[n] = to; } }
+  const nh = nr;
+  for (let n = 0; n < N; n++) if (reg[n] >= 0) def[n] = reg[n];
+  // the corridors
+  const nooks = [];
+  for (let j = 0; j < NJ; j++) for (let i = 0; i < NI; i++) {
+    const n0 = j * NI + i; if (!F(i, j) || reg[n0] >= 0) continue;
+    const id = nr++, cells = [n0]; reg[n0] = id;
+    for (let h = 0; h < cells.length; h++) { const n = cells[h], a0 = n % NI, b0 = (n / NI) | 0; for (const [a, b] of N4) { const x = a0 + a, z = b0 + b; if (!F(x, z) || reg[z * NI + x] >= 0 || O[z * NI + x]) continue; reg[z * NI + x] = id; cells.push(z * NI + x); } }
+    if (cells.length <= NOOK) nooks.push([id, cells]); else for (const n of cells) def[n] = id;
+  }
+  for (const [id, cells] of nooks) {
+    let to = touch(cells, (r) => r < nh); if (to < 0) to = touch(cells, (r) => r !== id && !nooks.some((k) => k[0] === r));
+    if (to >= 0) for (const n of cells) reg[n] = to; else for (const n of cells) def[n] = id;
+  }
+  return { reg, def, n: nr, nh };
+}
+
 // ---------------------------------------------------------------- a room from its grid
 function gridRoom(B, room, o = {}) {
   const G = planGrid(T161_GRID[room]), { H, NI, NJ, wall } = G, R = B.room, k = B.k, physics = B.physics;
@@ -267,13 +378,21 @@ function gridRoom(B, room, o = {}) {
   // each wall's low height: KNEE over the highest floor (not a wall top) beside it; spread to the cells far from one
   const lowOf = new Float32Array(NI * NJ).fill(-1);
   const nearF = (i, j, r) => { let m = -1; for (let b = -r; b <= r; b++) for (let a = -r; a <= r; a++) { const x = i + a, z = j + b; if (isF(x, z) && !tall[z * NI + x]) m = Math.max(m, H[z][x] * LAYER); } return m; };
-  for (let j = 0; j < NJ; j++) for (let i = 0; i < NI; i++) if (cuts(i, j)) { const m = nearF(i, j, 1); if (m >= 0) lowOf[j * NI + i] = m + KNEE; }
+  // (CUTDANCE-1912: a wall between two floors more than 1.2 m apart is cut to KNEE over the lower one, not the higher:
+  //  cut over the higher, it stood 2 m and more over him on the lower side, his head behind it; the higher floor's edge
+  //  shows its own cut face down to it)
+  const nearFlo = (i, j, r) => { let m = 1e9; for (let b = -r; b <= r; b++) for (let a = -r; a <= r; a++) { const x = i + a, z = j + b; if (isF(x, z) && !tall[z * NI + x]) m = Math.min(m, H[z][x] * LAYER); } return m; };
+  for (let j = 0; j < NJ; j++) for (let i = 0; i < NI; i++) if (cuts(i, j)) { const m = nearF(i, j, 1); if (m >= 0) { const lo = CUTDANCE ? nearFlo(i, j, 1) : m; lowOf[j * NI + i] = (m - lo > 1.2 ? lo : m) + KNEE; } }
   spread(lowOf, cuts, Math.min, NI, NJ);
   const KT = new Uint8Array(NI * NJ * 4);
   for (let n = 0; n < NI * NJ; n++) { const i = n % NI, j = (n / NI) | 0; KT[n * 4] = cuts(i, j) && lowOf[n] >= 0 ? Math.min(254, Math.round(lowOf[n] / 0.05)) : 255; KT[n * 4 + 1] = Math.min(255, Math.round(Math.max(0, v(i, j)) * LAYER / 0.05)); KT[n * 4 + 2] = 128; KT[n * 4 + 3] = 255; }
   const ktex = new THREE.DataTexture(KT, NI, NJ, THREE.RGBAFormat); ktex.magFilter = ktex.minFilter = THREE.NearestFilter; ktex.needsUpdate = true;
   // the cutaway's uniforms, the room's own (its materials cloned from the shared ones): see the cutaway above
   const U = { uT161: { value: new THREE.Vector4(-1e6, 0, o.cutaway === false ? 0 : 1, 0) }, uT161O: { value: new THREE.Vector3(B.cx + X(0), 0, B.cz + Z(0)) }, uT161K: { value: ktex } };
+  // (CUTDANCE-1912: each cell's state, r how far it is cut, g its full height / 0.1 m; filled once the tops are known)
+  const ST = new Uint8Array(NI * NJ * 4), stex = new THREE.DataTexture(ST, NI, NJ, THREE.RGBAFormat);
+  stex.magFilter = stex.minFilter = THREE.NearestFilter; stex.needsUpdate = true;
+  if (CUTDANCE) U.uT161S = { value: stex };
   // (out of the draw batches: a batch draws its pieces with a folded twin of their material, without the cut)
   const cutM = (m, mode = 0) => { const c = m.clone(); delete c.userData.vcKey; delete c.userData.twin; delete c.userData.batchSafe; c.userData.noBatch = true; cutaway(c, U, NI, NJ, mode); return c; };
   // (the Kit's meshes of the cut materials take their cut shadow when it flushes: before the shadow batches are made)
@@ -406,6 +525,80 @@ function gridRoom(B, room, o = {}) {
     }
     ktex.needsUpdate = true;
   }
+  // (CUTDANCE-1912: each cell's full height, the height its walls slide from: a wall's top, a wall top's (a raised
+  //  block's) floor, 0.6 m over either for what stands on it; a floor's pillars at most 6 m over it)
+  for (let n = 0; n < NI * NJ; n++) {
+    const i = n % NI, j = (n / NI) | 0, sl = capS.get(n);
+    const top = isF(i, j) ? H[j][i] * LAYER + (tall[n] ? 0.6 : 6.4) : isD(i, j) && capOf[n] >= 0 ? (sl ? Math.max(sl[1], sl[2]) : capOf[n]) + 0.6 : 0;
+    ST[n * 4 + 1] = Math.max(0, Math.min(255, Math.ceil(top / 0.1)));
+  }
+  const halls = halls1912(NI, NJ, (i, j) => isF(i, j) && !tall[j * NI + i]);
+  // a cell's walls that have a low height to be cut to (the cells whose state the test counts)
+  const cuttable = new Uint8Array(NI * NJ); for (let n = 0; n < NI * NJ; n++) cuttable[n] = KT[n * 4] < 255 ? 1 : 0;
+  // a space's cut: every cell within CUT_K toward the camera of one of its def cells (a sum over the cells' squares)
+  const masks = new Map();
+  const maskOf = (r) => {
+    if (masks.has(r)) return masks.get(r);
+    const W1 = NI + 1, S = new Int32Array(W1 * (NJ + 1));
+    for (let j = 0; j < NJ; j++) for (let i = 0; i < NI; i++) S[(j + 1) * W1 + i + 1] = (halls.def[j * NI + i] === r ? 1 : 0) + S[j * W1 + i + 1] + S[(j + 1) * W1 + i] - S[j * W1 + i];
+    const m = new Uint8Array(NI * NJ);
+    // (and every cell wholly in front of the space, its i + j past the space's nearest cell's by 2 or more: the masses
+    //  in the picture's foreground, beside the line of sight, which stand in front of no floor of his)
+    let far = -1; for (let n = 0; n < NI * NJ; n++) if (halls.def[n] === r) far = Math.max(far, n % NI + ((n / NI) | 0));
+    for (let j = 0; j < NJ; j++) for (let i = 0; i < NI; i++) { const i0 = Math.max(0, i - CUT_K), j0 = Math.max(0, j - CUT_K); if (i + j >= far + 2 || S[(j + 1) * W1 + i + 1] - S[j0 * W1 + i + 1] - S[(j + 1) * W1 + i0] + S[j0 * W1 + i0] > 0) m[j * NI + i] = 1; }
+    masks.set(r, m); return m;
+  };
+  // the state: cur (his space), tgt (each cell to be cut), cs (how far each is, 0 … 1)
+  // (acc: the cut now. Into a new space its own cut is added; what was cut before stays cut while it is within CUT_NEAR
+  //  cells of him (about what the camera shows round him): a wall never stands up again in front of him, only out of
+  //  the picture, the next time he goes through a doorway)
+  const dance = { cur: -1, ci: -1e9, cj: -1e9, t: null, x: 0, z: 0, tgt: new Uint8Array(NI * NJ), cs: new Float32Array(NI * NJ), acc: new Uint8Array(NI * NJ), moving: false };
+  const regAt = (fi, fj) => { const i = Math.floor(fi), j = Math.floor(fj); return i < 0 || j < 0 || i >= NI || j >= NJ ? -1 : halls.reg[j * NI + i]; };
+  const nearestReg = (fi, fj) => { let best = -1, bd = 1e9; for (let n = 0; n < NI * NJ; n++) { if (halls.reg[n] < 0) continue; const dd = Math.hypot(n % NI + 0.5 - fi, ((n / NI) | 0) + 0.5 - fj); if (dd < bd) { bd = dd; best = halls.reg[n]; } } return best; };
+  const danceTarget = () => {
+    const t = dance.tgt; t.set(dance.acc);
+    // (beside him: the cells toward the camera his body is seen across)
+    for (let b = 0; b <= 6; b++) for (let a = 0; a <= 6; a++) { if (Math.abs(a - b) > 2) continue; const i = dance.ci + a, j = dance.cj + b; if (i >= 0 && j >= 0 && i < NI && j < NJ) t[j * NI + i] = 1; }
+    dance.moving = true;
+  };
+  const danceStep = (h, dt, time) => {
+    const fi = (h.x - B.cx) / CELL + NI / 2, fj = (h.z - B.cz) / CELL + NJ / 2;
+    const snap = dance.t == null || !(Math.abs(time - dance.t) < 0.5) || Math.hypot(h.x - dance.x, h.z - dance.z) > 2.5;
+    const step = snap ? 0 : Math.max(0, Math.min(0.1, time - dance.t)) || (dt || 1 / 60);
+    dance.t = time; dance.x = h.x; dance.z = h.z;
+    let cur = dance.cur; const here = regAt(fi, fj);
+    if (snap || cur < 0) cur = here >= 0 ? here : nearestReg(fi, fj);
+    else if (here >= 0 && here !== cur) {
+      let keep = false;
+      for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1], [1, 0], [-1, 0], [0, 1], [0, -1]]) if (regAt(fi + a * CUT_HYST, fj + b * CUT_HYST) === cur) { keep = true; break; }
+      if (!keep) cur = here;
+    }
+    const ci = Math.floor(fi), cj = Math.floor(fj);
+    if (cur !== dance.cur || snap) {
+      const m = cur >= 0 ? maskOf(cur) : null;
+      if (!m) dance.acc.fill(0); else if (snap) dance.acc.set(m);
+      else for (let n = 0; n < NI * NJ; n++) dance.acc[n] = m[n] | (dance.acc[n] && Math.hypot(n % NI + 0.5 - fi, ((n / NI) | 0) + 0.5 - fj) < CUT_NEAR ? 1 : 0);
+    }
+    if (cur !== dance.cur || ci !== dance.ci || cj !== dance.cj || snap) { dance.cur = cur; dance.ci = ci; dance.cj = cj; danceTarget(); }
+    if (!dance.moving && !snap) return;
+    const k = snap ? 1 : Math.min(1, step / CUT_T); let mv = false;
+    for (let n = 0; n < NI * NJ; n++) {
+      const g = dance.tgt[n], c = dance.cs[n]; if (c === g) continue;
+      const v2 = g > c ? Math.min(1, c + k) : Math.max(0, c - k); dance.cs[n] = v2; ST[n * 4] = Math.round(v2 * 255); if (v2 !== g) mv = true;
+    }
+    dance.moving = mv; stex.needsUpdate = true;
+  };
+  // (tests/cutdance1912.mjs: the cells cut now, as 0/1, either way; a cell's cut height now, as the shader has it)
+  const cutApi = {
+    cuttable, halls, dance, maskOf,
+    cutNow: () => { const out = new Uint8Array(NI * NJ), u = U.uT161.value; if (u.z < 0.5) return out;
+      for (let n = 0; n < NI * NJ; n++) out[n] = CUTDANCE ? dance.tgt[n] : (n % NI) + ((n / NI) | 0) > u.x - 0.5 ? 1 : 0; return out; },
+    cutH: (i, j, mode = 0) => {
+      const u = U.uT161.value; if (u.z < 0.5 || i < 0 || j < 0 || i >= NI || j >= NJ) return Infinity;
+      const n = j * NI + i, inn = CUTDANCE ? dance.cs[n] > 0.002 : i + j > u.x - 0.5; if (!inn) return Infinity;
+      const lo = mode === 1 ? KT[n * 4 + 1] * 0.05 + KNEE : KT[n * 4] === 255 ? Infinity : KT[n * 4] * 0.05; if (!CUTDANCE || lo === Infinity) return lo;
+      const s0 = dance.cs[n], e = s0 * s0 * (3 - 2 * s0); return Math.max(ST[n * 4 + 1] * 0.1, lo) * (1 - e) + lo * e; },
+  };
   // a cell's top (and its cut low top) at a point on it: its slope's, or flat
   const slopeAt = (S, n, i, j, x, z, flat) => { const s = S.get(n); if (!s) return flat; const t = Math.min(1, Math.max(0, s[0] ? (z - Z(j)) / CELL : (x - X(i)) / CELL)); return s[1] + (s[2] - s[1]) * t; };
   const capLo = (i, j) => { const s = capS.get(j * NI + i); return s ? Math.min(s[1], s[2]) : cap(i, j); };
@@ -792,9 +985,13 @@ function gridRoom(B, room, o = {}) {
   R.updaters.push((dt) => {
     const Gm = globalThis.game; if (!Gm?.hero || Gm.room !== R) return;
     const h = Gm.hero.pos, cam = Gm.camera;
-    // (the cutaway: his cell's i + j, held until he is well into the next diagonal, so it does not flicker on an edge)
-    const ci = (h.x - B.cx) / CELL + NI / 2, cj = (h.z - B.cz) / CELL + NJ / 2, cu = U.uT161.value;
-    if (Math.abs(ci + cj - 1 - cu.x) > 0.75) cu.x = Math.floor(ci) + Math.floor(cj);
+    // (the cutaway: his cell's i + j, held until he is well into the next diagonal, so it does not flicker on an edge;
+    //  CUTDANCE-1912: the hall he is in, each wall sliding to its new state)
+    if (CUTDANCE) danceStep(h, dt, Gm.time ?? 0);
+    else {
+      const ci = (h.x - B.cx) / CELL + NI / 2, cj = (h.z - B.cz) / CELL + NJ / 2, cu = U.uT161.value;
+      if (Math.abs(ci + cj - 1 - cu.x) > 0.75) cu.x = Math.floor(ci) + Math.floor(cj);
+    }
     if ((tl -= dt || 0.016) > 0) return;
     tl = 0.5;
     const lx = h.x - B.cx, lz = h.z - B.cz, ly = h.y;
@@ -808,7 +1005,7 @@ function gridRoom(B, room, o = {}) {
     for (const [a, b] of R.seeds163 || []) { const m2 = reach(G, Math.floor(a), Math.floor(b)); for (let n = 0; n < m2.length; n++) if (m2[n]) main[n] = 1; }
     T.main = main;
     // (tests: the cells he can walk to, and whether a spot is free; tests/rooms161-temple.mjs)
-    R.t161 = { NI, NJ, main, H: H.map((r) => r.slice()), cell: (a, b) => ({ ...W(a + 0.5, b + 0.5), y: H[b][a] * LAYER }), free: (x, z, y) => free(x, z, y),
+    R.t161 = { NI, NJ, main, H: H.map((r) => r.slice()), cell: (a, b) => ({ ...W(a + 0.5, b + 0.5), y: H[b][a] * LAYER }), free: (x, z, y) => free(x, z, y), ...cutApi,
       // (the corners cut on the diagonal: [i, j, sx, sz, the floor's height]; FIXES-1712c)
       cham: [...cham.keys()].filter((n) => cham[n] > 0).map((n) => { const g = chamGeo(n % NI, (n / NI) | 0); return [n % NI, (n / NI) | 0, g.sx, g.sz, g.nh]; }) };
     const free = (x, z, y) => { for (const c of physics.near(x, z)) if (c.enabled && c.top > y + 0.45 && (c.bottom ?? -Infinity) < y + 1.5 && physics._inside(c, x, z, 0.35)) return false; return true; };
@@ -833,17 +1030,29 @@ function buildUpper(scene, physics) {
   const T = gridRoom(B, 'buhall', { lights: 8 }), { X, Z, Y, W } = T;
   T.railM = T.rust;   // (twelve years later: the tour ride's rails rusted)
   // ---- the doors
-  // the ridge's way in (BU-70's front by the dig), in the west wall: R.spawn, as before
+  // (TEMPLE-DOORS-1912: LBA2's S10 has one door to the park, in the west wall at its south end (cells 0–1, 56–59): he
+  //  comes in at (1, 56) facing east, and the well's pit drops him beside it at (5, 54). The ridge door by the dig
+  //  (BU-70's, ours) takes the north-east door the park's left. ?templedoors=old: the ridge west, the park north-east.
+  //  In every room of the temple, an arrival spot is set 0.7 m back from LBA2's, against its facing: he takes a step in)
   T.portal(0.05, 57.5, Math.PI / 2, 2.4, 3.0);
-  T.exit(0.35, 57.5, 0.8, { to: 'bu70-out' });
-  R.spawn = T.spot(2.3, 57.5, Math.PI / 2);
-  // the way in from Temple-Park in the north wall (LBA2's door at (49.9, 0.4), 3.9 m up)
   T.portal(57.5, 0.05, 0, 2.4, 3.0);
-  T.exit(57.5, 0.35, 0.8, { to: 'bu161-park' });
-  R.entries = { park: T.spot(57.5, 2.8, 0), bu_well: T.spot(57.5, 7.0, 0) };
-  // the well's shaft over the entrance hall's sunken floor (where its fall lands: LBA2's well_falling_zone)
-  T.at(57.5, 7.0, 0, (kk) => { kk.add(torus(1.1, 0.12, 6, 22), MAT.stone('sand', 1), 0, 6.2, 0, 0, { rx: Math.PI / 2 }); kk.add(cyl(0.02, 0.02, 4.0, 4), MAT.flat('#c8b08a', 0.9), 0.6, 4.2, 0.2); });
-  T.lamp(57.5, 7.0, '#d8e8ff');
+  if (TDOORS) {
+    T.exit(0.35, 57.5, 0.8, { to: 'bu161-park' });
+    T.exit(57.5, 0.35, 0.8, { to: 'bu70-out' });
+    R.spawn = T.spot(57.5, 2.8, 0);
+    R.entries = { park: T.spot(T161_SPOT.park[1], T161_SPOT.park[2], T161_SPOT.park[3]), bu_well: T.spot(5.0, 53.45, 0) };
+  } else {
+    // the ridge's way in (BU-70's front by the dig), in the west wall: R.spawn, as before
+    T.exit(0.35, 57.5, 0.8, { to: 'bu70-out' });
+    R.spawn = T.spot(2.3, 57.5, Math.PI / 2);
+    // the way in from Temple-Park in the north wall (LBA2's door at (49.9, 0.4), 3.9 m up)
+    T.exit(57.5, 0.35, 0.8, { to: 'bu161-park' });
+    R.entries = { park: T.spot(57.5, 2.8, 0), bu_well: T.spot(57.5, 7.0, 0) };
+  }
+  // the well's shaft over the floor where its fall lands (LBA2's well_falling_zone)
+  const shaft = TDOORS ? [5.0, 54.0] : [57.5, 7.0];
+  T.at(shaft[0], shaft[1], 0, (kk) => { kk.add(torus(1.1, 0.12, 6, 22), MAT.stone('sand', 1), 0, 6.2, 0, 0, { rx: Math.PI / 2 }); kk.add(cyl(0.02, 0.02, 4.0, 4), MAT.flat('#c8b08a', 0.9), 0.6, 4.2, 0.2); });
+  T.lamp(shaft[0], shaft[1], '#d8e8ff');
   // ---- BU-70's things at the entrance: Odo's ticket window by the door, the tour map and the chalk board on the west
   // wall, the core racks along the east wall, the sorting table, urns and their giver
   const wood = MAT.wood('dark'), iron = MAT.iron(), core = MAT.stone('grey', 1), crateM = MAT.planks('honey');
@@ -900,13 +1109,17 @@ function buildUpper(scene, physics) {
   for (const [i, j] of [[61.6, 13.4], [62.4, 14.1]]) T.put(i, j, 0, (kk) => kk.add(lathe2(), urnM(), 0, 0, 0), 0.36, 1.5);
   B.giver('bu70_urns', X(61.8), Z(13.8), ['money', 'life'], 2, { r: 1.0 });
   // ---- the stair down to S11 (BU-70's "ended in rock"; the pit west of the inner hall, its foot at the west)
-  const plug = T.plug(11.2, 20.5, 1.0, 1.2);
-  const down = T.exit(10.4, 20.5, 0.7, { room: 'butemple' }); R.exits.splice(R.exits.indexOf(down), 1);
-  R.down = { open: false, ...W(15.5, 20.5), setOpen(b) { this.open = !!b; plug.set(!b); const i = R.exits.indexOf(down); if (b && i < 0) R.exits.push(down); else if (!b && i >= 0) R.exits.splice(i, 1); } };
-  R.entries.butemple = T.spot(15.8, 20.5, Math.PI / 2);
+  // (TEMPLE-DOORS-1912: LBA2's way down is at the stair's top, cells 16–17, 19–22, the steps running down into the dark
+  //  below it; he comes up at (18, 19) facing east. The rubble lies on its top step. ?templedoors=old: at its foot)
+  const SD = TDOORS ? { plug: [17.5, 20.5, 0.42, 1.3], exit: [16.5, 20.5], at: [18.5, 20.5], entry: [17.5, 19.6], read: [18.9, 20.5], lamp: [18.0, 20.5] }
+    : { plug: [11.2, 20.5, 1.0, 1.2], exit: [10.4, 20.5], at: [15.5, 20.5], entry: [15.8, 20.5], read: [13.6, 20.5], lamp: [13.5, 20.5] };
+  const plug = T.plug(...SD.plug);
+  const down = T.exit(SD.exit[0], SD.exit[1], 0.7, { room: 'butemple' }); R.exits.splice(R.exits.indexOf(down), 1);
+  R.down = { open: false, ...W(SD.at[0], SD.at[1]), setOpen(b) { this.open = !!b; plug.set(!b); const i = R.exits.indexOf(down); if (b && i < 0) R.exits.push(down); else if (!b && i >= 0) R.exits.splice(i, 1); } };
+  R.entries.butemple = T.spot(SD.entry[0], SD.entry[1], Math.PI / 2);
   R.down.setOpen(false);
-  T.read('bu_map', 52.3, 4.2); T.read('bu_chalk', 52.3, 8.0); T.read('bu_stair', 13.6, 20.5, 1.0); T.read('bu_table', 58.5, 12.6, 0.8);
-  T.lamp(13.5, 20.5, '#9fc8ff');
+  T.read('bu_map', 52.3, 4.2); T.read('bu_chalk', 52.3, 8.0); T.read('bu_stair', SD.read[0], SD.read[1], 1.0); T.read('bu_table', 58.5, 12.6, 0.8);
+  T.lamp(SD.lamp[0], SD.lamp[1], '#9fc8ff');
   // ---- the tour ride: its rails down the trench's lanes and across, the cart stopped, the five switches
   const lane = (i, j0, j1) => Array.from({ length: j1 - j0 + 1 }, (_, n) => [i, j0 + n]);
   const row = (j, i0, i1) => Array.from({ length: i1 - i0 + 1 }, (_, n) => [i0 + n, j]);
@@ -979,18 +1192,41 @@ function buildDown(scene, physics) {
     if (TEMPLE163) R.entries.bu_old = { ...R.entries.bumaze };
   }
   // the stair up to S10 in the south-west (BU-70's; rubble in it until chapter 4 is behind us)
-  const plug = T.plug(2.5, 62.0, 1.2, 0.9);
-  const up = T.exit(2.5, 63.4, 0.7, { room: 'buhall' }); R.exits.splice(R.exits.indexOf(up), 1);
+  // (TEMPLE-DOORS-1912: LBA2's is in the north-east corner, at the east end of the north passage (cells 63, 2–5); he
+  //  comes down at (62, 2) facing east. The south-west stair stays choked. ?templedoors=old: the south-west stair)
+  let plug, up;
+  if (TDOORS) {
+    T.plug(2.5, 62.0, 1.2, 0.9);
+    const yN = Y(62.5, 1.5);
+    T.portal(63.1, 1.5, -Math.PI / 2, 0.8, 2.4, yN);
+    plug = T.plug(60.8, 1.5, 0.4, 0.45);
+    up = T.exit(63.2, 1.6, 0.7, { room: 'buhall', y: yN });
+    // (his step in must leave him clear of the stair's trigger, or he goes straight back up)
+    R.entries.buhall = T.spot(61.3, 1.5, Math.PI / 2);
+  } else {
+    plug = T.plug(2.5, 62.0, 1.2, 0.9);
+    up = T.exit(2.5, 63.4, 0.7, { room: 'buhall' });
+    R.entries.buhall = T.spot(2.5, 59.6, Math.PI);
+  }
+  R.exits.splice(R.exits.indexOf(up), 1);
   R.up = { open: false, setOpen(b) { this.open = !!b; plug.set(!b); const i = R.exits.indexOf(up); if (b && i < 0) R.exits.push(up); else if (!b && i >= 0) R.exits.splice(i, 1); } };
-  R.entries.buhall = T.spot(2.5, 59.6, Math.PI);
   R.up.setOpen(false);
-  T.lamp(2.5, 60.5, '#9fc8ff');
+  if (TDOORS) T.lamp(61.5, 1.5, '#9fc8ff'); else T.lamp(2.5, 60.5, '#9fc8ff');
   // the steel doors on to S12 (the passage east of the south-west hall)
-  R.steel = T.steel(23.5, 30.5, Math.PI / 2, 2.6, 2.8);
-  T.exit(26.4, 30.5, 0.8, { room: 'bu_ship' });
-  R.entries.bu_ship = T.spot(20.8, 30.5, -Math.PI / 2);
+  // (TEMPLE-DOORS-1912: LBA2's stand at the passage's east end, cells 26–27, 29–33; he comes back at (25, 29) facing
+  //  west. ?templedoors=old: 3 m back along it)
+  if (TDOORS) {
+    R.steel = T.steel(25.8, 31.0, Math.PI / 2, 3.4, 2.8);
+    T.exit(26.6, 31.0, 0.6, { room: 'bu_ship' });
+    R.entries.bu_ship = T.spot(25.6, 29.6, -Math.PI / 2);
+  } else {
+    R.steel = T.steel(23.5, 30.5, Math.PI / 2, 2.6, 2.8);
+    T.exit(26.4, 30.5, 0.8, { room: 'bu_ship' });
+    R.entries.bu_ship = T.spot(20.8, 30.5, -Math.PI / 2);
+  }
   R.steel.setOpen(false);
-  T.read('bu161_steel', 22.2, 30.5, 1.0); T.lamp(21.6, 29.0, '#ffb070');   // (a lamp by the steel doors: they were lost in the dark)
+  if (TDOORS) { T.read('bu161_steel', 24.4, 31.0, 1.0); T.lamp(23.6, 29.5, '#ffb070'); }
+  else { T.read('bu161_steel', 22.2, 30.5, 1.0); T.lamp(21.6, 29.0, '#ffb070'); }   // (a lamp by the steel doors: they were lost in the dark)
   // the ride's rails across the great hall and its cart; the ball traps' stone balls in the east; the snakes' court
   // (TEMPLE-163: the line rebuilt as the tour ran it, temple163.js: the station, the split, the trestle, the loop)
   if (TEMPLE163) { down163({ B, T, k, R, pieces: { cart, lever } }); R.seeds163 = [[53.5, 14.5], [38.3, 52.5]]; if (TEMPLE163B) down163b({ B, T, k, R }); }
@@ -1022,12 +1258,21 @@ function buildShipHall(scene, physics) {
   R.view = 14; R.follow = 0.85;
   const T = gridRoom(B, 'bu_ship', { lights: 7, wall: MAT.stone('slate', 2), floor: MAT.stone('grey', 3) }), { X, Z, Y, W } = T;
   // up to S11 by the steel doors in the walkway's east wall
-  R.steel = T.steel(26.5, 35.5, Math.PI / 2, 1.8, 2.6);
-  T.exit(26.95, 35.5, 0.7, { room: 'butemple' });
-  R.entries = { butemple: T.spot(24.6, 35.5, -Math.PI / 2) };
+  // (TEMPLE-DOORS-1912: LBA2's are in the west wall of the small east room, cells 36–37, 31–35; he comes in at
+  //  (38, 31) facing east. ?templedoors=old: the walkway's east end)
+  if (TDOORS) {
+    R.steel = T.steel(37.0, 33.0, Math.PI / 2, 2.6, 2.6);
+    T.exit(36.5, 33.0, 0.6, { room: 'butemple' });
+    R.entries = { butemple: T.spot(37.5, 31.5, Math.PI / 2) };
+  } else {
+    R.steel = T.steel(26.5, 35.5, Math.PI / 2, 1.8, 2.6);
+    T.exit(26.95, 35.5, 0.7, { room: 'butemple' });
+    R.entries = { butemple: T.spot(24.6, 35.5, -Math.PI / 2) };
+  }
   R.spawn = { ...R.entries.butemple };
   R.steel.setOpen(false);
-  T.read('bu161_steel', 25.3, 35.5, 1.0); T.lamp(24.4, 34.2, '#ffb070');
+  if (TDOORS) { T.read('bu161_steel', 38.3, 33.0, 1.0); T.lamp(38.6, 34.4, '#ffb070'); }
+  else { T.read('bu161_steel', 25.3, 35.5, 1.0); T.lamp(24.4, 34.2, '#ffb070'); }
   // the water way to the Hacienda's cistern (S32), an arch in the wall, the water running in under it; a grille across it
   // (ORDER-162: the cloud keeps the Hacienda's side shut for now; no door here until that is decided)
   T.portal(25.95, 39.5, -Math.PI / 2, 2.0, 2.4);
@@ -1049,7 +1294,9 @@ function buildShipHall(scene, physics) {
     });
     B.ccol(X(i), Z(j), 3.3, y + 3.2, { noStand: true }); T.reserve(i, j, 4);
     T.exit(16.9, 18.5, 0.7, { room: 'bu_craft' });
-    R.entries.bu_craft = T.spot(18.5, 15.0, Math.PI / 2);
+    // (TEMPLE-DOORS-1912: LBA2 brings him out of the craft at (22, 21), the walkway's foot below the pad's ramp, facing
+    //  east; ?templedoors=old: north of the hatch)
+    R.entries.bu_craft = TDOORS ? T.spot(22.45, 21.0, Math.PI / 2) : T.spot(18.5, 15.0, Math.PI / 2);
     T.lamp(16.5, 15.5, '#9fd8ff');
   }
   // the stepped bridge from the upper floor (LBA2's electrified bridge and lift: rails, insulators, the switch box)
@@ -1087,8 +1334,16 @@ function buildCraft(scene, physics) {
   const A = T161_AT.bu_craft, B = new RoomBuilder(scene, physics, 'bu_craft', A.x, A.z), R = B.room;
   R.view = 12; R.follow = 0.6;
   const T = gridRoom(B, 'bu_craft', { lights: 4, li: 4.5, ld: 10, wall: MAT.plates('#7a8a92', 1), floor: MAT.plates('#4a5258', 1), cap: MAT.plates('#9aa8b0', 1), trim: MAT.plates('#3a4248', 1), post: MAT.plates('#9aa8b0', 1) }), { X, Z, Y } = T;
-  T.exit(18.5, 10.5, 0.8, { room: 'bu_ship' });
-  R.entries = { bu_ship: T.spot(14.0, 10.5, -Math.PI / 2) };
+  // (TEMPLE-DOORS-1912: LBA2's way out is in the south wall, cells 8–12, 20; he comes in at (11, 18.5) facing north and
+  //  goes round the hull to its ramp on the east. ?templedoors=old: the east side, in by the ramp)
+  if (TDOORS) {
+    T.portal(10.0, 20.95, Math.PI, 2.4, 2.6);
+    T.exit(10.0, 20.6, 0.8, { room: 'bu_ship' });
+    R.entries = { bu_ship: T.spot(11.0, 19.3, Math.PI) };
+  } else {
+    T.exit(18.5, 10.5, 0.8, { room: 'bu_ship' });
+    R.entries = { bu_ship: T.spot(14.0, 10.5, -Math.PI / 2) };
+  }
   R.spawn = { ...R.entries.bu_ship };
   // the control panel along the west wall, its screens; two seats
   T.at(3.6, 9.5, Math.PI / 2, (kk) => {

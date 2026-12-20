@@ -19,6 +19,7 @@
 import { launch, open, menu, checker, quitAndKeep } from './lib/boot.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
+import { SCHOOL_YARD } from '../src/game/desert1812/crater.js';
 const { check, done } = checker();
 const { browser, context, page } = await launch({ width: 960, height: 540 });
 const ev = (f, a) => page.evaluate(f, a);
@@ -82,7 +83,9 @@ const install = () => ev(async () => {
   window.colliderHits = (n) => {
     const PH = game.physics, p = n.pos, out = [];
     for (const c of PH.near(p.x, p.z)) {
-      if (!c.enabled || c.stair || c.top <= p.y + 0.05 || c.bottom >= p.y + 1.6) continue;
+      // (a tread is ground: DESFEET-1712's flags lie 5 cm proud of their bed and are stood on, so a foot beside one, inside
+      //  the 10 cm margin, is not in it — the School's flagged path at the mask's tubs, DESERT-1812 D4)
+      if (!c.enabled || c.stair || c.tread || c.top <= p.y + 0.05 || c.bottom >= p.y + 1.6) continue;
       if (PH._inside(c, p.x, p.z, 0.1)) out.push(`${p.x.toFixed(1)},${p.z.toFixed(1)} in ${c.type} ${c.x.toFixed(1)},${c.z.toFixed(1)}`);
     }
     return out;
@@ -171,7 +174,7 @@ async function area(label, group, want, place, min = 6, { mixed = false } = {}) 
 const DONE6 = { c6_started: true, c6_bridge: true, c6_lhar: true, c6_yorna: true, c6_heat: true, c6_thawed: true, c6_liftReady: true, c6_sword: true, c6_rope: true, c6_trip1: true, c6_trip2: true, c6_up: true, c6_done: true };
 const TRIP1 = { c6_started: true, c6_bridge: true, c6_lhar: true, c6_yorna: true, c6_heat: true, c6_thawed: true, c6_liftReady: true, c6_sword: true, c6_rope: true, c6_trip1: true };
 const TOWN = { room: 'desert', x: 3400 - 70, z: 3.4, a: Math.PI / 2 };   // (DESERT-POLISH-4: between the harbour square and Kesh, under the arch)
-const YARD = { room: 'desert', x: 3444, z: 3, a: 0 }, PLAZA = { room: 'desert', x: 3343.5, z: -71.8, a: -1.5 }, LHAR = { room: 'hamalayi', x: 4290, z: 19.5, a: Math.PI }, CAMP = { room: 'hamalayi', x: 4346, z: -29.5, a: Math.PI };
+const YARD = { room: 'desert', x: 3444, z: 3, a: 0 }, PLAZA = SCHOOL_YARD.x > 0 ? { room: 'desert', x: 3400 + SCHOOL_YARD.x, z: SCHOOL_YARD.z - 6.5, a: Math.PI } : { room: 'desert', x: 3343.5, z: -71.8, a: -1.5 }, LHAR = { room: 'hamalayi', x: 4290, z: 19.5, a: Math.PI }, CAMP = { room: 'hamalayi', x: 4346, z: -29.5, a: Math.PI };
 const run = (l) => !ONLY || ONLY.test(l);
 
 // ---------------------------------------------------------------- chapter 4

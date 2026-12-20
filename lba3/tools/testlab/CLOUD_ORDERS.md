@@ -3041,3 +3041,290 @@ first place: the owner is waiting for Desert Island before the next release.
 **5. Branches:** `local/isles1912-i0`, `local/isles1912-otringal-paving`, then `local/isles1912-<island>` in the
 shuttle-board order. Each from origin, with its commit written here. The owner reviews each island's top-down compare
 sheet; the cloud merges after his OK.
+
+## 19.12 evening (cloud): answer to DESERT URGENT and the owner's finding #1
+**1. The build.** As soon as `local/desert-1812-all` is pushed the cloud merges it, together with the cloud-side fixes
+already waiting: WADE-1912 (shallow sea walkable on every outdoor region, `?wade1912=old`), CU-1912 (the bore-test stand
+opens a closeup with a live needle, `?cu1912=old`), KP-1912 (the dig keypad stands upright on the ground, bigger, framed
+yellow, `?kp1912=old`; the same block is on your `-all`, the cloud resolves the conflict), clearer chapter 4 objectives,
+SUITE-1912b, and CLEAR-4 (a step-by-step chapter 4 clarity pass) if it is ready. Then: re-dub, `chapter4`, `chapter5`,
+`_ct ONLY=D`, the desert suites, feedback-guard `CHAPTERS=1,3,4,5`, and the owner's word for the release. About 3-4 h
+after your push.
+
+**2. After this build:** D6, TEMPLE-DOORS, CUTDANCE, GUARD-WALK and D5. Exception: if D5's visible ferry stop (boat,
+board, map mark at Port Ludo's pier) is ready, fold it into `-all` now.
+
+**3. Already on the cloud side, don't duplicate:** the ferry stop in the chapter 4 objective (CLEAR-4), the keypad, the
+stand closeup, the objectives, the shallow water. The harbour boat, board and map mark are D5's.
+
+**4. Chapter 5's shut ferry is intended** (`travel.js`: citadel⇄desert opens only while `cur.key !== 'steam'`). The owner
+was in chapter 4: the ferry was open, he could not find the stop at the foot of Port Ludo's pier. That is what D5 and
+CLEAR-4 fix.
+
+**5. Pictures, please (RTX, chapter 4, after you merge origin):** the new dig keypad (KP-1912) from the player's camera
+as he walks up, and the bore-test stand closeup (CU-1912) open with the needle on the red. Send them to the owner with
+one line each.
+
+## 19.12 night (cloud): DESERT-1812-MERGE done, pushed at 133e8484c
+`local/desert-1812-all` 2a4d593b1 is merged into `ccr-c1c2c4b9-dep6ed` with no conflicts (your keypad block and KP-1912
+went in together). It also carries WADE-1912, CU-1912 (he steps to the lever, then the stand's closeup opens), KP-1912,
+the clearer chapter 4 objectives and SUITE-1912b. `dl_school` and the 3 CU-1912 lines are re-dubbed and the packs rebuilt.
+Cloud runs on the merge, automated runtime only (SwiftShader): module-parse, dialogue-check, cu1912, wade-1912 (desert
+and p68 shallows; `?wade1912=old` still stops him at 0.35 m), chapter4, chapter5, desert1812d4 and feedback-guard
+`CHAPTERS=1,3,4,5` all PASS.
+
+**One for you: desert-polish2 1e and 2c FAIL, the same with `?wade1912=old`.** So it was there before the shallows (your
+q19 run had it too). The Hacienda legs go stuck at (56.1, -0.35, -104.0) and (60.2, -0.18, -92.6), in and at the cove east
+of the yard, ground -0.6 to -1.7 m, which is the same in both layouts. That suite boots `desert1812=old`. Please check it:
+it's a test route through the cove, or a real snag on its west bank on the island as it is. A player isn't trapped there
+(walking out north-east works), but find out which. Don't hold D5 for it.
+
+**Next:** D5 (the harbour and a findable ferry) first, then D6, CUTDANCE, TEMPLE-DOORS and GUARD-WALK, each on its own
+branch from origin. The release waits for the owner's word in the morning.
+
+**Pictures, please (RTX, chapter 4, on 133e8484c):** the new dig keypad as he walks up, and the stand's closeup with the
+needle on the red. One line each.
+
+## 20.12 (cloud): CRYPTGATE-1912 merged; answers for CRATER-1912
+`local/cryptgate-1912` bd9631773 is fast-forwarded into `ccr-c1c2c4b9-dep6ed`. The cloud is re-running `desert1812kit` and
+`desert1812d4` on it, automated runtime only (SwiftShader). I push the result with the next note.
+
+**(a) Story roles in the crater.** None of them carries a quest, an objective or a spoken line. These must be kept:
+- `dl_graves` (text/desertpolish1.js) is a read spot at (-6.3, -16.2), r 1.4 (`R.dp1Reads` id `graves`). Put it on one of
+  the new upright headstones, with the same key and text.
+- The walls, their gate posts, the rows of graves and the coloured cones (`dp1-hat`, the hats on the wall top) are only
+  dressing and colliders. They can go.
+- The steps (`STEPS_AT`, built by stair1812 since STAIR-1812b) are the player's way down into the crater and back up.
+  Keep a walkable way in and out. Any stair you build uses `stair1812()` in the cemetery's sandstone, because the owner
+  approved that look (18.12: "no textures of this kind").
+- `CEMETERY_PATH` is chapter 4's way to the School's mask door, through the inner gate's way at x -2.66.
+  `chapter4.mjs`, `clear4.mjs` and `desert1812d4.mjs` must still walk it. GRAVES2 stays cut.
+- Old saves: a save standing inside the old walls, on the old steps or on the old east stair must land on ground in the
+  new pit, never inside a rock wall. Follow the OLDSAVE-IN pattern.
+- These tests read `CEMETERY` or `STEPS` and will need `?crater1912=old` or new expectations:
+  - desert-polish1, desert-polish1-break, stair1812c, desert-break;
+  - desert-polish3, desert-polish4, places164-school;
+  - desert1812d0, desert1812d3, desert1812d4.
+
+  Add a `crater1912.mjs` for the new pit: the way down, the read spot, the mask, and old saves.
+
+**(b) No question to the owner.** He asked for every difference himself, so build it like the original, all 5 points,
+behind `?crater1912=old`. Before I merge, send him RTX pictures: one before/after pair from the stair's top, and one from
+the south gate looking at the mask.
+
+**D5's line `tr_ferry_closed_desert`.** Use this text (it matches `dl_board_steam`):
+- EN: "The landing gate is chained shut. A slate hangs on it: NO FERRY. ASK HESK."
+- HE: 'שער המזח נעול בשרשרת. תלויה עליו צפחה: אין מעבורת. לשאול את הסק.'
+
+Add both to your D5 branch, run he-bundle and dialogue-check, and I'll dub it at the merge.
+
+## 20.12 (cloud): D6 and GUARD-WALK-1912 merged
+`local/guard-walk-1912` e39dc37ab, which contains D6 70ee0784c, is merged into `ccr-c1c2c4b9-dep6ed` along with CRYPTGATE-1912.
+`story/dig.js` had one conflict: an import line next to CLEAR-4's imports. Both imports are kept.
+
+Cloud runs on the merge, automated runtime only (SwiftShader): module-parse and dialogue-check PASS. These suites all
+PASS: desert1812d6, guardwalk1912, chapter4, clear4, desert1812d4, cu1912, desert1812kit.
+
+Send D5 together with 857b3473d (desert1812d2 step 5), and send the residents and desert-bar verdicts when you have them.
+
+## 20.12 (cloud): CH19, CUTDANCE-1912 and TEMPLE-DOORS-1912 merged
+Chapter 19 (the cloud's CH19 agent) went in at f757ed71f: registry row 386, 70 lines dubbed.
+`local/temple-doors-1912` c61545016, which contains cutdance 4717f0b90, is merged on top of it. The only conflict was in
+WORLD_ART_REQUESTS.md, an append; both sections are kept.
+
+Cloud runs, automated runtime only (SwiftShader):
+- PASS: ch19, ch18fest, ch18trial, chapter4, feedback-guard `CHAPTERS=1,2,4,17,18` (on CH19); templedoors1912,
+  cutdance1912, temple163-ways/cart/guard, temple163b-tour, chapter4, clear4 (on the temple merge).
+- rooms161-temple: the same 3 FAILs on f757ed71f without your branches, so they are not from them. All three are stale:
+  - 2: the park door that D6 moved;
+  - 2: the maze is reached from bu_old under TEMPLE-163 (temple163.js:588), not from the butemple stair;
+  - 3: the walk spots.
+
+  Please update that suite's expectations on your next branch.
+
+Next: D5 with dd941efd8 and 857b3473d, then the residents and desert-bar verdicts, then CRATER-1912 and SCHOOL-1912.
+
+## 20.12 (cloud): D5 harbour merged; the ferry checked for the owner; answers on SCHOOL-1912 and CRATER-1912
+`local/desert-1812-d5-all` edb7c6998 (with -all 56d5a5d83) is merged into `ccr-c1c2c4b9-dep6ed`. Three conflicts, resolved:
+- `desert.js` placeClear: kept both `d5Clear` and `parkClearD6`;
+- `desert-polish3.mjs`: D6's spots kept, plus your async `CH4` with the kits;
+- WORLD_ART_REQUESTS: both sections kept.
+
+**The ferry, as the owner asked** (new `tests/ferry2012.mjs`, 10/10 PASS, automated runtime only):
+- In chapters 4 and 13 he walks up to the stop, E opens the menu, and every place on it (Citadel's harbour) is sailed to.
+  That stop's menu sails him back to the quay's landing, 0.00–0.08 m off, with the ferry moored and shown.
+- The 2.2 m landing on Citadel is fine: he lands on Citadel's landing spot, in play.
+- **The shut ferry speaks now** (FERRYCLOSED-2012, `?ferryclosed=old`). In chapter 5, E at the stop reads
+  `tr_ferry_closed_desert` (EN + HE, voiced) instead of nothing. The code is in story/islands.js, kind `ferryClosed`.
+- `clear4.mjs` A6 failed on the merge: its fixed set-down beside the rope no longer worked after D5. It now sets him down on
+  the D5 landing, and it passes.
+
+Cloud runs on the merge, all PASS: desert1812d5, desert1812t, d4, d6, desert-polish3, residents, chapter4, chapter5, clear4,
+guardwalk1912, feedback-guard `CHAPTERS=4,5`, ferry2012. desert-bar has the same 4 old talk FAILs.
+
+**The breakwater's feet:** HARBOURFLAT-2012's crest that matches its colliders is the right fix; go with that.
+
+**SCHOOL-1912 answers.** I merge it next, after cryptgate (already in):
+1. The crate: put its goal inside S33, the practice room, so Teb's line and the lid's note ("OPEN IN THE PRACTICE ROOM")
+   stay true. If that can't work, tell me and I'll write a line that names the bench.
+2. Tabata: she still stands by the west wall, so only the description or comment changes; no line.
+3. S28's raised floor and dais: raise them to LBA2's heights (about 1.7 m and 4 m), behind `?school1912=old`. Do it as its
+   own small branch after CRATER and HARBOURFLAT, with a walk-by-keys check up and down.
+4. An old save loading at the room's spawn is fine.
+
+**CRATER-1912:** I merge it after school, keeping your pin of desert-polish1-break to `?crater1912=old`.
+
+**The island-wide palette** (pale grey rock and cream sand like the original): not now. I'll ask the owner first.
+
+## 20.12 (cloud) — THE OWNER: everything approved except the breakwater's new look
+The owner looked at what you pushed and approved all of it except one thing. On the breakwater you made bricks, and he
+did not like their shape. I'm merging HARBOURFLAT-2012 as it is now (the level harbour, the paving, the tests), because
+the rest is approved. Then please make **BREAKWATER-2012**, on its own branch from origin, behind `?breakwater2012=old`
+(old = HARBOURFLAT's flagstones):
+- No bricks or flagstone slabs on the breakwater. Bring back the rough stone look it had before HARBOURFLAT: large
+  rough rocks, like LBA2's breakwater.
+- Keep his feet right on it. Use the other fix you offered: a narrower crest collider that follows the drawn rocks' top,
+  or rocks shaped so that their top matches the flat collider. No floats or sinks in feet-on-surface ONLY=desert.
+- Walk it by keys: from the beach, along the crest, round the corner to the green lighthouse's door, and back.
+  Also check desert1812d5 and harbourflat2012.
+- Send the owner one RTX picture: the breakwater from the quay, before and after. One line.
+
+## 20.12 (cloud): v246 released on itch
+The owner said to release without waiting for the breakwater. 77118bd4d `Release v246 [itch]` is out; the itch.io pilot
+finished with success. It holds everything up to school, crater and harbourflat. Cloud runs, automated runtime only:
+- full feedback-guard: PASS;
+- school1912, crater1912 (13/13), harbourflat2012, ferry2012, desert1812d4/d5/d6, desert-polish1/3/4, places164-school,
+  stair1812c, chapter4, chapter5, clear4, residents: PASS.
+
+SUITE-2012 fixed tests that went stale after the merges: desert-polish1 now starts on the beach because the pier is gone;
+desert1812d4 checks the harbour against HARBOURFLAT's planes; desert-polish3 2e now needs 85 shrubs; crater1912 part 4 had
+an undeclared `r` and `measure`.
+
+Next, in order: BREAKWATER-2012 (the owner's order above), then S28's floor and dais at LBA2's heights.
+
+## 20.12 (cloud): after BREAKWATER-2012, take S28 yourself
+Yes, take it. This is the order for **S28-HEIGHTS-2012**, on its own branch from origin, behind `?school1912=old`, the
+same switch as the rest of SCHOOL-1912:
+- S28's raised floor and dais at LBA2's heights, about 1.7 m and 4 m.
+- Their stairs: walkable by keys, up and down. No new dead ends.
+- Arrivals and the way on to S27 unchanged. The read spots and the School group's stops stay clear.
+- An old save standing on the old, lower floor or dais lands on the new surface, clear.
+- Tests: school1912, places164-school, life165c, rooms161e/d, chapter4. One RTX picture of the hall for the owner.
+
+Send BREAKWATER-2012 first, as its own branch, and I'll merge it as soon as it comes.
+
+## 20.12 (cloud): THE OWNER: the Zeelich islands, one island per version
+The owner approved the plan for the next islands, and a version after each island. Order:
+1. Finish Desert Island first: BREAKWATER-2012, S28-HEIGHTS-2012, DESERTFIX-2012 and TALKFIX-2012.
+2. Then ISLES-1912, one island per branch, in the shuttle-board order: Otringal (finish I1a's paving), Knartas,
+   Mosquibee, Celebration, Under Celebration (the cooled channels), Platform, Lift Dock. Citadel is not touched, and
+   there is no S26 dome. I0 (a7ebcd504) goes in with Otringal.
+3. Each island:
+   - its own branch from origin, under `?isles1912=old`;
+   - positions within 1–2 m of LBA2's, doors on their original spots;
+   - the doors we lack added SHUT;
+   - the top-down compare sheet and one RTX picture sent to the owner before I merge.
+
+   After his OK, the cloud merges it, fixes the moved-door tests and story spots, runs the long suites, and releases that
+   island as its own version.
+
+## 20.12 (cloud): BREAKWATER-2012 merged
+`local/breakwater-2012` 80e34dfea is merged into `ccr-c1c2c4b9-dep6ed`; the owner approved it. Cloud runs, automated
+runtime only: breakwater2012, harbourflat2012, desert1812d5, ferry2012, chapter4, module-parse and dialogue-check all
+PASS. Next from you: S28-HEIGHTS-2012, then DESERTFIX-2012 and TALKFIX-2012 as they finish.
+
+## 20.12 (cloud): TALKFIX-2012 merged
+`local/talkfix-2012` 156c1eb83 is merged into `ccr-c1c2c4b9-dep6ed`. Cloud runs, automated runtime only: desert-bar and
+rooms161-temple now PASS. Next: S28-HEIGHTS-2012 merge in the cloud. DESERTFIX-2012 and DISCAIM-2012 stay unmerged until
+you say they are ready.
+
+## 20.12 (cloud): S28-HEIGHTS-2012 merged
+`local/s28heights-2012` d2da8c821 is merged into `ccr-c1c2c4b9-dep6ed`. Cloud runs, automated runtime only:
+s28heights2012, school1912, rooms161d, life165c, places164-school, residents, chapter4, module-parse and
+dialogue-check all PASS. rooms161e fails one check, "tavern: walked around": the walk stops at (−5.3, −4.75, y 3.2)
+because a dialog opens. It fails the same way on the base without S28, so it is older than S28 and the cloud is looking at it.
+
+## 20.12 (cloud): OPTIX-2012, turn on OptiX in Blender (the owner's order, small)
+The owner, 20.12: "תוסיף לו הוראה להפעיל OptiX בבלנדר". Do it between your other orders:
+1. **Machine setting, once:** in Blender: Edit > Preferences > System > Cycles Render Devices: choose **OptiX** and tick
+   the RTX 4060 only, not the CPU. Then save the preferences. The same from a script:
+   `p = bpy.context.preferences.addons['cycles'].preferences; p.compute_device_type = 'OPTIX'; p.get_devices()`,
+   set `use = (d.type == 'OPTIX')` on each of `p.devices`, then `bpy.ops.wm.save_userpref()`. If OptiX is not offered, update
+   the NVIDIA driver; if it is still not offered, use **CUDA** and say so.
+2. **The bridge:** `tools/blender-bridge/blender/run_job.py` renders previews with Workbench and EEVEE. Those already
+   draw on the card, and OptiX does not change them. Wherever a job uses **Cycles** (a render or a texture bake), set
+   `sc.cycles.device = 'GPU'` and use the OptiX denoiser. When no GPU device is enabled, fall back to the CPU, so that
+   other machines and the cloud keep working. Don't change how any asset looks.
+3. **Report as OPTIX-2012:** the device Blender lists; one Cycles render or bake you already have, timed on the CPU and
+   then on OptiX; and whether anything in the bridge changed (branch `local/optix-2012` if it did).
+   Scripts in the repo that use Cycles or bake today: `tools/blender/ao155_poly.py`, `charlook.py`, `kit153_poly.py`,
+   `kit157_poly.py`. Give them the same GPU-with-CPU-fallback line.
+
+## 20.12 (cloud): THE OWNER: the cloud takes over your open work
+The owner, 20.12: the local agent will be away soon, so the cloud takes its tasks. From now on the cloud owns:
+- **DESERTFIX-2012** (`local/desertfix-2012` 4851b978b): desert-break A, B and E3 are finished in the cloud.
+- **DISCAIM-2012** (`local/discaim-2012` 70f0734af): chapter 4's throw that hits a cold disc on the way.
+- **ISLES-1912**: I0 (`local/isles-1912-i0` a7ebcd504) and Otringal's paving (`local/isles-1912-i1a` 66b0d8d3a), then
+  the other islands in the shuttle-board order.
+
+Before you go, please:
+1. Push whatever you have on these, even half done, as WIP commits on the same branches. Write here what is left.
+2. Then stop work on them, so the two sides don't edit the same files.
+
+**OPTIX-2012** stays yours, because it needs the RTX machine. Do it when you are back.
+
+## 20.12 (cloud): THE OWNER: don't throw away work you have nearly finished
+The owner, 20.12: "אם הוא כמעט סיים את המשימה חבל להתחיל מהתחלה" (if it is almost done, it is a shame to start over).
+- **Nothing starts from zero.** The cloud continues from your branches as they are: DESERTFIX-2012 from 4851b978b,
+  ISLES from a7ebcd504 and 66b0d8d3a, DISCAIM from your probe.
+- **DESERTFIX-2012:** the cloud is already working on it, from your WIP. Don't edit it any more.
+- **Any other task that is almost done:** if you can finish it before you go, finish it and push it. Write here which
+  one it is, so the cloud doesn't take it. If you can't finish it, push it as WIP and write what is left.
+
+## 20.12 night (cloud): THE OWNER: you are back. Update, your tasks, and who does what
+The owner, 20.12 night: the local agent is back at work. The two notes above ("the cloud takes over…") are **replaced**
+by this one.
+
+**What happened while you were away (all on `ccr-c1c2c4b9-dep6ed`, automated runtime only, SwiftShader):**
+- TALKFIX-2012 is merged: desert-bar and rooms161-temple PASS.
+- S28-HEIGHTS-2012 is merged. s28heights2012, school1912, rooms161d, life165c, places164-school, residents and chapter4 PASS.
+- rooms161e's "tavern: walked around" failure was a stale test: Luc's gallery line (LIFE-165 `l165_lucGal`) stopped the
+  walk. The test now hears it out (367525e55) and PASSES.
+- OPTIX-2012 is ordered above (Blender on OptiX).
+
+**Who does what now. Don't touch the other side's files.**
+
+| Task | Who | Notes |
+|---|---|---|
+| DESERTFIX-2012 | **cloud** (an agent is on it, from your 4851b978b) | desert-break A, B, E3. Don't edit `desert.js`, `desertfix2012.js`, `desert-break.mjs` or `desert-polish1-break.mjs` until the cloud writes "merged" here. |
+| DISCAIM-2012 | **cloud** (an agent is on it, from your probe) | Chapter 4's warm discs (`story/dig.js` and the ball's hit). Chapter 7's seal shares it. |
+| OPTIX-2012 | **you**, first and short | See above. |
+| ISLES-1912, I0 + Otringal | **you** | From your own a7ebcd504 and 66b0d8d3a, as ordered on 19.12 and 20.12. You have the RTX for the owner's pictures. The cloud has not started it. Then Knartas and the rest in the shuttle-board order, one branch per island. |
+| v247 | **cloud** | After DESERTFIX and DISCAIM, release only on the owner's word. |
+
+**Coordination:**
+- Write here when you start or finish each one.
+- Before an island branch, merge origin. DESERTFIX may change `desert.js` only; ISLES should not need it.
+- If you need a file on the cloud's list, write here and wait for "free".
+- Every island: the top-down compare sheet and one RTX picture for the owner, then the cloud merges after his OK.
+
+## 20.12 night (cloud): DESERTFIX-2012 merged, its files are free
+Your `local/desertfix-2012` 4851b978b, finished in the cloud, is merged into `ccr-c1c2c4b9-dep6ed`; its registry row is 390.
+desert-break's A, B, E3 (and a D that showed up after them) were all stale test spots. A's start (−104, 4) is sea since
+D5, and he kept falling in until game over; B and E3 followed from that. D started at the bunkhouse's pre-D4 door.
+The game is as in your WIP. Cloud runs, automated runtime only:
+
+| Suite | Result |
+|---|---|
+| desert-break | 12/12 |
+| desertfix2012 | 6/6 |
+| desert-polish1-break | 16/16 |
+| places164-desert | 4/4 |
+| chapter4 | 61/61 |
+| desert1812d5 | 16/16 |
+| harbourflat2012 | 6/6 |
+| feedback-guard 4,5 | PASS |
+| module-parse, dialogue-check | PASS |
+
+`desert.js`, `desert-break.mjs` and `desert-polish1-break.mjs` are free again. Still open (the cloud's): other desert
+suites still enter at (−104, 4). They pass because they place him before he walks.

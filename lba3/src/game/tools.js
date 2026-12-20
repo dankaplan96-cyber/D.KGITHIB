@@ -28,19 +28,27 @@
 //    steam vent or a brazier (story/kit2b.js heatNear); it fades in FLASK.keep s (arms.heat counts down in play).
 //    The attack key lets it out in front: FLASK.dmg within FLASK.r (ice creatures FLASK.ice times that), and the
 //    story's cold things take it (story.heatHit: the frozen winch, the monks' frozen chest). Cold, it only clicks.
+// CH19 (docs/lba-maturity/CH19.md): the Cold Flask (chapter 19, Zoé's and Mira's, the water office's sample flask with
+//    a pump head): COLD.tank sprays of cold water. The attack key sprays it in front, a short cone (COLD.r, COLD.half):
+//    an ember-born caught in it turns to glass for a few seconds (e.chill: ember19.js; then the ball or a fist shatters
+//    it); the story's hot things take it (story.coldHit: a too-hot pipe, a vent in the way, the Furnace's vents). It
+//    hurts nothing else. Refilled with E at any water (kit2.js waterNear: a tap, a trough, a basin, a well, a barrel, the
+//    sea's edge) and at the chapter's own taps (story/ch19.js). Dry, it only coughs.
 // Effects reuse the soft particle pool (game.particles); no lights; sounds are the engine's short synth voices, so
 // nothing keeps sounding after an interruption. Gadgets (gadgets.js) owns this module: update with the gadgets
 // (play state only: dialogue, menus and cut-scenes stop the whistle with everything else), reset on a scene change.
 import * as THREE from 'three';
 import { writeBodyStencil } from './characters.js';
 import { Kit } from './props.js';
+import { ch19Piece } from './art19.js';
 
 export const POCKET = { cool: 8, deafR: 10, deafT: 3, sense: 12 };
 export const LANCE = { tank: 8, range: 6.5, push: 3, bossPush: 0.8, freeze: 2, cool: 0.45, spray: 0.26, width: 0.2 };
 export const FORK = { cool: 5, fightR: 6, stagger: 1.5, reach: 3.6 };
 export const LINE = { range: 14, cool: 0.9, zip: 9, out: 0.16, back: 0.22, pullTo: 1.5, pullSpeed: 8, cone: 0.42 };
 export const FLASK = { keep: 90, dmg: 2, r: 2.5, ice: 2, cool: 0.7, half: 1.05 };
-export const TOOL_IDS = ['pocketset', 'lance', 'fork', 'line', 'heatflask', 'rlens'];   // (lens: TEMPLE-163, story/temple163.js lensFire)
+export const COLD = { tank: 6, r: 3.0, half: 0.6, cool: 0.45 };   // (CH19: the Cold Flask)
+export const TOOL_IDS = ['pocketset', 'lance', 'fork', 'line', 'heatflask', 'rlens', 'coldflask'];   // (lens: TEMPLE-163, story/temple163.js lensFire)
 export const LENS_COOL = 1.5;
 // where his right hand is in the shooting pose ('pulse': the arm out along the aim), from his feet, in metres along the
 // aim (fwd), to his right (right) and up: measured on the rig at 0.14 s into the pose (the hand at 0.52 / 0.44 / 1.47;
@@ -176,6 +184,9 @@ export function flaskModel() {
   return g;
 }
 
+// CH19: the Cold Flask in hand (art19.js: PART-B batch 2's, or the stand-in)
+export function coldFlaskModel() { const g = ch19Piece('coldFlask'); writeBodyStencil(g); return g; }
+
 export class Tools {
   constructor(game) {
     this.game = game;
@@ -213,6 +224,7 @@ export class Tools {
   short(w) {
     if (w === 'lance') return this.arms.water > 0 ? null : 'e2_toast_empty';
     if (w === 'heatflask') return this.arms.heat > 0 ? null : 'e2_toast_cold';
+    if (w === 'coldflask') return this.arms.cold > 0 ? null : 'c19_toast_dry';
     return null;
   }
   cool(w) {
@@ -221,6 +233,7 @@ export class Tools {
     if (w === 'line') return this.zip || this.cord ? 1 : this.castCool / LINE.cool;
     if (w === 'heatflask') return this.blastCool / FLASK.cool;
     if (w === 'rlens') return (this.lensCool || 0) / LENS_COOL;
+    if (w === 'coldflask') return (this.sprayCool || 0) / COLD.cool;
     return this.jetCool / LANCE.cool;
   }
 
@@ -232,6 +245,7 @@ export class Tools {
     if (w === 'line') return this.cast(aim);
     if (w === 'heatflask') return this.blast(aim);
     if (w === 'rlens') return this.lens(aim);
+    if (w === 'coldflask') return this.spray(aim);
     return false;
   }
 
@@ -605,6 +619,44 @@ export class Tools {
     return true;
   }
 
+  // ---------------------------------------------------------------- CH19: the Cold Flask's spray
+  spray(aim) {
+    const g = this.game, h = this.h, a = this.arms, C = COLD;
+    if ((this.sprayCool || 0) > 0) return false;
+    if (!(a.cold > 0)) { this.stats.dry = (this.stats.dry || 0) + 1; g.hud.toast('c19_toast_dry', { e: g.hud.kref?.('interact') ?? 'E' }); this.sound('dry'); return false; }
+    a.cold--; this.sprayCool = C.cool;
+    if (aim) h.angle = Math.atan2(aim.x, aim.z);
+    h.rig.play('pulse'); h.rig.actionT = 0;
+    this.sound('steam');
+    const fx = Math.sin(h.angle), fz = Math.cos(h.angle), ox = h.pos.x + fx * 0.55, oy = h.pos.y + 1.1, oz = h.pos.z + fz * 0.55;
+    // the spray: a fan of cold mist as far as it reaches, sinking a little (the soft pool; no light)
+    for (let i = 0; i < 14; i++) {
+      const j = (i / 13 - 0.5) * 1.6 * C.half, sp = 4.2 + Math.random() * 1.4;
+      g.particles.spawn({ x: ox, y: oy, z: oz, vx: Math.sin(h.angle + j) * sp, vy: -0.2 + Math.random() * 0.5, vz: Math.cos(h.angle + j) * sp, color: i % 3 ? '#dff6ff' : '#9fd8f0', a: 0.55, s0: 0.14, s1: 0.8, life: 0.55, drag: 2.0, add: 0.4, cell: 0, fi: 0.03, fo: 0.45 });
+    }
+    let n = 0;
+    for (const e of g.enemies) {
+      if (!e.alive || !e.present || !e.chill) continue;
+      const dx = e.pos.x - h.pos.x, dz = e.pos.z - h.pos.z, d = Math.hypot(dx, dz);
+      if (d > C.r + (e.hitR || 0.6) * 0.5 || Math.abs(e.pos.y - h.pos.y) > 2) continue;
+      const off = Math.atan2(dx, dz) - h.angle;
+      if (d > 0.6 && Math.abs(Math.atan2(Math.sin(off), Math.cos(off))) > C.half) continue;
+      if (e.chill()) n++;
+    }
+    const story = !!g.story.coldHit?.({ x: h.pos.x, y: h.pos.y, z: h.pos.z, fx, fz, r: C.r + 0.6, half: C.half });
+    this.stats.sprays = (this.stats.sprays || 0) + 1; this.stats.glassed = (this.stats.glassed || 0) + n;
+    this.lastSpray = { n, story, left: a.cold };
+    return true;
+  }
+  // refilled at water (kit2.js, story/ch19.js); false without the flask or when it was full
+  coldFill() {
+    const a = this.arms;
+    if (!a.coldflask || a.cold >= COLD.tank) return false;
+    a.cold = COLD.tank; this.stats.coldFills = (this.stats.coldFills || 0) + 1;
+    this.sound('fill');
+    return true;
+  }
+
   // ---------------------------------------------------------------- TEMPLE-163: the lens held up to the eye
   lens(aim) {
     const g = this.game, h = this.h;
@@ -623,6 +675,7 @@ export class Tools {
     this.castCool = Math.max(0, this.castCool - dt);
     this.blastCool = Math.max(0, this.blastCool - dt);
     this.lensCool = Math.max(0, (this.lensCool || 0) - dt);
+    this.sprayCool = Math.max(0, (this.sprayCool || 0) - dt);
     this.stepPushes(dt);
     this.stepHauls(dt);
     this.stepCord(dt);
@@ -635,6 +688,7 @@ export class Tools {
       this.ringGlow = Math.max(0, (this.ringGlow || 0) - dt * 0.7);
       if (M.fork) M.fork.userData.bead.material.emissiveIntensity = 0.6 + 3.2 * this.ringGlow;
       if (M.heatflask) M.heatflask.userData.cell.material.emissiveIntensity = A?.heat > 0 ? 0.5 + 2 * (A.heat / FLASK.keep) : 0;
+      if (M.coldflask?.userData.cell) M.coldflask.userData.cell.material.emissiveIntensity = A?.cold > 0 ? 0.3 + 1.6 * (A.cold / COLD.tank) : 0;
       if (M.line) M.line.userData.tip.visible = !this.cord && !this.zip;
       // (a warm flask in hand breathes a faint shimmer at its neck, twice a second)
       if (this.held() === 'heatflask' && A?.heat > 0 && g.state === 'play' && (this.wispT -= dt) <= 0) { this.wispT = 0.5; const p = this.heldAt('heatflask'); g.particles.burst(p.x, p.y + 0.05, p.z, '#ffd0a0', 1, 0.35); }

@@ -53,7 +53,8 @@ export class DesertLife extends ChapterBase {
     const out = (D.reads || []).map((r) => ({ kind: 'dl_read', id: r.id, x: r.x, z: r.z, r: r.r, ...(r.late ? { late: true } : {}) }));
     // (Hesk's yacht stop faces (−0.91, −0.41), toward the pier road: keshlife.js; read from 1.4 m before it)
     if (D.kesh?.board) out.push({ kind: 'dl_read', id: 'board', x: D.kesh.board.x - 0.91 * 1.4, z: D.kesh.board.z - 0.41 * 1.4, r: 1.5 });
-    out.push({ kind: 'dl_oasis', x: D.group.position.x + OASIS_DRINK.x, z: D.group.position.z + OASIS_DRINK.z, r: OASIS_DRINK.r });
+    const dk = D.oasisDrink || { x: D.group.position.x + OASIS_DRINK.x, z: D.group.position.z + OASIS_DRINK.z };   // (DESERT-1812 D1: the room's, at the moved pool: desert.js R.oasisDrink)
+    out.push({ kind: 'dl_oasis', x: dk.x, z: dk.z, r: OASIS_DRINK.r });
     this._D = D; this._things = out;
     return out;
   }

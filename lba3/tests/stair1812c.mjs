@@ -10,6 +10,8 @@
 //         the coping toward the head, meets something (not the stair) before the newel's back
 // Automated runtime only (SwiftShader). SERVE=1 node tests/stair1812c.mjs
 import { launch, open, menu, checker } from './lib/boot.mjs';
+import { C19 } from '../src/game/desert1812/crater.js';   // (CRATER-1912: the Desert School's cemetery steps are not built: the original's crater has none)
+const MIN = C19 ? 4 : 5;
 const { check, done } = checker();
 const AREAS = ['zeelich', 'isle_mosquibee', 'isle_otringal', 'isle_knartas', 'desert'];
 const pass = async (q) => {
@@ -53,7 +55,7 @@ const pass = async (q) => {
 };
 const now = await pass('');
 console.log('DEFAULT', JSON.stringify(now));
-check(`cheek flights found: ${now.length} (at least 5)`, now.length >= 5);
+check(`cheek flights found: ${now.length} (at least ${MIN}${C19 ? ': CRATER-1912, no cemetery steps' : ''})`, now.length >= MIN);
 check(`by default every cheek flight has STAIR-1812c's cheeks: ${now.filter((f) => !f.c).map((f) => f.island + '@' + f.x).join(' ') || 'all'}`, now.every((f) => f.c));
 for (const f of now.filter((f) => f.c)) {
   const n = `${f.island}@${f.x},${f.z}`;

@@ -17,6 +17,8 @@
 //   action    { label, run() }: run after the close-up closes (the device's own way, e.g. the microphone's broadcast)
 //   onClose() after a close by the player
 //   angle(v)  optional: the needle's angle (radians from the top) for value v, for a part that is not a 3-way dial
+//   tick(dt)  optional (CU-1912): called each frame while open, for a device that moves on its own (the story does not
+//             update outside play)
 //   ctrl      optional: the controls line's key prefix (default 'cu613_ctrl_'; the device's own '<prefix>kbd|pad|touch'
 //             with {k}, e.g. "pick a valve" in place of "pick a dial")
 //   page(x, x0, y0, w, h)  LOGBOOK-613, a page to read instead of parts: no parts(), turn() or clues(); the page is drawn
@@ -90,6 +92,8 @@ class Closeup {
   update(dt, input) {
     if (!this.root) return;
     if (this.def.page) { if (input.menu('back') || input.pressed('inventory') || input.menu('ok')) this.close(true); else this.draw(); return; }   // (LOGBOOK-613)
+    this.def.tick?.(dt);   // (CU-1912: a device that moves while it is open, the bore test's needle climbing)
+    if (!this.root) return;
     const n = this.def.parts().length, ready = !!this.def.ready?.(), items = n + (this.offered(ready) ? 1 : 0);
     if (ready && !this.wasReady && this.def.action) this.sel = n;   // (right: the action comes forward)
     this.wasReady = ready;

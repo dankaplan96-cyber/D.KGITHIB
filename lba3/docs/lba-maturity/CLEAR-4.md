@@ -1,0 +1,104 @@
+# CLEAR-4: chapter 4 clear enough to play without asking
+
+The owner, 19.12, playing chapter 4 (Desert Island): "you understand I'm asking you almost every step, so the game still
+isn't clear enough?" His questions that day: the bore test stand had no close-up (CU-1912), "tear off the carbon" where
+(the objective), "open the dig and reach the bottom" how (the objective, KP-1912's keypad), and Doran asleep against
+Hesk's rope: "how do I wake him?". The coordinator added: the lightning detour (Ilka, Rector Hougo at the School of
+Magic, the ferry to Citadel, Bersimon's tent, back by ferry) must be clear at every leg, and Doran's way must be said
+on the FIRST talk.
+
+Switch: `src/game/clear4.js`, **`?clear4=old`** turns all of it off (old texts, old stars, old prompts). New text keys
+only (`text/clear4.js`, Hebrew `text/he/clear4.js`); nothing new is saved, so every save loads either way.
+Test: `SERVE=1 node tests/clear4.mjs`. Evidence: automated runtime only (SwiftShader); nobody played this.
+
+## How the table was made
+
+Each step of the chapter as a first-time player meets it: what the objective says (headline, then sub-line), what he
+sees, what he must do (place, button, mode), and whether he would know. Read from the code (story/dig.js, digtest.js,
+spells613.js, sweep35.js, temple163.js, the text files) and checked in the browser where marked (tests/clear4.mjs).
+"Know?" is a judgement for a player who never read the code: **yes**, **weak** (he can find it, but by luck or the
+journal), **no** (the owner or a player would have to ask).
+
+The owner's rule of 10.12 (hint613.js): nothing on a timer; help on request (the journal's Hint) or after three tries
+with nothing changing (one toast offering the Hint). The brief's "if he stands at a step for a while" is done through
+that mechanism, not a timed toast: each step that had no solution in the Hint now has its own row with the place and
+the key.
+
+## The steps
+
+Keys: E = the use/talk key, F = the ball, 4 = Discreet. The game shows the keys of the controls in use (keyboard, pad or
+touch): with the default Classic keyboard the test's HUD read W for talk/use and F4 for Discreet (the digit 4 also works).
+
+| # | Step | Objective (headline · sub) before | What he sees | What he must do | Know? before | Fix (CLEAR-4) | Know? after |
+|---|---|---|---|---|---|---|---|
+| 1 | Arrival at the pier | Ask Mother Tarra in Kesh about the sacked professor | Doran, the pier, Kesh beyond; star on Tarra | walk to Kesh, E on Tarra | yes | none | yes |
+| 2 | Tarra's task | Restart the wind-pump · (nothing until a clue) | the tower over the oasis; Tarra: "ask Brosk or Sani, or listen" | Listen (E) at the tower, or talk to Brosk/Sani | weak: the headline gave no place or first action | headline **Restart Kesh's wind-pump** · **Listen at its tower, or ask Brosk and Sani** | yes |
+| 3 | The grinding gear | … · Find the gear that grinds | a gust: two gears rock, one shudders and spits sand | F at the jammed gear | yes (Sani, Listen's camera beat, Hint tiers) | none (the gear is the puzzle: not named) | yes |
+| 4 | The leak | … · Stop the leak in the pipe | water spraying from a joint; star on the pump, quiet star on the joint | E (Push) at the joint | weak: "stop the leak" is not an action | **Push the spraying pipe joint back in** | yes |
+| 5 | Back to Tarra | Talk to Mother Tarra | the oasis filling; star on Tarra | E on Tarra | yes | **Tell Mother Tarra the pump runs** (the why) | yes |
+| 6 | Ride to Ilka | Find Ilka's camp under the north mesa · Hesk can take you on his sand-yacht | star on Hesk | E on Hesk | weak: the sub-line was a fact, not where or what | sub **Ask Hesk in Kesh for a ride on his sand-yacht** | yes |
+| 7 | The rope | … · Bring Hesk the rope from the pier | star on the coil; Doran asleep against it | go to the pier | yes | none | yes |
+| 8 | **Doran asleep on the rope** | (same) | "Zzz... no boat... no business..." and "Doran's dozed off against Hesk's rope. Of course he has." | Discreet (4), then E at the rope: Ease Out (or three tugs) | **no**: the Discreet key showed only after the second failed tug; talking to him gave no way | first talk: Twinsen **"…I'll slip it out from under him, quietly."** and a toast **"4: Discreet. Then E at the rope to ease it out"** (every talk while not Discreet; at the first tug too); first sub-line (the one the HUD shows) **Doran sleeps on the pier's rope: Discreet (4), then ease it out**; Hint row (rope, pier, Discreet key, E) | yes |
+| 9 | The ride to the camp | (rope ticked) | Hesk; star on Hesk | E on Hesk: Ride | yes | none | yes |
+| 10 | At Ilka's camp | Find Ilka's camp under the north mesa | the camp; **star still on Hesk** | E on Ilka | weak: the star pointed at the driver, not the person | star on **Ilka** once the yacht is at the camp | yes |
+| 11 | The notebook | Slip into the research post during a sandstorm for Ilka's notebook | toast "A sandstorm is coming"; the guard goes in; star on the office door | walk in during a storm | yes | Hint row (the post, the storm, the desk, E) | yes |
+| 12 | The desk | Search the office desk for Ilka's notebook | the office; star on the desk | E (Search) | yes | none | yes |
+| 13 | Dallan's hail | Help Dallan with the bore test · Pull the cutoff when the drill needle touches red | Dallan at the stand; **star on the board**, the lever beside it | E at the lever (close-up, CU-1912) | weak: where the stand is in the headline; the star on the board | headline **Help Dallan at the post's test stand**; star on the **cutoff lever**; Hint row | yes |
+| 14 | The second run | Run the test again · Lever up · Cut at the red | (as 13) | E at the lever: run, then cut at the red | weak | **Run the test again at the stand's lever**; star on the lever; Hint row | yes |
+| 15 | The carbon | Tear off the carbon: the recorder's paper at the front of the stand's desk (b96eb8a84) | star on the board | E (Tear Off) at the paper | weak: the star on the board, not the paper | star on the **paper**; Hint row | yes |
+| 16 | The keypad (dark during the test) | (the test's) | the tag "POWER OFF · BORE TEST IN PROGRESS" | finish the test | yes | none | yes |
+| 17 | The keypad, the mites | Open the dig's gate with the code from Ilka's notebook, then go down (b96eb8a84) | the keypad close-up (KP-1912); the gate scene: mites, Ilka names Bersimon's lightning and Rector Hougo | (the detour) | yes | none | yes |
+| 18 | **Leg 1: the pearl** | Get a pearl from Rector Hougo at the School of Magic on Desert Island · Bring it to Bersimon's tent (Citadel's north plateau) | toast "The School of Magic is on this island. Its star is on your map."; stars through the School's rooms to Hougo | walk to the School, E on Hougo | yes | Hint row (School, study hall, E); went to Bersimon first and is on Citadel: sub **Take the ferry from Citadel's harbour** | yes |
+| 19 | **Leg 2: Bersimon** | Bring the pearl to Bersimon's tent on Citadel's north plateau · (pearl ticked) | Hougo: "The ferry's at the dock"; a way-star "To Citadel Island" on the pier's ferry stop | E (Board) at the pier's ferry, Citadel; up to the north plateau; E on Bersimon | weak: the ferry was in one spoken line only | sub **Take the ferry from Desert Island's pier** while on the island (gone on Citadel); Hint row (tent, plateau, the ferry from the pier) | yes |
+| 20 | **Leg 3: the way back** | Open the dig's gate with the code from Ilka's notebook, then go down (read on Citadel, in the tent) | Bersimon's lightning; a way-star "To Desert Island" at Citadel's harbour | ferry back from Citadel's harbour, walk to the dig's gate | **no**: nothing said the way back; the headline named a gate on another island | Twinsen after the lightning: **"Lightning in my hand. Back to the ferry, then, and down to the dig."**; on Citadel the headline **Take the ferry back to Desert Island** · **Board it at Citadel's harbour, then open the dig's gate**; Hint row | yes |
+| 21 | The gate, the mites | Open the dig's gate … | Ilka at the rim; the keypad; the lightning toast (keys) on the terraces | 4-1-7 on the keypad; the lightning at the mites | yes | none | yes |
+| 22 | Down the dig | Go down to the temple's door | three terraces, ramps; star on the door | walk down | yes | **Go down the dig's ramps to the temple's door** (how) | yes |
+| 23 | The five discs | Open the temple door's seals (n/3) · (after a cold one) A cold disc shuts the others | five discs, three crusted with crystals, a warm crack on the way down | F at the three crusted discs | weak: the headline did not say the tool or the thing | **Open the door's seals: strike its discs with the ball (n/3)** (which discs stays the puzzle: Ilka, the crack, Hint tier 3) | yes |
+| 24 | Into the temple | Enter the Temple of Bù | the open door; star on it | walk in | yes | none | yes |
+| 25 | The tour cart (TEMPLE-163; rows 25-31 graded from the text, not played here) | Get the tour cart going · The cart's brake · The switch lever | the station hall, the cart, Odo | the brake, the lever, fit it | yes (sub-lines, stars, Hint) | none (not changed: TEMPLE-163's own suite) | yes |
+| 26 | The ride, the points | Ride the cart to the far side · Throw the points | the split stop's toast with its keys | F at the plate | yes | none | yes |
+| 27 | The east floor | Find the way on from the east floor · The route board | the route board, the ticket close-up | turn the ticket, push the iron door | weak (the headline is vague; the sub-line and star carry it) | none: left to TEMPLE-163 (see "Not fixed") | weak |
+| 28 | Catacombs, old room, lens | Get through the catacombs · Look round the old room | mites; the old room; the lens toast with its keys | the lens | weak (as 27) | none (as 27) | weak |
+| 29 | The guardian | Free the stone guardian · Both buttresses | the court | both buttresses | yes | none | yes |
+| 30 | The model, the relief | Try Ilka's model by the relief · Read the relief | the relief, the model | E | yes | none | yes |
+| 31 | Dallan, the end | (scene) | Dallan throws them out | none | yes | none | yes |
+
+**31 steps; 13 weak or failing before (2 failing outright: Doran's rope, the way back from Citadel); 11 fixed**:
+7 objective lines (place and action), 2 spoken lines (Twinsen's way at Doran, and the way back), 3 stars moved to the
+thing to use (the lever, the paper, Ilka), 1 key toast moved to the first talk and tug, 1 ferry sub-line per leg,
+7 Hint rows (the post, the bore test's lever and paper, the rope, the pearl, Bersimon, the way back). No new places, objects or saved flags. **2 left weak**
+(steps 27-28, the temple's own steps).
+
+## Change log (nothing essential removed)
+
+- Doran: "Of course he has." is kept, now followed by the way ("I'll slip it out from under him, quietly."). It is
+  said on the first talk only (also when he tugged before talking); later talks snore and show the key toast. The three-tug route and Aggressive still work.
+- The Discreet toast is CLEAR-4's own (`cl4_toast_doran`: the Discreet key and the use key), not the general
+  `tut_discreet`; under `?clear4=old` the old one at the second tug.
+- Spoken lines carry no key names (STUCK-190): the keys are in the toast, the sub-line and the Hint.
+- Off the island in chapter 4 (before the dig opens) the headline is the ferry back (story/dig.js `onDesert`, which
+  reads the area he was last out in: travel.js's `regionOf` counts the School's entrance hall and practice room as
+  Citadel's, a fault in that function left alone).
+
+## Evidence limits
+
+- The detour's legs (rows 18-20) were checked staged: the flags set, the two ferry crossings by travel.js `travelTo`,
+  Bersimon's scene called at the harbour (the walk to the tent and the School not played). The tent's and the School's
+  own rooms were not entered in the test.
+- Two new spoken lines are not voiced yet: `cl4_tw_asleep`, `cl4_tw_back` (for the next dubbing pass, as DUB-1912).
+
+## Not fixed
+
+- Steps 27-28 (the temple's "Find the way on from the east floor", "Look round the old room"): TEMPLE-163 owns them, with
+  their own sub-lines, stars and Hint tiers; rewording them needs that suite run and its puzzle's clues kept. Next step.
+- No timed hint: the owner's rule of 10.12 (see above). The Hint offer after three tries covers the tugs and the keypad.
+
+## Tests (automated runtime only, SwiftShader; after merging the branch's CU-1912 lever walk)
+
+- `tests/clear4.mjs` 39/39; `tests/chapter4.mjs` 61/61 (three regexes widened to the new headlines, their intent kept);
+  `tests/puzzles205.mjs` 29/29 (the second tug's toast: `tut_discreet` or CLEAR-4's own); `tests/cu1912.mjs` 5/5 (all on the tree merged with the branch at 89d52f2b9, DESERT-1812 included);
+  `tests/dialogue-check.mjs` and `tests/module-parse.mjs` PASS.
+- `tests/_ct.mjs ONLY=D`: 7/9; the same two FAILs (D7, D8: the keypad's code does not open the gate) with CLEAR-4 on,
+  with `?clear4=old` and with `?cu1912=old`. No run from before CLEAR-4 finished, so the cause is not established; the
+  local copy of that untracked suite dates from 10.12 and picks the keypad's old menu, where the gate now runs the mites
+  scene (SPELLS-613) and the close-up (CLOSEUP-613).

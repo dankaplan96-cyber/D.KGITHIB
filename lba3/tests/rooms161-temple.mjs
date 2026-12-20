@@ -7,7 +7,8 @@
 //   2  every door both ways: the ridge door and the park door ↔ the upper temple; the stair ↔ downstairs; downstairs ↔
 //      the maze, ↔ the dig (its old way out), ↔ the ship hall; the ship hall ↔ the craft; the park's well ↔ the shaft;
 //      the shaft's pit down into the upper temple (LBA2's one way)
-//   3  walked around each room (spots spread over its floor, every one reached)
+//   3  walked around each room (spots spread over its floor, every one reached; downstairs' low floor by the Project's
+//      ladder, TEMPLE-163)
 //   4  old saves at the old rooms' spots (spawns, doors, middles) load on a free floor spot of the new room
 // SERVE=1 answers this checkout. Automated runtime only (SwiftShader).
 import fs from 'node:fs';
@@ -29,7 +30,11 @@ const HELP = () => {
       const r = P.through(d.x, d.z); P.settle(); return { r: r.r, ...TT.here(), door: [+(d.x - o.x).toFixed(1), +(d.z - o.z).toFixed(1)] }; },
     // through the current room's exit to (room) or (to), then report where he is
     out: (key) => { const e = G.room.exits.find((x) => x.room === key || x.to === key); if (!e) return { r: 'no exit to ' + key, ...TT.here() };
-      const r = P.through(e.x, e.z); P.settle(); return { r: r.r, ...TT.here() }; },
+      let r = P.through(e.x, e.z); P.settle();
+      // (TALKFIX-2012: a remark that opened on the way stopped the walk — the old last room's "I remember this room."
+      //  (TEMPLE-163) —: read, walk on to the way out, once, as P.enter does)
+      if (r.r === 'state:dialog' && G.room?.exits?.includes(e)) { r = P.through(e.x, e.z); P.settle(); }
+      return { r: r.r, ...TT.here() }; },
     // spots spread over the room's walkable cells: the walkable cell nearest each of a 3 × 3 lattice of points
     spots: () => { const T = G.room.t161; if (!T) return []; const out = [];
       for (const fa of [0.15, 0.5, 0.85]) for (const fb of [0.15, 0.5, 0.85]) {
@@ -43,22 +48,41 @@ const HELP = () => {
       return out.map(([a, b]) => T.cell(a, b)); },
     // walk to a spot the long way round as a player would: along the plan's own cells (a breadth-first path over the
     // cells he can walk, a layer's step at most), steering to every 4th cell of it by the keys; round the ways out
-    walk: (s) => { const R = G.room, T = R.t161, NI = T.NI, h = G.hero;
+    // (TALKFIX-2012: TEMPLE-163 took downstairs' ramp away: the east floor and the snakes' court under the landing's lip
+    //  are reached by the Project's ladder (or the cart), not by walking. With no walk to a spot, he takes the ladder as a
+    //  player would, by E at its top or foot (story/temple163.js ladderDown / ladderUp), and walks on from there)
+    walk: (s, depth = 0) => { const R = G.room, T = R.t161, NI = T.NI, h = G.hero;
       const cellOf = (x, z) => { let best = -1, bd = 1e9; for (let b = 0; b < T.NJ; b++) for (let a = 0; a < NI; a++) if (T.main[b * NI + a]) { const c = T.cell(a, b), d = Math.hypot(c.x - x, c.z - z); if (d < bd) { bd = d; best = b * NI + a; } } return best; };
       // (round the room's ways out, as a player walks round a stairwell he does not mean to take)
-      const near = (m) => { const w = T.cell(m % NI, Math.floor(m / NI)); return R.exits.some((e) => Math.hypot(e.x - w.x, e.z - w.z) < e.r + 0.9); };
-      const from = cellOf(h.pos.x, h.pos.z), to = cellOf(s.x, s.z), prev = new Int32Array(NI * T.NJ).fill(-1), q = [from]; prev[from] = from;
-      while (q.length) { const n = q.shift(); if (n === to) break; const a = n % NI, b = (n - a) / NI;
-        for (const [da, db] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const m = (b + db) * NI + a + da; if (a + da < 0 || a + da >= NI || b + db < 0 || b + db >= T.NJ || !T.main[m] || prev[m] >= 0) continue; if (Math.abs(T.H[b + db][a + da] - T.H[b][a]) > 1 || near(m)) continue; prev[m] = n; q.push(m); } }
-      const path = []; for (let n = to; prev[n] >= 0 && n !== from; n = prev[n]) path.unshift(n);
-      const way = path.filter((_, k) => k % 4 === 3).map((n) => T.cell(n % NI, Math.floor(n / NI)));
+      // (TALKFIX-2012: when that finds no way, not round the one he has just come in by, nor the one by the spot he walks
+      //  to: their landings are the way in and the place he means to stand)
+      const h0 = { x: h.pos.x, z: h.pos.z }, ends = (w) => Math.hypot(w.x - h0.x, w.z - h0.z) < 2.6 || Math.hypot(w.x - s.x, w.z - s.z) < 2.6;
+      let relax = false;
+      const near = (m) => { const w = T.cell(m % NI, Math.floor(m / NI)); return R.exits.some((e) => Math.hypot(e.x - w.x, e.z - w.z) < e.r + (relax && ends(w) ? 0.3 : 0.9)); };
+      const pathOf = (from, to) => { const prev = new Int32Array(NI * T.NJ).fill(-1), q = [from]; prev[from] = from;
+        while (q.length) { const n = q.shift(); if (n === to) break; const a = n % NI, b = (n - a) / NI;
+          for (const [da, db] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const m = (b + db) * NI + a + da; if (a + da < 0 || a + da >= NI || b + db < 0 || b + db >= T.NJ || !T.main[m] || prev[m] >= 0) continue; if (Math.abs(T.H[b + db][a + da] - T.H[b][a]) > 1 || (near(m) && !(relax && m === to))) continue; prev[m] = n; q.push(m); } }
+        if (prev[to] < 0) return null;
+        const path = []; for (let n = to; n !== from; n = prev[n]) path.unshift(n); return path; };
+      const from = cellOf(h.pos.x, h.pos.z), to = cellOf(s.x, s.z), L = R.id === 'butemple' && G.story.t163?.on ? R.t163?.ladder : null;
+      let path = null;
+      for (relax of [false, true]) {
+        path = pathOf(from, to); if (path) break;
+        if (!L?.open || depth >= 2) continue;
+        for (const [a, b] of [[L.top, L.foot], [L.foot, L.top]]) {
+          if (!pathOf(from, cellOf(a.x, a.z)) || !pathOf(cellOf(b.x, b.z), to)) continue;
+          const w = TT.walk(a, depth + 1); P.use(a.x, a.z, { kind: 't163' }); P.settle();
+          const r = TT.walk(s, depth + 1); return { ...r, legs: (w.legs || 0) + (r.legs || 0), ladder: true };
+        }
+      }
+      const way = (path || []).filter((_, k) => k % 4 === 3).map((n) => T.cell(n % NI, Math.floor(n / NI)));
       let r = { r: 'no path' };
       for (const w of way) { r = P.go(w.x, w.z, { tol: 0.6, maxT: 30 }); if (r.r !== 'arrived') break; }
-      r = P.go(s.x, s.z, { tol: 0.5, maxT: 30 }); P.settle(); return { ...r, legs: way.length }; },
+      r = P.go(s.x, s.z, { tol: 0.5, maxT: 30 }); P.settle(); return { ...r, legs: way.length, ...(path ? {} : { path: 'none' }) }; },
     around: () => { const R = G.room, res = [];
       for (const s of TT.spots()) { if (!R.t161.free(s.x, s.z, s.y) || R.exits.some((e) => Math.hypot(e.x - s.x, e.z - s.z) < e.r + 1.2)) continue;
         const r = TT.walk(s); const d = Math.hypot(G.hero.pos.x - s.x, G.hero.pos.z - s.z);
-        res.push({ to: [+(s.x - R.center.x).toFixed(1), +(s.z - R.center.z).toFixed(1)], r: r.r, legs: r.legs, d: +d.toFixed(2), ok: d < 0.9 && G.room === R && TT.onFloor() }); }
+        res.push({ to: [+(s.x - R.center.x).toFixed(1), +(s.z - R.center.z).toFixed(1)], r: r.r, legs: r.legs, ...(r.ladder ? { ladder: true } : {}), d: +d.toFixed(2), ok: d < 0.9 && G.room === R && TT.onFloor() }); }
       return res; },
     load: (room, x, z) => { G.save(false); const s = JSON.parse(localStorage.getItem('lba3_save_v1')); s.room = room; s.hero.x = x; s.hero.z = z; delete s.hero.floor; delete s.hero.y; localStorage.setItem('lba3_save_v1', JSON.stringify(s)); G.startContinue(); for (let i = 0; i < 900 && (G.trans || G.state !== 'play'); i++) { if (G.state === 'dialog') G.input.taps.add('KeyE'); G.step(1 / 30); } P.settle();
       const h = G.hero, R = G.room, T = R?.t161; let free = null; if (T) { free = T.free(h.pos.x, h.pos.z, h.pos.y); }
@@ -102,11 +126,24 @@ r = await ev(() => { const o = {};
   o.parkIn = TT.door('buhall', (d) => !!d.spawn); o.parkOut = TT.out('bu161-park');
   return o; });
 check('2 the ridge door into the upper temple and out by it', r.ridgeIn.room === 'buhall' && r.ridgeIn.on && r.ridgeOut.room === 'desert' && r.ridgeOut.on, { in: r.ridgeIn, out: r.ridgeOut });
-check('2 the park door (desert-local 49.7, −83.8) into the upper temple and out by it to the park', r.parkIn.room === 'buhall' && r.parkIn.on && r.parkIn.door[0] === 49.7 && r.parkIn.door[1] === -83.8 && r.parkOut.room === 'desert' && r.parkOut.on, { in: r.parkIn, out: r.parkOut });
+// (TALKFIX-2012: DESERT-1812 b/D6 moved the park's door to the low door under the new front's stair, desert1812plan.js
+//  DOOR1812 (desert-local 49.7, −83.5, 0.3 m before the door's face so he reaches it); ?desert1812=old keeps 49.7, −83.8.
+//  The plan's own PARK_DOOR is the spot to compare)
+const PD = await ev(async () => { const { PARK_DOOR } = await import('/src/game/temple161plan.js'); return [PARK_DOOR.x, PARK_DOOR.z]; });
+check(`2 the park door (desert-local ${PD[0]}, ${PD[1]}: temple161plan.js PARK_DOOR) into the upper temple and out by it to the park`, r.parkIn.room === 'buhall' && r.parkIn.on && Math.abs(r.parkIn.door[0] - PD[0]) < 0.1 && Math.abs(r.parkIn.door[1] - PD[1]) < 0.1 && r.parkOut.room === 'desert' && r.parkOut.on, { in: r.parkIn, out: r.parkOut, PARK_DOOR: PD });
 r = await ev(() => { const o = {}; o.hall = TT.door('buhall', (d) => !d.spawn, -3.0); o.down = TT.out('butemple'); o.up = TT.out('buhall'); o.down2 = TT.out('butemple'); return o; });
 check('2 the upper temple\'s stair down into downstairs, and back up', r.down.room === 'butemple' && r.down.on && r.up.room === 'buhall' && r.up.on && r.down2.room === 'butemple', r);
-r = await ev(() => { const o = {}; o.maze = TT.out('bumaze'); o.back = P.enter('butemple'); o.backAt = TT.here(); return o; });
-check('2 downstairs ↔ the maze (kept as it is)', r.maze.room === 'bumaze' && r.backAt.room === 'butemple' && r.backAt.on, r);
+// (TALKFIX-2012: TEMPLE-163 leads the court's stair down to the tour's old last room (bu_old) first, the maze through its
+//  east door; the maze's way back still comes up the stair into downstairs. ?temple163=old: the stair straight to the maze.
+//  The court lies on the low floor: walked to by the Project's ladder, TT.walk)
+r = await ev(() => { const o = {}, R = game.rooms.butemple, t163 = R.exits.some((e) => e.room === 'bu_old');
+  const h0 = TT.here();
+  if (t163) { o.court = TT.walk(R.entries.bu_old); o.old = TT.out('bu_old'); }
+  o.maze = TT.out('bumaze'); o.back = P.enter('butemple'); o.backAt = TT.here();
+  // (back up the ladder to where he came down the stair: the chains below start from there, as before)
+  if (t163 && game.room === R) { o.up = TT.walk({ x: h0.x, z: h0.z }); o.upAt = TT.here(); }
+  return { t163, ...o }; });
+check('2 downstairs ↔ the maze (kept as it is; with TEMPLE-163 through the old last room)', (!r.t163 || (r.old.room === 'bu_old' && r.upAt?.on)) && r.maze.room === 'bumaze' && r.backAt.room === 'butemple' && r.backAt.on, r);
 r = await ev(() => { const o = {}; o.out = TT.out('bu-out'); o.back = P.enter('butemple'); o.backAt = TT.here(); return o; });
 check('2 downstairs ↔ the dig (its old way out, and in again)', r.out.room === 'desert' && r.backAt.room === 'butemple' && r.backAt.on, r);
 r = await ev(() => { const o = {}; o.ship = TT.out('bu_ship'); o.craft = TT.out('bu_craft'); o.craftBack = TT.out('bu_ship'); o.temple = TT.out('butemple'); return o; });

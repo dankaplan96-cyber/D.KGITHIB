@@ -18,6 +18,7 @@ Object.assign(STR.he, {
   tr_citadel_harbour: 'אי סיטדל: הנמל',
   tr_citadel_field: 'אי סיטדל: שדה הדאונים',
   tr_desert_pier: 'האי המדברי: המזח',
+  tr_desert_quay: 'האי המדברי: הרציף',
   tr_desert_field: 'האי המדברי: שדה הדאונים',
   tr_hamalayi_field: 'ההמלאיה: מרגלות ההרים',
   isle_citadel: 'טווינסאן: נמל החלל של סיטדל',
@@ -45,6 +46,7 @@ Object.assign(STR.he, {
   map_to_zeelich: 'חללית לזיליך',
   map_to_twinsun: 'חללית לטווינסאן',
   port_board: 'נמל החלל של סיטדל · יציאות: נמל החלל של זיליך, בחללית. לאיים של זיליך, מחליפים שם למעבורת אסמרית.',
+  tr_ferry_closed_desert: 'שער המזח נעול בשרשרת. תלויה עליו צפחה: אין מעבורת. לשאול את הסק.',
   port_grounded: 'פתק על הפתח של הספינה: "כל טיסות הנוסעים מקורקעות בפקודת פרויקט גשר השמש. לצוותי הפרויקט בלבד."',
   // SPACEPORT-1: the terminals' counters and boards
   p_tickets: 'לקנות כרטיסים',

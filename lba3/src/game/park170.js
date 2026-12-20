@@ -26,6 +26,7 @@ import { geo142b, mat613 } from './props613.js';
 import { PARK_DOOR } from './temple161plan.js';
 import { D1812 } from './desert1812plan.js';   // (DESERT-1812 b: the front, its ramp and flags gone; the lamp and broom at the new temple: desert1812.js)
 import { PARK_WELL, DP3 } from './desertpolish3.js';
+import { PARK_D6 } from './desert1812/park.js';   // (DESERT-1812 D6: the well 2.8 m west in its square; the bed with it, clear of the square's new post)
 import { ROOMS161 } from './rooms161.js';
 import { DESFEET1712 } from './esmer202.js';   // (DESFEET-1712: the swept flags bedded 1.5 cm deeper; ?desfeet1712=old)
 import { smoothstep } from '../engine/math.js';
@@ -38,7 +39,7 @@ export const P170_SWEPT = 7;
 // ------------------------------------------------------------------ places (desert.js's local frame, metres)
 const FRONT = { x: PARK_DOOR.x, f: PARK_DOOR.z - 0.8 };   // (bu70.js: the front's face; its threshold stones to f + 1.55)
 export const APRON = { x0: FRONT.x - 1.1, x1: FRONT.x + 1.1, z0: FRONT.f + 1.55, z1: FRONT.f + 7.0 };
-export const BED = { x: PARK_WELL.x + 0.3, z: PARK_WELL.z - 2.85, w: 2.0, d: 0.95 };   // (south of the well: its rope is on the north)
+export const BED = { x: PARK_WELL.x + (PARK_D6 ? 0.9 : 0.3), z: PARK_WELL.z - (PARK_D6 ? 2.75 : 2.85), w: 2.0, d: 0.95 };   // (south of the well: its rope is on the north)
 const NICHE = { x: FRONT.x + 1.72 };                                             // (between the east jamb and the east pillar)
 
 // the front stands 1.4 m over the sand before it (the mound's foot: its threshold stones were in the air, and the sand

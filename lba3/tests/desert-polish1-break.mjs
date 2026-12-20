@@ -28,7 +28,9 @@ const SHOTS = process.env.SHOTS ? fileURLToPath(new URL('../captures/desert-poli
 if (SHOTS) fs.mkdirSync(SHOTS, { recursive: true });
 const { browser, page } = await launch({ width: 1280, height: 720 });
 const ev = (f, a) => page.evaluate(f, a);
-await open(page, '?nocine' + (OLD ? '&dp1fix=old' : '') + (DP4OLD ? '&desertpolish4=old' : '')); await menu(page, 'new');
+// (CRATER-1912: this pass is over DESERT-POLISH-1's cemetery, walls, steps and flagged path, which stand only with
+//  ?crater1912=old now; tests/crater1912.mjs walks the original's crater)
+await open(page, '?nocine&crater1912=old' + (OLD ? '&dp1fix=old' : '') + (DP4OLD ? '&desertpolish4=old' : '')); await menu(page, 'new');
 await page.addScriptTag({ path: fileURLToPath(new URL('./lib/camwalk.js', import.meta.url)) });
 await ev(() => { const G = game; P.settle();
   Object.assign(G.flags, { prologueDone: true, intro: true, chapter: 1, chapterKey: 'project', c1_started: true, c1_done: true, c1_radio: true, c1_veskGone: true, c1_plan: true });
@@ -47,7 +49,10 @@ await ev(async () => {
     S.win.push({ t: G.time, x: h.pos.x, z: h.pos.z });
     while (S.win.length > 1 && S.win[S.win.length - 1].t - S.win[0].t > 0.5) S.win.shift();
     const a = S.win[0], b = S.win[S.win.length - 1];
-    if (b.t - a.t >= 0.48 && Math.hypot(b.x - a.x, b.z - a.z) < 0.05) { S.stuck.push({ room: G.room?.id, x: +(b.x - (G.room?.id === 'desert' ? 3400 : 0)).toFixed(1), z: +b.z.toFixed(1), note: S.note }); S.win.length = 0; }
+    // (DESERTFIX-2012: held against a person (SOLID-NPC: Lumi at her loom in the lane, D2) is not a trap in the ground: the
+    //  planner's first plan does not see people and goes round them on its replan. Listed apart, as INFO)
+    if (b.t - a.t >= 0.48 && Math.hypot(b.x - a.x, b.z - a.z) < 0.05) { const who = G.npcs.find((n) => n.present && n.pos && (n.bodyR ?? 0) > 0 && Math.hypot(n.pos.x - h.pos.x, n.pos.z - h.pos.z) < h.radius + n.bodyR + 0.1);
+      (who ? (S.people ||= []) : S.stuck).push({ room: G.room?.id, x: +(b.x - (G.room?.id === 'desert' ? 3400 : 0)).toFixed(1), z: +b.z.toFixed(1), note: S.note, ...(who ? { against: who.def?.id } : {}) }); S.win.length = 0; }
   };
   const L = (x) => 3400 + x;
   window.B = {
@@ -86,7 +91,7 @@ check('A2 the steps, the cemetery and the path in the play camera: no terrain dr
 // ---------------------------------------------------------------- B grounding
 // (the drawn things measured, not the rule they were built by: a ray up from under the ground at each foot finds the
 //  first surface that is not the terrain; its height over the ground there is the gap under that foot)
-const Bg = await ev(() => { const G = game, { M, THREE } = window.__brk, K = M.CEMETERY, S = M.STEPS, g = K.y, H = B.H, out = { bad: [], n: 0 };
+const Bg = await ev(async () => { const G = game, { M, THREE } = window.__brk, D4 = (await import('/src/game/desert1812/crater.js')).D4, K = M.CEMETERY, S = M.STEPS, g = K.y, H = B.H, out = { bad: [], n: 0 };
   const ray = new THREE.Raycaster(), up = new THREE.Vector3(0, 1, 0), D = B.R().group; ray.camera = G.camera; D.updateMatrixWorld(true);
   const shown = (o) => { for (let q = o; q; q = q.parent) if (!q.visible) return false; return true; };
   const under = (x, z) => { const gy = H(x, z); ray.set(new THREE.Vector3(3400 + x, gy - 1.5, z), up); ray.far = 4;
@@ -100,10 +105,19 @@ const Bg = await ev(() => { const G = game, { M, THREE } = window.__brk, K = M.C
     for (let t = 0.05; t < 1; t += 0.1) { for (const o of [-0.12, 0.12]) foot('wall ' + n, x0 + (x1 - x0) * t + (z0 === z1 ? 0 : o), z0 + (z1 - z0) * t + (z0 === z1 ? o : 0)); stands('wall ' + n, x0 + (x1 - x0) * t, z0 + (z1 - z0) * t); }
   for (const [x, z] of [[K.x0, S.z - 1], [K.x0, S.z + 1], [K.x1, -16.2], [K.x1, -14.2]]) { for (const [a, b] of [[0.2, 0.2], [-0.2, 0.2], [0.2, -0.2], [-0.2, -0.2]]) foot('gate post', x + a, z + b); stands('gate post', x, z); }
   for (const [x, z] of [[-7.9, -19.0], [-6.3, -19.0], [-4.7, -19.0], [-7.9, -17.4], [-6.3, -17.4], [-4.7, -17.4], [-7.9, -13.6], [-4.7, -13.6]]) { for (const a of [-0.2, 0.2]) foot('grave', x + a, z); stands('grave', x, z); }
-  for (const [tx, tz] of [[-10.6, S.z - 2.2], [-10.4, S.z + 2.3]]) for (const [a, b] of [[0, 0], [0.08, 0], [-0.08, 0], [0, 0.08], [0, -0.08]]) foot('tree', tx + a, tz + b);
+  // (DESERTFIX-2012: the two red trees by the west gate stand only under ?desert1812=old: D4 cut them, the crater's red
+  //  trees are the kit's dead trees on the original's four spots, desertd4.js)
+  for (const [tx, tz] of D4 ? [] : [[-10.6, S.z - 2.2], [-10.4, S.z + 2.3]]) for (const [a, b] of [[0, 0], [0.08, 0], [-0.08, 0], [0, 0.08], [0, -0.08]]) foot('tree', tx + a, tz + b);
+  // (DESERTFIX-2012: STAIR-1812b's treads are one built stair with no underside, so the ray up from under the sand never
+  //  meets them: each tread is found from above instead, its drawn top on its step's level (3 cm) and over the sand.
+  //  B2 judges the sand against the treads; ?stair1812=old (the bricks) as before)
+  const downAt = (x, z, from) => { ray.set(new THREE.Vector3(3400 + x, from, z), new THREE.Vector3(0, -1, 0)); ray.far = 3; const f = ray.intersectObject(D, true).find((q) => q.object.isMesh && shown(q.object) && q.object.name !== 'terrain' && !/sea|water|lamp/i.test(q.object.name)); return f ? f.point.y : null; };
+  const S1812 = !/[?&]stair1812=old\b/.test(location.search);
   // the treads: drawn down into the sand (a foot under each); the sand never over a tread's top
   const dep = (S.x1 - S.x0) / S.n, riser = (S.top - g) / (S.n + 1); out.treads = [];
-  for (let i = 0; i < S.n; i++) { const top = S.top + (g - S.top) * (i + 1) / (S.n + 1), x = S.x0 + (i + 0.5) * dep; let hi = -1e9; for (let k = -2; k <= 2; k++) hi = Math.max(hi, H(x + k * dep * 0.22, S.z)); out.treads.push(+(top - hi).toFixed(2)); if (hi > top + 0.01) out.bad.push({ tread: i, top: +top.toFixed(2), sand: +hi.toFixed(2) }); foot('tread', x, S.z); }
+  for (let i = 0; i < S.n; i++) { const top = S.top + (g - S.top) * (i + 1) / (S.n + 1), x = S.x0 + (i + 0.5) * dep; let hi = -1e9; for (let k = -2; k <= 2; k++) hi = Math.max(hi, H(x + k * dep * 0.22, S.z)); out.treads.push(+(top - hi).toFixed(2)); if (hi > top + 0.01) out.bad.push({ tread: i, top: +top.toFixed(2), sand: +hi.toFixed(2) });
+    if (!S1812) foot('tread', x, S.z);
+    else { out.n++; const y = downAt(x, S.z, top + 1.0); if (y == null || Math.abs(y - top) > 0.03 || y < H(x, S.z)) out.bad.push({ what: 'tread', at: [+x.toFixed(2), S.z], drawn: y == null ? null : +y.toFixed(2), top: +top.toFixed(2) }); } }
   const t0 = S.top + (g - S.top) / (S.n + 1), tn = S.top + (g - S.top) * S.n / (S.n + 1);
   out.landing = +(H(S.x0 - 0.3, S.z) - t0).toFixed(2); out.foot = +(tn - H(S.x1 + 0.3, S.z)).toFixed(2); out.riser = +riser.toFixed(2);
   if (out.landing > riser + 0.06 || out.landing < 0) out.bad.push({ landing: out.landing });
@@ -156,11 +170,15 @@ const C2 = await ev(() => { const G = game, { M } = window.__brk, S = M.STEPS, o
   return out; });
 check('C2b the cheek walls beside the top flight: not walked through from the plateau; the landing left round their end', C2.cheek.every((q) => q.go === 'arrived' && !q.through) && C2.round.every((r) => r === 'arrived') && C2.corner.r === 'arrived', { cheek: C2.cheek, round: C2.round, corner: C2.corner });
 check('C2 the School steps: down at a run and back up; held and jumped sideways from a middle tread: kept on them or able to walk back', C2.top.r === 'arrived' && C2.downRun.r === 'arrived' && C2.up.r === 'arrived' && C2.side.every((q) => q.back === 'arrived'), C2);
-const C3 = await ev((DP4OLD) => { const out = [];
+const C3 = await ev((DP4OLD) => { const out = [], { M } = window.__brk, K = M.CAFE, Z = M.BAZAAR, F = M.FOUNTAIN, A = M.ARCH;
   // round the outside of the cemetery, behind the café and the bazaar, under the arch: reached or refused, then back to open ground
+  // (DESERTFIX-2012: the town's spots where DESERT-1812 D2 put the café, the bazaar, the fountain and the arch, from the
+  //  game's own layout; they were the pre-D2 spots (x -83…-74), open sand now, and the walk there crossed the whole town.
+  //  D2's bazaar stands alone: its west end's screen for the old gap between the café and the bazaar)
+  const zm = (Z.z0 + Z.z1) / 2;
   for (const [name, x, z] of [['outside the cemetery, south-west', -10.4, -20.8], ['outside, south-east', -1.8, -20.6], ['outside, north-east', -1.9, -12.2], ['outside, north-west', -10.3, -12.6],
-    ['behind the café (west)', -83.4, -4.4], ['behind the bazaar', -77.0, -6.9], ['between the café and the bazaar', -78.7, DP4OLD ? -5.8 : -3.7], ['by the fountain\'s back', -78.6, -3.0], ['under the arch, by its north pillar', -74.5, 0.8], ['under the arch, by its south pillar', -74.5, 6.4]]) {
-    const r = B.go(x, z, { tol: 0.5, maxT: 90, note: name }); const back = B.go(name.includes('cemetery') || name.includes('outside') ? -6.3 : -78.0, name.includes('cemetery') || name.includes('outside') ? -16.2 : 3.0, { maxT: 200 });
+    ['behind the café (west)', K.x0 - 0.8, K.z0 + 2.0], ['behind the bazaar', (Z.x0 + Z.x1) / 2, Z.z0 - 0.5], Z.alone ? ['the bazaar\'s west screen', Z.x0 - 0.5, zm] : ['between the café and the bazaar', (K.x1 + Z.x0) / 2, DP4OLD ? Z.z0 + 0.6 : Z.z1 + 0.3], ['by the fountain\'s back', F.x, F.z - 1.7], ['under the arch, by its north pillar', A.x, A.z0 + 0.8], ['under the arch, by its south pillar', A.x, A.z1 - 0.8]]) {
+    const r = B.go(x, z, { tol: 0.5, maxT: 90, note: name }); const back = B.go(name.includes('cemetery') || name.includes('outside') ? -6.3 : F.x + 0.6, name.includes('cemetery') || name.includes('outside') ? -16.2 : F.z + 4.3, { maxT: 200 });
     out.push({ name, r: r.r, at: r.at, back: back.r });
   }
   return out; }, DP4OLD);
@@ -179,15 +197,16 @@ const D = await ev(() => { const G = game, out = [];
     const ex = G.room.exits.find((e) => e.to === 'school-out'); P.go(ex.x, ex.z - 2.5, { tol: 0.4 });
     const o = P.through(ex.x, ex.z, { run: true }); out.push({ k, in: inF, onF, out: G.room?.id, onO: B.onFloor(), r: [i.r, o.r] });
   }
-  P.enter('schoolfoyer');
-  for (const [to, back] of [['school', 'schoolfoyer'], ['schoolpractice', 'schoolfoyer']]) {
-    window.__brk.note = 'the foyer to ' + to + ' and back'; const e = G.room.exits.find((q) => q.room === to), c = G.room.center; P.go(e.x + Math.sign(c.x - e.x) * 2.4, e.z + Math.sign(c.z - e.z) * 2.4, { tol: 0.4 });
+  // (SCHOOL-1912: LBA2's chain, the practice room through the study hall; ?school1912=old: off the entrance hall)
+  const pairs = G.rooms.schoolfoyer.exits.some((q) => q.room === 'schoolpractice') ? [['school', 'schoolfoyer'], ['schoolpractice', 'schoolfoyer']] : [['school', 'schoolfoyer'], ['schoolpractice', 'school']];
+  for (const [to, back] of pairs) {
+    P.enter(back); window.__brk.note = 'the foyer to ' + to + ' and back'; const e = G.room.exits.find((q) => q.room === to), c = G.room.center; P.go(e.x + Math.sign(c.x - e.x) * 2.4, e.z + Math.sign(c.z - e.z) * 2.4, { tol: 0.4 });
     P.through(e.x, e.z, { run: true }); const inn = G.room?.id, onF = B.onFloor();
     const e2 = G.room.exits.find((q) => q.room === back), c2 = G.room.center; P.go(e2.x + Math.sign(c2.x - e2.x) * 2.2, e2.z + Math.sign(c2.z - e2.z) * 2.2, { tol: 0.4 });
-    P.through(e2.x, e2.z, { run: true }); out.push({ to, in: inn, onF, back: G.room?.id, onB: B.onFloor() });
+    P.through(e2.x, e2.z, { run: true }); out.push({ to, from: back, in: inn, onF, back: G.room?.id, onB: B.onFloor() });
   }
   return out; });
-check('D the School door and the rooms\' doors at a run, in and out: the right room each time, on its floor', D.slice(0, 2).every((q) => q.in === 'schoolfoyer' && q.out === 'desert' && q.onF && q.onO) && D.slice(2).every((q) => q.in === q.to && q.back === 'schoolfoyer' && q.onF && q.onB), D);
+check('D the School door and the rooms\' doors at a run, in and out: the right room each time, on its floor', D.slice(0, 2).every((q) => q.in === 'schoolfoyer' && q.out === 'desert' && q.onF && q.onO) && D.slice(2).every((q) => q.in === q.to && q.back === q.from && q.onF && q.onB), D);
 
 // ---------------------------------------------------------------- E second visit, rewards, old saves
 const E = await ev(() => { const G = game, out = {}; let found = 0; const f0 = G.found.bind(G); G.found = (...a) => { if (/pearl/.test(a[0])) found++; return f0(...a); };
@@ -273,6 +292,7 @@ check('F2 nowhere does the camera read him as seen while the scene hides him', F
 console.log('INFO camera', JSON.stringify(F.map((q) => [q.name, q.inView, q.camSees, q.cover])));
 
 const stuck = await ev(() => window.__brk.stuck);
+console.log('INFO held against a person (not a trap):', JSON.stringify(await ev(() => window.__brk.people || [])));
 check('no stuck point on any walk (Up held on a route, under 5 cm of progress in 0.5 s)', stuck.length === 0, stuck);
 await browser.close();
 done();

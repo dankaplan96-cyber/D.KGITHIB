@@ -588,6 +588,7 @@ export class Story {
   //  the galleries' crusted pocket stands within a strike of Ilka's wheel)
   forkHit(o) { const a = this.cur.forkHit?.(o) || this.kit2b.forkHit(o) || this.purposes.forkHit(o); return this.depth.forkHit(o) || a; }
   heatHit(o) { return this.cur.heatHit?.(o) || this.kit2b.heatHit(o) || this.depth.heatHit(o); }
+  coldHit(o) { return !!this.cur.coldHit?.(o); }   // (CH19: the Cold Flask's spray, tools.js; story/ch19.js)
   lineTargets() { const a = this.kit2b.lineTargets(), b = this.depth.lineTargets(); return b.length ? [...a, ...b] : a; }   // (WAVE3: the far doors' and the gorge's rings, depth.js)
   ballTargets() { const d = this.dome.aim(); return d.length ? this.cur.ballTargets().concat(d) : this.cur.ballTargets(); }
   // (WELL-71: a throw the story takes over — the well's recess pulls the ball to the wall — and a death it turns into an

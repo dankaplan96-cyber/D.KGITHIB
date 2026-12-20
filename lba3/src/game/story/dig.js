@@ -35,7 +35,11 @@ import { LISTEN613C } from '../px613c.js';
 import { FLOW613B, FLOW1612 } from '../hint613.js';   // (FLOW-613 wave 2)   // (PX-613C #10: the Listen's camera beat on the gears, and its repeat lines)
 import { SWEEP35 } from '../sweep35.js';   // (SWEEP-35: Ilka at the rim while the lightning is the step; ?sweep35=old)
 import '../text/sweep35.js';
-import { TEMPLE163 } from '../temple161plan.js';   // (TEMPLE-163, ?temple163=old: the temple's part of the chapter in story/temple163.js)
+import { TEMPLE163 } from '../temple161plan.js';
+import { CLEAR4 } from '../clear4.js';   // (CLEAR-4, ?clear4=old: every step says where and what; Doran's way on the first talk)
+import '../text/clear4.js';
+import { regionOf } from '../travel.js';   // (TEMPLE-163, ?temple163=old: the temple's part of the chapter in story/temple163.js)
+import { GuardWalk, GUARDWALK } from './guardwalk1912.js';   // (GUARD-WALK-1912: the gate guard walks to the bunk cabin in a storm and back; ?guardwalk=old)
 const T163_IN = ['butemple', 'bu_cata', 'bu_old'];
 
 const STORM_PERIOD = 50, STORM_LEN = 28; // (CH4-STORM: the calm between storms 45 → 22 s) // seconds (game time) between storms, and how long one blows
@@ -47,6 +51,7 @@ export class Dig extends ChapterBase {
   // CAMPAIGN-4: the bore test at the post's stand, and its cost in chapter 5 (digtest.js; one thread for both chapters)
   get test() { return (this.story._dt ||= new TestThread(this.story)); }
   get T() { return this.game.rooms.butemple; }
+  get gw() { return (this._gw ||= new GuardWalk(this)); }
   inD() { return this.game.room?.id === 'desert'; }
   seals() { return [0, 1, 2].filter((i) => this.f['c4_seal' + i]).length; }
   // where Hesk waits by his parked yacht ('camp', 'dig'): off its port side, clear of the hull and the outrigger wheel,
@@ -126,7 +131,7 @@ export class Dig extends ChapterBase {
         const tp = this.test.place(id); if (tp !== undefined) return tp;   // (CAMPAIGN-4: at the test stand's wire)
         return S.dallan;
       }
-      case 'guard': return this.stormy ? null : S.guard;
+      case 'guard': return GUARDWALK ? this.gw.place(S.guard) : this.stormy ? null : S.guard;
       // (in the cool room's doorway once it draws: kesh.js; P81: once the pump runs, down at the oasis's rim, hands in the
       //  water — what Tarra hears, and the village's first change a returning player sees)
       case 'dkid': return this.story.kesh?.saniSpot() || (f.c4_pump && D.oasis ? this.saniAtOasis(D.oasis) : S.kid);
@@ -145,6 +150,7 @@ export class Dig extends ChapterBase {
   // 0.6 m out). North, between the rounds' oasis stops (walkrounds.js: Safi's 3.4 m west, Tamu's 3.5 m east): toward his
   // own spot he took Safi's place and the two were pushed apart, 0.7 m short of it (tests/p81-revisits.mjs)
   saniAtOasis(O) {
+    if (O.sani) return { x: O.sani.x, z: O.sani.z, a: O.sani.a, anim: 'touchWater' };   // (DESERT-1812 D1: his place on the pool's north end, the room's: desert.js)
     return { x: O.x, z: O.z + O.r + 1.1, a: Math.PI, anim: 'touchWater' };
   }
 
@@ -276,6 +282,11 @@ export class Dig extends ChapterBase {
     switch (id) {
       case 'doran':
         // (PUZZLES-205: asleep against the rope he only snores; after the rope he dreams, or grumbles if he was woken)
+        if (this.doranOnRope() && CLEAR4) {
+          // (CLEAR-4: the first talk says the way, in Twinsen's thought; the key toasts at every talk until he is Discreet)
+          const first = !this._cl4Asleep; this._cl4Asleep = true;   // (a tug first, then a talk: the way is still said once)
+          return c([['doran', 'p205_doran_snore'], ...(first ? [['hero', 'cl4_tw_asleep']] : [])], () => this.doranKey());
+        }
         if (this.doranOnRope()) return c([['doran', 'p205_doran_snore'], ...(f.p205_tug ? [] : [['hero', 'p205_tw_asleep']])]);
         if (this.doranDozing()) return c([['doran', 'p205_doran_dream']]);
         if (P205 && f.p205_woke) return c([['doran', 'p205_doran_after']]);
@@ -345,9 +356,25 @@ export class Dig extends ChapterBase {
       this.chain([['doran', 'p205_doran_woke']], () => this.takeRope());
       return true;
     }
-    if (n === 1) this.chain([['doran', 'p205_doran_grip'], ['hero', 'p205_tw_tug1']], () => g.save(false));
-    else this.chain([['doran', 'p205_doran_grip2'], ['hero', 'p205_tw_tug2']], () => { g.hud.toast('tut_discreet', { k: g.hud.key('b4') }, 4200); g.save(false); });
+    // (CLEAR-4: the Discreet key from the first tug, not only after the second)
+    if (n === 1) this.chain([['doran', 'p205_doran_grip'], ['hero', 'p205_tw_tug1']], () => { if (CLEAR4) this.doranKey(); g.save(false); });
+    else this.chain([['doran', 'p205_doran_grip2'], ['hero', 'p205_tw_tug2']], () => { if (CLEAR4) this.doranKey(); else g.hud.toast('tut_discreet', { k: g.hud.key('b4') }, 4200); g.save(false); });
     return true;
+  }
+  // CLEAR-4: the way under a sleeping Doran, with its keys (Discreet, then the use key at the rope), unless he is Discreet
+  doranKey() {
+    const g = this.game;
+    if (g.hero.behaviour !== 'discreet') g.hud.toast('cl4_toast_doran', { k: g.hud.kref('b4'), e: g.hud.kref('interact') }, 4600);
+  }
+  // CLEAR-4: is he on Desert Island. Outdoors, the area he is in (Citadel's is no room); indoors, the last area he was out
+  // in (update() keeps it: a room's own region is not known for every room), or, right after a load indoors, travel.js's
+  // regionOf (the School's entrance hall and practice room, which it counts as Citadel's, are the island's)
+  onDesert() {
+    const g = this.game, R = g.room;
+    if (!R) return false;
+    if (R.outdoor) return R.id === 'desert';
+    if (this._out) return this._out === 'desert';
+    return /^school/.test(R.id) || regionOf(g) === 'desert';
   }
   takeRope(lines = []) {
     const g = this.game, f = this.f, D = g.regions?.built('desert');
@@ -555,6 +582,7 @@ export class Dig extends ChapterBase {
   endSaved() { return !!this.f.c4_done; }
   update(dt) {
     const g = this.game, f = this.f, D = g.regions?.built('desert');   // (LAZY-REGIONS: a per-frame read never builds the area)
+    if (CLEAR4) { const R = g.room; if (!R) this._out = 'citadel'; else if (R.outdoor) this._out = R.id; }   // (CLEAR-4: onDesert)
     if (this.isCur()) this.test.update(dt);
     if (!this.isCur() || !D) return;
     D.pump.onGust ??= () => this.gust();
@@ -563,7 +591,8 @@ export class Dig extends ChapterBase {
     // sandstorms, once Ilka has explained them, until the notebook is out
     const storming = f.c4_ilka && !f.c4_notebook;
     if (storming && g.state === 'play') {
-      this.stormT = (this.stormT ?? 0) + dt;
+      // (GUARD-WALK-1912: the storm's clock waits while the guard is on his way to open the gate)
+      if (!(GUARDWALK && this.stormOn && this.gw.holding())) this.stormT = (this.stormT ?? 0) + dt;
       if (this.stormT > STORM_PERIOD) { this.stormT = 0; }
       const on = this.stormT > STORM_PERIOD - STORM_LEN;
       if (on && !this.stormOn && this.inD()) g.hud.toast('c4_toast_storm');
@@ -573,7 +602,11 @@ export class Dig extends ChapterBase {
     D.storm.focus = g.hero.pos;
     // the gate guard shelters, and the gate is left open, while the storm blows
     const stormy = D.storm.level > 0.5 && this.stormOn;
-    if (stormy !== !!this.stormy) {
+    // (GUARD-WALK-1912: he walks to the bunk cabin and back, opening and shutting the gate as he passes it: `stormy` is
+    //  "he is inside" from the moment he passes the cabin's door)
+    if (GUARDWALK) {
+      if (this.gw.update(dt, stormy, D)) { this.stormy = this.gw.inside; this.story.refreshCast({ walk: false }); }
+    } else if (stormy !== !!this.stormy) {
       this.stormy = stormy;
       if (stormy) D.post.gate.open(); else if (!f.c4_notebook) D.post.gate.close();
       this.story.refreshCast({ walk: true });
@@ -606,6 +639,7 @@ export class Dig extends ChapterBase {
     D.pump.setState(f.c4_pump ? 'running' : f.c4_gear1 ? 'leak' : 'jammed');
     for (const tg of D.ballTargets) if (tg.gear != null) tg.done = !!(f.c4_gear1 || f.c4_pump);
     if (f.c4_pump) D.oasis.setLevel(1);
+    if (GUARDWALK && this.isCur()) { this.gw.snap(!!(this.stormOn && D.storm.level > 0.5), D); this.stormy = this.gw.inside; }   // (GUARD-WALK-1912: a load: where the storm puts him)
     if (f.c4_rope) D.rope.setVisible(false);
     if (f.c4_yacht) D.yacht.placeAt(f.c4_yacht);
     if (f.c4_digOpen) D.dig.gate.open();
@@ -627,6 +661,7 @@ export class Dig extends ChapterBase {
     const tm = this.test.marker(); if (tm) return this.stars(tm);   // (CAMPAIGN-4: the test stand)
     if (f.c4_notebook) return this.stars(D.dig.gate);
     if (f.c4_ilka) return this.stars(this.game.room?.id === OFFICE && this.deskSpot() ? this.deskSpot().at : D.post.desk);   // (the office's door; inside, the desk)
+    if (CLEAR4 && f.c4_trust && f.c4_rope && f.c4_yacht === 'camp') return this.stars(this.starNpc('ilka'));   // (CLEAR-4: at the camp, Ilka; the star stayed on Hesk)
     if (f.c4_trust) return f.c4_heskAsk && !f.c4_rope ? this.stars(D.rope) : this.stars(this.starNpc('hesk'));
     if (f.c4_pump) return this.stars(this.starNpc('tarra'));
     // (FLOW-613 wave 2: the star on the pump, the place; the spraying joint is seen, and keeps a quiet star for E's pick)
@@ -637,12 +672,30 @@ export class Dig extends ChapterBase {
   // FLOW-613 (wave 2): the wind-pump's Hint (the gear by watching it, then the joint); the rest: the generic one
   hint() {
     const f = this.f, g = this.game, D = this.game.regions?.built('desert');
+    const c4 = CLEAR4 && this.isCur() ? this.hintClear4() : null; if (c4) return c4;   // (CLEAR-4: the rope under Doran, the way back)
     if (TEMPLE163 && this.isCur() && f.c4_seals3 && !f.c4_carving && f.c4_templeSeen) return this.story.t163.hint();   // (TEMPLE-163)
     if (FLOW1612 && FLOW613B && D && this.isCur() && f.c4_pump) return this.hint1612(D);
     if (!FLOW613B || !D || !f.c4_started || f.c4_pump) return null;
     const K = (a) => g.hud?.key?.(a) ?? a;
     if (!f.c4_gear1) { const J = D.pump.gears?.[D.pump.jam]; return f.c4_pumpTask || f.c4_listened || f.c4_sani ? { id: 'c4:grind', dir: 'h613_c4_grind_dir', place: 'h613_c4_grind_pl', sol: ['h613_c4_grind_sol', { ball: K('ball') }], mark: J ? { x: J.x, z: J.z } : null } : null; }
     return { id: 'c4:leak', dir: 'h613_c4_leak_dir', place: 'h613_c4_leak_pl', sol: ['h613_c4_leak_sol', { k: K('interact') }], mark: { x: D.pump.joint.x, z: D.pump.joint.z } };
+  }
+  // CLEAR-4: the Hint's rows the generic one had no solution for: the rope under a sleeping Doran; the ferry back
+  hintClear4() {
+    const f = this.f, g = this.game, D = g.regions?.built('desert'), K = (a, d) => g.hud?.key?.(a) ?? d;
+    if (!f.c4_started || f.c4_digOpen) return null;
+    if (!this.onDesert()) return { id: 'c4:back', dir: 'cl4_h_back_dir', place: 'cl4_h_back_pl', sol: ['cl4_h_back_sol', { k: K('interact', 'E') }], mark: null };
+    // (the post in a storm, the desk; the bore test's three steps: the generic Hint had no solution for them)
+    if (f.c4_ilka && !f.c4_notebook) return { id: 'c4:post', dir: 'cl4_h_post_dir', place: 'cl4_h_post_pl', sol: ['cl4_h_post_sol', { k: K('interact', 'E') }], mark: null };
+    const T = this.test, S = T.S;
+    if (f.c4_notebook && T.objective4() && S && f.dt_hail && !f.dt_strip) {
+      const k = { k: K('interact', 'E') };
+      if (f.dt_again) return { id: 'c4:strip', dir: 'cl4_h_strip_dir', place: 'cl4_h_strip_pl', sol: ['cl4_h_strip_sol', k], mark: { x: S.strip.x, z: S.strip.z } };
+      const c = S.cut.touch();
+      return { id: f.dt_second ? 'c4:test2' : 'c4:test', dir: 'cl4_h_test_dir', place: 'cl4_h_test_pl', sol: ['cl4_h_test_sol', k], mark: { x: c.x, z: c.z } };
+    }
+    if (this.doranOnRope() && D?.rope) return { id: 'c4:rope', dir: 'cl4_h_rope_dir', place: 'cl4_h_rope_pl', sol: ['cl4_h_rope_sol', { b: K('b4', 'b4'), k: K('interact', 'E') }], mark: { x: D.rope.x, z: D.rope.z } };
+    return null;
   }
   // FLOW-613 wave 8 (FLOW-1612): after the pump (its two above), the gate's keypad, the way down and the five discs each
   // their own three tiers (the generic hint had no solution for them: the seals' was only in Ilka's second word and the
@@ -660,16 +713,23 @@ export class Dig extends ChapterBase {
   objective() {
     const f = this.f;
     if (!f.c4_started) return '';
+    // (CLEAR-4: off the island, the way back first: the lightning got on Citadel, or a ride taken there meanwhile)
+    if (CLEAR4 && !f.c4_digOpen && !this.onDesert()) return this.goal('cl4_obj_back') + this.sub(false, f.c4_notebook ? 'cl4_sub_back' : 'cl4_sub_harbour');
     if (f.c4_seals3 && TEMPLE163 && !f.c4_carving && (T163_IN.includes(this.game.room?.id) || f.c4_templeSeen)) return this.story.t163.objective();   // (TEMPLE-163: the temple's steps)
     if (f.c4_seals3) return this.goal(this.game.room?.id === 'butemple' || f.c4_templeSeen ? 'c4_obj_carving' : 'c4_obj_temple');
-    if (f.c4_digOpen && f.c4_bottom) return this.goal('c4_obj_seals', { n: this.seals() }) + (f.c4_coldHits ? this.sub(false, 'c4_sub_warm') : '');
-    if (f.c4_digOpen) return this.goal('c4_obj_bottom');
+    if (f.c4_digOpen && f.c4_bottom) return this.goal(CLEAR4 ? 'cl4_obj_seals' : 'c4_obj_seals', { n: this.seals() }) + (f.c4_coldHits ? this.sub(false, 'c4_sub_warm') : '');
+    if (f.c4_digOpen) return this.goal(CLEAR4 ? 'cl4_obj_bottom' : 'c4_obj_bottom');
     const to = this.test.objective4(); if (to) return to;   // (CAMPAIGN-4: the bore test)
     if (f.c4_notebook) return this.goal('c4_obj_dig');
     if (f.c4_ilka && this.oh) return this.goal(this.game.room?.id === OFFICE && this.deskSpot() ? 'oh_c4_desk' : 'oh_c4_storm');   // (OBJ-HEAD-613 O11: the storm in the headline, not a step under it; inside, the desk)
     if (f.c4_ilka) return this.goal('c4_obj_notebook') + this.sub(false, 'c4_sub_storm');
+    // (CLEAR-4: who Hesk is and where; while Doran sleeps on the rope, the way to ease it out, with the key)
+    //  (the HUD shows the first open sub-line: while he sleeps on it, that one says the way, in place of the rope's)
+    if (f.c4_trust && CLEAR4) return this.goal('c4_obj_ilka') + (this.doranOnRope() ? this.sub(false, 'cl4_sub_doran', { k: this.game.hud?.key?.('b4') ?? 'b4' }) : this.sub(!!f.c4_rope, f.c4_heskAsk ? 'c4_sub_rope' : 'cl4_sub_hesk'));
     if (f.c4_trust) return this.goal('c4_obj_ilka') + this.sub(!!f.c4_rope, f.c4_heskAsk ? 'c4_sub_rope' : 'c4_sub_hesk');
-    if (f.c4_pump) return this.goal('c4_obj_tarra');
+    if (f.c4_pump) return this.goal(CLEAR4 ? 'cl4_obj_tarra' : 'c4_obj_tarra');
+    // (CLEAR-4: the pump's place, and its first step before a clue: listen at the tower)
+    if (f.c4_pumpTask && CLEAR4) return this.goal('cl4_obj_pump') + this.sub(false, f.c4_gear1 ? 'cl4_sub_leak' : f.c4_sani || f.c4_listened ? 'c4_sub_grind' : 'cl4_sub_listen');
     if (f.c4_pumpTask) return this.goal('c4_obj_pump') + (f.c4_gear1 ? this.sub(false, 'c4_sub_leak') : f.c4_sani || f.c4_listened ? this.sub(false, 'c4_sub_grind') : '');
     return this.goal(this.oh ? 'oh_c4_tarra' : 'c4_obj_find');   // (OBJ-HEAD-613 O4: the star's person, by name and place)
   }

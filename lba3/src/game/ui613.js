@@ -22,6 +22,12 @@ if (typeof document !== 'undefined' && document.body) document.body.classList.to
 // Nothing is saved: every save loads into either.
 export const UI613B = typeof location === 'undefined' || !/[?&]ui613b=old\b/.test(location.search);
 if (typeof document !== 'undefined' && document.body) document.body.classList.toggle('ui613b', UI613B);
+// SUITE-1912b (tests/display.mjs on the local agent's Windows machine: the pause menu's bottom at 604 px in an 800×600
+// window): in a window 481-640 px high (800×600; a 1366×768 laptop's browser less its bars) the pause screen ran 644 px
+// tall here, Save & Quit at the window's edge and the version line under it; text set a few pixels taller pushed the
+// menu off. Its spacing is tightened there (css: body.s1912b). Nothing is saved. `?suite1912b=old`: as before
+export const S1912B_UI = typeof location === 'undefined' || !/[?&]suite1912b=old\b/.test(location.search);
+if (typeof document !== 'undefined' && document.body) document.body.classList.toggle('s1912b', S1912B_UI);
 
 // the words that carry a line's meaning, lower case: four letters or more in Latin script (not "the", "for", "and"),
 // three or more in Hebrew

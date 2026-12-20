@@ -19,10 +19,17 @@
 //   ?desertpolish2=old     no kiosk at all (DESERT-POLISH-2's switch still honoured); the park's gate and well still there
 // A stuck point is input held with no progress for 0.5 s. Automated runtime only (SwiftShader).
 import { launch, open, menu, done, checker } from './lib/boot.mjs';
+import { D4 } from '../src/game/desert1812/crater.js';   // (DESERT-1812 D4: the harbour's channel filled with its bridge)
+import { D5, GREEN_LH } from '../src/game/desert1812/harbour.js';   // (DESERT-1812 D5: the lighthouse is the kit's green one on the breakwater's end; its read at its door)
 const { check } = checker();
 let { browser, page } = await launch();
 const ev = (f, a) => page.evaluate(f, a);
-const CH4 = () => { const G = game; P.settle();
+// (DESERT-1812 D6: the kiosk 7.5 m south and the well 2.8 m west on the original's spots; ?desert1812=old where they were)
+const D6 = !/desert1812=old\b/.test(process.env.QUERY || '');
+const K3 = D6 ? [49.23, -42.76] : [50.3, -50.2], W3 = D6 ? [49.65, -65.98] : [52.4, -65.05], KS = D6 ? [47.98, -42.76] : [49.0, -50.2];
+// (DESERT-1812 D5: the desert's Blender kits fetched first, as regions.js does before a build: G.rooms.desert built on the
+//  spot draws without them, and the breakwater, its lighthouses and the green one's read are the kit's (desertd5.js put))
+const CH4 = async () => { await (await import('/src/game/props613.js')).kits613For('desert'); const G = game; P.settle();
   Object.assign(G.flags, { prologueDone: true, intro: true, chapter: 1, chapterKey: 'project', c1_started: true, c1_done: true, c1_radio: true, c1_veskGone: true, c1_plan: true });
   G.hero.hasBall = true; G.story.nextChapter(); P.settle();
   Object.assign(G.flags, { c2_plan: true, c2_planBack: true, c2_okuOK: true, c2_cog: true, c2_cyl: true, c2_key: true, c2_broadcast: true, c2_shield: true, c2_veskDown: true });
@@ -73,12 +80,20 @@ await boot('');
 const s2 = await ev(() => { const R = dp.R(); return { pits: R.pits3, clean: R.dp3Clean, rocks: R.rockCount, sample: dp.sample(3) }; });
 const filled = (s2.pits || []).filter((p) => !p[3]);
 console.log('INFO step 2', JSON.stringify({ pits: s2.pits, clean: s2.clean, rocks: s2.rocks, sample: s2.sample }));
-check('2a stray sea pools standing in the dunes (cut off from the sea by dry ground) are found and lifted to sand; the dorm pool and the dig\'s, oasis\'s and channel\'s water kept', filled.length >= 4 && (s2.pits || []).some((p) => p[3]), { pits: s2.pits });
+// (the channel's water was the one kept pit; under DESERT-1812 D4 the channel is filled, no pit there at all)
+const rillPit = (s2.pits || []).some((p) => p[0] >= -66 && p[0] <= -62 && p[1] >= -81 && p[1] <= -68);
+check('2a stray sea pools standing in the dunes (cut off from the sea by dry ground) are found and lifted to sand; the dorm pool and the dig\'s, oasis\'s and channel\'s water kept' + (D4 ? ' (D4: the channel filled, no pit there)' : ''), filled.length >= 4 && (D4 ? !rillPit : (s2.pits || []).some((p) => p[3])), { pits: s2.pits });
 const pools = await ev((filled) => filled.map(([x, z]) => [x, z, +game.physics.groundAt(3400 + x, z, 30).toFixed(2)]), filled);
 check('2b the ground where each pool stood is now above the water line', pools.every((p) => p[2] > -0.1), { pools });
-check('2c no grey outcrop paint on flat open sand (the original under 3 m, slope under 0.2, outside the places another agent owns)', s2.sample.flat > 500 && s2.sample.flatGrey / s2.sample.flat < 0.01, s2.sample);
+// (DESERT-1812 D3: the research post's old pad is the original's rock and dunes again, so the island has fewer flat samples:
+//  500 with D3, more with ?desert1812=old; the guard asks for a sample of 450 or more)
+check('2c no grey outcrop paint on flat open sand (the original under 3 m, slope under 0.2, outside the places another agent owns)', s2.sample.flat >= 450 && s2.sample.flatGrey / s2.sample.flat < 0.01, s2.sample);
 check('2d the original\'s rock masses (6.8 m and up, away from our places and tracks) read as rock, not a grey ring round a sandy dome', s2.sample.mass > 50 && s2.sample.massRock / s2.sample.mass > 0.85, { mass: s2.sample.mass, rock: s2.sample.massRock });
-check('2e loose rocks on open sand dropped and the shrubs gathered into patches (both thinned, neither gone)', s2.clean && s2.clean.looseKept < s2.clean.looseDrawn && s2.clean.looseKept > 0 && s2.clean.shrubsOut > 0 && s2.clean.shrubsKept > 100, s2.clean);
+// (DESERT-1812 D2: Kesh's houses and paving on the original's block take the shrubs that stood there: 98 kept of 131;
+//  KD2=0 for the island before D2, held to 100 as before)
+//  CRATER-1912's crater and D5/HARBOURFLAT's harbour together clear a few more: 90 kept, held to 85)
+const SHRUBS_MIN = process.env.KD2 === '0' ? 100 : /crater1912=old\b/.test(process.env.QUERY || '') ? 90 : 85;
+check('2e loose rocks on open sand dropped and the shrubs gathered into patches (both thinned, neither gone)', s2.clean && s2.clean.looseKept < s2.clean.looseDrawn && s2.clean.looseKept > 0 && s2.clean.shrubsOut > 0 && s2.clean.shrubsKept > SHRUBS_MIN, s2.clean);
 // walked: across the biggest filled pool's place, and over the north plain
 const big = filled.slice().sort((a, b) => b[2] - a[2])[0] || [3, -103];
 // (EDGES-168b: each leg's end on the dunes round the pool, not up the original's rock: a point over 2 m is drawn back
@@ -94,18 +109,20 @@ check('2f walked across where the largest pool stood and round it: arrived each 
 
 // ============================================================ step 3: Temple Park's identity in section 67
 const p3 = await ev(() => dp.parts());
-check('3a the kiosk and its read at Temple Park\'s gate in section 67 (by the original\'s pillars 80/81), none left at the track\'s gate; the well\'s read; the boards', p3.kiosk && Math.hypot(p3.kiosk[0] - 50.3, p3.kiosk[1] + 50.2) < 1.5 && p3.trackSolids === 0 && p3.well && Math.hypot(p3.well[0] - 52.4, p3.well[1] + 65.05) < 0.5 && p3.boards3, p3);
-const w3 = await ev(() => { const G = game, out = {};
+check('3a the kiosk and its read at Temple Park\'s gate in section 67 (by the original\'s pillars 80/81), none left at the track\'s gate; the well\'s read; the boards', p3.kiosk && Math.hypot(p3.kiosk[0] - K3[0], p3.kiosk[1] - K3[1]) < 1.5 && p3.trackSolids === 0 && p3.well && Math.hypot(p3.well[0] - W3[0], p3.well[1] - W3[1]) < 0.5 && p3.boards3, p3);
+const w3 = await ev((D6) => { const G = game, out = {};
   dp.place(40, -40, Math.PI);   // (the research post's north side)
   out.toGate = dp.go(53.5, -46, { maxT: 300 });
   out.kiosk = dp.read('kiosk3');
   out.through = dp.go(53.5, -57.5);
   out.inGate = dp.at();
-  out.pen = [dp.go(46.6, -58.5), dp.go(45.3, -62.5), dp.go(47.0, -64.0), dp.go(51.0, -64.6)];
+  out.pen = D6 ? [dp.go(46.0, -58.5), dp.go(45.45, -60.5), dp.go(45.45, -62.6), dp.go(47.2, -63.0), dp.go(50.3, -63.6), dp.go(50.0, -65.3)]   // (D6: by the square's open white rails, round the red-leaf tree)
+    : [dp.go(46.6, -58.5), dp.go(45.3, -62.5), dp.go(47.0, -64.0), dp.go(51.0, -64.6)];
   out.well = dp.read('well');
   out.wellAt = dp.at();
-  out.back = [dp.go(47.0, -64.0), dp.go(45.3, -62.5), dp.go(46.6, -58.5), dp.go(53.5, -57.5), dp.go(53.5, -46)];
-  return out; });
+  out.back = D6 ? [dp.go(50.3, -63.6), dp.go(47.2, -63.0), dp.go(45.45, -62.6), dp.go(45.45, -60.5), dp.go(46.0, -58.5), dp.go(53.5, -57.5), dp.go(53.5, -46)]
+    : [dp.go(47.0, -64.0), dp.go(45.3, -62.5), dp.go(46.6, -58.5), dp.go(53.5, -57.5), dp.go(53.5, -46)];
+  return out; }, D6);
 console.log('INFO step 3 walk', JSON.stringify(w3));
 check('3b walked from the research post to the park\'s gate (arrived) and the kiosk read: closed by order of the Project, tours', w3.toGate.r === 'arrived' && /TOURS|CLOSED/i.test(w3.kiosk.said), { toGate: w3.toGate, kiosk: w3.kiosk });
 check('3c through the park\'s gate, into the well\'s pen and to the well: arrived each time; the well read: in chapter 4 open (ROOMS-161, the owner 17.12: the planks pried off, a rope ladder down; ?rooms161=old boarded, no descent); out again', w3.through.r === 'arrived' && w3.pen.every((q) => q.r === 'arrived') && (/rooms161=old\b/.test(process.env.QUERY || '') ? /NO DESCENT/ : /rope ladder/).test(w3.well.said) && w3.back.every((q) => q.r === 'arrived'), w3);
@@ -120,21 +137,22 @@ const kt = await ev(async (keys) => { const { t } = await import('/src/game/i18n
 console.log('INFO kiosk states', JSON.stringify(kt));
 check('3f the kiosk reads CLOSED BY ORDER OF THE PROJECT while the Project holds the island (dry, wet, steam) and its notice torn down once the post reads CLOSED (after, evac, net; chalked TOURS AGAIN SOON at home)', ['dry', 'wet', 'steam'].every((p) => /BY ORDER OF THE PROJECT/.test(kt.lines[p])) && ['after', 'evac', 'net', 'home'].every((p) => !/BY ORDER OF THE PROJECT/.test(kt.lines[p]) && /kiosk/i.test(kt.lines[p])), kt.lines);
 check('3g the Hacienda\'s guest wing reads as it looks: rooms under repair, the bar next door open (d73_guest under ?desertpolish2=old)', kt.guestKey === 'dl_guestwing' && /under repair/.test(kt.guestLine), kt);
-const sv = await ev(() => { const G = game, out = [];
-  for (const [k, sol] of [['kiosk', game.rooms.desert.dp2.solids.find((q) => Math.hypot(q.x - 49.0, q.z + 50.2) < 0.3)], ['well', game.rooms.desert.dp3.solids[0]]]) {
+const sv = await ev((KS) => { const G = game, out = [];
+  for (const [k, sol] of [['kiosk', game.rooms.desert.dp2.solids.find((q) => Math.hypot(q.x - KS[0], q.z - KS[1]) < 0.3)], ['well', game.rooms.desert.dp3.solids[0]]]) {
     const s = G.snapshot(); s.room = 'desert'; s.hero.x = 3400 + sol.x; s.hero.z = sol.z; s.flags.dp3_marker = 7;
     G.applySave(s); G.step(0.5); P.settle(); const h = G.hero, lx = h.pos.x - 3400, lz = h.pos.z;
     const inside = [...G.rooms.desert.dp2.solids, ...G.rooms.desert.dp3.solids].some((q) => Math.abs(lx - q.x) < q.hw && Math.abs(lz - q.z) < q.hd);
     out.push({ k, room: G.room?.id, at: [+lx.toFixed(1), +lz.toFixed(1)], inside, flag: G.flags.dp3_marker, onF: dp.onFloor(), walk: dp.go(53.5, -46).r }); }
-  return out; });
+  return out; }, KS);
 check('3e an old save standing inside the kiosk or the well loads on open ground nearby, its flags kept, and walks on', sv.length === 2 && sv.every((q) => q.room === 'desert' && !q.inside && q.flag === 7 && q.onF && q.walk === 'arrived'), sv);
 
 // ============================================================ step 4: the coast
-const c4 = await ev(() => { const G = game, out = {};
+const c4 = await ev(([D5, L]) => { const G = game, out = {};
   dp.place(-97, -17, -Math.PI / 2);   // (Port Ludo's north shore, where the spit joins it)
-  out.spit = [dp.go(-112, -17.5), dp.go(-119.5, -20.5)];
+  out.spit = D5 ? [dp.go(-112, -17.5), dp.go(-116.0, -19.6), dp.go(-118.3, -22.5), dp.go(L.x + Math.sin(L.ry) * 2.6, L.z + Math.cos(L.ry) * 2.6)]   // (D5: along the breakwater, up its leg to the green lighthouse's door)
+    : [dp.go(-112, -17.5), dp.go(-119.5, -20.5)];
   out.light = dp.read('lighthouse'); out.lightAt = dp.at();
-  out.lightBack = dp.go(-112, -17.5);
+  out.lightBack = D5 ? (dp.go(-118.3, -22.5), dp.go(-116.0, -19.6), dp.go(-112, -17.5)) : dp.go(-112, -17.5);   // (D5: back down the breakwater's leg the way he came)
   dp.place(-116, -63, -Math.PI / 2);
   // (the jetty: out along it to its head, the bell read there; at the head, pushed at the rail toward the deep, he stays
   //  on the deck (the stuck watch's entries for that push are expected and dropped); back to the beach; off the root
@@ -152,7 +170,7 @@ const c4 = await ev(() => { const G = game, out = {};
   out.pearlWay = dp.go(-116.8, -100.5);
   out.pearl = dp.read('pearl'); out.pearlAt = dp.at();
   out.pearlBack = dp.go(-117.5, -106);
-  return out; });
+  return out; }, [D5, GREEN_LH]);
 console.log('INFO step 4', JSON.stringify(c4));
 check('4a the lighthouse on the spit north of the quay: walked to from the quay, read (barred, the keeper\'s card: no entry), back', c4.spit.every((q) => q.r === 'arrived') && /NO ENTRY/.test(c4.light.said) && c4.lightBack.r === 'arrived', { spit: c4.spit, light: c4.light, back: c4.lightBack });
 check('4b out along the jetty from the beach to its head over the water (on the deck, 1.15 m up) and the bell read at its sea end; back to the beach', c4.board.every((q) => q.r === 'arrived') && c4.boardY > 1.0 && /end of the jetty/.test(c4.bell.said) && c4.back.every((q) => q.r === 'arrived'), { board: c4.board, y: c4.boardY, bell: c4.bell, at: c4.bellAt, back: c4.back });
@@ -162,7 +180,7 @@ check('4d the Pearl cave\'s mouth walked to along the beach and read: barred, PE
 const sl = await ev(() => { const G = game, s = G.snapshot(); s.room = 'desert'; s.hero.x = 3400 - 119.5; s.hero.z = -25.5; s.flags.dp3_marker = 8;
   G.applySave(s); G.step(0.5); P.settle(); const h = G.hero, lx = h.pos.x - 3400, lz = h.pos.z;
   return { room: G.room?.id, at: [+lx.toFixed(1), +lz.toFixed(1)], out: Math.hypot(lx + 119.5, lz + 25.5) > 2.2, flag: G.flags.dp3_marker, onF: dp.onFloor() }; });
-check('4e an old save standing where the lighthouse stands now loads outside it, on the ground, its flags kept', sl.room === 'desert' && sl.out && sl.flag === 8 && sl.onF, sl);
+check('4e an old save standing where the lighthouse stands now loads outside it, on the ground, its flags kept (D5: no tower there now, the green lighthouse\'s own save is desert1812d5\'s)', sl.room === 'desert' && (D5 || sl.out) && sl.flag === 8 && sl.onF, sl);
 
 const stuck = await ev(() => window.__dp3.stuck);
 check('no stuck point on any walk (Up held, under 5 cm of progress in 0.5 s)', stuck.length === 0, { stuck });
@@ -174,7 +192,7 @@ console.log('INFO old', JSON.stringify({ clean: o.clean, sample: o.sample }));
 const op = await ev(() => dp.parts());
 const og = await ev(async () => (await import('/src/game/ihomes.js')).IHOMES['hacienda guest']?.ex);
 check('?desertpolish3=old: the guest wing\'s old line (d73_guest)', og === 'd73_guest', { og });
-check('?desertpolish3=old: the kiosk at the track\'s gate as DESERT-POLISH-2 left it; no well, no boards, no lighthouse, bell or Pearl mouth', op.kiosk && op.kiosk[1] > 20 && op.trackSolids > 0 && !op.well && !op.dp3 && !op.boards3 && op.coast.length === 0, op);
+check('?desertpolish3=old: the kiosk at the track\'s gate as DESERT-POLISH-2 left it; no well, no boards, no lighthouse, bell or Pearl mouth', op.kiosk && op.kiosk[1] > 20 && op.trackSolids > 0 && !op.well && !op.dp3 && !op.boards3 && op.coast.filter((id) => !(D5 && id === 'lighthouse')).length === 0, op);   // (D5: the green lighthouse's read is the harbour's, not this pass's)
 check('?desertpolish3=old: no pool lifted, the grey paint on flat sand and every loose rock and shrub as before', (o.pits || []).length === 0 && o.sample.flatGrey > s2.sample.flatGrey && o.clean.looseKept === o.clean.looseDrawn && !o.clean.shrubsOut, { pits: o.pits, sample: o.sample, clean: o.clean });
 
 
