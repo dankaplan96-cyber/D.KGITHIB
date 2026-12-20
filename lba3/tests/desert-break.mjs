@@ -34,12 +34,15 @@ let { browser, context, page } = await launch();
 const ev = (f, a) => page.evaluate(f, a);
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'dbrk-'));
 const FIX = (n) => JSON.parse(fs.readFileSync(fileURLToPath(new URL(`./fixtures/campaign/${n}.save.json`, import.meta.url)), 'utf8')).origins.flatMap((o) => o.localStorage).find((kv) => kv.name === 'lba3_save_v1').value;
+// (DESERTFIX-2012: the island entered where the game sets him down (R.spawn: D5's landing on the quay). The old (−104, 4)
+//  was the old pier's end, sea since D5 (harbour.js OLD_PIER): he stood in the water there, hurt each second, and A's walk
+//  to the wise man ended in a game over, so B's held keys moved nobody. An old save there goes to the landing (d5SaneSpot))
 const CH4 = () => { const G = game; P.settle();
   Object.assign(G.flags, { prologueDone: true, intro: true, chapter: 1, chapterKey: 'project', c1_started: true, c1_done: true, c1_radio: true, c1_veskGone: true, c1_plan: true });
   G.hero.hasBall = true; G.story.nextChapter(); P.settle();
   Object.assign(G.flags, { c2_plan: true, c2_planBack: true, c2_okuOK: true, c2_cog: true, c2_cyl: true, c2_key: true, c2_broadcast: true, c2_shield: true, c2_veskDown: true });
   G.story.cur.toShell(); P.settle(); G.step(1.5); P.settle();
-  G.enterRoom('desert', { x: 3400 - 104, z: 4, a: Math.PI / 2 }, true); for (let i = 0; i < 80 && G.trans; i++) G.step(0.05); G.step(1); P.settle(); };
+  G.enterRoom('desert', (R) => R.spawn, true); for (let i = 0; i < 80 && G.trans; i++) G.step(0.05); G.step(1); P.settle(); };
 const HELP = () => {
   const G = game, O = 3400, S = (window.__db = window.__db || { stuck: [], win: [] });
   if (!G.__dbstep) {
@@ -91,7 +94,7 @@ const fixture = async (name, q = '') => {
   await open(page, '?nocine' + q); await ev((v) => localStorage.setItem('lba3_save_v1', v), FIX(name)); await open(page, '?nocine' + q); await menu(page, 'continue');
   await ev(HELP);
   return ev(() => { const G = game; P.settle(); const from = G.room?.id;
-    if (G.room?.id !== 'desert') { G.enterRoom('desert', { x: 3400 - 104, z: 4, a: Math.PI / 2 }, true); for (let i = 0; i < 80 && G.trans; i++) G.step(0.05); }
+    if (G.room?.id !== 'desert') { G.enterRoom('desert', (R) => R.spawn, true); for (let i = 0; i < 80 && G.trans; i++) G.step(0.05); }
     for (let i = 0; i < 30; i++) G.step(0.1); P.settle(); return { from, ch: G.flags.chapterKey, room: G.room?.id }; });
 };
 const badFeet = (list) => list.filter((q) => Math.abs(q.feet) > 0.08 || q.inside);
@@ -137,12 +140,15 @@ c.pole = await ev((BZ) => { const G = game, R = db.R(); db.place(BZ.cx, BZ.z1 + 
 check('C2 the bazaar\'s canvases their own meshes, fading while they hide his shoulders (stood before the middle pole); the trestles\' solid as before', c.awnings.every(Boolean) && c.trestles && c.pole.some((o) => o < 0.5), { awnings: c.awnings, trestles: c.trestles, pole: c.pole });
 
 // ============================================================ D: every door into a room, both ways
-// (DESERTFIX-2012: the Kesh houses' doors where DESERT-1812 D2 put them, a metre and a half out from each door's stand)
-const DOORS = [['schoolfoyer', 4.1, -2.4], ['ih_house_s40', -41.8, -38.6], ['ih_s28', 1.0, -17.5], ['ih_hacienda', 57.6, -119.7], ['ih_kesh_house0', -66.0, -7.65], ['ih_kesh_house1', -55.1, -6.8],
+// (DESERTFIX-2012: the Kesh houses' doors where DESERT-1812 D2 put them, a metre and a half out from each door's stand;
+//  the crew's bunkhouse at its door's own out-point (R.shutDoors 's28'): D4 moved it out of the crater to the research
+//  post's site (crater.js BUNKHOUSE), so the old (1.0, −17.5) was in the crater, 85 m from its door)
+const DOORS = [['schoolfoyer', 4.1, -2.4], ['ih_house_s40', -41.8, -38.6], ['ih_s28', 's28'], ['ih_hacienda', 57.6, -119.7], ['ih_kesh_house0', -66.0, -7.65], ['ih_kesh_house1', -55.1, -6.8],
   ['ih_kesh_house2', -42.52, -20.9], ['ih_kesh_house3', -53.5, 45.8], ['ih_kesh_house4', -58.07, -23.0], ['buhall', 35.0, 53.1], ['esmerbase', -23.5, -77.3], ['esmerhangar', -14.0, -77.8]];
 const d = await ev((DOORS) => { const G = game, out = [];
-  for (const [room, x, z] of DOORS) {
+  for (const [room, x0, z0] of DOORS) {
     if (G.room?.id !== 'desert') P.enter('desert');
+    const sd = typeof x0 === 'string' && db.R().shutDoors.find((q) => q.id === x0), x = sd ? sd.x - 3400 : x0, z = sd ? sd.z : z0;
     db.place(x, z, 0);
     const r = { room }; P.enter(room); r.in = G.room?.id === room; r.inFree = db.free();
     P.enter('desert'); r.out = G.room?.id === 'desert'; r.outAt = db.at(); r.outFree = db.free(); r.outFloor = db.onFloor();
