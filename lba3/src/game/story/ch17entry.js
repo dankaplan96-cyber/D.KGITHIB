@@ -50,6 +50,7 @@ import { Ch17Evidence } from './ch17evidence.js';   // (CH17-EVIDENCE: thread B,
 import { Ch17Restore } from './ch17restore.js';   // (CH17-RESTORE: thread A's water list and market stall)
 import { Ch18Trial } from './ch18trial.js';   // (CH18-TRIAL: chapter 18, the hearing, after c17_done; ?ch18=old none)
 import { Ch18Fest } from './ch18fest.js';   // (CH18-FEST: chapter 18's end, the celebration and the verdict's end card; ?ch18=old none)
+import { Ch19 } from './ch19.js';   // (CH19: chapter 19, the boat that comes back, after the card; ?ch19=old none)
 
 export { CH1718 };
 const ID = 'c17_envoy';
@@ -84,6 +85,7 @@ export class Ch17Entry {
   get rs() { return (this._rs ??= new Ch17Restore(this)); }   // (CH17-RESTORE)
   get c18() { return (this._c18 ??= new Ch18Trial(this)); }   // (CH18-TRIAL)
   get fest() { return (this._fest ??= new Ch18Fest(this)); }   // (CH18-FEST)
+  get c19() { return (this._c19 ??= new Ch19(this)); }   // (CH19)
   on() { return CH1718 && this.epi.on() && !!this.f.ep_dinner; }
 
   // ---------------------------------------------------------------- the envoy
@@ -109,6 +111,7 @@ export class Ch17Entry {
   harbourSpot() { return { x: -111.6, z: 46.4, a: -2.2 }; }   // (by the ferry's board on the quay, facing the boat: travel.js CIT.ferry)
   // (epilogue.js place asks here first: the envoy, and the council's six from the landing on; undefined: not ours)
   place(id) {
+    { const r = this.c19.place(id); if (r !== undefined) return r; }   // (CH19: Zoé, Mira and Arthur through chapter 19; Vesk by the verdict)
     { const r = this.c18.place(id); if (r !== undefined) return r; }   // (CH18-TRIAL: Vesk, his guards and the audience in the hall, first)
     { const r = this.fest.place(id); if (r !== undefined) return r; }   // (CH18-FEST: the market's people, after the verdict)
     { const r = this.rs.place(id); if (r !== undefined) return r; }   // (CH17-RESTORE: Grumm and Jory in the hall, Grumm and Ondine at the stall)
@@ -170,6 +173,7 @@ export class Ch17Entry {
     this.ev.update(dt);   // (CH17-EVIDENCE: the press's safety; in the hall, the end or the heat first)
     this.c18.update(dt);   // (CH18-TRIAL: the audience with him in and out of the hall; the last word, the verdict after a load)
     this.fest.update(dt);   // (CH18-FEST: the celebration's look; the line out of the hall)
+    this.c19.update(dt);   // (CH19: the chapter after the card)
     const twinsen = !g.hero.body || g.hero.body === 'twinsen';
     this._loadT += dt;
     // 1b. an old save past the ending: the flare, the first time he is out by the harbour or by his house
@@ -219,7 +223,7 @@ export class Ch17Entry {
     g.updateObjective(); g.save(false);
   }
   // after a load: the morning's timer and the "back home" walk start again (nothing of them is saved but the flags)
-  applyFlags() { this._out = false; this._t = 0; this._loadT = 0; this._toldFerry = false; this._inHall = undefined; this._hallT = 0; this._busy = false; this.heat.applyFlags(); this.rs.applyFlags(); this.ev.applyFlags(); this.c18.applyFlags(); this.fest.applyFlags(); }
+  applyFlags() { this._out = false; this._t = 0; this._loadT = 0; this._toldFerry = false; this._inHall = undefined; this._hallT = 0; this._busy = false; this.heat.applyFlags(); this.rs.applyFlags(); this.ev.applyFlags(); this.c18.applyFlags(); this.fest.applyFlags(); this.c19.applyFlags(); }
 
   // ---------------------------------------------------------------- the council in session (CH17-COUNCIL)
   // The chapter's card ("Chapter 17": the number after the campaign's last chapter), Twinsen behind the lectern facing the
@@ -246,6 +250,7 @@ export class Ch17Entry {
   // ---------------------------------------------------------------- the envoy's talk
   talk(npc) {
     const id = npc.def.id;
+    if (this.c19.talk(npc)) return true;   // (CH19: chapter 19's people, first)
     if (this.c18.talk(npc)) return true;   // (CH18-TRIAL: the envoy's rest, then the hearing's people, first)
     if (this.fest.talk(npc)) return true;   // (CH18-FEST: the market's people after the verdict; Zoé and Arthur, then the end card)
     if (this.heat.talk(npc)) return true;   // (CH17-HEAT: the row's two neighbours, once it is warm)
@@ -283,12 +288,14 @@ export class Ch17Entry {
   }
   // CH17-COUNCIL: the council's own objective once it has opened (the free roam's headline gives way to it)
   head() {
+    { const h = this.c19.head(); if (h) return h; }   // (CH19: chapter 19's own objective, from the card on)
     if (!this.on() || !P68 || !this.f.c17_council_open) return '';
     const e = this.epi;
     if (this.c18.active()) return this.c18.head(e) + this.fest.sub(e) + (this.f.c18_done && !(this.f.c17_wl_done && this.f.c17_st_done) ? this.rs.sub(e) : '');   // (CH18-FEST: the celebration's step after the verdict)   // (CH18-TRIAL: chapter 18's own, from its morning; after the verdict the list and the stall again, if an old save left them)
     return e.goal(this.f.c17_done ? 'c17_obj_head_done' : 'c17_obj_head') + this.heat.sub(e) + this.rs.sub(e) + this.ev.sub(e) + this.c18.step(e);   // (CH18-TRIAL: the rest's step after the end)   // (CH17-HEAT: the heat's step follows its breaks; CH17-EVIDENCE: the evidence's)
   }
   markers() {
+    { const m = this.c19.markers(); if (m) return m; }   // (CH19)
     if (!this.on() || !this.f.c17_flare) return [];
     const f = this.f, g = this.game, door = g.world.houses?.[0]?.door;
     if (!f.c17_letter) {
@@ -320,9 +327,9 @@ export class Ch17Entry {
   // CH17-COUNCIL: the journal's own section for chapter 17, from the council's opening (Story.journal asks the epilogue)
   section() {
     const f = this.f;
-    if (!this.on() || !P68 || !f.c17_council_open) return [];
+    if (!this.on() || !P68 || !f.c17_council_open) return this.c19.section();   // (CH19: its own section after chapter 18's)
     const n = this.story.number('core'), lines = [{ key: 'c17_j_hall', done: true }, ...this.heat.journal(), ...this.rs.journal(), ...this.ev.journal()];   // (CH17-HEAT; CH17-EVIDENCE)
-    return [{ title: (n ? n + 1 + '. ' : '') + t('c17_title'), lines, where: whereOf('p68') }, ...this.c18.section()];   // (CH18-TRIAL: chapter 18's section after it)
+    return [{ title: (n ? n + 1 + '. ' : '') + t('c17_title'), lines, where: whereOf('p68') }, ...this.c18.section(), ...this.c19.section()];   // (CH18-TRIAL: chapter 18's section after it; CH19: then chapter 19's)
   }
 
   // ---------------------------------------------------------------- the two short films

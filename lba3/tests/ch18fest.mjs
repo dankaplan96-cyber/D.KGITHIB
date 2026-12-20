@@ -135,7 +135,7 @@ is('the card (prison): the celebration\'s sentence, Vesk in his cell by the coun
 await shot('card-prison.jpg');
 const a6 = await explore();
 const a7 = await ev(() => { const z = T.talk('zoe'), a = T.talk('arthur'); return { z, a, obj: T.obj(), j: T.journal(), hint: T.hint() }; });
-is('Keep exploring: play; Zoé and Arthur again (one line each); the step ticked; the journal\'s line done; the Hint no longer the market\'s', { a6, a7 }, (v) => v.a6.state === 'play' && v.a7.z.said.includes('c18f_zoe_again') && v.a7.a.said.includes('c18f_ar_again') && /the island celebrates/.test(v.a7.obj) && v.a7.j.keys.includes('c18f_j_done') && v.a7.hint?.id !== 'c18fest:z');
+is('Keep exploring: play; Zoé and Arthur again (one line each); the step ticked; the journal\'s line done; the Hint no longer the market\'s (CH19, on by default: the step is then chapter 19\'s first)', { a7, a6 }, (v) => v.a6.state === 'play' && v.a7.z.said.includes('c18f_zoe_again') && v.a7.a.said.includes('c18f_ar_again') && (/the island celebrates/.test(v.a7.obj) || /Arthur wants to sail his boat/.test(v.a7.obj)) && v.a7.j.keys.includes('c18f_j_done') && v.a7.hint?.id !== 'c18fest:z');
 const a8 = await ev(() => { T.into('p68_embassy'); T.run(1); P.settle(); T.out(); T.run(2); P.settle(); return { state: game.state, card: T.card(), said: T.said.filter((k) => k === 'c18f_narr').length }; });
 is('in and out of the hall again: no second card, no second narration', a8, (v) => v.state === 'play' && !v.card.shown && v.said === 1);
 const SP2 = await ev(() => { game.save(false); return localStorage.getItem('lba3_save_v1'); });

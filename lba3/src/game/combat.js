@@ -16,6 +16,7 @@ import { angleDiff, clamp } from '../engine/math.js';
 import { PAD1412 } from '../engine/input.js';
 import { SPELLS613 } from './spells613.js';
 import { TEMPLE163 } from './temple161plan.js';
+import { CH19 } from './ch1718.js';   // (CH19: the Cold Flask joins the tools)
 
 // AIM-KEEP: the score margin (3 × rad + distance share) the marked target keeps over a new one (~2.3° of aim);
 // AIM-AHEAD: how much more squarely (rad, ~10°) a switch or target must be aimed at than an enemy in the cone to take the ball
@@ -101,23 +102,25 @@ export const HEAVY_HOLD = 0.72; // s from the press, holding attack with the swo
 
 // (SPELLS-613: the wind gust joins after the lightning when its switch is on: spells613.js)
 const W613 = SPELLS613 ? ['wind'] : [];
-const L163 = TEMPLE163 ? ['rlens'] : [];   // (TEMPLE-163: Ilka's Resonance Lens, last of the tools; ?temple163=old: none)
-export const WEAPONS = ['ball', 'sword', 'pulse', 'fists', 'blowgun', 'laser', 'glove', 'lightning', ...W613, 'pocketset', 'lance', 'fork', 'line', 'heatflask', ...L163];
+const L163 = TEMPLE163 ? ['rlens'] : [];
+const C19 = CH19 ? ['coldflask'] : [];   // (CH19: the Cold Flask, tools.js; ?ch19=old: none)   // (TEMPLE-163: Ilka's Resonance Lens, last of the tools; ?temple163=old: none)
+export const WEAPONS = ['ball', 'sword', 'pulse', 'fists', 'blowgun', 'laser', 'glove', 'lightning', ...W613, 'pocketset', 'lance', 'fork', 'line', 'heatflask', ...L163, ...C19];
 export const WEAPON_INFO = {
   fists: { icon: '✊' }, ball: { icon: '✦' }, sword: { icon: '⚔' }, pulse: { icon: '⌁' },
   blowgun: { icon: '➶' }, laser: { icon: '✺' }, glove: { icon: '✋' }, lightning: { icon: '☇' }, wind: { icon: '≋' },
   pocketset: { icon: '♫' }, lance: { icon: '≈' },   // (EQUIP-2a: tools.js)
   fork: { icon: 'Ψ' }, line: { icon: '⊸' }, heatflask: { icon: '♨' },   // (EQUIP-2b: tools.js)
-  rlens: { icon: '◎' },   // (TEMPLE-163: the Resonance Lens, tools.js)
+  rlens: { icon: '◎' },
+  coldflask: { icon: '❄' },   // (CH19: the Cold Flask, tools.js)   // (TEMPLE-163: the Resonance Lens, tools.js)
 };
 // WEAPON-SWITCH (the user, 17.11: "switching from the ball is not comfortable"): the swap key's cycle (R, LB on a pad, ⇄ on
 // touch) goes through what he owns in this fixed order — the ball first, then the hands and the blades, the shooters,
 // Baldino's pulse tool, the tools last — and wraps round to the ball; held, the key goes straight back to the ball
-export const CYCLE = ['ball', 'fists', 'sword', 'glove', 'blowgun', 'laser', 'lightning', ...W613, 'pulse', 'pocketset', 'lance', 'fork', 'line', 'heatflask', ...L163];
+export const CYCLE = ['ball', 'fists', 'sword', 'glove', 'blowgun', 'laser', 'lightning', ...W613, 'pulse', 'pocketset', 'lance', 'fork', 'line', 'heatflask', ...L163, ...C19];
 export const SWAP_HOLD = 0.4;   // s the swap key is held for "back to the ball" (a shorter press is a tap: the next weapon)
 const MELEE = new Set(['fists', 'sword', 'glove']);
 const SHOOT = new Set(['blowgun', 'laser', 'lightning', ...W613]);   // fired by weapons.js
-const TOOLS = new Set(['pocketset', 'lance', 'fork', 'line', 'heatflask', ...L163]);   // worked by tools.js (EQUIP-2a, 2b)
+const TOOLS = new Set(['pocketset', 'lance', 'fork', 'line', 'heatflask', ...L163, ...C19]);   // worked by tools.js (EQUIP-2a, 2b)
 
 // ------------------------------------------------------------------ input buffer
 export class InputBuffer {
