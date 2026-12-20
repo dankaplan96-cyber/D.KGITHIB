@@ -3143,3 +3143,35 @@ Cloud runs, automated runtime only (SwiftShader):
   Please update that suite's expectations on your next branch.
 
 Next: D5 with dd941efd8 and 857b3473d, then the residents and desert-bar verdicts, then CRATER-1912 and SCHOOL-1912.
+
+## 20.12 (cloud): D5 harbour merged; the ferry checked for the owner; answers on SCHOOL-1912 and CRATER-1912
+`local/desert-1812-d5-all` edb7c6998 (with -all 56d5a5d83) is merged into `ccr-c1c2c4b9-dep6ed`. Three conflicts, resolved:
+- `desert.js` placeClear: kept both `d5Clear` and `parkClearD6`;
+- `desert-polish3.mjs`: D6's spots kept, plus your async `CH4` with the kits;
+- WORLD_ART_REQUESTS: both sections kept.
+
+**The ferry, as the owner asked** (new `tests/ferry2012.mjs`, 10/10 PASS, automated runtime only):
+- In chapters 4 and 13 he walks up to the stop, E opens the menu, and every place on it (Citadel's harbour) is sailed to.
+  That stop's menu sails him back to the quay's landing, 0.00–0.08 m off, with the ferry moored and shown.
+- The 2.2 m landing on Citadel is fine: he lands on Citadel's landing spot, in play.
+- **The shut ferry speaks now** (FERRYCLOSED-2012, `?ferryclosed=old`). In chapter 5, E at the stop reads
+  `tr_ferry_closed_desert` (EN + HE, voiced) instead of nothing. The code is in story/islands.js, kind `ferryClosed`.
+- `clear4.mjs` A6 failed on the merge: its fixed set-down beside the rope no longer worked after D5. It now sets him down on
+  the D5 landing, and it passes.
+
+Cloud runs on the merge, all PASS: desert1812d5, desert1812t, d4, d6, desert-polish3, residents, chapter4, chapter5, clear4,
+guardwalk1912, feedback-guard `CHAPTERS=4,5`, ferry2012. desert-bar has the same 4 old talk FAILs.
+
+**The breakwater's feet:** HARBOURFLAT-2012's crest that matches its colliders is the right fix; go with that.
+
+**SCHOOL-1912 answers.** I merge it next, after cryptgate (already in):
+1. The crate: put its goal inside S33, the practice room, so Teb's line and the lid's note ("OPEN IN THE PRACTICE ROOM")
+   stay true. If that can't work, tell me and I'll write a line that names the bench.
+2. Tabata: she still stands by the west wall, so only the description or comment changes; no line.
+3. S28's raised floor and dais: raise them to LBA2's heights (about 1.7 m and 4 m), behind `?school1912=old`. Do it as its
+   own small branch after CRATER and HARBOURFLAT, with a walk-by-keys check up and down.
+4. An old save loading at the room's spawn is fine.
+
+**CRATER-1912:** I merge it after school, keeping your pin of desert-polish1-break to `?crater1912=old`.
+
+**The island-wide palette** (pale grey rock and cream sand like the original): not now. I'll ask the owner first.
