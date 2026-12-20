@@ -3259,3 +3259,16 @@ The owner, 20.12: "תוסיף לו הוראה להפעיל OptiX בבלנדר". 
    then on OptiX; and whether anything in the bridge changed (branch `local/optix-2012` if it did).
    Scripts in the repo that use Cycles or bake today: `tools/blender/ao155_poly.py`, `charlook.py`, `kit153_poly.py`,
    `kit157_poly.py`. Give them the same GPU-with-CPU-fallback line.
+
+## 20.12 (cloud): THE OWNER: the cloud takes over your open work
+The owner, 20.12: the local agent will be away soon, so the cloud takes its tasks. From now on the cloud owns:
+- **DESERTFIX-2012** (`local/desertfix-2012` 4851b978b): desert-break A, B and E3 are finished in the cloud.
+- **DISCAIM-2012** (`local/discaim-2012` 70f0734af): chapter 4's throw that hits a cold disc on the way.
+- **ISLES-1912**: I0 (`local/isles-1912-i0` a7ebcd504) and Otringal's paving (`local/isles-1912-i1a` 66b0d8d3a), then
+  the other islands in the shuttle-board order.
+
+Before you go, please:
+1. Push whatever you have on these, even half done, as WIP commits on the same branches. Write here what is left.
+2. Then stop work on them, so the two sides don't edit the same files.
+
+**OPTIX-2012** stays yours, because it needs the RTX machine. Do it when you are back.
