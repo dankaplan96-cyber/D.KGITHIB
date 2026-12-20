@@ -122,7 +122,7 @@ const GOAT = { z0: -21.5, out: 1.1, ledges: [[-13.6, 13.0, 0.76], [-15.1, 14.0, 
 // stands from it, so the spots move with their places; the same world points as before, to the centimetre)
 const OTR = (k, dx, dz) => anchorAt('otringal', OTR_A[k], dx, dz), MOSQ = (k, dx, dz) => anchorAt('mosquibee', MOSQ_A[k], dx, dz);
 const FAR_PAY = 15;
-const FARS = [
+export const FARS = [   // (exported for tests/isles1912i0.mjs)
   { id: 'yard', room: 'isle_otringal', near: OTR('causeway'), nPost: OTR('causeway', 0.7, 1.8), rock: { ...OTR('causeway', 9.9, -0.7), y: 4.0 }, seed: 31, far: OTR('yardGate'), fPost: OTR('yardGate', -0.2, -1.8), thing: OTR('yardGate', 0.2, 4.4), thingRy: 0.3, kind: 'crate', flag: 'dx_far_crate', read: ['dx_far_crate1', 'dx_far_crate2'], after: 'dx_far_crate_after', zone: 3.0 },
   { id: 'quay', room: 'isle_otringal', near: OTR('bridgeFoot'), nPost: OTR('bridgeFoot', -0.6, -1.5), rock: { ...OTR('bridgeFoot', -11.5, 1.0), y: 3.8 }, seed: 43, far: { ...OTR('swIslet'), top: 4 }, fPost: { ...OTR('swIslet', -0.7, 0.7), top: 4 }, fTall: 1.2, thing: { ...OTR('swIslet', -0.8, -5.0), top: 4 }, thingRy: Math.PI / 2, kind: 'locker', flag: 'dx_far_locker', read: ['dx_far_locker1', 'dx_far_locker2'], after: 'dx_far_locker_after', zone: 3.0 },
   { id: 'honey', room: 'isle_mosquibee', walk: true, near: MOSQ('bridgeHead'), far: MOSQ('honeyIslet'), thing: MOSQ('honeyIslet', 1.9, -0.4), kind: 'honey', zone: 3.0 },

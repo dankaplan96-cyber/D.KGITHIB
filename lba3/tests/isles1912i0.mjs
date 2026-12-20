@@ -18,6 +18,8 @@ import { launch, open, menu, done, checker } from './lib/boot.mjs';
 const { check } = checker({ info: 'always' });
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const save = (name) => JSON.parse(fs.readFileSync(path.join(HERE, 'fixtures', 'campaign', name), 'utf8')).origins.flatMap((o) => o.localStorage).find((kv) => kv.name === 'lba3_save_v1').value;
+// the islands whose own ISLES-1912 branch is in (their state as it is differs from the parent's by design)
+const CHANGED = (process.env.I0CHANGED ?? 'otringal').split(',').filter(Boolean);
 const ISLES = ['otringal', 'knartas', 'mosquibee', 'celebration', 'undergas', 'platform', 'liftdock'];
 
 async function dumpOne(q) {
@@ -35,8 +37,11 @@ async function dumpOne(q) {
     const geoStat = (geo, e) => {
       const p = geo?.attributes?.position; if (!p) return null;
       let h = 2166136261; const mn = [Infinity, Infinity, Infinity], mx = [-Infinity, -Infinity, -Infinity], c = [0, 0, 0], n = p.count;
-      for (let i = 0; i < n; i++) { const w = mul(e, p.getX(i), p.getY(i), p.getZ(i)); for (let k = 0; k < 3; k++) { if (w[k] < mn[k]) mn[k] = w[k]; if (w[k] > mx[k]) mx[k] = w[k]; c[k] += w[k]; h = fnv(h, w[k]); } }
-      return { n, h: h >>> 0, mn: mn.map(r6), mx: mx.map(r6), c: c.map((s) => r6(n ? s / n : 0)) };
+      // (hs: the same vertices in any order — a merged batch's order follows its materials' creation order, which an
+      //  island built before it can shift — the sum of each vertex's own hash)
+      let hs = 0;
+      for (let i = 0; i < n; i++) { const w = mul(e, p.getX(i), p.getY(i), p.getZ(i)); let hv = 2166136261; for (let k = 0; k < 3; k++) { if (w[k] < mn[k]) mn[k] = w[k]; if (w[k] > mx[k]) mx[k] = w[k]; c[k] += w[k]; h = fnv(h, w[k]); hv = fnv(hv, w[k]); } hs = (hs + (hv >>> 0)) % 4294967296; }
+      return { n, h: h >>> 0, hs, mn: mn.map(r6), mx: mx.map(r6), c: c.map((s) => r6(n ? s / n : 0)) };
     };
     const flat = (v, pre, into, depth = 0, seen = flat.seen) => {
       if (v == null || /\.ms([A-Z]\w*)?$/.test(pre)) return;
@@ -74,7 +79,7 @@ async function dumpOne(q) {
       });
       for (const [i, c] of G.physics.colliders.entries()) {
         if (!near(c.x, c.z)) continue;
-        const rec = { i };
+        const rec = {};   // (not its index in the list: an island built before it with more colliders shifts that)
         for (const [k, val] of Object.entries(c)) if (typeof val === 'number') rec[k] = r6(val); else if (typeof val === 'boolean' || typeof val === 'string') rec[k] = val;
         D.colliders.push(rec);
       }
@@ -84,6 +89,9 @@ async function dumpOne(q) {
       flat.seen = new Set([R]);
       flat((G.story.doors?.() || []).filter((d) => near(d.x, d.z)), 'doors', D.story);
       flat((G.story.exits?.() || []).filter?.((d) => d && near(d.x, d.z)) || [], 'exits', D.story);
+      // (the story's spots on the island: the far sides (story/depth.js FARS) and the residents' things (islandlife.js))
+      { const DP = await import('/src/game/story/depth.js'); flat((DP.FARS || []).filter((f) => f.room === 'isle_' + name), 'fars', D.story); }
+      try { flat((G.story.islife?.things?.(R) || []).map((t) => ({ kind: t.kind, x: t.x, z: t.z, y: t.y })), 'things', D.story); } catch {}
       for (const p of Object.values(G.travel?.points || {})) if (p.region === 'isle_' + name) { const into = {}; flat.seen = new Set([R]); flat(p, p.id, into); D.travel.push(into); }
       const mk = [...(G.story.markers?.() || []), ...(G.mapMarkers?.() || [])].filter((m) => near(m.x, m.z));
       for (const m of mk) { const into = {}; flat.seen = new Set([R]); flat(m, 'm', into); D.markers.push(into); }
@@ -113,7 +121,7 @@ if (!process.env.I0RECORD_PARENT) {
 const VARIANTS = { now: '', old1912: '&isles1912=old' };
 const dump = {};
 const PART = process.env.I0OUT || path.join(HERE, 'out', 'isles1912i0.json');
-for (const [k, q] of Object.entries(VARIANTS)) { dump[k] = await dumpOne(q); if (!process.env.I0REF) { fs.mkdirSync(path.dirname(PART), { recursive: true }); fs.writeFileSync(PART, JSON.stringify(dump)); } }
+for (const [k, q] of Object.entries(VARIANTS)) { dump[k] = await dumpOne(q); if (!process.env.I0REF || process.env.I0OUT) { fs.mkdirSync(path.dirname(PART), { recursive: true }); fs.writeFileSync(PART, JSON.stringify(dump)); } }
 
 // ---------------------------------------------------------------- compare
 const REF = process.env.I0REF;
@@ -121,9 +129,12 @@ if (!REF) {
   const OUT = PART;
   for (const k of Object.keys(dump)) for (const n of ISLES) { const D = dump[k][n]; check(`record ${k} ${n}: ${D?.meshes.length} meshes, ${D?.colliders.length} colliders, ${Object.keys(D?.room || {}).length} room numbers -> ${OUT}`, !!D && D.meshes.length > 20, null); }
 } else {
-  const ref = JSON.parse(fs.readFileSync(REF, 'utf8'));
+  const ref = JSON.parse(fs.readFileSync(REF, 'utf8')); var FLAG = [], HASHCHECK = [];
   for (const k of Object.keys(VARIANTS)) for (const n of ISLES) {
     const A = (ref[k] || ref.now)[n], B = dump[k][n];
+    A.colliders = A.colliders.map(({ i, ...c }) => c);   // (a reference taken with the colliders' list index: not compared)
+    // (an island its own branch has changed (CHANGED, as it is): compared in its own test, here only listed)
+    if (k === 'now' && CHANGED.includes(n)) { check(`${k} ${n}: changed by its own ISLES-1912 branch (tests/isles1912i1a.mjs for Otringal): ${B.meshes.length} meshes (${A.meshes.length} before), ${B.colliders.length} colliders (${A.colliders.length}); not compared here`, !!B, null); continue; }
     let max = 0, maxAt = '', animMax = 0;
     const diffs = [], gone = [], added = [];
     const num = (a, b, at, tol = 1e-3) => {
@@ -151,16 +162,51 @@ if (!REF) {
         animMax = Math.max(animMax, m); if (m > 0.02) diffs.push(`animated ${a.key}: off ${m}`); else anim.push(a.key);
         continue;
       }
-      if (hashOff) hashes++;
+      // (the same vertices in another order (hs equal): listed, not failed; a reference without hs: the order and the
+      //  stats as above decide)
+      if (hashOff && ga.hs != null && gb.hs != null && ga.hs === gb.hs) { (A.reordered ||= []).push(a.key); continue; }
+      if (hashOff) { hashes++; (A.hashKeys ||= []).push(a.key); FLAG.push({ k, n, key: a.key }); }
     }
     for (const part of ['colliders', 'ground']) num(A[part], B[part], part);
     for (const part of ['room', 'story']) num(A[part], B[part], part);
     num(A.travel, B.travel, 'travel'); num(A.markers, B.markers, 'markers');
     const counts = `${B.meshes.length} meshes, ${B.colliders.length} colliders, ${B.ground.length} ground points, ${Object.keys(B.room).length} room numbers, ${Object.keys(B.story).length} door numbers, ${B.travel.length} travel points, ${B.markers.length} markers`;
     check(`${k} ${n}: every mesh, collider, ground point, room number (pad, board, givers, items, shut doors, pois, people), door, travel point and marker within 1 mm (max delta ${max.toExponential(2)} m${maxAt ? ' at ' + maxAt : ''}; animated within 2 cm: ${anim.length}, max ${animMax}; ${counts})`, diffs.length === 0, diffs.slice(0, 30));
-    check(`${k} ${n}: every mesh's world vertices the same at 0.1 mm (hash)`, hashes === 0, { hashes });
+    HASHCHECK.push({ k, n, hashes, A });
     check(`${k} ${n}: nothing of the parent's dump gone`, gone.length === 0, gone.slice(0, 30));
     if (added.length) check(`${k} ${n}: keys only in the new dump (listed, not failed)`, true, added.slice(0, 40));
+  }
+  // (a mesh whose hash is off: its vertices one by one, as it is against ?isles1912=old (whose dump is the parent's,
+  //  above). kit.js caches a piece's geometry under its size rounded to the mm (bbox), so the island built first
+  //  makes the one the others share; where Otringal no longer makes one an island after it used, that island makes
+  //  its own, a fraction of a mm off — the order the player first visits the islands decides it in play the same way.
+  //  Within 1 mm: listed, not failed)
+  const near = {};
+  if (FLAG.length) {
+    const want = [...new Set(FLAG.map((f) => f.n))].map((n) => [n, FLAG.filter((f) => f.n === n).map((f) => +f.key.split(' ')[0])]);
+    const arrays = {};
+    for (const [v, q] of [['a', ''], ['b', '&isles1912=old']]) {
+      const { browser, page } = await launch();
+      const sv = save('base-07-dig.save.json');
+      await open(page, '?nocine' + q); await page.evaluate((x) => localStorage.setItem('lba3_save_v1', x), sv); await open(page, '?nocine' + q); await menu(page, 'continue');
+      arrays[v] = await page.evaluate(({ ISLES, want }) => {
+        P.settle(); for (const n of ISLES) game.regions?.ensure?.('isle_' + n, 'test');
+        const out = {};
+        for (const [n, idx] of want) { const R = game.rooms['isle_' + n]; R.group.updateMatrixWorld(true); let i = 0; R.group.traverse((m) => { const j = i++; if (idx.includes(j) && m.geometry?.attributes?.position) { const e = m.matrixWorld.elements, p = m.geometry.attributes.position, a = new Array(p.count * 3); for (let t = 0; t < p.count; t++) { const x = p.getX(t), y = p.getY(t), z = p.getZ(t); a[t * 3] = e[0] * x + e[4] * y + e[8] * z + e[12]; a[t * 3 + 1] = e[1] * x + e[5] * y + e[9] * z + e[13]; a[t * 3 + 2] = e[2] * x + e[6] * y + e[10] * z + e[14]; } out[n + ' ' + j] = a; } }); }
+        return out;
+      }, { ISLES, want });
+      await browser.close();
+    }
+    for (const f of FLAG) {
+      const a = arrays.a[f.n + ' ' + f.key.split(' ')[0]], b = arrays.b[f.n + ' ' + f.key.split(' ')[0]];
+      let mx = Infinity, moved = 0;
+      if (a && b && a.length === b.length) { mx = 0; for (let t = 0; t < a.length; t += 3) { const d = Math.hypot(a[t] - b[t], a[t + 1] - b[t + 1], a[t + 2] - b[t + 2]); if (d > 1e-6) moved++; if (d > mx) mx = d; } }
+      (near[f.k + ' ' + f.n] ||= []).push({ key: f.key, verts: a ? a.length / 3 : null, moved, max: +mx.toExponential(2) });
+    }
+  }
+  for (const { k, n, hashes, A } of HASHCHECK) {
+    const L = near[k + ' ' + n] || [], far = L.filter((q) => !(q.max <= 1e-3));
+    check(`${k} ${n}: every mesh's world vertices the same at 0.1 mm (hash), or vertex by vertex within 1 mm of ?isles1912=old's (a piece of the shared cache another island no longer makes first: ${L.length})`, hashes === L.length && far.length === 0, { hashes, near: L, reordered: A.reordered || [] });
   }
 }
 done();

@@ -13,6 +13,37 @@ export const ANCHORS = {
   square: { x: -5, z: 6.6 }, grandHall: { x: 5.6, z: -23.9 }, hallSteps: { x: 5.6, z: -16.2 }, market: { x: -14, z: 8 },
   causeway: { x: 17.6, z: 44.7 }, yardGate: { x: 37.6, z: 44.2 }, bridgeFoot: { x: -21.0, z: 51.0 }, swIslet: { x: -44.6, z: 55.6 },
 };
+// (ISLES-1912: this island's own switch, ?isles1912=old or ?isles1912otringal=old: the island as before its branch)
+export const NEW1912 = isle1912('otringal');
+
+// ISLES-1912 (docs/lba-maturity/ISLES-1912.md): the doors on the original's spots. DOORS1912: a house of ours (its middle,
+// the original's footprint) whose door goes to the original's side and spot: [house x, z, side x, z, the original's door
+// x, z]; the door sits that far along the wall from its middle (as far as the wall allows). EXTRA1912: the original's
+// doors with no door of ours (a second door of a building, or one on a building that had none): [x, z, floor y, the
+// original's scene], set SHUT on the wall of ours there (zislands.js). Measured from the original (island-local m).
+export const DOORS1912 = [
+  [-42.16, -0.43, -1, 0, -45.03, -0.37],   // the bar: its door west, under the annex's walk (was north)
+  [16.7, -71.48, 0, 1, 17.36, -68.06],     // the high square's south-east house: north (was east)
+  [3.77, 25.54, 1, 0, 8.13, 25.68],        // the north street's long house: east (was south)
+  [-20.93, -10.21, 0, 1, -19.24, -7.28],   // the house beside the hotel: north beside the hotel's (was west)
+  [-15.43, -10.21, 0, 1, -17.04, -7.28],   // the hotel: north as before, at the original's spot
+  [11.88, 43.21, -1, 0, 8.99, 43.15],      // the lower town's east house: west (was south)
+  [-2.43, 56.29, 0, -1, 3.42, 53.87],      // the lower town's long house: south as before, at its east end
+  [39.75, 43.23, 1, 0, 41.25, 41.09],      // the walled yard's gatehouse: east as before, at the original's spot
+  [45.02, -52.27, -1, 0, 39.81, -52.22],   // the high town's west house: west (was north)
+  [-1.2, -52.6, -1, 0, -6.55, -50.99],     // the high square's west house: west (was north)
+];
+export const EXTRA1912 = [
+  [1.52, -29.24, 18.89, 150], [-0.43, 25.68, 12.71, 139], [5.35, 55.22, 6.52, 83], [-1.28, 59.07, 6.52, 84],
+  [41.23, 44.97, 1.93, 86], [5.43, -48.5, 18.39, 81], [7.28, -50.94, 18.39, 81], [45.83, 61.0, 3.37, 85], [58.21, 53.51, 6.02, 41],
+];
+const face1912 = (o) => {
+  if (!NEW1912) return null;
+  const d = DOORS1912.find((q) => Math.abs(q[0] - o.x) < 0.1 && Math.abs(q[1] - o.z) < 0.1); if (!d) return null;
+  const f = [d[2], d[3]], span = (f[0] ? o.sz : o.sx) / 2 - 0.95, w = f[0] ? d[5] - o.z : d[4] - o.x;
+  return { face: f, w: Math.max(-span, Math.min(span, w)) };
+};
+
 const A = ANCHORS;
 
 // OTR-VARIETY (the cloud's night order 3, "Cacophony"; docs/future/CLUTTER_AUDIT.md): Otringal's original house
@@ -177,6 +208,7 @@ export const STYLE = {   // the Esmers' capital: a paved plaza with a fountain, 
   paveFlat: { R: 5, span: 7, max: 3.5 },   // (OTRINGAL-37: the high town's paving without the ground's grey peaks: paveFlat)
   // (ISLES-1912 I1a: the original's low walls (body 19: 96 lengths of 0.77 m, 0.48 m high, he steps over them) round the
   //  high square and in the south terrace's garden, walls on its lines; before, the 'plant' kind, not built as walls)
+  face1912, get extraDoors1912() { return NEW1912 ? EXTRA1912 : null; }, get bank1912() { return NEW1912; }, get pad1912() { return NEW1912 ? { x: 2.81, z: 17.81, sx: 3.59, sz: 8.35 } : null; },   // (ISLES-1912: the doors on the original's spots)
   layout: otrLayout, house: otrHouse, shape: (o) => (o.body === 146 && o.kind === 'building' ? 'yardWall' : NEW1912 && o.body === 19 ? 'lowWall' : W167 && (o.body === 21 || o.body === 22) ? 'obench' : W167 && (o.body === 37 || o.body === 42) && o.y > 25 ? 'pdrum' : otrShape(o)), cellBatch: 48,
   w167: { layout: otrLayout167 },   // (WORLD-167z: the plaza's benches, 'obench'; the high town's drums, 'pdrum')
   landmark(api) {
@@ -206,5 +238,3 @@ export const STYLE = {   // the Esmers' capital: a paved plaza with a fountain, 
   },
 };
 
-// (ISLES-1912: this island's own switch, ?isles1912=old or ?isles1912otringal=old: the island as before its branch)
-export const NEW1912 = isle1912('otringal');

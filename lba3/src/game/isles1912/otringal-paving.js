@@ -193,7 +193,20 @@ export const PAVE1912 = {
 // the tones (sRGB, as lit by Otringal's grey day), drawn over the poured-stone tile's mean so a cell shows its tone
 export const PAVE_TONE = { f: '#d8d2de', a: '#e8dec8', k: '#a6a2ae', r: '#bcb6c4', y: '#c4c4ca', p: '#e6e2dc', o: '#c8b6a6' };
 const TILE_MEAN = '#a9a39a';   // (textures.js T.concrete's base)
-export const PAVE_LIFT = 0.015, PAD_CLEAR = 5.5, STEEP = 0.6;
+// LEVEL (the owner, 20.12: paved ground is always level; on a slope a straight ramp or steps, never wavy paving):
+// a cell is paved where the ground under it is level (its corners within LEVEL m), or a straight ramp: one plane, no
+// steeper than RAMP, the same slope as the cells before and after it along its fall (within RAMP_SAME). Elsewhere (a
+// fold, a bank between two terraces) the ground stays as it was.
+export const PAVE_LIFT = 0.015, PAD_CLEAR = 5.5, LEVEL = 0.02, RAMP = 0.3, RAMP_SAME = 0.02;
+// the cell's kind from the ground: 'level', 'ramp', or null (not paved); g: its slope (x, z)
+export function cellKind(heightAt, x0, z0, s) {
+  const h = (x, z) => heightAt(x, z), c = [h(x0, z0), h(x0 + s, z0), h(x0 + s, z0 + s), h(x0, z0 + s)], m = h(x0 + s / 2, z0 + s / 2);
+  if (Math.max(...c) - Math.min(...c) <= LEVEL && Math.abs(m - c[0]) <= LEVEL) return { kind: 'level' };
+  const gOf = (px, pz) => { const a = [h(px, pz), h(px + s, pz), h(px + s, pz + s), h(px, pz + s)], mm = h(px + s / 2, pz + s / 2); if (Math.abs(a[0] + a[2] - a[1] - a[3]) > 0.01 || Math.abs((a[0] + a[2]) / 2 - mm) > 0.01) return null; return [(a[1] + a[2] - a[0] - a[3]) / (2 * s), (a[2] + a[3] - a[0] - a[1]) / (2 * s)]; };
+  const g = gOf(x0, z0); if (!g || Math.hypot(g[0], g[1]) > RAMP) return null;
+  const ax = Math.abs(g[0]) >= Math.abs(g[1]), same = (q) => q && Math.abs(q[0] - g[0]) <= RAMP_SAME && Math.abs(q[1] - g[1]) <= RAMP_SAME;
+  return same(gOf(x0 + (ax ? s : 0), z0 + (ax ? 0 : s))) && same(gOf(x0 - (ax ? s : 0), z0 - (ax ? 0 : s))) ? { kind: 'ramp', g } : null;
+}
 // the plan as rows of letters (j: z from z0, i: x from x0)
 export const paveRows = () => PAVE1912.rows.map((r) => { let o = ''; for (const m of r.matchAll(/([a-z.])(\d*)/g)) o += m[1].repeat(m[2] ? +m[2] : 1); return o; });
 // the letter at island-local x, z ('.' off the plan)
@@ -207,14 +220,14 @@ export function paving1912({ group, heightAt, land, pad }) {
   for (const [k, v] of Object.entries(PAVE_TONE)) { const c = new THREE.Color(v); tone[k] = [c.r / mean.r, c.g / mean.g, c.b / mean.b]; }
   const pos = [], col = [], uv = [], idx = [], U = 4 * s;   // (a slab of the tile: four cells, its joints on the cells' lines)
   const vtx = (x, z, c) => { pos.push(x, H(x, z), z); col.push(...c); uv.push((x - P.x0) / U, (z - P.z0) / U); return pos.length / 3 - 1; };
-  let cells = 0, split = 0;
+  let cells = 0, split = 0, ramps = 0, skipped = 0;
   for (let j = 0; j < rows.length; j++) for (let i = 0; i < rows[j].length; i++) {
     const L = rows[j][i]; if (L === '.') continue;
     const x0 = P.x0 + i * s, z0 = P.z0 + j * s, x1 = x0 + s, z1 = z0 + s, xm = x0 + s / 2, zm = z0 + s / 2;
     if (Math.hypot(xm - pad.x, zm - pad.z) < PAD_CLEAR) continue;
     if (![[x0, z0], [x1, z0], [x1, z1], [x0, z1], [xm, zm]].every(([x, z]) => land(x, z))) continue;
     const hs = [heightAt(x0, z0), heightAt(x1, z0), heightAt(x1, z1), heightAt(x0, z1)];
-    if (Math.max(...hs) - Math.min(...hs) > STEEP) continue;
+    const K = cellKind(heightAt, x0, z0, s); if (!K) { skipped++; continue; } if (K.kind === 'ramp') ramps++;
     const c = tone[L], a = vtx(x0, z0, c), b = vtx(x1, z0, c), d = vtx(x1, z1, c), e = vtx(x0, z1, c);
     if (Math.abs((hs[0] + hs[2]) / 2 - heightAt(xm, zm)) > 0.004 || Math.abs((hs[1] + hs[3]) / 2 - heightAt(xm, zm)) > 0.004) { const m = vtx(xm, zm, c); idx.push(a, m, b, b, m, d, d, m, e, e, m, a); split++; }
     else idx.push(a, e, d, a, d, b);
@@ -229,5 +242,5 @@ export function paving1912({ group, heightAt, land, pad }) {
   m.polygonOffset = true; m.polygonOffsetFactor = -1; m.polygonOffsetUnits = -2;
   const mesh = new THREE.Mesh(g, m); mesh.name = 'otringal paving'; mesh.receiveShadow = true;
   group.add(mesh);
-  return { mesh, cells, split, m2: Math.round(cells * s * s) };
+  return { mesh, cells, split, ramps, skipped, m2: Math.round(cells * s * s) };
 }

@@ -8,6 +8,7 @@ Object.assign(STR.en, {
   // ---- the doors kept shut, each with its reason (and a sign on the door)
   ihx_pump: "The plaza fountain's pump house. Through the grille: valves, a gauge, a lot of dripping. Nothing for a visitor.",
   ihx_cell: "A curing cell, sealed with wax until the honey sets. The Mosquibees open it at the end of the season, not before.",
+  ihx_otrshut: "Bolted, the shutters down. Through the slats: dust sheets over the chairs. Whoever lives here has been gone a while.",
   // ---- the doors across the clouds (no way over on foot: a look from the near shore)
   ih_far_yard: "The barges' yard, across the clouds. The cargo store is over there, but only the barges cross. No way over on foot.",
   ih_far_quay: "The west quay, across the clouds. A dock worker's house stands there. The crews come by barge; I can't walk it.",

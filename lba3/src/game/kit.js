@@ -45,8 +45,10 @@ export const wrap9 = (S, fn) => { for (const a of [-S, 0, S]) for (const b of [-
 export const GC = new Map();
 export const cached = (key, fn) => { if (!GC.has(key)) GC.set(key, fn()); return GC.get(key); };
 export function scaleUV(geo, s) { const uv = geo.attributes.uv; if (!uv) return geo; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) / s, uv.getY(i) / s); uv.needsUpdate = true; return geo; }
-export function bbox(w, h, d, r = 0.03, tile = 1) {
-  return cached(`bb${w.toFixed(3)},${h.toFixed(3)},${d.toFixed(3)},${r},${tile}`, () => {
+// (tag: a cache of its own — ISLES-1912: the new pieces' sizes, a fraction of a mm off an older piece's, must not be
+//  the geometry that older piece's size, rounded to the mm, finds in the cache, nor take it)
+export function bbox(w, h, d, r = 0.03, tile = 1, tag = '') {
+  return cached(`bb${tag}${w.toFixed(3)},${h.toFixed(3)},${d.toFixed(3)},${r},${tile}`, () => {
     r = Math.min(r, w / 2.2, h / 2.2, d / 2.2);
     const sw = w - 2 * r, sh = h - 2 * r, rc = Math.min(r * 0.6, sw / 2.2, sh / 2.2);
     const s = new THREE.Shape();
