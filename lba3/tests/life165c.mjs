@@ -103,11 +103,15 @@ r = await ev(() => [LC.talk('l165_teb'), LC.talk('l165_teb'), LC.talk('l165_taba
 check('Teb: the fighting machine, then where the crate goes; Tabata: the sand', r[0].said.includes('l165c_teb_0') && r[1].said.includes('l165c_teb_crate') && r[2].said.includes('l165c_tabata_0'), r);
 const legs = [];
 for (let k = 0; k < 3; k++) legs.push(await ev(() => LC.shove()));
-check('link 1: three shoves from behind take the crate round the basin to beside the practice room\'s door', legs.every((s) => s.prompt === 'p_shove') && legs[2].legs === 3 && legs[2].sm1 && Math.hypot(legs[2].at[0] + 7.9, legs[2].at[1] - 3.9) < 0.05, legs);
-r = await ev(() => { const R = G.room, c = R.center, w = { x: c.x - 7.9, z: c.z + 3.9 }, ex = R.exits.find((e) => e.room === 'schoolpractice'), en = R.entries.schoolpractice;
-  return { exit: +Math.hypot(ex.x - w.x, ex.z - w.z).toFixed(2), entry: +Math.hypot(en.x - c.x - (w.x - c.x), en.z - c.z - (w.z - c.z)).toFixed(2), note: LC.use(-7.9, 3.9) }; });
+// (SCHOOL-1912: LBA2's chain, no door from the entrance hall to the practice room; the crate's way ends 1.2 m nearer the
+//  middle, at the waiting bench under the notice board; ?school1912=old: beside the practice room's door, at (-7.9, 3.9))
+const CZ = await ev(() => (G.rooms.schoolfoyer.exits.some((e) => e.room === 'schoolpractice') ? 3.9 : 2.7));
+check('link 1: three shoves from behind take the crate round the basin to its end (beside the practice room\'s door; SCHOOL-1912: under the notice board)', legs.every((s) => s.prompt === 'p_shove') && legs[2].legs === 3 && legs[2].sm1 && Math.hypot(legs[2].at[0] + 7.9, legs[2].at[1] - CZ) < 0.05, legs);
+r = await ev((CZ) => { const R = G.room, c = R.center, w = { x: c.x - 7.9, z: c.z + CZ };
+  const ways = [...R.exits, ...Object.values(R.entries || {}), R.spawn].map((e) => Math.hypot(e.x - w.x, e.z - w.z)), d = +Math.min(...ways).toFixed(2);
+  return { exit: d, entry: d, note: LC.use(-7.9, CZ) }; }, CZ);
 check('the crate stands clear of the door (its exit and its way in over 1.5 m off) and reads its note', r.exit > 1.5 && r.entry > 1.5 && r.note.said.includes('l165c_crate_note'), r);
-r = await ev(() => { const e = G.room.exits.find((x) => x.room === 'schoolpractice'); const t = P.through(e.x, e.z); return { r: t.r, room: G.room?.id, E: LC.E(), teb2: LC.person('l165_teb2') }; });
+r = await ev(() => { const e = G.room.exits.find((x) => x.room === 'schoolpractice'); const t = e ? P.through(e.x, e.z) : P.enter('schoolpractice'); return { r: t.r, room: G.room?.id, E: LC.E(), teb2: LC.person('l165_teb2') }; });
 check('through the practice room\'s door past the crate; the examiner rests on its step (not in the fight), Teb watches from the bench', r.room === 'schoolpractice' && r.E?.state === 'rest' && !r.E.inEnemies && clear(r.teb2), r);
 r = await ev(() => { const b = LC.use(0.82, -6.0); return { b, E: LC.E() }; });
 check('the bell before its heart: it rings, the sentry does not stir', r.b.label === 'p_l165c_ring' && r.b.said.includes('l165c_bell_cold') && r.E.state === 'rest' && !r.E.inEnemies, r);
@@ -207,11 +211,11 @@ r = await ev(() => { const s = JSON.parse(localStorage.getItem('lba3_save_v1'));
 check('the chain\'s flags are in the save', r.sm1 && r.sm2 && r.sm3 && r.b, r);
 // rung once more, then out through the door mid-fight: no bar, no enemy left behind; back in, it rests on its step
 r = await ev(() => { const h = G.hero; h.hp = h.maxHp; LC.use(0.82, -6.0); G.step(1.0); const on = !!S.l165c.fight, bar0 = !document.querySelector('#bossbar').classList.contains('hidden');
-  const E0 = S.l165c.E; const e = G.room.exits.find((x) => x.room === 'schoolfoyer'); const t = P.through(e.x, e.z, { fight: false }); P.settle();   // (walked out as one leaving it: not fought on the way)
-  const out = { on, bar0, r: t.r, room: G.room?.id, fight: !!S.l165c.fight, bar: !document.querySelector('#bossbar').classList.contains('hidden'), left: G.enemies.includes(E0) };
+  const E0 = S.l165c.E; const e = G.room.exits.find((x) => x.room === 'schoolfoyer' || x.room === 'school'); const t = P.through(e.x, e.z, { fight: false }); P.settle();   // (walked out as one leaving it: not fought on the way)
+  const out = { on, bar0, r: t.r, room: G.room?.id, via: e.room, fight: !!S.l165c.fight, bar: !document.querySelector('#bossbar').classList.contains('hidden'), left: G.enemies.includes(E0) };
   const b = G.room?.exits.find((x) => x.room === 'schoolpractice'); if (!b) return { ...out, back: null, trace: (P.trace || []).slice(-6) }; P.through(b.x, b.z); P.settle(); G.step(0.5);
   return { ...out, back: G.room?.id, E: LC.E(), teb: LC.person('l165_teb2'), tebC: !!S.l165c.npc('l165_teb2')?.controlled }; });
-check('left through the door mid-fight: the bar gone, the examiner out of the enemies; back in, it rests on its step', r.on && r.bar0 && r.room === 'schoolfoyer' && !r.fight && !r.bar && !r.left && r.back === 'schoolpractice' && r.E?.state === 'rest' && !r.E.inEnemies && Math.hypot(r.E.at[0] - 2.85, r.E.at[1] + 5.85) < 0.05, r);
+check('left through the door mid-fight: the bar gone, the examiner out of the enemies; back in, it rests on its step', r.on && r.bar0 && r.room === r.via && !r.fight && !r.bar && !r.left && r.back === 'schoolpractice' && r.E?.state === 'rest' && !r.E.inEnemies && Math.hypot(r.E.at[0] - 2.85, r.E.at[1] + 5.85) < 0.05, r);
 check('FIGHT-1812c: left mid-fight and back in, Teb is not held by the walk, and if he is in the room he is by the pupils\' bench (on coming back in he can be away, as before)', !r.tebC && (!r.teb?.present || tebHome(r)), { teb: r.teb, tebC: r.tebC });
 // the board, Teb after
 r = await ev(() => { LC.room('schoolfoyer'); const again = G.room.group.getObjectByName('l165c_again')?.visible; const R = G.room; const b = R.dp1Board; LC.clear(); const u = P.use(b.x, b.z, { kind: 'dp1_read' }); P.settle(); const said = window.SAID.slice(); return { again, said, teb: LC.talk('l165_teb') }; });

@@ -44,9 +44,10 @@ const boot = async (q) => { await open(page, '?nocine' + q); await menu(page, 'n
 // each room: its region, LBA2's size (W × D, ±0.3 m), spots to walk to, looks [stand x, z, thing x, z, key], its people,
 // and the old room's spawn and middle (room metres) for the old saves
 const ROOMS = [
-  { id: 'schoolfoyer', region: 'desert', W: 18.0, D: 18.0,   // (FIXES-1712: 2.4 m deeper, the owner's 90 % rule)
-    walk: [[-7.0, 3.2], [-0.6, -0.6], [-5.6, -6.6], [-7.6, -5.4], [0.4, -6.2], [5.6, -6.2], [8.2, -8.0], [6.5, 5.0], [1.95, 10.8], [-6.8, 8.0]],
-    looks: [[6.6, -7.8, 6.6, -9.0, 'dp1_read']],
+  // (SCHOOL-1912: S28's depth again, 15.6 m, its way in 20.6 m with it; the board at S28's sign; ?school1912=old: 18 m)
+  { id: 'schoolfoyer', region: 'desert', W: 18.0, D: 15.6,
+    walk: [[-7.0, 3.2], [-0.6, -0.6], [-5.6, -5.4], [-7.6, -4.2], [0.4, -5.0], [5.6, -5.0], [8.2, -6.8], [6.5, 3.8], [1.24, 9.3], [-6.8, 6.8]],
+    looks: [[7.3, -6.6, 7.3, -7.8, 'dp1_read']],
     old: [[0.0, 2.5], [2.4, -2.5]] },
   { id: 'tavern', region: 'citadel', W: 17.4, D: 26.1,
     walk: [[2.0, 9.0], [-4.6, 6.0], [5.0, 0.0], [7.0, -2.8], [3.4, -1.2], [-6.5, -3.4], [0.5, -7.6], [7.6, -6.4], [-6.6, -11.8], [-4.4, 12.2], [6.0, 12.2]],
@@ -54,7 +55,9 @@ const ROOMS = [
     people: [{ id: 'luc' }],
     old: [[-4.65, 7.63], [0.0, 0.0]] },
   { id: 'school', region: 'desert', W: 36.49, D: 34.71,
-    walk: [[11.2, 6.6], [7.5, 16.2], [16.5, 0.0], [14.6, -10.4], [1.8, 12.9], [1.8, -10.0], [-6.7, -11.1], [-3.0, -16.5], [-16.0, -14.0], [-10.5, -5.0]],
+    // (SCHOOL-1912: the east spot 0.4 m further off the bench at z 0.5–0.86: from the new spawn's way he stopped 0.28 m
+    //  from it, inside onFloor's 0.3 m margin of a 0.47 m top; standing fine)
+    walk: [[11.2, 6.6], [7.5, 16.2], [16.5, -0.4], [14.6, -10.4], [1.8, 12.9], [1.8, -10.0], [-6.7, -11.1], [-3.0, -16.5], [-16.0, -14.0], [-10.5, -5.0]],
     looks: [],
     people: [{ id: 'magus' }, { id: 'keraooc' }],
     old: [[10.08, 10.59], [0.0, 0.0]] },

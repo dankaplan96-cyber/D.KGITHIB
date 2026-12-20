@@ -25,7 +25,7 @@ import { LIFE165_ON } from '../life165.js';
 import { Sentry } from '../enemies.js';
 import { angleDiff, dampAngle } from '../../engine/math.js';
 import { MAT, rbox, cyl, sphere, plane, lathe, canvasTex } from '../props.js';
-import { R161E } from '../rooms161e.js';
+import { R161E, foyer1912 } from '../rooms161e.js';
 import { PRACTICE161 } from '../rooms161d.js';
 import { stepWalk } from './zeelift.js';
 import '../text/life165c.js';
@@ -48,16 +48,18 @@ const PI = Math.PI;
 // the crate: by the way in, then round the north of the basin (-1.6, 7.6) and on to beside the practice room's door
 // (the west wall, z 1.8, 1.6 m wide): its last spot south of the door, 0.85 m off the door's edge, 1.65 m from where
 // one comes in; against the waiting bench (a 8 cm gap: closed, STUCK-320)
-const CRATE = { path: [[0.0, 6.4], [-2.2, 5.6], [-5.0, 4.6], [-7.9, 3.9]], hw: 0.45, h: 0.9, slide: 1.1 };
+// (SCHOOL-1912: the hall at S28's depth, rooms161e.js foyer1912: the way in's end of the hall 1.2 m nearer the middle,
+//  the crate's way with it; S28 has no door in the west wall, so its last spot is against the waiting bench there)
+const CRATE = { path: [[0.0, 6.4], [-2.2, 5.6], [-5.0, 4.6], [-7.9, 3.9]].map(([x, z]) => foyer1912(x, z)), hw: 0.45, h: 0.9, slide: 1.1 };
 // the people: Teb on the waiting bench by the satchels, Tabata by the practice room's door, Teb in the practice room by
 // the pupils' bench (indoor selves of the study hall's sc_in2 and tabata: storylife.js SCHOOL_ROOM)
 const PEOPLE = {
-  l165_teb: { of: 'sc_in2', room: 'schoolfoyer', at: [-7.75, -1.6], a: PI / 2 },
+  l165_teb: { of: 'sc_in2', room: 'schoolfoyer', at: foyer1912(-7.75, -1.6), a: PI / 2 },
   l165_teb2: { of: 'sc_in2', room: 'schoolpractice', at: [-2.2, -5.95], a: 0 },
-  l165_tabata: { of: 'tabata', room: 'schoolfoyer', at: [-6.8, 0.3], a: PI / 2 },
+  l165_tabata: { of: 'tabata', room: 'schoolfoyer', at: foyer1912(-6.8, 0.3), a: PI / 2 },
 };
 // the graduates' board (rooms161e.js: 2.8 × 1.75 m, its face 0.12 m off the back wall, 2.8 m up)
-const FZ = R161E.schoolfoyer, BOARD = { x: 6.6, y: 0.8 + 2.0, z: -FZ.D / 2 + 0.12 + 0.013, w: 2.8, h: 1.75 };
+const FZ = R161E.schoolfoyer, BOARD = { x: FZ.board.x, y: 0.8 + 2.0, z: -FZ.D / 2 + 0.12 + 0.013, w: 2.8, h: 1.75 };
 // the star chest on the hall's dais (rooms161e.js buildSchool161: cell (55.5, 3) + 0.33, the dais 1.2 m up)
 const SS = R161E.school.s, CHEST = { x: (55.5 - 22) * SS - 41 * SS / 2, z: (3 - 3) * SS - 39 * SS / 2 + 0.33, y: 1.2 };
 // the practice room (rooms161d.js PRACTICE161): the bell on the examiner's desk (on its step, the desk's top 0.98 m up);

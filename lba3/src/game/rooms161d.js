@@ -25,6 +25,7 @@ import { MAT, rbox, plane, cyl, sphere, torus, lathe, canvasTex, table, chair, a
 import * as PR from './props.js';
 import { stepMat } from '../engine/textures.js';
 import { RoomBuilder, glowSprite } from './interiors.js';
+import { SCHOOL1912 } from './rooms161e.js';   // (SCHOOL-1912: the practice room opens on the study hall, at S33's door)
 import { basket, hanging, shelfGoods, sack, goodsShelf, boxStack } from './roomdress.js';
 
 export const R161D = {
@@ -411,7 +412,10 @@ function nellDinghy(k, y) {
 export const BANK1812 = typeof location === 'undefined' || !/[?&]bank1812=old\b/.test(location.search);
 export const PRACTICE161 = (() => {
   const W = 13.9, D = 14.8, LX = -W / 2, BZ = -D / 2, RX = W / 2, FZ = D / 2;
-  return { W, D, LX, BZ, RX, FZ, DOORZ: -2.2,
+  // (SCHOOL-1912: S33's door zone, cells 15, 8–11 of its east wall, x = i × 0.867 − 6.95, z = (j − 3) × 0.867 − 8.25:
+  //  the door 2.6 m wide round z −2.6; the arrival from the study hall at S33's (14, 8), its north end)
+  const S33 = (i, j) => [i * 0.867 - 6.95, (j - 3) * 0.867 - 8.25];
+  return { W, D, LX, BZ, RX, FZ, DOORZ: SCHOOL1912 ? S33(15.5, 9.5)[1] : -2.2, DOORW: SCHOOL1912 ? 2.2 : 1.8, S33,
     mark: { x: 0.3, z: -0.75 },                                         // (S33's centre: where one stands to throw)
     // the ring of S33's eight targets: the three to the north (Target7, Target4, Target8) carry clay; the others brass
     live: [[-3.65, -4.15], [0.05, -5.65], [3.65, -4.15]], plates: [[-5.15, -0.45], [5.15, -0.45], [-3.65, 3.25], [3.65, 3.25], [0.05, 4.85]],
@@ -423,23 +427,32 @@ export const PRACTICE161 = (() => {
     wait: { x: -4.3, z: 5.0, tx: 0.3, tz: -0.75 }, atRack: { x: LX + 1.35, z: 2.9, tx: LX + 0.3, tz: 2.9 } };
 })();
 export function buildSchoolPractice161(scene, physics, K) {
-  const P = PRACTICE161, { W, D, LX, BZ, RX, FZ } = P, H = 6, DZ = P.DOORZ;
+  const P = PRACTICE161, { W, D, LX, BZ, RX, FZ } = P, H = 6, DZ = P.DOORZ, DW = P.DOORW;
   const B = new RoomBuilder(scene, physics, 'schoolpractice', K.at.x, K.at.z), R = B.room, k = B.k;
   R.view = 13.5; R.follow = 0.75; R.music = 'school';
   const stone = K.stone, cap = MAT.stone('grey', 1.2), iron = MAT.iron(), rough = MAT.rubble('grey'), dark = MAT.wood('dark');
   const glass = MAT.glow('#9fe8e0', '#3fb8a8', 0.8);
   const win = (at) => ({ kind: 'window', at, w: 1.1, h: 2.1, y0: 3.3, frame: cap, sill: cap, mullion: iron, lining: stone, glass });
   shellOf(B, { W, D, H, t: 0.6, floor: MAT.tiles('#9a958c', '#8a857c', '#3a3a3c', false, 2), slab: rough, body: stone, dado: stone, rail: iron, cap, beam: cap,
-    back: [win(-4.6), win(-0.1), win(4.6)], left: [win(-4.6), win(4.1)], east: [{ at: DZ, w: 1.8 }], rimH: 0.5 });
+    back: [win(-4.6), win(-0.1), win(4.6)], left: [win(-4.6), win(4.1)], east: [{ at: DZ, w: DW }], rimH: 0.5 });
   // ---- the door (S33's gap in the east wall, plan z 4.3–7.8): out to the foyer (the rim's posts mark it, low: they
   //      never hide him)
-  R.exits.push({ x: B.cx + RX - 0.3, z: B.cz + DZ, r: 0.9, room: 'schoolfoyer' });
-  R.spawn = { x: B.cx + RX - 1.5, z: B.cz + DZ, a: -Math.PI / 2 };
-  R.entries = { schoolfoyer: { ...R.spawn } };
+  if (SCHOOL1912) {
+    // (SCHOOL-1912: out to the study hall's classroom at S33's zone (15.5, 9.5); in from it a step short of (14, 8),
+    //  facing west)
+    const [ex, ez] = P.S33(15.5, 9.5), [ax, az] = P.S33(14, 8);
+    R.exits.push({ x: B.cx + ex, z: B.cz + ez, r: 0.8, room: 'school' });
+    R.spawn = { x: B.cx + ax + 0.7, z: B.cz + az + 0.07, a: -Math.PI / 2 };
+    R.entries = { school: { ...R.spawn }, schoolfoyer: { ...R.spawn } };
+  } else {
+    R.exits.push({ x: B.cx + RX - 0.3, z: B.cz + DZ, r: 0.9, room: 'schoolfoyer' });
+    R.spawn = { x: B.cx + RX - 1.5, z: B.cz + DZ, a: -Math.PI / 2 };
+    R.entries = { schoolfoyer: { ...R.spawn } };
+  }
   k.at(RX - 1.0, 0.012, DZ, 0, () => rug(k, 1.4, 1.8, ['#7a2a2a', '#c8a050', '#2a5a6a', '#e8d8b0', '#3a1a14'], 5));
   // (FIXES-1712d: a stone frame on the door's posts, its lantern, and the hall's board over it: the way out read only by
   //  the rug and two stubs)
-  nearDoor(B, { side: 'east', at: DZ, w: 1.8, W, D, t: 0.6, jamb: cap, cap: MAT.stone('grey', 0.9), h: 2.45, sign: canvasTex(256, 72, (x, w, h) => {
+  nearDoor(B, { side: 'east', at: DZ, w: DW, W, D, t: 0.6, jamb: cap, cap: MAT.stone('grey', 0.9), h: 2.45, sign: canvasTex(256, 72, (x, w, h) => {
     x.fillStyle = '#2a3a4a'; x.fillRect(0, 0, w, h); x.strokeStyle = '#c8a050'; x.lineWidth = 3; x.strokeRect(5, 5, w - 10, h - 10);
     x.fillStyle = '#f2e2b0'; x.font = 'bold 26px serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('PRACTICE HALL', w / 2, h / 2 + 1);
     x.fillStyle = '#c8a050'; for (const px of [16, w - 16]) { x.beginPath(); x.arc(px, h / 2, 4, 0, 7); x.fill(); }
