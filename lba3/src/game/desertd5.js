@@ -17,7 +17,9 @@ import { DESERT1812K_KIT } from './desert1812plan.js';
 import { geo613, mat613, K138 } from './props613.js';
 import { esmerShuttle } from './shuttle.js';
 import { bbox, tm, TILE } from './kit.js';
+import { textures } from '../engine/textures.js';
 import { hfCrest, hfSlabs, hfNoStand } from './desertflat.js';   // (HARBOURFLAT-2012: the breakwater's walk a flat slab on each collider, the rubble under it; the pallet not stood on; ?harbourflat=old: the kit's)
+import { BW2012, bwPaving, bwRough, bwRock, bwRockMat } from './breakwater2012.js';   // (BREAKWATER-2012: the slabs paved in large irregular stones, not flagstones; ?breakwater2012=old: HARBOURFLAT's)
 import { D5, ARM, ARM_RY, ARM_RAMP, BREAKWATER, BW_PLAN, GREEN_LH, RED_LH, HARBOUR_KIT, HARBOUR_CRATES, SHUTTLE_D5, OLD_PIER, FERRY_MOOR, FERRY_D5 } from './desert1812/harbour.js';
 
 const KIT = DESERT1812K_KIT;
@@ -115,12 +117,13 @@ export function buildD5({ R, B, col, H, W, group, physics }) {
     const E = D?.pieces?.[name];
     if (!E) return null;   // (the kit not loaded: nothing placed; props613.js fetches it with the desert)
     const c = Math.cos(ry), s = Math.sin(ry), at = (lx, lz) => [x + c * lx + s * lz, z - s * lx + c * lz];
-    for (const kind of Object.keys(E.slots)) B.add(hfCrest(name, kind, KIT.geometry(name, kind), E, { x, z, ry, H }), kitMaterial(kind), x, y, z, 0, ry, 0);
+    for (const kind of Object.keys(E.slots)) { const g = hfCrest(name, kind, KIT.geometry(name, kind), E, { x, z, ry, H }), rough = bwRough(name) && kind === 'stone';   // (BREAKWATER-2012: its rubble in the island's calm cliff stone)
+      B.add(rough ? bwRock(g, { x, z, ry }) : g, rough ? bwRockMat(textures) : kitMaterial(kind), x, y, z, 0, ry, 0); }
     for (const b of E.colliders || []) {
       const [bx, bz] = at(b.x, b.z), q = { type: 'box', x: bx, z: bz, hw: b.w / 2, hd: b.d / 2, rot: ry + (b.ry || 0), top: y + b.y + b.h, noStand: !!b.noStand || hfNoStand(name), seeThrough: true };
       col(q); solids.push({ ...q, piece: name });
     }
-    for (const [lx, lz, w, d, by, top] of hfSlabs(name, E)) { const [sx, sz] = at(lx, lz); B.add(bbox(w, 0.16, d, 0.02, 6.0), stone, sx, y + top - 0.08, sz, 0, ry + by, 0); }   // (HARBOURFLAT-2012: large calm flags, the texture 6 m a repeat)
+    for (const [lx, lz, w, d, by, top] of hfSlabs(name, E)) { const [sx, sz] = at(lx, lz); B.add(bbox(w, 0.16, d, BW2012 ? 0 : 0.02, 6.0), BW2012 ? bwPaving() : stone, sx, y + top - 0.08, sz, 0, ry + by, 0); }   // (HARBOURFLAT-2012: large calm flags, the texture 6 m a repeat; BREAKWATER-2012: its own paving, 6 m a repeat, square edges: no line where two slabs meet)
     const sp = {};
     for (const [k, v] of Object.entries(E.spots || {})) { const [sx, sz] = at(v.p[0], v.p[2]); sp[k] = { ...W(sx, sz), y: y + v.p[1] }; }
     const P = { name, x: +x.toFixed(3), z: +z.toFixed(3), ry: +ry.toFixed(4), y: +y.toFixed(3), spots: sp };
