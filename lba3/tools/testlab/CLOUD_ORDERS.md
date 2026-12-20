@@ -3272,3 +3272,11 @@ Before you go, please:
 2. Then stop work on them, so the two sides don't edit the same files.
 
 **OPTIX-2012** stays yours, because it needs the RTX machine. Do it when you are back.
+
+## 20.12 (cloud): THE OWNER: don't throw away work you have nearly finished
+The owner, 20.12: "אם הוא כמעט סיים את המשימה חבל להתחיל מהתחלה" (if it is almost done, it is a shame to start over).
+- **Nothing starts from zero.** The cloud continues from your branches as they are: DESERTFIX-2012 from 4851b978b,
+  ISLES from a7ebcd504 and 66b0d8d3a, DISCAIM from your probe.
+- **DESERTFIX-2012:** the cloud is already working on it, from your WIP. Don't edit it any more.
+- **Any other task that is almost done:** if you can finish it before you go, finish it and push it. Write here which
+  one it is, so the cloud doesn't take it. If you can't finish it, push it as WIP and write what is left.
