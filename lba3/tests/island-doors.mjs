@@ -35,7 +35,9 @@ const WALK = ['isle_knartas'];   // (regions whose doors he walks to from the la
 const all = [];
 for (const reg of regions) {
   iso('put on ' + reg + "'s spawn");
-  const doors = await ev((reg) => { const G = game; G.regions.ensure(reg, 'test'); const R = G.rooms[reg]; G.enterRoom(reg, R.spawn, true); P.settle();
+  // (KESH-DOOR: built as play builds it, its kits fetched first (regions.js buildAsync): built on the spot, Kesh's
+  //  Tarra house, the kit's granite house S36, and its door are not laid: desert1812/oasisd1.js)
+  const doors = await ev(async (reg) => { const G = game; await G.regions.buildAsync([reg], 'test'); G.regions.ensure(reg, 'test'); const R = G.rooms[reg]; G.enterRoom(reg, R.spawn, true); P.settle();
     return G.story.doors().filter((d) => d.region === reg && d.room?.startsWith('ih_')).map((d) => ({ room: d.room, house: d.house, x: d.x, z: d.z })); }, reg);
   for (const d of doors) {
     if (ONLY && !ONLY.has(d.room)) continue;

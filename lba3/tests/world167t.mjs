@@ -11,7 +11,7 @@
 // Automated runtime only (SwiftShader).
 import { launch, open, menu, done, checker } from './lib/boot.mjs';
 const { check } = checker();
-const { page } = await launch();
+const { browser, page } = await launch();
 const ev = (f, a) => page.evaluate(f, a);
 
 const CH4 = () => { const G = game; P.settle();
@@ -52,7 +52,8 @@ const a = await ev(async () => {
   out.storeRead = null;
   if (out.stores[0]) { w.place(out.stores[0].x, out.stores[0].z + 4, Math.PI); const n = __w167.said.length; const r = P.use(out.stores[0].x, out.stores[0].z, { near: 0.8, match: 2.0 }); P.settle(); out.storeRead = { r: r.r, said: __w167.said.slice(n).join(' | ') }; }
   // Hesk's gear: at the camp stop, on the ground, off the yacht's lines; none at the old berth
-  const G7 = M.GEAR167; out.gear = [...G7.barrels, ...G7.crates, G7.sack].map(([x, z]) => ({ at: [x, z], col: w.col(3400 + x, z), route: +K.routeDist(x, z).toFixed(2) }));
+  // (DESERT-1812 D3: in her camp behind the ridge tent since, desert1812/extras.js CAMP_GEAR; GEAR167 under ?desert1812=old)
+  const G7 = (await import('/src/game/desert1812/extras.js')).CAMP_GEAR || M.GEAR167; out.gear = [...G7.barrels, ...G7.crates, G7.sack].map(([x, z]) => ({ at: [x, z], col: w.col(3400 + x, z), route: +K.routeDist(x, z).toFixed(2) }));
   out.oldGear = [[-14.0, 4.5], [-13.4, 5.1], [-15.7, 4.3], [-15.0, 5.1], [-15.6, 5.9], [-12.6, 0.2]].map(([x, z]) => w.col(3400 + x, z).length);
   // the rock behind the School's mask (its collider north of the face) and the School's door from the valley
   out.maskRock = M.MASK167_ROCKS.map(([x, z, s]) => ({ col: w.col(3400 + x, z, 0.05), s, top: null })).map((q) => ({ n: q.col.length, top: q.col[0]?.top }));
@@ -111,3 +112,4 @@ console.log('INFO C', JSON.stringify(c));
 check('C1 ?world167=old: the hall\'s old door, no store doors, the gear and the sail at the old berth, the pine under the wing', !c.newHall && c.stores === 0 && c.oldGear.every((n) => n === 1) && c.pineOld, c);
 
 done();
+await browser.close();
