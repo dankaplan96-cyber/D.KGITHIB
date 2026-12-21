@@ -19,7 +19,7 @@ const { check } = checker({ info: 'always' });
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const save = (name) => JSON.parse(fs.readFileSync(path.join(HERE, 'fixtures', 'campaign', name), 'utf8')).origins.flatMap((o) => o.localStorage).find((kv) => kv.name === 'lba3_save_v1').value;
 // the islands whose own ISLES-1912 branch is in (their state as it is differs from the parent's by design)
-const CHANGED = (process.env.I0CHANGED ?? 'otringal,knartas,mosquibee').split(',').filter(Boolean);
+const CHANGED = (process.env.I0CHANGED ?? 'otringal,knartas,mosquibee,celebration').split(',').filter(Boolean);
 const ISLES = ['otringal', 'knartas', 'mosquibee', 'celebration', 'undergas', 'platform', 'liftdock'];
 
 async function dumpOne(q) {
