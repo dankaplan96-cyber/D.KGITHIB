@@ -23,10 +23,16 @@ words.
   - Bzzra's royal comb from the honey islet (HONEY-812).
   - Queen Astrid by her great hive. NPCS-179: "Everyone with a plan for Zeelich comes to this hive first. I listen."
   - The tenders' lines on the bees "buzzing at the floor".
-  - Nara's Blowtron: "came in from Mosquibee Island. The Mosquibees don't sell to just anyone."
+  - Nara's Blowtron: "came in from Mosquibee Island. The Mosquibees don't sell to just anyone." She sells it from
+    chapter 6, for 35 kashes, to a player who has the blowgun (`story/arsenal.js`).
+  - The honey hoist down to the keepers' hall's ledge, and the honey lift at the plank bridge (`lifts69.js`).
+- **Bzizz is Zeelich town's** (`story/zeelife.js`: his nectar crate on the bakery's flue), not the island's.
+- **No chapter visits Mosquibee.** `tests/chapter5.mjs` is Desert Island's chapter. The islands open from chapter 4
+  (`islandlife.js` `islePhase`).
 - **No playable link from the islands to the main plot.** STORY-CURRENT §2: "people, rooms and small favours".
 - **In LBA2 this was a whole place.** The Nest, the Queen's hall, the test arena, the passage up to Island CX
-  (section 2). `ZEELICH_GAP.md` calls the Mosquibee village "one of LBA2's most memorable sights" and notes that ours
+  (section 2). Our CX islet was cut (`zislands.js` `CUT_ISLES`, DECLUTTER: "whatever stays must give something to the
+  journey"). `ZEELICH_GAP.md` calls the Mosquibee village "one of LBA2's most memorable sights" and notes that ours
   "reads as a farm, not a city of insects". `CONTENT-15H.md` already keeps "a Mosquibee trial after LBA2's test arena"
   (about 25 minutes, size L) in its reserve wave.
 
@@ -35,7 +41,7 @@ words.
 | | Idea | What the player does | Payoff | Cost and risk |
 |---|---|---|---|---|
 | **B (recommended)** | **The Queen's trial, twelve years on** | Through the keepers' hall into the hive, up through the Nest to Queen Astrid, then the trial in the arena. Our own puzzle, with doors and a prize. Win: the hive's own Blowtron | LBA2's best-remembered Mosquibee moment comes back as play, with a crowd and the Queen. The Nest, the hall and the arena each have a job. The reward is a new thing to do (a weapon), as the canon rule for side stories asks. Astrid's outdoor line gets a place to happen | Three rooms at LBA2's size (about 660 + 345 + 212 m² of floor). A crowd (draw calls). One puzzle. About 15–20 lines and their Hebrew. The Blowtron overlaps with Nara's shop (question 2) |
-| A | **The shaking comb** | In the Nest the comb galleries shake to a beat. Carry the Queen's brood comb from the shaking east gallery to the still west one, crossing bridges between the beats | The only link from the islands to the main arc ("three kicks and a rest"). Gives the tenders' and Astrid's lines about the floor and the east side something to play. Reuses the Temple of Bù's pulse (`story/temple163.js` `stepPulse`) | **A canon question.** The drill and the shell are under Twinsun (STORY-CURRENT §1). Planets are linked only by ship, so nothing says the beat reaches Zeelich. The existing lines leave it open ("The bees do not read the news"). A timed carry is also the riskiest design to get fair |
+| A | **The shaking comb** | In the Nest the comb galleries shake to a beat. Carry the Queen's brood comb from the shaking side of the Nest to the still side, crossing bridges between the beats | The only link from the islands to the main arc ("three kicks and a rest"). Gives the tenders' and Astrid's lines about the floor and the east side something to play. Reuses the Temple of Bù's pulse (`story/temple163.js` `stepPulse`) | **A canon question.** The drill and the shell are under Twinsun (STORY-CURRENT §1). Planets are linked only by ship, so nothing says the beat reaches Zeelich. The existing lines leave it open ("The bees do not read the news"). A timed carry is also the riskiest design to get fair |
 | C | **The way through the hive** | Open the hatch from the inside: the Upper Exit (149) climbs from the honey room's yard door to the hatch on the honey islet. The royal comb comes from inside | Answers the SEALED sign. Gives a walkable way up from the honey yard to the islet ring, the slope ISLES-1912 left awkward ("Left for a later pass") | A shortcut, not a reason. It moves HONEY-812's comb (flags `pp_comb*`), so old saves need care. A weak tie to anything |
 | 0 | **Keep it small** | As today | No cost | The islands' one LBA2 interior stays a 7 × 9 m room. The owner's note stays unanswered |
 
@@ -46,12 +52,18 @@ words.
     the arena is the test.
   - It keeps the original's chain: Nest → Queen's hall → arena.
   - It brings back recurring characters. Zuzz points the way, Astrid sets the test, and Bzzra and the tenders watch from
-    the stands.
+    the stands. Bzizz flies over from Zeelich town for it: one line in the stands, no more.
+  - The way in is the honey hoist to the keepers' hall, as now. The Nest's ladders become honey lifts of the same kind
+    (section 3).
   - It ends with something the player keeps.
 - **What is lost without it:** LBA2's Mosquibee village stays absent from a game that keeps LBA2's places on Zeelich.
   The Blowtron also stays a shop purchase, though in LBA2 it was something the hive gave him.
 
 ### B in one journey (our story, twelve years later)
+
+**Who sends him in.** Queen Astrid, outdoors by her great hive, once he has the blowgun and from chapter 6 (when Nara's
+Blowtron is on sale too, so the order of the weapons stays as it is). She gives a new line: her hall, not her meadow;
+Zuzz will show the way. It also gets an entry among the journal's open favours (`ip_j_*`, story/islandpeople.js).
 
 1. **The keepers' hall.** Zuzz at work, as now. A second door in the back wall, "down into the hive" (switch on), with
    a short line from Zuzz: "The Queen sees visitors. Up through the comb. Do not touch the warm ones."
@@ -63,7 +75,7 @@ words.
    does for the residents. She knows Twinsen: "You passed my test once. The young ones don't believe it." That is the
    invitation.
    - The passage behind the throne (LBA2's way up to Island CX) is walled with old wax: a look, and no room. Our CX
-     islet is an ordinary shuttle stop (`ZEELICH_GAP.md`).
+     islet was cut from the game (`zislands.js` `CUT_ISLES`), so the passage leads nowhere.
 4. **The arena.** Three doors on its far side, a crowd in the stands, Astrid in her box. "Take what is behind one door.
    How you do it is your business." Our own puzzle, a proposal for phase 3:
    - The doors are barred.
@@ -71,13 +83,14 @@ words.
    - From up there he sees which alcove holds the prize, comes down and opens that door.
    - "Your business" is the clue. The crowd does not stop him; they cheer.
 5. **The prize and the aftermath.**
-   - The hive's Blowtron (question 2).
+   - The hive's Blowtron (question 2). A player who already bought it at Nara's gets 35 kashes, its price, instead.
    - The crowd's line, and Astrid's, change once he has won.
    - In later states: the arena holds the honey for the Project's ships ('crisis'), then a feast ('after'). Each state
      has one line and one dressing change.
 6. **Failure and recovery.**
    - A wrong door: the crowd laughs, the bars drop back, and he may try again after leaving the arena. There is no dead end.
-   - A fall in the Nest lands on its bottom floor and does not hurt. Steps lead back up to the entry level.
+   - A fall in the Nest is the game's own fall (below). It costs at most 2 life, and steps lead back up from the
+     well's floor.
 
 ## 2. The original's interior (survey)
 
@@ -107,7 +120,7 @@ Some floor heights are furniture tops.
 | 106 | Nest | 38.5 × 47.9 m (659 m²) | 0.43, 2.14, 3.85, 4.71, 5.56, 6.42, 6.85, 7.28, 8.13, 8.99, 9.84 | left edge, 5.6 m → outdoors 105, the hall's south-wall door (ours `mosquibee-26-15`); top edge, 3.9 m → 104; bottom, a cloth flap on the lowest pad, 0.4 m → outdoors 105, one way, landing at (27.0, 17.6) island-local, 2.5 m up, under the hall (its floor 5.2 m) |
 | 104 | Queen Throne room | 27.4 × 34.2 m (345 m²) | 0.86, 1.71, 2.57, 3.42, 4.28, 4.71, 5.14 (9.84: the throne) | bottom, 0.9 m → 106; right, 4.3 m → 128; behind the throne, 5.6 m → 176 |
 | 128 | Blowtron Test | 23.1 × 17.1 m (212 m²) | 0.86 (the arena), 2.57, 4.28, 6.42, 6.85 (stands, the Queen's box) | left, 2.6 m → 104 (in by the Queen's word: her script changes the scene) |
-| 149 | Upper Exit | 24.8 × 13.7 m (250 m²), top landing 10.3 m | 0.43, 3.0, 3.85, 5.56, 6.42, 10.27 | low corner, 0.4 m → outdoors 103 at (-11.6, 27.0), 1.2 m from the honey room's east-wall door (ours `mosquibee--15-28`); the top landing, 9.8 m → outdoors 103 at (-36.4, 25.3), 16.4 m up, 0.9 m from the hatch (ours `mosquibee-x1912-149--36-25`). Paired by the zones' landing points, not by guess. **Not linked to 106 or 104** |
+| 149 | Upper Exit | 24.8 × 13.7 m (250 m²), top landing 10.3 m | 0.43, 3.0, 3.85, 5.56, 6.42, 10.27 | low corner, 0.4 m → outdoors 103 at (-11.6, 27.0), 1.2 m from the honey room's east-wall door (ours `mosquibee--15-28`); the top landing (its floor 10.27 m; the zone starts at 9.8 m) → outdoors 103 at (-36.4, 25.3), 16.4 m up, 0.9 m from the hatch (ours `mosquibee-x1912-149--36-25`). Paired by the zones' landing points, not by guess. **Not linked to 106 or 104** |
 | 176 | Access to Island CX | 7.7 × 14.6 m (66 m²) | 0.43, 1.28, 3.85, 8.56, 10.27 (the lift's top) | bottom, 0.4 m → 104; the top of a lift frame, 9.4 m → 110 (Island CX, the Emperor's base) |
 
 How they connect:
@@ -116,11 +129,11 @@ How they connect:
  outdoors 105 (the hall's south wall, 9.6 m)          outdoors 103 (honey room east wall, 10.6 m)
           |                                                   |
           v                                                   v
-   +-------------+   north door   +-----------------+   +-------------+
+   +-------------+    top door    +-----------------+   +-------------+
    |  106 NEST   |--------------->| 104 QUEEN'S HALL|   | 149 UPPER   |  (its own interior:
    | 11 levels,  |<---------------| carpet, throne  |   |  EXIT       |   three ladders up)
    | pads, bridges|               +-----------------+   +-------------+
-   +-------------+        east door  |         | behind the throne    |
+   +-------------+  right door   |         | behind the throne    |
      | floor flap (one way)          v         v                      v
      v                       +-----------+  +-----------+    outdoors 103 (the hatch on the
  outdoors 105 (under       | 128 ARENA |  | 176 CX    |    honey islet, 13.4 m)
@@ -157,7 +170,7 @@ pictures.
 **From the data** (zones, actors, script commands, item ids):
 - **106, the Nest.**
   - About forty square wicker pads (3.4 m) on stilts at eleven heights, over a black well.
-  - The pads are joined by plank bridges (the level changes on them) and six ladder zones.
+  - The pads are joined by plank bridges (the level changes on them) and five ladder zones, each 3.4 m tall.
   - Green bell-shaped pods on stands, cage-like comb racks, a cloth flap on the lowest pad.
   - 8 Mosquibee actors whose scripts read one game variable (the Mosquibee story's state) and are shown or hidden by it.
   - 5 bonus pots. Twinsen's start is on the lowest pad by the flap.
@@ -205,7 +218,7 @@ and is marked here as not verified.
 | 104 Queen's hall | **mq_queen**, new | the audience: Astrid, the invitation, the aftermath lines; the walled passage (a look) | 27.8 × 34.8 m; 0.9 → 4.3 m walk, dais 5.1 m |
 | 128 arena | **mq_arena**, new | the trial | 23.5 × 17.4 m; arena 10.5 × 10.5 m at its floor, the stands 2.6–7 m over it |
 | 149 Upper Exit | not built now | (idea C, if the owner wants the hatch opened later) | 25.2 × 13.9 m |
-| 176 CX access | not built | none: our CX islet is an ordinary stop | (a look on the throne's back wall) |
+| 176 CX access | not built | none: our CX islet was cut (`zislands.js` `CUT_ISLES`) | (a look on the throne's back wall) |
 | the floor flap (106 → outdoors) | left out | none | |
 
 ### Doors, ids and saves
@@ -216,10 +229,12 @@ and is marked here as not verified.
   - Its exit leads to `mq_nest` at the original's street-door pad (5.56 m).
   - The hall keeps its id, its kind `hive` and its pieces, so Zuzz's `barrels` and `sacks` (`story/isleslife.js` INDOOR
     `il_zuzz`) and `isles-bar` hold.
-  - The planner must keep the new door's way clear in a 6.98 × 8.74 m room. The test checks that Zuzz's two work spots
-    are where they were, or reports how far they moved.
-- **Nest ↔ hall ↔ arena**, as the original's doors: the Nest's north pad to the hall's south walk, the hall's east door
-  to the arena.
+  - `ihomes.js` `build()` plans a room for one door: its door way is the planner's first taken rect (`taken0`). A
+    second door needs a small hook there (an extra taken rect and an exit, for this room only). The fallback is a
+    builder of its own, as the Hacienda bar's (`buildIHome`), which puts the barrels and sacks where they stand now.
+  - Either way the test checks that Zuzz's two work spots are where they were, or reports how far they moved.
+- **Nest ↔ hall ↔ arena**, as the original's doors (the scenes' own grids): the Nest's top pad to the hall's bottom
+  walk, the hall's right-hand door to the arena.
 - **Registration as the Hacienda's** (`rooms161.js` HC_ROOMS, HC_AT; `regions.js` `add('hacienda161', …)`).
   - The three rooms are one lazy region group, `mosqin`, with their own `MQ_AT` constants, registered with or without
     the switch.
@@ -232,14 +247,26 @@ and is marked here as not verified.
 
 ### Moving between levels, falls and the camera
 
-- **Steps, not ladders.** We have no ladder climbing. LBA2's six ladder zones and the level changes on its bridges
-  become plank steps and ramps that the walker takes. The rises between neighbouring pads are 0.43–1.7 m.
-- **Rope climbs, where needed.** If a ladder must stay a ladder, use `story/depth.js`'s rope climb (a prompt and a
-  scripted climb).
+- **The builder.** `interiors.js` `RoomBuilder`, with the heights as data in a plan file of our own reading, as
+  `temple161plan.js` (a height per cell, 0.867 m cells, 0.434 m layers).
+  - The floors are built as `temple161.js` `gridRoom` builds its own: one column per rectangle of one height, down
+    into the dark, with its cut-away.
+  - Not its masonry mass, which fills the plan's void. The Nest's void must stay a well: stilts and wicker tops, not
+    stone.
+- **The rises.**
+  - Bridges between neighbouring pads rise 0.43–1.7 m. They become plank ramps and steps; the walker steps 0.55 m
+    (`physics.js` `STEP_UP`).
+  - LBA2 has five ladder zones in the Nest, each 3.4 m tall. We have no ladder climbing.
+  - Where a ladder stood: a steep plank stair (12 steps of 0.28 m, 45°) in the next 3.4 m slot of the pad lattice.
+    Where no slot is free: a honey lift (`lifts69.js`, kind `lift`, look `honey`, with the room as its area), as the
+    one at the plank bridge.
+  - LIFTS-69's own rule is that a lift only saves a walk. In the Nest a lift would be the only way, as the hoist to the
+    keepers' hall already is.
 - **Falls.**
-  - The landing hurts from 13 m/s (FALL-613), about an 8.6 m drop, and the Nest's top pad is at 9.8 m.
-  - So the well gets a floor: the hive's wax bottom at about 0 m, and the drop from the top pad does not hurt.
-  - Steps lead back up from the bottom to the entry pad.
+  - The game's rule: gravity 26 m/s² (`physics.js` `GRAVITY`). A landing over 13 m/s costs 2 life and a knockdown
+    (`actors.js`). That is a drop of more than about 3.25 m.
+  - The Nest's top pad is 9.8 m up, so a fall from high up costs 2 life, as anywhere in the game.
+  - The well gets a floor of wax at about 0 m, with steps back up to the entry pad. No nets, no special case.
   - Rails go on the bridges' sides where the original has them.
 - **The camera.** Each room uses the room camera's cut-away (`room-cutaway`: he must be seen on 99 % of the floor). The
   original's pads seldom overlap in plan. Where one does, its underside stays open, and the test samples every level.
@@ -279,7 +306,7 @@ Targets, at any of six sampled spots per room, the same conditions:
   - By input: hoist down, the hall in, the inner door, the Nest's steps up to the hall's door, the hall, the arena,
     and back.
   - Feet on the floor on every level.
-  - A deliberate fall from the top pad: no damage, and the way back up.
+  - A deliberate fall from the top pad: 2 life lost and a knockdown, then the way back up.
   - The trial won, and lost then retried.
   - The aftermath lines per `lineState`.
   - A save inside each `mq_*` room, loaded with `?mosqin=old` and without. A save in the keepers' hall, loaded with
@@ -293,7 +320,8 @@ Targets, at any of six sampled spots per room, the same conditions:
   - `door-levels`, `door-sweep`, `camwalls`, `room-cutaway ROOMS=mq_nest,mq_queen,mq_arena`, `feet-on-surface`,
     `overlaps`.
   - `isles1912i0` (the island unchanged to the mm).
-  - `SERVE=1 node tests/feedback-guard.mjs` for chapters 4–9 and 14–16 (the islands' open states, GUARD-319).
+  - `SERVE=1 node tests/feedback-guard.mjs` for every chapter from 4 (the islands are open from chapter 4 on,
+    GUARD-319).
   - `node tools/he-bundle.mjs` for the new lines' Hebrew.
 
 ### Phases after this one
@@ -315,8 +343,8 @@ Targets, at any of six sampled spots per room, the same conditions:
    - C, the way through the hive.
    - Keep the interior small.
 2. **The Blowtron.** Should the trial's prize be the hive's Blowtron, with Nara still selling hers, so there are two
-   ways to get it? **(recommended: yes; Nara's price stays, and her line already says the hive owes her)** Or should the
-   Blowtron stay a shop item, with the trial giving kashes and darts?
+   ways to get it? **(recommended: yes, from chapter 6 as Nara's; a player who already has it gets 35 kashes, its
+   price)** Or should the Blowtron stay a shop item, with the trial giving kashes and darts?
 3. **The Nest's size.** All of it, about forty pads over 39 × 49 m? **(recommended: yes, merged, inside the budget
    above)** Or only the pads on the way to the Queen, about half?
 
