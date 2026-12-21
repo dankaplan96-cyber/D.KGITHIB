@@ -20,6 +20,7 @@ import { bbox, tm, TILE } from './kit.js';
 import { textures } from '../engine/textures.js';
 import { hfCrest, hfSlabs, hfNoStand } from './desertflat.js';   // (HARBOURFLAT-2012: the breakwater's walk a flat slab on each collider, the rubble under it; the pallet not stood on; ?harbourflat=old: the kit's)
 import { BW2012, bwPaving, bwRough, bwRock, bwRockMat, BWROCK, bwRevetment } from './breakwater2012.js';   // (BREAKWATER-2012: the slabs paved in large irregular stones, not flagstones; ?breakwater2012=old: HARBOURFLAT's)
+import { ferryQuay2112 } from './desertquay2112.js';   // (FERRYQUAY-2112: the berth quay in the arm's stone; ?ferryquay2112=old)
 import { D5, ARM, ARM_RY, ARM_RAMP, BREAKWATER, BW_PLAN, GREEN_LH, RED_LH, HARBOUR_KIT, HARBOUR_CRATES, SHUTTLE_D5, OLD_PIER, FERRY_MOOR, FERRY_D5 } from './desert1812/harbour.js';
 
 const KIT = DESERT1812K_KIT;
@@ -149,6 +150,8 @@ export function buildD5({ R, B, col, H, W, group, physics }) {
     const q = { type: 'box', x: cx, z: cz, hw: ARM.w / 2, hd: L / 2, rot: ry, top, seeThrough: true };
     col(q); solids.push({ ...q, piece: 'arm', tread: true });
   }
+
+  ferryQuay2112({ B, col, solids, stone, coping });   // (FERRYQUAY-2112: the basin's north quay built as the arm is; ?ferryquay2112=old)
 
   // ---- the breakwater (kit), its foot at the sea's level (the kit's origin: its axis at the waterline, top 2.7 m)
   for (const [name, x, z, ry] of BW_PLAN) put(name, x, z, ry, 0);
