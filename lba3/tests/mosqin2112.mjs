@@ -52,8 +52,8 @@ const helpers = () => ev(async () => {
     const t = P.through(d.x, d.z); P.settle(); G.step(0.5); return { r: t.r, room: G.room?.id }; };
   window.exitTo = (room) => { const G = game, e = G.room?.exits?.find((x) => x.room === room || x.to === room); if (!e) return { r: 'no exit' }; const t = P.through(e.x, e.z); P.settle(); G.step(0.3); return { r: t.r, to: G.room?.id }; };
   window.cellOf = (room, x, z) => { const Q = MQ[room], G = Q.G; return [Math.floor((x - Q.at.x) / 0.87 + G.NI / 2), Math.floor((z - Q.at.z) / 0.87 + G.NJ / 2)]; };
-  window.mqRoute = (room, from, to) => {
-    const Q = MQ[room], G = Q.G, Pl = G.P, key = (i, j) => i + ',' + j, Hh = (i, j) => G.h(i, j);
+  window.mqRoute = (room, from, to, floor0 = false) => {   // (floor0: the well's floor, at 0 under every open cell, walked too)
+    const Q = MQ[room], G = Q.G, Pl = G.P, key = (i, j) => i + ',' + j, Hh = (i, j) => G.h(i, j) ?? (floor0 && i >= 0 && j >= 0 && i < G.NI && j < G.NJ ? 0 : null);
     const adj = new Map(), under = new Set(), F = [], VIA = new Map();
     const add = (a, b) => { if (!adj.has(a)) adj.set(a, []); adj.get(a).push(b); };
     for (const f of Pl.flights) {
@@ -95,32 +95,59 @@ const helpers = () => ev(async () => {
     }
     return pts;
   };
-  // walk from where he stands to cell `to` by input: P.go to each waypoint in turn
-  window.mqWalk = (room, to) => {
+  // on a flight's treads: turned to the point (the arrow keys) and forward, as a player picks his way up (the harness's
+  // planner does not plan a flight's treads)
+  window.steer = (x, z, tol, maxT = 8) => { const h = game.hero; let t = 0;
+    while (t < maxT) { const d = Math.hypot(x - h.pos.x, z - h.pos.z); if (d <= tol) return { r: 'arrived', t }; P.face(x, z, 0.5); P.holdFor(['ArrowUp'], Math.min(0.1, d / 6 + 0.02)); t += 0.1; }
+    return { r: 'timeout', t }; };
+  // walk from where he stands to cell `to` by input: P.go to each waypoint in turn (steer on the treads)
+  window.mqWalk = (room, to, floor0 = false) => {
     const G = game, h = G.hero; if (G.room?.id !== room) return { r: 'not in ' + room };
-    const from = cellOf(room, h.pos.x, h.pos.z), r = mqRoute(room, from, to); if (!r) return { r: 'no route', from, to };
+    const from = cellOf(room, h.pos.x, h.pos.z), r = mqRoute(room, from, to, floor0); if (!r) return { r: 'no route', from, to };
     const hp0 = h.hp; let last = null;
     for (let k = 1; k < r.length; k++) {
-      const [x, z, y] = r[k], g = P.go(x, z, { tol: r[k][5] ? 0.2 : 0.35, maxT: 30, fight: false });
+      const [x, z, y] = r[k], g = r[k][5] ? steer(x, z, 0.2) : P.go(x, z, { tol: 0.35, maxT: 30, fight: false });
       last = { k, r: g.r, at: [+h.pos.x.toFixed(2), +h.pos.y.toFixed(2), +h.pos.z.toFixed(2)], want: [r[k][3], r[k][4], +y.toFixed(2)] };
       if (g.r !== 'arrived' || h.pos.y < y - 0.6) return { r: 'failed', last, n: r.length, hp: [hp0, h.hp] };
     }
     return { r: 'arrived', n: r.length, cell: cellOf(room, h.pos.x, h.pos.z), y: +h.pos.y.toFixed(2), hp: [hp0, h.hp] };
   };
+  // from the well's floor after a fall, by input: under the high pads (their tops alone over his head) and between their
+  // stilts to the low step (a pad one layer high), up it; then the comb's way to cell `to`
+  window.floorWalk = (room, to) => {
+    const G = game, h = G.hero, Q = MQ[room], Pl = Q.G, L = 0.434, key = (i, j) => i + ',' + j, under = new Set();
+    for (const f of Pl.P.flights) { if (f[0] === 'P') { const [, i, j, di, dj, , hi, lo] = f, kk = Math.floor((hi - lo - 1) * 0.37 / 0.87); for (let k = 0; k <= kk; k++) under.add(key(i + di * k, j + dj * k)); continue; }
+      const [i, j, di, dj, w, hi, lo] = f, vx = Math.abs(dj), vz = Math.abs(di), kk = Math.floor((hi - lo - 1) * 0.42 / 0.87 - 0.05);
+      for (let q = 0; q < w; q++) for (let k = 0; k <= kk + 1; k++) under.add(key(i + vx * q + di * k, j + vz * q + dj * k)); }
+    const open = (i, j) => i >= 0 && j >= 0 && i < Pl.NI && j < Pl.NJ && !under.has(key(i, j)) && (Pl.h(i, j) == null || Pl.h(i, j) * L - 0.25 > 1.75);
+    const s = cellOf(room, h.pos.x, h.pos.z), prev = new Map([[key(...s), null]]), qu = [s]; let goal = null, step = null;
+    while (qu.length && !goal) { const [a, b] = qu.shift(); for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const x = a + di, z = b + dj;
+      if (Pl.h(x, z) === 1) { goal = [a, b]; step = [x, z]; break; } if (open(x, z) && !prev.has(key(x, z))) { prev.set(key(x, z), key(a, b)); qu.push([x, z]); } } }
+    if (!goal) return { r: 'no way to a step', from: s };
+    const path = []; for (let c = key(...goal); c; c = prev.get(c)) path.unshift(c.split(',').map(Number));
+    const track = []; for (const [i, j] of [...path, step]) { const c = Q.cell(i, j), g = P.go(c.x, c.z, { tol: i === step[0] && j === step[1] ? 0.2 : 0.6, maxT: 20, fight: false }); track.push([i, j, +h.pos.y.toFixed(2)]); if (g.r !== 'arrived') return { r: 'stuck on the floor', at: [i, j], n: path.length, hero: [+(h.pos.x - c.x).toFixed(2), +h.pos.y.toFixed(2), +(h.pos.z - c.z).toFixed(2)], g: g.r, track: track.slice(-10) }; }
+    const up = here(); const w = mqWalk(room, to); return { r: w.r, floorCells: path.length, step, up, w };
+  };
+  // walk off a pad's edge by input: turn to face the point (the arrow keys), forward until he has dropped and landed
+  window.walkOff = (tx, tz, y0) => { const h = game.hero; P.face(tx, tz); for (let s = 0; s < 60 && h.pos.y > y0 - 1; s++) P.holdFor(['ArrowUp'], 0.1);
+    for (let s = 0; s < 120 && !h.onGround; s++) game.step(1 / 30); game.step(2); P.settle(); };
   // a room spot's cell
   window.spotCell = (room, name) => { const s = MQ[room].spots[name]; return cellOf(room, s.x, s.z); };
 });
-const boot = async (q = '') => { await open(page, '?nocine' + q); await menu(page, 'new'); await helpers(); await said(); };
+let BASE0 = null;   // (a new game's flags: setChapter's base, carried over a reload, where the page's own would be the save's)
+const boot = async (q = '') => { await open(page, '?nocine' + q); await menu(page, 'new'); await helpers(); BASE0 ??= await ev(() => BASE); await said(); };
 const reload = async (q = '') => {
   const file = path.join(os.tmpdir(), 'mosqin2112-' + process.pid + '.json');
   await quitAndKeep(page, context, file); await browser.close();
   ({ browser, context, page } = await launch({ width: 1280, height: 720, storageState: file }));
-  await open(page, '?nocine' + q); await menu(page, 'continue'); await helpers(); await said();
+  await open(page, '?nocine' + q); await menu(page, 'continue'); await ev((b) => { window.BASE = b; }, BASE0); await helpers(); await said();
   fs.rmSync(file, { force: true });
 };
 const hallOf = () => ev(() => { const G = game; G.regions.ensure('ih_mosquibee_26_15', 'test'); const R = G.rooms.ih_mosquibee_26_15, I = G.story.ihomes;
   const IH = window.__IH || null; return { exits: R.exits.map((e) => e.room || e.to), entries: Object.keys(R.entries || {}), placed: (window.IHreg?.ih_mosquibee_26_15?.placed || []).map((p) => `${p.name}@${p.x.toFixed(2)},${p.z.toFixed(2)}`) }; });
 
+// (ONLY=falls: the falls, the budget and the ?mosqin=old load alone, for a quick look; the verdict needs the whole run)
+if (!process.env.ONLY) {
 // ================================================================ the switch off: today's interiors exactly
 await boot('&mosqin=old');
 await ev(async () => { window.IHreg = (await import('/src/game/ihomes.js')).IH; });
@@ -168,9 +195,9 @@ await reload();
 const backN = await ev(() => here());
 check('a save in the Nest → Continue: back in the Nest, on its floor', backN.room === 'mq_nest' && backN.floor, backN);
 
-const toQ = await ev(() => { const t = exitTo('mq_queen'); const a = here(); const w = mqWalk('mq_queen', [20, 4]); const g = MQ.mq_queen.gate; return { t, a, w, gate: { col: g.col.enabled, seen: g.g.visible } }; });
+const toQ = await ev(() => { const t = exitTo('mq_queen'); const a = here(); const w = mqWalk('mq_queen', [20, 6]); const g = MQ.mq_queen.gate; return { t, a, w, gate: { col: g.col.enabled, seen: g.g.visible } }; });
 check('the Queen\'s door (INPUT) leads up into her hall; the walk, the steps and the carpet up to the throne\'s dais', toQ.t.to === 'mq_queen' && toQ.a.floor && toQ.w.r === 'arrived', toQ);
-const early = await ev(() => { const r = P.talk('mq_astrid').r; return { r, astrid: !!P.npc('mq_astrid')?.present }; });
+const early = await ev(() => { const S = game.story, dbg = ['mq_astrid', 'mq_guard1'].map((id) => { const n = P.npc(id); return { id, n: !!n, pr: n?.present, pl: S.mq.place(id), open: S.mq.open(), built: !!game.regions.built('mq_queen') }; }); const r = P.talk('mq_astrid').r; return { r, astrid: !!P.npc('mq_astrid')?.present, dbg }; });
 const earlyL = await said();
 check('chapter 5: Queen Astrid before her throne; she says come back later (no blowgun); the arena\'s gate stays barred', early.r === 'talked' && has(earlyL, /Come back when you can shoot a dart/) && toQ.gate.col && toQ.gate.seen, { early, earlyL });
 await shot('mosqin-03-queen');
@@ -186,7 +213,7 @@ const ask = await ev(() => { const G = game; toIsle('mosquibee'); const n = P.np
 const askL = await said();
 check('chapter 6, the blowgun carried (INPUT): Queen Astrid by her great hive: "Not here. Come to my hall." The journal has the test', ask.r === 'talked' && ask.asked && has(askL, /Come to my hall/) && ask.journal.includes('mq_j_trial'), { ask, askL });
 const inv = await ev(() => { const G = game; toRoom('mq_queen', 'nest'); const out = { astridOut: P.npc('mb_astrid')?.present ?? null };
-  out.w = mqWalk('mq_queen', [20, 4]); out.tk = P.talk('mq_astrid').r; const g = MQ.mq_queen.gate; out.gate = { open: G.flags.mq_open, col: g.col.enabled };
+  out.w = mqWalk('mq_queen', [20, 6]); out.tk = P.talk('mq_astrid').r; const g = MQ.mq_queen.gate; out.gate = { open: G.flags.mq_open, col: g.col.enabled };
   out.walk = mqWalk('mq_queen', [42, 9]); out.t = exitTo('mq_arena'); out.at = here(); out.door = G.flags.mq_door; return out; });
 const invL = await said();
 check('inside (INPUT): her outdoor self is away; before her throne the invitation ("You passed my test once..."), the rule, and the arena\'s gate opens', inv.astridOut === false && inv.tk === 'talked' && has(invL, /You passed my test once/) && has(invL, /behind one door/) && inv.gate.open && !inv.gate.col, { inv, invL });
@@ -202,12 +229,13 @@ const peekL = await said();
 check('the gallery (INPUT): up the flight to the walk over the alcoves; down one grate an empty cushion, down the other the Blowtron', peek.w.r === 'arrived' && peek.u1 === 'used' && peek.u0 === 'used' && has(peekL, /an empty cushion/) && has(peekL, /a Blowtron on a red cushion/), { peek, peekL });
 const wrong = await ev(() => { const G = game, f = G.flags, A = MQ.mq_arena, d = f.mq_door, bad = (d + 1) % 3, good = d, D = A.doors[bad], E = A.doors[good];
   const out = {}; out.w = mqWalk('mq_arena', cellOf('mq_arena', D.front.x, D.front.z)); const hp = G.hero.hp;
-  out.u = P.use(D.front.x, D.front.z, { kind: 'mq_door', near: 1.0 }).r; out.lock = !!f.mq_lock; out.laugh = A.crowd.st.laugh > 0 || true; G.step(2.5);
+  let laughs = 0; const L0 = A.crowd.laugh; A.crowd.laugh = (s) => { laughs++; L0(s); };
+  out.u = P.use(D.front.x, D.front.z, { kind: 'mq_door', near: 1.0 }).r; out.lock = !!f.mq_lock; out.laugh = laughs; A.crowd.laugh = L0; G.step(2.5);
   out.shut = D.col.enabled && D.g.visible;
   out.w2 = mqWalk('mq_arena', cellOf('mq_arena', E.front.x, E.front.z)); out.u2 = P.use(E.front.x, E.front.z, { kind: 'mq_door', near: 1.0 }).r; out.still = !f.mq_won && E.col.enabled;
   out.hp = [hp, G.hero.hp]; return out; });
 const wrongL = await said();
-check('a wrong door (INPUT): an empty alcove, the crowd laughs, "Not that one"; the bars drop back', wrong.u === 'used' && wrong.lock && wrong.shut && has(wrongL, /The crowd laughs/) && has(wrongL, /Not that one/), { wrong, wrongL });
+check('a wrong door (INPUT): an empty alcove, the crowd laughs, "Not that one"; the bars drop back', wrong.u === 'used' && wrong.lock && wrong.laugh === 1 && wrong.shut && has(wrongL, /The crowd laughs/) && has(wrongL, /Not that one/), { wrong, wrongL });
 check('after it every door stays shut until he leaves the arena, the right one too', wrong.u2 === 'used' && wrong.still && has(wrongL, /bars won't move/), wrong);
 const again = await ev(() => { const G = game, f = G.flags, A = MQ.mq_arena; const out = {};
   out.w = mqWalk('mq_arena', spotCell('mq_arena', 'queen')); out.t = exitTo('mq_queen'); out.lockGone = !f.mq_lock && f.mq_door == null;
@@ -228,7 +256,7 @@ check('a save in the arena after the win → Continue: back in it, on its floor;
 // ================================================================ the Blowtron bought already: its price
 iso('chapter 6 again by its flags, the gate opened by flag (mq_open), the Blowtron bought at Nara\'s (by flag)');
 await ev(() => { setChapter('pass', { c6_started: true, mq_asked: true, mq_met: true, mq_open: true }); Object.assign(game.hero.arms, { blowgun: true, darts: 6, blowtron: true }); });
-const paid = await ev(() => { const G = game, f = G.flags, A = MQ.mq_arena; toRoom('mq_queen', 'arena'); const t = exitTo('mq_arena'); const d = f.mq_door, D = A.doors[d], coins = G.hero.coins;
+const paid = await ev(() => { const G = game, f = G.flags, A = MQ.mq_arena; toRoom('mq_queen'); const w0 = mqWalk('mq_queen', [42, 9]); const t = exitTo('mq_arena'); if (t.to !== 'mq_arena') return { w0, t }; const d = f.mq_door, D = A.doors[d], coins = G.hero.coins;
   const w = mqWalk('mq_arena', cellOf('mq_arena', D.front.x, D.front.z)); const u = P.use(D.front.x, D.front.z, { kind: 'mq_door', near: 1.0 }).r; G.step(1); P.settle();
   return { t: t.to, w: w.r, u, won: !!f.mq_won, paid: !!f.mq_paid, coins: [coins, G.hero.coins] }; });
 const paidL = await said();
@@ -240,32 +268,50 @@ const later = [];
 for (const [key, re, dress] of [['council', /Barrels where the crowd stood/, 'barrels'], ['network', /The arena feasts today/, 'feast']]) {
   await ev((k) => { setChapter(k, { mq_asked: true, mq_met: true, mq_open: true, mq_won: true, mq_wonDoor: 1 }); game.hero.arms.blowtron = true; }, key);
   const r = await ev((dress) => { const G = game, A = toRoom('mq_arena') && MQ.mq_arena; const out = { dress: A.dress[dress].visible, crowd: A.crowd.groups[0].visible, door: !A.doors[1].col.enabled };
-    toRoom('mq_queen', 'nest'); out.w = mqWalk('mq_queen', [20, 4]).r; out.tk = P.talk('mq_astrid').r; return out; }, dress);
+    toRoom('mq_queen', 'nest'); out.w = mqWalk('mq_queen', [20, 6]).r; out.tk = P.talk('mq_astrid').r; return out; }, dress);
   const L = await said();
   later.push({ key, ...r, line: linesOf(L, 'mq_astrid') });
   check(`after the win, ${key}: the Queen's own line for it (INPUT) and the arena dressed for it (${dress})`, r.tk === 'talked' && has(L, re) && r.dress && r.door && (key === 'council' ? !r.crowd : r.crowd), { r, L });
 }
 
+} else { await boot(); await ev(async () => { window.IHreg = (await import('/src/game/ihomes.js')).IH; }); }
+
 // ================================================================ falls
 iso('the Nest: a fall off the ground pad and one off the top pad, put on their edges by hand; the way back by input');
-const falls = await ev(() => { const G = game, h = G.hero, Q = MQ.mq_nest, out = {}; setChapter('pass');
-  const drop = (i, j, a) => { toRoom('mq_nest'); h.hp = h.maxHp; const c = Q.cell(i, j); h.pos.set(c.x, c.y + 0.02, c.z); h.angle = a; h.vy = 0; h.onGround = true; G.lastSafe = { x: c.x, z: c.z, y: c.y }; G.camRig.snap(); G.step(0.2);
-    const y0 = h.pos.y, hp = h.hp; let down = false; for (let s = 0; s < 40 && !(h.onGround && h.pos.y < y0 - 1); s++) P.holdFor(['ArrowUp'], 0.1); G.step(1.5); P.settle(); return { from: +y0.toFixed(2), to: +h.pos.y.toFixed(2), lost: hp - h.hp }; };
-  out.low = drop(14, 38, Math.PI / 2);   // the ground pad's strip, east off it
-  out.top = drop(17, 3, 0);              // the top pad (10 m), off its north edge
-  // the way back by input from the well floor: to the flap pad's foot, then the route to the keepers' pad
-  const f = Q.cell(21.5, 51.4); out.floor = P.go(f.x, f.z + 1.4, { tol: 0.6, maxT: 120 }).r; out.flap = P.go(Q.cell(21, 53).x, Q.cell(21, 53).z, { tol: 0.4, maxT: 60 }).r;
-  out.back = mqWalk('mq_nest', spotCell('mq_nest', 'street')); out.end = here(); return out; });
+const falls = await ev(() => { const G = game, h = G.hero, out = {}; setChapter('pass'); toRoom('mq_nest'); const Q = MQ.mq_nest;
+  // (put on a pad's cell by hand, then walked off its edge by input: P.go to a point two cells out)
+  const drop = (i, j, di, dj) => { toRoom('mq_nest'); h.hp = h.maxHp; const c = Q.cell(i, j); h.pos.set(c.x, c.y + 0.02, c.z); h.vy = 0; h.onGround = true; G.lastSafe = { x: c.x, z: c.z, y: c.y }; G.camRig.snap(); G.step(0.3);
+    const y0 = h.pos.y, hp = h.hp, t = Q.cell(i + 2 * di, j + 2 * dj); walkOff(t.x, t.z, y0);
+    return { from: +y0.toFixed(2), to: +h.pos.y.toFixed(2), lost: hp - h.hp, room: G.room?.id }; };
+  out.low = drop(14, 38, 1, 0);   // (the ground pad's west strip, off its east side)
+  out.top = drop(17, 3, 0, -1);   // (the top pad, 10 m, off its north side)
+  // the way back by input: over the well's floor to the flap pad by the south wall, its steps, the comb up to the keepers' pad
+  out.back = floorWalk('mq_nest', spotCell('mq_nest', 'street')); out.end = here();
+  // and in the Queen's hall and the arena: off a high pad to the floor, the way back up by input
+  for (const [room, from, to, dir] of [['mq_queen', [27, 11], [20, 6], [0, 1]], ['mq_arena', [3, 7], [8, 14], [0, 1]]]) {
+    toRoom(room); const Qr = MQ[room], c = Qr.cell(...from); h.hp = h.maxHp; h.pos.set(c.x, c.y + 0.02, c.z); h.vy = 0; G.lastSafe = { x: c.x, z: c.z, y: c.y }; G.camRig.snap(); G.step(0.3);
+    const t = Qr.cell(from[0] + 3 * dir[0], from[1] + 3 * dir[1]); walkOff(t.x, t.z, c.y);
+    const land = here(); out[room] = { land, back: floorWalk(room, to), end: here() }; }
+  return out; });
 check('falls: off the ground pad onto the well\'s floor (2.2 m) costs no life', falls.low.to < 0.5 && falls.low.lost === 0, falls.low);
-check('falls: off the top pad (10 m) onto the well\'s floor: 2 life lost', falls.top.from > 9.5 && falls.top.to < 0.5 && falls.top.lost === 2, falls.top);
-check('from the well\'s floor (INPUT): up onto the flap pad by the south wall and back up through the comb to the keepers\' pad', falls.back.r === 'arrived' && falls.end.room === 'mq_nest' && Math.abs(falls.end.y - 5.64) < 0.1, falls);
+check('falls: off the top pad (10 m) onto the well\'s floor: 2 life lost, and he stays in the Nest', falls.top.from > 9.5 && falls.top.to < 0.5 && falls.top.lost === 2 && falls.top.room === 'mq_nest', falls.top);
+check('from the well\'s floor (INPUT): under the high pads to the low pad by the south wall, up it and back up through the comb to the keepers\' pad', falls.back.r === 'arrived' && falls.end.room === 'mq_nest' && Math.abs(falls.end.y - 5.64) < 0.1, falls.back);
+for (const room of ['mq_queen', 'mq_arena']) check(`${room}: a fall to the well's floor, and the way back up by input (under the pads, the low step)`, falls[room].land.y < 0.1 && falls[room].back.r === 'arrived' && falls[room].end.floor, falls[room]);
 
 // ================================================================ budget
 const budget = await ev(() => { const G = game, out = {}, r = G.renderer.renderer;
   const meas = () => { let c = 0, t = 0; for (let i = 0; i < 3; i++) { r.info.reset(); G.renderer.render(); c = r.info.render.calls; t = r.info.render.triangles; } return [c, t]; };
   const S = { mq_nest: [['street'], ['queen'], ['mq_w1'], [20, 22], [33, 42], [22, 50]], mq_queen: [['nest'], ['arena'], ['mq_astrid'], [20, 15], [13, 10], [28, 21]], mq_arena: [['queen'], ['door0'], ['door2'], ['peek1'], [16, 2], [15, 18]] };
   for (const [room, list] of Object.entries(S)) { toRoom(room); out[room] = list.map((s) => { const Q = MQ[room], p = s.length === 1 ? Q.spots[s[0]] : { ...Q.cell(s[0], s[1]), a: 0 }; G.hero.pos.set(p.x, p.y + 0.02, p.z); G.hero.angle = p.a || 0; G.lastSafe = { x: p.x, z: p.z, y: p.y }; G.camRig.snap(); G.step(0.4); return [s.join(','), ...meas()]; }); }
-  out.quality = G.settings.quality; return out; });
+  out.quality = G.settings.quality;
+  // every spot, bonus pot and person of the three rooms stands on the floor under it (none in the air or in a pad)
+  out.floor = [];
+  for (const room of Object.keys(S)) { toRoom(room); G.story.refreshCast(); const Q = MQ[room], R = G.rooms[room];
+    const pts = [...Object.entries(Q.spots).map(([k, p]) => ['spot ' + k, p]), ...(R.givers || []).map((g) => ['pot ' + g.id, g]),
+      ...G.npcs.filter((n) => n.present && n.def.id.startsWith('mq_')).map((n) => ['npc ' + n.def.id, n.pos])];
+    for (const [k, p] of pts) { const gy = G.physics.groundAt(p.x, p.z, p.y + 0.5); if (Math.abs(gy - p.y) > 0.06) out.floor.push([room, k, +p.y.toFixed(2), +gy.toFixed(2)]); } }
+  return out; });
+check('every spot, bonus pot and person of the three rooms stands on the floor under it', budget.floor.length === 0, budget.floor);
 const LIM = { mq_nest: [95, 250000], mq_queen: [85, 200000], mq_arena: [95, 250000] };
 for (const room of Object.keys(LIM)) check(`budget (SwiftShader, 1280x720, ${budget.quality}): ${room} at six spots within ${LIM[room][0]} draw calls and ${LIM[room][1]} triangles`, budget[room].every(([, c, t]) => c <= LIM[room][0] && t <= LIM[room][1]), budget[room]);
 

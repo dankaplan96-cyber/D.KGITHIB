@@ -116,7 +116,10 @@ function pads(B, G, M, { skip = () => false, stiltTo = 0 } = {}) {
   const k = B.k;
   for (const r of rects(G, (i, j) => (skip(i, j) ? null : G.h(i, j)))) {
     const top = r.k * L, w = r.w * C, d = r.d * C, cx = G.X(r.i) + (r.w - 1) * C / 2, cz = G.Z(r.j) + (r.d - 1) * C / 2;
-    B.col(cx, cz, w / 2 + 0.04, d / 2 + 0.04, top, { seeThrough: true });
+    // (a pad high enough to walk under is its top alone, 0.25 m, and its stilts: from the well's floor after a fall he
+    //  walks under it, as its stilts show, to the low step up; a lower one is solid to the floor)
+    const hollow = top - 0.25 > 1.75;
+    B.col(cx, cz, w / 2 + 0.04, d / 2 + 0.04, top, hollow ? { seeThrough: true, bottom: top - 0.25 } : { seeThrough: true });
     const bridge = Math.min(r.w, r.d) <= 2 && Math.max(r.w, r.d) >= 2;
     if (bridge) {   // planks across the walk, two stringers under it
       const along = r.w > r.d, n = Math.max(1, Math.round((along ? w : d) / 0.3));
@@ -132,7 +135,7 @@ function pads(B, G, M, { skip = () => false, stiltTo = 0 } = {}) {
     const pts = new Set();
     for (let a = 0; a <= nx; a++) for (const b of [0, nz]) pts.add((-w / 2 + 0.12 + (w - 0.24) * a / nx).toFixed(2) + ',' + (-d / 2 + 0.12 + (d - 0.24) * b / nz).toFixed(2));
     for (let b = 0; b <= nz; b++) for (const a of [0, nx]) pts.add((-w / 2 + 0.12 + (w - 0.24) * a / nx).toFixed(2) + ',' + (-d / 2 + 0.12 + (d - 0.24) * b / nz).toFixed(2));
-    for (const p of pts) { const [ox, oz] = p.split(',').map(Number); k.add(cyl(0.075, 0.09, hgt, 7), M.stilt, cx + ox, y0 + hgt / 2, cz + oz); }
+    for (const p of pts) { const [ox, oz] = p.split(',').map(Number); k.add(cyl(0.075, 0.09, hgt, 7), M.stilt, cx + ox, y0 + hgt / 2, cz + oz); if (hollow) B.ccol(cx + ox, cz + oz, 0.1, top - 0.25, { noStand: true, seeThrough: true }); }
     if (hgt > 1.6) for (const s of [-1, 1]) k.add(rbox(w - 0.2, 0.07, 0.07, 0), M.stilt, cx, y0 + hgt * 0.45, cz + s * (d / 2 - 0.12), 0, { rz: (s * 0.5) * Math.min(1, hgt / w) });
   }
 }
@@ -158,7 +161,8 @@ function flights(B, G, M, list) {
     const len = n * run, mx = fx + ux * len / 2, mz = fz + uz * len / 2, slope = Math.atan2((n) * L, len);
     for (const s of along ? [1] : [-1, 1]) {   // (a flight along a face: no rail on the face's side, where he steps off)
       const sx = mx + vx * s * (wd / 2 + 0.05), sz = mz + vz * s * (wd / 2 + 0.05), my = (hi - n / 2 - 0.5) * L;
-      k.add(rbox(ux ? Math.hypot(len, n * L) : 0.08, 0.22, uz ? Math.hypot(len, n * L) : 0.08, 0.02), M.wood, sx, my - 0.12, sz, 0, ux ? { rz: -Math.sign(ux) * slope } : { rx: Math.sign(uz) * slope });
+      k.add(rbox(ux ? Math.hypot(len, n * L) : 0.08, 0.22, uz ? Math.hypot(len, n * L) : 0.08, 0), M.wood, sx, my - 0.12, sz, 0, ux ? { rz: -Math.sign(ux) * slope } : { rx: Math.sign(uz) * slope });
+      // (the stringer a plain box, as the treads: a 0.02 m bevel on a 0.08 m beam does not show at the game's camera)
       // the rail: on a flight along a face it leaves the two lowest treads free, where he steps on from the pad beside
       const nr = along ? n - 2 : n, lr = nr * run, rx = fx + ux * lr / 2, rz = fz + uz * lr / 2, ry = (hi - nr / 2 - 0.5) * L;
       if (nr >= 2) {
@@ -247,7 +251,8 @@ function wellFloor(B, G, M) {
 const reg0 = (id, B, G) => {
   const R = B.room;
   (R.bounds ??= []).push({ x0: B.cx - G.W / 2, x1: B.cx + G.W / 2, z0: B.cz - G.D / 2, z1: B.cz + G.D / 2 });
-  const cell = (i, j) => { const hh = G.h(Math.floor(i), Math.floor(j)); return { x: B.cx + G.X(i), z: B.cz + G.Z(j), y: (hh ?? 0) * L }; };
+  const cell = (i, j) => { const hh = G.h(Math.floor(i + 0.5), Math.floor(j + 0.5));   // (the cell the point lies in: X(i) is i's centre + 0.5)
+  return { x: B.cx + G.X(i), z: B.cz + G.Z(j), y: (hh ?? 0) * L }; };
   MQ[id] = { cell, spots: {}, looks: [], G, at: { x: B.cx, z: B.cz } };
   return MQ[id];
 };
@@ -278,16 +283,16 @@ function nest(scene, physics) {
   // pods on the decks and on the high pads; comb racks along the walks; a lamp of wax on a post here and there
   const podsAt = [[24.5, 12.6], [27.2, 12.4], [25.6, 15.2], [40.4, 36.6], [43, 36.5], [41.6, 39.3], [16.2, 4.2], [19.1, 4.6], [1.6, 23.4], [3.2, 27.2], [10.2, 9.6], [35, 17.6], [33.6, 20.4]];
   for (const [i, j] of podsAt) {
-    const onDeck = deckKey(Math.floor(i), Math.floor(j)), y = onDeck ? 16 * L : (G.h(Math.floor(i), Math.floor(j)) ?? 0) * L;
+    const onDeck = deckKey(Math.floor(i + 0.5), Math.floor(j + 0.5)), y = onDeck ? 16 * L : (G.h(Math.floor(i + 0.5), Math.floor(j + 0.5)) ?? 0) * L;
     k.at(G.X(i), y, G.Z(j), (i * 3 + j) % 6, () => pod(k, M, onDeck ? 1.15 : 0.95));
     if (!onDeck) B.ccol(G.X(i), G.Z(j), 0.36, y + 1.6, { noStand: true });
   }
   Q.pods = podsAt.map(([i, j]) => Q.cell(i, j));
   for (const [i, j, ry] of [[29.5, 40.6, 0], [6.6, 38.4, Math.PI / 2], [22, 33.5, Math.PI / 2], [35.5, 12.2, 0]]) {
-    const y = (G.h(Math.floor(i), Math.floor(j)) ?? 0) * L; B.put(G.X(i), G.Z(j), ry, (kk) => rack(kk, M), { y });
+    const y = (G.h(Math.floor(i + 0.5), Math.floor(j + 0.5)) ?? 0) * L; B.put(G.X(i), G.Z(j), ry, (kk) => rack(kk, M), { y });
   }
   for (const [i, j] of [[2, 35], [12.5, 45.8], [26.4, 6.6], [31, 44], [21.6, 54.6], [9.5, 14.5], [24.2, 30.3]]) {
-    const y = (G.h(Math.floor(i), Math.floor(j)) ?? 0) * L, x = G.X(i), z = G.Z(j);
+    const y = (G.h(Math.floor(i + 0.5), Math.floor(j + 0.5)) ?? 0) * L, x = G.X(i), z = G.Z(j);
     k.add(cyl(0.05, 0.06, 2.1, 6), M.wood, x, y + 1.05, z); k.add(sphere(0.2, 10, 8), MAT.glow('#ffd070', '#ffa020', 1.6), x, y + 2.25, z);
     B.ccol(x, z, 0.1, y + 2.2, { noStand: true });
     B.light('#ffc870', 2.6, 11, x, y + 2.4, z);
@@ -309,7 +314,8 @@ function nest(scene, physics) {
   R.spawn = { x: st.x, z: st.z, a: st.a };
   R.entries = { ih_mosquibee_26_15: { ...R.spawn }, mq_queen: { x: qd.x, z: qd.z, a: qd.a } };
   // the two workers (story/mosqin.js): one by the pods of the ground pad, one by the Queen's door
-  spot(Q, 'mq_w1', 28.6, 42.2, -0.6); spot(Q, 'mq_w2', 27.6, 3.4, -Math.PI / 2);
+  // (off the walk's line: the corner of the ground pad's east strip, and the side of the pad before the Queen's door)
+  spot(Q, 'mq_w1', 35, 43, -0.6); spot(Q, 'mq_w2', 27, 6, -Math.PI / 2);
   look(Q, 'mq_pod', 40.4, 36.6, 1.6, 16 * L - 3);   // (the deck's pods, seen from the walk under them)
   look(Q, 'mq_well', 21.5, 45, 1.2);
   Q.flights = F;
@@ -355,7 +361,7 @@ function queen(scene, physics) {
     k.add(rbox(2 * C, 0.025, C + 0.01, 0.005), M.carpet, G.X(gi(20.5)), h * L + 0.012, G.Z(j));
   }
   // pods in their stands at the walls, as the original's; lamps
-  for (const [x, z] of [[12.5, 25.5], [28.5, 25.5], [12.5, 30], [28.5, 30], [16, 46], [33, 46]]) { const c = Q.cell(gi(x), gj(z)); if (!G.h(gi(Math.floor(x)), gj(Math.floor(z)))) continue; k.at(G.X(gi(x)), c.y, G.Z(gj(z)), x, () => pod(k, M, 0.9)); B.ccol(G.X(gi(x)), G.Z(gj(z)), 0.32, c.y + 1.5, { noStand: true }); }
+  for (const [x, z] of [[12.5, 25.5], [28.5, 25.5], [12.5, 30], [28.5, 30], [16, 46], [33, 46]]) { const c = Q.cell(gi(x), gj(z)); if (!G.h(gi(Math.floor(x + 0.5)), gj(Math.floor(z + 0.5)))) continue; k.at(G.X(gi(x)), c.y, G.Z(gj(z)), x, () => pod(k, M, 0.9)); B.ccol(G.X(gi(x)), G.Z(gj(z)), 0.32, c.y + 1.5, { noStand: true }); }
   for (const [x, z] of [[15.5, 33.5], [29.5, 33.5], [21.5, 50], [12.5, 44.5], [36.5, 32.5]]) {
     const c = Q.cell(gi(x), gj(z)); k.add(cyl(0.05, 0.06, 2.1, 6), M.wood, G.X(gi(x)), c.y + 1.05, G.Z(gj(z))); k.add(sphere(0.2, 10, 8), MAT.glow('#ffd070', '#ffa020', 1.6), G.X(gi(x)), c.y + 2.25, G.Z(gj(z)));
     B.ccol(G.X(gi(x)), G.Z(gj(z)), 0.1, c.y + 2.2, { noStand: true }); B.light('#ffc870', 2.4, 11, G.X(gi(x)), c.y + 2.4, G.Z(gj(z)));
@@ -458,7 +464,7 @@ function arena(scene, physics) {
   // banners on the far wall, lamps
   for (const x of [gi(38), gi(41)]) { k.add(plane(1.0, 2.6), M.red, G.X(x), 8, -G.D / 2 + 0.05); k.add(cyl(0.04, 0.04, 1.3, 6), M.gold, G.X(x), 9.35, -G.D / 2 + 0.1, 0, { rz: Math.PI / 2 }); }
   for (const [x, z] of [[gi(42.2), gj(42.2)], [gi(53.2), gj(42.2)], [gi(42.2), gj(53.2)], [gi(53.2), gj(53.2)]]) {
-    const y = (G.h(Math.floor(x), Math.floor(z)) ?? 2) * L; k.add(cyl(0.05, 0.06, 2.1, 6), M.wood, G.X(x), y + 1.05, G.Z(z)); k.add(sphere(0.2, 10, 8), MAT.glow('#ffd070', '#ffa020', 1.6), G.X(x), y + 2.25, G.Z(z));
+    const y = (G.h(Math.floor(x + 0.5), Math.floor(z + 0.5)) ?? 2) * L; k.add(cyl(0.05, 0.06, 2.1, 6), M.wood, G.X(x), y + 1.05, G.Z(z)); k.add(sphere(0.2, 10, 8), MAT.glow('#ffd070', '#ffa020', 1.6), G.X(x), y + 2.25, G.Z(z));
     B.ccol(G.X(x), G.Z(z), 0.1, y + 2.2, { noStand: true });
   }
   B.light('#ffe0b0', 3.2, 22, G.X(gi(47.5)), 8, G.Z(gj(46))); B.light('#ffc870', 2.4, 14, G.X(gi(47.5)), 6, G.Z(gj(38)));

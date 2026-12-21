@@ -399,8 +399,8 @@ export class Story {
         if (r !== undefined && (i <= this.index || r === null)) { p = r; wait = false; }
       }
       if (wait) { n.setPresent(false); continue; }
+      if (p === undefined) p = this.mq.place(n.def.id);   // (MOSQIN-2112: the Queen, her guards, the Nest's workers, Bzzra in the stands; Astrid and Bzzra away outdoors while he is inside. Before the pending skip: theirs are pending until their room is built, and mq.place reads that)
       if (n.def.pending && p === undefined) continue;   // (his own area not built yet: he stays hidden: Game.addActors)
-      if (p === undefined) p = this.mq.place(n.def.id);   // (MOSQIN-2112: the Queen, her guards, the Nest's workers, Bzzra in the stands; Astrid and Bzzra away outdoors while he is inside)
       if (p === undefined) p = this.ferry.place(n.def.id);   // (U-1: the ferry's people; Oshra off the spaceport's rail once the line runs)
       if (p === undefined) p = this.oneplace.place(n.def.id);   // (U-2: Brix at the family table; off his bench meanwhile)
       if (p === undefined) p = this.offwall.place(n.def.id);   // (U-3: Tali at her bell behind the School)
