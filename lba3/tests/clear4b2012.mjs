@@ -6,9 +6,10 @@
 //   2  the ticket turned to the wheel, the jar, the arch: Next: push the arch past the wheel and the jar; the star on that arch
 //   3  the north arch: solid rock (unchanged)
 //   4  the arch behind the jar pushed: the catacombs to their far door; Next: go through the iron door
-//   5  in the catacombs: Next: the mites hear the planks, go Discreet (its key); the star on the far door; the Hint's keys
-//   6  Discreet by its key, over the planks (none knocks) to the far door, into the old room: the lens on its mount; Next:
-//      turn it to the cracked wall first;
+//   5  in the catacombs: Next: ring the bell (the ball's key), the mites go to it; the star on the far door; the Hint's keys
+//   6  as the line says: along the quiet sand, the ball on the bell, the mites go to it; then Discreet by its key, over the
+//      planks (none knocks) to the far door (the mites' states and his health logged), into the old room: the lens on its
+//      mount; Next: turn it to the cracked wall first;
 //      the star on the mount; "I remember this room." still comes after a few quiet seconds
 //   7  the lens turned: its sub-line ticked (the headline alone); then taken: the guardian's step as before
 //   8  loads in the middle (a save with the board read; one in the catacombs) and the door found without the board
@@ -77,7 +78,7 @@ async function walk(ON) {
   const tag = ON ? 'ON ' : 'OLD', T = (k) => ev((k) => window.I.t(k), k);
   const L = Object.fromEntries(await Promise.all(['cl4b_obj_door', 'cl4b_sub_ticket', 'cl4b_sub_arch', 'cl4b_obj_cata', 'cl4b_sub_in', 'cl4b_obj_lens', 'cl4b_sub_turn',
     't163_obj_door', 't163_sub_board', 't163_obj_cata', 't163_obj_lens', 't163_obj_guard', 'obj_next'].map(async (k) => [k, await T(k)])));
-  L.cl4b_sub_quiet = await ev(() => window.I.t('cl4b_sub_quiet', { d: game.hud.key('b4') }));
+  L.cl4b_sub_bell = await ev(() => window.I.t('cl4b_sub_bell', { ball: game.hud.key('ball') }));
   const nx = (k) => (k ? L.obj_next + ' ' + L[k] : '');
   // ---------------------------------------------------------------- 1 the east floor, the board not read
   let s = await into('butemple', [50.5, 18.6], RODE);
@@ -106,25 +107,34 @@ async function walk(ON) {
   // ---------------------------------------------------------------- 5 into the catacombs
   r = await ev(() => { const G = game, e = G.room.exits.find((x) => x.room === 'bu_cata'); const th = P.through(e.x, e.z); P.settle(); window.said();
     const far = G.room.exits.find((x) => x.room === 'bu_old'); const hud = Q(far, false); return { th: th.r, hud: hud.next, q: Q(far) }; });
-  check(`${tag} 5 in the catacombs (the HUD as it stands on arrival): ` + (ON ? 'Next: the mites hear the planks, go Discreet (its key); the Hint names Discreet\'s key and the ball\'s' : 'the old headline, no sub-line; the old Hint row') + '; the star on the far door',
-    r.q.room === 'bu_cata' && r.q.head === (ON ? L.cl4b_obj_cata : L.t163_obj_cata) && r.q.next === (ON ? nx('cl4b_sub_quiet') : '') && r.q.next.includes(r.q.d4) === ON && r.hud === r.q.next && r.q.starD < 0.3 && r.q.hint?.id === 't163:cata'
+  check(`${tag} 5 in the catacombs (the HUD as it stands on arrival): ` + (ON ? 'Next: ring the bell (the ball\'s key), the mites go to it; the Hint names the ball\'s key and Discreet\'s' : 'the old headline, no sub-line; the old Hint row') + '; the star on the far door',
+    r.q.room === 'bu_cata' && r.q.head === (ON ? L.cl4b_obj_cata : L.t163_obj_cata) && r.q.next === (ON ? nx('cl4b_sub_bell') : '') && r.q.next.includes(r.q.ball) === ON && r.hud === r.q.next && r.q.starD < 0.3 && r.q.hint?.id === 't163:cata'
       && (ON ? r.q.hint.sol === 'cl4b_h_cata_sol' && r.q.hint.text.includes(r.q.d4) && r.q.hint.text.includes(r.q.ball) : r.q.hint.sol === 't163_h_cata_sol'), r);
   await shot(`${ON ? 'after' : 'before'}-5-catacombs`);
+  // ---------------------------------------------------------------- 6 the sub-line's way: the ball on the bell from the sand walk
+  r = await ev(async () => { const { cellWorld } = await import('/src/game/temple161plan.js'); const G = game, C = G.rooms.bu_cata.t163, tg = C.bellTarget; P.release();
+    for (const [i, j] of [[7.5, 8.2], [9.8, 8.0], [9.8, 4.5], [19.5, 4.5]]) { const w = cellWorld('bu_cata', i, j); P.go(w.x, w.z, { tol: 0.6, maxT: 30, fight: false }); }
+    P.throwAt(tg.x, tg.z); for (let i = 0; i < 30; i++) G.step(1 / 30);
+    const heed = G.enemies.filter((e) => /^t163m/.test(e.def?.id || '')).map((e) => ({ id: e.def.id, st: e.state, to: e.heedAt ? +Math.hypot(e.heedAt.x - tg.x, e.heedAt.z - tg.z).toFixed(1) : null }));
+    return { rung: !!G.flags.t163_bellRung, heed }; });
+  check(`${tag} 6 along the quiet sand, the ball (its key) on the bell: it rings, and the mites go to it (the sub-line's promise)`, r.rung && r.heed.filter((e) => e.st === 'heed' && e.to != null && e.to < 0.5).length >= 1, r);
   // ---------------------------------------------------------------- 6 in Discreet over the planks to the far door, into the old room
   r = await ev(async () => { const { cellWorld } = await import('/src/game/temple161plan.js'); const G = game, C = G.rooms.bu_cata.t163, h = G.hero, B = C.plankBox; let knocks = 0; const onPlanks = [], legs = [];
     const kick0 = () => C.planks.filter((p) => p.kick > 0).length;
     const cell = () => { try { const R = G.rooms.bu_cata, c0 = R.t161.cell(0, 0), c1 = R.t161.cell(1, 1), k = c1.x - c0.x; return [+((h.pos.x - c0.x) / k).toFixed(1), +((h.pos.z - c0.z) / k).toFixed(1)]; } catch { return [+h.pos.x.toFixed(1), +h.pos.z.toFixed(1)]; } };
-    // (as the sub-line says: Discreet by its key, out of the entrance east to where the two walks meet, south onto the
-    //  planks, along them into the burial room and the passage; plan C163: the entrance i 1-8, the meeting i 9-10 j 7-9,
-    //  the planks j 10-14, the burial room i 23-28, the passage i 29-31 j 7-9)
-    P.tap('Digit4', 0.1); const mode = h.behaviour;
-    for (const [i, j] of [[7.5, 8.6], [9.8, 9.0], [10.5, 11.0], [21.5, 11.0], [25.5, 9.5], [30.5, 8.0]]) { const w = cellWorld('bu_cata', i, j);
-      const g = P.go(w.x, w.z, { tol: 0.7, maxT: 40, fight: false, stopWhen: () => { knocks = Math.max(knocks, kick0()); if (h.pos.x > B.x0 && h.pos.x < B.x1 && h.pos.z > B.z0 && h.pos.z < B.z1 && onPlanks.length < 6) onPlanks.push([legs.length, +(h.pos.x - B.x0).toFixed(2), +(h.pos.z - B.z0).toFixed(2), +(h.speed || 0).toFixed(1), h.behaviour]); return false; } });
+    // (the sand walk does not reach the burial room (CLEAR-4.md, steps 27-28): back west along it to where the two walks
+    //  meet, then Discreet by its key, south onto the planks, along them into the burial room and the passage; plan C163:
+    //  the meeting i 9-10 j 7-9, the sand j 2-6, the planks j 10-14, the burial room i 23-28, the passage i 29-31 j 7-9)
+    P.tap('Digit4', 0.1); const mode = h.behaviour, hp0 = h.hp, mites = {};
+    const mite = () => { for (const e of G.enemies) if (/^t163m/.test(e.def?.id || '')) (mites[e.def.id] ||= new Set()).add(e.state); };
+    for (const [i, j] of [[9.8, 4.5], [9.8, 9.0], [10.5, 11.0], [21.5, 11.0], [25.5, 9.5], [30.5, 8.0]]) { const w = cellWorld('bu_cata', i, j);
+      const g = P.go(w.x, w.z, { tol: 0.7, maxT: 40, fight: false, stopWhen: () => { mite(); knocks = Math.max(knocks, kick0()); if (h.pos.x > B.x0 && h.pos.x < B.x1 && h.pos.z > B.z0 && h.pos.z < B.z1 && onPlanks.length < 6) onPlanks.push([legs.length, +(h.pos.x - B.x0).toFixed(2), +(h.pos.z - B.z0).toFixed(2), +(h.speed || 0).toFixed(1), h.behaviour]); return false; } });
       legs.push([g.r, cell()]); }
     P.release();
     const e = G.room.exits.find((x) => x.room === 'bu_old'); const t = P.through(e.x, e.z); P.settle(); window.said();
     P.tap('Digit1', 0.1);
-    return { t: t.r, mode, knocks, onPlanks, legs, hp: G.hero.hp, dead: !!G.hero.dead, roomFlag: !!G.flags.t163_room, q: Q(G.rooms.bu_old?.t163?.mount) }; });
+    return { t: t.r, mode, knocks, onPlanks, legs, mites: Object.fromEntries(Object.entries(mites).map(([k, v]) => [k, [...v]])), hp0, hp: G.hero.hp, dead: !!G.hero.dead, roomFlag: !!G.flags.t163_room, q: Q(G.rooms.bu_old?.t163?.mount) }; });
+  console.log(`INFO ${tag} 6 the crossing: the mites' states ${JSON.stringify(r.mites)}, his health ${r.hp0} → ${r.hp}`);
   check(`${tag} 6 Discreet (its key), over the planks (no plank knocked) to the far door, into the old room: ` + (ON ? 'take the lens from its mount, Next: turn it to the cracked wall first' : 'the old headline') + '; the star on the mount; the Hint\'s lens row',
     r.q.room === 'bu_old' && r.roomFlag && !r.dead && r.mode === 'discreet' && r.knocks === 0 && r.onPlanks.length > 0 && r.q.head === (ON ? L.cl4b_obj_lens : L.t163_obj_lens) && r.q.next === (ON ? nx('cl4b_sub_turn') : '') && r.q.starD < 0.3 && r.q.hint?.id === 't163:lens' && r.q.hint.text.includes(r.q.k), r);
   await shot(`${ON ? 'after' : 'before'}-6-oldroom`);
@@ -143,7 +153,7 @@ async function walk(ON) {
   check(`${tag} 8 a save with the board read loads: ` + (ON ? 'Next: push the arch past the wheel and the jar' : 'the old sub-line ticked') + '; the star on that arch', s.room === 'butemple' && r.next === (ON ? nx('cl4b_sub_arch') : '') && r.starD < 0.3, { s, r });
   s = await into('bu_cata', [7.5, 9.0], { ...RODE, t163_read: true, t163_door: true });
   r = await ev(() => Q(game.room.exits.find((x) => x.room === 'bu_old')));
-  check(`${tag} 8 a save in the catacombs loads: ` + (ON ? 'Next: go Discreet' : 'the old headline') + '; the star on the far door', s.room === 'bu_cata' && r.head === (ON ? L.cl4b_obj_cata : L.t163_obj_cata) && r.next === (ON ? nx('cl4b_sub_quiet') : '') && r.starD < 0.3, { s, r });
+  check(`${tag} 8 a save in the catacombs loads: ` + (ON ? 'Next: ring the bell' : 'the old headline') + '; the star on the far door', s.room === 'bu_cata' && r.head === (ON ? L.cl4b_obj_cata : L.t163_obj_cata) && r.next === (ON ? nx('cl4b_sub_bell') : '') && r.starD < 0.3, { s, r });
   s = await into('butemple', [50.5, 18.6], RODE);
   r = await ev(() => { const G = game, S = G.story.t163.T.service; const u = P.use(S.x, S.z, { kind: 't163' }); return { door: !!G.flags.t163_door, read: !!G.flags.t163_read, said: window.said(), q: Q(S) }; });
   check(`${tag} 8 the door found without the board ("Iron under the paint. A door!"): the catacombs' step`, r.door && !r.read && r.said.includes(await T('t163_tw_door_early')) && r.q.head === (ON ? L.cl4b_obj_cata : L.t163_obj_cata), r);
@@ -152,6 +162,9 @@ async function walk(ON) {
     s = await into('butemple', [50.5, 18.6], RODE);
     r = await ev(() => { window.I.setLang('he'); game.step(0.05); const q = Q(game.story.t163.T.frame); const he = { obj: window.I.t('cl4b_obj_door'), sub: window.I.t('cl4b_sub_ticket') }; window.I.setLang('en'); game.step(0.05); game.updateObjective(); return { q, he }; });
     check(`${tag} 9 Hebrew: the headline and its Next: line in Hebrew`, /[\u0590-\u05ff]/.test(r.q.head) && r.q.head.includes(r.he.obj.replace(/[\u200e\u200f\u2066-\u2069]/g, '').slice(0, 8)) && /[\u0590-\u05ff]/.test(r.q.next), r);
+    s = await into('bu_cata', [7.5, 9.0], { ...RODE, t163_read: true, t163_door: true });
+    r = await ev(() => { window.I.setLang('he'); game.step(0.05); const q = Q(game.room.exits.find((x) => x.room === 'bu_old')); window.I.setLang('en'); game.step(0.05); game.updateObjective(); return { q }; });
+    check(`${tag} 9 Hebrew in the catacombs: the headline and its Next: line (with the ball's key) in Hebrew`, s.room === 'bu_cata' && /[\u0590-\u05ff]/.test(r.q.head) && /[\u0590-\u05ff]/.test(r.q.next) && r.q.next.includes(r.q.ball), r);
   }
   const ov = await ev(() => window.__overflow || []);
   check(`${tag} the objective panel, the prompt and the dialogue box fit at every point (P.fits${ON ? ', English and Hebrew' : ''})`, ov.length === 0, ov);

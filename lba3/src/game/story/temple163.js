@@ -863,12 +863,12 @@ export class Temple163 extends ChapterBase {
   }
   // CLEAR-4b: the east floor's hidden door, the catacombs and the lens each name the place and the action; the sub-line
   // the HUD shows ("Next:") is the next thing to do (the arch only once the board has been read: before, it would give
-  // the ticket's answer away), in the catacombs the threat and the quiet way over the planks (the sand walk's east end
-  // does not reach the burial room: CLEAR-4.md, steps 27-28)
+  // the ticket's answer away), in the catacombs the threat and the way TEMPLE-163 made for it (the ball on the bell; not
+  // ticked once rung: the mites come back, and the line stays good advice)
   objective4b(s) {
     const f = this.f, inCata = this.here('bu_cata');
     if (s === 'door') return this.goal('cl4b_obj_door') + this.sub(!!f.t163_read, 'cl4b_sub_ticket') + (f.t163_read ? this.sub(false, 'cl4b_sub_arch') : '');
-    if (s === 'cata') return this.goal('cl4b_obj_cata') + (inCata ? this.sub(false, 'cl4b_sub_quiet', { d: this.key('b4') }) : this.sub(false, 'cl4b_sub_in'));
+    if (s === 'cata') return this.goal('cl4b_obj_cata') + (inCata ? this.sub(false, 'cl4b_sub_bell', { ball: this.key('ball') }) : this.sub(false, 'cl4b_sub_in'));
     if (s === 'lens') return this.goal('cl4b_obj_lens') + this.sub(!!f.t163_demo, 'cl4b_sub_turn');
     return null;
   }

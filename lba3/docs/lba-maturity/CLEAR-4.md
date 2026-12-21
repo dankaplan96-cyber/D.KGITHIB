@@ -118,7 +118,7 @@ Nobody has played it.
 | 27c | A decoy arch | (as 27a or 27b) | "Solid rock behind the paint." | try another | yes | none | yes |
 | 27d | The door without the board | (as 27a) | "Iron under the paint. A door!" | go on | yes | none (the step moves on to 28a) | yes |
 | 28a | Door open, still on the east floor | Get through the catacombs | the open iron door; the star on it | go through it | weak: "the catacombs" was a place he had not seen, and it said nothing about how to reach them | headline **Cross the catacombs to their far door** · **Go through the iron door** | yes |
-| 28b | In the catacombs | Get through the catacombs | a stone falls on the plank walk and a crystal mite turns to it; the sand walk north, the planks south, the bell in the burial room; the toast with the lightning's keys; the star on the far door | cross the planks to the burial room and on to the far door in the east, quietly (Discreet), or draw the mites with the ball on the bell, or fight them with the lightning | weak: nothing named the threat or the quiet way; the Hint's solution had no keys | sub **The mites hear the planks: go Discreet ({d})** (the key as the HUD shows it, F4 with the Classic keyboard); Hint row (dir: the far door at the east end; place: through the iron door, two crystal mites inside; sol: the planks in Discreet ({d}), or the ball ({ball}) on the bell from the quiet sand walk) | yes |
+| 28b | In the catacombs | Get through the catacombs | a stone falls on the plank walk and a crystal mite turns to it; the sand walk north, the planks south, the bell in the burial room; the toast with the lightning's keys; the star on the far door | draw the mites with the ball on the bell (TEMPLE-163's way), cross the planks to the burial room and on to the far door in the east, quietly in Discreet, or fight them with the lightning | weak: nothing named the threat or the way past it; the Hint's solution had no keys | sub **Ring the bell ({ball}): the mites go to it** (the key as the HUD shows it, Alt with the Classic keyboard; not ticked once rung, as the mites come back); Hint row (dir: the far door at the east end; place: through the iron door, two crystal mites inside; sol: the ball ({ball}) on the bell, in reach from the quiet sand walk; Discreet ({d}) keeps the planks quiet) | yes (see the finding below) |
 | 28c | The old room | Look round the old room | the benches, the END OF THE TOUR board, the lens on its mount; the star on the mount; after 3 quiet seconds "I remember this room." | E: Turn the lens (to the cracked wall), E: Take the lens | weak: "look round" is not an action; the lens was not named | headline **Take the lens from its mount in the old room** · **Turn it to the cracked wall first** (ticked once turned); "I remember this room." kept; the Hint's lens row kept (it already had the key) | yes |
 | 28d | The lens taken | Free the stone guardian · Both buttresses | the found popup; the toast with the weapon wheel's key and the attack key | (step 29) | yes | none | yes |
 
@@ -127,24 +127,29 @@ middle arch, the iron door, the far door, the mount), 2 Hint rows with the keys 
 spoken line**: the existing lines (`t163_tw_far`, `t163_tw_board`, `t163_tw_door`, `t163_tw_remember`) already speak at
 these points, and the keys are in the sub-lines and the Hint (STUCK-190). No new places, objects or saved flags.
 
-**Found, not fixed (TEMPLE-163's layout):** the sand walk does not lead through. Its one-cell link to the burial room
-(plan C163, cell 22, 6) is closed by the north sarcophagus's collider (`temple163.js`, radius 0.95 m at cell 24.2, 7.0).
-A probe walked by the keys from the walk's east end stuck at cell 22.2-22.5, 6.4, and the planner went back round by the
-planks (automated runtime only, SwiftShader). So the sub-line does not send him along the sand; it names Discreet, which
-keeps the planks quiet (`stepCata`) and shortens the mites' sight (enemies.js). TEMPLE-163's old solution line ("The
-sand is quiet, the planks knock") is kept under `?clear4b=old`. Opening the link, or moving the sarcophagus, is a
-layout change for the temple's owner.
+**Found, not fixed (TEMPLE-163's layout; for the coordinator):** the sand walk does not lead through to the burial
+room. A probe walked by the keys from the walk's east end stuck at cell 22.2-22.5, 6.4, and the path planner went back
+round by the planks (automated runtime only, SwiftShader). The cause is not established. The plan links the two by a
+single cell (C163, cell 22, 6, 0.87 m wide, about as wide as the hero), and the north sarcophagus's collider (radius 0.95
+m at cell 24.2, 7.0) stands beside it. Either may close it. The result: TEMPLE-163's quiet way (along the sand, ring the
+bell, slip past) ends at a dead end. In `clear4b2012` the ball on the bell from the sand walk draws both mites to it, but
+on the way back round by the planks, in Discreet, both mites gave chase. He took no hit and reached the far door. So the
+sub-line names only what the room keeps: the bell draws the mites. It does not promise a quiet crossing, and it does not
+send him along the sand. TEMPLE-163's old solution line ("The sand is quiet, the planks knock") is kept under
+`?clear4b=old`. Opening the link is a layout change for the temple's owner. After it, the sub-line could name the sand.
 
 Change log (nothing essential removed): TEMPLE-163's keys (`t163_obj_door`, `t163_obj_cata`, `t163_obj_lens`,
 `t163_sub_board`, `t163_h_door_*`, `t163_h_cata_*`) are kept and read under `?clear4b=old`. The puzzle stays a puzzle: the
 board's answer (which arch) is named only after the ticket has been read; before that only the Hint's last tier gives it,
 as before. The Hint's ids stay `t163:door`, `t163:cata`, `t163:lens`, so a hint level already asked for is kept.
 
-Tests (automated runtime only, SwiftShader; nobody played this): `tests/clear4b2012.mjs` 27/27. It walks points 27a-28d by
+Tests (automated runtime only, SwiftShader; nobody played this): `tests/clear4b2012.mjs` 30/30. It walks points 27a-28d by
 the keys twice, with the switch on and with `?clear4b=old`, and checks the HUD's headline and "Next:", the star and the
 Hint at each point. It also covers loads mid-step (board read; in the catacombs), the door found without the board, the
-crossing in Discreet over the planks with no plank knocked, "I remember this room.", Hebrew, and P.fits with no overflow.
-Also: `temple163-ways` 12/12, `temple163b-tour` 8/8, `templedoors1912` 19/19, `clear4` 39/39, `chapter4` 61/61;
+ball on the bell from the sand walk (both mites go to it), the crossing in Discreet over the planks with no plank knocked
+(the mites' states and his health logged), "I remember this room.", Hebrew at the east floor and in the catacombs, and
+P.fits with no overflow.
+Also, all on the final code: `temple163-ways` 12/12, `temple163b-tour` 8/8, `templedoors1912` 19/19, `clear4` 39/39, `chapter4` 61/61;
 `dialogue-check` and `module-parse` PASS. Screens before and after: the HUD panel at the east floor, after the read, in
 the catacombs and in the old room (`SHOTS=dir`). The "Next:" lines fit on one line at 960 × 540. "Push the arch in line
 with the wheel and the jar" wrapped, so it was shortened.
@@ -154,8 +159,8 @@ with the wheel and the jar" wrapped, so it was shortened.
 שלבים 27-28 במקדש בו, השניים ש-CLEAR-4 השאיר חלשים, תוקנו (CLEAR-4b, מתג `?clear4b=old`). הקומה המזרחית: הכותרת
 "למצוא את הדלת הנסתרת בקומה המזרחית", ותחתיה "לסובב את הכרטיס על לוח המסלולים". רק אחרי שהכרטיס נקרא מופיע "לדחוף את
 הקשת שאחרי הגלגל והכד", כדי לא לגלות את פתרון החידה מראש. הכוכב עבר מהלוח למסגרת הכרטיס, שם מופיעה ההנחיה.
-הקטקומבות: "לחצות את הקטקומבות עד הדלת הרחוקה שלהן", ובפנים "הקרדיות שומעות את הקרשים: מצב דיסקרטי" עם המקש.
-מעבר החול לא מוביל לחדר הקבורה (ארון האבן הצפוני חוסם את המעבר הצר), ולכן השורה לא שולחת אותו לחול. זה ממצא
-לבעלים של המקדש, ולא תוקן כאן. החדר הישן:
+הקטקומבות: "לחצות את הקטקומבות עד הדלת הרחוקה שלהן", ובפנים "לצלצל בפעמון: הקרדיות הולכות אליו" עם המקש של הכדור.
+ממצא לרכז: מעבר החול לא מגיע לחדר הקבורה. הסיבה לא ידועה: המעבר הצר ברוחב תא אחד, או ארון האבן הצפוני שלידו. לכן
+השורה לא שולחת אותו לחול, ולא מבטיחה מעבר שקט. זה תיקון מבנה לבעלים של המקדש, ולא תוקן כאן. החדר הישן:
 "לקחת את העדשה מהמעמד שלה בחדר הישן", ותחתיה "קודם לסובב אותה אל הקיר הסדוק". שורות הרמז של הדלת ושל הקטקומבות
 מציגות עכשיו את המקשים. אין שורות דיבור חדשות, ושום דבר חדש לא נשמר. בדיקה אוטומטית בלבד (SwiftShader).
