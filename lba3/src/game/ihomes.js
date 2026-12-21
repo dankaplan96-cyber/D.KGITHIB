@@ -31,6 +31,7 @@ import { NOTCH613 } from './notch613.js';   // (NOTCH-613: a piece slid along it
 import { ROOMS161, buildHaciendaBar } from './rooms161.js';   // (ROOMS-161: the Hacienda's bar at LBA2's size; ?rooms161=old the café below)
 import { buildKeshBar161 } from './rooms161b.js';   // (ROOMS-161b: Brosk's house, LBA2's bar by the beach at its size)
 import { buildKesh4, buildHouseS40 } from './rooms161c.js';   // (ROOMS-161c: two of Port Ludo's houses at LBA2's size)
+import { MOSQIN } from './mosqin.js';   // (MOSQIN-2112: the keepers' hall's door down into the hive; ?mosqin=old: none)
 const PORT_LUDO_DOORS = new Set(['kesh-house0', 'kesh-house4', 'house s40']);
 
 // ---------------------------------------------------------------- who is behind each door
@@ -356,12 +357,17 @@ function build(rid, scene, physics) {
   const W = +clamp(dims.d - 0.7, 4.2, 8.0).toFixed(2), D = +clamp(dims.w - 0.7, 3.6, 7.2).toFixed(2);
   const doorZ = +(D / 2 - (D > 4.4 ? 1.35 : 1.0)).toFixed(2);
   const windows = D >= 5.2 ? [+(doorZ - 2.1).toFixed(2)] : [];
-  const o = esmerRoom(rid, { W, D, H: 3.1, wall: S.wall, dado: S.dado, floor: S.floor, floorMat: S.floorMat || null, doorZ, windows, light: S.light, at: IHOME_AT[rid], reg: IH, band: S.band, music: S.music || 'zeelich_in', frame: S.frame, capCol: S.cap, view: 9.0 }, scene, physics);
+  // (MOSQIN-2112: the keepers' hall, a door in its back wall between the comb and the honey shelves, down into the hive:
+  //  mosqin.js's Nest. Its clear zone is the planner's like the street door's; the pieces stand where they stood)
+  const hive = MOSQIN && rid === 'ih_mosquibee_26_15' ? { at: -1.25, w: 1.2, h: 2.3 } : null;
+  const back = hive ? [{ kind: 'door', at: hive.at, w: hive.w, h: hive.h, y0: 0, frame: MAT.paint(S.frame, 0.5), view: MAT.flat('#1c1006', 0.95) }] : [];
+  const o = esmerRoom(rid, { W, D, H: 3.1, wall: S.wall, dado: S.dado, floor: S.floor, floorMat: S.floorMat || null, doorZ, windows, light: S.light, at: IHOME_AT[rid], reg: IH, band: S.band, music: S.music || 'zeelich_in', frame: S.frame, capCol: S.cap, view: 9.0, back }, scene, physics);
   const { B, k, LX, BZ, H } = o, RX = W / 2, FZ = D / 2;
   o.R.surface = door.startsWith('knartas') || door.startsWith('kesh') ? 'wood' : 'stone';
   // the planner: what is taken (rects in the room's frame, a margin round each), the door's way in kept clear
   const taken0 = [{ x0: LX - 0.1, x1: LX + 2.0, z0: doorZ - 0.95, z1: doorZ + 0.95 }];
   for (const wz of windows) taken0.push({ x0: LX - 0.1, x1: LX + 0.5, z0: wz - 0.6, z1: wz + 0.6, wallOnly: true });
+  if (hive) taken0.push({ x0: hive.at - hive.w / 2 - 0.1, x1: hive.at + hive.w / 2 + 0.1, z0: BZ - 0.1, z1: BZ + 1.5 });
   let taken = taken0, placed = [], bedRule = true;
   const free = (x0, x1, z0, z1) => x0 >= LX + 0.02 && x1 <= RX - 0.02 && z0 >= BZ + 0.02 && z1 <= FZ - 0.02 && !taken.some((q) => x1 > q.x0 - 0.12 && x0 < q.x1 + 0.12 && z1 > q.z0 - 0.12 && z0 < q.z1 + 0.12);
   // (PLACE-1: the far walls' pilasters stand 0.32 m out of the back wall: a piece is not put into one — stoves, shelves,
@@ -577,6 +583,11 @@ function build(rid, scene, physics) {
   const mid = placed.find((q) => q.p.at[0] === 'mid') || { x: (LX + RX) / 2 + 0.6, z: 0 };
   k.at(mid.x, 0, mid.z, 0, () => hangingLamp(k, H - 0.75, H, { shade: S.dado }));
   B.light(S.light, 2.2, 6, mid.x, 2.0, mid.z);
+  if (hive) {   // (MOSQIN-2112) the way down, a wax sign over the door
+    k.at(hive.at, hive.h + 0.42, BZ + 0.03, 0, () => k.add(plane(0.9, 0.26), new THREE.MeshBasicMaterial({ map: canvasTex(128, 36, (x, w, h) => { x.fillStyle = '#e8c060'; x.fillRect(0, 0, w, h); x.fillStyle = '#5a3a10'; x.font = 'bold 22px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('HIVE', w / 2, h / 2 + 1); }), transparent: false }), 0, 0, 0));
+    o.R.exits.push({ x: o.X(hive.at), z: o.Z(BZ + 0.45), r: 0.6, room: 'mq_nest' });
+    o.R.entries = { ...(o.R.entries || {}), mq_nest: { x: o.X(hive.at), z: o.Z(BZ + 1.3), a: 0 } };
+  }
   return { [rid]: B.finish() };
 }
 // the buildings' footprints (zislands.js R.shutDoors w/d; desert.js HOUSES and the post's cabins), so a room can be
