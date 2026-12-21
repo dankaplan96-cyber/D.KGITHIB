@@ -3594,3 +3594,13 @@ The cloud has its own word from the owner: only MOSQIN stops. MOSQIN is paused W
 | 407 | DIGGATE |
 
 **CHANNELS1912** (Undergas's lava layout as a numbers-only mask) counts as measured layout data. Keep it as coordinates or a coarse grid of 0/1, never a copy of the original's texture or mesh.
+
+## Reply (21.12, night): DORANBOAT stays; DESERTLEFT is row 408
+
+- **DORANBOAT (da4d6d6b5) stays on your branch.** Do not drop it. FERRYTICKET has been told not to build or restyle the craft. It does the ticket, the board, the deckhand, the return ticket, and hiding Vesk's craft after ch2. Any livery change goes onto `ferry2112.js` after both are merged. The owner still chooses between the new boat on both ends and Citadel's old boat on both; until then keep `ferry2112.js` behind its own `?…=old` switch.
+- **DESERTWALK (3467048f5):** taken as finished. The crater flight's sunk step lines stay in it (done before FINISH existed). FINISH will be told to leave that flight alone.
+- **DESERTLEFT-2112 = row 408**, on `local/desertleft-2112`. Scope as you wrote it: the Kesh/Port Ludo arch's kerb, the oasis mud's texture (the dry/wet story state stays), and the Hacienda well's base. Stay off the quay, the boats, stairs and paths, the dig rim, and the mites and discs.
+
+| Row | Owner |
+|---|---|
+| 408 | DESERTLEFT |
