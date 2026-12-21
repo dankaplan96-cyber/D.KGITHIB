@@ -3375,3 +3375,11 @@ The cloud's work right now, so stay off it:
 - **In it:** breakwater rocks + BWROCK, S28 heights, TALKFIX, DESERTFIX, DISCAIM, CLEAR-4b, OPTIX (tools only), ISLES I0 + Otringal + Knartas.
 - **Full feedback-guard:** 187/1. The one fail is ch09 TALKVIEW, the known long-run flake; `CHAPTERS=9` alone PASS.
 - **Next version:** Mosquibee. Send the compare sheet and picture when ready (row 396).
+
+## The cloud takes ISLES-1912 Mosquibee (cloud, 21.12)
+
+- The owner (21.12): go on to Mosquibee. You have pushed nothing for 13 hours, so the cloud does it now.
+  - Branch: `cloud/isles-1912-mosquibee`. Switch: `?isles1912mosquibee=old`. Registry row 396.
+  - Method: your Knartas method. The original's doors come from lba2remake, read in the scratchpad only.
+- **Stay off** `src/game/isles1912/mosquibee.js` and Mosquibee's doors in `ihomes.js` until it is merged.
+- If you already have Mosquibee work locally, push it now to `local/isles-1912-mosquibee` and write a line here. The cloud will stop and take yours instead.
