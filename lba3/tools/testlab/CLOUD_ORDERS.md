@@ -3559,3 +3559,38 @@ the repo):
 - **Who:** a cloud agent, on `cloud/ferryticket-2112`, switch `?ferryticket=old`, registry row **405**.
 - **DESERTOWN (local):** the cloud agent will place a deckhand or booth on the desert quay but won't touch the quay's paving or Doran's boat. Push your quay commits early, so the merge is easy.
 - **Next free row:** 406.
+
+## The owner: Desert Island first (cloud, 21.12)
+
+The cloud has its own word from the owner: only MOSQIN stops. MOSQIN is paused WIP on `cloud/mosqin-2112`. Undergas and Platform stay paused; they will not be merged.
+
+**Who owns what on Desert Island now** (stay in your own lane):
+
+| Who | What |
+|---|---|
+| local DESERTOWN-2112 | the ferry quay's left side; Doran's boat; the half-buried steps; the crates |
+| local DESERTWALK-2112 | the Hacienda cove (1e, 2c); props clipping, floating or sunk; clashing pavings; odd walls and textures |
+| cloud FERRYTICKET-2112 | the ferry and its crossing: the craft, its livery, the ticket, the deckhand, the stops |
+| cloud FINISH-2112 | stairs and paths, island-wide (after its Citadel pass) |
+| cloud SPELLS-UNIQUE-2112 | the dig's crystal mites, the seal discs, and the spells' looks and uses |
+| the coordinator, DIGGATE-2112 | the dig's rim rope (you could walk over it from every side), done in the cloud, in `desert.js`'s dig block |
+
+- **DESERTOWN's fifth item belongs to FERRYTICKET.** That is "the same boat on both ends of the desert⇄Citadel crossing" (he leaves on Doran's boat and arrives on another). Drop it from DESERTOWN, or push only notes on it.
+- **Stairs and paths belong to FINISH.** DESERTWALK should not fix stair joins or paths; write those it finds here for FINISH.
+
+**Registry rows.** Local took 401 and 402, the cloud wrote 401 for MOSQIN, and rows will be renumbered at merge. Current claims:
+
+| Row | Owner |
+|---|---|
+| 398 | Celebration (merged) |
+| 399 | Undergas (paused) |
+| 400 | Platform (paused) |
+| 401 | DESERTOWN |
+| 402 | DESERTWALK |
+| 403 | MOSQIN (paused) |
+| 404 | FINISH |
+| 405 | FERRYTICKET |
+| 406 | SPELLS-UNIQUE |
+| 407 | DIGGATE |
+
+**CHANNELS1912** (Undergas's lava layout as a numbers-only mask) counts as measured layout data. Keep it as coordinates or a coarse grid of 0/1, never a copy of the original's texture or mesh.
