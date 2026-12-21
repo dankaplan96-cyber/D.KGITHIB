@@ -29,13 +29,16 @@ import { RoomBuilder } from './interiors.js';
 import { MAT, M, TEX, rbox, plane, cyl, sphere, lathe, canvasTex } from './props.js';
 import { ROOMS161 } from './rooms161.js';
 import { buildTemple161 } from './rooms161i.js';   // (ROOMS-161i: the hall at LBA2's size)
-import { CELEB166 } from './celeb166.js';   // (CELEB-166: the portal's stair goes down; ?celeb166=old the dark slab)
+import { CELEB166 } from './celeb166.js';
+import { PORTAL1912 } from './isles1912/celebration.js';   // (ISLES-1912 Celebration: the portal at the figure's dais)   // (CELEB-166: the portal's stair goes down; ?celeb166=old the dark slab)
 
 export const CELTEMPLE_AT = { x: 9600, z: 0 };
 export const TEMPLE = {};
 
 // the portal on the plaza (Celebration's local frame: its origin at the island group's place; the figure at (2.2, 0.6))
-const PORTAL = { x: 2.2, z: -9.2 };
+// (ISLES-1912 Celebration, isles1912/celebration.js PORTAL1912: at the figure's dais facing the original's door 185, the
+//  statue's; ?isles1912celebration=old: on the plaza's north edge facing south, as before. a: the way it faces)
+export const PORTAL = PORTAL1912 || { x: 2.2, z: -9.2, a: 0 };
 const CEL = { x: 2890, z: 1800 };   // (the island's place: regions.js; read from its group when it is built)
 
 const GRANITE = () => M('ct_granite', () => { const t = TEX.stone('slate'), m = new THREE.MeshStandardMaterial({ map: t, color: '#7a8086', roughness: 0.85, emissive: '#ffffff', emissiveMap: t, emissiveIntensity: 0.1 }); m.userData.tile = 2; return m; });
@@ -185,8 +188,14 @@ export function buildCelTempleRoom(scene, physics) {
 // the portal on Celebration's plaza: two dark pillars, a lintel with two horned heads, a dark stair going down
 export function buildCelPortal(group, physics) {
   const o = group.position, g = GRANITE(), k = new THREE.Group(); group.add(k);
+  // (ISLES-1912 Celebration: the portal turned to face PORTAL.a (0: south, as before), drawn in its own frame: k stands
+  //  at its middle turned by a; W(dx, dz) the island-local point of a spot in that frame, pa() a collider turned with it)
+  const a = PORTAL.a || 0, ca = Math.cos(a), sa = Math.sin(a);
+  k.position.set(PORTAL.x, 0, PORTAL.z); k.rotation.y = a;
+  const W = (dx, dz) => [PORTAL.x + dx * ca + dz * sa, PORTAL.z - dx * sa + dz * ca];
+  const pa = (dx, dz, c) => { const [wx, wz] = W(dx, dz); return physics.add({ type: 'box', ...c, x: o.x + wx, z: o.z + wz, ...(a ? { rot: a } : {}) }); };
   const H = (x, z) => physics.groundAt(o.x + x, o.z + z, 99);
-  const y = H(PORTAL.x, PORTAL.z + 0.6) + (CELEB166 ? 0.45 : 0), x = PORTAL.x, z = PORTAL.z;   // (CELEB-166: on a dais clear of the plaza's slope, two steps up)
+  const y = H(...W(0, 0.6)) + (CELEB166 ? 0.45 : 0), x = 0, z = 0;   // (CELEB-166: on a dais clear of the plaza's slope, two steps up)
   const box = (w, h, d, m, px, py, pz) => { const mm = new THREE.Mesh(rbox(w, h, d, 0.05), m); mm.position.set(px, py, pz); mm.castShadow = mm.receiveShadow = true; k.add(mm); return mm; };
   if (CELEB166) {
     // the plinth round the stairwell (its mouth 2.4 × 1.8 at z - 0.2): the stair goes down north from the pillars'
@@ -196,7 +205,7 @@ export function buildCelPortal(group, physics) {
     box(2.4, D, 0.6, g, x, y + 0.05 - D / 2, z + 1.0); box(2.4, D, 0.2, g, x, y + 0.05 - D / 2, z - 1.2);
     for (const [top, dz] of [[y - 0.12, 1.51], [y - 0.29, 1.93]]) {   // (the two steps up to it, from the plaza)
       box(4.0, top - y + 0.75, 0.42, g, x, (top + y - 0.75) / 2, z + dz);
-      physics.add({ type: 'box', x: o.x + x, z: o.z + z + dz, hw: 2.0, hd: 0.21, top });
+      pa(0, dz, { hw: 2.0, hd: 0.21, top });
     }
     // (pass 2: the treads a cool pale grey, worn smooth: the warm grey ones read brown under Celebration's warm light)
     const dark = MAT.flat('#050506', 0.98), tread = [MAT.paint('#c4cad6', 0.8), MAT.paint('#8e94a0', 0.85), MAT.paint('#545862', 0.92)];
@@ -205,18 +214,20 @@ export function buildCelPortal(group, physics) {
     for (const s of [-1, 1]) box(0.06, 0.42, 1.8, MAT.paint('#2a2b30', 0.9), x + s * 1.17, y - 0.16, z - 0.2);   // the well's sides, in shade
     box(2.4, 0.42, 0.06, MAT.paint('#1c1d22', 0.95), x, y - 0.16, z - 1.07);
   } else box(4.0, 0.6, 2.6, g, x, y - 0.25, z);                            // the plinth
-  physics.add({ type: 'box', x: o.x + x, z: o.z + z, hw: 2.0, hd: 1.3, top: y + 0.05 });   // (SMALLFIX-27-11: its floor: he walked in it, 49 cm under its top where the plaza falls away)
+  pa(0, 0, { hw: 2.0, hd: 1.3, top: y + 0.05 });   // (SMALLFIX-27-11: its floor: he walked in it, 49 cm under its top where the plaza falls away)
   if (!CELEB166) box(2.4, 0.05, 1.8, MAT.flat('#0a0b0e', 0.95), x, y + 0.06, z - 0.2);     // the dark stairwell's mouth
-  for (const s of [-1, 1]) { box(0.6, 3.4, 0.6, g, x + s * 1.5, y + 1.7, z + 0.6); physics.add({ type: 'box', x: o.x + x + s * 1.5, z: o.z + z + 0.6, hw: 0.32, hd: 0.32, top: y + 3.4, noStand: true }); }
+  for (const s of [-1, 1]) { box(0.6, 3.4, 0.6, g, x + s * 1.5, y + 1.7, z + 0.6); pa(s * 1.5, 0.6, { hw: 0.32, hd: 0.32, top: y + 3.4, noStand: true }); }
   box(3.8, 0.6, 0.8, g, x, y + 3.7, z + 0.6);
   for (const s of [-1, 1]) { const hh = new THREE.Group(); hh.position.set(x + s * 1.0, y + 3.7, z + 1.05); k.add(hh); const kit = { add: (geo, m, px, py, pz, ry = 0, oo = {}) => { const mm = new THREE.Mesh(geo, m); mm.position.set(px, py, pz); mm.rotation.set(oo.rx || 0, ry, oo.rz || 0); mm.scale.set(oo.sx ?? 1, oo.sy ?? 1, oo.sz ?? 1); hh.add(mm); } }; hornedHead(kit); hh.scale.setScalar(0.7); }
-  physics.add({ type: 'box', x: o.x + x, z: o.z + z - 0.4, hw: 1.2, hd: 0.9, top: y + 1.0, noStand: true, seeThrough: true });   // (the stairwell: walk into the door, not down the hole)
-  return { door: { x: o.x + x, z: o.z + z + 1.2 } };
+  pa(0, -0.4, { hw: 1.2, hd: 0.9, top: y + 1.0, noStand: true, seeThrough: true });   // (the stairwell: walk into the door, not down the hole)
+  { const [dx, dz] = W(0, 1.2); return { door: { x: o.x + dx, z: o.z + dz } }; }
 }
+// (a spot d m out before the portal, along its facing PORTAL.a: its door 1.25 m, where he comes out 2.4 m)
+const before = (d) => { const a = PORTAL.a || 0; return { x: CEL.x + PORTAL.x + Math.sin(a) * d, z: CEL.z + PORTAL.z + Math.cos(a) * d }; };
 export function celTempleDoors() {
-  return [{ house: 'celtemple', x: CEL.x + PORTAL.x, z: CEL.z + PORTAL.z + 1.25, r: 0.9, room: 'celtemple', region: 'isle_celebration' }];
+  return [{ house: 'celtemple', ...before(1.25), r: 0.9, room: 'celtemple', region: 'isle_celebration' }];
 }
 export function celTempleExit(to) {
   if (to !== 'celtemple-out') return null;
-  return { room: 'isle_celebration', x: CEL.x + PORTAL.x, z: CEL.z + PORTAL.z + 2.4, a: 0 };
+  return { room: 'isle_celebration', ...before(2.4), a: PORTAL.a || 0 };
 }
