@@ -231,7 +231,9 @@ function channels1912({ B, stoneM, gy, land }) {
     g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
     g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array((pos.length / 3) * 2), 2));
     g.setIndex(idx); g.computeVertexNormals(); g.computeBoundingSphere();
-    crackM ||= pm('#ffffff', 0.9, { vertexColors: true, emissive: '#ff4a10', emissiveIntensity: 0.3 });
+    // (lsNoLamp: not a lamp's bulb to the lamp scan (engine/lightlamps.js), which would give glowing ground pool
+    //  markers and dim it by day: embers glow the same day and night, and light nothing round them)
+    crackM ||= pm('#ffffff', 0.9, { vertexColors: true, emissive: '#ff4a10', emissiveIntensity: 0.3, userData: { lsNoLamp: true } });
     B.add(g, crackM, 0, 0, 0);
   }
   // the rims: each way across, a row of low stones either side of it, across the channel from bank to bank (0.4 m onto
