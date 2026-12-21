@@ -1,7 +1,7 @@
 // FINISH-2112 (the owner, 21.12: "check that stairs are connected properly, and that paths are built and marked properly,
 // starting from Citadel"): every stair flight on Citadel's outdoors, measured.
 //   Flights: the `stair` / `tread` colliders and the boxes a step might be (stood on, 4 cm – 3 m over the terrain), grouped
-//   (pieces within 0.35 m of each other, one riser apart: 8–45 cm; stair pieces also level with each other); a group with no
+//   (pieces within 0.35 m of each other, one riser apart: 8–75 cm; stair pieces also level with each other); a group with no
 //   stair piece needs three levels and risers within 15 cm of each other. The plaza's rings (cyl) by their shared centre.
 //   Each flight is then measured along three lanes (20 / 50 / 80 % of its width), every 5 cm from 1.5 m before its
 //   foot to 1.5 m past its head: the walk surface (physics, taken up the profile as a walker steps) and the drawn one.
@@ -25,6 +25,9 @@ const { check, done } = checker({ info: 'always' });
 const OLD = !!process.env.OLD, REPORT = process.env.REPORT || '', SHOTS = process.env.SHOTS || '';
 const ONLY = process.env.ONLY ? process.env.ONLY.split(',').map(Number) : null;
 const AREA = process.env.AREA || 'citadel';   // (AREA=desert: an outdoor area other than Citadel)
+// WALKS='name:x0,z0,y0,x1,z1,y1;...' (area-local metres): walks by input from one point to the other, each reported with
+// where it ended and at what height (a flight the scan groups wrongly, a landing's way off, a head that should stop him)
+const WALKS = (process.env.WALKS || '').split(';').filter(Boolean).map((s) => { const [nm, v] = s.split(':'); return [nm, ...v.split(',').map(Number)]; });
 const { browser, page, errs } = await launch({ width: 960, height: 540 });
 const ev = (f, a) => page.evaluate(f, a);
 await open(page, '?nocine&nobatch&allregions' + (OLD ? '&finish2112=old' : '') + (process.env.Q ? '&' + process.env.Q : ''));
@@ -35,7 +38,7 @@ await ev(() => { const G = game; for (let i = 0; i < 80 && G.state !== 'play'; i
 const AB = await ev(async (AREA) => { const r = await SW.scan(AREA === 'citadel' ? { bounds: { x0: -230, x1: 110, z0: -170, z1: 170 } } : { room: AREA }, { buildOnly: true }); return r.A; }, AREA);
 console.log('area', AREA, JSON.stringify(AB));
 
-const res = await ev(async ({ ONLY, AREA, AB }) => {
+const res = await ev(async ({ ONLY, AREA, AB, WALKS }) => {
   const G = game, Ph = G.physics, h = G.hero, keys = G.input.keys, STEP = 0.55;
   const r2 = (v) => Math.round(v * 100) / 100;
   const cit = AREA === 'citadel', inCit = (c) => (cit ? c.x > -230 && c.x < 110 && Math.abs(c.z) < 170 && c.top > -5 && c.top < 80 : c.x > AB.x0 && c.x < AB.x1 && c.z > AB.z0 && c.z < AB.z1 && c.top > AB.y0 && c.top < AB.y1);
@@ -54,7 +57,7 @@ const res = await ev(async ({ ONLY, AREA, AB }) => {
   for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) {
     const a = L[i], b = L[j]; if (Math.hypot(a.x - b.x, a.z - b.z) > a.bound + b.bound + 0.5) continue;
     const dt = Math.abs(a.top - b.top), both = flag(a) && flag(b);
-    if (both ? dt > 0.5 : (dt < 0.08 || dt > 0.45)) continue;
+    if (both ? dt > 0.75 : (dt < 0.08 || dt > 0.75)) continue;   // (up to 0.75 m: a riser he can't take is a finding, not a gap)
     if ((a.type === 'cyl') !== (b.type === 'cyl')) continue;
     if (a.type === 'cyl' && Math.hypot(a.x - b.x, a.z - b.z) > 0.05) continue;
     if (near(a, b)) par[find(i)] = find(j);
@@ -193,13 +196,20 @@ const res = await ev(async ({ ONLY, AREA, AB }) => {
       }
     }
   }
-  return { n: L.length, flights };
-}, { ONLY, AREA, AB });
+  const O = cit ? [0, 0] : ((c) => [c.x, c.z])(G.regions.centreOf(AREA)), walks = [];
+  for (const [nm, x0, z0, y0, x1, z1] of WALKS) {
+    back(x0 + O[0], z0 + O[1]);
+    const w = walk(x0 + O[0], z0 + O[1], x1 + O[0], z1 + O[1], y0);
+    walks.push({ nm, ...w, end: [r2(w.end[0] - O[0]), r2(w.end[1] - O[1])] });
+  }
+  return { n: L.length, flights, walks };
+}, { ONLY, AREA, AB, WALKS });
 
 if (REPORT) fs.writeFileSync(REPORT, JSON.stringify(res, null, 1));
 const bad = res.flights.filter((f) => f.faults.length);
 console.log(`candidate pieces ${res.n}, flights ${res.flights.length}, with faults ${bad.length}`);
 for (const [i, f] of res.flights.entries()) console.log(`${f.faults.length ? 'FAULT' : 'ok   '} #${i} (${f.at}) ${f.n} levels ${f.levels[0]}→${f.levels[f.levels.length - 1]} riser ${f.riser}${f.ring ? ' ring' : ` w ${f.width} run ${f.run}`} foot:${f.footOn} head:${f.headOn}${f.door ? ' door ' + f.door.room : ''} | ${f.faults.join('; ')}${f.notes.length ? ' | ' + f.notes.join('; ') : ''}${f.sideNote.length ? ' | ' + f.sideNote.join('; ') : ''}`);
+for (const w of res.walks) console.log(`WALK ${w.nm}: ${w.reached ? 'reached' : 'not reached'} y ${w.y0}→${w.y1}, end ${w.end} (${w.left} m left), ${w.stalls} stalls, ${w.t} s${w.room ? ', entered ' + w.room : ''}`);
 if (SHOTS) {
   fs.mkdirSync(SHOTS, { recursive: true });
   await page.addStyleTag({ content: '#hud,#prompt,#toast,#floats,#objective,#obj-compass,#vignette,#dialog,#minimap,#behaviour{display:none!important}' });

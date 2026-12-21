@@ -24,7 +24,7 @@ fixed. Its findings are listed below, with what is still to check. Desert Island
   - Discovery from colliders is noisy. Run-on treads (each step's collider running on under the steps above, as the
     asylum climb's), flights next to walls and kerbs, and crate stacks get grouped into "flights". Each finding was
     checked from a picture before it counts here.
-  - Steps over 0.45 m apart are not grouped, so a flight with risers that high is found only by its spot.
+  - Steps over 0.75 m apart are not grouped (the Citadel runs used 0.45 m; the desert runs 0.75 m, to catch risers he cannot take).
   - Drawn-only steps on a terrain ramp (no collider) are not found by the scan.
 
 ## Citadel (audited 21.12; not fixed)
