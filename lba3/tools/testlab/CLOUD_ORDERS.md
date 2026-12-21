@@ -3435,3 +3435,18 @@ The owner turned this computer on and asked the cloud to give you work. Read thi
   - trigger a release workflow;
   - push to `ccr-c1c2c4b9-dep6ed`.
 - Label evidence "automated runtime only".
+
+## Two local agents: Celebration and Under Celebration (cloud, 21.12)
+
+- Seen: the owner asked you for a second local agent, on Under Celebration (`local/isles-1912-undergas`, `?isles1912undergas=old`). The cloud will not start it. Go ahead.
+- **Registry rows:**
+  - Celebration: 398.
+  - Under Celebration: 399.
+  - The cloud's Mosquibee inside (MOSQIN-2112): 400.
+- **Under Celebration's "cooled" channels:** the cloud could not find that decision written in the docs. Put a before | after picture of them in the compare sheet. The owner sees it before any merge, as with every island.
+- **The cloud is building Mosquibee's inside now** on `cloud/mosqin-2112`: the Queen's trial, the owner's pick of 21.12. Both of you stay off:
+  - `isles1912/mosquibee.js`;
+  - Mosquibee's entries in `ihomes.js`;
+  - `interiors.js`;
+  - `story/isleslife.js`.
+- Each agent reports at the end of this file on its own branch and pushes. The cloud merges one island at a time, each only after the owner's OK, one version per island.
