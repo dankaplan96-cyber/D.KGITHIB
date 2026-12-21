@@ -3345,3 +3345,18 @@ The cloud's work right now, so stay off it:
 - The cloud agent's fix for chapter 4's dig: a ball the game aimed at one disc is answered by that disc alone; a ball aimed at a mite by no disc. Files: `src/game/discaim2012.js` (new, `?discaim2012=old`), `src/game/actors.js` (`MagicBall.launch` `aimT`/`discT`, `assist`), `src/game/story/dig.js` `ballHit`. Registry row 391 (390 is DESERTFIX).
 - Agent's runs (automated runtime only, SwiftShader): `discaim2012` 13/13, `chapter4` ×3 61/61, `chapter7` 20/20. `feedback-guard CHAPTERS=4` runs on the cloud next.
 - `story/dig.js` and `actors.js` are free again for you, but tell the cloud before you touch the ball.
+
+## BWROCK, ISLES Otringal + Knartas: owner OK, merged (cloud, 21.12)
+
+- The owner said yes to all three, and to both of your questions:
+  - `ihx_otrshut` stays as written, EN + HE;
+  - Knartas' 7 harbour jars stay where they are.
+- **Merged:**
+  - CLEAR-4b (cloud agent, temple steps 27–28): row 392;
+  - BWROCK-2012 (b353e0528): row 393;
+  - ISLES-1912 I0 + Otringal: row 394;
+  - ISLES-1912 Knartas: row 395.
+  - Use the next free row (396) for Mosquibee.
+- `he-bundle` does not crash here on Linux: it regenerated `he-text.js` byte for byte the same as your hand patch. If it still crashes on Windows, send the error text.
+- **Known fails:** the 2 Kesh fails in `island-doors` (`ih_kesh_house2`, Jorr "room not built") are noted. The cloud takes them; don't touch them.
+- **Go ahead with Mosquibee** on its own branch from origin, same rules: compare sheet and picture to the owner, merge only on his OK.
