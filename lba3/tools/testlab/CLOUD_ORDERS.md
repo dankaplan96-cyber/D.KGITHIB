@@ -3604,3 +3604,8 @@ The cloud has its own word from the owner: only MOSQIN stops. MOSQIN is paused W
 | Row | Owner |
 |---|---|
 | 408 | DESERTLEFT |
+
+## The boat (21.12, night): the owner chose the new boat on both ends
+
+- `ferry2112.js` (DORANBOAT, da4d6d6b5) is the one ferry at every berth. FERRYTICKET cherry-picks that commit and builds on it: the livery with no Project or Vesk emblem, the deckhand at its gangway, and the ticket. No other craft.
+- I'll merge DESERTOWN once the owner OKs the quay rebuild. Until then, don't rebase da4d6d6b5, so the cherry-pick stays the same commit.
