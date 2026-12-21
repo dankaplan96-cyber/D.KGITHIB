@@ -167,7 +167,7 @@ const v3 = await ev(() => { const G = game, out = {};
   out.esmer = { r: r.r, sefa: !!P.npc('sefa')?.present && !P.npc('sefa')?.away, said: T.heardAll() };
   return out; });
 check('the evacuation: the pharmacy is shut, its keeper away, a card on the counter (WALK, E)', v3.pharmacy.room === 'pharmacy' && !v3.pharmacy.keeper && v3.pharmacy.said.some((l) => /CLOSED/.test(l)), v3.pharmacy);
-check('the evacuation: the ticket office is shut, its keeper away, a card on the till (WALK, E)', v3.ticket.room === 'ticket' && !v3.ticket.keeper && v3.ticket.said.some((l) => /NO CROSSINGS/.test(l)), v3.ticket);
+check('the evacuation: the ticket office is shut, its keeper away, a card on the till (WALK, E)', v3.ticket.room === 'ticket' && !v3.ticket.keeper && v3.ticket.said.some((l) => (OLDFT ? /NO CROSSINGS/ : /FERRY TICKETS FROM THE DECKHAND/).test(l)), v3.ticket);   // (FERRYTICKET-2112: the card sends him to the deckhand)
 check('the evacuation: Sefa is gone; the Esmer house\'s door has a note (WALK, E)', !v3.esmer.sefa && v3.esmer.said.some((l) => /GONE WITH THE TOWN/.test(l)), v3.esmer);
 
 // ================================================================ the cabin ticket on the ferry (after the main story: the ferry runs)
