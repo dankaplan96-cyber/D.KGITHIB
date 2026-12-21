@@ -28,7 +28,7 @@ import { alongPoint } from './edgereach.js';
 // (FERRYCLOSED-2012, the owner 20.12: the ferry stop must never be a dead prop. In chapter 5 the Project has taken the
 //  desert's ferry (no route): the stop reads its chained gate instead of offering nothing. ?ferryclosed=old: silent)
 const FERRYCLOSED = typeof location === 'undefined' || !/[?&]ferryclosed=old\b/.test(location.search);
-import { FERRYTICKET } from '../ferrylivery.js';   // (FERRYTICKET-2112: a ferry stop's E reads its board; the ticket and the gangway are story/ferryticket.js. ?ferryticket=old: the menu)
+import { FERRYTICKET } from '../ferrytext.js';   // (FERRYTICKET-2112: a ferry stop's E reads its board; the ticket and the gangway are story/ferryticket.js. ?ferryticket=old: the menu)
 
 // each terminal: its handle, the travel point outside, its gate's exit, its clerk, what the clerk says while grounded,
 // its board's text

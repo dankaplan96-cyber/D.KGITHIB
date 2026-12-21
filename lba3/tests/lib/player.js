@@ -865,6 +865,8 @@
     const out = { via: [], items: null };
     const key = { desert_ferry: 'ft_desert', p68_pier: 'ft_p68' }[to];
     if (from === 'citadel_ferry' && FT.officeOpen() && !(G.flags[key] > 0)) {
+      // (Ines is placed when her office is built: walked into, by its door, as a player goes in to buy)
+      if (!P.npc('ines')?.present) P.enter('ticket');
       const r = P.talk('ines'); out.via.push('ines');
       if (G.state !== 'shop') return { ...out, r: 'ines: no menu (' + r.r + ', ' + G.state + ')' };
       out.items = items();

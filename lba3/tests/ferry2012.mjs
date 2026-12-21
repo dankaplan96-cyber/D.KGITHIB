@@ -44,7 +44,7 @@ const fromSave = async (name, q0 = '') => {
       // Marlo at the gangway (his menu on the far side; he takes a ticket held). Returns where he ends up.
       board: () => { TT.said.length = 0; P.tap('KeyE', 0.1); const menu = !!document.querySelector('#shop .item'); P.settle(5); return { menu, said: [...TT.said] }; },
       items: () => [...document.querySelectorAll('#shop .item')].map((b) => b.querySelector('span')?.textContent || b.textContent),
-      talk: (id) => { TT.said.length = 0; const r = P.talk(id); return { r: r.r, state: G.state, items: TT.items(), said: [...TT.said] }; },
+      talk: (id) => { TT.said.length = 0; if (id === 'ines' && !P.npc('ines')?.present) P.enter('ticket'); const r = P.talk(id); return { r: r.r, state: G.state, items: TT.items(), said: [...TT.said] }; },
       sail: (stopId, label) => { const p = G.travel.points[stopId], log = [];
         const office = p.region === 'citadel' && G.story.fticket.officeOpen?.();
         if (office) { const t = TT.talk('ines'); log.push(['ines', t.r, t.items]); if (!TT.pick(label)) { TT.leave(); return { log, r: 'ines: no ' + label }; } }

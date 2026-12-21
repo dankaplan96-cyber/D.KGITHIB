@@ -56,6 +56,7 @@ const take = (pid, pick) => ev(([pid, pick]) => {
     G.hero.coins = Math.max(G.hero.coins, 30);
     P.tap('KeyE', 0.1); const board = G.state === 'dialog'; P.settle();
     const pts = Object.values(G.travel.points), seller = pid === 'citadel_ferry' && G.story.fticket.officeOpen() ? 'ines' : 'ft_hand';
+    if (seller === 'ines' && !P.npc('ines')?.present) P.enter('ticket');   // (her office built: walked into)
     const t0 = P.talk(seller); const title = document.querySelector('#shop h2')?.textContent;
     const items = [...document.querySelectorAll('#shop .item')].map((b) => b.querySelector('span').textContent + (b.disabled ? '*' : ''));
     document.querySelector('#shop .leave')?.click(); G.step(0.2); P.settle();

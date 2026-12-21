@@ -38,7 +38,7 @@ import { ZH } from '../harbourzeelich.js';
 import { ARMS } from '../weapons.js';
 import { E613 } from '../esmer202.js';
 import '../text/shops.js';
-import { FERRYTICKET } from '../ferrylivery.js';   // (FERRYTICKET-2112: the ferry's own ticket at Ines's counter, story/ferryticket.js; ?ferryticket=old: the cabin ticket)
+import { FERRYTICKET } from '../ferrytext.js';   // (FERRYTICKET-2112: the ferry's own ticket at Ines's counter, story/ferryticket.js; ?ferryticket=old: the cabin ticket)
 
 export const SH_PRICE = { flask: 5, clover: 22, darts: 4, penguin: 4, potion: 6, honey: 8, ticket: 5, sefaHoney: 7, sefaHoneyFriend: 5, tea: 4, cell: 5, darts10: 9, pcell: 12 };
 export const CARRY = 3;   // honey jars, cabin tickets

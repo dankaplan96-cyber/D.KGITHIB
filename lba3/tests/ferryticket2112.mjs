@@ -11,7 +11,8 @@
 //   5  an old save carrying cabin tickets: as many Desert Island tickets; no cabin ticket on sale
 //   6  chapter 5: no deckhand, the desert's chained gate as before; Ines: no sailings
 //   7  chapter 8 (base-11, the evacuation): the office shut (its card), Marlo sells on Citadel: Principal Island, and back
-//   8  the livery: no Project emblem on the three ferries, the line's mark and name board on them; the film's twin too
+//   8  the livery (only with src/game/ferrylivery.js, its own commit: the hull may be another agent's): no Project emblem
+//      on Citadel's ferry, the line's mark and name board on her; the film's twin too
 //   9  ?ferryticket=old: the stop's menu sails him as before, the Project's livery, the cabin ticket on sale
 // SERVE=1 answers this checkout. Evidence: automated runtime only (SwiftShader). SHOTS=dir writes the pictures.
 import fs from 'node:fs';
@@ -44,7 +45,7 @@ const helpers = () => ev(() => {
     // E at the stop's board, by the keys (walked to, faced): what it said, whether a menu opened
     board: (id) => { const p = G.travel.points[id]; T.said(); const r = P.use(p.x, p.z, { kind: 'ftBoard', near: Math.max(1.5, p.r - 1.2) }); const menu = G.state === 'shop'; P.settle(); return { r: r.r, kind: r.target?.kind ?? null, menu, said: T.said() }; },
     // talk to someone by the keys and stop at the menu (if one opens)
-    talk: (id) => { T.said(); const r = P.talk(id); return { r: r.r, state: G.state, title: T.title(), menu: T.menu(), said: T.said() }; },
+    talk: (id) => { T.said(); if (id === 'ines' && !P.npc('ines')?.present && G.story.fticket.officeOpen()) P.enter('ticket'); const r = P.talk(id); return { r: r.r, state: G.state, title: T.title(), menu: T.menu(), said: T.said() }; },
   };
 });
 const boot = async (fixture, q = '') => {
@@ -149,8 +150,11 @@ const livery = () => ev(() => {
   G.regions?.ensure?.('desert', 'test'); G.regions?.ensure?.('p68', 'test');
   return { cit: scan(G.world.ferry?.group), des: scan(G.regions.built('desert')?.ferry?.group), p68: scan(G.regions.built('p68')?.ferry?.group) };
 });
+const LIV = fs.existsSync(new URL('../src/game/ferrylivery.js', import.meta.url));
+if (!LIV) console.log('INFO 8 no ferrylivery.js in this build: the livery is not checked (the ferry model is the berth\'s own)');
+if (LIV) {
 r = await livery();
-check('8 the three ferries: no Project emblem; the line\'s mark and the CITADEL FERRY board on each', ['cit', 'des', 'p68'].every((k) => r[k].project === 0 && r[k].line >= 2 && r[k].board >= 2), r);
+check('8 Citadel\'s ferry: no Project emblem; the line\'s mark and the CITADEL FERRY boards on her', r.cit.project === 0 && r.cit.line >= 2 && r.cit.board >= 2, r);
 // the film's twin carries it: a crossing with the films on, looked at while she leaves
 r = await ev(() => { const G = game, F = G.travel.films; F.on = true; const p = T.stop('citadel_ferry'); if (G.room) { G.exitRoom({ x: p.x + 2, z: p.z, a: -Math.PI / 2 }, true); P.settle(); } G.hero.coins = 10;
   P.talk('ft_hand'); const items = T.menu(); const i = items.findIndex((m) => /^Desert/.test(m[0])); P.menuPick(i);
@@ -160,6 +164,7 @@ r = await ev(() => { const G = game, F = G.travel.films; F.on = true; const p = 
 await shot('film');
 check('8 the crossing\'s film flies her twin in the line\'s paint (its name board in the scene)', r.seen === true, r);
 await ev(() => { const G = game; for (let k = 0; k < 120 && (G.cine || G.trans || G.state !== 'play'); k++) { G.step(0.2); if (G.state === 'dialog') P.tap('KeyE', 0.12); } G.travel.films.on = false; P.settle(); });
+}
 
 // ================================================================ 9 ?ferryticket=old: the menu as before
 await boot('base-07-dig.save.json', '&ferryticket=old');

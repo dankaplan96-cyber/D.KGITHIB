@@ -19,13 +19,15 @@
 //   the yacht, the gliders, the shuttles and the map's labels are not touched.
 //   The old cabin ticket (story/shops.js sh_ticket, "the deck is free") is folded in: a save carrying some has as many
 //   Desert Island tickets.
-// ?ferryticket=old: the stop's menu sails him, as before (story/islands.js), the cabin ticket on sale, the Project's livery.
+// ?ferryticket=old: the stop's menu sails him, as before (story/islands.js), the cabin ticket on sale.
+// Nothing here reads the hull's shape: Marlo's spots are the piers' own (SPOT), and the boat is only asked whether it is
+// moored and shown (the ferry model may change: the berths stay).
 // State: flags ft_ (saved with the game): ft_desert, ft_p68 (tickets carried), ft_owe (crossings owed), ft_met (Ines's
 // first word said).
 import { t } from '../i18n.js';
 import { ChapterBase } from './base.js';
 import { destinations, travelTo, regionOf } from '../travel.js';
-import { FERRYTICKET } from '../ferrylivery.js';
+import { FERRYTICKET } from '../ferrytext.js';
 import '../text/ferryticket.js';
 
 export const FT = FERRYTICKET;
@@ -56,20 +58,11 @@ export class FerryTicket extends ChapterBase {
     const R = g.regions ? g.regions.built(p.region) : g.rooms?.[p.region];
     return R?.ferry || null;
   }
-  // Marlo's spot at a stop: by Citadel's gangway on the pier; by the small hulls' middle on the quay's edge. Facing the
-  // way the stop is (where people come from)
+  // Marlo's spot at a stop: on the pier or quay beside the moored ferry, off the way from the stop to the landing;
+  // facing the stop (where people come from). Fixed to the stop (the pier's own place), not to the hull
   spotAt(p) {
-    const b = this.boat(p); if (!b?.group) return null;
-    const G = b.group; G.updateWorldMatrix(true, false);
-    let x, z;
-    if (p.id === 'citadel_ferry') {
-      // (the gangway's foot is at its local z 2.85: a step past it along the pier and 0.9 m toward the pier's root)
-      const v = G.localToWorld(G.position.clone().set(3.05, 0, 3.55));
-      x = v.x; z = v.z;
-    } else {
-      const v = G.localToWorld(G.position.clone().set(SIDE[p.id].u, 0, SIDE[p.id].v));
-      x = v.x; z = v.z;
-    }
+    const o = SPOT[p.id]; if (!o) return null;
+    const x = p.x + o.dx, z = p.z + o.dz;
     return { x, z, a: Math.atan2(p.x - x, p.z - z) };
   }
   // where he stands now (null: not on the ferry's line here now)
@@ -223,6 +216,8 @@ export class FerryTicket extends ChapterBase {
     return true;
   }
 }
-// where Marlo stands by each small hull, in the hull's own frame (x along her, z across: toward the quay's side), measured
-// on the two models (docs/lba-maturity/FERRYTICKET-2112.md)
-const SIDE = { desert_ferry: { u: 0.6, v: 2.45 }, p68_pier: { u: 0.6, v: -2.45 } };
+// where Marlo stands, from each stop (metres): Citadel, on the pier's leg by the ferry's gangway; Desert Island, on the
+// arm's east edge south of the moored ferry (1.7 m off the walk from the stop to the landing, 2.7 m from Doran's rope);
+// Port-Belooga, on the pier's east side by the ferry's middle (1.4 m off its centre line). Measured in the probe pictures
+// (docs/lba-maturity/FERRYTICKET-2112.md)
+const SPOT = { citadel_ferry: { dx: -10.65, dz: 3.35 }, desert_ferry: { dx: 0.6, dz: 8.8 }, p68_pier: { dx: 1.4, dz: -4.5 } };

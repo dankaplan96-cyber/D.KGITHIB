@@ -7,6 +7,7 @@
 import { STR } from './i18n.js';
 
 export const FERRYTEXT = typeof location === 'undefined' || !/[?&]ferryticket=old\b/.test(location.search);
+export const FERRYTICKET = FERRYTEXT;   // (the ticket flow's switch: story/ferryticket.js, story/islands.js, story/shops.js)
 const PRE = 'oft_';
 export function oldFerryText() {
   if (FERRYTEXT) return;
