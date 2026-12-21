@@ -103,10 +103,13 @@ export class Dig extends ChapterBase {
     ];
     // crystal mites on the lower terraces
     const dg = D.dig;
-    [[10, 1.3], [10, 3.6], [6, 5.2]].forEach(([r, a], i) => out.push({ id: 'dmite' + i, kind: 'mite', x: dg.x + Math.cos(a) * r, z: dg.z + Math.sin(a) * r, when: (f) => this.isCur(f) && !!f.c4_digOpen }));
+    // (SPELLS-UNIQUE-2112: crystal-shelled, on the terrace before their nest at the head of the last ramp, holding it:
+    //  only the lightning breaks them, desert.js R.dig.nest, story/spells613.js; ?spellsunique=old: where they wandered)
+    if (dg.nest) dg.nest.homes.forEach((p, i) => out.push({ id: 'dmite' + i, kind: 'mite', x: p.x, z: p.z, shell: true, guard: { r: 3.4 }, when: (f) => this.isCur(f) && !!f.c4_digOpen }));
+    else [[10, 1.3], [10, 3.6], [6, 5.2]].forEach(([r, a], i) => out.push({ id: 'dmite' + i, kind: 'mite', x: dg.x + Math.cos(a) * r, z: dg.z + Math.sin(a) * r, when: (f) => this.isCur(f) && !!f.c4_digOpen }));
     // and two more got into the temple through the project's cut
     // (TEMPLE-163: the hall's two by the carving move to the catacombs — the station hall stays a quiet place to learn the cart)
-    if (!TEMPLE163) (this.T?.mites || []).forEach((p, i) => out.push({ id: 'tmite' + i, kind: 'mite', group: 'butemple', x: p.x, z: p.z, when: (f) => this.isCur(f) && !!f.c4_seals3 && !f.c4_carving }));
+    if (!TEMPLE163) (this.T?.mites || []).forEach((p, i) => out.push({ id: 'tmite' + i, kind: 'mite', group: 'butemple', shell: true, x: p.x, z: p.z, when: (f) => this.isCur(f) && !!f.c4_seals3 && !f.c4_carving }));
     out.push(...(this.story.t163?.enemyDefs((f) => this.isCur(f)) || []));   // (TEMPLE-163: the catacombs' two)
     return out;
   }

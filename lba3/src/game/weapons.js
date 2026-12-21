@@ -26,6 +26,7 @@ import { SPELLS613 } from './spells613.js';
 import { pocketSetModel, lanceModel, forkModel, lineModel, flaskModel, lensModel, coldFlaskModel, TOOL_IDS, HAND_OUT, handOut } from './tools.js';
 import { CH19 } from './ch1718.js';
 import { TEMPLE163 } from './temple161plan.js';
+import { SPELLSUNIQUE, BoltFx, crack, screenFlash } from './spellsunique.js';   // (SPELLS-UNIQUE-2112: the lightning's own look, sound and pose; ?spellsunique=old)
 
 export const ARMS = {
   blowgun: { dmg: 1, speed: 24, range: 17, cool: 0.55, lock: 0.24 },
@@ -203,8 +204,11 @@ export class Weapons {
     this.arcGeo = new THREE.CylinderGeometry(1, 1, 1, 4, 1, true);
     this.arcMat = new THREE.MeshBasicMaterial({ color: '#dff6ff', transparent: true, opacity: 1, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
     this.stats = { fired: 0, hits: 0 };
+    if (SPELLSUNIQUE) this.bolt = new BoltFx(game);
   }
   get h() { return this.game.hero; }
+  // (SPELLS-UNIQUE-2112: each spell's own cast pose, rig.js; the shooters keep the planted 'pulse')
+  castAnim(w) { return SPELLSUNIQUE && w === 'lightning' ? 'castBolt' : SPELLSUNIQUE && w === 'wind' ? 'castWind' : 'pulse'; }
   get arms() { return this.h.arms || (this.h.arms = freshArms()); }
   // (not while the player is Zoé, or Twinsen in a borrowed technician's coat: chapter 9)
   owns(w) { const a = this.arms; if (this.h.body === 'zoe' || this.h.body === 'worker') return false; return w === 'blowgun' ? a.blowgun : w === 'laser' ? a.laser : w === 'glove' ? a.glove : w === 'lightning' ? a.lightning : w === 'pocketset' ? a.pocketset : w === 'lance' ? a.lance : w === 'fork' ? a.fork : w === 'line' ? a.line : w === 'heatflask' ? a.heatflask : w === 'rlens' ? TEMPLE163 && a.rlens : w === 'coldflask' ? CH19 && a.coldflask : w === 'wind' ? SPELLS613 && a.wind : false; }
@@ -237,7 +241,7 @@ export class Weapons {
     const no = this.short(w);
     if (no) { g.hud.toast(no); return false; }
     h.angle = Math.atan2(aim.x, aim.z);
-    h.rig.play('pulse'); h.rig.actionT = 0;
+    h.rig.play(this.castAnim(w)); h.rig.actionT = 0;
     this.stats.fired++;
     if (w === 'lightning') return this.lightning(aim);
     if (w === 'wind') return !!g.wind?.cast(aim);   // (SPELLS-613: spells613.js)
@@ -258,7 +262,8 @@ export class Weapons {
   lightning(aim) {
     const g = this.game, h = this.h, L = ARMS.lightning, T = g.targeting;
     const first = T?.lock && T.visible(T.lock, L.range) ? T.lock : T?.pick(aim, L.range, 0.6) || T?.nearest(Math.min(6, L.range));
-    const hand = handOut(h, null, { fwd: 0.45, right: HAND_OUT.right, up: 1.45 });
+    // (SPELLS-UNIQUE-2112: from his hand raised straight up, the 'castBolt' pose's top, not from the shooting hand)
+    const hand = SPELLSUNIQUE ? handOut(h, null, { fwd: 0.12, right: HAND_OUT.right + 0.05, up: 2.3 }) : handOut(h, null, { fwd: 0.45, right: HAND_OUT.right, up: 1.45 });
     if (!first) {
       // nothing to strike: a crackle at the fingertips, no magic spent
       g.particles.burst(hand.x, hand.y, hand.z, '#dff6ff', 6, 1.6); g.audio.play('notReady');
@@ -279,15 +284,19 @@ export class Weapons {
       hit.push(best); at = best;
     }
     let from = hand;
+    const pts = [hand];
     hit.forEach((e, i) => {
       const to = new THREE.Vector3(e.pos.x, e.pos.y + (e.aimY ?? 0.8), e.pos.z);
-      this.arc(from, to);
-      const res = hitEnemy(e, i === 0 ? L.dmg : L.chainDmg, to, true);
+      if (SPELLSUNIQUE) pts.push(to); else this.arc(from, to);
+      // (SPELLS-UNIQUE-2112: the bolt runs through a crystal shell, enemies.js Mite: e._bolt marks this hit as its)
+      e._bolt = SPELLSUNIQUE; const res = hitEnemy(e, i === 0 ? L.dmg : L.chainDmg, to, true); e._bolt = false;
       g.impact(to.x, to.y, to.z, res === 'blocked' ? 'armor' : 'magic', res, 0.8);
+      if (SPELLSUNIQUE) g.particles.burst(to.x, to.y, to.z, '#dff6ff', 10, 3);
       from = to;
     });
+    if (SPELLSUNIQUE) { this.bolt.strike(pts); crack(g.audio); screenFlash(); g.particles.burst(hand.x, hand.y, hand.z, '#eaf6ff', 8, 2); }
     this.lastChain = hit.length;
-    g.camRig.shake(0.15);
+    g.camRig.shake(SPELLSUNIQUE ? 0.22 : 0.15);
     g.hitStop = Math.max(g.hitStop || 0, 0.05);
     return true;
   }
@@ -358,6 +367,7 @@ export class Weapons {
     if (m && m.parent !== hand) hand.add(m);
   }
   update(dt) {
+    this.bolt?.update(dt);
     this.shots.update(dt);
     this.updateReflected();
     for (let i = this.arcs.length - 1; i >= 0; i--) {
@@ -367,7 +377,7 @@ export class Weapons {
     }
     this.updateHeld();
   }
-  reset() { this.shots.clear(); for (const A of this.arcs) this.game.scene.remove(A.grp); this.arcs = []; }
+  reset() { this.shots.clear(); for (const A of this.arcs) this.game.scene.remove(A.grp); this.arcs = []; this.bolt?.reset(); }
   // our own synthesised sounds (the engine's tone and noise voices). ACTION-SOUND-2: played through AudioEngine.play as
   // every other effect (its gaps, the count of voices, the round-robin, the stats the tests read); the voices are there
   sound(kind) { this.game.audio?.play?.({ dart: 'wDart', laser: 'wLaser', lightning: 'wLightning' }[kind]); }

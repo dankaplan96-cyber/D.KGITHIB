@@ -602,6 +602,18 @@
       if (d > range && !P.plan(e.pos.x, e.pos.z, { tol: range - 1, maxNodes: 20000 }).ok) { P.ignore.set(e, G.time + 25); P.note(`fight: no way to ${e.id}, leaving it`); continue; }
       if (d > range) { const r = P.go(e.pos.x, e.pos.z, { tol: range - 1, maxT: 8, fight: false }); t += r.t || 0.5; if (G.state !== 'play') P.settle(); continue; }
       P.face(e.pos.x, e.pos.z, 1.5);
+      // (SPELLS-UNIQUE-2112: a crystal-shelled mite: the ball and blades glance off; a player takes the lightning in hand (R)
+      //  and casts it (K), then goes back to the ball (R held). Without it or the magic for it: left alone)
+      if (e.shelled) {
+        if (!G.weapons?.owns('lightning') || h.mp < 3) { P.ignore.set(e, G.time + 25); P.note(`fight: ${e.id} shelled, no lightning (mp ${h.mp}): leaving it`); continue; }
+        for (let q = 0; q < 16 && h.combat?.weapon !== 'lightning'; q++) P.tap('KeyR', 0.1);
+        for (let w = 0; w < 2 / DT && (h.combat.shotCool || 0) > 0; w++) { P.gstep(DT); t += DT; }
+        P.face(e.pos.x, e.pos.z, 1.5);
+        const n0 = G.enemies.filter((x) => x.alive).length; P.tap('KeyK', 0.05); P.gstep(0.6); t += 0.8;
+        P.note(`fight ${e.id}: lightning (chain ${G.weapons.lastChain}) alive ${n0}→${G.enemies.filter((x) => x.alive).length} mp ${h.mp}`);
+        if (!G.enemies.some((x) => x.alive && x.present && x.shelled && x.pos.distanceTo(h.pos) < 12)) { keys.add('KeyR'); P.gstep(0.6); keys.delete('KeyR'); P.gstep(0.1); }
+        continue;
+      }
       // armoured (Grobo guards, troopers): a charged throw (hold F); otherwise the quick throw (tap F)
       // the ball must be back in his hand before the next throw
       for (let w = 0; w < 4 / DT && G.ball.state !== 'idle'; w++) { P.gstep(DT); t += DT; }

@@ -189,7 +189,8 @@ export class Network extends ChapterBase {
       const d = M.observatory.door, g = M.monastery.gate;
       // on the open ridge: a crystal crawler on its own, then two mites near the dome's door
       out.push({ id: 'ncrawler', kind: 'crawler', x: g.x + (d.x - g.x) * 0.5, z: g.z + (d.z - g.z) * 0.5, group: 'nridge', when: (f) => this.isCur(f) && !!f.c10_pim && !f.c10_dome });
-      [0.86, 0.9].forEach((t, i) => out.push({ id: 'nmite' + i, kind: 'mite', x: g.x + (d.x - g.x) * t + (i ? 2 : -2), z: g.z + (d.z - g.z) * t, group: 'nridge2', when: (f) => this.isCur(f) && !!f.c10_pim && !f.c10_dome }));
+      // (SPELLS-UNIQUE-2112: crystal-shelled, as chapter 4's: a later use of the lightning; the gust still pushes them)
+      [0.86, 0.9].forEach((t, i) => out.push({ id: 'nmite' + i, kind: 'mite', shell: true, x: g.x + (d.x - g.x) * t + (i ? 2 : -2), z: g.z + (d.z - g.z) * t, group: 'nridge2', when: (f) => this.isCur(f) && !!f.c10_pim && !f.c10_dome }));
     }
     return out;
   }

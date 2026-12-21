@@ -579,7 +579,7 @@ export class Story {
     this._ownTalk = true;
     try { return !!(cur.talkFirst?.(npc) || cur.talk(npc)); } finally { this._ownTalk = false; }
   }
-  ballHit(p) { this.h613.tried(ballKey(p)); return this.dome.ballHit(p) || this.lb.ballHit(p) || this.cur.ballHit(p); }   // (DOME-209: the islet's chime stones)
+  ballHit(p) { this.h613.tried(ballKey(p)); return this.dome.ballHit(p) || this.lb.ballHit(p) || this.sp613.ballHit(p) || this.cur.ballHit(p); }   // (SPELLS-UNIQUE-2112: the shelter's straw and fan say why not)   // (DOME-209: the islet's chime stones)
   meleeHit(o) { return this.cur.meleeHit?.(o) || this.lb.meleeHit(o) || this.w7.meleeHit(o) || this.w8.meleeHit(o) || this.arsenal.meleeHit(o) || this.l165d.meleeHit(o); }
   pulseHit(o) { return this.cur.pulseHit?.(o) || this.depth.pulseHit(o) || false; }   // (WAVE3: the project store's motor, depth.js)
   jetHit(o) { return this.cur.jetHit?.(o) || this.kit2.jetHit(o); }   // (EQUIP-2a: the pump lance's jet, tools.js)

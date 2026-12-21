@@ -19,6 +19,7 @@
 //   Its sound: a rushing noise swept up and down (our own synthesis, as the other spells').
 import * as THREE from 'three';
 import { angleDiff } from '../engine/math.js';
+import { SPELLSUNIQUE, WindFx } from './spellsunique.js';   // (SPELLS-UNIQUE-2112: streaks and leaves from his palms; ?spellsunique=old: the swirl bands)
 
 const Q = (() => { try { return globalThis.location?.search || ''; } catch { return ''; } })();
 export const SPELLS613 = !/[?&]spells613=old\b/.test(Q);
@@ -46,6 +47,7 @@ export class Wind {
     this.bands = [];     // the swirls in the air: { m, t, life, v }
     this.mat = new THREE.MeshBasicMaterial({ color: '#eef8ff', transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false });
     this.stats = { casts: 0, puffs: 0, pushed: 0, bolts: 0, sites: 0, lastHits: [] };
+    if (SPELLSUNIQUE) this.wfx = new WindFx(game);
   }
   get h() { return this.game.hero; }
   def() { return this.game.weapons ? this.game.weapons.def('wind') : null; }
@@ -141,7 +143,9 @@ export class Wind {
   // the look: pale bands swirling forward, dust in the cone
   fx(o, k = 1) {
     const g = this.game, P = g.particles, D = this.def();
-    const n = k >= 1 ? 5 : 2;
+    // (SPELLS-UNIQUE-2112: from his palms, held out at the chest in the 'castWind' pose: streaks of air and leaves)
+    if (this.wfx) this.wfx.emit({ x: o.x + o.fx * 0.45, y: o.y + 0.2, z: o.z + o.fz * 0.45, fx: o.fx, fz: o.fz }, D.range, k);
+    const n = this.wfx ? 0 : k >= 1 ? 5 : 2;
     for (let i = 0; i < n; i++) {
       const m = new THREE.Mesh(arcGeo(), this.mat.clone());
       m.renderOrder = 6; m.frustumCulled = false;
@@ -171,6 +175,7 @@ export class Wind {
     au._tone({ type: 'sine', f0: 210, f1: 150, dur: 0.35, vol: 0.03, at: 0.02 });
   }
   update(dt) {
+    this.wfx?.update(dt);
     for (let i = this.bands.length - 1; i >= 0; i--) {
       const B = this.bands[i]; B.t += dt;
       if (B.t < 0) { B.m.visible = false; continue; }
@@ -186,5 +191,5 @@ export class Wind {
     for (const s of this.sites) if (s.tick && (s.room ?? null) === room && Math.hypot(s.x - h.pos.x, s.z - h.pos.z) < (s.tickR ?? 70)) s.tick(dt);
   }
   // a scene change: the swirls go (the sites stay: they belong to their places)
-  reset() { for (const B of this.bands) { this.game.scene.remove(B.m); B.m.material.dispose(); } this.bands = []; }
+  reset() { for (const B of this.bands) { this.game.scene.remove(B.m); B.m.material.dispose(); } this.bands = []; this.wfx?.reset(); }
 }
