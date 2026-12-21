@@ -20,7 +20,7 @@ import { bbox, tm, TILE } from './kit.js';
 import { textures } from '../engine/textures.js';
 import { hfCrest, hfSlabs, hfNoStand } from './desertflat.js';   // (HARBOURFLAT-2012: the breakwater's walk a flat slab on each collider, the rubble under it; the pallet not stood on; ?harbourflat=old: the kit's)
 import { BW2012, bwPaving, bwRough, bwRock, bwRockMat, BWROCK, bwRevetment } from './breakwater2012.js';   // (BREAKWATER-2012: the slabs paved in large irregular stones, not flagstones; ?breakwater2012=old: HARBOURFLAT's)
-import { ferryQuay2112 } from './desertquay2112.js';   // (FERRYQUAY-2112: the berth quay in the arm's stone; ?ferryquay2112=old)
+import { ferryQuay2112, fqTopAt, FQB, FQ_LINES } from './desertquay2112.js';   // (FERRYQUAY-2112: the berth quay in the arm's stone; ?ferryquay2112=old)
 import { D5, ARM, ARM_RY, ARM_RAMP, BREAKWATER, BW_PLAN, GREEN_LH, RED_LH, HARBOUR_KIT, HARBOUR_CRATES, SHUTTLE_D5, OLD_PIER, FERRY_MOOR, FERRY_D5 } from './desert1812/harbour.js';
 
 const KIT = DESERT1812K_KIT;
@@ -134,7 +134,7 @@ export function buildD5({ R, B, col, H, W, group, physics }) {
   const lowUnder = (name, x, z, ry) => {   // (the lowest ground under its colliders: no side hangs over the sand)
     const E = D?.pieces?.[name]; if (!E) return H(x, z);
     const c = Math.cos(ry), s = Math.sin(ry); let y = Infinity;
-    for (const b of E.colliders || []) for (const u of [-0.5, 0, 0.5]) for (const v of [-0.5, 0, 0.5]) { const lx = b.x + u * b.w, lz = b.z + v * b.d; y = Math.min(y, H(x + c * lx + s * lz, z - s * lx + c * lz)); }
+    for (const b of E.colliders || []) for (const u of [-0.5, 0, 0.5]) for (const v of [-0.5, 0, 0.5]) { const lx = b.x + u * b.w, lz = b.z + v * b.d; const px = x + c * lx + s * lz, pz = z - s * lx + c * lz; y = Math.min(y, fqTopAt(px, pz) ?? H(px, pz)); }   // (FERRYQUAY-2112b: on the quay ring, its top)
     return y < Infinity ? y : H(x, z);
   };
 
@@ -177,6 +177,7 @@ export function buildD5({ R, B, col, H, W, group, physics }) {
         }
       }
     }
+    if (FQB && name === 'harbourPallet') { const E = D?.pieces?.[name], back = Math.max(0.6, ...(E?.colliders || []).map((b) => b.z + b.d / 2)); z = Math.min(z, FQ_LINES.zN - back - 0.1); }   // (FERRYQUAY-2112b: wholly on the ring, behind its north face)
     const y = yk === 'sea' ? (name === 'harbourBoat' ? SEA + 0.05 : SEA - 0.05) : lowUnder(name, x, z, ry);
     const P = put(name, x, z, ry, y);
     if (P) { P.orig = [x0, z0]; P.moved = +Math.hypot(x - x0, z - z0).toFixed(2); }

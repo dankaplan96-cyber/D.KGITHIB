@@ -6,7 +6,7 @@ ba8aae1f4. Evidence labels as in PROJECT_CONTRACT.md.
 
 | # | Fault | Switch | Files |
 |---|---|---|---|
-| 1 | The quay round the moored boat, left of the FERRY board, looked different from the arm's pier on the right | `?ferryquay2112=old` | `src/game/desertquay2112.js`, `desertd5.js` (one call), `desert1812/harbour.js` (the boat's z) |
+| 1 | The quay round the moored boat, left of the FERRY board, looked different from the arm's pier on the right | `?ferryquay2112=old` | `src/game/desertquay2112.js`; `desertd5.js` (the call; kit pieces on the ring's top); `desertflat.js` (the ground under the switch); `desertold.js` (no grey ring, the parapet and the stair on the ring, the blocks' caps) |
 | 2 | The boat by the sleeping Doran was "too simple, too basic" | `?doranboat2112=old` | see 5 |
 | 3 | Pale steps sunk into flat paving by the blue-coped parapet, "weird" | `?oddsteps2112=old` | `src/game/desertold.js` (the plaza's stair) |
 | 4 | Open crate frames with brick blocks through them, "what is this?" | `?crates2112=old` | `src/game/desertold.js` (the fallen cubes) |
@@ -14,24 +14,52 @@ ba8aae1f4. Evidence labels as in PROJECT_CONTRACT.md.
 
 The switches are read in `src/game/desertown2112.js` (no imports).
 
-## 1 The ferry quay (FERRYQUAY-2112)
+## 1 The ferry quay (FERRYQUAY-2112, then 2112b)
 
 **What the photo shows.** The owner stood by the FERRY board at the arm's root, facing south. Right: the arm, a built
 stone pier in dressed setts with a clean coping. Left: the basin's north quay round the moored red-roofed boat (the
 kit's `harbourBoat`), which was the terrain's paved splat (large grey squares) falling down a soft bank into the water.
 
 **Cause.** The arm is built (`desertd5.js`: a stone box, the `coping` stone on top at TILE.stone, copings along both
-edges). The north quay was only ground: HARBOURFLAT levelled it at 2.3 m, but it kept the splat's look and the ground
-grid's one-cell bank down to the water.
+edges). The rest of the basin was only ground: HARBOURFLAT levelled it at 2.3 m, but it kept the splat's look, the
+ground grid's soft bank down to the water, a revetment (0.8 m a metre) on the north side and rounded corners.
 
-**Fix.** `desertquay2112.js` builds the open berth quay as the arm is: from the arm's east face to the parapet's first
-stone (x −62.55), its face straight at z −65.3 down to 1.6 m under the sea, the arm's light coping along it, and the
-quay's head before the arm (x −81 … −67.6, z −69 … −67.4, where the FERRY board's way comes up) paved the same. Same
-two materials as the arm, same 1.8 m repeat, UVs in world metres (no seam where the parts meet), level at 2.31 m (1 cm
-over the levelled ground). One collider per part, so he stands to its edge. Added to the island's batch with the arm's
-own materials: no draw call added. The ground is not changed. The boat in the basin moved 1.2 m south (z −61.2 → −60.0,
-1.73 m from the original's spot, inside the 1–2 m rule): its bow reached 0.9 m past the new face. The breakwater, its
-crest and its rock sides are not touched.
+**First answer, rejected (69dbc534e).** Brick slabs laid over the north quay only. The owner, on its picture: "not
+baked; make it exact as in the second game, not one on top of the other": slabs over the grey ground, a grey apron
+under them, raised edges, the white blocks' brick caps by the crane reading as more paving.
+
+**FERRYQUAY-2112b.** `desertquay2112.js` builds the basin as one quay ring after the original's (LBA2 top view,
+`lba2study/desert/review/d5/orig-harbour-top-grid.png`; the compare is `lba2study/desert/review/d5/ferryquay2112b-top-compare.jpg`,
+study only, not committed):
+
+| Line | Ours | Original |
+|---|---|---|
+| north face | z −66.5 | −67.5 |
+| east face | x −51.6 | −51.9 |
+| south face of the upper basin | z −51.4 | −51.9 |
+| channel's east face | x −66.6 | −65.6 |
+| ring's outer north edge | z −69.3 | −70.25 |
+| ring's outer east edge | x −47.7 | −47.5 |
+
+- Every floor is one level layer at the arm's top (2.30 m) in the arm's material and repeat; the arm's light coping
+  along every edge over the water and over the north wall. The floor is drawn in its own copy of the material with
+  polygonOffset over the ground's plane, so no other layer shows through it. One draw added.
+- The faces into the water are plain stone, straight, down to 1.6 m under the sea, as the arm's. The ground inside
+  them is held under the water. Ground-grid nodes under the ring within one cell of a face are held at the low side,
+  so no ground triangle rises in front of a face.
+- The north side is a quay wall with a coping down to the plaza. The plaza's stair (ODDSTEPS) now comes down from it:
+  the same ten 0.2 m rises, x −57.2. By the white blocks the wall continues down to the yard; east of them one straight
+  ramp from the yard (1.3) up to the ring, in the same stone. From the FERRY board the sand corner rises to the head.
+  The east side meets the sand bank flush; the south side meets the town's step flush.
+- Removed under the switch, not covered: the grey ring of terrain paving round the basin (`desertold.js` pavedAt), the
+  north bank's revetment and the ramp along its foot, the soft banks (`desertflat.js`). The white blocks' caps by the
+  crane are plain white instead of brick.
+- Kept: the FERRY stop and its board, the W Board spot, the crane, the berth, both boats (the red boat back at z −61.2,
+  its bow 0.28 m off the north face), the arm, the breakwater and its rock sides. The parapet stands on the ring's
+  coping. The pallet stands on the ring's top, 0.55 m in from the new north face (1.6 m from the original's spot);
+  its old place hung over the water.
+- Not done: the original's channel continues south with a quay wall on its east side (x −65.6) to the beach; ours is
+  still a sand bank there.
 
 ## 3 The odd steps (ODDSTEPS-2112)
 

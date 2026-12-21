@@ -39,8 +39,6 @@ export const JETTY = { x0: -122.6, x1: -131.6, z: -67.0, w: 1.8, top: 1.15, head
 // the pallet, the crates and the shuttle stand on the original's spots. `?desert1812=old`: the island before it exactly
 // (the same switch as desert1812plan.js D1812, read here: no imports).
 export const D5 = (() => { try { return new URLSearchParams(globalThis.location?.search || '').get('desert1812') !== 'old'; } catch { return true; } })();
-// (FERRYQUAY-2112, ?ferryquay2112=old: the boat in the basin off the berth quay's stone face; desertown2112.js, read here: no imports)
-const FQ2112 = D5 && (() => { try { return new URLSearchParams(globalThis.location?.search || '').get('ferryquay2112') !== 'old'; } catch { return true; } })();
 // the west arm: a stone quay 3 m wide, top 2.3 m (the original's), from the basin's north rim (z −67.5) to its south
 // tip (z −30.6) where the red lighthouse stands; its axis leans west going south (x(z) below; the original's 2.3 m cells)
 export const ARM = { z0: -67.5, z1: -30.6, w: 3.0, top: 2.3, x: (z) => -81.0 - 0.0638 * (z + 66) };
@@ -88,7 +86,7 @@ export const RED_LH = { x: -83.25, z: -31.9, y: 2.3, ry: Math.PI + ARM_RY };
 // the kit's harbour pieces on the original's spots (objects.csv in our frame): [piece, x, z, ry, y] (y: null → our
 // ground there; 'sea' → on the water)
 export const HARBOUR_KIT = [
-  ['harbourBoat', -67.85, FQ2112 ? -60.0 : -61.2, 0, 'sea'],   // (the original's (−67.85, −61.73): 0.5 m south, clear of the rim's foot; FERRYQUAY-2112: 1.7 m, its bow 0.3 m off the quay's new face, desertquay2112.js)
+  ['harbourBoat', -67.85, -61.2, 0, 'sea'],          // (the original's (−67.85, −61.73): 0.5 m south, clear of the rim's foot)
   ['cargoCrane', -69.11, -72.75, -Math.PI / 2, null],   // (its jib south, over the water: the kit's D5 layout)
   ['harbourPallet', -68.78, -66.9, 0, null],          // (the original's (−68.78, −65.86): on the rim, not over its edge)
   ['quayCone', -70.52, -21.33, 0, 'sea'], ['quayCone', -75.71, -20.92, 0, 'sea'], ['quayCone', -80.12, -19.59, 0, 'sea'],

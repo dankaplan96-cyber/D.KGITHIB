@@ -1,59 +1,117 @@
 // FERRYQUAY-2112 (docs/lba-maturity/DESERTOWN-2112.md "1"). The owner, 21.12, at the FERRY board: the arm's pier on the
-// right "excellent", the quay on the left, round the moored boat, "different": it was the terrain's paved splat (large
-// grey squares) running down a soft bank into the basin. Now the open quay along the basin's north side (from the arm's
-// east face to where the rim walk's parapet begins) is built as the arm is: its top in the arm's dressed stone (the same
-// material, the same 1.8 m repeat, level at the quay's 2.3 m), a straight stone face down into the water and the arm's
-// light coping along its edge; the quay's head before the arm (where the FERRY board's way comes up) paved the same.
-// Its UVs are in world metres, so the two parts meet without a seam. The ground is not changed: the stone stands on it
-// (1 cm over the quay's 2.3 m), one collider for each part (he stands to its edge). The boat in the basin lies 1.2 m
-// further out (desert1812/harbour.js HARBOUR_KIT): its bow reached 0.9 m past the new face. In the island's batch with
-// the arm's two materials: no draw added. ?ferryquay2112=old: none of it, the boat where it was.
+// right "excellent", the quay round the moored boat on the left "different". The first answer (69dbc534e) laid the
+// arm's paving over the north quay as slabs on the grey ground: he saw layers on layers ("not baked; make it exact as
+// in the second game, not one on top of the other"). Now the basin is one built quay as the original's (LBA2's
+// harbour: a rectangular basin, its channel south to the sea, a ring of one paving round it):
+//   - the ring: the north quay from the arm's head to the east side, the east side, the south side, each one level
+//     floor at the arm's top (2.3 m) in the arm's dressed stone, the arm's light coping along every edge over the water;
+//   - its faces into the water straight and plain stone, down under the sea (as the arm's); the ground inside them is
+//     water (fqGround: no soft bank, no grey slope under the brink);
+//   - where the ground outside is lower: the north side a quay wall down to the plaza (the plaza's stair now comes
+//     down from it, desertold.js), its coping along the top; the crane's yard (1.3) a wall too where the white blocks
+//     stand, and east of them one straight ramp up in the same stone; the east side meets the bank down to the sand, the south side the town's step, flush;
+//   - the old layers go: the grey ring the ground was paved with round the basin (desertold.js pavedAt), the bank and
+//     the revetment under the brink and the ramp along the bank's foot (desertflat.js) are not made under this switch;
+//     the ground under the ring is held at its top, never over it.
+// The basin's lines (the original's in brackets): north face z −66.5 (−67.5), east x −51.6 (−51.9), south z −51.4
+// (−51.9), the channel's east side x −66.6 (−65.6); the ring's outer edges north −69.3 (−70.25), east −47.7 (−47.5).
+// The ferry's berth, the FERRY stop, its board, the crane and the boats keep their places. UVs in world metres: the
+// ring and the arm meet without a seam. Its floor in a copy of the arm's material drawn over the ground's plane it
+// lies in (polygonOffset): one draw added. ?ferryquay2112=old: none of it, the ground as before.
 //   ferryQuay2112({ B, col, solids, stone, coping })   desertd5.js buildD5, after the arm
-//   FQ2112                                              the parts (for tests): [{ id, x0, x1, z0, z1, top }]
+//   FQB                                                 the switch (with D5 and HARBOURFLAT's levels)
+//   FQ_LINES                                            the lines above, for desertflat.js, desertold.js and the test
+//   FQ2112                                              the floors he stands on: [{ id, x0, x1, z0, z1, top }]
+//   fqGround(x, z, h)                                   desertflat.js hfGround, last: the water inside, the ring's ground
+//   fqTopAt(x, z)                                       the ring's top at (x, z), or null (desertold.js: the parapet on it)
 import * as THREE from 'three';
 import { FERRYQUAY2112 } from './desertown2112.js';
-import { D5, ARM, POOL } from './desert1812/harbour.js';
+import { D5, ARM } from './desert1812/harbour.js';
 import { TILE } from './kit.js';
 
-const SEA = -0.2, TOP = ARM.top + 0.01, FOOT = SEA - 1.6;   // (desertd5.js: the arm's faces to 1.6 m under the sea)
-const armFace = (z) => ARM.x(z) + ARM.w / 2;                // (the arm's east face)
-// the parts: the quay's head north of the arm's end (desertflat.js 'quay-north', to the yard's edge), and the berth
-// quay from the arm's face to the parapet's first stone (desertold.js par: x −62.45), its face 0.7 m out from the old
-// brink (POOL.z0), where the ground under it has fallen under the water (the 1 m ground grid's last cell)
-const FACE_Z = POOL.z0 + 0.7, X_END = -62.55;
-export const FQ2112 = FERRYQUAY2112 && D5 ? [
-  { id: 'head', x0: -81.0, x1: -67.6, z0: -69.0, z1: -67.4, top: TOP, bot: TOP - 0.25 },
-  { id: 'berth', x0: armFace(-66.4) - 0.02, x1: X_END, z0: -67.4, z1: FACE_Z, top: TOP, bot: FOOT },
+const HFON = (() => { try { const q = new URLSearchParams(globalThis.location?.search || ''); return q.get('harbourflat') !== 'old' && q.get('desert1812') !== 'old'; } catch { return true; } })();
+export const FQB = FERRYQUAY2112 && D5 && HFON;
+const SEA = -0.2, TOP = ARM.top, COP = TOP + 0.01, CW = 0.62, FOOT = SEA - 1.6;
+const armFace = (z) => ARM.x(z) + ARM.w / 2;
+export const FQ_LINES = {
+  zN: -66.5, xE: -51.6, zS: -51.4, xC: -66.6,          // (the water's faces)
+  zO: -69.3, xO: -47.7, zSO: -47.6, xW: -82.4,          // (the ring's outer edges; the head's west end, the arm's west face)
+  armEnd: ARM.z0, xYard: -67.6,                         // (the arm's north end; the yard's east edge: the north wall from here east)
+  ramp: { x0: -73.0, z0: -71.3, z1: -69.3, lo: 1.3, hi: TOP },   // (the yard's rise, one straight ramp up to the ring, east of the
+                                                        //  white blocks (desertold.js, bodies 46); west of it the ring's wall)
+  top: TOP, cop: COP, foot: FOOT,
+};
+const L = FQ_LINES, AF = armFace(L.zN);
+export const FQ2112 = FQB ? [
+  { id: 'head', x0: L.xW, x1: L.xO, z0: L.zO, z1: L.armEnd, top: TOP },
+  { id: 'north', x0: AF, x1: L.xO, z0: L.armEnd, z1: L.zN, top: TOP },
+  { id: 'east', x0: L.xE, x1: L.xO, z0: L.zN, z1: L.zS, top: TOP },
+  { id: 'south', x0: L.xC, x1: L.xO, z0: L.zS, z1: L.zSO, top: TOP },
 ] : [];
-export const FQ_FACE = { z: FACE_Z, x0: FQ2112[1]?.x0 ?? 0, x1: X_END };
+const inR = (r, x, z) => x > r.x0 && x < r.x1 && z > r.z0 && z < r.z1;
+export const fqTopAt = (x, z) => (FQ2112.some((r) => inR(r, x, z)) ? TOP : null);
+const rampY = (z) => L.ramp.lo + (L.ramp.hi - L.ramp.lo) * Math.max(0, Math.min(1, (z - L.ramp.z0) / (L.ramp.z1 - L.ramp.z0)));
+const inWater = (x, z) => x > armFace(z) && ((x < L.xE && z > L.zN && z < L.zS) || (x < L.xC && z >= L.zS && z < L.zSO + 0.6));
+const belowWall = (x, z) => z < L.zO && z > L.zO - 1.2 && ((x > L.xW && x < L.ramp.x0) || (x > L.xYard && x < L.xO));   // (the plaza or the yard at the north wall's foot)
+export function fqGround(x, z, h) {
+  if (!FQB || x < L.xW - 1 || x > L.xO + 1 || z < L.ramp.z0 - 1 || z > L.zSO + 1) return h;
+  if (inWater(x, z)) return Math.min(h, FOOT + 0.1);
+  if (fqTopAt(x, z) != null) {
+    // (the ground is a 1 m grid: a node under the ring within a cell of a face would lift the ground's last triangle
+    //  over the water, or over the plaza at the north wall's foot, in front of the face; such nodes are held at the low
+    //  side's level, under the ring's floor and colliders, out of sight)
+    const near = (f) => f(x, z - 1.05) || f(x, z + 1.05) || f(x - 1.05, z) || f(x + 1.05, z);
+    if (near(inWater)) return Math.min(h, FOOT + 0.1);
+    if (near(belowWall)) return Math.min(h, x < L.ramp.x0 ? L.ramp.lo : L.ramp.lo - Math.max(0, Math.min(1, (x - L.xYard) / 1.6)));   // (the yard's 1.3; the yard's edge down to the plaza's 0.3)
+    return Math.min(h, TOP);
+  }
+  if (x > L.ramp.x0 && x < L.xYard && z > L.ramp.z0 && z <= L.zO) return Math.min(h, rampY(z));
+  return h;
+}
 
-// a box's faces with UVs in world metres (tops: x, z; sides: along, y), one repeat each `tile` m; which: the faces drawn
-function worldBox(x0, x1, y0, y1, z0, z1, tile, which = ['top', 'n', 's', 'e', 'w']) {
+// quads with UVs in world metres (tops: x, z; sides: along, y), one repeat each `tile` m
+function geo(quads) {
   const P = [], N = [], U = [];
-  const q = (a, b, c, d, n, uv) => { for (const p of [a, b, c, a, c, d]) { P.push(...p); N.push(...n); U.push(...uv(p)); } };
-  const F = {
-    top: () => q([x0, y1, z0], [x0, y1, z1], [x1, y1, z1], [x1, y1, z0], [0, 1, 0], (p) => [p[0] / tile, -p[2] / tile]),
-    s: () => q([x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1], [0, 0, 1], (p) => [p[0] / tile, p[1] / tile]),
-    n: () => q([x1, y0, z0], [x0, y0, z0], [x0, y1, z0], [x1, y1, z0], [0, 0, -1], (p) => [-p[0] / tile, p[1] / tile]),
-    e: () => q([x1, y0, z1], [x1, y0, z0], [x1, y1, z0], [x1, y1, z1], [1, 0, 0], (p) => [-p[2] / tile, p[1] / tile]),
-    w: () => q([x0, y0, z0], [x0, y0, z1], [x0, y1, z1], [x0, y1, z0], [-1, 0, 0], (p) => [p[2] / tile, p[1] / tile]),
-  };
-  for (const k of which) F[k]();
+  for (const { v, n, tile } of quads) {
+    const uv = (p) => (Math.abs(n[1]) > 0.5 ? [p[0] / tile, -p[2] / tile] : Math.abs(n[0]) > 0.5 ? [-n[0] * p[2] / tile, p[1] / tile] : [n[2] * p[0] / tile, p[1] / tile]);
+    for (const i of [0, 1, 2, 0, 2, 3]) { P.push(...v[i]); N.push(...n); U.push(...uv(v[i])); }
+  }
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2));
   return g;
 }
+// a top over [x0, x1] × [z0, z1]: level at y0, or sloped from y0 at z0 to y1 at z1
+const top = (x0, x1, z0, z1, y0, y1 = y0, tile = TILE.stone) => {
+  const n = new THREE.Vector3(0, z1 - z0, -(y1 - y0)).normalize();
+  return { v: [[x0, y0, z0], [x0, y1, z1], [x1, y1, z1], [x1, y0, z0]], n: [n.x, n.y, n.z], tile };
+};
+// a face along x at z (dir +1 facing +z, −1 facing −z) from y0 to y1; along z at x (+1 facing +x) from y0 to yA at z0, yB at z1
+const faceZ = (z, x0, x1, y0, y1, dir, tile = TILE.stone) => dir > 0
+  ? { v: [[x0, y0, z], [x1, y0, z], [x1, y1, z], [x0, y1, z]], n: [0, 0, 1], tile }
+  : { v: [[x1, y0, z], [x0, y0, z], [x0, y1, z], [x1, y1, z]], n: [0, 0, -1], tile };
+const faceX = (x, z0, z1, y0, yA, dir, yB = yA, tile = TILE.stone) => dir > 0
+  ? { v: [[x, y0, z1], [x, y0, z0], [x, yA, z0], [x, yB, z1]], n: [1, 0, 0], tile }
+  : { v: [[x, y0, z0], [x, y0, z1], [x, yB, z1], [x, yA, z0]], n: [-1, 0, 0], tile };
 
+let floorMat = null;
 export function ferryQuay2112({ B, col, solids, stone, coping }) {
-  if (!FQ2112.length) return;
+  if (!FQB) return;
+  if (!floorMat) { floorMat = coping.clone(); floorMat.polygonOffset = true; floorMat.polygonOffsetFactor = -1; floorMat.polygonOffsetUnits = -2; }
+  const { zN, xE, zS, xC, zO, xO, zSO, xW, armEnd, xYard, ramp } = L;
+  const floor = [], cop = [], wall = [];
+  // the copings (0.62 m, 1 cm over the floor; each corner in one of them): along the water, and over the north wall
+  cop.push(top(AF, xE, zN - CW, zN, COP), top(xE, xE + CW, zN - CW, zS + CW, COP), top(xC + CW, xE, zS, zS + CW, COP), top(xC, xC + CW, zS, zSO, COP), top(xYard, xO, zO, zO + CW, COP), top(xW, ramp.x0, zO, zO + CW, COP));
+  wall.push(faceZ(zN - CW, AF, xE, TOP, COP, -1), faceZ(zO + CW, xYard, xO, TOP, COP, 1), faceX(xE + CW, zN - CW, zS + CW, TOP, COP, 1), faceX(xC + CW, zS + CW, zSO, TOP, COP, 1), faceZ(zS + CW, xC + CW, xE, TOP, COP, 1), faceZ(zO + CW, xW, ramp.x0, TOP, COP, 1), faceX(ramp.x0, zO, zO + CW, TOP, COP, 1));   // (their 1 cm inner lips)
+  // the floors between them, and the yard's rise
+  floor.push(top(xW, AF, zO + CW, armEnd, TOP), top(AF, ramp.x0, zO + CW, zN - CW, TOP), top(ramp.x0, xYard, zO, zN - CW, TOP), top(xYard, xO, zO + CW, zN - CW, TOP), top(xE + CW, xO, zN - CW, zS + CW, TOP), top(xC + CW, xO, zS + CW, zSO, TOP));
+  floor.push(top(ramp.x0, xYard, ramp.z0, ramp.z1, ramp.lo, ramp.hi));
+  // the faces: into the water (under the sea as the arm's), the north wall down to the plaza, the outer sides, the ramp's
+  wall.push(faceZ(zN, AF, xE, FOOT, COP, 1), faceX(xE, zN, zS, FOOT, COP, -1), faceZ(zS, xC, xE, FOOT, COP, -1), faceX(xC, zS, zSO, FOOT, COP, -1));
+  wall.push(faceZ(zO, xYard, xO, 0.0, COP, -1), faceX(xO, zO, zSO, 0.0, TOP, 1), faceZ(zSO, xC, xO, FOOT, TOP, 1), faceX(xW, zO, armEnd, 1.0, TOP, -1), faceZ(zO, xW, ramp.x0, 1.0, COP, -1));
+  wall.push(faceX(ramp.x0, ramp.z0, ramp.z1, 1.0, ramp.lo, -1, ramp.hi), faceX(xYard, ramp.z0, ramp.z1, 0.0, ramp.lo, 1, ramp.hi));
+  B.add(geo(floor), floorMat); B.add(geo(cop.map((q) => ({ ...q, tile: 1.2 }))), coping); B.add(geo(wall), stone);
   for (const Q of FQ2112) {
-    // the top in the arm's paving (its own material, coping, at its repeat); under it the stone body (the face's material)
-    B.add(worldBox(Q.x0, Q.x1, Q.top - 0.12, Q.top, Q.z0, Q.z1, TILE.stone, ['top']), coping);
-    B.add(worldBox(Q.x0, Q.x1, Q.bot, Q.top - 0.005, Q.z0, Q.z1, TILE.stone, Q.id === 'berth' ? ['s', 'e'] : ['n', 'e', 'w']), stone);
     const q = { type: 'box', x: (Q.x0 + Q.x1) / 2, z: (Q.z0 + Q.z1) / 2, hw: (Q.x1 - Q.x0) / 2, hd: (Q.z1 - Q.z0) / 2, rot: 0, top: Q.top, seeThrough: true };
     col(q); solids.push({ ...q, piece: 'ferryquay', tread: true });
   }
-  // the arm's coping along the face (0.62 m, 3 cm out over it, 1 cm over the paving) and round its east end
-  const Bq = FQ2112[1], cw = 0.62;
-  B.add(worldBox(Bq.x0, Bq.x1 + 0.03, TOP - 0.13, TOP + 0.01, FACE_Z - cw + 0.03, FACE_Z + 0.03, 1.2, ['top', 'n', 's', 'e']), coping);
 }

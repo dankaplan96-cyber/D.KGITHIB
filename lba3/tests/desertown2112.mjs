@@ -1,12 +1,12 @@
 // DESERTOWN-2112 (docs/lba-maturity/DESERTOWN-2112.md): the owner's faults on Desert Island, 21.12. Short, chapter 4
 // (base-07-dig), Desert Island, by the game's own movement (the player harness steers with the keys):
-//   1  FERRYQUAY: the berth quay and the quay's head drawn in the arm's paving (a ray down hits the arm's own top
-//      material at 2.31 m, every 0.5 m, 0.3 m in from the edges), its face straight (rays across hit it at the same z);
-//      by the keys from the FERRY board along the quay to its edge, on its top; the boat in the basin clear of the face
+//   1  FERRYQUAY: the basin's quay ring one level floor in the arm's paving (rays down), the ground under it never over
+//      it, water to its faces (no bank), its four faces straight; the boat where it was, clear; by the keys from the
+//      FERRY board round the ring, up the yard's ramp, up from the sand east of it
 //   2  DORANBOAT (and BOATSAME): Desert Island's moored ferry, Citadel's and Port-Belooga's one model (the same geometry
 //      and materials); the films' crafts at both ends of desert ⇄ Citadel the same model
-//   3  ODDSTEPS: the plaza's stair ten even rises from the plaza (0.3) to the rim walk (2.3), no tread under the bank;
-//      by the keys up it from the plaza to the walk, and through the gap by the basin from the sand to the walk
+//   3  ODDSTEPS: the plaza's stair ten even rises from the plaza (0.3) to the quay (2.3), no tread under the ground;
+//      by the keys up it from the plaza (under FERRYQUAY: down the ring's north wall)
 //   4  CRATES: on the crane's quay three crates, no stone cube through them (one collider each spot)
 //   5  every ?…2112=old: each as before (the quay's stone gone and the boat back, the old boat, the old stair, the cubes)
 // SERVE=1 answers this checkout. Automated runtime only (headless Chromium).
@@ -32,38 +32,69 @@ async function session(q) {
     TT.put(-46.5, -31.5, Math.PI); });
   const r = await ev(async () => {
     const G = game, D = G.rooms.desert, o = TT.o, THREE = await import('three'), K = await import('./src/game/kit.js'), out = {};
+    const T = G.physics.terrain, H = (x, z) => T.heightAt(o.x + x, o.z + z);
     const meshes = []; D.group.traverse((q) => { if (q.isMesh && q.visible !== false) meshes.push(q); });
     const ray = new THREE.Raycaster(), down = (x, z, y0 = 4) => { ray.set(new THREE.Vector3(o.x + x, y0, o.z + z), new THREE.Vector3(0, -1, 0)); ray.far = 8; return ray.intersectObjects(meshes, false)[0] || null; };
-    // 1 the quay
-    const Q = (await import('./src/game/desertquay2112.js')).FQ2112, coping = K.tm('stone', { color: '#e2dccf' });
-    let n = 0, onMat = 0, worst = 0, stood = 0;
-    for (const p of Q) for (let x = p.x0 + 0.3; x <= p.x1 - 0.3; x += 0.5) for (let z = p.z0 + 0.3; z <= p.z1 - 0.95; z += 0.5) {   // (the coping's 0.62 m along the face: its own stone, 1 cm higher)
-      const h = down(x, z); if (h && h.point.y > p.top + 0.05) { stood++; continue; }   // (something standing on it: the pallet, the crane's hook)
-      n++; if (!h) { worst = 9; continue; }
-      if (h.object.material === coping) onMat++;
-      worst = Math.max(worst, Math.abs(h.point.y - p.top));
-    }
-    // (the arm's top: the same material, for the comparison)
-    const arm = down(-81.5, -60);
-    out.quay = { parts: Q.map((p) => p.id), n, stood, onMat, worst: +worst.toFixed(3), armSame: !!arm && arm.object.material === coping, armY: arm && +arm.point.y.toFixed(3) };
-    if (Q.length) {   // the face: rays north from the water at three heights, every metre
-      const zs = []; for (let x = Q[1].x0 + 0.5; x < Q[1].x1 - 0.3; x += 1) for (const y of [0.5, 1.2, 1.9]) { ray.set(new THREE.Vector3(o.x + x, y, o.z + Q[1].z1 + 0.15), new THREE.Vector3(0, 0, -1)); ray.far = 1; const h = ray.intersectObjects(meshes, false)[0]; if (h) zs.push(+(h.point.z - o.z).toFixed(3)); }
-      out.face = { n: zs.length, min: Math.min(...zs), max: Math.max(...zs), want: Q[1].z1 };
+    // 1 the quay ring: its floors (rays down, 0.7 m in from every edge: the copings are along them), the ground under
+    //   it never over its top and water inside its faces, its four faces straight, the boat clear, walked by the keys
+    const QM = await import('./src/game/desertquay2112.js'), Q = QM.FQ2112, FL = QM.FQ_LINES, coping = K.tm('stone', { color: '#e2dccf' });
+    // (the arm is merged into a texture-array twin (its texture: the array and the face's layer); the ring's floor keeps
+    //  its own material: the arm's coping stone, copied with polygonOffset)
+    const tex = (h) => { if (!h) return null; const m = h.object.material, la = h.object.geometry.attributes.layer; return la ? (m.userData?.arr ?? '') + '#' + la.getX(h.face.a) : m.map?.uuid ?? null; };   // (a twin's texture: its array and the face's layer)
+    const armHit = down(-81.5, -60), armTex = tex(armHit);
+    const all = (x, z) => { ray.set(new THREE.Vector3(o.x + x, 4, o.z + z), new THREE.Vector3(0, -1, 0)); ray.far = 8; return ray.intersectObjects(meshes, false); };
+    let n = 0, onMat = 0, worst = 0, stood = 0, over = 0, layers = 0;
+    for (const p of Q) for (let x = p.x0 + 0.7; x <= p.x1 - 0.7; x += 0.5) for (let z = p.z0 + 0.7; z <= p.z1 - 0.7; z += 0.5) {
+      const hs = all(x, z); if (hs[0] && hs[0].point.y > p.top + 0.05) { stood++; continue; }   // (something standing on it: the pallet, a parapet)
+      n++;
+      // its one floor: the drawn surfaces from 0.5 m under its top to 5 cm over it, the ground's own (coplanar, drawn under it) aside
+      const L2 = hs.filter((h) => h.object.name !== 'terrain' && h.point.y > p.top - 0.5 && h.point.y < p.top + 0.05);
+      if (L2.length !== 1) { layers++; continue; }
+      const fm = L2[0].object.material; if (fm.polygonOffset && fm.map === coping.map && fm.color.equals(coping.color)) onMat++;   // (its own copy of the arm's coping stone, drawn over the ground) else if (!out.bad) out.bad = { m: L2[0].object.material.name, po: L2[0].object.material.polygonOffset, t: tex(L2[0]), armTex };
+      worst = Math.max(worst, Math.abs(L2[0].point.y - p.top));
+      over = Math.max(over, H(x, z) - p.top);
     }
     const boat = D.d5.pieces.find((p) => p.name === 'harbourBoat');
+    out.quay = { parts: Q.map((p) => p.id), n, stood, layers, onMat, bad: out.bad, worst: +worst.toFixed(3), over: +over.toFixed(3), armTex: !!armTex, armY: armHit && +armHit.point.y.toFixed(3) };
+    if (Q.length) {
+      // the ground inside the faces, 0.25 m from them: under the water (no bank)
+      let wet = 0, dry = []; const wpt = [];
+      for (let x = -78.5; x < FL.xE - 0.25; x += 1) wpt.push([x, FL.zN + 0.25]);
+      for (let z = FL.zN + 0.5; z < FL.zS - 0.25; z += 1) wpt.push([FL.xE - 0.25, z]);
+      for (let x = FL.xC + 0.25; x < FL.xE - 0.25; x += 1) wpt.push([x, FL.zS - 0.25]);
+      for (let z = FL.zS + 0.25; z < FL.zSO; z += 1) wpt.push([FL.xC - 0.25, z]);
+      for (const [x, z] of wpt) { if (H(x, z) < -1.0) wet++; else dry.push([x, z, +H(x, z).toFixed(2)]); }
+      out.wet = { n: wpt.length, wet, dry: dry.slice(0, 6) };
+      // the faces: rays from the water at three heights, every metre, toward each face
+      const faces = [];
+      const shoot = (x, z, dx, dz) => { for (const y of [0.5, 1.2, 1.9]) { ray.set(new THREE.Vector3(o.x + x, y, o.z + z), new THREE.Vector3(dx, 0, dz)); ray.far = 1; const h = ray.intersectObjects(meshes, false)[0]; faces.push(h ? +(dx ? h.point.x - o.x : h.point.z - o.z).toFixed(3) : null); } };
+      const F = { N: [], E: [], S: [], C: [] };
+      for (let x = -77.5; x < FL.xE - 0.5; x += 1) { if (Math.abs(x - boat.x) < 2.2) continue; faces.length = 0;   // (not across the boat's bow)
+        shoot(x, FL.zN + 0.3, 0, -1); F.N.push(...faces); }
+      for (let z = FL.zN + 0.6; z < FL.zS - 0.5; z += 1) { faces.length = 0; shoot(FL.xE - 0.3, z, 1, 0); F.E.push(...faces); }
+      for (let x = FL.xC + 0.6; x < FL.xE - 0.5; x += 1) { faces.length = 0; shoot(x, FL.zS - 0.3, 0, 1); F.S.push(...faces); }
+      for (let z = FL.zS + 0.4; z < FL.zSO - 0.3; z += 1) { faces.length = 0; shoot(FL.xC - 0.3, z, 1, 0); F.C.push(...faces); }
+      const want = { N: FL.zN, E: FL.xE, S: FL.zS, C: FL.xC };
+      out.face = Object.fromEntries(Object.entries(F).map(([k, v]) => [k, { n: v.length, miss: v.filter((q) => q == null).length, off: +Math.max(0, ...v.filter((q) => q != null).map((q) => Math.abs(q - want[k]))).toFixed(3) }]));
+    }
     const KIT = (await import('./src/game/desert1812plan.js')).DESERT1812K_KIT, E = KIT.data().pieces.harbourBoat;
     let bow = Infinity; for (const kind of Object.keys(E.slots)) { const g = KIT.geometry('harbourBoat', kind), P2 = g.attributes.position; for (let i = 0; i < P2.count; i++) bow = Math.min(bow, P2.getZ(i)); }
     out.boat = { z: boat.z, bow: +(boat.z + bow).toFixed(2) };
-    TT.put(-83.7 + 1.2, -68.9, Math.PI / 2);   // (by the FERRY board, on the quay's head)
-    out.walk = TT.walk([[-76, -68.2], [-72, -66.4], [-70.5, -65.7]]); out.wat = TT.here(); out.wclear = TT.clear();
+    { const pl = D.d5.pieces.find((p) => p.name === 'harbourPallet'); out.pallet = pl && { z: pl.z, y: pl.y, moved: pl.moved }; }
+    // by the keys: from the FERRY board onto the head, round the ring to its south side; up the yard's ramp; up from the
+    // sand east of the ring
+    TT.put(-83.7 + 1.0, -68.4, Math.PI / 2);
+    out.walk = TT.walk([[-79.5, -68.3], [-70, -67.8], [-56, -67.8], [-49.6, -64], [-49.6, -52], [-58, -49.6]]); out.wat = TT.here(); out.wclear = TT.clear();
+    TT.put(-71.6, -72.6, Math.PI);
+    out.ramp = TT.walk([[-71.4, -70.6], [-71.4, -68.2]]); out.rat = TT.here();
+    TT.put(-45.2, -60, -Math.PI / 2);
+    out.east = TT.walk([[-49.4, -60]]); out.eat = TT.here();
     // 3 the plaza's stair (its treads: the colliders 1.2 m either side of x −57.2 / −56.2, under 0.3 m deep)
-    const st = G.physics.colliders.filter((c) => c.enabled !== false && c.type === 'box' && Math.abs(c.hw - 1.2) < 0.01 && c.hd < 0.3 && Math.abs(c.x - o.x + 56.7) < 0.6 && c.z - o.z > -71.5 && c.z - o.z < -66).sort((a, b) => b.z - a.z);
-    const T = G.physics.terrain, H = (x, z) => T.heightAt(o.x + x, o.z + z);
+    const st = G.physics.colliders.filter((c) => c.enabled !== false && c.type === 'box' && Math.abs(c.hw - 1.2) < 0.01 && c.hd < 0.3 && Math.abs(c.x - o.x + 56.7) < 0.6 && c.z - o.z > -73 && c.z - o.z < -66).sort((a, b) => b.z - a.z);
     out.stair = { x: st.length ? +(st[0].x - o.x).toFixed(2) : null, tops: st.map((c) => +c.top.toFixed(2)), buried: +Math.max(0, ...st.map((c) => { let g = -Infinity; for (const u of [-1.15, 0, 1.15]) for (const v of [-0.12, 0.12]) g = Math.max(g, H(c.x - o.x + u, c.z - o.z + v)); return g - c.top; })).toFixed(3) };
-    TT.put(-57.2, -72.2, Math.PI);
-    out.up = TT.walk([[-57.2, -70.9], [-57.2, -66.6]]); out.uat = TT.here();
-    TT.put(-52.5, -71.0, Math.PI);
-    out.gap = TT.walk([[-53.6, -68.5], [-54.0, -66.5]]); out.gat = TT.here();
+    const zf = st.length ? st[st.length - 1].z - o.z - 1.2 : -72.2;   // (before its foot)
+    TT.put(-57.2, zf - 0.6, Math.PI);
+    out.up = TT.walk([[-57.2, zf], [-57.2, -67.6]]); out.uat = TT.here();
     // 4 the crane's quay
     out.crates = [[-71.57, -75.56], [-68.22, -76.99], [-69.79, -78.73]].map(([x, z]) => TT.cols(x, z, 0.9));
     return out;
@@ -79,16 +110,17 @@ await S.browser.close();
 S = await session('');
 const r = S.r;
 
-check('1 the berth quay and its head in the arm\'s own paving, level at 2.31 m (a ray down every 0.5 m)', r.quay.parts.length === 2 && r.quay.n > 60 && r.quay.onMat === r.quay.n && r.quay.worst < 0.02 && r.quay.armSame, r.quay);
-check('1 the quay\'s face straight into the water (rays across at three heights hit it within 2 cm of its line)', r.face && r.face.n > 30 && r.face.max - r.face.min < 0.04 && Math.abs(r.face.max - r.face.want) < 0.04, r.face);
-check('1 the boat in the basin clear of the face (its bow 0.2 m off it or more)', r.boat.bow > r.face.want + 0.2, { boat: r.boat, face: r.face?.want });
-check('1 by the keys from the FERRY board along the quay to its edge: on its top, clear', r.walk.r === 'arrived' && Math.abs(r.wat.y - 2.31) < 0.05 && r.wclear < 0.03, { walk: r.walk, at: r.wat });
+check('1 the quay ring: four floors in the arm\'s own paving, one layer, level at 2.30 m (a ray down every 0.5 m: one drawn surface there, the arm\'s texture), the ground under them never over it', r.quay.parts.length === 4 && r.quay.n > 300 && r.quay.layers === 0 && r.quay.onMat === r.quay.n && r.quay.worst < 0.015 && r.quay.over < 0.005 && r.quay.armTex, r.quay);
+check('1 the basin\'s water to its faces: the ground 0.25 m inside each face under the water (no bank, no slope)', r.wet.n > 40 && r.wet.wet === r.wet.n, r.wet);
+check('1 its four faces straight into the water (rays at three heights, every metre, within 2 cm of each line)', Object.values(r.face).every((f) => f.n > 10 && f.miss === 0 && f.off < 0.02), r.face);
+check('1 the boat in the basin where it was (z −61.2), clear of the north face (0.2 m or more); the pallet on the ring\'s top (2.30), moved under 0.6 m (1.6 m from the original\'s spot)', Math.abs(r.boat.z + 61.2) < 0.01 && r.boat.bow > -66.5 + 0.2 && Math.abs(r.pallet.y - 2.3) < 0.02 && r.pallet.moved < 0.6, { boat: r.boat, pallet: r.pallet });
+check('1 by the keys from the FERRY board onto the head and round the ring to its south side, on its top; up the yard\'s ramp; up from the sand east of it', r.walk.r === 'arrived' && Math.abs(r.wat.y - 2.3) < 0.05 && r.wclear < 0.03 && r.ramp.r === 'arrived' && Math.abs(r.rat.y - 2.3) < 0.05 && r.east.r === 'arrived' && Math.abs(r.eat.y - 2.3) < 0.05, { walk: r.walk, ramp: r.ramp, east: r.east });
 const rises = r.stair.tops.map((t, i, A) => (i ? +(A[i - 1] - t).toFixed(3) : null)).slice(1);
 check('3 the plaza\'s stair: ten treads from 2.3 down to 0.5, even 0.2 m rises, none under the bank', r.stair.tops.length === 10 && Math.abs(r.stair.tops[0] - 2.3) < 0.01 && Math.abs(r.stair.tops[9] - 0.5) < 0.01 && rises.every((d) => Math.abs(d - 0.2) < 0.01) && r.stair.buried < 0.01, { ...r.stair, rises });
-check('3 by the keys up the stair from the plaza to the rim walk (2.3), and through the gap by the basin from the sand', r.up.r === 'arrived' && Math.abs(r.uat.y - 2.3) < 0.1 && r.gap.r === 'arrived' && r.gat.y > 2.0, { up: r.up, gap: r.gap });
+check('3 by the keys up the stair from the plaza onto the quay (2.3)', r.up.r === 'arrived' && Math.abs(r.uat.y - 2.3) < 0.1, { up: r.up });
 check('4 the crane\'s quay: one crate\'s collider on each of the three spots, no cube through it', r.crates.every((c) => c.length === 1 && Math.abs(c[0].hw - 0.83) < 0.01), r.crates);
 
-check('5 ?ferryquay2112=old: no quay stone, the boat where it was (z −61.2)', old.quay.parts.length === 0 && old.quay.n === 0 && Math.abs(old.boat.z + 61.2) < 0.01, { quay: old.quay, boat: old.boat });
+check('5 ?ferryquay2112=old: no quay ring, the ground\'s bank under the brink as before (the boat where it was)', old.quay.parts.length === 0 && old.quay.n === 0 && Math.abs(old.boat.z + 61.2) < 0.01, { quay: old.quay, boat: old.boat });
 check('5 ?oddsteps2112=old: the old five treads at x −56.2', old.stair.tops.length === 5 && Math.abs(old.stair.x + 56.2) < 0.01, old.stair);
 check('5 ?crates2112=old: the cubes back on the spots (their four strips each with the crate)', old.crates.every((c) => c.length === 5), old.crates);
 await S.browser.close();
