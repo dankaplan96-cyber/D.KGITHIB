@@ -1,4 +1,4 @@
-# ISLES-1912: the LBA2 islands past chapter 4 as close to the original as the desert (I0, Otringal, Knartas)
+# ISLES-1912: the LBA2 islands past chapter 4 as close to the original as the desert (I0, Otringal, Knartas, Mosquibee)
 
 20.12.2026, local agent (RTX 4060 desktop). Branch `local/isles-1912-i1a` (I0 `a7ebcd504` under it), merged with
 `origin/ccr-c1c2c4b9-dep6ed` up to `a49abce86`. The owner's answers of 19.12: positions within 1-2 m of LBA2's, every
@@ -182,6 +182,104 @@ islanders are when it is taken).
   doors, blue dots ours) is outside the repo, with the original's study:
   `C:\Users\danka\dev\setup\lba2study\knartas\isles1912-knartas-compare.jpg`.
 
+## Mosquibee
+
+21.12.2026, cloud agent, branch `cloud/isles-1912-mosquibee` (cut from `origin/ccr-c1c2c4b9-dep6ed` at `6f9f5c8d8`).
+Switch: `?isles1912=old` or `?isles1912mosquibee=old` give Mosquibee as before (`tests/isles1912i0.mjs`, below: to the
+mm against the parent's dump, both ways).
+
+### The original's doors, and how they were read
+
+The original's doors were not in the repo. They were read from lba2remake.net, as MAP-ORIG.md drives it: scene 105
+(MOSQUIBE's Nest Area, which loads the island's other two outdoor scenes, 103 and 102, as its side scenes), with a
+hook in the fetched bundle's `Scene` constructor (in memory only), and each scene's zones of type 0 (TELEPORT, a scene
+change) read off. The section-edge strips (40 units long) are left out. Into island-local metres: the zone's middle
+plus its scene's section offset, x = r.z × 1.3697, z = 55.646 − r.x × 1.3697 (1.3697 m a unit, `tools/lba2-islands.py` K).
+The offset was fitted on the island's own objects in the same load: all 144 sit on `mosquibee.json`'s decor within
+0.007 m. The same method on Knartas (scene 109) gives the ten doors of `tests/isles1912knartas.mjs` to 0.01 m. Nothing
+read from lba2remake is in the repo; it is kept outside it, with the compare sheet.
+
+The original has three outdoor doors on Mosquibee:
+
+| scene it leads to | the original's door (x, z) | its height | on |
+|---|---|---|---|
+| 106, the Nest | (26.11, 20.12) | 9.61 m | the hall's south wall (body 42; ours `mosquibee-26-15`), 4.4 m over its foot, from the terrace before the curing cells |
+| 149, the Upper Exit | (-12.41, 27.82) | 10.62 m | the honey room's east wall (body 16; ours `mosquibee--15-28`), at the plank bridge's height |
+| 149, the Upper Exit | (-35.53, 25.25) | 13.38 m | a hatch in the honey islet's mound, under the timber frame of bodies 19-25 (we draw 19 and 20 as walls) |
+
+Scene 176 (Access to Island CX) and 104/128 are reached from inside; no outdoor zone leads to them.
+
+### Doors on the original's spots
+
+`DOORS1912` in `isles1912/mosquibee.js` with `face1912`, as Knartas's. Ids, rooms, routes and saves as before: 2 story
+doors and 4 shut doors of before, all with the same ids, and the hatch's shut door added. Island-local m, the sill; the
+original's door; distance:
+
+| id (story room) | scene | old -> new | the original's | off |
+|---|---|---|---|---|
+| `mosquibee-26-15` (`ih_mosquibee_26_15`, the hive keepers' hall) | 106 | (25.75, 11.11) -> (26.11, 19.53) | (26.11, 20.12) | 0.59 |
+| `mosquibee--15-28` (`ih_mosquibee_m15_28`, the honey room), not moved | 149 | (-13.01, 27.82) | (-12.41, 27.82) | 0.60 |
+| `mosquibee-x1912-149--36-25` (shut, SEALED), new | 149 | (-37.22, 25.25) | (-35.53, 25.25) | 1.69 |
+| `mosquibee-37-38`, `mosquibee-32-26` (the curing cells, shut, HONEY), not moved | none | (36.57, 36.04), (31.54, 24.26) | (the original has no door on body 43) | |
+
+- **The hall** (the Nest): its door moved from the north wall to the south, 0.36 m east of the wall's middle
+  (`doorW`), on the hall's floor (5.21 m) as Knartas's scene 143: in plan 0.59 m from the original's, which is 4.4 m
+  higher, opening onto the terrace before the curing cells. Before the south wall lies the hall's own level ledge
+  (5.2 m, 2.8 m deep to the terrace's bank). The way from the honey hoist's foot goes round the hall's west side. The
+  hoist, its head and its foot are where they were. The story's trigger moved with it: (25.75, 10.66) -> (26.11, 19.98).
+- **The honey room** (the Upper Exit's east door): 0.60 m from the original's in plan; ours is in the yard (6.19 m),
+  the original's at the bridge's height (10.62 m). Not moved.
+- **The hatch**, the only original door with no house of ours: a SHUT door of ours (`EXTRA1912`; the frame, leaf and
+  ring Otringal's shut doors have) on the east face of the frame's west wall (body 19, 3.73 m tall), facing the
+  hatch, 1.69 m from it. `zislands.js`: with `S.extraOn1912` (Mosquibee only) a wall of ours at least 2.5 m tall takes
+  an extra door too (the frame is 2.38 m; body 20, 2.31 m tall, does not). IHOMES `mosquibee-x1912-149--36-25`: the
+  sign SEALED and its own line, `ihx_mosqshut`, "Sealed with wax from the inside. Behind it the hive hums. This way in
+  is for Mosquibees only." (text/ihomes.js; its Hebrew in text/he/ihomes.js; `node tools/he-bundle.mjs`).
+- **The hatch's door way, level** (`layout1912`): the original's hatch is one sample of its ground, 13.38 m at
+  (-35.96, 25.68), 1.9 m under the frame's terrace (15.30 m) the door stands on. That sample and the two beside it
+  (z 23.97 and 27.40) are set to 15.30 m, as a house's door way is cut to its floor. The ground before the door is
+  level (15.30 m, 0.3-1.2 m out) and no pit is left at its foot. The mound behind rises 0.67 m from there.
+
+### What moved besides the doors
+
+- **The residents' place before the hall's door** moved with it: (25.75, 9.31) -> (26.11, 21.33). A new one stands
+  before the hatch's door (-35.43, 25.25). The story's islanders do not use these yet.
+- **Nothing else moved**: the shuttle's pad and his arrival, the HIVES sight, the hoist, the honey lift, the steps, the
+  signpost, every item and every piece of the plan (the test lists anything over 0.3 m).
+
+### Kept as it is, decided
+
+- **The curing cells** (body 43, ours `mosquibee-37-38` and `mosquibee-32-26`): the original has no door on them. Their
+  sealed doors and BUILD-169's steps stay.
+- **The heights.** The hall's and the honey room's doors stay on their floors, below the original's upper doors (4.4 m
+  and 4.4 m higher), in plan within 0.6 m. Raising them would mean new floors and new ways up.
+- **The way from the honey room's yard up onto the islet's ring** is the original's slope north of the yard (6.2 m to
+  9 m over 2 m), unchanged. The harness's walk to the hatch stalls on it at times and walks on. With
+  `?isles1912mosquibee=old` it stalled in 3 of 3 tries and the pit then stopped the plan short of the frame; now the
+  test reaches the hatch, re-walking after a stall (1 stall in the last run, at (-10.9, 34.3)). Left for a later pass:
+  a dressed step there would be a new piece.
+- **Ground cover** stays ours.
+
+### Paving, level
+
+Mosquibee has no paving: no paved cell (`paveKind` 'square') and no WA-11 paving piece, as before. Its flats (the
+meadow, the ledges, the yard) are ground. The ground before every door is level (0.3-1.2 m out, 1.2 m across, within
+5 cm; the curing cells' top steps stand 6 cm over their floors, as before).
+
+### Draw calls
+
+One frame from the arrival: 118 with `?isles1912mosquibee=old`; 118 now.
+
+### Pictures
+
+Outside the repo (the original's render with them):
+- `/tmp/claude-0/s/888425856832/scratchpad/mosq/compare.jpg`: top-down, north up, about 140 m with a 10 m grid at sea
+  level: ours before | ours after | the original (lba2remake's render). Red rings are the original's doors, blue
+  dots ours, each drawn at its own height.
+- `/tmp/claude-0/s/888425856832/scratchpad/mosq/wide.jpg`: the running game (SwiftShader, fog off for the shot), the
+  island from above the honey islet looking east after the change: the islet, the bridge, the hall and the pad; the
+  hero and the HUD hidden.
+
 ## The I0 compare after the merge
 
 `tests/isles1912i0.mjs` now also dumps the far-side story spots on each island (`story/depth.js` `FARS`, exported for
@@ -227,3 +325,23 @@ piece's geometry. (Also: an order-free hash `hs` lists a mesh whose same vertice
 | Knartas: `island-doors` | 85 PASS, 2 FAIL: the same Kesh pair (`ih_kesh_house2`, Jorr); every Knartas door leads in and out, none left to the generic "Locked." |
 | Knartas: `vehicles2-191` 16/16 (captures restored), `chapter5` 24/24, `purposes` 23/23, `zislands` 13/13, `module-parse` (793 files) | PASS |
 | `dialogue-check` | stops at tools/he-bundle.mjs (`he/answer.js`), the same on `a49abce86` |
+
+Mosquibee, 21.12.2026: cloud container, headless Chromium on SwiftShader, `SERVE=1 node tests/<x>.mjs`, one browser at
+a time. Automated runtime only (SwiftShader); the "base" column is the same suite on a copy of `6f9f5c8d8`.
+
+| test | now | base |
+|---|---|---|
+| `isles1912mosquibee` (switch both ways; pad and arrival; doors kept, same ids, plus the hatch; the hall's door on its south face; each original door with one of ours within 2 m; the hatch built, shut, sign and line; no paving; the ground before every door level; what moved; INPUT legs: hoist down, hall in and out, hoist up, the honey lift called and ridden, the bridge, the honey room in and out, the hatch and its line, back to the yard; feet on the floor) | PASS 13/13 | (new) |
+| `isles1912i0` against `6f9f5c8d8` (`I0REF`, recorded on it; Mosquibee listed) | PASS 39/39 | |
+| `isles1912i0` with `I0NOW=&isles1912mosquibee=old`, `I0CHANGED=otringal,knartas` | PASS 41/41 (Mosquibee to the mm as the parent) | |
+| `island-doors` `REGIONS=isle_mosquibee` | PASS 7/7 (the hatch its own reason and sign) | PASS |
+| `zislands` | PASS 13/13 | PASS |
+| `chapter5` | PASS 24/24 | PASS |
+| `mosq812` | PASS 8/8 | PASS |
+| `stair1812c` | PASS 19/19 | PASS |
+| `bridges-walk` `ONLY=isle_mosquibee` | PASS 6/6 | PASS |
+| `isles-bar` | 11 PASS, 2 FAIL (Otringal's clinic and bar; Mosquibee's hoist and Zuzz PASS) | the same 2 FAIL |
+| `build169` | 9 PASS, 1 FAIL (`?build169=old`) | the same FAIL |
+| `isles1912i1a`, `isles1912knartas` | PASS 15/15, 9/9 | |
+| `feedback-guard` (chapters 1-18) | 187 PASS, 1 FAIL: ch09 TALKVIEW, `zr_tuppa` behind a merged batch, 1.8 km from Mosquibee; `CHAPTERS=9` alone PASS here and on base (the long-run flake of the PX-613 note above) | ch09 alone PASS |
+| `dialogue-check`, `module-parse` | PASS | PASS |

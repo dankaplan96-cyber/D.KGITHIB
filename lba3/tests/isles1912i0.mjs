@@ -135,8 +135,11 @@ if (!REF) {
   for (const k of Object.keys(VARIANTS)) for (const n of ISLES) {
     const A = (ref[k] || ref.now)[n], B = dump[k][n];
     A.colliders = A.colliders.map(({ i, ...c }) => c);   // (a reference taken with the colliders' list index: not compared)
+    // (physics.js's pair search's scratch stamps on a collider, _ni, _nt, _ns: the last query that touched it, a running count
+    //  any island's extra collider or query shifts; not the collider: not compared)
+    for (const D of [A, B]) D.colliders = D.colliders.map(({ _ni, _nt, _ns, ...c }) => c);
     // (an island its own branch has changed (CHANGED, as it is): compared in its own test, here only listed)
-    if (k === 'now' && CHANGED.includes(n)) { check(`${k} ${n}: changed by its own ISLES-1912 branch (tests/isles1912i1a.mjs for Otringal, tests/isles1912knartas.mjs for Knartas): ${B.meshes.length} meshes (${A.meshes.length} before), ${B.colliders.length} colliders (${A.colliders.length}); not compared here`, !!B, null); continue; }
+    if (k === 'now' && CHANGED.includes(n)) { check(`${k} ${n}: changed by its own ISLES-1912 branch (tests/isles1912i1a.mjs for Otringal, tests/isles1912knartas.mjs for Knartas, tests/isles1912mosquibee.mjs for Mosquibee): ${B.meshes.length} meshes (${A.meshes.length} before), ${B.colliders.length} colliders (${A.colliders.length}); not compared here`, !!B, null); continue; }
     let max = 0, maxAt = '', animMax = 0;
     const diffs = [], gone = [], added = [];
     const num = (a, b, at, tol = 1e-3) => {
