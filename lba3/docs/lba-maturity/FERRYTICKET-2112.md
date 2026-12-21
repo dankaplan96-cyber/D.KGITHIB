@@ -65,3 +65,21 @@ main path's crossings (chapter 4's to Bersimon on Citadel and back, chapter 17's
   `harbourflat2012.mjs` walk the new flow by input (`P.ferryTicket` in `tests/lib/player.js`); `FERRYTICKET=old` runs
   ferry2012, travel and shops against `?ferryticket=old`. `last-ferry.mjs` and `places164-ferry.mjs` are Zeelich's
   sky-ferry (Captain Ossel), not this one: left as they are.
+
+## Verdicts (automated runtime only, SwiftShader; nobody played it)
+
+- `ferryticket2112.mjs` 32/32; `ferry2012.mjs` 12/12; `FERRYTICKET=old ferry2012.mjs` 10/10 (the old flow);
+  `shops.mjs` 28/29 before its evacuation card check was updated to the new card (re-run pending).
+- Static: `dialogue-check` PASS (Hebrew 100%), `module-parse` PASS. `dub-all` check 3 already failed on the base
+  (1 line without a file, 347 unplaced keys); this adds 16 spoken lines without a recorded dub (7 edited, 9 new;
+  four more of Marlo's are passed as a variable and not collected). Marlo is cast to an existing library voice.
+- Queued, not yet run when this was written (the shared browser was locked): desert1812d5, harbourflat2012,
+  ch17entry, ch17council, clear4, last-ferry, places164-ferry, p68-saves, travel, chapter4, chapter5, shops (old),
+  the full feedback-guard.
+
+## For the owner
+
+- The cabin ticket's rest on arrival is gone with the new ticket (LBA2's ticket is only the crossing).
+- Ines and Marlo give credit when he is short, so no main-path crossing can block.
+- One fare, three kashes, for every crossing.
+- 16 changed or new spoken lines have no recorded voice until they are dubbed (the paid voice service was not used).
