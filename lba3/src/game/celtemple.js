@@ -195,7 +195,9 @@ export function buildCelPortal(group, physics) {
   const W = (dx, dz) => [PORTAL.x + dx * ca + dz * sa, PORTAL.z - dx * sa + dz * ca];
   const pa = (dx, dz, c) => { const [wx, wz] = W(dx, dz); return physics.add({ type: 'box', ...c, x: o.x + wx, z: o.z + wz, ...(a ? { rot: a } : {}) }); };
   const H = (x, z) => physics.groundAt(o.x + x, o.z + z, 99);
-  const y = H(...W(0, 0.6)) + (CELEB166 ? 0.45 : 0), x = 0, z = 0;   // (CELEB-166: on a dais clear of the plaza's slope, two steps up)
+  // (CELEB-166: on a dais clear of the plaza's slope, two steps up; its height from the ground 0.6 m before its middle, or
+  //  PORTAL.yAt m: ISLES-1912's, on the figure's dais' edge, from the plaza before its steps)
+  const y = H(...W(0, PORTAL.yAt ?? 0.6)) + (CELEB166 ? 0.45 : 0), x = 0, z = 0;
   const box = (w, h, d, m, px, py, pz) => { const mm = new THREE.Mesh(rbox(w, h, d, 0.05), m); mm.position.set(px, py, pz); mm.castShadow = mm.receiveShadow = true; k.add(mm); return mm; };
   if (CELEB166) {
     // the plinth round the stairwell (its mouth 2.4 × 1.8 at z - 0.2): the stair goes down north from the pillars'

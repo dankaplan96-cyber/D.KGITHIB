@@ -70,8 +70,10 @@ export const NEW1912 = isle1912('celebration');
 // into the figure's base. Its middle 5.5 m from the dais' middle (FIG.plinth, (2.2, 0.15), r 4.65: the back corners on
 // the dais' edge), turned -18.5 deg from south: between the staff (0.11 m clear of the plinth's side) and the departures
 // board (0.17 m). a: the way it faces (0 south); ?isles1912celebration=old: on the plaza's north edge as before
-export const PORTAL1912 = NEW1912 ? { x: 0.45, z: 5.37, a: -0.3229 } : null;
-// (the planner's street dressing (lamps, bins, benches) kept off the portal and the way before it: its box 0.2 m wider
-//  either side and 4 m out before it, turned into the plan's axes, [x0, x1, z0, z1]; east only to x 2.5, the plinth's
-//  back corner on the robe's side: the departures board (3.53, 5.86) stays where it was)
-STYLE.keep1912 = NEW1912 ? [[-2.91, 2.5, 3.44, 9.86]] : null;
+// yAt: its height from the plaza 3.2 m before its middle (0.45 m over it, two steps up: the plaza rises away from the
+// figure), not from the dais under its back
+export const PORTAL1912 = NEW1912 ? { x: 0.45, z: 5.37, a: -0.3229, yAt: 3.2 } : null;
+// (the planner's street dressing (lamps, bins, benches) kept off the portal and its steps: its box and 3 m out before
+//  it, turned into the plan's axes, [x0, x1, z0, z1]. Wider or further out it moved the departures board or the plaza's
+//  signpost: at this size no item, giver or sight moves)
+STYLE.keep1912 = NEW1912 ? [[-2.39, 2.76, 3.5, 8.85]] : null;

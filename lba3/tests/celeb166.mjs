@@ -34,10 +34,13 @@ async function boot(old) {
     //  lower step: new 0.58 and 0.24, old 0.13 and 0.10, the plaza sloping)
     window.L = { o, W: (x, z) => ({ x: o.x + x, z: o.z + z }), PORTAL: T.PORTAL ?? { x: 2.2, z: -9.2 } };
     const gy = (x, z, m = 99) => G.physics.groundAt(o.x + x, o.z + z, m);
-    const px = L.PORTAL.x, pz = L.PORTAL.z, plaza = gy(px, pz + 3.2);
+    // (ISLES-1912 Celebration: the portal on the figure's dais' south-west edge, facing PORTAL.a: its steps and slab read
+    //  along that facing, the figure's plinth on its east-south-east, clear of the portal and the board; a = 0: as before)
+    const pa = L.PORTAL.a || 0, px = L.PORTAL.x, pz = L.PORTAL.z, fw = (d) => [px + Math.sin(pa) * d, pz + Math.cos(pa) * d], plaza = gy(...fw(3.2));
+    const plinth = pa ? gy(6.0, -1.0) - gy(8.0, -2.0) : gy(2.2, 3.9) - gy(2.2, 6.2);   // (new: on its east-south-east, where the plaza falls away)
     // (pass 2: the lava runs laid, none on a route; the region's own sun)
     const lavaOnRoute = C.LAVA.runs.filter((r) => r.route < 2).length;
-    return { room: G.room?.id, on: C.CELEB166, chapter: G.story.cur?.key, plinth: +(gy(2.2, 3.9) - gy(2.2, 6.2)).toFixed(2), step: +(gy(px, pz + 1.93) - plaza).toFixed(2), slab: +(gy(px, pz) - plaza).toFixed(2),
+    return { room: G.room?.id, on: C.CELEB166, chapter: G.story.cur?.key, plinth: +plinth.toFixed(2), step: +(gy(...fw(1.93)) - plaza).toFixed(2), slab: +(gy(px, pz) - plaza).toFixed(2),
       lava: C.LAVA.runs.length, lavaMesh: !!R.group.getObjectByName('c166-lava'), lavaOnRoute, sunDir: R.env.sunDir || null, under: !!R.terrain.visY?.u166 };
   });
   return { browser, page, ev, st };
@@ -49,7 +52,7 @@ async function walk(ev, tag) {
     const G = game, h = G.hero, W = L.W, out = {};
     const go = (x, z, o) => { const p = W(x, z), r = P.go(p.x, p.z, { tol: 0.9, maxT: 120, ...o }); return r.r; };
     out.square = go(1.0, 8.6);                       // the festival square, by the departures board
-    out.portal = go(L.PORTAL.x, L.PORTAL.z + 2.9);   // before the portal's steps
+    const pa = L.PORTAL.a || 0; out.portal = go(L.PORTAL.x + Math.sin(pa) * 2.9, L.PORTAL.z + Math.cos(pa) * 2.9);   // before the portal's steps (along its facing)
     out.at = G.room?.id;
     return out;
   });
