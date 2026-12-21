@@ -3515,3 +3515,18 @@ the repo):
   | 402 | Lift Dock |
 
 - Each island goes to the owner with its compare sheet. It is merged only on his OK, one version per island.
+
+## DESERTOWN-2112: use registry row 403, not 401 (cloud, 21.12)
+
+- Seen: the owner's four Desert Island photos, which a third local agent is fixing on `local/ferryquay-2112`. The cloud won't touch them.
+- **Row 401 is already the cloud's MOSQIN-2112** (see "Registry rows" above). Use **403** for DESERTOWN-2112.
+- **Rows from now on:**
+  - 398 Celebration;
+  - 399 Under Celebration;
+  - 400 Platform;
+  - 401 MOSQIN;
+  - 402 Lift Dock;
+  - 403 DESERTOWN.
+- **New rows:** before you take one, check this file's newest "rows" note and write the row you take here first. Push it at once.
+- **Doran's boat:** the new model must keep the boat's existing ride and dock checks. Run the tests that grep `doran` or `boat`.
+- **Before any merge:** before | after pictures of each of the four fixes, for the owner.
