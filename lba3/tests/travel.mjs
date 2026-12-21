@@ -15,6 +15,10 @@
 //     its cabin and passengers), the landing on the spot, on the ground, in no collider, in play, Save → Continue;
 //     the skip (hold E) in a departure, in the cabin, in an arrival; a short press does not skip; none mid-dialogue.
 //     FILMS_ONLY=<substring of "from>to"> rides only those (and skips the skip checks).
+// FERRYTICKET-2112: the harbour ferry goes by ticket (the stop's E reads its board; Ines at Citadel's office sells the
+// ticket, Marlo at the gangway takes it or sells the crossing on the far side: P.ferryTicket). A ferry stop's "menu"
+// here is that seller's menu; he is given the kashes for his tickets (ISO, logged). FERRYTICKET=old: ?ferryticket=old,
+// the stop's own menu, as before.
 // ISO (logged): the chapter is set by its flags; before walking to a travel point he is put ~8 m from it (the walk,
 // the menu and the arrival are by input).
 import { launch, open, menu, checker } from './lib/boot.mjs';
@@ -23,7 +27,10 @@ const { check, done } = checker();
 const { browser, page, errs } = await launch({ width: 1280, height: 720 });
 const ev = (f, a) => page.evaluate(f, a);
 const SHOTS = process.env.SHOTS || '';
-await open(page, '?nocine'); await menu(page, 'new');
+const OLDFT = process.env.FERRYTICKET === 'old';
+await open(page, '?nocine' + (OLDFT ? '&ferryticket=old' : '')); await menu(page, 'new');
+// (is this a stop whose crossings go by ticket?)
+await ev((old) => { window.__ftOn = (pid) => !old && !!game.story.fticket && game.travel.points[pid]?.mode === 'ferry' && ['citadel_ferry', 'desert_ferry', 'p68_pier'].includes(pid); }, OLDFT);
 const setChapter = (key, extra = {}) => ev(([key, extra]) => { const G = game, f = G.flags; P.settle(); Object.assign(f, { prologueDone: true, intro: true, chapterKey: key, ...extra }); f.chapter = G.story.chapters.findIndex((c) => c.key === key); G.hero.hasBall = true; G.story.refreshCast(); }, [key, extra]);
 // put him ~8 m from a travel point (ISO), in its region
 const near = (pid) => ev((pid) => {
@@ -36,12 +43,28 @@ const near = (pid) => ev((pid) => {
 // walk to the point (INPUT), E, read the menu; pick (a prefix) or close it
 const take = (pid, pick) => ev(([pid, pick]) => {
   const G = game, h = G.hero, p = G.travel.points[pid];
-  const here = () => { const it = G.findInteractable(); return it?.kind === 'isleShuttle' && it.point?.id === pid ? 'menu' : it?.kind === 'portGrounded' && pid === 'citadel_port' ? 'grounded' : null; };
+  const FTon = window.__ftOn(pid);
+  const here = () => { const it = G.findInteractable(); return (it?.kind === 'isleShuttle' || (FTon && it?.kind === 'ftBoard')) && it.point?.id === pid ? 'menu' : it?.kind === 'portGrounded' && pid === 'citadel_port' ? 'grounded' : null; };
   const r = P.go(p.x, p.z, { tol: Math.max(1.5, p.r - 1.2), run: true, stopWhen: () => !!here(), maxT: 150 }); P.face(p.x, p.z);
   // (someone to talk to standing by: step right up to the stop, as a player would)
   if (!here() && G.findInteractable()?.kind === 'npc') { P.go(p.x, p.z, { tol: 0.4, maxT: 30 }); }
   const prompt = here();
   if (prompt !== 'menu') { P.release(); return { prompt, r: r.r, target: P.target()?.kind ?? null, d: +Math.hypot(h.pos.x - p.x, h.pos.z - p.z).toFixed(1) }; }
+  if (FTon) {
+    // (FERRYTICKET-2112: the board read; the places are the seller's menu — Ines's at Citadel's office, else Marlo's —;
+    //  a pick buys the ticket and hands it over at the gangway)
+    G.hero.coins = Math.max(G.hero.coins, 30);
+    P.tap('KeyE', 0.1); const board = G.state === 'dialog'; P.settle();
+    const pts = Object.values(G.travel.points), seller = pid === 'citadel_ferry' && G.story.fticket.officeOpen() ? 'ines' : 'ft_hand';
+    const t0 = P.talk(seller); const title = document.querySelector('#shop h2')?.textContent;
+    const items = [...document.querySelectorAll('#shop .item')].map((b) => b.querySelector('span').textContent + (b.disabled ? '*' : ''));
+    document.querySelector('#shop .leave')?.click(); G.step(0.2); P.settle();
+    if (pick == null) return { prompt, board, seller, talk: t0.r, title, items };
+    const to = pts.find((q) => q.mode === 'ferry' && G.story.fticket.label({ point: q }).startsWith(pick));
+    if (!to) return { prompt, board, title, items, fail: 'no item ' + pick };
+    const b = P.ferryTicket(pid, to.id);
+    return { prompt, board, title, items, ticket: b.r, room: G.room?.id ?? 'citadel', state: G.state, pos: [h.pos.x, h.pos.y, h.pos.z].map((v) => +v.toFixed(1)) };
+  }
   P.tap('KeyE', 0.1);
   const title = document.querySelector('#shop h2')?.textContent;
   const items = [...document.querySelectorAll('#shop .item')].map((b) => b.querySelector('span').textContent + (b.disabled ? '*' : ''));
@@ -190,7 +213,8 @@ const ROUTES = await ev(() => game.travel.routes.map((r) => ({ a: r.a, b: r.b, m
 const ride = async (from, to, hold = null) => {
   const r0 = await ev(([from, to]) => {
     const G = game, T = G.travel, p = T.points[from];
-    const here = () => { const it = G.findInteractable(); return it?.kind === 'isleShuttle' && it.point?.id === from; };
+    const FTon = window.__ftOn(from);
+    const here = () => { const it = G.findInteractable(); return (it?.kind === 'isleShuttle' || (FTon && it?.kind === 'ftBoard')) && it.point?.id === from; };
     if (!here()) {
       const L = p.landing || p, a = Math.atan2(L.x - p.x, L.z - p.z), d = Math.min(8, Math.hypot(L.x - p.x, L.z - p.z) + 3);
       const x = p.x + Math.sin(a) * d, z = p.z + Math.cos(a) * d;
@@ -199,6 +223,13 @@ const ride = async (from, to, hold = null) => {
       if (!here() && G.findInteractable()?.kind === 'npc') P.go(p.x, p.z, { tol: 0.4, maxT: 30 });
     }
     if (!here()) { P.release(); return { fail: 'no menu at ' + from, near: G.findInteractable()?.kind ?? null }; }
+    if (FTon) {
+      // (FERRYTICKET-2112: the ticket bought and handed over by input; the film begins as Marlo's line ends)
+      G.hero.coins = Math.max(G.hero.coins, 30);
+      window._ride = { n0: T.films.n || 0, kids: G.scene.children.length, cabin: false, cast: 0, states: [] };
+      const b = P.ferryTicket(from, to, { settle: false });
+      return b.r === 'boarded' ? { ok: true, state: G.state } : { fail: 'ticket ' + from + '>' + to + ': ' + b.r, via: b.via };
+    }
     window._menuItems = null; P.tap('KeyE', 0.1);
     const i = (window._menuItems || []).findIndex((it) => it.point?.id === to);
     if (i < 0) { document.querySelector('#shop .leave')?.click(); G.step(0.2); return { fail: 'no menu item ' + to }; }
@@ -277,7 +308,9 @@ if (!FILMS_ONLY) {
   check('TRAVEL-1 skip: holding E as the ferry leaves the quay: he lands on Desert Island\'s pier in play',
     !sk3.fail && sk3.parts.length === 1 && sk3.parts[0].skipped && landedOK(sk3), sk3);
   // a short press does not skip
-  const sp = await ev(() => { const G = game, T = G.travel, p = T.points.desert_ferry; P.go(p.x, p.z, { tol: Math.max(1.5, p.r - 1.2), run: true, maxT: 60, stopWhen: () => G.findInteractable()?.point?.id === 'desert_ferry' }); P.face(p.x, p.z); window._menuItems = null; P.tap('KeyE', 0.1); const i = (window._menuItems || []).findIndex((it) => it.point?.id === 'citadel_ferry'); document.querySelector(`#shop .item[data-i="${i}"]`)?.click(); G.step(0.5); return { state: G.state }; });
+  const sp = await ev(() => { const G = game, T = G.travel, p = T.points.desert_ferry;
+    if (window.__ftOn('desert_ferry')) { if (G.room?.id !== 'desert') { G.enterRoom('desert', { ...p.landing }, true); P.settle(); } G.hero.coins = Math.max(G.hero.coins, 30); const b = P.ferryTicket('desert_ferry', 'citadel_ferry', { settle: false }); G.step(0.5); return { state: G.state, ticket: b.r }; }
+    P.go(p.x, p.z, { tol: Math.max(1.5, p.r - 1.2), run: true, maxT: 60, stopWhen: () => G.findInteractable()?.point?.id === 'desert_ferry' }); P.face(p.x, p.z); window._menuItems = null; P.tap('KeyE', 0.1); const i = (window._menuItems || []).findIndex((it) => it.point?.id === 'citadel_ferry'); document.querySelector(`#shop .item[data-i="${i}"]`)?.click(); G.step(0.5); return { state: G.state }; });
   await page.keyboard.down('KeyE'); await ev(() => { for (let i = 0; i < 9; i++) game.frame(1 / 30, false); }); await page.keyboard.up('KeyE'); await ev(() => { for (let i = 0; i < 6; i++) game.frame(1 / 30, false); });
   const sp2 = await ev(() => ({ state: game.state, run: game.cine?.state, t: game.cine?.t }));
   check('TRAVEL-1: a short press (0.3 s) does not skip the film', sp.state === 'cinematic' && sp2.state === 'cinematic' && sp2.run === 'run', { sp, sp2 });
