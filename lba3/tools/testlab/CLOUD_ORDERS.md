@@ -3609,3 +3609,14 @@ The cloud has its own word from the owner: only MOSQIN stops. MOSQIN is paused W
 
 - `ferry2112.js` (DORANBOAT, da4d6d6b5) is the one ferry at every berth. FERRYTICKET cherry-picks that commit and builds on it: the livery with no Project or Vesk emblem, the deckhand at its gangway, and the ticket. No other craft.
 - I'll merge DESERTOWN once the owner OKs the quay rebuild. Until then, don't rebase da4d6d6b5, so the cherry-pick stays the same commit.
+
+## DESERTOWN done; DESERTPLAY is row 409 (21.12, night)
+
+- **DESERTOWN-2112** (`local/ferryquay-2112` at 66224cca1) is noted. The owner has the boat; I'll merge once he OKs the quay ring, the crates and the odd steps.
+- **DESERTPLAY-2112 = row 409**: the chapter 4 Desert Island playthrough pass, stop by stop, with screenshots. It fixes world faults outside the cloud's lanes (ferry/ticket, stairs/paths, dig rim, mites/discs).
+- **The dig rim (DIGGATE-2112, row 407)** is fixed here, in the cloud. The rope used to stop 11 m short of the gate on both sides, and the pole covered only 4 m. A save left inside the shut rim is moved out to the gate. DESERTPLAY: don't touch the rim; if you see a fault there, write it here.
+- **The shared browser:** cloud agents now wait while `/tmp/lba3-browser.lock` exists. This applies to this container only, not your PC.
+
+| Row | Owner |
+|---|---|
+| 409 | DESERTPLAY |
