@@ -25,7 +25,7 @@ const run = async (q) => {
     G.hero.hasBall = true; G.story.nextChapter(); P.settle();
     Object.assign(G.flags, { c2_plan: true, c2_planBack: true, c2_okuOK: true, c2_cog: true, c2_cyl: true, c2_key: true, c2_broadcast: true, c2_shield: true, c2_veskDown: true });
     G.story.cur.toShell(); P.settle(); G.step(1.5); P.settle();
-    G.enterRoom('desert', { x: 3400 - 104, z: 4, a: Math.PI / 2 }, true); for (let i = 0; i < 80 && G.trans; i++) G.step(0.05); G.step(1); P.settle();
+    G.enterRoom('desert', (R) => R.spawn, true); for (let i = 0; i < 80 && G.trans; i++) G.step(0.05); G.step(1); P.settle();
     const O = 3400, S = (window.__df = { stuck: [], win: [] }), step0 = G.step.bind(G);
     G.step = (dt) => { step0(dt); const h = G.hero; if (!(G.input.keys.has('ArrowUp') && G.state === 'play' && !G.trans)) { S.win.length = 0; return; }
       S.win.push({ t: G.time, x: h.pos.x, z: h.pos.z }); while (S.win.length > 1 && S.win[S.win.length - 1].t - S.win[0].t > 0.5) S.win.shift();

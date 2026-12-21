@@ -16,7 +16,7 @@ const Q = '?nocine' + (process.env.QUERY ? '&' + process.env.QUERY : '');
 if (process.env.CH === '5') {
   const v = JSON.parse(fs.readFileSync(fileURLToPath(new URL('./fixtures/campaign/base-07.save.json', import.meta.url)), 'utf8')).origins.flatMap((o) => o.localStorage).find((kv) => kv.name === 'lba3_save_v1').value;
   await open(page, Q); await ev((v) => localStorage.setItem('lba3_save_v1', v), v); await open(page, Q); await menu(page, 'continue');
-  await ev(() => { const G = game; P.settle(); if (G.room?.id !== 'desert') { G.enterRoom('desert', { x: 3400 - 104, z: 4, a: Math.PI / 2 }, true); for (let i = 0; i < 80 && G.trans; i++) G.step(0.05); } G.step(1); P.settle(); });
+  await ev(() => { const G = game; P.settle(); if (G.room?.id !== 'desert') { G.enterRoom('desert', (R) => R.spawn, true); for (let i = 0; i < 80 && G.trans; i++) G.step(0.05); } G.step(1); P.settle(); });
 } else {
   await open(page, Q); await menu(page, 'new');
   await ev((wet) => { const G = game; P.settle();
@@ -25,7 +25,7 @@ if (process.env.CH === '5') {
     Object.assign(G.flags, { c2_plan: true, c2_planBack: true, c2_okuOK: true, c2_cog: true, c2_cyl: true, c2_key: true, c2_broadcast: true, c2_shield: true, c2_veskDown: true });
     G.story.cur.toShell(); P.settle(); G.step(1.5); P.settle();
     if (wet) Object.assign(G.flags, { c4_pump: true, c4_gear1: true, c4_brosk: true });
-    G.enterRoom('desert', { x: 3400 - 104, z: 4, a: Math.PI / 2 }, true); for (let i = 0; i < 80 && G.trans; i++) G.step(0.05); G.story.applyFlags?.(); G.step(1); P.settle();
+    G.enterRoom('desert', (R) => R.spawn, true); for (let i = 0; i < 80 && G.trans; i++) G.step(0.05); G.story.applyFlags?.(); G.step(1); P.settle();
   }, !!process.env.WET);
 }
 // let the residents walk a while, so the overhead shows them at work

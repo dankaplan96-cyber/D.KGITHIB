@@ -18,7 +18,7 @@ await ev((ch) => { const G = game; P.settle();
   G.hero.hasBall = true; G.story.nextChapter(); P.settle();
   Object.assign(G.flags, { c2_plan: true, c2_planBack: true, c2_okuOK: true, c2_cog: true, c2_cyl: true, c2_key: true, c2_broadcast: true, c2_shield: true, c2_veskDown: true });
   G.story.cur.toShell(); P.settle(); G.step(1.5); P.settle();
-  G.enterRoom('desert', { x: 3400 - 104, z: 4, a: Math.PI / 2 }, true); for (let i = 0; i < 60 && G.trans; i++) G.step(0.05); G.step(1); P.settle();
+  G.enterRoom('desert', (R) => R.spawn, true); for (let i = 0; i < 60 && G.trans; i++) G.step(0.05); G.step(1); P.settle();
 }, process.env.CH || '4');
 const inv = await ev(() => { const G = game, R = G.rooms.desert, ox = 3400, L = (p) => (p && Number.isFinite(p.x) ? [+(p.x - ox).toFixed(1), +(p.z).toFixed(1)] : [null, null]);
   const gAt = (x, z, y) => G.physics.groundAt(x, z, y + 1.2);
