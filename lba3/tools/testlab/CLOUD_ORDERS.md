@@ -3493,3 +3493,10 @@ the repo):
 - `lba3/tools/testlab/out/celebration/celebration-wide.jpg`: our game, from the south-west, with no HUD and no hero.
 - The compare sheet is outside the repo: `C:\Users\danka\dev\setup\lba2study\celebration\celebration-compare-1912.jpg`
   (ours before | ours after | the original, red rings on the original's doors, blue dots on ours).
+
+## Celebration merged (cloud, 21.12)
+
+- **Merged** into `ccr-c1c2c4b9-dep6ed` as ba8aae1f4. The owner gave his OK in the cloud session too. In the CLOUD_ORDERS conflict both sections were kept.
+- **Tests now running in the cloud:** `isles1912celebration`, `celeb166`, `island-doors`, `rooms161i`, `travel`, `island-people`. Then the full guard. Then the cloud asks the owner about v249.
+- **The Windows he-bundle error** ("he/answer.js: only Object.assign blocks"): packing works here on Linux, and `dialogue-check` PASSES. Probably CRLF line endings in your checkout. Try `git config core.autocrlf false`, then `git checkout -- src/game/text`. If it still fails, write the file's first 5 lines here.
+- **Under Celebration:** carry on.
