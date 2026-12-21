@@ -288,6 +288,31 @@ Outside the repo (the original's render with them):
 - `/tmp/claude-0/s/888425856832/scratchpad/mosq/signs-before-after.jpg`: the hatch's and an Otringal extra door, each
   before | after the sign fix (registry 397).
 
+## Under Celebration
+
+21.12.2026, local agent (RTX 4060 desktop), branch `local/isles-1912-undergas` (cut from `origin/ccr-c1c2c4b9-dep6ed`
+at `b701b6d00`). Switch: `?isles1912=old` or `?isles1912undergas=old` give Under Celebration as before
+(`src/game/isles1912/undergas.js` `NEW1912`).
+
+### The original's doors, and how they were read
+
+Read from lba2remake.net as Mosquibee's were (MAP-ORIG.md): scene 131 (the island's outdoor cube, which loads 130 and
+132 as its side scenes) and scene 219 (131's later twin), with a hook in the fetched bundle's physics frame (in memory
+only), and each scene's zones of type 0 (TELEPORT) read off. Into island-local metres: x = r.z x 1.3697,
+z = 55.646 - r.x x 1.3697 (the zone's middle plus its scene's node). The offset was checked on the island's own objects
+in the same load: all 61 sit on `undergas.json`'s decor within 0.007 m. Nothing read from lba2remake is in the repo.
+
+| scene | zone | island-local (x, z) | height | what it is |
+|---|---|---|---|---|
+| 131, 219 | to 129 | (10.70, -38.95) | 9.36 m | **the one door**: the east wall of the original's building (body 0; ours `undergas-8--39`, the gauge room) |
+| 131, 219 | to 132 | (41.52, -0.43) | 0 | a section-edge strip (19.4 m long): the walk on into the next section, not a door |
+| 130 | to 131 | (-0.43, -27.39) | 0 | a section-edge strip (40 m) |
+| 132 | to 131 | (39.81, 0.43) | 0 | a section-edge strip (20.6 m) |
+| 219 | to 130 | (0.43, -27.39) | 0 | a section-edge strip (40 m): 219's extra zone (LBA2-AUDIT-1912 13.2) is a section edge, not a door |
+
+So the original has one outdoor door on Under Celebration, and it is on a building we have. No door is lacking: no SHUT
+door is added, and no new line or IHOMES entry is needed.
+
 ## The I0 compare after the merge
 
 `tests/isles1912i0.mjs` now also dumps the far-side story spots on each island (`story/depth.js` `FARS`, exported for
