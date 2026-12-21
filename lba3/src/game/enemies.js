@@ -372,7 +372,7 @@ export class Mite extends Actor {
           g.gadgets.wardStruck(); const a = Math.atan2(this.pos.x - hero.pos.x, this.pos.z - hero.pos.z); this.kb.set(Math.sin(a) * 9, Math.cos(a) * 9);
           this.state = 'skid'; this.stateT = -0.9; this.streak.visible = false; g.combatDir?.done(this); this.wardSpun = (this.wardSpun || 0) + 1;
           g.story?.sp613?.wardTurned?.(this);
-        } else { hero.damage(1, this.pos, SPELLSUNIQUE); if (SPELLSUNIQUE) g.story?.sp613?.slideHit?.(this); }
+        } else { const hp0 = hero.hp; hero.damage(1, this.pos, SPELLSUNIQUE); if (SPELLSUNIQUE && hero.hp < hp0) g.story?.sp613?.slideHit?.(this); }
       }
       if (this.state === 'slide' && (this.slideLeft <= 0 || ahead <= this.pos.y - 0.5 || moved < step * 0.3)) { this.state = 'skid'; this.stateT = 0; this.bit = false; this.streak.visible = false; g.combatDir?.done(this); }
     } else if (this.state === 'skid') {

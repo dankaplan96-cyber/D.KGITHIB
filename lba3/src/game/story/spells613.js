@@ -144,7 +144,16 @@ export class Spells613 extends ChapterBase {
   // them (desert.js R.dig.nest, story/dig.js enemyDefs). Over once they are dead (sp_c4clear), and for any save already
   // down there or past the dig (c4_bottom, the seals, a later chapter): such a save keeps the dig as it had it
   nest() { return this.game.regions?.built('desert')?.dig?.nest || null; }
-  guardOver(f = this.f) { return !SPELLSUNIQUE || !this.on || !!f.sp_c4clear || !!f.c4_bottom || !!f.c4_seals3 || !!f.c4_done || this.story.index > IX('dig'); }
+  // (a save already down there when it was loaded: sp_c4past, decided once at the load, applyFlags; never from c4_bottom
+  //  while playing, so the nest can't be stepped round and dropped by reaching the floor)
+  guardOver(f = this.f) { return !SPELLSUNIQUE || !this.on || !!f.sp_c4clear || !!f.sp_c4past || !!f.c4_seals3 || !!f.c4_done || this.story.index > IX('dig'); }
+  // a load: a save past the nest (down there, or its mites dead) keeps the dig as it had it: no collapse, no line
+  guardLoad() {
+    const f = this.f, g = this.game;
+    if (!SPELLSUNIQUE || !this.on || this.guardOver()) return;
+    if (f.c4_bottom) f.sp_c4past = true;
+    else if (this.guardIds().every((id) => g.killed?.includes(id))) f.sp_c4clear = true;
+  }
   c4Guard() { return SPELLSUNIQUE && this.on && this.key === 'dig' && !!this.f.c4_digOpen && !this.guardOver() && this.isTwinsen(); }
   guardIds() { return ['dmite0', 'dmite1', 'dmite2']; }
   // the nest as the flags have it (fx: the last mite just died: it cracks and falls in)
@@ -439,7 +448,7 @@ export class Spells613 extends ChapterBase {
     this.ensureFort(); this.showFort();
     if (this.fort) { this.fort.spin = this.f.sp_c10fan ? 2.2 : 0; this.fort.clearT = 30; }
     this._afterKey = null; this._afterThen = null; this._windBusy = false; this._suLine = null;
-    if (SPELLSUNIQUE) this.showNest();
+    if (SPELLSUNIQUE) { this.guardLoad(); this.showNest(); }
     for (const L of this.later || []) L.show?.();
   }
   // a chapter begins (Story.nextChapter, after the magic levels' catch-up): the same catch-up; the shelter's props
