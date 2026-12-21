@@ -2068,11 +2068,19 @@ export function* buildDesertSteps(scene, physics) {
         const sc = 0.22 + r9() * 0.3 + (Math.abs(u - 0.5) < 0.35 ? 0.12 : 0);
         spots.push({ x, y: H(x, z) + sc * 0.9, z, s: sc, rx: (r9() - 0.5) * 0.7, ry: r9() * 3, rz: (r9() - 0.5) * 0.7 });
       }
-      const crust = nestCrust(spots); group.add(crust);
-      for (let k = 0; k < 6; k++) {
-        const b = nA + (k / 5 - 0.5) * 0.72, x = DIG.x + Math.cos(b) * nR, z = DIG.z + Math.sin(b) * nR;
-        cols.push(col({ type: 'box', x, z, hw: 0.82, hd: 0.4, rot: -Math.atan2(Math.cos(b), -Math.sin(b)), top: y2 + 1.5, noStand: true, seeThrough: true }));
+      // (and their crystal crept along the whole lip of the second terrace: the shored wall to the floor is 1.6 m he could
+      //  drop anywhere, so the hedge of spikes runs right round it, lower than the heap at the ramp)
+      const lipR = DIG.r - 8 + 0.85, lip0 = nA + 0.39, lipN = 150;
+      for (let i = 0; i < lipN; i++) {
+        const b = lip0 + (i + 0.5) / lipN * (Math.PI * 2 - 0.78), rr = lipR + (r9() - 0.5) * 0.35, x = DIG.x + Math.cos(b) * rr, z = DIG.z + Math.sin(b) * rr;
+        const sc = 0.26 + r9() * 0.22;
+        spots.push({ x, y: H(x, z) + sc * 1.1, z, s: sc, h: 2.1, rx: (r9() - 0.5) * 0.6, ry: r9() * 3, rz: (r9() - 0.5) * 0.6 });
       }
+      const crust = nestCrust(spots); group.add(crust);
+      const boxAt = (b, rr, hw, hd) => cols.push(col({ type: 'box', x: DIG.x + Math.cos(b) * rr, z: DIG.z + Math.sin(b) * rr, hw, hd, rot: -Math.atan2(Math.cos(b), -Math.sin(b)), top: y2 + 1.5, noStand: true, seeThrough: true }));
+      for (let k = 0; k < 6; k++) boxAt(nA + (k / 5 - 0.5) * 0.72, nR, 0.82, 0.4);
+      const lipK = 26, lipSpan = Math.PI * 2 - 0.7;
+      for (let k = 0; k < lipK; k++) boxAt(nA + 0.35 + (k + 0.5) / lipK * lipSpan, lipR, lipR * lipSpan / lipK / 2 + 0.12, 0.3);
       const homes = [-0.21, 0.0, 0.21].map((d) => { const b = nA + d, x = DIG.x + Math.cos(b) * (nR + 1.2), z = DIG.z + Math.sin(b) * (nR + 1.2); return { ...W(x, z), y: y2 }; });
       const mid = { ...W(DIG.x + Math.cos(nA) * nR, DIG.z + Math.sin(nA) * nR), y: y2 };
       nest = { ...mid, homes, up: true, crust,
