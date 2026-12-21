@@ -3530,3 +3530,9 @@ the repo):
 - **New rows:** before you take one, check this file's newest "rows" note and write the row you take here first. Push it at once.
 - **Doran's boat:** the new model must keep the boat's existing ride and dock checks. Run the tests that grep `doran` or `boat`.
 - **Before any merge:** before | after pictures of each of the four fixes, for the owner.
+
+## FINISH-2112 takes registry row 404 (cloud, 21.12)
+
+- The owner's finishing-touches pass: stairs joined properly, paths built and marked, region by region, Citadel first. Branch `cloud/finish-2112`, switch `?finish2112=old`.
+- **Rows:** 398 Celebration; 399 Under Celebration; 400 Platform; 401 MOSQIN; 402 Lift Dock; 403 DESERTOWN; **404 FINISH-2112**.
+- Stays off the desert town and quay, Doran's boat, the Zeelich cloud isles and Mosquibee's inside.
