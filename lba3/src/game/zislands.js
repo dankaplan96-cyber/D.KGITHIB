@@ -2383,7 +2383,9 @@ function buildIsland0(scene, physics, name, L, at) {
   if (S.extraDoors1912) for (const [x, z, y, scene] of S.extraDoors1912) {
     let best = null;
     for (const o of A.decor) {
-      if (!/^(house|annex|tower)$/.test(o.shape) || o.sy < 2.3) continue;
+      // (Mosquibee: S.extraOn1912, a wall of ours tall enough for the frame (2.5 m) takes one too, where the original's
+      //  door is no house's: the honey islet's hatch under its timber frame)
+      if (/^(house|annex|tower)$/.test(o.shape) ? o.sy < 2.3 : !(S.extraOn1912?.includes(o.shape) && o.sy >= 2.5)) continue;
       const fy = seat(o); if (fy == null || Math.abs(fy - y) > 1.2) continue;
       for (const f of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
         const off = f[0] ? (x - o.x) * f[0] - o.sx / 2 : (z - o.z) * f[1] - o.sz / 2, al = f[0] ? z - o.z : x - o.x, span = (f[0] ? o.sz : o.sx) / 2;

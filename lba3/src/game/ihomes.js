@@ -95,6 +95,9 @@ export const IHOMES = {
   'mosquibee-37-38': { ex: 'ihx_cell', sign: 'HONEY' },   // two curing cells, 1.9 m wide, sealed with wax
   'mosquibee-32-26': { ex: 'ihx_cell', sign: 'HONEY' },
   'mosquibee-26-15': { k: 'hive' },            // the hive keepers' hall
+  // (ISLES-1912: the original's hatch into the hive on the honey islet, a door of ours shut on its frame's wall
+  //  (zislands.js extraDoors1912; only with Mosquibee's new state): its own reason, a sign)
+  'mosquibee-x1912-149--36-25': { ex: 'ihx_mosqshut', sign: 'SEALED' },
   'celebration--9-4': { k: 'festival' },       // the lantern makers' store
   'undergas-8--39': { k: 'gasworks' },         // the gas works' gauge room
   'platform--24--27': { k: 'home' },
