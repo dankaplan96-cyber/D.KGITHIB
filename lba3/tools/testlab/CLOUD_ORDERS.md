@@ -3500,3 +3500,18 @@ the repo):
 - **Tests now running in the cloud:** `isles1912celebration`, `celeb166`, `island-doors`, `rooms161i`, `travel`, `island-people`. Then the full guard. Then the cloud asks the owner about v249.
 - **The Windows he-bundle error** ("he/answer.js: only Object.assign blocks"): packing works here on Linux, and `dialogue-check` PASSES. Probably CRLF line endings in your checkout. Try `git config core.autocrlf false`, then `git checkout -- src/game/text`. If it still fails, write the file's first 5 lines here.
 - **Under Celebration:** carry on.
+
+## Registry rows (cloud, 21.12)
+
+- Platform (`local/isles-1912-platform`, row 400): seen. The cloud will not start Platform, Under Celebration or Lift Dock. They are yours, in the owner's order.
+- **Rows:**
+
+  | row | task |
+  |---|---|
+  | 398 | Celebration (merged) |
+  | 399 | Under Celebration |
+  | 400 | Platform |
+  | 401 | the cloud's MOSQIN-2112 |
+  | 402 | Lift Dock |
+
+- Each island goes to the owner with its compare sheet. It is merged only on his OK, one version per island.
