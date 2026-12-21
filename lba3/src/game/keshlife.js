@@ -37,6 +37,7 @@ import { AWNING317, capGeo, capH, site } from './fittings.js';   // (AWNING-317:
 import { COOL, LUMI, SAIL, SCREENS, BOARD } from './desert1812/kesh.js';
 import { DRIFT, YACHT_ROUTES } from './desert1812/paths.js';
 import { D3 } from './desert1812/extras.js';   // (DESERT-1812 D3: Hesk's poles cut; ?desert1812=old)
+import { FINISH2112 } from './finish2112.js';   // (FINISH-2112: the cool room stair's cheek and head wall; ?finish2112=old)
 export { COOL, LUMI, SCREENS, YACHT_ROUTES };
 
 // ---- layout (desert-local coordinates)
@@ -320,6 +321,27 @@ export function buildKesh({ group, col, H, W, updaters, ox, oz }) {
       const top = gy + (k + 1) * rise, zc = STAIR.z0 - k * STAIR.deep - STAIR.deep / 2;
       B.add(bbox(1.1, top - base, STAIR.deep + 0.01, 0.03, 2.2), stepMat(adobe), STAIR.x, (top + base) / 2, zc);
       col({ type: 'box', x: STAIR.x, z: zc, hw: 0.55, hd: STAIR.deep / 2 + 0.06, top });   // (overlapping treads: no seam to drop through; solid from the side)
+    }
+    // FINISH-2112: the flight's open east side stood over the lane, 0.4 m at its foot to 3 m at its head, with nothing
+    // along it, and its head ended over a 3 m drop: walked straight up, he stepped off the top tread into the air (the
+    // roof is to the side, through the parapet's gap). Now a cheek of the same adobe along the open side, its coping a
+    // straight line 0.4 m over the nosings (sheared, its courses' ends plumb), down into the sand; and a head wall across
+    // the top end at the cheek's height, so the top tread is a landing that opens only onto the roof. ?finish2112=old
+    if (FINISH2112) {
+      const n = STAIR.n, dp = STAIR.deep, L = n * dp, za = STAIR.z0, zb = za - L, zm = (za + zb) / 2, k = -rise / dp, UP = 0.4, CW = 0.22;
+      const line = (z) => gy + rise * (1 + (za - z) / dp) + UP;   // (the coping: the nosings' line, 0.4 m up)
+      const cx = X1 + 1.1 + CW / 2, hgt = line(zm) - base + (L / 2) * rise / dp, sh = (g) => g.clone().applyMatrix4(new THREE.Matrix4().makeShear(0, 0, 0, 0, 0, k));
+      B.add(sh(bbox(CW, hgt, L, 0.04, 2.2)), adobe, cx, line(zm) - hgt / 2, zm);
+      B.add(sh(bbox(CW + 0.08, 0.07, L + 0.04, 0.02, 2.2)), adobe, cx, line(zm) + 0.035, zm);   // (its coping, 4 cm proud each side)
+      // (its colliders: one beside each tread, 0.5 m over it: under the next tread's height + BLOCK_LOW, so no piece
+      //  makes a slot with the tread above it across the one between, and the engine's slot fill does not cut a block
+      //  into the treads: line(z) + 0.15 did, and stopped him on the third tread)
+      for (let i = 0; i < n; i++) col({ type: 'box', x: cx, z: za - (i + 0.5) * dp, hw: CW / 2 + 0.03, hd: dp / 2 + 0.03, top: gy + (i + 1) * rise + 0.5, noStand: true, block: true, seeThrough: true });
+      // the head wall: from the house's east face to the cheek's outer face, as high as the cheek's top end, down to the base
+      const hx = X1 + (1.1 + CW) / 2, hw = 1.1 + CW, ht = line(zb), hz = zb - CW / 2;
+      B.add(bbox(hw, ht - base, CW, 0.04, 2.2), adobe, hx, (ht + base) / 2, hz);
+      B.add(bbox(hw + 0.08, 0.07, CW + 0.08, 0.02, 2.2), adobe, hx, ht + 0.035, hz);
+      col({ type: 'box', x: hx, z: hz, hw: hw / 2, hd: CW / 2 + 0.03, top: ht + 0.15, noStand: true, block: true, seeThrough: true });
     }
   }
 
