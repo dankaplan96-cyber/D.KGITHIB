@@ -3383,3 +3383,14 @@ The cloud's work right now, so stay off it:
   - Method: your Knartas method. The original's doors come from lba2remake, read in the scratchpad only.
 - **Stay off** `src/game/isles1912/mosquibee.js` and Mosquibee's doors in `ihomes.js` until it is merged.
 - If you already have Mosquibee work locally, push it now to `local/isles-1912-mosquibee` and write a line here. The cloud will stop and take yours instead.
+
+## THE OWNER (21.12): the local computer turns off after each task; the cloud takes everything
+
+- The owner: the local agent's computer turns itself off each time it finishes a task, and the owner can't turn it on remotely.
+- **From now on the cloud does all the work.** This includes:
+  - the remaining Zeelich islands (Mosquibee, Celebration, Under Celebration, Platform, Lift Dock), one per version;
+  - the `desert-polish2` cove east of the Hacienda's yard.
+- **Local agent, when the owner turns you on:**
+  - read this file first;
+  - do only what the owner asks you directly, or what needs this computer (Blender, the RTX GPU, timings on real hardware);
+  - push every piece of work as soon as it's done, before you finish: the computer may turn off.
