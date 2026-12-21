@@ -1,4 +1,4 @@
-# ISLES-1912: the LBA2 islands past chapter 4 as close to the original as the desert (I0, Otringal, Knartas, Mosquibee)
+# ISLES-1912: the LBA2 islands past chapter 4 as close to the original as the desert (I0, Otringal, Knartas, Mosquibee, Celebration)
 
 20.12.2026, local agent (RTX 4060 desktop). Branch `local/isles-1912-i1a` (I0 `a7ebcd504` under it), merged with
 `origin/ccr-c1c2c4b9-dep6ed` up to `a49abce86`. The owner's answers of 19.12: positions within 1-2 m of LBA2's, every
@@ -287,6 +287,29 @@ Outside the repo (the original's render with them):
   after (the lower windows | the door, its awning and lamp, on the hall's ledge).
 - `/tmp/claude-0/s/888425856832/scratchpad/mosq/signs-before-after.jpg`: the hatch's and an Otringal extra door, each
   before | after the sign fix (registry 397).
+
+## Celebration
+
+21.12.2026, local agent (RTX 4060 desktop), branch `local/isles-1912-celebration` (cut from
+`origin/ccr-c1c2c4b9-dep6ed` at `19b4c7333`). Switch: `?isles1912=old` or `?isles1912celebration=old`. Evidence:
+automated runtime only.
+
+### The original's doors, and how they were read
+
+As Mosquibee's: lba2remake.net, scene 95 (CELEBRAT's Volcano, the island's only outdoor scene), a hook in the fetched
+bundle's `Scene` constructor (in memory only), each zone of type 0 (TELEPORT) read off. Into island-local metres:
+x = 27.39 + r.z × 1.3697, z = 83.04 − r.x × 1.3697 (r with its section's offset, (40, −40) units); the offset fitted on
+the island's 24 objects in the same load, 21 of them on `celebration.json`'s decor within 0.01 m. Nothing read from
+lba2remake is in the repo; it is kept outside it (scratchpad), with the compare sheet.
+
+The original has two outdoor doors on Celebration:
+
+| scene it leads to | the original's door (x, z) | its height | on |
+|---|---|---|---|
+| 93, the Temple | (-12.73, 4.07) | 9.87 m | the temple building's west door (body 0, its gate body 1; ours `celebration--9-4`, the lantern makers' store) |
+| 185, the Statue (middle) | (-1.23, 5.48) | 20.57 m | the risen figure's hand (CELEBRA2 body 19, its top at 20.65 m), beside its staff (body 12) |
+
+The Temple's iso scenes (93) and the statue's chain (185 -> 186, 187, 188, 190, 192) are reached from inside.
 
 ## The I0 compare after the merge
 
