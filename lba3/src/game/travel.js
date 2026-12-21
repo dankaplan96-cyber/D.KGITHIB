@@ -37,6 +37,7 @@ import './text/islands.js';
 import { doorOf, regionOf as homeRegionOf } from './ihomes.js';
 import { HARBOR_PAD } from './ballastra/harbor.js';
 import { P68, P68_ANY, P68_PIER } from './principal68.js';   // (#68, ORDER-89: Principal Island's blockout, ?principal68=1)
+import { repaintSmallFerry } from './ferrylivery.js';   // (FERRYTICKET-2112: the moored ferry in the harbour line's paint; ?ferryticket=old)
 
 // (EXP-2: Ballastra, the expansion's world: Float Harbor, the Arch District and the Water Gardens; by spaceship only)
 export const PLANETS = { twinsun: ['citadel', 'desert', 'hamalayi'], zeelich: ['zeelich', ...ISLES.map((n) => 'isle_' + n)], ballastra: ['ballastra', 'bl_arches', 'bl_gardens'] };
@@ -208,6 +209,7 @@ export function travelRegion(game, id) {
   const G = game, T = G.travel, P = G.physics, R = G.regions ? { [id]: G.regions.built(id) } : G.rooms;
   if (!T || T.done.has(id) || !R[id]) return;
   T.done.add(id);
+  if ((id === 'desert' || id === 'p68') && R[id].ferry?.group) repaintSmallFerry(R[id].ferry.group, id);   // (FERRYTICKET-2112: Desert Island's and Port-Belooga's moored ferry, the line's paint)
   const points = T.points, gy = (x, z) => P.groundAt(x, z, 60);
   const local = (room, x, z) => ({ x: x - room.group.position.x, z: z - room.group.position.z });
   const set = (pid, o) => { const p = points[pid]; if (!p) return; for (const [k, v] of Object.entries(o)) Object.defineProperty(p, k, { value: v, writable: true, enumerable: true, configurable: true }); };

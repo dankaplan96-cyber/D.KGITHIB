@@ -2,6 +2,7 @@
 import { STR } from '../i18n.js';
 import '../he-text.js';   // (HE-TEXT: the Hebrew of these lines; a key missing there shows the English)
 import { old613 } from '../text613.js';   // (TEXT-613: ?text613=old puts the old lines back)
+import { oldFerryText } from '../ferrytext.js';   // (FERRYTICKET-2112: ?ferryticket=old puts the old ferry lines back)
 
 Object.assign(STR.en, {
   n_nara: 'Nara', n_oku: 'Oku',
@@ -123,7 +124,8 @@ Object.assign(STR.en, {
   c2_bal_sealed1: "Those doors only open to the bore's own code, sent by every Project station at once. We can't do that. Not yet.",
   c2_tw_sealed: "So we wait while he drills?",
   c2_bal_sealed2: 'No. First we learn what the shell is, so we know how to turn the bore around. The first crystals came out of a dig on Desert Island, and the Project sacked the professor who found them. Find her.',
-  c2_doran_sealed: "Desert Island? I'll fly us home to Citadel first, then it's two days south on the Project's ferry. Funny thing: nobody's thought to change my codes.",
+  c2_doran_sealed: "Desert Island? I'll fly us home to Citadel first, then it's two days south on the harbour ferry. Funny thing: nobody's thought to change my codes.",
+  oft_c2_doran_sealed: "Desert Island? I'll fly us home to Citadel first, then it's two days south on the Project's ferry. Funny thing: nobody's thought to change my codes.",
   c2_j_arrive: "Doran flew me to Zeelich in the Project's ship.",
   c2_j_bal: "Baldino said Vesk's bore on Citadel is drilling into a shell deep under Twinsun, where something sleeps. Pulled out halfway, the shell would crack; run backwards, the bore would push the heat back down and patch it. Vesk steers it from his platform on Zeelich. To get past its shield, Baldino's override key still needs a cog from the old mill and the depot's code cylinder.",
   c2_j_parts: "I took the cog from the old mill and the code cylinder from the Project depot's locker.",
@@ -139,3 +141,4 @@ Object.assign(STR.en, {
   it_okey: 'Override Key', itd_okey: "Baldino's invention. Opens the platform shield once the mills are braked.",
 });
 old613();
+oldFerryText();

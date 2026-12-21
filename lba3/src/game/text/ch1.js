@@ -2,12 +2,15 @@
 import { STR } from '../i18n.js';
 import '../he-text.js';   // (HE-TEXT: the Hebrew of these lines; a key missing there shows the English)
 import { old613 } from '../text613.js';   // (TEXT-613: ?text613=old puts the old lines back)
+import { oldFerryText } from '../ferrytext.js';   // (FERRYTICKET-2112: ?ferryticket=old puts the old ferry lines back)
 
 Object.assign(STR.en, {
   n_vesk: 'Vesk', n_worker: 'Worker', n_guard: 'Guard', n_dw_guard: 'Guard', n_radio: 'Radio', n_baldino: 'Baldino',
   p_valve: 'Turn', p_look: 'Inspect',
 
-  c1_arrive_1: 'The Project ferry glides into the harbour without a sound. No sails, no oars, just a blue glow beneath the hull.',
+  c1_arrive_1: "The ferry glides into the harbour without a sound. No sails, no oars. The Project has fitted her with its new engine, and it glows.",
+
+  oft_c1_arrive_1: 'The Project ferry glides into the harbour without a sound. No sails, no oars, just a blue glow beneath the hull.',
   c1_vesk_speech: 'People of Citadel Island! My name is Vesk. The Sunbridge Project brings you warmth, light and water. Well, the water will be back shortly. I promise.',
   c1_gil_speech: '"Shortly." That\'s what FunFrock said about the taxes.',
   c1_tw_morning: '("Her"? Sendell said nothing more. The ball only came back to me once the wall went quiet.)',
@@ -106,8 +109,10 @@ Object.assign(STR.en, {
   c1_gil_idle: 'A ferry that runs on light! In my day we rowed, and even that was showing off.',
   c1_gil_task: "Valves? That pipeline was FunFrock's. If it still works, it's the only good thing he ever left us.",
   c1_gil_water: 'Water! Steaming hot. You could boil an egg in it. Better than nothing.',
-  c1_doran_idle: 'Saw the Project ferry come in. No sails, no oars, and no respect for the sea.',
-  c1_doran_due: "The Project ferry's due in today, round from Desert Island. On light, they say. I'll believe it when it ties up.",
+  c1_doran_idle: "Saw the ferry come in on the Project's new engine. No sails, no oars, and no respect for the sea.",
+  oft_c1_doran_idle: 'Saw the Project ferry come in. No sails, no oars, and no respect for the sea.',
+  c1_doran_due: "The ferry's due in today, round from Desert Island. On the Project's light, they say. I'll believe it when it ties up.",
+  oft_c1_doran_due: "The Project ferry's due in today, round from Desert Island. On light, they say. I'll believe it when it ties up.",
   c1_doran_drones: "The depot at the old camp? Drones, a guard and a dog. Stay on the path and nobody minds you. Past the yellow line, go slow. Slow is the one thing I can teach you.",
   c1_doran_depot: 'The depot watch went marching up to the station, drones and all. Vesk must have whistled.',
   c1_doran_ferry1: "Baldino? The mad inventor? He radioed me the start code for the Project's ship. Passenger flights are grounded, but the Project's own ships still fly.",
@@ -181,3 +186,4 @@ Object.assign(STR.en, {
   vk_xil: "And the Project's chief engineer: a Quetch's ears, but he haggles like a boy from Zeelich's docks. He had my best tea at half price before he'd finished waving.",
 });
 old613();
+oldFerryText();
