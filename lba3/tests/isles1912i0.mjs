@@ -19,7 +19,7 @@ const { check } = checker({ info: 'always' });
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const save = (name) => JSON.parse(fs.readFileSync(path.join(HERE, 'fixtures', 'campaign', name), 'utf8')).origins.flatMap((o) => o.localStorage).find((kv) => kv.name === 'lba3_save_v1').value;
 // the islands whose own ISLES-1912 branch is in (their state as it is differs from the parent's by design)
-const CHANGED = (process.env.I0CHANGED ?? 'otringal,knartas').split(',').filter(Boolean);
+const CHANGED = (process.env.I0CHANGED ?? 'otringal,knartas,mosquibee').split(',').filter(Boolean);
 const ISLES = ['otringal', 'knartas', 'mosquibee', 'celebration', 'undergas', 'platform', 'liftdock'];
 
 async function dumpOne(q) {
@@ -118,7 +118,9 @@ if (!process.env.I0RECORD_PARENT) {
 }
 
 // (two page loads: as it is and ?isles1912=old; each dump kept on disk as it is taken)
-const VARIANTS = { now: '', old1912: '&isles1912=old' };
+// (I0NOW=<query>: the first load with it, e.g. '&isles1912mosquibee=old' with I0CHANGED=otringal,knartas: one island's own
+//  switch against the parent's dump as it is)
+const VARIANTS = { now: process.env.I0NOW || '', old1912: '&isles1912=old' };
 const dump = {};
 const PART = process.env.I0OUT || path.join(HERE, 'out', 'isles1912i0.json');
 for (const [k, q] of Object.entries(VARIANTS)) { dump[k] = await dumpOne(q); if (!process.env.I0REF || process.env.I0OUT) { fs.mkdirSync(path.dirname(PART), { recursive: true }); fs.writeFileSync(PART, JSON.stringify(dump)); } }
@@ -133,8 +135,11 @@ if (!REF) {
   for (const k of Object.keys(VARIANTS)) for (const n of ISLES) {
     const A = (ref[k] || ref.now)[n], B = dump[k][n];
     A.colliders = A.colliders.map(({ i, ...c }) => c);   // (a reference taken with the colliders' list index: not compared)
+    // (physics.js's pair search's scratch stamps on a collider, _ni, _nt, _ns: the last query that touched it, a running count
+    //  any island's extra collider or query shifts; not the collider: not compared)
+    for (const D of [A, B]) D.colliders = D.colliders.map(({ _ni, _nt, _ns, ...c }) => c);
     // (an island its own branch has changed (CHANGED, as it is): compared in its own test, here only listed)
-    if (k === 'now' && CHANGED.includes(n)) { check(`${k} ${n}: changed by its own ISLES-1912 branch (tests/isles1912i1a.mjs for Otringal, tests/isles1912knartas.mjs for Knartas): ${B.meshes.length} meshes (${A.meshes.length} before), ${B.colliders.length} colliders (${A.colliders.length}); not compared here`, !!B, null); continue; }
+    if (k === 'now' && CHANGED.includes(n)) { check(`${k} ${n}: changed by its own ISLES-1912 branch (tests/isles1912i1a.mjs for Otringal, tests/isles1912knartas.mjs for Knartas, tests/isles1912mosquibee.mjs for Mosquibee): ${B.meshes.length} meshes (${A.meshes.length} before), ${B.colliders.length} colliders (${A.colliders.length}); not compared here`, !!B, null); continue; }
     let max = 0, maxAt = '', animMax = 0;
     const diffs = [], gone = [], added = [];
     const num = (a, b, at, tol = 1e-3) => {
@@ -185,7 +190,7 @@ if (!REF) {
   if (FLAG.length) {
     const want = [...new Set(FLAG.map((f) => f.n))].map((n) => [n, FLAG.filter((f) => f.n === n).map((f) => +f.key.split(' ')[0])]);
     const arrays = {};
-    for (const [v, q] of [['a', ''], ['b', '&isles1912=old']]) {
+    for (const [v, q] of [['a', VARIANTS.now], ['b', '&isles1912=old']]) {
       const { browser, page } = await launch();
       const sv = save('base-07-dig.save.json');
       await open(page, '?nocine' + q); await page.evaluate((x) => localStorage.setItem('lba3_save_v1', x), sv); await open(page, '?nocine' + q); await menu(page, 'continue');

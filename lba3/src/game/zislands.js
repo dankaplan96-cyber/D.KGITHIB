@@ -2383,7 +2383,9 @@ function buildIsland0(scene, physics, name, L, at) {
   if (S.extraDoors1912) for (const [x, z, y, scene] of S.extraDoors1912) {
     let best = null;
     for (const o of A.decor) {
-      if (!/^(house|annex|tower)$/.test(o.shape) || o.sy < 2.3) continue;
+      // (Mosquibee: S.extraOn1912, a wall of ours tall enough for the frame (2.5 m) takes one too, where the original's
+      //  door is no house's: the honey islet's hatch under its timber frame)
+      if (/^(house|annex|tower)$/.test(o.shape) ? o.sy < 2.3 : !(S.extraOn1912?.includes(o.shape) && o.sy >= 2.5)) continue;
       const fy = seat(o); if (fy == null || Math.abs(fy - y) > 1.2) continue;
       for (const f of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
         const off = f[0] ? (x - o.x) * f[0] - o.sx / 2 : (z - o.z) * f[1] - o.sz / 2, al = f[0] ? z - o.z : x - o.x, span = (f[0] ? o.sz : o.sx) / 2;
@@ -2401,7 +2403,9 @@ function buildIsland0(scene, physics, name, L, at) {
     P.add(bbox(1.36, 0.06, 0.34, 0.015, 1.8, '1912'), stoneM, 0, 0.03, 0.17);
     P.add(cached('edring1912', () => new THREE.TorusGeometry(0.07, 0.016, 5, 12)), brass, 0.28, 1.05, 0.1);
     const [dx, dz] = P.pt(0, 0.8);
-    (R.shutDoors ||= []).push({ id: `${name}-x1912-${scene}-${Math.round(x)}-${Math.round(z)}`, x: ox + dx, y: fy, z: oz + dz, ry, sill: { x: ox + wx, z: oz + wz }, w: 1.0, d: 0.3, h: 2.2, role: 'house', sign: null, domed: false, extra1912: true });
+    // (signOut: the leaf stands 0.03-0.09 m out, so the sign's board and plank (ihomes.js signShutDoor, 0.06 and 0.05 m
+    //  out) are brought out before it, as a hut's: else the leaf hides them: Otringal's CLOSED, Mosquibee's SEALED)
+    (R.shutDoors ||= []).push({ id: `${name}-x1912-${scene}-${Math.round(x)}-${Math.round(z)}`, x: ox + dx, y: fy, z: oz + dz, ry, sill: { x: ox + wx, z: oz + wz }, w: 1.0, d: 0.3, h: 2.2, role: 'house', sign: null, domed: false, extra1912: true, signOut: 0.06 });
   }
   // (CELEB-166 pass 2: an island's own ground pieces after its objects, on the built terrain: Celebration's lava channels)
   if (S.extra) S.extra({ group, gy: tgy, land, paved, pad, routes: plan.routes, items: plan.items, decor: A.decor, updaters });
