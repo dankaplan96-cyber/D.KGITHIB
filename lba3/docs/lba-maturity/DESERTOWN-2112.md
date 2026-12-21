@@ -10,7 +10,7 @@ ba8aae1f4. Evidence labels as in PROJECT_CONTRACT.md.
 | 2 | The boat by the sleeping Doran was "too simple, too basic" | `?doranboat2112=old` | see 5 |
 | 3 | Pale steps sunk into flat paving by the blue-coped parapet, "weird" | `?oddsteps2112=old` | `src/game/desertold.js` (the plaza's stair) |
 | 4 | Open crate frames with brick blocks through them, "what is this?" | `?crates2112=old` | `src/game/desertold.js` (the fallen cubes) |
-| 5 | He sails from Desert Island on "Doran's boat" and arrives at Citadel on a different boat | `?doranboat2112=old` (the same change as 2) | see below |
+| 5 | He sails from Desert Island on "Doran's boat" and arrives at Citadel on a different boat | `?doranboat2112=old` (the same change as 2) | `src/game/ferry2112.js` (new); `island.js` (Citadel's ferry); `desert.js` (the moored ferry, a 3-line hunk: it is built there); `principal68.js` (Port-Belooga's ferry) |
 
 The switches are read in `src/game/desertown2112.js` (no imports).
 
@@ -91,10 +91,33 @@ jetty head and its posts. Pictures of three of them were looked at (S40's cart, 
 
 ## 2 and 5 The ferry (DORANBOAT-2112)
 
-In progress.
+The cause: one route, three models. The desert's moored ferry was VEHICLES-141's `ferrySmall` (a flat plank deck, a
+white box, a flat black roof, a green tin funnel); Citadel's pier had its own build in `island.js` (riveted green
+hull, grey stone-textured cabin); the crossing's film flies a twin of whichever craft is parked at each end
+(`travelfilm.js` `vehicleOf`), so he left on one boat and landed on another.
+
+The fix: one ferry, `src/game/ferry2112.js`, built once (one cached geometry, one material, two draws: the body in
+vertex colours and the glowing emblems) and used at every berth: Desert Island, Citadel, and Port-Belooga
+(`?principal68=1`). Its sizes are Citadel's (L 12.5, B 4.4, deck 1.73), so Citadel's gangway, colliders and landing
+spot are unchanged; the desert and Port-Belooga keep their moorings and colliders. The films twin the parked craft,
+so the crossing shows the same boat with no change there.
+
+The boat, in the family of the harbour's red-roofed boats (the original's basin has two of one kind):
+- the hull: a raked stem, a raised sheer, a transom; antifouling, a white boot stripe at the waterline, teal topsides,
+  an ochre band under the sheer, each colour edge sharp and on its line; a rubbing strake; four fenders a side on
+  their lines; bitts and cleats;
+- the cabin: cream, portholes in brass rims, framed doors, life rings, a red roof overhanging all round; the
+  wheelhouse on it with framed windows and a red hipped roof; a teal funnel with a red band and a black cap; the bow
+  hatch; the foremast with its yard and lamp; rails with the gangway gap.
+- About 21,400 triangles in 2 draws at a berth (Citadel's old build: 15 draws, 9,950 triangles; the desert's old
+  ferry: 1 draw, 1,420 triangles). `userData.keep`, so an island's merge does not fold it in and every berth draws the
+  one geometry.
+
+`?doranboat2112=old`: the desert's `ferrySmall` and Citadel's own build come back.
 
 ## Tests
 
 `tests/desertown2112.mjs` (SERVE=1, headless Chromium, chapter 4): the quay in the arm's own material and level, its
 face straight, the boat clear of it, walked by the keys; the stair's ten even rises, none under the bank, walked up and
-through the gap; one crate collider per spot; every `=old` switch restores the old state.
+through the gap; one crate collider per spot; the ferry moored on Desert Island and the one at Citadel's pier the same model (one
+geometry, one material, the emblems); every `=old` switch restores the old state.

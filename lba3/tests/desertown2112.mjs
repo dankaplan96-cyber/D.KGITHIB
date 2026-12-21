@@ -95,6 +95,11 @@ async function session(q) {
     const zf = st.length ? st[st.length - 1].z - o.z - 1.2 : -72.2;   // (before its foot)
     TT.put(-57.2, zf - 0.6, Math.PI);
     out.up = TT.walk([[-57.2, zf], [-57.2, -67.6]]); out.uat = TT.here();
+    // 2 the ferry: the craft parked at each end of desert ⇄ Citadel (travelfilm.js vehicleOf: the films fly their twins)
+    const craft = (g) => { if (!g) return null; const ms = []; g.traverse((q) => { if (q.isMesh) ms.push(q); }); const b = ms.find((q) => q.name === 'ferry2112'), e = ms.find((q) => q.name === 'ferry2112-emblem');
+      const tri = ms.reduce((t, q) => t + (q.geometry.index ? q.geometry.index.count : q.geometry.attributes.position.count) / 3, 0);
+      return { names: [...new Set(ms.map((q) => q.name || '-'))].slice(0, 8), body: b && b.geometry.uuid, mat: b && b.material.uuid, emblem: e && e.geometry.uuid, draws: ms.length, tri: Math.round(tri) }; };
+    out.boats = { desert: craft(D.ferry?.group), citadel: craft(G.world?.ferry?.group) };
     // 4 the crane's quay
     out.crates = [[-71.57, -75.56], [-68.22, -76.99], [-69.79, -78.73]].map(([x, z]) => TT.cols(x, z, 0.9));
     return out;
@@ -115,6 +120,7 @@ check('1 the basin\'s water to its faces: the ground 0.25 m inside each face und
 check('1 its four faces straight into the water (rays at three heights, every metre, within 2 cm of each line)', Object.values(r.face).every((f) => f.n > 10 && f.miss === 0 && f.off < 0.02), r.face);
 check('1 the boat in the basin where it was (z −61.2), clear of the north face (0.2 m or more); the pallet on the ring\'s top (2.30), moved under 0.6 m (1.6 m from the original\'s spot)', Math.abs(r.boat.z + 61.2) < 0.01 && r.boat.bow > -66.5 + 0.2 && Math.abs(r.pallet.y - 2.3) < 0.02 && r.pallet.moved < 0.6, { boat: r.boat, pallet: r.pallet });
 check('1 by the keys from the FERRY board onto the head and round the ring to its south side, on its top; up the yard\'s ramp; up from the sand east of it', r.walk.r === 'arrived' && Math.abs(r.wat.y - 2.3) < 0.05 && r.wclear < 0.03 && r.ramp.r === 'arrived' && Math.abs(r.rat.y - 2.3) < 0.05 && r.east.r === 'arrived' && Math.abs(r.eat.y - 2.3) < 0.05, { walk: r.walk, ramp: r.ramp, east: r.east });
+check('2 one ferry on the route: the boat moored on Desert Island and the one at Citadel\'s pier the same model (one geometry, one material, the emblems)', !!r.boats.desert?.body && r.boats.desert.body === r.boats.citadel?.body && r.boats.desert.mat === r.boats.citadel.mat && !!r.boats.desert.emblem && r.boats.desert.emblem === r.boats.citadel.emblem, r.boats);
 const rises = r.stair.tops.map((t, i, A) => (i ? +(A[i - 1] - t).toFixed(3) : null)).slice(1);
 check('3 the plaza\'s stair: ten treads from 2.3 down to 0.5, even 0.2 m rises, none under the bank', r.stair.tops.length === 10 && Math.abs(r.stair.tops[0] - 2.3) < 0.01 && Math.abs(r.stair.tops[9] - 0.5) < 0.01 && rises.every((d) => Math.abs(d - 0.2) < 0.01) && r.stair.buried < 0.01, { ...r.stair, rises });
 check('3 by the keys up the stair from the plaza onto the quay (2.3)', r.up.r === 'arrived' && Math.abs(r.uat.y - 2.3) < 0.1, { up: r.up });
@@ -123,5 +129,6 @@ check('4 the crane\'s quay: one crate\'s collider on each of the three spots, no
 check('5 ?ferryquay2112=old: no quay ring, the ground\'s bank under the brink as before (the boat where it was)', old.quay.parts.length === 0 && old.quay.n === 0 && Math.abs(old.boat.z + 61.2) < 0.01, { quay: old.quay, boat: old.boat });
 check('5 ?oddsteps2112=old: the old five treads at x −56.2', old.stair.tops.length === 5 && Math.abs(old.stair.x + 56.2) < 0.01, old.stair);
 check('5 ?crates2112=old: the cubes back on the spots (their four strips each with the crate)', old.crates.every((c) => c.length === 5), old.crates);
+check('5 ?doranboat2112=old: the desert\'s old ferry (ferrySmall), Citadel\'s own build', !old.boats.desert?.body && old.boats.desert?.names.includes('ferry141') && !old.boats.citadel?.body && old.boats.citadel?.draws > 3, old.boats);
 await S.browser.close();
 done();

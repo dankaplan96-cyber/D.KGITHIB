@@ -49,6 +49,8 @@ import { relief1512, physicsClear } from './ground1512.js';
 import { stall17, list17 } from './restore17.js';   // (CH17-RESTORE: the market stall on the old grounds, the new list on the council's table; ?ch1718=old none)
 import { fest18, festLib18 } from './fest18.js';   // (CH18-FEST: the market's two more stalls and its flags, the Library warmed; ?ch18=old none)
 import { benches18 } from './trial18.js';   // (CH18-TRIAL: the hall's second row of public benches, from the trial's morning; ?ch18=old none)
+import { DORANBOAT2112 } from './desertown2112.js';   // (DORANBOAT-2112: the ferry at the pier the one model; ?doranboat2112=old)
+import { mooredFerry2112 } from './ferry2112.js';
 
 // (stage 6, step 4: the island is ON by default; `?principal68=old` is the game without it, as it was. '1' and 'any'
 //  still mean what they did, so old links work.)
@@ -323,7 +325,8 @@ export function buildP68(scene, physics) {
     BB.add(cylGeo(), pm('#6a4a32', 0.85), bx + 1.8, 0.7, bz, 0, 0, 0, 0.07, 3.2, 0.07); BB.build(); }
   // --- ORDER-91: the ferry tied up along the pier (as Desert Island's: a simple hull; the journey film flies its twin)
   const ferry = new THREE.Group(); ferry.position.set(PIER.x + PIER.hw + 1.9, SEA_Y - 0.5, PIER.z0 + 9); ferry.rotation.y = Math.PI / 2; group.add(ferry);
-  { const FB = new Batch(ferry), teal = pm('#3f8a8a', 0.6), plank = pm('#a07a52', 0.85);
+  if (DORANBOAT2112) mooredFerry2112(ferry, 0.65);   // (DORANBOAT-2112: the one ferry model of every route, 0.65 m off the pier for its fenders. ?doranboat2112=old: the simple hull)
+  else { const FB = new Batch(ferry), teal = pm('#3f8a8a', 0.6), plank = pm('#a07a52', 0.85);
     FB.add(lathe([[0.01, 0], [1.4, 0.15], [1.7, 0.9], [1.75, 1.6], [1.6, 1.66], [0.01, 1.66]], 20, 1), pm('#e8eef2', 0.4), 0, 0, 0, 0, 0, 0, 3.6, 1, 1);
     FB.add(cyl(1.62, 1.62, 0.06, 20, 1), plank, 0, 1.69, 0, 0, 0, 0, 3.55, 1, 1);
     FB.add(cyl(1.78, 1.76, 0.16, 20, 1), teal, 0, 1.55, 0, 0, 0, 0, 3.6, 1, 1);
