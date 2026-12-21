@@ -53,6 +53,8 @@ const a = await ev(async () => {
   if (out.stores[0]) { w.place(out.stores[0].x, out.stores[0].z + 4, Math.PI); const n = __w167.said.length; const r = P.use(out.stores[0].x, out.stores[0].z, { near: 0.8, match: 2.0 }); P.settle(); out.storeRead = { r: r.r, said: __w167.said.slice(n).join(' | ') }; }
   // Hesk's gear: at the camp stop, on the ground, off the yacht's lines; none at the old berth
   // (DESERT-1812 D3: in her camp behind the ridge tent since, desert1812/extras.js CAMP_GEAR; GEAR167 under ?desert1812=old)
+  //  (on the camp's bank, 0.6 m a metre: each piece stands on its low edge, the sack's top 0.24 m over the ground at its
+  //   middle; seen resting, not sunk, 21.12. Top over the middle's ground: 0.2 m or more)
   const G7 = (await import('/src/game/desert1812/extras.js')).CAMP_GEAR || M.GEAR167; out.gear = [...G7.barrels, ...G7.crates, G7.sack].map(([x, z]) => ({ at: [x, z], col: w.col(3400 + x, z), route: +K.routeDist(x, z).toFixed(2) }));
   out.oldGear = [[-14.0, 4.5], [-13.4, 5.1], [-15.7, 4.3], [-15.0, 5.1], [-15.6, 5.9], [-12.6, 0.2]].map(([x, z]) => w.col(3400 + x, z).length);
   // the rock behind the School's mask (its collider north of the face) and the School's door from the valley
@@ -66,7 +68,7 @@ check('A2 its two vents upright against the side walls, each a solid post from t
 check('A3 the door\'s spot reached on foot from the stand before it (the drift is sand he wades)', a.toDoor.d < 1.0, a.toDoor);
 check('A4 the mesa\'s drifts, all inside the top\'s rim (7.5 m) and on the concrete or the lid', a.mesa.length === 6 && a.mesa.every((q) => q.reach < 7.45 && q.y > 9.4 && q.y < 10.6), a.mesa);
 check('A5 Tali\'s court: a store door on each block\'s back, reached from behind and read', a.stores.length === 2 && a.storeRead?.r === 'used' && /BALLS BACK HERE/.test(a.storeRead.said), { stores: a.stores, read: a.storeRead });
-check('A6 Hesk\'s gear at the yacht\'s camp stop: each piece a solid on the ground, 2.4 m or more off the yacht\'s lines; nothing at the old berth', a.gear.every((q) => q.col.length === 1 && q.route >= 2.4 && q.col[0].top - q.col[0].g > 0.3 && q.col[0].top - q.col[0].g < 1.0) && a.oldGear.every((n) => n === 0), { gear: a.gear, old: a.oldGear });
+check('A6 Hesk\'s gear at the yacht\'s camp stop: each piece a solid on the ground, 2.4 m or more off the yacht\'s lines; nothing at the old berth', a.gear.every((q) => q.col.length === 1 && q.route >= 2.4 && q.col[0].top - q.col[0].g > 0.2 && q.col[0].top - q.col[0].g < 1.0) && a.oldGear.every((n) => n === 0), { gear: a.gear, old: a.oldGear });
 check('A7 the boulders behind the School\'s mask stand (each a solid, the middle one\'s top over the mask\'s crown, 8.9 m); the School\'s door reached from the valley', a.maskRock.every((q) => q.n === 1) && a.maskRock[0].top > 8.9 && a.toSchool.d < 1.0, { rock: a.maskRock, door: a.toSchool });
 
 // ============================================================ B: Citadel

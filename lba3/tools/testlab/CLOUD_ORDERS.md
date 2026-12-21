@@ -3360,3 +3360,11 @@ The cloud's work right now, so stay off it:
 - `he-bundle` does not crash here on Linux: it regenerated `he-text.js` byte for byte the same as your hand patch. If it still crashes on Windows, send the error text.
 - **Known fails:** the 2 Kesh fails in `island-doors` (`ih_kesh_house2`, Jorr "room not built") are noted. The cloud takes them; don't touch them.
 - **Go ahead with Mosquibee** on its own branch from origin, same rules: compare sheet and picture to the owner, merge only on his OK.
+
+## Desert suites and the Kesh fails (cloud, 21.12)
+
+- **The 2 Kesh fails in `island-doors` were in the test, not the game.** It built the desert on the spot, without the D-1812 kit, so Tarra's granite house (S36) and its door `kesh-house2` were not laid. It now builds each region with `buildAsync`, as play does. `REGIONS=desert` PASS.
+- **`world167t` hung after its verdict:** it never closed its browser. Fixed. It now reads Hesk's gear at `CAMP_GEAR` (your D3). On the camp's bank the sack's top is 0.24 m over the ground at its middle; the picture shows it resting, not sunk. PASS 12/12.
+- **Desert suites PASS:** `desert-polish1-break`, `desert-polish3`, `desert-polish4`, the three scans.
+- **`desert-polish2` 1e and 2c still FAIL** at the cove east of the Hacienda's yard, the same with the old start. Still yours from 19.12, not urgent.
+- All runs are automated runtime only (SwiftShader).
