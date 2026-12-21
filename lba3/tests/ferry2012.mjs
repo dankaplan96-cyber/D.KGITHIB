@@ -42,7 +42,7 @@ const fromSave = async (name, q0 = '') => {
       ferryShown: () => !!D().ferry?.group?.visible,
       // FERRYTICKET-2112: a crossing by ticket, by the keys. E on the board; Ines at Citadel's office (her counter's menu);
       // Marlo at the gangway (his menu on the far side; he takes a ticket held). Returns where he ends up.
-      board: () => { TT.said.length = 0; P.tap('KeyE', 0.1); const menu = !!document.querySelector('#shop .item'); P.settle(5); return { menu, said: [...TT.said] }; },
+      board: () => { TT.said.length = 0; P.tap('KeyE', 0.1); const menu = G.state === 'shop'; P.settle(5); return { menu, said: [...TT.said] }; },
       items: () => [...document.querySelectorAll('#shop .item')].map((b) => b.querySelector('span')?.textContent || b.textContent),
       talk: (id) => { TT.said.length = 0; if (id === 'ines' && !P.npc('ines')?.present) P.enter('ticket'); const r = P.talk(id); return { r: r.r, state: G.state, items: TT.items(), said: [...TT.said] }; },
       sail: (stopId, label) => { const p = G.travel.points[stopId], log = [];
