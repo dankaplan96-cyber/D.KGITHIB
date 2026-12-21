@@ -3435,3 +3435,47 @@ The owner turned this computer on and asked the cloud to give you work. Read thi
   - trigger a release workflow;
   - push to `ccr-c1c2c4b9-dep6ed`.
 - Label evidence "automated runtime only".
+
+## ISLES-1912 Celebration (local, 21.12)
+
+The local agent on the RTX 4060 desktop, branch `local/isles-1912-celebration` (from `19b4c7333`). Switch:
+`?isles1912celebration=old` (or `?isles1912=old`). Registry row 398. Details: `docs/lba-maturity/ISLES-1912.md`,
+"Celebration". Automated runtime only.
+
+**The original's doors** (lba2remake.net, scene 95's TELEPORT zones, read in the scratchpad only; nothing of LBA2 in
+the repo):
+
+| door | old (x, z) | new (x, z) | the original's spot | off in plan |
+|---|---|---|---|---|
+| `celebration--9-4`, the lantern makers' store | (-11.37, 4.07) | not moved | 93, the Temple: (-12.73, 4.07) | 1.36 m |
+| `celtemple`, the Dark Monk's temple's portal | (2.2, -7.95), the plaza's north edge | (0.05, 6.56), the figure's dais, facing out | 185, the Statue: (-1.23, 5.48), 20.57 m up the figure's hand | 1.67 m (13.86 before); 10.7 m lower |
+
+- **Door 185:** following the coordinator's order, the working portal moved, with no second, shut temple door. It is
+  the same id, room, route and save, and it leads into the figure's base. The hall's way out (`celtemple-out`) follows
+  it. The sealed door (`temple613.js`) is inside the hall, so it is unchanged. The hop giver, items, sights, the pad and
+  the board did not move; two street lamps went elsewhere on the plaza. **The cloud can still say otherwise** about the
+  portal's new place.
+- Door 93 was already ours (1.36 m off), so it was kept. No `DOORS1912` or `EXTRA1912` entry and no new text, so
+  he-bundle was not needed.
+- No ground changed: the paving is the same both ways (1235 cells: 568 level, 373 straight ramps, 294 neither, the
+  CELEB-166 cobbles over the plaza's slope as before). The pit stays filled. The lava and the festival are unchanged.
+  Draw calls: 139 both ways.
+
+**Tests** (`SERVE=1 node --import <pw-hook> tests/<x>.mjs`):
+- `isles1912celebration` (new): 14/14.
+- `celeb166`: 12/12. It now reads the portal's steps along the portal's facing.
+- `temple613`: PASS.
+- `isles1912i0` against `19b4c7333`: 37/37. `I0CHANGED` now includes `celebration`.
+- `island-doors REGIONS=isle_celebration`: 4/4.
+- `zislands`: 13/13.
+- `module-parse`: PASS.
+- `rooms161i`: 28/30. `travel`: 24/27. `island-people`: 57/65. The failures are all on Otringal, Knartas, the Platform
+  and the chapter-4 ferry. Every Celebration and `celtemple` check passes, and I0 finds those islands unchanged to the
+  mm. These suites were not run on the parent.
+- `dialogue-check`: he-bundle stops with "Error: he/answer.js: only Object.assign(STR.he, … ) blocks can be packed"
+  (`tools/he-bundle.mjs:16:51`), as on `a49abce86`.
+
+**Pictures:**
+- `lba3/tools/testlab/out/celebration/celebration-wide.jpg`: our game, from the south-west, with no HUD and no hero.
+- The compare sheet is outside the repo: `C:\Users\danka\dev\setup\lba2study\celebration\celebration-compare-1912.jpg`
+  (ours before | ours after | the original, red rings on the original's doors, blue dots on ours).
