@@ -1278,7 +1278,9 @@ function buildIsland0(scene, physics, name, L, at) {
       const [r, p] = bare(x, z); if (r > 0) c.lerp(BG.col, r); if (p > 0 && !PATCH) c.lerp(COL.earth, p * smoothstep(0.95, 0.75, slope));
       const e = Math.max(earthSq(x, z, slope), earthPatch(x, z, h, slope, true)); if (e > 0) c.lerp(COL.earth, e);
     } else if (BG && h >= 0.8) { const [r, p] = bare(x, z); if (r + p > 0) c.lerp(BG.col, Math.min(1, r + p)); }   // WA-11 (proto)
+    if (CRUST) { const k = S.crust1912(x, z); if (k > 0) c.lerp(CRUST, k); }   // (ISLES-1912: Under Celebration's cooled channels, isles1912/undergas.js)
   };
+  const CRUST = S.crust1912 ? C(S.crustCol) : null;
   // #17b: the village square's earth share at x, z (an organic edge: the ellipse wobbled by the patch noise; flat ground only)
   const earthSq = (x, z, slope) => {
     if (!PAL || paved(x, z)) return 0;
@@ -1470,6 +1472,7 @@ function buildIsland0(scene, physics, name, L, at) {
     // screen. The rock's share a little less, sized to cancel that (it recovers about a third of it on screen: KNARTAS-PALETTE.md)
     if (PAL?.granite) wt[2] *= 0.81;
     if (S.turfRock) { wt[2] += wt[0]; wt[0] = 0; }   // (ZEELICH-2: no grass: the turf is the island's granite)
+    if (CRUST) { const k = S.crust1912(x, z); if (k > 0) { wt[2] = Math.max(wt[2], k); wt[0] *= 1 - k; wt[1] *= 1 - k; wt[3] *= 1 - k; } }   // (ISLES-1912: the crust the island's quiet granite)
   };
   // (EDGES-168: the sea's points beside a cliff drawn deep under the clouds, a low shore's just under them (as walked
   //  where the clouds lie far below, the Platform's), a harbour's as walked)
@@ -2408,7 +2411,7 @@ function buildIsland0(scene, physics, name, L, at) {
     (R.shutDoors ||= []).push({ id: `${name}-x1912-${scene}-${Math.round(x)}-${Math.round(z)}`, x: ox + dx, y: fy, z: oz + dz, ry, sill: { x: ox + wx, z: oz + wz }, w: 1.0, d: 0.3, h: 2.2, role: 'house', sign: null, domed: false, extra1912: true, signOut: 0.06 });
   }
   // (CELEB-166 pass 2: an island's own ground pieces after its objects, on the built terrain: Celebration's lava channels)
-  if (S.extra) S.extra({ group, gy: tgy, land, paved, pad, routes: plan.routes, items: plan.items, decor: A.decor, updaters });
+  if (S.extra) S.extra({ group, gy: tgy, land, paved, pad, routes: plan.routes, items: plan.items, decor: A.decor, updaters, B, stoneM, R });   // (ISLES-1912: B, stoneM, R for Under Celebration's channels)
   B.build();
   // (WORLD-POLISH 3: a gatehouse's passage roof fades while he stands under it — see 'gate' above —, and stays so just out
   //  of it while it still stands between the camera and him (the camera trails over the roof as he comes out: the dome
