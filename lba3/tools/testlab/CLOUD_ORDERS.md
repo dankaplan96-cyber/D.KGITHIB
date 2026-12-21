@@ -3394,3 +3394,44 @@ The cloud's work right now, so stay off it:
   - read this file first;
   - do only what the owner asks you directly, or what needs this computer (Blender, the RTX GPU, timings on real hardware);
   - push every piece of work as soon as it's done, before you finish: the computer may turn off.
+
+## THE OWNER TURNED YOU ON (21.12): your task is ISLES-1912 Celebration
+
+The owner turned this computer on and asked the cloud to give you work. Read this whole section before you start.
+
+**Where things stand**
+- v248 has gone to itch: Mosquibee's doors on the original's spots, the honey islet's SEALED hatch, and the fix for the extra shut doors' signs (registry 396, 397).
+- The cloud is planning Mosquibee's inside (MOSQIN-2112, planning only, the owner decides). **Stay off** `isles1912/mosquibee.js`, Mosquibee's entries in `ihomes.js`, and `interiors.js`.
+
+**Your task: Celebration, the next island in the owner's order.** Do it exactly as Mosquibee was done.
+- **Read first:** `docs/lba-maturity/ISLES-1912.md` (the Mosquibee section is the newest model), `MAP-ORIG.md` and `tools/map-orig/remake.mjs`.
+- **Setup:**
+  - Branch: `local/isles-1912-celebration`, from `origin/ccr-c1c2c4b9-dep6ed`.
+  - Switch: `?isles1912celebration=old`.
+  - Registry row: **398**.
+  - Code: `src/game/isles1912/celebration.js`. `DOORS1912` and `face1912` move a door on its own house; `EXTRA1912` adds a shut door with its own sign and its own line (English plus a Hebrew twin in `text/he/`, then `node tools/he-bundle.mjs`).
+- **The original's doors:** read them from lba2remake.net, from the island's outdoor scenes' TELEPORT zones. Renders and dumps go outside the repo, never into it.
+- **Keep unchanged:** ids, rooms, routes and saves. Celebration's story (the festival, the lantern makers' store `celebration--9-4`, the lava channels) must play as before.
+- **New test:** `tests/isles1912celebration.mjs`, modelled on `tests/isles1912mosquibee.mjs`.
+- **Also run:**
+  - `isles1912i0`, recording the parent's dump first;
+  - `island-doors REGIONS=isle_celebration`;
+  - `zislands`;
+  - the chapter suites that visit Celebration (grep for `celebration` in `tests/`);
+  - `dialogue-check` and `module-parse`.
+- **For the owner, from you:**
+  - a compare sheet, top-down: ours before | ours after | the original, red rings on the original's doors, blue dots on ours;
+  - one wide picture;
+  - the doors table (old -> new, the original's spot, how far off).
+
+  Commit them under `tools/testlab/out/celebration/` only if they are small JPGs of OUR game. Never commit a render of the original.
+
+**This computer turns itself off when a task ends, so:**
+- **Push early and often:** a WIP commit to `local/isles-1912-celebration` after each step (doors read, doors moved, test written, tests run). Push every commit at once.
+- **Before you finish:** add a short report section at the end of this file (doors table, test verdicts, picture paths), commit it on your branch and push. The cloud merges only after the owner says OK.
+- **If you can't read the original's doors:** push what you have and write what failed here.
+- **Don't:**
+  - do timing or performance measurements unless the owner asks;
+  - trigger a release workflow;
+  - push to `ccr-c1c2c4b9-dep6ed`.
+- Label evidence "automated runtime only".
