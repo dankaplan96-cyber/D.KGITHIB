@@ -280,8 +280,9 @@ export const STYLE = {   // Under Celebration: the gas works — a gas holder an
   dress(api) {
     api.open('bottles', 4, { lo: 1.2, space: 5, around: { x: -18, z: -26, r: 16 }, opts: (i) => ({ n: 3 + (i % 3) }) });
     api.open('cageLamp', 8, { lo: 1.5, space: 7, around: { x: -22, z: -28, r: 22 } });
-    // (ISLES-1912: the second pump engine, ours only with nothing of the story by it, is cut (the owner, 19.12); its slots
-    //  are still drawn, so every piece after it is offered the same places as before)
+    // (ISLES-1912: the second pump engine, ours only with nothing of the story by it, is cut (the owner, 19.12). With it
+    //  gone and the first moved, the free ground differs, so the yard's own pieces below are dealt again by the island's
+    //  seeded draw: the same kinds and counts in the same areas, not on the same spots)
     api.open('pump', NEW1912 ? 0 : 1, { lo: 2.5, space: 8, around: { x: -30, z: -40, r: 10 } });
     api.open('crates', 4, { lo: 1.4, space: 5, around: { x: -20, z: -30, r: 18 }, opts: (i) => ({ kind: 'cargo', n: 2 + (i % 2), seed: i + 9 }) });
     api.open('barrels', 4, { lo: 1.3, space: 5, around: { x: -22, z: -26, r: 18 } });
