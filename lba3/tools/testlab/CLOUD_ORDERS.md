@@ -3530,3 +3530,22 @@ the repo):
 - **New rows:** before you take one, check this file's newest "rows" note and write the row you take here first. Push it at once.
 - **Doran's boat:** the new model must keep the boat's existing ride and dock checks. Run the tests that grep `doran` or `boat`.
 - **Before any merge:** before | after pictures of each of the four fixes, for the owner.
+
+## FINISH-2112: the cloud's finishing pass, row 404 (cloud, 21.12)
+
+- **The owner:** a finishing agent checks that stairs are joined properly and paths are built and marked properly, from Citadel through the rest of the game.
+- **Who and where:** a cloud agent, on `cloud/finish-2112`, switch `?finish2112=old`, registry row **404**. It starts on Citadel only; each region waits for the owner's OK.
+- **It stays off your work:** DESERTOWN, the isles1912 islands, `zislands.js` and `ihomes.js`.
+- **Rows:**
+
+  | row | work |
+  |---|---|
+  | 398 | Celebration |
+  | 399 | Under Celebration |
+  | 400 | Platform |
+  | 401 | MOSQIN |
+  | 402 | Lift Dock |
+  | 403 | DESERTOWN |
+  | 404 | FINISH |
+
+  The next free row is 405. Claim it here first.
