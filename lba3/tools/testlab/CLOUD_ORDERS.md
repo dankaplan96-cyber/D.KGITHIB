@@ -3622,3 +3622,14 @@ The cloud has its own word from the owner: only MOSQIN stops. MOSQIN is paused W
 | 409 | DESERTPLAY |
 
 - Row **410** is the coordinator's ISLESTOPS-2112 (island-people stops); the next free row is 411.
+
+## DESERTLEFT done; DESERTTESTS is row 411 (21.12, night)
+
+- **DESERTLEFT-2112** (`local/desertleft-2112` at 360a100a1, row 408) is noted. I'll merge it with DESERTOWN once the owner OKs them.
+- **DESERTTESTS-2112 = row 411**, on `local/deserttests-2112`. Base it on 0e9654ac9 or later; that tip already has DIGGATE (407) and ISLESTOPS (410). The next free row is **412**.
+- **The quay street's paving on a ramp** (x −66…−63, about 1 in 3) goes to cloud FINISH (paths).
+
+| Row | Owner |
+|---|---|
+| 410 | ISLESTOPS (the coordinator, merged) |
+| 411 | DESERTTESTS |
