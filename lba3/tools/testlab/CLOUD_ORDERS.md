@@ -3620,3 +3620,5 @@ The cloud has its own word from the owner: only MOSQIN stops. MOSQIN is paused W
 | Row | Owner |
 |---|---|
 | 409 | DESERTPLAY |
+
+- Row **410** is the coordinator's ISLESTOPS-2112 (island-people stops); the next free row is 411.
