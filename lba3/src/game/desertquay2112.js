@@ -26,7 +26,7 @@
 //   fqTopAt(x, z)                                       the ring's top at (x, z), or null (desertold.js: the parapet on it)
 import * as THREE from 'three';
 import { FERRYQUAY2112 } from './desertown2112.js';
-import { D5, ARM } from './desert1812/harbour.js';
+import { D5, ARM, ARM_RY, FERRY_D5 } from './desert1812/harbour.js';
 import { TILE } from './kit.js';
 
 const HFON = (() => { try { const q = new URLSearchParams(globalThis.location?.search || ''); return q.get('harbourflat') !== 'old' && q.get('desert1812') !== 'old'; } catch { return true; } })();
@@ -36,6 +36,7 @@ const armFace = (z) => ARM.x(z) + ARM.w / 2;
 export const FQ_LINES = {
   zN: -66.5, xE: -51.6, zS: -51.4, xC: -66.6,          // (the water's faces)
   zO: -69.3, xO: -47.7, zSO: -47.6, xW: -82.4,          // (the ring's outer edges; the head's west end, the arm's west face)
+  xT: -64.5, zE: -17.5,                                 // (the channel's east quay: to the town's west edge (Kesh's paving), south to the beach)
   armEnd: ARM.z0, xYard: -67.6,                         // (the arm's north end; the yard's east edge: the north wall from here east)
   ramp: { x0: -73.0, z0: -71.3, z1: -69.3, lo: 1.3, hi: TOP },   // (the yard's rise, one straight ramp up to the ring, east of the
                                                         //  white blocks (desertold.js, bodies 46); west of it the ring's wall)
@@ -47,14 +48,19 @@ export const FQ2112 = FQB ? [
   { id: 'north', x0: AF, x1: L.xO, z0: L.armEnd, z1: L.zN, top: TOP },
   { id: 'east', x0: L.xE, x1: L.xO, z0: L.zN, z1: L.zS, top: TOP },
   { id: 'south', x0: L.xC, x1: L.xO, z0: L.zS, z1: L.zSO, top: TOP },
+  { id: 'channel', x0: L.xC, x1: L.xT, z0: L.zSO, z1: L.zE, top: TOP },   // (the original's wall down the channel's east side)
 ] : [];
 const inR = (r, x, z) => x > r.x0 && x < r.x1 && z > r.z0 && z < r.z1;
 export const fqTopAt = (x, z) => (FQ2112.some((r) => inR(r, x, z)) ? TOP : null);
 const rampY = (z) => L.ramp.lo + (L.ramp.hi - L.ramp.lo) * Math.max(0, Math.min(1, (z - L.ramp.z0) / (L.ramp.z1 - L.ramp.z0)));
-const inWater = (x, z) => x > armFace(z) && ((x < L.xE && z > L.zN && z < L.zS) || (x < L.xC && z >= L.zS && z < L.zSO + 0.6));
+const inWater = (x, z) => x > armFace(z) && ((x < L.xE && z > L.zN && z < L.zS) || (x < L.xC && z >= L.zS && z < L.zSO + 0.6) || (x > L.xC - 3.6 && x < L.xC && z >= L.zSO && z < L.zE));   // (the channel by its east quay: the old sand bank's 3.5 m under the water)
 const belowWall = (x, z) => z < L.zO && z > L.zO - 1.2 && ((x > L.xW && x < L.ramp.x0) || (x > L.xYard && x < L.xO));   // (the plaza or the yard at the north wall's foot)
 export function fqGround(x, z, h) {
-  if (!FQB || x < L.xW - 1 || x > L.xO + 1 || z < L.ramp.z0 - 1 || z > L.zSO + 1) return h;
+  if (!FQB) return h;
+  // (the arm's east face over the berth's water: the ground's last node under the arm within a cell of the face is held
+  //  under the water too; its triangle rose out of the water in front of the face, a sliver drawn twice (DESERTWALK))
+  if (z > -65.6 && z < ARM.z1) { const u = (x - ARM.x(z)) * Math.cos(ARM_RY); if (u > ARM.w / 2 - 1.05 && u <= ARM.w / 2 + 0.05) return Math.min(h, FOOT + 0.1); }
+  if (x < L.xW - 1 || x > L.xO + 1 || z < L.ramp.z0 - 1 || z > L.zE + 1) return h;
   if (inWater(x, z)) return Math.min(h, FOOT + 0.1);
   if (fqTopAt(x, z) != null) {
     // (the ground is a 1 m grid: a node under the ring within a cell of a face would lift the ground's last triangle
@@ -94,10 +100,11 @@ const faceX = (x, z0, z1, y0, yA, dir, yB = yA, tile = TILE.stone) => dir > 0
   : { v: [[x, y0, z0], [x, y0, z1], [x, yB, z1], [x, yA, z0]], n: [-1, 0, 0], tile };
 
 let floorMat = null;
+export const BOARD_PLINTH = { top: 1.92 };   // (over the sand's 1.90 at its east edge)
 export function ferryQuay2112({ B, col, solids, stone, coping }) {
   if (!FQB) return;
   if (!floorMat) { floorMat = coping.clone(); floorMat.polygonOffset = true; floorMat.polygonOffsetFactor = -1; floorMat.polygonOffsetUnits = -2; }
-  const { zN, xE, zS, xC, zO, xO, zSO, xW, armEnd, xYard, ramp } = L;
+  const { zN, xE, zS, xC, zO, xO, zSO, xW, armEnd, xYard, ramp, xT, zE } = L;
   const floor = [], cop = [], wall = [];
   // the copings (0.62 m, 1 cm over the floor; each corner in one of them): along the water, and over the north wall
   cop.push(top(AF, xE, zN - CW, zN, COP), top(xE, xE + CW, zN - CW, zS + CW, COP), top(xC + CW, xE, zS, zS + CW, COP), top(xC, xC + CW, zS, zSO, COP), top(xYard, xO, zO, zO + CW, COP), top(xW, ramp.x0, zO, zO + CW, COP));
@@ -107,8 +114,19 @@ export function ferryQuay2112({ B, col, solids, stone, coping }) {
   floor.push(top(ramp.x0, xYard, ramp.z0, ramp.z1, ramp.lo, ramp.hi));
   // the faces: into the water (under the sea as the arm's), the north wall down to the plaza, the outer sides, the ramp's
   wall.push(faceZ(zN, AF, xE, FOOT, COP, 1), faceX(xE, zN, zS, FOOT, COP, -1), faceZ(zS, xC, xE, FOOT, COP, -1), faceX(xC, zS, zSO, FOOT, COP, -1));
-  wall.push(faceZ(zO, xYard, xO, 0.0, COP, -1), faceX(xO, zO, zSO, 0.0, TOP, 1), faceZ(zSO, xC, xO, FOOT, TOP, 1), faceX(xW, zO, armEnd, 1.0, TOP, -1), faceZ(zO, xW, ramp.x0, 1.0, COP, -1));
+  wall.push(faceZ(zO, xYard, xO, 0.0, COP, -1), faceX(xO, zO, zSO, 0.0, TOP, 1), faceZ(zSO, xT, xO, FOOT, TOP, 1), faceX(xW, zO, armEnd, 1.0, TOP, -1), faceZ(zO, xW, ramp.x0, 1.0, COP, -1));
   wall.push(faceX(ramp.x0, ramp.z0, ramp.z1, 1.0, ramp.lo, -1, ramp.hi), faceX(xYard, ramp.z0, ramp.z1, 0.0, ramp.lo, 1, ramp.hi));
+  // the channel's east quay, on from the ring's south side to the beach: its coping along the water, its face into it,
+  //  its side down to the town's paving (0.45 m, a step), its end down to the beach
+  cop.push(top(xC, xC + CW, zSO, zE, COP)); floor.push(top(xC + CW, xT, zSO, zE, TOP));
+  wall.push(faceX(xC, zSO, zE, FOOT, COP, -1), faceX(xT, zSO, zE, 1.0, TOP, 1), faceZ(zE, xC, xC + CW, FOOT, COP, 1), faceZ(zE, xC + CW, xT, FOOT, TOP, 1));
+  // the FERRY board's footing (DESERTWALK): it stands on the yard's sand where two ramps meet (its north leg was 0.15 m
+  //  over the sand); a stone plinth under it, its top level over the highest sand beneath; travel.js sets the board on
+  //  the ground's top there, so on the plinth
+  const [bx, bz] = FERRY_D5.board, pw = 0.25, pl = 1.2, py = BOARD_PLINTH.top, pb = 1.1;
+  cop.push(top(bx - pw, bx + pw, bz - pl, bz + pl, py));
+  wall.push(faceX(bx - pw, bz - pl, bz + pl, pb, py, -1), faceX(bx + pw, bz - pl, bz + pl, pb, py, 1), faceZ(bz - pl, bx - pw, bx + pw, pb, py, -1), faceZ(bz + pl, bx - pw, bx + pw, pb, py, 1));
+  { const q = { type: 'box', x: bx, z: bz, hw: pw, hd: pl, rot: 0, top: py, seeThrough: true }; col(q); solids.push({ ...q, piece: 'ferryboard', tread: true }); }
   B.add(geo(floor), floorMat); B.add(geo(cop.map((q) => ({ ...q, tile: 1.2 }))), coping); B.add(geo(wall), stone);
   for (const Q of FQ2112) {
     const q = { type: 'box', x: (Q.x0 + Q.x1) / 2, z: (Q.z0 + Q.z1) / 2, hw: (Q.x1 - Q.x0) / 2, hd: (Q.z1 - Q.z0) / 2, rot: 0, top: Q.top, seeThrough: true };

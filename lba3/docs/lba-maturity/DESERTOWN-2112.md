@@ -58,8 +58,24 @@ study only, not committed):
   its bow 0.28 m off the north face), the arm, the breakwater and its rock sides. The parapet stands on the ring's
   coping. The pallet stands on the ring's top, 0.55 m in from the new north face (1.6 m from the original's spot);
   its old place hung over the water.
-- Not done: the original's channel continues south with a quay wall on its east side (x −65.6) to the beach; ours is
-  still a sand bank there.
+- DESERTWALK audit (two points, same switch):
+  - At (−79.4, −63.8), along the arm's east face over the berth, the ground's last 1 m triangle under the arm rose out
+    of the water in front of the face. It was a pale sliver at the waterline, drawn twice and flickering. Cause: the
+    node under the arm's edge stood at the arm's foot level. Fix: `fqGround` holds that node under the water along
+    the whole berth (z −65.6 to the tip), inside the arm's stone, out of sight.
+  - The FERRY board at (−83.7, −68.9) stood on the yard's sand where two ramps met, so its north leg was 0.15 m
+    above the ground. It does not fit on the ring's head: the head is 1.8 m deep, the board 2.2 m wide. Levelling the
+    sand under it raised the yard's edge (harbourflat2012 FAIL), so that was dropped. Fix: a stone plinth under the
+    board (2.4 × 0.5 m, its top 1.92, over the sand's highest point beneath it), with its collider. travel.js sets the
+    board on the ground's top, so the board now stands on the plinth with both legs level. The board's spot and the
+    W Board trigger are unchanged.
+- The channel's east quay (the original's wall down the channel's east side, added after the audit): one level
+  strip at 2.30, x −66.6 to the town's west edge (−64.5), from the ring's south side to the beach (z −17.5).
+  - It has the arm's coping and a plain stone face along the water, with the water up to the face: the old sand
+    bank, 3.5 m wide, now lies under the water.
+  - Its side drops 0.45 m to Kesh's paving at 1.85. That is a step (under the 0.55 m step-up), with its stone face.
+  - Its end has a face down to the beach.
+  - One collider covers it.
 
 ## 3 The odd steps (ODDSTEPS-2112)
 

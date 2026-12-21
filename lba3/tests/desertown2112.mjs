@@ -62,7 +62,7 @@ async function session(q) {
       for (let x = -78.5; x < FL.xE - 0.25; x += 1) wpt.push([x, FL.zN + 0.25]);
       for (let z = FL.zN + 0.5; z < FL.zS - 0.25; z += 1) wpt.push([FL.xE - 0.25, z]);
       for (let x = FL.xC + 0.25; x < FL.xE - 0.25; x += 1) wpt.push([x, FL.zS - 0.25]);
-      for (let z = FL.zS + 0.25; z < FL.zSO; z += 1) wpt.push([FL.xC - 0.25, z]);
+      for (let z = FL.zS + 0.25; z < FL.zE - 0.5; z += 1) wpt.push([FL.xC - 0.25, z]);   // (on down the channel's east quay)
       for (const [x, z] of wpt) { if (H(x, z) < -1.0) wet++; else dry.push([x, z, +H(x, z).toFixed(2)]); }
       out.wet = { n: wpt.length, wet, dry: dry.slice(0, 6) };
       // the faces: rays from the water at three heights, every metre, toward each face
@@ -73,13 +73,21 @@ async function session(q) {
         shoot(x, FL.zN + 0.3, 0, -1); F.N.push(...faces); }
       for (let z = FL.zN + 0.6; z < FL.zS - 0.5; z += 1) { faces.length = 0; shoot(FL.xE - 0.3, z, 1, 0); F.E.push(...faces); }
       for (let x = FL.xC + 0.6; x < FL.xE - 0.5; x += 1) { faces.length = 0; shoot(x, FL.zS - 0.3, 0, 1); F.S.push(...faces); }
-      for (let z = FL.zS + 0.4; z < FL.zSO - 0.3; z += 1) { faces.length = 0; shoot(FL.xC - 0.3, z, 1, 0); F.C.push(...faces); }
+      for (let z = FL.zS + 0.4; z < FL.zE - 0.5; z += 1) { faces.length = 0; shoot(FL.xC - 0.3, z, 1, 0); F.C.push(...faces); }
       const want = { N: FL.zN, E: FL.xE, S: FL.zS, C: FL.xC };
       out.face = Object.fromEntries(Object.entries(F).map(([k, v]) => [k, { n: v.length, miss: v.filter((q) => q == null).length, off: +Math.max(0, ...v.filter((q) => q != null).map((q) => Math.abs(q - want[k]))).toFixed(3) }]));
     }
     const KIT = (await import('./src/game/desert1812plan.js')).DESERT1812K_KIT, E = KIT.data().pieces.harbourBoat;
     let bow = Infinity; for (const kind of Object.keys(E.slots)) { const g = KIT.geometry('harbourBoat', kind), P2 = g.attributes.position; for (let i = 0; i < P2.count; i++) bow = Math.min(bow, P2.getZ(i)); }
     out.boat = { z: boat.z, bow: +(boat.z + bow).toFixed(2) };
+    // (DESERTWALK: the ground 0.15 m east of the arm's face, along the berth, under the water: no sliver out of it; the
+    //  FERRY board's two legs on one level)
+    { const HB = await import('./src/game/desert1812/harbour.js'), A = HB.ARM, c = Math.cos(HB.ARM_RY); const dry = []; let n = 0;
+      for (let z = -65; z < A.z1 - 1; z += 1) { n++; const x = A.x(z) + (A.w / 2 + 0.15) / c; if (H(x, z) > -0.5) dry.push([+x.toFixed(2), z, +H(x, z).toFixed(2)]); }
+      out.armFace = { n, dry: dry.slice(0, 6), nd: dry.length };
+      const b = HB.FERRY_D5.board, gl = (z) => G.physics.groundAt(o.x + b[0], o.z + z, 60), legs = [b[1] - 1.0, b[1] + 1.0].map((z) => +gl(z).toFixed(3));
+      let bg = null; D.group.traverse((q) => { if (!bg && q.isGroup && Math.abs(q.position.x - b[0]) < 0.05 && Math.abs(q.position.z - b[1]) < 0.05) bg = q; });
+      out.board = { legs, y: bg && +bg.position.y.toFixed(3), ground: legs.map((_, k) => +H(b[0], b[1] + (k ? 1.0 : -1.0)).toFixed(3)) }; }
     { const pl = D.d5.pieces.find((p) => p.name === 'harbourPallet'); out.pallet = pl && { z: pl.z, y: pl.y, moved: pl.moved }; }
     // by the keys: from the FERRY board onto the head, round the ring to its south side; up the yard's ramp; up from the
     // sand east of the ring
@@ -89,6 +97,10 @@ async function session(q) {
     out.ramp = TT.walk([[-71.4, -70.6], [-71.4, -68.2]]); out.rat = TT.here();
     TT.put(-45.2, -60, -Math.PI / 2);
     out.east = TT.walk([[-49.4, -60]]); out.eat = TT.here();
+    // (the channel's east quay: from the ring's south side down it, on its top; off its side down onto the town's paving)
+    TT.put(-60, -49.6, Math.PI);
+    out.chan = TT.walk([[-65.4, -48.5], [-65.4, -20]]); out.cat = TT.here();
+    out.down = TT.walk([[-62.5, -25]]); out.dat = TT.here();
     // 3 the plaza's stair (its treads: the colliders 1.2 m either side of x −57.2 / −56.2, under 0.3 m deep)
     const st = G.physics.colliders.filter((c) => c.enabled !== false && c.type === 'box' && Math.abs(c.hw - 1.2) < 0.01 && c.hd < 0.3 && Math.abs(c.x - o.x + 56.7) < 0.6 && c.z - o.z > -73 && c.z - o.z < -66).sort((a, b) => b.z - a.z);
     out.stair = { x: st.length ? +(st[0].x - o.x).toFixed(2) : null, tops: st.map((c) => +c.top.toFixed(2)), buried: +Math.max(0, ...st.map((c) => { let g = -Infinity; for (const u of [-1.15, 0, 1.15]) for (const v of [-0.12, 0.12]) g = Math.max(g, H(c.x - o.x + u, c.z - o.z + v)); return g - c.top; })).toFixed(3) };
@@ -115,12 +127,13 @@ await S.browser.close();
 S = await session('');
 const r = S.r;
 
-check('1 the quay ring: four floors in the arm\'s own paving, one layer, level at 2.30 m (a ray down every 0.5 m: one drawn surface there, the arm\'s texture), the ground under them never over it', r.quay.parts.length === 4 && r.quay.n > 300 && r.quay.layers === 0 && r.quay.onMat === r.quay.n && r.quay.worst < 0.015 && r.quay.over < 0.005 && r.quay.armTex, r.quay);
+check('1 the quay ring: four floors and the channel\'s east quay in the arm\'s own paving, one layer, level at 2.30 m (a ray down every 0.5 m: one drawn surface there, the arm\'s texture), the ground under them never over it', r.quay.parts.length === 5 && r.quay.n > 300 && r.quay.layers === 0 && r.quay.onMat === r.quay.n && r.quay.worst < 0.015 && r.quay.over < 0.005 && r.quay.armTex, r.quay);
 check('1 the basin\'s water to its faces: the ground 0.25 m inside each face under the water (no bank, no slope)', r.wet.n > 40 && r.wet.wet === r.wet.n, r.wet);
-check('1 its four faces straight into the water (rays at three heights, every metre, within 2 cm of each line)', Object.values(r.face).every((f) => f.n > 10 && f.miss === 0 && f.off < 0.02), r.face);
+check('1 its four faces (the channel\'s on down its east quay) straight into the water (rays at three heights, every metre, within 2 cm of each line)', Object.values(r.face).every((f) => f.n > 10 && f.miss === 0 && f.off < 0.02), r.face);
 check('1 the boat in the basin where it was (z −61.2), clear of the north face (0.2 m or more); the pallet on the ring\'s top (2.30), moved under 0.6 m (1.6 m from the original\'s spot)', Math.abs(r.boat.z + 61.2) < 0.01 && r.boat.bow > -66.5 + 0.2 && Math.abs(r.pallet.y - 2.3) < 0.02 && r.pallet.moved < 0.6, { boat: r.boat, pallet: r.pallet });
-check('1 by the keys from the FERRY board onto the head and round the ring to its south side, on its top; up the yard\'s ramp; up from the sand east of it', r.walk.r === 'arrived' && Math.abs(r.wat.y - 2.3) < 0.05 && r.wclear < 0.03 && r.ramp.r === 'arrived' && Math.abs(r.rat.y - 2.3) < 0.05 && r.east.r === 'arrived' && Math.abs(r.eat.y - 2.3) < 0.05, { walk: r.walk, ramp: r.ramp, east: r.east });
+check('1 by the keys from the FERRY board onto the head and round the ring to its south side, on its top; up the yard\'s ramp; up from the sand east of it; down the channel\'s east quay on its top and off it onto the town (1.85)', r.chan.r === 'arrived' && Math.abs(r.cat.y - 2.3) < 0.05 && r.down.r === 'arrived' && Math.abs(r.dat.y - 1.85) < 0.06 && r.walk.r === 'arrived' && Math.abs(r.wat.y - 2.3) < 0.05 && r.wclear < 0.03 && r.ramp.r === 'arrived' && Math.abs(r.rat.y - 2.3) < 0.05 && r.east.r === 'arrived' && Math.abs(r.eat.y - 2.3) < 0.05, { chan: r.chan, down: r.down, dat: r.dat, walk: r.walk, ramp: r.ramp, east: r.east });
 check('2 one ferry on the route: the boat moored on Desert Island and the one at Citadel\'s pier the same model (one geometry, one material, the emblems)', !!r.boats.desert?.body && r.boats.desert.body === r.boats.citadel?.body && r.boats.desert.mat === r.boats.citadel.mat && !!r.boats.desert.emblem && r.boats.desert.emblem === r.boats.citadel.emblem, r.boats);
+check('1 the arm\'s face over the berth: the ground 0.15 m out from it under the water, every metre (no sliver of ground at the waterline); the FERRY board on its stone footing: both legs on it, level with its foot, the sand under it not over it', r.armFace.n > 25 && r.armFace.nd === 0 && r.board.y != null && r.board.ground.every((g) => g <= r.board.y + 0.005) && r.board.legs.every((g) => Math.abs(g - r.board.y) < 0.01), { armFace: r.armFace, board: r.board });
 const rises = r.stair.tops.map((t, i, A) => (i ? +(A[i - 1] - t).toFixed(3) : null)).slice(1);
 check('3 the plaza\'s stair: ten treads from 2.3 down to 0.5, even 0.2 m rises, none under the bank', r.stair.tops.length === 10 && Math.abs(r.stair.tops[0] - 2.3) < 0.01 && Math.abs(r.stair.tops[9] - 0.5) < 0.01 && rises.every((d) => Math.abs(d - 0.2) < 0.01) && r.stair.buried < 0.01, { ...r.stair, rises });
 check('3 by the keys up the stair from the plaza onto the quay (2.3)', r.up.r === 'arrived' && Math.abs(r.uat.y - 2.3) < 0.1, { up: r.up });
