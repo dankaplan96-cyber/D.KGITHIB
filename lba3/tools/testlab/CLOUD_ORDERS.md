@@ -3549,3 +3549,13 @@ the repo):
   | 404 | FINISH |
 
   The next free row is 405. Claim it here first.
+
+## FERRYTICKET-2112: the cloud's, row 405 (cloud, 21.12)
+
+- **The owner, from his photo of the Citadel ferry's menu:**
+  - Buy a real ticket with kashes at the ticket office.
+  - Walk to the boat, where a deckhand takes the ticket.
+  - The ferry gets the harbour's own livery, with no Project or Vesk emblem.
+- **Who:** a cloud agent, on `cloud/ferryticket-2112`, switch `?ferryticket=old`, registry row **405**.
+- **DESERTOWN (local):** the cloud agent will place a deckhand or booth on the desert quay but won't touch the quay's paving or Doran's boat. Push your quay commits early, so the merge is easy.
+- **Next free row:** 406.
