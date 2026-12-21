@@ -15,6 +15,11 @@ export const ANCHORS = {
 };
 // (ISLES-1912: this island's own switch, ?isles1912=old or ?isles1912otringal=old: the island as before its branch)
 export const NEW1912 = isle1912('otringal');
+// BARWALK-2112: the annex over the bar's door (the original's, 6.33 m up: 2.3 m over the street) stood on the ground as a
+// block in front of the door, and no one could get in (rooms161i, island-people). Now as the original's: a raised walk on
+// posts, the door under it; ?barwalk2112=old: as before
+const BARWALK2112 = typeof location === 'undefined' || !/[?&]barwalk2112=old\b/.test(location.search);
+const BARWALK = [-45.69, -0.62];
 
 // ISLES-1912 (docs/lba-maturity/ISLES-1912.md): the doors on the original's spots. DOORS1912: a house of ours (its middle,
 // the original's footprint) whose door goes to the original's side and spot: [house x, z, side x, z, the original's door
@@ -209,7 +214,7 @@ export const STYLE = {   // the Esmers' capital: a paved plaza with a fountain, 
   // (ISLES-1912 I1a: the original's low walls (body 19: 96 lengths of 0.77 m, 0.48 m high, he steps over them) round the
   //  high square and in the south terrace's garden, walls on its lines; before, the 'plant' kind, not built as walls)
   face1912, get extraDoors1912() { return NEW1912 ? EXTRA1912 : null; }, get bank1912() { return NEW1912; }, get pad1912() { return NEW1912 ? { x: 2.81, z: 17.81, sx: 3.59, sz: 8.35 } : null; },   // (ISLES-1912: the doors on the original's spots)
-  layout: otrLayout, house: otrHouse, shape: (o) => (o.body === 146 && o.kind === 'building' ? 'yardWall' : NEW1912 && o.body === 19 ? 'lowWall' : W167 && (o.body === 21 || o.body === 22) ? 'obench' : W167 && (o.body === 37 || o.body === 42) && o.y > 25 ? 'pdrum' : otrShape(o)), cellBatch: 48,
+  layout: otrLayout, house: otrHouse, shape: (o) => (BARWALK2112 && NEW1912 && o.kind === 'building' && Math.abs(o.x - BARWALK[0]) < 0.2 && Math.abs(o.z - BARWALK[1]) < 0.2 ? 'slab' : o.body === 146 && o.kind === 'building' ? 'yardWall' : NEW1912 && o.body === 19 ? 'lowWall' : W167 && (o.body === 21 || o.body === 22) ? 'obench' : W167 && (o.body === 37 || o.body === 42) && o.y > 25 ? 'pdrum' : otrShape(o)), cellBatch: 48,
   w167: { layout: otrLayout167 },   // (WORLD-167z: the plaza's benches, 'obench'; the high town's drums, 'pdrum')
   landmark(api) {
     const f = api.near('fountain', A.square.x, A.square.z, 0, {}, 2.5);
