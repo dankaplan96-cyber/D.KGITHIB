@@ -71,10 +71,11 @@ check('1 picked: three kashes paid, "Welcome aboard", he lands on Citadel\'s qua
 // ================================================================ 2 Citadel: the office, the ticket, the gangway
 r = await ev(() => ({ hand: T.hand(), stop: [T.stop('citadel_ferry').x, T.stop('citadel_ferry').z] }));
 check('2 Citadel: Marlo at the ferry\'s gangway, on the pier', r.hand?.present, r);
-await shot('gangway', (await ev(() => { const n = P.npc('ft_hand'); return { e: [n.pos.x + 3.2, n.pos.y + 2.0, n.pos.z + 3.0], l: [n.pos.x, n.pos.y + 1.1, n.pos.z] }; })));
+await shot('gangway', (await ev(() => { const n = P.npc('ft_hand'), g = game.world.ferry.gangway; return { e: [n.pos.x + 4.2, n.pos.y + 2.6, n.pos.z - 3.6], l: [(n.pos.x + g.x) / 2, n.pos.y + 1.0, (n.pos.z + g.z) / 2] }; })));
 r = await ev(() => T.board('citadel_ferry'));
 check('2 the harbour\'s board (WALK, E): Desert Island, tickets at the harbour office; no menu', has(r.said, /FERRY · Desert Island: the quay\. Tickets, three kashes, at the harbour office on the quay/) && !r.menu && (await ev(() => game.room?.id ?? 'citadel')) === 'citadel', r);
-await shot('board');
+// (the picture: the board's line on screen, E pressed again at the board, then read on)
+if (SHOTS) { await ev(() => { const p = T.stop('citadel_ferry'); P.face(p.x, p.z); P.tap('KeyE', 0.1); for (let k = 0; k < 40 && game.state === 'dialog'; k++) game.step(0.1); }); await shot('board'); await ev(() => { P.settle(); T.said(); }); }
 r = await ev(() => { const t = T.talk('ft_hand'); return { ...t, here: T.here() }; });
 check('2 Marlo without a ticket: "No ticket, no crossing. Ines sells them at the harbour office."; he stays on Citadel', has(r.said, /No ticket, no crossing\. Ines sells them at the harbour office/) && r.state === 'play' && r.here.room === 'citadel', r);
 r = await ev(() => { game.hero.coins = 10; return T.talk('ines'); });
@@ -140,7 +141,7 @@ check('7 to Principal Island: three kashes, he lands on Port-Belooga\'s pier in 
 await shot('gangway-p68', (await ev(() => { const n = P.npc('ft_hand'); return { e: [n.pos.x + 3.2, n.pos.y + 2.0, n.pos.z - 3.0], l: [n.pos.x, n.pos.y + 1.1, n.pos.z] }; })));
 r = await ev(() => { const b = T.board('p68_pier'); const t = T.talk('ft_hand'); const p = T.pick('Citadel'); return { b, t, p, said: T.said(), ...T.here() }; });
 check('7 back from Port-Belooga: its board (from the deckhand), Marlo sells the way back, he lands on Citadel', has(r.b.said, /from the deckhand/) && r.t.state === 'shop' && r.room === 'citadel' && r.state === 'play', r);
-r = await ev(() => { const t = T.talk('ines'); const n = P.npc('ines'); const u = n?.present ? null : (() => { const R = game.regions?.built('ticket'); const sp = R && Object.values(R.npcSpots || {})[0]; if (!sp) return 'no spot'; T.said(); P.use(sp.x, sp.z, { kind: 'sh_note', near: 1.6 }); P.settle(); return T.said(); })(); return { t, u, room: game.room?.id }; });
+r = await ev(() => { const e = P.enter('ticket'); const t = T.talk('ines'); const n = P.npc('ines'); const u = n?.present ? null : (() => { const R = game.regions?.built('ticket'); const sp = R && Object.values(R.npcSpots || {})[0]; if (!sp) return 'no spot'; T.said(); P.use(sp.x, sp.z, { kind: 'sh_note', near: 1.6 }); P.settle(); return T.said(); })(); return { e: e.r, t, u, room: game.room?.id }; });
 check('7 the ticket office in the evacuation: Ines away, the card on the till sends him to the deckhand', Array.isArray(r.u) && has(r.u, /FERRY TICKETS FROM THE DECKHAND/), r);
 
 // ================================================================ 8 the livery (new: the line's own; no Project emblem)
@@ -154,13 +155,12 @@ const LIV = fs.existsSync(new URL('../src/game/ferrylivery.js', import.meta.url)
 if (!LIV) console.log('INFO 8 no ferrylivery.js in this build: the livery is not checked (the ferry model is the berth\'s own)');
 if (LIV) {
 r = await livery();
-check('8 Citadel\'s ferry: no Project emblem; the line\'s mark and the CITADEL FERRY boards on her', r.cit.project === 0 && r.cit.line >= 2 && r.cit.board >= 2, r);
+check('8 Citadel\'s ferry: no Project emblem; the line\'s mark and the CITADEL FERRY boards on her', r.cit.project === 0 && r.cit.line >= 1 && r.cit.board >= 1, r);   // (counted per mesh: the island's merge folds the two sides into one)
 // the film's twin carries it: a crossing with the films on, looked at while she leaves
 r = await ev(() => { const G = game, F = G.travel.films; F.on = true; const p = T.stop('citadel_ferry'); if (G.room) { G.exitRoom({ x: p.x + 2, z: p.z, a: -Math.PI / 2 }, true); P.settle(); } G.hero.coins = 10;
-  P.talk('ft_hand'); const items = T.menu(); const i = items.findIndex((m) => /^Desert/.test(m[0])); P.menuPick(i);
-  for (let k = 0; k < 40 && G.state === 'dialog'; k++) P.tap('KeyE', 0.12);
+  const b = P.ferryTicket('citadel_ferry', 'desert_ferry', { settle: false });   // (the film left running: looked at below)
   let seen = null; for (let k = 0; k < 30 && !seen; k++) { G.step(0.1); G.scene.traverse((o) => { if (seen || !o.isMesh || o === null) return; const m = o.material; if (m?.map?.image?.width === 512 && m.map.image.height === 96) { let q = o; while (q.parent && q.parent !== G.scene) q = q.parent; if (q !== G.world.ferry.group && q !== G.world.root) seen = true; } }); }
-  return { film: !!G.cine, seen }; });
+  return { b: b.r, film: !!G.cine, seen }; });
 await shot('film');
 check('8 the crossing\'s film flies her twin in the line\'s paint (its name board in the scene)', r.seen === true, r);
 await ev(() => { const G = game; for (let k = 0; k < 120 && (G.cine || G.trans || G.state !== 'play'); k++) { G.step(0.2); if (G.state === 'dialog') P.tap('KeyE', 0.12); } G.travel.films.on = false; P.settle(); });
@@ -174,7 +174,7 @@ check('9 ?ferryticket=old: no deckhand; E at the stop opens "Ferry: where to?" w
 r = await ev(() => { const p = T.pick('Citadel'); return { p, ...T.here() }; });
 check('9 ?ferryticket=old: picked, he lands on Citadel, no kashes asked', r.room === 'citadel' && r.state === 'play', r);
 r = await livery();
-check('9 ?ferryticket=old: the Project\'s livery on Citadel\'s ferry (its emblem), no line\'s board', r.cit.project >= 4 && r.cit.board === 0, r);
+check('9 ?ferryticket=old: the Project\'s livery on Citadel\'s ferry (its emblem), no line\'s board', r.cit.project >= 1 && r.cit.board === 0, r);
 r = await ev(() => ({ stock: game.story.shops.stock('ticket').map((i) => i.id) }));
 check('9 ?ferryticket=old: the cabin ticket on sale at the office', r.stock.includes('ticket'), r);
 

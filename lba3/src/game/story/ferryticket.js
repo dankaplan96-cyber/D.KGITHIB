@@ -4,7 +4,7 @@
 // unchanged) is taken as in LBA2:
 //   1. the ticket: Ines at the harbour office (the ticket office, ticket.js) sells a ticket for each crossing open from
 //      Citadel now, FARE kashes. It is carried (the inventory: "Ferry Ticket: Desert Island"), up to CARRY of each.
-//      Short of kashes, she says so and lets him have it on credit (owed, ft_owe): the story's crossings (chapter 13's
+//      Short of kashes, she says so and lets him have it on credit (owed, ft_owe): the story's crossings (chapter 4's
 //      ferry back, chapter 17's to Principal Island) never wait on money. What is owed is paid with the next ticket he
 //      can pay for twice over.
 //   2. the stop's board: E reads its timetable: where it sails, and where tickets are sold (or that his ticket is good).
@@ -217,7 +217,7 @@ export class FerryTicket extends ChapterBase {
   }
 }
 // where Marlo stands, from each stop (metres): Citadel, on the pier's leg by the ferry's gangway; Desert Island, on the
-// arm's east edge south of the moored ferry (1.7 m off the walk from the stop to the landing, 2.7 m from Doran's rope);
+// arm's east side south of the moored ferry (0.6 m in from its edge, 1.6 m off the walk from the stop to the landing, 2.7 m from Doran's rope);
 // Port-Belooga, on the pier's east side by the ferry's middle (1.4 m off its centre line). Measured in the probe pictures
 // (docs/lba-maturity/FERRYTICKET-2112.md)
-const SPOT = { citadel_ferry: { dx: -10.65, dz: 3.35 }, desert_ferry: { dx: 0.6, dz: 8.8 }, p68_pier: { dx: 1.4, dz: -4.5 } };
+const SPOT = { citadel_ferry: { dx: -10.65, dz: 3.35 }, desert_ferry: { dx: 0.4, dz: 8.8 }, p68_pier: { dx: 1.4, dz: -4.5 } };
