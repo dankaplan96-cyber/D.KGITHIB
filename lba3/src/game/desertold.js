@@ -48,6 +48,7 @@ import { W1812, kitWater, stillWater } from './oldwater.js';   // (WATER-1812: t
 // (DESERT-1812 D0: the places are their districts' files now, desert1812/*.js; the names here as before)
 import { SCHOOL_SITE, SCHOOL_DOOR, SCHOOL_DOORWAY, HALL, HALL_OLD, hallAt, BUNKHOUSE, COURT, COURT_YARD, D4, WALL_GROUND, SCHOOL_SIGN } from './desert1812/crater.js';
 import { MASK_SITE, POOL, RILL, FORECOURT, PLAZA, HARBOUR_FIGURES, D5, GREEN_LH, RED_LH } from './desert1812/harbour.js';
+import { CRATES2112, ODDSTEPS2112 } from './desertown2112.js';   // (DESERTOWN-2112: the crane's quay's cubes; the plaza's stair; ?crates2112=old, ?oddsteps2112=old)
 import { CORRAL, CAMP_GEAR, D3 } from './desert1812/extras.js';
 import { OASIS_D1 } from './desert1812/oasis.js';   // (DESERT-1812 D1: the grove where the oasis is again)
 import { DESERT1812K_KIT } from './desert1812plan.js';
@@ -340,7 +341,8 @@ export function buildOldPlaces(C) {
     for (const [bx, bz] of [[-74.7, -72.4], [-78.2, -72.7]]) { const bg = H(bx, bz); B.add(bbox(2.95, 2.95, 3.93, 0.08, 1.5), M.white, bx, bg + 1.2, bz); B.add(bbox(3.15, 0.2, 4.13, 0.04, 1), M.stone, bx, bg + 2.75, bz); col({ type: 'box', x: bx, z: bz, hw: 1.5, hd: 2.0, top: bg + 2.85 }); }
     // (FEET-66B: each fallen cube's top tilts 0.08 rad: its collider four strips across the tilt, each at the top's height
     //  at its middle (within 1.7 cm of it); the one box at 1.5 m stood 3.5 cm under its middle and 10 cm off its high edge)
-    for (const [bx, bz, ry] of [[-71.6, -75.6, 0.3], [-68.2, -77.0, 1.2], [-69.8, -78.7, 2.4]]) { const bg = H(bx, bz); B.add(bbox(1.67, 1.67, 1.67, 0.06, 1), M.stone, bx, bg + 0.7, bz, 0, ry, 0.08);
+    // (CRATES-2112: D5's three crates stand on these spots, the original's; the cubes went through them: not built, nor their colliders. ?crates2112=old)
+    if (!(CRATES2112 && D5)) for (const [bx, bz, ry] of [[-71.6, -75.6, 0.3], [-68.2, -77.0, 1.2], [-69.8, -78.7, 2.4]]) { const bg = H(bx, bz); B.add(bbox(1.67, 1.67, 1.67, 0.06, 1), M.stone, bx, bg + 0.7, bz, 0, ry, 0.08);
       for (let k = 0; k < 4; k++) { const u = (k - 1.5) * 0.4175; col({ type: 'box', x: bx + Math.cos(ry) * u, z: bz - Math.sin(ry) * u, hw: 0.26, hd: 0.85, rot: ry, top: bg + 0.7 + 0.835 * Math.cos(0.08) + u * Math.sin(0.08) }); } }
     hornedPillar(-67.0, -90.6, 0, 4.25);
     // the water channel at the mask's foot (the ground is cut by desert.js rillAt) and the arched stone bridge over it
