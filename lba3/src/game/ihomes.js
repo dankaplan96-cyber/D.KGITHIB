@@ -55,6 +55,15 @@ export const IHOMES = {
   'otringal-4-26': { k: 'office' },            // the shuttle dispatcher's office by the pad
   'otringal--21--10': { k: 'laundry' },        // the hotel's laundry, next door to it
   'otringal-16-6': { ex: 'ihx_pump', sign: 'PUMP HOUSE' },   // the fountain's pump house: 2.5 m wide, valves only
+  // (ISLES-1912: the original's doors our buildings had none for, set shut on their walls (zislands.js extraDoors1912;
+  //  only with Otringal's new state): one reason, a sign)
+  'otringal-x1912-150-2--29': { ex: 'ihx_otrshut', sign: 'CLOSED' },
+  'otringal-x1912-139-0-26': { ex: 'ihx_otrshut', sign: 'CLOSED' },
+  'otringal-x1912-83-5-55': { ex: 'ihx_otrshut', sign: 'CLOSED' },
+  'otringal-x1912-84--1-59': { ex: 'ihx_otrshut', sign: 'CLOSED' },
+  'otringal-x1912-86-41-45': { ex: 'ihx_otrshut', sign: 'CLOSED' },
+  'otringal-x1912-81-5--48': { ex: 'ihx_otrshut', sign: 'CLOSED' },
+  'otringal-x1912-81-7--51': { ex: 'ihx_otrshut', sign: 'CLOSED' },
   'otringal-4--11': { k: 'post', keeper: 'ih_dobb' },    // the post office across from the hotel
   'otringal--49-55': { k: 'home' },            // a dock worker's family (lower town)
   'otringal-4-31': { k: 'hall' },              // the lower town's meeting hall
@@ -607,6 +616,7 @@ export function signShutDoor(group, d, word) {
   if (!d?.sill || d._signed) return;
   d._signed = true;
   const g = new THREE.Group(); g.position.set(d.sill.x - group.position.x, d.y, d.sill.z - group.position.z); g.rotation.y = d.ry ?? 0; group.add(g);
-  const board = new THREE.Mesh(plane(1.0, 0.38), signMat(word)); board.position.set(0, 1.6, 0.06); g.add(board);
-  const plank = new THREE.Mesh(rbox(1.3, 0.14, 0.05, 0.02), MAT.wood('dark')); plank.position.set(0, 0.95, 0.05); plank.rotation.z = 0.5; plank.castShadow = true; g.add(plank);
+  const zo = d.signOut || 0;   // (ISLES-1912: before a hut's leaf brought out before its round drum, zislands.js)
+  const board = new THREE.Mesh(plane(1.0, 0.38), signMat(word)); board.position.set(0, 1.6, 0.06 + zo); g.add(board);
+  const plank = new THREE.Mesh(rbox(1.3, 0.14, 0.05, 0.02), MAT.wood('dark')); plank.position.set(0, 0.95, 0.05 + zo); plank.rotation.z = 0.5; plank.castShadow = true; g.add(plank);
 }

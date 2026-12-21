@@ -47,6 +47,9 @@ import { SWEEP318 } from '../../engine/sweep318.js';
 import { WEDGE613 } from '../wedge613.js';   // (WEDGE-613: the goats' ledges by the icefall)
 import { OTRPLANK, buildPlanks, runDist } from '../otrplank613.js';   // (OTRPLANK-613: Otringal's two crossings walked on a plank)
 import { geo613, mat613, K138 } from '../props613.js';   // (PROPS-138B: ORDER-138's pack; ?props138b=old: the code-built one)
+import { anchorAt } from '../isles1912/common.js';   // (ISLES-1912 I0: the far-side spots on the isles follow their places)
+import { ANCHORS as OTR_A } from '../isles1912/otringal.js';
+import { ANCHORS as MOSQ_A } from '../isles1912/mosquibee.js';
 const DRIFT_BROSK_OLD = typeof location !== 'undefined' && /[?&]driftbrosk=old\b/.test(location.search);   // (Vkurbs 10.12: the drift line names Brosk)
 
 // ---------------------------------------------------------------- ISL-1's layout (the room's frame: ihomes.js IH.frame)
@@ -114,11 +117,15 @@ const GOAT = { z0: -21.5, out: 1.1, ledges: [[-13.6, 13.0, 0.76], [-15.1, 14.0, 
 // the far patch's railing). near/far: where he stands; nPost/fPost: the davits; rock: an old mooring rock in the gap (its
 // deck's height); thing: what waits on the far side; zone: how near a side he counts as standing on it. walk: reached on
 // foot (Mosquibee's honey islet, over its plank bridge since BRIDGES: physics.js bridgeTreads): no davits, no rings
+// (ISLES-1912 I0: each spot written as its place on the island (isles1912/<island>.js ANCHORS: Otringal's causeway and
+// yard gate, its rope bridge's foot and the south-west islet; Mosquibee's bridge head and honey islet) plus where it
+// stands from it, so the spots move with their places; the same world points as before, to the centimetre)
+const OTR = (k, dx, dz) => anchorAt('otringal', OTR_A[k], dx, dz), MOSQ = (k, dx, dz) => anchorAt('mosquibee', MOSQ_A[k], dx, dz);
 const FAR_PAY = 15;
-const FARS = [
-  { id: 'yard', room: 'isle_otringal', near: { x: 1917.6, z: 1844.7 }, nPost: { x: 1918.3, z: 1846.5 }, rock: { x: 1927.5, z: 1844.0, y: 4.0 }, seed: 31, far: { x: 1937.6, z: 1844.2 }, fPost: { x: 1937.4, z: 1842.4 }, thing: { x: 1937.8, z: 1848.6 }, thingRy: 0.3, kind: 'crate', flag: 'dx_far_crate', read: ['dx_far_crate1', 'dx_far_crate2'], after: 'dx_far_crate_after', zone: 3.0 },
-  { id: 'quay', room: 'isle_otringal', near: { x: 1879.0, z: 1851.0 }, nPost: { x: 1878.4, z: 1849.5 }, rock: { x: 1867.5, z: 1852.0, y: 3.8 }, seed: 43, far: { x: 1855.4, z: 1855.6, top: 4 }, fPost: { x: 1854.7, z: 1856.3, top: 4 }, fTall: 1.2, thing: { x: 1854.6, z: 1850.6, top: 4 }, thingRy: Math.PI / 2, kind: 'locker', flag: 'dx_far_locker', read: ['dx_far_locker1', 'dx_far_locker2'], after: 'dx_far_locker_after', zone: 3.0 },
-  { id: 'honey', room: 'isle_mosquibee', walk: true, near: { x: 2567.5, z: 1828.4 }, far: { x: 2547.5, z: 1823.0 }, thing: { x: 2549.4, z: 1822.6 }, kind: 'honey', zone: 3.0 },
+export const FARS = [   // (exported for tests/isles1912i0.mjs)
+  { id: 'yard', room: 'isle_otringal', near: OTR('causeway'), nPost: OTR('causeway', 0.7, 1.8), rock: { ...OTR('causeway', 9.9, -0.7), y: 4.0 }, seed: 31, far: OTR('yardGate'), fPost: OTR('yardGate', -0.2, -1.8), thing: OTR('yardGate', 0.2, 4.4), thingRy: 0.3, kind: 'crate', flag: 'dx_far_crate', read: ['dx_far_crate1', 'dx_far_crate2'], after: 'dx_far_crate_after', zone: 3.0 },
+  { id: 'quay', room: 'isle_otringal', near: OTR('bridgeFoot'), nPost: OTR('bridgeFoot', -0.6, -1.5), rock: { ...OTR('bridgeFoot', -11.5, 1.0), y: 3.8 }, seed: 43, far: { ...OTR('swIslet'), top: 4 }, fPost: { ...OTR('swIslet', -0.7, 0.7), top: 4 }, fTall: 1.2, thing: { ...OTR('swIslet', -0.8, -5.0), top: 4 }, thingRy: Math.PI / 2, kind: 'locker', flag: 'dx_far_locker', read: ['dx_far_locker1', 'dx_far_locker2'], after: 'dx_far_locker_after', zone: 3.0 },
+  { id: 'honey', room: 'isle_mosquibee', walk: true, near: MOSQ('bridgeHead'), far: MOSQ('honeyIslet'), thing: MOSQ('honeyIslet', 1.9, -0.4), kind: 'honey', zone: 3.0 },
 ];
 // HAM-4: the gorge's ice arch (the Hamalayi's frame): the rock stack in the meltwater (its top), the arch's foot on the
 // north bank, where the look is (the bank by the tree bridge's north end), the road crew's kashes

@@ -8690,3 +8690,18 @@ The owner, ch 4: the way into the Temple of Bù is not the original's; check eve
 - **Switch:** everything is behind `?crater1912=old`. `tests/desert-polish1-break.mjs` runs with it (it tests DP1's old cemetery).
 - **Open:** the island-wide palette (dark rock, orange sand against the original's pale grey and cream) and the gate models (ours brown, the original's grey with iron). The walls are 1 m mesh slopes, not sheer faces.
 - Doc: `docs/lba-maturity/CRATER-1912.md`. Test: `tests/crater1912.mjs`. Pictures: `captures/crater-1912/`. The compare sheets with the original stay outside the repo.
+
+## 20.12 ISLES-1912 I0 + Otringal (local, RTX 4060)
+- **Branch:** `local/isles-1912-i1a` (I0 `a7ebcd504` under it), merged with `origin/ccr-c1c2c4b9-dep6ed` to `a49abce86`. Not pushed.
+- **Otringal:** paved as the original's town lies, LEVEL only (level cells and straight ramps up to 0.3; the folds and terrace banks left as ground): 5781 cells, 4237 m², one mesh. 90 of the original's 96 low walls (6 across a step of our ground left out). 10 doors moved onto the original's spots (0.19–1.90 m off), every story and shut door kept with its id. 7 of the original's doors we lacked set SHUT with a CLOSED sign and one shared line; 2 left out (no wall of ours). The terrace kept round houses set into it, so the ground is within 0.5 m of the original's at all 193 sample points. The shuttle lands where it did.
+- **Draw calls** from the arrival: 169 before, 170 now (paving +1, kerbs and WA-11 pieces gone, the shut doors' signs).
+- **Switch:** `?isles1912=old` (all islands), `?isles1912otringal=old` (Otringal only); both give the parent's world (I0 compare).
+- **Open:** the high square and high town are not paved (their ground is neither level nor a straight ramp); the west quay is out of the harness's walk on both states.
+- Doc: `docs/lba-maturity/ISLES-1912.md`. Tests: `tests/isles1912i0.mjs`, `tests/isles1912i1a.mjs`. Picture: `captures/isles-1912/otringal-wide.jpg`. The compare sheet with the original stays outside the repo.
+
+## 21.12 ISLES-1912 Knartas (local, RTX 4060)
+- **Branch:** `local/isles-1912-knartas`, cut from the Otringal commit `8e6453a58`. Not pushed.
+- **Knartas:** 7 doors moved onto the original's spots (0.21–1.87 m off), every story and shut door kept with its id. Every one of the original's 10 doors now has ours within 2 m; the gatehouse's two are our open passage's mouths. So nothing is added SHUT and there is no new line. The round huts' door leaves now stand before the drum (the arch showed plaster). The harbour's jars stay grouped (WORLD-167z): on the original's spots they moved the HARBOUR sight, a giver and Quill's place. Left for the cloud.
+- **Draw calls** from the arrival: 130 before, 131 now.
+- **Switch:** `?isles1912=old` (all islands), `?isles1912knartas=old` (Knartas only).
+- Doc: `docs/lba-maturity/ISLES-1912.md` (Knartas). Test: `tests/isles1912knartas.mjs`. Picture: `captures/isles-1912/knartas-wide.jpg`. The compare sheet stays outside the repo.
