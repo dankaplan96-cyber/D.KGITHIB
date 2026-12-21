@@ -235,6 +235,10 @@ original's door; distance:
   an extra door too (the frame is 2.38 m; body 20, 2.31 m tall, does not). IHOMES `mosquibee-x1912-149--36-25`: the
   sign SEALED and its own line, `ihx_mosqshut`, "Sealed with wax from the inside. Behind it the hive hums. This way in
   is for Mosquibees only." (text/ihomes.js; its Hebrew in text/he/ihomes.js; `node tools/he-bundle.mjs`).
+  The sign word is drawn on its board in English, as Otringal's CLOSED and the curing cells' HONEY.
+- **The extra doors' signs, found here, fixed for every island** (registry 397): the sign's board and plank stood inside
+  the extra door's leaf (0.03-0.09 m out of the wall), so no sign showed on the hatch nor on Otringal's 7 CLOSED doors.
+  `zislands.js` now gives each extra door `signOut` 0.06, as a hut's: the board stands 0.12 m out, before the leaf.
 - **The hatch's door way, level** (`layout1912`): the original's hatch is one sample of its ground, 13.38 m at
   (-35.96, 25.68), 1.9 m under the frame's terrace (15.30 m) the door stands on. That sample and the two beside it
   (z 23.97 and 27.40) are set to 15.30 m, as a house's door way is cut to its floor. The ground before the door is
@@ -279,6 +283,10 @@ Outside the repo (the original's render with them):
 - `/tmp/claude-0/s/888425856832/scratchpad/mosq/wide.jpg`: the running game (SwiftShader, fog off for the shot), the
   island from above the honey islet looking east after the change: the islet, the bridge, the hall and the pad; the
   hero and the HUD hidden.
+- `/tmp/claude-0/s/888425856832/scratchpad/mosq/pair-hall-south.jpg`: the hall's south face from the terrace, before |
+  after (the lower windows | the door, its awning and lamp, on the hall's ledge).
+- `/tmp/claude-0/s/888425856832/scratchpad/mosq/signs-before-after.jpg`: the hatch's and an Otringal extra door, each
+  before | after the sign fix (registry 397).
 
 ## The I0 compare after the merge
 
@@ -343,5 +351,7 @@ a time. Automated runtime only (SwiftShader); the "base" column is the same suit
 | `isles-bar` | 11 PASS, 2 FAIL (Otringal's clinic and bar; Mosquibee's hoist and Zuzz PASS) | the same 2 FAIL |
 | `build169` | 9 PASS, 1 FAIL (`?build169=old`) | the same FAIL |
 | `isles1912i1a`, `isles1912knartas` | PASS 15/15, 9/9 | |
-| `feedback-guard` (chapters 1-18) | 187 PASS, 1 FAIL: ch09 TALKVIEW, `zr_tuppa` behind a merged batch, 1.8 km from Mosquibee; `CHAPTERS=9` alone PASS here and on base (the long-run flake of the PX-613 note above) | ch09 alone PASS |
+| `feedback-guard` (chapters 1-18) | 187 PASS, 1 FAIL: ch09 TALKVIEW, `zr_tuppa` behind a merged batch, 1.8 km from Mosquibee; `CHAPTERS=9` alone PASS here and on base (the long-run flake FEEDBACK-REGISTRY.md notes under row 209 (ch09 TALKVIEW, zr_tuppa behind a merged batch, "in this long run only")) | ch09 alone PASS |
 | `dialogue-check`, `module-parse` | PASS | PASS |
+| After the sign fix (registry 397): `isles1912mosquibee` | PASS 13/13 (the hatch's board before its leaf) | |
+| After the sign fix: `isles1912i1a` 15/15, `isles1912knartas` 9/9, `isles1912i0` against `6f9f5c8d8` 39/39, `island-doors` `REGIONS=isle_otringal,isle_knartas,isle_mosquibee` 51/51 | PASS | |

@@ -61,7 +61,7 @@ const state = (page) => page.evaluate(async () => {
   const nth = {}; (R.peopleSpots || []).forEach((q) => { if (!q || q.x == null) return; const d = q.near === 'door' && (R.shutDoors || []).find((e) => Math.hypot(e.x + Math.sin(e.ry) - q.x, e.z + Math.cos(e.ry) - q.z) < 0.05); spots['spot ' + (d ? 'before ' + d.id : q.near + ' ' + (nth[q.near] = (nth[q.near] ?? -1) + 1))] = loc(q.x, q.z); });
   spots['pad'] = loc(R.pad.x, R.pad.z); spots['arrival'] = loc(R.spawn.x, R.spawn.z); if (R.board) spots['board'] = loc(R.board.x, R.board.z);
   for (const h of R.hoists || []) { spots['hoist head ' + h.id] = loc(h.head.x, h.head.z); spots['hoist foot ' + h.id] = loc(h.foot.x, h.foot.z); }
-  const doors = (R.shutDoors || []).map((d) => ({ id: d.id, sill: loc(d.sill.x, d.sill.z), y: r2(d.y), ry: r2(d.ry ?? 0), extra: !!d.extra1912 }));
+  const doors = (R.shutDoors || []).map((d) => ({ id: d.id, sill: loc(d.sill.x, d.sill.z), y: r2(d.y), ry: r2(d.ry ?? 0), extra: !!d.extra1912, signed: !!d._signed, signOut: d.signOut ?? 0 }));
   // (the paving: the terrain's paved cells over the island, 0.5 m; the WA-11 paving pieces in its group)
   const T = R.terrain; let paved = 0; const kinds = {};
   for (let x = -55; x < 55; x += 0.5) for (let z = -55; z < 55; z += 0.5) { const k = T.paveKind?.(x, z); if (k) kinds[k] = (kinds[k] || 0) + 1; if (k === 'square') paved++; }
@@ -98,7 +98,7 @@ const sills = s.doors.map((d) => [d.id, d.sill]);
 const orig = ORIG_DOORS.map(([scene, x, z]) => { let best = null; for (const [k, p] of sills) { const d = Math.hypot(p[0] - x, p[1] - z); if (!best || d < best.d) best = { k, d: +d.toFixed(2) }; } return { scene, at: [x, z], best }; });
 check('every one of the original\'s three doors with a door of ours within 2 m (the hall\'s, the honey room\'s, the hatch\'s)', orig.every((q) => q.best && q.best.d <= 2.0) && orig[0].best.k === HALL && orig[1].best.k === HONEY && orig[2].best.k === HATCH, orig);
 const hatch = s.doors.find((d) => d.id === HATCH);
-check('the honey islet\'s hatch: a shut door of ours built on its frame\'s wall (none left out), kept shut with a sign and a line of its own (ihomes.js); with ?isles1912mosquibee=old no such door', !!hatch && hatch.extra && s.left.length === 0 && M.hatch?.ex === 'ihx_mosqshut' && !!M.hatch?.sign && !old.doors.some((d) => d.extra), { hatch, left: s.left, entry: M.hatch, oldExtra: old.doors.filter((d) => d.extra) });
+check('the honey islet\'s hatch: a shut door of ours built on its frame\'s wall (none left out), kept shut with a sign (its board before the leaf, 0.03-0.09 m out: signOut) and a line of its own (ihomes.js); with ?isles1912mosquibee=old no such door', !!hatch && hatch.extra && hatch.signed && 0.06 + hatch.signOut > 0.09 && s.left.length === 0 && M.hatch?.ex === 'ihx_mosqshut' && !!M.hatch?.sign && !old.doors.some((d) => d.extra), { hatch, left: s.left, entry: M.hatch, oldExtra: old.doors.filter((d) => d.extra) });
 
 // ---------------------------------------------------------------- paving, level
 check(`paving: Mosquibee has none, as before (paved cells: ${s.paved} now, ${old.paved} before (the rest is ground cover and the shuttle's pad: ${JSON.stringify(s.kinds)}); WA-11 paving pieces: ${s.wa11} now, ${old.wa11} before)`, s.paved === 0 && old.paved === 0 && s.wa11 === old.wa11, { kinds: s.kinds, old: old.kinds });

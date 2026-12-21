@@ -2403,7 +2403,9 @@ function buildIsland0(scene, physics, name, L, at) {
     P.add(bbox(1.36, 0.06, 0.34, 0.015, 1.8, '1912'), stoneM, 0, 0.03, 0.17);
     P.add(cached('edring1912', () => new THREE.TorusGeometry(0.07, 0.016, 5, 12)), brass, 0.28, 1.05, 0.1);
     const [dx, dz] = P.pt(0, 0.8);
-    (R.shutDoors ||= []).push({ id: `${name}-x1912-${scene}-${Math.round(x)}-${Math.round(z)}`, x: ox + dx, y: fy, z: oz + dz, ry, sill: { x: ox + wx, z: oz + wz }, w: 1.0, d: 0.3, h: 2.2, role: 'house', sign: null, domed: false, extra1912: true });
+    // (signOut: the leaf stands 0.03-0.09 m out, so the sign's board and plank (ihomes.js signShutDoor, 0.06 and 0.05 m
+    //  out) are brought out before it, as a hut's: else the leaf hides them: Otringal's CLOSED, Mosquibee's SEALED)
+    (R.shutDoors ||= []).push({ id: `${name}-x1912-${scene}-${Math.round(x)}-${Math.round(z)}`, x: ox + dx, y: fy, z: oz + dz, ry, sill: { x: ox + wx, z: oz + wz }, w: 1.0, d: 0.3, h: 2.2, role: 'house', sign: null, domed: false, extra1912: true, signOut: 0.06 });
   }
   // (CELEB-166 pass 2: an island's own ground pieces after its objects, on the built terrain: Celebration's lava channels)
   if (S.extra) S.extra({ group, gy: tgy, land, paved, pad, routes: plan.routes, items: plan.items, decor: A.decor, updaters });
