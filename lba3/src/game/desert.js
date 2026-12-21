@@ -1996,16 +1996,20 @@ export function* buildDesertSteps(scene, physics) {
     // (SPELLS-UNIQUE-2112, the owner: "Why are the discs on the side?": each disc and its glow were turned with lookAt toward
     //  the dig's middle given in the region's own frame, but lookAt reads world space: the region stands 3.4 km east, so all
     //  five faced due west, edge-on or sideways on pillars set square to the world. Now each pillar is turned to face the
-    //  last ramp's foot, the way he comes down, and its disc sits centred on that front face; the pillars stand where they
-    //  stood, a little wider than the disc. ?spellsunique=old: as before)
+    //  last ramp's foot, the way he comes down, and its disc sits centred on that front face; the pillars stand in a fan round
+    //  the foot, a little wider than the disc. ?spellsunique=old: as before)
     const footA = DIG_RAMPS[2], foot = { x: DIG.x + Math.cos(footA) * 6.6, z: DIG.z + Math.sin(footA) * 6.6 };
     const SU_DISCS = SPELLSUNIQUE;
     SLOTS.forEach(([kind, idx], k) => {
       const a = wallA + Math.PI + (k - 2) * 0.62;
       let sx = DIG.x + Math.cos(a) * 3.6, sz = DIG.z + Math.sin(a) * 3.6;
-      const px = sx + Math.cos(a) * 0.55, pz = sz + Math.sin(a) * 0.55;
+      let px = sx + Math.cos(a) * 0.55, pz = sz + Math.sin(a) * 0.55;
       let nx = 0, nz = 0;
       if (SU_DISCS) {
+        // (a fan round the foot, 4.8 m from it, 26 degrees apart: on the old ring the outer two stood straight behind their
+        //  neighbours as seen from the ramp; on the fan each has its own line of sight from the ramp and its foot)
+        const th = (k - 2) * 0.454, ix = -Math.cos(footA), iz = -Math.sin(footA), lx = -Math.sin(footA), lz = Math.cos(footA);
+        px = foot.x + (Math.cos(th) * ix + Math.sin(th) * lx) * 4.8; pz = foot.z + (Math.cos(th) * iz + Math.sin(th) * lz) * 4.8;
         const dx = foot.x - px, dz = foot.z - pz, l = Math.hypot(dx, dz) || 1; nx = dx / l; nz = dz / l;
         sx = px + nx * 0.56; sz = pz + nz * 0.56;   // (the front face at 0.45 from the pillar's middle; the disc 0.2 thick)
       }
@@ -2020,7 +2024,7 @@ export function* buildDesertSteps(scene, physics) {
       if (SU_DISCS) {
         const ry = -Math.atan2(-nx, nz);   // (its width across the facing: its front face toward the ramp's foot)
         DB.add(bbox(1.3, 3.0, 0.9, 0.08, 1.5), pillarM, px, bottomY + 1.1, pz, 0, ry, 0);
-        col({ type: 'box', x: px, z: pz, hw: 0.68, hd: 0.48, rot: ry, top: bottomY + 2.6, noStand: true });
+        col({ type: 'box', x: px, z: pz, hw: 0.66, hd: 0.47, rot: ry, top: bottomY + 2.6, noStand: true });
       } else {
         DB.add(bbox(0.9, 3.0, 0.9, 0.08, 1.5), pillarM, px, bottomY + 1.1, pz);
         col({ type: 'cyl', x: px, z: pz, r: 0.6, top: bottomY + 2.6, noStand: true });
