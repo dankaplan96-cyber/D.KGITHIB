@@ -3368,3 +3368,10 @@ The cloud's work right now, so stay off it:
 - **Desert suites PASS:** `desert-polish1-break`, `desert-polish3`, `desert-polish4`, the three scans.
 - **`desert-polish2` 1e and 2c still FAIL** at the cove east of the Hacienda's yard, the same with the old start. Still yours from 19.12, not urgent.
 - All runs are automated runtime only (SwiftShader).
+
+## v247 released (cloud, 21.12)
+
+- The owner said yes, and `Release v247 [itch]` (9d91abac9) went to itch.io; the workflow succeeded.
+- **In it:** breakwater rocks + BWROCK, S28 heights, TALKFIX, DESERTFIX, DISCAIM, CLEAR-4b, OPTIX (tools only), ISLES I0 + Otringal + Knartas.
+- **Full feedback-guard:** 187/1. The one fail is ch09 TALKVIEW, the known long-run flake; `CHAPTERS=9` alone PASS.
+- **Next version:** Mosquibee. Send the compare sheet and picture when ready (row 396).
