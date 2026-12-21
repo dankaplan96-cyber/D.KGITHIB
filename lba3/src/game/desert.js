@@ -111,6 +111,8 @@ import { KEY141 } from './vehicles141.js';   // (VEHICLES-141: the project ferry
 export const DESERT = { x: 3400, z: 0 };
 const SIZE = 300, SEGS = 300;   // (the original's island reaches 141 m from our centre; 1 m points, as before, on whole metres: the dig's walls and discs sample as they did)
 const BASE = 5.0;
+// DIGGATE-2112 (the owner, 21.12: "you could pass before I put in the code"): the dig's rim rope closes round to the gate (the dig, below); ?diggate2112=old: as before
+const DIGGATE2112 = typeof location === 'undefined' || !/[?&]diggate2112=old\b/.test(location.search);
 const SEA_Y = -0.2;
 
 // ================================================================== layout (local coordinates)
@@ -1832,6 +1834,22 @@ export function* buildDesertSteps(scene, physics) {
     R.digKeypad = { ...W(kpX - 0.4, kpZ), y: kpY };
     const gc = col({ type: 'box', x: gx, z: gz, hw: 0.2, hd: 2.1, top: H(gx, gz) + 1.6, noStand: true, seeThrough: true });
     digGate.push(pole, gc);
+    // (DIGGATE-2112: the rope stopped 0.63 rad short of the gate on its north side and its last post was missing, and
+    //  the pole spans only 4.2 m of the 11 m gap: he walked in around either end of the barrier before the code. Now a
+    //  post at the rope's loose end and a rope from it to the pole's north end, and from the pole's south end to the
+    //  next post; ?diggate2112=old: as before)
+    if (DIGGATE2112) {
+      const at = (a) => [DIG.x + Math.cos(a) * (DIG.r + 1.5), DIG.z + Math.sin(a) * (DIG.r + 1.5)];
+      const aN = 4 / 10 * Math.PI * 2 + 0.2 + Math.PI * 2 / 10, aS = 6 / 10 * Math.PI * 2 + 0.2;   // the rope's loose end; the next post
+      const [nx, nz] = at(aN), [sx, sz] = at(aS);
+      DB.add(cyl(0.07, 0.07, 1.3, 6, 0), darkWood, nx, H(nx, nz) + 0.65, nz);
+      DB.add(cyl(0.07, 0.07, 1.3, 6, 0), darkWood, gx, H(gx, gz + 2.1) + 0.65, gz + 2.1);
+      for (const [ax, az, bx, bz] of [[nx, nz, gx, gz + 2.1], [gx, gz - 2.3, sx, sz]]) {   // (south: from the keypad's post)
+        const p0 = [ax, H(ax, az) + 1.1, az], p1 = [bx, H(bx, bz) + 1.1, bz];
+        DB.add(tube([p0, [(ax + bx) / 2, (p0[1] + p1[1]) / 2 - 0.15, (az + bz) / 2], p1], 0.025, 5, 1), pm('#e8c040', 0.7), 0, 0, 0);
+        col({ type: 'box', x: (ax + bx) / 2, z: (az + bz) / 2, hw: Math.hypot(bx - ax, bz - az) / 2 + 0.15, hd: 0.1, rot: -Math.atan2(bz - az, bx - ax), top: Math.max(rimY + 1.3, p0[1] + 0.25, p1[1] + 0.25), noStand: true, seeThrough: true });
+      }
+    }
     R.digGateSpot = W(gx - 1.5, gz);
     // tarps, buckets, sieves on terrace 1
     for (let k = 0; k < 6; k++) {

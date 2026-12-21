@@ -42,6 +42,8 @@ import { DISCAIM, isDigDisc } from '../discaim2012.js';   // (DISCAIM-2012: a th
 import { regionOf } from '../travel.js';   // (TEMPLE-163, ?temple163=old: the temple's part of the chapter in story/temple163.js)
 import { GuardWalk, GUARDWALK } from './guardwalk1912.js';   // (GUARD-WALK-1912: the gate guard walks to the bunk cabin in a storm and back; ?guardwalk=old)
 const T163_IN = ['butemple', 'bu_cata', 'bu_old'];
+// (DIGGATE-2112: the rim rope now closes round to the gate, desert.js; ?diggate2112=old: as before)
+const DIGGATE2112 = typeof location === 'undefined' || !/[?&]diggate2112=old\b/.test(location.search);
 
 const STORM_PERIOD = 50, STORM_LEN = 28; // (CH4-STORM: the calm between storms 45 → 22 s) // seconds (game time) between storms, and how long one blows
 const CODES = ['c4_code_147', 'c4_code_417', 'c4_code_741'];   // the keypad: three orders of its worn keys (the notebook: 4-1-7)
@@ -623,6 +625,11 @@ export class Dig extends ChapterBase {
       this.story.refreshCast({ walk: true });
     }
     if (f.c4_notebook && !D.post.gate.isOpen) D.post.gate.open(); // (never trap him inside afterwards)
+    // (DIGGATE-2112: a save from before, when he could walk round the shut gate, may stand inside the rim: out at the
+    //  gate, never shut in; the code is still his to find)
+    if (DIGGATE2112 && !f.c4_digOpen && g.state === 'play' && this.inD() && D.dig?.gate && Math.hypot(g.hero.pos.x - D.dig.x, g.hero.pos.z - D.dig.z) < 16.6) {
+      const gs = D.dig.gate; g.hero.pos.set(gs.x, g.physics.groundAt(gs.x, gs.z), gs.z); g.hero.vy = 0;
+    }
     // first steps down into the dig
     const h = g.hero;
     if (f.c4_digOpen && !f.c4_digSeen && g.state === 'play' && this.inD() && h.pos.y < D.dig.bottomY + 3.6 && Math.hypot(h.pos.x - D.dig.x, h.pos.z - D.dig.z) < 13) {
