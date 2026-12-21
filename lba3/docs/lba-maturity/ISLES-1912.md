@@ -355,3 +355,4 @@ a time. Automated runtime only (SwiftShader); the "base" column is the same suit
 | `dialogue-check`, `module-parse` | PASS | PASS |
 | After the sign fix (registry 397): `isles1912mosquibee` | PASS 13/13 (the hatch's board before its leaf) | |
 | After the sign fix: `isles1912i1a` 15/15, `isles1912knartas` 9/9, `isles1912i0` against `6f9f5c8d8` 39/39, `island-doors` `REGIONS=isle_otringal,isle_knartas,isle_mosquibee` 51/51 | PASS | |
+| After the sign fix: `feedback-guard` (chapters 1-18), the full run again | PASS 188/188 (ch09 TALKVIEW PASS: the first run's FAIL intermittent on the same code) | |
