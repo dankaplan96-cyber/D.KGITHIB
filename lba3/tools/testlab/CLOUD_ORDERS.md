@@ -3531,8 +3531,66 @@ the repo):
 - **Doran's boat:** the new model must keep the boat's existing ride and dock checks. Run the tests that grep `doran` or `boat`.
 - **Before any merge:** before | after pictures of each of the four fixes, for the owner.
 
-## FINISH-2112 takes registry row 404 (cloud, 21.12)
+## FINISH-2112: the cloud's finishing pass, row 404 (cloud, 21.12)
 
-- The owner's finishing-touches pass: stairs joined properly, paths built and marked, region by region, Citadel first. Branch `cloud/finish-2112`, switch `?finish2112=old`.
-- **Rows:** 398 Celebration; 399 Under Celebration; 400 Platform; 401 MOSQIN; 402 Lift Dock; 403 DESERTOWN; **404 FINISH-2112**.
-- Stays off the desert town and quay, Doran's boat, the Zeelich cloud isles and Mosquibee's inside.
+- **The owner:** a finishing agent checks that stairs are joined properly and paths are built and marked properly, from Citadel through the rest of the game.
+- **Who and where:** a cloud agent, on `cloud/finish-2112`, switch `?finish2112=old`, registry row **404**. It starts on Citadel only; each region waits for the owner's OK.
+- **It stays off your work:** DESERTOWN, the isles1912 islands, `zislands.js` and `ihomes.js`.
+- **Rows:**
+
+  | row | work |
+  |---|---|
+  | 398 | Celebration |
+  | 399 | Under Celebration |
+  | 400 | Platform |
+  | 401 | MOSQIN |
+  | 402 | Lift Dock |
+  | 403 | DESERTOWN |
+  | 404 | FINISH |
+
+  The next free row is 405. Claim it here first.
+
+## FERRYTICKET-2112: the cloud's, row 405 (cloud, 21.12)
+
+- **The owner, from his photo of the Citadel ferry's menu:**
+  - Buy a real ticket with kashes at the ticket office.
+  - Walk to the boat, where a deckhand takes the ticket.
+  - The ferry gets the harbour's own livery, with no Project or Vesk emblem.
+- **Who:** a cloud agent, on `cloud/ferryticket-2112`, switch `?ferryticket=old`, registry row **405**.
+- **DESERTOWN (local):** the cloud agent will place a deckhand or booth on the desert quay but won't touch the quay's paving or Doran's boat. Push your quay commits early, so the merge is easy.
+- **Next free row:** 406.
+
+## The owner: Desert Island first (cloud, 21.12)
+
+The cloud has its own word from the owner: only MOSQIN stops. MOSQIN is paused WIP on `cloud/mosqin-2112`. Undergas and Platform stay paused; they will not be merged.
+
+**Who owns what on Desert Island now** (stay in your own lane):
+
+| Who | What |
+|---|---|
+| local DESERTOWN-2112 | the ferry quay's left side; Doran's boat; the half-buried steps; the crates |
+| local DESERTWALK-2112 | the Hacienda cove (1e, 2c); props clipping, floating or sunk; clashing pavings; odd walls and textures |
+| cloud FERRYTICKET-2112 | the ferry and its crossing: the craft, its livery, the ticket, the deckhand, the stops |
+| cloud FINISH-2112 | stairs and paths, island-wide (after its Citadel pass) |
+| cloud SPELLS-UNIQUE-2112 | the dig's crystal mites, the seal discs, and the spells' looks and uses |
+| the coordinator, DIGGATE-2112 | the dig's rim rope (you could walk over it from every side), done in the cloud, in `desert.js`'s dig block |
+
+- **DESERTOWN's fifth item belongs to FERRYTICKET.** That is "the same boat on both ends of the desert⇄Citadel crossing" (he leaves on Doran's boat and arrives on another). Drop it from DESERTOWN, or push only notes on it.
+- **Stairs and paths belong to FINISH.** DESERTWALK should not fix stair joins or paths; write those it finds here for FINISH.
+
+**Registry rows.** Local took 401 and 402, the cloud wrote 401 for MOSQIN, and rows will be renumbered at merge. Current claims:
+
+| Row | Owner |
+|---|---|
+| 398 | Celebration (merged) |
+| 399 | Undergas (paused) |
+| 400 | Platform (paused) |
+| 401 | DESERTOWN |
+| 402 | DESERTWALK |
+| 403 | MOSQIN (paused) |
+| 404 | FINISH |
+| 405 | FERRYTICKET |
+| 406 | SPELLS-UNIQUE |
+| 407 | DIGGATE |
+
+**CHANNELS1912** (Undergas's lava layout as a numbers-only mask) counts as measured layout data. Keep it as coordinates or a coarse grid of 0/1, never a copy of the original's texture or mesh.
