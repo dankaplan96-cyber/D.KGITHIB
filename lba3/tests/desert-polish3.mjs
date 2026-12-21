@@ -34,7 +34,7 @@ const CH4 = async () => { await (await import('/src/game/props613.js')).kits613F
   G.hero.hasBall = true; G.story.nextChapter(); P.settle();
   Object.assign(G.flags, { c2_plan: true, c2_planBack: true, c2_okuOK: true, c2_cog: true, c2_cyl: true, c2_key: true, c2_broadcast: true, c2_shield: true, c2_veskDown: true });
   G.story.cur.toShell(); P.settle(); G.step(1.5); P.settle();
-  G.enterRoom('desert', { x: 3400 - 104, z: 4, a: Math.PI / 2 }, true); for (let i = 0; i < 80 && G.trans; i++) G.step(0.05); G.step(1); P.settle(); };
+  G.enterRoom('desert', (R) => R.spawn, true); for (let i = 0; i < 80 && G.trans; i++) G.step(0.05); G.step(1); P.settle(); };
 const HELP = () => {
   const G = game, S = (window.__dp3 = window.__dp3 || { stuck: [], win: [], said: [] });
   if (!G.__dp3say) { const say0 = G.say.bind(G); G.__dp3say = true; G.say = (who, lines, ...r) => { window.__dp3.said.push([].concat(lines || []).join(' ')); return say0(who, lines, ...r); }; }

@@ -68,7 +68,7 @@ await ev(CH4); await ev(HELP);
 
 // ---------------------------------------------------------------- 1 first route
 const r1 = await ev(() => { const G = game, out = {};
-  G.enterRoom('desert', { x: 3400 - 104, z: 4, a: Math.PI / 2 }, true); G.step(0.5); P.settle(); window.__dp2R = G.rooms.desert;
+  G.enterRoom('desert', (R) => R.spawn, true); G.step(0.5); P.settle(); window.__dp2R = G.rooms.desert;
   out.bridgeFoot = dp.go(-59.4, -72.7, { maxT: 400 });
   out.garden = dp.go(-65.8, -72.7, { tol: 0.4 });
   out.gardenY = dp.at()[1];
@@ -135,7 +135,7 @@ await browser.close();
 await ev(HELP);
 const r4 = await ev(() => { const G = game, out = {}; P.settle();
   out.chapter = G.story.cur?.key;
-  if (G.room?.id !== 'desert') { G.regions?.ensure?.('desert', 't'); G.enterRoom('desert', { x: 3400 - 104, z: 4, a: Math.PI / 2 }, true); for (let i = 0; i < 80 && G.trans; i++) G.step(0.05); G.step(1); P.settle(); }
+  if (G.room?.id !== 'desert') { G.regions?.ensure?.('desert', 't'); G.enterRoom('desert', (R) => R.spawn, true); for (let i = 0; i < 80 && G.trans; i++) G.step(0.05); G.step(1); P.settle(); }
   out.go = dp.go(-65.6, -72.7, { maxT: 400 }); out.garden = dp.read('garden');
   out.gate = dp.go(37.0, 23.5, { maxT: 400 }); out.kiosk = dp.read('kiosk');
   out.hall = P.enter('buhall');
