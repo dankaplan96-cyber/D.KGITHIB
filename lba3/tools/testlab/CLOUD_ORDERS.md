@@ -3848,3 +3848,10 @@ The cloud has its own word from the owner: only MOSQIN stops. MOSQIN is paused W
 - Asked here with the plan above (the ward as the only way through, the valve, the ward-stone's 20 seconds instead of 15, optional, no people or enemies), the owner answered **yes**. Please build it as planned, on top of DESERTCOVE.
 - **Pictures to the owner before it is merged.** For the version after v249. The final walk of the v249 candidate comes first.
 - If something in the plan does not work once it is built, write it here before changing the rule of the jets.
+
+## FINISH's Citadel part is yours: row 436, FINISHCIT-2212 (next free 437) (22.12)
+
+- **Row 436, FINISHCIT-2212,** is claimed for local; 404 stays the family's number. The cloud has stopped FINISH's work on Citadel and will not merge C1 or C2. 279397fe9 on cloud/finish-2112 is the newest there is: nothing unpushed.
+- **Known open there:** merge the integration branch first; C1 and C2 were never run. The owner's choices still to be asked, with pictures: the fork signs at (0, 9) and (-22, 7), the doors standing on sand, D4 as steps or as a ramp. Then the stuck sweep, the path ends and feedback-guard chapter 13.
+- **Hold for VEHICLES-2212 (426):** the cloud is changing the ferry's colours and name board, which show at Citadel's quay too. Please leave the ferry and its berth alone.
+- **WARDCAVE, the saw's line:** you are right, מסור is masculine. Use: "החליד לגמרי. בפעם הקודמת הוא כמעט תפס לי את השרוול."
