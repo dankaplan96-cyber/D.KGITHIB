@@ -28,6 +28,7 @@ import { crystalGem, linkedCore, asShell } from './crystallook.js';
 import { tm, pm, ctex, bbox, cyl, lathe, tube, cached, frame, scaleUV, TILE } from './kit.js';
 import { fitAdd } from './worldfit.js';
 import { roomOcc, occCollider } from './roomocc.js';
+import { HAC } from './deserthac2112.js';   // (DESERTHAC-2112: the yard's walls, the fountain for the well, the guest house's arched west windows: deserthac2112build.js)
 import { D73, HACIENDA } from './desert73.js';   // (DESERT-73, ?desert73=new: the Hacienda)
 import { DL2112 } from './desertleft2112.js';   // (DESERTLEFT-2112: the Hacienda's well on the yard's ground)
 import { E613, EB } from './esmer202.js';   // (ESMER-613, ?esmer613=old: the yard's south wall whole)
@@ -683,14 +684,15 @@ export function buildOldPlaces(C) {
   if (D73) {
     const { bar: Hb, guest: Hg, yard: Y, well: Wl, sage } = HACIENDA;
     const guest = adobe({ name: 'hacienda guest', x: Hg.x, z: Hg.z, w: Hg.w, d: Hg.d, h: Hg.h, ry: 0, tint: '#eab496', shutter: '#c84a3a', door: { side: 'front', u: -0.8 }, shut: true,
-      windows: [{ side: 'front', u: 1.8 }, { side: 'front', u: 1.8, up: true }, { side: 'front', u: -2.2, up: true }, { side: 'left', u: 1.4 }, { side: 'left', u: -1.6, up: true }, { side: 'right', u: 2.0, up: true }, { side: 'back', u: 1.2, up: true }] });
+      windows: [{ side: 'front', u: 1.8 }, { side: 'front', u: 1.8, up: true }, { side: 'front', u: -2.2, up: true }, ...(HAC ? [] : [{ side: 'left', u: 1.4 }, { side: 'left', u: -1.6, up: true }]), { side: 'right', u: 2.0, up: true }, { side: 'back', u: 1.2, up: true }] });
     const bar = adobe({ name: 'hacienda', x: Hb.x, z: Hb.z, w: Hb.w, d: Hb.d, h: Hb.h, ry: 0, tint: '#eab496', shutter: '#c84a3a', door: { side: 'right', u: 1.5 }, shut: true, lived: true, domes: [], roofDeck: true,
       windows: [{ side: 'right', u: -2.6 }, { side: 'front', u: 0.8 }, { side: 'back', u: -0.9 }] });
     // the yard walls joining the two houses (bodies 98, 99) and the well in the yard (100)
     // (ESMER-613, ?esmer613=old: both whole, the yard shut in: the south wall has its old gate's gap back, a plank leaf
     //  swung open flat against it, so the yard and its iron door, the Esmer base's second way out, are reached on foot:
     //  esmer202.js EB.yard.gate)
-    if (!E613) for (const z of [Y.z0, Y.z1]) lowWall((Y.x0 + Y.x1) / 2, z, Y.x1 - Y.x0 - 0.1, 0, 2.6, M.peach);
+    if (HAC) { /* (DESERTHAC-2112: deserthac2112build.js) */ }
+    else if (!E613) for (const z of [Y.z0, Y.z1]) lowWall((Y.x0 + Y.x1) / 2, z, Y.x1 - Y.x0 - 0.1, 0, 2.6, M.peach);
     else {
       const a = Y.x0 + 0.05, b = Y.x1 - 0.05, { x0: g0, x1: g1 } = EB.yard.gate, z = Y.z1;
       lowWall((Y.x0 + Y.x1) / 2, Y.z0, Y.x1 - Y.x0 - 0.1, 0, 2.6, M.peach);
@@ -700,7 +702,7 @@ export function buildOldPlaces(C) {
     }
     // (DESERTLEFT-2112: on the yard's ground, the lowest under its 1.1 m ring (the yard is level at 1.70 m), not on the
     //  guest house's floor level (1.77 m), which stood its base 7 cm over the sand. ?desertleft2112=old(-well): as before)
-    { const { x, z } = Wl, g = DL2112.well ? Math.min(...Array.from({ length: 12 }, (_, k) => H(x + Math.cos(k * Math.PI / 6) * 1.1, z + Math.sin(k * Math.PI / 6) * 1.1)), H(x, z)) : guest.gy; B.add(cyl(1.0, 1.1, 0.9, 14, 1.5), M.stone, x, g + 0.45, z); B.add(cyl(0.72, 0.72, 0.2, 14, 0), M.dark, x, g + 0.85, z); for (const s of [-1, 1]) B.add(cyl(0.07, 0.07, 2.2, 6), M.darkWood, x + s * 0.9, g + 1.1, z); B.add(bbox(2.1, 0.12, 0.3, 0, 1), M.darkWood, x, g + 2.2, z); col({ type: 'cyl', x, z, r: 1.1, top: g + 0.9, noStand: true }); }
+    if (!HAC) { const { x, z } = Wl, g = DL2112.well ? Math.min(...Array.from({ length: 12 }, (_, k) => H(x + Math.cos(k * Math.PI / 6) * 1.1, z + Math.sin(k * Math.PI / 6) * 1.1)), H(x, z)) : guest.gy; B.add(cyl(1.0, 1.1, 0.9, 14, 1.5), M.stone, x, g + 0.45, z); B.add(cyl(0.72, 0.72, 0.2, 14, 0), M.dark, x, g + 0.85, z); for (const s of [-1, 1]) B.add(cyl(0.07, 0.07, 2.2, 6), M.darkWood, x + s * 0.9, g + 1.1, z); B.add(bbox(2.1, 0.12, 0.3, 0, 1), M.darkWood, x, g + 2.2, z); col({ type: 'cyl', x, z, r: 1.1, top: g + 0.9, noStand: true }); }
     // the roof's hatch (scene 24's door zone at 5.42 m, the roof's south-west corner): a low wooden lid on a kerb
     { const g = bar.gy + Hb.h; B.add(bbox(1.1, 0.3, 1.1, 0.03, 1), M.stone, 51.0, g + 0.2, -115.6); B.add(bbox(0.95, 0.08, 0.95, 0, 0.6), M.plank, 51.0, g + 0.38, -115.6, 0, 0.12, 0); }
     // twelve years: the bar's crates by its north wall (body 39), a cart's load by the east path (body 36), jars under the

@@ -3738,3 +3738,9 @@ The cloud has its own word from the owner: only MOSQIN stops. MOSQIN is paused W
 - **No build holds it.** The last release is v248 on itch.io, from before this merge; no desktop build was made of it either. The owner has just been asked here: v249 now, or together with the next round. No version number or date before the owner answers.
 - **DESERTTOWN2 67a605b7a** taken for the round; if your agent's merge of 484bfc551 needs a change, send the new hash.
 - **DESERTPATHS 794fc2039** waits for the owner's answer on its pictures and for your suites.
+
+## The owner's word on the build: wait (22.12)
+
+- Asked here, the owner said yes to waiting: **v249 only when all of Desert Island is finished**, and the cloud asks again before the release. Until then no build.
+- So v249 waits for DESERTPATHS (419), DESERTLAST (421) and DESERTRIM (420; pictures to the owner first). Send each final hash when its suites close.
+- **In the cloud now, under test together:** DESERTEDGE with DESERTCAM, DESERTPOOLS, DESERTSEAM, DESERTTOWN2 67a605b7a, on 484bfc551.
