@@ -48,6 +48,9 @@ import { W1812, kitWater, stillWater } from './oldwater.js';   // (WATER-1812: t
 // (DESERT-1812 D0: the places are their districts' files now, desert1812/*.js; the names here as before)
 import { SCHOOL_SITE, SCHOOL_DOOR, SCHOOL_DOORWAY, HALL, HALL_OLD, hallAt, BUNKHOUSE, COURT, COURT_YARD, D4, WALL_GROUND, SCHOOL_SIGN } from './desert1812/crater.js';
 import { MASK_SITE, POOL, RILL, FORECOURT, PLAZA, HARBOUR_FIGURES, D5, GREEN_LH, RED_LH } from './desert1812/harbour.js';
+import { CRATES2112, ODDSTEPS2112 } from './desertown2112.js';   // (DESERTOWN-2112: the crane's quay's cubes; the plaza's stair; ?crates2112=old, ?oddsteps2112=old)
+import { HF, LV } from './desertflat.js';
+import { FQB, FQ_LINES, fqTopAt } from './desertquay2112.js';   // (FERRYQUAY-2112b: the basin's quay ring: the parapet on its brink, the stair from its wall, no grey ring under it)   // (ODDSTEPS-2112: the levels the plaza's stair joins)
 import { CORRAL, CAMP_GEAR, D3 } from './desert1812/extras.js';
 import { OASIS_D1 } from './desert1812/oasis.js';   // (DESERT-1812 D1: the grove where the oasis is again)
 import { DESERT1812K_KIT } from './desert1812plan.js';
@@ -92,7 +95,7 @@ export function pavedAt(x, z) {
   let p = Math.max(rectW(PLAZA, x, z, 0.8), rectW(FORECOURT, x, z, 0.6));
   if (WALL_GROUND) p = Math.max(p, rectW(WALL_GROUND, x, z, 0.6), rectW(RILL, x, z, 0.6));   // (DESERT-1812 D4: where the dormitory wall stood, the quay's paving; the filled channel, the plaza's)
   const d = Math.max(POOL.x0 - x, x - POOL.x1, POOL.z0 - z, z - POOL.z1);   // (+ outside the pool: the walk is its 2.6 m rim)
-  if (d > -0.5 && d < 3.2) p = Math.max(p, 1 - smoothstep(2.4, 3.2, d));
+  if (d > -0.5 && d < 3.2 && !FQB) p = Math.max(p, 1 - smoothstep(2.4, 3.2, d));   // (FERRYQUAY-2112b: the built ring is the paving there)
   return DP1 ? Math.max(p, dp1Pave(x, z)) : p;   // (DESERT-POLISH-1: the harbour square, the cemetery's walks, the path to the School)
 }
 // how deep the water channel cuts here (0..1)
@@ -337,10 +340,12 @@ export function buildOldPlaces(C) {
     else { const [cx, cz] = f(0, 0.3); camVol(col({ type: 'box', x: cx, z: cz, hw: S.w / 2 + 0.1, hd: 1.7, rot: S.ry, top: top, camSkip: true }), 'school face'); }
     if (!D4) fitAdd({ region: 'desert', name: 'the pool mask', x: W(S.x, S.z).x, z: W(S.x, S.z).z, ry: S.ry, oy: g, w: S.w, d: S.d, base: -0.4, plinth: 0.2, floor: 0, steps: 0.6, openings: [] });
     // the white blocks (bodies 46) and the fallen cubes (45) on the terrace, the horned pillar (body 32) to the north
-    for (const [bx, bz] of [[-74.7, -72.4], [-78.2, -72.7]]) { const bg = H(bx, bz); B.add(bbox(2.95, 2.95, 3.93, 0.08, 1.5), M.white, bx, bg + 1.2, bz); B.add(bbox(3.15, 0.2, 4.13, 0.04, 1), M.stone, bx, bg + 2.75, bz); col({ type: 'box', x: bx, z: bz, hw: 1.5, hd: 2.0, top: bg + 2.85 }); }
+    for (const [bx, bz] of [[-74.7, -72.4], [-78.2, -72.7]]) { const bg = H(bx, bz); B.add(bbox(2.95, 2.95, 3.93, 0.08, 1.5), M.white, bx, bg + 1.2, bz); B.add(bbox(3.15, 0.2, 4.13, 0.04, 1), FQB ? M.white : M.stone, bx, bg + 2.75, bz);   // (FERRYQUAY-2112b: their caps plain, as the blocks: in the quay's paving they read as more paving on top)
+      col({ type: 'box', x: bx, z: bz, hw: 1.5, hd: 2.0, top: bg + 2.85 }); }
     // (FEET-66B: each fallen cube's top tilts 0.08 rad: its collider four strips across the tilt, each at the top's height
     //  at its middle (within 1.7 cm of it); the one box at 1.5 m stood 3.5 cm under its middle and 10 cm off its high edge)
-    for (const [bx, bz, ry] of [[-71.6, -75.6, 0.3], [-68.2, -77.0, 1.2], [-69.8, -78.7, 2.4]]) { const bg = H(bx, bz); B.add(bbox(1.67, 1.67, 1.67, 0.06, 1), M.stone, bx, bg + 0.7, bz, 0, ry, 0.08);
+    // (CRATES-2112: D5's three crates stand on these spots, the original's; the cubes went through them: not built, nor their colliders. ?crates2112=old)
+    if (!(CRATES2112 && D5)) for (const [bx, bz, ry] of [[-71.6, -75.6, 0.3], [-68.2, -77.0, 1.2], [-69.8, -78.7, 2.4]]) { const bg = H(bx, bz); B.add(bbox(1.67, 1.67, 1.67, 0.06, 1), M.stone, bx, bg + 0.7, bz, 0, ry, 0.08);
       for (let k = 0; k < 4; k++) { const u = (k - 1.5) * 0.4175; col({ type: 'box', x: bx + Math.cos(ry) * u, z: bz - Math.sin(ry) * u, hw: 0.26, hd: 0.85, rot: ry, top: bg + 0.7 + 0.835 * Math.cos(0.08) + u * Math.sin(0.08) }); } }
     hornedPillar(-67.0, -90.6, 0, 4.25);
     // the water channel at the mask's foot (the ground is cut by desert.js rillAt) and the arched stone bridge over it
@@ -374,7 +379,16 @@ export function buildOldPlaces(C) {
     // (OVERLAP-SWEEP: each step at least 2 cm over the highest sand under its tread, never lower than the one before: on the
     //  slope's bulge the even rise left three treads up to 24 cm under the sand)
     // (STAIR-1812b: one built stair, as the forecourt's; the colliders as they were. ?stair1812=old: the bricks)
-    { const sx = -56.2, z0 = PLAZA.z1, top0 = H(sx, z0 + 2.6), bot = H(sx, z0 - 1.2), n = 5, S1812 = STAIR1812 ? [] : null; let prev = bot; for (let k = 0; k < n; k++) { const zz = z0 - 0.3 + k * 0.5; let gm = -Infinity; for (const dx of [-1.15, 0, 1.15]) for (const dz of [-0.25, 0.25]) gm = Math.max(gm, H(sx + dx, zz + dz)); const y = prev = Math.max(prev, bot + (top0 - bot) * (k + 1) / n, gm + 0.02); if (S1812) S1812.push({ k: n - 1 - k, va: (n - 1 - k) * 0.5, vb: (n - k) * 0.5, top: y, bot: bot - 0.4, ul: -1.2, ur: 1.2 }); else B.add(bbox(2.4, y - bot + 0.4, 0.52, 0, 1), M.stone, sx, (y + bot - 0.4) / 2, zz, 0, 0, 0, alt(k, 2.4), 1, 1); col({ type: 'box', x: sx, z: zz, hw: 1.2, hd: 0.26, top: y }); }
+    // (ODDSTEPS-2112, the owner 21.12: "weird": HARBOURFLAT made the bank under this stair one plane (0.8 a metre, as
+    //  steep as the stair), so its five treads, each 2 cm over the bank at its back, lay half buried in what reads as flat
+    //  paving. Now one proper flight between the two levels it joins: from the plaza (0.3) at the bank's foot to the rim
+    //  walk (2.3) at its top (desertflat.js NB), ten even rises of 0.2 m on 0.33 m treads, standing on the bank; 1 m
+    //  west, so its foot keeps a way 1.3 m wide past the plaza wall's end to the gap by the basin. ?oddsteps2112=old)
+    if (ODDSTEPS2112 && HF) { const sx = -57.2, zh = FQB ? FQ_LINES.zO : -67.4,   // (FERRYQUAY-2112b: down from the ring's north wall onto the plaza)
+      d = 0.33, lo = LV.plaza, hi = LV.quay, n = Math.round((hi - lo) / 0.2), r = (hi - lo) / n, S1812 = STAIR1812 ? [] : null;
+      for (let i = 0; i < n; i++) { const top = hi - i * r, zz = zh - (i + 0.5) * d; if (S1812) S1812.push({ k: i, va: i * d, vb: (i + 1) * d, top, bot: lo - 0.4, ul: -1.2, ur: 1.2 }); else B.add(bbox(2.4, top - lo + 0.4, d, 0, 1), M.stone, sx, (top + lo - 0.4) / 2, zz, 0, 0, 0, alt(i, 2.4), 1, 1); col({ type: 'box', x: sx, z: zz, hw: 1.2, hd: d / 2 + 0.07, top }); }
+      if (S1812) { const at = (v, u) => [sx + u, zh - v]; stair1812(B, { at, ground: (v, u) => H(...at(v, u)), dir: [0, -1], pieces: S1812, cheek: false, landing: false, seed: 78, world: (a, b) => { const w = W(a, b); return [w.x, w.z]; }, island: 'desert-plaza', stone: '#d6c9b2', shade: 0.7 }); } }
+    else { const sx = -56.2, z0 = PLAZA.z1, top0 = H(sx, z0 + 2.6), bot = H(sx, z0 - 1.2), n = 5, S1812 = STAIR1812 ? [] : null; let prev = bot; for (let k = 0; k < n; k++) { const zz = z0 - 0.3 + k * 0.5; let gm = -Infinity; for (const dx of [-1.15, 0, 1.15]) for (const dz of [-0.25, 0.25]) gm = Math.max(gm, H(sx + dx, zz + dz)); const y = prev = Math.max(prev, bot + (top0 - bot) * (k + 1) / n, gm + 0.02); if (S1812) S1812.push({ k: n - 1 - k, va: (n - 1 - k) * 0.5, vb: (n - k) * 0.5, top: y, bot: bot - 0.4, ul: -1.2, ur: 1.2 }); else B.add(bbox(2.4, y - bot + 0.4, 0.52, 0, 1), M.stone, sx, (y + bot - 0.4) / 2, zz, 0, 0, 0, alt(k, 2.4), 1, 1); col({ type: 'box', x: sx, z: zz, hw: 1.2, hd: 0.26, top: y }); }
       if (S1812) { const zh = z0 - 0.3 + (n - 1) * 0.5 + 0.26, at = (v, u) => [sx + u, zh - v]; stair1812(B, { at, ground: (v, u) => H(...at(v, u)), dir: [0, -1], pieces: S1812, cheek: false, landing: false, seed: 78, world: (a, b) => { const w = W(a, b); return [w.x, w.z]; }, island: 'desert-plaza', stone: '#d6c9b2', shade: 0.7 }); } }
 
     // ---- the great hall in the pool: a stepped plinth rising out of the water, stone walls, a crenellated roof, the
@@ -433,9 +447,9 @@ export function buildOldPlaces(C) {
       if (Hh.ground) R.dormSill = sill;   // (DESERT-1812 D4: the name board's height, desertpolish1.js)
       fitAdd({ region: 'desert', name: 'the school hall', x: W(Hh.x, Hh.z).x, z: W(Hh.x, Hh.z).z, ry, oy: sill, w: Hh.w, d: Hh.d, base: Hh.ground ? low - 0.35 - sill : -3.6, plinth: 0.0, floor: 0.0, steps: 0.6, openings: [{ side: 'back', kind: 'door', x0: -1.6, x1: 1.6, y0: 0, y1: 3.4 }] });
       // the rim walk's parapet along the pool, east of the hall and down the east rim (a low tiled wall; he keeps dry)
-      const par = (x, z, len, ry) => { const g2 = H(x, z); B.add(bbox(len, 0.75, 0.3, 0.04, 1.5), M.stone, x, g2 + 0.2, z, 0, ry, 0); B.add(bbox(len + 0.04, 0.1, 0.42, 0, 1), M.blue, x, g2 + 0.62, z, 0, ry, 0); col({ type: 'box', x, z, hw: len / 2, hd: 0.2, rot: ry, top: g2 + 0.7, noStand: true, seeThrough: true }); };
-      for (let x = HALL_OLD.x + HALL_OLD.w / 2 + 1.4; x < POOL.x1 - 0.2; x += 2.4) par(x, POOL.z0 + 0.15, 2.3, 0);   // (on the brink: the walk behind it stays free)
-      for (let z = POOL.z0 + 1.6; z < POOL.z1 - 0.6; z += 2.4) par(POOL.x1 - 0.25, z, 2.3, Math.PI / 2);
+      const par = (x, z, len, ry) => { const g2 = (FQB && fqTopAt(x, z)) || H(x, z); B.add(bbox(len, 0.75, 0.3, 0.04, 1.5), M.stone, x, g2 + 0.2, z, 0, ry, 0); B.add(bbox(len + 0.04, 0.1, 0.42, 0, 1), M.blue, x, g2 + 0.62, z, 0, ry, 0); col({ type: 'box', x, z, hw: len / 2, hd: 0.2, rot: ry, top: g2 + 0.7, noStand: true, seeThrough: true }); };
+      for (let x = HALL_OLD.x + HALL_OLD.w / 2 + 1.4; x < POOL.x1 - 0.2; x += 2.4) par(x, FQB ? FQ_LINES.zN - 0.25 : POOL.z0 + 0.15, 2.3, 0);   // (on the brink: the walk behind it stays free)
+      for (let z = POOL.z0 + 1.6; z < POOL.z1 - 0.6; z += 2.4) par(FQB ? FQ_LINES.xE + 0.25 : POOL.x1 - 0.25, z, 2.3, Math.PI / 2);   // (FERRYQUAY-2112b: on the ring's coping, behind its faces)
       C.palm(-39.5, -61.1, 0.95, 2.1);   // (body 11/12: the tree east of the pool)
     }
   }

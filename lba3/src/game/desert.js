@@ -107,6 +107,8 @@ import { parapetWalls } from '../engine/sweep318.js';   // (SWEEP-318: a parapet
 import { geo613, mat613, geo142b, piece142Slot } from './props613.js';
 import { N142B } from './nature142.js';   // (NATURE-142 part 2: ?nature142b=old)   // (PROPS-613: ORDER-130's cacti and the dig's buckets; ?props130=old: the code-built ones. NATURE-142 part 2: geo142b, the shrubs and palms)
 import { KEY141 } from './vehicles141.js';   // (VEHICLES-141: the project ferry at the pier; ?vehicles141=old: the code-built one)
+import { DORANBOAT2112 } from './desertown2112.js';   // (DORANBOAT-2112: the moored ferry the one model; ?doranboat2112=old)
+import { mooredFerry2112 } from './ferry2112.js';
 
 export const DESERT = { x: 3400, z: 0 };
 const SIZE = 300, SEGS = 300;   // (the original's island reaches 141 m from our centre; 1 m points, as before, on whole metres: the dig's walls and discs sample as they did)
@@ -1009,7 +1011,8 @@ export function* buildDesertSteps(scene, physics) {
   // (VEHICLES-141: ORDER-141's ferrySmall in the old hull's frame: keel at y 0, along x, the cabin in the middle; its
   //  white hull, teal strake and red boot-top, the wheelhouse, rails and life rings. ?vehicles141=old: the old hull)
   const kf = geo613(KEY141, 'ferrySmall');
-  if (kf) { const m = new THREE.Mesh(kf, mat613()); m.castShadow = true; m.receiveShadow = true; m.name = 'ferry141'; ferry.add(m); }
+  if (DORANBOAT2112) mooredFerry2112(ferry, -0.5);   // (DORANBOAT-2112: Citadel's ferry, the one model of every route; 0.5 m off the arm's face for its fenders. ?doranboat2112=old)
+  else if (kf) { const m = new THREE.Mesh(kf, mat613()); m.castShadow = true; m.receiveShadow = true; m.name = 'ferry141'; ferry.add(m); }
   else {
     const FB = new Batch(ferry);
     FB.add(lathe([[0.01, 0], [1.4, 0.15], [1.7, 0.9], [1.75, 1.6], [1.6, 1.66], [0.01, 1.66]], 20, 1), pm('#e8eef2', 0.4), 0, 0, 0, 0, 0, 0, 3.6, 1, 1);

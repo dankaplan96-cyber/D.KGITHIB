@@ -53,7 +53,7 @@ async function session(q) {
         const h = H(x, z);
         if ((A.dry || A.coast) && (h < 0.1 || nearWater(x, z))) continue;   // (the water and the beach's own run down to it)
         const cell = [[0, 0], [1, 0], [0, 1], [1, 1]].map(([i, j]) => [Math.floor(x) + i, Math.floor(z) + j]);   // (the ground grid's cell the point is in)
-        if (cell.some(([cx, cz]) => F.underArmAt(cx, cz))) continue;   // (under the arm's stone: he walks on the stone)
+        if (cell.some(([cx, cz]) => F.underArmAt(cx, cz) || F.underRingAt?.(cx, cz))) continue;   // (under the arm's stone or the quay ring's floor: he walks on the stone)
         if (A.basin && cell.some(([cx, cz]) => F.wetAt(cx, cz) > 0)) continue;   // (the quay's edge over the water)   // (the basin's, the ferry's berth's and the boat's water)
         if (A.hill && h - yAt(A, x, z) > 1.2) continue;   // (the hill it keeps)
         if (A.part) { const c = [[0, 0], [1, 0], [0, 1], [1, 1]].map(([i, j]) => A.part(Math.floor(x) + i, Math.floor(z) + j)); if (c.some((q) => q !== c[0])) continue; }   // (a ground cell its planes' crease crosses: the grid's own two triangles there)
