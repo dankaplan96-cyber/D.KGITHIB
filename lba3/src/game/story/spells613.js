@@ -119,7 +119,11 @@ export class Spells613 extends ChapterBase {
       });
     }
     // (SPELLS-UNIQUE-2112: at the dig's rim while the nest holds the ramp, out of magic for the lightning: Ilka tops it up)
-    if (id === 'ilka' && this.c4Guard() && A.lightning && g.hero.mp < 3) { this.refill(); g.audio.play('heal'); return c([['ilka', 'su_c4_ilka_mp']], () => g.hud.toast('wz_toast_magic')); }
+    //  (once he has met their shells she says so; before that she tops it up quietly and says what she would have)
+    if (id === 'ilka' && this.c4Guard() && A.lightning && g.hero.mp < 3) {
+      this.refill(); g.audio.play('heal'); g.hud.toast('wz_toast_magic');
+      if (f.su_bounce && !f.su_ilkaMp) { f.su_ilkaMp = true; return c([['ilka', 'su_c4_ilka_mp']]); }
+    }
     // chapter 6: Ker'aooc in Lhar (he heals, as at the School); at the winch, the ward
     if (id === 'keraooc' && this.key === 'pass' && this.placeFirst('keraooc', npc) !== undefined) {
       const h = g.hero; if (h.hp < h.maxHp) { h.hp = h.maxHp; g.audio.play('heal'); g.hud.toast('wz_toast_heal'); }

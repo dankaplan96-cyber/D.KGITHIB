@@ -2035,10 +2035,10 @@ export function* buildDesertSteps(scene, physics) {
         if (SU_DISCS) breath(sx + nx * 0.05, bottomY + 2.1, sz + nz * 0.05, 4, 0.5, 320 + k);                   // round the disc's rim
         else breath(sx - Math.cos(a) * 0.12, bottomY + 2.1, sz - Math.sin(a) * 0.12, 4, 0.5, 320 + k);          // round the disc's rim
         seals[idx] = S;
-        R.ballTargets.push({ x: S.x, y: S.y, z: S.z, r: 0.8, seal: idx });
+        R.ballTargets.push({ x: S.x, y: S.y, z: S.z, r: 0.8, seal: idx, ...(S.face ? { face: S.face } : {}) });
       } else {
         cold[idx] = S;
-        R.ballTargets.push({ x: S.x, y: S.y, z: S.z, r: 0.7, cold: idx });
+        R.ballTargets.push({ x: S.x, y: S.y, z: S.z, r: 0.7, cold: idx, ...(S.face ? { face: S.face } : {}) });
       }
     });
     // a crack beside the last ramp, crusted with the same crystals and breathing warm air: the rule shown safely
@@ -2066,22 +2066,25 @@ export function* buildDesertSteps(scene, physics) {
     // three hold the terrace before it (their homes); a ball or a blade glances off them, the lightning goes through.
     let nest = null;
     if (SPELLSUNIQUE && SPELLS613) {
-      const nA = DIG_RAMPS[2], nR = DIG.r - 8 + 1.5, y2 = BASE - 3.2, r9 = rng(377), spots = [], cols = [];
+      const nA = DIG_RAMPS[2], nR = DIG.r - 8 + 1.5, y2 = BASE - 3.2, r9 = rng(377), parts = [], cols = [];
+      // (the game's own crystals (crystallook.js, CRYSTALS-ONE-LOOK) in the mites' violet: [x, y, z, yaw, tilt, h, r, v],
+      //  each leaning toward (dx, dz))
+      const gem = (x, z, dx, dz, h, r, tilt) => parts.push([x, H(x, z) - 0.06, z, Math.atan2(dx, dz) + (r9() - 0.5) * 0.9, tilt, h, r, (r9() * 4) | 0]);
       for (let i = 0; i < 34; i++) {
         const u = i / 33, b = nA + (u - 0.5) * 0.78, rr = nR + (r9() - 0.5) * 0.7, x = DIG.x + Math.cos(b) * rr, z = DIG.z + Math.sin(b) * rr;
-        const sc = 0.22 + r9() * 0.3 + (Math.abs(u - 0.5) < 0.35 ? 0.12 : 0);
-        spots.push({ x, y: H(x, z) + sc * 0.9, z, s: sc, rx: (r9() - 0.5) * 0.7, ry: r9() * 3, rz: (r9() - 0.5) * 0.7 });
+        const big = Math.abs(u - 0.5) < 0.35 ? 1 : 0.75;
+        for (let j = 0; j < 3; j++) { const t = r9() * 6.28; gem(x + Math.cos(t) * 0.18, z + Math.sin(t) * 0.18, Math.cos(t), Math.sin(t), (0.7 + r9() * 0.75) * big, 0.2 + r9() * 0.1, 0.15 + r9() * 0.45); }
       }
       // (and their crystal crept along the whole lip of the second terrace: the shored wall to the floor is 1.6 m he could
-      //  drop anywhere, so the hedge of spikes runs right round it, lower than the heap at the ramp)
-      const lipR = DIG.r - 8 + 0.85, lip0 = nA + 0.39, lipN = 150;
+      //  drop anywhere, so a low hedge of it runs right round, leaning out over the drop)
+      const lipR = DIG.r - 8 + 0.85, lip0 = nA + 0.39, lipN = 120;
       for (let i = 0; i < lipN; i++) {
-        const b = lip0 + (i + 0.5) / lipN * (Math.PI * 2 - 0.78), rr = lipR + (r9() - 0.5) * 0.35, x = DIG.x + Math.cos(b) * rr, z = DIG.z + Math.sin(b) * rr;
-        const sc = 0.26 + r9() * 0.22;
-        spots.push({ x, y: H(x, z) + sc * 1.1, z, s: sc, h: 2.1, rx: (r9() - 0.5) * 0.6, ry: r9() * 3, rz: (r9() - 0.5) * 0.6 });
+        const b = lip0 + (i + 0.5) / lipN * (Math.PI * 2 - 0.78), rr = lipR + (r9() - 0.5) * 0.3, x = DIG.x + Math.cos(b) * rr, z = DIG.z + Math.sin(b) * rr;
+        gem(x, z, -Math.cos(b), -Math.sin(b), 0.55 + r9() * 0.5, 0.16 + r9() * 0.07, 0.25 + r9() * 0.35);
+        gem(x + Math.cos(b) * 0.2, z + Math.sin(b) * 0.2, Math.cos(b + 1.4), Math.sin(b + 1.4), 0.4 + r9() * 0.35, 0.13 + r9() * 0.05, 0.2 + r9() * 0.3);
       }
-      const crust = nestCrust(spots); group.add(crust);
-      const boxAt = (b, rr, hw, hd) => cols.push(col({ type: 'box', x: DIG.x + Math.cos(b) * rr, z: DIG.z + Math.sin(b) * rr, hw, hd, rot: -Math.atan2(Math.cos(b), -Math.sin(b)), top: y2 + 1.5, noStand: true, seeThrough: true }));
+      const crust = nestCrust(parts, 'violet'); group.add(crust);
+      const boxAt = (b, rr, hw, hd) => cols.push(col({ type: 'box', x: DIG.x + Math.cos(b) * rr, z: DIG.z + Math.sin(b) * rr, hw, hd, rot: -Math.atan2(Math.cos(b), -Math.sin(b)), top: y2 + 3.0, noStand: true, seeThrough: true }));   // (above a jump's reach)
       for (let k = 0; k < 6; k++) boxAt(nA + (k / 5 - 0.5) * 0.72, nR, 0.82, 0.4);
       const lipK = 26, lipSpan = Math.PI * 2 - 0.7;
       for (let k = 0; k < lipK; k++) boxAt(nA + 0.35 + (k + 0.5) / lipK * lipSpan, lipR, lipR * lipSpan / lipK / 2 + 0.12, 0.3);

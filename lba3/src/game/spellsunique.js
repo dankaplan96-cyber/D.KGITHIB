@@ -25,6 +25,7 @@
 // the flashes; one each however many targets), down from one per segment before (6 a jump, up to 18); the ward 1 (as
 // before); a gust 2 (streaks, leaves), down from 5 (its swirl bands); a shelled mite 1 more than a mite; the nest 2.
 import * as THREE from 'three';
+import { crystalMats, bakeCrystals } from './crystallook.js';
 
 const Q = (() => { try { return globalThis.location?.search || ''; } catch { return ''; } })();
 export const SPELLSUNIQUE = !/[?&]spellsunique=old\b/.test(Q);
@@ -337,7 +338,8 @@ export function miteShell() {
     const pos = new Float32Array(n * 3); let o = 0;
     for (const g of parts) { pos.set(g.attributes.position.array, o); o += g.attributes.position.array.length; g.dispose(); }
     const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.computeVertexNormals();
-    const mat = new THREE.MeshStandardMaterial({ color: '#e6f2ff', emissive: '#7a7cff', emissiveIntensity: 0.55, roughness: 0.08, metalness: 0.25, transparent: true, opacity: 0.88, flatShading: true });
+    const mat = new THREE.MeshStandardMaterial({ color: '#dccfff', emissive: '#6a2ad8', emissiveIntensity: 0.5,   // (the violet of their nest: crystallook.js CRYSTAL_TINTS.violet)
+      roughness: 0.08, metalness: 0.25, transparent: true, opacity: 0.88, flatShading: true });
     SHELL = { geo, mat };
   }
   const m = new THREE.Mesh(SHELL.geo, SHELL.mat);
@@ -348,16 +350,12 @@ export function miteShell() {
 // ---------------------------------------------------------------- the shelled mites' nest (chapter 4, the dig's last ramp)
 // The same glassy plates as their shells, heaped across the head of the ramp (one merged mesh, the shells' material);
 // its spots {x, y, z, s, rx, ry, rz} in its parent's frame. The collider and the clearing: desert.js R.dig.nest.
-export function nestCrust(spots) {
-  miteShell();   // (the shared material)
-  const pos = [];
-  for (const p of spots) {
-    const g = new THREE.OctahedronGeometry(1, 0).toNonIndexed();
-    g.scale(p.s * (p.w ?? 1), p.s * (p.h ?? 1.6), p.s * (p.d ?? 0.7)); g.rotateX(p.rx || 0); g.rotateY(p.ry || 0); g.rotateZ(p.rz || 0); g.translate(p.x, p.y, p.z);
-    pos.push(...g.attributes.position.array); g.dispose();
-  }
-  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.computeVertexNormals();
-  const m = new THREE.Mesh(geo, SHELL.mat);
-  m.name = 'su_nest'; m.castShadow = true; m.receiveShadow = true;
-  return m;
+export function nestCrust(parts, tint = 'violet') {
+  // (the game's own crystals, baked: one shell mesh and one core mesh for the whole nest, crystallook.js)
+  const M = crystalMats(tint), G = bakeCrystals(parts, tint), grp = new THREE.Group();
+  const sh = new THREE.Mesh(G.shell, M.shell), co = new THREE.Mesh(G.core, M.core);
+  for (const m of [sh, co]) { m.castShadow = false; m.receiveShadow = false; m.frustumCulled = true; grp.add(m); }
+  sh.geometry.computeBoundingSphere(); co.geometry.computeBoundingSphere();
+  grp.name = 'su_nest';
+  return grp;
 }
