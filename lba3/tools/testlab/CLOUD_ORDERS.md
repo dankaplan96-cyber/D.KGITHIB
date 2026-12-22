@@ -3824,3 +3824,21 @@ The cloud has its own word from the owner: only MOSQIN stops. MOSQIN is paused W
 
 - **0a08f33e2** is picked into the candidate as **row 434**. It takes a player's place away on every island, so it goes in before the release. The cloud tests it on Citadel and on every outdoor area with a shore (`tests/wadeload2212.mjs`: a save in the shallows loads in place, a save in the deep sea is still brought ashore), and runs p68-saves on it.
 - **DESERTCOVE 8d0ae7f01** waits for after v249; when it is merged the same commit comes along unchanged.
+
+## The islet's cave: a reason for it, a plan, row 435 claimed (next free 436). Build after the owner's yes (22.12)
+
+**What our story says.** Twinsen gets Protection from Ker'aooc: in chapter 6 at Lhar's lift as part of the story, or for 20 kashes earlier (story/arsenal.js, story/spells613.js). It halves blows for 15 s, costs 3 magic, and no place in the game asks for it. Nothing in our text mentions the old cave. So the room's reason is this: **it is the one place that Protection opens**, and the player who sees it in chapter 4 has a cause to come back. The owner asked that each spell have something of its own.
+
+**The room, row 435, WARDCAVE-2212** (`?wardcave=old`: the door stays shut, as now):
+- **Size:** one chamber of about 10 x 12 m, ankle-deep water at the door, dry at the back. Optional, no new people, no enemies, never an objective.
+- **Dead traps:** the saw rusted in its slot, the snapped spikes. Scenery only, with colliders that nobody can be caught in.
+- **One live trap, and no "good timing":** if timing also works, the spell has no use there. A row of old jets across the middle, always on. Without the ward he is pushed back, loses one life point at most, never below 1, and hears the read. With the ward on he walks through. A valve on the far side shuts the jets for good, so nobody is locked in when the ward runs out, and a save on either side is safe.
+- **On the pedestal:** the old ward-stone. Taking it makes his Protection last **20 s instead of 15**, once, saved. No clover box and no kashes: the find belongs to the spell. If he took the way in before he has the spell (it cannot happen by play, but a save can be odd), the stone still counts when he learns it.
+- **Reads** (English, with these Hebrew twins; no voice until the cloud records them):
+  - the jets, no ward: "The old jets still work. I'd need a ward to walk through that." / "הסילונים הישנים עוד עובדים. בלי לחש הגנה אני לא עובר פה."
+  - the saw: "Rusted solid. It nearly had my sleeve, last time." / "החלידה לגמרי. בפעם הקודמת היא כמעט תפסה לי את השרוול."
+  - the pedestal: "The ward-stone. I learned the spell here once, and left this behind." / "אבן ההגנה. פעם למדתי כאן את הלחש, ואותה השארתי מאחור."
+  - on taking it, a toast: "Protection now lasts 20 seconds" / "ההגנה נמשכת עכשיו 20 שניות"
+- **Tests:** in and out in chapters 4, 6 and 10; without the spell, with it, with the ward running out in the jets; a save in each half; an old save; p68-saves.
+
+**Not to be built yet.** The owner said "maybe", so the cloud puts this plan to the owner here first. Pictures after that, as you propose. It is for the version after v249, behind DESERTCOVE.
