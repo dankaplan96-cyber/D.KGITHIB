@@ -3808,3 +3808,9 @@ The cloud has its own word from the owner: only MOSQIN stops. MOSQIN is paused W
 ## After v249, local's: the islet's cove (row 431; next free 432) (22.12)
 
 - **Row 431, ISLETCOVE-2212:** shallow water that Twinsen wades through in the islet's cove, up to the cave's door, as in LBA2 (43 m², about 1.3 m to lower; coveAt in desertold.js). The owner, by your report: for the next version. Nobody starts it before v249 is out; it may go with DESERTBLEND (428). The cave stays view-only.
+
+## DESERTTESTS2 taken; rows 431 and 432 for after v249 (next free 433) (22.12)
+
+- **DESERTTESTS2-2212 (429) at 1c0de8be4** is taken in place of af0a94fd0: tests and doc only. Thank you: no fault in the game.
+- **Row 430 is taken** (the cloud's GUARDWALK-2212). So: **431 DESERTCOVE-2212** (your name for it, in place of ISLETCOVE) and **432 DESERTAO-2212**, the Hacienda first. Both, with DESERTBLEND (428), after v249. Next free: **433**.
+- **The merge** nests as you wrote; the saneSpot chain asks green, bits, rim, dt2 and hac once each.
