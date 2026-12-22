@@ -174,8 +174,9 @@ const b2 = await ev(() => { const G = game, Z = G.rooms.zeelich, o = Z.group.pos
 check('a roof: flying at a house wall (3.8 m) he can\'t get on top; he comes back down beside it', b2.r.maxY < 6 + 2.85 && Math.abs(b2.st.y - 6) < 0.3, b2);
 const b3 = await ev(() => { const G = game, Z = G.rooms.zeelich, o = Z.group.position, h = G.hero;
   // the project depot's fence (2.4 m, built against a jump): from the west, fly straight at it
-  const x = o.x + 2.2, z = o.z + 17; P.go(x, z, { tol: 0.4, fight: false }); J.athletic(); P.face(x + 6, z);
-  const st = G.gadgets.jet.stats.fences; const r = J.hold(['Space', 'ArrowUp'], 4); J.land(); return { r, st: J.st(), insideX: o.x + 4, fences: G.gadgets.jet.stats.fences - st }; });
+  const x = o.x + 2.2, z = o.z + 17, go = []; for (let q = 0; q < 4; q++) { const w = P.go(x, z, { tol: 0.4, fight: false }); go.push(w?.r); if (w?.r === 'arrived') break; P.settle(); }   // (somebody may speak to him on the way: hear it out and walk on)
+  J.athletic(); P.face(x + 6, z);
+  const st = G.gadgets.jet.stats.fences; const r = J.hold(['Space', 'ArrowUp'], 4); J.land(); return { go, r, st: J.st(), insideX: o.x + 4, fences: G.gadgets.jet.stats.fences - st }; });
 check('a fence: the depot\'s fence (2.4 m) stops him (his feet must clear its top); he never gets inside', b3.st.x < b3.insideX - 0.3 && b3.r.maxY > 7.9, b3);
 const b4 = await ev(() => { const G = game, Z = G.rooms.zeelich, o = Z.group.position, h = G.hero, P0 = G.physics;
   // a ceiling: ISO a test slab in the open air on the green (bottom 3.0 m up) — the engine has no outdoor overhang over
