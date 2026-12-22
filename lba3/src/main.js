@@ -1677,6 +1677,7 @@ class Game {
   transWalk(dt) {
     const h = this.hero, T = this.trans;
     if (!T.walk || T.hold || h.dead) return;
+    if (T.called && T.still) { h.vel.set(0, 0); h.fwdSpeed = 0; h.speed = 0; return; }   // (BUNKDOOR-2212, story/ihomes.js: he stands where he came out)
     if (WALL512 && T.called && T.held) { h.vel.set(0, 0); h.fwdSpeed = 0; h.speed = 0; return; }   // (WALL512: the black settle frames, above: still)
     const sp = 2.2 * (T.called ? Math.min(1, 1.6 - (T.t - 0.35) / 0.35) : 1);   // (slows to a stop as the screen clears)
     const dx = Math.sin(h.angle) * sp * dt, dz = Math.cos(h.angle) * sp * dt;
@@ -1714,6 +1715,7 @@ class Game {
       if (R.outdoor) { this.env.setInterior(false); this.env.setRegion(R.env); } else { this.env.setRegion(null); this.env.setInterior(true, R.indoor); }   // (ROOM-LIGHT: a room lit by its own lamps dims the daylight fill, R.indoor)
       this.renderer.setGrade?.(R.grade, R.gradeTint);   // (WA-13 follow-up: an area's own palette)
       // (a story exit may name only the room, { room }: then the room's own spawn — never a position without x/z)
+      if (spawn?.still && this.trans) this.trans.still = true;   // (BUNKDOOR-2212: no walk on from this landing)
       const sp = this.clearOfDoors(spawn && Number.isFinite(spawn.x) && Number.isFinite(spawn.z) ? spawn : R.spawn, R);
       const h = this.hero;
       this.resetCombat();
