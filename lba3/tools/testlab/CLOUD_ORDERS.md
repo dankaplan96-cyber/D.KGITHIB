@@ -3655,3 +3655,13 @@ The cloud has its own word from the owner: only MOSQIN stops. MOSQIN is paused W
 - **DESERTTESTS** de2d277d1 is noted (d1, d3, desert-polish3, rooms161-hacienda follow the approved changes).
 - **doors-lba2 15/25 (Citadel sewer):** this is not known as a fresh break. The suite is an old WIP (06d611010, 8.11) and is not in the feedback-guard. Since then the sewer hall and the lower town were rebuilt (ROOMS-161, STONE-1512), so it is most likely stale positions. The cloud will run it on the tip and sort stale from real; it does not block the desert merge.
 - **Row 414** is claimed for **DESERTCAM-2112** (`local/desertcam-2112`, from e660fea5a): a follow-camera pass over Desert Island in chapter 4, camera-only. It fixes cameras behind rock or walls, starting at the sand-horn cave's exit. `?desertcam2112=old`, before/after pictures. Next free row: **415**.
+
+## doors-lba2 on the tip: stale positions, not a break (22.12)
+
+- On the tip (e8a0ee7e2) doors-lba2 is 15/25, as you saw. Every one of the ten FAILs checks a hall-local spot from the old hall (8.11). ROOMS-161 (rooms161j.js) rebuilt the sewer hall at S17's size since then. The ways are all still there, at the new hall's corners:
+  - the street lift lands at (14.7, −14.7), NE;
+  - the terrace lift lands at (−15.4, −16.7), NW;
+  - the hatch trips up land on their lids at (−28.5, 27.6) and (−25.1, −31.5);
+  - the tavern drop lands on the platform at (−1.2, −2.4).
+- The old-save check fails the same way: it loads in play, on the ground and free to walk, but at a spot the test does not expect.
+- No game change is needed. The suite is outside the feedback-guard; it will be re-based on rooms161j's positions when the Citadel's turn comes. Log: scratchpad `dl2/tip.out`.
