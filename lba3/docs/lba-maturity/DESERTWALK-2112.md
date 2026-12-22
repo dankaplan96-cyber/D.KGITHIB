@@ -13,7 +13,10 @@ islet). Evidence: Automated runtime (headless Chromium) and screenshots; not pla
 
 ## Part 1: desert-polish2 1e and 2c "stuck" at the cove east of the Hacienda
 
-Test route, not the world. The point (57, −104) is in the original's cove (LBA2 height 0, our ground −0.8, 0.6 m of
+(Corrected by DESERTPOOLS-2112, 22.12: this was wrong about the original. LBA2 has no cove there: (57, −104) is its dry
+sand path, at height 0, which our coast took for sea. The ground is dry now; the route is the same.)
+
+Test route, not the world. The point (57, −104) is in the cove we had there (LBA2 height 0, our ground −0.8, 0.6 m of
 water). The hero wades there (wade floor 0.75 m) and walks out of it in every direction, and from the hall's south door
 to the Hacienda he arrives. The harness planner's step probe has no wade floor (physics stops at 0.35 m), so from water
 deeper than that it found no step and gave up; 1e also hit the steep ridge at (53.3, −87). Fix: tests/desert-polish2.mjs

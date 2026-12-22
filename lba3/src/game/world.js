@@ -16,7 +16,7 @@ import { buildTown, townHeight, streetDist, bugFootDist, LAWN_FENCE, HOUSE_PADS,
 import { treeGeometry, rockGeometry, grassClumpGeometry, flowerGeometry, tulipGeometry, palmGeometry, FLICKER1 } from './vegetation.js';
 import { buildIsland, keepClear, keepClearNew, STUMP, SHIFT, ISLET, QUAY_R, HARBOUR_PLAT, PIER_L, plateauStairAt, plateauStairGround, PLATEAU_STAIR_BOX } from './island.js';
 import { buildDinoFly, DINO_AT, dinoLane } from './dinofly.js';
-import { buildLighthouse, LH_STEPS, LH_STEP_W, LH_ANNEX } from './lighthouse.js';
+import { buildLighthouse, LH_STEPS, LH_STEP_W, LH_ANNEX, LH_CHEEK } from './lighthouse.js';
 import { buildStatue } from './statue.js';
 import { buildCliffRocks, stoneColumnGeometry, plateauStonesGeometry, ROCKS_OLD, rockFootColliders } from './cliffs.js';
 import { setLod, LOD_DETAIL, setLodDetail, BATCH, LodBatch, mergeGeos } from './kit.js';
@@ -1947,6 +1947,10 @@ export function* buildWorldSteps(parentScene) {
     physics.add({ type: 'box', x: L.x, z: L.z + (LH_ANNEX.z0 + LH_ANNEX.z1) / 2 + 0.03, hw: LH_ANNEX.hw + 0.05, hd: (LH_ANNEX.z1 - LH_ANNEX.z0) / 2 + 0.03, rot: 0, top: g + LH_ANNEX.top });   // (CITADEL-85: the annex, whose front corners stand outside the cylinder)
     physics.add({ type: 'box', x: L.x, z: L.z + 3.05, hw: LH_STEP_W / 2, hd: 0.25 + 0.12, rot: 0, top: g + 0.15, stair: true });   // (the doorstep, lighthouse.js, to z 3.3)
     for (const S of LH_STEPS) physics.add({ type: 'box', x: L.x, z: L.z + (S.z0 + S.z1) / 2, hw: LH_STEP_W / 2, hd: (S.z1 - S.z0) / 2 + 0.12, rot: 0, top: g + S.top, stair: true });   // (the steps up to the door; +0.12: overlapping, no seam to drop through under groundAt's 5 cm shrink, as the rooms' stairs)
+    // (FINISH-2112: the steps' cheeks, lighthouse.js LH_CHEEK: beside each step, 0.5 m over its tread, never stood on; the
+    //  doorstep's sides are the annex's front wall)
+    if (LH_CHEEK) for (const [i, S] of LH_STEPS.entries()) for (const sx of [-1, 1]) { const za = i ? S.z0 : LH_CHEEK.z0 - 0.03;   // (the first back to the annex's face: no slot between them for the slot fill)
+      physics.add({ type: 'box', x: L.x + sx * LH_CHEEK.x, z: L.z + (za + S.z1) / 2, hw: LH_CHEEK.cw / 2 + 0.03, hd: (S.z1 - za) / 2 + 0.03, rot: 0, top: g + S.top + 0.5, noStand: true, block: true, seeThrough: true }); }
     W.lighthouse = { lampMat, beam, light, power: 0 };
     W.updaters.push((dt, t) => {
       const p = W.lighthouse.power, n = W.lighthouse.night || 0;   // (SKY-261: `night`, the lantern lit at night by sky261.js; 0 without it)
