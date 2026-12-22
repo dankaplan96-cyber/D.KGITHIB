@@ -631,8 +631,9 @@ function climbTopThreshold(k, M, physics, T, yt) {
 const PARAPET = 0.66;
 // (CLOUD_ORDERS 17: each run's body, coping and base course sheared to the incline, not tilted, so a run's ends stand
 //  plumb: a tilted body 4–6 m deep over the yard pushed its foot a metre past the corner)
-function climbParapet(k, M, physics, T, A, s0, s1, oc, th, hp, side = -1, foot = 0.08) {
-  const N = Math.max(1, Math.ceil((s1 - s0) / 3.1)), step = (s1 - s0) / N, oi = oc + side * th / 2, ob = oc - side * (th / 2 + 0.2);
+function climbParapet(k, M, physics, T, A, s0, s1, oc, th, hp, side = -1, one = false) {
+  // (one: FINISHCIT-2212, along the even road the wall, its coping and its base course are each one straight piece)
+  const N = one ? 1 : Math.max(1, Math.ceil((s1 - s0) / 3.1)), step = (s1 - s0) / N, oi = oc + side * th / 2, ob = oc - side * (th / 2 + 0.2);
   for (let i = 0; i < N; i++) {
     const sa = s0 + i * step, sb = sa + step, ya = hp(sa) + PARAPET, yb = hp(sb) + PARAPET, t = (yb - ya) / step;
     let D = 0;
@@ -643,8 +644,14 @@ function climbParapet(k, M, physics, T, A, s0, s1, oc, th, hp, side = -1, foot =
     k.add(sheared(rbox(th + 0.1, 0.14, step + 0.04, 0.03), t), M.cap, mx, ym + 0.07, mz, A.a);
     // (CLIMB-2: a base course along the wall's foot on the paving side, 8 cm proud: the ground's grid is 0.9 m, so the
     //  last few centimetres of paving at the wall's face can't follow the incline exactly; the course is the edge there)
-    { const yb = (hp(sa) + hp(sb)) / 2; onRun(k, rbox(0.28, 0.5, step + 0.04, 0.03), M.wall, A, (sa + sb) / 2, oi + side * 0.13, yb + foot - 0.25, (hp(sb) - hp(sa)) / step); }
-    for (let j = 0; j < 3; j++) { const a = sa + (j / 3) * step, b = sa + ((j + 1) / 3) * step, [px, pz] = A.at((a + b) / 2, oc), hm = Math.max(hp(a), hp(b)); climbRailCol(physics, px, pz, th / 2 + 0.05, step / 6 + 0.05, A.a, hm + PARAPET + 0.14, hm + 1.1); }   // (in thirds: the camera passes close over them; over the parapet to 1.1 m, as the railing stood)
+    // (one: from pillar to pillar, its top parallel to the coping and over the highest ground of the yard's bank along the
+    //  whole run, which comes to the wall's face over the lower road; plain dressed stone in the wall's tone, as the wall's
+    //  own courses would cut it into blocks)
+    if (one) { const e = POST_W / 2 - 0.03, a = sa + e, b = sb - e, m = (hp(sb) - hp(sa)) / step, at = (s) => hp(sa) + m * (s - sa); let up = 0.05, dn = 0;
+      for (let s = a; s <= b; s += 0.1) for (const o of [0, 0.13, 0.26]) { const d = T(...A.at(s, oi + side * o)) - at(s); up = Math.max(up, d); dn = Math.min(dn, d); }
+      const top = up + 0.03, d = top - dn + 0.2; onRun(k, rbox(0.28, d, b - a, 0.03), M.course, A, (a + b) / 2, oi + side * 0.13, at((a + b) / 2) + top - d / 2, m); }
+    else { const yb = (hp(sa) + hp(sb)) / 2; onRun(k, rbox(0.28, 0.5, step + 0.04, 0.03), M.wall, A, (sa + sb) / 2, oi + side * 0.13, yb + 0.08 - 0.25, (hp(sb) - hp(sa)) / step); }
+    const J = one ? 9 : 3; for (let j = 0; j < J; j++) { const a = sa + (j / J) * step, b = sa + ((j + 1) / J) * step, [px, pz] = A.at((a + b) / 2, oc), hm = Math.max(hp(a), hp(b)); climbRailCol(physics, px, pz, th / 2 + 0.05, step / J / 2 + 0.05, A.a, hm + PARAPET + 0.14, hm + 1.1); }   // (in thirds: the camera passes close over them; over the parapet to 1.1 m, as the railing stood)
   }
 }
 // the second leg's east wall (CLIMB_WALL, to the landing at the yard's edge), then (CLOUD_ORDERS 17) the landing's south
@@ -652,9 +659,7 @@ function climbParapet(k, M, physics, T, A, s0, s1, oc, th, hp, side = -1, foot =
 // to 1.8 m short of the stump. Posts: the leg's foot, the leg's end where the landing's wall leaves it, the corner, the end
 function climbRampWall(k, M, physics, T) {
   const R = RW, C = CLIMB_WALL, th = PAR_TH, om = (C.o0 + C.o1) / 2;
-  // (FINISHCIT-2212: beside the even road, lower than the old one, the yard's bank came up to 0.15 m over the base course
-  //  at the wall's face, in waves: the course stands 0.22 m over the paving there and covers it)
-  climbParapet(k, M, physics, T, R, C.s0, C.s1, om, th, (s) => T(...R.at(s, 0)), -1, CIT2212.road ? 0.22 : 0.08);
+  climbParapet(k, M, physics, T, R, C.s0, C.s1, om, th, (s) => T(...R.at(s, 0)), -1, CIT2212.road);
   for (const s of [C.s0, C.s1]) { const [px, pz] = R.at(s, om); climbPost(k, M, physics, px, pz, T(...R.at(s, 0)), 1.5, R.a); }
   // the landing's south edge, west to east (o: to the south; the paving at −o), level with the landing's paving
   const zS = (W_SOUTH[1] + W_SOUTH[3]) / 2, xE = (W_EAST[0] + W_EAST[2]) / 2, S = axis([S1_POST[0], zS], [xE, zS]);
@@ -813,7 +818,9 @@ function asylumSteps(scene, physics) {
   //  as it is, not the near-black grey blocks; ?stone1412=old)
   const wall = ST1412 ? cachedMat('climbWall1412', () => { const t = textures().fortStone, m = new THREE.MeshStandardMaterial({ map: t, color: TONE1412.wall, roughness: 0.88, emissive: TONE1412.wallShade, emissiveMap: t }); m.userData.tile = 3.2; return m; }) : MAT.stone('grey', 2);
   const pave = cachedMat('climbPave2212', () => { const m = new THREE.MeshStandardMaterial({ map: textures().cobble, color: TONE1412.deck, roughness: 0.88 }); m.userData.tile = 4; return m; });   // (the terrain's own paving, at its size: busy1812.js paveS)
-  const M = { pave, tread: stepMat(false), riser: stepMat(true), wall, cap: MAT.plaster('#e2dccf'), iron: MAT.paint('#2a9a8a', 0.4) };
+  const M0 = MAT.plaster('#e2dccf');
+  const course = cachedMat('climbCourse2212', () => new THREE.MeshStandardMaterial({ map: M0.map, color: '#9f9c9d', roughness: 0.9, emissive: TONE1412.wallShade, emissiveMap: M0.map })); course.userData.tile = 2;   // (the coping's dressed stone in the wall's tone: no texture of its own)
+  const M = { pave, course, tread: stepMat(false), riser: stepMat(true), wall, cap: M0, iron: MAT.paint('#2a9a8a', 0.4) };
   const yt = climbFlight(k, M, physics, T);
   climbRampWall(k, M, physics, T);
   climbShelfWall(k, M, physics, T);
