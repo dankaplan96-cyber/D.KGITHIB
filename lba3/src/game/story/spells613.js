@@ -174,11 +174,12 @@ export class Spells613 extends ChapterBase {
     this._suLine = { t: 0.45, keys: [src === 'ball' ? 'su_bounce_ball' : 'su_bounce_hand'], then: () => { if (this.A.lightning && this.game.hero.combat?.weapon !== 'lightning') this.game.hud.toast('sp_c4_toast_mites', { r: this.game.hud.kref('swap'), k: this.game.hud.kref('attack') }, 4200); } };
   }
   // chapter 6: an ice mite's slide broke on the ward (enemies.js), or floored him without it: a line, once each. Said
-  // once the mites near him have let up (calm), never as a box over the fight; the ward's key comes as a toast at once
-  wardTurned() { const f = this.f; if (f.su_wardTurn || !this.isTwinsen()) return; f.su_wardTurn = true; this._suLine = { t: 0.3, calm: true, keys: ['su_ward_turned'] }; }
-  slideHit() { const f = this.f; if (f.su_wardNeed || !this.A.protect || !this.isTwinsen() || this.game.gadgets?.warded) return; f.su_wardNeed = true; this.game.hud.toast('sp_c6_toast_ward', { i: this.game.hud.kref('inventory') }, 4200); this._suLine = { t: 1.4, calm: true, keys: ['su_ward_need'] }; }
-  // (no live enemy within 12 m of him still at him: chasing, rearing, sliding, spinning)
-  calm() { const h = this.game.hero; return !this.game.enemies.some((e) => e.alive && e.present && /^(chase|windup|lunge|slidewind|slide|skid|slam)$/.test(e.state) && Math.hypot(e.pos.x - h.pos.x, e.pos.z - h.pos.z) < 12); }
+  // once the fight is over (calm), never as a box over it; the ward's key comes as a toast at once
+  wardTurned(m) { const f = this.f; if (f.su_wardTurn || !this.isTwinsen()) return; f.su_wardTurn = true; this._suLine = { t: 0.3, calm: this.kin(m), keys: ['su_ward_turned'] }; }
+  slideHit(m) { const f = this.f; if (f.su_wardNeed || !this.A.protect || !this.isTwinsen() || this.game.gadgets?.warded) return; f.su_wardNeed = true; this.game.hud.toast('sp_c6_toast_ward', { i: this.game.hud.kref('inventory') }, 4200); this._suLine = { t: 1.4, calm: this.kin(m), keys: ['su_ward_need'] }; }
+  // (the fight over: none of that mite's kind (its id without the number: imite) left alive within 60 m of him)
+  kin(m) { return (m?.def?.id || m?.id || 'mite').replace(/\d+$/, ''); }
+  calm(kin) { const h = this.game.hero; return !this.game.enemies.some((e) => e.alive && e.present && (e.def?.id || e.id || '').startsWith(kin) && Math.hypot(e.pos.x - h.pos.x, e.pos.z - h.pos.z) < 60); }
   // chapter 10: the ball at the shelter's straw or fan (Story.ballHit): it doesn't do there; a line, once each
   ballHit(p) {
     if (!SPELLSUNIQUE || !this.on || this.key !== 'throttle' || !this.fort || this.game.room || !this.isTwinsen()) return false;
@@ -395,7 +396,7 @@ export class Spells613 extends ChapterBase {
     if (SPELLSUNIQUE) {
       this.guardTick(dt);
       // (SPELLS-UNIQUE-2112: its one-time lines, once his pose is over and he is in play)
-      if (this._suLine && g.state === 'play' && !g.trans && (this._suLine.t -= dt) <= 0 && !h.combat?.busy && (!this._suLine.calm || this.calm())) { const L = this._suLine; this._suLine = null; this.chain(L.keys.map((k) => ['hero', k]), () => L.then?.()); }
+      if (this._suLine && g.state === 'play' && !g.trans && (this._suLine.t -= dt) <= 0 && !h.combat?.busy && (!this._suLine.calm || this.calm(this._suLine.calm))) { const L = this._suLine; this._suLine = null; this.chain(L.keys.map((k) => ['hero', k]), () => L.then?.()); }
     }
     // (a catch-up's toast, at the first frame of play after a load or a chapter's card)
     if (this._toast && g.state === 'play' && !g.trans && !g.cutscene) { const T = this._toast; this._toast = null; g.hud.toast('sp_toast_catch', { what: T.map((k) => t('it_' + k)).join(', ') }, 4200); }

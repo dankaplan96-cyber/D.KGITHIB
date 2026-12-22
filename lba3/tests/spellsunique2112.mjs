@@ -185,9 +185,10 @@ const ds = await ev(() => { const G = game, D = G.rooms.desert.dig, h = G.hero, 
     for (const r of [2.6, 3.4]) { if (f['c4_seal' + i]) break;
       const x = s.x + s.face.x * r, z = s.z + s.face.z * r; P.go(x, z, { tol: 0.4, maxT: 30, fight: false }); P.settle(); P.face(s.x, s.z, 1.5);
       for (let w = 0; w < 120 && G.ball.state !== 'idle'; w++) G.step(1 / 30);
-      const TG = (G.room?.ballTargets || D.ballTargets || []).find((t) => t.seal === i), done0 = TG?.done; const cold0 = f.c4_coldHits || 0; G.ball.aimT = undefined; P.tap('KeyF', 0.05); let minD = 99, aim = null, dot = null, st = [];
+      const TG = (G.room?.ballTargets || D.ballTargets || []).find((t) => t.seal === i), done0 = TG?.done; const cold0 = f.c4_coldHits || 0; G.ball.aimT = undefined; const hl = []; G.ballHitTest = function (pp, b) { const rr = Object.getPrototypeOf(this).ballHitTest.call(this, pp, b); const dd = Math.hypot(pp.x - s.x, pp.y - s.y, pp.z - s.z); if (dd < 1.3 && hl.length < 12) hl.push([+dd.toFixed(2), +((pp.x - s.x) * s.face.x + (pp.z - s.z) * s.face.z).toFixed(2), rr ? (rr.result || 'y') : 0, G.ball.state, G.ball.aimT === TG, !!TG?.done, G.room?.id, G.story.cur?.key]); return rr; };
+      P.tap('KeyF', 0.05); let minD = 99, aim = null, dot = null, st = [];
       for (let w = 0; w < 60; w++) { G.step(1 / 30); if (aim == null && G.ball.aimT !== undefined) aim = name(G.ball.aimT); if (!st.length || st[st.length - 1] !== G.ball.state) st.push(G.ball.state); if (G.ball.state === 'fly') { const dd = Math.hypot(G.ball.pos.x - s.x, G.ball.pos.y - s.y, G.ball.pos.z - s.z); if (dd < minD) { minD = dd; dot = +((G.ball.pos.x - s.x) * s.face.x + (G.ball.pos.z - s.z) * s.face.z).toFixed(2); } } }
-      P.settle(); o.tries.push({ r, at: [+(h.pos.x - x).toFixed(2), +(h.pos.z - z).toFixed(2)], aim, minD: +minD.toFixed(2), dot, done0, tgr: TG?.r, st: st.join('>'), on: !!f['c4_seal' + i], cold: (f.c4_coldHits || 0) - cold0 }); }
+      delete G.ballHitTest; P.settle(); o.tries.push({ r, at: [+(h.pos.x - x).toFixed(2), +(h.pos.z - z).toFixed(2)], aim, minD: +minD.toFixed(2), dot, done0, tgr: TG?.r, st: st.join('>'), hl, on: !!f['c4_seal' + i], cold: (f.c4_coldHits || 0) - cold0 }); }
     o.on = !!f['c4_seal' + i]; o.cold = o.tries.reduce((n, t) => n + t.cold, 0); out.push(o); }
   return { out, seals3: !!f.c4_seals3 }; });
 check('ch4: a throw at each warm disc from before its face (THROW) opens that disc, never a cold one (DISCAIM)', ds.out.every((o) => o.already || (o.on && o.cold === 0)) && ds.seals3, ds);
