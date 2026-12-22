@@ -662,6 +662,27 @@ const _box = new THREE.Box3(), _fr = new THREE.Frustum(), _pm = new THREE.Matrix
 //  frames between box refreshes and between candidate-list refreshes)
 const FAR_REACH = 400, FAR_MARGIN = 2, FAR_REFRESH = 30, FAR_LIST_REFRESH = 120;
 const BASE_OBR = THREE.Object3D.prototype.onBeforeRender;
+// STUTTER-2212: the list of hideFar's candidates without the frame that made it all again. Every 120 frames, and in every
+// frame a thing was added to the scene or left it (a fight: each spark, drop and shot), all ~15 000 objects were walked and
+// every candidate's box was worked out afresh. Now each of the scene's own subtrees keeps its verdict and its box: a new one
+// is judged when it comes, a few of the old ones are judged again each frame (each within the same 120 frames), and the
+// boxes' 30-frame refreshes fall in different frames. The walk of a subtree ends at the first thing that rules it out.
+// The same rule, never an older answer. `?stutter2212=old` (or `=old-far`): as before.
+const FARSPREAD = typeof location === 'undefined' || !/[?&]stutter2212=(?:[\w,-]*,)?(?:old|old-far)(?![\w-])/.test(location.search);
+// may the fog rule take this subtree whole? (`meshes` of it counted in _farMeshes)
+let _farMeshes = 0;
+const farFit = (o) => {
+  if (o.isLight || o.isCamera || o.isSkinnedMesh || o.isInstancedMesh || o.isBatchedMesh || o.isPoints || o.isLine || o.isSprite || o.isBone) return false;
+  if (o.isMesh) {
+    _farMeshes++;
+    const M = o.material;
+    if (!o.frustumCulled || o.onBeforeRender !== BASE_OBR || !o.geometry?.attributes?.position || !takesFog(M)) return false;
+    if (Array.isArray(M)) { for (const m of M) if (m.blending !== THREE.NormalBlending) return false; } else if (M.blending !== THREE.NormalBlending) return false;
+  }
+  const C = o.children;
+  for (let i = 0; i < C.length; i++) if (!farFit(C[i])) return false;
+  return true;
+};
 export class BoxCull {
   constructor() { this.lists = new WeakMap(); this.off = []; this.layered = []; this.enabled = true; this.n = 0; this.tested = 0; this.nFog = 0; this.nCast = 0; this.nFar = 0; this.far = !(typeof location !== 'undefined' && /[?&]nofar/.test(location.search)); }
   // the area's terrain tiles and instanced tiles (found once per area root; a tile's box is recomputed when its
@@ -733,7 +754,8 @@ export class BoxCull {
     this.nFar = 0;
     if (!this.enabled || this.far === false || !scene || !root || !camera || !(far < Infinity)) return;
     const F = (this.farTick = (this.farTick || 0) + 1);
-    if (!this.farList || this._farN !== scene.children.length || F - this._farT >= FAR_LIST_REFRESH || this._farRoot !== root) this.farCandidates(scene, root, F);
+    if (FARSPREAD) this.farSpread(scene, root, F);
+    else if (!this.farList || this._farN !== scene.children.length || F - this._farT >= FAR_LIST_REFRESH || this._farRoot !== root) this.farCandidates(scene, root, F);
     camera.updateMatrixWorld();
     _iv.copy(camera.matrixWorld).invert();
     _fr.setFromProjectionMatrix(_pm.multiplyMatrices(camera.projectionMatrix, _iv));
@@ -751,6 +773,24 @@ export class BoxCull {
       c.visible = false; this.off.push(c); this.nFar++;
     }
     this.n += this.nFar;
+  }
+  // (STUTTER-2212: the same list, kept: `farKept` a subtree → its entry, whose `ok` is the verdict)
+  farSpread(scene, root, F) {
+    const C = scene.children, n = C.length, K = (this.farKept ??= new WeakMap());
+    const judge = (c, E) => { _farMeshes = 0; E.at = F; E.ok = !(c.isLight || c.isCamera || c.isScene) && farFit(c) && _farMeshes > 0; return E; };
+    if (!this.farList || this._farRoot !== root) { this.farKept = null; this.farList = []; this._farRoot = root; this._farN = -1; this._farI = 0; return this.farSpread(scene, root, F); }   // (another area: all judged afresh, behind the change's black screen)
+    let again = this._farN !== n;
+    // (the old ones, in turn: all of them within FAR_LIST_REFRESH frames)
+    for (let k = Math.ceil(n / FAR_LIST_REFRESH); k > 0 && n; k--) { const c = C[this._farI = (this._farI + 1) % n], E = K.get(c); if (c === root) continue; if (E) { const was = E.ok; if (judge(c, E).ok !== was) { E.box = null; again = true; } } else again = true; }
+    if (!again) return;
+    this._farN = n; const L = this.farList; L.length = 0;
+    for (let i = 0; i < n; i++) {
+      const c = C[i]; if (c === root) continue;
+      let E = K.get(c);
+      if (!E) { K.set(c, E = judge(c, { o: c, box: null, m: new THREE.Matrix4(), t: -Infinity, lag: i % FAR_REFRESH, casts: false, draws: 0, ok: false })); }
+      else if (F - E.at > FAR_LIST_REFRESH) { E.box = null; judge(c, E); }   // (one that was out of the scene for a while)
+      if (E.ok) L.push(E);
+    }
   }
   farCandidates(scene, root, F) {
     const L = (this.farList = []);
@@ -783,7 +823,7 @@ export class BoxCull {
       draws++; if (o.castShadow) casts = true;
     });
     if (!ok || !Number.isFinite(B.min.x + B.min.y + B.min.z + B.max.x + B.max.y + B.max.z)) { E.draws = 0; E.box = null; E.t = F; E.m.copy(c.matrixWorld); return false; }
-    E.casts = casts; E.draws = draws; E.t = F; E.m.copy(c.matrixWorld);
+    E.casts = casts; E.draws = draws; E.t = F - (E.lag || 0); E.lag = 0; E.m.copy(c.matrixWorld);   // (STUTTER-2212, lag: the first refresh a little early, so they do not all fall in one frame)
     return true;
   }
   restore() {
