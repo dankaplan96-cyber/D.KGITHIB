@@ -73,3 +73,23 @@ All 21 desert suites PASS on 0e9654ac9 plus this branch's test changes.
 - **Buildings (the bunkhouse `s28` on D4's research post; `ihomes.js` and `desert1812/extras.js` are outside this task)**: the bunkhouse's exit landing (83.1–83.6, −13.7) is cramped. It sits 0.7 m from the post cabin's porch corner post (82.9, −13.14) and 2.2 m from that cabin's door ring (81.7, −12.15). A player who comes out and turns back can graze the post and step into the cabin instead. It is not a trap. A landing 1 m further south, or the door's own stand (84.76, −13.9), would avoid it. Not changed here.
 - **Harness (whoever owns `tests/lib/player.js`)**: the planner finds no way out from a start in wading water, and from the bunkhouse's landing it detours round the stoop.
 - The old pool's disc still has −0.5 m at (−35, −15), outside the paving and its blend. That is exactly at d1's limit, the same with `?harbourflat=old`, and it predates this work.
+
+## DESERTTESTS2-2212: three checks moved since (22.12)
+
+Registry row 429. Branch `local/deserttests2-2212`, on af0a94fd0. `desert1812d2` and `desert1812d4` were green on 0e9654ac9 and had
+three failing checks on af0a94fd0. **All three were stale: an approved change had moved the thing on purpose.** No fault in the
+game, so no switch: only the two tests changed. Each check still tests what it was written for, and each got stricter.
+
+| Check | Commit and switch that moved it | What stands there | The check now |
+|---|---|---|---|
+| `desert1812d4` 1, the harbour's old forecourt: 14 colliders | dbf81352c, FERRYQUAY-2112h; none of them with `?ferryquay2112=old`, all 14 with `?deserttown2=old` | One thing: the built ramp from the crane yard (1.3 m) down to the plaza (0.3 m), x -68 to -66. Its treads are 0.1 m deep, 20 in all, 14 inside the box the check counts in. No leftovers, and none of DESERTTOWN2's pieces | The ramp's treads are told apart by their exact length and place; anything else there still counts, and there is nothing. New: the treads fall in even steps, and he walks up the ramp and down again |
+| `desert1812d2` 5, the letter box and the kerb | bbf36cedd, FINISH-2112; `?finish2112=old` has the old place | The kerb. The street's paving ends at x -66.4 now, where the flight to the arch starts, and the kerb lies on that end (-66.55). The letter box had not moved | The kerb on the paving's new end, and the flight reaching to within 1 m of the arch. New: by the keys he reads the letter box from the terrace, reads the kerb, and goes on over it through the arch |
+| `desert1812d2` 3, the old save at (-50, 2) | 8e29ad3cf, DESERTTOWN2-2112; `?deserttown2=old` sends it to the plaza | One of the original's two rocks on Baldino's terrace stands on that spot. The save steps out beside it, 1 m away, on the terrace, clear | Beside the rock, on the terrace, clear, and by the keys on to the plaza. A second save, on the old plaza's open ground (-52, 2), still goes to the new plaza, as the check was written |
+
+Seven more old saves round the two rocks were tried once, outside the suites: each loaded clear and walked to the plaza.
+
+**Seen once, not from here:** in one of five runs of `desert1812d4` the walk to the bunkhouse's door (`s28`) went into the post
+cabin beside it. That is the cramped landing under Left above, still open with its owner.
+
+Results on this branch: `desert1812d4` 15/15, `desert1812d2` 24/24, `module-parse` pass. Automated runtime only (headless Chromium on
+the desktop's RTX 4060).
