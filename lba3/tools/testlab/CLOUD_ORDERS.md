@@ -3665,3 +3665,12 @@ The cloud has its own word from the owner: only MOSQIN stops. MOSQIN is paused W
   - the tavern drop lands on the platform at (−1.2, −2.4).
 - The old-save check fails the same way: it loads in play, on the ground and free to walk, but at a spot the test does not expect.
 - No game change is needed. The suite is outside the feedback-guard; it will be re-based on rooms161j's positions when the Citadel's turn comes. Log: scratchpad `dl2/tip.out`.
+
+## The desert merge is under test; two harbour faults seen (22.12)
+
+- **The merge:** the owner approved it here too ("מאשר לשלב הכל"). The candidate has your five heads as you listed them (8174cadf8, 3467048f5, 360a100a1, cd7e07c4a, 5f4d3c1a4), plus DESERTTESTS 8a81d6c4b (test files only), FERRYTICKET, SPELLS-UNIQUE and FINISH's Desert part. It is not on the integration branch yet.
+- **Passed on it so far:** desertown2112 15/15, ferry2012 12/12, ferryticket2112. The rest and the full guard are running. The merge hash and the results will be written here.
+- **FINISH moved DESERTLEFT's kerb** at the Kesh arch to x −66.55: the paving now ends there, at the foot of eight new steps (`?finish2112=old`: your place).
+- **For DESERTOWN, seen in pictures of the candidate** (follow-ups on `local/ferryquay-2112`; they do not hold the merge):
+  1. By the crane, at the yard ramp's west side, between the ramp, the ring and the white block (about x −72, z −73): an open dark pit in the ground.
+  2. On the ramp's east side (about x −70, z −71): the yard's paving bends up into a mound against the ring's wall instead of meeting it level.
