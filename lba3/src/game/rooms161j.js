@@ -271,7 +271,7 @@ export function buildSewer161(scene, physics, K) {
   rail([[5.85, -13.05], [10.0, -13.05], [14.55, -13.05]], 0, { rusty: true });
   // (FINISHCIT-2212: and on down the two flights by the water, where they stopped at the top step: drawn only, the water's
   //  own edge holds him there as before)
-  if (CIT2212.sewer) { rail([[-16.66, -12.8], [-16.66, -10.1]], [U, 0.25], { rusty: true }); rail([[2.95, -15.46], [5.65, -15.46]], [U, 0.25]); }
+  if (CIT2212.sewer) { rail([[-16.55, -12.95], [-16.66, -10.1]], [U, 0.25], { rusty: true }); rail([[2.75, -15.45], [5.65, -15.46]], [U, 0.25]); }
   rail([[-3.75, -0.8], [-3.75, -5.55], [-1.65, -5.55]], PLAT);
   rail([[-0.15, -5.55], [4.25, -5.55], [4.25, 1.35]], PLAT, { rusty: true });
   rail([[-1.55, -8.55], [-1.55, -5.6]], PLAT); rail([[-0.25, -8.55], [-0.25, -5.6]], PLAT);

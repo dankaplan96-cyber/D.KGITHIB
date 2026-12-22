@@ -153,7 +153,8 @@ function railing(B, k, pts, y, { rusty = false, h = 0.95 } = {}) {
       for (const yy of [0.12, h - 0.06]) k.add(cyl(0.017, 0.017, D, 5), m, (ax + bx) / 2, (ya + yb) / 2 + yy, (az + bz) / 2, ry, { rx: Math.PI / 2 - p });
       for (let s = 0.14; s < L - 0.05; s += 0.17) { const t = s / L; k.add(cyl(0.011, 0.011, h - 0.02, 4), m, ax + (bx - ax) * t, ya + (yb - ya) * t + (h - 0.02) / 2, az + (bz - az) * t); }
     }
-    pts.forEach(([px, pz], i) => { k.add(rbox(0.12, h + 0.08, 0.12, 0.02), m, px, y[i] + (h + 0.08) / 2, pz); k.add(sphere(0.06, 8, 6), m, px, y[i] + h + 0.12, pz); });
+    const seen = (B._railPosts ??= []);   // (FLICKER-142, as below: the walk's own end post is the flight's first)
+    pts.forEach(([px, pz], i) => { if (seen.some(([qx, qy, qz]) => Math.hypot(px - qx, pz - qz) < 0.05 && Math.abs(y[i] - qy) < 0.05)) return; seen.push([px, y[i], pz]); k.add(rbox(0.12, h + 0.08, 0.12, 0.02), m, px, y[i] + (h + 0.08) / 2, pz); k.add(sphere(0.06, 8, 6), m, px, y[i] + h + 0.12, pz); });
     return; }
   const m = rusty ? rustM() : ironM();
   for (let i = 1; i < pts.length; i++) {
