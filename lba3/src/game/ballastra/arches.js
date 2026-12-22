@@ -66,6 +66,7 @@ import { buildArchRooms, ROOMS } from './archrooms.js';
 import { BALLASTRA, BALLASTRA_AT } from './common.js';
 import { Gulls } from '../gulls.js';
 import { WATER_FLOOR } from '../../engine/physics.js';
+import { warmFade } from '../../engine/warmup.js';
 import { fbm, rng, smoothstep } from '../../engine/math.js';
 import { SWEEP318, grown, FACE } from '../../engine/sweep318.js';
 import { quiet613 } from '../doors613.js';   // (DOORS-613: the drawn doors that said nothing get a prompt and a line)
@@ -111,6 +112,7 @@ const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const _wfRay = new THREE.Raycaster(), _wfB = new THREE.Vector3(), _wfC = new THREE.Vector3();
 function washFade(mesh, updaters, roomId) {
   const list = Array.isArray(mesh) ? mesh : [mesh], mats = list.map((q) => q.material), F = { f: 1 };
+  warmFade(mats);   // (STUTTER-2212: its see-through state's program prepared while the screen is black)
   mesh = list[0];
   _wfRay.near = 0.05;
   const cuts = (cam, x, y, z) => {
