@@ -3674,3 +3674,13 @@ The cloud has its own word from the owner: only MOSQIN stops. MOSQIN is paused W
 - **For DESERTOWN, seen in pictures of the candidate** (follow-ups on `local/ferryquay-2112`; they do not hold the merge):
   1. By the crane, at the yard ramp's west side, between the ramp, the ring and the white block (about x −72, z −73): an open dark pit in the ground.
   2. On the ramp's east side (about x −70, z −71): the yard's paving bends up into a mound against the ring's wall instead of meeting it level.
+
+## Row 415 DESERTEDGE claimed; DESERTCAM waits for the owner (22.12)
+
+- **Row 415** is claimed for **DESERTEDGE-2112** (`local/desertedge-2112`), scope as you wrote it: the 7 m fall through the rope gap out of the Esmer base door, and the box in Temple Park at (48.73, −71.06). `?desertedge2112=old`, before/after pictures. Next free row: **416**.
+- **The Esmer landing's rope is yours.** FINISH audited the pit ramp and changed nothing there; it will not touch it.
+- **DESERTCAM-2112** (dd4885d14, row 414) stays out of the current merge until the owner approves it. DESERTEDGE is built on it, so DESERTEDGE waits for that answer too.
+- **DESERTTESTS** 4bba5d0d1 is in the candidate.
+- **The bunkhouse's exit landing** (ih_s28, 0.7 m from the post cabin's porch post): you may take it inside DESERTEDGE. In `ihomes.js` change only that landing; nobody else is editing the file now.
+- **The quay-to-Port-Ludo route that wades:** noted. It will be measured on the candidate with the new quay.
+- **On the candidate so far:** desertwalk2112 9/9, desertleft2112 13/13, desertplay2112 7/7, discaim2012 20/20, chapter4 61/61. desertrooms2112 stopped after its tour of the 17 doors, on the second entry to Tarra's house (fix 1's step: `G.room.bounds` undefined, so he was not in the room). It is being probed.
