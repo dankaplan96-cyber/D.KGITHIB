@@ -19,8 +19,13 @@ export function bitsGround(x, z, h) {
   return h + (1.25 - h) * smooth(-124, -123, x) * smooth(-69, -68, z) * (1 - smooth(-66, -65, z));
 }
 // beside the deck, where the bed is shallow enough to wade and the rock leaves no bank to come up by: shut to a rail's
-// height, so he neither steps off into them nor wades in (further out the sea's own depth stops him)
-export const DECK_SLOTS = [{ x0: -127, x1: -122.9, z0: -69.7, z1: -68.72 }, { x0: -127, x1: -122.9, z0: -65.24, z1: -64.2 }];
+// height, so he neither steps off into them nor wades in (further out the sea's own depth stops him). Each stands 0.32 m
+// off the deck: with a body 0.4 m round he walks its whole width, to 0.08 m from the edge (nearer, and the boards would not
+// carry him: a floor ends 0.05 m in)
+export const EDGE = 0.32;
+export const DECK_SLOTS = [{ x0: -127, x1: -122.9, z0: -70.0, z1: DK.z - DK.w / 2 - EDGE }, { x0: -127, x1: -122.9, z0: DK.z + DK.w / 2 + EDGE, z1: -64.0 }];
+// a round of rock beside the deck, no nearer to it than that (the slots' boxes stand behind it)
+export const offDeck = (s) => { if (!DECK || s.x > DK.x0 + 0.2 || s.x < DK.x1) return s; const d = Math.abs(s.z - DK.z) - DK.w / 2 - EDGE; return s.r <= d ? s : { ...s, r: Math.max(0.1, d) }; };
 // an old save on the narrow jetty's head, 3 m further out than this deck reaches: onto the deck's end
 export function bitsSaneSpot(at, ox, oz) {
   const x = at.x - ox, z = at.z - oz;

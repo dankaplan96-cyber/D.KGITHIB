@@ -102,16 +102,17 @@ export const SCHOOL_YARD = D4 ? { x: 4.1, z: -1.6 } : { x: (PLAZA.x0 + PLAZA.x1)
 // [id, dx, dz, tx, tz, act, dur, opts] from SCHOOL_YARD (storylife.js LA): where each stands and what it looks at
 export const SCHOOL_ROUND = D4 && COFFINS ? {
   // (DESERTBITS-2112: coffins now, no water: the acts that drew, poured and dipped are looks at the carved lids, each at
-  //  the foot or the lane side of one; the spells, the watch and the looks at the door and the statue as they were)
+  //  the foot or the lane side of one (one pupil only at the west one's foot: a second went round behind it, onto the
+  //  strip by the rock that the planner has no way out of); the spells, the watch and the looks at the door and the statue as they were)
   sc_master: [['m_watch', 0.5, -3.4, -1.7, -3.4, 'stand', [16, 24], { gest: ['nod'] }],
-    ['m_lid', 0.1, -2.3, 2.3, -1.2, 'stand', [6, 9], { gest: ['sigh'] }],
+    ['m_lid', 0.3, -2.3, 2.3, -1.2, 'stand', [6, 9], { gest: ['sigh'] }],
     ['m_look', -0.3, -0.8, 0.0, 2.2, 'stand', [8, 12], { gest: ['nod'] }]],
   sc_pupa: [['a_spell', -0.6, -4.8, -0.7, -3.6, 'stand', [18, 26], { pair: 'spell', mate: 'sc_pupb' }],
-    ['a_lid', -2.32, -2.6, -2.32, -0.6, 'stand', [5, 7], { gest: ['nod'] }],
+    ['a_lid', -1.1, -2.4, -2.2, -0.6, 'stand', [5, 7], { gest: ['nod'] }],
     ['a_east', 1.5, -2.2, 2.4, -0.6, 'stand', [8, 12], { gest: ['nod'] }]],
   sc_pupb: [['b_spell', -0.7, -3.6, -0.6, -4.8, 'stand', [18, 26], { pair: 'spell', mate: 'sc_pupa' }],
-    ['b_lid', -2.9, -2.5, -2.4, -0.6, 'stand', [9, 13], { gest: ['shrug'] }],
-    ['b_look', -1.5, -3.0, 0.0, 2.2, 'stand', [5, 8], { gest: ['shrug'] }]],
+    ['b_lid', -2.9, -2.6, -2.5, -0.6, 'stand', [9, 13], { gest: ['shrug'] }],
+    ['b_look', -1.5, -3.7, 0.0, 2.2, 'stand', [5, 8], { gest: ['shrug'] }]],
   sc_pupc: [['c_lid', 0.8, -0.8, 2.5, -0.5, 'stand', [4, 6], { gest: ['nod'] }],
     ['c_pillar', -2.85, -4.0, -8.35, -0.63, 'stand', [5, 8], { gest: ['shrug'] }]],
 } : D4 ? {
@@ -130,7 +131,10 @@ export const SCHOOL_ROUND = D4 && COFFINS ? {
   sc_pupc: [['c_dip', 0.3, -0.7, 1.7, -0.9, 'tend', [4, 6]],   // (at the east tub's lane side, 0.45 m off it, 2.1 m from the door (residents.mjs: 1.4 m))
     ['c_pillar', -2.85, -4.0, -8.35, -0.63, 'stand', [5, 8], { gest: ['shrug'] }]],   // (a look up at the horned statue on the ledge, from the flagged path's side: by the board's read it was 0.4 m from it)
 } : null;
-export const SCHOOL_SHORE = D4 ? { x0: -0.3, x1: 5.7, z0: -5.8, z1: -1.1, min: 0.05 } : null;
+// (DESERTBITS-2112: to z -6.9: Nisa's place for the spell (3.5, -6.4) lay outside it, so she never left it for her other stops;
+//  from x 0.85: the strip between the west coffin and the rock has a floor but no way on it a planner takes: who was
+//  pushed in there stayed)
+export const SCHOOL_SHORE = D4 ? { x0: COFFINS ? 0.85 : -0.3, x1: 5.7, z0: COFFINS ? -6.9 : -5.8, z1: -1.1, min: 0.05 } : null;
 // the dormitory's door: the hall's north face on its axis (Oni's round; the door 'hall' 1.2 m out of it, desertold.js)
 // (D4: the hall's door face turned with it; DORM.at(lx, lz): a point in the old door's frame (lx along the face, lz out
 //  of it, −), so Oni's stops and looks keep their places at the door and the crystal)

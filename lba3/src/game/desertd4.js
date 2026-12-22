@@ -10,6 +10,7 @@
 // `?desert1812=old`: nothing (desert1812/crater.js D4).
 import { kitMaterial } from './kitpack.js';
 import { COFFIN } from './desertbits2112build.js';
+import { COFFINS } from './desertbits2112.js';
 import { DESERT1812K_KIT } from './desert1812plan.js';
 import { D4, CRATER_KIT, HALL, BUNKHOUSE } from './desert1812/crater.js';
 // CRYPTGATE-1912 (the owner 20.12: the first gateway was boxy and poor): the kit's cryptGate is the original's arched
@@ -57,6 +58,8 @@ export function buildD4({ R, B, col, H, W, physics }) {
   }
   // the moved dormitory's and tower's fronts (their doors' outsides)
   { const o = W(0, 0); for (const d of R.shutDoors || []) if (d.id === 'hall' || d.id === 's28') opens.push({ x: d.x - o.x, z: d.z - o.z, door: d.id }); }
+  // (DESERTBITS-2112: behind the east coffin a slot 0.5 m wide to the rock's foot, too thin to walk: shut)
+  const slot = pieces.find((p) => p.name === 'stoneCoffin' && p.x > 6); if (slot) { const q = { type: 'box', x: slot.x + 1.35, z: slot.z, hw: 0.45, hd: 1.62, rot: 0, top: slot.y + 1.5, noStand: true, seeThrough: true }; col(q); solids.push(q); }
   R.d4 = { pieces, solids, opens };
   Object.defineProperty(R.d4, 'physics', { value: physics, enumerable: false });   // (for d4SaneSpot; not part of the room's numbers)
 }
@@ -70,9 +73,10 @@ export function d4SaneSpot(R, at, ox, oz) {
   const hit = (px, pz, m) => boxes.some((b) => inRot(b, px, pz, m));
   if (!hit(x, z, 0.45)) return null;
   const ok = (px, pz) => {
-    if (hit(px, pz, 0.6)) return false;
+    if (hit(px, pz, 0.6) || COFFINS && Math.hypot(px - 4.1, pz + 0.2) < 1.6) return false;   // (DESERTBITS-2112: nor in the School door's own ground: he loaded and was inside)
     if (!P) return true;
     const wx = px + ox, wz = pz + oz, lo = P.groundAt(wx, wz), terr = P.terrain.heightAt(wx, wz);
+    if (COFFINS && Math.hypot(x - 4.1, z + 1.6) < 6 && lo > 0.6) return false;   // (from the coffins' yard to the yard, not up on the rock round it)
     return lo > 0.1 && Math.abs(lo - terr) < 0.3 && !P.blockedAt(wx, wz, lo, 0.45);
   };
   for (let r = 0.8; r <= 10; r += 0.4) {
