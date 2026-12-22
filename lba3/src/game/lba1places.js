@@ -563,16 +563,21 @@ export const terraceEdge = { y: null };   // (its level, once built: the kerbs')
 function climbTerraceSlab(k, M, physics, T, yt) {
   const xa = slabX(), zW = FL2.at(0, -OE)[1] + 0.05, R1 = TERRACE_RAIL[1], R2 = TERRACE_RAIL[2], zA = R1[1] - (R1[1] - CORNER[1]) * (R1[0] - xa) / (R1[0] - CORNER[0]);
   paveSlab(k, M, [[xa, TERR_N], [TERR_E, TERR_N], [TERR_E, R2[1]], [R2[0], R2[1]], [R1[0], R1[1]], [xa, zA]], yt);
-  paveSlab(k, M, [[TERR_W, TERR_N], [xa, TERR_N], [xa, zW], [TERR_W, zW]], yt);
+  // (the strip along the flight's north wall ends in the open past that wall: its paving a flag's thickness there, on the
+  //  walls' own stone, 2 cm in; a side all of paving stood by the coping like a lone grey post)
+  paveSlab(k, M, [[TERR_W, TERR_N], [xa, TERR_N], [xa, zW], [TERR_W, zW]], yt, 0.12);
+  paveSlab(k, M, [[TERR_W + 0.02, zW - 1.2], [xa, zW - 1.2], [xa, zW - 0.02], [TERR_W + 0.02, zW - 0.02]], yt - 0.12, 0.6, M.wall);
+  paveSlab(k, M, [[TERR_W - 0.18, zW - 2.1], [TERR_W + 0.03, zW - 2.1], [TERR_W + 0.03, zW - 0.02], [TERR_W - 0.18, zW - 0.02]], yt - 0.15, 0.6, M.wall);   // (and under its kerb, past the lawn)
+  terraceEdge.zW = zW;
   const box = (x0, z0, x1, z1) => physics.add({ type: 'box', x: (x0 + x1) / 2, z: (z0 + z1) / 2, hw: (x1 - x0) / 2, hd: (z1 - z0) / 2, rot: 0, top: yt, bottom: yt - 0.6 });
   box(xa - 0.1, TERR_N, TERR_E + 0.05, R1[1] + 0.1); box(TERR_W, TERR_N, xa + 0.1, zW);
   terraceEdge.y = yt;
 }
 // a paved floor: its top at y, its sides 0.6 m down
-function paveSlab(k, M, pts, y, d = 0.6) {
+function paveSlab(k, M, pts, y, d = 0.6, mat = M.pave) {
   const geo = new THREE.ExtrudeGeometry(new THREE.Shape(pts.map(([x, z]) => new THREE.Vector2(x, -z))), { depth: d, bevelEnabled: false });
   geo.rotateX(-Math.PI / 2); geo.translate(0, y - d, 0);
-  k.add(geo, M.pave, 0, 0, 0);
+  k.add(geo, mat, 0, 0, 0);
 }
 // the ground under the two floors, a hand under them where it stood higher, and by the shelf's north edge (its 4) the
 // hollow between it and the bank filled to it (world.js islandHeight)
@@ -626,7 +631,7 @@ function climbTopThreshold(k, M, physics, T, yt) {
 const PARAPET = 0.66;
 // (CLOUD_ORDERS 17: each run's body, coping and base course sheared to the incline, not tilted, so a run's ends stand
 //  plumb: a tilted body 4–6 m deep over the yard pushed its foot a metre past the corner)
-function climbParapet(k, M, physics, T, A, s0, s1, oc, th, hp, side = -1) {
+function climbParapet(k, M, physics, T, A, s0, s1, oc, th, hp, side = -1, foot = 0.08) {
   const N = Math.max(1, Math.ceil((s1 - s0) / 3.1)), step = (s1 - s0) / N, oi = oc + side * th / 2, ob = oc - side * (th / 2 + 0.2);
   for (let i = 0; i < N; i++) {
     const sa = s0 + i * step, sb = sa + step, ya = hp(sa) + PARAPET, yb = hp(sb) + PARAPET, t = (yb - ya) / step;
@@ -638,7 +643,7 @@ function climbParapet(k, M, physics, T, A, s0, s1, oc, th, hp, side = -1) {
     k.add(sheared(rbox(th + 0.1, 0.14, step + 0.04, 0.03), t), M.cap, mx, ym + 0.07, mz, A.a);
     // (CLIMB-2: a base course along the wall's foot on the paving side, 8 cm proud: the ground's grid is 0.9 m, so the
     //  last few centimetres of paving at the wall's face can't follow the incline exactly; the course is the edge there)
-    { const yb = (hp(sa) + hp(sb)) / 2; onRun(k, rbox(0.28, 0.5, step + 0.04, 0.03), M.wall, A, (sa + sb) / 2, oi + side * 0.13, yb + 0.08 - 0.25, (hp(sb) - hp(sa)) / step); }
+    { const yb = (hp(sa) + hp(sb)) / 2; onRun(k, rbox(0.28, 0.5, step + 0.04, 0.03), M.wall, A, (sa + sb) / 2, oi + side * 0.13, yb + foot - 0.25, (hp(sb) - hp(sa)) / step); }
     for (let j = 0; j < 3; j++) { const a = sa + (j / 3) * step, b = sa + ((j + 1) / 3) * step, [px, pz] = A.at((a + b) / 2, oc), hm = Math.max(hp(a), hp(b)); climbRailCol(physics, px, pz, th / 2 + 0.05, step / 6 + 0.05, A.a, hm + PARAPET + 0.14, hm + 1.1); }   // (in thirds: the camera passes close over them; over the parapet to 1.1 m, as the railing stood)
   }
 }
@@ -647,7 +652,9 @@ function climbParapet(k, M, physics, T, A, s0, s1, oc, th, hp, side = -1) {
 // to 1.8 m short of the stump. Posts: the leg's foot, the leg's end where the landing's wall leaves it, the corner, the end
 function climbRampWall(k, M, physics, T) {
   const R = RW, C = CLIMB_WALL, th = PAR_TH, om = (C.o0 + C.o1) / 2;
-  climbParapet(k, M, physics, T, R, C.s0, C.s1, om, th, (s) => T(...R.at(s, 0)));
+  // (FINISHCIT-2212: beside the even road, lower than the old one, the yard's bank came up to 0.15 m over the base course
+  //  at the wall's face, in waves: the course stands 0.22 m over the paving there and covers it)
+  climbParapet(k, M, physics, T, R, C.s0, C.s1, om, th, (s) => T(...R.at(s, 0)), -1, CIT2212.road ? 0.22 : 0.08);
   for (const s of [C.s0, C.s1]) { const [px, pz] = R.at(s, om); climbPost(k, M, physics, px, pz, T(...R.at(s, 0)), 1.5, R.a); }
   // the landing's south edge, west to east (o: to the south; the paving at −o), level with the landing's paving
   const zS = (W_SOUTH[1] + W_SOUTH[3]) / 2, xE = (W_EAST[0] + W_EAST[2]) / 2, S = axis([S1_POST[0], zS], [xE, zS]);
@@ -784,7 +791,7 @@ function climbKerbs(g, T) {
   // (OVERLAP-SWEEP: set on the highest ground under it, a 0.16 m kerb's low end stood 4–5 cm over the slope with daylight
   //  under it: now 0.30 m deep, its top where it was, its foot down in the slope)
   // (FINISHCIT-2212: the terrace's and the shelf's edges on the grass)
-  if (CIT2212.terrace && terraceEdge.y != null) { const y = terraceEdge.y; for (let z = -50.1; z < TERRACE_RAIL[2][1]; z += 0.56) pos.push([TERR_E + 0.1, y, z, 0, 0, 2]); for (let z = -50.1; z < -48.3; z += 0.56) pos.push([TERR_W - 0.1, y, z, 0, 0, 2.5]); }
+  if (CIT2212.terrace && terraceEdge.y != null) { const y = terraceEdge.y; for (let z = -50.1; z < TERRACE_RAIL[2][1]; z += 0.56) pos.push([TERR_E + 0.1, y, z, 0, 0, 2]); { const z0 = -50.45, n = Math.round((terraceEdge.zW - z0) / 0.56); for (let i = 0; i < n; i++) pos.push([TERR_W - 0.1, y, z0 + (i + 0.5) * (terraceEdge.zW - z0) / n, 0, 0, z0 + (i + 0.5) * 0.56 < terraceEdge.zW - 1.9 ? 2.5 : 1]); } }
   if (CIT2212.landing) { const y = CLIMB_SHELF.top; for (let z = SHELF_N - 0.1; z < CLIMB_SHELF.z - CLIMB_SHELF.th - 0.2; z += 0.56) pos.push([SHELF_W - 0.1, y, z + 0.08, 0, 0, 2]); for (let x = SHELF_W + 0.28; x < SHELF_E; x += 0.56) pos.push([x, y, SHELF_N - 0.1, Math.PI / 2, 0, 2]); }
   // (the fortress gate's forecourt: the town's only paving without one, along its three open sides, on the ground's slope)
   if (CIT2212.gate && climbPaved.gate) { const [x0, z0, x1, z1] = climbPaved.gate, run = (ax, az, bx, bz) => { const L = Math.hypot(bx - ax, bz - az), n = Math.round(L / 0.56), ux = (bx - ax) / L, uz = (bz - az) / L; for (let i = 0; i < n; i++) { const s = (i + 0.5) * L / n, x = ax + ux * s, z = az + uz * s, ya = T(x - ux * 0.28, z - uz * 0.28), yb = T(x + ux * 0.28, z + uz * 0.28); pos.push([x, (ya + yb) / 2, z, Math.atan2(ux, uz), Math.atan2(yb - ya, 0.56)]); } }; run(x0 - 0.1, z1 + 0.2, x0 - 0.1, z0 - 0.2); run(x0, z0 - 0.1, x1, z0 - 0.1); run(x0, z1 + 0.1, x1, z1 + 0.1); }
