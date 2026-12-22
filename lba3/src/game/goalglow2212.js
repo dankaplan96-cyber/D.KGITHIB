@@ -8,9 +8,21 @@
 //   - how: one warm glow and one small glint, two sprites for the whole game; no light, no arrow, no sound
 // Whether E does something there is asked of the game itself (Game.findInteractable, read as if he stood by the star),
 // once for a star and again every few seconds. `?goalglow=old`: none.
+import * as THREE from 'three';
 import { glowSprite } from './interiors.js';
 export const GOALGLOW = typeof location === 'undefined' || !/[?&]goalglow=old\b/.test(location.search);
 const FAR = 14, NEAR = 1.7, ON = 1.0, ASK = 3, LOOK = 0.4;
+
+// (its own soft disc: the shared glow's rim showed as a ball in a dark room, the lane's pump room; this one runs out to
+//  nothing well before its edge)
+let SOFT = null;
+function soft() {
+  if (SOFT) return SOFT;
+  const n = 64, px = new Uint8Array(n * n * 4);
+  for (let i = 0; i < n * n; i++) { const r = Math.min(1, Math.hypot((i % n) - 31.5, Math.floor(i / n) - 31.5) / 31), v = 0.5 + 0.5 * Math.cos(Math.PI * r); px[i * 4] = px[i * 4 + 1] = px[i * 4 + 2] = 255; px[i * 4 + 3] = Math.round(255 * v ** 2.6); }
+  SOFT = new THREE.DataTexture(px, n, n); SOFT.magFilter = SOFT.minFilter = THREE.LinearFilter; SOFT.needsUpdate = true;
+  return SOFT;
+}
 
 export class GoalGlow {
   constructor(game) { this.g = game; this.k = 0; this.t = 0; this.look = 0; this.at = null; this.known = new Map(); this.shown = 0; }
@@ -23,6 +35,7 @@ export class GoalGlow {
   // the thing E would use at a star: its point, or null
   thing(m) {
     const hit = this.target(m); if (hit) return hit;
+    if (m.glint) return m.glint;   // (PUMPSTAR-2212: the star says itself where its glint stands: the middle of a board, the place between two things to choose from)
     const g = this.g, h = g.hero, key = `${g.room?.id || ''}:${m.x.toFixed(1)},${m.z.toFixed(1)}`, was = this.known.get(key);
     if (was && g.time - was.t < ASK && g.time >= was.t) return was.p;
     const ox = h.pos.x, oy = h.pos.y, oz = h.pos.z, oa = h.angle, d = Math.hypot(ox - m.x, oz - m.z) || 1; let p = null;
@@ -51,7 +64,7 @@ export class GoalGlow {
     this.k += Math.max(-dt * 3, Math.min(dt * 1.4, want - this.k));
     if (this.k < 0.01) { this.k = 0; if (this.to && !same) { this.at = this.to; this.room = g.room; } }
     if (!this.k) { if (this.a?.visible) this.a.visible = this.b.visible = false; return; }
-    if (!this.a) { this.a = glowSprite('#ffcf7a', 1.25, 0); this.b = glowSprite('#fff6dc', 0.3, 0); this.a.renderOrder = this.b.renderOrder = 3; g.scene.add(this.a, this.b); }
+    if (!this.a) { this.a = glowSprite('#ffcf7a', 1.25, 0); this.b = glowSprite('#fff6dc', 0.3, 0); this.a.renderOrder = this.b.renderOrder = 3; this.a.material.map = soft(); g.scene.add(this.a, this.b); }
     const c = g.camera.position, dx = c.x - this.at.x, dy = c.y - this.at.y, dz = c.z - this.at.z, l = Math.hypot(dx, dy, dz) || 1, o = 0.5;
     // (a little toward the camera, so the thing itself does not cut it in half)
     for (let n = 0; n < 2; n++) { const s = n ? this.b : this.a; s.visible = true; s.position.set(this.at.x + dx / l * o, this.at.y + 0.5 + dy / l * o, this.at.z + dz / l * o); }

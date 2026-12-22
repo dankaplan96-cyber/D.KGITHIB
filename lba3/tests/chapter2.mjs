@@ -84,9 +84,17 @@ if (P207) is("PUZZLES-207: the call breaks up; Zoé reads the old keeper's three
 await ev(() => { const G = game, R = G.room; if (R?.id !== 'lighttop') return;
   const use = (id, n = 1) => { const s = R.searches.find((x) => x.id === id); for (let k = 0; k < n; k++) { T.tp(s.x, s.z); T.tap('KeyE'); G.step(0.1); T.talkAll(); } };
   // dials start at [1,2,0] (wave, star, sun): wrong first, then set sun/wave/star
-  use('mic');
-  use('dial1', 2); use('dial2', 2); use('dial3', 2);
-  use('mic'); for (let i = 0; i < 160 && (G.trans || G.state !== 'play'); i++) { G.step(1 / 30); T.talkAll(); } });
+  // (CLOSEUP-613, 11.12: a dial or the microphone opens the three dials enlarged: right picks, E turns, the last place is
+  //  Broadcast, picked by itself once the order is right. Wrong first from the microphone, then the order from dial 1)
+  const cu = () => G.state === 'closeup', near = (id) => { const s = R.searches.find((x) => x.id === id); T.tp(s.x, s.z); T.tap('KeyE'); G.step(0.1); };
+  const pick = (i) => { for (let k = 0; k < 6 && cu() && G.closeup613.sel !== i; k++) { T.tap('ArrowRight'); G.step(0.1); } };
+  near('mic');
+  if (cu()) {
+    pick(3); T.tap('KeyE'); G.step(0.1); T.talkAll();
+    near('dial1'); for (const i of [0, 1, 2]) { pick(i); for (let k = 0; k < 2 && cu(); k++) { T.tap('KeyE'); G.step(0.1); } }
+    pick(3); T.tap('KeyE'); G.step(0.1); T.talkAll();
+  } else { T.talkAll(); use('dial1', 2); use('dial2', 2); use('dial3', 2); use('mic'); }
+  for (let i = 0; i < 160 && (G.trans || G.state !== 'play'); i++) { G.step(1 / 30); T.talkAll(); } });
 is('the broadcast sent; back to Twinsen, an objective set', await ev(() => [game.flags.c2_broadcast, game.room?.id, game.hero.body, T.obj()]), (v) => v[0] === true && v[2] === 'twinsen' && v[3].length > 0);
 // mid-chapter save/load
 await ev(() => { if (game.room?.id === 'workshop') { const e = game.room.exits[0]; T.tp(e.x, e.z); game.step(1.5); T.talkAll(); } game.save(false); });
