@@ -8,7 +8,7 @@ Files:
 - `tools/blender/desertblend2212_poly.py`: the generator (rocks, palms, the ring's layout, the AO bake);
   `desertblend2212_views.py`: its preview sheets; `desertblend2212_ground.mjs` / `.json`: the ring's ground and colliders,
   dumped from the running game.
-- `assets/poly/desertblend2212.json` (351 KB): the kit, fetched with the desert like its other kits.
+- `assets/poly/desertblend2212.json` (465 KB): the kit, fetched with the desert like its other kits.
 - `src/game/desertblend2212.js`: the reader. One-line hooks in `desertrim2112build.js`, `deserttown2build.js`, `desert.js`
   (`palm142`, `staticPalm`) and `props613.js`.
 
@@ -17,18 +17,20 @@ Make it again: `blender -b --factory-startup -P tools/blender/desertblend2212_po
 
 ## Rocks
 
-A rock is two or three chunks of broken stone: upright faces that spread toward the foot, a tilted top, corners knocked off.
-The tall chunks are split along one common tilt into two beds, the upper one slid a little. Every edge is worn to a narrow
-bevel, and the normals keep the big faces flat.
+Broken stone with every edge worn to a narrow bevel, and normals that keep the big faces flat. The owner's round on the ring
+(22.12): the first layout came out as rounded blocks lying in a heap; LBA2's ring is a row of upright, pointed teeth.
 
 | Piece | Triangles | Where |
 |---|---|---|
-| crag, massif, ledge, boulder, fin, twins, stones | 195, 246, 181, 88, 205, 196, 155 | the north-west ring: 78 rocks, 11,767 triangles before what lies under the ground is left out (the old shards: about 5,000) |
-| spotA (the tower and its shoulders), spotB (the horn) | 309, 200 | the two spotted rocks by the domed house (the old: 315 each) |
+| spire, twin, hook, molar: tall teeth, a tapering peak with a clear point, lower peaks grown onto it, a wide foot | 202, 201, 189, 226 | the north-west ring: one on each of its 42 peaks |
+| ledge, boulder, stones: low rocks | 103, 88, 155 | the ring: 18, at the teeth's feet and in the saddles |
+| ridgeN, W, M, S: the ridge itself | 350, 347, 379, 178 | over the ring's raised ground, so no bare speckled ground shows between the teeth |
+| spotA (the tower and its shoulders), spotB (the horn) | 309, 200 | the two spotted rocks by the domed house (the old: 315 each). Approved by the owner 22.12 |
 
-- **The ring** is laid out by the generator: a rock on each of `desertrim2112.js`'s peaks, at the peak's height, turned and
-  sized so it stays inside the ring's colliders where he could reach it; then smaller ones where the ground lay bare. The
-  outline, heights, gaps, colliders and the ground are untouched.
+- **The ring** is laid out by the generator: a tooth on each of `desertrim2112.js`'s peaks at the peak's height (the highest up
+  to 0.3 m apart from one another, none over 3.3 m), turned and sized so it stays inside the ring's colliders where he could
+  reach it. No tooth stands beside one of its own kind. 11,594 triangles in all, before what lies under the ground is left
+  out (the old shards: about 5,000). The outline, gaps, colliders and the ground are untouched.
 - **Its colour** is the cliff's own texture and nearly the terrain's tint, drawn larger and at under half its contrast, so the
   faces are calm. One material, as before.
 - **The spotted rocks** keep their places, heights, colliders and our leopard drawing. The drawing now runs round each chunk
@@ -70,11 +72,11 @@ generator's `bake()`, and store only one shading byte a vertex, looked up by pos
 geometry stays the source, and a piece that has changed since simply stays unshaded. The walls, the fountain and the deck's
 materials need vertex colours on (`vc`), which makes one new material for each that is shared with something unshaded.
 
-## When this meets `local/desertbits-2112`
+## DESERTBITS-2112 merged
 
-That branch moves the bell deck and trims the ring's colliders beside it (`offDeck`), and touches the same line of
-`desertrim2112build.js` (keep both: its colliders, this branch's `blendRing`). After the merge run
-`tools/blender/desertblend2212_ground.mjs` and the generator again, so the rocks beside the deck follow the new colliders.
+af0a94fd0 is merged in, and the ring laid out again on its new deck's ground and trimmed colliders. When
+`desertrim2112.js`, the bell deck or that ground changes again, run `tools/blender/desertblend2212_ground.mjs`, then the
+generator.
 
 ## Tests
 

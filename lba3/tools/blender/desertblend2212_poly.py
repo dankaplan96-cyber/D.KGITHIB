@@ -1,14 +1,16 @@
 # DESERTBLEND-2212 (docs/lba-maturity/DESERTBLEND-2212.md): Desert Island's rocks and palms, our own models.
-#   rocks   crag, massif, ledge, boulder, fin, twins, stones: chunks of broken stone (upright faces that spread toward the
-#           foot, a tilted top, knocked-off corners), split along ONE dip into slabs, the upper slab slid a little; every
-#           edge worn to a narrow lighter bevel, weighted normals so the big faces stay flat. In the cliff's texture in the
-#           game: their vertex colours are only light and shade (a multiplier, 1 = byte SHADE1)
-#           spotA, spotB: the town's two leopard rocks, unwrapped (`u`) so the spots run on round a chunk
-#   ring    the north-west ring put together from the seven on desertrim2112.js's PEAKS (parsed from the file), inside the
-#           ring's colliders as the game has them, on the game's own ground (desertblend2212_ground.json: both dumped from
-#           the running game), and its AO baked as it stands: rock against rock against ground
-#   palms   palmA, palmB, palmC (green, curved), palmDryA-C (straw, straighter): a trunk with ring scars, a crown
-#           of folded fronds cut into leaflets, a top and an underside to each (its rib 4 cm thick), old leaves hanging
+#   rocks   the ring's: spire, twin, hook, molar (tall teeth: a tapering peak with a clear point, lower peaks grown onto
+#           it, a wide foot) and ledge, boulder, stones (the low rocks between them). Broken stone with every edge worn to a
+#           narrow lighter bevel, weighted normals so the big faces stay flat. In the cliff's texture in the game: their
+#           vertex colours are only light and shade (a multiplier, 1 = byte SHADE1)
+#           spotA, spotB: the town's two leopard rocks, split along one dip into beds, unwrapped (`u`) so the spots run on
+#           round a chunk
+#   ring    the north-west ring: a tooth on each of desertrim2112.js's PEAKS (parsed from the file) at its height, low rocks
+#           at their feet, and ridgeN / W / M / S, the ridge's own faceted stone over the raised ground between them;
+#           all inside the ring's colliders, on the game's own ground (desertblend2212_ground.json: both dumped from the
+#           running game by desertblend2212_ground.mjs), its AO baked as it stands: rock against rock against ground
+#   palms   palmA, palmB, palmC (green, curved), palmDryA-C (straw, straighter): a trunk with ring scars, a crown of folded
+#           fronds cut into leaflets, a top and an underside to each (its rib 4 cm thick), old leaves hanging
 # The kits' export (kitpack.js reads it), with two more arrays a slot: `a` the baked AO a vertex (the colours `c` without
 # it, so the game can leave it out), `u` the UVs (Int16, 1/4096). Cycles on the GPU (kit153_poly.gpu_setup, OPTIX-2012).
 #   blender -b --factory-startup -P tools/blender/desertblend2212_poly.py -- assets/poly/desertblend2212.json [<dir for preview sheets>]
@@ -25,6 +27,7 @@ import bmesh
 import bpy
 import numpy as np
 from mathutils import Vector
+from mathutils.geometry import delaunay_2d_cdt
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
@@ -142,6 +145,30 @@ def chunk(rng, c, rx, ry, h, lean=(0, 0), sides=6, slope=(0.12, 0.45), top=0.3, 
     return out
 
 
+def peak(rng, c, r, h, lean, sides=7, blunt=0.12, tone=1.0, sink=1.3):
+    """One tooth of stone: uneven faces that run up to a point (`blunt` metres broad), leaning; its foot spreads."""
+    c, rot, pl = Vector((c[0], c[1], 0)), rng.uniform(0, 2 * PI), []
+    for k in range(sides):
+        a = rot + 2 * PI * (k + rng.uniform(-0.3, 0.3)) / sides
+        n = Vector((math.cos(a), math.sin(a), 0))
+        rr = r * rng.uniform(0.82, 1.1)
+        s = (rr - blunt * rng.uniform(0.2, 1.6)) / h - (lean[0] * n.x + lean[1] * n.y) / h
+        pl.append((c + n * rr, Vector((n.x, n.y, s))))
+    a = rng.uniform(0, 2 * PI)
+    pl.append((c + Vector((lean[0], lean[1], h)), Vector((math.cos(a) * 0.7, math.sin(a) * 0.7, 1))))
+    # a shoulder: one face broken back below the point
+    a += rng.uniform(1.6, 4.6)
+    n = Vector((math.cos(a), math.sin(a), 0.95))
+    pl.append((c + Vector((lean[0], lean[1], h * rng.uniform(0.80, 0.88))) + Vector((n.x, n.y, 0)) * blunt * 1.1, n))
+    pl.append((c - Vector((0, 0, sink)), Vector((0, 0, -1))))
+    return [(pl, tone * rng.uniform(0.97, 1.03))]
+
+
+def foot(rng, r, h):
+    """A tooth's wide foot: a low broken mound that runs out into the ridge."""
+    return chunk(rng, (0, 0, 0), r, r * 0.92, h, (0, 0), 8, (0.7, 1.15), 0.25, 2, tone=0.97)
+
+
 def inside(p, planes, e=0.004):
     return all((p - Vector(co)).dot(Vector(no).normalized()) < -e for co, no in planes)
 
@@ -252,20 +279,21 @@ R = random.Random
 
 def rocks():
     f = [
-        rock('crag', chunk(R(101), (0, 0, 0), 1.1, 1.0, 2.45, (0.2, 0.1), 6, (0.14, 0.42), 0.4, 2, 2, 0.13)
-             + chunk(R(112), (-0.95, -0.5, 0), 0.85, 0.75, 1.35, (-0.1, 0), 6, (0.2, 0.5), 0.4, 1, tone=0.94)
-             + chunk(R(103), (0.85, -0.7, 0), 0.75, 0.7, 0.75, (0, 0), 6, (0.3, 0.7), 0.3, 1, tone=1.04)),
-        rock('massif', chunk(R(201), (-0.3, 0.15, 0), 1.4, 1.05, 1.85, (-0.1, 0.1), 7, (0.12, 0.4), 0.3, 2, 2, 0.15)
-             + chunk(R(202), (1.0, -0.1, 0), 0.9, 1.0, 1.25, (0.1, 0), 6, (0.2, 0.5), 0.4, 2, tone=0.95)
-             + chunk(R(203), (0.05, -1.05, 0), 0.85, 0.6, 0.7, (0, 0), 6, (0.3, 0.7), 0.25, 1, tone=1.05)),
-        rock('ledge', chunk(R(301), (0, 0, 0), 1.7, 1.2, 1.0, (0, 0), 8, (0.1, 0.4), 0.14, 2, 2, 0.24)
-             + chunk(R(302), (-1.05, 0.5, 0), 0.75, 0.65, 1.3, (0, 0), 6, (0.15, 0.4), 0.35, 1, tone=0.95)),
-        rock('boulder', chunk(R(404), (0, 0, 0), 1.0, 0.85, 1.05, (0, 0), 7, (0.2, 0.6), 0.3, 3)),
-        rock('fin', chunk(R(501), (0.1, 0, 0), 0.95, 0.8, 2.6, (0.45, 0.15), 6, (0.06, 0.32), 0.65, 2, 2, 0.13)
-             + chunk(R(502), (-0.75, 0.3, 0), 0.9, 0.85, 1.65, (0.2, 0.1), 6, (0.12, 0.45), 0.5, 1, tone=0.95)
-             + chunk(R(503), (0.35, -0.85, 0), 0.8, 0.6, 0.85, (0, 0), 6, (0.3, 0.6), 0.4, 1, tone=1.04)),
-        rock('twins', chunk(R(601), (-0.7, 0, 0), 0.95, 1.05, 2.0, (-0.12, 0.1), 6, (0.1, 0.36), 0.4, 2, 2, 0.13)
-             + chunk(R(602), (0.75, -0.15, 0), 0.95, 0.9, 1.6, (0.1, -0.1), 6, (0.12, 0.42), 0.45, 2, tone=0.95)),
+        rock('spire', peak(R(101), (0, 0), 0.95, 2.7, (0.16, 0.08), 7)
+             + peak(R(102), (0.68, 0.34), 0.72, 1.75, (0.14, 0.1), 6, tone=0.95)
+             + peak(R(103), (-0.6, -0.55), 0.7, 1.2, (-0.1, -0.1), 6, tone=1.03) + foot(R(104), 1.35, 0.95)),
+        rock('twin', peak(R(201), (-0.5, 0), 0.88, 2.55, (-0.12, 0.1), 6)
+             + peak(R(202), (0.62, 0.12), 0.8, 1.95, (0.2, -0.05), 6, tone=0.95)
+             + peak(R(203), (0.0, -0.75), 0.65, 1.1, (0, -0.12), 6, tone=1.04) + foot(R(204), 1.45, 0.85)),
+        rock('hook', peak(R(311), (0, 0), 1.0, 2.6, (0.62, 0.2), 7)
+             + peak(R(302), (-0.72, 0.1), 0.72, 1.55, (0.05, 0.1), 6, tone=0.95)
+             + peak(R(303), (0.35, -0.72), 0.65, 0.95, (0.1, -0.1), 5, tone=1.04) + foot(R(304), 1.35, 0.9)),
+        rock('molar', peak(R(401), (-0.1, 0), 1.2, 2.3, (0.1, -0.1), 8, blunt=0.17)
+             + peak(R(402), (0.85, 0.3), 0.75, 1.75, (0.15, 0.1), 6, tone=0.95)
+             + peak(R(403), (-0.8, -0.45), 0.72, 1.35, (-0.15, -0.05), 6, tone=1.03) + foot(R(405), 1.6, 0.8)),
+        rock('ledge', chunk(R(301), (0, 0, 0), 1.5, 1.1, 0.9, (0, 0), 8, (0.35, 0.8), 0.25, 3)
+             + chunk(R(302), (-0.95, 0.5, 0), 0.75, 0.65, 1.15, (0, 0), 6, (0.3, 0.6), 0.45, 1, tone=0.95)),
+        rock('boulder', chunk(R(404), (0, 0, 0), 1.0, 0.85, 1.05, (0, 0), 7, (0.3, 0.75), 0.3, 3)),
         rock('stones', chunk(R(701), (-0.3, 0.05, 0), 0.6, 0.5, 0.55, (0, 0), 6, (0.25, 0.7), 0.3, 2)
              + chunk(R(702), (0.45, -0.1, 0), 0.4, 0.36, 0.34, (0, 0), 6, (0.3, 0.7), 0.3, 1, tone=1.05)
              + chunk(R(703), (0.15, 0.5, 0), 0.3, 0.26, 0.22, (0, 0), 5, (0.3, 0.7), 0.3, 0, tone=0.94), bev=0.05),
@@ -593,21 +621,23 @@ def ring(fam):
     rng, placed = R(2212), []
     for i in sorted(range(len(peaks)), key=lambda i: -peaks[i][3]):
         px, pz, py, rad = peaks[i]
+        if py >= 2.9:   # (the highest a little apart from one another: an uneven saw, none over the ring's height)
+            py = min(3.3, py + rng.choice((0.0, 0.12, 0.3)))
         best = None
         near = {q[0] for q in placed if math.hypot(q[1] - px, q[3] - pz) < 3.2}
         for _ in range(320):
-            nm = rng.choice(['crag', 'massif', 'fin', 'twins'] * 2 + ['ledge'] if py > 2.45 else ['massif', 'ledge', 'boulder', 'ledge', 'twins'])
-            a, k = rng.uniform(0, 2 * PI), rad / 1.45 * (rng.uniform(1.0, 1.5) if _ < 200 else rng.uniform(0.5, 1.0))
+            nm = rng.choice(['spire', 'twin', 'hook', 'molar'])
+            a, k = rng.uniform(0, 2 * PI), rad / 1.4 * (rng.uniform(1.0, 1.4) if _ < 200 else rng.uniform(0.6, 0.95))
             sx, sz = k * rng.uniform(0.9, 1.12), k * rng.uniform(0.9, 1.12)
             S, c, s = summit[nm], math.cos(a), math.sin(a)
-            x, z = px - 0.7 * (S.x * sx * c + S.z * sz * s), pz - 0.7 * (-S.x * sx * s + S.z * sz * c)
+            x, z = px - (S.x * sx * c + S.z * sz * s), pz - (-S.x * sx * s + S.z * sz * c)
             y = max(H(x, z) - 1.1, min(H(x + 1.1 * k * math.cos(q * 0.785), z + 1.1 * k * math.sin(q * 0.785)) for q in range(8)))
             sy = (py - y) / hgt[nm]
-            if not 0.55 < sy / k < 1.5:
+            if not 0.4 < sy / k < 1.9:
                 continue
             q = (nm, x, y, z, a, sx, sy, sz)
             sp = spill(q)
-            score = -6 * max(0, sp - 0.12) + 1.3 * k - 0.5 * abs(math.log(sy / k / 0.95)) - (0.5 if nm in near else 0) - 0.13 * sum(1 for v in placed if v[0] == nm) + rng.uniform(0, 0.12)
+            score = -6 * max(0, sp - 0.12) + 1.3 * k - 0.6 * abs(math.log(sy / k / 1.15)) - (0.9 if nm in near else 0) - 0.13 * sum(1 for v in placed if v[0] == nm) + rng.uniform(0, 0.12)
             if best is None or score > best[0]:
                 best = (score, q, sp)
         assert best, peaks[i]
@@ -615,40 +645,112 @@ def ring(fam):
         if best[2] > 0.15:
             print('  ring: peak %d %s stands %.2f out' % (i, best[1][0], best[2]))
 
-    # a boulder or a few stones wherever the ring's ground lies bare inside its colliders
+    # the low rocks: at the teeth's feet and in the saddles between them, never as high as a tooth
     def over(q):
-        return [(m.x, m.z) for t in tris(q) for m in [(t[0] + t[1] + t[2]) / 3] if m.y > H(m.x, m.z) + 0.1]
-    cover, stones = np.array([p for q in placed for p in over(q)]), 0
-    spots = [(x, z) for x in np.arange(g['x0'], g['x1'], 0.4) for z in np.arange(g['z0'], g['z1'], 0.4) if out(x, z) < -0.3 and H(x, z) > -0.15]
+        return [(m.x, m.z) for t in tris(q) for m in [(t[0] + t[1] + t[2]) / 3] if m.y > H(m.x, m.z) + 0.35]
+    cover, low = np.array([p for q in placed for p in over(q)]), 0
+    spots = [(x, z) for x in np.arange(g['x0'], g['x1'], 0.4) for z in np.arange(g['z0'], g['z1'], 0.4) if -1.0 < out(x, z) < -0.3 and H(x, z) > -0.1]
     rng.shuffle(spots)
-    spots.sort(key=lambda v: round(out(*v) * 2))   # (the ring's middle first)
     for x, z in spots:
-        if np.min(np.hypot(cover[:, 0] - x, cover[:, 1] - z)) < 0.8:
+        if low >= 18 or np.min(np.hypot(cover[:, 0] - x, cover[:, 1] - z)) < 0.55:
             continue
         best = None
-        for _ in range(60):
-            k = rng.uniform(0.55, 1.5)
-            nm = rng.choice(['ledge', 'twins', 'massif', 'ledge', 'boulder']) if k > 0.72 else 'boulder' if k > 0.62 or stones > 5 else 'stones'
-            u, v = x + rng.uniform(-0.6, 0.6), z + rng.uniform(-0.6, 0.6)
-            y = max(H(u, v) - 0.7, min(H(u + 1.0 * k * math.cos(q * 0.785), v + 1.0 * k * math.sin(q * 0.785)) for q in range(8)) - 0.05)
-            q = (nm, u, y, v, rng.uniform(0, 2 * PI), k, min(k * rng.uniform(0.85, 1.2), (2.35 - y) / hgt[nm]), k * rng.uniform(0.9, 1.1))
+        for _ in range(40):
+            k = rng.uniform(0.45, 1.0)
+            nm = rng.choice(['ledge', 'boulder', 'boulder']) if k > 0.6 else rng.choice(['boulder', 'stones'])
+            y = min(H(x + 0.9 * k * math.cos(q * 0.785), z + 0.9 * k * math.sin(q * 0.785)) for q in range(8))
+            y = max(H(x, z) - 0.6, y)
+            q = (nm, x, y, z, rng.uniform(0, 2 * PI), k, min(k * rng.uniform(0.9, 1.35), (H(x, z) + 0.75 - y) / hgt[nm]), k * rng.uniform(0.85, 1.15))
             if q[6] < 0.35 * k or spill(q) > 0.13:
                 continue
-            score = 1.5 * k - 0.03 * sum(1 for w in placed if w[0] == nm) + rng.uniform(0, 0.1)
+            score = k + rng.uniform(0, 0.3)
             if best is None or score > best[0]:
                 best = (score, q)
-        if best and len(best[1]):
+        if best:
             placed.append(best[1])
-            stones += best[1][0] == 'stones'
+            low += 1
             o_ = over(best[1])
             if o_:
                 cover = np.vstack([cover, o_])
+    # the ridge itself: broad facets of the same stone laid over the raised ground between the teeth, up a little round each
+    # of them, and into the ground at its edge (no terrain left to see inside the ring)
+    def sm(a, b, v):
+        t = max(0.0, min(1.0, (v - a) / (b - a)))
+        return t * t * (3 - 2 * t)
+    runs = [[tuple(float(v) for v in m) for m in re.findall(r'\[(-?[\d.]+), (-?[\d.]+), (-?[\d.]+)\]', rows)] for rows in re.findall(r"rows: \[(.*?)\] \}", src, re.S)]
+    assert len(runs) == 3 and all(len(r) > 5 for r in runs), runs
+
+    def rim_in(x, z):   # (desertrim2112.js rimIn: how far inside the raised ground)
+        best = -9.0
+        for r in runs:
+            end = min(z - r[0][0], r[-1][0] - z) + 0.45
+            if end < -1.5:
+                continue
+            zz = min(max(z, r[0][0]), r[-1][0])
+            i = next((i for i in range(1, len(r)) if zz <= r[i][0]), len(r) - 1)
+            t = (zz - r[i - 1][0]) / (r[i][0] - r[i - 1][0])
+            w, e = (r[i - 1][k] + (r[i][k] - r[i - 1][k]) * t for k in (1, 2))
+            best = max(best, min((x - w + 1.4) * 0.75, (e - x) * 0.75, end))
+        return best
+
+    def edge(x, z):   # (outside the ridge: outside its colliders, and off the steep raised ground too)
+        return min(out(x, z), 0.05 - rim_in(x, z))
+    V, Y = [], []
+    for a in np.arange(g['x0'], g['x1'], 0.92):
+        for b in np.arange(g['z0'], g['z1'], 0.92):
+            x, z = a + rng.uniform(-0.28, 0.28), b + rng.uniform(-0.28, 0.28)
+            o = out(x, z)
+            if edge(x, z) > -0.35 or H(x, z) < -0.9:
+                continue
+            near_ = max(max(0.0, 1 - math.hypot(x - px, z - pz) / (1.35 * rad)) for px, pz, py, rad in peaks)
+            V.append(Vector((x, z)))
+            Y.append(H(x, z) + sm(-0.3, -0.8, o) * (0.06 + rng.uniform(0, 0.2) + 0.28 * near_))
+    # its foot: along the colliders' edge, in the ground
+    for x in np.arange(g['x0'], g['x1'], 0.11):
+        for z in np.arange(g['z0'], g['z1'], 0.11):
+            if abs(edge(x, z) - 0.08) < 0.07 and H(x, z) > -1.2 and all((v.x - x) ** 2 + (v.y - z) ** 2 > 0.3 for v in V):
+                V.append(Vector((x, z)))
+                Y.append(H(x, z) - 0.1)
+    F = [f for f in delaunay_2d_cdt(V, [], [], 0, 1e-6)[2] if max((V[f[k]] - V[f[k - 1]]).length for k in range(3)) < 2.6 and edge(*((V[f[0]] + V[f[1]] + V[f[2]]) / 3)) < 0.06]
+    bary = [(i / 5, j / 5, 1 - (i + j) / 5) for i in range(6) for j in range(6 - i)]
+    top_ = [max(H(v.x + a, v.y + b) for a in (-0.7, 0, 0.7) for b in (-0.7, 0, 0.7)) + 0.12 for v in V]
+    for _ in range(8):   # (nowhere under the ground's own triangles, but at its edge)
+        for f in F:
+            for w in bary:
+                x, z = (sum(w[k] * V[f[k]][m] for k in range(3)) for m in (0, 1))
+                d = H(x, z) + 0.05 - sum(w[k] * Y[f[k]] for k in range(3))
+                if d > 0 and edge(x, z) < -0.04:
+                    for k in range(3):
+                        if edge(*V[f[k]]) < -0.2:
+                            Y[f[k]] = max(Y[f[k]], min(Y[f[k]] + d * w[k] * 1.1, top_[f[k]]))
+    N, FN = [Vector() for _ in V], []
+    for f in F:
+        a, b, c = (Vector((V[k].x, Y[k], V[k].y)) for k in f)
+        n = (b - a).cross(c - a)
+        if n.y < 0:
+            f, n = [f[0], f[2], f[1]], -n
+        FN.append((f, n.normalized()))
+        for k in f:
+            N[k] += n
+    ridges = []
+    for name, ox, oz, mine in (('ridgeN', -125.0, -79.0, lambda x, z: z < -66.8), ('ridgeW', -119.0, -57.0, lambda x, z: -66.8 <= z < -50),
+                               ('ridgeM', -109.0, -44.0, lambda x, z: z >= -50 and x < -99.6), ('ridgeS', -93.0, -34.0, lambda x, z: z >= -50 and x >= -99.6)):
+        P = Piece(name)
+        G = P.slot('stone')
+        for f, n in FN:
+            m = (V[f[0]] + V[f[1]] + V[f[2]]) / 3
+            if mine(m.x, m.y):
+                q = K1 * rng.uniform(0.84, 0.95)
+                G.tri([Vector((V[k].x - ox, Y[k], V[k].y - oz)) for k in f], [(n * 0.6 + N[k].normalized() * 0.4).normalized() for k in f], [(q, q, q * 0.985)] * 3)
+        ridges.append(P)
+        byname[name] = P
+        placed.append((name, ox, 0.0, oz, 0.0, 1.0, 1.0, 1.0))
     gr = []
     for j in range(g['z1'] - g['z0']):
         for i in range(W - 1):
             a, b, c, d = (Vector((g['x0'] + i + u, h[(j + v) * W + i + u], g['z0'] + j + v)) for u, v in ((0, 0), (0, 1), (1, 1), (1, 0)))
             gr += [[a, b, d], [b, c, d]]
-    return placed, [tris(q) for q in placed], gr
+    return placed, [tris(q) for q in placed], gr, ridges
 
 
 # ================================================================ run
@@ -661,25 +763,28 @@ def main():
     for n, P in enumerate(pieces):
         o = Vector((n * 60.0, 0, 0))
         sets.append(([[c[0] + o for c in t] for G in P.s.values() for t in G.t], ground_quad(o.x, 0)))
-    placed, RT, gr = ring(fam[:7])
+    placed, RT, gr, ridges = ring(fam[:7])
+    pk.update({P.name: pack(P) for P in ridges})
     ro = Vector((0, 0, 400))
     sets.append(([[p + ro for p in t] for T in RT for t in T], [[p + ro for p in t] for t in gr]))
     ao = bake(sets, 1.6)
     out = {'version': 1, 'order': 'DESERTBLEND-2212', 'shade1': SHADE1, 'groups': {'rocks': [P.name for P in fam], 'palms': [P.name for P in pal]}, 'pieces': {}}
     c = 0
-    for P in pieces:
+    for P in pieces + ridges:
         e = {'slots': {}, 'tris': 0, 'colliders': []}
         for kind, G in P.s.items():
             d, idx = pk[P.name][kind]
             k = len(G.t) * 3
-            d['a'] = b64('B', shaded(ao[c:c + k], idx, d['n'], *((0.62, 0.36) if P in fam else (0.5, 0.45))))
-            c += k
+            if P not in ridges:   # (the ridge has only its shading in the ring)
+                d['a'] = b64('B', shaded(ao[c:c + k], idx, d['n'], *((0.62, 0.36) if P in fam else (0.5, 0.45))))
+                c += k
             e['slots'][kind] = d
             e['tris'] += len(G.t)
         L = [q[0] for G in P.s.values() for t in G.t for q in t]
         e['bounds'] = [round(min(p[i] for p in L), 3) for i in range(3)] + [round(max(p[i] for p in L), 3) for i in range(3)]
         if P.spots:
             e['spots'] = P.spots
+        assert max(abs(v) for v in e['bounds']) < 16.3, P.name
         out['pieces'][P.name] = e
         print('desertblend2212 %-9s %4d tris  %s  %s' % (P.name, e['tris'], ' '.join('%s:%d' % (k, v['n']) for k, v in e['slots'].items()), e['bounds']))
     out['ring'] = []

@@ -118,6 +118,7 @@ def sheets(out, data, fam, pal, gr):
     me.materials.append(bpy.data.materials['sand'])
     sc.collection.objects.link(bpy.data.objects.new('gr', me))
     for n, x, y, z, a, sx, sy, sz, ao in data['ring']:
-        mesh(n, stone[n], (x, -z, y), a, (sx, sz, sy), ROCK, ao)
-    shoot(sc, os.path.join(out, 'ring.jpg'), (-99, 48, 6.5), (-115, 53, 0.8), 30)
+        mesh(n, data['pieces'][n]['slots']['stone'], (x, -z, y), a, (sx, sz, sy), ROCK, ao)
+    shoot(sc, os.path.join(out, 'ring.jpg'), (-101.6, 50, 7.1), (-113, 54.5, 1.6), 26)
+    shoot(sc, os.path.join(out, 'ring-arm.jpg'), (-79.9, 35.2, 7.4), (-92, 42, 1.8), 26)
     shoot(sc, os.path.join(out, 'ring-top.jpg'), (-110, 40, 52), (-110, 59.5, 0), 34)

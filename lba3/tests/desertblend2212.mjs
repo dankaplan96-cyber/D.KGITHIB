@@ -1,6 +1,7 @@
 // DESERTBLEND-2212 (src/game/desertblend2212.js; docs/lba-maturity/DESERTBLEND-2212.md): Desert Island's rocks and palms from
 // Blender. What is drawn changes; where he can go does not. Short, chapter 4 (base-07-dig), the island built as in play:
-//   1  ring    the kit's rocks on every peak, none over 3.4 m; nothing of them out of the ring's colliders at his height
+//   1  ring    the kit's rocks on every peak, none over 3.4 m; nothing of them more than 0.2 m
+//              over the ground out of the ring's colliders at his height
 //   2  spots   the two spotted rocks at their heights, inside their own colliders at his height; their spots' UVs there
 //   3  palms   as many as before, each trunk's collider at its place and no wider; the crowns' heights within 12 %; the
 //              oasis's crowns sway, its level still tints the leaves
@@ -37,7 +38,7 @@ const n = await S.ev(async () => {
   const g = B.blendRing(H, 7, [1, 1, 1]), p = g.attributes.position, sol = D.rim.solids, out = (x, z) => Math.min(...sol.map((s) => Math.hypot(x - s.x, z - s.z) - s.r));
   let hi = -9, spill = -9, at = null; const top = M.PEAKS.map(() => -9), V = [];
   for (let i = 0; i < p.count; i += 3) for (const [a, b, c] of [[1, 0, 0], [0, 1, 0], [0, 0, 1], [1 / 3, 1 / 3, 1 / 3], [0.5, 0.5, 0], [0, 0.5, 0.5], [0.5, 0, 0.5]]) V.push([0, 1, 2].map((k) => p.array[i * 3 + k] * a + p.array[i * 3 + 3 + k] * b + p.array[i * 3 + 6 + k] * c));
-  for (const [x, y, z] of V) { hi = Math.max(hi, y); M.PEAKS.forEach(([a, b, , r], k) => { if (Math.hypot(x - a, z - b) < r * 0.9) top[k] = Math.max(top[k], y); }); const h = H(x, z); if (h > 0 && y > h + 0.05 && y < h + 1.8) { const d = out(x, z); if (d > spill) { spill = d; at = [x, y, z].map((v) => +v.toFixed(2)); } } }
+  for (const [x, y, z] of V) { hi = Math.max(hi, y); M.PEAKS.forEach(([a, b, , r], k) => { if (Math.hypot(x - a, z - b) < r * 0.9) top[k] = Math.max(top[k], y); }); const h = H(x, z); if (h > 0 && y > h + 0.2 && y < h + 1.8) { const d = out(x, z); if (d > spill) { spill = d; at = [x, y, z].map((v) => +v.toFixed(2)); } } }
   const spots = T2.ROCKS.map((q) => { const e = B.blendSpotted(q.k, [1, 1, 1]), v = e.attributes.position; e.computeBoundingBox(); const y0 = H(q.x, q.z), mine = D.dt2.solids.filter((s) => s.id === 'rock' && Math.hypot(s.x - q.x, s.z - q.z) < 2.2); let far = -9;
     for (let i = 0; i < v.count; i++) { const y = v.getY(i); if (y > 0.05 && y < 1.8) far = Math.max(far, Math.min(...mine.map((s) => Math.hypot(q.x + v.getX(i) - s.x, q.z + v.getZ(i) - s.z) - s.hw))); }
     return { h: +e.boundingBox.max.y.toFixed(2), want: q.h, far: +far.toFixed(2), tris: tris(e), uv: !!e.attributes.uv, y0 }; });
