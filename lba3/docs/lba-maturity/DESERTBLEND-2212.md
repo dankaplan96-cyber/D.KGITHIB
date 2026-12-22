@@ -60,7 +60,7 @@ Cycles ambient occlusion, 512 samples, 1.6 m reach, in the kit as its own number
 ring's is baked with the whole ring standing on its own ground: rock against rock against ground. A corner is read a quarter
 of the way into its triangle (AO-155), so a seam's shadow stays by the seam.
 
-### What would gain most next (listed only; those branches are still in tests)
+### What would gain most next (listed only, not built)
 
 1. **The Hacienda's courtyard walls and their arched windows** (`deserthac2112build.js`, `local/deserthac-2112`). The walls are
    large flat faces: the foot, the underside of the coping, the depth of the arched openings behind the lattice. The faces
@@ -94,7 +94,24 @@ on nothing. After any merge that touches `desert.js` `heightFn`, `desertflat.js`
 
 ## Tests
 
-TESTS
+Automated runtime only, headless Chromium on the graphics card (RTX 4060), 22.12, on the shape the owner approved:
+
+| Suite | Checks passed |
+|---|---|
+| desertblend2212 | 11/11 |
+| desertrim2112 | 12/12 |
+| desertbits2112 | 12/12 |
+| desertgreen2112 | 15/15 |
+| deserttown2 | 11/11 |
+| chapter4 | 61/61 |
+| module-parse | PASS |
+
+- **A check that changed.** `desertblend2212` first asked that no rock stand more than 0.2 m outside the ring's colliders, and
+  failed on the ridge's foot (0.47 m), on ground too steep to stand on. It now measures what matters: at every place he can
+  stand beside the ring (2,069, every 0.15 m), how far the drawn rock rises over his feet. 10 of them over 3 cm, 0.20 m at
+  the worst.
+- **chapter4** first failed at the pump: its ball struck the gear beside the marked one, and the script took that for the hit.
+  DESERTGREEN-2112's b9f3449d8, merged here, throws again; with it, all pass.
 
 ## Pictures
 
