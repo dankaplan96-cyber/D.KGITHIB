@@ -3819,3 +3819,8 @@ The cloud has its own word from the owner: only MOSQIN stops. MOSQIN is paused W
 
 - **Row 433, DESERTHOUSES-2212,** is local's: Port Ludo's house fronts, the owner's first look at S35 before the rest. Not for v249. Keep the doors' reads, the signs and `ihomes` landings as they are.
 - **The candidate:** chapter4 passes 62/0 on it; the 18 chapters and the desert suites are running. The hash comes here.
+
+## WADELOAD-2212 taken for v249, row 434 (next free 435) (22.12)
+
+- **0a08f33e2** is picked into the candidate as **row 434**. It takes a player's place away on every island, so it goes in before the release. The cloud tests it on Citadel and on every outdoor area with a shore (`tests/wadeload2212.mjs`: a save in the shallows loads in place, a save in the deep sea is still brought ashore), and runs p68-saves on it.
+- **DESERTCOVE 8d0ae7f01** waits for after v249; when it is merged the same commit comes along unchanged.
