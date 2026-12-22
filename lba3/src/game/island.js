@@ -6,6 +6,7 @@
 // Kit rules (docs/ART_KIT.md): bevelled edges, real thickness, painted
 // textures with world-scaled UVs, sculpted geometry for organic shapes,
 // instancing/merging for repeated parts, a collider for every solid thing.
+import { CIT2212 } from './finishcit2212.js';
 import { CP2 } from './citadelpolish2.js';
 import { W167T, pipeCrossing167 } from './world167t.js';   // (WORLD-167t: the main's crossing of the depot's east fence; ?world167=old)
 import { CITPOLISH4 } from './citpolish4.js';   // (CITADEL-POLISH-4: the main's trestle by the depot's east gate stands clear of its open leaf)   // (CITADEL-POLISH-2: the barge's crate on its deck, the mooring bitt clear of the pier's crate)
@@ -3385,9 +3386,21 @@ function tunnelMouth(W, root, id, o) {
   // the vault: its section (a wall height and a half-round top) run back into the slope
   const sec = new THREE.Shape();
   sec.moveTo(-W2, -1.8); sec.lineTo(W2, -1.8); sec.lineTo(W2, wall); sec.absarc(0, wall, W2, 0, Math.PI, false); sec.lineTo(-W2, -1.8);
-  const vg = extrude(sec, o.back, TILE.fortStone, 0.03);   // (along +z from the face: rotate so it runs into the bank)
-  vg.translate(0, 0, -o.back);
-  B.add(vg, stoneM, o.x, y, o.z, 0, o.ry, 0);
+  // (FINISHCIT-2212: the round top's courses: TEX-1712 lays each strip of an extrusion by its own dominant axis, so the
+  //  stones broke from strip to strip. The walls as before (its measure of this stone round here), the half round a mesh of
+  //  its own till the draw batches merge it, laid once: along the vault, and up round its section by the metre)
+  const run = (shape, bevel) => { const g = extrude(shape, o.back, TILE.fortStone, bevel); g.translate(0, 0, -o.back); return g; };   // (along +z from the face: rotate so it runs into the bank)
+  // (by the metre in the world's own frame, as boxUV lays the walls: one lay from the ground over the crown)
+  const lay = (g) => { const q = g.attributes.position, m = g.attributes.normal, uv = g.attributes.uv, t = TILE.fortStone, c = Math.cos(o.ry), sn = Math.sin(o.ry);
+    for (let i = 0; i < q.count; i++) { const px = q.getX(i), py = q.getY(i), along = (Math.abs(c) > 0.7 ? o.z + q.getZ(i) * c : o.x + q.getZ(i) * sn) / t;
+      if (Math.abs(m.getZ(i)) > 0.7) uv.setXY(i, px / t, (y + py) / t); else if (py <= wall) uv.setXY(i, along, (Math.abs(m.getY(i)) > 0.7 ? px : y + py) / t); else uv.setXY(i, along, (y + wall + W2 * Math.atan2(py - wall, Math.abs(px))) / t); }
+    return g; };
+  if (CIT2212.vault) {
+    const low = new THREE.Shape(); low.moveTo(-W2, -1.8); low.lineTo(W2, -1.8); low.lineTo(W2, wall); low.lineTo(-W2, wall); low.lineTo(-W2, -1.8);
+    B.add(lay(run(low, 0)), stoneM, o.x, y, o.z, 0, o.ry, 0);
+    const top = new THREE.Shape(); top.moveTo(W2, wall); top.absarc(0, wall, W2, 0, Math.PI, false); top.lineTo(W2, wall);
+    const V = new Batch(grp); V.add(lay(run(top, 0)), stoneM, o.x, y, o.z, 0, o.ry, 0); for (const k of V.build()) k.userData.tex1712 = false;
+  } else B.add(run(sec, 0.03), stoneM, o.x, y, o.z, 0, o.ry, 0);
   // the face's arch ring and jambs, the door leaves (or the dark of an open grille's passage), a keystone
   const hw = dw / 2, sp = dh - hw;
   const ring = new THREE.Shape();
