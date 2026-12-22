@@ -82,7 +82,10 @@ check('1 the post: east of the rock now (x 76-90, z -27..-8), at x 26-58 with ?d
 check('1 the bore, the stand and the cabin doors follow the post', NOW.bore.x > 76 && NOW.bore.x < 90 && NOW.stand && NOW.stand.x < 76 && NOW.stand.x > 70 && NOW.doors.length === 3 && NOW.doors.every((d) => d.x > 76 && d.x < 90) && OLD.bore.x === 42,
   { now: { bore: NOW.bore, stand: NOW.stand, doors: NOW.doors }, old: { bore: OLD.bore, stand: OLD.stand } });
 check('1 Ilka\'s camp at (-11.5, -46.5) now, (-10, -46) with the switch', NOW.camp.x === -11.5 && NOW.camp.z === -46.5 && OLD.camp.x === -10 && OLD.camp.z === -46, { now: NOW.camp, old: OLD.camp });
-check('1 Hesk\'s nine poles cut (9 with the switch); the corral\'s troughs 2 (3 with it)', NOW.poles === 0 && OLD.poles === 9 && NOW.troughs === 2 && OLD.troughs === 3, { poles: [NOW.poles, OLD.poles], troughs: [NOW.troughs, OLD.troughs] });
+// (DESERTTESTS-2112: D3 cut the corral's second trough (3 → 2); D6 then took the corral down for the original's Temple
+//  Park and kept one trough, moved out of the gate's fence line (park.js PARK_TROUGHS, DESERT-1812-D6.md: the lance's only
+//  water). So now 1; ?desert1812=old, which turns D3 and D6 off together, 3)
+check('1 Hesk\'s nine poles cut (9 with the switch); the corral\'s troughs: D3 cut one, D6 kept one for the park (3 with the switch)', NOW.poles === 0 && OLD.poles === 9 && NOW.troughs === 1 && OLD.troughs === 3, { poles: [NOW.poles, OLD.poles], troughs: [NOW.troughs, OLD.troughs] });
 check('1 the Hacienda: two street lamps (none with the switch: the horned pillars)', NOW.lamps.length === 2 && OLD.lamps.length === 0, { now: NOW.lamps, old: OLD.lamps });
 check('1 the yacht\'s stand stop before the new gate (outside the fence); the old one with the switch', NOW.yachtStand.landing.x < 76 && NOW.yachtStand.landing.z > -9 && OLD.yachtStand.landing.x === 22.2, { now: NOW.yachtStand, old: OLD.yachtStand });
 

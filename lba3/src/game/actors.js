@@ -2217,6 +2217,18 @@ export class MagicBall {
   onHit(hit) {
     const g = this.game;
     if (hit.enemy) this.hits.add(hit.enemy);
+    // (SPELLS-UNIQUE-2112: off a crystal shell, enemies.js Mite: the ball bounces away off its curve and flies on)
+    if (hit.result === 'blocked' && this.bounceOff) {
+      const e = this.bounceOff; this.bounceOff = null;
+      let nx = this.pos.x - e.pos.x, nz = this.pos.z - e.pos.z; const l = Math.hypot(nx, nz) || 1; nx /= l; nz /= l;
+      const vn = this.vel.x * nx + this.vel.z * nz;
+      if (vn < 0) { this.vel.x -= 2 * vn * nx; this.vel.z -= 2 * vn * nz; }
+      this.vel.x *= 0.55; this.vel.z *= 0.55; this.vel.y = Math.max(this.vel.y, 3.2);
+      this.pos.x += nx * 0.25; this.pos.z += nz * 0.25;
+      this.flash(this.pos.x, this.pos.y, this.pos.z, 0.6, false);
+      this.bounces--; if (this.bounces < 0) { this.state = 'return'; this.retT = 0; }
+      return;
+    }
     // (ACTION-SOUND: the ball's own 'pling' on an enemy or a switch, over the material's sound: a hit, never a bounce)
     if (hit.enemy || hit.result === 'switch') g.audio.play('ballHit', this.pos);
     g.impact(this.pos.x, this.pos.y, this.pos.z, hit.material || 'magic', hit.result || 'hit', 0.6);

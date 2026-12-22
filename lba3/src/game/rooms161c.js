@@ -666,3 +666,6 @@ export function buildBazoo161(scene, physics, K) {
   B.light('#ffe8c8', 5.5, 14, -1.6, 3.4, 0.2); B.light('#ffe8c8', 5, 13, 3.0, 3.4, -0.8); B.light('#fff0d8', 3, 9, 4.2, 2.8, 2.6);
   return { bazoo: B.finish() };
 }
+
+// (DESERTROOMS-2112: the Port Ludo rooms' kit, shared with desertrooms2112.js's S36)
+export { shellOf as shellOf161c, block as block161c, waterJar as waterJar161c, sconce as sconce161c, reg0 as reg0161c, lookOf as lookOf161c, keep as keep161c, KESH as KESH161c };

@@ -801,8 +801,9 @@ export class Temple163 extends ChapterBase {
     const a = W(16.5, 12.4), b = W(27.6, 8.2);
     const when = (f) => isCur(f) && !!f.c4_seals3 && !f.c4_done;
     return [
-      { id: 't163m0', kind: 'mite', group: 'bu_cata', x: a.x, z: a.z, wake: 0.8, when },
-      { id: 't163m1', kind: 'mite', group: 'bu_cata', x: b.x, z: b.z, wake: 0.8, when },
+      // (SPELLS-UNIQUE-2112: crystal-shelled, as the dig's above: the lightning, not the ball; enemies.js Mite)
+      { id: 't163m0', kind: 'mite', group: 'bu_cata', x: a.x, z: a.z, wake: 0.8, shell: true, when },
+      { id: 't163m1', kind: 'mite', group: 'bu_cata', x: b.x, z: b.z, wake: 0.8, shell: true, when },
     ];
   }
 

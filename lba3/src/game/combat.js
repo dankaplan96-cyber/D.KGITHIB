@@ -492,7 +492,7 @@ export class HeroCombat {
       this.stepThrow(dt, out, this.throwing.button === 'ball' ? ballDown : attackDown, aim);
       return out;
     }
-    if (this.pulseT > 0) { this.pulseT -= dt; out.speedK = 0.3; out.anim = 'pulse'; return out; }
+    if (this.pulseT > 0) { this.pulseT -= dt; out.speedK = 0.3; out.anim = this.pulseAnim || 'pulse'; return out; }   // (SPELLS-UNIQUE-2112: a spell's own cast pose, weapons.js castAnim)
 
     // ---- start something new
     if (blocked) { this.holding = null; this.holdT = 0; return out; }
@@ -534,14 +534,14 @@ export class HeroCombat {
         // the blowgun, the laser pistol, the lightning spell (weapons.js): a short planted shot
         this.buf.take('attack', this.now);
         if (this.shotCool > 0) { if (input.pressed('attack')) this.notReady(); }
-        else if (g.weapons?.fire(w, mAim)) { const D = g.weapons.def(w); this.shotCool = D.cool; this.pulseT = D.lock; }
+        else if (g.weapons?.fire(w, mAim)) { const D = g.weapons.def(w); this.shotCool = D.cool; this.pulseT = D.lock; this.pulseAnim = g.weapons.castAnim(w); }
         else this.notReady();
       } else if (TOOLS.has(w)) {
         // Arthur's pocket set (a squeal), Bram's pump lance (a jet), Ilka's fork (a note), the Esmer line (a cast), the heat
         // flask (a blast): tools.js keeps their cooldowns, the tank and the heat
         this.buf.take('attack', this.now);
         const T = g.gadgets?.tools;
-        if (T?.fire(w, mAim)) this.pulseT = w === 'lance' ? 0.3 : 0.35;
+        if (T?.fire(w, mAim)) { this.pulseT = w === 'lance' ? 0.3 : 0.35; this.pulseAnim = null; }
         else if (input.pressed('attack')) this.notReady();
       } else {
         this.buf.take('attack', this.now);
@@ -762,7 +762,7 @@ export class HeroCombat {
   // ---- Baldino's pulse tool
   firePulse(aim) {
     const g = this.g, h = this.hero, C = COMBAT.pulse;
-    this.pulseCool = C.recharge; this.pulseT = 0.32;
+    this.pulseCool = C.recharge; this.pulseT = 0.32; this.pulseAnim = null;
     h.angle = Math.atan2(aim.x, aim.z);
     h.rig.play('pulse'); h.rig.actionT = 0;
     g.audio.play('pulse');

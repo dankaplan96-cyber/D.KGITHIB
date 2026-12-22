@@ -60,6 +60,7 @@ import { buildPolish2, dp2SaneSpot } from './desertpolish2.js';
 import { buildPark170, p170Ground } from './park170.js';   // (PARK-170: Odo's corner of Temple-Park; ?park170=old)
 import { DBRK } from './desertbreak.js';
 import { DF2012 } from './desertfix2012.js';   // (DESERTFIX-2012: the pass over the rock ridge west of the cemetery; ?desertfix2012=old)
+import { pipeTrestles, hallGround } from './desertplay2112.js';   // (DESERTPLAY-2112: faults seen from the play camera; ?desertplay2112=old)
 import { awningFade as awningFadeShared } from './awningfade.js';   // (STALL-SPREAD: AWNING-1212's fade, shared)
 const OLDSAVEIN = typeof location === 'undefined' || !/[?&]oldsavein=old\b/.test(location.search);   // (OLDSAVE-IN, row 352: below, by R.saneSpot)   // (DESERT-BREAK: the breaker's pass over the island, ?desertbreak=old)
 import { DP4, buildPolish4, dp4SaneSpot, dp4Warm, dp4Height, dp4Clear } from './desertpolish4.js';   // (DESERT-POLISH-4: the town from the quay to Kesh read as Port Ludo twelve years on; ?desertpolish4=old)
@@ -86,6 +87,8 @@ import { buildOasisD1, poolGeometry, s36DoorSpots } from './desert1812/oasisd1.j
 import { buildKeshD2 } from './desert1812/keshd2.js';   // (DESERT-1812 D2: Kesh's lamps, lattice and the wire, the kit's)   // (DESERT-1812 D1: the oasis on the south shore, the granite house S36; ?desert1812=old as before)
 import { buildParkD6, parkClearD6, parkSplatD6 } from './desert1812/parkd6.js';   // (DESERT-1812 D6: Temple-Park's balustrade, beds, tree, stall and billboard on the original's spots; ?desert1812=old as before)
 import { POST, POST_PARTS, CAMP, CAMP_Y, CAMP_KEEP, EXTRA_SPOTS, DIG, DIG_KEEP, RUINS, RUINS_Y, RUINS_KEEP, D3, OLD_POST } from './desert1812/extras.js';   // (DESERT-1812 D3: the post on the free sand east of the rock, the camp trimmed; ?desert1812=old)
+import { SPELLSUNIQUE, nestCrust } from './spellsunique.js';   // (SPELLS-UNIQUE-2112: the discs on their pillars' fronts; the shelled mites' nest on the last ramp; ?spellsunique=old)
+import { SPELLS613 } from './spells613.js';
 import { GLIDER, GLIDER_Y, GLIDER_KEEP } from './desert1812/glider.js';
 import { TRACKS, YACHT, YACHT_ENDS } from './desert1812/paths.js';
 import { VALLEY, SCHOOL_YARD, DORM, CRATER_CUT } from './desert1812/crater.js';
@@ -109,10 +112,14 @@ import { parapetWalls } from '../engine/sweep318.js';   // (SWEEP-318: a parapet
 import { geo613, mat613, geo142b, piece142Slot } from './props613.js';
 import { N142B } from './nature142.js';   // (NATURE-142 part 2: ?nature142b=old)   // (PROPS-613: ORDER-130's cacti and the dig's buckets; ?props130=old: the code-built ones. NATURE-142 part 2: geo142b, the shrubs and palms)
 import { KEY141 } from './vehicles141.js';   // (VEHICLES-141: the project ferry at the pier; ?vehicles141=old: the code-built one)
+import { DORANBOAT2112 } from './desertown2112.js';   // (DORANBOAT-2112: the moored ferry the one model; ?doranboat2112=old)
+import { mooredFerry2112 } from './ferry2112.js';
 
 export const DESERT = { x: 3400, z: 0 };
 const SIZE = 300, SEGS = 300;   // (the original's island reaches 141 m from our centre; 1 m points, as before, on whole metres: the dig's walls and discs sample as they did)
 const BASE = 5.0;
+// DIGGATE-2112 (the owner, 21.12: "you could pass before I put in the code"): the dig's rim rope closes round to the gate (the dig, below); ?diggate2112=old: as before
+const DIGGATE2112 = typeof location === 'undefined' || !/[?&]diggate2112=old\b/.test(location.search);
 const SEA_Y = -0.2;
 
 // ================================================================== layout (local coordinates)
@@ -506,7 +513,7 @@ function heightFn(x, z) {
   beachCut = cut; bankLift = lift;   // (EDGES-168b: after p170Ground, whose own heightFn calls would set them for their points)
   const h5 = d5Ground(x, z, d1812Ground(x, z, fin4)), hf = quayGround(x, z, hfGround(x, z, h5));   // (HARBOURFLAT-2012, last of all: desertflat.js)
   if (hf !== h5) { beachCut = 0; bankLift = 0; }   // (HARBOURFLAT-2012: a levelled point keeps its level: groundGrid's EDGES-168b pass gives back no smoothing there)
-  return hf;   // (DESERT-1812 D5, last: the harbour's quay, ramp, water and the breakwater's bed, desertd5.js)   // (DESERT-1812 b: the temple's forecourt level, the hill cut under its terrace; ?desert1812=old as before)
+  return hallGround(x, z, hf, heightFn);   // (DESERTPLAY-2112: the dormitory's course clear of the dune; ?desertplay2112=old-hall)   // (DESERT-1812 D5, last: the harbour's quay, ramp, water and the breakwater's bed, desertd5.js)   // (DESERT-1812 b: the temple's forecourt level, the hill cut under its terrace; ?desert1812=old as before)
 }
 
 const C = (h) => new THREE.Color(h);
@@ -1009,7 +1016,8 @@ export function* buildDesertSteps(scene, physics) {
   // (VEHICLES-141: ORDER-141's ferrySmall in the old hull's frame: keel at y 0, along x, the cabin in the middle; its
   //  white hull, teal strake and red boot-top, the wheelhouse, rails and life rings. ?vehicles141=old: the old hull)
   const kf = geo613(KEY141, 'ferrySmall');
-  if (kf) { const m = new THREE.Mesh(kf, mat613()); m.castShadow = true; m.receiveShadow = true; m.name = 'ferry141'; ferry.add(m); }
+  if (DORANBOAT2112) mooredFerry2112(ferry, -0.5);   // (DORANBOAT-2112: Citadel's ferry, the one model of every route; 0.5 m off the arm's face for its fenders. ?doranboat2112=old)
+  else if (kf) { const m = new THREE.Mesh(kf, mat613()); m.castShadow = true; m.receiveShadow = true; m.name = 'ferry141'; ferry.add(m); }
   else {
     const FB = new Batch(ferry);
     FB.add(lathe([[0.01, 0], [1.4, 0.15], [1.7, 0.9], [1.75, 1.6], [1.6, 1.66], [0.01, 1.66]], 20, 1), pm('#e8eef2', 0.4), 0, 0, 0, 0, 0, 0, 3.6, 1, 1);
@@ -1358,7 +1366,9 @@ export function* buildDesertSteps(scene, physics) {
     PB.add(cyl(1.25, 1.25, 1.8, 18, 1.5, false), tm('planks', { color: '#b88a5a' }), tk.x, pumpGy + 4.3, tk.z);
     for (const y of [3.6, 5.0]) PB.add(new THREE.TorusGeometry(1.27, 0.04, 6, 24).rotateX(Math.PI / 2), iron, tk.x, pumpGy + y, tk.z);
     // (down to a joint at hand height on the flat east of the oasis basin, then into the basin: PIPE_J, ADV-2)
-    PB.add(tube([[tk.x - 0.6, pumpGy + 3.5, tk.z - 0.6], [PIPE_J.x, H(PIPE_J.x, PIPE_J.z) + 0.9, PIPE_J.z], [PIPE_OUT.x, oasisY + 0.6, PIPE_OUT.z]], 0.09, 6, 1), iron, 0, 0, 0);
+    const pipePts = [[tk.x - 0.6, pumpGy + 3.5, tk.z - 0.6], [PIPE_J.x, H(PIPE_J.x, PIPE_J.z) + 0.9, PIPE_J.z], [PIPE_OUT.x, oasisY + 0.6, PIPE_OUT.z]];
+    PB.add(tube(pipePts, 0.09, 6, 1), iron, 0, 0, 0);
+    R.pipeTrestles = pipeTrestles({ B: PB, col, H, wood: darkWood, pts: pipePts, keep: [[PIPE_J.x, PIPE_J.z, 1.8]] });   // (DESERTPLAY-2112: the pipe on two trestles, not in the air; ?desertplay2112=old-pipe)
     PB.build();
     col({ type: 'box', x: PUMP.x, z: PUMP.z, hw: b, hd: b, top: pumpGy + 9, noStand: true, seeThrough: true });
     col({ type: 'cyl', x: tk.x, z: tk.z, r: 1.3, top: pumpGy + 5.2, noStand: true, seeThrough: true });
@@ -1834,6 +1844,22 @@ export function* buildDesertSteps(scene, physics) {
     R.digKeypad = { ...W(kpX - 0.4, kpZ), y: kpY };
     const gc = col({ type: 'box', x: gx, z: gz, hw: 0.2, hd: 2.1, top: H(gx, gz) + 1.6, noStand: true, seeThrough: true });
     digGate.push(pole, gc);
+    // (DIGGATE-2112: the rope stopped 0.63 rad short of the gate on its north side and its last post was missing, and
+    //  the pole spans only 4.2 m of the 11 m gap: he walked in around either end of the barrier before the code. Now a
+    //  post at the rope's loose end and a rope from it to the pole's north end, and from the pole's south end to the
+    //  next post; ?diggate2112=old: as before)
+    if (DIGGATE2112) {
+      const at = (a) => [DIG.x + Math.cos(a) * (DIG.r + 1.5), DIG.z + Math.sin(a) * (DIG.r + 1.5)];
+      const aN = 4 / 10 * Math.PI * 2 + 0.2 + Math.PI * 2 / 10, aS = 6 / 10 * Math.PI * 2 + 0.2;   // the rope's loose end; the next post
+      const [nx, nz] = at(aN), [sx, sz] = at(aS);
+      DB.add(cyl(0.07, 0.07, 1.3, 6, 0), darkWood, nx, H(nx, nz) + 0.65, nz);
+      DB.add(cyl(0.07, 0.07, 1.3, 6, 0), darkWood, gx, H(gx, gz + 2.1) + 0.65, gz + 2.1);
+      for (const [ax, az, bx, bz] of [[nx, nz, gx, gz + 2.1], [gx, gz - 2.3, sx, sz]]) {   // (south: from the keypad's post)
+        const p0 = [ax, H(ax, az) + 1.1, az], p1 = [bx, H(bx, bz) + 1.1, bz];
+        DB.add(tube([p0, [(ax + bx) / 2, (p0[1] + p1[1]) / 2 - 0.15, (az + bz) / 2], p1], 0.025, 5, 1), pm('#e8c040', 0.7), 0, 0, 0);
+        col({ type: 'box', x: (ax + bx) / 2, z: (az + bz) / 2, hw: Math.hypot(bx - ax, bz - az) / 2 + 0.15, hd: 0.1, rot: -Math.atan2(bz - az, bx - ax), top: Math.max(rimY + 1.3, p0[1] + 0.25, p1[1] + 0.25), noStand: true, seeThrough: true });
+      }
+    }
     R.digGateSpot = W(gx - 1.5, gz);
     // tarps, buckets, sieves on terrace 1
     for (let k = 0; k < 6; k++) {
@@ -1993,26 +2019,52 @@ export function* buildDesertSteps(scene, physics) {
     };
     const SLOTS = [['seal', 0], ['cold', 0], ['seal', 1], ['cold', 1], ['seal', 2]];   // left to right, as the carving's vents
     const cold = [];
+    // (SPELLS-UNIQUE-2112, the owner: "Why are the discs on the side?": each disc and its glow were turned with lookAt toward
+    //  the dig's middle given in the region's own frame, but lookAt reads world space: the region stands 3.4 km east, so all
+    //  five faced due west, edge-on or sideways on pillars set square to the world. Now each pillar is turned to face the
+    //  last ramp's foot, the way he comes down, and its disc sits centred on that front face; the pillars stand in a fan round
+    //  the foot, a little wider than the disc. ?spellsunique=old: as before)
+    const footA = DIG_RAMPS[2], foot = { x: DIG.x + Math.cos(footA) * 6.6, z: DIG.z + Math.sin(footA) * 6.6 };
+    const SU_DISCS = SPELLSUNIQUE;
     SLOTS.forEach(([kind, idx], k) => {
       const a = wallA + Math.PI + (k - 2) * 0.62;
-      const sx = DIG.x + Math.cos(a) * 3.6, sz = DIG.z + Math.sin(a) * 3.6;
+      let sx = DIG.x + Math.cos(a) * 3.6, sz = DIG.z + Math.sin(a) * 3.6;
+      let px = sx + Math.cos(a) * 0.55, pz = sz + Math.sin(a) * 0.55;
+      let nx = 0, nz = 0;
+      if (SU_DISCS) {
+        // (a fan round the foot, 4.8 m from it, 26 degrees apart: on the old ring the outer two stood straight behind their
+        //  neighbours as seen from the ramp; on the fan each has its own line of sight from the ramp and its foot)
+        const th = (k - 2) * 0.454, ix = -Math.cos(footA), iz = -Math.sin(footA), lx = -Math.sin(footA), lz = Math.cos(footA);
+        px = foot.x + (Math.cos(th) * ix + Math.sin(th) * lx) * 4.8; pz = foot.z + (Math.cos(th) * iz + Math.sin(th) * lz) * 4.8;
+        const dx = foot.x - px, dz = foot.z - pz, l = Math.hypot(dx, dz) || 1; nx = dx / l; nz = dz / l;
+        sx = px + nx * 0.56; sz = pz + nz * 0.56;   // (the front face at 0.45 from the pillar's middle; the disc 0.2 thick)
+      }
       const disc = mesh(group, cached('seal', () => cyl(0.55, 0.55, 0.2, 18, 0)), sealM, sx, bottomY + 1.6, sz, 0);
-      disc.lookAt(DIG.x, bottomY + 1.6, DIG.z); disc.rotateX(Math.PI / 2);
+      if (SU_DISCS) disc.lookAt(ox + sx + nx, bottomY + 1.6, oz + sz + nz); else disc.lookAt(DIG.x, bottomY + 1.6, DIG.z);
+      disc.rotateX(Math.PI / 2);
       const glow = mesh(group, cached('sealGlow', () => new THREE.CircleGeometry(0.32, 16)), pm('#ffd890', 0.4, { emissive: '#ffb040', emissiveIntensity: 0 }).clone(), sx, bottomY + 1.6, sz, 0, { cast: false });
       glow.material.userData.keep315 = true;   // (LAMPS-315: the seal's state, not a lamp: not put out by day)
-      glow.lookAt(DIG.x, bottomY + 1.6, DIG.z); glow.translateZ(0.12);
-      const px = sx + Math.cos(a) * 0.55, pz = sz + Math.sin(a) * 0.55;
-      DB.add(bbox(0.9, 3.0, 0.9, 0.08, 1.5), tm('fortStone', { color: kind === 'seal' ? '#b88a68' : '#9a8676' }), px, bottomY + 1.1, pz);
-      col({ type: 'cyl', x: px, z: pz, r: 0.6, top: bottomY + 2.6, noStand: true });
-      const S = { x: ox + sx, y: bottomY + 1.6, z: oz + sz, slot: k, on: false, setOn(b) { this.on = !!b; glow.material.emissiveIntensity = b ? 2.2 : 0; if (kind === 'seal') { warmOpen[idx] = !!b; ventM[idx].emissiveIntensity = b || revealed ? 1.3 : 0.12; } } };
+      if (SU_DISCS) glow.lookAt(ox + sx + nx, bottomY + 1.6, oz + sz + nz); else glow.lookAt(DIG.x, bottomY + 1.6, DIG.z);
+      glow.translateZ(0.12);
+      const pillarM = tm('fortStone', { color: kind === 'seal' ? '#b88a68' : '#9a8676' });
+      if (SU_DISCS) {
+        const ry = -Math.atan2(-nx, nz);   // (its width across the facing: its front face toward the ramp's foot)
+        DB.add(bbox(1.3, 3.0, 0.9, 0.08, 1.5), pillarM, px, bottomY + 1.1, pz, 0, ry, 0);
+        col({ type: 'box', x: px, z: pz, hw: 0.66, hd: 0.47, rot: ry, top: bottomY + 2.6, noStand: true });
+      } else {
+        DB.add(bbox(0.9, 3.0, 0.9, 0.08, 1.5), pillarM, px, bottomY + 1.1, pz);
+        col({ type: 'cyl', x: px, z: pz, r: 0.6, top: bottomY + 2.6, noStand: true });
+      }
+      const S = { x: ox + sx, y: bottomY + 1.6, z: oz + sz, slot: k, on: false, face: SU_DISCS ? { x: nx, z: nz } : null, setOn(b) { this.on = !!b; glow.material.emissiveIntensity = b ? 2.2 : 0; if (kind === 'seal') { warmOpen[idx] = !!b; ventM[idx].emissiveIntensity = b || revealed ? 1.3 : 0.12; } } };
       if (kind === 'seal') {
         breath(px, bottomY + 2.62, pz, 7, 0.7, 300 + k);                                                        // on the pillar's top
-        breath(sx - Math.cos(a) * 0.12, bottomY + 2.1, sz - Math.sin(a) * 0.12, 4, 0.5, 320 + k);                // round the disc's rim
+        if (SU_DISCS) breath(sx + nx * 0.05, bottomY + 2.1, sz + nz * 0.05, 4, 0.5, 320 + k);                   // round the disc's rim
+        else breath(sx - Math.cos(a) * 0.12, bottomY + 2.1, sz - Math.sin(a) * 0.12, 4, 0.5, 320 + k);          // round the disc's rim
         seals[idx] = S;
-        R.ballTargets.push({ x: S.x, y: S.y, z: S.z, r: 0.8, seal: idx });
+        R.ballTargets.push({ x: S.x, y: S.y, z: S.z, r: 0.8, seal: idx, ...(S.face ? { face: S.face } : {}) });
       } else {
         cold[idx] = S;
-        R.ballTargets.push({ x: S.x, y: S.y, z: S.z, r: 0.7, cold: idx });
+        R.ballTargets.push({ x: S.x, y: S.y, z: S.z, r: 0.7, cold: idx, ...(S.face ? { face: S.face } : {}) });
       }
     });
     // a crack beside the last ramp, crusted with the same crystals and breathing warm air: the rule shown safely
@@ -2035,8 +2087,44 @@ export function* buildDesertSteps(scene, physics) {
       });
     }
     DB.build();
+    // SPELLS-UNIQUE-2112: the crystal-shelled mites' nest across the head of the last ramp, a heap of the glassy plates
+    // their shells are made of; solid while one of them lives (story/spells613.js clears it as the last one dies). The
+    // three hold the terrace before it (their homes); a ball or a blade glances off them, the lightning goes through.
+    let nest = null;
+    if (SPELLSUNIQUE && SPELLS613) {
+      const nA = DIG_RAMPS[2], nR = DIG.r - 8 + 1.5, y2 = BASE - 3.2, r9 = rng(377), parts = [], cols = [];
+      // (the game's own crystals (crystallook.js, CRYSTALS-ONE-LOOK) in the mites' violet: [x, y, z, yaw, tilt, h, r, v],
+      //  each leaning toward (dx, dz))
+      const gem = (x, z, dx, dz, h, r, tilt) => parts.push([x, H(x, z) - 0.06, z, Math.atan2(dx, dz) + (r9() - 0.5) * 0.9, tilt, h, r, (r9() * 4) | 0]);
+      for (let i = 0; i < 34; i++) {
+        const u = i / 33, b = nA + (u - 0.5) * 0.78, rr = nR + (r9() - 0.5) * 0.7, x = DIG.x + Math.cos(b) * rr, z = DIG.z + Math.sin(b) * rr;
+        const big = Math.abs(u - 0.5) < 0.35 ? 1 : 0.75;
+        for (let j = 0; j < 3; j++) { const t = r9() * 6.28; gem(x + Math.cos(t) * 0.18, z + Math.sin(t) * 0.18, Math.cos(t), Math.sin(t), (0.7 + r9() * 0.75) * big, 0.2 + r9() * 0.1, 0.15 + r9() * 0.45); }
+      }
+      // (and their crystal crept along the whole lip of the second terrace: the shored wall to the floor is 1.6 m he could
+      //  drop anywhere, so a low hedge of it runs right round, leaning out over the drop)
+      const lipR = DIG.r - 8 + 0.85, lip0 = nA + 0.39, lipN = 120;
+      for (let i = 0; i < lipN; i++) {
+        const b = lip0 + (i + 0.5) / lipN * (Math.PI * 2 - 0.78), rr = lipR + (r9() - 0.5) * 0.3, x = DIG.x + Math.cos(b) * rr, z = DIG.z + Math.sin(b) * rr;
+        gem(x, z, -Math.cos(b), -Math.sin(b), 0.55 + r9() * 0.5, 0.16 + r9() * 0.07, 0.25 + r9() * 0.35);
+        gem(x + Math.cos(b) * 0.2, z + Math.sin(b) * 0.2, Math.cos(b + 1.4), Math.sin(b + 1.4), 0.4 + r9() * 0.35, 0.13 + r9() * 0.05, 0.2 + r9() * 0.3);
+      }
+      const crust = nestCrust(parts, 'violet'); group.add(crust);
+      const boxAt = (b, rr, hw, hd) => cols.push(col({ type: 'box', x: DIG.x + Math.cos(b) * rr, z: DIG.z + Math.sin(b) * rr, hw, hd, rot: -Math.atan2(Math.cos(b), -Math.sin(b)), top: y2 + 3.0, noStand: true, seeThrough: true }));   // (above a jump's reach)
+      for (let k = 0; k < 6; k++) boxAt(nA + (k / 5 - 0.5) * 0.72, nR, 0.82, 0.4);
+      const lipK = 26, lipSpan = Math.PI * 2 - 0.7;
+      for (let k = 0; k < lipK; k++) boxAt(nA + 0.35 + (k + 0.5) / lipK * lipSpan, lipR, lipR * lipSpan / lipK / 2 + 0.12, 0.3);
+      const homes = [-0.21, 0.0, 0.21].map((d) => { const b = nA + d, x = DIG.x + Math.cos(b) * (nR + 1.2), z = DIG.z + Math.sin(b) * (nR + 1.2); return { ...W(x, z), y: y2 }; });
+      const mid = { ...W(DIG.x + Math.cos(nA) * nR, DIG.z + Math.sin(nA) * nR), y: y2 };
+      nest = { ...mid, homes, up: true, crust,
+        // up: the crust there and solid; down: gone (fx: it cracks, goes dull and falls in, with dust and shards)
+        set(up, fx = false) {
+          this.up = !!up; crust.visible = this.up; for (const c of cols) c.enabled = this.up;
+          if (!up && fx && this.fx) this.fx(mid);
+        } };
+    }
     R.dig = {
-      ...W(DIG.x, DIG.z), bottomY, seals, cold, crack: { ...W(crx, crz), y: bottomY },
+      ...W(DIG.x, DIG.z), bottomY, seals, cold, crack: { ...W(crx, crz), y: bottomY }, nest,
       gate: { ...R.digGateSpot, isOpen: false, open() { if (this.isOpen) return; this.isOpen = true; digGate[0].rotation.x = -1.4; digGate[0].position.y += 1.2; digGate[1].enabled = false; digGate.lamp(true); }, flash(ok) { digGate.lamp(ok); }, keypad: R.digKeypad },
       carvings: W(DIG.x + Math.cos(wallA) * 2.0, DIG.z + Math.sin(wallA) * 2.0),
       door: W(DIG.x + Math.cos(wallA) * 2.7, DIG.z + Math.sin(wallA) * 2.7),   // the temple's gate (enter here)

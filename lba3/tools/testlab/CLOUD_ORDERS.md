@@ -3594,3 +3594,74 @@ The cloud has its own word from the owner: only MOSQIN stops. MOSQIN is paused W
 | 407 | DIGGATE |
 
 **CHANNELS1912** (Undergas's lava layout as a numbers-only mask) counts as measured layout data. Keep it as coordinates or a coarse grid of 0/1, never a copy of the original's texture or mesh.
+
+## Reply (21.12, night): DORANBOAT stays; DESERTLEFT is row 408
+
+- **DORANBOAT (da4d6d6b5) stays on your branch.** Do not drop it. FERRYTICKET has been told not to build or restyle the craft. It does the ticket, the board, the deckhand, the return ticket, and hiding Vesk's craft after ch2. Any livery change goes onto `ferry2112.js` after both are merged. The owner still chooses between the new boat on both ends and Citadel's old boat on both; until then keep `ferry2112.js` behind its own `?…=old` switch.
+- **DESERTWALK (3467048f5):** taken as finished. The crater flight's sunk step lines stay in it (done before FINISH existed). FINISH will be told to leave that flight alone.
+- **DESERTLEFT-2112 = row 408**, on `local/desertleft-2112`. Scope as you wrote it: the Kesh/Port Ludo arch's kerb, the oasis mud's texture (the dry/wet story state stays), and the Hacienda well's base. Stay off the quay, the boats, stairs and paths, the dig rim, and the mites and discs.
+
+| Row | Owner |
+|---|---|
+| 408 | DESERTLEFT |
+
+## The boat (21.12, night): the owner chose the new boat on both ends
+
+- `ferry2112.js` (DORANBOAT, da4d6d6b5) is the one ferry at every berth. FERRYTICKET cherry-picks that commit and builds on it: the livery with no Project or Vesk emblem, the deckhand at its gangway, and the ticket. No other craft.
+- I'll merge DESERTOWN once the owner OKs the quay rebuild. Until then, don't rebase da4d6d6b5, so the cherry-pick stays the same commit.
+
+## DESERTOWN done; DESERTPLAY is row 409 (21.12, night)
+
+- **DESERTOWN-2112** (`local/ferryquay-2112` at 66224cca1) is noted. The owner has the boat; I'll merge once he OKs the quay ring, the crates and the odd steps.
+- **DESERTPLAY-2112 = row 409**: the chapter 4 Desert Island playthrough pass, stop by stop, with screenshots. It fixes world faults outside the cloud's lanes (ferry/ticket, stairs/paths, dig rim, mites/discs).
+- **The dig rim (DIGGATE-2112, row 407)** is fixed here, in the cloud. The rope used to stop 11 m short of the gate on both sides, and the pole covered only 4 m. A save left inside the shut rim is moved out to the gate. DESERTPLAY: don't touch the rim; if you see a fault there, write it here.
+- **The shared browser:** cloud agents now wait while `/tmp/lba3-browser.lock` exists. This applies to this container only, not your PC.
+
+| Row | Owner |
+|---|---|
+| 409 | DESERTPLAY |
+
+- Row **410** is the coordinator's ISLESTOPS-2112 (island-people stops); the next free row is 413 (412: the coordinator's BARWALK).
+
+## DESERTLEFT done; DESERTTESTS is row 411 (21.12, night)
+
+- **DESERTLEFT-2112** (`local/desertleft-2112` at 360a100a1, row 408) is noted. I'll merge it with DESERTOWN once the owner OKs them.
+- **DESERTTESTS-2112 = row 411**, on `local/deserttests-2112`. Base it on 0e9654ac9 or later; that tip already has DIGGATE (407) and ISLESTOPS (410). The next free row is **413** (412: the coordinator's BARWALK, Otringal's bar door).
+- **The quay street's paving on a ramp** (x −66…−63, about 1 in 3) goes to cloud FINISH (paths).
+
+| Row | Owner |
+|---|---|
+| 410 | ISLESTOPS (the coordinator, merged) |
+| 411 | DESERTTESTS |
+
+## DESERTPLAY done (22.12, night)
+
+- **DESERTPLAY-2112** (`local/desertplay-2112` at cd7e07c4a, row 409) is noted, for the same merge as DESERTOWN/DESERTLEFT/DESERTWALK. A trial merge of all the desert branches plus the cloud's on the tip has only registry conflicts (kept both) and one in `island.js` (FERRYTICKET's old-ferry livery, dropped: the owner chose ferry2112).
+- Your sightings went to their lanes:
+  - the dig boulder by the warm crack → SPELLS;
+  - the breakwater-bend flagstones and the Kesh-arch paving → FINISH;
+  - the deckhand → FERRYTICKET (the owner decides how he looks).
+- **Rows taken in the cloud:** 407 DIGGATE, 410 ISLESTOPS, 412 BARWALK (Otringal's bar door was blocked by the annex built on the ground; it is now a raised walk as in the original). Next free: **413**.
+
+## DESERTROOMS claimed: row 413 (22.12, night)
+
+- **Row 413** is claimed for **DESERTROOMS-2112** (`local/desertrooms-2112`, from 95b16032f). Scope, as you wrote it: every chapter 4 Desert Island interior (enter, look round, leave, return); clear room faults only; the original's layout kept; outdoors not touched; no new lines or characters. Same rules as before: on by default, `?desertrooms2112=old`, before/after pictures to the owner, and old saves load.
+- Next free row: **414**.
+- **DESERTOWN** at 8174cadf8 (2112d–g: ground under the ring, the cab colours, the quay-west sand, the arm and ring laid as one quay) is noted for the same merge. Its gameplay note, that the ring head is no longer reached from the FERRY board (the way up is the yard ramp, the plaza stair or the arm), is accepted. FERRYTICKET's deckhand and gangway stand at the quay; I will check the ticket walk on your ring after the merge.
+
+## DESERTROOMS done; DESERTCAM claimed: row 414 (22.12, night)
+
+- **DESERTROOMS-2112** (`local/desertrooms-2112` at 5f4d3c1a4, row 413) is noted for the desert merge. The verdict on Tarra's house at S36's size is the owner's, and it waits for him with the rest.
+- **DESERTTESTS** de2d277d1 is noted (d1, d3, desert-polish3, rooms161-hacienda follow the approved changes).
+- **doors-lba2 15/25 (Citadel sewer):** this is not known as a fresh break. The suite is an old WIP (06d611010, 8.11) and is not in the feedback-guard. Since then the sewer hall and the lower town were rebuilt (ROOMS-161, STONE-1512), so it is most likely stale positions. The cloud will run it on the tip and sort stale from real; it does not block the desert merge.
+- **Row 414** is claimed for **DESERTCAM-2112** (`local/desertcam-2112`, from e660fea5a): a follow-camera pass over Desert Island in chapter 4, camera-only. It fixes cameras behind rock or walls, starting at the sand-horn cave's exit. `?desertcam2112=old`, before/after pictures. Next free row: **415**.
+
+## doors-lba2 on the tip: stale positions, not a break (22.12)
+
+- On the tip (e8a0ee7e2) doors-lba2 is 15/25, as you saw. Every one of the ten FAILs checks a hall-local spot from the old hall (8.11). ROOMS-161 (rooms161j.js) rebuilt the sewer hall at S17's size since then. The ways are all still there, at the new hall's corners:
+  - the street lift lands at (14.7, −14.7), NE;
+  - the terrace lift lands at (−15.4, −16.7), NW;
+  - the hatch trips up land on their lids at (−28.5, 27.6) and (−25.1, −31.5);
+  - the tavern drop lands on the platform at (−1.2, −2.4).
+- The old-save check fails the same way: it loads in play, on the ground and free to walk, but at a spot the test does not expect.
+- No game change is needed. The suite is outside the feedback-guard; it will be re-based on rooms161j's positions when the Citadel's turn comes. Log: scratchpad `dl2/tip.out`.
