@@ -34,8 +34,9 @@ import { MAT, rbox, plane, cyl as pcyl, sphere, torus, canvasTex } from './props
 import { esmerShuttle, SHIP102 } from './shuttle.js';
 import { CP16 } from './ch1416polish.js';
 import { quiet613 } from './doors613.js';   // (DOORS-613: the drawn doors that said nothing get a prompt and a line)
-import { W167T, mesaDrifts167 } from './world167t.js';
-import { DW2112 } from './desertwalk2112.js';   // (DESERTWALK-2112 lid: the pit's and the ramp's ground; ?desertwalk2112=old)   // (WORLD-167t: the top's sand; ?world167=old)
+import { DW2112 } from './desertwalk2112.js';   // (DESERTWALK-2112 lid: the pit's and the ramp's ground; ?desertwalk2112=old)
+import { W167T, mesaDrifts167 } from './world167t.js';   // (WORLD-167t: the top's sand; ?world167=old)
+import { DESERTROOMS2112 } from './desertrooms2112.js';   // (DESERTROOMS-2112: the side rooms' daises decked, the dorm's fall of rock in stone)
 
 
 export const E202 = (() => { try { return new URLSearchParams(globalThis.location?.search || '').get('esmer202') !== 'old'; } catch { return true; } })();   // (approved 29.11: the default; ?esmer202=old)
@@ -384,6 +385,10 @@ const rail = (B, mat, x0, z0, x1, z1, y) => {
   for (let i = 0; i <= n; i++) { const u = i === 0 ? e : i === n ? 1 - e : i / n; B.k.add(rbox(0.06, 0.95, 0.06, 0.01), mat, x0 + (x1 - x0) * u, y + 0.47, z0 + (z1 - z0) * u); }
   B.col((x0 + x1) / 2, (z0 + z1) / 2, ax ? L / 2 : 0.06, ax ? 0.06 : L / 2, y + 1.0, { noStand: true, seeThrough: true });
 };
+// (DESERTROOMS-2112: a dais's top in the guard post's steel deck plate, 2 cm in from its edges and 2 cm over its top: the
+//  dorm's and the lobby's daises were the rubble's dark busy stones all over, read as a black heap from the room view;
+//  drawn only, the dais's collider is its own; ?desertrooms2112=old: bare)
+const deck = (B, mt, x0, x1, z0, z1, top) => { if (DESERTROOMS2112) B.k.add(rbox(x1 - x0 - 0.04, 0.05, z1 - z0 - 0.04, 0.012), mt.steel, (x0 + x1) / 2, top - 0.005, (z0 + z1) / 2); };
 // sand drifted in (a low flattened mound: walked over), dust in a corner
 const drift = (B, mt, x, z, sx, sz, h = 0.14, y = 0) => B.k.add(sphere(1.0, 14, 7), mt.sand, x, y, z, 0, { sx, sy: h, sz });
 // things dropped and left: a helmet, a cup, papers, a glove
@@ -588,7 +593,7 @@ function buildDorm(scene, physics) {
   k.add(rbox(0.06, 0.02, 2.2, 0.01), mt.dark, -LX - 0.1, 0.01, 0);   // (the way back: a dark sill in the near rim)
   // the bunks' dais (+0.9) along the back wall, two steps up across its front
   const dz1 = BZ + 3.4;
-  plat(B, mt.rough, LX, 2.0, BZ, dz1, 0.9);
+  plat(B, mt.rough, LX, 2.0, BZ, dz1, 0.9); deck(B, mt, LX, 2.0, BZ, dz1, 0.9);
   steps(B, mt.steel, -1.6, dz1 + 0.84, 0, -1, 3.0, 0, 0.9, { rise: 0.3, run: 0.42, inside: 1 });
   rail(B, mt.teal, LX, dz1, -3.1, dz1, 0.9); rail(B, mt.teal, -0.1, dz1, 2.0, dz1, 0.9); rail(B, mt.teal, 2.0, BZ, 2.0, dz1, 0.9);
   for (const bx of [LX + 1.1, LX + 3.2]) {
@@ -613,8 +618,9 @@ function buildDorm(scene, physics) {
   // the loft (+4.7): shelves along the left wall's top, crates on them (out of reach)
   k.add(rbox(1.4, 0.12, D - 1.0, 0.02), mt.steel, LX + 0.7, 4.7, 0.5); for (const z of [-2.5, 0.5, 3.5]) k.add(rbox(0.9, 0.7, 0.9, 0.03), mt.plank, LX + 0.6, 4.7 + 0.41, z);
   for (const z of [-1.5, 2.6, 4.8]) k.add(rbox(0.08, 4.7, 0.08, 0.01), mt.steel, LX + 1.35, 2.35, z);
-  // the back right corner fell in: rock and sand (blocked)
-  for (let i = 0; i < 9; i++) { const a = i * 0.7; k.add(rbox(0.8 + (i % 3) * 0.3, 0.5 + (i % 4) * 0.35, 0.7 + (i % 2) * 0.4, 0.12), mt.rough, -LX - 1.6 + Math.cos(a) * 1.1, 0.3 + (i % 3) * 0.35, BZ + 1.6 + Math.sin(a) * 1.0, a); }
+  // the back right corner fell in: rock and sand (blocked) (DESERTROOMS-2112: the mesa's own sandstone, not the rubble's dark stones)
+  const fallen = MAT.stone('sand', 1);
+  for (let i = 0; i < 9; i++) { const a = i * 0.7; k.add(rbox(0.8 + (i % 3) * 0.3, 0.5 + (i % 4) * 0.35, 0.7 + (i % 2) * 0.4, 0.12), DESERTROOMS2112 ? fallen : mt.rough, -LX - 1.6 + Math.cos(a) * 1.1, 0.3 + (i % 3) * 0.35, BZ + 1.6 + Math.sin(a) * 1.0, a); }
   drift(B, mt, -LX - 1.5, BZ + 2.4, 2.2, 1.8, 0.7);
   B.col(-LX - 1.6, BZ + 1.8, 1.6, 1.8, 1.6, { noStand: true });
   drift(B, mt, -0.5, 3.6, 1.4, 1.0, 0.12);
@@ -633,7 +639,7 @@ function buildLobby(scene, physics) {
   R.spawn = { ...B.world(0, -BZ - 2.4), a: Math.PI };
   // the stair's dais (+0.9) in the back left, three steps up; the stairwell down on it (to the hangar's gallery)
   const dz1 = BZ + 3.4;
-  plat(B, mt.rough, LX, -0.4, BZ, dz1, 0.9);
+  plat(B, mt.rough, LX, -0.4, BZ, dz1, 0.9); deck(B, mt, LX, -0.4, BZ, dz1, 0.9);
   steps(B, mt.steel, -2.4, dz1 + 1.26, 0, -1, 2.6, 0, 0.9, { rise: 0.3, run: 0.42 });
   rail(B, mt.teal, LX, dz1, -3.7, dz1, 0.9); rail(B, mt.teal, -1.1, dz1, -0.4, dz1, 0.9); rail(B, mt.teal, -0.4, BZ, -0.4, dz1, 0.9);
   const st = L.stair;
