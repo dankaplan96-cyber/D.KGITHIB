@@ -61,6 +61,7 @@ import { buildPolish2, dp2SaneSpot } from './desertpolish2.js';
 import { buildPark170, p170Ground } from './park170.js';   // (PARK-170: Odo's corner of Temple-Park; ?park170=old)
 import { DBRK } from './desertbreak.js';
 import { DF2012 } from './desertfix2012.js';   // (DESERTFIX-2012: the pass over the rock ridge west of the cemetery; ?desertfix2012=old)
+import { mudUnder, roofClear } from './desertseam2112.js';   // (DESERTSEAM-2112; ?desertseam2112=old)
 import { pipeTrestles, hallGround } from './desertplay2112.js';   // (DESERTPLAY-2112: faults seen from the play camera; ?desertplay2112=old)
 import { awningFade as awningFadeShared } from './awningfade.js';   // (STALL-SPREAD: AWNING-1212's fade, shared)
 const OLDSAVEIN = typeof location === 'undefined' || !/[?&]oldsavein=old\b/.test(location.search);   // (OLDSAVE-IN, row 352: below, by R.saneSpot)   // (DESERT-BREAK: the breaker's pass over the island, ?desertbreak=old)
@@ -1130,6 +1131,7 @@ export function* buildDesertSteps(scene, physics) {
     //  is 0.3 m under the ground, as the house stands 0.3 m into the sand)
     fitAdd({ region: 'desert', name: 'house kesh' + i, x: ox + hd.x, z: oz + hd.z, ry: hd.ry, oy: gy, w: hd.w, d: hd.d, base: 0, plinth: 0.35, floor: 0.3, steps: 0.6, openings: [{ side: 'front', kind: 'door', x0: du - 0.75, x1: du + 0.75, y0: 0, y1: 2.6 }] });
   }
+  roofClear(R, physics.terrain, { house: HOUSES.find((d) => d.noRoof && d.d < 2), ox, oz });   // (DESERTSEAM-2112: the camera off S39's roof)
   R.houseDoors = houseDoors.map((d) => ({ ...W(d.x, d.z), house: d.house, tarra: d.tarra, sill: W(d.sill.x, d.sill.z), ry: d.ry }));
 
   // market stall on the plaza
@@ -1263,6 +1265,7 @@ export function* buildDesertSteps(scene, physics) {
     //  his feet between the terrain's triangles)
     const ps = mud.geometry.attributes.position, lv = oasisY + 0.04;
     for (let i = 0; i < ps.count; i++) { const h = H(OASIS.x + ps.getX(i), OASIS.z + ps.getZ(i)); ps.setY(i, (h > lv - 0.06 ? Math.min(lv, h + 0.015) : h - 0.04) - lv); }
+    mudUnder(ps, { ox: OASIS.x, oz: OASIS.z, lv, H, sd: poolSdX });   // (DESERTSEAM-2112: no slivers past the pool's outline)
     ps.needsUpdate = true; mud.geometry.computeBoundingSphere();
   }
   mud.position.set(OASIS.x, oasisY + 0.04, OASIS.z); group.add(mud);
