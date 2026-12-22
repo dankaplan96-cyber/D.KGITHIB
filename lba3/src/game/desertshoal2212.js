@@ -19,8 +19,8 @@ export function shoalGround(x, z, h) {
 }
 
 // the rocks: a ball worn to a few broad planes with soft edges, in the islet's cliff colour, its light baked in: darker
-// toward the foot, a wet band where the sea washes it. What lies under the bed is left out. About 130 triangles each, in
-// the island's own batch with the palms' trunks (desert.js), so no draw of their own
+// toward the foot, a wet band where the sea washes it. What lies under the bed is left out. About 130 triangles each,
+// one draw for the three
 export function shoalRocks(THREE, H) {
   const h1 = (a, b) => { const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return v - Math.floor(v); }, P = [], N = [], U = [], C = [], SEA = -0.2, ss = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
   for (const [x, z, r, y, sd] of SHOAL_ROCKS) {

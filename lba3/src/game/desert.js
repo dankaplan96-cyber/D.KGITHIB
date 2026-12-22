@@ -2561,7 +2561,7 @@ export function* buildDesertSteps(scene, physics) {
   if (COVE2212) { const s9 = R.saneSpot; R.saneSpot = (at) => Math.abs(at.x - ox - 118.95) < 1.6 && Math.abs(at.z - oz + 120.8) < 2.2 && !(at.loadFloor > 1.5) ? { x: ox + 115.8, z: oz - 120.8, a: Math.PI / 2 } : s9(at); }
   buildTown2({ R, B, col, H, W, physics, palm: staticPalm });   // (DESERTTOWN2-2112, deserttown2build.js: the paving, the kerbs, the walls, the lawn's palms; after every other palm, so the rest keep their kinds; ?deserttown2=old none)
   buildRim({ R, B, col, H, physics });   // (DESERTRIM-2112, desertrim2112build.js: the ring's crags and colliders)
-  if (SHOAL2212) { B.add(shoalRocks(THREE, H), mat613()); for (const [x, z, r, y] of SHOAL_ROCKS) col({ type: 'cyl', x, z, r, top: y + r * 0.9, seeThrough: true, block: true }); }   // (WARDSHOAL-2212: beside the bar, in the trunks' batch)
+  if (SHOAL2212) { const m = new THREE.Mesh(shoalRocks(THREE, H), mat613()); m.name = 'shoalRocks'; m.receiveShadow = true; m.userData.keep = true; group.add(m); for (const [x, z, r, y] of SHOAL_ROCKS) col({ type: 'cyl', x, z, r, top: y + r * 0.9, seeThrough: true, block: true }); }   // (WARDSHOAL-2212: beside the bar, a mesh of their own: in the island's batches they drew a whole cell of it, 2,287 triangles, from the shore)
   if (GREEN2112) R.green = buildGreen({ THREE, B, H, col, palm: staticPalm, cactus: geo613(130, 'cactus2'), kitMat: mat613(), agaveMat: pm('#ffffff', 0.85, { vertexColors: true, flatShading: true, name: 'agave2112' }) });   // (DESERTGREEN-2112)
   { const s8 = R.saneSpot; R.saneSpot = (at) => greenSaneSpot(R.green, at, ox, oz) || rimSaneSpot(R, at, ox, oz) || dt2SaneSpot(R, at, ox, oz) || s8(at); }   // (an old save where its walls or rocks stand now)
   B.build();

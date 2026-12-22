@@ -30,8 +30,9 @@ boat or flight lands there. Of three ways the coordinator, to whom the owner lef
   more rocks lie under the water. The Hacienda's telescope does not show it.
 - LBA2 has deep sea here. No new ground stands above the water but the one rock, so the coastline stays the original's.
 - The deep stops him at its edges as at any shore. People and enemies do not wade, so they do not use it.
-- **Cost:** the bar itself adds nothing (the terrain's grid is the same). The three rocks are 394 triangles in all, in the batch of the
-  palms' trunks, which is drawn here anyway. Measured from the shore: 40 draw calls and 98,902 triangles, 39 and 96,465 without it.
+- **Cost:** the bar itself adds nothing (the terrain's grid is the same). The three rocks are one small mesh: one draw call and 396
+  triangles. From the shore 40 calls and 96,861 triangles, 39 and 96,465 without it. (In the island's batches they made the shore
+  view draw a whole cell of the island it had not drawn before, 2,287 triangles.)
 
 ## The rules
 
