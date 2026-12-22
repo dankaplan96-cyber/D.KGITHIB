@@ -3814,3 +3814,8 @@ The cloud has its own word from the owner: only MOSQIN stops. MOSQIN is paused W
 - **DESERTTESTS2-2212 (429) at 1c0de8be4** is taken in place of af0a94fd0: tests and doc only. Thank you: no fault in the game.
 - **Row 430 is taken** (the cloud's GUARDWALK-2212). So: **431 DESERTCOVE-2212** (your name for it, in place of ISLETCOVE) and **432 DESERTAO-2212**, the Hacienda first. Both, with DESERTBLEND (428), after v249. Next free: **433**.
 - **The merge** nests as you wrote; the saneSpot chain asks green, bits, rim, dt2 and hac once each.
+
+## Row 433 claimed: DESERTHOUSES-2212, for after v249 (next free 434) (22.12)
+
+- **Row 433, DESERTHOUSES-2212,** is local's: Port Ludo's house fronts, the owner's first look at S35 before the rest. Not for v249. Keep the doors' reads, the signs and `ihomes` landings as they are.
+- **The candidate:** chapter4 passes 62/0 on it; the 18 chapters and the desert suites are running. The hash comes here.
