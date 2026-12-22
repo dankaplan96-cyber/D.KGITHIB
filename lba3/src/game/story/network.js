@@ -33,6 +33,9 @@ import { paintWheel, CTRL_W1 } from '../closeup613w1.js';
 import { gaugeCanvas } from '../closeup613w3.js';
 import { dialFaceCanvas } from '../dials613.js';
 import { PLACES164 } from '../places164.js';   // (PLACES-164 §5: Arthur's slip of Zoé's marks; the signal by the dials)
+// GUARDWALK-2212 (row 429): Dallan's guard at the bore walks all the way back to his cabin, also when the clone and the sentry
+// fall first and the station is done meanwhile (he was gone from one frame to the next). ?guardwalk2212=old: as before
+const GUARDWALK = typeof location === 'undefined' || !/[?&]guardwalk2212=old\b/.test(location.search);
 
 const STATIONS = ['mill', 'valves', 'light', 'bore', 'dome'];
 // PLACES-164 §15 (the owner's brief): each station, as it joins, answers with a sound of its own place already heard
@@ -178,7 +181,7 @@ export class Network extends ChapterBase {
       // (STAND-DOWN: the guard is a man of Dallan's old roster. When he comes out, Dallan, at the bore, orders him to stand
       //  down under the council's order, and he walks back to his cabin: the clone and the sentry are FunFrock's machines,
       //  reactivated by the project, and they keep to their old orders. Once he is gone he stays gone, after a load too.)
-      out.push({ id: 'nguard', kind: 'guardG', group: 'nbore', x: gd.x, z: gd.z, angle: face(gd.x, gd.z), when: (f) => live(f) && !!f.c10_boreW2 && (this.boreWant ?? 2) > 1 && (!f.c10_guardDown || !!this.guardLeaving) });
+      out.push({ id: 'nguard', kind: 'guardG', group: 'nbore', x: gd.x, z: gd.z, angle: face(gd.x, gd.z), when: (f) => (live(f) && !!f.c10_boreW2 && (this.boreWant ?? 2) > 1 && (!f.c10_guardDown || !!this.guardLeaving)) || (GUARDWALK && this.isCur(f) && !!f.c10_guardDown && !!this.guardLeaving) });   // (GUARDWALK-2212: his walk back is finished, also when the two machines fall before he is in)
     }
     if (D?.bore && D.post) {
       // the sentry automaton at the post's gate: the last of the second wave (it keeps its post: it comes at him when he walks to it)
@@ -650,10 +653,15 @@ export class Network extends ChapterBase {
   // STAND-DOWN: a second after the Grobo guard comes out of his cabin, Dallan (at the bore) orders him to stand down, and he
   // walks back to his cabin's door. Dallan was project security on this island for a year: the guard answers to him, the
   // machines do not. (Only while Dallan is there and the guard is up; once, saved as c10_guardDown.)
+  guardGone() {
+    if (!this.guardLeaving) return;
+    const gd = this.game.enemies.find((e) => e.def?.id === 'nguard');
+    if (!gd || gd.gone || !gd.present) { this.guardLeaving = false; this.story.refreshCast({ walk: true }); }
+  }
   standDownGuard(dt) {
     const g = this.game, f = this.f;
     const gd = g.enemies.find((e) => e.def?.id === 'nguard'), dl = this.npc('dallan');
-    if (this.guardLeaving && (!gd || gd.gone || !gd.present)) { this.guardLeaving = false; this.story.refreshCast({ walk: true }); }
+    this.guardGone();
     if (f.c10_guardDown || !gd || !gd.present || !gd.alive || !dl?.present) { this.guardSeen = 0; return; }
     this.guardSeen = (this.guardSeen || 0) + dt;
     if (this.guardSeen < 1.0 || g.state !== 'play') return;
@@ -673,6 +681,7 @@ export class Network extends ChapterBase {
     this.nudge(dt, 'c10_valves2', vstuck, 60, 'p190_c10_valves2');
     this.nudge(dt, 'c10_valves3', vstuck, 150, 'p190_c10_valves3');
     if (this.room() === 'hamalayi') this.M.snow.focus = g.hero.pos;
+    if (GUARDWALK && f.c10_bore) this.guardGone();
     if (!f.c10_boreRelay || f.c10_bore) { if (this.boreWant != null) { this.boreWant = undefined; this.boreT = 0; } }
     else if (g.state === 'play') {
       const ds = this.boreDrones();
