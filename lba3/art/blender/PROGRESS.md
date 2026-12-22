@@ -407,4 +407,4 @@ Twinsen and Zoé": head, hair, nose, tunic, round shoulders) sent as requests. N
 **14.12 (the RTX 4060 desktop):** STONEKIT-153 (ORDER-153) committed on `local/order-153`, not pushed (the owner pushes). Left for the cloud: placing it; end pieces for runs; the dark risers in shade.
 
 ## DESERTHOUSES-2212 (22.12.2026)
-The seven houses of Port Ludo and Kesh: exported, loaded in the game, visually inspected, integrated behind `?deserthouses2212=old`. Next: the owner's word on S38, S36, S40 and the house by the oasis (`docs/lba-maturity/DESERTHOUSES-2212.md`).
+The seven houses of Port Ludo and Kesh: exported, loaded in the game, visually inspected, integrated behind `?deserthouses2212=old`. All seven approved by the owner; nothing left to do here (`docs/lba-maturity/DESERTHOUSES-2212.md`).
