@@ -36,7 +36,8 @@ the ground's 1 m grid. That is where most of the differences below come from.
   ridge, from where a ramp climbs to the terrace and Baldino's door.
 - The terrace behind the domed house level at 3.85 m on a stone wall; the lattice stands on it.
 - The two leopard-spotted rocks behind the domed house, 4.5 and 4.8 m. Our own
-  shapes (broken-faced crags, one a leaning horn) and our own 256 px texture.
+  shapes (broken-faced crags, one a leaning horn). Their pattern is our own drawing: `deserttown2build.js` paints a
+  256 px canvas from a seeded random sequence. No texture data of LBA2 was read or traced for it.
 - The earth beds: the terrain's trodden earth between the houses and the lanes, and on the terrace.
 
 ## How one floor is kept
@@ -47,10 +48,21 @@ the ground's 1 m grid. That is where most of the differences below come from.
   no colliders.
 - The kerbs are cut into the same plane as the paving, not laid on it.
 - A level changes by a ramp or by a wall one ground cell wide with one collider, never by paving bent over a slope.
+- The concrete is level to a straight stone kerb about a metre short of the big rock, along its ramp and by the FERRY
+  board (the coordinator's note on the first picture: it had been painted up the rock's foot).
 - Lawns, concrete and earth are the terrain's own paint, with the textures the island already had.
 
 The lanes' stones are the breakwater's paving (BREAKWATER-2012, the owner's pick there), a shade greyer. It is the
 calmest texture we have that looks like LBA2's irregular cobbles. The kerbs and walls use the quay ring's two stones.
+
+## What moves with it
+
+- Small goods set out by the houses (`dress139world.js`) keep off the town's lanes (`dt2Keep` in `containers.js`). In
+  the first town picture a quern and its jar had moved to the lane's kerb by the house wall. They stand by Hanna's
+  house again, where they were. The thin wedge beside them is not a gap or a second surface: it is the kerb of the
+  ramp to the beach, going down along the foot of the low wall.
+- An old save on this ground whose floor is up to 1.4 m off the new one stays where it was made, on the new floor.
+  Without this, desert.js's rule for the town as it stood before 18.12 would have sent it to the plaza or the oasis.
 
 ## Distance of each outline from the original's (metres)
 

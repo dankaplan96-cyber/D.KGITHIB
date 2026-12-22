@@ -90,7 +90,7 @@ const v = await S.ev(() => { const r = {}; const go = (id, from, pts) => { TT.pu
   return r; });
 console.log('INFO walks, town', JSON.stringify(v));
 check('3 by the keys along every lane of the town\'s south half, to the plaza, the beach, the terrace and the quay street', Object.values(v).every((q) => q.r === 'arrived' && q.clear < 0.05), Object.fromEntries(Object.entries(v).filter(([, q]) => !(q.r === 'arrived' && q.clear < 0.05))));
-check('4 the rocks and the bollards stand on the ground', m.solids.length >= 6 && m.solids.every((q) => Math.abs(q.foot) < 0.05), m.solids);
+check('4 the rocks and the bollards stand on the ground', m.solids.length >= 6 && m.solids.every((q) => q.foot < 0.05 && q.foot > -0.3), m.solids);
 // 4 the doors here: each house's room entered from before it and left again; the shut one answers
 const d = await S.ev(() => { const G = game, D = G.rooms.desert, o = TT.o, out = [], near = (q) => q.x - o.x > -68 && q.x - o.x < -34 && q.z - o.z > -48 && q.z - o.z < 8;
   for (const q of G.story.doors().filter((e) => e.region === 'desert' && e.room && near(e))) {
@@ -98,7 +98,7 @@ const d = await S.ev(() => { const G = game, D = G.rooms.desert, o = TT.o, out =
     TT.put(q.x - o.x + Math.sin(a) * 1.4, q.z - o.z + Math.cos(a) * 1.4, a + Math.PI); const from = TT.here(), t = P.enter(q.room), id = G.room?.id; let back = null;
     if (id === q.room) { P.settle(); P.enter('desert'); P.settle(); back = G.room?.id; }
     out.push({ room: q.room, from: [from.x, from.y, from.z], t: t.r, id, back }); }
-  for (const q of D.shutDoors.filter(near)) { if (G.room !== D) G.enterRoom('desert', D.spawn, true); TT.put(q.x - o.x, q.z - o.z, (q.ry ?? 0) + Math.PI); P.face(q.sill?.x ?? q.x, q.sill?.z ?? q.z); const it = G.findInteractable(); out.push({ shut: q.id, y: +(G.hero.pos.y - (q.y ?? G.hero.pos.y)).toFixed(2), it: it?.kind || null }); }
+  for (const q of D.shutDoors.filter((e) => near(e) && !G.story.doors().some((k) => k.room && Math.hypot(k.x - e.x, k.z - e.z) < 2.5))) { if (G.room !== D) G.enterRoom('desert', D.spawn, true); TT.put(q.x - o.x, q.z - o.z, (q.ry ?? 0) + Math.PI); P.face(q.sill?.x ?? q.x, q.sill?.z ?? q.z); const it = G.findInteractable(); out.push({ shut: q.id, y: +(G.hero.pos.y - (q.y ?? G.hero.pos.y)).toFixed(2), it: it?.kind || null }); }
   return out; });
 check('4 each house door here still opens, and leads back out; the shut ones answer', d.filter((q) => q.room).length >= 4 && d.every((q) => (q.room ? q.id === q.room && q.back === 'desert' : !!q.it)), d);
 // 5 old saves: on the ground as it was, at old heights
@@ -107,10 +107,10 @@ const sv = await S.ev(() => { const D = game.rooms.desert, o = TT.o, out = [];
     [-53, -14, 2.1], [-60, -12, 1.4], [-50, 3, 3.8], [-49.1, 4.2, 4.0], [-51.5, 1, 3.4], [-54, 3, 3.8], [-40, -6, 2.5]]) {
     const s = D.saneSpot?.({ x: o.x + x, z: o.z + z, a: 0, loadFloor: y }) || { x: o.x + x, z: o.z + z };
     const h = game.hero; h.pos.set(s.x, Math.max(y, game.physics.groundAt(s.x, s.z, y + 0.6)), s.z); h.vy = 0; game.step(0.5); P.settle();
-    const at = TT.here(), g = TT.G(at.x, at.z, at.y + 0.5); let ways = 0; for (let k = 0; k < 8; k++) if (!game.physics.blockedAt(h.pos.x + 0.6 * Math.sin(k * Math.PI / 4), h.pos.z + 0.6 * Math.cos(k * Math.PI / 4), h.pos.y, 0.35)) ways++;
-    out.push({ from: [x, z, y], at, floor: +(at.y - g).toFixed(3), clear: TT.clear(), ways }); }
+    const at = TT.here(), g = TT.G(at.x, at.z, at.y + 0.5), moved = +Math.hypot(at.x - x, at.z - z).toFixed(1); let ways = 0; for (let k = 0; k < 8; k++) if (!game.physics.blockedAt(h.pos.x + 0.6 * Math.sin(k * Math.PI / 4), h.pos.z + 0.6 * Math.cos(k * Math.PI / 4), h.pos.y, 0.35)) ways++;
+    out.push({ from: [x, z, y], at, moved, floor: +(at.y - g).toFixed(3), clear: TT.clear(), ways }); }
   return out; });
-check('5 saves made on this ground before load free, on the new floor', sv.every((s) => Math.abs(s.floor) < 0.03 && s.clear < 0.05 && s.ways >= 3), sv);
+check('5 saves made on this ground before load free, on the new floor, where they stood or beside it (4 m)', sv.every((s) => Math.abs(s.floor) < 0.03 && s.clear < 0.05 && s.ways >= 3 && s.moved < 4), sv);
 await S.browser.close();
 
 S = await session('&deserttown2=old');

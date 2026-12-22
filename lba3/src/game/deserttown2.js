@@ -83,9 +83,9 @@ export const FLOORS = !DT2 ? [] : [
 ];
 export const JOINS = !DT2 ? [] : [R('quay wall', -60, -54, -69.3, -68), R('quay flight', -62, -61, -0.7, 2.4)];
 export const KERB_W = 0.4;
-const covered = (x, z) => FLOORS.some((f) => x > f.x0 && x < f.x1 && z > f.z0 && z < Math.ceil(f.z1));
+const covered = (x, z) => FLOORS.some((f) => x > f.x0 && x < f.x1 && z > f.z0 && z < Math.ceil(f.z1)) || WALLS.some((w) => x > w.x0 && x < w.x1 && z > w.z0 && z < w.z1);
 const DROP = 0.25, EDGE = 0.012;
-// the height the terrain is drawn at: a ground point with paving on all four sides of it lower by DROP, one on a lane's
+// the height the terrain is drawn at: a ground point with paving (or a wall's top) on all four sides of it lower by DROP, one on a lane's
 // edge by EDGE (a centimetre: at a corner the ground's own triangle lies wholly along the edge)
 export function dt2VisY(x, z, h) {
   if (!inBox(x, z)) return h;
@@ -165,12 +165,18 @@ export function dt2Color(x, z, h, c, COL, C) {
 // no rocks, shrubs or cacti on any of it (desert.js placeClear)
 export const dt2Clear = (x, z, r = 0) => inBox(x, z) && (LEVELS.some((a) => out(a, x, z) < r + 0.3) || CONCRETE.some((a) => out(a, x, z) < r && x > -84));
 
+// the town's lanes and their walls kept clear of the small goods set out by the houses (containers.js regionKeep; a quern
+// stood half on a kerb)
+export const dt2Keep = (x, z) => inBox(x, z) && z > -20 && (FLOORS.some((f) => out(f, x, z) < 0.5) || WALLS.some((w) => out(w, x, z) < 0.5));
+
 // what stands here now that an old save may stand in: moved to the nearest free ground beside it
 export function dt2SaneSpot(Rm, at, ox, oz) {
   if (!DT2 || !Rm?.dt2) return null;
   const x = at.x - ox, z = at.z - oz, P = Rm.dt2.physics, fl = at.loadFloor;
   const hit = Rm.dt2.solids.find((s) => Math.abs(x - s.x) < s.hw + 0.4 && Math.abs(z - s.z) < s.hd + 0.4 && !(s.stand && Number.isFinite(fl) && fl > s.top - 0.5));
-  if (!hit) return null;
+  // (a save made here before the levels changed, its floor up to 1.4 m off the new one: it keeps its place. desert.js's own
+  //  rule for the town as it stood before 18.12 (its plain at 5 m) would send it to the plaza or the oasis)
+  if (!hit) return Number.isFinite(fl) && fl < 4.9 && (LEVELS.some((a) => inR(a, x, z)) || SOUTH.some(([x0, x1, z1, k]) => x >= x0 && x <= x1 && z >= z1 && z < z1 + k)) && Math.abs(fl - P.groundAt(at.x, at.z, 40)) > 0.5 && !P.blockedAt(at.x, at.z, P.groundAt(at.x, at.z, 40), 0.35) ? { x: at.x, z: at.z, a: at.a } : null;
   for (let r = 0.6; r <= 8; r += 0.4) for (let k = 0; k < 16; k++) {
     const a = k * Math.PI / 8, wx = at.x + Math.sin(a) * r, wz = at.z + Math.cos(a) * r, g = P.groundAt(wx, wz, 40);
     if (Rm.dt2.solids.some((s) => Math.abs(wx - ox - s.x) < s.hw + 0.45 && Math.abs(wz - oz - s.z) < s.hd + 0.45)) continue;
