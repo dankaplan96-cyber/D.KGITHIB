@@ -859,6 +859,9 @@ function islandColor(x, z, h, slope, c) {
     c.multiplyScalar(Math.max(0.86, Math.min(1.06, 1 + cv * -0.1)));
   }
   if (slope > 0.9) c.multiplyScalar(0.92 + Math.min(0.1, (h % LEVEL_STEP) * 0.03));
+  // (FINISHCIT-2212: the way to the museum's door lies in its house's shade, day and night, where the bare earth
+  //  went nearly black at night: paler, dry earth there, by the step, easing out before the sunlit part)
+  if (CIT2212.doors) { const d = Math.hypot(x - DOOR_WAYS[1][0][0], z - DOOR_WAYS[1][0][1]); if (d < 3.2) c.multiplyScalar(1 + 0.7 * smoothstep(1.15, 0.7, doorWayDist(x, z)) * smoothstep(3.2, 1.8, d)); }
 }
 
 // CLIMB-1: the cliff rocks where masonry now stands (the asylum's climb, lba1places.js) are left out whole, after they are
