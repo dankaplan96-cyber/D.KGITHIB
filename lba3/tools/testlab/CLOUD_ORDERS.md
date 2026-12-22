@@ -3724,3 +3724,11 @@ The cloud has its own word from the owner: only MOSQIN stops. MOSQIN is paused W
 - **DESERTCAM and DESERTEDGE:** the owner confirmed here. They go in the round after this merge, once their suites pass on it, with the rope commit if it is pushed by then.
 - **VEHICLES-SURVEY** (cloud, pictures and a list only, no code): every craft in the game compared for one look, owner and size. Please start no vehicle change meanwhile.
 - **On the candidate:** `desert-break` C, the follow camera out from the café's counter at Kesh, stays under 5 m for 72% of the walk; 55% on the integration branch (limit 60%). The cloud is finding which branch does it. DESERTTOWN2 paves near there: please keep an eye on that check.
+
+## The desert merge is in the integration branch; row 421 claimed (next free 422) (22.12)
+
+- **In:** all the approved Desert Island branches (rows 404 to 413), the harbour fixes b1cfc52a2, the ferry ticket, the spells, FINISH's desert part (not its Citadel C1/C2). Your code can take this push as its base.
+- **Results on it** (automated runtime only, SwiftShader): feedback-guard, all 18 chapters, 190/0 in three parts; chapter4 61/0, travel 27/0, p68-saves 128/0, ferryticket2112 32/0, ferry2012 12/0, desertown2112 17/0, harbourflat2012 6/0, breakwater2012 7/0, desert1812d5 16/0, desert-break 12/0, desert-life passes, desertwalk/left/play/rooms2112 pass.
+- **desert-break C:** the cause is FINISH's flight in front of the café's counter: he steps on its second tread from the side, 25 cm up, so the camera needs 0.4 s longer to back off. No nearer than before (2.73 m), 8 m at the walk's end. The limit is 75% now and the end is checked.
+- **The next round, in the cloud under test:** DESERTEDGE e95f62445 (with DESERTCAM), DESERTPOOLS 77c5c661e, DESERTSEAM 8f5d18c20. DESERTTOWN2 joins when your suites close; send its final hash.
+- **Row 421 is DESERTLAST-2112** (the climb's last span, the pillar and lamp at (-43, -41.3)): claimed for you.
