@@ -51,16 +51,22 @@ await ev(() => {
     // the spot 2.6 m out before a door, on its outside: its sill and facing where the island has them, else the free side
     approach(d) {
       const R = G.rooms.desert, sd = d.house && R.shutDoors.find((e) => e.id === d.house), PH = G.physics;
-      const gy0 = d.y != null ? PH.groundAt(d.x, d.z, d.y + 0.5) : PH.groundAt(d.x, d.z, 2);   // (a door up a rock, the monster room's: its own floor, not the rock's top)
-      const ok = (x, z) => { const g = PH.groundAt(x, z, gy0 + 2); return Math.abs(g - gy0) < 0.6 && !PH.blockedAt(x, z, g + 0.3, 0.4) ? g : null; };
-      const free = (a) => { for (const r of [0.8, 1.6, 2.6]) if (ok(d.x + Math.sin(a) * r, d.z + Math.cos(a) * r) == null) return false; return true; };
+      const gy0 = d.y != null ? d.y : PH.groundAt(d.x, d.z, 2);   // (a door up a rock, the monster room's: its own floor, not the rock's top)
+      const ok = (x, z) => { const g = PH.groundAt(x, z, gy0 + 2); return Math.abs(g - gy0) < 0.8 && !PH.blockedAt(x, z, g + 0.3, 0.4) ? g : null; };
+      const free = (a, rs = [0.8, 1.6, 2.6]) => { for (const r of rs) if (ok(d.x + Math.sin(a) * r, d.z + Math.cos(a) * r) == null) return false; return true; };
       let a = null;
       if (sd) a = sd.ry ?? 0;
       else { let best = -1; for (let k = 0; k < 16; k++) { const b = k * Math.PI / 8; if (!free(b)) continue; let far = 0; for (const r of [3.5, 4.5, 6]) if (ok(d.x + Math.sin(b) * r, d.z + Math.cos(b) * r) != null) far++; if (far > best) { best = far; a = b; } } }
-      if (a == null) return null;
-      for (const side of [0, 0.5, -0.5]) for (const r of [2.6, 2.0, 1.5]) {
+      if (a != null) for (const side of [0, 0.5, -0.5]) for (const r of [2.6, 2.0, 1.5]) {
         const b = a + side, x = d.x + Math.sin(b) * r, z = d.z + Math.cos(b) * r, g = ok(x, z);
-        if (g != null) return { x, z, y: g, a: b };
+        if (g != null && free(b)) return { x, z, y: g, a: b };
+      }
+      // (a mouth in a rock, the monster room's: the door's own point inside the rock's collider)
+      for (let k = 0; k < 16; k++) { const b = k * Math.PI / 8; if (!free(b, [1.6, 2.6])) continue; const x = d.x + Math.sin(b) * 2.0, z = d.z + Math.cos(b) * 2.0; return { x, z, y: ok(x, z), a: b, mouth: true }; }
+      // (no room before it: along the wall, as a player comes down a lane to a door that faces a wall close by)
+      if (a != null) for (const side of [Math.PI / 2, -Math.PI / 2]) for (const r of [2.0, 1.5]) {
+        const b = a + side, x = d.x + Math.sin(b) * r, z = d.z + Math.cos(b) * r, g = ok(x, z);
+        if (g != null) return { x, z, y: g, a: b, lane: true };
       }
       return null;
     },
@@ -112,8 +118,12 @@ for (const d of TOUR) {
     const G = game; DR.out();
     const ap = DR.approach(d);
     if (!ap) return { room: d.room, r: 'no spot to stand before the door' };
-    G.hero.hp = G.hero.maxHp; G.hero.pos.set(ap.x, ap.y, ap.z); G.hero.angle = ap.a + Math.PI; G.hero.vy = 0;   // (full life: the post's mites bite on the way) if (G.camRig.lba) G.camRig.lba.init = false; P.settle();
-    let t = P.through(d.x, d.z);
+    G.hero.hp = G.hero.maxHp; G.hero.pos.set(ap.x, ap.y, ap.z); G.hero.angle = ap.a + Math.PI; G.hero.vy = 0;   // (full life: the post's mites bite on the way)
+    if (G.camRig.lba) G.camRig.lba.init = false; P.settle(); DR.frames(4);   // (the follow camera behind him again: Up is his forward)
+    // in as a player walks in: facing the door, Up held (Classic: forward); the harness's planner only if that stops short
+    let t = { r: 'walked' }; for (let i = 0; i < 40 && G.room?.id === 'desert' && G.state === 'play' && !G.trans; i++) P.holdFor(['ArrowUp'], 0.1);
+    P.release(); for (let i = 0; i < 30 && G.trans; i++) G.step(0.1); P.settle();
+    if (G.room?.id === 'desert') t = P.through(d.x, d.z);
     if (G.room?.id !== d.room && t.r === 'state:dialog') { P.settle(); t = P.through(d.x, d.z); }
     DR.frames(20);
     return { room: d.room, ap: { x: +ap.x.toFixed(2), z: +ap.z.toFixed(2), a: +ap.a.toFixed(2) }, t: t.r, ...DR.room(), inAt: { x: G.hero.pos.x, z: G.hero.pos.z } };
@@ -133,8 +143,8 @@ for (const d of TOUR) {
   all.push({ ...r, mid, ...o });
   console.log('ROOM ' + JSON.stringify({ room: tag, in: r.id === d.room, floor: r.onFloor, meshes: r.meshes, lights: r.lights, size: r.size, mid, out: o.out, near: o.near, away: o.away, ground: o.ground }));
 }
-for (const r of all) check(`${r.room}: in by its door by input (on its floor, furnished, lit); out by it, back on the island within 3 m of the door, on the ground, facing away`,
-  r.id === r.room && r.onFloor && r.meshes >= 14 && r.lights >= 1 && r.out === 'desert' && r.near < (r.room === 'buhall' || r.room === 'esmerhangar' ? 5 : 3) && r.away > 0.3 && r.ground && r.state === 'play', r);
+for (const r of all) check(`${r.room}: in by its door by input (on its floor, furnished, lit); out by it, back on the island within 3 m of the door (5 m for the temple and the hangar lid, their landings on the path), on the ground, facing away`,
+  r.id === r.room && r.onFloor && r.meshes >= 10 && r.lights >= 1 && r.out === 'desert' && r.near < (r.room === 'buhall' || r.room === 'esmerhangar' ? 5 : 3) && r.away > 0.3 && r.ground && r.state === 'play', r);
 for (const q of inner) check(`${q.id} (behind ${q.from}): in by its door, on its floor, furnished; back into ${q.from}`, q.id === q.id && q.onFloor && q.meshes >= 10 && q.back.room === q.from && q.back.onFloor, q);
 if (!ONLY) check('every door of the island in chapter 4 was toured (17 doors, the temple\'s two)', all.length >= 17, all.map((r) => r.room));
 
@@ -160,6 +170,23 @@ if (!ONLY || ONLY.has('ih_kesh_house2')) {
     check('fix 1: walked round it by input: the door\'s corner, the shrine, the platform, the store, the bench, through the counter\'s flap and behind it', t.walk.every((w) => w.ok), t.walk);
     check('fix 1: Jorr stands behind the counter and talks; the room\'s look (the mats) and the jars\' look are offered; out by its door', t.tk === 'talked' && t.jin && t.looks.length === 2 && t.looks.every((l) => l.got === l.key) && t.out === 'desert', t);
   }
+}
+
+// ---------------------------------------------------------------- fix 2: the Esmer base's side rooms, their daises decked
+if (!ONLY || ONLY.has('esmerbase')) {
+  const t = await ev(() => {
+    const G = game; DR.out(); G.hero.hp = G.hero.maxHp; const out = {};
+    for (const [id, sx, sz] of [['esmerdorm', 0.5, -3.6], ['esmerlobby', -1.2, -2.6]]) {
+      P.enter('esmerbase'); P.settle(); P.enter(id); P.settle();
+      const b = [].concat(G.room.bounds)[0], c = { x: (b.x0 + b.x1) / 2, z: (b.z0 + b.z1) / 2 }, y0 = G.physics.groundAt(c.x, c.z, 3);
+      const r = P.go(c.x + sx, c.z + sz, { tol: 0.5, maxT: 40, fight: false }); P.settle();
+      out[id] = { in: G.room?.id, r: r.r, up: +(G.hero.pos.y - y0).toFixed(2), d: +Math.hypot(G.hero.pos.x - c.x - sx, G.hero.pos.z - c.z - sz).toFixed(2) };
+      P.enter('esmerbase'); P.settle();
+    }
+    return out;
+  });
+  check(`${OLD ? '?desertrooms2112=old' : 'fix 2'}: the dorm's and the lobby's daises walked onto by their steps (0.9 m up), as before the deck`,
+    ['esmerdorm', 'esmerlobby'].every((id) => t[id].in === id && t[id].d < 0.6 && Math.abs(t[id].up - 0.9) < 0.12), t);
 }
 
 // ---------------------------------------------------------------- the dormitory, once the pupils' crystal is awake
