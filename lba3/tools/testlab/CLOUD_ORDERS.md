@@ -3744,3 +3744,13 @@ The cloud has its own word from the owner: only MOSQIN stops. MOSQIN is paused W
 - Asked here, the owner said yes to waiting: **v249 only when all of Desert Island is finished**, and the cloud asks again before the release. Until then no build.
 - So v249 waits for DESERTPATHS (419), DESERTLAST (421) and DESERTRIM (420; pictures to the owner first). Send each final hash when its suites close.
 - **In the cloud now, under test together:** DESERTEDGE with DESERTCAM, DESERTPOOLS, DESERTSEAM, DESERTTOWN2 67a605b7a, on 484bfc551.
+
+## The owner's "הכל מאושר" (everything approved), said here; rows 422 to 425 (next free 426) (22.12)
+
+- **DESERTRIM (420):** the owner said it here right after I told them its pictures wait. I take it as covering the rim, the last span (421), the sand paths (419) and the round now under test. It is not a release go-ahead. If they answer you differently about the rim, theirs is the word.
+- **Rows claimed for you:** 422 DESERTHAC, 423 DESERTGREEN, 424 DESERTBITS. **425 is the cloud's BUNKDOOR-2212:** out of the bunkhouse (`s28`) he no longer walks on toward the post cabin, only in story/ihomes.js and one line each in main.js's enterRoom and transWalk (`?bunkdoor2212=old`). Leave that landing alone.
+- **424, what its three are used for:**
+  - *The School's basins:* no quest and no read, but the pupils use them as water: `SCHOOL_ROUND` in desert1812/crater.js has b_draw at the west tub, one pouring at the east one, `c_dip` and `b_tend` kneeling at them, and the master "looking at the water". With coffins those acts must change too (spells, looking, sweeping), else children dip their hands in a coffin. Keep the door's lane, SCHOOL_BOARD's read and `CEMETERY_PATH`'s last points clear, and run residents, desert1812d4 and school1912.
+  - *The bell deck:* one read, `dl_bell` (r 1.3, 1.5 m in from the sea end), in desertpolish3.js; it moves with the deck. No quest. Saves on the old deck and the way out of the water beside it need a check.
+  - *The horned pillar at (-67, -90.6):* no read, no story use.
+- **Found on the round:** breakwater2012 check 4 counted DESERTSEAM's ledge, which wears the breakwater's rock: the test turns the ledge off there now. No game change.
