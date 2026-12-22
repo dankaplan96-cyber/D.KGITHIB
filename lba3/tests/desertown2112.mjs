@@ -57,6 +57,16 @@ async function session(q) {
     // the drawn ground under the floors, every 0.25 m to their edges: clearly under the top (DESERTPLAY: level with it, it flickered through)
     const terr = meshes.filter((q) => q.name === 'terrain'); let gnd = -9;
     for (const p of Q) for (let x = p.x0 + 0.05; x <= p.x1 - 0.05; x += 0.25) for (let z = p.z0 + 0.05; z <= p.z1 - 0.05; z += 0.25) { ray.set(new THREE.Vector3(o.x + x, 6, o.z + z), new THREE.Vector3(0, -1, 0)); ray.far = 12; const t = ray.intersectObjects(terr, false)[0]; if (t) gnd = Math.max(gnd, t.point.y - p.top); }
+    // the yard's ramp (FERRYQUAY-2112h, i): the drawn ground beside it at the yard's own level (1.3; east, one straight
+    // ramp down to the plaza's 0.3) up to the ring's wall; his feet on the drawn ramp; no slot behind the white blocks
+    { const tY = (x, z) => { ray.set(new THREE.Vector3(o.x + x, 6, o.z + z), new THREE.Vector3(0, -1, 0)); ray.far = 12; return ray.intersectObjects(terr, false)[0]?.point.y ?? -9; };
+      const R = FL.ramp, e = { n: 0, worst: 0, at: null }, feet = { n: 0, worst: 0, at: null }, slot = { n: 0, low: 9, at: null };
+      const put = (q, d, at) => { q.n++; if (d > q.worst) { q.worst = +d.toFixed(3); q.at = at; } };
+      for (let z = -72.4; z < FL.zO - 0.04; z += 0.2) { for (let x = -67.35; x <= -64; x += 0.25) { const y = down(x, z, 6)?.point.y ?? -9; if (y < 2) put(e, Math.abs(y - Math.max(0.3, Math.min(1.3, 1.3 - (x + 68) / 2))), [x, z]); }   // (over 2: the crane's foot)
+        put(e, Math.abs(tY(-73.1, z) - 1.3), [-73.1, z]); }
+      for (let x = R.x0 + 0.1; x < FL.xYard; x += 0.4) for (let z = R.z0 + 0.03; z < R.z1; z += 0.1) put(feet, Math.abs(G.physics.groundAt(o.x + x, o.z + z, 3) - (R.lo + (R.hi - R.lo) * (z - R.z0) / (R.z1 - R.z0))), [x, z]);
+      for (let x = -79.6; x < R.x0; x += 0.15) for (let z = -70.35; z < FL.zO; z += 0.2) { slot.n++; const y = Math.min(down(x, z, 6)?.point.y ?? -9, G.physics.groundAt(o.x + x, o.z + z, 3)); if (y < slot.low) { slot.low = +y.toFixed(3); slot.at = [x, z]; } }
+      out.yard = { e, feet, slot }; }
     const boat = D.d5.pieces.find((p) => p.name === 'harbourBoat');
     out.quay = { gnd: +gnd.toFixed(3), parts: Q.map((p) => p.id), n, stood, layers, onMat, bad: out.bad, worst: +worst.toFixed(3), over: +over.toFixed(3), armTex: !!armTex, armY: armHit && +armHit.point.y.toFixed(3) };
     if (Q.length) {
@@ -98,6 +108,9 @@ async function session(q) {
     out.walk = TT.walk([[-79.5, -68.3], [-70, -67.8], [-56, -67.8], [-49.6, -64], [-49.6, -52], [-58, -49.6]]); out.wat = TT.here(); out.wclear = TT.clear();
     TT.put(-71.6, -72.6, Math.PI);
     out.ramp = TT.walk([[-71.4, -70.6], [-71.4, -68.2]]); out.rat = TT.here();
+    // (up the ramp from the plaza onto the yard, north of the crane; from the yard's ramp onto the floor behind the blocks)
+    TT.put(-64.5, -75.6, -Math.PI / 2); out.edge = TT.walk([[-68.6, -75.6]]); out.edat = TT.here();
+    TT.put(-72.3, -68.6, -Math.PI / 2); out.back = TT.walk([[-75, -69.7]]); out.bat = TT.here();
     TT.put(-45.2, -60, -Math.PI / 2);
     out.east = TT.walk([[-49.4, -60]]); out.eat = TT.here();
     // (the channel's east quay: from the ring's south side down it, on its top; off its side down onto the town's paving)
@@ -135,6 +148,8 @@ S = await session('');
 const r = S.r;
 
 check('1 the quay ring: four floors and the channel\'s east quay in the arm\'s own paving, one layer, level at 2.30 m (a ray down every 0.5 m: one drawn surface there, the arm\'s texture), the ground under them never over it; its drawn ground 0.25 m or more under them to their edges (no flicker)', r.quay.parts.length === 5 && r.quay.gnd <= -0.25 && r.quay.n > 300 && r.quay.layers === 0 && r.quay.onMat === r.quay.n && r.quay.worst < 0.015 && r.quay.over < 0.005 && r.quay.armTex, r.quay);
+check('1 beside the yard\'s ramp up to the ring\'s wall, as drawn: west the yard\'s level, east one straight ramp down to the level plaza (within 0.03 m, no mound); his feet on the drawn ramp (within 4 cm); by the keys up the east one onto the yard', r.yard.e.n > 100 && r.yard.e.worst < 0.03 && r.yard.feet.n > 100 && r.yard.feet.worst < 0.04 && r.edge.r === 'arrived' && Math.abs(r.edat.y - 1.3) < 0.05, { edge: r.edge, edat: r.edat, e: r.yard.e, feet: r.yard.feet });
+check('1 no pit at the ramp\'s west side: the ring\'s floor up to the white blocks\' backs, drawn and stood on at 2.3', r.yard.slot.n > 100 && r.yard.slot.low > 2.28 && r.back.r === 'arrived' && Math.abs(r.bat.y - 2.3) < 0.05, { ...r.yard.slot, back: r.back, bat: r.bat });
 check('1 the basin\'s water to its faces: the ground 0.25 m inside each face under the water (no bank, no slope)', r.wet.n > 40 && r.wet.wet === r.wet.n, r.wet);
 check('1 its four faces (the channel\'s on down its east quay) straight into the water (rays at three heights, every metre, within 2 cm of each line)', Object.values(r.face).every((f) => f.n > 10 && f.miss === 0 && f.off < 0.02), r.face);
 check('1 the boat in the basin where it was (z −61.2), clear of the north face (0.2 m or more); the pallet on the ring\'s top (2.30), moved under 0.6 m (1.6 m from the original\'s spot)', Math.abs(r.boat.z + 61.2) < 0.01 && r.boat.bow > -66.5 + 0.2 && Math.abs(r.pallet.y - 2.3) < 0.02 && r.pallet.moved < 0.6, { boat: r.boat, pallet: r.pallet });
