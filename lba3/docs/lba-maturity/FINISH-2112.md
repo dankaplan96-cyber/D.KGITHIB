@@ -30,6 +30,7 @@ fixed. Its findings are listed below, with what is still to check. Desert Island
     checked from a picture before it counts here.
   - Steps over 0.75 m apart are not grouped (the Citadel runs used 0.45 m; the desert runs 0.75 m, to catch risers he cannot take).
   - Drawn-only steps on a terrain ramp (no collider) are not found by the scan.
+- `tests/finish2112-look.mjs PROFILE='x0,z0,x1,z1,n;...'`: the terrain's height and the walked ground along a line.
 
 ## Citadel (audited 21.12; not fixed)
 
@@ -137,6 +138,28 @@ Pictures of the paths: `scratchpad/finish/work/dlook2/` (track ends, doors) and 
   (`work/dlook7/esm.jpg`).
 
 **Owner decisions:** D7 (the sand tracks); fork signs at (0, 9) and (-22, 7); the doors on sand (P2); D4 as steps (built) or as a sand ramp with the paving ending at its foot (the `=old` ground with the paving cut at x -66.4).
+
+### Suites (Desert, automated runtime only, SwiftShader)
+
+At 5d0419d12 (now) against eb9f20313 (the branch's base) where a base run was made. A FAIL that the base run shows too
+is not this work's.
+
+| suite | now | base | note |
+|---|---|---|---|
+| `module-parse` | PASS | — | 796 modules |
+| `dialogue-check` | PASS | — | no new text |
+| `finish2112.mjs AREA=desert` | PASS | — | 6 flights; their faults are listed above (D4: the lip under the arch and the nosing edge) |
+| `finish2112.mjs` `WALKS=` (quay flight ×6, breakwater bend ×4) | all reached, 0 stalls | quay the same (the old ramp was walkable) | |
+| `stairs1712`, `stair1812c`, `stairback613` | PASS | — | |
+| `desert-life` | PASS | PASS | |
+| `stuck-sweep ONLY=desert` | FAIL | FAIL | the same wedge at local (89.1, -21.8) both; base has one more; nothing near D1, D4 or S1 |
+| `path-ends ONLY=desert` | FAIL | FAIL | the quay street's dead end at (-63.4, 0.6) is gone (P3); the other two dead ends, the gap and the lot are as at base (P4-P6) |
+| `feedback-guard` `CHAPTERS=4,5,6,9` | PASS ×4 | — | 13, 13, 12, 10 passed |
+| `feedback-guard` `CHAPTERS=13` | not run | — | stopped for the coordinator's merge candidate |
+
+**After the merge (to do):** DESERTOWN-2112 changed the quay ring, the quay-west sand and the ground under the ring.
+Merge the integration tip into `cloud/finish-2112`, then re-run the quay `PROFILE` and pictures, the `WALKS`, the scan,
+`stuck-sweep` and `path-ends` (desert) and the guard (4, 5, 6, 9, 13).
 
 **Still to do on Desert Island:** D7 (the paths) is the owner's call. The interiors (the cool room's inside, the
 houses, the School, the temple) were not covered.
