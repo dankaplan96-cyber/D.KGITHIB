@@ -58,14 +58,14 @@ walks and the door exits were measured on the final build; two walks recorded no
 |---|---|---|
 | Dig gate, in from outside | the camera steps 1.5 m in one frame as it ducks the gate, and on the way to the floor its pitch jumps 0.47 rad in one frame | the shared rig (`engine/camera.js`): a global change, out of this row |
 | Kesh street to the café | a 1.4 m step in one frame as he comes back into view | the same |
-| Bald Mountain, down past the `esmerbase` door | the view restarts in one frame (0.42 → 1.00 rad) as he shifts 0.8 m; probably the door taking him in and out, not confirmed | rooms / doors |
-| `esmerbase` way out | holding Up walks him off the landing through the gap in the rope, a 7 m fall; hidden 55 (43) | world, colliders |
+| Bald Mountain, down past the `esmerbase` door | the view restarts in one frame (0.42 → 1.00 rad) as he shifts 0.8 m; the door taking him in and out (logged, DESERTEDGE-2112) | none: a normal door |
+| `esmerbase` way out | holding Up walks him off the landing under the rope, a 7 m fall; hidden 55 (43) | fixed in DESERTEDGE-2112 |
 | Beside the harbour quay | the way from the quay to Port Ludo wades along the 2.17 m quay: hidden 208 (55) | harbour |
 | Bald Mountain top, round the lid | under the shelter's roof: 43. The roof is part of the merged island mesh, so it cannot fade alone | world art |
 | Crater forecourt, up the flight | 32 | world art, if it bothers |
 | Temple Park's gate board | 41 (37) walking in. Tried a camera volume: 5, but the camera swung (7.6 rad/s against 0.6), so it was taken out. One mesh with four other boards: it cannot fade alone | world art |
 | North of the park's well, standing | the red-leaf tree's crown over part of him all the while (both lines cut 8 frames); walking past it, 0 | world art |
-| Temple Park, (48.73, −71.06) | a box stops a straight walk north (not a camera matter) | world |
+| Temple Park, (48.73, −71.06) | a balustrade post stops a straight walk north (not a camera matter) | none: DESERTEDGE-2112 |
 
 Not measured: `ih_post_cabin1`'s way out, the spin by Tarra's door, the dig from the floor back up (no frames recorded).
 
