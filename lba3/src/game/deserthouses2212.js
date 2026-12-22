@@ -4,7 +4,7 @@
 // built in Blender (assets/poly/deserthouses2212.json, tools/blender/deserthouses2212_poly.py; vertex colours, the AO
 // baked in them). Two slots more than the kits': `plaster`, on a calm lime plaster painted here (a 4 m tile: broad soft
 // clouds, a fine grain, two hairlines), and `rubble`, the old grey stone under it, on the houses' own stone texture.
-//   KIT2212.piece   HOUSES index → its piece (one house so far: S35, the flat house; the others wait for the owner's word)
+//   PIECE   kesh.js HOUSES' index → its piece: S39 the keyhole house, building 27 on the lane, S35 the flat house
 // ?deserthouses2212=old: every house as before.
 import * as THREE from 'three';
 import { makeKit, kitMaterial } from './kitpack.js';
@@ -14,7 +14,7 @@ export const DH2212 = (() => { try { return new URLSearchParams(globalThis.locat
 export const KEY2212 = '2212h';
 export const DH2212_URL = 'assets/poly/deserthouses2212.json';
 export const DH2212_KIT = makeKit(DH2212_URL, 'deserthouses2212');
-const PIECE = { 4: 'flatHouse' };
+const PIECE = { 0: 'keyholeHouse', 1: 'laneHouse', 4: 'flatHouse' };
 const PLASTER_TILE = 4, STONE_TILE = 2.2, STONE_Y = 0.575;   // (metres; the stone's as the boxes had it, raised so that its foot is one whole course)
 
 // the plaster: near white, so the vertex colours keep the tone; nothing in it darker than 8 %

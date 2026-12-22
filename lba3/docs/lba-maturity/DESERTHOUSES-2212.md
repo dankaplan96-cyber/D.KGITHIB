@@ -3,8 +3,14 @@
 22.12.2026. Approved by the owner, for the version after v249. Switch: `?deserthouses2212=old`. Registry row 433.
 Worktree `lba3-w34`, branch `local/deserthouses-2212`, from `1c0de8be4`.
 
-**State: one house, S35 the flat house (Old Hanna's lodging, `kesh.js` HOUSES[4]), waits for the owner's word.** The other
-houses are not touched.
+**State:** the owner approved S35 as it is and said yes to the others (22.12), each in a plaster tone of its own, a small step apart
+in one warm family. Built: S35, S39 and building 27.
+
+| House | Tone | Its own | Triangles, before → now | Meshes |
+|---|---|---|---|---|
+| S35, the flat house (Hanna's) | sand | the row of jars, the yellow awning, teal shutters | 3,244 → 2,175 | 10 → 6 |
+| S39, the keyhole house (Brosk's) | dusty peach | the red and white awning, red shutters, the old BAR board | 3,664 → 2,069 | 10 → 6 |
+| Building 27 (Lumi's) | pale ochre | its blue shutters, one of Lumi's rugs airing over the parapet | 3,010 → 1,760 | 9 → 6 |
 
 ## What S35 is now
 Our house in its place, at its size: a worn, calm lime plaster over the grey stone it was built of.
@@ -23,13 +29,16 @@ Our house in its place, at its size: a worn, calm lime plaster over the grey sto
   pull, ajar as it was.
 - **AO:** baked in Cycles (OptiX), at most 38 % and on the open walls about 6 %.
 
-| | before | now |
-|---|---|---|
-| Triangles | 3,244 | 2,175 |
-| Meshes (materials) | 10 | 6 |
+The granite house S36 has 877 triangles, with no awning, jars or open shutters. S35's awning, posts and jars are about 600 of
+its 2,175, the three windows 378.
 
-The granite house S36 has 877 triangles, with no awning, jars or open shutters. S35's awning, posts and jars are about 500 of
-its 2,175, the three windows about 420.
+## S39 and building 27
+- **S39:** its three windows upstairs in their places, some leaves ajar, some open. The middle one is low and wide now, so the old
+  BAR board hangs clear under it; before, the window's sill and shutter cut through the board. The stone foot is two courses
+  high, the plaster is off at the corner by the lantern. The awning is the same model as S35's, in its red.
+- **Building 27:** its two windows and one new one on the side to the way up from the plaza, three vents and a broken place on the
+  side to the arch, the corner by the way up worn to the stone. The rug has the stripes of the cloth on Lumi's loom before the door.
+- Their back walls stand 3 cm apart as before; S39's back dome and 27's are set in 13 cm so neither runs into the other house.
 
 ## Unchanged
 The collider (5.6 x 5.9 m, top 5.42), the door, its ring and landing, the lantern, the people's spots, the roof's height, the
@@ -50,13 +59,8 @@ every collider within 7 m and the door's numbers with the switch off.
 ## Pictures (`captures/deserthouses-2212/`, before over after)
 1 the front from the plaza, 2 the corner with the granite house beside it, 4 the plaza wide, 5 from the lane: the play camera.
 3 the windows close up: the camera moved in by hand.
+6 S39's corner from the beach, 8 building 27's corner from the lane: the play camera. 7 and 9 the two close up, by hand.
 
-## The other houses: each one's own detail (a plan, nothing built)
-| House | Its own detail |
-|---|---|
-| S39, the keyhole house on the beach (Brosk's, the BAR) | a keyhole-shaped plaster surround round its door, under the red awning, and the red shutters it has |
-| Building 27 behind it (Lumi's, the weaver) | dyed yarn hung to dry on a rail under the eaves, in her loom's colours |
-| S36, the granite house (Tarra's) | least to do: its lattice window set deeper with a wooden frame, softer corners; the keyhole door stays its mark |
-| S38, the domed house (Baldino's) | the brass telescope and gold dome stay its mark; one round porthole window under the dome, brass-rimmed |
-| The house by the oasis (HOUSES[3], Safi's, the water carriers) | carrying yokes with two water skins on pegs by the door |
-| S40, the peach house (Bashir's) | keeps its peach; a carved wooden screen on its upper window |
+## Still to come
+S38 (Baldino's, more stone, plaster in part), then S36 (depth at the windows, soft shading) and S40 (window depth, edges,
+shading; its peach stays). The house by the oasis (HOUSES[3], Safi's) is not in the list and is as before.

@@ -4,11 +4,13 @@
 # teal shutters standing a little open); a cornice, a dressed coping, softened corners; a gentle baked AO.
 #   flatHouse   S35, the flat house (HOUSES[4], Old Hanna's lodging): its row of jars on the roof's back edge, its yellow
 #               awning over the door
+#   keyholeHouse   S39 on the beach (HOUSES[0], Brosk's): dusty peach, its red shutters and red awning, the old BAR board
+#   laneHouse      building 27 behind it (HOUSES[1], Lumi's): pale ochre, its blue shutters, one of her rugs on the parapet
 # The kits' pipeline (kit122/kit153: vertex colours, Cycles AO on the GPU, packed slots). Two slots more than the kits':
 # `plaster` and `rubble`, drawn by the game with textures painted in code (deserthouses2212.js); the wall's plaster is one
 # skin 45 mm proud of the stone core, its holes cut in it with their broken edge modelled.
 # Frame: metres, +y up, +z the house's front, the origin on its floor at its middle (y 0 = the paving).
-#   blender -b --factory-startup -P tools/blender/deserthouses2212_poly.py -- assets/poly/deserthouses2212.json [<work .blend>]
+#   blender -b --factory-startup -P tools/blender/deserthouses2212_poly.py -- assets/poly/deserthouses2212.json [<work .blend> or - [name,name: only these]]
 import json
 import math
 import os
@@ -19,7 +21,7 @@ from mathutils.geometry import delaunay_2d_cdt, tessellate_polygon
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import kit122_poly  # noqa: E402
-from kit122_poly import BLEND, OUT, PI, Slot, b64, sweep  # noqa: E402
+from kit122_poly import BLEND, OUT, PI, Slot, args, b64, sweep  # noqa: E402
 import kit153_poly  # noqa: E402
 from kit153_poly import Stone, shade  # noqa: E402
 from lbapoly import hexrgb  # noqa: E402
@@ -207,19 +209,23 @@ def leaf_frame(F, hinge, side, ang, base=0.0):
     return P, F.dir(-side * s, 0, c), F.dir(side * s, 0, -c), F.dir(side * c, 0, s)
 
 
-def shutter(W, F, hinge, side, y0, y1, w, ang, th=0.035):
+BLUES, REDS = ('#3a7a9a', '#2a5c78', '#5596b2'), ('#bb4a3c', '#8c342a', '#d06a58')     # (building 27's blue, S39's red: as they were)
+
+
+def shutter(W, F, hinge, side, y0, y1, w, ang, th=0.035, cols=None):
     """A shutter of two planks and two battens, hung at u = hinge, opening to `side` (-1 left, 1 right), its seen face
     standing `ang` off the wall."""
+    T0, T1, T2 = cols or (TEAL, TEAL_D, TEAL_L)
     P, no, ni, ne = leaf_frame(F, hinge, side, ang, 0.03)
     m, g = w * 0.5, 0.007
-    for (t0, t1, col) in ((0.0, m - g, TEAL), (m - g, m + g, TEAL_D), (m + g, w, shade(TEAL, 1.07))):
+    for (t0, t1, col) in ((0.0, m - g, T0), (m - g, m + g, T1), (m + g, w, shade(T0, 1.07))):
         poly(W, [P(t0, y0, th), P(t1, y0, th), P(t1, y1, th), P(t0, y1, th)], col, no)
-    poly(W, [P(0, y0, 0), P(w, y0, 0), P(w, y1, 0), P(0, y1, 0)], TEAL_D, ni)
-    poly(W, [P(w, y0, 0), P(w, y0, th), P(w, y1, th), P(w, y1, 0)], TEAL_L, ne)
-    poly(W, [P(0, y1, 0), P(w, y1, 0), P(w, y1, th), P(0, y1, th)], TEAL_L, (0, 1, 0))
-    poly(W, [P(0, y0, 0), P(w, y0, 0), P(w, y0, th), P(0, y0, th)], TEAL_D, (0, -1, 0))
+    poly(W, [P(0, y0, 0), P(w, y0, 0), P(w, y1, 0), P(0, y1, 0)], T1, ni)
+    poly(W, [P(w, y0, 0), P(w, y0, th), P(w, y1, th), P(w, y1, 0)], T2, ne)
+    poly(W, [P(0, y1, 0), P(w, y1, 0), P(w, y1, th), P(0, y1, th)], T2, (0, 1, 0))
+    poly(W, [P(0, y0, 0), P(w, y0, 0), P(w, y0, th), P(0, y0, th)], T1, (0, -1, 0))
     for yb in (y0 + 0.12, y1 - 0.2):
-        batten(W, P, no, ne, 0.03, w - 0.03, yb, yb + 0.08, th, th + 0.02, TEAL_L, TEAL_L, TEAL_D, TEAL)
+        batten(W, P, no, ne, 0.03, w - 0.03, yb, yb + 0.08, th, th + 0.02, T2, T2, T1, T0)
 
 
 def batten(W, P, no, ne, t0, t1, a, b, o0, o1, col, top, under, end):
@@ -229,13 +235,13 @@ def batten(W, P, no, ne, t0, t1, a, b, o0, o1, col, top, under, end):
     poly(W, [P(t1, a, o0), P(t1, b, o0), P(t1, b, o1), P(t1, a, o1)], end, ne)
 
 
-def window(P, F, u, y0, y1, w, angs, curtain=0):
+def window(P, F, u, y0, y1, w, angs, curtain=0, cols=None, light=None):
     """A window; returns its opening's outline for the wall's skin. A reveal 26 cm deep, a wooden frame with a cross before
-    dark glass, a dressed sill, an old beam for a lintel, two shutters (angs: how far each stands off the wall)."""
+    dark glass, a dressed sill, an old beam for a lintel, two shutters (angs: how far each stands off the wall; None: no leaf; ('in', a): ajar over its half of the opening)."""
     W, S = P.wood, P.stone
     u0, u1, dp = u - w / 2, u + w / 2, -0.26
     hole = [(u0, y0), (u1, y0), (u1, y1), (u0, y1)]
-    reveal(P.s['plaster'], F, hole, 0.0, dp, PLASTER_L)
+    reveal(P.s['plaster'], F, hole, 0.0, dp, light or PLASTER_L)
     f, fd = 0.065, dp + 0.05
     F.box(W, u0, u0 + f, y0, y1, dp, fd, WOOD, drop='u- y- y+')
     F.box(W, u1 - f, u1, y0, y1, dp, fd, WOOD, drop='u+ y- y+')
@@ -261,7 +267,12 @@ def window(P, F, u, y0, y1, w, angs, curtain=0):
     poly(S, [F(u0, y0 + 0.016, 0), F(u1, y0 + 0.016, 0), F(u1, y0 + 0.02, fd), F(u0, y0 + 0.02, fd)], DRESSED, (0, 1, 0))
     F.box(W, u0 - 0.13, u1 + 0.13, y1, y1 + 0.13, 0.0, 0.03, WOOD_L)      # the lintel
     for (h, s, an) in ((u0 - 0.015, -1, angs[0]), (u1 + 0.015, 1, angs[1])):
-        shutter(W, F, h, s, y0 + 0.02, y1 - 0.01, w / 2, an)
+        if an is None:
+            continue
+        if isinstance(an, tuple):
+            shutter(W, F, h - s * 0.022, -s, y0 + 0.03, y1 - 0.015, w / 2 - 0.02, an[1], cols=cols)
+        else:
+            shutter(W, F, h, s, y0 + 0.02, y1 - 0.01, w / 2, an, cols=cols)
     return hole
 
 
@@ -460,7 +471,253 @@ def flat_house():
     return P
 
 
-PIECES = [('kesh', [flat_house])]
+# ================================================================ the other houses of the town: one body, each with its own tone,
+# openings, broken places and roof. Boxes and doors as desert1812/kesh.js has them
+def foot_run(b):
+    """A broken place at the foot, [(left, Y0), (right, Y0), then back over its top from right to left], as a wall's lower edge."""
+    return [b[0], *b[:1:-1], b[1]]
+
+
+def body(P, HW, HD, TOP, PLY, rows, grid_y, tones, door=None, holes=None, breaks=None, patches=None, chip=None, roof=True, nu=4, R=0.14):
+    """The stone foot, the plaster's skin with its holes, the cornice, the parapet, the coping, the roof. holes, breaks (at
+    the foot) and patches (free) by side; chip: (front outline, left side outline, its top): the front's left corner."""
+    Pl, Ru, S, C = P.s['plaster'], P.s['rubble'], P.stone, P.cloth
+    pl, pll, rf = tones
+    P.top = TOP
+    FA = {k: Face(k, HW, HD) for k in ('front', 'back', 'right', 'left')}
+    holes, breaks, patches, CORE, Y0 = holes or {}, breaks or {}, patches or {}, -0.045, PLY - 0.04
+    path = round_path(HW, HD, R)
+    foot = [(0.075, -0.3), (0.075, 0.0), (0.07, PLY - 0.07), (0.045, PLY - 0.015), (-0.01, PLY)]
+    if door:
+        DU, DW, DH = door
+        dl, dr = DU - DW - 0.13, DU + DW + 0.13
+        band(Ru, [(dr, HD, 0.0, 1.0, 0.0)] + path + [(dl, HD, 0.0, 1.0, 0.0)], foot, RUBBLE, closed=False)
+        for (u, sg) in ((dl, 1), (dr, -1)):
+            poly(Ru, [FA['front'](u, y, d) for d, y in foot] + [FA['front'](u, -0.3, 0.0)], RUBBLE, (sg, 0, 0))
+    else:
+        band(Ru, path, foot, RUBBLE)
+    CH = chip[2] if chip else 0
+    for side, f in FA.items():
+        for p in breaks.get(side, []) + patches.get(side, []):
+            us, ys = [q[0] for q in p], [q[1] for q in p]
+            f.quad(Ru, min(us) - 0.1, max(us) + 0.1, min(ys) - 0.1, max(ys) + 0.08, CORE, RUBBLE)
+            reveal(Pl, f, p, 0.0, CORE, pll)
+        if chip and side in ('front', 'left'):
+            p = chip[0] if side == 'front' else chip[1]
+            us, ys = [q[0] for q in p], [q[1] for q in p]
+            f.quad(Ru, -HW - CORE if side == 'front' else min(us) - 0.1, HD + CORE if side == 'left' else max(us) + 0.1, min(ys) - 0.1, CH if side == 'front' else max(ys) + 0.08, CORE, RUBBLE)
+            reveal(Pl, f, p[1:], 0.0, CORE, pll, closed=False, mid=(-HW + 0.05, 0.5) if side == 'front' else (HD - 0.05, 0.5))
+        e = f.half - R
+        L, Rr = [(-e, y) for y in rows], [(e, y) for y in rows]
+        low = [foot_run(b) for b in breaks.get(side, [])]
+        if side == 'front' and door:
+            low.append([(DU - DW, Y0), (DU - DW, 1.2), (DU - DW, DH), (DU + DW, DH), (DU + DW, 1.2), (DU + DW, Y0)])
+        if side == 'front' and chip:
+            out = [chip[0][1]]
+        else:
+            out = [L[0]]
+        for run in sorted(low, key=lambda q: q[0][0]):
+            if run[0][0] - out[-1][0] > 1.3:
+                out.append(((run[0][0] + out[-1][0]) / 2, Y0))
+            out += run
+        end = chip[1][7][0] if side == 'left' and chip else e
+        if end - out[-1][0] > 1.3:
+            out.append(((end + out[-1][0]) / 2, Y0))
+        if side == 'left' and chip:
+            out += [chip[1][7]] + chip[1][6:0:-1] + [q for q in Rr if q[1] > CH]
+        else:
+            out += Rr
+        k = len(out)
+        out += [(-e + 2 * e * i / nu, rows[-1]) for i in range(nu - 1, 0, -1)]
+        out += [q for q in L[::-1] if q[1] >= CH] + chip[0][6:1:-1] if side == 'front' and chip else L[:0:-1]
+        grid = [(-e + 2 * e * (i + 0.5 * (j % 2)) / nu, y) for j, y in enumerate(grid_y) for i in range(nu + 1)]
+        skin(Pl, f, out, holes.get(side, []) + patches.get(side, []), pl, grid)
+    for c in range(4):
+        arc = path[c * 3:c * 3 + 3]
+        rr = rows if c != 3 or not chip else [y for y in rows if y >= CH]
+        for a, b in zip(arc, arc[1:]):
+            for y0, y1 in zip(rr, rr[1:]):
+                poly(Pl, [at_path(a, 0, y0), at_path(b, 0, y0), at_path(b, 0, y1), at_path(a, 0, y1)], pl, (a[2] + b[2], 0, a[3] + b[3]))
+        if c == 3 and chip:
+            poly(Pl, [at_path(a, 0, CH) for a in arc] + [Vector((-HW + R, CH, HD + CORE)), Vector((-HW - CORE, CH, HD + CORE)), Vector((-HW - CORE, CH, HD - R))], pll, (0, -1, 0))
+    band(Pl, path, [(0.0, TOP - 0.03), (0.035, TOP + 0.015), (0.075, TOP + 0.05), (0.075, TOP + 0.1), (0.0, TOP + 0.14), (0.0, TOP + 0.5)], pl, cols=[pll, pll, pll, pll, pl])
+    t = TOP + 0.5
+    band(S, path, [(0.0, t), (0.055, t), (0.07, t + 0.04), (0.05, t + 0.095), (0.0, t + 0.12), (-0.24, t + 0.12), (-0.29, t + 0.09), (-0.29, t + 0.02)], DRESSED)
+    band(Pl, path, [(-0.25, t + 0.04), (-0.25, TOP + 0.17)], pl)
+    if roof:
+        iw, il, ry = HW - 0.25, HD - 0.25, TOP + 0.17
+        xs, zs = [-iw, -iw + 0.5, iw - 0.5, iw], [-il, -il + min(0.5, il * 0.6), il - min(0.5, il * 0.6), il]
+        for i in range(3):
+            for j in range(3):
+                poly(Pl, [(xs[i], ry, zs[j]), (xs[i + 1], ry, zs[j]), (xs[i + 1], ry, zs[j + 1]), (xs[i], ry, zs[j + 1])], rf, (0, 1, 0))
+    # (the dark of the house: the shadow map's faces, never seen; flat_house)
+    k = min(0.4, HD * 0.45)
+    ix, iz, iy = HW - k, HD - k, TOP + 0.1
+    c = [(-ix, -iz), (ix, -iz), (ix, iz), (-ix, iz)]
+    for i in range(4):
+        (x0, z0), (x1, z1) = c[i], c[(i + 1) % 4]
+        poly(C, [(x0, 0.0, z0), (x1, 0.0, z1), (x1, iy, z1), (x0, iy, z0)], INSIDE, (-(x0 + x1), 0, -(z0 + z1)))
+    poly(C, [(x, iy, z) for x, z in c], INSIDE, (0, -1, 0))
+    return FA
+
+
+def pdome(P, u, z, y, tones, sz=0.5):
+    lathe(P.s['plaster'], [(0.70, 0.0), (0.69, 0.1), (0.59, 0.115), (0.52, 0.34), (0.3, 0.53), (0.0, 0.6)], 10, (u, y, z), lambda j: tones[1] if j < 2 else tones[0], sx=1.0, sz=sz)
+
+
+def spout(P, f, u, y):
+    q = [(-0.075, 0.075), (-0.05, 0.0), (0.05, 0.0), (0.075, 0.075)]
+    for j, (a, b) in enumerate(zip(q, q[1:])):
+        o = (j - 1, -0.6 if j != 1 else -1)
+        poly(P.stone, [f(u + a[0], y + a[1], 0), f(u + b[0], y + b[1], 0), f(u + b[0], y - 0.03 + b[1], 0.3), f(u + a[0], y - 0.03 + a[1], 0.3)], CLAY, f.dir(*o))
+        poly(P.stone, [f(u + a[0] * 0.75, y + 0.012 + a[1], 0), f(u + b[0] * 0.75, y + 0.012 + b[1], 0), f(u + b[0] * 0.75, y - 0.018 + b[1], 0.3), f(u + a[0] * 0.75, y - 0.018 + a[1], 0.3)], CLAY_D, f.dir(-o[0], -o[1]))
+    poly(P.cloth, [f(u + a, y + b, 0.004) for a, b in q], INSIDE, f.n)
+
+
+def vent(P, f, u, y, col):
+    h = [(u - 0.075, y), (u + 0.075, y), (u + 0.075, y + 0.15), (u - 0.075, y + 0.15)]
+    reveal(P.s['plaster'], f, h, 0.0, -0.16, shade(col, 0.62))
+    f.quad(P.cloth, u - 0.075, u + 0.075, y, y + 0.15, -0.16, INSIDE)
+    return h
+
+
+def door_leaf(P, F, DU, DW, DH, light, wood=None):
+    """The door: a deep reveal, posts, an old beam over it, the plank leaf ajar as it was."""
+    Pl, S, W, C, M, dp = P.s['plaster'], P.stone, P.wood, P.cloth, P.metal, -0.34
+    w0, w1, w2 = wood or (WOOD, WOOD_D, WOOD_L)
+    for s in (-1, 1):
+        u = DU + s * DW
+        poly(Pl, [F(u, 0, 0), F(u, DH, 0), F(u, DH, dp), F(u, 0, dp)], light, F.dir(-s))
+        F.box(W, min(u, u + s * 0.13), max(u, u + s * 0.13), 0.0, DH, 0.0, 0.1, w0, drop='y- y+')
+    poly(Pl, [F(DU - DW, DH, 0), F(DU + DW, DH, 0), F(DU + DW, DH, dp), F(DU - DW, DH, dp)], light, (0, -1, 0))
+    F.quad(C, DU - DW, DU + DW, 0.0, DH, dp, INSIDE)
+    poly(S, [F(DU - DW, 0.012, 0.02), F(DU + DW, 0.012, 0.02), F(DU + DW, 0.012, dp), F(DU - DW, 0.012, dp)], DRESSED, (0, 1, 0))
+    F.box(W, DU - DW - 0.24, DU + DW + 0.24, DH, DH + 0.17, 0.0, 0.14, w2)
+    D, no, ni, ne = leaf_frame(F, DU - DW + 0.035, 1, 0.55)
+    LW, th, y0, y1 = 0.98, 0.05, 0.03, DH - 0.04
+    for i in range(4):
+        t0, t1 = LW * i / 4, LW * (i + 1) / 4 - (0.014 if i < 3 else 0)
+        poly(W, [D(t0, y0, th), D(t1, y0, th), D(t1, y1, th), D(t0, y1, th)], shade(w0, (1.0, 1.08, 0.94, 1.04)[i]), no)
+        if i < 3:
+            poly(W, [D(t1, y0, th), D(t1 + 0.014, y0, th), D(t1 + 0.014, y1, th), D(t1, y1, th)], w1, no)
+    poly(W, [D(0, y0, 0), D(LW, y0, 0), D(LW, y1, 0), D(0, y1, 0)], w0, ni)
+    poly(W, [D(LW, y0, 0), D(LW, y0, th), D(LW, y1, th), D(LW, y1, 0)], w2, ne)
+    poly(W, [D(0, y1, 0), D(LW, y1, 0), D(LW, y1, th), D(0, y1, th)], w2, (0, 1, 0))
+    for y in (0.3, 1.42):
+        batten(W, D, no, ne, 0.05, LW - 0.05, y, y + 0.12, th, th + 0.028, w2, w2, w1, w0)
+    k = [D(LW - 0.13 + dx, 1.0 + dy, th + 0.05) for dx, dy in ((-0.035, 0), (0, -0.05), (0.035, 0), (0, 0.05))]
+    kb = [D(LW - 0.13 + dx, 1.0 + dy, th) for dx, dy in ((-0.045, 0), (0, -0.06), (0.045, 0), (0, 0.06))]
+    poly(M, k, IRON, no)
+    for i in range(4):
+        poly(M, [kb[i], kb[(i + 1) % 4], k[(i + 1) % 4], k[i]], IRON, (k[i] + k[(i + 1) % 4]) / 2 - sum(k, Vector((0, 0, 0))) / 4)
+
+
+def awning(P, F, DU, HD, c0, c1):
+    """The cloth a little slack between the wall and its bar, a scalloped edge over the bar, two posts where they stood."""
+    C, W, NU, NV, AW = P.cloth, P.wood, 8, 3, 1.2
+    zb, yb, zf, yf = -0.008, 2.69, 1.308, 2.21
+
+    def cl(i, v):
+        sag = 0.07 * math.sin(PI * v) * (1 + 0.25 * math.cos(4 * PI * i / NU))
+        return F(DU - AW + 2 * AW * i / NU, yb + (yf - yb) * v - sag, zb + (zf - zb) * v)
+    for i in range(NU):
+        col = c0 if (i // 2) % 2 == 0 else c1
+        for j in range(NV):
+            q = [cl(i, j / NV), cl(i + 1, j / NV), cl(i + 1, (j + 1) / NV), cl(i, (j + 1) / NV)]
+            poly(C, q, col, (0, 1, 0.3))
+            poly(C, [p - Vector((0, 0.014, 0)) for p in q], shade(col, 0.86), (0, -1, -0.3))
+        if i % 2 == 0:
+            a, b = cl(i, 1), cl(i + 2, 1)
+            pts = [(0.0, 0.0), (0.0, 0.1), (0.14, 0.17), (0.5, 0.2), (0.86, 0.17), (1.0, 0.1), (1.0, 0.0)]
+            for (dz, kk, o) in ((0.02, 1.0, 1), (0.006, 0.84, -1)):
+                poly(C, [a.lerp(b, t) + Vector((0, -d, dz + 0.02 * d)) for t, d in pts], shade(col, kk), (0, 0, o))
+            poly(C, [a, b, b + Vector((0, 0, 0.02)), a + Vector((0, 0, 0.02))], col, (0, 1, 0))
+    sweep(W, [tuple(F(DU - 1.2, yf - 0.035, zf - 0.03)), tuple(F(DU + 1.2, yf - 0.035, zf - 0.03))], 0.025, 4, WOOD_D, caps=True, rot=PI / 4)
+    for s in (-1, 1):
+        at = (DU + s * 1.15, 0, HD + 1.3)
+        lathe(W, [(0.05, 0.0), (0.045, 0.12), (0.038, 2.2)], 6, at, lambda j: WOOD_D if j == 0 else WOOD)
+        lathe(W, [(0.06, 2.2), (0.06, 2.24), (0.035, 2.255), (0.06, 2.3), (0.0, 2.345)], 6, at, lambda j: WOOD_D)
+
+
+def mirror(P):
+    """The piece's left and right swapped."""
+    for s in P.s.values():
+        s.v = [(-x, y, z) for (x, y, z) in s.v]
+        s.f = [f[::-1] for f in s.f]
+
+
+# ---------------------------------------------------------------- S39, the keyhole house on the beach (HOUSES[0], Brosk's store, the old BAR)
+def keyhole_house():
+    P = House('keyholeHouse')
+    HW, HD, TOP, PLY = 3.2, 0.85, 4.8, 0.86
+    pl = T39 = ('#e6c2a0', '#f0d6bc', '#cfb395')     # a dusty peach
+    DU, DW, DH = -1.2, 0.625, 1.86
+    F, Fl = Face('front', HW, HD), Face('left', HW, HD)
+    Y0 = PLY - 0.04
+    # its three windows upstairs, in their places; the middle one low and wide, over the old BAR board
+    w1 = window(P, F, -2.6, 3.2, 4.0, 0.66, (('in', 0.3), 0.32), cols=REDS, light=T39[1])
+    w2 = window(P, F, -1.2, 3.68, 4.12, 0.7, (('in', 0.5), 0.4), cols=REDS, light=T39[1])
+    w3 = window(P, F, 1.6, 3.2, 4.0, 0.7, (0.34, 0.45), curtain=1, cols=REDS, light=T39[1])
+    CH = 1.86
+    chip = ([(-HW + 0.14, Y0), (-2.34, Y0), (-2.4, 1.02), (-2.56, 1.1), (-2.6, 1.36), (-2.8, 1.44), (-2.86, 1.72), (-HW + 0.14, CH)],
+            [(HD - 0.14, Y0), (HD - 0.14, CH), (0.5, 1.94), (0.42, 1.6), (0.16, 1.5), (0.1, 1.22), (-0.16, 1.1), (-0.24, Y0)], CH)
+    rb = [(-0.5, Y0), (0.4, Y0), (0.32, 1.1), (0.14, 1.16), (0.06, 1.5), (-0.2, 1.56), (-0.3, 1.24), (-0.46, 1.14)]
+    FA = body(P, HW, HD, TOP, PLY, [Y0, 1.35, CH, 2.5, 3.2, 3.9, 4.4, TOP - 0.03], (1.2, 1.7, 2.3, 2.85, 3.6, 4.4), pl, door=(DU, DW, DH),
+              holes={'front': [w1, w2, w3]}, breaks={'right': [rb]}, chip=chip)
+    for (u, z) in ((-HW / 2, HD - 0.12), (HW / 2, HD - 0.12), (HW / 2, -HD + 0.25)):
+        pdome(P, u, z, TOP + 0.615, pl, 0.5 if z > 0 else 0.36)
+    spout(P, Fl, 0.0, TOP + 0.18)
+    door_leaf(P, F, DU, DW, DH, T39[1])
+    awning(P, F, DU, HD, '#c84a3a', CREAM)
+    for (k, s, g) in ((0, 1.0, 0.8), (1, 0.98, None), (2, 1.0, 1.18)):
+        jar(P.stone, -HW + 0.7 + 0.6 * k, TOP + 0.17, -HD + 0.7, s * 0.94, JARS[k], shade(JARS[k], g) if g else None)
+    return P
+
+
+# ---------------------------------------------------------------- building 27, back to back with it, on the lane (HOUSES[1], Lumi the weaver's)
+def lane_house():
+    P = House('laneHouse')
+    HW, HD, TOP, PLY = 3.2, 2.2, 2.5, 0.44
+    pl = ('#e0c58e', '#efdcb4', '#cfb98c')            # a pale ochre
+    DU, DW, DH = 0.6, 0.625, 1.86
+    Y0, CH = PLY - 0.04, 1.42
+    # (built with left and right swapped: the corner by the way up from the plaza is its right one)
+    F, Fl, Fr = Face('front', HW, HD), Face('left', HW, HD), Face('right', HW, HD)
+    w1 = window(P, F, 2.1, 1.3, 2.1, 0.7, (('in', 0.42), 0.36), cols=BLUES, light=pl[1])
+    w2 = window(P, F, 0.8, 1.3, 2.1, 0.7, (('in', 0.3), 0.4), cols=BLUES, curtain=1, light=pl[1])
+    ws = window(P, Fl, -0.35, 1.3, 2.05, 0.66, (0.34, 0.5), cols=BLUES, light=pl[1])
+    chip = ([(-HW + 0.14, Y0), (-2.2, Y0), (-2.3, 0.7), (-2.52, 0.76), (-2.6, 1.0), (-2.84, 1.08), (-2.9, 1.3), (-HW + 0.14, CH)],
+            [(HD - 0.14, Y0), (HD - 0.14, CH), (1.84, 1.5), (1.7, 1.22), (1.44, 1.14), (1.36, 0.86), (1.06, 0.76), (0.98, Y0)], CH)
+    rb = [(-0.9, Y0), (0.7, Y0), (0.62, 0.7), (0.36, 0.78), (0.3, 1.06), (-0.02, 1.14), (-0.12, 1.44), (-0.44, 1.5), (-0.52, 1.18), (-0.74, 1.08), (-0.8, 0.72)]
+    vents = [vent(P, Fr, u, 2.08, pl[0]) for u in (-1.5, -1.18, -0.86)]
+    FA = body(P, HW, HD, TOP, PLY, [Y0, 0.95, CH, 2.0, TOP - 0.03], (0.8, 1.25, 1.75, 2.25), pl, door=(-DU, DW, DH),
+              holes={'front': [w1, w2], 'left': [ws], 'right': vents}, breaks={'right': [rb]}, chip=chip)
+    for (u, z) in ((HW / 2, HD - 0.12), (-HW / 2, HD - 0.12), (-HW / 2, -HD + 0.25)):
+        pdome(P, u, z, TOP + 0.615, pl, 0.5 if z > 0 else 0.36)
+    spout(P, Fl, 1.2, TOP + 0.18)
+    mirror(P)
+    door_leaf(P, F, DU, DW, DH, pl[1])
+    # its own: one of Lumi's rugs airing over the parapet, in her loom's stripes
+    u0, u1, t = 1.62, 2.72, TOP + 0.625
+    prof = [(-0.36, t - 0.3), (-0.33, t + 0.008), (0.0, t + 0.02), (0.075, t - 0.01), (0.095, t - 0.13)] + [(0.1, t - 0.13 - 0.14 * i) for i in range(1, 7)]
+    RUG = ['#c8503e', CREAM, '#c8503e', '#e0a848', '#2f7a9a', CREAM, '#2f7a9a', '#c8503e', '#e0a848', '#c8503e']
+    for j in range(len(prof) - 1):
+        (d0, y0), (d1, y1) = prof[j], prof[j + 1]
+        poly(P.cloth, [F(u0, y0, d0), F(u1, y0, d0), F(u1, y1, d1), F(u0, y1, d1)], RUG[j], F.dir(0, d1 - d0 + 1e-3, y0 - y1) if j else F.dir(0, 0.2, -1))
+        if j > 2:
+            for (u, o) in ((u0, -1), (u1, 1)):
+                poly(P.cloth, [F(u, y0, d0), F(u, y1, d1), F(u, y1, 0.0), F(u, y0, 0.0)], shade(RUG[j], 0.8), F.dir(o))
+    yl, n = prof[-1][1], 8
+    for i in range(n):
+        a = u0 + (u1 - u0) * i / n
+        b = a + (u1 - u0) / n
+        poly(P.cloth, [F(a, yl, 0.1), F(b, yl, 0.1), F((a + b) / 2, yl - 0.09, 0.1)], CREAM, F.n)
+    for (k, s, g) in ((0, 1.0, 0.8), (1, 0.98, None), (2, 1.0, 1.18)):
+        jar(P.stone, -HW + 0.7 + 0.62 * k, TOP + 0.17, -HD + 0.75, s, JARS[k], shade(JARS[k], g) if g else None)
+    return P
+
+
+PIECES = [('kesh', [flat_house, keyhole_house, lane_house])]
 
 
 # ---------------------------------------------------------------- the pack: kit153's, the normals weighted by area (a big flat wall
@@ -476,26 +733,26 @@ def weld(s):
     s.v, s.f = V, [[m[i] for i in f] for f in s.f]
 
 
-def tone(kind, p):
+def tone(kind, p, top=2.9):
     """Plaster: broad soft clouds, a little sun-bleached toward the top."""
     if kind != 'plaster':
         return 1.0
     v = Vector(p)
     a = 0.045 * noise.noise(v * 0.55 + Vector((3.1, 7.7, 1.3))) + 0.02 * noise.noise(v * 1.4)
-    if p[1] < 2.9:
-        a += 0.03 * (p[1] - 1.7) / 1.2
+    if p[1] < top:
+        a += 0.03 * min(1.0, (p[1] - 1.7) / 1.2)
     return 1.0 + a
 
 
 STRENGTH, GAMMA, FLOOR = 0.42, 0.9, 0.62       # (gentle: contact shade, never dirt)
 
 
-def ao_floor(kind, p, n):
+def ao_floor(kind, p, n, top=2.9):
     """Where the bake would smear: the stone core's corners lie behind the plaster; a wall's few corners behind a shutter
     would shade a metre of wall round it; what is under the ground is no blacker than its foot."""
     if kind == 'rubble':
         return 0.8 if p[1] > 0.3 else 0.5
-    if kind == 'plaster' and abs(n[1]) < 0.3 and 0.35 < p[1] < 2.8:
+    if kind == 'plaster' and abs(n[1]) < 0.3 and 0.35 < p[1] < top - 0.1:
         return 0.88
     return 0.5 if p[1] < -0.01 else 0.0
 
@@ -508,7 +765,7 @@ def triangles(s, f):
     return [t if (V[t[1]] - V[t[0]]).cross(V[t[2]] - V[t[0]]).dot(n0) > 0 else (t[0], t[2], t[1]) for t in tessellate_polygon([V])]
 
 
-def pack(s, aof):
+def pack(s, aof, top=2.9):
     tris, cols, src = [], [], []
     for fi, (f, c) in enumerate(zip(s.f, s.c)):
         for t in triangles(s, f):
@@ -546,8 +803,8 @@ def pack(s, aof):
             a = acc[key_(vi, nn)]
             ao = sum(a.values()) / len(a)
             p = s.v[vi]
-            ao = max(ao, ao_floor(s.kind, p, nn))
-            k_ = (1.0 if c == INSIDE else max(FLOOR, 1 - STRENGTH * (1 - ao) ** GAMMA)) * tone(s.kind, p)
+            ao = max(ao, ao_floor(s.kind, p, nn, top))
+            k_ = (1.0 if c == INSIDE else max(FLOOR, 1 - STRENGTH * (1 - ao) ** GAMMA)) * tone(s.kind, p, top)
             pc = tuple(max(-32767, min(32767, round(x * 2000))) for x in p)
             qc = tuple(max(-127, min(127, round(x * 127))) for x in nn)
             cc = tuple(max(0, min(255, round(ch * k_))) for ch in rgb)
@@ -566,29 +823,33 @@ def pack(s, aof):
 def run():
     kit153_poly.AO_DIST = 0.9
     kit153_poly.PITCH = 30.0
-    pieces = [(g, fn()) for g, fns in PIECES for fn in fns]
+    only = set(args[2].split(',')) if len(args) > 2 else None      # (the named houses alone; the others stay in the file byte for byte)
+    names = [(g, fn()) for g, fns in PIECES for fn in fns]
+    pieces = [(g, P) for g, P in names if not only or P.name in only]
     for _, P in pieces:
         for s in P.s.values():
             weld(s)
     ao, used = kit153_poly.bake_ao([P for _, P in pieces])
-    out = {'version': 1, 'order': 'DESERTHOUSES-2212', 'groups': {}, 'pieces': {}}
+    out = json.load(open(OUT)) if only else {'version': 1, 'order': 'DESERTHOUSES-2212', 'groups': {}, 'pieces': {}}
+    out['groups'] = {}
     for g, P in pieces:
         e, per = {'slots': {}, 'tris': 0}, {}
         for kind, s in P.s.items():
             if s.f:
-                e['slots'][kind], per[kind] = pack(s, ao[P.name][kind])
+                e['slots'][kind], per[kind] = pack(s, ao[P.name][kind], P.__dict__.get('top', 2.9))
                 e['tris'] += per[kind]
         vs = [v for s in P.s.values() for v in s.v]
         e['bounds'] = [round(f(v[i] for v in vs), 3) for f in (min, max) for i in range(3)]
         assert max(abs(x) for x in e['bounds']) < 16.3
         e['colliders'], e['spots'] = [], P.spots      # (the house's colliders are desert.js's, unchanged)
         out['pieces'][P.name] = e
-        out['groups'].setdefault(g, []).append(P.name)
         print('%s %s %d tris %s bounds %s' % (TAG, P.name, e['tris'], per, e['bounds']))
+    for g, P in names:
+        out['groups'].setdefault(g, []).append(P.name)
     os.makedirs(os.path.dirname(os.path.abspath(OUT)), exist_ok=True)
     json.dump(out, open(OUT, 'w'), separators=(',', ':'))
     print('%s AO baked on %s' % (TAG, used))
-    if BLEND:
+    if BLEND and args[1] != '-':
         import bpy
         from kit122_poly import blend_piece
         for n, (_, P) in enumerate(pieces):
