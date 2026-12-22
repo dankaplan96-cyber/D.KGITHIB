@@ -8,9 +8,9 @@
 //   buildTown2({ R, B, col, H, W, physics, palm })   desert.js, before its batch merges; R.dt2 for the tests and old saves
 //   dt2H(H)                                          the ground with the walls' tops over it, for what stands on them
 import * as THREE from 'three';
-import { DT2, FLOORS, JOINS, WALLS, EDGING, PALMS2, BOLLARDS, KERB_W, L2 } from './deserttown2.js';
+import { DT2, FLOORS, JOINS, WALLS, EDGING, PALMS2, BOLLARDS, ROCKS, KERB_W, L2 } from './deserttown2.js';
 import { bwPaving } from './breakwater2012.js';
-import { tm, pm, lathe, cyl, cached, TILE } from './kit.js';
+import { tm, pm, lathe, cached, ctex, TILE } from './kit.js';
 import { layoutOf } from '../engine/textures.js';
 
 const yOf = (y, x, z) => { if (typeof y === 'number') return y; const t = Math.max(0, Math.min(1, ((y.axis === 'x' ? x : z) - y.a) / (y.b - y.a))); return y.ya + (y.yb - y.ya) * t; };
@@ -64,7 +64,48 @@ const face = (side, w, y0, y1, tile, o = 0) => {
   return { v: [[w.x0 - o, y0, w.z0], [w.x0 - o, y0, w.z1], [w.x0 - o, y1, w.z1], [w.x0 - o, y1, w.z0]], n: [-1, 0, 0], uv: [t(w.z0, y0), t(w.z1, y0), t(w.z1, y1), t(w.z0, y1)] };
 };
 
-let paveMat = null, kerbMat = null;
+// the original's two leopard-spotted rocks: our own shapes, each a few leaning crags with broken faces, one of them the
+// horn; a small canvas of our own (256 px for 2.3 m): ochre stone, brown blotches with a darker broken rim. Darker toward
+// the foot and in the cracks (vertex colours), so they sit on the ground
+const lcg = (s) => () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
+const spots = () => ctex('dt2-spots', 256, 256, (x, S) => {
+  const r = lcg(418), wrap = (fn) => { for (const a of [-S, 0, S]) for (const b of [-S, 0, S]) fn(a, b); };
+  x.fillStyle = '#c8a678'; x.fillRect(0, 0, S, S);
+  for (let i = 0; i < 34; i++) { const px = r() * S, py = r() * S, q = 12 + r() * 30, d = r() < 0.5; wrap((a, b) => { const g = x.createRadialGradient(px + a, py + b, 0, px + a, py + b, q); g.addColorStop(0, d ? 'rgba(146,108,68,0.35)' : 'rgba(228,204,164,0.35)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(px + a - q, py + b - q, q * 2, q * 2); }); }
+  const P = []; for (let k = 0; k < 6000 && P.length < 74; k++) { const px = r() * S, py = r() * S, q = P.length < 40 ? 9 + r() * 6 : 4 + r() * 3; if (P.every(([u, v, w]) => { let dx = Math.abs(u - px), dy = Math.abs(v - py); dx = Math.min(dx, S - dx); dy = Math.min(dy, S - dy); return Math.hypot(dx, dy) > (w + q) * 1.1; })) P.push([px, py, q]); }
+  for (const [px, py, q] of P) {
+    const n = 6 + (r() * 3 | 0), ph = r() * 6.28, sq = 0.6 + r() * 0.5, tw = r() * 3.14, pts = Array.from({ length: n }, (_, i) => { const a = ph + i / n * 6.283, m = q * (0.66 + r() * 0.6), u = Math.cos(a) * m, v = Math.sin(a) * m * sq; return [u * Math.cos(tw) - v * Math.sin(tw), u * Math.sin(tw) + v * Math.cos(tw)]; }), dash = q * (0.9 + r()), off = r() * 40;
+    wrap((a, b) => { if (px + a < -40 || px + a > S + 40 || py + b < -40 || py + b > S + 40) return;
+      x.beginPath(); for (let i = 0; i <= n; i++) { const u = pts[i % n], v = pts[(i + 1) % n], m = [(u[0] + v[0]) / 2 + px + a, (u[1] + v[1]) / 2 + py + b]; if (!i) x.moveTo(...m); else x.quadraticCurveTo(u[0] + px + a, u[1] + py + b, ...m); } x.closePath();
+      x.fillStyle = q < 8 ? 'rgba(104,70,46,0.7)' : 'rgba(136,94,60,0.7)'; x.fill(); if (q < 8) return;
+      x.strokeStyle = 'rgba(88,58,40,0.85)'; x.lineWidth = 3.4; x.setLineDash([dash, q * 0.5]); x.lineDashOffset = off; x.stroke(); x.setLineDash([]); });
+  }
+  for (let i = 0; i < 900; i++) { x.fillStyle = r() < 0.5 ? 'rgba(236,214,176,0.2)' : 'rgba(70,46,30,0.16)'; x.fillRect(r() * S, r() * S, 1.5, 1.5); }
+});
+// a crag: a broken seven-sided column on [x, z], r its foot's radius, h its height, k its top's share of the foot, leaning
+const CRAGS = [
+  [[-0.3, -1.45, 1.0, 4.5, 0.5, -0.2, -0.15], [0.1, 0.35, 1.42, 3.0, 0.42, 0.1, -0.25], [0.0, 1.6, 1.1, 1.75, 0.45, 0.15, 0.2], [0.55, -0.55, 0.85, 2.2, 0.35, 0.05, 0.1], [-0.55, 0.75, 0.8, 2.3, 0.3, -0.1, 0.3]],
+  [[0.0, 0.1, 1.25, 3.3, 0.42, 0.05, 0.0], [0.15, -0.15, 0.95, 4.8, 0.2, 0.55, -0.4], [0.5, 0.65, 0.8, 1.35, 0.5, 0.2, 0.15], [-0.6, 0.35, 0.72, 2.0, 0.3, -0.15, 0.2], [-0.35, -0.6, 0.65, 1.3, 0.45, -0.1, -0.15]],
+];
+function rockGeo({ k: id }) {
+  const P = [], N = [], U = [], C = [], r = lcg(77 + id * 131), A = new THREE.Vector3(), B = new THREE.Vector3(), Q = new THREE.Vector3();
+  const tri = (p, q, s) => {
+    A.fromArray(q).sub(Q.fromArray(p)); B.fromArray(s).sub(Q); A.cross(B); const len = A.length(); if (len < 1e-5) return; A.divideScalar(len);
+    const ax = Math.abs(A.x), ay = Math.abs(A.y), az = Math.abs(A.z), f = 0.94 + r() * 0.12;
+    for (const v of [p, q, s]) { P.push(...v); N.push(A.x, A.y, A.z); U.push(...(ay > ax && ay > az ? [v[0] / 2.3, v[2] / 2.3] : ax > az ? [v[2] / 2.3, v[1] / 2.3] : [v[0] / 2.3, v[1] / 2.3])); const t = Math.max(0, Math.min(1, (v[1] + 0.1) / 1.5)), g = f * (0.6 + 0.4 * t * (2 - t)); C.push(g, g * 0.985, g * 0.96); }
+  };
+  for (const [cx, cz, rad, h, k, lx, lz] of CRAGS[id]) {
+    const n = 7, T = [-0.12, 0.22, 0.5, 0.78, 1], tw = r() * 6.28, rings = T.map((t, j) => {
+      const sc = rad * (1 - (1 - k) * Math.pow(Math.max(0, t), 1.25)) * (j === 1 || j === 3 ? 1.06 : 0.98);
+      return Array.from({ length: n }, (_, i) => { const a = tw + (i + (r() - 0.5) * 0.5 + j * 0.18) / n * 6.283, m = sc * (0.84 + r() * 0.3), up = Math.max(0, t); return [cx + Math.sin(a) * m + lx * up * up, Math.max(-0.4, h * t + (j && j < 4 ? (r() - 0.5) * h * 0.09 : j === 4 ? -r() * h * 0.08 : 0)), cz + Math.cos(a) * m + lz * up * up]; }); });
+    for (let j = 0; j < 4; j++) for (let i = 0; i < n; i++) { const a = rings[j][i], b = rings[j][(i + 1) % n], c = rings[j + 1][(i + 1) % n], d = rings[j + 1][i]; if (r() < 0.5) { tri(a, b, c); tri(a, c, d); } else { tri(a, b, d); tri(b, c, d); } }
+    const top = [cx + lx, h, cz + lz]; for (let i = 0; i < n; i++) tri(rings[4][i], rings[4][(i + 1) % n], top);
+  }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3));
+  return g;
+}
+
+let paveMat = null, kerbMat = null, rockMat = null;
 export function buildTown2({ R, B, col, H, W, physics, palm }) {
   if (!DT2) return;
   const stone = tm('stone', { color: '#cfc2aa' }), coping = tm('stone', { color: '#e2dccf' });   // (the quay ring's own two)
@@ -83,11 +124,11 @@ export function buildTown2({ R, B, col, H, W, physics, palm }) {
     for (const s of w.sides) { wf.push(face(s, w, w.foot - 0.3, w.top - 0.1, TILE.stone)); cf.push(face(s, c, w.top - 0.16, w.top, 1.2)); }
     solid({ x: (w.x0 + w.x1) / 2, z: (w.z0 + w.z1) / 2, hw: (w.x1 - w.x0) / 2, hd: (w.z1 - w.z0) / 2, top: w.top }, { id: w.id, stand: true });
   }
-  // the lawn's edging: a low course, 3 cm proud
+  // the lawn's and the apron's edging: a low course, 3 cm proud
   for (const e of EDGING) {
-    const lx = e.x1 - e.x0 >= e.z1 - e.z0, y = e.y + 0.03;
+    const lx = e.x1 - e.x0 >= e.z1 - e.z0, y = typeof e.y === 'number' ? e.y + 0.03 : { ...e.y, ya: e.y.ya + 0.03, yb: e.y.yb + 0.03 };
     cf.push(flat(e.x0, e.x1, e.z0, e.z1, y, (x, z) => course(x, z, lx ? 'x' : 'z', e.x0, e.z0, lx ? e.z1 - e.z0 : e.x1 - e.x0)));
-    for (const s of 'NSEW') cf.push(face(s, e, y - 0.13, y, 1.2));
+    for (const s of 'NSEW') { const q = face(s, e, 0, 1, 1.2); q.v = q.v.map(([x, up, z]) => [x, yOf(y, x, z) - (up ? 0 : 0.13), z]); q.uv = q.uv.map(([u], i) => [u, q.v[i][1] / 1.2]); cf.push(q); }
   }
   B.add(geo(wf), stone); B.add(geo(cf), coping);
   // the palms and the bollards
@@ -97,7 +138,14 @@ export function buildTown2({ R, B, col, H, W, physics, palm }) {
     B.add(cached('dt2-bollard', () => lathe([[0, 0], [0.27, 0], [0.27, 0.12], [0.19, 0.2], [0.17, 0.66], [0, 0.66]], 10, 1)), coping, x, y, z);
     B.add(cached('dt2-bollard-cap', () => lathe([[0, 0], [0.25, 0], [0.26, 0.08], [0.2, 0.2], [0.09, 0.27], [0, 0.28]], 10, 0)), pm('#3f7e8a', 0.55), x, y + 0.64, z);
     const q = { x, z, hw: 0.27, hd: 0.27, top: y + 0.92 };
-    col({ type: 'cyl', x, z, r: 0.27, top: q.top, noStand: true, seeThrough: true }); solids.push({ ...q, id: 'bollard' });
+    col({ type: 'cyl', x, z, r: 0.27, top: q.top, noStand: true, seeThrough: true }); solids.push({ ...q, id: 'bollard', foot: y });
+  }
+  // the spotted rocks, their feet in the terrace; two round solids along the long one
+  if (!rockMat) rockMat = new THREE.MeshStandardMaterial({ map: spots(), vertexColors: true, roughness: 0.94, name: 'dt2Spotted' });
+  for (const q of ROCKS) {
+    const y = H(q.x, q.z), two = q.rz > q.rx * 1.3, rr = q.rx * 0.95;
+    B.add(cached('dt2-rock' + q.k, () => rockGeo(q)), rockMat, q.x, y, q.z);
+    for (const dz of two ? [0.5 - q.rz * 0.72 - 0.05, 0.05, q.rz - 1.15] : [0]) { col({ type: 'cyl', x: q.x, z: q.z + dz, r: rr, top: y + q.h * 0.9, block: true }); solids.push({ x: q.x, z: q.z + dz, hw: rr, hd: rr, top: y + q.h * 0.9, id: 'rock', foot: y }); }
   }
   R.dt2 = { solids, floors: FLOORS, walls: WALLS };
   Object.defineProperty(R.dt2, 'physics', { value: physics, enumerable: false });

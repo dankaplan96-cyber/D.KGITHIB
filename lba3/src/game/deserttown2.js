@@ -18,15 +18,21 @@ const Q = (() => { try { return new URLSearchParams(globalThis.location?.search 
 export const DT2 = ['deserttown2', 'desert1812', 'harbourflat', 'ferryquay2112'].every((k) => Q.get(k) !== 'old');
 
 // levels (m), the original's: the harbour's ground, the crane's yard and its apron, the town's paving
-export const L2 = { land: 0.3, apron: 1.3, town: 1.85 };
+export const L2 = { land: 0.3, apron: 1.3, town: 1.85, lane: 2.8, terrace: 3.85 };   // (lane, terrace: the town's south half)
 const ramp = (axis, a, ya, b, yb) => ({ axis, a, ya, b, yb });
 const yOf = (y, x, z) => { if (typeof y === 'number') return y; const t = Math.max(0, Math.min(1, ((y.axis === 'x' ? x : z) - y.a) / (y.b - y.a))); return y.ya + (y.yb - y.ya) * t; };
 const out = (r, x, z) => Math.max(r.x0 - x, x - r.x1, r.z0 - z, z - r.z1);   // (metres outside; 0 or less inside)
 const R = (id, x0, x1, z0, z1, y, o = {}) => ({ id, x0, x1, z0, z1, y, ...o });
 
 // ------------------------------------------------------------------ the levels, on the ground's 1 m points (closed rects;
-// a later one wins). soft: how far past its rect the ground outside is eased up or down to it
+// a later one wins). soft: how far past its rect (not past its south edge: the town's)
+// the ground outside is eased up or down to it
 const GATE = ramp('z', -52, L2.land, -48, L2.town);   // (the lane's rise to the town's gate)
+// the town's south half: the lane between the houses, a metre over the plaza; its rise from the plaza (the original's slope
+// at z -18 to -13), from the beach (x -63 to -57) and from the quay's flight at the arch; its fall to the low lane by the
+// ridge and the way up from there onto the terrace, Baldino's
+const NORTH = ramp('z', -16, L2.town, -13, L2.lane), WEST = ramp('x', -63, 0.4, -57, L2.lane), ARCHWAY = ramp('x', -61, 2.4, -59, L2.lane), EAST = ramp('x', -44, L2.lane, -41, 1.8), UP = ramp('z', -9, 1.8, -5, L2.terrace);
+const NORTHEND = ramp('z', -96, L2.land, -93, L2.apron);   // (the apron's ramp down to the sand)
 export const LEVELS = !DT2 ? [] : [
   R('landing', -66, -41, -90, -71, L2.land, { soft: 3 }),
   R('foot', -66, -64, -96, -90, L2.land), R('foot-n', -67, -66, -96, -94, L2.land),   // (the sand at the apron's east and north walls)
@@ -35,11 +41,13 @@ export const LEVELS = !DT2 ? [] : [
   R('gate-ramp', -48, -42, -52, -48, GATE, { ring: true }),
   R('gate', -64, -42, -48, -46, L2.town),   // (the strip between the south quay and the town's paving, and the ramp's head)
   R('town-edge', -42, -32, -47, -44, L2.town),
-  R('apron-foot', -81, -72, -96, -94, L2.land, { soft: 2 }),
-  R('apron', -80, -67, -93, -71, L2.apron),
-  R('apron-ramp', -72, -68, -96, -93, ramp('z', -96, L2.land, -93, L2.apron)),
+  R('apron-foot', -80, -72, -96, -94, L2.land, { soft: 2 }),
+  R('apron', -81, -67, -93, -78, L2.apron), R('yard', -81, -68, -77, -71, L2.apron), R('apron-west', -85, -82, -71, -63, L2.apron),   // (level to the straight kerb short of the rock)
+  R('apron-ramp', -72, -68, -96, -93, NORTHEND),
 ];
 const SOFT = LEVELS.filter((a) => a.soft);
+// past the town's south edge the ground is eased up to the pass over z metres: [x0, x1, the edge's z, metres]
+const SOUTH = !DT2 ? [] : [];
 const BOX = LEVELS.reduce((b, a) => ({ x0: Math.min(b.x0, a.x0 - 4), x1: Math.max(b.x1, a.x1 + 4), z0: Math.min(b.z0, a.z0 - 4), z1: Math.max(b.z1, a.z1 + 4) }), { x0: 1e9, x1: -1e9, z0: 1e9, z1: -1e9 });
 const inBox = (x, z) => DT2 && x >= BOX.x0 && x <= BOX.x1 && z >= BOX.z0 && z <= BOX.z1;
 // the ground (desert.js heightFn, after HARBOURFLAT's levels)
@@ -48,7 +56,8 @@ export function dt2Ground(x, z, h) {
   let hit = null;
   for (const a of LEVELS) if (out(a, x, z) <= 1e-6) hit = a;
   if (hit) { const y = yOf(hit.y, x, z); return hit.ring && x < -47.5 ? Math.min(h, y) : y; }   // (ring: under the quay ring's floor, never over it)
-  for (const a of SOFT) { const d = out(a, x, z); if (d < a.soft) h += (yOf(a.y, x, z) - h) * (1 - smoothstep(0, a.soft, d)); }
+  for (const [x0, x1, z1, k] of SOUTH) if (x >= x0 && x <= x1 && z > z1 && z < z1 + k) return h + (dt2Ground(x, z1, h) - h) * (1 - smoothstep(0, k, z - z1));
+  for (const a of SOFT) { const d = z <= a.z1 ? out(a, x, z) : 1e9; if (d < a.soft) h += (yOf(a.y, x, z) - h) * (1 - smoothstep(0, a.soft, d)); }
   return h;
 }
 
@@ -80,14 +89,18 @@ export function dt2VisY(x, z, h) {
 // top the upper level, foot the lower one's, sides the faces that show (N −z, S +z, W −x, E +x)
 export const WALLS = !DT2 ? [] : [
   { id: 'apron-ne', x0: -68, x1: -66, z0: -94, z1: -93, top: L2.apron, foot: L2.land, sides: 'NEW' },
-  { id: 'apron-e', x0: -67, x1: -66, z0: -93, z1: -77, top: L2.apron, foot: L2.land, sides: 'E' },   // (the pillar stands on it)
-  { id: 'apron-n', x0: -80, x1: -72, z0: -94, z1: -93, top: L2.apron, foot: L2.land, sides: 'NE' },
+  { id: 'apron-e', x0: -67, x1: -66, z0: -93, z1: -78, top: L2.apron, foot: L2.land, sides: 'E' },   // (the pillar stands on it)
+  { id: 'apron-se', x0: -68, x1: -66, z0: -78, z1: -77, top: L2.apron, foot: L2.land, sides: 'ES' },   // (over the head of the yard's built ramp)
+  { id: 'apron-n', x0: -81, x1: -72, z0: -94, z1: -93, top: L2.apron, foot: L2.land, sides: 'NE' },
   { id: 'town-n', x0: -42, x1: -31, z0: -48, z1: -47, top: L2.town, foot: L2.land, sides: 'NEW' },
   { id: 'town-ne', x0: -32, x1: -31, z0: -47, z1: -44, top: L2.town, foot: L2.land, sides: 'ES' },
 ];
-// the lawn's stone edging against the sand: a low course, 3 cm proud
+// the lawn's and the apron's stone edging against the sand and the rock's foot: a low course, 3 cm proud, straight and on
+// level ground (or on the ramp's plane), the paint's own edge under it
 export const EDGING = !DT2 ? [] : [
   { x0: -42, x1: -30, z0: -70, z1: -69.6, y: L2.land }, { x0: -30.4, x1: -30, z0: -69.6, z1: -48, y: L2.land }, { x0: -66, x1: -64, z0: -86, z1: -85.6, y: L2.land },
+  { x0: -81, x1: -80.5, z0: -93, z1: -71, y: L2.apron }, { x0: -85, x1: -81, z0: -71, z1: -70.5, y: L2.apron }, { x0: -85, x1: -84.5, z0: -70.5, z1: -63.5, y: L2.apron }, { x0: -85, x1: -82.7, z0: -63.5, z1: -63, y: L2.apron },
+  { x0: -72, x1: -71.5, z0: -96, z1: -93, y: NORTHEND }, { x0: -68.5, x1: -68, z0: -96, z1: -93, y: NORTHEND }, { x0: -71.5, x1: -68.5, z0: -96, z1: -95.5, y: NORTHEND },
 ];
 // the original's palms on the big lawn: the two dry ones (its bodies 9/10); the green one (11/12) stands since WORLD-80
 export const PALMS2 = !DT2 ? [] : [[-34.5, -51.7, 0.86, 1.3], [-34.8, -67.1, 0.86, 4.2]];   // [x, z, scale, turn]
@@ -99,13 +112,19 @@ export const LAWNS = !DT2 ? [] : [
   R('strip', -66, -52, -80, -76), R('west', -66, -64, -85, -76), R('west-low', -66, -66, -76, -71), R('quay-w', -66, -60, -71, -69), R('quay-e', -54, -46, -71, -69),
   R('ring', -48, -46, -71, -52), R('ring-ramp', -48, -47, -52, -48), R('big', -42, -31, -69, -48, 0, { dry: true }),
 ];
-export const CONCRETE = !DT2 ? [] : [R('apron', -86, -67, -93, -63), R('apron-ramp', -71, -69, -95, -93)];
+// the town's trodden earth between the houses and the lanes, and on the terrace (the original's brown beds)
+export const EARTH = !DT2 ? [] : [];
+// the original's two leopard-spotted rocks behind the domed house (bodies 40 and 38), 4.5 and 4.8 m: [x, z, height, seed]. A
+// third slimmer than its: the boy's mark (-47, 2.6) and his way to his pebbles stay clear
+export const ROCKS = !DT2 ? [] : [];
+export const CONCRETE = !DT2 ? [] : [R('apron', -80.75, -67, -93, -70), R('apron-west', -84.75, -80, -70.75, -63.25), R('apron-ramp', -71.75, -68.25, -95.75, -93)];
 export const SLABS = !DT2 ? [] : [R('strip', -64.5, -42, -48, -45)];   // (the town's own slab paving, on to the south quay)
 const inR = (r, x, z) => x >= r.x0 - 1e-6 && x <= r.x1 + 1e-6 && z >= r.z0 - 1e-6 && z <= r.z1 + 1e-6;
 const hash = (x, z) => { const s = Math.sin(x * 12.9898 + z * 78.233) * 43758.5453; return s - Math.floor(s); };
 const noise = (x, z) => { const i = Math.floor(x), j = Math.floor(z), u = x - i, v = z - j, a = u * u * (3 - 2 * u), b = v * v * (3 - 2 * v); return (hash(i, j) * (1 - a) + hash(i + 1, j) * a) * (1 - b) + (hash(i, j + 1) * (1 - a) + hash(i + 1, j + 1) * a) * b; };
 const lawnAt = (x, z) => LAWNS.find((r) => inR(r, x, z)) || null;
-const apronAt = (x, z, h) => (CONCRETE.some((r) => inR(r, x, z)) ? 1 - smoothstep(1.45, 1.75, h) : 0);
+const apronAt = (x, z, m = 0) => (CONCRETE.some((r) => out(r, x, z) <= m + 1e-6) ? 1 : 0);   // (its rects end under the edging's middle)
+const earthAt = (x, z) => { let e = 0; for (const r of EARTH) e = Math.max(e, 1 - smoothstep(0, 1.5, out(r, x, z))); return e; };
 // how green a lawn is at (x, z): 0 dry (its sand edges, worn patches), 1 green
 const greenAt = (r, x, z) => { const n = noise(x * 0.42 + 7, z * 0.42 - 3) * 0.65 + noise(x * 1.1, z * 1.1 + 20) * 0.35, e = r.dry ? smoothstep(0, 3.5, Math.min(r.x1 + 0.6 - x, z - r.z0 + 0.6)) : 1; return Math.max(0, Math.min(1, (0.25 + 1.0 * n) * (0.35 + 0.65 * e))); };
 // the splat's weights [grass, sand, rock, dirt, paving] (desert.js splatFn, last)
@@ -114,8 +133,10 @@ export function dt2Splat(x, z, h, w) {
   if (SLABS.some((r) => inR(r, x, z))) { w[0] = w[1] = w[2] = w[3] = 0; w[4] = 2; return; }
   const L = lawnAt(x, z);
   if (L) { const g = greenAt(L, x, z); w[0] = 0.55 + 0.45 * g; w[1] = 0.45 * (1 - g); w[2] = w[3] = w[4] = 0; return; }
-  const c = apronAt(x, z, h);
+  const c = apronAt(x, z);
   if (c > 0) { for (let i = 0; i < 4; i++) w[i] *= 1 - c; w[4] = Math.max(w[4] * (1 - c), 2 * c); return; }
+  const e = earthAt(x, z);
+  if (e > 0) { const n = noise(x * 0.5, z * 0.5); w[0] = 0; w[2] *= 1 - e; w[4] *= 1 - e; w[1] = w[1] * (1 - e) + e * (0.35 + 0.4 * n); w[3] = w[3] * (1 - e) + e * 0.8; return; }
   if (LEVELS.some((r) => inR(r, x, z))) { w[2] = 0; w[3] = 0; w[4] = 0; w[1] = 1; }   // (the old plaza's slabs and the brown track, off the new ground)
 }
 // the ground's tint (desert.js colorFn, before the waterline's wet): COL its colours
@@ -124,8 +145,10 @@ export function dt2Color(x, z, h, c, COL, C) {
   if (SLABS.some((r) => inR(r, x, z))) { c.copy(COL.sand).lerp(COL.keshPave, 0.9); return; }
   const L = lawnAt(x, z);
   if (L) { const g = greenAt(L, x, z); c.copy(C.dry ||= COL.grass.clone().set('#f2dca0')).lerp(C.green ||= COL.grass.clone().set('#dcdc9e').multiplyScalar(1.12), g); return; }
-  const k = apronAt(x, z, h);
+  const k = apronAt(x, z, 0.3);   // (the tint on to the ground's next point, under the edging)
   if (k > 0) { c.lerp(COL.pave, 0.85 * k); return; }
+  const e = earthAt(x, z);
+  if (e > 0) c.lerp(C.earth ||= COL.grass.clone().set('#c4a284'), 0.8 * e);
 }
 // no rocks, shrubs or cacti on any of it (desert.js placeClear)
 export const dt2Clear = (x, z, r = 0) => inBox(x, z) && (LEVELS.some((a) => out(a, x, z) < r + 0.3) || CONCRETE.some((a) => out(a, x, z) < r && x > -84));
