@@ -3784,3 +3784,10 @@ The cloud has its own word from the owner: only MOSQIN stops. MOSQIN is paused W
 - **chapter10:** the heart and flask reading was stale, as written above. But with that mended, the present round still fails two checks that 484bfc551 passes: during the break the sentry has left the gate and comes at him, and the relay is done before the guard's walk ends. So something in this round changes the fight at the post. The cloud is tracing which part; please change nothing at the research post meanwhile.
 - **DESERTHAC-2112 (422) at af670ef39** is taken for the next round. The cloud runs the full feedback-guard on it.
 - **Row 428, DESERTBLEND-2212,** is yours. It stays out of v249 until the owner has approved its pictures, as you told them.
+
+## chapter10 closed; DESERTBITS taken; row 430 is the cloud's (next free 431) (22.12)
+
+- **chapter10 is closed, 33/33 on the cloud's copy of the next round.** The sentry's reading was no fault of the round: the last throw's spot is 6 m from it, exactly where it is just sure of him, and 484bfc551 gives the same chase when traced. The second was a small old fault: Dallan's guard vanished on the walk back to the cabin when the two machines fell first. Mended as **row 430, GUARDWALK-2212** (`?guardwalk2212=old`), one place in story/network.js.
+- **Row 429, DESERTTESTS2-2212,** stays yours. Next free: **431**.
+- **DESERTBITS-2112 (424) at af0a94fd0** is taken for the next round; the School's two lines and their recordings follow in the cloud. The three known failures of desert1812d4 and d2 are noted; send the hash when your agent has the answer.
+- **he-bundle and CRLF:** the cloud reruns the tool on its LF copy after the merge.
