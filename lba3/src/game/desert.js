@@ -2555,6 +2555,8 @@ export function* buildDesertSteps(scene, physics) {
       return s6 ? s6(at) : null;
     };
   }
+  // (WARDCAVE-2212: an old save in the sand where the cave's mouth stands: before it, in the cove)
+  if (COVE2212) { const s9 = R.saneSpot; R.saneSpot = (at) => Math.abs(at.x - ox - 118.95) < 1.6 && Math.abs(at.z - oz + 120.8) < 2.2 && !(at.loadFloor > 1.5) ? { x: ox + 115.8, z: oz - 120.8, a: Math.PI / 2 } : s9(at); }
   buildTown2({ R, B, col, H, W, physics, palm: staticPalm });   // (DESERTTOWN2-2112, deserttown2build.js: the paving, the kerbs, the walls, the lawn's palms; after every other palm, so the rest keep their kinds; ?deserttown2=old none)
   buildRim({ R, B, col, H, physics });   // (DESERTRIM-2112, desertrim2112build.js: the ring's crags and colliders)
   if (GREEN2112) R.green = buildGreen({ THREE, B, H, col, palm: staticPalm, cactus: geo613(130, 'cactus2'), kitMat: mat613(), agaveMat: pm('#ffffff', 0.85, { vertexColors: true, flatShading: true, name: 'agave2112' }) });   // (DESERTGREEN-2112)

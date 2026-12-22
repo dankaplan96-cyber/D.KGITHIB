@@ -24,6 +24,7 @@
 import { INTERIOR_BUILDERS } from './interiors.js';
 import { buildCellar161 } from './rooms161d.js';   // (ROOMS-161d: the cellar at LBA2's size; ?rooms161=old: interiors.js's)
 import { buildHouse161, buildTraluCave161 } from './rooms161g.js';
+import { buildWardCave, WC } from './wardcave2212.js';   // (WARDCAVE-2212)
 import { buildSpiderCave161, buildMonsterRoom161, CAVE161M } from './rooms161m.js';   // (ROOMS-161m: LBA2's spider cave and monster room, optional caves)   // (ROOMS-161g: Twinsen's house at LBA2's size; ?rooms161=old: interiors.js's)
 import { buildZeelichSteps } from './zeelich.js';
 import { buildUnderground } from './underground.js';
@@ -102,6 +103,7 @@ for (const [k, v] of Object.entries(HAM_AT)) AT[k] = [v.x, v.z];   // (HAMALAYI-
 AT.pumproom = [PUMPROOM_AT.x, PUMPROOM_AT.z];
 for (const [k, v] of Object.entries(P68_ROOMS)) AT[k] = [v.x, v.z];   // (#68: the tavern and the Library, Principal Island's blockout)
 AT.cschool = [CSCHOOL_AT.x, CSCHOOL_AT.z]; REF.cschool = 70;
+AT.wardcave = [WC.AT.x, WC.AT.z]; REF.wardcave = 100;   // (WARDCAVE-2212)
 for (const [k, v] of Object.entries(CAVE161M)) { AT[k] = [v.AT.x, v.AT.z]; REF[k] = 140; }   // (ROOMS-161m)
 AT.schoolfoyer = [SCHOOL_FOYER_AT.x, SCHOOL_FOYER_AT.z]; AT.schoolpractice = [SCHOOL_PRACTICE_AT.x, SCHOOL_PRACTICE_AT.z]; REF.schoolfoyer = 30; REF.schoolpractice = 30;   // (DESERT-POLISH-1: the School's entrance hall and practice room)
 AT.esmerbase = [ESMER_EB.baseAt.x, ESMER_EB.baseAt.z]; AT.esmerdorm = [ESMER_EB.dormAt.x, ESMER_EB.dormAt.z]; AT.esmerlobby = [ESMER_EB.lobbyAt.x, ESMER_EB.lobbyAt.z]; AT.esmerhangar = [ESMER_EB.hangarAt.x, ESMER_EB.hangarAt.z]; REF.esmerbase = 200;   // (ESMERBASE-202: registered with or without ?esmer202=old, so a save inside loads; only the doors need the switch on)
@@ -198,6 +200,7 @@ function groupDefs() {
   add('otrhotel', ['otrhotel'], buildOtrHotelRoom);   // (ZEELICH-1: the Imperial Hotel's lobby at Otringal, after LBA2's scene 81)
   add('celtemple', ['celtemple'], buildCelTempleRoom);   // (ZEELICH-1: the Temple of the Dark Monk under Celebration's summit, after LBA2's scene 93)
   add('wanniemine', ['wm_landing', 'wm_gallery', 'wm_blow'], buildWannieMine);   // (WAVE6 H-16: the deep landing, the deep seam, the Blow)
+  add('wardcave', ['wardcave'], buildWardCave);   // (WARDCAVE-2212: the islet's cave; registered with ?wardcave=old too, so a save inside loads)
   add('spidercave', ['spidercave'], buildSpiderCave161);   // (ROOMS-161m: S51, its mouth by the fort's headland; shut with ?rooms161=old, registered so a save inside loads)
   add('monsterroom', ['monsterroom'], buildMonsterRoom161);   // (ROOMS-161m: S184, its mouth in the dome rock behind the Hacienda)
   add('kc_tunnel', ['kc_tunnel'], buildKcTunnel);   // (KEYS-CLOVER K1: FunFrock's old passage under the fort)

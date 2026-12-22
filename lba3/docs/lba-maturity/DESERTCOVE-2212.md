@@ -49,7 +49,8 @@ All automated runtime (headless Chrome on the RTX 4060), run one at a time.
 - desertgreen2112 15/15, desertpools2112 12/12, desert-polish2 17/17, chapter4 61/61, wade-1412 7/7, wade-1912 5/5,
   module-parse PASS.
 - desert-polish3 23/25: 4b2 and 4c at the north-west jetty, 240 m from here. With `?desertrim2112=old` 25/25: DESERTRIM's rocks
-  stand on the test's way there; not this change.
+  stand on the test's way there; not this change. Solved after this branch was cut (e1920c60d and after: the slot beside the
+  jetty closed, the two checks moved to where there is beach); it comes with the next merge.
 - jetpack 46/48: the depot's fence on Zeelich fails with `?wadeload=old` too; the cost line is a timing, taken while other
   work ran.
 
