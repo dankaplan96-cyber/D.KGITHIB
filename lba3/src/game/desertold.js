@@ -29,6 +29,7 @@ import { tm, pm, ctex, bbox, cyl, lathe, tube, cached, frame, scaleUV, TILE } fr
 import { fitAdd } from './worldfit.js';
 import { roomOcc, occCollider } from './roomocc.js';
 import { D73, HACIENDA } from './desert73.js';   // (DESERT-73, ?desert73=new: the Hacienda)
+import { DL2112 } from './desertleft2112.js';   // (DESERTLEFT-2112: the Hacienda's well on the yard's ground)
 import { E613, EB } from './esmer202.js';   // (ESMER-613, ?esmer613=old: the yard's south wall whole)
 import { rng, smoothstep } from '../engine/math.js';
 import { SWEEP318, alt, FACE, parapetWalls } from '../engine/sweep318.js';
@@ -694,7 +695,9 @@ export function buildOldPlaces(C) {
       for (const x of [g0 - 0.12, g1 + 0.12]) { const g = H(x, z); B.add(bbox(0.36, 3.0, 0.5, 0.04, 1), M.stone, x, g + 1.5, z); col({ type: 'box', x, z, hw: 0.18, hd: 0.25, top: g + 3.0, noStand: true }); }
       { const g = H(g1 + 0.9, z + 0.3); B.add(bbox(1.4, 1.9, 0.07, 0.01, 0.6), M.plank, g1 + 0.95, g + 1.05, z + 0.29); for (const y of [0.45, 1.65]) B.add(bbox(1.42, 0.12, 0.04, 0, 0.5), M.darkWood, g1 + 0.95, g + y, z + 0.34); col({ type: 'box', x: g1 + 0.95, z: z + 0.3, hw: 0.72, hd: 0.07, top: g + 2.0, noStand: true }); }
     }
-    { const { x, z } = Wl, g = guest.gy; B.add(cyl(1.0, 1.1, 0.9, 14, 1.5), M.stone, x, g + 0.45, z); B.add(cyl(0.72, 0.72, 0.2, 14, 0), M.dark, x, g + 0.85, z); for (const s of [-1, 1]) B.add(cyl(0.07, 0.07, 2.2, 6), M.darkWood, x + s * 0.9, g + 1.1, z); B.add(bbox(2.1, 0.12, 0.3, 0, 1), M.darkWood, x, g + 2.2, z); col({ type: 'cyl', x, z, r: 1.1, top: g + 0.9, noStand: true }); }
+    // (DESERTLEFT-2112: on the yard's ground, the lowest under its 1.1 m ring (the yard is level at 1.70 m), not on the
+    //  guest house's floor level (1.77 m), which stood its base 7 cm over the sand. ?desertleft2112=old(-well): as before)
+    { const { x, z } = Wl, g = DL2112.well ? Math.min(...Array.from({ length: 12 }, (_, k) => H(x + Math.cos(k * Math.PI / 6) * 1.1, z + Math.sin(k * Math.PI / 6) * 1.1)), H(x, z)) : guest.gy; B.add(cyl(1.0, 1.1, 0.9, 14, 1.5), M.stone, x, g + 0.45, z); B.add(cyl(0.72, 0.72, 0.2, 14, 0), M.dark, x, g + 0.85, z); for (const s of [-1, 1]) B.add(cyl(0.07, 0.07, 2.2, 6), M.darkWood, x + s * 0.9, g + 1.1, z); B.add(bbox(2.1, 0.12, 0.3, 0, 1), M.darkWood, x, g + 2.2, z); col({ type: 'cyl', x, z, r: 1.1, top: g + 0.9, noStand: true }); }
     // the roof's hatch (scene 24's door zone at 5.42 m, the roof's south-west corner): a low wooden lid on a kerb
     { const g = bar.gy + Hb.h; B.add(bbox(1.1, 0.3, 1.1, 0.03, 1), M.stone, 51.0, g + 0.2, -115.6); B.add(bbox(0.95, 0.08, 0.95, 0, 0.6), M.plank, 51.0, g + 0.38, -115.6, 0, 0.12, 0); }
     // twelve years: the bar's crates by its north wall (body 39), a cart's load by the east path (body 36), jars under the
