@@ -130,7 +130,11 @@ Pictures of the paths: `scratchpad/finish/work/dlook2/` (track ends, doors) and 
 ### For others (found here, inside an area another agent owns)
 
 - **DESERTOWN-2112 (the ferry quay paving):** P4, the promenade's west end; P5, the harbour's gap and sand court.
-- **DESERTLEFT-2112 (the Port Ludo arch's kerb):** D4's top tread stops 0.5 m short of the arch's kerb line (x -60.5). The kerb's code was not touched, but it is drawn on the ground, and the cut on the x -61 grid line lowers the ground under its north half: at z 0.9 2.57 → 2.54, z 1.9 2.69 → 2.61, z 2.65 2.83 → 2.66 (the floor under the arch now rises 0.3 m across, not 0.5); the south half is unchanged. `?finish2112=old` gives the old heights.
+- **DESERTLEFT-2112 (the Port Ludo arch's kerb):** after the merge (2202587c1) their kerb lies on the old paving's end,
+  x -63.15, which is now the middle of D4's flight (its fourth tread, 1.78). With FINISH-2112 the kerb lies on the
+  paving's new end, x -66.55 (its east edge on the flight's foot), across the same width (`desert1812/kesh.js` KERB);
+  `?finish2112=old` gives DESERTLEFT's place. `tests/desertleft2112.mjs` check 1 accepts either place. D4's cut still
+  lowers the sand under the arch's north half (z 0.9 2.57 → 2.54, z 2.65 2.83 → 2.66); no kerb lies there now.
 - **DESERTWALK-2112 (the crater flight below the cemetery gate):** P6, the forecourt's west end beside it. Also on the
   Esmer base's terrace: sand discs drawn on the paving (`work/dlook2/esb.jpg`), which is a clashing paving.
 - **The coordinator (the dig):** the dig track ends in open sand at (50, 27).

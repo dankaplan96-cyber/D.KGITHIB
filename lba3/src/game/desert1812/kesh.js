@@ -10,7 +10,7 @@
 //   desertpolish4.js  the quay street, the arch's kerb, the fitter's hatch (by the fountain), the washing line
 //   storylife.js      the town's people (pl_cafe, pl_trader, pl_fitter at the café, the bazaar, the hatch and the
 //                     fountain; pl_wash at the line and Old Hanna's door)
-// Plain data: no imports but harbour.js (itself plain data: D5) and desertleft2112.js (plain flags).
+// Plain data: no imports but harbour.js (itself plain data: D5), desertleft2112.js (plain flags) and finish2112.js (no imports).
 //
 // DESERT-1812 D2 (docs/lba-maturity/DESERT-1812-D2.md): the town on the original's block. Each house on its original door
 // and footprint (the study's doors.csv, objects.csv: S39 the keyhole house, building 27 Lumi's, S36 the granite house
@@ -19,6 +19,7 @@
 // on free beach, Safi's family by the oasis. ?desert1812=old: every value as before (the `: ` side of each switch)
 import { D5 } from './harbour.js';   // (DESERT-1812 D5: the wooden pier is gone, its head's lantern post with it; harbour.js imports nothing)
 import { DL2112 } from '../desertleft2112.js';   // (DESERTLEFT-2112: the arch's kerb; plain data, no imports)
+import { FINISH2112, QUAY2112 } from '../finish2112.js';   // (FINISH-2112: the quay street's paving ends at the flight's foot; no imports)
 export const KESH_D2 = (() => { try { return new URLSearchParams(globalThis.location?.search || '').get('desert1812') !== 'old'; } catch { return true; } })();
 const D2 = KESH_D2;
 
@@ -98,7 +99,9 @@ export const STREET = D2 ? { ax: -94, az: 4, bx: -64, bz: 0.8 } : { ax: -94, az:
 // (DESERTLEFT-2112: D2's kerb on the street's paving's end, 2.5 m short of the arch: desert.js keshPave cuts the paving at
 //  STREET.bx + 1, LBA2's own line between the beach and the town's grey paving; the kerb's 0.3 m inside it, across the
 //  paving's width there (its weight 0.5 at 2.3 m from the street's end). ?desertleft2112=old(-kerb): under the arch)
-export const KERB = D2 ? (DL2112.kerb ? { x: STREET.bx + 0.85, z0: STREET.bz - 2.05, z1: STREET.bz + 2.05 } : { x: ARCH.x, z0: ARCH.z0 + 0.4, z1: ARCH.z1 - 0.4 }) : { x: -74.5, z0: 0.4, z1: 6.8 };
+// (FINISH-2112: the paving now ends level at the quay flight's foot, x -66.4, and the flight climbs to the arch: the kerb
+//  on that end, its east edge on it, across the same width. ?finish2112=old: DESERTLEFT's place)
+export const KERB = D2 ? (DL2112.kerb ? { x: FINISH2112 ? QUAY2112.x0 - 0.15 : STREET.bx + 0.85, z0: STREET.bz - 2.05, z1: STREET.bz + 2.05 } : { x: ARCH.x, z0: ARCH.z0 + 0.4, z1: ARCH.z1 - 0.4 }) : { x: -74.5, z0: 0.4, z1: 6.8 };
 // (D2, the integration's feedback-guard, chapter 5: the open hatch's solid 0.2 m from the fountain's rim, a pocket he
 //  wedged in at (-50.0, -27.1): on the new square 1.3 m clear of the rim, a walk between them)
 export const HATCH = D2 ? { x: FOUNTAIN.x - 2.9, z: FOUNTAIN.z + 2.2 } : { x: FOUNTAIN.x - 2.1, z: FOUNTAIN.z + 1.4 };

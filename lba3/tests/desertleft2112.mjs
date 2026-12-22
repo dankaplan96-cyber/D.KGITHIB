@@ -34,7 +34,8 @@ async function session(q, { walk = true } = {}) {
     const out = { dl: DL2112 };
     // 1 the kerb
     { const k = K.KERB, zm = (k.z0 + k.z1) / 2;
-      out.kerb = { x: k.x, z0: k.z0, z1: k.z1, arch: K.ARCH.x,
+      const F21 = await import('./src/game/finish2112.js');   // (FINISH-2112: the paving ends at the quay flight's foot, the kerb with it)
+      out.kerb = { x: k.x, z0: k.z0, z1: k.z1, arch: K.ARCH.x, f2112: F21.FINISH2112 ? F21.QUAY2112.x0 : null,
         paveW: +dm.paveW(k.x - 0.35, zm).toFixed(2), paveE: +dm.paveW(k.x + 0.35, zm).toFixed(2),
         endsIn: [dm.paveW(k.x - 0.35, k.z0 + 0.3), dm.paveW(k.x - 0.35, k.z1 - 0.3)].map((v) => +v.toFixed(2)),
         endsOut: [dm.paveW(k.x - 0.35, k.z0 - 0.4), dm.paveW(k.x - 0.35, k.z1 + 0.4)].map((v) => +v.toFixed(2)),
@@ -83,7 +84,8 @@ console.log('INFO now', JSON.stringify(now));
 const k = now.kerb;
 check('1 kerb: on the street\'s paving\'s end: paved just west of it, sand just east of it', now.dl.kerb && k.paveW > 0.9 && k.paveE < 0.05, k);
 check('1 kerb: across the paving\'s width there (paved 0.3 m in from each of its ends, unpaved 0.4 m past them)', k.endsIn.every((v) => v > 0.5) && k.endsOut.every((v) => v < 0.5), { endsIn: k.endsIn, endsOut: k.endsOut });
-check('1 kerb: 2.5 m short of the arch, on LBA2\'s line between the beach and the town', k.arch - k.x > 2 && k.arch - k.x < 3, { kerb: k.x, arch: k.arch });
+if (k.f2112 != null) check('1 kerb: at the quay flight\'s foot, where FINISH-2112 ends the level paving (its east edge on it)', Math.abs(k.x + 0.15 - k.f2112) < 0.02, { kerb: k.x, flightFoot: k.f2112, arch: k.arch });
+else check('1 kerb: 2.5 m short of the arch, on LBA2\'s line between the beach and the town', k.arch - k.x > 2 && k.arch - k.x < 3, { kerb: k.x, arch: k.arch });
 check('1 kerb: the warm old paving\'s tint ends at it (west > 0.5, east 0)', k.warmW > 0.5 && k.warmE === 0, { warmW: k.warmW, warmE: k.warmE });
 check('1 kerb: every stone 2–6 cm proud at each point across it (laid in the ramp\'s slope)', k.proud[0] >= 0.02 && k.proud[1] <= 0.06, k.proud);
 check('1 kerb: its read beside it says the same words', /Port Ludo's paving ends here; Kesh's grey begins\./.test(k.use?.said || ''), { read: k.read, use: k.use });
