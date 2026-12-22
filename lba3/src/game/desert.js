@@ -48,6 +48,7 @@ import { rng, smoothstep, distToSegment } from '../engine/math.js';
 import { rockGeometry } from './vegetation.js';
 import { shuttleTraffic } from './shuttle.js';
 import { buildKesh, keshFlat, keshBank, keshDrift, keshClear, DRIFT_H, YACHT_ROUTES, routeDist } from './keshlife.js';
+import { GREEN2112, greenClear, greenColor, greenSplat, greenLevel, buildGreen, greenSaneSpot } from './desertgreen2112.js';   // (DESERTGREEN-2112: the original's plants and grass; ?desertgreen2112=old)
 import { PATHS2112, pathAt, pathClear } from './desertpaths2112.js';   // (DESERTPATHS-2112: the original's pale sand paths; ?desertpaths2112=old: the brown tracks)
 import { POOLS2112, dryBasins, withBasins } from './desertpools2112.js';   // (DESERTPOOLS-2112: the original's sand paths at height 0 are land, not sea; ?desertpools2112=old)
 import { CELL as OC, NX as ONX, NZ as ONZ, W as OW, D as OD, UNIT as OU, HEIGHTS as OHEIGHTS } from './desert-layout.js';
@@ -111,7 +112,7 @@ import { CELL as FC, I0 as FI0, J0 as FJ0, NI as FNI, NJ as FNJ, UNIT as FU, WIN
 import { W167T, VENT167, hall167, hallDrift167, MASK167_ROCKS } from './world167t.js';   // (WORLD-167t: the condenser hall's door and vents, the saguaros' arms; ?world167=old)
 import { E202, esmerGround, esmerClear, esmerTrack, buildEsmerPlaces } from './esmer202.js';   // (ESMERBASE-202, the default, ?esmer202=old turns it off: the mesa's climb, the top, the base's two ways in)
 // (no scatter on BU-70's places, nor on ESMERBASE-202's: each filtered after the draws, so the rest keep their places)
-const placeClear = (x, z, r = 0) => (CRATER1912 && craterClear(x, z, origH(x, z), r)) || bu70Clear(x, z, r) || esmerClear(x, z, r) || dp1Clear(x, z, r) || dp4Clear(x, z, r) || d1812Clear(x, z, r) || d4Clear(x, z, r) || d5Clear(x, z, r) || (OD1 && oasisClear(x, z, r)) || (KD2 && keshClearD2(x, z, r)) || parkClearD6(x, z, r) || dt2Clear(x, z, r) || pathClear(x, z, r) || rimClear(x, z, r) || hacClear(x, z, r);
+const placeClear = (x, z, r = 0) => (CRATER1912 && craterClear(x, z, origH(x, z), r)) || bu70Clear(x, z, r) || esmerClear(x, z, r) || dp1Clear(x, z, r) || dp4Clear(x, z, r) || d1812Clear(x, z, r) || d4Clear(x, z, r) || d5Clear(x, z, r) || (OD1 && oasisClear(x, z, r)) || (KD2 && keshClearD2(x, z, r)) || parkClearD6(x, z, r) || dt2Clear(x, z, r) || pathClear(x, z, r) || rimClear(x, z, r) || hacClear(x, z, r) || greenClear(x, z, r);
 // (DESERT-1812 D2: nothing scattered on the town's block, its paving, lane and terrace, nor round Safi's family's house
 //  by the oasis: filtered after the draws, as D1's, so everything else on the island keeps its place)
 const inRectD2 = (R, x, z, m = 0) => x > R.x0 - m && x < R.x1 + m && z > R.z0 - m && z < R.z1 + m;
@@ -635,6 +636,7 @@ function colorFn(x, z, h, slope, c) {
   rimColor(x, z, h, c, COL, DT2C);   // (DESERTRIM-2112: the plain's earth, the ring's rock)
   hacColor(x, z, c);   // (DESERTHAC-2112: the Hacienda's courtyard, trodden earth)
   dt2Color(x, z, h, c, COL, DT2C);   // (DESERTTOWN2-2112: the lawns, the apron, the town's slabs on to the south quay)
+  greenColor(x, z, h, c);   // (DESERTGREEN-2112: the grass by the pool and on the islet)
   if (h < 0.5) c.lerp(COL.wet, smoothstep(0.5, -0.5, h));   // (wet sand only at the waterline: the original's beaches lie at 0.3 m)
   { const pa = pathAt(x, z) * (1 - Math.max(pv, kp)) * smoothstep(-0.2, 0, h); if (pa > 0) c.lerp(COL.path, pa * (1 - 0.6 * keshDrift(x, z))); }   // (DESERTPATHS-2112: pale and dry, down at 0.05 m too)
 }
@@ -659,6 +661,7 @@ function splatFn(x, z, h, slope, w) {
   rimSplat(x, z, h, w);   // (DESERTRIM-2112)
   hacSplat(x, z, w);   // (DESERTHAC-2112)
   dt2Splat(x, z, h, w);   // (DESERTTOWN2-2112: the lawns, the apron, the town's slabs on to the south quay)
+  greenSplat(x, z, h, w);   // (DESERTGREEN-2112)
   parkSplatD6(x, z, w);   // (DESERT-1812 D6: Temple-Park's floor trodden earth inside its walls, the well's square sand)
 }
 
@@ -1343,6 +1346,7 @@ export function* buildDesertSteps(scene, physics) {
       mud.material.color.set(k > 0.5 ? '#6a5a3a' : '#9a7a52');
       for (const p of palms) if (!p.n142) p.leafMat.color.set(k > 0.5 ? '#4a8a34' : '#8a8a4a');
       if (N142B) PALM142_LEAF().color.set(k > 0.5 ? '#ffffff' : '#e8d49a');   // (NATURE-142 part 2: every new palm's fronds, the old ones' rule: green with water)
+      greenLevel(terrain.mesh, k);   // (DESERTGREEN-2112: the grass round it, straw to green)
     },
   };
   R.oasis.setLevel(0.15);
@@ -2558,7 +2562,8 @@ export function* buildDesertSteps(scene, physics) {
   }
   buildTown2({ R, B, col, H, W, physics, palm: staticPalm });   // (DESERTTOWN2-2112, deserttown2build.js: the paving, the kerbs, the walls, the lawn's palms; after every other palm, so the rest keep their kinds; ?deserttown2=old none)
   buildRim({ R, B, col, H, physics });   // (DESERTRIM-2112, desertrim2112build.js: the ring's crags and colliders)
-  { const s8 = R.saneSpot; R.saneSpot = (at) => bitsSaneSpot(at, ox, oz) || rimSaneSpot(R, at, ox, oz) || dt2SaneSpot(R, at, ox, oz) || s8(at); }   // (an old save where its walls or rocks stand now)
+  if (GREEN2112) R.green = buildGreen({ THREE, B, H, col, palm: staticPalm, cactus: geo613(130, 'cactus2'), kitMat: mat613(), agaveMat: pm('#ffffff', 0.85, { vertexColors: true, flatShading: true, name: 'agave2112' }) });   // (DESERTGREEN-2112)
+  { const s8 = R.saneSpot; R.saneSpot = (at) => greenSaneSpot(R.green, at, ox, oz) || bitsSaneSpot(at, ox, oz) || rimSaneSpot(R, at, ox, oz) || dt2SaneSpot(R, at, ox, oz) || s8(at); }   // (an old save where its walls or rocks stand now)
   buildHac({ R, B, col });   // (DESERTHAC-2112, deserthac2112build.js: the Hacienda's apron, courtyard walls, fountain and windows; ?deserthac2112=old none)
   { const s9 = R.saneSpot; R.saneSpot = (at) => hacSaneSpot(at, ox, oz) || s9(at); }
   B.build();
