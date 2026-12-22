@@ -20,7 +20,7 @@ import { bbox, tm, TILE } from './kit.js';
 import { textures } from '../engine/textures.js';
 import { hfCrest, hfSlabs, hfNoStand } from './desertflat.js';   // (HARBOURFLAT-2012: the breakwater's walk a flat slab on each collider, the rubble under it; the pallet not stood on; ?harbourflat=old: the kit's)
 import { BW2012, bwPaving, bwRough, bwRock, bwRockMat, BWROCK, bwRevetment } from './breakwater2012.js';   // (BREAKWATER-2012: the slabs paved in large irregular stones, not flagstones; ?breakwater2012=old: HARBOURFLAT's)
-import { ferryQuay2112, fqTopAt, FQB, FQ_LINES } from './desertquay2112.js';   // (FERRYQUAY-2112: the berth quay in the arm's stone; ?ferryquay2112=old)
+import { ferryQuay2112, fqTopAt, FQB, FQ_LINES, fqKitGeometry } from './desertquay2112.js';   // (FERRYQUAY-2112: the berth quay in the arm's stone; ?ferryquay2112=old)
 import { D5, ARM, ARM_RY, ARM_RAMP, BREAKWATER, BW_PLAN, GREEN_LH, RED_LH, HARBOUR_KIT, HARBOUR_CRATES, SHUTTLE_D5, OLD_PIER, FERRY_MOOR, FERRY_D5 } from './desert1812/harbour.js';
 
 const KIT = DESERT1812K_KIT;
@@ -118,7 +118,7 @@ export function buildD5({ R, B, col, H, W, group, physics }) {
     const E = D?.pieces?.[name];
     if (!E) return null;   // (the kit not loaded: nothing placed; props613.js fetches it with the desert)
     const c = Math.cos(ry), s = Math.sin(ry), at = (lx, lz) => [x + c * lx + s * lz, z - s * lx + c * lz];
-    for (const kind of Object.keys(E.slots)) { const g = hfCrest(name, kind, KIT.geometry(name, kind), E, { x, z, ry, H }), rough = bwRough(name) && kind === 'stone';   // (BREAKWATER-2012: its rubble in the island's calm cliff stone)
+    for (const kind of Object.keys(E.slots)) { const g = fqKitGeometry(name, kind, hfCrest(name, kind, KIT.geometry(name, kind), E, { x, z, ry, H })), rough = bwRough(name) && kind === 'stone';   // (BREAKWATER-2012: its rubble in the island's calm cliff stone)
       B.add(rough ? bwRock(g, { x, z, ry }) : g, rough ? bwRockMat(textures) : kitMaterial(kind), x, y, z, 0, ry, 0); }
     for (const b of E.colliders || []) {
       const [bx, bz] = at(b.x, b.z), q = { type: 'box', x: bx, z: bz, hw: b.w / 2, hd: b.d / 2, rot: ry + (b.ry || 0), top: y + b.y + b.h, noStand: !!b.noStand || hfNoStand(name), seeThrough: true };

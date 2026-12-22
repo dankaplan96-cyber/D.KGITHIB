@@ -134,3 +134,28 @@ export function ferryQuay2112({ B, col, solids, stone, coping }) {
     col(q); solids.push({ ...q, piece: 'ferryquay', tread: true });
   }
 }
+
+// DESERTPLAY: the crane's cab had a flat black block on its back. It is the kit's counterweight (a 0.25 m slab on the
+// cab's back wall, 1.6 to 3.0 m up, 1.4 m wide), painted 0.01 to 0.03: under the sun it read as a hole, with no edge or
+// shading. Its door (0.8 x 1.5 m, on the west side) and its front window were the same black. The counterweight stays
+// (the jib needs its weight) in the cab's teal, a shade darker; the door darker still; the front window the side
+// windows' dark glass. Each face keeps its own shading. One copy, cached.
+const craneCopy = new WeakMap();
+export function fqKitGeometry(name, kind, g) {
+  if (!FQB || name !== 'cargoCrane' || kind !== 'metal') return g;
+  if (craneCopy.has(g)) return craneCopy.get(g);
+  const c = g.index ? g.toNonIndexed() : g.clone(), P = c.attributes.position, C = c.attributes.color;
+  const slab = (i) => P.getX(i) > -1.76 && P.getX(i) < -1.49 && P.getY(i) > 1.59 && P.getY(i) < 3.01 && Math.abs(P.getZ(i)) < 0.71;
+  const door = (i) => Math.abs(P.getZ(i) - 0.86) < 0.005 && Math.abs(P.getX(i)) < 0.41 && P.getY(i) > 1.49 && P.getY(i) < 3.01;
+  const pane = (i) => Math.abs(P.getX(i) - 0.91) < 0.005 && Math.abs(P.getZ(i)) < 0.51 && P.getY(i) > 2.39 && P.getY(i) < 3.11;
+  const black = (i) => C.getX(i) < 0.05 && Math.abs(C.getX(i) - C.getZ(i)) < 0.02;   // (their own greys; not the cab's teal wall behind them)
+  for (let t = 0; t < P.count; t += 3) {
+    const v = [t, t + 1, t + 2]; if (!v.every(black)) continue;
+    const f = C.getX(t) / 0.034;   // (the face's own shade: the slab's outer face 1)
+    if (v.every(slab)) for (const i of v) C.setXYZ(i, 0.051 * f, 0.174 * f, 0.2 * f);
+    else if (v.every(door)) for (const i of v) C.setXYZ(i, 0.03, 0.1, 0.118);
+    else if (v.every(pane)) for (const i of v) C.setXYZ(i, 0.019, 0.054, 0.061);   // (its front window: the side windows' dark glass)
+  }
+  C.needsUpdate = true; craneCopy.set(g, c);
+  return c;
+}

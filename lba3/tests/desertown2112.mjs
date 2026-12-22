@@ -117,6 +117,10 @@ async function session(q) {
     out.boats = { desert: craft(D.ferry?.group), citadel: craft(G.world?.ferry?.group) };
     // 4 the crane's quay
     out.crates = [[-71.57, -75.56], [-68.22, -76.99], [-69.79, -78.73]].map(([x, z]) => TT.cols(x, z, 0.9));
+    // the crane's cab as drawn (its kit geometry through the placement's copy): near-black faces over 0.1 m², 0.2 m or more across (DESERTPLAY: a flat black block)
+    { const KIT = (await import('./src/game/desert1812plan.js')).DESERT1812K_KIT, g = QM.fqKitGeometry('cargoCrane', 'metal', KIT.geometry('cargoCrane', 'metal')), P = g.attributes.position, C = g.attributes.color, I = g.index, V = THREE.Vector3;
+      let n = 0; const m = I ? I.count : P.count; for (let t = 0; t < m; t += 3) { const id = [0, 1, 2].map((k) => (I ? I.getX(t + k) : t + k)); if (!id.every((i) => C.getX(i) < 0.05 && Math.abs(C.getX(i) - C.getZ(i)) < 0.02)) continue; const [a, b, c] = id.map((i) => new V().fromBufferAttribute(P, i)); const ar = b.clone().sub(a).cross(c.clone().sub(a)).length() / 2, edge = Math.max(a.distanceTo(b), b.distanceTo(c), c.distanceTo(a)); if (ar > 0.1 && 2 * ar / edge > 0.2) n++; }   // (not the jib's cable: a long thin face)
+      out.craneBlack = n; }
     return out;
   });
   return { browser, page, ev, r };
@@ -140,6 +144,7 @@ check('1 the arm\'s face over the berth: the ground 0.15 m out from it under the
 const rises = r.stair.tops.map((t, i, A) => (i ? +(A[i - 1] - t).toFixed(3) : null)).slice(1);
 check('3 the plaza\'s stair: ten treads from 2.3 down to 0.5, even 0.2 m rises, none under the bank', r.stair.tops.length === 10 && Math.abs(r.stair.tops[0] - 2.3) < 0.01 && Math.abs(r.stair.tops[9] - 0.5) < 0.01 && rises.every((d) => Math.abs(d - 0.2) < 0.01) && r.stair.buried < 0.01, { ...r.stair, rises });
 check('3 by the keys up the stair from the plaza onto the quay (2.3)', r.up.r === 'arrived' && Math.abs(r.uat.y - 2.3) < 0.1, { up: r.up });
+check('4 the crane\'s cab: no near-black face over 0.1 m² but the jib\'s cable (its counterweight and door in the cab\'s teal, its front window dark glass); ?ferryquay2112=old: the kit\'s black ones', r.craneBlack === 0 && old.craneBlack > 0, { now: r.craneBlack, old: old.craneBlack });
 check('4 the crane\'s quay: one crate\'s collider on each of the three spots, no cube through it', r.crates.every((c) => c.length === 1 && Math.abs(c[0].hw - 0.83) < 0.01), r.crates);
 
 check('5 ?ferryquay2112=old: no quay ring, the ground\'s bank under the brink as before (the boat where it was)', old.quay.parts.length === 0 && old.quay.n === 0 && Math.abs(old.boat.z + 61.2) < 0.01, { quay: old.quay, boat: old.boat });

@@ -85,6 +85,13 @@ study only, not committed):
     moved (the same 1188 rays before and after). harbourflat2012 skips the ground under the ring's floors as it
     skips the ground under the arm (`underRingAt`): rim-east and rim-south lie wholly under it. Play camera, before over after:
     `captures/desertown-2112/play-ringfloor-stack.jpg`.
+  - The crane's cab had a flat black block. It was not a missing texture, a back face or a shadow box: it is the
+    kit's counterweight, a 0.25 m slab on the cab's back wall (1.4 × 1.4 m), painted 0.01 to 0.03 in its vertex
+    colours, so in sun or shade it showed no edge. The cab's door (0.8 × 1.5 m) and front window were the same black. Fix
+    (`fqKitGeometry`, on the crane's copy only): the counterweight in the cab's teal, a shade darker, the door
+    darker still, the front window the side windows' dark glass; each face keeps its own shading. The jib keeps its counterweight; the crane's shape and colliders
+    are unchanged. Before over after, from a fixed camera at play height (7.5 m) north-east of the cab:
+    `captures/desertown-2112/play-crane-stack.jpg`.
 
 ## 3 The odd steps (ODDSTEPS-2112)
 
