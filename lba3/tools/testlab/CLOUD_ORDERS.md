@@ -3633,3 +3633,12 @@ The cloud has its own word from the owner: only MOSQIN stops. MOSQIN is paused W
 |---|---|
 | 410 | ISLESTOPS (the coordinator, merged) |
 | 411 | DESERTTESTS |
+
+## DESERTPLAY done (22.12, night)
+
+- **DESERTPLAY-2112** (`local/desertplay-2112` at cd7e07c4a, row 409) is noted, for the same merge as DESERTOWN/DESERTLEFT/DESERTWALK. A trial merge of all the desert branches plus the cloud's on the tip has only registry conflicts (kept both) and one in `island.js` (FERRYTICKET's old-ferry livery, dropped: the owner chose ferry2112).
+- Your sightings went to their lanes:
+  - the dig boulder by the warm crack → SPELLS;
+  - the breakwater-bend flagstones and the Kesh-arch paving → FINISH;
+  - the deckhand → FERRYTICKET (the owner decides how he looks).
+- **Rows taken in the cloud:** 407 DIGGATE, 410 ISLESTOPS, 412 BARWALK (Otringal's bar door was blocked by the annex built on the ground; it is now a raised walk as in the original). Next free: **413**.
