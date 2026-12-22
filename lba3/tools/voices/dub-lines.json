@@ -6045,6 +6045,11 @@
    "keys": "^jb_side$",
    "file": "src/game/text",
    "why": "the journal's Side tasks heading: interface text"
+  },
+  {
+   "keys": "^ft_note_(fare|have)$",
+   "file": "src/game/story/ferryticket.js",
+   "why": "FERRYTICKET-2112: a ferry menu row's note (3 kashes, your ticket): interface text"
   }
  ],
  "shared": [

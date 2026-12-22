@@ -5,15 +5,21 @@
 //   2  chapter 5 (the Project took the ferry): no ferry moored, the stop answers E with its chained gate
 //      (FERRYCLOSED-2012, tr_ferry_closed_desert); ?ferryclosed=old: silent, as before
 //   3  chapter 13 (base-13-desert): the ferry back at the quay, the menu offers its places, the round trip again
+// FERRYTICKET-2112 (the owner, 21.12: "buy a real ticket with money, then go to the boat, as in the second game"): the
+// stop's E reads its board; a crossing is a ticket handed to Marlo at the gangway — bought from Ines at Citadel's
+// harbour office, from Marlo himself on the far side —. FERRYTICKET=old runs this file against ?ferryticket=old (the
+// stop's menu, as before).
 // SERVE=1 answers this checkout. Automated runtime only.
 import fs from 'node:fs';
 import { launch, open, menu, done, checker } from './lib/boot.mjs';
 import { LANDING } from '../src/game/desert1812/harbour.js';
 const { check } = checker({ info: 'always' });
+const OLD = process.env.FERRYTICKET === 'old', Q = OLD ? '&ferryticket=old' : '';
 let { browser, page } = await launch();
 const ev = (f, a) => page.evaluate(f, a);
 const save = (name) => JSON.parse(fs.readFileSync(new URL('./fixtures/campaign/' + name, import.meta.url), 'utf8')).origins.flatMap((o) => o.localStorage).find((kv) => kv.name === 'lba3_save_v1').value;
-const fromSave = async (name, q = '') => {
+const fromSave = async (name, q0 = '') => {
+  const q = Q + q0;
   await open(page, '?nocine' + q); await ev((v) => localStorage.setItem('lba3_save_v1', v), save(name)); await open(page, '?nocine' + q); await menu(page, 'continue');
   await ev(() => { P.settle(); game.regions?.ensure?.('desert', 'test');
     const G = game, said = []; const say0 = G.say.bind(G); G.say = (n, l, ...a) => { said.push([].concat(l).join(' ')); return say0(n, l, ...a); };
@@ -34,13 +40,43 @@ const fromSave = async (name, q = '') => {
       pick: (label) => { const items = [...document.querySelectorAll('#shop .item')].map((b) => b.querySelector('span')?.textContent || b.textContent); const i = items.findIndex((t) => t === label); if (i < 0) return false; P.menuPick(i); P.settle(30); for (let k = 0; k < 40 && G.state === 'dialog'; k++) { P.tap('KeyE', 0.12); G.step(0.2); } P.settle(10); return true; },
       near: (id) => { const p = G.travel.points[id], L = p.landing || p, h = G.hero.pos; return +Math.min(Math.hypot(h.x - p.x, h.z - p.z), Math.hypot(h.x - L.x, h.z - L.z)).toFixed(2); },
       ferryShown: () => !!D().ferry?.group?.visible,
+      // FERRYTICKET-2112: a crossing by ticket, by the keys. E on the board; Ines at Citadel's office (her counter's menu);
+      // Marlo at the gangway (his menu on the far side; he takes a ticket held). Returns where he ends up.
+      board: () => { TT.said.length = 0; P.tap('KeyE', 0.1); const menu = G.state === 'shop'; P.settle(5); return { menu, said: [...TT.said] }; },
+      items: () => [...document.querySelectorAll('#shop .item')].map((b) => b.querySelector('span')?.textContent || b.textContent),
+      talk: (id) => { TT.said.length = 0; if (id === 'ines' && !P.npc('ines')?.present) P.enter('ticket'); const r = P.talk(id); return { r: r.r, state: G.state, items: TT.items(), said: [...TT.said] }; },
+      sail: (stopId, label) => { const p = G.travel.points[stopId], log = [];
+        const office = p.region === 'citadel' && G.story.fticket.officeOpen?.();
+        if (office) { const t = TT.talk('ines'); log.push(['ines', t.r, t.items]); if (!TT.pick(label)) { TT.leave(); return { log, r: 'ines: no ' + label }; } }
+        const t = TT.talk('ft_hand'); log.push(['ft_hand', t.r, t.items, t.said]);
+        if (t.state === 'shop') { if (!TT.pick(label)) { TT.leave(); return { log, r: 'hand: no ' + label }; } }
+        for (let k = 0; k < 80 && (G.trans || G.state !== 'play'); k++) { if (G.state === 'dialog') P.tap('KeyE', 0.12); else G.step(0.2); }
+        P.settle(10); return { log, r: 'ok', at: TT.here() }; },
       atLanding: () => { const h = G.hero.pos; return G.room === D() ? +Math.hypot(h.x - o().x - LANDING_X, h.z - o().z - LANDING_Z).toFixed(2) : null; },
     }; });
   await ev(({ x, z }) => { window.LANDING_X = x; window.LANDING_Z = z; }, LANDING);
 };
 
 // every place the desert's stop offers: sailed there, and back by that place's own stop
-const roundTrips = async (tag) => {
+const roundTrips = OLD ? null : async (tag) => {
+  await ev(() => { game.hero.coins = 60; });
+  const at = await ev(() => TT.toStop('desert_ferry'));
+  const b = await ev(() => TT.board());
+  check(`${tag} walked up to the desert's ferry stop, E reads its board (no menu): tickets from the deckhand`, at.kind === 'ftBoard' && !b.menu && b.said.some((l) => /FERRY ·.*deckhand/.test(l)), { at, b });
+  const items = await ev(() => { const t = TT.talk('ft_hand'); const it = TT.items(); TT.leave(); return { t, it }; });
+  check(`${tag} Marlo at the gangway sells a crossing: his menu offers at least one place, three kashes`, items.t.state === 'shop' && items.it.length > 0, items);
+  for (const label of items.it) {
+    const c0 = await ev(() => game.hero.coins);
+    const out = await ev((label) => { TT.toStop('desert_ferry'); return TT.sail('desert_ferry', label); }, label);
+    const there = await ev(() => { const G = game, region = G.room ? G.room.id : 'citadel', pts = Object.values(G.travel.points).filter((p) => p.region === region && p.mode === 'ferry');
+      const best = pts.map((p) => ({ id: p.id, d: TT.near(p.id) })).sort((a, b) => a.d - b.d)[0]; return { region, best, state: G.state, coins: G.hero.coins }; });
+    check(`${tag} the ferry to "${label}" (three kashes to Marlo): he lands there in play, by its ferry stop`, out.r === 'ok' && there.state === 'play' && there.region !== 'desert' && there.best && there.best.d < 12 && c0 - there.coins === 3, { out, there, c0 });
+    if (!there.best) continue;
+    const back = await ev((id) => { TT.toStop(id); const b = TT.board(); const lab = Object.values(game.travel.points).find((q) => q.id === 'desert_ferry'); const s = TT.sail(id, window.__t(lab.name)); return { b, s, d: TT.atLanding(), shown: TT.ferryShown(), coins: game.hero.coins, inv: game.flags.ft_desert || 0 }; }, there.best.id);
+    check(`${tag} and from "${label}" a ticket back (board read, ticket bought, handed over): on the desert's quay at the landing, the ferry moored`, back.s.r === 'ok' && !back.b.menu && back.s.at.room === 'desert' && back.s.at.state === 'play' && back.d != null && back.d < 3 && back.shown && !back.inv, back);
+  }
+};
+const roundTripsOld = async (tag) => {
   const at = await ev(() => TT.toStop('desert_ferry'));
   const items = at.kind === 'isleShuttle' ? await ev(() => { const it = TT.menu(); TT.leave(); return it; }) : [];
   check(`${tag} walked up to the desert's ferry stop, E opens the ferry's menu with at least one place`, at.kind === 'isleShuttle' && items.length > 0, { at, items });
@@ -62,7 +98,7 @@ await fromSave('base-07-dig.save.json');
 await ev(async () => { window.__t = (await import('/src/game/i18n.js')).t; });
 let r = await ev(() => ({ ch: game.flags.chapterKey, shown: TT.ferryShown() }));
 check('1 chapter 4: the ferry moored at the desert\'s quay and shown', r.shown, r);
-await roundTrips('1 chapter 4:');
+await (roundTrips || roundTripsOld)('1 chapter 4:');
 
 // ---------------------------------------------------------------- 2 chapter 5: the stop says why
 const ch5 = async (q) => { await fromSave('base-07-dig.save.json', q); return ev(() => { const G = game, f = G.flags;
@@ -81,7 +117,7 @@ await fromSave('base-13-desert.save.json');
 await ev(async () => { window.__t = (await import('/src/game/i18n.js')).t; });
 r = await ev(() => ({ ch: game.flags.chapterKey, shown: TT.ferryShown() }));
 check('3 chapter 13: the ferry moored at the desert\'s quay and shown', r.shown, r);
-await roundTrips('3 chapter 13:');
+await (roundTrips || roundTripsOld)('3 chapter 13:');
 
 await browser.close();
 done();

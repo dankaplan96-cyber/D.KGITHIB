@@ -148,7 +148,7 @@ let r = await S.ev(async ([G0]) => { const o = {}, G = game, f = G.travel.points
   o.bw = TT.walk([[-87.0, -10.5], [-88.0, -15.4], [-100, -16.6], [-111, -17.8], [-116.0, -19.6], [-118.3, -22.5]]); o.bat = TT.here(); o.bclear = TT.clear();
   return o; }, [FERRY_D5.board]);
 check('3 the ferry\'s stop and its board where they were', Math.hypot(r.stop.x - FERRY_D5.x, r.stop.z - FERRY_D5.z) < 0.1 && r.board, { stop: r.stop, board: r.board });
-check('3 by the keys from Kesh\'s fountain to the plaza, up the north quay\'s ramp, along the quay to the stop, on the quay\'s top: the ferry\'s menu offered', r.town.r === 'arrived' && r.quay.r === 'arrived' && r.walk.r === 'arrived' && Math.abs(r.qat.y - 2.3) < 0.15 && r.sclear < 0.03 && r.it?.kind === 'isleShuttle' && r.it?.id === 'desert_ferry', r);
+check('3 by the keys from Kesh\'s fountain to the plaza, up the north quay\'s ramp, along the quay to the stop, on the quay\'s top: the ferry\'s menu offered', r.town.r === 'arrived' && r.quay.r === 'arrived' && r.walk.r === 'arrived' && Math.abs(r.qat.y - 2.3) < 0.15 && r.sclear < 0.03 && (r.it?.kind === 'isleShuttle' || r.it?.kind === 'ftBoard') && r.it?.id === 'desert_ferry', r);   // (FERRYTICKET-2112: the stop's E reads its board)
 check('2 by the keys from the beach up the breakwater\'s root and along its crest to the corner, on its top', r.bw.r === 'arrived' && Math.abs(r.bat.y - 2.64) < 0.1 && r.bclear < 0.03, { walk: r.bw, at: r.bat });
 await S.browser.close();
 

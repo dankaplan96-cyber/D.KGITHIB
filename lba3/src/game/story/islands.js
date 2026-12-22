@@ -28,6 +28,7 @@ import { alongPoint } from './edgereach.js';
 // (FERRYCLOSED-2012, the owner 20.12: the ferry stop must never be a dead prop. In chapter 5 the Project has taken the
 //  desert's ferry (no route): the stop reads its chained gate instead of offering nothing. ?ferryclosed=old: silent)
 const FERRYCLOSED = typeof location === 'undefined' || !/[?&]ferryclosed=old\b/.test(location.search);
+import { FERRYTICKET } from '../ferrytext.js';   // (FERRYTICKET-2112: a ferry stop's E reads its board; the ticket and the gangway are story/ferryticket.js. ?ferryticket=old: the menu)
 
 // each terminal: its handle, the travel point outside, its gate's exit, its clerk, what the clerk says while grounded,
 // its board's text
@@ -95,7 +96,9 @@ export class IslandShuttle {
     const region = g.room ? (g.room.outdoor ? g.room.id : null) : 'citadel'; if (!region) return;
     for (const p of Object.values(T.points)) {
       if (p.region !== region) continue;
-      if (destinations(g, p).length) consider(dist(p.x, p.z), p.r, { kind: 'isleShuttle', point: p, label: LABEL[p.mode] });
+      const open = destinations(g, p).length;
+      if (open && FERRYTICKET && p.mode === 'ferry') continue;   // (FERRYTICKET-2112: its board and Marlo, story/ferryticket.js)
+      if (open) consider(dist(p.x, p.z), p.r, { kind: 'isleShuttle', point: p, label: LABEL[p.mode] });
       else if (FERRYCLOSED && p.id === 'desert_ferry' && (g.flags.c5_ferryTaken || g.flags.chapterKey === 'steam')) consider(dist(p.x, p.z), p.r, { kind: 'ferryClosed', label: 'p_read' });
       else if (p.id === 'citadel_port') consider(dist(p.x, p.z), p.r, { kind: 'portGrounded', label: 'p_shuttle' });
     }

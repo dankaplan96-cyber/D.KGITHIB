@@ -318,6 +318,7 @@ const LOOKS = {
     return g;
   },
   ticket: () => paper('ticket', 0.36, 0.2, 0.02, '#f2e8cc'),
+  fticket: () => paper('fticket', 0.36, 0.2, 0.02, '#f4eed8'),   // (FERRYTICKET-2112: the harbour ferry's ticket)
   // (TEMPLE-163 phase 2: the souvenir kiosk's wind-up tour cart: a red tin tub, a brass rail round its front, four
   //  wheels, the key in its side)
   t163toy: () => {
@@ -485,7 +486,7 @@ if (INVLOOK) Object.assign(LOOKS, {
   },
   t6_medal: () => { const g = LOOKS.medallion(); g.traverse((o) => { if (o.isMesh && o.geometry.type === 'CylinderGeometry') o.material = M('#3ac8b8', { metalness: 0.5, roughness: 0.3 }); }); return g; },   // (its line: "the turquoise medallion")
 });
-const TILT = { lance: 1.0, pocketset: -0.2, fork: 0.5, line: 0.7, heatflask: 0.3, coldflask: 0.3, ticket: -0.2, sword: 0.9, shovel: 0.8, pulse: 0.7, blowgun: 1.0, blowtron: 1.0, laser: 1.2, darts: 0.6, permit: -0.25, pipemap: -0.25, leaflet: -0.2, plan: -0.25, key: 0.5, pliers: 0.4 };
+const TILT = { fticket: -0.2, lance: 1.0, pocketset: -0.2, fork: 0.5, line: 0.7, heatflask: 0.3, coldflask: 0.3, ticket: -0.2, sword: 0.9, shovel: 0.8, pulse: 0.7, blowgun: 1.0, blowtron: 1.0, laser: 1.2, darts: 0.6, permit: -0.25, pipemap: -0.25, leaflet: -0.2, plan: -0.25, key: 0.5, pliers: 0.4 };
 // an item's look: its own when it has one, otherwise its painted icon's (inventory.js icon kinds)
 const BY_ID = { pstrip: 'strip', tstrip: 'strip', lidkey: 'key', okey: 'key', valvekey: 'key', stamp: 'permit', evacplan: 'plan', plans: 'plan', petition: 'permit', notebook: 'leaflet',
   kashes: 'coin', clovers: 'clover', crystals: 'crystal', kscreen: 'cloth', relay: 'cog', survey: 'pipemap', pcell: 'crystal', darts10: 'darts', t163ticket: 'ticket' };   // (darts10: the gadget shop's ten darts; without it the cog, a tester 5.12)

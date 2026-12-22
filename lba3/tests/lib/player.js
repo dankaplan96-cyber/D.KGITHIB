@@ -863,5 +863,48 @@
   };
   // a menu (shop, Hesk's flights): click its item as a player does
   P.menuPick = (i) => { const el = document.querySelector(`#shop .item[data-i="${i}"]`); if (!el) return { r: 'no item ' + i, state: G.state }; el.click(); G.step(0.2); P.settle(); return { r: 'picked', state: G.state }; };
+  // FERRYTICKET-2112: a harbour crossing as a player buys it (the stop's E only reads its board): at Citadel with the
+  // office open, Ines's counter sells the ticket (her menu: the place) and Marlo at the gangway takes it; on the far
+  // side (and with the office shut) Marlo sells the crossing himself. He must be in the stop's region. to: a travel
+  // point's id. settle false: returns once the crossing has begun (the film or the fade running), for the caller to
+  // play or skip. Returns { r: 'boarded' | why not, items: the places the seller's menu offered, via }
+  P.ferryTicket = (from, to, { settle = true } = {}) => {
+    const FT = G.story?.fticket, p = G.travel?.points?.[from], q = G.travel?.points?.[to];
+    if (!FT || !p || !q) return { r: 'no ticket flow' };
+    const label = FT.label({ point: q }), items = () => [...document.querySelectorAll('#shop .item')].map((b) => b.querySelector('span')?.textContent || b.textContent);
+    const click = (want) => { const it = items(), i = it.findIndex((x) => x === want); if (i < 0) return false; document.querySelector(`#shop .item[data-i="${i}"]`).click(); G.step(0.2); return true; };
+    const read = () => { for (let k = 0; k < 60 && G.state === 'dialog'; k++) { P.fits(); P.tap('KeyE', 0.12); } };
+    const out = { via: [], items: null };
+    const key = { desert_ferry: 'ft_desert', p68_pier: 'ft_p68' }[to];
+    if (from === 'citadel_ferry' && FT.officeOpen() && !(G.flags[key] > 0)) {
+      // (Ines is placed when her office is built: walked into, by its door, as a player goes in to buy)
+      if (!P.npc('ines')?.present) P.enter('ticket');
+      const r = P.talk('ines'); out.via.push('ines');
+      if (G.state !== 'shop') return { ...out, r: 'ines: no menu (' + r.r + ', ' + G.state + ')' };
+      out.items = items();
+      if (!click(label)) { document.querySelector('#shop .leave')?.click(); P.settle(); return { ...out, r: 'ines: no ' + label }; }
+      P.settle();
+    }
+    const n = P.npc('ft_hand');
+    if (!n?.present) return { ...out, r: 'no deckhand' };
+    // (from Ines's counter: out of the office first, as P.talk goes where someone is)
+    const where = P.sceneOf(n.pos.x, n.pos.z);
+    if (where !== P.here()) { const e = P.enter(where); if (P.here() !== where) return { ...out, r: 'cannot reach ' + where + ': ' + e.r }; }
+    const forHim = () => { const tg = P.target(); return tg?.kind === 'npc' && tg.id === 'ft_hand'; };
+    P.go(n.pos.x, n.pos.z, { tol: 1.6, stopWhen: () => forHim() && Math.hypot(hero().pos.x - n.pos.x, hero().pos.z - n.pos.z) < 2.2 });
+    P.face(n.pos.x, n.pos.z);
+    for (let k = 0; k < 3 && !forHim(); k++) { P.go(n.pos.x, n.pos.z, { tol: Math.max(1.0 - k * 0.2, hero().radius + 0.5), maxT: 20 }); P.face(n.pos.x, n.pos.z); }
+    if (!forHim()) return { ...out, r: 'deckhand: no prompt (' + (P.target()?.kind ?? null) + ')' };
+    P.tap('KeyE', 0.1); out.via.push('ft_hand'); read();
+    if (G.state === 'shop') {
+      out.items = out.items || items();
+      if (!click(label)) { document.querySelector('#shop .leave')?.click(); P.settle(); return { ...out, r: 'deckhand: no ' + label }; }
+      read();
+    }
+    const going = G.state === 'cinematic' || !!G.trans || !!G.cine || (G.room?.id ?? 'citadel') === q.region;
+    if (!going) return { ...out, r: 'not boarded (' + G.state + ')' };
+    if (settle) P.settle();
+    return { ...out, r: 'boarded' };
+  };
   P.state = () => ({ state: G.state, room: G.room?.id ?? 'citadel', pos: [hero().pos.x, hero().pos.y, hero().pos.z].map((v) => +v.toFixed(2)), hp: hero().hp, chapter: G.flags.chapterKey, obj: document.querySelector('#pause-objective')?.textContent || '' });
 })();

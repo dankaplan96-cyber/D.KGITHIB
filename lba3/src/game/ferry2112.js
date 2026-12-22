@@ -21,6 +21,7 @@
 import * as THREE from 'three';
 import { cached, VC, emblemMaterial, bbox } from './kit.js';
 import { smoothstep, lerp } from '../engine/math.js';
+import { FERRYTICKET, lineEmblemMat } from './ferrylivery.js';   // (FERRYTICKET-2112: the harbour line's own mark on her bow, not the Project's: she is not Vesk's; ?ferryticket=old)
 
 export const FERRY2112 = { L: 12.5, B: 4.4, H0: 1.95, deckY: 1.73 };
 const { L, B: BM, H0, deckY } = FERRY2112;
@@ -221,7 +222,7 @@ function buildEmblems() {
 export function ferry2112(parent) {
   const body = new THREE.Mesh(cached('ferry2112-body', buildBody), VC());
   body.name = 'ferry2112'; body.castShadow = true; body.receiveShadow = true; body.userData.keep = true; parent.add(body);   // (keep: not folded into an island's merge, so every berth draws the one geometry)
-  const emblem = new THREE.Mesh(cached('ferry2112-emblem', buildEmblems), emblemMaterial());
+  const emblem = new THREE.Mesh(cached('ferry2112-emblem', buildEmblems), FERRYTICKET ? lineEmblemMat() : emblemMaterial());
   emblem.name = 'ferry2112-emblem'; emblem.castShadow = false; emblem.userData.keep = true; parent.add(emblem);
   return { body, emblem };
 }
