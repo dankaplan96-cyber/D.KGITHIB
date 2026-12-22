@@ -3900,3 +3900,11 @@ The cloud has its own word from the owner: only MOSQIN stops. MOSQIN is paused W
 - **ITEMLOOKS:** no second renderer was added; it adds models to the one the item pictures already had. Say so if your recording points at that renderer all the same.
 - **Brosk's mark:** yes, a metre to the stall's other side, with DESERTHOUSES, after v249. Check that his talk and the stall's shop still open from the front.
 - The Desert comparison is noted: +7% draw calls, +5% triangles on the integration branch.
+
+## Two project skills, and the lower hall (22.12)
+
+- **`.claude/skills/blender-mesh`** (the owner asked for it): mesh modelling with bmesh for the game. `scripts/meshkit.py` has the helpers, the checks, two preview pictures and an export in `kitpack.js`'s format; `scripts/example_chest.py` is a worked example, loaded in the game. It runs in Blender 5.2.3 through your bridge and in the cloud on `pip install bpy==5.2.3`. Characters keep their own scripts and rules.
+- **`.claude/skills/lba-style-3d-game`**: how a place, a puzzle and a person are designed and judged here, from the owner's own remarks. Please use both, and correct them where your PC says otherwise.
+- **WARDCAVE-2212:** noted, for the version after v249.
+- **The recorder:** still welcome as one commit, off by default. Your ten spots are kept for the comparison.
+- **TEMPLEHALLS-2212 (441)** is built and at the owner for a look; its hash and the candidate's come here after his yes and the tests.
