@@ -38,10 +38,12 @@ export const FQ_LINES = {
   zO: -69.3, xO: -47.7, zSO: -47.6, xW: -82.4,          // (the ring's outer edges; the head's west end, the arm's west face)
   xT: -64.5, zE: -17.5,                                 // (the channel's east quay: to the town's west edge (Kesh's paving), south to the beach)
   armEnd: ARM.z0, xYard: -67.6,                         // (the arm's north end; the yard's east edge: the north wall from here east)
-  ramp: { x0: -73.0, z0: -71.3, z1: -69.3, lo: 1.3, hi: TOP },   // (the yard's rise, one straight ramp up to the ring, east of the
-                                                        //  white blocks (desertold.js, bodies 46); west of it the ring's wall)
+  ramp: { x0: -73.22, z0: -71.3, z1: -69.3, lo: 1.3, hi: TOP },   // (the yard's rise, one straight ramp up to the ring, from the
+                                                        //  white blocks' east face (desertold.js, bodies 46; 0.2 m short of it until 2112i))
   top: TOP, cop: COP, foot: FOOT,
 };
+// the ring's floor behind the white blocks (desertold.js, bodies 46), up to their backs (z0 just inside them)
+export const FQ_BACK = [{ x0: -79.65, x1: -76.45, z0: -70.8 }, { x0: -76.45, x1: FQ_LINES.ramp.x0, z0: -70.5 }];
 const L = FQ_LINES, AF = armFace(L.zN);
 export const FQ_UNDER = TOP - 0.3;   // (the ground's highest under the ring's floors)
 export const FQ2112 = FQB ? [
@@ -115,8 +117,8 @@ export function ferryQuay2112({ B, col, solids, stone, coping }) {
   const { zN, xE, zS, xC, zO, xO, zSO, xW, armEnd, xYard, ramp, xT, zE } = L;
   const floor = [], cop = [], wall = [];
   // the copings (0.62 m, 1 cm over the floor; each corner in one of them): along the water, and over the north wall
-  cop.push(top(AF, xE, zN - CW, zN, COP), top(xE, xE + CW, zN - CW, zS + CW, COP), top(xC + CW, xE, zS, zS + CW, COP), top(xC, xC + CW, zS, zSO, COP), top(xYard, xO, zO, zO + CW, COP), top(xW, ramp.x0, zO, zO + CW, COP));
-  wall.push(faceZ(zN - CW, AF, xE, TOP, COP, -1), faceZ(zO + CW, xYard, xO, TOP, COP, 1), faceX(xE + CW, zN - CW, zS + CW, TOP, COP, 1), faceX(xC + CW, zS + CW, zSO, TOP, COP, 1), faceZ(zS + CW, xC + CW, xE, TOP, COP, 1), faceZ(zO + CW, xW, ramp.x0, TOP, COP, 1), faceX(ramp.x0, zO, zO + CW, TOP, COP, 1));   // (their 1 cm inner lips)
+  cop.push(top(AF, xE, zN - CW, zN, COP), top(xE, xE + CW, zN - CW, zS + CW, COP), top(xC + CW, xE, zS, zS + CW, COP), top(xC, xC + CW, zS, zSO, COP), top(xYard, xO, zO, zO + CW, COP), top(xW, FQ_BACK[0].x0, zO, zO + CW, COP));
+  wall.push(faceZ(zN - CW, AF, xE, TOP, COP, -1), faceZ(zO + CW, xYard, xO, TOP, COP, 1), faceX(xE + CW, zN - CW, zS + CW, TOP, COP, 1), faceX(xC + CW, zS + CW, zSO, TOP, COP, 1), faceZ(zS + CW, xC + CW, xE, TOP, COP, 1), faceZ(zO + CW, xW, FQ_BACK[0].x0, TOP, COP, 1), faceX(FQ_BACK[0].x0, zO, zO + CW, TOP, COP, 1));   // (their 1 cm inner lips)
   // the arm's end (FERRYQUAY-2112g, DESERTPLAY): its two copings and its paving, laid along its 3.7° turn, met the ring's
   //  square-laid floor in bands out of line. The ring's floor runs on over the arm's end to the water's coping line
   //  (zN), and that coping runs on across the arm to its west face: one laid quay; the arm's own top starts under
@@ -133,8 +135,15 @@ export function ferryQuay2112({ B, col, solids, stone, coping }) {
     wall.push({ n: [0, 0, -1], tile: TILE.stone, v: [[E.x1, 0, E.z0], [E.x0, 0, E.z0], [E.x0, E.hi, E.z0], [E.x1, E.lo, E.z0]] }); }
   // the faces: into the water (under the sea as the arm's), the north wall down to the plaza, the outer sides, the ramp's
   wall.push(faceZ(zN, AF, xE, FOOT, COP, 1), faceX(xE, zN, zS, FOOT, COP, -1), faceZ(zS, xC, xE, FOOT, COP, -1), faceX(xC, zS, zSO, FOOT, COP, -1));
-  wall.push(faceZ(zO, xYard, xO, 0.0, COP, -1), faceX(xO, zO, zSO, 0.0, TOP, 1), faceZ(zSO, xT, xO, FOOT, TOP, 1), faceX(xW, zO, armEnd, 1.0, TOP, -1), faceZ(zO, xW, ramp.x0, 1.0, COP, -1));
+  wall.push(faceZ(zO, xYard, xO, 0.0, COP, -1), faceX(xO, zO, zSO, 0.0, TOP, 1), faceZ(zSO, xT, xO, FOOT, TOP, 1), faceX(xW, zO, armEnd, 1.0, TOP, -1), faceZ(zO, xW, FQ_BACK[0].x0, 1.0, COP, -1));
   wall.push(faceX(ramp.x0, ramp.z0, ramp.z1, 1.0, ramp.lo, -1, ramp.hi), faceX(xYard, ramp.z0, ramp.z1, 0.0, ramp.lo, 1, ramp.hi));
+  // behind the white blocks (FERRYQUAY-2112i): a slot 1.1 to 1.4 m wide was left between their backs and the ring's wall,
+  //  1 m deep, blind at the ramp: a dark pit by the ramp. The ring's floor runs on to the blocks' backs over it
+  { const [W, E] = FQ_BACK, zr = rampY(E.z0);
+    for (const q of FQ_BACK) floor.push(top(q.x0, q.x1, q.z0, zO + CW, TOP));
+    wall.push(faceX(W.x0, W.z0, zO, 1.0, TOP, -1), faceZ(W.z0, W.x0, W.x1, 1.0, TOP, -1), faceX(W.x1, W.z0, E.z0, 1.0, TOP, 1), faceZ(E.z0, E.x0, E.x1, 1.0, TOP, -1));
+    wall.push({ n: [1, 0, 0], tile: TILE.stone, v: [[E.x1, TOP, zO], [E.x1, zr, E.z0], [E.x1, TOP, E.z0], [E.x1, TOP, zO]] });   // (over the ramp's side)
+    for (const q of FQ_BACK) { const c = { type: 'box', x: (q.x0 + q.x1) / 2, z: (q.z0 + zO) / 2, hw: (q.x1 - q.x0) / 2, hd: (zO - q.z0) / 2, rot: 0, top: TOP, seeThrough: true }; col(c); solids.push({ ...c, piece: 'ferryquay', tread: true }); } }
   // the channel's east quay, on from the ring's south side to the beach: its coping along the water, its face into it,
   //  its side down to the town's paving (0.45 m, a step), its end down to the beach
   cop.push(top(xC, xC + CW, zSO, zE, COP)); floor.push(top(xC + CW, xT, zSO, zE, TOP));

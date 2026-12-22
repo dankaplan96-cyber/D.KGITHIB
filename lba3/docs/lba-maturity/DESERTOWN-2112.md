@@ -118,6 +118,10 @@ study only, not committed):
     stone. The slabs are level on both sides of it. Both ramps have thin treads to walk on. They also mend a fault
     of 2112d: near the ramp's top his feet had sunk up to 0.27 m into it.
     Before over after: `captures/desertown-2112/play-yardmound-stack.jpg`.
+  - West of the ramp (FERRYQUAY-2112i) a slot 1.1 to 1.4 m wide and 1 m deep was left between the white blocks'
+    backs and the ring's wall, blind at the ramp. Fix: the ring's floor runs on to the blocks' backs (x −79.65 to
+    the ramp), with a stone face at its west end; the ramp now reaches the block's side (0.2 m wider).
+    Before over after: `captures/desertown-2112/play-yardpit-stack.jpg`.
   - The channel quay's south end (z −17.5), where it meets the rock slope, was inspected from two play-height views
     (Automated runtime). The end face runs down below the slope, and no gap or overhang was found, so it is
     unchanged.
