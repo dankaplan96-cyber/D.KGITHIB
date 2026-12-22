@@ -207,7 +207,7 @@ const CHAR_SPECS = {
   pablo:{cat:true, fur:0x5a5a52, hair:0x5a5a52, skin:0x555, accent:PAL.gold, shirt:0x4a4a52},
   latifa:{cat:true, fur:0x1a1a22, hair:0x14141a, accent:PAL.purple, shirt:0x28242e},
   nora:{skin:0xe0b088, shirt:0x2a6a62, pants:0x1f4a44, hair:0x6a4a2a, accent:PAL.cyan},
-  miko:{skin:0xf0d0b0, shirt:0x3a6a2a, pants:0x2a4a1a, hair:0x2a2a3a, accent:PAL.lime, small:true},
+  miko:{skin:0xf0d0b0, shirt:0x8fd15a, pants:0x5a4a86, hair:0x2f2648, accent:PAL.lime, small:true},
   yechiel:{robot:true, shirt:0x9a7f4e, pants:0x7a5a2a, accent:PAL.brass, tall:true},
   dan:{skin:0xd9a978, shirt:0x8a3a3a, pants:0x2a2a30, hair:0x2a1a12, accent:0xff6b6b, beard:true},
   andy:{skin:0xe0b890, shirt:0x3a5a6a, pants:0x2a3a44, hair:0x3a3a3a, accent:0x7fb3d5, glasses:true},

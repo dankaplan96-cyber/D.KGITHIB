@@ -443,7 +443,7 @@ function syncCombat3D(){
     m.position.y=m.userData.groundY;
     if(G.settings.reduceMotion)m.rotation.z=0;
   } });
-  CB.allies.forEach((a,i)=>{ const m=CB3.allyMeshes[a.id]; if(m){ m.visible=a.alive;
+  CB.allies.forEach((a,i)=>{ const m=CB3.allyMeshes[a.id]; if(m){ m.visible=true; // 0.50: a fallen friend kneels on the stage instead of vanishing
     // נשימה עדינה
     const still=typeof LivingFX!=='undefined'?LivingFX.reduced():G.settings.reduceMotion;
     const br=still?1:1+Math.sin(W3.t2*2+i)*.012;
@@ -519,13 +519,16 @@ var LivingFX={items:[],
   }
  }
 };
-function burst3D(x,y,z,color,n){
+let burstDot=null;
+function burst3D(x,y,z,color,n){ // 0.50: round drops of paint thrown every which way, instead of a tidy grid of squares
  if(!W3.scene||LivingFX.reduced())return;
- n=Math.min(24,Math.max(4,n||14));const geo=new THREE.BufferGeometry(),arr=new Float32Array(n*3),vel=[];
- for(let i=0;i<n;i++){arr[i*3]=x;arr[i*3+1]=y;arr[i*3+2]=z;const a=i*2.39996;vel.push([Math.cos(a)*(1+i%3*.5),1.6+(i%4)*.35,Math.sin(a)*(1+i%3*.5)]);}
+ if(!burstDot){const c=document.createElement('canvas');c.width=c.height=32;const g=c.getContext('2d');g.fillStyle='#fff';g.beginPath();g.arc(16,16,14,0,7);g.fill();burstDot=new THREE.CanvasTexture(c);}
+ n=Math.min(30,Math.max(4,n||14));const geo=new THREE.BufferGeometry(),arr=new Float32Array(n*3),vel=[];
+ for(let i=0;i<n;i++){arr[i*3]=x;arr[i*3+1]=y;arr[i*3+2]=z;const a=Math.random()*6.283,s=.8+Math.random()*2.6;vel.push([Math.cos(a)*s,1.2+Math.random()*3,Math.sin(a)*s]);}
  geo.setAttribute('position',new THREE.BufferAttribute(arr,3));
- const pts=new THREE.Points(geo,new THREE.PointsMaterial({color:color||PAL.pink,size:.14,transparent:true,opacity:.9,depthWrite:false}));
- LivingFX.add(pts,.65,(f,t)=>{const p=geo.attributes.position,age=f.time;for(let i=0;i<n;i++){p.setXYZ(i,x+vel[i][0]*age,y+vel[i][1]*age-3*age*age,z+vel[i][2]*age);}p.needsUpdate=true;pts.material.opacity=.9*(1-t);});
+ const pts=new THREE.Points(geo,new THREE.PointsMaterial({color:color||PAL.pink,map:burstDot,alphaTest:.3,size:.17,transparent:true,opacity:1,depthWrite:false}));
+ pts.frustumCulled=false;
+ LivingFX.add(pts,.75,(f,t)=>{const p=geo.attributes.position,age=f.time;for(let i=0;i<n;i++){p.setXYZ(i,x+vel[i][0]*age,Math.max(.08,y+vel[i][1]*age-6.5*age*age),z+vel[i][2]*age);}p.needsUpdate=true;pts.material.opacity=1-t*t*t;pts.material.size=.17*(1-t*.5);});
 }
 
 // קריאה חיצונית מהקרב לאפקט סמל

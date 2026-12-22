@@ -1541,7 +1541,7 @@ function foeTurn(f){
   if(plan&&plan.idle){ LM50B.idle(f,plan); return battleLater(()=>nextTurn(), Math.round(1250*battlePace())); }
   if(typeof W3!=='undefined'&&W3.mode==='combat'&&f._mesh){
     const target=targets.find(t=>t&&t.alive),mesh=target&&CB3.allyMeshes[target.id];
-    if(mesh)queueCombatMotion23(f._mesh,'attack',mesh,{duration:2.35,enemy:true});
+    if(mesh)queueCombatMotion23(f._mesh,'attack',mesh,{enemy:true,contact:Math.max(.6,940*Math.max(.75,battlePace())/1000),style:plan&&(plan.k==='sweep'||plan.k==='fear')?plan.k:act&&act.all?'sweep':act&&act.anx&&!(act.pow>.8)?'fear':'',wide:!!(act&&act.all)});
   }
   const strike=()=>{
     const guard=window.LM50B?LM50B.guardResult(f,targets):'';

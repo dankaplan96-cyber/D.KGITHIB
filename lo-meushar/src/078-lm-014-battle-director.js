@@ -109,15 +109,17 @@ function resizeBattleViewport(){
      const a=name==='execAbility'?args[0]:{name:label,desc:'',icon:''};
      showActionBanner(CHARS[id].name,a);
       const epoch=CB.epoch;
-      if(name==='doBasicAtk'&&typeof W3!=='undefined'&&W3.mode==='combat'){
-        const actor=CB3.allyMeshes[id],target=args[0]?._mesh;
-        if(actor&&target)queueCombatMotion23(actor,'attack',target,{duration:1.75});
+      const wait=window.LM50B?LM50B.strike(name,id,args,Math.round((G.settings.reduceMotion?180:460)*battlePace())):Math.round(460*battlePace());
+      if(name!=='doDefend'&&typeof W3!=='undefined'&&W3.mode==='combat'){
+        const actor=CB3.allyMeshes[id],ab=name==='execAbility'?args[0]:null,foe=(name==='doBasicAtk'?args[0]:args[1]&&args[1].hpNow!=null?args[1]:null)?._mesh||CB3.foeMeshes.find(m=>m&&m.visible);
+        const hostile=!ab||ab.kind==='atk',ally=ab&&args[1]&&args[1].id&&CB3.allyMeshes[args[1].id];
+        if(actor)queueCombatMotion23(actor,hostile?'attack':'cast',hostile?foe:null,{contact:wait/1000,targets:hostile?[]:ab.target==='aa'?Object.values(CB3.allyMeshes):ally?[ally]:/e/.test(ab.target||'')&&ab.target!=='self'?[foe]:[]});
       }
       battleLater(()=>{
        if(epoch!==CB.epoch)return;CB._actionPending=false;
        raw.call(this,id,...args);
        if(CB.activeAlly===id&&!CB.ended){CB.phase='choice';lockInput(false);directorRender();}
-     },window.LM50B?LM50B.strike(name,id,args,Math.round((G.settings.reduceMotion?180:460)*battlePace())):Math.round(460*battlePace()));
+     },wait);
    };
  }
  staged('doBasicAtk','התקפה');staged('execAbility','יצירה');staged('doDefend','הגנה');

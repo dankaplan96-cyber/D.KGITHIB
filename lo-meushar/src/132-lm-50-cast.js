@@ -97,7 +97,7 @@
     const me=new THREE.SkinnedMesh(geo,MATS); me.name='body'; me.castShadow=true; me.receiveShadow=true; me.frustumCulled=true; me.raycast=()=>{}; g.add(me); g.updateMatrixWorld(true); me.bind(new THREE.Skeleton(bones)); p.torsoMesh=me; p.head.scale.setScalar(cat?1.04:1.13);
     if(!s.noHead){ const hd=cat?'cat_head':'head'+f, py=p.head.position.y, o=cat?{eye:acc,fur}:{eye:L.eye||0x5a4030,brow:mix(hair,0x2a1a14,.35).getHex(),skin,lash:!!L.lash,age:L.hair==='bald'||s.id==='piris'}, mk=m=>cat?catFace(o,m):humanFace(o,m);
       const face=new THREE.Mesh(faceGeo(cat?'c':'h',hd,py),new THREE.MeshStandardMaterial({map:mk('open'),transparent:true,roughness:.6,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2})); face.renderOrder=2; face.raycast=()=>{}; p.head.add(face); F.face=face; F.faceOpen=mk('open'); F.faceShut=mk('shut'); F.mood=(m,ms)=>{ F.faceOpen=mk(m||'open'); face.material.map=F.faceOpen; clearTimeout(F._mt); if(ms) F._mt=setTimeout(()=>{ F.faceOpen=mk('open'); face.material.map=F.faceOpen; },ms); }; }
-    g.userData.cast50=true; return g; }
+    if(s.small&&!cat) g.userData.battleHeight=2.05; g.userData.cast50=true; return g; }
 
   function install(){
     if(window.__LM50C__) return; if(!(window.LM40&&window.LM46&&window.__LM46__&&window.LM50CAST)){ setTimeout(install,40); return; } window.__LM50C__=true; raw40=window.LM40.build;

@@ -104,7 +104,7 @@
     dan:{hair:'short',top:'flannel',eye:0x6a4426,feet:'boot',tee:0xe8e2d6},
     andy:{hair:'side',top:'cardigan',eye:0x4a5a7a,feet:'shoe'},
     nora:{hair:'pony',top:'vest',eye:0x4f8f7f,feet:'boot',lash:true,gloves:0x5a4030},
-    miko:{hair:'spiky',top:'tee',eye:0x5a6a3a,feet:'sneaker'},
+    miko:{hair:'bob',top:'tee',eye:0x4a8a5a,feet:'sneaker',lash:true},
     adi:{hair:'long',top:'jacket',eye:0x6a4426,feet:'boot',lash:true},
     ariela:{hair:'long',top:'jacket',eye:0x4a3a2a,feet:'shoe',lash:true},
     chen:{hair:'bob',top:'tee',eye:0x3a2a1a,feet:'sneaker',lash:true},
@@ -315,6 +315,7 @@
       // weapon only in battle
       if(F.weapon) F.weapon.visible=combat;
     });
+    if(window.LM50M) LM50M.pose(RIGS);
   }
   function install(){
     if(window.__LM40__||typeof window.buildChar!=='function') return; window.__LM40__=true;

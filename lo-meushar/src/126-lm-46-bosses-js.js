@@ -221,9 +221,9 @@
 
   /* ---------- Zamir-7: a brass poet robot on the party rig ---------- */
   function robot(spec){
-    const g=window.LM40.build(Object.assign({},spec,{robot:false,noHead:true,look:{hair:'bald',top:'uniform',feet:'boot',eye:0x4a4a4a}}));
+    const g=window.LM40.build(Object.assign({},spec,{robot:false,noHead:true,skin:0xc99a4b,shirt:0x2c5a63,pants:0x3b2d27,accent:0xffd166,look:{hair:'bald',top:'vest',feet:'boot',eye:0x4a4a4a,tee:0xc99a4b}}));
     const p=g.userData.parts||{}; const brass=new THREE.Color(0xc99a4b), bronze=new THREE.Color(0x8a6a3a); const inTorso=new Set(); if(p.torso) p.torso.traverse(o=>inTorso.add(o));
-    g.traverse(o=>{ if(!o.isMesh||!o.geometry||!o.geometry.attributes.color) return; if(p.head&&p.head.getObjectById(o.id)) return; const a=o.geometry.attributes.color, base=inTorso.has(o)?brass:bronze, c=new THREE.Color();
+    g.traverse(o=>{ if(!o.isMesh||o.isSkinnedMesh||!o.geometry||!o.geometry.attributes.color) return; if(p.head&&p.head.getObjectById(o.id)) return; const a=o.geometry.attributes.color, base=inTorso.has(o)?brass:bronze, c=new THREE.Color();
       for(let i=0;i<a.count;i++){ const l=a.getX(i)*.3+a.getY(i)*.59+a.getZ(i)*.11; c.copy(o.isSkinnedMesh&&Math.abs(o.geometry.attributes.position.getX(i))>.17?bronze:base).multiplyScalar(.55+Math.min(1,l*1.4)*.6); a.setXYZ(i,c.r,c.g,c.b); } a.needsUpdate=true; if(o.isSkinnedMesh){ o.material=SH.clone(); o.material.skinning=true; } else o.material=SH; });
     if(p.head){ while(p.head.children.length) p.head.remove(p.head.children[0]);
       const hk=new K().add(G.box,0xc99a4b,V(0,.02,0),null,V(.3,.27,.27)).add(G.sph,0xc99a4b,V(0,.14,0),null,V(.15,.06,.135)).add(G.box,0x1a1622,V(0,.04,.135),null,V(.25,.09,.02))

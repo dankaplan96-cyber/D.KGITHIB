@@ -153,7 +153,7 @@
     sub.classList.remove('on');
     clearInterval(OP.typer);
     setTimeout(()=>{ if(!OP) return; sub.querySelector('.who').textContent=b.who; const t=sub.querySelector('.txt'); t.textContent=''; sub.classList.add('on');
-      let n=0; const s=b.text; OP.typer=setInterval(()=>{ n+=2; t.textContent=s.slice(0,n); if(n>=s.length) clearInterval(OP.typer); },28); },OP.shot===0&&OP.t<.1?600:200);
+      let n=0; const s=b.text; if(!OP||!t.isConnected) return; OP.typer=setInterval(()=>{ if(!OP) return; n+=2; t.textContent=s.slice(0,n); if(n>=s.length) clearInterval(OP.typer); },28); },OP.shot===0&&OP.t<.1?600:200);
   }
 
   function partsEmit(P,at,n){

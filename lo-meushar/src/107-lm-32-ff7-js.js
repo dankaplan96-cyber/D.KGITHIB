@@ -68,18 +68,20 @@
     const foes=(CB3.foeMeshes||[]).filter(m=>m&&m.visible), allies=Object.values(CB3.allyMeshes||{}).filter(m=>m&&m.visible);
     const actors=foes.concat(allies); if(!actors.length) return none;
     const pc=new THREE.Vector3(); allies.forEach(m=>pc.add(m.getWorldPosition(v))); if(allies.length) pc.multiplyScalar(1/allies.length);
-    let best=none, bestScore=1;
-    for(const a of [.5,-.5,.32,-.32,0]){
+    let best=none, bestScore=9;
+    for(const a of [.95,-.95,.78,-.78,.62,-.62,.48,-.48,.32,-.32,0]){
       const e0=fit.eye.clone(); if(a) rotateAroundY(e0,fit.target,a);
       if(a&&allies.length){ // only angles that put the camera behind the party
         const fc=new THREE.Vector3(); foes.forEach(m=>fc.add(m.getWorldPosition(v))); if(foes.length) fc.multiplyScalar(1/foes.length);
         if(e0.distanceTo(pc)>=e0.distanceTo(fc)) continue;
       }
-      for(const k of [.6,.68,.76,.84,.92,1]){
-        const eye=e0.clone().sub(fit.target).multiplyScalar(k).add(fit.target); eye.y-=(1-k)*1.6;
+      for(const k of [.46,.52,.58,.64,.7,.76,.84,.92,1]){
+        const eye=e0.clone().sub(fit.target).multiplyScalar(k).add(fit.target); eye.y-=(1-k)*2.3;
         const tg=fit.target.clone(); tg.y+=.6*(1-k)/.4; cam.position.copy(eye); cam.lookAt(tg); cam.updateMatrixWorld(true);
         const ok=actors.every(m=>{ m.getWorldPosition(v); if(m.userData.battleHeight>3){ for(const dx of [-1.25,1.25]){ const w=v.clone(); w.x+=dx; w.y+=1.4; w.project(cam); if(Math.abs(w.x)>1) return false; } } for(const h of [.1,1.9]){ const w=v.clone(); w.y+=h; w.project(cam); if(Math.abs(w.x)>.78||w.y<-.42||w.y>.8||w.z>1) return false; } return true; });
-        if(ok){ const score=k-Math.abs(a)*.08; if(score<bestScore){ bestScore=score; best={k,ang:a}; } break; }
+        if(ok){ // 0.50: nobody hides behind anybody else
+          const pts=actors.map(m=>{ m.getWorldPosition(v); const w=v.clone(); w.y+=1; w.project(cam); return w; }); let hide=0; for(let i=0;i<pts.length;i++) for(let j=i+1;j<pts.length;j++){ const dx=Math.abs(pts[i].x-pts[j].x), dy=Math.abs(pts[i].y-pts[j].y); hide+=Math.max(0,.4-dx)*Math.max(0,1-dy/.6); }
+          const score=k+Math.abs(a)*.03+hide*.9; if(score<bestScore){ bestScore=score; best={k,ang:a}; } break; }
       }
     }
     cam.position.copy(P); cam.quaternion.copy(Q); cam.updateMatrixWorld(true);
@@ -94,7 +96,7 @@
     // measured once the actors have taken their places, then eased in (never a cut)
     if(DIR.tightFor!==fit||(!DIR.focus&&(t<DIR.tightT||t-DIR.tightT>2))){ DIR.tightFor=fit; DIR.tightT=t; DIR.tight=battleTightness(fit); if(!DIR.cur||t<.05) DIR.cur={k:1,ang:0}; }
     { const e=1-Math.exp(-3*(dt||.016)); DIR.cur.k+=(DIR.tight.k-DIR.cur.k)*e; DIR.cur.ang+=(DIR.tight.ang-DIR.cur.ang)*e; }
-    { const c=DIR.cur; if(c.k<.999||Math.abs(c.ang)>.001){ rotateAroundY(eye,target,c.ang); eye.sub(target).multiplyScalar(c.k).add(target); eye.y-=(1-c.k)*1.6; target.y+=.6*(1-c.k)/.4; changed=true; } }
+    { const c=DIR.cur; if(c.k<.999||Math.abs(c.ang)>.001){ rotateAroundY(eye,target,c.ang); eye.sub(target).multiplyScalar(c.k).add(target); eye.y-=(1-c.k)*2.3; target.y+=.6*(1-c.k)/.4; changed=true; } }
     // the battle camera never sits perfectly still
     if(t>2.2&&!DIR.focus&&DIR.mode!=='victory'){ rotateAroundY(eye,target,Math.sin((t-2.2)*.28)*.07); eye.y+=Math.sin((t-2.2)*.41)*.08; changed=true; }
     // opening sweep: the camera swings in from the side and settles on the fitted framing
@@ -107,7 +109,7 @@
     if(DIR.focus){
       const ft=(now()-DIR.focus.t0)/DIR.focus.dur;
       if(ft>=1) DIR.focus=null;
-      else { const k=Math.sin(Math.PI*ft)*DIR.focus.amt; target.lerp(DIR.focus.point,k*.7); eye.lerp(DIR.focus.point,k*.32*(DIR.cur?DIR.cur.k:1)); changed=true; }
+      else { const k=Math.sin(Math.PI*ft)*DIR.focus.amt; target.lerp(DIR.focus.point,k*.7); eye.lerp(DIR.focus.point,k*(DIR.focus.eye||.32)*(DIR.cur?DIR.cur.k:1)); changed=true; }
     }
     if(DIR.shake>0){
       const s=DIR.shake*.35; eye.x+=(Math.random()-.5)*s; eye.y+=(Math.random()-.5)*s; target.x+=(Math.random()-.5)*s*.5;
@@ -135,6 +137,7 @@
     return n?v.multiplyScalar(1/n):null;
   }
   function queueMotion(mesh,kind,target,opts){
+    if(window.LM50M) return window.LM50M.queue(mesh,kind,target,opts); // 0.50: the motion module owns battle movement
     if(!mesh||!inCombat()||reduced()||typeof CombatMotion23==='undefined') return;
     const old=CombatMotion23.get(mesh);
     if(old){
@@ -215,8 +218,8 @@
     if(!inCombat()||reduced()||typeof CB3==='undefined') return;
     const t=now(), moving=m=>CombatMotion23&&CombatMotion23.has(m);
     // a foe that has just been defeated plays its exit instead of vanishing
-    (CB.foes||[]).forEach(f=>{ const m=f._mesh; if(m&&!f.alive&&!m.userData.ff7Gone&&!m.userData.ff7Dying){ m.userData.ff7Dying=true; m.visible=true; const old=CombatMotion23.get(m); if(old){ restoreMesh(m,old); CombatMotion23.delete(m); } queueMotion(m,'death'); } });
-    (CB3.foeMeshes||[]).forEach((m,i)=>{ if(!m||!m.visible||moving(m)) return;
+    (CB.foes||[]).forEach(f=>{ const m=f._mesh; if(m&&!f.alive&&!m.userData.ff7Gone&&!m.userData.ff7Dying){ m.userData.ff7Dying=true; m.visible=true; const old=CombatMotion23.get(m); if(old){ if(!window.LM50M) restoreMesh(m,old); else { m.position.x=old.x; m.position.z=old.z; m.scale.set(old.sx,old.sy,old.sz); m.rotation.set(0,old.ry,0); } CombatMotion23.delete(m); } queueMotion(m,'death'); } });
+    (CB3.foeMeshes||[]).forEach((m,i)=>{ if(!m||!m.visible||moving(m)||(window.LM50M&&LM50M.rigOf(m))) return;
       m.position.y+=Math.sin(t*2.1+i*1.3)*.07; m.rotation.z=Math.sin(t*1.3+i)*.035; });
     const pc=(CB3.foeMeshes||[]).find(m=>m&&m.visible);
     Object.keys(CB3.allyMeshes||{}).forEach(id=>{
@@ -512,7 +515,7 @@
           if(f&&f.alive&&!(f.stunned>0)&&!(f.sleep>0)&&f._mesh&&!CB.ended){
             const target=CB.allies.filter(a=>a.alive).map(a=>CB3.allyMeshes[a.id]).find(Boolean);
             const strikeAt=(G.settings.reduceMotion?300:700*(typeof battlePace==='function'?battlePace():1))/1000;
-            if(target) queueMotion(f._mesh,'foeAttack',target,{lead:Math.max(0,strikeAt-.36)});
+            if(target&&!window.LM50M) queueMotion(f._mesh,'foeAttack',target,{lead:Math.max(0,strikeAt-.36)});
           }
         }catch(e){}
         return rawFoe.apply(this,arguments);
