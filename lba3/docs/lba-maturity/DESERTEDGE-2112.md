@@ -39,6 +39,10 @@ Everywhere else on the climb the rope is still only drawn. Walking straight out 
 
 He lost no health in any of these falls. The same collider would close the rest.
 
+One more open edge, reported by the cloud's probe and not measured here: Up held 5 s from the hangar's ladder takes him up
+the X lid's ramp and over the top's edge, from 10.5 m down to (−10.33, 2.74, −68.78). The same with the old switches.
+Nothing built there.
+
 ## 2. Temple Park, (48.73, −71.06): left
 
 It is a drawn balustrade post, the end of the fence west of the well. Its collider is the post's own size (0.8 × 0.8 m), so
@@ -52,6 +56,23 @@ collider 5 cm over its kerb. The way north is between the bed and the east fence
 Logged on the walk down the climb: he passes through the door's zone, goes into `esmerbase` (one restart) and comes out
 again (one restart). No fix.
 
+## 4. The bunkhouse's way out (`ih_s28`): no change made
+
+The report: a player who comes out and turns back can walk into the post cabin beside it. That is real. The landing is
+(84.3, −13.9), and the game then walks him about a metre on, west, toward the cabin's porch post. Four landings were tried,
+36 times each: out, Up held on for 0 to 1 s, turned round to within 20° either way, Up held 3 s.
+
+| Landing | Back in the bunkhouse | Into the cabin | Neither |
+|---|---|---|---|
+| (84.3, −13.9), today's | 17 | 7 | 12 |
+| (84.76, −13.9), the door's stand | 14 | 3 | 19 |
+| (84.3, −14.9), 1 m south | 4 | 0 | 32 |
+| (84.3, −14.4), half a metre south | 7 | 2 | 27 |
+
+The door's stand is inside the bunkhouse's own door ring (0.55 m from its middle, the ring 0.85 m) and the gain is within
+the trials' noise. A metre south never leads into the cabin, but straight back from there is the wall, not the door. The
+turns are simulated keys, clumsier than a player who looks where he goes.
+
 ## Tests
 
 From `lba3/`: `SERVE=1 node --import file:///C:/Users/danka/dev/setup/pw-hook/register.mjs tests/desertedge2112.mjs`
@@ -59,8 +80,8 @@ From `lba3/`: `SERVE=1 node --import file:///C:/Users/danka/dev/setup/pw-hook/re
 `desertedge2112` 8/8 (with `=old` the fall is back), `desertwalk2112` 9/9, `desertcam2112` 7/7, `chapter4` 61/61,
 `module-parse` PASS.
 
-`desertrooms2112`: **not a clean run on this branch.** Its door tour ran, then it stopped at Tarra's house without a
-verdict: the test's walker sets off from Bald Mountain's top and sticks on the X lid's ramp at (−13.4, −76.0). The same
-walk sticks with `?desertedge2112=old`, so the rope is not the cause.
+`desertrooms2112` stops for the known planner reason: 32 checks pass (the whole door tour), then the test's walker cuts the
+corner of the X lid's ramp over DESERTWALK's west cheek and sticks, and the test ends without a verdict. The same with
+`?desertedge2112=old`. The cloud found the cause and changes the test on its merge candidate; not changed here.
 
 Picture, before over after, the play camera after 3 s of Up out of the door: `captures/desertedge-2112/esmer-door-up3s.jpg`.
