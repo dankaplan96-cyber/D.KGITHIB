@@ -88,6 +88,7 @@ import { TownReact613 } from './game/townreact613.js';   // (MAGIC-1: the town a
 import { buildCityDressing } from './game/citydress.js';
 import { buildCitadelPolish1 } from './game/citadelpolish1.js';   // (CITADEL-POLISH-1: the door plates; ?citadelpolish1=old)
 import { buildCitadelContainers, buildRegionContainers, ContainerCues } from './game/containers.js';
+import { GOALGLOW, GoalGlow } from './game/goalglow2212.js';
 import { buildRegionDress139 } from './game/dress139world.js';
 import { buildRegionNature142 } from './game/nature142world.js';
 import { Toys613 } from './game/toys613.js';   // (MAGIC-2: the hubs' toys for the magic ball; ?magic613b=old: none)
@@ -873,6 +874,7 @@ class Game {
     this.evenPace.onChange = () => { this.renderer.budgetMs = this.paceBudget(); this.autoQ?.onPace?.(); if (this.screen === 'settings') this.syncSettingsUI?.(); };
     this.behMenu = new BehaviourMenu(this, HERO_LOOK);
     this.bubble = this.makeBubble();
+    if (GOALGLOW) this.goalGlow = new GoalGlow(this);   // (GOALGLOW-2212: the goal's own thing glints softly)
     this.remarks = new Remarks(this);   // (P116: a minor resident's one short line over its head: walkers.js Remarks)
     this.townReact = new TownReact613(this);   // (MAGIC-1: a ball, a strike or a creep close by: a flinch and a remark; townreact613.js)
     this.applySettings();
@@ -3280,6 +3282,7 @@ class Game {
   }
   updateObjective() { this.hud.objective(this.story.objective()); }
 
+  notGoalKind(k) { return NOT_GOAL.has(k); }
   mapMarkers() {
     const m = [];
     m.push({ x: POI.village.x, z: POI.village.z, color: '#fff', r: 3, label: t('sign_village').split('·')[0].trim() });
@@ -4521,7 +4524,7 @@ class Game {
     this.particles.update(dt);
     if (this.state !== 'title') this.pickups.update(this.state === 'play' ? dt : 0, this.state === 'dialog' ? dt : 0);
     gemsTick(this, dt);   // (GEMS-1812: the crystals' clock, a pickup's moment, the glints; ?gems1812=old: nothing)
-    this.cues.update(dt, this, this.state === 'play' && !this.trans);
+    this.cues.update(dt, this, this.state === 'play' && !this.trans); if (this.goalGlow) this.goalGlow.update(dt);
     if (this.state !== 'play') this.behMenu.show(false);
     this.hud.updateFloats(dt, this.camera);
     tickMarks(dt);   // (BEHAVIOUR-MODES: the enemies' "?" / "!" not drawn this frame go: noticemark.js)

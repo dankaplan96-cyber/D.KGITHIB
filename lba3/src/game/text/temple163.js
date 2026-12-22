@@ -77,4 +77,6 @@ Object.assign(STR.en, {
   t163_tw_box_b: 'The lever goes in here. It\'s still lying on the rails, by the station\'s wooden deck.',
   t163_sub_brake2: 'Let the brake off the cart at the station ({k})', t163_sub_lever2: 'Pick up the red lever on the rails, by the wooden deck',
   t163_sub_box2: 'Fit it in the box with the yellow arrow, at the split',
+  t163_sub_court: 'Go up to the snakes\' court, by the old room\'s stair', t163_sub_chime: 'Throw the ball at the tour bell ({ball}) and step aside: it charges at noise',
+  t163_sub_latch: 'Throw the ball at the glowing latch on the pipe ({ball})',
 });

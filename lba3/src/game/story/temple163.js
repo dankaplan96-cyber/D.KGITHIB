@@ -857,6 +857,11 @@ export class Temple163 extends ChapterBase {
     const s = this.step(), f = this.f;
     // (TEMPLELEVER-2212: one step at a time, each with its place)
     if (TLEVER && s === 'fit') return this.goal('t163_obj_fit') + this.sub(!!f.t163_brake, 't163_sub_brake2', { k: this.key('interact') }) + (f.t163_brake ? this.sub(!!f.t163_lever, 't163_sub_lever2') : '') + (f.t163_lever ? this.sub(false, 't163_sub_box2') : '');
+    // (the owner in the snakes' court, 22.12: "what is he supposed to do?": the way there, then the bell, then the latch)
+    if (TLEVER && s === 'guard') {
+      const ball = this.key('ball'), in1 = this.here('butemple') && this.zone() === 'court';
+      return this.goal('t163_obj_guard') + (!in1 && !f.t163_guardB ? this.sub(false, 't163_sub_court') : this.sub(!!f.t163_guardB, 't163_sub_chime', { ball })) + (f.t163_guardB ? this.sub(false, 't163_sub_latch', { ball }) : '');
+    }
     const b = CLEAR4B ? this.objective4b(s) : null; if (b) return b;
     const sub = s === 'fit' ? this.sub(!!f.t163_brake, 't163_sub_brake') + this.sub(!!f.t163_lever, 't163_sub_lever')
       : s === 'ride' ? this.sub(!!f.t163_plate, 't163_sub_plate')

@@ -1,0 +1,49 @@
+// GOALGLOW-2212 (the owner, 22.12: "make sure in the whole game that things the player needs are marked and clear, well but
+// not too much"): the goal's own thing glints softly. In the temple of chapter 4: the cart's lever and the box, the tour bell
+// and the latch in the snakes' court; off at the thing itself, in a dialogue and with the old switch; he is not moved and
+// nothing is picked by the look for it. Then every saved chapter: at each star of the goal, does anything glint, and never a
+// person. SHOTS=dir writes pictures. ?goalglow=old: none. SERVE=1. Automated runtime only (SwiftShader).
+import fs from 'node:fs';
+import { launch, open, menu, done, checker } from './lib/boot.mjs';
+const { check } = checker({ info: 'always' });
+const { browser, page } = await launch(); const ev = (f, a) => page.evaluate(f, a); const SHOTS = process.env.SHOTS;
+const shot = async (n) => { if (SHOTS) { fs.mkdirSync(SHOTS, { recursive: true }); await page.screenshot({ path: `${SHOTS}/${n}.png` }); } };
+const save = (n) => JSON.parse(fs.readFileSync('tests/fixtures/campaign/' + n, 'utf8')).origins.flatMap((o) => o.localStorage).find((kv) => kv.name === 'lba3_save_v1').value;
+const boot = async (n, q = '') => { await open(page, '?nocine' + q); await ev((v) => localStorage.setItem('lba3_save_v1', v), save(n)); await open(page, '?nocine' + q); await menu(page, 'continue'); await ev(() => P.settle()); };
+const into = (cell, flags) => ev(async ({ cell, flags }) => { const { cellWorld } = await import('/src/game/temple161plan.js'); const G = game; G.save(false); G.regions?.ensure?.('butemple', 'test');
+  const s = JSON.parse(localStorage.getItem('lba3_save_v1')), f = s.flags; f.chapterKey = 'dig'; f.chapter = G.story.chapters.findIndex((c) => c.key === 'dig'); delete f.c4_done; delete f.c4_carving; f.c4_seals3 = true; f.c4_templeSeen = true;
+  for (const k of Object.keys(f)) if (k.startsWith('t163_')) delete f[k]; Object.assign(f, flags); if (flags.lens) { s.hero.arms = { ...(s.hero.arms || {}), rlens: true }; delete f.lens; }
+  const w = cellWorld('butemple', cell[0], cell[1]); s.room = 'butemple'; s.hero.x = w.x; s.hero.z = w.z; delete s.hero.floor; delete s.hero.y; localStorage.setItem('lba3_save_v1', JSON.stringify(s)); G.startContinue();
+  for (let i = 0; i < 900 && (G.trans || G.state !== 'play'); i++) { if (G.state === 'dialog') G.input.taps.add('KeyE'); G.step(1 / 30); } P.settle(); }, { cell, flags });
+// him d m from a point (toward where he is), then t seconds: the glint's strength and place
+const near = (p, d = 4, t = 2) => ev(([p, d, t]) => { const G = game, h = G.hero; if (p) { let best = null; for (let i = 0; i < 24; i++) { const a = i / 24 * 6.283, x = p.x + Math.sin(a) * d, z = p.z + Math.cos(a) * d, y = G.physics.groundAt(x, z, h.pos.y + 1.5); if (Number.isFinite(y) && Math.abs(y - (p.y ?? h.pos.y)) < 1.2 && !G.physics.blockedAt(x, z, y, 0.4)) { best = { x, z, y }; break; } } if (best) h.pos.set(best.x, best.y, best.z); }
+  const at = [h.pos.x, h.pos.z]; for (let i = 0; i < t * 30; i++) G.step(1 / 30); const g = G.goalGlow; return { k: +(g?.k ?? 0).toFixed(2), vis: !!g?.a?.visible, at: g?.at && [g.at.x, g.at.z], what: g?.at?.what, moved: Math.hypot(h.pos.x - at[0], h.pos.z - at[1]), state: G.state, d: g?.at ? Math.hypot(h.pos.x - g.at.x, h.pos.z - g.at.z) : null }; }, [p, d, t]);
+const T = () => ev(() => { const t = game.story.t163, T = t.T, y = T.arena.y, B = T.arena.B; return { cart: { x: t.cart.wx, z: t.cart.wz }, lever: { x: T.cx + T.leverLying.position.x, z: T.cz + T.leverLying.position.z }, box: { x: T.split.box.x, z: T.split.box.z }, bell: { x: B.x, z: B.z, y }, pipe: { ...T.arena.pipe } }; });
+const on = (r, p, tol = 1.1) => r.vis && r.k > 0.8 && Math.hypot(r.at[0] - p.x, r.at[1] - p.z) < tol;
+
+if (!process.env.ONLY || process.env.ONLY === 'temple') {
+  await boot('base-07.save.json'); await into([12.0, 17.4], {}); let P0 = await T();
+  let r = await near(P0.cart); check('1 the station: the cart glints', on(r, P0.cart, 1.6), r); check('2 and he is not moved by it', r.moved < 0.05, r.moved); await shot('1-cart');
+  await into([12.0, 17.4], { t163_brake: true }); P0 = await T(); r = await near(P0.lever, 3.5); check('3 the brake off: the lever glints', on(r, P0.lever), r); await shot('2-lever');
+  r = await near(P0.lever, 1.0); check('4 at the lever itself: no glint (E\'s prompt is there)', !r.vis, r);
+  await into([12.0, 17.4], { t163_brake: true, t163_lever: true }); r = await near(P0.box, 4); check('5 the lever taken: the box', on(r, P0.box), r); await shot('3-box');
+  const BEFORE = { t163_brake: true, t163_lever: true, t163_fit: true, t163_ticket: true, t163_ride: true, t163_ladder: true, t163_cart: 'FP', t163_read: true, t163_door: true, t163_cata: true, t163_room: true, t163_rem: true, t163_demo: true, lens: true };
+  await into([35.0, 47.0], { ...BEFORE, t163_guardA: true }); P0 = await T();
+  const goal = () => ev(() => String(game.story.objective?.() || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' '));
+  r = await near(null, 0, 2.5); check('6 the snakes\' court: the tour bell glints, and the goal says to throw the ball at it', on(r, P0.bell) && /tour bell/.test(await goal()), { r, goal: await goal() }); await shot('4-bell');
+  await into([35.0, 47.0], { ...BEFORE, t163_guardA: true, t163_guardB: true }); r = await near(null, 0, 2.5); check('7 both buttresses down: the latch on the pipe, and the goal names it', on(r, P0.pipe) && /latch on the pipe/.test(await goal()), { r, goal: await goal() }); await shot('5-latch');
+  r = await ev(() => { const G = game; G.story.t163.chain([['hero', 't163_tw_lens']], () => {}); for (let i = 0; i < 45; i++) G.step(1 / 30); return { state: G.state, vis: !!G.goalGlow.a?.visible }; }); check('8 while someone speaks: no glint', r.state === 'dialog' ? !r.vis : true, r);
+  await boot('base-07.save.json', '&goalglow=old'); r = await ev(() => { for (let i = 0; i < 60; i++) game.step(1 / 30); return game.goalGlow === undefined; }); check('9 ?goalglow=old: none', r, r);
+}
+if (!process.env.ONLY || process.env.ONLY === 'chapters') {
+  const seen = []; let people = [];
+  for (const n of ['base-01', 'base-03', 'base-04', 'base-05', 'base-06', 'base-07', 'base-09', 'base-10', 'base-11', 'base-12', 'base-13', 'base-14', 'base-15']) {
+    await boot(n + '.save.json');
+    const q = await ev(() => { const G = game, g = G.goalGlow, h = G.hero, out = []; for (let i = 0; i < 30; i++) G.step(1 / 30);
+      for (const m of G.story.markers() || []) { if (m.kind !== 'star' || m.quiet) continue; const p0 = h.pos.clone(), a0 = h.angle, p = g.thing(m); const near = [...(G.npcs || G.world?.npcs || [])].filter((q) => q.present !== false && !q.away && q.pos && p && Math.hypot(q.pos.x - p.x, q.pos.z - p.z) < 0.4).length; out.push({ m: [+m.x.toFixed(1), +m.z.toFixed(1)], d: +Math.hypot(m.x - h.pos.x, m.z - h.pos.z).toFixed(1), what: p?.what || null, npc: near, still: h.pos.distanceTo(p0) === 0 && h.angle === a0 }); }
+      return { ch: G.story.cur?.key, room: G.room?.id || 'out', out }; });
+    seen.push(`${n} ${q.ch} ${q.room}: ${q.out.map((o) => `${o.what || '-'}@${o.d}`).join(' ') || 'no star'}`); people = people.concat(q.out.filter((o) => o.npc)); if (q.out.some((o) => !o.still)) people.push('moved ' + n);
+  }
+  check('10 every saved chapter: never a person, he is never moved by the look', !people.length, { people, seen });
+}
+await browser.close(); done();

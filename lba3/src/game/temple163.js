@@ -485,7 +485,9 @@ export function down163({ B, T, k, R, pieces }) {
 // buttresses' cracks light with it)
 export const GUARD_S = 1.5;
 function guardianModel(B, x, y, z, glow) {
-  const st = MAT.stone('sand', 1), dk = MAT.stone('grey', 1);   // (glow: the court's own; the story pulses it)
+  let st = MAT.stone('sand', 1), dk = MAT.stone('grey', 1);   // (glow: the court's own; the story pulses it)
+  // (TEMPLELEVER-2212: the walls' own stone, kneeling behind the pipe: the owner took it for rubble. Red stone, only his)
+  if (TLEVER) { st = st.clone(); st.color.multiply(new THREE.Color('#e08a5c')); dk = dk.clone(); dk.color.multiply(new THREE.Color('#a8503a')); }
   const root = new THREE.Group(); root.position.set(x, y, z); root.scale.setScalar(GUARD_S); B.group.add(root);
   const mesh = (geo, m, px, py, pz, parent, o = {}) => { const me = new THREE.Mesh(geo, m); me.position.set(px, py, pz); if (o.sx) me.scale.set(o.sx, o.sy ?? 1, o.sz ?? 1); me.castShadow = me.receiveShadow = true; parent.add(me); return me; };
   const hips = new THREE.Group(); hips.position.y = 1.0; root.add(hips);
