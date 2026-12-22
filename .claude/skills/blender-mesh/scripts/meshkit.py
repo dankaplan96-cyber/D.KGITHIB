@@ -6,7 +6,7 @@ As a library (a model script imports it):
     box_collider(...); spot(...); finish('chest', out='chest.json', blend='chest.blend', png='chest.png', budget=600)
 As a tool on a .blend somebody modelled by hand:
     python meshkit.py check|preview|export FILE.blend [--name chest] [--out FILE] [--budget 600]
-Runs in Blender (blender -b --factory-startup --python-exit-code 1 -P model.py -- ...) or on `pip install bpy==5.2.3`.
+Runs in Blender (blender -b --factory-startup --python-exit-code 1 -P model.py -- ...) or on `pip install bpy==5.3.1` (5.2.3 works too).
 
 Frame: Blender's own (metres, +z up, the front at -y). The game's is (x, z, -y): +y up, the front at +z.
 Kinds: wood, stone, metal, cloth, glass = the game's five shared kit materials (src/game/kitpack.js). One kind = one draw call.
