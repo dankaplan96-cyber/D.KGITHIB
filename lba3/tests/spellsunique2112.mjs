@@ -90,12 +90,15 @@ const b1 = await ev(() => { const G = game, h = G.hero, c = h.combat; c.equip('b
   P.face(m.pos.x, m.pos.z, 1.5); h.invuln = 99;   // (ISO: no bite while the ball is watched)
   // (the shell hits of all three: the throw is aimed by the game and may take the one beside it)
   const MS = G.enemies.filter((e) => /^dmite\d$/.test(e.id)), SH = () => MS.reduce((n, e) => n + (e.shellHits || 0), 0); window._SH = SH;
-  const sh0 = SH(), hps0 = MS.map((e) => e.hp); P.tap('KeyF', 0.05); let bounced = null;
-  for (let i = 0; i < 40 && SH() === sh0; i++) G.step(1 / 30);
+  const sh0 = SH(), hps0 = MS.map((e) => e.hp); let bounced = null, throws = 0;
+  for (let k = 0; k < 3 && SH() === sh0; k++) {   // (a mite on the move may be missed: thrown again, as a player would)
+    if (k) { for (let w = 0; w < 120 && G.ball.state !== 'idle'; w++) G.step(1 / 30); const d = h.distTo(m); if (d < 3 || d > 6) P.go(m.pos.x + (h.pos.x - m.pos.x) / d * 4.2, m.pos.z + (h.pos.z - m.pos.z) / d * 4.2, { tol: 0.6, maxT: 6, fight: false }); P.face(m.pos.x, m.pos.z, 1.5); }
+    P.tap('KeyF', 0.05); throws++;
+    for (let i = 0; i < 50 && SH() === sh0; i++) G.step(1 / 30); }
   const hit = MS.find((e) => (e.shellHits || 0) > 0) || m;
   G.step(1 / 30); const v = G.ball.vel, toM = { x: hit.pos.x - G.ball.pos.x, z: hit.pos.z - G.ball.pos.z };
   bounced = { state: G.ball.state, away: v.x * toM.x + v.z * toM.z < 0 };
-  window._m = m; return { hp: MS.every((e, i) => e.hp === hps0[i]), alive: MS.every((e) => e.alive), hits: SH() - sh0, bounced, d: +Math.hypot(m.pos.x - h.pos.x, m.pos.z - h.pos.z).toFixed(1) }; });
+  window._m = m; return { hp: MS.every((e, i) => e.hp === hps0[i]), alive: MS.every((e) => e.alive), hits: SH() - sh0, throws, bounced, d: +Math.hypot(m.pos.x - h.pos.x, m.pos.z - h.pos.z).toFixed(1) }; });
 await shot('ball-bounce.jpg');
 const b1b = await ev(() => { const G = game; for (let i = 0; i < 30; i++) G.step(0.05); P.settle(); return { said: _said.slice(), toast: _toasts.includes('sp_c4_toast_mites') }; });
 check('ch4: the ball (THROW, F) bounces off a shelled mite: unhurt, the ball flies back off it; the line once', b1.hp && b1.alive && b1.hits >= 1 && b1.bounced.away && b1.bounced.state !== 'idle' && b1b.said.includes('The ball just bounces off the crystal.'), { b1, b1b });

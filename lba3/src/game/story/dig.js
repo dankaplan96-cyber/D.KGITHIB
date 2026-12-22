@@ -439,7 +439,7 @@ export class Dig extends ChapterBase {
       // mustn't count a cold disc he hasn't met yet)
       // (a disc is struck on its carved face, from the floor's side, not by a ball grazing past it from behind)
       //  (SPELLS-UNIQUE-2112: its face turned toward the last ramp's foot, desert.js `face`; else toward the middle, as before)
-      if ((tg.seal != null || tg.cold != null) && this.D && (tg.face ? (p.x - tg.x) * tg.face.x + (p.z - tg.z) * tg.face.z : (p.x - tg.x) * (this.D.dig.x - tg.x) + (p.z - tg.z) * (this.D.dig.z - tg.z)) < 0) continue;
+      if ((tg.seal != null || tg.cold != null) && this.D && (tg.face ? (p.x - tg.x) * tg.face.x + (p.z - tg.z) * tg.face.z + 0.15 : (p.x - tg.x) * (this.D.dig.x - tg.x) + (p.z - tg.z) * (this.D.dig.z - tg.z)) < 0) continue;   // (on the turned face: a frame's step may land the ball a hair inside the disc)
       if (tg.seal != null && f.c4_digOpen && f.c4_bottom) { tg.done = true; this.openSeal(tg.seal); return true; }
       if (tg.cold != null && f.c4_bottom && !f.c4_seals3) { this.coldHit(tg); return true; }
     }
