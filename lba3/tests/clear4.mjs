@@ -174,7 +174,9 @@ if (c0.on && !c0.light) {
 } else check('C the lightning detour is open in this build (SPELLS-613 on, no lightning yet)', false, c0);
 
 const STEPS3 = [
-  ['the dig open: down the dig\'s ramps to the temple\'s door', { c4_digOpen: true }, /dig's ramps to the temple's door/],
+  // (SPELLS-UNIQUE-2112: the dig open, its shelled mites hold the last ramp first (story/spells613.js); then the ramps)
+  ['the dig open: the crystal mites at the last ramp (the lightning)', { c4_digOpen: true }, /Break the crystal mites at the last ramp.*the lightning/],
+  ['the mites broken: down the dig\'s ramps to the temple\'s door', { sp_c4clear: true }, /dig's ramps to the temple's door/],
   ['the bottom: the door\'s seals, its discs, the ball (0/3)', { c4_bottom: true, c4_digSeen: true, c4_crack: true }, /door's seals: strike its discs with the ball \(0\/3\)/],
   ['the seals open: enter the Temple of Bù', { c4_seal0: true, c4_seal1: true, c4_seal2: true, c4_seals3: true }, /Enter the Temple of Bù/],
 ];

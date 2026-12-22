@@ -15,6 +15,8 @@ import { createGuardianRig, createHaulerRig, createFan, createSlamMarks } from '
 import { solveHand, restoreJoints, PALM } from '../engine/handik.js';
 import { NEAR_K, suspect, calm as calmMark, seen as seenMark, draw as drawMark } from './noticemark.js';
 import { f58, LINE_K, LINE_END } from './fight58.js';
+import { SPELLSUNIQUE, miteShell, ping, shatter } from './spellsunique.js';
+import { SPELLS613 } from './spells613.js';   // (the shells need the lightning on the main path)   // (SPELLS-UNIQUE-2112: the crystal-shelled mites; ?spellsunique=old)
 // BEHAVIOUR-MODES (P125): how far the creatures that notice by range alone notice Twinsen in Normal, Athletic and
 // Aggressive (m); Discreet multiplies them by hero.sneak() (0.4 sneaking, 0.25 still), hiding blinds them as before
 const MITE_SEE = 6, SENTRY_SEE = 9, SENTRY_SURE = 6, CRAWLER_SEE = 9;
@@ -165,6 +167,26 @@ export class Mite extends Actor {
       this.streak = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2).translate(0, 0, 0.5), new THREE.MeshBasicMaterial({ color: '#cfefff', transparent: true, opacity: 0, depthWrite: false }));
       this.streak.visible = false; this.streak.renderOrder = 2; game.scene.add(this.streak);
     }
+    // SPELLS-UNIQUE-2112: a crystal-shelled mite (def.shell): the ball, blades, fists and darts glance off its shell with a
+    // ping; the lightning runs through it and kills it (weapons.js marks its hits: _bolt). def.guard {x, z, r}: it holds
+    // that ground (the dig's last ramp) and never chases further than r from it
+    if (def.shell && SPELLSUNIQUE && SPELLS613) this.armShell();
+  }
+  armShell() { if (this.shelled) return; this.shelled = true; this.shellM ??= miteShell(); if (this.shellM.parent !== this.rig.parts.body) this.rig.parts.body.add(this.shellM); this.shellM.visible = true; }
+  dropShell(fx = false) {
+    if (!this.shelled) return; this.shelled = false; if (this.shellM) this.shellM.visible = false;
+    if (fx) { const g = this.game; shatter(g.audio); g.particles.burst(this.pos.x, this.pos.y + 0.6, this.pos.z, '#e6f2ff', 22, 4.5); g.particles.burst(this.pos.x, this.pos.y + 0.5, this.pos.z, '#9a9cff', 10, 3); }
+  }
+  // something that isn't the lightning met the shell: a ping, a spark, a little push; the story says so once (spells613.js)
+  shellBlock(src, p) {
+    const g = this.game, q = p || g.hero.pos;
+    ping(g.audio); this.rig.hitFlash();
+    g.particles.burst(q.x ?? this.pos.x, (q.y ?? this.pos.y) + (p ? 0 : 0.6), q.z ?? this.pos.z, '#ffffff', 9, 4.5);
+    g.particles.burst(this.pos.x, this.pos.y + 0.62, this.pos.z, '#bfe8ff', 5, 2);
+    if (q) { const a = Math.atan2(this.pos.x - q.x, this.pos.z - q.z); this.kb.set(Math.sin(a) * 2.5, Math.cos(a) * 2.5); }
+    if (this.state === 'idle' || this.state === 'heed') this.state = 'chase';
+    this.shellHits = (this.shellHits || 0) + 1;
+    g.story?.sp613?.shellBounce?.(this, src);
   }
   get alive() { return this.state !== 'dead'; }
   setPresent(on) { this.present = on; if (!on && this.streak) this.streak.visible = false; if ((this.ko && this.state === 'dead') || this.gone) return; this.rig.root.visible = on && this.alive; this.shadow.visible = on && this.alive; }
@@ -190,8 +212,11 @@ export class Mite extends Actor {
     this.state = 'heed'; this.stateT = 0; this.heedAt = { x: p.x, z: p.z }; this.heedT = t; this.noticeT = 0;
     return true;
   }
-  melee(D) { this.damage(D.dmg, this.game.hero.pos); return 'hit'; }
-  ballHit(ball, p) { this.damage(ball.damage, p); return 'hit'; }
+  melee(D) { if (this.shelled) { this.shellBlock('melee', null); return 'blocked'; } this.damage(D.dmg, this.game.hero.pos); return 'hit'; }
+  ballHit(ball, p) {
+    if (this.shelled && !this._bolt) { if (!ball.arsenal && ball.vel) ball.bounceOff = this; this.shellBlock(ball.arsenal ? 'shot' : 'ball', p); return 'blocked'; }
+    this.damage(ball.damage, p); return 'hit';
+  }
   // Bram's pump lance (tools.js): cold water stiffens a crystal mite where it stands for a while (a bite cut short)
   freeze(t) {
     if (!this.alive) return false;
@@ -228,6 +253,8 @@ export class Mite extends Actor {
   damage(n, from) {
     if (!this.alive) return;
     const g = this.game;
+    // (SPELLS-UNIQUE-2112: through the shell only the lightning: it shatters it and the charge in the crystal kills)
+    if (this.shelled) { if (!this._bolt) { this.shellBlock('other', from); return; } this.dropShell(true); n = Math.max(n, this.hp); }
     this.hp -= n; this.rig.hitFlash(); this.hurtT = 0.35; this.recentHitT = 2.5;
     g.particles.burst(this.pos.x, this.pos.y + 0.5, this.pos.z, '#9ff4ff', 10, 4);
     if (from) { const a = Math.atan2(this.pos.x - from.x, this.pos.z - from.z); this.kb.set(Math.sin(a) * 8, Math.cos(a) * 8); }
@@ -297,6 +324,8 @@ export class Mite extends Actor {
       else { this.closing = false; side = this.circle * 1.4; sp = d < 2.0 ? -0.8 : 0; if (Math.random() < dt * 0.4) this.circle *= -1; }
       // too far from home, or he got away: go back
       if (d > 14 || Math.hypot(this.pos.x - this.home.x, this.pos.z - this.home.z) > 20) { this.state = 'idle'; g.combatDir?.done(this); }
+      // (SPELLS-UNIQUE-2112: a guard keeps to its ground: past its reach it turns back)
+      else if (this.def.guard && Math.hypot(this.pos.x - this.home.x, this.pos.z - this.home.z) > this.def.guard.r) { this.state = 'idle'; this.wanderT = 0; g.combatDir?.done(this); }
     } else if (this.state === 'windup') {
       // rear up: the cue to dodge or strike first
       this.angle = dampAngle(this.angle, this.angleTo(hero), 5, dt);
@@ -335,12 +364,21 @@ export class Mite extends Actor {
       this.rig.parts.body.rotation.y = Math.sin(this.stateT * 30) * 0.12;
       if (Math.random() < dt * 30) g.particles.burst(this.pos.x, this.pos.y + 0.1, this.pos.z, '#f4fbff', 1, 1.5);
       this.streak.material.opacity *= 0.9;
-      if (d < 1.0 && !this.bit && Math.abs(this.pos.y - hero.pos.y) < 1.2) { this.bit = true; hero.damage(1, this.pos); }
-      if (this.slideLeft <= 0 || ahead <= this.pos.y - 0.5 || moved < step * 0.3) { this.state = 'skid'; this.stateT = 0; this.bit = false; this.streak.visible = false; g.combatDir?.done(this); }
+      if (d < 1.0 && !this.bit && Math.abs(this.pos.y - hero.pos.y) < 1.2) {
+        this.bit = true;
+        // (SPELLS-UNIQUE-2112: the ward breaks the slide: the mite glances off the shell and spins there, open, and he is not
+        //  touched; without it the slide knocks him off his feet. The story says so once: spells613.js wardTurned)
+        if (SPELLSUNIQUE && g.gadgets?.warded && hero.invuln <= 0 && !hero.dead) {
+          g.gadgets.wardStruck(); const a = Math.atan2(this.pos.x - hero.pos.x, this.pos.z - hero.pos.z); this.kb.set(Math.sin(a) * 9, Math.cos(a) * 9);
+          this.state = 'skid'; this.stateT = -0.9; this.streak.visible = false; g.combatDir?.done(this); this.wardSpun = (this.wardSpun || 0) + 1;
+          g.story?.sp613?.wardTurned?.(this);
+        } else { const hp0 = hero.hp; hero.damage(1, this.pos, SPELLSUNIQUE); if (SPELLSUNIQUE && hero.hp < hp0) g.story?.sp613?.slideHit?.(this); }
+      }
+      if (this.state === 'slide' && (this.slideLeft <= 0 || ahead <= this.pos.y - 0.5 || moved < step * 0.3)) { this.state = 'skid'; this.stateT = 0; this.bit = false; this.streak.visible = false; g.combatDir?.done(this); }
     } else if (this.state === 'skid') {
       // the opening: it spins to a stop on the ice, wobbling, a moment
       this.rig.play('idle');
-      const u = Math.min(1, this.stateT / ICE_SLIDE.skid);
+      const u = Math.max(0, Math.min(1, this.stateT / ICE_SLIDE.skid));
       this.rig.parts.body.rotation.y = (1 - u) * 6 * this.stateT;
       this.rig.parts.body.rotation.z = Math.sin(this.stateT * 14) * 0.3 * (1 - u);
       if (this.stateT > ICE_SLIDE.skid) { this.endSlide(); this.state = 'chase'; this.coolT = 1.0 * D.cool; this.slideCool = ICE_SLIDE.again; }

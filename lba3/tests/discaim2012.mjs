@@ -4,7 +4,8 @@
 // fight throws get in the way). Then each throw is played by INPUT: walk to a spot on the floor, turn to the disc, tap F.
 // The spots: the floor's sides and its far side, where the old build had the ball strike a cold disc (a grid of 288
 // throws, the probe in the doc), and the three spots in front of the warm discs that tests/chapter4.mjs uses (controls).
-// Run with the switch on (the default) and off (?discaim2012=old: the fault must show there). Also checked both ways: a
+// Run with the switch on (the default) and off (?discaim2012=old: the fault must show there), on the old ring of discs
+// (?spellsunique=old); and on SPELLS-UNIQUE-2112's fan round the last ramp's foot, the switch on. Also checked both ways: a
 // throw aimed at a cold disc still thuds and shuts the open ones. ISO: a ball thrown at a mite that reaches a cold disc.
 // GAME_URL (default localhost:8123), SERVE=1 as every suite.
 import { launch, checker } from './lib/boot.mjs';
@@ -41,7 +42,7 @@ await ev(() => { const G = game; Object.assign(G.flags, { c4_started: true, c4_p
 // (relative to the dig's middle; the discs stand round it at 3.6 m: seal0 (-3.5,-0.8), cold0 (-2.4,-2.7), seal1 (-0.4,-3.6),
 //  cold1 (1.8,-3.2), seal2 (3.3,-1.5))
 const PASSBY = [[-1, -3, 0], [2, -2, 1], [1, -3, 2], [-5, 2, 2], [5, 0, 0], [-4, 4, 1], [5, 3, 1]];
-const leg = async (query) => {
+const leg = async (query, spots) => {
   await boot(query, 'continue');
   await talkAll();
   return ev((PASSBY) => {
@@ -76,7 +77,14 @@ const leg = async (query) => {
       return { at, launched, hit: evs[0] || 'none', cold: G.flags.c4_coldHits || 0 };
     };
     const want = (i) => discs.find((t) => t.seal === i);
-    const front = (t, r = 2.6) => { const dx = D.x - t.x, dz = D.z - t.z, d = Math.hypot(dx, dz); return [t.x + (dx / d) * r - D.x, t.z + (dz / d) * r - D.z]; };
+    // (in front of a disc: toward the middle on the old ring; out along its face where it has one, SPELLS-UNIQUE-2112's fan)
+    const front = (t, r = 2.6) => { const S = t.seal != null ? D.seals[t.seal] : D.cold[t.cold]; if (S?.face) return [t.x + S.face.x * r - D.x, t.z + S.face.z * r - D.z];
+      const dx = D.x - t.x, dz = D.z - t.z, d = Math.hypot(dx, dz); return [t.x + (dx / d) * r - D.x, t.z + (dz / d) * r - D.z]; };
+    // SPELLS-UNIQUE-2112's fan of pillars round the last ramp's foot (6.6 m out, 0.5 rad past the crack): its spots are
+    // round the foot, each throw across the fan at a warm disc off to the side
+    if (!PASSBY) { const fa = Math.atan2(D.crack.z - D.z, D.crack.x - D.x) + 0.5, ix = -Math.cos(fa), iz = -Math.sin(fa), lx = -Math.sin(fa), lz = Math.cos(fa), Fx = Math.cos(fa) * 6.6, Fz = Math.sin(fa) * 6.6;
+      const at = (i, l) => [+(Fx + ix * i + lx * l).toFixed(2), +(Fz + iz * i + lz * l).toFixed(2)];
+      PASSBY = [[...at(0, 2.2), 0], [...at(0, -2.2), 2], [...at(1.2, 1.5), 1], [...at(1.2, -1.5), 1], [...at(1.0, 2.6), 0], [...at(1.0, -2.6), 2], [...at(0.4, 0), 0]]; }
     const out = { passby: [], controls: [] };
     for (const [x, z, i] of PASSBY) out.passby.push({ want: 'seal' + i, ...throwFrom(x, z, want(i)) });
     for (const i of [0, 1, 2]) { const [x, z] = front(want(i)); out.controls.push({ want: 'seal' + i, ...throwFrom(x, z, want(i)) }); }
@@ -109,11 +117,13 @@ const leg = async (query) => {
     C.coldHit = ch; C.openSeal = os;
     for (const e of mites) e.present = true;
     return out;
-  }, PASSBY);
+  }, spots);
 };
 
-for (const [label, query] of [['new', ''], ['old', '&discaim2012=old']]) {
-  const R = await leg(query);
+// (SPELLS-UNIQUE-2112 moved the discs to a fan round the last ramp's foot: the two legs this test was written for run on the
+//  old ring with ?spellsunique=old; the fan is a third leg, with the switch on)
+for (const [label, query] of [['new', '&spellsunique=old'], ['old', '&discaim2012=old&spellsunique=old'], ['fan', '']]) {
+  const R = await leg(query, label === 'fan' ? null : PASSBY);
   for (const r of [...R.passby, ...R.controls]) log(label, JSON.stringify(r));
   log(label, 'cold', JSON.stringify(R.cold)); log(label, 'mite', JSON.stringify(R.mite));
   const there = [...R.passby, ...R.controls].every((r) => !/^not there/.test(r.r || ''));
@@ -121,7 +131,7 @@ for (const [label, query] of [['new', ''], ['old', '&discaim2012=old']]) {
   check(`${label}: the game aims every throw at the warm disc he faces`, [...R.passby, ...R.controls].every((r) => r.launched === r.want), [...R.passby, ...R.controls].map((r) => [r.want, r.at, r.launched]));
   check(`${label}: from in front of each warm disc it opens (controls, INPUT)`, R.controls.every((r) => r.hit === r.want), R.controls);
   const coldHits = R.passby.filter((r) => r.hit.startsWith('cold')).length, wrong = R.passby.filter((r) => r.hit !== r.want);
-  if (label === 'new') {
+  if (label !== 'old') {
     check('new: from the floor\'s sides and far side, every throw aimed at a warm disc opens that disc (INPUT)', wrong.length === 0, wrong);
     check('new: no throw aimed at a warm disc struck a cold one', coldHits === 0, R.passby);
     check('new: a ball the game aimed at a mite is not answered by a cold disc it reaches (ISO)', R.mite.aimed === 'enemy' && R.mite.launched === 'enemy' && R.mite.flying === 'fly' && R.mite.hit === 'none' && R.mite.cold === 0, R.mite);

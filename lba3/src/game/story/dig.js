@@ -41,6 +41,7 @@ import '../text/clear4.js';
 import { DISCAIM, isDigDisc } from '../discaim2012.js';   // (DISCAIM-2012: a throw at a disc is answered by that disc; ?discaim2012=old)
 import { regionOf } from '../travel.js';   // (TEMPLE-163, ?temple163=old: the temple's part of the chapter in story/temple163.js)
 import { GuardWalk, GUARDWALK } from './guardwalk1912.js';   // (GUARD-WALK-1912: the gate guard walks to the bunk cabin in a storm and back; ?guardwalk=old)
+import { SPELLSUNIQUE } from '../spellsunique.js';   // (SPELLS-UNIQUE-2112: the floor's whole width counts as the bottom, for the fan of discs)
 const T163_IN = ['butemple', 'bu_cata', 'bu_old'];
 // (DIGGATE-2112: the rim rope now closes round to the gate, desert.js; ?diggate2112=old: as before)
 const DIGGATE2112 = typeof location === 'undefined' || !/[?&]diggate2112=old\b/.test(location.search);
@@ -105,10 +106,13 @@ export class Dig extends ChapterBase {
     ];
     // crystal mites on the lower terraces
     const dg = D.dig;
-    [[10, 1.3], [10, 3.6], [6, 5.2]].forEach(([r, a], i) => out.push({ id: 'dmite' + i, kind: 'mite', x: dg.x + Math.cos(a) * r, z: dg.z + Math.sin(a) * r, when: (f) => this.isCur(f) && !!f.c4_digOpen }));
+    // (SPELLS-UNIQUE-2112: crystal-shelled, on the terrace before their nest at the head of the last ramp, holding it:
+    //  only the lightning breaks them, desert.js R.dig.nest, story/spells613.js; ?spellsunique=old: where they wandered)
+    if (dg.nest) dg.nest.homes.forEach((p, i) => out.push({ id: 'dmite' + i, kind: 'mite', x: p.x, z: p.z, shell: true, guard: { r: 3.4 }, when: (f) => this.isCur(f) && !!f.c4_digOpen }));
+    else [[10, 1.3], [10, 3.6], [6, 5.2]].forEach(([r, a], i) => out.push({ id: 'dmite' + i, kind: 'mite', x: dg.x + Math.cos(a) * r, z: dg.z + Math.sin(a) * r, when: (f) => this.isCur(f) && !!f.c4_digOpen }));
     // and two more got into the temple through the project's cut
     // (TEMPLE-163: the hall's two by the carving move to the catacombs — the station hall stays a quiet place to learn the cart)
-    if (!TEMPLE163) (this.T?.mites || []).forEach((p, i) => out.push({ id: 'tmite' + i, kind: 'mite', group: 'butemple', x: p.x, z: p.z, when: (f) => this.isCur(f) && !!f.c4_seals3 && !f.c4_carving }));
+    if (!TEMPLE163) (this.T?.mites || []).forEach((p, i) => out.push({ id: 'tmite' + i, kind: 'mite', group: 'butemple', shell: true, x: p.x, z: p.z, when: (f) => this.isCur(f) && !!f.c4_seals3 && !f.c4_carving }));
     out.push(...(this.story.t163?.enemyDefs((f) => this.isCur(f)) || []));   // (TEMPLE-163: the catacombs' two)
     return out;
   }
@@ -435,7 +439,8 @@ export class Dig extends ChapterBase {
       // (the discs answer once he is down there and has seen them: a ball thrown at a mite on the terraces above
       // mustn't count a cold disc he hasn't met yet)
       // (a disc is struck on its carved face, from the floor's side, not by a ball grazing past it from behind)
-      if ((tg.seal != null || tg.cold != null) && this.D && (p.x - tg.x) * (this.D.dig.x - tg.x) + (p.z - tg.z) * (this.D.dig.z - tg.z) < 0) continue;
+      //  (SPELLS-UNIQUE-2112: its face turned toward the last ramp's foot, desert.js `face`; else toward the middle, as before)
+      if ((tg.seal != null || tg.cold != null) && this.D && (tg.face ? (p.x - tg.x) * tg.face.x + (p.z - tg.z) * tg.face.z + 0.15 : (p.x - tg.x) * (this.D.dig.x - tg.x) + (p.z - tg.z) * (this.D.dig.z - tg.z)) < 0) continue;   // (on the turned face: a frame's step may land the ball a hair inside the disc)
       if (tg.seal != null && f.c4_digOpen && f.c4_bottom) { tg.done = true; this.openSeal(tg.seal); return true; }
       if (tg.cold != null && f.c4_bottom && !f.c4_seals3) { this.coldHit(tg); return true; }
     }
@@ -640,7 +645,9 @@ export class Dig extends ChapterBase {
       const cr = D.dig.crack;
       // (the last ramp's foot is ~3.6 m from the crack)
       if (!f.c4_crack && cr && Math.hypot(h.pos.x - cr.x, h.pos.z - cr.z) < 6.5) { f.c4_crack = true; this.chain([['hero', 'c4_crack']], () => g.save(false)); }
-      else if (!f.c4_bottom && Math.hypot(h.pos.x - D.dig.x, h.pos.z - D.dig.z) < 5.6) { f.c4_bottom = true; this.chain([['hero', 'c4_bottom']], () => { g.updateObjective(); g.save(false); }); }
+      // (SPELLS-UNIQUE-2112: anywhere on the floor: the discs face the last ramp's foot, 6.6 m out, and are struck from
+      //  there; within 5.6 m of the middle a throw from the foot went unanswered until he had walked in. Else as before)
+      else if (!f.c4_bottom && Math.hypot(h.pos.x - D.dig.x, h.pos.z - D.dig.z) < (SPELLSUNIQUE ? 7.6 : 5.6)) { f.c4_bottom = true; this.chain([['hero', 'c4_bottom']], () => { g.updateObjective(); g.save(false); }); }
     }
   }
 

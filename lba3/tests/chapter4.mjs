@@ -221,7 +221,8 @@ await said();
 const throwAt = (sel) => ev((sel) => {
   const G = game, D = G.rooms.desert.dig, tg = G.room.ballTargets.find((t) => t[sel[0]] === sel[1]);
   const key = () => JSON.stringify([G.flags.c4_seal0, G.flags.c4_seal1, G.flags.c4_seal2, G.flags.c4_coldHits]);
-  const dx = D.x - tg.x, dz = D.z - tg.z, d = Math.hypot(dx, dz);
+  // (in front of it: toward the middle on the old ring; out along its face on SPELLS-UNIQUE-2112's fan round the ramp's foot)
+  const S = sel[0] === 'seal' ? D.seals[sel[1]] : D.cold[sel[1]], dx = S?.face ? S.face.x : D.x - tg.x, dz = S?.face ? S.face.z : D.z - tg.z, d = Math.hypot(dx, dz);
   for (let k = 0; k < 4; k++) {
     const sp = [0, 0.3, -0.3, 0.6][k], r = 2.6 + (k % 2) * 0.6, ca = Math.cos(sp), sa = Math.sin(sp);
     const ux = (dx * ca - dz * sa) / d, uz = (dx * sa + dz * ca) / d;

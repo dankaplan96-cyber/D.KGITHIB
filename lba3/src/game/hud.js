@@ -6,6 +6,7 @@ import { Color, Vector3 } from 'three';
 import { WEAPON_INFO } from './combat.js';
 import { SPELLS613 } from './spells613.js';
 import { ballIcon, SWORD_ICON } from './equiplook.js';
+import { SPELLSUNIQUE, LIGHTNING_ICON, WIND_ICON } from './spellsunique.js';   // (SPELLS-UNIQUE-2112: the spells' own drawn icons)
 import { keyFor, keyLabel, keysFor, PAD_CTRL, PAD1412 } from '../engine/input.js';
 import { keyHtml, Glyphs, padGlyph } from './padglyph.js';   // (CONTROLS-157: the pad's buttons as glyphs)
 import { regionOf, planetOf, PLANETS } from './travel.js';
@@ -362,7 +363,7 @@ export class HUD {
     if (el.lastChild.textContent !== mark) el.lastChild.textContent = mark;
   }
   // a weapon's icon (markup: EQUIP-1's drawn ball and sword, equiplook.js; the others their glyph)
-  wpIcon(h, w) { return w === 'ball' ? ballIcon(h.magicLevel) : w === 'sword' ? SWORD_ICON : WEAPON_INFO[w]?.icon || ''; }
+  wpIcon(h, w) { return w === 'ball' ? ballIcon(h.magicLevel) : w === 'sword' ? SWORD_ICON : SPELLSUNIQUE && w === 'lightning' ? LIGHTNING_ICON : SPELLSUNIQUE && w === 'wind' ? WIND_ICON : WEAPON_INFO[w]?.icon || ''; }
   wpName(h, w) { return t(w === 'blowgun' && h.arms?.blowtron ? 'wp_blowtron' : 'wp_' + w); }
   weaponFlash() { const el = $('#weapon'); el?.classList.add('flash'); this.flashT = 0.25; this.weaponShowT = 1.5; }
   // the selector ring: open while held; returns the chosen weapon when it closes

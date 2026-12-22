@@ -85,6 +85,8 @@ import { buildOasisD1, poolGeometry, s36DoorSpots } from './desert1812/oasisd1.j
 import { buildKeshD2 } from './desert1812/keshd2.js';   // (DESERT-1812 D2: Kesh's lamps, lattice and the wire, the kit's)   // (DESERT-1812 D1: the oasis on the south shore, the granite house S36; ?desert1812=old as before)
 import { buildParkD6, parkClearD6, parkSplatD6 } from './desert1812/parkd6.js';   // (DESERT-1812 D6: Temple-Park's balustrade, beds, tree, stall and billboard on the original's spots; ?desert1812=old as before)
 import { POST, POST_PARTS, CAMP, CAMP_Y, CAMP_KEEP, EXTRA_SPOTS, DIG, DIG_KEEP, RUINS, RUINS_Y, RUINS_KEEP, D3, OLD_POST } from './desert1812/extras.js';   // (DESERT-1812 D3: the post on the free sand east of the rock, the camp trimmed; ?desert1812=old)
+import { SPELLSUNIQUE, nestCrust } from './spellsunique.js';   // (SPELLS-UNIQUE-2112: the discs on their pillars' fronts; the shelled mites' nest on the last ramp; ?spellsunique=old)
+import { SPELLS613 } from './spells613.js';
 import { GLIDER, GLIDER_Y, GLIDER_KEEP } from './desert1812/glider.js';
 import { TRACKS, YACHT, YACHT_ENDS } from './desert1812/paths.js';
 import { VALLEY, SCHOOL_YARD, DORM, CRATER_CUT } from './desert1812/crater.js';
@@ -2015,26 +2017,52 @@ export function* buildDesertSteps(scene, physics) {
     };
     const SLOTS = [['seal', 0], ['cold', 0], ['seal', 1], ['cold', 1], ['seal', 2]];   // left to right, as the carving's vents
     const cold = [];
+    // (SPELLS-UNIQUE-2112, the owner: "Why are the discs on the side?": each disc and its glow were turned with lookAt toward
+    //  the dig's middle given in the region's own frame, but lookAt reads world space: the region stands 3.4 km east, so all
+    //  five faced due west, edge-on or sideways on pillars set square to the world. Now each pillar is turned to face the
+    //  last ramp's foot, the way he comes down, and its disc sits centred on that front face; the pillars stand in a fan round
+    //  the foot, a little wider than the disc. ?spellsunique=old: as before)
+    const footA = DIG_RAMPS[2], foot = { x: DIG.x + Math.cos(footA) * 6.6, z: DIG.z + Math.sin(footA) * 6.6 };
+    const SU_DISCS = SPELLSUNIQUE;
     SLOTS.forEach(([kind, idx], k) => {
       const a = wallA + Math.PI + (k - 2) * 0.62;
-      const sx = DIG.x + Math.cos(a) * 3.6, sz = DIG.z + Math.sin(a) * 3.6;
+      let sx = DIG.x + Math.cos(a) * 3.6, sz = DIG.z + Math.sin(a) * 3.6;
+      let px = sx + Math.cos(a) * 0.55, pz = sz + Math.sin(a) * 0.55;
+      let nx = 0, nz = 0;
+      if (SU_DISCS) {
+        // (a fan round the foot, 4.8 m from it, 26 degrees apart: on the old ring the outer two stood straight behind their
+        //  neighbours as seen from the ramp; on the fan each has its own line of sight from the ramp and its foot)
+        const th = (k - 2) * 0.454, ix = -Math.cos(footA), iz = -Math.sin(footA), lx = -Math.sin(footA), lz = Math.cos(footA);
+        px = foot.x + (Math.cos(th) * ix + Math.sin(th) * lx) * 4.8; pz = foot.z + (Math.cos(th) * iz + Math.sin(th) * lz) * 4.8;
+        const dx = foot.x - px, dz = foot.z - pz, l = Math.hypot(dx, dz) || 1; nx = dx / l; nz = dz / l;
+        sx = px + nx * 0.56; sz = pz + nz * 0.56;   // (the front face at 0.45 from the pillar's middle; the disc 0.2 thick)
+      }
       const disc = mesh(group, cached('seal', () => cyl(0.55, 0.55, 0.2, 18, 0)), sealM, sx, bottomY + 1.6, sz, 0);
-      disc.lookAt(DIG.x, bottomY + 1.6, DIG.z); disc.rotateX(Math.PI / 2);
+      if (SU_DISCS) disc.lookAt(ox + sx + nx, bottomY + 1.6, oz + sz + nz); else disc.lookAt(DIG.x, bottomY + 1.6, DIG.z);
+      disc.rotateX(Math.PI / 2);
       const glow = mesh(group, cached('sealGlow', () => new THREE.CircleGeometry(0.32, 16)), pm('#ffd890', 0.4, { emissive: '#ffb040', emissiveIntensity: 0 }).clone(), sx, bottomY + 1.6, sz, 0, { cast: false });
       glow.material.userData.keep315 = true;   // (LAMPS-315: the seal's state, not a lamp: not put out by day)
-      glow.lookAt(DIG.x, bottomY + 1.6, DIG.z); glow.translateZ(0.12);
-      const px = sx + Math.cos(a) * 0.55, pz = sz + Math.sin(a) * 0.55;
-      DB.add(bbox(0.9, 3.0, 0.9, 0.08, 1.5), tm('fortStone', { color: kind === 'seal' ? '#b88a68' : '#9a8676' }), px, bottomY + 1.1, pz);
-      col({ type: 'cyl', x: px, z: pz, r: 0.6, top: bottomY + 2.6, noStand: true });
-      const S = { x: ox + sx, y: bottomY + 1.6, z: oz + sz, slot: k, on: false, setOn(b) { this.on = !!b; glow.material.emissiveIntensity = b ? 2.2 : 0; if (kind === 'seal') { warmOpen[idx] = !!b; ventM[idx].emissiveIntensity = b || revealed ? 1.3 : 0.12; } } };
+      if (SU_DISCS) glow.lookAt(ox + sx + nx, bottomY + 1.6, oz + sz + nz); else glow.lookAt(DIG.x, bottomY + 1.6, DIG.z);
+      glow.translateZ(0.12);
+      const pillarM = tm('fortStone', { color: kind === 'seal' ? '#b88a68' : '#9a8676' });
+      if (SU_DISCS) {
+        const ry = -Math.atan2(-nx, nz);   // (its width across the facing: its front face toward the ramp's foot)
+        DB.add(bbox(1.3, 3.0, 0.9, 0.08, 1.5), pillarM, px, bottomY + 1.1, pz, 0, ry, 0);
+        col({ type: 'box', x: px, z: pz, hw: 0.66, hd: 0.47, rot: ry, top: bottomY + 2.6, noStand: true });
+      } else {
+        DB.add(bbox(0.9, 3.0, 0.9, 0.08, 1.5), pillarM, px, bottomY + 1.1, pz);
+        col({ type: 'cyl', x: px, z: pz, r: 0.6, top: bottomY + 2.6, noStand: true });
+      }
+      const S = { x: ox + sx, y: bottomY + 1.6, z: oz + sz, slot: k, on: false, face: SU_DISCS ? { x: nx, z: nz } : null, setOn(b) { this.on = !!b; glow.material.emissiveIntensity = b ? 2.2 : 0; if (kind === 'seal') { warmOpen[idx] = !!b; ventM[idx].emissiveIntensity = b || revealed ? 1.3 : 0.12; } } };
       if (kind === 'seal') {
         breath(px, bottomY + 2.62, pz, 7, 0.7, 300 + k);                                                        // on the pillar's top
-        breath(sx - Math.cos(a) * 0.12, bottomY + 2.1, sz - Math.sin(a) * 0.12, 4, 0.5, 320 + k);                // round the disc's rim
+        if (SU_DISCS) breath(sx + nx * 0.05, bottomY + 2.1, sz + nz * 0.05, 4, 0.5, 320 + k);                   // round the disc's rim
+        else breath(sx - Math.cos(a) * 0.12, bottomY + 2.1, sz - Math.sin(a) * 0.12, 4, 0.5, 320 + k);          // round the disc's rim
         seals[idx] = S;
-        R.ballTargets.push({ x: S.x, y: S.y, z: S.z, r: 0.8, seal: idx });
+        R.ballTargets.push({ x: S.x, y: S.y, z: S.z, r: 0.8, seal: idx, ...(S.face ? { face: S.face } : {}) });
       } else {
         cold[idx] = S;
-        R.ballTargets.push({ x: S.x, y: S.y, z: S.z, r: 0.7, cold: idx });
+        R.ballTargets.push({ x: S.x, y: S.y, z: S.z, r: 0.7, cold: idx, ...(S.face ? { face: S.face } : {}) });
       }
     });
     // a crack beside the last ramp, crusted with the same crystals and breathing warm air: the rule shown safely
@@ -2057,8 +2085,44 @@ export function* buildDesertSteps(scene, physics) {
       });
     }
     DB.build();
+    // SPELLS-UNIQUE-2112: the crystal-shelled mites' nest across the head of the last ramp, a heap of the glassy plates
+    // their shells are made of; solid while one of them lives (story/spells613.js clears it as the last one dies). The
+    // three hold the terrace before it (their homes); a ball or a blade glances off them, the lightning goes through.
+    let nest = null;
+    if (SPELLSUNIQUE && SPELLS613) {
+      const nA = DIG_RAMPS[2], nR = DIG.r - 8 + 1.5, y2 = BASE - 3.2, r9 = rng(377), parts = [], cols = [];
+      // (the game's own crystals (crystallook.js, CRYSTALS-ONE-LOOK) in the mites' violet: [x, y, z, yaw, tilt, h, r, v],
+      //  each leaning toward (dx, dz))
+      const gem = (x, z, dx, dz, h, r, tilt) => parts.push([x, H(x, z) - 0.06, z, Math.atan2(dx, dz) + (r9() - 0.5) * 0.9, tilt, h, r, (r9() * 4) | 0]);
+      for (let i = 0; i < 34; i++) {
+        const u = i / 33, b = nA + (u - 0.5) * 0.78, rr = nR + (r9() - 0.5) * 0.7, x = DIG.x + Math.cos(b) * rr, z = DIG.z + Math.sin(b) * rr;
+        const big = Math.abs(u - 0.5) < 0.35 ? 1 : 0.75;
+        for (let j = 0; j < 3; j++) { const t = r9() * 6.28; gem(x + Math.cos(t) * 0.18, z + Math.sin(t) * 0.18, Math.cos(t), Math.sin(t), (0.7 + r9() * 0.75) * big, 0.2 + r9() * 0.1, 0.15 + r9() * 0.45); }
+      }
+      // (and their crystal crept along the whole lip of the second terrace: the shored wall to the floor is 1.6 m he could
+      //  drop anywhere, so a low hedge of it runs right round, leaning out over the drop)
+      const lipR = DIG.r - 8 + 0.85, lip0 = nA + 0.39, lipN = 120;
+      for (let i = 0; i < lipN; i++) {
+        const b = lip0 + (i + 0.5) / lipN * (Math.PI * 2 - 0.78), rr = lipR + (r9() - 0.5) * 0.3, x = DIG.x + Math.cos(b) * rr, z = DIG.z + Math.sin(b) * rr;
+        gem(x, z, -Math.cos(b), -Math.sin(b), 0.55 + r9() * 0.5, 0.16 + r9() * 0.07, 0.25 + r9() * 0.35);
+        gem(x + Math.cos(b) * 0.2, z + Math.sin(b) * 0.2, Math.cos(b + 1.4), Math.sin(b + 1.4), 0.4 + r9() * 0.35, 0.13 + r9() * 0.05, 0.2 + r9() * 0.3);
+      }
+      const crust = nestCrust(parts, 'violet'); group.add(crust);
+      const boxAt = (b, rr, hw, hd) => cols.push(col({ type: 'box', x: DIG.x + Math.cos(b) * rr, z: DIG.z + Math.sin(b) * rr, hw, hd, rot: -Math.atan2(Math.cos(b), -Math.sin(b)), top: y2 + 3.0, noStand: true, seeThrough: true }));   // (above a jump's reach)
+      for (let k = 0; k < 6; k++) boxAt(nA + (k / 5 - 0.5) * 0.72, nR, 0.82, 0.4);
+      const lipK = 26, lipSpan = Math.PI * 2 - 0.7;
+      for (let k = 0; k < lipK; k++) boxAt(nA + 0.35 + (k + 0.5) / lipK * lipSpan, lipR, lipR * lipSpan / lipK / 2 + 0.12, 0.3);
+      const homes = [-0.21, 0.0, 0.21].map((d) => { const b = nA + d, x = DIG.x + Math.cos(b) * (nR + 1.2), z = DIG.z + Math.sin(b) * (nR + 1.2); return { ...W(x, z), y: y2 }; });
+      const mid = { ...W(DIG.x + Math.cos(nA) * nR, DIG.z + Math.sin(nA) * nR), y: y2 };
+      nest = { ...mid, homes, up: true, crust,
+        // up: the crust there and solid; down: gone (fx: it cracks, goes dull and falls in, with dust and shards)
+        set(up, fx = false) {
+          this.up = !!up; crust.visible = this.up; for (const c of cols) c.enabled = this.up;
+          if (!up && fx && this.fx) this.fx(mid);
+        } };
+    }
     R.dig = {
-      ...W(DIG.x, DIG.z), bottomY, seals, cold, crack: { ...W(crx, crz), y: bottomY },
+      ...W(DIG.x, DIG.z), bottomY, seals, cold, crack: { ...W(crx, crz), y: bottomY }, nest,
       gate: { ...R.digGateSpot, isOpen: false, open() { if (this.isOpen) return; this.isOpen = true; digGate[0].rotation.x = -1.4; digGate[0].position.y += 1.2; digGate[1].enabled = false; digGate.lamp(true); }, flash(ok) { digGate.lamp(ok); }, keypad: R.digKeypad },
       carvings: W(DIG.x + Math.cos(wallA) * 2.0, DIG.z + Math.sin(wallA) * 2.0),
       door: W(DIG.x + Math.cos(wallA) * 2.7, DIG.z + Math.sin(wallA) * 2.7),   // the temple's gate (enter here)
