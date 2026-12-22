@@ -76,6 +76,26 @@ const ok = (name, cond, info) => { checks.push([name, !!cond, info]); console.lo
   await p.evaluate(() => { pressB(); pressB(); });
   ok('side quests', await p.evaluate(() => Object.keys(QUESTS).length >= 12 && Object.values(QUESTS).every(q => { const [m, k] = q.giver.split(':'); return MAPS[+m].npc && MAPS[+m].npc[k]; })));
 
+  // 9. a line types itself out: the first tap completes it, the next turns the page
+  await place();
+  ok('dialogue', await p.evaluate(async () => { const wait = ms => new Promise(r => setTimeout(r, ms));
+    battle = null; cutscene = null; dialogue = null; gameState = 'OVERWORLD'; let done = 0;
+    showDialogue('מוכר הפרחים: "' + 'כלנית אחת, ועוד אחת, ועוד אחת. '.repeat(12) + '"', () => done++); await wait(260);
+    const named = dialogue.sp.who && dialogue.sp.who.name === 'מוכר הפרחים', pages = dialogue.pages.length, typing = dialogue.shown < dialogueLen(dialogue);
+    let taps = 0; while (dialogue && taps < 30) { pressA(); taps++; await wait(30); }
+    return named && pages > 1 && typing && taps >= pages && done === 1; }));
+
+  // 10. the evening: paint with a finger, sign, and wake up on the next day with the picture kept
+  const day = await p.evaluate(() => { dialogue = null; player.evening = true; endEvening(); return player.day; });
+  for (let i = 0; i < 12 && !(await p.evaluate(() => gameState === 'STUDIO')); i++) { await p.evaluate(() => { if (cutscene) { cutscene.fade = 1; pressA(); } }); await p.waitForTimeout(150); }
+  const box = await (await p.$('#studio-canvas')).boundingBox();
+  await p.evaluate(() => { studioSet('size', 2); studioSet('col', 2); });
+  await p.mouse.move(box.x + box.width * .2, box.y + box.height * .4); await p.mouse.down(); await p.mouse.move(box.x + box.width * .8, box.y + box.height * .6, { steps: 14 }); await p.mouse.up();
+  await p.evaluate(() => studioDone());
+  for (let i = 0; i < 30 && !(await p.evaluate(d => player.day === d + 1 && gameState === 'OVERWORLD', day)); i++) { await p.evaluate(() => { if (cutscene) { cutscene.fade = 1; pressA(); } else if (dialogue) pressA(); }); await p.waitForTimeout(150); }
+  const eve = await p.evaluate(d => ({ day: player.day - d, kept: !!artData()[d], mood: player.mood, state: gameState }), day);
+  ok('evening painting', eve.day === 1 && eve.kept && eve.mood, JSON.stringify(eve));
+
   ok('no page errors', errs.length === 0, errs.join(' | ').slice(0, 400));
   await b.close();
   const failed = checks.filter(c => !c[1]).length;
