@@ -78,6 +78,8 @@ import { buildDesert1812 } from './desert1812.js';   // (BU-70, ?bu70=new: the T
 import { DOCK, PIER_KEEP, NET_ARRIVE, D5, LANDING, FERRY_MOOR, ROPE_D5, PORT_SIGN_D5, NET_ARRIVE_D5, ARM, ARM_RY } from './desert1812/harbour.js';
 import { buildD5, d5Ground, d5Clear, d5SaneSpot } from './desertd5.js';   // (DESERT-1812 D5: the harbour and the breakwater on the original's spots; ?desert1812=old: none)
 import { hfGround } from './desertflat.js';   // (HARBOURFLAT-2012: the harbour's sand and every paved area level, each one plane or one straight ramp; ?harbourflat=old: as before)
+import { FINISH2112, QUAY2112, quayGround } from './finish2112.js';   // (FINISH-2112: the quay street's east end, level paving and a flight to the arch; ?finish2112=old)
+import { buildFinishDesert } from './finish2112desert.js';
 import { VILLAGE, KESH_KEEP, STALL, HOUSES, COOL_KEEP, BOARD_KEEP, STREET, KESH_SPOTS, CAFE_AT, WASH_AT, KESH_D2 as KD2, KESH_PLAZA, KESH_BLOCK, KESH_PAVED, KESH_EARTH, KESH_COURT, HOUSES_OLD, COOL_Y } from './desert1812/kesh.js';   // (DESERT-1812 D2: the town on the original's block; ?desert1812=old as before)
 import { OASIS, PUMP, PUMP_JAM, PIPE_J, GEAR_S, GEAR_Y, PUMP_TANK, OASIS_KEEP, PUMP_KEEP, PIPE_OUT, OASIS_D1 as OD1, POOL_COL, POOL_BANK, POOL_PALMS, PUMP_PAD_Y, POOL_CUT, S36, OLD_POOL, OLD_PUMP, TORCH_GATE, poolSd, poolSdX, poolOut, poolRim } from './desert1812/oasis.js';
 import { buildOasisD1, poolGeometry, s36DoorSpots } from './desert1812/oasisd1.js';
@@ -145,7 +147,7 @@ function keshPave(x, z, m = 0) {   // (m: the paving grown by m metres, PATHS-14
     let p = 0;
     for (const R of KESH_PAVED) p = Math.max(p, 1 - smoothstep(-0.6, 0.4, Math.max(R.x0 - m - x, x - R.x1 - m, R.z0 - m - z, z - R.z1 - m)));
     if (p > 0) p *= smoothstep(-0.5, 0.5, Math.max(KESH_COURT.x0 - x, x - KESH_COURT.x1, KESH_COURT.z0 - z, z - KESH_COURT.z1));
-    if (x > STREET.ax - m && x < STREET.bx + 1) { const ax = STREET.ax, az = STREET.az, bx = STREET.bx, bz = STREET.bz, t = Math.max(0, Math.min(1, ((x - ax) * (bx - ax) + (z - az) * (bz - az)) / ((bx - ax) ** 2 + (bz - az) ** 2))); p = Math.max(p, smoothstep(2.8 + m, 1.8 + m, Math.hypot(x - ax - t * (bx - ax), z - az - t * (bz - az)))); }
+    if (x > STREET.ax - m && x < (FINISH2112 ? QUAY2112.x0 : STREET.bx + 1)) { const ax = STREET.ax, az = STREET.az, bx = STREET.bx, bz = STREET.bz, t = Math.max(0, Math.min(1, ((x - ax) * (bx - ax) + (z - az) * (bz - az)) / ((bx - ax) ** 2 + (bz - az) ** 2))); p = Math.max(p, smoothstep(2.8 + m, 1.8 + m, Math.hypot(x - ax - t * (bx - ax), z - az - t * (bz - az)))); }
     return p;
   }
   const core = smoothstep(VILLAGE.r - 3 + m, VILLAGE.r - 7 + m, Math.hypot(x - VILLAGE.x, z - VILLAGE.z));
@@ -502,7 +504,7 @@ function heightFn(x, z) {
   const fin3 = E202 ? esmerGround(x, z, fin2) : fin2;   // (ESMERBASE-202: the climb, the pad's top; inside groundGrid's walk-back flood)
   const fin4 = p170Ground(x, z, fin3, heightFn);   // (PARK-170: the swept ramp up to Temple-Park's front, park170.js; ?park170=old as before)
   beachCut = cut; bankLift = lift;   // (EDGES-168b: after p170Ground, whose own heightFn calls would set them for their points)
-  const h5 = d5Ground(x, z, d1812Ground(x, z, fin4)), hf = hfGround(x, z, h5);   // (HARBOURFLAT-2012, last of all: desertflat.js)
+  const h5 = d5Ground(x, z, d1812Ground(x, z, fin4)), hf = quayGround(x, z, hfGround(x, z, h5));   // (HARBOURFLAT-2012, last of all: desertflat.js)
   if (hf !== h5) { beachCut = 0; bankLift = 0; }   // (HARBOURFLAT-2012: a levelled point keeps its level: groundGrid's EDGES-168b pass gives back no smoothing there)
   return hf;   // (DESERT-1812 D5, last: the harbour's quay, ramp, water and the breakwater's bed, desertd5.js)   // (DESERT-1812 b: the temple's forecourt level, the hill cut under its terrace; ?desert1812=old as before)
 }
@@ -604,7 +606,7 @@ function colorFn(x, z, h, slope, c) {
   { const cs = craterAt(x, z); if (cs) { if (cs.pave > 0) c.lerp(COL.cobble, cs.pave * cs.w * 0.85); if (cs.dirt > 0) c.lerp(COL.trench, cs.dirt * cs.w * 0.85); } }   // (CRATER-1912: the crater's grey cobbles, the ledge path's dark earth)
   const kp = keshPave(x, z);
   if (kp > 0) c.lerp(COL.keshPave, kp * 0.9);   // (KESH-ORIG: Kesh's grey stone paving)
-  if (DP4) { const wm = dp4Warm(x, z); if (wm > 0) c.lerp(COL.oldPave, wm * 0.9); }   // (DESERT-POLISH-4: Port Ludo's warm old paving, the square and the quay street up to the arch's kerb)
+  if (DP4) { const wm = dp4Warm(x, z) * (FINISH2112 && x > QUAY2112.x0 ? 0 : 1); if (wm > 0) c.lerp(COL.oldPave, wm * 0.9); }   // (DESERT-POLISH-4: Port Ludo's warm old paving, the square and the quay street up to the arch's kerb)
   if (inPost(x, z)) c.copy(COL.pad);
   if (h < 0.5) c.lerp(COL.wet, smoothstep(0.5, -0.5, h));   // (wet sand only at the waterline: the original's beaches lie at 0.3 m)
 }
@@ -2324,6 +2326,7 @@ export function* buildDesertSteps(scene, physics) {
   { const s1 = R.saneSpot; R.saneSpot = (at) => s1(at) || dp2SaneSpot(R, at, ox, oz); }
   { const s2 = R.saneSpot; R.saneSpot = (at) => s2(at) || dp3SaneSpot(R, at, ox, oz); }
   buildPolish4({ R, B, col, H, W, group });   // (DESERT-POLISH-4, desertpolish4.js: the kerb, Baldino's letter box, the hatch, the washing line, the School's graves)
+  buildFinishDesert({ B, col, H, W });   // (FINISH-2112: the flight from the quay street up to the Port Ludo arch; ?finish2112=old none)
   buildD4({ R, B, col, H, W, physics });   // (DESERT-1812 D4, desertd4.js: the crater's kit pieces on the original's spots)
   buildD5({ R, B, col, H, W, group, physics });   // (DESERT-1812 D5, desertd5.js: the quay, the breakwater, the lighthouses, the boat, the crane, the shuttle)
   { const s3 = R.saneSpot; R.saneSpot = (at) => s3(at) || dp4SaneSpot(R, at, ox, oz); }

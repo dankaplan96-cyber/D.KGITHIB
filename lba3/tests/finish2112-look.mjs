@@ -17,6 +17,13 @@ await menu(page, 'new');
 await ev(() => { const G = game; for (let i = 0; i < 80 && G.state !== 'play'; i++) { G.input.taps.add('KeyE'); G.step(0.05); } P.settle(); Object.assign(G.flags, { prologueDone: true, intro: true }); });
 await page.addStyleTag({ content: '#hud,#prompt,#toast,#floats,#objective,#obj-compass,#vignette,#dialog,#minimap,#behaviour{display:none!important}' });
 const O = await ev((AREA) => { const G = game; if (AREA === 'citadel') return [0, 0]; const c = G.regions.centreOf(AREA); return [c.x, c.z]; }, AREA);
+// PROFILE='x0,z0,x1,z1,n;...' (area-local): the terrain's height and the walked ground at n + 1 points along each line
+if (process.env.PROFILE) for (const seg of process.env.PROFILE.split(';').filter(Boolean)) {
+  const [x0, z0, x1, z1, n] = seg.split(',').map(Number);
+  const pr = await ev(({ x0, z0, x1, z1, n, O, AREA }) => { const G = game, PH = G.physics; if (AREA !== 'citadel') G.enterRoom(AREA, { x: x0 + O[0], z: z0 + O[1], a: 0 }, true, true); G.step(0.3);
+    const f = (v) => +(+v).toFixed(2), out = []; for (let i = 0; i <= n; i++) { const x = x0 + (x1 - x0) * i / n, z = z0 + (z1 - z0) * i / n; out.push([f(x), f(z), f(PH.terrain.heightAt(x + O[0], z + O[1])), f(PH.groundAt(x + O[0], z + O[1], 60))]); } return out; }, { x0, z0, x1, z1, n, O, AREA });
+  console.log('PROFILE', seg, JSON.stringify(pr));
+}
 const rows = [];
 for (const s of SPOTS) {
   const r = await ev(({ s, O, AREA }) => {
