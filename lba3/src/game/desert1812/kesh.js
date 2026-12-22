@@ -18,6 +18,7 @@
 // original's plaza at 1.85 m, the café on the beach before S39, the bowls on the original's sand court, the cool room
 // on free beach, Safi's family by the oasis. ?desert1812=old: every value as before (the `: ` side of each switch)
 import { D5 } from './harbour.js';   // (DESERT-1812 D5: the wooden pier is gone, its head's lantern post with it; harbour.js imports nothing)
+import { LAMP } from '../desertbits2112.js';   // (DESERTBITS-2112: the lamp north of the harbour's apron; plain data, no imports)
 import { DL2112 } from '../desertleft2112.js';   // (DESERTLEFT-2112: the arch's kerb; plain data, no imports)
 import { FINISH2112, QUAY2112 } from '../finish2112.js';   // (FINISH-2112: the quay street's paving ends at the flight's foot; no imports)
 export const KESH_D2 = (() => { try { return new URLSearchParams(globalThis.location?.search || '').get('desert1812') !== 'old'; } catch { return true; } })();
@@ -138,7 +139,7 @@ export const HANNA = D2 ? { x: -59.8, z: -24.6 } : HOUSES[4];
 // from the beach, the School's path north, the pass south to the oasis): each off the paths, the doors and the stairs.
 // ?desert1812=old: none
 export const KESH_LIGHTS = D2 ? {
-  street: [[-49.81, -21.02, -0.09, 1.85], [-42.99, -41.26, Math.PI - 0.09, 1.85]],                       // streetLampDouble (32)
+  street: [[-49.81, -21.02, -0.09, 1.85], [-42.99, -41.26, Math.PI - 0.09, 1.85], ...(LAMP ? [[-67.03, -90.63, Math.PI - 0.09, 1.3]] : [])],                       // streetLampDouble (32)
   doors: [{ house: 4, u: -2.37 }, { house: 0, u: -1.6 }, { s36: true }],   // doorLantern: u along the front from the door (clear of the awnings and windows)
   posts: [[-63.2, -23.2], [-63.0, -44.0], [-39.6, -22.8], [-40.2, -44.2],                                 // lanternPost: the plaza's corners
     [-65.4, 47.6], ...(D5 ? [] : [[-89.0, 7.4]]), [-63.6, 2.9], [-43.4, -46.9], [-43.4, 5.6]],               // the oasis's edge, the pier's head (D5: no pier, no post), the paths out

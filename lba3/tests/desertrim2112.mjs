@@ -11,6 +11,8 @@
 // SERVE=1 answers this checkout. Automated runtime only (headless Chromium).
 import fs from 'node:fs';
 import { launch, open, menu, done, checker } from './lib/boot.mjs';
+import { DECK as DECK2112 } from '../src/game/desertbits2112.js';
+const DECK = DECK2112 && !/desertbits2112=old(-deck)?\b(?!-)/.test(process.env.QUERY || '');
 const { check } = checker({ info: 'always' });
 const SAVE = JSON.parse(fs.readFileSync(new URL('./fixtures/campaign/base-07-dig.save.json', import.meta.url), 'utf8')).origins.flatMap((o) => o.localStorage).find((kv) => kv.name === 'lba3_save_v1').value;
 
@@ -59,17 +61,18 @@ check('1 the plain painted earth', m.paint.earth.every((v) => v > 0.6), m.paint)
 check('2 the plain as level as before, off the ring (0.1 m)', m.plain.every((p) => p.n > 10 && p.worst < 0.1), m.plain);
 check('4 no free spot inside the ring', m.holes === 0, { n: m.holes, some: m.some });
 
-const w = await S.ev(() => { const r = {}, go = (id, from, pts) => { TT.put(...from); r[id] = TT.walk(pts); };
-  go('arm\'s root to the bell deck\'s end', [-84, -61], [[-88, -56], [-104, -58], [-116, -67], [-122, -67], [-129.6, -67]]);
-  go('and back to the landing', [-129.6, -67], [[-121, -67], [-108, -60], [-89.5, -52.5]]);
+// (DESERTBITS-2112: the original's deck, its sea end at x -128.65, the bell in the gate on the shore)
+const w = await S.ev((DECK) => { const r = {}, go = (id, from, pts) => { TT.put(...from); r[id] = TT.walk(pts); };
+  go('arm\'s root to the bell deck\'s end', [-84, -61], [[-88, -56], [-104, -58], [-116, -67], [-122, -67], [DECK ? -128 : -129.6, -67]]);
+  go('and back to the landing', [DECK ? -128 : -129.6, -67], [[-121, -67], [-108, -60], [-89.5, -52.5]]);
   go('the landing up the arm\'s ramp onto the quay', [-89.5, -52.5], [[-85.2, -51.8], [-84.6, -38], [-82.6, -38]]);
   go('the gap at x -101 to the shore', [-98, -46], [[-100.6, -40], [-101, -36.2]]);
   go('by the arm\'s tip to the shore', [-88, -42], [[-86.5, -33], [-86.5, -30.5]]);
   go('the north gap to the shore', [-116.5, -80], [[-119.5, -86], [-122, -90.5], [-125, -91.6]]);
-  return r; });
+  return r; }, DECK);
 console.log('INFO walks', JSON.stringify(w));
 check('3 by the keys: arm to bell deck and back, the landing to the quay, the shore by every gap', Object.values(w).every((q) => q.r === 'arrived'), Object.fromEntries(Object.entries(w).filter(([, q]) => q.r !== 'arrived')));
-const b = await S.ev(() => { TT.put(-129.4, -67, -Math.PI / 2); const it = game.findInteractable(); return { it: it?.kind || null, id: it?.point?.id || it?.id || it?.read?.id || null, at: TT.here() }; });
+const b = await S.ev((DECK) => { TT.put(DECK ? -123.4 : -129.4, -67, DECK ? Math.PI / 2 : -Math.PI / 2); const it = game.findInteractable(); return { it: it?.kind || null, id: it?.point?.id || it?.id || it?.read?.id || null, at: TT.here() }; }, DECK);
 check('3 the bell on the deck answers', !!b.it, b);
 
 // the find on the plain (story/depth.js): from over each lighthouse, where its look goes, the drift in sight over the ring
@@ -87,6 +90,14 @@ const p = await S.ev(() => { const G = game, M = TT.M, h = G.hero, out = []; let
       if (inn > 0.75 || Math.abs(y) > 0.1 || back.r !== 'arrived') out.push({ from: [x, z], jump, at: a, inn, y, back: back.r }); } } }
   return { n, out }; });
 check('4 Up held toward the ring, and a jump at it, from every side of the plain: he stays out of it and walks away', p.n >= 14 && p.out.length === 0, p);
+
+// beside the bell deck, where the rock stands 0.6 to 0.8 m from it: from every spot he can stand on there, and off the
+// deck's root on both sides with Up held, he comes back to the plain
+const bd = await S.ev(() => { const G = game, o = TT.o, h = G.hero, bad = []; let n = 0; const back = (id) => { n++; const at = TT.here(), r = P.go(o.x - 117, o.z - 67, { tol: 0.8, maxT: 25 }); if (r.r !== 'arrived') bad.push([id, at, r.r, TT.here()]); };
+  for (let x = -131; x <= -121; x += 0.5) for (const z of [-69.5, -69, -68.7, -68.4, -68.15, -65.9, -65.6, -65.3, -65, -64.6]) { const g = TT.H(x, z); if (g < -0.8 || TT.M.rimIn(x, z) > 0.2 || !TT.free(x, z, g, 0.33)) continue; TT.put(x, z); if (Math.abs(TT.here().y - g) > 0.3) continue; back([x, z]); }
+  for (const x of [-124.4, -123.6, -122.8]) for (const a of [Math.PI, 0]) { TT.put(x, -67, a); for (let k = 0; k < 5; k++) { h.angle = a; P.holdFor(['ArrowUp'], 0.3); } P.settle(); back([x, a ? 'north' : 'south']); }
+  return { n, bad }; });
+check('4 beside the bell deck: from every spot he can stand on, and stepped off its root on both sides, he walks back to the plain', bd.n >= 12 && bd.bad.length === 0, bd);
 
 const sv = await S.ev(() => { const D = game.rooms.desert, o = TT.o, out = [];
   for (const [x, z, y] of [[-116, -52, 0.5], [-120, -58, 0.5], [-107, -43, 0.5], [-94, -34, 0.6], [-124.5, -80, 1.1], [-103.5, -40, 0.5], [-100, -50, 0.5], [-89.5, -52.5, 0.5]]) {

@@ -4,7 +4,8 @@
 // dozen round colliders cover its outline, so nobody walks into it, stands on it or falls between two crags.
 //   buildRim({ R, B, col, H, physics })   desert.js, before its batch merges; R.rim for the tests and old saves
 import * as THREE from 'three';
-import { RIM, PEAKS, RUNS, rimIn } from './desertrim2112.js';
+import { DECK, DK, offDeck } from './desertbits2112.js';
+import { RIM, PEAKS, RUNS, SLOTS, rimIn } from './desertrim2112.js';
 import { tm, ctex } from './kit.js';
 import { blendRing } from './desertblend2212.js';   // (DESERTBLEND-2212: the ring's rocks from Blender; ?desertblend2212=old-rocks: the crags below)
 
@@ -58,8 +59,9 @@ export function buildRim({ R, B, col, H, physics }) {
     rockMat.map = ctex('rimRock', 256, 256, (x, S) => { x.imageSmoothingQuality = 'high'; x.drawImage(im, 0, 0, S, S); const d = x.getImageData(0, 0, S, S), a = d.data, m = [0, 0, 0]; for (let i = 0; i < a.length; i += 4) for (let k = 0; k < 3; k++) m[k] += a[i + k] / (S * S); for (let i = 0; i < a.length; i += 4) for (let k = 0; k < 3; k++) a[i + k] = m[k] + (a[i + k] - m[k]) * 0.42; x.putImageData(d, 0, 0); });
   }
   if (rocks) B.add(rocks, rockMat); else B.add(crags(H), cliff);
-  const solids = cover();
+  const solids = cover().map(offDeck);
   for (const c of solids) col({ type: 'cyl', x: c.x, z: c.z, r: c.r, top: H(c.x, c.z) + 1.4, seeThrough: true, block: true });
+  for (const s of SLOTS) col({ type: 'box', x: (s.x0 + s.x1) / 2, z: (s.z0 + s.z1) / 2, hw: (s.x1 - s.x0) / 2, hd: (s.z1 - s.z0) / 2, rot: 0, top: DECK ? DK.top + 0.9 : 1.1, seeThrough: true, block: true, ...(DECK ? { noStand: true } : {}) });
   R.rim = { solids, peaks: PEAKS };
   Object.defineProperty(R.rim, 'physics', { value: physics, enumerable: false });
 }

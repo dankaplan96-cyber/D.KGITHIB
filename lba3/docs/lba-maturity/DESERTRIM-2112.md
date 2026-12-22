@@ -36,11 +36,49 @@ textures or models is in the repo.
 - The first run's peaks are 0.3 m higher than the original's (2.4 to 3.3 m): our plain is 1.3 m there, and at the
   original's heights the ring would have read as a low hump.
 - The sea side runs 1.4 m further into the water, so no strip of sand is left behind the ring.
+- The two slots between the bell deck and the rock (0.6 to 0.8 m wide) are shut where the beach drops to the water, with
+  colliders only; nothing is drawn. He could slide into the south one and not come back up. He steps off the deck's root
+  on both sides, and reaches the shore by the three other gaps.
 - The ring is solid: round colliders cover its outline, so nobody climbs onto it or falls between two crags.
 
 ## Tests
 
-TESTS
+Automated runtime only (headless Chromium on the desktop's RTX 4060), one at a time, 22.12. The commits after the first
+(ef0327b1f) change little: c6ae37a46 the mound's colours, e1920c60d the colliders in the two slots by the bell deck,
+dd0767454 one test.
+
+| Suite | Result | On |
+|---|---|---|
+| `desertrim2112` (new) | 12/12 | e1920c60d |
+| `harbourflat2012` | 6/6 | dd0767454 |
+| `feedback-guard`, chapter 4 | 13/13 | dd0767454 |
+| `desert-polish3` | 25/25 | dd0767454 |
+| `depth-wave2` | 39/39 | c6ae37a46 |
+| `module-parse` | pass | e1920c60d |
+| `breakwater2012` | 7/7 | ef0327b1f |
+| `bwrock2012` | 5/5 | ef0327b1f |
+| `desertown2112` | 17/17 | ef0327b1f |
+| `deserttown2` | 11/11 | ef0327b1f |
+| `chapter4` | 61/61 | ef0327b1f |
+| `chapter10` | 31 pass, 2 fail, not from this work | e1920c60d |
+
+`chapter10`: the glider's landing and its way on pass. The two failures are at the research post, on the island's other
+side (the guard is not to be seen at the break and is not gone after he stands down). They are the same with
+`?desertrim2112=old`, and with that and `?deserttown2=old` together.
+
+**Older checks changed, and why**
+- `harbourflat2012`: the areas `apron`, `apron-west` and `north-beach` are not sampled under the ring. Their level up to
+  its foot is still checked. About 9 m² of `apron-west` stays open ground.
+- `desert-polish3`, 4b2 and 4c: the spots beside the jetty's root moved into the ring's gap; stepping off it is read by
+  his height (under 1.1 m, the deck is 1.15 m); the water's edge is tried by the gap at x −101, since rock stands where
+  it was. The first run with the old spots failed, and showed the slot by the deck that he could not leave.
+
+**Merging with DESERTPATHS-2112** (tried with `git merge-tree` against 794fc2039): one line of code conflicts, `placeClear`
+in `desert.js`, where each side adds one term at the end; keep both (`rimClear` and `pathClear`). The registry's rows
+conflict too; keep all. The paint hunks in `colorFn` and `splatFn` merge by themselves, and the two never paint the same
+ground: the paths start at x −46, the plain ends at x −82.
+
+Not checked: played by hand, chapters other than 4 and 10, Low and Medium quality, night light, frame rate or memory.
 
 ## Pictures
 
