@@ -5,7 +5,8 @@
 //   buildRim({ R, B, col, H, physics })   desert.js, before its batch merges; R.rim for the tests and old saves
 import * as THREE from 'three';
 import { RIM, PEAKS, RUNS, rimIn } from './desertrim2112.js';
-import { tm } from './kit.js';
+import { tm, ctex } from './kit.js';
+import { blendRing } from './desertblend2212.js';   // (DESERTBLEND-2212: the ring's rocks from Blender; ?desertblend2212=old-rocks: the crags below)
 
 const TILE = 1 / 0.14;   // (the terrain's rock: 0.14 of a repeat a metre)
 const lcg = (s) => () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
@@ -48,9 +49,15 @@ function cover() {
   return L;
 }
 
+let rockMat = null;
 export function buildRim({ R, B, col, H, physics }) {
   if (!RIM) return;
-  B.add(crags(H), tm('cliff', { vc: true, rough: 0.95 }));
+  const cliff = tm('cliff', { vc: true, rough: 0.95 }), rocks = blendRing(H, TILE * 1.6, [1.09, 1.14, 1.02]);
+  if (rocks && !rockMat) {   // (DESERTBLEND-2212: the cliff's own drawing, larger and at under half its contrast: the shapes carry the big calm faces, not the paint)
+    const im = cliff.map.image; rockMat = cliff.clone(); rockMat.name = 'rimRock';
+    rockMat.map = ctex('rimRock', 256, 256, (x, S) => { x.imageSmoothingQuality = 'high'; x.drawImage(im, 0, 0, S, S); const d = x.getImageData(0, 0, S, S), a = d.data, m = [0, 0, 0]; for (let i = 0; i < a.length; i += 4) for (let k = 0; k < 3; k++) m[k] += a[i + k] / (S * S); for (let i = 0; i < a.length; i += 4) for (let k = 0; k < 3; k++) a[i + k] = m[k] + (a[i + k] - m[k]) * 0.42; x.putImageData(d, 0, 0); });
+  }
+  if (rocks) B.add(rocks, rockMat); else B.add(crags(H), cliff);
   const solids = cover();
   for (const c of solids) col({ type: 'cyl', x: c.x, z: c.z, r: c.r, top: H(c.x, c.z) + 1.4, seeThrough: true, block: true });
   R.rim = { solids, peaks: PEAKS };

@@ -38,6 +38,8 @@ import { ST1412, KEY153, KEY154, KIT153_URL, KIT154_URL } from './stone1412.js';
 import { R157, KEY157, KIT157_URL } from './rocks157.js';   // (ROCKS-157: ORDER-157's rocks in Citadel, ?rocks157=1; off by default: not fetched)
 import { D1812, KEY1812, DESERT1812_KIT, DESERT1812_URL, KEY1812K, DESERT1812K_KIT, DESERT1812K_URL } from './desert1812plan.js';   // (DESERT-1812 b: the temple's way in from Temple-Park, fetched with the desert)
 
+import { BLEND_ON, KEY2212, BLEND_KIT, BLEND_URL } from './desertblend2212.js';   // (DESERTBLEND-2212: Desert Island's rocks and palms; ?desertblend2212=old: not fetched)
+
 // MAGIC-2 (MAGIC-613 proposal 2, toys613.js): ORDER-147's toys for the magic ball, fetched with the four busy hubs.
 // `?magic613b=old`: never fetched, nothing placed (the game as it was)
 export const MAGIC2 = typeof location === 'undefined' || !/[?&]magic613b=old\b/.test(location.search);
@@ -80,6 +82,7 @@ KITS[KEY147] = { on: MAGIC2, load: (u) => KIT147.load(u), geo: (name, kind) => K
 KITS[KEY1812] = { on: D1812, load: (u) => DESERT1812_KIT.load(u), geo: (name, kind) => DESERT1812_KIT.geometry(name, kind), url: DESERT1812_URL };
 KITS[KEY1812K] = { on: D1812, load: (u) => DESERT1812K_KIT.load(u), geo: (name, kind) => DESERT1812K_KIT.geometry(name, kind), url: DESERT1812K_URL };   // (DESERT-1812 D3: the D-1812 kit, the Hacienda's street lamps)   // (DESERT-1812 b: the temple's way in from the park)
 { const K157 = makeKit(KIT157_URL, 'kit157'); KITS[KEY157] = { on: R157, load: (u) => K157.load(u), geo: (name, kind) => K157.geometry(name, kind), url: KIT157_URL }; }
+KITS[KEY2212] = { on: BLEND_ON, load: (u) => BLEND_KIT.load(u), geo: (name, kind) => BLEND_KIT.geometry(name, kind), url: BLEND_URL };   // (DESERTBLEND-2212)
 const DATA = {};   // n → the export, once loaded
 // what was placed: { new: { 'n:name': count }, old: { 'n:name': count } } (old: ON but the kit was not there yet)
 export const STATS613 = { new: {}, old: {}, loads: [] };
@@ -106,7 +109,7 @@ export function kitsFor613(gid) {
   // (VEHICLES-141, KEY141: Citadel's crane barge and list cart, the desert's ferry and hand cart, Ballastra's boats, raft
   //  and barrow, the isles' cloud skiffs, ore cart and gondola, Wannie's mine's ore carts)
   if (gid === 'citadel') return [135, key139('citadel'), KEY141, K138.citadel, K138.isles, KEY147, ...(ST1412 ? [KEY153, KEY154] : []), ...(R157 ? [KEY157] : [])];   // (STONE-1412: the steps' stone and the ground's relief)   // (ROCKS-157: the rocks by the paths, ?rocks157=1)
-  if (gid === 'desert') return [130, 135, key139('desert'), KEY142, KEY141, K138.desert, KEY147, ...(D1812 ? [KEY1812, KEY1812K] : [])];
+  if (gid === 'desert') return [130, 135, key139('desert'), KEY142, KEY141, K138.desert, KEY147, ...(D1812 ? [KEY1812, KEY1812K] : []), ...(BLEND_ON ? [KEY2212] : [])];
   if (gid === 'hamalayi') return [131, 135, key139('hamalayi'), KEY142, K138.hamalayi, KEY147];
   if (gid === 'zeelich') return [132, 133, 135, key139('zeelich'), KEY142, K138.zeelich, K138.isles, KEY147];
   if (gid.startsWith('isle_')) return [132, 133, 135, key139('isles'), KEY142, KEY141, K138.isles];

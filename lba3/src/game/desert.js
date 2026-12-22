@@ -85,6 +85,7 @@ import { dt2Ground, dt2VisY, dt2Splat, dt2Color, dt2Clear, dt2SaneSpot } from '.
 import { buildTown2, dt2H } from './deserttown2build.js';
 import { rimGround, rimSplat, rimColor, rimClear, rimSaneSpot } from './desertrim2112.js';   // (DESERTRIM-2112: the north-west plain's rock ring and earth; ?desertrim2112=old)
 import { buildRim } from './desertrim2112build.js';
+import { blendPalm } from './desertblend2212.js';   // (DESERTBLEND-2212: rocks and palms from Blender; ?desertblend2212=old)
 import { hfGround } from './desertflat.js';   // (HARBOURFLAT-2012: the harbour's sand and every paved area level, each one plane or one straight ramp; ?harbourflat=old: as before)
 import { FINISH2112, QUAY2112, quayGround, quayNoWarm } from './finish2112.js';   // (FINISH-2112: the quay street's east end, level paving and a flight to the arch; ?finish2112=old)
 import { buildFinishDesert } from './finish2112desert.js';
@@ -922,7 +923,8 @@ const frondG = () => cached('frond', () => {
 // average the old palm's 6 m crown top. null: the kit is not here or `?nature142b=old` (the old palm)
 export const PALM142_K = 1.12;
 const PALM142_LEAF = () => pm('#ffffff', 0.8, { vertexColors: true, name: 'palm142leaf' });
-const palm142 = (v) => {
+const palm142 = (v, dry = false) => {
+  if (N142B) { const N = blendPalm(v, dry); if (N) return N; }   // (DESERTBLEND-2212: the palms from Blender, green or dry; ?desertblend2212=old-palms: ORDER-142's)
   const t = geo142b('palm' + v), wood = t && piece142Slot('palm' + v, 'wood'), dates = t && piece142Slot('palm' + v, 'stone'), fronds = t && piece142Slot('palm' + v, 'cloth');
   if (!wood || !fronds) return null;
   return cached('palm142_' + v, () => {
@@ -2403,10 +2405,10 @@ export function* buildDesertSteps(scene, physics) {
   let palmN = 0;
   const staticPalm = (px, pz, s, ry, off = false, dry = false) => {   // (DESERTTOWN2-2112: dry, its fronds straw, as the original's two on the harbour's lawn)
     if (off) { palmN++; return; }   // (DESERT-1812 D1: a palm not planted still counts, so the rest keep their kinds)
-    const N = palm142(palmN++ % 3);   // (NATURE-142 part 2: ORDER-142's palm, the variant by the palm's number: the trunk and the crown each in the island's batch; null: the old one)
+    const N = palm142(palmN++ % 3, dry);   // (NATURE-142 part 2: ORDER-142's palm, the variant by the palm's number: the trunk and the crown each in the island's batch; null: the old one)
     if (N) {
       const y = H(px, pz) - 0.1, k = s * PALM142_K;
-      B.add(N.trunk, mat613(), px, y, pz, 0, ry, 0, k); B.add(dry ? dryFronds(N.fronds) : N.fronds, PALM142_LEAF(), px, y, pz, 0, ry, 0, k);
+      B.add(N.trunk, mat613(), px, y, pz, 0, ry, 0, k); B.add(dry && !N.own ? dryFronds(N.fronds) : N.fronds, PALM142_LEAF(), px, y, pz, 0, ry, 0, k);
       col({ type: 'cyl', x: px, z: pz, r: 0.24 * k, top: y + N.top * k, seeThrough: true });
       return;
     }
