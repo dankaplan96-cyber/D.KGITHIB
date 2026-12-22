@@ -22,7 +22,7 @@ import { loadDome118 } from './dome118.js';   // (ORDER-118: the west islet's to
 import { geo613, mat613 } from './props613.js';   // (VEHICLES-141: the crane's barge; ?vehicles141=old: the code-built one)
 import { KEY141 } from './vehicles141.js';
 import { DORANBOAT2112 } from './desertown2112.js';   // (DORANBOAT-2112: one ferry model on every route; ?doranboat2112=old)
-import { ferry2112 } from './ferry2112.js';
+import { ferry2112, PUBLIC } from './ferry2112.js';
 import { P117, geo117 } from './props117.js';   // (ORDER-117: the harbour's net heap, benches and signposts rebuilt in Blender; ?props117=old: before)
 import { buildHarbourShed } from './harbourshed.js';
 import { mergeStatic } from '../engine/merge.js';
@@ -1500,7 +1500,7 @@ function buildFerry(W, parent, x, z) {
   cols.push(P.add({ type: 'box', x: x - 2.4, z: z + (Bm / 2 - 0.12), hw: 4.0, hd: 0.08, rot: 0, top: deckY + 1.0, noStand: true, seeThrough: true }));
   cols.push(P.add({ type: 'box', x: x + 4.0, z: z + (Bm / 2 - 0.3), hw: 1.4, hd: 0.08, rot: -0.25, top: deckY + 1.0, noStand: true, seeThrough: true }));
 
-  const glow = new THREE.PointLight('#5ae0ff', 2.5, 7, 2); glow.position.set(-1.6, deckY + 1.2, 2.6); grp.add(glow);
+  const glow = new THREE.PointLight(PUBLIC ? '#ffd9a0' : '#5ae0ff', PUBLIC ? 1.6 : 2.5, 7, 2); glow.position.set(-1.6, deckY + 1.2, 2.6); grp.add(glow);
   W.updaters.push((dt, tt) => {
     if (!grp.visible) return;
     grp.position.y = Math.sin(tt * 0.9) * 0.04 * (0.6 + W.storm);

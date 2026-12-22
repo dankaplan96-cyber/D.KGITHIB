@@ -29,6 +29,7 @@
 //
 // Heights the story may need: walking level Y0 = 6.0, platform deck DECK = 6.42 (both world y), cloud sea
 // R.cloudY = -3. Mill brakes are 3.0 m above the ground; the old mill's balcony (R.millTop.y) is 8.75 m up.
+import { V2212, patienceName } from './vehicles2212.js';
 import { placeTag } from '../engine/placetag.js';
 import { skyTinted } from '../engine/lightsky.js';
 import * as THREE from 'three';
@@ -1256,8 +1257,12 @@ export function* buildZeelichSteps(scene, physics) {
     FB.add(cached('envband', () => new THREE.TorusGeometry(2.03, 0.08, 6, 30).rotateY(Math.PI / 2)), brassM(), -0.8, deckY + 6.6, 0);
     FB.add(boxUV(bbox(1.4, 1.1, 0.12, 0.04, 1), 1), tealM(), -4.6, deckY + 6.6, 0);
     for (const [ax, az] of [[-3.6, -1.2], [-3.6, 1.2], [1.6, -1.2], [1.6, 1.2], [-1, -1.3], [-1, 1.3]]) rod(FB, [ax, deckY + 1.9, az], [ax * 0.95 - 0.2, deckY + 5.0, az * 1.3], 0.025, darkSteel(), 5);
-    FB.add(emq(), emblemMaterial(), -0.8, deckY + 6.6, 2.05, 0, 0, 0, 1.4);
-    FB.add(emq(), emblemMaterial(), -0.8, deckY + 6.6, -2.05, 0, Math.PI, 0, 1.4);
+    // (VEHICLES-2212: she is Captain Ossel's, not the Project's: her name on both sides of the envelope; ?vehicles2212=old-patience)
+    if (V2212.patience) { const nm = patienceName(); FB.add(nm.geo, nm.mat, -0.8, deckY + 6.6, 0); }
+    else {
+      FB.add(emq(), emblemMaterial(), -0.8, deckY + 6.6, 2.05, 0, 0, 0, 1.4);
+      FB.add(emq(), emblemMaterial(), -0.8, deckY + 6.6, -2.05, 0, Math.PI, 0, 1.4);
+    }
     // bow lamp and gangway
     rod(FB, [4.5, deckY + 0.4, 0], [4.7, deckY + 2.4, 0], 0.06, brassM());
     FB.add(cached('glb', () => new THREE.SphereGeometry(0.13, 12, 8)), glowCyan(), 4.72, deckY + 2.5, 0);
