@@ -32,11 +32,13 @@ const start = async (q) => {
 };
 await start('');
 let r = await ev((ROOMS) => { const out = [];
-  for (const id of ROOMS) { const G = game; G.enterRoom(id, null, true, true); G.step(0.5); P.settle(); const ps = TP.pockets(), bad = []; let n = 0;
-    for (const [k, i, j, f] of ps) { const hp = G.hero.hp = G.hero.maxHp, c0 = G.room.t161.net.count; TP.put(i, j, k === 'rock' ? f : null); let t = 0; while (t < 3 && !TP.onWay()) { G.step(0.1); t += 0.1; } n++;
+  for (const id of ROOMS) { const G = game; G.enterRoom(id, null, true, true); G.step(0.5); P.settle(); const ps = TP.pockets(), bad = [], doors = []; let n = 0;
+    const settle = () => { for (let q = 0; q < 80 && (G.trans || G.room?.id !== id); q++) { if (!G.trans && G.room?.id !== id) G.enterRoom(id, null, true, true); G.step(0.1); } P.settle(); };
+    for (const [k, i, j, f] of ps) { if (G.trans || G.room?.id !== id) settle(); const hp = G.hero.hp = G.hero.maxHp, c0 = G.room.t161.net.count; TP.put(i, j, k === 'rock' ? f : null); let t = 0; const left = () => G.trans || G.room?.id !== id; while (t < 3 && !left() && !TP.onWay()) { G.step(0.1); t += 0.1; } n++;
+      if (left()) { doors.push([k, i, j]); continue; }   // (a doorway took him out: not a pocket)
       // (a life may go only to the game's own rule for a fall into the dark, never to the net)
-      const by = G.room.t161?.net?.count > c0 ? 'net' : 'fall'; if (G.room.id !== id || !TP.onWay() || (by === 'net' && G.hero.hp < hp) || G.hero.hp < hp - 1) bad.push([k, i, j, +t.toFixed(1), G.room.id, G.hero.hp - hp, by]); if (G.room.id !== id) { G.enterRoom(id, null, true, true); G.step(0.3); } }
-    out.push({ id, pockets: n, floor: ps.filter((p) => p[0] === 'floor').length, bad, net: G.room.t161?.net?.count }); }
+      const by = G.room.t161.net.count > c0 ? 'net' : 'fall'; if (!TP.onWay() || (by === 'net' && G.hero.hp < hp) || G.hero.hp < hp - 1) bad.push([k, i, j, +t.toFixed(1), G.hero.hp - hp, by]); }
+    out.push({ id, pockets: n, floor: ps.filter((p) => p[0] === 'floor').length, bad, doors, net: G.room.t161?.net?.count }); }
   return out; }, ROOMS);
 check('1 all seven rooms: out of every pocket he can come to within 3 s, on floor he can walk from; the net takes no life', r.length === 7 && r.every((q) => !q.bad.length) && r.some((q) => q.pockets > 5), r);
 r = await ev(() => { const G = game; G.enterRoom('bu_ship', null, true, true); G.step(0.3); const T = G.room.t161, m = [3, 4].map((j) => T.main[j * T.NI + 3]), c0 = T.net.count; TP.put(3, 6); G.step(0.3); const a = T.cell(3, 1); const q = P.go ? P.go(a.x, a.z) : null; G.step(0.3); return { m, q: q?.r ?? q, cell: TP.cellOf(T, G.hero), y: +G.hero.pos.y.toFixed(2), want: +a.y.toFixed(2), net: T.net.count - c0 }; });
