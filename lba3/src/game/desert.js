@@ -48,6 +48,7 @@ import { rng, smoothstep, distToSegment } from '../engine/math.js';
 import { rockGeometry } from './vegetation.js';
 import { shuttleTraffic } from './shuttle.js';
 import { buildKesh, keshFlat, keshBank, keshDrift, keshClear, DRIFT_H, YACHT_ROUTES, routeDist } from './keshlife.js';
+import { POOLS2112, dryBasins, withBasins } from './desertpools2112.js';   // (DESERTPOOLS-2112: the original's sand paths at height 0 are land, not sea; ?desertpools2112=old)
 import { CELL as OC, NX as ONX, NZ as ONZ, W as OW, D as OD, UNIT as OU, HEIGHTS as OHEIGHTS } from './desert-layout.js';
 import { fitAdd, FIT } from './worldfit.js';
 import { roomOcc } from './roomocc.js';
@@ -247,7 +248,7 @@ function keepMix(x, z) {
 // signed distance to the coast (m, + inland) on a 1 m grid over the patch, from the original's land plus our keeps
 const CD_STEP = 1, CD_N = SIZE / CD_STEP + 1;
 let CD = null, KD = null;
-let CDE = null, OS = null, EH = null, ES = null;   // (EDGES-168: buildCoast below)
+let CDE = null, OS = null, EH = null, ES = null, CDP = null;   // (EDGES-168: buildCoast below; CDP, DESERTPOOLS-2112: the coast with the basins the island shuts in dry)
 function buildCoast() {
   const n = CD_N, h0 = SIZE / 2, land = new Uint8Array(n * n);
   KD = new Float32Array(n * n);
@@ -282,6 +283,7 @@ function buildCoast() {
   // EDGES-168: the original's coast drawn smooth: its land/sea mask blurred (σ 1.5 m) and cut at half, which rounds the
   // 1.71 m grid's stair steps off and keeps every inlet, pool and point wider than ~2 m; only away from our places,
   // tracks, the pier, the cove and the rill (ES: the share, itself smoothed). The ground's own coast (CDE) follows it
+  const dry = POOLS2112 ? dryBasins(land, n) : null;
   if (EDGES168) {
     const I = new Float32Array(n * n), W = new Float32Array(n * n);
     for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const k = j * n + i, x = -h0 + i * CD_STEP, z = -h0 + j * CD_STEP; I[k] = land[k]; W[k] = coastSmoothW(x, z, KD[k], CD[k]); }
@@ -290,6 +292,7 @@ function buildCoast() {
     const di = dist(1), dd = dist(0);
     CDE = new Float32Array(n * n);
     for (let k = 0; k < n * n; k++) CDE[k] = land[k] ? di[k] - CD_STEP / 2 : -(dd[k] - CD_STEP / 2);
+    if (POOLS2112) { const own = land.slice(); withBasins(land, dry, n); const pi = dist(1), pd = dist(0); CDP = pi.map((v, k) => (land[k] ? v - CD_STEP / 2 : CD_STEP / 2 - pd[k])); land.set(own); }
     // and the original's low banks along it (under ~3 m: sand, not the rock), their stair-stepped edges, smoothed
     // (σ 1.6 m) within ~6 m of that coast
     const H0 = new Float32Array(n * n);
@@ -499,6 +502,9 @@ function heightFn(x, z) {
   }
   let out = cd < 0 ? Math.max(-3.2, Math.min(h, -0.4 + sl * cd)) : h;
   out = seaDeep(x, z, out, cd, SIZE / 2);   // (EDGES-168: the open sea deepens to the patch's edge)
+  // (DESERTPOOLS-2112: a basin of water the island shuts in is the original's sand path: dry, level with the paths' dry
+  //  parts; raised only, and by the open sea no higher than its beach)
+  if (CDP && out < 0.05) { const cp = gridE(CDP, x, z); if (cp > gridE(CDE, x, z) + 0.01) out = Math.max(out, Math.min(0.05, -0.4 + 0.45 * cp)); }
   // the islet's cove floor, held just above the water (the original's door there stands at the waterline: desertold.js)
   const cv = coveAt(x, z);
   if (cv > 0) out = Math.max(out, 0.75 * cv);

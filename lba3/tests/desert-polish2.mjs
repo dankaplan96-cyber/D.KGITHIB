@@ -29,6 +29,8 @@ const ev = (f, a) => page.evaluate(f, a);
 //  edge (56.3, -103.9), and the walks after it began in the water, where the harness's planner found no way out (3a, and
 //  CLOUD_ORDERS 19.12's 1e/2c). By held keys he walks out of there west, north and south at full speed: no snag. The
 //  waypoint is the inlet's dry west bank, on the path (ground 1.1 m): (53.5, -104.0), in sections 1, 2 and 4)
+// (DESERTPOOLS-2112: the original has no inlet there; that was its dry sand path at height 0, and it is dry now. The
+//  waypoint stays: it is on dry ground on both)
 const CH4 = () => { const G = game; P.settle();
   Object.assign(G.flags, { prologueDone: true, intro: true, chapter: 1, chapterKey: 'project', c1_started: true, c1_done: true, c1_radio: true, c1_veskGone: true, c1_plan: true });
   G.hero.hasBall = true; G.story.nextChapter(); P.settle();
