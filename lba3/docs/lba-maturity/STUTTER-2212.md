@@ -9,7 +9,8 @@ UHD 630), in Chrome, and names fights, the camera's turn and random places. Regi
 
 - **On:** a small sign at the bottom right. F8 marks "I felt one now" and keeps the 4 s before it. Every frame over 1.5
   refreshes is kept (the last 300, and the 40 longest in view): place, fight, camera turning, our own work before it, what
-  the game already noted (`why`), the browser's long-frame data, an autosave, an area just built, a garbage collection near it.
+  the game already noted (`why`), the browser's long-frame data, an autosave, an area just built, a garbage collection near it,
+  and what grew in the frame before: programs, textures, geometries, lamps lit, shadow draws, and the KB sent to the GPU.
   A line a minute: frame rate, late frames, heap, GPU resources, the browser's frame clock. Preset and clock changes are events.
 - **Save** (the row under the switch): the results screen with the text, and `lba3-stutter-<date>.txt` in Downloads. From the
   title only the file. Nothing is sent. Nothing is written to storage in play; as the page goes away (Quit to title and Retry
