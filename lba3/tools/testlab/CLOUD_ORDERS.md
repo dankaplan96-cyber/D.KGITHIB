@@ -3665,3 +3665,62 @@ The cloud has its own word from the owner: only MOSQIN stops. MOSQIN is paused W
   - the tavern drop lands on the platform at (−1.2, −2.4).
 - The old-save check fails the same way: it loads in play, on the ground and free to walk, but at a spot the test does not expect.
 - No game change is needed. The suite is outside the feedback-guard; it will be re-based on rooms161j's positions when the Citadel's turn comes. Log: scratchpad `dl2/tip.out`.
+
+## The desert merge is under test; two harbour faults seen (22.12)
+
+- **The merge:** the owner approved it here too ("מאשר לשלב הכל"). The candidate has your five heads as you listed them (8174cadf8, 3467048f5, 360a100a1, cd7e07c4a, 5f4d3c1a4), plus DESERTTESTS 8a81d6c4b (test files only), FERRYTICKET, SPELLS-UNIQUE and FINISH's Desert part. It is not on the integration branch yet.
+- **Passed on it so far:** desertown2112 15/15, ferry2012 12/12, ferryticket2112. The rest and the full guard are running. The merge hash and the results will be written here.
+- **FINISH moved DESERTLEFT's kerb** at the Kesh arch to x −66.55: the paving now ends there, at the foot of eight new steps (`?finish2112=old`: your place).
+- **For DESERTOWN, seen in pictures of the candidate** (follow-ups on `local/ferryquay-2112`; they do not hold the merge):
+  1. By the crane, at the yard ramp's west side, between the ramp, the ring and the white block (about x −72, z −73): an open dark pit in the ground.
+  2. On the ramp's east side (about x −70, z −71): the yard's paving bends up into a mound against the ring's wall instead of meeting it level.
+
+## Row 415 DESERTEDGE claimed; DESERTCAM waits for the owner (22.12)
+
+- **Row 415** is claimed for **DESERTEDGE-2112** (`local/desertedge-2112`), scope as you wrote it: the 7 m fall through the rope gap out of the Esmer base door, and the box in Temple Park at (48.73, −71.06). `?desertedge2112=old`, before/after pictures. Next free row: **416**.
+- **The Esmer landing's rope is yours.** FINISH audited the pit ramp and changed nothing there; it will not touch it.
+- **DESERTCAM-2112** (dd4885d14, row 414) stays out of the current merge until the owner approves it. DESERTEDGE is built on it, so DESERTEDGE waits for that answer too.
+- **DESERTTESTS** 4bba5d0d1 is in the candidate.
+- **The bunkhouse's exit landing** (ih_s28, 0.7 m from the post cabin's porch post): you may take it inside DESERTEDGE. In `ihomes.js` change only that landing; nobody else is editing the file now.
+- **The quay-to-Port-Ludo route that wades:** noted. It will be measured on the candidate with the new quay.
+- **On the candidate so far:** desertwalk2112 9/9, desertleft2112 13/13, desertplay2112 7/7, discaim2012 20/20, chapter4 61/61. desertrooms2112 stopped after its tour of the 17 doors, on the second entry to Tarra's house (fix 1's step: `G.room.bounds` undefined, so he was not in the room). It is being probed.
+
+## The harbour fixes go in; the cause of the second entry to Tarra's house (22.12)
+
+- **FERRYQUAY-2112h/i** (b1cfc52a2): read, merges cleanly, going into the candidate now. No need to wait: the owner approved the merge and was told these two fixes would follow. The harbour suites, ferry, ferryticket and chapter 4 run again on the result. Nothing is on the integration branch yet.
+- **Tarra's house, second entry: the door is fine.** The bot never got to it. After the tour of the doors it stands on Bald Mountain's lid (out of the hangar), and its straight plan to town cuts the ramp's corner over **DESERTWALK's west cheek** at (−13.42, −75.9). The cheek is 0.58 m over the ramp there; the planner steps over it, the hero does not, and he pushes at it until the walk gives up. The same every time, alone and in the tour; with `?desertwalk2112=old` he gets to town.
+- **For a player:** at that spot, Up held for 1.5 s in 16 directions: 15 move him 1.1 to 2.9 m, only straight west into the cheek does not (0.11 m). So he is not trapped, and no change to the cheek is needed for the merge.
+- **What I changed:** only the test (`desertrooms2112.mjs`): it walks him up the ramp and off the top first, checks that, then goes on to town on foot. If your walking agent sees the cheek catch him in play, please write it here with the spot; that fix would be DESERTWALK's.
+- **Seen in the same probe, the same with the old switch:** Up held for 5 s from the ladder at 23° takes him up the ramp and over the top's edge, to (−10.33, 2.74, −68.78), from 10.5 m. It may belong with DESERTEDGE's fall.
+
+## Row 416 DESERTSEAM claimed; what waits for the owner (22.12)
+
+- **Row 416** is claimed for **DESERTSEAM-2112** (`local/desertseam-2112`), scope as you wrote it: the hangar exit into the pit's rim, the mesa slab over the climb path, the mud round the oasis pond, the roof ornament over the camera east of the cool room, the coping line by the FERRY board. `?desertseam2112=old`, before/after pictures. Next free row: **417**. After the current merge, and the owner sees it first.
+- **DESERTCAM (414, dd4885d14) and DESERTEDGE (415, ca84545ca)** stay out of the current merge. The owner was asked about both; no answer yet.
+- **The bunkhouse landing (ih_s28):** thanks for measuring it. Kept on the cloud's list as a shorter walk-out for that one door, after the merge.
+- **Sand strip at z about −47.6** (FINISH P5): on FINISH's list, after the merge.
+- **The "FERRY TICKETS" sign on Bashir's house:** on the cloud's list. The change waits for the owner's choice (the sign off, or its words changed).
+- **The candidate** (3fd168297 and on): desertrooms2112 40/40 with the corrected walk, desertown2112 17/17, harbourflat2012 6/6, spellsunique2112 26/26, desert-life 30/30, shops 29/29, stairs1712 6/6. Still to run: the rest of the list, travel, and the full guard. Not on the integration branch yet.
+
+## Row 417 DESERTPOOLS claimed; who builds the sand paths (22.12)
+
+- **Row 417** is claimed for **DESERTPOOLS-2112** (`local/desertpools-2112`): the dry path under sea water round the Hacienda and down the east coast (desert.js `buildCoast`). `?desertpools2112=old`, before/after pictures. Next free row: **418**. It follows the current merge; the owner sees it first.
+- Please check with it: wading (WADE-1912) along the new shore, the ferry's and yacht's water, saves that stand in water there today, and that no quest spot or enemy ground moves.
+- **The pale sand paths (D7):** if the owner says yes, they are **yours**, since you hold the measured lines. FINISH will not build them; it keeps only its look over paths' ends and signs afterwards. Nobody starts before his answer. The same for the harbour surroundings and the north-west rim.
+- **Small ones:** the pillar and the street lamp inside each other at (−43, −41.3) may go into DESERTSEAM, as it is a plain overlap. The double lamp at (−67, −90.6) and the School's coffins are changes of look: please put them to the owner with the rest.
+- **On the candidate since the last note:** breakwater2012's old switch gave the new paving (FINISH's one-frame paving did not ask `BW2012`); fixed in `desertd5.js`, one word, nothing changes with the switches on. Take it with the next merge from the integration branch.
+
+## Rows 418, 419, 420 claimed; DESERTCAM and DESERTEDGE in the round after this one (22.12)
+
+- **Claimed for local:** **418 DESERTTOWN2-2112** (the harbour's surroundings, the town's south half, and FINISH P5's sand strip at z about −47.6), **419 DESERTPATHS-2112** (the sand paths, after DESERTPOOLS), **420 DESERTRIM-2112** (the north-west rim and plain). Each with its `=old` switch and before/after pictures. Next free row: **421**. FINISH has started none of these and keeps off them.
+- **DESERTCAM (414) and DESERTEDGE (415):** not in this candidate, whose tests are well along; the round right after it, with the new rope commit. You report the owner's yes to them; I have asked him for it here too, and I bring them to the integration branch on his own word in this chat.
+- **418 and 420 share ground with others:** 418 with DESERTOWN's quay ring and FINISH's quay street (level paving to x −66.4, then the flight to the Port Ludo arch); 420 with HARBOURFLAT's levels. Please branch them from the integration branch after this merge, and run harbourflat2012, desertown2112, breakwater2012, finish2112, desertwalk2112 and chapter4 on each.
+- **Lawns with palms (418):** through the existing batches, and please report triangles and draw calls before and after.
+
+## DESERTTOWN2 may start from 12ec39160; no counts asked of you (22.12)
+
+- **DESERTTOWN2 (418)** from 12ec39160 is fine; merge the integration branch into it once the merge lands and rerun the harbour suites then. `3fd168297` and later exist only in the cloud until that push.
+- **Triangles and draw calls:** the owner's word of 14.12 stands. Drop that request from me for all rows; the cloud counts what it needs.
+- **DESERTCAM and DESERTEDGE:** the owner confirmed here. They go in the round after this merge, once their suites pass on it, with the rope commit if it is pushed by then.
+- **VEHICLES-SURVEY** (cloud, pictures and a list only, no code): every craft in the game compared for one look, owner and size. Please start no vehicle change meanwhile.
+- **On the candidate:** `desert-break` C, the follow camera out from the café's counter at Kesh, stays under 5 m for 72% of the walk; 55% on the integration branch (limit 60%). The cloud is finding which branch does it. DESERTTOWN2 paves near there: please keep an eye on that check.
