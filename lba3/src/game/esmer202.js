@@ -37,7 +37,7 @@ import { quiet613 } from './doors613.js';   // (DOORS-613: the drawn doors that 
 import { W167T, mesaDrifts167 } from './world167t.js';   // (WORLD-167t: the top's sand; ?world167=old)
 import { DW2112 } from './desertwalk2112.js';   // (DESERTWALK-2112 lid: the pit's and the ramp's ground; ?desertwalk2112=old)
 import { DESERTROOMS2112 } from './desertrooms2112.js';   // (DESERTROOMS-2112: the side rooms' daises decked, the dorm's fall of rock in stone)
-import { landingRope } from './desertedge2112.js';   // (DESERTEDGE-2112: the landing's rope stops him; ?desertedge2112=old)
+import { climbRope } from './desertedge2112.js';   // (DESERTEDGE-2112: the climb's rope stops him; ?desertedge2112=old)
 
 
 export const E202 = (() => { try { return new URLSearchParams(globalThis.location?.search || '').get('esmer202') !== 'old'; } catch { return true; } })();   // (approved 29.11: the default; ?esmer202=old)
@@ -297,9 +297,9 @@ export function buildEsmerPlaces(C) {
       B.add(cyl(0.06, 0.07, 1.05, 6, 0), M.darkWood, px, py + 0.5, pz);
       col({ type: 'cyl', x: px, z: pz, r: 0.09, top: py + 1.0, noStand: true, seeThrough: true });
       if (prev) rod(B, [prev[0], prev[1] + 0.9, prev[2]], [px, py + 0.9, pz], 0.018, M.rope, 4);
-      prev = [px, py, pz]; posts.push(prev);
+      prev = [px, py, pz]; posts.push([px, py, pz, p.y]);
     }
-    out.rope = landingRope({ R, col, W, posts, centre: EB.mound });
+    out.rope = climbRope({ R, col, W, posts, centre: EB.mound });
   }
 
   // ---------------------------------------------------------------- the base's round door in the cut face

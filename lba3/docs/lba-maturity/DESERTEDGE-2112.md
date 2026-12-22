@@ -9,7 +9,7 @@ The way out faces the landing's outer edge. The climb was approved with "rope po
 (ESMERBASE-202.md), so the edge is not a way down. No piece of rope is missing: the rope was only drawn, and between the
 posts he walked under it, 7 m down.
 
-The rope between the landing's four posts (three spans) now stops him. Nothing new is drawn, and the ball and the camera's
+The drawn rope now stops him: first the landing's three spans, then (the owner, 22.12) the climb's, from post 1 to post 13. Nothing new is drawn, and the ball and the camera's
 sight pass it as before. The path is open both ways.
 
 - Out of the door, Up held 3 s: he stays at 7 m. With Left or Right added he walks off along the landing.
@@ -17,27 +17,30 @@ sight pass it as before. The path is open both ways.
 - A save on the rope's line or up to about half a metre outside it loads him on the landing, free to walk. Further out the
   cliff is too steep to stand on.
 
-## The rest of the rope: for the owner to decide
+## The whole climb
 
-Everywhere else on the climb the rope is still only drawn. Walking straight out under it from the middle of the path
-(measured before the fix; the posts are counted from the foot, 0 to 14):
+The posts are counted from the foot, 0 to 14. "Before" is where he ended walking straight out under the rope from the
+middle of the path. He lost no health in any of those falls.
 
-| Between posts | Path height | Ends up |
-|---|---|---|
-| 0–1 | 2.9 m | on the sand beside it, no fall |
-| 1–2 | 3.5 m | 1.3 m down |
-| 2–3 | 4.1 m | 3.3 m down |
-| 3–4 | 4.6 m | 4.3 m down |
-| 4–5 | 5.2 m | 5.1 m down |
-| 5–6 | 5.7 m | 5.7 m down |
-| 6–7 | 6.3 m | 6.2 m down |
-| 7–10 | 7 m | the landing: closed now (was 6.8–6.9 m) |
-| 10–11 | 7.5 m | 7.4 m down |
-| 11–12 | 8.3 m | 7.8 m down |
-| 12–13 | 9.0 m | 8.3 m down |
-| 13–14 | 10.5 m | 9.5 m down |
+| Between posts | Path height | Before | Now |
+|---|---|---|---|
+| 0–1 | 2.9 m | on the sand beside it, no fall | open: people walk onto the path here |
+| 1–2 | 3.5 m | 1.3 m down | closed |
+| 2–3 | 4.1 m | 3.3 m down | closed |
+| 3–4 | 4.6 m | 4.3 m down | closed |
+| 4–5 | 5.2 m | 5.1 m down | closed |
+| 5–6 | 5.7 m | 5.7 m down | closed |
+| 6–7 | 6.3 m | 6.2 m down | closed |
+| 7–10 | 7 m | 6.8–6.9 m down | closed (the landing) |
+| 10–11 | 7.5 m | 7.4 m down | closed |
+| 11–12 | 8.3 m | 7.8 m down | closed |
+| 12–13 | 9.0 m | 8.3 m down | closed |
+| 13–14 | 9.6 m | 9.5 m down | **open: the only way up onto the top** |
 
-He lost no health in any of these falls. The same collider would close the rest.
+**Why the last span is open.** The top's concrete lies across the path's end there, and is too high to step onto before the
+last post. The way up goes round its corner, outside the drawn rope. With that span closed he could not reach the top by
+the climb (tried: stuck at (−20.6, 9.4, −84.7)). To close it, the concrete's west edge or the rope's last two posts would
+have to move.
 
 One more open edge, reported by the cloud's probe and not measured here: Up held 5 s from the hangar's ladder takes him up
 the X lid's ramp and over the top's edge, from 10.5 m down to (−10.33, 2.74, −68.78). The same with the old switches.
@@ -77,8 +80,13 @@ turns are simulated keys, clumsier than a player who looks where he goes.
 
 From `lba3/`: `SERVE=1 node --import file:///C:/Users/danka/dev/setup/pw-hook/register.mjs tests/desertedge2112.mjs`
 
-`desertedge2112` 8/8 (with `=old` the fall is back), `desertwalk2112` 9/9, `desertcam2112` 7/7, `chapter4` 61/61,
-`module-parse` PASS.
+With the whole climb closed: `desertedge2112` 12/12 (with `=old` the fall is back), `desertwalk2112` 9/9, `chapter4` 61/61,
+`module-parse` PASS. One earlier `chapter4` run ended when its browser page crashed, after 55 passes and no failed check; the
+rerun is the 61. `desertcam2112` 7/7 is from the landing's commit, not run again.
+
+The climb's checks: 245 pushes at seven headings and 36 walks by the keys at three, over every closed span: never through,
+and from every end spot free both up and down the path; the whole climb from the camp's path onto the top and back; the
+first span walked both ways; 36 saves on the line and 0.3 m either side, all free to walk, up on the path.
 
 `desertrooms2112` stops for the known planner reason: 32 checks pass (the whole door tour), then the test's walker cuts the
 corner of the X lid's ramp over DESERTWALK's west cheek and sticks, and the test ends without a verdict. The same with
