@@ -50,8 +50,8 @@ pictures, 5 are real stair flights with something to look at, and 3 are not flig
 Paths on Citadel were not audited in this pass (no `path-ends` run, no door-by-door check, no forks checked against
 signs or lamps).
 
-**Still to do on Citadel, when the owner returns to it:** close C1 (a cheek wall in the sea wall's masonry along the
-north side, or a rail as the promenade's), C2 (cheeks on the lighthouse steps), view C3 and C4 close; the path audit;
+**Still to do on Citadel:** run C1 and C2 (walks up, down and off the side; the scan; pictures), view C3 and C4 close;
+the path audit;
 Citadel's interiors (the tavern's cellar, the sewers, the lighthouse inside) were not covered.
 
 ## Desert Island (audited and fixed 21.12)
@@ -132,7 +132,8 @@ Pictures of the paths: `scratchpad/finish/work/dlook2/` (track ends, doors) and 
 - **DESERTOWN-2112 (the ferry quay paving):** P4, the promenade's west end; P5, the harbour's gap and sand court.
 - **DESERTLEFT-2112 (the Port Ludo arch's kerb):** after the merge (2202587c1) their kerb lies on the old paving's end,
   x -63.15, which is now the middle of D4's flight (its fourth tread, 1.78). With FINISH-2112 the kerb lies on the
-  paving's new end, x -66.55 (its east edge on the flight's foot), across the same width (`desert1812/kesh.js` KERB);
+  paving's new end, x -66.55 (its east edge on the flight's foot), centred on the street's line there (z 1.07),
+  4.1 m across as theirs (`desert1812/kesh.js` KERB; their check's samples: paved 0.3 m in, under 0.5 at 0.4 m past);
   `?finish2112=old` gives DESERTLEFT's place. `tests/desertleft2112.mjs` check 1 accepts either place. D4's cut still
   lowers the sand under the arch's north half (z 0.9 2.57 → 2.54, z 2.65 2.83 → 2.66); no kerb lies there now.
 - **DESERTWALK-2112 (the crater flight below the cemetery gate):** P6, the forecourt's west end beside it. Also on the
