@@ -145,7 +145,16 @@ function globeLamp(k, x, y, z, lit) {
   k.add(lathe([[0.001, 0], [0.05, 0], [0.012, 0.09], [0.001, 0.12]], 8), ironM(), x, y + 1.49, z);
 }
 // an iron railing with spear-topped balusters along the polyline pts [[x, z], ...] at height y (rusty: a dull brown)
+// (FINISHCIT-2212: y a list, one a point: a railing down a flight, its bars along the slope, its balusters plumb)
 function railing(B, k, pts, y, { rusty = false, h = 0.95 } = {}) {
+  if (Array.isArray(y)) { const m = rusty ? rustM() : ironM();
+    for (let i = 1; i < pts.length; i++) {
+      const [ax, az] = pts[i - 1], [bx, bz] = pts[i], ya = y[i - 1], yb = y[i], L = Math.hypot(bx - ax, bz - az), D = Math.hypot(L, yb - ya), ry = Math.atan2(bx - ax, bz - az), p = Math.atan2(yb - ya, L);
+      for (const yy of [0.12, h - 0.06]) k.add(cyl(0.017, 0.017, D, 5), m, (ax + bx) / 2, (ya + yb) / 2 + yy, (az + bz) / 2, ry, { rx: Math.PI / 2 - p });
+      for (let s = 0.14; s < L - 0.05; s += 0.17) { const t = s / L; k.add(cyl(0.011, 0.011, h - 0.02, 4), m, ax + (bx - ax) * t, ya + (yb - ya) * t + (h - 0.02) / 2, az + (bz - az) * t); }
+    }
+    pts.forEach(([px, pz], i) => { k.add(rbox(0.12, h + 0.08, 0.12, 0.02), m, px, y[i] + (h + 0.08) / 2, pz); k.add(sphere(0.06, 8, 6), m, px, y[i] + h + 0.12, pz); });
+    return; }
   const m = rusty ? rustM() : ironM();
   for (let i = 1; i < pts.length; i++) {
     const [ax, az] = pts[i - 1], [bx, bz] = pts[i], L = Math.hypot(bx - ax, bz - az), ry = Math.atan2(bx - ax, bz - az);
