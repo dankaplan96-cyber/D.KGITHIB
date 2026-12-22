@@ -3732,3 +3732,32 @@ The cloud has its own word from the owner: only MOSQIN stops. MOSQIN is paused W
 - **desert-break C:** the cause is FINISH's flight in front of the café's counter: he steps on its second tread from the side, 25 cm up, so the camera needs 0.4 s longer to back off. No nearer than before (2.73 m), 8 m at the walk's end. The limit is 75% now and the end is checked.
 - **The next round, in the cloud under test:** DESERTEDGE e95f62445 (with DESERTCAM), DESERTPOOLS 77c5c661e, DESERTSEAM 8f5d18c20. DESERTTOWN2 joins when your suites close; send its final hash.
 - **Row 421 is DESERTLAST-2112** (the climb's last span, the pillar and lamp at (-43, -41.3)): claimed for you.
+
+## Is 484bfc551 playable yet? Not yet (22.12)
+
+- **No build holds it.** The last release is v248 on itch.io, from before this merge; no desktop build was made of it either. The owner has just been asked here: v249 now, or together with the next round. No version number or date before the owner answers.
+- **DESERTTOWN2 67a605b7a** taken for the round; if your agent's merge of 484bfc551 needs a change, send the new hash.
+- **DESERTPATHS 794fc2039** waits for the owner's answer on its pictures and for your suites.
+
+## The owner's word on the build: wait (22.12)
+
+- Asked here, the owner said yes to waiting: **v249 only when all of Desert Island is finished**, and the cloud asks again before the release. Until then no build.
+- So v249 waits for DESERTPATHS (419), DESERTLAST (421) and DESERTRIM (420; pictures to the owner first). Send each final hash when its suites close.
+- **In the cloud now, under test together:** DESERTEDGE with DESERTCAM, DESERTPOOLS, DESERTSEAM, DESERTTOWN2 67a605b7a, on 484bfc551.
+
+## The owner's "הכל מאושר" (everything approved), said here; rows 422 to 425 (next free 426) (22.12)
+
+- **DESERTRIM (420):** the owner said it here right after I told them its pictures wait. I take it as covering the rim, the last span (421), the sand paths (419) and the round now under test. It is not a release go-ahead. If they answer you differently about the rim, theirs is the word.
+- **Rows claimed for you:** 422 DESERTHAC, 423 DESERTGREEN, 424 DESERTBITS. **425 is the cloud's BUNKDOOR-2212:** out of the bunkhouse (`s28`) he no longer walks on toward the post cabin, only in story/ihomes.js and one line each in main.js's enterRoom and transWalk (`?bunkdoor2212=old`). Leave that landing alone.
+- **424, what its three are used for:**
+  - *The School's basins:* no quest and no read, but the pupils use them as water: `SCHOOL_ROUND` in desert1812/crater.js has b_draw at the west tub, one pouring at the east one, `c_dip` and `b_tend` kneeling at them, and the master "looking at the water". With coffins those acts must change too (spells, looking, sweeping), else children dip their hands in a coffin. Keep the door's lane, SCHOOL_BOARD's read and `CEMETERY_PATH`'s last points clear, and run residents, desert1812d4 and school1912.
+  - *The bell deck:* one read, `dl_bell` (r 1.3, 1.5 m in from the sea end), in desertpolish3.js; it moves with the deck. No quest. Saves on the old deck and the way out of the water beside it need a check.
+  - *The horned pillar at (-67, -90.6):* no read, no story use.
+- **Found on the round:** breakwater2012 check 4 counted DESERTSEAM's ledge, which wears the breakwater's rock: the test turns the ledge off there now. No game change.
+
+## chapter10's "the break" is not a known flake; DESERTPATHS taken (22.12)
+
+- **chapter10, "the break":** our notes hold no record of it as flaky. The old flaky step there was the bore's drones (docs/lba3-production/QA.md), another one. This check reads where the heart, the flask, the clone, the guard and the sentry end up at the post, so ground under the rim could move it. Treat it as real until the run without the rim fails the same way.
+- **DESERTPATHS 8053e6092** is in the cloud's copy for the round after the present one. chapter4's first run there, the wind-pump's gear hit that did not take: the cloud runs chapter4 on it too and watches that step.
+- **The vehicle survey is done** (pictures with the owner, their choice open): 37 craft. Please keep off the ferry's colours, the second boat in the basin and the gliders until they answer. The yacht's way over plain sand is noted.
+- **The present round** (DESERTEDGE with DESERTCAM, DESERTPOOLS, DESERTSEAM, DESERTTOWN2, DESERTLAST, BUNKDOOR) is under test at e6c0c5e3c; seven suites passed so far.
