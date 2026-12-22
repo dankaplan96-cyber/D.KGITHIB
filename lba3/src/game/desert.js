@@ -48,6 +48,7 @@ import { rng, smoothstep, distToSegment } from '../engine/math.js';
 import { rockGeometry } from './vegetation.js';
 import { shuttleTraffic } from './shuttle.js';
 import { buildKesh, keshFlat, keshBank, keshDrift, keshClear, DRIFT_H, YACHT_ROUTES, routeDist } from './keshlife.js';
+import { COVE2212, coveGround, coveSplat, coveShore } from './desertcove2212.js';   // (DESERTCOVE-2212: the islet's cove the sea, waded to the cave; ?desertcove2212=old: sand)
 import { GREEN2112, greenClear, greenColor, greenSplat, greenLevel, buildGreen, greenSaneSpot } from './desertgreen2112.js';   // (DESERTGREEN-2112: the original's plants and grass; ?desertgreen2112=old)
 import { PATHS2112, pathAt, pathClear } from './desertpaths2112.js';   // (DESERTPATHS-2112: the original's pale sand paths; ?desertpaths2112=old: the brown tracks)
 import { POOLS2112, dryBasins, withBasins } from './desertpools2112.js';   // (DESERTPOOLS-2112: the original's sand paths at height 0 are land, not sea; ?desertpools2112=old)
@@ -513,7 +514,8 @@ function heightFn(x, z) {
   if (CDP && out < 0.05) { const cp = gridE(CDP, x, z); if (cp > gridE(CDE, x, z) + 0.01) out = Math.max(out, Math.min(0.05, -0.4 + 0.45 * cp)); }
   // the islet's cove floor, held just above the water (the original's door there stands at the waterline: desertold.js)
   const cv = coveAt(x, z);
-  if (cv > 0) out = Math.max(out, 0.75 * cv);
+  if (cv > 0 && !COVE2212) out = Math.max(out, 0.75 * cv);
+  out = coveGround(x, z, out);   // (DESERTCOVE-2212: the original's sea there; he wades (WADE-1912))
   // the pier's landward end steps onto sand at the deck's height: after the shore blend, which would otherwise
   // pull the ground there down to the sea floor (below the water line: a gap nobody can walk across)
   const ex = x - (DOCK.x + 17), w = D5 ? 0 : (1 - smoothstep(3, 12, Math.abs(z - DOCK.z))) * smoothstep(-2.5, -1.0, ex) * (1 - smoothstep(4, 8, ex));   // (DESERT-1812 D5: no pier)
@@ -654,6 +656,7 @@ function splatFn(x, z, h, slope, w) {
   if (E202) { const et = esmerTrack(x, z); if (et > 0) { w[3] = Math.max(w[3], 1.6 * et); w[1] *= 1 - 0.5 * et; w[2] *= 1 - et; } }   // (ESMERBASE-202: the climb's trodden dirt)
   rimSplat(x, z, h, w);   // (DESERTRIM-2112)
   dt2Splat(x, z, h, w);   // (DESERTTOWN2-2112: the lawns, the apron, the town's slabs on to the south quay)
+  coveSplat(x, z, h, w);   // (DESERTCOVE-2212)
   greenSplat(x, z, h, w);   // (DESERTGREEN-2112)
   parkSplatD6(x, z, w);   // (DESERT-1812 D6: Temple-Park's floor trodden earth inside its walls, the well's square sand)
 }
@@ -983,7 +986,8 @@ export function* buildDesertSteps(scene, physics) {
     const sea = new THREE.Mesh(new THREE.PlaneGeometry(1000, 1000), skyTinted(new THREE.MeshStandardMaterial({ map: t, color: '#d0fff0', emissive: '#70b8b8', emissiveMap: t, roughness: 0.25, metalness: 0.05 }), { emissive: true }));   // (P201: its glow follows the sky's hour)
     sea.rotation.x = -Math.PI / 2; sea.position.y = SEA_Y; sea.receiveShadow = true; group.add(sea);
     updaters.push((dt, time) => { t.offset.set(time * 0.006, time * 0.004); });
-    W260.addSea({ R, terrain, ox, oz, level: SEA_Y, old: sea });   // (WATER-265: Citadel's clear water round the island on High/Medium; this plane on Low)
+    const clear = W260.addSea({ R, terrain, ox, oz, level: SEA_Y, old: sea }); if (clear) coveShore(clear.U.uHeight.value, terrain, SEA_Y, THREE.DataUtils.toHalfFloat, THREE.DataUtils.fromHalfFloat);   // (DESERTCOVE-2212)
+       // (WATER-265: Citadel's clear water round the island on High/Medium; this plane on Low)
   }
 
   const B = new Batch(group);
