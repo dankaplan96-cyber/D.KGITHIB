@@ -28,6 +28,7 @@ import { prefetchTitleMusic, MOODS } from './engine/music.js';
 import { driveMouth, setVoiceMode } from './engine/voice.js';
 import { Perf, gpuQuality, oldGpuQuality, integratedGpu, startupMark, startupReport } from './engine/perf.js';
 import { Bench } from './engine/bench.js';
+import { StutterLog, STUTTER_URL } from './engine/stutterlog.js';   // (STUTTER-2212: the stutter recorder, off by default)
 import { arm613, save613, PERF613MENU } from './engine/perf613run.js';   // (PERF-RESEARCH-613: `?perf613run` starts the laptop's benchmark run once a game is in play)
 import { FitWatch } from './engine/autofit.js';
 import { AutoApply } from './engine/autoapply.js';
@@ -1971,7 +1972,8 @@ class Game {
   save(toast = true) {
     if (this.benching || this.hero.dead || this.state === 'title' || this.room?.id === 'arena') return 'skip';
     // (GEN-323: during a story scene, the game as the scene began; the autosave itself is made again at its end)
-    const r = store.put(SAVE_KEY, this.stamp(this.scene323?.held(true) ?? this.snapshot()));
+    const sv0 = performance.now(), r = store.put(SAVE_KEY, this.stamp(this.scene323?.held(true) ?? this.snapshot()));
+    this.stutter?.saved(performance.now() - sv0);   // (STUTTER-2212)
     if (r !== 'ok') { if (!this._saveWarned) { this._saveWarned = true; this.hud.toast(r === 'quota' ? 'toast_save_full' : 'toast_save_fail'); } return r; }
     if (toast) this.hud.toast('toast_saved');
     return r;
@@ -2399,6 +2401,7 @@ class Game {
           if (seg.dataset.setting === 'autoControls' && b.dataset.v === 'on') this._ctrlDev = null;
           // (MENU-296's two Auto flags follow the old page's one switch, so the new page reads it the same way)
           if (!MENU296 && (seg.dataset.setting === 'controls' || seg.dataset.setting === 'camera' || seg.dataset.setting === 'autoControls')) this.settings.moveAuto = this.settings.camAuto = this.settings.autoControls;
+          if (seg.dataset.setting === 'stutter') this.stutter.set(b.dataset.v === 'on');   // (STUTTER-2212)
           if (seg.dataset.setting === 'perf') this.perf.overlay(b.dataset.v === 'on');   // (MENU-296: On shows it now; F9 then shows or hides it)
         }
         this.applySettings();
@@ -2491,6 +2494,7 @@ class Game {
     { const q = new URLSearchParams(location.search), tester = q.has('perf') || q.has('dev') || q.has('bench') || !!window.desktop?.dev;
       addEventListener('keydown', (e) => { if (e.code !== 'F9' || (MENU296 && !tester && this.settings.perf !== 'on')) return; e.preventDefault(); if (!e.repeat) this.perf.overlay(); });
       if (q.has('perf') || (MENU296 && this.settings.perf === 'on')) this.perf.overlay(true); }   // (MENU-296: a stored On shows it from the start)
+    this.stutter = new StutterLog(this, { t }); if (STUTTER_URL || (MENU296 && this.settings.stutter === 'on')) this.stutter.set(true);   // (STUTTER-2212)
     addEventListener('blur', () => { if (this.state === 'cinematic') this.pause(); this._blurred = true; this.setBackground(); });
     // (BG-STUCK: a window that takes a key, a click or a moved mouse is the one in use, whatever the last report said: a
     //  "blur" whose "focus" never came (the user, 3.11: Esc in the desktop app, then 8 fps, BG_FPS, until the window
@@ -2606,6 +2610,14 @@ class Game {
         if (PERF613MENU) { this.bench.run613({ quality: 'balanced' }).then((text) => { if (!text) return; $('#bench-out').value = text; this.showScreen('benchres'); this.setState('pause'); save613(text); }); break; }   // (PERF613MENU: the laptop run, its file in Downloads)
         this.bench.run(MENU_QUALITIES).then((text) => { if (!text) return; $('#bench-out').value = text; this.showScreen('benchres'); this.setState('pause'); });
         break;
+      // STUTTER-2212: the stutter recorder's text: a file in Downloads, and with a game going on the results screen too
+      case 'stuttersave': {
+        const text = this.stutter?.text(); if (!text) { this.hud.toast('st_none'); break; }
+        save613(text, 'stutter');
+        if (this.cine || !this.hero || this.state === 'title' || !this.menuStack?.some((m) => m.id === 'pause')) { this.hud.toast('st_saved'); break; }
+        this.hideScreens(); $('#bench-out').value = text; this.showScreen('benchres'); this.setState('pause');
+        break;
+      }
       case 'benchcopy': {
         // (COPY613, the user 8.12: "Copy doesn't copy": on itch the game runs in a frame the browser denies the clipboard
         //  API; the old way, the text selected and copied, still works there. ?copy613=old: the clipboard API only)
@@ -2911,6 +2923,7 @@ class Game {
       music: () => t('set_h_music'), sfx: () => t('set_h_sfx'), voice: () => t('set_h_voice'),
       voiceMode: () => t('set_h_vm_' + (s.voiceMode === 'real' ? 'real' : 'expressive')),
       // (MENU-296: the master Volume, the overlay's switch)
+      stutter: () => t('st_h_' + (s.stutter === 'on' ? 'on' : 'off')), stuttersave: () => t('st_h_save'),   // (STUTTER-2212)
       volume: () => t('m296_h_volume'), perf: () => t('m296_h_perf_' + (s.perf === 'on' ? 'on' : 'off')),
     };
     if (MENU296) {

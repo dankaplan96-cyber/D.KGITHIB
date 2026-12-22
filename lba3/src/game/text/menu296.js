@@ -21,6 +21,12 @@ Object.assign(STR.en, {
   m296_q_now_high: 'Now: high detail.', m296_q_now_medium: 'Now: medium detail.', m296_q_now_low: 'Now: low detail.',
   m296_q_settling: 'Still adjusting.',
   // the performance overlay (F9): off for players, a switch for testers
+  // STUTTER-2212: the stutter recorder (src/engine/stutterlog.js)
+  st_label: 'Stutter Recorder', st_savelabel: 'Stutter Record', st_go: 'Save',
+  st_h_off: 'Turn it on, play as usual, and press F8 each time you feel a stutter. It notes the long frames and what caused them.',
+  st_h_on: 'Recording. Press F8 each time you feel a stutter. Save it here before you close the game.',
+  st_h_save: 'Shows what was recorded and saves it as a file in Downloads. Nothing is sent anywhere.',
+  st_sign: '● Recording · F8: a stutter', st_marked: '● Marked', st_none: 'Nothing recorded yet.', st_saved: 'Saved in Downloads.',
   m296_perf: 'Performance Overlay', m296_perf_off: 'Off', m296_perf_on: 'On',
   m296_h_perf_off: 'For testing. Turn it on to show frame times; then F9 shows or hides them.',
   m296_h_perf_on: 'Frame times in the top-left corner. F9 shows or hides them.',
