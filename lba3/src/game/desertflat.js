@@ -91,8 +91,9 @@ export const PAVED = [
   ...(FQB ? [{ id: 'yard-north', r: { x0: FQ.xW, x1: FQ.ramp.x0, z0: FQ.ramp.z0, z1: FQ.zO }, y: LV.yard, soft: 0, paved: true }] : []),   // (FERRYQUAY-2112b: the yard up to the ring's wall by the white blocks)
   ...(FQB ? [] : [{ id: 'rim-walk', r: { x0: YE.a, x1: P0.x1 + RIM, z0: NB.rev1, z1: P0.z0 + 0.4 }, y: QUAY, soft: 0.4, basin: true, paved: true }]),   // (FERRYQUAY-2112b: under the quay ring)
   { id: 'north-bank', r: { x0: YE.a, x1: P0.x1 + RIM, z0: NB.z0, z1: FQB ? FQ.zO : NB.rev1 }, y: northY, part: northPart, soft: 0, paved: true },
-  // (sand: the quay's west end down to the FERRY board's corner, one straight ramp; the arm's stone face south of it)
-  FQB ? { id: 'quay-west', r: { x0: -85, x1: FQ.xW, z0: FQ.ramp.z0, z1: -66.6 }, y: (x, z) => LV.yard + (QUAY - LV.yard) * clamp((x + 85) / (FQ.xW + 85), 0, 1) * clamp((z + 70) / 1.0, 0, 1), soft: 0.6, curved: true }   // (FERRYQUAY-2112b: up to the ring's head, the arm's west face line)
+  // (sand: the quay's west end down to the FERRY board's corner, one straight ramp; the arm's stone face south of it.
+  //  FERRYQUAY-2112f: level, the board on it)
+  FQB ? { id: 'quay-west', r: { x0: -85, x1: FQ.xW, z0: FQ.ramp.z0, z1: -66.6 }, y: LV.yard, soft: 0.6 }   // (FERRYQUAY-2112f: level with the yard's paving and the board's corner; the ring's head ends in its stone face (a ramp up to it, bent where it met the yard, was a ridge round the FERRY board))
     : { id: 'quay-west', r: { x0: -85, x1: P0.x0 - RIM + 0.4, z0: -71, z1: -66.6 }, y: (x, z) => LV.yard + (QUAY - LV.yard) * clamp((x + 85) / (P0.x0 - RIM + 0.4 + 85), 0, 1) * clamp((z + 71) / 2.0, 0, 1), soft: 0.6, curved: true },   // (its corner with the yard's rise: both ramps meet, bilinear; their ends on the ground grid's lines, so no fold inside a cell)
   { id: 'street', street: true, y: null, soft: 3.2, dry: true, paved: true },   // (the quay street: its own ramp, streetY)
 ];

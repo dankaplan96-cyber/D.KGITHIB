@@ -2,7 +2,7 @@
 // (base-07-dig), Desert Island, by the game's own movement (the player harness steers with the keys):
 //   1  FERRYQUAY: the basin's quay ring one level floor in the arm's paving (rays down), the ground under it never over
 //      it, water to its faces (no bank), its four faces straight; the boat where it was, clear; by the keys from the
-//      FERRY board round the ring, up the yard's ramp, up from the sand east of it
+//      head's west end by the FERRY board round the ring, up the yard's ramp, up from the sand east of it
 //   2  DORANBOAT (and BOATSAME): Desert Island's moored ferry, Citadel's and Port-Belooga's one model (the same geometry
 //      and materials); the films' crafts at both ends of desert ⇄ Citadel the same model
 //   3  ODDSTEPS: the plaza's stair ten even rises from the plaza (0.3) to the quay (2.3), no tread under the ground;
@@ -92,9 +92,9 @@ async function session(q) {
       let bg = null; D.group.traverse((q) => { if (!bg && q.isGroup && Math.abs(q.position.x - b[0]) < 0.05 && Math.abs(q.position.z - b[1]) < 0.05) bg = q; });
       out.board = { legs, y: bg && +bg.position.y.toFixed(3), ground: legs.map((_, k) => +H(b[0], b[1] + (k ? 1.0 : -1.0)).toFixed(3)) }; }
     { const pl = D.d5.pieces.find((p) => p.name === 'harbourPallet'); out.pallet = pl && { z: pl.z, y: pl.y, moved: pl.moved }; }
-    // by the keys: from the FERRY board onto the head, round the ring to its south side; up the yard's ramp; up from the
+    // by the keys: from the head's west end by the FERRY board, round the ring to its south side; up the yard's ramp; up from the
     // sand east of the ring
-    TT.put(-83.7 + 1.0, -68.4, Math.PI / 2);
+    TT.put(-81.6, -68.4, Math.PI / 2);   // (the head's west end: the FERRY board's sand is level below its face (FERRYQUAY-2112f))
     out.walk = TT.walk([[-79.5, -68.3], [-70, -67.8], [-56, -67.8], [-49.6, -64], [-49.6, -52], [-58, -49.6]]); out.wat = TT.here(); out.wclear = TT.clear();
     TT.put(-71.6, -72.6, Math.PI);
     out.ramp = TT.walk([[-71.4, -70.6], [-71.4, -68.2]]); out.rat = TT.here();
@@ -138,9 +138,9 @@ check('1 the quay ring: four floors and the channel\'s east quay in the arm\'s o
 check('1 the basin\'s water to its faces: the ground 0.25 m inside each face under the water (no bank, no slope)', r.wet.n > 40 && r.wet.wet === r.wet.n, r.wet);
 check('1 its four faces (the channel\'s on down its east quay) straight into the water (rays at three heights, every metre, within 2 cm of each line)', Object.values(r.face).every((f) => f.n > 10 && f.miss === 0 && f.off < 0.02), r.face);
 check('1 the boat in the basin where it was (z −61.2), clear of the north face (0.2 m or more); the pallet on the ring\'s top (2.30), moved under 0.6 m (1.6 m from the original\'s spot)', Math.abs(r.boat.z + 61.2) < 0.01 && r.boat.bow > -66.5 + 0.2 && Math.abs(r.pallet.y - 2.3) < 0.02 && r.pallet.moved < 0.6, { boat: r.boat, pallet: r.pallet });
-check('1 by the keys from the FERRY board onto the head and round the ring to its south side, on its top; up the yard\'s ramp; up from the sand east of it; down the channel\'s east quay on its top and off it onto the town (1.85)', r.chan.r === 'arrived' && Math.abs(r.cat.y - 2.3) < 0.05 && r.down.r === 'arrived' && Math.abs(r.dat.y - 1.85) < 0.06 && r.walk.r === 'arrived' && Math.abs(r.wat.y - 2.3) < 0.05 && r.wclear < 0.03 && r.ramp.r === 'arrived' && Math.abs(r.rat.y - 2.3) < 0.05 && r.east.r === 'arrived' && Math.abs(r.eat.y - 2.3) < 0.05, { chan: r.chan, down: r.down, dat: r.dat, walk: r.walk, ramp: r.ramp, east: r.east });
+check('1 by the keys from the head\'s west end by the FERRY board round the ring to its south side, on its top; up the yard\'s ramp; up from the sand east of it; down the channel\'s east quay on its top and off it onto the town (1.85)', r.chan.r === 'arrived' && Math.abs(r.cat.y - 2.3) < 0.05 && r.down.r === 'arrived' && Math.abs(r.dat.y - 1.85) < 0.06 && r.walk.r === 'arrived' && Math.abs(r.wat.y - 2.3) < 0.05 && r.wclear < 0.03 && r.ramp.r === 'arrived' && Math.abs(r.rat.y - 2.3) < 0.05 && r.east.r === 'arrived' && Math.abs(r.eat.y - 2.3) < 0.05, { chan: r.chan, down: r.down, dat: r.dat, walk: r.walk, ramp: r.ramp, east: r.east });
 check('2 one ferry on the route: the boat moored on Desert Island and the one at Citadel\'s pier the same model (one geometry, one material, the emblems)', !!r.boats.desert?.body && r.boats.desert.body === r.boats.citadel?.body && r.boats.desert.mat === r.boats.citadel.mat && !!r.boats.desert.emblem && r.boats.desert.emblem === r.boats.citadel.emblem, r.boats);
-check('1 the arm\'s face over the berth: the ground 0.15 m out from it under the water, every metre (no sliver of ground at the waterline); the FERRY board on its stone footing: both legs on it, level with its foot, the sand under it not over it', r.armFace.n > 25 && r.armFace.nd === 0 && r.board.y != null && r.board.ground.every((g) => g <= r.board.y + 0.005) && r.board.legs.every((g) => Math.abs(g - r.board.y) < 0.01), { armFace: r.armFace, board: r.board });
+check('1 the arm\'s face over the berth: the ground 0.15 m out from it under the water, every metre (no sliver of ground at the waterline); the FERRY board on the level sand: both legs on one level with its foot, the sand under it not over it', r.armFace.n > 25 && r.armFace.nd === 0 && r.board.y != null && r.board.ground.every((g) => g <= r.board.y + 0.005) && r.board.legs.every((g) => Math.abs(g - r.board.y) < 0.01), { armFace: r.armFace, board: r.board });
 const rises = r.stair.tops.map((t, i, A) => (i ? +(A[i - 1] - t).toFixed(3) : null)).slice(1);
 check('3 the plaza\'s stair: ten treads from 2.3 down to 0.5, even 0.2 m rises, none under the bank', r.stair.tops.length === 10 && Math.abs(r.stair.tops[0] - 2.3) < 0.01 && Math.abs(r.stair.tops[9] - 0.5) < 0.01 && rises.every((d) => Math.abs(d - 0.2) < 0.01) && r.stair.buried < 0.01, { ...r.stair, rises });
 check('3 by the keys up the stair from the plaza onto the quay (2.3)', r.up.r === 'arrived' && Math.abs(r.uat.y - 2.3) < 0.1, { up: r.up });

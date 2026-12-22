@@ -65,7 +65,7 @@ study only, not committed):
     the whole berth (z −65.6 to the tip), inside the arm's stone, out of sight.
   - The FERRY board at (−83.7, −68.9) stood on the yard's sand where two ramps met, so its north leg was 0.15 m
     above the ground. It does not fit on the ring's head: the head is 1.8 m deep, the board 2.2 m wide. Levelling the
-    sand under it raised the yard's edge (harbourflat2012 FAIL), so that was dropped. Fix: a stone plinth under the
+    sand under it raised the yard's edge (harbourflat2012 FAIL), so that was dropped. Fix (replaced by 2112f below): a stone plinth under the
     board (2.4 × 0.5 m, its top 1.92, over the sand's highest point beneath it), with its collider. travel.js sets the
     board on the ground's top, so the board now stands on the plinth with both legs level. The board's spot and the
     W Board trigger are unchanged.
@@ -92,6 +92,18 @@ study only, not committed):
     darker still, the front window the side windows' dark glass; each face keeps its own shading. The jib keeps its counterweight; the crane's shape and colliders
     are unchanged. Before over after, from a fixed camera at play height (7.5 m) north-east of the cab:
     `captures/desertown-2112/play-crane-stack.jpg`.
+  - The sand west of the ring's head (quay-west, x −85 to −82.4) rose as a bent ramp to the head's top. It fell
+    away to the yard (north), the beach (south) and the dunes (west), so it read as a ridge round the FERRY board.
+    Fix (FERRYQUAY-2112f): quay-west is level at the yard's 1.3, flush with the yard's paving and the board's corner.
+    The head ends in its stone face (1.0 m), as the arm's west face does south of it. The ground under the head
+    within a cell of that face is held at 1.3, so there is no lip up the face. The board now stands on the level
+    sand, so the DESERTWALK plinth is gone; its spot and the W Board trigger are unchanged. The ring is still
+    reached by the yard's ramp, the plaza's stair and the arm. harbourflat2012 checks quay-west against its new
+    level design (the test reads each area's design, so the test itself is unchanged). desertown2112's walk now
+    starts on the head's west end. Before over after: `captures/desertown-2112/play-boardsand-stack.jpg`.
+  - The channel quay's south end (z −17.5), where it meets the rock slope, was inspected from two play-height views
+    (Automated runtime). The end face runs down below the slope, and no gap or overhang was found, so it is
+    unchanged.
 
 ## 3 The odd steps (ODDSTEPS-2112)
 

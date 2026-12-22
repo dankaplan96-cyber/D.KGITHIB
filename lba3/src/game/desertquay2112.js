@@ -26,7 +26,7 @@
 //   fqTopAt(x, z)                                       the ring's top at (x, z), or null (desertold.js: the parapet on it)
 import * as THREE from 'three';
 import { FERRYQUAY2112 } from './desertown2112.js';
-import { D5, ARM, ARM_RY, FERRY_D5 } from './desert1812/harbour.js';
+import { D5, ARM, ARM_RY } from './desert1812/harbour.js';
 import { TILE } from './kit.js';
 
 const HFON = (() => { try { const q = new URLSearchParams(globalThis.location?.search || ''); return q.get('harbourflat') !== 'old' && q.get('desert1812') !== 'old'; } catch { return true; } })();
@@ -69,6 +69,7 @@ export function fqGround(x, z, h) {
     //  side's level, under the ring's floor and colliders, out of sight)
     const near = (f) => f(x, z - 1.05) || f(x, z + 1.05) || f(x - 1.05, z) || f(x + 1.05, z);
     if (near(inWater)) return Math.min(h, FOOT + 0.1);
+    if (x - 1.05 < L.xW) return Math.min(h, L.ramp.lo);   // (FERRYQUAY-2112f: by the head's west face, the level sand's 1.3: no lip up the face)
     if (near(belowWall)) return Math.min(h, x < L.ramp.x0 ? L.ramp.lo : L.ramp.lo - Math.max(0, Math.min(1, (x - L.xYard) / 1.6)));   // (the yard's 1.3; the yard's edge down to the plaza's 0.3)
     return Math.min(h, FQ_UNDER);   // (DESERTPLAY: the ground clearly under the floor, never level with it: one plane drawn twice flickered, polygon offset or not)
   }
@@ -101,7 +102,6 @@ const faceX = (x, z0, z1, y0, yA, dir, yB = yA, tile = TILE.stone) => dir > 0
   : { v: [[x, y0, z0], [x, y0, z1], [x, yB, z1], [x, yA, z0]], n: [-1, 0, 0], tile };
 
 let floorMat = null;
-export const BOARD_PLINTH = { top: 1.92 };   // (over the sand's 1.90 at its east edge)
 export function ferryQuay2112({ B, col, solids, stone, coping }) {
   if (!FQB) return;
   if (!floorMat) { floorMat = coping.clone(); floorMat.polygonOffset = true; floorMat.polygonOffsetFactor = -1; floorMat.polygonOffsetUnits = -2; }
@@ -121,13 +121,8 @@ export function ferryQuay2112({ B, col, solids, stone, coping }) {
   //  its side down to the town's paving (0.45 m, a step), its end down to the beach
   cop.push(top(xC, xC + CW, zSO, zE, COP)); floor.push(top(xC + CW, xT, zSO, zE, TOP));
   wall.push(faceX(xC, zSO, zE, FOOT, COP, -1), faceX(xT, zSO, zE, 1.0, TOP, 1), faceZ(zE, xC, xC + CW, FOOT, COP, 1), faceZ(zE, xC + CW, xT, FOOT, TOP, 1));
-  // the FERRY board's footing (DESERTWALK): it stands on the yard's sand where two ramps meet (its north leg was 0.15 m
-  //  over the sand); a stone plinth under it, its top level over the highest sand beneath; travel.js sets the board on
-  //  the ground's top there, so on the plinth
-  const [bx, bz] = FERRY_D5.board, pw = 0.25, pl = 1.2, py = BOARD_PLINTH.top, pb = 1.1;
-  cop.push(top(bx - pw, bx + pw, bz - pl, bz + pl, py));
-  wall.push(faceX(bx - pw, bz - pl, bz + pl, pb, py, -1), faceX(bx + pw, bz - pl, bz + pl, pb, py, 1), faceZ(bz - pl, bx - pw, bx + pw, pb, py, -1), faceZ(bz + pl, bx - pw, bx + pw, pb, py, 1));
-  { const q = { type: 'box', x: bx, z: bz, hw: pw, hd: pl, rot: 0, top: py, seeThrough: true }; col(q); solids.push({ ...q, piece: 'ferryboard', tread: true }); }
+  // (the FERRY board stands on the level sand west of the head (FERRYQUAY-2112f); its stone plinth (DESERTWALK) went with
+  //  the sand ramp it stood on)
   B.add(geo(floor), floorMat); B.add(geo(cop.map((q) => ({ ...q, tile: 1.2 }))), coping); B.add(geo(wall), stone);
   for (const Q of FQ2112) {
     const q = { type: 'box', x: (Q.x0 + Q.x1) / 2, z: (Q.z0 + Q.z1) / 2, hw: (Q.x1 - Q.x0) / 2, hd: (Q.z1 - Q.z0) / 2, rot: 0, top: Q.top, seeThrough: true };
