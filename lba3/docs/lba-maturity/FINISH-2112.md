@@ -60,19 +60,46 @@ Area-local metres (world minus (3400, 0)). Runs on `cloud/finish-2112` at eb9f20
 groups wrongly, `tests/finish2112-paths.mjs`, `tests/path-ends.mjs ONLY=desert`, and pictures from
 `tests/finish2112-look.mjs`.
 
-**Stairs.** The scan found 5 groups. 2 are stair flights; 3 are not (two crate stacks on the harbour, the mesa's top
-pads). The Kesh houses' outside roof stairs (risers 0.62 and 0.68 m, over the 0.55 m he steps) are built only with
-`?desert1812=old`; the default game has none. The flights fixed by local agents (the crater flight below the cemetery
-gate, the plaza's flight, the ferry quay's ramp) and the dig's rim were left alone.
+**Stairs.** The scan found 5 groups: 3 stair flights (D1, D2, D3) and 2 that are not (two crate stacks on the
+harbour). Because the scan misses steps drawn on the ground with no collider, the desert's flights were also listed from
+the source:
+
+| flight (source) | state |
+|---|---|
+| the cool room's stair (`keshlife.js`) | D1, fixed |
+| the temple's front flights (`desert1812.js` buTemple) | D2, ok |
+| the Esmer mesa's ramp out of the lid's pit (`esmer202.js`, 20 thin treads) | D3, ok |
+| the quay street's end up to the Port Ludo arch | D4, built (the coordinator's item, below) |
+| the Kesh houses' outside roof stairs (`desert.js`; risers 0.62 and 0.68 m, over the 0.55 m he steps) | built only with `?desert1812=old`: not in the game |
+| the cemetery's steps (`desertpolish1.js` STEPS) | not built with CRATER-1912 (default): not in the game |
+| the crater flight below the cemetery gate (`crater1912.js`) | DESERTWALK-2112's (done on `local/desertwalk-2112`) |
+| the plaza's flight and the forecourt's steps (`desertold.js`, stair1812) | FERRYQUAY-2112's (ODDSTEPS) |
+| the ferry quay's basin and ramp | FERRYQUAY-2112's |
+| the Esmer base's rooms, the School, the temple's inside | interiors: not covered |
+
+With the risers grouped to 0.75 m, the scan's group for D1 takes in the roof (width 8.2 m, run 7.7 m) and its numbers
+are noise; D1's evidence is the `WALKS` runs below.
 
 | # | spot | what is wrong | measured | picture | state |
 |---|---|---|---|---|---|
-| D1 | the cool room's stair up its east wall (-69.95, -9.4), 7 steps | its east side stands over the lane with nothing along it; its head ends over the lane: walked straight up, he steps off the top tread and falls | the side drop 0.4 m at the foot to 3 m at the head; walked on past the top: y 3.35 → 0.36 (fell); walked east off step 4: y 2.5 → 0.35 | `scratchpad/finish/desert-1.jpg` … `desert-3.jpg` | **fixed**: an adobe cheek along the east side, its coping 0.4 m over the nosings, down into the sand; a head wall across the top end. Walked on past the top: stops at y 3.35. East off step 4 and step 1: stopped. Up and down by input on three lanes (centre, 0.2 m from the house, 0.2 m from the cheek): reached, no stalls. Onto the roof and back: reached. |
+| D1 | the cool room's stair up its east wall (-69.95, -9.4), 7 steps | its east side stands over the lane with nothing along it; its head ends over the lane: walked straight up, he steps off the top tread and falls | the side drop 0.4 m at the foot to 3 m at the head; walked on past the top: y 3.35 → 0.36 (fell); walked east off step 4: y 2.5 → 0.35 | `scratchpad/finish/desert-1.jpg` … `desert-3.jpg` | **fixed**: an adobe cheek along the east side, its coping 0.4 m over the nosings, down into the sand; a head wall across the top end. Walked on past the top: stops at y 3.35. East off step 4 and step 1: stopped. Up and down by input on three lanes (centre, 0.2 m from the house, 0.2 m from the cheek) and two diagonals (foot east to head west, and down hugging the cheek): reached, no stalls. Onto the roof and back: reached. |
+| D3 | the Esmer mesa's ramp out of the lid's pit (-12.6, -76), 20 treads 5 cm apart | none | walked up 9.5 → 10.49 and down on three lanes, no stalls (the scan's lanes ran across it: an artefact) | `work/dlook7/esm.jpg` | ok |
 | D2 | the temple park's front stair (49.7, -86.3): two 14-step flights either side of the gated block | none | risers 0.2 m; cheeks both sides; each flight walked up 0.6 → 3.0 and down by input, no stalls (the scan's own lanes crossed the gated block, so it reported them stuck: an artefact) | `work/dshots0/flight-1.jpg` | ok |
+| D4 | the quay street's east end, up to the Port Ludo (Kesh) arch (-66.4 … -60.5, z 0.85); the coordinator's item, and the DESERTPLAY note "the street paving up to the Kesh arch climbs about 1 in 3": one spot | paving laid on a ramp, then sand up the same slope to the arch: no level paving, no built way in | along z 0.85: level 0.75 to x -66.6, then 0.79 → 1.90 at x -62.67 (1 in 3), the sand on 2.07 → 2.59 at x -60.2 | `scratchpad/finish/desert-4.jpg`, `desert-5.jpg` | **fixed**: the paving level (0.75) and ending square at x -66.4; 8 steps in the harbour's stone (stair1812, as the plaza's), 3.1 m wide, risers 0.206, goings 0.67, up to 2.4 at x -61.05, 0.6 m from the arch's sill line; the sand under and 0.5 m beside them cut to the nosings' line, never raised. Treads 0.96, 1.16, 1.37, 1.57, 1.78, 1.99, 2.19, 2.40. Walked by input up and down on the centre, 1.25 m north and 1.25 m south, and on a diagonal: reached, no stalls (the old ramp passed the same walks: it was walkable, only built wrong). |
 
 The cheek's colliders: one beside each tread, 0.5 m over it (`block`, never stood on). A first try at the coping's line
 + 0.15 m let the engine's slot fill (NOTCHES-275) cut a 0.34 m block into the third tread, and the walk up stopped there;
 at 0.5 m the two fills left stand 7 cm over their treads (under the 0.12 m `block` step), and every walk passes.
+
+**Paving seams.** The DESERTPLAY note: flagstone overlaps and seams at the breakwater's bend by the green lighthouse.
+
+| # | spot | what is wrong | measured | picture | state |
+|---|---|---|---|---|---|
+| S1 | the breakwater's bend (-119, -18.8) and its leg to the green lighthouse | each slab on a collider is drawn 4, 10 and 16 mm over its top by turns (`hfSlabs`), and each is paved in its own frame: at the bend the corner's three squares (turned 18°, 45° and 72°) and the runs' ends lie over one another, so their edges and the stones' breaks show as overlapping flags and seams | 3 corner squares, 4.4 m, over each other and the run ends; heights 6 mm apart | `scratchpad/finish/desert-6.jpg`, `desert-7.jpg` | **fixed** (`finish2112desert.js` bwSlabGeo): every breakwater slab 1 cm over its collider, its top paved in the island's frame (one 6 m repeat for the whole breakwater): where two lie over one another the same stones show. Colliders unchanged; walked across the bend by input both ways. Left: the bend's outer outline is still the corner squares' polygon, with small notches (the kit's shape). |
+
+The bend walked by input through its corner, both ways (`WALKS=` four legs): reached, 0 stalls, y 2.64 throughout. A
+straight walk cut across the bend's inside goes over the mole's inner edge going north-east (y 2.64 → 1.44), the same
+with `?finish2112=old`: an open mole's edge, not a change.
 
 **Paths.** 15 doors and the 5 sand tracks' 10 ends checked (`finish2112-paths.mjs`), and `path-ends` on the paving.
 
@@ -80,20 +107,26 @@ at 0.5 m the two fills left stand 7 cm over their treads (under the 0.12 m `bloc
 |---|---|---|---|---|
 | P1 | the sand tracks (`desert1812/paths.js` TRACKS) | straight brown bands of soil; 4 of the 10 ends stop in open sand: the dig track at (50, 27), the camp track at (-12, -38) about 10 m short of the camp, the north track at (10, 44) by the water, and the School track's start at (-46, -2) by the domed house | ends: 4 open sand, 4 meet another track, 2 meet built ground | the owner: DESERT-1812's D7 (lay the original's pale paths, remove the brown tracks, move the yacht's routes) was planned and not done. Changing the tracks moves the ground, the scatter and the yacht's routes island-wide, so it was not done here |
 | P2 | doors with no built way to them | the oasis house (-51.65, 45.19): none within 8 m; building 27 on the lane (-57.02, -6.8): sand, the track 8 m off; S39 (-64.05, -7.65): sand, 6.5 m to the cool room; the Esmer base door (-21.47, -77.84): 3.75 m of sand to the paving; the Monster room mouth (29.35, -97): rock | flood fill on a 0.25 m grid | the owner: Kesh's lanes are sand as in LBA2; the Monster room mouth is the audit's open question 2 |
-| P3 | the promenade's paving towards the Port Ludo arch (-63.4, 0.6) | ends at a lamp about 3 m short of the arch, sand between | `path-ends` DEAD END, nothing ahead | for others (below) |
+| P3 | the promenade's paving towards the Port Ludo arch (-63.4, 0.6) | ends at a lamp about 3 m short of the arch, sand between | `path-ends` DEAD END, nothing ahead | fixed with D4: the paving ends at the flight's foot, the flight goes up to the arch |
 | P4 | the same paving's west end on the beach (-93.6, 4.5) | ends at the water's edge | `path-ends` DEAD END | for others |
 | P5 | the harbour's two pavings (-58.1, -47.6), and the sand court between them (-45.4, -48.1) | a strip of sand between the basin's paving and the promenade's; a 27.8 m² sand court boxed in by paving | `path-ends` GAP 1.64 m across 12.75 m; LOT 27.8 m² | for others |
 | P6 | the cemetery forecourt's west end (-7.6, -25.6) | the paving stops at a grave stone, the camp track beside it | `path-ends` DEAD END, a prop 1.73 m | for others |
+
+Forks: the tracks meet at (0, 9) (three ways: Kesh, the dig, north) and at (-22, 7) (Kesh, the camp); neither has a
+sign or a lamp; the yacht's stop board stands near the second (`work/dlook7/fork0.jpg`, `fork1.jpg`). A sign there names
+places in English and Hebrew and stands on a track D7 may remove, so it waits for the owner's D7 decision.
 
 Pictures of the paths: `scratchpad/finish/work/dlook2/` (track ends, doors) and `work/dlook5/` (the `path-ends` spots).
 
 ### For others (found here, inside an area another agent owns)
 
-- **DESERTOWN-2112 (the ferry quay paving):** P3 and P4, the promenade's two ends; P5, the harbour's gap and sand court.
-- **DESERTLEFT-2112 (the Port Ludo arch's kerb):** P3 ends 3 m short of that arch; the join should be made with the kerb.
+- **DESERTOWN-2112 (the ferry quay paving):** P4, the promenade's west end; P5, the harbour's gap and sand court.
+- **DESERTLEFT-2112 (the Port Ludo arch's kerb):** D4's top tread stops 0.6 m short of the arch's kerb line (x -60.5), on the old sand; the kerb itself was left alone.
 - **DESERTWALK-2112 (the crater flight below the cemetery gate):** P6, the forecourt's west end beside it. Also on the
   Esmer base's terrace: sand discs drawn on the paving (`work/dlook2/esb.jpg`), which is a clashing paving.
 - **The coordinator (the dig):** the dig track ends in open sand at (50, 27).
+- **DESERTWALK-2112 (`esmer202.js`):** on the mesa's top, the paving's west edge stands out over the rock as a slab
+  (`work/dlook7/esm.jpg`).
 
 **Still to do on Desert Island:** D7 (the paths) is the owner's call. The interiors (the cool room's inside, the
 houses, the School, the temple) were not covered.
