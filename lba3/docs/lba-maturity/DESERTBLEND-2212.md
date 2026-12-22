@@ -107,8 +107,9 @@ coming back, the pool full, at the same 52 views (the batches and the fronds):
 | The mark on against off | -8.3 k (-13.7 k to +2.7 k) | -1 |
 | The new palms, marked, against the old ones | +4.7 k (-3.4 k to +13.0 k) | -1 |
 
-Still as in the first table: a save made after the pool filled, loaded on the island, until he first leaves it and comes
-back. There the batches are built before the save's flags fill the pool.
+**Known and accepted (the cloud, 22.12):** a save made on the island after the pool filled loads with the fronds as one mesh,
+as in the first table, until he leaves the island and comes back: the batches are built before the save's flags fill the
+pool. An estimated 0.1 ms a frame at most (below; not measured on the GTX 1050). The load order in `main.js` stays as it is.
 
 **No far version of the palms, and none for the shadows.** They add no draw calls, and few triangles for a GTX 1050: on the
 owner's laptop the street's record of 22.12 has a line with 320,000 more triangles and 53 more calls (shadow cache off), at
@@ -147,15 +148,16 @@ Automated runtime only, headless Chromium on the graphics card (RTX 4060), 22.12
 | chapter4 | 61/61 |
 | module-parse | PASS |
 
-The first, desertgreen2112 and module-parse were run again on the last state (the smaller kit, the fronds' mark, the new check of
-the cells). The other four ran before those two changes.
+All seven on the last state of the code, bc0deb0e4 (the smaller kit, the fronds' mark, the new check of the cells), the evening
+of 22.12, each passing on its first run.
 
 - **A check that changed.** `desertblend2212` first asked that no rock stand more than 0.2 m outside the ring's colliders, and
   failed on the ridge's foot (0.47 m), on ground too steep to stand on. It now measures what matters: at every place he can
   stand beside the ring (2,069, every 0.15 m), how far the drawn rock rises over his feet. 10 of them over 3 cm, 0.20 m at
   the worst.
 - **chapter4** first failed at the pump: its ball struck the gear beside the marked one, and the script took that for the hit.
-  DESERTGREEN-2112's b9f3449d8, merged here, throws again; with it, all pass.
+  DESERTGREEN-2112's b9f3449d8, merged here, throws again; with it, all pass (in the run on bc0deb0e4 one throw struck the
+  gear beside, the next the right one).
 
 ## Pictures
 
