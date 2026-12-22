@@ -28,6 +28,7 @@ import './text/bu70.js';
 import { ROOMS161 } from './rooms161.js';   // (ROOMS-161 step 2: the temple's way in from Temple-Park)
 import { PARK_DOOR } from './temple161plan.js';
 import { D1812 } from './desert1812plan.js';   // (DESERT-1812 b: the park's front is desert1812.js's temple now; ?desert1812=old this one)
+import { storeCut } from './desertfix2312.js';
 import { P170, P170_SWEPT } from './park170.js';   // (PARK-170: Odo's swept flags before the park's front)
 
 export const BU70 = (() => { try { return new URLSearchParams(globalThis.location?.search || '').get('bu70') !== 'old'; } catch { return true; } })();   // (approved 29.11: the default; ?bu70=old)
@@ -54,6 +55,7 @@ export function bu70Ground(x, z, h) {
   if (!BU70) return h;
   const pd = Math.hypot(x - PAD.x, z - PAD.z);
   if (!E202 && pd < PAD.r + 4.5) { const k = smoothstep(PAD.r + 4.5, PAD.r + 0.3, pd); h += (PAD.y - h) * k; }
+  if (storeCut(x, z)) return Math.min(h, BUT.sill);
   const ad = rectD(APRON, x, z);
   if (ad < 2.2) { const k = smoothstep(2.2, 0, ad); if (z < APRON.z1 + 0.2 || h < BUT.sill) h += (BUT.sill - h) * k; }
   return h;
