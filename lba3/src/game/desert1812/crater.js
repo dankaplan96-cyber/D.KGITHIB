@@ -8,6 +8,7 @@
 //                       the dune's apron north of the cemetery
 //   storylife.js        the School group's round (SCHOOL_YARD: the basin, the herb bed, the master, the three pupils)
 //                       and Oni's at the dormitory's door (DORM)
+import { SIGN_AT } from '../desertfix2312.js';
 import { PLAZA } from './harbour.js';
 import { COFFINS } from '../desertbits2112.js';   // (DESERTBITS-2112: the School's two coffins where the tubs were; plain data, no imports)
 import { BUNK_SLOT as BUNK_D3 } from './extras.js';   // (DESERT-1812 D4: D3's BUNK_SLOT, read there; extras.js imports nothing; D5a: D3 is merged, the real constant)
@@ -85,7 +86,7 @@ export const CRATER_ORIG = [['hornedStatue', -3.97, -6.46], ['hornedStatue', -4.
   [COFFINS ? 'stoneCoffin' : 'stoneTub', 6.59, -1.44], [COFFINS ? 'stoneCoffin' : 'stoneTub', 1.78, -1.86], ['warnSign', -17.63, -36.47]];
 // the one SCHOOL OF MAGIC board, at the mask: on the floor west of the tubs, its painted face east to the yard; the
 // board at the steps' top and the one south of the cemetery are cut
-export const SCHOOL_SIGN = { x: -1.2, z: -2.6, ry: Math.PI / 2 };
+export const SCHOOL_SIGN = (D4 && SIGN_AT) || { x: -1.2, z: -2.6, ry: Math.PI / 2 };   // (DESERTFIX-2312: its right third was inside the bank)
 // D4: the crater's floor held at the original's ground: VALLEY's walkable-slope rule (desert.js groundGrid) lowers a
 // point at most `cut` m under the original's (it lowered the valley's hummocks by up to 1.7 m); the harbour's ground where
 // the dormitory wall and its rock slab stood (desertold.js MASK_SITE: x −72.7…−65.0, z −77.4…−68.0) paved, level with
