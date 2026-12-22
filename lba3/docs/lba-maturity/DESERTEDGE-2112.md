@@ -37,7 +37,7 @@ middle of the path. He lost no health in any of those falls.
 | 12–13 | 9.0 m | 8.3 m down | closed |
 | 13–14 | 9.6 m | 9.5 m down | **open: the only way up onto the top** |
 
-**Why the last span is open.** The top's concrete lies across the path's end there, and is too high to step onto before the
+**Why the last span is open** (closed since by DESERTLAST-2112, its posts moved outside the way up)**.** The top's concrete lies across the path's end there, and is too high to step onto before the
 last post. The way up goes round its corner, outside the drawn rope. With that span closed he could not reach the top by
 the climb (tried: stuck at (−20.6, 9.4, −84.7)). To close it, the concrete's west edge or the rope's last two posts would
 have to move.

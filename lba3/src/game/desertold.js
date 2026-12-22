@@ -49,6 +49,8 @@ import { W1812, kitWater, stillWater } from './oldwater.js';   // (WATER-1812: t
 // (DESERT-1812 D0: the places are their districts' files now, desert1812/*.js; the names here as before)
 import { SCHOOL_SITE, SCHOOL_DOOR, SCHOOL_DOORWAY, HALL, HALL_OLD, hallAt, BUNKHOUSE, COURT, COURT_YARD, D4, WALL_GROUND, SCHOOL_SIGN } from './desert1812/crater.js';
 import { MASK_SITE, POOL, RILL, FORECOURT, PLAZA, HARBOUR_FIGURES, D5, GREEN_LH, RED_LH } from './desert1812/harbour.js';
+import { DLT2112 } from './desertlast2112.js';
+import { KESH_LIGHTS } from './desert1812/kesh.js';
 import { CRATES2112, ODDSTEPS2112 } from './desertown2112.js';   // (DESERTOWN-2112: the crane's quay's cubes; the plaza's stair; ?crates2112=old, ?oddsteps2112=old)
 import { HF, LV } from './desertflat.js';
 import { FQB, FQ_LINES, fqTopAt } from './desertquay2112.js';   // (FERRYQUAY-2112b: the basin's quay ring: the parapet on its brink, the stair from its wall, no grey ring under it)   // (ODDSTEPS-2112: the levels the plaza's stair joins)
@@ -461,7 +463,7 @@ export function buildOldPlaces(C) {
   adobe({ name: 'house s40', x: -35.5, z: -38.9, w: 6.08, d: 7.6, h: 5.07, ry: -Math.PI / 2, tint: '#eab496', shutter: '#c84a3a', door: { side: 'front', u: 0.3 }, stoop: 3.0, shut: true, lived: true, domes: [-1.55, 1.55],
     windows: [{ side: 'front', u: -2.0 }, { side: 'front', u: -1.6, up: true }, { side: 'front', u: 1.8, up: true }, { side: 'left', u: -1.2 }, { side: 'left', u: 1.0, up: true }, { side: 'right', u: 1.2, up: true }] });
   for (const [x, z, ry] of [[-33.4, -44.9, 0], [-35.5, -45.1, 0], [-37.7, -45.3, 0], [-39.8, -45.5, 0], [-42.0, -45.7, 0], [-48.3, -46.2, 0], [-50.5, -46.4, 0], [-32.2, -43.6, Math.PI / 2]]) lowWall(x, z, 2.12, ry);
-  hornedPillar(-43.0, -41.3, 0, 4.25);
+  if (!(DLT2112.pillar && KESH_LIGHTS && DESERT1812K_KIT.data()?.pieces?.streetLampDouble)) hornedPillar(-43.0, -41.3, 0, 4.25);   // (DESERTLAST-2112: the original's double street lamp stands there, keshd2.js; ?desertlast2112=old-pillar: both)
   C.palm(-46.9, -36.3, 1.1, 2.6);
   // (P65-2 OVERLAP-SWEEP: the hand cart 4.9 m north-west of where it stood across the dune's flank, one wheel 46 cm in
   //  the sand and the other 83 cm over it: here the ground under both wheels is level (1 cm), under its bed within 16 cm;

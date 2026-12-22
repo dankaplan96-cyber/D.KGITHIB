@@ -40,6 +40,7 @@ import { textures } from '../engine/textures.js';
 import { W167T, mesaDrifts167 } from './world167t.js';   // (WORLD-167t: the top's sand; ?world167=old)
 import { DW2112 } from './desertwalk2112.js';   // (DESERTWALK-2112 lid: the pit's and the ramp's ground; ?desertwalk2112=old)
 import { DESERTROOMS2112 } from './desertrooms2112.js';   // (DESERTROOMS-2112: the side rooms' daises decked, the dorm's fall of rock in stone)
+import { DLT2112, LAST_POSTS, shelfGround } from './desertlast2112.js';   // (DESERTLAST-2112: the climb's last two posts outside the way up; ?desertlast2112=old)
 import { climbRope } from './desertedge2112.js';   // (DESERTEDGE-2112: the climb's rope stops him; ?desertedge2112=old)
 
 
@@ -170,7 +171,7 @@ export function esmerGround(x, z, h) {
   // him on the path's sloping outer edge there, 0.6 m low)
   const od = Math.hypot(x - DOOR.out.x, z - DOOR.out.z);
   if (od < 3.1) h += (DOOR.y - h) * smoothstep(3.1, 1.6, od);
-  return h;
+  return shelfGround(x, z, h);   // (DESERTLAST-2112: the shelf the climb's last two posts stand on)
 }
 // no stone, shrub or cactus of the island's scatter on the path, the top or before the door (filtered after the draws)
 export function esmerClear(x, z, r = 0) {
@@ -293,12 +294,12 @@ export function buildEsmerPlaces(C) {
 
   // ---------------------------------------------------------------- the climb: rope on posts along the outer edge
   {
-    const n = 14;
+    const n = 14, last = DLT2112.rope ? 15 : n;   // (DESERTLAST-2112: a 15th post, the rope turned in to the top's corner)
     let prev = null;
     const posts = [];
-    for (let i = 0; i <= n; i++) {
-      const u = 0.03 + (0.94 * i) / n, p = spiralAt(u), rr = p.r + EB.halfW + 0.25;
-      const px = cx + rr * Math.sin(p.a), pz = cz + rr * Math.cos(p.a), py = H(px, pz);
+    for (let i = 0; i <= last; i++) {
+      const u = Math.min(1, 0.03 + (0.94 * i) / n), p = spiralAt(u), rr = p.r + EB.halfW + 0.25;
+      const [px, pz] = DLT2112.rope && LAST_POSTS[i] ? LAST_POSTS[i] : [cx + rr * Math.sin(p.a), cz + rr * Math.cos(p.a)], py = H(px, pz);
       B.add(cyl(0.06, 0.07, 1.05, 6, 0), M.darkWood, px, py + 0.5, pz);
       col({ type: 'cyl', x: px, z: pz, r: 0.09, top: py + 1.0, noStand: true, seeThrough: true });
       if (prev) rod(B, [prev[0], prev[1] + 0.9, prev[2]], [px, py + 0.9, pz], 0.018, M.rope, 4);
