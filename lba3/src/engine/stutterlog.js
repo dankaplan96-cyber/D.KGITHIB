@@ -20,6 +20,7 @@ import { loafIn } from './perf.js';
 export const STUTTER_URL = typeof location !== 'undefined' && /[?&]stutterlog=1\b/.test(location.search);
 const KEEP = 'lba3_stutterlog';   // (sessionStorage, written as the page goes away)
 const LAST = 300, WORST = 40, RING = 480, MARKS = 60, EVENTS = 200, MINUTES = 240;
+const GREW = ['programs', 'textures', 'geometries', 'lamps lit', 'shadow draws'];
 const CALM = new Set(['patrol', 'idle', 'guard', 'home', 'return', 'dead', 'search']);
 const r1 = (v) => (v == null || !Number.isFinite(v) ? '?' : (Math.round(v * 10) / 10).toString());
 const mb = () => { const m = performance.memory; return m ? Math.round(m.usedJSHeapSize / 1048576) : null; };
@@ -37,7 +38,7 @@ export class StutterLog {
       this.el?.remove(); this.el = null; this.reg = this.hold = null; return;   // (the record stays until it is switched on again)
     }
     this.D = this.restore() || this.fresh();
-    this.pend = []; this.ring = new Float32Array(RING); this.ringT = new Float64Array(RING); this.ri = 0; this.prev = 0; this.yaw = null; this.turn = 0; this.gcMajT = this.gcMinT = -1e9; this.saveT = -1e9;
+    this.pend = []; this.ring = new Float32Array(RING); this.ringT = new Float64Array(RING); this.ri = 0; this.prev = 0; this.c0 = this.c1 = this.c2 = null; this.yaw = null; this.turn = 0; this.gcMajT = this.gcMinT = -1e9; this.saveT = -1e9;
     this.t0 = performance.now(); this.regs = this.g.regions?.log?.length ?? 0; this.newMinute(this.t0);
     this.D.pages.push(this.head());
     this.q = this.preset(); this.R0 = null; this.rt = this.said = this.off = 0;
@@ -75,6 +76,9 @@ export class StutterLog {
   frame(f) {
     const g = this.g, D = this.D, now = f.end ?? performance.now(), work = (f.sim || 0) + (f.render || 0), was = this.prev;
     this.prev = work;
+    // (what the frame before this one drew with, and the one before that: what grew in it is what the long interval held)
+    const I = g.renderer?.renderer?.info, c = this.c0 || [0, 0, 0, 0, 0, 0]; this.c0 = this.c1; this.c1 = this.c2; this.c2 = c;
+    c[0] = I?.programs?.length ?? 0; c[1] = I?.memory.textures ?? 0; c[2] = I?.memory.geometries ?? 0; c[3] = f.lamps ?? 0; c[4] = f.shadowCalls ?? 0; c[5] = f.upKB ?? 0;
     const e = g.camera?.matrixWorld?.elements; if (e) { const y = Math.atan2(e[8], e[10]); if (this.yaw != null && f.ms > 0) { let d = Math.abs(y - this.yaw); if (d > Math.PI) d = 2 * Math.PI - d; this.turn += (d / (f.ms / 1000) - this.turn) * 0.25; } this.yaw = y; }
     if (f.bg || (typeof document !== 'undefined' && document.hidden)) return;
     this.ring[this.ri] = f.ms; this.ringT[this.ri] = now; this.ri = (this.ri + 1) % RING;
@@ -83,6 +87,7 @@ export class StutterLog {
     if (f.ms > 1.5 * R) {
       D.lateN++; M.late++;
       const x = { t: now - this.t0 + D.playMs, ms: +f.ms.toFixed(1), r: +R.toFixed(1), at: this.place(), st: f.black ? 'black screen' : g.state !== 'play' ? g.state : '', fight: this.fight(), turn: Math.round(this.turn * 57.3), work: +was.toFixed(1), why: f.why || '', heap: mb(), calls: f.calls };
+      if (this.c0) { const a = this.c0, b = this.c1; x.grew = GREW.map((n, i) => [b[i] - a[i], n]).filter(([d]) => d).map(([d, n]) => `${d > 0 ? '+' : ''}${d} ${n}`).join(', '); if (b[5] >= 64) x.up = Math.round(b[5]); }
       const gc = []; if (now - this.gcMajT < f.ms + 60) gc.push('FULL garbage collection'); else if (now - this.gcMinT < f.ms + 20) gc.push('small garbage collection'); if (gc.length) x.gc = gc[0];
       if (now - this.saveT < f.ms + 40) x.save = this.saveMs;
       const L = g.regions?.log; if (L && L.length > this.regs) { x.built = L.slice(this.regs).map((q) => `${q.group} ${q.ms} ms`).join(', '); this.regs = L.length; }
@@ -120,7 +125,7 @@ export class StutterLog {
   }
 
   // ---- the file
-  line(x) { return `${clockT(x.t).padStart(7)}  ${String(x.ms).padStart(6)} ms  ${x.at}${x.st ? ` · ${x.st}` : ''}${x.fight ? ` · fight (${x.fight})` : ''}${x.turn > 25 ? ` · camera turning ${x.turn}°/s` : ''} · our work before it ${x.work} ms${x.gc ? ` · ${x.gc}` : ''}${x.save != null ? ` · autosave ${x.save} ms` : ''}${x.built ? ` · built: ${x.built}` : ''}${x.why ? ` · [${x.why}]` : ''}${x.loaf ? ` · {${x.loaf}}` : ''} · heap ${x.heap ?? '?'} MB, ${x.calls} draws`; }
+  line(x) { return `${clockT(x.t).padStart(7)}  ${String(x.ms).padStart(6)} ms  ${x.at}${x.st ? ` · ${x.st}` : ''}${x.fight ? ` · fight (${x.fight})` : ''}${x.turn > 25 ? ` · camera turning ${x.turn}°/s` : ''} · our work before it ${x.work} ms${x.gc ? ` · ${x.gc}` : ''}${x.save != null ? ` · autosave ${x.save} ms` : ''}${x.built ? ` · built: ${x.built}` : ''}${x.grew ? ` · grew: ${x.grew}` : ''}${x.up ? ` · ${x.up} KB sent to the GPU` : ''}${x.why ? ` · [${x.why}]` : ''}${x.loaf ? ` · {${x.loaf}}` : ''} · heap ${x.heap ?? '?'} MB, ${x.calls} draws`; }
   text() {
     const D = this.D; if (!D) return '';
     if (this.on) this.settle(Infinity);

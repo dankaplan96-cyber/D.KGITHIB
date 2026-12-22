@@ -27,6 +27,9 @@ const on = await S(), hit = await ev(() => game.stutter.D.late.filter((x) => x.m
 check('2 on from Settings: the sign, the hook, the frames counted', on.on && on.log && /F8/.test(on.sign || '') && on.n > 5, on);
 check('2 the long frame is in the record, with its place', hit.length >= 1 && /\(-?\d+, -?\d+\)/.test(hit[0][1]), hit);
 
+// (a frame that is long because something new came to the GPU: three geometries drawn for the first time, and a wait)
+const grew = await ev(async () => { const THREE = await import('three'), n0 = game.stutter.D.late.length, g = new THREE.Group(); for (let k = 0; k < 3; k++) { const m = new THREE.Mesh(new THREE.PlaneGeometry(0.01 + k, 0.01, 150, 60), new THREE.MeshBasicMaterial({ fog: false })); m.frustumCulled = false; g.add(m); } g.position.copy(game.hero.pos); g.position.y -= 50; const r0 = game.renderer.render.bind(game.renderer); game.renderer.render = (...a) => { delete game.renderer.render; game.scene.add(g); const t = performance.now(); while (performance.now() - t < 200); return r0(...a); }; await new Promise((r) => setTimeout(r, 1500)); game.scene.remove(g); return game.stutter.D.late.slice(n0).filter((x) => x.ms > 180).map((x) => [x.ms, x.grew, x.up]); });
+check('2 a long frame says what grew in it: the geometries and what was sent', grew.some((x) => /\+\d+ geometries/.test(x[1] || '') && x[2] > 100), grew);
 await page.keyboard.press('F8'); await live(300);
 await ev(() => { game.settings.quality = 'low'; game.settings.qualityAuto = false; game.applySettings(); });
 // a full collection, once the held object is old (small collections first, by allocating)
