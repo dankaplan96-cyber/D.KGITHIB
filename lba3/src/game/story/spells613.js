@@ -208,8 +208,9 @@ export class Spells613 extends ChapterBase {
       e._lostT = far ? (e._lostT || 0) + dt : 0;
       if (e._lostT > 3) { e._lostT = 0; e.pos.set(e.home.x, g.physics.groundAt(e.home.x, e.home.z, N.y + 1.5), e.home.z); e.kb?.set(0, 0); e.state = 'idle'; g.particles.burst(e.pos.x, e.pos.y + 0.3, e.pos.z, '#c8b89a', 8, 1.5); }
     }
-    // the last of the three dead: the nest falls in, the ramp is free
-    if (this.guardIds().every((id) => g.killed?.includes(id))) {
+    // the last of the three dead: the nest falls in, the ramp is free (dead by the killed list, or a guard here and dead:
+    //  never a nest up with no guard left to break)
+    if (this.guardIds().every((id) => g.killed?.includes(id) || mites.some((e) => e.id === id && !e.alive))) {
       f.sp_c4clear = true; this.showNest(true);
       this._suLine = { t: 0.9, keys: ['su_c4_clear'], then: () => this.saveObj() };
       this.saveObj();

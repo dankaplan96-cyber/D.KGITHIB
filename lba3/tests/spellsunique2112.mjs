@@ -262,12 +262,13 @@ const sv = await ev(() => { const G = game, f = G.flags; const i = G.story.chapt
   const N = G.rooms.desert.dig.nest, m = G.enemies.filter((e) => /^dmite\d$/.test(e.id)); return { past: !!f.sp_c4past, up: N.up, shells: m.filter((e) => e.shelled).length, n: m.length }; });
 check('an old save already on the dig\'s floor: no nest, its mites without shells (as it had them)', sv.past && !sv.up && sv.shells === 0, sv);
 // a save from before SPELLS-613: the dig's gate open, the lightning never his. The load gives it him (spells613.js catchUp),
-// so the shelled guard has its answer: never a dig held by mites he has nothing for
+// so the shelled guard has its answer: never a dig held by mites he has nothing for (here its mites are already dead:
+// the nest falls, as it should)
 iso('a chapter-4 save with the dig open and no lightning, not yet down (c4_digOpen, arms.lightning false): loaded');
 const nl = await ev(() => { const G = game, f = G.flags, A = G.hero.arms; for (const k of ['sp_c4past', 'sp_c4clear', 'c4_bottom', 'c4_seals3', 'c4_done']) delete f[k]; f.c4_digOpen = true; A.lightning = false;
   G.killed = G.killed.filter((id) => !/^dmite/.test(id)); G.story.applyFlags(); G.story.refreshCast(); G.step(0.5);
   const N = G.rooms.desert.dig.nest, m = G.enemies.filter((e) => /^dmite\d$/.test(e.id) && e.alive); return { lightning: !!A.lightning, up: N.up, shells: m.filter((e) => e.shelled).length, n: m.length }; });
-check('an old save with the dig open but no lightning: the lightning is his at the load, the shelled guard in place for it (never stuck)', nl.lightning && nl.up && nl.shells === nl.n && nl.n === 3, nl);} catch (e) { check('hud+save: the section ran to its end', false, String(e?.stack || e).slice(0, 900)); }
+check('an old save with the dig open but no lightning: the lightning is his at the load; the nest stands only while a shelled guard lives (never stuck)', nl.lightning && (nl.up ? nl.n === 3 && nl.shells === 3 : nl.n === 0), nl);} catch (e) { check('hud+save: the section ran to its end', false, String(e?.stack || e).slice(0, 900)); }
 
 
 }
