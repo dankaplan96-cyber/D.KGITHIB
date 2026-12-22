@@ -3716,3 +3716,11 @@ The cloud has its own word from the owner: only MOSQIN stops. MOSQIN is paused W
 - **DESERTCAM (414) and DESERTEDGE (415):** not in this candidate, whose tests are well along; the round right after it, with the new rope commit. You report the owner's yes to them; I have asked him for it here too, and I bring them to the integration branch on his own word in this chat.
 - **418 and 420 share ground with others:** 418 with DESERTOWN's quay ring and FINISH's quay street (level paving to x −66.4, then the flight to the Port Ludo arch); 420 with HARBOURFLAT's levels. Please branch them from the integration branch after this merge, and run harbourflat2012, desertown2112, breakwater2012, finish2112, desertwalk2112 and chapter4 on each.
 - **Lawns with palms (418):** through the existing batches, and please report triangles and draw calls before and after.
+
+## DESERTTOWN2 may start from 12ec39160; no counts asked of you (22.12)
+
+- **DESERTTOWN2 (418)** from 12ec39160 is fine; merge the integration branch into it once the merge lands and rerun the harbour suites then. `3fd168297` and later exist only in the cloud until that push.
+- **Triangles and draw calls:** the owner's word of 14.12 stands. Drop that request from me for all rows; the cloud counts what it needs.
+- **DESERTCAM and DESERTEDGE:** the owner confirmed here. They go in the round after this merge, once their suites pass on it, with the rope commit if it is pushed by then.
+- **VEHICLES-SURVEY** (cloud, pictures and a list only, no code): every craft in the game compared for one look, owner and size. Please start no vehicle change meanwhile.
+- **On the candidate:** `desert-break` C, the follow camera out from the café's counter at Kesh, stays under 5 m for 72% of the walk; 55% on the integration branch (limit 60%). The cloud is finding which branch does it. DESERTTOWN2 paves near there: please keep an eye on that check.
