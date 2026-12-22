@@ -125,7 +125,7 @@ export function buildD5({ R, B, col, H, W, group, physics }) {
       const [bx, bz] = at(b.x, b.z), q = { type: 'box', x: bx, z: bz, hw: b.w / 2, hd: b.d / 2, rot: ry + (b.ry || 0), top: y + b.y + b.h, noStand: !!b.noStand || hfNoStand(name), seeThrough: true };
       col(q); solids.push({ ...q, piece: name });
     }
-    const flat = bwFlat(name), cs = flat ? (E.colliders || []).filter((b) => !b.noStand) : null;   // (FINISH-2112: the breakwater's slabs at one height, paved in one frame; ?finish2112=old)
+    const flat = BW2012 && bwFlat(name), cs = flat ? (E.colliders || []).filter((b) => !b.noStand) : null;   // (FINISH-2112: the breakwater's slabs at one height, paved in one frame; ?finish2112=old; with ?breakwater2012=old HARBOURFLAT's flagstones)
     for (const [i, [lx, lz, w, d, by, top]] of hfSlabs(name, E).entries()) { const [sx, sz] = at(lx, lz); if (flat) { B.add(bwSlabGeo(w, d, ry + by, sx, sz), bwPaving(), sx, y + cs[i].y + cs[i].h + 0.01 - 0.08, sz); continue; } B.add(bbox(w, 0.16, d, BW2012 ? 0 : 0.02, 6.0), BW2012 ? bwPaving() : stone, sx, y + top - 0.08, sz, 0, ry + by, 0); }   // (HARBOURFLAT-2012: large calm flags, the texture 6 m a repeat; BREAKWATER-2012: its own paving, 6 m a repeat, square edges: no line where two slabs meet)
     const sp = {};
     for (const [k, v] of Object.entries(E.spots || {})) { const [sx, sz] = at(v.p[0], v.p[2]); sp[k] = { ...W(sx, sz), y: y + v.p[1] }; }
