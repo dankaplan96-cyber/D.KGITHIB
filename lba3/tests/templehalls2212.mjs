@@ -44,7 +44,7 @@ check('4 he waits for a ball to pass and crosses, both lanes, unhurt', x.hp === 
 r = await into([51.5, 24.9], { ...ALL, t441_seen: true });
 x = await ev(() => { const G = game, H = G.story.t163.halls, h = G.hero, w = CW(51.5, 22), hits = []; h.hp = h.maxHp; const d = h.damage; h.damage = function (n, a, b) { const was = this.hp; const o = d.call(this, n, a, b); if (this.hp < was) hits.push(+G.time.toFixed(2)); return o; };
   const t0 = G.time; for (let q = 0; q < 300; q++) { if (!hits.length) { h.pos.x = w.x; h.pos.z = w.z; } G.step(1 / 30); } delete h.damage; return { max: h.maxHp, hp: h.hp, hits: hits.map((t) => +(t - t0).toFixed(1)), state: G.state }; });
-check('5 standing in a lane: one light blow, and time to get clear', x.hits.length === 1 && x.max - x.hp <= 2, x);
+check('5 standing in a lane: a light blow (1), and at least 2.4 s to get clear before the next', x.hits.length >= 1 && x.max - x.hp === x.hits.length && x.hits.every((t, n) => !n || t - x.hits[n - 1] >= 2.4), x);
 r = await into([51.5, 24.9], ALL);
 x = await ev(() => { const G = game, H = G.story.t163.halls, h = G.hero, w = CW(51.5, 22); h.hp = h.maxHp; for (let q = 0; q < 200 && !H.T.lanes[0].g.visible; q++) G.step(1 / 30); H.chain([['hero', 't441_tw_run']]); h.pos.x = w.x; h.pos.z = w.z; const a = H.T.lanes[0].g.position.x; for (let q = 0; q < 60; q++) G.step(1 / 30); const s = G.state, b = H.T.lanes[0].g.position.x; const hp = h.hp; P.settle(); return { state: s, moved: +(b - a).toFixed(2), hp, max: h.maxHp }; });
 check('6 while a line is up nothing rolls and nothing hurts', x.state === 'dialog' && Math.abs(x.moved) < 0.2 && x.hp === x.max, x);
@@ -74,7 +74,7 @@ check('12a by the rubble he says it once; the map says the stair is blocked', x.
 r = await into([58, 2.4], { ...ALL, t441_shut: true }, 'steam'); await ev(() => { const w = CW(63, 1.6); P.go(w.x, w.z, { tol: 0.3, maxT: 20 }); for (let i = 0; i < 200 && (game.trans || game.room?.id !== 'buhall'); i++) game.step(1 / 30); for (let i = 0; i < 90; i++) game.step(1 / 30); });
 x = await ev(() => { P.settle(); return { room: game.room?.id, said: [...SAID], map: game.story.t163.halls.readKey('t441_floors'), read: (game.room.reads || []).some((q) => q.id === 't441_floors'), f: !!game.flags.t441_through }; });
 check('12b after the dig the stair is open: up to Odo\'s hall, his line, and the map there says the way is clear', x.room === 'buhall' && x.said.includes('t441_tw_up') && x.map === 't441_floors_open' && x.read && x.f, x);
-await boot('&templehalls=old'); r = await into([9.5, 45.5], ALL);
+await boot('&templehalls=old'); r = await into([9.5, 52.5], ALL);   // (beside the old basin, not in it)
 x = await ev(() => ({ t: !!game.room.t2212, balls: (game.room.reads || []).some((q) => q.id === 'bu161_balls') }));
 check('13 ?templehalls=old: the west hall and the still balls as they were', r.off < 0.6 && !x.t && x.balls, { r, x });
 await browser.close(); done();

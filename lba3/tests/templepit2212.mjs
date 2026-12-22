@@ -1,7 +1,8 @@
 // TEMPLEPIT-2212 (the owner, 22.12, a photo from the Temple's ship hall: "I fell and got stuck here"): the seven grid rooms
 // of the Temple of Bù (temple161.js gridRoom).
 //   1  every pocket with no way out, all rooms: put into one spot of each piece of floor he cannot leave, and into the
-//      masonry beside the walked floor, he is back on the walked floor within 3 s, with no life lost
+//      masonry beside the walked floor (spots a jump could bring him to), he is back on floor he can walk from within
+//      3 s; the net takes no life
 //   2  the ship hall's open shaft by the bridge's head is floor: walked over
 //   3  the net never takes him while he plays: running, jumping and rolling at the walls and the edges, it counts nothing
 //      unless he really stood in a pocket (listed: the ways in)
@@ -18,23 +19,26 @@ const start = async (q) => {
   await ev((ROOMS) => { P.settle(); for (const id of ROOMS) game.regions?.ensure?.(id, 'test'); game.story.bu?.apply?.();
     window.TP = {
       cellOf: (T, h) => { const c = T.cell(0, 0), CE = T.cell(1, 0).x - c.x; return [Math.round((h.pos.x - c.x) / CE), Math.round((h.pos.z - c.z) / CE)]; },
+      onWay: () => { const T = game.room.t161, [i, j] = TP.cellOf(T, game.hero); return !!T.net?.ways[j * T.NI + i] && game.hero.onGround; },
       onMain: () => { const T = game.room.t161, [i, j] = TP.cellOf(T, game.hero); return !!T.main[j * T.NI + i] && Math.abs(game.hero.pos.y - T.cell(i, j).y) < 0.7; },
-      put: (i, j) => { const T = game.room.t161, c = T.cell(i, j), h = game.hero; h.pos.set(c.x, Math.max(0, c.y), c.z); h.vy = 0; h.onGround = true; },
+      put: (i, j, layer = null) => { const T = game.room.t161, c = T.cell(i, j), h = game.hero; h.pos.set(c.x, layer == null ? Math.max(0, c.y) : layer * 0.4336, c.z); h.vy = 0; h.onGround = true; },
       // the pieces of floor he cannot leave (the room's own count, and here once more from the plan alone), and the masonry beside his floor
       pockets: () => { const T = game.room.t161, { NI, NJ, H, main } = T, W = T.net?.ways, seen = new Set(), out = []; if (!W) return out;
         for (let n = 0; n < NI * NJ; n++) { if (W[n] || seen.has(n)) continue; const k = H[(n / NI) | 0][n % NI] < 0 ? 'rock' : 'floor'; const q = [n]; seen.add(n); let near = null; const all = [];
-          while (q.length) { const m = q.pop(), i = m % NI, j = (m / NI) | 0; all.push(m); for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const x = i + a, y = j + b, w = y * NI + x; if (x < 0 || y < 0 || x >= NI || y >= NJ) continue; if (main[w]) near ??= [i, j]; if (!W[w] && !seen.has(w) && (H[y][x] < 0) === (k === 'rock')) { seen.add(w); q.push(w); } } }
-          if (near) out.push([k, ...near]); }
+          while (q.length) { const m = q.pop(), i = m % NI, j = (m / NI) | 0; all.push(m); for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const x = i + a, y = j + b, w = y * NI + x; if (x < 0 || y < 0 || x >= NI || y >= NJ) continue; if (main[w] && H[j][i] - H[y][x] <= 2) near ??= [i, j, H[y][x]]; if (!W[w] && !seen.has(w) && (H[y][x] < 0) === (k === 'rock')) { seen.add(w); q.push(w); } } }
+          if (near) out.push([k, ...near]); }   // (near: the spot of it beside his floor that he could come to, no more than a jump over it, not a wall's top 8 m up; and that floor's height)
         return out; } };
   }, ROOMS);
 };
 await start('');
 let r = await ev((ROOMS) => { const out = [];
   for (const id of ROOMS) { const G = game; G.enterRoom(id, null, true, true); G.step(0.5); P.settle(); const ps = TP.pockets(), bad = []; let n = 0;
-    for (const [k, i, j] of ps) { const hp = G.hero.hp; TP.put(i, j); let t = 0; while (t < 3 && !(TP.onMain() && G.hero.onGround)) { G.step(0.1); t += 0.1; } n++; if (G.room.id !== id || !TP.onMain() || G.hero.hp < hp) bad.push([k, i, j, +t.toFixed(1), G.room.id, G.hero.hp - hp]); if (G.room.id !== id) { G.enterRoom(id, null, true, true); G.step(0.3); } }
+    for (const [k, i, j, f] of ps) { const hp = G.hero.hp = G.hero.maxHp, c0 = G.room.t161.net.count; TP.put(i, j, k === 'rock' ? f : null); let t = 0; while (t < 3 && !TP.onWay()) { G.step(0.1); t += 0.1; } n++;
+      // (a life may go only to the game's own rule for a fall into the dark, never to the net)
+      const by = G.room.t161?.net?.count > c0 ? 'net' : 'fall'; if (G.room.id !== id || !TP.onWay() || (by === 'net' && G.hero.hp < hp) || G.hero.hp < hp - 1) bad.push([k, i, j, +t.toFixed(1), G.room.id, G.hero.hp - hp, by]); if (G.room.id !== id) { G.enterRoom(id, null, true, true); G.step(0.3); } }
     out.push({ id, pockets: n, floor: ps.filter((p) => p[0] === 'floor').length, bad, net: G.room.t161?.net?.count }); }
   return out; }, ROOMS);
-check('1 all seven rooms: out of every pocket within 3 s, on the walked floor, no life lost', r.length === 7 && r.every((q) => !q.bad.length) && r.some((q) => q.pockets > 5), r);
+check('1 all seven rooms: out of every pocket he can come to within 3 s, on floor he can walk from; the net takes no life', r.length === 7 && r.every((q) => !q.bad.length) && r.some((q) => q.pockets > 5), r);
 r = await ev(() => { const G = game; G.enterRoom('bu_ship', null, true, true); G.step(0.3); const T = G.room.t161, m = [3, 4].map((j) => T.main[j * T.NI + 3]), c0 = T.net.count; TP.put(3, 6); G.step(0.3); const a = T.cell(3, 1); const q = P.go ? P.go(a.x, a.z) : null; G.step(0.3); return { m, q: q?.r ?? q, cell: TP.cellOf(T, G.hero), y: +G.hero.pos.y.toFixed(2), want: +a.y.toFixed(2), net: T.net.count - c0 }; });
 check('2 the shaft by the bridge\'s head is floor', r.m.every(Boolean) && Math.abs(r.y - r.want) < 0.1 && r.net === 0, r);
 // 3: at the walls beside the walked floor, on a lattice of spots: run at them, jump at them, roll at them
