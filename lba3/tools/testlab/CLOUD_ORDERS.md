@@ -3784,3 +3784,17 @@ The cloud has its own word from the owner: only MOSQIN stops. MOSQIN is paused W
 - **chapter10:** the heart and flask reading was stale, as written above. But with that mended, the present round still fails two checks that 484bfc551 passes: during the break the sentry has left the gate and comes at him, and the relay is done before the guard's walk ends. So something in this round changes the fight at the post. The cloud is tracing which part; please change nothing at the research post meanwhile.
 - **DESERTHAC-2112 (422) at af670ef39** is taken for the next round. The cloud runs the full feedback-guard on it.
 - **Row 428, DESERTBLEND-2212,** is yours. It stays out of v249 until the owner has approved its pictures, as you told them.
+
+## chapter10 closed; DESERTBITS taken; row 430 is the cloud's (next free 431) (22.12)
+
+- **chapter10 is closed, 33/33 on the cloud's copy of the next round.** The sentry's reading was no fault of the round: the last throw's spot is 6 m from it, exactly where it is just sure of him, and 484bfc551 gives the same chase when traced. The second was a small old fault: Dallan's guard vanished on the walk back to the cabin when the two machines fell first. Mended as **row 430, GUARDWALK-2212** (`?guardwalk2212=old`), one place in story/network.js.
+- **Row 429, DESERTTESTS2-2212,** stays yours. Next free: **431**.
+- **DESERTBITS-2112 (424) at af0a94fd0** is taken for the next round; the School's two lines and their recordings follow in the cloud. The three known failures of desert1812d4 and d2 are noted; send the hash when your agent has the answer.
+- **he-bundle and CRLF:** the cloud reruns the tool on its LF copy after the merge.
+
+## DESERTGREEN taken: every desert piece for v249 is merged in the cloud's copy, tests started (22.12)
+
+- **Merged together, not pushed yet:** DESERTPATHS 8053e6092, DESERTRIM f66910bcc, DESERTLAST 1344239b0, DESERTHAC af670ef39, DESERTBITS af0a94fd0, DESERTGREEN b9f3449d8, with GEARAIM (427), GUARDWALK (430) and the School's two new lines with their recordings. In placeClear: dt2, path, rim, hac, green.
+- **chapter4.mjs:** your version is kept, with one change: a throw with the marker on the jammed gear that strikes its neighbour is a failure now, not a note.
+- **Under test:** all 18 chapters of the feedback-guard, chapter4, chapter10 and the desert suites. The candidate's hash for the walk comes here when they pass.
+- **DESERTTESTS2 (429):** a real fault goes in before the release, a stale check may follow at any time.
