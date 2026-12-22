@@ -54,7 +54,7 @@ const C10 = { og_started: true, og_home: true, og_arrived: true, og_room: true, 
 // ---- chapter 4 at the dig's gate, the code entered by the keypad (the lightning already his: the gate scene's errand is
 //      tests/spells613.mjs's), then down the terraces by input
 const toDig = async (query) => {
-  await open(page, '?nocine' + query); await menu(page, 'new'); await helpers();
+  await open(page, '?nocine&closeup613w1=old' + query); await menu(page, 'new'); await helpers();   // (ISO: the keypad as a menu, as tests/chapter4.mjs; its close-up: tests/closeup613w1.mjs)
   return ev(([b, c4]) => {
     const G = game, f = G.flags; P.settle(); Object.assign(f, b); G.hero.hasBall = true; G.hero.mp = G.hero.mpMax;   // (ISO: his magic full, as after Bersimon's errand)
     G.regions.ensure('desert', 'test'); T.stage('dig', c4, (G) => { G.hero.arms.lightning = true; });
@@ -155,10 +155,13 @@ const dz = await ev(() => { const G = game, D = G.rooms.desert.dig, h = G.hero, 
   const clear = (P, s, k) => { let m = 99; for (const q of pil) { if (q.k === k) continue; const vx = s.x - P.x, vz = s.z - P.z, L = vx * vx + vz * vz, t = Math.max(0, Math.min(1, ((q.x - P.x) * vx + (q.z - P.z) * vz) / L)); m = Math.min(m, Math.hypot(P.x + vx * t - q.x, P.z + vz * t - q.z)); } return +m.toFixed(2); };
   const S = all.map(({ k, s }) => { const F = at(6.6), v = { x: F.x - s.x, z: F.z - s.z }, l = Math.hypot(v.x, v.z);
     return { k, face: +(s.face.x * v.x / l + s.face.z * v.z / l).toFixed(2), fromFoot: clear(F, s, k), fromRamp: clear(at(9.2), s, k) }; });
-  const r = P.go(at(6.0).x, at(6.0).z, { tol: 0.8 }); P.settle(); return { r: r.r, S, bottom: !!G.flags.c4_bottom }; });
+  // (Ilka's sample niche by the warm crack, story/kit2b.js: clear of the bottom wall's shoring (posts at 7.55 m) and of the pillars)
+  const Nn = G.story.kit2b?.niche, niche = Nn ? { r: +Math.hypot(Nn.x - D.x, Nn.z - D.z).toFixed(2), pillar: +Math.min(...pil.map((q) => Math.hypot(q.x - Nn.x, q.z - Nn.z))).toFixed(2) } : null;
+  const r = P.go(at(6.0).x, at(6.0).z, { tol: 0.8 }); P.settle(); return { r: r.r, S, niche, bottom: !!G.flags.c4_bottom }; });
 await ev(() => { const G = game, D = G.rooms.desert.dig, fa = Math.atan2(D.crack.z - D.z, D.crack.x - D.x) + 0.5, x = D.x + Math.cos(fa) * 8.4, z = D.z + Math.sin(fa) * 8.4; for (const e of G.enemies) e.present = false; T.stand(x, z, D.x, D.z); G.step(1.5); });
 await shot('discs-after.jpg');
 check('ch4: every disc faces the ramp\'s foot, and each is in plain view from the foot and from the ramp (no pillar in front of it)', dz.S.every((s) => s.face > 0.97 && s.fromFoot > 0.75 && s.fromRamp > 0.75), dz);
+check('ch4: Ilka\'s niche by the crack stands clear of the shoring and of the pillars', !dz.niche || (dz.niche.r < 6.3 && dz.niche.pillar > 1.3), dz.niche);
 const ds = await ev(() => { const G = game, D = G.rooms.desert.dig, h = G.hero, f = G.flags; const out = []; for (const e of G.enemies) if (/^dmite/.test(e.id)) e.present = false;
   for (let i = 0; i < 3; i++) { const s = D.seals[i]; if (f['c4_seal' + i]) { out.push({ i, already: true }); continue; }
     const x = s.x + s.face.x * 2.6, z = s.z + s.face.z * 2.6; P.go(x, z, { tol: 0.5, maxT: 30 }); P.face(s.x, s.z, 1.5);
