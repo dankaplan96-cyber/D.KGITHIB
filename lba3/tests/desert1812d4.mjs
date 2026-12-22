@@ -66,10 +66,10 @@ let r = await ev(([V, PATH]) => { const G = game, D = G.rooms.desert, o = TT.o;
   return { P4, n, off, grp, stops, lamp, hall: TT.shut('hall'), s28: TT.shut('s28'), wallCols: cols(-69.05, -72.7, 0.4) + cols(-71.4, -72.7, 0.4), wallFlat: +(hi - lo).toFixed(2), fore, strip: [+slo.toFixed(2), +shi.toFixed(2)], doors: TT.doors() };
 }, [VALLEY, CEMETERY_PATH]);
 const P4 = r.P4, far = CRATER_ORIG.map(([name, x, z], i) => [name, x, z, P4[i] && P4[i][0] === name ? +Math.hypot(P4[i][1] - x, P4[i][2] - z).toFixed(2) : null]);
-check('1 the kit\'s 14 crater pieces (4 horned statues, 2 gates, the lantern, 4 dead red trees, 2 stone tubs, the warning sign) each within 1.5 m of the original\'s spot', P4.length === 14 && far.every((f) => f[3] != null && f[3] <= 1.5), { far });
+check('1 the kit\'s 14 crater pieces (4 horned statues, 2 gates, the lantern, 4 dead red trees, 2 stone coffins (?desertbits2112=old: tubs), the warning sign) each within 1.5 m of the original\'s spot', P4.length === 14 && far.every((f) => f[3] != null && f[3] <= 1.5), { far });
 check('1 the valley\'s floor within 0.5 m of the original\'s ground (the flagged path\'s bed and the cemetery\'s apron aside)', r.n > 40 && r.off.length === 0, { points: r.n, off: r.off });
 const yard = (k) => near(r.grp[k], 4.1, -1.6, 6.5);
-check('1 the School group (the master, three pupils) at the mask\'s stone tubs, every stop of theirs free', ['sc_master', 'sc_pupa', 'sc_pupb', 'sc_pupc'].every(yard) && r.stops.length >= 11 && r.stops.every((s) => s[3] === 'free'), { grp: r.grp, stops: r.stops });
+check('1 the School group (the master, three pupils) at the mask\'s coffins, every stop of theirs free', ['sc_master', 'sc_pupa', 'sc_pupb', 'sc_pupc'].every(yard) && r.stops.length >= 11 && r.stops.every((s) => s[3] === 'free'), { grp: r.grp, stops: r.stops });
 check('1 the dormitory at the new site: its door \'hall\' at (-18.91, 21.2), the crystal beside it, Oni at the door', near(r.hall, -18.91, 21.2, 0.1) && near(r.lamp, -18.03, 19.45, 0.1) && near(r.grp.oni, -17.71, 21.2, 4.0), { hall: r.hall, lamp: r.lamp, oni: r.grp.oni });
 check('1 the crew\'s bunkhouse out of the crater: its door \'s28\' on the research post\'s new site', near(r.s28, 84.77, -13.9, 0.1), r.s28);   // (the shut door's out-point, 1 m west of the west face)
 // (HARBOURFLAT-2012, the default: the harbour's ground is desertflat.js's planes, the wall's old ground part of the crane's
@@ -90,8 +90,8 @@ r = await ev(([sd, bd]) => { const o = {};
   if (bd) { TT.put(80.0, -13.9, Math.PI / 2); const e = P.enter(bd.room); o.bin = { r: e.r, room: game.room?.id }; const x = game.room?.exits?.[0]; if (x && game.room.id !== 'desert') { P.through(x.x, x.z); P.settle(); } o.bout = TT.here(); o.boutClear = TT.clear(); }
   TT.put(-23.0, 21.0, Math.PI / 2); o.hwalk = TT.walk([[-19.6, 21.2]]); o.hat = TT.here(); o.hclear = TT.clear();
   return o; }, [schoolDoor, s28Door]);
-check('2 through the inner gate\'s way, down the valley to the stone tubs, by the keys', r.walk.r === 'arrived' && r.clear < 0.03, { walk: r.walk, clear: r.clear });
-check('2 between the tubs and in at the mask\'s door to the School, and out again before it, clear', !!schoolDoor && r.in?.room === schoolDoor.room && r.out?.room === 'desert' && near(r.out, 4.1, -1.0, 3.0) && r.outClear < 0.03, { door: schoolDoor, in: r.in, out: r.out, clear: r.outClear });
+check('2 through the inner gate\'s way, down the valley to the coffins, by the keys', r.walk.r === 'arrived' && r.clear < 0.03, { walk: r.walk, clear: r.clear });
+check('2 between the coffins and in at the mask\'s door to the School, and out again before it, clear', !!schoolDoor && r.in?.room === schoolDoor.room && r.out?.room === 'desert' && near(r.out, 4.1, -1.0, 3.0) && r.outClear < 0.03, { door: schoolDoor, in: r.in, out: r.out, clear: r.outClear });
 check('2 at the bunkhouse\'s new site: in at its door \'s28\', and out again onto the post\'s yard, clear', !!s28Door && r.bin?.room === s28Door.room && r.bout?.room === 'desert' && near(r.bout, 85.0, -13.9, 3.0) && r.boutClear < 0.03, { door: s28Door, in: r.bin, out: r.bout, clear: r.boutClear });
 check('2 from the yacht\'s lane to the dormitory\'s door, by the keys', r.hwalk.r === 'arrived' && r.hclear < 0.03, { walk: r.hwalk, clear: r.hclear });
 await browser.close();
@@ -108,7 +108,7 @@ await browser.close();
 const moved = (k) => +Math.hypot(loaded[k].x - OLD[k][0], loaded[k].z - OLD[k][1]).toFixed(2);
 check('3 old saves standing in the old bunkhouse and at its old door: on the crater\'s floor, clear', ['bunk', 'bunkDoor'].every((k) => loaded[k].room === 'desert' && loaded[k].clear < 0.03 && moved(k) < 4), { bunk: loaded.bunk, door: loaded.bunkDoor });
 check('3 an old save on the dormitory wall\'s old ground: there, on the paving, clear', loaded.wall.room === 'desert' && loaded.wall.clear < 0.03 && moved('wall') < 3, loaded.wall);
-check('3 one inside the new hall and one inside a stone tub: out beside them, clear', ['hall', 'tub'].every((k) => loaded[k].room === 'desert' && loaded[k].clear < 0.03 && moved(k) > 0.5 && moved(k) < 10), { hall: loaded.hall, tub: loaded.tub });
+check('3 one inside the new hall and one inside a coffin (a tub\'s spot): out beside them, clear', ['hall', 'tub'].every((k) => loaded[k].room === 'desert' && loaded[k].clear < 0.03 && moved(k) > 0.5 && moved(k) < 10), { hall: loaded.hall, tub: loaded.tub });
 
 // ---------------------------------------------------------------- 4 ?desert1812=old
 ({ browser, page } = await launch());

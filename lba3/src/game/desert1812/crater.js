@@ -9,6 +9,7 @@
 //   storylife.js        the School group's round (SCHOOL_YARD: the basin, the herb bed, the master, the three pupils)
 //                       and Oni's at the dormitory's door (DORM)
 import { PLAZA } from './harbour.js';
+import { COFFINS } from '../desertbits2112.js';   // (DESERTBITS-2112: the School's two coffins where the tubs were; plain data, no imports)
 import { BUNK_SLOT as BUNK_D3 } from './extras.js';   // (DESERT-1812 D4: D3's BUNK_SLOT, read there; extras.js imports nothing; D5a: D3 is merged, the real constant)
 
 // DESERT-1812 D4 (docs/lba-maturity/DESERT-1812-D4.md; the owner, 18.12: the School is entered through the great mask,
@@ -72,14 +73,16 @@ export const CRATER_KIT = D4 ? [
   // (the first: the original's (−3.85, −19.81) is on our cemetery's south wall (z −19.9): 0.75 m south, over the wall;
   //  CRATER-1912: no wall, on its spot)
   ['deadRedTree', -3.85, C19 ? -19.81 : -20.56, Math.PI], ['deadRedTree', 4.79, -17.95, -Math.PI / 2], ['deadRedTree', 15.44, -10.28, Math.PI / 2], ['deadRedTree', 16.66, -13.61, Math.PI],
-  ['stoneTub', 5.8, -1.44, Math.PI / 2], ['stoneTub', 1.78, -1.86, Math.PI / 2],
+  // (DESERTBITS-2112: the original's two stone coffins, the heads to the door; the east one on its own spot now, the
+  //  bank there cut to the original's by CRATER-1912, its outer side against the rock's foot. ?desertbits2112=old-coffins)
+  ...(COFFINS ? [['stoneCoffin', C19 ? 6.59 : 5.8, -1.44, Math.PI / 2], ['stoneCoffin', 1.78, -1.86, Math.PI / 2]] : [['stoneTub', 5.8, -1.44, Math.PI / 2], ['stoneTub', 1.78, -1.86, Math.PI / 2]]),
   ['warnSign', -17.63, -36.47, 0],
 ] : [];
 // the original's spots the pieces stand for (objects.csv), for the tests: [piece, x, z]
 export const CRATER_ORIG = [['hornedStatue', -3.97, -6.46], ['hornedStatue', -4.25, -2.23], ['hornedStatue', -0.83, -33.94], ['hornedStatue', 4.71, -33.45],
   ['cryptGate', -2.66, -11.06], ['cryptGate', 1.54, -29.60], ['lanternPost', -1.29, -16.99],
   ['deadRedTree', -3.85, -19.81], ['deadRedTree', 4.79, -17.95], ['deadRedTree', 15.44, -10.28], ['deadRedTree', 16.66, -13.61],
-  ['stoneTub', 6.59, -1.44], ['stoneTub', 1.78, -1.86], ['warnSign', -17.63, -36.47]];
+  [COFFINS ? 'stoneCoffin' : 'stoneTub', 6.59, -1.44], [COFFINS ? 'stoneCoffin' : 'stoneTub', 1.78, -1.86], ['warnSign', -17.63, -36.47]];
 // the one SCHOOL OF MAGIC board, at the mask: on the floor west of the tubs, its painted face east to the yard; the
 // board at the steps' top and the one south of the cemetery are cut
 export const SCHOOL_SIGN = { x: -1.2, z: -2.6, ry: Math.PI / 2 };
@@ -97,7 +100,21 @@ export const WALL_GROUND = D4 ? { x0: -72.9, x1: -67.3, z0: -77.6, z1: -67.8 } :
 //  basin, no herb bed; SCHOOL_SHORE the walkable box the planner takes as dry land, the crater's floor at 0.3 m)
 export const SCHOOL_YARD = D4 ? { x: 4.1, z: -1.6 } : { x: (PLAZA.x0 + PLAZA.x1) / 2, z: (PLAZA.z0 + PLAZA.z1) / 2 };
 // [id, dx, dz, tx, tz, act, dur, opts] from SCHOOL_YARD (storylife.js LA): where each stands and what it looks at
-export const SCHOOL_ROUND = D4 ? {
+export const SCHOOL_ROUND = D4 && COFFINS ? {
+  // (DESERTBITS-2112: coffins now, no water: the acts that drew, poured and dipped are looks at the carved lids, each at
+  //  the foot or the lane side of one; the spells, the watch and the looks at the door and the statue as they were)
+  sc_master: [['m_watch', 0.5, -3.4, -1.7, -3.4, 'stand', [16, 24], { gest: ['nod'] }],
+    ['m_lid', 0.1, -2.3, 2.3, -1.2, 'stand', [6, 9], { gest: ['sigh'] }],
+    ['m_look', -0.3, -0.8, 0.0, 2.2, 'stand', [8, 12], { gest: ['nod'] }]],
+  sc_pupa: [['a_spell', -0.6, -4.8, -0.7, -3.6, 'stand', [18, 26], { pair: 'spell', mate: 'sc_pupb' }],
+    ['a_lid', -2.32, -2.6, -2.32, -0.6, 'stand', [5, 7], { gest: ['nod'] }],
+    ['a_east', 1.5, -2.2, 2.4, -0.6, 'stand', [8, 12], { gest: ['nod'] }]],
+  sc_pupb: [['b_spell', -0.7, -3.6, -0.6, -4.8, 'stand', [18, 26], { pair: 'spell', mate: 'sc_pupa' }],
+    ['b_lid', -2.9, -2.5, -2.4, -0.6, 'stand', [9, 13], { gest: ['shrug'] }],
+    ['b_look', -1.5, -3.0, 0.0, 2.2, 'stand', [5, 8], { gest: ['shrug'] }]],
+  sc_pupc: [['c_lid', 0.8, -0.8, 2.5, -0.5, 'stand', [4, 6], { gest: ['nod'] }],
+    ['c_pillar', -2.85, -4.0, -8.35, -0.63, 'stand', [5, 8], { gest: ['shrug'] }]],
+} : D4 ? {
   // (the master in the door's lane and south of the tubs, watching the pupils, looking at the water, at the door)
   sc_master: [['m_watch', 0.5, -3.4, -1.7, -3.4, 'stand', [16, 24], { gest: ['nod'] }],
     ['m_water', 0.1, -2.3, 1.7, -1.0, 'stand', [6, 9], { gest: ['sigh'] }],

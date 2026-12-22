@@ -4,6 +4,7 @@
 // dozen round colliders cover its outline, so nobody walks into it, stands on it or falls between two crags.
 //   buildRim({ R, B, col, H, physics })   desert.js, before its batch merges; R.rim for the tests and old saves
 import * as THREE from 'three';
+import { DECK, DK } from './desertbits2112.js';
 import { RIM, PEAKS, RUNS, SLOTS, rimIn } from './desertrim2112.js';
 import { tm } from './kit.js';
 
@@ -53,7 +54,7 @@ export function buildRim({ R, B, col, H, physics }) {
   B.add(crags(H), tm('cliff', { vc: true, rough: 0.95 }));
   const solids = cover();
   for (const c of solids) col({ type: 'cyl', x: c.x, z: c.z, r: c.r, top: H(c.x, c.z) + 1.4, seeThrough: true, block: true });
-  for (const s of SLOTS) col({ type: 'box', x: (s.x0 + s.x1) / 2, z: (s.z0 + s.z1) / 2, hw: (s.x1 - s.x0) / 2, hd: (s.z1 - s.z0) / 2, rot: 0, top: 1.1, seeThrough: true, block: true });
+  for (const s of SLOTS) col({ type: 'box', x: (s.x0 + s.x1) / 2, z: (s.z0 + s.z1) / 2, hw: (s.x1 - s.x0) / 2, hd: (s.z1 - s.z0) / 2, rot: 0, top: DECK ? DK.top + 0.9 : 1.1, seeThrough: true, block: true, ...(DECK ? { noStand: true } : {}) });
   R.rim = { solids, peaks: PEAKS };
   Object.defineProperty(R.rim, 'physics', { value: physics, enumerable: false });
 }

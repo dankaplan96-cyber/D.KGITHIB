@@ -27,6 +27,8 @@ import { ROOMS161 } from './rooms161.js';   // (ROOMS-161 step 2: the park's wel
 //  desert1812/harbour.js's; the names here as before)
 import { PARK_KIOSK, PARK_GATE, PARK_WELL } from './desert1812/park.js';
 import { LIGHTHOUSE, JETTY, D5, GREEN_LH } from './desert1812/harbour.js';
+import { DECK } from './desertbits2112.js';
+import { buildDeck } from './desertbits2112build.js';   // (DESERTBITS-2112: the original's wide deck, its gate and the bell in it)
 export { PARK_KIOSK, PARK_GATE, PARK_WELL, LIGHTHOUSE, JETTY };
 
 // a batch-like adder (kit.js's B.add / addM) whose pieces are meshes in one group (shown and hidden together)
@@ -208,7 +210,8 @@ export function buildPolish3(C) {
   // (planks on posts from the beach out over the water, rails along both sides from where the sand ends and round its
   //  T-head, so nobody steps off into the deep (the root's last metres are over the sand: off there is onto the beach);
   //  the bell on a frame at the sea end, hung above head height. Into the water from the beach beside it, and back)
-  { const { x0, x1, z, w, top, headW, headL } = JETTY, xh = x1 + headL, len = x0 - xh, cx = (x0 + xh) / 2, rail = top + 0.9;
+  if (DECK) buildDeck({ B, col, H, W }, M, { solid, reads, opens });   // (?desertbits2112=old-deck: the narrow jetty)
+  else { const { x0, x1, z, w, top, headW, headL } = JETTY, xh = x1 + headL, len = x0 - xh, cx = (x0 + xh) / 2, rail = top + 0.9;
     B.add(bbox(len, 0.16, w, 0.02, 1), M.plank, cx, top - 0.08, z);
     B.add(bbox(headL, 0.16, headW, 0.02, 1), M.plank, x1 + headL / 2, top - 0.08, z);
     for (const s of [-1, 1]) B.add(bbox(len, 0.12, 0.12, 0.01, 1), M.dark, cx, top - 0.22, z + s * (w / 2 - 0.08));
