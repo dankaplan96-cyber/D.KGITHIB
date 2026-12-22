@@ -3804,3 +3804,7 @@ The cloud has its own word from the owner: only MOSQIN stops. MOSQIN is paused W
 - **In:** DESERTEDGE with DESERTCAM, DESERTPOOLS, DESERTSEAM, DESERTTOWN2, DESERTLAST, BUNKDOOR (425), GEARAIM (427).
 - **Results** (automated runtime only, SwiftShader): feedback-guard, all 18 chapters, 190/0 in three parts; chapter4 61/0, travel 27/0, p68-saves 128/0, gearaim2212 5/0, discaim2012 20/0, ferry2012 12/0 and the round's own suites.
 - **chapter10 on this push still shows two failures now and then,** the sentry's and the guard's readings: the mended test and GUARDWALK (430) come with the final candidate, where it passes 33/0, three runs of three.
+
+## After v249, local's: the islet's cove (row 431; next free 432) (22.12)
+
+- **Row 431, ISLETCOVE-2212:** shallow water that Twinsen wades through in the islet's cove, up to the cave's door, as in LBA2 (43 m², about 1.3 m to lower; coveAt in desertold.js). The owner, by your report: for the next version. Nobody starts it before v249 is out; it may go with DESERTBLEND (428). The cave stays view-only.
