@@ -19,7 +19,7 @@
 import { smoothstep } from '../engine/math.js';
 import { D5, ARM, ARM_RY, ARM_RAMP, POOL, PLAZA, HARBOUR_KIT } from './desert1812/harbour.js';
 import { KESH_PAVED, STREET, CAFE } from './desert1812/kesh.js';
-import { FQB, FQ_LINES as FQ, fqGround } from './desertquay2112.js';   // (FERRYQUAY-2112b: the basin one built quay ring; ?ferryquay2112=old)
+import { FQB, FQ_LINES as FQ, fqGround, fqTopAt } from './desertquay2112.js';   // (FERRYQUAY-2112b: the basin one built quay ring; ?ferryquay2112=old)
 
 export const HF = D5 && (() => { try { return new URLSearchParams(globalThis.location?.search || '').get('harbourflat') !== 'old'; } catch { return true; } })();
 
@@ -146,6 +146,8 @@ function weight(A, x, z, h0) {
 
 // the ground under the arm's stone (its colliders and faces stand on it; the stone is what he walks on there)
 export const underArmAt = (x, z) => Math.abs(armU(x, z)) < armHW + 0.1 && z > ARM.z0 && z < ARM.z1;
+// the ground under the quay ring's floors (FERRYQUAY-2112b: 0.3 m under them, out of sight; he walks on the stone)
+export const underRingAt = (x, z) => FQB && fqTopAt(x, z) != null;
 export function hfGround(x, z, h) {
   if (!HF || x < HF_REGION.x0 || x > HF_REGION.x1 || z < HF_REGION.z0 || z > HF_REGION.z1 + 4) return h;
   const h0 = h;

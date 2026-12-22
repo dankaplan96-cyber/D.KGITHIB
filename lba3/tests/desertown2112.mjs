@@ -47,15 +47,18 @@ async function session(q) {
     for (const p of Q) for (let x = p.x0 + 0.7; x <= p.x1 - 0.7; x += 0.5) for (let z = p.z0 + 0.7; z <= p.z1 - 0.7; z += 0.5) {
       const hs = all(x, z); if (hs[0] && hs[0].point.y > p.top + 0.05) { stood++; continue; }   // (something standing on it: the pallet, a parapet)
       n++;
-      // its one floor: the drawn surfaces from 0.5 m under its top to 5 cm over it, the ground's own (coplanar, drawn under it) aside
+      // its one floor: the drawn surfaces from 0.5 m under its top to 5 cm over it, the ground's own (0.3 m under it) aside
       const L2 = hs.filter((h) => h.object.name !== 'terrain' && h.point.y > p.top - 0.5 && h.point.y < p.top + 0.05);
       if (L2.length !== 1) { layers++; continue; }
       const fm = L2[0].object.material; if (fm.polygonOffset && fm.map === coping.map && fm.color.equals(coping.color)) onMat++;   // (its own copy of the arm's coping stone, drawn over the ground) else if (!out.bad) out.bad = { m: L2[0].object.material.name, po: L2[0].object.material.polygonOffset, t: tex(L2[0]), armTex };
       worst = Math.max(worst, Math.abs(L2[0].point.y - p.top));
       over = Math.max(over, H(x, z) - p.top);
     }
+    // the drawn ground under the floors, every 0.25 m to their edges: clearly under the top (DESERTPLAY: level with it, it flickered through)
+    const terr = meshes.filter((q) => q.name === 'terrain'); let gnd = -9;
+    for (const p of Q) for (let x = p.x0 + 0.05; x <= p.x1 - 0.05; x += 0.25) for (let z = p.z0 + 0.05; z <= p.z1 - 0.05; z += 0.25) { ray.set(new THREE.Vector3(o.x + x, 6, o.z + z), new THREE.Vector3(0, -1, 0)); ray.far = 12; const t = ray.intersectObjects(terr, false)[0]; if (t) gnd = Math.max(gnd, t.point.y - p.top); }
     const boat = D.d5.pieces.find((p) => p.name === 'harbourBoat');
-    out.quay = { parts: Q.map((p) => p.id), n, stood, layers, onMat, bad: out.bad, worst: +worst.toFixed(3), over: +over.toFixed(3), armTex: !!armTex, armY: armHit && +armHit.point.y.toFixed(3) };
+    out.quay = { gnd: +gnd.toFixed(3), parts: Q.map((p) => p.id), n, stood, layers, onMat, bad: out.bad, worst: +worst.toFixed(3), over: +over.toFixed(3), armTex: !!armTex, armY: armHit && +armHit.point.y.toFixed(3) };
     if (Q.length) {
       // the ground inside the faces, 0.25 m from them: under the water (no bank)
       let wet = 0, dry = []; const wpt = [];
@@ -127,7 +130,7 @@ await S.browser.close();
 S = await session('');
 const r = S.r;
 
-check('1 the quay ring: four floors and the channel\'s east quay in the arm\'s own paving, one layer, level at 2.30 m (a ray down every 0.5 m: one drawn surface there, the arm\'s texture), the ground under them never over it', r.quay.parts.length === 5 && r.quay.n > 300 && r.quay.layers === 0 && r.quay.onMat === r.quay.n && r.quay.worst < 0.015 && r.quay.over < 0.005 && r.quay.armTex, r.quay);
+check('1 the quay ring: four floors and the channel\'s east quay in the arm\'s own paving, one layer, level at 2.30 m (a ray down every 0.5 m: one drawn surface there, the arm\'s texture), the ground under them never over it; its drawn ground 0.25 m or more under them to their edges (no flicker)', r.quay.parts.length === 5 && r.quay.gnd <= -0.25 && r.quay.n > 300 && r.quay.layers === 0 && r.quay.onMat === r.quay.n && r.quay.worst < 0.015 && r.quay.over < 0.005 && r.quay.armTex, r.quay);
 check('1 the basin\'s water to its faces: the ground 0.25 m inside each face under the water (no bank, no slope)', r.wet.n > 40 && r.wet.wet === r.wet.n, r.wet);
 check('1 its four faces (the channel\'s on down its east quay) straight into the water (rays at three heights, every metre, within 2 cm of each line)', Object.values(r.face).every((f) => f.n > 10 && f.miss === 0 && f.off < 0.02), r.face);
 check('1 the boat in the basin where it was (z −61.2), clear of the north face (0.2 m or more); the pallet on the ring\'s top (2.30), moved under 0.6 m (1.6 m from the original\'s spot)', Math.abs(r.boat.z + 61.2) < 0.01 && r.boat.bow > -66.5 + 0.2 && Math.abs(r.pallet.y - 2.3) < 0.02 && r.pallet.moved < 0.6, { boat: r.boat, pallet: r.pallet });

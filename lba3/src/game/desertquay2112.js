@@ -43,6 +43,7 @@ export const FQ_LINES = {
   top: TOP, cop: COP, foot: FOOT,
 };
 const L = FQ_LINES, AF = armFace(L.zN);
+export const FQ_UNDER = TOP - 0.3;   // (the ground's highest under the ring's floors)
 export const FQ2112 = FQB ? [
   { id: 'head', x0: L.xW, x1: L.xO, z0: L.zO, z1: L.armEnd, top: TOP },
   { id: 'north', x0: AF, x1: L.xO, z0: L.armEnd, z1: L.zN, top: TOP },
@@ -69,7 +70,7 @@ export function fqGround(x, z, h) {
     const near = (f) => f(x, z - 1.05) || f(x, z + 1.05) || f(x - 1.05, z) || f(x + 1.05, z);
     if (near(inWater)) return Math.min(h, FOOT + 0.1);
     if (near(belowWall)) return Math.min(h, x < L.ramp.x0 ? L.ramp.lo : L.ramp.lo - Math.max(0, Math.min(1, (x - L.xYard) / 1.6)));   // (the yard's 1.3; the yard's edge down to the plaza's 0.3)
-    return Math.min(h, TOP);
+    return Math.min(h, FQ_UNDER);   // (DESERTPLAY: the ground clearly under the floor, never level with it: one plane drawn twice flickered, polygon offset or not)
   }
   if (x > L.ramp.x0 && x < L.xYard && z > L.ramp.z0 && z <= L.zO) return Math.min(h, rampY(z));
   return h;

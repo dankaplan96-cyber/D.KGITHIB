@@ -76,6 +76,15 @@ study only, not committed):
   - Its side drops 0.45 m to Kesh's paving at 1.85. That is a step (under the 0.55 m step-up), with its stone face.
   - Its end has a face down to the beach.
   - One collider covers it.
+- DESERTPLAY walk (same switch):
+  - The ring's paving flickered. Cause: `fqGround` held the ground under every floor at the floor's own height
+    (2.30), so one plane was drawn twice; the floor's polygon offset did not hide it at every distance. Fix: the
+    ground under the floors is held at 2.00 (`FQ_UNDER`, 0.3 m under the top). The floors, their colliders and
+    the walk are unchanged. Before, the ground was within 0.2 m of the floor at 376 of 1188 points (rays every 0.5 m), mostly at 2.30;
+    after, the drawn ground is 0.25 m or more under the floors to their edges. No first surface over the floors
+    moved (the same 1188 rays before and after). harbourflat2012 skips the ground under the ring's floors as it
+    skips the ground under the arm (`underRingAt`): rim-east and rim-south lie wholly under it. Play camera, before over after:
+    `captures/desertown-2112/play-ringfloor-stack.jpg`.
 
 ## 3 The odd steps (ODDSTEPS-2112)
 
@@ -133,7 +142,7 @@ The boat, in the family of the harbour's red-roofed boats (the original's basin 
 
 ## Tests
 
-`tests/desertown2112.mjs` (SERVE=1, headless Chromium, chapter 4): the quay in the arm's own material and level, its
-face straight, the boat clear of it, walked by the keys; the stair's ten even rises, none under the bank, walked up and
+`tests/desertown2112.mjs` (SERVE=1, headless Chromium, chapter 4): the quay in the arm's own material and level, the
+drawn ground 0.25 m or more under it, its face straight, the boat clear of it, walked by the keys; the stair's ten even rises, none under the bank, walked up and
 through the gap; one crate collider per spot; the ferry moored on Desert Island and the one at Citadel's pier the same model (one
 geometry, one material, the emblems); every `=old` switch restores the old state.
