@@ -41,4 +41,13 @@ other pieces all over the island. Its eight pieces are pinned where they stood.
 
 `tests/deserthac2112.mjs` 14/14 (Automated runtime, chapter 4): the level ground, the shut courtyard, the walk in, round the fountain and round the whole house by the keys, the iron door's and the guest wing's lines, the bar's door and its landing (the same spot as before), every read, lamp and solid in its place, the follow camera in the courtyard, six saves, the old switch. The cobbles outside the houses measure 128 m². Pictures: `captures/deserthac-2112/` (`tests/lib/deserthac2112-shots.mjs`).
 
-Other suites: see the final commit.
+Other suites (Automated runtime, 22.12, one at a time):
+
+| Suite | Commit | Result |
+|---|---|---|
+| `desertpaths2112` | 5fffd942b (the fountain's and frames' look changed while it ran) | 10/10 |
+| `desertpools2112` | f23c89b77 | 12/12 |
+| `rooms161-hacienda` | f23c89b77 | 18/18 |
+| `desert-polish2` | f23c89b77 | 17/17 |
+| `chapter4` | f23c89b77 | 61/61 |
+| `module-parse`, `deserthac2112`, `desertrooms2112`, `esmer613` | d799784e2 (with DESERTPATHS' final head) | PASS (817 files), 14/14, 40/40, 27/27 |
