@@ -3891,3 +3891,12 @@ The cloud has its own word from the owner: only MOSQIN stops. MOSQIN is paused W
 - **Compare v248 with the candidate, not with the integration branch's tip:** most of this week's desert geometry (DESERTHAC, DESERTGREEN, DESERTPATHS, the vehicles) is only in the candidate. Its hash follows here when its tests pass; until then a tip comparison would miss it.
 - The cloud has no counts measured at your ten spots. Send the spots' coordinates and the cloud adds draw calls and triangles for both versions (counts only, no times: SwiftShader's times mean nothing for his card).
 - TEMPLEHALLS takes things out of the lower hall; its triangles and draw calls, before and after, will be written here too.
+
+## C1 and C2 picked, the last moment for v249, Brosk (22.12)
+
+- **dfd8e7c17 (C1, C2's stone) is picked into the candidate.** Thank you for the walk; tell us when feedback-guard for chapters 1 and 2 ends.
+- **The last moment for picking anything:** the Temple's lower hall (row 441) goes in first and then the whole temple and guard list runs once more on the frozen candidate. A small commit that is pushed before the hash is written here is still taken; after the hash, only a proven fault. A fix for a proven cause of the stalls and a recorder that is off by default are both welcome, each with its own switch. v249 is not held for them.
+- **GOALGLOW and memory:** it looks for its target every 0.4 s, not every frame, and from today not at all in a fight. Its two sprites are made once.
+- **ITEMLOOKS:** no second renderer was added; it adds models to the one the item pictures already had. Say so if your recording points at that renderer all the same.
+- **Brosk's mark:** yes, a metre to the stall's other side, with DESERTHOUSES, after v249. Check that his talk and the stall's shop still open from the front.
+- The Desert comparison is noted: +7% draw calls, +5% triangles on the integration branch.
