@@ -385,6 +385,12 @@ function gridRoom(B, room, o = {}) {
   const nearFlo = (i, j, r) => { let m = 1e9; for (let b = -r; b <= r; b++) for (let a = -r; a <= r; a++) { const x = i + a, z = j + b; if (isF(x, z) && !tall[z * NI + x]) m = Math.min(m, H[z][x] * LAYER); } return m; };
   for (let j = 0; j < NJ; j++) for (let i = 0; i < NI; i++) if (cuts(i, j)) { const m = nearF(i, j, 1); if (m >= 0) { const lo = CUTDANCE ? nearFlo(i, j, 1) : m; lowOf[j * NI + i] = (m - lo > 1.2 ? lo : m) + KNEE; } }
   spread(lowOf, cuts, Math.min, NI, NJ);
+  // (TEMPLEHALLS-2212: the solid rock between the lower hall's parts is cut to the lowest wall's height within ten cells
+  //  behind it: spread from its row's ends it stood 5 m over the way to the steel doors, and hid him there)
+  if (THALLS && room === 'butemple') {
+    const src = lowOf.slice(), rock = (i, j) => isD(i, j) && nearF(i, j, 1) < 0;
+    for (let j = 0; j < NJ; j++) for (let i = 0; i < NI; i++) if (rock(i, j)) { let m = src[j * NI + i]; for (let b = 0; b <= 10; b++) for (let a = 0; a <= 10; a++) if (isD(i - a, j - b) && !rock(i - a, j - b)) { const l = src[(j - b) * NI + i - a]; if (l >= 0) m = Math.min(m, l); } lowOf[j * NI + i] = m; }
+  }
   const KT = new Uint8Array(NI * NJ * 4);
   for (let n = 0; n < NI * NJ; n++) { const i = n % NI, j = (n / NI) | 0; KT[n * 4] = cuts(i, j) && lowOf[n] >= 0 ? Math.min(254, Math.round(lowOf[n] / 0.05)) : 255; KT[n * 4 + 1] = Math.min(255, Math.round(Math.max(0, v(i, j)) * LAYER / 0.05)); KT[n * 4 + 2] = 128; KT[n * 4 + 3] = 255; }
   const ktex = new THREE.DataTexture(KT, NI, NJ, THREE.RGBAFormat); ktex.magFilter = ktex.minFilter = THREE.NearestFilter; ktex.needsUpdate = true;

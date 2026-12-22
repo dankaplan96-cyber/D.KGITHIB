@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import { launch, open, menu, done, checker } from './lib/boot.mjs';
 const { check } = checker({ info: 'always' });
 const { browser, page } = await launch(); const ev = (f, a) => page.evaluate(f, a); const SHOTS = process.env.SHOTS;
-const shot = async (n) => { if (SHOTS) { fs.mkdirSync(SHOTS, { recursive: true }); await page.screenshot({ path: `${SHOTS}/${n}.png` }); } };
+const shot = async (n) => { if (SHOTS) { fs.mkdirSync(SHOTS, { recursive: true }); await ev(() => { for (let q = 0; q < 3; q++) { game.step(1 / 30); game.renderer.render(); } }); await page.screenshot({ path: `${SHOTS}/${n}.png` }); } };
 const V = JSON.parse(fs.readFileSync('tests/fixtures/campaign/base-07.save.json', 'utf8')).origins.flatMap((o) => o.localStorage).find((kv) => kv.name === 'lba3_save_v1').value;
 const start = async (q) => {
   await open(page, '?nocine' + q); await ev((v) => localStorage.setItem('lba3_save_v1', v), V); await open(page, '?nocine' + q); await menu(page, 'continue');
