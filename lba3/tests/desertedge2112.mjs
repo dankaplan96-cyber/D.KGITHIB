@@ -6,6 +6,7 @@
 //      landing's four posts (`past`: on beyond the last of them, where the rope is as before), never held
 //   4  saves on the rope's line, just inside, just outside: loaded on the landing, free to walk; one a metre out, on the
 //      cliff (too steep to stand on), is left to slide down as before, free to walk; one on the sand below is kept
+//      (14 spans since DESERTLAST-2112 closed the last one and turned the rope in; that part: desertlast2112.mjs)
 //   7  every span of the rope, posts 1 to 13: pushed at seven headings, and by the keys at three: never through, never held;
 //      the first span open both ways; the whole climb by the keys from the sand onto the top's slab and back; saves on
 //      each span's line and either side: free to walk, up on the path
@@ -78,7 +79,7 @@ async function session(q, full) {
   await browser.close(); return r;
 }
 const n = await session('', true), T7 = (p) => p.room === 'desert' && Math.abs(p.y - 7) < 0.35;
-check('1 out by the round door, Up held 3 s: on the landing (7 m)', n.rope === 12 && n.door.inn === 'esmerbase' && T7(n.door.end) && n.door.low > 6.6, n.door);
+check('1 out by the round door, Up held 3 s: on the landing (7 m)', n.rope === 14 && n.door.inn === 'esmerbase' && T7(n.door.end) && n.door.low > 6.6, n.door);
 check('1 then Left and Right with Up still held: he walks off along the landing, not over it', Object.values(n.turn).every((t) => t.went > 1.2 && t.to.y > 5), n.turn);
 check('2 the climb by the keys, past the landing up and back down', n.up.r === 'arrived' && n.up.at.y > 8.5 && n.down.r === 'arrived' && n.down.at.y < 4.2, { up: n.up, down: n.down });
 check('3 pushed at the rope and by the door\'s jambs: never through, never held', n.push.n === 26 && !n.push.through.length && !n.push.held.length, n.push);
