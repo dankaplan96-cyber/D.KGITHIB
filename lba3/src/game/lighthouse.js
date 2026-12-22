@@ -11,7 +11,7 @@
 // material, beam and light (world.js). The annex's front corners stand up to 0.4 m beyond the cylinder: world.js
 // gives it a box of its own (LH_ANNEX), so he never walks into them.
 import * as THREE from 'three';
-import { Batch, tm, pm, lathe, boxUV, tint, cached } from './kit.js';
+import { Batch, bbox, tm, pm, lathe, boxUV, tint, cached } from './kit.js';
 import { stepMat } from '../engine/textures.js';
 import { kitFlight1412 } from './kitsteps1412.js';   // (STONE-1412: the steps from ORDER-153's stone family; ?stone1412=old)
 import { mat613 } from './props613.js';
@@ -247,11 +247,12 @@ export function buildLighthouse(grp, lampMat) {
   const kitDoor = kitLH && kitFlight1412(BN, mat613(), { dir: [0, -1], width: dw + 1.0, bottom: -0.25, steps: [{ front: [0, 3.295], tread: 0.55, top: 0.15, rise: 0.25 }] });
   if (!kitDoor) BN.add(rb(bx(dw + 1.0, 0.4, 0.55, 1)), stepMat(rubble), 0, -0.05, 3.02);   // (P139a: ?fortstairs=calm)
   if (!kitLH) for (const S of LH_STEPS) BN.add(rb(bx(LH_STEP_W, S.top + 1.5, S.z1 - S.z0, 1)), stepMat(rubble), 0, S.top - (S.top + 1.5) / 2, (S.z0 + S.z1) / 2);
-  if (LH_CHEEK) {   // (FINISH-2112: the cheeks, in the footing's rubble, a lighter coping; sheared along the flight's pitch)
+  if (LH_CHEEK) {   // (FINISH-2112: the cheeks; sheared along the flight's pitch. FINISHCIT-2212: in the annex's own dressed blocks, their
+    //  courses level, under a plain coping of the steps' stone; the footing's rubble at this size was a field of pebbles)
     const C = LH_CHEEK, L = C.z1 - C.z0, zm = (C.z0 + C.z1) / 2, bot = -2.6, hgt = C.line(C.z0) - 0.12 - bot, sh = (g) => g.clone().applyMatrix4(new THREE.Matrix4().makeShear(0, 0, 0, 0, 0, -C.fall));
     for (const sx of [-1, 1]) {
-      BN.add(sh(rb(bx(C.cw, hgt, L, 1))), rubble, sx * C.x, C.line(zm) - 0.12 - hgt / 2, zm);
-      BN.add(sh(rb(bx(C.cw + 0.06, 0.12, L + 0.03, 1), '#ddd6c8')), rubble, sx * C.x, C.line(zm) - 0.06, zm + 0.015);
+      BN.add(grey(boxUV(sh(bx(C.cw, hgt, L, 1)), 1.8), '#d0d1d5'), ashlar, sx * C.x, C.line(zm) - 0.12 - hgt / 2, zm);
+      BN.add(tint(sh(bbox(C.cw + 0.06, 0.12, L + 0.03, 0.02, 1)), '#a39c90'), mat613(), sx * C.x, C.line(zm) - 0.06, zm + 0.015);
     }
   }
 
