@@ -706,9 +706,12 @@ function climbShelfWall(k, M, physics, T) {
   // the posts, in the coping: the return's west end, the second leg's corner, the straight's corner (none at the wall's
   // north end: it is down to 30 cm over the paving there, and the flight's foot post stands 2 m on)
   const zr = (W_RET[1] + W_RET[3]) / 2, xw = (W_WEST[0] + W_WEST[2]) / 2;
-  climbPost(k, M, physics, C.xw + POST_HALF - 0.06, zr, top, 1.15, 0);
-  climbPost(k, M, physics, LEG_CORNER[0], zr, top, 1.15, 0);
-  climbPost(k, M, physics, xw, zr, top, 1.15, 0);
+  // (FINISHCIT-2212: the road below lies up to 0.94 m lower, and from behind the corner post hid him most of the way down:
+  //  the wall's three posts 0.4 m lower)
+  const hp = CIT2212.road ? 0.75 : 1.15;
+  climbPost(k, M, physics, C.xw + POST_HALF - 0.06, zr, top, hp, 0);
+  climbPost(k, M, physics, LEG_CORNER[0], zr, top, hp, 0);
+  climbPost(k, M, physics, xw, zr, top, hp, 0);
   // the fill: one block over the rows (each row from its east edge west), its collision a box between each two rows,
   // out to the middle of its slanted west edge (within ~0.15 m of the stone's edge: no gap to sink into, no ledge)
   const R = climbShelfRows(T), inner = R.map(([z, xe]) => [xe, z]), outer = R.map(([z, , xw2]) => [xw2, z]);
