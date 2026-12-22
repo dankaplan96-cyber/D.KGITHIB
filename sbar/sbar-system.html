@@ -677,6 +677,117 @@ select.sbar-input{padding:6px 4px;cursor:pointer}
 @media print{
   .app-header,main,.modal-backdrop,.toast,.network-safety-gate{display:none!important}
 }
+
+/* ================= v69 — more ward, less chrome ================= */
+@media screen{.app-header,main,.modal,.find-card{zoom:var(--ui-zoom,1)}}
+.head-row{max-width:1500px;margin:auto;display:flex;align-items:center;gap:14px;padding:9px 20px}
+.head-row .brand{min-width:0;gap:10px;flex:0 0 auto}
+.head-row .brand-mark{width:38px;height:38px;font-size:20px}
+.head-row .brand h1{font-size:21px;white-space:nowrap;max-width:190px;overflow:hidden;text-overflow:ellipsis}
+.head-row .tabs{flex:1;margin:0;padding:0;gap:4px;max-width:none;min-width:0}
+.head-row .tab{min-height:44px;padding:4px 12px;font-size:16px;gap:6px;background:transparent}
+.head-row .tab:hover{background:rgba(255,255,255,.16)}
+.head-row .tab.active{background:#fff}
+.head-row .tab-icon{width:auto;height:auto;background:none!important;font-size:18px}
+.head-row .archive-badge{min-width:22px;height:22px;font-size:12px;padding:0 6px}
+.find-open{display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:4px 14px;border:1px solid rgba(255,255,255,.4);border-radius:12px;background:rgba(255,255,255,.16);color:#fff;font-weight:700;white-space:nowrap}
+.find-open:hover{background:rgba(255,255,255,.28)}
+.find-open kbd{font:inherit;font-size:12px;opacity:.75;direction:ltr}
+.app-header .shift-bar{padding-block:7px;gap:8px 16px;border-radius:14px 14px 0 0}
+.app-header .shift-btn{min-height:38px;padding:4px 14px}
+.app-header .count-btn{width:36px;height:36px;min-width:36px;min-height:36px;font-size:15px}
+.app-header .segmented{padding:3px}
+.app-header .date-chip{background:var(--surface-2);border-color:var(--line);color:var(--ink);min-height:38px;font-size:15px}
+.app-header .date-chip input{color:inherit;color-scheme:light;min-width:118px}
+.app-header .folder-status{min-height:38px;max-width:270px;font-size:13.5px}
+.app-header .shift-print{min-height:40px;margin-inline-start:0}
+.bar-end{display:flex;align-items:center;gap:8px;margin-inline-start:auto}
+#networkRefreshTop{min-height:38px}
+.app-header:has(#networkStatusTop.connected) #networkRefreshTop{display:none}
+.big-ui .find-open kbd,.big-ui .find-long{display:none}
+.big-ui .head-row .tab{padding-inline:9px}
+main{margin-top:12px}
+/* toolbar + filters */
+.ward-bar{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+.filter-row{display:flex;gap:6px;flex-wrap:wrap;flex:1;align-items:center}
+.f-chip{display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:4px 12px;border:1px solid #d3dfe4;border-radius:999px;background:#fff;font-size:15px;font-weight:700;color:#34474f;transition:background .15s,border-color .15s,box-shadow .15s}
+.f-chip:hover{border-color:var(--brand);box-shadow:0 3px 10px rgba(16,52,66,.1)}
+.f-chip b{min-width:22px;padding:0 6px;border-radius:999px;background:#e9f0f3;text-align:center;font-size:14px}
+.f-chip.side{border-color:#bfe0e3;color:var(--brand-dark)}
+.f-chip.on{background:var(--grad);border-color:transparent;color:#fff}
+.f-chip.on b{background:rgba(255,255,255,.24)}
+.f-chip.warn{background:#fff7ed;border-color:#e59b45;color:#8a4a08}
+.view-switch{display:inline-flex;padding:3px;gap:3px;border-radius:12px;background:#e3ebee}
+.view-switch button{min-height:36px;padding:2px 14px;border:0;border-radius:9px;background:transparent;font-weight:700;font-size:15px;color:#40525c}
+.view-switch button.on{background:#fff;color:var(--brand-dark);box-shadow:0 2px 6px rgba(16,52,66,.14)}
+/* compact ward */
+.rooms-grid.compact{grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.rooms-grid.compact .room{border-radius:14px}
+.rooms-grid.compact .room::before{height:4px}
+.rooms-grid.compact .room-head{padding:9px 12px 5px;gap:6px;border-bottom:0;flex-wrap:nowrap}
+.rooms-grid.compact .room-title{font-size:18px;white-space:nowrap}
+.rooms-grid.compact .room-gender-select{min-height:28px;padding:0 4px;font-size:13px;margin-inline-start:auto;max-width:112px}
+.rooms-grid.compact .room.gender-undefined .room-gender-select{background:var(--undef-soft);color:#6f5510}
+.cbed{display:flex;align-items:center;gap:9px;min-height:52px;padding:5px 12px;border-top:1px solid #eef2f4;background:#fff;cursor:pointer;width:100%;text-align:right}
+.cbed:hover{background:#f1f8f9}
+.cbed-letter{flex:0 0 30px;height:30px;display:grid;place-items:center;border-radius:50%;background:#e8eef1;color:#40525c;font-weight:800;font-size:15px}
+.cbed-letter.male{background:var(--male-soft);color:#2f6795}.cbed-letter.female{background:var(--female-soft);color:#9c4473}
+.cbed-main{flex:1;min-width:0}
+.cbed-name{font-size:17px;font-weight:800;line-height:1.2;overflow-wrap:anywhere}
+.cbed-name small{font-size:14px;font-weight:600;color:var(--muted)}
+.cbed-tags{display:flex;flex-wrap:wrap;gap:3px;margin-top:2px}
+.cbed-tags .badge{font-size:12px;padding:1px 6px;border-radius:6px}
+.badge.miss{background:#fff0c9;color:#6f4d00}
+.cbed.on-leave{background:#fffaeb}.cbed.on-leave .cbed-name{color:#6d5000}
+.cbed.iso{box-shadow:inset -4px 0 0 var(--danger)}
+.cbed.dup{box-shadow:inset 0 0 0 2px #d49a20}
+.cbed.empty{border:0;border-top:1px solid #eef2f4;background:#f7fafb;color:var(--brand-dark);font-weight:700;font-size:15px}
+.cbed.empty .cbed-letter{background:#fff;border:1px dashed #a9c3ca}
+.more-btn{flex:0 0 34px;width:34px;height:36px;border:0;border-radius:10px;background:transparent;font-size:20px;font-weight:900;color:#6a7d87;line-height:1}
+.more-btn:hover{background:#dfeaed;color:var(--ink)}
+.dim{opacity:.28}
+.dim:hover{opacity:.8}
+.bed-top .more-btn{margin-block:-8px}
+.patient-menu{position:fixed;z-index:120;min-width:220px;padding:6px;background:#fff;border-radius:16px;box-shadow:0 18px 50px rgba(10,40,50,.28)}
+.patient-menu[hidden]{display:none}
+.pm-head{padding:8px 12px 6px;font-weight:800;font-size:17px;border-bottom:1px solid var(--line);margin-bottom:4px}
+.pm-head small{display:block;color:var(--muted);font-size:13px;font-weight:600}
+.patient-menu button{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:4px 12px;border:0;border-radius:10px;background:transparent;font-size:16px;font-weight:700;text-align:right}
+.patient-menu button:hover,.patient-menu button:focus-visible{background:var(--brand-soft);outline:0}
+.patient-menu button.danger{color:var(--danger)}.patient-menu button.danger:hover{background:var(--danger-soft)}
+/* find */
+.find-box{position:fixed;inset:0;z-index:110;background:rgba(15,28,36,.5);display:flex;justify-content:center;align-items:flex-start;padding:9vh 16px}
+.find-box[hidden]{display:none}
+.find-card{width:min(600px,100%);background:#fff;border-radius:20px;box-shadow:var(--shadow-lg);overflow:hidden}
+.find-card input{width:100%;border:0;border-bottom:1px solid var(--line);outline:0;padding:16px 20px;font-size:20px}
+.find-list{max-height:56vh;overflow:auto;padding:6px}
+.find-item{display:flex;align-items:center;gap:14px;width:100%;padding:8px 12px;border:0;border-radius:12px;background:transparent;text-align:right}
+.find-item.on,.find-item:hover{background:var(--brand-soft)}
+.find-room{flex:0 0 52px;font-size:18px;font-weight:800;color:var(--brand-dark);text-align:center}
+.find-name{min-width:0}.find-name strong{display:block;font-size:17px}.find-name small{color:var(--muted);font-size:14px}
+.find-none{padding:22px;text-align:center;color:var(--muted)}
+/* SBAR: rows only as tall as their text */
+.sbar-cell.assess .sbar-input{min-height:48px}
+.sbar-row{align-items:stretch}
+.sbar-cell{padding:6px 8px}
+/* undo */
+.undo-bar{position:fixed;z-index:90;bottom:20px;right:50%;transform:translateX(50%);display:flex;align-items:center;gap:14px;padding:8px 10px 8px 8px;padding-inline-start:20px;border-radius:16px;background:#1d2a31;color:#fff;font-weight:700;box-shadow:0 14px 40px rgba(0,0,0,.35);max-width:94vw}
+.undo-bar[hidden]{display:none}
+.undo-bar button{min-height:42px;border:0;border-radius:11px;padding:4px 18px;font-weight:800}
+#undoBtn{background:#ffd666;color:#3d2c00}
+#undoClose{background:transparent;color:#cfdade;padding:4px 10px}
+body:has(.undo-bar:not([hidden])) .toast{bottom:92px}
+/* patient card */
+.card-nav{display:flex;gap:6px;align-items:center}
+.modal-head h2{flex:1}
+/* backups */
+.backup-list{display:grid;gap:6px;max-height:320px;overflow:auto}
+.backup-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 12px;border:1px solid var(--line);border-radius:12px}
+.backup-row small{display:block;color:var(--muted)}
+.sbar-list{max-height:calc(100vh - 235px);min-height:320px}
+.view .page-head{margin-bottom:8px}
+@media(max-width:1180px){.head-row{flex-wrap:wrap}.head-row .tabs{order:3;flex:1 0 100%}.bar-end{margin-inline-start:0;flex-wrap:wrap}}
+@media print{.undo-bar,.patient-menu,.find-box{display:none!important}}
 </style>
 </head>
 <body>
@@ -696,34 +807,19 @@ select.sbar-input{padding:6px 4px;cursor:pointer}
 </div>
 
 <header class="app-header">
-  <div class="topbar">
-    <div class="brand">
-      <span class="brand-mark" aria-hidden="true">🏥</span>
-      <div>
-        <h1 id="wardNameTop">מחלקה</h1>
-        <div class="brand-sub">SBAR וסימנים חיוניים</div>
-      </div>
-    </div>
-    <div class="topbar-meta">
-      <label class="date-chip" title="תאריך העבודה מתעדכן אוטומטית כל יום">
-        <span aria-hidden="true">📅</span>
-        <input id="reportDateTop" type="date" aria-label="תאריך עבודה" />
-      </label>
-      <span class="count-chip" id="patientCountTop">0 מטופלים</span>
-      <span class="folder-status warn" id="networkStatusTop"><span class="folder-dot"></span><span>לא מחובר לתיקיית רשת</span></span>
-      <button class="btn small" id="networkRefreshTop" type="button">חיבור ראשון</button>
-    </div>
-  </div>
-
+  <div class="head-row">
+    <div class="brand"><span class="brand-mark" aria-hidden="true">🏥</span><h1 id="wardNameTop">מחלקה</h1></div>
   <nav class="tabs" aria-label="מסכי המערכת">
-    <button class="tab active" data-view="rooms"><span class="tab-icon" aria-hidden="true">🛏️</span><span>חדרים ומטופלים</span></button>
+    <button class="tab active" data-view="rooms"><span class="tab-icon" aria-hidden="true">🛏️</span><span>חדרים</span></button>
     <button class="tab" data-view="sbar"><span class="tab-icon" aria-hidden="true">📋</span><span>SBAR</span></button>
-    <button class="tab" data-view="vitals"><span class="tab-icon" aria-hidden="true">🌡️</span><span>סימנים חיוניים</span></button>
+    <button class="tab" data-view="vitals"><span class="tab-icon" aria-hidden="true">🌡️</span><span>סימנים</span></button>
     <button class="tab" data-view="showers"><span class="tab-icon" aria-hidden="true">🚿</span><span>רחצות</span><span class="archive-badge" id="showerCountTop">0</span></button>
     <button class="tab" data-view="print"><span class="tab-icon" aria-hidden="true">🖨️</span><span>הדפסה</span></button>
     <button class="tab" data-view="archive"><span class="tab-icon" aria-hidden="true">📦</span><span>ארכיון</span><span class="archive-badge" id="archiveCountTop">0</span></button>
     <button class="tab tab-settings" data-view="settings"><span class="tab-icon" aria-hidden="true">⚙️</span><span>הגדרות</span></button>
   </nav>
+    <button type="button" class="find-open" id="openFind">🔍 <span class="find-long">חיפוש מטופל</span> <kbd>Ctrl+K</kbd></button>
+  </div>
 
   <div class="shift-bar">
     <div class="shift-group">
@@ -735,34 +831,24 @@ select.sbar-input{padding:6px 4px;cursor:pointer}
       </div>
     </div>
     <div class="shift-group">
-      <span class="shift-label">כמה אחיות במשמרת?</span>
+      <span class="shift-label">אחיות</span>
       <div class="count-buttons" id="countButtons"></div>
     </div>
     <div class="shift-status" id="shiftStatus"></div>
-    <button class="btn primary shift-print" type="button" data-goto="print">🖨️ הדפסה למשמרת</button>
+    <div class="bar-end">
+      <label class="date-chip" title="תאריך העבודה מתעדכן אוטומטית כל יום"><input id="reportDateTop" type="date" aria-label="תאריך עבודה" /></label>
+      <span class="folder-status warn" id="networkStatusTop"><span class="folder-dot"></span><span>לא מחובר לתיקיית רשת</span></span>
+      <button class="btn small" id="networkRefreshTop" type="button">חיבור ראשון</button>
+    </div>
   </div>
 </header>
 
 <main>
   <section class="view active" id="view-rooms">
-    <div class="rooms-toolbar">
-      <div class="search-box">
-        <span aria-hidden="true">🔍</span>
-        <input id="roomSearch" type="search" placeholder="חיפוש לפי שם מטופל או מספר חדר" aria-label="חיפוש מטופלים" />
-        <button class="btn small" id="clearSearch" type="button">נקה</button>
-      </div>
-      <div class="stats-row">
-        <div class="stat-card s1"><span class="stat-ico" aria-hidden="true">👥</span><b id="sumPatients">0</b><span>מטופלים</span></div>
-        <div class="stat-card s2"><span class="stat-ico" aria-hidden="true">🛏️</span><b id="sumEmpty">0</b><span>מיטות פנויות</span></div>
-        <div class="stat-card s3"><span class="stat-ico" aria-hidden="true">🏖️</span><b id="sumLeave">0</b><span>בחופשה</span></div>
-        <div class="stat-card s4"><span class="stat-ico" aria-hidden="true">🛡️</span><b id="sumIsolation">0</b><span>בבידוד</span></div>
-      </div>
+    <div class="ward-bar">
+      <div class="filter-row" id="roomFilters" role="group" aria-label="סינון מטופלים"></div>
+      <div class="view-switch" id="roomViewSwitch" role="group" aria-label="תצוגה"><button type="button" data-room-view="compact">כל המחלקה</button><button type="button" data-room-view="cards">כרטיסים</button></div>
     </div>
-    <div class="legend-row" aria-label="מקרא">
-      <span class="legend male">גברים</span><span class="legend female">נשים</span><span class="legend undefined">חדר לא הוגדר</span>
-      <span class="legend-tip">לחיצה על מטופל פותחת את הכרטיס שלו</span>
-    </div>
-    <div class="assignment-summary" id="roomsAssignments"></div>
     <div class="rooms-grid" id="roomsGrid"></div>
   </section>
 
@@ -771,7 +857,7 @@ select.sbar-input{padding:6px 4px;cursor:pointer}
       <div><h2>SBAR – העברת משמרת</h2><p class="hint">אפשר לכתוב ישירות בטבלה. שדה ששונה נצבע בצהוב, והשינוי נשמר רק אחרי לחיצה על <strong>“אשר ושמור”</strong>.</p></div>
       <div class="page-actions"><button class="btn primary big" data-print="sbar">🖨️ הדפס SBAR</button><button class="btn" data-print="sbar-nurses">דף לכל אחות</button><button class="btn" data-pick="sbar">☑️ בחירת מטופלים</button></div>
     </div>
-    <div class="assignment-summary" id="sbarAssignments"></div>
+    <div class="ward-bar"><div class="filter-row" id="sbarFilters" role="group" aria-label="סינון SBAR"></div></div>
     <div class="sbar-list" id="sbarList"></div>
     <div class="sbar-save-bar" id="sbarSaveBar" hidden role="region" aria-live="polite"><span class="save-dot" aria-hidden="true">✎</span><strong id="sbarSaveCount"></strong><span class="hint">השינויים עדיין לא נשמרו</span><div class="grow"></div><button type="button" class="btn" id="sbarDiscardAll">בטל שינויים</button><button type="button" class="btn primary big" id="sbarSaveAll">✓ אשר ושמור</button></div>
   </section>
@@ -875,6 +961,7 @@ select.sbar-input{padding:6px 4px;cursor:pointer}
         <h3>1. שם המחלקה</h3>
         <div class="form-field"><label for="wardNameSetting">שם המחלקה (יופיע בכל הדפים)</label><input id="wardNameSetting" placeholder="לדוגמה: שיקום א׳" /></div>
         <div class="structure-summary" id="structureSummary"></div>
+        <div class="form-field"><label for="uiSize">גודל תצוגה במסך</label><select id="uiSize"><option value="1">רגיל</option><option value="1.12">גדול</option><option value="1.25">גדול מאוד</option></select></div>
         <div class="form-field"><label for="fontChoice">גופן (מסך והדפסה)</label><select id="fontChoice"><option value="david">David – דוד (מומלץ)</option><option value="calibri">Calibri – קליברי</option><option value="arial">Arial – אריאל</option></select><div class="hint">אותו גופן בכל המערכת ובכל הדפים המודפסים. ההגדרה נשמרת במחשב הזה.</div></div>
       </div>
 
@@ -936,7 +1023,10 @@ select.sbar-input{padding:6px 4px;cursor:pointer}
           <button class="btn" id="exportBackup">⬇️ הורד גיבוי</button>
           <label class="btn" for="importBackup">⬆️ טען גיבוי</label>
           <input id="importBackup" type="file" accept="application/json" hidden />
+          <button class="btn primary" id="showBackups" type="button">🕘 שחזור מגיבוי אוטומטי</button>
         </div>
+        <p class="hint">המערכת שומרת לבד עותק בכל יום בתיקיית הרשת, וגם לפני כל מחיקה גדולה.</p>
+        <div id="backupList"></div>
       </div>
 
       <div class="settings-section">
@@ -957,7 +1047,7 @@ select.sbar-input{padding:6px 4px;cursor:pointer}
 
 <div class="modal-backdrop" id="patientModal">
   <div class="modal">
-    <div class="modal-head"><h2 id="modalTitle">עריכת מטופל</h2><button class="btn" id="closeModal">✕ סגור</button></div>
+    <div class="modal-head"><h2 id="modalTitle">עריכת מטופל</h2><div class="card-nav"><button class="btn" id="prevPatient" type="button">› הקודם</button><button class="btn" id="nextPatient" type="button">שמור והבא ‹</button><button class="btn" id="closeModal">✕ סגור</button></div></div>
     <div class="modal-body">
       <div class="form-grid">
         <div class="section-label">פרטים בסיסיים</div>
@@ -1116,6 +1206,9 @@ select.sbar-input{padding:6px 4px;cursor:pointer}
     <div class="modal-foot"><strong id="pickCount">לא נבחרו מטופלים</strong><div class="foot-group"><button class="btn" id="pickCancel">ביטול</button><button class="btn primary big" id="pickPrintGo">🖨️ הדפס נבחרים</button></div></div>
   </div>
 </div>
+<div class="patient-menu" id="patientMenu" role="menu" hidden></div>
+<div class="find-box" id="findBox" hidden><div class="find-card" role="dialog" aria-label="חיפוש מטופל"><input id="findInput" autocomplete="off" placeholder="שם מטופל, או מספר חדר" aria-label="חיפוש מטופל"><div class="find-list" id="findList"></div></div></div>
+<div class="undo-bar" id="undoBar" role="status" hidden><span id="undoText"></span><button type="button" id="undoBtn">↩ בטל פעולה</button><button type="button" id="undoClose" aria-label="סגור">✕</button></div>
 <div id="printArea"></div><div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
@@ -1327,7 +1420,8 @@ function renderBackgroundSummary(){const el=$('#backgroundSelectedSummary');if(!
 function dateObj(iso){return iso?new Date(iso+'T12:00:00'):null}
 function dateISO(d){const x=new Date(d);const tz=x.getTimezoneOffset()*60000;return new Date(x-tz).toISOString().slice(0,10)}
 
-function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1700)}
+let toastTimer=null;
+function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),3200)}
 function activePatients(){return state.patients.filter(hasPatient).sort((a,b)=>a.room-b.room||String(a.bed).localeCompare(String(b.bed),'he'))}
 function reportingPatients(){return activePatients().filter(p=>!p.onLeave)}
 function shiftCount(shift=state.activeShift){return Number(state.shiftNurseCounts[shift])||0}
@@ -1459,26 +1553,28 @@ function syncHeader(){
   $('#wardNameTop').textContent=state.wardName||'מחלקה';$('#wardNameSetting').value=state.wardName;$('#reportDateTop').value=state.reportDate;
   $$('.shift-btn').forEach(b=>b.classList.toggle('active',b.dataset.shift===state.activeShift));
   $$('.count-btn').forEach(b=>b.classList.toggle('active',Number(b.dataset.count)===shiftCount()));
-  const c=shiftCount();$('#shiftStatus').innerHTML=c?`✓ חלוקה שווה ל־<strong>${c}</strong> אחיות`:'← בחרו כמה אחיות במשמרת';
+  const c=shiftCount();$('#shiftStatus').innerHTML=c?'':'← בחרו כמה אחיות במשמרת';
   $('#vitalsDateLabel').textContent=`${fmtDate(state.reportDate)} · ${hebDay(state.reportDate)} · משמרת ${SHIFT_LABEL[state.activeShift]} · ${state.wardName}`;
-  ['#roomsAssignments','#vitalsAssignments','#sbarAssignments','#printAssignments'].forEach(id=>$(id).innerHTML=allocationHTML());
+  renderFilters();['#vitalsAssignments','#printAssignments'].forEach(id=>$(id).innerHTML=allocationHTML());
   $('#settingsShiftSummary').innerHTML=SHIFTS.map(sh=>`<span class="assignment-chip">${SHIFT_LABEL[sh]}: ${shiftCount(sh)||'לא הוגדר'}${shiftCount(sh)?' אחים / צדדים':''}</span>`).join('');renderRoomConfig();
 }
-function updateStats(){const a=activePatients(),ac=(state.archive||[]).length;$('#sumPatients').textContent=a.length;$('#sumEmpty').textContent=Math.max(0,totalBeds()-a.length);$('#sumLeave').textContent=a.filter(p=>p.onLeave).length;$('#sumIsolation').textContent=a.filter(p=>p.isolation).length;$('#patientCountTop').textContent=`${a.length} מטופלים`;$('#archiveCountTop').textContent=ac;$('#archiveCount').textContent=ac}
+function updateStats(){const ac=(state.archive||[]).length;$('#archiveCountTop').textContent=ac;$('#archiveCount').textContent=ac;renderFilters()}
 function renderRooms(){
-  const q=$('#roomSearch').value.trim().toLowerCase(),grid=$('#roomsGrid');
+  const grid=$('#roomsGrid');
   if(!roomNumbers().length){grid.innerHTML='<div class="empty-ward"><h3>המחלקה עדיין לא הוגדרה</h3><p class="hint">קודם מגדירים חדרים ומיטות (פעם אחת בלבד).</p><button class="btn primary big" type="button" id="openStructureFromEmpty">הגדרת חדרים ומיטות</button></div>';$('#openStructureFromEmpty').onclick=()=>{setView('settings');setTimeout(()=>$('#wardStructureSection')?.scrollIntoView({behavior:'smooth',block:'start'}),50)};return}
+  const compact=roomView==='compact',filtering=roomFilter!=='all';grid.classList.toggle('compact',compact);$$('#roomViewSwitch [data-room-view]').forEach(b=>{b.classList.toggle('on',b.dataset.roomView===roomView);b.setAttribute('aria-pressed',b.dataset.roomView===roomView)});
   let html='';
+  const bedView=(p,fn)=>{const h=fn(p);return filtering&&!filterMatch(roomFilter,p)?h.replace('class="','class="dim '):h};
   for(const r of roomNumbers()){
     const pts=state.patients.filter(p=>p.room===r);
-    const match=!q||String(r).includes(q)||pts.some(p=>[p.name,p.situation,p.background,p.assessment,p.notes].join(' ').toLowerCase().includes(q));
-    if(!match)continue;
+    if((filtering&&!pts.some(p=>filterMatch(roomFilter,p))))continue;
     const gender=roomMeta(r).gender||'',side=roomSide(r),isoCount=pts.filter(p=>hasPatient(p)&&p.isolation).length,occ=pts.filter(hasPatient).length;
-    const sideFlag=side>0?`<span class="room-flag">${esc(sideName(side))}</span>`:side===-1?'<span class="room-flag">מפוצל בין אחיות</span>':'';
-    html+=`<section class="room gender-${gender||'undefined'}"><div class="room-head"><span class="room-title">חדר ${r}</span><div class="room-flags">${sideFlag}${isoCount?`<span class="room-flag isolation">בידוד ${isoCount}</span>`:''}<span class="room-occ">${occ}/${pts.length} מיטות</span></div><select class="room-gender-select" data-main-room-gender-select="${r}" aria-label="אופי חדר ${r}"><option value="" ${!gender?'selected':''}>אופי חדר: לא הוגדר</option><option value="male" ${gender==='male'?'selected':''}>חדר גברים</option><option value="female" ${gender==='female'?'selected':''}>חדר נשים</option></select></div><div class="beds ${pts.length>=3?'many':''}" style="grid-template-columns:repeat(${Math.max(1,pts.length)},minmax(0,1fr))">${pts.map(bedHTML).join('')}</div></section>`;
+    const sideFlag=compact?'':side>0?`<span class="room-flag">${esc(sideName(side))}</span>`:side===-1?'<span class="room-flag">מפוצל בין אחיות</span>':'';
+    html+=`<section class="room gender-${gender||'undefined'}"><div class="room-head"><span class="room-title">חדר ${r}</span><div class="room-flags">${sideFlag}${!compact&&isoCount?`<span class="room-flag isolation">בידוד ${isoCount}</span>`:''}${compact?'':`<span class="room-occ">${occ}/${pts.length} מיטות</span>`}</div><select class="room-gender-select" data-main-room-gender-select="${r}" aria-label="אופי חדר ${r}"><option value="" ${!gender?'selected':''}>${compact?'לא הוגדר':'אופי חדר: לא הוגדר'}</option><option value="male" ${gender==='male'?'selected':''}>${compact?'גברים':'חדר גברים'}</option><option value="female" ${gender==='female'?'selected':''}>${compact?'נשים':'חדר נשים'}</option></select></div>${compact?pts.map(p=>bedView(p,bedCompactHTML)).join(''):`<div class="beds ${pts.length>=3?'many':''}" style="grid-template-columns:repeat(${Math.max(1,pts.length)},minmax(0,1fr))">${pts.map(p=>bedView(p,bedHTML)).join('')}</div>`}</section>`;
   }
-  grid.innerHTML=html||'<div class="empty-ward"><h3>לא נמצאו תוצאות</h3><p class="hint">נסו שם אחר או מספר חדר.</p></div>';
-  grid.querySelectorAll('[data-open]').forEach(el=>{el.onclick=e=>{if(e.target.closest('[data-leave]'))return;openPatient(el.dataset.open)};el.onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&e.target===el){e.preventDefault();openPatient(el.dataset.open)}}});
+  grid.innerHTML=html||'<div class="empty-ward"><h3>אין מטופלים בסינון הזה</h3><p class="hint">לחצו על “כל המטופלים” כדי לחזור.</p></div>';
+  grid.querySelectorAll('[data-open]').forEach(el=>{el.onclick=e=>{if(e.target.closest('[data-leave],[data-menu]'))return;openPatient(el.dataset.open)};el.onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&e.target===el){e.preventDefault();openPatient(el.dataset.open)}}});
+  grid.querySelectorAll('[data-menu]').forEach(b=>b.onclick=e=>{e.stopPropagation();openPatientMenu(b.dataset.menu,b)});
   grid.querySelectorAll('[data-leave]').forEach(b=>b.onclick=e=>{e.stopPropagation();togglePatientLeave(b.dataset.leave)});
   grid.querySelectorAll('[data-main-room-gender-select]').forEach(sel=>sel.onchange=()=>{const r=Number(sel.dataset.mainRoomGenderSelect),gender=sel.value||'',sexes=occupiedKnownSexes(r);if(gender&&sexes.length&&sexes.some(x=>x!==gender)){alert('לא ניתן לשנות את אופי החדר: נמצא בחדר מטופל מהמין השני.');renderRooms();return}state.roomMeta=state.roomMeta||{};state.roomMeta[r]=state.roomMeta[r]||{gender:''};state.roomMeta[r].gender=gender;save();renderRooms();renderVitals();renderSbar();renderRoomConfig();toast(`חדר ${r}: ${genderLabel(gender)||'לא הוגדר'}`)});
 }
@@ -1487,15 +1583,16 @@ function bedHTML(p){
   const g=groupOf(p),rg=roomMeta(p.room).gender||'',mismatch=(rg==='male'&&p.sex==='female')||(rg==='female'&&p.sex==='male'),dup=patientNameDuplicateInfo(p),dexToday=p.glucoseRequired&&glucoseScheduledOnDate(p,state.reportDate);
   const badges=[p.onLeave?'<span class="badge leave">בחופשה</span>':'',p.isolation?`<span class="badge iso">${esc(isolationSummary(p))}</span>`:'',p.allergy?`<span class="badge allergy" title="${esc(p.allergyText||'')}">⚠ רגישות</span>`:'',dexToday?`<span class="badge dex">DEX היום ×${p.glucoseChecks||1}</span>`:'',p.tempRoute==='PR'?'<span class="badge temp">חום PR</span>':'',dup.duplicate?`<span class="badge alert" title="${esc(duplicateNameLocationText(dup.matches))}">${dup.sameRoom?'⚠ שם כפול באותו חדר':'⚠ שם כפול'}</span>`:'',mismatch?'<span class="badge alert">⚠ לא מתאים לאופי החדר</span>':''].filter(Boolean).join('');
   const sub=[p.age?`גיל ${esc(p.age)}`:'',p.sex?esc(patientSexLabel(p.sex)):''].filter(Boolean).join(' · ');
-  return `<div class="bed ${p.isolation?'isolation-patient':''} ${p.onLeave?'on-leave':''} ${dup.duplicate?'duplicate-name':''} ${dup.sameRoom?'duplicate-same-room':''}" data-open="${p.id}" role="button" tabindex="0" aria-label="${esc(p.name||'מטופל')} – פתיחת כרטיס"><div class="bed-top"><span class="bed-label">מיטה ${esc(p.bed)}</span>${g>0?`<span class="side-tag">${esc(sideName(g))}</span>`:''}</div><div class="bed-who"><span class="avatar ${p.sex||''}" aria-hidden="true">${esc((p.name||'?').trim().charAt(0))}</span><div><div class="bed-name">${esc(p.name||'ללא שם')}</div>${sub?`<div class="bed-sub">${sub}</div>`:''}</div></div>${badges?`<div class="bed-badges">${badges}</div>`:''}<div class="bed-actions"><button class="leave-toggle ${p.onLeave?'on':''}" type="button" data-leave="${p.id}">${p.onLeave?'↩️ חזר מחופשה':'🏖️ חופשה'}</button></div></div>`;
+  return `<div class="bed ${p.isolation?'isolation-patient':''} ${p.onLeave?'on-leave':''} ${dup.duplicate?'duplicate-name':''} ${dup.sameRoom?'duplicate-same-room':''}" data-open="${p.id}" role="button" tabindex="0" aria-label="${esc(p.name||'מטופל')} – פתיחת כרטיס"><div class="bed-top"><span class="bed-label">מיטה ${esc(p.bed)}</span>${g>0?`<span class="side-tag">${esc(sideName(g))}</span>`:''}<button type="button" class="more-btn" data-menu="${p.id}" aria-label="פעולות">⋮</button></div><div class="bed-who"><span class="avatar ${p.sex||''}" aria-hidden="true">${esc((p.name||'?').trim().charAt(0))}</span><div><div class="bed-name">${esc(p.name||'ללא שם')}</div>${sub?`<div class="bed-sub">${sub}</div>`:''}</div></div>${badges?`<div class="bed-badges">${badges}</div>`:''}<div class="bed-actions"><button class="leave-toggle ${p.onLeave?'on':''}" type="button" data-leave="${p.id}">${p.onLeave?'↩️ חזר מחופשה':'🏖️ חופשה'}</button></div></div>`;
 }
 function togglePatientLeave(id){
   if(!requireNetworkReady('יציאה או חזרה מחופשה'))return;
   const p=state.patients.find(x=>x.id===id);if(!p||!hasPatient(p))return;
+  const undoBase=netClone(state);
   if(p.onLeave){
-    p.onLeave=false;p.leaveSince='';save();renderAll();toast(`${p.name||'המטופל/ת'} חזר/ה למחלקה ונוסף/ה שוב ל־SBAR ולסימנים`);
+    p.onLeave=false;p.leaveSince='';save();renderAll();offerUndo(`${p.name||'המטופל/ת'} חזר/ה מחופשה`,undoBase);
   }else{
-    p.onLeave=true;p.leaveSince=new Date().toISOString();save();renderAll();toast(`${p.name||'המטופל/ת'} בחופש · לא מופיע/ה ב־SBAR ובסימנים`);
+    p.onLeave=true;p.leaveSince=new Date().toISOString();save();renderAll();offerUndo(`${p.name||'המטופל/ת'} בחופשה · לא מופיע/ה בדפים`,undoBase);
   }
 }
 
@@ -1621,6 +1718,7 @@ function transferPatient(){
   const sameNameTarget=activePatientsWithName(source.name,source.id).find(x=>Number(x.room)===Number(target.room));if(sameNameTarget){alert(`לא ניתן להעביר: בחדר ${target.room} כבר נמצא מטופל בשם "${source.name}".`);return}
   const srcLocation=`חדר ${source.room} מיטה ${source.bed}`,dstLocation=`חדר ${target.room} מיטה ${target.bed}`;
   
+  const undoBase=netClone(state);
   const sourceId=source.id,targetId=target.id,sourceRoom=source.room,sourceBed=source.bed,targetRoom=target.room,targetBed=target.bed;
   const clinical={...source};delete clinical.id;delete clinical.room;delete clinical.bed;
   Object.assign(target,clinical,{id:targetId,room:targetRoom,bed:targetBed,nurseGroups:emptyGroups()});
@@ -1628,7 +1726,7 @@ function transferPatient(){
   const srcIndex=state.patients.findIndex(x=>x.id===sourceId);
   state.patients[srcIndex]=emptyPatient(sourceId,sourceRoom,sourceBed);
   for(const sh of SHIFTS){const side=roomSide(targetRoom,sh);target.nurseGroups[sh]=side>0?side:0}
-  save();redivideConfigured();closeMovePatient();renderAll();toast(`${source.name||'המטופל/ת'} הועבר/ה ל${dstLocation}`);
+  save();redivideConfigured();closeMovePatient();renderAll();offerUndo(`${source.name||'המטופל/ת'} הועבר/ה ל${dstLocation}`,undoBase);
 }
 function refreshAllergyFields(){
   const yes=$('#pAllergy')?.value==='yes',field=$('#allergyTextField');
@@ -1651,9 +1749,9 @@ function openPatient(id){if(!requireNetworkReady('עריכת מטופל'))return
   $('#pGlucoseRequired').value=p.glucoseRequired?'yes':'no';$('#pGlucoseChecks').value=String(p.glucoseChecks||1);$('#pGlucoseScheduleMode').value=p.glucoseScheduleMode||'daily';setGlucoseWeekdays(p.glucoseWeekdays||[]);$('#pGlucoseEveryDays').value=String(p.glucoseEveryDays||2);$('#pGlucoseStartDate').value=p.glucoseStartDate||'';refreshGlucoseFields(p.glucosePattern||'');refreshGlucoseScheduleFields();
   $('#pNotes').value=p.notes;
   $('#savePatient').textContent=active?'✓ שמור וסגור':'＋ הוסף מטופל';
-  $('#patientModal').classList.add('open');setTimeout(()=>$('#pName').focus(),30)
+  editorBase=netClone(p);editorForm=editorSnapshot();$$('#prevPatient,#nextPatient').forEach(b=>b.hidden=!active);$('#patientModal').classList.add('open');setTimeout(()=>$('#pName').focus(),30)
 }
-function closeModal(){$('#patientModal').classList.remove('open');editingId=null}
+function closeModal(){$('#patientModal').classList.remove('open');editingId=null;editorBase=null}
 function savePatient(){if(!requireNetworkReady('שמירת מטופל'))return;
   const p=state.patients.find(x=>x.id===editingId);if(!p)return;
   const newSex=$('#pSex').value||'',newName=$('#pName').value.trim();
@@ -1670,7 +1768,8 @@ function savePatient(){if(!requireNetworkReady('שמירת מטופל'))return;
   if(allergy&&!allergyText){alert('סומן שקיימת רגישות. יש לפרט למה קיימת הרגישות.');$('#pAllergyText').focus();return}
   const glucoseRequired=$('#pGlucoseRequired').value==='yes',glucoseChecks=glucoseRequired?Math.max(1,Math.min(3,Number($('#pGlucoseChecks').value)||1)):0,glucosePattern=glucoseRequired?$('#pGlucosePattern').value:'',glucoseScheduleMode=glucoseRequired?($('#pGlucoseScheduleMode').value||'daily'):'daily',glucoseWeekdays=glucoseRequired&&glucoseScheduleMode==='weekdays'?selectedGlucoseWeekdays():[],glucoseEveryDays=glucoseRequired&&glucoseScheduleMode==='interval'?Math.max(2,Math.min(90,Number($('#pGlucoseEveryDays').value)||2)):2,glucoseStartDate=glucoseRequired&&glucoseScheduleMode==='interval'?($('#pGlucoseStartDate').value||state.reportDate||todayISO()):'',isolation=$('#pIsolation').value==='yes',isolationTypes=isolation?[...document.querySelectorAll('#isolationTypeList input:checked')].map(x=>x.value):[],isolationOther=isolation?$('#pIsolationOther').value.trim():'',isolationOrganisms=isolation?[...document.querySelectorAll('#isolationOrganismList input:checked')].map(x=>x.value):[],isolationOrganismOther=isolation?$('#pIsolationOrganismOther').value.trim():'';
   const backgroundOther=$('#pBackground').value.trim(),backgroundConditions=[...currentBackgroundConditions],background=composeBackground(currentBackgroundConditions,backgroundOther);
-  Object.assign(p,{name:newName,age:$('#pAge').value.trim(),sex:newSex,situation:$('#pSituation').value.trim(),background,backgroundConditions,backgroundOther,assessment:$('#pAssessment').value.trim(),education:$('#pEducation').value.trim(),allergy,allergyText,urine:$('#pUrine').value,bowel:$('#pBowel').value,vitalsChecks,tempRoute,isolation,isolationTypes,isolationOther,isolationOrganisms,isolationOrganismOther,glucoseRequired,glucoseChecks,glucosePattern,glucoseScheduleMode,glucoseWeekdays,glucoseEveryDays,glucoseStartDate,notes:$('#pNotes').value.trim()});
+  const fields=reconcileEditorFields(p,{name:newName,age:$('#pAge').value.trim(),sex:newSex,situation:$('#pSituation').value.trim(),background,backgroundConditions,backgroundOther,assessment:$('#pAssessment').value.trim(),education:$('#pEducation').value.trim(),allergy,allergyText,urine:$('#pUrine').value,bowel:$('#pBowel').value,vitalsChecks,tempRoute,isolation,isolationTypes,isolationOther,isolationOrganisms,isolationOrganismOther,glucoseRequired,glucoseChecks,glucosePattern,glucoseScheduleMode,glucoseWeekdays,glucoseEveryDays,glucoseStartDate,notes:$('#pNotes').value.trim()});if(!fields)return;
+  Object.assign(p,fields);
   if(hasPatient(p)&&newSex&&!autoSetRoomGenderForPatient(p,p.room,{allowOverrideEmpty:true})){alert('לא ניתן לשמור: בחדר יש מטופל מהמין השני.');return}
   reconcileAllRoomGenders();save();redivideConfigured();closeModal();renderAll();toast(`${newName||'המטופל/ת'} נשמר/ה`)
 }
@@ -1693,25 +1792,27 @@ function confirmArchivePatient(){
   const p=state.patients.find(x=>x.id===archivingPatientId);if(!p||!hasPatient(p))return;
   const reason=$('input[name="archiveReason"]:checked')?.value||'אחר',note=$('#archiveNote').value.trim();
   const idx=state.patients.findIndex(x=>x.id===p.id);if(idx<0)return;
+  const undoBase=netClone(state);
   const archived={...p,archiveId:archiveId(),archiveReason:reason,archiveNote:note,archivedAt:new Date().toISOString(),sourceRoom:p.room,sourceBed:p.bed};
   state.archive=Array.isArray(state.archive)?state.archive:[];state.archive.unshift(archived);
   state.patients[idx]=emptyPatient(p.id,p.room,p.bed);
   if(!save())return;
-  redivideConfigured();closeArchivePatient();renderAll();toast(`${p.name||'המטופל/ת'} הועבר/ה לארכיון · ${reason}`);
+  redivideConfigured();closeArchivePatient();renderAll();offerUndo(`${p.name||'המטופל/ת'} הועבר/ה לארכיון · ${reason}`,undoBase);
 }
 function dischargePatient(id){
   if(!requireNetworkReady('שחרור מטופל'))return;
   const p=state.patients.find(x=>x.id===id);if(!p||!hasPatient(p))return;
   const ok=confirm(`שחרור המטופל/ת ${p.name||''}?\n\nשחרור מוחק את המטופל מהמערכת ומפנה את המיטה.\nאם המטופל נשלח למיון או לאשפוז — יש לבחור “מיון / אשפוז” ולא שחרור.\n\nלהמשיך בשחרור?`);
   if(!ok)return;
+  const undoBase=netClone(state);
   const idx=state.patients.findIndex(x=>x.id===p.id);if(idx<0)return;
   state.patients[idx]=emptyPatient(p.id,p.room,p.bed);
   if(!save())return;
-  redivideConfigured();closeModal();renderAll();toast(`${p.name||'המטופל/ת'} שוחרר/ה ונמחק/ה מהמערכת`);
+  redivideConfigured();closeModal();renderAll();offerUndo(`${p.name||'המטופל/ת'} שוחרר/ה`,undoBase,30000);
 }
 function archiveReasonText(a){return [a.archiveReason,a.archiveNote].filter(Boolean).join(' · ')}
 function renderArchive(){const host=$('#archiveList');if(!host)return;const arr=state.archive||[];$('#archiveCount').textContent=arr.length;$('#archiveCountTop').textContent=arr.length;if(!arr.length){host.innerHTML='<div class="archive-empty"><strong>הארכיון ריק</strong><br>מטופלים שנשלחו למיון או לאשפוז יופיעו כאן עד לחזרתם למחלקה.</div>';return}host.innerHTML=arr.map(a=>`<div class="archive-card"><div><div class="archive-name">${esc(a.name||'ללא שם')}</div><div class="archive-meta">היה/תה בחדר ${esc(a.sourceRoom||a.room||'—')} · מיטה ${esc(a.sourceBed||a.bed||'—')}${a.sex?` · ${esc(patientSexLabel(a.sex))}`:''}</div></div><div><div class="archive-reason">${esc(a.archiveReason||'אחר')}</div><div class="archive-meta">${a.archivedAt?esc(new Date(a.archivedAt).toLocaleString('he-IL')):''}</div></div><div>${esc(a.archiveNote||'')}</div><div class="archive-actions"><button class="btn primary" data-restore-archive="${esc(a.archiveId)}">החזר למחלקה</button><button class="btn archive-delete-btn" data-delete-archive="${esc(a.archiveId)}">מחק לצמיתות</button></div></div>`).join('');host.querySelectorAll('[data-restore-archive]').forEach(b=>b.onclick=()=>openRestorePatient(b.dataset.restoreArchive));host.querySelectorAll('[data-delete-archive]').forEach(b=>b.onclick=()=>deleteArchivedPatient(b.dataset.deleteArchive))}
-function deleteArchivedPatient(id){if(!requireNetworkReady('מחיקה מהארכיון'))return;const a=(state.archive||[]).find(x=>x.archiveId===id);if(!a)return;const ok=confirm(`למחוק לצמיתות את ${a.name||'המטופל/ת'} מהארכיון?\n\nלא ניתן לשחזר פעולה זו מתוך המערכת.`);if(!ok)return;state.archive=(state.archive||[]).filter(x=>x.archiveId!==id);if(!save())return;renderAll();toast(`${a.name||'המטופל/ת'} נמחק/ה מהארכיון`)}
+function deleteArchivedPatient(id){if(!requireNetworkReady('מחיקה מהארכיון'))return;const a=(state.archive||[]).find(x=>x.archiveId===id);if(!a)return;const ok=confirm(`למחוק לצמיתות את ${a.name||'המטופל/ת'} מהארכיון?\n\nלא ניתן לשחזר פעולה זו מתוך המערכת.`);if(!ok)return;const undoBase=netClone(state);state.archive=(state.archive||[]).filter(x=>x.archiveId!==id);if(!save())return;renderAll();offerUndo(`${a.name||'המטופל/ת'} נמחק/ה מהארכיון`,undoBase,30000)}
 function openRestorePatient(id){const a=(state.archive||[]).find(x=>x.archiveId===id);if(!a)return;restoringArchiveId=id;$('#restorePatientTitle').textContent=`החזרת ${a.name||'מטופל/ת'} מהארכיון`;$('#restoreCurrentInfo').innerHTML=`<div class="move-name">${esc(a.name||'ללא שם')}</div><div class="move-meta">${esc(archiveReasonText(a))}</div>`;const fake={...a,id:'__archive__'};const beds=state.patients.filter(x=>!hasPatient(x)).sort((x,y)=>x.room-y.room||String(x.bed).localeCompare(String(y.bed),'he'));let html='<option value="">בחר יעד...</option>';for(const slot of beds){const ok=patientCompatibleWithRoom(fake,slot.room),g=effectiveRoomGender(slot.room),lab=g?genderLabel(g):'חדר ריק — יוגדר אוטומטית';html+=`<option value="${slot.id}" ${ok?'':'disabled'}>חדר ${slot.room} · מיטה ${esc(slot.bed)} · ${esc(lab)}${ok?'':' — לא מתאים'}</option>`}$('#restoreDestination').innerHTML=html;$('#confirmRestorePatient').disabled=true;$('#restorePatientModal').classList.add('open');$('#restorePatientModal').setAttribute('aria-hidden','false')}
 function closeRestorePatient(){restoringArchiveId=null;$('#restorePatientModal')?.classList.remove('open');$('#restorePatientModal')?.setAttribute('aria-hidden','true')}
 function restorePatient(){if(!requireNetworkReady('החזרת מטופל מהארכיון'))return;const a=(state.archive||[]).find(x=>x.archiveId===restoringArchiveId),target=state.patients.find(x=>x.id===$('#restoreDestination').value);if(!a||!target)return;const activeDup=activePatientsWithName(a.name);if(activeDup.length){alert(`לא ניתן להחזיר את ${a.name||'המטופל/ת'}: כבר קיים מטופל פעיל בשם זה (${duplicateNameLocationText(activeDup)}).`);return}if(hasPatient(target)){alert('המיטה כבר אינה פנויה.');return}const fake={...a,id:'__archive__'};if(!patientCompatibleWithRoom(fake,target.room)){alert('לא ניתן להחזיר לחדר שבו נמצא מטופל מהמין השני.');return}const id=target.id,room=target.room,bed=target.bed,clinical={...a};['archiveId','archiveReason','archiveNote','archivedAt','sourceRoom','sourceBed','id','room','bed'].forEach(k=>delete clinical[k]);Object.assign(target,clinical,{id,room,bed,onLeave:false,leaveSince:'',nurseGroups:emptyGroups()});autoSetRoomGenderForPatient(target,room,{allowOverrideEmpty:true});for(const sh of SHIFTS){const side=roomSide(room,sh);target.nurseGroups[sh]=side>0?side:0}state.archive=state.archive.filter(x=>x.archiveId!==restoringArchiveId);if(!save())return;redivideConfigured();closeRestorePatient();renderAll();toast(`${target.name||'המטופל/ת'} חזר/ה לחדר ${room} מיטה ${bed}`)}
@@ -1790,9 +1891,9 @@ function renderSbar(force=false){
   const head=['חדר','Introduction / הצגת המטופל','גיל','Situation / מצב','Background / רקע','רגישויות','Assessment / אומדן','הדרכות','שליטה שתן','שליטה פ״מ','הערות'];
   list.innerHTML=`<div class="sbar-row head">${head.map((x,i)=>`<div class="sbar-cell ${i===6?'assess-head':''}">${x}</div>`).join('')}</div>`;
   const input=(p,f)=>{const v=sbarDraftValue(p,f);if(SBAR_SELECT_OPTIONS[f]){const opts=SBAR_SELECT_OPTIONS[f].includes(v)?SBAR_SELECT_OPTIONS[f]:[...SBAR_SELECT_OPTIONS[f],v];return `<select class="sbar-input" data-sbar-id="${p.id}" data-sbar-field="${f}" aria-label="${esc(SBAR_EDIT_FIELDS[f])} – ${esc(p.name||'')}">${opts.map(o=>`<option value="${esc(o)}" ${o===v?'selected':''}>${o?esc(o):'—'}</option>`).join('')}</select>`}
-    return `<textarea class="sbar-input" rows="${f==='assessment'?3:2}" data-sbar-id="${p.id}" data-sbar-field="${f}" placeholder="${f==='assessment'?'הקלידו אומדן…':''}" aria-label="${esc(SBAR_EDIT_FIELDS[f])} – ${esc(p.name||'')}">${esc(v)}</textarea>`};
+    return `<textarea class="sbar-input" rows="1" data-sbar-id="${p.id}" data-sbar-field="${f}" placeholder="${f==='assessment'?'הקלידו אומדן…':''}" aria-label="${esc(SBAR_EDIT_FIELDS[f])} – ${esc(p.name||'')}">${esc(v)}</textarea>`};
   let last=0,html='';
-  reportingPatients().forEach(p=>{const g=groupOf(p),start=g&&g!==last;last=g||last;const allergy=p.allergy?(p.allergyText||'רגישות – ללא פירוט'):'ללא';
+  reportingPatients().filter(p=>filterMatch(sbarFilter,p)||sbarDraft[p.id]).forEach(p=>{const g=groupOf(p),start=g&&g!==last;last=g||last;const allergy=p.allergy?(p.allergyText||'רגישות – ללא פירוט'):'ללא';
     html+=`<div class="sbar-row ${start?'group-start':''}" data-row-id="${p.id}">
       <div class="sbar-cell">${p.room}${roomPrintMeta(p.room)}${patientPrintMeta(p)}${start?`<span class="sbar-group-tag">${sideName(g)}</span>`:''}</div>
       <div class="sbar-cell name-cell"><strong>${esc(p.name||'—')}</strong><button type="button" class="link-btn" data-open-card="${p.id}">כרטיס מלא ›</button><div class="row-confirm" hidden><button type="button" class="btn small primary" data-row-save="${p.id}">✓ אשר</button><button type="button" class="btn small" data-row-cancel="${p.id}">בטל</button></div></div>
@@ -1805,7 +1906,7 @@ function renderSbar(force=false){
       <div class="sbar-cell edit">${input(p,'urine')}</div>
       <div class="sbar-cell edit">${input(p,'bowel')}</div>
       <div class="sbar-cell edit notes">${input(p,'notes')}</div></div>`});
-  list.insertAdjacentHTML('beforeend',html||`<div class="panel hint">אין כרגע מטופלים במחלקה שמופיעים ב־SBAR.</div>`);
+  list.insertAdjacentHTML('beforeend',html||`<div class="panel hint">${sbarFilter==='noassess'?'לכל המטופלים יש אומדן ✓':'אין מטופלים להצגה.'}</div>`);
   list.querySelectorAll('[data-sbar-field]').forEach(el=>{sbarAutoGrow(el);el.oninput=el.onchange=()=>{sbarAutoGrow(el);sbarSetDraft(el.dataset.sbarId,el.dataset.sbarField,el.value)};
     el.onkeydown=e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();commitSbarDraft(el.dataset.sbarId)}}});
   list.querySelectorAll('[data-open-card]').forEach(b=>b.onclick=()=>{if(sbarDraft[b.dataset.openCard]&&!confirm('יש שינויים שלא אושרו בשורה הזו. לשמור אותם לפני פתיחת הכרטיס?'))return;if(sbarDraft[b.dataset.openCard]){commitSbarDraft(b.dataset.openCard).then(ok=>{if(ok)openPatient(b.dataset.openCard)});return}openPatient(b.dataset.openCard)});
@@ -2285,6 +2386,7 @@ async function networkSaveNow(force=false,allowCreate=false,recovery=false){
     candidate.updatedAt=new Date().toISOString();
     candidate=normalize(netClone(candidate)); // write exactly the canonical form that every reader will see
     const payload={format:'ShiftManagerDirectV60',schemaVersion:60,revision:baseRev+1,updatedAt:candidate.updatedAt,clientId:NETWORK_CLIENT_ID,state:candidate};
+    if(central&&patientCountOf(central.state)>=4&&patientCountOf(candidate)<patientCountOf(central.state)/2)await writeSafetyCopy('delete',central.state);
     await writeCentralPayload(payload);
     // Verify the just-written central payload before declaring success.
     const verify=await readCentralPayload();
@@ -2473,7 +2575,7 @@ function doPrint(type){
   const area=$('#printArea');area.innerHTML=html;const overflow=fitPrintPages(area);if(overflow)toast('יש יותר מדי מידע לדף אחד – הדף יודפס על יותר מעמוד אחד');const old=document.title;document.title=`${state.wardName}_${title}_${state.reportDate}`;savePrintedReportToNetwork(type,title,area.innerHTML);setTimeout(()=>{window.print();setTimeout(()=>document.title=old,500)},80);
 }
 function exportBackup(){const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`גיבוי_${state.wardName}_${state.reportDate}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),800)}
-function importBackup(file){const r=new FileReader();r.onload=()=>{try{state=normalize(JSON.parse(r.result));save();redivideConfigured();renderAll();toast('הגיבוי נטען')}catch(e){alert('לא ניתן לקרוא את קובץ הגיבוי.')}};r.readAsText(file)}
+function importBackup(file){const r=new FileReader();r.onload=()=>{let o;try{o=JSON.parse(r.result)}catch(e){alert('לא ניתן לקרוא את קובץ הגיבוי.');return}replaceStateFromBackup(o?.state||o)};r.readAsText(file)}
 
 
 /* v65 — SHOWERS: every other day, never on Saturday / holiday (moves to the next day).
@@ -2605,6 +2707,163 @@ function makeShowerDayPrint(){
 }
 function renderShowerNoDays(){const host=$('#showerNoDayList');if(!host)return;const list=state.showerNoDays||[];host.innerHTML=list.map(d=>`<span class="structure-pill">${esc(fmtDate(d))} <button type="button" class="danger-link" data-del-noday="${d}" aria-label="הסר">✕</button></span>`).join('')||'<span class="hint">לא הוגדרו ימים נוספים</span>';host.querySelectorAll('[data-del-noday]').forEach(b=>b.onclick=()=>{if(!requireNetworkReady('עדכון ימים ללא רחצות'))return;state.showerNoDays=(state.showerNoDays||[]).filter(x=>x!==b.dataset.delNoday);save();renderShowerNoDays();renderShowers()})}
 
+/* ===================== v69 — daily-work comfort layer =====================
+   No new fields are written to the shared data file: view, filters and text size are per workstation. */
+
+/* --- Undo: applies the inverse of one action onto the CURRENT state, so later work
+       (also from other computers) is kept. Refused when the same data changed since. --- */
+let undoItem=null,undoTimer=null;
+function offerUndo(label,before,ms=15000){
+  undoItem={label,before,after:netClone(state)};
+  $('#undoText').textContent=label;$('#undoBar').hidden=false;
+  clearTimeout(undoTimer);undoTimer=setTimeout(hideUndo,ms);
+}
+function hideUndo(){undoItem=null;$('#undoBar').hidden=true}
+function runUndo(){
+  const u=undoItem;if(!u)return;
+  if(!requireNetworkReady('ביטול הפעולה'))return;
+  const conflicts=[],merged=mergeThreeWay(u.after,u.before,netClone(state),'',conflicts);
+  if(userConflictPaths(conflicts).length){hideUndo();alert('לא ניתן לבטל: המידע הזה כבר השתנה מאז. אפשר לתקן ידנית, או לשחזר מגיבוי בהגדרות.');return}
+  state=normalize(merged);hideUndo();save();renderAll();toast('הפעולה בוטלה');
+}
+
+/* --- Filters shared by the rooms and SBAR screens --- */
+const WARD_FILTERS={
+  empty:{label:'מיטות פנויות',icon:'🛏️',bed:p=>!hasPatient(p)},
+  leave:{label:'בחופשה',icon:'🏖️',bed:p=>hasPatient(p)&&!!p.onLeave},
+  iso:{label:'בידוד',icon:'🛡️',bed:p=>hasPatient(p)&&!!p.isolation},
+  allergy:{label:'רגישות',icon:'⚠️',bed:p=>hasPatient(p)&&!!p.allergy},
+  dex:{label:'DEX היום',icon:'🩸',bed:p=>hasPatient(p)&&!p.onLeave&&!!p.glucoseRequired&&glucoseScheduledOnDate(p,state.reportDate)},
+  missing:{label:'חסר מידע',icon:'✏️',bed:p=>hasPatient(p)&&missingInfo(p).length>0}
+};
+function missingInfo(p){return [['name','שם'],['age','גיל'],['sex','מין'],['situation','מצב'],['background','רקע'],['assessment','אומדן']].filter(([k])=>!String(p[k]||'').trim()).map(x=>x[1])}
+let roomFilter='all',sbarFilter='all';
+function filterMatch(filter,p){
+  if(filter==='all')return true;
+  if(filter.startsWith('side:'))return hasPatient(p)&&!p.onLeave&&groupOf(p)===Number(filter.slice(5));
+  if(filter==='noassess')return hasPatient(p)&&!String(p.assessment||'').trim();
+  return !!WARD_FILTERS[filter]?.bed(p);
+}
+function validFilter(f){return f.startsWith('side:')&&Number(f.slice(5))>shiftCount()?'all':f}
+function chipHTML(key,cur,label,count,icon='',title=''){return `<button type="button" class="f-chip ${cur===key?'on':''} ${key.startsWith('side:')?'side':''}" data-filter="${key}" aria-pressed="${cur===key}" ${title?`title="${esc(title)}"`:''}>${icon?`<span aria-hidden="true">${icon}</span>`:''}<span>${esc(label)}</span><b>${count}</b></button>`}
+function sideChips(cur){let h='';for(let g=1;g<=shiftCount();g++){const pts=groupPatients(g),rooms=formatRoomList(pts.map(p=>p.room));h+=chipHTML(`side:${g}`,cur,`${sideName(g)}${pts.length?` · חדרים ${rooms}`:''}`,pts.length,'',groupLabel(g))}return h}
+function imbalanceHTML(){const i=divisionImbalance();return i?`<button type="button" class="f-chip warn" data-redivide>⚠ חלוקה לא שווה (${i.max}/${i.min}) · חלק מחדש</button>`:''}
+function renderFilters(){
+  roomFilter=validFilter(roomFilter);sbarFilter=validFilter(sbarFilter);
+  const all=state.patients,rf=$('#roomFilters'),sf=$('#sbarFilters');
+  if(rf)rf.innerHTML=chipHTML('all',roomFilter,'כל המטופלים',all.filter(hasPatient).length)+sideChips(roomFilter)+Object.entries(WARD_FILTERS).map(([k,f])=>{const n=all.filter(f.bed).length;return n||roomFilter===k?chipHTML(k,roomFilter,f.label,n,f.icon):''}).join('')+imbalanceHTML();
+  const rep=reportingPatients();
+  if(sf)sf.innerHTML=chipHTML('all',sbarFilter,'כל המטופלים',rep.length)+sideChips(sbarFilter)+chipHTML('noassess',sbarFilter,'בלי אומדן',rep.filter(p=>filterMatch('noassess',p)).length,'✏️')+imbalanceHTML();
+}
+function redivideNow(){const c=shiftCount();if(!c||!requireNetworkReady('חלוקה'))return;const b=netClone(state);dividePatients(state.activeShift,c);offerUndo('המטופלים חולקו מחדש',b)}
+
+/* --- Whole-ward compact view --- */
+let roomView=safeLocalGet('sbarRoomView')==='cards'?'cards':'compact';
+function setRoomView(v){roomView=v;safeLocalSet('sbarRoomView',v);renderRooms()}
+function bedCompactHTML(p){
+  if(!hasPatient(p))return `<button type="button" class="cbed empty" data-open="${p.id}"><span class="cbed-letter">${esc(p.bed)}</span><span>＋ הוסף מטופל</span></button>`;
+  const g=groupOf(p),dup=patientNameDuplicateInfo(p),rg=roomMeta(p.room).gender||'',mismatch=!!(rg&&p.sex&&rg!==p.sex),miss=missingInfo(p),dex=p.glucoseRequired&&glucoseScheduledOnDate(p,state.reportDate);
+  const tag=(cls,txt,title='')=>`<span class="badge ${cls}" ${title?`title="${esc(title)}"`:''}>${txt}</span>`;
+  const tags=[p.onLeave?tag('leave','בחופשה'):'',p.isolation?tag('iso','בידוד',isolationSummary(p)):'',p.allergy?tag('allergy','⚠ רגישות',p.allergyText):'',dex?tag('dex',`DEX ×${p.glucoseChecks||1}`):'',p.tempRoute==='PR'?tag('temp','חום PR'):'',dup.duplicate?tag('alert','⚠ שם כפול',duplicateNameLocationText(dup.matches)):'',mismatch?tag('alert','⚠ לא מתאים לחדר'):'',roomFilter==='missing'&&miss.length?tag('miss',`חסר: ${esc(miss.join(', '))}`):''].filter(Boolean).join('');
+  return `<div class="cbed ${p.onLeave?'on-leave':''} ${p.isolation?'iso':''} ${dup.duplicate?'dup':''}" data-open="${p.id}" role="button" tabindex="0" aria-label="${esc(p.name||'מטופל')} – פתיחת כרטיס"><span class="cbed-letter ${p.sex||''}">${esc(p.bed)}</span><div class="cbed-main"><div class="cbed-name">${esc(p.name||'ללא שם')}${p.age?` <small>${esc(p.age)}</small>`:''}</div>${tags?`<div class="cbed-tags">${tags}</div>`:''}</div>${g>0?`<span class="side-tag" title="${esc(sideName(g))}">${esc(SIDE_LETTERS[g-1]||g)}</span>`:''}<button type="button" class="more-btn" data-menu="${p.id}" aria-label="פעולות עבור ${esc(p.name||'מטופל')}" aria-haspopup="menu">⋮</button></div>`;
+}
+
+/* --- Quick actions menu on every patient --- */
+let menuPatientId=null;
+function openPatientMenu(id,anchor){
+  const p=state.patients.find(x=>x.id===id),m=$('#patientMenu');if(!p||!m)return;
+  menuPatientId=id;
+  m.innerHTML=`<div class="pm-head">${esc(p.name||'מטופל')}<small>חדר ${p.room} · מיטה ${esc(p.bed)}</small></div>`+[['card','📝','פתח כרטיס'],['leave',p.onLeave?'↩️':'🏖️',p.onLeave?'חזר מחופשה':'יציאה לחופשה'],['move','🔄','העבר מיטה'],...(p.onLeave?[]:[['print','🖨️','הדפס SBAR שלו']]),['er','🚑','מיון / אשפוז'],['out','🚪','שחרור מהמחלקה']].map(([a,i,l])=>`<button type="button" role="menuitem" data-act="${a}" class="${a==='out'?'danger':''}"><span aria-hidden="true">${i}</span>${l}</button>`).join('');
+  m.hidden=false;
+  const r=anchor.getBoundingClientRect(),w=m.offsetWidth,h=m.offsetHeight;
+  m.style.left=Math.max(8,Math.min(innerWidth-w-8,r.right-w))+'px';
+  m.style.top=(r.bottom+h+8>innerHeight?Math.max(8,r.top-h-4):r.bottom+4)+'px';
+  m.querySelector('button')?.focus();
+}
+function closePatientMenu(){const m=$('#patientMenu');if(m)m.hidden=true;menuPatientId=null}
+function runPatientMenu(act){
+  const id=menuPatientId;closePatientMenu();if(!id)return;
+  if(act==='card')openPatient(id);if(act==='leave')togglePatientLeave(id);if(act==='move')openMovePatient(id);if(act==='er')openArchivePatient(id);if(act==='out')dischargePatient(id);
+  if(act==='print'){pickSelected.clear();pickSelected.add(id);doPrint('sbar-picked')}
+}
+
+/* --- Find a patient from anywhere (Ctrl+K) --- */
+let findIndex=0;
+function findResults(){
+  const q=normalizePatientName($('#findInput').value);
+  const act=activePatients().map(p=>({p,arch:false})),arch=(state.archive||[]).map(p=>({p,arch:true}));
+  if(!q)return act.slice(0,8);
+  const score=x=>{const n=normalizePatientName(x.p.name),room=String(x.p.room||x.p.sourceRoom||'');if(!x.arch&&room===q)return 0;if(n.startsWith(q))return 1;if(n.split(' ').some(w=>w.startsWith(q)))return 2;if(n.includes(q))return 3;return q.length>2&&!x.arch&&[x.p.situation,x.p.background,x.p.assessment,x.p.notes].join(' ').toLowerCase().includes(q)?4:9};
+  return [...act,...arch].map(x=>({...x,s:score(x)})).filter(x=>x.s<9).sort((a,b)=>a.s-b.s||a.arch-b.arch).slice(0,10);
+}
+function renderFind(){
+  const res=findResults();findIndex=Math.max(0,Math.min(findIndex,res.length-1));
+  $('#findList').innerHTML=res.map((x,i)=>`<button type="button" class="find-item ${i===findIndex?'on':''}" data-find="${i}"><span class="find-room">${x.arch?'📦':esc(x.p.room)+esc(x.p.bed)}</span><span class="find-name"><strong>${esc(x.p.name||'ללא שם')}</strong><small>${x.arch?'בארכיון · '+esc(x.p.archiveReason||''):esc([x.p.age?`גיל ${x.p.age}`:'',groupOf(x.p)?sideName(groupOf(x.p)):'',x.p.onLeave?'בחופשה':'',x.p.situation].filter(Boolean).join(' · '))}</small></span></button>`).join('')||'<div class="find-none">לא נמצא מטופל כזה</div>';
+}
+function openFind(){if($$('.modal-backdrop.open').length)return;findIndex=0;$('#findInput').value='';renderFind();$('#findBox').hidden=false;$('#findInput').focus()}
+function closeFind(){$('#findBox').hidden=true}
+function pickFind(i){const x=findResults()[i];if(!x)return;closeFind();if(x.arch)setView('archive');else openPatient(x.p.id)}
+
+/* --- Patient card: never lose typed text, never overwrite another computer --- */
+let editorBase=null,editorForm='';
+function editorSnapshot(){return JSON.stringify([$$('#patientModal input,#patientModal select,#patientModal textarea').filter(e=>e.id!=='backgroundSearch').map(e=>e.type==='checkbox'?e.checked:e.value),[...currentBackgroundConditions]])}
+function editorDirty(){return $('#patientModal').classList.contains('open')&&editorSnapshot()!==editorForm}
+function requestCloseModal(){if(!$('#patientModal').classList.contains('open'))return true;if(editorDirty()&&!confirm('יש שינויים בכרטיס שלא נשמרו.\n\nאישור = לצאת בלי לשמור\nביטול = להישאר בכרטיס'))return false;closeModal();return true}
+/* Fields this nurse did not touch keep the newest network value; a field changed on both sides is asked about. */
+function reconcileEditorFields(p,next){
+  if(!editorBase)return next;
+  if(normalizePatientName(p.name)!==normalizePatientName(editorBase.name)){alert('המטופל במיטה הזו השתנה בינתיים במחשב אחר. סגרו את הכרטיס ופתחו אותו מחדש.');return null}
+  const labels={age:'גיל',sex:'מין',situation:'Situation',background:'רקע',assessment:'אומדן',education:'הדרכות',allergyText:'רגישות',urine:'שתן',bowel:'פ״מ',notes:'הערות',vitalsChecks:'סימנים',tempRoute:'חום',isolation:'בידוד',glucoseRequired:'DEX'},both=[],same=(a,b)=>netEq(a??'',b??'');
+  const out={...next};
+  for(const k of Object.keys(next)){if(same(p[k],editorBase[k]))continue;if(same(next[k],editorBase[k]))out[k]=netClone(p[k]);else if(!same(next[k],p[k])&&labels[k])both.push(labels[k])}
+  if(both.length&&!confirm(`בזמן שהכרטיס היה פתוח, מחשב אחר עדכן: ${both.join(', ')}.\n\nאישור = לשמור את מה שהקלדתי\nביטול = לחזור לכרטיס בלי לשמור`))return null;
+  return out;
+}
+function stepPatient(dir){
+  const list=activePatients(),i=list.findIndex(p=>p.id===editingId);if(i<0||!list.length)return;
+  const next=list[(i+dir+list.length)%list.length].id;
+  if(editorDirty()){savePatient();if($('#patientModal').classList.contains('open'))return}
+  openPatient(next);$('#patientModal .modal-body').scrollTop=0;
+}
+
+/* --- Restore from the automatic backups in the ward folder --- */
+function patientCountOf(s){return (s?.patients||[]).filter(hasPatient).length}
+async function listNetworkBackups(){
+  if(!await ensureWorkingFolder(false)||!backupsDirHandle)return null;
+  const names=[];for await(const [name,h] of backupsDirHandle.entries())if(h.kind==='file'&&/^(shift-manager-data_|before-).*\.json$/.test(name))names.push(name);
+  names.sort((a,b)=>(b.match(/\d{4}-\d{2}-\d{2}.*/)?.[0]||'').localeCompare(a.match(/\d{4}-\d{2}-\d{2}.*/)?.[0]||''));
+  const out=[];for(const name of names.slice(0,40)){try{const o=JSON.parse(await readTextFromDir(backupsDirHandle,name)||'null');const s=o?.state||o;if(s?.patients)out.push({name,at:o.updatedAt||s.updatedAt||'',state:s,count:patientCountOf(s),auto:name.startsWith('before-')})}catch(e){}}
+  return out.sort((a,b)=>String(b.at).localeCompare(String(a.at)));
+}
+async function showNetworkBackups(){
+  const host=$('#backupList');host.innerHTML='<p class="hint">קורא את הגיבויים…</p>';
+  let list=null;try{list=await listNetworkBackups()}catch(e){console.warn('Backup list failed',e)}
+  if(!list){host.innerHTML='<p class="note">אין חיבור לתיקיית הרשת.</p>';return}
+  host.innerHTML=list.length?`<div class="backup-list">${list.map((b,i)=>`<div class="backup-row"><div><strong>${b.at?esc(new Date(b.at).toLocaleString('he-IL',{weekday:'long',day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'})):esc(b.name)}</strong><small>${b.count} מטופלים · ${esc(b.state.wardName||'')}${b.auto?' · נשמר לפני מחיקה / שחזור':''}</small></div><button type="button" class="btn small" data-restore-backup="${i}">שחזר</button></div>`).join('')}</div>`:'<p class="hint">עדיין אין גיבויים אוטומטיים בתיקייה.</p>';
+  host.querySelectorAll('[data-restore-backup]').forEach(b=>b.onclick=()=>replaceStateFromBackup(list[Number(b.dataset.restoreBackup)].state));
+}
+let safetyCopyAt=0;
+async function writeSafetyCopy(kind,s){
+  if(Date.now()-safetyCopyAt<10000)return;safetyCopyAt=Date.now(); // one copy per action
+  try{if(!backupsDirHandle||!patientCountOf(s))return;await writeTextToDir(backupsDirHandle,`before-${kind}_${new Date().toISOString().replace(/[:.]/g,'-')}.json`,JSON.stringify({updatedAt:new Date().toISOString(),state:s},null,2))}catch(e){console.warn('Safety copy failed',e)}
+}
+async function replaceStateFromBackup(raw){
+  if(!requireNetworkReady('שחזור מגיבוי'))return;
+  if(!raw||!Array.isArray(raw.patients)){alert('הקובץ אינו גיבוי של המערכת.');return}
+  const next=normalize(netClone(raw)),names=next.patients.filter(hasPatient).map(p=>p.name).filter(Boolean);
+  const other=state.wardName&&next.wardName&&state.wardName!==next.wardName?`\n\n⚠ שימו לב: הגיבוי שייך למחלקה אחרת – “${next.wardName}”.`:'';
+  if(!confirm(`לטעון גיבוי עם ${names.length} מטופלים?\n${names.slice(0,6).join(', ')}${names.length>6?'…':''}${other}\n\nהוא יחליף את ${patientCountOf(state)} המטופלים שמופיעים עכשיו בכל המחשבים. עותק של המצב הנוכחי יישמר בגיבויים.`))return;
+  const before=netClone(state);await writeSafetyCopy('restore',before);
+  next.reportDate=todayISO();next.activeShift=state.activeShift; // a restore brings patients back, not an old work date
+  const ids=new Set((next.showerLog||[]).map(e=>e.id)),keys=new Set((next.showerLog||[]).map(e=>e.key+e.date));
+  next.showerLog=[...(next.showerLog||[]),...(state.showerLog||[]).filter(e=>!ids.has(e.id)&&!keys.has(e.key+e.date))]; // signed showers are never lost
+  state=next;save();redivideConfigured();renderAll();offerUndo(`נטען גיבוי עם ${names.length} מטופלים`,before,30000);
+}
+
+/* --- Text size per workstation --- */
+function applyUiSize(v){if(!['1','1.12','1.25'].includes(v))v='1';document.documentElement.style.setProperty('--ui-zoom',v);document.documentElement.classList.toggle('big-ui',v!=='1');const s=$('#uiSize');if(s)s.value=v;return v}
+
+
 /* Font: one family for screen and print, chosen per workstation */
 const FONT_STACKS={david:'"David","David Libre","Times New Roman",serif',calibri:'Calibri,Carlito,"Segoe UI",Arial,sans-serif',arial:'Arial,"Segoe UI",sans-serif'};
 function applyFont(key){if(!FONT_STACKS[key])key='david';document.documentElement.style.setProperty('--doc-font',FONT_STACKS[key]);const sel=$('#fontChoice');if(sel)sel.value=key;return key}
@@ -2626,18 +2885,39 @@ $('#showerArchiveToggle').onclick=()=>{showerArchiveOpen=!showerArchiveOpen;$('#
 $$('[data-arch-range]').forEach(b=>b.onclick=()=>{$('#shArchFrom').value=addDaysISO(todayISO(),-Number(b.dataset.archRange));$('#shArchTo').value=todayISO();renderShowerArchive()});
 $('#shArchCsv').onclick=exportShowerCsv;$('#shArchPrint').onclick=printShowerReport;
 $('#showerNoDayAdd').onclick=()=>{const d=$('#showerNoDayInput').value;if(!d)return;if(!requireNetworkReady('עדכון ימים ללא רחצות'))return;state.showerNoDays=[...new Set([...(state.showerNoDays||[]),d])].sort();save();$('#showerNoDayInput').value='';renderShowerNoDays();renderShowers();toast(`${fmtDate(d)} נוסף כיום ללא רחצות`)};
+/* v69 bindings */
+applyUiSize(safeLocalGet('sbarUiSize')||'1');$('#uiSize').onchange=e=>safeLocalSet('sbarUiSize',applyUiSize(e.target.value));
+$('#undoBtn').onclick=runUndo;$('#undoClose').onclick=hideUndo;
+$$('#roomViewSwitch [data-room-view]').forEach(b=>b.onclick=()=>setRoomView(b.dataset.roomView));
+$('#roomFilters').onclick=e=>{if(e.target.closest('[data-redivide]'))return redivideNow();const b=e.target.closest('[data-filter]');if(b){roomFilter=roomFilter===b.dataset.filter?'all':b.dataset.filter;renderFilters();renderRooms()}};
+$('#sbarFilters').onclick=e=>{if(e.target.closest('[data-redivide]'))return redivideNow();const b=e.target.closest('[data-filter]');if(b){sbarFilter=sbarFilter===b.dataset.filter?'all':b.dataset.filter;renderFilters();renderSbar(true)}};
+$('#patientMenu').onclick=e=>{const b=e.target.closest('[data-act]');if(b)runPatientMenu(b.dataset.act)};
+document.addEventListener('pointerdown',e=>{if(!$('#patientMenu').hidden&&!e.target.closest('#patientMenu')&&!e.target.closest('[data-menu]'))closePatientMenu()});
+window.addEventListener('scroll',closePatientMenu,{passive:true});
+$('#openFind').onclick=openFind;$('#findInput').oninput=()=>{findIndex=0;renderFind()};
+$('#findBox').onclick=e=>{const b=e.target.closest('[data-find]');if(b)pickFind(Number(b.dataset.find));else if(e.target.id==='findBox')closeFind()};
+$('#findInput').onkeydown=e=>{if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();findIndex+=e.key==='ArrowDown'?1:-1;renderFind();$('#findList .on')?.scrollIntoView({block:'nearest'})}else if(e.key==='Enter'){e.preventDefault();pickFind(findIndex)}};
+$('#prevPatient').onclick=()=>stepPatient(-1);$('#nextPatient').onclick=()=>stepPatient(1);
+$('#showBackups').onclick=showNetworkBackups;
+document.addEventListener('keydown',e=>{
+  if((e.ctrlKey||e.metaKey)&&e.code==='KeyK'){e.preventDefault();openFind();return}
+  if(e.key!=='Escape')return;
+  if(!$('#findBox').hidden)return closeFind();
+  if(!$('#patientMenu').hidden)return closePatientMenu();
+  requestCloseModal();
+});
 /* UI events */
 $('#countButtons').innerHTML=Array.from({length:10},(_,i)=>`<button class="count-btn" data-count="${i+1}">${i+1}</button>`).join('');
 $$('.tab').forEach(b=>b.onclick=()=>setView(b.dataset.view));
 $$('[data-goto]').forEach(b=>b.onclick=()=>{setView(b.dataset.goto);const id=b.dataset.scroll;if(id)setTimeout(()=>document.getElementById(id)?.scrollIntoView({behavior:'smooth',block:'start'}),60)});
 
 $('#closeMovePatient').onclick=closeMovePatient;$('#cancelMovePatient').onclick=closeMovePatient;$('#confirmMovePatient').onclick=transferPatient;$('#moveDestination').onchange=e=>{$('#confirmMovePatient').disabled=!e.target.value};$('#movePatientModal').addEventListener('click',e=>{if(e.target.id==='movePatientModal')closeMovePatient()});
-$('#movePatientFromEditor').onclick=()=>{const id=editingId;closeModal();if(id)openMovePatient(id)};$('#archivePatientFromEditor').onclick=()=>{const id=editingId;closeModal();if(id)openArchivePatient(id)};$('#dischargePatientFromEditor').onclick=()=>{const id=editingId;closeModal();if(id)dischargePatient(id)};$('#leavePatientFromEditor').onclick=()=>{const id=editingId;closeModal();if(id)togglePatientLeave(id)};
+$('#movePatientFromEditor').onclick=()=>{const id=editingId;if(requestCloseModal()&&id)openMovePatient(id)};$('#archivePatientFromEditor').onclick=()=>{const id=editingId;if(requestCloseModal()&&id)openArchivePatient(id)};$('#dischargePatientFromEditor').onclick=()=>{const id=editingId;if(requestCloseModal()&&id)dischargePatient(id)};$('#leavePatientFromEditor').onclick=()=>{const id=editingId;if(requestCloseModal()&&id)togglePatientLeave(id)};
 $('#closeArchivePatient').onclick=closeArchivePatient;$('#cancelArchivePatient').onclick=closeArchivePatient;$('#confirmArchivePatient').onclick=confirmArchivePatient;$('#archivePatientModal').addEventListener('click',e=>{if(e.target.id==='archivePatientModal')closeArchivePatient()});
 $('#closeRestorePatient').onclick=closeRestorePatient;$('#cancelRestorePatient').onclick=closeRestorePatient;$('#confirmRestorePatient').onclick=restorePatient;$('#restoreDestination').onchange=e=>{$('#confirmRestorePatient').disabled=!e.target.value};$('#restorePatientModal').addEventListener('click',e=>{if(e.target.id==='restorePatientModal')closeRestorePatient()});
 $$('.shift-btn').forEach(b=>b.onclick=()=>{state.activeShift=b.dataset.shift;save();renderAll()});
-$('#countButtons').addEventListener('click',e=>{const b=e.target.closest('.count-btn');if(!b)return;dividePatients(state.activeShift,Number(b.dataset.count))});
-$('#autoDivideCurrent').onclick=()=>{const c=shiftCount();if(!c){alert('בחר תחילה מספר אחים למשמרת.');return}dividePatients(state.activeShift,c)};
+$('#countButtons').addEventListener('click',e=>{const b=e.target.closest('.count-btn');if(!b||!requireNetworkReady('חלוקה'))return;const undoBase=netClone(state),had=shiftCount();dividePatients(state.activeShift,Number(b.dataset.count));if(had)offerUndo(`המטופלים חולקו ל־${b.dataset.count} אחיות`,undoBase)});
+$('#autoDivideCurrent').onclick=()=>{const c=shiftCount();if(!c){alert('בחר תחילה מספר אחים למשמרת.');return}redivideNow()};
 $('#clearManualCurrent').onclick=()=>{const sh=state.activeShift;state.shiftNurseCounts[sh]=0;for(const r of roomNumbers())setRoomSide(r,sh,0);save();renderAll();toast(`החלוקה של משמרת ${SHIFT_LABEL[sh]} אופסה`)};
 $$('[data-print]').forEach(b=>b.onclick=()=>doPrint(b.dataset.print));
 /* v68 — print only selected patients (SBAR / vitals). Selection is kept for this session. */
@@ -2671,16 +2951,16 @@ $('#pickPrintGo').onclick=()=>{if(!pickedPatients().length)return;const k=pickKi
 $('#wardNameSetting').oninput=e=>{state.wardName=e.target.value;$('#wardNameTop').textContent=state.wardName||'מחלקה';save()};
 $('#quickBuildRooms').onclick=()=>quickBuildRooms($('#quickRoomCount').value,$('#quickBedsPerRoom').value);$('#addRoomBtn').onclick=()=>addRoom($('#newRoomNumber').value,$('#newRoomBeds').value);
 $('#reportDateTop').onchange=e=>{state.reportDate=e.target.value||todayISO();lastObservedLocalDate=todayISO();save();renderAll();toast('תאריך העבודה נשמר ויסונכרן לכל העמדות')};
-$('#roomSearch').oninput=renderRooms;$('#clearSearch').onclick=()=>{$('#roomSearch').value='';renderRooms()};
+
 $('#pGlucoseRequired').onchange=()=>refreshGlucoseFields();$('#pGlucoseChecks').onchange=()=>refreshGlucoseFields();$('#pGlucoseScheduleMode').onchange=refreshGlucoseScheduleFields;$('#pIsolation').onchange=refreshIsolationFields;$('#backgroundSearch').oninput=renderBackgroundConditions;$('#clearBackgroundSelection').onclick=()=>{currentBackgroundConditions.clear();renderBackgroundConditions();renderBackgroundSummary()};
-$('#pAllergy').onchange=refreshAllergyFields;$('#closeModal').onclick=closeModal;$('#savePatient').onclick=savePatient;$('#cancelPatient').onclick=closeModal;$('#patientModal').onclick=e=>{if(e.target.id==='patientModal')closeModal()};document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'&&$('#patientModal').classList.contains('open')){e.preventDefault();savePatient()}});
+$('#pAllergy').onchange=refreshAllergyFields;$('#closeModal').onclick=requestCloseModal;$('#savePatient').onclick=savePatient;$('#cancelPatient').onclick=requestCloseModal;$('#patientModal').onclick=e=>{if(e.target.id==='patientModal')requestCloseModal()};document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'&&$('#patientModal').classList.contains('open')){e.preventDefault();savePatient()}});
 $('#exportBackup').onclick=exportBackup;$('#importBackup').onchange=e=>{if(e.target.files[0])importBackup(e.target.files[0]);e.target.value=''};
 ['#networkRefreshTop','#networkRefreshPrint','#networkRefreshSettings'].forEach(sel=>{const el=$(sel);if(el)el.onclick=directFolderAction});['#saveShiftToNetwork','#saveShiftToNetworkSettings'].forEach(sel=>{const el=$(sel);if(el)el.onclick=saveAllShiftReportsToNetwork});const forceNet=$('#networkForceSaveSettings');if(forceNet)forceNet.onclick=forceNetworkSave;const testNet=$('#networkTestSettings');if(testNet)testNet.onclick=networkDiagnostics;
-$('#resetAll').onclick=()=>{if(confirm('איפוס מלא ימחק את מבנה המחלקה, כל המטופלים, נתוני ה־SBAR וחלוקת המשמרות. להמשיך?')){state=defaultState();save();renderAll();toast('המערכת אופסה')}};
+$('#resetAll').onclick=async()=>{if(!requireNetworkReady('איפוס'))return;const n=patientCountOf(state);if((prompt(`איפוס מלא ימחק את כל ${n} המטופלים, מבנה המחלקה והחלוקות – בכל המחשבים.\n\nכדי לאשר, הקלידו: מחק`)||'').trim()!=='מחק'){toast('האיפוס בוטל');return}const undoBase=netClone(state);await writeSafetyCopy('reset',undoBase);state=defaultState();state.wardName=undoBase.wardName;state.showerLog=undoBase.showerLog;save();renderAll();offerUndo('המערכת אופסה',undoBase,60000)};
 
 /* Hidden render helper for layout verification: ?render=sbar|vitals-ward|vitals-nurses&demo=1&shift=morning */
 function demoData(){state=defaultState();syncStructureState(Array.from({length:15},(_,i)=>({room:i+1,beds:2})),false);state.showerStaffByDate[state.reportDate]='מרים, יוסי, נעמה';state.showerNursesByDate[state.reportDate]='דנה, רונית';state.activeShift=new URLSearchParams(location.search).get('shift')||'morning';for(let i=0;i<state.patients.length;i++){const p=state.patients[i];p.name=`מטופל ${i+1}`;p.age=30+(i%50);p.situation='שיקום לאחר פגיעה אורתופדית / נוירולוגית, המשך טיפול ומעקב במחלקת שיקום';p.background='יתר לחץ דם, סוכרת ומחלות רקע נוספות לפי הצורך';p.assessment='מתנייד בתמיכת אביזר עזר, מעברים בהשגחה או בעזרה קלה';p.education=i%4===0?'הדרכה למעברים':'';p.urine=i%6===0?'חלקית':'מלאה';p.bowel=i%7===0?'חלקית':'מלאה';p.notes=i%5===0?'הערה חשובה להמשך מעקב':'';p.glucoseRequired=i%3===0;p.glucoseChecks=p.glucoseRequired?(i%3)+1:0;p.glucosePattern=p.glucoseChecks===1?'08':p.glucoseChecks===2?'08,18':p.glucoseChecks===3?'08,12,18':'';p.isolation=false;p.outOfBedRequired=i%6!==0;p.outOfBedAssist=['independent','supervision','light','one','two','hoist'][i%6];p.showerAssist=['two','medium','light','supervision','independent'][i%5];const d=dateObj(state.reportDate);d.setDate(d.getDate()-(i%4+1));p.lastShowerDate=dateISO(d)}state.roomMeta[2]={gender:'male'};state.roomMeta[3]={gender:'female'};dividePatients(state.activeShift,4,false)}
-window.addEventListener('beforeunload',e=>{if(networkDirty||hasNetworkPending()||sbarDraftCount()||showerDraftCount()){e.preventDefault();e.returnValue='';}});
+window.addEventListener('beforeunload',e=>{if(networkDirty||hasNetworkPending()||sbarDraftCount()||showerDraftCount()||editorDirty()){e.preventDefault();e.returnValue='';}});
 const qs=new URLSearchParams(location.search);if(qs.get('demo')==='1')demoData();renderAll();setView('rooms');networkInit();
 if(qs.get('render')){const r=qs.get('render');if(r==='sbar')$('#printArea').innerHTML=makeSbarPrint(false);if(r==='sbar-nurses')$('#printArea').innerHTML=makeSbarPrint(true);if(r==='vitals-ward')$('#printArea').innerHTML=makeVitalsPrint(false);if(r==='vitals-nurses')$('#printArea').innerHTML=makeVitalsPrint(true);if(r==='weekend-leave')$('#printArea').innerHTML=makeWeekendLeavePrint();if(r==='patients-by-room')$('#printArea').innerHTML=makePatientsByRoomPrint()}
 })();
