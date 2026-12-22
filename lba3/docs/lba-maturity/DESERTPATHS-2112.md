@@ -44,10 +44,21 @@ about 1.6 m and wanders by up to 0.35 m. In the low parts (0.05 m) the wet sand'
 The research post and the pump had no track, and none was made. The post's gate is on its west side, behind the rock; the
 original's path passes 10 m east of its fence.
 
+## The town to the School, on foot
+
+Track 3 was also the brown way from the town toward the School's gate, and LBA2 has no path there. Walked by the keys
+without it, from the town's square:
+
+- straight over the low pass and the crater's west rim into the yard, 56 m (50 m as the crow flies; the same with the old
+  tracks);
+- through the pass, up the open sand west of the crater and in by its gate, 135 m.
+
+From the landing the paths lead to the gate the whole way (123 m). No snag, no fall, no hurt on any of them.
+
 ## Kept as it was
 
-- The sand-yacht's ways. Its way to the camp ran along track 3 and now crosses plain sand; the ground under it is the
-  same, and Hesk's stops are unchanged.
+- The sand-yacht's ways. Its way to the camp ran along track 3 and now crosses plain sand, on no path. Its way to
+  the dig runs beside the kept way there. The ways themselves, the ground under them and Hesk's stops are unchanged.
 - Every building, door, read, person and solid. One stone at (99.9, −22.4) that lay on the path is cleared
   (`pathClear`, filtered after the island's draws, so the rest keep their places).
 - `trackDist` and `paths.js` still hold the old tracks: the ground was eased along them, and the scatter keeps clear of
@@ -55,7 +66,20 @@ original's path passes 10 m east of its fence.
 
 ## Tests
 
-TESTS_HERE
+`tests/desertpaths2112.mjs` (SERVE=1, headless Chromium), 11/11 on the merged branch: every line's middle paler than the
+sand beside it; no brown track left; nothing solid in the way; the ground's heights the same at all 90,601 grid points;
+every solid and read where it was but the one stone; the whole network walked by the keys, line by line; the landing's
+join; saves made on the paths; the town to the School on foot; a later chapter's save; the old switch.
+
+Others: module-parse, chapter4 61/61 (a first run failed 12 checks, all after one hit on the wind-pump's gear that did
+not take; the rerun passed), desert-polish2 17/17, desertwalk2112 9/9, desert-polish3 25/25, desert1812d0 2/2, on the merged
+branch; desertpools2112 12/12 and deserttown2 11/11 before the merge.
+
+No older check expected a brown track. One was changed for DESERTPOOLS-2112, not for the paths: desert-polish3 2a and 2f
+looked for stray pools in the dunes to walk over. Those pools were the original's paths and are dry at the source now, so
+2a checks that none is left and that the largest one's place, (19, −92), is dry, and 2f walks there.
+
+Evidence: automated runtime and pictures; not played by hand.
 
 ## Pictures
 
