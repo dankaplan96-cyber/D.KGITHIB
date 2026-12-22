@@ -39,3 +39,8 @@
 #party-select-screen .ps-face.lm50-pt{width:64px!important;height:64px!important;border-radius:16px;margin:0 auto 4px;}
 /* the 'more' button sits above the party strip, never on somebody's health */
 #combat-screen #combat-more{bottom:calc(100% + 100px)!important;}
+
+@layer lm33 {
+#combat-screen .lm-locked-command::after{content:"\1F512  דיבור פותח";display:block;font:700 11px/1.2 Heebo,system-ui,sans-serif;color:#ffe066;}
+#combat-screen .lm-locked-command{opacity:.8!important;}
+}

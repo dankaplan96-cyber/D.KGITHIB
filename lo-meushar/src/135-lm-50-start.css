@@ -10,3 +10,16 @@ body.dialog-open #lm50-tip,body.in-combat #lm50-tip,body.lm35-op #lm50-tip{opaci
 #combat-screen .enemy-card{min-width:150px!important;}
 }
 @keyframes lm50pulse{0%,100%{box-shadow:0 0 0 0 rgba(255,224,102,.55)}50%{box-shadow:0 0 0 16px rgba(255,224,102,0)}}
+
+@layer lm33 {
+/* title: the party under the great moon; name above, choices below */
+#app #title-screen{background:linear-gradient(180deg,rgba(28,12,66,.55) 0%,rgba(28,12,66,0) 26%,rgba(20,8,44,0) 52%,rgba(16,8,36,.82) 74%,#0e0722 100%),var(--title-art,none) center 34%/cover no-repeat,#1a0d3a!important;display:flex;flex-direction:column!important;flex-wrap:nowrap!important;align-items:center!important;justify-content:flex-start!important;padding-top:calc(env(safe-area-inset-top,0px) + 34px)!important;}
+#app #title-screen>:is(h1,p,#title-actions){flex:0 0 auto!important;}
+#app #title-screen #title-actions>.menu-btn{flex:0 0 auto!important;min-height:52px!important;height:auto!important;}
+#app #title-screen #title-logo{margin:0!important;}
+#app #title-screen #title-sub{margin:4px auto 0!important;opacity:1!important;}
+#app #title-screen.hidden{display:none!important;}
+#app #title-screen #title-sub{text-shadow:0 1px 3px #1a0838,0 0 12px #1a0838!important;}
+#app #title-screen #title-actions>.menu-btn:not(#btn-new):not(#btn-continue){background:rgba(24,12,52,.78)!important;}
+#app #title-screen #title-actions{margin:auto auto calc(env(safe-area-inset-bottom,0px) + 44px)!important;}
+}

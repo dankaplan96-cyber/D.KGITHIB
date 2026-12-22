@@ -104,6 +104,7 @@
   function styleOf(s,L){ if(s.id&&STYLE[s.id]) return STYLE[s.id]; for(const k in STYLE){ const t=typeof CHAR_SPECS!=='undefined'&&CHAR_SPECS[k]; if(t&&t.shirt===s.shirt&&(t.cat?t.fur===s.fur:t.skin===s.skin)) return STYLE[k]; }
     const h=Math.abs(Math.round((s.shirt||0)*13+(s.hair||0)*7+(s.pants||0)*3+(s.fur||0)))>>>0; if(s.cat) return {cape:CLOTH[h%6],gear:h%3===0?['cat_scarf']:[]};
     if(L.top==='uniform'||L.cap) return {cape:mix(s.shirt||0x444444,0x1a1c30,.55).getHex(),trim:0xd8dce8,glow:0xff4a5a,gear:L.cap?['pauldron','bracer','greaves']:['cape','pauldron']}; // the city's enforcers
+    if(s.look&&!s.id) return {cape:mix(s.shirt||0x444444,0x1a1030,.5).getHex(),tip:mix(s.hair??0x2a1c14,s.accent??0xffffff,.45).getHex(),glow:s.accent,gear:['cape','bracer','greaves']}; // bosses keep their own colours
     let gear=SETS[h%SETS.length]; if(L.lash&&h%2) gear=gear.concat('skirt'); if(['spiky','pony','bun'].includes(L.hair)) gear=gear.filter(x=>x!=='ranger'); return {hair:mix(TINT[h%10],s.hair??0x2a1c14,.25).getHex(),tip:mix(TINT[h%10],0xffffff,.45).getHex(),eye:TINT[(h>>3)%10===5?0:(h>>3)%10],cape:CLOTH[(h>>2)%6],gear}; }
   function build(spec){
     const s=spec||{}, g=raw40(spec), L=look(s)||{hair:'short',top:'jacket',feet:'shoe'}; if(!g||s.robot) return g; const cat=!!s.cat, p=g.userData.parts, F=g.userData.ffx, f=!cat&&L.lash?'_f':'', Y=styleOf(s,L), has=k=>window.LM50CAST[k];

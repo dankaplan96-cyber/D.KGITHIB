@@ -491,10 +491,10 @@ function makeBeacon(){
   // עמוד אור גבוה זוהר
   const pillar=new THREE.Mesh(
     new THREE.CylinderGeometry(.3,.7,14,12,1,true),
-    new THREE.MeshBasicMaterial({color:0xffe27a, transparent:true, opacity:.16, side:THREE.DoubleSide, depthWrite:false, blending:THREE.AdditiveBlending}));
+    new THREE.MeshBasicMaterial({color:0xffe27a, transparent:true, opacity:.045, side:THREE.DoubleSide, depthWrite:false, blending:THREE.AdditiveBlending}));
   pillar.position.y=7;
   // חץ מרחף כלפי מטה
-  const arrow=new THREE.Mesh(new THREE.ConeGeometry(.5,1,4), new THREE.MeshBasicMaterial({color:0xffe27a}));
+  const arrow=new THREE.Mesh(new THREE.ConeGeometry(.3,.75,6), new THREE.MeshBasicMaterial({color:0xffe27a}));
   arrow.rotation.x=Math.PI; arrow.position.y=4.2; arrow.userData.base=4.2;
   grp.add(pillar, arrow);
   grp.userData.arrow=arrow;

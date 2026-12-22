@@ -152,7 +152,7 @@ def pack(name, parts, R, kind, lift=0):
     if name.startswith('head'):  # an egg's normals, so the cel shadow falls on the face in one clean shape
         e = (v - V(0, 1.70, -.05)) / V(1, 1.15, 1); e /= np.linalg.norm(e, axis=1)[:, None]; k = (.8 * step(1.56, 1.62, v[:, 1]))[:, None]; n = n * (1 - k) + e * k; n /= np.linalg.norm(n, axis=1)[:, None]
     if name.startswith('hair'):
-        e = (v - V(0, 1.74, -.02)); e /= np.linalg.norm(e, axis=1)[:, None]; n = n * .42 + e * .58; n /= np.linalg.norm(n, axis=1)[:, None]
+        e = (v - V(0, 1.74, -.02)); far = (.58 * (1 - step(.16, .3, np.linalg.norm(e, axis=1))))[:, None]; e /= np.linalg.norm(e, axis=1)[:, None]; n = n * (1 - far) + e * far; n /= np.linalg.norm(n, axis=1)[:, None]
     if kind in ('top', 'cat', 'arm'): v, n = fold(v, n, W, R)
     o = np.argsort(-W, 1)[:, :2]; w = np.take_along_axis(W, o, 1); wb = w[:, 1] / np.maximum(w.sum(1), 1e-6)
     q = np.clip(np.round(v * 8000), -32768, 32767).astype('<i2'); nn = np.clip(np.round(n * 127), -127, 127).astype('i1')
