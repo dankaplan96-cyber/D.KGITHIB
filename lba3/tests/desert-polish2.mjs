@@ -79,7 +79,9 @@ const r1 = await ev(() => { const G = game, out = {};
   out.hallFront = dp.go(35.0, 51.5);
   out.hallIn = P.enter('buhall'); out.inHall = G.room?.id;
   out.hallOut = P.enter('desert'); out.outAt = dp.at();
-  out.eastPath = dp.go(57.0, -104.0, { maxT: 400 });
+  // (DESERTWALK-2112: the east path's spot on the cove's shore, not in it: (57, −104) is the original's cove, 0.6 m of
+  //  water; the planner's probe has no wade floor, so from water deeper than 0.35 m it found no step and gave up)
+  out.eastPath = dp.go(54.0, -106.0, { maxT: 400 });
   out.scope = dp.read('scope');
   out.barIn = P.enter('ih_hacienda'); out.inBar = G.room?.id;
   out.barOut = P.enter('desert');
@@ -106,7 +108,8 @@ const r2 = await ev(() => { const out = {}, R = dp.R();
   for (const [x, z] of [[36.2, 23.0], [34.6, 27.5], [35.9, 31.4], [39.3, 32.0], [41.0, 30.6], [40.2, 27.0], [36.2, 23.0]]) out.kiosk.push(dp.go(x, z, { tol: 0.6 }));
   // the Hacienda: round both houses, through the yard's gate and back
   out.hac = [];
-  for (const [x, z] of [[57.0, -104.0], [55.6, -113.6], [57.6, -118.0], [55.6, -122.9], [50.0, -123.2], [44.0, -123.4], [36.0, -123.8], [35.8, -114.8], [41.0, -113.6], [45.5, -113.8], [45.5, -117.5], [45.5, -113.8], [57.0, -104.0]]) out.hac.push(dp.go(x, z, { tol: 0.6 }));
+  // (DESERTWALK-2112: from the kiosk by the hall's south door, not round the cove's head through its water)
+  for (const [x, z] of [[48.0, -80.5], [54.0, -106.0], [55.6, -113.6], [57.6, -118.0], [55.6, -122.9], [50.0, -123.2], [44.0, -123.4], [36.0, -123.8], [35.8, -114.8], [41.0, -113.6], [45.5, -113.8], [45.5, -117.5], [45.5, -113.8], [54.0, -106.0]]) out.hac.push(dp.go(x, z, { tol: 0.6 }));
   return out; });
 check('2a round the garden shelf, and into both gaps at the wall\'s foot; walking on, the wall stops him at its face (x −67.6 less his girth), not 0.5 m out', r2.garden.every((q) => q.r === 'arrived') && r2.wallX.every((x) => x < -67.0 && x > -67.6), { garden: r2.garden, wallX: r2.wallX });
 check('2b round the kiosk and its queue', r2.kiosk.every((q) => q.r === 'arrived'), r2.kiosk);
@@ -142,7 +145,7 @@ const r4 = await ev(() => { const G = game, out = {}; P.settle();
   out.temple = P.enter('butemple'); out.inTemple = G.room?.id, out.onT = dp.onFloor();
   out.back = P.enter('buhall'); out.inHall = G.room?.id; out.onH = dp.onFloor();
   out.out = P.enter('desert'); out.outRoom = G.room?.id;
-  out.path = dp.go(57.0, -104.0, { maxT: 400 }); out.scope = dp.read('scope');
+  out.path = dp.go(54.0, -106.0, { maxT: 400 }); out.scope = dp.read('scope');
   return out; });
 check('4a chapter 5: the garden, the kiosk and the telescope still there and read; the garden\'s line no longer the drought\'s', r4.chapter === 'steam' && /pupils' garden/i.test(r4.garden.said) && !/drought/.test(r4.garden.said) && /TOURS/.test(r4.kiosk.said) && /telescope/.test(r4.scope.said), r4);
 check('4b chapter 5: the upper hall on into the temple and back to the hall, both ways, on the floor; out to the island', r4.inTemple === 'butemple' && r4.onT && r4.inHall === 'buhall' && r4.onH && r4.outRoom === 'desert', { hall: r4.hall, temple: r4.temple, back: r4.back, out: r4.out });
