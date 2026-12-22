@@ -81,6 +81,8 @@ import { buildDesert1812 } from './desert1812.js';   // (BU-70, ?bu70=new: the T
 import { DOCK, PIER_KEEP, NET_ARRIVE, D5, LANDING, FERRY_MOOR, ROPE_D5, PORT_SIGN_D5, NET_ARRIVE_D5, ARM, ARM_RY } from './desert1812/harbour.js';
 import { buildD5, d5Ground, d5Clear, d5SaneSpot } from './desertd5.js';   // (DESERT-1812 D5: the harbour and the breakwater on the original's spots; ?desert1812=old: none)
 import { buildDesertCam2112 } from './desertcam2112.js';   // (DESERTCAM-2112: the follow camera's local hints, camera only; ?desertcam2112=old: none)
+import { dt2Ground, dt2VisY, dt2Splat, dt2Color, dt2Clear, dt2SaneSpot } from './deserttown2.js';   // (DESERTTOWN2-2112: LBA2's lanes, lawns and apron round the harbour and in the town's south half; ?deserttown2=old)
+import { buildTown2, dt2H } from './deserttown2build.js';
 import { hfGround } from './desertflat.js';   // (HARBOURFLAT-2012: the harbour's sand and every paved area level, each one plane or one straight ramp; ?harbourflat=old: as before)
 import { FINISH2112, QUAY2112, quayGround, quayNoWarm } from './finish2112.js';   // (FINISH-2112: the quay street's east end, level paving and a flight to the arch; ?finish2112=old)
 import { buildFinishDesert } from './finish2112desert.js';
@@ -103,7 +105,7 @@ import { CELL as FC, I0 as FI0, J0 as FJ0, NI as FNI, NJ as FNJ, UNIT as FU, WIN
 import { W167T, VENT167, hall167, hallDrift167, MASK167_ROCKS } from './world167t.js';   // (WORLD-167t: the condenser hall's door and vents, the saguaros' arms; ?world167=old)
 import { E202, esmerGround, esmerClear, esmerTrack, buildEsmerPlaces } from './esmer202.js';   // (ESMERBASE-202, the default, ?esmer202=old turns it off: the mesa's climb, the top, the base's two ways in)
 // (no scatter on BU-70's places, nor on ESMERBASE-202's: each filtered after the draws, so the rest keep their places)
-const placeClear = (x, z, r = 0) => (CRATER1912 && craterClear(x, z, origH(x, z), r)) || bu70Clear(x, z, r) || esmerClear(x, z, r) || dp1Clear(x, z, r) || dp4Clear(x, z, r) || d1812Clear(x, z, r) || d4Clear(x, z, r) || d5Clear(x, z, r) || (OD1 && oasisClear(x, z, r)) || (KD2 && keshClearD2(x, z, r)) || parkClearD6(x, z, r);
+const placeClear = (x, z, r = 0) => (CRATER1912 && craterClear(x, z, origH(x, z), r)) || bu70Clear(x, z, r) || esmerClear(x, z, r) || dp1Clear(x, z, r) || dp4Clear(x, z, r) || d1812Clear(x, z, r) || d4Clear(x, z, r) || d5Clear(x, z, r) || (OD1 && oasisClear(x, z, r)) || (KD2 && keshClearD2(x, z, r)) || parkClearD6(x, z, r) || dt2Clear(x, z, r);
 // (DESERT-1812 D2: nothing scattered on the town's block, its paving, lane and terrace, nor round Safi's family's house
 //  by the oasis: filtered after the draws, as D1's, so everything else on the island keeps its place)
 const inRectD2 = (R, x, z, m = 0) => x > R.x0 - m && x < R.x1 + m && z > R.z0 - m && z < R.z1 + m;
@@ -519,7 +521,7 @@ function heightFn(x, z) {
   const fin3 = E202 ? esmerGround(x, z, fin2) : fin2;   // (ESMERBASE-202: the climb, the pad's top; inside groundGrid's walk-back flood)
   const fin4 = p170Ground(x, z, fin3, heightFn);   // (PARK-170: the swept ramp up to Temple-Park's front, park170.js; ?park170=old as before)
   beachCut = cut; bankLift = lift;   // (EDGES-168b: after p170Ground, whose own heightFn calls would set them for their points)
-  const h5 = d5Ground(x, z, d1812Ground(x, z, fin4)), hf = quayGround(x, z, hfGround(x, z, h5));   // (HARBOURFLAT-2012, last of all: desertflat.js)
+  const h5 = d5Ground(x, z, d1812Ground(x, z, fin4)), hf = quayGround(x, z, dt2Ground(x, z, hfGround(x, z, h5)));   // (HARBOURFLAT-2012, last of all: desertflat.js)
   if (hf !== h5) { beachCut = 0; bankLift = 0; }   // (HARBOURFLAT-2012: a levelled point keeps its level: groundGrid's EDGES-168b pass gives back no smoothing there)
   return hallGround(x, z, hf, heightFn);   // (DESERTPLAY-2112: the dormitory's course clear of the dune; ?desertplay2112=old-hall)   // (DESERT-1812 D5, last: the harbour's quay, ramp, water and the breakwater's bed, desertd5.js)   // (DESERT-1812 b: the temple's forecourt level, the hill cut under its terrace; ?desert1812=old as before)
 }
@@ -599,6 +601,7 @@ function rockAt0(x, z, h, slope) {
   const out = outcropNoise(x, z) + 0.3 * smoothstep(1, 8, h) + 0.45 * smoothstep(0.15, 0.7, slope) - 0.35 - 1.5 * (1 - clear);
   return Math.max(old, clear * smoothstep(0.5, 0.95, slope), smoothstep(-0.06, 0.06, out));
 }
+const DT2C = {};   // (DESERTTOWN2-2112: its own colours, made once)
 function colorFn(x, z, h, slope, c) {
   c.copy(COL.sand);
   const n = Math.sin(x * 0.7 + z * 0.4) * Math.sin(z * 0.6 - x * 0.2);
@@ -623,6 +626,7 @@ function colorFn(x, z, h, slope, c) {
   if (kp > 0) c.lerp(COL.keshPave, kp * 0.9);   // (KESH-ORIG: Kesh's grey stone paving)
   if (DP4) { const wm = quayNoWarm(x, z) ? 0 : dp4Warm(x, z); if (wm > 0) c.lerp(COL.oldPave, wm * 0.9); }   // (DESERT-POLISH-4: Port Ludo's warm old paving, the square and the quay street up to the arch's kerb)
   if (inPost(x, z)) c.copy(COL.pad);
+  dt2Color(x, z, h, c, COL, DT2C);   // (DESERTTOWN2-2112: the lawns, the apron, the town's slabs on to the south quay)
   if (h < 0.5) c.lerp(COL.wet, smoothstep(0.5, -0.5, h));   // (wet sand only at the waterline: the original's beaches lie at 0.3 m)
 }
 function splatFn(x, z, h, slope, w) {
@@ -641,6 +645,7 @@ function splatFn(x, z, h, slope, w) {
   if (inPost(x, z)) { w[4] = 2; w[1] = 0; w[3] = 0; }
   if (cs && cs.dirt > 0) { const d = cs.dirt * cs.w; w[3] = Math.max(w[3], 1.2 * d); w[2] = Math.max(w[2] * (1 - d), 0.9 * d); w[1] *= 1 - d; }   // (the earth over grey rock: the original's ledge path is a dull mauve-grey)
   if (E202) { const et = esmerTrack(x, z); if (et > 0) { w[3] = Math.max(w[3], 1.6 * et); w[1] *= 1 - 0.5 * et; w[2] *= 1 - et; } }   // (ESMERBASE-202: the climb's trodden dirt)
+  dt2Splat(x, z, h, w);   // (DESERTTOWN2-2112: the lawns, the apron, the town's slabs on to the south quay)
   parkSplatD6(x, z, w);   // (DESERT-1812 D6: Temple-Park's floor trodden earth inside its walls, the well's square sand)
 }
 
@@ -920,6 +925,9 @@ const palm142 = (v) => {
   });
 };
 
+// (DESERTTOWN2-2112: a palm's fronds dried to straw: its own vertex colours toward a pale yellow, so the material and the batch are the others')
+const dryFronds = (g) => cached('dt2-dry-' + g.uuid, () => { const c = g.clone(), A = c.attributes.color; for (let i = 0; i < A.count; i++) { const l = 0.3 * A.getX(i) + 0.59 * A.getY(i) + 0.11 * A.getZ(i); A.setXYZ(i, Math.min(1, l * 2.5), Math.min(1, l * 1.85), l * 0.72); } return c; });
+
 // ================================================================== build
 export function* buildDesertSteps(scene, physics) {
   const ox = DESERT.x, oz = DESERT.z;
@@ -937,7 +945,7 @@ export function* buildDesertSteps(scene, physics) {
   // --- ground
   const R0 = {};
   const ground = groundGrid();
-  const terrain = new Terrain({ size: SIZE, segs: SEGS, tile: Math.ceil(SEGS / 2), squares: BATCH.on ? 25 : 0, heightFn: ground.at, colorFn, splatFn, textures: { ...TX, rock: TX.cliff, ...quietRock(TX.cliff, 'desert'), cobble: TX.concrete } });   // (QUIET-ROCK: the outcrops' flat rock the quiet granite, in the cliff tile's colour)
+  const terrain = new Terrain({ size: SIZE, segs: SEGS, tile: Math.ceil(SEGS / 2), squares: BATCH.on ? 25 : 0, heightFn: ground.at, visY: dt2VisY, colorFn, splatFn, textures: { ...TX, rock: TX.cliff, ...quietRock(TX.cliff, 'desert'), cobble: TX.concrete } });   // (QUIET-ROCK: the outcrops' flat rock the quiet granite, in the cliff tile's colour)
   R0.trapFixes = ground.fixed; R0.pits3 = ground.pits3;   // (DESERT-POLISH-3: the stray pools found, [x, z, points, kept])
   group.add(terrain.mesh);
   physics.terrain.addPatch(terrain, ox, oz);
@@ -2385,12 +2393,12 @@ export function* buildDesertSteps(scene, physics) {
   // ================================================================ the original's old places (WORLD-80 step 3)
   // a still palm (no sway), its trunk and fronds in the island's batch, for the plaza, the compound and the corral
   let palmN = 0;
-  const staticPalm = (px, pz, s, ry, off = false) => {
+  const staticPalm = (px, pz, s, ry, off = false, dry = false) => {   // (DESERTTOWN2-2112: dry, its fronds straw, as the original's two on the harbour's lawn)
     if (off) { palmN++; return; }   // (DESERT-1812 D1: a palm not planted still counts, so the rest keep their kinds)
     const N = palm142(palmN++ % 3);   // (NATURE-142 part 2: ORDER-142's palm, the variant by the palm's number: the trunk and the crown each in the island's batch; null: the old one)
     if (N) {
       const y = H(px, pz) - 0.1, k = s * PALM142_K;
-      B.add(N.trunk, mat613(), px, y, pz, 0, ry, 0, k); B.add(N.fronds, PALM142_LEAF(), px, y, pz, 0, ry, 0, k);
+      B.add(N.trunk, mat613(), px, y, pz, 0, ry, 0, k); B.add(dry ? dryFronds(N.fronds) : N.fronds, PALM142_LEAF(), px, y, pz, 0, ry, 0, k);
       col({ type: 'cyl', x: px, z: pz, r: 0.24 * k, top: y + N.top * k, seeThrough: true });
       return;
     }
@@ -2412,7 +2420,7 @@ export function* buildDesertSteps(scene, physics) {
     col({ type: 'box', x, z, hw: 1.3, hd: 0.15, rot: ry, top: y + 1.9, noStand: true, seeThrough: true });
     if (text === 'SCHOOL OF MAGIC') R.reads.push({ id: 'school', ...W(x + s * 1.1, z + c * 1.1), r: 1.5 });   // (from its painted east face)
   };
-  buildOldPlaces({ R, B, col, H, W, palm: staticPalm, signAt, group, terrain: physics.terrain });
+  buildOldPlaces({ R, B, col, H: dt2H(H), W, palm: staticPalm, signAt, group, terrain: physics.terrain });   // (DESERTTOWN2-2112 dt2H: what stands on a wall's top stands on it)
   buildPolish1({ R, B, col, H, W, palm: staticPalm, signAt, group, terrain: physics.terrain, awningFade: AWNING1212 ? (m) => awningFade(m, updaters) : null });   // (DESERT-POLISH-1, desertpolish1.js; DESERT-POLISH-4: the café's awning fades as the stall's does)
   if (R.dp1Reads) R.reads.push(...R.dp1Reads);
   R.saneSpot = (at) => dp1SaneSpot(R, at, ox, oz);   // (DESERT-POLISH-1: an old save standing where the square's or the cemetery's things stand now: Game.applySave)
@@ -2517,7 +2525,7 @@ export function* buildDesertSteps(scene, physics) {
   // (DESERT-1812 D1: the oasis's torch posts, the granite house S36 and its shut door, an old save where they stand now:
   //  desert1812/oasisd1.js; the island's batch merges them)
   if (OD1) { const d1 = buildOasisD1({ R, B, col, H, W, group, physics, ox, oz }); const s0 = R.saneSpot; R.saneSpot = (at) => d1.saneSpot(at) || (s0 ? s0(at) : null); }
-  if (KD2) buildKeshD2({ R, B, col, H, W });
+  if (KD2) buildKeshD2({ R, B, col, H: dt2H(H), W });
   buildParkD6({ R, B, col, H, W, group, physics, ox, oz, palm: staticPalm });   // (DESERT-1812 D6: after the temple's clearing, desert1812/parkd6.js; ?desert1812=old none)
   // (DESERT-1812 D2: a save made on the old round plaza (its floor 5 m) or in one of the five houses where they stood: the
   //  town's ground is the original's now, 1–3 m lower, or the ridge's rock: on the new plaza by the fountain, or before
@@ -2535,6 +2543,8 @@ export function* buildDesertSteps(scene, physics) {
       return s6 ? s6(at) : null;
     };
   }
+  buildTown2({ R, B, col, H, W, physics, palm: staticPalm });   // (DESERTTOWN2-2112, deserttown2build.js: the paving, the kerbs, the walls, the lawn's palms; after every other palm, so the rest keep their kinds; ?deserttown2=old none)
+  { const s8 = R.saneSpot; R.saneSpot = (at) => dt2SaneSpot(R, at, ox, oz) || s8(at); }   // (an old save where its walls or rocks stand now)
   B.build();
 
   // ================================================================ people

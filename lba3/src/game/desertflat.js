@@ -17,6 +17,7 @@
 //   hfCrest(name, kind, g, E) desertd5.js put: the breakwater pieces' crest on their colliders (a copy; else g)
 //   PAVED, SAND, HF_REGION    for tests/harbourflat2012.mjs: every area, its rect and its plane
 import { smoothstep } from '../engine/math.js';
+import { DT2 } from './deserttown2.js';   // (DESERTTOWN2-2112: the strip by the south quay at the town's level, the yard's edge ending at the apron's wall)
 import { D5, ARM, ARM_RY, ARM_RAMP, POOL, PLAZA, HARBOUR_KIT } from './desert1812/harbour.js';
 import { KESH_PAVED, STREET, CAFE } from './desert1812/kesh.js';
 import { FQB, FQ_LINES as FQ, fqGround, fqTopAt, fqRampAt } from './desertquay2112.js';   // (FERRYQUAY-2112b: the basin one built quay ring; ?ferryquay2112=old)
@@ -79,12 +80,12 @@ export const northPart = FQB ? (x, z) => (z < FQ.zO ? (x < YE.b ? 'yard-edge' : 
 export const PAVED = [
   { id: 'town', r: { x0: K.x0, x1: K.x1, z0: K.z0, z1: K.z1 }, y: LV.town, soft: 2.5, paved: true },
   { id: 'yard', r: { x0: -81, x1: YE.a, z0: -82, z1: -71 }, y: LV.yard, soft: 1.5, paved: true },
-  { id: 'yard-edge', r: { x0: YE.a, x1: YE.b, z0: -82, z1: NB.z0 }, y: ramp('x', YE.a, LV.yard, YE.b, LV.plaza), soft: 0.8, paved: true },
+  { id: 'yard-edge', r: { x0: YE.a, x1: YE.b, z0: DT2 ? -77 : -82, z1: NB.z0 }, y: ramp('x', YE.a, LV.yard, YE.b, LV.plaza), soft: 0.8, paved: true },
   { id: 'plaza', r: { x0: YE.b, x1: PLAZA.x1, z0: PLAZA.z0, z1: NB.z0 }, y: LV.plaza, soft: 0.6, paved: true },
   { id: 'plaza-east', r: { x0: PLAZA.x1, x1: P0.x1 + RIM, z0: PLAZA.z1 - 1.5, z1: NB.z0 }, y: LV.plaza, soft: 0.6 },   // (sand before the bank, east of the plaza)
   { id: 'rim-east', r: { x0: P0.x1 - 0.4, x1: P0.x1 + RIM, z0: P0.z0 - 1.4, z1: P0.z1 + RIM }, y: QUAY, soft: 2.5, lin: true, basin: true, paved: true },
   { id: 'rim-south', r: { x0: K.x0, x1: P0.x1 + RIM, z0: P0.z1 - 0.4, z1: P0.z1 + RIM }, y: QUAY, soft: 1.0, basin: true, paved: true },
-  { id: 'town-step', r: { x0: K.x0, x1: P0.x1 + RIM, z0: P0.z1 + RIM, z1: K.z0 }, y: ramp('z', P0.z1 + RIM, QUAY, K.z0, LV.town), soft: 0.6, paved: true },
+  { id: 'town-step', r: { x0: K.x0, x1: P0.x1 + RIM, z0: P0.z1 + RIM, z1: K.z0 }, y: DT2 ? LV.town : ramp('z', P0.z1 + RIM, QUAY, K.z0, LV.town), soft: 0.6, paved: true },
   ...(FQB ? [] : [{ id: 'quay-north', r: { x0: P0.x0 - RIM + 0.4, x1: YE.a, z0: -69, z1: P0.z0 + 0.4 }, y: QUAY, soft: 0.5, basin: true, paved: true }]),   // (FERRYQUAY-2112b: under the quay ring: its floor is the quay)
   FQB ? { id: 'yard-rise', r: { x0: FQ.ramp.x0, x1: YE.a, z0: FQ.ramp.z0, z1: FQ.ramp.z1 }, y: LV.yard, soft: 0.6, paved: true }   // (FERRYQUAY-2112h: the yard's level under the ring's built ramp)
     : { id: 'yard-rise', r: { x0: P0.x0 - RIM + 0.4, x1: YE.a, z0: -71, z1: -69 }, y: ramp('z', -71, LV.yard, -69, QUAY), soft: 0.6, paved: true },
