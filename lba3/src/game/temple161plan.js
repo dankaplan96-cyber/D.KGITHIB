@@ -362,6 +362,15 @@ export const TDOORS = typeof location === 'undefined' || !/[?&]templedoors=old\b
 //  east landing a layer a cell: the cart line's bed (TEMPLE-163) left its foot two layers above the landing, a drop he
 //  could not climb back up)
 if (TDOORS) PATCH.S11.push(['rampj', 34, 8, 36, 12, 17, 13]);
+// TEMPLELEVER-2212 (the owner, 22.12, at the tour station: "it's all a mess to me, I don't know where to bring the lever
+// from"): the switch's lever is big and painted, and glows softly once the cart has rolled off it; the box says where it
+// lies; the goal names each step and its place; the bare square where the route board hung says so. `?templelever=old`
+export const TLEVER = typeof location === 'undefined' || !/[?&]templelever=old\b/.test(location.search);
+// TEMPLEPIT-2212 (the owner, 22.12, in the ship hall: "I fell and got stuck here"): the upper floor by the bridge's head had
+// an open shaft of 3 x 3 cells, 5.6 m deep, with no way up (LBA2's lift ran in it; ours has none): it is floor now. The
+// rest of the rooms' pockets with no way out: temple161.js pitNet. `?templepit=old`: the shaft open, no net.
+export const TPIT = typeof location === 'undefined' || !/[?&]templepit=old\b/.test(location.search);
+if (TPIT) PATCH.S12.push(['set', 2, 3, 4, 5, 'j']);
 // the spots read before the rooms are built (a door outdoors lands on them)
 // (TEMPLE-DOORS-1912: the park's door comes in by the upper hall's west door, at its south end, facing east: LBA2's
 //  cell (1, 56), after the step he takes in; ?templedoors=old: the north-east door)

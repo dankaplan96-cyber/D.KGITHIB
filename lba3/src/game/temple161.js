@@ -31,7 +31,7 @@
 import * as THREE from 'three';
 import { RoomBuilder, glowSprite } from './interiors.js';
 import { MAT, rbox, plane, cyl, sphere, torus, lathe, canvasTex, cargoCrate, barrel, chest } from './props.js';
-import { planGrid, reach, CELL, LAYER, T161_AT, T161_GRID, TDOORS, T161_SPOT } from './temple161plan.js';
+import { planGrid, reach, CELL, LAYER, T161_AT, T161_GRID, TDOORS, TPIT, T161_SPOT } from './temple161plan.js';
 import { friezeTex, reliefTex } from './temple.js';
 import { paintRoomBoard, lathe2 } from './bu70.js';
 import './text/temple161.js';
@@ -1009,6 +1009,30 @@ function gridRoom(B, room, o = {}) {
       // (the corners cut on the diagonal: [i, j, sx, sz, the floor's height]; FIXES-1712c)
       cham: [...cham.keys()].filter((n) => cham[n] > 0).map((n) => { const g = chamGeo(n % NI, (n / NI) | 0); return [n % NI, (n / NI) | 0, g.sx, g.sz, g.nh]; }) };
     const free = (x, z, y) => { for (const c of physics.near(x, z)) if (c.enabled && c.top > y + 0.45 && (c.bottom ?? -Infinity) < y + 1.5 && physics._inside(c, x, z, 0.35)) return false; return true; };
+    // TEMPLEPIT-2212 (the owner fell behind a wall in the ship hall and stood there with no way out; temple161plan.js TPIT):
+    // pit: the cells he cannot come back from: a floor cut off from the ones he walks with nothing beside it a jump
+    // (two layers) can reach, a wall, the rock between the halls. A second in one of them (never while the story holds him:
+    // the cart, a ladder) and he is back where he last stood on the walked floor, no life lost. ?templepit=old: no net
+    if (TPIT) {
+      const ways = new Uint8Array(NI * NJ), mark = (p) => { if (!p) return; const i = Math.floor((p.x - B.cx) / CELL + NI / 2), j = Math.floor((p.z - B.cz) / CELL + NJ / 2); if (i >= 0 && j >= 0 && i < NI && j < NJ && !ways[j * NI + i]) reach(G, i, j).forEach((q, n) => { if (q) ways[n] = 1; }); };
+      main.forEach((q, n) => { if (q) ways[n] = 1; }); mark(s); for (const e of Object.values(R.entries || {})) mark(e); for (const e of R.exits) mark(e);
+      const N4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+      for (let more = true; more;) { more = false; for (let n = 0; n < NI * NJ; n++) { const i = n % NI, j = (n / NI) | 0; if (ways[n] || !isF(i, j)) continue;
+        if (N4.some(([a, b]) => v(i + a, j + b) >= 0 && ways[(j + b) * NI + i + a] && H[j + b][i + a] - H[j][i] <= 2)) { ways[n] = 1; more = true; } } }
+      for (let n = 0; n < NI * NJ; n++) if (chamAt(n % NI, (n / NI) | 0)) ways[n] = 1;   // (a corner cut on the diagonal: half of it is floor)
+      let last = null, t = 0;
+      const net = R.t161.net = { ways, count: 0, last: () => last };
+      R.updaters.push((dt) => {
+        const g = globalThis.game, h = g?.hero; if (!h || g.room !== R || g.state !== 'play' || g.heroHold || h.dead) { t = 0; return; }
+        const i = Math.floor((h.pos.x - B.cx) / CELL + NI / 2), j = Math.floor((h.pos.z - B.cz) / CELL + NJ / 2), n = i >= 0 && j >= 0 && i < NI && j < NJ ? j * NI + i : -1;
+        if (n >= 0 && ways[n]) { t = 0; if (main[n] && h.onGround && Math.abs(h.pos.y - H[j][i] * LAYER) < 0.3) { last ??= {}; last.x = h.pos.x; last.z = h.pos.z; last.y = h.pos.y; } return; }
+        if (R.exits.some((e) => Math.hypot(e.x - h.pos.x, e.z - h.pos.z) < (e.r || 1) + 1)) { t = 0; return; }
+        if ((t += dt || 0.016) < 1) return;
+        t = 0; net.count++;
+        const at = last || s; g.lastSafe?.set ? g.lastSafe.set(at.x, at.y ?? 0, at.z) : (g.lastSafe = { x: at.x, y: at.y ?? 0, z: at.z });
+        h.respawnFromFall(false); if (last) h.pos.y = last.y; g.hud?.toast?.('t161_pit');
+      });
+    }
     R.saneSpot = (at) => {
       if (!at || !Number.isFinite(at.x)) return null;
       const i = Math.floor((at.x - B.cx) / CELL + NI / 2), j = Math.floor((at.z - B.cz) / CELL + NJ / 2);

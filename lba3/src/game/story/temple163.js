@@ -29,7 +29,7 @@
 import { t } from '../i18n.js';
 import { ChapterBase } from './base.js';
 import { TEMPLE163, P163, paintBoard, OLD_SIGNS } from '../temple163.js';
-import { cellWorld } from '../temple161plan.js';
+import { cellWorld, TLEVER } from '../temple161plan.js';
 import { openCloseup } from '../closeup613.js';
 import { glowSprite } from '../interiors.js';
 import '../text/temple163.js';
@@ -86,6 +86,7 @@ export class Temple163 extends ChapterBase {
       }
       C0.ticket.visible = !f.t163_ticket;
       T.leverLying.visible = !f.t163_brake ? true : !f.t163_lever && !f.t163_fit && !past;
+      if (T.leverGlow) T.leverGlow.visible = !!f.t163_brake;   // (TEMPLELEVER-2212)
       T.split.setFitted(!!f.t163_fit || past);
       T.ladder.setOpen(!!f.t163_ladder || past);
       T.service.setOpen(!!f.t163_door || past);
@@ -640,7 +641,7 @@ export class Temple163 extends ChapterBase {
         g.audio.play('lever');
         this.cart.at = 'cart0';
         this.cart.plan = [{ route: 'spur', from: this.cart.s, to: 0, stop: 'S0' }]; this.cart.leg = -1; this.cart.at = null; this.nextLeg();
-        T.leverLying.visible = true;
+        T.leverLying.visible = true; if (T.leverGlow) T.leverGlow.visible = true;
         say([['hero', 't163_tw_brake']]);
         return true;
       }
@@ -650,7 +651,7 @@ export class Temple163 extends ChapterBase {
         g.save(false);
         return true;
       case 'box':
-        if (!f.t163_lever) { say([['hero', 't163_tw_box']]); return true; }
+        if (!f.t163_lever) { say([['hero', TLEVER ? (f.t163_brake ? 't163_tw_box_b' : 't163_tw_box_a') : 't163_tw_box']]); return true; }
         f.t163_fit = true; T.split.setFitted(true);
         g.audio.play('clunk'); g.audio.play('tClick');
         h.act?.('use', 0.8, null, 0.4);
@@ -854,6 +855,8 @@ export class Temple163 extends ChapterBase {
   }
   objective() {
     const s = this.step(), f = this.f;
+    // (TEMPLELEVER-2212: one step at a time, each with its place)
+    if (TLEVER && s === 'fit') return this.goal('t163_obj_fit') + this.sub(!!f.t163_brake, 't163_sub_brake2', { k: this.key('interact') }) + (f.t163_brake ? this.sub(!!f.t163_lever, 't163_sub_lever2') : '') + (f.t163_lever ? this.sub(false, 't163_sub_box2') : '');
     const b = CLEAR4B ? this.objective4b(s) : null; if (b) return b;
     const sub = s === 'fit' ? this.sub(!!f.t163_brake, 't163_sub_brake') + this.sub(!!f.t163_lever, 't163_sub_lever')
       : s === 'ride' ? this.sub(!!f.t163_plate, 't163_sub_plate')
