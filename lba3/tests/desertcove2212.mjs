@@ -42,7 +42,7 @@ async function session(q, full) {
   if (full) { r.saves = []; for (const [x, y, z] of [[115.5, 0.76, -121.5], [117.6, 0.8, -120.8], [112.6, 0.3, -122.2], [113.6, 0.4, -119.5]]) { const s = JSON.parse(SAVE); s.room = 'desert'; Object.assign(s.hero, { x: 3400 + x, y, z }); await load(JSON.stringify(s)); r.saves.push(await ev(([x, z]) => { P.settle(); game.step(0.5); const h = game.hero, a = { d: +Math.hypot(h.pos.x - 3400 - x, h.pos.z - z).toFixed(2), y: +h.pos.y.toFixed(2), ov: +game.physics.overlapAt(h.pos.x, h.pos.z, h.pos.y, h.radius || 0.4).toFixed(3), state: game.state }; const w = WK([[113, -120.8], [107, -120.7], [107, -123.3]]); return { ...a, out: w.out.every((q) => q.ok) }; }, [x, z])); } }
   await browser.close(); console.log('INFO session done', q || 'now'); return r;
 }
-const now = await session('', true), old = await session('&desertcove2212=old', false);
+const now = await session('&wardcave=old', true), old = await session('&desertcove2212=old&wardcave=old', false);   // (the cove alone: the room behind its door and the bar to the islet have their own tests, wardcave2212, wardshoal2212)
 const N = 301, at = (g, x, z) => g[(z + 150) * N + x + 150]; let changed = 0, outside = 0, higher = 0, deep = 0, wet = 0;
 for (let z = -150; z <= 150; z++) for (let x = -150; x <= 150; x++) { const a = at(old.grid, x, z), b = at(now.grid, x, z); if (a !== b) { changed++; if (x < 104 || x > 118 || z < -124 || z > -118) outside++; if (b > a) higher++; if (b < -75) deep++; else if (b < -20) wet++; } }
 check('1 the cove under water, 0.35 to 0.5 m of it, no point under the wade floor', now.on && wet > 28 && deep === 0 && now.area > 38 && now.area < 62, { changed, wet, deep, area: now.area, before: old.area });

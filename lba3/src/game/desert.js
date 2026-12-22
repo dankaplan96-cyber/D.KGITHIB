@@ -48,6 +48,7 @@ import { rng, smoothstep, distToSegment } from '../engine/math.js';
 import { rockGeometry } from './vegetation.js';
 import { shuttleTraffic } from './shuttle.js';
 import { buildKesh, keshFlat, keshBank, keshDrift, keshClear, DRIFT_H, YACHT_ROUTES, routeDist } from './keshlife.js';
+import { SHOAL2212, SHOAL_ROCKS, shoalGround } from './desertshoal2212.js';   // (WARDSHOAL-2212: the way to the islet, under the water; ?wardshoal=old)
 import { COVE2212, coveGround, coveSplat, coveShore } from './desertcove2212.js';   // (DESERTCOVE-2212: the islet's cove the sea, waded to the cave; ?desertcove2212=old: sand)
 import { GREEN2112, greenClear, greenColor, greenSplat, greenLevel, buildGreen, greenSaneSpot } from './desertgreen2112.js';   // (DESERTGREEN-2112: the original's plants and grass; ?desertgreen2112=old)
 import { PATHS2112, pathAt, pathClear } from './desertpaths2112.js';   // (DESERTPATHS-2112: the original's pale sand paths; ?desertpaths2112=old: the brown tracks)
@@ -515,6 +516,7 @@ function heightFn(x, z) {
   // the islet's cove floor, held just above the water (the original's door there stands at the waterline: desertold.js)
   const cv = coveAt(x, z);
   if (cv > 0 && !COVE2212) out = Math.max(out, 0.75 * cv);
+  out = shoalGround(x, z, out);   // (WARDSHOAL-2212)
   out = coveGround(x, z, out);   // (DESERTCOVE-2212: the original's sea there; he wades (WADE-1912))
   // the pier's landward end steps onto sand at the deck's height: after the shore blend, which would otherwise
   // pull the ground there down to the sea floor (below the water line: a gap nobody can walk across)
@@ -1586,7 +1588,8 @@ export function* buildDesertSteps(scene, physics) {
       const yard = COURT_ROCKS.map(([x, z, s, ry]) => ({ x, y: H(x, z) - 0.15 * s, z, ry, s }));
       // (WORLD-167t: the boulders behind the School's mask, after the yard's: world167t.js MASK167_ROCKS; ?world167=old none)
       const mask = W167T ? MASK167_ROCKS.map(([x, z, s, ry]) => ({ x, y: H(x, z) - 0.1, z, ry, s })) : [];
-      const all = rocks.concat(more, yard, mask);   // (the old rocks keep their variants: the new ones come after them)
+      const bar = SHOAL2212 ? SHOAL_ROCKS.map(([x, z, s, y, ry]) => ({ x, y, z, ry, s, low: true })) : [];   // (WARDSHOAL-2212: beside the bar, always the coarse sculpt)
+      const all = rocks.concat(more, yard, mask, bar);   // (the old rocks keep their variants: the new ones come after them)
       for (let v = 0; v < 3; v++) {
         const list = all.filter((_, i) => i % 3 === v).map((r) => ({ ...r, color: '#ece6de' }));   // (was '#e8a888', a pink)
         const hi = dryRock(v + 1), lo = dryRock(v + 1, 1);
@@ -1596,12 +1599,12 @@ export function* buildDesertSteps(scene, physics) {
         const B = new LodBatch(group, rm), o = new THREE.Object3D(), c = new THREE.Color();
         for (const r of list) {
           o.position.set(r.x, r.y, r.z); o.rotation.set(0, r.ry, 0, 'YXZ'); o.scale.setScalar(r.s); o.updateMatrix();
-          const small = r.scree && r.s < 1.0;
+          const small = r.low || (r.scree && r.s < 1.0);
           B.add(small ? lo : hi, small ? null : lo, o.matrix, c.set(r.color));
         }
         B.build();
       }
-      for (const r of more.concat(yard, mask)) col({ type: 'cyl', x: r.x, z: r.z, r: r.s * 1.0, top: r.y + r.s * 0.9, seeThrough: true, block: true });   // (FEET-66B: the scree and the yard's stones obstacles too, as the rocks above)
+      for (const r of more.concat(yard, mask, bar)) col({ type: 'cyl', x: r.x, z: r.z, r: r.s * 1.0, top: r.y + r.s * 0.9, seeThrough: true, block: true });   // (FEET-66B: the scree and the yard's stones obstacles too, as the rocks above)
       R.rockCount = { old: rocks.length, scree: more.length };   // (for the Test Lab's measurements)
     };
   }
