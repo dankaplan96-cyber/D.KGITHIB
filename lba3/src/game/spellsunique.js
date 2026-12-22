@@ -20,10 +20,10 @@
 // The switch: `?spellsunique=old` gives back the game exactly as before (none of the above). The mites' shells and the
 // nest also need SPELLS-613 (the lightning on the main path): with `?spells613=old` there is none.
 //
-// Draw calls, as built (NOT YET MEASURED: tests/spellsunique2112.mjs logs renderer.info with each shown and hidden): a
-// lightning cast 3 while it shows (the bolt's core, its glow,
-// the flashes; one each however many targets), down from one per segment before (6 a jump, up to 18); the ward 1 (as
-// before); a gust 2 (streaks, leaves), down from 5 (its swirl bands); a shelled mite 1 more than a mite; the nest 2.
+// Draw calls, measured (tests/spellsunique2112.mjs: renderer.info.render.calls, the same frame with the thing shown and
+// hidden; SwiftShader, 960x540, 22.12): a lightning cast +5 while it shows (the bolt's core, its glow, the flashes; one
+// each however many targets, plus their shadow passes), where the old arcs drew one per segment (6 a jump, up to 18);
+// the ward +1; a gust +3; the nest +2 (shell and core, no shadows); a shelled mite +2 (its shell and its shadow).
 import * as THREE from 'three';
 import { crystalMats, bakeCrystals } from './crystallook.js';
 
