@@ -8,7 +8,7 @@ Files:
 - `tools/blender/desertblend2212_poly.py`: the generator (rocks, palms, the ring's layout, the AO bake);
   `desertblend2212_views.py`: its preview sheets; `desertblend2212_ground.mjs` / `.json`: the ring's ground and colliders,
   dumped from the running game.
-- `assets/poly/desertblend2212.json` (465 KB): the kit, fetched with the desert like its other kits.
+- `assets/poly/desertblend2212.json` (946 KB): the kit, fetched with the desert like its other kits.
 - `src/game/desertblend2212.js`: the reader. One-line hooks in `desertrim2112build.js`, `deserttown2build.js`, `desert.js`
   (`palm142`, `staticPalm`) and `props613.js`.
 
@@ -17,20 +17,25 @@ Make it again: `blender -b --factory-startup -P tools/blender/desertblend2212_po
 
 ## Rocks
 
-Broken stone with every edge worn to a narrow bevel, and normals that keep the big faces flat. The owner's round on the ring
-(22.12): the first layout came out as rounded blocks lying in a heap; LBA2's ring is a row of upright, pointed teeth.
+Broken stone with every edge worn to a narrow bevel, and normals that keep the big faces flat. The ring took three rounds on
+22.12: rounded blocks in a heap (the owner: LBA2's ring is a row of upright, pointed teeth); teeth on a smooth sheet (the
+coordinator: the ridge under them must be worn and broken like them); then this one.
 
 | Piece | Triangles | Where |
 |---|---|---|
-| spire, twin, hook, molar: tall teeth, a tapering peak with a clear point, lower peaks grown onto it, a wide foot | 202, 201, 189, 226 | the north-west ring: one on each of its 42 peaks |
-| ledge, boulder, stones: low rocks | 103, 88, 155 | the ring: 18, at the teeth's feet and in the saddles |
-| ridgeN, W, M, S: the ridge itself | 350, 347, 379, 178 | over the ring's raised ground, so no bare speckled ground shows between the teeth |
+| spire, twin, hook, molar: the teeth, a tapering peak with a clear point, lower peaks grown onto it, a wide foot | 202, 201, 189, 220 | the north-west ring, 94 of them: one on each of its 42 peaks, the rest rising from its foot |
+| ridgeN, W, M, S: the one ridge they grow out of | 9,486 together | under and between the teeth, all along the ring |
 | spotA (the tower and its shoulders), spotB (the horn) | 309, 200 | the two spotted rocks by the domed house (the old: 315 each). Approved by the owner 22.12 |
 
-- **The ring** is laid out by the generator: a tooth on each of `desertrim2112.js`'s peaks at the peak's height (the highest up
-  to 0.3 m apart from one another, none over 3.3 m), turned and sized so it stays inside the ring's colliders where he could
-  reach it. No tooth stands beside one of its own kind. 11,594 triangles in all, before what lies under the ground is left
-  out (the old shards: about 5,000). The outline, gaps, colliders and the ground are untouched.
+- **The teeth** are laid out by the generator: one on each of `desertrim2112.js`'s peaks at the peak's height (the highest up
+  to 0.3 m apart from one another, none over 3.3 m), eleven more on the land side so that no run is a level wall, and small
+  ones along the foot. Each is turned and sized to stay inside the ring's colliders where he could reach it.
+- **The ridge** is carved as one surface over the ring's raised ground: broken planes with steps between them, worn beds on
+  one tilt, drawn up round every tooth. At its edge it goes into the ground, so nothing sticks out over the sand, and none of
+  the old speckled ground shows. On the land side the terrain's rock paint now stops under it (`desertrim2112.js` `rockHere`;
+  as before with the old rocks).
+- **Drawn:** 13,114 triangles in the game, what lies buried left out (the old shards: about 5,000), in one material as before.
+  The outline, gaps, colliders and the ground's heights are untouched.
 - **Its colour** is the cliff's own texture and nearly the terrain's tint, drawn larger and at under half its contrast, so the
   faces are calm. One material, as before.
 - **The spotted rocks** keep their places, heights, colliders and our leopard drawing. The drawing now runs round each chunk

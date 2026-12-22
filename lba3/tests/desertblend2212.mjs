@@ -35,7 +35,7 @@ async function session(q) {
 let S = await session('');
 const n = await S.ev(async () => {
   const G = game, D = G.rooms.desert, { B, M, T2, H } = TT, tris = (g) => (g.index ? g.index.count : g.attributes.position.count) / 3;
-  const g = B.blendRing(H, 7, [1, 1, 1]), p = g.attributes.position, sol = D.rim.solids, out = (x, z) => Math.min(...sol.map((s) => Math.hypot(x - s.x, z - s.z) - s.r));
+  const g = B.blendRing(H, 7, [1, 1, 1]), p = g.attributes.position, sol = D.rim.solids, out = (x, z) => Math.min(...sol.map((s) => Math.hypot(x - s.x, z - s.z) - s.r), ...M.SLOTS.map((s) => Math.max(s.x0 - x, x - s.x1, s.z0 - z, z - s.z1)));
   let hi = -9, spill = -9, at = null; const top = M.PEAKS.map(() => -9), V = [];
   for (let i = 0; i < p.count; i += 3) for (const [a, b, c] of [[1, 0, 0], [0, 1, 0], [0, 0, 1], [1 / 3, 1 / 3, 1 / 3], [0.5, 0.5, 0], [0, 0.5, 0.5], [0.5, 0, 0.5]]) V.push([0, 1, 2].map((k) => p.array[i * 3 + k] * a + p.array[i * 3 + 3 + k] * b + p.array[i * 3 + 6 + k] * c));
   for (const [x, y, z] of V) { hi = Math.max(hi, y); M.PEAKS.forEach(([a, b, , r], k) => { if (Math.hypot(x - a, z - b) < r * 0.9) top[k] = Math.max(top[k], y); }); const h = H(x, z); if (h > 0 && y > h + 0.2 && y < h + 1.8) { const d = out(x, z); if (d > spill) { spill = d; at = [x, y, z].map((v) => +v.toFixed(2)); } } }
