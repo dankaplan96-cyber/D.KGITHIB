@@ -84,6 +84,7 @@ import { DOCK, PIER_KEEP, NET_ARRIVE, D5, LANDING, FERRY_MOOR, ROPE_D5, PORT_SIG
 import { buildD5, d5Ground, d5Clear, d5SaneSpot } from './desertd5.js';   // (DESERT-1812 D5: the harbour and the breakwater on the original's spots; ?desert1812=old: none)
 import { buildDesertCam2112 } from './desertcam2112.js';   // (DESERTCAM-2112: the follow camera's local hints, camera only; ?desertcam2112=old: none)
 import { dt2Ground, dt2VisY, dt2Splat, dt2Color, dt2Clear, dt2SaneSpot } from './deserttown2.js';   // (DESERTTOWN2-2112: LBA2's lanes, lawns and apron round the harbour and in the town's south half; ?deserttown2=old)
+import { LANE_SLAB, laneVisY } from './desertfix2312.js';   // (DESERTFIX-2312; ?desertfix2312=old)
 import { buildTown2, dt2H } from './deserttown2build.js';
 import { rimGround, rimSplat, rimColor, rimClear, rimSaneSpot } from './desertrim2112.js';   // (DESERTRIM-2112: the north-west plain's rock ring and earth; ?desertrim2112=old)
 import { bitsGround, bitsSaneSpot } from './desertbits2112.js';   // (DESERTBITS-2112: the bell deck, the lamp, the School's coffins; ?desertbits2112=old)
@@ -961,7 +962,7 @@ export function* buildDesertSteps(scene, physics) {
   // --- ground
   const R0 = {};
   const ground = groundGrid();
-  const terrain = new Terrain({ size: SIZE, segs: SEGS, tile: Math.ceil(SEGS / 2), squares: BATCH.on ? 25 : 0, heightFn: ground.at, visY: (x, z, h) => hacVisY(x, z, dt2VisY(x, z, h)), colorFn, splatFn, textures: { ...TX, rock: TX.cliff, ...quietRock(TX.cliff, 'desert'), cobble: TX.concrete } });   // (QUIET-ROCK: the outcrops' flat rock the quiet granite, in the cliff tile's colour)
+  const terrain = new Terrain({ size: SIZE, segs: SEGS, tile: Math.ceil(SEGS / 2), squares: BATCH.on ? 25 : 0, heightFn: ground.at, visY: (x, z, h) => laneVisY(x, z, hacVisY(x, z, dt2VisY(x, z, h))), colorFn, splatFn, textures: { ...TX, rock: TX.cliff, ...quietRock(TX.cliff, 'desert'), cobble: TX.concrete } });   // (QUIET-ROCK: the outcrops' flat rock the quiet granite, in the cliff tile's colour)
   R0.trapFixes = ground.fixed; R0.pits3 = ground.pits3;   // (DESERT-POLISH-3: the stray pools found, [x, z, points, kept])
   group.add(terrain.mesh);
   physics.terrain.addPatch(terrain, ox, oz);
@@ -2426,8 +2427,8 @@ export function* buildDesertSteps(scene, physics) {
     col({ type: 'cyl', x: px, z: pz, r: 0.3 * s, top: y + 6 * s, seeThrough: true });
   };
   // a wooden signpost: the board on two posts, facing ry
-  const signAt = (text, x, z, ry, bg) => {
-    const y = H(x, z), c = Math.cos(ry), s = Math.sin(ry);
+  const signAt = (text, x, z, ry, bg, y = H(x, z)) => {
+    const c = Math.cos(ry), s = Math.sin(ry);
     // (REVIEW-DESERT-ART a: a board with a painted face on each side, each reading the right way round; one
     //  double-sided face read mirrored from behind, from the bridge and on the way out)
     const sm = new THREE.MeshStandardMaterial({ map: signTex(text, bg, 384), roughness: 0.8 });
@@ -2561,6 +2562,7 @@ export function* buildDesertSteps(scene, physics) {
     };
   }
   buildTown2({ R, B, col, H, W, physics, palm: staticPalm });   // (DESERTTOWN2-2112, deserttown2build.js: the paving, the kerbs, the walls, the lawn's palms; after every other palm, so the rest keep their kinds; ?deserttown2=old none)
+  if (LANE_SLAB) { const L = LANE_SLAB, g = new THREE.BufferGeometry(), I = THREE.ShapeUtils.triangulateShape(L.pts.map(([x, z]) => new THREE.Vector2(x, -z)), []).flat(); g.setAttribute('position', new THREE.Float32BufferAttribute(I.flatMap((i) => [L.pts[i][0], L.y, L.pts[i][1]]), 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(I.flatMap(() => [0, 1, 0]), 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(I.flatMap((i) => [L.pts[i][0] / 4, -L.pts[i][1] / 4]), 2)); B.add(g, tm('concrete', { color: '#cfd0d4' })); }   // (DESERTFIX-2312: the School's lane, one level slab)
   buildRim({ R, B, col, H, physics });   // (DESERTRIM-2112, desertrim2112build.js: the ring's crags and colliders)
   if (GREEN2112) R.green = buildGreen({ THREE, B, H, col, palm: staticPalm, cactus: geo613(130, 'cactus2'), kitMat: mat613(), agaveMat: pm('#ffffff', 0.85, { vertexColors: true, flatShading: true, name: 'agave2112' }) });   // (DESERTGREEN-2112)
   { const s8 = R.saneSpot; R.saneSpot = (at) => greenSaneSpot(R.green, at, ox, oz) || bitsSaneSpot(at, ox, oz) || rimSaneSpot(R, at, ox, oz) || dt2SaneSpot(R, at, ox, oz) || s8(at); }   // (an old save where its walls or rocks stand now)
