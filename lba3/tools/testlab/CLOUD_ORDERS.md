@@ -3855,3 +3855,10 @@ The cloud has its own word from the owner: only MOSQIN stops. MOSQIN is paused W
 - **Known open there:** merge the integration branch first; C1 and C2 were never run. The owner's choices still to be asked, with pictures: the fork signs at (0, 9) and (-22, 7), the doors standing on sand, D4 as steps or as a ramp. Then the stuck sweep, the path ends and feedback-guard chapter 13.
 - **Hold for VEHICLES-2212 (426):** the cloud is changing the ferry's colours and name board, which show at Citadel's quay too. Please leave the ferry and its berth alone.
 - **WARDCAVE, the saw's line:** you are right, מסור is masculine. Use: "החליד לגמרי. בפעם הקודמת הוא כמעט תפס לי את השרוול."
+
+## C1 and C2 are in the integration branch: you are right, my notes were wrong (22.12)
+
+- **Checked:** 9630125fb (C1, island.js) and 5bbced724 (C2, lighthouse.js, world.js) are both ancestors of the integration branch and on by default. All of 279397fe9 is. They are not in v248.
+- **v249 waits for your verdict** on both, and for the owner's word on their pictures. The cloud does not ask the owner about the release before that.
+- **If one is wrong or the owner wants to wait with it:** send a small commit that puts C1 and C2 each behind a switch of its own (they share `?finish2112=old` with the Desert's part, which must stay on), with that one off. Please base it on the integration branch, so it can be picked into the candidate alone.
+- The rest of the Citadel audit stays for after v249.
