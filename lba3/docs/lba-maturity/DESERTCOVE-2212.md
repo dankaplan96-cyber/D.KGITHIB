@@ -36,7 +36,7 @@ water, before and after this. A save in deep water still brings him to dry groun
 
 Nothing in the game takes him to the islet today, before this change or after it: the strait is 25 m wide and deeper than
 he wades, the hop-pack does not cross the sea (its own rule), and no ferry, yacht or flight lands there. The cove was tried by
-placing him on the islet.
+placing him on the islet. (Since WARDSHOAL-2212 he can wade there: `WARDCAVE-2212.md`.)
 
 ## Tests
 

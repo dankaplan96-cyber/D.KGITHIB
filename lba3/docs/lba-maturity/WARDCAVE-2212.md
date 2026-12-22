@@ -18,6 +18,20 @@ the door the shallows, the jets and the ward-stone in its shaft of daylight stan
 - **Cost:** 12 meshes, 21,144 triangles; a frame in the room 37 draw calls and 41,041 triangles (the monster room 40 and 91,438,
   the spider cave 63 and 125,498). Counts, not a speed measurement.
 
+## The way across: the shoal (`?wardshoal=old`; off with `?wardcave=old` too)
+
+Nothing in the game led to the islet: the strait is 25 m wide and deeper than he wades, the hop-pack does not cross the sea, no
+boat or flight lands there. Of three ways the coordinator, to whom the owner left the choice, took this one.
+
+- A sandbar wholly under the water (`src/game/desertshoal2212.js`), about 37 m along, from the beach below the Hacienda (79.5, -89) to the strip
+  of beach at (104.6, -113.2), 7 m south of the cove's mouth. 0.38 m of water on it, about 3 m wide to his wade floor, soft sides.
+  It does not end at (107, -96), the nearest point: the shore there is too steep to climb.
+- It is found, not signposted: a sandy streak in the sea, seen from the beach. It bends round the deep, past one low rock; two
+  more rocks lie under the water. The Hacienda's telescope does not show it.
+- LBA2 has deep sea here. No new ground stands above the water but the one rock, so the coastline stays the original's.
+- The deep stops him at its edges as at any shore. People and enemies do not wade, so they do not use it.
+- **Cost:** from the shore 41 draw calls and 101,729 triangles, 39 and 96,465 without it: the rocks. The bar itself adds none.
+
 ## The rules
 
 - **The jets** blow all the time and only the ward takes him through; timing, running and jumping do not. The spur has no way
@@ -39,6 +53,9 @@ the door the shallows, the jets and the ward-stone in its shaft of daylight stan
 out by the keys in chapters 4, 6 and 10, the jets (12 tries), the spur, the ward ending in the gap, the valve, the stone before and
 after a load, the saves, every spot of the floor, the dead traps, the old switch.
 
+SHOAL_TESTS
+
 ## Pictures
 
-`captures/wardcave-2212/`: `1-from-the-door`, `2-before-the-jets`, `3-the-pedestal`, `4-the-way-back`.
+`captures/wardcave-2212/`: `1-from-the-door`, `2-before-the-jets`, `3-the-pedestal`, `4-the-way-back`;
+`6-on-the-shoal`; before over after `5-the-shoal-from-the-shore` and `7-the-shoal-from-above`.
