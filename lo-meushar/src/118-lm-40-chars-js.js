@@ -316,6 +316,7 @@
       if(F.weapon) F.weapon.visible=combat;
     });
     if(window.LM50M) LM50M.pose(RIGS);
+    if(window.LM50&&LM50.cloth) LM50.cloth(RIGS,dt);
   }
   function install(){
     if(window.__LM40__||typeof window.buildChar!=='function') return; window.__LM40__=true;

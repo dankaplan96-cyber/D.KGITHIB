@@ -389,7 +389,7 @@ function loadEnv3D(sceneId){
   sun.position.set(10,20,8); sun.castShadow=true;
   sun.shadow.mapSize.set(2048,2048);
   sun.shadow.camera.left=-36; sun.shadow.camera.right=36; sun.shadow.camera.top=36; sun.shadow.camera.bottom=-36;
-  sun.shadow.bias=-0.0004; sun.shadow.normalBias=0.02; sun.shadow.radius=5;
+  sun.shadow.bias=-0.0004; sun.shadow.normalBias=0.08; sun.shadow.radius=5;
   W3.scene.add(sun);
   // אור אקסנט צבעוני (rim) מאחור — חזק יותר לקצוות זוהרים
   const rim=new THREE.DirectionalLight(cfg.accent||PAL.pink, .7); rim.position.set(-8,7,-13); W3.scene.add(rim);

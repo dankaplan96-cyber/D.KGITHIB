@@ -13,9 +13,10 @@ import bpy
 OUT = pathlib.Path(__file__).parent.parent / 'src' / '131-lm-50-cast-data.js'
 V = lambda *a: np.array(a, np.float32)
 # palette slots, filled in by the game from each character's colours
-SKIN, SHIRT, PANTS, HAIR, ACCENT, TEE, SHOE, SOLE, LEATHER, METAL, SHIRT_D, HAIR_L, GLOVE, DARK, WHITE, FUR, FUR_L, NOSE, PINK, CYAN, YELLOW, PANTS_D = range(22)
+SKIN, SHIRT, PANTS, HAIR, ACCENT, TEE, SHOE, SOLE, LEATHER, METAL, SHIRT_D, HAIR_L, GLOVE, DARK, WHITE, FUR, FUR_L, NOSE, PINK, CYAN, YELLOW, PANTS_D, CAPE, CAPE_D, GLOW, HAIR_T, TRIM = range(27)
 # bones
 TORSO, HEAD, ARML, ELBL, HANDL, ARMR, ELBR, HANDR, PELVIS, LEGL, KNEEL, ANKL, LEGR, KNEER, ANKR, HAIRB, T0 = range(17)
+CAPE1, CAPE2, CAPE3 = T0, T0 + 1, T0 + 2  # people have no tail, so the cloth joints use its slots (cats: after the tail)
 
 # ---------- distance functions (P: N x 3) ----------
 def ell(P, c, r):
@@ -51,17 +52,23 @@ mir = lambda P: np.column_stack([np.abs(P[:, 0]), P[:, 1], P[:, 2]])
 
 # ---------- arms are modelled spread, then folded back onto the rig's vertical arms ----------
 SPLAY = math.radians(17)
-HUM = dict(sh=(.205, 1.45), ul=.29, fl=.26, hip=(.095, .98), tl=.45, sl=.42, spread=SPLAY)
-CAT = dict(sh=(.2, 1.3), ul=.24, fl=.22, hip=(.1, .72), tl=.32, sl=.27, spread=SPLAY)
+HUM = dict(sh=(.205, 1.45), ul=.29, fl=.26, hip=(.095, .98), tl=.45, sl=.42, spread=SPLAY, cloth=(1.42, 1.12, .82), c0=T0)
+CAT = dict(sh=(.2, 1.3), ul=.24, fl=.22, hip=(.1, .72), tl=.32, sl=.27, spread=SPLAY, cloth=(1.30, 1.04, .78), c0=T0 + 5)
 def arm_pt(R, d, dx=0, dz=0):  # a point d down the (spread) arm of the + side
     s, c = math.sin(R['spread']), math.cos(R['spread']); return (R['sh'][0] + s * d + c * dx, R['sh'][1] - c * d + s * dx, dz)
 
 def weights(v, R, kind):
     """two bones per vertex, from where it sits along the limbs"""
-    n = len(v); W = np.zeros((n, 21), np.float32); x, y, z = v.T; ax = np.abs(x)
+    n = len(v); W = np.zeros((n, 24), np.float32); x, y, z = v.T; ax = np.abs(x)
     if kind == 'head': W[:, HEAD] = 1; return W
     if kind == 'hair': W[:, HAIRB] = 1; return W
     if kind == 'bag': u = step(1.02, 1.2, y); W[:, TORSO] = u; W[:, PELVIS] = 1 - u; return W
+    if kind == 'cape':  # hangs from the shoulders on three joints
+        a, b, d = R['cloth']; c = R['c0']; w1 = 1 - step(a - .04, a + .06, y); w2 = 1 - step(b - .13, b + .13, y); w3 = 1 - step(d - .13, d + .13, y)
+        W[:, TORSO] = 1 - w1; W[:, c] = w1 * (1 - w2); W[:, c + 1] = w1 * w2 * (1 - w3); W[:, c + 2] = w1 * w2 * w3; return W
+    if kind == 'skirt':  # follows the hips, and each half a little of its own leg
+        u = .62 * (1 - step(R['hip'][1] - .4, R['hip'][1] + .02, y)); W[:, PELVIS] = 1 - u; W[x < 0, LEGL] = u[x < 0]; W[x >= 0, LEGR] = u[x >= 0]; return W
+    if kind == 'pad': W[:, TORSO] = .5; W[:, ARMR] = .5; return W
     if kind == 'cat':
         T, L = weights(v, R, 'top'), weights(v, R, 'legs'); arm = T[:, [ARML, ELBL, HANDL, ARMR, ELBR, HANDR]].sum(1); low = (1 - step(R['hip'][1] - .06, R['hip'][1] + .1, y)) * (1 - arm)
         return T * (1 - low)[:, None] + L * low[:, None]
@@ -120,7 +127,7 @@ def bake(regions, context):
         v, t = mesh(r.f, r.lo, r.hi, r.h)
         if r.hide is not None:  # drop what another layer covers
             inn = r.hide(v) < -.009; t = t[~inn[t].all(1)]; used = np.unique(t); mp = -np.ones(len(v), int); mp[used] = np.arange(len(used)); v, t = v[used], mp[t]
-        obs.append(obj(f'r{i}', v, t, r.tris))
+        obs.append(obj(f'r{i}', v, t, r.tris, getattr(r, 'smooth', 3)))
     for i, (v, t) in enumerate(context): obj(f'ctx{i}', v, t)
     out = []
     for o, r in zip(obs, regions):
@@ -142,7 +149,11 @@ def join(parts):
     return np.concatenate(V_), np.concatenate(N), np.concatenate(A), np.concatenate(P), np.concatenate(T)
 def pack(name, parts, R, kind, lift=0):
     v, n, a, p, t = join(parts); W = weights(v, R, kind)
-    if kind in ('top', 'cat'): v, n = fold(v, n, W, R)
+    if name.startswith('head'):  # an egg's normals, so the cel shadow falls on the face in one clean shape
+        e = (v - V(0, 1.70, -.05)) / V(1, 1.15, 1); e /= np.linalg.norm(e, axis=1)[:, None]; k = (.8 * step(1.56, 1.62, v[:, 1]))[:, None]; n = n * (1 - k) + e * k; n /= np.linalg.norm(n, axis=1)[:, None]
+    if name.startswith('hair'):
+        e = (v - V(0, 1.74, -.02)); e /= np.linalg.norm(e, axis=1)[:, None]; n = n * .42 + e * .58; n /= np.linalg.norm(n, axis=1)[:, None]
+    if kind in ('top', 'cat', 'arm'): v, n = fold(v, n, W, R)
     o = np.argsort(-W, 1)[:, :2]; w = np.take_along_axis(W, o, 1); wb = w[:, 1] / np.maximum(w.sum(1), 1e-6)
     q = np.clip(np.round(v * 8000), -32768, 32767).astype('<i2'); nn = np.clip(np.round(n * 127), -127, 127).astype('i1')
     sh = np.clip((.34 + .66 * np.clip(a, 0, 1) ** .85) * 255, 0, 255).astype('u1')

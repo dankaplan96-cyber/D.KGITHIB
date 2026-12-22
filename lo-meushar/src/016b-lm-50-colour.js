@@ -15,6 +15,9 @@
       .replace('vec3 totalEmissiveRadiance = emissive;','vec3 totalEmissiveRadiance = lm50Lin(emissive);')
       .replace('#include <color_fragment>','#if defined( USE_COLOR_ALPHA )\n diffuseColor *= vec4(lm50Lin(vColor.rgb),vColor.a);\n#elif defined( USE_COLOR )\n diffuseColor.rgb *= lm50Lin(vColor);\n#endif');
   });
+  // anime light: every lamp falls in a lit side and a shaded side with a clean edge, on people and on the city alike
+  const k='lights_physical_pars_fragment', src=THREE.ShaderChunk[k], out=src.replace('float dotNL = saturate( dot( geometry.normal, directLight.direction ) );','float dotNL0 = dot( geometry.normal, directLight.direction ); float dotNL = smoothstep( .02, .11, dotNL0 ) * ( .6 + .4 * saturate( dotNL0 ) );');
+  if(out===src) console.warn('[LM50] toon ramp not applied'); THREE.ShaderChunk[k]=out;
   const Raw=THREE.CanvasTexture;
   THREE.CanvasTexture=class extends Raw{ constructor(...a){ super(...a); this.encoding=THREE.sRGBEncoding; } };
 })();

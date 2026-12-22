@@ -1,7 +1,7 @@
 """The shapes of the cast. Run:  python tools/cast.py            all parts
                                  python tools/cast.py hoodie,legs_boot   only these
 """
-import json, sys, time
+import json, os, pathlib, sys, time
 import numpy as np
 from cast_core import *
 import cast_core as core
@@ -127,81 +127,158 @@ def legs(kind, f=0):
 
 # ---------- head ----------
 HC = (0, 1.735, -.002)
-def skull(P, f=0):
-    s = ell(P, (0, 1.752, -.012), (.127, .128, .138)); jaw = ell(P, (0, 1.662, .032), (.088 - .007 * f, .088, .09)); chin = ell(P, (0, 1.598, .078), (.036 - .008 * f, .026, .028)); ck = ell(mir(P), (.062, 1.675, .078), (.04, .036, .036))
-    return union([s, jaw, chin, ck], .05)
+def skull(P, f=0):  # anime: a tall round cranium, full cheeks and a small pointed chin
+    s = ell(P, (0, 1.757, -.012), (.133, .131, .142)); ck = ell(mir(P), (.05, 1.688, .06), (.052, .046, .054)); jaw = ell(P, (0, 1.668, .03), (.083 - .006 * f, .078, .086)); chin = ell(P, (0, 1.604 + .004 * f, .072), (.021 - .004 * f, .019, .023))
+    return union([s, ck, jaw, chin], .055)
 def head(P, f=0):
-    M = mir(P); d = skull(P, f); d = smax(d, -ell(M, (.052, 1.722, .148), (.034, .021, .014)), .022)  # sockets
-    d = smin(d, cone(P, (0, 1.735, .118), (0, 1.683, .148), .011, .0135 - .002 * f), .018); d = smin(d, ell(M, (.012, 1.68, .137), (.009, .007, .009)), .008)
-    d = smin(d, ell(P, (0, 1.634, .116), (.026, .0085, .009)), .012)
-    ear = smax(ell(M, (.131, 1.705, -.008), (.012, .034, .024)), -ell(M, (.142, 1.707, .0), (.007, .021, .013)), .006); d = smin(d, ear, .008)
-    return smin(d, cone(P, (0, 1.44, -.012), (0, 1.62, -.006), .055 - .007 * f, .05 - .006 * f), .025)
+    M = mir(P); d = skull(P, f); d = smin(d, ell(P, (0, 1.668, .134), (.0075, .012, .0135)), .012)
+    ear = smax(ell(M, (.132, 1.70, -.008), (.013, .034, .024)), -ell(M, (.143, 1.702, .0), (.007, .021, .013)), .006); d = smin(d, ear, .008)
+    return smin(d, cone(P, (0, 1.44, -.012), (0, 1.62, -.006), .05 - .007 * f, .042 - .005 * f), .022)
 
-def lock(P, a, d, L, r, bend=(0, -.6, 0), n=4, flat=1.0):
-    p = V(*a); v = V(*d); v = v / np.linalg.norm(v); pts, rad = [p.copy()], [r]
-    for i in range(n): v = v + V(*bend) / n; v /= np.linalg.norm(v); p = p + v * L / n; pts.append(p.copy()); rad.append(r * (1 - ((i + 1) / n) ** 1.6) + .0015)
-    return chain(P, pts, rad)
-def cap_hair(P, t=.015, line=1.79, side=1.67, back=1.6):
-    """hair-covered scalp: thick over the skull, open over the face, with a soft hairline"""
-    d = skull(P) - t; M = mir(P); z, y, x = P[:, 2], P[:, 1], M[:, 0]; hl = line - .055 * step(.03, .115, x)
-    face = np.minimum(np.minimum(hl - y, z - (.01 - .035 * step(side, side + .08, y))), 1); d = smax(d, face, .012); low = back + (side - back) * step(-.06, .02, z); return smax(d, low - y, .012)
-def hair(style):
-    S = np.random.RandomState(7); C = V(0, 1.75, -.012)
-    on = lambda th, ph, k=.99: C + k * V(.127 * math.sin(th) * math.cos(ph), .128 * math.sin(ph), .138 * math.cos(th) * math.cos(ph))  # th 0 = front
-    L = []
-    if style == 'spiky':
-        for i in range(46):
-            th = i * 2.39996; ph = math.asin(.12 + .87 * i / 45); a = on(th, ph)
-            if a[2] > .06 and a[1] < 1.83: continue
-            out = (a - C); out /= np.linalg.norm(out); L.append((a, out + V(0, .28, -.35 if a[1] > 1.8 else -.6), .085 + .045 * S.rand(), .031, (S.randn() * .3, .05, -.3)))
-        for x, l, dx in ((-.085, .115, -.55), (-.05, .125, -.35), (-.012, .13, -.18), (.03, .11, .25), (.068, .1, .5), (.1, .1, .7), (-.108, .11, -.5)): L.append((V(x, 1.83 - abs(x) * .3, .095 - abs(x) * .4), V(dx * .6, .25, 1), l, .026, (dx * .9, -2.4, -.35)))
-        base = dict(t=.016)
-    elif style == 'messy':
-        for i in range(50):
-            th = i * 2.39996; ph = math.asin(.1 + .88 * i / 49); a = on(th, ph)
-            if a[2] > .07 and a[1] < 1.81: continue
-            out = a - C; out /= np.linalg.norm(out); L.append((a, out + S.randn(3) * .5, .06 + .03 * S.rand(), .026, tuple(S.randn(3) * .7 + V(0, -.7, 0))))
-        for x in (-.09, -.05, -.01, .03, .07): L.append((V(x, 1.83, .1), V(x * 3 + .3, .2, 1), .085, .022, (S.randn() * .5, -2.3, -.2)))
-        base = dict(t=.018)
-    elif style in ('short', 'side', 'slick'):
-        sx = {'short': 0, 'side': 1, 'slick': 0}[style]
-        for i in range(22):
-            u = -1 + 2 * i / 21; a = V(u * .095, 1.845 - .025 * abs(u), .075 - .03 * abs(u))
-            if style == 'short': L.append((a, V(u * .5, .75, .55), .055, .019, (u * .3, .1, -1.6)))
-            elif style == 'side': L.append((V(-.055 + (u + 1) * .02, 1.855, .06 - i * .006), V(1, .5, .25 - i * .03), .15, .022, (.3, -1.5, -.25)))
-            else: L.append((a, V(u * .25, .55, -.6), .19, .016, (0, -1.1, -.9)))
-        base = dict(t=.015 if style != 'slick' else .012, side=1.7)
-    elif style in ('long', 'bob', 'pony', 'bun'):
-        # a parting with strands falling to both sides
-        for i in range(12):
-            z = .085 - i * .016
-            for sg in (-1, 1): L.append((V(.015 * sg - .01, 1.878 - .012 * abs(i - 4) * .4, z), V(sg, .12, .15), .16, .021, (sg * .1, -2.2, -.25 if i > 2 else .1)))
-        for sg in (-1, 1): L.append((V(-.012 + sg * .01, 1.862, .105), V(sg, .05, .55), .15, .019, (sg * .55, -2.3, -.5)))
-        n = {'long': 26, 'bob': 24}.get(style, 0)
+class Blade:
+    """one clump of anime hair: a flat, swelling, sharp-tipped blade"""
+    def __init__(s, a, d, L, w, bend=(0, -.6, 0), th=.5, n=5):
+        p = V(*a); v = V(*d); v = v / np.linalg.norm(v); s.p = [p.copy()]; s.th = th
+        for i in range(n): v = v + V(*bend) / n; v /= np.linalg.norm(v); p = p + v * L / n; s.p.append(p.copy())
+        t = np.linspace(0, 1, n + 1); s.r = w * (np.sin(np.pi * np.clip(.24 + .76 * t, 0, 1)) ** .8 * (1 - .15 * t)) + .0012; s.r[0] = w * .8
+        o = V(*a) - V(0, 1.75, -.012); s.o = o / np.linalg.norm(o)
+    def d(s, P):
+        best = None; tip = None; n = len(s.p) - 1
         for i in range(n):
-            th = .85 + (2 * math.pi - 1.7) * i / (n - 1); a = V(.128 * math.sin(th), 1.75, -.02 + .125 * math.cos(th)); o = V(math.sin(th), 0, math.cos(th))
-            if style == 'long': L.append((a, V(0, -1, 0) + o * .28, .36 + .04 * S.rand(), .03, tuple(-o * .35 + V(S.randn() * .1, -.3, 0))))
-            else: L.append((a, V(0, -1, 0) + o * .5, .165, .031, tuple(-o * 1.2)))
-        base = dict(t=.016, side=1.66)
-    if style == 'pony':
-        for i in range(9): a_ = i / 9 * 6.283; L.append((V(.018 * math.cos(a_), 1.8 + .018 * math.sin(a_), -.155), V(.12 * math.cos(a_), .25, -1), .34 + .03 * (i % 3), .028, (.02 * math.cos(a_), -2.3, .35)))
-    if style == 'bun':
-        for i in range(7): a_ = i / 7 * 6.283; L.append((V(.03 * math.cos(a_), 1.86 + .03 * math.sin(a_), -.12), V(-math.sin(a_), math.cos(a_), -.35), .15, .028, (-.9 * math.cos(a_), -.9 * math.sin(a_), -.1)))
-    ls = [(tuple(a), tuple(d), l, r, b) for a, d, l, r, b in L]
+            A, B = s.p[i], s.p[i + 1]; ab = B - A; l2 = float(ab @ ab); t = np.clip(((P - A) @ ab) / l2, 0, 1); q = P - A - t[:, None] * ab; ax = ab / l2 ** .5
+            nn = s.o - ax * float(s.o @ ax); nn /= max(np.linalg.norm(nn), 1e-6); a = q @ nn; r = s.r[i] + (s.r[i + 1] - s.r[i]) * t
+            e = np.sqrt(np.maximum((q * q).sum(1) - a * a, 0) + (a / s.th) ** 2) - r; e = np.where(e > 0, e * .75, e * s.th)
+            u = (i + t) / n
+            if best is None: best, tip = e, u
+            else: m = e < best; best = np.where(m, e, best); tip = np.where(m, u, tip)
+        return best, tip
+def cap_hair(P, t=.018, line=1.80, side=1.69, back=1.62):
+    """hair-covered scalp: thick over the skull, open over the face, with a soft hairline"""
+    d = skull(P) - t; M = mir(P); z, y, x = P[:, 2], P[:, 1], M[:, 0]; hl = line - .05 * step(.03, .115, x)
+    face = np.minimum(np.minimum(hl - y, z - (.0 - .035 * step(side, side + .08, y))), 1); d = smax(d, face, .012); low = back + (side - back) * step(-.06, .02, z); return smax(d, low - y, .012)
+def bangs(xs, L=.125, w=.03, sweep=0.0):  # pointed fringe between and beside the eyes
+    out = []
+    for i, x in enumerate(xs): out.append(((x, 1.853 - abs(x) * .42, .098 - abs(x) * .55), (x * 3.2 + sweep, .22, 1), L * (1.12 if i % 2 else .92), w, (x * 2 + sweep * .9, -2.75, -.35)))
+    return out
+def sides(L=.17, w=.026, y=1.80, out=.1):  # the long locks in front of the ears
+    return [((sg * .122, y, .042), (sg * (.5 + out), -.4, .35), L, w, (-sg * (.55 + out), -1.3, .05)) for sg in (-1, 1)] + [((sg * .13, y - .01, .005), (sg * (.55 + out), -.5, 0), L * .8, w, (-sg * .4, -1.2, -.1)) for sg in (-1, 1)]
+def crown(n, y0, y1, L, w, lift, back, bend, seed=7, front=.05, jit=.25):  # clumps over the skull, on a spiral
+    S = np.random.RandomState(seed); C = V(0, 1.757, -.012); out = []
+    for i in range(n):
+        th = i * 2.39996; h = y0 + (y1 - y0) * i / max(n - 1, 1); ph = math.asin(h); a = C + V(.125 * math.sin(th) * math.cos(ph), .125 * math.sin(ph), .134 * math.cos(th) * math.cos(ph))
+        if a[2] > front and a[1] < 1.835: continue
+        o = (a - C) / np.linalg.norm(a - C); out.append((tuple(a - o * .01), tuple(o + V(0, lift, back) + S.randn(3) * jit), L * (.85 + .4 * S.rand()), w * (.9 + .25 * S.rand()), tuple(V(*bend) + S.randn(3) * jit)))
+    return out
+def hair(style):
+    L = []; base = {}; low, top, zb = 1.5, 2.06, -.34
+    if style == 'spiky':  # the hero: big swept-up spikes
+        L = crown(24, -.05, .97, .185, .05, .42, -.42, (0, .25, -.35), jit=.16) + bangs((-.092, -.052, -.012, .034, .078), .13, .031, .25) + sides(.15, .024)
+        L += [((-.03, 1.87, .05), (-.35, 1, .35), .17, .04, (-.5, -.5, .8)), ((.03, 1.875, .04), (.4, 1, .25), .185, .042, (.5, -.4, .5)), ((0, 1.6, -.13), (0, -.5, -1), .13, .045, (0, -.6, .2)), ((-.07, 1.61, -.1), (-.5, -.6, -.8), .12, .04, (0, -.6, .2)), ((.07, 1.61, -.1), (.5, -.6, -.8), .12, .04, (0, -.6, .2))]; top = 2.16; zb = -.4
+    elif style == 'messy': L = crown(26, -.1, .96, .13, .046, .12, -.1, (0, -1.3, 0), jit=.4) + bangs((-.095, -.058, -.02, .02, .06, .097), .13, .029, -.2) + sides(.13, .024)
+    elif style == 'short': L = crown(20, .0, .95, .105, .044, .25, -.35, (0, -.5, -.3), jit=.18) + bangs((-.085, -.045, .0, .045, .085), .1, .028, .45) + sides(.1, .02)
+    elif style == 'side': L = crown(18, .0, .95, .13, .048, .05, -.4, (.2, -1.3, 0), jit=.15) + [((-.05 + i * .012, 1.872 - i * .004, .085 - i * .004), (.6 + i * .28, .3, 1 - i * .1), .165 + i * .006, .033, (.9, -2.6, -.4)) for i in range(5)] + bangs((-.09, -.066), .1, .026, -.5) + sides(.15, .024)
+    elif style == 'slick': L = [((x, 1.848 - abs(x) * .35, .085 - abs(x) * .5), (x * 3, .85, -.35), .26, .034, (x * 1.5, -1.0, -1.1)) for x in (-.1, -.066, -.033, 0, .033, .066, .1)] + crown(12, -.1, .5, .13, .042, -.2, -.5, (0, -1, -.2), jit=.1) + sides(.09, .02); base = dict(t=.014)
+    else:
+        def curtain(n, y, ln, w, spread, tuck, a0=1.05):  # clumps falling all round, from the crown down
+            o = []
+            for i in range(n):
+                th = a0 + (2 * math.pi - 2 * a0) * i / (n - 1); r = V(math.sin(th), 0, math.cos(th)); a = V(.118 * r[0], y, -.014 + .124 * r[2]); o.append((tuple(a), tuple(r * (.55 + spread) + V(0, -.55, 0)), ln * (1.06 if i % 2 else .95), w, tuple(-r * tuck + V(0, -1.6, 0))))
+            return o
+        L = crown(12, .55, .98, .16, .055, -.1, -.15, (0, -1.9, 0), jit=.08, front=.09)
+        if style == 'long': L += curtain(13, 1.80, .52, .054, .12, .6) + curtain(10, 1.83, .38, .05, .3, .5, 1.3) + bangs((-.09, -.052, -.015, .024, .062, .095), .135, .031, .12) + sides(.34, .03); low = 1.2
+        if style == 'bob': L += curtain(13, 1.80, .23, .056, .45, 1.9) + curtain(10, 1.83, .2, .05, .5, 1.4, 1.3) + bangs((-.098, -.062, -.024, .014, .052, .09), .135, .032, -.05) + sides(.21, .032, out=.3)
+        if style == 'pony':
+            L += curtain(11, 1.77, .1, .046, -.35, 1.6, 1.5) + bangs((-.09, -.055, -.02, .03, .07, .1), .14, .031, .35) + sides(.24, .025, out=-.25)
+            for i in range(9): t = i / 9 * 6.283; L.append(((.02 * math.cos(t), 1.845 + .02 * math.sin(t), -.15), (.3 * math.cos(t), .42 + .3 * math.sin(t), -1), .52 + .05 * (i % 3), .055, (-.1 * math.cos(t), -2.8, .35)))
+            low = 1.3; zb = -.46
+        if style == 'bun':
+            L += curtain(11, 1.77, .12, .046, -.1, 1.4, 1.4) + bangs((-.09, -.055, -.02, .03, .07, .1), .135, .031, -.3) + sides(.24, .024, out=-.25)
+            for i in range(9): t = i / 9 * 6.283; L.append(((.035 * math.cos(t), 1.9 + .035 * math.sin(t), -.11), (-math.sin(t), math.cos(t), -.4), .15, .036, (-1.2 * math.cos(t), -1.2 * math.sin(t), -.1)))
+            top = 2.08
+    B = [Blade(*l) for l in L]
     def f(P):
         d = cap_hair(P, **base)
-        if style == 'bun': d = smin(d, ell(P, (0, 1.865, -.135), (.052, .05, .05)), .01)
-        near = d < .5
-        for a, dr, l, r, b in ls: d = smin(d, lock(P, a, dr, l, r, b), .006)
-        return d - .0012 * n1(P, 160, 20, 90)
-    lo = (-.26, 1.3 if style == 'long' else 1.42 if style in ('pony',) else 1.52, -.42 if style == 'pony' else -.34); hi = (.26, 2.02, .24)
-    def paint(v, p):  # sun-lit strands on the crown
-        a = np.arctan2(v[:, 0], v[:, 2] + .02); return np.where((np.sin(a * 17 + v[:, 1] * 40) > .72) & (v[:, 1] > 1.78), HAIR_L, p)
-    R = [Region(f, HAIR, lo, hi, .0062, {'spiky': 2100, 'messy': 1900, 'long': 1800, 'pony': 1700, 'bob': 1600}.get(style, 1200), hide=None, paint=paint)]
-    if style == 'pony': R.append(Region(lambda P: torus(P, (0, 1.802, -.165), .032, .011, 1, 1, 1.5), ACCENT, (-.06, 1.74, -.2), (.06, 1.86, -.12), .005, 160))
+        if style == 'bun': d = smin(d, ell(P, (0, 1.905, -.125), (.056, .054, .054)), .01)
+        for b in B: d = smin(d, b.d(P)[0], .0035)
+        return d
+    def paint(v, p):  # the tips take the second colour
+        best = np.full(len(v), 9.); tip = np.zeros(len(v))
+        for b in B: d, t = b.d(v); m = d < best; best = np.where(m, d, best); tip = np.where(m, t, tip)
+        return np.where((tip > (.72 if style in ('pony', 'long') else .6)) & (skull(v) > .024), HAIR_T, p)
+    R = [Region(f, HAIR, (-.33, low, zb), (.33, top, .27), .0066, {'spiky': 2900, 'long': 3000, 'pony': 2900, 'bob': 2600, 'bun': 2400}.get(style, 2300), paint=paint)]; R[0].smooth = 1
+    if style == 'pony': R.append(Region(lambda P: torus(P, (0, 1.85, -.165), .036, .013, 1, 1, 1.1), TRIM, (-.07, 1.77, -.23), (.07, 1.93, -.1), .005, 200))
     return R
+
+# ==================== adventuring gear ====================
+def band(f, mask, pal, lo, hi, h, tris, up=.003): return Region(lambda P: smax(f(P) - up, mask(P), .002), pal, lo, hi, h, tris)  # an edging of its own, so its border is crisp
+def shoulders(P, puff): return smin(torso(P, 0, puff), cone(mir(P), (.1, 1.46, -.01), (.205, 1.43, -.01), .055 + puff, .058 + puff), .04)
+def cape(bot=.56, wide=1.0, half=False):
+    u_ = lambda P: np.clip((1.44 - P[:, 1]) / .9, 0, 1.2)
+    def S(P):
+        u = u_(P); a = np.arctan2(P[:, 0], -P[:, 2]); rx = (.2 + .13 * u) * wide; rz = .155 + .16 * u; fold = .02 * u * np.sin(a * 8) + .01 * u * np.sin(a * 13 + 1)
+        c = (np.hypot(P[:, 0] / rx, (P[:, 2] - .0) / rz) - 1) * rz * .9 + fold; c = smax(c, P[:, 1] - 1.45, .05); return smin(c, shoulders(P, .028), .05)
+    def f(P):
+        a = np.arctan2(P[:, 0], -P[:, 2]); d = np.abs(S(P)) - .0065; u = u_(P); d = smax(d, P[:, 2] - (.075 - .15 * step(0, .25, u)), .008); d = smax(d, bot + .035 * np.abs(np.sin(a * 2.5)) - P[:, 1], .006)
+        d = smax(d, P[:, 1] - 1.495, .006); d = smax(d, -cone(P, (0, 1.4, .05), (0, 1.62, .03), .05, .085), .006)
+        if half: d = smax(d, -P[:, 0] - .02, .006)
+        return d
+    def paint(v, p):
+        return np.where(S(v) < -.001, CAPE_D, p)
+    R = [Region(f, CAPE, (-.42, bot - .02, -.4), (.42, 1.54, .16), .0095, 1500, paint=paint), band(f, lambda P: P[:, 1] - (bot + .035 * np.abs(np.sin(np.arctan2(P[:, 0], -P[:, 2]) * 2.5))) - .042, TRIM, (-.42, bot - .02, -.4), (.42, bot + .1, .16), .0085, 420)]
+    R += [Region(lambda P: np.minimum(ell(mir(P), (.098, 1.452, .083), (.026, .026, .014)), cone(P, (-.09, 1.448, .088), (.09, 1.448, .088), .0065, .0065)), TRIM, (-.14, 1.41, .05), (.14, 1.49, .12), .005, 240), Region(lambda P: ell(mir(P), (.098, 1.452, .094), (.014, .014, .011)), GLOW, (-.12, 1.43, .07), (.12, 1.475, .12), .004, 90)]
+    return R
+def scarf():
+    def wrap(P): d = smin(torus(P, (0, 1.505, -.004), .083, .034, 1.08, 1.0, .12), torus(P, (0, 1.472, .008), .1, .032, 1.1, .95, -.16), .008); return d - .0035 * np.sin(P[:, 1] * 150 + np.arctan2(P[:, 0], P[:, 2]) * 3)
+    T = [Blade((sg * .035, 1.48, -.1), (sg * .35, .1, -1), L, .062, (sg * .12, -2.2, .1), .16, 8) for sg, L in ((-1, .82), (1, .68))]
+    def tails(P): return np.minimum(T[0].d(P)[0], T[1].d(P)[0])
+    def paint(v, p): t = np.where(T[0].d(v)[0] < T[1].d(v)[0], T[0].d(v)[1], T[1].d(v)[1]); return np.where(t > .8, TRIM, p)
+    return [Region(wrap, CAPE, (-.16, 1.41, -.16), (.16, 1.56, .16), .007, 700), Region(tails, CAPE, (-.3, .6, -.5), (.3, 1.54, -.05), .0085, 700, paint=paint)]
+def tails(front=.075, bot=.5, trim=True):  # long coat tails from the belt, open in front
+    def S(P): u = np.clip((1.05 - P[:, 1]) / .55, 0, 1.1); a = np.arctan2(P[:, 0], P[:, 2]); return (np.hypot(P[:, 0] / (.158 + .115 * u), P[:, 2] / (.118 + .12 * u)) - 1) * (.118 + .12 * u) + .012 * u * np.sin(a * 9)
+    edge = lambda P: bot + .07 * step(.0, .16, P[:, 2]) + .03 * np.abs(np.sin(np.arctan2(P[:, 0], P[:, 2]) * 2))
+    gap = lambda P: front + .16 * np.clip((1.05 - P[:, 1]) / .55, 0, 1.1)
+    def f(P): d = np.abs(S(P)) - .0065; d = smax(d, P[:, 1] - 1.06, .006); d = smax(d, edge(P) - P[:, 1], .006); d = np.where(P[:, 2] > 0, smax(d, gap(P) - np.abs(P[:, 0]), .006), d); s = .008 + .06 * np.clip((.95 - P[:, 1]) / .5, 0, 1); return np.where((P[:, 2] < 0) & (P[:, 1] < .95), smax(d, s - np.abs(P[:, 0]), .006), d)
+    def paint(v, p): return np.where(S(v) < -.001, CAPE_D, p)
+    return [Region(f, SHIRT, (-.32, bot - .03, -.3), (.32, 1.08, .3), .009, 1200, paint=paint), band(f, lambda P: np.minimum(P[:, 1] - edge(P) - .03, np.where(P[:, 2] > 0, np.abs(P[:, 0]) - gap(P) - .02, 9.)), TRIM, (-.32, bot - .03, -.3), (.32, 1.08, .3), .0085, 700)]
+def skirt():  # pleats
+    def S(P): u = np.clip((1.05 - P[:, 1]) / .28, 0, 1.1); a = np.arctan2(P[:, 0], P[:, 2]); return (np.hypot(P[:, 0] / (.155 + .1 * u), P[:, 2] / (.115 + .1 * u)) - 1) * (.115 + .1 * u) + .013 * u * np.abs(np.sin(a * 8))
+    def f(P): return smax(smax(np.abs(S(P)) - .006, P[:, 1] - 1.055, .006), .775 - P[:, 1], .006)
+    return [Region(f, CAPE, (-.3, .75, -.26), (.3, 1.08, .26), .0085, 1100, paint=lambda v, p: np.where(S(v) < -.001, CAPE_D, p)), band(f, lambda P: P[:, 1] - .805, TRIM, (-.3, .75, -.26), (.3, .83, .26), .008, 420)]
+def pauldron():
+    c = (.212, 1.452, -.002)
+    def pl(P): d = None; return np.minimum.reduce([smax(np.abs(ell(P, (c[0] + .008 * i, c[1] - .038 * i, c[2]), (.092 - .004 * i, .085, .098 - .004 * i))) - .006, c[1] - .012 - .038 * i - P[:, 1] - (P[:, 0] - .2) * -.35, .006) for i in range(3)])
+    def rim(P): return np.minimum(torus(P, (c[0], c[1] - .008, c[2]), .092, .0085, 1, 1.05), 9)
+    return [Region(pl, METAL, (.09, 1.3, -.13), (.34, 1.56, .13), .0065, 800, paint=lambda v, p: np.where((np.abs(ell(v, (.27, 1.5, .03), (.03, .03, .05))) < .004), TRIM, p)), Region(lambda P: ell(P, (.262, 1.505, .045), (.024, .024, .024)), GLOW, (.23, 1.47, .01), (.3, 1.54, .08), .005, 120), Region(lambda P: torus(P[:, [1, 0, 2]] - V(1.505, .262, .045), (0, 0, 0), .024, .006), TRIM, (.23, 1.46, .0), (.3, 1.55, .09), .005, 160)]
+def bracer():
+    def f(P): M = mir(P); return smax(smin(cone(M, arm_pt(HUM, .37), arm_pt(HUM, .53), .054, .041), smin(cone(M, arm_pt(HUM, .375), arm_pt(HUM, .385), .061, .061), cone(M, arm_pt(HUM, .515), arm_pt(HUM, .522), .048, .048), .004), .005), 0 * P[:, 0] - 9, .01)
+    return [Region(f, LEATHER, (-.47, .86, -.09), (.47, 1.14, .09), .0065, 420), band(f, lambda P: (lambda al: np.minimum(al - .392, .508 - al))((np.abs(P[:, 0]) - .205) * math.sin(SPLAY) + (1.45 - P[:, 1]) * math.cos(SPLAY)), TRIM, (-.47, .86, -.09), (.47, 1.14, .09), .006, 420), Region(lambda P: ell(mir(P), arm_pt(HUM, .44, .05, .012), (.012, .024, .018)), GLOW, (-.45, .97, -.03), (.45, 1.08, .06), .0055, 120)]
+def greaves():
+    def f(P): M = mir(P) - V(.095, 0, 0); d = cone(M, (0, .2, -.006), (0, .46, .006), .07, .077); d = smin(d, smax(ell(M, (0, .5, .03), (.07, .075, .072)), -M[:, 2] + .0, .01), .012); d = smax(d, -cone(M, (0, .5, -.05), (0, .62, -.06), .07, .08), .008); return smax(d, .19 - P[:, 1], .006)
+    return [Region(f, LEATHER, (-.2, .17, -.1), (.2, .6, .13), .0085, 640), band(f, lambda P: np.minimum(np.abs(P[:, 1] - .205) - .016, np.abs(P[:, 1] - .445) - .01), TRIM, (-.2, .17, -.1), (.2, .47, .13), .007, 420), band(f, lambda P: np.maximum(.465 - P[:, 1], .025 - P[:, 2]), METAL, (-.2, .44, 0), (.2, .6, .13), .0075, 240)]
+def pouches():
+    def f(P): return np.minimum(box(P, (-.158, .965, .03), (.03, .05, .05), .014), np.minimum(box(P, (-.115, .97, .1), (.036, .042, .024), .012, ry=-.6), torus(P, (0, 1.0, 0), .163, .013, 1.0, .77, .22)))
+    return [Region(f, LEATHER, (-.21, .9, -.17), (.21, 1.06, .16), .007, 520), Region(lambda P: np.minimum(ell(P, (-.189, .97, .03), (.007, .012, .012)), ell(P, (-.13, .97, .124), (.01, .01, .008))), TRIM, (-.21, .94, 0), (-.1, .99, .14), .005, 80)]
+def witch():  # a big soft wizard's hat with a crook
+    pts = [(0, 1.86, -.02), (0, 1.98, -.035), (.01, 2.1, -.07), (.045, 2.2, -.13), (.11, 2.25, -.17), (.17, 2.235, -.18)]
+    def y0(P): r = np.hypot(P[:, 0], P[:, 2]); return 1.846 + .06 * np.sin(np.arctan2(P[:, 0], P[:, 2]) * 2 + .6) * (r / .3) ** 2 - .22 * r * r - P[:, 2] * .1
+    def f(P): d = chain(P, pts, [.146, .112, .078, .05, .03, .012]); d = smax(d, 1.84 - P[:, 1], .01); br = smax(np.abs(P[:, 1] - y0(P)) - .0075, np.hypot(P[:, 0], P[:, 2] + .01) - .31, .006); d = smin(d, br, .025); return smax(d, -smax(ell(P, (0, 1.78, -.012), (.142, .14, .15)), P[:, 1] - 1.9, .01), .006) - .003 * n1(P, 30, 42, 26)
+    return [Region(f, CAPE, (-.34, 1.76, -.36), (.34, 2.32, .34), .0095, 1700, paint=lambda v, p: np.where((v[:, 1] < y0(v) - .002) & (np.hypot(v[:, 0], v[:, 2]) > .15), CAPE_D, p)), band(f, lambda P: .29 - np.hypot(P[:, 0], P[:, 2] + .01), TRIM, (-.34, 1.76, -.36), (.34, 1.93, .34), .008, 460), Region(lambda P: torus(P, (0, 1.885, -.024), .143, .016, 1, 1.04, -.05), TRIM, (-.18, 1.85, -.2), (.18, 1.93, .16), .007, 380), star((.0, 1.895, .143), .042), star((.175, 2.225, -.18), .034)]
+def star(c, r):
+    def f(P): q = P - V(*c); a = np.arctan2(q[:, 0], q[:, 1]); rr = np.hypot(q[:, 0], q[:, 1]); k = np.abs(((a / (2 * math.pi) * 5 + .5) % 1) - .5) * 2; return smax((rr - r * (1 - .52 * k)) * .7, np.abs(q[:, 2]) - .009, .004)
+    return Region(f, GLOW, tuple(x - r - .01 for x in c), tuple(x + r + .01 for x in c), .0042, 130)
+def ranger():  # wide feathered hat
+    def y0(P): r = np.hypot(P[:, 0], P[:, 2]); return 1.85 + .9 * np.maximum(np.abs(P[:, 0]) - .12, 0) ** 1.25 - .3 * np.maximum(P[:, 2] - .1, 0)
+    def f(P): d = smax(ell(P, (0, 1.88, -.02), (.146, .13, .155)), 1.84 - P[:, 1], .01); d = smax(d, -ell(P, (0, 2.03, -.01), (.05, .045, .12)), .03); br = smax(np.abs(P[:, 1] - y0(P)) - .007, (np.hypot(P[:, 0] / .27, (P[:, 2] - .0) / .27) - 1) * .27, .006); d = smin(d, br, .02); return smax(d, -smax(ell(P, (0, 1.78, -.012), (.142, .14, .15)), P[:, 1] - 1.92, .01), .006)
+    F = Blade((.135, 1.885, .02), (.35, .7, -.6), .36, .045, (.2, .1, -1.6), .14, 7)
+    return [Region(f, CAPE, (-.31, 1.78, -.31), (.31, 2.05, .31), .009, 1300), band(f, lambda P: np.maximum(np.abs(P[:, 1] - 1.888) - .017, np.hypot(P[:, 0], P[:, 2]) - .17), TRIM, (-.18, 1.85, -.2), (.18, 1.93, .17), .0065, 380, .005), Region(lambda P: F.d(P)[0], GLOW, (.05, 1.85, -.4), (.4, 2.15, .08), .0075, 260)]
+def goggles():
+    Q = lambda P: np.column_stack([np.abs(P[:, 0]) - .05, P[:, 2] - .132 + (P[:, 1] - 1.845) * .45 + np.abs(P[:, 0]) * .25, -(P[:, 1] - 1.845)])
+    def f(P): return torus(Q(P), (0, 0, 0), .038, .0115)
+    def st(P): return smax(torus(P, (0, 1.838, -.012), .154, .012, .98, 1.02, .12), P[:, 2] - .1, .004)
+    return [Region(f, TRIM, (-.18, 1.78, -.18), (.18, 1.91, .2), .0055, 480), Region(st, LEATHER, (-.18, 1.78, -.2), (.18, 1.91, .12), .006, 360), Region(lambda P: ell(Q(P), (0, 0, 0), (.033, .012, .033)), GLOW, (-.1, 1.79, .08), (.1, 1.9, .19), .0055, 200)]
+def elf(): return [Region(lambda P: smax(cone(mir(P), (.125, 1.70, -.006), (.225, 1.765, -.06), .027, .003), -ell(mir(P), (.165, 1.727, -.012), (.04, .016, .014)), .006), SKIN, (-.25, 1.65, -.09), (.25, 1.79, .04), .0055, 260)]
 def beard():
-    def f(P): d = skull(P) - .013 - .002 * n1(P, 190, 60, 120); y = P[:, 1]; M = mir(P); mouth = ell(P, (0, 1.64, .125), (.031, .0115, .05)); d = smax(d, y - (1.655 + .055 * step(.055, .115, M[:, 0]) + .0 * y), .012); d = smin(d, ell(M, (.017, 1.6555, .124), (.026, .0085, .014)), .008); d = smax(d, -mouth, .006); return smax(d, -P[:, 2] - .0 + .0, .02)
+    def f(P): M = mir(P); y = P[:, 1]; d = smin(skull(P) - .009, ell(P, (0, 1.588, .076), (.026, .032, .022)), .03) - .0015 * n1(P, 120, 30, 90); mouth = ell(P, (0, 1.64, .125), (.031, .0115, .05)); d = smax(d, y - (1.655 + .055 * step(.055, .115, M[:, 0]) + .0 * y), .012); d = smin(d, ell(M, (.017, 1.6555, .124), (.026, .0085, .014)), .008); d = smax(d, -mouth, .006); return smax(d, -P[:, 2] - .0 + .0, .02)
     return [Region(f, HAIR, (-.15, 1.54, -.03), (.15, 1.74, .16), .005, 620)]
 def glasses():
     def f(P): M = mir(P); r = smax(torus(np.column_stack([M[:, 0] - .052, M[:, 2] - .146, -(M[:, 1] - 1.722)]), (0, 0, 0), .033, .0045, 1.12, .92), np.abs(M[:, 2] - .146) - .006, .002); return union([r, cone(M, (0, 1.728, .15), (.017, 1.728, .149), .004, .004), cone(M, (.088, 1.728, .143), (.13, 1.722, .0), .0045, .004)], .003)
@@ -275,13 +352,32 @@ def build_all(data, only):
     for n, fn, kind, c in (('beard', beard, 'head', 1), ('glasses', glasses, 'head', 1), ('cap', cap, 'hair', 1), ('bag', bag, 'bag', 2)):
         if want(n):
             data[n] = pack(n, bake(fn(), ctx_head(0) if c == 1 else ctx_top(0) + leg_ctx), HUM, kind)
+    G = [('cape', cape, 'cape', 2), ('scarf', scarf, 'cape', 2), ('halfcape', lambda: cape(.74, .92, True), 'cape', 2), ('tails', tails, 'skirt', 2), ('skirt', skirt, 'skirt', 2), ('pauldron', pauldron, 'pad', 2), ('bracer', bracer, 'arm', 0), ('greaves', greaves, 'legs', 0), ('pouches', pouches, 'legs', 2), ('witch', witch, 'head', 1), ('ranger', ranger, 'head', 1), ('goggles', goggles, 'head', 1), ('elf', elf, 'head', 1)]
+    for n, fn, kind, c in G:
+        if want(n): data[n] = pack(n, bake(fn(), ctx_head(0) if c == 1 else ctx_top(0) + leg_ctx if c == 2 else []), HUM, kind)
+    def tocat(fn, y0, y1, k):  # the same gear, cut for a cat
+        out = []
+        for r in fn():
+            q = lambda P, y0=y0, y1=y1, k=k: (P - V(0, y1, 0)) / V(*k) + V(0, y0, 0); m = min(k); lo = (V(*r.lo) - V(0, y0, 0)) * V(*k) + V(0, y1, 0); hi = (V(*r.hi) - V(0, y0, 0)) * V(*k) + V(0, y1, 0)
+            out.append(Region(lambda P, f=r.f, q=q, m=m: f(q(P)) * m, r.pal, tuple(lo), tuple(hi), r.h * m, int(r.tris * .8), paint=(lambda v, p, g=r.paint, q=q: g(q(v), p)) if r.paint else None))
+        return out
+    cctx = lambda: [coarse(cat_head_f, (-.26, 1.38, -.2), (.26, 1.88, .22)), coarse(lambda P: ell(P, (0, 1.1, 0), (.17, .3, .14)), (-.2, .75, -.2), (.2, 1.42, .2))]
+    for n, fn, y0, y1, k, kind in (('cat_cape', lambda: cape(.62, 1.0), 1.45, 1.35, (1.02, .9, 1.05), 'cape'), ('cat_scarf', scarf, 1.49, 1.385, (1.12, .82, 1.12), 'cape'), ('cat_hat', ranger, 1.85, 1.782, (.92, .92, .92), 'head'), ('cat_witch', witch, 1.85, 1.782, (.8, .8, .8), 'head')):
+        if want(n): data[n] = pack(n, bake(tocat(fn, y0, y1, k), cctx()), CAT, kind)
     if want('cat_body'): data['cat_body'] = pack('cat_body', bake(cat_body(), [coarse(cat_head_f, (-.26, 1.38, -.2), (.26, 1.88, .22))]), CAT, 'cat')
     if want('cat_head'): data['cat_head'] = pack('cat_head', bake(cat_head(), [coarse(lambda P: ell(P, (0, 1.1, 0), (.17, .3, .14)), (-.2, .75, -.2), (.2, 1.42, .2))]), CAT, 'head')
+
+PARTS = 'legs_sneaker legs_boot legs_shoe hoodie flannel jacket jacket_f cardigan cardigan_f tee tee_f vest vest_f uniform apron apron_f head head_f hair_spiky hair_short hair_side hair_messy hair_long hair_bob hair_pony hair_bun hair_slick beard glasses cap bag cape scarf halfcape tails skirt pauldron bracer greaves pouches witch ranger goggles elf cat_cape cat_scarf cat_hat cat_witch cat_body cat_head'.split()
+def parallel(names, k=4):  # one Blender per process
+    import subprocess, os, tempfile
+    d = tempfile.mkdtemp(); ps = [subprocess.Popen([sys.executable, __file__, ','.join(names[i::k])], env=dict(os.environ, CAST_PART=f'{d}/{i}.json')) for i in range(k)]; out = {}
+    assert not any([p.wait() for p in ps]); [out.update(json.loads(pathlib.Path(f'{d}/{i}.json').read_text())) for i in range(k)]; return out
 
 if __name__ == '__main__':
     t0 = time.time(); only = set(sys.argv[1].split(',')) if len(sys.argv) > 1 else None; data = {}
     cache = pathlib.Path(__file__).parent / 'cast.json'
     if only and cache.exists(): data = json.loads(cache.read_text())
-    build_all(data, only); cache.write_text(json.dumps(data))
+    if os.environ.get('CAST_PART'): data = {}; build_all(data, only); pathlib.Path(os.environ['CAST_PART']).write_text(json.dumps(data)); sys.exit()
+    data.update(parallel([p for p in PARTS if not only or p in only])); data = {k: data[k] for k in PARTS if k in data}; cache.write_text(json.dumps(data))
     OUT.write_text('/* 0.50 - the cast, modelled by tools/cast.py (signed-distance shapes, Blender smoothing, decimation and AO bake). Generated: edit the tool, not this. */\nwindow.LM50CAST=' + json.dumps(data, separators=(',', ':')) + ';\n')
     print('total', OUT.stat().st_size // 1024, 'KB', round(time.time() - t0), 's')
