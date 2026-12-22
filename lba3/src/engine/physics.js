@@ -24,6 +24,7 @@ export const STEP_UP = 0.55;     // max height you can walk onto
 export const STAIRBACK613 = typeof location === 'undefined' || !/[?&]stairback613=old\b/.test(location.search);
 // NOTCHES-275 escape: ?notches275=old leaves corners and gaps as they were (no chamfers, seams bridged from 0.6 m)
 const NOTCH_OLD = typeof location !== 'undefined' && /[?&]notches275=old\b/.test(location.search);
+const NOTCHKEEP = typeof location !== 'undefined' && /[?&]stutter2212=(?:old|old-notch)\b/.test(location.search);   // (STUTTER-2212: as before: the notch pass's outlines kept in memory)
 // STUCK-282 escape: ?stuck282=old (or ?notches275=old) leaves STUCK-282's moved props and closed slots as they were
 export const STUCK282_OLD = NOTCH_OLD || (typeof location !== 'undefined' && /[?&]stuck282=old\b/.test(location.search));
 // PERF-284 (on by default; `?perf284notch=old` as before): NOTCHES-275's pass as a generator (notchesGen), so main.js runs
@@ -574,6 +575,9 @@ export class Physics {
       }
       yield;   // (PERF-284: a slice may end here)
     }
+    // (STUTTER-2212: the outlines' points go with the pass. Each chamfer's `enabled` getter (seal) keeps this pass's scope alive,
+    //  and with it this map: half a million small arrays, for the whole session, which every full garbage collection walked)
+    if (!NOTCHKEEP) cache.clear();
     if (avoid.length && this.unfillNear(avoid)) return added.filter((f) => this.colliders.includes(f));   // (a slot's fill by an exit too)
     return added;
   }
