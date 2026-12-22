@@ -85,7 +85,7 @@ check('chapter 2: no travel menu anywhere (the spaceport\'s shuttle reads the gr
 await setChapter('dig');
 const g4 = {};
 for (const pid of ['citadel_ferry', 'citadel_glider', 'desert_glider', 'hamalayi_glider']) { await near(pid); const r = await take(pid, null); g4[pid] = r.items || null; }
-check('chapter 4: the ferry runs (Citadel → Desert Island only); every glider field is closed', JSON.stringify(g4.citadel_ferry) === JSON.stringify(['Desert Island: the pier']) && !g4.citadel_glider && !g4.desert_glider && !g4.hamalayi_glider, g4);
+check('chapter 4: the ferry runs (Citadel → Desert Island only); every glider field is closed', JSON.stringify(g4.citadel_ferry) === JSON.stringify(['Desert Island: the quay']) && !g4.citadel_glider && !g4.desert_glider && !g4.hamalayi_glider, g4);
 await setChapter('steam');
 await near('desert_ferry');
 const g5 = await take('desert_ferry', null);
@@ -220,10 +220,12 @@ const ride = async (from, to, hold = null) => {
       const L = p.landing || p, a = Math.atan2(L.x - p.x, L.z - p.z), d = Math.min(8, Math.hypot(L.x - p.x, L.z - p.z) + 3);
       const x = p.x + Math.sin(a) * d, z = p.z + Math.cos(a) * d;
       if ((G.room?.id ?? 'citadel') !== p.region) { if (p.region === 'citadel') G.exitRoom({ x, z, a: a + Math.PI }, true); else G.enterRoom(p.region, { x, z, a: a + Math.PI }, true); P.settle(); }
-      P.go(p.x, p.z, { tol: Math.max(1.5, p.r - 1.2), run: true, stopWhen: here, maxT: 150 }); P.face(p.x, p.z);
+      // (a talk that starts on the way, between the spaceport and the harbour, ends the walk: heard out, and on he goes)
+      for (let k = 0; k < 4 && !here(); k++) { const w = P.go(p.x, p.z, { tol: Math.max(1.5, p.r - 1.2), run: true, stopWhen: here, maxT: 150 }); if (!String(w.r).startsWith('state:')) break; const who = document.querySelector('#dialog .name')?.textContent, say = document.querySelector('#dialog .text')?.textContent; (window._onWay ||= []).push([w.r, who, String(say).slice(0, 80), +G.hero.pos.x.toFixed(1), +G.hero.pos.z.toFixed(1)]); P.settle(); }
+      P.face(p.x, p.z);
       if (!here() && G.findInteractable()?.kind === 'npc') P.go(p.x, p.z, { tol: 0.4, maxT: 30 });
     }
-    if (!here()) { P.release(); return { fail: 'no menu at ' + from, near: G.findInteractable()?.kind ?? null }; }
+    if (!here()) { P.release(); return { fail: 'no menu at ' + from, near: G.findInteractable()?.kind ?? null, at: [G.room?.id ?? 'citadel', +G.hero.pos.x.toFixed(1), +G.hero.pos.z.toFixed(1)], stop: [p.x, p.z], ch: G.story.chapter?.key }; }
     if (FTon) {
       // (FERRYTICKET-2112: the ticket bought and handed over by input; the film begins as Marlo's line ends)
       G.hero.coins = Math.max(G.hero.coins, 30);

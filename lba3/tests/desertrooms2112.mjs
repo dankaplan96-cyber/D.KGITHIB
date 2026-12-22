@@ -152,7 +152,12 @@ if (!ONLY) check('every door of the island in chapter 4 was toured (17 doors, th
 if (!ONLY || ONLY.has('ih_kesh_house2')) {
   const t = await ev(async () => {
     const G = game, { IH } = await import(location.origin + '/src/game/ihomes.js'); DR.out(); G.hero.hp = G.hero.maxHp;
+    // (after the tour he stands on Bald Mountain's lid. Up its ramp and off the top first, then on to town, all on foot: a
+    //  straight plan from the lid to town cuts the ramp's corner over DESERTWALK-2112's cheek, too high to step onto there,
+    //  and the walker keeps pushing at it. Measured at that spot: 15 of 16 ways are open to a player, only the cheek's not)
+    const o0 = G.regions.centreOf('desert'), up = P.go(-12.6 + o0.x, -70 + o0.z, { tol: 0.8, maxT: 60, fight: false }).r;
     const e = P.enter('ih_kesh_house2'); P.settle();
+    if (G.room?.id !== 'ih_kesh_house2') return { e: e.r, up, size: [0, 0], walk: [], looks: [], out: G.room?.id };
     const b = [].concat(G.room.bounds)[0], c = { x: (b.x0 + b.x1) / 2, z: (b.z0 + b.z1) / 2 };
     const size = [+(b.x1 - b.x0).toFixed(2), +(b.z1 - b.z0).toFixed(2)];
     // walked round: the door's corner, the shrine's, the sleepers' platform, the store, behind the counter by its flap
@@ -162,10 +167,11 @@ if (!ONLY || ONLY.has('ih_kesh_house2')) {
     const jorr = P.npc('ih_jorr'), jin = !!jorr && Math.abs(jorr.pos.x - c.x - 0.3) < 0.6 && Math.abs(jorr.pos.z - c.z - 1.45) < 0.6;
     const looks = (IH.ih_kesh_house2?.looks || []).map((l) => { P.go(l.x, l.z, { tol: 0.35, maxT: 30, fight: false }); P.face(l.at.x, l.at.z); G.step(0.1); const it = G.findInteractable(); return { key: l.key, got: it?.kind === 'ihlook' ? it.key : it?.kind || null }; });
     const o = DR.leave({ x: G.hero.pos.x, z: G.hero.pos.z });
-    return { e: e.r, size, walk, tk: tk.r, jin, looks, out: o.to };
+    return { e: e.r, up, size, walk, tk: tk.r, jin, looks, out: o.to };
   });
   if (OLD) check('?desertrooms2112=old: Tarra\'s house is the small generic room again (under 6 m a side)', t.size[0] < 6 && t.size[1] < 7 && t.out === 'desert', t);
   else {
+    if (!ONLY) check('from the hangar\'s lid on Bald Mountain: up its ramp and down off the top, on foot', t.up === 'arrived', t.up);
     check('fix 1: Tarra\'s house is S36 at its size (12.0 × 12.0 m of floor, LBA2 13 × 13 wall to wall with its pilasters)', t.size[0] === 12 && t.size[1] === 12, t.size);
     check('fix 1: walked round it by input: the door\'s corner, the shrine, the platform, the store, the bench, through the counter\'s flap and behind it', t.walk.every((w) => w.ok), t.walk);
     check('fix 1: Jorr stands behind the counter and talks; the room\'s look (the mats) and the jars\' look are offered; out by its door', t.tk === 'talked' && t.jin && t.looks.length === 2 && t.looks.every((l) => l.got === l.key) && t.out === 'desert', t);
