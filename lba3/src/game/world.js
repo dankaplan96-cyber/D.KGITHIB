@@ -35,7 +35,8 @@ import { lifeClear } from './townlife.js';
 import { buildHarbourZeelich, zhClear } from './harbourzeelich.js';
 import { W260 } from '../engine/water260.js';
 import { trees167 } from './world167t.js';   // (WORLD-167t: the glider field's pine; ?world167=old)
-import { ASYLUM_DOOR, climbPaveDist, climbClear, climbDropRock, climbShelfRows, climbRampFill, CLIMB_RAMP, CLIMB_JOG, CLIMB_STRAIGHT, CLIMB_FOOT, CLIMB_FOOT_Y } from './lba1places.js';
+import { ASYLUM_DOOR, climbPaveDist, climbClear, climbDropRock, climbShelfRows, climbRampFill, climbPaved, climbLevel, CLIMB_LEVEL_BOXES, CLIMB_WALL, CLIMB_RAMP, CLIMB_JOG, CLIMB_STRAIGHT, CLIMB_FOOT, CLIMB_FOOT_Y } from './lba1places.js';
+import { CIT2212 } from './finishcit2212.js';
 import { BRIDGE } from './spaceport.js';
 import { HATCHES } from './sewers.js';
 import { TOWN_FLAT, PROM, PROM_H, PROM_STAIR, PROM_WALLS, PLAZA, flatClear, LAWN, lawnClear, V143_EAST, PROM_EDGE, PIPE_METER } from './citadel-layout.js';
@@ -683,7 +684,7 @@ export function islandHeight(x, z) {
   // (the climb's ramp level across to its wall, lba1places.js: after the house pads, whose ease ran under its east edge)
   // (FLAT-TOWN: then the promenade's flight and the promenade itself, over the house floors' eases)
   // (FLAT-TOWN-2: then the south block's lawns)
-  return lawns(x, z, promenade(x, z, promStair(x, z, plaza(x, z, waterKnoll(x, z, climbGround(x, z, climbRampFill(x, z, houseFlats(x, z, islandHeight0(x, z)), rampAxisHeight)))))));
+  return citLevel(x, z, lawns(x, z, promenade(x, z, promStair(x, z, plaza(x, z, waterKnoll(x, z, climbGround(x, z, climbRampFill(x, z, houseFlats(x, z, islandHeight0(x, z)), rampAxisHeight))))))));
 }
 
 // REVIEW-CITADEL-ART (c): the knoll north of the water office (the first shelf's outline, its wobble, citadel-layout.js)
@@ -737,7 +738,7 @@ function waterKnoll(x, z, h) {
 // same heightfield the paving is painted on. (CLIMB_OFF: the ground as it stood before, for the scatter's view of it)
 let CLIMB_OFF = false, CLIMB_PROF = null, CLIMB_PROF_ON = null, CLIMB_PROF_OFF = null;   // (FLAT-TOWN: one for the ground as it stood, FLAT_OFF)
 const CLIMB_S0 = 10.6, CLIMB_FULL = 1.8, CLIMB_EASE = 2.6, CLIMB_DS = 0.25;
-const CLIMB_BOX = [-41.8, -38.4, -29.0, -11.6];   // (CLOUD_ORDERS 17: to the straight's east side, x −29.98; the scatter's view of it as it stood)
+const CLIMB_BOX = [CIT2212.road ? -43.4 : -41.8, -38.4, -29.0, -11.6];   // (CLOUD_ORDERS 17: to the straight's east side, x −29.98; the scatter's view of it as it stood)
 function climbLocal(x, z) {
   let best = 1e9, bs = 0, s0 = 0;
   for (let i = 0; i < CLIMB_RAMP.length - 1; i++) {
@@ -762,7 +763,22 @@ function climbProfile() {
   CLIMB_OFF = false;
   for (let pass = 0; pass < 4; pass++) p = p.map((v, i) => { let a = 0, c = 0; for (let j = -6; j <= 6; j++) { const k = i + j; if (k >= 0 && k < n) { a += p[k]; c++; } } return a / c; });
   for (let i = 1; i < n; i++) p[i] = Math.max(p[i], p[i - 1]);
+  if (CIT2212.road && !FLAT_OFF) roadEven(p);
   return { p, L };
+}
+// FINISHCIT-2212 (the owner, 22.12: "one even slope"): the road up from the square climbed in three pieces, nearly level,
+// 1 in 1.2, nearly level again. One line now from the square's north edge (ROAD_A, where its level paving ends) to the
+// landing's foot (its height there as it was: the landing, the straight and the stair do not move), the bend at each end
+// rounded over ROAD_SOFT m. (Its ground alone; the scatter keeps the ground as it stood: FLAT_OFF.)
+const ROAD_AZ = -17.3, ROAD_SOFT = 1.4, ROAD_HEAD = 1.0;
+function roadEven(p) {
+  const [ax, az] = CLIMB_RAMP[0], [bx, bz] = CLIMB_RAMP[1], [cx, cz] = CLIMB_RAMP[2], ta = (ROAD_AZ - az) / (bz - az), tb = (CLIMB_JOG[3] - bz) / (cz - bz);
+  const L0 = Math.hypot(bx - ax, bz - az), sA = ta * L0, sB = L0 + tb * Math.hypot(cx - bx, cz - bz), at = (s) => p[Math.min(p.length - 1, Math.round(s / CLIMB_DS))], yA = TOWN_FLAT, yB = at(sB), k0 = (yB - yA) / (sB - sA);
+  const kE = Math.max(0, (at(sB + 1) - at(sB)) / 1);   // (the landing's own slope at its foot: the line comes into it)
+  for (let i = 0; i < p.length; i++) { const s = i * CLIMB_DS; if (s >= sB) continue; if (s <= sA - ROAD_SOFT / 2) { if (s > 10.2) p[i] = yA; continue; }
+    let y = yA + k0 * Math.max(0, s - sA); const h = ROAD_SOFT / 2; if (Math.abs(s - sA) < h) y = yA + k0 * (s - sA + h) ** 2 / (4 * h); p[i] = y; }
+  // (the top end: eased into the landing's slope over ROAD_HEAD m)
+  for (let i = 0; i < p.length; i++) { const u = (i * CLIMB_DS - (sB - ROAD_HEAD / 2)) / ROAD_HEAD; if (u > 0 && u < 1) { const h = ROAD_HEAD, x0 = -h / 2, x = u * h; p[i] = yB + k0 * x0 + k0 * x + (kE - k0) * x * x / (2 * h); } }
 }
 const climbProfAt = (s) => { const P = CLIMB_PROF.p, f = Math.max(0, s) / CLIMB_DS, i = Math.min(P.length - 2, Math.floor(f)); return P[i] + (P[i + 1] - P[i]) * Math.min(1, f - i); };
 // CLOUD_ORDERS 17: the landing at the yard's edge, the straight on the flight's axis and the square landing at its foot
@@ -803,12 +819,25 @@ function climbGround(x, z, h) {
   CLIMB_PROF = FLAT_OFF ? (CLIMB_PROF_OFF ??= climbProfile()) : (CLIMB_PROF_ON ??= climbProfile());
   const [s, o, L] = climbLocal(x, z);
   let r = h;
-  if (o < CLIMB_EASE && s >= CLIMB_S0 && s <= L) {
-    const w = (1 - smoothstep(CLIMB_FULL, CLIMB_EASE, o)) * smoothstep(CLIMB_S0, CLIMB_S0 + 1.6, s) * (1 - smoothstep(L - 1.2, L, s));
+  // (FINISHCIT-2212: where the even road lies over or under the old bank by more than a step, the land eases to it over as
+  //  much width as that asks, 1 in 1.6 at most: no cut bank. East of it
+  //  only up to its wall: behind that the stone house's yard keeps its ground)
+  let wide = CLIMB_EASE;
+  if (CIT2212.road && !FLAT_OFF) {
+    const [ax, az] = CLIMB_RAMP[0], [bx, bz] = CLIMB_RAMP[1], [cx, cz] = CLIMB_RAMP[2], xm = z > bz ? ax + (bx - ax) * (z - az) / (bz - az) : bx + (cx - bx) * (z - bz) / (cz - bz);
+    const k = x > xm ? 1 - smoothstep(1.2, -0.4, z - (bz - CLIMB_WALL.s0)) : 1;
+    wide = CLIMB_FULL + Math.max(CLIMB_EASE - CLIMB_FULL, 2.4 * k * Math.abs(climbProfAt(s) - h));
+  }
+  if (o < wide && s >= CLIMB_S0 && s <= L) {
+    const w = (1 - smoothstep(CLIMB_FULL, wide, o)) * smoothstep(CLIMB_S0, CLIMB_S0 + 1.6, s) * (1 - smoothstep(L - 1.2, L, s));
     r = lerp(h, climbProfAt(s), w);
   }
   return climbNorth(x, z, r);
 }
+// (FINISHCIT-2212: the ground under the terrace's and the shelf's paved floors; LEVEL_OFF: as it stood, for the scatter)
+let LEVEL_OFF = false;
+const citLevel = (x, z, h) => (LEVEL_OFF || FLAT_OFF || PRE80 ? h : climbLevel(x, z, h));
+climbPaved.at = (x, z) => gridPaveDist(x, z); climbPaved.gate = [POI.fort.x - POI.fort.half - 5, POI.fort.z - 3.95, POI.fort.x - POI.fort.half - 0.9, POI.fort.z + 4.5];   // (FINISHCIT-2212: the climb's kerbs keep off the town's own paving)
 export const debugHeight = islandHeight;
 
 // Vertex tint: subtle painterly variation + darkening in hollows (like
@@ -1011,6 +1040,7 @@ function scatterGround(T) {
   };
   view(PRE80_BOXES, (v) => { PRE80 = v; });
   view([CLIMB_BOX], (v) => { CLIMB_OFF = v; });   // (CLIMB-2: and the ramp's corridor as it stood before its even incline, so no random draw moves)
+  view(CLIMB_LEVEL_BOXES, (v) => { LEVEL_OFF = v; });   // (FINISHCIT-2212)
   view([KNOLL_BOX], (v) => { KNOLL_OFF = v; });   // (REVIEW-CITADEL-ART c: and the water office's knoll as it stood before its east face was cut back)
   view([BRINK_BOX], (v) => { BRINK_OFF = v; });   // (HARBOUR-BRINK: and the ground by the harbour platform's sea walls as it stood before the brink was made level)
   // (FLAT-TOWN: and the town's ground, the promenade, its flight and the house floors as they stood before they were made level)
