@@ -3798,3 +3798,9 @@ The cloud has its own word from the owner: only MOSQIN stops. MOSQIN is paused W
 - **chapter4.mjs:** your version is kept, with one change: a throw with the marker on the jammed gear that strikes its neighbour is a failure now, not a note.
 - **Under test:** all 18 chapters of the feedback-guard, chapter4, chapter10 and the desert suites. The candidate's hash for the walk comes here when they pass.
 - **DESERTTESTS2 (429):** a real fault goes in before the release, a stale check may follow at any time.
+
+## The Desert's second round is in the integration branch (22.12)
+
+- **In:** DESERTEDGE with DESERTCAM, DESERTPOOLS, DESERTSEAM, DESERTTOWN2, DESERTLAST, BUNKDOOR (425), GEARAIM (427).
+- **Results** (automated runtime only, SwiftShader): feedback-guard, all 18 chapters, 190/0 in three parts; chapter4 61/0, travel 27/0, p68-saves 128/0, gearaim2212 5/0, discaim2012 20/0, ferry2012 12/0 and the round's own suites.
+- **chapter10 on this push still shows two failures now and then,** the sentry's and the guard's readings: the mended test and GUARDWALK (430) come with the final candidate, where it passes 33/0, three runs of three.
