@@ -155,7 +155,7 @@ check('3e an old save standing inside the kiosk or the well loads on open ground
 
 // ============================================================ step 4: the coast
 // (DESERTRIM-2112: LBA2's rock ring stands on the beach either side of the jetty now, 0.6 to 0.8 m from the deck: the spots
-//  beside its root are in that gap; the water's edge is by the ring's gap at x -101; what is asked is the same)
+//  beside its root are in that gap; the water's edge is by the ring's gap at x -101; what is asked is the same: off the deck, by his height on the sand under its 1.15 m)
 const c4 = await ev(([D5, L, RIM]) => { const G = game, out = {};
   dp.place(-97, -17, -Math.PI / 2);   // (Port Ludo's north shore, where the spit joins it)
   out.spit = D5 ? [dp.go(-112, -17.5), dp.go(-116.0, -19.6), dp.go(-118.3, -22.5), dp.go(L.x + Math.sin(L.ry) * 2.6, L.z + Math.cos(L.ry) * 2.6)]   // (D5: along the breakwater, up its leg to the green lighthouse's door)
@@ -183,7 +183,7 @@ const c4 = await ev(([D5, L, RIM]) => { const G = game, out = {};
 console.log('INFO step 4', JSON.stringify(c4));
 check('4a the lighthouse on the spit north of the quay: walked to from the quay, read (barred, the keeper\'s card: no entry), back', c4.spit.every((q) => q.r === 'arrived') && /NO ENTRY/.test(c4.light.said) && c4.lightBack.r === 'arrived', { spit: c4.spit, light: c4.light, back: c4.lightBack });
 check('4b out along the jetty from the beach to its head over the water (on the deck, 1.15 m up) and the bell read at its sea end; back to the beach', c4.board.every((q) => q.r === 'arrived') && c4.boardY > 1.0 && /end of the jetty/.test(c4.bell.said) && c4.back.every((q) => q.r === 'arrived'), { board: c4.board, y: c4.boardY, bell: c4.bell, at: c4.bellAt, back: c4.back });
-check('4b2 no trap at the jetty: pushed at the head\'s rail toward the deep he stays on the deck; stepped off its root onto the sand he walks back up onto it', c4.rail.at[1] > 1.0 && c4.rail.at[0] < -128.5 && c4.rail.at[2] > -68.65 && c4.rootOff.r === 'arrived' && c4.rootOff.at[2] < (RIM ? -68.1 : -68.5) && c4.rootOn.every((q) => q.r === 'arrived') && c4.rootOnY > 1.0 && c4.boardOff.r === 'arrived', { rail: c4.rail, rootOff: c4.rootOff, y: c4.rootOffY, rootOn: c4.rootOn, onY: c4.rootOnY, off: c4.boardOff });
+check('4b2 no trap at the jetty: pushed at the head\'s rail toward the deep he stays on the deck; stepped off its root onto the sand he walks back up onto it', c4.rail.at[1] > 1.0 && c4.rail.at[0] < -128.5 && c4.rail.at[2] > -68.65 && c4.rootOff.r === 'arrived' && (RIM ? c4.rootOffY < 1.1 : c4.rootOff.at[2] < -68.5) && c4.rootOn.every((q) => q.r === 'arrived') && c4.rootOnY > 1.0 && c4.boardOff.r === 'arrived', { rail: c4.rail, rootOff: c4.rootOff, y: c4.rootOffY, rootOn: c4.rootOn, onY: c4.rootOnY, off: c4.boardOff });
 check('4c down the beach beside the jetty to the water\'s edge (the sea at −0.2; he wades no deeper than ~−0.35) and back up (a way back from every place one gets down to)', c4.water.every((q) => q.r === 'arrived') && c4.wetY < 0.3 && c4.waterY > (RIM ? 0.4 : 0.9), { water: c4.water, wet: c4.wetY, y: c4.waterY });
 check('4d the Pearl cave\'s mouth walked to along the beach and read: barred, PEARL BEDS, no diving; back', c4.pearlWay.r === 'arrived' && /PEARL BEDS/.test(c4.pearl.said) && c4.pearlBack.r === 'arrived', { way: c4.pearlWay, pearl: c4.pearl, at: c4.pearlAt, back: c4.pearlBack });
 const sl = await ev(() => { const G = game, s = G.snapshot(); s.room = 'desert'; s.hero.x = 3400 - 119.5; s.hero.z = -25.5; s.flags.dp3_marker = 8;
