@@ -71,9 +71,9 @@ const HELP = () => {
       const dist = () => { const c = G.camera.position; return Math.hypot(c.x - H.pos.x, c.y - H.pos.y - 1.5, c.z - H.pos.z); };
       const settled = dist(); let min = 1e9, under = 0, n = 0, fadeMin = 1;
       const aws = [0, 1].map((i) => G.rooms.desert.group.getObjectByName('bazaar awning ' + i)).filter(Boolean);
-      G.input.keys.add('ArrowUp'); for (let i = 0; i < t * 30; i++) { G.step(1 / 30); const d = dist(); min = Math.min(min, d); if (d < 5) under++; n++; for (const m of aws) fadeMin = Math.min(fadeMin, m.material.opacity ?? 1); } G.input.keys.delete('ArrowUp');
+      G.input.keys.add('ArrowUp'); for (let i = 0; i < t * 30; i++) { G.step(1 / 30); const d = dist(); min = Math.min(min, d); if (d < 5) under++; n++; for (const m of aws) fadeMin = Math.min(fadeMin, m.material.opacity ?? 1); } G.input.keys.delete('ArrowUp'); const end = dist();
       for (let i = 0; i < 10; i++) G.step(0.1);
-      return { settled: +settled.toFixed(2), min: +min.toFixed(2), under: +(under / n).toFixed(2), fadeMin: aws.length ? +fadeMin.toFixed(2) : null }; },
+      return { settled: +settled.toFixed(2), end: +end.toFixed(2), min: +min.toFixed(2), under: +(under / n).toFixed(2), fadeMin: aws.length ? +fadeMin.toFixed(2) : null }; },
     // the steepest rise between neighbouring points of the terrain's 1 m grid over a rect (desert-local)
     // (the terrain's slope over half a metre along x and z: inside a 1 m cell its triangles are steeper than the grid's nodes say)
     steep: (x0, x1, z0, z1, st = 0.5, sandOnly = false) => { const T = G.physics.terrain; let m = 0, at = null;
@@ -125,13 +125,16 @@ const b = await ev((C19) => { const G = game, out = {};
 check('B the School valley north of the cemetery: no sand face over the walkable slope (1.1) on the strip and the bank over it; walked up the bank from the strip and back down by held keys, no stuck point', b.strip.max <= 1.1 && b.face.max <= 1.1 && b.up[2] > -8.6 && b.down[2] < b.up[2] - 1 && b.stuck.length === 0, b);
 
 // ============================================================ C: the café and the bazaar, the follow camera by held keys
+// (FINISH-2112: the quay's flight starts in front of the counter. He steps onto its second tread from the side, 25 cm higher
+//  than the sand was, so the 5 m come 0.4 s later in the 2.5 s walk: 72%, 55% with ?finish2112=old. The nearest it gets is
+//  the same (2.73 m) and it is over 8 m off at the end: the limit is 75%, and the end is checked too)
 const c = await ev(([CF, BZ]) => { const G = game;
   const out = { counterSouth: db.camWalk(CF.cx, CF.z1 + 0.4, 0), frontEast: db.camWalk(CF.x0 + 0.6, CF.z1 + 0.6, Math.PI / 2), bazaarSouth: db.camWalk(BZ.cx, BZ.z1 + 0.5, 0), frontWest: db.camWalk(BZ.x1 - 0.5, BZ.z1 + 0.7, -Math.PI / 2) };
   const R = db.R(); out.awnings = [0, 1].map((i) => !!R.group.getObjectByName('bazaar awning ' + i));
   out.trestles = G.physics.colliders.some((q) => q.enabled && q.noStand && q.seeThrough && q.camSkip && Math.abs(q.z - (BZ.z1 - 0.6)) < 0.05 && q.top > BZ.top && q.hw > 1.5);
   return out; }, [CF, BZ]);
 console.log('INFO CAM', JSON.stringify(c));
-check('C the follow camera at the café and the bazaar (by held keys): along the café\'s front and out of the bazaar it keeps 6 m or more from his head (it fell to 3.4 and 3.2 m); out from the café\'s counter, with the café behind him, the house itself behind him: under 5 m for at most 60% of the walk (it stayed in for 97%; measured 42-51%)', c.frontEast.min >= 6 && c.bazaarSouth.min >= 6 && c.frontWest.min >= 6 && c.counterSouth.under <= 0.6, c);
+check('C the follow camera at the café and the bazaar (by held keys): along the café\'s front and out of the bazaar it keeps 6 m or more from his head (it fell to 3.4 and 3.2 m); out from the café\'s counter, with the café behind him, the house itself behind him: under 5 m for at most 75% of the walk (it stayed in for 97%; measured 42-55%, and 72% since FINISH-2112), and over 6 m by its end', c.frontEast.min >= 6 && c.bazaarSouth.min >= 6 && c.frontWest.min >= 6 && c.counterSouth.under <= 0.75 && c.counterSouth.min >= 2.6 && c.counterSouth.end > 6, c);
 // (C2: stood square before the bazaar's middle pole, back to the stalls: the line to his middle runs through the pole and
 //  the 5 cm gap between the canvases, and the canvases are over his shoulders: they fade)
 c.pole = await ev((BZ) => { const G = game, R = db.R(); db.place(BZ.cx, BZ.z1 + 0.8, 0); const CR = G.camRig; CR.setMode?.('follow'); if (CR.lba) CR.lba.init = false; if (CR.ch) CR.ch.init = false;
