@@ -1,0 +1,19 @@
+
+/* ═══ גרסה 0.12.6 — תיקוני מסך ראשי (מחשב בלבד) ═══ */
+
+/* 1. באנר "מה עכשיו" מוסתר כשלא במשחק פעיל */
+#world3d-screen.hidden #objective-banner:not(:where(#combat-screen,#combat-screen *)) {
+  display:none !important;
+}
+/* גיבוי: אם מסך הפתיחה או התפריט פתוחים — הסתר את הבאנר לגמרי */
+body:has(#title-screen:not(.hidden)) #objective-banner:not(:where(#combat-screen,#combat-screen *)),
+body:has(#menu-screen:not(.hidden)) #objective-banner:not(:where(#combat-screen,#combat-screen *)),
+body:has(#new-game-setup:not(.hidden)) #objective-banner:not(:where(#combat-screen,#combat-screen *)) {
+  display:none !important;
+}
+/* 2. תפריט/הגדרות מכסה לגמרי — מסך פתיחה מוסתר מאחוריו */
+#menu-screen:not(.hidden):not(:where(#combat-screen,#combat-screen *)) {
+  z-index:200 !important;
+  background:rgba(10,7,5,.99) !important;
+}
+/* מחשב בלבד: לא צריך התאמות מובייל, אבל נשאיר פריסה יציבה */

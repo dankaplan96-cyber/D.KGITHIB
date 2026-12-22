@@ -1,0 +1,243 @@
+
+/* ════════════════════════════════════════════════════════════
+   Critical UX Fixes — קרב נקי, תוויות אינטראקציה, מיני־גיים מעל 3D
+   ════════════════════════════════════════════════════════════ */
+#canvas-screen:not(:where(#combat-screen,#combat-screen *)) {
+  position:fixed !important;
+  inset:0 !important;
+  z-index:95 !important;
+  display:flex;
+  background:radial-gradient(900px 500px at 50% 20%,#f7efe0,#ded0b5) !important;
+}
+#canvas-screen.hidden:not(:where(#combat-screen,#combat-screen *)) {
+  display:none!important;
+}
+#canvas-screen #canvas-title:not(:where(#combat-screen,#combat-screen *)) {
+  color:#2b2119!important;
+  text-shadow:none!important;
+}
+#canvas-screen #canvas-desc:not(:where(#combat-screen,#combat-screen *)) {
+  color:#514435!important;
+}
+#canvas-screen #final-canvas:not(:where(#combat-screen,#combat-screen *)) {
+  max-width:82vw;
+  max-height:52vh;
+}
+/* נקודות בעולם: פחות מסתוריות, יותר ברורות */
+#act-hint:not(:where(#combat-screen,#combat-screen *)) {
+  max-width:min(360px,82vw)!important;
+  padding:8px 14px!important;
+  border-radius:18px!important;
+  line-height:1.35!important;
+  background:rgba(14,10,8,.92)!important;
+  border-color:rgba(255,209,102,.72)!important;
+}
+#act-btn:not(.dim):not(:where(#combat-screen,#combat-screen *)) {
+  box-shadow:0 0 0 4px rgba(255,79,163,.14),0 0 32px rgba(255,79,163,.75)!important;
+}
+/* קרב — layout אחד נקי, לא קצוות מסך ולא מלבן ענק */
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+#combat-screen.overlay3d .cmd-btn:hover:not(:disabled):not(:where(#combat-screen,#combat-screen *)),
+#combat-screen.overlay3d .cmd-btn:focus-visible:not(:where(#combat-screen,#combat-screen *)) {
+  background:rgba(58,44,32,.86)!important;
+  border-color:var(--gold)!important;
+  transform:none!important;
+}
+/* תפריטי קרב ודיבור — לא כעמוד שחור באמצע */
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* בחירת יעד — תיקון המלבן השחור המוזר */
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* פס מכניקת בוס — לא מעל הקלפים, לא מסתיר */
+#lm-boss-mech-strip:not(:where(#combat-screen,#combat-screen *)) {
+  bottom:112px!important;
+  right:auto!important;
+  max-width:min(680px,76vw)!important;
+  padding:6px 11px!important;
+  font-size:.72rem!important;
+  background:rgba(20,15,10,.58)!important;
+  backdrop-filter:blur(9px)!important;
+}
+#lm-boss-mech-strip span:not(:where(#combat-screen,#combat-screen *)) {
+  padding:1px 7px!important;
+}
+@media(max-width:759px) {
+  
+
+
+
+  
+
+
+
+
+
+
+
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+
+
+
+
+  #lm-boss-mech-strip:not(:where(#combat-screen,#combat-screen *)) {
+    bottom:178px!important;
+    max-width:92vw!important;
+    border-radius:18px!important;
+  }
+}

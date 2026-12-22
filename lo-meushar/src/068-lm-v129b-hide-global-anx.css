@@ -1,0 +1,12 @@
+
+/* גרסה 0.12.9: מד החרדה הכללי בפינה העליונה של הקרב מבוטל —
+   מד החרדה האישי ליד השם של אורי מספיק. */
+#combat-hud-row .anx-chip:not(:where(#combat-screen,#combat-screen *)) {
+  display:none!important;
+}
+/* אם זו הצ'יפ היחידה בשורה{
+  background:transparent!important;
+  border:none!important;
+  box-shadow:none!important;
+  padding:0!important;
+}

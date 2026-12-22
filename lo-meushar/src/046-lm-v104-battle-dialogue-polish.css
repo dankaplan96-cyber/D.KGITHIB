@@ -1,0 +1,389 @@
+
+/* --- תיקון קריטי למסך הקרב: שכבה אחת, קומפקטית{
+  background:transparent!important;
+  overflow:hidden!important;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* אויבים: למעלה, קטנים, לא על התפריט */
+  
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* מטרה/הבנה/חלקים: לא באמצע הקרב ולא מעל התחתית */
+  
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+#lm-boss-mech-strip:not(:where(#combat-screen,#combat-screen *)) {
+  position:fixed!important;
+  top:auto!important;
+  bottom:178px!important;
+  left:50%!important;
+  transform:translateX(-50%)!important;
+  max-width:min(560px,84vw)!important;
+  padding:5px 10px!important;
+  border-radius:999px!important;
+  font-size:.68rem!important;
+  z-index:42!important;
+  background:rgba(17,12,9,.72)!important;
+  backdrop-filter:blur(10px)!important;
+  border:1px solid rgba(255,209,102,.38)!important;
+}
+#lm-boss-mech-strip span:not(:where(#combat-screen,#combat-screen *)) {
+  padding:1px 6px!important;
+}
+/* התחתית: בלוק אחד קטן, לא מלבן ענק שמכסה את הדמות */
+  
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+#combat-screen.overlay3d #combat-log p:nth-last-child(n+4):not(:where(#combat-screen,#combat-screen *)) {
+  display:none!important;
+}
+/* הפקודות: בתוך הבלוק בלבד, בלי position:fixed עצמאי */
+  
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+#combat-screen.overlay3d .cmd-btn:hover:not(:where(#combat-screen,#combat-screen *)) {
+  transform:none!important;
+  background:rgba(255,209,102,.10)!important;
+}
+/* תפריטי משנה: פופ-אפ קטן ליד כפתורים{
+  position:fixed!important;
+  top:202px!important;
+  left:50%!important;
+  right:auto!important;
+  bottom:auto!important;
+  transform:translateX(-50%)!important;
+  width:auto!important;
+  max-width:82vw!important;
+  padding:6px 12px!important;
+  border-radius:999px!important;
+  background:rgba(12,9,7,.84)!important;
+  border:1.5px solid rgba(255,79,163,.58)!important;
+  font-size:.82rem!important;
+  color:var(--gold)!important;
+  z-index:71!important;
+  box-shadow:0 10px 26px rgba(0,0,0,.32)!important;
+}
+
+
+
+#turn-banner.show:not(:where(#combat-screen,#combat-screen *)) {
+  top:46%!important;
+  font-size:1.35rem!important;
+  z-index:72!important;
+}
+.lm-voice-note:not(:where(#combat-screen,#combat-screen *)) {
+  display:none!important;
+}
+@media(max-width:760px) {
+  
+
+
+
+
+
+  
+
+
+
+
+  
+
+
+  
+
+
+
+
+  
+
+
+
+  
+
+
+
+  #lm-boss-mech-strip:not(:where(#combat-screen,#combat-screen *)) {
+    bottom:238px!important;
+    width:92vw!important;
+    border-radius:18px!important;
+  }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+}

@@ -1,0 +1,54 @@
+
+@layer lm33 {
+/* ---------- the app behaves like a game, not a web page ---------- */
+html,body{-webkit-touch-callout:none!important;-webkit-user-select:none!important;user-select:none!important;overscroll-behavior:none!important;}
+input,textarea,[contenteditable="true"]{-webkit-user-select:text!important;user-select:text!important;}
+button,a,[role=button],.lm-setting-tile,#game3d{touch-action:manipulation!important;-webkit-tap-highlight-color:transparent!important;}
+img,svg,canvas{-webkit-user-drag:none;}
+button{word-break:normal!important;overflow-wrap:normal!important;hyphens:none!important;}
+/* pressed state: every tappable control answers the finger */
+.menu-btn,.lm-pill-btn,.tab-btn,#menu-tabs button,#modal-actions button,#dlg-choices button,.lm-setting-tile,.lm-segments button,#ngs-next,#ngs-back,.cmd-btn,#cmd-area button,#battle-intro-start{transition:transform .08s ease,filter .12s ease!important;}
+.menu-btn:active,.lm-pill-btn:active,.tab-btn:active,#menu-tabs button:active,#modal-actions button:active,#dlg-choices button:active,.lm-setting-tile:active,.lm-segments button:active,#ngs-next:active,#ngs-back:active,.cmd-btn:active,#cmd-area button:active,#battle-intro-start:active{transform:scale(.96)!important;filter:brightness(1.12)!important;}
+/* screens and sheets arrive instead of popping in */
+.screen:not(.hidden):not(#world3d-screen):not(#combat-screen){animation:lm39in .28s ease both;}
+#modal:not(.hidden) #modal-box{animation:lm39up .26s cubic-bezier(.2,.8,.2,1) both;}
+@keyframes lm39in{from{opacity:0}to{opacity:1}}
+@keyframes lm39up{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+/* never more than two notifications at once */
+#toasts>*:nth-last-child(n+3){display:none!important;}
+
+/* ---------- title screen: key art, one clear column of choices ---------- */
+#title-screen{background:linear-gradient(180deg,rgba(7,6,16,.25) 0%,rgba(7,6,16,.45) 38%,rgba(7,6,16,.92) 72%,#07060f 100%),var(--battle-art,none) center 30%/cover no-repeat,#0b0a14!important;}
+#title-screen #lm-version-pill,#title-screen #version-badge{display:none!important;}
+#title-screen #title-logo{font-size:clamp(54px,17vw,84px)!important;letter-spacing:.01em;color:#fff!important;text-shadow:0 0 26px rgba(255,79,163,.55),0 0 2px #fff,0 6px 0 rgba(90,20,60,.6)!important;animation:lm39logo .9s cubic-bezier(.2,.8,.2,1) both;}
+#title-screen #title-sub{color:#f2e6ff!important;opacity:.85;text-shadow:0 2px 8px #000;animation:lm39in .9s .25s both;}
+@keyframes lm39logo{from{opacity:0;transform:translateY(-10px) scale(1.06);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
+#title-actions{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:10px!important;width:min(330px,84vw)!important;margin:26px auto 0!important;grid-template-columns:none!important;}
+#title-actions>.menu-btn{width:100%!important;min-height:52px!important;margin:0!important;font-size:17px!important;font-weight:700!important;border-radius:14px!important;animation:lm39in .5s both;}
+#title-actions>.menu-btn:nth-child(2){animation-delay:.35s}#title-actions>.menu-btn:nth-child(3){animation-delay:.42s}#title-actions>.menu-btn:nth-child(4){animation-delay:.49s}
+#title-actions>.menu-btn:disabled{display:none!important;}
+#title-actions #btn-continue:not(:disabled){order:-2;}
+#title-actions:has(#btn-continue:not(:disabled)) #btn-continue{background:linear-gradient(135deg,#ff8cc6,#ffb36b)!important;color:#2a1020!important;border:0!important;}
+#title-actions:has(#btn-continue:not(:disabled)) #btn-new{background:rgba(20,16,32,.72)!important;color:#fff!important;border:1px solid rgba(255,255,255,.18)!important;}
+#title-actions .lm39-row{display:flex;gap:10px;justify-content:center;margin-top:6px;order:5;}
+#title-actions .lm39-row .menu-btn{flex:1 1 0!important;white-space:nowrap!important;min-width:0!important;width:auto!important;max-width:none!important;overflow:hidden;text-overflow:ellipsis;min-height:44px!important;font-size:13px!important;font-weight:600!important;padding:6px 8px!important;background:rgba(20,16,32,.6)!important;border:1px solid rgba(255,255,255,.14)!important;color:#e9e2f5!important;border-radius:12px!important;white-space:nowrap;}
+#lm39-foot{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);text-align:center;font-size:11px;letter-spacing:.12em;color:rgba(255,255,255,.45);pointer-events:none;direction:ltr;}
+
+/* ---------- settings list ---------- */
+.lm39-sec{margin:14px 2px 6px!important;font-size:13px!important;letter-spacing:.04em;opacity:.85;}
+.lm39-slider{display:grid!important;grid-template-columns:1fr auto;align-items:center;gap:6px 10px;}
+.lm39-slider input[type=range]{grid-column:1/-1;width:100%;accent-color:#ff8cc6;height:28px;}
+.lm39-switch{display:inline-flex;align-items:center;justify-content:center;min-width:52px;padding:4px 10px;border-radius:99px;background:rgba(255,255,255,.08);color:rgba(255,255,255,.6);font-size:12px;}
+.lm39-switch.on{background:rgba(110,231,200,.18);color:#7ef0c8;}
+.lm39-about{margin:18px 4px 8px;text-align:center;font-size:12px;opacity:.55;}
+#app .lm-settings-pages{display:none!important;}
+
+/* ---------- menu tab bar: show that it scrolls ---------- */
+#menu-tabs{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 18px,#000 calc(100% - 18px),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 18px,#000 calc(100% - 18px),transparent 100%);}
+
+/* ---------- portrait only ---------- */
+#lm39-rotate{position:fixed;inset:0;z-index:2147483600;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#07060f;color:#fff;font-size:16px;text-align:center;direction:rtl;}
+#lm39-rotate i{font-style:normal;font-size:46px;display:inline-block;animation:lm39rot 1.8s ease-in-out infinite;}
+@keyframes lm39rot{0%,20%{transform:rotate(-90deg)}60%,100%{transform:rotate(0)}}
+@media (orientation:landscape) and (max-height:500px) and (pointer:coarse){#lm39-rotate{display:flex;}}
+}

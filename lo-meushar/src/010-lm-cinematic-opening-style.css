@@ -1,0 +1,325 @@
+
+/* ════════════════════════════════════════════════════════════
+   פתיחה קולנועית קצרה — מופיעה לפני הדיאלוג הראשון בלבד
+   ════════════════════════════════════════════════════════════ */
+body.lm-cinematic-active #hud3d:not(:where(#combat-screen,#combat-screen *)),
+body.lm-cinematic-active #act-cluster:not(:where(#combat-screen,#combat-screen *)),
+body.lm-cinematic-active #objective-banner:not(:where(#combat-screen,#combat-screen *)),
+body.lm-cinematic-active #move-hint:not(:where(#combat-screen,#combat-screen *)),
+body.lm-cinematic-active #scene-caption3d:not(:where(#combat-screen,#combat-screen *)) {
+  opacity:0 !important;
+  pointer-events:none !important;
+}
+#lm-cinematic-opening:not(:where(#combat-screen,#combat-screen *)) {
+  position:fixed;
+  inset:0;
+  z-index:650;
+  display:none;
+  direction:rtl;
+  overflow:hidden;
+  color:var(--paper);
+  background:
+    radial-gradient(900px 520px at 50% 90%, rgba(255,79,163,.18), transparent 62%),
+    radial-gradient(700px 380px at 18% 15%, rgba(58,210,198,.14), transparent 60%),
+    linear-gradient(180deg, rgba(10,7,5,.96), rgba(16,10,15,.95));
+}
+#lm-cinematic-opening.on:not(:where(#combat-screen,#combat-screen *)) {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+#lm-cinematic-opening:not(:where(#combat-screen,#combat-screen *))::before {
+  content:"";
+  position:absolute;
+  inset:-12%;
+  background:
+    linear-gradient(115deg, transparent 0 47%, rgba(255,255,255,.035) 48% 52%, transparent 53% 100%),
+    repeating-linear-gradient(0deg, rgba(255,255,255,.025) 0 1px, transparent 1px 5px);
+  opacity:.45;
+  transform:rotate(-3deg);
+  pointer-events:none;
+}
+.lm-cin-wrap:not(:where(#combat-screen,#combat-screen *)) {
+  position:relative;
+  width:min(980px,92vw);
+  min-height:min(620px,82vh);
+  border-radius:34px;
+  border:1.5px solid rgba(255,209,102,.58);
+  background:linear-gradient(180deg, rgba(37,26,19,.88), rgba(13,9,7,.92));
+  box-shadow:0 24px 80px rgba(0,0,0,.62), inset 0 0 0 1px rgba(255,255,255,.04);
+  padding:26px;
+  display:grid;
+  grid-template-rows:auto 1fr auto;
+  gap:18px;
+  backdrop-filter:blur(9px);
+}
+.lm-cin-top:not(:where(#combat-screen,#combat-screen *)) {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:14px;
+}
+.lm-cin-kicker:not(:where(#combat-screen,#combat-screen *)) {
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  padding:7px 14px;
+  border-radius:999px;
+  border:1px solid rgba(58,210,198,.55);
+  color:var(--cyan);
+  background:rgba(58,210,198,.07);
+  font-size:.88em;
+}
+.lm-cin-skip:not(:where(#combat-screen,#combat-screen *)) {
+  border:1px solid rgba(201,154,75,.65);
+  background:rgba(10,7,5,.45);
+  color:var(--paper-dim);
+  border-radius:999px;
+  padding:8px 16px;
+  transition:.16s;
+}
+.lm-cin-skip:hover:not(:where(#combat-screen,#combat-screen *)),.lm-cin-skip:focus-visible:not(:where(#combat-screen,#combat-screen *)) {
+  border-color:var(--gold);
+  color:var(--gold);
+  outline:none;
+}
+.lm-cin-main:not(:where(#combat-screen,#combat-screen *)) {
+  display:grid;
+  grid-template-columns:minmax(260px,1.05fr) minmax(280px,.95fr);
+  gap:24px;
+  align-items:center;
+}
+.lm-cin-art:not(:where(#combat-screen,#combat-screen *)) {
+  min-height:340px;
+  border-radius:30px;
+  border:1px solid rgba(201,154,75,.45);
+  background:
+    radial-gradient(220px 180px at 50% 58%, rgba(255,79,163,.28), transparent 68%),
+    linear-gradient(150deg, rgba(58,210,198,.09), rgba(255,79,163,.08)),
+    rgba(0,0,0,.22);
+  position:relative;
+  overflow:hidden;
+  box-shadow:inset 0 0 42px rgba(0,0,0,.35);
+}
+.lm-cin-art:not(:where(#combat-screen,#combat-screen *))::after {
+  content:"";
+  position:absolute;
+  inset:auto 7% 16% 7%;
+  height:3px;
+  background:linear-gradient(90deg, transparent, rgba(255,209,102,.55), transparent);
+  filter:blur(.2px);
+}
+.lm-cin-moon:not(:where(#combat-screen,#combat-screen *)) {
+  position:absolute;
+  top:28px;
+  left:36px;
+  width:66px;
+  height:66px;
+  border-radius:50%;
+  background:radial-gradient(circle at 35% 35%, #f7edd0, #b99957 72%);
+  box-shadow:0 0 34px rgba(255,209,102,.22);
+  opacity:.86;
+}
+.lm-cin-wall:not(:where(#combat-screen,#combat-screen *)) {
+  position:absolute;
+  inset:26% 9% 18% 9%;
+  border-radius:22px;
+  border:2px solid rgba(201,154,75,.36);
+  background:
+    linear-gradient(90deg, rgba(255,255,255,.05), transparent 40%),
+    repeating-linear-gradient(0deg, rgba(255,255,255,.035) 0 2px, transparent 2px 22px),
+    #2a211b;
+  transform:perspective(700px) rotateY(-5deg);
+}
+.lm-cin-eye:not(:where(#combat-screen,#combat-screen *)) {
+  position:absolute;
+  top:42%;
+  right:30%;
+  width:150px;
+  height:88px;
+  border-radius:50%;
+  border:6px solid var(--pink);
+  background:rgba(255,79,163,.06);
+  filter:drop-shadow(0 0 14px rgba(255,79,163,.58));
+  transform:rotate(-7deg) scale(.9);
+}
+.lm-cin-eye:not(:where(#combat-screen,#combat-screen *))::before {
+  content:"";
+  position:absolute;
+  inset:19px 47px;
+  border-radius:50%;
+  background:radial-gradient(circle, var(--cyan) 0 26%, #101010 27% 46%, transparent 47%);
+  border:3px solid var(--paper);
+}
+.lm-cin-character:not(:where(#combat-screen,#combat-screen *)) {
+  position:absolute;
+  bottom:16%;
+  right:13%;
+  font-size:62px;
+  filter:drop-shadow(0 10px 12px rgba(0,0,0,.55));
+}
+.lm-cin-dan:not(:where(#combat-screen,#combat-screen *)) {
+  position:absolute;
+  bottom:16%;
+  left:20%;
+  font-size:54px;
+  opacity:.9;
+  filter:drop-shadow(0 10px 12px rgba(0,0,0,.55));
+}
+.lm-cin-cat1:not(:where(#combat-screen,#combat-screen *)),.lm-cin-cat2:not(:where(#combat-screen,#combat-screen *)) {
+  position:absolute;
+  bottom:9%;
+  font-size:36px;
+  filter:drop-shadow(0 8px 9px rgba(0,0,0,.48));
+}
+.lm-cin-cat1:not(:where(#combat-screen,#combat-screen *)) {
+  right:42%;
+  transform:rotate(-9deg);
+}
+.lm-cin-cat2:not(:where(#combat-screen,#combat-screen *)) {
+  left:10%;
+  transform:rotate(8deg);
+}
+.lm-cin-copy:not(:where(#combat-screen,#combat-screen *)) {
+  align-self:stretch;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  gap:14px;
+}
+.lm-cin-title:not(:where(#combat-screen,#combat-screen *)) {
+  font-family:'Suez One','Heebo',serif;
+  font-size:clamp(28px,4.6vw,52px);
+  line-height:1.05;
+  margin:0;
+  color:var(--gold);
+  text-shadow:0 4px 16px rgba(0,0,0,.55);
+}
+.lm-cin-text:not(:where(#combat-screen,#combat-screen *)) {
+  min-height:150px;
+  border-radius:26px;
+  border:1px solid rgba(201,154,75,.42);
+  background:rgba(8,6,5,.48);
+  padding:22px 24px;
+  font-size:clamp(17px,2vw,22px);
+  line-height:1.72;
+  box-shadow:inset 0 0 24px rgba(0,0,0,.26);
+}
+.lm-cin-speaker:not(:where(#combat-screen,#combat-screen *)) {
+  display:inline-flex;
+  margin-bottom:10px;
+  color:var(--cyan);
+  font-weight:800;
+  font-size:.86em;
+}
+.lm-cin-advance:not(:where(#combat-screen,#combat-screen *)) {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  align-self:flex-start;
+  gap:8px;
+  border-radius:999px;
+  border:1.5px solid var(--pink);
+  background:linear-gradient(180deg, rgba(74,35,56,.84), rgba(32,18,27,.92));
+  color:var(--paper);
+  padding:12px 22px;
+  font-weight:800;
+  box-shadow:0 9px 24px rgba(255,79,163,.18);
+  transition:.16s;
+}
+.lm-cin-advance:hover:not(:where(#combat-screen,#combat-screen *)),.lm-cin-advance:focus-visible:not(:where(#combat-screen,#combat-screen *)) {
+  transform:translateY(-2px);
+  border-color:var(--gold);
+  outline:none;
+}
+.lm-cin-bottom:not(:where(#combat-screen,#combat-screen *)) {
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+.lm-cin-dots:not(:where(#combat-screen,#combat-screen *)) {
+  display:flex;
+  gap:7px;
+  align-items:center;
+}
+.lm-cin-dot:not(:where(#combat-screen,#combat-screen *)) {
+  width:9px;
+  height:9px;
+  border-radius:999px;
+  background:rgba(240,228,201,.28);
+  border:1px solid rgba(240,228,201,.25);
+}
+.lm-cin-dot.on:not(:where(#combat-screen,#combat-screen *)) {
+  width:34px;
+  background:linear-gradient(90deg,var(--pink),var(--gold));
+  border-color:transparent;
+}
+.lm-cin-hint:not(:where(#combat-screen,#combat-screen *)) {
+  margin-inline-start:auto;
+  color:var(--paper-dim);
+  font-size:.82em;
+}
+#lm-cinematic-opening[data-beat="0"] .lm-cin-eye:not(:where(#combat-screen,#combat-screen *)) {
+  opacity:.2;
+  transform:rotate(-7deg) scale(.72);
+}
+#lm-cinematic-opening[data-beat="1"] .lm-cin-eye:not(:where(#combat-screen,#combat-screen *)) {
+  opacity:.45;
+  transform:rotate(-7deg) scale(.82);
+}
+#lm-cinematic-opening[data-beat="2"] .lm-cin-eye:not(:where(#combat-screen,#combat-screen *)) {
+  opacity:.7;
+  transform:rotate(-7deg) scale(.92);
+}
+#lm-cinematic-opening[data-beat="3"] .lm-cin-eye:not(:where(#combat-screen,#combat-screen *)) {
+  opacity:1;
+  transform:rotate(-7deg) scale(1);
+}
+#lm-cinematic-opening[data-beat="4"] .lm-cin-eye:not(:where(#combat-screen,#combat-screen *)) {
+  opacity:1;
+  transform:rotate(-7deg) scale(1.04);
+}
+body.reduce-motion #lm-cinematic-opening *:not(:where(#combat-screen,#combat-screen *)),
+body.reduce-motion #lm-cinematic-opening *:not(:where(#combat-screen,#combat-screen *))::before,
+body.reduce-motion #lm-cinematic-opening *:not(:where(#combat-screen,#combat-screen *))::after {
+  transition:none!important;
+  animation:none!important;
+}
+@media (max-width:760px) {
+  .lm-cin-wrap:not(:where(#combat-screen,#combat-screen *)) {
+    width:94vw;
+    min-height:86vh;
+    padding:18px;
+    border-radius:26px;
+  }
+  .lm-cin-main:not(:where(#combat-screen,#combat-screen *)) {
+    grid-template-columns:1fr;
+    gap:14px;
+  }
+  .lm-cin-art:not(:where(#combat-screen,#combat-screen *)) {
+    min-height:240px;
+    order:1;
+  }
+  .lm-cin-copy:not(:where(#combat-screen,#combat-screen *)) {
+    order:2;
+  }
+  .lm-cin-text:not(:where(#combat-screen,#combat-screen *)) {
+    min-height:126px;
+    padding:17px 18px;
+  }
+  .lm-cin-title:not(:where(#combat-screen,#combat-screen *)) {
+    font-size:30px;
+  }
+  .lm-cin-character:not(:where(#combat-screen,#combat-screen *)) {
+    font-size:48px;
+  }
+  .lm-cin-dan:not(:where(#combat-screen,#combat-screen *)) {
+    font-size:44px;
+  }
+  .lm-cin-cat1:not(:where(#combat-screen,#combat-screen *)),.lm-cin-cat2:not(:where(#combat-screen,#combat-screen *)) {
+    font-size:28px;
+  }
+  .lm-cin-hint:not(:where(#combat-screen,#combat-screen *)) {
+    display:none;
+  }
+}

@@ -1,0 +1,140 @@
+
+/* ════════════════════════════════════════════════════════════
+   גרסה 0.12.9 — אפקטי קרב דרמטיים (JRPG מלא) + מד חרדה ליד השם
+   ════════════════════════════════════════════════════════════ */
+
+/* ---- מד חרדה אישי צמוד לשם של אורי ---- */
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* כשחרדה גבוהה — פעימה מסביב לכרטיס אורי */
+
+
+
+
+@keyframes anxHotPulse {
+  0%,100%{ box-shadow:0 4px 14px rgba(0,0,0,.35); }
+  50%{ box-shadow:0 4px 20px rgba(255,70,90,.55), 0 0 0 1px rgba(255,90,110,.4); }
+}
+/* ---- מספרי נזק גדולים ודרמטיים ---- */
+.lm-dmg-pop:not(:where(#combat-screen,#combat-screen *)) {
+  position:fixed;
+  z-index:9000;
+  pointer-events:none;
+  font-family:'Suez One',serif;
+  font-weight:900;
+  text-shadow:0 3px 8px #000, 0 0 14px rgba(0,0,0,.9);
+  will-change:transform,opacity;
+  user-select:none;
+}
+@keyframes lmDmgRise {
+  0%{ transform:translate(-50%,-50%) scale(.4) rotate(-6deg); opacity:0; }
+  18%{ transform:translate(-50%,-95%) scale(1.35) rotate(2deg); opacity:1; }
+  32%{ transform:translate(-50%,-105%) scale(1); }
+  100%{ transform:translate(-50%,-190%) scale(.9); opacity:0; }
+}
+@keyframes lmCritPop {
+  0%{ transform:translate(-50%,-50%) scale(.3); opacity:0; }
+  15%{ transform:translate(-50%,-90%) scale(1.8) rotate(-4deg); opacity:1; }
+  30%{ transform:translate(-50%,-100%) scale(1.2) rotate(3deg); }
+  45%{ transform:translate(-50%,-108%) scale(1.4) rotate(-2deg); }
+  100%{ transform:translate(-50%,-200%) scale(1); opacity:0; }
+}
+/* ---- טקסט דרמטי מרכזי: קריטי / החטאה / קומבו ---- */
+.lm-battle-cry:not(:where(#combat-screen,#combat-screen *)) {
+  position:fixed;
+  left:50%;
+  top:38%;
+  transform:translate(-50%,-50%);
+  z-index:9100;
+  pointer-events:none;
+  font-family:'Suez One',serif;
+  font-weight:900;
+  letter-spacing:.02em;
+  white-space:nowrap;
+  text-shadow:0 4px 12px #000, 0 0 24px currentColor;
+  animation:lmCry 1.1s cubic-bezier(.2,.8,.3,1) forwards;
+}
+@keyframes lmCry {
+  0%{ transform:translate(-50%,-50%) scale(.5) rotate(-8deg); opacity:0; }
+  20%{ transform:translate(-50%,-50%) scale(1.15) rotate(2deg); opacity:1; }
+  35%{ transform:translate(-50%,-50%) scale(1) rotate(-1deg); }
+  75%{ transform:translate(-50%,-50%) scale(1) rotate(0); opacity:1; }
+  100%{ transform:translate(-50%,-130%) scale(.9); opacity:0; }
+}
+/* ---- הבזק מסך על מכה חזקה ---- */
+#lm-hit-flash:not(:where(#combat-screen,#combat-screen *)) {
+  position:fixed;
+  inset:0;
+  z-index:8800;
+  pointer-events:none;
+  opacity:0;
+  background:radial-gradient(circle at 50% 45%, rgba(255,255,255,.0), rgba(255,255,255,0) 100%);
+}
+#lm-hit-flash.fire:not(:where(#combat-screen,#combat-screen *)) {
+  animation:lmFlash .22s ease-out;
+}
+@keyframes lmFlash { 0%{opacity:0} 30%{opacity:1} 100%{opacity:0} }
+/* ---- רעד מסך ---- */
+@keyframes lmShakeS { 0%,100%{transform:translate(0,0)} 20%{transform:translate(-6px,3px)} 40%{transform:translate(5px,-4px)} 60%{transform:translate(-4px,-3px)} 80%{transform:translate(4px,3px)} }
+@keyframes lmShakeM { 0%,100%{transform:translate(0,0)} 15%{transform:translate(-10px,5px)} 30%{transform:translate(9px,-6px)} 45%{transform:translate(-8px,-5px)} 60%{transform:translate(7px,6px)} 75%{transform:translate(-5px,4px)} }
+@keyframes lmShakeL { 0%,100%{transform:translate(0,0)} 12%{transform:translate(-15px,8px) rotate(-.4deg)} 26%{transform:translate(14px,-9px) rotate(.4deg)} 40%{transform:translate(-12px,-8px)} 55%{transform:translate(11px,9px) rotate(-.3deg)} 70%{transform:translate(-8px,6px)} 85%{transform:translate(6px,-5px)} }body.lm-shake-s #game3d:not(:where(#combat-screen,#combat-screen *)) {
+  animation:lmShakeS .32s;
+}body.lm-shake-m #game3d:not(:where(#combat-screen,#combat-screen *)) {
+  animation:lmShakeM .42s;
+}body.lm-shake-l #game3d:not(:where(#combat-screen,#combat-screen *)) {
+  animation:lmShakeL .55s;
+}
+/* ---- הבזק על כרטיס שנפגע ---- */
+
+
+
+
+@keyframes lmStruck {
+  0%{ filter:none; transform:none; }
+  15%{ filter:brightness(2.2) saturate(0); transform:translateX(-4px) scale(1.02); }
+  30%{ filter:brightness(.6); transform:translateX(4px); }
+  50%{ filter:brightness(1.6); transform:translateX(-2px); }
+  100%{ filter:none; transform:none; }
+}
+/* ניצוצות סביב מכה */
+.lm-spark:not(:where(#combat-screen,#combat-screen *)) {
+  position:fixed;
+  z-index:9050;
+  pointer-events:none;
+  font-size:22px;
+  will-change:transform,opacity;
+}
+@keyframes lmSpark { 0%{opacity:1;transform:translate(-50%,-50%) scale(.4)} 100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(1.1)} }
+body.reduce-motion .lm-battle-cry:not(:where(#combat-screen,#combat-screen *)),body.reduce-motion .lm-dmg-pop:not(:where(#combat-screen,#combat-screen *)),body.reduce-motion .lm-spark:not(:where(#combat-screen,#combat-screen *)) {
+  animation-duration:.01s!important;
+}
+body.no-shake.lm-shake-s #game3d:not(:where(#combat-screen,#combat-screen *)),body.no-shake.lm-shake-m #game3d:not(:where(#combat-screen,#combat-screen *)),body.no-shake.lm-shake-l #game3d:not(:where(#combat-screen,#combat-screen *)) {
+  animation:none!important;
+}

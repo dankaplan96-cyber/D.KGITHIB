@@ -1,0 +1,119 @@
+
+/* ════════════════════════════════════════════════════════════
+   גרסה 0.12.8 — זירה מוארת + UI קרב גדול יותר
+   ════════════════════════════════════════════════════════════ */
+
+/* ---- איזון צבע הזירה: פחות הבהרה, יותר רוויה — כדי שהצבעים החיים של הדמויות לא יתלבנו ---- */
+body.in-combat #game3d:not(:where(#combat-screen,#combat-screen *)) {
+  filter:brightness(0.96) saturate(1.28) contrast(1.06)!important;
+}
+/* גרדיאנט ההחשכה בתחתית — עדין בהרבה */
+
+
+
+
+/* ---- הגדלה נוספת של כל רכיבי הקרב ---- */
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* מספרי מדים — כולל מד חיים של אויב (שכבה ישנה שמה font-size:0), מד הבנה ומד חרדה */
+
+
+
+
+
+
+@media (max-width:760px) {
+  
+
+
+  
+
+
+  
+
+
+  
+
+
+  
+
+
+  
+
+
+
+  
+
+
+
+}
+/* ---- תג גרסה קבוע — כדי שתמיד נדע איזו גרסה רצה ---- */
+#lm-version-chip:not(:where(#combat-screen,#combat-screen *)) {
+  position:fixed;
+  bottom:6px;
+  inset-inline-start:6px;
+  z-index:200;
+  font-size:.62rem;
+  color:rgba(255,238,210,.5);
+  background:rgba(15,10,7,.55);
+  border:1px solid rgba(201,154,75,.3);
+  border-radius:999px;
+  padding:2px 8px;
+  pointer-events:none;
+  direction:ltr;
+}

@@ -1,0 +1,50 @@
+
+/* One flow for each screen. No fixed text heights, manual offsets or transform pivots. */
+#world-layout28:not(:where(#combat-screen,#combat-screen *)){display:none;}
+@media(max-width:1024px),(max-width:1366px) and (pointer:coarse){
+ #app#app#app#app#app#app#app :is(p,h1,h2,h3,small,.si-main,.si-sub,.si-right,.ename,.nm):not(:where(#combat-screen,#combat-screen *)){overflow-wrap:anywhere;word-break:normal;white-space:normal;}
+ #app#app#app#app#app#app#app :is(button,select,.card,.panel,.row):not(:where(#combat-screen,#combat-screen *)){box-sizing:border-box;min-width:0;}
+ #app#app#app#app#app#app#app #world-layout28:not(:where(#combat-screen,#combat-screen *)){display:grid;position:absolute;inset:0;grid-template-rows:auto minmax(48px,1fr) auto;gap:8px;padding:var(--phone-top) max(16px,env(safe-area-inset-right)) max(16px,var(--phone-bottom)) max(16px,env(safe-area-inset-left));box-sizing:border-box;pointer-events:none;overflow-y:auto;}
+ #app#app#app#app#app#app#app #world-top28:not(:where(#combat-screen,#combat-screen *)){grid-row:1;display:flex;flex-direction:column;gap:8px;min-width:0;}
+ #app#app#app#app#app#app#app #world-bottom28:not(:where(#combat-screen,#combat-screen *)){grid-row:3;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:end;}
+ #app#app#app#app#app#app#app #world-layout28 :is(#hud3d,#objective-banner,#move-hint,#scene-caption3d,#act-cluster,#act-hint):not(:where(#combat-screen,#combat-screen *)){position:static!important;inset:auto!important;transform:none!important;width:auto!important;max-width:100%!important;height:auto!important;max-height:none!important;margin:0!important;box-sizing:border-box;}
+ #app#app#app#app#app#app#app #world-layout28 #hud3d:not(:where(#combat-screen,#combat-screen *)){padding:8px!important;pointer-events:auto;}
+ #app#app#app#app#app#app#app #world-layout28 #objective-banner:not(:where(#combat-screen,#combat-screen *)){padding:8px 10px!important;}
+ #app#app#app#app#app#app#app #world-layout28 :is(#move-hint,#scene-caption3d,#act-hint):not(:where(#combat-screen,#combat-screen *)){font-size:14px!important;line-height:1.5!important;white-space:normal!important;overflow-wrap:anywhere!important;}
+ #app#app#app#app#app#app#app #world-layout28 #scene-caption3d:not(:where(#combat-screen,#combat-screen *)){grid-column:1;background:#102332e8;padding:8px;border-radius:10px;}
+ #app#app#app#app#app#app#app #world-layout28 #act-cluster:not(:where(#combat-screen,#combat-screen *)){grid-column:2;display:flex;flex-direction:column;align-items:center;gap:6px;max-width:110px!important;pointer-events:auto;}
+ #app#app#app#app#app#app#app #world-layout28 #act-hint:not(:where(#combat-screen,#combat-screen *)){max-width:110px!important;}
+
+
+
+
+
+
+
+
+ #app#app#app#app#app#app#app .enemy-card:not(:where(#combat-screen,#combat-screen *)){width:100%!important;min-width:0!important;max-height:none!important;}
+ #app#app#app#app#app#app#app :is(.enemy-card .ename,.enemy-card .foe-intent):not(:where(#combat-screen,#combat-screen *)){height:auto!important;max-height:none!important;white-space:normal!important;line-height:1.45!important;overflow-wrap:anywhere!important;}
+ #app#app#app#app#app#app#app .enemy-card .foe-intent:not(:where(#combat-screen,#combat-screen *)){font-size:13px!important;}
+
+
+ #app#app#app#app#app#app#app #party-zone:has(.ally-card:only-child):not(:where(#combat-screen,#combat-screen *)){grid-template-columns:1fr!important;}
+ #app#app#app#app#app#app#app #party-zone:has(.ally-card:nth-child(2):last-child):not(:where(#combat-screen,#combat-screen *)){grid-template-columns:repeat(2,minmax(0,1fr))!important;}
+ #app#app#app#app#app#app#app .ally-card:not(:where(#combat-screen,#combat-screen *)){min-width:0!important;box-sizing:border-box;}
+ #app#app#app#app#app#app#app .ally-card .nm:not(:where(#combat-screen,#combat-screen *)){display:flex!important;flex-wrap:wrap!important;justify-content:space-between!important;gap:3px!important;}
+ #app#app#app#app#app#app#app .ally-card .nm-anx:not(:where(#combat-screen,#combat-screen *)){position:static!important;float:none!important;}
+ #app#app#app#app#app#app#app :is(.si-main,.si-sub,.si-right):not(:where(#combat-screen,#combat-screen *)){position:static!important;inset:auto!important;display:block!important;max-width:100%!important;float:none!important;text-align:start!important;}
+ #app#app#app#app#app#app#app .sub-item:not(:where(#combat-screen,#combat-screen *)){display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:5px!important;height:auto!important;}
+ #app#app#app#app#app#app#app .b25-pages:not(:where(#combat-screen,#combat-screen *)){flex-wrap:wrap!important;gap:6px!important;}
+ #app#app#app#app#app#app#app #lm-boss-mech-strip:not(:where(#combat-screen,#combat-screen *)){display:flex!important;flex-wrap:wrap!important;gap:6px!important;height:auto!important;}
+ #app#app#app#app#app#app#app #dialog-box:not(:where(#combat-screen,#combat-screen *)){max-height:calc(100dvh - var(--phone-top) - var(--phone-bottom))!important;}
+ #app#app#app#app#app#app#app #dlg-controls:not(:where(#combat-screen,#combat-screen *)){flex-wrap:wrap!important;}
+ #app#app#app#app#app#app#app #ngs-nav:not(:where(#combat-screen,#combat-screen *)){position:static!important;}
+ #app#app#app#app#app#app#app #ngs-wrap:not(:where(#combat-screen,#combat-screen *)){overflow:visible!important;flex-shrink:0!important;}
+ #app#app#app#app#app#app#app .hidden:not(:where(#combat-screen,#combat-screen *)){display:none!important;}
+}
+@media(min-width:680px) and (orientation:landscape) and (max-width:1366px) and (pointer:coarse){
+
+}
+@media(min-width:761px) and (max-width:1024px) and (orientation:portrait){
+
+}

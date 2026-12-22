@@ -1,0 +1,371 @@
+
+button:not(:where(#combat-screen,#combat-screen *)),[role="button"]:not(:where(#combat-screen,#combat-screen *)) {
+  touch-action:manipulation;
+}
+button:focus-visible:not(:where(#combat-screen,#combat-screen *)),[role="button"]:focus-visible:not(:where(#combat-screen,#combat-screen *)) {
+  outline:3px solid var(--cyan);
+  outline-offset:3px;
+}
+#title-screen:not(:where(#combat-screen,#combat-screen *)) {
+  overflow-y:auto;
+  padding:24px 16px;
+  padding-top:max(24px,env(safe-area-inset-top));
+}
+#title-screen .menu-btn:not(:where(#combat-screen,#combat-screen *)) {
+  flex-shrink:0;
+  min-height:46px;
+}
+#lm-version-chip:not(:where(#combat-screen,#combat-screen *)),#lm-version-pill:not(:where(#combat-screen,#combat-screen *)) {
+  display:none!important;
+}
+#dialog-layer:not(:where(#combat-screen,#combat-screen *)) {
+  padding:12px 12px max(12px,env(safe-area-inset-bottom))!important;
+}
+#dialog-box:not(:where(#combat-screen,#combat-screen *)) {
+  width:min(900px,100%)!important;
+  max-width:100%!important;
+  max-height:78vh!important;
+  max-height:78dvh!important;
+  overflow-y:auto!important;
+  min-height:0!important;
+}
+#dlg-text:not(:where(#combat-screen,#combat-screen *)) {
+  height:auto!important;
+  max-height:none!important;
+  overflow:visible!important;
+  white-space:normal!important;
+  overflow-wrap:anywhere;
+  line-height:1.65!important;
+}
+#dlg-choices:not(:where(#combat-screen,#combat-screen *)) {
+  max-height:none!important;
+  overflow:visible!important;
+}
+.choice-btn:not(:where(#combat-screen,#combat-screen *)) {
+  white-space:normal!important;
+  height:auto!important;
+  line-height:1.5!important;
+  text-align:start;
+}
+#modal-box:not(:where(#combat-screen,#combat-screen *)) {
+  max-height:86vh!important;
+  max-height:86dvh!important;
+  overflow:auto!important;
+  max-width:min(680px,94vw)!important;
+}
+#modal-actions:not(:where(#combat-screen,#combat-screen *)) {
+  display:flex;
+  gap:8px;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+#combat-screen:is(.overlay3d,.screen) .enemy-card:not(:where(#combat-screen,#combat-screen *)) {
+  position:relative!important;
+  inset:auto!important;
+  transform:none!important;
+  flex:0 0 240px!important;
+  width:240px!important;
+  min-width:0!important;
+  max-width:85vw!important;
+  min-height:0!important;
+  height:auto!important;
+  max-height:none!important;
+  padding:9px!important;
+  grid-template-columns:42px minmax(0,1fr)!important;
+}
+#combat-screen:is(.overlay3d,.screen) .enemy-card .ec-sprite:not(:where(#combat-screen,#combat-screen *)) {
+  font-size:36px!important;
+}
+#combat-screen:is(.overlay3d,.screen) .enemy-card .ename:not(:where(#combat-screen,#combat-screen *)),#combat-screen:is(.overlay3d,.screen) .enemy-card .foe-intent:not(:where(#combat-screen,#combat-screen *)) {
+  white-space:normal!important;
+  overflow:visible!important;
+  line-height:1.35!important;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+#combat-screen:is(.overlay3d,.screen) .cmd-btn:not(:where(#combat-screen,#combat-screen *)) {
+  min-height:46px!important;
+  height:auto!important;
+  max-height:none!important;
+  min-width:0!important;
+  width:100%!important;
+  padding:9px 6px!important;
+  font-size:.92rem!important;
+  white-space:normal!important;
+  line-height:1.3!important;
+}
+
+
+
+
+
+
+
+#combat-screen:is(.overlay3d,.screen) .ally-card:not(:where(#combat-screen,#combat-screen *)) {
+  min-height:0!important;
+  max-height:none!important;
+  padding:8px!important;
+}
+#combat-screen:is(.overlay3d,.screen) .ally-card .face:not(:where(#combat-screen,#combat-screen *)) {
+  font-size:26px!important;
+}
+#combat-screen:is(.overlay3d,.screen) .ally-card .nm:not(:where(#combat-screen,#combat-screen *)) {
+  white-space:normal!important;
+  line-height:1.4!important;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+#combat-screen:is(.overlay3d,.screen) #combat-log.expanded:not(:where(#combat-screen,#combat-screen *)) {
+  max-height:180px!important;
+}
+#combat-screen:is(.overlay3d,.screen) #combat-log.expanded p:not(:where(#combat-screen,#combat-screen *)) {
+  display:block!important;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+#combat-screen:is(.overlay3d,.screen) #sub-menu .sub-item:not(:where(#combat-screen,#combat-screen *)) {
+  min-height:48px!important;
+  white-space:normal!important;
+  height:auto!important;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+#final-canvas:not(:where(#combat-screen,#combat-screen *)) {
+  touch-action:none;
+  max-width:88vw;
+  height:auto;
+}
+body.in-combat #lm-context-card:not(:where(#combat-screen,#combat-screen *)),body.in-combat #lm-world-cue:not(:where(#combat-screen,#combat-screen *)),body.in-combat #objective-banner:not(:where(#combat-screen,#combat-screen *)) {
+  display:none!important;
+}
+@media(max-width:700px) {
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  #combat-screen:is(.overlay3d,.screen) .ally-card:not(:where(#combat-screen,#combat-screen *)) {
+    flex:1 0 132px!important;
+    min-width:132px!important;
+    max-width:220px!important;
+    gap:5px!important;
+  }
+
+
+
+  #combat-screen:is(.overlay3d,.screen) .enemy-card:not(:where(#combat-screen,#combat-screen *)) {
+    flex-basis:220px!important;
+    width:220px!important;
+  }
+  #combat-screen:is(.overlay3d,.screen) #center-battle-panel #lm-boss-mech-strip:not(:where(#combat-screen,#combat-screen *)) {
+    white-space:normal!important;
+    line-height:1.4!important;
+    font-size:.82rem!important;
+  }
+
+
+
+  #dialog-box:not(:where(#combat-screen,#combat-screen *)) {
+    border-radius:18px!important;
+    padding:12px!important;
+  }
+  #dlg-text:not(:where(#combat-screen,#combat-screen *)) {
+    font-size:1rem!important;
+  }
+}
+@media(max-height:520px) {
+
+
+
+  #title-screen:not(:where(#combat-screen,#combat-screen *)) {
+    justify-content:flex-start!important;
+  }
+}
+body.reduce-motion *:not(:where(#combat-screen,#combat-screen *)),body.reduce-motion *:not(:where(#combat-screen,#combat-screen *))::before,body.reduce-motion *:not(:where(#combat-screen,#combat-screen *))::after {
+  scroll-behavior:auto!important;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+#combat-screen:is(.overlay3d,.screen) .foe-intent:not(:where(#combat-screen,#combat-screen *)) {
+  max-width:none!important;
+  font-size:.8rem!important;
+}
+#combat-screen:is(.overlay3d,.screen) #active-installations:not(:where(#combat-screen,#combat-screen *)) {
+  position:absolute;
+  top:42%;
+  left:8px;
+  pointer-events:none;
+}
+
+
+

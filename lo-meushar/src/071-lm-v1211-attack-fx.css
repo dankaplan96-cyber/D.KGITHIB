@@ -1,0 +1,79 @@
+
+/* ════════════════════════════════════════════════════════════
+   גרסה 0.12.11 — אפקטי התקפה (סגנון פוקימון דור 3)
+   מודול יחיד ונקי. עוטף כל פונקציה פעם אחת בלבד.
+   ════════════════════════════════════════════════════════════ */
+.lmfx-dmg:not(:where(#combat-screen,#combat-screen *)) {
+  position:fixed;
+  z-index:9000;
+  pointer-events:none;
+  font-family:'Suez One',serif;
+  font-weight:900;
+  text-shadow:0 3px 8px #000,0 0 14px rgba(0,0,0,.9);
+  will-change:transform,opacity;
+  user-select:none;
+}
+@keyframes lmfxRise {0%{transform:translate(-50%,-50%) scale(.4) rotate(-6deg);opacity:0}
+  18%{transform:translate(-50%,-95%) scale(1.35) rotate(2deg);opacity:1}
+  32%{transform:translate(-50%,-105%) scale(1)}100%{transform:translate(-50%,-190%) scale(.9);opacity:0}}
+@keyframes lmfxCrit {0%{transform:translate(-50%,-50%) scale(.3);opacity:0}
+  15%{transform:translate(-50%,-90%) scale(1.8) rotate(-4deg);opacity:1}
+  30%{transform:translate(-50%,-100%) scale(1.2) rotate(3deg)}
+  45%{transform:translate(-50%,-108%) scale(1.4) rotate(-2deg)}100%{transform:translate(-50%,-200%) scale(1);opacity:0}}
+.lmfx-cry:not(:where(#combat-screen,#combat-screen *)) {
+  position:fixed;
+  left:50%;
+  top:38%;
+  transform:translate(-50%,-50%);
+  z-index:9100;
+  pointer-events:none;
+  font-family:'Suez One',serif;
+  font-weight:900;
+  letter-spacing:.02em;
+  white-space:nowrap;
+  text-shadow:0 4px 12px #000,0 0 24px currentColor;
+  animation:lmfxCryAnim 1.05s cubic-bezier(.2,.8,.3,1) forwards;
+}
+@keyframes lmfxCryAnim {0%{transform:translate(-50%,-50%) scale(.5) rotate(-8deg);opacity:0}
+  20%{transform:translate(-50%,-50%) scale(1.15) rotate(2deg);opacity:1}
+  35%{transform:translate(-50%,-50%) scale(1) rotate(-1deg)}
+  75%{transform:translate(-50%,-50%) scale(1);opacity:1}100%{transform:translate(-50%,-130%) scale(.9);opacity:0}}
+#lmfx-flash:not(:where(#combat-screen,#combat-screen *)) {
+  position:fixed;
+  inset:0;
+  z-index:8800;
+  pointer-events:none;
+  opacity:0;
+}
+#lmfx-flash.fire:not(:where(#combat-screen,#combat-screen *)) {
+  animation:lmfxFlash .22s ease-out;
+}
+@keyframes lmfxFlash {0%{opacity:0}30%{opacity:1}100%{opacity:0}}
+@keyframes lmfxShakeS {0%,100%{transform:translate(0,0)}20%{transform:translate(-6px,3px)}40%{transform:translate(5px,-4px)}60%{transform:translate(-4px,-3px)}80%{transform:translate(4px,3px)}}
+@keyframes lmfxShakeM {0%,100%{transform:translate(0,0)}15%{transform:translate(-10px,5px)}30%{transform:translate(9px,-6px)}45%{transform:translate(-8px,-5px)}60%{transform:translate(7px,6px)}75%{transform:translate(-5px,4px)}}
+@keyframes lmfxShakeL {0%,100%{transform:translate(0,0)}12%{transform:translate(-15px,8px) rotate(-.4deg)}26%{transform:translate(14px,-9px) rotate(.4deg)}40%{transform:translate(-12px,-8px)}55%{transform:translate(11px,9px) rotate(-.3deg)}70%{transform:translate(-8px,6px)}85%{transform:translate(6px,-5px)}}
+body.lmfx-s #game3d:not(:where(#combat-screen,#combat-screen *)) {
+  animation:lmfxShakeS .32s;
+}
+body.lmfx-m #game3d:not(:where(#combat-screen,#combat-screen *)) {
+  animation:lmfxShakeM .42s;
+}
+body.lmfx-l #game3d:not(:where(#combat-screen,#combat-screen *)) {
+  animation:lmfxShakeL .55s;
+}
+body.no-shake.lmfx-s #game3d:not(:where(#combat-screen,#combat-screen *)),body.no-shake.lmfx-m #game3d:not(:where(#combat-screen,#combat-screen *)),body.no-shake.lmfx-l #game3d:not(:where(#combat-screen,#combat-screen *)) {
+  animation:none!important;
+}
+
+
+
+@keyframes lmfxStruck {0%{filter:none;transform:none}15%{filter:brightness(2.2) saturate(0);transform:translateX(-4px) scale(1.02)}
+  30%{filter:brightness(.6);transform:translateX(4px)}50%{filter:brightness(1.6);transform:translateX(-2px)}100%{filter:none;transform:none}}
+.lmfx-spark:not(:where(#combat-screen,#combat-screen *)) {
+  position:fixed;
+  z-index:9050;
+  pointer-events:none;
+  font-size:22px;
+  will-change:transform,opacity;
+}
+@keyframes lmfxSpark {0%{opacity:1;transform:translate(-50%,-50%) scale(.4)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(1.1)}}

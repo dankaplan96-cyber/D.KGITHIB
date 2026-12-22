@@ -1,0 +1,33 @@
+
+#lm-fps-meter:not(:where(#combat-screen,#combat-screen *)) {
+  position:fixed;
+  left:10px;
+  bottom:10px;
+  z-index:9999;
+  background:rgba(10,8,6,.72);
+  border:1px solid rgba(255,209,102,.5);
+  color:#f0e4c9;
+  border-radius:999px;
+  padding:5px 10px;
+  font:700 12px/1.2 Heebo,system-ui,sans-serif;
+  pointer-events:none;
+  box-shadow:0 4px 14px rgba(0,0,0,.35);
+  backdrop-filter:blur(6px);
+  opacity:.0;
+  transition:opacity .25s;
+}
+#lm-fps-meter.on:not(:where(#combat-screen,#combat-screen *)) {
+  opacity:.9;
+}
+#lm-fps-meter.good:not(:where(#combat-screen,#combat-screen *)) {
+  border-color:rgba(155,225,93,.65);
+}
+#lm-fps-meter.warn:not(:where(#combat-screen,#combat-screen *)) {
+  border-color:rgba(255,209,102,.75);
+}
+#lm-fps-meter.bad:not(:where(#combat-screen,#combat-screen *)) {
+  border-color:rgba(255,107,107,.75);
+}
+body.lm-performance-mode #game3d:not(:where(#combat-screen,#combat-screen *)) {
+  image-rendering:auto;
+}

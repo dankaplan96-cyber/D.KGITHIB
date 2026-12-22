@@ -1,0 +1,14 @@
+
+/* Match pointer and keyboard feedback; locked commands remain legible. */
+#combat-screen#combat-screen#combat-screen .enemy-card.targetable:focus-visible:not(:where(#combat-screen,#combat-screen *)) {outline:3px solid #9cf3de!important;outline-offset:3px!important;background:#294761!important;}
+
+
+
+
+
+
+
+#combat-screen#combat-screen#combat-screen #commands-panel:has(#sub-menu:not(.hidden)):not(:where(#combat-screen,#combat-screen *))::before{content:'בחירת אפשרות · לחצו על חזרה לביטול';}
+#combat-screen#combat-screen#combat-screen #commands-panel:has(#target-prompt:not(.hidden)):not(:where(#combat-screen,#combat-screen *))::before{content:'בחירת מטרה';}
+
+@media(hover:none){}
