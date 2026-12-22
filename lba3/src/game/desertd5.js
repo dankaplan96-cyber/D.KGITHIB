@@ -16,11 +16,11 @@ import { kitMaterial } from './kitpack.js';
 import { DESERT1812K_KIT } from './desert1812plan.js';
 import { geo613, mat613, K138 } from './props613.js';
 import { esmerShuttle } from './shuttle.js';
+import { bwFlat, bwSlabGeo } from './finish2112desert.js';   // (FINISH-2112: the breakwater's slabs at one height, paved in one frame; ?finish2112=old)
 import { bbox, tm, TILE } from './kit.js';
 import { textures } from '../engine/textures.js';
 import { hfCrest, hfSlabs, hfNoStand } from './desertflat.js';   // (HARBOURFLAT-2012: the breakwater's walk a flat slab on each collider, the rubble under it; the pallet not stood on; ?harbourflat=old: the kit's)
 import { BW2012, bwPaving, bwRough, bwRock, bwRockMat, BWROCK, bwRevetment } from './breakwater2012.js';   // (BREAKWATER-2012: the slabs paved in large irregular stones, not flagstones; ?breakwater2012=old: HARBOURFLAT's)
-import { bwFlat, bwSlabGeo } from './finish2112desert.js';   // (FINISH-2112: the breakwater's slabs at one height, paved in one frame; ?finish2112=old)
 import { D5, ARM, ARM_RY, ARM_RAMP, BREAKWATER, BW_PLAN, GREEN_LH, RED_LH, HARBOUR_KIT, HARBOUR_CRATES, SHUTTLE_D5, OLD_PIER, FERRY_MOOR, FERRY_D5 } from './desert1812/harbour.js';
 
 const KIT = DESERT1812K_KIT;
