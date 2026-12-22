@@ -44,10 +44,15 @@ export const LEVELS = !DT2 ? [] : [
   R('apron-foot', -80, -72, -96, -94, L2.land, { soft: 2 }),
   R('apron', -81, -67, -93, -78, L2.apron), R('yard', -81, -68, -77, -71, L2.apron), R('apron-west', -85, -82, -71, -63, L2.apron),   // (level to the straight kerb short of the rock)
   R('apron-ramp', -72, -68, -96, -93, NORTHEND),
+  R('s27', -62, -57, -9, -3, L2.lane), R('lane-ns', -57, -52, -9, 3, L2.lane), R('arch', -61, -59, -1, 3, ARCHWAY), R('lane-sw', -59, -57, -1, 3, L2.lane),
+  R('north-ramp', -56, -49, -16, -13, NORTH), R('s36-foot', -48, -44, -14, -13, L2.lane), R('lane-ew', -57, -44, -13, -9, L2.lane),
+  R('west-ramp', -63, -57, -14, -10, WEST), R('s35-foot', -59, -57, -15, -14, WEST),
+  R('lane-east', -44, -41, -13, -9, EAST), R('corner', -41, -38, -13, -9, 1.8), R('up', -41, -38, -9, -5, UP),
+  R('baldino-foot', -51, -51, -8, -2, L2.lane), R('terrace', -50, -44, -8, -1, L2.terrace), R('terrace-lane', -44, -38, -5, -1, L2.terrace), R('terrace-south', -51, -42, -1, 5, L2.terrace),
 ];
 const SOFT = LEVELS.filter((a) => a.soft);
 // past the town's south edge the ground is eased up to the pass over z metres: [x0, x1, the edge's z, metres]
-const SOUTH = !DT2 ? [] : [];
+const SOUTH = !DT2 ? [] : [[-61, -52, 3, 4], [-51, -42, 5, 3]];
 const BOX = LEVELS.reduce((b, a) => ({ x0: Math.min(b.x0, a.x0 - 4), x1: Math.max(b.x1, a.x1 + 4), z0: Math.min(b.z0, a.z0 - 4), z1: Math.max(b.z1, a.z1 + 4) }), { x0: 1e9, x1: -1e9, z0: 1e9, z1: -1e9 });
 const inBox = (x, z) => DT2 && x >= BOX.x0 && x <= BOX.x1 && z >= BOX.z0 && z <= BOX.z1;
 // the ground (desert.js heightFn, after HARBOURFLAT's levels)
@@ -72,8 +77,11 @@ export const FLOORS = !DT2 ? [] : [
   R('lane', -46, -42, -71, -52, L2.land),
   R('gate-ramp', -47, -42, -52, -48, GATE),
   R('gate', -47, -42, -48, -46, L2.town),
+  R('north-ramp', -55, -51, -16, -13, NORTH), R('lane-ew', -57, -44, -13, -9, L2.lane), R('west-ramp', -63, -57, -14, -10, WEST),
+  R('lane-ns', -56, -52, -9, 3, L2.lane), R('lane-sw', -59, -56, -1, 3, L2.lane), R('arch', -61, -59, -1, 3, ARCHWAY),
+  R('lane-east', -44, -41, -13, -9, EAST), R('corner', -41, -38, -13, -9, 1.8), R('up', -41, -38, -9, -5, UP), R('terrace-lane', -44, -38, -5, -2, L2.terrace),
 ];
-export const JOINS = !DT2 ? [] : [R('quay wall', -60, -54, -69.3, -68)];
+export const JOINS = !DT2 ? [] : [R('quay wall', -60, -54, -69.3, -68), R('quay flight', -62, -61, -0.7, 2.4)];
 export const KERB_W = 0.4;
 const covered = (x, z) => FLOORS.some((f) => x > f.x0 && x < f.x1 && z > f.z0 && z < Math.ceil(f.z1));
 const DROP = 0.25, EDGE = 0.012;
@@ -94,6 +102,10 @@ export const WALLS = !DT2 ? [] : [
   { id: 'apron-n', x0: -81, x1: -72, z0: -94, z1: -93, top: L2.apron, foot: L2.land, sides: 'NE' },
   { id: 'town-n', x0: -42, x1: -31, z0: -48, z1: -47, top: L2.town, foot: L2.land, sides: 'NEW' },
   { id: 'town-ne', x0: -32, x1: -31, z0: -47, z1: -44, top: L2.town, foot: L2.land, sides: 'ES' },
+  { id: 'plaza-sw', x0: -64, x1: -60, z0: -15, z1: -14, top: L2.town, foot: 0.4, sides: 'SWE' },   // (the plaza's corner over the way up from the beach)
+  { id: 's27-n', x0: -62, x1: -57, z0: -10, z1: -9, top: L2.lane, foot: 0.8, sides: 'NW' },   // (under the two houses' north walls)
+  { id: 'terrace-n', x0: -50.9, x1: -44, z0: -9, z1: -8, top: L2.terrace, foot: L2.lane, sides: 'NEW' },
+  { id: 'terrace-w', x0: -52, x1: -51, z0: -2, z1: 5, top: L2.terrace, foot: L2.lane, sides: 'NWS' },   // (the lattice stands on it)
 ];
 // the lawn's and the apron's stone edging against the sand and the rock's foot: a low course, 3 cm proud, straight and on
 // level ground (or on the ramp's plane), the paint's own edge under it
@@ -113,12 +125,12 @@ export const LAWNS = !DT2 ? [] : [
   R('ring', -48, -46, -71, -52), R('ring-ramp', -48, -47, -52, -48), R('big', -42, -31, -69, -48, 0, { dry: true }),
 ];
 // the town's trodden earth between the houses and the lanes, and on the terrace (the original's brown beds)
-export const EARTH = !DT2 ? [] : [];
+export const EARTH = !DT2 ? [] : [R('town', -61, -38, -15, 5), R('town-edge', -41, -32, -46, -44)];
 // the original's two leopard-spotted rocks behind the domed house (bodies 40 and 38), 4.5 and 4.8 m: [x, z, height, seed]. A
 // third slimmer than its: the boy's mark (-47, 2.6) and his way to his pebbles stay clear
-export const ROCKS = !DT2 ? [] : [];
+export const ROCKS = !DT2 ? [] : [{ x: -49.1, z: 4.2, h: 4.5, rx: 1.45, rz: 2.5, k: 0 }, { x: -44.95, z: 4.55, h: 4.8, rx: 1.3, rz: 1.45, k: 1 }];
 export const CONCRETE = !DT2 ? [] : [R('apron', -80.75, -67, -93, -70), R('apron-west', -84.75, -80, -70.75, -63.25), R('apron-ramp', -71.75, -68.25, -95.75, -93)];
-export const SLABS = !DT2 ? [] : [R('strip', -64.5, -42, -48, -45)];   // (the town's own slab paving, on to the south quay)
+export const SLABS = !DT2 ? [] : [R('strip', -64.5, -42, -48, -45), R('plaza', -56, -49, -17, -16)];   // (the town's own slab paving, on to the south quay)
 const inR = (r, x, z) => x >= r.x0 - 1e-6 && x <= r.x1 + 1e-6 && z >= r.z0 - 1e-6 && z <= r.z1 + 1e-6;
 const hash = (x, z) => { const s = Math.sin(x * 12.9898 + z * 78.233) * 43758.5453; return s - Math.floor(s); };
 const noise = (x, z) => { const i = Math.floor(x), j = Math.floor(z), u = x - i, v = z - j, a = u * u * (3 - 2 * u), b = v * v * (3 - 2 * v); return (hash(i, j) * (1 - a) + hash(i + 1, j) * a) * (1 - b) + (hash(i, j + 1) * (1 - a) + hash(i + 1, j + 1) * a) * b; };

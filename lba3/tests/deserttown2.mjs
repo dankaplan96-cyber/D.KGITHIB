@@ -79,10 +79,32 @@ const w = await S.ev(() => { const r = {}; const go = (id, from, pts, y) => { TT
   return r; });
 console.log('INFO walks', JSON.stringify(w));
 check('3 by the keys along every lane and between town gate, saucer, plaza, quay, yard and apron', Object.values(w).every((q) => q.r === 'arrived' && q.clear < 0.05), Object.fromEntries(Object.entries(w).filter(([, q]) => !(q.r === 'arrived' && q.clear < 0.05))));
-//TOWN
+// 3 the walks, the town's south half
+const v = await S.ev(() => { const r = {}; const go = (id, from, pts) => { TT.put(...from); const q = TT.walk(pts); r[id] = { ...q, clear: TT.clear() }; };
+  go('plaza up to the lane, down to the beach', [-53, -20], [[-53, -17], [-53, -11], [-58, -12], [-64.5, -12]]);
+  go('lane east, down to the low lane, up to the terrace and Baldino\'s door', [-53, -11], [[-45, -11], [-39.5, -11], [-39.5, -7], [-40, -3.5], [-43.6, -4]]);
+  go('low lane north to the plaza', [-39.5, -11], [[-39.8, -16], [-40.5, -21]]);
+  go('lane south, under the arch, down the flight to the quay street', [-54, -11], [[-54, -2], [-57.5, 1.4], [-63.7, 0.85], [-68, 1.2]]);
+  go('lane round the lattice\'s south end to the terrace', [-54, 1], [[-54, 6], [-51.5, 8.2], [-46.6, 6.6]]);
+  go('terrace, between the rocks, to the boy and his pebbles', [-42.5, -2.5], [[-46.3, 0.6], [-47, 2], [-48.4, 0.4]]);
+  return r; });
+console.log('INFO walks, town', JSON.stringify(v));
+check('3 by the keys along every lane of the town\'s south half, to the plaza, the beach, the terrace and the quay street', Object.values(v).every((q) => q.r === 'arrived' && q.clear < 0.05), Object.fromEntries(Object.entries(v).filter(([, q]) => !(q.r === 'arrived' && q.clear < 0.05))));
+check('4 the rocks and the bollards stand on the ground', m.solids.length >= 6 && m.solids.every((q) => Math.abs(q.foot) < 0.05), m.solids);
+// 4 the doors here: each house's room entered from before it and left again; the shut one answers
+const d = await S.ev(() => { const G = game, D = G.rooms.desert, o = TT.o, out = [], near = (q) => q.x - o.x > -68 && q.x - o.x < -34 && q.z - o.z > -48 && q.z - o.z < 8;
+  for (const q of G.story.doors().filter((e) => e.region === 'desert' && e.room && near(e))) {
+    const s = D.houseDoors.find((h) => Math.hypot(h.x - q.x, h.z - q.z) < 1.5) || q, a = s.ry ?? Math.PI; if (G.room !== D) G.enterRoom('desert', D.spawn, true);
+    TT.put(q.x - o.x + Math.sin(a) * 1.4, q.z - o.z + Math.cos(a) * 1.4, a + Math.PI); const from = TT.here(), t = P.enter(q.room), id = G.room?.id; let back = null;
+    if (id === q.room) { P.settle(); P.enter('desert'); P.settle(); back = G.room?.id; }
+    out.push({ room: q.room, from: [from.x, from.y, from.z], t: t.r, id, back }); }
+  for (const q of D.shutDoors.filter(near)) { if (G.room !== D) G.enterRoom('desert', D.spawn, true); TT.put(q.x - o.x, q.z - o.z, (q.ry ?? 0) + Math.PI); P.face(q.sill?.x ?? q.x, q.sill?.z ?? q.z); const it = G.findInteractable(); out.push({ shut: q.id, y: +(G.hero.pos.y - (q.y ?? G.hero.pos.y)).toFixed(2), it: it?.kind || null }); }
+  return out; });
+check('4 each house door here still opens, and leads back out; the shut ones answer', d.filter((q) => q.room).length >= 4 && d.every((q) => (q.room ? q.id === q.room && q.back === 'desert' : !!q.it)), d);
 // 5 old saves: on the ground as it was, at old heights
 const sv = await S.ev(() => { const D = game.rooms.desert, o = TT.o, out = [];
-  for (const [x, z, y] of [[-47, -60, 1.8], [-36, -46.5, 0.5], [-66.5, -85, 0.7], [-55, -47, 2.1], [-45.7, -52.5, 0.3], [-34.5, -51.7, 0.3], [-47.8, -74, 0.3]]) {
+  for (const [x, z, y] of [[-47, -60, 1.8], [-36, -46.5, 0.5], [-66.5, -85, 0.7], [-55, -47, 2.1], [-45.7, -52.5, 0.3], [-34.5, -51.7, 0.3], [-47.8, -74, 0.3],
+    [-53, -14, 2.1], [-60, -12, 1.4], [-50, 3, 3.8], [-49.1, 4.2, 4.0], [-51.5, 1, 3.4], [-54, 3, 3.8], [-40, -6, 2.5]]) {
     const s = D.saneSpot?.({ x: o.x + x, z: o.z + z, a: 0, loadFloor: y }) || { x: o.x + x, z: o.z + z };
     const h = game.hero; h.pos.set(s.x, Math.max(y, game.physics.groundAt(s.x, s.z, y + 0.6)), s.z); h.vy = 0; game.step(0.5); P.settle();
     const at = TT.here(), g = TT.G(at.x, at.z, at.y + 0.5); let ways = 0; for (let k = 0; k < 8; k++) if (!game.physics.blockedAt(h.pos.x + 0.6 * Math.sin(k * Math.PI / 4), h.pos.z + 0.6 * Math.cos(k * Math.PI / 4), h.pos.y, 0.35)) ways++;
