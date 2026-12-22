@@ -32,7 +32,9 @@ async function session(q) {
 async function slow(how) {
   const { browser, page, context } = await launch({ width: 960, height: 540 });
   await context.addInitScript((v) => { try { if (v) localStorage.setItem('lba3_save_v1', v); } catch { /* */ }
-    const P = WebGL2RenderingContext.prototype, f = P.getProgramParameter; P.getProgramParameter = function (p, n) { return n === 0x91b1 && !window.__let && !this.canvas.isConnected ? false : f.call(this, p, n); }; }, how === 'continue' ? save : null);
+    // (a machine without the extension, SwiftShader: three then takes every program as ready at once and nothing could be held back; given here)
+    const X = WebGL2RenderingContext.prototype, gx = X.getExtension; X.getExtension = function (n) { const e = gx.call(this, n); if (e || n !== 'KHR_parallel_shader_compile') return e; this.__noKHR = true; return { COMPLETION_STATUS_KHR: 0x91b1 }; };
+    const P = WebGL2RenderingContext.prototype, f = P.getProgramParameter; P.getProgramParameter = function (p, n) { return n === 0x91b1 && !window.__let && !this.canvas.isConnected ? false : n === 0x91b1 && this.__noKHR ? true : f.call(this, p, n); }; }, how === 'continue' ? save : null);
   await open(page, how === 'continue' ? '?nocine' : '?setup248=old', { freeze: false });
   const title = await page.evaluate(() => game.loadTimes.itemStage || null);
   await page.evaluate((how) => { if (how === 'continue') { [...document.querySelectorAll('button')].find((b) => /continue/i.test(b.dataset.act || b.textContent))?.click(); } else game.newGame ? game.newGame() : [...document.querySelectorAll('button')].find((b) => /new game/i.test(b.textContent))?.click(); }, how);
