@@ -29,6 +29,7 @@ import * as THREE from 'three';
 import { writeBodyStencil } from './characters.js';
 import { Kit } from './props.js';
 import { GRAVITY, STEP_UP, WATER_FLOOR } from '../engine/physics.js';
+const WADELOAD = (() => { try { return new URLSearchParams(globalThis.location?.search || '').get('wadeload') !== 'old'; } catch { return true; } })();   // (DESERTCOVE-2212: afterLoad)
 
 export const JET = {
   cap: 2.4,          // m: the highest lift above the take-off ground (and above the ground under him); a jump: ~1.2
@@ -318,9 +319,12 @@ export class Jetpack {
     const g = this.game, h = this.h, P = g.physics, p = h.pos;
     this.reset(); this.fuel = 1;
     const gi = P.groundInfo(p.x, p.z, p.y + 0.6);
+    // (DESERTCOVE-2212: he wades to 0.75 m (WADE-1412, WADE-1912), so a save made standing in the shallows is no save in
+    //  the sea: it loaded him at the island's arrival, on Desert Island 200 m from where he stood. ?wadeload=old: as before)
+    const sea = WADELOAD ? h.wadeFloor ?? WATER_FLOOR : WATER_FLOOR;
     // (inside something: his centre well inside a solid brick taller than a step, not a stair)
     const inside = P.near(p.x, p.z).some((c) => c.enabled && !c.stair && !c.seeThrough && c.top > gi.h + STEP_UP && c.bottom < gi.h + 1.6 && P._inside(c, p.x, p.z, -0.1));
-    const bad = !Number.isFinite(p.x + p.y + p.z) || (gi.h < WATER_FLOOR && !gi.brick) || inside;
+    const bad = !Number.isFinite(p.x + p.y + p.z) || (gi.h < sea && !gi.brick) || inside;
     if (bad) {
       const s = g.room?.spawn || g.lastSafe;
       if (s) { p.set(s.x, P.groundAt(s.x, s.z), s.z); g.lastSafe = { x: s.x, z: s.z }; }
