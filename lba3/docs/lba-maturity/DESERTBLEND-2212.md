@@ -8,7 +8,7 @@ Files:
 - `tools/blender/desertblend2212_poly.py`: the generator (rocks, palms, the ring's layout, the AO bake);
   `desertblend2212_views.py`: its preview sheets; `desertblend2212_ground.mjs` / `.json`: the ring's ground and colliders,
   dumped from the running game.
-- `assets/poly/desertblend2212.json` (946 KB): the kit, fetched with the desert like its other kits.
+- `assets/poly/desertblend2212.json` (835 KB): the kit, fetched with the desert like its other kits.
 - `src/game/desertblend2212.js`: the reader. One-line hooks in `desertrim2112build.js`, `deserttown2build.js`, `desert.js`
   (`palm142`, `staticPalm`) and `props613.js`.
 
@@ -23,13 +23,13 @@ coordinator: the ridge under them must be worn and broken like them); then this 
 
 | Piece | Triangles | Where |
 |---|---|---|
-| spire, twin, hook, molar: the teeth, a tapering peak with a clear point, lower peaks grown onto it, a wide foot | 202, 201, 189, 220 | the north-west ring, 94 of them: one on each of its 42 peaks, the rest rising from its foot |
-| ridgeN, W, M, S: the one ridge they grow out of | 9,486 together | under and between the teeth, all along the ring |
+| spire, twin, hook, molar: the teeth, a tapering peak with a clear point, lower peaks grown onto it, a wide foot | 202, 201, 189, 220 | the north-west ring, 50 of them: on 35 of its 42 peaks (at the other 7 the ridge itself rises to the height), the rest along its land side and foot |
+| ridgeN, W, M, S: the one ridge they grow out of | 8,028 together | under and between the teeth, all along the ring |
 | spotA (the tower and its shoulders), spotB (the horn) | 309, 200 | the two spotted rocks by the domed house (the old: 315 each). Approved by the owner 22.12 |
 
-- **The teeth** are laid out by the generator: one on each of `desertrim2112.js`'s peaks at the peak's height (the highest up
+- **The teeth** are laid out by the generator: one for each of `desertrim2112.js`'s peaks at the peak's height (the highest up
   to 0.3 m apart from one another, none over 3.3 m), eleven more on the land side so that no run is a level wall, and small
-  ones along the foot. Each is turned and sized to stay inside the ring's colliders where he could reach it.
+  ones along the foot. Of these 94, the 44 that the ridge covers are left out: 50 are drawn. Each is turned and sized to stay inside the ring's colliders where he could reach it.
 - **The ridge** is carved as one surface over the ring's raised ground: broken planes with steps between them, worn beds on
   one tilt, drawn up round every tooth. At its edge it goes into the ground, so nothing sticks out over the sand, and none of
   the old speckled ground shows. On the land side the terrain's rock paint now stops under it (`desertrim2112.js` `rockHere`;
@@ -79,6 +79,47 @@ generator's `bake()`, and store only one shading byte a vertex, looked up by pos
 geometry stays the source, and a piece that has changed since simply stays unshaded. The walls, the fountain and the deck's
 materials need vertex colours on (`vc`), which makes one new material for each that is shared with something unshaded.
 
+## What it costs (22.12)
+
+Counted in the installed Chrome at Balanced (the preset the game picks on this PC), four headings at each of 13 places: nine
+of the stutter work's ten desert spots (its quay spot put him by the dig, so it is left out) and four more, the harbour quay,
+the lawn's palms, the ring's plain and the Hacienda's palms. Main pass and shadow map apart.
+
+| New against old, the middle of 52 views | Triangles, main pass | Triangles, the whole shadow map | Draw calls |
+|---|---|---|---|
+| The palms alone | +13.1 k, +4.6 % (at most +23.7 k) | +2.8 k, +3.1 % | +0, and +0 in the shadow map |
+| Everything here | +15.3 k, +6.1 % (at most +27.0 k) | +3.7 k, +5.1 % | +0, and +0 in the shadow map |
+
+That is chapter 4 with the pool full, from a loaded save: the dearest case (below).
+
+The shadow map is cached: most frames draw little of it, and the column above is the cost of drawing it whole.
+
+**Why the palms cost the same in every view, and what was done.** The lists of drawn meshes, switch on against off, showed
+it: the still palms' fronds are one mesh over the whole island (224 by 184 m), drawn in all 52 views, 13,652 triangles
+(3,381 with the old palms). The trunks were in the draw batches' cells, each palm's in its own. The fronds were too, until
+the pool filled: its level recolours their material, and a batch lets go of a piece whose look changes, for good. The
+material is now marked as the street lamps' glass is (`desert.js` `PALM142_LEAF`; `drawbatch.js` LOOK613, no engine change),
+so the fronds are folded into their cells again, in their new colour, at the next arrival on the island. After leaving and
+coming back, the pool full, at the same 52 views (the batches and the fronds):
+
+| Middle of 52 views | Triangles, main pass | Draw calls |
+|---|---|---|
+| The mark on against off | -8.3 k (-13.7 k to +2.7 k) | -1 |
+| The new palms, marked, against the old ones | +4.7 k (-3.4 k to +13.0 k) | -1 |
+
+Still as in the first table: a save made after the pool filled, loaded on the island, until he first leaves it and comes
+back. There the batches are built before the save's flags fill the pool.
+
+**No far version of the palms, and none for the shadows.** They add no draw calls, and few triangles for a GTX 1050: on the
+owner's laptop the street's record of 22.12 has a line with 320,000 more triangles and 53 more calls (shadow cache off), at
+1.2 ms more of GPU time a frame. By that measure the palms cost under 0.1 ms. That is an estimate from another place, not a
+measurement of the palms on that laptop. The game's tree mechanism (`kit.js` `LodBatch`) would take them out of the island's
+merged batches and so add calls in both passes, on a laptop whose processor time is as long as its graphics time.
+
+**The kit's 835 KB** (it was 946): the ridge 431 KB, the ring's placing and shading 60, the teeth's shapes 32, the spotted
+rocks 25, the palms 287. `desertblend2212_trim.py` leaves out what the game never reads or draws; what is drawn is the same
+to the bit (the built geometry's hashes compared).
+
 ## After a merge: does the ring need making again?
 
 af0a94fd0 (DESERTBITS-2112) is merged in, and the ring is laid out on its new deck's ground and trimmed colliders.
@@ -98,13 +139,16 @@ Automated runtime only, headless Chromium on the graphics card (RTX 4060), 22.12
 
 | Suite | Checks passed |
 |---|---|
-| desertblend2212 | 11/11 |
+| desertblend2212 | 12/12 |
 | desertrim2112 | 12/12 |
 | desertbits2112 | 12/12 |
 | desertgreen2112 | 15/15 |
 | deserttown2 | 11/11 |
 | chapter4 | 61/61 |
 | module-parse | PASS |
+
+The first, desertgreen2112 and module-parse were run again on the last state (the smaller kit, the fronds' mark, the new check of
+the cells). The other four ran before those two changes.
 
 - **A check that changed.** `desertblend2212` first asked that no rock stand more than 0.2 m outside the ring's colliders, and
   failed on the ridge's foot (0.47 m), on ground too steep to stand on. It now measures what matters: at every place he can

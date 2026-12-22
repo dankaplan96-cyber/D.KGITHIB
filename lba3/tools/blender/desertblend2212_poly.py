@@ -33,6 +33,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, HERE)
 import kit153_poly  # noqa: E402
+from desertblend2212_trim import trim  # noqa: E402
 
 args = sys.argv[sys.argv.index('--') + 1:]
 OUT = os.path.join(ROOT, args[0])
@@ -948,7 +949,7 @@ def main():
         c += k
     assert c == len(ao)
     os.makedirs(os.path.dirname(os.path.abspath(OUT)), exist_ok=True)
-    json.dump(out, open(OUT, 'w'), separators=(',', ':'))
+    json.dump(trim(json.loads(json.dumps(out))), open(OUT, 'w'), separators=(',', ':'))   # (without what the game never reads or draws)
     print('desertblend2212 ring: %d rocks %s, %d tris; file %d KB' % (len(placed), {n: sum(1 for q in placed if q[0] == n) for n in sorted({q[0] for q in placed})}, sum(len(t) for t in RT), os.path.getsize(OUT) // 1024))
     if PREV:
         import desertblend2212_views

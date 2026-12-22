@@ -9,6 +9,7 @@
 //   5  shading the baked shading darkens and never brightens; =old-ao leaves it out
 //   6  walks   by the keys along the ring's plain and past the spotted rocks, Up held at both: out of them, and away
 //   7  switch  =old-rocks, =old-palms each keep their own half; =old: the kit not fetched
+//   8  cells   the still palms' fronds in the draw batches' cells, also after the pool's level recoloured them
 // SERVE=1 answers this checkout. Automated runtime only (headless Chromium).
 import fs from 'node:fs';
 import { launch, open, menu, done, checker } from './lib/boot.mjs';
@@ -58,6 +59,12 @@ check('1 his feet beside the ring: not in its rock (0.25 m at most, over 3 cm in
 check('2 the spotted rocks: their heights (5 %), inside their colliders at his height (0.35 m), their spots\' UVs', n.spots.every((s) => Math.abs(s.h / s.want - 1) < 0.05 && s.far < 0.35 && s.uv), n.spots);
 check('3 the oasis\'s crowns sway, and its level tints the leaves', n.sway && n.crowns === 3 && n.wet !== n.dry, { sway: n.sway, crowns: n.crowns, wet: n.wet, dry: n.dry });
 check('5 the baked shading: every palm\'s fronds darker for it, none black', n.shade.length === 6 && n.shade.every(([, k]) => k < 0.97 && k > 0.55), n.shade);
+
+// (the still palms' fronds are one mesh over the whole island: in the draw batches each palm is culled with its own cell)
+const f = await S.ev(() => { const G = game, D = G.rooms.desert, g = D.group, B = G.drawBatch; let m = null; g.traverse((q) => { if (q.isMesh && q.material?.name === 'palm142leaf' && !q.parent.userData.keep && (!m || q.geometry.index.count > m.geometry.index.count)) m = q; });
+  const look = () => { g.updateMatrixWorld(true); B.update(g); return !!m.userData.drawBatched; }, back = () => { g.updateMatrixWorld(true); B.readmit(g); return look(); };
+  D.oasis.setLevel(0.15); look(); const dry = back(); D.oasis.setLevel(1); const change = look(), wet = back(); D.oasis.setLevel(0.15); look(); back(); return { tris: m.geometry.index.count / 3, dry, change, wet }; });
+check('8 the still palms\' fronds: in their cells dry, and again after the pool has filled and he comes back', f.tris > 9000 && f.dry && !f.change && f.wet, f);
 
 const w = await S.ev(() => { const G = game, h = G.hero, o = TT.o, out = []; let k = 0;
   const go = (x, z) => P.go(o.x + x, o.z + z, { tol: 0.6, maxT: 50 }).r;
