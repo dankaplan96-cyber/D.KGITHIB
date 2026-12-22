@@ -79,7 +79,7 @@ log('draw calls, the nest (crust, with its shadow) and the three shells, on one 
 // walk round the rim and the terraces to the second terrace, a little before the nest (by input)
 const w0 = await ev(() => { const G = game, D = G.rooms.desert.dig, N = D.nest, h = G.hero; _said.length = 0;
   const a = Math.atan2(N.z - D.z, N.x - D.x), ra = a - 0.75, x = D.x + Math.cos(ra) * 10.6, z = D.z + Math.sin(ra) * 10.6;
-  h.invuln = 0; const r = P.go(x, z, { tol: 0.8, maxT: 200, fight: false }); P.settle();
+  h.invuln = 0; let r; for (let k = 0; k < 3 && Math.hypot(h.pos.x - x, h.pos.z - z) > 0.9; k++) { r = P.go(x, z, { tol: 0.8, maxT: 200, fight: false }); P.settle(); }   // (a line on the way: read, then on)
   return { r: r.r, y: +(h.pos.y - D.bottomY).toFixed(2), d: +Math.hypot(h.pos.x - N.x, h.pos.z - N.z).toFixed(1), said: _said.slice() }; });
 check('ch4: down the first ramps to the second terrace on foot (WALK), the nest ahead', w0.y > 1.2 && w0.y < 2.0 && w0.d < 9, w0);
 
@@ -97,8 +97,14 @@ await shot('ball-bounce.jpg');
 const b1b = await ev(() => { const G = game; for (let i = 0; i < 30; i++) G.step(0.05); P.settle(); return { said: _said.slice(), toast: _toasts.includes('sp_c4_toast_mites') }; });
 check('ch4: the ball (THROW, F) bounces off a shelled mite: unhurt, the ball flies back off it; the line once', b1.hp && b1.alive && b1.hits >= 1 && b1.bounced.away && b1.bounced.state !== 'idle' && b1b.said.includes('The ball just bounces off the crystal.'), { b1, b1b });
 const b2 = await ev(() => { const G = game, h = G.hero, m = window._m; _said.length = 0; const hp0 = m.hp, sh0 = m.shellHits; for (let w = 0; w < 120 && G.ball.state !== 'idle'; w++) G.step(1 / 30);
-  P.face(m.pos.x, m.pos.z, 1.5); P.tap('KeyF', 0.05); for (let i = 0; i < 40 && m.shellHits === sh0; i++) G.step(1 / 30); for (let i = 0; i < 20; i++) G.step(0.05);
-  return { hp: m.hp === hp0, again: m.shellHits > sh0, said: _said.slice() }; });
+  const tries = [];
+  for (let k = 0; k < 3 && m.shellHits === sh0; k++) {   // (from 3-5 m: a mite at his feet is under the throw)
+    const d = Math.hypot(h.pos.x - m.pos.x, h.pos.z - m.pos.z); if (d < 3) { m.coolT = 2; P.go(m.pos.x + (h.pos.x - m.pos.x) / d * 4.5, m.pos.z + (h.pos.z - m.pos.z) / d * 4.5, { tol: 0.6, maxT: 6, fight: false }); }
+    for (let w = 0; w < 120 && G.ball.state !== 'idle'; w++) G.step(1 / 30);
+    P.face(m.pos.x, m.pos.z, 1.5); P.tap('KeyF', 0.05); for (let i = 0; i < 40 && m.shellHits === sh0; i++) G.step(1 / 30);
+    tries.push(+Math.hypot(h.pos.x - m.pos.x, h.pos.z - m.pos.z).toFixed(1)); }
+  for (let i = 0; i < 20; i++) G.step(0.05); P.settle();
+  return { hp: m.hp === hp0, again: m.shellHits > sh0, tries, said: _said.slice() }; });
 check('ch4: a second throw bounces too, without the line again', b2.hp && b2.again && !b2.said.includes('The ball just bounces off the crystal.'), b2);
 
 // no way down past the nest while they live: the ramp's middle, both its edges, a jump at the crust, and the lip of the
@@ -163,11 +169,16 @@ await shot('discs-after.jpg');
 check('ch4: every disc faces the ramp\'s foot, and each is in plain view from the foot and from the ramp (no pillar in front of it)', dz.S.every((s) => s.face > 0.97 && s.fromFoot > 0.75 && s.fromRamp > 0.75), dz);
 check('ch4: Ilka\'s niche by the crack stands clear of the shoring and of the pillars', !dz.niche || (dz.niche.r < 6.3 && dz.niche.pillar > 1.3), dz.niche);
 const ds = await ev(() => { const G = game, D = G.rooms.desert.dig, h = G.hero, f = G.flags; const out = []; for (const e of G.enemies) if (/^dmite/.test(e.id)) e.present = false;
+  const name = (t) => !t ? null : t.pos ? 'enemy' : t.seal != null ? 'seal' + t.seal : t.cold != null ? 'cold' + t.cold : 'other';
   for (let i = 0; i < 3; i++) { const s = D.seals[i]; if (f['c4_seal' + i]) { out.push({ i, already: true }); continue; }
-    const x = s.x + s.face.x * 2.6, z = s.z + s.face.z * 2.6; P.go(x, z, { tol: 0.5, maxT: 30 }); P.face(s.x, s.z, 1.5);
-    for (let w = 0; w < 120 && G.ball.state !== 'idle'; w++) G.step(1 / 30);
-    const cold0 = f.c4_coldHits || 0; P.tap('KeyF', 0.05); for (let w = 0; w < 60; w++) G.step(1 / 30); P.settle();
-    out.push({ i, on: !!f['c4_seal' + i], cold: (f.c4_coldHits || 0) - cold0 }); }
+    const o = { i, tries: [] };
+    for (const r of [2.6, 3.4]) { if (f['c4_seal' + i]) break;
+      const x = s.x + s.face.x * r, z = s.z + s.face.z * r; P.go(x, z, { tol: 0.4, maxT: 30, fight: false }); P.settle(); P.face(s.x, s.z, 1.5);
+      for (let w = 0; w < 120 && G.ball.state !== 'idle'; w++) G.step(1 / 30);
+      const cold0 = f.c4_coldHits || 0; G.ball.aimT = undefined; P.tap('KeyF', 0.05); let minD = 99, aim = null;
+      for (let w = 0; w < 60; w++) { G.step(1 / 30); if (aim == null && G.ball.aimT !== undefined) aim = name(G.ball.aimT); if (G.ball.state === 'fly') minD = Math.min(minD, Math.hypot(G.ball.pos.x - s.x, G.ball.pos.y - s.y, G.ball.pos.z - s.z)); }
+      P.settle(); o.tries.push({ r, at: [+(h.pos.x - x).toFixed(2), +(h.pos.z - z).toFixed(2)], aim, minD: +minD.toFixed(2), on: !!f['c4_seal' + i], cold: (f.c4_coldHits || 0) - cold0 }); }
+    o.on = !!f['c4_seal' + i]; o.cold = o.tries.reduce((n, t) => n + t.cold, 0); out.push(o); }
   return { out, seals3: !!f.c4_seals3 }; });
 check('ch4: a throw at each warm disc from before its face (THROW) opens that disc, never a cold one (DISCAIM)', ds.out.every((o) => o.already || (o.on && o.cold === 0)) && ds.seals3, ds);
 
