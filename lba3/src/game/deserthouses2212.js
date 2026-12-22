@@ -15,7 +15,7 @@ export const KEY2212 = '2212h';
 export const DH2212_URL = 'assets/poly/deserthouses2212.json';
 export const DH2212_KIT = makeKit(DH2212_URL, 'deserthouses2212');
 const PIECE = { 0: 'keyholeHouse', 1: 'laneHouse', 4: 'flatHouse' };
-const PLASTER_TILE = 4, STONE_TILE = 2.2, STONE_Y = 0.575;   // (metres; the stone's as the boxes had it, raised so that its foot is one whole course)
+const PLASTER_TILE = 4, STONE_TILE = 2.2, STONE_Y = 0.575, ASHLAR_TILE = 4.4;   // (metres; the stone's as the boxes had it, raised so that its foot is one whole course)
 
 // the plaster: near white, so the vertex colours keep the tone; nothing in it darker than 8 %
 export const plasterTex = () => ctex('dh2212-plaster', 512, 512, (x, S) => {
@@ -30,6 +30,19 @@ export const plasterTex = () => ctex('dh2212-plaster', 512, 512, (x, S) => {
   for (let i = 0; i < 2; i++) { let px = 40 + r() * (S - 80), py = 40 + r() * (S - 140), a = 1.2 + r() * 0.8; x.strokeStyle = 'rgba(140,120,96,0.24)'; x.lineWidth = 1.1; x.beginPath(); x.moveTo(px, py);
     for (let k = 0; k < 7; k++) { a += (r() - 0.5) * 1.1; px += Math.cos(a) * 11; py += Math.sin(a) * 11; x.lineTo(px, py); } x.stroke(); }   // two hairlines in sixteen square metres
 });
+// Baldino's stone: large dressed blocks, 0.44 m courses, soft joints, the blocks' tones within 5 %; a 4.4 m tile
+export const ashlarTex = () => ctex('dh2212-ashlar', 512, 512, (x, S) => {
+  let s = 3838; const r = () => ((s = (s * 16807) % 2147483647) / 2147483647), n = 10, H = S / n;
+  x.fillStyle = '#a89f90'; x.fillRect(0, 0, S, S);
+  for (let j = 0; j < n; j++) {
+    const k = 4, off = r() * S, cuts = []; let u = 0; for (let i = 0; i < k; i++) { cuts.push(u); u += (S / k) * (0.82 + 0.36 * r()); } const sc = S / u;
+    for (let i = 0; i < k; i++) { const a = cuts[i] * sc + off, w = ((i + 1 < k ? cuts[i + 1] : u) - cuts[i]) * sc, t = Math.round(186 + (r() - 0.5) * 18), y = j * H;
+      for (const o of [-S, 0]) { const g = x.createLinearGradient(0, y, 0, y + H); g.addColorStop(0, `rgb(${t + 7},${t + 1},${t - 12})`); g.addColorStop(1, `rgb(${t - 7},${t - 13},${t - 26})`); x.fillStyle = g; x.beginPath(); x.roundRect(a + o + 1.4, y + 1.4, w - 2.8, H - 2.8, 5); x.fill(); } }
+  }
+  for (let i = 0; i < 60; i++) { const px = r() * S, py = r() * S, R = 16 + r() * 40, c = r() < 0.5 ? '255,250,238' : '120,108,92'; wrap9(S, (ox, oy) => { const g = x.createRadialGradient(px + ox, py + oy, 0, px + ox, py + oy, R); g.addColorStop(0, `rgba(${c},0.10)`); g.addColorStop(1, `rgba(${c},0)`); x.fillStyle = g; x.fillRect(px + ox - R, py + oy - R, 2 * R, 2 * R); }); }
+  for (let i = 0; i < 900; i++) { x.fillStyle = r() < 0.5 ? 'rgba(255,255,255,0.13)' : 'rgba(80,68,52,0.13)'; const w = 1 + r() * 1.8; x.fillRect(r() * S, r() * S, w, w * 0.8); }
+});
+const ashlarM = () => tm(ashlarTex(), { rough: 0.92, vc: true });
 const plasterM = () => tm(plasterTex(), { rough: 0.94, vc: true });
 const rubbleM = () => tm('stone', { rough: 0.92, vc: true });
 
@@ -54,15 +67,21 @@ function planar(name, kind, tile, dy = 0) {
   return g;
 }
 
-// house i's body into its own batch (desert.js, the village of Kesh), y0 its floor in the house's group. false: not one of
-// these, the switch, or the kit not here (the boxes are drawn as before)
-export function houseBody2212(HB, i, y0) {
-  const name = DH2212 ? PIECE[i] : null, E = name && DH2212_KIT.data()?.pieces?.[name];
-  if (!E) { if (name) console.warn('deserthouses2212: the kit did not come; house', i, 'as before'); return false; }
+// a piece's slots into a batch at (x, y, z) turned ry; false: not switched on, or the kit not here
+function put(B, name, x, y, z, ry = 0) {
+  const E = DH2212 && DH2212_KIT.data()?.pieces?.[name];
+  if (!E) { if (DH2212) console.warn('deserthouses2212: the kit did not come;', name, 'as before'); return false; }
   for (const kind of Object.keys(E.slots)) {
-    if (kind === 'plaster') HB.add(planar(name, kind, PLASTER_TILE), plasterM(), 0, y0, 0);
-    else if (kind === 'rubble') HB.add(planar(name, kind, STONE_TILE, STONE_Y), rubbleM(), 0, y0, 0);
-    else HB.add(DH2212_KIT.geometry(name, kind), kitMaterial(kind), 0, y0, 0);
+    if (kind === 'plaster') B.add(planar(name, kind, PLASTER_TILE), plasterM(), x, y, z, 0, ry, 0);
+    else if (kind === 'rubble') B.add(planar(name, kind, STONE_TILE, STONE_Y), rubbleM(), x, y, z, 0, ry, 0);
+    else if (kind === 'ashlar') B.add(planar(name, kind, ASHLAR_TILE), ashlarM(), x, y, z, 0, ry, 0);
+    else B.add(DH2212_KIT.geometry(name, kind), kitMaterial(kind), x, y, z, 0, ry, 0);
   }
   return true;
 }
+// house i's body into its own batch (desert.js, the village of Kesh), y0 its floor in the house's group. false: not one of
+// these, the switch, or the kit not here (the boxes are drawn as before)
+export const houseBody2212 = (HB, i, y0) => (DH2212 && PIECE[i] ? put(HB, PIECE[i], 0, y0, 0) : false);
+// Baldino's house (desert.js S38) into the island's batch at its door's level; what it returns is the stone for the gold
+// dome's drum, which stays desert.js's, as the dome and the telescope
+export const baldino2212 = (B, x, y, z, ry) => (put(B, 'baldinoHouse', x, y, z, ry) ? tm(ashlarTex(), { rough: 0.92, color: '#dfd9cd' }) : null);

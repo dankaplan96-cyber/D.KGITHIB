@@ -5,6 +5,8 @@
 #   flatHouse   S35, the flat house (HOUSES[4], Old Hanna's lodging): its row of jars on the roof's back edge, its yellow
 #               awning over the door
 #   keyholeHouse   S39 on the beach (HOUSES[0], Brosk's): dusty peach, its red shutters and red awning, the old BAR board
+#   baldinoHouse   S38 on the terrace (BALDINO): its stone calmed to large blocks, cream plaster on the upper storey only, its
+#               ten windows, faded blue; the gold dome, its drum and the telescope stay desert.js's
 #   laneHouse      building 27 behind it (HOUSES[1], Lumi's): pale ochre, its blue shutters, one of her rugs on the parapet
 # The kits' pipeline (kit122/kit153: vertex colours, Cycles AO on the GPU, packed slots). Two slots more than the kits':
 # `plaster` and `rubble`, drawn by the game with textures painted in code (deserthouses2212.js); the wall's plaster is one
@@ -27,9 +29,9 @@ from kit153_poly import Stone, shade  # noqa: E402
 from lbapoly import hexrgb  # noqa: E402
 
 TAG = 'deserthouses2212'
-KINDS = tuple(kit122_poly.KINDS) + ('plaster', 'rubble')
+KINDS = tuple(kit122_poly.KINDS) + ('plaster', 'rubble', 'ashlar')
 kit153_poly.KINDS = KINDS
-CREASE = {'wood': 30, 'stone': 40, 'metal': 45, 'cloth': 60, 'plaster': 60, 'rubble': 50}
+CREASE = {'wood': 30, 'stone': 40, 'metal': 45, 'cloth': 60, 'plaster': 60, 'rubble': 50, 'ashlar': 50}
 
 # ---------------------------------------------------------------- tones (vertex colours; plaster and rubble tint a painted texture)
 PLASTER, PLASTER_L = '#e2d2b4', '#efe2c8'     # the house's lime plaster; a fresh break and the reveals
@@ -50,7 +52,7 @@ GLAZE = '#3f7e8a'
 class House(Stone):
     def __init__(self, name):
         super().__init__(name, floor=True)
-        for k in ('plaster', 'rubble'):
+        for k in ('plaster', 'rubble', 'ashlar'):
             self.s[k] = Slot(k)
 
 
@@ -478,34 +480,37 @@ def foot_run(b):
     return [b[0], *b[:1:-1], b[1]]
 
 
-def body(P, HW, HD, TOP, PLY, rows, grid_y, tones, door=None, holes=None, breaks=None, patches=None, chip=None, roof=True, nu=4, R=0.14):
+def body(P, HW, HD, TOP, PLY, rows, grid_y, tones, door=None, holes=None, breaks=None, patches=None, chip=None, roof=True, nu=4, R=0.14, base=None, core='rubble', core_col=None):
     """The stone foot, the plaster's skin with its holes, the cornice, the parapet, the coping, the roof. holes, breaks (at
-    the foot) and patches (free) by side; chip: (front outline, left side outline, its top): the front's left corner."""
-    Pl, Ru, S, C = P.s['plaster'], P.s['rubble'], P.stone, P.cloth
+    the foot) and patches (free) by side; chip: (front outline, left side outline, its top): the front's left corner. base:
+    an upper storey's lower edge (no foot)."""
+    Pl, Ru, S, C = P.s['plaster'], P.s[core], P.stone, P.cloth
+    rub = core_col or RUBBLE
     pl, pll, rf = tones
     P.top = TOP
     FA = {k: Face(k, HW, HD) for k in ('front', 'back', 'right', 'left')}
-    holes, breaks, patches, CORE, Y0 = holes or {}, breaks or {}, patches or {}, -0.045, PLY - 0.04
+    holes, breaks, patches, CORE, Y0 = holes or {}, breaks or {}, patches or {}, -0.045, base if base is not None else PLY - 0.04
     path = round_path(HW, HD, R)
-    foot = [(0.075, -0.3), (0.075, 0.0), (0.07, PLY - 0.07), (0.045, PLY - 0.015), (-0.01, PLY)]
+    foot = None if base is not None else [(0.075, -0.3), (0.075, 0.0), (0.07, PLY - 0.07), (0.045, PLY - 0.015), (-0.01, PLY)]
     if door:
         DU, DW, DH = door
+    if door and foot:
         dl, dr = DU - DW - 0.13, DU + DW + 0.13
         band(Ru, [(dr, HD, 0.0, 1.0, 0.0)] + path + [(dl, HD, 0.0, 1.0, 0.0)], foot, RUBBLE, closed=False)
         for (u, sg) in ((dl, 1), (dr, -1)):
             poly(Ru, [FA['front'](u, y, d) for d, y in foot] + [FA['front'](u, -0.3, 0.0)], RUBBLE, (sg, 0, 0))
-    else:
+    elif foot:
         band(Ru, path, foot, RUBBLE)
     CH = chip[2] if chip else 0
     for side, f in FA.items():
         for p in breaks.get(side, []) + patches.get(side, []):
             us, ys = [q[0] for q in p], [q[1] for q in p]
-            f.quad(Ru, min(us) - 0.1, max(us) + 0.1, min(ys) - 0.1, max(ys) + 0.08, CORE, RUBBLE)
+            f.quad(Ru, min(us) - 0.1, max(us) + 0.1, min(ys) - 0.1, max(ys) + 0.08, CORE, rub)
             reveal(Pl, f, p, 0.0, CORE, pll)
         if chip and side in ('front', 'left'):
             p = chip[0] if side == 'front' else chip[1]
             us, ys = [q[0] for q in p], [q[1] for q in p]
-            f.quad(Ru, -HW - CORE if side == 'front' else min(us) - 0.1, HD + CORE if side == 'left' else max(us) + 0.1, min(ys) - 0.1, CH if side == 'front' else max(ys) + 0.08, CORE, RUBBLE)
+            f.quad(Ru, -HW - CORE if side == 'front' else min(us) - 0.1, HD + CORE if side == 'left' else max(us) + 0.1, min(ys) - 0.1, CH if side == 'front' else max(ys) + 0.08, CORE, rub)
             reveal(Pl, f, p[1:], 0.0, CORE, pll, closed=False, mid=(-HW + 0.05, 0.5) if side == 'front' else (HD - 0.05, 0.5))
         e = f.half - R
         L, Rr = [(-e, y) for y in rows], [(e, y) for y in rows]
@@ -552,11 +557,11 @@ def body(P, HW, HD, TOP, PLY, rows, grid_y, tones, door=None, holes=None, breaks
                 poly(Pl, [(xs[i], ry, zs[j]), (xs[i + 1], ry, zs[j]), (xs[i + 1], ry, zs[j + 1]), (xs[i], ry, zs[j + 1])], rf, (0, 1, 0))
     # (the dark of the house: the shadow map's faces, never seen; flat_house)
     k = min(0.4, HD * 0.45)
-    ix, iz, iy = HW - k, HD - k, TOP + 0.1
+    ix, iz, iy, i0 = HW - k, HD - k, TOP + 0.1, base or 0.0
     c = [(-ix, -iz), (ix, -iz), (ix, iz), (-ix, iz)]
     for i in range(4):
         (x0, z0), (x1, z1) = c[i], c[(i + 1) % 4]
-        poly(C, [(x0, 0.0, z0), (x1, 0.0, z1), (x1, iy, z1), (x0, iy, z0)], INSIDE, (-(x0 + x1), 0, -(z0 + z1)))
+        poly(C, [(x0, i0, z0), (x1, i0, z1), (x1, iy, z1), (x0, iy, z0)], INSIDE, (-(x0 + x1), 0, -(z0 + z1)))
     poly(C, [(x, iy, z) for x, z in c], INSIDE, (0, -1, 0))
     return FA
 
@@ -717,7 +722,141 @@ def lane_house():
     return P
 
 
-PIECES = [('kesh', [flat_house, keyhole_house, lane_house])]
+# ---------------------------------------------------------------- S38, Baldino's tall house on the terrace (kesh.js BALDINO)
+FADED = ('#6f98a6', '#557a88', '#8db2bd')     # (its blue, bleached: nobody has painted it since he left)
+ASH, ASH_L = '#dfd9cd', '#d9d1c2'             # its stone, a painted texture of large calm blocks
+
+
+def shut_window(P, F, u, y0, y1, w, light, cols, slot='plaster', askew=0.0):
+    """A window behind its two closed shutters, set 9 cm into the wall; askew: the right leaf hanging from its upper hinge."""
+    W, S = P.wood, P.stone
+    u0, u1, dp = u - w / 2, u + w / 2, -0.09
+    hole = [(u0, y0), (u1, y0), (u1, y1), (u0, y1)]
+    reveal(P.s[slot], F, hole, 0.0, dp, light)
+    F.quad(P.cloth, u0, u1, y0, y1, dp, INSIDE)
+    T0, T1, T2 = cols
+    for k in (0, 1):
+        a, b, an = (u0 + 0.008, u - 0.006, 0.0) if k == 0 else (u + 0.006, u1 - 0.008, askew)
+        ya, yb, px, py = y0 + 0.012, y1 - 0.012, b, y1 - 0.06      # (the hinge it hangs from)
+        c, sn = math.cos(an), math.sin(an)
+
+        def Q(x, y, d):
+            dx, dy = x - px, y - py
+            return F(px + dx * c - dy * sn, py + dx * sn + dy * c, d)
+        d0, d1, m = dp + 0.004, -0.035 + (0.05 if an else 0.0), (a + b) / 2
+        for (x0, x1, col) in ((a, m - 0.006, T0), (m - 0.006, m + 0.006, T1), (m + 0.006, b, shade(T0, 1.06))):
+            poly(W, [Q(x0, ya, d1), Q(x1, ya, d1), Q(x1, yb, d1), Q(x0, yb, d1)], col, F.n)
+        for (x, sg) in (((b, 1), (a, -1)) if an else (((b, 1),) if k == 0 else ())):
+            poly(W, [Q(x, ya, d0), Q(x, yb, d0), Q(x, yb, d1), Q(x, ya, d1)], T1, F.dir(sg))
+        if an:
+            poly(W, [Q(a, ya, d0), Q(b, ya, d0), Q(b, ya, d1), Q(a, ya, d1)], T1, (0, -1, 0))
+        for y in (ya + 0.11, yb - 0.19):
+            t = d1 + 0.02
+            poly(W, [Q(a + 0.02, y, t), Q(b - 0.02, y, t), Q(b - 0.02, y + 0.08, t), Q(a + 0.02, y + 0.08, t)], T2, F.n)
+            poly(W, [Q(a + 0.02, y + 0.08, d1), Q(b - 0.02, y + 0.08, d1), Q(b - 0.02, y + 0.08, t), Q(a + 0.02, y + 0.08, t)], T2, (0, 1, 0))
+            poly(W, [Q(a + 0.02, y, d1), Q(b - 0.02, y, d1), Q(b - 0.02, y, t), Q(a + 0.02, y, t)], T1, (0, -1, 0))
+    a, b = u0 - 0.1, u1 + 0.1
+    prof = [(0.0, y0 - 0.095), (0.085, y0 - 0.085), (0.11, y0 - 0.03), (0.09, y0 + 0.004), (0.0, y0 + 0.012)]
+    outs = [(0, -1, 0), F.dir(0, -0.3, 1), F.dir(0, 0.5, 1), (0, 1, 0)]
+    for j in range(4):
+        (e0, h0), (e1, h1) = prof[j], prof[j + 1]
+        poly(S, [F(a, h0, e0), F(b, h0, e0), F(b, h1, e1), F(a, h1, e1)], DRESSED, outs[j])
+    for (e, sg) in ((a, -1), (b, 1)):
+        poly(S, [F(e, h, d) for (d, h) in prof], DRESSED, F.dir(sg))
+    F.box(W, u0 - 0.13, u1 + 0.13, y1, y1 + 0.13, 0.0, 0.03, WOOD_L)
+    return hole
+
+
+def quoins(P, HW, HD, R, y0, y1, n, long=0.62, short=0.36, col=ASH_L):
+    """Dressed corner stones, long and short in turn, 2 cm proud, on the four corners."""
+    S, d = P.stone, 0.022
+    h = (y1 - y0) / n
+    for c, (sx, sz) in enumerate(((1, 1), (1, -1), (-1, -1), (-1, 1))):
+        for k in range(n):
+            lx, lz = (long, short) if (k + c) % 2 else (short, long)
+            a, b = y0 + h * k + 0.008, y0 + h * (k + 1) - 0.008
+            t = shade(col, (1.0, 0.965, 1.02, 0.985, 0.95)[(k * 2 + c * 3) % 5])
+            pts = [(HW - lx, HD), (HW - lx, HD + d), (HW - R * 0.6, HD + d), (HW + d, HD - R * 0.6), (HW + d, HD - lz), (HW, HD - lz)]
+            pts = [(sx * x, sz * z) for x, z in pts]
+            outs = [(-sx, 0, 0), (0, 0, sz), (sx, 0, sz), (sx, 0, 0), (0, 0, -sz)]
+            for i in range(5):
+                (xa, za), (xb, zb) = pts[i], pts[i + 1]
+                poly(S, [(xa, a, za), (xb, a, zb), (xb, b, zb), (xa, b, za)], t, outs[i])
+            poly(S, [(x, b, z) for x, z in pts] + [(sx * (HW - R), b, sz * (HD - R))], t, (0, 1, 0))
+
+
+def baldino_house():
+    P = House('baldinoHouse')
+    HW = HD = 3.1
+    TOP, STR, PLY, R = 5.7, 3.02, 0.44, 0.09
+    As, S, W = P.s['ashlar'], P.stone, P.wood
+    pl = ('#e9dcc2', '#f3e9d4', '#cdbd9f')            # cream, on the upper storey only
+    FA = {k: Face(k, HW, HD) for k in ('front', 'back', 'right', 'left')}
+    F = FA['front']
+    Y1, Y2, w = 1.6, 4.016, 0.7
+    # ---- the ten windows where they were: his workroom's shutters open, the others closed; one leaf hangs by a hinge
+    lo = {'front': [window(P, F, -1.9, Y1, Y1 + 0.8, w, (0.36, 0.5), cols=FADED, light=shade(ASH, 1.06)),
+                    shut_window(P, F, 1.9, Y1, Y1 + 0.8, w, ASH, FADED, 'ashlar')]}
+    up = {'front': [shut_window(P, F, -1.4, Y2, Y2 + 0.8, w, pl[1], FADED), shut_window(P, F, 1.4, Y2, Y2 + 0.8, w, pl[1], FADED, askew=0.12)]}
+    for k in ('left', 'right', 'back'):
+        lo[k] = [shut_window(P, FA[k], 0.9, Y1, Y1 + 0.8, w, ASH, FADED, 'ashlar')]
+        up[k] = [shut_window(P, FA[k], -0.6, Y2, Y2 + 0.8, w, pl[1], FADED)]
+    # ---- the ground storey: large calm stone, a foot, quoins
+    path = round_path(HW, HD, R)
+    DU, DW, DH = 0.0, 0.625, 2.12
+    foot = [(0.075, -1.5), (0.075, 0.0), (0.07, PLY - 0.07), (0.045, PLY - 0.015), (-0.01, PLY)]
+    dl, dr = DU - DW - 0.13, DU + DW + 0.13
+    band(As, [(dr, HD, 0.0, 1.0, 0.0)] + path + [(dl, HD, 0.0, 1.0, 0.0)], foot, ASH, closed=False)
+    for (u, sg) in ((dl, 1), (dr, -1)):
+        poly(As, [F(u, y, d) for d, y in foot] + [F(u, -1.5, 0.0)], ASH, (sg, 0, 0))
+    poly(As, [F(dl, -1.5, 0.02), F(dr, -1.5, 0.02), F(dr, 0.0, 0.02), F(dl, 0.0, 0.02)], ASH, F.n)      # (under the step)
+    rows = [PLY - 0.04, 1.2, 2.0, STR - 0.02]
+    for side, f in FA.items():
+        e = f.half - R
+        out = [(-e, rows[0])]
+        if side == 'front':
+            out += [(DU - DW, rows[0]), (DU - DW, 1.2), (DU - DW, DH), (DU + DW, DH), (DU + DW, 1.2), (DU + DW, rows[0])]
+        else:
+            out += [(0.0, rows[0])]
+        out += [(e, y) for y in rows] + [(e * 0.5, rows[-1]), (0.0, rows[-1]), (-e * 0.5, rows[-1])] + [(-e, y) for y in rows[:0:-1]]
+        grid = [(-e + 2 * e * (i + 0.5 * (j % 2)) / 4, y) for j, y in enumerate((0.8, 1.4, 2.0, 2.72)) for i in range(5)]
+        skin(As, f, out, lo[side], ASH, grid)
+    for c in range(4):
+        arc = path[c * 3:c * 3 + 3]
+        for a, b in zip(arc, arc[1:]):
+            for y0, y1 in zip(rows, rows[1:]):
+                poly(As, [at_path(a, 0, y0), at_path(b, 0, y0), at_path(b, 0, y1), at_path(a, 0, y1)], ASH, (a[2] + b[2], 0, a[3] + b[3]))
+    quoins(P, HW, HD, R, PLY, STR - 0.05, 6)
+    band(S, path, [(0.0, STR - 0.07), (0.07, STR - 0.05), (0.085, STR), (0.07, STR + 0.06), (0.0, STR + 0.1)], DRESSED)      # the string course
+    # ---- the upper storey: cream plaster, worn off down to the string course in a field a side
+    Y = STR + 0.06
+    fields = {'front': [[(-3.0, Y), (-2.0, Y), (-2.06, 3.5), (-2.28, 3.56), (-2.32, 3.94), (-2.56, 4.02), (-2.62, 4.4), (-2.86, 4.46), (-2.92, 4.0)]],
+              'right': [[(0.5, Y), (2.5, Y), (2.44, 3.36), (2.2, 3.46), (2.12, 3.86), (1.8, 3.94), (1.74, 4.2), (1.46, 4.26), (1.12, 4.16), (1.04, 3.86), (0.72, 3.84), (0.62, 3.46)]],
+              'back': [[(-2.4, Y), (-0.9, Y), (-0.96, 3.42), (-1.2, 3.5), (-1.28, 3.8), (-1.66, 3.9), (-1.98, 3.8), (-2.06, 3.52), (-2.34, 3.42)]],
+              'left': [[(1.2, Y), (2.7, Y), (2.62, 3.5), (2.36, 3.58), (2.28, 4.0), (1.96, 4.1), (1.7, 3.98), (1.62, 3.6), (1.3, 3.5)]]}
+    body(P, HW, HD, TOP, 0, [Y, 3.6, 4.2, 4.9, TOP - 0.03], (3.4, 3.8, 4.5, 5.2), pl, holes=up, breaks=fields, R=R, base=Y, core='ashlar', core_col=shade(ASH, 0.97))
+    for (u, z) in ((-1.55, 1), (1.55, 1), (-1.55, -1)):
+        pdome(P, u, z * (HD - 0.12), TOP + 0.615, pl)
+    # ---- the door, shut: its leaf where his board hangs on it (ihomes.js 'kesh-baldino'), the frame proud of it; the step
+    for s in (-1, 1):
+        u = DU + s * DW
+        F.box(W, min(u - s * 0.03, u + s * 0.13), max(u - s * 0.03, u + s * 0.13), 0.0, DH, 0.0, 0.18, WOOD, drop='y- y+')
+    F.box(W, DU - DW - 0.22, DU + DW + 0.22, DH, DH + 0.18, 0.0, 0.22, WOOD_L)
+    for i in range(5):
+        x0, x1 = DU - DW + 2 * DW * i / 5, DU - DW + 2 * DW * (i + 1) / 5
+        poly(W, [F(x0, 0, 0.055), F(x1 - 0.014, 0, 0.055), F(x1 - 0.014, DH, 0.055), F(x0, DH, 0.055)], shade(WOOD_D, (1.0, 1.1, 0.95, 1.06, 0.98)[i]), F.n)
+        poly(W, [F(x1 - 0.014, 0, 0.055), F(x1, 0, 0.055), F(x1, DH, 0.055), F(x1 - 0.014, DH, 0.055)], shade(WOOD_D, 0.6), F.n)
+    poly(S, [F(-0.85, 0.1, 0.0), F(0.85, 0.1, 0.0), F(0.85, 0.1, 0.59), F(-0.85, 0.1, 0.59)], DRESSED, (0, 1, 0))
+    c = [F(-0.85, 0, 0.0), F(-0.85, 0, 0.59), F(0.85, 0, 0.59), F(0.85, 0, 0.0)]
+    for i, o in enumerate((F.dir(-1), F.n, F.dir(1))):
+        a, b = c[i], c[i + 1]
+        poly(S, [a + Vector((0, -0.12, 0)), b + Vector((0, -0.12, 0)), b + Vector((0, 0.1, 0)), a + Vector((0, 0.1, 0))], shade(DRESSED, 0.94), o)
+    for k in range(2):
+        jar(S, -HW + 0.8 + 0.62 * k, TOP + 0.17, HD - 0.7, 1.0, JARS[k], shade(JARS[k], 0.8) if k == 0 else None)
+    return P
+
+
+PIECES = [('kesh', [flat_house, keyhole_house, lane_house, baldino_house])]
 
 
 # ---------------------------------------------------------------- the pack: kit153's, the normals weighted by area (a big flat wall
@@ -752,7 +891,7 @@ def ao_floor(kind, p, n, top=2.9):
     would shade a metre of wall round it; what is under the ground is no blacker than its foot."""
     if kind == 'rubble':
         return 0.8 if p[1] > 0.3 else 0.5
-    if kind == 'plaster' and abs(n[1]) < 0.3 and 0.35 < p[1] < top - 0.1:
+    if kind in ('plaster', 'ashlar') and abs(n[1]) < 0.3 and 0.35 < p[1] < top - 0.1:
         return 0.88
     return 0.5 if p[1] < -0.01 else 0.0
 

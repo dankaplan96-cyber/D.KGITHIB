@@ -4,12 +4,14 @@
 Worktree `lba3-w34`, branch `local/deserthouses-2212`, from `1c0de8be4`.
 
 **State:** the owner approved S35 as it is and said yes to the others (22.12), each in a plaster tone of its own, a small step apart
-in one warm family. Built: S35, S39 and building 27.
+in one warm family. He approved S39 and building 27 too ("charming, everything is excellent"). Built: S35,
+S39, building 27 and S38.
 
 | House | Tone | Its own | Triangles, before → now | Meshes |
 |---|---|---|---|---|
 | S35, the flat house (Hanna's) | sand | the row of jars, the yellow awning, teal shutters | 3,244 → 2,175 | 10 → 6 |
 | S39, the keyhole house (Brosk's) | dusty peach | the red and white awning, red shutters, the old BAR board | 3,664 → 2,069 | 10 → 6 |
+| S38, the domed house (Baldino's) | cream, on the upper storey only | more stone, the gold dome, the telescope, the boarded door; faded blue shutters | 7,802 → 4,206 (all on its plot) | in the island's batch |
 | Building 27 (Lumi's) | pale ochre | its blue shutters, one of Lumi's rugs airing over the parapet | 3,010 → 1,760 | 9 → 6 |
 
 ## What S35 is now
@@ -40,6 +42,17 @@ its 2,175, the three windows 378.
   side to the arch, the corner by the way up worn to the stone. The rug has the stripes of the cloth on Lumi's loom before the door.
 - Their back walls stand 3 cm apart as before; S39's back dome and 27's are set in 13 cm so neither runs into the other house.
 
+## S38, Baldino's
+- **More stone, calmer:** the ground storey keeps bare stone, drawn on a texture of its own painted in code: blocks 0.44 m high and about
+  1.1 m long, soft joints, the tones within 5 %. Dressed corner stones, a string course over it. The upper storey is plastered in cream,
+  worn off to the stone in one field on each side.
+- **Its ten windows** where they were. His workroom's stand open (the read "baldwin"), the others are closed. One leaf upstairs hangs
+  from a single hinge: nobody has lived there since he left.
+- **Untouched, still desert.js's:** the gold dome and its ribs, the telescope, the letter box, the board and the plank on the door
+  (`ihomes.js`), every collider. The dome's drum takes the house's new stone.
+- **Its triangles:** the model is 2,700, over S35's 2,175, because of its two storeys and ten windows. The count in the table takes
+  everything on its plot, the dome (1,040), the telescope, the letter box and part of the market stall with it.
+
 ## Unchanged
 The collider (5.6 x 5.9 m, top 5.42), the door, its ring and landing, the lantern, the people's spots, the roof's height, the
 camera (the house was and is seen through by its collider, and Twinsen by his silhouette). `tests/deserthouses2212.mjs` compares
@@ -60,7 +73,10 @@ every collider within 7 m and the door's numbers with the switch off.
 1 the front from the plaza, 2 the corner with the granite house beside it, 4 the plaza wide, 5 from the lane: the play camera.
 3 the windows close up: the camera moved in by hand.
 6 S39's corner from the beach, 8 building 27's corner from the lane: the play camera. 7 and 9 the two close up, by hand.
+10 S38's corner, 12 S38 from the lane: the play camera. 11 the whole of it and 13 close up, by hand. The spotted rocks beside it are
+the old ones: DESERTBLEND's are not in this branch.
 
 ## Still to come
-S38 (Baldino's, more stone, plaster in part), then S36 (depth at the windows, soft shading) and S40 (window depth, edges,
-shading; its peach stays). The house by the oasis (HOUSES[3], Safi's) is not in the list and is as before.
+S36 (depth at the windows, soft shading) and S40 (window depth, edges,
+shading; its peach stays). Last, the house by the oasis (HOUSES[3], Safi's family's), the
+only grey brick box left.
