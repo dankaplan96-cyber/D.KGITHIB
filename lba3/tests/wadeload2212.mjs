@@ -34,7 +34,10 @@ async function probe(query) {
           if (ok && !spots.some((s) => Math.hypot(s.x - x, s.z - z) < 30)) { spots.push({ x, z, lx, lz, bed: +b.toFixed(2) }); break; }
         }
       }
-      const trip = (x, z) => {
+      // (Citadel saves the last safe spot ashore, not the water he stands in (its own rule, main.js snapshot): he comes from
+      //  the shore beside it, so that spot is his own and not the square he was put down in)
+      const trip = (x, z, s0) => {
+        if (cit) { h.pos.set(s0.lx, P.groundAt(s0.lx, s0.lz, 3), s0.lz); h.onGround = true; h.vy = 0; h.resetMotion?.(); for (let i = 0; i < 45; i++) G.step(1 / 30); }
         h.pos.set(x, P.groundAt(x, z, 1), z); h.onGround = true; h.vy = 0; h.resetMotion?.();
         G.scene323?.reset();   // (the new game's opening scene, still held here, would be saved in place of this spot: GEN-323)
         const y = h.pos.y; const r = G.save(false), s = JSON.parse(localStorage.getItem('lba3_save_v1'));
@@ -42,10 +45,10 @@ async function probe(query) {
         G.applySave(s);
         return { r, y: +y.toFixed(2), off: +Math.hypot(h.pos.x - x, h.pos.z - z).toFixed(2), saved: +Math.hypot(s.hero.x - x, s.hero.z - z).toFixed(2), room: G.room?.id ?? 'citadel', land: +h.pos.y.toFixed(2) };
       };
-      const shallow = spots.map((s) => trip(s.x, s.z));
+      const shallow = spots.map((s) => trip(s.x, s.z, s));
       // out to sea from the first spot, to a bed deeper than he can stand on
       let deep = null;
-      if (spots[0]) { const s = spots[0], ux = (s.x - s.lx) / 2.5, uz = (s.z - s.lz) / 2.5; for (let t = 1; t < 60 && !deep; t++) if (P.groundAt(s.x + ux * t, s.z + uz * t, 1) < -1.2) deep = trip(s.x + ux * t, s.z + uz * t); }
+      if (spots[0]) { const s = spots[0], ux = (s.x - s.lx) / 2.5, uz = (s.z - s.lz) / 2.5; for (let t = 1; t < 60 && !deep; t++) if (P.groundAt(s.x + ux * t, s.z + uz * t, 1) < -1.2) deep = trip(s.x + ux * t, s.z + uz * t, s); }
       return { id, shallow, deep };
     }, id);
     out.push(r);
@@ -60,7 +63,8 @@ for (const r of old) console.log('INFO old', JSON.stringify(r));
 const sea = (L) => L.filter((r) => r.shallow?.length);
 check('shallow shores found on Citadel and at least one other island', sea(now).length >= 2 || !!process.env.ONLY, now.map((r) => [r.id, r.skip || (r.sky ? 'sky' : r.shallow.length)]));
 for (const r of sea(now)) {
-  check(`${r.id}: a save made while wading loads him where he stood`, r.shallow.every((s) => s.off < 0.5 && s.room === r.id), r.shallow);
+  if (r.id === 'citadel') check('citadel: a save made while wading loads him ashore beside where he stood', r.shallow.every((s) => s.off < 5 && s.land > -0.76 && s.room === r.id), r.shallow);
+  else check(`${r.id}: a save made while wading loads him where he stood`, r.shallow.every((s) => s.off < 0.5 && s.room === r.id), r.shallow);
   if (r.deep) check(`${r.id}: a save in the deep sea is still brought ashore`, r.deep.land > -0.76, r.deep);
 }
 check('?wadeload=old: the fault shows (he comes back somewhere else)', sea(old).some((r) => r.shallow.some((s) => s.off > 2)), sea(old).map((r) => [r.id, r.shallow.map((s) => s.off)]));
