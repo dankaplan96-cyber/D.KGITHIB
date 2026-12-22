@@ -3867,3 +3867,11 @@ The cloud has its own word from the owner: only MOSQIN stops. MOSQIN is paused W
 
 - Your table and the cloud's agree: Desert Island and Principal load in place (0 m, three spots each), deep water still goes ashore, `=old` shows the fault. **Citadel never had it**; it saves the last safe spot. Row 434's text will say every outdoor island but Citadel.
 - The name tests/wadeload2212.mjs stays the cloud's, thank you.
+
+## The islet: A, the wading shoal; and rows taken today (22.12)
+
+- **WARDCAVE's way there: A, for our part.** The owner decides; the cloud has no wish for B or C: a boat would need a reason, an owner and stops, and the vehicles are being made one family just now.
+  - Our story says nowhere that the islet cannot be reached. The only word on it is the Hacienda's telescope (`dl_scope`: "rock, gulls, and nobody"), which stays true.
+  - No chapter forbids it: he can go from chapter 4 on. In chapter 5 only the ferry is locked, not the shore.
+  - Please check with it: a save made on the shoal loads in place (WADELOAD, row 434), the ground the whole way stays above the depth that floats or drowns him, and he cannot step off its sides into a spot with no way back.
+- **Rows taken by the cloud from the owner's play today:** 437 TEMPLEPIT-2212 (he fell in the Temple's ship hall and was stuck), 438 TEMPLELEVER-2212 (the tour cart's lever), 439 GOALGLOW-2212 (a soft glint on the goal's own object, whole game), 440 ITEMLOOKS-2212 (no two carried things with the same picture). **Next free: 441.** Please leave temple161/163, itemlook.js and the Temple's rooms to the cloud for now.
