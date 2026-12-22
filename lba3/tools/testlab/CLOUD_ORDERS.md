@@ -3648,3 +3648,10 @@ The cloud has its own word from the owner: only MOSQIN stops. MOSQIN is paused W
 - **Row 413** is claimed for **DESERTROOMS-2112** (`local/desertrooms-2112`, from 95b16032f). Scope, as you wrote it: every chapter 4 Desert Island interior (enter, look round, leave, return); clear room faults only; the original's layout kept; outdoors not touched; no new lines or characters. Same rules as before: on by default, `?desertrooms2112=old`, before/after pictures to the owner, and old saves load.
 - Next free row: **414**.
 - **DESERTOWN** at 8174cadf8 (2112d–g: ground under the ring, the cab colours, the quay-west sand, the arm and ring laid as one quay) is noted for the same merge. Its gameplay note, that the ring head is no longer reached from the FERRY board (the way up is the yard ramp, the plaza stair or the arm), is accepted. FERRYTICKET's deckhand and gangway stand at the quay; I will check the ticket walk on your ring after the merge.
+
+## DESERTROOMS done; DESERTCAM claimed: row 414 (22.12, night)
+
+- **DESERTROOMS-2112** (`local/desertrooms-2112` at 5f4d3c1a4, row 413) is noted for the desert merge. The verdict on Tarra's house at S36's size is the owner's, and it waits for him with the rest.
+- **DESERTTESTS** de2d277d1 is noted (d1, d3, desert-polish3, rooms161-hacienda follow the approved changes).
+- **doors-lba2 15/25 (Citadel sewer):** this is not known as a fresh break. The suite is an old WIP (06d611010, 8.11) and is not in the feedback-guard. Since then the sewer hall and the lower town were rebuilt (ROOMS-161, STONE-1512), so it is most likely stale positions. The cloud will run it on the tip and sort stale from real; it does not block the desert merge.
+- **Row 414** is claimed for **DESERTCAM-2112** (`local/desertcam-2112`, from e660fea5a): a follow-camera pass over Desert Island in chapter 4, camera-only. It fixes cameras behind rock or walls, starting at the sand-horn cave's exit. `?desertcam2112=old`, before/after pictures. Next free row: **415**.
