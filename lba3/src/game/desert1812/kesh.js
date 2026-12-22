@@ -100,8 +100,10 @@ export const STREET = D2 ? { ax: -94, az: 4, bx: -64, bz: 0.8 } : { ax: -94, az:
 //  STREET.bx + 1, LBA2's own line between the beach and the town's grey paving; the kerb's 0.3 m inside it, across the
 //  paving's width there (its weight 0.5 at 2.3 m from the street's end). ?desertleft2112=old(-kerb): under the arch)
 // (FINISH-2112: the paving now ends level at the quay flight's foot, x -66.4, and the flight climbs to the arch: the kerb
-//  on that end, its east edge on it, across the same width. ?finish2112=old: DESERTLEFT's place)
-export const KERB = D2 ? (DL2112.kerb ? { x: FINISH2112 ? QUAY2112.x0 - 0.15 : STREET.bx + 0.85, z0: STREET.bz - 2.05, z1: STREET.bz + 2.05 } : { x: ARCH.x, z0: ARCH.z0 + 0.4, z1: ARCH.z1 - 0.4 }) : { x: -74.5, z0: 0.4, z1: 6.8 };
+//  on that end, its east edge on it, across the paving's width there (the street's line at z 1.07 there, not 0.8).
+//  ?finish2112=old: DESERTLEFT's place)
+const kerbF = (x) => { const zc = STREET.az + (x - STREET.ax) * (STREET.bz - STREET.az) / (STREET.bx - STREET.ax); return { x, z0: zc - 2.05, z1: zc + 2.05 }; };   // (FINISH-2112: centred on the street's line where it lies)
+export const KERB = D2 ? (DL2112.kerb ? FINISH2112 ? kerbF(QUAY2112.x0 - 0.15) : { x: STREET.bx + 0.85, z0: STREET.bz - 2.05, z1: STREET.bz + 2.05 } : { x: ARCH.x, z0: ARCH.z0 + 0.4, z1: ARCH.z1 - 0.4 }) : { x: -74.5, z0: 0.4, z1: 6.8 };
 // (D2, the integration's feedback-guard, chapter 5: the open hatch's solid 0.2 m from the fountain's rim, a pocket he
 //  wedged in at (-50.0, -27.1): on the new square 1.3 m clear of the rim, a walk between them)
 export const HATCH = D2 ? { x: FOUNTAIN.x - 2.9, z: FOUNTAIN.z + 2.2 } : { x: FOUNTAIN.x - 2.1, z: FOUNTAIN.z + 1.4 };

@@ -3644,8 +3644,9 @@ function buildFlatTown(W, root) {
     // FINISH-2112 (C1): its +z side stood open over the low ground beside it (the drop 0.76 m a third of the way up, 3.2 m
     // where the promenade's inland wall begins). A cheek wall in that wall's rubble along it, from the street to the
     // inland wall's face: its coping one line through the nosings, 0.4 m over them, meeting the inland wall's coping
-    // flush; down into the ground all along. Colliders beside each tread, 0.5 m over it (never stood on; under the next
-    // tread + the 0.12 m block step, so the engine's slot fill cuts nothing into the treads: FINISH-2112.md D1).
+    // flush; down into the ground all along. Colliders beside each tread, 0.5 m over it (never stood on; `block`, so they
+    // stop him from that tread and the next two). The treads' own boxes never stop him (risers 0.19, under the 0.55 m
+    // step), so they make no slot with the cheek for the engine's slot fill (NOTCHES-275); the run checks it.
     if (FINISH2112) {
       const CW = 0.25, xe = PROM.xi + 0.05 - 0.02, Lc = S.xa - xe, xm = (S.xa + xe) / 2, k = -rise / tr, zc = S.zS + CW / 2;
       const nose = (x) => TOWN_FLAT + rise * (1 + (S.xa - x) / tr), UP = PROM_H + 0.02 - nose(xe), line = (x) => nose(x) + UP;
