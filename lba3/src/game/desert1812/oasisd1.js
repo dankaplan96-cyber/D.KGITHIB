@@ -12,6 +12,7 @@ import { OASIS_D1, OASIS, POOL, poolSdX, poolOut, poolRim, TORCH_GATE, S36, PUMP
 import { pm, TILE } from '../kit.js';
 import { textures } from '../../engine/textures.js';
 import { DL2112 } from '../desertleft2112.js';
+import { granite2212 } from '../deserthouses2212.js';   // (DESERTHOUSES-2212: S36's walls, bands and window; ?deserthouses2212=old)
 
 // the kit (assets/poly/desert1812kit.json, DESERT-1812-KIT.md), fetched with the desert (props613.js kitsFor613)
 // (DESERT-1812 D5a: one wiring of the kit, desert1812plan.js's, as the cloud asked; these names stay for D1/D2's readers)
@@ -130,7 +131,7 @@ export function buildOasisD1(C) {
   const place = (name, x, y, z, ry, mirror = false) => {
     const E = D?.pieces?.[name]; if (!E) return null;
     const m = mirror ? -1 : 1;
-    for (const kind of Object.keys(E.slots)) B.add(DESERT1812KIT.geometry(name, kind), kitMaterial(kind), x, y, z, 0, ry, 0, m, 1, 1);
+    if (!(name === 'graniteHouse' && granite2212(B, x, y, z, ry, m))) for (const kind of Object.keys(E.slots)) B.add(DESERT1812KIT.geometry(name, kind), kitMaterial(kind), x, y, z, 0, ry, 0, m, 1, 1);
     const cs = Math.cos(ry), sn = Math.sin(ry);
     for (const k of E.colliders) {
       const kx = k.x * m;

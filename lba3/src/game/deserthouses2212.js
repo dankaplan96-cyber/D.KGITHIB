@@ -5,16 +5,17 @@
 // baked in them). Two slots more than the kits': `plaster`, on a calm lime plaster painted here (a 4 m tile: broad soft
 // clouds, a fine grain, two hairlines), and `rubble`, the old grey stone under it, on the houses' own stone texture.
 //   PIECE   kesh.js HOUSES' index → its piece: S39 the keyhole house, building 27 on the lane, S35 the flat house
-// ?deserthouses2212=old: every house as before.
+// ?deserthouses2212=old: every house as before; =old-graniteHouse (several joined by commas): only that piece's.
 import * as THREE from 'three';
 import { makeKit, kitMaterial } from './kitpack.js';
 import { ctex, tm, wrap9 } from './kit.js';
 
 export const DH2212 = (() => { try { return new URLSearchParams(globalThis.location?.search || '').get('deserthouses2212') !== 'old'; } catch { return true; } })();
+const Q22 = (() => { try { return (new URLSearchParams(globalThis.location?.search || '').get('deserthouses2212') || '').split(','); } catch { return []; } })();
 export const KEY2212 = '2212h';
 export const DH2212_URL = 'assets/poly/deserthouses2212.json';
 export const DH2212_KIT = makeKit(DH2212_URL, 'deserthouses2212');
-const PIECE = { 0: 'keyholeHouse', 1: 'laneHouse', 4: 'flatHouse' };
+const PIECE = { 0: 'keyholeHouse', 1: 'laneHouse', 3: 'carriersHouse', 4: 'flatHouse' };
 const PLASTER_TILE = 4, STONE_TILE = 2.2, STONE_Y = 0.575, ASHLAR_TILE = 4.4;   // (metres; the stone's as the boxes had it, raised so that its foot is one whole course)
 
 // the plaster: near white, so the vertex colours keep the tone; nothing in it darker than 8 %
@@ -68,14 +69,15 @@ function planar(name, kind, tile, dy = 0) {
 }
 
 // a piece's slots into a batch at (x, y, z) turned ry; false: not switched on, or the kit not here
-function put(B, name, x, y, z, ry = 0) {
+function put(B, name, x, y, z, ry = 0, m = 1) {
+  if (Q22.includes('old-' + name)) return false;
   const E = DH2212 && DH2212_KIT.data()?.pieces?.[name];
   if (!E) { if (DH2212) console.warn('deserthouses2212: the kit did not come;', name, 'as before'); return false; }
   for (const kind of Object.keys(E.slots)) {
-    if (kind === 'plaster') B.add(planar(name, kind, PLASTER_TILE), plasterM(), x, y, z, 0, ry, 0);
-    else if (kind === 'rubble') B.add(planar(name, kind, STONE_TILE, STONE_Y), rubbleM(), x, y, z, 0, ry, 0);
-    else if (kind === 'ashlar') B.add(planar(name, kind, ASHLAR_TILE), ashlarM(), x, y, z, 0, ry, 0);
-    else B.add(DH2212_KIT.geometry(name, kind), kitMaterial(kind), x, y, z, 0, ry, 0);
+    if (kind === 'plaster') B.add(planar(name, kind, PLASTER_TILE), plasterM(), x, y, z, 0, ry, 0, m, 1, 1);
+    else if (kind === 'rubble') B.add(planar(name, kind, STONE_TILE, STONE_Y), rubbleM(), x, y, z, 0, ry, 0, m, 1, 1);
+    else if (kind === 'ashlar') B.add(planar(name, kind, ASHLAR_TILE), ashlarM(), x, y, z, 0, ry, 0, m, 1, 1);
+    else B.add(DH2212_KIT.geometry(name, kind), kitMaterial(kind), x, y, z, 0, ry, 0, m, 1, 1);
   }
   return true;
 }
@@ -85,3 +87,6 @@ export const houseBody2212 = (HB, i, y0) => (DH2212 && PIECE[i] ? put(HB, PIECE[
 // Baldino's house (desert.js S38) into the island's batch at its door's level; what it returns is the stone for the gold
 // dome's drum, which stays desert.js's, as the dome and the telescope
 export const baldino2212 = (B, x, y, z, ry) => (put(B, 'baldinoHouse', x, y, z, ry) ? tm(ashlarTex(), { rough: 0.92, color: '#dfd9cd' }) : null);
+// S36 (desert1812/oasisd1.js) and S40 (desertold.js), likewise; m -1: left and right swapped, as the kit's piece stands
+export const granite2212 = (B, x, y, z, ry, m) => put(B, 'graniteHouse', x, y, z, ry, m);
+export const bashir2212 = (B, x, y, z, ry) => put(B, 'bashirHouse', x, y, z, ry);

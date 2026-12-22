@@ -1,12 +1,12 @@
 // DESERTHOUSES-2212 (src/game/deserthouses2212.js; docs/lba-maturity/DESERTHOUSES-2212.md): the town's houses drawn from
-// their own models: S39 the keyhole house, building 27 behind it, S35 the flat house. Short, chapter 4 (base-07-dig), the
+// their own models: S39 the keyhole house, building 27 behind it, S35 the flat house, the house by the oasis. Short, chapter 4 (base-07-dig), the
 // island built as in play, he moves by the keys. For each house:
 //   1  drawn    the model in its house's group, under the old boxes' triangles, its body on the old footprint and height
 //   2  solids   every collider within 7 m of it, its door, its ring and its landing: the same numbers as with the switch off
 //   3  the way  nothing of it stands out at his height but the leaf ajar and the awning's posts: the shutters within 0.25 m
 //               of the wall; along its walls by the keys, wherever there is a way
 //   4  door     in at the door and out again, free before it
-// and for S38, Baldino's, drawn in the island's batch: its colliders, its door, its board's and letter box's reads as with
+// and for S38, S36 and S40, drawn in the island's batch: its colliders, its door, its board's and letter box's reads as with
 // the switch off, each still answered from its place
 //   5  ?deserthouses2212=old: the stone boxes back, the model not fetched
 // SERVE=1 answers this checkout. Automated runtime only (headless Chromium).
@@ -14,10 +14,13 @@ import fs from 'node:fs';
 import { launch, open, menu, done, checker } from './lib/boot.mjs';
 const { check } = checker({ info: 'always' });
 const SAVE = JSON.parse(fs.readFileSync(new URL('./fixtures/campaign/base-07-dig.save.json', import.meta.url), 'utf8')).origins.flatMap((o) => o.localStorage).find((kv) => kv.name === 'lba3_save_v1').value;
-const IDS = [0, 1, 4], NAME = { 0: 'S39', 1: 'building 27', 4: 'S35' };
+const IDS = [0, 1, 3, 4], NAME = { 0: 'S39', 1: 'building 27', 3: 'the oasis house', 4: 'S35' };
 // the houses drawn in the island's one batch: [middle x, z, half width x, z (with what leans on them), floor, top], the ids of
 // their reads and shut doors
-const BATCH = { S38: { at: [-47.81, -4.02, 3.3, 3.3, 2.2, 12.6], reads: ['baldnote', 'baldwin'], shut: ['kesh-baldino'], most: 4500 } };
+const BATCH = { S38: { at: [-47.81, -4.02, 3.3, 3.3, 2.2, 12.6], reads: ['baldnote', 'baldwin'], shut: ['kesh-baldino'], most: 4500 },
+  S36: { at: [-45.42, -15.99, 4.4, 2.9, 1.5, 6.6], reads: [], shut: [], door: 'kesh-house2', most: 1800, less: false },
+  S40: { at: [-35.5, -38.9, 4.1, 3.4, 0.3, 9.0], reads: ['tickets73'], shut: [], door: 'house s40', most: 3000, less: false } };   // (less: false: the kit's house and the plain adobe box had few triangles; most is the bound)
+const WINDOW = { baldwin: [-44.7, -2.12] };   // (a read of something on the house: where that is, for him to look at)
 
 async function session(q) {
   const { browser, page } = await launch();
@@ -48,7 +51,7 @@ async function session(q) {
       D.group.traverse((m) => { if (!m.isMesh || m.name === 'shadowBatch' || m.name === 'drawBatch' || m.isInstancedMesh || m.isBatchedMesh || m.name === 'terrain') return; const g = m.geometry, p = g.attributes.position, I = g.index; if (!p) return; const n = I ? I.count : p.count;
         for (let t = 0; t < n; t += 3) { let x = 0, y = 0, z = 0; for (let k = 0; k < 3; k++) { v.fromBufferAttribute(p, I ? I.getX(t + k) : t + k).applyMatrix4(m.matrixWorld); x += v.x / 3; y += v.y / 3; z += v.z / 3; } if (Math.abs(x - o.x - cx) < hx && Math.abs(z - o.z - cz) < hz && y > y0 && y < y1) { tris++; if (/^dh2212/.test(m.material.map?.name || '')) own++; } } });
       const say = (L, ids) => ids.map((k) => { const e = L.find((w) => w.id === k); return e ? [k, r3(e.x - o.x), r3(e.z - o.z), r3(e.y ?? 0), r3(e.r ?? 0), r3(e.ry ?? 0), r3(e.sill?.x ?? 0), r3(e.sill?.z ?? 0)] : [k, null]; });
-      res[id] = { tris, own, ids: JSON.stringify([say(D.reads, q.reads), say(D.shutDoors, q.shut)]),
+      res[id] = { tris, own, ids: JSON.stringify([say(D.reads, q.reads), say(D.shutDoors, [...q.shut, ...(q.door ? [q.door] : [])])]),
         cols: G.physics.colliders.filter((c) => Math.hypot(c.x - o.x - cx, c.z - o.z - cz) < 7).map((c) => [c.type, c.x - o.x, c.z - o.z, c.hw, c.hd, c.r, c.rot, c.top, c.bottom, !!c.noStand].map((w) => r3(w) ?? null).join(' ')).sort() }; }
     return res; }, [IDS, BATCH]);
   return { browser, ev, asked, m };
@@ -66,19 +69,27 @@ const WAYS = {
   '27 by the arch, along its south side': [[-55.6, 0.6], [[-58, -1.6], [-60, -1.9]]],
   'S38 to its step and the letter box': [[-41.5, -3.6], [[-43.7, -4.0], [-43.4, -5.6]]],
   'S38 along its south side': [[-43.2, 0.9], [[-45.6, -0.2], [-47.2, -0.2]]],
+  'S36 along its front by the window': [[-43.4, -20.6], [[-44.2, -19.35], [-46.6, -19.35], [-49.0, -19.35]]],
+  'S36 along its lattice gate': [[-50.4, -19.6], [[-50.4, -17.2], [-50.5, -15.4]]],
+  'S40 along its front, over its stoop': [[-40.2, -43.4], [[-41.3, -41.4], [-41.3, -38.4], [-41.3, -36.4]]],
+  'the oasis house along its front, by the yoke': [[-53.6, 48.2], [[-52.6, 46.2], [-53.2, 44.0], [-53.0, 42.2]]],
   'S39 up the beach to its corner and its door': [[-68.5, -11.5], [[-65.6, -10.3], [-64.35, -9.3]]],
 };
 const way = await N.ev((WAYS) => { const r = {}, o = HT.o; for (const [id, [from, pts]] of Object.entries(WAYS)) { HT.put(...from, 0, id.startsWith('S35') ? 2.7 : 40); let q = { r: 'none' }; for (const [x, z] of pts) { q = P.go(o.x + x, o.z + z, { tol: 0.35, maxT: 30 }); if (q.r !== 'arrived') break; } P.settle(); r[id] = { r: q.r, at: HT.here(), clear: HT.clear() }; } return r; }, WAYS);
 console.log('INFO ways', JSON.stringify(way));
 // 4 in and out of each
-const doors = await N.ev((IDS) => { const G = game, D = G.rooms.desert, o = HT.o, r = {};
-  for (const i of IDS) { const s = D.houseDoors.find((q) => q.house === i), q = G.story.doors().find((e) => e.region === 'desert' && e.room && Math.hypot(e.x - s.x, e.z - s.z) < 1.2); if (!q) { r[i] = null; continue; }
+const doors = await N.ev(([IDS, BATCH]) => { const G = game, D = G.rooms.desert, o = HT.o, r = {};
+  for (const i of [...IDS, ...Object.values(BATCH).map((q) => q.door).filter(Boolean)]) { const s = typeof i === 'number' ? D.houseDoors.find((q) => q.house === i) : D.shutDoors.find((q) => q.id === i), q = G.story.doors().find((e) => e.region === 'desert' && e.room && Math.hypot(e.x - s.x, e.z - s.z) < 1.2); if (!q) { r[i] = null; continue; }
     HT.put(s.x - o.x + Math.sin(s.ry) * 0.9, s.z - o.z + Math.cos(s.ry) * 0.9, s.ry + Math.PI); const y0 = HT.here().y, t = P.enter(q.room), id = G.room?.id; let back = null; if (id === q.room) { P.settle(); P.enter('desert'); P.settle(); back = HT.here(); } r[i] = { room: q.room, t: t.r, id, y0, back, clear: HT.clear() }; }
-  return r; }, IDS);
-// the reads and shut doors of the houses in the batch: he stands at each, faces it, and is offered it
-const askAll = (S) => S.ev((BATCH) => { const G = game, D = G.rooms.desert, o = HT.o, r = {};
-  for (const q of Object.values(BATCH)) for (const [L, ids] of [[D.reads, q.reads], [D.shutDoors, q.shut]]) for (const id of ids) { const e = L.find((w) => w.id === id); HT.put(e.x - o.x, e.z - o.z); P.face(e.sill?.x ?? q.at[0] + o.x, e.sill?.z ?? q.at[1] + o.z); const it = G.findInteractable(); r[id] = { it: it && (it.id || it.type || it.label || true), clear: HT.clear() }; }
-  return r; }, BATCH);
+  return r; }, [IDS, BATCH]);
+// the reads and shut doors of the houses in the batch: he walks up to each by the keys, looks at the thing, and is offered it.
+// (Baldino's window: Brosk's own mark is 0.6 m from its spot, and his Talk wins while he stands there: the read is had while he
+//  is off on his round, so the walk waits for that)
+const askAll = (S) => S.ev(([BATCH, WINDOW]) => { const G = game, D = G.rooms.desert, o = HT.o, r = {};
+  for (const q of Object.values(BATCH)) for (const [L, ids] of [[D.reads, q.reads], [D.shutDoors, q.shut]]) for (const id of ids) { const e = L.find((w) => w.id === id), w = WINDOW[id], ex = e.x - o.x, ez = e.z - o.z, tx = w ? w[0] : e.sill ? e.sill.x - o.x : q.at[0], tz = w ? w[1] : e.sill ? e.sill.z - o.z : q.at[1], dx = ex - q.at[0], dz = ez - q.at[1], n = Math.hypot(dx, dz);
+    const from = id === 'baldwin' ? [ex - 1.2, ez + 3.4] : [ex + dx / n * 1.6, ez + dz / n * 1.6]; HT.put(from[0], from[1]); let t = 0; const busy = () => G.npcs.some((p) => p.present && Math.hypot(p.pos.x - e.x, p.pos.z - e.z) < 3); while (busy() && t < 90) { G.step(0.5); t += 0.5; }
+    const go = P.go(e.x, e.z, { tol: 0.35, maxT: 25 }); G.hero.angle = Math.atan2(o.x + tx - G.hero.pos.x, o.z + tz - G.hero.pos.z); const it = G.findInteractable(); r[id] = { it: it && (it.id || it.label || it.kind || true), clear: HT.clear(), go: go.r, at: HT.here() }; }
+  return r; }, [BATCH, WINDOW]);
 const asks = await askAll(N);
 await N.browser.close();
 const O = await session('&deserthouses2212=old'), asksOld = await askAll(O);
@@ -92,10 +103,11 @@ for (const i of IDS) { const n = N.m[i], b = O.m[i], id = NAME[i], hw = n.size[0
   check(`3 ${id}: at his height nothing but the leaf and the posts stands more than 0.25 m out of the walls`, n.out > 0 && n.out < 0.25, { out: n.out, old: b.out });
   const d = doors[i]; check(`4 ${id}: in at its door and out again, free before it`, !!d && d.id === d.room && d.back?.room === 'desert' && Math.abs(d.back.y - d.y0) < 0.25 && d.clear < 0.05, d); }
 for (const [id, q] of Object.entries(BATCH)) { const n = N.m[id], b = O.m[id];
-  check(`1 ${id} drawn in its own plaster and stone, fewer triangles than it had`, n.own > 200 && b.own === 0 && n.tris < b.tris && n.tris < q.most, { tris: n.tris, own: n.own, old: b.tris });
+  check(`1 ${id} drawn in its own plaster and stone, within its bound of triangles`, n.own > 200 && b.own === 0 && (q.less === false || n.tris < b.tris) && n.tris < q.most, { tris: n.tris, own: n.own, old: b.tris });
   check(`2 ${id}: every collider round it the same, number for number`, n.cols.length > 0 && JSON.stringify(n.cols) === JSON.stringify(b.cols), n.cols.filter((c) => !b.cols.includes(c)).concat(b.cols.filter((c) => !n.cols.includes(c))));
+  if (q.door) { const d = doors[q.door]; check(`4 ${id}: in at its door and out again, free before it`, !!d && d.id === d.room && d.back?.room === 'desert' && Math.abs(d.back.y - d.y0) < 0.25 && d.clear < 0.05, d); }
   check(`2 ${id}: its reads and its door where they were`, n.ids === b.ids && !/null\]/.test(n.ids), { new: n.ids, old: b.ids }); }
-check('4 the reads and the shut doors answer from their places as they did', JSON.stringify(asks) === JSON.stringify(asksOld) && Object.values(asks).filter((q) => q.it).length >= 2, { new: asks, old: asksOld });
+check('4 the reads and the shut doors answer from their places as they did', Object.entries(asks).every(([k, q]) => q.it && q.it === asksOld[k].it && q.clear < 0.05), { new: asks, old: asksOld });
 check('3 by the keys along the walls, free everywhere', Object.values(way).every((q) => q.r === 'arrived' && q.clear < 0.05), Object.fromEntries(Object.entries(way).filter(([, q]) => !(q.r === 'arrived' && q.clear < 0.05))));
 check('5 the old switch: the stone boxes back, the model not fetched', N.asked.length > 0 && O.asked.length === 0 && IDS.every((i) => !O.m[i].names.includes('dh2212-plaster') && O.m[i].meshes > 6), { asked: O.asked, meshes: IDS.map((i) => O.m[i].meshes) });
 done();

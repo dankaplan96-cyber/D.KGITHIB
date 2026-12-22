@@ -4,14 +4,17 @@
 Worktree `lba3-w34`, branch `local/deserthouses-2212`, from `1c0de8be4`.
 
 **State:** the owner approved S35 as it is and said yes to the others (22.12), each in a plaster tone of its own, a small step apart
-in one warm family. He approved S39 and building 27 too ("charming, everything is excellent"). Built: S35,
-S39, building 27 and S38.
+in one warm family. He approved S39 and building 27 too ("charming, everything is excellent"). Built: all
+seven houses.
 
 | House | Tone | Its own | Triangles, before → now | Meshes |
 |---|---|---|---|---|
 | S35, the flat house (Hanna's) | sand | the row of jars, the yellow awning, teal shutters | 3,244 → 2,175 | 10 → 6 |
 | S39, the keyhole house (Brosk's) | dusty peach | the red and white awning, red shutters, the old BAR board | 3,664 → 2,069 | 10 → 6 |
 | S38, the domed house (Baldino's) | cream, on the upper storey only | more stone, the gold dome, the telescope, the boarded door; faded blue shutters | 7,802 → 4,206 (all on its plot) | in the island's batch |
+| S36, the granite house (Tarra's) | its own light granite tone | its keyhole door and lattice gate, red band, teal coping | 1,059 → 1,494 (all on its plot; the model 1,312, the kit's 877) | in the island's batch |
+| S40 (Bashir's) | its own peach | red shutters, the FERRY TICKETS board, five-sided domes | 2,124 → 2,513 (all on its plot; the model 2,056) | in the island's batch |
+| The house by the oasis (Safi's family's) | cream | a water carrier's yoke with two skins by the door, blue shutters | 3,010 → 1,929 | 9 → 6 |
 | Building 27 (Lumi's) | pale ochre | its blue shutters, one of Lumi's rugs airing over the parapet | 3,010 → 1,760 | 9 → 6 |
 
 ## What S35 is now
@@ -53,13 +56,25 @@ its 2,175, the three windows 378.
 - **Its triangles:** the model is 2,700, over S35's 2,175, because of its two storeys and ten windows. The count in the table takes
   everything on its plot, the dome (1,040), the telescope, the letter box and part of the market stall with it.
 
+## S36, S40 and the house by the oasis
+- **S36** got only what it lacked. Its keyhole door, lattice gate and corner caps are the kit's own faces, taken over as they are. Its
+  window is 26 cm deep, with a wooden frame behind the teal lattice and a rounded sill; its corners, foot, red band, cornice and coping
+  have rounded edges; the wall is one calm surface in its own tone where it was a patchwork of flat squares.
+- **S40** keeps its peach and stays an adobe house: no stone shows. Its six windows are set in, their red shutters open or ajar; the foot is
+  thicker, the corners rounder (26 cm), a smooth roll stands where the brick course ran between the storeys. The stoop is as before.
+- **The house by the oasis:** its second window stood half behind the door's post. Both are 0.58 m wide now, moved up to 0.6 m, clear of
+  the door; one new window on the side to the pump, three vents at the back.
+- These two have more triangles than they had: S36's kit model had flat squares and sharp edges, S40 was two plain boxes with six dark
+  panels. Both stay under S35's 2,175.
+- One house alone as before, for a comparison: `?deserthouses2212=old-graniteHouse` (piece names as in the JSON, joined by commas).
+
 ## Unchanged
 The collider (5.6 x 5.9 m, top 5.42), the door, its ring and landing, the lantern, the people's spots, the roof's height, the
 camera (the house was and is seen through by its collider, and Twinsen by his silhouette). `tests/deserthouses2212.mjs` compares
 every collider within 7 m and the door's numbers with the switch off.
 
 ## How it is made
-- `tools/blender/deserthouses2212_poly.py` → `assets/poly/deserthouses2212.json` (67 KB), the kits' format (`kitpack.js`),
+- `tools/blender/deserthouses2212_poly.py` → `assets/poly/deserthouses2212.json` (406 KB, the seven houses), the kits' format (`kitpack.js`),
   with two slots more, `plaster` and `rubble`.
 - `src/game/deserthouses2212.js` paints the plaster, puts UVs in metres on the two slots and adds the house to its own batch.
   `desert.js` calls it in the village's loop (4 lines); without the model or with the switch the boxes are drawn as before.
@@ -74,9 +89,9 @@ every collider within 7 m and the door's numbers with the switch off.
 3 the windows close up: the camera moved in by hand.
 6 S39's corner from the beach, 8 building 27's corner from the lane: the play camera. 7 and 9 the two close up, by hand.
 10 S38's corner, 12 S38 from the lane: the play camera. 11 the whole of it and 13 close up, by hand. The spotted rocks beside it are
-the old ones: DESERTBLEND's are not in this branch.
+the old ones: DESERTBLEND's are not in this branch. 14 S36 from the plaza, 16 S40's corner, 18 the oasis house: the play camera. 15, 17 and 19
+the same three close up, by hand.
 
-## Still to come
-S36 (depth at the windows, soft shading) and S40 (window depth, edges,
-shading; its peach stays). Last, the house by the oasis (HOUSES[3], Safi's family's), the
-only grey brick box left.
+## The read at Baldino's window
+`baldwin` (desertpolish4.js) is read by the keys while Brosk is off on his round. While he stands at his stall his own mark is 0.6 m from the
+read's spot, and facing the window gives his Talk. So it is since DESERT-1812 put the stall there; this work does not change it.
