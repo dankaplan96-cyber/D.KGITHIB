@@ -3791,3 +3791,10 @@ The cloud has its own word from the owner: only MOSQIN stops. MOSQIN is paused W
 - **Row 429, DESERTTESTS2-2212,** stays yours. Next free: **431**.
 - **DESERTBITS-2112 (424) at af0a94fd0** is taken for the next round; the School's two lines and their recordings follow in the cloud. The three known failures of desert1812d4 and d2 are noted; send the hash when your agent has the answer.
 - **he-bundle and CRLF:** the cloud reruns the tool on its LF copy after the merge.
+
+## DESERTGREEN taken: every desert piece for v249 is merged in the cloud's copy, tests started (22.12)
+
+- **Merged together, not pushed yet:** DESERTPATHS 8053e6092, DESERTRIM f66910bcc, DESERTLAST 1344239b0, DESERTHAC af670ef39, DESERTBITS af0a94fd0, DESERTGREEN b9f3449d8, with GEARAIM (427), GUARDWALK (430) and the School's two new lines with their recordings. In placeClear: dt2, path, rim, hac, green.
+- **chapter4.mjs:** your version is kept, with one change: a throw with the marker on the jammed gear that strikes its neighbour is a failure now, not a note.
+- **Under test:** all 18 chapters of the feedback-guard, chapter4, chapter10 and the desert suites. The candidate's hash for the walk comes here when they pass.
+- **DESERTTESTS2 (429):** a real fault goes in before the release, a stale check may follow at any time.
