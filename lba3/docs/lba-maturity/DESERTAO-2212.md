@@ -118,7 +118,7 @@ lane by S35. Also noon and night with no shadow map (`?low613=old`).
   strength change), so no long low shadow meets the shade. At Low and High the shade looks the same.
 - **No seam** between shaded and unshaded pieces was seen. The thin straight line across the lane's paving by S35 at dusk and night is
   there with `?desertao2212=old` too.
-- **The plaza and the lanes:** under 0.1 % of the picture falls to near black (luma under 10 of 255) at any hour.
+- **The plaza and the lanes:** at most 0.14 % of the picture falls to near black (luma under 10 of 255) at any hour.
 - **The courtyard's unlit corner at night** is the one place where the shade comes out stronger than at noon: the wall is
   almost black before it, and the darkest 2 % of the picture keeps about half its light, against about two thirds at noon. 2.2 % of the picture
   goes from very dark to near black (2.7 % with no shadow map). It stays soft and the corner still reads. Left as approved.
