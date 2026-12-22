@@ -405,3 +405,6 @@ Twinsen and Zoé": head, hair, nose, tunic, round shoulders) sent as requests. N
 `archivist_b`, queue 9.
 
 **14.12 (the RTX 4060 desktop):** STONEKIT-153 (ORDER-153) committed on `local/order-153`, not pushed (the owner pushes). Left for the cloud: placing it; end pieces for runs; the dark risers in shade.
+
+## DESERTHOUSES-2212 (22.12.2026)
+S35, the flat house of Port Ludo: exported, loaded in the game, visually inspected, integrated behind `?deserthouses2212=old`. Next: the owner's word on it, then the town's other houses (`docs/lba-maturity/DESERTHOUSES-2212.md`).
