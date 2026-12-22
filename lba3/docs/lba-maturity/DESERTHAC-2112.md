@@ -14,7 +14,7 @@ square windows behind the switch), `deserttown2build.js` (its lane, kerb and cop
 |---|---|---|
 | Courtyard walls | bodies 98 and 99, 2.97 m, three arched windows each | 2.97 m at z −122.2 and −115.2, arched openings with an iron lattice one sees through, one calm course of the town's coping |
 | Way in | none from outside (its courtyard opened from the house) | an arched gateway in the south wall, 1.5 m, where the old gate gap was: the Esmer base's second way out comes up in the yard. It takes the first of that wall's three windows |
-| Fountain planter | body 100, 2.23 m square, in the middle | 2.1 m square, 0.74 m high: a plastered basin with a dressed rim, still water, a planter with a low shrub. 15 cm east of the original's spot, so the iron door keeps its way |
+| Fountain planter | body 100, 2.23 m square, in the middle | 2.1 m square, 0.74 m high: a pale plastered basin (the original's is pale) with a plain foot and a dressed rim, still water, a planter with a low shrub. 15 cm east of the original's spot, so the iron door keeps its way |
 | Courtyard floor | brown | the terrain's trodden earth, brown |
 | House windows | four arched windows on the guest house's west side | four, over its string course, in place of two square ones |
 | Cobbled apron | round the house, short of the bar's door, at 1.71 m | the same outline squared up to our houses (the original's is turned 5°), level at 1.70 m, in DESERTTOWN2's stones and kerb |
@@ -34,7 +34,8 @@ other pieces all over the island. Its eight pieces are pinned where they stood.
   side. They would look like doors that open; the owner's rule is one door only. Its roof hatch: none added (the closed
   lid drawn on the bar's roof since DESERT-73 stays as it was).
 - The six patterned tiles in the original's courtyard floor, its striped roof bands and humped parapets: not asked for.
-- A cactus against the guest house's front went: it stood on the apron.
+- The cactus against the guest house's front, by the old wall opening: it stood where the apron is, and the original has
+  none there (its only cactus by the Hacienda is out on the sand to the east, at (64.9, −116.1)).
 
 ## Tests
 
