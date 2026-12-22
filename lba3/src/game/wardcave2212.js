@@ -37,7 +37,7 @@ const jetM = () => M('wc_jet', () => {
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
   const m = new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, side: THREE.DoubleSide }); m.name = 'wc_jet'; m.userData.noShadow = true; return m; });
 const shaftM = () => M('wc_shaft', () => {
-  const t = canvasTex(64, 128, (x, W, H) => { const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, 'rgba(255,240,205,0.6)'); g.addColorStop(0.7, 'rgba(255,238,200,0.25)'); g.addColorStop(1, 'rgba(255,236,196,0)'); x.fillStyle = g; x.fillRect(0, 0, W, H); });
+  const t = canvasTex(64, 128, (x, W, H) => { const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, 'rgba(255,240,205,0)'); g.addColorStop(0.3, 'rgba(255,240,205,0.5)'); g.addColorStop(0.7, 'rgba(255,238,200,0.25)'); g.addColorStop(1, 'rgba(255,236,196,0)'); x.fillStyle = g; x.fillRect(0, 0, W, H); });
   const m = new THREE.MeshBasicMaterial({ map: t, color: '#fff0cc', transparent: true, opacity: 0.42, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, fog: false }); m.name = 'wc_shaft'; m.userData.noShadow = true; return m; });
 
 // a jet: a stream from its mouth across the throat, thin at the iron and frayed at the far rock, falling a little
