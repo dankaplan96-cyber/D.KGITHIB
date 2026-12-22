@@ -5,7 +5,9 @@
 // baked in them). Two slots more than the kits': `plaster`, on a calm lime plaster painted here (a 4 m tile: broad soft
 // clouds, a fine grain, two hairlines), and `rubble`, the old grey stone under it, on the houses' own stone texture.
 //   PIECE   kesh.js HOUSES' index → its piece: S39 the keyhole house, building 27 on the lane, S35 the flat house
-// ?deserthouses2212=old: every house as before; =old-graniteHouse (several joined by commas): only that piece's.
+// `dark`, a house's inner box: it keeps the sun out of the rooms in the shadow map and is not drawn (darkM below).
+// ?deserthouses2212=old: every house as before; =old-graniteHouse (several joined by commas): only that piece's;
+// =old-dark: the inner boxes drawn, as they were until the night look of 22.12.
 import * as THREE from 'three';
 import { makeKit, kitMaterial } from './kitpack.js';
 import { ctex, tm, wrap9 } from './kit.js';
@@ -46,6 +48,10 @@ export const ashlarTex = () => ctex('dh2212-ashlar', 512, 512, (x, S) => {
 const ashlarM = () => tm(ashlarTex(), { rough: 0.92, vc: true });
 const plasterM = () => tm(plasterTex(), { rough: 0.94, vc: true });
 const rubbleM = () => tm('stone', { rough: 0.92, vc: true });
+// the inner box's: the play camera passes through a house beside a lane, and saw it as a black block. Not visible, so the
+// main pass has no draw of it; engine/shadowcull.js casts a still mesh by its triangles alone, on a material of its own
+let DARK = null;
+const darkM = () => { if (!DARK) { DARK = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false }); DARK.visible = false; DARK.name = 'dh2212-dark'; } return DARK; };
 
 // a slot's geometry with world-metre UVs: each triangle on its own plane's two axes (kit.js boxUV's rule, whole triangles)
 const UVD = new Map();
@@ -77,6 +83,7 @@ function put(B, name, x, y, z, ry = 0, m = 1) {
     if (kind === 'plaster') B.add(planar(name, kind, PLASTER_TILE), plasterM(), x, y, z, 0, ry, 0, m, 1, 1);
     else if (kind === 'rubble') B.add(planar(name, kind, STONE_TILE, STONE_Y), rubbleM(), x, y, z, 0, ry, 0, m, 1, 1);
     else if (kind === 'ashlar') B.add(planar(name, kind, ASHLAR_TILE), ashlarM(), x, y, z, 0, ry, 0, m, 1, 1);
+    else if (kind === 'dark') B.add(DH2212_KIT.geometry(name, kind), Q22.includes('old-dark') ? kitMaterial('cloth') : darkM(), x, y, z, 0, ry, 0, m, 1, 1);
     else B.add(DH2212_KIT.geometry(name, kind), kitMaterial(kind), x, y, z, 0, ry, 0, m, 1, 1);
   }
   return true;
