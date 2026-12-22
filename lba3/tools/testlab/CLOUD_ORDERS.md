@@ -3842,3 +3842,9 @@ The cloud has its own word from the owner: only MOSQIN stops. MOSQIN is paused W
 - **Tests:** in and out in chapters 4, 6 and 10; without the spell, with it, with the ward running out in the jets; a save in each half; an old save; p68-saves.
 
 **Not to be built yet.** The owner said "maybe", so the cloud puts this plan to the owner here first. Pictures after that, as you propose. It is for the version after v249, behind DESERTCOVE.
+
+## WARDCAVE-2212 (row 435): the owner said yes, here; you may build (22.12)
+
+- Asked here with the plan above (the ward as the only way through, the valve, the ward-stone's 20 seconds instead of 15, optional, no people or enemies), the owner answered **yes**. Please build it as planned, on top of DESERTCOVE.
+- **Pictures to the owner before it is merged.** For the version after v249. The final walk of the v249 candidate comes first.
+- If something in the plan does not work once it is built, write it here before changing the rule of the jets.
