@@ -1,7 +1,7 @@
 // DESERTBLEND-2212 (src/game/desertblend2212.js; docs/lba-maturity/DESERTBLEND-2212.md): Desert Island's rocks and palms from
 // Blender. What is drawn changes; where he can go does not. Short, chapter 4 (base-07-dig), the island built as in play:
-//   1  ring    the kit's rocks on every peak, none over 3.4 m; nothing of them more than 0.2 m
-//              over the ground out of the ring's colliders at his height
+//   1  ring    the kit's rocks on every peak, none over 3.4 m; where he can stand beside it
+//              (every 0.15 m) his feet are not in the drawn rock: nowhere over 0.25 m, over 3 cm in under 1 % of the places
 //   2  spots   the two spotted rocks at their heights, inside their own colliders at his height; their spots' UVs there
 //   3  palms   as many as before, each trunk's collider at its place and no wider; the crowns' heights within 12 %; the
 //              oasis's crowns sway, its level still tints the leaves
@@ -39,6 +39,10 @@ const n = await S.ev(async () => {
   let hi = -9, spill = -9, at = null; const top = M.PEAKS.map(() => -9), V = [];
   for (let i = 0; i < p.count; i += 3) for (const [a, b, c] of [[1, 0, 0], [0, 1, 0], [0, 0, 1], [1 / 3, 1 / 3, 1 / 3], [0.5, 0.5, 0], [0, 0.5, 0.5], [0.5, 0, 0.5]]) V.push([0, 1, 2].map((k) => p.array[i * 3 + k] * a + p.array[i * 3 + 3 + k] * b + p.array[i * 3 + 6 + k] * c));
   for (const [x, y, z] of V) { hi = Math.max(hi, y); M.PEAKS.forEach(([a, b, , r], k) => { if (Math.hypot(x - a, z - b) < r * 0.9) top[k] = Math.max(top[k], y); }); const h = H(x, z); if (h > 0 && y > h + 0.2 && y < h + 1.8) { const d = out(x, z); if (d > spill) { spill = d; at = [x, y, z].map((v) => +v.toFixed(2)); } } }
+  // his feet: the drawn ring over the floor wherever he can stand
+  const THREE = await import('three'), mesh = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ side: THREE.DoubleSide })), ray = new THREE.Raycaster(), Ph = G.physics, feet = { n: 0, over: 0, worst: 0, at: null };
+  for (let x = -130; x <= -87; x += 0.15) for (let z = -92; z <= -28; z += 0.15) { if (M.rimIn(x, z) < -0.7 || H(x, z) < 0.25) continue; const y = Ph.groundAt(TT.o.x + x, TT.o.z + z, 40); if (Ph.blockedAt(TT.o.x + x, TT.o.z + z, y, 0.4) || Ph.terrain.slopeAt(TT.o.x + x, TT.o.z + z) > 1.1) continue; feet.n++;
+    ray.set(new THREE.Vector3(x, 9, z), new THREE.Vector3(0, -1, 0)); const h = ray.intersectObject(mesh, false)[0], s = h ? h.point.y - y : -9; if (s > 0.03) feet.over++; if (s > feet.worst) { feet.worst = +s.toFixed(2); feet.at = [+x.toFixed(2), +z.toFixed(2)]; } }
   const spots = T2.ROCKS.map((q) => { const e = B.blendSpotted(q.k, [1, 1, 1]), v = e.attributes.position; e.computeBoundingBox(); const y0 = H(q.x, q.z), mine = D.dt2.solids.filter((s) => s.id === 'rock' && Math.hypot(s.x - q.x, s.z - q.z) < 2.2); let far = -9;
     for (let i = 0; i < v.count; i++) { const y = v.getY(i); if (y > 0.05 && y < 1.8) far = Math.max(far, Math.min(...mine.map((s) => Math.hypot(q.x + v.getX(i) - s.x, q.z + v.getZ(i) - s.z) - s.hw))); }
     return { h: +e.boundingBox.max.y.toFixed(2), want: q.h, far: +far.toFixed(2), tris: tris(e), uv: !!e.attributes.uv, y0 }; });
@@ -46,11 +50,11 @@ const n = await S.ev(async () => {
   const K = B.BLEND_KIT, shade = Object.keys(K.data().pieces).filter((k) => /^palm/.test(k)).map((k) => { const v = +k.slice(-1).replace(/[ABC]/, (q) => 'ABC'.indexOf(q)), N = B.blendPalm(v, /Dry/.test(k)); return [k, +(lum(N.fronds) / lum(K.geometry(k, 'cloth'))).toFixed(2), tris(N.trunk) + tris(N.fronds), +N.top.toFixed(2)]; });
   const c0 = CROWNS().map((q) => q.rotation.x); G.step(1.1); const c1 = CROWNS().map((q) => q.rotation.x);
   D.oasis.setLevel(1); const wet = CROWNS()[0]?.children[0].material.color.getHexString(); D.oasis.setLevel(0.15); const dry = CROWNS()[0]?.children[0].material.color.getHexString();
-  return { ring: { rocks: K.data().ring.length, tris: tris(g), hi: +hi.toFixed(2), low: M.PEAKS.map(([a, b, y], k) => [a, b, y, +top[k].toFixed(2)]).filter((q) => q[3] < q[2] - 0.35 || q[3] > 3.4), spill: +spill.toFixed(2), at }, spots, shade, sway: c0.length && c1.some((v, i) => Math.abs(v - c0[i]) > 0.002), crowns: c0.length, wet, dry, sol: SOL() };
+  return { ring: { rocks: K.data().ring.length, tris: tris(g), hi: +hi.toFixed(2), low: M.PEAKS.map(([a, b, y], k) => [a, b, y, +top[k].toFixed(2)]).filter((q) => q[3] < q[2] - 0.35 || q[3] > 3.4), spill: +spill.toFixed(2), at }, feet, spots, shade, sway: c0.length && c1.some((v, i) => Math.abs(v - c0[i]) > 0.002), crowns: c0.length, wet, dry, sol: SOL() };
 });
 const { sol: solN, ...show } = n; console.log('INFO', JSON.stringify(show));
 check('1 a rock on every peak at its height (0.35 m), none over 3.4 m', n.ring.low.length === 0 && n.ring.hi < 3.4, n.ring);
-check('1 no rock more than 0.2 m out of the ring\'s colliders at his height', n.ring.spill < 0.2, { spill: n.ring.spill, at: n.ring.at });
+check('1 his feet beside the ring: not in its rock (0.25 m at most, over 3 cm in under 1 % of the places he can stand)', n.feet.n > 1500 && n.feet.worst < 0.25 && n.feet.over < n.feet.n * 0.01, n.feet);
 check('2 the spotted rocks: their heights (5 %), inside their colliders at his height (0.35 m), their spots\' UVs', n.spots.every((s) => Math.abs(s.h / s.want - 1) < 0.05 && s.far < 0.35 && s.uv), n.spots);
 check('3 the oasis\'s crowns sway, and its level tints the leaves', n.sway && n.crowns === 3 && n.wet !== n.dry, { sway: n.sway, crowns: n.crowns, wet: n.wet, dry: n.dry });
 check('5 the baked shading: every palm\'s fronds darker for it, none black', n.shade.length === 6 && n.shade.every(([, k]) => k < 0.97 && k > 0.55), n.shade);

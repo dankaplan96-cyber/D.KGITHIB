@@ -38,6 +38,8 @@ coordinator: the ridge under them must be worn and broken like them); then this 
   The outline, gaps, colliders and the ground's heights are untouched.
 - **Its colour** is the cliff's own texture and nearly the terrain's tint, drawn larger and at under half its contrast, so the
   faces are calm. One material, as before.
+- **Left as it is** (approved by the owner 22.12): from the sea, a brown strip of the terrain's old rock paint shows at the
+  waterline in places.
 - **The spotted rocks** keep their places, heights, colliders and our leopard drawing. The drawing now runs round each chunk
   instead of being cut at every face.
 
@@ -77,11 +79,18 @@ generator's `bake()`, and store only one shading byte a vertex, looked up by pos
 geometry stays the source, and a piece that has changed since simply stays unshaded. The walls, the fountain and the deck's
 materials need vertex colours on (`vc`), which makes one new material for each that is shared with something unshaded.
 
-## DESERTBITS-2112 merged
+## After a merge: does the ring need making again?
 
-af0a94fd0 is merged in, and the ring laid out again on its new deck's ground and trimmed colliders. When
-`desertrim2112.js`, the bell deck or that ground changes again, run `tools/blender/desertblend2212_ground.mjs`, then the
-generator.
+af0a94fd0 (DESERTBITS-2112) is merged in, and the ring is laid out on its new deck's ground and trimmed colliders.
+
+The ring is the only piece that depends on the island: on the ground's heights between x -136 and -82, z -95 and -24, the
+ring's colliders, the slots beside the deck, and `desertrim2112.js`'s peaks and runs. The palms and the spotted rocks depend
+on nothing. After any merge that touches `desert.js` `heightFn`, `desertflat.js`, `desertrim2112*.js` or `desertbits2112.js`:
+
+1. Run `SERVE=1 node tools/blender/desertblend2212_ground.mjs` (from `lba3/`). It writes `desertblend2212_ground.json` again.
+2. If git shows no change in that file, and the peaks and runs are the same, nothing needs making again.
+3. If it changed, run the generator (about a minute), then look at the ring again from the land side: the layout is drawn by
+   lot from the ground, so a changed ground can move teeth.
 
 ## Tests
 
