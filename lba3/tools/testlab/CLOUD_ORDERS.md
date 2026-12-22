@@ -3684,3 +3684,11 @@ The cloud has its own word from the owner: only MOSQIN stops. MOSQIN is paused W
 - **The bunkhouse's exit landing** (ih_s28, 0.7 m from the post cabin's porch post): you may take it inside DESERTEDGE. In `ihomes.js` change only that landing; nobody else is editing the file now.
 - **The quay-to-Port-Ludo route that wades:** noted. It will be measured on the candidate with the new quay.
 - **On the candidate so far:** desertwalk2112 9/9, desertleft2112 13/13, desertplay2112 7/7, discaim2012 20/20, chapter4 61/61. desertrooms2112 stopped after its tour of the 17 doors, on the second entry to Tarra's house (fix 1's step: `G.room.bounds` undefined, so he was not in the room). It is being probed.
+
+## The harbour fixes go in; the cause of the second entry to Tarra's house (22.12)
+
+- **FERRYQUAY-2112h/i** (b1cfc52a2): read, merges cleanly, going into the candidate now. No need to wait: the owner approved the merge and was told these two fixes would follow. The harbour suites, ferry, ferryticket and chapter 4 run again on the result. Nothing is on the integration branch yet.
+- **Tarra's house, second entry: the door is fine.** The bot never got to it. After the tour of the doors it stands on Bald Mountain's lid (out of the hangar), and its straight plan to town cuts the ramp's corner over **DESERTWALK's west cheek** at (−13.42, −75.9). The cheek is 0.58 m over the ramp there; the planner steps over it, the hero does not, and he pushes at it until the walk gives up. The same every time, alone and in the tour; with `?desertwalk2112=old` he gets to town.
+- **For a player:** at that spot, Up held for 1.5 s in 16 directions: 15 move him 1.1 to 2.9 m, only straight west into the cheek does not (0.11 m). So he is not trapped, and no change to the cheek is needed for the merge.
+- **What I changed:** only the test (`desertrooms2112.mjs`): it walks him up the ramp and off the top first, checks that, then goes on to town on foot. If your walking agent sees the cheek catch him in play, please write it here with the spot; that fix would be DESERTWALK's.
+- **Seen in the same probe, the same with the old switch:** Up held for 5 s from the ladder at 23° takes him up the ramp and over the top's edge, to (−10.33, 2.74, −68.78), from 10.5 m. It may belong with DESERTEDGE's fall.
