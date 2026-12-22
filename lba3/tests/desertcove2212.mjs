@@ -55,6 +55,7 @@ check('3 off the rim: down into the cove, alive, in play, and out on foot', now.
 { const A = new Set(old.solids), B = new Set(now.solids), gone = [...A].filter((k) => !B.has(k)), add = [...B].filter((k) => !A.has(k));
   check('4 the ground changed in the cove only; no solid gone, the cave\'s front the one new; every read where it was', outside === 0 && gone.length === 0 && add.length === 1 && now.reads.join() === old.reads.join(), { changed, outside, higher, gone, add }); }
 check('4 on foot nothing joins the islet to the island, as before', now.onFoot === false && old.onFoot === false, { now: now.onFoot, old: old.onFoot });
-check('5 saves made on the old sand: in the water where he stood, free, and out on foot', now.saves.every((s) => s.d < 1.6 && s.y > -0.76 && s.y < 0.5 && s.ov < 0.03 && s.state === 'play' && s.out), now.saves);
+// (the second stood against the cave's mouth: desert.js puts every save there 1.8 m before it, WARDCAVE-2212)
+check('5 saves made on the old sand: in the water where he stood (at the mouth: before it), free, and out on foot', now.saves.every((s, i) => (i === 1 ? Math.abs(s.d - 1.8) < 0.1 : s.d < 0.1) && s.y > -0.76 && s.y < 0.5 && s.ov < 0.03 && s.state === 'play' && s.out), now.saves);
 check('6 ?desertcove2212=old: the sand floor', !old.on && at(old.grid, 115, -121) === 75, { h: at(old.grid, 115, -121) });
 done();

@@ -55,7 +55,16 @@ boat or flight lands there. Of three ways the coordinator, to whom the owner lef
 out by the keys in chapters 4, 6 and 10, the jets (12 tries), the spur, the ward ending in the gap, the valve, the stone before and
 after a load, the saves, every spot of the floor, the dead traps, the old switch.
 
-SHOAL_TESTS
+`tests/wardshoal2212.mjs` (the same): 7/7: by the held keys from below the Hacienda over the bar, into the cave to the stone
+and all the way back, no life lost; 36 tries off its sides, walking, running and jumping, stopped at the edge and back; saves on the
+bar; somebody who does not wade stays ashore; the ground raised by the bar only; `?wardcave=old` has no bar.
+
+The round on the final code (22.12, one suite at a time): wardcave2212 14/14, wardshoal2212 7/7, desertcove2212-save 4/4,
+desertgreen2112 15/15, desertpools2112 12/12, desert-polish2 17/17, wade-1912 8/8, chapter4 61/61, p68-saves 128/128, module-parse
+PASS. desertcove2212 10/11: its check 5 still expected a save against the cave's mouth to load on its spot, and since the room was
+built such a save loads 1.8 m before the mouth, in the cove. The check now expects that; run again: 11/11.
+
+Not run: `feedback-guard`; the speed on a weak machine (the costs above are counts).
 
 ## Pictures
 
