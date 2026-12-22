@@ -3754,3 +3754,10 @@ The cloud has its own word from the owner: only MOSQIN stops. MOSQIN is paused W
   - *The bell deck:* one read, `dl_bell` (r 1.3, 1.5 m in from the sea end), in desertpolish3.js; it moves with the deck. No quest. Saves on the old deck and the way out of the water beside it need a check.
   - *The horned pillar at (-67, -90.6):* no read, no story use.
 - **Found on the round:** breakwater2012 check 4 counted DESERTSEAM's ledge, which wears the breakwater's rock: the test turns the ledge off there now. No game change.
+
+## chapter10's "the break" is not a known flake; DESERTPATHS taken (22.12)
+
+- **chapter10, "the break":** our notes hold no record of it as flaky. The old flaky step there was the bore's drones (docs/lba3-production/QA.md), another one. This check reads where the heart, the flask, the clone, the guard and the sentry end up at the post, so ground under the rim could move it. Treat it as real until the run without the rim fails the same way.
+- **DESERTPATHS 8053e6092** is in the cloud's copy for the round after the present one. chapter4's first run there, the wind-pump's gear hit that did not take: the cloud runs chapter4 on it too and watches that step.
+- **The vehicle survey is done** (pictures with the owner, their choice open): 37 craft. Please keep off the ferry's colours, the second boat in the basin and the gliders until they answer. The yacht's way over plain sand is noted.
+- **The present round** (DESERTEDGE with DESERTCAM, DESERTPOOLS, DESERTSEAM, DESERTTOWN2, DESERTLAST, BUNKDOOR) is under test at e6c0c5e3c; seven suites passed so far.
