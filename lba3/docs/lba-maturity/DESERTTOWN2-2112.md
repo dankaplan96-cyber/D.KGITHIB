@@ -140,7 +140,35 @@ Every lane ends in a kerb on level ground, where a pale path can meet it:
 
 ## Tests
 
-TESTS
+All at 945977994, automated runtime only (headless Chromium on the desktop's RTX 4060), one at a time on 22.12.
+
+| Suite | Result |
+|---|---|
+| `deserttown2` (new) | 11/11 |
+| `harbourflat2012` | 6/6 |
+| `desertown2112` | 17/17 |
+| `finish2112` | 2/2 |
+| `desertwalk2112` | 9/9 |
+| `chapter4` | 61/61 |
+| `module-parse` | pass |
+| `feedback-guard`, chapter 4 | 13/13 |
+| `breakwater2012` | 6 pass, 1 fail, not from this work: with `?deserttown2=old` it fails the same check. Its old switch no longer brings the flagstones back, because FINISH-2112 paves the breakwater's slabs under either switch |
+| `desertrooms2112` | 32 pass, then it stops at the planner error known on this base |
+| `desert-break` | 11 pass, 1 fail, part C: the camera is closer than 5 m for 72 % of the walk out from the café's counter. The base has the same 72 % (limit 60 %); the cloud is on it |
+
+**No older test file was changed.** Two levels that `harbourflat2012` reads from `desertflat.js` changed on purpose:
+- The town's step by the south quay is level at 1.85 m. It was a slope from 2.3 m, drawn as sand.
+- The yard's east edge ends at z −77, where the apron's wall begins, not at −82.
+
+`desertown2112` still walks "up from the sand east of the quay" and arrives, but by another way: its walker plans its own
+route, and the bank it used to climb is a wall now. The check does not show which way it went.
+
+First runs that failed, and what was wrong: the ground came through the yard's built ramp (`desertown2112`); the lawn's
+easing reached into the town's paving at the gate (`harbourflat2012`); the ground was drawn level with a wall's top by
+the same ramp (`deserttown2`). All three were mended in the source. In `deserttown2` itself two checks were corrected:
+a rock's foot may be buried where the ground rises behind it, and a house he walks into needs no E prompt.
+
+Not checked: played by hand, other chapters than 4, Low and Medium quality, night light, frame rate or memory.
 
 ## Pictures
 
