@@ -61,7 +61,7 @@ Counted in the running game with each part switched off in turn (all meshes, the
 | The mole's corner | not counted; walls, coping and paving are longer, no piece added |
 | **Outdoors, all together** | **-1,107** |
 
-No new texture and no new light. Draw calls outdoors, frame rate, and Low and Medium quality were not measured.
+No new texture and no new light. Draw calls outdoors and frame rate were not measured.
 
 ## Tests
 
@@ -69,6 +69,11 @@ Automated runtime on the desktop's graphics card, one suite at a time.
 
 | Suite | Commit | Result |
 |---|---|---|
+| `finishcit2212`, all parts | 5901ae585 | 26 of 26 |
+| `path-ends` (`ONLY=citadel`) | 5901ae585 | 5 of 5 |
+| `module-parse` | 5901ae585 | PASS |
+| `feedback-guard` (`CHAPTERS=1,2,3`) | 5901ae585 | 30 of 30 |
+| `finish2112` | 5901ae585 | PASS |
 | `finishcit2212` ROAD, FLOORS | a5f8f542b | 8 of 8, 4 of 4 |
 | `finishcit2212` C1, C2, SAVES, PEOPLE, OLD | a5f8f542b | 14 of 14 |
 | `path-ends` (`ONLY=citadel`) | a5f8f542b | 5 of 5 (2 failed before this work: the kerb of item 6 and the mole) |
@@ -81,8 +86,23 @@ Automated runtime on the desktop's graphics card, one suite at a time.
 | `chapter1` with `QUERY=closeup613w1=old` | a5f8f542b | 36 of 36 |
 | `chapter2` | 8d66bcf20 | 17 pass, 5 fail from the lighthouse's broadcast on; the same five on the base. The suite predates the dials' close-up (DIALS-613, CLOSEUP-613): its E presses turn the first dial only. With the close-ups off it cannot reach the third dial. What follows the broadcast in chapter 2 was not run here |
 
-a5f8f542b differs from 8d66bcf20 by the mole's corner only. Not checked: Low and Medium quality, night, frame rate, and the
-camera while walking.
+a5f8f542b differs from 8d66bcf20 by the mole's corner only.
+
+## The last look: dusk, night, the three qualities, walking
+
+Each place at dusk and at night, at Low, Medium and High (`night.jpg`), and walks at night up and down the road and the
+promenade's flight at all three. Three faults, all mended:
+
+- **The museum's door** (`night-museum.jpg`): the new earth lies in the house's shade at every hour and went nearly black at
+  night. It is paler there now; in daylight it still reads as shaded.
+- **The way down the road** (`night-road-down.jpg`): from behind, the post at the landing's corner hid Twinsen for 3.2 s of an
+  8 s walk, against 1.2 s on the old, higher road. The three posts of that wall are 0.4 m lower: 1.2 s again.
+- **The base course of the wall beside the road** (`night-course.jpg`): a pale strip that glowed at dusk and at night. It takes
+  a third of the wall's lift in the shade now and keeps the wall's tone.
+
+Flicker: with the camera moved by 4 to 8 mm, at most 120 more pixels of 230,400 change than on the old ground, and at
+more than half of the views fewer. The water office's
+door keeps a small dark wedge of its house's shadow. Not measured: frame rate, draw calls.
 
 ## Pictures
 
