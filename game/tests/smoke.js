@@ -46,8 +46,8 @@ const ok = (name, cond, info) => { checks.push([name, !!cond, info]); console.lo
 
   // 6. tower floor and daily challenge
   await p.evaluate(() => { player.story.day_done_1 = true; openTower(); towerStart(1); towerFight(); }); await p.waitForTimeout(2700); await drain(10);
-  await p.evaluate(() => { battle.enemy.hp = 1; battle.enemy.spd = 1; battle.phase = 'MOVES'; battle.moveIndex = 0; battleConfirm(); });
-  for (let i = 0; i < 12 && !(await p.evaluate(() => gameState === 'TOWER')); i++) await drain(6);
+  for (let i = 0; i < 14 && !(await p.evaluate(() => gameState === 'TOWER')); i++) {   // act only on the menu, and again if the blow missed
+    await p.evaluate(() => { if (battle && battle.phase === 'MENU') { battle.enemy.hp = 1; battle.enemy.spd = 1; battle.phase = 'MOVES'; battle.moveIndex = 0; battleConfirm(); } }); await drain(6); }
   ok('tower floor', await p.evaluate(() => gameState === 'TOWER' && player.tower.best === 1));
   await p.evaluate(() => dailyFight()); await p.waitForTimeout(2700); await drain(10);
   await p.evaluate(() => { battle.enemy.hp = 0; winBattle(); });
@@ -95,6 +95,31 @@ const ok = (name, cond, info) => { checks.push([name, !!cond, info]); console.lo
   for (let i = 0; i < 30 && !(await p.evaluate(d => player.day === d + 1 && gameState === 'OVERWORLD', day)); i++) { await p.evaluate(() => { if (cutscene) { cutscene.fade = 1; pressA(); } else if (dialogue) pressA(); }); await p.waitForTimeout(150); }
   const eve = await p.evaluate(d => ({ day: player.day - d, kept: !!artData()[d], mood: player.mood, state: gameState }), day);
   ok('evening painting', eve.day === 1 && eve.kept && eve.mood, JSON.stringify(eve));
+
+  // 11. the enemy shows its next move and keeps to it; a heavy blow can be guarded or broken; colours mix; the fight is graded
+  const duel = await p.evaluate(() => {
+    const run = n => { for (let i = 0; i < n && battle; i++) { stepBattle(40); if (battle && battle.phase === 'MSG' && battle.pendingCb && !battle.rewarded) battleConfirm(); } };
+    const toMenu = () => { let g = 0; while (battle && battle.phase !== 'MENU' && g++ < 400) run(1); };
+    const start = (key, moves) => { battle = null; cutscene = null; dialogue = null; transition = null; gameState = 'OVERWORLD'; player.timedHits = false; player.autoBattle = false;
+      player.level = 15; player.maxHp = player.hp = 400; player.maxAp = player.ap = 200; player.moves = moves; moves.forEach(id => { if (player.pp) player.pp[id] = MOVES[id].pp; });
+      startBattle(key, {}); toMenu(); battle.enemy.hp = battle.enemy.maxHp = 5000; };
+    const rnd = Math.random, out = {};
+    start('critic', ['punch', 'vigor', 'focus', 'calm']);
+    // intent: what the card says is what happens, and looking does not change anything
+    battle.enemy.gm = { turn: 3, stack: 1, countdown: 2 }; const before = JSON.stringify([battle.enemy.gm, player.ap, battle.enemy.defMod]); battle.peek = null; peekIntent(); out.peekPure = before === JSON.stringify([battle.enemy.gm, player.ap, battle.enemy.defMod]);
+    battle.intent = { kind: 'charge' }; battle.peek = null; const card = intentInfo().text; doDefend(); toMenu(); out.charged = battle.enemy.charging && card === 'אוסף כוח' && intentInfo().hot === true;
+    // guarding a heavy blow takes most of it away
+    Math.random = () => .5; const shown = intentInfo().n; let hp = player.hp; doDefend(); toMenu(); const guarded = hp - player.hp; out.guard = guarded < shown * .5 && !battle.enemy.charging;
+    // a super-effective hit breaks it, and the enemy loses the turn
+    battle.enemy.charging = true; battle.intent = { kind: 'hit', power: HEAVY.power, heavy: true, name: 'x' }; battle.peek = null; hp = player.hp; battle.enemy.type = 'focus'; battle.brush = []; useTechnique('calm'); toMenu();
+    out.broken = !battle.enemy.charging && player.hp >= hp && battle.book.broke >= 1;
+    // colours: two make a mix, three different ones a rainbow
+    battle.brush = ['vigor']; out.mix = mixPreview('focus').id === 'spark' && mixPreview('calm').id === 'bloom' && mixPreview('vigor') === null; battle.brush = ['vigor', 'focus']; out.rainbow = mixPreview('calm').id === 'rainbow' && brushTouch('calm').id === 'rainbow' && battle.brush.length === 0;
+    // every technique has a picture, and every one lands
+    out.art = Object.keys(MOVES).filter(id => MOVES[id].power && !MOVE_PIC[id]);
+    battle.enemy.hp = 1; useTechnique('punch'); let g = 0; while (battle && !battle.result && g++ < 300) run(1); render(); out.grade = !!battle.result && 'SABC'.includes(battle.result.grade); Math.random = rnd;
+    battle = null; gameState = 'OVERWORLD'; player.timedHits = true; return out; });
+  ok('enemy intent', duel.peekPure && duel.charged, JSON.stringify(duel)); ok('heavy blow', duel.guard && duel.broken); ok('colour mixing', duel.mix && duel.rainbow); ok('technique art', duel.art.length === 0, duel.art.join()); ok('battle grade', duel.grade);
 
   ok('no page errors', errs.length === 0, errs.join(' | ').slice(0, 400));
   await b.close();

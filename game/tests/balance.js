@@ -5,12 +5,12 @@
 //   timed  – the same, landing most timed hits (60% perfect, 25% good)
 //   annoy  – opens by needling the enemy's sore spot until it storms off (ordinary enemies only)
 // Prints win rate, average turns and the lowest HP the player was pushed to (0 for a loss).
-// A second argument 'big' runs only masters and bosses. Run: node tests/balance.js [fights-per-row]
+// A second argument 'big' runs only masters and bosses. SHARD=0/4 runs one quarter of the rows, so four can run side by side. Run: node tests/balance.js [fights-per-row]
 const boot = require('./boot.js');
-const N = +process.argv[2] || 12, ONLY = process.argv[3] || '';
+const N = +process.argv[2] || 12, ONLY = process.argv[3] || '', [SH, OF] = (process.env.SHARD || '0/1').split('/').map(Number);
 (async () => {
   const { b, p, errs } = await boot();
-  const rows = await p.evaluate(async ([N, ONLY]) => {
+  const rows = await p.evaluate(async ([N, ONLY, SH, OF]) => {
     const out = [];
     const setup = (lv, day, map) => {
       newGame(); if (film) endFilm(); if (cutscene) endCutscene(); dialogue = null;
@@ -42,7 +42,7 @@ const N = +process.argv[2] || 12, ONLY = process.argv[3] || '';
     MAPS.forEach((m, i) => { if (!m.lv) return; const day = i <= 3 ? 1 : i <= 7 ? 2 : i <= 9 ? 3 : i <= 12 ? 4 : 5;
       const trainers = [...new Set(Object.values(m.trainers || {}).map(t => t.key || t.enemy).filter(Boolean))];
       stages.push({ map: i, name: m.name, lv: m.lv[0], day, wild: (m.encounters || []).slice(0, 3), trainers }); });
-    for (const s of stages) for (const style of ['auto', 'timed', 'annoy']) {
+    for (const s of stages.filter((x, i) => i % OF === SH)) for (const style of ['auto', 'timed', 'annoy']) {
       for (const [kind, keys, opts] of [['wild', s.wild, null], ['trainer', s.trainers.filter(k => !ENEMY_BASE[k].master && !ENEMY_BASE[k].lv), { trainer: true }], ['master', s.trainers.filter(k => ENEMY_BASE[k].master || ENEMY_BASE[k].lv), { trainer: true }]]) {
         if (!keys.length || (style === 'annoy' && kind === 'master') || (ONLY === 'big' && kind !== 'master')) continue;
         let w = 0, t = 0, h = 0, n = 0;
@@ -52,13 +52,13 @@ const N = +process.argv[2] || 12, ONLY = process.argv[3] || '';
       await new Promise(r => setTimeout(r, 0));
     }
     // the daily boss, at the level each day usually ends on
-    for (const [day, lv] of [[1, 6], [2, 9], [3, 11], [4, 13], [5, 15]]) for (const style of ['auto', 'timed']) {
+    for (const [day, lv] of [[1, 6], [2, 9], [3, 11], [4, 13], [5, 15]].filter((x, i) => i % OF === SH)) for (const style of ['auto', 'timed']) {
       let w = 0, t = 0, h = 0;
       for (let i = 0; i < N; i++) { setup(lv, day, 4); const r = fight('burnout', null, style); w += r.won; t += r.turns; h += r.hp; }
       out.push([4, 'השחיקה יום ' + day, lv, 'boss', style, Math.round(w / N * 100), +(t / N).toFixed(1), Math.round(h / N * 100)]);
     }
     return out;
-  }, [N, ONLY]);
+  }, [N, ONLY, SH, OF]);
   console.log('map  lv  kind     style  win%  turns  lowest-hp%  area');
   for (const r of rows) console.log(String(r[0]).padStart(3), String(r[2]).padStart(3), ' ' + r[3].padEnd(8), r[4].padEnd(6), String(r[5]).padStart(4), String(r[6]).padStart(6), String(r[7]).padStart(8), '    ' + r[1]);
   if (errs.length) console.log('PAGE ERRORS:\n' + errs.join('\n'));
