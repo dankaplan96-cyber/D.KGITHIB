@@ -260,7 +260,14 @@ check('the HUD: the lightning and the gust each have their own drawn icon, unlik
 iso('a chapter-4 save past the mites (sp_c4clear) and one already down there before this (c4_bottom): loaded, no nest, no shells');
 const sv = await ev(() => { const G = game, f = G.flags; const i = G.story.chapters.findIndex((c) => c.key === 'dig'); f.chapter = i; f.chapterKey = 'dig'; delete f.sp_c4clear; delete f.sp_c4past; for (const k of ['c4_seals3', 'c4_seal0', 'c4_seal1', 'c4_seal2', 'c4_done']) delete f[k]; f.c4_bottom = true; G.killed = G.killed.filter((id) => !/^dmite/.test(id)); G.story.applyFlags(); G.story.refreshCast(); G.step(0.5);
   const N = G.rooms.desert.dig.nest, m = G.enemies.filter((e) => /^dmite\d$/.test(e.id)); return { past: !!f.sp_c4past, up: N.up, shells: m.filter((e) => e.shelled).length, n: m.length }; });
-check('an old save already on the dig\'s floor: no nest, its mites without shells (as it had them)', sv.past && !sv.up && sv.shells === 0, sv);} catch (e) { check('hud+save: the section ran to its end', false, String(e?.stack || e).slice(0, 900)); }
+check('an old save already on the dig\'s floor: no nest, its mites without shells (as it had them)', sv.past && !sv.up && sv.shells === 0, sv);
+// a save from before SPELLS-613: the dig's gate open, the lightning never his. The load gives it him (spells613.js catchUp),
+// so the shelled guard has its answer: never a dig held by mites he has nothing for
+iso('a chapter-4 save with the dig open and no lightning, not yet down (c4_digOpen, arms.lightning false): loaded');
+const nl = await ev(() => { const G = game, f = G.flags, A = G.hero.arms; for (const k of ['sp_c4past', 'sp_c4clear', 'c4_bottom', 'c4_seals3', 'c4_done']) delete f[k]; f.c4_digOpen = true; A.lightning = false;
+  G.killed = G.killed.filter((id) => !/^dmite/.test(id)); G.story.applyFlags(); G.story.refreshCast(); G.step(0.5);
+  const N = G.rooms.desert.dig.nest, m = G.enemies.filter((e) => /^dmite\d$/.test(e.id) && e.alive); return { lightning: !!A.lightning, up: N.up, shells: m.filter((e) => e.shelled).length, n: m.length }; });
+check('an old save with the dig open but no lightning: the lightning is his at the load, the shelled guard in place for it (never stuck)', nl.lightning && nl.up && nl.shells === nl.n && nl.n === 3, nl);} catch (e) { check('hud+save: the section ran to its end', false, String(e?.stack || e).slice(0, 900)); }
 
 
 }
@@ -276,6 +283,12 @@ if (PART !== 'new') {
   await ev(() => { const G = game, D = G.rooms.desert.dig, a = Math.atan2(D.crack.z - D.z, D.crack.x - D.x) + 0.5, x = D.x + Math.cos(a) * 8.4, z = D.z + Math.sin(a) * 8.4; for (const e of G.enemies) e.present = false; T.stand(x, z, D.x, D.z); P.settle(); T.face(D.x, D.z); G.step(1.5); });
   await shot('discs-before.jpg');
   check('?spellsunique=old: as before (no nest, no shells: the ball hurts the dig\'s mites; the old arcs, ward and swirls; the ☇ glyph; the shooting pose; the discs as they were)', o0.open && o1.nest === null && o1.shells === 0 && o1.hurt && !o1.bolt && !o1.wfx && o1.ward === 'MeshBasicMaterial' && o1.icon === '☇' && o1.anim === 'pulse' && o1.seals.every((f) => f === null), { o0, o1 });
+  // ?spells613=old with this change on: no lightning step, so no shells and no nest (enemies.js armShell needs SPELLS613)
+  await browser.close(); ({ browser, page } = await launch({ width: 960, height: 540 }));
+  const q0 = await toDig('&spells613=old');
+  const q1 = await ev(() => { const G = game, D = G.rooms.desert.dig, h = G.hero; G.story.refreshCast(); G.step(0.3); const m = G.enemies.filter((e) => /^dmite\d$/.test(e.id));
+    const hp0 = m[0]?.hp; m[0]?.damage(1, h.pos); return { open: !!G.flags.c4_digOpen, up: !!D.nest?.up, shells: m.filter((e) => e.shelled).length, n: m.length, hurt: m[0]?.hp < hp0, obj: T.obj() }; });
+  check('?spells613=old (this change on): the dig opens without the lightning; no nest, no shells (the ball hurts its mites); the ramps as before', q0.open && !q1.up && q1.shells === 0 && q1.hurt && !/crystal mites at the last ramp/.test(q1.obj), { q0, q1 });
 }
 await browser.close();
 done();
