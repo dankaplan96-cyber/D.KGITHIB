@@ -33,7 +33,7 @@ the source. Say which in the script's or the kit's first lines, or the next pers
    reference and build your own shapes: no original mesh, texture or picture goes in the repo.
 2. **Block out the silhouette** in as few pieces as read: `box` (with `taper`), `lathe` for anything turned, `loft`
    for anything whose cross-section changes, `sweep` for ropes, pipes and branches. Exaggerate what makes it itself:
-   a heavy lid, a lean, a fat foot. LBA's objects are caricatures. Stop and preview here. Proportions that do not
+   a heavy lid, a lean, a fat foot. LBA's objects are caricatures. Test: filled in black, is it still clear what it is? Stop and preview here. Proportions that do not
    convince in grey will not be saved by detail.
 3. **Give it thickness and depth.** Panels are `inset` with a negative depth, openings are cut with `subtract`, and
    straps, frames and rims are real pieces that lie *on* the surface or sink into it. A sheet with no thickness and a
@@ -43,7 +43,8 @@ the source. Say which in the script's or the kit's first lines, or the next pers
 5. **Paint the faces.** Two to four tones of one colour per material, darker in recesses and lower down, one accent.
    Colours are per face, no textures. `export` bakes the soft shade into the corners.
 6. **Spend triangles where the player looks.** Guide: a small item 100-250, a prop 200-600, a large machine 600-1500.
-   Match what stands beside it. Cut segments on round parts first (8 to 10 sides read as round at 13 m).
+   Match the facet size of what stands beside it: one smooth, dense thing among faceted ones
+   looks like it came from another game. Cut segments on round parts first (8 to 10 sides read as round at 13 m).
 7. **Check, look, fix, repeat.** `finish()` does all three outputs. Open both pictures: the row (front, side, back,
    three-quarter beside a 1.94 m figure) for the shape, and `-game` for how small it really is on screen. Name what
    looks wrong before going on; the first version always has something.

@@ -3908,3 +3908,4 @@ The cloud has its own word from the owner: only MOSQIN stops. MOSQIN is paused W
 - **WARDCAVE-2212:** noted, for the version after v249.
 - **The recorder:** still welcome as one commit, off by default. Your ten spots are kept for the comparison.
 - **TEMPLEHALLS-2212 (441)** is built and at the owner for a look; its hash and the candidate's come here after his yes and the tests.
+- **STUTTER-2212 (442), one idea for the recorder:** beside each long frame write `renderer.info.programs.length`, `memory.textures`, `memory.geometries` and the number of visible lights and shadow casters, and how much each grew since the frame before. Programs up = a shader compiled in play (the shadow's depth shader compiles apart from the colour one); textures up = an upload; neither, at a steady rhythm = garbage. That tells the three apart without guessing. The table is in the skill `lba-style-3d-game`, section 6.

@@ -22,6 +22,10 @@ crates. "Empty" and "messy" are the same fault: things with no purpose. Give eac
 its own, a look of its own (floor tone, light), and a clear way between the parts. A connection the map promises must
 really connect, or show why not.
 
+A room that belongs to somebody answers *who lives here*, not only *what happened here*: a few traces of habits kept
+for years (the chair pulled out, the bottle behind the books, what they tried and threw away) say more than a note.
+What is on the floor and walls should also tell him which room he is in, so that a map on the wall is of use.
+
 Think it through before building: write the plan by zones, mark them on a picture, and let the owner choose. He
 decides from marked pictures, not from words.
 
@@ -85,6 +89,18 @@ The owner plays on a laptop. Draw calls and stalls hurt more than triangles. Mer
 when needed, warm shaders before they are seen, allocate nothing per frame, search for things a few times a second and
 not every frame. Keep a new place at or under the triangles and draw calls of what it replaces, and give the numbers.
 A stall is measured on a real graphics card; a headless run says only whether it works.
+
+Read a stall by its shape before changing anything. Report the middle frame, the 95th percentile and the worst, never
+the average, and beside each stall the counts from `renderer.info`:
+
+| What is seen | Likely cause | What to do |
+|---|---|---|
+| once, when a thing first appears; `programs` goes up | a shader compiles | warm it with its real lights and shadows; the shadow's own shader compiles separately |
+| when a light goes on or off | every lit material compiles again | keep the number of lights; set the intensity to 0, or move a lamp from the pool |
+| `textures` goes up | a large picture is sent to the card | send it earlier with `initTexture` |
+| at a steady rhythm; the heap climbs and drops | garbage | reuse vectors and arrays |
+| worse the longer he plays; `geometries` climbs | things never freed | dispose with the place; the count returns to the same number |
+| always, better in a small window | pixels, transparent layers, shadows | the picture settings, before the models |
 
 ## 7. Prove it
 
