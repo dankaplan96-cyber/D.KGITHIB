@@ -9,6 +9,7 @@
 // stall and market stalls, Ballastra's harbour hatch and Kesh's porch with STALL_SPREAD. Never in Citadel (row 108,
 // VP-10: the awnings kept as they are, no fading).
 import * as THREE from 'three';
+import { warmFade } from '../engine/warmup.js';
 
 export const STALL_SPREAD = typeof location === 'undefined' || !/[?&]stallspread=old\b/.test(location.search);
 const _awRay = new THREE.Raycaster(), _awA = new THREE.Vector3(), _awB = new THREE.Vector3();
@@ -20,6 +21,7 @@ const _awRay = new THREE.Raycaster(), _awA = new THREE.Vector3(), _awB = new THR
 const _awH = new THREE.Vector3();
 export function awningFade(aw, updaters, { room, shoulders = true, head = false, mid = false } = {}) {
   const m = aw.material, F = { f: 1 };
+  warmFade(m);   // (STUTTER-2212: its see-through state's program prepared while the screen is black)
   if (mid && !aw.geometry.boundingSphere) aw.geometry.computeBoundingSphere();
   _awRay.near = 0.05;
   const cuts = (cam, x, y, z) => {

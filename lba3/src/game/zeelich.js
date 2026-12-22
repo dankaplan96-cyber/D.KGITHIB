@@ -30,6 +30,7 @@
 // Heights the story may need: walking level Y0 = 6.0, platform deck DECK = 6.42 (both world y), cloud sea
 // R.cloudY = -3. Mill brakes are 3.0 m above the ground; the old mill's balcony (R.millTop.y) is 8.75 m up.
 import { placeTag } from '../engine/placetag.js';
+import { warmFade } from '../engine/warmup.js';
 import { skyTinted } from '../engine/lightsky.js';
 import * as THREE from 'three';
 import { mendNormals } from '../engine/degenerate.js';
@@ -1646,6 +1647,7 @@ export function* buildZeelichSteps(scene, physics) {
       const out = list.map((mm) => { if (!mats.has(mm)) { const c = mm.clone(); if (c.transparent) { c.userData.alwaysTransparent = true; c.userData.baseOpacity = c.opacity; } mats.set(mm, c); } return mats.get(mm); });
       m.material = Array.isArray(m.material) ? out : out[0];
     });
+    warmFade([...mats.values()]);   // (STUTTER-2212: its see-through state's program prepared while the screen is black)
     return { mats: [...mats.values()] };
   }
 
