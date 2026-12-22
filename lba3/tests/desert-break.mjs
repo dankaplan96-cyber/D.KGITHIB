@@ -152,7 +152,22 @@ const d = await ev((DOORS) => { const G = game, out = [];
     db.place(x, z, 0);
     const r = { room }; P.enter(room); r.in = G.room?.id === room; r.inFree = db.free();
     P.enter('desert'); r.out = G.room?.id === 'desert'; r.outAt = db.at(); r.outFree = db.free(); r.outFloor = db.onFloor();
-    P.enter(room); r.again = G.room?.id === room; P.enter('desert');
+    // (DESERTTESTS-2112: "straight back in" as a player does it: Up held, steering at the door he came out of (Classic:
+    //  Left/Right while he walks). P.enter's planner, from the bunkhouse's landing (83.1-83.6, -13.7..-13.9), 2 m before
+    //  its door and 0.7 m from the post cabin's porch post (82.9, -13.14), set off west round the door's stoop and walked
+    //  into the cabin's door (ih_post_cabin1, its ring 2.2 m from the landing); a turn on the spot and then Up grazed
+    //  the post and slid him into the same ring)
+    { const dd = G.story.doors().filter((q) => q.room === room && q.region === 'desert').sort((p, q) => Math.hypot(p.x - G.hero.pos.x, p.z - G.hero.pos.z) - Math.hypot(q.x - G.hero.pos.x, q.z - G.hero.pos.z))[0];
+      const K = G.input.keys, h = G.hero, nrm = (a) => Math.atan2(Math.sin(a), Math.cos(a));
+      for (let i = 0; dd && i < 180 && G.room?.id === 'desert' && !G.trans; i++) {
+        const diff = nrm(Math.atan2(dd.x - h.pos.x, dd.z - h.pos.z) - h.angle);
+        K.delete('ArrowLeft'); K.delete('ArrowRight'); if (Math.abs(diff) > 0.12) K.add(diff > 0 ? 'ArrowLeft' : 'ArrowRight');
+        if (Math.abs(diff) < 0.8) K.add('ArrowUp'); else K.delete('ArrowUp');
+        G.step(1 / 30);
+      }
+      K.delete('ArrowUp'); K.delete('ArrowLeft'); K.delete('ArrowRight'); for (let i = 0; i < 90 && G.trans; i++) G.step(1 / 30); P.settle(); }
+    r.again = G.room?.id === room; if (!r.again) r.back = { st: G.state, room: G.room?.id, at: db.at(), near: G.npcs.filter((n) => n.present !== false && n.pos && Math.hypot(n.pos.x - G.hero.pos.x, n.pos.z - G.hero.pos.z) < 4).map((n) => n.def?.id) };
+    if (G.room?.id !== 'desert') P.enter('desert');
     out.push(r);
   }
   return out; }, DOORS);
