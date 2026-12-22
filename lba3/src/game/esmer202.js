@@ -34,7 +34,8 @@ import { MAT, rbox, plane, cyl as pcyl, sphere, torus, canvasTex } from './props
 import { esmerShuttle, SHIP102 } from './shuttle.js';
 import { CP16 } from './ch1416polish.js';
 import { quiet613 } from './doors613.js';   // (DOORS-613: the drawn doors that said nothing get a prompt and a line)
-import { W167T, mesaDrifts167 } from './world167t.js';   // (WORLD-167t: the top's sand; ?world167=old)
+import { W167T, mesaDrifts167 } from './world167t.js';
+import { DW2112 } from './desertwalk2112.js';   // (DESERTWALK-2112 lid: the pit's and the ramp's ground; ?desertwalk2112=old)   // (WORLD-167t: the top's sand; ?world167=old)
 
 
 export const E202 = (() => { try { return new URLSearchParams(globalThis.location?.search || '').get('esmer202') !== 'old'; } catch { return true; } })();   // (approved 29.11: the default; ?esmer202=old)
@@ -136,10 +137,23 @@ export function esmerGround(x, z, h) {
   if (td < 3) h += (T.y - h) * smoothstep(3, 0.3, td);
   // the X lid 1 m lower (a short wall round it), and the ramp down into it on its south side
   const ld = sqD(x, z, L.half);
-  if (ld < 0.3) h = L.y + (h - L.y) * smoothstep(-0.02, 0.3, ld);
-  if (Math.abs(dx) < L.rampW + 0.3 && dz > L.half - 0.3 && dz < L.half + L.rampL + 0.3) {
-    const ry = L.y + Math.max(0, Math.min(1, (dz - L.half) / L.rampL)) * (T.y - L.y);
-    h += (Math.min(h, ry) - h) * smoothstep(L.rampW + 0.3, L.rampW, Math.abs(dx));
+  if (DW2112.lid) {
+    // (DESERTWALK-2112 lid: the 1 m grid's last points before the concrete held the top, so the ground sloped up across
+    //  the lid's outer metre, through the plates (0.4 m over them at the rim) and over the ramp's sides. Every grid point
+    //  within a metre of the pit or the ramp's cut now lies under the plates (their underside, ly − 0.10) or on the ramp's
+    //  line: the climb back to the top happens under the concrete, inside the rim and the ramp's cheeks)
+    const mouth = Math.abs(dx) < L.rampW + 0.2 && dz > L.half - 0.05;
+    if (ld < 1.05 && !mouth) h = Math.min(h, L.y - 0.12);
+    if (Math.abs(dx) < L.rampW + 1.05 && dz > L.half - 0.3 && dz < L.half + L.rampL + 0.3) {
+      const ry = L.y + Math.max(0, Math.min(1, (dz - L.half) / L.rampL)) * (T.y - L.y);
+      h = Math.min(h, Math.abs(dx) < L.rampW + 0.2 ? ry : ry - 0.12);
+    }
+  } else {
+    if (ld < 0.3) h = L.y + (h - L.y) * smoothstep(-0.02, 0.3, ld);
+    if (Math.abs(dx) < L.rampW + 0.3 && dz > L.half - 0.3 && dz < L.half + L.rampL + 0.3) {
+      const ry = L.y + Math.max(0, Math.min(1, (dz - L.half) / L.rampL)) * (T.y - L.y);
+      h += (Math.min(h, ry) - h) * smoothstep(L.rampW + 0.3, L.rampW, Math.abs(dx));
+    }
   }
   // the path: the climb at its heights (cut into the flank, filled below it), the lead held dry
   const n = pathNear(x, z), w = EB.halfW;
@@ -181,6 +195,9 @@ export function buildEsmerPlaces(C) {
     const h = T.half, l = L.half, rw = L.rampW + 0.2, th = 0.3;
     const slab = (x0, x1, z0, z1) => B.add(bbox(x1 - x0, th, z1 - z0, 0.04, 2.6), M.concrete, cx + (x0 + x1) / 2, y - th / 2 + 0.02, cz + (z0 + z1) / 2);   // (its top 2 cm over the ground; BU-70's things on it: bu70.js PAD.y)
     slab(-h, h, -h, -l); slab(-h, -l, -l, l); slab(l, h, -l, l); slab(-h, -rw, l, h); slab(rw, h, l, h);
+    // (DESERTWALK-2112 lid: past the ramp's head to the top's edge the concrete had a 2.8 m gap, bare rock 2 cm under
+    //  the slabs' tops; the strip is concrete now, as the rest of the top)
+    if (DW2112.lid) { const z0 = l + L.rampL + 0.05; slab(-rw, rw, z0, h); col({ type: 'box', x: cx, z: cz + (z0 + h) / 2, hw: rw, hd: (h - z0) / 2, top: y + 0.02, bottom: y - th + 0.02 }); }
     // (DESFEET-1712: each piece of the concrete holds him at its top)
     if (DESFEET1712) for (const [x0, x1, z0, z1] of [[-h, h, -h, -l], [-h, -l, -l, l], [l, h, -l, l], [-h, -rw, l, h], [rw, h, l, h]])
       col({ type: 'box', x: cx + (x0 + x1) / 2, z: cz + (z0 + z1) / 2, hw: (x1 - x0) / 2, hd: (z1 - z0) / 2, top: y + 0.02, bottom: y - th + 0.02 });
@@ -222,6 +239,9 @@ export function buildEsmerPlaces(C) {
     B.add(bbox(l - 0.2, 0.02, l - 0.2, 0.005, 1), M.dark, hx, ly + 0.005, hz);
     for (const s of [-1, 1]) rod(B, [hx + s * 0.25, ly - 0.2, hz + 0.4], [hx + s * 0.25, ly + 0.55, hz + 0.4], 0.035, M.iron, 6);
     col({ type: 'box', x: hx + 0.2, z: hz - q + 0.05, hw: q, hd: 0.12, top: ly + 1.95, noStand: true });
+    // (DESERTWALK-2112 lid: the ground now lies under the plates, so the whole lid holds him at the plates' top, the seams
+    //  between them and the broken quarter too, where the ground held him before)
+    if (DW2112.lid) col({ type: 'box', x: cx, z: cz, hw: l, hd: l, top: ly + 0.02, bottom: ly - 0.1, tread: true });
     // the lid's steel rim round its 1 m drop, open where the ramp comes down
     // (SWEEP-318: the rim lay inside the concrete's edge, its top and inner face in the concrete's planes (seen
     //  flickering from the path); it now stands 6 mm over the concrete and 3 mm proud of its inner edge)
@@ -243,6 +263,13 @@ export function buildEsmerPlaces(C) {
     if (DESFEET1712) for (let i = 0, n = 20; i < n; i++) {
       const u = (i + 0.5) / n;
       col({ type: 'box', x: cx, z: cz + l + u * L.rampL, hw: L.rampW, hd: L.rampL / n / 2, top: ly + u * (T.y - ly) + 0.01, bottom: ly - 0.1, tread: true, rockToe: true });
+    }
+    // (DESERTWALK-2112 lid: the ramp's cut closed at its sides by two concrete cheeks, from the ramp's edge to the top's
+    //  concrete, as tall as the cut is deep; the ground behind them is under the concrete)
+    if (DW2112.lid) for (const s of [-1, 1]) {
+      const hl = (L.rampL + 0.06) / 2, zc = cz + l + hl, xc = cx + s * (L.rampW + 0.1);
+      B.add(bbox(0.2, T.y + 0.02 - (ly - 0.1), hl * 2, 0.02, 1), M.concrete, xc, (T.y + 0.02 + ly - 0.1) / 2, zc);
+      col({ type: 'box', x: xc, z: zc, hw: 0.1, hd: hl, top: T.y + 0.02, bottom: ly - 0.1 });
     }
     out.hatch = { ...W(hx, hz), r: EB.hatch.r };
     out.hatchOut = { x: cx + EB.hatchOut.dx, z: cz + EB.hatchOut.dz, a: EB.hatchOut.a };
