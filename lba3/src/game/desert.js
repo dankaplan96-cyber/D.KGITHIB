@@ -84,6 +84,8 @@ import { buildD5, d5Ground, d5Clear, d5SaneSpot } from './desertd5.js';   // (DE
 import { buildDesertCam2112 } from './desertcam2112.js';   // (DESERTCAM-2112: the follow camera's local hints, camera only; ?desertcam2112=old: none)
 import { dt2Ground, dt2VisY, dt2Splat, dt2Color, dt2Clear, dt2SaneSpot } from './deserttown2.js';   // (DESERTTOWN2-2112: LBA2's lanes, lawns and apron round the harbour and in the town's south half; ?deserttown2=old)
 import { buildTown2, dt2H } from './deserttown2build.js';
+import { rimGround, rimSplat, rimColor, rimClear, rimSaneSpot } from './desertrim2112.js';   // (DESERTRIM-2112: the north-west plain's rock ring and earth; ?desertrim2112=old)
+import { buildRim } from './desertrim2112build.js';
 import { hfGround } from './desertflat.js';   // (HARBOURFLAT-2012: the harbour's sand and every paved area level, each one plane or one straight ramp; ?harbourflat=old: as before)
 import { FINISH2112, QUAY2112, quayGround, quayNoWarm } from './finish2112.js';   // (FINISH-2112: the quay street's east end, level paving and a flight to the arch; ?finish2112=old)
 import { buildFinishDesert } from './finish2112desert.js';
@@ -106,7 +108,7 @@ import { CELL as FC, I0 as FI0, J0 as FJ0, NI as FNI, NJ as FNJ, UNIT as FU, WIN
 import { W167T, VENT167, hall167, hallDrift167, MASK167_ROCKS } from './world167t.js';   // (WORLD-167t: the condenser hall's door and vents, the saguaros' arms; ?world167=old)
 import { E202, esmerGround, esmerClear, esmerTrack, buildEsmerPlaces } from './esmer202.js';   // (ESMERBASE-202, the default, ?esmer202=old turns it off: the mesa's climb, the top, the base's two ways in)
 // (no scatter on BU-70's places, nor on ESMERBASE-202's: each filtered after the draws, so the rest keep their places)
-const placeClear = (x, z, r = 0) => (CRATER1912 && craterClear(x, z, origH(x, z), r)) || bu70Clear(x, z, r) || esmerClear(x, z, r) || dp1Clear(x, z, r) || dp4Clear(x, z, r) || d1812Clear(x, z, r) || d4Clear(x, z, r) || d5Clear(x, z, r) || (OD1 && oasisClear(x, z, r)) || (KD2 && keshClearD2(x, z, r)) || parkClearD6(x, z, r) || dt2Clear(x, z, r) || pathClear(x, z, r);
+const placeClear = (x, z, r = 0) => (CRATER1912 && craterClear(x, z, origH(x, z), r)) || bu70Clear(x, z, r) || esmerClear(x, z, r) || dp1Clear(x, z, r) || dp4Clear(x, z, r) || d1812Clear(x, z, r) || d4Clear(x, z, r) || d5Clear(x, z, r) || (OD1 && oasisClear(x, z, r)) || (KD2 && keshClearD2(x, z, r)) || parkClearD6(x, z, r) || dt2Clear(x, z, r) || pathClear(x, z, r) || rimClear(x, z, r);
 // (DESERT-1812 D2: nothing scattered on the town's block, its paving, lane and terrace, nor round Safi's family's house
 //  by the oasis: filtered after the draws, as D1's, so everything else on the island keeps its place)
 const inRectD2 = (R, x, z, m = 0) => x > R.x0 - m && x < R.x1 + m && z > R.z0 - m && z < R.z1 + m;
@@ -522,7 +524,7 @@ function heightFn(x, z) {
   const fin3 = E202 ? esmerGround(x, z, fin2) : fin2;   // (ESMERBASE-202: the climb, the pad's top; inside groundGrid's walk-back flood)
   const fin4 = p170Ground(x, z, fin3, heightFn);   // (PARK-170: the swept ramp up to Temple-Park's front, park170.js; ?park170=old as before)
   beachCut = cut; bankLift = lift;   // (EDGES-168b: after p170Ground, whose own heightFn calls would set them for their points)
-  const h5 = d5Ground(x, z, d1812Ground(x, z, fin4)), hf = quayGround(x, z, dt2Ground(x, z, hfGround(x, z, h5)));   // (HARBOURFLAT-2012, last of all: desertflat.js)
+  const h5 = d5Ground(x, z, d1812Ground(x, z, fin4)), hf = quayGround(x, z, rimGround(x, z, dt2Ground(x, z, hfGround(x, z, h5))));   // (HARBOURFLAT-2012, last of all: desertflat.js)
   if (hf !== h5) { beachCut = 0; bankLift = 0; }   // (HARBOURFLAT-2012: a levelled point keeps its level: groundGrid's EDGES-168b pass gives back no smoothing there)
   return hallGround(x, z, hf, heightFn);   // (DESERTPLAY-2112: the dormitory's course clear of the dune; ?desertplay2112=old-hall)   // (DESERT-1812 D5, last: the harbour's quay, ramp, water and the breakwater's bed, desertd5.js)   // (DESERT-1812 b: the temple's forecourt level, the hill cut under its terrace; ?desert1812=old as before)
 }
@@ -627,6 +629,7 @@ function colorFn(x, z, h, slope, c) {
   if (kp > 0) c.lerp(COL.keshPave, kp * 0.9);   // (KESH-ORIG: Kesh's grey stone paving)
   if (DP4) { const wm = quayNoWarm(x, z) ? 0 : dp4Warm(x, z); if (wm > 0) c.lerp(COL.oldPave, wm * 0.9); }   // (DESERT-POLISH-4: Port Ludo's warm old paving, the square and the quay street up to the arch's kerb)
   if (inPost(x, z)) c.copy(COL.pad);
+  rimColor(x, z, h, c, COL, DT2C);   // (DESERTRIM-2112: the plain's earth, the ring's rock)
   dt2Color(x, z, h, c, COL, DT2C);   // (DESERTTOWN2-2112: the lawns, the apron, the town's slabs on to the south quay)
   if (h < 0.5) c.lerp(COL.wet, smoothstep(0.5, -0.5, h));   // (wet sand only at the waterline: the original's beaches lie at 0.3 m)
   { const pa = pathAt(x, z) * (1 - Math.max(pv, kp)) * smoothstep(-0.2, 0, h); if (pa > 0) c.lerp(COL.path, pa * (1 - 0.6 * keshDrift(x, z))); }   // (DESERTPATHS-2112: pale and dry, down at 0.05 m too)
@@ -649,6 +652,7 @@ function splatFn(x, z, h, slope, w) {
   if (inPost(x, z)) { w[4] = 2; w[1] = 0; w[3] = 0; }
   if (cs && cs.dirt > 0) { const d = cs.dirt * cs.w; w[3] = Math.max(w[3], 1.2 * d); w[2] = Math.max(w[2] * (1 - d), 0.9 * d); w[1] *= 1 - d; }   // (the earth over grey rock: the original's ledge path is a dull mauve-grey)
   if (E202) { const et = esmerTrack(x, z); if (et > 0) { w[3] = Math.max(w[3], 1.6 * et); w[1] *= 1 - 0.5 * et; w[2] *= 1 - et; } }   // (ESMERBASE-202: the climb's trodden dirt)
+  rimSplat(x, z, h, w);   // (DESERTRIM-2112)
   dt2Splat(x, z, h, w);   // (DESERTTOWN2-2112: the lawns, the apron, the town's slabs on to the south quay)
   parkSplatD6(x, z, w);   // (DESERT-1812 D6: Temple-Park's floor trodden earth inside its walls, the well's square sand)
 }
@@ -2548,7 +2552,8 @@ export function* buildDesertSteps(scene, physics) {
     };
   }
   buildTown2({ R, B, col, H, W, physics, palm: staticPalm });   // (DESERTTOWN2-2112, deserttown2build.js: the paving, the kerbs, the walls, the lawn's palms; after every other palm, so the rest keep their kinds; ?deserttown2=old none)
-  { const s8 = R.saneSpot; R.saneSpot = (at) => dt2SaneSpot(R, at, ox, oz) || s8(at); }   // (an old save where its walls or rocks stand now)
+  buildRim({ R, B, col, H, physics });   // (DESERTRIM-2112, desertrim2112build.js: the ring's crags and colliders)
+  { const s8 = R.saneSpot; R.saneSpot = (at) => rimSaneSpot(R, at, ox, oz) || dt2SaneSpot(R, at, ox, oz) || s8(at); }   // (an old save where its walls or rocks stand now)
   B.build();
 
   // ================================================================ people

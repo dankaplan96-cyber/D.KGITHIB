@@ -36,7 +36,7 @@ async function session(q) {
   // the areas and the paved patches, measured on the drawn terrain
   const m = await ev(async () => {
     const G = game, D = G.rooms.desert, o = TT.o, T = G.physics.terrain, H = (x, z) => T.heightAt(o.x + x, o.z + z);
-    const F = await import('./src/game/desertflat.js'), M = await import('./src/game/desert.js');
+    const F = await import('./src/game/desertflat.js'), M = await import('./src/game/desert.js'), RM = await import('./src/game/desertrim2112.js');
     const nearWater = (x, z) => { for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4; if (H(x + Math.sin(a) * 3, z + Math.cos(a) * 3) < 0) return true; } return false; };
     const yAt = (A, x, z) => { const y = A.y; if (typeof y === 'number') return y; if (typeof y === 'function') return y(x, z); const t = Math.max(0, Math.min(1, ((y.axis === 'x' ? x : z) - y.a) / (y.b - y.a))); return y.ya + (y.yb - y.ya) * t; };
     // a set of points' spread and its best plane's worst residual
@@ -54,6 +54,7 @@ async function session(q) {
         if ((A.dry || A.coast) && (h < 0.1 || nearWater(x, z))) continue;   // (the water and the beach's own run down to it)
         const cell = [[0, 0], [1, 0], [0, 1], [1, 1]].map(([i, j]) => [Math.floor(x) + i, Math.floor(z) + j]);   // (the ground grid's cell the point is in)
         if (cell.some(([cx, cz]) => F.underArmAt(cx, cz) || F.underRingAt?.(cx, cz))) continue;   // (under the arm's stone or the quay ring's floor: he walks on the stone)
+        if (RM.RIM && cell.some(([cx, cz]) => RM.rimIn(cx, cz) > 0)) continue;   // (DESERTRIM-2112: under LBA2's rock ring, which stands on the sand's west and south edge now: apron, apron-west and north-beach keep their level up to its foot)
         if (A.basin && cell.some(([cx, cz]) => F.wetAt(cx, cz) > 0)) continue;   // (the quay's edge over the water)   // (the basin's, the ferry's berth's and the boat's water)
         if (A.hill && h - yAt(A, x, z) > 1.2) continue;   // (the hill it keeps)
         if (A.part) { const c = [[0, 0], [1, 0], [0, 1], [1, 1]].map(([i, j]) => A.part(Math.floor(x) + i, Math.floor(z) + j)); if (c.some((q) => q !== c[0])) continue; }   // (a ground cell its planes' crease crosses: the grid's own two triangles there)
