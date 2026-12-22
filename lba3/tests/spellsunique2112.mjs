@@ -151,6 +151,7 @@ const l1b = await ev(() => { const G = game, h = G.hero, mites = G.enemies.filte
   for (let i = 0; i < 30; i++) G.step(0.1); P.settle();
   const N = G.rooms.desert.dig.nest; return { casts, mp, dead: mites.filter((e) => !e.alive).length, clear: !!G.flags.sp_c4clear, up: N.up, vis: N.crust.visible, said: _said.slice(), obj: document.querySelector('#objective')?.textContent || '' }; });
 check('ch4: the lightning (SWAP to it, ATTACK) in its own pose, from his raised hand, jumps through the mites; a flash', l1.w === 'lightning' && l1.anim === 'castBolt' && l1.bolt && l1.chain >= 2 && l1.legs >= 2 && l1.mp === 3 && l1.dead >= 2, l1);
+log('the lightning at the three: casts and top-ups at Ilka', JSON.stringify({ casts: l1b.casts, mp: l1b.mp }));
 check('ch4: the three dead (lightning only), the nest falls in and the line says the way is open', l1b.dead === 3 && l1b.clear && !l1b.up && !l1b.vis && l1b.said.some((l) => /way down is open/.test(l)), l1b);
 log('draw calls, the lightning\'s bolt (core, glow, flashes) on one frame:', JSON.stringify(l1c));
 check('draw calls measured with the bolt showing (more than 0)', l1c.delta > 0, l1c);
