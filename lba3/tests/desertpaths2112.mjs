@@ -8,6 +8,7 @@
 //   4  the whole network walked by the keys, line by line, no snag; it joins the landing's kerb
 //   5  a save made on it loads where it was made
 //   6  a later chapter's save on the island (the network): the paths there, he walks on one
+//   8  from the town to the School on foot without the old track
 //   7  the old switch: the brown tracks, no pale paths
 // SERVE=1 answers this checkout. Automated runtime only (headless Chromium).
 import fs from 'node:fs';
@@ -41,6 +42,9 @@ async function session(q, sv, mode) {
       out.walks = []; for (const L of M.PATH_LINES) { const [x0, z0] = L.p[0]; put(x0, z0); let bad = null; for (const [x, z] of L.p.slice(1)) { const w = P.go(o.x + x, o.z + z, { tol: 0.9, maxT: 25 }); if (w.r !== 'arrived') { bad = { r: w.r, at: here(), to: [x, z] }; break; } } P.settle(); out.walks.push({ id: L.id, n: L.p.length, bad, at: here() }); }
       put(-43.5, -81.5); const y0 = here()[1]; const j = P.go(o.x - 38, o.z - 83, { tol: 0.6, maxT: 15 }); out.join = { r: j.r, from: y0, to: here() };
     }
+    // from the town to the School on foot, no way given him (the brown track that led there is gone): his course every 2 s
+    if (mode === 'full' || mode === 'old') { const { SCHOOL_YARD } = await import('./src/game/desert1812/crater.js'); put(-46, -2); const tr = []; let t = 0, len = 0, p = here(), top = 0; const st = G.step.bind(G); G.step = (d) => { const v = st(d); t += d; if (t >= 2) { t = 0; const h = here(); len += Math.hypot(h[0] - p[0], h[2] - p[2]); top = Math.max(top, h[1]); p = h; tr.push([Math.round(h[0]), Math.round(h[2])]); } return v; };
+      const w = P.go(o.x + SCHOOL_YARD.x, o.z + SCHOOL_YARD.z, { tol: 1.2, maxT: 200 }); G.step = st; out.school = { r: w.r, at: here(), len: Math.round(len), straight: Math.round(Math.hypot(SCHOOL_YARD.x + 46, SCHOOL_YARD.z + 2)), top, tr }; }
     if (mode === 'later') { put(76.6, -70); const w = P.go(o.x + 76.6, o.z - 80, { tol: 0.8, maxT: 20 }); out.later = { r: w.r, at: here(), room: G.room?.id, state: G.state }; }
     return out; }, mode);
   if (mode === 'full') { r.saves = []; for (const [x, z] of [[-32.4, -100], [38.3, -46], [100.4, -12.2], [21.2, -89.3]]) { const s = JSON.parse(sv); s.room = 'desert'; Object.assign(s.hero, { x: 3400 + x, z }); await load(JSON.stringify(s)); r.saves.push(await ev(([x, z]) => { P.settle(); game.step(0.5); const h = game.hero, d = Math.hypot(h.pos.x - 3400 - x, h.pos.z - z), g = game.physics.groundAt(h.pos.x, h.pos.z, h.pos.y + 1), w = P.go(3400 + x + 2, z + 2, { tol: 0.8, maxT: 15 }); return { d: +d.toFixed(2), up: +(h.pos.y - g).toFixed(2), state: game.state, w: w.r }; }, [x, z])); } }
@@ -56,6 +60,7 @@ check('3 the ground\'s heights the same at every point', moved === 0, { moved, o
   check('3 every solid where it was, but for stones and shrubs cleared off the paths; every read where it was', added.length === 0 && small.length === gone.length && now.reads.join() === old.reads.join(), { n: B.size, cleared: gone.slice(0, 40), added: added.slice(0, 10) }); }
 check('4 the whole network by the keys, line by line, no snag', now.walks.every((w) => !w.bad), now.walks);
 check('4 from the landing\'s paving onto the path', now.join.r === 'arrived', now.join);
+check('8 from the town\'s square to the School\'s yard on foot, no track to follow: an open way, no snag', now.school.r === 'arrived', { now: now.school, old: { r: old.school.r, len: old.school.len } });
 check('5 saves made on the paths load where they were made, free to walk', now.saves.every((s) => s.d < 0.5 && Math.abs(s.up) < 0.1 && s.state === 'play' && s.w === 'arrived'), now.saves);
 check('7 ?desertpaths2112=old: the brown tracks, no pale paths', old.brown.brown > 30 && old.paint.pale < old.paint.n * 0.4, { brown: old.brown, pale: old.paint.pale, of: old.paint.n });
 const later = await session('', save('base-13-desert.save.json'), 'later');

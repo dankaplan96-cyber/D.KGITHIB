@@ -82,7 +82,12 @@ const filled = (s2.pits || []).filter((p) => !p[3]);
 console.log('INFO step 2', JSON.stringify({ pits: s2.pits, clean: s2.clean, rocks: s2.rocks, sample: s2.sample }));
 // (the channel's water was the one kept pit; under DESERT-1812 D4 the channel is filled, no pit there at all)
 const rillPit = (s2.pits || []).some((p) => p[0] >= -66 && p[0] <= -62 && p[1] >= -81 && p[1] <= -68);
-check('2a stray sea pools standing in the dunes (cut off from the sea by dry ground) are found and lifted to sand; the dorm pool and the dig\'s, oasis\'s and channel\'s water kept' + (D4 ? ' (D4: the channel filled, no pit there)' : ''), filled.length >= 4 && (D4 ? !rillPit : (s2.pits || []).some((p) => p[3])), { pits: s2.pits });
+// (DESERTPOOLS-2112, 22.12: those pools were the original's sand paths at height 0; they are dry in the ground itself now,
+//  so none is left to lift but a two-point pit on the islet. Checked here: the largest one's place, (19, -92), dry.
+//  ?desertpools2112=old: found and lifted as before)
+const POOLS_DRY = !/desertpools2112=old\b|desert1812=old\b/.test(process.env.QUERY || ''), dry19 = await ev(() => +game.physics.terrain.heightAt(3400 + 19, -92).toFixed(2));
+if (POOLS_DRY) check('2a no stray sea pool left standing in the dunes: dry at their cause (DESERTPOOLS-2112), the largest one\'s place dry', filled.every((p) => p[2] <= 2) && !rillPit && dry19 > -0.1, { pits: s2.pits, dry19 });
+else check('2a stray sea pools standing in the dunes (cut off from the sea by dry ground) are found and lifted to sand; the dorm pool and the dig\'s, oasis\'s and channel\'s water kept' + (D4 ? ' (D4: the channel filled, no pit there)' : ''), filled.length >= 4 && (D4 ? !rillPit : (s2.pits || []).some((p) => p[3])), { pits: s2.pits });
 const pools = await ev((filled) => filled.map(([x, z]) => [x, z, +game.physics.groundAt(3400 + x, z, 30).toFixed(2)]), filled);
 check('2b the ground where each pool stood is now above the water line', pools.every((p) => p[2] > -0.1), { pools });
 // (DESERT-1812 D3: the research post's old pad is the original's rock and dunes again, so the island has fewer flat samples:
@@ -95,7 +100,7 @@ check('2d the original\'s rock masses (6.8 m and up, away from our places and tr
 const SHRUBS_MIN = process.env.KD2 === '0' ? 100 : /crater1912=old\b/.test(process.env.QUERY || '') ? 90 : 85;
 check('2e loose rocks on open sand dropped and the shrubs gathered into patches (both thinned, neither gone)', s2.clean && s2.clean.looseKept < s2.clean.looseDrawn && s2.clean.looseKept > 0 && s2.clean.shrubsOut > 0 && s2.clean.shrubsKept > SHRUBS_MIN, s2.clean);
 // walked: across the biggest filled pool's place, and over the north plain
-const big = filled.slice().sort((a, b) => b[2] - a[2])[0] || [3, -103];
+const big = POOLS_DRY ? [19, -92] : filled.slice().sort((a, b) => b[2] - a[2])[0] || [3, -103];
 // (EDGES-168b: each leg's end on the dunes round the pool, not up the original's rock: a point over 2 m is drawn back
 //  toward the pool's first point a tenth at a time. With the Desert's smoothed coast the largest pool is (19, -92), and
 //  its +12/-2 point (31, -94) stood 6.8 m up the rock mass east of it, steeper than he walks, smoothed or not)
