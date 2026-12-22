@@ -24,7 +24,7 @@ from ao155_poly import box, gb, gpu_setup   # noqa: E402
 
 OUT = os.path.join(os.path.dirname(os.path.dirname(HERE)), 'src', 'game', 'desertao2212data.js')
 STRENGTH, GAMMA, FLOOR, MIN_SPREAD = 0.5, 0.85, 0.38, 0.05
-TOL = 0.045   # (thin(): how far the shade may be from the baked one at any seen point, on the factor's scale)
+TOL, OPEN = 0.045, 0.012   # (thin(): how far the shade may be from the baked one at any seen point, on the factor's scale; where the bake is light, a third: the open ground stays as it was)
 SAMPLES, INSET, BURIED = 512, 0.008, 0.04
 REACH = {'fine': 0.5, 'wide': 0.8}
 
@@ -135,7 +135,7 @@ def factors(it, corners):
 def thin(it, f, seen, others):
     """The cut piece with every point taken out that neither its shape nor its shade needs: a point is moved onto a
     neighbour where every triangle round it stays in its plane and covers the same ground, and where the shade at every
-    seen point the bake measured stays within TOL. One shared with another piece stays (others: how many pieces have
+    seen point the bake measured stays within TOL (OPEN in the light). One shared with another piece stays (others: how many pieces have
     a point there), so no gap opens between them. Returns the triangles left, by the cut piece's own points."""
     P, n = it['pos'], len(f)
     par = list(range(n))
@@ -231,7 +231,7 @@ def thin(it, f, seen, others):
                     b = weights(p, x, nn, l2)
                     if min(b) > -2e-3:
                         e = abs(b[0] * f[x[0]] + b[1] * f[x[1]] + b[2] * f[x[2]] - val)
-                        if e > TOL:
+                        if e > (OPEN if val > 0.97 else TOL):
                             return None
                         worst = max(worst, e)
                         put[k].append((p, val))
@@ -297,7 +297,7 @@ for s in sets:
         p = '[%s]' % ', '.join(('%d' % v) if k < 1 else repr(v) for k, v in enumerate(it['print']))
         data, T = 'null', []
         if spread >= MIN_SPREAD and not it['plain']:   # (plain: it only shades the others)
-            T = thin(it, f, seen, others)
+            T = [tuple(it['idx'][i:i + 3]) for i in range(0, len(it['idx']), 3)] if it.get('whole') else thin(it, f, seen, others)
             data = "['%s', '%s']" % tuple(pack(it, f, T))
         rows.append("    '%s': { p: %s, f: %s }," % (it['key'], p, data))
         report.setdefault(s['id'], {})[it['key']] = r = {'points': len(f), 'built': int(it['was']), 'cut': len(it['idx']) // 3, 'laid': len(T) or int(it['was']), 'min': round(q[0], 3), 'median': round(q[len(q) // 2], 3), 'max': round(q[-1], 3), 'buried': buried, 'written': data != 'null'}

@@ -143,12 +143,13 @@ export function buildD5({ R, B, col, H, W, group, physics }) {
   // ---- the west arm: a dressed stone quay, its top 2.3 m, straight copings along both edges; it stands down into
   //      the water (east) and on the apron (west). One box he walks on (its collider), the faces drawn to 1.6 m under
   //      the sea
+  let armBody;
   {
     const L = ARM.z1 - ARM.z0, cz = (ARM.z0 + ARM.z1) / 2, cx = ARM.x(cz), top = ARM.top, bot = SEA - 1.6, ry = ARM_RY;
     // (its top: under FERRYQUAY-2112g from the middle of the ring's water coping line, which runs on across it; the ring's floor
     //  over its end: one laid quay, no bands out of line)
     const zt = FQB ? FQ_LINES.zN - 0.31 : ARM.z0, Lt = ARM.z1 - zt, czt = (zt + ARM.z1) / 2, cxt = ARM.x(czt);
-    B.add(bbox(ARM.w, top - 0.12 - bot, L, 0.05, TILE.stone), stone, cx, (top - 0.12 + bot) / 2, cz, 0, ry, 0);
+    armBody = [bbox(ARM.w, top - 0.12 - bot, L, 0.05, TILE.stone), cx, (top - 0.12 + bot) / 2, cz, ry];   // (laid by ferryQuay2112 below, with the ring: DESERTAO-2212)
     for (const k of [-1, 1]) { const ox = k * (ARM.w / 2 - 0.3) * Math.cos(ry), oz = -k * (ARM.w / 2 - 0.3) * Math.sin(ry);
       B.add(bbox(0.62, 0.14, Lt + 0.02, 0.03, 1.2), coping, cxt + ox, top - 0.07, czt + oz, 0, ry, 0); }
     B.add(bbox(ARM.w - 1.2, 0.12, Lt, 0.0, TILE.stone), coping, cxt, top - 0.07, czt, 0, ry, 0);   // (1 cm under the copings: no shared top face)
@@ -156,7 +157,7 @@ export function buildD5({ R, B, col, H, W, group, physics }) {
     col(q); solids.push({ ...q, piece: 'arm', tread: true });
   }
 
-  ferryQuay2112({ B, col, solids, stone, coping });   // (FERRYQUAY-2112: the basin's north quay built as the arm is; ?ferryquay2112=old)
+  ferryQuay2112({ B, col, solids, stone, coping, H, W, physics, arm: armBody });   // (FERRYQUAY-2112: the basin's north quay built as the arm is; ?ferryquay2112=old)
 
   // ---- the breakwater (kit), its foot at the sea's level (the kit's origin: its axis at the waterline, top 2.7 m)
   for (const [name, x, z, ry] of BW_PLAN) put(name, x, z, ry, 0);

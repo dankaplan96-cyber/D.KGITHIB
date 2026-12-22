@@ -343,7 +343,7 @@ export class Regions {
     // (TEX-1712: every textured face of the area at its texture's usual scale both ways, in the uv numbers, before the
     //  area is first drawn: engine/tex1712.js; the dressing the game's hook just put included)
     //  (and what the builder put on Citadel's ground beside them — a cave's crag over its door: only what no pass has seen)
-    { const t = performance.now(); G.tex1712 = Object.entries(rooms).map(([id, R]) => R?.group && retile(R.group, id)).filter(Boolean); if (this.citadelRoot) retile(this.citadelRoot, 'citadel', { fresh: true }); for (const R of Object.values(rooms)) layShades(R?.group); G.tex1712Ms = Math.round(performance.now() - t); }
+    { const t = performance.now(); G.tex1712 = Object.entries(rooms).map(([id, R]) => R?.group && retile(R.group, id)).filter(Boolean); if (this.citadelRoot) retile(this.citadelRoot, 'citadel', { fresh: true }); for (const R of Object.values(rooms)) if (R?.group) R.aoMs = layShades(R.group); G.tex1712Ms = Math.round(performance.now() - t); }
     for (const id of Object.keys(rooms)) {
       const q = this.waits.get(id);
       if (q) { this.waits.delete(id); for (const fn of q) fn(rooms[id]); }

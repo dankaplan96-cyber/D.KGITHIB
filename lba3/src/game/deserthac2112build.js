@@ -93,10 +93,10 @@ export function buildHac({ R, B, col }) {
   // ---------------------------------------------------------------- the apron
   { const { stones, kerb } = lanes(FLOORS, JOINS); const [G, U] = HB, d = 0.5, g = E613 ? EB.yard.gate : null;
     // (two pieces, so the gateway's lines do not run on into the north side's cobbles)
-    const cuts = { north: { x: [G.x0, G.x0 - d, G.x1, U.x0], z: [G.z0, G.z0 - d, U.z0, U.z0 - d, WALL.n - WALL.t / 2] }, south: { x: [G.x0, G.x0 - d, G.x1, U.x0, U.x1, U.x1 + d, ...(g ? [g.x0, g.x0 + 0.4, g.x1 - 0.4, g.x1] : [])], z: [G.z1, G.z1 + d, U.z1, U.z1 + d, WALL.s + WALL.t / 2] } };
+    const cuts = { north: { x: [G.x0, G.x0 - d, G.x1, U.x0], z: [G.z0, G.z0 - d, U.z0, U.z0 - d, WALL.n - WALL.t / 2] }, south: { x: [G.x0, G.x0 - d, G.x1, U.x0, U.x1, ...(g ? [g.x0, g.x0 + 0.4, g.x1 - 0.4, g.x1] : [])], z: [G.z1, G.z1 + d, U.z1, U.z1 + d, WALL.s + WALL.t / 2] } };
     if (!DAO) B.add(geo(stones), pave);
     else for (const n of ['north', 'south']) A.add(geo(stones.filter((f) => (f.v[0][2] + f.v[2][2] < 2 * FOUNTAIN.z) === (n === 'north'))), pave, 0, 0, 0, 0, 0, 0, { key: `cobbles ${n}`, shade: true, cuts: cuts[n] });
-    A.add(geo(kerb), kerbM, 0, 0, 0, 0, 0, 0, { key: 'kerb' }); }   // (the kerb lies in the open: no shade falls on it)
+    A.add(geo(kerb), kerbM, 0, 0, 0, 0, 0, 0, { key: 'kerb', shade: true, whole: true }); }
   // ---------------------------------------------------------------- the courtyard's walls
   const { h, t, x0, x1 } = WALL, len = x1 - x0, mx = (x0 + x1) / 2, win = { x: 0, y: WIN.sill, w: WIN.w, h: WIN.h, arch: true };
   const gate = E613 ? EB.yard.gate : null;
@@ -181,4 +181,5 @@ export function buildHac({ R, B, col }) {
     solid('fountain', { type: 'box', x, z, hw, hd: hw, top, noStand: true, seeThrough: true });
   }
   R.hac = { solids, floors: FLOORS, gate, y: HY, ao: A.done() };
+  if (!globalThis.__AO_KEEP) delete R.hacParts;
 }

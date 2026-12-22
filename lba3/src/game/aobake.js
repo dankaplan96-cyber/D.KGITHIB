@@ -9,6 +9,8 @@
 //       alt    a function: the same surface in other triangles, for the shade only (a ring round an opening)
 //       fine   shaded by what is within 0.5 m (a small piece), not 0.8 m
 //       flip   the side one sees is the one its normals turn away from
+//       zone   a name for the part of a wide set it stands in (each its own mesh)
+//       whole  its triangles kept as built, each with its own points (the texture pass may lay two of them apart)
 //   A.block({ x0, x1, y0, y1, z0, z1 })              what only casts shade (a house, the floor)
 //   A.ground(H, x0, x1, z0, z1)                      the ground there (H its height), on its 1 m points: it only casts shade
 //   A.done()                                         lays them all in the batch, as built; returns { on, why, ... }
@@ -61,13 +63,13 @@ function onto(T, S) {
   return T;
 }
 // a piece where it stands, cut, its equal corners one point; `from`: each point's triangle and weights in the uncut piece
-export function cutGeo(geo, m, cuts = {}, alt = null) {
+export function cutGeo(geo, m, cuts = {}, alt = null, whole = false) {
   let T = soup(alt || geo, m);
   ['x', 'y', 'z'].forEach((a, k) => { for (const v of cuts[a] || []) T = cut(T, k, v); });
   if (alt) onto(T, soup(geo, m));
   const map = new Map(), V = [], from = [], idx = [];
   for (const t of T) {
-    const q = t.map((v) => { const key = v.slice(0, 8).map((a, i) => Math.round(a * (i < 3 ? 5000 : i < 6 ? 100 : 2000))).join(); let k = map.get(key); if (k === undefined) { k = V.length; map.set(key, k); V.push(v); from.push(v[11], v[8], v[9]); } return k; });
+    const q = t.map((v) => { const key = v.slice(0, 8).map((a, i) => Math.round(a * (i < 3 ? 5000 : i < 6 ? 100 : 2000))).join() + (whole ? '|' + v[11] : ''); let k = map.get(key); if (k === undefined) { k = V.length; map.set(key, k); V.push(v); from.push(v[11], v[8], v[9]); } return k; });
     if (q[0] !== q[1] && q[1] !== q[2] && q[0] !== q[2]) idx.push(...q);
   }
   const g = new THREE.BufferGeometry(), take = (a, b) => new THREE.Float32BufferAttribute(V.flatMap((v) => v.slice(a, b)), b - a);
@@ -85,8 +87,16 @@ export function print(geo, m) {   // (every corner of a piece where it stands)
 const same = (a, b) => !!a && !!b && a[0] === b[0] && [1, 2, 3].every((k) => Math.abs(a[k] - b[k]) < 2e-3);
 const blockPrint = (B) => { const v = B.flatMap((b) => [b.x0, b.x1, b.y0, b.y1, b.z0, b.z1]); return [B.length, +v.reduce((s, q, i) => s + q * W(i), 0).toFixed(4)]; };
 const LIN = Array.from({ length: 256 }, (_, i) => { const c = i / 255; return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; });
-const TWINS = new WeakMap(), LAY = new WeakMap();   // (batch → material → its twin; twin → its pieces, in the batch's order)
-function twin(B, m) { if (!TWINS.has(B)) TWINS.set(B, new Map()); const T = TWINS.get(B); if (!T.has(m)) { const q = m.clone(); q.name = m.name; q.vertexColors = true; T.set(m, q); } return T.get(m); }
+// a material's shaded twin, one a set and zone of a batch: each a mesh of its own place, so the draw batches keep it in its
+// cell (one mesh of pieces a hundred metres apart was drawn from everywhere). ordOf: the draw order's place of the material
+// it stands for (engine/drawbatch.js): the same batches as before
+const TWINS = new WeakMap(), LAY = new WeakMap();   // (batch → set, zone, material → twin; twin → its pieces, in the batch's order)
+function twin(B, m, zone) {
+  if (!TWINS.has(B)) TWINS.set(B, new Map());
+  const T = TWINS.get(B), k = zone + m.uuid;
+  if (!T.has(k)) { const q = m.clone(); q.name = m.name; q.vertexColors = true; q.userData.ordOf = m.id; T.set(k, q); }
+  return T.get(k);
+}
 
 export class AoSet {
   constructor(B, id, data = AO2212[id]) { this.B = B; this.id = id; this.data = data; this.items = []; this.blocks = []; this.grounds = []; }
@@ -95,21 +105,25 @@ export class AoSet {
   ground(H, x0, x1, z0, z1) { const h = []; for (let z = z0; z <= z1; z++) for (let x = x0; x <= x1; x++) h.push(+H(x, z).toFixed(3)); this.grounds.push({ x0, x1, z0, z1, h }); }
   done() {
     if (!DAO) return { on: false, why: 'old' };
+    const t0 = performance.now();
     const { B, id, data: D, items } = this, r = { on: false, why: '', id, baked: 0, triangles: 0, before: 0 };
     for (const it of items) { const [x, y, z, rx, ry, rz] = it.at; it.m = new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz, 'YXZ')), new THREE.Vector3(1, 1, 1)); it.p = print(it.geo, it.m); }
     const bp = blockPrint([...this.blocks, ...this.grounds.map(({ x0, x1, z0, z1, h }) => ({ x0, x1, y0: h.reduce((s, v, i) => s + v * W(i), 0), y1: 0, z0, z1 }))]);
-    if (globalThis.__AO_REC) globalThis.__AO_REC({ id, blocks: this.blocks, grounds: this.grounds, bp, items: items.map((it) => { const g = cutGeo(it.geo, it.m, it.o.cuts, it.o.alt?.()); return { key: it.o.key, plain: !it.o.shade, fine: !!it.o.fine, flip: !!it.o.flip, print: it.p, was: it.p[0] / 3, pos: Array.from(g.attributes.position.array), nor: Array.from(g.attributes.normal.array), idx: Array.from(g.index.array), from: g.userData.from }; }) });   // (the bake's tool)
+    if (globalThis.__AO_REC) globalThis.__AO_REC({ id, blocks: this.blocks, grounds: this.grounds, bp, items: items.map((it) => { const g = cutGeo(it.geo, it.m, it.o.cuts, it.o.alt?.(), it.o.whole); return { key: it.o.key, plain: !it.o.shade, fine: !!it.o.fine, whole: !!it.o.whole, flip: !!it.o.flip, print: it.p, was: it.p[0] / 3, pos: Array.from(g.attributes.position.array), nor: Array.from(g.attributes.normal.array), idx: Array.from(g.index.array), from: g.userData.from }; }) });   // (the bake's tool)
     if (!D) r.why = 'no bake';
     else if (D.blocks[0] !== bp[0] || Math.abs(D.blocks[1] - bp[1]) > 2e-3) r.why = 'a block changed';
     else if (Object.keys(D.pieces).length !== items.length) r.why = 'pieces added or taken away';
     else { const q = items.find((it) => !same(D.pieces[it.o.key]?.p, it.p)); if (q) r.why = 'changed: ' + q.o.key; }
+    if (!r.why) try { for (const it of items) { const f = it.o.shade && D.pieces[it.o.key].f; it.L = f ? unpack(f) : null; } } catch { r.why = 'the data cannot be read'; }
     r.on = !r.why;
     for (const it of items) {
-      const f = r.on && it.o.shade && D.pieces[it.o.key].f, was = it.p[0] / 3; r.before += was;
+      const f = r.on && it.L, was = it.p[0] / 3; r.before += was;
       if (!f) { B.add(it.geo, it.mat, ...it.at); r.triangles += was; continue; }   // (no bake, or no shade on it worth writing)
-      const vc = twin(B, it.mat); if (!LAY.has(vc)) LAY.set(vc, []);
-      const L = unpack(f); LAY.get(vc).push({ n: was, L }); B.add(it.geo, vc, ...it.at); r.baked++; r.triangles += L.idx.length / 3;   // (as built: layShades below)
+      const vc = twin(B, it.mat, id + (it.o.zone || '')); if (!LAY.has(vc)) LAY.set(vc, []);
+      LAY.get(vc).push({ n: was, L: f }); B.add(it.geo, vc, ...it.at); r.baked++; r.triangles += f.idx.length / 3;   // (as built: layShades below)
     }
+    if (!globalThis.__AO_KEEP) AO2212[id] = null;   // (its text is not kept in memory; the tests build the set again)
+    r.ms = Math.round((performance.now() - t0) * 10) / 10;
     return r;
   }
 }
@@ -147,6 +161,7 @@ function unpack([v, t]) {
 // triangle, so it has to see the pieces as built): each mesh of the set's own materials takes its pieces' shaded triangles,
 // their places, normals and texture read from the ones it has. One mesh a material, as before
 export function layShades(root) {
+  const now = performance.now();
   root?.traverse((o) => {
     const Q = o.isMesh && !o.userData.aoLaid && LAY.get(o.material); if (!Q) return;
     const G = o.geometry, I = G.index, S = ['position', 'normal', 'uv'].map((k) => G.attributes[k]); let n = 0; for (const p of Q) n += p.n;
@@ -158,6 +173,7 @@ export function layShades(root) {
       for (const i of L.idx) idx.push(i + v0); t0 += tris; v0 += N;
     }
     const g = new THREE.BufferGeometry(); ['position', 'normal', 'uv'].forEach((k, i) => g.setAttribute(k, new THREE.Float32BufferAttribute(out[i], S[i].itemSize))); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
-    g.setIndex(idx); g.computeBoundingSphere(); o.geometry = g; G.dispose(); o.userData.aoLaid = true; o.userData.tex1712 = false;   // (that pass is not to look at it again)
+    g.setIndex(idx); g.computeBoundingSphere(); o.geometry = g; G.dispose(); o.userData.aoLaid = true; o.userData.tex1712 = false; LAY.delete(o.material);   // (that pass is not to look at it again; nothing kept but the mesh it draws)
   });
+  return Math.round((performance.now() - now) * 10) / 10;
 }
