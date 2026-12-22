@@ -371,6 +371,15 @@ export const TLEVER = typeof location === 'undefined' || !/[?&]templelever=old\b
 // rest of the rooms' pockets with no way out: temple161.js pitNet. `?templepit=old`: the shaft open, no net.
 export const TPIT = typeof location === 'undefined' || !/[?&]templepit=old\b/.test(location.search);
 if (TPIT) PATCH.S12.push(['set', 2, 3, 4, 5, 'j']);
+// TEMPLEHALLS-2212 (row 441; templehalls2212.js has the owner's words): the lower hall, a purpose to each part. Here: the
+// west hall, 480 m2 that led nowhere (its stair up is choked for good since the temple's doors), is fallen in, down to
+// the way from the great hall to the steel doors; the ball run's platform stepped, so he can walk up to its lever.
+// `?templehalls=old`: as it was (and without Temple-163 or the temple's doors, which its ways need)
+export const THALLS = TEMPLE163 && TDOORS && (typeof location === 'undefined' || !/[?&]templehalls=old\b/.test(location.search));
+if (THALLS) PATCH.S11.push(
+  ['set', 0, 29, 6, 63, '.'], ['set', 0, 34, 12, 63, '.'], ['set', 7, 29, 7, 33, 9], ['set', 11, 32, 11, 33, 9],
+  ['set', 41, 21, 42, 28, 2], ['set', 39, 21, 40, 28, 3],
+);
 // the spots read before the rooms are built (a door outdoors lands on them)
 // (TEMPLE-DOORS-1912: the park's door comes in by the upper hall's west door, at its south end, facing east: LBA2's
 //  cell (1, 56), after the step he takes in; ?templedoors=old: the north-east door)

@@ -9075,6 +9075,25 @@ Object.assign(STR.he, {
   t6_j_door: 'לשבץ את ארבעתם מעל הדלת החתומה במקדש הנזיר האפל',
 });
 
+// ---- he/templehalls2212.js
+// Hebrew for ../templehalls2212.js (HE-TEXT): same keys, same placeholders. A key missing here shows the English.
+
+Object.assign(STR.he, {
+  t441_p_lever: 'למשוך בידית',
+  t441_p_open: 'לפתוח את התיבה',
+  t441_toast_held: 'כדורי האבן נעצרו. המוט ירד מהתיבה.',
+  t441_toast_chest: '{n} קאשים בתיבה של השומרים',
+  t441_tw_run: 'כדורי אבן, בתורות. אחד עובר, ואז אני.',
+  t441_tw_barred: 'מוט ברזל חוסם אותה. הוא מחובר לידית ההיא, לאורך הרצפה.',
+  t441_run: 'מסלול הכדורים. לחכות שכדור יעבור, ואז לחצות. הידית האדומה על הבמה עוצרת אותם. הסיורים של אודו.',
+  t441_run_held: 'מסלול הכדורים. סגור היום. הידית למטה והכדורים עצורים.',
+  t441_floors: 'שתי הקומות של המקדש. הקו האדום הוא המדרגות ביניהן. מפולת אבנים חוסמת אותן.',
+  t441_floors_open: 'שתי הקומות של המקדש. הקו האדום הוא המדרגות ביניהן. הדרך פנויה.',
+  t441_tw_shut: 'המדרגות אל האולם של אודו, מלאות אבנים. אצא מאיפה שנכנסתי.',
+  t441_tw_up: 'האולם של אודו. אז המדרגות כן מובילות לאנשהו.',
+  t441_tw_down: 'האולם עם התבליט. אז המדרגות האלה אף פעם לא נגמרו בסלע.',
+});
+
 // ---- he/thread.js
 // Hebrew for ../thread.js (HE-TEXT, docs/lba-maturity/HE-TEXT.md): same keys, same placeholders, same number of
 // entries in a list. A key missing here shows the English.

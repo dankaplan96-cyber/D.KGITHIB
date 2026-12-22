@@ -36,6 +36,7 @@ import { friezeTex, reliefTex } from './temple.js';
 import { paintRoomBoard, lathe2 } from './bu70.js';
 import './text/temple161.js';
 import { TEMPLE163, down163, buildCata163, buildOld163 } from './temple163.js';   // (TEMPLE-163, ?temple163=old: the last tour)
+import { THALLS, down2212, up2212, tint2212 } from './templehalls2212.js';   // (TEMPLEHALLS-2212, ?templehalls=old: a purpose to each part of the lower hall)
 import { TEMPLE163B, down163b, up163b } from './temple163b.js';   // (TEMPLE-163 phase 2, ?temple163b=old: phase 1 only)
 import { LIFE165E_ON } from './life165.js';   // (LIFE-165 phase B, story/life165e.js: the spanner taken from the ship hall, box 31 on the board)
 
@@ -680,6 +681,7 @@ function gridRoom(B, room, o = {}) {
       g.setAttribute('position', new THREE.Float32BufferAttribute(a.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(a.n, 3));
       g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setAttribute('aT161', new THREE.Float32BufferAttribute(a.c, 2));
       if (mat.userData.t161Fade) { const col = []; for (let q = 0; q < a.p.length; q += 3) { const s = fadeAt(a.p[q], a.p[q + 2]) * (a.n[q + 1] > 0.5 ? 1 : 0.45); col.push(s, s, s); } g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); }
+      else if (o.tint && mat === M.floor) { const col = []; for (let q = 0; q < a.c.length; q += 2) { const c = o.tint(a.c[q] - 1, a.c[q + 1] - 1); col.push(c[0], c[1], c[2]); } g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); mat.vertexColors = true; }   // (TEMPLEHALLS-2212)
       else if (mat.vertexColors) g.setAttribute('color', new THREE.Float32BufferAttribute(new Array(a.p.length).fill(1), 3));
       const me = new THREE.Mesh(g, mat); me.castShadow = !mat.userData.noShadow; me.receiveShadow = true;
       if (mat.userData.t161Depth) me.customDepthMaterial = mat.userData.t161Depth;
@@ -1142,6 +1144,7 @@ function buildUpper(scene, physics) {
   R.down = { open: false, ...W(SD.at[0], SD.at[1]), setOpen(b) { this.open = !!b; plug.set(!b); const i = R.exits.indexOf(down); if (b && i < 0) R.exits.push(down); else if (!b && i >= 0) R.exits.splice(i, 1); } };
   R.entries.butemple = T.spot(SD.entry[0], SD.entry[1], Math.PI / 2);
   R.down.setOpen(false);
+  if (THALLS) T.near(20.5, 17.5, (i, j) => up2212({ T }, i, j), 4, 1);   // (TEMPLEHALLS-2212: the map of the two floors by the stair down)
   T.read('bu_map', 52.3, 4.2); T.read('bu_chalk', 52.3, 8.0); T.read('bu_stair', SD.read[0], SD.read[1], 1.0); T.read('bu_table', 58.5, 12.6, 0.8);
   T.lamp(SD.lamp[0], SD.lamp[1], '#9fc8ff');
   // ---- the tour ride: its rails down the trench's lanes and across, the cart stopped, the five switches
@@ -1183,7 +1186,7 @@ function buildUpper(scene, physics) {
 function buildDown(scene, physics) {
   const A = T161_AT.butemple, B = new RoomBuilder(scene, physics, 'butemple', A.x, A.z), R = B.room, k = B.k;
   R.view = 14; R.follow = 0.85;
-  const T = gridRoom(B, 'butemple', { lights: 8 }), { X, Z, Y, W } = T;
+  const T = gridRoom(B, 'butemple', { lights: 8, tint: THALLS ? tint2212 : null }), { X, Z, Y, W } = T;
   T.railM = T.rust;
   // the Project's cut from the dig, in the great hall's north wall: dig.js 'bu-out', the spawn as before
   T.portal(6.5, 0.05, 0, 2.4, 3.0);
@@ -1220,7 +1223,7 @@ function buildDown(scene, physics) {
   //  comes down at (62, 2) facing east. The south-west stair stays choked. ?templedoors=old: the south-west stair)
   let plug, up;
   if (TDOORS) {
-    T.plug(2.5, 62.0, 1.2, 0.9);
+    if (!THALLS) T.plug(2.5, 62.0, 1.2, 0.9);
     const yN = Y(62.5, 1.5);
     T.portal(63.1, 1.5, -Math.PI / 2, 0.8, 2.4, yN);
     plug = T.plug(60.8, 1.5, 0.4, 0.45);
@@ -1255,22 +1258,22 @@ function buildDown(scene, physics) {
   // (TEMPLE-163: the line rebuilt as the tour ran it, temple163.js: the station, the split, the trestle, the loop)
   if (TEMPLE163) { down163({ B, T, k, R, pieces: { cart, lever } }); R.seeds163 = [[53.5, 14.5], [38.3, 52.5]]; if (TEMPLE163B) down163b({ B, T, k, R }); }
   else T.rails(Array.from({ length: 33 }, (_, n) => [8 + n, 14]), 24);
-  for (const [i, j] of [[45.5, 18.5], [55.5, 27.5], [40.5, 31.5]]) { T.put(i, j, 0, (kk) => kk.add(sphere(0.8, 14, 10), MAT.rubble('slate'), 0, 0.8, 0), 0.8, 1.6); T.reserve(i, j, 2); }
-  T.read('bu161_balls', 44.5, 19.8, 1.0);
-  for (const [i, j, a] of [[31.5, 46.5, 0.4], [41.5, 46.5, 2.4], [31.5, 55.5, -0.6], [36.5, 44.8, 1.6], [42.5, 51.5, 3.4]]) if (!TEMPLE163 || (i !== 42.5 && i !== 41.5)) T.put(i, j, a, snake, 0.45, 1.1);   // (TEMPLE-163: the east rim's snake gave way to the drill's pipe; FIX-163: the one by the arch to the guardian holding it)
+  if (!THALLS) for (const [i, j] of [[45.5, 18.5], [55.5, 27.5], [40.5, 31.5]]) { T.put(i, j, 0, (kk) => kk.add(sphere(0.8, 14, 10), MAT.rubble('slate'), 0, 0.8, 0), 0.8, 1.6); T.reserve(i, j, 2); }
+  if (!THALLS) T.read('bu161_balls', 44.5, 19.8, 1.0);   // (TEMPLEHALLS-2212: they roll again)
+  for (const [i, j, a] of [[31.5, 46.5, 0.4], [41.5, 46.5, 2.4], [31.5, 55.5, -0.6], [36.5, 44.8, 1.6], [42.5, 51.5, 3.4]]) if ((!TEMPLE163 || (i !== 42.5 && i !== 41.5)) && !(THALLS && i === 36.5)) T.put(i, j, a, snake, 0.45, 1.1);   // (TEMPLE-163: the east rim's snake gave way to the drill's pipe; FIX-163: the one by the arch to the guardian holding it)
   // the altar on the court's raised block, the little brass bird on it
   T.put(35.5, 49.8, 0.5, penguin, 0.3, 0.9); T.reserve(35.5, 49.8, 2);
   T.read('bu161_altar', 35.5, 52.6, 1.3);
   T.lamp(35.5, 49.8, '#ffd890');
-  T.put(8.5, 45.5, 0, basin, 0.75, 0.6); T.reserve(8.5, 45.5, 2);
+  if (!THALLS) { T.put(8.5, 45.5, 0, basin, 0.75, 0.6); T.reserve(8.5, 45.5, 2); }
   // ---- twelve years later: shut since LBA2, reached again only by BU-70's cut; the Project's lamps on cables from the
   // cut to the relief Ilka and Dallan study and on toward the steel doors; a scaffold and tarped crates by the cut; the
   // far halls still choked or only staked
   T.near(9.5, 4.5, (i, j) => T.sign(i, j, 0, 'KEEP TO THE LAMPS', '#e8762a', '#2a1a10'), 3);
   T.near(3.5, 5.5, (i, j) => T.crates(i, j, 4, true), 3, 2);
-  T.near(12.5, 8.5, (i, j) => T.scaffold(i, j, 0), 4, 2);
-  for (const [i, j] of [[10.5, 5.5], [24.5, 6.5], [14.5, 12.5], [8.5, 24.5], [18.5, 30.5], [30.5, 20.5], [34.5, 44.5]]) T.near(i, j, (a, b) => T.worklamp(a, b, (a + b) % 3), 3);
-  T.dress({ step: 6, kinds: ['pillar', 'brazpair', 'stele', 'urn', 'spikes', 'mush', 'statue', 'brazpair'], wallEvery: 4 });
+  if (THALLS) down2212({ B, T, k, R }); else T.near(12.5, 8.5, (i, j) => T.scaffold(i, j, 0), 4, 2);
+  for (const [i, j] of THALLS ? [[24.5, 6.5], [18.5, 30.5]] : [[10.5, 5.5], [24.5, 6.5], [14.5, 12.5], [8.5, 24.5], [18.5, 30.5], [30.5, 20.5], [34.5, 44.5]]) T.near(i, j, (a, b) => T.worklamp(a, b, (a + b) % 3), 3);
+  if (!THALLS) T.dress({ step: 6, kinds: ['pillar', 'brazpair', 'stele', 'urn', 'spikes', 'mush', 'statue', 'brazpair'], wallEvery: 4 });
   T.years({ ropes: false, dust: 2 });
   T.finish();
   return B.finish();

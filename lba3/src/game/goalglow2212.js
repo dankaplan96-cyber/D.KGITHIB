@@ -4,6 +4,7 @@
 //     until he asks the Hint), and only when E does something there, or the ball: a thing to take, turn, open, use or hit. Not people, not
 //     signs and looks, not a bare place on the map
 //   - when: he plays, within FAR m of it and not yet at it (there E's prompt says it); it fades in and out, nothing jumps
+//     never in a fight (nothing is looked for then: no work and no memory taken while he fights)
 //   - how: one warm glow and one small glint, two sprites for the whole game; no light, no arrow, no sound
 // Whether E does something there is asked of the game itself (Game.findInteractable, read as if he stood by the star),
 // once for a star and again every few seconds. `?goalglow=old`: none.
@@ -44,7 +45,7 @@ export class GoalGlow {
   update(dt) {
     const g = this.g, h = g.hero, play = g.state === 'play' && !g.cine && !g.heroHold && !h?.dead && !g.benching;
     this.t += dt;
-    if (play && (this.look -= dt) <= 0) { this.look = LOOK; const p = this.find(); if (!p) this.to = null; else if (!this.to || Math.hypot(p.x - this.to.x, p.z - this.to.z) > 0.05) this.to = p; }
+    if (play && (this.look -= dt) <= 0) { this.look = LOOK; const p = g.inFight?.() ? null : this.find(); if (!p) this.to = null; else if (!this.to || Math.hypot(p.x - this.to.x, p.z - this.to.z) > 0.05) this.to = p; }
     const same = this.at && this.to && Math.hypot(this.at.x - this.to.x, this.at.z - this.to.z) < 0.1 && this.room === g.room;
     const want = play && same && Math.hypot(h.pos.x - this.at.x, h.pos.z - this.at.z) > NEAR ? 1 : 0;
     this.k += Math.max(-dt * 3, Math.min(dt * 1.4, want - this.k));
@@ -53,7 +54,7 @@ export class GoalGlow {
     if (!this.a) { this.a = glowSprite('#ffcf7a', 1.25, 0); this.b = glowSprite('#fff6dc', 0.3, 0); this.a.renderOrder = this.b.renderOrder = 3; g.scene.add(this.a, this.b); }
     const c = g.camera.position, dx = c.x - this.at.x, dy = c.y - this.at.y, dz = c.z - this.at.z, l = Math.hypot(dx, dy, dz) || 1, o = 0.5;
     // (a little toward the camera, so the thing itself does not cut it in half)
-    for (const s of [this.a, this.b]) { s.visible = true; s.position.set(this.at.x + dx / l * o, this.at.y + 0.5 + dy / l * o, this.at.z + dz / l * o); }
+    for (let n = 0; n < 2; n++) { const s = n ? this.b : this.a; s.visible = true; s.position.set(this.at.x + dx / l * o, this.at.y + 0.5 + dy / l * o, this.at.z + dz / l * o); }
     this.a.material.opacity = this.k * (0.3 + 0.1 * Math.sin(this.t * 2.4));
     const w = Math.max(0, Math.sin(this.t * 1.9)); this.b.material.opacity = this.k * 0.85 * w ** 6; this.b.scale.setScalar(0.2 + 0.25 * w ** 6);
     this.shown++;
