@@ -28,7 +28,7 @@ import { crystalGem, linkedCore, asShell } from './crystallook.js';
 import { tm, pm, ctex, bbox, cyl, lathe, tube, cached, frame, scaleUV, TILE } from './kit.js';
 import { fitAdd } from './worldfit.js';
 import { roomOcc, occCollider } from './roomocc.js';
-import { HOUSES } from './aobake.js';   // (DESERTAO-2212: the Hacienda's two houses handed to deserthac2112build.js, which shades them)
+import { DAO } from './aobake.js';   // (DESERTAO-2212: the Hacienda's two houses handed to deserthac2112build.js, which shades them)
 import { HAC } from './deserthac2112.js';   // (DESERTHAC-2112: the yard's walls, the fountain for the well, the guest house's arched west windows: deserthac2112build.js)
 import { D73, HACIENDA } from './desert73.js';   // (DESERT-73, ?desert73=new: the Hacienda)
 import { DL2112 } from './desertleft2112.js';   // (DESERTLEFT-2112: the Hacienda's well on the yard's ground)
@@ -683,7 +683,7 @@ export function buildOldPlaces(C) {
   // house is shut (its sign and line: ihomes.js EXCEPT). Only materials the island already draws with (no draw call added).
   if (D73) {
     const { bar: Hb, guest: Hg, yard: Y, well: Wl, sage } = HACIENDA;
-    const hold = HOUSES && HAC ? (R.hacParts = []) : null;
+    const hold = DAO && HAC ? (R.hacParts = []) : null;
     const guest = adobe({ hold, name: 'hacienda guest', x: Hg.x, z: Hg.z, w: Hg.w, d: Hg.d, h: Hg.h, ry: 0, tint: '#eab496', shutter: '#c84a3a', door: { side: 'front', u: -0.8 }, shut: true,
       windows: [{ side: 'front', u: 1.8 }, { side: 'front', u: 1.8, up: true }, { side: 'front', u: -2.2, up: true }, ...(HAC ? [] : [{ side: 'left', u: 1.4 }, { side: 'left', u: -1.6, up: true }]), { side: 'right', u: 2.0, up: true }, { side: 'back', u: 1.2, up: true }] });
     const bar = adobe({ hold, name: 'hacienda', x: Hb.x, z: Hb.z, w: Hb.w, d: Hb.d, h: Hb.h, ry: 0, tint: '#eab496', shutter: '#c84a3a', door: { side: 'right', u: 1.5 }, shut: true, lived: true, domes: [], roofDeck: true,

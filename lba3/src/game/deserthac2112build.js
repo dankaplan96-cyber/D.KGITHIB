@@ -10,7 +10,7 @@ import { tm, pm, bbox, boxUV, cached, openingPts, frameGeo, fillGeo } from './ki
 import { stillWater, stillRect } from './oldwater.js';
 import { E613, EB } from './esmer202.js';
 import { HACIENDA } from './desert73.js';
-import { AoSet, DAO } from './aobake.js';   // (DESERTAO-2212: the soft shade baked into it; ?desertao2212=old none)
+import { AoSet, DAO, HOUSES } from './aobake.js';   // (DESERTAO-2212: the soft shade baked into it; ?desertao2212=old none)
 
 const TILE_WALL = 2.2;
 // (DESERTAO-2212) the lines the shade needs points on, over the floor: a wall's foot, the way down from its coping
@@ -86,9 +86,9 @@ const edge = (side, r, y0, y1, w) => { const q = face(side, r, y0, y1, 1), m = (
 export function buildHac({ R, B, col }) {
   if (!HAC || !R.hacienda) return;
   const { pave, kerb: kerbM, coping } = paveMats(), peach = tm('plasterWall', { color: '#eab496', rough: 0.95 }), frameM = pm('#b86a50', 0.92), iron = pm('#3f7e8a', 0.55), dark = pm('#2a1c14', 0.95), solids = [];
-  const held = R.hacParts, A = new AoSet(B, held ? 'haciendaHouses' : 'hacienda'), at = (...v) => v.map((q) => HY + q);   // (DESERTAO-2212: the pieces with a `key` are shaded; the shade's lines, over the floor)
+  const held = R.hacParts, A = new AoSet(B, 'hacienda'), at = (...v) => v.map((q) => HY + q);   // (DESERTAO-2212: the pieces with a `key` are shaded; the shade's lines, over the floor)
   A.block({ x0: 30, x1: 62, y0: HY - 0.5, y1: HY - 0.004, z0: -131, z1: -107 });   // (the floor)
-  const HB = [HACIENDA.guest, HACIENDA.bar].map((b) => ({ x0: b.x - b.w / 2, x1: b.x + b.w / 2, y0: HY - 0.4, y1: HY + b.h, z0: b.z - b.d / 2, z1: b.z + b.d / 2 })); if (!held) HB.forEach((b) => A.block(b));
+  const HB = [HACIENDA.guest, HACIENDA.bar].map((b) => ({ x0: b.x - b.w / 2, x1: b.x + b.w / 2, y0: HY - 0.4, y1: HY + b.h, z0: b.z - b.d / 2, z1: b.z + b.d / 2 }));
   const solid = (id, q) => { col(q); solids.push({ id, ...q }); };
   // ---------------------------------------------------------------- the apron
   { const { stones, kerb } = lanes(FLOORS, JOINS); const [G, U] = HB, d = 0.5, g = E613 ? EB.yard.gate : null;
@@ -96,7 +96,7 @@ export function buildHac({ R, B, col }) {
     const cuts = { north: { x: [G.x0, G.x0 - d, G.x1, U.x0], z: [G.z0, G.z0 - d, U.z0, U.z0 - d, WALL.n - WALL.t / 2] }, south: { x: [G.x0, G.x0 - d, G.x1, U.x0, U.x1, U.x1 + d, ...(g ? [g.x0, g.x0 + 0.4, g.x1 - 0.4, g.x1] : [])], z: [G.z1, G.z1 + d, U.z1, U.z1 + d, WALL.s + WALL.t / 2] } };
     if (!DAO) B.add(geo(stones), pave);
     else for (const n of ['north', 'south']) A.add(geo(stones.filter((f) => (f.v[0][2] + f.v[2][2] < 2 * FOUNTAIN.z) === (n === 'north'))), pave, 0, 0, 0, 0, 0, 0, { key: `cobbles ${n}`, shade: true, cuts: cuts[n] });
-    B.add(geo(kerb), kerbM); }   // (the kerb lies in the open: no shade falls on it)
+    A.add(geo(kerb), kerbM, 0, 0, 0, 0, 0, 0, { key: 'kerb' }); }   // (the kerb lies in the open: no shade falls on it)
   // ---------------------------------------------------------------- the courtyard's walls
   const { h, t, x0, x1 } = WALL, len = x1 - x0, mx = (x0 + x1) / 2, win = { x: 0, y: WIN.sill, w: WIN.w, h: WIN.h, arch: true };
   const gate = E613 ? EB.yard.gate : null;
@@ -148,7 +148,7 @@ export function buildHac({ R, B, col }) {
       const n = count[as] = (count[as] || 0) + 1, key = `${id} ${as || 'part'} ${n}`, lines = (L) => ({ x: L.flatMap((e) => [-1, 1].map((s) => q.x + s * (q.w / 2 - e))), z: L.flatMap((e) => [-1, 1].map((s) => q.z + s * (q.d / 2 - e))) });   // (lines: so far in from its walls)
       if (as === 'loose') { B.add(g, mat, ...a); continue; }
       const alt = () => housed(g, q.w, q.d, Object.fromEntries(Object.entries(O).map(([k, L]) => [k, L.map(([o, ...m]) => [o.rect ? { ...o, y0: o.y0 - a[1], y1: o.y1 - a[1] } : { ...o, y: o.y - a[1] }, ...m])])));
-      A.add(g, mat, ...a, as === 'body' ? { key, shade: true, alt, cuts } : as === 'parapet' ? { key, shade: true, fine: true, cuts: { ...lines([0.7]), y: [gy + q.h + 0.07, gy + q.h + 0.3] } } : as === 'roof' ? { key, shade: true, fine: true, cuts: lines([PARAPET, 0.7]) } : { key });
+      A.add(g, mat, ...a, as === 'body' ? { key, shade: HOUSES, alt, cuts } : as === 'parapet' ? { key, shade: HOUSES, fine: true, cuts: { ...lines([0.7]), y: [gy + q.h + 0.07, gy + q.h + 0.3] } } : as === 'roof' ? { key, shade: HOUSES, fine: true, cuts: lines([PARAPET, 0.7]) } : { key });
     }
   }
   // ---------------------------------------------------------------- the fountain planter
