@@ -151,6 +151,24 @@ body{background:#fff!important}
 @media print{
 #networkSafetyGate{display:none!important}
 }
+.ch-list{display:grid;gap:8px}
+.ch-event{display:flex;align-items:baseline;gap:10px}
+.ch-room{display:inline-block;min-width:34px;text-align:center}
+.ch-who{display:flex;align-items:center;gap:8px}
+.ch-row{display:flex;gap:10px}
+.ch-field{flex:0 0 92px;font-weight:700}
+.ch-row>div{min-width:0;overflow-wrap:anywhere;white-space:pre-wrap}
+.ch-old{opacity:.75}
+.ch-showers{display:flex;flex-wrap:wrap;gap:4px 18px;margin:0}
+.changes-report{font-size:12pt;line-height:1.3}
+.changes-report h3{font-size:14pt;margin:4mm 0 1.5mm;border-bottom:1.5px solid #000}
+.changes-report .ch-list{gap:1.5mm}
+.changes-report .ch-patient{border:1px solid #777;padding:1.5mm 2.5mm;break-inside:avoid}
+.changes-report .ch-event{break-inside:avoid}
+.changes-report .ch-now{font-weight:700}
+.changes-report .ch-old{opacity:1;font-size:10.5pt;color:#333}
+.changes-report .side-tag{font-size:10pt}
+.changes-report .ch-since{margin:0;font-weight:700}
 </style>
 <style id="app-css">
 /* ============ Screen UI (v61) — one design system, no patch layers ============ */
@@ -788,6 +806,22 @@ body:has(.undo-bar:not([hidden])) .toast{bottom:92px}
 .view .page-head{margin-bottom:8px}
 @media(max-width:1180px){.head-row{flex-wrap:wrap}.head-row .tabs{order:3;flex:1 0 100%}.bar-end{margin-inline-start:0;flex-wrap:wrap}}
 @media print{.undo-bar,.patient-menu,.find-box{display:none!important}}
+
+/* v70 what-changed */
+.ch-pick{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+.ch-pick label{font-weight:800}
+.ch-pick select{flex:1;min-width:230px;min-height:44px;border:1px solid var(--line-strong);border-radius:12px;padding:4px 12px;background:#fff}
+#changesModal .sum-chip{box-shadow:none;border:1px solid var(--line);padding:3px 12px}
+#changesBody h3{margin:14px 0 8px;font-size:18px;color:var(--brand-dark)}
+#changesBody .ch-event{padding:7px 12px;border-radius:12px;background:var(--surface-2)}
+#changesBody .ch-patient{border:1px solid var(--line);border-radius:14px;padding:10px 14px}
+#changesBody .ch-who{font-size:17px;margin-bottom:4px}
+#changesBody .ch-room{color:var(--brand-dark);font-weight:800}
+#changesBody .ch-row{padding:4px 0;border-top:1px solid #eef2f4}
+#changesBody .ch-field{color:var(--muted)}
+#changesBody .ch-now{font-weight:700}
+#changesBody .ch-old{font-size:15px;color:var(--muted);opacity:1}
+#changesModal .modal-foot .hint{flex:1;min-width:220px;margin:0}
 </style>
 </head>
 <body>
@@ -855,7 +889,7 @@ body:has(.undo-bar:not([hidden])) .toast{bottom:92px}
   <section class="view" id="view-sbar">
     <div class="page-head">
       <div><h2>SBAR – העברת משמרת</h2><p class="hint">אפשר לכתוב ישירות בטבלה. שדה ששונה נצבע בצהוב, והשינוי נשמר רק אחרי לחיצה על <strong>“אשר ושמור”</strong>.</p></div>
-      <div class="page-actions"><button class="btn primary big" data-print="sbar">🖨️ הדפס SBAR</button><button class="btn" data-print="sbar-nurses">דף לכל אחות</button><button class="btn" data-pick="sbar">☑️ בחירת מטופלים</button></div>
+      <div class="page-actions"><button class="btn big" data-changes>🔄 מה השתנה?</button><button class="btn primary big" data-print="sbar">🖨️ הדפס SBAR</button><button class="btn" data-print="sbar-nurses">דף לכל אחות</button><button class="btn" data-pick="sbar">☑️ בחירת מטופלים</button></div>
     </div>
     <div class="ward-bar"><div class="filter-row" id="sbarFilters" role="group" aria-label="סינון SBAR"></div></div>
     <div class="sbar-list" id="sbarList"></div>
@@ -913,6 +947,10 @@ body:has(.undo-bar:not([hidden])) .toast{bottom:92px}
     <div class="page-head"><div><h2>הדפסה</h2><p class="hint">בוחרים דף ולוחצים על הכפתור. הדפים מותאמים לנייר A4.</p></div></div>
     <div class="assignment-summary" id="printAssignments"></div>
     <div class="print-grid">
+      <div class="print-card">
+        <div class="print-icon" aria-hidden="true">🔄</div><h3>מה השתנה</h3><p class="hint">כל מה שהשתנה מאז תחילת המשמרת, להעברת משמרת.</p>
+        <button class="btn primary big" data-changes>הצג והדפס שינויים</button>
+      </div>
       <div class="print-card">
         <div class="print-icon" aria-hidden="true">📋</div><h3>SBAR</h3><p class="hint">טופס העברת משמרת.</p>
         <button class="btn primary big" data-print="sbar">דף אחד לכל המחלקה</button>
@@ -1204,6 +1242,17 @@ body:has(.undo-bar:not([hidden])) .toast{bottom:92px}
       <div class="pick-list" id="pickList"></div>
     </div>
     <div class="modal-foot"><strong id="pickCount">לא נבחרו מטופלים</strong><div class="foot-group"><button class="btn" id="pickCancel">ביטול</button><button class="btn primary big" id="pickPrintGo">🖨️ הדפס נבחרים</button></div></div>
+  </div>
+</div>
+<div class="modal-backdrop" id="changesModal" aria-hidden="true">
+  <div class="modal" role="dialog" aria-labelledby="changesTitle">
+    <div class="modal-head"><h2 id="changesTitle">🔄 מה השתנה?</h2><button class="btn" id="changesClose">✕ סגור</button></div>
+    <div class="modal-body">
+      <div class="ch-pick"><label for="changesBase">השינויים מאז</label><select id="changesBase"></select></div>
+      <div class="shower-summary" id="changesSummary"></div>
+      <div id="changesBody"></div>
+    </div>
+    <div class="modal-foot"><span class="hint">משווה בין המצב עכשיו לבין צילום מצב שהמערכת שומרת לבד בתחילת כל משמרת.</span><button class="btn primary big" id="changesPrint" disabled>🖨️ הדפס</button></div>
   </div>
 </div>
 <div class="patient-menu" id="patientMenu" role="menu" hidden></div>
@@ -2280,7 +2329,7 @@ async function automaticNetworkCycle(){
   directPollInFlight=true;
   try{
     const ok=await networkPull({force:false,silent:true});
-    if(ok)await ensureAutomaticWorkDate(false,false);
+    if(ok){await ensureAutomaticWorkDate(false,false);await ensureShiftSnapshot()}
     return ok;
   }finally{directPollInFlight=false}
 }
@@ -2468,7 +2517,7 @@ async function saveNetworkReport(filename,content,date=state.reportDate){
   if(!await ensureWorkingFolder(false))return false;
   try{await prepareSharedFolders();const dateDir=await reportsDirHandle.getDirectoryHandle(date,{create:true});await writeTextToDir(dateDir,filename,content);return true}catch(e){console.warn('Report save failed',e);setNetworkStatus('הדוח לא נשמר בתיקיית הרשת','warn');return false}
 }
-function reportFilenameFor(type){if(type==='on-leave')return `מטופלים_בחופשה_${state.reportDate}.html`;if(type==='showers-day')return `רחצות_${showerDate||state.reportDate}.html`;if(type==='shower-report')return 'דוח_רחצות.html';const shift=SHIFT_LABEL[state.activeShift];if(type==='sbar-picked')return `SBAR_${shift}_נבחרים.html`;if(type==='vitals-picked')return `סימנים_${shift}_נבחרים.html`;if(type==='tasks')return `משימות_${shift}.html`;if(type==='showers')return 'רחצה_יומי.html';if(type==='sbar'||type==='sbar-nurses')return `SBAR_${shift}.html`;if(type==='vitals'||type==='vitals-nurses')return `סימנים_${shift}.html`;if(type==='weekend-leave')return 'רשימת_יציאות_לחופש.html';if(type==='patients-by-room')return `רשימת_מטופלים_לפי_חדרים_${shift}.html`;return `דוח_${shift}.html`}
+function reportFilenameFor(type){if(type==='changes')return `מה_השתנה_${SHIFT_LABEL[clockShift().shift]}.html`;if(type==='on-leave')return `מטופלים_בחופשה_${state.reportDate}.html`;if(type==='showers-day')return `רחצות_${showerDate||state.reportDate}.html`;if(type==='shower-report')return 'דוח_רחצות.html';const shift=SHIFT_LABEL[state.activeShift];if(type==='sbar-picked')return `SBAR_${shift}_נבחרים.html`;if(type==='vitals-picked')return `סימנים_${shift}_נבחרים.html`;if(type==='tasks')return `משימות_${shift}.html`;if(type==='showers')return 'רחצה_יומי.html';if(type==='sbar'||type==='sbar-nurses')return `SBAR_${shift}.html`;if(type==='vitals'||type==='vitals-nurses')return `סימנים_${shift}.html`;if(type==='weekend-leave')return 'רשימת_יציאות_לחופש.html';if(type==='patients-by-room')return `רשימת_מטופלים_לפי_חדרים_${shift}.html`;return `דוח_${shift}.html`}
 async function savePrintedReportToNetwork(type,title,content){if(!workingDirHandle)return;const full=standaloneReport(`${state.wardName} · ${title} · ${SHIFT_LABEL[state.activeShift]} · ${fmtDate(state.reportDate)}`,content);const ok=await saveNetworkReport(reportFilenameFor(type),full);if(ok)setNetworkStatus(`מסונכרן · דוח ${SHIFT_LABEL[state.activeShift]} נשמר`,'connected')}
 async function saveAllShiftReportsToNetwork(){
   if(!await ensureWorkingFolder(true))return;await networkSaveNow(false);if(networkConflict){alert('קיימת התנגשות מידע. יש לרענן לפני שמירת דפי המשמרת.');return}
@@ -2694,7 +2743,7 @@ function exportShowerCsv(){
 }
 function printShowerReport(){
   const rows=showerArchiveRows();
-  const html=`<style>@page{size:A4 portrait;margin:10mm}</style><section class="shower-report"><div class="sr-head"><div><strong>${esc(state.wardName)}</strong></div><div class="sr-title">דוח רחצות</div><div>${esc(fmtDate($('#shArchFrom').value))} – ${esc(fmtDate($('#shArchTo').value))}</div></div><table class="sr-table"><thead><tr><th>תאריך</th><th>יום</th><th>חדר</th><th>מטופל</th><th>סטטוס</th><th>רוחץ</th><th>אחות חותמת</th><th>שעה</th></tr></thead><tbody>${rows.map(e=>`<tr><td>${esc(fmtDate(e.date))}</td><td>${esc(hebDay(e.date))}</td><td>${esc(e.room)}</td><td class="name">${esc(e.name)}</td><td>${esc(SHOWER_STATUS[e.status]?.label||e.status)}</td><td>${esc(e.washer||'')}</td><td>${esc(e.by||'')}</td><td>${esc(showerTime(e))}</td></tr>`).join('')||'<tr><td colspan="8">אין רשומות</td></tr>'}</tbody></table><div class="sr-foot">סה״כ ${rows.length} רשומות · הופק ${esc(new Date().toLocaleString('he-IL'))}</div></section>`;
+  const html=`<style>@page{size:A4 portrait;margin:10mm}@media print{html,body{width:auto!important;height:auto!important}}</style><section class="shower-report"><div class="sr-head"><div><strong>${esc(state.wardName)}</strong></div><div class="sr-title">דוח רחצות</div><div>${esc(fmtDate($('#shArchFrom').value))} – ${esc(fmtDate($('#shArchTo').value))}</div></div><table class="sr-table"><thead><tr><th>תאריך</th><th>יום</th><th>חדר</th><th>מטופל</th><th>סטטוס</th><th>רוחץ</th><th>אחות חותמת</th><th>שעה</th></tr></thead><tbody>${rows.map(e=>`<tr><td>${esc(fmtDate(e.date))}</td><td>${esc(hebDay(e.date))}</td><td>${esc(e.room)}</td><td class="name">${esc(e.name)}</td><td>${esc(SHOWER_STATUS[e.status]?.label||e.status)}</td><td>${esc(e.washer||'')}</td><td>${esc(e.by||'')}</td><td>${esc(showerTime(e))}</td></tr>`).join('')||'<tr><td colspan="8">אין רשומות</td></tr>'}</tbody></table><div class="sr-foot">סה״כ ${rows.length} רשומות · הופק ${esc(new Date().toLocaleString('he-IL'))}</div></section>`;
   $('#printArea').innerHTML=html;savePrintedReportToNetwork('shower-report','דוח רחצות',html);setTimeout(()=>window.print(),80);
 }
 function makeShowerDayPrint(){
@@ -2864,6 +2913,110 @@ async function replaceStateFromBackup(raw){
 function applyUiSize(v){if(!['1','1.12','1.25'].includes(v))v='1';document.documentElement.style.setProperty('--ui-zoom',v);document.documentElement.classList.toggle('big-ui',v!=='1');const s=$('#uiSize');if(s)s.value=v;return v}
 
 
+/* ===================== v70 — "what changed" handover report =====================
+   Each shift's first synced computer saves a snapshot file in backups/. The report compares the ward now
+   to a chosen snapshot, so nothing is added to the shared data file. */
+const SHIFT_START_HOUR={morning:7,evening:15,night:23},SNAPSHOT_RE=/^shift-start_(\d{4}-\d{2}-\d{2})_(morning|evening|night)\.json$/;
+function clockShift(d=new Date()){const h=d.getHours(),today=dateISO(d);return h<7?{date:addDaysISO(today,-1),shift:'night'}:h<15?{date:today,shift:'morning'}:h<23?{date:today,shift:'evening'}:{date:today,shift:'night'}}
+let snapshotDoneFor='';
+async function ensureShiftSnapshot(){
+  const s=clockShift(),name=`shift-start_${s.date}_${s.shift}.json`;
+  if(snapshotDoneFor===name||!backupsDirHandle||networkDirty||!roomNumbers().length)return;
+  try{
+    if(!await readTextFromDir(backupsDirHandle,name))await writeTextToDir(backupsDirHandle,name,JSON.stringify({updatedAt:new Date().toISOString(),state}));
+    snapshotDoneFor=name;
+    const old=addDaysISO(todayISO(),-14); // only our own snapshot files, two weeks back
+    for await(const [n] of backupsDirHandle.entries()){const m=n.match(SNAPSHOT_RE);if(m&&m[1]<old)await backupsDirHandle.removeEntry(n)}
+  }catch(e){console.warn('Shift snapshot failed',e)}
+}
+async function listChangeBases(){
+  if(!await ensureWorkingFolder(false)||!backupsDirHandle)return null;
+  const out=[];
+  for await(const [name,h] of backupsDirHandle.entries()){
+    if(h.kind!=='file')continue;const m=name.match(SNAPSHOT_RE),d=name.match(/^shift-manager-data_(\d{4}-\d{2}-\d{2})\.json$/);
+    if(m)out.push({name,sort:`${m[1]}T${String(SHIFT_START_HOUR[m[2]]).padStart(2,'0')}`,date:m[1],shift:m[2],label:`תחילת משמרת ${SHIFT_LABEL[m[2]]} · ${hebDay(m[1])} ${fmtDate(m[1])}`});
+    else if(d)out.push({name,sort:`${d[1]}T00`,date:d[1],shift:'',label:`גיבוי של ${hebDay(d[1])} ${fmtDate(d[1])}`});
+  }
+  const hasShift=new Set(out.filter(x=>x.shift).map(x=>x.date));
+  return out.filter(x=>x.shift||!hasShift.has(x.date)).sort((a,b)=>b.sort.localeCompare(a.sort)).slice(0,24);
+}
+/* In the first two hours of a shift the useful question is what happened in the PREVIOUS shift. */
+function defaultChangeBase(list,now=new Date()){
+  const cur=clockShift(now),since=(now.getHours()+24-SHIFT_START_HOUR[cur.shift])%24,i=list.findIndex(x=>x.date===cur.date&&x.shift===cur.shift);
+  if(i<0)return 0;return since<2&&list[i+1]?i+1:i;
+}
+const CHANGE_FIELDS=[['situation','מצב'],['background','רקע'],['assessment','אומדן'],['education','הדרכות'],['notes','הערות'],['allergy','רגישות'],['isolation','בידוד'],['dex','DEX'],['urine','שליטה שתן'],['bowel','שליטה פ״מ'],['vitals','מדידות ביום'],['temp','חום'],['age','גיל'],['sex','מין']];
+function changeValue(p,f){
+  if(f==='allergy')return p.allergy?(p.allergyText||'יש'):'';
+  if(f==='isolation')return p.isolation?isolationSummary(p):'';
+  if(f==='dex')return p.glucoseRequired?`${p.glucoseChecks||1} ביום (${String(p.glucosePattern||'').split(',').filter(Boolean).map(h=>h+':00').join(', ')})${p.glucoseScheduleMode==='weekdays'?` · ימים ${(p.glucoseWeekdays||[]).map(d=>['א׳','ב׳','ג׳','ד׳','ה׳','ו׳','שבת'][d]).join(' ')}`:p.glucoseScheduleMode==='interval'?` · כל ${p.glucoseEveryDays} ימים`:''}`:'';
+  if(f==='vitals')return String(p.vitalsChecks||3);
+  if(f==='temp')return p.tempRoute==='PR'?'PR':'';
+  if(f==='sex')return patientSexLabel(p.sex)||'';
+  return String(p[f]||'').trim();
+}
+function computeWardChanges(base,now){
+  const act=s=>(s.patients||[]).filter(hasPatient),key=p=>normalizePatientName(p.name),place=p=>`חדר ${p.room} מיטה ${p.bed}`;
+  const was=act(base),is=act(now),wasBy=new Map(was.map(p=>[key(p),p])),isBy=new Map(is.map(p=>[key(p),p])),pairs=new Map();
+  for(const p of is){const b=wasBy.get(key(p));if(b)pairs.set(p,b)}
+  const taken=new Set(pairs.values());
+  // a corrected name is not a discharge + admission: same bed and the same clinical identity
+  for(const p of is){if(pairs.has(p))continue;const b=was.find(x=>x.id===p.id&&!taken.has(x)&&!isBy.has(key(x)));if(b&&b.age&&b.age===p.age&&(b.situation||'')===(p.situation||'')&&(b.background||'')===(p.background||'')&&(b.situation||b.background)){pairs.set(p,b);taken.add(b)}}
+  const oldArch=new Set((base.archive||[]).map(a=>a.archiveId)),newArch=(now.archive||[]).filter(a=>!oldArch.has(a.archiveId)),archNames=new Set(newArch.map(key)),oldArchNames=new Set((base.archive||[]).map(key));
+  const events=[],updates=[];
+  const ev=(type,p,text)=>events.push({type,room:Number(p.room||p.sourceRoom)||0,bed:p.bed||p.sourceBed||'',name:p.name||'ללא שם',text});
+  for(const p of is){const b=pairs.get(p);
+    if(!b){ev('in',p,oldArchNames.has(key(p))?'חזר/ה ממיון / אשפוז':['קבלה חדשה',p.age?`גיל ${p.age}`:'',p.situation].filter(Boolean).join(' · '));continue}
+    if(b.id!==p.id)ev('move',p,`הועבר/ה מ${place(b)} ל${place(p)}`);
+    if(!b.onLeave&&p.onLeave)ev('leave',p,'יצא/ה לחופשה');if(b.onLeave&&!p.onLeave)ev('back',p,'חזר/ה מחופשה');
+    const rows=CHANGE_FIELDS.map(([f,label])=>({label,old:changeValue(b,f),now:changeValue(p,f)})).filter(r=>r.old!==r.now);
+    if(key(b)!==key(p))rows.unshift({label:'שם',old:b.name,now:p.name});
+    if(rows.length)updates.push({p,rows});
+  }
+  for(const a of newArch)ev('er',{...a,room:a.sourceRoom||a.room,bed:a.sourceBed||a.bed},[a.archiveReason||'מיון / אשפוז',a.archiveNote].filter(Boolean).join(' · '));
+  for(const b of was)if(!taken.has(b)&&!isBy.has(key(b))&&!archNames.has(key(b)))ev('out',b,'שוחרר/ה מהמחלקה');
+  const ids=new Set((base.showerLog||[]).map(e=>e.id)),showers=(now.showerLog||[]).filter(e=>!ids.has(e.id)).sort((a,b)=>Number(a.room)-Number(b.room));
+  const order=['in','er','out','move','leave','back'];
+  events.sort((a,b)=>order.indexOf(a.type)-order.indexOf(b.type)||a.room-b.room);
+  updates.sort((a,b)=>a.p.room-b.p.room||String(a.p.bed).localeCompare(String(b.p.bed),'he'));
+  return {events,updates,showers};
+}
+const CHANGE_TYPES={in:['🟢','נכנסו'],er:['🚑','מיון / אשפוז'],out:['🚪','שוחררו'],move:['🔄','עברו מיטה'],leave:['🏖️','יצאו לחופשה'],back:['↩️','חזרו מחופשה']};
+let changeBases=[],changeResult=null,changeRun=0;
+function changesHTML(c,print=false){
+  const val=v=>v?esc(v):'<i>ריק</i>';
+  const events=c.events.length?`<h3>תנועת מטופלים</h3><div class="ch-list">${c.events.map(e=>`<div class="ch-event"><span class="ch-ico" aria-hidden="true">${CHANGE_TYPES[e.type][0]}</span><b class="ch-room">${e.room}${esc(e.bed)}</b><div><strong>${esc(e.name)}</strong> – ${esc(e.text)}</div></div>`).join('')}</div>`:'';
+  const updates=c.updates.length?`<h3>עדכונים במידע</h3><div class="ch-list">${c.updates.map(u=>`<div class="ch-patient"><div class="ch-who"><b class="ch-room">${u.p.room}${esc(u.p.bed)}</b><strong>${esc(u.p.name)}</strong>${groupOf(u.p)?`<span class="side-tag">${esc(sideName(groupOf(u.p)))}</span>`:''}</div>${u.rows.map(r=>`<div class="ch-row"><span class="ch-field">${esc(r.label)}</span><div>${r.old?`<div class="ch-old">היה: ${val(r.old)}</div>`:''}<div class="ch-now">${r.old?'עכשיו: ':''}${val(r.now)}</div></div></div>`).join('')}</div>`).join('')}</div>`:'';
+  const showers=c.showers.length?`<h3>רחצות שנחתמו</h3><p class="ch-showers">${c.showers.map(e=>`<span>${esc(e.room)}${esc(e.bed)} ${esc(e.name)} – ${esc(SHOWER_STATUS[e.status]?.label||e.status)}</span>`).join('')}</p>`:'';
+  return events+updates+showers||`<div class="${print?'':'archive-empty'}">לא היו שינויים מאז.</div>`;
+}
+async function openChanges(){
+  if(sbarDraftCount()&&!await resolveSbarDraftBefore('הציג את השינויים'))return;
+  $('#changesModal').classList.add('open');$('#changesModal').setAttribute('aria-hidden','false');$('#changesPrint').disabled=true;$('#changesSummary').innerHTML='';
+  $('#changesBody').innerHTML='<p class="hint">קורא את הנתונים מתיקיית הרשת…</p>';
+  try{await ensureShiftSnapshot();changeBases=await listChangeBases()||[]}catch(e){console.warn('Change bases failed',e);changeBases=[]}
+  $('#changesBase').innerHTML=changeBases.map((b,i)=>`<option value="${i}">${esc(b.label)}</option>`).join('');
+  if(!changeBases.length){$('#changesBody').innerHTML='<div class="archive-empty">עדיין אין נקודת השוואה. המערכת תשמור אותה לבד בתחילת המשמרת הבאה.</div>';return}
+  $('#changesBase').value=String(defaultChangeBase(changeBases));await showChanges();
+}
+async function showChanges(){
+  const run=++changeRun,b=changeBases[Number($('#changesBase').value)];changeResult=null;$('#changesPrint').disabled=true;
+  try{
+    const o=JSON.parse(await readTextFromDir(backupsDirHandle,b.name)||'null');if(run!==changeRun)return;
+    if(!o)throw new Error('empty snapshot');
+    changeResult=computeWardChanges(normalize(o.state||o),state);
+  }catch(e){if(run!==changeRun)return;console.warn('Changes failed',e);$('#changesSummary').innerHTML='';$('#changesBody').innerHTML='<div class="archive-empty">לא ניתן לקרוא את נקודת ההשוואה הזו. בחרו אחרת.</div>';return}
+  const c=changeResult,n=t=>c.events.filter(e=>e.type===t).length;
+  $('#changesSummary').innerHTML=[...Object.entries(CHANGE_TYPES).map(([t,[i,l]])=>n(t)?`<span class="sum-chip">${i} <b>${n(t)}</b> ${l}</span>`:''),c.updates.length?`<span class="sum-chip">✏️ <b>${c.updates.length}</b> עודכנו</span>`:'',c.showers.length?`<span class="sum-chip">🚿 <b>${c.showers.length}</b> רחצות</span>`:''].join('');
+  $('#changesBody').innerHTML=changesHTML(c);$('#changesPrint').disabled=false;
+}
+function closeChanges(){changeRun++;$('#changesModal').classList.remove('open');$('#changesModal').setAttribute('aria-hidden','true')}
+function printChanges(){
+  if(!changeResult)return;const b=changeBases[Number($('#changesBase').value)],now=new Date();
+  const html=`<style>@page{size:A4 portrait;margin:10mm}@media print{html,body{width:auto!important;height:auto!important}}</style><section class="shower-report changes-report"><div class="sr-head"><div><strong>${esc(state.wardName)}</strong></div><div class="sr-title">מה השתנה</div><div>${esc(now.toLocaleString('he-IL',{day:'numeric',month:'numeric',year:'numeric',hour:'2-digit',minute:'2-digit'}))}</div></div><p class="ch-since">מאז ${esc(b.label)}</p>${changesHTML(changeResult,true)}</section>`;
+  $('#printArea').innerHTML=html;savePrintedReportToNetwork('changes','מה השתנה',html);setTimeout(()=>window.print(),80);
+}
+
 /* Font: one family for screen and print, chosen per workstation */
 const FONT_STACKS={david:'"David","David Libre","Times New Roman",serif',calibri:'Calibri,Carlito,"Segoe UI",Arial,sans-serif',arial:'Arial,"Segoe UI",sans-serif'};
 function applyFont(key){if(!FONT_STACKS[key])key='david';document.documentElement.style.setProperty('--doc-font',FONT_STACKS[key]);const sel=$('#fontChoice');if(sel)sel.value=key;return key}
@@ -2886,6 +3039,7 @@ $$('[data-arch-range]').forEach(b=>b.onclick=()=>{$('#shArchFrom').value=addDays
 $('#shArchCsv').onclick=exportShowerCsv;$('#shArchPrint').onclick=printShowerReport;
 $('#showerNoDayAdd').onclick=()=>{const d=$('#showerNoDayInput').value;if(!d)return;if(!requireNetworkReady('עדכון ימים ללא רחצות'))return;state.showerNoDays=[...new Set([...(state.showerNoDays||[]),d])].sort();save();$('#showerNoDayInput').value='';renderShowerNoDays();renderShowers();toast(`${fmtDate(d)} נוסף כיום ללא רחצות`)};
 /* v69 bindings */
+$$('[data-changes]').forEach(b=>b.onclick=openChanges);$('#changesBase').onchange=showChanges;$('#changesClose').onclick=closeChanges;$('#changesPrint').onclick=printChanges;$('#changesModal').onclick=e=>{if(e.target.id==='changesModal')closeChanges()};
 applyUiSize(safeLocalGet('sbarUiSize')||'1');$('#uiSize').onchange=e=>safeLocalSet('sbarUiSize',applyUiSize(e.target.value));
 $('#undoBtn').onclick=runUndo;$('#undoClose').onclick=hideUndo;
 $$('#roomViewSwitch [data-room-view]').forEach(b=>b.onclick=()=>setRoomView(b.dataset.roomView));
@@ -2904,6 +3058,7 @@ document.addEventListener('keydown',e=>{
   if(e.key!=='Escape')return;
   if(!$('#findBox').hidden)return closeFind();
   if(!$('#patientMenu').hidden)return closePatientMenu();
+  if($('#changesModal').classList.contains('open'))return closeChanges();
   requestCloseModal();
 });
 /* UI events */
