@@ -101,6 +101,14 @@ study only, not committed):
     reached by the yard's ramp, the plaza's stair and the arm. harbourflat2012 checks quay-west against its new
     level design (the test reads each area's design, so the test itself is unchanged). desertown2112's walk now
     starts on the head's west end. Before over after: `captures/desertown-2112/play-boardsand-stack.jpg`.
+  - Where the arm meets the ring (FERRYQUAY-2112g), the arm's two copings and its paving run along its 3.7° turn, with
+    their own texture origin. They met the ring's square-laid floor in bands out of line, with a hairline of sand at
+    the seam. Fix: the ring's floor now runs on over the arm's end (z −67.5 to −67.1), and the ring's water coping
+    (z −67.1 to −66.5) runs on across the arm to its west face. Their west edges follow the arm's face, and a stone
+    face rises to them. The arm's own copings and paving now start under that coping (`desertd5.js`), so the arm's
+    bands end against one straight coping line, the way the ring's own copings meet. The top stays level at 2.30;
+    the arm's collider, the ring's colliders and the walk are unchanged. Before over after, zoomed from a play
+    camera south of the junction: `captures/desertown-2112/play-armend-stack.jpg`.
   - The channel quay's south end (z −17.5), where it meets the rock slope, was inspected from two play-height views
     (Automated runtime). The end face runs down below the slope, and no gap or overhang was found, so it is
     unchanged.

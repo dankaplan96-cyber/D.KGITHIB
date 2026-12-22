@@ -110,6 +110,14 @@ export function ferryQuay2112({ B, col, solids, stone, coping }) {
   // the copings (0.62 m, 1 cm over the floor; each corner in one of them): along the water, and over the north wall
   cop.push(top(AF, xE, zN - CW, zN, COP), top(xE, xE + CW, zN - CW, zS + CW, COP), top(xC + CW, xE, zS, zS + CW, COP), top(xC, xC + CW, zS, zSO, COP), top(xYard, xO, zO, zO + CW, COP), top(xW, ramp.x0, zO, zO + CW, COP));
   wall.push(faceZ(zN - CW, AF, xE, TOP, COP, -1), faceZ(zO + CW, xYard, xO, TOP, COP, 1), faceX(xE + CW, zN - CW, zS + CW, TOP, COP, 1), faceX(xC + CW, zS + CW, zSO, TOP, COP, 1), faceZ(zS + CW, xC + CW, xE, TOP, COP, 1), faceZ(zO + CW, xW, ramp.x0, TOP, COP, 1), faceX(ramp.x0, zO, zO + CW, TOP, COP, 1));   // (their 1 cm inner lips)
+  // the arm's end (FERRYQUAY-2112g, DESERTPLAY): its two copings and its paving, laid along its 3.7° turn, met the ring's
+  //  square-laid floor in bands out of line. The ring's floor runs on over the arm's end to the water's coping line
+  //  (zN), and that coping runs on across the arm to its west face: one laid quay; the arm's own top starts under
+  //  the coping (desertd5.js). Their west edges follow the arm's face, its stone face up to them
+  { const aw = (z) => ARM.x(z) - ARM.w / 2 / Math.cos(ARM_RY), a0 = aw(armEnd), a1 = aw(zN - CW), a2 = aw(zN), up = { n: [0, 1, 0], tile: TILE.stone };
+    floor.push({ ...up, v: [[a0, TOP, armEnd], [a1, TOP, zN - CW], [AF, TOP, zN - CW], [AF, TOP, armEnd]] });
+    cop.push({ ...up, v: [[a1, COP, zN - CW], [a2, COP, zN], [AF, COP, zN], [AF, COP, zN - CW]] });
+    wall.push({ n: [-1, 0, 0], tile: TILE.stone, v: [[a0, TOP - 0.3, armEnd], [a2, TOP - 0.3, zN], [a2, COP, zN], [a0, COP, armEnd]] }); }
   // the floors between them, and the yard's rise
   floor.push(top(xW, AF, zO + CW, armEnd, TOP), top(AF, ramp.x0, zO + CW, zN - CW, TOP), top(ramp.x0, xYard, zO, zN - CW, TOP), top(xYard, xO, zO + CW, zN - CW, TOP), top(xE + CW, xO, zN - CW, zS + CW, TOP), top(xC + CW, xO, zS + CW, zSO, TOP));
   floor.push(top(ramp.x0, xYard, ramp.z0, ramp.z1, ramp.lo, ramp.hi));

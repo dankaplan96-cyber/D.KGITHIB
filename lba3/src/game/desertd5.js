@@ -143,10 +143,13 @@ export function buildD5({ R, B, col, H, W, group, physics }) {
   //      the sea
   {
     const L = ARM.z1 - ARM.z0, cz = (ARM.z0 + ARM.z1) / 2, cx = ARM.x(cz), top = ARM.top, bot = SEA - 1.6, ry = ARM_RY;
+    // (its top: under FERRYQUAY-2112g from the middle of the ring's water coping line, which runs on across it; the ring's floor
+    //  over its end: one laid quay, no bands out of line)
+    const zt = FQB ? FQ_LINES.zN - 0.31 : ARM.z0, Lt = ARM.z1 - zt, czt = (zt + ARM.z1) / 2, cxt = ARM.x(czt);
     B.add(bbox(ARM.w, top - 0.12 - bot, L, 0.05, TILE.stone), stone, cx, (top - 0.12 + bot) / 2, cz, 0, ry, 0);
     for (const k of [-1, 1]) { const ox = k * (ARM.w / 2 - 0.3) * Math.cos(ry), oz = -k * (ARM.w / 2 - 0.3) * Math.sin(ry);
-      B.add(bbox(0.62, 0.14, L + 0.02, 0.03, 1.2), coping, cx + ox, top - 0.07, cz + oz, 0, ry, 0); }
-    B.add(bbox(ARM.w - 1.2, 0.12, L, 0.0, TILE.stone), coping, cx, top - 0.07, cz, 0, ry, 0);   // (1 cm under the copings: no shared top face)
+      B.add(bbox(0.62, 0.14, Lt + 0.02, 0.03, 1.2), coping, cxt + ox, top - 0.07, czt + oz, 0, ry, 0); }
+    B.add(bbox(ARM.w - 1.2, 0.12, Lt, 0.0, TILE.stone), coping, cxt, top - 0.07, czt, 0, ry, 0);   // (1 cm under the copings: no shared top face)
     const q = { type: 'box', x: cx, z: cz, hw: ARM.w / 2, hd: L / 2, rot: ry, top, seeThrough: true };
     col(q); solids.push({ ...q, piece: 'arm', tread: true });
   }
