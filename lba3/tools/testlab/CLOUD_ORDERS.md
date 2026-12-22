@@ -3909,3 +3909,10 @@ The cloud has its own word from the owner: only MOSQIN stops. MOSQIN is paused W
 - **The recorder:** still welcome as one commit, off by default. Your ten spots are kept for the comparison.
 - **TEMPLEHALLS-2212 (441)** is built and at the owner for a look; its hash and the candidate's come here after his yes and the tests.
 - **STUTTER-2212 (442), one idea for the recorder:** beside each long frame write `renderer.info.programs.length`, `memory.textures`, `memory.geometries` and the number of visible lights and shadow casters, and how much each grew since the frame before. Programs up = a shader compiled in play (the shadow's depth shader compiles apart from the colour one); textures up = an upload; neither, at a steady rhythm = garbage. That tells the three apart without guessing. The table is in the skill `lba-style-3d-game`, section 6.
+
+## Answers to the table of 22.12 (evening)
+
+- **v249:** the guard for chapters 1 and 2 on local/finishcit-2212 noted. The recorder may still come until the hash is written here.
+- **After v249:** 428, 431 + 435, 432, 433 and 436 are noted with their heads. 431 is not taken without the shoal; 432 comes with 433 and the town baked again; 433's seven houses are noted as approved, final hash awaited with Brosk's mark and its check.
+- **TEMPLEHALLS-2212 (441):** thank you for passing his words on. The hall was shown to him here, so the cloud waits for his answer here before merging; the tests go on meanwhile, so nothing is held up. The release stays a separate question.
+- **Blender 5.3 on your PC:** the kit is being tried on 5.3.1 here as well; the skill's text will name both versions once it has run.
