@@ -201,7 +201,8 @@ const GRID_STREETS = [
   [-52.0, -15.8, -52.0, 2.9, 3.0],
   [-32.5, -15.8, -32.5, -4.0, 3.0],
   // FLAT-TOWN: the street down to the harbour's end (town.js STREETS, x −64) on to the foot of the promenade's flight
-  [-63.5, -4.16, -66.0, -4.16, 3.2],
+  // (FINISHCIT-2212: from the ring's street east of it: the town's own street came in askew under it, 0.28 m off at x -63.6)
+  [CIT2212.foot ? -58.9 : -63.5, -4.16, -66.0, -4.16, 3.2],
 ];
 // (AUDIT-FIX, the user's P49: from the quay's east face, x0 QUAY.x1 − 0.5 — it began at −104.5 and the quay's paving stopped
 //  at −108, so between them, by the PIER signpost and the ferry's board, the old harbour path's dirt and the grass beside it
