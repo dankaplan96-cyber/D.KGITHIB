@@ -105,8 +105,25 @@ guesses went from 1 to 2), and the pump stayed jammed for the checks after it. D
 the same gear before this work. This work does not touch the pump, its targets or the ball. The throw is not steady in the
 suite; why it sometimes strikes the neighbour was not looked into.
 
-**Not checked:** frame rate; the Low and High quality settings; the desktop app; other times of day; chapters after 4; the
-GTX 1050 laptop.
+After the merge of local/deserthouses-2212 (2466397cf: Brosk's mark, tests, docs): module-parse PASS, `desertao2212` 15/15. The
+others were not run again.
+
+## The hours, at Low and High
+
+22.12, on the merge 79a823104 (Automated runtime, headless Chromium on the RTX 4060, 1280×720), the sky pinned to dawn, noon,
+sunset, dusk and night, with and without `?desertao2212=old`: the courtyard from three places, the plaza, the quay lane and the
+lane by S35. Also noon and night with no shadow map (`?low613=old`).
+
+- **Not doubled with the real shadow:** the sun that casts shadows keeps one direction at every hour (only its colour and
+  strength change), so no long low shadow meets the shade. At Low and High the shade looks the same.
+- **No seam** between shaded and unshaded pieces was seen. The thin straight line across the lane's paving by S35 at dusk and night is
+  there with `?desertao2212=old` too.
+- **The plaza and the lanes:** under 0.1 % of the picture falls to near black (luma under 10 of 255) at any hour.
+- **The courtyard's unlit corner at night** is the one place where the shade comes out stronger than at noon: the wall is
+  almost black before it, and the darkest 2 % of the picture keeps about half its light, against about two thirds at noon. 2.2 % of the picture
+  goes from very dark to near black (2.7 % with no shadow map). It stays soft and the corner still reads. Left as approved.
+
+**Not checked:** frame rate; Medium and Balanced; the desktop app; chapters after 4; the GTX 1050 laptop.
 
 ## Pictures (`captures/desertao-2212/`, before over after)
 
