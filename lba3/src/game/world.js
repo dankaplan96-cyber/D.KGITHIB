@@ -984,11 +984,17 @@ function islandSplat(x, z, h, slope, w) {
     w[3] = Math.max(w[3], soil * 2.5); w[0] *= 1 - soil * 0.95;
     w[2] = Math.max(w[2], rock * 1.2);
   }
+  // (FINISHCIT-2212: the three doors that stood in the grass, a trodden way each to the street or the square, as the others')
+  if (CIT2212.doors && h > 1.2) { const e = smoothstep(1.15, 0.7, doorWayDist(x, z) + n * 0.3); if (e > 0) { w[3] = Math.max(w[3], e * 2.5); w[0] *= 1 - e * 0.95; } }
   // (LAWN-EDGES: the plots' earth band along the paving, TOWN_BLOCKS' before, is the shader's: townBandW)
   if (flatClear(x, z, 0.6)) w[2] = 0;   // (FLAT-TOWN: no cliff rock at a wall's or the flight's foot: the steep bank is inside the masonry)
   { const pave = 1 - Math.min(1, w[4] / 1.5); w[3] *= pave; w[0] *= pave; w[1] *= pave; w[2] *= pave; } // paving covers paths, soil and grass
   if (w[2] > 0) { w[0] *= 1 - Math.min(1, w[2]); w[3] *= 1 - Math.min(1, w[2]); w[1] *= 1 - Math.min(1, w[2]); }
 }
+
+// (FINISHCIT-2212: from the step to the way's earth band: the water office, the museum, the stone house)
+const DOOR_WAYS = [[[-65.3, 11.0], [-62.8, 11.1], [-60.8, 11.7]], [[-66.0, 41.1], [-63.2, 41.0], [-60.8, 40.4]], [[-26.8, -19.9], [-27.9, -17.9], [-31.0, -16.6]]];
+function doorWayDist(x, z) { if (x < -69 || x > -24 || z < -23 || z > 44) return 9; let d = 9; for (const p of DOOR_WAYS) for (let i = 0; i + 1 < p.length; i++) d = Math.min(d, distToSegment(x, z, p[i][0], p[i][1], p[i + 1][0], p[i + 1][1])); return d; }
 
 // WA-12 (proto): LBA2's Citadel is mostly bare ground outside the town: broad patches (~20 m) of brown soil and of grey
 // rock showing through the grass, kept off the town, the fort and a little way off the paths. Returns [soil, rock] 0..1.
@@ -1757,7 +1763,7 @@ export function* buildWorldSteps(parentScene) {
   for (const t of [...grass, ...flowers]) if (!t.gone && zhClear(t.x, t.z, 0.2)) { t.s = 1e-4; t.gone = true; }   // (WA-15)
   for (const t of [...grass, ...flowers]) if (!t.gone && blockDist(t.x, t.z) < 0) { t.s = 1e-4; t.gone = true; }   // (TREES-1: none in a floor; at a wall's foot they stay)
   for (const t of [...grass, ...flowers]) if (!t.gone && climbClear(t.x, t.z, 0.2)) { t.s = 1e-4; t.gone = true; }   // (CLIMB-1)
-  for (const t of [...grass, ...flowers]) if (!t.gone && (gridPaveDist(t.x, t.z) < 0.5 || flatClear(t.x, t.z, 0.3) || lawnClear(t.x, t.z, 0.3) || onTownBand(t.x, t.z, H(t.x, t.z), 0.15) || townPaveDist(t.x, t.z, H(t.x, t.z)) < 0.3 || fenceDist(t.x, t.z) < 0.35)) { t.s = 1e-4; t.gone = true; }   // (MAP-ORIG: none on the new paving; LAWN-EDGES: nor on the plots' earth band)
+  for (const t of [...grass, ...flowers]) if (!t.gone && (CIT2212.doors && doorWayDist(t.x, t.z) < 0.9 || gridPaveDist(t.x, t.z) < 0.5 || flatClear(t.x, t.z, 0.3) || lawnClear(t.x, t.z, 0.3) || onTownBand(t.x, t.z, H(t.x, t.z), 0.15) || townPaveDist(t.x, t.z, H(t.x, t.z)) < 0.3 || fenceDist(t.x, t.z) < 0.35)) { t.s = 1e-4; t.gone = true; }   // (MAP-ORIG: none on the new paving; LAWN-EDGES: nor on the plots' earth band)
   for (const t of [...grass, ...flowers]) if (!t.gone && (inNewHouse(t.x, t.z, 0.4) || isletSteep(t.x, t.z, 0.6) || keepClearNew(t.x, t.z, -0.6))) { t.s = 1e-4; t.gone = true; }   // (WORLD-80)
   // (OVERLAP-SWEEP: none where the ground is drawn as paving — the terrain's own cobble weight at the tuft's foot, the
   //  nearest vertex of the grid as drawn; 289 tufts and flowers stood on painted cobbles. Filtered after the scatter)
