@@ -74,7 +74,8 @@ export function earthAt(x, z, h) {
   const e = Math.min(z + 95.5, -28.5 - z, z > -72 && z < -62 ? -85.3 - x : -83.4 - x, x - (z < -69 ? along(RUNS[0].rows, z, 1) : z < -36 ? along(RUNS[1].rows, z, 1) : along(RUNS[2].rows, z, 1)) - 1.2);
   if (e <= 0 || (z < -61.3 && x > along(BIG, z) + 1.5 && x < -85.3)) return 0;   // (north and east of the big rock: the dunes, the concrete)
   const gap = Math.min(Math.hypot((x + 125.5) / 3.2, (z + 67) / 2.4), Math.hypot((x + 126) / 4, (z + 92.5) / 3.2), Math.hypot((x + 101) / 4, (z + 36) / 3.5), Math.hypot((x + 86) / 4.5, (z + 30) / 4));   // (sand in the four gaps)
-  return smoothstep(0, 2.4, e + 1.2 * (noise(x * 0.6, z * 0.6) - 0.5)) * smoothstep(0.75, 1.3, gap) * smoothstep(0.26, 0.44, h);
+  const heap = 1 - 0.55 * (1 - smoothstep(1.1, 3.2, Math.hypot((x - HEAP[0]) * 0.85, z - HEAP[1]) + 0.9 * (noise(x * 1.3, z * 1.3) - 0.5)));   // (the drift's blown sand)
+  return smoothstep(0, 2.4, e + 1.2 * (noise(x * 0.6, z * 0.6) - 0.5)) * smoothstep(0.75, 1.3, gap) * smoothstep(0.26, 0.44, h) * heap;
 }
 export function rimSplat(x, z, h, w) {
   if (!inReg(x, z)) return;
@@ -89,6 +90,16 @@ export function rimColor(x, z, h, c, COL, C) {
   if (e > 0) c.lerp(C.rimEarth ||= COL.grass.clone().set('#c0a084'), 0.85 * e);
   const r = rockHere(x, z, h);
   if (r > 0) c.lerp(COL.rock, r);
+}
+// the drift over the survey hatch (story/depth.js, a find: where the two lighthouses' eyes look), a lone pale dome on the
+// brown earth: its foot in the earth's own tone, up into the sand's; and a little of its sand blown round it (HEAP)
+const HEAP = [-95, -45.6];
+export function rimDrift(g) {
+  if (!RIM) return g;
+  const p = g.attributes.position, c = p.array.slice();   // (x, y, z: as many numbers as the colours)
+  for (let i = 0; i < p.count; i++) { const t = smoothstep(0.14, 0.46, p.getY(i) + 0.05 * Math.sin(p.getX(i) * 5 + p.getZ(i) * 3)); c[i * 3] = 0.52 + 0.3 * t; c[i * 3 + 1] = 0.4 + 0.36 * t; c[i * 3 + 2] = 0.32 + 0.34 * t; }
+  g.setAttribute('color', new p.constructor(c, 3));
+  return g;
 }
 export const rimClear = (x, z, r = 0) => inReg(x, z) && (rimIn(x, z) > -r - 0.5 || earthAt(x, z, 1) > 0.3 && r < 0.9);
 

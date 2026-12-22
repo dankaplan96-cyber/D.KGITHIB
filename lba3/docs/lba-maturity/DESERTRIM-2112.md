@@ -26,7 +26,10 @@ textures or models is in the repo.
 
 - The plain keeps its levels: 0.5 m, and 1.3 m north of z −64 (HARBOURFLAT-2012). Only the ring rises.
 - The glider's landing at (−89.5, −52.5): the ground 6 m round it is the same to the millimetre.
-- The bell deck, the ferry's water, the survey hatch's drift, the lighthouses.
+- The bell deck, the ferry's water, the lighthouses.
+- The low mound at (−95, −45.6) stays, for a find (`story/depth.js`; a spoiler, so not named here). LBA2 has nothing
+  there. On the brown earth it stood out as a lone yellow dome, so its foot takes the earth's tone and a little of its sand
+  lies blown round it. Its shape, place and collider are as before.
 
 ## Different on purpose
 

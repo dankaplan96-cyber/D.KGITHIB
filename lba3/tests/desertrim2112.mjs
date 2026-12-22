@@ -38,10 +38,15 @@ const m = await S.ev(async () => {
   const ray = new THREE.Raycaster(), top = (x, z) => { ray.set(new THREE.Vector3(o.x + x, 9, o.z + z), new THREE.Vector3(0, -1, 0)); ray.far = 14; return ray.intersectObjects(meshes, false).find((h) => h.object.name !== 'sea')?.point.y ?? -9; };
   const peaks = M.PEAKS.map(([x, z, y, r]) => { let t = -9; for (let i = -4; i <= 4; i++) for (let j = -4; j <= 4; j++) t = Math.max(t, top(x + i * r / 5, z + j * r / 5)); return { x, z, y, t: +t.toFixed(2) }; });
   // the plain off the ring: its level areas as desertflat.js has them
-  const plain = []; for (const A of F.SAND.filter((q) => ['apron', 'apron-west', 'north-beach'].includes(q.id))) { let n = 0, w = 0, at = null;
-    for (let x = A.r.x0 + 1; x <= A.r.x1 - 1; x += 1) for (let z = A.r.z0 + 1; z <= A.r.z1 - 1; z += 1) { let near = false; for (const [i, j] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]]) if (M.rimIn(x + i, z + j) > 0) near = true; if (near || TT.H(x, z) < 0.3) continue;
-      if (A.hill && TT.H(x, z) - A.y > 0.4) continue; n++; const e = Math.abs(TT.H(x, z) - A.y); if (e > w) { w = e; at = [x, z, +TT.H(x, z).toFixed(2)]; } }
-    plain.push({ id: A.id, n, worst: +w.toFixed(3), at }); }
+  // (sampled every metre; an area the ring covers most of, every quarter metre; m2: the open ground left in it. A point is
+  //  open where none of its ground cell's four corners is under the ring)
+  const plain = []; for (const A of F.SAND.filter((q) => ['apron', 'apron-west', 'north-beach'].includes(q.id))) {
+    const scan = (st, ed) => { let n = 0, w = 0, at = null;
+      for (let x = A.r.x0 + ed; x <= A.r.x1 - ed + 1e-6; x += st) for (let z = A.r.z0 + ed; z <= A.r.z1 - ed + 1e-6; z += st) { const i = Math.floor(x), j = Math.floor(z); if ([[0, 0], [1, 0], [0, 1], [1, 1]].some(([a, b]) => M.rimIn(i + a, j + b) > 0) || TT.H(x, z) < 0.3) continue;
+        if (A.hill && TT.H(x, z) - A.y > 0.4) continue; n++; const e = Math.abs(TT.H(x, z) - A.y); if (e > w) { w = e; at = [x, z, +TT.H(x, z).toFixed(2)]; } }
+      return { n, worst: +w.toFixed(3), at }; };
+    let r = scan(1, 1), step = 1; if (r.n <= 10) { step = 0.25; r = scan(0.25, 0.125); }
+    plain.push({ id: A.id, step, ...r, m2: +(r.n * step * step).toFixed(1) }); }
   const land = TT.land();
   // no free spot inside the ring: every half metre, 0.5 m and more in from its outline
   const holes = []; for (let x = -130; x <= -88; x += 0.5) for (let z = -90; z <= -30; z += 0.5) if (M.rimIn(x, z) > 0.55 && TT.free(x, z, undefined, 0.3)) holes.push([x, z]);
@@ -51,7 +56,7 @@ const m = await S.ev(async () => {
 console.log('INFO', JSON.stringify(m));
 check('1 the ring\'s peaks drawn: none more than 0.35 m under its height (a taller neighbour may lean over a low one), none over 3.4 m', m.peaks.every((p) => p.t > p.y - 0.35 && p.t < 3.4), m.peaks.filter((p) => !(p.t > p.y - 0.35 && p.t < 3.4)));
 check('1 the plain painted earth', m.paint.earth.every((v) => v > 0.6), m.paint);
-check('2 the plain as level as before, off the ring (0.1 m)', m.plain.every((p) => p.n > 0 && p.worst < 0.1), m.plain);
+check('2 the plain as level as before, off the ring (0.1 m)', m.plain.every((p) => p.n > 10 && p.worst < 0.1), m.plain);
 check('4 no free spot inside the ring', m.holes === 0, { n: m.holes, some: m.some });
 
 const w = await S.ev(() => { const r = {}, go = (id, from, pts) => { TT.put(...from); r[id] = TT.walk(pts); };
@@ -66,6 +71,13 @@ console.log('INFO walks', JSON.stringify(w));
 check('3 by the keys: arm to bell deck and back, the landing to the quay, the shore by every gap', Object.values(w).every((q) => q.r === 'arrived'), Object.fromEntries(Object.entries(w).filter(([, q]) => q.r !== 'arrived')));
 const b = await S.ev(() => { TT.put(-129.4, -67, -Math.PI / 2); const it = game.findInteractable(); return { it: it?.kind || null, id: it?.point?.id || it?.id || it?.read?.id || null, at: TT.here() }; });
 check('3 the bell on the deck answers', !!b.it, b);
+
+// the find on the plain (story/depth.js): from over each lighthouse, where its look goes, the drift in sight over the ring
+const gz = await S.ev(async () => { const G = game, D = G.rooms.desert, THREE = await import('three'), Z = Object.values(G.story).find((v) => v?.gz)?.gz; if (!Z) return null;
+  const meshes = []; D.group.traverse((q) => { if (q.isMesh && q.visible !== false && q.material?.visible !== false) meshes.push(q); });
+  const look = new THREE.Vector3(Z.x, Z.gy + 0.35, Z.z), ray = new THREE.Raycaster();
+  return Z.figs.map((F) => { const dx = Math.sin(F.gaze), dz = Math.cos(F.gaze), pos = new THREE.Vector3(F.x + dx * 2.6, F.y + 6.0, F.z + dz * 2.6), d = look.clone().sub(pos), L = d.length(); ray.set(pos, d.normalize()); ray.far = L + 1; const h = ray.intersectObjects(meshes, false)[0]; return { L: +L.toFixed(1), hit: h ? +h.distance.toFixed(1) : null }; }); });
+check('3 the survey hatch\'s drift in sight from both lighthouses, over the ring', !!gz && gz.length === 2 && gz.every((q) => q.hit != null && q.L - q.hit < 2.2), gz);
 
 const p = await S.ev(() => { const G = game, M = TT.M, h = G.hero, out = []; let n = 0;
   for (const run of M.RUNS) for (let i = 0; i < run.rows.length; i += 2) { const [z, , e] = run.rows[i]; for (const side of [1]) {
