@@ -45,7 +45,8 @@ export function hacVisY(x, z, h) {
   let n = 0; for (const [a, b] of [[-0.5, -0.5], [0.5, -0.5], [-0.5, 0.5], [0.5, 0.5]]) if (covered(x + a, z + b)) n++;
   return n === 4 ? h - 0.25 : n ? h - 0.012 : h;
 }
-const inYard = (x, z) => inBox(x, z) && out(YARD, x, z) <= 0.5;
+const AO = Q.get('desertao2212') !== 'old';   // (DESERTAO-2212)
+const inYard = (x, z) => inBox(x, z) && out(YARD, x, z) <= (AO ? 0.56 : 0.5);   // (0.56: the points just under the guest house's wall too: at its foot the earth ran out into sand, light where the shade falls)
 const noise = (x, z) => 0.5 + 0.25 * Math.sin(x * 1.3 + z * 0.7) + 0.25 * Math.sin(z * 1.7 - x * 0.6);
 // the splat's weights [grass, sand, rock, dirt, paving]; no rock's grey under the apron's kerb
 export function hacSplat(x, z, w) {
@@ -54,7 +55,15 @@ export function hacSplat(x, z, w) {
   if (LEVEL.some((r) => out(r, x, z) <= 0.01)) { w[0] = w[2] = w[3] = w[4] = 0; w[1] = 1; }
 }
 let EARTH = null;
-export function hacColor(x, z, c) { if (inYard(x, z)) c.lerp(EARTH ||= c.clone().set('#bd9374'), 0.85); }
+// (DESERTAO-2212: the courtyard's earth darker where the walls, the houses and the fountain meet it, light again a metre
+//  off: in the ground's own colours, a point a metre; from the plan itself, so it moves with it. ?desertao2212=old none)
+const FOOT = 0.5;   // (the ground's share of light at a wall's foot; in the linear values its colours hold)
+export function hacShade(x, z) {
+  if (!AO) return 1;
+  const F = FOUNTAIN, W = [[YARD.x0 - 9, YARD.x0, YARD.z0 - 9, YARD.z1 + 9], [YARD.x1, YARD.x1 + 9, YARD.z0 - 9, YARD.z1 + 9], [WALL.x0, WALL.x1, WALL.n - WALL.t / 2, WALL.n + WALL.t / 2], [WALL.x0, 44.75, WALL.s - WALL.t / 2, WALL.s + WALL.t / 2], [46.25, WALL.x1, WALL.s - WALL.t / 2, WALL.s + WALL.t / 2], [F.x - F.w / 2, F.x + F.w / 2, F.z - F.w / 2, F.z + F.w / 2]];
+  return Math.max(0.35, W.reduce((k, [x0, x1, z0, z1]) => k * (FOOT + (1 - FOOT) * smoothstep(0, 1, Math.hypot(Math.max(0, x0 - x, x - x1), Math.max(0, z0 - z, z - z1)))), 1));
+}
+export function hacColor(x, z, c) { if (inYard(x, z)) c.lerp(EARTH ||= c.clone().set('#bd9374'), 0.85).multiplyScalar(hacShade(x, z)); }
 // no rocks, shrubs or cacti on it (desert.js placeClear)
 export const hacClear = (x, z, r = 0) => inBox(x, z) && LEVEL.some((a) => out(a, x, z) < r + 0.3);
 

@@ -10,8 +10,32 @@ import { tm, pm, bbox, boxUV, cached, openingPts, frameGeo, fillGeo } from './ki
 import { stillWater, stillRect } from './oldwater.js';
 import { E613, EB } from './esmer202.js';
 import { HACIENDA } from './desert73.js';
+import { AoSet, DAO } from './aobake.js';   // (DESERTAO-2212: the soft shade baked into it; ?desertao2212=old none)
 
 const TILE_WALL = 2.2;
+// (DESERTAO-2212) the lines the shade needs points on, over the floor: a wall's foot, the way down from its coping
+const FOOT = [0, 0.15, 0.5], vcOf = new Map(), vc = (m) => () => { if (!vcOf.has(m)) { const q = m.clone(); q.name = m.name; q.vertexColors = true; vcOf.set(m, q); } return vcOf.get(m); };
+// a wall's two faces in the triangles the bake wants: a ring round each opening (the first of it under the frame), a
+// patch under each sill; the same planes, edge to edge. O: [opening, the frame's outer line, the ring's]
+function panels(len, h, t, O, top) {   // (top: the lines from over the openings up to the coping)
+  const P = [], quad = (a, b, c, d) => P.push(a, b, c, a, c, d), hw = (o, g) => o.w / 2 + g, s = new THREE.Shape(), gate = O.find(([o]) => o.horse);
+  s.moveTo(-len / 2, -0.3);
+  if (gate) { const [o, , g] = gate, p = openingPts(o, g); s.lineTo(p[0][0], -0.3); for (const q of p) s.lineTo(...q); s.lineTo(p[p.length - 1][0], -0.3); }
+  s.lineTo(len / 2, -0.3); s.lineTo(len / 2, top[0]); s.lineTo(-len / 2, top[0]); s.closePath();
+  [...top, h].forEach((y, i, L) => i && quad([-len / 2, L[i - 1]], [len / 2, L[i - 1]], [len / 2, y], [-len / 2, y]));
+  for (const [o, g1, g2] of O) {
+    const A = [g2, g1, 0].map((g) => openingPts(o, g));
+    for (let k = 0; k < 2; k++) for (let i = 0; i + 1 < A[k].length; i++) quad(A[k][i], A[k][i + 1], A[k + 1][i + 1], A[k + 1][i]);
+    if (o.horse) { for (const q of [-1, 1]) quad(...[[g2, -0.3], [0, -0.3], [0, 0], [g2, 0]].map(([g, y]) => [o.x + q * hw(o, g), y])); continue; }
+    const xs = [-hw(o, g2), -hw(o, 0.15), -hw(o, g1), -o.w / 2, o.w / 2, hw(o, g1), hw(o, 0.15), hw(o, g2)].map((x) => o.x + x), ys = [o.y, o.y - 0.09, o.y - 0.22];
+    for (let j = 0; j < 2; j++) for (let i = 0; i < 7; i++) quad([xs[i], ys[j]], [xs[i], ys[j + 1]], [xs[i + 1], ys[j + 1]], [xs[i + 1], ys[j]]);
+    s.holes.push(new THREE.Path([...A[0], [xs[7], ys[1]], ...[...xs].reverse().map((x) => [x, ys[2]]), [xs[0], ys[1]]].map((q) => new THREE.Vector2(...q))));
+  }
+  const g = new THREE.ShapeGeometry(s), q = g.attributes.position; for (let i = 0; i < g.index.count; i++) P.push([q.getX(g.index.getX(i)), q.getY(g.index.getX(i))]);
+  const pos = [], nor = [];
+  for (let i = 0; i < P.length; i += 3) { let [a, b, c] = [P[i], P[i + 1], P[i + 2]]; if ((b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]) < 0) [b, c] = [c, b]; for (const [L, z, n] of [[[a, b, c], t, 1], [[a, c, b], 0, -1]]) for (const v of L) { pos.push(v[0], v[1], z); nor.push(0, 0, n); } }
+  return { pos, nor };
+}
 // a diamond lattice cut to an opening's outline (its middle at x 0): thin bars both ways
 function lattice(o, step = 0.17, r = 0.013) {
   return cached('hac-lat' + JSON.stringify(o), () => {
@@ -33,9 +57,17 @@ const edge = (side, r, y0, y1, w) => { const q = face(side, r, y0, y1, 1), m = (
 export function buildHac({ R, B, col }) {
   if (!HAC || !R.hacienda) return;
   const { pave, kerb: kerbM, coping } = paveMats(), peach = tm('plasterWall', { color: '#eab496', rough: 0.95 }), frameM = pm('#b86a50', 0.92), iron = pm('#3f7e8a', 0.55), dark = pm('#2a1c14', 0.95), solids = [];
+  const A = new AoSet(B, 'hacienda'), at = (...v) => v.map((q) => HY + q);   // (DESERTAO-2212: the pieces with a `key` are shaded; the shade's lines, over the floor)
+  A.block({ x0: 30, x1: 62, y0: HY - 0.5, y1: HY - 0.004, z0: -131, z1: -107 });   // (the floor)
+  const HB = [HACIENDA.guest, HACIENDA.bar].map((b) => ({ x0: b.x - b.w / 2, x1: b.x + b.w / 2, y0: HY - 0.4, y1: HY + b.h, z0: b.z - b.d / 2, z1: b.z + b.d / 2 })); HB.forEach((b) => A.block(b));
   const solid = (id, q) => { col(q); solids.push({ id, ...q }); };
   // ---------------------------------------------------------------- the apron
-  { const { stones, kerb } = lanes(FLOORS, JOINS); B.add(geo(stones), pave); B.add(geo(kerb), kerbM); }
+  { const { stones, kerb } = lanes(FLOORS, JOINS); const [G, U] = HB, d = 0.5, g = E613 ? EB.yard.gate : null;
+    // (two pieces, so the gateway's lines do not run on into the north side's cobbles)
+    const cuts = { north: { x: [G.x0, G.x0 - d, G.x1, U.x0], z: [G.z0, G.z0 - d, U.z0, U.z0 - d, WALL.n - WALL.t / 2] }, south: { x: [G.x0, G.x0 - d, G.x1, U.x0, U.x1, U.x1 + d, ...(g ? [g.x0, g.x0 + 0.4, g.x1 - 0.4, g.x1] : [])], z: [G.z1, G.z1 + d, U.z1, U.z1 + d, WALL.s + WALL.t / 2] } };
+    if (!DAO) B.add(geo(stones), pave);
+    else for (const n of ['north', 'south']) A.add(geo(stones.filter((f) => (f.v[0][2] + f.v[2][2] < 2 * FOUNTAIN.z) === (n === 'north'))), pave, 0, 0, 0, 0, 0, 0, { key: `cobbles ${n}`, vc: vc(pave), cuts: cuts[n] });
+    B.add(geo(kerb), kerbM); }   // (the kerb lies in the open: no shade falls on it)
   // ---------------------------------------------------------------- the courtyard's walls
   const { h, t, x0, x1 } = WALL, len = x1 - x0, mx = (x0 + x1) / 2, win = { x: 0, y: WIN.sill, w: WIN.w, h: WIN.h, arch: true };
   const gate = E613 ? EB.yard.gate : null;
@@ -45,17 +77,21 @@ export function buildHac({ R, B, col }) {
     if (o) { const p = openingPts(o); s.lineTo(p[0][0], -0.3); for (const [px, py] of p) s.lineTo(px, py); s.lineTo(p[p.length - 1][0], -0.3); }
     s.lineTo(b, -0.3); s.lineTo(b, h - 0.12); s.lineTo(a, h - 0.12); s.closePath();
     for (const x of xs) { const q = new THREE.Path(), p = openingPts({ ...win, x: x - mx }); p.forEach(([u, v], i) => (i ? q.lineTo(u, v) : q.moveTo(u, v))); q.closePath(); s.holes.push(q); }
-    B.add(boxUV(new THREE.ExtrudeGeometry(s, { depth: t, bevelEnabled: false, curveSegments: 16 }), TILE_WALL), peach, mx, HY, z - t / 2);
+    const id = z === WALL.n ? 'north' : 'south', body = boxUV(new THREE.ExtrudeGeometry(s, { depth: t, bevelEnabled: false, curveSegments: 16 }), TILE_WALL);
+    const TOP = [h - 0.33, h - 0.22, h - 0.14], alt = () => {   // (its own sides, its faces cut round the openings)
+      const f = panels(len, h - 0.12, t, [...(o ? [[o, 0.162, 0.21]] : []), ...xs.map((x) => [{ ...win, x: x - mx }, 0.112, 0.2])], TOP), { start, count } = body.groups[1], g2 = new THREE.BufferGeometry(), of = (k) => Array.from(body.attributes[k].array.slice(start * 3, (start + count) * 3));
+      g2.setAttribute('position', new THREE.Float32BufferAttribute([...f.pos, ...of('position')], 3)); g2.setAttribute('normal', new THREE.Float32BufferAttribute([...f.nor, ...of('normal')], 3)); return boxUV(g2, TILE_WALL); };
+    A.add(body, peach, mx, HY, z - t / 2, 0, 0, 0, { key: id + ' wall', vc: vc(peach), alt, cuts: { x: [x0 + 0.4, x1 - 0.4], y: at(...FOOT, ...TOP) } });
     // the coping: one calm course, the town walls' own
     const c = { x0: x0 - 0.02, x1: x1 + 0.02, z0: z - 0.21, z1: z + 0.21 }, top = HY + h;
-    B.add(geo([flat(c.x0, c.x1, c.z0, c.z1, top, (x, zz) => course(x, zz, 'x', c.x0, c.z0, 0.42)), ...['N', 'S', 'E', 'W'].map((k) => edge(k, c, top - 0.14, top, 0.42)),
-      { v: [[c.x0, top - 0.14, c.z1], [c.x0, top - 0.14, c.z0], [c.x1, top - 0.14, c.z0], [c.x1, top - 0.14, c.z1]], n: [0, -1, 0], uv: [[0, 0], [0, 0.3], [4, 0.3], [4, 0]] }]), coping);
+    A.add(geo([flat(c.x0, c.x1, c.z0, c.z1, top, (x, zz) => course(x, zz, 'x', c.x0, c.z0, 0.42)), ...['N', 'S', 'E', 'W'].map((k) => edge(k, c, top - 0.14, top, 0.42)),
+      { v: [[c.x0, top - 0.14, c.z1], [c.x0, top - 0.14, c.z0], [c.x1, top - 0.14, c.z0], [c.x1, top - 0.14, c.z1]], n: [0, -1, 0], uv: [[0, 0], [0, 0.3], [4, 0.3], [4, 0]] }]), coping, 0, 0, 0, 0, 0, 0, { key: id + ' coping' });   // (it shades the wall under it; itself it lies in the open, and cut finer the game's texture pass, tex1712.js, took other stones here for wrong)
     for (const x of xs) {
-      B.add(frameGeo(win, 0.1, t + 0.09, 1), frameM, x, HY, z - t / 2 - 0.045);
-      B.add(bbox(WIN.w + 0.3, 0.1, t + 0.16, 0.02, 1), frameM, x, HY + WIN.sill - 0.04, z);
+      A.add(frameGeo(win, 0.1, t + 0.09, 1), frameM, x, HY, z - t / 2 - 0.045, 0, 0, 0, { key: `${id} frame ${x}`, vc: vc(frameM), fine: true, cuts: { z: [z] } });
+      A.add(bbox(WIN.w + 0.3, 0.1, t + 0.16, 0.02, 1), frameM, x, HY + WIN.sill - 0.04, z, 0, 0, 0, { key: `${id} sill ${x}`, vc: vc(frameM), fine: true });
       B.add(lattice(win), iron, x, HY, z);
     }
-    if (o) B.add(frameGeo({ ...o, x: 0 }, 0.15, t + 0.12, 1), frameM, mx + o.x, HY, z - t / 2 - 0.06);
+    if (o) A.add(frameGeo({ ...o, x: 0 }, 0.15, t + 0.12, 1), frameM, mx + o.x, HY, z - t / 2 - 0.06, 0, 0, 0, { key: 'gate frame', vc: vc(frameM), fine: true, cuts: { y: at(0.15), z: [z] } });
     const parts = g ? [[x0, g.x0], [g.x1, x1]] : [[x0, x1]];
     for (const [p, q] of parts) solid('yard wall', { type: 'box', x: (p + q) / 2, z, hw: (q - p) / 2, hd: 0.2, top: HY + h, noStand: true, seeThrough: true });
   };
@@ -66,8 +102,8 @@ export function buildHac({ R, B, col }) {
       const ry = -Math.PI / 2;
       B.add(fillGeo(q, 0.01, 0.02, 1), dark, face0 + 0.01, HY, z, 0, ry, 0);
       B.add(lattice(q), iron, face0 - 0.035, HY, z, 0, ry, 0);
-      B.add(frameGeo(q, 0.1, 0.09, 1), frameM, face0 + 0.02, HY, z, 0, ry, 0);
-      B.add(bbox(WIN.w + 0.3, 0.1, 0.2, 0.02, 1), frameM, face0 - 0.04, HY + q.y - 0.04, z, 0, ry, 0);
+      A.add(frameGeo(q, 0.1, 0.09, 1), frameM, face0 + 0.02, HY, z, 0, ry, 0, { key: `west frame ${z}`, vc: vc(frameM), fine: true });
+      A.add(bbox(WIN.w + 0.3, 0.1, 0.2, 0.02, 1), frameM, face0 - 0.04, HY + q.y - 0.04, z, 0, ry, 0, { key: `west sill ${z}`, vc: vc(frameM), fine: true });
     } }
   // ---------------------------------------------------------------- the fountain planter
   { const F = FOUNTAIN, { x, z } = F, k = 0.26, hw = F.w / 2, w = F.h - 0.14;
@@ -76,23 +112,27 @@ export function buildHac({ R, B, col }) {
     // the basin: a pale plaster body, as the original's planter is pale (in the walls' brown its shaded side read, through
     // the gateway, as a dark board hung under the arch), a plain foot and a dressed rim round it, the tiled inside
     const pale = tm('plasterWall', { color: '#efe2c8', rough: 0.95 });
-    B.add(geo(['N', 'S', 'E', 'W'].map((s) => face(s, { x0: c.x0 + 0.04, x1: c.x1 - 0.04, z0: c.z0 + 0.04, z1: c.z1 - 0.04 }, HY - 0.2, HY + w, TILE_WALL))), pale);
-    B.add(bbox(F.w, 0.16, F.w, 0.02, 1), pm('#a99d88', 0.95), x, HY + 0.04, z);
+    A.add(geo(['N', 'S', 'E', 'W'].map((s) => face(s, { x0: c.x0 + 0.04, x1: c.x1 - 0.04, z0: c.z0 + 0.04, z1: c.z1 - 0.04 }, HY - 0.2, HY + w, TILE_WALL))), pale, 0, 0, 0, 0, 0, 0, { key: 'basin', vc: vc(pale), fine: true, cuts: { y: at(0.12, 0.24, w - 0.14, w) } });
+    const grey = pm('#a99d88', 0.95);
+    A.add(bbox(F.w, 0.16, F.w, 0.02, 1), grey, x, HY + 0.04, z, 0, 0, 0, { key: 'basin foot', vc: vc(grey), fine: true, cuts: { y: at(0) } });
     const rim = [];
     for (const [ax, bx, az, bz, along, r0] of [[c.x0, c.x1, c.z0, i.z0, 'x', c.z0], [c.x0, c.x1, i.z1, c.z1, 'x', c.z1], [c.x0, i.x0, i.z0, i.z1, 'z', c.x0], [i.x1, c.x1, i.z0, i.z1, 'z', c.x1]]) rim.push(flat(ax, bx, az, bz, top, (u, v) => course(u, v, along, r0, r0, k)));
     for (const s of ['N', 'S', 'E', 'W']) rim.push(edge(s, c, top - 0.14, top, k));
     rim.push(...[[c.x0, c.x1, c.z0, c.z0 + 0.06], [c.x0, c.x1, c.z1 - 0.06, c.z1], [c.x0, c.x0 + 0.06, c.z0, c.z1], [c.x1 - 0.06, c.x1, c.z0, c.z1]].map(([a, b, e, f]) => ({ v: [[a, top - 0.14, f], [a, top - 0.14, e], [b, top - 0.14, e], [b, top - 0.14, f]], n: [0, -1, 0], uv: [[0, 0], [0, 0.1], [1, 0.1], [1, 0]] })));
-    B.add(geo(rim), coping);
-    B.add(geo(['N', 'S', 'E', 'W'].map((s) => { const q = inner(s, i, HY + 0.3, top, 1); q.n = q.n.map((v) => -v); return { ...q, v: [...q.v].map((p) => p), n: q.n }; })), pm('#5f9aa0', 0.5, { side: THREE.DoubleSide }));
-    B.add(stillRect(F.w - 2 * k, F.w - 2 * k), stillWater('fountain'), x, HY + F.h - 0.16, z);
+    A.add(geo(rim), coping, 0, 0, 0, 0, 0, 0, { key: 'basin rim', vc: vc(coping), fine: true });
+    const tiles = pm('#5f9aa0', 0.5, { side: THREE.DoubleSide }), lvl = HY + F.h - 0.16;   // (lvl: the water's level)
+    A.block({ ...i, y0: lvl - 0.05, y1: lvl - 0.004 });   // (the water: what is under it is not seen)
+    A.add(geo(['N', 'S', 'E', 'W'].map((s) => { const q = inner(s, i, HY + 0.3, top, 1); q.n = q.n.map((v) => -v); return { ...q, v: [...q.v].map((p) => p), n: q.n }; })), tiles, 0, 0, 0, 0, 0, 0, { key: 'basin tiles', vc: vc(tiles), fine: true, flip: true, cuts: { x: [i.x0 + 0.15, i.x1 - 0.15], y: [lvl], z: [i.z0 + 0.15, i.z1 - 0.15] } });
+    B.add(stillRect(F.w - 2 * k, F.w - 2 * k), stillWater('fountain'), x, lvl, z);
     // the planter in its middle: a stone box of earth, a low shrub of broad leaves
     const pw = 0.72, ph = F.h + 0.16;
-    B.add(bbox(pw, ph, pw, 0.03, 2.2), pale, x, HY + ph / 2, z); B.add(bbox(pw + 0.1, 0.1, pw + 0.1, 0.03, 1.2), pm('#a99d88', 0.95), x, HY + ph, z);
+    A.add(bbox(pw, ph, pw, 0.03, 2.2), pale, x, HY + ph / 2, z, 0, 0, 0, { key: 'planter', vc: vc(pale), fine: true, cuts: { y: [lvl, lvl + 0.12, HY + ph - 0.05] } });
+    A.add(bbox(pw + 0.1, 0.1, pw + 0.1, 0.03, 1.2), grey, x, HY + ph, z, 0, 0, 0, { key: 'planter rim', vc: vc(grey), fine: true });
     B.add(bbox(pw - 0.16, 0.05, pw - 0.16, 0.01, 1), dark, x, HY + ph + 0.045, z);
     const leaf = cached('hac-leaf', () => { const s = new THREE.Shape(); s.moveTo(-0.03, 0); s.quadraticCurveTo(-0.11, 0.3, 0, 0.78); s.quadraticCurveTo(0.11, 0.3, 0.03, 0); s.closePath(); const g = new THREE.ExtrudeGeometry(s, { depth: 0.015, bevelEnabled: false, curveSegments: 5 }), P = g.attributes.position; for (let n = 0; n < P.count; n++) { const y = P.getY(n); P.setZ(n, P.getZ(n) + 0.55 * y * y - 0.35 * Math.abs(P.getX(n))); } g.computeVertexNormals(); return g; });
     const greens = [pm('#5f8248', 0.85), pm('#7c9a55', 0.85)];
     for (let n = 0; n < 17; n++) { const ring = n < 8 ? 0 : n < 14 ? 1 : 2, a = n * 2.399 + ring * 0.3, tilt = [0.95, 0.5, 0.12][ring], s = [1.0, 1.08, 1.1][ring]; B.add(leaf, greens[n % 2], x + Math.sin(a) * 0.07, HY + ph + 0.05, z + Math.cos(a) * 0.07, tilt, a, 0, s); }
     solid('fountain', { type: 'box', x, z, hw, hd: hw, top, noStand: true, seeThrough: true });
   }
-  R.hac = { solids, floors: FLOORS, gate, y: HY };
+  R.hac = { solids, floors: FLOORS, gate, y: HY, ao: A.done() };
 }
