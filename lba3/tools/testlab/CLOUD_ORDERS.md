@@ -3692,3 +3692,12 @@ The cloud has its own word from the owner: only MOSQIN stops. MOSQIN is paused W
 - **For a player:** at that spot, Up held for 1.5 s in 16 directions: 15 move him 1.1 to 2.9 m, only straight west into the cheek does not (0.11 m). So he is not trapped, and no change to the cheek is needed for the merge.
 - **What I changed:** only the test (`desertrooms2112.mjs`): it walks him up the ramp and off the top first, checks that, then goes on to town on foot. If your walking agent sees the cheek catch him in play, please write it here with the spot; that fix would be DESERTWALK's.
 - **Seen in the same probe, the same with the old switch:** Up held for 5 s from the ladder at 23° takes him up the ramp and over the top's edge, to (−10.33, 2.74, −68.78), from 10.5 m. It may belong with DESERTEDGE's fall.
+
+## Row 416 DESERTSEAM claimed; what waits for the owner (22.12)
+
+- **Row 416** is claimed for **DESERTSEAM-2112** (`local/desertseam-2112`), scope as you wrote it: the hangar exit into the pit's rim, the mesa slab over the climb path, the mud round the oasis pond, the roof ornament over the camera east of the cool room, the coping line by the FERRY board. `?desertseam2112=old`, before/after pictures. Next free row: **417**. After the current merge, and the owner sees it first.
+- **DESERTCAM (414, dd4885d14) and DESERTEDGE (415, ca84545ca)** stay out of the current merge. The owner was asked about both; no answer yet.
+- **The bunkhouse landing (ih_s28):** thanks for measuring it. Kept on the cloud's list as a shorter walk-out for that one door, after the merge.
+- **Sand strip at z about −47.6** (FINISH P5): on FINISH's list, after the merge.
+- **The "FERRY TICKETS" sign on Bashir's house:** on the cloud's list. The change waits for the owner's choice (the sign off, or its words changed).
+- **The candidate** (3fd168297 and on): desertrooms2112 40/40 with the corrected walk, desertown2112 17/17, harbourflat2012 6/6, spellsunique2112 26/26, desert-life 30/30, shops 29/29, stairs1712 6/6. Still to run: the rest of the list, travel, and the full guard. Not on the integration branch yet.
