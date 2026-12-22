@@ -161,7 +161,7 @@ export function down2212({ B, T, k, R }) {
     T.sign(11.9, 32.4, 0, 'WEST HALL · FALLEN IN', '#e8762a', '#2a1a10'); T.sign(14.6, 28.95, 0, 'STEEL DOORS  →', '#e8762a', '#2a1a10');
   }
   // ---- the stair up: the corridor's lamps, the map of the two floors by the rubble
-  floorsBoard({ T }, 56.6, 1.35, 0, 'down'); T.read('t441_floors', 56.6, 2.4, 1.2);
+  floorsBoard({ T }, 52, 1.35, 0, 'down'); T.read('t441_floors', 52, 2.4, 1.2);
   T.lamp(41, 2.6, '#9fc8ff'); T.lamp(48.5, 2.6, '#9fc8ff'); T.lamp(35.5, 8.5, '#9fc8ff'); T.brazier(37.6, 4.0);
   out.stair = W(60.2, 1.6);
   return out;

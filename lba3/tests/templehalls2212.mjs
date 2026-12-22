@@ -5,6 +5,7 @@
 //   7-10 the chest is barred until the lever; the lever holds the balls; the chest pays once; a load keeps it all
 //   11   saves made where the west hall was, in a lane and on the platform load on floor he can walk from
 //   12   the stair: his line by the rubble once; the maps' words follow the rubble; the line on the first way through
+//        and the corridor from the stair walked both ways (12c)
 //   13   ?templehalls=old: the hall as it was
 // SERVE=1 answers this checkout. Automated runtime only (SwiftShader).
 import fs from 'node:fs';
@@ -74,6 +75,11 @@ check('12a by the rubble he says it once; the map says the stair is blocked', x.
 r = await into([58, 2.4], { ...ALL, t441_shut: true }, 'steam'); await ev(() => { const w = CW(63, 1.6); P.go(w.x, w.z, { tol: 0.3, maxT: 20 }); for (let i = 0; i < 200 && (game.trans || game.room?.id !== 'buhall'); i++) game.step(1 / 30); for (let i = 0; i < 90; i++) game.step(1 / 30); });
 x = await ev(() => { P.settle(); return { room: game.room?.id, said: [...SAID], map: game.story.t163.halls.readKey('t441_floors'), read: (game.room.reads || []).some((q) => q.id === 't441_floors'), f: !!game.flags.t441_through }; });
 check('12b after the dig the stair is open: up to Odo\'s hall, his line, and the map there says the way is clear', x.room === 'buhall' && x.said.includes('t441_tw_up') && x.map === 't441_floors_open' && x.read && x.f, x);
+// (walked with the keys the length of the corridor: at its east end it is one cell wide, and the board once stood across it)
+r = await into([61.3, 1.5], { ...ALL, t441_shut: true, t441_through: true }, 'steam');
+x = await ev(() => { const h = game.hero, go = (list) => list.map(([i, j]) => { const w = CW(i, j); let q = P.go(w.x, w.z, { tol: 0.6, maxT: 25 }); if (q.r === 'state:dialog') { P.settle(); q = P.go(w.x, w.z, { tol: 0.6, maxT: 25 }); } return [i, j, q.r, +Math.hypot(h.pos.x - w.x, h.pos.z - w.z).toFixed(2)]; });
+  const down = go([[57, 1.5], [52, 3], [40, 3], [35.5, 9], [35, 15], [20, 17.4]]), back = go([[35, 15], [35.5, 9], [40, 3], [52, 3], [57, 1.5], [60, 1.5]]); return { down, back, room: game.room?.id }; });
+check('12c on foot from the stair along the corridor into the great hall, and back to the stair', x.room === 'butemple' && [...x.down, ...x.back].every((q) => q[2] === 'arrived'), x);
 await boot('&templehalls=old'); r = await into([9.5, 52.5], ALL);   // (beside the old basin, not in it)
 x = await ev(() => ({ t: !!game.room.t2212, balls: (game.room.reads || []).some((q) => q.id === 'bu161_balls') }));
 check('13 ?templehalls=old: the west hall and the still balls as they were', r.off < 0.6 && !x.t && x.balls, { r, x });
