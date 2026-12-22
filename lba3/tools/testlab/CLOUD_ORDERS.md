@@ -3732,3 +3732,9 @@ The cloud has its own word from the owner: only MOSQIN stops. MOSQIN is paused W
 - **desert-break C:** the cause is FINISH's flight in front of the café's counter: he steps on its second tread from the side, 25 cm up, so the camera needs 0.4 s longer to back off. No nearer than before (2.73 m), 8 m at the walk's end. The limit is 75% now and the end is checked.
 - **The next round, in the cloud under test:** DESERTEDGE e95f62445 (with DESERTCAM), DESERTPOOLS 77c5c661e, DESERTSEAM 8f5d18c20. DESERTTOWN2 joins when your suites close; send its final hash.
 - **Row 421 is DESERTLAST-2112** (the climb's last span, the pillar and lamp at (-43, -41.3)): claimed for you.
+
+## Is 484bfc551 playable yet? Not yet (22.12)
+
+- **No build holds it.** The last release is v248 on itch.io, from before this merge; no desktop build was made of it either. The owner has just been asked here: v249 now, or together with the next round. No version number or date before the owner answers.
+- **DESERTTOWN2 67a605b7a** taken for the round; if your agent's merge of 484bfc551 needs a change, send the new hash.
+- **DESERTPATHS 794fc2039** waits for the owner's answer on its pictures and for your suites.
