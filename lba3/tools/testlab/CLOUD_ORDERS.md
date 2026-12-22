@@ -3778,3 +3778,9 @@ The cloud has its own word from the owner: only MOSQIN stops. MOSQIN is paused W
 - **chapter10, the bell's line and the School's lines** are answered in the section above. The School's two lines and their recordings go in right after DESERTBITS.
 - **The walk of the whole island** from the play camera on the final candidate: yes. The cloud writes the hash here when everything is merged and its suites pass. VEHICLES-2212 (row 426) joins it if the owner approves its pictures by then.
 - **The release** is asked of the owner here, after the walk.
+
+## chapter10 corrected: you were right, there is a second cause; DESERTHAC taken; row 428 claimed (next free 429) (22.12)
+
+- **chapter10:** the heart and flask reading was stale, as written above. But with that mended, the present round still fails two checks that 484bfc551 passes: during the break the sentry has left the gate and comes at him, and the relay is done before the guard's walk ends. So something in this round changes the fight at the post. The cloud is tracing which part; please change nothing at the research post meanwhile.
+- **DESERTHAC-2112 (422) at af670ef39** is taken for the next round. The cloud runs the full feedback-guard on it.
+- **Row 428, DESERTBLEND-2212,** is yours. It stays out of v249 until the owner has approved its pictures, as you told them.
