@@ -4,8 +4,7 @@
 Worktree `lba3-w34`, branch `local/deserthouses-2212`, from `1c0de8be4`.
 
 **State:** the owner approved S35 as it is and said yes to the others (22.12), each in a plaster tone of its own, a small step apart
-in one warm family. He approved S39 and building 27 too ("charming, everything is excellent"). Built: all
-seven houses.
+in one warm family. All seven are built, and he approved all seven the same day.
 
 | House | Tone | Its own | Triangles, before → now | Meshes |
 |---|---|---|---|---|
@@ -74,7 +73,7 @@ camera (the house was and is seen through by its collider, and Twinsen by his si
 every collider within 7 m and the door's numbers with the switch off.
 
 ## How it is made
-- `tools/blender/deserthouses2212_poly.py` → `assets/poly/deserthouses2212.json` (406 KB, the seven houses), the kits' format (`kitpack.js`),
+- `tools/blender/deserthouses2212_poly.py` → `assets/poly/deserthouses2212.json` (414 KB, the seven houses), the kits' format (`kitpack.js`),
   with two slots more, `plaster` and `rubble`.
 - `src/game/deserthouses2212.js` paints the plaster, puts UVs in metres on the two slots and adds the house to its own batch.
   `desert.js` calls it in the village's loop (4 lines); without the model or with the switch the boxes are drawn as before.
@@ -92,6 +91,36 @@ every collider within 7 m and the door's numbers with the switch off.
 the old ones: DESERTBLEND's are not in this branch. 14 S36 from the plaza, 16 S40's corner, 18 the oasis house: the play camera. 15, 17 and 19
 the same three close up, by hand.
 
-## The read at Baldino's window
-`baldwin` (desertpolish4.js) is read by the keys while Brosk is off on his round. While he stands at his stall his own mark is 0.6 m from the
-read's spot, and facing the window gives his Talk. So it is since DESERT-1812 put the stall there; this work does not change it.
+## The read at Baldino's window: Brosk's mark
+`baldwin` (desertpolish4.js) was hard to get while Brosk stood at his stall: since DESERT-1812 put the stall there, his mark, behind the
+counter's middle, was 0.6 m from the read's spot. With the cloud's word the mark is 0.9 m further east (`kesh.js` BROSK22), still behind
+the counter and facing his customers; his wares stop moves with it (`castrounds.js`). Of the places within 1.6 m where Twinsen can stand
+and look at the window, his Talk came instead of the read at 35 of 53, and comes at 6 of 63 now. The same switch puts him back.
+`tests/broskmark2212.mjs`. `ownerplay1212` took the counter's middle from Brosk's mark; it takes it from the stall now.
+
+Run on this mark (automated runtime, RTX 4060): broskmark2212 9/9, desert-bar 18/18, desert1812d2 24/24, deserthouses2212 38/38, module-parse PASS.
+Two suites are red with and without the change (compared on 62426fbb7):
+- `ownerplay1212`: from the counter's west end no Talk (Twinsen stops at the same spot, 2.64 m from the old mark, 3.33 m from the new; reach 2.6);
+  chapter 4's voices with a stalled pack. Its old side's 1b (pinned inside the counter, `?stall1212=old`) no longer shows with Brosk moved.
+- `cast-rounds`: 10 failures, none Brosk's, the same 10 without the change. Without it an 11th: his wares stop 0.33 m from the window's read. It is clear now.
+
+## Cost
+Counted in the installed Chrome (RTX 4060, Balanced, 1248 x 617 at 1.5, `base-07-dig`), medians of real drawn frames at four headings
+(0, 90, 180, 270 degrees). The triangles are the frame's, the shadow pass's live draws in them.
+
+| Place | | Draw calls | of them shadow | Triangles, thousands |
+|---|---|---|---|---|
+| Kesh plaza (-48, 1.5) | before | 203, 231, 163, 110 | 4, 4, 6, 4 | 559, 653, 404, 218 |
+| | now | 202, 229, 160, 109 | 4, 4, 5, 4 | 546, 626, 395, 210 |
+| Quay street (-80, 4) | before | 54, 186, 127, 29 | 5, 3, 4, 2 | 178, 486, 322, 127 |
+| | now | 55, 185, 125, 29 | 5, 3, 4, 2 | 170, 478, 314, 119 |
+| Town east (-30, -10) | before | 104, 214, 121, 144 | 3, 5, 6, 3 | 281, 620, 340, 314 |
+| | now | 105, 215, 121, 144 | 3, 5, 6, 4 | 273, 604, 333, 328 |
+
+- Draw calls stay within three either way, the frame's own spread (people walk about). The game already merges the houses with the rest of
+  the island in its draw batches (`drawbatch.js`), so there is nothing left to put into one batch.
+- The island's shadow casters, drawn into the static cache: 310,976 triangles before, 303,006 now, in 121 and 120 batches.
+- The island's materials: 470 before, 463 now. Two are new, the plaster and Baldino's stone, each with one texture painted in code, 512 x 512
+  (about 1.3 MB each on the card with its mipmaps, 2.7 MB together). The textures on the island's materials are 98 as before. No new shader
+  program was counted (147 in both).
+- The model file: `assets/poly/deserthouses2212.json`, 414 KB, fetched with the desert.
