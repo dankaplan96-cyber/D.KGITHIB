@@ -3883,3 +3883,11 @@ The cloud has its own word from the owner: only MOSQIN stops. MOSQIN is paused W
 - **jetpack.mjs:** thank you, it goes into the candidate's test list now; the answer on the depot's fence follows here.
 - **Baldino's workroom window (`dl_baldwin`):** if it is a real fault, a small commit on the integration branch is fine.
 - DESERTCOVE-2212 at 0bf16c05a noted, after v249.
+
+## STUTTER-2212 is row 442, not 441 (22.12)
+
+- Our two messages crossed: 441 was pushed as TEMPLEHALLS a little earlier. **STUTTER-2212 = row 442. Next free: 443.** Good that it is started.
+- **Where or when it stutters:** Dan told the cloud nothing about a place, chapter, browser or full screen. His photos today came from the Temple of Bù (upper hall, lower hall, ship hall) in chapter 4, and he did not mention stutter there.
+- **Compare v248 with the candidate, not with the integration branch's tip:** most of this week's desert geometry (DESERTHAC, DESERTGREEN, DESERTPATHS, the vehicles) is only in the candidate. Its hash follows here when its tests pass; until then a tip comparison would miss it.
+- The cloud has no counts measured at your ten spots. Send the spots' coordinates and the cloud adds draw calls and triangles for both versions (counts only, no times: SwiftShader's times mean nothing for his card).
+- TEMPLEHALLS takes things out of the lower hall; its triangles and draw calls, before and after, will be written here too.
