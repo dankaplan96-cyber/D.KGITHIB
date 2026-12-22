@@ -2313,6 +2313,10 @@ function gridKerbs(W) {
     line(B.x0 - e, B.z0 - o, 1, 0, W2, 0, -1); line(B.x0 - e, B.z1 + o, 1, 0, W2, 0, 1);
     line(B.x0 - o, B.z0 - e, 0, 1, D2, -1, 0); line(B.x1 + o, B.z0 - e, 0, 1, D2, 1, 0);
   }
+  // (FINISHCIT-2212: at the promenade's flight the run stopped 0.5 m short, where the ground's bank by the stair begins: one
+  //  stone on to the stair's cheek, on the same line)
+  if (CIT2212.foot) { const zk = -4.16 + 1.6 + o, R = out.filter((k) => Math.abs(k[2] - zk) < 0.03 && k[0] < -62 && k[0] > PROM_STAIR.xa), x1 = Math.min(...R.map((k) => k[0] - k[4] / 2)), x0 = PROM_STAIR.xa, L = x1 - x0;
+    if (R.length && L > 0.1 && L < 0.8) out.push([(x0 + x1) / 2, H(x1, zk), zk, Math.PI / 2, L - 0.002, 0]); }
   W.lawnEdges = { ...(W.lawnEdges || {}), kerbs: out.length, streetKerbs: (W.kerbStones || []).length, bridged1512: bridgedAt.length };
   W.kerbBridged1512 = bridgedAt;
   W.kerbStops = stops.map(([x, z, w, c]) => ({ x: +x.toFixed(2), z: +z.toFixed(2), why: w, type: c?.type, cx: c?.x, cz: c?.z, r: c?.r ?? null, hw: c?.hw ?? null, hd: c?.hd ?? null, top: c ? +(c.top - H(x, z)).toFixed(2) : null, seeThrough: !!c?.seeThrough }));
