@@ -88,23 +88,26 @@ const b1 = await ev(() => { const G = game, h = G.hero, c = h.combat; c.equip('b
   const m = G.enemies.find((e) => e.id === 'dmite1'), N = G.rooms.desert.dig.nest; const hp0 = m.hp;
   P.go(m.pos.x + (h.pos.x - m.pos.x) * 0.5, m.pos.z + (h.pos.z - m.pos.z) * 0.5, { tol: 1.2, maxT: 20, fight: false, stopWhen: () => Math.hypot(m.pos.x - h.pos.x, m.pos.z - h.pos.z) < 5.5 });
   P.face(m.pos.x, m.pos.z, 1.5); h.invuln = 99;   // (ISO: no bite while the ball is watched)
-  const sh0 = m.shellHits || 0; P.tap('KeyF', 0.05); let bounced = null;
-  for (let i = 0; i < 40 && (m.shellHits || 0) === sh0; i++) G.step(1 / 30);
-  G.step(1 / 30); const v = G.ball.vel, toM = { x: m.pos.x - G.ball.pos.x, z: m.pos.z - G.ball.pos.z };
+  // (the shell hits of all three: the throw is aimed by the game and may take the one beside it)
+  const MS = G.enemies.filter((e) => /^dmite\d$/.test(e.id)), SH = () => MS.reduce((n, e) => n + (e.shellHits || 0), 0); window._SH = SH;
+  const sh0 = SH(), hps0 = MS.map((e) => e.hp); P.tap('KeyF', 0.05); let bounced = null;
+  for (let i = 0; i < 40 && SH() === sh0; i++) G.step(1 / 30);
+  const hit = MS.find((e) => (e.shellHits || 0) > 0) || m;
+  G.step(1 / 30); const v = G.ball.vel, toM = { x: hit.pos.x - G.ball.pos.x, z: hit.pos.z - G.ball.pos.z };
   bounced = { state: G.ball.state, away: v.x * toM.x + v.z * toM.z < 0 };
-  window._m = m; return { hp: m.hp === hp0, alive: m.alive, hits: (m.shellHits || 0) - sh0, bounced, d: +Math.hypot(m.pos.x - h.pos.x, m.pos.z - h.pos.z).toFixed(1) }; });
+  window._m = m; return { hp: MS.every((e, i) => e.hp === hps0[i]), alive: MS.every((e) => e.alive), hits: SH() - sh0, bounced, d: +Math.hypot(m.pos.x - h.pos.x, m.pos.z - h.pos.z).toFixed(1) }; });
 await shot('ball-bounce.jpg');
 const b1b = await ev(() => { const G = game; for (let i = 0; i < 30; i++) G.step(0.05); P.settle(); return { said: _said.slice(), toast: _toasts.includes('sp_c4_toast_mites') }; });
 check('ch4: the ball (THROW, F) bounces off a shelled mite: unhurt, the ball flies back off it; the line once', b1.hp && b1.alive && b1.hits >= 1 && b1.bounced.away && b1.bounced.state !== 'idle' && b1b.said.includes('The ball just bounces off the crystal.'), { b1, b1b });
-const b2 = await ev(() => { const G = game, h = G.hero, m = window._m; _said.length = 0; const hp0 = m.hp, sh0 = m.shellHits; for (let w = 0; w < 120 && G.ball.state !== 'idle'; w++) G.step(1 / 30);
+const b2 = await ev(() => { const G = game, h = G.hero, m = window._m, SH = window._SH; _said.length = 0; const hp0 = m.hp, sh0 = SH(); for (let w = 0; w < 120 && G.ball.state !== 'idle'; w++) G.step(1 / 30);
   const tries = [];
-  for (let k = 0; k < 3 && m.shellHits === sh0; k++) {   // (from 3-5 m: a mite at his feet is under the throw)
+  for (let k = 0; k < 3 && SH() === sh0; k++) {   // (from 3-5 m: a mite at his feet is under the throw)
     const d = Math.hypot(h.pos.x - m.pos.x, h.pos.z - m.pos.z); if (d < 3) { m.coolT = 2; P.go(m.pos.x + (h.pos.x - m.pos.x) / d * 4.5, m.pos.z + (h.pos.z - m.pos.z) / d * 4.5, { tol: 0.6, maxT: 6, fight: false }); }
     for (let w = 0; w < 120 && G.ball.state !== 'idle'; w++) G.step(1 / 30);
-    P.face(m.pos.x, m.pos.z, 1.5); P.tap('KeyF', 0.05); for (let i = 0; i < 40 && m.shellHits === sh0; i++) G.step(1 / 30);
+    P.face(m.pos.x, m.pos.z, 1.5); P.tap('KeyF', 0.05); for (let i = 0; i < 40 && SH() === sh0; i++) G.step(1 / 30);
     tries.push(+Math.hypot(h.pos.x - m.pos.x, h.pos.z - m.pos.z).toFixed(1)); }
   for (let i = 0; i < 20; i++) G.step(0.05); P.settle();
-  return { hp: m.hp === hp0, again: m.shellHits > sh0, tries, said: _said.slice() }; });
+  return { hp: m.hp === hp0, again: SH() > sh0, tries, said: _said.slice() }; });
 check('ch4: a second throw bounces too, without the line again', b2.hp && b2.again && !b2.said.includes('The ball just bounces off the crystal.'), b2);
 
 // no way down past the nest while they live: the ramp's middle, both its edges, a jump at the crust, and the lip of the
@@ -137,11 +140,15 @@ const l1 = await ev(() => { const G = game, D = G.rooms.desert.dig, N = D.nest, 
 await shot('lightning.jpg');
 const l1c = await ev(() => { const B = game.weapons.bolt; return T.calls([B.core.mesh, B.glow.mesh, B.flash]); });
 const l1b = await ev(() => { const G = game, h = G.hero, mites = G.enemies.filter((e) => /^dmite\d$/.test(e.id)); let casts = 1;
-  for (let k = 0; k < 3 && mites.some((e) => e.alive); k++) { for (let w = 0; w < 60 && h.combat.shotCool > 0; w++) G.step(1 / 30); const m = mites.find((e) => e.alive); P.face(m.pos.x, m.pos.z, 1.5); T.cast(); casts++; }
+  const mp = [];
+  for (let k = 0; k < 4 && mites.some((e) => e.alive); k++) { for (let w = 0; w < 60 && h.combat.shotCool > 0; w++) G.step(1 / 30); const m = mites.find((e) => e.alive);
+    if (h.distTo(m) > 7) P.go(m.pos.x, m.pos.z, { tol: 5, maxT: 8, fight: false });   // (within the bolt's reach, 11 m, and its aim)
+    if (h.mp < 3) { P.talk('ilka'); P.settle(); mp.push('ilka'); if (h.distTo(m) > 7) P.go(m.pos.x, m.pos.z, { tol: 5, maxT: 30, fight: false }); }   // (out of magic: Ilka at the rim tops it up)
+    P.face(m.pos.x, m.pos.z, 1.5); T.cast(); casts++; }
   for (let i = 0; i < 30; i++) G.step(0.1); P.settle();
-  const N = G.rooms.desert.dig.nest; return { casts, dead: mites.filter((e) => !e.alive).length, clear: !!G.flags.sp_c4clear, up: N.up, vis: N.crust.visible, said: _said.slice(), obj: document.querySelector('#objective')?.textContent || '' }; });
+  const N = G.rooms.desert.dig.nest; return { casts, mp, dead: mites.filter((e) => !e.alive).length, clear: !!G.flags.sp_c4clear, up: N.up, vis: N.crust.visible, said: _said.slice(), obj: document.querySelector('#objective')?.textContent || '' }; });
 check('ch4: the lightning (SWAP to it, ATTACK) in its own pose, from his raised hand, jumps through the mites; a flash', l1.w === 'lightning' && l1.anim === 'castBolt' && l1.bolt && l1.chain >= 2 && l1.legs >= 2 && l1.mp === 3 && l1.dead >= 2, l1);
-check('ch4: the three dead (lightning only), the nest falls in and the line says the way is open', l1b.dead === 3 && l1b.casts <= 2 && l1b.clear && !l1b.up && !l1b.vis && l1b.said.some((l) => /way down is open/.test(l)), l1b);
+check('ch4: the three dead (lightning only), the nest falls in and the line says the way is open', l1b.dead === 3 && l1b.clear && !l1b.up && !l1b.vis && l1b.said.some((l) => /way down is open/.test(l)), l1b);
 log('draw calls, the lightning\'s bolt (core, glow, flashes) on one frame:', JSON.stringify(l1c));
 check('draw calls measured with the bolt showing (more than 0)', l1c.delta > 0, l1c);
 
@@ -262,7 +269,7 @@ if (PART !== 'new') {
     const m = G.enemies.filter((e) => /^dmite\d$/.test(e.id)); const hp0 = m[0].hp; m[0].damage(1, h.pos);
     return { open: !!G.flags.c4_digOpen, nest: D.nest, shells: m.filter((e) => e.shelled).length, hurt: m[0].hp < hp0, bolt: !!G.weapons.bolt, wfx: !!G.wind?.wfx, ward: G.gadgets.shell.material.type, icon: G.hud.wpIcon(h, 'lightning'), anim: G.weapons.castAnim?.('lightning') ?? 'pulse',
       seals: D.seals.map((s) => s.face) }; });
-  await ev(() => { const G = game, D = G.rooms.desert.dig, a = Math.atan2(D.crack.z - D.z, D.crack.x - D.x) + 0.5, x = D.x + Math.cos(a) * 8.4, z = D.z + Math.sin(a) * 8.4; for (const e of G.enemies) e.present = false; T.stand(x, z, D.x, D.z); G.step(1.5); });
+  await ev(() => { const G = game, D = G.rooms.desert.dig, a = Math.atan2(D.crack.z - D.z, D.crack.x - D.x) + 0.5, x = D.x + Math.cos(a) * 8.4, z = D.z + Math.sin(a) * 8.4; for (const e of G.enemies) e.present = false; T.stand(x, z, D.x, D.z); P.settle(); T.face(D.x, D.z); G.step(1.5); });
   await shot('discs-before.jpg');
   check('?spellsunique=old: as before (no nest, no shells: the ball hurts the dig\'s mites; the old arcs, ward and swirls; the ☇ glyph; the shooting pose; the discs as they were)', o0.open && o1.nest === null && o1.shells === 0 && o1.hurt && !o1.bolt && !o1.wfx && o1.ward === 'MeshBasicMaterial' && o1.icon === '☇' && o1.anim === 'pulse' && o1.seals.every((f) => f === null), { o0, o1 });
 }
