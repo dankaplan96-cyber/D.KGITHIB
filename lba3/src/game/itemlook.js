@@ -492,7 +492,11 @@ const TILT = { t163lever: 0.6, l165_spanner: 0.5, fr_spade: 0.7, l165_token: 0.1
 const BY_ID = { pstrip: 'strip', tstrip: 'strip', lidkey: 'key', okey: 'key', valvekey: 'key', stamp: 'permit', evacplan: 'plan', plans: 'plan', petition: 'permit', notebook: 'leaflet',
   kashes: 'coin', clovers: 'clover', crystals: 'crystal', kscreen: 'cloth', relay: 'cog', survey: 'pipemap', pcell: 'crystal', darts10: 'darts', t163ticket: 'ticket' };   // (darts10: the gadget shop's ten darts; without it the cog, a tester 5.12)
 const BY_ICON = { map: 'pipemap', stamp: 'permit', part: 'cog', crystal: 'crystal' };
-if (ITEMLOOKS) Object.assign(LOOKS, LOOKS2212);
+if (ITEMLOOKS) {
+  Object.assign(LOOKS, LOOKS2212); TILT.laser = 0.3;   // (its own look lies on its side already)
+  // the hop-pack without its unlit flames (they doubled its measure: it stood small and high in its frame), its back to the view
+  LOOKS.jetpack = () => { const g = new THREE.Group(), p = jetpackModel(); for (const f of p.userData.flames) f.removeFromParent(); p.rotation.y = Math.PI; g.add(p); return g; };
+}
 export function lookOf(id, icon) { return LOOKS[id] ? id : BY_ID[id] || BY_ICON[icon] || (LOOKS[icon] ? icon : 'cog'); }
 export const lookIds = () => Object.keys(LOOKS);   // (tests)
 export const hasLook = (k) => !!LOOKS[k];

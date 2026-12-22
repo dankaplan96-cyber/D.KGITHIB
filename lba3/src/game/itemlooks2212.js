@@ -117,6 +117,45 @@ export const LOOKS2212 = {
   ft_p68: ticket('#cfe4f0', '#2a5a8a', (x, W, H, k) => { ship(x, k); R(x, 200, 26, 28, 34, k, 0, k); T(x, 'PRINCIPAL', 154, 110, 22, k); }),
   // ---- the pen's strips: three kicks and a rest (the pump room's); two traces, three and three (the test stand's)
   tstrip: card(0.14, 0.42, (x, W, H) => { bg(x, W, H, '#c8d4e8'); for (let i = 0; i < 26; i++) L(x, [[0, i * 30], [W, i * 30]], 'rgba(60,80,130,0.25)', 3); L(x, [[70, 0], [70, 230], [40, 250], [40, H]], '#1a2a5a', 8); const p = [[176, 0], [176, 270]]; for (const y0 of [290, 520]) { for (let i = 0; i < 3; i++) p.push([228, y0 + i * 46], [130, y0 + 22 + i * 46]); p.push([176, y0 + 150]); } p.push([176, H]); L(x, p, '#3a4a9a', 8); }, { bend: 0.01 }),
+  // ---- the equipment (22.12, "what about the equipment in the inventory?"): the three spells as they look when cast
+  // (spellsunique.js: the white bolt edged blue, the faceted bubble, the streaks of air with leaves) and the pistol from its side
+  lightning: G((g) => {
+    const z = [[0.05, 0.19], [-0.095, -0.02], [-0.012, -0.012], [-0.06, -0.19], [0.11, 0.05], [0.022, 0.045], [0.085, 0.19]];
+    put(g, extrude(z, 0.03), M('#f6fbff', { emissive: '#cfe8ff', emissiveIntensity: 0.45, roughness: 0.25 }), 0, 0, 0.005);
+    put(g, extrude(z.map(([x, y]) => [x * 1.2, y * 1.09]), 0.02), M('#2a74d8', { emissive: '#1a5ad0', emissiveIntensity: 0.55 }));
+    const b = M('#8fd0ff', { emissive: '#3a9aff', emissiveIntensity: 0.9 });
+    for (const [x, y, a, l] of [[-0.14, 0.1, 0.9, 0.09], [-0.15, 0.03, 1.4, 0.055], [0.15, -0.09, 0.9, 0.09], [0.165, -0.02, 1.4, 0.055]]) put(g, cyl(0.004, 0.008, l, 5), b, x, y, 0.01, 0, 0, a);
+  }),
+  protect: G((g) => {
+    const geo = new THREE.IcosahedronGeometry(0.17, 1);
+    put(g, geo, M('#9fdcff', { emissive: '#2a88d8', emissiveIntensity: 0.35, transparent: true, opacity: 0.34, roughness: 0.1, flatShading: true, depthWrite: false }));
+    g.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo, 1), new THREE.LineBasicMaterial({ color: '#dff4ff', transparent: true, opacity: 0.75 })));
+    // the one it keeps: a small figure in a blue tunic, no face at this size
+    const t = M('#2f78c8', { roughness: 0.7 }), k = M('#f0c49a', { roughness: 0.7 });
+    put(g, cyl(0.026, 0.05, 0.13, 12), t, 0, -0.045); put(g, ball(0.034, 14, 10), k, 0, 0.055);
+    for (const s of [-1, 1]) put(g, cyl(0.011, 0.014, 0.075, 8), t, s * 0.045, -0.01, 0, 0, 0, s * 0.55);
+  }),
+  wind: G((g) => {
+    const m = M('#f2faff', { emissive: '#8ac4ea', emissiveIntensity: 0.35, roughness: 0.4 }), m2 = M('#b4dcf2', { emissive: '#5aa0d0', emissiveIntensity: 0.3, roughness: 0.4 });
+    const gust = (x0, y, x1, r, up, w, mt, z) => {   // (a streak that runs right and curls over at its head)
+      const p = []; for (let i = 0; i <= 5; i++) p.push(new THREE.Vector3(x0 + (x1 - x0) * i / 5, y + Math.sin(i * 1.1) * 0.006, z));
+      for (let i = 1; i <= 9; i++) { const a = i / 9 * 4.5; p.push(new THREE.Vector3(x1 + Math.sin(a) * r * (1 - i * 0.045), y + up * (r - Math.cos(a) * r * (1 - i * 0.045)), z)); }
+      put(g, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(p), 44, w, 8), mt); put(g, ball(w, 8, 6), mt, x0, y, z); const e = p[p.length - 1]; put(g, ball(w, 8, 6), mt, e.x, e.y, z);
+    };
+    gust(-0.17, 0.035, 0.07, 0.05, 1, 0.014, m, 0); gust(-0.2, -0.015, 0.12, 0.052, -1, 0.014, m, 0.02); gust(-0.13, -0.065, 0.02, 0.036, -1, 0.011, m2, -0.02);
+    for (const [x, y, a, c] of [[-0.09, 0.1, 0.5, '#6fb34a'], [0.19, 0.06, -0.6, '#9ccc4a'], [-0.14, -0.12, 0.9, '#c8a040']]) { const l = put(g, ball(0.03, 10, 6), M(c, { roughness: 0.8 }), x, y, 0.03, 0, 0, a); l.scale.set(1, 0.45, 0.18); }
+  }),
+  laser: G((g) => {
+    const gold = metal('#e8b84a', 0.3), dark = metal('#6a4a22', 0.5), grip = M('#e0704a', { roughness: 0.6 }), blue = M('#8fe8ff', { emissive: '#2a9aff', emissiveIntensity: 1.2, roughness: 0.15 });
+    put(g, new THREE.CapsuleGeometry(0.045, 0.16, 6, 16), gold, -0.02, 0.04, 0, 0, 0, Math.PI / 2);
+    put(g, cyl(0.022, 0.03, 0.09, 14), gold, 0.125, 0.04, 0, 0, 0, -Math.PI / 2);
+    for (const x of [0.05, 0.085, 0.12]) put(g, ring(0.034 - (x - 0.05) * 0.08, 0.007), dark, x, 0.04, 0, 0, Math.PI / 2);
+    put(g, ring(0.03, 0.008), gold, 0.165, 0.04, 0, 0, Math.PI / 2); put(g, ball(0.03), blue, 0.185, 0.04);
+    put(g, extrude([[-0.115, 0.02], [-0.05, 0.02], [-0.075, -0.12], [-0.145, -0.12]], 0.045), grip, 0, 0, -0.022);
+    for (const y of [-0.03, -0.06, -0.09]) put(g, box(0.052, 0.007, 0.05), dark, -0.0825 + (y - 0.02) * 0.196, y, 0.0005);
+    put(g, ring(0.03, 0.006, 8, 18, Math.PI), gold, -0.02, 0, 0, Math.PI); put(g, box(0.008, 0.03, 0.01), dark, -0.022, -0.008, 0, 0, 0, 0.25);
+    put(g, box(0.07, 0.012, 0.012), dark, -0.03, 0.09); put(g, ball(0.012, 10, 8), blue, -0.07, 0.092);
+  }),
 };
 function ship(x, k) { L(x, [[104, 66], [204, 66], [186, 88], [120, 88], [104, 66]], k, 6); L(x, [[132, 64], [132, 44], [168, 44], [168, 64]], k, 6); L(x, [[156, 42], [156, 26]], k, 8); }
 function kite(a, b, torn) { return G((g) => { const q = [[0, 0.17], [0.12, 0.03], [0, -0.17], [-0.12, 0.03]], tri = (p, m) => put(g, extrude(p, 0.006), m); const A = M(a, { roughness: 0.8 }), B = M(b, { roughness: 0.8 }), w = M('#c8a26a');
