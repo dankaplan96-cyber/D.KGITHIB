@@ -88,6 +88,14 @@ const p = await S.ev(() => { const G = game, M = TT.M, h = G.hero, out = []; let
   return { n, out }; });
 check('4 Up held toward the ring, and a jump at it, from every side of the plain: he stays out of it and walks away', p.n >= 14 && p.out.length === 0, p);
 
+// beside the bell deck, where the rock stands 0.6 to 0.8 m from it: from every spot he can stand on there, and off the
+// deck's root on both sides with Up held, he comes back to the plain
+const bd = await S.ev(() => { const G = game, o = TT.o, h = G.hero, bad = []; let n = 0; const back = (id) => { n++; const at = TT.here(), r = P.go(o.x - 117, o.z - 67, { tol: 0.8, maxT: 25 }); if (r.r !== 'arrived') bad.push([id, at, r.r, TT.here()]); };
+  for (let x = -131; x <= -121; x += 0.5) for (const z of [-69.5, -69, -68.7, -68.4, -68.15, -65.9, -65.6, -65.3, -65, -64.6]) { const g = TT.H(x, z); if (g < -0.8 || TT.M.rimIn(x, z) > 0.2 || !TT.free(x, z, g, 0.33)) continue; TT.put(x, z); if (Math.abs(TT.here().y - g) > 0.3) continue; back([x, z]); }
+  for (const x of [-124.4, -123.6, -122.8]) for (const a of [Math.PI, 0]) { TT.put(x, -67, a); for (let k = 0; k < 5; k++) { h.angle = a; P.holdFor(['ArrowUp'], 0.3); } P.settle(); back([x, a ? 'north' : 'south']); }
+  return { n, bad }; });
+check('4 beside the bell deck: from every spot he can stand on, and stepped off its root on both sides, he walks back to the plain', bd.n >= 12 && bd.bad.length === 0, bd);
+
 const sv = await S.ev(() => { const D = game.rooms.desert, o = TT.o, out = [];
   for (const [x, z, y] of [[-116, -52, 0.5], [-120, -58, 0.5], [-107, -43, 0.5], [-94, -34, 0.6], [-124.5, -80, 1.1], [-103.5, -40, 0.5], [-100, -50, 0.5], [-89.5, -52.5, 0.5]]) {
     const s = D.saneSpot?.({ x: o.x + x, z: o.z + z, a: 0, loadFloor: y }) || { x: o.x + x, z: o.z + z }, h = game.hero; h.pos.set(s.x, game.physics.groundAt(s.x, s.z, 40), s.z); h.vy = 0; game.step(0.5); P.settle();

@@ -36,6 +36,9 @@ textures or models is in the repo.
 - The first run's peaks are 0.3 m higher than the original's (2.4 to 3.3 m): our plain is 1.3 m there, and at the
   original's heights the ring would have read as a low hump.
 - The sea side runs 1.4 m further into the water, so no strip of sand is left behind the ring.
+- The two slots between the bell deck and the rock (0.6 to 0.8 m wide) are shut where the beach drops to the water, with
+  colliders only; nothing is drawn. He could slide into the south one and not come back up. He steps off the deck's root
+  on both sides, and reaches the shore by the three other gaps.
 - The ring is solid: round colliders cover its outline, so nobody climbs onto it or falls between two crags.
 
 ## Tests
