@@ -34,9 +34,13 @@ import { MAT, rbox, plane, cyl as pcyl, sphere, torus, canvasTex } from './props
 import { esmerShuttle, SHIP102 } from './shuttle.js';
 import { CP16 } from './ch1416polish.js';
 import { quiet613 } from './doors613.js';   // (DOORS-613: the drawn doors that said nothing get a prompt and a line)
+import { DSM2112, exitRail, ledgeRock } from './desertseam2112.js';   // (DESERTSEAM-2112: the hatch's way out in line with the ramp, the ledge's rock; ?desertseam2112=old)
+import { bwRockMat } from './breakwater2012.js';
+import { textures } from '../engine/textures.js';
 import { DW2112 } from './desertwalk2112.js';   // (DESERTWALK-2112 lid: the pit's and the ramp's ground; ?desertwalk2112=old)
 import { W167T, mesaDrifts167 } from './world167t.js';   // (WORLD-167t: the top's sand; ?world167=old)
 import { DESERTROOMS2112 } from './desertrooms2112.js';   // (DESERTROOMS-2112: the side rooms' daises decked, the dorm's fall of rock in stone)
+import { climbRope } from './desertedge2112.js';   // (DESERTEDGE-2112: the climb's rope stops him; ?desertedge2112=old)
 
 
 export const E202 = (() => { try { return new URLSearchParams(globalThis.location?.search || '').get('esmer202') !== 'old'; } catch { return true; } })();   // (approved 29.11: the default; ?esmer202=old)
@@ -61,7 +65,7 @@ export const EB = {
   lid: { half: 3.0, y: 9.5, rampW: 1.2, rampL: 2.2 }, // the X lid, 1 m lower, a ramp down to it on its south side
   hatch: { dx: 1.5, dz: -1.5, r: 0.8 },              // the lid's broken quarter (north-east): the way down the shaft
   // (CH1416-POLISH: he came up facing the hole he had climbed out of, 2.356; now the ramp out of the lid's pit, south)
-  hatchOut: { dx: -1.4, dz: 1.4, a: CP16 ? 0 : 2.356 },         // where the shaft's ladder puts him: the lid's south-west quarter
+  hatchOut: { dx: DSM2112.exit ? -0.6 : -1.4, dz: 1.4, a: CP16 ? 0 : 2.356 },         // where the shaft's ladder puts him: the lid's south-west quarter
   // BU-70's family on the top's east half (offsets from the mesa's centre): the drying mats round `pad`, the beacon's mast,
   // the washing line's post, the lean-to's back wall
   family: { pad: [4.6, 3.0], mast: [5.6, -4.6], post: [0.6, -6.4], leanto: [-5.2, 3.2] },
@@ -202,6 +206,8 @@ export function buildEsmerPlaces(C) {
     // (DESFEET-1712: each piece of the concrete holds him at its top)
     if (DESFEET1712) for (const [x0, x1, z0, z1] of [[-h, h, -h, -l], [-h, -l, -l, l], [l, h, -l, l], [-h, -rw, l, h], [rw, h, l, h]])
       col({ type: 'box', x: cx + (x0 + x1) / 2, z: cz + (z0 + z1) / 2, hw: (x1 - x0) / 2, hd: (z1 - z0) / 2, top: y + 0.02, bottom: y - th + 0.02 });
+    out.rail = exitRail({ B, M, col, cx, cz, y, h, rw: L.rampW });   // (DESERTSEAM-2112: across the way straight on from the ramp, before the edge)
+    out.ledge = ledgeRock({ B, mat: bwRockMat(textures), H, path: (x, z) => { const n = pathNear(x, z); return n.d < EB.halfW + 0.6 ? n.y : null; }, cx, cz, y, h });   // (DESERTSEAM-2112: the rock under the corner over the climb)
     // four Esmer landing posts at the corners, dark; the north-east one knocked over
     for (const [sx, sz] of [[-1, -1], [-1, 1], [1, 1], [1, -1]]) {
       const px = cx + sx * (h - 0.6), pz = cz + sz * (h - 0.6);
@@ -289,14 +295,16 @@ export function buildEsmerPlaces(C) {
   {
     const n = 14;
     let prev = null;
+    const posts = [];
     for (let i = 0; i <= n; i++) {
       const u = 0.03 + (0.94 * i) / n, p = spiralAt(u), rr = p.r + EB.halfW + 0.25;
       const px = cx + rr * Math.sin(p.a), pz = cz + rr * Math.cos(p.a), py = H(px, pz);
       B.add(cyl(0.06, 0.07, 1.05, 6, 0), M.darkWood, px, py + 0.5, pz);
       col({ type: 'cyl', x: px, z: pz, r: 0.09, top: py + 1.0, noStand: true, seeThrough: true });
       if (prev) rod(B, [prev[0], prev[1] + 0.9, prev[2]], [px, py + 0.9, pz], 0.018, M.rope, 4);
-      prev = [px, py, pz];
+      prev = [px, py, pz]; posts.push([px, py, pz, p.y]);
     }
+    out.rope = climbRope({ R, col, W, posts, centre: EB.mound });
   }
 
   // ---------------------------------------------------------------- the base's round door in the cut face

@@ -48,6 +48,7 @@ import { rng, smoothstep, distToSegment } from '../engine/math.js';
 import { rockGeometry } from './vegetation.js';
 import { shuttleTraffic } from './shuttle.js';
 import { buildKesh, keshFlat, keshBank, keshDrift, keshClear, DRIFT_H, YACHT_ROUTES, routeDist } from './keshlife.js';
+import { POOLS2112, dryBasins, withBasins } from './desertpools2112.js';   // (DESERTPOOLS-2112: the original's sand paths at height 0 are land, not sea; ?desertpools2112=old)
 import { CELL as OC, NX as ONX, NZ as ONZ, W as OW, D as OD, UNIT as OU, HEIGHTS as OHEIGHTS } from './desert-layout.js';
 import { fitAdd, FIT } from './worldfit.js';
 import { roomOcc } from './roomocc.js';
@@ -60,6 +61,7 @@ import { buildPolish2, dp2SaneSpot } from './desertpolish2.js';
 import { buildPark170, p170Ground } from './park170.js';   // (PARK-170: Odo's corner of Temple-Park; ?park170=old)
 import { DBRK } from './desertbreak.js';
 import { DF2012 } from './desertfix2012.js';   // (DESERTFIX-2012: the pass over the rock ridge west of the cemetery; ?desertfix2012=old)
+import { mudUnder, roofClear } from './desertseam2112.js';   // (DESERTSEAM-2112; ?desertseam2112=old)
 import { pipeTrestles, hallGround } from './desertplay2112.js';   // (DESERTPLAY-2112: faults seen from the play camera; ?desertplay2112=old)
 import { awningFade as awningFadeShared } from './awningfade.js';   // (STALL-SPREAD: AWNING-1212's fade, shared)
 const OLDSAVEIN = typeof location === 'undefined' || !/[?&]oldsavein=old\b/.test(location.search);   // (OLDSAVE-IN, row 352: below, by R.saneSpot)   // (DESERT-BREAK: the breaker's pass over the island, ?desertbreak=old)
@@ -78,6 +80,7 @@ import { buildDesert1812 } from './desert1812.js';   // (BU-70, ?bu70=new: the T
 // (DESERT-1812 D0: each district's places in its own file, desert1812/*.js: the later district branches edit only theirs)
 import { DOCK, PIER_KEEP, NET_ARRIVE, D5, LANDING, FERRY_MOOR, ROPE_D5, PORT_SIGN_D5, NET_ARRIVE_D5, ARM, ARM_RY } from './desert1812/harbour.js';
 import { buildD5, d5Ground, d5Clear, d5SaneSpot } from './desertd5.js';   // (DESERT-1812 D5: the harbour and the breakwater on the original's spots; ?desert1812=old: none)
+import { buildDesertCam2112 } from './desertcam2112.js';   // (DESERTCAM-2112: the follow camera's local hints, camera only; ?desertcam2112=old: none)
 import { hfGround } from './desertflat.js';   // (HARBOURFLAT-2012: the harbour's sand and every paved area level, each one plane or one straight ramp; ?harbourflat=old: as before)
 import { FINISH2112, QUAY2112, quayGround, quayNoWarm } from './finish2112.js';   // (FINISH-2112: the quay street's east end, level paving and a flight to the arch; ?finish2112=old)
 import { buildFinishDesert } from './finish2112desert.js';
@@ -247,7 +250,7 @@ function keepMix(x, z) {
 // signed distance to the coast (m, + inland) on a 1 m grid over the patch, from the original's land plus our keeps
 const CD_STEP = 1, CD_N = SIZE / CD_STEP + 1;
 let CD = null, KD = null;
-let CDE = null, OS = null, EH = null, ES = null;   // (EDGES-168: buildCoast below)
+let CDE = null, OS = null, EH = null, ES = null, CDP = null;   // (EDGES-168: buildCoast below; CDP, DESERTPOOLS-2112: the coast with the basins the island shuts in dry)
 function buildCoast() {
   const n = CD_N, h0 = SIZE / 2, land = new Uint8Array(n * n);
   KD = new Float32Array(n * n);
@@ -282,6 +285,7 @@ function buildCoast() {
   // EDGES-168: the original's coast drawn smooth: its land/sea mask blurred (σ 1.5 m) and cut at half, which rounds the
   // 1.71 m grid's stair steps off and keeps every inlet, pool and point wider than ~2 m; only away from our places,
   // tracks, the pier, the cove and the rill (ES: the share, itself smoothed). The ground's own coast (CDE) follows it
+  const dry = POOLS2112 ? dryBasins(land, n) : null;
   if (EDGES168) {
     const I = new Float32Array(n * n), W = new Float32Array(n * n);
     for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const k = j * n + i, x = -h0 + i * CD_STEP, z = -h0 + j * CD_STEP; I[k] = land[k]; W[k] = coastSmoothW(x, z, KD[k], CD[k]); }
@@ -290,6 +294,7 @@ function buildCoast() {
     const di = dist(1), dd = dist(0);
     CDE = new Float32Array(n * n);
     for (let k = 0; k < n * n; k++) CDE[k] = land[k] ? di[k] - CD_STEP / 2 : -(dd[k] - CD_STEP / 2);
+    if (POOLS2112) { const own = land.slice(); withBasins(land, dry, n); const pi = dist(1), pd = dist(0); CDP = pi.map((v, k) => (land[k] ? v - CD_STEP / 2 : CD_STEP / 2 - pd[k])); land.set(own); }
     // and the original's low banks along it (under ~3 m: sand, not the rock), their stair-stepped edges, smoothed
     // (σ 1.6 m) within ~6 m of that coast
     const H0 = new Float32Array(n * n);
@@ -499,6 +504,9 @@ function heightFn(x, z) {
   }
   let out = cd < 0 ? Math.max(-3.2, Math.min(h, -0.4 + sl * cd)) : h;
   out = seaDeep(x, z, out, cd, SIZE / 2);   // (EDGES-168: the open sea deepens to the patch's edge)
+  // (DESERTPOOLS-2112: a basin of water the island shuts in is the original's sand path: dry, level with the paths' dry
+  //  parts; raised only, and by the open sea no higher than its beach)
+  if (CDP && out < 0.05) { const cp = gridE(CDP, x, z); if (cp > gridE(CDE, x, z) + 0.01) out = Math.max(out, Math.min(0.05, -0.4 + 0.45 * cp)); }
   // the islet's cove floor, held just above the water (the original's door there stands at the waterline: desertold.js)
   const cv = coveAt(x, z);
   if (cv > 0) out = Math.max(out, 0.75 * cv);
@@ -1123,6 +1131,7 @@ export function* buildDesertSteps(scene, physics) {
     //  is 0.3 m under the ground, as the house stands 0.3 m into the sand)
     fitAdd({ region: 'desert', name: 'house kesh' + i, x: ox + hd.x, z: oz + hd.z, ry: hd.ry, oy: gy, w: hd.w, d: hd.d, base: 0, plinth: 0.35, floor: 0.3, steps: 0.6, openings: [{ side: 'front', kind: 'door', x0: du - 0.75, x1: du + 0.75, y0: 0, y1: 2.6 }] });
   }
+  roofClear(R, physics.terrain, { house: HOUSES.find((d) => d.noRoof && d.d < 2), ox, oz });   // (DESERTSEAM-2112: the camera off S39's roof)
   R.houseDoors = houseDoors.map((d) => ({ ...W(d.x, d.z), house: d.house, tarra: d.tarra, sill: W(d.sill.x, d.sill.z), ry: d.ry }));
 
   // market stall on the plaza
@@ -1256,6 +1265,7 @@ export function* buildDesertSteps(scene, physics) {
     //  his feet between the terrain's triangles)
     const ps = mud.geometry.attributes.position, lv = oasisY + 0.04;
     for (let i = 0; i < ps.count; i++) { const h = H(OASIS.x + ps.getX(i), OASIS.z + ps.getZ(i)); ps.setY(i, (h > lv - 0.06 ? Math.min(lv, h + 0.015) : h - 0.04) - lv); }
+    mudUnder(ps, { ox: OASIS.x, oz: OASIS.z, lv, H, sd: poolSdX });   // (DESERTSEAM-2112: no slivers past the pool's outline)
     ps.needsUpdate = true; mud.geometry.computeBoundingSphere();
   }
   mud.position.set(OASIS.x, oasisY + 0.04, OASIS.z); group.add(mud);
@@ -2557,6 +2567,7 @@ export function* buildDesertSteps(scene, physics) {
   R.dorm = W(DORM.x, DORM.z);
   R.netArrive = D5 ? { ...W(NET_ARRIVE_D5.x, NET_ARRIVE_D5.z), a: NET_ARRIVE_D5.a } : { x: R.dock.x + NET_ARRIVE.dx, z: R.dock.z + NET_ARRIVE.dz, a: NET_ARRIVE.a };   // (DESERT-1812 D5: the apron west of the quay, below the landing)
   R.digTerraceY = [BASE, BASE - 1.6, BASE - 3.2, BASE - 4.8];
+  buildDesertCam2112({ R, group, updaters, physics });   // (DESERTCAM-2112, desertcam2112.js: before the draw merges, so the post's sign stays its own)
   return R;
 }
 // (the whole build at once: a step at a time, without pauses)

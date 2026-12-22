@@ -48,6 +48,7 @@ import { kitFlight1412 } from './kitsteps1412.js';
 import { parapet169 } from './build169.js';   // (BUILD-169: the passage's north door, a landing with a parapet; ?build169=old)
 import { ST1512 } from './stone1512.js';   // (STONE-1512: the promenade flight's sides in the walls' stone; ?stone1512=old)
 import { BUSY1812, B18, copeStones, COPE18 } from './busy1812.js';   // (BUSY-1812: the copings calm and straight; ?busy1812=old)
+import { FINISH2112 } from './finish2112.js';   // (FINISH-2112: the promenade flight's open side, a cheek wall; ?finish2112=old)
 
 // ================================================================== layout
 // Everything that the vegetation scatter must keep clear of (world.js asks
@@ -3640,6 +3641,21 @@ function buildFlatTown(W, root) {
       B.add(cached('promFlankS', () => boxUV(new THREE.ShapeGeometry(mir), WALL_TILE)), rubS, S.xa, TOWN_FLAT - base, S.zS + 0.012);
     }
     for (let i = 0; i < S.n; i++) physics.add({ type: 'box', x: S.xa - (i + 0.5) * tr, z: (S.zN + S.zS) / 2, hw: tr / 2, hd: depth / 2, rot: 0, top: TOWN_FLAT + (i + 1) * rise, seeThrough: true });
+    // FINISH-2112 (C1): its +z side stood open over the low ground beside it (the drop 0.76 m a third of the way up, 3.2 m
+    // where the promenade's inland wall begins). A cheek wall in that wall's rubble along it, from the street to the
+    // inland wall's face: its coping one line through the nosings, 0.4 m over them, meeting the inland wall's coping
+    // flush; down into the ground all along. Colliders beside each tread, 0.5 m over it (never stood on; `block`, so they
+    // stop him from that tread and the next two). The treads' own boxes never stop him (risers 0.19, under the 0.55 m
+    // step), so they make no slot with the cheek for the engine's slot fill (NOTCHES-275); the run checks it.
+    if (FINISH2112) {
+      const CW = 0.25, xe = PROM.xi + 0.05 - 0.02, Lc = S.xa - xe, xm = (S.xa + xe) / 2, k = -rise / tr, zc = S.zS + CW / 2;
+      const nose = (x) => TOWN_FLAT + rise * (1 + (S.xa - x) / tr), UP = PROM_H + 0.02 - nose(xe), line = (x) => nose(x) + UP;
+      const foot = TOWN_FLAT - 0.6, hgt = line(xe) - 0.2 - foot, sh = (g) => g.clone().applyMatrix4(new THREE.Matrix4().makeShear(k, 0, 0, 0, 0, 0));
+      B.add(sh(wallBox(Lc, hgt, CW, 0.03)), rubS, xm, line(xm) - 0.2 - hgt / 2, zc);
+      B.add(sh(bbox(Lc + 0.02, 0.22, CW + 0.06, 0.03, TILE.stone)), cope, xm, line(xm) - 0.11, zc);
+      for (let i = 0; i < S.n; i++) { const xc = S.xa - (i + 0.5) * tr; if (xc < xe) break;
+        physics.add({ type: 'box', x: xc, z: zc, hw: tr / 2 + 0.03, hd: CW / 2 + 0.03, rot: 0, top: TOWN_FLAT + (i + 1) * rise + 0.5, noStand: true, block: true, seeThrough: true }); }
+    }
   }
   // the square's plaza: its steps, stone rings round it, each from under the street to its tread (world.js plaza walks
   // the incline under them, a step of 0.21 m is no wall)
