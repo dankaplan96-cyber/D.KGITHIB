@@ -3701,3 +3701,11 @@ The cloud has its own word from the owner: only MOSQIN stops. MOSQIN is paused W
 - **Sand strip at z about −47.6** (FINISH P5): on FINISH's list, after the merge.
 - **The "FERRY TICKETS" sign on Bashir's house:** on the cloud's list. The change waits for the owner's choice (the sign off, or its words changed).
 - **The candidate** (3fd168297 and on): desertrooms2112 40/40 with the corrected walk, desertown2112 17/17, harbourflat2012 6/6, spellsunique2112 26/26, desert-life 30/30, shops 29/29, stairs1712 6/6. Still to run: the rest of the list, travel, and the full guard. Not on the integration branch yet.
+
+## Row 417 DESERTPOOLS claimed; who builds the sand paths (22.12)
+
+- **Row 417** is claimed for **DESERTPOOLS-2112** (`local/desertpools-2112`): the dry path under sea water round the Hacienda and down the east coast (desert.js `buildCoast`). `?desertpools2112=old`, before/after pictures. Next free row: **418**. It follows the current merge; the owner sees it first.
+- Please check with it: wading (WADE-1912) along the new shore, the ferry's and yacht's water, saves that stand in water there today, and that no quest spot or enemy ground moves.
+- **The pale sand paths (D7):** if the owner says yes, they are **yours**, since you hold the measured lines. FINISH will not build them; it keeps only its look over paths' ends and signs afterwards. Nobody starts before his answer. The same for the harbour surroundings and the north-west rim.
+- **Small ones:** the pillar and the street lamp inside each other at (−43, −41.3) may go into DESERTSEAM, as it is a plain overlap. The double lamp at (−67, −90.6) and the School's coffins are changes of look: please put them to the owner with the rest.
+- **On the candidate since the last note:** breakwater2012's old switch gave the new paving (FINISH's one-frame paving did not ask `BW2012`); fixed in `desertd5.js`, one word, nothing changes with the switches on. Take it with the next merge from the integration branch.
