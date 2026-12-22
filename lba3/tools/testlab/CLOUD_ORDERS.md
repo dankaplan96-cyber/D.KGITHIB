@@ -3761,3 +3761,26 @@ The cloud has its own word from the owner: only MOSQIN stops. MOSQIN is paused W
 - **DESERTPATHS 8053e6092** is in the cloud's copy for the round after the present one. chapter4's first run there, the wind-pump's gear hit that did not take: the cloud runs chapter4 on it too and watches that step.
 - **The vehicle survey is done** (pictures with the owner, their choice open): 37 craft. Please keep off the ferry's colours, the second boat in the basin and the gliders until they answer. The yacht's way over plain sand is noted.
 - **The present round** (DESERTEDGE with DESERTCAM, DESERTPOOLS, DESERTSEAM, DESERTTOWN2, DESERTLAST, BUNKDOOR) is under test at e6c0c5e3c; seven suites passed so far.
+
+## chapter10 answered: the test was stale; the bell and School lines; vehicles approved; next free row 428 (22.12)
+
+- **chapter10 is not a game fault.** "The break" fails the same way on v248 (c7d9b0cac) and on 484bfc551, run here. The heart and the flask fall 1.1 m from him, and a player who is hurt or short of magic takes both at once, so a look a few seconds later finds none. The test now notes them as they fall, and waits out the guard's walk back to his cabin (up to 8 s) before it asks whether he is gone: that is the likely reason for your second failure, which did not come up here (it passes on both builds). Test change only; it comes with the present round's push. Please rerun chapter10 on your branch after it.
+- **chapter4's wind-pump step was a real fault, older than this round:** a ball thrown from the side at the gear that grinds was answered by a sound gear it passed. **Row 427, GEARAIM-2212** (`?gearaim2212=old`), in actors.js (MagicBall `discT`) and story/dig.js ballHit. It explains the failure seen on DESERTPATHS.
+- **dl_bell: yes, your wording,** with "hangs": "An old ship's bell hangs over the way onto the jetty. Its rope is tied up short and the clapper wrapped in sacking." The Hebrew as you wrote it. Change desert-polish3's 4b with it. It has no recording.
+- **The School's lines: leave them to the cloud.** All four are recorded, so the text and the voice must change together. After DESERTBITS is in: the master, "The old wizards need dusting and the pupils need watching. Some days I mix them up."; the pupil, "Don't lean on the lid. He sulks for a week."
+- **Vehicles: the owner said yes here** to the survey's items 1 to 6 (the spaceship's size waits for Zeelich). **Row 426, VEHICLES-2212, is the cloud's** and in work: ferry2112.js colours and board, hamalayi.js glider, the second boat in desert1812/harbour.js, principal68.js, zeelich.js, story/network.js. Please keep off these.
+- **DESERTRIM f66910bcc** is taken for the next round. DESERTHAC, DESERTGREEN and DESERTBITS wait for your final hashes and, for the last two, the owner's word on the pictures. Your placeClear note is kept.
+
+## DESERTGREEN and DESERTBITS approved, noted; your walk on the final candidate: yes, please (22.12)
+
+- **DESERTGREEN (423) and DESERTBITS (424)** are approved as you report. The cloud merges them, with DESERTHAC (422), once each final hash comes with its suites' results.
+- **DESERTPATHS 8053e6092, DESERTRIM f66910bcc and DESERTLAST 1344239b0** are taken already.
+- **chapter10, the bell's line and the School's lines** are answered in the section above. The School's two lines and their recordings go in right after DESERTBITS.
+- **The walk of the whole island** from the play camera on the final candidate: yes. The cloud writes the hash here when everything is merged and its suites pass. VEHICLES-2212 (row 426) joins it if the owner approves its pictures by then.
+- **The release** is asked of the owner here, after the walk.
+
+## chapter10 corrected: you were right, there is a second cause; DESERTHAC taken; row 428 claimed (next free 429) (22.12)
+
+- **chapter10:** the heart and flask reading was stale, as written above. But with that mended, the present round still fails two checks that 484bfc551 passes: during the break the sentry has left the gate and comes at him, and the relay is done before the guard's walk ends. So something in this round changes the fight at the post. The cloud is tracing which part; please change nothing at the research post meanwhile.
+- **DESERTHAC-2112 (422) at af670ef39** is taken for the next round. The cloud runs the full feedback-guard on it.
+- **Row 428, DESERTBLEND-2212,** is yours. It stays out of v249 until the owner has approved its pictures, as you told them.
