@@ -32,15 +32,15 @@ fixed. Its findings are listed below, with what is still to check. Desert Island
   - Drawn-only steps on a terrain ramp (no collider) are not found by the scan.
 - `tests/finish2112-look.mjs PROFILE='x0,z0,x1,z1,n;...'`: the terrain's height and the walked ground along a line.
 
-## Citadel (audited 21.12; not fixed)
+## Citadel (audited 21.12; C1 and C2 built 22.12, not yet run)
 
 Runs: `SERVE=1 node tests/finish2112.mjs` on the integration branch at 05362c191. The scan reported 8 groups. After the
 pictures, 5 are real stair flights with something to look at, and 3 are not flights (the scan grouped walls or kerbs).
 
 | # | spot | what is wrong | measured | picture | state |
 |---|---|---|---|---|---|
-| C1 | the promenade's 20-step flight from the street up to the sea wall's walk (-69, -4) | its north side stands over the lawn with no cheek or rail; the walk along the sea has rails | the drop beside the treads grows from 0.8 m to about 3 m at the top | `scratchpad/finish/work/shots0/flight-2.jpg` | not fixed |
-| C2 | the lighthouse's door steps (-107.5, 94.5), 5 steps | a free-standing block on the dirt slope, sides open | 0.95 m (left) and 1.11 m (right) beside steps 2–4; walking up stops 0.63 m short of the top step, which lies inside the tower's collider | `shots0/flight-7.jpg` | not fixed; the door's prompt from the 4th step was not checked |
+| C1 | the promenade's 20-step flight from the street up to the sea wall's walk (-69, -4) | its +z side (`PROM_STAIR.zS`, the low ground beside it) stands open with no cheek or rail, from a third of the way up to where the promenade's inland wall begins | the drop beside the treads 0.76 m at 3 m up the flight, 3.2 m at 5.5 m | `scratchpad/finish/work/shots0/flight-2.jpg` | **built, not yet run** (`island.js` buildFlatTown): a cheek wall in the inland wall's rubble along that side, from the street to the inland wall's face (x -71.31); its coping on one line 0.4 m over the nosings, flush with the inland wall's coping where they meet; colliders beside each tread 0.5 m over it (`block`, never stood on). `?finish2112=old`: none. Waits for the browser: walks up and down, off the side, pictures |
+| C2 | the lighthouse's door steps (-107.5, 94.5), 5 steps | a free-standing block on the dirt slope, sides open | 0.95 m (left) and 1.11 m (right) beside steps 2–4; walking up stops 0.63 m short of the top step: that is the doorstep, half under the tower's wall at the door (as built: the door is there, not a fault) | `shots0/flight-7.jpg` | **built, not yet run** (`lighthouse.js` LH_CHEEK, `world.js`): a cheek each side in the footing's rubble, from the annex's front face to the foot, its coping 0.4 m over the nosings, down into the ground; colliders beside each step 0.5 m over it, the first back to the annex's face (no slot for the slot fill). `?finish2112=old`: none. Waits for the browser; the door's prompt from the 4th step still to check |
 | C3 | the plateau stair up to the old door (tralucave) (-84.5, -82) | the first riser reads higher than the flight's | first step 0.46 m against risers of 0.22 (run 2); the bottom tread's underside 0.44 m over the ground (run 3) | `shots0/flight-3.jpg` | to view closer: the run-2 and run-3 reads disagree |
 | C4 | the asylum climb's second flight onto the terrace (-32, -47.7) | a grey stepped block beside the flight's top reads as a broken fill; the scan finds colliders with nothing drawn on that side | 0.7 m, 0.4–0.9 m up the flight | `shots3/flight-5.jpg` | to view closer |
 | C5 | the lawn steps into the bed (-51.5, 36.9), 2 steps | none | first riser 0.21, top step 0.03, walks up and down clean | `shots0/flight-1.jpg` | ok |
