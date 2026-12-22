@@ -55,9 +55,16 @@ const inR = (r, x, z) => x > r.x0 && x < r.x1 && z > r.z0 && z < r.z1;
 export const fqTopAt = (x, z) => (FQ2112.some((r) => inR(r, x, z)) ? TOP : null);
 const rampY = (z) => L.ramp.lo + (L.ramp.hi - L.ramp.lo) * Math.max(0, Math.min(1, (z - L.ramp.z0) / (L.ramp.z1 - L.ramp.z0)));
 const inWater = (x, z) => x > armFace(z) && ((x < L.xE && z > L.zN && z < L.zS) || (x < L.xC && z >= L.zS && z < L.zSO + 0.6) || (x > L.xC - 3.6 && x < L.xC && z >= L.zSO && z < L.zE));   // (the channel by its east quay: the old sand bank's 3.5 m under the water)
-const belowWall = (x, z) => z < L.zO && z > L.zO - 1.2 && ((x > L.xW && x < L.ramp.x0) || (x > L.xYard && x < L.xO));   // (the plaza or the yard at the north wall's foot)
+const belowWall = (x, z) => z < L.zO && z > L.zO - 1.2 && x > L.xW && x < L.xO;   // (the plaza, the yard or the yard's ramp at the north wall's foot)
+// the yard's east edge down to the plaza (FERRYQUAY-2112h): one built ramp in the quay's stone up to the ring's wall, on
+//  whole metres as the ground's grid is. The slab paving bent over the ground's own cells there, a mound at the wall
+export const FQ_EDGE = { x0: -68, x1: -66, z0: -77, z1: FQ_LINES.zO, hi: 1.3, lo: 0.3 };
+export const edgeY = (x) => FQ_EDGE.hi - (FQ_EDGE.hi - FQ_EDGE.lo) * Math.max(0, Math.min(1, (x - FQ_EDGE.x0) / (FQ_EDGE.x1 - FQ_EDGE.x0)));
+// the ground under the yard's two built ramps (out of sight; the harbour's test skips it, as under the ring's floors)
+export const fqRampAt = (x, z) => (x > FQ_EDGE.x0 && x < FQ_EDGE.x1 && z >= FQ_EDGE.z0 && z < FQ_EDGE.z1);
 export function fqGround(x, z, h) {
   if (!FQB) return h;
+  if (x > FQ_EDGE.x0 + 0.5 && x < FQ_EDGE.x1 - 0.5 && z >= FQ_EDGE.z0 && z < FQ_EDGE.z1 + 1) return Math.min(h, edgeY(x) - 0.1);   // (its middle row of nodes, 0.1 m under it)
   // (the arm's east face over the berth's water: the ground's last node under the arm within a cell of the face is held
   //  under the water too; its triangle rose out of the water in front of the face, a sliver drawn twice (DESERTWALK))
   if (z > -65.6 && z < ARM.z1) { const u = (x - ARM.x(z)) * Math.cos(ARM_RY); if (u > ARM.w / 2 - 1.05 && u <= ARM.w / 2 + 0.05) return Math.min(h, FOOT + 0.1); }
@@ -70,10 +77,10 @@ export function fqGround(x, z, h) {
     const near = (f) => f(x, z - 1.05) || f(x, z + 1.05) || f(x - 1.05, z) || f(x + 1.05, z);
     if (near(inWater)) return Math.min(h, FOOT + 0.1);
     if (x - 1.05 < L.xW) return Math.min(h, L.ramp.lo);   // (FERRYQUAY-2112f: by the head's west face, the level sand's 1.3: no lip up the face)
-    if (near(belowWall)) return Math.min(h, x < L.ramp.x0 ? L.ramp.lo : L.ramp.lo - Math.max(0, Math.min(1, (x - L.xYard) / 1.6)));   // (the yard's 1.3; the yard's edge down to the plaza's 0.3)
+    if (near(belowWall)) return Math.min(h, x < L.xYard ? L.ramp.lo : L.ramp.lo - Math.max(0, Math.min(1, (x - L.xYard) / 1.6)));   // (the yard's 1.3; the yard's edge down to the plaza's 0.3)
     return Math.min(h, FQ_UNDER);   // (DESERTPLAY: the ground clearly under the floor, never level with it: one plane drawn twice flickered, polygon offset or not)
   }
-  if (x > L.ramp.x0 && x < L.xYard && z > L.ramp.z0 && z <= L.zO) return Math.min(h, rampY(z));
+  if (x > L.ramp.x0 && x < L.xYard && z > L.ramp.z0 && z <= L.zO) return Math.min(h, L.ramp.lo);   // (FERRYQUAY-2112h: level with the yard under the built ramp: at the ramp's own height it was drawn twice, and its last cell rose beside the ramp as a mound of paving; he walks on the ramp's treads)
   return h;
 }
 
@@ -121,6 +128,9 @@ export function ferryQuay2112({ B, col, solids, stone, coping }) {
   // the floors between them, and the yard's rise
   floor.push(top(xW, AF, zO + CW, armEnd, TOP), top(AF, ramp.x0, zO + CW, zN - CW, TOP), top(ramp.x0, xYard, zO, zN - CW, TOP), top(xYard, xO, zO + CW, zN - CW, TOP), top(xE + CW, xO, zN - CW, zS + CW, TOP), top(xC + CW, xO, zS + CW, zSO, TOP));
   floor.push(top(ramp.x0, xYard, ramp.z0, ramp.z1, ramp.lo, ramp.hi));
+  { const E = FQ_EDGE, k = Math.hypot(E.x1 - E.x0, E.hi - E.lo), n = [(E.hi - E.lo) / k, (E.x1 - E.x0) / k, 0];
+    floor.push({ n, tile: TILE.stone, v: [[E.x0, E.hi, E.z0], [E.x0, E.hi, E.z1], [E.x1, E.lo, E.z1], [E.x1, E.lo, E.z0]] });
+    wall.push({ n: [0, 0, -1], tile: TILE.stone, v: [[E.x1, 0, E.z0], [E.x0, 0, E.z0], [E.x0, E.hi, E.z0], [E.x1, E.lo, E.z0]] }); }
   // the faces: into the water (under the sea as the arm's), the north wall down to the plaza, the outer sides, the ramp's
   wall.push(faceZ(zN, AF, xE, FOOT, COP, 1), faceX(xE, zN, zS, FOOT, COP, -1), faceZ(zS, xC, xE, FOOT, COP, -1), faceX(xC, zS, zSO, FOOT, COP, -1));
   wall.push(faceZ(zO, xYard, xO, 0.0, COP, -1), faceX(xO, zO, zSO, 0.0, TOP, 1), faceZ(zSO, xT, xO, FOOT, TOP, 1), faceX(xW, zO, armEnd, 1.0, TOP, -1), faceZ(zO, xW, ramp.x0, 1.0, COP, -1));
@@ -134,6 +144,16 @@ export function ferryQuay2112({ B, col, solids, stone, coping }) {
   B.add(geo(floor), floorMat); B.add(geo(cop.map((q) => ({ ...q, tile: 1.2 }))), coping); B.add(geo(wall), stone);
   for (const Q of FQ2112) {
     const q = { type: 'box', x: (Q.x0 + Q.x1) / 2, z: (Q.z0 + Q.z1) / 2, hw: (Q.x1 - Q.x0) / 2, hd: (Q.z1 - Q.z0) / 2, rot: 0, top: Q.top, seeThrough: true };
+    col(q); solids.push({ ...q, piece: 'ferryquay', tread: true });
+  }
+  // the yard's two ramps to walk on (FERRYQUAY-2112h; the ground is under them): treads 0.1 m deep, each at the drawn
+  //  ramp's height at its middle (within 3 cm of it), each 0.22 m wide: physics stands him 5 cm inside a solid's edge
+  for (let x = FQ_EDGE.x0 + 0.05; x < FQ_EDGE.x1; x += 0.1) {
+    const q = { type: 'box', x, z: (FQ_EDGE.z0 + FQ_EDGE.z1) / 2, hw: 0.11, hd: (FQ_EDGE.z1 - FQ_EDGE.z0) / 2, rot: 0, top: edgeY(x), seeThrough: true };
+    col(q); solids.push({ ...q, piece: 'ferryquay', tread: true });
+  }
+  for (let z = ramp.z0 + 0.05; z < ramp.z1; z += 0.1) {
+    const q = { type: 'box', x: (ramp.x0 + xYard) / 2, z, hw: (xYard - ramp.x0) / 2, hd: 0.11, rot: 0, top: rampY(z), seeThrough: true };
     col(q); solids.push({ ...q, piece: 'ferryquay', tread: true });
   }
 }
