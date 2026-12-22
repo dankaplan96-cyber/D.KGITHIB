@@ -6,6 +6,8 @@
 //      harbour, the breakwater, the oasis, the islet and the south the same to the centimetre; every changed place listed
 //   4  a save made standing in each pool loads free and dry; the palms by the pools with their feet in the new ground
 //   5  the old switch: the water back
+//   6  wading (WADE-1912) out from the new shore and back, no snag
+//   7  every read, door, exit, person, enemy, find and story spot there where it was, as high over its ground as before
 // SERVE=1 answers this checkout. Automated runtime only (headless Chromium).
 import fs from 'node:fs';
 import { launch, open, menu, done, checker } from './lib/boot.mjs';
@@ -22,7 +24,20 @@ async function session(q, full) {
     const put = (x, z, a = 0) => { if (G.room !== D) G.enterRoom('desert', { x: o.x + x, z: o.z + z, a }, true); const h = G.hero; h.pos.set(o.x + x, G.physics.groundAt(o.x + x, o.z + z, 40), o.z + z); h.angle = a; h.vy = 0; h.onGround = true; P.settle(); };
     out.spots = SPOTS.map(([x, z]) => { put(x, z); G.step(0.5); return { x, z, h: +H(x, z).toFixed(2), at: here() }; });
     out.grid = []; for (let z = -150; z <= 150; z++) for (let x = -150; x <= 150; x++) out.grid.push(Math.round(H(x, z) * 100));
+    // everything the island and the story keep with a place (reads, doors, exits, people, enemies, finds, spots) by the
+    // Hacienda and the east coast: where it is, how high, and the ground there (found by walking their data, not by a list)
+    { const seenO = new Set(), things = {}, inBox = (x, z) => x > o.x + 25 && x < o.x + 85 && z > o.z - 142 && z < o.z - 58;
+      const note = (p, q) => { const c = q.pos || q.position || q; if (typeof c.x === 'number' && typeof c.z === 'number' && inBox(c.x, c.z)) things[p] = [+(c.x - o.x).toFixed(2), +(c.z - o.z).toFixed(2), typeof c.y === 'number' ? +c.y.toFixed(2) : null, +H(c.x - o.x, c.z - o.z).toFixed(2)]; };
+      const scan = (p, q, d) => { if (!q || typeof q !== 'object' || seenO.has(q) || q.isObject3D || q.isMaterial || q.isTexture || q.isBufferGeometry || ArrayBuffer.isView(q) || q instanceof Node || q === G || q === G.physics || q === G.renderer || q === G.camera || q === G.camRig || q === G.hero) return; seenO.add(q); note(p, q); if (d <= 0) return;
+        const E = q instanceof Map ? [...q.entries()] : q instanceof Set ? [...q].entries() : Object.entries(q); let n = 0; for (const [k, v] of E) { if (n++ > 4000) break; if (typeof v === 'object') scan(p + '.' + (v?.id ?? v?.name ?? k), v, d - 1); } };
+      scan('room', D, 5); for (const k of ['npcs', 'enemies', 'pickups', 'reads', 'story', 'travel']) scan(k, G[k], 5); out.things = things; }
+    { const { FERRY_MOOR } = await import('./src/game/desert1812/harbour.js'), { YACHT_ROUTES } = await import('./src/game/desert1812/paths.js'), { YACHT_STOPS } = await import('./src/game/vehicles2.js'); out.line = [[FERRY_MOOR.x, FERRY_MOOR.z], ...Object.values(YACHT_ROUTES).flat(), ...YACHT_STOPS.flatMap((s) => [...s.in, ...s.out])]; }
     if (full) {
+      // (WADE-1912) his own walk from the dry ground straight out to sea and back, every 4 m along the new shore
+      out.wade = []; const hh = G.hero, Ph = G.physics; for (const [x, z, dx, dz] of [[34, -133, -0.6, -0.8], [39, -134, 0, -1], [45, -133, 0.2, -1], [50, -131, 0.4, -0.9], [56, -129.5, 0.6, -0.8], [61, -127, 0.8, -0.6], [72, -102, 1, 0], [74, -98, 1, 0], [75, -94, 1, 0], [76, -90, 1, 0], [76, -86, 1, 0], [76, -82, 1, 0], [76, -78, 1, 0]]) {
+        put(x, z); const L = Math.hypot(dx, dz), go = (s, n) => { let y = 9; for (let i = 0; i < n; i++) { Ph.move(hh, s * dx / L * 0.06, s * dz / L * 0.06); hh.pos.y = Ph.groundAt(hh.pos.x, hh.pos.z, hh.pos.y + 0.5); y = Math.min(y, hh.pos.y); } return y; };
+        const deep = go(1, 250), far = Math.hypot(hh.pos.x - o.x - x, hh.pos.z - o.z - z); let back = 1e9; for (let i = 0; i < 400 && back > 0.3; i++) { go(-1, 1); back = Math.min(back, Math.hypot(hh.pos.x - o.x - x, hh.pos.z - o.z - z)); }
+        out.wade.push({ at: [x, z], deep: +deep.toFixed(2), far: +far.toFixed(1), back: +back.toFixed(2) }); }
       let low = 9; const step = G.step.bind(G); G.step = (d) => { const v = step(d); low = Math.min(low, H(G.hero.pos.x - o.x, G.hero.pos.z - o.z)); return v; };
       const walk = (pts) => { low = 9; for (const [x, z] of pts) { const w = P.go(o.x + x, o.z + z, { tol: 0.7, maxT: 40 }); if (w.r !== 'arrived') return { r: w.r, at: here(), to: [x, z] }; } P.settle(); return { r: 'arrived', at: here(), low: +low.toFixed(2) }; };
       put(62, -95, Math.PI); out.round = walk([[60, -103], [61.5, -113], [61, -122], [57, -129], [47, -133], [39, -135], [32.5, -130], [31, -122]]);
@@ -70,6 +85,14 @@ check('2 by the keys down the east coast on the path, dry the whole way', now.ea
 check('3 against the old switch: no dry ground under water; water dried only at the pools (400–560 m²)', toWet === 0 && stray === 0 && dried > 400 && dried < 560, { changed, dried, toWet, stray });
 check('3 the harbour, the breakwater, the north-west, the oasis, the islet and the south unchanged', Object.values(moved).every((v) => v === 0), moved);
 console.log('INFO 3 every place whose ground changed: ' + places.sort((a, b) => b.n - a.n).map((p) => `${p.n} points x ${p.x.join('..')} z ${p.z.join('..')} by ${p.d.map((v) => v.toFixed(2)).join('..')}`).join('; '));
+// the boats' water: the open sea before (joined to the map's edge), away from the new shore's own metres
+{ let deep = 0, near = 1e9; const line = now.line;
+  for (let z = -150; z <= 150; z++) for (let x = -150; x <= 150; x++) if (Math.abs(diff(x, z)) >= 2) { if (at(old.grid, x, z) < -200) deep++; for (const [a, b] of line) near = Math.min(near, Math.hypot(x - a, z - b)); }
+  check('3 the ferry\'s water and the sand-yacht\'s ways untouched: no point of the sea deeper than 2 m changed, no changed point within 10 m of the ferry\'s berth or a point of the yacht\'s ways', deep === 0 && near > 10, { deep, nearest: +near.toFixed(1) }); }
+check('6 wading (WADE-1912) along the new shore: out to sea to the wade floor (0.75 m at most) and straight back to the dry ground, no snag', now.wade.every((w) => w.deep < -0.4 && w.deep > -0.8 && w.back <= 0.3), now.wade);
+{ const A = old.things, B = now.things, ks = Object.keys(B), lost = Object.keys(A).filter((k) => !(k in B)), added = ks.filter((k) => !(k in A)), shifted = ks.filter((k) => A[k] && Math.hypot(A[k][0] - B[k][0], A[k][1] - B[k][1]) > 0.05), on = ks.filter((k) => A[k] && Math.abs(A[k][3] - B[k][3]) > 0.015);
+  const bad = ks.filter((k) => B[k][2] != null && B[k][2] !== 0 && A[k] && A[k][2] != null && Math.abs((B[k][2] - B[k][3]) - (A[k][2] - A[k][3])) > 0.05);
+  check('7 everything kept with a place there (reads, doors, exits, people, enemies, finds, story spots) where it was, and as high over its ground', ks.length > 10 && !lost.length && !added.length && !shifted.length && !bad.length, { n: ks.length, lost: lost.slice(0, 5), added: added.slice(0, 5), shifted: shifted.slice(0, 5), bad: bad.slice(0, 8).map((k) => [k, A[k], B[k]]), onChangedGround: on.slice(0, 12).map((k) => [k, ...B[k]]) }); }
 check('4 a save made standing in each pool: in play, on the ground where he stood, free to walk', now.saves.every((s, i) => s.state === 'play' && s.room === 'desert' && Math.abs(s.y - s.g) < 0.1 && s.y > 0 && Math.hypot(s.x - SPOTS[i][0], s.z - SPOTS[i][1]) < 1.5 && s.walk === 'arrived'), now.saves);
 check('4 the trunks and posts by the pools in the ground (their lowest drawn corner at or under it)', now.trunks.length > 3 && now.trunks.every((t) => t.foot <= 0.03), now.trunks);
 check('5 ?desertpools2112=old: the water back at the spots (four under the sheet, the fifth in its pool\'s rim)', old.spots.filter((s) => s.h < -0.5).length === 4, old.spots.map((s) => s.h));
