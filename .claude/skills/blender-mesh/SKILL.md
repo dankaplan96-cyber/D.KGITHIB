@@ -12,7 +12,7 @@ Blender proves neither. So the work goes from the silhouette inwards, and the pi
 
 | Where | How |
 |---|---|
-| Cloud, or no Blender installed | `python3.13 -m venv v && v/bin/pip install bpy==5.2.3`, then `v/bin/python model.py` (the version of the owner's PC; about a minute to install). `import bpy` comes before `bmesh` and `mathutils`. |
+| Cloud, or no Blender installed | `python3.13 -m venv v && v/bin/pip install bpy==5.3.1`, then `v/bin/python model.py` (the 5.3 of the owner's PC; a few minutes to install, 5.2.3 works too). `import bpy` comes before `bmesh` and `mathutils`. |
 | The owner's PC | through the bridge (`lba3/tools/blender-bridge/README.md`): one job at a time, writes only under `lba3/art/blender/`. Bare: `blender -b --factory-startup --python-exit-code 1 -P model.py -- args`. Without `--python-exit-code 1` a crashed script exits 0 and looks fine. |
 
 `scripts/meshkit.py` holds the modelling helpers, the checks, the preview pictures and the export. Read its docstrings
