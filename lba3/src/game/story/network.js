@@ -18,6 +18,7 @@ import { VALVE_EFFECT, buildGlider, buildRelay } from '../valveroom.js';
 import { SHAFT_TOP } from '../island.js';
 import { storyJourney } from '../travelfilm.js';
 import { NetThread } from './netline.js';
+import { V2212 } from '../vehicles2212.js';
 import { NetB8 } from './balances.js';   // (EXP-3: Tessa's B-8 on the valve room's relay, the expanded campaign only)
 import { MillHoist } from './millhoist.js';   // (#27 PACE: Oku's sack hoist, the old mill's second way up)
 import '../text/ch10.js';
@@ -297,6 +298,13 @@ export class Network extends ChapterBase {
     const from = ['citadel', 'desert', 'hamalayi'].includes(here) && (g.room?.id ?? 'citadel') === here ? this.gliderSpot(here) : null, to = from ? this.gliderSpot(dest) : null;
     const go = (then) => this.flyTo(dest, then);
     if (from && to) storyJourney(g, { from, to, mode: 'glider', aboard: [hesk], landWith: [hesk] }, go); else go();
+  }
+  // VEHICLES-2212: there is one glider in this chapter, Hesk's, at his landings; the field's own is away (story/index.js,
+  // story/kesh.js). A flight picked at a field's board is flown with him: from where it stands to where he sets it down, so
+  // no craft appears at an empty field or is gone as the film ends (travel.js travelTo). false: not now, the plain journey
+  fieldFlight(p) {
+    if (!V2212.twogliders || !this.isCur() || !this.f.c10_started || p.mode !== 'glider' || !this.gliderAt?.[this.region()]) return false;
+    this.fly(p.region); return true;
   }
   flyTo(dest, then = null) {
     const g = this.game;

@@ -12,6 +12,7 @@
 //   d5SaneSpot(R, at, ox, oz)                              an old save on the old pier (to the landing) or inside one
 //                                                          of D5's pieces (the old knolls' lighthouses: clear of them)
 // `?desert1812=old`: nothing (desert1812/harbour.js D5).
+import { basinBoatPaint } from './vehicles2212.js';   // (VEHICLES-2212: the basin's boat a local fishing boat; ?vehicles2212=old-basinboat)
 import { kitMaterial } from './kitpack.js';
 import { DESERT1812K_KIT } from './desert1812plan.js';
 import { geo613, mat613, K138 } from './props613.js';
@@ -119,7 +120,7 @@ export function buildD5({ R, B, col, H, W, group, physics }) {
     const E = D?.pieces?.[name];
     if (!E) return null;   // (the kit not loaded: nothing placed; props613.js fetches it with the desert)
     const c = Math.cos(ry), s = Math.sin(ry), at = (lx, lz) => [x + c * lx + s * lz, z - s * lx + c * lz];
-    for (const kind of Object.keys(E.slots)) { const g = fqKitGeometry(name, kind, hfCrest(name, kind, KIT.geometry(name, kind), E, { x, z, ry, H })), rough = bwRough(name) && kind === 'stone';   // (BREAKWATER-2012: its rubble in the island's calm cliff stone)
+    for (const kind of Object.keys(E.slots)) { const g = basinBoatPaint(name, kind, fqKitGeometry(name, kind, hfCrest(name, kind, KIT.geometry(name, kind), E, { x, z, ry, H }))), rough = bwRough(name) && kind === 'stone';   // (BREAKWATER-2012: its rubble in the island's calm cliff stone)
       B.add(rough ? bwRock(g, { x, z, ry }) : g, rough ? bwRockMat(textures) : kitMaterial(kind), x, y, z, 0, ry, 0); }
     for (const b of E.colliders || []) {
       const [bx, bz] = at(b.x, b.z), q = { type: 'box', x: bx, z: bz, hw: b.w / 2, hd: b.d / 2, rot: ry + (b.ry || 0), top: y + b.y + b.h, noStand: !!b.noStand || hfNoStand(name), seeThrough: true };

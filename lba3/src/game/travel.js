@@ -364,6 +364,7 @@ export const LABEL = { ship: 'p_ship', shuttle: 'p_shuttle', ferry: 'p_ferry', g
 // took it at), the cabin on the ship, the craft arriving. The swap under the black is the same with or without it.
 export function travelTo(game, p, from = null) {
   const g = game;
+  if (from && g.story?.cur?.fieldFlight?.(p)) return;   // (VEHICLES-2212: the network chapter's one glider, Hesk's: story/network.js)
   // (VEHICLES-2, P191: a stop of a line inside the area he is in — Hesk's yacht on Desert Island — moves him within it, as
   //  Citadel's branch does: no entering the area again, which would run its arrival's story hooks, the givers' refill)
   const within = !!p.local && p.region !== 'citadel' && g.room?.id === p.region;
