@@ -61,7 +61,10 @@ r = await ev(() => { const a = HC.to('hc_wbath'); const walk = HC.around([[0.4, 
 check("2 the women's bath: in from the courtyard, walked round its pool, the pool looked at, back out", r.a.room === 'hc_wbath' && r.a.on && r.walk.every((s) => s.ok) && r.look?.key === 'hc_wpool' && r.b.room === 'hc_court' && r.b.on, r);
 r = await ev(() => { const a = HC.to('hc_mbath'); const walk = HC.around([[3.0, -3.0], [-3.9, -2.9], [-3.5, 3.0], [3.0, 3.4], [-1.0, -1.0]]); const look = HC.look(0.96, 1.4, -0.34, 0.9); return { a, walk, look }; });
 check("2 the men's bath: in from the courtyard, walked round and into the dry pool, the lift plate looked at", r.a.room === 'hc_mbath' && r.a.on && r.walk.every((s) => s.ok) && r.look?.key === 'hc_mpool', r);
-r = await ev(() => HC.to('hc_secret'));
+// (DESERTTESTS-2112: LIFE-165 B1, 18.12, after this suite, put the cistern tick under the baths for chapter 4 on (story/
+//  life165d.js): coming down, Twinsen's two lines about it opened a dialog, and the walk round the floor stopped there.
+//  The fight is tests/life165d.mjs's; this walk is the room's, so it is walked as after the fight: the tick beaten)
+r = await ev(() => { game.flags.l165_b_tick = true; return HC.to('hc_secret'); });
 check('2 onto the lift: down under the baths, on its floor', r.room === 'hc_secret' && r.on, r);
 r = await ev(() => ({ walk: HC.around([[-6.5, -6.0], [3.3, -7.5], [3.2, 5.5], [-2.0, 8.0], [-8.3, 9.2], [-8.3, 5.0], [2.0, 0.5], [0.3, -2.5]]), boat: HC.look(3.3, 1.0, 5.3, 1.0), grille: HC.look(-8.3, 6.4, -9.1, 5.65), wet: (() => { const c = game.room.center; P.go(c.x + 6.5, c.z - 4, { tol: 0.5, maxT: 8 }); P.settle(); return { at: [+(game.hero.pos.x - c.x).toFixed(1), +(game.hero.pos.z - c.z).toFixed(1)], y: +game.hero.pos.y.toFixed(2) }; })(), exits: game.room.exits.map((e) => e.room || e.to) }));
 check('2 under the baths: walked its floor, the landing, the corners, to the grille passage and back; the boat and the grille looked at; he never walks onto the water; the lift the one way out', r.walk.every((s) => s.ok) && r.boat?.key === 'hc_boat' && r.grille?.key === 'hc_passage' && r.wet.y > 0.2 && r.exits.length === 1 && r.exits[0] === 'hc_mbath', r);
