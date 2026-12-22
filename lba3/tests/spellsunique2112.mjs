@@ -97,7 +97,7 @@ const b1 = await ev(() => { const G = game, h = G.hero, c = h.combat; c.equip('b
     for (let i = 0; i < 50 && SH() === sh0; i++) G.step(1 / 30); }
   const hit = MS.find((e) => (e.shellHits || 0) > 0) || m;
   G.step(1 / 30); const v = G.ball.vel, toM = { x: hit.pos.x - G.ball.pos.x, z: hit.pos.z - G.ball.pos.z };
-  bounced = { state: G.ball.state, away: v.x * toM.x + v.z * toM.z < 0 };
+  bounced = { state: G.ball.state, away: v.x * toM.x + v.z * toM.z < 0, v: [v.x, v.y, v.z].map((q) => +q.toFixed(2)), toM: [toM.x, toM.z].map((q) => +q.toFixed(2)), hit: hit.id, hits: MS.map((e) => e.shellHits || 0) };
   window._m = m; return { hp: MS.every((e, i) => e.hp === hps0[i]), alive: MS.every((e) => e.alive), hits: SH() - sh0, throws, bounced, d: +Math.hypot(m.pos.x - h.pos.x, m.pos.z - h.pos.z).toFixed(1) }; });
 await shot('ball-bounce.jpg');
 const b1b = await ev(() => { const G = game; for (let i = 0; i < 30; i++) G.step(0.05); P.settle(); return { said: _said.slice(), toast: _toasts.includes('sp_c4_toast_mites') }; });
@@ -112,6 +112,15 @@ const b2 = await ev(() => { const G = game, h = G.hero, m = window._m, SH = wind
   for (let i = 0; i < 20; i++) G.step(0.05); P.settle();
   return { hp: m.hp === hp0, again: SH() > sh0, tries, said: _said.slice() }; });
 check('ch4: a second throw bounces too, without the line again', b2.hp && b2.again && !b2.said.includes('The ball just bounces off the crystal.'), b2);
+
+// a guard that chased him to the end of its ground goes home before it minds him again (ISO: he stands in its view just past it)
+const gh = await ev(() => { const G = game, h = G.hero, m = G.enemies.find((e) => /^dmite/.test(e.id) && e.alive && e.shelled), was = { x: h.pos.x, y: h.pos.y, z: h.pos.z }, inv = h.invuln, play = G.audio.play; let alerts = 0, near = 99;
+  const a = Math.atan2(h.pos.x - m.home.x, h.pos.z - m.home.z), r = m.def.guard.r, at = (k) => ({ x: m.home.x + Math.sin(a) * k, z: m.home.z + Math.cos(a) * k });
+  G.audio.play = function (n, ...q) { if (n === 'alert') alerts++; return play.call(this, n, ...q); };
+  const e0 = at(r + 0.3), h0 = at(r + 2.2); m.pos.x = e0.x; m.pos.z = e0.z; m.state = 'chase'; m.stateT = 0; m.coolT = 0;
+  for (let i = 0; i < 120; i++) { h.invuln = 9; h.pos.x = h0.x; h.pos.z = h0.z; h.pos.y = was.y; h.vy = 0; G.step(1 / 30); near = Math.min(near, Math.hypot(m.pos.x - m.home.x, m.pos.z - m.home.z)); }
+  G.audio.play = play; h.pos.set(was.x, was.y, was.z); h.invuln = inv; G.step(0.1); return { alerts, near: +near.toFixed(2), r, state: m.state }; });
+check('ch4: a shelled guard past the end of its ground walks home (inside half of it) and does not take him up anew every frame', gh.near < gh.r * 0.5 && gh.alerts <= 3, gh);
 
 // no way down past the nest while they live: the ramp's middle, both its edges, a jump at the crust, and the lip of the
 // terrace all round the ring (by input: walking with Up held toward the bottom, a jump with Space)
@@ -217,12 +226,12 @@ iso('the ward halves damage: one blow of 2 with it and one without (hero.damage,
 const p3 = await ev(() => { const G = game, h = G.hero, from = { x: h.pos.x + 1, y: h.pos.y, z: h.pos.z }; h.hp = h.maxHp; h.invuln = 0; const a0 = h.hp; h.damage(2, from); const withW = a0 - h.hp;
   const keep = G.gadgets.protectT; G.gadgets.protectT = 0; h.invuln = 0; const b0 = h.hp; h.damage(2, from); const without = b0 - h.hp; G.gadgets.protectT = keep; h.invuln = 0; h.hp = h.maxHp; G.step(1.5); return { withW, without }; });
 check('the ward halves the damage taken (2 → 1)', p3.withW * 2 === p3.without && p3.without > 0, p3);
-const p4 = await ev(() => { const G = game, h = G.hero, f = G.flags; _said.length = 0; let turned = 0; const hp0 = h.hp;
+const p4 = await ev(() => { const G = game, h = G.hero, f = G.flags; _said.length = 0; let turned = 0, bit = null; const hp0 = h.hp;
   for (let t = 0; t < 40 && !turned; t += 0.1) { if (G.gadgets.protectT < 2) { h.mp = h.mpMax; G.gadgets.use('protect'); }
     const m = G.enemies.find((e) => /^imite/.test(e.def?.id || '') && e.present && e.alive); if (!m) break; if (h.distTo(m) > 6) { P.go(m.pos.x, m.pos.z, { tol: 3.5, maxT: 2, fight: false }); }
-    T.face(m.pos.x, m.pos.z); G.step(0.05); turned = G.enemies.reduce((n, e) => n + (e.wardSpun || 0), 0); }
-  for (let i = 0; i < 20; i++) G.step(0.05); P.settle(); return { turned, hp: h.hp - hp0, line: !!f.su_wardTurn, said: _said.slice() }; });
-check('an ice mite\'s frost slide breaks on the ward: it glances off and spins, he is not hurt by it; a line once', p4.turned >= 1 && p4.line, p4);
+    T.face(m.pos.x, m.pos.z); G.step(0.05); turned = G.enemies.reduce((n, e) => n + (e.wardSpun || 0), 0); if (turned) bit = G.enemies.some((e) => e.wardSpun && e.bit); }
+  for (let i = 0; i < 20; i++) G.step(0.05); P.settle(); return { turned, bit, hp: h.hp - hp0, line: !!f.su_wardTurn, said: _said.slice() }; });
+check('an ice mite\'s frost slide breaks on the ward: it glances off and spins, he is not hurt by it, its next bite is ready again; a line once', p4.turned >= 1 && p4.line && p4.bit === false, p4);
 
 } catch (e) { check('ch6: the section ran to its end', false, String(e?.stack || e).slice(0, 900)); }
 
