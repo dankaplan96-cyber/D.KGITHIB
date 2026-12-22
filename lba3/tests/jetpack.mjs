@@ -388,10 +388,13 @@ const pf = await ev(() => { const G = game, h = G.hero, j = G.gadgets.jet, R = G
   for (let k = 0; k < 3; k++) { J.land(); G.step(2.5); st.push(sim([])); J.land(); G.step(2.5); own.n0 = own.n; fl.push(sim(['Space'])); }
   j.step = st0; j.update = up0; j.clearance = cl0;
   const stand = med(st), fly = med(fl), packMs = +(own.ms / Math.max(1, own.n)).toFixed(4);
-  J.land(); G.step(2.5); G.input.keys.add('Space'); G.input.taps.add('Space'); G.step(0.9); const lit = frame(); G.input.keys.clear(); J.land();
-  return { worn, off, lit, meshes, tris: Math.round(tris), stand, fly, standRuns: st, flyRuns: fl, packMsPerLitFrame: packMs, litFrames: own.n, particles: G.particles.n }; });
+  J.land(); G.step(2.5); G.input.keys.add('Space'); G.input.taps.add('Space'); G.step(0.9); const lit = frame();
+  // (the same moment without its flames and puffs: up in the air the camera sees more of the street than it did from the ground)
+  const P1 = [...m.userData.flames, G.particles.mesh || G.particles.points].filter(Boolean), was = P1.map((o) => o.visible); P1.forEach((o) => { o.visible = false; }); const unlit = frame(); P1.forEach((o, n) => { o.visible = was[n]; });
+  G.input.keys.clear(); J.land();
+  return { worn, off, lit, unlit, meshes, tris: Math.round(tris), stand, fly, standRuns: st, flyRuns: fl, packMsPerLitFrame: packMs, litFrames: own.n, particles: G.particles.n }; });
 info('cost (SwiftShader, this machine): draw calls / triangles with the pack worn, without it, and lit in flight; its meshes and triangles; the pack\'s own code per lit frame (ms); the whole frame\'s simulation standing vs. flying (median of 3 × 120 frames, ms)', pf);
-check('cost: the worn pack adds at most 30 draw calls, the lit flames and puffs at most 6 more; its own code costs under 0.3 ms a lit frame', pf.worn.calls - pf.off.calls <= 30 && pf.lit.calls - pf.worn.calls <= 6 && pf.packMsPerLitFrame < 0.3 && pf.litFrames > 200, pf);
+check('cost: the worn pack adds at most 30 draw calls, the lit flames and puffs at most 6 more; its own code costs under 0.3 ms a lit frame', pf.worn.calls - pf.off.calls <= 30 && pf.lit.calls - pf.unlit.calls <= 6 && pf.lit.calls > pf.unlit.calls && pf.packMsPerLitFrame < 0.3 && pf.litFrames > 200, pf);
 
 const fails = done(errs);
 await browser.close();
