@@ -41,6 +41,7 @@ import '../text/clear4.js';
 import { DISCAIM, isDigDisc } from '../discaim2012.js';   // (DISCAIM-2012: a throw at a disc is answered by that disc; ?discaim2012=old)
 import { regionOf } from '../travel.js';   // (TEMPLE-163, ?temple163=old: the temple's part of the chapter in story/temple163.js)
 import { GuardWalk, GUARDWALK } from './guardwalk1912.js';   // (GUARD-WALK-1912: the gate guard walks to the bunk cabin in a storm and back; ?guardwalk=old)
+import { SPELLSUNIQUE } from '../spellsunique.js';   // (SPELLS-UNIQUE-2112: the floor's whole width counts as the bottom, for the fan of discs)
 const T163_IN = ['butemple', 'bu_cata', 'bu_old'];
 // (DIGGATE-2112: the rim rope now closes round to the gate, desert.js; ?diggate2112=old: as before)
 const DIGGATE2112 = typeof location === 'undefined' || !/[?&]diggate2112=old\b/.test(location.search);
@@ -644,7 +645,9 @@ export class Dig extends ChapterBase {
       const cr = D.dig.crack;
       // (the last ramp's foot is ~3.6 m from the crack)
       if (!f.c4_crack && cr && Math.hypot(h.pos.x - cr.x, h.pos.z - cr.z) < 6.5) { f.c4_crack = true; this.chain([['hero', 'c4_crack']], () => g.save(false)); }
-      else if (!f.c4_bottom && Math.hypot(h.pos.x - D.dig.x, h.pos.z - D.dig.z) < 5.6) { f.c4_bottom = true; this.chain([['hero', 'c4_bottom']], () => { g.updateObjective(); g.save(false); }); }
+      // (SPELLS-UNIQUE-2112: anywhere on the floor: the discs face the last ramp's foot, 6.6 m out, and are struck from
+      //  there; within 5.6 m of the middle a throw from the foot went unanswered until he had walked in. Else as before)
+      else if (!f.c4_bottom && Math.hypot(h.pos.x - D.dig.x, h.pos.z - D.dig.z) < (SPELLSUNIQUE ? 7.6 : 5.6)) { f.c4_bottom = true; this.chain([['hero', 'c4_bottom']], () => { g.updateObjective(); g.save(false); }); }
     }
   }
 
