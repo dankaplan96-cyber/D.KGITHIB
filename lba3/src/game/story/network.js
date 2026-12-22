@@ -33,7 +33,7 @@ import { paintWheel, CTRL_W1 } from '../closeup613w1.js';
 import { gaugeCanvas } from '../closeup613w3.js';
 import { dialFaceCanvas } from '../dials613.js';
 import { PLACES164 } from '../places164.js';   // (PLACES-164 §5: Arthur's slip of Zoé's marks; the signal by the dials)
-// GUARDWALK-2212 (row 429): Dallan's guard at the bore walks all the way back to his cabin, also when the clone and the sentry
+// GUARDWALK-2212 (row 430): Dallan's guard at the bore walks all the way back to his cabin, also when the clone and the sentry
 // fall first and the station is done meanwhile (he was gone from one frame to the next). ?guardwalk2212=old: as before
 const GUARDWALK = typeof location === 'undefined' || !/[?&]guardwalk2212=old\b/.test(location.search);
 

@@ -85,6 +85,7 @@ import { buildDesertCam2112 } from './desertcam2112.js';   // (DESERTCAM-2112: t
 import { dt2Ground, dt2VisY, dt2Splat, dt2Color, dt2Clear, dt2SaneSpot } from './deserttown2.js';   // (DESERTTOWN2-2112: LBA2's lanes, lawns and apron round the harbour and in the town's south half; ?deserttown2=old)
 import { buildTown2, dt2H } from './deserttown2build.js';
 import { rimGround, rimSplat, rimColor, rimClear, rimSaneSpot } from './desertrim2112.js';   // (DESERTRIM-2112: the north-west plain's rock ring and earth; ?desertrim2112=old)
+import { bitsGround, bitsSaneSpot } from './desertbits2112.js';   // (DESERTBITS-2112: the bell deck, the lamp, the School's coffins; ?desertbits2112=old)
 import { buildRim } from './desertrim2112build.js';
 import { hacGround, hacVisY, hacSplat, hacColor, hacClear, hacSaneSpot } from './deserthac2112.js';   // (DESERTHAC-2112: the Hacienda's apron, courtyard and arched windows; ?deserthac2112=old)
 import { buildHac } from './deserthac2112build.js';
@@ -526,7 +527,7 @@ function heightFn(x, z) {
   const fin3 = E202 ? esmerGround(x, z, fin2) : fin2;   // (ESMERBASE-202: the climb, the pad's top; inside groundGrid's walk-back flood)
   const fin4 = p170Ground(x, z, fin3, heightFn);   // (PARK-170: the swept ramp up to Temple-Park's front, park170.js; ?park170=old as before)
   beachCut = cut; bankLift = lift;   // (EDGES-168b: after p170Ground, whose own heightFn calls would set them for their points)
-  const h5 = d5Ground(x, z, d1812Ground(x, z, fin4)), hf = quayGround(x, z, rimGround(x, z, hacGround(x, z, dt2Ground(x, z, hfGround(x, z, h5)))));   // (HARBOURFLAT-2012, last of all: desertflat.js)
+  const h5 = d5Ground(x, z, d1812Ground(x, z, fin4)), hf = quayGround(x, z, bitsGround(x, z, rimGround(x, z, hacGround(x, z, dt2Ground(x, z, hfGround(x, z, h5))))));   // (HARBOURFLAT-2012, last of all: desertflat.js)
   if (hf !== h5) { beachCut = 0; bankLift = 0; }   // (HARBOURFLAT-2012: a levelled point keeps its level: groundGrid's EDGES-168b pass gives back no smoothing there)
   return hallGround(x, z, hf, heightFn);   // (DESERTPLAY-2112: the dormitory's course clear of the dune; ?desertplay2112=old-hall)   // (DESERT-1812 D5, last: the harbour's quay, ramp, water and the breakwater's bed, desertd5.js)   // (DESERT-1812 b: the temple's forecourt level, the hill cut under its terrace; ?desert1812=old as before)
 }
@@ -2557,7 +2558,7 @@ export function* buildDesertSteps(scene, physics) {
   }
   buildTown2({ R, B, col, H, W, physics, palm: staticPalm });   // (DESERTTOWN2-2112, deserttown2build.js: the paving, the kerbs, the walls, the lawn's palms; after every other palm, so the rest keep their kinds; ?deserttown2=old none)
   buildRim({ R, B, col, H, physics });   // (DESERTRIM-2112, desertrim2112build.js: the ring's crags and colliders)
-  { const s8 = R.saneSpot; R.saneSpot = (at) => rimSaneSpot(R, at, ox, oz) || dt2SaneSpot(R, at, ox, oz) || s8(at); }   // (an old save where its walls or rocks stand now)
+  { const s8 = R.saneSpot; R.saneSpot = (at) => bitsSaneSpot(at, ox, oz) || rimSaneSpot(R, at, ox, oz) || dt2SaneSpot(R, at, ox, oz) || s8(at); }   // (an old save where its walls or rocks stand now)
   buildHac({ R, B, col });   // (DESERTHAC-2112, deserthac2112build.js: the Hacienda's apron, courtyard walls, fountain and windows; ?deserthac2112=old none)
   { const s9 = R.saneSpot; R.saneSpot = (at) => hacSaneSpot(at, ox, oz) || s9(at); }
   B.build();

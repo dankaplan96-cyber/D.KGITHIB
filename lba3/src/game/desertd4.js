@@ -9,6 +9,8 @@
 //   d4SaneSpot(R, at, ox, oz)               an old save standing where one of them (or the moved hall or tower) stands now
 // `?desert1812=old`: nothing (desert1812/crater.js D4).
 import { kitMaterial } from './kitpack.js';
+import { COFFIN } from './desertbits2112build.js';
+import { COFFINS } from './desertbits2112.js';
 import { DESERT1812K_KIT } from './desert1812plan.js';
 import { D4, CRATER_KIT, HALL, BUNKHOUSE } from './desert1812/crater.js';
 // CRYPTGATE-1912 (the owner 20.12: the first gateway was boxy and poor): the kit's cryptGate is the original's arched
@@ -20,7 +22,7 @@ const KIT = DESERT1812K_KIT;
 // the footprints the scatter keeps off: each piece's spot (r), the moved hall and tower (their boxes, 1 m round)
 const inRot = (b, x, z, m = 0) => { const dx = x - b.x, dz = z - b.z, c = Math.cos(b.rot || 0), s = Math.sin(b.rot || 0); return Math.abs(dx * c - dz * s) < b.hw + m && Math.abs(dx * s + dz * c) < b.hd + m; };
 const FOOT = D4 ? [
-  ...CRATER_KIT.map(([name, x, z]) => ({ x, z, hw: name === 'cryptGate' ? 3.2 : name === 'stoneTub' ? 1.8 : 0.8, hd: name === 'cryptGate' ? (CRYPT_OLD ? 0.8 : 1.4) : name === 'stoneTub' ? 1.1 : 0.8, rot: 0 })),
+  ...CRATER_KIT.map(([name, x, z]) => ({ x, z, hw: name === 'cryptGate' ? 3.2 : name === 'stoneCoffin' ? 1.2 : name === 'stoneTub' ? 1.8 : 0.8, hd: name === 'cryptGate' ? (CRYPT_OLD ? 0.8 : 1.4) : name === 'stoneCoffin' ? 1.9 : name === 'stoneTub' ? 1.1 : 0.8, rot: 0 })),
   { x: HALL.x, z: HALL.z, hw: HALL.w / 2 + 1.0, hd: HALL.d / 2 + 1.0, rot: HALL.ry || 0 },
   { x: BUNKHOUSE.x, z: BUNKHOUSE.z, hw: BUNKHOUSE.w / 2 + 1.4, hd: BUNKHOUSE.d / 2 + 1.0, rot: 0 },
 ] : [];
@@ -34,7 +36,8 @@ export function buildD4({ R, B, col, H, W, physics }) {
   if (!D4) return;
   const D = KIT.data(), pieces = [], solids = [], opens = [];
   for (const [name, x, z, ry] of CRATER_KIT) {
-    const key = name === 'cryptGate' && CRYPT_OLD ? 'cryptGateOld' : name, E = D?.pieces?.[key];
+    const key = name === 'cryptGate' && CRYPT_OLD ? 'cryptGateOld' : name, E = name === 'stoneCoffin' ? COFFIN : D?.pieces?.[key];   // (DESERTBITS-2112: our own coffin, desertbits2112build.js)
+   
     if (!E) continue;   // (the kit not loaded: nothing placed; props613.js fetches it with the desert)
     const c = Math.cos(ry), s = Math.sin(ry), at = (lx, lz) => [x + c * lx + s * lz, z - s * lx + c * lz];
     // its foot on the lowest ground under its colliders (corners and middles), so no side hangs over the sand; the
@@ -42,7 +45,7 @@ export function buildD4({ R, B, col, H, W, physics }) {
     let y = Infinity;
     for (const b of E.colliders || []) for (const u of [-0.5, 0, 0.5]) for (const v of [-0.5, 0, 0.5]) y = Math.min(y, H(...at(b.x + u * b.w, b.z + v * b.d)));
     if (!(y < Infinity)) y = H(x, z);
-    for (const kind of Object.keys(E.slots)) B.add(KIT.geometry(key, kind), kitMaterial(kind), x, y, z, 0, ry, 0);
+    for (const kind of Object.keys(E.slots)) B.add(E.geo ? E.geo() : KIT.geometry(key, kind), E.geo ? E.material() : kitMaterial(kind), x, y, z, 0, ry, 0);
     for (const b of E.colliders || []) {
       const [bx, bz] = at(b.x, b.z), q = { type: 'box', x: bx, z: bz, hw: b.w / 2, hd: b.d / 2, rot: ry + (b.ry || 0), top: y + b.y + b.h, noStand: !!b.noStand, seeThrough: true };
       col(q); solids.push(q);
@@ -55,6 +58,8 @@ export function buildD4({ R, B, col, H, W, physics }) {
   }
   // the moved dormitory's and tower's fronts (their doors' outsides)
   { const o = W(0, 0); for (const d of R.shutDoors || []) if (d.id === 'hall' || d.id === 's28') opens.push({ x: d.x - o.x, z: d.z - o.z, door: d.id }); }
+  // (DESERTBITS-2112: behind the east coffin a slot 0.5 m wide to the rock's foot, too thin to walk: shut)
+  const slot = pieces.find((p) => p.name === 'stoneCoffin' && p.x > 6); if (slot) { const q = { type: 'box', x: slot.x + 1.35, z: slot.z, hw: 0.45, hd: 1.62, rot: 0, top: slot.y + 1.5, noStand: true, seeThrough: true }; col(q); solids.push(q); }
   R.d4 = { pieces, solids, opens };
   Object.defineProperty(R.d4, 'physics', { value: physics, enumerable: false });   // (for d4SaneSpot; not part of the room's numbers)
 }
@@ -68,9 +73,10 @@ export function d4SaneSpot(R, at, ox, oz) {
   const hit = (px, pz, m) => boxes.some((b) => inRot(b, px, pz, m));
   if (!hit(x, z, 0.45)) return null;
   const ok = (px, pz) => {
-    if (hit(px, pz, 0.6)) return false;
+    if (hit(px, pz, 0.6) || COFFINS && Math.hypot(px - 4.1, pz + 0.2) < 1.6) return false;   // (DESERTBITS-2112: nor in the School door's own ground: he loaded and was inside)
     if (!P) return true;
     const wx = px + ox, wz = pz + oz, lo = P.groundAt(wx, wz), terr = P.terrain.heightAt(wx, wz);
+    if (COFFINS && Math.hypot(x - 4.1, z + 1.6) < 6 && lo > 0.6) return false;   // (from the coffins' yard to the yard, not up on the rock round it)
     return lo > 0.1 && Math.abs(lo - terr) < 0.3 && !P.blockedAt(wx, wz, lo, 0.45);
   };
   for (let r = 0.8; r <= 10; r += 0.4) {

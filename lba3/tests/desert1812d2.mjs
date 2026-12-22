@@ -15,6 +15,8 @@
 // SERVE=1 answers this checkout.
 import fs from 'node:fs';
 import { launch, open, menu, done, checker } from './lib/boot.mjs';
+import { LAMP as LAMP2112 } from '../src/game/desertbits2112.js';
+const LAMP = LAMP2112 && !/desertbits2112=old(-lamp)?\b(?!-)/.test(process.env.QUERY || '') ? 1 : 0;   // (DESERTBITS-2112: one more double street lamp, north of the harbour's apron)
 import { D5 } from '../src/game/desert1812/harbour.js';   // (DESERT-1812 D5: the pier, its head's lantern post and the landing at its end are gone; the landing is the inner quay's)
 const { check } = checker({ info: 'always' });
 const ONLY = process.env.ONLY ? new Set(process.env.ONLY.split(',')) : null, on = (k) => !ONLY || ONLY.has(String(k));   // (ONLY=4: that part alone)
@@ -102,8 +104,8 @@ if (on(6)) {
     const n = (k) => K.pieces.filter((p) => p.name === k).length;
     const pieces = Object.fromEntries(['streetLampDouble', 'lanternPost', 'doorLantern', 'latticePanel', 'latticePillar', 'dryingRack', 'wireRun', 'warnSign'].map((k) => [k, n(k)]));
     return { pieces, lamps, far: lamps.filter((l) => l.d > 0.6), bulbs: lit.length, marked: lit.filter(Boolean).length }; });
-  check(`6 the pieces on their spots: ${JSON.stringify(r.pieces)}`, !r.none && r.pieces.streetLampDouble === 2 && r.pieces.lanternPost === (D5 ? 8 : 9) && r.pieces.doorLantern === 3 && r.pieces.latticePanel === 12 && r.pieces.latticePillar === 1 && r.pieces.dryingRack === 2 && r.pieces.wireRun === 3 && r.pieces.warnSign === 2, r.pieces);
-  check(`6 each of the ${r.lamps?.length} lamps has its glass (lamp315) at its lamp spot, and lightlamps takes that glass as a bulb (${r.marked}/${r.bulbs} glass materials marked)`, r.lamps?.length === (D5 ? 15 : 16) && !r.far.length && r.bulbs > 0 && r.marked === r.bulbs, { far: r.far, bulbs: r.bulbs, marked: r.marked });
+  check(`6 the pieces on their spots: ${JSON.stringify(r.pieces)}`, !r.none && r.pieces.streetLampDouble === 2 + LAMP && r.pieces.lanternPost === (D5 ? 8 : 9) && r.pieces.doorLantern === 3 && r.pieces.latticePanel === 12 && r.pieces.latticePillar === 1 && r.pieces.dryingRack === 2 && r.pieces.wireRun === 3 && r.pieces.warnSign === 2, r.pieces);
+  check(`6 each of the ${r.lamps?.length} lamps has its glass (lamp315) at its lamp spot, and lightlamps takes that glass as a bulb (${r.marked}/${r.bulbs} glass materials marked)`, r.lamps?.length === (D5 ? 15 : 16) + 2 * LAMP && !r.far.length && r.bulbs > 0 && r.marked === r.bulbs, { far: r.far, bulbs: r.bulbs, marked: r.marked });
 }
 // ---------------------------------------------------------------- 2 by the keys
 if (on(2)) {

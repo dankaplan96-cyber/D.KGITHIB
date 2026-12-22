@@ -25,6 +25,7 @@
 // draw batch per material (desert.js B), so the island's draw calls grow only by the few new materials.
 import * as THREE from 'three';
 import { crystalGem, linkedCore, asShell } from './crystallook.js';
+import { LAMP } from './desertbits2112.js';
 import { tm, pm, ctex, bbox, cyl, lathe, tube, cached, frame, scaleUV, TILE } from './kit.js';
 import { fitAdd } from './worldfit.js';
 import { roomOcc, occCollider } from './roomocc.js';
@@ -352,7 +353,7 @@ export function buildOldPlaces(C) {
     // (CRATES-2112: D5's three crates stand on these spots, the original's; the cubes went through them: not built, nor their colliders. ?crates2112=old)
     if (!(CRATES2112 && D5)) for (const [bx, bz, ry] of [[-71.6, -75.6, 0.3], [-68.2, -77.0, 1.2], [-69.8, -78.7, 2.4]]) { const bg = H(bx, bz); B.add(bbox(1.67, 1.67, 1.67, 0.06, 1), M.stone, bx, bg + 0.7, bz, 0, ry, 0.08);
       for (let k = 0; k < 4; k++) { const u = (k - 1.5) * 0.4175; col({ type: 'box', x: bx + Math.cos(ry) * u, z: bz - Math.sin(ry) * u, hw: 0.26, hd: 0.85, rot: ry, top: bg + 0.7 + 0.835 * Math.cos(0.08) + u * Math.sin(0.08) }); } }
-    hornedPillar(-67.0, -90.6, 0, 4.25);
+    if (!LAMP) hornedPillar(-67.0, -90.6, 0, 4.25);   // (DESERTBITS-2112: the original's double street lamp, desert1812/kesh.js KESH_LIGHTS)
     // the water channel at the mask's foot (the ground is cut by desert.js rillAt) and the arched stone bridge over it
     // before the door, from the forecourt (1.3 m) down two steps onto the plaza (0.3 m)
     if (!D4) {

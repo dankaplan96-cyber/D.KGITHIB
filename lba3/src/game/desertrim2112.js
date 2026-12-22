@@ -11,6 +11,7 @@
 //     DESERTTOWN2's; it runs out into sand at the shore and in the gaps
 // ?desertrim2112=old (or the harbour's levels off): none of it. No imports but math.
 import { smoothstep } from '../engine/math.js';
+import { DECK, DECK_SLOTS } from './desertbits2112.js';
 
 export const RIM = (() => { try { const q = new URLSearchParams(globalThis.location?.search || ''); return ['desertrim2112', 'desert1812', 'harbourflat'].every((k) => q.get(k) !== 'old'); } catch { return true; } })();
 
@@ -30,7 +31,7 @@ export const PEAKS = [
 // the two slots between the bell deck and the rock, where the beach drops to the water: shut (he slid into the south one,
 // and its bank, 0.65 m wide, was too steep to come back up). He still steps off the deck's root on both sides; the shore
 // is reached by the three other gaps
-export const SLOTS = [{ x0: -127, x1: -125.1, z0: -69, z1: -67.9 }, { x0: -127, x1: -124, z0: -66.1, z1: -64.6 }];
+export const SLOTS = DECK ? DECK_SLOTS : [{ x0: -127, x1: -125.1, z0: -69, z1: -67.9 }, { x0: -127, x1: -124, z0: -66.1, z1: -64.6 }];
 // the big rock's drawn edge, west and south [z, west]: its foot is rock to here (ours was sand over slopes of 2 to 5 m)
 const BIG = [[-95, -123.4], [-92.5, -122.3], [-90.5, -120.6], [-88.5, -118.9], [-87.5, -116.6], [-86.5, -114.9], [-83.5, -114.5], [-80.5, -113.9], [-77.5, -113.3], [-75.5, -112], [-73, -111.1], [-70.5, -109.4], [-68.5, -107.7], [-66.5, -105.2], [-64.5, -103.6], [-62.5, -101.1], [-61.3, -98.7]];
 const BIG_E = [[-95, -79.5], [-82, -82.2], [-76, -81.5], [-72, -83], [-70, -85.6], [-67.5, -88.1], [-64.5, -89.5], [-62.5, -90.6], [-61.3, -92.4]];
