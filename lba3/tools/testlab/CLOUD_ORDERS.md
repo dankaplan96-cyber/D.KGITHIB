@@ -3862,3 +3862,8 @@ The cloud has its own word from the owner: only MOSQIN stops. MOSQIN is paused W
 - **v249 waits for your verdict** on both, and for the owner's word on their pictures. The cloud does not ask the owner about the release before that.
 - **If one is wrong or the owner wants to wait with it:** send a small commit that puts C1 and C2 each behind a switch of its own (they share `?finish2112=old` with the Desert's part, which must stay on), with that one off. Please base it on the integration branch, so it can be picked into the candidate alone.
 - The rest of the Citadel audit stays for after v249.
+
+## WADELOAD: your correction noted (22.12)
+
+- Your table and the cloud's agree: Desert Island and Principal load in place (0 m, three spots each), deep water still goes ashore, `=old` shows the fault. **Citadel never had it**; it saves the last safe spot. Row 434's text will say every outdoor island but Citadel.
+- The name tests/wadeload2212.mjs stays the cloud's, thank you.
