@@ -147,7 +147,7 @@ check('7 the ticket office in the evacuation: Ines away, the card on the till se
 // ================================================================ 8 the livery (new: the line's own; no Project emblem)
 const livery = () => ev(() => {
   const G = game, proj = (m) => !!m?.emissive && m.emissive.getHexString() === '3fe6ff';
-  const scan = (g) => { let project = 0, line = 0, board = 0; g?.traverse((o) => { if (!o.isMesh) return; for (const m of [].concat(o.material)) { if (proj(m)) project++; if (m?.map?.image?.width === 128 && m.alphaTest === 0.4) line++; if (m?.map?.image?.width === 512 && m.map.image.height === 96) board++; } }); return { project, line, board, vis: !!g?.visible }; };
+  const scan = (g) => { let project = 0, line = 0; g?.traverse((o) => { if (!o.isMesh) return; for (const m of [].concat(o.material)) { if (proj(m)) project++; if (!proj(m) && m?.map?.image?.width === 128 && m.alphaTest === 0.4) line++; } }); return { project, line, vis: !!g?.visible }; };
   G.regions?.ensure?.('desert', 'test'); G.regions?.ensure?.('p68', 'test');
   return { cit: scan(G.world.ferry?.group), des: scan(G.regions.built('desert')?.ferry?.group), p68: scan(G.regions.built('p68')?.ferry?.group) };
 });
@@ -155,14 +155,15 @@ const LIV = fs.existsSync(new URL('../src/game/ferrylivery.js', import.meta.url)
 if (!LIV) console.log('INFO 8 no ferrylivery.js in this build: the livery is not checked (the ferry model is the berth\'s own)');
 if (LIV) {
 r = await livery();
-check('8 Citadel\'s ferry: no Project emblem; the line\'s mark and the CITADEL FERRY boards on her', r.cit.project === 0 && r.cit.line >= 1 && r.cit.board >= 1, r);   // (counted per mesh: the island's merge folds the two sides into one)
+// (the owner chose the new boat, ferry2112.js, for every berth: she wears the line's mark on her bow, and no name board)
+check('8 the ferry at every berth: no Project emblem; the line\'s mark on her bow', [r.cit, r.des, r.p68].every((b) => b.project === 0 && b.line >= 1), r);
 // the film's twin carries it: a crossing with the films on, looked at while she leaves
 r = await ev(() => { const G = game, F = G.travel.films; F.on = true; const p = T.stop('citadel_ferry'); if (G.room) { G.exitRoom({ x: p.x + 2, z: p.z, a: -Math.PI / 2 }, true); P.settle(); } G.hero.coins = 10;
   const b = P.ferryTicket('citadel_ferry', 'desert_ferry', { settle: false });   // (the film left running: looked at below)
-  let seen = null; for (let k = 0; k < 30 && !seen; k++) { G.step(0.1); G.scene.traverse((o) => { if (seen || !o.isMesh || o === null) return; const m = o.material; if (m?.map?.image?.width === 512 && m.map.image.height === 96) { let q = o; while (q.parent && q.parent !== G.scene) q = q.parent; if (q !== G.world.ferry.group && q !== G.world.root) seen = true; } }); }
+  let seen = null; for (let k = 0; k < 30 && !seen; k++) { G.step(0.1); G.scene.traverse((o) => { if (seen || !o.isMesh || o === null) return; const m = o.material; if (m?.map?.image?.width === 128 && m.alphaTest === 0.4 && m.emissive?.getHexString() !== '3fe6ff') { let q = o; while (q.parent && q.parent !== G.scene) q = q.parent; if (q !== G.world.ferry.group && q !== G.world.root) seen = true; } }); }
   return { b: b.r, film: !!G.cine, seen }; });
 await shot('film');
-check('8 the crossing\'s film flies her twin in the line\'s paint (its name board in the scene)', r.seen === true, r);
+check('8 the crossing\'s film flies her twin with the line\'s mark', r.seen === true, r);
 await ev(() => { const G = game; for (let k = 0; k < 120 && (G.cine || G.trans || G.state !== 'play'); k++) { G.step(0.2); if (G.state === 'dialog') P.tap('KeyE', 0.12); } G.travel.films.on = false; P.settle(); });
 }
 
@@ -174,7 +175,7 @@ check('9 ?ferryticket=old: no deckhand; E at the stop opens "Ferry: where to?" w
 r = await ev(() => { const p = T.pick('Citadel'); return { p, ...T.here() }; });
 check('9 ?ferryticket=old: picked, he lands on Citadel, no kashes asked', r.room === 'citadel' && r.state === 'play', r);
 r = await livery();
-check('9 ?ferryticket=old: the Project\'s livery on Citadel\'s ferry (its emblem), no line\'s board', r.cit.project >= 1 && r.cit.board === 0, r);
+check('9 ?ferryticket=old: the Project\'s emblem on Citadel\'s ferry, no line\'s mark', r.cit.project >= 1 && r.cit.line === 0, r);
 r = await ev(() => ({ stock: game.story.shops.stock('ticket').map((i) => i.id) }));
 check('9 ?ferryticket=old: the cabin ticket on sale at the office', r.stock.includes('ticket'), r);
 
