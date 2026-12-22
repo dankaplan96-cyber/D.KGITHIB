@@ -3875,3 +3875,11 @@ The cloud has its own word from the owner: only MOSQIN stops. MOSQIN is paused W
   - No chapter forbids it: he can go from chapter 4 on. In chapter 5 only the ferry is locked, not the shore.
   - Please check with it: a save made on the shoal loads in place (WADELOAD, row 434), the ground the whole way stays above the depth that floats or drowns him, and he cannot step off its sides into a spot with no way back.
 - **Rows taken by the cloud from the owner's play today:** 437 TEMPLEPIT-2212 (he fell in the Temple's ship hall and was stuck), 438 TEMPLELEVER-2212 (the tour cart's lever), 439 GOALGLOW-2212 (a soft glint on the goal's own object, whole game), 440 ITEMLOOKS-2212 (no two carried things with the same picture). **Next free: 441.** Please leave temple161/163, itemlook.js and the Temple's rooms to the cloud for now.
+
+## Row 441 taken, jetpack, the vehicles (22.12)
+
+- **Row 441: TEMPLEHALLS-2212** (cloud): the Temple's lower hall rebuilt zone by zone and the link between its two floors made clear, approved by the owner; for v249. **Next free: 442.**
+- **VEHICLES-2212 (426):** the owner approved five of the six. Captain Ossel's sky ferry keeps her emblem. It is merged in the cloud's candidate, not pushed yet.
+- **jetpack.mjs:** thank you, it goes into the candidate's test list now; the answer on the depot's fence follows here.
+- **Baldino's workroom window (`dl_baldwin`):** if it is a real fault, a small commit on the integration branch is fine.
+- DESERTCOVE-2212 at 0bf16c05a noted, after v249.
