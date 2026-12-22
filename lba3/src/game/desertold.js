@@ -50,6 +50,7 @@ import { W1812, kitWater, stillWater } from './oldwater.js';   // (WATER-1812: t
 import { SCHOOL_SITE, SCHOOL_DOOR, SCHOOL_DOORWAY, HALL, HALL_OLD, hallAt, BUNKHOUSE, COURT, COURT_YARD, D4, WALL_GROUND, SCHOOL_SIGN } from './desert1812/crater.js';
 import { MASK_SITE, POOL, RILL, FORECOURT, PLAZA, HARBOUR_FIGURES, D5, GREEN_LH, RED_LH } from './desert1812/harbour.js';
 import { CRATES2112, ODDSTEPS2112 } from './desertown2112.js';   // (DESERTOWN-2112: the crane's quay's cubes; the plaza's stair; ?crates2112=old, ?oddsteps2112=old)
+import { DT2 } from './deserttown2.js';   // (DESERTTOWN2-2112: the plaza is LBA2's landing: no low wall across its two lanes; ?deserttown2=old)
 import { HF, LV } from './desertflat.js';
 import { FQB, FQ_LINES, fqTopAt } from './desertquay2112.js';   // (FERRYQUAY-2112b: the basin's quay ring: the parapet on its brink, the stair from its wall, no grey ring under it)   // (ODDSTEPS-2112: the levels the plaza's stair joins)
 import { CORRAL, CAMP_GEAR, D3 } from './desert1812/extras.js';
@@ -373,7 +374,7 @@ export function buildOldPlaces(C) {
       { const e = SWEEP318 ? FACE : 0; B.add(bbox(2.4, 0.5, 0.26, 0, 1), M.stone, x1 + 1.0, y - 0.1, cz + 1.17 + e); B.add(bbox(2.4, 0.5, 0.26, 0, 1), M.stone, x1 + 1.0, y - 0.1, cz - 1.17 - e); }
     }
     // the plaza: low tiled walls along its east edge, a palm, the signpost; two horned pillars flanking the bridge's foot
-    { const P = PLAZA; for (let z = P.z0 + 1.4; z < P.z1 - 1.0; z += 2.8) { const g2 = H(P.x1, z); B.add(bbox(0.3, 0.9, 2.6, 0.04, 1.5), M.stone, P.x1, g2 + 0.3, z); B.add(bbox(0.42, 0.1, 2.7, 0, 1), M.blue, P.x1, g2 + 0.78, z); col({ type: 'box', x: P.x1, z, hw: 0.2, hd: 1.3, top: g2 + 0.8, noStand: true, seeThrough: true }); } }
+    if (!DT2) { const P = PLAZA; for (let z = P.z0 + 1.4; z < P.z1 - 1.0; z += 2.8) { const g2 = H(P.x1, z); B.add(bbox(0.3, 0.9, 2.6, 0.04, 1.5), M.stone, P.x1, g2 + 0.3, z); B.add(bbox(0.42, 0.1, 2.7, 0, 1), M.blue, P.x1, g2 + 0.78, z); col({ type: 'box', x: P.x1, z, hw: 0.2, hd: 1.3, top: g2 + 0.8, noStand: true, seeThrough: true }); } }
     C.palm(-58.6, -77.4, 1.05, 0.7);
     if (!D4) { hornedPillar(RILL.x1 + 2.2, S.z - 2.4, 0, 3.4); hornedPillar(RILL.x1 + 2.2, S.z + 2.4, 0, 3.4); }   // (DESERT-1812 D4: the pair at the rill cut; the crater has the original's four statues)
     // a stone stair from the plaza (0.3) up to the rim walk (2.3) at the plaza's south-east corner
