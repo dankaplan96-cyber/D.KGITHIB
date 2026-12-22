@@ -744,12 +744,15 @@ function buildHarbour(W0, root, r) {
     // and another 99 m along: the lone stone posts in the water by the leg's tip and the quay's south face, A-11)
     // (vo: the wall's face and its coping's outer edge drawn that far out toward the sea (their land sides where they were),
     //  ve: the wall, not its coping, that much longer past its end, WALL-306; its colliders, posts and rails stay on the line)
-    const wallRun = (B2, ax, az, bx, bz, top, gaps, posts, j = 0, vo = 0, ve = 0) => {
+    // (in: FINISHCIT-2212, the L's inner corner: each leg's wall and coping stopped on the corner's line, though their faces
+    //  lean back from it: a slit down to the water between them. 's', the arm's run starts there: its wall 0.3 m further back;
+    //  'e', the leg's ends there: its wall 0.3 m on, its coping on over the corner to the arm's)
+    const wallRun = (B2, ax, az, bx, bz, top, gaps, posts, j = 0, vo = 0, ve = 0, inn = '') => {
       const len = Math.hypot(bx - ax, bz - az), ry = Math.atan2(bx - ax, bz - az);
-      const sh = new THREE.Shape(), wt = top - 0.18 - (j & 1 ? 0.006 : 0), c0 = j & 1 ? 0.62 : 0;
+      const sh = new THREE.Shape(), wt = top - 0.18 - (j & 1 ? 0.006 : 0), c0 = j & 1 ? 0.62 : inn === 's' ? 0.012 : 0, vs = inn === 's' ? 0.3 : 0, ce = inn === 'e' ? 0.61 : 0; if (inn === 'e') ve = 0.3;
       sh.moveTo(-0.2 - vo, -3.6); sh.lineTo(1.0, -3.6); sh.lineTo(1.0, wt); sh.lineTo(0.18 - vo, wt); sh.lineTo(-0.2 - vo, -3.6);
-      B2.add(WALL_LOOK ? boxUV(extrude(sh, len + ve, 1), WALL_TILE) : extrude(sh, len + ve, TILE.rubble), rub, ax, 0, az, 0, ry, 0);
-      copeAdd(0.62 + vo, 0.22, len - c0, 0.03, (geo, dz) => B2.add(geo, cope, (ax + bx) / 2 + Math.cos(ry) * (0.3 - vo / 2) + Math.sin(ry) * (c0 / 2 + dz), top - 0.09, (az + bz) / 2 - Math.sin(ry) * (0.3 - vo / 2) + Math.cos(ry) * (c0 / 2 + dz), 0, ry, 0));   // (bbox is cached: placed by its middle, never translated)
+      { let w = extrude(sh, len + ve + vs, WALL_LOOK ? 1 : TILE.rubble); if (vs) w = w.clone().translate(0, 0, -vs); B2.add(WALL_LOOK ? boxUV(w, WALL_TILE) : w, rub, ax, 0, az, 0, ry, 0); }
+      copeAdd(0.62 + vo, 0.22, len - c0 + ce, 0.03, (geo, dz) => B2.add(geo, cope, (ax + bx) / 2 + Math.cos(ry) * (0.3 - vo / 2) + Math.sin(ry) * ((c0 + ce) / 2 + dz), top - 0.09, (az + bz) / 2 - Math.sin(ry) * (0.3 - vo / 2) + Math.cos(ry) * ((c0 + ce) / 2 + dz), 0, ry, 0));   // (bbox is cached: placed by its middle, never translated)
       // (FEET-66B: the coping's top a floor, 0.1 m out past the face as HARBOUR-BRINK's lip: on the pier the deck's floor
       //  held him 7 cm under it)
       (B2 === BL ? Wl.physics : physics).add({ type: 'box', x: (ax + bx) / 2 + Math.cos(ry) * 0.26, z: (az + bz) / 2 - Math.sin(ry) * 0.26, hw: 0.36, hd: len / 2 + 0.1, rot: ry, top: top + 0.02, seeThrough: true });
@@ -771,7 +774,7 @@ function buildHarbour(W0, root, r) {
     const armPosts = [], legPosts = [];
     wallRun(B, QX, pz - pw / 2, ax1, pz - pw / 2, deck + 0.05, [], armPosts, 2);
     wallRun(B, ax1, pz - pw / 2, ax1, pz + pw / 2, deck + 0.05, [], armPosts, 1);
-    wallRun(B, E.x + pw / 2, pz + pw / 2, QX, pz + pw / 2, deck + 0.05, [[-1, 99]], armPosts);   // (the L's inner faces have no rail, as LBA2's: the barge and the boat lie there)
+    wallRun(B, E.x + pw / 2, pz + pw / 2, QX, pz + pw / 2, deck + 0.05, [[-1, 99]], armPosts, 0, 0, 0, CIT2212.mole ? 's' : '');   // (the L's inner faces have no rail, as LBA2's: the barge and the boat lie there)
     B.add(bbox(QX - ax1 + 0.1, 0.3, pw - 0.1, 0.02, deckT), pave, (QX + 0.5 + ax1) / 2, deck - 0.15, pz);   // (AUDIT-FIX: its west end 0.2 m in from the end wall's face, under the coping: it stood in that face)
     physics.add({ type: 'box', x: (QX + 0.3 + ax1) / 2, z: pz, hw: (QX + 0.3 - ax1) / 2, hd: pw / 2, rot: 0, top: deck, seeThrough: true });
     // the leg (the turned frame pc: its design x runs south, its -z side is west), from the arm's south face to the tip:
@@ -779,8 +782,9 @@ function buildHarbour(W0, root, r) {
     const lx0 = E.x - pw / 2, gwx = QX - plen + 4.6 + 2.0;
     wallRun(BL, lx0, pz - pw / 2, x1, pz - pw / 2, deck + 0.05, [[-1, lx0 - gwx + 0.95]], legPosts, 2);   // (open from the elbow to past the gangway: the opening's resident walks to 0.3 m from the edge there)
     wallRun(BL, x1, pz - pw / 2, x1, pz + pw / 2, deck + 0.05, [[0.45, pw - 0.45]], legPosts, 3);
-    wallRun(BL, x1, pz + pw / 2, lx0, pz + pw / 2, deck + 0.05, [[-1, 99]], legPosts, 1);
-    BL.add(bbox(lx0 - x1 - 0.2, 0.3, pw - 0.1, 0.02, deckT), pave, (lx0 + x1 + 0.2) / 2, deck - 0.15, pz);   // (AUDIT-FIX: its tip 0.2 m in from the tip wall's face)
+    wallRun(BL, x1, pz + pw / 2, lx0, pz + pw / 2, deck + 0.05, [[-1, 99]], legPosts, 1, 0, 0, CIT2212.mole ? 'e' : '');
+    const lm = CIT2212.mole ? 0.09 : 0;   // (FINISHCIT-2212: its paving on to the arm's, 5 cm further, and over the two bevels)
+    BL.add(bbox(lx0 - x1 - 0.2 + lm, 0.3, pw - 0.1, 0.02, deckT), pave, (lx0 + x1 + 0.2 + lm) / 2, deck - 0.15, pz);   // (AUDIT-FIX: its tip 0.2 m in from the tip wall's face)
     Wl.physics.add({ type: 'box', x: (lx0 + x1) / 2, z: pz, hw: (lx0 - x1) / 2, hd: pw / 2, rot: 0, top: deck, seeThrough: true });
     const bollard = bollardGeo();
     instances(pc, bollard, post, legPosts);
