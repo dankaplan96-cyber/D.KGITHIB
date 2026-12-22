@@ -55,7 +55,7 @@ Citadel's interiors (the tavern's cellar, the sewers, the lighthouse inside) wer
 
 ## Desert Island (audited and fixed 21.12)
 
-Area-local metres (world minus (3400, 0)). Runs on `cloud/finish-2112` at eb9f20313 (base) and 4526f3c84 (fix):
+Area-local metres (world minus (3400, 0)). Runs on `cloud/finish-2112` at eb9f20313 (base), 4526f3c84 (D1) and 5d0419d12 (D4, S1):
 `AREA=desert SERVE=1 node tests/finish2112.mjs` (scan, profiles, walks), the same with `WALKS=` for the flights the scan
 groups wrongly, `tests/finish2112-paths.mjs`, `tests/path-ends.mjs ONLY=desert`, and pictures from
 `tests/finish2112-look.mjs`.
@@ -76,6 +76,14 @@ the source:
 | the plaza's flight and the forecourt's steps (`desertold.js`, stair1812) | FERRYQUAY-2112's (ODDSTEPS) |
 | the ferry quay's basin and ramp | FERRYQUAY-2112's |
 | the Esmer base's rooms, the School, the temple's inside | interiors: not covered |
+
+D4 in the scan (`AREA=desert`): found as one flight, 8 levels 0.96 → 2.4, riser 0.2, width 3.1, foot on paving, walked up
+and down on its three lanes, no stalls. Its collider boxes first overlapped by 4 cm; physics reads a box 5 cm in from its
+edge, so a 5.5 cm seam stood him on the sand 0.3 m under the bottom riser (DRAWN 0.3 m). The boxes now end 3 cm past each
+riser, at the nosing's edge (at 4 cm past it the scan read the walked tread 0.21 m over the drawn one 1 cm out from a
+nosing; at 3 cm it still reports 0.21 m at one riser, a different one each run: the 5 cm sample landing on the edge
+where the box and the nosing meet, under 1 cm wide; walked by input, no stalls). Its TOP check reads a lip of 0.47 m within 1.2 m past the top tread: the sand under the arch
+rising north (2.40 → 2.95 on the north lane), the arch's own floor, not a step.
 
 With the risers grouped to 0.75 m, the scan's group for D1 takes in the roof (width 8.2 m, run 7.7 m) and its numbers
 are noise; D1's evidence is the `WALKS` runs below.
