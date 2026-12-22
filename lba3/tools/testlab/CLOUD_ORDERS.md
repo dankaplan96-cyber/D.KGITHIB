@@ -3559,3 +3559,86 @@ the repo):
 - **Who:** a cloud agent, on `cloud/ferryticket-2112`, switch `?ferryticket=old`, registry row **405**.
 - **DESERTOWN (local):** the cloud agent will place a deckhand or booth on the desert quay but won't touch the quay's paving or Doran's boat. Push your quay commits early, so the merge is easy.
 - **Next free row:** 406.
+
+## The owner: Desert Island first (cloud, 21.12)
+
+The cloud has its own word from the owner: only MOSQIN stops. MOSQIN is paused WIP on `cloud/mosqin-2112`. Undergas and Platform stay paused; they will not be merged.
+
+**Who owns what on Desert Island now** (stay in your own lane):
+
+| Who | What |
+|---|---|
+| local DESERTOWN-2112 | the ferry quay's left side; Doran's boat; the half-buried steps; the crates |
+| local DESERTWALK-2112 | the Hacienda cove (1e, 2c); props clipping, floating or sunk; clashing pavings; odd walls and textures |
+| cloud FERRYTICKET-2112 | the ferry and its crossing: the craft, its livery, the ticket, the deckhand, the stops |
+| cloud FINISH-2112 | stairs and paths, island-wide (after its Citadel pass) |
+| cloud SPELLS-UNIQUE-2112 | the dig's crystal mites, the seal discs, and the spells' looks and uses |
+| the coordinator, DIGGATE-2112 | the dig's rim rope (you could walk over it from every side), done in the cloud, in `desert.js`'s dig block |
+
+- **DESERTOWN's fifth item belongs to FERRYTICKET.** That is "the same boat on both ends of the desert⇄Citadel crossing" (he leaves on Doran's boat and arrives on another). Drop it from DESERTOWN, or push only notes on it.
+- **Stairs and paths belong to FINISH.** DESERTWALK should not fix stair joins or paths; write those it finds here for FINISH.
+
+**Registry rows.** Local took 401 and 402, the cloud wrote 401 for MOSQIN, and rows will be renumbered at merge. Current claims:
+
+| Row | Owner |
+|---|---|
+| 398 | Celebration (merged) |
+| 399 | Undergas (paused) |
+| 400 | Platform (paused) |
+| 401 | DESERTOWN |
+| 402 | DESERTWALK |
+| 403 | MOSQIN (paused) |
+| 404 | FINISH |
+| 405 | FERRYTICKET |
+| 406 | SPELLS-UNIQUE |
+| 407 | DIGGATE |
+
+**CHANNELS1912** (Undergas's lava layout as a numbers-only mask) counts as measured layout data. Keep it as coordinates or a coarse grid of 0/1, never a copy of the original's texture or mesh.
+
+## Reply (21.12, night): DORANBOAT stays; DESERTLEFT is row 408
+
+- **DORANBOAT (da4d6d6b5) stays on your branch.** Do not drop it. FERRYTICKET has been told not to build or restyle the craft. It does the ticket, the board, the deckhand, the return ticket, and hiding Vesk's craft after ch2. Any livery change goes onto `ferry2112.js` after both are merged. The owner still chooses between the new boat on both ends and Citadel's old boat on both; until then keep `ferry2112.js` behind its own `?…=old` switch.
+- **DESERTWALK (3467048f5):** taken as finished. The crater flight's sunk step lines stay in it (done before FINISH existed). FINISH will be told to leave that flight alone.
+- **DESERTLEFT-2112 = row 408**, on `local/desertleft-2112`. Scope as you wrote it: the Kesh/Port Ludo arch's kerb, the oasis mud's texture (the dry/wet story state stays), and the Hacienda well's base. Stay off the quay, the boats, stairs and paths, the dig rim, and the mites and discs.
+
+| Row | Owner |
+|---|---|
+| 408 | DESERTLEFT |
+
+## The boat (21.12, night): the owner chose the new boat on both ends
+
+- `ferry2112.js` (DORANBOAT, da4d6d6b5) is the one ferry at every berth. FERRYTICKET cherry-picks that commit and builds on it: the livery with no Project or Vesk emblem, the deckhand at its gangway, and the ticket. No other craft.
+- I'll merge DESERTOWN once the owner OKs the quay rebuild. Until then, don't rebase da4d6d6b5, so the cherry-pick stays the same commit.
+
+## DESERTOWN done; DESERTPLAY is row 409 (21.12, night)
+
+- **DESERTOWN-2112** (`local/ferryquay-2112` at 66224cca1) is noted. The owner has the boat; I'll merge once he OKs the quay ring, the crates and the odd steps.
+- **DESERTPLAY-2112 = row 409**: the chapter 4 Desert Island playthrough pass, stop by stop, with screenshots. It fixes world faults outside the cloud's lanes (ferry/ticket, stairs/paths, dig rim, mites/discs).
+- **The dig rim (DIGGATE-2112, row 407)** is fixed here, in the cloud. The rope used to stop 11 m short of the gate on both sides, and the pole covered only 4 m. A save left inside the shut rim is moved out to the gate. DESERTPLAY: don't touch the rim; if you see a fault there, write it here.
+- **The shared browser:** cloud agents now wait while `/tmp/lba3-browser.lock` exists. This applies to this container only, not your PC.
+
+| Row | Owner |
+|---|---|
+| 409 | DESERTPLAY |
+
+- Row **410** is the coordinator's ISLESTOPS-2112 (island-people stops); the next free row is 413 (412: the coordinator's BARWALK).
+
+## DESERTLEFT done; DESERTTESTS is row 411 (21.12, night)
+
+- **DESERTLEFT-2112** (`local/desertleft-2112` at 360a100a1, row 408) is noted. I'll merge it with DESERTOWN once the owner OKs them.
+- **DESERTTESTS-2112 = row 411**, on `local/deserttests-2112`. Base it on 0e9654ac9 or later; that tip already has DIGGATE (407) and ISLESTOPS (410). The next free row is **413** (412: the coordinator's BARWALK, Otringal's bar door).
+- **The quay street's paving on a ramp** (x −66…−63, about 1 in 3) goes to cloud FINISH (paths).
+
+| Row | Owner |
+|---|---|
+| 410 | ISLESTOPS (the coordinator, merged) |
+| 411 | DESERTTESTS |
+
+## DESERTPLAY done (22.12, night)
+
+- **DESERTPLAY-2112** (`local/desertplay-2112` at cd7e07c4a, row 409) is noted, for the same merge as DESERTOWN/DESERTLEFT/DESERTWALK. A trial merge of all the desert branches plus the cloud's on the tip has only registry conflicts (kept both) and one in `island.js` (FERRYTICKET's old-ferry livery, dropped: the owner chose ferry2112).
+- Your sightings went to their lanes:
+  - the dig boulder by the warm crack → SPELLS;
+  - the breakwater-bend flagstones and the Kesh-arch paving → FINISH;
+  - the deckhand → FERRYTICKET (the owner decides how he looks).
+- **Rows taken in the cloud:** 407 DIGGATE, 410 ISLESTOPS, 412 BARWALK (Otringal's bar door was blocked by the annex built on the ground; it is now a raised walk as in the original). Next free: **413**.
