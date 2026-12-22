@@ -109,6 +109,19 @@ study only, not committed):
     bands end against one straight coping line, the way the ring's own copings meet. The top stays level at 2.30;
     the arm's collider, the ring's colliders and the walk are unchanged. Before over after, zoomed from a play
     camera south of the junction: `captures/desertown-2112/play-armend-stack.jpg`.
+  - The merge candidate's pictures showed two faults at the yard's ramp. Its ground there is the same as this
+    branch's, so both came from here.
+  - East of the ramp (FERRYQUAY-2112h) the slab paving bent up into a mound at the ring's wall. Cause: the ground
+    under the ramp followed the ramp, and its last cell rose beside it (to 1.96 where the yard is 1.3). The yard's
+    edge down to the plaza was also paving bent over the ground's own cells. Fix: the ground under the ramp is level
+    with the yard, and the edge (x −68 to −66, z −77 to the ring's wall) is one straight built ramp in the quay's
+    stone. The slabs are level on both sides of it. Both ramps have thin treads to walk on. They also mend a fault
+    of 2112d: near the ramp's top his feet had sunk up to 0.27 m into it.
+    Before over after: `captures/desertown-2112/play-yardmound-stack.jpg`.
+  - West of the ramp (FERRYQUAY-2112i) a slot 1.1 to 1.4 m wide and 1 m deep was left between the white blocks'
+    backs and the ring's wall, blind at the ramp. Fix: the ring's floor runs on to the blocks' backs (x −79.65 to
+    the ramp), with a stone face at its west end; the ramp now reaches the block's side (0.2 m wider).
+    Before over after: `captures/desertown-2112/play-yardpit-stack.jpg`.
   - The channel quay's south end (z −17.5), where it meets the rock slope, was inspected from two play-height views
     (Automated runtime). The end face runs down below the slope, and no gap or overhang was found, so it is
     unchanged.

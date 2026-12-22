@@ -19,7 +19,7 @@
 import { smoothstep } from '../engine/math.js';
 import { D5, ARM, ARM_RY, ARM_RAMP, POOL, PLAZA, HARBOUR_KIT } from './desert1812/harbour.js';
 import { KESH_PAVED, STREET, CAFE } from './desert1812/kesh.js';
-import { FQB, FQ_LINES as FQ, fqGround, fqTopAt } from './desertquay2112.js';   // (FERRYQUAY-2112b: the basin one built quay ring; ?ferryquay2112=old)
+import { FQB, FQ_LINES as FQ, fqGround, fqTopAt, fqRampAt } from './desertquay2112.js';   // (FERRYQUAY-2112b: the basin one built quay ring; ?ferryquay2112=old)
 
 export const HF = D5 && (() => { try { return new URLSearchParams(globalThis.location?.search || '').get('harbourflat') !== 'old'; } catch { return true; } })();
 
@@ -86,7 +86,7 @@ export const PAVED = [
   { id: 'rim-south', r: { x0: K.x0, x1: P0.x1 + RIM, z0: P0.z1 - 0.4, z1: P0.z1 + RIM }, y: QUAY, soft: 1.0, basin: true, paved: true },
   { id: 'town-step', r: { x0: K.x0, x1: P0.x1 + RIM, z0: P0.z1 + RIM, z1: K.z0 }, y: ramp('z', P0.z1 + RIM, QUAY, K.z0, LV.town), soft: 0.6, paved: true },
   ...(FQB ? [] : [{ id: 'quay-north', r: { x0: P0.x0 - RIM + 0.4, x1: YE.a, z0: -69, z1: P0.z0 + 0.4 }, y: QUAY, soft: 0.5, basin: true, paved: true }]),   // (FERRYQUAY-2112b: under the quay ring: its floor is the quay)
-  FQB ? { id: 'yard-rise', r: { x0: FQ.ramp.x0, x1: YE.a, z0: FQ.ramp.z0, z1: FQ.ramp.z1 }, y: ramp('z', FQ.ramp.z0, LV.yard, FQ.ramp.z1, QUAY), soft: 0.6, paved: true }   // (FERRYQUAY-2112b: the ring's built ramp over it)
+  FQB ? { id: 'yard-rise', r: { x0: FQ.ramp.x0, x1: YE.a, z0: FQ.ramp.z0, z1: FQ.ramp.z1 }, y: LV.yard, soft: 0.6, paved: true }   // (FERRYQUAY-2112h: the yard's level under the ring's built ramp)
     : { id: 'yard-rise', r: { x0: P0.x0 - RIM + 0.4, x1: YE.a, z0: -71, z1: -69 }, y: ramp('z', -71, LV.yard, -69, QUAY), soft: 0.6, paved: true },
   ...(FQB ? [{ id: 'yard-north', r: { x0: FQ.xW, x1: FQ.ramp.x0, z0: FQ.ramp.z0, z1: FQ.zO }, y: LV.yard, soft: 0, paved: true }] : []),   // (FERRYQUAY-2112b: the yard up to the ring's wall by the white blocks)
   ...(FQB ? [] : [{ id: 'rim-walk', r: { x0: YE.a, x1: P0.x1 + RIM, z0: NB.rev1, z1: P0.z0 + 0.4 }, y: QUAY, soft: 0.4, basin: true, paved: true }]),   // (FERRYQUAY-2112b: under the quay ring)
@@ -148,7 +148,7 @@ function weight(A, x, z, h0) {
 // the ground under the arm's stone (its colliders and faces stand on it; the stone is what he walks on there)
 export const underArmAt = (x, z) => Math.abs(armU(x, z)) < armHW + 0.1 && z > ARM.z0 && z < ARM.z1;
 // the ground under the quay ring's floors (FERRYQUAY-2112b: 0.3 m under them, out of sight; he walks on the stone)
-export const underRingAt = (x, z) => FQB && fqTopAt(x, z) != null;
+export const underRingAt = (x, z) => FQB && (fqTopAt(x, z) != null || fqRampAt(x, z));   // (FERRYQUAY-2112h: and under the built ramp down the yard's east edge)
 export function hfGround(x, z, h) {
   if (!HF || x < HF_REGION.x0 || x > HF_REGION.x1 || z < HF_REGION.z0 || z > HF_REGION.z1 + 4) return h;
   const h0 = h;
