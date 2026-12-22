@@ -25,6 +25,7 @@
 // draw batch per material (desert.js B), so the island's draw calls grow only by the few new materials.
 import * as THREE from 'three';
 import { crystalGem, linkedCore, asShell } from './crystallook.js';
+import { LAMP } from './desertbits2112.js';
 import { tm, pm, ctex, bbox, cyl, lathe, tube, cached, frame, scaleUV, TILE } from './kit.js';
 import { fitAdd } from './worldfit.js';
 import { roomOcc, occCollider } from './roomocc.js';
@@ -58,6 +59,7 @@ import { FQB, FQ_LINES, fqTopAt } from './desertquay2112.js';   // (FERRYQUAY-21
 import { CORRAL, CAMP_GEAR, D3 } from './desert1812/extras.js';
 import { OASIS_D1 } from './desert1812/oasis.js';   // (DESERT-1812 D1: the grove where the oasis is again)
 import { DESERT1812K_KIT } from './desert1812plan.js';
+import { bashir2212 } from './deserthouses2212.js';   // (DESERTHOUSES-2212: S40's body from its own model; ?deserthouses2212=old)
 import { kitMaterial } from './kitpack.js';   // (DESERT-1812 D3: the spare gear in the camp, the corral's second trough cut, the Hacienda's lamps)
 import { PARK_PILLARS, PARK_WALLS, PARK_D6, PARK_TROUGHS } from './desert1812/park.js';   // (DESERT-1812 D6: the corral's fences, gate and tank not built: the balustrade and the tree on the original's spots, desert1812/parkd6.js; its two troughs out of the gate's fence line)
 export { SCHOOL_SITE, SCHOOL_DOOR, COURT };
@@ -181,6 +183,8 @@ export function buildOldPlaces(C) {
     const held = o.hold ? { o, gy, parts: [] } : null; if (held) o.hold.push(held);   // (DESERTAO-2212: its pieces kept for deserthac2112build.js, which lays them all in the batch)
     const add = (geo, mat, lx, y, lz, yaw = 0, as = '') => { const [x, z] = at(lx, lz); if (held) held.parts.push({ geo, mat, at: [x, y, z, 0, o.ry + yaw, 0], as }); else B.add(geo, mat, x, y, z, 0, o.ry + yaw, 0); };
     const piece = (side, u, v, geo, mat, y) => { const S = SIDE[side], [lx, lz] = S.at(b, u, v); add(geo, mat, lx, y, lz, S.yaw); };   // (add's last, `as`: 'loose', what stands off the wall and gives it no shade)
+    const s40 = o.name === 'house s40' && bashir2212(B, o.x, gy, o.z, o.ry);   // (DESERTHOUSES-2212: drawn from its model; its stoop, colliders and doors as before)
+    if (!s40) {
     add(bbox(o.w, gy + o.h - low, o.d, 0.22, 2.2), wall, 0, (gy + o.h + low) / 2, 0, 0, 'body');
     for (const [px, pz, pw, pd] of parapetWalls(o.w, o.d)) add(bbox(pw, 0.55, pd, 0.1, 2.2), wall, px, gy + o.h + 0.25, pz, 0, 'parapet');
     add(bbox(o.w - 0.4, 0.1, o.d - 0.4, 0, 2), M.roof, 0, gy + o.h + 0.02, 0, 0, 'roof');
@@ -189,22 +193,25 @@ export function buildOldPlaces(C) {
     for (const u of o.domes || []) { const [lx, lz] = SIDE[o.door.side].at(b, u, -0.12); add(cached('w80d-pdome5', () => lathe([[0, 0], [0.5, 0], [0.56, 0.16], [0.42, 0.42], [0.2, 0.6], [0, 0.66]], 5, 0)), wall, lx, gy + o.h + 0.52, lz); }
     if (two) for (const side of ['front', 'back', 'left', 'right']) piece(side, 0, 0.06, bbox(SIDE[side].half(b) * 2 - 0.3, 0.16, 0.12, 0, 1), M.roof, gy + o.h * 0.52);   // (a string course between the storeys)
     // the door: recessed, framed in wood, its leaf closed when shut or ajar when it is lived in
+    }
     const D = o.door;
+    if (!s40) {
     piece(D.side, D.u, -0.05, bbox(1.25, 2.15, 0.3, 0.04, 1), M.dark, gy + 1.08);
     piece(D.side, D.u, 0.02, bbox(1.45, 0.16, 0.38, 0, 1), M.wood, gy + 2.2);
     for (const s of [-1, 1]) piece(D.side, D.u + s * 0.68, 0.02, bbox(0.14, 2.2, 0.36, 0, 1), M.wood, gy + 1.1);
     if (o.shut && !o.lived) piece(D.side, D.u, 0.04, bbox(1.2, 2.1, 0.08, 0, 0.6), M.plank, gy + 1.05);   // (DESERT-BAR: `lived`, a door that leads in: ajar)
     else { const S = SIDE[D.side], [lx, lz] = S.at(b, D.u - 0.15, 0.28); add(bbox(0.95, 1.95, 0.08, 0, 0.6), M.plank, lx, gy + 1.0, lz, S.yaw - 0.55, 'loose'); }
     piece(D.side, D.u, 0.32, bbox(1.7, 0.16, 0.6, 0, 1), M.stone, gy + 0.02);   // the sill's step
+    }
     { const S = SIDE[D.side], [lx, lz] = S.at(b, D.u, 0.32), [sx, sz] = at(lx, lz); col({ type: 'box', x: sx, z: sz, hw: 0.85, hd: 0.3, rot: o.ry + S.yaw, top: gy + 0.1, seeThrough: true, deck: true }); }   // (FEET-66B: its top a floor: 5-10 cm into it; deck, as the stoop)
     // windows: small, deep, with a wooden sill and one open shutter; the upper storey's higher
-    for (const w of o.windows || []) {
+    if (!s40) for (const w of o.windows || []) {
       const y = gy + (w.up ? o.h * 0.52 + 1.3 : 2.0);
       piece(w.side, w.u, -0.05, bbox(0.7, 0.8, 0.3, 0, 1), M.dark, y);
       piece(w.side, w.u, 0.03, bbox(0.86, 0.1, 0.34, 0, 1), M.wood, y - 0.45);
       { const S = SIDE[w.side], [lx, lz] = S.at(b, w.u - 0.6, 0.12); add(bbox(0.38, 0.8, 0.05, 0, 0.6), pm(o.shutter || '#3a7a9a', 0.7), lx, y, lz, S.yaw + 0.5, 'loose'); }
     }
-    for (let k = 0; k < 3; k++) add(lathe([[0.01, 0], [0.22, 0.04], [0.3, 0.3], [0.18, 0.55], [0.15, 0.62], [0.17, 0.66]], 12, 0), pm(['#c86a3a', '#d8a050', '#a85030'][k], 0.85), -o.w / 2 + 0.7 + k * 0.6, gy + o.h + 0.07, -o.d / 2 + 0.7, 0, 'loose');
+    if (!s40) for (let k = 0; k < 3; k++) add(lathe([[0.01, 0], [0.22, 0.04], [0.3, 0.3], [0.18, 0.55], [0.15, 0.62], [0.17, 0.66]], 12, 0), pm(['#c86a3a', '#d8a050', '#a85030'][k], 0.85), -o.w / 2 + 0.7 + k * 0.6, gy + o.h + 0.07, -o.d / 2 + 0.7, 0, 'loose');
     // a paved stoop before the door (S40's: body 28, a 3 m slab)
     if (o.stoop) { const S = SIDE[D.side], [lx, lz] = S.at(b, D.u, o.stoop / 2 + 0.1); add(bbox(o.stoop, 0.3, o.stoop, 0, 1.5), M.stone, lx, gy - 0.1, lz, S.yaw);
       const [sx, sz] = at(lx, lz); col({ type: 'box', x: sx, z: sz, hw: o.stoop / 2, hd: o.stoop / 2, rot: o.ry + S.yaw, top: gy + 0.05, seeThrough: true, deck: true }); }   // (FEET-66B: the stoop's top a floor: he walked up to 33 cm into it; deck: the residents stand on it, walknav deckAt)
@@ -352,7 +359,7 @@ export function buildOldPlaces(C) {
     // (CRATES-2112: D5's three crates stand on these spots, the original's; the cubes went through them: not built, nor their colliders. ?crates2112=old)
     if (!(CRATES2112 && D5)) for (const [bx, bz, ry] of [[-71.6, -75.6, 0.3], [-68.2, -77.0, 1.2], [-69.8, -78.7, 2.4]]) { const bg = H(bx, bz); B.add(bbox(1.67, 1.67, 1.67, 0.06, 1), M.stone, bx, bg + 0.7, bz, 0, ry, 0.08);
       for (let k = 0; k < 4; k++) { const u = (k - 1.5) * 0.4175; col({ type: 'box', x: bx + Math.cos(ry) * u, z: bz - Math.sin(ry) * u, hw: 0.26, hd: 0.85, rot: ry, top: bg + 0.7 + 0.835 * Math.cos(0.08) + u * Math.sin(0.08) }); } }
-    hornedPillar(-67.0, -90.6, 0, 4.25);
+    if (!LAMP) hornedPillar(-67.0, -90.6, 0, 4.25);   // (DESERTBITS-2112: the original's double street lamp, desert1812/kesh.js KESH_LIGHTS)
     // the water channel at the mask's foot (the ground is cut by desert.js rillAt) and the arched stone bridge over it
     // before the door, from the forecourt (1.3 m) down two steps onto the plaza (0.3 m)
     if (!D4) {

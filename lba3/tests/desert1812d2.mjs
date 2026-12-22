@@ -15,6 +15,11 @@
 // SERVE=1 answers this checkout.
 import fs from 'node:fs';
 import { launch, open, menu, done, checker } from './lib/boot.mjs';
+import { LAMP as LAMP2112 } from '../src/game/desertbits2112.js';
+const LAMP = LAMP2112 && !/desertbits2112=old(-lamp)?\b(?!-)/.test(process.env.QUERY || '') ? 1 : 0;   // (DESERTBITS-2112: one more double street lamp, north of the harbour's apron)
+import { FINISH2112, QUAY2112 } from '../src/game/finish2112.js';
+import { DT2 as DT2112 } from '../src/game/deserttown2.js';
+const FIN = FINISH2112 && !/finish2112=old\b/.test(process.env.QUERY || ''), DT2 = DT2112 && !/(deserttown2|harbourflat|ferryquay2112)=old\b/.test(process.env.QUERY || '');   // (DESERTTESTS2-2212)
 import { D5 } from '../src/game/desert1812/harbour.js';   // (DESERT-1812 D5: the pier, its head's lantern post and the landing at its end are gone; the landing is the inner quay's)
 const { check } = checker({ info: 'always' });
 const ONLY = process.env.ONLY ? new Set(process.env.ONLY.split(',')) : null, on = (k) => !ONLY || ONLY.has(String(k));   // (ONLY=4: that part alone)
@@ -83,7 +88,13 @@ if (on(5)) {
   check(`5 the café's owner behind her counter (${r.cafe}) and the trader behind his trestles (${r.trader})`, inR(r.cafe, r.C, 0.2) && inR(r.trader, r.Z, 0.4), { cafe: r.cafe, trader: r.trader, C: r.C, Z: r.Z });
   // (DESERTLEFT-2112: the kerb on the quay street's paving's end (desert.js keshPave cuts it at STREET.bx + 1), 0.15 m
   //  inside it, 2.5 m short of the arch; ?desertleft2112=old(-kerb): under the arch)
-  check(`5 Baldino's letter box by his door (${r.letterbox}, door ${r.baldinoDoor}); the kerb ${r.dl ? 'on the street\'s paving\'s end' : 'under the arch'} (x ${r.kerb}, the paving's end ${r.paveEnd}, the arch ${r.arch})`, !!r.letterbox && dist(r.letterbox, r.baldinoDoor) < 3.5 && (r.dl ? Math.abs(r.kerb - (r.paveEnd - 0.15)) < 0.01 && r.arch - r.kerb < 3 : r.kerb === r.arch), r);
+  // (DESERTTESTS2-2212: FINISH-2112 ended the paving further west, at QUAY2112.x0, and laid the flight from there up to
+  //  the arch: the kerb is on the paving's new end, the flight fills the ground from it to the arch, no gap of 1 m)
+  r.paveEnd = r.dl && FIN ? QUAY2112.x0 : r.paveEnd; r.flightTop = r.dl && FIN ? QUAY2112.x1 : null;
+  check(`5 Baldino's letter box by his door (${r.letterbox}, door ${r.baldinoDoor}); the kerb ${r.dl ? 'on the street\'s paving\'s end' : 'under the arch'} (x ${r.kerb}, the paving's end ${r.paveEnd}, the arch ${r.arch})`, !!r.letterbox && dist(r.letterbox, r.baldinoDoor) < 3.5 && (r.dl ? Math.abs(r.kerb - (r.paveEnd - 0.15)) < 0.01 && (FIN ? r.arch - r.flightTop < 1 : r.arch - r.kerb < 3) : r.kerb === r.arch), r);
+  const rd = await ev(() => { const D = game.rooms.desert, back = TT.here(), use = (id) => { const q = D.reads.find((w) => w.id === id); if (!q) return null; const u = P.use(q.x, q.z, { near: 0.8, match: 1.5 }); P.settle(); return { r: u.r, id: u.target?.id, at: TT.here() }; };
+    TT.put(-43.8, -3); const note = use('baldnote'); TT.put(-69, 0.8, Math.PI / 2); const kerb = use('kerb'); const up = TT.walk([[-61.5, 0.85], [-59.6, 0.85]]); TT.put(back.x, back.z); return { note, kerb, up }; });
+  check('5 by the keys: Baldino\'s letter box read from his terrace, the kerb read from the quay street, and on over it up to the arch', rd.note?.r === 'used' && rd.note.id === 'baldnote' && rd.kerb?.r === 'used' && rd.kerb.id === 'kerb' && rd.up.r === 'arrived', rd);
   const s = r.s35, inS35 = (p) => p && Math.abs(p[0] - s.x) < s.w / 2 + 0.3 && Math.abs(p[1] - s.z) < s.d / 2 + 0.3;
   check(`5 the washing line (${r.line}) and the washerwoman (${r.wash}) outside the flat house S35`, !inS35(r.line) && !inS35(r.wash), { line: r.line, wash: r.wash, s35: s });
 }
@@ -102,8 +113,8 @@ if (on(6)) {
     const n = (k) => K.pieces.filter((p) => p.name === k).length;
     const pieces = Object.fromEntries(['streetLampDouble', 'lanternPost', 'doorLantern', 'latticePanel', 'latticePillar', 'dryingRack', 'wireRun', 'warnSign'].map((k) => [k, n(k)]));
     return { pieces, lamps, far: lamps.filter((l) => l.d > 0.6), bulbs: lit.length, marked: lit.filter(Boolean).length }; });
-  check(`6 the pieces on their spots: ${JSON.stringify(r.pieces)}`, !r.none && r.pieces.streetLampDouble === 2 && r.pieces.lanternPost === (D5 ? 8 : 9) && r.pieces.doorLantern === 3 && r.pieces.latticePanel === 12 && r.pieces.latticePillar === 1 && r.pieces.dryingRack === 2 && r.pieces.wireRun === 3 && r.pieces.warnSign === 2, r.pieces);
-  check(`6 each of the ${r.lamps?.length} lamps has its glass (lamp315) at its lamp spot, and lightlamps takes that glass as a bulb (${r.marked}/${r.bulbs} glass materials marked)`, r.lamps?.length === (D5 ? 15 : 16) && !r.far.length && r.bulbs > 0 && r.marked === r.bulbs, { far: r.far, bulbs: r.bulbs, marked: r.marked });
+  check(`6 the pieces on their spots: ${JSON.stringify(r.pieces)}`, !r.none && r.pieces.streetLampDouble === 2 + LAMP && r.pieces.lanternPost === (D5 ? 8 : 9) && r.pieces.doorLantern === 3 && r.pieces.latticePanel === 12 && r.pieces.latticePillar === 1 && r.pieces.dryingRack === 2 && r.pieces.wireRun === 3 && r.pieces.warnSign === 2, r.pieces);
+  check(`6 each of the ${r.lamps?.length} lamps has its glass (lamp315) at its lamp spot, and lightlamps takes that glass as a bulb (${r.marked}/${r.bulbs} glass materials marked)`, r.lamps?.length === (D5 ? 15 : 16) + 2 * LAMP && !r.far.length && r.bulbs > 0 && r.marked === r.bulbs, { far: r.far, bulbs: r.bulbs, marked: r.marked });
 }
 // ---------------------------------------------------------------- 2 by the keys
 if (on(2)) {
@@ -127,10 +138,19 @@ check(`2 on the ${D5 ? 'quay' : 'pier'}: ${dist([r.here.x, r.here.z], r.dock)} m
 await browser.close();
 
 // ---------------------------------------------------------------- 3 two old saves
-if (on(3)) for (const [name, at, floor, want] of [['on the old round plaza (-50, 2), its floor 5 m', [-50, 2], 5.0, 'plaza'], ['in Tarra\'s old house (-50, 16), its floor 5 m', [-50, 16], 5.0, 'door2']]) {
+if (on(3)) for (const [name, at, floor, want] of [['on the old round plaza (-52, 2), its floor 5 m', [-52, 2], 5.0, 'plaza'], [`on the old round plaza (-50, 2)${DT2 ? ', where a rock of the terrace stands now' : ''}, its floor 5 m`, [-50, 2], 5.0, DT2 ? 'beside' : 'plaza'], ['in Tarra\'s old house (-50, 16), its floor 5 m', [-50, 16], 5.0, 'door2']]) {
   ({ browser, page } = await launch());
   await fromSave('base-07-dig.save.json', '', at, floor);
   r = await ev(() => { const D = game.rooms.desert, d2 = D.houseDoors.find((q) => q.house === 2); return { at: TT.here(), clear: TT.clear(), sand: TT.sand(), plaza: TT.loc(D.plaza), door2: TT.loc(d2) }; });
+  // (DESERTTESTS2-2212: DESERTTOWN2-2112 laid the terrace on the original's level there and stood the original's rocks on it:
+  //  one saved where a rock stands now steps out beside it, on the terrace, and walks to the plaza from there; one saved on
+  //  the old plaza's open ground goes to the new plaza as before)
+  if (want === 'beside') {
+    r.walk = await ev(() => TT.walk([[-46.4, 1], [-42.8, 1], [-41.2, -1], [-41.2, -7], [-43.6, -9.4], [-46, -9.4], [-49.6, -12.6], [-50, -18.6], [-50.8, -22.2], [-49.6, -23.8]], 0.7));
+    check(`3 an old save ${name} loads beside it: (${r.at.x}, ${r.at.z}), ${dist([r.at.x, r.at.z], at)} m from where it was made, on the terrace, clear; by the keys on to the plaza`,
+      r.at.room === 'desert' && dist([r.at.x, r.at.z], at) < 2 && Math.abs(r.at.y - 3.85) < 0.1 && r.clear < 0.03 && Math.abs(r.sand) < 0.15 && r.walk.r === 'arrived' && dist([r.walk.at.x, r.walk.at.z], r.plaza) < 2.5, r);
+    await browser.close(); continue;
+  }
   const goal = r[want];
   check(`3 an old save ${name} loads ${want === 'plaza' ? 'on the new plaza' : 'before S36\'s door'}: (${r.at.x}, ${r.at.z}), ${dist([r.at.x, r.at.z], goal)} m from it, on the ground, clear`,
     r.at.room === 'desert' && dist([r.at.x, r.at.z], goal) < 2.5 && r.clear < 0.03 && Math.abs(r.sand) < 0.15, r);
