@@ -24,6 +24,11 @@ const { check } = checker();
 const TMP = fs.mkdtempSync(path.join(process.env.TMPDIR || os.tmpdir(), 'dp2-'));
 let { browser, context, page } = await launch();
 const ev = (f, a) => page.evaluate(f, a);
+// (DESERTTESTS-2112: the Hacienda's east path's waypoint was (57.0, -104.0). The ground there is −1.2 m, an inlet of the
+//  sea under the wade floor (actors.js WADE_FLOOR −0.75), the same on both layouts: the walk ended wading at its west
+//  edge (56.3, -103.9), and the walks after it began in the water, where the harness's planner found no way out (3a, and
+//  CLOUD_ORDERS 19.12's 1e/2c). By held keys he walks out of there west, north and south at full speed: no snag. The
+//  waypoint is the inlet's dry west bank, on the path (ground 1.1 m): (53.5, -104.0), in sections 1, 2 and 4)
 const CH4 = () => { const G = game; P.settle();
   Object.assign(G.flags, { prologueDone: true, intro: true, chapter: 1, chapterKey: 'project', c1_started: true, c1_done: true, c1_radio: true, c1_veskGone: true, c1_plan: true });
   G.hero.hasBall = true; G.story.nextChapter(); P.settle();
@@ -53,12 +58,20 @@ const HELP = () => {
     // through a door from 2.2 m out, straight (s 0) or on a slant (s ±1); back out through the room's way out, likewise
     doorTwice: (room, s) => { const d = G.story.doors().find((q) => q.room === room && q.region === 'desert');
       // (the door's outward way: from the door toward where he lands when he comes out, learnt once by going in and out)
+      // (DESERTTESTS-2112: ROOMS-161 step 2, 16.12, gave the upper hall a second way out, the low door to Temple-Park
+      //  (temple161.js 'bu161-park', story/bu70.js doors()), even with ?desert1812=old. P.enter('desert') left by it, so the
+      //  outward way was learnt from the park's landing 136 m south of the hall's front, and the walk up to the front from
+      //  there did not reach the door (section 3 stopped with no room to come out of). The front's own way out now:
+      //  'bu70-out', the street door for the bar; and in by the front itself, not the nearest door: from the Hacienda that is
+      //  the park's, behind its grille until chapter 4)
+      const front = () => G.room.exits.find((e) => e.to === 'bu70-out') || G.room.exits.find((e) => !e.room) || G.room.exits[0];
       const L = (dp._land ||= {});
-      if (!L[room]) { P.enter(room); P.enter('desert'); L[room] = { x: G.hero.pos.x, z: G.hero.pos.z }; }
+      if (!L[room]) { P.through(d.x, d.z); if (G.room?.id !== room) return { s, in: G.room?.id, learn: 'not in by ' + room + "'s front", at: dp.at() }; const e = front(); P.through(e.x, e.z); L[room] = { x: G.hero.pos.x, z: G.hero.pos.z }; }
       const ol = Math.hypot(L[room].x - d.x, L[room].z - d.z) || 1, ox = (L[room].x - d.x) / ol, oz = (L[room].z - d.z) / ol, sx = oz, sz = -ox;
       P.go(d.x + ox * 2.2 + sx * s * 1.0, d.z + oz * 2.2 + sz * s * 1.0, { tol: 0.4 }); P.settle();
       const i = P.through(d.x, d.z); const inn = G.room?.id, onIn = dp.onFloor();
-      const ex = G.room.exits.find((e) => !e.room) || G.room.exits[0], cc = G.room.center, el = Math.hypot(cc.x - ex.x, cc.z - ex.z) || 1, ix = (cc.x - ex.x) / el, iz = (cc.z - ex.z) / el;
+      if (G.room?.id === 'desert') return { s, in: inn, onIn, out: null, r: [i.r], at: dp.at() };   // (not in: said, not thrown)
+      const ex = front(), cc = G.room.center, el = Math.hypot(cc.x - ex.x, cc.z - ex.z) || 1, ix = (cc.x - ex.x) / el, iz = (cc.z - ex.z) / el;
       P.go(ex.x + ix * 1.6 + iz * s * 0.7, ex.z + iz * 1.6 - ix * s * 0.7, { tol: 0.4 });
       const o = P.through(ex.x, ex.z); return { s, in: inn, onIn, out: G.room?.id, onOut: dp.onFloor(), r: [i.r, o.r], at: dp.at() }; },
   };
@@ -78,10 +91,11 @@ const r1 = await ev(() => { const G = game, out = {};
   out.kiosk = dp.read('kiosk');
   out.hallFront = dp.go(35.0, 51.5);
   out.hallIn = P.enter('buhall'); out.inHall = G.room?.id;
-  out.hallOut = P.enter('desert'); out.outAt = dp.at();
-  // (DESERTWALK-2112: the east path's spot on the cove's shore, not in it: (57, −104) is the original's cove, 0.6 m of
-  //  water; the planner's probe has no wade floor, so from water deeper than 0.35 m it found no step and gave up)
-  out.eastPath = dp.go(54.0, -106.0, { maxT: 400 });
+  // (DESERTTESTS-2112: out by the hall's front, as this route was written; since ROOMS-161 step 2 P.enter('desert') takes
+  //  the hall's other way out, the low door to Temple-Park, and 1e began on the park's landing instead)
+  { const e = G.room?.exits?.find((x) => x.to === 'bu70-out'); out.hallOut = e ? P.through(e.x, e.z) : P.enter('desert'); if (out.hallOut.r !== 'entered' && G.room?.id === 'desert') out.hallOut = { r: 'entered', via: out.hallOut.r }; }
+  out.outAt = dp.at();
+  out.eastPath = dp.go(53.5, -104.0, { maxT: 400 });
   out.scope = dp.read('scope');
   out.barIn = P.enter('ih_hacienda'); out.inBar = G.room?.id;
   out.barOut = P.enter('desert');
@@ -108,8 +122,10 @@ const r2 = await ev(() => { const out = {}, R = dp.R();
   for (const [x, z] of [[36.2, 23.0], [34.6, 27.5], [35.9, 31.4], [39.3, 32.0], [41.0, 30.6], [40.2, 27.0], [36.2, 23.0]]) out.kiosk.push(dp.go(x, z, { tol: 0.6 }));
   // the Hacienda: round both houses, through the yard's gate and back
   out.hac = [];
-  // (DESERTWALK-2112: from the kiosk by the hall's south door, not round the cove's head through its water)
-  for (const [x, z] of [[48.0, -80.5], [54.0, -106.0], [55.6, -113.6], [57.6, -118.0], [55.6, -122.9], [50.0, -123.2], [44.0, -123.4], [36.0, -123.8], [35.8, -114.8], [41.0, -113.6], [45.5, -113.8], [45.5, -117.5], [45.5, -113.8], [54.0, -106.0]]) out.hac.push(dp.go(x, z, { tol: 0.6 }));
+  // (DESERTTESTS-2112: from the kiosk to the east path, 165 m, as 1e walks it (maxT 400): by the temple's forecourt
+  //  (55, -86), the way every walk from the north took, not along the inlet's shallows east of it)
+  out.hac.push(dp.go(55.0, -86.0, { tol: 0.6, maxT: 400 }));
+  for (const [x, z] of [[53.5, -104.0], [55.6, -113.6], [57.6, -118.0], [55.6, -122.9], [50.0, -123.2], [44.0, -123.4], [36.0, -123.8], [35.8, -114.8], [41.0, -113.6], [45.5, -113.8], [45.5, -117.5], [45.5, -113.8], [53.5, -104.0]]) out.hac.push(dp.go(x, z, { tol: 0.6 }));
   return out; });
 check('2a round the garden shelf, and into both gaps at the wall\'s foot; walking on, the wall stops him at its face (x −67.6 less his girth), not 0.5 m out', r2.garden.every((q) => q.r === 'arrived') && r2.wallX.every((x) => x < -67.0 && x > -67.6), { garden: r2.garden, wallX: r2.wallX });
 check('2b round the kiosk and its queue', r2.kiosk.every((q) => q.r === 'arrived'), r2.kiosk);
@@ -145,7 +161,7 @@ const r4 = await ev(() => { const G = game, out = {}; P.settle();
   out.temple = P.enter('butemple'); out.inTemple = G.room?.id, out.onT = dp.onFloor();
   out.back = P.enter('buhall'); out.inHall = G.room?.id; out.onH = dp.onFloor();
   out.out = P.enter('desert'); out.outRoom = G.room?.id;
-  out.path = dp.go(54.0, -106.0, { maxT: 400 }); out.scope = dp.read('scope');
+  out.path = dp.go(53.5, -104.0, { maxT: 400 }); out.scope = dp.read('scope');
   return out; });
 check('4a chapter 5: the garden, the kiosk and the telescope still there and read; the garden\'s line no longer the drought\'s', r4.chapter === 'steam' && /pupils' garden/i.test(r4.garden.said) && !/drought/.test(r4.garden.said) && /TOURS/.test(r4.kiosk.said) && /telescope/.test(r4.scope.said), r4);
 check('4b chapter 5: the upper hall on into the temple and back to the hall, both ways, on the floor; out to the island', r4.inTemple === 'butemple' && r4.onT && r4.inHall === 'buhall' && r4.onH && r4.outRoom === 'desert', { hall: r4.hall, temple: r4.temple, back: r4.back, out: r4.out });

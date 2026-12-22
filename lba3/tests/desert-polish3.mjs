@@ -126,8 +126,13 @@ const w3 = await ev((D6) => { const G = game, out = {};
 console.log('INFO step 3 walk', JSON.stringify(w3));
 check('3b walked from the research post to the park\'s gate (arrived) and the kiosk read: closed by order of the Project, tours', w3.toGate.r === 'arrived' && /TOURS|CLOSED/i.test(w3.kiosk.said), { toGate: w3.toGate, kiosk: w3.kiosk });
 check('3c through the park\'s gate, into the well\'s pen and to the well: arrived each time; the well read: in chapter 4 open (ROOMS-161, the owner 17.12: the planks pried off, a rope ladder down; ?rooms161=old boarded, no descent); out again', w3.through.r === 'arrived' && w3.pen.every((q) => q.r === 'arrived') && (/rooms161=old\b/.test(process.env.QUERY || '') ? /NO DESCENT/ : /rope ladder/).test(w3.well.said) && w3.back.every((q) => q.r === 'arrived'), w3);
-const tg = await ev(() => { const out = {}; dp.place(36, 21.5, 1.21); out.gate = dp.go(46.5, 25.3); out.past = dp.go(50, 27); return out; });
-check('3d the old southern gate is the track\'s gate to the dig: walked through it, no kiosk in the way', tg.gate.r === 'arrived' && tg.past.r === 'arrived', tg);
+// (DESERTTESTS-2112: past the gate he walked on to (50, 27), inside the dig's rim rope, through the gap DIGGATE-2112
+//  closed: the owner, 21.12, "I could get past before I put in the code". Chapter 4 here, the dig still shut: past the
+//  gate the track now ends at the dig's barrier, before its keypad (R.digGateSpot, the gate's own stand); with
+//  ?diggate2112=old the old walk into the rim)
+const DG21 = !/diggate2112=old\b/.test(process.env.QUERY || '');
+const tg = await ev((DG21) => { const out = {}; dp.place(36, 21.5, 1.21); out.gate = dp.go(46.5, 25.3); const s = dp.R().digGateSpot; out.past = DG21 ? dp.go(s.x - 3400, s.z) : dp.go(50, 27); out.shut = !game.rooms.desert.dig.gate.isOpen; return out; }, DG21);
+check('3d the old southern gate is the track\'s gate to the dig: walked through it, no kiosk in the way, on to the dig\'s barrier (shut in chapter 4)', tg.gate.r === 'arrived' && tg.past.r === 'arrived' && tg.shut, tg);
 // (each Kesh phase as story/desertlife.js keyFor picks the line: its phase() stubbed for the probe, then restored)
 const ks = await ev(() => { const L = game.story.dlife, out = {};
   for (const p of ['dry', 'wet', 'steam', 'after', 'evac', 'net', 'home']) { L.phase = () => p; out[p] = L.keyFor('dl_kiosk3'); }
