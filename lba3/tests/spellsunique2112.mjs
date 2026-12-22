@@ -288,7 +288,7 @@ if (PART !== 'new') {
   await browser.close(); ({ browser, page } = await launch({ width: 960, height: 540 }));
   const q0 = await toDig('&spells613=old');
   const q1 = await ev(() => { const G = game, D = G.rooms.desert.dig, h = G.hero; G.story.refreshCast(); G.step(0.3); const m = G.enemies.filter((e) => /^dmite\d$/.test(e.id));
-    const hp0 = m[0]?.hp; m[0]?.damage(1, h.pos); return { open: !!G.flags.c4_digOpen, up: !!D.nest?.up, shells: m.filter((e) => e.shelled).length, n: m.length, hurt: m[0]?.hp < hp0, obj: T.obj() }; });
+    const hp0 = m[0]?.hp; m[0]?.damage(1, h.pos); return { open: !!G.flags.c4_digOpen, up: !!D.nest?.up, shells: m.filter((e) => e.shelled).length, n: m.length, hurt: m[0]?.hp < hp0, obj: (G.updateObjective(), document.querySelector('#objective')?.textContent || '') }; });
   check('?spells613=old (this change on): the dig opens without the lightning; no nest, no shells (the ball hurts its mites); the ramps as before', q0.open && !q1.up && q1.shells === 0 && q1.hurt && !/crystal mites at the last ramp/.test(q1.obj), { q0, q1 });
 }
 await browser.close();
