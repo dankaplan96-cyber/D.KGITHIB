@@ -3651,7 +3651,9 @@ function buildFlatTown(W, root) {
       const CW = 0.25, xe = PROM.xi + 0.05 - 0.02, Lc = S.xa - xe, xm = (S.xa + xe) / 2, k = -rise / tr, zc = S.zS + CW / 2;
       const nose = (x) => TOWN_FLAT + rise * (1 + (S.xa - x) / tr), UP = PROM_H + 0.02 - nose(xe), line = (x) => nose(x) + UP;
       const foot = TOWN_FLAT - 0.6, hgt = line(xe) - 0.2 - foot, sh = (g) => g.clone().applyMatrix4(new THREE.Matrix4().makeShear(k, 0, 0, 0, 0, 0));
-      B.add(sh(wallBox(Lc, hgt, CW, 0.03)), rubS, xm, line(xm) - 0.2 - hgt / 2, zc);
+      // (FINISHCIT-2212: its courses level as the wall's it meets, laid by the metre after the shear: sheared with it, they ran
+      //  down the flight's slope)
+      B.add(boxUV(sh(wallBox(Lc, hgt, CW, 0.03)), WALL_TILE), rubS, xm, line(xm) - 0.2 - hgt / 2, zc);
       B.add(sh(bbox(Lc + 0.02, 0.22, CW + 0.06, 0.03, TILE.stone)), cope, xm, line(xm) - 0.11, zc);
       for (let i = 0; i < S.n; i++) { const xc = S.xa - (i + 0.5) * tr; if (xc < xe) break;
         physics.add({ type: 'box', x: xc, z: zc, hw: tr / 2 + 0.03, hd: CW / 2 + 0.03, rot: 0, top: TOWN_FLAT + (i + 1) * rise + 0.5, noStand: true, block: true, seeThrough: true }); }
