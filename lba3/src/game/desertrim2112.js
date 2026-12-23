@@ -69,7 +69,7 @@ const hash = (x, z) => { const s = Math.sin(x * 12.9898 + z * 78.233) * 43758.54
 const noise = (x, z) => { const i = Math.floor(x), j = Math.floor(z), u = x - i, v = z - j, a = u * u * (3 - 2 * u), b = v * v * (3 - 2 * v); return (hash(i, j) * (1 - a) + hash(i + 1, j) * a) * (1 - b) + (hash(i, j + 1) * (1 - a) + hash(i + 1, j + 1) * a) * b; };
 // (DESERTBLEND-2212: the ring's rocks cover its ground to the foot, so the paint of rock stops under them on the
 // land side (no strip of it round them) and goes on under the water on the sea's; ?desertblend2212=old, =old-rocks: as before)
-const TIGHT = (() => { try { const q = new URLSearchParams(globalThis.location?.search || '').getAll('desertblend2212').join(); return !/old(?!-(palms|ao))/.test(q); } catch { return true; } })();
+const TIGHT = (() => { try { const q = new URLSearchParams(globalThis.location?.search || '').getAll('desertblend2212').flatMap((v) => v.split(',')); return !q.includes('old') && !q.includes('old-rocks'); } catch { return true; } })();
 // rock here: the ring, and the big rock's foot inside the original's edge
 const rockHere = (x, z, h) => {
   const m = rimIn(x, z), sea = TIGHT && h < 0.12 && RUNS.some(({ rows: q }) => z > q[0][0] && z < q[q.length - 1][0] && x < (along(q, z, 1) + along(q, z, 2)) / 2);

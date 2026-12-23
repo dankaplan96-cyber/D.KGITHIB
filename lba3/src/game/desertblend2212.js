@@ -13,7 +13,7 @@ import { mergeGeos } from './kit.js';
 const Q = (() => { try { return new URLSearchParams(globalThis.location?.search || '').getAll('desertblend2212').flatMap((v) => v.split(',')); } catch { return []; } })();
 const on = !Q.includes('old');
 export const BLEND = { rocks: on && !Q.includes('old-rocks'), palms: on && !Q.includes('old-palms'), ao: !Q.includes('old-ao') };
-export const KEY2212 = '2212', BLEND_URL = 'assets/poly/desertblend2212.json', BLEND_ON = BLEND.rocks || BLEND.palms;
+export const KEYBLEND2212 = '2212', BLEND_URL = 'assets/poly/desertblend2212.json', BLEND_ON = BLEND.rocks || BLEND.palms;
 export const BLEND_KIT = makeKit(BLEND_URL, 'desertblend2212');
 
 const bytes = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
