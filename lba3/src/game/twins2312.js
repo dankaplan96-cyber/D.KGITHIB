@@ -53,10 +53,10 @@ const WEAR = {
 };
 const num = (h) => parseInt(h, 16), rgb = (n) => [n >> 16, (n >> 8) & 255, n & 255], PER = { pos: 9, nrm: 9, col: 9, si: 12, sw: 12 };
 const shade = (c, of) => { const k = (c[0] + c[1] + c[2]) / (of[0] + of[1] + of[2]); return k > 0.7 && k < 1.02 && c.every((x, i) => Math.abs(x - of[i] * k) < 1.7) ? k : 0; };
-const only = (P, keep) => { for (const k in PER) { const n = PER[k], from = P[k], out = []; for (const t of keep) for (let i = t * n; i < t * n + n; i++) out.push(from[i]); P[k] = out; } return P; };
+const only = (P, keep) => { for (const k in PER) { const n = PER[k], from = P[k], out = new Array(keep.length * n).fill(0); let o = 0; for (const t of keep) for (let i = t * n; i < t * n + n; i++) out[o++] = from[i]; P[k] = out; } return P; };
 // the height of the cloth under each point of a hat's lowest ring
 function seat(P, { of, below, on }) {
-  const pos = Array.from(P.pos), hat = num(of), cloth = num(on), ink = (t) => (P.col[t * 9] << 16) | (P.col[t * 9 + 1] << 8) | P.col[t * 9 + 2], T = [];
+  const pos = P.pos.slice(), hat = num(of), cloth = num(on), ink = (t) => (P.col[t * 9] << 16) | (P.col[t * 9 + 1] << 8) | P.col[t * 9 + 2], T = [];
   for (let t = 0; t < pos.length / 9; t++) if (ink(t) === cloth) { const q = P.pos.slice(t * 9, t * 9 + 9); if (Math.max(q[1], q[4], q[7]) > below - 0.3) T.push(q); }
   const top = (x, z) => { let y = -Infinity; for (const q of T) { const d = (q[5] - q[8]) * (q[0] - q[6]) + (q[6] - q[3]) * (q[2] - q[8]); if (Math.abs(d) < 1e-10) continue; const a = ((q[5] - q[8]) * (x - q[6]) + (q[6] - q[3]) * (z - q[8])) / d, b = ((q[8] - q[2]) * (x - q[6]) + (q[0] - q[6]) * (z - q[8])) / d; if (a < -1e-6 || b < -1e-6 || a + b > 1 + 1e-6) continue; y = Math.max(y, a * q[1] + b * q[4] + (1 - a - b) * q[7]); } return y; };
   for (let v = 0; v < pos.length / 3; v++) { if (ink(Math.floor(v / 3)) !== hat || pos[v * 3 + 1] > below) continue; const y = top(pos[v * 3], pos[v * 3 + 2]); if (y > below - 0.2 && y - 0.01 < pos[v * 3 + 1]) pos[v * 3 + 1] = y - 0.01; }
@@ -84,13 +84,14 @@ function hat2312(P, name, donor) {
 }
 export function wear2312(P0, name, POLY = {}, on = TWINS2312.on) {
   const W = on && WEAR[name]; if (!W || !P0?.pos) return P0;
-  const off = new Set((W.off || []).map(num)), P = { ...P0, col: Array.from(P0.col) }, keep = [];
+  const off = new Set((W.off || []).map(num)), P = { ...P0, col: P0.col.slice() }, keep = [], bare = P0.bones.map((b) => !!W.bare && /^tail/.test(b));
+  const part = (W.part || []).map(([a, b, at]) => [num(a), rgb(num(b)), at]), inked = (W.ink || []).map(([a, b]) => [rgb(num(a)), rgb(num(b))]);
   if (W.seat) P.pos = seat(P0, W.seat);
   for (let t = 0, T = P0.pos.length / 9; t < T; t++) {
-    const i = t * 9, q = [P0.col[i], P0.col[i + 1], P0.col[i + 2]], c = (q[0] << 16) | (q[1] << 8) | q[2]; if (off.has(c) || (W.bare && /^tail/.test(P0.bones[P0.si[t * 12]]))) continue; keep.push(t);
+    const i = t * 9, q = [P0.col[i], P0.col[i + 1], P0.col[i + 2]], c = (q[0] << 16) | (q[1] << 8) | q[2]; if (off.has(c) || bare[P0.si[t * 12]]) continue; keep.push(t);
     let to = null;
-    for (const [a, b, at] of W.part || []) if (c === num(a) && at(P0.bones[P0.si[t * 12]], P0.pos[i + 1])) to = rgb(num(b));
-    for (const [a, b] of W.ink || []) { const k = shade(q, rgb(num(a))); if (k) to = rgb(num(b)).map((x) => Math.round(x * k)); }
+    for (const [a, b, at] of part) if (c === a && at(P0.bones[P0.si[t * 12]], P0.pos[i + 1])) to = b;
+    for (const [a, b] of inked) { const k = shade(q, a); if (k) to = b.map((x) => Math.round(x * k)); }
     if (to) for (let k = 0; k < 9; k++) P.col[i + k] = to[k % 3];
   }
   const Q = keep.length < P0.pos.length / 9 ? only(P, keep) : P;

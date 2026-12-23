@@ -54,7 +54,7 @@ export function caps2312(P0, name, opt = CAPPED[name]) {
 const ink = (P, v) => (P.col[v * 3] << 16) | (P.col[v * 3 + 1] << 8) | P.col[v * 3 + 2], num = (h) => (h == null ? -1 : parseInt(h, 16));
 function push(P0, o0, name) {
   const o = { ...o0, cap: o0.cap.map(num), skin: o0.skin.map(num), hair: o0.hair.map(num), band: num(o0.band), peak: num(o0.peak) };
-  const P = { ...P0, pos: Array.from(P0.pos), nrm: Array.from(P0.nrm), aoMap: P0.aoMap && new Map(P0.aoMap) };
+  const P = { ...P0, pos: P0.pos.slice(), nrm: P0.nrm.slice(), aoMap: P0.aoMap && new Map(P0.aoMap) };
   const hb = P0.bones.indexOf('head'), eyeY = P0.eyes[0].pivot[1], cap = [], head = [];
   for (let v = 0, n = P0.pos.length / 3; v < n; v += 3) {
     if (P0.si[v * 4] !== hb || P0.sw[v * 4] < 0.5 || P0.pos[v * 3 + 1] < eyeY - 0.35) continue;

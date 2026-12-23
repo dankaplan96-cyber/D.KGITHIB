@@ -58,7 +58,7 @@ function hair(P0, name, L) {
   }
   const S = pieces(P0, T), locks = S.filter((s) => s.t.length === 40 && s.y[0] > 2), cap = S.find((s) => s.t.length === 108);
   if (!locks.length) return P0;
-  const P = { ...P0, pos: Array.from(P0.pos), nrm: Array.from(P0.nrm) };
+  const P = { ...P0, pos: P0.pos.slice(), nrm: P0.nrm.slice() };
   for (const s of locks) {
     // (under a hat: small and flat on the crown, inside it)
     if (L.hat || covered) { for (const v of s.v) { const p = at(P0, v); put(P, v, [p[0] * 0.6, 2.03 + (p[1] - 2.01) * 0.15, p[2] * 0.6 - 0.02]); } continue; }
@@ -99,7 +99,7 @@ function beard(P0, name, L) {
   const color = num(L.beard), head = P0.bones.indexOf('head'), T = [];
   for (let v = 0, n = P0.pos.length / 3; v < n; v += 3) if (ink(P0, v) === color) { let b = 0; for (let k = 1; k < 4; k++) if (P0.sw[v * 4 + k] > P0.sw[v * 4 + b]) b = k; if (P0.si[v * 4 + b] === head) T.push(v); }
   const S = pieces(P0, T); if (!S.some((s) => s.t.length === 80) || S.filter((s) => s.t.length === 64).length !== 2) return P0;
-  const P = { ...P0, pos: Array.from(P0.pos), nrm: Array.from(P0.nrm) }, FIFTH = Math.PI / 5;
+  const P = { ...P0, pos: P0.pos.slice(), nrm: P0.nrm.slice() }, FIFTH = Math.PI / 5;
   for (const s of S) for (const v of s.v) {
     const [x, y, z] = at(P0, v), e = Math.sign(s.x[0] + s.x[1]);
     if (s.t.length === 80) {   // (the pipe and the cone in it: ten corners round, three rings)
@@ -142,7 +142,7 @@ const ROBE = { from: 1.0, whole: 0.6, back: 0.5, front: 0.75, wide: 0.14, deep: 
 function robe(P0, name) {
   const hips = P0.bones.indexOf('hips'), left = P0.bones.indexOf('hipL'), right = P0.bones.indexOf('hipR');
   if (hips < 0 || left < 0 || right < 0) return P0;
-  const P = { ...P0, pos: Array.from(P0.pos), si: Array.from(P0.si), sw: Array.from(P0.sw), aoMap: P0.aoMap && new Map(P0.aoMap) };
+  const P = { ...P0, pos: P0.pos.slice(), si: P0.si.slice(), sw: P0.sw.slice(), aoMap: P0.aoMap && new Map(P0.aoMap) };
   let n = 0;
   for (let v = 0, N = P0.pos.length / 3; v < N; v++) {
     let h = 0; for (let k = 0; k < 4; k++) if (P0.si[v * 4 + k] === hips) h += P0.sw[v * 4 + k];

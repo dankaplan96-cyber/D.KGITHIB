@@ -25,7 +25,7 @@ const ink = (P, v) => (P.col[v * 3] << 16) | (P.col[v * 3 + 1] << 8) | P.col[v *
 // One model as loaded and its look (LOOKS). Returns a new model, the file's arrays untouched, or the same one.
 export function fit2312(P0, name, L, on = FIT2312) {
   if (!P0?.si || !L || PAIR.has(name)) return P0;
-  const t0 = performance.now(), M = { P0, P: null, mine: () => (M.P ||= { ...P0, pos: Array.from(P0.pos), nrm: Array.from(P0.nrm), col: Array.from(P0.col), si: Array.from(P0.si), sw: Array.from(P0.sw), aoMap: P0.aoMap && new Map(P0.aoMap) }) };
+  const t0 = performance.now(), M = { P0, P: null, mine: () => (M.P ||= { ...P0, pos: P0.pos.slice(), nrm: P0.nrm.slice(), col: P0.col.slice(), si: P0.si.slice(), sw: P0.sw.slice(), aoMap: P0.aoMap && new Map(P0.aoMap) }) };
   if (on.belts && !OVER.has(name)) belt(M, name, L);
   if (on.aprons && L.apron) apron(M, name, L);
   if (on.pockets) pockets(M, name, L);
