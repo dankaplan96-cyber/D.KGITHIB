@@ -312,7 +312,8 @@ export class Regions {
     // KITWAIT-2312: Desert Island never without its files. In play the card waits for them (buildAsync). Under the tests'
     // fixed stepping it is built on the spot, before they were asked for, and stood without Tarra's house, the street lamps,
     // the breakwater, which no code draws in their place, and the town without its soft shade (aobake.js: "a block changed")
-    if (gid === 'desert' && globalThis.game?.testFreeze) kitsNow613(gid);
+    // (OLDSHIP-2312: the temple's old transport the same: its fallback is the old hull)
+    if ((gid === 'desert' || gid === 'butemple' || gid === 'bu161') && globalThis.game?.testFreeze) kitsNow613(gid);
     const t0 = performance.now(), S = this.S, n0 = S.children.length, m = this.mode;
     this.mode = 'peek';   // (a builder never builds another area)
     let rooms;
