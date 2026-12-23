@@ -6,6 +6,7 @@
 //   sign      the SCHOOL OF MAGIC board: from inside the bank to in front of it, at the lane's bend, facing the inner gate
 //   store     the core store's front: the ridge's slope came up through the doorway; the ground is cut to the sill as far
 //             as the front's own body, which stands over the cut
+//   tours     the tours board beside the core store: its line ran out over both ends of the board; the same words, sized to it
 // Local metres (desert.js's frame). No imports: desert1812/crater.js and bu70.js read this.
 const OFF = (() => { try { return (new URLSearchParams(globalThis.location?.search || '').get('desertfix2312') || '').split(','); } catch { return []; } })();
 export const FIX2312 = (part) => !OFF.includes('old') && !OFF.includes('old-' + part);
@@ -13,13 +14,18 @@ export const FIX2312 = (part) => !OFF.includes('old') && !OFF.includes('old-' + 
 // the lane's floor: every level point (0.30 m) lies in this box, all else in it is bank. The paving's outline runs over the
 // level ground only, its long sides straight (the ground's metre grid rises in right-angled notches along this diagonal
 // lane: the slab stops at their inner corners, the bits of flat ground outside it are rock as the banks are)
-export const LANE_SLAB = FIX2312('school') ? { x0: -5.3, x1: 8.6, z0: -11.8, z1: 1.2, y: 0.3, drop: 0.025,
-  pts: [[-4, -11.8], [-4, -11], [-3, -10], [-1, -8], [1, -8], [1, -4], [-1, -2], [-1, -1], [1, -1], [1, 1.2], [5, 1.2], [5, 1], [6, 0], [7, 0], [8, -1], [8, -2], [6, -2], [2, -7], [2, -9], [-1, -9], [-1, -11.8]] } : null;
+export const LANE_SLAB = FIX2312('school') ? { x0: -5.3, x1: 8.6, z0: -12.2, z1: 1.2, y: 0.3, drop: 0.025,
+  pts: [[-4, -12.15], [-4, -10], [-3, -9], [-2, -8], [1, -8], [1, -4], [-1, -2], [-1, -1], [1, -1], [1, 1.2], [5, 1.2], [5, 1], [6, 0], [7, 0], [8, -1], [8, -2], [6, -2], [2, -7], [2, -9], [-1, -9], [-1, -12.15]] } : null;
 const inSlab = (x, z) => LANE_SLAB && x > LANE_SLAB.x0 && x < LANE_SLAB.x1 && z > LANE_SLAB.z0 && z < LANE_SLAB.z1;
 // the ground's paint on the lane and its banks: rock (the gully's sand east of x 6.5 stays)
-export const laneRock = (x, z) => !!inSlab(x, z) && !(x > 6.5 && z < -3);
+export const laneRock = (x, z) => !!inSlab(x, z) && z > -11.9 && !(x > 6.5 && z < -3);
 // the ground is drawn a little lower under the slab, so the two are never in one plane (he walks on the slab's height)
 export const laneVisY = (x, z, h) => (inSlab(x, z) && h < LANE_SLAB.y + 0.025 ? h - LANE_SLAB.drop : h);
+
+// the walked ground made level with the lane: the inner gate's step on the sand side (its row of ground there rolled 1 to
+// 8 cm), and two points of the bank's foot (0.54, 0.64 m) whose metre steps cut notches into the edge just inside the gate
+const near = (a, b) => Math.abs(a - b) < 0.5;
+export const laneGround = (x, z, h) => (LANE_SLAB && ((x > -4.5 && x < -0.5 && near(z, -12) && h < 0.42) || (near(x, -4) && near(z, -9)) || (near(x, -3) && near(z, -8))) ? LANE_SLAB.y : h);
 
 export const SIGN_AT = FIX2312('sign') ? { x: 0.35, z: -7.05, ry: 2.6, y: 0.3 } : null;
 
