@@ -104,3 +104,33 @@ when the mills stop, and says so. Talks outdoors are filmed well.
 | Z8 | The goal says "Stop Vesk on the platform". Then he talks, and Vesk leaves through the floor. | After a chapter of work for this meeting, the player does nothing in it. | Give him one act: a last throw that jams the hatch and wins a prize (Vesk drops the survey sheet), whether or not Vesk gets away. **M** | played |
 | Z9 | The console scene starts with a gate lamp in the lens (B13), and three lines are spoken from behind the barrier (B14). | It is the turn of the story: the shaft is sealed. | A fixed camera over the console, from the street side. **S** | played at reading pace |
 | Z10 | From the shield to the desert there are 26 lines with one short walk between them. Then two days of travel pass in one sentence. | It is the longest stretch without a decision so far. | Cut the console talk by half (Arthur's radio line is the strong one) and show the ferry at sea for five seconds. **S** | played |
+
+### Chapter 5: Steam (Kesh, the condenser hall, the vent)
+Played at reading pace: 7.5 minutes for the script, 5 acting and 2.3 in talk, 33 lines, 680 metres.
+
+**Strengths.** The clearest chapter so far: one problem (steam under the village), one machine, one result. Dallan
+changes sides because Twinsen quotes his own words back to him, which is good writing. The jar for a shovel is short and funny.
+
+| # | What the player sees | Why it matters | Fix | How sure |
+|---|---|---|---|---|
+| S1 | The glider goes from the hangar floor straight to the snow, already landed (C1, C2). The launch is one line of text. | This is the chapter's big moment, and it is skipped. | Ten seconds of film: the roof, the wind, the dunes below. Later perhaps a short steered glide. **M** | played |
+| S2 | The vent opens and two plumes rise "far to the south", but the picture shows Twinsen, a bush and a cliff (C3). | The reward for the whole chapter is told, not seen. | Turn the camera to the plumes for three seconds. **S** | played |
+| S3 | A bush covers half of Twinsen in all of Dallan's talk (C4). | The best talk of the chapter. | Move the bush 2 m. **S** | played at reading pace |
+| S4 | In the landing talk the glider's wing hides Hesk and Twinsen (C5). | First picture of a new land. | Turn the glider a quarter, or stand Hesk at its nose. **S** | played |
+| S5 | The light from the open hatch is a thick white cone that looks solid (C6). | It reads as an object. | Half the opacity, soft edges. **S** | seen |
+
+### Chapter 6: The Pass (the gorge, Lhar, the rope lift)
+Played at reading pace: 9 minutes for the script, 4 acting, 4 in talk, 1 in scenes, 46 lines, 435 metres.
+
+**Strengths.** **The winch is one of the best ideas in the game.** The three knocks he has heard since the kitchen
+become a thing he plays: crank in the quiet, stop for the kick. People he has met stand on the platform, and he
+sees each of them go up. Felling the dead tree for a bridge is found by looking. Pim's "I licked it once" is the
+right humour. The village and the monastery look good (D1, D2).
+
+| # | What the player sees | Why it matters | Fix | How sure |
+|---|---|---|---|---|
+| L1 | The goal says "watch the gauge by the winch, crank only on green" before Tashi and Dawa have said a word about the kicks. | The rule is given away, and then the talk explains it again. | Goal: "Winch Tashi and Dawa up". The gauge and the talk are enough. **S** | played |
+| L2 | The wizard stands with his back to the camera in the middle of every winch picture (D3). | He covers the platform, which is what matters. | Send him to the right of the crates after the ward. **S** | played |
+| L3 | Yorna is so large that her head or belly covers whoever else speaks (D4, D5). | Tashi's warning and the goodbye with Pim are lost behind her. | In talks of three or more, stand her at the back; or give the camera search her real width. **S to M** | played at reading pace |
+| L4 | Yorna, station, Pim, icefall, Pim, station, Yorna: six walks for one fuse. | It is the third "first do me a favour" in three chapters (rope, jar, kite). | Let Pim follow him to the icefall, and hand over the fuse there. **S** | played |
+| L5 | The cliff behind the lift is one flat dark sheet. | It is the backdrop of the whole second half. | Ledges with snow, icicles, a little colour change. **M** | seen |
