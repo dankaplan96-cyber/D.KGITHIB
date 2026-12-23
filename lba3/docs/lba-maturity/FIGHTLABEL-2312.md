@@ -20,23 +20,65 @@ One part changed at a time (`labeltest.mjs`; the same label, one run each, other
 | no strip | 20 ms | none |
 | nothing shown | 19 ms | none |
 
-So the rings first, then the strip's drawn signs; the emoji's font is the layout; the flash is nothing.
+A second run of each part, 23.12 at noon: a letter 78 ms (program 82), no flash 92 (97), no drawn signs 98 (102), **no rings 20 (16)**, the
+rings as a border 22 (14). So it is the rings round the strip's signs, a `box-shadow` on a circle. The emoji's font is only the
+layout; the flash is nothing. (The first table's "no rings" run still had a frame of 43 ms; the second did not.)
+
+A border instead of the shadow would need no big program, but it does not look the same: 6 % of the strip's pixels differ at 1x, by up
+to 46 of 255 (1x, 1.25x and 1.5x, on a dark and a light ground; the shadow against itself: none). Not taken; the look stays.
 
 ## 2. The cure
 
 `src/game/hudwarm.js`: while the game loads, a copy of the label with its strip open and every sign in it lies over the loading
 picture at an opacity of 0.002, and goes as soon as the browser says it was painted (Element Timing; where it cannot say, two
-frames and 1.5 s). The label itself is not touched. `?fightlabel=old`: as before. Test: `tests/fightlabel2312.mjs`.
+frames and 1.5 s). The weapon selector's ring lies there with it (section 3). The label and the ring themselves are not touched.
+It is done once, as the page loads, before the title: New Game and Continue both come after it. `?fightlabel=old`: as before. Test:
+`tests/fightlabel2312.mjs`.
 
-@@RESULT@@
+RTX 4060, 1366x768, Chrome, **two other test browsers running**: a first look, not the final numbers.
+
+| First opening of | Runs | With the cure: longest frame | Program built | Without: longest frame | Program built |
+| --- | --- | --- | --- | --- | --- |
+| the label's strip, 1x | 5 and 3 | 19, 20, 21, 23, 31 ms | none in any | 117, 136, 275 ms | 113, 119, 175 ms |
+| the label's strip, 1.5x | 2 and 1 | 21, 22 ms | none in any | 82 ms | 87 ms |
+| the selector ring, 1x | 2 and 2 | 20, 22 ms | none in any | 116, 129 ms | 98, 118 ms |
+| the selector ring, 1.5x | 1 and 1 | 34 ms | none | 108 ms | 89 ms |
+
+The copy lay there for 0.46 to 0.65 s under the loading picture, and the browser said each time that it was painted.
+
+**The whole fight is not decided.** Nine runs a side; the PC's load, noted in the last eight, 58 to 81 % on average. Longest frame, in the order run:
+
+- with the cure 466, 411, 465, 387, 486, 536, 54, 766, 268 ms
+- without 89, 216, 106, 88, 320, 769, 72, 467, 968 ms
+
+Over 300 ms: 7 of 9 with, 4 of 9 without. Those frames are far longer than what is cured here, so they hide it. What speaks for the
+busy PC: in the profiles the time lies inside functions that do next to nothing (225 ms in `setFromEuler`, 253 ms in `lookAt`, the
+second one without the cure), and in the eight runs with a watcher in a process of its own, the watcher often stood still in the same
+second (up to 1.2 s), the load at 90 to 100 %; not beside every long frame. What speaks against: the side with the cure had more of
+them. Nothing in the cure runs in play, but **that is reasoning, not a measurement**. A quiet window has to show that the cure adds
+no long frame to a fight; until then the row stays open.
+
+Not tried: the desktop app, a slower machine.
 
 ## 3. What else first appears in play
 
-From reading the styles; @@FIRSTS@@
+Copies of the game's own elements, filled and shown one after another in play, three runs (in the first two the ring was not yet in the
+cure). A program that one of them builds is there for those after it, so the three the cloud asked about came first, in two orders.
+
+| Shown | Longest frame | Program built | |
+| --- | --- | --- | --- |
+| selector ring | 77, 92 ms; in the cure 22 | 79, 93 ms; in the cure none | **added**: the dashed circle in its middle; without it 24 ms |
+| talk box | 19 to 20 ms | none | left out |
+| boss bar | 19 to 22 ms | none | left out |
+| game over | 19 to 29 ms | 18 to 28 ms, two | left out: no long frame, and play has stopped |
+| behaviour menu | 19 to 26 ms | 11 to 13 ms | left out: no long frame here; a slower machine may feel it |
+| the weapon's strip | 19 to 21 ms | none | in the cure already |
+| found object, chapter card | 19 to 21 ms; 64 and 66 once | none | left out: nothing is built; the one run is the busy PC's |
+| prompt, life and magic, goal, compass, floating signs, hop-pack gauge | 19 to 22 ms | none | left out |
 
 ## 4. What the fight throws away
 
-About 54 MB a second in that fight (14.7 s, sampled at 64 KB; desktop, "dig"). 31 small collections, the longest 3 ms, no full
+The places and the shares are measured, the reasons come from reading the code. About 54 MB a second in that fight (14.7 s, sampled at 64 KB; desktop, "dig"). 31 small collections, the longest 3 ms, no full
 one: no long frame here. A slower processor pays more for each. The ten largest places, and a proposal each. **Nothing of this is
 built.**
 

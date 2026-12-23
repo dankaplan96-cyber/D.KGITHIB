@@ -326,6 +326,13 @@ export class HUD {
     el.prepend(st); el.querySelector('.ready').after(cool);
     return el;
   }
+  // and of the selector ring, with a sign, a picked and an empty slot
+  selectorCopy() {
+    const el = $('#wsel')?.cloneNode(true); if (!el) return null;
+    el.classList.remove('hidden');
+    [...el.querySelectorAll('.slot')].forEach((s, i) => { const w = ['fists', 'ball', 'sword', 'lightning'][i % 4]; s.className = ['slot sel', 'slot', 'slot', 'slot empty'][i % 4]; s.innerHTML = `${this.wpIcon({ magicLevel: 1 }, w)}<small>${this.wpName({}, w)}</small>`; });
+    return el;
+  }
   // POCKET-SET: the pocket set's dial on the weapon pill while it is held out: the needle swings from rest (nothing
   // that hums within POCKET.sense) to the far end (right on top of it), the face lights with each pip of the whistle —
   // the same reading as the sound, for a player with the sound off. Returns whether it shows.

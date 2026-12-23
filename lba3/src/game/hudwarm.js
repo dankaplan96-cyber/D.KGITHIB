@@ -3,6 +3,7 @@
 // the first swap), and Chrome's graphics process then built the program that draws the rings round its signs: 86 to 98 ms,
 // the game's own picture waiting behind it; the page's search for the font of the fist's sign (8 to 21 ms) came with it.
 // Now a copy of the label, its strip open and with every sign, is painted while the game loads, and taken away again.
+// With it a copy of the weapon selector's ring: its dashed circle built one of 79 to 118 ms at the first opening.
 // It has to be painted for real: Chrome builds nothing for what is hidden, covered or fully clear. So it lies over the
 // loading picture, clear to one part in 500 (as the loading pictures themselves wait: css #load-art .sl), at the label's
 // own size and pixel ratio. No click reaches it, nothing reads it aloud.
@@ -21,16 +22,16 @@ function shown(el, name) {
   return new Promise((r) => { const o = new PerformanceObserver((l) => { if (l.getEntries().some((e) => e.identifier === name)) { o.disconnect(); r(true); } }); o.observe({ type: 'element' }); });
 }
 
-// `make()`: the copy to paint, `mark(copy)`: the text in it that is waited for. Resolves with the ms it lay there and
+// `make()`: the copies to paint, `mark(copies)`: the text in them that is waited for. Resolves with the ms it lay there and
 // whether the browser said it was painted
-export async function warmHud(make, mark = (el) => el) {
+export async function warmHud(make, mark = ([el]) => el) {
   if (!HUDWARM || typeof document === 'undefined') return null;
   const box = document.createElement('div'), t = performance.now();
   box.id = 'hudwarm'; box.setAttribute('aria-hidden', 'true'); box.inert = true; box.style.cssText = CSS;
   let painted = false;
   try {
-    const el = make(), seen = shown(mark(el), 'hudwarm');
-    box.append(el); document.body.append(box);
+    const els = make().filter(Boolean), seen = shown(mark(els), 'hudwarm');
+    box.append(...els); document.body.append(box);
     if (seen) painted = await Promise.race([seen, wait(LAST_MS).then(() => false)]);
     else { await frame(); await frame(); await wait(BLIND_MS); }
   } finally { box.remove(); }

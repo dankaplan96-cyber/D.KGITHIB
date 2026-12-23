@@ -999,7 +999,7 @@ class Game {
     await nextPaint(); lap('paint');
     this.audio.prepare?.();
     warmStage(itemStage, () => this.state === 'loading' || this.state === 'title').then((r) => { this.loadTimes.itemStage = r; }, () => { /* made on its first use, as before */ });   // (STUTTER-2212: not waited for; never in play or a film)
-    warmHud(() => this.hud.weaponCopy(WEAPONS.map((w) => this.hud.wpIcon({ magicLevel: 1 }, w))), (el) => el.querySelector('.name')).then((r) => { this.loadTimes.hudWarm = r; }, () => { /* drawn first where it is first shown, as before */ });   // (FIGHTLABEL-2312)
+    warmHud(() => [this.hud.weaponCopy(WEAPONS.map((w) => this.hud.wpIcon({ magicLevel: 1 }, w))), this.hud.selectorCopy()], ([el]) => el.querySelector('.name')).then((r) => { this.loadTimes.hudWarm = r; }, () => { /* drawn first where it is first shown, as before */ });   // (FIGHTLABEL-2312)
     // (P156: and the title's track decoded on it now, from the bytes fetched as the page started: ready before the title)
     this.titleMusic = this.audio.music?.preload?.(this.audio._pre) || Promise.resolve(null);
     lap('audioContext');
