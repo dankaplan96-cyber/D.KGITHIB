@@ -61,6 +61,7 @@ export class MosqIn extends ChapterBase {
     const f = this.f, Hq = this.Q('mq_queen'), A = this.Q('mq_arena');
     if (Hq?.gate) { const G = Hq.gate; G.open = !!f.mq_open; G.g.visible = !G.open; G.col.enabled = !G.open; }
     if (A?.doors) {
+      A.tick = (dt) => this.moveDoors(dt);
       for (const D of A.doors) {
         const won = f.mq_won && f.mq_wonDoor === D.n;
         if (!D.anim) this.setDoor(D, won ? 0 : 1);
@@ -75,7 +76,10 @@ export class MosqIn extends ChapterBase {
   }
   // a door's bars and curtain rolled up into the lintel (s 0) or down (s 1)
   setDoor(D, s) { D.g.scale.y = Math.max(0.04, s); D.g.position.y = 2 * L + 2.3 * (1 - Math.max(0.04, s)); D.g.visible = s > 0.05; D.shut = s; }
-  update(dt) {
+  // (from the arena's own updaters, which run while a line stands: the story's update does not, and the bars went up only
+  //  after "the bars drop back" had been read)
+  update() {}
+  moveDoors(dt) {
     const A = MQ.mq_arena; if (!A?.doors) return;
     for (const D of A.doors) {
       const a = D.anim; if (!a) continue;

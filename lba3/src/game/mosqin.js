@@ -506,6 +506,7 @@ function arena(scene, physics) {
     }
     for (const gk of kits) gk.flush();
     const st = { t: 0, cheer: 0, laugh: 0 };
+    R.updaters.push((dt) => Q.tick?.(dt));   // (the doors' bars: story/mosqin.js moveDoors)
     R.updaters.push((dt) => {
       st.t += dt || 0; st.cheer = Math.max(0, st.cheer - (dt || 0)); st.laugh = Math.max(0, st.laugh - (dt || 0));
       crowd.forEach((g, q) => { const amp = st.cheer > 0 ? 0.35 : st.laugh > 0 ? 0.12 : 0.03, sp = st.cheer > 0 ? 9 : st.laugh > 0 ? 14 : 2; g.position.y = Math.abs(Math.sin(st.t * sp + q * 1.7)) * amp; g.rotation.z = st.laugh > 0 ? Math.sin(st.t * 7 + q) * 0.004 : 0; });

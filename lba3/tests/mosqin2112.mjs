@@ -285,10 +285,12 @@ check('a save in the arena after the win → Continue: back in it, on its floor;
 iso('chapter 6 again by its flags, the gate opened by flag (mq_open), the Blowtron bought at Nara\'s (by flag)');
 await ev(() => { setChapter('pass', { c6_started: true, mq_asked: true, mq_met: true, mq_open: true }); Object.assign(game.hero.arms, { blowgun: true, darts: 6, blowtron: true }); });
 const paid = await ev(() => { const G = game, f = G.flags, A = MQ.mq_arena; toRoom('mq_queen'); const w0 = mqWalk('mq_queen', [42, 9]); const t = exitTo('mq_arena'); if (t.to !== 'mq_arena') return { w0, t }; const d = f.mq_door, D = A.doors[d], coins = G.hero.coins;
-  const w = mqWalk('mq_arena', cellOf('mq_arena', D.front.x, D.front.z)); const u = P.use(D.front.x, D.front.z, { kind: 'mq_door', near: 1.0 }).r; G.step(1); P.settle();
-  return { t: t.to, w: w.r, u, won: !!f.mq_won, paid: !!f.mq_paid, coins: [coins, G.hero.coins] }; });
+  const w = mqWalk('mq_arena', cellOf('mq_arena', D.front.x, D.front.z)); P.go(D.front.x, D.front.z, { tol: 0.6 }); P.face(D.front.x, D.front.z - 2); const u = P.target()?.kind === 'mq_door' ? 'used' : 'no prompt'; P.tap('KeyE', 0.9); const open = [G.state, +D.shut.toFixed(2)]; P.settle(); G.step(1); P.settle();
+  return { t: t.to, w: w.r, u, open, won: !!f.mq_won, paid: !!f.mq_paid, coins: [coins, G.hero.coins] }; });
 const paidL = await said();
 check('with the Blowtron bought at Nara\'s: the right door pays its price, 35 kashes ("have its price back")', paid.t === 'mq_arena' && paid.u === 'used' && paid.won && paid.paid && paid.coins[1] - paid.coins[0] === 35 && has(paidL, /have its price back/), { paid, paidL });
+
+check('the bars go up while the crowd\'s line stands, not after it', paid.open?.[0] === 'dialog' && paid.open[1] < 0.1, paid.open);
 
 // ================================================================ after the win: the later states
 iso('chapter 9 (council) and chapter 10 (network) by their flags, the trial won by flag');
