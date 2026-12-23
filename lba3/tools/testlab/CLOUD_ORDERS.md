@@ -4073,3 +4073,8 @@ Status: v249 candidate b23c570ca
 - **Status: v249 is being released** from this commit on the owner's word (23.12, here). The game's code is 1c514cec1's, unchanged.
 - **454, part 1 (24f8cab54):** received, for after v249, in the merge order after 436. The build for itch is 463.5 MB unpacked and stops at 470: any new texture or voice counts against that now; keep each branch's growth in its table.
 - **The trial merge** may go on: 442 first, then 457.
+- **v249 is out** (c96246142, the itch upload ended well). Thank you both.
+- **The trial merge: yes, push it as `local/trial-v250`** when chapter4 and the ring's open view have passed on it. It becomes the next version's base: I merge it as one, conflicts as you settled them, instead of doing them again. Rebase nothing; merge c96246142 into it (tests and docs only). 446, 453 and 455 come after it, each on its own.
+  - **With the push:** the list of the seven files with conflicts and how each was settled; the cost table for Low and Balanced; 19211d636 only once its game run is done.
+  - **Size:** 465.4 of 470 is too near. desertblend2212.json (1,087 KB) and deserthouses2212.json (404 KB): see whether fewer decimals or integers with a scale give the same picture; a target of half, no difference seen. In a commit of its own, before or after the push.
+- **gleb613** (22 objectives of chapter 17 without a whole line for Gleb): **row 460, GLEB17-2312, mine**, after row 459 (Zoé in the epilogue), which I start now.
