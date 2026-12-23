@@ -27,6 +27,7 @@ const WALL512 = (() => { try { return new URLSearchParams(globalThis.location?.s
 import { prefetchTitleMusic, MOODS } from './engine/music.js';
 import { driveMouth, setVoiceMode } from './engine/voice.js';
 import { Perf, gpuQuality, oldGpuQuality, integratedGpu, startupMark, startupReport } from './engine/perf.js';
+import { installDepthTwins } from './engine/depthtwins.js';
 import { Bench } from './engine/bench.js';
 import { StutterLog, STUTTER_URL } from './engine/stutterlog.js';   // (STUTTER-2212: the stutter recorder, off by default)
 import { arm613, save613, PERF613MENU } from './engine/perf613run.js';   // (PERF-RESEARCH-613: `?perf613run` starts the laptop's benchmark run once a game is in play)
@@ -41,6 +42,11 @@ import { Q294, MENU_QUALITIES, chipFor } from './engine/quality294.js';   // (QU
 import { presetKey, shownKey } from './engine/low613.js';   // (LOW-613: the menu's Low is the new Low, half way to Balanced; `?low613=old` the old one)
 // BENCH-613 (the user, 7.12): the benchmark under Settings → Display → Advanced; `?bench613=old`: only with ?bench / ?dev, as before
 const BENCH613 = typeof location === 'undefined' || !/[?&]bench613=old\b/.test(location.search);
+// (STUTTER-2212: every load shows the loading picture before the save is applied; `?stutter2212=old` or `old-loadpic`: only
+//  a load that builds the save's own areas did, and the title stood still through whatever else the load did)
+// (STUTTER-2212: the cast's definitions are read without building the areas they name; `old` or `old-cast`: as before)
+const CASTPEEK = !/^(old|.*\bold-cast\b.*)$/.test(typeof location === 'undefined' ? '' : (/[?&]stutter2212=([\w,-]+)/.exec(location.search)?.[1] || ''));
+const LOADPIC = !/^(old|.*\bold-loadpic\b.*)$/.test(typeof location === 'undefined' ? '' : (/[?&]stutter2212=([\w,-]+)/.exec(location.search)?.[1] || ''));
 const LOAD613 = typeof location === 'undefined' || !/[?&]perf613load=old\b/.test(location.search);   // (PERF-RESEARCH-613: a loaded save's new areas' programs made before its first frame)
 // AUTO-316 (the user, 3.12: "cancel Auto; I want the default to be Balanced"): Graphics has no Auto chip, a new player starts on
 // Balanced, and one time everyone still on Auto moves to Balanced (a preset picked by hand stays). `?auto316=old`: Auto as before.
@@ -606,6 +612,7 @@ class Game {
     warmMark(warmMaterial);   // (the enemies' "?" / "!" sprites: noticemark.js)
     this.renderer.warmSync = () => syncWarm(this.scene);   // (PERF-167 A: materials drawn only later, prepared with the scene: warmup.js)
     this.perf = new Perf(this.renderer.renderer); this.perf.game = this;
+    installDepthTwins(this.renderer.renderer);   // (PERF-613: the shadow pass's depth program worked out once per kind of caster)
     // (PERF-BATTERY: the static casters drawn into a cached shadow map only when needed: engine/shadowcache.js)
     this.shadowCache = new ShadowCache(this.renderer.renderer, this.env.sun, () => this.shadowCull.area, () => LOD_BATCHES.map((b) => b.mesh));
     // (PERF-BATTERY-2: still instanced casters join the cache, but not the vegetation tiles that switch detail with distance)
@@ -1111,11 +1118,12 @@ class Game {
   }
   // builds the areas not built yet under the loading screen (a load, the benchmark); resolves when done (under the
   // tests' fixed stepping: at once)
-  buildAreas(ids, text = 'Loading…') {
+  // (`shown`: the caller's own picture, up already, and hidden by the caller)
+  buildAreas(ids, text = 'Loading…', shown = null) {
     if (!this.regions.missing(ids).length) return Promise.resolve();
     if (this.testFreeze) { for (const id of ids) this.regions.ensure(id, 'load'); return Promise.resolve(); }
-    const card = new ArriveCard(text, true);
-    return this.regions.buildAsync(ids, 'load', async (i, n, gid, est) => { card.step(i, n, est); await nextPaint(); }).finally(() => card.hide());
+    const card = shown || new ArriveCard(text, true);
+    return this.regions.buildAsync(ids, 'load', async (i, n, gid, est) => { card.step(i, n, est); await nextPaint(); }).finally(() => { if (!shown) card.hide(); });
   }
   // the areas a save needs as it loads: the room it stands in and the areas of its chapter
   saveAreas(s) { return [...(s?.room ? [s.room] : []), ...(CHAPTER_AREAS[s?.flags?.chapterKey] || [])]; }
@@ -1156,7 +1164,13 @@ class Game {
     if (wait.size) setTimeout(() => LATE_POLYS.push(...wait), 1000);   // (one in a conversation: a second later)
   }
   // the cast of an area just built: NPCs that waited for its spots go there, its enemies are made
+  // (STUTTER-2212: always read without building: regionBuilt did, but a call from the story (life165.js, on the first room
+  //  after a load; ballastra.js, balances.js) read `rooms.zeelich` and the like for the others' places and built up to ten
+  //  areas on the spot. Someone whose area is not built waits hidden and is placed with its build, as at startup)
   addActors() {
+    if (CASTPEEK) this.regions.peek(() => this.addActorsNow()); else this.addActorsNow();
+  }
+  addActorsNow() {
     this._acWarm = true;   // (ARM-COST: their body profiles, ahead of their first poses)
     for (const d of this.story.npcDefs()) {
       const n = this.npcs.find((x) => x.def.id === d.id);
@@ -2091,14 +2105,29 @@ class Game {
     this.beginPlay();
     this.story.start();
   }
+  // STUTTER-2212: once a frame of play is on the canvas (the frames wait while a load's programs are made: gfxHold)
+  whenDrawn(fn) {
+    const t0 = performance.now(); this._draws = 0;
+    const look = () => { if (this._draws > 0 || performance.now() - t0 > 6000) fn(); else requestAnimationFrame(look); };
+    requestAnimationFrame(look);
+  }
   // loads the autosave, or a manual slot's key (SAVE-SLOTS: Load Game); either goes through the same migration
-  startContinue(key = SAVE_KEY) {
+  startContinue(key = SAVE_KEY, ready = false) {
+    if (LOADPIC && this._loadingAreas && !ready) return;   // (a second press while the picture is up: that load is on its way)
     const raw = store.get(key);
     let s = null; try { s = migrateSave(raw); } catch { s = null; }
     // LAZY-REGIONS: the areas the save stands in that are not built yet are built first, under the loading screen
     // (the newest save's are built at startup: Continue goes straight on; under the tests' fixed stepping: at once)
     // (EXP-2: a save from chapter 11 on in the expanded campaign: the Ballastra cast's models too, story/ballastra.js)
     const cast = !!s?.flags && !s.flags.exp_base && ORDER.indexOf(s.flags.chapterKey) >= ORDER.indexOf('ballastra') && !castReady();
+    // (STUTTER-2212: the picture first, painted, whatever the load then has to do; gone with the first frame of play)
+    if (LOADPIC && s && !this.testFreeze && !ready) {
+      const build = this.regions.missing(this.saveAreas(s)).length > 0 || cast, pic = new ArriveCard('Loading…', true, true);
+      this._loadingAreas = true; if (build) this._loadBuilt613 = true;   // (PERF-RESEARCH-613, as below)
+      nextPaint().then(() => Promise.all([this.buildAreas(this.saveAreas(s), 'Loading…', pic), cast ? readyCast() : null])).catch((e) => console.warn('area build failed', e))
+        .then(() => { try { this.startContinue(key, true); } finally { this._loadingAreas = false; this.whenDrawn(() => pic.clear()); } });
+      return;
+    }
     if (s && !this.testFreeze && !this._loadingAreas && (this.regions.missing(this.saveAreas(s)).length || cast)) {
       this._loadingAreas = true; this._loadBuilt613 = true;   // (PERF-RESEARCH-613: areas built by this load: their programs are made below)
       Promise.all([this.buildAreas(this.saveAreas(s)), cast ? readyCast() : null]).catch((e) => console.warn('area build failed', e))
@@ -4549,7 +4578,7 @@ class Game {
     if (render && !this.trans?.hold && !(this.gfxHold && performance.now() - this.gfxHold.t < 4000)) {
       const t0 = performance.now();
       C168.frame(this);   // (CHARS-168: High's grain; the close-up geometry in a dialogue or a cinematic; off, nothing)
-      this.renderer.render();
+      this.renderer.render(); this._draws++;   // (whenDrawn)
       this.behMenu.render(this.renderer.renderer, dt);
       this._renderMs = performance.now() - t0;
     }
@@ -4909,15 +4938,23 @@ class BootBar {
 const inText = (id) => placeName(id).replace(/^The /, 'the ');   // (a place's name inside a sentence)
 const arriveText = (id) => (REGION_KEY[id] || /^isle_/.test(id) ? `Arriving at ${inText(id)}…` : `Entering ${inText(id)}…`);
 class ArriveCard {
-  constructor(text, now = false) {
+  constructor(text, now = false, whole = false) {
     this.el = document.querySelector('#loading'); this.text = text;
     const f = document.querySelector('#load-fill'); if (f) { f.style.transition = 'none'; f.style.transform = 'scaleX(0.03)'; void f.getBoundingClientRect(); }   // (the bar starts from the left, not from the last load's end)
     loadingStep(text);
-    this.el?.classList.add('art', 'arrive'); this.el?.classList.toggle('now', now); this.el?.classList.remove('hidden');
+    this.el?.classList.add('art', 'arrive'); this.el?.classList.toggle('now', now); this.el?.classList.toggle('whole', whole); this.el?.classList.toggle('up', whole && !this.el.classList.contains('hidden') && !this.el.classList.contains('leave')); this.el?.classList.remove('leave'); if (this.el) this.el.style.opacity = ''; clearTimeout(ArriveCard.gone); this.el?.classList.remove('hidden');
   }
   step(i, n, est) { loadingStep(this.text); loadBar(0.05 + 0.85 * ((i + 1) / n), Math.max(150, est)); }
   fail(msg) { loadingStep(msg); }
-  hide() { this.el?.classList.add('hidden'); this.el?.classList.remove('arrive', 'now'); }
+  hide() { this.el?.classList.add('hidden'); this.el?.classList.remove('arrive', 'now', 'whole', 'up', 'leave'); }
+  // (a load's: clears over the first moments of play, from as far as it had come in; another card meanwhile takes over)
+  clear() {
+    const L = this.el; if (!L) return;
+    const o = +getComputedStyle(L).opacity; clearTimeout(ArriveCard.gone);
+    if (o < 0.03) { this.hide(); return; }   // (a quick load: it never showed)
+    L.style.transition = 'none'; L.style.opacity = o; L.classList.add('leave'); void L.offsetWidth; L.style.transition = ''; L.style.opacity = '';
+    ArriveCard.gone = setTimeout(() => this.hide(), 270);
+  }
 }
 // MEA Studio's logo plays first (2.6 s) while the assets download; the automated tests skip it
 const SPLASH_MS = (navigator.webdriver && !/[?&]splash/.test(location.search)) || /[?&]nosplash/.test(location.search) ? 0 : 2600;

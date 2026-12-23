@@ -30,6 +30,9 @@ const KEEP_AIM = 0.12, AIM_AHEAD = 0.17;
 const NODE308_OLD = typeof location !== 'undefined' && /[?&]node308=old\b/.test(location.search);
 // LASSE-1512 (`?aimline=old`): the ball's guide hidden on leaving play (Targeting.hide); the same switch as actors.js AIMLINE
 const AIMLINE = typeof location === 'undefined' || !/[?&]aimline=old\b/.test(location.search);
+// STUTTER-2212 (docs/lba-maturity/STUTTER-2212.md; `?stutter2212=old` or `=old-aim`: as before): whether the ball can get to
+// an enemy asks only the fences on its way (Targeting.ballReaches)
+const AIMNEAR = typeof location === 'undefined' || !/[?&]stutter2212=(old(&|$)|[\w,-]*old-aim)/.test(location.search);
 export const COMBAT = {
   buffer: 0.22,              // s an attack/dodge press is remembered
   comboWindow: 0.38,         // s after a move's recovery in which the next press continues the combo
@@ -220,6 +223,11 @@ export class Targeting {
     if (!B?.plan) return true;
     const from = { x: h.pos.x + Math.sin(h.angle) * 0.3, y: h.pos.y + 1.35, z: h.pos.z + Math.cos(h.angle) * 0.3 };
     const pl = B.plan(h, h.behaviour, null, e, false, from), v = pl.vel, R = 0.14;   // (R: the ball's radius, BALL_R)
+    // (STUTTER-2212: this runs in every frame of aiming, for each enemy in the cone. The throw goes straight at the enemy
+    //  as seen from above and is bent only towards him, so it never leaves the line from the hand to him, a step or two
+    //  over at its end: only a fence on that line can stop it, and with none there the answer is yes)
+    const F = AIMNEAR ? P.ballFencesAlong(from.x, from.z, e.pos.x, e.pos.z, Math.hypot(v.x, v.z) / 60 + 0.1, R) : null;
+    if (F && !F.length) return true;
     const hr = e.hitR || 0.75, y0 = e.pos.y - 0.2, y1 = e.pos.y + (e.hitH || 2);
     // the flight's first half second bends the ball onto him (MagicBall.assist: toward his aim point, Game.ballAimTargets,
     // never along a line through a fence): followed here too, or a high arc over a fence onto a drone hovering just
@@ -230,7 +238,7 @@ export class Targeting {
       const sp = Math.hypot(vx, vz);
       if (t <= 0.5 && sp >= 1) {
         const hx = vx / sp, hz = vz / sp, dx = e.pos.x - x, dz = e.pos.z - z, d = Math.hypot(dx, dz);
-        if (d >= 0.3 && d <= 9 && (dx * hx + dz * hz) / d >= cosMax && P.clearTo(x, y, z, e.pos.x, ay, e.pos.z, 0.8) && !P.ballFenceBetween(x, y, z, e.pos.x, ay, e.pos.z, hr, R)) {
+        if (d >= 0.3 && d <= 9 && (dx * hx + dz * hz) / d >= cosMax && (F ? !P.ballFenceBetween(x, y, z, e.pos.x, ay, e.pos.z, hr, R, F) && P.clearTo(x, y, z, e.pos.x, ay, e.pos.z, 0.8) : P.clearTo(x, y, z, e.pos.x, ay, e.pos.z, 0.8) && !P.ballFenceBetween(x, y, z, e.pos.x, ay, e.pos.z, hr, R))) {   // (the cheaper question first)
           const k = Math.min(1, dt * 4), nx = hx + (dx / d - hx) * k, nz = hz + (dz / d - hz) * k, nl = Math.hypot(nx, nz);
           vx = (nx / nl) * sp; vz = (nz / nl) * sp;
           const tf = d / sp, want = (ay - y) / Math.max(tf, 0.12) + 0.5 * pl.grav * tf;
@@ -244,12 +252,12 @@ export class Targeting {
       // The ball rides 0.17 m over the ground at the lowest — MagicBall.substep — so a collider flush with a floor
       // is never met)
       const yb = Math.max(y, gy + 0.17);
-      if (P.ballFenceAt(x, z, yb, R)) return false;
+      if (P.ballFenceAt(x, z, yb, R, F)) return false;
       if (d < hr && yb > y0 && yb < y1) return true;
       // over: the arc has crossed above a fence taller than the point the assist steers to (so it couldn't bring
       // the ball down onto him there); a miss after that is the fence's doing. A miss over a low thing (a plate, a
       // console, a railing under a hovering guardian) is not
-      if (!over && P.ballFenceAt(x, z, ay, R)) over = true;
+      if (!over && P.ballFenceAt(x, z, ay, R, F)) over = true;
       if (d > last + 1e-4 || y < gy) return !over;
       last = d;
     }

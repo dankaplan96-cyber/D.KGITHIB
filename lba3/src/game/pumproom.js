@@ -23,6 +23,7 @@
 import * as THREE from 'three';
 import { W1812, stillWater, stillRect } from './oldwater.js';   // (WATER-1812: the sump's water; ?water1812=old)
 import { RoomBuilder } from './interiors.js';
+import { wears } from './roomkinds2312.js';   // (TEXROUND-2312)
 import * as P from './props.js';
 import { MAT, rbox, plane, cyl, torus, sphere, canvasTex } from './props.js';
 import { mergeStatic } from '../engine/merge.js';
@@ -110,7 +111,7 @@ export function buildPumpRoom(scene, physics) {
   const R = B.room, k = B.k;
   const W = 11, D = 8, H = 3.5, BZ = -D / 2, LX = -W / 2;
   R.view = 11.5; R.follow = 0.35; R.music = 'facility';
-  B.shell({ floor: MAT.stone('slate', 2.4), slab: MAT.rubble('slate'), body: MAT.stone('sand', 1.7), low: MAT.stone('slate', 1.2), rail: MAT.wood('dark'), cap: MAT.stone('slate', 1.4), rimMat: MAT.rubble('slate'),
+  B.shell({ floor: wears('pumproom', 'floor', () => MAT.stone('slate', 2.4)), slab: MAT.rubble('slate'), body: MAT.stone('sand', 1.7), low: MAT.stone('slate', 1.2), rail: MAT.wood('dark'), cap: wears('pumproom', 'cap', () => MAT.stone('slate', 1.4)), rimMat: MAT.rubble('slate'),
     W, D, H, t: 0.45, dado: 0.9, rimH: 0.5, left: [{ at: 2.3, w: 1.5, h: 2.5, y0: 0, kind: 'door' }] });
   R.exits.push({ x: B.cx + LX + 0.5, z: B.cz + 2.3, r: 0.75, to: 'pump-out' });
   R.spawn = { x: B.cx + LX + 1.8, z: B.cz + 2.3, a: Math.PI / 2 };

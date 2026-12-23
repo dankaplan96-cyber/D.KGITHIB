@@ -190,6 +190,23 @@ const WARM = new Set();
 let _warmGroup = null, _warmN = -1, _warmGeo = null;
 export function warmMaterial(m) { if (m?.isMaterial) WARM.add(m); return m; }
 export const warmMaterials = () => [...WARM];
+// STUTTER-2212: a canvas, a porch roof or a mast that fades while it stands between the camera and Twinsen changes its
+// material from solid to see-through, and three needs another program for that: it was compiled on the first frame it faded,
+// in view (the camera's first turn beside the desert's bazaar). A material registered here (warmFade) has a second one kept
+// in its other state, prepared with the rest behind the loading screen or a scene change's black. Nothing else changes: the
+// fade finds its program ready. `?stutter2212=old` (or `=old-fade`): as before.
+const FADES = new Map(), FADEWARM = typeof location === 'undefined' || !/[?&]stutter2212=(?:[\w,-]*,)?(?:old|old-fade)(?![\w-])/.test(location.search);
+export function warmFade(...mats) { for (const m of mats.flat()) if (m?.isMaterial && !FADES.has(m)) FADES.set(m, null); return mats[0]; }
+export const fadeMaterials = () => [...FADES.keys()];
+function syncFades() {
+  for (const [m, s] of FADES) {
+    const c = s || new m.constructor(), u = m.userData;
+    m.userData = {}; try { c.copy(m); } finally { m.userData = u; }   // (copy() clones userData through JSON: shared here instead)
+    c.userData = u; c.onBeforeCompile = m.onBeforeCompile; c.customProgramCacheKey = m.customProgramCacheKey; if (m.defines) c.defines = { ...m.defines };
+    c.transparent = !m.transparent;
+    if (!s) { c.name = (m.name || m.type) + ' (its other state)'; FADES.set(m, c); warmMaterial(c); }
+  }
+}
 function warmGeo() {
   if (_warmGeo) return _warmGeo;
   const g = (_warmGeo = new THREE.BufferGeometry());
@@ -203,6 +220,7 @@ export function syncWarm(scene) {
   if (!scene) return null;
   if (!_warmGroup) { _warmGroup = new THREE.Group(); _warmGroup.name = 'warmStandIns'; _warmGroup.visible = false; _warmGroup.matrixAutoUpdate = false; _warmGroup.userData.keep = true; }
   if (_warmGroup.parent !== scene) scene.add(_warmGroup);
+  if (FADEWARM) syncFades();
   if (_warmN === WARM.size) return _warmGroup;
   const have = new Set(_warmGroup.children.map((c) => c.material));
   for (const m of WARM) {

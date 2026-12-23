@@ -40,7 +40,7 @@ function conchModel() {
 }
 export const GADGET = {
   penguin: { life: 7, speed: 1.3, lureR: 11, hp: 2, popR: 2.2, popDmg: 2 },
-  protect: { mp: 3, dur: 15, k: 0.5 },
+  protect: { mp: 3, dur: 15, long: 20, k: 0.5 },
   conch: { cool: 4, dogR: 14, dogStun: 3, folkR: 16, dinoR: 70, calm: 15 },   // (calm: Marl's long call, once learned: story/purposes.js)
   lantern: { color: '#ffcf80', intensity: 3.2, distance: 8, decay: 1.4 },
 };
@@ -227,11 +227,12 @@ export class Gadgets {
     const g = this.game, h = this.h, G = GADGET.protect;
     if (h.mp < G.mp) { g.hud.toast('a_toast_nomp'); g.audio.play('deny'); return false; }
     h.mp -= G.mp;
-    this.protectT = G.dur;
+    const long = !!g.flags?.wc_stone;   // (WARDCAVE-2212: the ward-stone: 20 s)
+    this.protectT = long ? G.long : G.dur;
     this.sound('protect');
     g.particles.burst(h.pos.x, h.pos.y + 1, h.pos.z, '#a8e0ff', 18, 3);
     if (SPELLSUNIQUE) { this.wardT = 0; wardBloom(g.audio); if (!h.combat?.busy) h.act?.('castWard', 0.6); }
-    g.hud.toast('a_toast_protect');
+    g.hud.toast(long ? 'a_toast_protect20' : 'a_toast_protect');
     return true;
   }
 

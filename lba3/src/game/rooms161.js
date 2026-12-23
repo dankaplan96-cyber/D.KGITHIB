@@ -35,6 +35,7 @@ import { RoomBuilder } from './interiors.js';
 import { MAT, rbox, plane, cyl, sphere, lathe, canvasTex, table, chair, counter, barrel, crate, pottedPlant,
   rug, bench, locker, cargoCrate, plate, jar, chest, wallSconce, wallShelf, flowerTub, planterBox, handCart, workbench, toolBoard,
   noticeBoard, floorLamp, torus } from './props.js';
+import { wears, doorSill } from './roomkinds2312.js';   // (TEXROUND-2312)
 import { goodsShelf, sackPile, basket, hanging, boxStack } from './roomdress.js';
 import { W1812, stillWater, stillDisc, stillRect } from './oldwater.js';   // (WATER-1812: the women's bath's pool; ?water1812=old)
 import './text/rooms161.js';
@@ -77,7 +78,7 @@ function shellOf(B, { W, D, H, t = 0.4, floor, body, dado = MAT.paint(DADO, 0.55
     k.add(rbox(t + 0.1, 0.12, b - a, 0.055), cap, W / 2 + t / 2, rimH + 0.046, (a + b) / 2);   // (FLICKER-142: 6 mm over the south rim's cap where they meet)
   }
   // the near doors: a stone sill and two short posts with caps, so the gap reads as a way out
-  const sill = MAT.stone('sand', 1);
+  const sill = doorSill(B.room.id);
   for (const g of south) { k.add(rbox(g.w + 0.1, 0.04, t + 0.1, 0.01), sill, g.at, 0.012, D / 2 + t / 2); for (const s of [-1, 1]) { k.add(rbox(0.32, 0.95, t + 0.06, 0.04), body, g.at + s * (g.w / 2 + 0.16), 0.475, D / 2 + t / 2); k.add(rbox(0.4, 0.1, t + 0.14, 0.04), cap, g.at + s * (g.w / 2 + 0.16), 0.99, D / 2 + t / 2); } }
   for (const g of east) { k.add(rbox(t + 0.1, 0.04, g.w + 0.1, 0.01), sill, W / 2 + t / 2, 0.012, g.at); for (const s of [-1, 1]) { k.add(rbox(t + 0.06, 0.95, 0.32, 0.04), body, W / 2 + t / 2, 0.475, g.at + s * (g.w / 2 + 0.16)); k.add(rbox(t + 0.14, 0.1, 0.4, 0.04), cap, W / 2 + t / 2, 0.996, g.at + s * (g.w / 2 + 0.16)); } }
 }
@@ -576,9 +577,9 @@ function secret(scene, physics, reg) {
   R.view = 14; R.follow = 0.8; R.music = 'cave'; R.surface = 'stone';
   R.indoor = { sun: 0.22, hemi: 0.5 };
   const LX = -W / 2, RX = W / 2, BZ = -D / 2, FZ = D / 2;
-  const rock = MAT.stone('grey'), quayM = MAT.stone('sand'), water = MAT.flat('#1c4650', 0.12), DK = 0.25;
-  shellOf(B, { W, D, H, floor: water, body: rock, dado: MAT.rubble('grey'), cap: MAT.stone('grey', 1.2),
-    left: [{ kind: 'door', at: P.passage.z, w: 2.2, h: 3.0, y0: 0, frame: MAT.stone('grey', 1.2), view: darkView() }] });
+  const rock = wears(id, 'wall', () => MAT.stone('grey')), quayM = wears(id, 'floor', () => MAT.stone('sand')), capS = wears(id, 'cap', () => MAT.stone('grey', 1.2)), water = MAT.flat('#1c4650', 0.12), DK = 0.25;
+  shellOf(B, { W, D, H, floor: water, body: rock, dado: MAT.rubble('grey'), cap: capS,
+    left: [{ kind: 'door', at: P.passage.z, w: 2.2, h: 3.0, y0: 0, frame: capS, view: darkView() }] });
   reg0(reg, id);
   // the floor (walkable, Q high), the landing (DK), and the water (a solid he stops at, never stands on)
   const CX = 4.04, CZ = 8.65, DX = -2.56, DZ0 = -1.85, DZ1 = 3.65;

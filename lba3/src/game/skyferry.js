@@ -31,6 +31,7 @@ import * as THREE from 'three';
 import { Kit, MAT, rbox, cyl, plane, canvasTex, lathe, torus } from './props.js';
 import { roomOcc } from './roomocc.js';
 import { touch } from './story/reach.js';
+import { warmFade } from '../engine/warmup.js';
 
 const Y0 = 6.0;
 export const LF = {
@@ -340,6 +341,7 @@ export function buildSkyFerry(game, Z) {
   ];
   // the envelope fades while he stands on her deck (its own material: the batch shares Zeelich's)
   const envMeshes = F.upper || [];
+  warmFade(shellMats, envMeshes.map((e) => e.material));   // (STUTTER-2212: their see-through programs ready before they first fade)
   stat.flush();
 
   // ---------------------------------------------------------------- the API

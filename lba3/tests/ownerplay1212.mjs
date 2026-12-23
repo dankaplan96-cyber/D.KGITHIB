@@ -80,11 +80,9 @@ const shot = async (page, name) => { await page.evaluate(() => { game.frame?.(1 
 // ------------------------------------------------------------------------------------------------ 1. Brosk's stall
 async function part1(side) {
   const q = side === 'old' ? '?stall1212=old&pinch1212=old&awning1212=old' : '';
-  const { browser, page } = await boot(q, 'base-06');
-  await installLook(page);
-  const r = await page.evaluate(() => {
+  const measure = () => {
     const G = game, h = G.hero, b = G.npcs.find((n) => n.def.id === 'dtrader'), D = G.regions.built('desert');
-    const spot = D.npcSpots.trader, sx = spot.x, sz = spot.z + 1.4;   // (the counter's middle: Brosk stands 1.4 m north of it)
+    const spot = D.npcSpots.trader, sx = G.regions.built('desert').group.position.x - 43.1, sz = spot.z + 1.4;   // (the counter's middle, kesh.js STALL.x: Brosk stands 1.4 m north of it, since DESERTHOUSES-2212 0.9 m east of that)
     const r2 = (v) => +v.toFixed(2);
     const y0 = G.physics.groundAt(sx, sz + 3, 50);
     const inCounter = () => Math.abs(h.pos.x - sx) < 1.45 && Math.abs(h.pos.z - sz) < 0.55;
@@ -113,14 +111,22 @@ async function part1(side) {
     }
     b.placeAt({ x: spot.x, z: spot.z, a: 0 });
     return out;
-  });
+  };
+  // (1b's old side on a page of its own, ?deserthouses2212=old: the fault was the two of them against the counter with
+  //  Brosk at its middle, his mark until then. Only 1b: with the new mark 1a's jump still lands inside, with the old it may not)
+  let insideOld = null;
+  if (side === 'old') { const M = await boot(q + '&deserthouses2212=old', 'base-06'); insideOld = (await M.page.evaluate(measure)).inside; await M.browser.close(); }
+  const { browser, page } = await boot(q, 'base-06');
+  await installLook(page);
+  const r = await page.evaluate(measure);
+  if (insideOld) r.inside = insideOld;
   if (side === 'old') check('1a [old] reproduces: a running jump at the counter lands inside it', r.jumps.some((j) => j.landedIn), r.jumps);
   else check('1a [new] a running jump at the counter never lands inside it', !r.jumps.some((j) => j.landedIn), r.jumps);
   if (side === 'old') check('1b [old] reproduces: inside the counter beside Brosk, some heading does not move him (< 0.1 m)', r.inside.some((w) => w.d.some((d) => d < 0.1)), r.inside);
   else check('1b [new] inside the counter beside Brosk: every heading moves him (>= 0.2 m) and some heading takes him out', r.inside.every((w) => w.d.every((d) => d >= 0.2) && w.out.some(Boolean)), r.inside);
   // the picture: the running jump at the counter's middle from in front, 1 s after (old: inside it, under the canvas)
   await page.evaluate(() => {
-    const G = game, h = G.hero, b = G.npcs.find((n) => n.def.id === 'dtrader'), spot = G.regions.built('desert').npcSpots.trader, sx = spot.x, sz = spot.z + 1.4;
+    const G = game, h = G.hero, b = G.npcs.find((n) => n.def.id === 'dtrader'), spot = G.regions.built('desert').npcSpots.trader, sx = G.regions.built('desert').group.position.x - 43.1, sz = spot.z + 1.4;
     b.placeAt({ x: spot.x, z: spot.z, a: 0 }); b.track = null; b.controlled = true;
     const y0 = G.physics.groundAt(sx, sz + 3.2, 50);
     h.pos.set(sx + 0.3, y0, sz + 3.2); h.prevPos?.set?.(sx + 0.3, y0, sz + 3.2); h.onGround = true; h.vy = 0; h.angle = Math.PI; h.setBehaviour('athletic'); G.camRig.lba && (G.camRig.lba.init = false);
@@ -136,7 +142,7 @@ async function part1(side) {
     const dx = Math.sin(ang) * 5, dz = Math.cos(ang) * 5;
     const t = await page.evaluate(({ dx, dz }) => {
       const G = game, h = G.hero, b = G.npcs.find((n) => n.def.id === 'dtrader'), D = G.regions.built('desert'), spot = D.npcSpots.trader;
-      const sx = spot.x, sz = spot.z + 1.4, r2 = (v) => +v.toFixed(2);
+      const sx = G.regions.built('desert').group.position.x - 43.1, sz = spot.z + 1.4, r2 = (v) => +v.toFixed(2);
       // (Brosk held on his mark while Twinsen comes up: his round would take him to the water's edge meanwhile)
       b.placeAt({ x: spot.x, z: spot.z, a: 0 }); b.track = null; b.controlled = true;
       const x = spot.x + dx, z = spot.z + dz, y = G.physics.groundAt(x, z, 50);
@@ -170,7 +176,7 @@ async function part1(side) {
   // a save made standing inside the counter beside Brosk (an old save may hold one), loaded: he walks out
   if (side === 'new') {
     const save = await page.evaluate(() => {
-      const G = game, h = G.hero, b = G.npcs.find((n) => n.def.id === 'dtrader'), spot = G.regions.built('desert').npcSpots.trader, sx = spot.x, sz = spot.z + 1.4;
+      const G = game, h = G.hero, b = G.npcs.find((n) => n.def.id === 'dtrader'), spot = G.regions.built('desert').npcSpots.trader, sx = G.regions.built('desert').group.position.x - 43.1, sz = spot.z + 1.4;
       P.settle(); b.placeAt({ x: spot.x, z: spot.z, a: 0 });
       const y = G.physics.groundAt(sx, sz + 3, 50); h.pos.set(sx - 0.6, y, sz - 0.25); h.prevPos?.set?.(sx - 0.6, y, sz - 0.25); h.onGround = true; h.vy = 0;
       G.save(false); return localStorage.getItem('lba3_save_v1');
@@ -178,7 +184,7 @@ async function part1(side) {
     await browser.close();
     const L2 = await boot(q, 'base-06', { save });
     const re = await L2.page.evaluate(() => {
-      const G = game, h = G.hero, spot = G.regions.built('desert').npcSpots.trader, sx = spot.x, sz = spot.z + 1.4, r2 = (v) => +v.toFixed(2);
+      const G = game, h = G.hero, spot = G.regions.built('desert').npcSpots.trader, sx = G.regions.built('desert').group.position.x - 43.1, sz = spot.z + 1.4, r2 = (v) => +v.toFixed(2);
       const at = [r2(h.pos.x - sx), r2(h.pos.z - sz)], out = [];
       for (const a of [0, Math.PI / 2, Math.PI, -Math.PI / 2]) { const x = h.pos.x, z = h.pos.z; h.angle = a; P.holdFor(['ArrowUp'], 1.0); out.push(r2(Math.hypot(h.pos.x - x, h.pos.z - z))); }
       return { at, moved: out, inCounter: Math.abs(h.pos.x - sx) < 1.45 && Math.abs(h.pos.z - sz) < 0.55 };
