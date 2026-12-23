@@ -43,6 +43,8 @@ import { presetKey, shownKey } from './engine/low613.js';   // (LOW-613: the men
 const BENCH613 = typeof location === 'undefined' || !/[?&]bench613=old\b/.test(location.search);
 // (STUTTER-2212: every load shows the loading picture before the save is applied; `?stutter2212=old` or `old-loadpic`: only
 //  a load that builds the save's own areas did, and the title stood still through whatever else the load did)
+// (STUTTER-2212: the cast's definitions are read without building the areas they name; `old` or `old-cast`: as before)
+const CASTPEEK = !/^(old|.*\bold-cast\b.*)$/.test(typeof location === 'undefined' ? '' : (/[?&]stutter2212=([\w,-]+)/.exec(location.search)?.[1] || ''));
 const LOADPIC = !/^(old|.*\bold-loadpic\b.*)$/.test(typeof location === 'undefined' ? '' : (/[?&]stutter2212=([\w,-]+)/.exec(location.search)?.[1] || ''));
 const LOAD613 = typeof location === 'undefined' || !/[?&]perf613load=old\b/.test(location.search);   // (PERF-RESEARCH-613: a loaded save's new areas' programs made before its first frame)
 // AUTO-316 (the user, 3.12: "cancel Auto; I want the default to be Balanced"): Graphics has no Auto chip, a new player starts on
@@ -1160,7 +1162,13 @@ class Game {
     if (wait.size) setTimeout(() => LATE_POLYS.push(...wait), 1000);   // (one in a conversation: a second later)
   }
   // the cast of an area just built: NPCs that waited for its spots go there, its enemies are made
+  // (STUTTER-2212: always read without building: regionBuilt did, but a call from the story (life165.js, on the first room
+  //  after a load; ballastra.js, balances.js) read `rooms.zeelich` and the like for the others' places and built up to ten
+  //  areas on the spot. Someone whose area is not built waits hidden and is placed with its build, as at startup)
   addActors() {
+    if (CASTPEEK) this.regions.peek(() => this.addActorsNow()); else this.addActorsNow();
+  }
+  addActorsNow() {
     this._acWarm = true;   // (ARM-COST: their body profiles, ahead of their first poses)
     for (const d of this.story.npcDefs()) {
       const n = this.npcs.find((x) => x.def.id === d.id);
