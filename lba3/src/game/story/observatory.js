@@ -255,6 +255,7 @@ class RoofThread {
   journal() { return this.f.rf_roof ? [{ key: 'rf_j_roof', done: true }] : []; }
 }
 
+const HALLREAD = !/^(old|.*\bold-hall\b.*)$/.test(typeof location === 'undefined' ? '' : (/[?&]stutter2212=([\w,-]+)/.exec(location.search)?.[1] || ''));   // (STUTTER-2212: place() reads an area only for those who stand in it; `old-hall`: as before)
 export class Observatory extends ChapterBase {
   get M() { return this.game.rooms.hamalayi; }
   get roof() { return (this._roof ||= new RoofThread(this)); }
@@ -283,7 +284,8 @@ export class Observatory extends ChapterBase {
     if (id !== 'keeper' && id !== 'hesk') return undefined;
     // (LAZY-REGIONS: the area is read only for this chapter's own cast: an NPC whose spot is in an area not built
     //  yet waits for it, Story.refreshCast)
-    const M = this.M;
+    // (STUTTER-2212: and not for Sefa, who is in the dome or in her house: a load made in there had her wait for the Hamalayi)
+    const M = HALLREAD && id === 'keeper' ? {} : this.M;
     if (!M) return undefined;
     switch (id) {
       // (HAMALAYI-LIFE: chapters 8 and 9, no story at the dome: Sefa is at home next door, writing up the night: story/hamlife.js)

@@ -682,20 +682,42 @@ export class Physics {
 
   // Is the point inside a collider that is seen through but stops the ball (a chain-link fence, a railing; not one
   // marked noBall)? Line of sight passes these, solidAt does not: the aim uses this to leave out what the ball can't reach.
-  ballFenceAt(x, z, y, r = 0) {
+  // (F: only these, from ballFencesAlong: the same answer anywhere on that line)
+  ballFenceAt(x, z, y, r = 0, F = null) {
+    if (F) {
+      for (let i = 0; i < F.length; i++) { const c = F[i];
+        if (c.top > y - r && c.bottom < y + r && this._inside(c, x, z, r) && c._cells.includes(this._key(Math.floor(x / this.cell), Math.floor(z / this.cell)))) return true;
+      }
+      return false;
+    }
     for (let ni = 0, NL = this.near(x, z); ni < NL.length; ni++) { const c = NL[ni];
       if (c.enabled && c.seeThrough && !c.noBall && c.top > y - r && c.bottom < y + r && this._inside(c, x, z, r)) return true;
     }
     return false;
   }
+  // The fences ballFenceAt could find anywhere on the line from a to b, `pad` metres longer at both ends (STUTTER-2212: the
+  // aim's search asks at hundreds of points of one line, and a cell lists every solid near it, most of them no fence)
+  ballFencesAlong(ax, az, bx, bz, pad = 0, r = 0) {
+    const out = [], C = this.cell, d = Math.hypot(bx - ax, bz - az), ux = d > 1e-6 ? (bx - ax) / d : 0, uz = d > 1e-6 ? (bz - az) / d : 0;
+    const x0 = Math.floor((Math.min(ax, bx) - pad) / C), x1 = Math.floor((Math.max(ax, bx) + pad) / C), z0 = Math.floor((Math.min(az, bz) - pad) / C), z1 = Math.floor((Math.max(az, bz) + pad) / C);
+    for (let ix = x0; ix <= x1; ix++) for (let iz = z0; iz <= z1; iz++) {
+      const L = this.grid.get(this._key(ix, iz)) || NONE;
+      for (let i = 0; i < L.length; i++) { const c = L[i];
+        if (!c.seeThrough || c.noBall) continue;
+        const t = Math.max(-pad, Math.min(d + pad, (c.x - ax) * ux + (c.z - az) * uz)), R = (c.type === 'cyl' ? c.r : Math.hypot(c.hw, c.hd)) + r * 1.5 + 0.01;
+        if (Math.hypot(ax + ux * t - c.x, az + uz * t - c.z) <= R && !out.includes(c) && c.enabled) out.push(c);
+      }
+    }
+    return out;
+  }
   // ... anywhere on the straight line from a to b, stopping `margin` metres (horizontally) short of b
-  ballFenceBetween(ax, ay, az, bx, by, bz, margin = 0, r = 0) {
+  ballFenceBetween(ax, ay, az, bx, by, bz, margin = 0, r = 0, F = null) {
     const d = Math.hypot(bx - ax, bz - az);
     if (d <= margin) return false;
     const n = Math.ceil((d - margin) / 0.1), k = (d - margin) / d;
     for (let i = 1; i <= n; i++) {
       const t = (i / n) * k;
-      if (this.ballFenceAt(ax + (bx - ax) * t, az + (bz - az) * t, ay + (by - ay) * t, r)) return true;
+      if (this.ballFenceAt(ax + (bx - ax) * t, az + (bz - az) * t, ay + (by - ay) * t, r, F)) return true;
     }
     return false;
   }
@@ -901,7 +923,7 @@ export class Physics {
       const x = ax + (bx - ax) * t, z = az + (bz - az) * t, y = ay + (by - ay) * t;
       if (this.terrain.heightAt(x, z) > y) return false;
       for (let ni = 0, NL = this.near(x, z); ni < NL.length; ni++) { const c = NL[ni];
-        if (c.enabled && !c.seeThrough && c.top > y && c.bottom < y && this._inside(c, x, z)) return false;
+        if (!c.seeThrough && c.top > y && c.bottom < y && c.enabled && this._inside(c, x, z)) return false;   // (STUTTER-2212: a filler's `enabled` is worked out at each asking: asked last)
       }
     }
     return true;

@@ -71,6 +71,7 @@ const TOUR = {
 };
 const cw = (c) => cellWorld('butemple', c[0], c[1]);
 
+const PIPEHERE = !/^(old|.*\bold-pipe\b.*)$/.test(typeof location === 'undefined' ? '' : (/[?&]stutter2212=([\w,-]+)/.exec(location.search)?.[1] || ''));
 export class Side163 extends ChapterBase {
   constructor(t163) { super(t163.story); this.t = t163; }
   get on() { return TEMPLE163B && this.t.on; }
@@ -432,8 +433,10 @@ export class Side163 extends ChapterBase {
     if (id === 'butemple' && this.D?.engraving && this.late()) { const E = this.D.engraving; out.push({ id: 'sky', x: E.x, z: E.z - 0.5, y: E.y }); }
     if (id === 'bu_cata' && this.C && this.missing() && f.t163_exKnock && !f.t163_exOpen) out.push({ id: 'hatch', ...this.C.hatch.mark });
     if (!id && this.slab) out.push({ id: 'seal', x: this.slab.x, z: this.slab.z, y: this.slab.y + 0.4 });
-    const M = g.rooms?.hamalayi;
-    if (!id && M?.heatPost && M.pipeA) out.push({ id: 'pipe', ...M.pipeA, to: M.pipeB });
+    // (STUTTER-2212: the heat line only in the Hamalayi, off the room he is in. Asked from Citadel, `rooms.hamalayi` built the
+    //  whole area, 0.9 s of one frame; and out there `id` is 'hamalayi', so the mark was never shown)
+    const M = PIPEHERE ? (id === 'hamalayi' ? g.room : null) : !id ? g.rooms?.hamalayi : null;
+    if (M?.heatPost && M.pipeA) out.push({ id: 'pipe', ...M.pipeA, to: M.pipeB });
     let n = 0;
     for (const m of out) {
       const dx = m.x - h.pos.x, dz = m.z - h.pos.z, d = Math.hypot(dx, dz);
@@ -469,7 +472,7 @@ export class Side163 extends ChapterBase {
   }
   // the Hamalayi's heat line: its two ends (world), read off the region (the pipe from the shed to the post's foot)
   pipeEnds() {
-    const M = this.game.rooms?.hamalayi; if (!M?.heatPost || M.pipeA) return;
+    const M = PIPEHERE ? (this.here('hamalayi') ? this.game.room : null) : this.game.rooms?.hamalayi; if (!M?.heatPost || M.pipeA) return;
     const P = M.heatPost, gh = (x, z) => this.game.physics.groundAt(x, z);
     M.pipeA = { x: P.x - 0.4, z: P.z + 0.05, y: gh(P.x - 0.4, P.z) + 0.3 };
     M.pipeB = { x: P.x - 3.65, z: P.z + 0.25, y: gh(P.x - 3.65, P.z + 0.25) + 0.55 };
@@ -492,8 +495,9 @@ export class Side163 extends ChapterBase {
       this._after = (this._after ?? 18) - dt;
       if (this._after <= 0) { this._after = 22 + Math.random() * 14; const T = this.t.T; if (T) { this.t._sb = 0.6; g.audio.play('tRing', { x: T.stationBell.position.x + T.cx, y: T.stationBell.position.y, z: T.stationBell.position.z + T.cz }); g.camRig?.shake?.(0.015); } }
     }
-    // outdoors: the slab (built when the square is), the pipe's ends
-    if (!g.room) { if (g.world?.well) this.ensureSlab(); this.pipeEnds(); }
+    // outdoors: the slab (built when the square is); in the Hamalayi, the pipe's ends
+    if (!g.room && g.world?.well) this.ensureSlab();
+    if (PIPEHERE ? this.here('hamalayi') : !g.room) this.pipeEnds();
   }
   // what changes with the chapters in the temple: the crates
   applyWorld() {
