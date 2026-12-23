@@ -533,7 +533,12 @@ export const CAMSPREAD = typeof location === 'undefined' || !/[?&]camspread=old\
 const CH_KT_TURN = 4.5;   // (CAM-SPREAD: rad/s, ~260 degrees a second: the eased release's turn round his pivot at most this)
 const BL_KEEP = 0.25;   // (CAMSCENE-613 w2: how long the list of merged batches is kept, s: _bl)
 const _isoP = new THREE.Vector3(), ISO_PAIR_K = [0.44, 0.4];   // (FIGHT-1812c: the room view's foe kept inside these shares of the half-width, half-height: _iso)
-const ISO_PITCH = 0.58, ISO_TALK_Q = [0.7, 0.82, 0.95, 1.08, 1.2, 1.32], _isoC = new THREE.Vector3(), _isoD = new THREE.Vector3();   // (CAMSCENE-613 w2: the room view's pitch, and the steeper ones a talk may take: _isoTalk)
+// ROOMTALK-2312 (the owner, 23.12, Ilka's scene in the Temple of Bù: "the camera is from too high"): a talk in a room was
+// seen from the walking view, 14 m of floor in the picture, and rose to 76 degrees when something hid a face. Now it comes in
+// on the two of them (the nearer they stand, the closer), above the dialogue's box, and rises to 47 degrees at most.
+// ?roomtalk=old
+export const ROOMTALK = typeof location === 'undefined' || !/[?&]roomtalk=old\b/.test(location.search);
+const ISO_PITCH = 0.58, ISO_TALK_Q = ROOMTALK ? [0.66, 0.74, 0.82] : [0.7, 0.82, 0.95, 1.08, 1.2, 1.32], _isoC = new THREE.Vector3(), _isoD = new THREE.Vector3();   // (CAMSCENE-613 w2: the room view's pitch, and the steeper ones a talk may take: _isoTalk)
 const TC_NEAR = 30;   // (TALKCUT-613: the merged meshes asked are those whose box comes within this many m of the talk)
 const SP_R = 0.35, SP_NEAR = 7, SP_PAD = 0.03, SP_BACK = 1.5, SP_BODY = 0.24;   // (SP_BODY: half a chest's width, x a body's scale)
 const _trD = new THREE.Vector3(), _trQ = new THREE.Vector3(), _trR = new THREE.Vector3(), _trUp = new THREE.Vector3(0, 1, 0);
@@ -3246,7 +3251,8 @@ export class CameraRig {
 
   _iso(dt, hero) {
     const cam = this.cam, R = this.iso;
-    const dist = 90, view = R.wide ? R.view : Math.min(R.view, this.isoMax ?? ISO_MAX.far), closer = view < R.view;   // (ISO-CLOSE)
+    const dist = 90, view0 = R.wide ? R.view : Math.min(R.view, this.isoMax ?? ISO_MAX.far), closer = view0 < R.view;   // (ISO-CLOSE)
+    const talk = ROOMTALK ? this._roomTalk(dt, hero, view0) : null, view = talk ? view0 + (talk.v - view0) * talk.e : view0;
     cam.fov = (2 * Math.atan((view / 2) / dist) * 180) / Math.PI;
     cam.updateProjectionMatrix();
     // (FIGHT-1812c: a fight in the room, isoPair: the view leans on the middle between him and his foe, eased like any
@@ -3259,6 +3265,7 @@ export class CameraRig {
     const gy = this.physics ? this.physics.groundAt(hero.x, hero.z, hero.y + 0.3) : R.center.y;
     this.isoY = this.isoY == null || !this.isoFocus || this.cut ? gy : damp(this.isoY, gy, 2.5, dt);
     goal.y = 0.8 + (this.isoY - R.center.y);
+    if (talk) { goal.x += (talk.x - goal.x) * talk.e; goal.z += (talk.z - goal.z) * talk.e; goal.y += (0.25 - view * 0.13) * talk.e; }   // (their faces over the box)
     this.yaw = Math.PI / 4;
     // (CAMSCENE-613 w2: a talk whose faces the room hides from this view: the same view, steeper — _isoTalk)
     const pitch = CAMSCENE613W2 ? this._isoTalk(dt, hero, dist) : ISO_PITCH;
@@ -3287,6 +3294,21 @@ export class CameraRig {
     this.target.copy(hero);
   }
 
+  // ROOMTALK-2312: how far the talk has the view (e, eased), the width of floor it shows and the middle between the two
+  _roomTalk(dt, hero, view) {
+    const S = (this._rt ??= { k: 0, e: 0, v: view, x: hero.x, z: hero.z, hold: 0 }), sk = this.speaker?.() || null;
+    let o = sk && sk !== 'hero' ? sk : sk ? S.o : null;
+    if (o && Math.hypot(o.x - hero.x, o.z - hero.z) > 7) o = null;
+    if (o) {
+      const sep = Math.hypot(o.x - hero.x, o.z - hero.z);
+      S.o = o; S.hold = 0.5; S.gv = Math.min(view, Math.max(6.6, 5.2 + sep * 0.95)); S.gx = (hero.x + o.x) / 2; S.gz = (hero.z + o.z) / 2;
+      if (S.k < 0.02) { S.v = S.gv; S.x = S.gx; S.z = S.gz; }
+    } else if ((S.hold -= dt) <= 0 && !sk) S.o = null;
+    const on = S.hold > 0, snap = this.cut || this._snap || !this.isoFocus;
+    S.k = snap ? (on ? 1 : 0) : Math.max(0, Math.min(1, S.k + (on ? dt / 0.7 : -dt / 0.6))); S.e = S.k * S.k * (3 - 2 * S.k);
+    if (on) { const q = snap ? 1 : 1 - Math.exp(-4 * dt); S.v += (S.gv - S.v) * q; S.x += (S.gx - S.x) * q; S.z += (S.gz - S.z) * q; }
+    return S.e > 0 ? S : null;
+  }
   // CAMSCENE-613 w2: the merged batches shown (main.js camRig.batches, a walk of the scene: 0.3 ms on Citadel here),
   // kept BL_KEEP s: a talk asks them at its start, at its look a moment in and again for each face it checks
   _bl() {

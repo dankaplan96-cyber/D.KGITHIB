@@ -519,7 +519,9 @@ export class Temple163 extends ChapterBase {
     if (O) {
       const shown = (this._lensT > 0 && this.here('bu_old')) || this._demoT > 0;
       this._crack = Math.max(0, (this._crack || 0) - dt * 1.6);
-      O.crack.pulse.material.opacity = shown ? 0.08 + 0.55 * this._crack : 0;
+      // (CRACKGLOW-2312: eased in and out, and lit all the while the lens shows it, brighter at each kick)
+      this._ckOn = GUARDIAN ? (this._ckOn || 0) + ((shown ? 1 : 0) - (this._ckOn || 0)) * Math.min(1, dt * 5) : shown ? 1 : 0;
+      O.crack.pulse.material.opacity = GUARDIAN ? this._ckOn * (0.45 + 0.55 * this._crack) : shown ? 0.08 + 0.55 * this._crack : 0;
       if (this._demoT > 0) this._demoT -= dt;
     }
   }
@@ -709,10 +711,13 @@ export class Temple163 extends ChapterBase {
       case 'mount': {
         const O = this.O;
         if (!f.t163_demo) {
-          f.t163_demo = true; O.mount.setDemo(true); this._demoT = 8; this._crack = 1; g.audio.play('tRing');
-          say([['hero', 't163_tw_demo'], ...(f.t163_rem ? [['hero', 't163_tw_new']] : [])]);
+          f.t163_demo = true; const turn = () => { O.mount.setDemo(true); this._demoT = 8; this._crack = 1; g.audio.play('tRing'); };
+          // (HEROACT-2312: his hand turns the ring to the wall, and takes the lens out of it; it did both by itself)
+          if (HEROACT) h.actAt(O.mount.x, O.mount.z - 0.8, 'tapTurn', 0.9, () => { turn(); say([['hero', 't163_tw_demo'], ...(f.t163_rem ? [['hero', 't163_tw_new']] : [])]); }, 0.35); else turn();
+          if (!HEROACT) say([['hero', 't163_tw_demo'], ...(f.t163_rem ? [['hero', 't163_tw_new']] : [])]);
           return true;
         }
+        if (HEROACT && !this._lensHand) { this._lensHand = true; h.actAt(O.mount.x, O.mount.z - 0.8, 'reach', 0.8, () => { this.use?.({ what: 'mount' }); this._lensHand = false; }, 0.3); return true; }
         h.arms.rlens = true; O.mount.setTaken(true);
         g.found('rlens', 'it_rlens', () => g.hud.toast('t163_toast_lenshow', { w: g.hud.kref?.('weapons') ?? '', k: g.hud.kref?.('attack') ?? '' }));
         g.hud.stats?.(h); g.updateObjective(); g.save(false);
@@ -774,6 +779,7 @@ export class Temple163 extends ChapterBase {
   // ---------------------------------------------------------------- the model and the relief (ז)
   modelLever() {
     const g = this.game, f = this.f, m = (this.model ??= { k: 0, want: 0, spin: 1 });
+    this._leverAt = { x: g.hero.pos.x, y: g.hero.pos.y, z: g.hero.pos.z };
     if (this.live() && !f.t163_guard) { this.chain([['hero', 't163_tw_model_stuck']], () => g.save(false)); return; }
     g.audio.play('lever');
     if (!m.want) {
@@ -785,9 +791,16 @@ export class Temple163 extends ChapterBase {
     if (this.live() && !f.t163_model) {
       this.later(1.7, () => this.chain([['hero', 't163_tw_open']], () => {
         this._sb = 1; this.ringCartBell(1); g.audio.play('tRing');
-        this.later(1.5, () => this.chain([['ilka', 't163_ilka_shaking']], () => { f.t163_model = true; g.save(false); this.dig?.readCarving(); }));
+        this.later(1.5, () => this.chain([['ilka', 't163_ilka_shaking']], () => { f.t163_model = true; g.save(false); this.withIlka(() => this.dig?.readCarving()); }));
       }));
     }
+  }
+  // (ROOMTALK-2312, the owner's photo, 23.12: he had walked on, and heard Ilka's scene from behind a stall across the hall:
+  //  a short fade puts him back at the lever beside her, facing her)
+  withIlka(then) {
+    const g = this.game, h = g.hero, n = this.story.npcs?.ilka ?? g.npcs?.find?.((q) => q.def?.id === 'ilka'), L = this._leverAt, p = n?.pos;
+    if (!GUARDIAN || !L || !p || g.trans || !this.here('butemple') || Math.hypot(h.pos.x - p.x, h.pos.z - p.z) < 3.6) { then(); return; }
+    g.startTransition(() => { h.pos.set(L.x, g.physics.groundAt(L.x, L.z, L.y + 0.3), L.z); h.vy = 0; h.onGround = true; h.resetMotion?.(); h.angle = Math.atan2(p.x - L.x, p.z - L.z); g.camRig.snap(); this.later(0.05, then); });
   }
   relief() {
     const g = this.game, f = this.f, dig = this.dig;

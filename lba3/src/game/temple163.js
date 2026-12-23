@@ -626,8 +626,20 @@ export function buildOld163(scene, physics, { gridRoom, RoomBuilder, T161_AT, pi
   // away by the camera, so the crack and the lens's mark hung in the air). Ilka's mount turned toward it to show it
   const CK = [6.5, 1];
   const crack = k.pivot(X(CK[0]), y0, Z(CK[1]) + 0.03, 0);
-  for (let n = 0; n < 8; n++) { const m = new THREE.Mesh(rbox(0.05, 0.5, 0.02, 0.005), MAT.flat('#15110e')); m.position.set(-0.8 + n * 0.22, 0.4 + n * 0.28, 0); m.rotation.z = n % 2 ? 0.6 : -0.5; crack.add(m); }
+  // (CRACKGLOW-2312, the owner, 23.12, a photo of a blue rectangle on this wall: what the lens shows was a flat sheet of
+  //  light, 2.2 × 2.8 m. Now the crack itself: one broken line with its branches, the light in it and a soft halo round it.
+  //  ?crackglow=old)
+  const CG = typeof location === 'undefined' || !/[?&]crackglow=old\b/.test(location.search);
+  const crackPic = (light) => canvasTex(256, 320, (x, w, h) => {
+    const main = [[34, 300], [62, 262], [54, 232], [92, 196], [86, 168], [128, 134], [120, 104], [164, 74], [176, 40], [214, 14]], arms = [[[62, 262], [100, 256], [118, 270]], [[92, 196], [56, 180], [40, 150]], [[128, 134], [170, 140], [196, 124], [228, 130]], [[120, 104], [90, 84], [84, 56]], [[164, 74], [200, 82]]];
+    const line = (P, r, c) => { x.strokeStyle = c; x.lineWidth = r; x.beginPath(); P.forEach((p, i) => x[i ? 'lineTo' : 'moveTo'](p[0], p[1])); x.stroke(); };
+    x.clearRect(0, 0, w, h); x.lineCap = x.lineJoin = 'round';
+    if (light) { x.fillStyle = '#000'; x.fillRect(0, 0, w, h); x.globalCompositeOperation = 'lighter'; for (const [r, a] of [[44, 0.05], [30, 0.07], [18, 0.12], [9, 0.25]]) { line(main, r, `rgba(70,190,255,${a})`); for (const P of arms) line(P, r * 0.6, `rgba(70,190,255,${a})`); } line(main, 3.5, '#d8f6ff'); for (const P of arms) line(P, 1.8, '#9fe0ff'); x.globalCompositeOperation = 'source-over'; } else { line(main.map(([a, b]) => [a + 2, b + 2]), 9, 'rgba(230,214,180,0.35)'); line(main, 8, '#100c0a'); for (const P of arms) line(P, 3.5, '#15110e'); }
+  });
+  if (CG) { const m = new THREE.Mesh(plane(2.24, 2.8), new THREE.MeshStandardMaterial({ map: crackPic(false), transparent: true, roughness: 1, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })); m.position.set(0, 1.45, 0.012); crack.add(m); }
+  else for (let n = 0; n < 8; n++) { const m = new THREE.Mesh(rbox(0.05, 0.5, 0.02, 0.005), MAT.flat('#15110e')); m.position.set(-0.8 + n * 0.22, 0.4 + n * 0.28, 0); m.rotation.z = n % 2 ? 0.6 : -0.5; crack.add(m); }
   const pulse = new THREE.Mesh(plane(2.2, 2.8), MAT.glow('#9fe8ff', '#40c8ff', 1.4)); pulse.position.set(0, 1.4, 0.01); pulse.material = pulse.material.clone(); pulse.material.transparent = true; pulse.material.opacity = 0; pulse.material.depthWrite = false; crack.add(pulse);
+  if (CG) { pulse.geometry = plane(2.24, 2.8); pulse.material = new THREE.MeshBasicMaterial({ map: crackPic(true), color: '#bfe8ff', transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }); pulse.position.set(0, 1.45, 0.03); }
   out.crack = { g: crack, pulse, ...W(CK[0], CK[1] + 0.6), y: y0 + 1.4 };
   out.marks.push({ id: 'crack', ...W(CK[0], CK[1] + 0.4), y: y0 + 1.4, room: 'bu_old' });
   // Ilka's research mount in the middle: a brass tripod, a ring holding the lens; at rest turned a little off the cracked
