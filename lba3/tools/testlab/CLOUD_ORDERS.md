@@ -4197,3 +4197,4 @@ Status: v249 candidate b23c570ca
 - **468 held: right.** If `voice-undubbed` part 2 and `title-music` part B fail on the base too, a line in the list and go on; if they are 468's, mend it, and what is heard comes before the memory.
 - **403, the hive's inside, is joined, with its 37 lines recorded.** `voice.js` got one hunk, in ALIAS only (the hive's people speak as the island's own); 468 merges round it.
 - **Row 469 is the Lift Dock** (402 was taken twice; its branch: cloud/liftdock-2312). Next free row: 470.
+- **Row 467 (models gzipped in the itch zip) is parked.** It only makes room under the 500 MB; the player's download would not shrink (itch gzips JSON itself). Taken up when a build comes near 470. How, in PKGSIZE-2312.md.

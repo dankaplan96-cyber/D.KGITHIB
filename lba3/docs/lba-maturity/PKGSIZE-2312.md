@@ -262,3 +262,12 @@ Removing manifest entries in the repository instead would make tools/voices/dub.
 
 ## Classic voice banks: assets/voice/*, 4.13 MB
 - whole folder (the game no longer offers Classic: main.js ~line 507-513; voice lab is stubbed in itch)
+
+## The models gzipped in the itch zip (row 467): parked, 23.12
+
+They would take 13.5 MB of the package in place of 140. A player would gain nothing: itch's servers already send JSON
+gzipped (LOAD-613.md, seen on other games' files), so the download stays the same, and the page itself would have the
+unpacking to do, on its main thread. It is only room under itch's 500 MB. The package is 438 MB with our stop at 470.
+Take it up when a build comes near 470: a wrapper of `fetch` in the itch page alone (tools/itch-build.mjs) for
+`assets/poly/*.json`, `DecompressionStream`, and a small unpacker of our own for browsers without it. `kitRetry`
+(src/game/fetchretry.js) reads the body bit by bit and needs the answer to stay a stream.
