@@ -336,7 +336,8 @@ export class Network extends ChapterBase {
   // CH1416-POLISH: the water office's hatch to the valve room (interiors.js buildOffice) stands open from Mira's word on,
   // through this chapter; the room shuts it on every entry, so it is opened here (each frame he is in the office: a load,
   // a quiet scene change)
-  syncHatch() { const H = this.R.office?.valveHatch; if (H && this.room() === 'office') H.setOpen(this.isCur() && !!this.f.c10_miraAsk); }
+  // (STUTTER-2212: the office read only in it: asked elsewhere, a load anywhere in this chapter built it, 0.3 s of a frame)
+  syncHatch() { if (HALLREAD && this.room() !== 'office') return; const H = this.R.office?.valveHatch; if (H && this.room() === 'office') H.setOpen(this.isCur() && !!this.f.c10_miraAsk); }
   onExitRoom() { if (this.isCur()) this.story.refreshCast({ walk: true }); }
 
   // ---------------------------------------------------------------- interaction
