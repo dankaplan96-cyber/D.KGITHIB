@@ -2661,7 +2661,7 @@ function buildIsland0(scene, physics, name, L, at) {
       liftBottom: lb ? W2(lb[0], lb[1], lf.ry) : null,
       mine: mf ? W2(mf[0], mf[1], m.ry + Math.PI) : null,
       chapelDoor: W2(32.7, 27.0, -Math.PI / 2),   // (on the terrace before the door; its stair climbs from the east)
-      crates: lf ? W2(...fr(lf, PLATFORM.NEW1912 ? 3.3 : 0.5, PLATFORM.NEW1912 ? -1.1 : 3.2)) : null,
+      crates: lf ? W2(...fr(lf, PLATFORM.NEW1912 ? 4.0 : 0.5, PLATFORM.NEW1912 ? 0.3 : 3.2)) : null,
       npcSpots: {
         miner1: m ? W2(...fr(m, 4.4, -1.6), m.ry) : null, miner2: m ? W2(...fr(m, 3.8, 2.2), m.ry + 2.6) : null,
         foreman: W2(29.2, -25.0, Math.PI), villager1: W2(27.3, 7.6, Math.PI), villager2: W2(40.7, 14.5, Math.PI / 2), chaplain: W2(36.6, 28.0, Math.PI / 2),

@@ -1,4 +1,4 @@
-# ISLES-1912: the LBA2 islands past chapter 4 as close to the original as the desert (I0, Otringal, Knartas, Mosquibee, Celebration)
+# ISLES-1912: the LBA2 islands past chapter 4 as close to the original as the desert (I0, Otringal, Knartas, Mosquibee, Celebration, Under Celebration, the Platform)
 
 20.12.2026, local agent (RTX 4060 desktop). Branch `local/isles-1912-i1a` (I0 `a7ebcd504` under it), merged with
 `origin/ccr-c1c2c4b9-dep6ed` up to `a49abce86`. The owner's answers of 19.12: positions within 1-2 m of LBA2's, every
@@ -465,6 +465,68 @@ is built.
 
 Outside the repo, for the owner (the play camera, 2x, `?isles1912undergas=old` against the new): the channel, the door, the
 east crossing, the yard and the basin as pairs; the crossing to the door and one wide view from the east shore.
+
+## The Platform
+
+23.12.2026, in the cloud (SwiftShader), branch `cloud/platform-2312`. Switch: `?isles1912=old` or
+`?isles1912platform=old` give the Platform as before (`src/game/isles1912/platform.js` `NEW1912`). The reading of the
+original's doors is of 21.12 (commit `80ea86708`), done as Under Celebration's.
+
+### The original's doors
+
+Island-local (x, z). The original has eleven doors here.
+
+| scene | the original's | ours | off in plan |
+|---|---|---|---|
+| 123 (both sides of it) | (28.68, -27.31), (25.25, -27.29) | the Building Company's office, `platform-27--31`, kept | 1.8 m |
+| 122 | (30.39, 27.39) | the chapel, `platform-30-27`, kept | 1.20 m |
+| 126 | (27.18, 8.43) | `platform-27-12`, kept | 0.32 m |
+| 118 | (-24.88, -40.13) | **new, shut**: the hill's small house, its south wall, `platform-x1912-118--25--40` | 1.60 m |
+| 125 | (40.66, 16.27) | left out: no wall within 2 m; our `platform-35-15` is 3.0 m away and serves the house | |
+| 125, 126 | (32.69, 13.8), (29.36, 11.45) | left out: on roofs, 5.5 and 9.6 m up | |
+| 118 | (-15.2, -19.26) | left out: that house is 1.67 m tall, too low for a door | |
+| 118 | (-28.68, -29.54) | left out: 2.1 m from the nearest wall, a deck before it | |
+| 118 | (-36.04, -22.69) | left out: rock, no wall | |
+
+The shut door has Otringal's sign (CLOSED) and line (`ihx_otrshut`): no new text.
+
+### The mine and the lift tower
+
+Both are ours only, and both stood on the original's open ground.
+
+| piece | before | now | why |
+|---|---|---|---|
+| the lift tower | (27.26, -21.93), square before the Building Company's door | (17.4, -28.0), facing south into the yard | the office's front is open |
+| the gem mine's mouth | (27.5, -9.5), on the road from the yard to the village | (17.8, -46.2), facing east to the shuttle's landing | the road is open; the mine is in sight when he lands |
+
+They stand in the yard's west strip, moved after the island's pieces are dealt (`settle1912`), so every other piece is
+where it was. With them go:
+
+- the four piles of crates by the lift (two each side of it, along the west rim) and the three groups of barrels by the mine;
+- the warnings: MINE before the mine, NO NAKED FLAMES by the barrels, KEEP CLEAR at the lift's foot; one litter bin, which
+  stood in the mine's new place, to the lamp beside the landing;
+- the map's MINE and LIFT, and the signposts' MINE arrows. The post at the head of the road says VILLAGE in place of BUILDING
+  COMPANY (which is in sight there under its own board): its MINE arrow had been the only one down the road;
+- the mine's own door, Gant's place, the bell's clapper by the ore cart, and the rounds of the miners and the foreman.
+
+Father Umber said the clapper "rolled down the ramp toward the mine". The mine is up in the yard now, so he says it fell into
+an ore cart that went back up (`ip_chap_2b`, English and Hebrew; not recorded yet).
+
+### The road to the village (the walk that stopped at the barrels)
+
+It was the game's fault, not the test's. One key held down the road, in 17 lanes 0.6 m apart from 10 m wide of brink to
+brink: before, one lane went through (the strip 0.6 m wide between the ore cart and the west brink); the others stopped at
+the mine, its cart or its barrels, and the east side was shut. A player could get by, but had to find that strip, on the
+side away from the signs. Now all 17 go through. With the switch off the road is as it was.
+
+### Cost (one frame from the arrival, SwiftShader)
+
+115 draw calls now, 114 before; 562,519 triangles now, 560,739 before (the mine is in sight there now).
+
+### Pictures
+
+Outside the repo, for the owner (the play camera, 2x, before and after): the landing, the company's front, the road, the
+lift, the hill's shut door.
 
 ## The I0 compare after the merge
 

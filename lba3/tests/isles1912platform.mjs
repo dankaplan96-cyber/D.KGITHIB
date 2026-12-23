@@ -8,7 +8,7 @@
 //     the ore cart, the mine's own door; nothing else on the island moved;
 //   - INPUT (the harness's walk, by the keys): from the arrival to the mine, to the lift's foot, to the Building Company's
 //     door, down the road to the village without going in at the mine's door, up to Father Umber; his line; the clapper; the
-//     shut door and its line; in at the mine's mouth and out again; the two miners' and the foreman's places; his feet on
+//     shut door up on the hill and its line; in at the mine's mouth and out again; the two miners' and the foreman's places; his feet on
 //     the floor.
 // SERVE=1 answers this checkout. Two loads. Automated runtime only (SwiftShader).
 import fs from 'node:fs';
@@ -100,7 +100,10 @@ const walk = await page.evaluate(async ({ SHUT }) => {
   const stops = Object.values(R._isleStops || {}).flatMap((p) => p.ord || []);
   for (const q of stops) if (/^(pfo_crates|pfo_lift|m1_mine|m1_crates|m2_mine|m2_barrel)$/.test(q.id) && q.x != null) go('stop ' + q.id, q.x, q.z, 1.0);
   const e = R.shutDoors.find((q) => q.id === SHUT);
-  if (e) { go('shut door', e.sill.x + Math.sin(e.ry ?? 0) * 1.0, e.sill.z + Math.cos(e.ry ?? 0) * 1.0, 0.6); const v = P.use(e.x, e.z, { kind: 'ihshut', near: 1.0 }); P.settle(); leg('shut door opened', v.r); }
+  // (up the hill's bank as a player gets up it: Athletic, a run and a jump, straight at it from the foot; its walk-up is steep,
+  //  the same with the switch off)
+  if (e) { go('hill foot', o.x - 16.5, o.z - 37.6, 0.5); P.tap('F2'); h.angle = -Math.PI / 2; G.input.keys.add('ArrowUp'); for (let i = 0; i < 30 * 8 && h.pos.y < 6.2; i++) { if (i % 20 === 10) G.input.taps.add('Space'); G.step(1 / 30); } G.input.keys.delete('ArrowUp'); P.tap('F1'); G.step(1.5); leg('up the bank', h.pos.y >= 6.2 ? 'up' : 'not up');
+    go('shut door', e.sill.x + Math.sin(e.ry ?? 0) * 1.0, e.sill.z + Math.cos(e.ry ?? 0) * 1.0, 0.6); const v = P.use(e.x, e.z, { kind: 'ihshut', near: 1.0 }); P.settle(); leg('shut door opened', v.r); }
   const d = G.story.doors().find((q) => q.room === 'wm_gallery');
   if (d) { go('mine again', M.x, M.z, 0.8); const t = P.through(d.x, d.z); P.settle(); G.step(0.5); const room = G.room?.id; const x = G.room?.exits?.find((q) => q.to === 'wm-out') || G.room?.exits?.[0]; if (x) { P.through(x.x, x.z); P.settle(); G.step(0.3); } leg('through the mine', t.r, { inside: room, out: G.room?.id, fromMouth: here() ? +Math.hypot(h.pos.x - M.x, h.pos.z - M.z).toFixed(2) : null }); }
   else leg('through the mine', 'no door');
@@ -114,7 +117,7 @@ check('INPUT: down the road to the village and on to Father Umber, nothing in th
 check('Father Umber asks for the clapper and says it went up to the mine; it lies by the ore cart and he can take it', L('umber talks').ask === true && /went back up to the mine|ip_chap_2b/.test(heard) && L('clapper').r === 'used' && L('clapper').took === true, { talk: L('umber talks'), clapper: L('clapper'), heard: heard.slice(0, 600) });
 const st = walk.filter((w) => /^stop /.test(w.k));
 check(`INPUT: he can walk up to where the miners and the foreman work now (${st.length} places)`, st.length === 6 && st.every((w) => w.r === 'arrived'), st);
-check('INPUT: up the hill to the shut door; Action: its own line, not "Locked."', ok('shut door') && L('shut door opened').r === 'used' && !/(^|\| )Locked\.?( \||$)/.test(heard), walk.filter((w) => /shut/.test(w.k)));
+check('INPUT: up the hill (a run and a jump up its bank) to the shut door; Action: its own line, not "Locked."', L('up the bank').r === 'up' && ok('shut door') && L('shut door opened').r === 'used' && !/(^|\| )Locked\.?( \||$)/.test(heard), walk.filter((w) => /shut|bank|hill/.test(w.k)));
 check('INPUT: in at the mine\'s mouth (the Wannies\' seam) and out again before it', L('through the mine').inside === 'wm_gallery' && L('through the mine').out === 'isle_platform' && L('through the mine').fromMouth <= 2, L('through the mine'));
 check('INPUT: his feet on the floor at every stop (within 3 cm)', walk.every((w) => w.feet == null || Math.abs(w.feet) <= 0.03), walk.filter((w) => w.feet != null && Math.abs(w.feet) > 0.03));
 await browser.close();
