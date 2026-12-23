@@ -12,6 +12,7 @@ import { DT2, FLOORS, JOINS, WALLS, EDGING, PALMS2, BOLLARDS, ROCKS, KERB_W, L2 
 import { bwPaving } from './breakwater2012.js';
 import { tm, pm, lathe, cached, ctex, TILE } from './kit.js';
 import { layoutOf } from '../engine/textures.js';
+import { blendSpotted } from './desertblend2212.js';   // (DESERTBLEND-2212: the spotted rocks from Blender; ?desertblend2212=old-rocks: rockGeo below)
 
 const yOf = (y, x, z) => { if (typeof y === 'number') return y; const t = Math.max(0, Math.min(1, ((y.axis === 'x' ? x : z) - y.a) / (y.b - y.a))); return y.ya + (y.yb - y.ya) * t; };
 export const dt2H = (H) => (DT2 ? (x, z) => { let y = H(x, z); for (const w of WALLS) if (x > w.x0 - 0.02 && x < w.x1 + 0.02 && z > w.z0 - 0.02 && z < w.z1 + 0.02) y = Math.max(y, w.top); return y; } : H);
@@ -149,7 +150,7 @@ export function buildTown2({ R, B, col, H, W, physics, palm }) {
   if (!rockMat) rockMat = new THREE.MeshStandardMaterial({ map: spots(), vertexColors: true, roughness: 0.94, name: 'dt2Spotted' });
   for (const q of ROCKS) {
     const y = H(q.x, q.z), two = q.rz > q.rx * 1.3, rr = q.rx * 0.95;
-    B.add(cached('dt2-rock' + q.k, () => rockGeo(q)), rockMat, q.x, y, q.z);
+    B.add(blendSpotted(q.k, [1, 0.985, 0.96]) || cached('dt2-rock' + q.k, () => rockGeo(q)), rockMat, q.x, y, q.z);
     for (const dz of two ? [0.5 - q.rz * 0.72 - 0.05, 0.05, q.rz - 1.15] : [0]) { col({ type: 'cyl', x: q.x, z: q.z + dz, r: rr, top: y + q.h * 0.9, block: true }); solids.push({ x: q.x, z: q.z + dz, hw: rr, hd: rr, top: y + q.h * 0.9, id: 'rock', foot: y }); }
   }
   R.dt2 = { solids, floors: FLOORS, walls: WALLS };
