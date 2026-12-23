@@ -22,6 +22,7 @@ import { stepMat } from '../engine/textures.js';   // (P139a: ?fortstairs=calm)
 import { RoomBuilder } from './interiors.js';
 import { MAT, M, TEX, rbox, plane, cyl, sphere, lathe, jar, railing } from './props.js';
 import { sackPile, boxStack, goodsShelf } from './roomdress.js';
+import { wears } from './roomkinds2312.js';   // (TEXROUND-2312)
 
 export const TAVCELLAR_AT = { x: 8000, z: 0 };
 
@@ -51,10 +52,10 @@ export function buildTavCellarRoom(scene, physics) {
   const F = 1.25, W = 15 * F, D = 8.6 * F, H = 5.0;
   R.view = 11.5; R.follow = 0.65; R.music = 'office';   // (ORDER 19: the tavern above heard through the floor)
   // (the tavern's pale grey blocks)
-  const stone = M('tv_stone', () => { const t = TEX.stone('grey'), m = new THREE.MeshStandardMaterial({ map: t, color: '#e6e4ea', roughness: 0.9, emissive: '#ffffff', emissiveMap: t, emissiveIntensity: 0.32 }); m.userData.tile = 2; return m; });
-  const rough = MAT.rubble('grey'), cap = MAT.stone('grey', 1.4);
+  const stone = wears('tavcellar', 'wall', () => M('tv_stone', () => { const t = TEX.stone('grey'), m = new THREE.MeshStandardMaterial({ map: t, color: '#e6e4ea', roughness: 0.9, emissive: '#ffffff', emissiveMap: t, emissiveIntensity: 0.32 }); m.userData.tile = 2; return m; }));
+  const rough = MAT.rubble('grey'), cap = wears('tavcellar', 'cap', () => MAT.stone('grey', 1.4)), paving = wears('tavcellar', 'floor', () => MAT.stone('grey', 2));   // (TEXROUND-2312: its floor was its walls' own blocks)
   const LX = -W / 2, BZ = -D / 2, WH = 2.4, SH = 1.2, DOORZ = 3.4 * F;   // (the walkway's height, the store's)
-  B.shell({ floor: MAT.stone('grey', 2), slab: rough, body: stone, low: stone, rail: MAT.iron(), cap, H, t: 0.55, dado: 1.0, rimH: 0.45, rimMat: rough, W, D,
+  B.shell({ floor: paving, slab: rough, body: stone, low: stone, rail: MAT.iron(), cap, H, t: 0.55, dado: 1.0, rimH: 0.45, rimMat: rough, W, D,
     left: [{ at: DOORZ, w: 1.2, h: 2.2, y0: WH, kind: 'door' }] });
   R.exits.push({ x: B.cx + LX + 0.45, z: B.cz + DOORZ, r: 0.7, room: 'tavern', back: true });
   R.spawn = { x: B.cx + LX + 1.0, z: B.cz + DOORZ - 0.6, a: Math.PI };
@@ -80,7 +81,7 @@ export function buildTavCellarRoom(scene, physics) {
   // --- the store: a stone platform 1 m up from the stair's foot to the right wall, a balustrade along its front
   k.add(rbox(W / 2 - SX1, SH - 0.02, D, 0.02), stone, (SX1 + W / 2) / 2, (SH - 0.02) / 2, 0);
   k.add(rbox(W / 2 - SX1 + 0.04, 0.1, D + 0.04, 0.02), cap, (SX1 + W / 2) / 2, SH - 0.05, 0);
-  k.add(plane(W / 2 - SX1 - 0.2, D - 0.2), MAT.stone('grey', 2), (SX1 + W / 2) / 2, SH + 0.005, 0, 0, { rx: -Math.PI / 2 });
+  k.add(plane(W / 2 - SX1 - 0.2, D - 0.2), paving, (SX1 + W / 2) / 2, SH + 0.005, 0, 0, { rx: -Math.PI / 2 });
   B.col((SX1 + W / 2) / 2, 0, (W / 2 - SX1) / 2, D / 2, SH);
   // --- the dark drop between the walkway and the store (the original's void), railed off on every side but one
   //     stretch of the walkway's railing, broken off long ago (SEWERS-1, S-2: as LBA2's, the hole drops into the old

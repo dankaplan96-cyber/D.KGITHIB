@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import { mat } from '../engine/rig.js';
 import { textures, stepMat } from '../engine/textures.js';
 import { Kit, MAT, M, rbox, plane, cyl, sphere, torus, lathe, pipe, slab, soft, softMat, canvasTex } from './props.js';
+import { wears, doorSill, wellSlate } from './roomkinds2312.js';   // (TEXROUND-2312)
 import * as P from './props.js';
 import { dressHomeLife } from './homelife.js';
 import { mergeStatic } from '../engine/merge.js';
@@ -329,7 +330,7 @@ export class RoomBuilder {
       for (const s of [-1, 1]) k.add(rbox(0.13, h + 0.07, 0.07, 0.02), fm, a + s * (w / 2 + 0.05), (h + 0.07) / 2, 0.025);
       k.add(rbox(w + 0.34, 0.16, 0.09, 0.03), fm, a, h + 0.12, 0.03);
       k.add(rbox(w + 0.44, 0.05, 0.13, 0.02), fm, a, h + 0.22, 0.04);
-      k.add(rbox(w + 0.06, 0.05, t + 0.12, 0.02), p.sill || MAT.stone('sand', 1), a, 0.0, -t / 2);
+      k.add(rbox(w + 0.06, 0.05, t + 0.12, 0.02), p.sill || doorSill(this.room.id), a, 0.0, -t / 2);
       // reveal lining
       for (const s of [-1, 1]) k.add(new THREE.BoxGeometry(0.03, h, t), fm, a + s * (w / 2 - 0.015), h / 2, -t / 2);
       k.add(new THREE.BoxGeometry(w, 0.03, t), fm, a, h - 0.015, -t / 2);
@@ -1183,11 +1184,11 @@ function buildWell(scene, physics) {
   R.view = 15;
   R.follow = 0.8;   // (a long cave: the camera keeps him near the middle)
   R.cave = true;
-  const slate = MAT.stone('slate', 2), slate1 = MAT.stone('slate', 1.2), iron = MAT.iron();
+  const slate = MAT.stone('slate', 2), slate1 = wellSlate(1.2), iron = MAT.iron();
   B.shell({
     ox: S.ox, W, D, H, t: 0.5, slabH: 0.9, hole: [WL.cleft.x0, -D / 2, WL.cleft.x1, D / 2],   // (the sump: a real cleft)
-    floor: MAT.stone('slate', 3.6), slab: MAT.rubble('slate'), rimMat: MAT.rubble('slate'),
-    body: slate, rail: MAT.stone('slate', 1), cap: MAT.stone('slate', 1.4), rimH: 0.55,
+    floor: wears('well', 'floor', () => MAT.stone('slate', 3.6)), slab: MAT.rubble('slate'), rimMat: MAT.rubble('slate'),
+    body: slate, rail: MAT.stone('slate', 1), cap: wears('well', 'cap', () => MAT.stone('slate', 1.4)), rimH: 0.55,
   });
   const rockMat = M('slaterockmat', () => new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92 }));
   const stalMat = M('stalmat', () => new THREE.MeshStandardMaterial({ map: stalTex(), roughness: 0.6 }));

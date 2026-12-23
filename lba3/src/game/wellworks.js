@@ -10,6 +10,7 @@
 // numbers are in WL (the room's own frame, metres: x east, z south, the floor at y 0), for the story and the tests.
 import * as THREE from 'three';
 import { Kit, MAT, M, rbox, cyl, sphere, torus, lathe, canvasTex } from './props.js';
+import { wellSlate } from './roomkinds2312.js';   // (TEXROUND-2312)
 import { crystalShell, crystalCore, growCrystal } from './crystallook.js';
 import { SWEEP318 } from '../engine/sweep318.js';
 import { NOTCH613 } from './notch613.js';   // (NOTCH-613: the ledge from wall to wall)
@@ -85,7 +86,7 @@ function bucketGroup() {
 export function buildWellWorks(B, R, { slate1, iron, rockTip }) {
   const k = B.k, G = B.group, H = WL.shell.H, P = B.physics;
   const wood = MAT.wood('dark'), planks = MAT.planks('dark'), rust = MAT.paint('#7c4a2e', 0.8), red = MAT.paint('#b8322a', 0.5);
-  const wet = MAT.flat('#1d2328', 0.35), kerbM = MAT.stone('slate', 1);
+  const wet = MAT.flat('#1d2328', 0.35), kerbM = wellSlate(1);
   const W = (R.w71 = { water: {} });
   const col = (x0, x1, z0, z1, top, extra = {}) => B.col((x0 + x1) / 2, (z0 + z1) / 2, (x1 - x0) / 2, (z1 - z0) / 2, top, extra);
 
@@ -110,8 +111,8 @@ export function buildWellWorks(B, R, { slate1, iron, rockTip }) {
   const aw = (A.z1 - A.z0) / 2;
   k.add(rbox(1.0 + 2 * S1, 1.4, 0.45, 0.06), slate1, wx, 0.7, A.z1 + 0.22);   // (SWEEP-318: the pier 1 cm proud of the low wall's faces)
   // the low arch: a ring of dressed stone springing from the two piers, a keystone at its crown
-  k.add(torus(aw + 0.08, 0.26, 8, 18, Math.PI), MAT.stone('slate', 1.4), wx, 1.1, A.z, Math.PI / 2, { sz: 1.9 });
-  k.add(rbox(1.05, 0.5, 0.36, 0.05), MAT.stone('slate', 1.4), wx, 1.1 + aw + 0.12, A.z);
+  k.add(torus(aw + 0.08, 0.26, 8, 18, Math.PI), wellSlate(1.4), wx, 1.1, A.z, Math.PI / 2, { sz: 1.9 });
+  k.add(rbox(1.05, 0.5, 0.36, 0.05), wellSlate(1.4), wx, 1.1 + aw + 0.12, A.z);
   k.add(rbox(1.0 + 2 * S1, 1.1, 0.4, 0.05), slate1, wx, 0.55, A.z0 - 0.05);   // (SWEEP-318: 1 cm proud of the tall wall's faces)
   col(WL.wallA.x0, WL.wallA.x1, -7, A.z0, H);
   col(WL.wallA.x0, WL.wallA.x1, A.z1, 7, H);
@@ -214,7 +215,7 @@ export function buildWellWorks(B, R, { slate1, iron, rockTip }) {
   { const lk = new Kit(latch); lk.add(rbox(0.1, 0.3, 0.1, 0.01), iron, 0, -0.15, -0.45); lk.add(rbox(0.1, 0.3, 0.1, 0.01), iron, 0, -0.15, 0.45); lk.add(rbox(0.36, 0.07, 0.86, 0.01), red, -0.16, 0, 0); lk.flush(); }
   W.latch = latch;
   // the far ledge the bridge reaches: dressed slabs, a little higher than the rubble round it
-  for (let i = 0; i < 6; i++) k.add(rbox(1.0, 0.05, 0.9, 0.02), MAT.stone('slate', 1.2), CL.x1 + 0.6 + (i % 3) * 1.02, 0.025, BR.z - 0.46 + Math.floor(i / 3) * 0.92, 0, { jit: true });
+  for (let i = 0; i < 6; i++) k.add(rbox(1.0, 0.05, 0.9, 0.02), wellSlate(1.2), CL.x1 + 0.6 + (i % 3) * 1.02, 0.025, BR.z - 0.46 + Math.floor(i / 3) * 0.92, 0, { jit: true });
   // the wooden gate: a post on the channel's south kerb, a board that swings across the channel, a red lever
   const Gt = WL.gate;
   k.add(rbox(0.22, 1.0, 0.22, 0.03), wood, Gt.x, 0.5, Gt.z);
@@ -248,7 +249,7 @@ export function buildWellWorks(B, R, { slate1, iron, rockTip }) {
   k.add(rbox(CC.x1 - CC.x0, 0.03, CC.z1 - CC.z0, 0.01), wet, (CC.x0 + CC.x1) / 2, 0.012, CC.z);
   for (const z of [CC.z0 - 0.08, CC.z1 + 0.08]) k.add(rbox(CC.x1 - CC.x0, 0.06, 0.16, 0.02), MAT.rubble('slate'), (CC.x0 + CC.x1) / 2, 0.03, z, 0, { jit: true });
   W.water.C = waterStrip(G, CC.x0, CC.x1 + 0.3, CC.z0, CC.z1, 0.1, { dir: 'x' });
-  for (const s of WL.stones) { k.add(lathe([[0.001, 0], [0.34, 0], [0.33, 0.16], [0.26, 0.22], [0.001, 0.23]], 10), MAT.stone('slate', 1), s.x, 0, s.z, s.x); B.ccol(s.x, s.z, 0.3, 0.22); }
+  for (const s of WL.stones) { k.add(lathe([[0.001, 0], [0.34, 0], [0.33, 0.16], [0.26, 0.22], [0.001, 0.23]], 10), wellSlate(1), s.x, 0, s.z, s.x); B.ccol(s.x, s.z, 0.3, 0.22); }
   // the grate: iron bars in a stone frame where the channel leaves for the pump's pipe
   const GR = WL.grate;
   k.add(rbox(0.5, 1.6, 0.3, 0.04), slate1, GR.x + 0.15, 0.8, GR.z0 - 0.15); k.add(rbox(0.5, 1.6, 0.3, 0.04), slate1, GR.x + 0.15, 0.8, GR.z1 + 0.15);
@@ -276,7 +277,7 @@ export function buildWellWorks(B, R, { slate1, iron, rockTip }) {
   // the dry recess's floor: pale dust, no water
   k.add(rbox(RC.x1 - RC.x0, 0.02, RC.z1 - RC.z0, 0.01), MAT.flat('#6f6a60', 0.95), (RC.x0 + RC.x1) / 2, 0.008, (RC.z0 + RC.z1) / 2);
   // the far bank's patch of stone: dressed slabs round a drain-cover, out of the channel's reach
-  for (let i = 0; i < 9; i++) k.add(rbox(0.95, 0.04, 0.95, 0.02), MAT.stone('slate', 1.2), WL.patch.x - 1 + (i % 3) * 1, 0.02, WL.patch.z - 1 + Math.floor(i / 3) * 1, 0, { jit: true });
+  for (let i = 0; i < 9; i++) k.add(rbox(0.95, 0.04, 0.95, 0.02), wellSlate(1.2), WL.patch.x - 1 + (i % 3) * 1, 0.02, WL.patch.z - 1 + Math.floor(i / 3) * 1, 0, { jit: true });
 
   // ---------------------------------------------------------------- crystal growth that leans to the pipe while the pump draws
   // (each cluster its own group: they turn toward the riser on the pump clock; one merged draw each per material)

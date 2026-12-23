@@ -31,6 +31,7 @@
 import * as THREE from 'three';
 import { RoomBuilder, glowSprite } from './interiors.js';
 import { MAT, rbox, plane, cyl, sphere, torus, lathe, canvasTex, cargoCrate, barrel, chest } from './props.js';
+import { wears } from './roomkinds2312.js';   // (TEXROUND-2312)
 import { planGrid, reach, CELL, LAYER, T161_AT, T161_GRID, TDOORS, TPIT, T161_SPOT } from './temple161plan.js';
 import { friezeTex, reliefTex } from './temple.js';
 import { paintRoomBoard, lathe2 } from './bu70.js';
@@ -405,7 +406,7 @@ function gridRoom(B, room, o = {}) {
   // (the Kit's meshes of the cut materials take their cut shadow when it flushes: before the shadow batches are made)
   { const flush = k.flush.bind(k); k.flush = (...a) => { const r = flush(...a); B.group.traverse((o) => { if (o.isMesh && o.material?.userData?.t161Depth) o.customDepthMaterial = o.material.userData.t161Depth; }); return r; }; }
   const ft = friezeTex(); ft.wrapS = THREE.RepeatWrapping;
-  const stoneCap = o.cap || MAT.stone('sand', 1), capM = cutM(stoneCap);
+  const stoneCap = o.cap || wears('temple', 'cap', () => MAT.stone('sand', 1)), capM = cutM(stoneCap);
   // (the review, 17.12: the cut walls' tops in a darker stone than the caps; the thick masses' insides an unlit dark
   //  rock, the halls lit rooms in the dark as LBA2's; the floors' step edges a kerb)
   const tone = (m, s) => { const t = m.clone(); t.color = m.color.clone().multiplyScalar(s); return t; };

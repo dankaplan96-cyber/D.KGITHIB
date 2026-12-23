@@ -24,6 +24,7 @@ import * as THREE from 'three';
 import { RoomBuilder, blueRocks, glowSprite } from './interiors.js';
 import { ROOMS161, joist, lampRose, lampJoists } from './rooms161.js';   // (ROOMS-161 fixes 17.12: the hanging lamps' joists)
 import { Kit, MAT, M, rbox, plane, cyl, sphere, torus, lathe, canvasTex, softMat } from './props.js';
+import { wears, doorSill } from './roomkinds2312.js';   // (TEXROUND-2312)
 import * as P from './props.js';
 import { goodsShelf, boxStack, sackPile, basket } from './roomdress.js';
 import { CP16 } from './ch1416polish.js';
@@ -128,7 +129,7 @@ function planRoom(B, { OX, OZ, H, t = 0.4, floor, slab, wall, rim = 0.45 }) {
     for (const g of gaps) {
       const [x, z] = side === 's' ? L(g.at, c) : L(c, g.at);
       const along = side === 's' ? [1, 0] : [0, 1];
-      k.add(rbox(side === 's' ? g.w + 0.1 : t + 0.1, 0.04, side === 's' ? t + 0.1 : g.w + 0.1, 0.01), MAT.stone('sand', 1), x, 0.012, z);
+      k.add(rbox(side === 's' ? g.w + 0.1 : t + 0.1, 0.04, side === 's' ? t + 0.1 : g.w + 0.1, 0.01), doorSill(B.room.id), x, 0.012, z);
       for (const s of [-1, 1]) {
         const px = x + along[0] * s * (g.w / 2 + 0.16), pz = z + along[1] * s * (g.w / 2 + 0.16);
         k.add(rbox(side === 's' ? 0.32 : t + 0.06, 0.95, side === 's' ? t + 0.06 : 0.32, 0.04), wall.body, px, 0.475, pz);
@@ -222,7 +223,7 @@ export function buildOffice161(scene, physics) {
   R.view = 13.5; R.follow = 0.8;
   const rail = MAT.wood('dark');
   const wall = { body: MAT.paper('#dde4cc', '#3f6f62', 'diamond'), low: MAT.wainscot('dark'), dado: 1.1, rail, cap: rail, beam: rail, posts: rail, postsAt: (L) => (L > 3 ? [0.48, L - 0.48] : []) };
-  const floor = MAT.tiles('#b8643c', '#e6d6ae', '#7a5a40', true, 4), slab = MAT.rubble('grey');
+  const floor = wears('office', 'floor', () => MAT.tiles('#b8643c', '#e6d6ae', '#7a5a40', true, 4)), slab = MAT.rubble('grey');
   const pr = planRoom(B, { OX: O.OX, OZ: O.OZ, H, floor, slab, wall });
   const L = loc;
   // where a thing goes, in plan metres: put(px, pz, ry, fn, opts) / at(px, y, pz, ry, fn) / col(px, pz, hw, hd, top)
