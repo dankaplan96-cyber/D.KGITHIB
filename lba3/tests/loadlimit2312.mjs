@@ -111,12 +111,12 @@ if (on(8)) {
   check('8 the seconds, then the box with Retry; his model comes: the game starts by itself', said[0] < 20000 && box[0] > 24000 && box[0] < 45000 && back && t > box[0], { said, box, title: t });
 }
 if (on(3)) {
-  const sv = JSON.parse(save('staged-c17-done')); sv.room = 'house'; delete sv.x; delete sv.z; delete sv.pos;
+  const sv = JSON.parse(save('staged-c17-done')); sv.room = 'house'; delete sv.x; delete sv.z; delete sv.pos; sv.flags.exp = 1; delete sv.flags.exp_base; sv.v = Math.max(sv.v || 0, 6);   // (the cast is Ballastra's: the expanded campaign's saves alone fetch it)
   const G = await game('', /poly\/(tessa|docker1)\.json/, JSON.stringify(sv)), { page } = G; await G.title();
   await page.click('[data-act="continue"]'); const t0 = Date.now();
   const ok = await page.waitForFunction(() => game.state !== 'title' && game._draws > 0 && (document.querySelector('#loading').classList.contains('hidden') || document.querySelector('#loading').classList.contains('leave')), null, { timeout: 90000, polling: 50 }).then(() => true, () => false);
   const ms = Date.now() - t0, room = await page.evaluate(() => [game.state, game.room?.id]); await G.browser.close();
-  check('3 Continue late in the story, two of the cast never answered: in play within the limit', ok && ms < 20000 && room[1] === 'house', { ms, room, asks: G.asks });
+  check('3 Continue late in the story, two of the cast never answered: in play within the limit', ok && ms < 20000 && room[1] === 'house' && Object.keys(G.asks).length === 2, { ms, room, asks: G.asks });
 }
 if (on(4)) for (const q of ['', '&loadlimit=old']) {
   const G = await game(q, /poly\/props138_desert\.json/), { page } = G; await G.title(); await newGame(page);
@@ -131,7 +131,7 @@ if (on(5)) {
   await page.route(/src\/main\.js/, (r) => r.abort());
   await page.goto(URL0 + '?splash', { waitUntil: 'commit' });
   const btn = await page.waitForSelector('#boot-retry button', { timeout: 15000 }).then(() => page.textContent('#boot-retry'), () => null);
-  if (process.env.SHOT) await page.screenshot({ path: process.env.SHOT });
+  if (process.env.SHOT) await page.screenshot({ path: process.env.SHOT + '-retry.png' });
   await browser.close();
   check('5 the code itself does not come: its words and Retry', btn === "The game couldn't start. Retry, or reload the page.Retry", { btn });
 }
