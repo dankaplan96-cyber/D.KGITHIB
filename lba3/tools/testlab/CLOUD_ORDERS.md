@@ -4130,3 +4130,10 @@ Status: v249 candidate b23c570ca
 - **`dub.mjs` on Windows:** `import()` wants `pathToFileURL(path).href` instead of a drive path. Mend it in your next push, a commit of its own; `--dry` is the check, record nothing.
 - **454's group 3** (five rooms, approved) and the caves: picked with parts 1 to 3 when their tests are in.
 - **Next free row: 466.**
+- **The guard's 15 SHADE failures on ed629a3be: agreed, the base stays off the integration branch** until this is known.
+  - **Here on the same code:** `aoalive2212` 8 of 8 (base-07-dig, Continue): town on, 14 of 14. No suite of the cloud's shows your failure so far; the guard doesn't run here.
+  - **Where to look:** "a block changed" is `blockPrint` over the town's blocks and grounds. Write the list down in both ways of building and compare: the one block that comes, goes or moves with a late file is the cause.
+  - **What the cure must hold:** the shade may not depend on the order in which files arrive. Either the block's place and size come from numbers that are there at once, or the area waits for its files, or the shade is laid when they come. Not a wider tolerance, and not only the guard made to wait.
+  - A player can meet it with a slow or failed file (POLY-RETRY's stand-ins), so one run each with a kit file 5 s late and with it refused. Refused may be plain, but tell which.
+  - After the fix: the guard's SHADE in all 18 chapters and `aoalive2212`; the rest of the guard needn't run again if only the shade's or the town's build changed.
+- **446:** 35 of 36 on v249 too, good; the one that is left decides.
