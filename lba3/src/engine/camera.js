@@ -3354,7 +3354,8 @@ export class CameraRig {
     const W = this.why, o0 = this.occDist, A = (this.fr ??= { init: false });
     W.user = Math.abs(d.dx) + Math.abs(d.dy);
     const B = this._back, bf = B ? this._backStep(dt) : 0;
-    if (B) d.dx = 0;   // (PADCAM-2312: the thumb that presses R3 tips its stick: the swing has the view while it lasts)
+    // (PADCAM-2312: the thumb that presses R3 tips its stick: the swing has the view while it lasts; a mouse moved in it is kept, added to where it ends)
+    if (B) { if (B.off != null && input?.lastDevice !== 'pad') B.off -= d.dx; else d.dx = 0; }
     this.yaw -= d.dx;
     this.handYaw = (this.handYaw || 0) - d.dx;   // (PADCAM-2312: all the player has turned it: Hero.inputYaw)
     this.pitch = clamp(this.pitch + d.dy, 0.08, 1.2);

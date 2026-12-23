@@ -1079,13 +1079,15 @@ export class Hero extends Actor {
     this.retYaw0 = rig.retYaw || 0; this.stick0 = null;
     if ((rig.mode !== 'follow' && !free && !(PAD_FIXED && rig.mode === 'lba')) || Math.hypot(mv.x, mv.y) <= 0.08) { this.refYaw = null; this.reanchor = false; return yaw; }
     const a = (this.stick0 = Math.atan2(mv.x, mv.y));
-    if (free && ret && this.refYaw == null && !this.reanchor) { this.refStick = a0 ?? a; this.refYaw = yaw - ret; this.refHand = rig.handYaw || 0; this.refNew = 0; this.refRet = true; }
+    if (free && ret && this.refYaw == null && !this.reanchor) { this.refStick = a0 ?? a; this.refYaw = yaw - ret; this.refHand = rig.handYaw || 0; this.refNew = this.flickT = 0; this.refRet = true; }
     if (this.reanchor) { this.reanchor = false; this.refStick = a; this.refYaw = this.angle - Math.PI + a; this.refHand = rig.handYaw || 0; }
     // (PADCAM-2312: R3 swings the view behind him: a direction held goes on the way it went)
     else if (back && this.refYaw == null) { this.refStick = a; this.refYaw = rig.yaw; this.refHand = rig.handYaw || 0; }
     if (free) {
       if (this.refYaw == null) { this.refRet = false; return yaw; }
-      if (ret && !this.refRet) { this.refRet = true; this.refNew = 0; }
+      if (ret && !this.refRet) { this.refRet = true; this.refNew = this.flickT = 0; }
+      // (the keys taken up with the line still kept: they read the view at once, as they always do)
+      if (this.refRet && g.input && g.input.lastDevice !== 'pad' && Math.abs(angleDiff(this.refStick, a)) > Math.PI / 9) { this.refYaw = null; this.refRet = false; return yaw; }
       if (this.refRet) return this._retLine(a, a0 ?? a, rig);
       if (Math.abs(angleDiff(this.refStick, a)) > Math.PI / 9) { this.refYaw = null; return yaw; }
       const hand = rig.handYaw || 0, d = hand - this.refHand;
