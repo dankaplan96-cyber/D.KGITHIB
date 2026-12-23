@@ -36,7 +36,7 @@ if (want(3)) { const r = await S.ev(async () => { const o = game.rooms.desert.gr
   check('3 the core store\'s doorway: clear down to the sill, and a wall or the way in behind it', r.top < 3.32 && (r.room !== 'desert' || r.at[0].at[2] < 56.2), r); }
 if (want(4)) {
   const r = await S.ev(async () => { const D = { x: 64, z: 28 }, R = [0.35, 2.55, 4.6], G = game, o = G.rooms.desert.group.position; G.flags.c4_digOpen = true; G.rooms.desert.dig.gate.open(); G.flags.sp_c4clear = true;   // (the mites dead, their nest gone)
-    for (const e of G.enemies || []) if (e.pos && Math.hypot(e.pos.x - o.x - D.x, e.pos.z - o.z - D.z) < 20) e.dead = true;
+    for (const e of G.enemies || []) if (e.pos && Math.hypot(e.pos.x - o.x - D.x, e.pos.z - o.z - D.z) < 20) e.state = 'dead';
     const at = (a, q) => [D.x + Math.cos(a) * q, D.z + Math.sin(a) * q], rad = () => Math.hypot(G.hero.pos.x - o.x - D.x, G.hero.pos.z - o.z - D.z), res = { down: [], up: [], shut: [], n: 0 };
     for (let k = 1; k < 3; k++) { const rk = 16 - 4 * k; for (let i = 0; i < 16; i++) { const a = i / 16 * 2 * Math.PI + 0.13; if (Math.abs(((a - R[k] + Math.PI * 3) % (Math.PI * 2)) - Math.PI) < 0.62) continue; res.n++;
       PUT(...at(a, rk + 1.0)); WK([at(a, rk - 2.2)], 3); const d = rad(); if (d < rk + 0.2) res.down.push([k, +a.toFixed(2), +d.toFixed(2)]); const y = G.hero.pos.y; const b = WK([at(a, rk + 1.0)], 2); if (!b.out[0].ok && !WK([at(a + 0.25, rk + 1.4)], 3).out[0].ok) res.shut.push(['above', k, +a.toFixed(2), +rad().toFixed(2), +y.toFixed(2)]);
