@@ -2,7 +2,7 @@
 (function(){
   'use strict';
   const LM_VERSION='0.17.0';
-  const LM_VERSION_LABEL='גרסה 0.50';
+  const LM_VERSION_LABEL='גרסה 0.51';
   const GAME_HE='לא מאושר';
   window.LM_GAME_VERSION=LM_VERSION;
   window.LM_GAME_TITLE_HE=GAME_HE;
@@ -36,8 +36,8 @@
         'הפינה הזאת הייתה שקופה. עכשיו היא עושה קשר עין.'
       ],
       quest:[
-        'לא פתרת את כל העיר. אבל הזזת משהו שלא זז קודם.',
-        'זה לא פרס גדול. זה רגע קטן שמוכיח שהמשחק התקדם.',
+        'חלון אחד ברחוב נפתח.',
+        'מישהו ברחוב עצר להסתכל.',
         'עוד דבר אחד הפסיק להיות תקוע.'
       ],
       dbt:[

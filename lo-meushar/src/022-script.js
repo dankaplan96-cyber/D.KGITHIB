@@ -1639,8 +1639,8 @@ function victory(peace){
     G.bosses[b.id] = peace? "peace":"force";
     flag("res_"+b.id);
     flag("beat_"+b.id);
-    if(peace){ summary.push("🕊️ "+b.name+" — נפתר רגשית (+1 נקודת כישור)"); G.sp++; }
-    else { summary.push("⚔️ "+b.name+" — הובס בכוח"); }
+    if(peace){ summary.push("הגעתם להבנה עם "+b.name+" · נקודת לימוד אחת"); G.sp++; }
+    else { summary.push(b.name+" הובס"); }
     if(b.reward && b.reward.note) summary.push("🎁 "+b.reward.note);
     afterBoss(b, peace);
     // ניצחון על בוס מחזיר נראות אמנותית למחוז
@@ -1651,13 +1651,13 @@ function victory(peace){
     if(b.id==="luna") award("disco");
     worldColor(peace?12:5);
   } else {
-    summary.push("💥 ניצחת: "+[...new Set(foeNames)].join(", "));
+    summary.push("ניצחתם את "+[...new Set(foeNames)].join(", "));
     // איך ניצחת — חשיפה מלאה
-    if(CB.foes.some(f=>f.maskBroken || f.revealed)) summary.push("🎭 חשפת את האויב לפני שהבסת אותו");
+    if(CB.foes.some(f=>f.maskBroken || f.revealed)) summary.push("חשפתם את נקודת התורפה בזמן");
   }
   const totalXP = xp+ (b?Math.round(b.hp/6):0);
-  if(cr){ crystals(cr); summary.push("💎 +"+cr+" גבישי זיכרון"); }
-  if(gearLeveled.length) summary.push("⚙️ ציוד התפתח: "+gearLeveled.join(", "));
+  if(cr){ crystals(cr); summary.push(cr+" גבישי זיכרון"); }
+  if(gearLeveled.length) summary.push("השתדרג: "+gearLeveled.join(", "));
   // ריפוי חלקי אחרי קרב
   G.party.forEach(p=>{ if((G.hp[p]||0)<=0) G.hp[p]=Math.round(maxHP(p)*0.3); });
   // הצג מסך ניצחון ואז grantXP (שיפעיל level-up אם צריך)

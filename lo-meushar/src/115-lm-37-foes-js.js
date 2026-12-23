@@ -194,7 +194,7 @@
     const it=e.it, dx=tx-it.x, dz=tz-it.z, d=Math.hypot(dx,dz); if(d<.05) return false;
     const st=Math.min(d,speed*dt), nx=it.x+dx/d*st, nz=it.z+dz/d*st;
     if(blocked(nx,nz)&&!blocked(it.x,it.z)) return false; // free to step out of a tight spot, never into one
-    it.x=nx; it.z=nz; it.group.position.x=nx; it.group.position.z=nz; e.root.rotation.y=Math.atan2(dx,dz); return true;
+    it.x=nx; it.z=nz; it.group.position.x=nx; it.group.position.z=nz; { const r=e.root.rotation, q=Math.atan2(dx,dz)-r.y; r.y+=Math.atan2(Math.sin(q),Math.cos(q))*Math.min(1,dt*9); } return true;
   }
   function tick(dt){
     if(typeof W3==='undefined'||W3.mode!=='explore'||!FW.list.length&&!FW.wall) return;

@@ -235,7 +235,7 @@
       g=section('🎮 משחק');
       segment(g,'רמזים','hints',[['off','כבוי'],['gentle','רגיל'],['full','מלא']],S.hints||'gentle');
       toggle(g,'skipMinigames','דילוג על מיני־משחקים'); toggle(g,'combatTutorials','הדרכת קרב'); toggle(g,'timing','תזמון בקרב',true);
-      body.appendChild(div('lm39-about','<b>לא מאושר</b> · MEA Studio · גרסה 0.50'));
+      body.appendChild(div('lm39-about','<b>לא מאושר</b> · MEA Studio · גרסה 0.51'));
     };
 
     MENU_RENDER.quests=function(body){
@@ -273,8 +273,8 @@
     if(typeof show!=='function'){ onDone&&onDone(true); return; }
     show('canvas-screen');
     const scr=$id('canvas-screen'); if(scr) scr.classList.add('lm-eye-upgrade');
-    const title=$id('canvas-title'); if(title) title.textContent='👁️ איפה העין תשב?';
-    const desc=$id('canvas-desc'); if(desc) desc.innerHTML='<p class="lm-eye-mini-copy">בחר מקום על המשטח, ואז עצור את האישון ברגע הנכון. זה קצר, אבל מרגיש כמו פעולה — לא רק לחיצה.</p><p class="lm-eye-mini-copy"><b>'+hx(label||'העיר')+'</b></p>';
+    const title=$id('canvas-title'); if(title) title.textContent='איפה תשב העין?';
+    const desc=$id('canvas-desc'); if(desc) desc.innerHTML='<p class="lm-eye-mini-copy">בוחרים מקום, ואז עוצרים את האישון ברגע הנכון.</p><p class="lm-eye-mini-copy"><b>'+hx(label||'העיר')+'</b></p>';
     const cv=$id('final-canvas'); if(!cv){ onDone&&onDone(false); return; }
     const size=Math.min((innerWidth||900)*0.75,(innerHeight||700)*0.55,520); cv.width=size; cv.height=size;
     const ctx=cv.getContext('2d'); let phase=1, choice=null, t=0, raf=null, stopped=false, score=null;
@@ -286,9 +286,9 @@
       const r=cv.getBoundingClientRect(), x=(e.clientX-r.left)*(cv.width/r.width), y=(e.clientY-r.top)*(cv.height/r.height);
       const anchors=[{x:.32,y:.46},{x:.5,y:.40},{x:.68,y:.50}];
       let best=0,bd=1e9; anchors.forEach((a,i)=>{ const d=Math.hypot(x-a.x*size,y-a.y*size); if(d<bd){bd=d;best=i;} }); choice=best; render();
-      setEyeActions([{t:'לכוון אישון',primary:true,fn:()=>{ phase=2; stopped=false; if(title)title.textContent='👁️ עצור את המבט'; if(desc)desc.innerHTML='<p class="lm-eye-mini-copy">כשהאישון קרוב למרכז — לחץ. לא צריך מושלם. צריך שזה יסתכל חזרה.</p>'; setEyeActions([{t:'הדבק עכשיו',primary:true,fn:stop},{t:'חזור למיקום',fn:()=>{cancelAnimationFrame(raf); phase=1; stopped=true; score=null; choice=null; render(); setStartButtons();}}]); loop(); }}]);
+      setEyeActions([{t:'לכוון אישון',primary:true,fn:()=>{ phase=2; stopped=false; if(title)title.textContent='לעצור את המבט'; if(desc)desc.innerHTML='<p class="lm-eye-mini-copy">לחצו כשהאישון קרוב לאמצע.</p>'; setEyeActions([{t:'הדבק עכשיו',primary:true,fn:stop},{t:'חזור למיקום',fn:()=>{cancelAnimationFrame(raf); phase=1; stopped=true; score=null; choice=null; render(); setStartButtons();}}]); loop(); }}]);
     };
-    function setStartButtons(){ setEyeActions([{t:'בחרתי מקום — ממשיכים',primary:true,fn:()=>{ if(choice==null) choice=1; phase=2; stopped=false; if(title)title.textContent='👁️ עצור את המבט'; if(desc)desc.innerHTML='<p class="lm-eye-mini-copy">כשהאישון קרוב למרכז — לחץ. לא צריך מושלם. צריך שזה יסתכל חזרה.</p>'; setEyeActions([{t:'הדבק עכשיו',primary:true,fn:stop},{t:'חזור למיקום',fn:()=>{cancelAnimationFrame(raf); phase=1; stopped=true; score=null; choice=null; render(); setStartButtons();}}]); loop(); }},{t:'דלג והדבק',fn:()=>finish(false)}]); }
+    function setStartButtons(){ setEyeActions([{t:'כאן',primary:true,fn:()=>{ if(choice==null) choice=1; phase=2; stopped=false; if(title)title.textContent='לעצור את המבט'; if(desc)desc.innerHTML='<p class="lm-eye-mini-copy">לחצו כשהאישון קרוב לאמצע.</p>'; setEyeActions([{t:'הדבק עכשיו',primary:true,fn:stop},{t:'חזור למיקום',fn:()=>{cancelAnimationFrame(raf); phase=1; stopped=true; score=null; choice=null; render(); setStartButtons();}}]); loop(); }},{t:'דלג והדבק',fn:()=>finish(false)}]); }
     function stop(){ if(phase!==2)return; stopped=true; cancelAnimationFrame(raf); const dist=Math.abs(t-.5); score=Math.max(48, Math.round(100-dist*140 + (choice===1?6:0))); render(); if(title) title.textContent=score>=76?'העין תפסה מקום':'העין קצת עקומה. זה גם משהו.'; if(desc) desc.innerHTML='<p class="lm-eye-mini-copy">'+(score>=76?'מישהו יעבור פה מחר ויחשוב שהוא מדמיין.':'זה לא מושלם, אבל זה שלך. והעיר כבר ראתה.')+'</p><div class="lm-eye-score">דיוק '+score+'%</div>'; setEyeActions([{t:'להשאיר אותה שם',primary:true,fn:()=>finish(score>=70)}]); }
     function finish(good){ clearEyeActions(); if(scr) scr.classList.remove('lm-eye-upgrade'); try{ show('world3d-screen'); }catch(e){} onDone&&onDone(!!good); }
     setStartButtons();
@@ -303,24 +303,24 @@
 
   /* ---------- עולם פתוח: יותר כוונה, יותר אופי, פחות ״מה זאת הנקודה הזאת״ ---------- */
   const SCENE_VIBE={
-    alley:['סמטת הציורים','כאן לא צריך להבין הכול. רק למצוא נקודה אחת ולהתחיל.'],
-    market:['השוק','כל דבר פה עושה רעש. גם הדברים שמעמידים פנים שלא.'],
-    clock:['מגדל השעון','מקום שבו גם הזמן מבקש אישור בכתב.'],
-    roof:['גני הגגות','למעלה העיר נראית פחות בטוחה בעצמה.'],
-    factory:['בית הדפוס','כאן כל טעות יוצאת ב־300 עותקים.'],
-    kibbutz:['הקיבוץ שלא הזמין','לא כל מקום שפעם היה בית עדיין יודע לפתוח דלת.'],
-    answerhood:['השכונה שמתחילה לענות','ככל שמדביקים יותר עיניים, העיר מפסיקה לשתוק.'],
-    answerwall:['קיר ההדים','הפעם הקיר לא רק מקבל צבע. הוא עונה.']
+    alley:['סמטת הציורים','הבית של אורי. ריח של צבע וקפה מאתמול.'],
+    market:['השוק','שלושה אנשים צועקים "מציאה!". אף אחד מהם לא מוכר כלום.'],
+    clock:['מגדל השעון','השעון מאחר בשתי דקות. יש על זה ועדה.'],
+    roof:['גני הגגות','עצים, עננים, וספינת אוויר שאף אחד לא בא לקחת.'],
+    factory:['בית הדפוס','כל טעות פה יוצאת ב־300 עותקים.'],
+    kibbutz:['הקיבוץ שלא הזמין','השער פתוח. אף אחד לא זוכר מי הזמין.'],
+    answerhood:['השכונה שמתחילה לענות','הפחים מדברים. השלטים מתערבים.'],
+    answerwall:['קיר ההדים','לדבר בקול. הקיר שומע.']
   };
   function kindDetail(it){
     const id=(it&& (it.hid||it.hotspotId||''))||''; const k=it&&it.kind;
-    if(id.indexOf('eyespot')===0) return ['נקודת אמנות','כאן אפשר להדביק עין. אם זה מצליח — האזור ירגיש קצת פחות מת.'];
-    if(id.indexOf('mirrorspot')===0) return ['מראה','מקום שמחזיר לעיר את הפרצוף שלה.'];
-    if(k==='talk') return ['שיחה','דמות עם קול משלה. לפעמים רמז, לפעמים גבול, לפעמים סתם אמת לא נוחה.'];
-    if(k==='fight') return ['עימות','לא תמיד חייבים לנצח בכוח. דיבור והגנה הם חלק מהקרב.'];
-    if(k==='exit') return ['מעבר','פותח מפה או אזור אחר.'];
-    if(k==='shop') return ['חנות','לא חייבים לקנות הכול. ציוד אמור לשנות סגנון, לא להציף.'];
-    return ['חקירה','משהו קטן בעיר מבקש שתשים לב אליו.'];
+    if(id.indexOf('eyespot')===0) return ['נקודת אמנות','יש כאן מקום בדיוק לעין אחת.'];
+    if(id.indexOf('mirrorspot')===0) return ['מראה','ברזל חלוד שמחכה למראה.'];
+    if(k==='talk') return ['שיחה','מישהו כאן רוצה לדבר.'];
+    if(k==='fight') return ['עימות','אפשר להילחם. אפשר גם לדבר.'];
+    if(k==='exit') return ['מעבר','מכאן ממשיכים למקום אחר.'];
+    if(k==='shop') return ['חנות','מוכרים, קונים, מתווכחים על המחיר.'];
+    return ['חקירה','משהו פה שווה מבט.'];
   }
   function showWorldCue(title, body){
     let c=$id('lm-world-cue'); if(!c){ c=document.createElement('div'); c.id='lm-world-cue'; document.body.appendChild(c); }

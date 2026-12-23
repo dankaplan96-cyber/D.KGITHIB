@@ -38,8 +38,8 @@ var CombatFullscreen=(function(){
   talk:'M4 4h16v12H9l-5 4V4Z',attack:'m5 19 14-14M12 5h7v7M4 15l5 5',
   defend:'M12 3 4 6v6c0 5 8 9 8 9s8-4 8-9V6Z',
   log:'M6 3h12v18H6ZM9 8h6M9 12h6M9 16h4',
-  art:'M4 20 9 18 20 7 17 4 6 15ZM14 7l3 3',
-  status:'M12 3 21 12 12 21 3 12ZM12 8v5M12 16h.01',
+  create:'M4 20 9 18 20 7 17 4 6 15ZM14 7l3 3',art:'M4 20 9 18 20 7 17 4 6 15ZM14 7l3 3',
+  status:'M12 3 21 12 12 21 3 12ZM12 8v5M12 16h.01',spark:'M12 3l2.200 6.800L21 12l-6.800 2.200L12 21l-2.200-6.800L3 12l6.800-2.200Z',back:'M9 6 15 12 9 18',heart:'M12 20S4 15 4 9.500A4.200 4.200 0 0 1 12 7.500 4.200 4.200 0 0 1 20 9.500C20 15 12 20 12 20Z',
   person:'M8 8a4 4 0 1 0 8 0 4 4 0 0 0-8 0M5 21v-3a7 7 0 0 1 14 0v3'
  };
  function icon(key,label){
@@ -56,7 +56,7 @@ var CombatFullscreen=(function(){
    const t=node.nodeValue,fragment=document.createDocumentFragment();let pos=0;emoji.lastIndex=0;
    for(const m of t.matchAll(emoji)){
     fragment.appendChild(document.createTextNode(t.slice(pos,m.index)));
-    const e=m[0],key=/💬|💭/.test(e)?'talk':/⚔|🗡/.test(e)?'attack':/🛡/.test(e)?'defend':/📜|📖/.test(e)?'log':/🎨|🖌/.test(e)?'art':/💎/.test(e)?'gem':/🌳|🌲/.test(e)?'tree':/🗺/.test(e)?'map':/☰/.test(e)?'menu':/❔|❓/.test(e)?'help':'status';
+    const e=m[0],key=/💬|💭/.test(e)?'talk':/⚔|🗡/.test(e)?'attack':/🛡/.test(e)?'defend':/📜|📖/.test(e)?'log':/🎨|🖌/.test(e)?'art':/💎/.test(e)?'gem':/🌳|🌲/.test(e)?'tree':/🗺/.test(e)?'map':/☰/.test(e)?'menu':/❔|❓/.test(e)?'help':/↩/.test(e)?'back':/❤|💛|💗/.test(e)?'heart':/💫|😴|🔻|⬆|😰|🎭|⚠/.test(e)?'status':'spark';
     const labels={'💫':'הלום','😴':'ישן','🔻':'מוחלש','🛡️':'מגן','⬆️':'חיזוק','❓':'לא ידוע','😰':'חרדה','🎭':'מסכה'};
     fragment.appendChild(icon(key,labels[e]||'מצב'));pos=m.index+e.length;
    }
@@ -165,7 +165,7 @@ var CombatFullscreen=(function(){
   get('boss-extra').querySelectorAll('[style]').forEach(n=>{for(const p of ['width','margin','margin-top','text-align'])if(!n.matches('i'))n.style.removeProperty(p)});
   get('combat-menu').querySelectorAll('[data-core]').forEach(b=>{
    if(b.dataset.svgReady)return;b.dataset.svgReady='true';
-   const label=document.createElement('span');label.textContent={talk:'דיבור',attack:'התקפה',defend:'הגנה'}[b.dataset.core]||b.textContent;
+   const label=document.createElement('span');label.textContent={talk:'דיבור',attack:'התקפה',defend:'הגנה',create:'יצירה'}[b.dataset.core]||b.textContent;
    b.replaceChildren(icon(b.dataset.core),label);
   });
   get('turn-queue').querySelectorAll('.tq-item').forEach(n=>{const name=n.querySelector('span');if(name)name.classList.add('tq-name');const b=n.querySelector('b');if(b&&n.classList.contains('now')&&b.textContent!=='1')b.textContent='1'});

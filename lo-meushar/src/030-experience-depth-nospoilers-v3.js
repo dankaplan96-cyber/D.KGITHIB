@@ -340,8 +340,8 @@
     openShop = function(vendorId){
       if(!vendorId){ if(typeof openMarket==='function') return openMarket(); return; }
       const v=VENDORS[vendorId]; if(!v){ if(typeof openMarket==='function') return openMarket(); return; }
-      let html=`<p style="color:var(--paper-dim)">${v.icon} <b>${esc(v.name)}</b><br><small>${esc(v.hello)}</small></p><p style="color:var(--gold)">💎 גבישי זיכרון: <b id="shop-cr">${G.crystals}</b></p><div id="shop-list"></div><p class="lm-hidden-note">מלאי עתידי לא מוצג מראש. דברים חדשים יופיעו רק כשייפתחו באמת.</p>`;
-      modal('🛒 '+v.name, html, [{t:'להתראות'}]);
+      let html=`<p style="color:var(--paper-dim)">${esc(v.hello)}</p><p style="color:var(--gold)">יש לכם <b id="shop-cr">${G.crystals}</b> גבישים</p><div id="shop-list"></div>`;
+      modal(v.name, html, [{t:'להתראות'}]);
       const list=document.getElementById('shop-list'); if(!list) return;
       const gearIds=Object.keys(GEAR).filter(id=>GEAR[id].vendor===vendorId && (G.gear[id] || (GEAR[id].reqLevel||1)<=G.level || (G.pacing&&G.pacing.blueprints&&G.pacing.blueprints[id])));
       gearIds.sort((a,b)=>(GEAR[a].reqLevel||1)-(GEAR[b].reqLevel||1));

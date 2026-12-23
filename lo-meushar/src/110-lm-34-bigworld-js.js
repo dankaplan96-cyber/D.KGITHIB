@@ -141,7 +141,8 @@
     const k=p.a+(p.b-p.a)*p.u, x=p.vertical?p.lane:p.sign*k, z=p.vertical?p.sign*k:p.lane;
     const dx=x-p.mesh.position.x, dz=z-p.mesh.position.z;
     p.mesh.position.set(x,0,z);
-    if(Math.abs(dx)+Math.abs(dz)>1e-4) p.mesh.rotation.y=Math.atan2(dx,dz);
+    if(Math.abs(dx)+Math.abs(dz)>1e-4) p.face=Math.atan2(dx,dz);
+    if(p.yaw==null) p.yaw=p.face||0; let d=(p.face||0)-p.yaw; d=Math.atan2(Math.sin(d),Math.cos(d)); p.yaw+=d*.09; p.mesh.rotation.y=p.yaw;
   }
   function addBirds(id){
     const n=9, geo=new THREE.ConeGeometry(.25,.9,3); geo.rotateX(Math.PI/2);
@@ -249,7 +250,10 @@
     if(typeof W3==='undefined'||W3.mode!=='explore'||BW.scene!==W3.current) return;
     BW.t+=dt||0;
     if(!(typeof canControl==='function')||document.body.classList.contains('dialog-open')===false){
-      BW.peds.forEach(p=>{ p.u+=p.dir*p.speed*(dt||0); if(p.u>1){p.u=1;p.dir=-1;} if(p.u<0){p.u=0;p.dir=1;} place(p); });
+      BW.peds.forEach(p=>{ // they slow down, look round, turn and stroll back; now and then they stop on the way
+        if(p.wait>0){ p.wait-=dt||0; if(p.wait<=.6&&p.flip){ p.flip=false; p.dir=-p.dir; } p.go=(p.go==null?1:p.go)*Math.exp(-(dt||0)*5); if(p.wait>.6||p.wait>0) p.face=p.vertical?(p.sign*p.dir>0?0:Math.PI):(p.sign*p.dir>0?Math.PI/2:-Math.PI/2); }
+        else { p.go=(p.go==null?1:p.go)+(1-(p.go==null?1:p.go))*(1-Math.exp(-(dt||0)*2.5)); if(rand()<(dt||0)*.03) p.wait=2+rand()*3; }
+        p.u+=p.dir*p.speed*p.go*(dt||0); if((p.u>1&&p.dir>0)||(p.u<0&&p.dir<0)){ p.u=Math.max(0,Math.min(1,p.u)); if(!(p.wait>0)){ p.wait=2.4; p.flip=true; } } place(p); });
     }
     const b=BW.birds;
     if(b){ for(let i=0;i<b.n;i++){ const a=BW.t*.25+i*.7+b.phase, r=b.r+Math.sin(i*1.7)*4; b.o.position.set(Math.cos(a)*r,19+Math.sin(BW.t+i)*1.5+(i%3),Math.sin(a)*r);

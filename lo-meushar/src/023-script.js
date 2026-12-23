@@ -732,18 +732,26 @@ function updatePlayer(dt){
     }
   }
 
-  const moving=(Math.abs(wx)+Math.abs(wz))>0.02;
+  /* 0.51: the body has weight. It gathers speed and brakes instead of switching on and off; the
+     stick decides between a stroll and a run, and a tapped destination is reached at a walk. */
+  const vel=W3.vel||(W3.vel={x:0,z:0}), top=6.8;
+  let want=Math.min(1,Math.hypot(wx,wz)); if(want>.02){ const n=Math.hypot(wx,wz); wx/=n; wz/=n; }
+  if(W3.walkTarget&&!usingManual) want=Math.min(1,(1.1+Math.hypot(W3.walkTarget.x-W3.player.position.x,W3.walkTarget.z-W3.player.position.z)*2.6)/top);
+  else if(usingManual) want=want<.55?want*.62:.34+(want-.55)/.45*.66;
+  { const tx=want>.02?wx*top*want:0, tz=want>.02?wz*top*want:0, gain=want>.02?7.5:11, k=1-Math.exp(-gain*Math.min(.05,dt)); vel.x+=(tx-vel.x)*k; vel.z+=(tz-vel.z)*k; }
+  if(want<=.02&&Math.hypot(vel.x,vel.z)<.12){ vel.x=0; vel.z=0; }
+  const moving=(Math.abs(vel.x)+Math.abs(vel.z))>0.02;
   if(moving){
-    const speed=8;
+    if(want<=.02){ const n=Math.hypot(vel.x,vel.z); wx=vel.x/n; wz=vel.z/n; }
     // תנועה עם בדיקת התנגשות בכל ציר בנפרד (מאפשר החלקה לאורך קיר)
-    const nx=W3.player.position.x+wx*speed*dt;
-    const nz=W3.player.position.z+wz*speed*dt;
-    if(!blocked(nx, W3.player.position.z)) W3.player.position.x=clamp(nx,-60,60);
-    if(!blocked(W3.player.position.x, nz)) W3.player.position.z=clamp(nz,-60,60);
+    const nx=W3.player.position.x+vel.x*dt;
+    const nz=W3.player.position.z+vel.z*dt;
+    if(!blocked(nx, W3.player.position.z)) W3.player.position.x=clamp(nx,-60,60); else vel.x*=.5;
+    if(!blocked(W3.player.position.x, nz)) W3.player.position.z=clamp(nz,-60,60); else vel.z*=.5;
     // כיוון פנים לכיוון התנועה
     const targetRot=Math.atan2(wx,wz);
     let d=targetRot-W3.player.rotation.y; while(d>Math.PI)d-=2*Math.PI; while(d<-Math.PI)d+=2*Math.PI;
-    W3.player.rotation.y += d*Math.min(1,dt*14);
+    if(want>.02) W3.player.rotation.y += d*Math.min(1,dt*(Math.abs(d)>2?9:12));
     W3.t+=dt*11;
     // Visible gait is updated from measured movement by lmIdleLife.
   }
@@ -867,6 +875,8 @@ function updateCamera(dt){
       W3.camYaw=current+Math.max(-step*.85,Math.min(step*.85,delta*(1-Math.exp(-2*step))));
     }
   }
+  // 0.51: running sideways, the camera drifts round behind you, so you see where you are going.
+  if(steering&&!still&&Date.now()>(W3.autoCameraHoldUntil||0)&&Math.abs(joy.x||0)>.3) W3.camYaw=(W3.camYaw||0)-Math.sign(joy.x)*(Math.abs(joy.x)-.3)*1.15*dt;
   const yaw=W3.camYaw||0;
   // המצלמה מקיפה את השחקן לפי הזווית (קליק ימני + גרירה מסובב)
   // Mobile framing belongs to this camera update; stored camera distances stay unchanged.

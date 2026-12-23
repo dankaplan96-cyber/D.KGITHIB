@@ -179,8 +179,7 @@ function resizeBattleViewport(){
  LM_ON_RESIZE(()=>{W3._battleViewport=null;resizeBattleViewport();});
  // Result screen is the only place awarding XP/continuation is acknowledged.
  showVictoryScreen=function(peace,xp,summary,done){
-   modal(peace?'הדרך שלך ניצחה':'העיר זזה צעד',
-    '<div class="victory-hero"><span>'+(peace?'הבנה במקום מחיקה':'עוד צבע נשאר בעיר')+'</span><h2>'+(peace?'ניצחון בהבנה':'לא ביקשנו אישור')+'</h2><div class="victory-xp">+'+xp+'<small> ניסיון</small></div></div><div class="victory-details">'+summary.map(s=>'<p>'+esc(s)+'</p>').join('')+'</div>',
-    [{t:'לקחת נשימה ולהמשיך',primary:true,fn:done}]);
+   const who=(CB.allies||[]).filter(a=>a.alive).slice(0,3).map(a=>{let u='';try{u=window.LM50B&&LM50B.portrait(a.id)||''}catch(e){}return '<i class="m51-face" style="background-image:url('+u+')"></i>'}).join('');
+   modal(peace?'הגעתם להבנה':'ניצחתם','<div class="m51-win"><div class="faces">'+who+'</div><div class="xp">+'+xp+'<small>ניסיון</small></div>'+(summary.length?'<ul>'+summary.map(s=>'<li>'+esc(s)+'</li>').join('')+'</ul>':'')+'</div>',[{t:'להמשיך',primary:true,fn:done}]);
  };
 })();

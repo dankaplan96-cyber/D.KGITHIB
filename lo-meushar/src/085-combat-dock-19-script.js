@@ -16,13 +16,16 @@
   const buttons=Array.from(menu.children).filter(b=>b.classList.contains('cmd-btn'));
   const hints={talk:'מילים לפני כוח',attack:'פגיעה ישירה',defend:'צמצום הפגיעה הבאה'};
   const keys=['talk','attack','defend'];
-  buttons.slice(0,3).forEach((b,i)=>{
+  // 0.51: once creation is open it is a fourth main command, not something hidden under "more"
+  const ci=buttons.findIndex((b,i)=>i>2&&/יצירה/.test(b.textContent)&&!/פתרון/.test(b.textContent)); if(ci>3) buttons.splice(3,0,buttons.splice(ci,1)[0]);
+  const main=ci>2?4:3; if(main===4){ hints.create='היכולות המיוחדות'; keys.push('create'); menu.insertBefore(buttons[3],buttons[2].nextSibling); }
+  buttons.slice(0,main).forEach((b,i)=>{
    b.dataset.core=keys[i];
    const label=document.createElement('span');label.textContent=b.textContent;
    const hint=document.createElement('span');hint.className='c19-hint';hint.textContent=hints[keys[i]];
    b.textContent='';b.appendChild(label);b.appendChild(hint);
   });
-  if(typeof CombatFullscreen!=='undefined')CombatFullscreen.commands(buttons.slice(3));
+  if(typeof CombatFullscreen!=='undefined')CombatFullscreen.commands(buttons.slice(main));
   refreshLayout();
  }
  const commands=window.showCommands;
