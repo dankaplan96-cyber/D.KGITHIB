@@ -570,7 +570,7 @@ export function buildOldPlaces(C) {
     // (DP1-BREAK: 1.6 m further south with the cemetery: its south wall stood 0.9 m behind the board, a 0.75 m slot between
     //  them that he squeezed into and stuck in)
     // (DESERT-1812 D4: the one board stands at the mask: desert1812/crater.js SCHOOL_SIGN; this one and the steps' are cut)
-    if (D4) C.signAt('SCHOOL OF MAGIC', SCHOOL_SIGN.x, SCHOOL_SIGN.z, SCHOOL_SIGN.ry, '#6a4a2a');
+    if (D4) C.signAt('SCHOOL OF MAGIC', SCHOOL_SIGN.x, SCHOOL_SIGN.z, SCHOOL_SIGN.ry, '#6a4a2a', SCHOOL_SIGN.y);
     else C.signAt('SCHOOL OF MAGIC', -7.2, DP1FIX ? -22.6 : -21.0, Math.PI, '#6a4a2a');   // (on the valley's west side: the floor stays clear)
   }
   // ================================================================ the pupils' yard behind the School: Tali's court (P83)
