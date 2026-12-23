@@ -179,7 +179,7 @@ function frontAt(P, T) {
   };
 }
 const aoAt = (P, w) => { let s = 0, n = 0; for (const [v, k] of w) { const f = P.aoMap?.get(aoKey(at(P, v))); if (f !== undefined) { s += f * k; n += k; } } return n ? s / n : undefined; };
-const FACE = 0.010, ON = 0.005, PATCH = 0.014, PATCH_LONG = 0.024, HALF = 0.014, LAY = 0.006;   // (m: the face off the cloth, the hem and the pocket off the face, half a strap, a strap off the cloth)
+const FACE = 0.010, ON = 0.005, PATCH = 0.014, PATCH_LONG = 0.024, HALF = 0.014, LAY = 0.006, HEM = 0.006;   // (m: the face off the cloth, the hem and the pocket off the face, half a strap, a strap off the cloth, Dusa's hem off the face)
 
 function apron(M, name, L) {
   const P = M.mine(), color = num(L.apron), leg = P.bones.map((b) => /^(knee)/.test(b)), T = [];
@@ -214,6 +214,8 @@ function apron(M, name, L) {
     g.z0 = g.z; let c = cloth(g.x, g.y);
     if (!c) { const a = cloth(g.x - 0.04, g.y), b = cloth(g.x + 0.04, g.y); if (a && b) c = { z: Math.max(a.z, b.z), w: [...a.w.map(([v, k]) => [v, k / 2]), ...b.w.map(([v, k]) => [v, k / 2])] }; else c = a || b; }   // (between two legs: half of each)
     if (c) { g.z = Math.max(g.z, c.z + (g.y > low ? FACE : legs ? 0.03 : 0.02)); if (legs) g.w = blend(P, c.w); }
+    // (at the hip the trousers' rim stood 2 mm before the line from its middle to its side when a leg went back)
+    if (legs && Math.abs(g.x) > 0.05 && g.y > face.y[0] + 0.1 && g.y < face.y[0] + 0.3) g.z += 0.012;
     // (its middle hung half on each leg, so it stood still while a thigh swung out past it: half on the front skirt's bone,
     // which always goes with the leg in front)
     if (legs && g.w && Math.abs(g.x) < 0.01 && g.y < face.y[0] + 0.3) { const b = P.bones.indexOf('skirtF'); if (b >= 0) g.w = [[b, 0.5], [g.w[0][0], 0.25], [g.w[1][0], 0.25], [0, 0]]; }
@@ -232,11 +234,13 @@ function apron(M, name, L) {
 
   // the pocket: inside the face, over the row where the face bends on the walk (it was laid across it, and sank in), and
   // clear of its bends from side to side
+  const band = legs ? parts.pocket.find((s) => s.x[1] > 0.09) : null;
   for (const s of parts.pocket) {
+    if (s === band) continue;
     const up = s.y[1] - s.y[0] < 0.03 ? 0 : legs ? 0 : Math.max(0, (rows[3].y - face.y[0] > 0.05 ? rows[3].y + 0.004 : face.y[0] + 0.05) - s.y[0]); let d = 0; const mid = [];
     const C = [[s.x[0], s.y[1] + up], [s.x[1], s.y[1] + up], [s.x[0], s.y[0] + up], [s.x[1], s.y[0] + up]].map(([x, y]) => ({ x, y, f: sheet(x, y) })); if (C.some((c) => !c.f)) continue;
     for (let i = 0; i <= 8; i++) for (let j = 0; j <= 4; j++) { const a = i / 8, b = j / 4, f = sheet(s.x[0] + (s.x[1] - s.x[0]) * a, s.y[1] + up + (s.y[0] - s.y[1]) * b); if (f) mid.push(f.z - ((C[0].f.z * (1 - a) + C[1].f.z * a) * (1 - b) + (C[2].f.z * (1 - a) + C[3].f.z * a) * b)); }
-    d = Math.max(0, ...mid) + (!legs && rows[3].y - face.y[0] > 0.05 ? PATCH_LONG : PATCH);   // (a long apron's foot swings further)
+    d = Math.max(0, ...mid) + (!legs && rows[3].y - face.y[0] > 0.05 ? PATCH_LONG : legs ? 0.008 : PATCH);   // (a long apron's foot swings further)
     for (const t of s.t) for (let v = t; v < t + 3; v++) { const c = C[(P.pos[v * 3 + 1] > (s.y[0] + s.y[1]) / 2 ? 0 : 2) + (P.pos[v * 3] > 0 ? 1 : 0)]; move(M, v, [c.x, c.y, c.f.z + d], blend(P, (s.x[1] < 0.09 && sheet(0, c.y) || c.f).w)); }   // (a pocket goes with the face's middle, which swings furthest)
     relight(P, s.t);
   }
@@ -247,6 +251,13 @@ function apron(M, name, L) {
   for (const s of parts.short) {
     const board = frontAt(P, s.t); let d = 0; for (let i = 0; i <= 4; i++) for (let j = 0; j <= 6; j++) { const x = s.x[0] + ((s.x[1] - s.x[0]) * i) / 4, y = s.y[0] + ((s.y[1] - s.y[0]) * j) / 6, c = cloth(x, y), m = board(x, y); if (c && m) d = Math.max(d, c.z + ON - m.z); }
     for (const t of s.t) for (let v = t; v < t + 3; v++) { const c = cloth(P.pos[v * 3], P.pos[v * 3 + 1]); move(M, v, [P.pos[v * 3], P.pos[v * 3 + 1], P.pos[v * 3 + 2] + d], c && blend(P, c.w)); }
+  }
+  // Dusa's hem was one flat board across an apron that folds down its middle: it stood 7 cm before the edges. A piece on each half
+  // now, on the face and with it; the two triangles more come from the belt, where the bib hides it
+  if (band) {
+    const slots = [...band.t, ...body.filter((v) => !taken.has(v) && ink(P, v) === num(L.belt) && P.nrm[v * 3 + 2] > 0.5 && lo(P, v, 0) > -0.055 && hi(P, v, 0) < 0.055 && lo(P, v, 1) > face.y[0] + 0.2)].slice(0, 4), c = P.col.slice(band.t[0] * 3, band.t[0] * 3 + 3);
+    const row = (y) => [-1, 0, 1].map((k) => { const x = k * halfAt(y), f = sheet(x * 0.995, Math.max(y, face.y[0] + 5e-4)); return f && { p: [x, y, f.z + HEM], w: blend(P, f.w), f: aoAt(P, f.w) }; }), a = row(face.y[0]), b = row(face.y[0] + 0.018);
+    if (slots.length === 4 && a.every(Boolean) && b.every(Boolean)) for (const i of [0, 1]) { const q = [a[i], a[i + 1], b[i + 1], b[i]], n = norm(cross(sub(q[1].p, q[0].p), sub(q[2].p, q[0].p))); [[0, 1, 2], [0, 2, 3]].forEach((tri, j) => tri.forEach((k, e) => write(P, slots[i * 2 + j] + e, q[k], n, c))); }
   }
   if (parts.strap.length === 2) straps(P, L, parts, face, G, sheet, halfAt, body.filter((v) => !taken.has(v)));
   FIT2312.stats[name] = { ...FIT2312.stats[name], face: +Math.max(...[...G.values()].map((g) => g.z - g.z0)).toFixed(4), straps: parts.strap.length };
