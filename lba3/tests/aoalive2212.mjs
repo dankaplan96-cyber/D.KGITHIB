@@ -8,7 +8,7 @@ import fs from 'node:fs';
 import { launch, open, menu, done, checker } from './lib/boot.mjs';
 const { check } = checker({ info: 'always' });
 const DIG = JSON.parse(fs.readFileSync(new URL('./fixtures/campaign/base-07-dig.save.json', import.meta.url), 'utf8')).origins.flatMap((o) => o.localStorage).find((kv) => kv.name === 'lba3_save_v1').value;
-const AREAS = ['harbour', 'town', 'deck', 'hacienda'];   // (a new area's name goes here with its bake)
+const AREAS = ['harbour', 'town', 'hacienda'];   // (a new area's name goes here with its bake)
 async function state(q) {
   const { browser, page } = await launch(), ev = (f, a) => page.evaluate(f, a);
   await open(page, '?nocine' + q); await ev((x) => localStorage.setItem('lba3_save_v1', x), DIG); await open(page, '?nocine' + q); await menu(page, 'continue');

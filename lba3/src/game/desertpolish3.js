@@ -210,7 +210,7 @@ export function buildPolish3(C) {
   // (planks on posts from the beach out over the water, rails along both sides from where the sand ends and round its
   //  T-head, so nobody steps off into the deep (the root's last metres are over the sand: off there is onto the beach);
   //  the bell on a frame at the sea end, hung above head height. Into the water from the beach beside it, and back)
-  if (DECK) buildDeck({ R, B, col, H, W }, M, { solid, reads, opens });   // (?desertbits2112=old-deck: the narrow jetty)
+  if (DECK) buildDeck({ B, col, H, W }, M, { solid, reads, opens });   // (?desertbits2112=old-deck: the narrow jetty)
   else { const { x0, x1, z, w, top, headW, headL } = JETTY, xh = x1 + headL, len = x0 - xh, cx = (x0 + xh) / 2, rail = top + 0.9;
     B.add(bbox(len, 0.16, w, 0.02, 1), M.plank, cx, top - 0.08, z);
     B.add(bbox(headL, 0.16, headW, 0.02, 1), M.plank, x1 + headL / 2, top - 0.08, z);

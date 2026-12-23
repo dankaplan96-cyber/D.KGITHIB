@@ -633,7 +633,7 @@ for (const c of CH.filter((c) => WANT.includes(c.n))) {
   await guard(c, 'BANK', async () => { const r = await cBank(); if (r.na) row(c, 'BANK', 'N/A', r.na); else if (!r.terrains || !r.faces) row(c, 'BANK', 'N/A', `${r.area}: ${r.terrains ? 'no face over the terrain' : 'no terrain'}`); else row(c, 'BANK', !r.banks && !r.fights && !r.holes ? 'PASS' : 'FAIL', r); });
   await guard(c, 'SHADE', async () => {
     const r = await ev(async () => (await import('./src/game/aobake.js')).shadeState());
-    if (r.every((a) => a.why === 'never built')) row(c, 'SHADE', 'N/A', 'Desert Island is not built here'); else row(c, 'SHADE', r.length > 3 && r.every((a) => a.on) ? 'PASS' : 'FAIL', r.filter((a) => !a.on).length ? { off: r.filter((a) => !a.on) } : r.map((a) => `${a.id} ${a.laid}/${a.baked}`));
+    if (r.every((a) => a.why === 'never built')) row(c, 'SHADE', 'N/A', 'Desert Island is not built here'); else row(c, 'SHADE', r.length > 2 && r.every((a) => a.on) ? 'PASS' : 'FAIL', r.filter((a) => !a.on).length ? { off: r.filter((a) => !a.on) } : r.map((a) => `${a.id} ${a.laid}/${a.baked}`));
   });
   await guard(c, 'STUCK', async () => {
     const r = await cStuck(STUCKMS);

@@ -6,38 +6,31 @@ import { tm, pm, bbox, cyl, lathe, rod, cached, mergeGeos, ctex, wrap9 } from '.
 import { DESERT1812K_KIT } from './desert1812plan.js';
 import { kitMaterial } from './kitpack.js';
 import { DK } from './desertbits2112.js';
-import { AoSet, DECKAO } from './aobake.js';   // (DESERTAO-2212: the baked shade; ?deckao2212=old none)
 
-// (DESERTAO-2212: the boards, beams and piles take the shade of each other, the gate's posts, the shore and the ring's rocks,
-//  which desertrim2112build.js hands over; desert.js closes the set after both, R.deckAo. The gate itself has the kit's own)
-export function buildDeck({ R, B, col, H, W }, M, { solid, reads, opens }) {
+export function buildDeck({ B, col, H, W }, M, { solid, reads, opens }) {
   const { x0, x1, z, w, top, pileX, pileZ, gate } = DK, len = x0 - x1, cx = (x0 + x1) / 2;
   const wide = tm('wood', { color: '#ffd8a8' }), dark = tm('wood', { color: '#d2a47c' }), pale = tm('wood', { color: '#ffeccb' }), brass = pm('#c8a050', 0.4, { metalness: 0.6 });
-  const A = DECKAO && R ? new AoSet(B, 'deck') : null, put = (key, o, ...a) => (A ? A.add(...a, { key, shade: true, zone: 'deck', ...o }) : B.add(...a));   // (every piece's six numbers given)
-  const END = [x0 - 0.7, x0 - 0.3], CX = [1, 2, 3, 4].map((k) => x1 + k * (len - 0.7) / 5).concat(END);   // (the gate's end; the sides, by the rocks, all along)
-  if (A) A.ground(H, Math.floor(x1) - 2, Math.ceil(x0) + 2, Math.floor(z - w / 2) - 2, Math.ceil(z + w / 2) + 2);
-  let nb = 0;
   // nine boards along its length, the original's order: dark pairs between broad studded ones; one put in since
-  const n = 9, bw = w / n, board = (l, m, bx, bz) => put('board ' + nb++, { cuts: { x: Math.abs(bz - z) > w / 2 - bw ? CX : END } }, bbox(bw - 0.016, 0.14, l, 0.012, 1.6), m, bx, top - 0.07, bz, 0, Math.PI / 2, 0);   // (turned: the grain along the board)
+  const n = 9, bw = w / n, board = (l, m, bx, bz) => B.add(bbox(bw - 0.016, 0.14, l, 0.012, 1.6), m, bx, top - 0.07, bz, 0, Math.PI / 2, 0);   // (turned: the grain along the board)
   for (let k = 0; k < n; k++) {
     const bz = z - w / 2 + bw * (k + 0.5), stud = k % 3 === 1;
     if (k === 6) { const c = 3.3; board(c - 0.012, dark, x0 - c / 2, bz); board(len - c - 0.012, pale, x1 + (len - c) / 2, bz); }
     else board(len, stud ? wide : dark, cx, bz);
     if (stud) for (let i = 0; i < 7; i++) for (const s of [-1, 1]) B.add(cached('db-stud', () => new THREE.CylinderGeometry(0.018, 0.026, 0.012, 6, 1)), M.iron, x0 - 0.3 - i * (len - 0.6) / 6, top + 0.004, bz + s * 0.11);
   }
-  put('under the seams', { shade: false }, bbox(len - 0.04, 0.03, w - 0.04, 0, 1.6), M.dark, cx, top - 0.157, z, 0, 0, 0);   // (dark under the seams: no sand or water in lines between the boards)
+  B.add(bbox(len - 0.04, 0.03, w - 0.04, 0, 1.6), M.dark, cx, top - 0.157, z);   // (dark under the seams: no sand or water in lines between the boards)
   // the beams under it, and the two piles at its sea end, an iron hoop near the head of each
-  for (const s of [-1, 1]) put('beam ' + s, { cuts: { x: CX } }, bbox(len - 0.06, 0.26, 0.2, 0.015, 1.6), M.dark, cx, top - 0.27, z + s * (w / 2 - 0.13), 0, 0, 0);
-  for (const bx of [x1 + 0.12, pileX, cx + 1.2]) put('cross beam ' + bx.toFixed(2), { shade: bx < x1 + 0.2 }, bbox(0.2, 0.24, w - 0.42, 0.015, 1.6), M.dark, bx, top - 0.26, z, 0, 0, 0);   // (the end one is seen from the sea)
+  for (const s of [-1, 1]) B.add(bbox(len - 0.06, 0.26, 0.2, 0.015, 1.6), M.dark, cx, top - 0.27, z + s * (w / 2 - 0.13));
+  for (const bx of [x1 + 0.12, pileX, cx + 1.2]) B.add(bbox(0.2, 0.24, w - 0.42, 0.015, 1.6), M.dark, bx, top - 0.26, z);
   for (const s of [-1, 1]) { const pz = z + s * pileZ, y1 = top - 0.36, y0 = Math.min(H(pileX, pz), -1) - 0.5;
-    put('pile ' + s, { whole: true, cuts: { y: [0.05, 0.4, 0.65, 0.8] } }, lathe([[0, y0], [0.44, y0], [0.42, y1 - 0.04], [0.38, y1], [0, y1]], 12, 1.6), dark, pileX, 0, pz, 0, 0, 0);
+    B.add(lathe([[0, y0], [0.44, y0], [0.42, y1 - 0.04], [0.38, y1], [0, y1]], 12, 1.6), dark, pileX, 0, pz);
     for (const y of [y1 - 0.18, -0.02]) B.add(cached('db-hoop', () => new THREE.CylinderGeometry(0.445, 0.445, 0.07, 12, 1, true)), M.iron, pileX, y, pz); }
   col({ type: 'box', x: cx, z, hw: len / 2, hd: w / 2, top });
 
   // the gate on the shore, its foot on the ground; its log 2.7 to 3.0 m up, the bell under it, over his head
   const G = DESERT1812K_KIT.data()?.pieces?.torchGate, gy = Math.min(H(gate.x, gate.z - 1), H(gate.x, gate.z + 1));
   if (G) {
-    for (const kind of Object.keys(G.slots)) put('gate ' + kind, { shade: false }, DESERT1812K_KIT.geometry('torchGate', kind), kitMaterial(kind), gate.x, gy, gate.z, 0, Math.PI / 2, 0);
+    for (const kind of Object.keys(G.slots)) B.add(DESERT1812K_KIT.geometry('torchGate', kind), kitMaterial(kind), gate.x, gy, gate.z, 0, Math.PI / 2, 0);
     for (const k of G.colliders) solid({ type: 'box', x: gate.x + k.z, z: gate.z - k.x, hw: k.d / 2, hd: k.w / 2, top: gy + k.y + k.h, noStand: true, seeThrough: true });
   } else for (const s of [-1, 1]) rod(B, [gate.x, gy - 0.3, gate.z + s], [gate.x, gy + 3, gate.z + s], 0.12, M.dark);
   const y = gy + 2.7;
@@ -49,7 +42,6 @@ export function buildDeck({ R, B, col, H, W }, M, { solid, reads, opens }) {
   rod(B, [gate.x, y - 0.56, gate.z + 0.05], [gate.x, y - 0.75, gate.z + 0.86], 0.013, M.wood, 6);   // (the rope, tied short to the post)
   reads.push({ id: 'bell', ...W(gate.x - 0.75, gate.z), r: 1.3 });
   opens.push({ x: cx, z });
-  if (A) R.deckAo = A;
 }
 
 // ------------------------------------------------------------------ the coffin

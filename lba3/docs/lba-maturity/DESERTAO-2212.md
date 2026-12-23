@@ -8,7 +8,6 @@
 | `?hachouse2212=old` | the shade on the Hacienda's two houses only |
 | `?harbourao2212=old` | the harbour's |
 | `?townao2212=old` | the town's walls and lanes |
-| `?deckao2212=old` | the bell's deck |
 
 ## What is shaded
 
@@ -17,8 +16,7 @@
 | Hacienda | the courtyard's walls, the window and gateway frames and sills, the fountain, the cobbles and kerb; the two houses' walls, parapets and roofs | 7,310 | 9,877 |
 | Harbour | the quay ring's floors, copings, two ramps and faces, the channel's quay, the west arm's body | 238 | 974 |
 | Town | the lanes' paving and kerbs, the ten walls between two levels | 2,540 | 1,883 |
-| The bell's deck | its ten boards, the beams, the two piles | 2,694 | 3,830 |
-| Together | | 12,782 | 16,564 (1.30 times) |
+| Together | | 10,088 | 12,734 (1.26 times) |
 
 The harbour is over 1.5 times its own count: its walls were two triangles each, which cannot hold a line of shade at the
 foot. The town has fewer than before, because its paving's flat cells are joined.
@@ -46,7 +44,7 @@ themselves, so they move with them, and no second surface lies on the ground.
    0.62. The lowest that came out is 0.52.
 3. `thin()` then takes out every point that neither the shape nor the shade needs. At every seen point the shade stays
    within 0.045 of the baked one (0.012 where the bake is light, so open ground does not change).
-4. The result is `src/game/desertao2212data.js`, 332 KB of text, never edited by hand.
+4. The result is `src/game/desertao2212data.js`, 259 KB of text, never edited by hand.
 
 **In the game** the pieces are built by the same code as before. Once the texture pass (`engine/tex1712.js`) has settled
 their textures, `layShades` swaps in the shaded triangles; places and textures are read from the pieces as built.
@@ -65,7 +63,7 @@ flatter, and the console says `aobake: the shade of "harbour" is off (changed: f
 
 | The reason given | What it means |
 |---|---|
-| `changed: <piece>` | one of its pieces has other corners, another count of them or another place, by about 2 mm or more (also one that only casts shade, as the ring's rocks by the deck) |
+| `changed: <piece>` | one of its pieces has other corners, another count of them or another place, by about 2 mm or more (also one that only casts shade) |
 | `a block changed` | what stands on or beside it moved, came or went: a solid beside the lanes or on the quay, a house of the Hacienda, or the ground's height there |
 | `pieces added or taken away` | the builder adds more or fewer pieces than were baked |
 | `no bake` | the area is new, or its data is not in the file |
@@ -109,7 +107,7 @@ each way in turn. Other agents were working at the time, so times are only rough
 | Memory in use after a clean-up | 318.3 / 307.1 MB | 318.5 / 307.6 MB |
 | The scene's geometry, together | 817.2 MB | 816.2 MB |
 
-- **The file:** `desertao2212data.js`, 332 KB as text (259 KB when this table was measured). It loads with the game's other code. A missing file would stop the game
+- **The file:** `desertao2212data.js`, 259 KB as text. It loads with the game's other code. A missing file would stop the game
   from starting, as any missing source file would.
 - **No second copy is kept:** each area's data is dropped once it is laid, and so are the triangles it replaces.
 - **Draw calls:** a shaded material keeps the place in the draw order of the one it stands for (`ordOf`, one line in
@@ -144,8 +142,13 @@ others were not run again.
 On the merge with local/desertblend-2212 (cb5b04d05) with the fix and the deck, 23.12: `deserthouses2212` 40/40, `desertown2112` 17/17,
 `desertseam2112` 8/8, `feedback-guard` in chapter 4 (`ONLY=SHADE,BANK`) 2/2. `chapter4`: the first run lost the walk down the dig's
 terraces (he stuck at height 1.8, no crack, no discs) and was stopped there; the rerun 62/62. Nothing here or in the merge touches
-the dig; why the walk stuck once was not looked into. After the piles' last bake, run again: `module-parse` PASS, `aoalive2212` 6/6,
+the dig (the reason: below). After the piles' last bake, run again: `module-parse` PASS, `aoalive2212` 6/6,
 `desertao2212` 18/18, `desertbits2112` 12/12, `desertblend2212` 12/12.
+
+After the deck's bake was taken out: `module-parse` PASS, `aoalive2212` 5/5, `desertao2212` 17/17, `desertbits2112` 12/12.
+
+`chapter4`'s stuck walk was looked into after all: he had run out of magic before the crystal mites' nest on the second terrace, which
+opens only to the lightning (SPELLS-UNIQUE-2112). Not this work, and not the ground.
 
 ## The hours, at Low and High
 
@@ -174,18 +177,13 @@ their data is byte for byte the same.
 The houses' inner boxes (cast their shadow, never drawn) are not in the bake: it is given the lanes' and walls' own triangles, the
 solids of the physics beside them and the ground's heights, never a house's model. The houses' own shade is their model's.
 
-## The bell's deck, and the new ring
+## The bell's deck: no bake
 
-23.12, local/desertblend-2212 (fbcd9db41) merged. The deck's set is opened by `buildDeck`; `desertrim2112build.js` hands it the ring's
-own triangles within 0.9 m of the deck (356 of them; they only cast), and `desert.js` closes it after both. So a change to the ring
-there is a change to the deck's bake. The boards are cut only at the gate's end, the two outer ones and the beams also along their
-length: with cuts everywhere the 16 mm seams took it to 2.1 times its triangles, for nothing one sees. No shade at the waterline.
-The piles keep every face's own points (`whole`):
-with shared ones the texture pass, which lays each face of a round pile by itself, smeared their grain. `desertao2212.mjs` now
-measures this for every laid face in every area; only the piles had it. What shows: the pile heads and the beams under the boards, the boards' end at the gate. From the play camera, which looks
-down on open boards, very little.
+It was baked on 23.12 (a7b547ba4) and taken out again: at play distance one cannot tell it from the plain deck, and it cost 1,136
+triangles, 42 % of the deck.
 
-The harbour's, the town's and the Hacienda's data are the same as before this merge.
+What that bake taught: a round piece keeps every face's own points (`whole`). With shared ones the texture pass, which lays each
+face by itself, smeared the piles' grain. `desertao2212.mjs` measures this for every laid face in every area; none has it.
 
 ## Pictures (`captures/desertao-2212/`, before over after)
 

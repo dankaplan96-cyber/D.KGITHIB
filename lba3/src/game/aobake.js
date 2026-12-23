@@ -11,7 +11,6 @@
 //       flip   the side one sees is the one its normals turn away from
 //       zone   a name for the part of a wide set it stands in (each its own mesh)
 //       whole  its triangles kept as built, each with its own points (the texture pass may lay two of them apart)
-//   A.cast(geo, key)                                 drawn by somebody else where it stands (the ring's rocks): it only casts shade
 //   A.block({ x0, x1, y0, y1, z0, z1 })              what only casts shade (a house, the floor)
 //   A.ground(H, x0, x1, z0, z1)                      the ground there (H its height), on its 1 m points: it only casts shade
 //   A.done()                                         lays them all in the batch, as built; returns { on, why, ... }
@@ -25,7 +24,7 @@ import { AO2212 } from './desertao2212data.js';
 
 const Q = (() => { try { return new URLSearchParams(globalThis.location?.search || ''); } catch { return new URLSearchParams(); } })();
 export const DAO = Q.get('desertao2212') !== 'old', HOUSES = DAO && Q.get('hachouse2212') !== 'old';   // (?hachouse2212=old: the Hacienda's two houses unshaded, the rest as it is)
-export const HARBOUR = DAO && Q.get('harbourao2212') !== 'old', TOWN = DAO && Q.get('townao2212') !== 'old', DECKAO = DAO && Q.get('deckao2212') !== 'old';   // (Desert Island's quay ring; its town's walls and lanes; the bell's deck)
+export const HARBOUR = DAO && Q.get('harbourao2212') !== 'old', TOWN = DAO && Q.get('townao2212') !== 'old';   // (Desert Island's quay ring; its town's walls and lanes)
 
 // ------------------------------------------------------------------ cutting, for the bake's tool only: a list of triangles,
 // eight numbers a corner (place, normal, uv), then where it lies in the uncut geometry: three weights and the triangle
@@ -104,21 +103,9 @@ function twin(B, m, zone) {
 const STATE = {}, AREAS = Object.keys(AO2212);
 export const shadeState = () => AREAS.map((id) => { const r = STATE[id]; return r ? { id, on: r.on && r.laid === r.baked, why: r.why || (r.on && r.laid !== r.baked ? `${r.laid} of ${r.baked} pieces laid` : ''), baked: r.baked, laid: r.laid } : { id, on: false, why: 'never built', baked: 0, laid: 0 }; });
 
-// the triangles of a geometry that come into a box on the ground, as they stand
-export function crop(g, x0, x1, z0, z1) {
-  const P = g.attributes.position, N = g.attributes.normal, I = g.index, n = I ? I.count : P.count, p = [], q = [];
-  for (let i = 0; i < n; i += 3) {
-    const v = [0, 1, 2].map((k) => (I ? I.getX(i + k) : i + k)), X = v.map((k) => P.getX(k)), Z = v.map((k) => P.getZ(k));
-    if (Math.max(...X) < x0 || Math.min(...X) > x1 || Math.max(...Z) < z0 || Math.min(...Z) > z1) continue;
-    for (const k of v) { p.push(P.getX(k), P.getY(k), P.getZ(k)); q.push(N.getX(k), N.getY(k), N.getZ(k)); }
-  }
-  const o = new THREE.BufferGeometry(); o.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); o.setAttribute('normal', new THREE.Float32BufferAttribute(q, 3)); return o;
-}
-
 export class AoSet {
   constructor(B, id, data = AO2212[id]) { this.B = B; this.id = id; this.data = data; this.items = []; this.blocks = []; this.grounds = []; }
   add(geo, mat, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, o = null) { if (!DAO || !o?.key) this.B.add(geo, mat, x, y, z, rx, ry, rz); else this.items.push({ geo, mat, at: [x, y, z, rx, ry, rz], o }); }
-  cast(geo, key) { if (DAO) this.items.push({ geo, mat: null, at: [0, 0, 0, 0, 0, 0], o: { key, cast: true } }); }
   block(b) { this.blocks.push(b); }
   ground(H, x0, x1, z0, z1) { const h = []; for (let z = z0; z <= z1; z++) for (let x = x0; x <= x1; x++) h.push(+H(x, z).toFixed(3)); this.grounds.push({ x0, x1, z0, z1, h }); }
   done() {
@@ -127,7 +114,7 @@ export class AoSet {
     const { B, id, data: D, items } = this, r = { on: false, why: '', id, baked: 0, laid: 0, triangles: 0, before: 0 };
     for (const it of items) { const [x, y, z, rx, ry, rz] = it.at; it.m = new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz, 'YXZ')), new THREE.Vector3(1, 1, 1)); it.p = print(it.geo, it.m); }
     const bp = blockPrint([...this.blocks, ...this.grounds.map(({ x0, x1, z0, z1, h }) => ({ x0, x1, y0: h.reduce((s, v, i) => s + v * W(i), 0), y1: 0, z0, z1 }))]);
-    if (globalThis.__AO_REC) globalThis.__AO_REC({ id, blocks: this.blocks, grounds: this.grounds, bp, items: items.map((it) => { const g = cutGeo(it.geo, it.m, it.o.cuts, it.o.alt?.(), it.o.whole); return { key: it.o.key, plain: !it.o.shade, fine: !!it.o.fine, whole: !!it.o.whole, flip: !!it.o.flip, print: it.p, was: it.o.cast ? 0 : it.p[0] / 3, pos: Array.from(g.attributes.position.array), nor: Array.from(g.attributes.normal.array), idx: Array.from(g.index.array), from: g.userData.from }; }) });   // (the bake's tool)
+    if (globalThis.__AO_REC) globalThis.__AO_REC({ id, blocks: this.blocks, grounds: this.grounds, bp, items: items.map((it) => { const g = cutGeo(it.geo, it.m, it.o.cuts, it.o.alt?.(), it.o.whole); return { key: it.o.key, plain: !it.o.shade, fine: !!it.o.fine, whole: !!it.o.whole, flip: !!it.o.flip, print: it.p, was: it.p[0] / 3, pos: Array.from(g.attributes.position.array), nor: Array.from(g.attributes.normal.array), idx: Array.from(g.index.array), from: g.userData.from }; }) });   // (the bake's tool)
     if (!D) r.why = 'no bake';
     else if (D.blocks[0] !== bp[0] || Math.abs(D.blocks[1] - bp[1]) > 2e-3) r.why = 'a block changed';
     else if (Object.keys(D.pieces).length !== items.length) r.why = 'pieces added or taken away';
@@ -135,7 +122,6 @@ export class AoSet {
     if (!r.why) try { for (const it of items) { const f = it.o.shade && D.pieces[it.o.key].f; it.L = f ? unpack(f) : null; } } catch { r.why = 'the data cannot be read'; }
     r.on = !r.why; STATE[id] = r; if (r.why) console.warn(`aobake: the shade of "${id}" is off (${r.why}): bake again, docs/lba-maturity/DESERTAO-2212.md`);
     for (const it of items) {
-      if (it.o.cast) continue;
       const f = r.on && it.L, was = it.p[0] / 3; r.before += was;
       if (!f) { B.add(it.geo, it.mat, ...it.at); r.triangles += was; continue; }   // (no bake, or no shade on it worth writing)
       const vc = twin(B, it.mat, id + (it.o.zone || '')); if (!LAY.has(vc)) LAY.set(vc, []);
