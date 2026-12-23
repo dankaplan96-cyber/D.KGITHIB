@@ -1,0 +1,20 @@
+# Tests known to fail for a reason that is not the game's change
+
+The owner, 23.12: most of what the checks report is the checks' own fault, and that is wasted work. So:
+
+1. **A test on this list isn't run before a release** and nobody looks into it, until it is mended. Whoever mends it takes it off here.
+2. **A new failure is first run once on the last released version.** The same failure there: a line here, and no more time on it. Only what fails on the new code alone is looked into.
+3. **Half an hour at most** on a failure that turns out to be the test's: mend it in that time, or put it here.
+4. **One suite, one computer.** What passed on the same code on one machine isn't run again on another.
+5. **Before a version:** the guard, and the suites of what changed in it. Not everything there is.
+6. **A new test checks what a player meets** (he gets through, sees it, hears it, isn't stuck), not a count, a place in centimetres or a frame that the next change moves anyway.
+
+If a failure listed here is the game's own old fault, it says so and has, or gets, a row in the registry.
+
+| Test | What fails | Whose fault |
+|---|---|---|
+| camwalls | 36 checks, 35 of them on v249 too | the test's: it depends on how many frames the title draws |
+| cast-rounds | 10 | the test's: it doesn't settle an open line first |
+| world-consistency | 4 | the test's: outdated lists of people |
+| wall512-arrival, ownerplay1212 (4), occluders (5), controls, solidnpc | old, from before v249 | not sorted yet |
+| lazyregions (last check), dinofly206 (H3), voice-161 (2), duball-271, tester-fixes (exitapp), perf613-shadow (2) | old, from before v249 | not sorted yet |
