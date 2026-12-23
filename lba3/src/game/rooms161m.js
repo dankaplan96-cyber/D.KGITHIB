@@ -31,6 +31,7 @@
 //   cave161mExit(to, game) → where 'cave51-out' / 'cave184-out' land (story/index.js exitTo())
 //   R.spots161m: { arena: { x, z, y, hw, hd } (the 14 × 14 m kept clear), alcove: { x, z, y, shelf } } in world metres:
 //     where the cloud puts the fight and the reward (LIFE-165)
+import { FIX2312 } from './desertfix2312.js';
 import * as THREE from 'three';
 import { Kit, MAT, M, rbox, plane, cyl, sphere, torus, canvasTex } from './props.js';
 import { RoomBuilder } from './interiors.js';
@@ -679,11 +680,13 @@ function buildMouth(parent, physics, m, o, rock) {
   const mesh = new THREE.Mesh(cragGeo(keep, m, o, y0, physics, m.room === 'spidercave' ? 51 : 184), rock);
   mesh.name = 'cave161m-crag'; mesh.castShadow = true; mesh.receiveShadow = true; grp.add(mesh);
   // colliders: the jambs, the crag; the opening and the sill free, the dark beyond a wall
+  const up = m.region === 'desert' && FIX2312('crag') ? rise + 0.3 : 0;   // (DESERTFIX-2312: as high as the rock is drawn)
   const box = (u, v, hw, hd, top) => { const p = mouthAt(m, u, v, o); cols.push(physics.add({ type: 'box', x: p.x, z: p.z, hw, hd, rot: m.ry, top: y0 + top, noStand: true })); };
   const cyl_ = (u, v, r, top) => { const p = mouthAt(m, u, v, o); cols.push(physics.add({ type: 'cyl', x: p.x, z: p.z, r, top: y0 + top, noStand: true })); };
-  cyl_(-1.62, -0.3, 0.7, 2.7); cyl_(1.67, -0.25, 0.72, 2.8);
-  box(0.2, -2.9, 3.6, 1.6, 3.6); box(-2.55, -1.4, 0.9, 1.0, 2.2); box(2.65, -1.5, 0.95, 1.0, 2.0);
-  box(0, -0.75, 1.1, 0.12, 3.0);
+  cyl_(-1.62, -0.3, 0.7, 2.7 + up); cyl_(1.67, -0.25, 0.72, 2.8 + up);
+  box(0.2, -2.9, 3.6, 1.6, 3.6 + up); box(-2.55, -1.4, 0.9, 1.0, 2.2 + up); box(2.65, -1.5, 0.95, 1.0, 2.0 + up);
+  box(0, -0.75, 1.1, 0.12, 3.0 + up);
+  if (up) box(0.05, -1.1, 1.8, 0.35, 3.0 + up);   // (the lintel's mass between the dark and the crag: no pocket)
   { const p = mouthAt(m, 0, 0.25, o); cols.push(physics.add({ type: 'box', x: p.x, z: p.z, hw: 1.1, hd: 0.45, rot: m.ry, top: y0 })); }
   if (m.sand) cyl_(-1.8, 1.7, 0.35, 0.7); else cyl_(1.5, 1.35, 0.1, 1.2);
   return { grp, y0, cols };

@@ -12,6 +12,7 @@ import { DT2, FLOORS, JOINS, WALLS, EDGING, PALMS2, BOLLARDS, ROCKS, KERB_W, L2 
 import { bwPaving } from './breakwater2012.js';
 import { tm, pm, lathe, cached, ctex, TILE } from './kit.js';
 import { layoutOf } from '../engine/textures.js';
+import { AoSet, TOWN, standing, footLines } from './aobake.js';   // (DESERTAO-2212: the baked shade; ?townao2212=old none)
 import { blendSpotted } from './desertblend2212.js';   // (DESERTBLEND-2212: the spotted rocks from Blender; ?desertblend2212=old-rocks: rockGeo below)
 
 const yOf = (y, x, z) => { if (typeof y === 'number') return y; const t = Math.max(0, Math.min(1, ((y.axis === 'x' ? x : z) - y.a) / (y.b - y.a))); return y.ya + (y.yb - y.ya) * t; };
@@ -106,6 +107,16 @@ function rockGeo({ k: id }) {
   return g;
 }
 
+// DESERTAO-2212: the lanes' paving and kerbs, shaded only where something stands on them or beside them: the houses, the
+// quay's wall and the plaza's stair (their solids, as they are when this is built), the walls between two levels
+function shadedLanes(A, { stones, kerb, H, W, physics }) {
+  const at = (f, x, z) => yOf(f.y, x, z), B = standing(physics, W, FLOORS, at); B.forEach((b) => A.block(b));
+  for (const [id, south] of [['landing', false], ['town', true]]) {
+    const mine = (q) => (q.v[0][2] + q.v[2][2]) / 2 > -30 === south, F = FLOORS.filter((f) => f.z0 > -30 === south), cuts = footLines(F, [...B, ...WALLS.map((w) => ({ ...w, y1: w.top }))], at);
+    A.ground(H, Math.min(...F.map((f) => f.x0)) - 2, Math.max(...F.map((f) => f.x1)) + 2, Math.min(...F.map((f) => f.z0)) - 2, Math.max(...F.map((f) => f.z1)) + 2);
+    A.add(geo(stones.filter(mine)), paveMat, 0, 0, 0, 0, 0, 0, { key: id + ' stones', zone: id, shade: true, cuts }); A.add(geo(kerb.filter(mine)), kerbMat, 0, 0, 0, 0, 0, 0, { key: id + ' kerb', zone: id, shade: true, cuts });
+  }
+}
 let paveMat = null, kerbMat = null, rockMat = null;
 // the lanes' two materials and the walls' coping, made once (DESERTHAC-2112 lays its apron in the same)
 export function paveMats() {
@@ -120,15 +131,25 @@ export function buildTown2({ R, B, col, H, W, physics, palm }) {
   const solid = (q, o = {}) => { col({ type: 'box', rot: 0, seeThrough: true, ...q }); solids.push({ ...q, ...o }); };
   // the paving and its kerbs, over the terrain's edge line (the ground under them is drawn lower)
   const { stones, kerb } = lanes();
-  B.add(geo(stones), paveMat); B.add(geo(kerb), kerbMat);
+  const A = TOWN ? new AoSet(B, 'town') : null;
+  if (A) shadedLanes(A, { stones, kerb, H, W, physics }); else { B.add(geo(stones), paveMat); B.add(geo(kerb), kerbMat); }
   // the walls: faces on the lower ground, the coping's course (0.16 m, 3 cm proud on the faces) flush with the upper one
-  const wf = [], cf = [];
+  let wf = [], cf = []; const low = {};
   for (const w of WALLS) {
-    const lx = w.x1 - w.x0 >= w.z1 - w.z0, o = 0.03, has = (s) => w.sides.includes(s);
+    const f0 = wf.length, c0 = cf.length, lx = w.x1 - w.x0 >= w.z1 - w.z0, o = 0.03, has = (s) => w.sides.includes(s);
     const c = { x0: w.x0 - (has('W') ? o : 0), x1: w.x1 + (has('E') ? o : 0), z0: w.z0 - (has('N') ? o : 0), z1: w.z1 + (has('S') ? o : 0) };
     cf.push(flat(c.x0, c.x1, c.z0, c.z1, w.top, (x, z) => course(x, z, lx ? 'x' : 'z', c.x0, c.z0, lx ? c.z1 - c.z0 : c.x1 - c.x0)));
     for (const s of w.sides) { wf.push(face(s, w, w.foot - 0.3, w.top - 0.1, TILE.stone)); cf.push(face(s, c, w.top - 0.16, w.top, 1.2)); }
+    low[w.id] = [wf.slice(f0), cf.slice(c0), w];
     solid({ x: (w.x0 + w.x1) / 2, z: (w.z0 + w.z1) / 2, hw: (w.x1 - w.x0) / 2, hd: (w.z1 - w.z0) / 2, top: w.top }, { id: w.id, stand: true });
+  }
+  if (A) {   // (DESERTAO-2212: each wall shaded at its foot and under its coping; one along a ramp, a point a metre)
+    for (const [id, [f, c, w]] of Object.entries(low)) {
+      const steep = id === 'plaza-sw' || id === 's27-n', y = steep ? [0.4, 0.8, 1.2, 1.6, 2.0, 2.4] : [w.foot, w.foot + 0.15, w.foot + 0.5];
+      A.add(geo(f), stone, 0, 0, 0, 0, 0, 0, { key: 'wall ' + id, zone: w.z0 > -30 ? 'town' : 'landing', shade: true, cuts: { y: [...y, w.top - 0.3, w.top - 0.16], ...(steep ? { x: Array.from({ length: w.x1 - w.x0 - 1 }, (_, i) => w.x0 + 1 + i) } : {}) } });
+      A.add(geo(c), coping, 0, 0, 0, 0, 0, 0, { key: 'coping ' + id });
+    }
+    wf = []; cf = [];
   }
   // the lawn's and the apron's edging: a low course, 3 cm proud
   for (const e of EDGING) {
@@ -136,7 +157,7 @@ export function buildTown2({ R, B, col, H, W, physics, palm }) {
     cf.push(flat(e.x0, e.x1, e.z0, e.z1, y, (x, z) => course(x, z, lx ? 'x' : 'z', e.x0, e.z0, lx ? e.z1 - e.z0 : e.x1 - e.x0)));
     for (const s of 'NSEW') { const q = face(s, e, 0, 1, 1.2); q.v = q.v.map(([x, up, z]) => [x, yOf(y, x, z) - (up ? 0 : 0.13), z]); q.uv = q.uv.map(([u], i) => [u, q.v[i][1] / 1.2]); cf.push(q); }
   }
-  B.add(geo(wf), stone); B.add(geo(cf), coping);
+  if (wf.length) B.add(geo(wf), stone); B.add(geo(cf), coping);
   // the palms and the bollards
   for (const [x, z, s, ry] of PALMS2) palm(x, z, s, ry, false, true);
   for (const [x, z] of BOLLARDS) {
@@ -153,6 +174,6 @@ export function buildTown2({ R, B, col, H, W, physics, palm }) {
     B.add(blendSpotted(q.k, [1, 0.985, 0.96]) || cached('dt2-rock' + q.k, () => rockGeo(q)), rockMat, q.x, y, q.z);
     for (const dz of two ? [0.5 - q.rz * 0.72 - 0.05, 0.05, q.rz - 1.15] : [0]) { col({ type: 'cyl', x: q.x, z: q.z + dz, r: rr, top: y + q.h * 0.9, block: true }); solids.push({ x: q.x, z: q.z + dz, hw: rr, hd: rr, top: y + q.h * 0.9, id: 'rock', foot: y }); }
   }
-  R.dt2 = { solids, floors: FLOORS, walls: WALLS };
+  R.dt2 = { solids, floors: FLOORS, walls: WALLS, ao: A?.done() };
   Object.defineProperty(R.dt2, 'physics', { value: physics, enumerable: false });
 }

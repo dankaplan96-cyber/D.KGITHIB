@@ -84,6 +84,7 @@ import { DOCK, PIER_KEEP, NET_ARRIVE, D5, LANDING, FERRY_MOOR, ROPE_D5, PORT_SIG
 import { buildD5, d5Ground, d5Clear, d5SaneSpot } from './desertd5.js';   // (DESERT-1812 D5: the harbour and the breakwater on the original's spots; ?desert1812=old: none)
 import { buildDesertCam2112 } from './desertcam2112.js';   // (DESERTCAM-2112: the follow camera's local hints, camera only; ?desertcam2112=old: none)
 import { dt2Ground, dt2VisY, dt2Splat, dt2Color, dt2Clear, dt2SaneSpot } from './deserttown2.js';   // (DESERTTOWN2-2112: LBA2's lanes, lawns and apron round the harbour and in the town's south half; ?deserttown2=old)
+import { ROPE_STOP, ropeSpot, FIX2312, ridgeRock, LANE_SLAB, laneVisY, laneGround, DIG_WALL, digWallOut, digWallSpot } from './desertfix2312.js';   // (DESERTFIX-2312; ?desertfix2312=old)
 import { buildTown2, dt2H } from './deserttown2build.js';
 import { rimGround, rimSplat, rimColor, rimClear, rimSaneSpot } from './desertrim2112.js';   // (DESERTRIM-2112: the north-west plain's rock ring and earth; ?desertrim2112=old)
 import { bitsGround, bitsSaneSpot } from './desertbits2112.js';   // (DESERTBITS-2112: the bell deck, the lamp, the School's coffins; ?desertbits2112=old)
@@ -91,6 +92,7 @@ import { buildRim } from './desertrim2112build.js';
 import { blendPalm, blendFar, BLEND } from './desertblend2212.js';   // (DESERTBLEND-2212: rocks and palms from Blender; ?desertblend2212=old)
 import { hacGround, hacVisY, hacSplat, hacColor, hacClear, hacSaneSpot } from './deserthac2112.js';   // (DESERTHAC-2112: the Hacienda's apron, courtyard and arched windows; ?deserthac2112=old)
 import { buildHac } from './deserthac2112build.js';
+import { aoGround } from './desertaoground.js';   // (DESERTAO-2212)
 import { hfGround } from './desertflat.js';   // (HARBOURFLAT-2012: the harbour's sand and every paved area level, each one plane or one straight ramp; ?harbourflat=old: as before)
 import { FINISH2112, QUAY2112, quayGround, quayNoWarm } from './finish2112.js';   // (FINISH-2112: the quay street's east end, level paving and a flight to the arch; ?finish2112=old)
 import { buildFinishDesert } from './finish2112desert.js';
@@ -540,7 +542,7 @@ function heightFn(x, z) {
   beachCut = cut; bankLift = lift;   // (EDGES-168b: after p170Ground, whose own heightFn calls would set them for their points)
   const h5 = d5Ground(x, z, d1812Ground(x, z, fin4)), hf = quayGround(x, z, bitsGround(x, z, rimGround(x, z, hacGround(x, z, dt2Ground(x, z, hfGround(x, z, h5))))));   // (HARBOURFLAT-2012, last of all: desertflat.js)
   if (hf !== h5) { beachCut = 0; bankLift = 0; }   // (HARBOURFLAT-2012: a levelled point keeps its level: groundGrid's EDGES-168b pass gives back no smoothing there)
-  return hallGround(x, z, hf, heightFn);   // (DESERTPLAY-2112: the dormitory's course clear of the dune; ?desertplay2112=old-hall)   // (DESERT-1812 D5, last: the harbour's quay, ramp, water and the breakwater's bed, desertd5.js)   // (DESERT-1812 b: the temple's forecourt level, the hill cut under its terrace; ?desert1812=old as before)
+  return laneGround(x, z, hallGround(x, z, hf, heightFn));   // (DESERTPLAY-2112: the dormitory's course clear of the dune; ?desertplay2112=old-hall)   // (DESERT-1812 D5, last: the harbour's quay, ramp, water and the breakwater's bed, desertd5.js)   // (DESERT-1812 b: the temple's forecourt level, the hill cut under its terrace; ?desert1812=old as before)
 }
 
 const C = (h) => new THREE.Color(h);
@@ -583,7 +585,7 @@ function clearW(x, z, h, unpaved) {
 const craterAt = (x, z) => (CRATER1912 ? craterSurf(x, z, origH(x, z), trackDist(x, z)) : null);
 function rockAt(x, z, h, slope) {
   const cs = craterAt(x, z), r0 = cs && cs.w >= 1 ? 0 : rockAt0(x, z, h, slope);
-  return cs ? r0 + (Math.max(cs.rock, smoothstep(0.7, 1.0, slope)) - r0) * cs.w : r0;   // (and any face near too steep to walk: rock, never sand)
+  return cs ? r0 + (Math.max(cs.rock, smoothstep(0.7, 1.0, slope)) - r0) * cs.w : Math.max(r0, ridgeRock(x, z, h));   // (and any face near too steep to walk: rock, never sand)
 }
 function rockAt0(x, z, h, slope) {
   const old = smoothstep(0.75, 1.3, slope) + (h > 10.5 ? 0.45 : 0);
@@ -649,6 +651,7 @@ function colorFn(x, z, h, slope, c) {
   greenColor(x, z, h, c);   // (DESERTGREEN-2112: the grass by the pool and on the islet)
   if (h < 0.5) c.lerp(COL.wet, smoothstep(0.5, -0.5, h));   // (wet sand only at the waterline: the original's beaches lie at 0.3 m)
   { const pa = pathAt(x, z) * (1 - Math.max(pv, kp)) * smoothstep(-0.2, 0, h); if (pa > 0) c.lerp(COL.path, pa * (1 - 0.6 * keshDrift(x, z))); }   // (DESERTPATHS-2112: pale and dry, down at 0.05 m too)
+  { const k = aoGround(x, z, h); if (k < 1) c.multiplyScalar(k); }   // (DESERTAO-2212: the shade at the foot of the quay's and the town's walls)
 }
 function splatFn(x, z, h, slope, w) {
   w[0] = 0; w[1] = 1; w[2] = 0; w[3] = 0; w[4] = 0;
@@ -975,7 +978,7 @@ export function* buildDesertSteps(scene, physics) {
   // --- ground
   const R0 = {};
   const ground = groundGrid();
-  const terrain = new Terrain({ size: SIZE, segs: SEGS, tile: Math.ceil(SEGS / 2), squares: BATCH.on ? 25 : 0, heightFn: ground.at, visY: (x, z, h) => hacVisY(x, z, dt2VisY(x, z, h)), colorFn, splatFn, textures: { ...TX, rock: TX.cliff, ...quietRock(TX.cliff, 'desert'), cobble: TX.concrete } });   // (QUIET-ROCK: the outcrops' flat rock the quiet granite, in the cliff tile's colour)
+  const terrain = new Terrain({ size: SIZE, segs: SEGS, tile: Math.ceil(SEGS / 2), squares: BATCH.on ? 25 : 0, heightFn: ground.at, visY: (x, z, h) => laneVisY(x, z, hacVisY(x, z, dt2VisY(x, z, h))), colorFn, splatFn, textures: { ...TX, rock: TX.cliff, ...quietRock(TX.cliff, 'desert'), cobble: TX.concrete } });   // (QUIET-ROCK: the outcrops' flat rock the quiet granite, in the cliff tile's colour)
   R0.trapFixes = ground.fixed; R0.pits3 = ground.pits3;   // (DESERT-POLISH-3: the stray pools found, [x, z, points, kept])
   group.add(terrain.mesh);
   physics.terrain.addPatch(terrain, ox, oz);
@@ -1831,6 +1834,7 @@ export function* buildDesertSteps(scene, physics) {
       PB.add(bbox(2.0, 1.4, 1.2, 0.08, 1), pm('#c8a030', 0.5, { metalness: 0.3 }), G.x, postY + 0.7, G.z);
       col({ type: 'box', x: G.x, z: G.z, hw: 1.0, hd: 0.6, top: postY + 1.4 });
       PB.add(cyl(0.12, 0.16, 8, 8, 0), iron, M.x, postY + 4, M.z);
+      if (FIX2312('mast')) col({ type: 'cyl', x: M.x, z: M.z, r: 0.16, top: postY + 8, noStand: true, seeThrough: true });   // (DESERTFIX-2312: as wide as the pole)
       PB.add(bbox(1.1, 0.6, 0.4, 0.05, 1), pm('#fff4d0', 0.3, { emissive: '#ffe0a0', emissiveIntensity: 1.2 }), L.x, postY + 8, L.z, 0.4, 0.6, 0); }
     PB.build();
     // a sign on the gate
@@ -1850,6 +1854,8 @@ export function* buildDesertSteps(scene, physics) {
     const DB = new Batch(group);
     // scaffold posts and a hoist on the rim, tarps, buckets, ladders down the terrace walls
     const rimY = BASE;
+    // (DESERTFIX-2312 part 11: a second stop over a rope's own, so no jump clears it before the code; nothing to the ball, the camera or the look; gone with the gate)
+    const over = [], stopOver = (c) => { if (ROPE_STOP && DIGGATE2112) over.push(col({ type: 'box', x: c.x - ox, z: c.z - oz, hw: c.hw, hd: c.hd, rot: c.rot || 0, bottom: c.top, top: rimY + ROPE_STOP, block: true, noStand: true, seeThrough: true, noBall: true, camSkip: true, noCamOcc: true })); return c; };
     for (let i = 0; i < 10; i++) {
       const a = i / 10 * Math.PI * 2 + 0.2, x = DIG.x + Math.cos(a) * (DIG.r + 1.5), z = DIG.z + Math.sin(a) * (DIG.r + 1.5);
       if (Math.abs(((a - 3.6 + Math.PI * 3) % (Math.PI * 2)) - Math.PI) < 0.35) continue; // (the gate side)
@@ -1863,7 +1869,7 @@ export function* buildDesertSteps(scene, physics) {
       DB.add(tube([p0, [(p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2 - 0.15, (p0[2] + p1[2]) / 2], p1], 0.025, 5, 1), pm('#e8c040', 0.7), 0, 0, 0);
       // rope barrier blocks the rim except at the gate
       const mx = (p0[0] + p1[0]) / 2, mz = (p0[2] + p1[2]) / 2;
-      col({ type: 'box', x: mx, z: mz, hw: Math.hypot(p1[0] - p0[0], p1[2] - p0[2]) / 2, hd: 0.1, rot: -Math.atan2(p1[2] - p0[2], p1[0] - p0[0]), top: rimY + 1.3, noStand: true, seeThrough: true });
+      stopOver(col({ type: 'box', x: mx, z: mz, hw: Math.hypot(p1[0] - p0[0], p1[2] - p0[2]) / 2, hd: 0.1, rot: -Math.atan2(p1[2] - p0[2], p1[0] - p0[0]), top: rimY + 1.3, noStand: true, seeThrough: true }));
     }
     // the dig gate: a barrier pole across the rim path (west side, toward the track)
     const ga = 3.6, gx = DIG.x + Math.cos(ga) * (DIG.r + 1.5), gz = DIG.z + Math.sin(ga) * (DIG.r + 1.5);
@@ -1899,8 +1905,8 @@ export function* buildDesertSteps(scene, physics) {
     updaters.push((dt) => { if (kpFlash > 0) { kpFlash -= dt; if (kpFlash <= 0) kpLampM.emissive.set(digGate.open ? '#30ff60' : '#000000'); } });
     digGate.lamp = (ok) => { kpLampM.emissive.set(ok ? '#30ff60' : '#ff2a1a'); kpFlash = ok ? 0 : 1.2; if (ok) digGate.open = true; };
     R.digKeypad = { ...W(kpX - 0.4, kpZ), y: kpY };
-    const gc = col({ type: 'box', x: gx, z: gz, hw: 0.2, hd: 2.1, top: H(gx, gz) + 1.6, noStand: true, seeThrough: true });
-    digGate.push(pole, gc);
+    const gc = stopOver(col({ type: 'box', x: gx, z: gz, hw: 0.2, hd: 2.1, top: H(gx, gz) + 1.6, noStand: true, seeThrough: true }));
+    digGate.push(pole, gc); digGate.over = over;
     // (DIGGATE-2112: the rope stopped 0.63 rad short of the gate on its north side and its last post was missing, and
     //  the pole spans only 4.2 m of the 11 m gap: he walked in around either end of the barrier before the code. Now a
     //  post at the rope's loose end and a rope from it to the pole's north end, and from the pole's south end to the
@@ -1914,7 +1920,7 @@ export function* buildDesertSteps(scene, physics) {
       for (const [ax, az, bx, bz] of [[nx, nz, gx, gz + 2.1], [gx, gz - 2.3, sx, sz]]) {   // (south: from the keypad's post)
         const p0 = [ax, H(ax, az) + 1.1, az], p1 = [bx, H(bx, bz) + 1.1, bz];
         DB.add(tube([p0, [(ax + bx) / 2, (p0[1] + p1[1]) / 2 - 0.15, (az + bz) / 2], p1], 0.025, 5, 1), pm('#e8c040', 0.7), 0, 0, 0);
-        col({ type: 'box', x: (ax + bx) / 2, z: (az + bz) / 2, hw: Math.hypot(bx - ax, bz - az) / 2 + 0.15, hd: 0.1, rot: -Math.atan2(bz - az, bx - ax), top: Math.max(rimY + 1.3, p0[1] + 0.25, p1[1] + 0.25), noStand: true, seeThrough: true });
+        stopOver(col({ type: 'box', x: (ax + bx) / 2, z: (az + bz) / 2, hw: Math.hypot(bx - ax, bz - az) / 2 + 0.15, hd: 0.1, rot: -Math.atan2(bz - az, bx - ax), top: Math.max(rimY + 1.3, p0[1] + 0.25, p1[1] + 0.25), noStand: true, seeThrough: true }));
       }
     }
     R.digGateSpot = W(gx - 1.5, gz);
@@ -1941,6 +1947,8 @@ export function* buildDesertSteps(scene, physics) {
         const a = i / n * Math.PI * 2;
         if (angDiff(a, DIG_RAMPS[k]) < 0.42) continue;
         const r0 = rk - 0.35, x = DIG.x + Math.cos(a) * r0, z = DIG.z + Math.sin(a) * r0;
+        // (DESERTFIX-2312: the boards solid, above a jump's reach; seeThrough and noBall: the drones see and the ball flies as before)
+        if (DIG_WALL && k >= DIG_WALL.from) { const wo = digWallOut(H, DIG, a, Math.PI / n, rk), q = rk + (wo - DIG_WALL.in) / 2; col({ type: 'box', x: DIG.x + Math.cos(a) * q, z: DIG.z + Math.sin(a) * q, hw: rk * Math.PI / n + 0.04, hd: (DIG_WALL.in + wo) / 2, rot: -a + Math.PI / 2, top: ytop + 1.4, bottom: ybot - 0.3, noStand: true, seeThrough: true, noBall: true, block: true }); }
         DB.add(bbox(1.32, 1.75, 0.1, 0.02, 0.8), plank, x, (ytop + ybot) / 2 + 0.05, z, 0, -a + Math.PI / 2, 0);
         if (i % 3 === 0) DB.add(cyl(0.07, 0.07, 1.9, 6, 0), darkWood, DIG.x + Math.cos(a) * (r0 - 0.1), (ytop + ybot) / 2 + 0.1, DIG.z + Math.sin(a) * (r0 - 0.1));
       }
@@ -2182,7 +2190,7 @@ export function* buildDesertSteps(scene, physics) {
     }
     R.dig = {
       ...W(DIG.x, DIG.z), bottomY, seals, cold, crack: { ...W(crx, crz), y: bottomY }, nest,
-      gate: { ...R.digGateSpot, isOpen: false, open() { if (this.isOpen) return; this.isOpen = true; digGate[0].rotation.x = -1.4; digGate[0].position.y += 1.2; digGate[1].enabled = false; digGate.lamp(true); }, flash(ok) { digGate.lamp(ok); }, keypad: R.digKeypad },
+      gate: { ...R.digGateSpot, isOpen: false, open() { if (this.isOpen) return; this.isOpen = true; digGate[0].rotation.x = -1.4; digGate[0].position.y += 1.2; digGate[1].enabled = false; for (const c of digGate.over) c.enabled = false; digGate.lamp(true); }, flash(ok) { digGate.lamp(ok); }, keypad: R.digKeypad },
       carvings: W(DIG.x + Math.cos(wallA) * 2.0, DIG.z + Math.sin(wallA) * 2.0),
       door: W(DIG.x + Math.cos(wallA) * 2.7, DIG.z + Math.sin(wallA) * 2.7),   // the temple's gate (enter here)
       reveal() {
@@ -2448,8 +2456,8 @@ export function* buildDesertSteps(scene, physics) {
     col({ type: 'cyl', x: px, z: pz, r: 0.3 * s, top: y + 6 * s, seeThrough: true });
   };
   // a wooden signpost: the board on two posts, facing ry
-  const signAt = (text, x, z, ry, bg) => {
-    const y = H(x, z), c = Math.cos(ry), s = Math.sin(ry);
+  const signAt = (text, x, z, ry, bg, y = H(x, z)) => {
+    const c = Math.cos(ry), s = Math.sin(ry);
     // (REVIEW-DESERT-ART a: a board with a painted face on each side, each reading the right way round; one
     //  double-sided face read mirrored from behind, from the bridge and on the way out)
     const sm = new THREE.MeshStandardMaterial({ map: signTex(text, bg, 384), roughness: 0.8 });
@@ -2583,11 +2591,14 @@ export function* buildDesertSteps(scene, physics) {
     };
   }
   buildTown2({ R, B, col, H, W, physics, palm: staticPalm });   // (DESERTTOWN2-2112, deserttown2build.js: the paving, the kerbs, the walls, the lawn's palms; after every other palm, so the rest keep their kinds; ?deserttown2=old none)
+  if (LANE_SLAB) { const L = LANE_SLAB, g = new THREE.BufferGeometry(), I = THREE.ShapeUtils.triangulateShape(L.pts.map(([x, z]) => new THREE.Vector2(x, -z)), []).flat(); g.setAttribute('position', new THREE.Float32BufferAttribute(I.flatMap((i) => [L.pts[i][0], L.y, L.pts[i][1]]), 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(I.flatMap(() => [0, 1, 0]), 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(I.flatMap((i) => [L.pts[i][0] / 4, -L.pts[i][1] / 4]), 2)); B.add(g, tm('concrete', { color: '#cfd0d4' })); }   // (DESERTFIX-2312: the School's lane, one level slab)
   buildRim({ R, B, col, H, physics });   // (DESERTRIM-2112, desertrim2112build.js: the ring's crags and colliders)
   if (GREEN2112) R.green = buildGreen({ THREE, B, H, col, palm: staticPalm, cactus: geo613(130, 'cactus2'), kitMat: mat613(), agaveMat: pm('#ffffff', 0.85, { vertexColors: true, flatShading: true, name: 'agave2112' }) });   // (DESERTGREEN-2112)
   { const s8 = R.saneSpot; R.saneSpot = (at) => greenSaneSpot(R.green, at, ox, oz) || bitsSaneSpot(at, ox, oz) || rimSaneSpot(R, at, ox, oz) || dt2SaneSpot(R, at, ox, oz) || s8(at); }   // (an old save where its walls or rocks stand now)
   buildHac({ R, B, col });   // (DESERTHAC-2112, deserthac2112build.js: the Hacienda's apron, courtyard walls, fountain and windows; ?deserthac2112=old none)
-  { const s9 = R.saneSpot; R.saneSpot = (at) => hacSaneSpot(at, ox, oz) || s9(at); }
+  const digLine = [0, 1, 2, 3, 4, 5].map((i) => { const a = i / 10 * Math.PI * 2 + 0.2; return [DIG.x + Math.cos(a) * (DIG.r + 1.5), DIG.z + Math.sin(a) * (DIG.r + 1.5)]; });
+  { const gx = DIG.x + Math.cos(3.6) * (DIG.r + 1.5), gz = DIG.z + Math.sin(3.6) * (DIG.r + 1.5); digLine.push([gx, gz + 2.1], [gx, gz - 2.3]); for (let i = 6; i < 10; i++) { const a = i / 10 * Math.PI * 2 + 0.2; digLine.push([DIG.x + Math.cos(a) * (DIG.r + 1.5), DIG.z + Math.sin(a) * (DIG.r + 1.5)]); } }
+  { const s9 = R.saneSpot; R.saneSpot = (at) => hacSaneSpot(at, ox, oz) || (DIGGATE2112 && ropeSpot(at, digLine, R.dig?.gate.isOpen, R.digGateSpot, ox, oz)) || digWallSpot(at, DIG, ox, oz, (a, k) => angDiff(a, DIG_RAMPS[k]) < 0.36) || s9(at); }
   R.blendFar = blendFar({ B, group, shrubs: shrubBatch, crowns: palms, leaf: PALM142_LEAF(), mat: mat613() });   // (DESERTBLEND-2212: the ring and the palms in batches of their own, light from far off and on Low; ?desertblend2212=old-ringfar, old-palmfar)
   B.build();
 

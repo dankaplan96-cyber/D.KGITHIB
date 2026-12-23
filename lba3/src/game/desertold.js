@@ -29,6 +29,7 @@ import { LAMP } from './desertbits2112.js';
 import { tm, pm, ctex, bbox, cyl, lathe, tube, cached, frame, scaleUV, TILE } from './kit.js';
 import { fitAdd } from './worldfit.js';
 import { roomOcc, occCollider } from './roomocc.js';
+import { DAO } from './aobake.js';   // (DESERTAO-2212: the Hacienda's two houses handed to deserthac2112build.js, which shades them)
 import { HAC } from './deserthac2112.js';   // (DESERTHAC-2112: the yard's walls, the fountain for the well, the guest house's arched west windows: deserthac2112build.js)
 import { D73, HACIENDA } from './desert73.js';   // (DESERT-73, ?desert73=new: the Hacienda)
 import { DL2112 } from './desertleft2112.js';   // (DESERTLEFT-2112: the Hacienda's well on the yard's ground)
@@ -181,13 +182,14 @@ export function buildOldPlaces(C) {
     // the ground under its corners: the floor sits on the highest, the plinth reaches the lowest
     const gs = [[-1, -1], [1, -1], [1, 1], [-1, 1], [0, 0]].map(([sx, sz]) => { const [x, z] = at(sx * o.w / 2, sz * o.d / 2); return H(x, z); });
     const gy = o.gy ?? Math.max(...gs), low = Math.min(...gs, gy) - 0.6, wall = M.adobe(o.tint), two = o.h > 4.2;
-    const add = (geo, mat, lx, y, lz, yaw = 0) => { const [x, z] = at(lx, lz); B.add(geo, mat, x, y, z, 0, o.ry + yaw, 0); };
-    const piece = (side, u, v, geo, mat, y) => { const S = SIDE[side], [lx, lz] = S.at(b, u, v); add(geo, mat, lx, y, lz, S.yaw); };
+    const held = o.hold ? { o, gy, parts: [] } : null; if (held) o.hold.push(held);   // (DESERTAO-2212: its pieces kept for deserthac2112build.js, which lays them all in the batch)
+    const add = (geo, mat, lx, y, lz, yaw = 0, as = '') => { const [x, z] = at(lx, lz); if (held) held.parts.push({ geo, mat, at: [x, y, z, 0, o.ry + yaw, 0], as }); else B.add(geo, mat, x, y, z, 0, o.ry + yaw, 0); };
+    const piece = (side, u, v, geo, mat, y) => { const S = SIDE[side], [lx, lz] = S.at(b, u, v); add(geo, mat, lx, y, lz, S.yaw); };   // (add's last, `as`: 'loose', what stands off the wall and gives it no shade)
     const s40 = o.name === 'house s40' && bashir2212(B, o.x, gy, o.z, o.ry);   // (DESERTHOUSES-2212: drawn from its model; its stoop, colliders and doors as before)
     if (!s40) {
-    add(bbox(o.w, gy + o.h - low, o.d, 0.22, 2.2), wall, 0, (gy + o.h + low) / 2, 0);
-    for (const [px, pz, pw, pd] of parapetWalls(o.w, o.d)) add(bbox(pw, 0.55, pd, 0.1, 2.2), wall, px, gy + o.h + 0.25, pz);
-    add(bbox(o.w - 0.4, 0.1, o.d - 0.4, 0, 2), M.roof, 0, gy + o.h + 0.02, 0);
+    add(bbox(o.w, gy + o.h - low, o.d, 0.22, 2.2), wall, 0, (gy + o.h + low) / 2, 0, 0, 'body');
+    for (const [px, pz, pw, pd] of parapetWalls(o.w, o.d)) add(bbox(pw, 0.55, pd, 0.1, 2.2), wall, px, gy + o.h + 0.25, pz, 0, 'parapet');
+    add(bbox(o.w - 0.4, 0.1, o.d - 0.4, 0, 2), M.roof, 0, gy + o.h + 0.02, 0, 0, 'roof');
     // (DESERT-ART 1, CURATOR-27a: no Pueblo roof beams; S40 (body 24) carries two small five-sided domes on its front
     //  parapet, as the original's; in the wall's plaster, so no draw call is added)
     for (const u of o.domes || []) { const [lx, lz] = SIDE[o.door.side].at(b, u, -0.12); add(cached('w80d-pdome5', () => lathe([[0, 0], [0.5, 0], [0.56, 0.16], [0.42, 0.42], [0.2, 0.6], [0, 0.66]], 5, 0)), wall, lx, gy + o.h + 0.52, lz); }
@@ -200,7 +202,7 @@ export function buildOldPlaces(C) {
     piece(D.side, D.u, 0.02, bbox(1.45, 0.16, 0.38, 0, 1), M.wood, gy + 2.2);
     for (const s of [-1, 1]) piece(D.side, D.u + s * 0.68, 0.02, bbox(0.14, 2.2, 0.36, 0, 1), M.wood, gy + 1.1);
     if (o.shut && !o.lived) piece(D.side, D.u, 0.04, bbox(1.2, 2.1, 0.08, 0, 0.6), M.plank, gy + 1.05);   // (DESERT-BAR: `lived`, a door that leads in: ajar)
-    else { const S = SIDE[D.side], [lx, lz] = S.at(b, D.u - 0.15, 0.28); add(bbox(0.95, 1.95, 0.08, 0, 0.6), M.plank, lx, gy + 1.0, lz, S.yaw - 0.55); }
+    else { const S = SIDE[D.side], [lx, lz] = S.at(b, D.u - 0.15, 0.28); add(bbox(0.95, 1.95, 0.08, 0, 0.6), M.plank, lx, gy + 1.0, lz, S.yaw - 0.55, 'loose'); }
     piece(D.side, D.u, 0.32, bbox(1.7, 0.16, 0.6, 0, 1), M.stone, gy + 0.02);   // the sill's step
     }
     { const S = SIDE[D.side], [lx, lz] = S.at(b, D.u, 0.32), [sx, sz] = at(lx, lz); col({ type: 'box', x: sx, z: sz, hw: 0.85, hd: 0.3, rot: o.ry + S.yaw, top: gy + 0.1, seeThrough: true, deck: true }); }   // (FEET-66B: its top a floor: 5-10 cm into it; deck, as the stoop)
@@ -209,9 +211,9 @@ export function buildOldPlaces(C) {
       const y = gy + (w.up ? o.h * 0.52 + 1.3 : 2.0);
       piece(w.side, w.u, -0.05, bbox(0.7, 0.8, 0.3, 0, 1), M.dark, y);
       piece(w.side, w.u, 0.03, bbox(0.86, 0.1, 0.34, 0, 1), M.wood, y - 0.45);
-      { const S = SIDE[w.side], [lx, lz] = S.at(b, w.u - 0.6, 0.12); add(bbox(0.38, 0.8, 0.05, 0, 0.6), pm(o.shutter || '#3a7a9a', 0.7), lx, y, lz, S.yaw + 0.5); }
+      { const S = SIDE[w.side], [lx, lz] = S.at(b, w.u - 0.6, 0.12); add(bbox(0.38, 0.8, 0.05, 0, 0.6), pm(o.shutter || '#3a7a9a', 0.7), lx, y, lz, S.yaw + 0.5, 'loose'); }
     }
-    if (!s40) for (let k = 0; k < 3; k++) add(lathe([[0.01, 0], [0.22, 0.04], [0.3, 0.3], [0.18, 0.55], [0.15, 0.62], [0.17, 0.66]], 12, 0), pm(['#c86a3a', '#d8a050', '#a85030'][k], 0.85), -o.w / 2 + 0.7 + k * 0.6, gy + o.h + 0.07, -o.d / 2 + 0.7);
+    if (!s40) for (let k = 0; k < 3; k++) add(lathe([[0.01, 0], [0.22, 0.04], [0.3, 0.3], [0.18, 0.55], [0.15, 0.62], [0.17, 0.66]], 12, 0), pm(['#c86a3a', '#d8a050', '#a85030'][k], 0.85), -o.w / 2 + 0.7 + k * 0.6, gy + o.h + 0.07, -o.d / 2 + 0.7, 0, 'loose');
     // a paved stoop before the door (S40's: body 28, a 3 m slab)
     if (o.stoop) { const S = SIDE[D.side], [lx, lz] = S.at(b, D.u, o.stoop / 2 + 0.1); add(bbox(o.stoop, 0.3, o.stoop, 0, 1.5), M.stone, lx, gy - 0.1, lz, S.yaw);
       const [sx, sz] = at(lx, lz); col({ type: 'box', x: sx, z: sz, hw: o.stoop / 2, hd: o.stoop / 2, rot: o.ry + S.yaw, top: gy + 0.05, seeThrough: true, deck: true }); }   // (FEET-66B: the stoop's top a floor: he walked up to 33 cm into it; deck: the residents stand on it, walknav deckAt)
@@ -568,7 +570,7 @@ export function buildOldPlaces(C) {
     // (DP1-BREAK: 1.6 m further south with the cemetery: its south wall stood 0.9 m behind the board, a 0.75 m slot between
     //  them that he squeezed into and stuck in)
     // (DESERT-1812 D4: the one board stands at the mask: desert1812/crater.js SCHOOL_SIGN; this one and the steps' are cut)
-    if (D4) C.signAt('SCHOOL OF MAGIC', SCHOOL_SIGN.x, SCHOOL_SIGN.z, SCHOOL_SIGN.ry, '#6a4a2a');
+    if (D4) C.signAt('SCHOOL OF MAGIC', SCHOOL_SIGN.x, SCHOOL_SIGN.z, SCHOOL_SIGN.ry, '#6a4a2a', SCHOOL_SIGN.y);
     else C.signAt('SCHOOL OF MAGIC', -7.2, DP1FIX ? -22.6 : -21.0, Math.PI, '#6a4a2a');   // (on the valley's west side: the floor stays clear)
   }
   // ================================================================ the pupils' yard behind the School: Tali's court (P83)
@@ -690,9 +692,10 @@ export function buildOldPlaces(C) {
   // house is shut (its sign and line: ihomes.js EXCEPT). Only materials the island already draws with (no draw call added).
   if (D73) {
     const { bar: Hb, guest: Hg, yard: Y, well: Wl, sage } = HACIENDA;
-    const guest = adobe({ name: 'hacienda guest', x: Hg.x, z: Hg.z, w: Hg.w, d: Hg.d, h: Hg.h, ry: 0, tint: '#eab496', shutter: '#c84a3a', door: { side: 'front', u: -0.8 }, shut: true,
+    const hold = DAO && HAC ? (R.hacParts = []) : null;
+    const guest = adobe({ hold, name: 'hacienda guest', x: Hg.x, z: Hg.z, w: Hg.w, d: Hg.d, h: Hg.h, ry: 0, tint: '#eab496', shutter: '#c84a3a', door: { side: 'front', u: -0.8 }, shut: true,
       windows: [{ side: 'front', u: 1.8 }, { side: 'front', u: 1.8, up: true }, { side: 'front', u: -2.2, up: true }, ...(HAC ? [] : [{ side: 'left', u: 1.4 }, { side: 'left', u: -1.6, up: true }]), { side: 'right', u: 2.0, up: true }, { side: 'back', u: 1.2, up: true }] });
-    const bar = adobe({ name: 'hacienda', x: Hb.x, z: Hb.z, w: Hb.w, d: Hb.d, h: Hb.h, ry: 0, tint: '#eab496', shutter: '#c84a3a', door: { side: 'right', u: 1.5 }, shut: true, lived: true, domes: [], roofDeck: true,
+    const bar = adobe({ hold, name: 'hacienda', x: Hb.x, z: Hb.z, w: Hb.w, d: Hb.d, h: Hb.h, ry: 0, tint: '#eab496', shutter: '#c84a3a', door: { side: 'right', u: 1.5 }, shut: true, lived: true, domes: [], roofDeck: true,
       windows: [{ side: 'right', u: -2.6 }, { side: 'front', u: 0.8 }, { side: 'back', u: -0.9 }] });
     // the yard walls joining the two houses (bodies 98, 99) and the well in the yard (100)
     // (ESMER-613, ?esmer613=old: both whole, the yard shut in: the south wall has its old gate's gap back, a plank leaf
