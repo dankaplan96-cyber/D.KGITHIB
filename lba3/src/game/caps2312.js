@@ -39,6 +39,9 @@ export const CAPPED = {
   farmerB_c: { turn: 17, cap: ['8a6a4a', 'b88a10', '604a33'], band: 'b88a10', skin: ['e8d0b8'], hair: [] },
   // the council guard's helmet: its front edge a little up, the peak shorter and level
   keeper_b: { helmet: true, up: 0.082, full: 42, none: 95, len: 0.45, tip: 0.2, cap: ['4a6a5a', '354c40'], skin: ['f0903e'], hair: [] },
+  // Dusa's headcloth covers nothing it should not, but the head came through it at the top's corners: the scalp goes in
+  // under it (nobody sees it there), the cloth stays as it is
+  ztri4: { sink: 0.02, cap: ['c84a3a', 'a03b2e'], skin: ['c6d2a2'], hair: [] },
 };
 
 // One model as loaded. Returns a new model (the file's arrays untouched), or the same one if it is not one of these.
@@ -58,6 +61,7 @@ function push(P0, o0, name) {
     const c = ink(P0, v);
     if (o.cap.includes(c)) cap.push(v, v + 1, v + 2); else if (o.skin.includes(c) || o.hair.includes(c)) head.push(v);
   }
+  if (o.sink) { sunk(P0, P, o, cap, head, eyeY); CAPS2312.stats[name] = { corners: head.length * 3 }; return P; }
   const place = o.turn ? turned(P0, o, cap, head) : o.helmet ? helmet(P0, o, cap) : raised(P0, o, cap, head, eyeY);
   // (one place at a time: every corner there moves together, and takes its baked occlusion along)
   const seen = new Map();
@@ -136,6 +140,23 @@ function headAt(P0, head, zc, from) {
     }
     return best;
   };
+}
+// ---- the head drawn in under what covers it, `sink` (m) clear of it; from the cloth's edge up it eases in over 5 cm
+function sunk(P0, P, o, cap, head, eyeY) {
+  const zs = cap.map((v) => P0.pos[v * 3 + 2]), zc = (Math.max(...zs) + Math.min(...zs)) / 2, top = Math.max(...cap.map((v) => P0.pos[v * 3 + 1]));
+  const cloth = headAt(P0, cap.filter((_, i) => i % 3 === 0), zc, eyeY), seen = new Map();
+  for (const t of head) for (let v = t; v < t + 3; v++) {
+    const p = at(P0, v); if (p[1] < eyeY + 0.04) continue;
+    const k = key(p); let q = seen.get(k);
+    if (!q) {
+      const a = Math.atan2(p[0], p[2] - zc), r = Math.hypot(p[0], p[2] - zc), y = Math.min(p[1], top - o.sink);
+      let d = 0; while (d < 0.05 && cloth(p[1] - d - 0.01, a) > 0) d += 0.01;
+      const f = smooth(0, 0.05, d), R = cloth(y, a), to = R > 0 ? Math.min(r, Math.max(0, R - o.sink)) : r, g = r > 1e-6 ? (r + (to - r) * f) / r : 1;
+      seen.set(k, (q = [p[0] * g, p[1] + (y - p[1]) * f, zc + (p[2] - zc) * g].map(Math.fround)));
+      const w = P0.aoMap?.get(aoKey(p)); if (w !== undefined) P.aoMap.set(aoKey(q), w);
+    }
+    for (let i = 0; i < 3; i++) P.pos[v * 3 + i] = q[i];
+  }
 }
 // ---- a Rabbibunny's: turned back round the middle of the ball it is a piece of
 function turned(P0, o, cap, head) {
