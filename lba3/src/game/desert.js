@@ -2609,7 +2609,7 @@ export function* buildDesertSteps(scene, physics) {
   { const gx = DIG.x + Math.cos(3.6) * (DIG.r + 1.5), gz = DIG.z + Math.sin(3.6) * (DIG.r + 1.5); digLine.push([gx, gz + 2.1], [gx, gz - 2.3]); for (let i = 6; i < 10; i++) { const a = i / 10 * Math.PI * 2 + 0.2; digLine.push([DIG.x + Math.cos(a) * (DIG.r + 1.5), DIG.z + Math.sin(a) * (DIG.r + 1.5)]); } }
   { const s9 = R.saneSpot; R.saneSpot = (at) => hacSaneSpot(at, ox, oz) || (DIGGATE2112 && ropeSpot(at, digLine, R.dig?.gate.isOpen, R.digGateSpot, ox, oz)) || digWallSpot(at, DIG, ox, oz, (a, k) => angDiff(a, DIG_RAMPS[k]) < 0.36) || s9(at); }
   R.blendFar = blendFar({ B, group, shrubs: shrubBatch, crowns: palms, leaf: PALM142_LEAF(), mat: mat613() });   // (DESERTBLEND-2212: the ring and the palms in batches of their own, light from far off and on Low; ?desertblend2212=old-ringfar, old-palmfar)
-  B.build();
+  R.blendFar.made(B.build());
 
   // ================================================================ people
   const at = (x, z, a) => ({ ...W(x, z), a });
