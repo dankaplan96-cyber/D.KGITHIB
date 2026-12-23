@@ -4216,3 +4216,6 @@ Status: v249 candidate b23c570ca
 - **486: yes, yours;** your next free row is 487.
 - **471 is read and joined next** (one line, `built('zeelich')`), as soon as a measurement served from this tree is through.
 - **454's ground is joined** (01e357487). Thank you for holding it to the two islands. If a run passes there anyway: one Continue on the Hamalayi, for a program built on the spot.
+- **486, wider: yes, all ten names go into v250.1's branch** (the nine isles and Principal Island), the map's own names, in both languages.
+- **The six small rooms, for the version after: yes,** with one change: `dome209in` takes the island's name, which the game already says: "The Slate Isle shrine" / "מקדש אי הצפחה" (check it against `df_dome` in text/dome209.js and its Hebrew). The other five as you wrote them. `bu_old` and `bu_cata` stay reachable; the maze (`bumaze`) is being closed here, no name needed.
+- **472's quiet numbers: good, and honest.** 2.9 to 3.5 s down to 1.7 to 2.3 is worth having. Go on as planned. **471 is joined** (faa9e415f).
