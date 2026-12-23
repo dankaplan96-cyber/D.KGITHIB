@@ -5,7 +5,7 @@ import { clone as skClone } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import CH from '../models/chars.glb'; import ST from '../models/street.glb'; import WD from '../models/world.glb'; import FO from '../models/foes.glb';
 import { readPieces, inst, field, buildArea, freeArea, people, CAT } from './world.js';
 import { fight, endFight, layoutHook, homes, arenaKey } from './fight.js';
-import { initUi } from './ui.js';
+import { initUi, battleUi } from './ui.js';
 /* The 3D picture of "בופי מן RPG". The game's own script keeps every rule, text, menu and battle
    formula; this file replaces only what is painted. Game pixels / 40 = world units; y is up. */
 export const T = 40, V3 = THREE.Vector3, { sin, cos, PI, min, max, abs, exp } = Math, Q = new URLSearchParams(location.search);
@@ -28,7 +28,7 @@ const rim = new THREE.DirectionalLight('#a9d4ff', 1.1); rim.position.set(6, 5, -
 }
 /* post: soft glow, a miniature-lens blur at the top and bottom edges, colour and vignette in one pass */
 const full = new THREE.Mesh(new THREE.PlaneGeometry(2, 2)), fsc = new THREE.Scene(), fcam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1); fsc.add(full); full.frustumCulled = false;
-const VS = 'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}', sm = (f, un) => new THREE.ShaderMaterial({ vertexShader: VS, fragmentShader: 'varying vec2 u;' + f, uniforms: un, depthTest: false, depthWrite: false });
+export const VS = 'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}', sm = (f, un) => new THREE.ShaderMaterial({ vertexShader: VS, fragmentShader: 'varying vec2 u;' + f, uniforms: un, depthTest: false, depthWrite: false });
 let rt, ra, rb;
 const blurM = sm('uniform sampler2D t;uniform vec2 d;void main(){vec4 c=texture2D(t,u)*.227;c+=(texture2D(t,u+d*1.38)+texture2D(t,u-d*1.38))*.316;c+=(texture2D(t,u+d*3.23)+texture2D(t,u-d*3.23))*.0703;gl_FragColor=min(c,vec4(12.));}', { t: { value: null }, d: { value: new THREE.Vector2() } });
 export const outM = sm(`uniform sampler2D t,b;uniform float post,tilt,foc,dusk,dim;
@@ -43,9 +43,9 @@ function fit() {
   Object.assign(cv.style, { left: cv2.offsetLeft + 'px', top: cv2.offsetTop + 'px', width: w + 'px', height: h + 'px' }); const W = Math.round(w * p), H = Math.round(h * p); R.setPixelRatio(1); R.setSize(W, H, false); targets(W, H); camera.aspect = w / h;
   if (sun.shadow.mapSize.x !== q.sh) { sun.shadow.mapSize.set(q.sh, q.sh); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } }
 }
-function pass(m, to) { full.material = m; R.setRenderTarget(to); R.render(fsc, fcam); }
+export function pass(m, to) { full.material = m; R.setRenderTarget(to); R.render(fsc, fcam); }
 let nf = 0;
-function draw(dim) {
+export function draw(dim) {
   const q = TIERS[tier]; R.info.reset(); R.shadowMap.autoUpdate = !q.slowShadow; if (q.slowShadow && nf % q.slowShadow === 0) R.shadowMap.needsUpdate = true; nf++;
   R.setRenderTarget(rt); R.render(scene, camera); const o = outM.uniforms;
   if (q.post) { const d = blurM.uniforms; d.t.value = rt.texture; d.d.value.set(1 / ra.width, 0); pass(blurM, ra); d.t.value = ra.texture; d.d.value.set(0, 1 / ra.height); pass(blurM, rb); d.t.value = rb.texture; d.d.value.set(2 / ra.width, 0); pass(blurM, ra); d.t.value = ra.texture; d.d.value.set(0, 2 / ra.height); pass(blurM, rb); }
@@ -184,7 +184,7 @@ export const toGround = p => { n2.set(p.x / VW * 2 - 1, 1 - p.y / VH * 2); ray.s
 export function local(x, z, y = 0) { const a = toScreen(x, y, z), b = toScreen(x + .5, y, z), c = toScreen(x - .5, y, z); return { z: (b.x - c.x) / T, x: a.x, y: a.y }; }
 export const at = (x, z, y, f) => { const q = local(x, z, y); ctx.save(); ctx.translate(q.x, q.y); ctx.scale(q.z, q.z); ctx.translate(-x * T, -z * T); f(); ctx.restore(); }, silent = f => { ctx.save(); ctx.beginPath(); ctx.rect(-9e5, -9e5, 1, 1); ctx.clip(); try { f(); } finally { ctx.restore(); } };
 export const eye = new V3(6, 9, 14), aim = new V3(6, .4, 4); let fov = 28, snap = true, last = 0, bk = 0; export const cut = () => { snap = true; }, glide = s => { bk = s; };
-function frameDt() { const d = min(S.cap || .06, (clock - last) / 1000); last = clock; return d > 0 ? d : 0; }
+export function frameDt() { const d = min(S.cap || .06, (clock - last) / 1000); last = clock; return d > 0 ? d : 0; }
 export function setCam(e, a, f, dt, r) { if (snap) { eye.copy(e); aim.copy(a); fov = f; snap = false; } else { const k = 1 - exp(-r * dt); eye.lerp(e, k); aim.lerp(a, k); fov = mix(fov, f, k); } camera.position.copy(eye); camera.fov = fov; camera.lookAt(aim); camera.updateProjectionMatrix(); camera.updateMatrixWorld(true); }
 export function zoom2D(s, ox, oy) { camera.projectionMatrix.premultiply(new THREE.Matrix4().set(s, 0, 0, s - 1 + 2 * ox / VW, 0, s, 0, 1 - s - 2 * oy / VH, 0, 0, 1, 0, 0, 0, 0, 1)); camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert(); }
 export const Pal = { sun: { value: C('#fff0d2') }, sky: { value: C('#cfe6ff') }, fog: { value: C('#cfe3ee') }, dark: { value: 0 } }; const cA = new THREE.Color(); let wet3 = 0;
@@ -196,12 +196,12 @@ export function light(P, L, x, z, dt, force) {
   const need = P.dark ? 1 : d, lit = P.dark && hasPower('light'), list = L.map(l => [(l[0] - x) ** 2 + (l[2] - z) ** 2, l]).sort((a, b) => a[0] - b[0]); lamps.forEach((l, i) => { if (P.dark && i === 0) { l.position.set(x + .25, 1.5, z + .55); l.color.set(lit ? '#ffe2a6' : '#b9c8ff'); l.distance = lit ? 8.5 : 4.4; l.intensity = lit ? 16 + sin(t * 9) * .5 : 5.5; return; } const q = list[P.dark ? i - 1 : i]; l.color.set('#ffc470'); l.distance = 6.5; const w = q ? need * (P.dark ? 6 : 9) * cl(1.7 - Math.sqrt(q[0]) / 7, 0, 1) : 0; if (q) { if (l.q !== q[1] && !force) { l.intensity = damp(l.intensity, 0, 14, dt); if (l.intensity > .3) return; } l.q = q[1]; l.position.set(...q[1]); } l.intensity = damp(l.intensity, w, force ? 99 : 6, dt); });
   Pal.sun.value.copy(sun.color).multiplyScalar(sun.intensity * .4); Pal.sky.value.copy(hemi.color); Pal.fog.value.copy(scene.fog.color); Pal.dark.value = P.dark ? 1 : d;
 }
-function common(dt) {
+export function common(dt) {
   fit(); time.value = clock / 1000; S.dusk = player.evening ? damp(S.dusk, 1, 1.6, dt) : damp(S.dusk, S.duskTo, 1.6, dt); pop.intensity = max(0, pop.intensity - dt * 70); stepDrops(dt); const t = time.value;
   if (street.visible) cars.forEach(c => { c.x += c.dir * c.v * dt; if (c.x > 18) c.x = -7; if (c.x < -7) c.x = 18; c.root.position.set(c.x, sin(t * 11 + c.seed) * .006, c.dir > 0 ? 11.15 : 9.2); c.root.rotation.y = c.yaw; for (const w of ['car_wLf', 'car_wLb', 'car_wRf', 'car_wRb']) c.p[w].rotation.x = t * c.v * 5; });
 }
 export const hit = (p, c, k) => { pop.color.set(c); pop.intensity = k; pop.position.copy(p); };
-function sunAt(x, z) { const s = 20 / sun.shadow.mapSize.x * 8, X = Math.round(x / s) * s, Z = Math.round(z / s) * s; sun.target.position.set(X, 0, Z); sun.position.set(X - 10.5, 11, Z + 7); }
+export function sunAt(x, z) { const s = 20 / sun.shadow.mapSize.x * 8, X = Math.round(x / s) * s, Z = Math.round(z / s) * s; sun.target.position.set(X, 0, Z); sun.position.set(X - 10.5, 11, Z + 7); }
 /* one built area at a time, plus the one he just left */
 const built = new Map(); export const show = M => { if (cur && cur !== M) cur.g.visible = false; cur = M; if (M) { if (!M.g.parent) scene.add(M.g); M.g.visible = true; } };
 function area(mi) { if (cur && cur.mi === mi && !cur.arena) return cur; let M = mi === 1 ? streetArea : built.get(mi); if (!M) { M = buildArea(MAPS[mi], mi); built.set(mi, M); for (const [k, o] of built) if (built.size > 2 && k !== mi && (!cur || k !== cur.mi)) { freeArea(o); built.delete(k); } } show(M); snap = true; M.fresh = 1; lifeA.forEach(kill); lifeA.clear(); return M; }
@@ -256,7 +256,7 @@ function living(map, M, t, dt, hx, hz) {
 /* ------------------------------------------------ taking over the painting */
 export const easeOut = k => 1 - (1 - k) ** 3, easeIn = k => k * k * k;
 export const base = { stepAndDrawLife: window.stepAndDrawLife, drawAmbientWorld: window.drawAmbientWorld, drawQuestMarkers: window.drawQuestMarkers }, hook = (n, f) => { base[n] = window[n]; window[n] = function (...a) { return S.on && S.ready && (n === 'layoutBattle' || !film) ? f.apply(this, a) : base[n].apply(this, a); }; };
-let lastMs = 0, inB = false; const beat = () => { const n = performance.now(); if (lastMs) perf(n - lastMs); lastMs = n; }, dimNow = () => S.dim || 0;
+let lastMs = 0, inB = false; export const beat = () => { const n = performance.now(); if (lastMs) perf(n - lastMs); lastMs = n; }, dimNow = () => S.dim || 0;
 hook('renderOverworld', () => {
   beat(); const dt = frameDt(); endFight(); common(dt); world(dt); const map = MAPS[currentMap]; if (shake > 0) zoom2D(1, (Math.random() - .5) * 7 * shake / 220, (Math.random() - .5) * 7 * shake / 220); draw(dimNow());
   const h = hero2(), q = local(h.x / T, h.y / T); cam = { z: q.z, tx: q.x - h.x * q.z, ty: q.y - h.y * q.z };
@@ -265,9 +265,9 @@ hook('renderOverworld', () => {
   if (spotPop) at(spotPop.x / T, spotPop.y / T, 1.0, () => drawSpotPop()); ctx.translate(cam.tx, cam.ty); ctx.scale(cam.z, cam.z);
 });
 hook('renderBattle', () => {
-  beat(); const dt = frameDt(); common(dt); lifeA.forEach(A => A.root.visible = false); raft.visible = brushDrop.visible = false; if (kiteA) kiteA.visible = false; fight(dt); rain3(dt, 7, 4); let s = 1, ox = 0, oy = 0; const z = (k, x, y) => { x += frameXB; ox += s * (x - k * x); oy += s * (y - k * y); s *= k; };
+  beat(); const dt = frameDt(); common(dt); lifeA.forEach(A => A.root.visible = false); raft.visible = brushDrop.visible = false; if (kiteA) kiteA.visible = false; fight(dt); rain3(dt, 7, 1); let s = 1, ox = 0, oy = 0; const z = (k, x, y) => { x += frameXB; ox += s * (x - k * x); oy += s * (y - k * y); s *= k; };
   const p = battle.punch, c = battle.cam; if (p) z(1 + sin(cl(p.t / p.dur, 0, 1) * PI) * p.amt, p.x, p.y); if (c && c.z > 1.001) z(c.z, c.x, c.y); if (shake > 0) { ox += (Math.random() - .5) * 6 * shake / 220; oy += (Math.random() - .5) * 6 * shake / 220; }
-  zoom2D(s, ox, oy); draw(dimNow()); camera.updateProjectionMatrix(); inB = true; try { base.renderBattle(); } finally { inB = false; }
+  zoom2D(s, ox, oy); draw(dimNow()); camera.updateProjectionMatrix(); battleUi(dt);
 });
 hook('layoutBattle', () => layoutHook());
 for (const n of ['drawBattleBackdrop', 'drawBattleMotes', 'drawBattlePlatform', 'drawArtDark', 'drawSplats', 'drawVignette', 'drawSunbeams', 'drawFireflies', 'drawCloudShadows', 'renderNight', 'renderDark', 'drawHeroSupportFx']) if (window[n]) hook(n, () => {});

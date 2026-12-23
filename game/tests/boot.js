@@ -3,9 +3,11 @@
 const path = require('path');
 let chromium;
 try { chromium = require('playwright').chromium; } catch (e) { chromium = require('/opt/node22/lib/node_modules/playwright').chromium; }
-const GAME = 'file://' + path.resolve(__dirname, '..', 'index.html');
+// GAME=boffiman-3d.html runs the same checks on the 3D edition
+const FILE = process.env.GAME || 'index.html', IS3D = /3d/.test(FILE);
+const GAME = 'file://' + path.resolve(__dirname, '..', FILE) + (IS3D ? '?q=4' : '');
 module.exports = async (opts = {}) => {
-  const b = await chromium.launch();
+  const b = await chromium.launch(IS3D ? { args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] } : {});
   const p = await b.newPage(Object.assign({ viewport: { width: 900, height: 420 } }, opts));
   const errs = []; p.on('pageerror', e => errs.push(e.message + '\n' + e.stack));
   await p.goto(GAME);
